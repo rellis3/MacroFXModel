@@ -63,6 +63,11 @@ END = ["continuation", "reversal", "back_to_anchor", "back_to_vwap", "fizzle_qui
 K = len(END)
 HALF = pd.Timestamp("2023-10-01")
 RNG = np.random.default_rng(20261205)
+# 2026-12-13 (audit finding 6, owner "do them all"): VTS_B1_VMATCH=1 also matches each placebo on the tercile of the last
+# 30 minutes' realised variance / sigma^2 at that minute (recent vol, the section 38 control), so the ending mix is read
+# against dummies as busy as the event. Tables/logs carry "_vm". The base run is unchanged.
+VM = os.environ.get("VTS_B1_VMATCH") == "1"
+VMT = "_vm" if VM else ""
 SEPS = {"accel": ["decel", "accel"], "level": ["calm", "mid", "high"], "agree": ["alone", "agree"],
         "trend": ["against", "with"], "jump": ["steady", "jump"], "release": ["none", "release"]}
 
@@ -249,6 +254,14 @@ def placebo(D, E):
         cell = 0 if r.level == 0 else 2 if r.level == 2 else 1
         tl = np.where(L < 1 / 3, 0, np.where(L > 2 / 3, 2, 1))
         cand = ok_s[np.isfinite(L) & np.isfinite(G) & (G < 0.8) & (tl == cell) & (ok_s != r.s)]
+        if VM and len(cand) and r.m >= 30:
+            with np.errstate(all="ignore"):
+                v = np.log((D.cps[:, r.m] - D.cps[:, r.m - 30] + 1e-18) / D.sig ** 2)
+            vc, ve = v[cand], v[r.s]
+            if np.isfinite(ve) and np.isfinite(vc).sum() >= 30:
+                q = np.nanquantile(vc, [1 / 3, 2 / 3])
+                tv = lambda x: np.where(x < q[0], 0, np.where(x > q[1], 2, 1))
+                cand = cand[np.isfinite(vc) & (tv(vc) == tv(ve))]
         for _ in range(5):
             if not len(cand):
                 break
@@ -353,7 +366,8 @@ def run(name):
     Pl = placebo(D, E[E.date >= C1.FIRST_TEST])
     Pl["date"] = X["dates"][Pl["s"].to_numpy()]
     C1.log(f"  {name} B1: {len(Pl)} placebos  {time.time() - t0:.0f}s")
-    res = {"instrument": name, "lines": "C.OG replica (cog1_lines.py)" if U1.LSET == "cog" else "daily-rebuilt QLIKE (Q3)", "endings": END, "families": {}, "cells": []}
+    res = {"instrument": name, "lines": "C.OG replica (cog1_lines.py)" if U1.LSET == "cog" else "daily-rebuilt QLIKE (Q3)", "endings": END, "families": {}, "cells": [],
+           "placebo": "same minute, same L|1d tercile, gap < 0.8, another session" + (", same tercile of last-30-min realised variance / sigma^2 (VTS_B1_VMATCH)" if VM else "")}
     tests = []
     for kind in ("gap", "touch"):
         Ek = E[E.kind == kind]
@@ -402,13 +416,13 @@ def run(name):
             cell["pass"] = bool(L and a < 0.05 and c < 0.05 and all(h is not None and h > 0 for h in L["halves"]))
     res["passing_cells"] = [f"{c['kind']}|{c['family']}|{c['sep']}={c['value']}" for c in res["cells"] if c.get("pass")]
     TABLES.mkdir(parents=True, exist_ok=True)
-    (TABLES / f"b1_resolution{U1.TAG}_{name}.json").write_text(json.dumps(res, indent=1, default=float), encoding="utf-8")
+    (TABLES / f"b1_resolution{U1.TAG}{VMT}_{name}.json").write_text(json.dumps(res, indent=1, default=float), encoding="utf-8")
     C1.log(f"  {name} B1 passing cells: {res['passing_cells']}  {time.time() - t0:.0f}s")
 
 
 if __name__ == "__main__":
     names = sys.argv[1:] or ["EURUSD", "GBPUSD", "GOLD", "NQ"]
-    C1.LOG = open(C1.DATA / f"b1{U1.TAG}_{'_'.join(names)}.log", "a", encoding="utf-8")
+    C1.LOG = open(C1.DATA / f"b1{U1.TAG}{VMT}_{'_'.join(names)}.log", "a", encoding="utf-8")
     U1.C3B.LOG = C1.LOG
     C1.log(f"B1 start {pd.Timestamp.now()}  {names}")
     for n in names:

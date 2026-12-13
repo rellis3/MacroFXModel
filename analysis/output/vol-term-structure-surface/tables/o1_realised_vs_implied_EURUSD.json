@@ -1,0 +1,355 @@
+{
+ "instrument": "EURUSD",
+ "iv_source": "analysis/output/vol-term-structure-surface/feeds/iv30_eur_usd_bridged.parquet",
+ "sessions_with_iv": 1570,
+ "horizons": {
+  "1d": {
+   "rows_test_period": 1552,
+   "from": "2020-10-01",
+   "to": "2026-11-30",
+   "unconditional_mean_log_rv_over_iv": -0.1239,
+   "share_rows_with_us_major_in_window": 50.9,
+   "models": {
+    "strong": {
+     "n": 1299,
+     "sse_lift_pct": 11.079,
+     "sse_ci": [
+      6.374,
+      15.399
+     ],
+     "top_decile_minus_unconditional": 0.2114,
+     "ci": [
+      0.1223,
+      0.3195
+     ],
+     "halves": [
+      0.1406,
+      0.2574
+     ],
+     "n_top": 130,
+     "no_release_in_window": {
+      "n": 590,
+      "top_decile_minus_unconditional": -0.2684,
+      "ci": [
+       -0.3238,
+       0.3372
+      ]
+     },
+     "pass": true
+    },
+    "gaps": {
+     "n": 1299,
+     "sse_lift_pct": 1.372,
+     "sse_ci": [
+      -0.464,
+      3.179
+     ],
+     "top_decile_minus_unconditional": 0.0558,
+     "ci": [
+      -0.0204,
+      0.1296
+     ],
+     "halves": [
+      0.0158,
+      0.0889
+     ],
+     "n_top": 130,
+     "no_release_in_window": {
+      "n": 590,
+      "top_decile_minus_unconditional": -0.044,
+      "ci": [
+       -0.1572,
+       0.0682
+      ]
+     },
+     "pass": false
+    },
+    "regime": {
+     "n": 1299,
+     "sse_lift_pct": -0.998,
+     "sse_ci": [
+      -2.584,
+      0.526
+     ],
+     "top_decile_minus_unconditional": 0.0412,
+     "ci": [
+      -0.0629,
+      0.1422
+     ],
+     "halves": [
+      0.0402,
+      0.0425
+     ],
+     "n_top": 130,
+     "no_release_in_window": {
+      "n": 590,
+      "top_decile_minus_unconditional": 0.0683,
+      "ci": [
+       -0.0451,
+       0.1799
+      ]
+     },
+     "pass": false
+    },
+    "all": {
+     "n": 1299,
+     "sse_lift_pct": 9.886,
+     "sse_ci": [
+      4.923,
+      14.428
+     ],
+     "top_decile_minus_unconditional": 0.2028,
+     "ci": [
+      0.1352,
+      0.2675
+     ],
+     "halves": [
+      0.144,
+      0.23
+     ],
+     "n_top": 130,
+     "no_release_in_window": {
+      "n": 590,
+      "top_decile_minus_unconditional": 0.0215,
+      "ci": [
+       -0.2976,
+       0.5955
+      ]
+     },
+     "pass": true
+    }
+   },
+   "context_iv_plus_har_over_iv_alone_sse_lift": [
+    9.559,
+    [
+     3.885,
+     14.926
+    ]
+   ]
+  },
+  "5d": {
+   "rows_test_period": 1549,
+   "from": "2020-10-01",
+   "to": "2026-11-24",
+   "unconditional_mean_log_rv_over_iv": -0.0564,
+   "share_rows_with_us_major_in_window": 96.9,
+   "models": {
+    "strong": {
+     "n": 1296,
+     "sse_lift_pct": -1.772,
+     "sse_ci": [
+      -6.263,
+      2.604
+     ],
+     "top_decile_minus_unconditional": 0.0651,
+     "ci": [
+      -0.0179,
+      0.1562
+     ],
+     "halves": [
+      -0.0079,
+      0.1125
+     ],
+     "n_top": 130,
+     "no_release_in_window": {
+      "n": 31,
+      "top_decile_minus_unconditional": null,
+      "ci": null
+     },
+     "pass": false
+    },
+    "gaps": {
+     "n": 1296,
+     "sse_lift_pct": 1.071,
+     "sse_ci": [
+      -1.291,
+      2.974
+     ],
+     "top_decile_minus_unconditional": 0.0165,
+     "ci": [
+      -0.055,
+      0.0862
+     ],
+     "halves": [
+      -0.0049,
+      0.0215
+     ],
+     "n_top": 130,
+     "no_release_in_window": {
+      "n": 31,
+      "top_decile_minus_unconditional": null,
+      "ci": null
+     },
+     "pass": false
+    },
+    "regime": {
+     "n": 1296,
+     "sse_lift_pct": -6.874,
+     "sse_ci": [
+      -12.054,
+      -2.286
+     ],
+     "top_decile_minus_unconditional": -0.0058,
+     "ci": [
+      -0.125,
+      0.1084
+     ],
+     "halves": [
+      null,
+      0.0536
+     ],
+     "n_top": 130,
+     "no_release_in_window": {
+      "n": 31,
+      "top_decile_minus_unconditional": null,
+      "ci": null
+     },
+     "pass": false
+    },
+    "all": {
+     "n": 1296,
+     "sse_lift_pct": -7.464,
+     "sse_ci": [
+      -14.235,
+      -1.963
+     ],
+     "top_decile_minus_unconditional": 0.011,
+     "ci": [
+      -0.0974,
+      0.1206
+     ],
+     "halves": [
+      -0.0129,
+      0.0434
+     ],
+     "n_top": 130,
+     "no_release_in_window": {
+      "n": 31,
+      "top_decile_minus_unconditional": null,
+      "ci": null
+     },
+     "pass": false
+    }
+   },
+   "context_iv_plus_har_over_iv_alone_sse_lift": [
+    9.718,
+    [
+     0.967,
+     17.627
+    ]
+   ]
+  },
+  "10d": {
+   "rows_test_period": 1545,
+   "from": "2020-10-01",
+   "to": "2026-11-17",
+   "unconditional_mean_log_rv_over_iv": -0.0389,
+   "share_rows_with_us_major_in_window": 100.0,
+   "models": {
+    "strong": {
+     "n": 1292,
+     "sse_lift_pct": -5.373,
+     "sse_ci": [
+      -10.306,
+      -0.991
+     ],
+     "top_decile_minus_unconditional": 0.027,
+     "ci": [
+      -0.0401,
+      0.1066
+     ],
+     "halves": [
+      -0.089,
+      0.1045
+     ],
+     "n_top": 130,
+     "no_release_in_window": {
+      "n": 0,
+      "top_decile_minus_unconditional": null,
+      "ci": null
+     },
+     "pass": false
+    },
+    "gaps": {
+     "n": 1292,
+     "sse_lift_pct": -0.102,
+     "sse_ci": [
+      -3.43,
+      2.252
+     ],
+     "top_decile_minus_unconditional": 0.0594,
+     "ci": [
+      -0.016,
+      0.1221
+     ],
+     "halves": [
+      -0.0311,
+      0.101
+     ],
+     "n_top": 130,
+     "no_release_in_window": {
+      "n": 0,
+      "top_decile_minus_unconditional": null,
+      "ci": null
+     },
+     "pass": false
+    },
+    "regime": {
+     "n": 1292,
+     "sse_lift_pct": -11.791,
+     "sse_ci": [
+      -22.305,
+      -3.482
+     ],
+     "top_decile_minus_unconditional": 0.0098,
+     "ci": [
+      -0.1387,
+      0.1977
+     ],
+     "halves": [
+      null,
+      0.0648
+     ],
+     "n_top": 130,
+     "no_release_in_window": {
+      "n": 0,
+      "top_decile_minus_unconditional": null,
+      "ci": null
+     },
+     "pass": false
+    },
+    "all": {
+     "n": 1292,
+     "sse_lift_pct": -16.089,
+     "sse_ci": [
+      -27.419,
+      -7.156
+     ],
+     "top_decile_minus_unconditional": 0.0115,
+     "ci": [
+      -0.0972,
+      0.1455
+     ],
+     "halves": [
+      0.069,
+      0.044
+     ],
+     "n_top": 130,
+     "no_release_in_window": {
+      "n": 0,
+      "top_decile_minus_unconditional": null,
+      "ci": null
+     },
+     "pass": false
+    }
+   },
+   "context_iv_plus_har_over_iv_alone_sse_lift": [
+    6.632,
+    [
+     -0.327,
+     13.886
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,510 @@
+{
+ "instrument": "EURUSD",
+ "sessions": 2377,
+ "horizons": {
+  "30m": {
+   "rows": 43200,
+   "days": 1600,
+   "mean_excess_change_by_K_decile": [
+    0.1353,
+    0.1456,
+    0.1083,
+    0.0371,
+    0.1699,
+    0.1264,
+    -0.2186,
+    -0.1274,
+    -0.1864,
+    -0.2483
+   ],
+   "A_top_minus_bottom": {
+    "diff": -0.3836,
+    "ci": [
+     -0.4185,
+     -0.3475
+    ],
+    "halves": [
+     -0.398,
+     -0.3702
+    ],
+    "pass": true
+   },
+   "B_within_speed_tercile": {
+    "falling": {
+     "diff": 0.1178,
+     "ci": [
+      0.0234,
+      0.2134
+     ],
+     "n_top": 120,
+     "n_bottom": 4139,
+     "halves": [
+      0.0956,
+      0.1327
+     ]
+    },
+    "flat": {
+     "diff": 0.2395,
+     "ci": [
+      0.1381,
+      0.3411
+     ],
+     "n_top": 284,
+     "n_bottom": 325,
+     "halves": [
+      0.3282,
+      0.1508
+     ]
+    },
+    "rising": {
+     "diff": -0.0638,
+     "ci": [
+      -0.1511,
+      0.0273
+     ],
+     "n_top": 3161,
+     "n_bottom": 154,
+     "halves": [
+      -0.0304,
+      -0.0899
+     ]
+    }
+   },
+   "turn": {
+    "rising_then_falls": {
+     "unconditional_pct": 65.3,
+     "by_K_decile_pct": [
+      62.7,
+      72.7,
+      73.2,
+      67.7,
+      62.8,
+      64.6,
+      62.3,
+      63.7,
+      65.2,
+      69.9
+     ]
+    },
+    "falling_then_rises": {
+     "unconditional_pct": 62.0,
+     "by_K_decile_pct": [
+      60.7,
+      61.8,
+      61.5,
+      59.7,
+      62.4,
+      62.6,
+      66.8,
+      69.9,
+      66.1,
+      68.2
+     ]
+    }
+   },
+   "C_regression": {
+    "K over level+speed": {
+     "n": 43200,
+     "lift_pct": 0.0,
+     "ci": [
+      -0.009,
+      1.037
+     ],
+     "halves": [
+      0.021,
+      -0.01
+     ],
+     "pass": false
+    },
+    "shuffled K over level+speed (placebo)": {
+     "n": 43200,
+     "lift_pct": -0.0,
+     "ci": [
+      -0.123,
+      0.001
+     ],
+     "halves": [
+      -0.0,
+      0.0
+     ],
+     "pass": false
+    },
+    "EXPLORATORY K + K x speed over level+speed": {
+     "n": 43200,
+     "lift_pct": 0.0,
+     "ci": [
+      -0.01,
+      0.94
+     ],
+     "halves": [
+      0.023,
+      -0.011
+     ],
+     "pass": false
+    },
+    "K alone over clock": {
+     "n": 43200,
+     "lift_pct": 0.057,
+     "ci": [
+      0.028,
+      3.093
+     ],
+     "halves": [
+      0.067,
+      0.051
+     ],
+     "pass": true
+    },
+    "speed alone over clock": {
+     "n": 43200,
+     "lift_pct": 0.158,
+     "ci": [
+      0.058,
+      10.101
+     ],
+     "halves": [
+      0.231,
+      0.121
+     ],
+     "pass": true
+    }
+   }
+  },
+  "2h": {
+   "rows": 43200,
+   "days": 1600,
+   "mean_excess_change_by_K_decile": [
+    0.5417,
+    -0.0087,
+    -0.0282,
+    0.0979,
+    0.0967,
+    0.0565,
+    0.0281,
+    0.0023,
+    -0.0664,
+    -0.7323
+   ],
+   "A_top_minus_bottom": {
+    "diff": -1.2739,
+    "ci": [
+     -2.0626,
+     -0.79
+    ],
+    "halves": [
+     -1.3375,
+     -1.2395
+    ],
+    "pass": true
+   },
+   "B_within_speed_tercile": {
+    "falling": {
+     "diff": -0.2804,
+     "ci": [
+      -1.0177,
+      0.2424
+     ],
+     "n_top": 164,
+     "n_bottom": 4272,
+     "halves": [
+      -0.4618,
+      null
+     ]
+    },
+    "flat": {
+     "diff": 0.4417,
+     "ci": [
+      0.3279,
+      0.5548
+     ],
+     "n_top": 403,
+     "n_bottom": 138,
+     "halves": [
+      0.4562,
+      0.3643
+     ]
+    },
+    "rising": {
+     "diff": -0.0831,
+     "ci": [
+      -0.4424,
+      0.3338
+     ],
+     "n_top": 3852,
+     "n_bottom": 19,
+     "halves": [
+      null,
+      null
+     ]
+    }
+   },
+   "turn": {
+    "rising_then_falls": {
+     "unconditional_pct": 63.6,
+     "by_K_decile_pct": [
+      67.2,
+      70.6,
+      68.2,
+      66.5,
+      63.1,
+      61.4,
+      60.1,
+      61.6,
+      63.5,
+      67.8
+     ]
+    },
+    "falling_then_rises": {
+     "unconditional_pct": 57.6,
+     "by_K_decile_pct": [
+      54.5,
+      57.0,
+      56.6,
+      57.3,
+      60.7,
+      59.4,
+      60.9,
+      60.3,
+      63.0,
+      57.2
+     ]
+    }
+   },
+   "C_regression": {
+    "K over level+speed": {
+     "n": 43200,
+     "lift_pct": -0.004,
+     "ci": [
+      -0.01,
+      0.22
+     ],
+     "halves": [
+      -0.007,
+      -0.001
+     ],
+     "pass": false
+    },
+    "shuffled K over level+speed (placebo)": {
+     "n": 43200,
+     "lift_pct": -0.0,
+     "ci": [
+      -0.022,
+      0.0
+     ],
+     "halves": [
+      -0.0,
+      -0.0
+     ],
+     "pass": false
+    },
+    "EXPLORATORY K + K x speed over level+speed": {
+     "n": 43200,
+     "lift_pct": -0.016,
+     "ci": [
+      -0.871,
+      -0.003
+     ],
+     "halves": [
+      -0.034,
+      -0.002
+     ],
+     "pass": false
+    },
+    "K alone over clock": {
+     "n": 43200,
+     "lift_pct": 0.056,
+     "ci": [
+      0.031,
+      5.501
+     ],
+     "halves": [
+      0.059,
+      0.054
+     ],
+     "pass": true
+    },
+    "speed alone over clock": {
+     "n": 43200,
+     "lift_pct": 0.104,
+     "ci": [
+      0.046,
+      11.334
+     ],
+     "halves": [
+      0.124,
+      0.088
+     ],
+     "pass": true
+    }
+   }
+  },
+  "1d": {
+   "rows": 43173,
+   "days": 1599,
+   "mean_excess_change_by_K_decile": [
+    0.0546,
+    0.0846,
+    0.0776,
+    0.0865,
+    0.0538,
+    0.0089,
+    -0.0031,
+    -0.0058,
+    -0.0802,
+    -0.2672
+   ],
+   "A_top_minus_bottom": {
+    "diff": -0.3218,
+    "ci": [
+     -0.4013,
+     -0.2294
+    ],
+    "halves": [
+     -0.2451,
+     -0.3821
+    ],
+    "pass": true
+   },
+   "B_within_speed_tercile": {
+    "falling": {
+     "diff": 0.2376,
+     "ci": [
+      -0.0917,
+      0.5984
+     ],
+     "n_top": 99,
+     "n_bottom": 4120,
+     "halves": [
+      null,
+      0.241
+     ]
+    },
+    "flat": {
+     "diff": -0.0378,
+     "ci": [
+      -0.2397,
+      0.1619
+     ],
+     "n_top": 368,
+     "n_bottom": 190,
+     "halves": [
+      0.0971,
+      -0.1469
+     ]
+    },
+    "rising": {
+     "diff": 0.0314,
+     "ci": [
+      -0.4961,
+      0.4938
+     ],
+     "n_top": 3939,
+     "n_bottom": 59,
+     "halves": [
+      0.0214,
+      null
+     ]
+    }
+   },
+   "turn": {
+    "rising_then_falls": {
+     "unconditional_pct": 64.1,
+     "by_K_decile_pct": [
+      null,
+      66.7,
+      60.3,
+      61.6,
+      61.3,
+      61.2,
+      61.8,
+      61.7,
+      63.7,
+      71.9
+     ]
+    },
+    "falling_then_rises": {
+     "unconditional_pct": 58.6,
+     "by_K_decile_pct": [
+      52.1,
+      57.0,
+      58.3,
+      62.5,
+      59.6,
+      62.7,
+      60.1,
+      68.4,
+      60.9,
+      58.6
+     ]
+    }
+   },
+   "C_regression": {
+    "K over level+speed": {
+     "n": 43173,
+     "lift_pct": 0.774,
+     "ci": [
+      -0.21,
+      1.869
+     ],
+     "halves": [
+      1.94,
+      0.008
+     ],
+     "pass": false
+    },
+    "shuffled K over level+speed (placebo)": {
+     "n": 43173,
+     "lift_pct": -0.008,
+     "ci": [
+      -0.017,
+      0.001
+     ],
+     "halves": [
+      -0.011,
+      -0.007
+     ],
+     "pass": false
+    },
+    "EXPLORATORY K + K x speed over level+speed": {
+     "n": 43173,
+     "lift_pct": 1.987,
+     "ci": [
+      0.661,
+      3.328
+     ],
+     "halves": [
+      2.959,
+      1.347
+     ],
+     "pass": true
+    },
+    "K alone over clock": {
+     "n": 43173,
+     "lift_pct": 3.854,
+     "ci": [
+      2.427,
+      5.15
+     ],
+     "halves": [
+      2.719,
+      4.583
+     ],
+     "pass": true
+    },
+    "speed alone over clock": {
+     "n": 43173,
+     "lift_pct": 10.583,
+     "ci": [
+      8.215,
+      12.738
+     ],
+     "halves": [
+      10.737,
+      10.484
+     ],
+     "pass": true
+    }
+   }
+  }
+ }
+}

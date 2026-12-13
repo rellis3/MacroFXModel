@@ -64,8 +64,11 @@ if len(sys.argv) > 1 and sys.argv[1] == "live":
 
 sys.argv = [sys.argv[0], "final"] + sys.argv[1:]      # be1_base_engine reads STAGE, MODE, LSET from argv at import
 import be1_base_engine as BE                          # noqa: E402
+import c1_calibration as C1                           # noqa: E402
 
 FWD = BE.ENGINE.parent / "forward"
+if C1.LOG is None:                                    # 2026-12-13: first run with the chain; C1.log needs an open file
+    C1.LOG = open(C1.DATA / f"be1_forward_{BE.MODE}_{BE.LSET}.log", "a", encoding="utf-8")
 
 
 def predict(eng, D):

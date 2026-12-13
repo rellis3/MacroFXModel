@@ -1,0 +1,150 @@
+{
+ "mode": "live",
+ "source": "https://macrofxmodel-production.up.railway.app/api/vol-line-engine",
+ "markets": {
+  "GOLD": {
+   "rows": 25,
+   "days": 2,
+   "share_yes": 36.0,
+   "logloss_engine": 0.5763,
+   "logloss_old": 0.7789,
+   "lift_pct": 26.01,
+   "fifths_forecast_happened_n": [
+    [
+     11.2,
+     40.0,
+     5
+    ],
+    [
+     26.4,
+     20.0,
+     5
+    ],
+    [
+     38.8,
+     0.0,
+     5
+    ],
+    [
+     50.1,
+     20.0,
+     5
+    ],
+    [
+     67.7,
+     100.0,
+     5
+    ]
+   ],
+   "ready": false
+  },
+  "EURUSD": {
+   "rows": 31,
+   "days": 2,
+   "share_yes": 54.8,
+   "logloss_engine": 0.4547,
+   "logloss_old": 0.7945,
+   "lift_pct": 42.76,
+   "fifths_forecast_happened_n": [
+    [
+     12.7,
+     0.0,
+     6
+    ],
+    [
+     24.8,
+     16.7,
+     6
+    ],
+    [
+     47.1,
+     83.3,
+     6
+    ],
+    [
+     57.7,
+     66.7,
+     6
+    ],
+    [
+     71.5,
+     100.0,
+     7
+    ]
+   ],
+   "ready": false
+  },
+  "NQ": {
+   "rows": 31,
+   "days": 2,
+   "share_yes": 32.3,
+   "logloss_engine": 0.6235,
+   "logloss_old": 0.6653,
+   "lift_pct": 6.28,
+   "fifths_forecast_happened_n": [
+    [
+     15.9,
+     0.0,
+     6
+    ],
+    [
+     25.9,
+     66.7,
+     6
+    ],
+    [
+     33.4,
+     14.3,
+     7
+    ],
+    [
+     43.5,
+     60.0,
+     5
+    ],
+    [
+     57.4,
+     28.6,
+     7
+    ]
+   ],
+   "ready": false
+  },
+  "GBPUSD": {
+   "rows": 26,
+   "days": 2,
+   "share_yes": 57.7,
+   "logloss_engine": 0.4643,
+   "logloss_old": 0.7027,
+   "lift_pct": 33.93,
+   "fifths_forecast_happened_n": [
+    [
+     13.4,
+     20.0,
+     5
+    ],
+    [
+     30.4,
+     0.0,
+     5
+    ],
+    [
+     53.7,
+     80.0,
+     5
+    ],
+    [
+     61.8,
+     80.0,
+     5
+    ],
+    [
+     74.9,
+     100.0,
+     6
+    ]
+   ],
+   "ready": false
+  }
+ }
+}

@@ -1,11 +1,11 @@
 {
  "instrument": "GBPUSD",
  "first_bar_utc": "2016-01-04 00:00:00+00:00",
- "last_bar_utc": "2026-12-02 19:30:00+00:00",
- "sessions_kept_total": 2830,
- "sessions_in_window": 2635,
+ "last_bar_utc": "2026-12-11 21:59:00+00:00",
+ "sessions_kept_total": 2838,
+ "sessions_in_window": 2643,
  "first_session": "2016-01-04",
- "last_session": "2026-12-01",
+ "last_session": "2026-12-11",
  "dropped_low_coverage": [],
  "n_dropped_low_coverage": 0,
  "duplicates": 0,
@@ -436,22 +436,22 @@
    "median_ratio_rv_park": 1.1322457793401868
   },
   "2026": {
-   "weekday_sessions": 239,
-   "kept": 238,
-   "kept_share": 0.99581589958159,
-   "missing_minute_share": 0.0013782785841609524,
-   "median_ratio_rv_park": 1.1336535761169637
+   "weekday_sessions": 247,
+   "kept": 246,
+   "kept_share": 0.9959514170040485,
+   "missing_minute_share": 0.0013426952451343066,
+   "median_ratio_rv_park": 1.1343413962204276
   }
  },
- "median_ratio_rv_park": 1.1588947146613793,
+ "median_ratio_rv_park": 1.1591517397236106,
  "missing_by_london_hour": [
-  0.0615,
-  0.0313,
-  0.0343,
-  0.0476,
-  0.0644,
-  0.0657,
-  0.0419,
+  0.0613,
+  0.0312,
+  0.0342,
+  0.0475,
+  0.0643,
+  0.0655,
+  0.0418,
   0.0061,
   0.0016,
   0.002,
@@ -464,9 +464,9 @@
   0.0027,
   0.0078,
   0.0158,
-  0.0223,
-  0.0305,
-  0.0971
+  0.0222,
+  0.0304,
+  0.0968
  ],
  "dst_seams": [
   {
@@ -1145,34 +1145,34 @@
  "clock_check": {
   "n_mismatch_sessions": 180,
   "normal_peak_1230_1330": [
-   1.2546446097907877,
-   22.569774097072127
+   1.253524270460524,
+   22.69288634656169
   ],
   "mismatch_peak_1230_1330": [
    12.838494933841389,
    2.321684892219303
   ],
   "normal_peak_1330_1430": [
-   22.569774097072127,
-   2.284560381426146
+   22.69288634656169,
+   2.28256590186579
   ],
   "mismatch_peak_1330_1430": [
    2.321684892219303,
    2.274221263481694
   ]
  },
- "median_jump_share": 0.07316675654172267,
+ "median_jump_share": 0.0732198697767078,
  "long_gap_sessions": [
   "2022-05-12",
   "2024-05-20"
  ],
- "long_gap_share": 0.0007590132827324478,
+ "long_gap_share": 0.0007567158531971245,
  "gate0": {
   "G0a_duplicates": true,
   "G0b_coverage_fail_years": [
    2019
   ],
-  "G0e_long_gap_share": 0.0007590132827324478,
+  "G0e_long_gap_share": 0.0007567158531971245,
   "G0e_pass": true,
   "G0c_dst_fail": [
    {

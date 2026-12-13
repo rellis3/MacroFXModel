@@ -1,11 +1,11 @@
 {
  "instrument": "NQ",
  "first_bar_utc": "2016-01-04 00:00:00+00:00",
- "last_bar_utc": "2026-12-02 19:32:00+00:00",
- "sessions_kept_total": 2817,
- "sessions_in_window": 2623,
+ "last_bar_utc": "2026-12-11 21:59:00+00:00",
+ "sessions_kept_total": 2825,
+ "sessions_in_window": 2631,
  "first_session": "2016-01-04",
- "last_session": "2026-12-01",
+ "last_session": "2026-12-11",
  "dropped_low_coverage": [
   [
    "2020-03-09",
@@ -22,7 +22,7 @@
  ],
  "n_dropped_low_coverage": 3,
  "duplicates": 0,
- "spike_reverse_candidates": 193,
+ "spike_reverse_candidates": 194,
  "spikes": [
   {
    "date": "2016-01-27",
@@ -449,23 +449,23 @@
    "median_ratio_rv_park": 1.0883879989456984
   },
   "2026": {
-   "weekday_sessions": 239,
-   "kept": 238,
-   "kept_share": 0.99581589958159,
-   "missing_minute_share": 0.011659663865546177,
+   "weekday_sessions": 247,
+   "kept": 246,
+   "kept_share": 0.9959514170040485,
+   "missing_minute_share": 0.011280487804878003,
    "median_ratio_rv_park": 1.0929389026787049
   }
  },
  "median_ratio_rv_park": 1.0987463681577638,
  "missing_by_london_hour": [
-  0.0325,
+  0.0324,
   0.0097,
-  0.0119,
+  0.0118,
   0.0212,
-  0.0358,
-  0.0411,
+  0.0357,
+  0.041,
   0.0241,
-  0.0093,
+  0.0092,
   0.0026,
   0.0055,
   0.0077,
@@ -476,10 +476,10 @@
   0.0024,
   0.0027,
   0.0032,
-  0.0334,
-  0.0357,
-  0.0444,
-  0.2252
+  0.0333,
+  0.0356,
+  0.0442,
+  0.2245
  ],
  "dst_seams": [
   {
@@ -1142,23 +1142,23 @@
  "clock_check": {
   "n_mismatch_sessions": 177,
   "normal_peak_1230_1330": [
-   0.7394092246836239,
-   15.608786984802471
+   0.7397553775062093,
+   15.577309683394777
   ],
   "mismatch_peak_1230_1330": [
    9.239879627832467,
    10.728660146384545
   ],
   "normal_peak_1330_1430": [
-   15.608786984802471,
-   12.48260931049828
+   15.577309683394777,
+   12.520410958847185
   ],
   "mismatch_peak_1330_1430": [
    10.728660146384545,
    3.981717024455523
   ]
  },
- "median_jump_share": 0.04824658028470874,
+ "median_jump_share": 0.04827649675303036,
  "long_gap_sessions": [
   "2017-06-05",
   "2018-06-13",
@@ -1177,13 +1177,13 @@
   "2025-01-09",
   "2026-04-03"
  ],
- "long_gap_share": 0.006099885627144491,
+ "long_gap_share": 0.006081337894336754,
  "gate0": {
   "G0a_duplicates": true,
   "G0b_coverage_fail_years": [
    2017
   ],
-  "G0e_long_gap_share": 0.006099885627144491,
+  "G0e_long_gap_share": 0.006081337894336754,
   "G0e_pass": true,
   "G0c_dst_fail": [
    {

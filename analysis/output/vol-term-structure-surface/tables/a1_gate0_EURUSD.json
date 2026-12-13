@@ -1,11 +1,11 @@
 {
  "instrument": "EURUSD",
  "first_bar_utc": "2016-01-04 00:00:00+00:00",
- "last_bar_utc": "2026-12-02 19:28:00+00:00",
- "sessions_kept_total": 2830,
- "sessions_in_window": 2635,
+ "last_bar_utc": "2026-12-11 21:59:00+00:00",
+ "sessions_kept_total": 2838,
+ "sessions_in_window": 2643,
  "first_session": "2016-01-04",
- "last_session": "2026-12-01",
+ "last_session": "2026-12-11",
  "dropped_low_coverage": [],
  "n_dropped_low_coverage": 0,
  "duplicates": 0,
@@ -436,22 +436,22 @@
    "median_ratio_rv_park": 1.1778055502837834
   },
   "2026": {
-   "weekday_sessions": 239,
-   "kept": 238,
-   "kept_share": 0.99581589958159,
-   "missing_minute_share": 0.001906671759612899,
+   "weekday_sessions": 247,
+   "kept": 246,
+   "kept_share": 0.9959514170040485,
+   "missing_minute_share": 0.0018662232076865903,
    "median_ratio_rv_park": 1.1229848621926335
   }
  },
  "median_ratio_rv_park": 1.1461809005547785,
  "missing_by_london_hour": [
-  0.0545,
+  0.0543,
   0.018,
-  0.0216,
-  0.0325,
-  0.0475,
-  0.0511,
-  0.027,
+  0.0215,
+  0.0324,
+  0.0473,
+  0.051,
+  0.0269,
   0.0028,
   0.0016,
   0.0014,
@@ -466,7 +466,7 @@
   0.0089,
   0.0134,
   0.0205,
-  0.0804
+  0.0802
  ],
  "dst_seams": [
   {
@@ -1145,36 +1145,36 @@
  "clock_check": {
   "n_mismatch_sessions": 180,
   "normal_peak_1230_1330": [
-   1.4264481368356752,
-   29.306601004060443
+   1.4262240930923817,
+   29.45001508325834
   ],
   "mismatch_peak_1230_1330": [
    17.21367812435181,
    1.858578334417422
   ],
   "normal_peak_1330_1430": [
-   29.306601004060443,
-   2.2330538145637293
+   29.45001508325834,
+   2.238665338844959
   ],
   "mismatch_peak_1330_1430": [
    1.858578334417422,
    1.9351142887952215
   ]
  },
- "median_jump_share": 0.06420226988519517,
+ "median_jump_share": 0.06422104981797816,
  "long_gap_sessions": [
   "2018-03-30",
   "2020-09-24",
   "2022-05-12",
   "2024-05-20"
  ],
- "long_gap_share": 0.0015180265654648956,
+ "long_gap_share": 0.001513431706394249,
  "gate0": {
   "G0a_duplicates": true,
   "G0b_coverage_fail_years": [
    2019
   ],
-  "G0e_long_gap_share": 0.0015180265654648956,
+  "G0e_long_gap_share": 0.001513431706394249,
   "G0e_pass": true,
   "G0c_dst_fail": [
    {

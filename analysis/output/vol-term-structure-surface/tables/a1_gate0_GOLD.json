@@ -1,15 +1,15 @@
 {
  "instrument": "GOLD",
  "first_bar_utc": "2016-01-04 00:00:00+00:00",
- "last_bar_utc": "2026-12-02 19:31:00+00:00",
- "sessions_kept_total": 2817,
- "sessions_in_window": 2623,
+ "last_bar_utc": "2026-12-11 21:59:00+00:00",
+ "sessions_kept_total": 2825,
+ "sessions_in_window": 2631,
  "first_session": "2016-01-04",
- "last_session": "2026-12-01",
+ "last_session": "2026-12-11",
  "dropped_low_coverage": [],
  "n_dropped_low_coverage": 0,
  "duplicates": 0,
- "spike_reverse_candidates": 130,
+ "spike_reverse_candidates": 131,
  "spikes": [
   {
    "date": "2016-02-05",
@@ -339,6 +339,11 @@
    "r_pct": 1.4551152551691389
   },
   {
+   "date": "2026-12-04",
+   "london_time": "13:30",
+   "r_pct": 1.427153594637258
+  },
+  {
    "date": "2016-09-02",
    "london_time": "13:30",
    "r_pct": 1.4138175696929909
@@ -357,11 +362,6 @@
    "date": "2016-07-08",
    "london_time": "13:30",
    "r_pct": -1.3243496773554648
-  },
-  {
-   "date": "2022-10-13",
-   "london_time": "13:30",
-   "r_pct": -1.3054168285549486
   }
  ],
  "by_year": {
@@ -436,37 +436,37 @@
    "median_ratio_rv_park": 1.0917616815220144
   },
   "2026": {
-   "weekday_sessions": 239,
-   "kept": 237,
-   "kept_share": 0.9916317991631799,
-   "missing_minute_share": 0.008266206367472217,
-   "median_ratio_rv_park": 1.0763269334907768
+   "weekday_sessions": 247,
+   "kept": 245,
+   "kept_share": 0.9919028340080972,
+   "missing_minute_share": 0.007996289424860858,
+   "median_ratio_rv_park": 1.0742006769965522
   }
  },
- "median_ratio_rv_park": 1.141685753460707,
+ "median_ratio_rv_park": 1.141293377200486,
  "missing_by_london_hour": [
-  0.0234,
+  0.0233,
   0.0071,
-  0.0084,
-  0.0164,
-  0.0277,
-  0.0281,
+  0.0083,
+  0.0163,
+  0.0276,
+  0.028,
   0.0136,
   0.0031,
   0.003,
-  0.0043,
+  0.0042,
   0.0059,
-  0.0073,
-  0.0043,
+  0.0072,
+  0.0042,
   0.0006,
   0.0004,
   0.0007,
   0.0016,
   0.0034,
   0.0175,
-  0.0306,
-  0.0416,
-  0.1322
+  0.0305,
+  0.0415,
+  0.1317
  ],
  "dst_seams": [
   {
@@ -1137,36 +1137,36 @@
  "clock_check": {
   "n_mismatch_sessions": 179,
   "normal_peak_1230_1330": [
-   1.101835589782255,
-   22.87491303431539
+   1.1010363876884763,
+   23.001215285244054
   ],
   "mismatch_peak_1230_1330": [
    10.424671229742266,
    3.365637475197187
   ],
   "normal_peak_1330_1430": [
-   22.87491303431539,
-   3.6974261077985284
+   23.001215285244054,
+   3.6901555972497526
   ],
   "mismatch_peak_1330_1430": [
    3.365637475197187,
    2.514671801197739
   ]
  },
- "median_jump_share": 0.05440534256589469,
+ "median_jump_share": 0.05446702662744174,
  "long_gap_sessions": [
   "2022-05-12",
   "2022-10-13",
   "2024-05-20",
   "2025-11-28"
  ],
- "long_gap_share": 0.0015249714067861228,
+ "long_gap_share": 0.0015203344735841885,
  "gate0": {
   "G0a_duplicates": true,
   "G0b_coverage_fail_years": [
    2019
   ],
-  "G0e_long_gap_share": 0.0015249714067861228,
+  "G0e_long_gap_share": 0.0015203344735841885,
   "G0e_pass": true,
   "G0c_dst_fail": [
    {
