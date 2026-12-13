@@ -87,6 +87,19 @@ allowed before registering because it never touches a setup outcome.
 Direction? Tradability after costs? Cause? Name each thing a reader might wrongly take
 from a pass, and say it is out of scope.
 
+## 7b. QA exemptions (only if this study is a deliberate exception)
+
+`scripts/research_qa.mjs` runs before banking and three of its checks block a bank (see the research-protocol skill). If this
+study breaks one of them **on purpose**, register that here, now, with the reason — not after seeing the result:
+
+```
+**QA exemption:** MISALIGNED - owner rule "analysis shows all data" (2026-12): this study tracks live data past the lockbox cut
+```
+
+Codes: `MISALIGNED` (`LOCKBOX`, `ORDER`), `UNDERPOWERED` (`POWER`), `WRONG_TEST` (`TEST`), `MISSING_CONTROL` (`CONTROL`,
+`PLACEBO`), `NOT_REPLICATED` (`REPLICATION`). A code with no reason is refused. The outcome is still reported either way, with
+your reason beside it; it just stops blocking the bank. Delete this section if there is nothing to exempt.
+
 ## 8. What each verdict changes (required)
 
 - **Pass** → the ledger entry, and what the page / brief / bot does with it.

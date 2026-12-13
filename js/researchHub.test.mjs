@@ -185,6 +185,13 @@ test('the register: every status parses, FORWARD rows carry a score date, the Do
   const fw = m.find(s => s.id === 'test').tiles.find(t => t.label === 'Forward records');
   assert.equal(fw.value, 3); assert.match(fw.hint, /1 due to score/); assert.equal(fw.warn, true);
   assert.equal(m.find(s => s.id === 'test').tiles[0].value, 1, 'RESULTS counts as live work');
+  // The confirmation stage sits in Known: a validated result is not finished until it is re-tested on data it never saw.
+  const ev = [{ id: 'a', verdict: 'validated', date: '2027-01-10', claim: 'x' }, { id: 'b', verdict: 'validated', date: '2026-01-10', claim: 'y' }];
+  const con = H.hubMap({ register: rows, evidence: ev, today: '2027-01-20' }).find(s => s.id === 'known').tiles.find(t => t.label === 'Validated, re-tested forward');
+  assert.equal(con.value, 0, 'neither has a forward record, so none is confirmed');
+  assert.match(con.hint, /2 validated/); assert.match(con.hint, /2 with no forward record/); assert.equal(con.warn, true);
+  const quiet = H.hubMap({ register: rows, today: '2027-01-20' }).find(s => s.id === 'known').tiles.find(t => t.label === 'Validated, re-tested forward');
+  assert.equal(quiet.value, null, 'with no Evidence Book it says nothing rather than a silent zero');
 });
 
 test('Research QA summary: a mechanical outcome blocks only the verdict words it names, a heuristic one asks, an exempted one does neither', () => {

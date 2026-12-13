@@ -16,6 +16,7 @@
  * intake ledger), the drop-box queue and the map's counts. Tested in js/researchHub.test.mjs.
  */
 import { pickRelevant } from './researchCase.js';
+import { confirmationSummary } from './forwardRecord.js';
 
 export const QUEUE_KEY = 'research_intake_queue_v1';
 export const MAX_QUEUE = 400;
@@ -304,6 +305,8 @@ export function hubMap({ rooms = null, roe = null, agendas = null, register = nu
   const forward = register ? register.filter(r => r.status === 'FORWARD') : null;
   const due = forward ? forward.filter(r => r.due && r.due <= today) : null;
   const qd = queue?.items ?? null;
+  // The confirmation stage: validated is not the end of a study (js/forwardRecord.js). Needs both lists, or it says nothing.
+  const confirm = evidence && register ? confirmationSummary(evidence, register, { today }) : null;
   const evCounts = evidence ? evidence.reduce((o, e) => { const v = String(e.verdict ?? 'other').toLowerCase(); o[v] = (o[v] ?? 0) + 1; return o; }, {}) : null;
   const latest = evidence ? [...evidence].filter(e => e.date).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6).map(e => ({ id: e.id, verdict: e.verdict, date: e.date, claim: clean(e.claim, 180) })) : null;
   return [
@@ -331,6 +334,9 @@ export function hubMap({ rooms = null, roe = null, agendas = null, register = nu
     ] },
     { id: 'known', n: 5, title: 'Known', sub: 'the verdicts', tiles: [
       { label: 'Evidence Book entries', value: evidence ? evidence.length : null, href: 'evidence.html', hint: evCounts ? Object.entries(evCounts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${v} ${k}`).join(' · ') : '' },
+      { label: 'Validated, re-tested forward', value: confirm ? confirm.confirmed : null, href: '#test',
+        hint: confirm ? confirm.text : 'a validated result passed on the sample it was scored on; the forward record is the second test, on data it never saw',
+        warn: !!(confirm && (confirm.due || confirm.gaps)) },
       { label: 'Banked in the last 7 days', value: week ? week.n : null, href: 'evidence.html', hint: week ? (week.n ? ['validated', 'null', 'underpowered', 'context'].filter(v => week.counts[v]).map(v => `${week.counts[v]} ${v}`).join(' · ') : 'no study banked this week') : '' },
       { label: 'Research Log', value: null, link: true, href: 'research-log.html', hint: 'what each study found, in plain words' },
       { label: 'Banked studies', value: register ? register.filter(r => r.status === 'BANKED').length : null, href: '#test', hint: 'closed rows in the register' },

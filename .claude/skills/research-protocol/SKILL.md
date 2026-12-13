@@ -36,9 +36,10 @@ and say in the prereg which ones you applied.
 | 2. **Register** | Write `forge/<STEM>_PREREG.md` from `MD files/PREREG_TEMPLATE.md` plus the header block in `references/prereg.md`. Register row → `REGISTERED` | **the prereg and its register row, nothing else**, pushed **before** any script computes a setup outcome (control-sample SDs for the power table are allowed, as the template says) |
 | 3. **Build & run** | Scripts in `scripts/<slug>/`, outputs in `analysis/output/<slug>/`. One seed for the whole study, from the prereg. Row → `RUNNING` | scripts may be committed as you go |
 | 4. **Results** | `analysis/output/<slug>/RESULTS.md` + `results.json` (`references/results-and-banking.md`). Verdict is one of the four words. Row → `RESULTS` | results in their own commit, never the prereg's |
-| 4.5. **QA** | `node scripts/research_qa.mjs <slug> --write` writes `analysis/output/<slug>/QA.json`: can the result be interpreted? Outcomes PASS, UNDERPOWERED, MISALIGNED, MISSING_CONTROL, WRONG_TEST, NOT_REPLICATED, each with its numbers. Runs before banking. Fix what it names or say in RESULTS.md why it stands; a QA.json carrying MISALIGNED or WRONG_TEST blocks banking as `validated` | QA.json goes in the results commit |
+| 4.5. **QA** | `node scripts/research_qa.mjs <slug> --write` writes `analysis/output/<slug>/QA.json`: can the result be interpreted? Six outcomes, each with its numbers, and each with an **authority** (below). Banking refuses outright if QA.json is missing. Fix what a mechanical outcome names, bank a verdict it allows, or exempt it in the prereg with a reason | QA.json goes in the results commit |
 | 5. **Bank** | `node scripts/bank_result.mjs <slug>` drafts the entry and the `POWER` row from results.json, the prereg and RESULTS.md (`--write` inserts them; every guessed field carries `// CHECK`, review each). Ledger entry in `js/deskEvidence.js` (`doc` = the prereg path), a `POWER` row, then `node scripts/build_trial_ledger.mjs`, a one-liner in any domain register, then row → `BANKED` with the ledger id | **same PR as the results**; run `node js/deskEvidence.test.mjs` first |
 | 6. **Surface** | Open the PR (draft is fine) so the work is reviewable, and say in it which register row it closes | — |
+| 7. **Confirm** | **Only for `validated`.** Banking validated says the rule passed on the sample it was scored on; it does not say it works. Open a forward record: freeze the rule, start the recorder, add the `FORWARD` row the bank script prints (it carries `confirms: <slug>`, which is what joins the record to the study), and write the short prereg it names. Until that record is scored the desk may say "validated in sample", never "it works" | the row and its prereg, pushed before the first forward session |
 
 Work on the session's own branch; one study (or one family) per PR keeps review and banking clean.
 Step 1 takes one minute, and it's the step that fixes visibility. A study with no register row is invisible until
@@ -47,6 +48,35 @@ somebody merges it, and that can be never.
 **Exploratory looks** (a quick "is there anything here?") skip steps 2 and 5, but they still get a register row
 (`status: EXPLORATORY`). The answer must be labelled "exploratory, not pre-registered". An exploratory result is never
 banked as `validated`. If it looks interesting, the next step is a prereg on fresh data.
+
+## How much authority a QA outcome has
+
+Three of the six checks are arithmetic on the numbers in the files or a date comparison. Three are keyword searches, or
+nothing at all. They are not worth the same, and the bank script treats them differently (`js/researchQa.js`, `BLOCKS`):
+
+| Outcome | Kind | What it does to a bank |
+|---|---|---|
+| `MISALIGNED` | mechanical | blocks every verdict word: the study is not registered, is out of order, or scored past the lockbox cut |
+| `UNDERPOWERED` | mechanical | blocks `validated` and `null`. The same cell may be banked **as** `underpowered` — that is the honest word for it |
+| `WRONG_TEST` | mechanical | blocks `validated` and `null` |
+| `MISSING_CONTROL` | heuristic | blocks nothing. A question to answer in RESULTS.md |
+| `NOT_REPLICATED` | heuristic | blocks nothing. A question to answer in RESULTS.md |
+| `PASS` | none | means **no check fired**, not that the result is sound. Never report a PASS as a tick |
+
+**Exemptions.** A study that is a deliberate exception registers that in its prereg, before the run, with a reason:
+
+```
+**QA exemption:** MISALIGNED - owner rule "analysis shows all data" (2026-12): this study tracks live data past the cut on purpose
+```
+
+Codes: `MISALIGNED` (or `LOCKBOX` / `ORDER`), `UNDERPOWERED` (or `POWER`), `WRONG_TEST` (or `TEST`), `MISSING_CONTROL`
+(or `CONTROL` / `PLACEBO`), `NOT_REPLICATED` (or `REPLICATION`). A bare code with no reason is refused and reported as
+unreadable. An exempted outcome is **still printed** — hiding it would read as if the check had never fired — it simply
+stops blocking, and carries your reason with it.
+
+The pass has been measured once, over the whole back catalogue: `plans/RESEARCH_QA_PRECISION.md` says what it got right,
+the six things it was reading wrongly (now fixed), and what is still unmeasured — above all its false-negative rate.
+`node scripts/research_qa_sweep.mjs` re-runs that sweep.
 
 ## Naming: one id, everywhere
 

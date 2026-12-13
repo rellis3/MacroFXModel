@@ -5,6 +5,7 @@
  * Pure: the CLI (scripts/bank_result.mjs) reads the files and does the insert. Tested in js/bankResult.test.mjs.
  */
 import { parsePrereg, parseResultsMd, collectBlocks, scanResults, verdictWordOf, parseInstruments, qaGate, QA_FILE_OF, VERDICT_WORDS } from './researchQa.js';
+import { forwardAsk } from './forwardRecord.js';
 
 export const DOMAINS = ['macro', 'events', 'positioning', 'price', 'volatility', 'execution', 'misc'];
 
@@ -186,5 +187,8 @@ export function formatDraft(d, slug) {
     '── paste at the TOP of DESK_EVIDENCE in js/deskEvidence.js (after the line `export const DESK_EVIDENCE = [`; newest first) ──', d.text.entryBlock,
     '── paste at the top of the POWER map (after the line `const POWER = {`) ──', d.text.powerLine,
     `${d.checks.length} CHECK comment(s) mark guessed fields. Then: node js/deskEvidence.test.mjs && node scripts/build_trial_ledger.mjs, a line in the domain register, register row -> BANKED.`];
+  if (d.notes?.length) { L.push('', '── notes ──'); for (const n of d.notes) L.push(`  ${n}`); }
+  // Banking VALIDATED opens the confirmation stage, it does not close the study (owner, 2026-12-13).
+  if (d.entry.verdict === 'validated') L.push('', '── the confirmation stage ──', forwardAsk(d.entry, { branch: d.register.split('|').map(c => c.trim())[4] || 'main' }));
   return L.join('\n');
 }
