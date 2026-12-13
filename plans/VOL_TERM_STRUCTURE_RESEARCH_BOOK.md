@@ -3217,3 +3217,66 @@ never scored.
 **Logged and scored.** Same session file (`cp: [...]`), outcome filled 2 h later with the usual and the realised 2-hour
 move; the scorecard (?summary=1) carries `checkpoints` per market (lift over the benchmark, nearer share, bands); read at
 500 a market. Page: vol-line-live "2-hour checkpoints" table and scorecard rows. Size only, never direction.
+
+## 46. Peer review of the programme (2026-12-13) and the options brief (written 2026-12-13, waiting for owner go)
+
+**Review.** Owner asked for a peer review of the programme against C.OG's messages (snippets §14-§17). Published as a Claude
+page (link in chat, 2026-12-13). Findings that change the record: (1) the "Where we are" block on vol-term-structure.html and
+steps 2 and 5 of vol-layer-day.html still carried the 6 Dec wording (second derivative as peak cue, pre-positioning holds)
+under the §38 box that withdrew it; corrected 13 Dec. (2) Audit finding 6 (B1 dummies not matched on 30-min vol) was never
+re-run, so B1's resolve-vs-fizzle pass is unconfirmed. (3) Nothing from C1 to §38 is in the register, the Evidence Book or
+the cog-knowledge verdicts ledger: every result is exploratory; the only frozen test is BE1's forward log. (4) The 7 Dec
+report to C.OG and the 9 Dec summary he replied to carried the pre-§38 claims; he has not been sent the corrected read.
+(5) Framing: the §38 "strong control" (realised vol 30 min / 2 h / day vs the clock) is the short end of his vol
+distribution, so "most of the layer was plain clustering, not C.OG's" should read "the short horizons carry the size
+information; the percentile normalisation, long horizons and both derivatives add little beyond them; the gap adds a bit".
+(6) Live: after two sessions 51 touches scored and 62 flagged late (checkpoints 12 / 92); the weekend idle path does not
+build the profile, so each restart costs forward rows.
+
+### O1 brief: does the vol-event signal beat what the option price already charges? (C.OG 9 Dec, snippet §17)
+
+**His claim.** "Identifying vol event coming … you can have options structures where direction doesn't matter at all /
+Purely the volatility / And you can profit from that directly." A long straddle or strangle, or a variance swap, pays when
+the move that comes is larger than the move the option price allowed for. So the bar is not "realised beats our forecast"
+(what every test so far scored) but "realised beats implied".
+
+**Why the prior is weak (stated before the run).** §38 found the size engine is recent realised vol + releases + clock, and
+implied vol is itself a function of recent realised vol. The repo has one direct precedent: implied vol absorbed 64-73% of
+the GEX range effect (`gex-range-iv`, UNDERPOWERED). The one input with a chance is the short-vs-long gap, the only family
+that survived the strong control. Expected outcome written down now: level inputs NULL; gap UNDERPOWERED or small.
+
+**Data we hold.** Daily Cboe closes: VXN (NQ), GVZ (gold), VIX, VIX9D, VIX3M, VVIX (`fetch_cboe_vol_indices.py`, to 2026-12-04);
+CME iv30 for EURUSD, bridged to QuikStrike to 2026-12-04 (stale after); 1-minute VIX and VXN captures (Yahoo, R2). No options
+chains, no short-dated NQ implied vol, no 0DTE prices. Stage 1 and 2 are therefore synthetic (variance-swap and
+Brenner-Subrahmanyam straddle proxies), labelled as such; stage 3 needs paid options data (CME DataMine NQ options settlements
+or OPRA QQQ) and is the owner's call.
+
+**Stage 1: realised vs implied, daily, NQ and GOLD (EURUSD if the iv30 feed is refreshed).**
+- At each day's 22:00 London reading: implied variance for the next h sessions = IV²/252 × h, with IV = VXN or GVZ (30-day
+  tenor; the term-structure mismatch at h = 1 and 5 is stated, and VIX9D/VIX is used as a tenor-shape check on NQ).
+- Target: log(RV_h / IV_h), the variance-swap payoff per unit notional, for h = 1, 5, 10 sessions. Its unconditional mean is
+  negative (the variance risk premium); the question is whether the signal's extremes move it.
+- Signal state at the reading: the BE1 base engine inputs (realised vol last 30 min, 2 h, day vs the clock), the four gaps,
+  C.OG's ATR regime, expected change from the forecaster; each family alone, then together.
+- Control: IV alone (the market's own forecast) and HAR-RV on log RV, both walk-forward (3-year fits, 6-month blocks from
+  2020-10, both halves at 2023-10-01, day bootstrap). Pass per market = top-decile mean log(RV/IV) above the unconditional
+  with the 95% range clear of 0 in both halves, and R² add over IV + HAR clear of 0. VALIDATED on 2 of 2 (NQ, GOLD);
+  1 of 2 UNDERPOWERED; 0 of 2 NULL.
+- Release days are shown separately (FOMC, CPI, NFP): options are known to price them, so a pass that lives only there is
+  a calendar effect, not his signal.
+
+**Stage 2 (only on a stage 1 pass): the direction-free payoff shape, synthetic.** ATM straddle premium at entry
+≈ 0.8 × S × IV × sqrt(h/252) (Brenner-Subrahmanyam), held h sessions, P&L = |S_h − S_0| − premium, unhedged (his
+"direction doesn't matter"). Costs: a spread of 2%, 5% and 10% of premium swept and stated. Rule: enter on the top decile
+of the stage 1 signal, against always-long-straddle and a signal-shuffled placebo. Pass = net mean P&L > 0 with the range
+clear of 0 in both halves, and above both benchmarks. Also the mirror: the bottom decile as a short-vol read (the quiet-end
+result from §35), reported, not traded.
+
+**Stage 3 (owner decision, cost):** real NQ options settlements for the straddle legs and a short tenor (weekly, 0DTE) where
+his "vol event coming" would actually be traded intraday. Without it, stage 1 and 2 stay "proxy" and are never called a
+strategy result.
+
+**Not in scope:** direction, dealer gamma (not from C.OG), and any change to the live engine.
+
+**Cost.** One script `o1_realised_vs_implied.py` on data already local; about an hour at below-normal priority. Tables
+`tables/o1_rv_iv_<I>.json`; a card on vol-term-structure.html; register row `vts-options-rv-iv`; board card vts-options.
