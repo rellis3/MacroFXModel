@@ -3280,3 +3280,44 @@ strategy result.
 
 **Cost.** One script `o1_realised_vs_implied.py` on data already local; about an hour at below-normal priority. Tables
 `tables/o1_rv_iv_<I>.json`; a card on vol-term-structure.html; register row `vts-options-rv-iv`; board card vts-options.
+
+## 47. D3 brief: the second derivative as a phase-plane state, and convexity across horizons (written 2026-12-13; owner: "assume which test is right")
+
+**The assumption, made because C.OG is not around to ask §9 questions 2 and 7.** His words are "rather than saying volatility
+is x … the rate of change of volatility … and then second derivative". Vol is a level, so his first derivative is our speed and
+his second is our acceleration. That is what A3, M4b, D2a-d and §38 tested, as a number, at 15 settings, with double
+differences, Savitzky-Golay and Kalman fits, on realised vol, expected change and daily implied vol: lag-dependent, and
+nothing beyond recent vol. The relabelling idea (his base object is integrated variance, so his second derivative is our
+speed) is dropped as the less likely reading of "volatility is x". No further estimator sweep: the two retests change the
+question, not the estimator.
+
+**(a) Phase plane.** Speed sign × acceleration sign at the checkpoint: RA rising and speeding up; RD rising and slowing
+(his "about to peak"); FB falling and slowing (bottoming: compression ending, the one state with a mechanism nothing has
+tested); FA falling and speeding up. A state is read only when the signs agree at all three lags (0.5 / 1 / 2 × h); otherwise
+"mixed". The lag problem that killed the continuous acceleration cannot flip an agreeing sign. Series: realised log vol at
+30m, 2h, 1d and the gaps 5m-2h, 30m-1d (A3 construction, EMA span 5).
+
+**(b) Convexity across horizons.** The gaps are the slope of the vol term structure; its second difference across horizons was
+never built: X_short = G|5m-2h − G|2h-1w, X_mid = G|30m-1d − G|1d-4w (gap percentiles, centred near 0).
+
+**Rows, outcome, walk-forward:** exactly c1_strong.py (§38): C1 30-min checkpoints 07:00-20:00, O2 = next 2 h realised
+variance ≥ 1.5 × the clock-implied variance, strong control, 3-year fits, 6-month blocks 2020-10 → 2026-12-01, day bootstrap,
+halves at 2023-10-01. Models: strong over weak (reproduction check against c1_strong); strong + speed (continuous);
+**test (a): phase over strong + speed**; phase over strong (read); strong + gaps; **test (b): convexity over strong + gaps**.
+Descriptive read, no pass rule: O2 observed vs the strong control's own walk-forward prediction per 30m-1d state, with a
+day-bootstrap range on the difference.
+
+**Pass (fixed now), per test:** add's 95% range clears 0 and both halves > 0 on ≥ 3 of 4 → input found (exploratory; a confirm
+needs its own prereg on new data). 1-2 of 4 → UNDERPOWERED, name which. 0 of 4 → NULL, and M4 is closed as a state as well as
+a number. **Expected:** (a) RD reproduces continuous speed; FB the only state with a chance; the family most likely NULL on O2.
+(b) within about ±0.3%, like the gaps' own add.
+
+**Not in scope:** direction (closed); the live engine; A4 regime-transition targets (own brief if (a) passes); volume-time
+derivatives (needs the NT8 export refreshed, stopped 7 Dec) and intraday implied-vol derivatives (VXN 1-min captures): both
+listed in the 13 Dec review as later retests.
+
+**Script and cost.** `scripts/vol-term-structure/d3_phase_convexity.py` (rules in its header; pure helpers unit-tested on
+synthetic series: a concave rising series reads RD on 100% of marks). Needs the local a3/a1 caches and the forecast history,
+so it runs on the laptop: `VTS_LINES=qlike python scripts/vol-term-structure/d3_phase_convexity.py`, below-normal priority
+(set in the script), about the cost of c1_strong (tens of minutes per market). `C1_SMOKE=1` for a two-block wiring check first.
+Tables `tables/d3_phase_<I>.json`; register row `vts-phase-convexity`. Results go here as §47 outcome and on the page.
