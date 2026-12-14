@@ -1822,6 +1822,8 @@ def main_loop(paper_mode: bool, state_interval: int, price_interval: int,
 # ── Entry point ───────────────────────────────────────────────────────────────
 
 if __name__ == '__main__':
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root, for pylego
+    from pylego.venv import ensure_mt5_python; ensure_mt5_python()  # bare `python` has no MetaTrader5: re-run under .venv, not PAPER
     ap = argparse.ArgumentParser(description='MacroFX Trading Bot')
     ap.add_argument('--live',           action='store_true',
                     help='Send real orders to MT5 (default: paper mode)')

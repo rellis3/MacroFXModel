@@ -1355,4 +1355,6 @@ def main() -> None:
 
 
 if __name__ == '__main__':
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root, for pylego
+    from pylego.venv import ensure_mt5_python; ensure_mt5_python()  # bare `python` has no MetaTrader5: re-run under .venv, not PAPER
     main()
