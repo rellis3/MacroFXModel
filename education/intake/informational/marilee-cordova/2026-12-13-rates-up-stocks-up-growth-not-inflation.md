@@ -45,7 +45,11 @@ high-yield spread closely, and that spread has started to widen from tight level
   read. That comparison is the whole point of her clip.
 
 ## Research ideas
-Not carded. Claim 5 (credit leads equities) is already NULL on file, and she makes no forward claim. A conditional variant
+**Tested 2026-12-14** (owner go): `stock-yield-sign-persistence`. The sign repeats into the next 20 days 66% vs 60% by chance
+(CONTEXT, under the pre-set bar); on CPI/Fed days the 20-day sign going in calls how stocks take the day's 2y move 61% vs 54%
+for the slow 252-day sign (VALIDATED; on ordinary days both hit ~59%). See `analysis/output/stock-yield-sign-persistence/RESULTS.md`.
+
+Other ideas not carded. Claim 5 (credit leads equities) is already NULL on file, and she makes no forward claim. A conditional variant
 (does widening matter more when the equity/2y corr is positive?) would be a new cut, but there are too few episodes to power it.
 
 ## Routes

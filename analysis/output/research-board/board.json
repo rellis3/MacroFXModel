@@ -4455,6 +4455,35 @@
     ]
    ],
    "verdict": "CONTEXT (1 day, proxy); NULL (5-10 sessions)"
+  },
+  {
+   "id": "stock-yield-sign-persistence",
+   "programme": "Macro",
+   "column": "done",
+   "title": "Stocks vs the 2y: does the growth/inflation sign last, and does it help on CPI/Fed days?",
+   "theory": "Marilee Cordova clip 2026-12-13: stocks moving up with the 2y = growth-led, down = inflation-led (2022); 20-day corr +0.5 vs ~0 over 6 months (checked: SPX +0.52, Nasdaq +0.54)",
+   "why": "Her label only helps if the sign lasts, or if it tells you how stocks take the next rates surprise",
+   "objective": "H1: sign of one 20-day block vs the next, beyond the base rate (Nasdaq 2000+, S&P replicate). H2: on CPI/Fed days, 20-day sign going in x the day's 2y move vs the index's direction, against the 252-day sign",
+   "steps": [
+    "prereg 7ca86e131 before any outcome",
+    "run on FRED DGS2 / NASDAQCOM / SP500 and the FF calendar 2007-2025",
+    "non-event-day control (post-hoc, describes only)"
+   ],
+   "outcome": "H1 CONTEXT: same sign next month 66% vs 60% chance (+0.063 [+0.005, +0.115]), under the +0.10 bar. H2 VALIDATED: CPI/Fed days 61% [56, 66] vs 54% for the slow sign; on ordinary days both hit ~59%, so what is special is that the slow sign fails on event days",
+   "next": "Forward-score every CPI/Fed day from 2026-12-14; load CPI/Fed dates for 2025-04 to 2026-12 for a further out-of-sample check; day-card context line only with an owner go",
+   "links": [
+    "forge/STOCK_YIELD_SIGN_PERSISTENCE_PREREG.md",
+    "analysis/output/stock-yield-sign-persistence/RESULTS.md",
+    "education/intake/informational/marilee-cordova/2026-12-13-rates-up-stocks-up-growth-not-inflation.md"
+   ],
+   "from": [],
+   "log": [
+    [
+     "2026-12-14",
+     "Intake checked, pre-registered, run, banked (CONTEXT + VALIDATED)"
+    ]
+   ],
+   "verdict": "H1 CONTEXT; H2 VALIDATED"
   }
  ],
  "cog_questions": {

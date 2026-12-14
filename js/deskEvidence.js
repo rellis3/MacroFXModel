@@ -23,6 +23,20 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'stock-yield-sign-persistence-events', domain: 'macro', verdict: 'validated', date: '2026-12-14', doc: 'forge/STOCK_YIELD_SIGN_PERSISTENCE_PREREG.md', also: ['analysis/output/stock-yield-sign-persistence/RESULTS.md', 'education/intake/informational/marilee-cordova/2026-12-13-rates-up-stocks-up-growth-not-inflation.md'],
+    claim: 'On a CPI or Fed day, the sign of the 20-day stock/2y-yield correlation going in, times the sign of the day\'s 2y move, calls the index\'s day direction better than chance and better than the slow (252-day) sign',
+    result: 'Nasdaq 2007-2025, 298 CPI + Fed days: 61.1% [55.7, 66.4] vs 53.7% for the 252-day sign, +7.4 pts [+2.3, +12.4]; CPI 64.6%, Fed 55.8%. S&P 2018-2025 (121 days) 65.3% vs 57.0%, difference CI spans 0. Control (post-hoc, describes only): on ordinary days the rule hits 58.6% with either sign, so the event-day hit rate is not special; what differs is that the slow sign does worse on CPI/Fed days.',
+    use: 'Context on CPI/Fed days only: say which way stocks have tended to take a 2y surprise given the coupling going in, at 61%. Not a trade: it needs the day\'s 2y move, known at the close. Forward-score every CPI/Fed day from 2026-12-14.',
+    instruments: ['NAS100', 'SPX500'],
+  },
+  {
+    id: 'stock-yield-sign-persistence', domain: 'macro', verdict: 'context', date: '2026-12-14', doc: 'forge/STOCK_YIELD_SIGN_PERSISTENCE_PREREG.md', also: ['analysis/output/stock-yield-sign-persistence/RESULTS.md', 'education/intake/informational/marilee-cordova/2026-12-13-rates-up-stocks-up-growth-not-inflation.md'],
+    claim: 'The sign of a 20-day stock/2y-yield correlation (positive = growth-led, negative = inflation-led; Marilee Cordova) carries into the next non-overlapping 20 days',
+    result: 'Nasdaq 2000-2026, 335 block pairs: same sign 66.0% vs 59.6% by chance, excess +0.063 [+0.005, +0.115], above the shuffled-order null (95th pct +0.034) but under the pre-set +0.10 bar, so the gate failed. S&P 2016-2026 (123 pairs) +0.174 [+0.057, +0.256]. Positive in 72% of Nasdaq blocks; after a block >= +0.5 the next was positive 87% (71 cases, descriptive).',
+    use: 'Describe only: "positive most months (72%); the sign repeats 66% vs 60% by chance". Do not label a growth-led or inflation-led regime as if it will last.',
+    instruments: ['NAS100', 'SPX500'],
+  },
+  {
     id: 'multiverse-cloud-range', domain: 'volatility', verdict: 'validated', date: '2026-12-12', doc: 'forge/MULTIVERSE_ENGINE_PREREG.md', also: ['analysis/output/multiverse-engine/RESULTS.md'],
     claim: 'The Multiverse cloud (past London sessions weighted by volatility momentum, range and RV so far, calendar and weekday) forecasts the rest of today\'s range better than a plain clock, and its 90% band is calibrated',
     result: 'Q4: remaining-range CRPS skill against the clock (same sessions, equal weights) +6.4% [+4.9%, +8.1%], 34/34 markets positive, both halves (+5.5% / +7.2%); noise floor (A2) about 0.02%. Indices gain most (SPX500 +11.1%, NQ +9.6%, DE30 +8.8%), crosses least (NZDCAD +2.9%). Q3: 90% band held the close 90.2% of the time (88.4% to 91.8% by market). 22:00 close +0.42% from width alone. Scored 2023-01-02 to 2026-08-21, point in time, at 07:00, 12:00 and 15:00.',
@@ -6892,6 +6906,8 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'stock-yield-sign-persistence': { n: '335 non-overlapping 20-day block pairs (Nasdaq), 123 (S&P)', note: 'gate: excess >= +0.10 with CI above 0; SE about 0.03-0.05' },
+  'stock-yield-sign-persistence-events': { n: '298 CPI + Fed days (Nasdaq 2007-2025), 121 (S&P 2018-2025)', note: 'gate: hit rate CI above 50% and beats the 252-day sign; SE about 0.028' },
   'macro-input-horizon-map-confirm-F5-h3': { n: '1,566 days 2005-07 to 2015-12, 20-day blocks', note: 'MDE 0.08 vs observed +0.085 (CI excludes 0)' },
   'macro-input-horizon-map-confirm-L-h10': { n: '2,725 days, 20-day blocks', note: 'MDE 0.10' },
   'macro-input-horizon-map-confirm-L-h20': { n: '2,715 days, 20-day blocks', note: 'MDE 0.12' },

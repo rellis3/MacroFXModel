@@ -4,22 +4,22 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-13.
+Generated 2026-12-14.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **854** |
-| validated | 214 |
+| claims tested (validated + null + underpowered) | **855** |
+| validated | 215 |
 | null | 359 |
 | underpowered | 281 |
-| context (base rates, descriptions: not counted as tests) | 125 |
-| pre-registrations with no banked verdict (below) | 25 |
+| context (base rates, descriptions: not counted as tests) | 126 |
+| pre-registrations with no banked verdict (below) | 26 |
 
-**What the count says (Lesson 02 §05).** If none of the 854 claims were real, tests at the usual 5% size would still pass
-about **42.7** of them by luck. 214 passed, so most passes are unlikely to be luck alone, but
-**roughly 43 of the 214 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 855 claims were real, tests at the usual 5% size would still pass
+about **42.8** of them by luck. 215 passed, so most passes are unlikely to be luck alone, but
+**roughly 43 of the 215 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -1006,6 +1006,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-13 | gold-line-system-base-mae | volatility | context | forge/GOLD_LINE_SYSTEM_BASE_PREREG.md |
 | 2026-12-13 | variance-premium-direction | volatility | underpowered | forge/VARIANCE_PREMIUM_PREREG.md |
 | 2026-12-13 | variance-premium-timing | volatility | null | forge/VARIANCE_PREMIUM_PREREG.md |
+| 2026-12-14 | stock-yield-sign-persistence | macro | context | forge/STOCK_YIELD_SIGN_PERSISTENCE_PREREG.md |
+| 2026-12-14 | stock-yield-sign-persistence-events | macro | validated | forge/STOCK_YIELD_SIGN_PERSISTENCE_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -1025,6 +1027,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/LINE_SYSTEM_PORTFOLIO_SCAN_PREREG.md`: line-system-portfolio-scan: on which futures does Jordan's 8-line system make money, and does a portfolio pick
 - `forge/MARKET_STATS_LIVE_ODDS_CALIBRATION_PREREG.md`: Market stats: are the live odds calibrated? (forward)
 - `forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md`: Market stats: the prior-day break rules, forward (NQ, US2000, DE30)
+- `forge/MARKET_STATS_PD_BREAK_OOT_PREREG.md`: market-stats-pd-break-oot: do the four kept index prior-day break rules make money on 2005 to 2015, years no t
 - `forge/OI_GAMMA_PEAK_PIN_PREREG.md`: oi-gamma-peak-pin — On sessions after 2026-11-23, does the OI Profile's gamma peak, on a PIN day, hold on its 
 - `forge/RESIDUAL_FX8_CARRY_FORWARD_PREREG.md`: residual-fx8-carry-forward — does the carry guard add to the FX8 residual book on new data?
 - `forge/RESIDUAL_FX8_FORWARD_PREREG.md`: residual-fx8-forward — does the frozen FX8 residual threshold book keep its edge on new data?

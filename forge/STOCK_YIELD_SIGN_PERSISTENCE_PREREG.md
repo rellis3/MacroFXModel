@@ -71,3 +71,8 @@ second point, whose lead version is NULL on file); intraday timing on event days
   going in (context, at its hit rate). H2 NULL: say nothing.
 
 ## Amendments
+- 2026-12-14, POST-HOC (results seen): the §4 verdict rule did not name the case "excess CI above 0 but below the +0.10 bar".
+  Nasdaq H1 landed there (+0.063 [+0.005, +0.115]). Mapped by the protocol's table ("statistical but not economic") to
+  CONTEXT; the gate is reported as failed. Demotes from what a reader might take as a pass; promotes nothing.
+- 2026-12-14, POST-HOC (results seen): added a non-event-day control for H2 (same rule on every non-CPI/Fed day 2007-2025).
+  It describes only and changes no verdict: 58.6% (20-day) vs 59.7% (252-day) on ordinary Nasdaq days.
