@@ -35,13 +35,28 @@
   td,th{padding:2px 10px 2px 0;text-align:left;border-bottom:1px solid var(--border)}
   th{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
   .err{color:var(--warn)}.empty{color:var(--text3);padding:20px 0}
+  .secttl{font-size:15px;font-weight:700;margin:26px 0 8px;padding-top:18px;border-top:1px solid var(--border)}
+  .line{color:var(--text);margin:0 0 12px;font-size:13.5px}
+  .pr{display:flex;align-items:center;gap:8px;margin-top:5px;font-variant-numeric:tabular-nums}
+  .pr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pr .pc{font-weight:700;width:46px;text-align:right}
+  .pr .mv{width:62px;text-align:right;font-size:11.5px;color:var(--text3)}
+  .pr .mv.u{color:var(--good)}.pr .mv.d{color:var(--warn)}
+  .track{height:5px;border-radius:3px;background:var(--card2);width:110px;overflow:hidden;flex:none}
+  .track i{display:block;height:100%;background:var(--bar)}
+  .why{margin-top:9px;font-size:11.5px;color:var(--text3);border-left:2px solid var(--border);padding-left:8px}
 </style>
 </head>
 <body>
-<div class="hdr"><h1>Release Odds</h1><span class="st">what the prediction markets priced for each print and decision</span><span class="sp"></span><span class="st" id="asof"></span></div>
+<div class="hdr"><h1>Release Odds</h1><span class="st">what the prediction markets priced for each print and decision — and for the politics behind them</span><span class="sp"></span><span class="st" id="asof"></span></div>
 <div class="wrap">
   <p class="intro">Each bar is the chance the prediction market (Kalshi) gave to that outcome. Before a release the odds are live; after it they are the odds from the 15 minutes before the print, so you can see how surprising the result was by the market's own expectations. <b>Context, not a direction.</b> A market marked <i>thin</i> traded too little to weigh.</p>
   <div class="grid" id="grid"><div class="empty">Loading…</div></div>
+
+  <h2 class="secttl">Political risk</h2>
+  <p class="intro">What a crowd will pay on the elections and leadership questions that bear on the G10 currencies (Polymarket). A price of 42% means traders will pay 42 cents for a contract worth a dollar if it happens &mdash; a fact about a crowd, <b>not a forecast of any currency</b>. The number that can matter is the <b>change</b>, so each row carries its move over a day, a week and a month in percentage points. Markets with no real book are counted, not shown: an untraded contract quotes 50% with a one-dollar spread and means nothing. <b>Untested as a predictor of any FX move</b> &mdash; no study has been pre-registered or run.</p>
+  <div class="line" id="polline"></div>
+  <div class="grid" id="polgrid"><div class="empty">Loading…</div></div>
 </div>
 <script>
 const $ = s => document.querySelector(s);
@@ -137,7 +152,32 @@ async function load() {
     });
   } catch (e) { $('#grid').innerHTML = `<div class="empty err">Could not load the odds: ${esc(e.message)}</div>`; }
 }
+
+// ── political risk (Polymarket): prices and what has changed, never a direction ──────────────────────────
+const ppt = v => (v == null ? '' : `${v > 0 ? '+' : ''}${Number(v).toFixed(1)}`);
+const pctOf = p => (p > 0 && p < 0.005 ? '<1%' : p < 1 && p > 0.995 ? '>99%' : `${Math.round(p * 100)}%`);
+function polCard(t) {
+  const head = `<h2>${esc(t.say)}${t.ccy ? `<span class="chip up">${esc(t.ccy)}</span>` : ''}${t.thin ? '<span class="chip thin">thin</span>' : ''}</h2>`;
+  if (!t.found || !t.lead) return `<div class="card">${head}<div class="sub">Nothing is trading on this right now.</div>${t.why ? `<div class="why">${esc(t.why)}</div>` : ''}</div>`;
+  const sub = `<div class="sub">${esc(t.title || '')}${t.volume ? ` · $${t.volume >= 1e6 ? (t.volume / 1e6).toFixed(1) + 'm' : Math.round(t.volume / 1e3) + 'k'} traded` : ''}${t.nLive != null ? ` · ${t.nLive} of ${t.nOutcomes} outcomes have a book` : ''}</div>`;
+  const rows = (t.outcomes || []).map(o => {
+    const d7 = o.d7 == null ? '' : `<span class="mv ${o.d7 > 0.5 ? 'u' : o.d7 < -0.5 ? 'd' : ''}">${ppt(o.d7)}</span>`;
+    return `<div class="pr"><span class="nm">${esc(o.name)}</span><span class="track"><i style="width:${Math.max(1, Math.round(o.p * 100))}%"></i></span><span class="pc">${pctOf(o.p)}</span>${d7}</div>`;
+  }).join('');
+  const tail = t.othersP ? `<div class="pr"><span class="nm" style="color:var(--text3)">everyone else</span><span class="track"><i style="width:${Math.max(1, Math.round(t.othersP * 100))}%;opacity:.4"></i></span><span class="pc" style="color:var(--text3)">${pctOf(t.othersP)}</span><span class="mv"></span></div>` : '';
+  return `<div class="card">${head}${sub}${rows}${tail}<div class="kv">move over a week, in percentage points</div>${t.words ? `<div class="say">${esc(t.words)}</div>` : ''}${t.why ? `<div class="why">${esc(t.why)}</div>` : ''}</div>`;
+}
+async function loadPolitical() {
+  try {
+    const d = await (await fetch('/api/political-odds')).json();
+    if (!d.ok) throw new Error(d.error || 'no data');
+    $('#polline').textContent = d.line || '';
+    const ts = (d.topics || []).slice().sort((a, b) => (a.found === false) - (b.found === false) || (a.thin === true) - (b.thin === true) || (b.volume || 0) - (a.volume || 0));
+    $('#polgrid').innerHTML = ts.length ? ts.map(polCard).join('') : '<div class="empty">No political market is listed.</div>';
+  } catch (e) { $('#polgrid').innerHTML = `<div class="empty err">Could not load the political prices: ${esc(e.message)}</div>`; }
+}
 load(); setInterval(load, 5 * 60e3);
+loadPolitical(); setInterval(loadPolitical, 10 * 60e3);
 </script>
 </body>
 </html>

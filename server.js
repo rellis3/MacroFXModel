@@ -154,6 +154,7 @@ import { mountLadderV2Shadow } from './js/ladderV2ShadowRoutes.js';   // ladder-
 import { mountQlikeAlerts as _mountQlikeAlerts } from './js/qlikeAlertRoutes.js';   // QLIKE level alerts (GET /api/qlike-alerts, service qlikeAlerts, tgMaster.qlikeLevels)
 import { mountVolLineEngine as _mountVolLineEngine } from './js/volLineEngineRoutes.js';   // live vol line engine (GET /api/vol-line-engine, service volLineEngine; book section 39-40)
 import { mountEventOdds as _mountEventOdds } from './js/eventOddsRoutes.js';   // prediction-market odds per release (GET /api/event-odds, service eventOdds; Kalshi public data)
+import { mountPolymarket as _mountPolymarket } from './js/polymarketRoutes.js';   // political-risk prices (GET /api/political-odds, service politicalOdds; Polymarket public data)
 import { mountMultiverse as _mountMultiverse } from './js/multiverseRoutes.js';   // the Multiverse live cloud (GET /api/multiverse/cloud, /score, /status; service multiverse; plans/MULTIVERSE_ENGINE.md)
 import { pickOddsLine as _eoPickLine, countryOf as _eoCountryOf, deskOddsText as _eoDeskText } from './js/eventOdds.js';
 import { headlineExpiries as _fxHeadline, expiriesScript as _fxScript, expiriesDeskText as _fxDesk, dayOf as _fxDayOf, instOf as _fxInstOf, PAIR_SAY as _FX_PAIRS } from './js/fxExpiries.js';   // FX option expiries (GET /api/fx-expiries)
@@ -23904,6 +23905,7 @@ async function _buildDataHealth() {
   try { const k = _chapters.data?.series ? Object.keys(_chapters.data.series)[0] : null; push('chapters', 'Chapter series (FRED)', k ? lastOf(_chapters.data.series[k]) : null, 1, { refreshEveryH: 24 }); } catch { push('chapters', 'Chapter series (FRED)', null, 1, { refreshEveryH: 24 }); }
   push('nowcast', 'Nowcasts (Cleveland/GDPNow)', _nowcast.at || null, 7, { market: false, refreshEveryH: 24 });
   push('eventOdds', 'Prediction-market odds (Kalshi)', _eventOdds?.lastAt?.() || null, 1, { market: false, refreshEveryH: 1 });
+  push('politicalOdds', 'Political-risk prices (Polymarket)', _politicalOdds?.lastAt?.() || null, 1, { market: false, refreshEveryH: 1 });
   // The regime row reported _macroRegime.at -- the moment the server last REBUILT the
   // table, not the date of the newest data in it. So it read "0.0 months behind" every
   // time anything triggered a refetch, and a build that silently stopped producing new
@@ -40642,6 +40644,10 @@ svcInterval('volLineEngine', () => _vle.tick('poll'), 60_000);
 const _eventOdds = _mountEventOdds(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON,
   getEvents: async () => (await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }))?.events ?? [] });
 svcInterval('eventOdds', () => _eventOdds.tick().catch(e => console.warn('[eventOdds]', e.message)), 10 * 60_000);
+// Political-risk prices (Polymarket, free public data): what a crowd pays on the elections and leadership that bear on G10
+// currencies, with the change that is the part a reader can use. Context, never a lean (js/polymarket.js POLY_NOTE).
+const _politicalOdds = _mountPolymarket(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON });
+svcInterval('politicalOdds', () => _politicalOdds.tick().catch(e => console.warn('[politicalOdds]', e.message)), 15 * 60_000);
 // ══ end of speeches, surprises and desk alerts ══════════════════════════════════════════════════════════════════════════
 
 // ══ Expectations vs reality, and transmission statistics on the Chain (owner, 2026-11-04, build list items 2 and 3) ═══════════════
