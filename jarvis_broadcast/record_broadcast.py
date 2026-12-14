@@ -800,7 +800,9 @@ def main() -> None:
     if a.len is None:
         a.len = 'short' if a.format == 'short' or a.part == 'special' else 'quick'
     if a.rate is None:
-        a.rate = 1.1 if a.len == 'short' or a.format == 'short' else 1.0
+        # 1.1 only where a 3-minute YouTube Short needs it. A release special is short but WIDE (no limit), so it speaks at 1.0 like the daily
+        # programmes (owner 2026-12-14: the special "sounds bad"; it was still at the 1.1 the daily videos left on 12 Dec as too dense)
+        a.rate = 1.1 if a.format == 'short' or (a.len == 'short' and a.part != 'special') else 1.0
     if a.login:
         return do_login(a.base)
     if a.youtube_auth or a.youtube_auth_captions:
