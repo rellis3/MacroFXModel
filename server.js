@@ -23146,6 +23146,30 @@ async function _coreOiStore() {
   return body;
 }
 app.get('/api/core/oi', _coreStoreRoute(_coreOiStore));
+// ── the raw OI capture, one market one day (layer 0 store, through the core door js/core/oi.js readRawDay: KV oi_raw_<day>, then R2) ──
+// GET /api/core/oi-raw?pair=NAS100_USD&date=YYYY-MM-DD (date defaults to the newest capture day): that market's raw QuikStrike
+// tables (rawOI / rawChg / rawVol / rawIVTerm ...) and its spot, futures, basis, as captured. Unchanged values.
+// No pair: the markets captured that day. ?list=1: every capture day. Commodities included (oi_raw_cmdty_<day>).
+app.get('/api/core/oi-raw', async (req, res) => {
+  try {
+    const { readRawDay, rawDayDates } = await import('./js/core/oi.js');
+    const dates = await rawDayDates(kv, { archivedDates: _archive.enabled ? src => _archive.archivedDates(src) : null, cmdty: true });
+    if (!dates.length) return res.status(503).json({ ok: false, error: 'no archived OI capture days' });
+    if (String(req.query.list || '') === '1') return res.json({ ok: true, first: dates[0], last: dates.at(-1), days: dates.length, dates });
+    const qd = String(req.query.date || '').trim();
+    if (qd && !/^\d{4}-\d{2}-\d{2}$/.test(qd)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
+    const date = qd || dates.at(-1);
+    const all = await readRawDay(kv, date, { getR2JSON: _archive.enabled ? _r2GetJSON : null, cmdty: true });
+    if (!all || typeof all !== 'object') return res.status(404).json({ ok: false, date, error: 'no capture on that day', last: dates.at(-1) });
+    const markets = Object.keys(all).filter(k => all[k] && typeof all[k] === 'object');
+    const want = String(req.query.pair || '').trim();
+    if (!want) return res.json({ ok: true, date, markets });
+    const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const pair = markets.find(k => k === want || norm(k) === norm(want));
+    if (!pair) return res.status(404).json({ ok: false, date, error: `no ${want} capture on ${date}`, markets });
+    res.json({ ok: true, date, pair, entry: all[pair] });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // ── dataset: the daily vol forecast (js/core/volForecast.js over KV vol_forecast_latest; values copied unchanged; the forecaster is untouched) ──
 // Built from the stored copy the module readers parse; compared against the in-memory forecast /api/vol-forecast serves. Shadow: nothing reads it yet.
 let _coreVfCache = { at: 0, body: null };

@@ -495,6 +495,7 @@
           <div class="am-row"><span class="am-method am-post">POST</span><span class="am-path">/api/oi-bot/zones/refresh</span><span class="am-desc">Rebuilds the OI-bot’s planned zones from latest OI store</span><span class="am-consumers">doc example only</span></div>
           <div class="am-row"><span class="am-method am-post">POST</span><span class="am-path">/api/oi-bot/broadcast</span><span class="am-desc">Sends OI-bot’s planned levels + rationale to Telegram</span><span class="am-consumers">js/bot-config.js</span></div>
           <div class="am-row"><span class="am-method am-get">GET</span><span class="am-path">/api/oi-levels</span><span class="am-desc">Converts OI analyser store into per-instrument confluence levels</span><span class="am-consumers">none found</span></div>
+          <div class="am-row"><span class="am-method am-get">GET</span><span class="am-path">/api/core/oi-raw</span><span class="am-desc">Raw OI capture for one market, one day: QuikStrike OI / change / volume / IV tables + spot, futures, basis. ?pair=NAS100_USD&amp;date=YYYY-MM-DD (date defaults to the newest capture); no pair = markets that day; ?list=1 = every capture day</span><span class="am-consumers">no page caller — manual / research</span></div>
         </div>
         <div class="am-feat">
           <div class="am-feat-hd">Levels-v2 / Telegram-v2 (learned levels bot)</div>
@@ -1724,7 +1725,7 @@
         </div>
         <div class="am-feat">
           <div class="am-feat-hd">OI history &amp; store</div>
-          <div class="am-row"><span class="am-method am-get">GET</span><span class="am-path">/api/oi-history-raw</span><span class="am-desc">Raw per-strike OI ladder archive: index without pair, a pair's day-by-day ladders with pair.</span><span class="am-consumers">no page caller — bot / cron / manual</span></div>
+          <div class="am-row"><span class="am-method am-get">GET</span><span class="am-path">/api/oi-history-raw</span><span class="am-desc">Old raw per-strike ladder archive (stopped 2026-08-20; use /api/core/oi-raw): index without pair, a pair's day-by-day ladders with pair.</span><span class="am-consumers">no page caller — bot / cron / manual</span></div>
           <div class="am-row"><span class="am-method am-post">POST</span><span class="am-path">/api/oi-history/backfill</span><span class="am-desc">Rebuilds oi_history from the per-day raw archives; dry run unless commit=1.</span><span class="am-consumers">no page caller — bot / cron / manual</span></div>
           <div class="am-row"><span class="am-method am-get">GET</span><span class="am-path">/api/oi-store</span><span class="am-desc">The stored OI data with each instrument's gamma profile self-healed; cmdty=1 adds commodities.</span><span class="am-consumers">cot-extremes.html, indexv2.html, js/dataFeeds.js, js/infoMap.js +7 more</span></div>
           <div class="am-row"><span class="am-method am-get">GET</span><span class="am-path">/api/oi/auto-target</span><span class="am-desc">Whether the OI feed target is live (oi_store) or the Python store (oi_store_py).</span><span class="am-consumers">js/oi.js</span></div>
