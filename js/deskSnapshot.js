@@ -255,6 +255,7 @@ export const FULL_EXCLUDED = [
   { path: 'helix/letter/public/index', why: 'public read-only list of The Helix Letter editions (R2 helix/letter/index.json); each edition is the record, written by the broadcast' },
   { path: 'helix/letter/edit', why: 'owner only: the Helix Editor\'s rewrite of one Letter edition (R2 helix/letter/edit/<id>.json) beside the original, for the owner to compare; the R2 file is the record' },
   { path: 'helix/letter/editor', why: 'owner only: the Helix Editor switch (off | shadow | live) in KV; configuration, not data' },
+  { path: 'helix/letter/visitors', why: 'owner only: distinct Letter readers per London day, counted by the friends site into KV letter_visits_daily; counts, not market data' },
   { path: 'helix/letter', why: 'owner POST: one Helix Letter edition built by the broadcast at air time into R2 helix/letter/<id>.json; a write, nothing to snapshot' },
   { path: 'helix/podcast/public/episodes', why: 'public read-only list of the public podcast episodes, a filtered copy of R2 helix/podcast/index.json; the index is the record' },
   { path: 'helix/podcast/public/feed.xml', why: 'public RSS feed for podcast apps, rendered from R2 helix/podcast/index.json on request; XML, not a terminal feed' },

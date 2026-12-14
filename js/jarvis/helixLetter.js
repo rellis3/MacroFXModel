@@ -203,6 +203,18 @@ export async function mount(app, deps) {
     const mode = String(req.body?.mode ?? ''); if (!MODES.has(mode)) return res.status(400).json({ ok: false, error: 'mode = off | shadow | live' });
     try { await kv.put(EDITOR_KV, JSON.stringify({ mode, at: new Date().toISOString() })); eds.clear(); res.json({ ok: true, mode }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
+  // READERS PER DAY (owner 2026-12-14): the friends site counts distinct Letter readers per London day (no cookies, no IP kept: a hash
+  // with a salt that is replaced every day) and writes { 'YYYY-MM-DD': { readers, opens } } to KV. Owner only; counts, nothing about anyone.
+  app.get('/api/helix/letter/visitors', ownerOnly, async (_req, res) => {
+    res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': NOINDEX });
+    try {
+      const v = kv?.get ? await kv.get('letter_visits_daily') : null;
+      const map = (typeof v === 'string' ? JSON.parse(v) : v) || {};
+      const days = Object.keys(map).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().map(d => ({ date: d, readers: +map[d]?.readers || 0, opens: +map[d]?.opens || 0 }));
+      const last = n => days.slice(-n).reduce((s, x) => s + x.readers, 0);
+      res.json({ ok: true, today: days.find(x => x.date === today()) ?? null, days: days.slice(-90), sum7: last(7), sum30: last(30) });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
   const idOk = id => ID_RE.test(id);
   app.get('/api/helix/letter/edit/:id', ownerOnly, async (req, res) => {
     res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': NOINDEX });

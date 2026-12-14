@@ -967,9 +967,10 @@ $('book').addEventListener('touchend', ev => { if (tx == null) return; const dx 
 
 // THE OWNER'S PREVIEW (?editor=1): the Editor's words beside the original, before they go to readers. The edit route is owner-only and on the main app only.
 const EDPREVIEW = new URLSearchParams(location.search).get('editor') === '1';
-let EDINFO = null;
+let EDINFO = null, READERS = null;
 async function withEdit(ed) {
   EDINFO = null; if (!EDPREVIEW) return ed;
+  if (!READERS) getJSON('/api/helix/letter/visitors').then(j => { READERS = j; edBar(ed); }).catch(() => {});   // owner 2026-12-14: distinct readers per day, counted on the friends site
   try { const j = await getJSON(`/api/helix/letter/edit/${encodeURIComponent(ed.id)}`); EDINFO = j; if (j.edit?.ok && !ed.editor) ed = { ...ed, editor: j.edit.fields }; } catch (err) { EDINFO = { error: err.message }; }
   return ed;
 }
@@ -978,6 +979,7 @@ function edBar(e) {
   if (!bar) { bar = document.createElement('div'); bar.id = 'edbar'; document.body.append(bar); }
   const ed = EDINFO?.edit;
   let h = `<b>Helix Editor</b> · switch: ${esc(EDINFO?.mode ?? '?')}<br>`;
+  if (READERS?.ok) { const d = READERS.days.slice(-7); h += `<b>Readers</b> today ${READERS.today?.readers ?? 0} (${READERS.today?.opens ?? 0} opens) · last 7 days: ${d.map(x => `${esc(x.date.slice(5))} ${x.readers}`).join(', ') || 'none yet'}<br>`; }
   if (EDINFO?.error) h += `Could not read the edit (${esc(EDINFO.error)}).`;
   else if (!ed) h += EDINFO?.running ? 'Writing now; reload in a minute.' : 'No edit for this edition yet.';
   else if (!ed.ok) h += `The edit failed: ${esc(ed.error ?? 'too little survived the checks')}.`;

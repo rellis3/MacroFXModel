@@ -534,6 +534,9 @@ function isCfKey(key) {
   // desk_run_<date> and desk_run_index: what the analyst skills and the Head of Desk said each morning (js/deskRun.js),
   // paid for and graded later; not re-derivable.
   if (key.startsWith('desk_run_')) return true;
+  // letter_visits_daily / letter_visits_today: the Helix Letter's distinct readers per London day, WRITTEN by the friends site
+  // (cog-standalone/server.js) straight to Cloudflare; this app only reads them (owner 2026-12-14).
+  if (key.startsWith('letter_visits_')) return true;
   // desk_paper_<date>: the day's paper trades on the trade watcher's own rules (js/deskPaperTrades.js), stored once the
   // 21:00 London window has closed. Re-derivable from OANDA M1 while the book exists, kept so the history needs no refetch.
   if (key.startsWith('desk_paper_')) return true;

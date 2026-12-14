@@ -98,3 +98,14 @@ test('THE HELIX LETTER: /letter is the main app\'s page with the proxy base set,
   const miss = await fetch(`${base}/api/letter/2026-12-12-evening`); assert.equal(miss.status, 404); await miss.arrayBuffer();
   assert.match(await (await fetch(`${base}/robots.txt`)).text(), /Disallow: \/letter/);
 });
+
+test('LETTER READERS: one count per visitor per day (same browser twice = one reader, two opens); bots and link previews not counted; no cookie', async () => {
+  const { readersToday } = require('./server.js');
+  const open = async ua => { const r = await fetch(`${base}/letter`, { headers: { 'user-agent': ua, 'x-forwarded-for': '203.0.113.9' } }); await r.text(); assert.equal(r.headers.get('set-cookie'), null); };
+  await open('Mozilla/5.0 test-a'); await new Promise(r => setTimeout(r, 20));
+  const a = readersToday();
+  await open('Mozilla/5.0 test-a'); await open('TelegramBot (like TwitterBot)'); await open('Mozilla/5.0 test-b'); await new Promise(r => setTimeout(r, 20));
+  const b = readersToday();
+  assert.equal(b.readers - a.readers, 1); assert.equal(b.opens - a.opens, 2);
+  assert.match(await (await fetch(`${base}/privacy`)).text(), /different visitors open the Letter each day/);
+});

@@ -201,7 +201,7 @@ app.get('/api/ohlc-range', async (req, res) => {
 });
 
 // ── The H.E.L.I.X. podcast player (2026-11-28) ─────────────────────────────────
-// Shared with a SMALL GROUP OF FRIENDS: not commercial, not for discovery (noindex everywhere, robots.txt, itunes:block in the feed, no analytics, no cookies).
+// Shared with a SMALL GROUP OF FRIENDS: not commercial, not for discovery (noindex everywhere, robots.txt, itunes:block in the feed, no cookies; the only count is the Letter's daily readers, below).
 // The page is podcast.html; the three /api/podcast/* routes proxy the main app's PUBLIC podcast routes (js/jarvis/helixPodcastPublic.js there), so a listener
 // only ever sees this host. Only public episodes exist upstream; nothing owner-only is reachable through here. MAIN_APP_URL points at the main app.
 const MAIN_APP_URL = String(process.env.MAIN_APP_URL || 'https://macrofxmodel-production.up.railway.app').replace(/\/+$/, '');
@@ -233,10 +233,10 @@ const PRIVACY_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"
 <h2>Where data is kept</h2>
 <p>The sign-in token is kept only on the owner's own computer. No Google user data is sold, shared, or used for advertising or any purpose other than publishing the owner's videos. Use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.</p>
 <h2>This website</h2>
-<p>This site sets no cookies and runs no analytics or tracking.</p>
+<p>This site sets no cookies and runs no third-party analytics or tracking. We count how many different visitors open the Letter each day: each visit is turned into a scrambled code that is thrown away at the end of the day, no IP addresses are kept, and nothing follows you from one day to the next.</p>
 <h2>Removing access</h2>
 <p>Access can be withdrawn at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
-<p>Last updated 30 November 2026.</p></body></html>`;
+<p>Last updated 14 December 2026.</p></body></html>`;
 app.get(['/privacy', '/privacy/'], (_req, res) => res.set({ 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=3600' }).type('html').send(PRIVACY_PAGE));
 
 app.get(['/podcast', '/podcast/'], (_req, res) => {
@@ -319,8 +319,50 @@ app.get('/api/podcast/:file', async (req, res) => {
 const LETTER_PAGE = (readFile('letter.html', 'utf8') || '').replace('<script>', "<script>window.LETTER_API='/api/letter';</script><script>");
 const LETTER_ID = /^\d{4}-\d{2}-\d{2}-(morning|evening|weekly|weekahead|special-\d{4}-[a-z]{3})$/;      // every programme with a video has its issue (js/jarvis/helixLetterCore.js LETTER_PARTS)
 const letterUp = p => fetch(`${MAIN_APP_URL}/api/helix/letter/public/${p}`, { redirect: 'error', signal: AbortSignal.timeout(20_000) });
-app.get(['/letter', '/letter/'], (_req, res) => {
+// ── READERS PER DAY (owner 2026-12-14: "add that daily count") ────────────────────────────────────────────────────────────
+// Each open of /letter becomes a code: sha256(today's random salt | IP | browser), 16 hex characters. No cookie is set and no IP is kept.
+// The salt and the day's codes live in KV key letter_visits_today and are REPLACED when the London day changes, so no one can be
+// followed from one day to the next. What is kept is one count per day in letter_visits_daily { 'YYYY-MM-DD': { readers, opens } },
+// read by the main app's owner-only /api/helix/letter/visitors. Link previews and bots are not counted.
+const crypto = require('crypto');
+const VIS_TODAY = 'letter_visits_today', VIS_DAILY = 'letter_visits_daily', VIS_KEEP = 400;
+const BOT_UA = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|skype|slack|curl|wget|python|node-fetch|axios|okhttp|go-http|headless|lighthouse|monitor|uptime|pingdom/i;
+const londonDay = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(d);
+const vis = { today: null, daily: null, loaded: null, timer: null };
+function visLoad() {
+  if (!vis.loaded) vis.loaded = (async () => {
+    if (!CF_OK) { vis.daily = {}; return; }
+    try { const t = JSON.parse((await kvGet(VIS_TODAY)) || 'null'); if (t && t.salt && t.day) vis.today = { day: t.day, salt: t.salt, ids: new Set(t.ids || []), opens: +t.opens || 0 }; } catch (e) { console.error('[letter visits] today:', e.message); }
+    try { vis.daily = JSON.parse((await kvGet(VIS_DAILY)) || '{}') || {}; } catch (e) { console.error('[letter visits] daily:', e.message); vis.daily = null; }   // null: never write over a map we could not read
+  })();
+  return vis.loaded;
+}
+async function visFlush() {
+  vis.timer = null; const t = vis.today; if (!t || !CF_OK) return;
+  try {
+    await kvPut(VIS_TODAY, JSON.stringify({ day: t.day, salt: t.salt, ids: [...t.ids], opens: t.opens }));
+    if (vis.daily === null) { try { vis.daily = JSON.parse((await kvGet(VIS_DAILY)) || '{}') || {}; } catch { return; } }
+    vis.daily[t.day] = { readers: t.ids.size, opens: t.opens };
+    const keys = Object.keys(vis.daily).sort(); for (const k of keys.slice(0, Math.max(0, keys.length - VIS_KEEP))) delete vis.daily[k];
+    await kvPut(VIS_DAILY, JSON.stringify(vis.daily));
+  } catch (e) { console.error('[letter visits] flush:', e.message); }
+}
+async function countReader(req) {
+  const ua = String(req.get('user-agent') || ''); if (!ua || BOT_UA.test(ua)) return;
+  await visLoad();
+  const day = londonDay();
+  if (!vis.today || vis.today.day !== day) {
+    if (vis.today && vis.daily) vis.daily[vis.today.day] = { readers: vis.today.ids.size, opens: vis.today.opens };   // the day just ended, final figure
+    vis.today = { day, salt: crypto.randomBytes(16).toString('hex'), ids: new Set(), opens: 0 };                     // yesterday's salt and codes are gone
+  }
+  const ip = String(req.get('x-forwarded-for') || '').split(',')[0].trim() || req.socket?.remoteAddress || '';
+  vis.today.ids.add(crypto.createHash('sha256').update(`${vis.today.salt}|${ip}|${ua}`).digest('hex').slice(0, 16));
+  vis.today.opens += 1;
+  if (!vis.timer) { vis.timer = setTimeout(visFlush, 20_000); vis.timer.unref?.(); }
+}
+app.get(['/letter', '/letter/'], (req, res) => {
   if (!LETTER_PAGE) return res.status(500).type('text/plain').send('letter.html not bundled with this deploy');
+  countReader(req).catch(() => {});
   res.set({ 'X-Robots-Tag': NOINDEX, 'Content-Security-Policy': LETTER_CSP, 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache' }).type('html').send(LETTER_PAGE);
 });
 app.get('/api/letter/:id', async (req, res) => {
@@ -345,5 +387,7 @@ if (require.main === module) {
   app.listen(PORT, '0.0.0.0', () => console.log(
     `[cog-standalone] COG replay on :${PORT} — page ${PAGE.length > 0 ? 'loaded' : 'MISSING'}, podcast ${PODCAST_PAGE ? 'loaded' : 'MISSING'}, letter ${LETTER_PAGE ? 'loaded' : 'MISSING'} (main app ${MAIN_APP_URL}), CF KV ${CF_OK ? 'configured' : 'MISSING'}, OANDA ${process.env.OANDA_KEY ? 'configured' : 'MISSING'}`
   ));
+  // a deploy stops this process: write the readers counted since the last flush first (at most 5 s), then exit
+  process.once('SIGTERM', () => { if (vis.timer) clearTimeout(vis.timer); Promise.race([visFlush(), new Promise(r => setTimeout(r, 5000))]).finally(() => process.exit(0)); });
 }
-module.exports = { app, rewriteFeed, cleanEpisodes, LETTER_PAGE };
+module.exports = { app, rewriteFeed, cleanEpisodes, LETTER_PAGE, readersToday: () => (vis.today ? { day: vis.today.day, readers: vis.today.ids.size, opens: vis.today.opens } : null) };
