@@ -1,0 +1,420 @@
+{
+ "clock_high_by_year": {
+  "2016": 1.69,
+  "2017": 1.99,
+  "2018": 1.91,
+  "2019": 1.88,
+  "2020": 1.64,
+  "2021": 2.27,
+  "2022": 2.33,
+  "2023": 2.48,
+  "2024": 2.52,
+  "2025": 2.01
+ },
+ "clock_high_by_time_src": {
+  "calendar_events": 2.3,
+  "ff_clock": 1.91,
+  "schedule": 2.33
+ },
+ "clock_high_by_country": {
+  "AU": 3.11,
+  "CA": 2.46,
+  "CH": 2.51,
+  "EU": 1.78,
+  "GB": 1.84,
+  "JP": 4.0,
+  "NZ": 4.39,
+  "US": 1.92
+ },
+ "clock_all_by_impact": {
+  "high": 2.05,
+  "low": 1.1,
+  "medium": 1.23
+ },
+ "clock_all_by_time_src": {
+  "calendar_events": 1.49,
+  "ff_clock": 1.14,
+  "schedule": 1.29
+ },
+ "stated_cells": 266,
+ "stated_series": 70,
+ "stated_markets": 33,
+ "stated_release_groups": 55,
+ "stated_release_groups_list": [
+  {
+   "country": "AU",
+   "series": [
+    "Retail Sales m/m"
+   ]
+  },
+  {
+   "country": "CA",
+   "series": [
+    "Employment Change"
+   ]
+  },
+  {
+   "country": "AU",
+   "series": [
+    "Employment Change"
+   ]
+  },
+  {
+   "country": "CA",
+   "series": [
+    "Core Retail Sales m/m"
+   ]
+  },
+  {
+   "country": "CA",
+   "series": [
+    "CPI m/m"
+   ]
+  },
+  {
+   "country": "AU",
+   "series": [
+    "CPI q/q"
+   ]
+  },
+  {
+   "country": "CA",
+   "series": [
+    "GDP m/m"
+   ]
+  },
+  {
+   "country": "AU",
+   "series": [
+    "GDP q/q"
+   ]
+  },
+  {
+   "country": "CH",
+   "series": [
+    "CPI m/m"
+   ]
+  },
+  {
+   "country": "AU",
+   "series": [
+    "Building Approvals m/m"
+   ]
+  },
+  {
+   "country": "JP",
+   "series": [
+    "Tokyo Core CPI y/y"
+   ]
+  },
+  {
+   "country": "AU",
+   "series": [
+    "Goods Trade Balance"
+   ]
+  },
+  {
+   "country": "NZ",
+   "series": [
+    "CPI q/q"
+   ]
+  },
+  {
+   "country": "NZ",
+   "series": [
+    "Employment Change q/q"
+   ]
+  },
+  {
+   "country": "NZ",
+   "series": [
+    "GDP q/q"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "ADP Non-Farm Employment Change"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "ISM Services PMI"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "Average Hourly Earnings m/m",
+    "Non-Farm Employment Change"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "Core Retail Sales m/m",
+    "Retail Sales m/m"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "CPI y/y",
+    "CPI m/m",
+    "Core CPI m/m"
+   ]
+  },
+  {
+   "country": "CH",
+   "series": [
+    "PPI m/m"
+   ]
+  },
+  {
+   "country": "JP",
+   "series": [
+    "National Core CPI y/y"
+   ]
+  },
+  {
+   "country": "EU",
+   "series": [
+    "Spanish Services PMI"
+   ]
+  },
+  {
+   "country": "EU",
+   "series": [
+    "French Flash Manufacturing PMI",
+    "French Flash Services PMI"
+   ]
+  },
+  {
+   "country": "EU",
+   "series": [
+    "German Flash Manufacturing PMI"
+   ]
+  },
+  {
+   "country": "EU",
+   "series": [
+    "French Prelim CPI m/m"
+   ]
+  },
+  {
+   "country": "EU",
+   "series": [
+    "French Final CPI m/m"
+   ]
+  },
+  {
+   "country": "EU",
+   "series": [
+    "German ifo Business Climate"
+   ]
+  },
+  {
+   "country": "EU",
+   "series": [
+    "Italian Monthly Unemployment Rate"
+   ]
+  },
+  {
+   "country": "GB",
+   "series": [
+    "Construction PMI"
+   ]
+  },
+  {
+   "country": "GB",
+   "series": [
+    "Core CPI y/y",
+    "CPI y/y",
+    "RPI y/y"
+   ]
+  },
+  {
+   "country": "GB",
+   "series": [
+    "Retail Sales m/m"
+   ]
+  },
+  {
+   "country": "GB",
+   "series": [
+    "Prelim GDP q/q",
+    "GDP m/m",
+    "Manufacturing Production m/m",
+    "Industrial Production m/m"
+   ]
+  },
+  {
+   "country": "EU",
+   "series": [
+    "French Final Services PMI"
+   ]
+  },
+  {
+   "country": "NZ",
+   "series": [
+    "PPI Input q/q"
+   ]
+  },
+  {
+   "country": "EU",
+   "series": [
+    "Industrial Production m/m"
+   ]
+  },
+  {
+   "country": "EU",
+   "series": [
+    "German WPI m/m"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "Richmond Manufacturing Index"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "ISM Manufacturing PMI"
+   ]
+  },
+  {
+   "country": "AU",
+   "series": [
+    "Import Prices q/q"
+   ]
+  },
+  {
+   "country": "GB",
+   "series": [
+    "Final Manufacturing PMI"
+   ]
+  },
+  {
+   "country": "GB",
+   "series": [
+    "Final Services PMI"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "NAHB Housing Market Index"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "Unemployment Claims",
+    "Prelim Unit Labor Costs q/q",
+    "Philly Fed Manufacturing Index"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "Flash Services PMI",
+    "Flash Manufacturing PMI"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "JOLTS Job Openings"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "CB Consumer Confidence"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "Core PCE Price Index m/m",
+    "Personal Spending m/m"
+   ]
+  },
+  {
+   "country": "CA",
+   "series": [
+    "Trade Balance"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "PPI m/m",
+    "Core PPI m/m"
+   ]
+  },
+  {
+   "country": "NZ",
+   "series": [
+    "Trade Balance"
+   ]
+  },
+  {
+   "country": "NZ",
+   "series": [
+    "Retail Sales q/q"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "Crude Oil Inventories"
+   ]
+  },
+  {
+   "country": "CH",
+   "series": [
+    "Retail Sales y/y"
+   ]
+  },
+  {
+   "country": "US",
+   "series": [
+    "Prelim UoM Consumer Sentiment"
+   ]
+  }
+ ],
+ "stated_h4": {
+  "cells": 266,
+  "sameSign": 251,
+  "medianRatio": 0.92
+ },
+ "stated_close21": {
+  "cells": 243,
+  "sameSign": 214,
+  "medianRatio": 0.89
+ },
+ "size_x30_median_by_impact": {
+  "high": 2.0,
+  "low": 1.12,
+  "medium": 1.23
+ },
+ "size_cells_x30_ge2_by_impact": {
+  "high": 224,
+  "low": 37,
+  "medium": 23
+ },
+ "size_cells_by_impact": {
+  "high": 447,
+  "low": 1957,
+  "medium": 366
+ },
+ "series_by_impact": {
+  "high": 50,
+  "low": 240,
+  "medium": 39
+ }
+}

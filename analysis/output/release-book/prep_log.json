@@ -1,0 +1,99 @@
+{
+  "raw_rows": 83427,
+  "rows_8ccy_all_impact_with_actual": 63585,
+  "dedup_dropped": 6,
+  "realclock_rows_shifted_plus60_2023on": 2337,
+  "calendar_events_rows": 102759,
+  "calendar_events_exact_dups_dropped": 46095,
+  "calendar_events_dst_fixed_rows": 119,
+  "csv_match_realclock_rows": 5459,
+  "csv_vs_ff_realclock_agree_share": 0.777,
+  "csv_vs_ff_realclock_agree_share_2016on": 0.888,
+  "csv_vs_ff_realclock_within2min_share_2016on": 0.928,
+  "csv_vs_schedule_agree_share_2016on": 0.873,
+  "csv_vs_schedule_imputed_rows": 3396,
+  "csv_vs_schedule_agree_share": 0.798,
+  "placeholder_rows": 22025,
+  "placeholder_timed_from_calendar_events": 5404,
+  "placeholder_timed_from_schedule": 11912,
+  "untimed_dropped": 4709,
+  "unparseable_dropped": 2422,
+  "rows_timed_total": 56448,
+  "rows_2016on": 29555,
+  "rows_2016on_scored_z": 22555,
+  "rows_2016on_discrete": 1353,
+  "by_econ_2016on": {
+    "US": {
+      "rows": 8101,
+      "z": 7184,
+      "high_z": 2093,
+      "discrete": 221,
+      "imputed_share": 0.153
+    },
+    "EU": {
+      "rows": 6897,
+      "z": 5849,
+      "high_z": 243,
+      "discrete": 589,
+      "imputed_share": 0.144
+    },
+    "GB": {
+      "rows": 4184,
+      "z": 3126,
+      "high_z": 509,
+      "discrete": 178,
+      "imputed_share": 0.187
+    },
+    "JP": {
+      "rows": 3047,
+      "z": 2642,
+      "high_z": 5,
+      "discrete": 78,
+      "imputed_share": 0.307
+    },
+    "AU": {
+      "rows": 2422,
+      "z": 921,
+      "high_z": 352,
+      "discrete": 99,
+      "imputed_share": 0.216
+    },
+    "NZ": {
+      "rows": 1764,
+      "z": 395,
+      "high_z": 131,
+      "discrete": 63,
+      "imputed_share": 0.069
+    },
+    "CA": {
+      "rows": 2016,
+      "z": 1716,
+      "high_z": 432,
+      "discrete": 0,
+      "imputed_share": 0.246
+    },
+    "CH": {
+      "rows": 1124,
+      "z": 722,
+      "high_z": 34,
+      "discrete": 125,
+      "imputed_share": 0.039
+    }
+  },
+  "family_2016on_z": {
+    "activity": 6345,
+    "other": 5464,
+    "survey": 5107,
+    "inflation": 2771,
+    "employment": 2251,
+    "gdp": 617
+  },
+  "z_quantiles_2016on": {
+    "0.1": 0.0,
+    "0.25": 0.23,
+    "0.5": 0.567,
+    "0.75": 1.056,
+    "0.9": 1.707,
+    "0.99": 4.222
+  }
+}

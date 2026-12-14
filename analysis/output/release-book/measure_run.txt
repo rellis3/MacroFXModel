@@ -1,0 +1,51 @@
+AUDCAD 4438 measured 4416 base 4412
+AUDCHF 3546 measured 3520 base 3530
+AUDJPY 5469 measured 5439 base 5445
+AUDNZD 4186 measured 4072 base 4169
+AUDUSD 10523 measured 10490 base 10460
+CADCHF 3140 measured 3139 base 3122
+CADJPY 5063 measured 5052 base 5039
+CHFJPY 4171 measured 4159 base 4157
+DE30 6897 measured 6454 base 6474
+EURAUD 9319 measured 9292 base 9274
+EURCAD 8913 measured 8908 base 8865
+EURCHF 8021 measured 8015 base 7982
+EURGBP 11081 measured 11069 base 10868
+EURJPY 9944 measured 9928 base 9901
+EURNZD 8661 measured 8569 base 8623
+EURUSD 14998 measured 14990 base 14911
+GBPAUD 6606 measured 6577 base 6570
+GBPCAD 6200 measured 6193 base 6164
+GBPCHF 5308 measured 5299 base 5281
+GBPJPY 7231 measured 7213 base 7198
+GBPNZD 5948 measured 5849 base 5921
+GBPUSD 12285 measured 12273 base 12211
+GOLD 8101 measured 8069 base 8051
+NQ 8101 measured 7989 base 7978
+NZDCAD 3780 measured 3678 base 3760
+NZDJPY 4811 measured 4713 base 4796
+NZDUSD 9865 measured 9769 base 9773
+SPX500 8101 measured 7976 base 7899
+UK100 4184 measured 3620 base 3608
+US2000 8101 measured 8014 base 8004
+US30 8101 measured 7989 base 7977
+USDCAD 10117 measured 10114 base 9272
+USDCHF 9225 measured 9218 base 9164
+USDJPY 11148 measured 11134 base 11080
+{
+  "prints": 29555,
+  "with_forecast": 25264,
+  "beats": 10775,
+  "misses": 11035,
+  "inline": 3454,
+  "placebo_untimed": {
+    "0": 418,
+    "1": 418,
+    "2": 418,
+    "3": 418,
+    "4": 418
+  },
+  "rows": 255583,
+  "rows_m30_measured": 253199,
+  "rows_base_measured": 251939
+}
