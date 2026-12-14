@@ -225,6 +225,8 @@ export function buildWeekAheadEdition({ blk, items, sun, now = Date.now(), extra
   try { e.positioning = positioningBlock(extras.cot); } catch { e.positioning = null; }
   try { e.charts = chartsBlock(extras.charts); } catch { e.charts = null; }
   try { e.scenarios = scenariosBlock(blk?.scenarios); } catch { e.scenarios = null; }
+  // the week's impact strip (2026-12-14): every release with a measured first half hour against an ordinary one (the release book), in time order
+  e.impact = (blk?.scenarios?.strip ?? []).filter(x => fin(x.x30)).slice(0, 30).map(x => ({ when: `${String(x.day ?? '').slice(0, 3)} ${x.time ?? ''}`.trim(), ccy: x.ccy ?? null, event: publicText(String(x.event ?? '')).slice(0, 50), x30: r(x.x30, 2), stated: !!x.stated, cb: !!x.cb }));
   return e;
 }
 /**
@@ -276,7 +278,7 @@ export function scenariosBlock(sc, { cap = 8 } = {}) {
       story: (() => { try { const st = storyFor({ family: x.family ?? null, event: x.event, kind: x.kind }); return { title: st.title, text: publicText(st.text) }; } catch { return null; } })(),
       chart: x.direction?.paths ? { unit: x.direction.unit, label: x.direction.label, from: x.direction.from, paths: x.direction.paths, points: (x.direction.points ?? []).slice(-60), recent: (x.direction.recent ?? []).slice(0, 6) } : null };
   });
-  return rows.length ? { rows, caveat: publicText(sc.caveat ?? ''), version: sc.version ?? null } : null;
+  return rows.length ? { rows, caveat: publicText(sc.caveat ?? ''), version: sc.version ?? null, book: sc.book ?? null } : null;
 }
 export function buildEdition({ inp, items, part, date, now = Date.now(), label = k => k, dateOf = () => null, extras = {} }) {
   const s = sectionsFromPlan(items);

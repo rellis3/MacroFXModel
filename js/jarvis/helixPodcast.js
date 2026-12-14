@@ -132,7 +132,8 @@ export async function mount(app, deps) {
       const [rr, core, odds, rel] = await Promise.all([deps.selfJson('/api/release-reactions').catch(() => null), deps.selfJson('/api/core/cb-pricing').catch(() => null), deps.selfJson('/api/event-odds').catch(() => null), deps.selfJson('/api/release-layer1').catch(() => null)]);
       const ctry = new Set(groups.map(g => g.country)), lon = ms => SH.londonDate(ms);
       const oddsPre = pickAhead(odds?.events ?? [], e => ctry.has(e.country) && lon(e.ms) === tomorrow, 2).map(b => b.say.pre);
-      const pack = SH.previewPack({ groups, history, rr, core, oddsPre, evidence: ev, relRows: Array.isArray(rel?.rows) ? rel.rows : [], nowMs });
+      const book = await (await import('../core/releaseBook.js')).loadBook().catch(() => null);
+      const pack = SH.previewPack({ groups, history, rr, core, oddsPre, evidence: ev, relRows: Array.isArray(rel?.rows) ? rel.rows : [], book, nowMs });
       return pack ? { pick: pack.topic.id, pack } : { skip: true, reason: 'nothing to preview' };
     }
     if (kind === 'diary') {

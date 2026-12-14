@@ -18,6 +18,7 @@
 // buildEdition drops trade-instruction sentences). Description and education only.
 import { validEdition, indexEntry, videoFor, editionKey, newestFirst, buildWeeklyEdition, buildWeekAheadEdition, buildSpecialEdition, LETTER_PARTS } from './helixLetterCore.js';
 import { dataScenario, cbScenario, CCY_COUNTRY as SC_COUNTRY, CAVEAT as SC_CAVEAT } from '../core/releaseScenarios.js';
+import { loadBook } from '../core/releaseBook.js';
 import { CB_RE } from './helixWeekCore.js';
 import { planWeek } from '../terminal/weekProgrammeCore.js';
 import { plainMarket, capStarts } from '../terminal/jarvisNames.js';
@@ -147,7 +148,8 @@ export async function mount(app, deps) {
     if (lead?.event) {
       const [hist, rel] = await Promise.all([deps.selfJson?.(`/api/release-history?country=${encodeURIComponent(country)}&event=${encodeURIComponent(lead.event)}&n=40`).catch(() => null), deps.selfJson?.('/api/release-layer1').catch(() => null)]);
       const x = { event: lead.event, ccy: snap.ccy, ms: snap.ms, forecast: lead.forecast ?? null, previous: lead.previous ?? lead.prev ?? null, hist: null };
-      try { sc = CB_RE.test(lead.event) ? cbScenario(x, { history: hist }) : dataScenario(x, { relRows: Array.isArray(rel?.rows) ? rel.rows : [], history: hist }); } catch { sc = null; }
+      const book = await loadBook().catch(() => null), also = (snap.prints ?? []).slice(1).map(p => ({ event: p.event }));
+      try { sc = CB_RE.test(lead.event) ? cbScenario(x, { history: hist, book }) : dataScenario({ ...x, also }, { relRows: Array.isArray(rel?.rows) ? rel.rows : [], history: hist, book }); } catch { sc = null; }
       if (sc) sc.lines = sc.lines.filter(l => !/^(The forecast is|Economists expect)/.test(l));      // the print itself is on the page already
     }
     const e = buildSpecialEdition({ snap, sc, caveat: SC_CAVEAT, releaseKey, video, title });

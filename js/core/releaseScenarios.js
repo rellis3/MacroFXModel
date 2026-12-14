@@ -15,6 +15,7 @@
 // Pure: no fetch, no clock. Tested in js/core/releaseScenarios.test.mjs. Served at /api/release-scenarios (js/helixRoutes.js), registered in js/core/engines.js.
 
 import { familyOf, MARKET_LABEL } from '../releasePlaybook.js';
+import { bookFor, bookLines, nameOf } from './releaseBook.js';
 
 export const DATASET = 'release-scenarios', VERSION = 'core-rs-1';
 export const MIN_SIDE = 5;      // a direction needs at least this many prints on EACH side (above and below)
@@ -22,8 +23,9 @@ export const CCY_COUNTRY = { USD: 'US', EUR: 'EU', GBP: 'GB', JPY: 'JP', AUD: 'A
 /** The study market that names a currency's own reaction (the home market), by currency; US data on EUR/USD after the market that moves most (the study holds no 30-minute dollar-index move). */
 export const HOME_ID = { USD: 'eurusd', EUR: 'eurusd', GBP: 'gbpusd', JPY: 'usdjpy', AUD: 'audusd', NZD: 'nzdusd', CAD: 'usdcad' };
 const DESK_ID = { EURUSD: 'eurusd', USDJPY: 'usdjpy', GBPUSD: 'gbpusd', GOLD: 'gold', NQ: 'nq', AUDUSD: 'audusd', USDCAD: 'usdcad', NZDUSD: 'nzdusd' };
-export const CAVEAT = 'That is the first half hour only. In our test of 373 big US releases since 2010, the first move did not keep going to the London close, so it is history, not a guide to this week.';
+export const CAVEAT = 'These moves are measured from just before the print, so they describe how the news was priced, not a move anyone could have joined: in our test of joining the move 15 minutes in (373 big US releases since 2010), it made nothing by the London close. History, not a guide to this week.';
 export const EVIDENCE = [
+  { id: 'release-book', verdict: 'validated', say: '329 release series x 34 markets, 2016-2025: a first-30-minute direction after beats vs misses is stated for 266 cells (FDR 10%, both halves); 88% of tested cells show none (in sample; reaction, not entry)' },
   { id: 'post-release-momentum-pooled', verdict: 'null', say: 'joining the first post-release move has not paid by 21:00 London (373 tier-one US releases, 2010-2026)' },
   { id: 'surprise-size-pooled-fx', verdict: 'validated', say: 'a bigger surprise widens the next 30 minutes in the home currency; by the close no wider' },
 ];
@@ -88,23 +90,35 @@ export function casesFor(relRows, family, ids) {
 export const idsFor = (ccy, deskKey = null) => [DESK_ID[deskKey], HOME_ID[ccy], ...(ccy === 'USD' ? ['usdjpy', 'gold'] : [])].filter((v, i, a) => v && a.indexOf(v) === i);
 
 /** One data release: { kind: 'data', event, ccy, family, record, size, direction, cases, lines }. */
-export function dataScenario(x, { relRows = [], history = null } = {}) {
+export function dataScenario(x, { relRows = [], history = null, book = null } = {}) {
   // the family from the lead row, else from a print at the same minute (13 Dec 2026: the UK jobs report leads with the unemployment rate; the study files it under average earnings)
-  const cc = CCY_COUNTRY[x.ccy] ?? x.ccy, family = x.family ?? familyOf(x.event, cc) ?? (x.also ?? []).map(y => familyOf(y?.event, cc)).find(Boolean) ?? null, record = recordOf(history), size = x.hist ?? null;
-  const { direction, cases } = casesFor(relRows, family, idsFor(x.ccy, size?.key));
+  const cc = CCY_COUNTRY[x.ccy] ?? x.ccy, family = x.family ?? familyOf(x.event, cc) ?? (x.also ?? []).map(y => familyOf(y?.event, cc)).find(Boolean) ?? null, record = recordOf(history);
+  // THE RELEASE BOOK first (2026-12-14: every release, every market, 2016-2025; js/core/releaseBook.js); the 2024-on release study only for the pictures, on the same market
+  const hit = book ? bookFor(book, { ccy: x.ccy, event: x.event, also: x.also }) : null, bl = hit ? bookLines(hit) : null;
+  const size = x.hist ?? bl?.size ?? null;
+  const study = casesFor(relRows, family, bl?.market ? [DESK_ID[bl.market]].filter(Boolean) : idsFor(x.ccy, size?.key));
   const lines = [];
   const fc = x.forecast != null && x.forecast !== '' ? `The forecast is ${x.forecast}${x.previous != null && x.previous !== '' ? `, after ${x.previous} last time` : ''}.` : null;
   if (fc) lines.push(fc);
   if (record && record.n >= 6) lines.push(`Since ${String(record.first ?? '').slice(0, 4) || 'the start of our records'}, it has come in above forecast ${record.above} times, in line ${record.inline} and below ${record.below}, out of ${record.n}.`);
-  if (size?.x30 >= 1.5) lines.push(`The first half hour after it has usually moved ${MARKET_LABEL[DESK_ID[size.key]] ?? size.key} about ${size.x30} times an ordinary half hour (median of ${size.n} releases).`);
-  if (direction) lines.push(...cases.map(c => c.text), CAVEAT);
-  else if (family) lines.push('Our stored reactions do not hold enough prints on both sides to say which way it has usually gone.');
+  let direction = null, cases = [], raw = false;
+  if (bl?.lines.length) {
+    lines.push(...bl.lines); cases = bl.cases; raw = true;
+    direction = bl.cases.length ? { id: String(bl.market).toLowerCase(), label: nameOf(bl.market), unit: 'bp', source: 'release-book', ...(study.direction ? { paths: study.direction.paths, points: study.direction.points, recent: study.direction.recent, from: study.direction.from } : {}) } : null;
+    if (bl.cases.length) lines.push(CAVEAT);
+  } else {
+    if (size?.x30 >= 1.5) lines.push(`The first half hour after it has usually moved ${MARKET_LABEL[DESK_ID[size.key]] ?? size.key} about ${size.x30} times an ordinary half hour (median of ${size.n} releases).`);
+    direction = study.direction; cases = study.cases;
+    if (direction) lines.push(...cases.map(c => c.text), CAVEAT);
+    else if (family) lines.push('Our stored reactions do not hold enough prints on both sides to say which way it has usually gone.');
+  }
   return { kind: 'data', event: x.event, ccy: x.ccy, at: fin(x.ms) ? new Date(x.ms).toISOString() : null, day: x.day ?? null, time: x.time ?? null, forecast: x.forecast ?? null, previous: x.previous ?? null,
-    family: family ?? null, record, size, direction, cases, lines };
+    family: family ?? null, record, size, direction, cases, lines, raw, x30: size?.x30 ?? null };
 }
 
 /** One central-bank decision: { kind: 'cb', bank, record (the consensus matched or not), priced, size, lines }. No direction. */
-export function cbScenario(x, { history = null, size = null } = {}) {
+export function cbScenario(x, { history = null, size = null, book = null } = {}) {
+  if (!size && book) { const h = bookFor(book, { ccy: x.ccy, event: x.event }); if (h?.pick?.size?.x30) size = { key: h.pick.instrument, x30: h.pick.size.x30, n: h.pick.n }; }
   const bank = BANK[x.ccy] ?? x.bank ?? x.ccy, record = recordOf(history), lines = [];
   if (x.forecast != null && x.forecast !== '') lines.push(String(x.forecast).trim() === String(x.previous ?? '').trim() ? `Economists expect ${bank} to hold at ${x.forecast}.` : `Economists expect ${bank} to set ${x.forecast}${x.previous != null && x.previous !== '' ? `, against ${x.previous} now` : ''}.`);
   const p = x.priced;
@@ -118,7 +132,7 @@ export function cbScenario(x, { history = null, size = null } = {}) {
   if (size?.x30 >= 1.5) lines.push(`The first half hour after its decisions has usually run about ${size.x30} times an ordinary half hour (median of ${size.n}).`);
   lines.push('Our stored reactions do not record which way a surprise from the bank went, so there is no direction here: only how often it has surprised and how big the move tends to be.');
   return { kind: 'cb', event: x.event, ccy: x.ccy, bank, at: fin(x.ms) ? new Date(x.ms).toISOString() : null, day: x.day ?? null, time: x.time ?? null, forecast: x.forecast ?? null, previous: x.previous ?? null,
-    priced: p ?? null, record, size, direction: null, cases: [], lines };
+    priced: p ?? null, record, size, direction: null, cases: [], lines, x30: size?.x30 ?? null };
 }
 
 /**
@@ -126,12 +140,20 @@ export function cbScenario(x, { history = null, size = null } = {}) {
  * historyOf(country, event): js/releaseHistory.js releaseHistory over the surprise store (or null). relRows: the release study's rows.
  * Returns { ok, dataset, version, rows, evidence, caveat, note }.
  */
-export function buildScenarios(blk, { relRows = [], historyOf = () => null, cbSize = () => null } = {}) {
+export function buildScenarios(blk, { relRows = [], historyOf = () => null, cbSize = () => null, book = null, cap = 10 } = {}) {
   const hist = x => { try { return historyOf(CCY_COUNTRY[x.ccy] ?? x.ccy, x.event); } catch { return null; } };
-  const rows = [
-    ...(blk?.explain ?? []).map(x => dataScenario(x, { relRows, history: hist(x) })),
-    ...(blk?.meetings ?? []).map(x => cbScenario(x, { history: hist(x), size: cbSize(x) })),
-  ].sort((a, b) => String(a.at).localeCompare(String(b.at)));
-  return { ok: true, dataset: DATASET, version: VERSION, start: blk?.start ?? null, rows, evidence: EVIDENCE, caveat: CAVEAT,
-    note: 'History with its count, never a forecast. Direction is the first 30 minutes after above- and below-forecast prints in the release study (2024 onward); it has not held to the close in our tests. Central banks: how often the consensus was matched, no direction.' };
+  // every high-impact data release of the week (2026-12-14, with the book): one per currency and minute; the explained ones keep their row (size, the other prints)
+  const groups = (blk?.explain ?? []).map(x => ({ ...x, also: [...(x.also ?? [])] }));
+  for (const e of (blk?.events ?? []).filter(y => !y.cb)) {
+    const g = groups.find(q => q.ccy === e.ccy && q.ms === e.ms);
+    if (g) { if (g.event !== e.event && !(g.also ?? []).some(a => a.event === e.event)) (g.also ??= []).push({ event: e.event, forecast: e.forecast, previous: e.previous }); }
+    else groups.push({ ...e, also: [] });
+  }
+  const data = groups.map(x => dataScenario(x, { relRows, history: hist(x), book }));
+  const keep = data.sort((a, b) => (b.cases.length > 0) - (a.cases.length > 0) || (b.x30 ?? 0) - (a.x30 ?? 0)).slice(0, cap);
+  const rows = [...keep, ...(blk?.meetings ?? []).map(x => cbScenario(x, { history: hist(x), size: cbSize(x), book }))].sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  const strip = data.filter(r => fin(r.x30)).map(r => ({ at: r.at, day: r.day, time: r.time, ccy: r.ccy, event: r.event, x30: r.x30, stated: r.cases.length > 0 }))
+    .concat(rows.filter(r => r.kind === 'cb' && fin(r.x30)).map(r => ({ at: r.at, day: r.day, time: r.time, ccy: r.ccy, event: r.event, x30: r.x30, stated: false, cb: true }))).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  return { ok: true, dataset: DATASET, version: VERSION, start: blk?.start ?? null, rows, strip, evidence: EVIDENCE, caveat: CAVEAT, book: book ? { built: book.built, window: book.window } : null,
+    note: 'History with its count, never a forecast. Direction: the release book (2016-2025, every release and market; stated only when it survives the false-discovery correction and holds in both halves), else the 2024-on release study. Moves run from just before the print: how the news was priced, not an entry. Central banks: how often the consensus was matched, no direction.' };
 }

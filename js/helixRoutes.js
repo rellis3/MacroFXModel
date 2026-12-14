@@ -13,6 +13,7 @@
 import { buildG10Rates, G10_KEYS, buildFundingBoard, FUNDING_KEYS, AUCTION_KEYS, core2ySeries, CORE2Y } from './helixData.js';
 import { buildWeek, buildWeekAhead, lastWeek, comingWeek, londonIso, REACT_KEYS, G10_2Y, releaseCandidates, releaseExplain, usualAt } from './jarvis/helixWeekCore.js';
 import { buildScenarios } from './core/releaseScenarios.js';
+import { loadBook } from './core/releaseBook.js';
 import { releaseHistory } from './releaseHistory.js';
 import { closuresBetween } from './marketCalendars.js';
 import { buildHelixBundle, cleanRun, mergeDayRecord, watcherSummary, readRollHealth, buildStress, STRESS_IDS, STRESS_MIN_DAYS, terrainRanges, TERRAIN_MARKETS } from './helixBundle.js';
@@ -183,7 +184,8 @@ export function mountHelixRoutes(app, deps) {
         let store = null; try { store = surpriseStore ? await surpriseStore() : null; } catch (e) { log.warn?.('[helix] scenarios: surprise store', e.message); }
         const usual = (key, hm) => { const u = usualAt(m15?.[key], hm); return u > 0 ? u : null; };
         const cbSizes = releaseExplain((blk.meetings ?? []).map(x => ({ ...x, cb: false, big: true })), { relRows, usual, cap: 20 });
-        blk.scenarios = buildScenarios(blk, { relRows, historyOf: store ? (country, event) => releaseHistory(store, { country, event, n: 40, now: now() }) : () => null,
+        const book = await loadBook().catch(() => null);      // the release book (2026-12-14): every release, every market, 2016-2025
+        blk.scenarios = buildScenarios(blk, { relRows, book, historyOf: store ? (country, event) => releaseHistory(store, { country, event, n: 40, now: now() }) : () => null,
           cbSize: x => cbSizes.find(y => y.ccy === x.ccy && y.ms === x.ms)?.hist ?? null });
       }
       return blk;

@@ -14,6 +14,7 @@
 import { lint, GLOSSARY, GRADE_SAY, london, cbFromCore, earNum, rateNum, WHY_FAMILY, SPEECH_RE, SIGNOFF, BASE_RATES, PLAN, KINDS, BANK, CCY_NAME, CTRY_CCY, isoDayWords } from './helixPodcastCore.js';
 import { familyOf } from '../releasePlaybook.js';
 import { casesFor, idsFor, CAVEAT as SCEN_CAVEAT } from '../core/releaseScenarios.js';
+import { bookFor, bookLines } from '../core/releaseBook.js';
 
 const fin = Number.isFinite;
 const clip = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -326,7 +327,7 @@ export function bigReleasesOn(events, dateIso) {
   return out.slice(0, 3);
 }
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-export function previewPack({ groups, history = {}, rr = null, core = null, oddsPre = [], evidence = [], relRows = [], nowMs }) {
+export function previewPack({ groups, history = {}, rr = null, core = null, oddsPre = [], evidence = [], relRows = [], book = null, nowMs }) {
   const p = packer();
   if (!groups?.length) return null;
   const ccys = new Set();
@@ -343,7 +344,9 @@ export function previewPack({ groups, history = {}, rr = null, core = null, odds
     }
     // the release scenarios (owner 2026-12-13, js/core/releaseScenarios.js; the Week Ahead programme and the Letter say the same counts): which way the main market went in the
     // first half hour after a beat and after a miss, with n, and always the tested line that it has not held to the close
-    const sc = casesFor(relRows, gr.family, idsFor(ccy));
+    const bl = book ? bookLines(bookFor(book, { ccy, event: gr.rows[0].event, also: gr.rows.slice(1) }) ?? {}) : null;      // the release book first (2026-12-14), then the 2024-on study
+    if (bl?.lines.length) p.push('history', `scen-${gi}`, `${bl.lines.join(' ')}${bl.cases.length ? ` ${SCEN_CAVEAT}` : ''}`, 'analysis/output/release-book (the release book, 2016-2025)', null);
+    const sc = bl?.lines.length ? { direction: null } : casesFor(relRows, gr.family, idsFor(ccy));
     if (sc.direction) p.push('history', `scen-${gi}`, `${sc.cases.map(c => c.text).join(' ')} ${SCEN_CAVEAT}`, 'analysis/output/release_layer1 (the release study, first 30 minutes)', sc.direction.to ?? null);
     const past = [...(rr?.live ?? []), ...(rr?.recent ?? [])].filter(x => x.family === gr.family), by = {};
     for (const x of past) for (const m of x.markets ?? []) if (fin(m.m30)) (by[m.label] ??= { unit: m.unit, v: [] }).v.push(Math.abs(m.m30));

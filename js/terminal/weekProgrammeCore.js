@@ -241,12 +241,13 @@ const alsoSay = y => { const n = lc(y.event); return `${/^(average|unemployment|
 // THE RELEASE SCENARIOS (owner 2026-12-13, js/core/releaseScenarios.js; the Letter's "Above or Below" page reads the same rows): which way the release's main market
 // went in the first 30 minutes after a beat and after a miss, with the count, and always the tested line that it has not held to the close. History, never a call.
 const scenOf = (a, x) => (a.scenarios?.rows ?? []).find(y => y.ccy === x.ccy && Date.parse(y.at) === x.ms) ?? null;
-const SC_CAVEAT = ['That is the first half hour only: in our test of big US releases, the first move did not carry on to the close.', 'Only the first half hour, though: in our tests that first move has not lasted to the close.', 'A first-half-hour pattern only; in our tests it did not hold to the close.'];
+const SC_CAVEAT = ['Those moves are counted from just before the print, so they show how the news was priced, not a move anyone could have joined: in our tests, joining it fifteen minutes in made nothing by the close.', 'Counted from just before the print, mind: that is how the news was priced, and in our tests joining the move fifteen minutes later made nothing by the close.', 'That is how the news was priced in the first minutes; in our tests, joining the move fifteen minutes in made nothing by the close.'];
 export function scenarioSay(sc, i = 0) {
   if (!sc?.direction || !(sc.cases ?? []).length) return '';
-  const mk = sc.direction.id === 'gold' ? 'gold' : sc.direction.id === 'nq' ? 'the Nasdaq' : label(String(sc.direction.id).toUpperCase());
+  const mk = sc.direction.id === 'gold' ? 'gold' : sc.direction.id === 'nq' ? 'the Nasdaq' : sc.direction.id === 'spx500' ? 'the S and P 500' : sc.direction.id === 'uk100' ? 'the FTSE' : sc.direction.id === 'de30' ? 'the DAX' : label(String(sc.direction.id).toUpperCase());
   const part = c => { const n = c.up + c.down, k = Math.max(c.up, c.down); if (!(n > 0) || k / n < 2 / 3) return `${mk} went both ways`; return `${mk} ${c.up >= c.down ? 'rose' : 'fell'} in the first half hour ${numWord(k)} times out of ${numWord(c.n)}`; };
-  const hot = sc.cases.find(c => c.case === 'hot'), cold = sc.cases.find(c => c.case === 'cold'), w = /JOBS$|^NFP$/.test(sc.family ?? '') ? ['stronger', 'weaker'] : ['above', 'below'];
+  const hot = sc.cases.find(c => c.case === 'hot'), cold = sc.cases.find(c => c.case === 'cold'), w = !sc.raw && /JOBS$|^NFP$/.test(sc.family ?? '') ? ['stronger', 'weaker'] : ['above', 'below'];      // the release book counts raw beats (actual above forecast)
+  if (!hot || !cold) return '';
   const t = [`On our stored history: after a print ${w[0]} than forecast, ${part(hot)}; after one ${w[1]}, ${part(cold)}.`];
   return `${t[0]} ${SC_CAVEAT[i % SC_CAVEAT.length]}`;
 }
