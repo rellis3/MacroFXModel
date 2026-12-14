@@ -1,7 +1,7 @@
 // Tests for js/terminal/riverTree.js: the branching-timeline view of the Multiverse cloud.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTree, explainPath, explainWords, explainBranch, branchWords, pickBranch } from './riverTree.js';
+import { buildTree, explainPath, explainWords, explainBranch, branchWords, pickBranch, forkWalk, forkWords } from './riverTree.js';
 
 const mkPaths = (groups, slots = 20, split = 6) =>
   groups.flatMap(({ n, drift }) => Array.from({ length: n }, (_, j) =>
@@ -162,4 +162,69 @@ test('§11 explainBranch prices the bough from now to 22:00, over the whole chai
   const noP = explainBranch(tree, kids[0], paths, today, K);
   assert.ok(Number.isNaN(noP.move) && Number.isFinite(noP.end));
   assert.ok(!/from .* now/.test(branchWords(noP)), 'without a price it does not invent one');
+});
+
+// §12 the forks along the line: where the futures part company, both sides kept, and what separates them
+// (owner, 2026-12-14: "every decisional point where price dissects, we explain why we chose the path we did")
+test('§12 forkWalk follows the line through the tree and keeps the side it did not take', () => {
+  const K = { bwVolmom: 0.35, bwRange: 0.5, bwRv: 0.6, rvEps: 0.05, tagMiss: 0.45, wdMiss: 0.7, halfLifeYears: 4 };
+  const today = { volmom: 1.0, range: 0.5, rv: 0.3, tag: 1, wd: 2 };
+  // 48 futures that fork twice: up/down at slot ~6, then the up half splits again later
+  const paths = Array.from({ length: 48 }, (_, i) => {
+    const up = i < 24, far = up && i < 12, pts = [];
+    for (let s = 0; s < 40; s++) {
+      const a = s < 6 ? 0 : (up ? 1 : -1) * (s - 6) * 0.05;
+      const b = s < 20 || !up ? 0 : (far ? 1 : -1) * (s - 20) * 0.06;
+      pts.push(100 + a + b + ((i % 3) - 1) * 0.004);
+    }
+    return { pts, date: `20${up ? 24 : 16}-0${1 + (i % 9)}-01`, mirror: false,
+      volmom: up ? 1.0 : 3.0, range: 0.5, rv: 0.3, tag: 1, wd: up ? 2 : 5, ageYears: up ? 0.5 : 9 };
+  });
+  const tree = buildTree(paths, { scale: 1, splitSd: 0.3, minLeaf: 4, maxDepth: 5, minAbs: 0.01 });
+  const line = paths[0].pts;                                   // a future on the far-up side: it must be followed through BOTH forks
+  const fs = forkWalk(tree, line, today, K, 100);
+  assert.ok(fs.length >= 2, `the line passes at least two forks (got ${fs.length})`);
+  for (const f of fs) {
+    assert.notEqual(f.tookIdx, f.otherIdx, 'the two sides are different branches');
+    assert.equal(tree.branches[f.tookIdx].parent, tree.branches[f.otherIdx].parent, 'and they are siblings');
+    assert.equal(f.slot, tree.branches[f.tookIdx].s0, 'the fork is where the children start');
+    assert.ok(f.took.n >= 1 && f.other.n >= 1, 'both sides hold futures');
+    // the side kept is the one the line actually runs inside: it must be nearer the line at its own slots
+    const d = b => { let t = 0, n = 0; for (let s = b.s0; s <= b.s1; s++) { t += Math.abs(b.y[s - b.s0] - line[s]); n++; } return t / n; };
+    assert.ok(d(tree.branches[f.tookIdx]) <= d(tree.branches[f.otherIdx]), 'the line is nearer the side the walk kept');
+  }
+  // each fork is further into the day than the last, and the chain never doubles back
+  for (let i = 1; i < fs.length; i++) assert.ok(fs[i].slot > fs[i - 1].slot, 'the forks run forward through the day');
+  // the first fork is up vs down, so the two sides end on opposite sides of the price now
+  const f0 = fs[0];
+  assert.ok((f0.took.end - 100) * (f0.other.end - 100) < 0, 'the first fork sends the two groups opposite ways');
+  // the separating feature is the real one: the two groups differ in volmom, weekday and age by construction, not in range or rv
+  assert.ok(['volmom', 'wd', 'age'].includes(f0.sep.id), `the separator is one of the features that really differ (got ${f0.sep.id})`);
+  assert.ok(Math.abs(f0.sep.took - f0.sep.other) > 0.05, 'and the gap it reports is a real gap');
+  assert.ok(f0.sep.took >= 0 && f0.sep.took <= 1 && f0.sep.other >= 0 && f0.sep.other <= 1, 'the means are multipliers in [0,1]');
+  // words: both sides named, with counts, and the symmetry stated
+  const w = forkWords(f0, s => `${String(Math.floor(s / 4)).padStart(2, '0')}:00`, v => v.toFixed(2), 48);
+  assert.match(w, /stop agreeing/);
+  assert.match(w, /\d+ of 48 \(\d+%\) carry on to \d+\.\d\d/);
+  assert.match(w, /go the other way, to \d+\.\d\d/);
+  assert.match(w, /Nothing picks a side here/, 'it never claims the engine chose at the fork');
+  assert.match(w, /mirrors/, 'the symmetry is stated');
+  assert.match(w, /that group's own average/, 'the two prices are named as means, not as a forecast');
+  // a gap of five points is not a separation: the words must not dress one up as the reason
+  const tiny = { took: { n: 10, share: 0.5, end: 101, move: 1 }, other: { n: 10, share: 0.5, end: 99, move: -1 },
+    slot: 8, sep: { id: 'tag', label: 'calendar day', gap: 0.05, took: 0.85, other: 0.80 } };
+  const tw = forkWords(tiny, s => `${s}`, v => v.toFixed(2), 20);
+  assert.match(tw, /look alike to the kernel/, 'a 5-point gap is reported as "alike", not as the reason');
+  assert.ok(!/What most separates/.test(tw), 'and no feature is named as the separator');
+  assert.match(tw, /where they travelled, not what kind of days/);
+  // when the line's side is WORSE on the feature named, say so rather than implying it is why the line is there
+  const worse = { ...tiny, sep: { id: 'volmom', label: 'volatility momentum', gap: 0.2, took: 0.6, other: 0.8 } };
+  const ww = forkWords(worse, s => `${s}`, v => v.toFixed(2), 20);
+  assert.match(ww, /What most separates the two sets of days: volatility momentum/);
+  assert.match(ww, /the line's side is the weaker of the two/, 'a feature the line scores worse on is not sold as its reason');
+  const better = { ...tiny, sep: { id: 'age', label: 'how long ago', gap: 0.2, took: 0.8, other: 0.6 } };
+  assert.ok(!/weaker of the two/.test(forkWords(better, s => `${s}`, v => v.toFixed(2), 20)));
+  assert.equal(forkWords(null), '');
+  assert.deepEqual(forkWalk(tree, [], today, K), [], 'no line, no forks');
+  assert.deepEqual(forkWalk({ branches: [] }, line, today, K), []);
 });

@@ -214,6 +214,85 @@ export function branchWords(x, hhmm = s => `slot ${s}`, fmt = v => String(Math.r
   return head + where + line + hold + best;
 }
 
+/** Mean of each kernel feature's multiplier over a set of explainPath results, by feature id. */
+function featMeans(ex) {
+  const m = new Map();
+  for (const e of ex) for (const p of e.parts) { const a = m.get(p.id) ?? { label: p.label, t: 0, n: 0 }; a.t += p.v; a.n++; m.set(p.id, a); }
+  for (const a of m.values()) a.mean = a.n ? a.t / a.n : NaN;
+  return m;
+}
+
+/**
+ * THE FORKS ALONG THE LINE (owner, 2026-12-14: "fly the path with every decisional point where price dissects, we explain
+ * why we chose the path we did instead of veering off the other directions").
+ *
+ * The gold line is ONE REAL PAST SESSION, so nothing decides anything at a fork: a fork is the slot at which the futures
+ * that were travelling with it stop agreeing, and the line carries on inside one of the two groups. This walks the tree
+ * from the trunk, at each fork follows whichever child the line's own prices sit nearer to, and keeps BOTH sides, so a
+ * reader can be shown where the line went, where the other group went, and what actually separates the two sets of days.
+ *   chosenPts  the line's prices per future slot (d.chosen.pts), same indexing as a branch's y
+ * Returns [{ slot, tookIdx, otherIdx, took, other, sep }], one per fork, trunk outward; `sep` is the kernel feature whose
+ * mean multiplier differs most between the two groups (the honest answer to "why that side and not the other").
+ */
+export function forkWalk(tree, chosenPts, today, kernel, price = null) {
+  const bs = tree?.branches ?? [];
+  if (!bs.length || !Array.isArray(chosenPts) || !chosenPts.length) return [];
+  const kids = new Map();
+  bs.forEach((b, i) => { if (b.parent >= 0) { if (!kids.has(b.parent)) kids.set(b.parent, []); kids.get(b.parent).push(i); } });
+  /** How far the line runs from a branch's spine over the branch's own slots (mean |difference|). */
+  const away = b => {
+    let t = 0, n = 0;
+    for (let s = b.s0; s <= b.s1; s++) { const v = b.y[s - b.s0], c = chosenPts[s]; if (fin(v) && fin(c)) { t += Math.abs(v - c); n++; } }
+    return n ? t / n : Infinity;
+  };
+  const side = i => {
+    const b = bs[i], ex = (b.ids ?? []).map(j => (tree.src ?? [])[j]).filter(Boolean).map(p => explainPath(p, today, kernel)).filter(Boolean);
+    return { idx: i, x: explainBranch(tree, b, tree.src ?? [], today, kernel, null, price), means: featMeans(ex) };
+  };
+  const out = [];
+  let at = bs.findIndex(b => b.parent < 0);
+  for (let guard = 0; at >= 0 && guard < 64; guard++) {
+    const ch = kids.get(at) ?? [];
+    if (ch.length < 2) break;
+    const ranked = [...ch].sort((a, b) => away(bs[a]) - away(bs[b]));
+    const took = side(ranked[0]), other = side(ranked[1]);
+    let sep = null;
+    for (const [id, a] of took.means) {
+      const b = other.means.get(id); if (!b || !fin(a.mean) || !fin(b.mean)) continue;
+      const gap = Math.abs(a.mean - b.mean);
+      if (!sep || gap > sep.gap) sep = { id, label: a.label, gap, took: a.mean, other: b.mean };
+    }
+    out.push({ slot: bs[ranked[0]].s0, tookIdx: ranked[0], otherIdx: ranked[1], took: took.x, other: other.x, sep });
+    at = ranked[0];
+  }
+  return out;
+}
+
+/**
+ * Plain words for one fork: where the futures part, where each group goes, and what separates the two sets of days.
+ * `alike`: below this gap in the best-separating feature, the two groups are NOT meaningfully different days and the
+ * words say so instead of naming a feature. Without that guard the panel reports the largest gap even when the largest
+ * gap is five points, which reads as an explanation and is not one. When the line's side scores WORSE on the feature
+ * named, that is said too, because the alternative implies the feature is why the line is there.
+ */
+export function forkWords(f, hhmm = s => `slot ${s}`, fmt = v => String(v), total = null, alike = 0.08) {
+  if (!f?.took || !f?.other) return '';
+  const pct = v => `${Math.round(v * 100)}%`, n = x => (total ? `${x.n} of ${total}` : `${x.n}`);
+  const goes = x => (fin(x.end) ? `${fmt(x.end)}${fin(x.move) ? ` (${x.move >= 0 ? '+' : '-'}${fmt(Math.abs(x.move))})` : ''}` : 'no close');
+  // "chose" is the owner's word and the wrong one for what happens here, so the panel says what does happen instead.
+  const head = `${hhmm(f.slot)} · the futures travelling together stop agreeing. ${n(f.took)} (${pct(f.took.share)}) carry on to ${goes(f.took)} by 22:00; ${n(f.other)} (${pct(f.other.share)}) go the other way, to ${goes(f.other)}. Each of those is that group's own average.`;
+  const line = ` The gold line stays with the ${f.took.n >= f.other.n ? 'larger' : 'smaller'} group. Nothing picks a side here: the line is one real past session and these are the sessions still with it.`;
+  let why = '';
+  if (f.sep && f.sep.gap >= alike) {
+    why = ` What most separates the two sets of days: ${f.sep.label} — the line's side averages ${pct(f.sep.took)} of full weight on it, the other side ${pct(f.sep.other)}.`;
+    if (f.sep.took < f.sep.other) why += ' So on that feature the line\'s side is the weaker of the two: it is here on the rest of its weight, not on this.';
+  } else if (f.sep) {
+    why = ` The two sets of days look alike to the kernel: no feature separates them by more than ${pct(f.sep.gap)} of full weight. What parts them here is where they travelled, not what kind of days they were.`;
+  }
+  const mir = ' Both groups are in the cloud with their mirrors, so the same two distances exist the other way round.';
+  return head + line + why + mir;
+}
+
 /** Nearest branch to a canvas point, for click/hover. `map` converts (slot, price) -> {x, y}. */
 export function pickBranch(tree, map, px, py, tol = 14) {
   let best = null, bd = tol * tol;

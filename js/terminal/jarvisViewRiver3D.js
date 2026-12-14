@@ -6,8 +6,8 @@
 //   across the floor price: the day so far comes in from the left as one bright line and stops at the NOW gate.
 //   threads          past London sessions like today, laid on from now to 22:00 at today's volatility (the same 160 to 200 paths the 2D river draws),
 //                    faint and additive on the floor, so where many agree they glow.
-//   the line         phase 3: today's white line carries on from NOW over the ridge as ONE real past session, the most typical once the layers
-//                    (macro outlook: 1-day bias, validated 5/20-day rules, each at its tested rate) have leaned the cloud; the runners-up stay faint.
+//   the line         phase 3: today's gold line carries on from NOW over the ridge as ONE real past session, the most typical once the layers
+//                    (macro outlook: 1-day bias, validated 5/20-day rules, each at its tested rate) have leaned the cloud. FLY walks its forks.
 //   the ridge        height = how densely those sessions pass each price at each quarter-hour (riverDraw.js densityGrid): a tall narrow ridge = little room
 //                    left; a low wide one = a day that can still travel. The 5% and 95% edges run along the floor as gold rails, priced at the far end.
 // DATA  /api/multiverse/cloud (js/multiverseRoutes.js), the same answer as the River tab and multiverse.html; a 60-second cache.
@@ -16,7 +16,7 @@
 import { registerJarvisModule } from './jarvisModules.js';
 import { glView } from './jarvisGL.js';
 import { densityGrid, priceRange, priceTicks, fmtPrice, riverWords, chosenWords, SLOTS } from './riverDraw.js';
-import { buildTree, explainBranch, branchWords } from './riverTree.js';
+import { buildTree, explainBranch, branchWords, forkWalk, forkWords } from './riverTree.js';
 
 // THE AXES (owner, 2026-12-13: "instead of price moving up and down on the y axis it moves across the z axis... surely
 // higher and lower is better?"). He is right: a trader reads price up and down, so this is the 2D river chart standing up,
@@ -27,7 +27,8 @@ import { buildTree, explainBranch, branchWords } from './riverTree.js';
 // RISE_T: slots the crowding takes to swell out of the NOW gate (every future leaves the gate at one price).
 const ID = 'multiverse', TTL = 60_000, LEN = 14, HGT = 7.4, DU = 3.0, NZ = 72, RISE_T = 9;
 const KEYS = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'];
-const S = { key: 'EURUSD', d: null, at: 0, busy: null, list: null, builtFor: null, t0: 0, spin: null, posed: null, pick: -1, why: null, bg: 'black' };
+const S = { key: 'EURUSD', d: null, at: 0, busy: null, list: null, builtFor: null, t0: 0, spin: null, posed: null, pick: -1, why: null, bg: 'black',
+  menu: false, fly: -1, forks: null, camT: null, camD: null };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), THREAD_A = n => Math.min(0.22, 4 / (n || 1) + 0.02);
 const chosen = api => { const s = api.st?.sel, l = S.list ?? KEYS; return l.includes(s) ? s : S.key; };
 
@@ -77,13 +78,15 @@ async function load(api, key = null, force = false) {
 function setup(L, H, api) {
   const { THREE } = L, kit = H.kit, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 200);
   scene.add(kit.dust(1400, 40, api.colours?.()?.tx2 || 'white'));
-  let grp = null, geo = null, C0 = null, surf = null, threads = null, chLine = null, runners = null;
+  let grp = null, geo = null, C0 = null, surf = null, threads = null, chLine = null;
   load(api);
   const X = slot => -LEN / 2 + slot / SLOTS * LEN;
-  const dispose = () => { if (!grp) return; scene.remove(grp); kit.forget(grp); grp.traverse(o => o.geometry?.dispose?.()); grp = null; surf = threads = chLine = runners = null; };
+  const dispose = () => { if (!grp) return; scene.remove(grp); kit.forget(grp); grp.traverse(o => o.geometry?.dispose?.()); grp = null; surf = threads = chLine = null; };
 
   function build(g) {
-    dispose(); const d = S.d; C0 = g.C; S.builtFor = d; S.t0 = g.t; S.pick = -1; S.why = null; if (!d?.ok) return;
+    dispose(); const d = S.d; C0 = g.C; S.builtFor = d; S.t0 = g.t; S.pick = -1; S.why = null;
+    S.menu = false; S.fly = -1; S.forks = null; S.camT = S.camD = null;
+    if (!d?.ok) return;
     const [p0, p1] = priceRange(d), Y = p => -HGT / 2 + (p - p0) / (p1 - p0) * HGT, k = d.k;
     geo = { p0, p1, Y, k };
     grp = new THREE.Group(); scene.add(grp);
@@ -174,9 +177,10 @@ function setup(L, H, api) {
       geo.chosenPts = pts;
       chLine = { glow: kit.line(pts, C.gold, 10, 0.2), core: kit.line(pts, C.gold, 2.6, 0.95), head: kit.flare(C.gold, 0.6, 0.9) };
       grp.add(chLine.glow, chLine.core, chLine.head);
-      const rs = [];
-      for (const r of d.chosen.runners ?? []) { let prev = [X(k), Y(d.price), 0.03]; r.pts.forEach((v, i) => { const q = [X(k + i + 1), Y(clamp(v, p0, p1)), 0.03]; rs.push([...prev, ...q]); prev = q; }); }
-      if (rs.length) { runners = kit.lineSegs(rs, C.tx, 1, 0.05); grp.add(runners); }
+      // the runners-up used to be drawn flat on the back plane, a fan of faint monte-carlo threads behind the standing chart.
+      // Dropped (owner, 2026-12-14: "if the monte carlo view isn't used on the flat pane and only the terrain paths are used,
+      // hide it, it just adds noise"). Nothing is lost: the same futures are in the terrain and in the tree, where they mean
+      // something, and the runners-up are still named in the branch explanations.
     }
     // the 5% and 95% edges, on the back plane where the price axis is
     for (const qi of [0, 4]) {
@@ -192,9 +196,26 @@ function setup(L, H, api) {
       if (S.builtFor !== S.d || C0?.blue !== g.C.blue) build(g);
       const st = api.st;
       if (st.sel === 'mv:prev' || st.sel === 'mv:next') { const l = S.list ?? KEYS, i = Math.max(0, l.indexOf(S.key)); st.sel = l[(i + (st.sel === 'mv:next' ? 1 : -1) + l.length) % l.length]; api.blip?.(780, 0.05); }
+      // THE MARKET LIST, open (owner, 2026-12-14: "can we include a dropdown for the assets instead of a click next/prev,
+      // cycling through takes ages"). 45+ markets at one tap each instead of up to 45 taps to reach the last one.
+      if (st.sel === 'mv:menu') { S.menu = !S.menu; st.sel = null; api.blip?.(S.menu ? 880 : 620, 0.05); }
+      const km = /^mv:k:(.+)$/.exec(String(st.sel ?? ''));
+      if (km) { S.menu = false; st.sel = km[1]; api.blip?.(820, 0.05); }
       // the camera buttons: a phone has no wheel, so zoom and the home pose are on the glass as well as under two fingers
       if (st.sel === 'mv:zin' || st.sel === 'mv:zout') { st.zoom = clamp((st.zoom ?? 1) * (st.sel === 'mv:zin' ? 1.25 : 0.8), 0.4, 3.5); st.sel = null; api.blip?.(700, 0.04); }
-      if (st.sel === 'mv:home') { Object.assign(st, { yaw: 0.95, pitch: -0.45, zoom: 1, pan: { x: 0, y: 0 } }); st.sel = null; api.blip?.(620, 0.05); }
+      if (st.sel === 'mv:home') { Object.assign(st, { yaw: 0.95, pitch: -0.45, zoom: 1, pan: { x: 0, y: 0 } }); st.sel = null; S.fly = -1; api.blip?.(620, 0.05); }
+      // FLY THE LINE (owner, 2026-12-14). The gold line is one real past session, so this walks the slots at which the
+      // futures travelling with it stopped agreeing, and at each one holds the camera on the fork with BOTH sides lit:
+      // where the line went, where the group it left behind went, and what separates the two sets of days. forkWalk reads
+      // the engine's own kernel numbers (riverTree.js), so no part of this is invented for the flight.
+      if (st.sel === 'mv:fly' || st.sel === 'mv:fwd' || st.sel === 'mv:back' || st.sel === 'mv:land') {
+        const act = st.sel; st.sel = null;
+        if (!S.forks && geo?.tree && S.d?.chosen?.pts && S.d?.todayK && S.d?.kernel)
+          S.forks = forkWalk(geo.tree, S.d.chosen.pts, S.d.todayK, S.d.kernel, S.d.price);
+        const m = S.forks?.length ?? 0;
+        if (act === 'mv:land' || !m) { S.fly = -1; api.blip?.(520, 0.05); }
+        else { S.fly = clamp(act === 'mv:fly' ? 0 : S.fly + (act === 'mv:fwd' ? 1 : -1), 0, m - 1); S.pick = -1; S.why = null; api.blip?.(880, 0.05); }
+      }
       // WHY THIS FUTURE: tapping a branch asks the engine's own numbers why those past sessions are in the picture
       const bm = /^mv:b(\d+)$/.exec(String(st.sel ?? ''));
       if (bm) {
@@ -208,11 +229,14 @@ function setup(L, H, api) {
       const cr = H.calm ? 1 : clamp((t - S.t0 - 2.7) / 2, 0, 1);              // every world first, then the one line draws through them
       // threads is a Group of per-branch lines (the tree), so fade each child by its own base opacity
       // a picked bough stays lit and the rest of the tree steps back, so the one being explained is unmistakable
+      // what is lit: everything, unless a bough was tapped or we are stopped at a fork, when only the branches in question stay up
+      const fk = S.fly >= 0 ? S.forks?.[S.fly] : null;
+      const lit = fk ? new Set([fk.tookIdx, fk.otherIdx]) : S.pick >= 0 ? new Set([S.pick]) : null;
       if (threads) {
         const f = r * (chLine ? 1 - 0.6 * cr : 1);
-        for (const o of threads.children) if (o.material) { const on = S.pick < 0 || o.userData.b === S.pick; o.material.opacity = (o.userData.a0 ?? 0.2) * f * (on ? 1 : 0.14); }
+        for (const o of threads.children) if (o.material) { const on = !lit || lit.has(o.userData.b); o.material.opacity = (o.userData.a0 ?? 0.2) * f * (on ? 1 : 0.14); }
       }
-      if (surf) surf.material.opacity = 0.15 * r * (S.pick >= 0 ? 0.4 : 1);
+      if (surf) surf.material.opacity = 0.15 * r * (lit ? 0.4 : 1);
       if (chLine && geo?.chosenPts) {
         const P = geo.chosenPts, n = Math.max(2, Math.round(P.length * cr)), part = P.slice(0, n);
         if (chLine.n !== n) {                                              // rebuilt as it grows: a fat line keeps the instance count it was first drawn with
@@ -220,7 +244,6 @@ function setup(L, H, api) {
           chLine.glow = kit.line(part, g.C.gold, 10, 0.2); chLine.core = kit.line(part, g.C.gold, 2.6, 0.95); grp.add(chLine.glow, chLine.core); chLine.n = n;
         }
         chLine.glow.visible = chLine.core.visible = chLine.head.visible = cr > 0; chLine.head.position.set(...part[part.length - 1]);
-        if (runners) runners.material.opacity = 0.05 * cr;
       }
       // The chart STANDS UP now, so the camera looks at it nearly level and only leans off-axis enough to show the depth.
       // The distance is COMPUTED to fit the frame rather than guessed per shape: three hand-picked numbers kept clipping one
@@ -233,7 +256,17 @@ function setup(L, H, api) {
       const kNow = geo ? geo.k : 0, half = (tall ? (SLOTS - kNow) / SLOTS : 1) * LEN / 2 + 0.8;
       const dist = clamp(Math.max(half / ht * 1.15, (HGT / 2 + 0.8) / vt * 1.4), 10, 52);
       const tx = tall && geo ? X((kNow + SLOTS) / 2) : 0;
-      H.orbit(camera, { ...st, yaw: (st.yaw ?? 0.95) + glide }, { dist, elev: 0.18, lo: -0.7, hi: 1.1, target: [tx, 0, DU * 0.35] });
+      // IN FLIGHT the camera leaves the whole-day framing and glides to the fork itself, close enough that the two sides of
+      // it fill the frame. It eases rather than cuts, so a reader keeps their bearings between one fork and the next.
+      let wantT = [tx, 0, DU * 0.35], wantD = dist;
+      if (fk && geo?.chosenPts?.length) {
+        const p = geo.chosenPts[clamp(fk.slot + 1, 0, geo.chosenPts.length - 1)];
+        wantT = [p[0], p[1], p[2] + 0.5]; wantD = dist * (g.compact ? 0.42 : 0.35);
+      }
+      const ez = H.calm ? 1 : 1 - Math.exp(-Math.max(0.001, dt) * 2.6);
+      S.camT = S.camT ? S.camT.map((v, i) => v + (wantT[i] - v) * ez) : wantT;
+      S.camD = S.camD != null ? S.camD + (wantD - S.camD) * ez : wantD;
+      H.orbit(camera, { ...st, yaw: (st.yaw ?? 0.95) + glide }, { dist: S.camD, elev: 0.18, lo: -0.7, hi: 1.1, target: S.camT });
     },
     overlay(ctx, g) {
       const d = S.d, C = g.C, F = g.compact ? 10 : 12; ctx.save(); ctx.textBaseline = 'middle';
@@ -252,11 +285,12 @@ function setup(L, H, api) {
       // the controls, drawn on a PHONE as well as a desktop: the market was PREV/NEXT text hidden behind !compact, so a phone was stuck on one market
       const bar = y0 + F * (g.compact ? 6.8 : 5.2);
       let bx = btn(ctx, g, '◂', x0, bar, 'mv:prev');
-      bx = btn(ctx, g, d.inst, bx, bar, 'mv:next', true);
-      bx = btn(ctx, g, '▸', bx, bar, 'mv:next') + (g.compact ? 8 : 16);
+      bx = btn(ctx, g, `${d.inst} ▾`, bx, bar, 'mv:menu', true);        // the name OPENS THE LIST: 45 markets is 45 taps away on arrows alone
+      bx = btn(ctx, g, '▸', bx, bar, 'mv:next') + (g.compact ? 7 : 14);
       bx = btn(ctx, g, '−', bx, bar, 'mv:zout');
       bx = btn(ctx, g, '+', bx, bar, 'mv:zin');
-      btn(ctx, g, '⟲', bx, bar, 'mv:home');
+      bx = btn(ctx, g, '⟲', bx, bar, 'mv:home') + (g.compact ? 7 : 14);
+      if (d.chosen?.pts?.length) btn(ctx, g, S.fly >= 0 ? 'LAND' : g.compact ? 'FLY' : 'FLY THE LINE', bx, bar, S.fly >= 0 ? 'mv:land' : 'mv:fly', S.fly >= 0);
       ctx.font = `${F}px ui-monospace,monospace`;
       // THE NUMBERS, in words. A price axis across a floor that runs away from you is never going to be read on a phone,
       // and without it the picture says nothing you can act on (owner, 2026-12-13: "the price isn't included anywhere").
@@ -279,11 +313,18 @@ function setup(L, H, api) {
         ctx.setLineDash(w < 2 ? [3, 3] : []); ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(kx + 18, ky); ctx.stroke(); ctx.setLineDash([]);
         ctx.globalAlpha = 1; ctx.fillStyle = C.tx2; ctx.fillText(lab, kx + 26, ky); ky += F * 1.6;
       }
-      const words = riverWords(d, null); if (words && !g.compact) { ctx.fillStyle = C.tx; ctx.fillText(words.length > 150 ? words.slice(0, 147) + '…' : words, x0, g.H - 34); }
+      // the one-line summary across the foot, except while flying or choosing a market: the clock posts run along that edge
+      // when the camera is in close, and two readings on the same pixels is worse than one of them waiting
+      const words = S.fly < 0 && !S.menu ? riverWords(d, null) : null;
+      if (words && !g.compact) { ctx.fillStyle = C.tx; ctx.fillText(words.length > 150 ? words.slice(0, 147) + '…' : words, x0, g.H - 34); }
       if (geo) {
         ctx.textAlign = 'center'; ctx.fillStyle = C.tx2;
         // the clock runs along the bottom edge and the prices up the side, where a chart puts them
-        for (let h = 0; h <= 22; h += g.compact ? 6 : 2) { const p = H.toScreen([X(h * 4), -HGT / 2 - 0.42, 0], camera); if (p.vis) axisLab(ctx, g, `${String(h).padStart(2, '0')}:00`, p.x, p.y, 'center', C.tx2); }
+        // the clock skips any post that would land on the key block in the bottom left: two readings overprinted is worse than one missing
+        for (let h = 0; h <= 22; h += g.compact ? 6 : 2) {
+          const p = H.toScreen([X(h * 4), -HGT / 2 - 0.42, 0], camera);
+          if (p.vis && !(p.y > keyTop - F * 1.4 && p.x < x0 + (g.compact ? 230 : 330))) axisLab(ctx, g, `${String(h).padStart(2, '0')}:00`, p.x, p.y, 'center', C.tx2);
+        }
         const n = H.toScreen([X(geo.k), HGT / 2 + 0.35, 0], camera); if (n.vis) axisLab(ctx, g, 'NOW', n.x, n.y, 'center', C.tx);
         // PRICE: named at whichever end of the day the frame is holding, nearest first, skipping any that would overprint
         // the nearer end of the day wins; if the label would fall off the side it is pulled back inside rather than dropped,
@@ -302,31 +343,44 @@ function setup(L, H, api) {
           const q = edge(q0, F * (lab ? 8 : 5));
           if (q && !taken.some(u => Math.abs(u.y - q.y) < F * 1.35)) { taken.push(q); axisLab(ctx, g, `${lab}${fmtPrice(q0, d.price)}`, q.x, q.y, q.al, col); }
         }
-        // every branch is tappable: a hit every few slots, so a tap anywhere along a bough finds it
+        // every branch is tappable: a hit every few slots, so a tap anywhere along a bough finds it. Not while the market
+        // list is open or we are stopped at a fork: the nearest hit wins, so branch hits spread over the glass would steal
+        // taps from the buttons sitting on top of them.
         const bs = geo.bpts ?? [];
-        for (let bi = 0; bi < bs.length; bi++) {
+        if (!S.menu && S.fly < 0) for (let bi = 0; bi < bs.length; bi++) {
           const wpts = bs[bi]; if (!wpts) continue;
           const step = Math.max(1, Math.round(wpts.length / 6));
           for (let i = Math.floor(step / 2); i < wpts.length; i += step) { const q = H.toScreen(wpts[i], camera); if (q.vis) g.hit(`mv:b${bi}`, q.x, q.y); }
         }
-        // the picked bough, drawn over the hologram so there is no doubt which one was tapped
-        if (S.pick >= 0 && bs[S.pick]) {
-          const scr = bs[S.pick].map(w => H.toScreen(w, camera)).filter(q => q.vis);
-          if (scr.length > 1) {
-            ctx.save(); ctx.lineJoin = ctx.lineCap = 'round';
-            for (const [lw, al] of [[14, 0.16], [6, 0.3], [2.5, 1]]) {
-              ctx.beginPath(); scr.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
-              ctx.strokeStyle = C.tx; ctx.lineWidth = lw; ctx.globalAlpha = al; ctx.stroke();
-            }
-            ctx.restore();
+        /** One bough traced over the hologram in a given colour, so there is no doubt which branch is being talked about. */
+        const over = (wpts, colour, lab = null) => {
+          const scr = (wpts ?? []).map(w => H.toScreen(w, camera)).filter(q => q.vis);
+          if (scr.length < 2) return;
+          ctx.save(); ctx.lineJoin = ctx.lineCap = 'round';
+          for (const [lw, al] of [[14, 0.16], [6, 0.3], [2.5, 1]]) {
+            ctx.beginPath(); scr.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+            ctx.strokeStyle = colour; ctx.lineWidth = lw; ctx.globalAlpha = al; ctx.stroke();
           }
+          ctx.restore();
+          if (lab) { const e = scr[scr.length - 1]; axisLab(ctx, g, lab, e.x, e.y - F * 1.1, 'center', colour); }
+        };
+        if (S.pick >= 0 && S.fly < 0) over(bs[S.pick], C.tx);
+        // AT A FORK: both sides traced, the one the line runs inside in gold and the group it left behind in cyan (never the
+        // up/down colours - this is not a direction, the cloud holds both sides with their mirrors).
+        const fkO = S.fly >= 0 ? S.forks?.[S.fly] : null;
+        if (fkO) {
+          // the traced boughs are each GROUP'S MEAN, not the gold line itself, so the one the line sits inside is traced in
+          // white and labelled as a group: tracing it in gold read as "this is the line" and it is not, it is its company.
+          over(bs[fkO.otherIdx], C.cy, g.compact ? null : 'the group it leaves');
+          over(bs[fkO.tookIdx], C.tx, g.compact ? null : 'the group it stays with');
+          const pf = geo.chosenPts?.[clamp(fkO.slot + 1, 0, (geo.chosenPts?.length ?? 1) - 1)];
+          if (pf) { const q = H.toScreen(pf, camera); if (q.vis) { ctx.save(); ctx.strokeStyle = C.tx; ctx.globalAlpha = 0.8; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(q.x, q.y, F * 0.9, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } }
         }
       }
-      // THE ANSWER to "why this one": the engine's own kernel numbers for the days on the bough that was tapped.
       ctx.textAlign = 'left'; ctx.globalAlpha = 1;
-      if (S.why) {
-        const hhmm = sl => { const m = (geo.k + sl) * 15; return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
-        const words = branchWords(S.why, hhmm, v => fmtPrice(v, d.price)) + (d.clock ? ' (clock control: the weights are flat, so these are what the kernel WOULD have said.)' : '');
+      const hhmm = sl => { const m = ((geo?.k ?? 0) + sl) * 15; return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+      /** The explain panel: a titled box above the key, its height set by the words, with its own buttons along the bottom. */
+      const panel = (title, words, btns) => {
         const pw = Math.min(g.compact ? g.W - x0 * 2 + 16 : 560, g.W - x0 * 2 + 16);
         ctx.font = `${F}px ui-monospace,monospace`;
         const lines = wrap(ctx, words, pw - 28), ph = lines.length * F * 1.55 + F * 4.4;
@@ -335,11 +389,52 @@ function setup(L, H, api) {
         ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0 - 8, py - 8, pw, ph, 8); else ctx.rect(x0 - 8, py - 8, pw, ph);
         ctx.fill(); ctx.strokeStyle = C.blue; ctx.lineWidth = 1; ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1;
         ctx.fillStyle = C.tx; ctx.font = `600 ${F}px ui-monospace,monospace`;
-        ctx.fillText(`WHY THIS ONE · ${S.why.n} of ${d.paths?.length ?? '?'} futures`, x0 + 4, py + F);
+        ctx.fillText(title, x0 + 4, py + F);
         ctx.font = `${F}px ui-monospace,monospace`; ctx.fillStyle = C.tx2;
         lines.forEach((ln, i) => ctx.fillText(ln, x0 + 4, py + F * (2.4 + i * 1.55)));
-        btn(ctx, g, 'CLOSE', x0 + 4, py + ph - F * 1.1, 'mv:unpick');
-      } else if (geo?.bpts?.length) { ctx.fillStyle = C.tx2; ctx.font = `${F}px ui-monospace,monospace`; ctx.fillText('tap a branch to ask why those sessions are in it', x0, keyTop - F * 1.6); }
+        let qx = x0 + 4; for (const [lab, key, on] of btns) qx = btn(ctx, g, lab, qx, py + ph - F * 1.1, key, on);
+        ctx.textAlign = 'left';
+      };
+      // FLYING THE LINE: one fork at a time, with the side it did not take named and priced beside the side it did.
+      const fkP = S.fly >= 0 ? S.forks?.[S.fly] : null;
+      if (fkP) {
+        const m = S.forks.length;
+        panel(`FORK ${S.fly + 1} OF ${m} · ${hhmm(fkP.slot)}`,
+          forkWords(fkP, hhmm, v => fmtPrice(v, d.price), d.paths?.length ?? null) + (d.clock ? ' (clock control: the weights are flat, so these are what the kernel WOULD have said.)' : ''),
+          [['◂', 'mv:back'], ['▸', 'mv:fwd'], ['LAND', 'mv:land']]);
+      } else if (S.why) {
+        // THE ANSWER to "why this one": the engine's own kernel numbers for the days on the bough that was tapped.
+        panel(`WHY THIS ONE · ${S.why.n} of ${d.paths?.length ?? '?'} futures`,
+          branchWords(S.why, hhmm, v => fmtPrice(v, d.price)) + (d.clock ? ' (clock control: the weights are flat, so these are what the kernel WOULD have said.)' : ''),
+          [['CLOSE', 'mv:unpick']]);
+      } else if (geo?.bpts?.length) {
+        ctx.fillStyle = C.tx2; ctx.font = `${F}px ui-monospace,monospace`;
+        const hint = d.chosen?.pts?.length
+          ? (g.compact ? 'tap a branch to ask why · FLY walks the line' : 'tap a branch to ask why those sessions are in it · FLY walks the line fork by fork')
+          : (g.compact ? 'tap a branch to ask why' : 'tap a branch to ask why those sessions are in it');
+        ctx.fillText(hint, x0, keyTop - F * 1.6);
+      }
+      // THE MARKET LIST, drawn last so it sits over everything, every market one tap away
+      if (S.menu) {
+        const l = S.list ?? KEYS;
+        ctx.font = `${F}px ui-monospace,monospace`;
+        const cw = Math.max(64, ...l.map(k => ctx.measureText(k).width + (g.compact ? 16 : 22)));
+        const top = bar + (g.compact ? 20 : 23), avail = Math.max(F * 6, keyTop - top - F * 2);
+        const cols = clamp(Math.floor((g.W - x0 * 2) / (cw + 6)), 1, 8), rows = Math.ceil(l.length / cols);
+        const rh = clamp((avail - F * 2.4) / rows, 15, g.compact ? 22 : 25), pw = cols * (cw + 6) + 10, ph = rows * rh + F * 5;   // + a row for the CLOSE button, which used to sit on top of the last market
+        ctx.fillStyle = S.bg; ctx.globalAlpha = 0.93;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0 - 8, top - 8, pw, ph, 8); else ctx.rect(x0 - 8, top - 8, pw, ph);
+        ctx.fill(); ctx.strokeStyle = C.blue; ctx.lineWidth = 1; ctx.globalAlpha = 0.45; ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.fillStyle = C.tx2; ctx.font = `600 ${F}px ui-monospace,monospace`;
+        ctx.fillText(`${l.length} MARKETS · tap one`, x0 - 2, top + F * 0.6);
+        l.forEach((kk, i) => {
+          const cx2 = x0 - 2 + (i % cols) * (cw + 6), cy2 = top + F * 2 + Math.floor(i / cols) * rh + rh / 2, on = kk === d.inst;
+          ctx.font = `${on ? 600 : 400} ${F}px ui-monospace,monospace`; ctx.fillStyle = on ? C.gold : C.tx;
+          ctx.textAlign = 'left'; ctx.fillText(kk, cx2, cy2);
+          g.hit(`mv:k:${kk}`, cx2 + cw / 2 - 4, cy2);
+        });
+        btn(ctx, g, 'CLOSE', x0 - 2, top + ph - F * 1.4, 'mv:menu');
+      }
       ctx.restore();
     },
     dispose() { dispose(); },
