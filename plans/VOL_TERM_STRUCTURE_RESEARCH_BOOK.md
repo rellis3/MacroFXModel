@@ -3478,3 +3478,31 @@ is information the daily HAR lacks; that is §38's vol-clustering finding, not C
 is a fair benchmark (one to two weeks) realised does not beat it. Stage 2 (synthetic straddle) is only worth running at one
 day, and stage 3 (real short-dated options data) is the only test that can call this an edge. Verdict: CONTEXT at one day
 (proxy), NULL at one to two weeks.
+
+## 50. Curvature at the next hour: confirm on the ten §48 markets (brief 2026-12-14, owner go "run the curvature confirm on the 10 markets")
+
+**Why.** The §49 outcome sweep found one thing not pre-registered: the curvature family (three-point second derivative of
+log realised variance, the `accel` columns) added to the strong control at the next-1-hour >= 1.5x outcome on GOLD +0.49,
+NQ +0.41, GBPUSD +0.53 (both halves positive), not EURUSD, and nothing at the registered next-2-hour outcome. One cell of four
+in a sweep; gold alone survived Holm across 48. A confirm on markets no fit has seen decides whether it is real.
+
+**Markets.** USDJPY, AUDUSD, USDCAD, EURGBP, GBPJPY, SPX500, DE30, UK100, DOW, US2000 (the §48 set). US2000's A3 state is built
+now with the same code (it was missing when BE8 stopped).
+
+**Spec, frozen (copied from `c1_verify.py`, nothing tuned).** c1_strong checkpoint rows (30-minute checkpoints 07:00-20:00
+London), the §38 strong control (recent realised vol 30m / 2h / day vs the clock, 30m vs 2h, the market's own major releases
+before and after, 15-minute clock; `strong_ctrl` as for the core 4), the curvature family plus its side terms, walk-forward
+3-year fits, 6-month blocks from 2020-10, day bootstrap 1000, halves at 2023-10-01, data to 2026-12-01.
+**Primary outcome:** next 60 min realised variance >= 1.5 x clock-implied. **Check outcome:** next 120 min >= 1.5x (the §38
+registered one), where §49 found curvature ~0.
+
+**Pass rule (written before any number).** A market passes when the curvature add at the primary outcome has its 95% range
+clear of 0 and both halves above 0. **VALIDATED: >= 6 of 10. UNDERPOWERED: 3-5. NULL: <= 2, and the §49 sweep find is
+dropped.** Reported, not part of the rule: the 2-hour check (expected within +-0.3 of 0 on most markets), lift sizes against
+the core 4's +0.4 to +0.5.
+
+**Expectation (a guess, labelled).** Sweep finds that survive one market in Holm usually shrink on new markets; I expect
+UNDERPOWERED, positive but mostly not clear.
+
+**Cost.** One script, `c1_curv_confirm.py`, below-normal priority, about 10-20 min a market. Writes `tables/c1_curv_confirm_<I>.json`.
+Run alongside the resumed BE8 (§48), which stopped on 2026-12-11 after the GOLD control and four touch sets.
