@@ -671,9 +671,17 @@ function cacheGet(key) {
   if (Date.now() > entry.expiresAt) { _readCache.delete(key); return undefined; }
   return entry.value;
 }
-function cacheSet(key, value) {
-  _readCache.set(key, { value, expiresAt: Date.now() + READ_CACHE_TTL });
+function cacheSet(key, value, ttlMs = READ_CACHE_TTL) {
+  _readCache.set(key, { value, expiresAt: Date.now() + ttlMs });
 }
+// READ-YOUR-WRITES. CF KV is eventually consistent: for up to ~60 s after a PUT, a GET can
+// still return the OLD value. Measured 2026-12-14: oi_store read back Thursday's chain 7 s after
+// the nightly capture wrote Friday's. A read-modify-write in that window (the 5-min OI basis
+// refresh) then wrote the old chain back over the new one, and its savedAtMs guard could not see
+// it, because both of its reads were the same stale copy. Two mornings' captures were lost that
+// way (09:26:39 write, 09:27:31 overwrite). So after our own write, serve what we wrote for 90 s.
+// Values over 8 MB are not held (memory), which no read-modify-write store comes near.
+const WRITE_HOLD_MS = 90_000, WRITE_HOLD_MAX = 8_000_000;
 function cacheInvalidate(key) { _readCache.delete(key); }
 
 // Core CF fetch with 429 retry + exponential backoff (1 s → 2 s → 4 s → 8 s)
@@ -723,12 +731,17 @@ async function cfPut(key, value, opts = {}) {
   noteBytes('kv', key, Buffer.byteLength(typeof value === 'string' ? value : JSON.stringify(value)));
   const r = await cfFetch('PUT', key, value, opts);
   if (!r.ok) throw new Error(`CF KV PUT ${key}: ${r.status}`);
+  if (typeof value === 'string' && value.length <= WRITE_HOLD_MAX) {
+    const ttlS = Number(opts?.expirationTtl);
+    cacheSet(key, value, Number.isFinite(ttlS) && ttlS > 0 ? Math.min(WRITE_HOLD_MS, ttlS * 1000) : WRITE_HOLD_MS);
+  }
 }
 
 async function cfDel(key) {
   cacheInvalidate(key);
   const r = await cfFetch('DELETE', key);
   if (!r.ok && r.status !== 404) throw new Error(`CF KV DEL ${key}: ${r.status}`);
+  cacheSet(key, null, WRITE_HOLD_MS);   // read-your-deletes, same reason as cfPut
 }
 
 // ── File backend ──────────────────────────────────────────────────────────────
