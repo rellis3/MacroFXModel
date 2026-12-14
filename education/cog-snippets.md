@@ -664,6 +664,38 @@ when the move that comes is bigger than the move the option price already allows
 what implied vol charged? That is a harder bar, because options already price recent vol (clustering), which is exactly
 what the strong-control rerun (book §38) measures.
 
+### 17b. "A pure volatility position … a long straddle … delta neutral long vega" (DM to Rich, 2026-12-14, 20:14-20:22)
+
+Rich asked (20:13): "Is that like buying a call and a put from the known forecast point to ignore the direction but as you know
+an event is coming you know one will be profitable?" Verbatim (owner screenshots, 20:21-20:32):
+
+> **C.OG (20:14):** So essentially what we're looking for is a pure volatility position / I'll use long vol as an example / So
+> through options you can do something called a long straddle / Which is quite well known / All you do is buy 1 ATM call and
+> 1 ATM put / Same strike price and also the same expiry / It works because if the underlying goes up significantly the call
+> gains / Vice versa for the put, underlying down alot then the put gains / But because I know you I know you wouldn't want
+> something too simple / So what you can look into is a delta neutral long vega / So you'd instead have a portfolio with long
+> call, long put / But you'd adjust the quantities or hedge with the underlying to make the portfolio delta ~0 / So delta ~0,
+> gamma negative, vega positive, theta negative
+>
+> **Rich (20:19):** Thats what I thought but my brain couldnt comprehend this as it feels like call/put cancel each other out.
+> So your hoping the move is big enough to take out the loss and give profit.
+>
+> **C.OG (20:20):** So you don't care whether the market goes up or down because you benefit from the large movements in either
+> direction / But you lose money from time decay if volatility stays low and price movement doesn't move alot
+>
+> **C.OG (20:22):** If you buy an atm call and put, in theory both options can increase in value simultaneously when implied
+> volatility rises / higher implied volatility increases the probability of a large move in either direction so then it's
+> likely the market will just price both the call and the put more expensively
+
+**Reading (ours).** Confirms snippet 17: the structure is the long straddle (or its delta-hedged form), paid for by implied
+vol, profitable when realised movement or a rise in implied exceeds what was paid. Two ways to win: the move itself (gamma)
+or implied repricing (vega). One slip in his Greeks line: a long call plus a long put is **long gamma**, not "gamma negative";
+delta ~0, gamma +, vega +, theta − is the long straddle. (Gamma − with vega + describes a calendar spread, which is theta +.)
+The test that matches this is O1 (book §49 item 7): realised against implied, where the vol layer beats a 30-day implied at
+one day (wrong tenor, mostly recent realised vol) and nothing beats it at one to two weeks. Worked example on 14 Dec levels
+(GC and 6E quotes from the IBKR capture) given to the owner in chat the same evening; stage 2 (paper straddle book) needs
+short-dated implied from the FOP capture.
+
 ## 18. "Repo market stress does tend to be more an early warning sign … especially spreads" (#Vip-Discussion, 2026-12-12)
 
 **Context (owner screenshots, 21:14-21:28).** Garin (member) described the squeeze loop: short reserves make overnight
