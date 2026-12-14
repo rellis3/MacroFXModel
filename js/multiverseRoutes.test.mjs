@@ -140,4 +140,63 @@ assert.equal(JSON.stringify(store.get(k)), snap);
   assert.equal(w.ok, true, w.error); assert.ok(w.date < '2026-12-12', 'a weekday session, not Saturday'); assert.equal(w.covered, 1);
 }
 
+// ── 9. the junction base rates: at each fork, the state each bundle stands in and what followed on days like it ────────
+// (owner 2026-12-14: "keep it on how far, build the junction base rates")
+{
+  const r9 = new Map(), st9 = new Map(store);
+  const outlookBody = { data: { today: '2026-12-10', assets: { EURUSD: { asset: 'EURUSD', horizons: { h1: { view: 'LONG', prob: 0.56 } } } } } };
+  // a tiny stand-in table: one DAY clock cell per (step, bucket, zone) we expect to be asked for
+  const clock = {};
+  for (const m of [60, 300, 600, 900, 1200, 1290]) for (const b of ['<0.4', '0.4-0.6', '0.6-0.8', '0.8-1.0', '1.0-1.3', '>=1.3']) for (const z of ['low', 'mid', 'high']) {
+    clock[`DAY|${m}|${b}|${z}`] = [120 + m / 10, 0.44, 0.31, 0.22, 0.52, 0.37];
+  }
+  const table = { inst: 'EURUSD', frames: { L: { last: '2026-12-11', clock, rates: {}, dist: {}, trades: {} } } };
+  const envelope = { data: { frames: { L: { day: { adrPct: 0.62, adrN: 20, unit: 0.0068, used: 0.5, pos: 'mid' } } } } };
+  let askedFor = null;
+  mountMultiverse({ get: (p, h) => r9.set(p, h) }, { r2Get: async x => (st9.has(x) ? structuredClone(st9.get(x)) : null), r2Put: async () => true,
+    getBars: async () => recent, now: () => NOW, log: { log() {} }, localDir: null, getOutlook: async () => outlookBody,
+    getMarketStats: async inst => { askedFor = inst; return { env: envelope, table }; } });
+  const get = q => new Promise((resolve, reject) => { const res = { set() {}, status() { return res; }, json: resolve }; Promise.resolve(r9.get('/api/multiverse/cloud')({ query: q }, res)).catch(reject); });
+
+  const c = await get({ inst: 'EURUSD', paths: '60' });
+  assert.equal(c.ok, true, c.error);
+  assert.equal(askedFor, 'EURUSD', 'the market-stats name is asked for, not the Multiverse one');
+  assert.ok(c.junction, 'the cloud carries the junction base rates');
+  assert.ok(c.junction.forks.length > 0, 'at least one fork is annotated');
+  assert.equal(c.junction.unit, 0.0068, 'the ADR scale is borrowed from market-stats');
+
+  for (const f of c.junction.forks) {
+    // A BRANCH SLOT IS A FUTURE INDEX, NOT A SESSION SLOT. The first version annotated a fork 9 slots ahead of an 08:00
+    // cloud as 02:15, four hours into the past. This is the assertion that would have caught it.
+    assert.equal(f.sessionSlot, c.k + f.slot, 'the session slot counts from now, not from midnight');
+    assert.ok(f.sessionSlot >= c.k && f.sessionSlot < 88, `a fork is in the future (${f.sessionSlot} vs k ${c.k})`);
+    assert.equal(f.minute, f.sessionSlot * 15);
+    for (const side of ['took', 'other']) {
+      const x = f[side];
+      if (!x) continue;
+      assert.ok(x.hi >= x.lo, 'a state has a high at or above its low');
+      assert.ok(x.posFrac >= 0 && x.posFrac <= 1, `price sits inside its own range (${x.posFrac})`);
+      assert.ok(x.used > 0, 'and the range used is a real number of ADRs');
+      if (x.odds) {
+        assert.ok(x.odds.from >= f.minute, 'the base-rate cell is at or after the fork, never before it');
+        assert.match(x.words, /How far, not which way/);
+        assert.ok(!/\b(long|short|buy|sell)\b/i.test(x.words), `no direction word: ${x.words}`);
+      }
+    }
+  }
+  // BOTH SIDES OR NEITHER: the panel never reports one side of a fork on its own, which would read as a lean
+  const named = c.junction.forks.filter(f => f.took?.odds && f.other?.odds);
+  assert.ok(named.length > 0, 'at least one fork has a measured state on both sides');
+
+  // switched off, and absent when the market has no table, rather than failing the cloud
+  assert.equal((await get({ inst: 'EURUSD', paths: '60', junction: '0' })).junction, null, 'junction=0 leaves it off');
+  const r10 = new Map();
+  mountMultiverse({ get: (p, h) => r10.set(p, h) }, { r2Get: async x => (st9.has(x) ? structuredClone(st9.get(x)) : null), r2Put: async () => true,
+    getBars: async () => recent, now: () => NOW, log: { log() {} }, localDir: null, getOutlook: async () => outlookBody,
+    getMarketStats: async () => ({ env: null, table: null }) });
+  const none = await new Promise((resolve, reject) => { const res = { set() {}, status() { return res; }, json: resolve }; Promise.resolve(r10.get('/api/multiverse/cloud')({ query: { inst: 'EURUSD', paths: '60' } }, res)).catch(reject); });
+  assert.equal(none.ok, true, 'no base-rate table still answers the cloud');
+  assert.equal(none.junction, null, 'it just has no junctions');
+}
+
 console.log('multiverse routes: ok');

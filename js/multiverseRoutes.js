@@ -18,6 +18,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as M from './core/multiverse.js';
+import * as MS from './core/marketStats.js';
+// buildTree/forkWalk are pure (js/terminal/riverTree.js header): no canvas, no DOM, no clock. The TREE IS BUILT HERE
+// rather than only in the browser so the junction base rates are a core read, not a calculation repeated by a reader
+// (CLAUDE.md: one true analysis). The view draws its own tree with the same params and joins these by slot.
+import { buildTree, forkWalk } from './terminal/riverTree.js';
 
 const PFX = 'multiverse';
 const LIB_MAX = 8;                                   // libraries held in memory (about 3 MB each for six years); the book reads its legs one at a time
@@ -32,6 +37,8 @@ const WD = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 
 export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async () => [], now = () => Date.now(), log = console,
   localDir = process.env.MULTIVERSE_LOCAL_DIR || null, getHistory = null, buildInsts = [], getBook = null, getOutlook = null,
+  getMarketStats = null,        // async (inst) -> { env, table }: the core market-stats envelope (today's ADR scale) and its base-rate table
+
   resultsDir = fileURLToPath(new URL('../analysis/output/multiverse-engine/', import.meta.url)) } = {}) {
   const libs = new Map();                            // inst -> { at, lib } (LRU by insertion order)
   const outCache = new Map();
@@ -165,6 +172,62 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
     return { ...c, lean };
   }
 
+  /**
+   * THE JUNCTION BASE RATES (owner, 2026-12-14: "keep it on how far, build the junction base rates").
+   *
+   * At each fork of the tree, the two sides are two bundles of real past sessions that have stopped agreeing. Each
+   * bundle will stand, at that slot, in a measurable STATE: so much of a normal range used, price somewhere in it. The
+   * market-stats DAY clock block holds, for exactly that state at exactly that half-hour, how often price went on to a
+   * new high and to a new low, with a random-walk benchmark beside each. So the junction can be annotated with what
+   * actually followed, measured, rather than only with which kernel feature separates the two sets of days.
+   *
+   * HOW FAR, NEVER WHICH WAY. Both sides of every state are reported together. The cloud is mirror-symmetric by
+   * construction and direction from path analogues is banked null several times; a bundle in the upper third of the
+   * day's range is a state, not a lean. Nothing here ranks the two sides or says which the price will take.
+   *
+   * The ADR scale is borrowed from market-stats (a 20-session average, a scale constant). The day's own high and low
+   * come from the Multiverse's own bars, so the state stays consistent with the paths and the price it draws.
+   */
+  async function junctionsFor(st, c, chosen, { splitSd = 0.5, minLeaf = 5, maxDepth = 8, scale = null, minN = 30 } = {}) {
+    const paths = c.out?.paths ?? [];
+    if (!getMarketStats || !paths.length || !chosen?.pts?.length) return null;
+    let ms = null;
+    // the market-stats name, not the Multiverse's (NAS100 -> NQ, XAUUSD -> GOLD)
+    try { ms = await getMarketStats(MS.instFromAny(st.inst)); } catch { return null; }
+    const d = ms?.env?.data?.frames?.L?.day ?? null, table = ms?.table ?? null;
+    const unit = d?.unit;
+    if (!Number.isFinite(unit) || !(unit > 0) || !table?.frames?.L?.clock) return null;
+    // THE SAME TREE THE VIEW DRAWS. buildTree's `scale` sets the floor a split has to clear, and both renderers derive it
+    // from this very answer (jarvisViewRiver3D.js and riverDraw.js: the 5-95 width of the last band over 3.29, the normal
+    // 90% z-width). Deriving it here from the same bands means both sides build an identical tree with no round trip, so
+    // the forks join by slot exactly. ?scale= overrides it for a reader that scales differently.
+    const lastQ = c.out?.bands?.at(-1)?.q ?? null;
+    const sc = Number.isFinite(scale) ? scale
+      : (lastQ && Number.isFinite(lastQ[4]) && Number.isFinite(lastQ[0]) ? (Math.abs(lastQ[4] - lastQ[0]) / 3.29 || null) : null);
+    const tree = buildTree(paths, { scale: sc, splitSd, minLeaf, maxDepth });
+    const forks = forkWalk(tree, chosen.pts, c.out.todayK, c.out.kernel, c.price);
+    if (!forks.length) return null;
+    const dayHi = st.today.H.length ? Math.max(...st.today.H.map(x => st.today.open * Math.exp(x))) : null;
+    const dayLo = st.today.L.length ? Math.min(...st.today.L.map(x => st.today.open * Math.exp(x))) : null;
+    const bs = tree.branches ?? [];
+    // A BRANCH'S SLOT IS A FUTURE INDEX, NOT A SESSION SLOT. buildTree walks `pts`, which starts at the current slot, so
+    // a fork reported at 9 on a cloud taken at 08:00 is 10:15, not 02:15. Caught by running it on a real production cloud.
+    const absOf = fs => Math.min(M.SLOTS - 1, c.k + fs);
+    const one = (idx, fslot) => {
+      const b = bs[idx], slot = absOf(fslot);
+      const stt = b ? M.bundleState(st.lib, paths, b.ids ?? [], { k: c.k, s: slot, price: c.price, sigma: st.sg.sigma, dayHi, dayLo }) : null;
+      if (!stt) return null;
+      const odds = MS.junctionOdds(table, { frame: 'L', minute: slot * M.SLOT_MIN, used: stt.range / unit, posFrac: stt.posFrac, unit });
+      return { nPaths: stt.n, hi: +stt.hi.toPrecision(8), lo: +stt.lo.toPrecision(8), px: +stt.px.toPrecision(8),
+        used: +(stt.range / unit).toFixed(3), posFrac: +stt.posFrac.toFixed(3), odds, words: odds ? MS.junctionWords(odds, { minN }) : '' };
+    };
+    const out = forks.map(f => ({ slot: f.slot, sessionSlot: absOf(f.slot), minute: absOf(f.slot) * M.SLOT_MIN,
+      took: one(f.tookIdx, f.slot), other: one(f.otherIdx, f.slot) }))
+      .filter(x => x.took?.odds || x.other?.odds);
+    return out.length ? { adrPct: d.adrPct ?? null, adrN: d.adrN ?? null, unit, minN, scale: sc, forks: out,
+      note: 'Base rates from core market-stats (DAY clock, 2016-26) for the state each bundle stands in, with the random-walk benchmark beside each. CONTEXT: how far and whether a further extreme follows, never which way.' } : null;
+  }
+
   app.get('/api/multiverse/cloud', async (req, res) => {
     try {
       res.set('Cache-Control', 'no-store');
@@ -173,19 +236,22 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
       const at = req.query.at != null && req.query.at !== '' ? Math.max(0, Math.min(87, parseInt(req.query.at, 10) || 0)) : null;
       const levels = String(req.query.levels ?? '').split(',').filter(x => x.trim() !== '').map(Number).filter(x => Number.isFinite(x) && x > 0).slice(0, 12);
       const clock = req.query.clock === '1', nPaths = Math.max(0, Math.min(400, parseInt(req.query.paths ?? '160', 10) || 0));
-      const key = `${inst}|${at}|${levels.join(',')}|${clock}|${nPaths}|${req.query.chosen ?? ''}`, hit = outCache.get(key);
+      const scale = Number.isFinite(parseFloat(req.query.scale)) ? parseFloat(req.query.scale) : null;
+      const wantJ = req.query.junction !== '0';
+      const key = `${inst}|${at}|${levels.join(',')}|${clock}|${nPaths}|${req.query.chosen ?? ''}|${scale ?? ''}|${wantJ ? 1 : 0}`, hit = outCache.get(key);
       if (hit && now() - hit.at < 60e3) return res.json(hit.data);
       const st = await stateFor(inst);
       if (!st.ok) return res.json({ ok: false, inst, error: st.error, note: M.NOTE });
       const c = cloudAt(st, at, { levels, clock, nPaths });
       const chosen = nPaths > 0 && req.query.chosen !== '0' && !clock ? await chosenAt(st, at).catch(e => { noteErr('chosen', e); return null; }) : null;
+      const junction = wantJ && chosen ? await junctionsFor(st, c, chosen, { scale }).catch(e => { noteErr('junction', e); return null; }) : null;
       const { today, lib, sg } = st;
       const data = {
         ok: true, v: M.VERSION, inst, date: today.date, lastSession: !!st.lastSession, asOf: now(), lastBar: today.lastT, k: c.k, done: today.done, closed: today.done >= M.SLOTS,
         price: c.price, open: today.open, sigma: sg.sigma, volmom: sg.volmom, tag: Object.keys(M.TAGS).find(x => M.TAGS[x] === st.tag), wd: st.wd,
         slotMin: M.SLOT_MIN, sessionStartMs: Date.parse(`${today.date}T00:00:00Z`) - londonOffsetMs(today.date),
         past: { C: today.C.map(x => +(today.open * Math.exp(x)).toPrecision(8)), H: today.H.map(x => +(today.open * Math.exp(x)).toPrecision(8)), L: today.L.map(x => +(today.open * Math.exp(x)).toPrecision(8)) },
-        ...c.out, chosen, library: { n: lib.n, used: st.upto, first: lib.dates[0], last: lib.dates[lib.n - 1], dev: lib.dev, source: lib.source }, note: M.NOTE,
+        ...c.out, chosen, junction, library: { n: lib.n, used: st.upto, first: lib.dates[0], last: lib.dates[lib.n - 1], dev: lib.dev, source: lib.source }, note: M.NOTE,
       };
       if (outCache.size > 200) outCache.clear();
       outCache.set(key, { at: now(), data });

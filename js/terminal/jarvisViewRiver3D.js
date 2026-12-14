@@ -399,8 +399,14 @@ function setup(L, H, api) {
       const fkP = S.fly >= 0 ? S.forks?.[S.fly] : null;
       if (fkP) {
         const m = S.forks.length;
+        // THE MEASURED PART (owner 2026-12-14: "keep it on how far, build the junction base rates"). The route works out,
+        // for the state each bundle will stand in at this fork, what followed on the past days that stood there, with the
+        // random walk beside each number (core market-stats). Joined by slot, so a fork the core could not price simply
+        // has no extra line rather than a guessed one. How far and whether a further extreme follows; never which way.
+        const jf = (d.junction?.forks ?? []).find(x => x.slot === fkP.slot);
+        const jw = !jf ? '' : ['took', 'other'].map(k => (jf[k]?.words ? `\n\n${k === 'took' ? 'THE LINE\u2019S SIDE' : 'THE SIDE IT LEAVES'} \u2014 ${jf[k].used.toFixed(2)}\u00d7 a normal range used, price ${Math.round(jf[k].posFrac * 100)}% of the way up it. ${jf[k].words}` : '')).join('');
         panel(`FORK ${S.fly + 1} OF ${m} · ${hhmm(fkP.slot)}`,
-          forkWords(fkP, hhmm, v => fmtPrice(v, d.price), d.paths?.length ?? null) + (d.clock ? ' (clock control: the weights are flat, so these are what the kernel WOULD have said.)' : ''),
+          forkWords(fkP, hhmm, v => fmtPrice(v, d.price), d.paths?.length ?? null) + (d.clock ? ' (clock control: the weights are flat, so these are what the kernel WOULD have said.)' : '') + jw,
           [['◂', 'mv:back'], ['▸', 'mv:fwd'], ['LAND', 'mv:land']]);
       } else if (S.why) {
         // THE ANSWER to "why this one": the engine's own kernel numbers for the days on the bough that was tapped.

@@ -275,7 +275,7 @@ export function cloud(lib, { upto = lib.n, today, k, price, sigma, levels = [], 
     const j = i % upto, sg = i < upto ? 1 : -1, o = j * S, base = k > 0 ? lib.C[o + k - 1] : 0, pts = [];
     for (let s = k; s < S; s++) pts.push(+px(sg * (lib.C[o + s] - base)).toPrecision(8));
     const sf = soFar(lib.C, lib.H, lib.L, k, o);
-    return { pts, date: lib.dates[j], mirror: sg < 0, w: p6(w1[j]), volmom: p6(lib.volmom[j]), range: p6(sf.range), rv: p6(sf.rv),
+    return { pts, j, date: lib.dates[j], mirror: sg < 0, w: p6(w1[j]), volmom: p6(lib.volmom[j]), range: p6(sf.range), rv: p6(sf.rv),
       tag: lib.tag[j], wd: lib.wd[j], ageYears: +(Math.max(tnum - lib.dnum[j], 0) / 365.25).toPrecision(4) };
   });
   const out = {
@@ -286,6 +286,46 @@ export function cloud(lib, { upto = lib.n, today, k, price, sigma, levels = [], 
   };
   if (fine) { const qs = Array.from({ length: 99 }, (_, i) => (i + 1) / 100); out.fineClose = wquantiles(f.close, w, qs); out.fineRange = wquantiles(f.range, w, qs); }
   return out;
+}
+
+/**
+ * THE STATE A BUNDLE OF FUTURES WILL STAND IN at slot `s`: the session high, low and price its member paths average, in
+ * price, taking in the day already run.
+ *
+ * WHY IT IS NOT READ OFF THE DRAWN PATHS. A drawn path carries one price per slot, its CLOSE, and a junction's state is
+ * the session RANGE, which needs the highs and lows. Measured on production on 2026-12-14 (EURUSD, forks at 04:00, 08:00
+ * and 12:00): a close-only range runs 0.79 to 0.96 of the true high-low range, about 0.87 at the median and worse later
+ * in the session. The used-ADR buckets a base rate is cut on are 0.2 wide, so a 13% understatement moves a day a whole
+ * bucket down and would annotate the junction with the wrong row. The library keeps H and L per slot, so the true
+ * extremes are taken from there instead, and nothing is approximated.
+ *
+ * A mirrored path's high is its day's low negated, which is why H and L swap with the sign.
+ */
+export function bundleState(lib, paths, ids, { k, s, price, sigma, dayHi = null, dayLo = null } = {}) {
+  const S = lib.slots, mine = (ids ?? []).map(i => paths?.[i]).filter(p => p && Number.isInteger(p.j));
+  if (!mine.length || !(s >= k) || !(sigma > 0) || !(price > 0)) return null;
+  let tHi = 0, tLo = 0, tPx = 0, n = 0;
+  for (const p of mine) {
+    const j = p.j, sg = p.mirror ? -1 : 1, o = j * S, base = k > 0 ? lib.C[o + k - 1] : 0;
+    let hz = -Infinity, lz = Infinity;
+    for (let t = k; t <= s && t < S; t++) {
+      const h = sg > 0 ? lib.H[o + t] - base : -(lib.L[o + t] - base);
+      const l = sg > 0 ? lib.L[o + t] - base : -(lib.H[o + t] - base);
+      if (h > hz) hz = h;
+      if (l < lz) lz = l;
+    }
+    if (!Number.isFinite(hz) || !Number.isFinite(lz)) continue;
+    tHi += price * Math.exp(sigma * hz);
+    tLo += price * Math.exp(sigma * lz);
+    tPx += price * Math.exp(sigma * sg * (lib.C[o + Math.min(s, S - 1)] - base));
+    n++;
+  }
+  if (!n) return null;
+  // the day already run is part of the session range, and it is a real measurement, not a path
+  const hi = Math.max(tHi / n, Number.isFinite(dayHi) ? dayHi : -Infinity);
+  const lo = Math.min(tLo / n, Number.isFinite(dayLo) ? dayLo : Infinity);
+  const px = tPx / n;
+  return { n, hi, lo, px, range: hi - lo, posFrac: hi > lo ? (px - lo) / (hi - lo) : 0.5 };
 }
 
 // ── the book: every open trade on the same past dates (phase 2, plans/MULTIVERSE_ENGINE.md "The book river") ─────────────

@@ -22,6 +22,11 @@ export const BARS_STALE_MIN = 20;  // on an open market the newest 5-minute bar 
 export const STEP = 30;
 export const DAYTAG = { L: 'DAY', U: 'RTH' };
 export const USED_B = [[0, .4, '<0.4'], [.4, .6, '0.4-0.6'], [.6, .8, '0.6-0.8'], [.8, 1.0, '0.8-1.0'], [1.0, 1.3, '1.0-1.3'], [1.3, 99, '>=1.3']];
+/** The used-ADR bucket and the third of the day's range price sits in: the two keys the DAY clock table is cut on.
+ *  Pulled out of liveOf so the live card and a junction read them from ONE definition (core rule: one true calculation). */
+export const usedBucket = used => (USED_B.find(b => used >= b[0] && used < b[1]) ?? USED_B[USED_B.length - 1])[2];
+export const posZone = frac => (frac < 1 / 3 ? 'low' : frac > 2 / 3 ? 'high' : 'mid');
+
 export const RANGE_NAMES = { ASIA: 'Asia range (00:00–06:00 London)', LON_IB: 'London opening hour (08:00–09:00)', NY_IB: 'New York opening hour (08:00–09:00 NY)',
   PD: "Yesterday's range", PRECASH: 'Pre-cash range (00:00–08:00 London)', CASH_IB: 'Cash opening hour (08:00–09:00 London)', CASH_PD: "Yesterday's cash range",
   GLOBEX: 'Overnight (Globex) range', RTH_IB: 'Cash opening hour (09:30–10:30 NY)', RTH_OR15: 'Opening 15 minutes (09:30–09:45 NY)', RTH_PD: "Yesterday's cash range (NY)" };
@@ -147,6 +152,46 @@ export function rangeOdds(name, fr, L, F, tNext, isToday) {
   return out;
 }
 
+/**
+ * A JUNCTION BASE RATE: of the past days that stood where this bundle of futures will stand, how often did price go on
+ * to a new extreme, and how far — with the random walk beside each number.
+ *
+ * WHY (owner, 2026-12-14: "like flying the chain with info at each junction as to why price wont go that way ... volume
+ * is >x at 10am which historically means price goes higher", then "keep it on how far, build the junction base rates").
+ * The Multiverse tree already says WHERE the futures part company and which kernel feature separates the two sets of
+ * days. What it could not say is how often days in that state actually went further, measured. This is that number, and
+ * it comes from the DAY clock block of the market-stats table, which already carries a random-walk benchmark (a
+ * 1-minute vol-clock shuffle) for every cell — so the annotation can never read as a claim without its control.
+ *
+ * IT SAYS HOW FAR, NEVER WHICH WAY. The owner's example asked for "price goes higher"; direction from path analogues is
+ * banked null several times over and the cloud is mirror-symmetric by construction, so both sides are always reported
+ * together and neither is a lean. A bundle sitting in the upper third of the day's range is a STATE, not a forecast.
+ *
+ * `minute` is the minute of the session (London frame: 00:00 = 0); it is rounded UP to the table's 30-minute step, the
+ * same way the live card's tNext is, so a junction and the card read the same cell. `used` is the session range so far
+ * over one ADR, `posFrac` where price sits in that range (0 = the low, 1 = the high).
+ */
+export function junctionOdds(table, { frame = 'L', minute, used, posFrac, unit = null } = {}) {
+  const F = table?.frames?.[frame];
+  if (!F?.clock || !fin(minute) || !fin(used) || !fin(posFrac)) return null;
+  const from = Math.ceil(minute / STEP) * STEP, bucket = usedBucket(used), pos = posZone(Math.min(1, Math.max(0, posFrac)));
+  const v = F.clock[`${DAYTAG[frame]}|${from}|${bucket}|${pos}`];
+  if (!Array.isArray(v) || v.length < 6) return null;
+  return { frame, from, fromLabel: tlab(frame, from), bucket, pos, used: +Number(used).toFixed(3), posFrac: +Number(posFrac).toFixed(3),
+    n: v[0], newHigh: { p: v[1], rw: v[4] }, newLow: { p: v[2], rw: v[5] }, extADR: v[3], extPx: fin(unit) ? v[3] * unit : null };
+}
+
+/** Plain words for a junction base rate. Both sides, both random walks, the sample size, and a caveat when it is thin. */
+export function junctionWords(j, { minN = 30 } = {}) {
+  if (!j) return '';
+  const d = (a, b) => Math.round((a - b) * 100);
+  const say = (lab, o) => `${lab} ${P0(o.p)} (random walk ${P0(o.rw)}, ${d(o.p, o.rw) >= 0 ? '+' : ''}${d(o.p, o.rw)}pp)`;
+  const head = `On the ${j.n} past days that stood here at ${j.fromLabel} — ${j.bucket}\u00d7 a normal range used, price in the ${j.pos === 'mid' ? 'middle' : `${j.pos} third`} of it — what followed: ${say('a new high', j.newHigh)}, ${say('a new low', j.newLow)}.`;
+  const ext = fin(j.extADR) ? ` The typical push beyond the day's extreme was ${j.extADR.toFixed(2)}\u00d7 a normal range.` : '';
+  const thin = j.n < minN ? ` Only ${j.n} days: too few to lean on.` : '';
+  return `${head}${ext}${thin} How far, not which way: both sides are shown because the cloud is symmetric by construction.`;
+}
+
 const shape = L => { if (!L) return null; const { E, ...x } = L; if (E) { x.tHighMin = L.iH >= 0 ? E[L.iH].m : null; x.tLowMin = L.iL >= 0 ? E[L.iL].m : null; } return x; };
 
 /** Today's state and odds for one market: the page's liveRefresh, as data. table = web/<INST>.json; bars5 / bars30 = /api/desk-bars bars. */
@@ -169,7 +214,7 @@ export function liveOf({ inst, cls, table, bars5, bars30, nowSec }) {
     const DB = B.filter(x => x.m >= da && x.m < db);
     if (F && DB.length && adr) {
       const Hs = hi(DB), Ls = lo(DB), unit = adr / 100 * DB[0].open, used = (Hs - Ls) / unit;
-      const bk = USED_B.find(b => used >= b[0] && used < b[1])[2], fr3 = Hs > Ls ? (px - Ls) / (Hs - Ls) : 0.5, pz = fr3 < 1 / 3 ? 'low' : fr3 > 2 / 3 ? 'high' : 'mid';
+      const bk = usedBucket(used), fr3 = Hs > Ls ? (px - Ls) / (Hs - Ls) : 0.5, pz = posZone(fr3);
       const v = F.clock[`${DAYTAG[fr]}|${tNext}|${bk}|${pz}`];
       fo.day = { window: fr === 'U' ? 'US cash session (09:30–16:00 NY)' : 'London day (00:00–22:00)', high: Hs, low: Ls, open: DB[0].open, rangePct: (Hs - Ls) / DB[0].open * 100,
         adrPct: adr, adrN, unit, used, bucket: bk, posFrac: fr3, pos: pz, stillOpen: isToday && tNext < db,
@@ -464,7 +509,7 @@ export function calibrationSession({ inst, cls, table, bars5, bars30, date, fr }
     for (let ts = da + STEP; ts < db; ts += STEP) {
       const before = DB.filter(x => x.m < ts), after = DB.filter(x => x.m >= ts); if (!before.length || !after.length) continue;
       const Hs = maxHi(before), Ls = minLo(before), px = before[before.length - 1].close, used = (Hs - Ls) / unit;
-      const bk = USED_B.find(b => used >= b[0] && used < b[1])[2], fr3 = Hs > Ls ? (px - Ls) / (Hs - Ls) : 0.5, pz = fr3 < 1 / 3 ? 'low' : fr3 > 2 / 3 ? 'high' : 'mid';
+      const bk = usedBucket(used), fr3 = Hs > Ls ? (px - Ls) / (Hs - Ls) : 0.5, pz = posZone(fr3);
       const v = F.clock[`${DAYTAG[fr]}|${ts}|${bk}|${pz}`]; if (!v) continue;
       push(`${DAYTAG[fr]}|${ts}|${bk}|${pz}`, v, [1, 4], [2, 5], maxHi(after) > Hs, minLo(after) < Ls);
     }

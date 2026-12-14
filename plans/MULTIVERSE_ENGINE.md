@@ -107,6 +107,41 @@ glowing additively like a river, ladder levels with their touch odds, and a "now
 The renderer never prints a direction, a target or advice (the Helix programme rules): only spread, odds of reaching a
 level, and where the day finished inside the morning's spread.
 
+## Phase 4: the junction base rates (2026-12-14)
+
+Owner: *"I was thinking it would be like flying the chain with info at each junction as to why price wont go that way, like
+volume is >x at 10am which historically means price goes higher etc?"*, then, after the options were put to him,
+**"keep it on how far, build the junction base rates"**.
+
+The fork walk already said where the futures part, where each group goes and which kernel feature separates the two sets
+of days. What it could not say is what actually **followed** on days like that. Now it can.
+
+- **The state.** At a fork, each side is a bundle of real past sessions that will stand, at that slot, in a measurable
+  state: how much of a normal range (one ADR) the session has used, and where price sits inside it. `bundleState`
+  (`js/core/multiverse.js`) takes it from the library's own **H and L**, not from the drawn paths: a drawn path carries
+  only its close, and a close-only range measured on production (EURUSD, forks at 04:00, 08:00 and 12:00) runs 0.79 to
+  0.96 of the true high-low range, about 0.87 at the median. The used-ADR buckets are 0.2 wide, so that understatement
+  moves a day a whole bucket and would annotate the junction with the wrong row. The day already run is part of the
+  session range and comes from real bars.
+- **The rate.** `junctionOdds` (`js/core/marketStats.js`, L3) reads the market-stats **DAY clock** block for exactly that
+  state at exactly that half-hour: how often a new high followed, how often a new low, the typical push beyond the day's
+  extreme — each with the **random-walk benchmark** the table already carries, so the annotation can never read as a
+  claim without its control. Under 30 days the words say so.
+- **How far, never which way.** Both sides of a state are always reported together. The owner's example asked for "price
+  goes higher"; direction from path analogues is banked null several times and the cloud is mirror-symmetric by
+  construction, so a bundle in the upper third of the day's range is a **state**, not a lean. The test asserts no
+  direction word reaches the panel. What the data says is often the opposite of the intuition anyway: on EURUSD at 17:00
+  with half a range used and price at the high, a new high followed **47%** of the time against a random walk of **66%**.
+- **One tree.** The route builds the tree and walks the forks itself, so the base rates are a core read rather than a
+  calculation repeated in the browser. `scale` is derived from the answer's own last band exactly as both renderers
+  derive it, so the server's tree and the drawn tree are identical and the forks join by slot. A fork the core cannot
+  price simply carries no extra line.
+- **Where it shows.** `/api/multiverse/cloud` returns `junction` (`junction=0` turns it off); the 3D River view appends
+  the measured lines to the FORK panel while flying the line.
+
+A branch's slot is a **future index**, not a session slot: a fork 9 slots past an 08:00 cloud is 10:15, not 02:15. The
+route test asserts `sessionSlot === k + slot`.
+
 ## Status
 
 | Piece | State |

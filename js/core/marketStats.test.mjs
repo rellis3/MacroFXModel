@@ -148,3 +148,48 @@ console.log('core market-stats ask view: ok');
   assert.equal(MS.calibrationSummary(mk(0.2)).standing.verdict, 'NULL');
   console.log('core market-stats calibration: ok');
 }
+
+// ── junction base rates (owner 2026-12-14: "keep it on how far, build the junction base rates") ───────────────────────
+{
+  // the real EURUSD table, read at a state a Multiverse fork can stand in
+  const j = MS.junctionOdds(table, { minute: 600, used: 0.7, posFrac: 0.8, unit: 0.0075 });
+  assert.ok(j, 'a live state finds its cell');
+  assert.equal(j.from, 600, 'already on a 30-minute step');
+  assert.equal(j.fromLabel, '10:00');
+  assert.equal(j.bucket, '0.6-0.8');
+  assert.equal(j.pos, 'high');
+  assert.ok(j.n > 100, `a real sample stands behind it (${j.n})`);
+  // every number arrives with its random walk, so the annotation cannot read as a claim without a control
+  for (const side of ['newHigh', 'newLow']) {
+    assert.ok(Number.isFinite(j[side].p) && Number.isFinite(j[side].rw), `${side} carries both its rate and the random walk`);
+  }
+  assert.equal(j.extPx, j.extADR * 0.0075, 'the push beyond the extreme is also given in price');
+
+  // the minute is rounded UP to the step, exactly as the live card's tNext is, so a junction and the card read one cell
+  assert.equal(MS.junctionOdds(table, { minute: 586, used: 0.7, posFrac: 0.8 }).from, 600);
+  assert.equal(MS.junctionOdds(table, { minute: 601, used: 0.7, posFrac: 0.8 }).from, 630);
+
+  // one definition of the bucket and the zone, shared with the live card
+  assert.equal(MS.usedBucket(0.39), '<0.4');
+  assert.equal(MS.usedBucket(0.4), '0.4-0.6');
+  assert.equal(MS.usedBucket(5), '>=1.3', 'a huge day still lands in the top bucket, never undefined');
+  assert.deepEqual([MS.posZone(0.1), MS.posZone(0.5), MS.posZone(0.9)], ['low', 'mid', 'high']);
+
+  // IT SAYS HOW FAR, NEVER WHICH WAY: both sides always, and the symmetry is stated
+  const w = MS.junctionWords(j);
+  assert.match(w, /a new high/);
+  assert.match(w, /a new low/);
+  assert.match(w, /random walk/);
+  assert.match(w, /How far, not which way/);
+  assert.ok(!/\b(long|short|buy|sell|expect|likely to rise|will go)\b/i.test(w), `no direction word in: ${w}`);
+  // a thin cell says so rather than being quietly dropped
+  assert.match(MS.junctionWords({ ...j, n: 12 }), /Only 12 days: too few to lean on/);
+  assert.ok(!/too few/.test(w), 'and a deep one does not');
+
+  // a state with no cell, or a table with no clock, returns null rather than a guess
+  assert.equal(MS.junctionOdds(table, { minute: 10, used: 0.7, posFrac: 0.8 }), null, 'before the table starts');
+  assert.equal(MS.junctionOdds({ frames: { L: {} } }, { minute: 600, used: 0.7, posFrac: 0.8 }), null);
+  assert.equal(MS.junctionOdds(table, { minute: 600, used: null, posFrac: 0.8 }), null);
+  assert.equal(MS.junctionWords(null), '');
+  console.log('core market-stats junctions: ok');
+}

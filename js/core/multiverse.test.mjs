@@ -141,4 +141,44 @@ assert.deepEqual(M.instCcys('NQ'), ['USD']);
   close(M.leanFromOutlook(null).pUp, 0.5, 1e-9, 'no outlook, no lean');
 }
 
+// ── bundleState: the state a bundle of futures stands in, from the library's TRUE highs and lows ──────────────────────
+// (owner 2026-12-14: "keep it on how far, build the junction base rates"). The subtle part is the mirror: a mirrored
+// path's high is its day's LOW negated, and getting that backwards silently reports the wrong bucket on half the tree.
+{
+  const SL = 88, N = 2;
+  const C = new Float64Array(N * SL), H = new Float64Array(N * SL), L = new Float64Array(N * SL);
+  // day 0 walks up 0.1 a slot with a +/-0.05 wick; day 1 is flat
+  for (let s = 0; s < SL; s++) { C[s] = 0.1 * (s + 1); H[s] = C[s] + 0.05; L[s] = C[s] - 0.05; }
+  const tl = { inst: 'T', slots: SL, slotMin: 15, n: N, C, H, L, dates: ['2026-01-01', '2026-01-02'] };
+  const k = 2, price = 100, sigma = 0.01, base = C[k - 1];
+  const up = { j: 0, mirror: false, pts: [] }, dn = { j: 0, mirror: true, pts: [] };
+
+  const a = M.bundleState(tl, [up], [0], { k, s: 4, price, sigma });
+  // slots 2..4: highs 0.35/0.45/0.55 over base 0.2 -> 0.35; lows 0.25/0.35/0.45 - 0.2 -> 0.05
+  close(a.hi, price * Math.exp(sigma * 0.35), 1e-9, 'the running high is the library H, not the close');
+  close(a.lo, price * Math.exp(sigma * 0.05), 1e-9, 'and the running low is the library L');
+  close(a.px, price * Math.exp(sigma * (C[4] - base)), 1e-9, 'the price at the slot is the close');
+  // the close sits a wick (0.05) below the high of a 0.30-wide range, so 5/6 of the way up, in price terms
+  close(a.posFrac, 0.8331, 1e-3, 'a day walking up sits near the top of its own range, a wick below the high');
+
+  const b = M.bundleState(tl, [dn], [0], { k, s: 4, price, sigma });
+  // the mirror of the same day: its high is -(L) and its low is -(H), so the range is the SAME width, reflected
+  // equal in LOG space, not in price: exp is convex, so the mirror sitting lower maps the same sigma-width to a slightly
+  // smaller price width (0.2994 vs 0.3006 here). The state is read in ADR units of price, so this is the honest shape.
+  close(Math.log(b.hi / b.lo), Math.log(a.hi / a.lo), 1e-12, 'a mirrored day has the same range width in log space');
+  assert.ok(b.range < a.range, 'and a slightly smaller one in price, because it sits lower');
+  close(b.hi, price * Math.exp(sigma * -0.05), 1e-9, 'the mirror high comes from the day\'s LOW negated');
+  close(b.lo, price * Math.exp(sigma * -0.35), 1e-9, 'and the mirror low from its HIGH negated');
+  close(b.posFrac, 1 - 0.8331, 2e-3, 'and its mirror sits the same distance up from the bottom');
+
+  // the day already run is part of the session range and is a measurement, not a path
+  const c = M.bundleState(tl, [up], [0], { k, s: 4, price, sigma, dayHi: price * 1.5, dayLo: price * 0.5 });
+  close(c.hi, price * 1.5, 1e-9, 'the realised high stands if it is higher');
+  close(c.lo, price * 0.5, 1e-9, 'and the realised low if it is lower');
+
+  assert.equal(M.bundleState(tl, [up], [], { k, s: 4, price, sigma }), null, 'an empty bundle has no state');
+  assert.equal(M.bundleState(tl, [{ mirror: false }], [0], { k, s: 4, price, sigma }), null, 'a path with no library row is skipped');
+  assert.equal(M.bundleState(tl, [up], [0], { k, s: 1, price, sigma }), null, 'a slot before now has no state');
+}
+
 console.log(`multiverse core: ok (${fx.cases.length} parity cases with the Python reference)`);

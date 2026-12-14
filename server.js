@@ -8207,6 +8207,8 @@ async function _mvHistory(inst, symHint = null) {
 }
 const _mvBarsCache = new Map();
 const _multiverse = _mountMultiverse(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON,
+  // the junction base rates read core market-stats: the envelope for today's ADR scale, the table for the DAY clock block
+  getMarketStats: async inst => ({ env: await _coreMarketStatsOf(inst), table: _msTable(inst) }),
   getHistory: _mvHistory, buildInsts: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'],
   // a market outside the desk's list (a swing-book leg: XAUUSD, NAS100, ...) reads its 15-minute bars by its OANDA symbol
   getBars: async (inst, sym = null) => {
