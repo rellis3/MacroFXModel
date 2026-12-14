@@ -5115,6 +5115,25 @@ async function sendScLogin() {
   } catch (e) { _scFlash('scLoginStatus', `Error: ${e.message}`, 'var(--red)'); }
 }
 
+// Proof-of-life helpers (age dot, "Xm ago", labelled box). They lived with the
+// motif bot and were deleted with it in 329d9eee3, which blanked this whole card.
+function _mtFmtAgo(s) {
+  if (s == null) return '—';
+  if (s < 90) return `${Math.round(s)}s ago`;
+  if (s < 5400) return `${Math.round(s / 60)}m ago`;
+  return `${(s / 3600).toFixed(1)}h ago`;
+}
+function _mtDot(ageS, okS, warnS) {
+  const c = ageS == null ? 'var(--text3)' : ageS <= okS ? 'var(--green)' : ageS <= warnS ? 'var(--amber,#e0a93b)' : 'var(--red)';
+  return `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:6px;vertical-align:middle"></span>`;
+}
+function _mtBox(title, dot, rows) {
+  return `<div style="border:1px solid var(--border);border-radius:6px;padding:8px 10px">
+    <div style="color:var(--text3);margin-bottom:5px">${dot}${title}</div>
+    ${rows.map(([k, v]) => `<div style="display:flex;justify-content:space-between;gap:8px;line-height:1.7"><span style="color:var(--text3)">${k}</span><span style="font-weight:600;text-align:right">${v}</span></div>`).join('')}
+  </div>`;
+}
+
 const SC_TG_STATE = {
   connected: ['#34d399', 'connected'], need_code: ['#f59e0b', 'needs login code'], need_password: ['#f59e0b', 'needs 2FA password'],
   no_credentials: ['#f87171', 'no Telegram credentials'], error: ['#f87171', 'error'], starting: ['var(--text3)', 'starting'],
