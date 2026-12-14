@@ -22,7 +22,7 @@
 // endpoint under it (the old CLOB history endpoint did exactly that; data-api replaced it).
 // CONTEXT, not a lean: nothing here says which way a market goes. See POLY_NOTE in js/polymarket.js.
 import { TOPICS, LIQUID, POLY_NOTE, normalise, pickEvent, rowWords, boardLine, dailySeries,
-  sweep, capStories, movers, unscheduled, classify } from './polymarket.js';
+  sweep, capStories, movers, unscheduled, scheduled, voteOf, classify } from './polymarket.js';
 
 const GAMMA = 'https://gamma-api.polymarket.com';
 const DATA = 'https://data-api.polymarket.com';
@@ -120,8 +120,11 @@ export function mountPolymarket(app, { r2Get, r2Put, fetchImpl = fetch, now = ()
         if (!w) continue;
         const c = classify(ev) ?? {};
         const row = normalise(ev, { key: ev.slug, ccy: null, say: ev.title ?? w.storySay, why: w.why ?? c.why }, { now: now() });
-        if (!row?.lead) continue;
-        out.push({ ...row, story: w.story, storySay: w.storySay, on: w.on, held: w.held, words: rowWords(row) });
+        // Re-gated on every refresh, not only at discovery: a row that was a live question when the daily sweep found it
+        // settles while it sits on the watch list. On 2026-12-14 three of 31 had (Fed cuts 99.5%, BoJ December 99.8%,
+        // largest company 98.6%) and two level ladders had been spent by the calendar (gold, 2026 inflation).
+        if (!row?.lead || row.settled || row.spent) continue;
+        out.push({ ...row, story: w.story, storySay: w.storySay, on: w.on, held: w.held, words: rowWords(row), vote: voteOf(row, now()) });
       }
     }
     return out.sort((a, b) => (b.volume ?? 0) - (a.volume ?? 0));
@@ -144,9 +147,10 @@ export function mountPolymarket(app, { r2Get, r2Put, fetchImpl = fetch, now = ()
     }
     const mv = movers(board);
     const un = unscheduled(board);
+    const sc = scheduled(board, { now: now() });
     const v = { ok: true, asOf: new Date(now()).toISOString(), note: POLY_NOTE, source: 'Polymarket public market data',
       discovery: { builtAt: wl?.builtAt ?? null, pages: wl?.pages ?? 0, scanned: wl?.seen ?? 0, kept: wl?.rows?.length ?? 0, floor },
-      line: un.line || boardLine(rows), crossCheck: un.crossCheck ?? '', unscheduled: un,
+      line: un.line || boardLine(rows), crossCheck: un.crossCheck ?? '', unscheduled: un, scheduled: sc,
       movers: mv.map(r => ({ key: r.key, story: r.story, say: r.storySay, title: r.title, on: r.on, held: r.held ?? null,
         p: r.lead.p, name: r.lead.name, d1: r.lead.d1, d7: r.lead.d7, move: r.move, volume: r.volume, words: r.words })),
       board, topics: rows };
@@ -225,5 +229,6 @@ export function mountPolymarket(app, { r2Get, r2Put, fetchImpl = fetch, now = ()
   });
 
   return { build, discover, historyFor, archive, unscheduledNow: async () => (await build()).unscheduled,
+    scheduledNow: async () => (await build()).scheduled,
     tick: () => build(true), lastAt: () => outCache?.at ?? null };
 }

@@ -120,6 +120,18 @@ export const DROP_RX = /\b(champion|super ?bowl|world cup|rookie|grossing movie|
  *  a discovered event (higher than a pinned one: a pinned topic is on the board because we asked for it). */
 export const LIQUID = { minEventVolume: 50_000, minVolume: 5_000, maxSpread: 0.05, minBoardVolume: 250_000, minLeadVolume: 50_000 };
 
+/**
+ * A row whose dearest live rung is at or above this is SETTLED: the answer is known and the market is waiting out the
+ * clock. Found on 2026-12-14 by reading the board a day after it went live: of 31 rows, "How many Fed rate cuts in 2026?"
+ * sat at 99.5% on zero, "Bank of Japan Decision in December?" at 99.8% on a hike and "Largest Company end of December
+ * 2026?" at 98.6% on Apple. Each took a slot on a 31-row board and told the desk nothing it did not know. A settled row is
+ * still marked rather than deleted, because a pinned watch list legitimately shows one; the discovered board drops it.
+ */
+export const SETTLED_P = 0.97;
+
+/** Below this a price is a TAIL: the honest reading is "the crowd pays almost nothing for this", not "the crowd expects". */
+export const TAIL_P = 0.05;
+
 export const POLY_NOTE = 'Polymarket public market data (mid of best bid and ask, in probability). A price is what a crowd will pay, not a forecast of any currency: CONTEXT to read beside a move, never a lean. Thin markets (under $5,000 traded or a spread over 5 points) are shown but never spoken. Untested as a predictor of FX moves — no study has been pre-registered or run.';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -184,6 +196,28 @@ export function rungDate(label, now = Date.now()) {
 }
 
 /**
+ * A rung label as a NUMBER on a scale, or null: "Above 4.5%", "Below 3%", "↑$5,000", "↓ $3,000", "2 (50 bps)", ">40-50%".
+ *
+ * This is the third rung shape, and it was missing. A date ladder ("by December 31") and a field of candidates ("Le Pen")
+ * were both handled; a LEVEL ladder was read as a field, which ranks it by price, and on 2026-12-14 that produced two rows
+ * a desk would have been right to distrust: "How high will inflation get in 2026?" led with "Above 10%" (at 1.4%, the
+ * dearest of five dead rungs) and "What will Gold (GC) hit by end of December?" led with "↓ $3,000" at 1.0%. Both read as
+ * the crowd's expectation and were the exact opposite: the highest price among rungs the year had already ruled out.
+ *
+ * Only the magnitude is returned, for ordering. A comparator is required, or a bracketed unit as the count buckets use
+ * ("0 (0 bps)"), so that a candidate called "John 3:16" or a year in a title is not mistaken for a level.
+ */
+export function rungLevel(label) {
+  const t = String(label ?? '').trim();
+  if (rungDate(t) != null) return null;                                    // a date is a date; the date ladder owns it
+  const m = /^(above|below|under|over|at least|at most|more than|less than|[↑↓><≥≤+-])\s*\$?\s*([\d,]+(?:\.\d+)?)/i.exec(t)
+    || /^\$?\s*([\d,]+(?:\.\d+)?)\s*(?:\([^)]*\)|%|k|m|bn|bps)/i.exec(t);
+  if (!m) return null;
+  const v = Number(String(m[2] ?? m[1]).replace(/,/g, ''));
+  return Number.isFinite(v) ? v : null;
+}
+
+/**
  * A Polymarket event, as the page and the desk read it: the topic it answers, how much has traded on it, and its outcomes
  * biggest first. `top` keeps the leaders; the rest are summed into `othersP` so the probabilities still account for the
  * whole event rather than quietly dropping the tail.
@@ -211,7 +245,8 @@ export function normalise(ev, topic = null, { top = 6, now = Date.now() } = {}) 
   // with the date, "continues THROUGH date X" falls with it. So the rung picked is the one CLOSEST TO EVEN ODDS, which is
   // the rung the crowd is least sure about and reads naturally either way, deepest book breaking a tie. The old rule took
   // the nearest rung in doubt, which on a "continues through" ladder picks one expiring tomorrow at 99.6%.
-  const datedAll = live.map(o => ({ o, t: rungDate(o.name, now) })).filter(x => Number.isFinite(x.t)).sort((a, b) => a.t - b.t);
+  const rungsOf = f => live.map(o => ({ o, t: f(o.name, now) })).filter(x => Number.isFinite(x.t)).sort((a, b) => a.t - b.t);
+  const datedAll = rungsOf(rungDate);
   // A MAJORITY of dated rungs, not all of them: a real ladder often carries one "Other" or one named rung alongside the
   // dates, and requiring every label to be a date made those events read as a field of candidates, so the row said
   // "prices December 31 at 3%" instead of "a 3% chance by December 31".
@@ -225,19 +260,34 @@ export function normalise(ev, topic = null, { top = 6, now = Date.now() } = {}) 
   // by uncertainty alone handed the headline to the $16k book. When nothing is in doubt the deepest rung is still the
   // honest answer — "a <1% chance by December 31, down 24.6 points in a week" is the news that the December shutdown came
   // off the board, which is exactly what a desk wants to hear.
+  // A LEVEL LADDER ("Above 4.5%", "↑$5,000") is read the same way, on the same majority rule, but only when it is not
+  // already a date ladder: both shapes are ordered by their own scale, and only the field of candidates is ordered by price.
+  const levelAll = ladder ? [] : rungsOf(rungLevel);
+  const level = !ladder && levelAll.length >= 1 && levelAll.length >= live.length * 0.6;
+  const rungs = ladder ? datedAll : level ? levelAll : [];
   const byDepth = (a, b) => (b.o.volume ?? 0) - (a.o.volume ?? 0);
-  const deep = datedAll.filter(x => (x.o.volume ?? 0) >= LIQUID.minLeadVolume);
-  const doubt = deep.filter(x => x.o.p >= 0.05 && x.o.p <= 0.95);
-  const pick = [...doubt].sort(byDepth)[0] ?? [...deep].sort(byDepth)[0] ?? [...datedAll].sort(byDepth)[0];
-  const lead = ladder ? (pick?.o ?? null) : (kept[0] ?? null);
-  // a ladder is shown as a timeline: dates in order read as a schedule, dates ranked by price read as nothing at all
-  if (ladder) kept = datedAll.slice(0, top).map(x => x.o);
+  const deep = rungs.filter(x => (x.o.volume ?? 0) >= LIQUID.minLeadVolume);
+  const doubt = deep.filter(x => x.o.p >= TAIL_P && x.o.p <= 0.95);
+  const pick = [...doubt].sort(byDepth)[0] ?? [...deep].sort(byDepth)[0] ?? [...rungs].sort(byDepth)[0];
+  const lead = rungs.length ? (pick?.o ?? null) : (kept[0] ?? null);
+  // a ladder is shown on its own scale: dates in order read as a schedule, levels in order as a scale; either of them
+  // ranked by price reads as nothing at all
+  if (rungs.length) kept = rungs.slice(0, top).map(x => x.o);
+  // SETTLED: the dearest live rung is at or above SETTLED_P, so the question is answered and the row is waiting out the
+  // clock. SPENT: a level ladder with no rung left in doubt, which means the calendar has answered it — unlike a date
+  // ladder, where a near-zero tail is itself the news ("the December shutdown came off the board, down 24.6 in a week").
+  // SETTLED is read off THE RUNG THAT LEADS, not the dearest outcome on the event. A date ladder always carries near rungs
+  // at ~100% — the Israel-Iran ceasefire held December 15 at 99.6% while the rung the row is actually about, December 31,
+  // sat at 90.5% — so "dearest outcome >= 0.97" would have retired every live ladder on the board. Caught by the route test.
+  const topP = lead?.p ?? null;
   return {
-    key: topic?.key ?? ev.slug, kind: ladder ? 'when' : 'who', ccy: topic?.ccy ?? null, say: topic?.say ?? ev.title, why: topic?.why ?? null,
+    key: topic?.key ?? ev.slug, kind: ladder ? 'when' : level ? 'level' : 'who', ccy: topic?.ccy ?? null, say: topic?.say ?? ev.title, why: topic?.why ?? null,
     title: ev.title ?? null, slug: ev.slug ?? null, endDate: ev.endDate ?? null,
     volume: fin(vol) ? Math.round(vol) : null, liquidity: fin(liq) ? Math.round(liq) : null,
     nOutcomes: all.length, nLive: live.length, outcomes: kept, othersP: rest.length ? r4(rest.reduce((t, o) => t + o.p, 0)) : null,
     lead, thin: !(fin(vol) && vol >= LIQUID.minEventVolume) || !lead,
+    settled: fin(topP) && topP >= SETTLED_P, spent: level && !doubt.length && !rungs.some(x => x.o.p >= TAIL_P),
+    tail: !!lead && fin(lead.p) && lead.p < TAIL_P,
   };
 }
 
@@ -301,6 +351,69 @@ export function classify(ev) {
  * ranked by volume alone the board would have been those two stories and nothing else. One deep book per story says the
  * same thing and leaves room for the other sixteen.
  */
+/**
+ * A VOTE: a row that is an election rather than a standing risk, with the date its market settles on and how far off it is.
+ *
+ * WHY THIS IS SEPARATE FROM EVERYTHING ELSE (owner, 2026-12-14: "what about the presidential elections etc and the impact
+ * of those like the french markets as my example"). An election is the one political event that is both dated and far off,
+ * and the desk could see neither half of that:
+ *
+ *   - `js/core/catalysts.js` reads the week's economic calendar and keeps what falls inside 20 sessions. A vote in April
+ *     2027 is 90-odd sessions out, so it is not in the window on any day until four weeks before, by which time the
+ *     positioning that matters has been on for months.
+ *   - Our calendar does not hold it anyway. `calendar_events.csv` has 102,760 rows and 28 of them mention an election: US
+ *     and UK only, no French, German, Japanese, Italian or Canadian vote in twenty years of data, and every one of the 28
+ *     is tiered `Standard`, the lowest of the three, so even the ones we have rank below a routine Moderate print. The
+ *     forward file holds exactly one (a Spanish general election). The live feed rates Nasdaq rows against ForexFactory's
+ *     names and drops what it cannot match.
+ *
+ * So on 2026-12-14 the Polymarket board was the only place in the whole model that knew a French presidential election was
+ * coming. That is the gap this fills, and it is a DATE gap, not a probability one: the board supplies the date and the
+ * field, and nothing here claims to know what a given winner would do to the euro.
+ *
+ * `by` is the market's own resolution date from the source, NOT the date of the vote. For the French event those are close
+ * (resolves 2027-04-19; the source's description says the vote is "expected to be held around April 2027"), but they are
+ * not the same thing and this never calls it a vote date.
+ */
+export const ELECTION_RX = /\b(presidential election|general election|parliamentary election|legislative election|federal election|election winner|presidential nominee|snap election|election called|second round|runoff)\b/i;
+
+export function voteOf(row, now = Date.now()) {
+  if (!row || !ELECTION_RX.test(String(row.title ?? row.say ?? ''))) return null;
+  // A FIELD OF CANDIDATES ONLY. "UK election called by...?" matches the words and is not a vote: it is a date ladder on
+  // the RISK of one being called, and read as a vote its field came out as "December 31, 2026 4%", a deadline dressed as
+  // a candidate. The risk of a snap election is undated risk and belongs in the other half, which is where it now stays.
+  if (row.kind && row.kind !== 'who') return null;
+  const by = Date.parse(String(row.endDate ?? ''));
+  if (!Number.isFinite(by)) return null;
+  return { by: new Date(by).toISOString().slice(0, 10), days: Math.round((by - now) / 864e5), note: 'market resolution date, not the date of the vote' };
+}
+
+/**
+ * The DATED half of the political board: the elections on it, furthest-out first by date, each with its field.
+ *
+ * This is the third category the desk carries, and the three are deliberately kept apart: scheduled releases inside 20
+ * sessions (`events`, which size the expected range), undated risk (`unscheduled`, a standing tail that has or has not
+ * re-priced), and this — dated, months out, and nowhere near a release-day multiplier. Like `unscheduled` it stays out of
+ * `byCcy` and the high/medium counts.
+ */
+export function scheduled(rows, { now = Date.now(), horizonDays = 900, top = 3 } = {}) {
+  const votes = (rows ?? [])
+    .filter(r => r?.lead && !r.thin && r.vote && r.vote.days >= -7 && r.vote.days <= horizonDays)
+    .map(r => ({
+      // the TITLE, not the story: two US 2028 markets (the nominee race and the election itself) are both `us-politics`,
+      // and labelled by story they read as the same vote listed twice
+      key: r.key, story: r.story, say: r.title ?? r.storySay ?? r.say, title: r.title, by: r.vote.by, days: r.vote.days,
+      on: r.on ?? [], volume: r.volume, why: r.why,
+      field: (r.outcomes ?? []).slice(0, top).map(o => ({ name: o.name, p: o.p, d7: o.d7 })),
+    }))
+    .sort((a, b) => a.days - b.days);
+  const one = v => `${v.say} (${v.days} days, by ${v.by}): ${v.field.map(f => `${f.name} ${pctOf(f.p)}`).join(', ')}${v.on.length ? `, bears on ${v.on.join('/')}` : ''}`;
+  const line = votes.length
+    ? `Dated political risk, beyond the release window: ${votes.map(one).join('; ')}. The field is what a crowd pays, not a forecast, and nothing here says what a given winner would do to the market named.`
+    : '';
+  return { line, nVotes: votes.length, votes, horizonDays };
+}
+
 export function sweep(events, { cap = 2, floor = LIQUID.minBoardVolume, top = 6, now = Date.now() } = {}) {
   const rows = [];
   for (const ev of events ?? []) {
@@ -310,7 +423,8 @@ export function sweep(events, { cap = 2, floor = LIQUID.minBoardVolume, top = 6,
     if (!c) continue;
     const row = normalise(ev, { key: ev.slug, ccy: null, say: ev.title ?? c.say, why: c.why }, { top, now });
     if (!row?.lead || row.thin) continue;                       // no live book: nothing has been paid, so there is no view
-    rows.push({ ...row, story: c.story, storySay: c.say, on: c.on, held: c.held, pinned: false });
+    if (row.settled || row.spent) continue;                     // the answer is already known: a slot spent saying nothing
+    rows.push({ ...row, story: c.story, storySay: c.say, on: c.on, held: c.held, pinned: false, vote: voteOf(row, now) });
   }
   return capStories(rows, cap);
 }

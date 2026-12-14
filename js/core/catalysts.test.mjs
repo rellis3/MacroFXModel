@@ -47,7 +47,11 @@ assert.match(env.data.headline, /^Today: EUR ECB President Speaks/);
       crossCheck: 'Also re-priced, but held better by our own data: The Fed 81%, which core cb-pricing prices from futures.',
       nLive: 25, nMoved: 3,
       byMarket: { OIL: { moved: [{ key: 'h', say: 'Hormuz', p: 0.35, d7: -18.5, on: ['OIL'] }], standing: [] } },
-      thresholds: { minD1: 3, minD7: 5 } } },
+      thresholds: { minD1: 3, minD7: 5 } },
+      scheduled: { nVotes: 1, horizonDays: 900,
+        line: 'Dated political risk, beyond the release window: France (126 days, by 2027-04-19): Marine Le Pen 42%, David Lisnard 36%, bears on EUR. The field is what a crowd pays, not a forecast, and nothing here says what a given winner would do to the market named.',
+        votes: [{ key: 'fr', story: 'france', say: 'France', by: '2027-04-19', days: 126, on: ['EUR'],
+          field: [{ name: 'Marine Le Pen', p: 0.424, d7: 5.1 }] }] } },
   };
   const env = C.coreStore(inputs, { now: Date.parse('2026-12-14T18:00:00Z'), today: '2026-12-14' });
   assert.deepEqual(checkEnvelope(env), []);
@@ -64,8 +68,22 @@ assert.match(env.data.headline, /^Today: EUR ECB President Speaks/);
   assert.deepEqual(env.data.events, dated.data.events, 'and so is the event list that drives the event-day multipliers');
   assert.equal(env.data.byCcy.USD.d5.high, 1, 'still just the CPI print');
 
+  // THE DATED HALF (owner, 2026-12-14: "what about the presidential elections etc and the impact of those"). An election
+  // is months out, so it is never inside the 20-session release window, and our own calendar holds no French vote at all.
+  assert.equal(env.data.votes.nVotes, 1);
+  assert.equal(env.data.votes.votes[0].days, 126, 'carried through untouched');
+  assert.equal(env.data.votes.asOf, '2026-12-14T16:00:00Z');
+  assert.match(env.data.headline, /Dated beyond the window: France in 126 days/, 'the outlook can see it coming');
+  assert.equal(env.quality.byKey.votes, 'pass');
+  // and it is outside the counts for exactly the same reason as the undated half: byCcy above is already asserted
+  // identical to the no-board build, and that build carries this block too
+  assert.ok(env.notes.some(n => /never a view on what a winner would do/.test(n)), 'the limit is written down, not implied');
+
   // with no board held it is null and the engine says so, rather than going quiet about it
   assert.equal(dated.data.unscheduled, null);
+  assert.equal(dated.data.votes, null);
+  assert.equal(dated.quality.byKey.votes, 'warn');
+  assert.ok(!/Dated beyond the window/.test(dated.data.headline));
   assert.equal(dated.quality.byKey.unscheduled, 'warn', 'and the quality summary names it');
   assert.ok(!/Undated/.test(dated.data.headline));
 }

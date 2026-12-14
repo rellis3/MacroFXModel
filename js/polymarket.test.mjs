@@ -3,7 +3,7 @@
 // The fixtures copy Polymarket's real field shapes, including the ones served as JSON inside a string.
 import assert from 'node:assert/strict';
 import { TOPICS, LIQUID, STORIES, BEARS, arr, midOf, outcomeOf, normalise, pickEvent, rowWords, boardLine, dailySeries, dailyMoves,
-  rungDate, classify, sweep, capStories, movers, biggestMove, unscheduled } from './polymarket.js';
+  rungDate, rungLevel, classify, sweep, capStories, movers, biggestMove, unscheduled, scheduled, voteOf } from './polymarket.js';
 import { mountPolymarket } from './polymarketRoutes.js';
 
 // ── the watch list ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -315,10 +315,66 @@ const settled = normalise(pev({ title: 'Government shutdown by...?', markets: [
 assert.equal(settled.lead.name, 'December 31', 'a $16k rung never leads a ladder over a $466k one');
 assert.match(rowWords(settled), /<1% chance by December 31/);
 
-// a bucket ladder is NOT a date ladder: it reads as a field, led by the dearest bucket
+// A BUCKET LADDER IS ITS OWN SHAPE: not a date ladder, and not a field of candidates either. Read as a field it is ranked
+// by price, and on 2026-12-14 that put "Above 10%" (the dearest of five rungs the year had already killed, at 1.4%) at the
+// head of the inflation row, which reads as the crowd's expectation and is its exact opposite.
 const buckets = normalise(pev({ title: 'How high will inflation get in 2026?', markets: [
   pmk('Above 4.5%', 0.01, 381_000), pmk('Above 5%', 0.005, 412_000), pmk('Above 10%', 0.014, 61_000)] }), null, { now: NOW });
-assert.equal(buckets.kind, 'who', 'buckets are not dates');
+assert.equal(buckets.kind, 'level', 'buckets are neither dates nor candidates');
+assert.deepEqual(buckets.outcomes.map(o => o.name), ['Above 4.5%', 'Above 5%', 'Above 10%'], 'shown on their own scale, not by price');
+assert.equal(buckets.spent, true, 'no rung left in doubt: the calendar has answered it');
+assert.equal(rungLevel('Above 4.5%'), 4.5);
+assert.equal(rungLevel('\u2191$5,000'), 5000);
+assert.equal(rungLevel('\u2193 $3,000'), 3000);
+assert.equal(rungLevel('2 (50 bps)'), 2);
+assert.equal(rungLevel('December 31'), null, 'a date stays with the date ladder');
+assert.equal(rungLevel('Marine Le Pen'), null);
+assert.equal(rungLevel('yes'), null);
+
+// SETTLED: the answer is known and the market is waiting out the clock. Three of the 31 live rows were in this state.
+const done = normalise(pev({ title: 'How many Fed rate cuts in 2026?', markets: [
+  pmk('0 (0 bps)', 0.995, 10_267_000), pmk('1 (25 bps)', 0.001, 4_351_000)] }), null, { now: NOW });
+assert.equal(done.settled, true);
+// but SETTLED is read off the rung that LEADS, not the dearest outcome: a date ladder always carries near rungs at ~100%
+// while the rung the row is about sits in doubt, so the other reading retires every live ladder on the board
+assert.equal(through.lead.p, 0.905);
+assert.equal(through.settled, false, 'a ladder is not settled because its expiring near rung is at 99.6%');
+// and the discovered board drops both states, so a slot is never spent saying nothing
+const gated = sweep([
+  pev({ slug: 'cuts', title: 'How many Fed rate cuts in 2026?', volume: '57600000', tags: [{ label: 'Fed Rates' }],
+    markets: [pmk('0 (0 bps)', 0.995, 10_267_000), pmk('1 (25 bps)', 0.001, 4_351_000)] }),
+  pev({ slug: 'gold', title: 'What will Gold (GC) hit by end of December?', volume: '3600000', tags: [{ label: 'Gold' }],
+    markets: [pmk('\u2193 $3,000', 0.01, 230_000), pmk('\u2191 $5,000', 0.007, 582_000)] }),
+], { now: NOW });
+assert.deepEqual(gated.map(r => r.key), [], 'a settled row and a spent level ladder both come off the board');
+// a near-zero DATE rung is not spent: that a tail is cheap, and moved, is the news
+assert.equal(settled.spent, undefined === settled.spent ? settled.spent : false);
+assert.ok(!settled.spent, 'a date ladder with a cheap tail stays: the move is the information');
+
+// ELECTIONS: the dated half. Our own calendar has no French vote in twenty years, so the board supplies the date.
+const frEl = normalise(pev({ title: 'Next French Presidential Election', endDate: '2027-04-19T03:59:00Z', markets: [
+  pmk('Marine Le Pen', 0.424, 7_912_000, { oneWeekPriceChange: '0.051' }), pmk('David Lisnard', 0.357, 12_124_000),
+  pmk('Jean-Luc M\u00e9lenchon', 0.105, 5_491_000)] }), null, { now: NOW });
+assert.equal(frEl.kind, 'who', 'a field of candidates is still a field');
+const vo = voteOf(frEl, NOW);
+assert.equal(vo.by, '2027-04-19');
+assert.ok(vo.days > 100 && vo.days < 200, `days to resolution: ${vo.days}`);   // 2026-12-14 -> 2027-04-19 is 126 days, about 88 sessions: four times the catalysts window
+assert.match(vo.note, /not the date of the vote/, 'the resolution date is never called the vote date');
+assert.equal(voteOf({ title: 'Will the U.S. invade Iran before 2027?', endDate: '2027-01-01T00:00:00Z' }, NOW), null,
+  'a standing risk is not a vote, however dated');
+assert.equal(voteOf({ title: 'Next French Presidential Election', endDate: null }, NOW), null, 'no sourced date, no claim');
+// and a date ladder on the RISK of an election is not an election: read as a vote its field came out as "December 31, 2026 4%"
+assert.equal(voteOf({ title: 'UK election called by...?', endDate: '2027-07-01T00:00:00Z', kind: 'when' }, NOW), null,
+  'a snap-election risk is undated risk, not a dated vote');
+const sch = scheduled([{ ...frEl, key: 'fr', story: 'france', storySay: 'France', on: ['EUR'], why: 'w',
+  vote: vo, thin: false }], { now: NOW });
+assert.equal(sch.nVotes, 1);
+assert.match(sch.line, /Dated political risk, beyond the release window/);
+assert.match(sch.line, /Le Pen 42%/);
+assert.match(sch.line, /bears on EUR/);
+assert.match(sch.line, /nothing here says what a given winner would do/, 'the field is never turned into a market view');
+// and a vote past the horizon is not carried
+assert.equal(scheduled([{ ...frEl, key: 'fr', vote: { by: '2031-01-01', days: 1480 }, thin: false, on: [] }], { now: NOW }).nVotes, 0);
 
 // ── movers: the change, not the level ─────────────────────────────────────────────────────────────────────────────────
 assert.deepEqual(biggestMove({ d1: 4, d7: 27 }), { v: 27, over: 'week' }, 'a week counts at half weight');

@@ -49,6 +49,11 @@
   .intro.sm{margin:0 0 8px;font-size:11.5px}
   .line.xc{color:var(--text3);font-size:11.5px}
   .movers{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+  .votes{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+  .vt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg2)}
+  .vt .cd{font-weight:700;font-size:15px;min-width:76px;color:var(--text)}
+  .vt .fld{display:flex;gap:8px;flex-wrap:wrap;color:var(--text2)}
+  .vt .fld b{color:var(--text)}
   .mvr{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:8px;font-size:12.5px}
   .mvr .big{font-variant-numeric:tabular-nums;font-weight:600;min-width:62px;text-align:right}
   .mvr .big.u{color:var(--good)}.mvr .big.d{color:var(--warn)}
@@ -66,9 +71,12 @@
   <div class="grid" id="grid"><div class="empty">Loading…</div></div>
 
   <h2 class="secttl">Event and political risk</h2>
-  <p class="intro">The <b>undated</b> half of what could change the view. Everything above has a date; a strike, a shipping lane closing or a government falling does not &mdash; but a crowd puts a price on those too (Polymarket). A price of 42% means traders will pay 42 cents for a contract worth a dollar if it happens: a fact about a crowd, <b>not a forecast of any market</b>. The whole open board is swept once a day, sport and price-milestone markets dropped, and each kept question matched to a <b>story</b> with what that story bears on written by hand. The number that can matter is the <b>change</b>, so the movers come first. Markets with no real book are counted, not shown: an untraded contract quotes 50% with a one-dollar spread and means nothing. <b>Untested as a predictor of any market</b> &mdash; no study has been pre-registered or run.</p>
+  <p class="intro">The <b>undated</b> half of what could change the view, and the <b>dated-but-distant</b> one. Everything above has a date; a strike, a shipping lane closing or a government falling does not &mdash; but a crowd puts a price on those too (Polymarket). A price of 42% means traders will pay 42 cents for a contract worth a dollar if it happens: a fact about a crowd, <b>not a forecast of any market</b>. The whole open board is swept once a day, sport and price-milestone markets dropped, and each kept question matched to a <b>story</b> with what that story bears on written by hand. The number that can matter is the <b>change</b>, so the movers come first. Markets with no real book are counted, not shown: an untraded contract quotes 50% with a one-dollar spread and means nothing. <b>Untested as a predictor of any market</b> &mdash; no study has been pre-registered or run.</p>
   <div class="line" id="polline"></div>
   <div class="line xc" id="polxc"></div>
+  <h3 class="subttl">Elections ahead</h3>
+  <p class="intro sm">The one political event that is both <b>dated and months away</b>. The desk&rsquo;s catalysts engine keeps what falls inside 20 sessions, so a vote 126 sessions out is never in its window; and our own calendar does not hold it either &mdash; of 102,760 rows, 28 mention an election, US and UK only, every one tiered the lowest of three. For a French, German, Japanese, Italian or Canadian vote this board is the only place in the model the date exists. The date shown is when the <b>market settles</b>, not the day of the vote. The field is what a crowd pays; <b>nothing here says what a given winner would do</b> to the market named.</p>
+  <div class="votes" id="polvote"><div class="empty">Loading&hellip;</div></div>
   <h3 class="subttl">What re-priced</h3>
   <div class="movers" id="polmove"><div class="empty">Loading…</div></div>
   <h3 class="subttl">The board, by story</h3>
@@ -176,6 +184,12 @@ async function load() {
 const ppt = v => (v == null ? '' : `${v > 0 ? '+' : ''}${Number(v).toFixed(1)}`);
 const pctOf = p => (p > 0 && p < 0.005 ? '<1%' : p < 1 && p > 0.995 ? '>99%' : `${Math.round(p * 100)}%`);
 const onChips = on => ((on || []).length ? `<span class="on">${on.map(m => `<b>${esc(m)}</b>`).join('')}</span>` : '');
+// an election: days to go first, because that is the part nothing else in the model knows
+function polVote(v) {
+  const fld = (v.field || []).map(f => `<span><b>${esc(f.name)}</b> ${pctOf(f.p)}${f.d7 == null ? '' : ` <span class="mv ${f.d7 > 0.5 ? 'u' : f.d7 < -0.5 ? 'd' : ''}">${ppt(f.d7)}</span>`}</span>`).join('');
+  return `<div class="vt"><span class="cd">${v.days} days</span><span class="q" title="${esc(v.title || '')}">${esc(v.say)}`
+    + `<span style="color:var(--text3)"> (settles ${esc(v.by)})</span></span><span class="fld">${fld}</span>${onChips(v.on)}</div>`;
+}
 // the movers strip: the only part of this feed that carries news, so it is read first and biggest
 function polMover(m) {
   const v = m.move?.v ?? 0, over = m.move?.over ?? 'day';
@@ -202,6 +216,9 @@ async function loadPolitical() {
     if (!d.ok) throw new Error(d.error || 'no data');
     $('#polline').textContent = d.line || '';
     $('#polxc').textContent = d.crossCheck || '';
+    const vt = d.scheduled?.votes || [];
+    $('#polvote').innerHTML = vt.length ? vt.map(polVote).join('')
+      : '<div class="empty">No election on the board settles inside the next 900 days.</div>';
     const mv = d.movers || [];
     $('#polmove').innerHTML = mv.length ? mv.map(polMover).join('')
       : `<div class="empty">Nothing on the board has re-priced by more than ${d.unscheduled?.thresholds?.minD7 ?? 5} points this week.</div>`;

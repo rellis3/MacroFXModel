@@ -110,6 +110,9 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
   // js/polymarket.js, which owns the wording and the thresholds; nothing is recomputed from it here)
   const pr = inputs.politicalRisk?.data ?? inputs.politicalRisk ?? null;
   const uns = pr?.unscheduled?.byMarket ? pr.unscheduled : null;
+  // the dated half: elections, which are months out and so never inside the 20-session release window, and which our own
+  // calendar does not carry at all (28 election rows in 102,760, US and UK only, every one tiered the lowest of three)
+  const vot = pr?.scheduled?.votes?.length ? pr.scheduled : null;
   const events = [];
   for (const e of cal) {
     if (!fin(e.ms) || e.ms < start || e.impact === 'holiday' || e.impact === 'low') continue;
@@ -142,14 +145,16 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
     pricing: Q.item([Q.rule('pricing', Object.keys(banks).length > 0, 'warn', 'no meeting strips held')]),
     future: Q.item([Q.rule('future', events.every(x => Date.parse(x.at) >= start), 'fail', 'a past event is listed')]),
     unscheduled: Q.item([Q.rule('unscheduled', !!uns, 'warn', 'political-risk board not held')]),
+    votes: Q.item([Q.rule('votes', !!vot, 'warn', 'no dated election on the political board')]),
   };
   const d1 = events.filter(x => x.window === 'd1' && x.impact === 'high'), m1 = meetings.filter(x => x.window === 'd1');
   const headline = `${d1.length || m1.length ? `Today: ${[...m1.map(m => `${m.bank} decision (${m.priced})`), ...d1.filter(x => x.kind !== 'cb-decision').slice(0, 4).map(x => `${x.ccy} ${x.event}`)].join('; ')}.` : 'Today: no high-impact catalyst.'} `
     + `Next 5 sessions: ${events.filter(x => x.window !== 'd20' && x.impact === 'high').length} high-impact events, ${meetings.filter(x => x.window !== 'd20').length} central-bank decisions. `
     + `Next 20 sessions: ${meetings.length} decisions (${meetings.map(m => `${m.bank} ${m.date.slice(5)}`).join(', ') || 'none'}).`
-    + (uns?.line ? ` Undated: ${uns.line}` : '');
+    + (uns?.line ? ` Undated: ${uns.line}` : '')
+    + (vot?.votes?.length ? ` Dated beyond the window: ${vot.votes.map(v => `${v.say} in ${v.days} days`).join('; ')}.` : '');
   const sources = [['event-calendar', 'Week calendar (ForexFactory, core)', inputs.eventCalendar?.asOf], ['cb-pricing', 'Meeting strips (core)', inputs.cbPricing?.asOf], ['surprise-z', 'Surprise history (core)', inputs.surprise?.asOf],
-    ['political-risk', 'Undated risk (Polymarket board, core)', inputs.politicalRisk?.asOf]]
+    ['political-risk', 'Undated risk and dated votes (Polymarket board, core)', inputs.politicalRisk?.asOf]]
     .map(([id, label, at]) => ({ id, label, asOf: at ?? null, ageH: at ? Math.round((now - Date.parse(at)) / 36e5) : null }));
   const missing = sources.filter(s => !s.asOf).map(s => s.label);
   return envelope(DATASET, {
@@ -159,9 +164,11 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
       `Releases are known to ${calTo ?? 'n/a'} (the calendar is this week's file); beyond that only central-bank meetings are listed (from the priced strips).`,
       'Catalysts raise the expected range (event days validated); a surprise reaction is not a reliable direction call (surprise-size, rate-surprise-* UNDERPOWERED). Event risk and size, not a vote.',
       'surpriseSize: typical = the median |actual - consensus| of that series in the store; oneZ = the size the store scores as 1 z (MAD-scaled).',
+      'votes: elections the political board holds, with the market\'s own resolution date (NOT the date of the vote) and how far off it is. A third category, apart from both the other two: a release inside 20 sessions sizes the expected range, an undated risk is a standing tail, and a vote is dated but months out. It is outside byCcy and the counts for the same reason as unscheduled, and the field is what a crowd pays, never a view on what a winner would do to a market. Our own calendar holds no French, German, Japanese, Italian or Canadian election in twenty years, so for those this is the only place the date exists.',
       'unscheduled: undated risk, from what a crowd pays on it (Polymarket). Deliberately outside the high/medium counts and byCcy, which drive the expected range from validated event-day multipliers; an undated probability has no place in those. The usable number is the move, not the level. Untested as a predictor of any market: context, never a lean.',
     ],
     data: { today, sessions: { d1: ses[0], d5: weekEnd, d20: ses[19] }, calendarTo: calTo, headline, meetings, events, byCcy, china: cny.map(x => `${x.date.slice(5)} ${x.event}`), rules: RULES,
-      unscheduled: uns ? { ...uns, asOf: inputs.politicalRisk?.asOf ?? null } : null },
+      unscheduled: uns ? { ...uns, asOf: inputs.politicalRisk?.asOf ?? null } : null,
+      votes: vot ? { ...vot, asOf: inputs.politicalRisk?.asOf ?? null } : null },
   });
 }
