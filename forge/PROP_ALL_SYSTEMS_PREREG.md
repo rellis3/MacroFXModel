@@ -151,4 +151,55 @@ lower that system's numbers. (2) analogml-motif tops FTMO: its export uses `barr
 25% against a 40% break-even at 1.5R. It stays in the table, labelled; it cannot be called "pays from its edge" on
 this evidence. Both changes describe or demote; neither promotes.
 
+### A3 — 2026-12-14 — PRE-RESULTS for pass 2 (pass 1 results seen; no pass-2 prop simulation computed)
+Owner, 2026-12-14: "Any other backtests feasible? Yield spread, atlas, regime etc etc" → "Do it". Pass 2 runs the
+systems below through the same simulator, firms, sizes, twins, seed and gate as pass 1. Loaders:
+`scripts/prop-all-systems/systems2.py`; run: `run.py --pass2` → `results_pass2.json`. Pass 1 calls are unchanged.
+
+**Arm rule.** The arm the study itself names as primary or base. Where a study names none and every cell failed, the
+study's best cell is run **labelled "favourable pick (best of N on the same data)"**; such a row can be described but
+never called "pays from its edge" here (selection), it can only send a system to its own prereg.
+
+| id | source | arm / filter | units |
+|---|---|---|---|
+| ys-long-yield-spread | `ys_long/trades.csv` | group original (six pairs), 1976-2026; worst point = lowest cumulative close-to-close while open (daily_flat.csv) | no-stop return |
+| dip-bias-with | `dip_bias/trades.csv` | window all, bias with (primary) | R |
+| cog-yield-dir-oos | `prop-all-systems/inputs/cog_yield_dir_oos.csv` (dumps/cog_yield_dir.py, asserts n 1521, mean −0.0333) | walk-forward OOS kept trades | R |
+| rules-book | `rules-book-backtest/trades.csv` | three sleeves, net × w; in-sample by construction | no-stop return |
+| gold-band-fade-A1 / -A2 | `gold-band-fade-stop/trades_F_A{1,2}_pess.parquet` | A1 primary; A2 favourable pick | R |
+| trade-at-lines-follow-p75 | `trade-at-lines/trades.parquet` | pos 0, FOLLOW p75 (favourable pick, best of 9) | netR |
+| ladder-per-line | `ladder-per-line/trades.parquet` | kind real | netR |
+| futures-exhaustion-vwap | `futures-exhaustion-vwap/trades.parquet` | kind line, skip '' (baseline, every touch; overlapping) | R_fade |
+| close-reversal-C2 | `close-reversal-confirm/trades/F_*.parquet` | line cup/cdn, traded, rule C2 (favourable pick of C1/C2); MAE proxy = adv60/stop_sig capped at 1 | n1 |
+| value-migration-base / -best | `value-migration-nq/trades_net.csv.gz` | A/pull/r1 (base); D_/pull/trail (favourable pick, best of 24); mae_R | R |
+| h4-trend-hold | `h4-trend-hold/evidence/trades.parquet` | HOLD; exit = date + nights weekdays; exploratory | r |
+| river-stops | `river-stops/trades_primary.csv` | riverR, riverExit (never replayR) | R |
+| jordan-vwap-session-reversion | `education/jordan_vwap_session_reversion_backtest/data/<pair>.trades.json` | 26 pairs pooled, plain pair files only; maeR | rMult |
+| gold-line-system-jordan | `gold-line-system-jordan/equity.csv` | cumulative → daily R sums (no per-trade file) | R |
+| oi-gamma-bot-backtest | `oi_research_book/data/results/bot_backtest_trades.csv` | outcome traded; exit date ≈ zone date + 1 + whole days of hold_bars | total_r |
+| residual-pca-idx6 / -wide10 | `residual-pca-family/loop_{idx6,wide10}.csv` | daily net, days with P&L | no-stop daily |
+| hedge-residual-MR / -MOM / -CARRY | `hedge-residual-system/daily.json` | daily, days with P&L | no-stop daily |
+| g10-carry-A0 | `inputs/g10_carry_A0.csv` (dumps/g10_carry.py; asserts banked Sharpe 0.2374, 260 months) | A0 Case 1, monthly, booked on exit date | no-stop return |
+| atlas-vote / -asia-fib / -monday-fib-honest | `atlas-books/gonogo/<sys>/*-votetrades.json` (atlas-books build.mjs --books gonogo) | vote margin ≥ 3, asia/monday ≥ 2; MAE = maePips/stopPips (mid) | rMultiple |
+| jordan-race-S1 / -S2 | `jordan-system-race/trades/F_*.parquet` (re-run, futures only, no summarise) | QLIKE pick per sym × year (picks_F_S{1,2}.csv) | net |
+| swing-book | `inputs/swing_trades_2023.json` (replay.mjs FXHL=1 TRADES=, 2023-01-02 → 2026-08-21, data re-fetched) | watch excluded; net σ = pnlSigma − 0.03 − financing 1.09%/yr; R = netσ × sigmaPct / stopPct | R |
+
+**Regenerated dumps** (cog-yield-dir, g10 carry, atlas, Jordan race, swing book) are used only if they reproduce the
+study's banked headline (count and mean within rounding; swing within the banked replay's trade count ±2% since its
+public data is re-fetched at the latest vintage). A dump that does not reproduce is listed as not run, with its numbers.
+
+**Not run, with reasons:** jordan-impulse-range (costs exceed the stop on many trades: median R −1.66, worst −1,596R,
+so R is not a usable sizing unit); regime-picks-rule (the registered books chose FLAT at every refit: no trades);
+bias-engine-backtest (inputs gone, a six-step rebuild with fresh central-bank vintages; 5/20-day calls overlap daily);
+residual-fx8 (its forward record is unjudged until 2028-11-13 and its own note says no prop simulation before then);
+VolRange backtest (stored CSVs have lookahead; the correct engine has no costs); jordan-impulse-4h-range-levels (not
+lookahead-free); level-context-engine (touch events, not a system); futures-line-lab (run 04 duplicates
+futures-exhaustion-vwap; others in-sample or no cost); hedge-finder-book (an overlay); OI bots live forward record
+(source files gone). The old vote-atlas files stay excluded (lookahead); the honest gonogo book replaces them.
+
+**Multiplicity.** Leg (b)'s Holm runs jointly over pass 1's 28 ranked systems and pass 2's, the stricter of the two;
+the pass-2-only Holm is printed beside it. **Overlap note:** exhaustion-vwap (~28 trades a day) and close-reversal
+(~80 a day) are run as their studies traded them (every touch); a daily sum of that many trades is not a sizing anyone
+would use, so those rows describe the study, not a plan.
+
 ## RESULTS
