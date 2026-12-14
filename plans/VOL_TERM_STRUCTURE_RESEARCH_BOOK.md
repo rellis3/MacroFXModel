@@ -3451,7 +3451,18 @@ at 2×. It is a sweep find, not a pre-registered cell: 1 of 4 outcomes, gold alo
 something about the next hour that the 30-min and 2-hour realised-vol levels do not, and nothing about the next two hours. It
 is a hypothesis for a confirm, not a result: pre-register "curvature adds at the 1-hour expansion over the strong control"
 and test it on the §48 ten markets the core fits never saw, and on the forward log.
-**6. B1 vol-matched placebos.** Pending (runs after the sweep).
+**6. B1 vol-matched placebos (`VTS_B1_VMATCH=1 b1_resolution.py`, tables `b1_resolution_vm_<I>.json`, run 2026-12-13/14).** The dummy
+moments now also match the real event's tercile of last-30-min realised variance over sigma². The lift column is untouched (it
+compares the full and move-only models, not the placebo). The ending mix moves about half-way toward the dummies: real 1σ touches
+carry on 30-33% and fizzle 5-6% against dummies that were 23-25% / 9-12% and are now 27-29% / 6-8% (all four markets, 60 m and 240 m).
+Cells whose mix still clears Holm fall from 89-100 of 104 per market to 46-60. Of the five banked §29 cells (same cell on ≥2 of 4):
+accel=decel 240 m (EURUSD, NQ), release=none 240 m (EURUSD, NQ) and trend=with 60 m (GBPUSD, NQ) hold; **level=high 60 m** falls to
+EURUSD alone (NQ's mix is no longer distinct from vol-matched dummies, Holm 0.12), which is the expected mechanical outcome since
+that cell *is* a vol level; trend=with 240 m falls to NQ alone on a bootstrap-resolution margin (EURUSD lift unchanged at +0.30
+[0.12, 0.48], Holm p 0.095 from a raw p of 0.001 vs 0.000 before). No which-way signal appears anywhere (carry-on minus reversal
+still within ±3 points). **Read:** about half of "real events resolve more often than dummy moments" was recent realised vol;
+the other half survives the match. The §29 answer to M8 stands at reduced strength: his characteristics sort whether a move
+resolves, not which way, and the level=high reading should no longer be quoted as a separate finding. Audit finding 6 closed.
 **7. O1 stage 1 (`o1_realised_vs_implied.py`, tables `o1_realised_vs_implied_<I>.json`).** 1,416-1,438 test rows per market
 (2020-10 to 2026-10/12), unconditional log(RV/IV) −0.44 to −0.62 (the variance premium plus the 22:00-24:00 gap). Context: IV +
 HAR beats IV alone by 28% SSE at one day, so a 30-day implied is a weak one-day benchmark, as the brief said.
