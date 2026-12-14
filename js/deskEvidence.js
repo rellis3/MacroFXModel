@@ -39,7 +39,7 @@ export const DESK_EVIDENCE = [
     id: 'stock-yield-sign-persistence-events', domain: 'macro', verdict: 'validated', date: '2026-12-14', doc: 'forge/STOCK_YIELD_SIGN_PERSISTENCE_PREREG.md', also: ['analysis/output/stock-yield-sign-persistence/RESULTS.md', 'education/intake/informational/marilee-cordova/2026-12-13-rates-up-stocks-up-growth-not-inflation.md'],
     claim: 'On a CPI or Fed day, the sign of the 20-day stock/2y-yield correlation going in, times the sign of the day\'s 2y move, calls the index\'s day direction better than chance and better than the slow (252-day) sign',
     result: 'Nasdaq 2007-2025, 298 CPI + Fed days: 61.1% [55.7, 66.4] vs 53.7% for the 252-day sign, +7.4 pts [+2.3, +12.4]; CPI 64.6%, Fed 55.8%. S&P 2018-2025 (121 days) 65.3% vs 57.0%, difference CI spans 0. Control (post-hoc, describes only): on ordinary days the rule hits 58.6% with either sign, so the event-day hit rate is not special; what differs is that the slow sign does worse on CPI/Fed days.',
-    use: 'Context on CPI/Fed days only: say which way stocks have tended to take a 2y surprise given the coupling going in, at 61%. Not a trade: it needs the day\'s 2y move, known at the close. Forward-score every CPI/Fed day from 2026-12-14.',
+    use: 'LIVE on the day card (S&P, Nasdaq) from 2026-12-14. Context on CPI/Fed days only: say which way stocks have tended to take a 2y surprise given the coupling going in, at 61%. Not a trade: it needs the day\'s 2y move, known at the close. Forward-score every CPI/Fed day from 2026-12-14.',
     instruments: ['NAS100', 'SPX500'],
   },
   {

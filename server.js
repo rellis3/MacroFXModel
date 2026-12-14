@@ -23464,7 +23464,17 @@ async function _coreDayCardStore(date = null) {
   const DC = await import('./js/core/dayCard.js'), today = _dpLondonDate(Date.now());
   const snap = await _sbJson(_MO_KEY(date ?? today), null);
   if (date && !snap) return null;
-  return DC.coreStore(snap?.data ? snap : await _coreMacroOutlookStore(), { now: Date.now() });
+  const outlook = snap?.data ? snap : await _coreMacroOutlookStore();
+  // rates-coupling context line (US CPI / Fed days only): the index's 20-day corr with the US 2y before the card's day, from the factor-risk daily data
+  // (OANDA daily closes + FRED DGS2, held once per London day). Loaded only when a US index card has CPI or a Fed decision today. Missing = no line.
+  const coupling = {}, R = DC.CARD_RULES.ratesCoupling;
+  if (Object.keys(R.assets).some(a => outlook?.data?.assets?.[a] && DC.usRatesEventOf(outlook.data.assets[a]))) {
+    try {
+      const fr = await _bkrLoadData(), day = date ?? today;
+      for (const [asset, name] of Object.entries(R.assets)) { const c = DC.couplingOf(fr?.closes?.[name], fr?.fred?.DGS2, day); if (c) coupling[asset] = c; }
+    } catch (e) { console.warn('[day-card] rates coupling:', e.message); }
+  }
+  return DC.coreStore(outlook, { now: Date.now(), coupling });
 }
 app.get('/api/core/day-card', async (req, res, next) => {
   if (!req.query.date) return next();

@@ -178,7 +178,7 @@ export const DATASETS = {
     builtOn: 'in process: macro-outlook (L4) only: its validated rules, the 1-day engine, the vol-forecast open-to-high/low lines, catalysts and COT. Drift tier from pa-bias-baseline (indices 53.8%, gold 53.1% up days 2016-26). Past cards rebuild from the stored macro_outlook_<date> snapshots',
     oldWays: [],
     readers: ['day-card.html (owner)'],
-    findings: ['2026-12-08 SHADOW (owner: "an output like Max\'s Telegram ... the fund-bias weighting ... a decision on what the day may unfold like"). Graded forward per tier at /api/core/day-card/record; the stop/target plan is untested until that record says otherwise.'],
+    findings: ['2026-12-14 context line (owner go): on US CPI / Fed days the S&P and Nasdaq cards say which way the index has taken the 2y move given its 20-day corr going in (61% vs 54% for the 1-year sign, stock-yield-sign-persistence-events VALIDATED); never changes the bias. Data: factor-risk daily closes + FRED DGS2, loaded only on those days.', '2026-12-08 SHADOW (owner: "an output like Max\'s Telegram ... the fund-bias weighting ... a decision on what the day may unfold like"). Graded forward per tier at /api/core/day-card/record; the stop/target plan is untested until that record says otherwise.'],
   },
   'market-stats': {
     layer: 3, status: 'shadow', name: 'Market stats (stat-trader base rates per session range, today\'s state and the odds from here)', since: '2026-12-12',

@@ -37,12 +37,55 @@ export const CARD_RULES = {
   },
   plan: { stopLine: 'ol75', t1Line: 'oh', t2Line: 'oh75' },   // LONG: stop = open - ol75, T1 = open + oh, T2 = open + oh75 (mirrored for SHORT)
   flags: { volPct: 90 },
+  // Context only, never the direction (owner go 2026-12-14). On a US CPI or Fed-decision day, the sign of the index's 20-day correlation with the US 2y
+  // going in says which way the index has tended to take the day's 2y move: Nasdaq 2007-2025, 298 CPI + Fed days, 61.1% [55.7, 66.4] vs 53.7% for the
+  // 252-day sign (stock-yield-sign-persistence-events, VALIDATED). On ordinary days both signs hit about 59%: the event days are not special, the slow sign is worse.
+  ratesCoupling: { assets: { US500: 'SPX500', NAS100: 'NQ' }, window: 20, hit: 0.611, ci: [0.557, 0.664], slowHit: 0.537,
+    study: 'stock-yield-sign-persistence-events (Nasdaq 2007-2025, 298 CPI + Fed days; S&P 2018-2025 65%)' },
   stepAside: 'index step-aside model (pa-bias-model B:index, +0.036 sigma a call over drift, UNDERPOWERED): research only, not applied',
 };
 
 function driftOf(asset) {
   for (const [k, d] of Object.entries(CARD_RULES.drift)) if (d.assets.includes(asset)) return { key: k, ...d };
   return null;
+}
+
+/**
+ * The index's correlation of daily log returns with daily US 2y changes over the `window` common days before `today` (both series dated by day).
+ * closes: [[date, close]]; dgs2: [[date, %]]. Null when fewer than `window` common days. Pure.
+ */
+export function couplingOf(closes, dgs2, today, window = CARD_RULES.ratesCoupling.window) {
+  const y = new Map((dgs2 ?? []).filter(([d, v]) => d < today && fin(v)));
+  const j = (closes ?? []).filter(([d, c]) => d < today && fin(c) && c > 0 && y.has(d)).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  if (j.length < window + 1) return null;
+  const t = j.slice(-(window + 1)), r = [], dy = [];
+  for (let i = 1; i < t.length; i++) { r.push(Math.log(t[i][1] / t[i - 1][1])); dy.push(y.get(t[i][0]) - y.get(t[i - 1][0])); }
+  const n = r.length, mr = r.reduce((a, v) => a + v, 0) / n, my = dy.reduce((a, v) => a + v, 0) / n;
+  let num = 0, da = 0, db = 0;
+  for (let i = 0; i < n; i++) { num += (r[i] - mr) * (dy[i] - my); da += (r[i] - mr) ** 2; db += (dy[i] - my) ** 2; }
+  if (da <= 0 || db <= 0) return null;
+  return { corr: r3(num / Math.sqrt(da * db)), n, from: t[0][0], to: t.at(-1)[0] };
+}
+
+/** Today's US CPI / Fed decision on the card's catalysts (x.catalysts.h1), or null. */
+export function usRatesEventOf(x) {
+  const cat = x.catalysts?.h1 ?? {}, out = [];
+  if ((cat.meetings ?? []).some(m => m.ccy === 'USD' || m.bank === 'Fed')) out.push('Fed decision');
+  if ((cat.events ?? []).some(e => e.ccy === 'USD' && /\bCPI\b/i.test(e.event ?? ''))) out.push('US CPI');
+  if ((cat.events ?? []).some(e => e.ccy === 'USD' && /federal funds rate|fomc statement/i.test(e.event ?? '')) && !out.includes('Fed decision')) out.push('Fed decision');
+  return out.length ? out.join(' and ') : null;
+}
+
+/** The rates-coupling context line for a US index card on a CPI / Fed day; null otherwise. Never changes the bias. */
+export function ratesLineOf(x, coup) {
+  const R = CARD_RULES.ratesCoupling;
+  if (!R.assets[x.asset] || !coup || !fin(coup.corr) || coup.corr === 0) return null;
+  const ev = usRatesEventOf(x);
+  if (!ev) return null;
+  const pos = coup.corr > 0;
+  return { event: ev, corr: coup.corr, asOf: coup.to, hit: R.hit, ci: R.ci, slowHit: R.slowHit, study: R.study, counts: false,
+    line: `${ev} today: ${x.label ?? x.asset} has moved ${pos ? 'WITH' : 'AGAINST'} the US 2y over the last ${coup.n} days (corr ${coup.corr > 0 ? '+' : ''}${coup.corr}). `
+      + `On CPI / Fed days stocks took the 2y move that way ${pct(R.hit)} of the time (vs ${pct(R.slowHit)} for the 1-year sign): a 2y jump has tended to mean ${pos ? 'UP' : 'DOWN'}, a 2y drop ${pos ? 'DOWN' : 'UP'}. Context, not the call` };
 }
 
 /** Decimal places for a price (FX JPY quotes 3, other FX 5, indices 1, else by size). */
@@ -121,21 +164,22 @@ export function textOf(c) {
   if (c.map) L.push(`Day map: high ~${f(c.map.high)} (stretch ${f(c.map.highStretch)}) · low ~${f(c.map.low)} (stretch ${f(c.map.lowStretch)}) · range ~${c.map.rangePct}%`);
   L.push(`Confidence: ${c.tier === 'NO EDGE' ? 'none tested (coin flip)' : `${pct(c.prob)} tested`}`);
   for (const x of c.flags) L.push(`⚠ ${x.line}`);
+  if (c.rates) L.push(`ℹ ${c.rates.line}`);
   return L.join('\n');
 }
 
-export function cardOf(x) {
+export function cardOf(x, { coupling = {} } = {}) {
   const dec = decide(x), mp = mapAndPlan(x, dec);
   const c = { asset: x.asset, label: x.label ?? x.asset, cls: x.cls, ...dec, weighting: weighting(x, dec), flags: flagsOf(x, dec), map: mp.map, plan: mp.plan, dp: mp.dp,
-    summary: x.summary ?? null };
+    summary: x.summary ?? null, rates: ratesLineOf(x, coupling[x.asset]) };
   c.text = textOf(c);
   return c;
 }
 
 /** All cards from a macro-outlook payload (its .data). Ordered: validated, drift, then stand-aside; within a tier by probability. */
-export function cardsOf(mo) {
+export function cardsOf(mo, opts = {}) {
   const tierRank = { VALIDATED: 0, DRIFT: 1, 'NO EDGE': 2 };
-  const cards = Object.values(mo?.assets ?? {}).map(cardOf);
+  const cards = Object.values(mo?.assets ?? {}).map(x => cardOf(x, opts));
   cards.sort((a, b) => tierRank[a.tier] - tierRank[b.tier] || (b.prob ?? 0) - (a.prob ?? 0) || a.asset.localeCompare(b.asset));
   return cards;
 }
@@ -219,8 +263,8 @@ export const QUALITY = [
 ];
 
 /** The core envelope from a macro-outlook envelope (live or a stored snapshot). */
-export function coreStore(outlook, { now = Date.now() } = {}) {
-  const mo = outlook?.data, ok = !!mo?.assets, cards = ok ? cardsOf(mo) : [];
+export function coreStore(outlook, { now = Date.now(), coupling = {} } = {}) {
+  const mo = outlook?.data, ok = !!mo?.assets, cards = ok ? cardsOf(mo, { coupling }) : [];
   const qItems = { outlook: Q.item([Q.rule('outlook', ok, 'fail', 'macro outlook not held')]) };
   for (const c of cards) qItems[`asset:${c.asset}`] = Q.item([Q.rule('map', !!c.map, 'warn', 'no range forecast')]);
   const n = t => cards.filter(c => c.tier === t).length;

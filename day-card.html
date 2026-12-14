@@ -109,6 +109,7 @@ function card(c) {
     <div class="lv" id="lv-${esc(c.asset)}" style="display:none"></div>
     <div class="odds" id="st-${esc(c.asset)}" style="display:none"></div>
     ${c.flags.map(f => `<div class="flag">⚠ ${esc(f.line)}</div>`).join('')}
+    ${c.rates ? `<div class="flag" style="border-color:var(--accent,#6aa0ff)" title="${esc(c.rates.study)}">ℹ ${esc(c.rates.line)}</div>` : ''}
     <div class="map">${mapSvg(c)}</div>
     <details><summary>Why: the weighting</summary><p style="margin:6px 0">${esc(c.basis)}</p>${weightTable(c)}</details>
     ${c.plan ? `<details><summary>Plan details</summary><p style="margin:6px 0">Entry ${esc(c.plan.entry)} at ${esc(c.plan.entryWhen)}; stop ${esc(c.plan.stop)} (${c.plan.stopPct}% away, beyond the 75th-percentile adverse move);

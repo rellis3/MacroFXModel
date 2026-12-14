@@ -72,4 +72,27 @@ assert.equal(aside.rightNow, null); assert.equal(aside.rNow, null); assert.equal
 assert.equal(C.liveTrack(ukCard, []), null);
 const board = C.liveBoard([ukCard, C.cardOf(asset())], { UK100: [{ t: 'a', h: 8010, l: 7990, c: 8005 }], EURUSD: [{ t: 'a', h: 1.1, l: 1.1, c: 1.1 }] });
 assert.deepEqual([board.summary.calls, board.summary.rightNow, board.summary.byTier.DRIFT.calls], [1, 1, 1]);
+// the rates-coupling context line (US CPI / Fed days only; never the bias)
+{
+  const days = Array.from({ length: 30 }, (_, i) => `2026-11-${String(i + 1).padStart(2, '0')}`);
+  const y = days.map((d, i) => [d, 4 + 0.01 * Math.sin(i) + 0.001 * i]);
+  const up = days.map((d, i) => [d, 100 * Math.exp(0.01 * Math.sin(i))]);      // returns move with the 2y changes
+  const cp = C.couplingOf(up, y, '2026-11-30');
+  assert.equal(cp.n, 20); assert.ok(cp.corr > 0.9); assert.equal(cp.to, '2026-11-29', 'only days before the card day');
+  assert.equal(C.couplingOf(up.slice(0, 10), y, '2026-11-30'), null, 'too few days');
+  const dn = days.map((d, i) => [d, 100 * Math.exp(-0.01 * Math.sin(i))]);
+  assert.ok(C.couplingOf(dn, y, '2026-11-30').corr < -0.9);
+  const cpi = { catalysts: { h1: { meetings: [], events: [{ ccy: 'USD', event: 'CPI m/m' }] } } };
+  const fed = { catalysts: { h1: { meetings: [{ ccy: 'USD', bank: 'Fed' }], events: [] } } };
+  assert.equal(C.usRatesEventOf(cpi), 'US CPI'); assert.equal(C.usRatesEventOf(fed), 'Fed decision');
+  assert.equal(C.usRatesEventOf({ catalysts: { h1: { meetings: [], events: [{ ccy: 'USD', event: 'PPI m/m' }, { ccy: 'EUR', event: 'CPI Flash Estimate y/y' }] } } }), null);
+  const nq = asset({ asset: 'NAS100', label: 'Nasdaq 100', cls: 'IDX', ...cpi });
+  const ln = C.ratesLineOf(nq, { corr: 0.54, n: 20, to: '2026-12-09' });
+  assert.match(ln.line, /US CPI today: Nasdaq 100 has moved WITH the US 2y/); assert.match(ln.line, /a 2y jump has tended to mean UP/); assert.equal(ln.counts, false);
+  assert.match(C.ratesLineOf(nq, { corr: -0.3, n: 20, to: 'x' }).line, /AGAINST.*a 2y jump has tended to mean DOWN/);
+  assert.equal(C.ratesLineOf(asset({ asset: 'NAS100', cls: 'IDX' }), { corr: 0.5, n: 20 }), null, 'no CPI / Fed today: no line');
+  assert.equal(C.ratesLineOf(asset({ asset: 'UK100', cls: 'IDX', ...cpi }), { corr: 0.5, n: 20 }), null, 'only the tested US indices');
+  const withLine = C.cardOf(nq, { coupling: { NAS100: { corr: 0.54, n: 20, to: '2026-12-09' } } }), without = C.cardOf(nq);
+  assert.equal(withLine.bias, without.bias, 'the line never changes the call'); assert.match(withLine.text, /ℹ US CPI today/); assert.equal(without.rates, null);
+}
 console.log('dayCard: ok');
