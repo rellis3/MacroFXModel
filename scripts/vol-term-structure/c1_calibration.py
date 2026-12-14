@@ -212,7 +212,7 @@ def build_rows(name, X, fc):
                 lab, R = 0, -1.0
             else:
                 lab, R = 0, sd * (clf[s, -1] - o) / risk
-            R -= COST[name] / 100 * o / risk
+            R -= COST.get(name, np.nan) / 100 * o / risk   # no cost on file (section 48/50 markets): trade R is NaN, outcome rows unaffected
             surv = int(not st[:120].any())                           # open still holding 2 hours later
             res[bound] = (lab, R, surv)
         reach75 = bool(((hi[s, mt:] >= o * (1 + up75[s])) if sd > 0 else (lo[s, mt:] <= o * (1 - dn75[s]))).any())

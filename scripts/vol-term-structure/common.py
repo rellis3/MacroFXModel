@@ -48,7 +48,14 @@ FUTURES = {"NQ_F": ("nt8:NQ", ("USD",)), "GOLD_F": ("nt8:GC", ("USD",)), "EURUSD
 # calendar_events.csv holds USD / EUR / GBP only, so JPY / AUD / CAD releases are absent (same file as the core 4).
 REPL = {"USDJPY": ("usdjpy", ("USD",)), "AUDUSD": ("audusd", ("USD",)), "USDCAD": ("usdcad", ("USD",)),
         "EURGBP": ("eurgbp", ("EUR", "GBP")), "GBPJPY": ("gbpjpy", ("GBP",)), "SPX500": ("spx500", ("USD",)),
-        "DE30": ("de30", ("EUR",)), "UK100": ("uk100", ("GBP",))}
+        "DE30": ("de30", ("EUR",)), "UK100": ("uk100", ("GBP",)),
+        # book section 46 (BE8): DOW = OANDA US30 M1 (forecast/QLIKE files named DOW), US2000 = Russell
+        "DOW": ("us30", ("USD",)), "US2000": ("us2000", ("USD",)),
+        # book section 51 (owner 2026-12-14, "them all"): the other 20 FX on the live QLIKE board. Releases: the pair's own
+        # currencies that calendar_events.csv holds (USD / EUR / GBP); pairs with none get USD (BE8 uses US majors anyway).
+        **{k: (k.lower(), tuple(c for c in ("USD", "EUR", "GBP") if c in k) or ("USD",)) for k in (
+            "AUDCAD", "AUDCHF", "AUDJPY", "AUDNZD", "CADCHF", "CADJPY", "CHFJPY", "EURAUD", "EURCAD", "EURCHF",
+            "EURJPY", "EURNZD", "GBPAUD", "GBPCAD", "GBPCHF", "GBPNZD", "NZDCAD", "NZDJPY", "NZDUSD", "USDCHF")}}
 FUT_CFD = {"NQ_F": "NQ", "GOLD_F": "GOLD", "EURUSD_F": "EURUSD"}
 MAIN = Path(os.environ.get("MFX_MAIN", r"c:/Users/relli/OneDrive/Documents/Programming/Trading/v2 trading model/MacroFXModel"))
 WINDOW_START = pd.Timestamp("2016-10-03")   # first Monday of 2016-10; earlier 2016 data is warm-up only
