@@ -77,7 +77,18 @@ function host(api) {
   H.toScreen = (p, camera) => { v.set(p[0] ?? p.x, p[1] ?? p.y, p[2] ?? p.z).project(camera); return { x: (v.x + 1) / 2 * H.W, y: (1 - v.y) / 2 * H.H, z: v.z, vis: v.z > -1 && v.z < 1 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.15 }; };
   H.orbit = (camera, st, opts = {}) => {
     const o = hudOrbit(st, opts), tg = opts.target ?? ORIGIN, p = orbitPos(o.yaw + (opts.yawAdd ?? 0), o.pitch, o.dist, tg);
-    camera.position.set(p[0], p[1], p[2]); camera.lookAt(tg[0], tg[1], tg[2]); return o;
+    camera.position.set(p[0], p[1], p[2]); camera.lookAt(tg[0], tg[1], tg[2]);
+    // PAN (st.pan, in screen pixels). An orbit alone is pinned to one pivot, so the far end of a wide scene can never be
+    // brought into the frame however you turn or zoom (owner, 2026-12-13, on THE MULTIVERSE). This slides the camera AND
+    // what it is looking at along the camera's own right and up, which is what "drag the picture about" means.
+    const pan = st?.pan;
+    if (pan && (pan.x || pan.y)) {
+      camera.updateMatrixWorld();
+      const e = camera.matrixWorld.elements, s = o.dist * 0.0017, dx = -pan.x * s, dy = pan.y * s;
+      const ox = e[0] * dx + e[4] * dy, oy = e[1] * dx + e[5] * dy, oz = e[2] * dx + e[6] * dy;
+      camera.position.set(p[0] + ox, p[1] + oy, p[2] + oz); camera.lookAt(tg[0] + ox, tg[1] + oy, tg[2] + oz);
+    }
+    return o;
   };
   H.kit = makeKit(LIB, H);
   // a watchdog hides the layer when no hologram view drew for a moment (view switched, show moved on, Jarvis docked or closed)

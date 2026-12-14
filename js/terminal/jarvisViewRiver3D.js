@@ -18,11 +18,26 @@ import { glView } from './jarvisGL.js';
 import { densityGrid, priceRange, priceTicks, fmtPrice, riverWords, chosenWords, SLOTS } from './riverDraw.js';
 import { buildTree, explainBranch, branchWords } from './riverTree.js';
 
-const ID = 'multiverse', TTL = 60_000, LEN = 14, WID = 7, HU = 3.2, NZ = 72, RISE_T = 9;   // RISE_T: slots the ridge, the tree and the chosen line take to climb out of the NOW gate
+// THE AXES (owner, 2026-12-13: "instead of price moving up and down on the y axis it moves across the z axis... surely
+// higher and lower is better?"). He is right: a trader reads price up and down, so this is the 2D river chart standing up,
+// with the third axis used for the one thing a flat chart cannot show.
+//   x  LEN   the London day, 00:00 to 22:00, left to right
+//   y  HGT   PRICE, up and down
+//   z  DU    how many futures pass that price at that time: the cloud's thickness, coming toward you
+// RISE_T: slots the crowding takes to swell out of the NOW gate (every future leaves the gate at one price).
+const ID = 'multiverse', TTL = 60_000, LEN = 14, HGT = 7.4, DU = 3.0, NZ = 72, RISE_T = 9;
 const KEYS = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'];
 const S = { key: 'EURUSD', d: null, at: 0, busy: null, list: null, builtFor: null, t0: 0, spin: null, posed: null, pick: -1, why: null, bg: 'black' };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), THREAD_A = n => Math.min(0.22, 4 / (n || 1) + 0.02);
 const chosen = api => { const s = api.st?.sel, l = S.list ?? KEYS; return l.includes(s) ? s : S.key; };
+
+/** An axis label with a backing, so it is still readable where it falls over the lit cloud (it was being drawn and lost). */
+function axisLab(ctx, g, text, x, y, align, colour) {
+  const F = g.compact ? 10 : 12, w = ctx.measureText(text).width, ax = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+  ctx.save(); ctx.globalAlpha = 0.72; ctx.fillStyle = S.bg;
+  ctx.fillRect(ax - 3, y - F * 0.72, w + 6, F * 1.45);
+  ctx.restore(); ctx.textAlign = align; ctx.fillStyle = colour; ctx.fillText(text, x, y);
+}
 
 /** Break a sentence into lines that fit `w` pixels at the context's current font. */
 function wrap(ctx, text, w) {
@@ -69,31 +84,29 @@ function setup(L, H, api) {
 
   function build(g) {
     dispose(); const d = S.d; C0 = g.C; S.builtFor = d; S.t0 = g.t; S.pick = -1; S.why = null; if (!d?.ok) return;
-    const [p0, p1] = priceRange(d), Z = p => -WID / 2 + (p - p0) / (p1 - p0) * WID, k = d.k;
-    geo = { p0, p1, Z, k, gh: HU * 0.3 };
+    const [p0, p1] = priceRange(d), Y = p => -HGT / 2 + (p - p0) / (p1 - p0) * HGT, k = d.k;
+    geo = { p0, p1, Y, k };
     grp = new THREE.Group(); scene.add(grp);
     const C = g.C;
-    // the floor: hour posts and a frame
+    // the back plane: hour posts up the price axis, and a frame. It stands behind the cloud now, it is not a floor.
     const fl = [];
-    for (let h = 0; h <= 22; h += 2) fl.push([X(h * 4), 0, -WID / 2, X(h * 4), 0, WID / 2]);
-    fl.push([X(0), 0, -WID / 2, X(SLOTS), 0, -WID / 2], [X(0), 0, WID / 2, X(SLOTS), 0, WID / 2]);
+    for (let h = 0; h <= 22; h += 2) fl.push([X(h * 4), -HGT / 2, 0, X(h * 4), HGT / 2, 0]);
+    fl.push([X(0), -HGT / 2, 0, X(SLOTS), -HGT / 2, 0], [X(0), HGT / 2, 0, X(SLOTS), HGT / 2, 0]);
     grp.add(kit.segments(fl, C.blue, 0.1));
-    // the PRICE AXIS: round price levels run the length of the floor and are named at both ends, so the valley is in money, not in nothing
+    // the PRICE AXIS: round price levels run across the plane at their own height, so up really is up
     geo.ticks = priceTicks(p0, p1, 5);
-    const pl = geo.ticks.map(v => [X(0), 0, Z(v), X(SLOTS), 0, Z(v)]);
+    const pl = geo.ticks.map(v => [X(0), Y(v), 0, X(SLOTS), Y(v), 0]);
     if (pl.length) grp.add(kit.segments(pl, C.blue, 0.085));
     // the day so far
     const past = (d.past?.C ?? []).slice(0, k);
     if (past.length) {
-      const pts = [[X(0), 0.04, Z(d.open)], ...past.map((p, i) => [X(i + 1), 0.04, Z(p)])];
+      const pts = [[X(0), Y(d.open), 0.04], ...past.map((p, i) => [X(i + 1), Y(p), 0.04])];
       grp.add(kit.line(pts, C.tx, 6, 0.08)); grp.add(kit.line(pts, C.tx, 2, 0.8));
     }
-    // the NOW gate
-    // (short uprights, not a full-height white frame: at a low camera the frame read as a giant white spike through the picture)
-    const gh = HU * 0.3;
-    const gate = [[X(k), 0, -WID / 2, X(k), 0, WID / 2], [X(k), 0, -WID / 2, X(k), gh, -WID / 2], [X(k), 0, WID / 2, X(k), gh, WID / 2]];
+    // the NOW gate: a vertical line through every price at this minute
+    const gate = [[X(k), -HGT / 2, 0, X(k), HGT / 2, 0], [X(k), -HGT / 2, 0, X(k), -HGT / 2, DU * 0.3], [X(k), HGT / 2, 0, X(k), HGT / 2, DU * 0.3]];
     grp.add(kit.lineSegs(gate, C.tx, 1.1, 0.26));
-    const now = kit.flare(C.tx, 0.5, 0.9); now.position.set(X(k), 0.05, Z(d.price)); grp.add(now);
+    const now = kit.flare(C.tx, 0.5, 0.9); now.position.set(X(k), Y(d.price), 0.05); grp.add(now);
     // ONE MEANING FOR HEIGHT (owner, 2026-12-13: "what's the width and the terrain bits for too?"). It used to carry three
     // things at once — branch height = share of futures, branch thickness = the SAME share again, terrain height = how many
     // futures pass that price. Three channels, one fact, and height meaning two different things depending where you looked.
@@ -104,8 +117,8 @@ function setup(L, H, api) {
     // three quarter-hours all pin the ceiling: without the ramp the surface (and everything lying on it) shot to full height in
     // one 15-minute step and fell back, which read as a white spike through the picture. It now rises out of the gate.
     const ref = dg ? Math.max(...dg.rows[Math.min(dg.rows.length - 1, 3)]) || dg.peak || 1 : 1;
-    const hOf = (v, i) => Math.min(1.15, (v / ref) ** 0.8) * HU * Math.min(1, i / RISE_T);
-    /** The height of the density surface at (future slot i, price p): what the tree, the gold line and the terrain all stand on. */
+    const hOf = (v, i) => Math.min(1.15, (v / ref) ** 0.8) * DU * Math.min(1, i / RISE_T);
+    /** How thick the cloud is at (future slot i, price p), in depth units: what the tree, the gold line and the terrain all stand on. */
     const crest = (i, p) => {
       if (!dg) return 0.05;
       const r = dg.rows[Math.min(dg.rows.length - 1, Math.max(0, i))], c = clamp((p - p0) / (p1 - p0) * (NZ - 1), 0, NZ - 1), j0 = Math.floor(c), f = c - j0;
@@ -118,11 +131,11 @@ function setup(L, H, api) {
     const trunks = [], bpts = [];                                     // bpts: each branch's world points, kept so a tap can be matched to a branch and the pick drawn over it
     for (const b of tree.branches) {
       const pts = [];
-      if (b.parent < 0) pts.push([X(k), 0.05, Z(d.price)]);
-      else if (Number.isFinite(b.yJoin)) { const v0 = clamp(b.yJoin, p0, p1); pts.push([X(k + 1 + b.s0), crest(b.s0, v0) + LIFT, Z(v0)]); }
+      if (b.parent < 0) pts.push([X(k), Y(d.price), 0.05]);
+      else if (Number.isFinite(b.yJoin)) { const v0 = clamp(b.yJoin, p0, p1); pts.push([X(k + 1 + b.s0), Y(v0), crest(b.s0, v0) + LIFT]); }
       for (let i = (pts.length && b.parent >= 0 ? b.s0 + 1 : b.s0); i <= b.s1; i++) {
         const v = b.y[i - b.s0];
-        if (Number.isFinite(v)) { const vc = clamp(v, p0, p1); pts.push([X(k + 1 + i), crest(i, vc) + LIFT, Z(vc)]); }
+        if (Number.isFinite(v)) { const vc = clamp(v, p0, p1); pts.push([X(k + 1 + i), Y(vc), crest(i, vc) + LIFT]); }
       }
       bpts.push(pts.length >= 2 ? pts : null);
       if (pts.length < 2) continue;
@@ -139,8 +152,8 @@ function setup(L, H, api) {
       const nx = dg.rows.length + 1, pos = new Float32Array(nx * NZ * 3), col = new Float32Array(nx * NZ * 3), cA = new THREE.Color(C.blue), cB = new THREE.Color(C.tx), c = new THREE.Color();
       for (let i = 0; i < nx; i++) for (let j = 0; j < NZ; j++) {
         const v = i === 0 ? 0 : dg.rows[i - 1][j], h = hOf(v, i), o = (i * NZ + j) * 3;
-        pos[o] = X(k + i); pos[o + 1] = h; pos[o + 2] = -WID / 2 + j / (NZ - 1) * WID;
-        const f = clamp(h / HU, 0, 1); c.copy(cA).multiplyScalar(0.25 + 0.55 * f).lerp(cB, f ** 3 * 0.6); col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b;
+        pos[o] = X(k + i); pos[o + 1] = -HGT / 2 + j / (NZ - 1) * HGT; pos[o + 2] = h;
+        const f = clamp(h / DU, 0, 1); c.copy(cA).multiplyScalar(0.25 + 0.55 * f).lerp(cB, f ** 3 * 0.6); col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b;
       }
       const idx = [];
       for (let i = 0; i < nx - 1; i++) for (let j = 0; j < NZ - 1; j++) { const a = i * NZ + j, b = a + NZ; idx.push(a, b, a + 1, b, b + 1, a + 1); }
@@ -157,17 +170,17 @@ function setup(L, H, api) {
     // the chosen line (phase 3): the most typical real path once the layers have leaned the cloud, riding over the ridge in gold; runners-up faint on the floor
     if (d.chosen?.pts?.length) {
       // it lies on the same surface: its height is how many futures pass where it goes, so a typical path rides the ridge and an outlier runs low
-      const pts = [[X(k), 0.12, Z(d.price)], ...d.chosen.pts.map((p, i) => [X(k + i + 1), crest(i, clamp(p, p0, p1)) + LIFT * 2, Z(clamp(p, p0, p1))])];
+      const pts = [[X(k), Y(d.price), 0.12], ...d.chosen.pts.map((p, i) => [X(k + i + 1), Y(clamp(p, p0, p1)), crest(i, clamp(p, p0, p1)) + LIFT * 2])];
       geo.chosenPts = pts;
       chLine = { glow: kit.line(pts, C.gold, 10, 0.2), core: kit.line(pts, C.gold, 2.6, 0.95), head: kit.flare(C.gold, 0.6, 0.9) };
       grp.add(chLine.glow, chLine.core, chLine.head);
       const rs = [];
-      for (const r of d.chosen.runners ?? []) { let prev = [X(k), 0.03, Z(d.price)]; r.pts.forEach((v, i) => { const q = [X(k + i + 1), 0.03, Z(clamp(v, p0, p1))]; rs.push([...prev, ...q]); prev = q; }); }
+      for (const r of d.chosen.runners ?? []) { let prev = [X(k), Y(d.price), 0.03]; r.pts.forEach((v, i) => { const q = [X(k + i + 1), Y(clamp(v, p0, p1)), 0.03]; rs.push([...prev, ...q]); prev = q; }); }
       if (rs.length) { runners = kit.lineSegs(rs, C.tx, 1, 0.05); grp.add(runners); }
     }
-    // the 5% and 95% rails along the floor
+    // the 5% and 95% edges, on the back plane where the price axis is
     for (const qi of [0, 4]) {
-      const pts = [[X(k), 0.03, Z(d.price)], ...(d.bands ?? []).map(b => [X(b.slot), 0.03, Z(b.q[qi])])];
+      const pts = [[X(k), Y(d.price), 0.03], ...(d.bands ?? []).map(b => [X(b.slot), Y(b.q[qi]), 0.03])];
       if (pts.length > 1) grp.add(kit.line(pts, C.gold, 1.6, 0.42));            // dimmer than the chosen line, which is the same gold
     }
   }
@@ -181,7 +194,7 @@ function setup(L, H, api) {
       if (st.sel === 'mv:prev' || st.sel === 'mv:next') { const l = S.list ?? KEYS, i = Math.max(0, l.indexOf(S.key)); st.sel = l[(i + (st.sel === 'mv:next' ? 1 : -1) + l.length) % l.length]; api.blip?.(780, 0.05); }
       // the camera buttons: a phone has no wheel, so zoom and the home pose are on the glass as well as under two fingers
       if (st.sel === 'mv:zin' || st.sel === 'mv:zout') { st.zoom = clamp((st.zoom ?? 1) * (st.sel === 'mv:zin' ? 1.25 : 0.8), 0.4, 3.5); st.sel = null; api.blip?.(700, 0.04); }
-      if (st.sel === 'mv:home') { Object.assign(st, { yaw: 0.35, pitch: -0.45, zoom: 1 }); st.sel = null; api.blip?.(620, 0.05); }
+      if (st.sel === 'mv:home') { Object.assign(st, { yaw: 0.95, pitch: -0.45, zoom: 1, pan: { x: 0, y: 0 } }); st.sel = null; api.blip?.(620, 0.05); }
       // WHY THIS FUTURE: tapping a branch asks the engine's own numbers why those past sessions are in the picture
       const bm = /^mv:b(\d+)$/.exec(String(st.sel ?? ''));
       if (bm) {
@@ -191,7 +204,7 @@ function setup(L, H, api) {
         S.why = explainBranch(geo.tree, geo.tree.branches[S.pick], S.d.paths, S.d.todayK, S.d.kernel, S.d.chosen?.date ?? null, S.d.price);
       // the ridge rises out of the NOW gate over 2.5 seconds
       const r = H.calm ? 1 : clamp((t - S.t0) / 2.5, 0, 1);
-      if (surf) { surf.scale.y = 0.02 + 0.98 * r; surf.material.opacity = 0.15 * r; }
+      if (surf) { surf.scale.z = 0.02 + 0.98 * r; surf.material.opacity = 0.15 * r; }
       const cr = H.calm ? 1 : clamp((t - S.t0 - 2.7) / 2, 0, 1);              // every world first, then the one line draws through them
       // threads is a Group of per-branch lines (the tree), so fade each child by its own base opacity
       // a picked bough stays lit and the rest of the tree steps back, so the one being explained is unmistakable
@@ -209,12 +222,18 @@ function setup(L, H, api) {
         chLine.glow.visible = chLine.core.visible = chLine.head.visible = cr > 0; chLine.head.position.set(...part[part.length - 1]);
         if (runners) runners.material.opacity = 0.05 * cr;
       }
-      // the valley is 14 units long, so a tall phone frame needs the camera further back or the day runs off the side (it did)
-      const aspect = g.W / Math.max(1, g.H), glide = H.calm ? 0 : Math.sin(t * 0.09) * 0.08;
-      const tall = aspect < 0.75;
-      if (tall !== S.posed) { S.posed = tall; st.yaw = tall ? 0.95 : 0.35; }     // portrait: the day runs away from you, so all 22 hours fit down the frame
-      const dist = tall ? 25 : aspect < 1 ? 26 : 17;
-      H.orbit(camera, { ...st, yaw: (st.yaw ?? 0.35) + glide }, { dist, elev: tall ? 0.42 : 0.5, target: [tall ? 0 : (geo ? X(geo.k) * 0.4 : 0), tall ? 0.9 : 0.6, 0] });
+      // The chart STANDS UP now, so the camera looks at it nearly level and only leans off-axis enough to show the depth.
+      // The distance is COMPUTED to fit the frame rather than guessed per shape: three hand-picked numbers kept clipping one
+      // phone or wasting half of a desktop. A tall frame cannot hold all 22 hours at a readable size, so it frames the part
+      // that is still to come and leaves the day so far to a sideways drag.
+      const aspect = g.W / Math.max(1, g.H), glide = H.calm ? 0 : Math.sin(t * 0.09) * 0.05;
+      const tall = aspect < 0.8, vt = Math.tan(20 * Math.PI / 180), ht = Math.max(0.08, vt * aspect);
+      // sideways and up-down are fitted separately, with their own margins: turning the chart off-axis adds the cloud's
+      // depth to its width, and the top and bottom need room for the NOW label and the clock
+      const kNow = geo ? geo.k : 0, half = (tall ? (SLOTS - kNow) / SLOTS : 1) * LEN / 2 + 0.8;
+      const dist = clamp(Math.max(half / ht * 1.15, (HGT / 2 + 0.8) / vt * 1.4), 10, 52);
+      const tx = tall && geo ? X((kNow + SLOTS) / 2) : 0;
+      H.orbit(camera, { ...st, yaw: (st.yaw ?? 0.95) + glide }, { dist, elev: 0.18, lo: -0.7, hi: 1.1, target: [tx, 0, DU * 0.35] });
     },
     overlay(ctx, g) {
       const d = S.d, C = g.C, F = g.compact ? 10 : 12; ctx.save(); ctx.textBaseline = 'middle';
@@ -226,8 +245,8 @@ function setup(L, H, api) {
       // the two channels, named: the picture has exactly two, and until today it had three carrying one fact between them.
       // On a phone that does not fit on one line, so it is two rather than cut off at the edge.
       const sub = g.compact
-        ? [`${d.library?.used ?? '?'} past sessions like today`, 'floor = time x price · high = crowded', 'how far, never which way']
-        : [`${d.library?.used ?? '?'} past London sessions like today · the floor is time across price · HEIGHT = how crowded that price is then · how far, never which way · being scored`];
+        ? [`${d.library?.used ?? '?'} past sessions like today`, 'time across · price up and down', 'toward you = how crowded · how far, never which way']
+        : [`${d.library?.used ?? '?'} past London sessions like today · time across, PRICE UP AND DOWN · how far it leans TOWARD YOU = how crowded that price is then · how far, never which way · being scored`];
       sub.forEach((t, i) => ctx.fillText(t, x0, y0 + F * (1.6 + i * 1.4)));
       if (d.chosen && !g.compact) { ctx.fillStyle = C.tx; ctx.fillText(`the gold line: the most typical past session once the layers lean it · ${(d.chosen.pUp * 100).toFixed(1)}% up (each layer at its tested rate) · ${d.chosen.date}${d.chosen.mirror ? ' mirrored' : ''}`, x0, y0 + F * 3); }
       // the controls, drawn on a PHONE as well as a desktop: the market was PREV/NEXT text hidden behind !compact, so a phone was stuck on one market
@@ -253,7 +272,7 @@ function setup(L, H, api) {
       if (Number.isFinite(ch)) ctx.fillText(`the most typical one ends ${fmtPrice(ch, d.price)}`, x0, nx + F * (cq?.length === 5 ? 5.9 : 1.7));
       // the KEY: four lines that say what each colour is, because nothing on the picture said
       const kx = x0, kRows = [[C.tx, 2.4, 'today so far'], [C.blue, 2.4, g.compact ? 'where it can still go · thicker = more of them' : 'where today can still go · THICKER = more futures take that branch'],
-        [C.gold, 2.4, g.compact ? 'the most typical one' : 'the most typical one of them'], [C.gold, 1.6, g.compact ? '5% and 95% edges' : 'the 5% and 95% edges, along the floor']];
+        [C.gold, 2.4, g.compact ? 'the most typical one' : 'the most typical one of them'], [C.gold, 1.6, g.compact ? '5% and 95% edges' : 'the 5% and 95% edges of the cloud']];
       const keyTop = g.H - (g.compact ? 92 : 112); let ky = keyTop;
       for (const [col, w, lab] of kRows) {
         ctx.strokeStyle = col; ctx.lineWidth = w; ctx.globalAlpha = 0.9;
@@ -263,18 +282,26 @@ function setup(L, H, api) {
       const words = riverWords(d, null); if (words && !g.compact) { ctx.fillStyle = C.tx; ctx.fillText(words.length > 150 ? words.slice(0, 147) + '…' : words, x0, g.H - 34); }
       if (geo) {
         ctx.textAlign = 'center'; ctx.fillStyle = C.tx2;
-        for (let h = 0; h <= 22; h += g.compact ? 6 : 2) { const p = H.toScreen([X(h * 4), 0, WID / 2 + 0.5], camera); if (p.vis) ctx.fillText(`${String(h).padStart(2, '0')}:00`, p.x, p.y); }
-        const n = H.toScreen([X(geo.k), geo.gh + 0.3, -WID / 2], camera); if (n.vis) { ctx.fillStyle = C.tx; ctx.fillText('NOW', n.x, n.y); }
-        // PRICE: the round levels are named at whichever end of the floor the frame is holding (on a phone the 22:00 end is off the side)
-        // the end NEAREST the camera, if the frame is holding it: on a phone the day recedes, so the near end is the one with room to read
-        const edge = (p, y, pad) => [[SLOTS + 0.35, 'left'], [-0.35, 'right']].map(([sl, al]) => ({ ...H.toScreen([X(sl), y, geo.Z(p)], camera), al }))
-          .filter(q => q.vis && q.x > (q.al === 'left' ? 4 : pad) && q.x < g.W - (q.al === 'left' ? pad : 4) && q.y > 8 && q.y < g.H - 8)
-          .sort((a, b) => a.z - b.z)[0] ?? null;
+        // the clock runs along the bottom edge and the prices up the side, where a chart puts them
+        for (let h = 0; h <= 22; h += g.compact ? 6 : 2) { const p = H.toScreen([X(h * 4), -HGT / 2 - 0.42, 0], camera); if (p.vis) axisLab(ctx, g, `${String(h).padStart(2, '0')}:00`, p.x, p.y, 'center', C.tx2); }
+        const n = H.toScreen([X(geo.k), HGT / 2 + 0.35, 0], camera); if (n.vis) axisLab(ctx, g, 'NOW', n.x, n.y, 'center', C.tx);
+        // PRICE: named at whichever end of the day the frame is holding, nearest first, skipping any that would overprint
+        // the nearer end of the day wins; if the label would fall off the side it is pulled back inside rather than dropped,
+        // because a price axis with nothing on it is worse than one sitting a few pixels in from the edge
+        const edge = (p, pad) => {
+          const q = [[SLOTS + 0.3, 'left'], [-0.3, 'right']].map(([sl, al]) => ({ ...H.toScreen([X(sl), geo.Y(p), 0], camera), al }))
+            .filter(z => z.z > -1 && z.z < 1 && z.y > 8 && z.y < g.H - 8).sort((a, b) => a.z - b.z)[0];   // in front of the camera and inside the frame top to bottom; sideways is handled by the clamp below
+          if (!q) return null;
+          const x = clamp(q.x, pad, g.W - pad);
+          return { ...q, x, al: x > g.W - pad - 1 ? 'right' : x < pad + 1 ? 'left' : q.al };
+        };
         const taken = [];
-        for (const v of geo.ticks ?? []) { const q = edge(v, 0, F * 5); if (q && !taken.some(u => Math.abs(u.y - q.y) < F * 1.3 && Math.abs(u.x - q.x) < F * 9)) { taken.push(q); ctx.globalAlpha = 0.65; ctx.fillStyle = C.tx2; ctx.textAlign = q.al; ctx.fillText(fmtPrice(v, d.price), q.x, q.y); } }
-        ctx.globalAlpha = 1;
         const b = d.bands?.at(-1);
-        if (b) for (const [q0, lab] of [[b.q[0], '5%'], [b.q[4], '95%']]) { const q = edge(q0, 0.25, F * 8); if (q) { ctx.fillStyle = C.gold; ctx.textAlign = q.al; ctx.fillText(`${lab} ${fmtPrice(q0, d.price)}`, q.x, q.y); } }
+        for (const [q0, lab, col] of [[b?.q?.[0], '5% ', C.gold], [b?.q?.[4], '95% ', C.gold], ...(geo.ticks ?? []).map(v => [v, '', C.tx2])]) {
+          if (!Number.isFinite(q0)) continue;
+          const q = edge(q0, F * (lab ? 8 : 5));
+          if (q && !taken.some(u => Math.abs(u.y - q.y) < F * 1.35)) { taken.push(q); axisLab(ctx, g, `${lab}${fmtPrice(q0, d.price)}`, q.x, q.y, q.al, col); }
+        }
         // every branch is tappable: a hit every few slots, so a tap anywhere along a bough finds it
         const bs = geo.bpts ?? [];
         for (let bi = 0; bi < bs.length; bi++) {
@@ -323,10 +350,10 @@ registerJarvisModule({
   id: ID, label: 'THE MULTIVERSE',
   views: [glView({
     id: ID, label: 'THE MULTIVERSE', env: { accent: 'blue2', chrome: 'clean', scan: false }, setup,
-    onEnter: api => { S.spin = api.st.spin; S.posed = null;
+    onEnter: api => { S.spin = api.st.spin;
       // the explain panel sits on the page's own background, so it follows the theme
       try { S.bg = api.win.getComputedStyle(api.doc.documentElement).getPropertyValue('--bg1').trim() || 'black'; } catch (e) { S.bg = 'black'; }
-      Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); S.builtFor = null; load(api); },
+      Object.assign(api.st, { yaw: 0.95, pitch: -0.45, zoom: 1, spin: false, pan: { x: 0, y: 0 } }); S.builtFor = null; load(api); },
     onLeave: api => { if (S.spin != null) api.st.spin = S.spin; S.spin = null; },
   })],
   async render(pane, api) {
