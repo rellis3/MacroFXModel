@@ -677,3 +677,12 @@ original list that remains unmeasured.
 **What ships:** the book as the impact map §1's claim A supports — what each
 release does to each instrument, in size, with `n` — and nothing that implies
 direction. The conditional grid stays out of the UI.
+
+---
+
+## Follow-up: the release book (2026-12-14, `release-book`)
+
+The first-30-minute direction after a beat vs a miss, per FF series (high, medium and low impact) x 34 M1 markets, with BH q 0.10,
+both halves and a shifted-time placebo: VALIDATED in sample as a description of the reaction (266 of 2,207 tested cells; placebo 0).
+It uses the repaired FF clocks of `surprise-size-pooled`, so the families this book dropped for clock faults (e.g. CA CPI) are in it.
+Not an entry. `forge/RELEASE_BOOK_PREREG.md`, `analysis/output/release-book/RESULTS.md`, engine file `release_book.json`.

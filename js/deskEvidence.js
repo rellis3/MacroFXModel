@@ -23,6 +23,13 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'release-book', domain: 'events', verdict: 'validated', date: '2026-12-14', doc: 'forge/RELEASE_BOOK_PREREG.md', also: ['analysis/output/release-book/RESULTS.md'],
+    claim: 'Per ForexFactory release series (high, medium and low impact, 8 economies) and per relevant M1 market, a beat and a miss send the first 30 minutes (from the last close before the print) consistent and opposite ways: 8+ prints a side, Fisher p surviving BH q 0.10 across every tested cell, same sign 2016-20 and 2021-25; 2016-01 to 2025-04',
+    result: 'VALIDATED in sample: 266 of 2,207 tested cells state a direction (70 series, about 55 distinct release groups, 33 markets); shifted-time placebo 0 stated in each of 5 replicates (~2,200 cells each, raw p<0.05 3.2-4.7%); planted 75/25 positive control found in 1,230 of 1,231 cells with 40+ a side. High impact 185 of 372 tested stated, medium 17 of 331, low 64 of 1,504 (13 low-impact stated cells share their minute with a high-impact print). Examples: CA CPI m/m on USDCAD, misses 37 up / 7 down, beats 14 / 25 (q 0.0005); US CPI m/m on NQ, misses 30 up / 0 down (q 2e-7). 1,941 tested cells (88%) have no consistent direction. Size: median 30-min move vs an ordinary half hour 2.0x high, 1.23x medium, 1.12x low.',
+    use: 'The release book (analysis/output/release-book/release_book.json) may describe, for stated cells only, how the market moved in the first 30 minutes after past beats and misses, with n and both halves. It describes the reaction to the print, measured from before it: not an entry, not a forecast (entry at +15 min is post-release-momentum-pooled, NULL). Every other cell is size only.',
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'EURGBP', 'EURJPY', 'EURAUD', 'EURNZD', 'EURCAD', 'EURCHF', 'GBPJPY', 'GBPAUD', 'GBPNZD', 'GBPCAD', 'GBPCHF', 'AUDJPY', 'NZDJPY', 'CADJPY', 'CHFJPY', 'AUDNZD', 'AUDCAD', 'AUDCHF', 'NZDCAD', 'CADCHF', 'GOLD', 'NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'],
+  },
+  {
     id: 'stock-yield-sign-persistence-events', domain: 'macro', verdict: 'validated', date: '2026-12-14', doc: 'forge/STOCK_YIELD_SIGN_PERSISTENCE_PREREG.md', also: ['analysis/output/stock-yield-sign-persistence/RESULTS.md', 'education/intake/informational/marilee-cordova/2026-12-13-rates-up-stocks-up-growth-not-inflation.md'],
     claim: 'On a CPI or Fed day, the sign of the 20-day stock/2y-yield correlation going in, times the sign of the day\'s 2y move, calls the index\'s day direction better than chance and better than the slow (252-day) sign',
     result: 'Nasdaq 2007-2025, 298 CPI + Fed days: 61.1% [55.7, 66.4] vs 53.7% for the 252-day sign, +7.4 pts [+2.3, +12.4]; CPI 64.6%, Fed 55.8%. S&P 2018-2025 (121 days) 65.3% vs 57.0%, difference CI spans 0. Control (post-hoc, describes only): on ordinary days the rule hits 58.6% with either sign, so the event-day hit rate is not special; what differs is that the slow sign does worse on CPI/Fed days.',
@@ -6906,6 +6913,7 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'release-book': { n: '~55 distinct release groups (70 series) behind 266 stated cells; 2,207 tested cells, 1,123 with 40+ prints a side', note: 'gate: >=10 stated and >=5x placebo (placebo 0/5); per-cell MDE 0.85 / 0.54 / 0.38 / 0.24 up-share difference at 8 / 20 / 40 / 100 a side (alpha 0.01)' },
   'stock-yield-sign-persistence': { n: '335 non-overlapping 20-day block pairs (Nasdaq), 123 (S&P)', note: 'gate: excess >= +0.10 with CI above 0; SE about 0.03-0.05' },
   'stock-yield-sign-persistence-events': { n: '298 CPI + Fed days (Nasdaq 2007-2025), 121 (S&P 2018-2025)', note: 'gate: hit rate CI above 50% and beats the 252-day sign; SE about 0.028' },
   'macro-input-horizon-map-confirm-F5-h3': { n: '1,566 days 2005-07 to 2015-12, 20-day blocks', note: 'MDE 0.08 vs observed +0.085 (CI excludes 0)' },
