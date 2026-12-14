@@ -155,8 +155,11 @@ None.
 
 ## Amendments
 
-(none yet)
+### A1 — 2026-12-14 — POST-HOC (results seen)
+Describes only. The header says 33 instruments; the relevance list in §3 holds 34 (27 FX + GOLD, NQ, SPX500, US30, US2000, DE30,
+UK100). The list ran unchanged; the count in the header was a typo.
 
-## RESULTS
+## RESULTS — run 2026-12-14
 
-(not run)
+VALIDATED (in sample; a description of the reaction, not an entry). 266 of 2,207 tested cells stated a direction; placebo 0 in
+each of 5 replicates; positive control 1,230 / 1,231. Full write-up: `analysis/output/release-book/RESULTS.md`.
