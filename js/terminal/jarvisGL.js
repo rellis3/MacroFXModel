@@ -78,17 +78,7 @@ function host(api) {
   H.orbit = (camera, st, opts = {}) => {
     const o = hudOrbit(st, opts), tg = opts.target ?? ORIGIN, p = orbitPos(o.yaw + (opts.yawAdd ?? 0), o.pitch, o.dist, tg);
     camera.position.set(p[0], p[1], p[2]); camera.lookAt(tg[0], tg[1], tg[2]);
-    // PAN (st.pan, in screen pixels). An orbit alone is pinned to one pivot, so the far end of a wide scene can never be
-    // brought into the frame however you turn or zoom (owner, 2026-12-13, on THE MULTIVERSE). This slides the camera AND
-    // what it is looking at along the camera's own right and up, which is what "drag the picture about" means.
-    const pan = st?.pan;
-    if (pan && (pan.x || pan.y)) {
-      camera.updateMatrixWorld();
-      const e = camera.matrixWorld.elements, s = o.dist * 0.0017, dx = -pan.x * s, dy = pan.y * s;
-      const ox = e[0] * dx + e[4] * dy, oy = e[1] * dx + e[5] * dy, oz = e[2] * dx + e[6] * dy;
-      camera.position.set(p[0] + ox, p[1] + oy, p[2] + oz); camera.lookAt(tg[0] + ox, tg[1] + oy, tg[2] + oz);
-    }
-    return o;
+    return o;                                   // the PAN is applied centrally in draw(), for every view, not only the ones that orbit
   };
   H.kit = makeKit(LIB, H);
   // a watchdog hides the layer when no hologram view drew for a moment (view switched, show moved on, Jarvis docked or closed)
@@ -169,6 +159,29 @@ function makeKit(L, H) {
   return kit;
 }
 
+/**
+ * PAN: slide the picture about (st.pan, in screen pixels), applied after the view has placed its own camera.
+ *
+ * An orbit has ONE pivot, so turning and zooming can never bring the far end of a wide picture into the frame; the owner
+ * hit this on THE MULTIVERSE and then, 2026-12-14, on the OI positioning lines and the rest: "they are all locked to spin
+ * around a point, but that means you can't move to see the full chart". It is applied HERE rather than in H.orbit because
+ * only 10 of the 24 hologram views orbit — the other 14 place their camera themselves, and a fix in H.orbit missed every
+ * one of them.
+ *
+ * A pan is a translation with no rotation: the camera slides along its own right and up and keeps looking the same way.
+ * The scale makes one pixel of drag move the picture one pixel, for something as far off as the scene's middle (taken as
+ * the camera's own distance from the origin, which every one of these scenes is built around).
+ */
+export function applyPan(camera, pan, viewH) {
+  if (!camera || !pan || (!pan.x && !pan.y)) return;
+  camera.updateMatrixWorld();
+  const d = camera.position.length() || 10;
+  const s = 2 * d * Math.tan((camera.fov ?? 40) * Math.PI / 360) / Math.max(1, viewH || 720);
+  const e = camera.matrixWorld.elements, dx = -pan.x * s, dy = pan.y * s;
+  camera.position.set(camera.position.x + e[0] * dx + e[4] * dy, camera.position.y + e[1] * dx + e[5] * dy, camera.position.z + e[2] * dx + e[6] * dy);
+  camera.updateMatrixWorld();
+}
+
 const INST = new Map();       // view id -> { inst, composer, bloom, after } | { err } | { busy: Promise }
 const BUILD = new Map();      // view id -> its builder, so the SHOW can warm a view before it cuts to it
 function warm(id, build, api) { const e = { busy: build(api).then(x => INST.set(id, x)).catch(err => INST.set(id, { err: String(err?.message ?? err) })) }; INST.set(id, e); return e; }
@@ -226,7 +239,11 @@ export function glView(spec) {
     const op = Math.round(g.fade * 100) / 100; if (H.op !== op) { H.op = op; H.canvas.style.opacity = String(op); }      // a style write only when it changes (not every frame)
     const k = Math.min(1, (performance.now() - e.enterT) / (H.calm ? 350 : 900)), b0 = e.inst.bloom?.strength ?? 1.15;
     e.bloom.strength = k < 1 && !H.calm ? b0 * (1 + 1.6 * (1 - k) * (1 - k)) : b0;          // the hologram 'prints' in with an over-bright flash that settles
-    try { H.kit.tick(g.t); e.inst.update?.(g.t, Math.min(0.05, g.dt || 0.016), api, g); e.composer.render(); } catch (err) { INST.set(id, { err: `The hologram stopped: ${err?.message ?? err}` }); return; }
+    try {
+      H.kit.tick(g.t); e.inst.update?.(g.t, Math.min(0.05, g.dt || 0.016), api, g);
+      applyPan(e.inst.camera, api.st?.pan, H.H);   // AFTER the view has placed its camera, so it reaches all of them
+      e.composer.render();
+    } catch (err) { INST.set(id, { err: `The hologram stopped: ${err?.message ?? err}` }); return; }
     try { e.inst.overlay?.(ctx, g, api, H); } catch (err) { /* labels must never stop the frame */ }
     if (k < 1) reveal(ctx, g, k, H.calm);
   }

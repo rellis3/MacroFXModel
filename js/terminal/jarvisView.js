@@ -398,7 +398,7 @@ export async function openJarvis(win = window, opts = {}) {
   $('view').innerHTML = [['globe', 'GLOBE'], ['candles', 'BOARD'], ['bubbles', 'BUBBLES'], ['skyline', 'SKYLINE'], ['orbit', 'ORBIT']].map(([id, l]) => `<button type="button" data-v="${id}" aria-pressed="${id === st.view}">${l}</button>`).join(' ');
   $('win').onclick = e => { const b = e.target.closest('button[data-w]'); if (b) { blip(520, 0.05); load(+b.dataset.w, st.idx >= 0 ? st.dates[st.idx] : null); } };
   const switchView = (v, auto = false) => {
-    if (st.view !== v) { try { extraViews[st.view]?.onLeave?.(xapi); } catch (e) { /* a view must never break the HUD */ } }
+    if (st.view !== v) { try { extraViews[st.view]?.onLeave?.(xapi); } catch (e) { /* a view must never break the HUD */ } st.pan = { x: 0, y: 0 }; }   // a pan belongs to the picture it was made on: the next one opens centred
     st.view = v; if (!auto) { lsPut({ view: v }); if (extraViews[v]?.gl) st.recent = [v, ...st.recent.filter(x => x !== v)].slice(0, 5); const g = groupOf(v); if (g) lsPut({ styles: { ...(lsGet().styles ?? {}), [g]: v } }); }      // the GL views the owner visited, newest first (ATTRACT cycles them); the STYLE picked per group is remembered
     root.classList.toggle('jv-glon', !!extraViews[v]?.gl); st.headKey = ''; st.focusI = -1;
     setCamAll(); renderNav(); for (const x of $('view').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.v === v)); if (!auto) { blip(720, 0.06); announce(labelOf('view', v) ?? v); } };
@@ -722,6 +722,7 @@ ${sm.procs.length ? `<h3 style="margin-top:12px">WHAT IS RUNNING · ${n(sm.conta
   // Without it an orbit is pinned to one pivot and the end of a wide picture can never be reached (owner, 2026-12-13).
   const panBy = (dx, dy) => { if (st.view === 'globe') return; st.pan ??= { x: 0, y: 0 }; st.pan.x += dx; st.pan.y += dy; };
   cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('dblclick', e => { e.preventDefault(); st.pan = { x: 0, y: 0 }; blip(620, 0.05); });   // double-click or double-tap recentres any hologram
   cv.addEventListener('pointerdown', e => {
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (ptrs.size === 2) { st.drag = null; st.pinch = spread(); st.panAt = mid(); }   // the second finger ends the turn and starts the pinch
