@@ -38,6 +38,8 @@ button{font:inherit;color:inherit}
 .turn .dots{display:flex;gap:5px;align-items:center}
 .turn .dots i{width:6px;height:6px;border-radius:50%;background:var(--rule);cursor:pointer}
 .turn .dots i.on{background:var(--accent);width:16px;border-radius:3px}
+.turn .rd{position:absolute;right:14px;font:600 10px/1.2 var(--sans);letter-spacing:.06em;color:var(--muted,#888);text-decoration:none;text-align:right}.turn .rd b{color:var(--accent)}
+@media (max-width:620px){.turn .rd .wk{display:none}}
 @media (max-width:620px){.turn .dots{display:none}}
 /* the book: one page at a time; a turn folds the page over its left edge like a leaf */
 .book{position:fixed;left:0;right:0;top:calc(var(--barH) + var(--tapeH));bottom:var(--turnH);perspective:2200px;overflow:hidden}
@@ -283,6 +285,7 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
   <button id="prev" type="button" aria-label="Previous page">‹</button>
   <span id="count">1 / 1</span><span class="dots" id="dots"></span>
   <button id="next" type="button" aria-label="Next page">›</button>
+  <a class="rd" id="readers" href="?editor=1" hidden></a>
 </footer>
 <div class="tip" id="tip" role="tooltip"></div>
 <script>
@@ -1014,6 +1017,13 @@ async function open(id) {
     open(want && INDEX.some(x => x.id === want) ? want : INDEX[0].id);
   } catch (err) { fail(`The letter could not be loaded (${err.message}).`); }
 })();
+// OWNER'S READER COUNT in the footer (owner 2026-12-14: "add to the main page in the footer"). Main app only: the friends site sets LETTER_API and has no such route;
+// the route is owner-only, so anyone else gets a 403 and sees nothing. Links to the Editor view, which has the day-by-day list.
+if (!window.LETTER_API) fetch('/api/helix/letter/visitors', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j?.ok) return; const el = document.getElementById('readers'); const t = j.today || {};
+  el.innerHTML = `Readers today <b>${+t.readers || 0}</b><span class="wk"> · 7 days ${+j.sum7 || 0}</span>`;
+  el.title = `${+t.opens || 0} opens today. Different visitors on the friends site; a phone and a laptop count as two. Click for the Editor view and the day-by-day list.`; el.hidden = false;
+}).catch(() => {});
 })();
 </script>
 </body>
