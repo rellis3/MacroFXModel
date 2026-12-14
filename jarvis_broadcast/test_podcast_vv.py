@@ -161,3 +161,12 @@ def test_render_goes_on_when_the_music_check_cannot_run(tmp_path, monkeypatch):
     monkeypatch.setattr(vv, '_modal', run)
     vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: None)
     assert len(calls['voice']) == 1
+
+
+def test_clean_says_helix_as_a_word():
+    # owner 2026-12-14: VibeVoice read the dotted / capital name as letters; it gets the plain word, sentence stops kept
+    assert vv.clean("Welcome to H.E.L.I.X. It's Monday") == "Welcome to Helix. It's Monday"
+    assert vv.clean('That is the H.E.L.I.X. podcast') == 'That is the Helix podcast'
+    assert vv.clean('this is H.E.L.I.X., the weekly') == 'this is Helix, the weekly'
+    assert vv.clean('This is HELIX The Weekly') == 'This is Helix The Weekly'
+    assert vv.parts([{'speaker': 'SOPHIE', 'chapter': 'x', 'text': 'Thanks for listening to H.E.L.I.X.'}])[0]['script'].endswith('listening to Helix.')

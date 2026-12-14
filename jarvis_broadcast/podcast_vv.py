@@ -68,6 +68,11 @@ def describe(chapters, n=5) -> str:
 def clean(text: str) -> str:
     """Plain speech text for VibeVoice: one line, straight quotes."""
     t = str(text or '').replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"')
+    # The show's name as one word (owner 2026-12-14): VibeVoice read "H.E.L.I.X." and "HELIX" as letters or garble ("H-E-L-X",
+    # "HER's Ix", "HLIX"); a test voicing of plain "Helix" came back right 6 of 6 in both voices.
+    # The last dot stays as a full stop only before a capital or the end ("Welcome to H.E.L.I.X. It's" / "the H.E.L.I.X. podcast").
+    t = re.sub(r'\bH\.E\.L\.I\.X(\.?)(?=(\s*)(.?))', lambda m: 'Helix' + ('.' if m.group(1) and (not m.group(3) or m.group(3).isupper()) else ''), t)
+    t = re.sub(r'\bHELIX\b', 'Helix', t)
     return ' '.join(t.split())
 
 
