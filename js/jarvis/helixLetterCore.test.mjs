@@ -140,6 +140,10 @@ console.log('helixLetterCore: ok');
   assert.deepEqual(b.rows[0].lines, ['The forecast is 10K.']);
   assert.equal(b.rows[0].cases[0].up, 4); assert.equal(b.rows[0].when, 'Fri 13:30'); assert.equal(b.caveat, cav);
   assert.equal(scenariosBlock(null), null);
+  assert.equal(b.rows[1].story.title, 'The thermostat', 'a central bank gets the thermostat story');
+  assert.ok(b.rows[0].story.text.length > 80); assert.equal(b.rows[0].chart, null, 'no pictures without a direction');
+  const withChart = scenariosBlock({ caveat: cav, rows: [{ kind: 'data', ccy: 'USD', event: 'CPI m/m', family: 'CPI', lines: ['x.'], cases: [], direction: { unit: '%', label: 'EUR/USD', from: '2024-06-12', paths: { hot: [{ t: 0, med: 0 }], cold: [] }, points: [{ d: '2025-01-01', s: 0.1, m30: -0.2 }], recent: [{ d: '2025-01-01', side: 'hot', m30: -0.2, m240: -0.1 }] } }] });
+  assert.equal(withChart.rows[0].story.title, 'Marbles in the playground'); assert.equal(withChart.rows[0].chart.points.length, 1); assert.equal(withChart.rows[0].chart.recent[0].side, 'hot');
 }
 { // the release special issue (owner 2026-12-13): id from the release key, ordered between the morning and the evening, the video carried, the history on its own page
   const { buildSpecialEdition, specialId, editionKey, validEdition, indexEntry } = await import('./helixLetterCore.js');

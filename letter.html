@@ -14,7 +14,7 @@
 <style>
 :root{
   /* DESK TERMINAL (owner 2026-12-11: "funnier with desk terminal style look"): a dark screen, amber for the paper's own marks, blue up and orange down (safe for colour-blind readers) */
-  --paper:#0b0e12;--paper2:#07090c;--ink:#e6edf3;--ink2:#9aa7b4;--ink3:#66727f;--rule:#243040;--accent:#ffb000;--gold:#e0a82e;--up:#4cb3ff;--dn:#ff8a3d;--ok:#3ddc84;--card:#11161d;
+  --paper:#0b0e12;--paper2:#07090c;--ink:#e6edf3;--ink2:#9aa7b4;--ink3:#66727f;--rule:#243040;--accent:#ffb000;--gold:#e0a82e;--up:#4cb3ff;--dn:#ff8a3d;--beat:#3a9eea;--miss:#e2701f;--ok:#3ddc84;--card:#11161d;
   --serif:'Inter','Segoe UI','Helvetica Neue',Helvetica,Arial,system-ui,sans-serif;
   --display:'JetBrains Mono','IBM Plex Mono',ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace;
   --sans:'JetBrains Mono','IBM Plex Mono',ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace;
@@ -248,7 +248,8 @@ html.still .boot div{opacity:1}
 .lvrow{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}.lvrow:last-child{border:0}.lvname b{display:block;font:700 14px var(--sans);color:var(--ink)}.lvname span{font:11.5px var(--mono);color:var(--ink2)}
 .lvsvg{width:100%;height:auto;overflow:visible}.lvsvg text{font:10.5px var(--mono);fill:var(--ink2)}.lvsvg .pxl{fill:var(--accent);font-weight:700}.lvkey{display:flex;flex-wrap:wrap;gap:14px;font:11px var(--mono);color:var(--ink2);margin-top:8px}.lvkey i{display:inline-block;width:18px;height:8px;margin-right:5px;vertical-align:middle;border-radius:2px}
 .cod svg{width:100%;height:auto}.cod svg text{font:11px var(--mono);fill:var(--ink2)}.cod .cap{font:15px/1.55 var(--sans);color:var(--ink);margin:10px 0 0}
-.sccases{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}.sccases .kicker{display:block;font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}.scbar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden;margin:4px 0 2px}.scbar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.scstory{border-left:3px solid var(--accent);padding:6px 12px;margin:8px 0;background:rgba(255,176,0,.05)}.scstory p{margin:4px 0}.scfig{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0}.scfig svg{width:100%;height:auto;overflow:visible}.scfig text{font:10px var(--mono);fill:var(--ink2)}.sclegend{font:11px var(--mono);color:var(--ink2);display:flex;gap:14px;margin:4px 0}.sclegend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}.screc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.screc span{font:11px var(--mono);color:var(--ink2);border:1px solid var(--rule);border-radius:4px;padding:2px 6px}@media(max-width:760px){.scfig{grid-template-columns:1fr}}
+.sccases{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}.sccases .kicker,.scstory .kicker,.scfig .kicker,.card>.kicker{display:block;font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}.scbar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden;margin:4px 0 2px}.scbar i{display:block;height:100%;background:var(--accent);border-radius:4px}
 .posrow,.optrow{display:grid;grid-template-columns:150px 1fr 230px;gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule);font:12px var(--mono);color:var(--ink2)}.posrow b,.optrow b{font:600 13.5px var(--sans);color:var(--ink)}.posrow svg,.optrow svg{width:100%;height:22px;overflow:visible}
 .graded{margin-top:12px;font:12px/1.6 var(--mono);color:var(--ink2)}.graded b{color:var(--ink)}.graded .y{color:var(--ok)}.graded .n{color:var(--dn)}
 .disc1{text-align:center;font:10.5px var(--mono);color:var(--ink3);margin-top:2px;letter-spacing:.04em}
@@ -257,7 +258,7 @@ html.still .boot div{opacity:1}
 html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{
-  :root{--paper:#fff;--paper2:#fff;--card:#fff;--ink:#111;--ink2:#444;--ink3:#777;--rule:#ccc;--accent:#8a5a00;--ok:#1d7a44}
+  :root{--paper:#fff;--paper2:#fff;--card:#fff;--ink:#111;--ink2:#444;--ink3:#777;--rule:#ccc;--accent:#8a5a00;--ok:#1d7a44;--beat:#1f6fb5;--miss:#b5530f}
   html,body{overflow:visible;height:auto;background:#fff}
   .tape,.boot{display:none!important}
   .bar,.turn,.toc,.tip,.yt .play,.tape{display:none!important}
@@ -631,8 +632,48 @@ function buildPages(e) {
   }
 
   // ABOVE OR BELOW (owner 2026-12-13): the release scenarios (js/core/releaseScenarios.js), the same rows the Week Ahead programme reads. History with its count, never a call.
+  // the release pictures (owner 2026-12-14): the path after beats and misses (median line, middle half of past releases shaded), and every past print as a point
+  const PT = ['−30m', 'print', '1m', '5m', '15m', '30m', '1h', '2h', '4h'];
+  const scPath = ch => {
+    const W = 600, H = 210, L = 46, R = 92, T = 12, B = 26, sides = [['hot', 'var(--beat)', 'after a beat'], ['cold', 'var(--miss)', 'after a miss']];
+    const all = sides.flatMap(([k]) => (ch.paths[k] ?? []).flatMap(p => [p.lo, p.hi, p.med])).filter(Number.isFinite); if (!all.length) return '';
+    const lo = Math.min(0, ...all), hi = Math.max(0, ...all), pad = (hi - lo) * 0.08 || 0.05, y = v => T + (hi + pad - v) / (hi - lo + 2 * pad) * (H - T - B), x = i => L + i / (PT.length - 1) * (W - L - R);
+    const u = ch.unit === 'bp' ? ' bp' : '%', fmt = v => `${v > 0 ? '+' : ''}${(+v).toFixed(2)}${u}`;
+    let g = `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--rule)"/><line x1="${x(1)}" x2="${x(1)}" y1="${T}" y2="${H - B}" stroke="var(--ink3)" stroke-dasharray="3 3"/>`;
+    g += PT.map((t, i) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${t}</text>`).join('') + `<text x="${L - 6}" y="${y(hi) + 4}" text-anchor="end">${fmt(hi)}</text><text x="${L - 6}" y="${y(lo) + 4}" text-anchor="end">${fmt(lo)}</text>`;
+    const ends = [];
+    for (const [k, col, name] of sides) {
+      const P = (ch.paths[k] ?? []).map((p, i) => ({ ...p, i })).filter(p => Number.isFinite(p.med)); if (P.length < 2) continue;
+      const band = P.filter(p => Number.isFinite(p.lo) && Number.isFinite(p.hi));
+      if (band.length > 1) g += `<polygon points="${[...band.map(p => `${x(p.i)},${y(p.hi)}`), ...band.slice().reverse().map(p => `${x(p.i)},${y(p.lo)}`)].join(' ')}" fill="${col}" opacity=".14"/>`;
+      g += `<polyline points="${P.map(p => `${x(p.i)},${y(p.med)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+      g += P.map(p => `<circle cx="${x(p.i)}" cy="${y(p.med)}" r="7" fill="transparent"><title>${name}, ${PT[p.i]}: median ${fmt(p.med)}${Number.isFinite(p.lo) ? ` (middle half ${fmt(p.lo)} to ${fmt(p.hi)})` : ''}</title></circle>`).join('');
+      const last = P.at(-1); ends.push({ yv: y(last.med), col, name });
+    }
+    ends.sort((a, b) => a.yv - b.yv); if (ends.length === 2 && ends[1].yv - ends[0].yv < 14) { ends[0].yv -= 7; ends[1].yv += 7; }
+    g += ends.map(e => `<circle cx="${W - R + 8}" cy="${e.yv}" r="4" fill="${e.col}"/><text x="${W - R + 16}" y="${e.yv + 3.5}">${e.name}</text>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Median path of ${esc(ch.label)} after beats and misses">${g}</svg>`;
+  };
+  const scScatter = ch => {
+    const pts = (ch.points ?? []).filter(p => Number.isFinite(p.s) && Number.isFinite(p.m30)); if (pts.length < 4) return '';
+    const W = 600, H = 210, L = 46, R = 16, T = 12, B = 26, sx = pts.map(p => p.s), sy = pts.map(p => p.m30);
+    const xa = Math.max(...sx.map(Math.abs)) * 1.1 || 1, ya = Math.max(...sy.map(Math.abs)) * 1.1 || 0.1, x = v => L + (v + xa) / (2 * xa) * (W - L - R), y = v => T + (ya - v) / (2 * ya) * (H - T - B);
+    const u = ch.unit === 'bp' ? ' bp' : '%';
+    let g = `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--rule)"/><line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${H - B}" stroke="var(--rule)"/>`;
+    g += `<text x="${W - R}" y="${H - 8}" text-anchor="end">above forecast →</text><text x="${L}" y="${H - 8}">← below forecast</text><text x="${L - 6}" y="${T + 8}" text-anchor="end">+${ya.toFixed(2)}${u}</text><text x="${L - 6}" y="${H - B}" text-anchor="end">−${ya.toFixed(2)}${u}</text>`;
+    g += pts.map(p => `<circle cx="${x(p.s)}" cy="${y(p.m30)}" r="4.5" fill="${p.s > 0 ? 'var(--beat)' : 'var(--miss)'}" stroke="var(--paper)" stroke-width="2"><title>${esc(p.d)}: surprise ${p.s > 0 ? '+' : ''}${p.s}, first 30 min ${p.m30 > 0 ? '+' : ''}${p.m30}${u}</title></circle>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Each past print: surprise against the 30-minute move in ${esc(ch.label)}">${g}</svg>`;
+  };
+  const scFigs = x => {
+    const ch = x.chart; if (!ch) return '';
+    const u = ch.unit === 'bp' ? ' bp' : '%', mv = v => (Number.isFinite(v) ? `${v > 0 ? '+' : ''}${(+v).toFixed(2)}${u}` : '–');
+    return `<div class="sclegend"><span><i style="background:var(--beat)"></i>after a beat</span><span><i style="background:var(--miss)"></i>after a miss</span><span>${esc(ch.label)}, from ${esc(String(ch.from ?? '').slice(0, 7))}</span></div>`
+      + `<div class="scfig"><div><span class="kicker">The usual path, 30 min before to 4 h after</span>${scPath(ch)}</div><div><span class="kicker">Every past print: surprise against the first 30 min</span>${scScatter(ch)}</div></div>`
+      + (ch.recent?.length ? `<span class="kicker">The last ${ch.recent.length}, as they came</span><div class="screc">${ch.recent.map(r => `<span>${esc(r.d)} · ${r.side === 'hot' ? 'beat' : 'miss'} · 30m ${mv(r.m30)} · 4h ${mv(r.m240)}</span>`).join('')}</div>` : '');
+  };
+  const scStory = x => (x.story?.text ? `<div class="scstory"><span class="kicker">In plain English · ${esc(x.story.title)}</span><p>${esc(x.story.text)}</p></div>` : '');
   const scSplit = c => { const n = c.up + c.down || 1, u = Math.round(c.up / n * 100); return `<div class="scbar" title="${c.up} up, ${c.down} down"><i style="width:${u}%"></i></div><span class="small">${c.up} up · ${c.down} down · of ${c.n}</span>`; };
-  const scCard = x => `<div class="card"><b>${x.when ? `${esc(x.when)} · ` : ''}${esc(x.ccy ?? '')} ${esc(x.event)}</b>${x.lines.map(l => `<p>${esc(l)}</p>`).join('')}${x.cases.length ? `<div class="sccases">${x.cases.map(c => `<div><span class="kicker">${c.case === 'hot' ? 'After a beat' : 'After a miss'}${x.market ? ` · ${esc(x.market)}, first 30 min` : ''}</span>${scSplit(c)}<p>${esc(c.text)}</p></div>`).join('')}</div>` : ''}</div>`;
+  const scCard = x => `<div class="card"><b>${x.when ? `${esc(x.when)} · ` : ''}${esc(x.ccy ?? '')} ${esc(x.event)}</b>${x.lines.map(l => `<p>${esc(l)}</p>`).join('')}${scStory(x)}${x.cases.length ? `<div class="sccases">${x.cases.map(c => `<div><span class="kicker">${c.case === 'hot' ? 'After a beat' : 'After a miss'}${x.market ? ` · ${esc(x.market)}, first 30 min` : ''}</span>${scSplit(c)}<p>${esc(c.text)}</p></div>`).join('')}</div>` : ''}${scFigs(x)}</div>`;
   if (scD.length) add('scen', 'Above or Below', `<div class="sheet">${head('Above or Below', 'If it comes in above or below', 'For each big release: how often it has beaten the forecast, how big its first half hour usually is, and which way its main market went in the first 30 minutes after a beat and after a miss. Counted from our stored releases.')}<div class="grow">${scD.map(scCard).join('')}</div><p class="small"><b>${esc(e.scenarios.caveat)}</b> A beat or a miss is the print against the consensus forecast; jobs reports are read as stronger or weaker than forecast.</p>${fol('scen')}</div>`, false);
   if (scC.length) add('scencb', 'The Central Banks', `<div class="sheet">${head('The Central Banks', 'What is expected, and how often they deliver', 'Each decision this week: the consensus, what markets price, how often the bank has matched the consensus on our records, and how big the first half hour after its decisions usually is.')}<div class="grow">${scC.map(scCard).join('')}</div>${fol('scencb')}</div>`, false);
 

@@ -46,8 +46,16 @@ export function firstHalfHour(relRows, family, id, { minSide = MIN_SIDE } = {}) 
   const hot = side(1), cold = side(-1);
   if (hot.n < minSide || cold.n < minSide) return null;
   const ts = rows.map(x => String(x.t ?? '').slice(0, 10)).filter(Boolean).sort();
-  return { family, id, label: id === 'dx' ? 'the dollar index' : MARKET_LABEL[id] ?? id, unit: ['sofr', 'eur', 'spr'].includes(id) ? 'bp' : '%', from: ts[0] ?? null, to: ts.at(-1) ?? null, hot, cold };
+  // the pictures (owner 2026-12-14: "add more graphics"): the path from 30 minutes before to 4 hours after (median and the middle half of past releases, per side),
+  // every past print as a point (surprise against the 30-minute move), and the most recent releases as they came, not picked
+  const q = (a, p) => { const v = a.filter(fin).sort((x, y) => x - y); if (!v.length) return null; const i = (v.length - 1) * p, lo = Math.floor(i); return v[lo] + (v[Math.ceil(i)] - v[lo]) * (i - lo); };
+  const pathOf = sg => PATH_T.map(t => { const v = rows.filter(x => Math.sign(num(x.surprise)) === sg).map(x => (t === -30 ? (fin(x.M[id].pre30) ? -x.M[id].pre30 : null) : t === 0 ? 0 : x.M[id][`m${t}`])); return { t, med: r(q(v, 0.5), 3), lo: r(q(v, 0.25), 3), hi: r(q(v, 0.75), 3) }; });
+  const points = rows.map(x => ({ d: String(x.t ?? '').slice(0, 10), s: r(num(x.surprise), 3), m30: r(x.M[id].m30, 3) })).slice(-60);
+  const recent = [...rows].sort((a, b) => String(b.t).localeCompare(String(a.t))).slice(0, 6).map(x => ({ d: String(x.t ?? '').slice(0, 10), side: num(x.surprise) > 0 ? 'hot' : 'cold', m30: r(x.M[id].m30, 3), m240: r(x.M[id].m240, 3) }));
+  return { family, id, label: id === 'dx' ? 'the dollar index' : MARKET_LABEL[id] ?? id, unit: ['sofr', 'eur', 'spr'].includes(id) ? 'bp' : '%', from: ts[0] ?? null, to: ts.at(-1) ?? null, hot, cold,
+    paths: { hot: pathOf(1), cold: pathOf(-1) }, points, recent };
 }
+export const PATH_T = [-30, 0, 1, 5, 15, 30, 60, 120, 240];
 
 /** How the release has printed against its forecast (js/releaseHistory.js summary): { n, above, inline, below, first, last } or null. */
 export function recordOf(h) {

@@ -7,6 +7,7 @@
 // calls (row.call / row.ev) are never copied, and any sentence carrying a trade word is dropped by the guard below. Description and education, not advice.
 import { printClean } from './helixEditorCore.js';
 import { plainNicknames } from '../terminal/jarvisNames.js';
+import { storyFor } from './helixStories.js';
 import { levelsBlock, positioningBlock, optionsBlock, chartsBlock } from './helixLetterData.js';
 
 export const LETTER_VERSION = 1;
@@ -270,7 +271,10 @@ export function scenariosBlock(sc, { cap = 8 } = {}) {
     return { kind: x.kind === 'cb' ? 'cb' : 'data', when: `${String(x.day ?? '').slice(0, 3)} ${x.time ?? ''}`.trim(), ccy: x.ccy ?? null, event: publicText(String(x.event ?? '')).slice(0, 70),
       bank: x.bank ?? null, market: x.direction?.label ?? null,
       lines: x.lines.filter(l => l !== sc.caveat && !caseTexts.has(l)).map(l => publicText(l).slice(0, 260)).filter(Boolean).slice(0, 4),
-      cases: (x.cases ?? []).map(c => ({ case: c.case === 'cold' ? 'cold' : 'hot', n: c.n, up: c.up, down: c.down, text: publicText(c.text).slice(0, 220) })) };
+      cases: (x.cases ?? []).map(c => ({ case: c.case === 'cold' ? 'cold' : 'hot', n: c.n, up: c.up, down: c.down, text: publicText(c.text).slice(0, 220) })),
+      // the explainer story (owner 2026-12-14, js/jarvis/helixStories.js) and the pictures: the path after beats and misses, every past print, the last six as they came
+      story: (() => { try { const st = storyFor({ family: x.family ?? null, event: x.event, kind: x.kind }); return { title: st.title, text: publicText(st.text) }; } catch { return null; } })(),
+      chart: x.direction?.paths ? { unit: x.direction.unit, label: x.direction.label, from: x.direction.from, paths: x.direction.paths, points: (x.direction.points ?? []).slice(-60), recent: (x.direction.recent ?? []).slice(0, 6) } : null };
   });
   return rows.length ? { rows, caveat: publicText(sc.caveat ?? ''), version: sc.version ?? null } : null;
 }
