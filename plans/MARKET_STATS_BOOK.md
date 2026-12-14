@@ -135,3 +135,9 @@ Each needs an entry rule, costs, a placebo and a holdout before it is anything m
 - 2026-12-13: forward prereg amended pre-results (A1): primary = the four cells `market-stats-prior-break` kept; US2000 secondary; the two
   forward reads are judged together each 13 December. Two sessions reached the same candidates from two directions in one day: the
   backward check (cost x1.5, fake level, next-bar entry) and the daily recorder; neither validates anything alone.
+- 2026-12-14: out-of-time test `market-stats-pd-break-oot` (prereg `forge/MARKET_STATS_PD_BREAK_OOT_PREREG.md`): OANDA M1 reaches back to
+  2004-12 on NQ, DE30, US2000 (long fetch, 18M bars, `VolRangeForecaster/data/m1_long/`, resumable wrapper after SSL drops killed the
+  plain fetch). 2005-2015 never read before. UNDERPOWERED pooled (+0.029R [-0.004, +0.064], n 6,020); DE30 prior cash day break holds
+  (+0.062R [+0.009, +0.116]); NQ prior RTH break does not (-0.002R, fake level better). 2008 is a third of the total. OANDA's 2012-15
+  spreads were 1.5-3.7x the Dec-2026 cost estimate: the forward recorder's live spread column is the cost to trust. Page: edge-candidates
+  table shows the 2005-15 read under each prereg check (`web/oot.json`). Forward prereg A2 (pre-results): pool unchanged, NQ/DE30 read apart.

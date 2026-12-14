@@ -852,3 +852,6 @@ selfcheck_out/
 scripts/laptop_jobs/report.log
 # market-stats-pd-break-oot: 22-year OANDA M1 fetch (NQ, DE30, US2000), about 1 GB; never the live m1 store
 VolRangeForecaster/data/m1_long/
+
+# market-stats-pd-break-oot: per-trade row caches (9 MB, rebuilt by the script)
+analysis/output/market-stats-pd-break-oot/_rows_*.parquet

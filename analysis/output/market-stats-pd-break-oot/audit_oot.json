@@ -1,0 +1,173 @@
+{
+ "NQ": {
+  "2005": {
+   "sessions": 258,
+   "bars_per_session_median": 373.0,
+   "spread_pct_median": 0.0
+  },
+  "2006": {
+   "sessions": 257,
+   "bars_per_session_median": 388.0,
+   "spread_pct_median": 0.0
+  },
+  "2007": {
+   "sessions": 257,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0
+  },
+  "2008": {
+   "sessions": 259,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0
+  },
+  "2009": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0
+  },
+  "2010": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0
+  },
+  "2011": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0
+  },
+  "2012": {
+   "sessions": 261,
+   "bars_per_session_median": 389.0,
+   "spread_pct_median": 0.03752
+  },
+  "2013": {
+   "sessions": 259,
+   "bars_per_session_median": 389.0,
+   "spread_pct_median": 0.0332
+  },
+  "2014": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0147
+  },
+  "2015": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.01635
+  }
+ },
+ "DE30": {
+  "2005": {
+   "sessions": 257,
+   "bars_per_session_median": 495.0,
+   "spread_pct_median": 0.0
+  },
+  "2006": {
+   "sessions": 255,
+   "bars_per_session_median": 506.0,
+   "spread_pct_median": 0.0
+  },
+  "2007": {
+   "sessions": 252,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.0
+  },
+  "2008": {
+   "sessions": 254,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.0
+  },
+  "2009": {
+   "sessions": 254,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.0
+  },
+  "2010": {
+   "sessions": 256,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.0
+  },
+  "2011": {
+   "sessions": 257,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.0
+  },
+  "2012": {
+   "sessions": 257,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.02094
+  },
+  "2013": {
+   "sessions": 253,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.0182
+  },
+  "2014": {
+   "sessions": 252,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.01354
+  },
+  "2015": {
+   "sessions": 253,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.01577
+  }
+ },
+ "US2000": {
+  "2005": {
+   "sessions": 258,
+   "bars_per_session_median": 388.0,
+   "spread_pct_median": 0.0
+  },
+  "2006": {
+   "sessions": 257,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0
+  },
+  "2007": {
+   "sessions": 257,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0
+  },
+  "2008": {
+   "sessions": 259,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0
+  },
+  "2009": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0
+  },
+  "2010": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0
+  },
+  "2011": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0
+  },
+  "2012": {
+   "sessions": 256,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0
+  },
+  "2013": {
+   "sessions": 256,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.02791
+  },
+  "2014": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.01761
+  },
+  "2015": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.02577
+  }
+ }
+}

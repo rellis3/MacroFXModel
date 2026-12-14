@@ -1,0 +1,173 @@
+{
+ "NQ": {
+  "2016": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.01384
+  },
+  "2017": {
+   "sessions": 257,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0152
+  },
+  "2018": {
+   "sessions": 257,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0075
+  },
+  "2019": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.00691
+  },
+  "2020": {
+   "sessions": 259,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.00498
+  },
+  "2021": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.00344
+  },
+  "2022": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.00413
+  },
+  "2023": {
+   "sessions": 257,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0034
+  },
+  "2024": {
+   "sessions": 259,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.00406
+  },
+  "2025": {
+   "sessions": 257,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.00372
+  },
+  "2026": {
+   "sessions": 245,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0037
+  }
+ },
+ "DE30": {
+  "2016": {
+   "sessions": 255,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.01427
+  },
+  "2017": {
+   "sessions": 251,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.01162
+  },
+  "2018": {
+   "sessions": 250,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.01208
+  },
+  "2019": {
+   "sessions": 253,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.01207
+  },
+  "2020": {
+   "sessions": 255,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.00915
+  },
+  "2021": {
+   "sessions": 256,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.0066
+  },
+  "2022": {
+   "sessions": 257,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.01031
+  },
+  "2023": {
+   "sessions": 255,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.00663
+  },
+  "2024": {
+   "sessions": 254,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.01042
+  },
+  "2025": {
+   "sessions": 253,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.00934
+  },
+  "2026": {
+   "sessions": 243,
+   "bars_per_session_median": 510.0,
+   "spread_pct_median": 0.00828
+  }
+ },
+ "US2000": {
+  "2016": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.02681
+  },
+  "2017": {
+   "sessions": 257,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.02182
+  },
+  "2018": {
+   "sessions": 257,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.02328
+  },
+  "2019": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.02051
+  },
+  "2020": {
+   "sessions": 259,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.02013
+  },
+  "2021": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.0134
+  },
+  "2022": {
+   "sessions": 258,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.01623
+  },
+  "2023": {
+   "sessions": 257,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.01629
+  },
+  "2024": {
+   "sessions": 259,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.01779
+  },
+  "2025": {
+   "sessions": 257,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.01612
+  },
+  "2026": {
+   "sessions": 245,
+   "bars_per_session_median": 390.0,
+   "spread_pct_median": 0.01368
+  }
+ }
+}

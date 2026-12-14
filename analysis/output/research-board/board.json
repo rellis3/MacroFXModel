@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -4174,6 +4174,45 @@
    "from": [
     "market-stats",
     "market-stats-prior-break"
+   ]
+  },
+  {
+   "id": "market-stats-pd-break-oot",
+   "programme": "Builds",
+   "column": "done",
+   "verdict": "UNDERPOWERED",
+   "title": "Market Stats out of time: the four kept index prior-day break cells on 2005-2015",
+   "theory": "If the 2016-26 pick was more than selection luck, the same cells make money on a decade no study read",
+   "why": "The forward test needs about 3 years; OANDA M1 reaches back to 2004-12, so 11 unseen years were available at once",
+   "objective": "Pooled four cells (NQ RTH_PD t1 s0.5/s1, DE30 CASH_PD t0.5 s0.25/s0.5): CI above 0 and each market above 0 = VALIDATED out of time; upper bound below +0.01R = NULL",
+   "steps": [
+    "prereg pushed before the fetch finished (493ec9c4a)",
+    "long fetch 2004-12 to 2026-12, 18M bars, resumable after SSL drops",
+    "reproduce 2016-26 from the new files: matches the parent to 0.001R",
+    "score 2005-2015: UNDERPOWERED pooled; DE30 holds, NQ does not",
+    "banked, page column, forward prereg A2"
+   ],
+   "result": "Pooled +0.029R [-0.004, +0.064] n 6,020. DE30 cash-day break +0.062R [+0.009, +0.116]; the s0.5 cell survives cost x1.5. NQ prior-RTH -0.002R, fake level better. 2008 = a third of the total. OANDA 2012-15 spreads 1.5-3.7x the Dec-2026 cost used: at that cost DE30 about +0.03R, NQ about -0.03R.",
+   "next": "Forward recorder from 2026-12-14 judges both markets separately; DE30 cash-day break is the only cell with a decade in its favour",
+   "links": [
+    "forge/MARKET_STATS_PD_BREAK_OOT_PREREG.md",
+    "analysis/output/market-stats-pd-break-oot/RESULTS.md",
+    "market-stats.html",
+    "plans/MARKET_STATS_BOOK.md"
+   ],
+   "from": [
+    "market-stats-prior-break",
+    "market-stats-pd-break-forward"
+   ],
+   "log": [
+    {
+     "date": "2026-12-13",
+     "text": "Owner yes to running the OANDA depth probe on the laptop; history to 2004-12 on all three; prereg written and pushed."
+    },
+    {
+     "date": "2026-12-14",
+     "text": "Run and banked: UNDERPOWERED pooled, DE30 holds out of time, NQ does not."
+    }
    ]
   },
   {

@@ -2801,6 +2801,14 @@ export const DESK_EVIDENCE = [
     use: 'Quote touch rates as base rates for targets, labelled geometry where they are. Do not call the IB/overnight 96-98% an edge. Structure families are prereg candidates only (book section 5). A small Asia is not a small day; Asia direction is still not a day call (asia-day-bias). Playbook templates: the 9 candidates are prereg + forward-test inputs only (multiplicity: 1,460 tested); never trade or wire a template into a bot from this table.',
   },
   {
+    id: 'market-stats-pd-break-oot', domain: 'price', verdict: 'underpowered', date: '2026-12-14', doc: 'forge/MARKET_STATS_PD_BREAK_OOT_PREREG.md',
+    also: ['analysis/output/market-stats-pd-break-oot/RESULTS.md', 'plans/MARKET_STATS_BOOK.md', 'market-stats.html'],
+    instruments: ['NQ', 'DE30', 'US2000'],
+    claim: 'The four index prior-day break cells market-stats-prior-break kept on 2016-2026 (NQ prior RTH break t1 s0.5/s1; DE30 prior cash day break t0.5 s0.25/s0.5) had positive net R (honest fill, costs in) on 2005-2015, OANDA M1 years no study had read.',
+    result: 'UNDERPOWERED by the pre-registered rule (pooled four cells +0.029R [-0.004, +0.064], n 6,020; NQ below 0 so H1 fails). Decomposed: DE30 cash-day break holds out of time, +0.062R [+0.009, +0.116] (n 2,962), the s0.5 cell +0.054R survives cost x1.5 with CI above 0; fake-level difference +0.03 to +0.04 but CI spans 0 (level unclear on this decade). NQ prior-RTH break is nothing, -0.002R [-0.040, +0.035] (n 3,058) and the fake level did better (-0.056, -0.020). Next-bar entry cuts the pool to +0.008R. 10 of 11 years positive but 2008 alone is +0.152R, the other ten average +0.017R. Reproduce on 2016-2026 from the new download matches the parent to 0.001R; shuffled control -0.027R (about minus cost). In-file OANDA spreads 2012-2015 were 1.5 to 3.7x the Dec-2026 cost the headline uses (no spread history before 2012); at the 2012-15 spread DE30 is about +0.03R, NQ about -0.03R.',
+    use: 'DE30 prior cash day break (t0.5) now has one unseen decade in its favour, smaller than 2016-26 and cost-sensitive; it stays a forward-test candidate, not a result. NQ prior RTH break has a decade against it: treat the 2016-26 NQ gain as that decade\'s momentum, not a rule. Do not change the forward prereg\'s primary pool on this (re-picking); read NQ and DE30 separately as it already does. Nothing wired to a bot, desk run or day card.',
+  },
+  {
     id: 'market-stats-prior-break', domain: 'price', verdict: 'underpowered', date: '2026-12-12', doc: 'forge/MARKET_STATS_PRIOR_BREAK_PREREG.md',
     also: ['analysis/output/market-stats/prior-break/RESULTS.md', 'plans/MARKET_STATS_BOOK.md', 'market-stats.html'],
     instruments: ['NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100', 'EURJPY'],
@@ -7540,6 +7548,7 @@ const POWER = {
   'tpo-ib-strategy': { n: '1,024 / 1,023 follow and 1,339 / 1,320 fade trades', note: 'MDE 0.18-0.35R vs bar 0.05R: underpowered by design' },
   'tpo-ib-flow': { n: '1,038-1,371 events per cell (proxy); 49 real-aggressor sessions descriptive', note: 'MDE 0.115-0.138 per SD vs bar 0.15; proxy only' },
   'tpo-ib-candle': { n: '1,038-1,371 events per cell', note: 'MDE 0.115-0.138 per SD vs bar 0.15: powered' },
+  'market-stats-pd-break-oot': { n: '6,020 pooled primary trades 2005-2015 (DE30 2,962; NQ 3,058); 5,022 secondary', note: 'pooled CI half-width 0.034R vs the 0.03R boundary the prereg set; per market 0.054 (DE30) / 0.038 (NQ): an NQ effect of the 2016-26 size (+0.04R) would have shown' },
   'market-stats-prior-break': { n: '1,325-2,217 trades per candidate; 83,240 in the 48-cell family', note: 'backward checks can only demote; forward SE ~0.06R at 250 trades, so only the DE30 cells (+0.07 to +0.11R) can confirm alone' },
   'market-stats': { n: '2,700-2,830 sessions per market; conditional rows 100-2,800', note: 'descriptive; full-sample row SE ~1 pt, n~300 rows cannot reach structure below ~8 pts' },
   'value-migration-nq-strategy': { n: '2,606 sessions, 804 to 11,793 trades per cell, 24 cells', note: '14 cells powered (MDE vs random <= lift needed from the cost-only control to +0.05R), 10 underpowered' },

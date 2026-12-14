@@ -89,3 +89,11 @@ clearly) and check the costs. A faster route to a powered verdict is an out-of-t
     records are read together. That study's forward read comes from re-running its script on the extended M1 cache; this record is the daily
     instrument. Neither validates anything on its own.
   - Markets are judged as two, NQ and DE30: each market's own mean above 0 for VALIDATED.
+
+- **A2, 2026-12-14, PRE-RESULTS (the recorder's first session is 2026-12-14 22:30 London; no forward trade exists).**
+  `market-stats-pd-break-oot` scored the four primary cells on 2005-2015 (unseen by every earlier study): UNDERPOWERED pooled
+  (+0.029R [-0.004, +0.064]); DE30 cash-day +0.062R [+0.009, +0.116]; NQ prior-RTH -0.002R [-0.040, +0.035] with the fake
+  level ahead of the real one. **No change to the primary pool** (changing it on a result would be re-picking); the per-market
+  read in section 4 already judges NQ and DE30 separately, and the forward NQ read now carries a prior of "one decade
+  against". Noted for the 13 December reads: OANDA's own 2012-2015 spreads were 1.5-3.7x the cost this prereg uses, so the
+  recorder's live spread column (`spreadPctAtEntry`, `liveCostR`) is the cost figure to trust, not the estimate.

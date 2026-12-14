@@ -1,0 +1,171 @@
+{
+ "prereg": "forge/MARKET_STATS_PD_BREAK_OOT_PREREG.md",
+ "window": [
+  "2005-01-03",
+  "2015-12-31"
+ ],
+ "verdict": "UNDERPOWERED",
+ "primary": {
+  "pooled": {
+   "n": 6020,
+   "net": 0.0293,
+   "ci_month": [
+    -0.0037,
+    0.0638
+   ]
+  },
+  "by_market": {
+   "NQ": {
+    "n": 3058,
+    "net": -0.0019,
+    "ci_month": [
+     -0.04,
+     0.0353
+    ]
+   },
+   "DE30": {
+    "n": 2962,
+    "net": 0.0616,
+    "ci_month": [
+     0.0087,
+     0.1157
+    ]
+   }
+  }
+ },
+ "cells": {
+  "DE30|L|CASH_PD|BREAK_t0.5_s0.25": {
+   "n": 1481,
+   "net": 0.0691,
+   "ci_month": [
+    -0.002,
+    0.1481
+   ],
+   "net15": 0.0566,
+   "ci15_month": [
+    -0.0165,
+    0.1311
+   ],
+   "next_net": 0.0284,
+   "real_minus_plac": 0.0437,
+   "ci_diff_month": [
+    -0.0607,
+    0.1429
+   ]
+  },
+  "DE30|L|CASH_PD|BREAK_t0.5_s0.5": {
+   "n": 1481,
+   "net": 0.054,
+   "ci_month": [
+    0.012,
+    0.0947
+   ],
+   "net15": 0.0478,
+   "ci15_month": [
+    0.0083,
+    0.0898
+   ],
+   "next_net": 0.0249,
+   "real_minus_plac": 0.0315,
+   "ci_diff_month": [
+    -0.0229,
+    0.0893
+   ]
+  },
+  "DE30|L|PD|BREAK_t0.5_s0.5": {
+   "n": 1874,
+   "net": 0.0345,
+   "ci_month": [
+    -0.0025,
+    0.071
+   ],
+   "net15": 0.0289,
+   "ci15_month": [
+    -0.007,
+    0.0637
+   ],
+   "next_net": 0.0015,
+   "real_minus_plac": 0.0027,
+   "ci_diff_month": [
+    -0.0452,
+    0.0512
+   ]
+  },
+  "NQ|U|RTH_PD|BREAK_t1_s0.5": {
+   "n": 1529,
+   "net": -0.0006,
+   "ci_month": [
+    -0.0507,
+    0.0506
+   ],
+   "net15": -0.0065,
+   "ci15_month": [
+    -0.055,
+    0.0395
+   ],
+   "next_net": -0.0132,
+   "real_minus_plac": -0.0555,
+   "ci_diff_month": [
+    -0.1214,
+    0.0106
+   ]
+  },
+  "NQ|U|RTH_PD|BREAK_t1_s1": {
+   "n": 1529,
+   "net": -0.0031,
+   "ci_month": [
+    -0.034,
+    0.0285
+   ],
+   "net15": -0.0061,
+   "ci15_month": [
+    -0.0369,
+    0.0246
+   ],
+   "next_net": -0.0065,
+   "real_minus_plac": -0.0201,
+   "ci_diff_month": [
+    -0.0625,
+    0.0221
+   ]
+  },
+  "US2000|U|RTH_PD|BREAK_t0.5_s0.25": {
+   "n": 1574,
+   "net": 0.0174,
+   "ci_month": [
+    -0.0384,
+    0.0743
+   ],
+   "net15": -0.0017,
+   "ci15_month": [
+    -0.0628,
+    0.0568
+   ],
+   "next_net": 0.0055,
+   "real_minus_plac": 0.0005,
+   "ci_diff_month": [
+    -0.0774,
+    0.0806
+   ]
+  },
+  "US2000|U|RTH_PD|BREAK_t0.5_s0.5": {
+   "n": 1574,
+   "net": 0.0101,
+   "ci_month": [
+    -0.0271,
+    0.0465
+   ],
+   "net15": 0.0005,
+   "ci15_month": [
+    -0.0374,
+    0.0378
+   ],
+   "next_net": 0.0006,
+   "real_minus_plac": 0.0124,
+   "ci_diff_month": [
+    -0.0398,
+    0.0663
+   ]
+  }
+ }
+}

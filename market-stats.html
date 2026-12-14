@@ -404,7 +404,7 @@ function renderCands() {
     ${c.length} pass as <b>edge candidates</b> (net R confidence interval above 0, both halves above 0, false-discovery q ≤ 0.10 within the market); ${PBI.negative_count} are reliably negative.
     A candidate is something to pre-register and forward-test, not a result: about ${Math.round(PBI.n_templates * 0.05)} would pass a 5% test by luck before the corrections.</p>` +
     (c.length ? `<table><tr><th class="l">Market</th><th class="l">Range</th><th class="l">Template</th><th>n</th><th>Win</th><th>Loss</th><th>Net R / trade</th><th>95% CI</th><th>1st half</th><th>2nd half</th><th>Last 250</th><th>Optimistic</th><th>Random walk</th><th class="l">Prereg check</th></tr>` +
-      c.map(r => `<tr><td>${r.inst}${r.frame === 'U' ? ' <span class="muted">US day</span>' : ''}</td><td class="l">${RANGE[r.key.split('|')[0]] || r.key.split('|')[0]}</td><td class="l">${tradeName(r.key.split('|')[1])}</td><td>${r.n}</td><td>${P0(r.win)}</td><td>${P0(r.loss)}</td><td class="gp"><b>${fR(r.exp_net)}</b></td><td class="muted">${fR(r.ci_net[0])} … ${fR(r.ci_net[1])}</td><td>${fR(r.h1_net)}</td><td>${fR(r.h2_net)}</td><td>${fR(r.r250_net)}</td><td>${fR(r.exp_opt - r.cost_R)}</td><td>${fR(r.null_exp)}</td><td class="l">${pbCheck(r)}</td></tr>`).join('') + '</table>' : '');
+      c.map(r => `<tr><td>${r.inst}${r.frame === 'U' ? ' <span class="muted">US day</span>' : ''}</td><td class="l">${RANGE[r.key.split('|')[0]] || r.key.split('|')[0]}</td><td class="l">${tradeName(r.key.split('|')[1])}</td><td>${r.n}</td><td>${P0(r.win)}</td><td>${P0(r.loss)}</td><td class="gp"><b>${fR(r.exp_net)}</b></td><td class="muted">${fR(r.ci_net[0])} … ${fR(r.ci_net[1])}</td><td>${fR(r.h1_net)}</td><td>${fR(r.h2_net)}</td><td>${fR(r.r250_net)}</td><td>${fR(r.exp_opt - r.cost_R)}</td><td>${fR(r.null_exp)}</td><td class="l">${pbCheck(r)}${ootCheck(r)}</td></tr>`).join('') + '</table>' : '');
 }
 
 async function renderPlay() {
@@ -579,6 +579,16 @@ async function renderForward() {
   } catch (err) { $('calHead').textContent = `Calibration record not available (${err.message}).`; }
 }
 fetch(WEB + 'index.json').then(r => r.json()).then(j => { PBI = j; renderCands(); }).catch(() => renderCands());
+// market-stats-pd-break-oot (forge/MARKET_STATS_PD_BREAK_OOT_PREREG.md): the same cells on 2005-2015, a decade no study had read
+let OOT = null;
+const ootCheck = r => {
+  const c = OOT?.cells?.[`${r.inst}|${r.frame}|${r.key}`];
+  if (!c) return '';
+  const ci = c.ci_month ? ` [${fR(c.ci_month[0])}, ${fR(c.ci_month[1])}]` : '';
+  const lvl = c.real_minus_plac == null ? '' : c.real_minus_plac <= 0 ? '; a fake level did better' : c.ci_diff_month && c.ci_diff_month[0] > 0 ? '; level-specific' : '; level unclear';
+  return `<br><span class="muted">2005-15 unseen: </span>${c.ci_month && c.ci_month[0] > 0 ? '<b>' : ''}${fR(c.net)}${c.ci_month && c.ci_month[0] > 0 ? '</b>' : ''}<span class="muted">${ci} n ${c.n}${lvl}</span>`;
+};
+fetch(WEB + 'oot.json').then(r => r.json()).then(j => { OOT = j; renderCands(); }).catch(() => {});
 fetch(WEB + 'prior-break.json').then(r => r.json()).then(j => { PBK = j; renderCands(); }).catch(() => {});
 setInterval(liveRefresh, 60_000);
 
