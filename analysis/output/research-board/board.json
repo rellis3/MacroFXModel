@@ -4359,36 +4359,6 @@
     ]
    ],
    "verdict": "NULL (a); INVALID by design (b)"
-  }
- ],
- "cog_questions": {
-  "note": "Every question or check C.OG set us, where he said it, and where it stands. done = answered with evidence; partly = run at a just-enough level or only some of it; open = not yet done; ask = a question for him, no answer on record.",
-  "groups": [
-   {
-    "name": "His DM of 29 Nov: the claims to test (book §0.2)",
-    "items": [
-     {
-      "q": "M1 The forecaster is an information layer, not the alpha engine",
-      "said": "DM 2026-11-29",
-      "status": "done",
-      "answer": "Yes: the vol layer gives size (big-move odds +3-13%), not direction.",
-      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
-      "card": "vts-c1"
-     },
-     {
-      "q": "M2 A vol distribution from 1-5 minutes to 1-4 weeks",
-      "said": "DM 2026-11-29",
-      "status": "done",
-      "answer": "Built (A1, A1b): every horizon as a percentile of its own history.",
-      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
-      "card": "vts-c1"
-     },
-     {
-      "q": "M3 First derivative: the rate of change of vol",
-      "said": "DM 2026-11-29",
-      "status": "done",
-      "answer": "Built raw (A3, C1) and as expected change from the forecaster (E1, L1).",
-      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
   },
   {
    "id": "vts-verify-queue-2026-12-13",
@@ -4485,6 +4455,36 @@
     ]
    ],
    "verdict": "CONTEXT (1 day, proxy); NULL (5-10 sessions)"
+  }
+ ],
+ "cog_questions": {
+  "note": "Every question or check C.OG set us, where he said it, and where it stands. done = answered with evidence; partly = run at a just-enough level or only some of it; open = not yet done; ask = a question for him, no answer on record.",
+  "groups": [
+   {
+    "name": "His DM of 29 Nov: the claims to test (book §0.2)",
+    "items": [
+     {
+      "q": "M1 The forecaster is an information layer, not the alpha engine",
+      "said": "DM 2026-11-29",
+      "status": "done",
+      "answer": "Yes: the vol layer gives size (big-move odds +3-13%), not direction.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "vts-c1"
+     },
+     {
+      "q": "M2 A vol distribution from 1-5 minutes to 1-4 weeks",
+      "said": "DM 2026-11-29",
+      "status": "done",
+      "answer": "Built (A1, A1b): every horizon as a percentile of its own history.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "vts-c1"
+     },
+     {
+      "q": "M3 First derivative: the rate of change of vol",
+      "said": "DM 2026-11-29",
+      "status": "done",
+      "answer": "Built raw (A3, C1) and as expected change from the forecaster (E1, L1).",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
       "card": "vts-c1"
      },
      {
