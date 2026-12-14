@@ -132,4 +132,13 @@ each can be checked in C.OG's real toolkit.
 
 ## Amendments
 
+### A1 — 2026-12-14 — PRE-RESULTS (two systems smoke-tested: overnight-hold and cog-setup-a, to check the code ran; no other system computed)
+Goat rules read from the firm's own pages (help.goatfundedtrader.com "What is Goat Guard?" and rewards.html, Dec 2026):
+Goat Guard = combined floating loss of open positions reaching 1% of initial size; each trigger drops the split to
+60%, 40%, 20%; the 4th closes the account; the same unchanged set of positions does not re-trigger (approximated here
+as at most one trigger per day, from the day's worst point). Profit above the first two payouts' 6% cap is
+**deducted from the account** (not kept): the simulator now resets the balance to the start on every payout. The 3%
+processing fee on a final reward is not modelled. The firm rule is taken from the firm, not from the smoke-test output.
+
+
 ## RESULTS
