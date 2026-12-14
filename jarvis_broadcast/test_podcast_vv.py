@@ -56,7 +56,7 @@ def test_check_catches_ad_lib_and_babble():
     assert not q['ok']
 
 
-def _fake_modal(heard_by_round):
+def _fake_modal(heard_by_round, music_by_round=None):
     """A stand-in for the Modal runs: voicing writes dummy WAVs, transcription returns heard_by_round[n] (n = which transcription call)."""
     import json as _j
     calls = {'voice': [], 'tr': 0}
@@ -73,6 +73,8 @@ def _fake_modal(heard_by_round):
         else:
             out = Path(args[args.index('--out') + 1])
             out.write_text(_j.dumps(heard_by_round[calls['tr']]), encoding='utf-8')
+            if '--music' in args and music_by_round is not None:
+                out.with_suffix('.music.json').write_text(_j.dumps(music_by_round[calls['tr']]), encoding='utf-8')
             calls['tr'] += 1
         return R()
     return run, calls
@@ -118,3 +120,44 @@ def test_check_reads_spelled_out_names_as_one_word():
     s = 'That is the H.E.L.I.X. podcast for Wednesday 9 December. Everything in this programme was description and education.'
     for heard in ('HLX', 'hlax', 'Helix'):
         assert vv.check(s, [{'text': f'That is the {heard} podcast for Wednesday 9 December. Everything in this programme was description and education.'}])['ok']
+
+
+# THE MUSIC CHECK (2026-12-14): scores are [[t, p_music, p_speech], ...] one a second
+QUIET = [[t, 0.02, 0.9] for t in range(8)]
+SONG = [[0, 0.02, 0.9], [1, 0.5, 0.6], [2, 0.6, 0.6], [3, 0.4, 0.7], [4, 0.02, 0.9]]
+
+def test_music_spans_needs_a_run():
+    assert vv.music_spans(SONG) == [[1.0, 6.0]]
+    assert vv.music_spans([[0, 0.9, 0], [1, 0.9, 0], [2, 0.1, 0], [3, 0.9, 0]]) == []      # two windows is not a run
+    assert vv.music_spans(QUIET) == [] and vv.music_spans(None) == []
+
+
+def test_render_revoices_a_chapter_with_made_up_music(tmp_path, monkeypatch):
+    run, calls = _fake_modal([[GOOD_A, GOOD_B], [GOOD_B]], [[QUIET, SONG], [QUIET]])
+    monkeypatch.setattr(vv, '_modal', run)
+    clips, _ = vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: None)
+    assert len(calls['voice']) == 2 and len(calls['voice'][1]) == 1
+    assert clips[0].parent.name == 'vv' and clips[1].parent.name == 'vv_redo'
+
+
+def test_render_keeps_the_first_take_when_the_music_stays(tmp_path, monkeypatch):
+    run, calls = _fake_modal([[GOOD_A, GOOD_B], [GOOD_B]], [[QUIET, SONG], [SONG]])
+    monkeypatch.setattr(vv, '_modal', run)
+    clips, _ = vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: None)                            # music alone never fails the episode
+    assert len(calls['voice']) == 2 and clips[1].parent.name == 'vv'
+
+
+def test_render_one_revoice_call_for_words_and_music(tmp_path, monkeypatch):
+    bad_a = [{'text': 'The rate, bloody hell, was held at 2.75 percent. Pretty much what people had pencilled in.'}]
+    run, calls = _fake_modal([[bad_a, GOOD_B], [GOOD_A, GOOD_B]], [[QUIET, SONG], [QUIET, QUIET]])
+    monkeypatch.setattr(vv, '_modal', run)
+    clips, _ = vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: None)
+    assert len(calls['voice']) == 2 and len(calls['voice'][1]) == 2                                # both chapters in the one re-voice
+    assert clips[0].parent.name == 'vv_redo' and clips[1].parent.name == 'vv_redo'
+
+
+def test_render_goes_on_when_the_music_check_cannot_run(tmp_path, monkeypatch):
+    run, calls = _fake_modal([[GOOD_A, GOOD_B]])                                                    # no music file written
+    monkeypatch.setattr(vv, '_modal', run)
+    vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: None)
+    assert len(calls['voice']) == 1

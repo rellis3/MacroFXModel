@@ -13,6 +13,12 @@ garbles a phrase. After voicing, Whisper large-v3 (tts/whisper_modal.py, Modal) 
 A chapter that fails is voiced once more with a different cfg_scale (decoding is greedy, so the same settings repeat the same audio) and checked
 again; if any chapter still fails, render() raises and the builder uses the free voices for the whole episode. At most two voicing calls and two
 transcription calls per episode.
+
+THE MUSIC CHECK (owner, 2026-12-14: "build the music check"). VibeVoice also makes up background music, mostly where a chapter opens like a show
+("This is HELIX The Weekly": 13 Dec Weekly, 14 Dec Market Profiles), and the words still match, so the transcript check passed it. Beside Whisper,
+an AudioSet classifier (tts/whisper_modal.py music_many) scores "Music" on 3 s windows every second. A chapter with MUSIC_RUN windows in a row at
+MUSIC_P or more is re-voiced in the same single re-voice call; the new take is kept when its words pass and it has less music. Music never fails
+an episode on its own (a take with some music beats the robotic free voices), and if the music check cannot run, the episode goes on without it.
 """
 from __future__ import annotations
 
@@ -30,6 +36,8 @@ CAST = {
     'GUEST': 'vctk:p254_tight',
 }
 ALIAS = {'HOST': 'SOPHIE', 'ANALYST': 'TOM', 'QUANT': 'TOM', 'MACRO': 'HANNAH', 'SCEPTIC': 'GRAHAM', 'SKEPTIC': 'GRAHAM'}
+MUSIC_P = 0.3          # AudioSet "Music" score that counts (clean chapters: median ~0.015; the 14 Dec opening reached 0.70)
+MUSIC_RUN = 3          # windows in a row (one a second, each 3 s long) before a chapter is flagged
 MAX_PART_WORDS = 1800   # one VibeVoice pass; longer chapters are split at a speaker turn
 
 
@@ -154,18 +162,46 @@ def _voice(ps: list, out: Path, tts_dir: Path, timeout: int, cfg: float | None =
     return {**info, 'clips': clips}
 
 
-def _transcribe(clips: list[Path], out: Path, tts_dir: Path, timeout: int) -> list:
+def music_spans(scores) -> list:
+    """[[start, end], ...] seconds where MUSIC_RUN or more windows in a row score MUSIC_P or more. scores: [[t, p_music, p_speech], ...]."""
+    out, run = [], []
+    for row in list(scores or []) + [[None, 0.0]]:
+        if row[0] is not None and float(row[1]) >= MUSIC_P:
+            run.append(float(row[0]))
+            continue
+        if len(run) >= MUSIC_RUN:
+            out.append([run[0], run[-1] + 3.0])
+        run = []
+    return out
+
+
+def music_secs(spans) -> float:
+    return round(sum(b - a for a, b in spans or []), 1)
+
+
+def _transcribe(clips: list[Path], out: Path, tts_dir: Path, timeout: int, music: bool = True):
+    """(transcripts, music scores or None): Whisper for every clip and, beside it in the same Modal run, the music check."""
     lst, res = out.with_suffix('.clips.json'), out
     lst.write_text(json.dumps([str(c) for c in clips]), encoding='utf-8')
     res.unlink(missing_ok=True)
-    r = _modal(tts_dir, [str(tts_dir / 'whisper_modal.py'), '--audio', str(lst), '--out', str(res), '--parts'], timeout)
+    mres = out.with_suffix('.music.json')
+    mres.unlink(missing_ok=True)
+    r = _modal(tts_dir, [str(tts_dir / 'whisper_modal.py'), '--audio', str(lst), '--out', str(res), '--parts'] + (['--music'] if music else []), timeout)
     if r.returncode != 0 or not res.exists():
         tail = '\n'.join((r.stdout + r.stderr).strip().splitlines()[-6:])
         raise RuntimeError(f'the transcript check could not run (exit {r.returncode}): {tail[:600]}')
     got = json.loads(res.read_text(encoding='utf-8'))
     if len(got) != len(clips):
         raise RuntimeError(f'the transcript check returned {len(got)} transcripts for {len(clips)} chapters')
-    return got
+    mus = None
+    if music:
+        try:
+            mus = json.loads(mres.read_text(encoding='utf-8'))
+            if len(mus) != len(clips):
+                mus = None
+        except Exception:
+            mus = None
+    return got, mus
 
 
 def ready(tts_dir: Path) -> bool:
@@ -183,14 +219,41 @@ def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int 
     info = _voice(ps, out, tts_dir, timeout)
     clips = info['clips']
     log(f"VibeVoice: done in {info.get('gen_s', 0):.0f} s on the GPU ({info.get('attn')})")
-    heard = _transcribe(clips, work / 'vv_transcripts.json', tts_dir, timeout)
+    heard, mus = _transcribe(clips, work / 'vv_transcripts.json', tts_dir, timeout)
     qa = [check(p['text'], t) for p, t in zip(ps, heard)]
+    if mus is None:
+        log('music check: could not run (the episode goes on without it)')
+    else:
+        for i, q in enumerate(qa):
+            q['music'] = music_spans(mus[i])
     bad = [i for i, q in enumerate(qa) if not q['ok']]
+    loud = [i for i, q in enumerate(qa) if q['ok'] and q.get('music')]
     log(f"transcript check: {len(ps) - len(bad)} of {len(ps)} chapters clean" + ''.join(f"\n  part {i + 1} ({ps[i]['chapter']}): {'; '.join(qa[i]['issues'])}" for i in bad))
+    if mus is not None:
+        log(f"music check: {len(ps) - len(loud) - len([i for i in bad if qa[i].get('music')])} of {len(ps)} chapters with no made-up music"
+            + ''.join(f"\n  part {i + 1} ({ps[i]['chapter']}): music at {', '.join(f'{a:.0f}-{b:.0f} s' for a, b in qa[i]['music'])}" for i in range(len(ps)) if qa[i].get('music')))
+    if loud:      # music only: one more take in the same re-voice call; kept when its words pass and it has less music
+        r2 = _voice([ps[i] for i in bad + loud], work / 'vv_redo', tts_dir, timeout, cfg=retry_cfg)
+        h2, m2 = _transcribe(r2['clips'], work / 'vv_redo_transcripts.json', tts_dir, timeout)
+        for k, i in enumerate(loud, start=len(bad)):
+            q = check(ps[i]['text'], h2[k])
+            sp = music_spans(m2[k]) if m2 is not None else qa[i]['music']
+            was = music_secs(qa[i]['music'])
+            if q['ok'] and music_secs(sp) < was:
+                clips[i] = r2['clips'][k]
+                qa[i] = {**q, 'music': sp, 'revoiced': True}
+                log(f"music check: part {i + 1} re-voiced, music now {music_secs(sp)} s (was {was} s)")
+            else:
+                qa[i] = {**qa[i], 'music_retry': music_secs(sp), 'revoice_words_ok': q['ok']}
+                log(f"music check: part {i + 1} kept the first take (the second had {music_secs(sp)} s of music{'' if q['ok'] else ' and its words failed'})")
+        if bad:
+            r2 = {'clips': r2['clips'][:len(bad)]}
+            h2 = h2[:len(bad)]
     if bad:
-        redo = [ps[i] for i in bad]
-        r2 = _voice(redo, work / 'vv_redo', tts_dir, timeout, cfg=retry_cfg)
-        h2 = _transcribe(r2['clips'], work / 'vv_redo_transcripts.json', tts_dir, timeout)
+        if not loud:
+            redo = [ps[i] for i in bad]
+            r2 = _voice(redo, work / 'vv_redo', tts_dir, timeout, cfg=retry_cfg)
+            h2, _ = _transcribe(r2['clips'], work / 'vv_redo_transcripts.json', tts_dir, timeout)
         still = []
         for k, i in enumerate(bad):
             q = check(ps[i]['text'], h2[k])

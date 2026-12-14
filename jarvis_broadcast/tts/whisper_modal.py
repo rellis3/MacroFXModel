@@ -34,14 +34,57 @@ def transcribe_many(audios: list) -> list:
     return res
 
 
+# THE MUSIC CHECK (owner 2026-12-14: "build the music check"). VibeVoice sometimes makes up background music under the hosts (14 Dec Market Profiles,
+# about 9-17 s into the opening chapter), and the words still match, so the transcript check passes it. An AudioSet classifier (AST, 527 sound
+# classes) scores "Music" on 3 s windows every 1 s of each chapter; podcast_vv flags a chapter with a run of high scores and re-voices it.
+music_image = (modal.Image.debian_slim(python_version="3.11")
+               .pip_install("torch==2.5.1", "transformers==4.46.3", "numpy<2", "soundfile==0.12.1", "scipy==1.14.1").env({"HF_HOME": "/weights/hf"}))
+MUSIC_MODEL = "MIT/ast-finetuned-audioset-10-10-0.4593"
+
+
+@app.function(image=music_image, gpu="T4", volumes={"/weights": vol}, timeout=1800)
+def music_many(audios: list, win_s: float = 3.0, hop_s: float = 1.0) -> list:
+    """For each clip: [[t, p_music, p_speech], ...] at window starts t (seconds), sigmoid scores from the AudioSet model."""
+    import io, numpy as np, soundfile as sf, torch
+    from scipy.signal import resample_poly
+    from transformers import ASTFeatureExtractor, ASTForAudioClassification
+    fe = ASTFeatureExtractor.from_pretrained(MUSIC_MODEL); m = ASTForAudioClassification.from_pretrained(MUSIC_MODEL).to("cuda").eval()
+    lab = {v: int(k) for k, v in m.config.id2label.items()}; mi, si = lab["Music"], lab["Speech"]
+    res = []
+    for audio in audios:
+        x, sr = sf.read(io.BytesIO(audio), dtype="float32")
+        if x.ndim > 1: x = x.mean(1)
+        if sr != 16000: x = resample_poly(x, 16000, sr).astype("float32")
+        W, H = int(win_s * 16000), int(hop_s * 16000)
+        starts = list(range(0, max(1, len(x) - W + 1), H))
+        out = []
+        for b in range(0, len(starts), 32):
+            chunk = [x[s:s + W] for s in starts[b:b + 32]]
+            f = fe(chunk, sampling_rate=16000, return_tensors="pt").to("cuda")
+            with torch.no_grad(): p = torch.sigmoid(m(**f).logits).cpu().numpy()
+            out += [[round(starts[b + k] / 16000, 1), round(float(p[k, mi]), 3), round(float(p[k, si]), 3)] for k in range(len(chunk))]
+        res.append(out)
+    vol.commit()
+    return res
+
 @app.local_entrypoint()
-def main(audio: str, out: str, parts: bool = False):
+def main(audio: str, out: str, parts: bool = False, music: bool = False, music_only: bool = False):
     import json
     if parts:      # audio is a JSON list of WAV paths; out gets a JSON list of transcripts, one per clip
         files = json.load(open(audio, encoding="utf-8"))
-        r = transcribe_many.remote([open(f, "rb").read() for f in files])
-        json.dump(r, open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-        print(f"{len(r)} clips -> {out}")
+        blobs = [open(f, "rb").read() for f in files]
+        mj = music_many.spawn(blobs) if (music or music_only) else None          # the music check runs beside Whisper, same call
+        if not music_only:
+            r = transcribe_many.remote(blobs)
+            json.dump(r, open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+            print(f"{len(r)} clips -> {out}")
+        if mj is not None:
+            mout = out[:-5] + ".music.json" if out.endswith(".json") else out + ".music.json"
+            try:
+                json.dump(mj.get(), open(mout, "w", encoding="utf-8"))
+                print(f"music scores -> {mout}")
+            except Exception as e:      # the music check never stops the transcript check
+                print(f"music check failed: {e}")
         return
     r = transcribe.remote(open(audio, "rb").read())
     json.dump(r, open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
