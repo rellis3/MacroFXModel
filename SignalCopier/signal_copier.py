@@ -1267,6 +1267,8 @@ async def backfill(cp: Copier, client, chat, ok, since: str, parse_only=False):
 
 
 def main():
+    from pylego.venv import ensure_mt5_python
+    ensure_mt5_python(log)   # bare `python` has no MetaTrader5: re-run under .venv rather than drop to PAPER
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--url", default=os.environ.get("DASHBOARD_URL", "http://localhost:3000"))
     ap.add_argument("--live", action="store_true", help="force live (overrides the dashboard paper toggle)")

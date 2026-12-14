@@ -1266,6 +1266,8 @@ def _stack_dist(cfg: dict, instr: str) -> float:
 
 
 def main():
+    from pylego.venv import ensure_mt5_python
+    ensure_mt5_python(log)   # bare `python` has no MetaTrader5: re-run under .venv rather than drop to PAPER
     ap = argparse.ArgumentParser(description="MacroFX OI Gamma Bot")
     ap.add_argument("--live", action="store_true", help="trade live on MT5 (default: paper)")
     ap.add_argument("--url", default=DASHBOARD_URL, help="dashboard base URL")
