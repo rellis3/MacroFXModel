@@ -35,4 +35,39 @@ assert.match(env.data.events[1].read, /consensus 0.2% \(prev 0.3%\); typical mis
 assert.deepEqual(env.data.meetings.map(m => [m.bank, m.window]), [['Fed', 'd5'], ['ECB', 'd20']], 'March is past 20 sessions');
 assert.equal(env.data.byCcy.USD.d5.meeting.bank, 'Fed'); assert.equal(env.data.byCcy.USD.d1.meeting, null);
 assert.match(env.data.headline, /^Today: EUR ECB President Speaks/);
+
+// ── the undated half: political risk is carried, and kept out of everything that sizes a range ─────────────────────────
+// Owner 2026-12-14: "all sorts of events which may impact the markets ... how can we make sure that data feeds into the
+// analysis as info". It feeds in HERE, as `unscheduled`, and nowhere that changes a number a reader already relies on.
+{
+  const inputs = {
+    eventCalendar: { asOf: '2026-12-14T00:00:00Z', data: { events: [{ ms: Date.parse('2026-12-15T13:30:00Z'), country: 'US', event: 'CPI m/m', impact: 'high', estimate: '0.2%' }] } },
+    politicalRisk: { asOf: '2026-12-14T16:00:00Z', unscheduled: {
+      line: 'Unscheduled risk, by what the crowd re-priced: Hormuz 35% on March 31. Prices, not forecasts: untested as a predictor of any of these markets.',
+      crossCheck: 'Also re-priced, but held better by our own data: The Fed 81%, which core cb-pricing prices from futures.',
+      nLive: 25, nMoved: 3,
+      byMarket: { OIL: { moved: [{ key: 'h', say: 'Hormuz', p: 0.35, d7: -18.5, on: ['OIL'] }], standing: [] } },
+      thresholds: { minD1: 3, minD7: 5 } } },
+  };
+  const env = C.coreStore(inputs, { now: Date.parse('2026-12-14T18:00:00Z'), today: '2026-12-14' });
+  assert.deepEqual(checkEnvelope(env), []);
+  assert.equal(env.data.unscheduled.nLive, 25, 'the board is carried through untouched');
+  assert.equal(env.data.unscheduled.asOf, '2026-12-14T16:00:00Z');
+  assert.match(env.data.headline, /Undated: Unscheduled risk/, 'and it reaches the headline the outlook reads');
+  assert.match(env.data.headline, /untested as a predictor/, 'with the claim never upgraded on the way');
+  assert.ok(env.sources.some(s => s.id === 'political-risk' && s.asOf), 'declared as a source');
+  assert.equal(env.quality.byKey.unscheduled, 'pass');
+
+  // it must NOT touch what sizes a range: the counts and byCcy come from dated events only
+  const dated = C.coreStore({ eventCalendar: inputs.eventCalendar }, { now: Date.parse('2026-12-14T18:00:00Z'), today: '2026-12-14' });
+  assert.deepEqual(env.data.byCcy, dated.data.byCcy, 'byCcy is identical with and without the political board');
+  assert.deepEqual(env.data.events, dated.data.events, 'and so is the event list that drives the event-day multipliers');
+  assert.equal(env.data.byCcy.USD.d5.high, 1, 'still just the CPI print');
+
+  // with no board held it is null and the engine says so, rather than going quiet about it
+  assert.equal(dated.data.unscheduled, null);
+  assert.equal(dated.quality.byKey.unscheduled, 'warn', 'and the quality summary names it');
+  assert.ok(!/Undated/.test(dated.data.headline));
+}
+
 console.log('catalysts: ok');

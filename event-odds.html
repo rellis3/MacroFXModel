@@ -45,6 +45,18 @@
   .track{height:5px;border-radius:3px;background:var(--card2);width:110px;overflow:hidden;flex:none}
   .track i{display:block;height:100%;background:var(--bar)}
   .why{margin-top:9px;font-size:11.5px;color:var(--text3);border-left:2px solid var(--border);padding-left:8px}
+  .subttl{margin:18px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+  .intro.sm{margin:0 0 8px;font-size:11.5px}
+  .line.xc{color:var(--text3);font-size:11.5px}
+  .movers{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+  .mvr{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:8px;font-size:12.5px}
+  .mvr .big{font-variant-numeric:tabular-nums;font-weight:600;min-width:62px;text-align:right}
+  .mvr .big.u{color:var(--good)}.mvr .big.d{color:var(--warn)}
+  .mvr .q{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mvr .lvl{font-variant-numeric:tabular-nums;color:var(--text2);flex:none}
+  .on{display:inline-flex;gap:3px;flex:none}
+  .on b{font-weight:600;font-size:10px;letter-spacing:.04em;padding:1px 5px;border-radius:4px;background:var(--card2);color:var(--text2)}
+  .heldn{margin-top:7px;font-size:11px;color:var(--warn)}
 </style>
 </head>
 <body>
@@ -53,10 +65,17 @@
   <p class="intro">Each bar is the chance the prediction market (Kalshi) gave to that outcome. Before a release the odds are live; after it they are the odds from the 15 minutes before the print, so you can see how surprising the result was by the market's own expectations. <b>Context, not a direction.</b> A market marked <i>thin</i> traded too little to weigh.</p>
   <div class="grid" id="grid"><div class="empty">Loading…</div></div>
 
-  <h2 class="secttl">Political risk</h2>
-  <p class="intro">What a crowd will pay on the elections and leadership questions that bear on the G10 currencies (Polymarket). A price of 42% means traders will pay 42 cents for a contract worth a dollar if it happens &mdash; a fact about a crowd, <b>not a forecast of any currency</b>. The number that can matter is the <b>change</b>, so each row carries its move over a day, a week and a month in percentage points. Markets with no real book are counted, not shown: an untraded contract quotes 50% with a one-dollar spread and means nothing. <b>Untested as a predictor of any FX move</b> &mdash; no study has been pre-registered or run.</p>
+  <h2 class="secttl">Event and political risk</h2>
+  <p class="intro">The <b>undated</b> half of what could change the view. Everything above has a date; a strike, a shipping lane closing or a government falling does not &mdash; but a crowd puts a price on those too (Polymarket). A price of 42% means traders will pay 42 cents for a contract worth a dollar if it happens: a fact about a crowd, <b>not a forecast of any market</b>. The whole open board is swept once a day, sport and price-milestone markets dropped, and each kept question matched to a <b>story</b> with what that story bears on written by hand. The number that can matter is the <b>change</b>, so the movers come first. Markets with no real book are counted, not shown: an untraded contract quotes 50% with a one-dollar spread and means nothing. <b>Untested as a predictor of any market</b> &mdash; no study has been pre-registered or run.</p>
   <div class="line" id="polline"></div>
+  <div class="line xc" id="polxc"></div>
+  <h3 class="subttl">What re-priced</h3>
+  <div class="movers" id="polmove"><div class="empty">Loading…</div></div>
+  <h3 class="subttl">The board, by story</h3>
   <div class="grid" id="polgrid"><div class="empty">Loading…</div></div>
+  <h3 class="subttl">Pinned watch list</h3>
+  <p class="intro sm">Questions we asked for by name, so they never drop off the board when a book goes quiet.</p>
+  <div class="grid" id="polpin"></div>
 </div>
 <script>
 const $ = s => document.querySelector(s);
@@ -156,24 +175,41 @@ async function load() {
 // ── political risk (Polymarket): prices and what has changed, never a direction ──────────────────────────
 const ppt = v => (v == null ? '' : `${v > 0 ? '+' : ''}${Number(v).toFixed(1)}`);
 const pctOf = p => (p > 0 && p < 0.005 ? '<1%' : p < 1 && p > 0.995 ? '>99%' : `${Math.round(p * 100)}%`);
+const onChips = on => ((on || []).length ? `<span class="on">${on.map(m => `<b>${esc(m)}</b>`).join('')}</span>` : '');
+// the movers strip: the only part of this feed that carries news, so it is read first and biggest
+function polMover(m) {
+  const v = m.move?.v ?? 0, over = m.move?.over ?? 'day';
+  return `<div class="mvr"><span class="big ${v > 0 ? 'u' : v < 0 ? 'd' : ''}">${ppt(v)}</span>`
+    + `<span class="lvl">${pctOf(m.p)}</span><span class="q" title="${esc(m.title || '')}">${esc(m.name)} — ${esc(m.say || '')}`
+    + `<span style="color:var(--text3)"> (over a ${esc(over)})</span>${m.held ? '<span style="color:var(--warn)"> · our own futures price this better</span>' : ''}</span>${onChips(m.on)}</div>`;
+}
 function polCard(t) {
-  const head = `<h2>${esc(t.say)}${t.ccy ? `<span class="chip up">${esc(t.ccy)}</span>` : ''}${t.thin ? '<span class="chip thin">thin</span>' : ''}</h2>`;
-  if (!t.found || !t.lead) return `<div class="card">${head}<div class="sub">Nothing is trading on this right now.</div>${t.why ? `<div class="why">${esc(t.why)}</div>` : ''}</div>`;
+  const head = `<h2>${esc(t.storySay || t.say)}${onChips(t.on)}${t.ccy ? `<span class="chip up">${esc(t.ccy)}</span>` : ''}${t.thin ? '<span class="chip thin">thin</span>' : ''}</h2>`;
+  // a discovered board row has a lead but no `found` flag (that belongs to the pinned list, where a row can be absent)
+  if (!t.lead) return `<div class="card">${head}<div class="sub">Nothing is trading on this right now.</div>${t.why ? `<div class="why">${esc(t.why)}</div>` : ''}</div>`;
   const sub = `<div class="sub">${esc(t.title || '')}${t.volume ? ` · $${t.volume >= 1e6 ? (t.volume / 1e6).toFixed(1) + 'm' : Math.round(t.volume / 1e3) + 'k'} traded` : ''}${t.nLive != null ? ` · ${t.nLive} of ${t.nOutcomes} outcomes have a book` : ''}</div>`;
   const rows = (t.outcomes || []).map(o => {
     const d7 = o.d7 == null ? '' : `<span class="mv ${o.d7 > 0.5 ? 'u' : o.d7 < -0.5 ? 'd' : ''}">${ppt(o.d7)}</span>`;
     return `<div class="pr"><span class="nm">${esc(o.name)}</span><span class="track"><i style="width:${Math.max(1, Math.round(o.p * 100))}%"></i></span><span class="pc">${pctOf(o.p)}</span>${d7}</div>`;
   }).join('');
   const tail = t.othersP ? `<div class="pr"><span class="nm" style="color:var(--text3)">everyone else</span><span class="track"><i style="width:${Math.max(1, Math.round(t.othersP * 100))}%;opacity:.4"></i></span><span class="pc" style="color:var(--text3)">${pctOf(t.othersP)}</span><span class="mv"></span></div>` : '';
-  return `<div class="card">${head}${sub}${rows}${tail}<div class="kv">move over a week, in percentage points</div>${t.words ? `<div class="say">${esc(t.words)}</div>` : ''}${t.why ? `<div class="why">${esc(t.why)}</div>` : ''}</div>`;
+  const held = t.held ? `<div class="heldn">Cross-check only: core <b>${esc(t.held)}</b> prices this from futures, which is the deeper market.</div>` : '';
+  return `<div class="card">${head}${sub}${rows}${tail}<div class="kv">move over a week, in percentage points</div>${t.words ? `<div class="say">${esc(t.words)}</div>` : ''}${held}${t.why ? `<div class="why">${esc(t.why)}</div>` : ''}</div>`;
 }
 async function loadPolitical() {
   try {
     const d = await (await fetch('/api/political-odds')).json();
     if (!d.ok) throw new Error(d.error || 'no data');
     $('#polline').textContent = d.line || '';
+    $('#polxc').textContent = d.crossCheck || '';
+    const mv = d.movers || [];
+    $('#polmove').innerHTML = mv.length ? mv.map(polMover).join('')
+      : `<div class="empty">Nothing on the board has re-priced by more than ${d.unscheduled?.thresholds?.minD7 ?? 5} points this week.</div>`;
+    const board = (d.board || []).slice().sort((a, b) => (a.thin === true) - (b.thin === true) || (b.volume || 0) - (a.volume || 0));
+    const scan = d.discovery ? `<div class="kv" style="grid-column:1/-1">${d.discovery.kept} questions kept from ${d.discovery.scanned} open markets, swept ${d.discovery.builtAt ? ldn(Date.parse(d.discovery.builtAt)) : 'n/a'}; anything under $${d.discovery.floor >= 1e6 ? (d.discovery.floor / 1e6).toFixed(1) + 'm' : Math.round((d.discovery.floor || 0) / 1e3) + 'k'} traded is left out.</div>` : '';
+    $('#polgrid').innerHTML = board.length ? board.map(polCard).join('') + scan : '<div class="empty">No market on the board has a live book.</div>';
     const ts = (d.topics || []).slice().sort((a, b) => (a.found === false) - (b.found === false) || (a.thin === true) - (b.thin === true) || (b.volume || 0) - (a.volume || 0));
-    $('#polgrid').innerHTML = ts.length ? ts.map(polCard).join('') : '<div class="empty">No political market is listed.</div>';
+    $('#polpin').innerHTML = ts.length ? ts.map(polCard).join('') : '<div class="empty">No pinned question is listed.</div>';
   } catch (e) { $('#polgrid').innerHTML = `<div class="empty err">Could not load the political prices: ${esc(e.message)}</div>`; }
 }
 load(); setInterval(load, 5 * 60e3);

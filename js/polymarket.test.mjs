@@ -2,7 +2,8 @@
 // Tests for js/polymarket.js (pure) and js/polymarketRoutes.js (the fetch half, against a stub).
 // The fixtures copy Polymarket's real field shapes, including the ones served as JSON inside a string.
 import assert from 'node:assert/strict';
-import { TOPICS, LIQUID, arr, midOf, outcomeOf, normalise, pickEvent, rowWords, boardLine, dailySeries, dailyMoves } from './polymarket.js';
+import { TOPICS, LIQUID, STORIES, BEARS, arr, midOf, outcomeOf, normalise, pickEvent, rowWords, boardLine, dailySeries, dailyMoves,
+  rungDate, classify, sweep, capStories, movers, biggestMove, unscheduled } from './polymarket.js';
 import { mountPolymarket } from './polymarketRoutes.js';
 
 // ── the watch list ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -234,5 +235,179 @@ mountPolymarket(bad, { fetchImpl: async () => { throw new Error('down'); }, gapM
 const r = await bad.call('/api/political-odds');
 assert.equal(r.body.ok, true, 'one dead topic is a row with found:false, not a dead board');
 assert.ok(r.body.topics.every(t => t.found === false));
+
+// ── the discovered board ──────────────────────────────────────────────────────────────────────────────────────────────
+// Every story must have a hand-written BEARS entry: `classify` drops an unmapped story rather than guessing what it means.
+for (const st of STORIES) {
+  assert.ok(BEARS[st.key], `${st.key}: a story needs a hand-written BEARS entry`);
+  assert.ok(BEARS[st.key].on?.length, `${st.key}: it must name what it bears on`);
+  assert.ok(BEARS[st.key].why?.length > 40, `${st.key}: why, in a person's words`);
+}
+
+// rungDate: the trap that made every bucket ladder read as a ladder of dates. V8's Date.parse accepts arbitrary strings
+// on an implementation-specific path, so "Above 4.5%" came back as a valid 2001 timestamp and "0 (0 bps)" as 2000-01-01.
+const NOW = Date.parse('2026-12-14T12:00:00Z');
+assert.equal(rungDate('Above 4.5%', NOW), null, 'a bucket is not a date');
+assert.equal(rungDate('0 (0 bps)', NOW), null, 'a rate count is not a date');
+assert.equal(rungDate('yes', NOW), null);
+assert.equal(rungDate('>40-50%', NOW), null);
+assert.ok(Number.isFinite(Date.parse('Above 4.5%')), 'the trap is real: bare Date.parse accepts it');
+assert.equal(new Date(rungDate('March 20, 2027', NOW)).toISOString().slice(0, 10), '2027-03-20');
+assert.equal(new Date(rungDate('2027-04-19', NOW)).toISOString().slice(0, 10), '2027-04-19');
+// a year-less label resolves to the year that puts it nearest today, not to 2001
+assert.equal(new Date(rungDate('December 31', NOW)).toISOString().slice(0, 10), '2026-12-31');
+assert.equal(new Date(rungDate('January 31', NOW)).toISOString().slice(0, 10), '2027-01-31');
+
+const pev = (over = {}) => ({ slug: 'e1', title: 'A thing', volume: '5000000', liquidity: '100000', closed: false,
+  tags: [{ label: 'Geopolitics' }], markets: [], ...over });
+const pmk = (name, p, vol = 500_000, over = {}) => ({ groupItemTitle: name, closed: false, bestBid: String(p - 0.005), bestAsk: String(p + 0.005),
+  volumeNum: String(vol), clobTokenIds: `["tok-${name}"]`, ...over });
+
+// classification: noise out by rule, a mapped story in with what a person said it bears on
+assert.equal(classify(pev({ title: 'Pro Football: 2027 Champion', tags: [{ label: 'NFL' }] })), null, 'sport is dropped');
+assert.equal(classify(pev({ title: 'What price will Bitcoin hit in 2026?', tags: [{ label: 'Crypto' }] })), null, 'a price milestone is not an event risk');
+assert.equal(classify(pev({ title: 'Next Governing Mayor of Berlin?', tags: [{ label: 'Germany' }] })), null, 'a city mayor does not bear on a currency');
+assert.equal(classify(pev({ title: 'Who wins Love Island?', tags: [{ label: 'Politics' }] })), null, 'no story matched is dropped, not guessed');
+const cf = classify(pev({ title: 'Next French Presidential Election', tags: [{ label: 'France' }] }));
+assert.equal(cf.story, 'france');
+assert.deepEqual(cf.on, ['EUR']);
+// "French" must match: `fran[cç]` alone never does, and that silently dropped the deepest political book on the board
+assert.equal(classify(pev({ title: 'Will the French government fall?', tags: [] })).story, 'france');
+assert.equal(classify(pev({ title: 'Fed decision in January?', tags: [{ label: 'Fed' }] })).held, 'cb-pricing', 'a story our own futures hold is marked');
+assert.equal(classify(pev({ title: 'Will China invade Taiwan?', tags: [] })).held, null);
+// the narrower story wins: a shipping lane is a supply question even with Iran in the title
+assert.equal(classify(pev({ title: 'Strait of Hormuz traffic returns to normal?', tags: [{ label: 'Iran' }] })).story, 'hormuz');
+
+// sweep: the volume floor, and one row per story however many events that story has
+const many = [
+  pev({ slug: 'ir1', title: 'Will the US invade Iran?', volume: '80000000', markets: [pmk('yes', 0.02)] }),
+  pev({ slug: 'ir2', title: 'Iran leader end of 2026?', volume: '40000000', markets: [pmk('Khamenei', 0.7)] }),
+  pev({ slug: 'ir3', title: 'Iran regime falls?', volume: '30000000', markets: [pmk('yes', 0.05)] }),
+  pev({ slug: 'fr1', title: 'Next French Presidential Election', volume: '20000000', markets: [pmk('Le Pen', 0.42)] }),
+  pev({ slug: 'sm1', title: 'Iran nuclear deal?', volume: '1000', markets: [pmk('yes', 0.3)] }),
+  pev({ slug: 'sp1', title: 'EPL: 2027 Champion', volume: '90000000', tags: [{ label: 'Soccer' }], markets: [pmk('Arsenal', 0.4)] }),
+];
+const swept = sweep(many, { cap: 1, now: NOW });
+assert.deepEqual(swept.map(r => r.slug), ['ir1', 'fr1'], 'one Iran row at cap 1, the deepest; sport and the $1k event out');
+assert.equal(sweep(many, { cap: 2, now: NOW }).filter(r => r.story === 'iran').length, 2, 'cap 2 keeps two');
+assert.equal(sweep(many, { cap: 1, floor: 50_000_000, now: NOW }).length, 1, 'the floor cuts the board');
+assert.deepEqual(swept[0].on, ['OIL', 'GOLD'], 'the row carries what a person said it bears on');
+// capStories is the same rule applied after a page-by-page sweep, so a big board never has to be held whole
+assert.deepEqual(capStories(sweep(many, { cap: Infinity, now: NOW }), 1).map(r => r.slug), ['ir1', 'fr1']);
+
+// ── ladders ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+// A ladder expires rung by rung, so one live date rung is still a deadline question, not a field of candidates.
+const oneRung = normalise(pev({ title: 'NATO x Russia military clash by...?', markets: [pmk('December 31', 0.03, 4_000_000)] }), null, { now: NOW });
+assert.equal(oneRung.kind, 'when', 'a lone date rung is still a ladder');
+assert.match(rowWords(oneRung), /a 3% chance by December 31/);
+
+// the lead is the DEEPEST rung still in doubt — not the nearest, which on a "continues through" ladder expires at ~100%
+const through = normalise(pev({ title: 'Israel x Iran ceasefire continues through...?', markets: [
+  pmk('December 15', 0.996, 2_700_000), pmk('December 18', 0.985, 167_000), pmk('December 31', 0.905, 5_300_000)] }), null, { now: NOW });
+assert.equal(through.lead.name, 'December 31');
+assert.equal(through.kind, 'when');
+// and the rungs are shown as a timeline, so they read as a schedule rather than a price ranking
+assert.deepEqual(through.outcomes.map(o => o.name), ['December 15', 'December 18', 'December 31']);
+
+// when nothing is in doubt, the deepest rung is still the honest answer (and its move is the news)
+const settled = normalise(pev({ title: 'Government shutdown by...?', markets: [
+  pmk('December 31', 0.004, 466_000, { oneWeekPriceChange: '-0.246' }), pmk('December 31, 2027', 0.585, 16_000), pmk('March 20, 2027', 0.325, 9_000)] }), null, { now: NOW });
+assert.equal(settled.lead.name, 'December 31', 'a $16k rung never leads a ladder over a $466k one');
+assert.match(rowWords(settled), /<1% chance by December 31/);
+
+// a bucket ladder is NOT a date ladder: it reads as a field, led by the dearest bucket
+const buckets = normalise(pev({ title: 'How high will inflation get in 2026?', markets: [
+  pmk('Above 4.5%', 0.01, 381_000), pmk('Above 5%', 0.005, 412_000), pmk('Above 10%', 0.014, 61_000)] }), null, { now: NOW });
+assert.equal(buckets.kind, 'who', 'buckets are not dates');
+
+// ── movers: the change, not the level ─────────────────────────────────────────────────────────────────────────────────
+assert.deepEqual(biggestMove({ d1: 4, d7: 27 }), { v: 27, over: 'week' }, 'a week counts at half weight');
+assert.deepEqual(biggestMove({ d1: 5, d7: -1 }), { v: 5, over: 'day' });
+assert.deepEqual(biggestMove({ d1: null, d7: null }), { v: 0, over: null });
+// a row never claims a week's re-pricing while quoting a day's number
+const mvRows = sweep([
+  pev({ slug: 'fed', title: 'Fed decision in January?', volume: '16000000', tags: [{ label: 'Fed' }],
+    markets: [pmk('25 bps increase', 0.805, 4_200_000, { oneDayPriceChange: '0.04', oneWeekPriceChange: '0.27' })] }),
+  pev({ slug: 'alu', title: 'Canadian aluminum duty rate?', volume: '565000', tags: [{ label: 'Tariffs' }],
+    markets: [pmk('>40-50%', 0.56, 20_000, { oneDayPriceChange: '0.04' })] }),
+  pev({ slug: 'irn', title: 'Iran ceasefire continues through...?', volume: '69000000',
+    markets: [pmk('December 31', 0.905, 5_300_000, { oneWeekPriceChange: '0.08' })] }),
+], { cap: 2, now: NOW });
+const moved = movers(mvRows);
+assert.deepEqual(moved.map(r => r.key), ['fed', 'irn'], 'a 4-point day on a $20k rung is two traders, not the crowd');
+assert.deepEqual(moved[0].move, { v: 27, over: 'week' });
+
+// ── the unscheduled block the core reads ──────────────────────────────────────────────────────────────────────────────
+const un = unscheduled(mvRows);
+assert.ok(un.line.includes('Iran'), 'the headline is risk we have no other feed for');
+assert.ok(!un.line.includes('The Fed'), 'the Fed is held better by our own futures strip, so it is not news here');
+assert.match(un.crossCheck, /cb-pricing/, 'it is said separately, as a cross-check');
+assert.match(un.line, /untested as a predictor/, 'the claim is never upgraded');
+assert.ok(un.byMarket.OIL.moved.length >= 1, 'grouped by what each story bears on');
+assert.ok(un.byMarket.USD.moved.some(x => x.held === 'cb-pricing'), 'a held row is still carried and still grouped, and still marked as held');
+assert.equal(unscheduled([]).line, '');
+assert.match(unscheduled([{ lead: { p: 0.4, d1: 0, d7: 0, volume: 9e6 }, on: ['EUR'], storySay: 'France', key: 'f' }]).line,
+  /has moved more than 5 points this week/, 'a quiet board says so rather than reaching for a mover');
+
+// ── two speeds: discovery pages the board once a day, the refresh re-prices only the watch list ────────────────────────
+// A 100-event page of the real board is about 8.6 MB, so this split is the difference between a few hundred KB every half
+// hour and tens of megabytes. The test holds the shape of that split, not just the output.
+{
+  const page = (n, vol) => Array.from({ length: n }, (_, i) => pev({ slug: `d${vol}-${i}`, title: `Iran question ${vol}-${i}`,
+    volume: String(vol), markets: [pmk('yes', 0.2, 600_000)] }));
+  const urls = [], store = new Map();
+  const fetchImpl = async url => {
+    urls.push(url);
+    const body = (() => {
+      const off = Number(/offset=(\d+)/.exec(url)?.[1] ?? -1);
+      if (off === 0) return page(100, 9_000_000);
+      if (off === 100) return page(100, 3_000_000);
+      if (off === 200) return page(100, 10_000);                 // this page ends under the floor: paging must stop here
+      if (off > 200) throw new Error('paged past the floor');
+      if (/slug=/.test(url)) return [...new URLSearchParams(url.split('?')[1]).getAll('slug')]
+        .map(sl => pev({ slug: sl, title: 'Iran question', volume: '9000000', markets: [pmk('yes', 0.2, 600_000)] }));
+      return [];
+    })();
+    return { ok: true, status: 200, json: async () => body };
+  };
+  const app = fakeApp();
+  const api = mountPolymarket(app, { fetchImpl, gapMs: 0, topics: [], cap: 2, floor: 250_000,
+    r2Get: async k => store.get(k) ?? null, r2Put: async (k, v) => { store.set(k, v); } });
+  const v = await api.build();
+  assert.equal(v.discovery.pages, 3, 'paging stops at the page that ends below the floor');
+  assert.equal(v.discovery.scanned, 300);
+  assert.equal(v.board.length, 2, 'cap 2 per story, from 300 events of one story');
+  assert.ok(store.has('political-odds/_watchlist.json'), 'the watch list is persisted so a deploy does not re-sweep');
+  // the refresh asks for the kept slugs by name, never the board again
+  const sweepCalls = urls.filter(u => /offset=/.test(u)).length;
+  assert.equal(sweepCalls, 3);
+  assert.ok(urls.some(u => /\/events\?slug=/.test(u)), 'the refresh is by slug');
+
+  // a restart inside the day reads the stored list instead of paging the board again
+  const app2 = fakeApp(); const urls2 = [];
+  const api2 = mountPolymarket(app2, { fetchImpl: async u => { urls2.push(u); return fetchImpl(u); }, gapMs: 0, topics: [], floor: 250_000,
+    r2Get: async k => store.get(k) ?? null, r2Put: async () => {} });
+  const v2 = await api2.build();
+  assert.equal(urls2.filter(u => /offset=/.test(u)).length, 0, 'no re-sweep after a restart');
+  assert.equal(v2.board.length, 2, 'and the board is still priced');
+}
+
+// the history archive asks for the LEAD first: a ladder's `outcomes` are date-ordered, and the near rungs expire at ~100%
+{
+  const store = new Map(), asked = [];
+  const body = [pev({ slug: 'cf', title: 'Israel x Iran ceasefire continues through...?', volume: '69000000', markets: [
+    pmk('December 15', 0.996, 2_700_000), pmk('December 31', 0.905, 5_300_000)] })];
+  const api = mountPolymarket(fakeApp(), { gapMs: 0, topics: [], floor: 1000,
+    r2Get: async k => store.get(k) ?? null, r2Put: async (k, v) => { store.set(k, v); },
+    fetchImpl: async url => {
+      if (/prices-history/.test(url)) { asked.push(decodeURIComponent(/tokenId=([^&]+)/.exec(url)[1])); return { ok: true, status: 200, json: async () => ({ data: [{ timestamp: 1764547200, price: 0.9 }] }) }; }
+      return { ok: true, status: 200, json: async () => (/offset=/.test(url) ? body : /slug=/.test(url) ? body : []) };
+    } });
+  const v = await api.build();
+  assert.equal(v.board[0].lead.name, 'December 31');
+  await api.historyFor(v.board[0], { max: 1 });
+  assert.deepEqual(asked, ['tok-December 31'], 'the rung the row is about is the series a study gets');
+  assert.ok(store.has('political-odds/cf.json'), 'and it is snapshotted for research');
+}
 
 console.log('polymarket: ok');

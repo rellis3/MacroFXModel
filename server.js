@@ -23334,8 +23334,9 @@ async function _coreCatalystsStore(today = null) {
   if (!today && _caC.body && Date.now() - _caC.at < 10 * 60_000) return _caC.body;
   const CA = await import('./js/core/catalysts.js'), safe = (k, p) => p.catch(e => { console.warn(`[catalysts] ${k}:`, e.message); return null; });
   if (!_caHist.series || Date.now() - _caHist.at > 6 * 3600e3) { try { _caHist = { at: Date.now(), series: _seriesHistory(await _coreSzRows(), { perSeries: 60 }) }; } catch (e) { console.warn('[catalysts] surprise history:', e.message); } }
-  const [eventCalendar, cbPricing, surprise] = await Promise.all([safe('calendar', _coreEventCalendarStore()), safe('cb-pricing', _coreCbpStore()), safe('surprise', _coreSzStore())]);
-  const body = CA.coreStore({ eventCalendar, cbPricing, surprise, surpriseHistory: _caHist.series }, { now: Date.now(), today: today ?? _dpLondonDate(Date.now()) });
+  const [eventCalendar, cbPricing, surprise, politicalRisk] = await Promise.all([safe('calendar', _coreEventCalendarStore()), safe('cb-pricing', _coreCbpStore()), safe('surprise', _coreSzStore()),
+    safe('political-risk', _politicalOdds?.build ? _politicalOdds.build() : Promise.resolve(null))]);
+  const body = CA.coreStore({ eventCalendar, cbPricing, surprise, surpriseHistory: _caHist.series, politicalRisk }, { now: Date.now(), today: today ?? _dpLondonDate(Date.now()) });
   if (!today) _caC = { at: Date.now(), body };
   return body;
 }
@@ -40647,7 +40648,15 @@ svcInterval('eventOdds', () => _eventOdds.tick().catch(e => console.warn('[event
 // Political-risk prices (Polymarket, free public data): what a crowd pays on the elections and leadership that bear on G10
 // currencies, with the change that is the part a reader can use. Context, never a lean (js/polymarket.js POLY_NOTE).
 const _politicalOdds = _mountPolymarket(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON });
-svcInterval('politicalOdds', () => _politicalOdds.tick().catch(e => console.warn('[politicalOdds]', e.message)), 15 * 60_000);
+// 30 minutes, not 15: the refresh re-prices the watch list by slug and these are slow markets. The archive pass (daily
+// history to R2, the thing that grows a study's n) rides the same timer rather than taking a service id of its own.
+let _polyArchivedAt = 0;
+svcInterval('politicalOdds', async () => {
+  try {
+    await _politicalOdds.tick();
+    if (Date.now() - _polyArchivedAt > 6 * 3600e3) { _polyArchivedAt = Date.now(); await _politicalOdds.archive().catch(e => console.warn('[politicalOdds archive]', e.message)); }
+  } catch (e) { console.warn('[politicalOdds]', e.message); }
+}, 30 * 60_000);
 // ══ end of speeches, surprises and desk alerts ══════════════════════════════════════════════════════════════════════════
 
 // ══ Expectations vs reality, and transmission statistics on the Chain (owner, 2026-11-04, build list items 2 and 3) ═══════════════

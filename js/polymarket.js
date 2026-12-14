@@ -43,8 +43,82 @@ export const TOPICS = [
 // German chancellor markets were worth a few thousand dollars. A topic with nothing open reports found:false and comes
 // back on its own when a market opens: the list never invents a price to fill a row.
 
-/** Under these a price is an artefact, not an opinion: shown, marked thin, never spoken. */
-export const LIQUID = { minEventVolume: 50_000, minVolume: 5_000, maxSpread: 0.05 };
+// ---------------------------------------------------------------------------------------------------------------------
+// THE WHOLE BOARD, NOT EIGHT TOPICS. Owner, 2026-12-14: "not just the french but all sorts of events which may impact the
+// markets". The pinned TOPICS above were a watch list for G10 politics; the open board on 2026-12-14 held 1,500+ live
+// events, and the macro ones among them were far bigger than the pinned list: $57m on how many Fed cuts in 2026, $84m on a
+// US strike on Iran, $19m on Hormuz traffic returning to normal, $49m on a Taiwan invasion, plus direct price questions on
+// crude and on gold. So the board is DISCOVERED, and the pinned topics stay only as a floor that never drops off.
+//
+// HOW IT IS KEPT HONEST, given a model is doing the sorting:
+//   1. Noise is dropped by rule, not by judgement (sport, culture, celebrity, crypto price milestones: DROP / DROP_RX).
+//   2. Every kept event is matched to a STORY by a hand-written regex. A story is the thing a desk would name in a
+//      sentence. This matters more than it sounds: on 2026-12-14 the board held 73 separate Iran events, which are one
+//      story, and ranked by volume alone they would have been the whole board.
+//   3. What a story BEARS ON, and why, is written by hand in BEARS. A classifier may decide that an event is about Iran.
+//      It does not get to decide what Iran means for the euro. Anything unmatched is dropped, not guessed at.
+//   4. The number that reaches a reader is the CHANGE, not the level (see `movers`).
+
+/** The stories, in order: the first whose regex matches the title and tags wins, so put the narrower ones first
+ *  (Hormuz before Iran: a shipping-lane question is a supply story even when Iran is in its title). */
+export const STORIES = [
+  { key: 'hormuz', say: 'Hormuz and the shipping lanes', re: /\b(hormuz|bab el-?mandeb|tanker|blockade|shipping lane|suez)\b/i },
+  { key: 'iran', say: 'Iran: strikes, the regime and the nuclear file', re: /\b(iran|iranian|khamenei|pahlavi|tehran|kharg)\b/i },
+  { key: 'russia-ukraine', say: 'Russia, Ukraine and NATO', re: /\b(russia|russian|ukrain|putin|zelensk|crimea|nato|kremlin)\b/i },
+  { key: 'venezuela', say: 'Venezuela', re: /\b(venezuela|maduro|machado|caracas)\b/i },
+  { key: 'china-taiwan', say: 'China and Taiwan', re: /\b(china|chinese|taiwan|xi jinping|beijing)\b/i },
+  { key: 'israel-gaza', say: 'Israel, Gaza and Lebanon', re: /\b(israel|gaza|hamas|hezbollah|lebanon|houthi)\b/i },
+  { key: 'us-fed', say: 'The Fed', re: /\b(fed\b|fomc|federal reserve|powell|warsh|rate cut|rate hike|interest rate|basis points)\b/i },
+  { key: 'us-fiscal', say: 'US fiscal and the data flow', re: /\b(government shutdown|shutdown|debt ceiling|appropriat|omnibus|default on (its|the|us) debt)\b/i },
+  { key: 'trade', say: 'Trade and tariffs', re: /\b(tariff|trade (deal|war|agreement)|usmca|export ban|duty rate|section 232)\b/i },
+  { key: 'growth', say: 'Growth and inflation', re: /\b(recession|inflation|cpi\b|gdp\b|unemployment|payroll|jobs report|stagflation)\b/i },
+  { key: 'us-politics', say: 'US politics', re: /\b(trump|vance|congress|senate|midterm|impeach|supreme court|cabinet|insurrection|approval rating|democratic (presidential|nominee)|republican (presidential|nominee)|speaker of the house|presidential election winner)\b/i },
+  { key: 'france', say: 'France', re: /\b(france|french|macron|le pen|bardella|lecornu|m[ée]lenchon)\b/i },
+  { key: 'uk', say: 'The UK', re: /\b(uk\b|united kingdom|britain|british|starmer|farage|reform uk|downing street|gilt)\b/i },
+  { key: 'germany', say: 'Germany', re: /\b(germany|german|chancellor|merz|bundestag)\b/i },
+  { key: 'japan', say: 'Japan', re: /\b(japan|japanese|bank of japan|\bboj\b|\byen\b)\b/i },
+  { key: 'energy', say: 'Oil and gas supply', re: /\b(oil|crude|wti\b|brent|opec|diesel|natural gas|\blng\b|refiner|gasoline)\b/i },
+  { key: 'metals', say: 'Gold', re: /\b(gold|silver|bullion)\b/i },
+  { key: 'ai-equity', say: 'AI and the equity cycle', re: /\b(ai bubble|largest company|nvidia|openai|anthropic|data cent|\bipo\b|circuit breaker|s&p ?500|nasdaq|market crash|bear market)\b/i },
+];
+
+/** What each story bears on, and why. WRITTEN BY HAND, and the reason the sweep is allowed to run at all: the machine
+ *  finds the market, a person says what it means. `on` names the desk's own instrument families. A story with no entry
+ *  here is dropped from the board, so adding a story is a deliberate act. */
+export const BEARS = {
+  hormuz: { on: ['OIL', 'GOLD', 'JPY'], why: 'About a fifth of seaborne crude passes Hormuz: a closure is the shortest route there is from a headline to an oil price, and from there to the havens.' },
+  iran: { on: ['OIL', 'GOLD'], why: 'Iran is a supply story first. Strikes, a change of regime or a nuclear deal move the crude risk premium, and gold with it.' },
+  'russia-ukraine': { on: ['EUR', 'OIL', 'GOLD'], why: 'Europe pays this war in energy prices and defence budgets; a NATO clash is the euro\'s tail risk rather than a slow fundamental.' },
+  venezuela: { on: ['OIL'], why: 'Venezuelan supply, and US action against it, is a crude story and a heavy-barrel one specifically.' },
+  'china-taiwan': { on: ['AUD', 'JPY', 'indices', 'GOLD'], why: 'A Taiwan clash is the one event that would reprice Asian risk, the semiconductor chain and the yen at the same time.' },
+  'israel-gaza': { on: ['OIL', 'GOLD'], why: 'Regional escalation reaches markets through crude and the safe havens, not through the growth data.' },
+  // `held` names a core dataset that already covers this story from a DEEPER market. Checked on 2026-12-14: Polymarket
+  // put the January 2027 FOMC at an 80% chance of a 25bp hike and March at 56%; our own ZQ fed funds strip (core
+  // cb-pricing, from the laptop's IBKR feed) had the same meetings at +22bp and +17.7bp, which is 88% and 71% of a hike.
+  // They agree, and the futures strip is the better instrument: continuous, regulated and far deeper. So a `held` story is
+  // never presented as news. What Polymarket has that we hold nowhere else is the UNSCHEDULED risk below it.
+  'us-fed': { on: ['USD', 'indices', 'GOLD'], held: 'cb-pricing', why: 'The path of the funds rate is the largest standing input to the dollar, and gold trades the real rate off it. Our ZQ strip prices the same meetings more finely: read this as a cross-check, not as new information.' },
+  'us-fiscal': { on: ['USD'], why: 'A shutdown stops the data the whole desk reads, and has moved the dollar and the front end on its own.' },
+  trade: { on: ['USD', 'indices', 'AUD'], why: 'A tariff is a price shock and a growth shock at once, and it lands first on the dollar bloc and the open economies.' },
+  growth: { on: ['USD', 'indices'], why: 'The cycle question sitting behind every rate path: the crowd\'s odds on a recession or an inflation print.' },
+  'us-politics': { on: ['USD', 'indices'], why: 'Who holds Congress and the cabinet sets tax, tariffs and who is appointed to the Fed.' },
+  france: { on: ['EUR'], why: 'France is the euro area\'s second economy and its politics have moved the OAT-Bund spread before: a shift in who is likely to govern is a shift in the fiscal risk priced into the euro.' },
+  uk: { on: ['GBP'], why: 'UK politics prices through gilts and sterling together: 2022 is the reason a fiscal event in London is an FX event.' },
+  germany: { on: ['EUR'], why: 'Germany sets the bloc\'s fiscal stance: how much borrowing and defence spending the whole euro area does.' },
+  japan: { on: ['JPY'], held: 'cb-pricing', why: 'The yen trades on whether a government leans on the Bank of Japan to stay easy. BoJ meetings are priced in our own strips too; the political half (who leads, and what they demand of the bank) is not.' },
+  energy: { on: ['OIL', 'CAD'], why: 'A direct question on the price or the supply of crude and gas.' },
+  metals: { on: ['GOLD'], why: 'A direct price question on the metal the desk trades.' },
+  'ai-equity': { on: ['indices'], why: 'The index is an AI-capex trade: what the crowd pays on that cycle is close to what it pays on the index.' },
+};
+
+/** Dropped by rule before anything else is asked. Sport and culture are most of the board by event count; the crypto and
+ *  AI-rental price ladders are dropped because a "will X hit $150k" rung is a price target, not an event risk. */
+export const DROP_TAGS = /^(sports?|soccer|nfl|nba|mlb|nhl|ucl|champions league|epl|la ?liga|mls|football|basketball|baseball|hockey|tennis|golf|f1|boxing|ufc|olympics|culture|movies|tv|music|awards|celebrity|aliens|netflix|gaming|esports|rookie of the year|super ?bowl|team futures|nfl gameday|ucl matchday|weather|pandemics|space|crypto|crypto prices|bitcoin|ethereum|pre-market|fdv)$/i;
+export const DROP_RX = /\b(champion|super ?bowl|world cup|rookie|grossing movie|stranger things|jesus christ|aliens exist|album|oscar|grammy|emmy|\bmvp\b|playoff|gameday|hottest year|measles|hantavirus|pandemic|starship|epstein|maxwell|andrew tate|prince andrew|bitcoin|ethereum|satoshi|stablecoin|metamask|opensea|token launch|what price will|hit \$?[\d.]+k? (by|in)|all[- ]time high by|fdv above|rental price|mayor of|governing mayor|city council|borough|state senate|school board)\b/i;
+
+/** Under these a price is an artefact, not an opinion: shown, marked thin, never spoken. `minBoardVolume` is the floor for
+ *  a discovered event (higher than a pinned one: a pinned topic is on the board because we asked for it). */
+export const LIQUID = { minEventVolume: 50_000, minVolume: 5_000, maxSpread: 0.05, minBoardVolume: 250_000, minLeadVolume: 50_000 };
 
 export const POLY_NOTE = 'Polymarket public market data (mid of best bid and ask, in probability). A price is what a crowd will pay, not a forecast of any currency: CONTEXT to read beside a move, never a lean. Thin markets (under $5,000 traded or a spread over 5 points) are shown but never spoken. Untested as a predictor of FX moves — no study has been pre-registered or run.';
 
@@ -89,11 +163,32 @@ export function outcomeOf(m) {
 }
 
 /**
+ * A rung label as a timestamp, or null. NEVER use bare Date.parse here: V8 accepts arbitrary strings on an
+ * implementation-specific path, and on 2026-12-14 `Date.parse("Above 4.5%")` returned a valid 2001 timestamp, which made
+ * every inflation BUCKET ladder read as a ladder of dates. A year-less label ("December 31") also parses as 2001, so the
+ * year is resolved to whichever of this year or next puts the date nearest `now`.
+ */
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+export function rungDate(label, now = Date.now()) {
+  const t = String(label ?? '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) { const v = Date.parse(`${t}T00:00:00Z`); return Number.isFinite(v) ? v : null; }
+  const m = /^([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?$/i.exec(t);
+  if (!m) return null;
+  const mi = MONTHS.findIndex(x => x.startsWith(m[1].toLowerCase()));
+  const day = Number(m[2]);
+  if (mi < 0 || !(day >= 1 && day <= 31)) return null;
+  if (m[3]) return Date.UTC(Number(m[3]), mi, day);
+  const y = new Date(now).getUTCFullYear();
+  const cand = [Date.UTC(y - 1, mi, day), Date.UTC(y, mi, day), Date.UTC(y + 1, mi, day)];
+  return cand.sort((a, b) => Math.abs(a - now) - Math.abs(b - now))[0];
+}
+
+/**
  * A Polymarket event, as the page and the desk read it: the topic it answers, how much has traded on it, and its outcomes
  * biggest first. `top` keeps the leaders; the rest are summed into `othersP` so the probabilities still account for the
  * whole event rather than quietly dropping the tail.
  */
-export function normalise(ev, topic = null, { top = 6 } = {}) {
+export function normalise(ev, topic = null, { top = 6, now = Date.now() } = {}) {
   if (!ev) return null;
   const all = (ev.markets ?? []).filter(m => m && m.closed !== true && m.closed !== 'True' && m.archived !== true)
     .map(outcomeOf).filter(Boolean);
@@ -103,15 +198,40 @@ export function normalise(ev, topic = null, { top = 6 } = {}) {
   // and the rest are counted, not listed: there is nothing to say about a price nobody has paid.
   const live = all.filter(o => !o.thin).sort((a, b) => b.p - a.p);
   const vol = num(ev.volume), liq = num(ev.liquidity);
-  const kept = live.slice(0, top), rest = live.slice(top);
+  let kept = live.slice(0, top), rest = live.slice(top);
   // A LADDER OF DEADLINES reads differently from a field of candidates. The topic says which it expects, but the event
   // picked may not be the one pinned, so the shape is also read off the data: two or more live rungs whose every label is
-  // a date is a ladder whatever the topic says. Its headline is the nearest rung STILL IN DOUBT — the nearest rung alone
-  // is usually one about to expire at 0% or 100%, which carries no news, while "32% by 20 March" is a reader's number.
-  const dated = kept.map(o => ({ o, t: Date.parse(o.name) })).filter(x => Number.isFinite(x.t)).sort((a, b) => a.t - b.t);
-  const ladder = (topic?.kind === 'when' || (kept.length >= 2 && dated.length === kept.length)) && dated.length > 0;
-  const open2 = dated.filter(x => x.o.p >= 0.05 && x.o.p <= 0.95);
-  const lead = ladder ? (open2[0] ?? dated[0]).o : (kept[0] ?? null);
+  // a date is a ladder whatever the topic says.
+  //
+  // The rungs are read over EVERY live outcome, not the six kept for display. A top-six-by-price cut throws away exactly
+  // the rungs that matter: checked on 2026-12-14, the Israel-Iran ceasefire ladder had eleven live rungs and its six
+  // dearest were all the near dates at 96% to 99.6%, about to expire, while the informative rung was the furthest date.
+  //
+  // WHICH RUNG LEADS. A ladder runs in one of two directions and the data does not say which: "happens BY date X" rises
+  // with the date, "continues THROUGH date X" falls with it. So the rung picked is the one CLOSEST TO EVEN ODDS, which is
+  // the rung the crowd is least sure about and reads naturally either way, deepest book breaking a tie. The old rule took
+  // the nearest rung in doubt, which on a "continues through" ladder picks one expiring tomorrow at 99.6%.
+  const datedAll = live.map(o => ({ o, t: rungDate(o.name, now) })).filter(x => Number.isFinite(x.t)).sort((a, b) => a.t - b.t);
+  // A MAJORITY of dated rungs, not all of them: a real ladder often carries one "Other" or one named rung alongside the
+  // dates, and requiring every label to be a date made those events read as a field of candidates, so the row said
+  // "prices December 31 at 3%" instead of "a 3% chance by December 31".
+  // A MAJORITY of dated rungs, and ONE IS ENOUGH. A ladder expires rung by rung, so by the time a desk reads it most are
+  // closed and the live remainder is often a single date: "NATO x Russia military clash by...?" had eight rungs and one
+  // still open on 2026-12-14. Requiring two made those read as a field of candidates, so the row said "prices December 31
+  // at 3%" rather than "a 3% chance by December 31". A "yes"/candidate label is not a date, so this stays off those.
+  const ladder = (topic?.kind === 'when' || (datedAll.length >= 1 && datedAll.length >= live.length * 0.6)) && datedAll.length > 0;
+  // THE DEEPEST RUNG THAT IS STILL IN DOUBT, and failing that the deepest rung at all. Depth has to come before
+  // uncertainty: the US-shutdown ladder on 2026-12-14 held $466k on this month's rung and $16k on a 2027 one, and ranking
+  // by uncertainty alone handed the headline to the $16k book. When nothing is in doubt the deepest rung is still the
+  // honest answer — "a <1% chance by December 31, down 24.6 points in a week" is the news that the December shutdown came
+  // off the board, which is exactly what a desk wants to hear.
+  const byDepth = (a, b) => (b.o.volume ?? 0) - (a.o.volume ?? 0);
+  const deep = datedAll.filter(x => (x.o.volume ?? 0) >= LIQUID.minLeadVolume);
+  const doubt = deep.filter(x => x.o.p >= 0.05 && x.o.p <= 0.95);
+  const pick = [...doubt].sort(byDepth)[0] ?? [...deep].sort(byDepth)[0] ?? [...datedAll].sort(byDepth)[0];
+  const lead = ladder ? (pick?.o ?? null) : (kept[0] ?? null);
+  // a ladder is shown as a timeline: dates in order read as a schedule, dates ranked by price read as nothing at all
+  if (ladder) kept = datedAll.slice(0, top).map(x => x.o);
   return {
     key: topic?.key ?? ev.slug, kind: ladder ? 'when' : 'who', ccy: topic?.ccy ?? null, say: topic?.say ?? ev.title, why: topic?.why ?? null,
     title: ev.title ?? null, slug: ev.slug ?? null, endDate: ev.endDate ?? null,
@@ -157,6 +277,101 @@ export function boardLine(rows, { n = 3, minMove = 2 } = {}) {
   const movers = live.filter(r => Math.abs(r.lead.d7) >= minMove).sort((a, b) => Math.abs(b.lead.d7) - Math.abs(a.lead.d7)).slice(0, n);
   if (!movers.length) return live.length ? 'No political-risk price on the watch list has moved more than 2 points this week.' : '';
   return `Political risk, by what the crowd pays: ${movers.map(r => `${pctOf(r.lead.p)} ${r.kind === 'when' ? `by ${r.lead.name}` : `on ${r.lead.name}`} for ${r.say} (${pp(r.lead.d7)} this week)`).join('; ')}. Prices, not forecasts.`;
+}
+
+/**
+ * Which story a raw Polymarket event belongs to, and what that story bears on. null when it is noise, when no story
+ * matches, or when the matched story has no hand-written BEARS entry (an unmapped story is dropped, never guessed at).
+ */
+export function classify(ev) {
+  if (!ev) return null;
+  const tags = (ev.tags ?? []).map(t => String(t?.label ?? t?.slug ?? ''));
+  const title = String(ev.title ?? '');
+  if (tags.some(t => DROP_TAGS.test(t)) || DROP_RX.test(title)) return null;
+  const hay = `${title} ${tags.join(' ')}`;
+  const st = STORIES.find(s => s.re.test(hay));
+  const b = st ? BEARS[st.key] : null;
+  return st && b ? { story: st.key, say: st.say, on: b.on, why: b.why, held: b.held ?? null } : null;
+}
+
+/**
+ * The discovered board: every open event the sweep keeps, biggest book first, at most `cap` per story.
+ *
+ * The cap is the point of this function. On 2026-12-14 the open board held 73 Iran events and 63 US-politics ones, and
+ * ranked by volume alone the board would have been those two stories and nothing else. One deep book per story says the
+ * same thing and leaves room for the other sixteen.
+ */
+export function sweep(events, { cap = 2, floor = LIQUID.minBoardVolume, top = 6, now = Date.now() } = {}) {
+  const rows = [];
+  for (const ev of events ?? []) {
+    if (!ev || ev.closed === true || ev.closed === 'True' || ev.archived === true) continue;
+    if ((num(ev.volume) ?? 0) < floor) continue;
+    const c = classify(ev);
+    if (!c) continue;
+    const row = normalise(ev, { key: ev.slug, ccy: null, say: ev.title ?? c.say, why: c.why }, { top, now });
+    if (!row?.lead || row.thin) continue;                       // no live book: nothing has been paid, so there is no view
+    rows.push({ ...row, story: c.story, storySay: c.say, on: c.on, held: c.held, pinned: false });
+  }
+  return capStories(rows, cap);
+}
+
+/** The deepest `cap` books per story, biggest first. Split out so a sweep can run PAGE BY PAGE and cap once at the end:
+ *  a 100-event page of the Polymarket board is about 8.6 MB, and holding six of them to sort them cost this server its
+ *  memory the last time something did that (project_railway_memory_malloc). */
+export function capStories(rows, cap = 2) {
+  const out = [...(rows ?? [])].sort((a, b) => (b.volume ?? 0) - (a.volume ?? 0));
+  const n = new Map();
+  return out.filter(r => { const k = n.get(r.story) ?? 0; if (k >= cap) return false; n.set(r.story, k + 1); return true; });
+}
+
+/**
+ * What the crowd RE-PRICED, which is the only part of this feed that carries news. A level is mostly a standing fact
+ * about a country; a change is something having happened. `d1` is the day's move in percentage points, `d7` the week's.
+ */
+export function movers(rows, { minD1 = 3, minD7 = 5, n = 6, minLeadVolume = 250_000 } = {}) {
+  // The floor is on the LEADER'S OWN book, not the event's. An event can have $600k across its rungs and $20k on the rung
+  // that jumped; a 4-point day on $20k is two people trading, not the crowd changing its mind.
+  const live = (rows ?? []).filter(r => r?.lead && !r.thin && (r.lead.volume ?? 0) >= minLeadVolume);
+  return live.filter(r => (fin(r.lead.d1) && Math.abs(r.lead.d1) >= minD1) || (fin(r.lead.d7) && Math.abs(r.lead.d7) >= minD7))
+    .map(r => ({ ...r, move: biggestMove(r.lead) })).sort((a, b) => Math.abs(b.move.v) - Math.abs(a.move.v)).slice(0, n);
+}
+
+/** Whichever of the day's or the week's move is the larger, with the window it belongs to, so a row never claims a week's
+ *  re-pricing while quoting a day's number. A week is compared on half weight: 5 points over a week is a day's 2.5. */
+export function biggestMove(lead) {
+  const d1 = fin(lead?.d1) ? lead.d1 : null, d7 = fin(lead?.d7) ? lead.d7 : null;
+  if (d1 == null && d7 == null) return { v: 0, over: null };
+  if (d7 == null || (d1 != null && Math.abs(d1) >= Math.abs(d7) / 2)) return { v: d1, over: 'day' };
+  return { v: d7, over: 'week' };
+}
+
+/**
+ * The board as the core's catalysts engine reads it: the UNSCHEDULED risk, grouped by what each story bears on.
+ *
+ * Scheduled catalysts have a date and a consensus, so they can be sized. These cannot: nothing says when a strike or a
+ * resignation happens, which is exactly why they sit in their own block and never join the release counts that drive the
+ * expected range. The `moved` list is what to actually read; `standing` is the rest, there so a reader can see the level
+ * a change happened from.
+ */
+export function unscheduled(rows, { minD7 = 5, minD1 = 3 } = {}) {
+  const live = (rows ?? []).filter(r => r?.lead && !r.thin);
+  const mv = movers(live, { minD1, minD7, n: 99 });
+  const mvK = new Set(mv.map(r => r.key));
+  const byMarket = {};
+  for (const r of live) for (const m of r.on ?? []) {
+    (byMarket[m] ??= { moved: [], standing: [] })[mvK.has(r.key) ? 'moved' : 'standing']
+      .push({ key: r.key, story: r.story, say: r.storySay ?? r.say, title: r.title, p: r.lead.p, name: r.lead.name, d1: r.lead.d1, d7: r.lead.d7, volume: r.volume, held: r.held ?? null, why: r.why });
+  }
+  for (const v of Object.values(byMarket)) { const by = (a, b) => Math.abs(b.d7 ?? 0) - Math.abs(a.d7 ?? 0); v.moved.sort(by); v.standing.sort((a, b) => (b.volume ?? 0) - (a.volume ?? 0)); }
+  // A story we already hold from a deeper market (see BEARS.held: the Fed, from our own ZQ strip) is a cross-check, not
+  // news, so it is kept off the headline and said separately. The headline is for risk we have no other feed for.
+  const own = mv.filter(r => !r.held), xc = mv.filter(r => r.held);
+  const one = r => { const m = r.move ?? biggestMove(r.lead); return `${r.storySay ?? r.say} ${pctOf(r.lead.p)} on ${r.lead.name} (${pp(m.v)} in a ${m.over ?? 'day'}, bears on ${(r.on ?? []).join('/')})`; };
+  const line = own.length
+    ? `Unscheduled risk, by what the crowd re-priced: ${own.slice(0, 3).map(one).join('; ')}. Prices, not forecasts: untested as a predictor of any of these markets.`
+    : live.length ? `No unscheduled risk on the board has moved more than ${minD7} points this week (${live.length} live books read).` : '';
+  const crossCheck = xc.length ? `Also re-priced, but held better by our own data: ${xc.slice(0, 2).map(r => `${one(r)}, which core ${r.held} prices from futures`).join('; ')}.` : '';
+  return { line, crossCheck, nLive: live.length, nMoved: mv.length, byMarket, thresholds: { minD1, minD7 } };
 }
 
 /**

@@ -35,7 +35,7 @@ export const ENGINES = {
   'ohlc-range': E('/api/ohlc-range', 1, 'Daily ranges (OHLC)', 48),
   'fx-expiries': E('/api/fx-expiries', 1, 'FX option expiries (DTCC public FX options, laptop daily push): open size by pair, date and strike; today\'s near-spot list', 24, false),
   'event-odds': E('/api/event-odds', 1, 'Prediction-market odds per release (Kalshi): the priced range before a print, how surprising it was after', 24, false),
-  'political-odds': E('/api/political-odds', 1, 'Political-risk prices (Polymarket): what a crowd pays on elections and leadership that bear on G10 currencies, with the 1d/1w/1m change', 24, false),
+  'political-odds': E('/api/political-odds', 1, 'Political-risk prices (Polymarket): the open market swept and grouped into stories (Hormuz, Iran, the Fed, Taiwan, France, a shutdown), each with what it bears on, what it re-priced over a day/week/month and a daily series in R2; read by catalysts (L3) as the undated half of what could change the view', 24, false),
   // layer 2: fundamentals
   'macro-scorecard': E('/api/macro-scorecard', 2, 'Macro scorecard (the fundamental pillars’ engine)', 24 * 45, false),
   // layer 3: derived engines
