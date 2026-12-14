@@ -3506,3 +3506,22 @@ UNDERPOWERED, positive but mostly not clear.
 
 **Cost.** One script, `c1_curv_confirm.py`, below-normal priority, about 10-20 min a market. Writes `tables/c1_curv_confirm_<I>.json`.
 Run alongside the resumed BE8 (§48), which stopped on 2026-12-11 after the GOLD control and four touch sets.
+
+## 51. Batch 2: the other 20 FX on the board (brief 2026-12-14, owner: "them all ... we have 40 assets, why only 10?")
+
+**Why.** The live board carries 40 markets. The core 4 built the engine; Â§48 tested it on 10 more. The remaining 26 are 20 FX
+pairs and 6 commodities (SILVER, COPPER, WTI, BRENT, PLATINUM, PALLADIUM). The 20 FX have M1 caches and forecast history, so
+they can be built and tested now. The commodities have no local M1 and no export fold specs, so their forecast history cannot
+be built with the current code: they are batch 3, after an M1 fetch and a forecast-history adapter for the QLIKE CFD lines.
+
+**Markets.** AUDCAD AUDCHF AUDJPY AUDNZD CADCHF CADJPY CHFJPY EURAUD EURCAD EURCHF EURJPY EURNZD GBPAUD GBPCAD GBPCHF GBPNZD
+NZDCAD NZDJPY NZDUSD USDCHF. Built with the same A1, A2 run 3, A3 code, data to 2026-12-01.
+
+**Spec and pass rule: Â§48 unchanged** (`be8_replicate.py`, frozen BE1 spec, walk-forward refit, beats the old control with the
+95% range clear of 0 and both halves > 0, a market passes when touch and checkpoint both pass). **Confirmed: >= 14 of 20 (the
+Â§48 70%). Partial 10-13. <= 9: the engine does not generalise to the crosses.** A market that passes is eligible for the live
+page; a market that fails is not, whatever the batch verdict.
+**Curvature (Â§50 spec), reported as an extension, not part of the Â§50 verdict:** same pass rule per market.
+
+**Expectation (a guess).** The touch engine passed 10 of 10 in Â§48 at the core-4 size, so I expect most crosses to pass on
+touch; the checkpoint half is the open part.
