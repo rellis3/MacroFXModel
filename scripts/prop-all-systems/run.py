@@ -127,7 +127,7 @@ def main(only):
             gate = c['ev_gap'] > 0 and e['ci_daily'][0] > 0 and e['p_holm'] < 0.05
             e['verdicts'][f] = {'best_size': float(s), 'ev': c['system']['ev'], 'ev_twin': c['twin']['ev'], 'ev_gap': c['ev_gap'],
                                 'funded': c['system']['funded'], 'funded_twin': c['twin']['funded'],
-                                'call': 'pays from its edge' if gate else ('pays from the structure only' if c['system']['ev'] > 0 else "doesn't pay")}
+                                'call': "doesn't pay" + (' (beats its twin)' if gate else '') if c['system']['ev'] <= 0 else ('pays from its edge' if gate else 'pays from the structure only')}
     # the mirror: a planted +0.1R per trade on one system's twin must lift the funded rate
     if PLANT in SYSTEMS and (not only or PLANT in only):
         g, scale, _ = daily(SYSTEMS[PLANT][0](), SYSTEMS[PLANT][1])

@@ -1,0 +1,60 @@
+{
+  "id": "prop-all-systems",
+  "at": "2026-12-14T13:47:09.242Z",
+  "outcomes": [
+    {
+      "code": "MISALIGNED",
+      "detail": "scored data runs past the lockbox cut 2026-08-21 (systems.oi-line-close-entry.to)",
+      "numbers": {
+        "latest": "2026-12-03",
+        "lockbox": "2026-08-21"
+      },
+      "kind": "mechanical",
+      "blocks": [],
+      "exemption": "owner rule \"analysis shows all data\" (2026-12): each system is used over its own stored window, some past the lockbox cut"
+    }
+  ],
+  "verdictWord": "context",
+  "notes": [
+    "prereg declares a QA exemption this pass cannot read: nothing",
+    "prereg declares a QA exemption this pass cannot read: each",
+    "bar not found (no pass bar in results.json or the prereg §5/§6; UNDERPOWERED cannot be checked against a bar)",
+    "MISALIGNED is exempted by the prereg: owner rule \"analysis shows all data\" (2026-12): each system is used over its own stored window, some past the lockbox cut"
+  ],
+  "inputs": {
+    "prereg": "forge/PROP_ALL_SYSTEMS_PREREG.md",
+    "preregRegistered": "2026-12-14",
+    "preregFirstCommit": {
+      "sha": "d26d21ff",
+      "date": "2026-12-14T13:08:20Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/prop-all-systems/results.json",
+    "resultsMd": "analysis/output/prop-all-systems/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-14T13:46:08Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "context",
+    "verdictSource": "results.json verdict",
+    "seed": 20261214,
+    "B": 2000,
+    "blocks": 28,
+    "bar": null,
+    "barSource": null,
+    "gateN": null,
+    "registeredMde": null,
+    "registeredMdeProse": null,
+    "controls": [
+      "mirror",
+      "planted_R_per_trade",
+      "planted_funded"
+    ],
+    "splits": [],
+    "latestScoredDate": {
+      "key": "systems.oi-line-close-entry.to",
+      "date": "2026-12-03"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

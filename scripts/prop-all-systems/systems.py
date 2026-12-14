@@ -9,12 +9,15 @@ import gzip
 import json
 from pathlib import Path
 
+import sys
+
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 AO = ROOT / 'analysis/output'
 LDN = 'Europe/London'
+sys_path = str(ROOT / 'scripts/noise-area-momentum')
 
 
 def _std_system(sid):
@@ -70,14 +73,39 @@ def _jordan_line_F():
     return pd.concat(out, ignore_index=True)
 
 
+def _checks():
+    if sys_path not in sys.path:
+        sys.path.insert(0, sys_path)
+    from engine import CHECKS
+    return CHECKS
+
+
 def _noise(sym):
     def f():
+        CHECKS = _checks()
         t = json.load(open(AO / f'noise-area-momentum/trades_{sym}.json'))
-        days = json.load(open(AO / f'noise-area-momentum/days_{sym}.json'))
+        # 'day' indexes the study's day list from its start (run.py: t[0] - i0); days_<SYM>.json is only a viewer sample,
+        # so the dates come from the cached day list (NQ v3, ES v2: both give the study's 2,675 days from 2015-12-28)
+        z = np.load(AO / f'noise-area-momentum/_cache/{sym}_days_{"v3" if sym == "NQ" else "v2"}.npz', allow_pickle=True)['days']
+        st = json.load(open(AO / 'noise-area-momentum/results.json'))['instruments'][sym]['start']
+        i0 = int(np.searchsorted(z, pd.Timestamp(st).value // 86_400_000_000_000))
+        assert len(z) - i0 == json.load(open(AO / 'noise-area-momentum/results.json'))['instruments'][sym]['n_days']
         d = pd.DataFrame(t['rows'], columns=t['cols'])
-        date = d.day.map(lambda i: days[int(i)]['date'])
+        date = pd.to_datetime(z[i0 + d.day.astype(int).to_numpy()], unit='D').strftime('%Y-%m-%d')
         ret = d.net_bp_1x.astype(float) * d.lev_v3.astype(float) / 100.0   # % of account at the study's vol target
-        return pd.DataFrame({'date': date, 'R': ret, 'mae': np.nan})
+        # worst point while open, from the study's own minute bars (engine.trades: entry at the close of CHECKS[k], exit
+        # at CHECKS[exit] or the last bar); lows for longs, highs for shorts, half the cost at entry
+        Z = np.load(AO / f'noise-area-momentum/_cache/{sym}_days_{"v3" if sym == "NQ" else "v2"}.npz', allow_pickle=True)
+        C, H, L, O, last = Z['close'], Z['high'], Z['low'], Z['open'], Z['last']
+        mae = []
+        for dd, k, ek, side, net, g, lev in zip(i0 + d.day.astype(int), d.entry_slot, d.exit_slot, d.side, d.net_bp_1x, d.gross_bp_1x, d.lev_v3):
+            a0 = CHECKS[int(k)]
+            a1 = CHECKS[int(ek)] if int(ek) < 12 else int(last[dd])
+            px0 = C[dd, a0]
+            path = L[dd, a0:a1 + 1] if side > 0 else H[dd, a0:a1 + 1]
+            worst = side * (np.nanmin(path) - px0 if side > 0 else np.nanmax(path) - px0) / O[dd] * 1e4 - (g - net) / 2
+            mae.append(min(worst, net, 0) * lev / 100.0)
+        return pd.DataFrame({'date': date, 'R': ret, 'mae': mae})
     return f
 
 

@@ -141,4 +141,14 @@ as at most one trigger per day, from the day's worst point). Profit above the fi
 processing fee on a final reward is not modelled. The firm rule is taken from the firm, not from the smoke-test output.
 
 
+### A2 — 2026-12-14 — POST-HOC (results seen)
+After the first full run, two checks on the top rows. (1) noise-area-momentum stored no MAE, so its daily-loss and Goat
+Guard checks used min(0, result), which is optimistic. Its worst point while open is now computed from the study's own
+minute bars (engine.trades entry/exit bars; lows for longs, highs for shorts; half the cost at entry). This can only
+lower that system's numbers. (2) analogml-motif tops FTMO: its export uses `barrier_race` with optimistic same-bar ties
+(target wins; the module's own docs put the overstatement at ~14% of total R), it has no banked VALIDATED entry
+(`motif-regime-lookahead` is CONTEXT), and the live motif bot's 44 MT5 trades (cost-verification, Sep-Oct 2026) won
+25% against a 40% break-even at 1.5R. It stays in the table, labelled; it cannot be called "pays from its edge" on
+this evidence. Both changes describe or demote; neither promotes.
+
 ## RESULTS

@@ -14,7 +14,7 @@ Generated 2026-12-14.
 | validated | 216 |
 | null | 359 |
 | underpowered | 282 |
-| context (base rates, descriptions: not counted as tests) | 126 |
+| context (base rates, descriptions: not counted as tests) | 127 |
 | pre-registrations with no banked verdict (below) | 26 |
 
 **What the count says (Lesson 02 §05).** If none of the 857 claims were real, tests at the usual 5% size would still pass
@@ -1007,6 +1007,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-13 | variance-premium-direction | volatility | underpowered | forge/VARIANCE_PREMIUM_PREREG.md |
 | 2026-12-13 | variance-premium-timing | volatility | null | forge/VARIANCE_PREMIUM_PREREG.md |
 | 2026-12-14 | market-stats-pd-break-oot | price | underpowered | forge/MARKET_STATS_PD_BREAK_OOT_PREREG.md |
+| 2026-12-14 | prop-all-systems | execution | context | forge/PROP_ALL_SYSTEMS_PREREG.md |
 | 2026-12-14 | release-book | events | validated | forge/RELEASE_BOOK_PREREG.md |
 | 2026-12-14 | stock-yield-sign-persistence | macro | context | forge/STOCK_YIELD_SIGN_PERSISTENCE_PREREG.md |
 | 2026-12-14 | stock-yield-sign-persistence-events | macro | validated | forge/STOCK_YIELD_SIGN_PERSISTENCE_PREREG.md |
