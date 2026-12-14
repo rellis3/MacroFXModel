@@ -4402,7 +4402,7 @@
   {
    "id": "vts-verify-queue-2026-12-13",
    "programme": "Vol term structure",
-   "column": "running",
+   "column": "done",
    "title": "Verification of the section 38 result: forward, placebo, Holm, sweep, B1 re-run",
    "theory": "Owner 13 Dec, after the peer review: \"what else do we need to verify and validate the approach, analysis and outcome on?\" then \"yes do them all\"",
    "why": "A result is not validated until it survives a placebo, a multiple-testing correction, other thresholds, and new data the fit never saw",
@@ -4413,7 +4413,7 @@
     "Holm on the section 38 tables",
     "B1 vol-matched placebo flag VTS_B1_VMATCH"
    ],
-   "outcome": "Forward 189 rows per market, lifts +10 to +27% over the frozen old control (not readable before 500 rows, about 30 Dec); placebo -0.02 to -0.11 with the real adds reproduced exactly; Holm: gap survives on 4 of 4 at checkpoints and 3 of 4 at touches, curvature nowhere in the registered cell; sweep: gap passes all 16 cells, speed every 1-hour cell; one sweep find: curvature +0.4 to +0.5 at the next-hour outcome on gold, NQ, GBPUSD (gold alone survives Holm across 48 cells). Pending: B1 vol-matched",
+   "outcome": "Forward 189 rows per market, lifts +10 to +27% over the frozen old control (not readable before 500 rows, about 30 Dec); placebo -0.02 to -0.11 with the real adds reproduced exactly; Holm: gap survives on 4 of 4 at checkpoints and 3 of 4 at touches, curvature nowhere in the registered cell; sweep: gap passes all 16 cells, speed every 1-hour cell; one sweep find: curvature +0.4 to +0.5 at the next-hour outcome on gold, NQ, GBPUSD (gold alone survives Holm across 48 cells). B1 vol-matched (14 Dec): the real-vs-dummy ending-mix gap about halves once dummies match recent realised vol; 3 of the 5 banked B1 cells hold (accel=decel 240m, release=none 240m, trend=with 60m), level=high is absorbed by the match as expected, trend=with 240m drops on a bootstrap margin; still size not direction",
    "next": "Read the forward tally weekly; 500 rows per market about 2026-12-30. Bank the surviving gap add in the Evidence Book once B1 lands",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md section 49",
@@ -4433,7 +4433,7 @@
      "Sweep done: gap robust to threshold and horizon; curvature shows at the 1-hour outcome only (sweep find, goes to a confirm on the section 48 markets)"
     ]
    ],
-   "verdict": ""
+   "verdict": "VALIDATED (gap add: placebo clean, Holm, sweep); B1 size finding CONTEXT at half strength; forward tally pending 500 rows"
   },
   {
    "id": "vts-d4-second-derivative",
@@ -4616,6 +4616,37 @@
       "status": "done",
       "answer": "Built raw (A3, C1) and as expected change from the forecaster (E1, L1).",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+  },
+  {
+   "id": "straddle-paper",
+   "programme": "Vol term structure",
+   "column": "running",
+   "title": "Paper straddle bot: C.OG's direction-free option trade, at real prices",
+   "theory": "C.OG 9 and 14 Dec: when the vol layer says a move is coming, buy a straddle (delta-neutral long vega); direction doesn't matter",
+   "why": "Stage 1 (realised vs a 30-day implied) could not test the trade itself; only real short-dated option prices can say whether the signal beats the premium",
+   "objective": "Traded book (engine odds >= 0.30 and options not dear) beats buying the same straddle at every checkpoint, and is itself positive after spread",
+   "steps": [
+    "prereg forge/STRADDLE_PAPER_PREREG.md",
+    "bot.py + score.py + hidden 15-min task",
+    "first trades 2026-12-15",
+    "judge at 150 traded trades or 2027-06-30"
+   ],
+   "outcome": "",
+   "next": "Read score.json monthly; no rule change before the judge date",
+   "links": [
+    "forge/STRADDLE_PAPER_PREREG.md",
+    "scripts/straddle-paper/bot.py"
+   ],
+   "from": [
+    "vts-o1-realised-vs-implied"
+   ],
+   "log": [
+    [
+     "2026-12-14",
+     "Owner go; pre-registered and built; IBKR paper probe quotes GC"
+    ]
+   ],
+   "verdict": ""
       "card": "vts-c1"
      },
      {
