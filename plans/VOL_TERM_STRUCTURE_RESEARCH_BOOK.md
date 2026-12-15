@@ -3602,7 +3602,8 @@ curvature add at the next 1 h (the §50 extension):
 | NZDUSD | +25.7 [23.5, 27.8] | +14.9 [13.5, 16.2] | +6.0 [-2.4, 13.8] | 1.47 / 1.14 | +0.2 [-0.1, 0.5] |
 | USDCHF | +23.6 [21.7, 25.6] | +14.6 [13.1, 15.8] | +9.4 [3.1, 15.8] | 0.93 / 0.59 | -0.0 [-0.3, 0.3] |
 
-All 20 pass both sets with both halves positive (touch +21 to +37, checkpoints +14 to +26). Calibration exceeds 2 pp on AUDNZD
+All 20 pass both sets with both halves positive (touch +21 to +37, checkpoints +14 to +26). (Correction 2026-12-15: GBPCAD's touch
+lift is inflated by one block with a stuck forecast; +24.5 [22.1, 26.8] without it, still a pass. See the section 53 outcome.) Calibration exceeds 2 pp on AUDNZD
 (2.3 / 2.6), GBPCAD (2.3 / 2.1) and EURAUD, GBPCHF (cp 2.0-2.1); none passes the 3 pp flag. **Verdict: the engine generalises
 to the crosses; per §51 all 20 are eligible for the live page.**
 Curvature extension: 7 of 20 pass (AUDCAD, AUDJPY, AUDNZD, EURJPY, GBPCHF, NZDCAD, NZDJPY), 3 are clearly negative (EURCAD,
@@ -3665,3 +3666,123 @@ difference on 3.0m+ bars a market); the store was topped up to 2026-12-15 and PA
 lockbox since the 2026-12-12 audit, and a rebuild with LADDER_LOCK=2026-12-03 reused the cached `qlike_build` rows. Seen, not
 banked: it passed 5 of 5 with touch +17.9 to +23.9, so the rerun was for the registered window, not for a better number. The
 table above is the registered window (to 2026-12-01), lines rebuilt from scratch. No spec change.
+
+## 53. BE9: return touches, price coming back to a line from outside (brief given and approved 2026-12-15)
+
+**Why.** Owner, 2026-12-15, on gold's Close+ p50 at 13:30: "surly it tests in both directions?" It does not. The Open is scored from
+both sides; Close and Proj lines only when price arrives from the open's side (`c3b_touches.py`, `u1_levels.py`). Gold fell back
+through Close+ p50 and dropped about 28 dollars in half an hour with no odds shown. No study of return touches was found in the book,
+register or scripts. Written before any outcome on a return touch was looked at; only counts and the touch rule were checked
+(inside rows identical with the switch off; the Close-line rule recounted minute by minute on GOLD and EURCHF, 0 days differ).
+
+**Return touch.** Close+/- and Proj H/L, p50 / p75 / p90. Price first trades beyond the line by 0.1 x the day's sigma (the same
+distance as the inside re-arm), then, in a later minute, trades back to the line from outside. It counts again only after going
+beyond by that distance again. Scored 02:05 to 20:00 London. `side` = the line's own side, as the live engine would feed it. Inputs use
+minutes before the touch only; the outcome is unchanged (next 60 minutes from the minute after the touch >= 1.5 x the variance
+this clock usually carries). `u1_levels.build(ret=True)`, default off.
+
+**Tests, per market, 40 markets, all data to 2026-12-01, the section 48 blocks, C search and day bootstrap.** Benchmark for both: the
+old control (forecast size, range so far, line type, hour) refitted on the return touches themselves.
+- **A: today's engine as it is**, fitted walk-forward on inside touches only, scored on return touches.
+- **B: the same columns refitted on return touches.** No new inputs, no search.
+
+**Pass, per market.** 95% range clear of 0, both halves > 0, at least 500 out-of-sample return touches (fewer = UNDERPOWERED there).
+A must also have a calibration gap of 3 pp or less, because it claims that odds made for other touches are honest here. B over 3 pp
+is flagged on the page, as in section 52.
+
+**Which goes live.** One choice for the whole board: A if it passes on >= 28 of 40, otherwise B. **Batch: VALIDATED >= 28 of 40,
+partial 20-27, NULL below 20.** Only markets that pass with the chosen version show odds.
+
+**Controls.** The inside lift must reproduce the published touch lift on every market (same rows, within 0.05). A market that
+does not is fixed before its return result is read.
+
+**What it can and cannot say.** How big the next hour is likely to be. Not direction, and not that the line caused it: the engine also
+works at plain clock times (checkpoints), so a pass means honest odds at the moment price is back at the line, nothing more.
+
+**Expectation (a guess).** B passes widely, since the inputs are recent vol and clock. A ranks well but its level may be off, because
+price that has just been beyond a line comes from a busier part of the day.
+
+### §53 outcome: VALIDATED, 40 of 40 with version B (2026-12-15; tables `be9_return_<I>.json`, `be9_summary.json`)
+
+**A, today's engine as it is: 20 of 40.** It ranks return touches well everywhere (the lift passes on all 40), but its odds miss by more
+than 3 pp on the other 20, so it is not honest enough to switch on. **B, the same inputs refitted on return touches: 40 of 40**, so B goes
+live on every market. 343,372 out-of-sample return touches; lift over the benchmark +18 to +36%, median +28%. The inside
+control reproduced the published touch result on all 40 (same rows, same lift).
+
+Big hour % = share of return touches followed by a big hour (inside touches in brackets). Lift = % log-loss over the old control refitted on
+return touches [95% range] first / second half.
+
+| market | touches | big hour % | A lift | A gap pp | B lift | B gap pp |
+|---|---|---|---|---|---|---|
+| GOLD | 9,222 | 40.9 (35.7) | +27.7 [24.9, 30.6] 22.7 / 31.9 | 4.81 | +29.2 [26.2, 32.0] 25.6 / 32.2 | 2.09 |
+| EURUSD | 8,367 | 38.1 (33.0) | +29.3 [26.0, 32.2] 30.3 / 28.4 | 3.86 | +29.8 [27.2, 33.0] 30.7 / 28.9 | 2.09 |
+| GBPUSD | 8,519 | 38.9 (32.2) | +27.3 [24.4, 30.4] 27.6 / 27.1 | 3.38 | +27.9 [24.7, 30.9] 27.7 / 28.0 | 1.23 |
+| NQ | 7,456 | 46.5 (36.1) | +28.8 [24.9, 32.0] 33.6 / 24.5 | 3.26 | +28.7 [25.1, 32.1] 33.7 / 24.3 | 1.48 |
+| USDJPY | 8,273 | 40.5 (34.3) | +27.6 [24.6, 30.6] 25.4 / 29.8 | 3.55 | +28.7 [25.5, 31.6] 25.8 / 31.4 | 1.75 |
+| AUDUSD | 8,408 | 38.9 (32.1) | +30.6 [27.6, 33.5] 30.8 / 30.4 | 2.9 | +30.3 [27.3, 33.3] 30.8 / 29.8 | 1.6 |
+| USDCAD | 7,756 | 38.2 (31.6) | +26.7 [23.4, 29.8] 28.4 / 24.9 | 3.1 | +26.5 [23.4, 29.8] 27.9 / 25.2 | 2.47 |
+| EURGBP | 8,960 | 47.6 (37.8) | +25.7 [23.3, 28.2] 24.9 / 26.5 | 2.96 | +25.5 [22.9, 27.9] 23.8 / 27.1 | 2.33 |
+| GBPJPY | 8,466 | 41.1 (32.9) | +31.1 [27.4, 34.4] 28.9 / 33.2 | 1.86 | +30.9 [27.3, 34.5] 28.3 / 33.5 | 1.39 |
+| SPX500 | 7,203 | 53.3 (40.3) | +30.6 [26.9, 34.1] 34.3 / 27.2 | 2.69 | +31.6 [27.9, 35.2] 35.8 / 27.7 | 1.06 |
+| DOW | 7,764 | 47.0 (37.8) | +30.7 [27.7, 34.0] 36.6 / 24.8 | 2.32 | +30.7 [27.2, 34.0] 37.5 / 24.1 | 1.6 |
+| US2000 | 8,247 | 46.5 (37.4) | +27.3 [23.3, 30.8] 32.1 / 22.7 | 2.05 | +27.6 [24.1, 31.2] 32.3 / 23.2 | 1.77 |
+| DE30 | 8,519 | 45.3 (33.4) | +30.3 [28.0, 32.9] 32.9 / 27.6 | 2.4 | +30.1 [27.3, 32.9] 32.5 / 27.7 | 1.33 |
+| UK100 | 8,060 | 41.3 (31.6) | +29.2 [25.5, 32.7] 33.9 / 24.8 | 2.1 | +29.1 [25.4, 32.5] 33.4 / 25.2 | 1.2 |
+| AUDCAD | 9,041 | 38.9 (32.1) | +26.1 [23.4, 28.8] 25.5 / 26.7 | 2.92 | +25.8 [23.1, 28.4] 25.1 / 26.5 | 1.07 |
+| AUDCHF | 9,114 | 45.3 (39.9) | +29.8 [27.2, 32.5] 26.1 / 33.5 | 3.08 | +29.9 [27.1, 32.6] 26.4 / 33.4 | 1.65 |
+| AUDJPY | 8,818 | 45.3 (38.2) | +30.2 [27.4, 33.1] 28.6 / 31.8 | 2.16 | +30.5 [27.5, 33.4] 29.0 / 31.9 | 1.19 |
+| AUDNZD | 8,870 | 33.3 (30.8) | +26.3 [22.8, 29.6] 21.6 / 31.4 | 4.24 | +26.0 [22.7, 29.3] 21.1 / 31.4 | 3.33 |
+| CADCHF | 8,245 | 38.6 (33.1) | +25.4 [21.9, 29.1] 22.4 / 28.2 | 4.22 | +25.6 [22.2, 28.7] 21.9 / 29.0 | 1.87 |
+| CADJPY | 8,043 | 40.7 (32.0) | +33.6 [29.2, 37.3] 27.9 / 38.4 | 2.26 | +33.9 [29.9, 37.6] 27.7 / 39.0 | 1.14 |
+| CHFJPY | 9,679 | 41.8 (34.0) | +30.5 [27.3, 33.7] 27.3 / 33.4 | 1.66 | +30.1 [26.6, 33.6] 26.5 / 33.2 | 1.08 |
+| EURAUD | 9,032 | 39.7 (35.9) | +27.1 [24.7, 29.7] 23.9 / 30.0 | 3.51 | +27.2 [24.7, 29.9] 24.9 / 29.4 | 1.02 |
+| EURCAD | 8,470 | 37.9 (34.1) | +26.9 [23.4, 30.4] 27.9 / 25.9 | 3.23 | +26.6 [23.6, 29.8] 27.4 / 25.8 | 2.36 |
+| EURCHF | 9,987 | 48.0 (41.0) | +24.9 [22.1, 27.7] 21.1 / 28.1 | 3.41 | +24.9 [22.1, 28.0] 21.0 / 28.4 | 1.57 |
+| EURJPY | 8,637 | 41.1 (34.1) | +28.1 [24.7, 30.9] 27.9 / 28.3 | 2.56 | +28.1 [25.1, 31.2] 27.8 / 28.4 | 1.19 |
+| EURNZD | 9,130 | 40.2 (35.0) | +29.0 [26.2, 31.5] 27.0 / 31.2 | 2.63 | +28.6 [26.1, 31.3] 26.5 / 30.8 | 1.57 |
+| GBPAUD | 7,647 | 31.3 (27.7) | +37.9 [34.0, 42.0] 43.3 / 32.8 | 2.27 | +35.9 [31.6, 40.1] 43.1 / 29.1 | 2.24 |
+| GBPCAD | 8,538 | 38.1 (31.4) | +44.0 [35.4, 51.7] 55.6 / 27.2 | 4.72 | +29.7 [26.3, 32.7] 31.3 / 27.4 | 4.6 |
+| GBPCHF | 8,733 | 45.6 (37.3) | +28.2 [25.2, 31.3] 28.0 / 28.4 | 2.49 | +27.9 [25.0, 30.7] 27.5 / 28.3 | 1.42 |
+| GBPNZD | 9,187 | 44.2 (39.0) | +29.7 [26.9, 32.5] 32.0 / 27.4 | 1.85 | +29.4 [26.9, 32.0] 31.9 / 27.0 | 1.46 |
+| NZDCAD | 8,365 | 31.7 (27.6) | +24.9 [22.1, 27.8] 23.3 / 26.6 | 4.02 | +25.6 [22.6, 28.5] 23.7 / 27.5 | 1.96 |
+| NZDJPY | 8,804 | 39.5 (33.3) | +31.3 [28.0, 34.5] 30.2 / 32.4 | 2.03 | +31.4 [28.5, 34.5] 30.5 / 32.5 | 1.51 |
+| NZDUSD | 8,182 | 33.8 (28.7) | +29.1 [26.0, 32.1] 27.0 / 31.4 | 2.66 | +29.4 [26.5, 32.2] 27.5 / 31.5 | 1.73 |
+| USDCHF | 8,614 | 39.2 (32.9) | +26.6 [24.0, 29.2] 27.3 / 26.0 | 2.32 | +26.1 [23.3, 28.8] 26.2 / 25.9 | 2.2 |
+| SILVER | 9,649 | 42.7 (37.2) | +25.2 [22.6, 28.1] 23.7 / 26.7 | 4.44 | +25.9 [23.3, 28.6] 25.0 / 26.6 | 1.1 |
+| COPPER | 8,787 | 35.1 (31.0) | +21.6 [18.8, 24.4] 20.5 / 22.8 | 4.66 | +22.6 [19.6, 25.9] 21.3 / 24.0 | 0.96 |
+| WTI | 7,865 | 34.9 (28.6) | +18.8 [16.0, 21.7] 17.2 / 20.5 | 3.88 | +18.4 [15.8, 21.3] 15.9 / 20.9 | 1.91 |
+| BRENT | 8,091 | 37.7 (31.0) | +22.3 [19.0, 25.5] 22.6 / 22.0 | 4.18 | +22.0 [18.7, 25.2] 21.8 / 22.2 | 2.07 |
+| PLATINUM | 9,406 | 32.2 (31.5) | +26.9 [24.2, 29.6] 27.2 / 26.6 | 4.77 | +28.1 [25.3, 30.8] 27.7 / 28.6 | 3.06 |
+| PALLADIUM | 9,218 | 43.8 (40.8) | +16.1 [14.2, 17.8] 12.1 / 19.6 | 7.22 | +18.9 [16.8, 21.1] 14.3 / 23.0 | 2.67 |
+
+**What B buys is honesty, not sharper ranking.** B beats A on log-loss with a clear range on 7 markets and loses clearly on 2 (GBPAUD, GBPCAD, see
+below); elsewhere they are level. Its gain is the calibration gap.
+
+**Flagged on the page (> 3 pp, odds run high):** AUDNZD 3.3 (42% meant about 37%), GBPCAD 4.6 (50% meant about 43%), PLATINUM 3.1 (31% meant
+about 22%). After the July join SPX500, DOW, US2000 and BRENT are not distinguishable from no gain yet (about 500 touches each).
+
+**Audit of the odd one (after the numbers, so a check, not a new result).** GBPCAD's first half showed +55% for A and B lost to A by 26%. Cause:
+its stored daily forecast (`forecast_history`, `pit_sig_daily`) barely moved (138 sessions in a row at exactly 0.66) in the three years before April
+2021, then dropped in September 2021. A fit that had never seen the forecast move extrapolated 45 standard deviations and gave odds of
+almost 0 that were wrong; the benchmark, with fewer inputs, broke worst and flattered the lift. Without that one block: A +25.8 [22.0, 29.3], B
++26.1 [22.6, 29.5], B's gap 3.0. GBPAUD has the same stuck forecast (59% of days since 2017 in runs of 60+ sessions); without its two affected blocks B is
++39.3 [35.0, 44.0]. GBPNZD has one such run (195 sessions, 2022-23), not rescored. All three still pass; on GBPAUD the benchmark is weak for years, so read
+its lift as generous. The other 37 have no run longer than 13 sessions. The last 250 sessions move normally on all 40, so the live odds do
+not sit on a stuck input.
+
+**Correction to §51.** The same block inflated GBPCAD's published inside touch lift: +36.6 [31.4, 42.2] becomes **+24.5 [22.1, 26.8]** without it
+(halves 23.0 / 25.6, still a pass). GBPAUD's +36.5 becomes +35.8.
+
+**What it does not say.** Size only. No direction, and no evidence that the line matters: no comparison with ordinary minutes was run here.
+Which-way odds are not shown on return touches because they were not tested.
+
+**Live.** `touchRows(..., {ret: true})` in `js/volLineEngine.js`, params `instruments[I].ret`, own log and own scorecard (`summary.returns`), so the
+forward test of the inside touches is unchanged. Judged forward at 500 live return touches a market.
+
+**The owner's example (gold, 15 Dec, 13:30, Close+ p50 at 3700.41), replayed with the live code:** odds 6% (benchmark 11%), and the hour was
+normal by this measure: 16.1 dollars of realised movement against a bar of 28.0, although price fell 27.8 at its low. A steady one-way slide adds
+little minute variance. The measure is how busy, not how far; the page now says so. (Clock profile from the 1 Dec seed, so the live number may
+differ slightly.)
+
+**Checks.** Live code against research: the fixture plus 2,375 return touches on NQ, DOW, PLATINUM and GBPCAD (last ~120 sessions), 0 mismatches.
+

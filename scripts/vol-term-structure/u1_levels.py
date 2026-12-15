@@ -85,7 +85,10 @@ def nxt(mask, start):
     return C3B.nxt(mask, start)
 
 
-def build(X, fc):
+def build(X, fc, ret=False):
+    """ret=True (book section 53): RETURN touches instead - price first trades beyond a Close / Proj line by K x the day's sigma,
+    then comes back to it from outside (re-armed by going beyond again). Same rows, side = the line's own side, no open rows
+    (the open already counts both ways). Default False: the inside touches, unchanged."""
     S = len(X["dates"])
     hi, lo, cl, r = X["hi"], X["lo"], X["cl"], X["r"]
     op = fc["open"].to_numpy()
@@ -143,9 +146,12 @@ def build(X, fc):
         specs.append(("open", "open", "p50", 1, o * full, lambda m: o + cu["p50"], lambda m: o - cd["p50"]))
         specs.append(("open", "open", "p50", -1, o * full, lambda m: o - cd["p50"], lambda m: o + cu["p50"]))
         for key, fam, p, side, lv, thr, rej in specs:
-            at = (Hs >= lv) if side > 0 else (Ls <= lv)
-            rearm = (Ls <= lv - K * sg * o) if side > 0 else (Hs >= lv + K * sg * o)
-            if fam == "open":                         # the open needs price to have left it first
+            if ret and fam == "open":
+                continue
+            ts = -side if ret else side               # travel side: the way price is moving when it reaches the line
+            at = (Hs >= lv) if ts > 0 else (Ls <= lv)
+            rearm = (Ls <= lv - K * sg * o) if ts > 0 else (Hs >= lv + K * sg * o)
+            if fam == "open" or ret:                  # the open (and any return touch) needs price to have left it first
                 a0 = nxt(rearm, 0)
                 m = None if a0 is None else nxt(at, a0 + 1)
             else:
@@ -155,12 +161,12 @@ def build(X, fc):
                 n += 1
                 if m >= T0 and not (fam == "proj" and (side * (lv[m] - o) <= 0)):   # a projected level on the wrong side of the open is not a level yet
                     if last is None:
-                        pull = ((lv[m] - lmin[s, m - 1]) if side > 0 else (hmax[s, m - 1] - lv[m])) / (sg * o)
+                        pull = ((lv[m] - lmin[s, m - 1]) if ts > 0 else (hmax[s, m - 1] - lv[m])) / (sg * o)
                         since = m
                     else:
                         seg = slice(last + 1, m)
-                        ext = (Ls[seg].min() if side > 0 else Hs[seg].max()) if m > last + 1 else lv[m]
-                        pull = side * (lv[m] - ext) / (sg * o)
+                        ext = (Ls[seg].min() if ts > 0 else Hs[seg].max()) if m > last + 1 else lv[m]
+                        pull = ts * (lv[m] - ext) / (sg * o)
                         since = m - last
                     out, inn = thr(m), rej(m)
                     ys = [C3.label(Hs, Ls, side, out, inn, Wn, m + 1) for Wn in C3.WINS]

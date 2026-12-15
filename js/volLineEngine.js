@@ -10,6 +10,8 @@
  * Levels: the 00:00 London open; Close+ / Close- p50/75/90 (open x (1 +- width)); Proj H / Proj L p50/75/90 (low so far +
  * HL width / high so far - HL width). A touch = a minute bar's high (low) reaches the level from inside; re-armed after
  * price moves back 0.1 x the day's sigma; the open needs price to have left it first. Rows 02:05-20:00 London.
+ * RETURN touches (opts.ret, book section 53): price first trades beyond a Close / Proj line by 0.1 x sigma, then comes back to
+ * it from outside. Their own rows and their own frozen fit (params.ret); side stays the line's own side; size odds only.
  * Forecast: chance of a BIG MOVE in the 60 minutes from the minute after the touch (realised variance >= 1.5 x what the
  * clock usually carries at that time, sigma^2 x trailing-252-session time-of-day share). SIZE ONLY: it says nothing about
  * which way. Inputs at touch minute m use minutes < m only (the touch bar's close is not read), so the forecast is known
@@ -89,7 +91,8 @@ export function prob3(fit, f) {
  * known (y: 1 big move, 0 not, -1 window not finished / no clock profile) and, given params, the engine and old-control
  * probabilities. Levels are returned too (prices at the last minute) for display.
  */
-export function touchRows(day, params = null, upTo = VLE.NMIN - 1) {
+export function touchRows(day, params = null, upTo = VLE.NMIN - 1, opts = {}) {
+  const ret = !!opts.ret;
   const { NMIN, T0, T1, K } = VLE;
   const o = day.open, sg = day.sig, W = day.widths;
   if (!fin(o) || !(o > 0) || !fin(sg) || !(sg > 0)) return { rows: [], levels: null, why: 'no open or sigma' };
@@ -163,15 +166,18 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1) {
     specs.push({ key: `PH${p.slice(1)}`, fam: 'proj', q: p, side: 1, lv: m => lprev[m] + hl[p], thr: m => lprev[m] + hl[NX[p]], rej: m => (p === 'p50' ? o : lprev[m] + hl[BK[p]]) });
     specs.push({ key: `PL${p.slice(1)}`, fam: 'proj', q: p, side: -1, lv: m => hprev[m] - hl[p], thr: m => hprev[m] - hl[NX[p]], rej: m => (p === 'p50' ? o : hprev[m] - hl[BK[p]]) });
   }
-  specs.push({ key: 'open', fam: 'open', q: 'p50', side: 1, lv: lvConst(o), thr: () => o + cu.p50, rej: () => o - cd.p50 });
-  specs.push({ key: 'open', fam: 'open', q: 'p50', side: -1, lv: lvConst(o), thr: () => o - cd.p50, rej: () => o + cu.p50 });
+  if (!ret) {                    // the open is scored from both sides already
+    specs.push({ key: 'open', fam: 'open', q: 'p50', side: 1, lv: lvConst(o), thr: () => o + cu.p50, rej: () => o - cd.p50 });
+    specs.push({ key: 'open', fam: 'open', q: 'p50', side: -1, lv: lvConst(o), thr: () => o - cd.p50, rej: () => o + cu.p50 });
+  }
   const rows = [], pre = [];     // pre: touches before 02:05 (T0), shown on the chart, never scored (book section 42)
   for (const sp of specs) {
     const lvA = Array.from({ length: NMIN }, (_, m) => sp.lv(m));
-    const at = lvA.map((v, m) => (sp.side > 0 ? hi[m] >= v : lo[m] <= v));
-    const rearm = lvA.map((v, m) => (sp.side > 0 ? lo[m] <= v - K * sg * o : hi[m] >= v + K * sg * o));
+    const ts = ret ? -sp.side : sp.side;        // travel side: the way price is moving when it reaches the line
+    const at = lvA.map((v, m) => (ts > 0 ? hi[m] >= v : lo[m] <= v));
+    const rearm = lvA.map((v, m) => (ts > 0 ? lo[m] <= v - K * sg * o : hi[m] >= v + K * sg * o));
     let m;
-    if (sp.fam === 'open') { const a0 = nxt(rearm, 0); m = a0 == null ? null : nxt(at, a0 + 1); } else m = nxt(at, 0);
+    if (sp.fam === 'open' || ret) { const a0 = nxt(rearm, 0); m = a0 == null ? null : nxt(at, a0 + 1); } else m = nxt(at, 0);
     let n = 0;
     while (m != null && m <= T1) {
       n++;
@@ -188,7 +194,7 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1) {
         for (let h = 3; h <= 19; h++) f[`hr_${h}`] = hr === h ? 1 : 0;
         const thr = sp.thr(m), rej = sp.rej(m);
         const row = { key: sp.key, fam: sp.fam, q: sp.q, side: sp.side, m, n, level: lvA[m], f, y: outcome(m), hour: hourView(m), thr, rej, y240: which(m, sp.side, thr, rej) };
-        if (params) { row.p = prob(params, f); row.p_old = prob(params.old_control, f); row.pw = prob3(params.which, f); }
+        if (params) { row.p = prob(params, f); row.p_old = prob(params.old_control, f); row.pw = ret ? null : prob3(params.which, f); }
         rows.push(row);
       }
       const ra = nxt(rearm, m + 1);
