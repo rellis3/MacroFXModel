@@ -1,0 +1,48 @@
+{
+  "id": "oi-strike-cross-section",
+  "at": "2026-12-15T17:44:22.268Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "prereg declares a QA exemption this pass cannot read: the",
+    "bar not found (no pass bar in results.json or the prereg §5/§6; UNDERPOWERED cannot be checked against a bar)",
+    "prereg Data row runs to 2026-12-14, after the lockbox cut 2026-08-21; results.json carries no scored end date to check"
+  ],
+  "inputs": {
+    "prereg": "forge/OI_STRIKE_CROSS_SECTION_PREREG.md",
+    "preregRegistered": "2026-12-15",
+    "preregFirstCommit": {
+      "sha": "8f1b7a1b",
+      "date": "2026-12-15T17:34:46Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/oi-strike-cross-section/results.json",
+    "resultsMd": "analysis/output/oi-strike-cross-section/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-15T17:39:33Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null",
+    "verdictSource": "results.json verdict",
+    "seed": 20261215,
+    "B": 2000,
+    "blocks": 12,
+    "bar": null,
+    "barSource": null,
+    "gateN": null,
+    "registeredMde": 0.101,
+    "registeredMdeProse": "MDE = 2.8",
+    "controls": [],
+    "splits": [],
+    "latestScoredDate": null,
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

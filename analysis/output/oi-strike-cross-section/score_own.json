@@ -1,0 +1,985 @@
+{
+ "src": "own",
+ "seed": 20261215,
+ "B": 2000,
+ "perms": 500,
+ "dates": [
+  "2026-08-21",
+  "2026-12-14",
+  81
+ ],
+ "touches": 2150,
+ "race": {
+  "through": 1060,
+  "back": 987,
+  "none": 102,
+  "both": 1
+ },
+ "cells": {
+  "Q1-hold": {
+   "n": 2047,
+   "dates": 81,
+   "est": 0.009856733867653393,
+   "ci": [
+    -0.0526223551823945,
+    0.07641030446906406
+   ],
+   "ci_week": [
+    -0.048280201017243396,
+    0.07168741403532432
+   ],
+   "se": 0.03206598303058826,
+   "p": 0.6974999999999999,
+   "halves": [
+    0.015385596947720544,
+    0.010252939678122047
+   ],
+   "by_market": {
+    "AUDUSD": -0.0403,
+    "EURUSD": 0.0731,
+    "GBPUSD": 0.0503,
+    "GOLD": -0.0235,
+    "NQ": 0.0064,
+    "SPX500": -0.007,
+    "US2000": 0.0868,
+    "US30": 0.0578,
+    "USDCAD": 0.0445,
+    "USDCHF": -0.1086,
+    "USDJPY": -0.1846
+   },
+   "round_controlled": 0.0014071988823488755,
+   "mde": 0.1005,
+   "bar": 0.1,
+   "perm_pctile": 62.4,
+   "perm_mean_sd": [
+    -0.0006778980456363105,
+    0.03371707590920397
+   ],
+   "holm_p": 1.0,
+   "same_sign_markets": "6/11",
+   "gates": {
+    "size": false,
+    "ci": false,
+    "ci_week": false,
+    "holm": false,
+    "halves": true,
+    "markets": false,
+    "shuffle": false,
+    "round": false
+   },
+   "verdict": "underpowered"
+  },
+  "Q1-move": {
+   "n": 2127,
+   "dates": 81,
+   "est": -0.006330097295000914,
+   "ci": [
+    -0.062232743307490054,
+    0.05061097811096469
+   ],
+   "ci_week": [
+    -0.059573880047950514,
+    0.05257858210436347
+   ],
+   "se": 0.028294262052195245,
+   "p": 0.8454999999999999,
+   "halves": [
+    -0.04052844088315118,
+    0.027410739165029466
+   ],
+   "by_market": {
+    "AUDUSD": 0.2388,
+    "EURUSD": 0.0358,
+    "GBPUSD": 0.0324,
+    "GOLD": 0.0689,
+    "NQ": -0.0732,
+    "SPX500": -0.0545,
+    "US2000": -0.0365,
+    "US30": -0.178,
+    "USDCAD": 0.0558,
+    "USDCHF": -0.0648,
+    "USDJPY": 0.0466
+   },
+   "round_controlled": -0.0017583003260063423,
+   "mde": 0.1068,
+   "bar": 0.1,
+   "perm_pctile": 39.6,
+   "perm_mean_sd": [
+    0.0015939777379246993,
+    0.030461914090857065
+   ],
+   "holm_p": 1.0,
+   "same_sign_markets": "5/11",
+   "gates": {
+    "size": false,
+    "ci": false,
+    "ci_week": false,
+    "holm": false,
+    "halves": false,
+    "markets": false,
+    "shuffle": false,
+    "round": false
+   },
+   "verdict": "underpowered"
+  },
+  "Q2-hold": {
+   "n": 1874,
+   "dates": 81,
+   "est": 0.06474793111337684,
+   "ci": [
+    -0.047046884855034894,
+    0.18342233041937148
+   ],
+   "ci_week": [
+    -0.017988378588213734,
+    0.14973582663652169
+   ],
+   "se": 0.05850388668821976,
+   "p": 0.2555,
+   "halves": [
+    0.15918736980404852,
+    -0.03491238380791169
+   ],
+   "by_market": {
+    "AUDUSD": 0.1712,
+    "EURUSD": 0.0092,
+    "GBPUSD": 0.0795,
+    "GOLD": -0.1166,
+    "NQ": -0.1674,
+    "SPX500": 0.1606,
+    "US2000": 0.2092,
+    "US30": 0.2209,
+    "USDCAD": 0.089,
+    "USDCHF": 0.1345,
+    "USDJPY": 0.2539
+   },
+   "round_controlled": 0.07258574112953804,
+   "mde": 0.1712,
+   "bar": 0.1,
+   "perm_pctile": 81.2,
+   "perm_mean_sd": [
+    0.005620298689140938,
+    0.06401800114406159
+   ],
+   "holm_p": 1.0,
+   "same_sign_markets": "9/11",
+   "gates": {
+    "size": false,
+    "ci": false,
+    "ci_week": false,
+    "holm": false,
+    "halves": false,
+    "markets": true,
+    "shuffle": false,
+    "round": true
+   },
+   "verdict": "underpowered"
+  },
+  "Q2-move": {
+   "n": 1951,
+   "dates": 81,
+   "est": -0.14204630387739045,
+   "ci": [
+    -0.255278918711602,
+    -0.012961047060306827
+   ],
+   "ci_week": [
+    -0.25351074910049637,
+    -0.03268206502245634
+   ],
+   "se": 0.06385588655696234,
+   "p": 0.0345,
+   "halves": [
+    -0.1907866226652309,
+    -0.08484223181893719
+   ],
+   "by_market": {
+    "AUDUSD": -0.2048,
+    "EURUSD": 0.0011,
+    "GBPUSD": 0.0193,
+    "GOLD": -0.0501,
+    "NQ": -0.264,
+    "SPX500": -0.1508,
+    "US2000": -0.3475,
+    "US30": -0.2255,
+    "USDCAD": 0.0082,
+    "USDCHF": -0.1263,
+    "USDJPY": -0.4482
+   },
+   "round_controlled": -0.1493225305525988,
+   "mde": 0.17879648235949452,
+   "bar": 0.1,
+   "perm_pctile": 2.4,
+   "perm_mean_sd": [
+    -0.016205144884982876,
+    0.06164237035786652
+   ],
+   "holm_p": 0.20700000000000002,
+   "same_sign_markets": "8/11",
+   "gates": {
+    "size": true,
+    "ci": true,
+    "ci_week": true,
+    "holm": false,
+    "halves": true,
+    "markets": true,
+    "shuffle": true,
+    "round": true
+   },
+   "verdict": "underpowered"
+  },
+  "Q3-hold": {
+   "n": 2047,
+   "dates": 81,
+   "est": 0.0652529533533156,
+   "ci": [
+    -0.05720799600098222,
+    0.18239161831804634
+   ],
+   "ci_week": [
+    -0.08071481572612867,
+    0.21020283608639057
+   ],
+   "se": 0.06240028940342288,
+   "p": 0.3035,
+   "halves": [
+    -0.03425161934095192,
+    0.16491942630668394
+   ],
+   "by_market": {
+    "AUDUSD": -0.2986,
+    "EURUSD": 0.2881,
+    "GBPUSD": 0.247,
+    "GOLD": -0.0175,
+    "NQ": 0.1282,
+    "SPX500": -0.0735,
+    "US2000": 0.0079,
+    "US30": -0.1723,
+    "USDCAD": 0.5428,
+    "USDCHF": 0.0598,
+    "USDJPY": 0.7727
+   },
+   "round_controlled": 0.06571444470165241,
+   "mde": 0.2012,
+   "bar": 0.1,
+   "perm_pctile": 82.0,
+   "perm_mean_sd": [
+    -0.001274176094722686,
+    0.06973697405180725
+   ],
+   "holm_p": 1.0,
+   "same_sign_markets": "7/11",
+   "gates": {
+    "size": false,
+    "ci": false,
+    "ci_week": false,
+    "holm": false,
+    "halves": false,
+    "markets": false,
+    "shuffle": false,
+    "round": true
+   },
+   "verdict": "underpowered"
+  },
+  "Q3-move": {
+   "n": 2127,
+   "dates": 81,
+   "est": 0.03418665325420164,
+   "ci": [
+    -0.07235459091751505,
+    0.1491572241049549
+   ],
+   "ci_week": [
+    -0.075594437522594,
+    0.13515157299640995
+   ],
+   "se": 0.05542168249466956,
+   "p": 0.5275,
+   "halves": [
+    0.07730969409723375,
+    -0.004508965072449255
+   ],
+   "by_market": {
+    "AUDUSD": -0.219,
+    "EURUSD": 0.0821,
+    "GBPUSD": -0.1991,
+    "GOLD": 0.3048,
+    "NQ": 0.3032,
+    "SPX500": -0.0611,
+    "US2000": 0.2212,
+    "US30": 0.2355,
+    "USDCAD": -0.1333,
+    "USDCHF": -0.2774,
+    "USDJPY": -0.1572
+   },
+   "round_controlled": 0.033989578987384875,
+   "mde": 0.1713,
+   "bar": 0.1,
+   "perm_pctile": 78.4,
+   "perm_mean_sd": [
+    -0.013928042825018434,
+    0.06662112288477058
+   ],
+   "holm_p": 1.0,
+   "same_sign_markets": "5/11",
+   "gates": {
+    "size": false,
+    "ci": false,
+    "ci_week": false,
+    "holm": false,
+    "halves": false,
+    "markets": false,
+    "shuffle": false,
+    "round": true
+   },
+   "verdict": "underpowered"
+  }
+ },
+ "map": [
+  {
+   "attr": "all",
+   "value": "all",
+   "small": {
+    "n": 739,
+    "hold": 48.7,
+    "move": 1.128,
+    "back": 0.181,
+    "thru": 0.194
+   },
+   "mid": {
+    "n": 606,
+    "hold": 46.5,
+    "move": 1.082,
+    "back": 0.171,
+    "thru": 0.178
+   },
+   "big": {
+    "n": 702,
+    "hold": 49.1,
+    "move": 1.077,
+    "back": 0.18,
+    "thru": 0.189
+   },
+   "slope_hold": 0.0099,
+   "slope_ci": [
+    -0.0534,
+    0.0726
+   ],
+   "p": 0.7685
+  },
+  {
+   "attr": "regime",
+   "value": "BREAKOUT",
+   "small": {
+    "n": 439,
+    "hold": 51.7,
+    "move": 1.173,
+    "back": 0.193,
+    "thru": 0.2
+   },
+   "mid": {
+    "n": 361,
+    "hold": 45.2,
+    "move": 1.099,
+    "back": 0.189,
+    "thru": 0.186
+   },
+   "big": {
+    "n": 400,
+    "hold": 50.2,
+    "move": 1.104,
+    "back": 0.183,
+    "thru": 0.182
+   },
+   "slope_hold": -0.0099,
+   "slope_ci": [
+    -0.0903,
+    0.0754
+   ],
+   "p": 0.8214999999999999
+  },
+  {
+   "attr": "regime",
+   "value": "PIN",
+   "small": {
+    "n": 300,
+    "hold": 44.3,
+    "move": 1.047,
+    "back": 0.171,
+    "thru": 0.191
+   },
+   "mid": {
+    "n": 245,
+    "hold": 48.6,
+    "move": 1.052,
+    "back": 0.15,
+    "thru": 0.165
+   },
+   "big": {
+    "n": 302,
+    "hold": 47.7,
+    "move": 1.052,
+    "back": 0.18,
+    "thru": 0.203
+   },
+   "slope_hold": 0.0517,
+   "slope_ci": [
+    -0.0447,
+    0.1496
+   ],
+   "p": 0.2715
+  },
+  {
+   "attr": "group",
+   "value": "fx",
+   "small": {
+    "n": 262,
+    "hold": 49.6,
+    "move": 1.116,
+    "back": 0.172,
+    "thru": 0.186
+   },
+   "mid": {
+    "n": 203,
+    "hold": 44.3,
+    "move": 1.035,
+    "back": 0.167,
+    "thru": 0.162
+   },
+   "big": {
+    "n": 251,
+    "hold": 49.0,
+    "move": 1.162,
+    "back": 0.194,
+    "thru": 0.191
+   },
+   "slope_hold": -0.0028,
+   "slope_ci": [
+    -0.1125,
+    0.1025
+   ],
+   "p": 0.9524999999999999
+  },
+  {
+   "attr": "group",
+   "value": "gold",
+   "small": {
+    "n": 96,
+    "hold": 53.1,
+    "move": 1.15,
+    "back": 0.205,
+    "thru": 0.15
+   },
+   "mid": {
+    "n": 77,
+    "hold": 42.9,
+    "move": 1.087,
+    "back": 0.152,
+    "thru": 0.157
+   },
+   "big": {
+    "n": 86,
+    "hold": 47.7,
+    "move": 1.114,
+    "back": 0.145,
+    "thru": 0.183
+   },
+   "slope_hold": -0.0235,
+   "slope_ci": [
+    -0.2207,
+    0.1917
+   ],
+   "p": 0.8294999999999999
+  },
+  {
+   "attr": "group",
+   "value": "index",
+   "small": {
+    "n": 381,
+    "hold": 47.0,
+    "move": 1.148,
+    "back": 0.184,
+    "thru": 0.212
+   },
+   "mid": {
+    "n": 326,
+    "hold": 48.8,
+    "move": 1.098,
+    "back": 0.186,
+    "thru": 0.197
+   },
+   "big": {
+    "n": 365,
+    "hold": 49.6,
+    "move": 1.048,
+    "back": 0.18,
+    "thru": 0.189
+   },
+   "slope_hold": 0.0282,
+   "slope_ci": [
+    -0.0571,
+    0.1163
+   ],
+   "p": 0.5055
+  },
+  {
+   "attr": "expiry",
+   "value": "mostly 0-7 DTE",
+   "small": {
+    "n": 477,
+    "hold": 46.3,
+    "move": 1.113,
+    "back": 0.178,
+    "thru": 0.201
+   },
+   "mid": {
+    "n": 423,
+    "hold": 48.7,
+    "move": 1.052,
+    "back": 0.178,
+    "thru": 0.167
+   },
+   "big": {
+    "n": 485,
+    "hold": 48.5,
+    "move": 1.087,
+    "back": 0.185,
+    "thru": 0.193
+   },
+   "slope_hold": 0.0433,
+   "slope_ci": [
+    -0.0304,
+    0.1178
+   ],
+   "p": 0.2295
+  },
+  {
+   "attr": "expiry",
+   "value": "mostly 8+ DTE",
+   "small": {
+    "n": 262,
+    "hold": 53.1,
+    "move": 1.134,
+    "back": 0.196,
+    "thru": 0.182
+   },
+   "mid": {
+    "n": 183,
+    "hold": 41.5,
+    "move": 1.114,
+    "back": 0.157,
+    "thru": 0.198
+   },
+   "big": {
+    "n": 217,
+    "hold": 50.7,
+    "move": 1.031,
+    "back": 0.174,
+    "thru": 0.168
+   },
+   "slope_hold": -0.0405,
+   "slope_ci": [
+    -0.1526,
+    0.0818
+   ],
+   "p": 0.5405
+  },
+  {
+   "attr": "type",
+   "value": "call heavy",
+   "small": {
+    "n": 189,
+    "hold": 45.5,
+    "move": 1.119,
+    "back": 0.154,
+    "thru": 0.191
+   },
+   "mid": {
+    "n": 137,
+    "hold": 53.3,
+    "move": 1.002,
+    "back": 0.184,
+    "thru": 0.16
+   },
+   "big": {
+    "n": 106,
+    "hold": 52.8,
+    "move": 0.944,
+    "back": 0.149,
+    "thru": 0.186
+   },
+   "slope_hold": 0.1233,
+   "slope_ci": [
+    -0.0548,
+    0.2804
+   ],
+   "p": 0.1725
+  },
+  {
+   "attr": "type",
+   "value": "mixed",
+   "small": {
+    "n": 246,
+    "hold": 48.8,
+    "move": 1.063,
+    "back": 0.188,
+    "thru": 0.175
+   },
+   "mid": {
+    "n": 237,
+    "hold": 43.5,
+    "move": 1.104,
+    "back": 0.154,
+    "thru": 0.166
+   },
+   "big": {
+    "n": 323,
+    "hold": 46.1,
+    "move": 1.071,
+    "back": 0.156,
+    "thru": 0.204
+   },
+   "slope_hold": 0.0068,
+   "slope_ci": [
+    -0.103,
+    0.1169
+   ],
+   "p": 0.8835
+  },
+  {
+   "attr": "type",
+   "value": "put heavy",
+   "small": {
+    "n": 304,
+    "hold": 50.7,
+    "move": 1.177,
+    "back": 0.187,
+    "thru": 0.208
+   },
+   "mid": {
+    "n": 232,
+    "hold": 45.7,
+    "move": 1.102,
+    "back": 0.182,
+    "thru": 0.2
+   },
+   "big": {
+    "n": 273,
+    "hold": 51.3,
+    "move": 1.162,
+    "back": 0.216,
+    "thru": 0.174
+   },
+   "slope_hold": -0.0262,
+   "slope_ci": [
+    -0.1265,
+    0.0843
+   ],
+   "p": 0.6355
+  },
+  {
+   "attr": "oi_change",
+   "value": "flat",
+   "small": {
+    "n": 314,
+    "hold": 46.2,
+    "move": 1.121,
+    "back": 0.179,
+    "thru": 0.19
+   },
+   "mid": {
+    "n": 221,
+    "hold": 52.0,
+    "move": 1.035,
+    "back": 0.177,
+    "thru": 0.153
+   },
+   "big": {
+    "n": 307,
+    "hold": 55.4,
+    "move": 1.076,
+    "back": 0.189,
+    "thru": 0.164
+   },
+   "slope_hold": 0.1113,
+   "slope_ci": [
+    0.0228,
+    0.1972
+   ],
+   "p": 0.0155
+  },
+  {
+   "attr": "oi_change",
+   "value": "growing 5%+",
+   "small": {
+    "n": 418,
+    "hold": 50.0,
+    "move": 1.126,
+    "back": 0.181,
+    "thru": 0.201
+   },
+   "mid": {
+    "n": 379,
+    "hold": 43.3,
+    "move": 1.102,
+    "back": 0.167,
+    "thru": 0.204
+   },
+   "big": {
+    "n": 387,
+    "hold": 44.4,
+    "move": 1.083,
+    "back": 0.177,
+    "thru": 0.199
+   },
+   "slope_hold": -0.068,
+   "slope_ci": [
+    -0.1414,
+    0.0093
+   ],
+   "p": 0.0775
+  },
+  {
+   "attr": "oi_change",
+   "value": "shrinking 5%+",
+   "small": {
+    "n": 7,
+    "hold": 85.7,
+    "move": 1.473,
+    "back": 0.432,
+    "thru": 0.181
+   },
+   "mid": {
+    "n": 6,
+    "hold": 50.0,
+    "move": 1.369,
+    "back": 0.154,
+    "thru": 0.31
+   },
+   "big": {
+    "n": 8,
+    "hold": 37.5,
+    "move": 1.051,
+    "back": 0.126,
+    "thru": 0.312
+   }
+  },
+  {
+   "attr": "distance",
+   "value": "0.25-0.5",
+   "small": {
+    "n": 222,
+    "hold": 50.0,
+    "move": 0.989,
+    "back": 0.141,
+    "thru": 0.148
+   },
+   "mid": {
+    "n": 207,
+    "hold": 46.4,
+    "move": 0.917,
+    "back": 0.141,
+    "thru": 0.131
+   },
+   "big": {
+    "n": 266,
+    "hold": 49.6,
+    "move": 1.014,
+    "back": 0.148,
+    "thru": 0.166
+   },
+   "slope_hold": 0.0061,
+   "slope_ci": [
+    -0.1147,
+    0.1317
+   ],
+   "p": 0.8985
+  },
+  {
+   "attr": "distance",
+   "value": "0.5-1",
+   "small": {
+    "n": 312,
+    "hold": 48.1,
+    "move": 1.09,
+    "back": 0.192,
+    "thru": 0.195
+   },
+   "mid": {
+    "n": 254,
+    "hold": 46.1,
+    "move": 1.155,
+    "back": 0.185,
+    "thru": 0.204
+   },
+   "big": {
+    "n": 269,
+    "hold": 48.3,
+    "move": 1.057,
+    "back": 0.202,
+    "thru": 0.187
+   },
+   "slope_hold": -0.0043,
+   "slope_ci": [
+    -0.1105,
+    0.1034
+   ],
+   "p": 0.9624999999999999
+  },
+  {
+   "attr": "distance",
+   "value": "1-2",
+   "small": {
+    "n": 205,
+    "hold": 48.3,
+    "move": 1.396,
+    "back": 0.235,
+    "thru": 0.239
+   },
+   "mid": {
+    "n": 145,
+    "hold": 47.6,
+    "move": 1.239,
+    "back": 0.197,
+    "thru": 0.221
+   },
+   "big": {
+    "n": 167,
+    "hold": 49.7,
+    "move": 1.252,
+    "back": 0.244,
+    "thru": 0.205
+   },
+   "slope_hold": 0.0555,
+   "slope_ci": [
+    -0.0887,
+    0.1895
+   ],
+   "p": 0.4285
+  },
+  {
+   "attr": "regime x expiry",
+   "value": "BREAKOUT / 0-7",
+   "small": {
+    "n": 285,
+    "hold": 50.2,
+    "move": 1.191,
+    "back": 0.197,
+    "thru": 0.209
+   },
+   "mid": {
+    "n": 260,
+    "hold": 47.3,
+    "move": 1.061,
+    "back": 0.193,
+    "thru": 0.174
+   },
+   "big": {
+    "n": 281,
+    "hold": 49.8,
+    "move": 1.118,
+    "back": 0.201,
+    "thru": 0.192
+   },
+   "slope_hold": 0.0292,
+   "slope_ci": [
+    -0.0751,
+    0.1275
+   ],
+   "p": 0.5994999999999999
+  },
+  {
+   "attr": "regime x expiry",
+   "value": "BREAKOUT / 8+",
+   "small": {
+    "n": 154,
+    "hold": 54.5,
+    "move": 1.128,
+    "back": 0.188,
+    "thru": 0.177
+   },
+   "mid": {
+    "n": 101,
+    "hold": 39.6,
+    "move": 1.173,
+    "back": 0.178,
+    "thru": 0.208
+   },
+   "big": {
+    "n": 119,
+    "hold": 51.3,
+    "move": 1.071,
+    "back": 0.154,
+    "thru": 0.16
+   },
+   "slope_hold": -0.0572,
+   "slope_ci": [
+    -0.2101,
+    0.0997
+   ],
+   "p": 0.4865
+  },
+  {
+   "attr": "regime x expiry",
+   "value": "PIN / 0-7",
+   "small": {
+    "n": 192,
+    "hold": 40.6,
+    "move": 1.002,
+    "back": 0.147,
+    "thru": 0.191
+   },
+   "mid": {
+    "n": 163,
+    "hold": 50.9,
+    "move": 1.047,
+    "back": 0.152,
+    "thru": 0.156
+   },
+   "big": {
+    "n": 204,
+    "hold": 46.6,
+    "move": 1.072,
+    "back": 0.178,
+    "thru": 0.203
+   },
+   "slope_hold": 0.0977,
+   "slope_ci": [
+    -0.0154,
+    0.2143
+   ],
+   "p": 0.0785
+  },
+  {
+   "attr": "regime x expiry",
+   "value": "PIN / 8+",
+   "small": {
+    "n": 108,
+    "hold": 50.9,
+    "move": 1.161,
+    "back": 0.207,
+    "thru": 0.189
+   },
+   "mid": {
+    "n": 82,
+    "hold": 43.9,
+    "move": 1.069,
+    "back": 0.15,
+    "thru": 0.187
+   },
+   "big": {
+    "n": 98,
+    "hold": 50.0,
+    "move": 1.023,
+    "back": 0.188,
+    "thru": 0.202
+   },
+   "slope_hold": -0.0008,
+   "slope_ci": [
+    -0.2178,
+    0.224
+   ],
+   "p": 0.9814999999999999
+  }
+ ]
+}

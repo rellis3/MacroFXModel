@@ -1,0 +1,38 @@
+{
+ "share 30%+": {
+  "real": 0.0546,
+  "other_day_mean": 0.0048,
+  "other_day_range": [
+   -0.0231,
+   0.0315
+  ],
+  "random_strike_mean": 0.0534,
+  "random_strike_95": [
+   0.0356,
+   0.0696
+  ],
+  "pctile": 54.0,
+  "halves": [
+   0.056,
+   0.0487
+  ]
+ },
+ "largest strike": {
+  "real": 0.0245,
+  "other_day_mean": 0.0016,
+  "other_day_range": [
+   -0.0151,
+   0.0257
+  ],
+  "random_strike_mean": 0.0176,
+  "random_strike_95": [
+   -0.0007,
+   0.0367
+  ],
+  "pctile": 76.5,
+  "halves": [
+   0.022,
+   0.0272
+  ]
+ }
+}

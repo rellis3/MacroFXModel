@@ -4772,6 +4772,56 @@
     ]
    ],
    "verdict": "CONFIRMED 6 of 6"
+  },
+  {
+   "id": "oi-strike-cross-section",
+   "programme": "OI levels",
+   "column": "done",
+   "verdict": "no",
+   "title": "Do bigger OI strikes react more, by expiry and by regime?",
+   "theory": "Not every wall is good and not every expiry is good. Score every strike by size, days to expiry and PIN/BREAKOUT day, and see where the reaction gets stronger.",
+   "why": "Owner, 2026-12-14: \"its all about touch and move in different regimes ... a cross sectional analysis to find the trend\".",
+   "objective": "Hold rate or 60-minute move changes by 10%+ from the smallest to the largest strike, in both halves and most markets.",
+   "steps": [
+    {
+     "t": "Brief and go",
+     "done": true
+    },
+    {
+     "t": "Prereg",
+     "done": true
+    },
+    {
+     "t": "History run (31,600 touches)",
+     "done": true
+    },
+    {
+     "t": "Own captures run (2,150 touches)",
+     "done": true
+    },
+    {
+     "t": "Bug audit",
+     "done": true
+    }
+   ],
+   "outcome": "History: no. Small strikes held 48.5%, big strikes 48.5%; expiry and regime change nothing. Own captures (with weeklies): too short to say.",
+   "next": "One candidate for a forward test: strikes with mostly 0-7 day gamma were followed by smaller moves on our own captures (did not survive correction).",
+   "links": [
+    {
+     "t": "Results",
+     "u": "analysis/output/oi-strike-cross-section/RESULTS.md"
+    },
+    {
+     "t": "Prereg",
+     "u": "forge/OI_STRIKE_CROSS_SECTION_PREREG.md"
+    }
+   ],
+   "log": [
+    [
+     "2026-12-15",
+     "Brief, owner go, prereg, run, audit and banked: history NULL 3 of 3 questions, own captures UNDERPOWERED 3 of 3."
+    ]
+   ]
   }
  ],
  "cog_questions": {
