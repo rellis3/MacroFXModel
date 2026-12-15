@@ -108,6 +108,17 @@ assert.ok(res.body.markets.GOLD.late > 0, 'touches before the profile was ready 
   await routes['/api/vol-line-engine']({ query: { summary: '1' } }, res);
   assert.ok(res.body.checkpoints?.markets?.GOLD, 'the scorecard carries the checkpoints');
 }
+{ // return touches: their own log and scorecard, no which-way odds, never mixed into the touches
+  const R = JSON.parse(store.get('vol-line-engine/log/2026-12-10.json')), k2 = x => `${x.market}|${x.m}|${x.key}|${x.side}`;
+  assert.ok(R.ret.length > 0, 'return touches logged');
+  assert.equal(new Set(R.ret.map(k2)).size, R.ret.length, 'each return touch logged once');
+  assert.ok(R.ret.every(x => x.ret === 1 && x.key !== 'open' && x.pw === undefined) && R.rows.every(x => !x.ret), 'kept apart from the touches');
+  assert.ok(R.ret.filter(x => x.m < 14 * 60 - 60).every(x => x.y !== -1), 'return outcomes filled');
+  await routes['/api/vol-line-engine']({ query: { bars: 'GOLD' } }, res);
+  assert.equal(res.body.ret.length, R.ret.filter(x => x.market === 'GOLD').length); assert.ok(res.body.ret.every(x => x.f === undefined));
+  await routes['/api/vol-line-engine']({ query: { summary: '1' } }, res);
+  assert.ok(res.body.returns?.markets?.GOLD, 'the scorecard carries return touches');
+}
 const sc = scoreRows([{ market: 'GOLD', p: 0.8, p_old: 0.3, y: 1 }, { market: 'GOLD', p: 0.2, p_old: 0.3, y: 0 }, { market: 'GOLD', p: 0.9, p_old: 0.3, y: 1, late: true }, { market: 'GOLD', p: 0.5, p_old: 0.3, y: -1 }]);
 assert.equal(sc.markets.GOLD.n, 2); assert.equal(sc.markets.GOLD.late, 1); assert.equal(sc.markets.GOLD.pending, 1); assert.equal(sc.markets.GOLD.nearerPct, 100);
 assert.ok(sc.markets.GOLD.liftPct > 0);

@@ -50,6 +50,33 @@ for (const [inst, days] of Object.entries(FIX.instruments)) {
     nDays++;
   }
 }
+// return touches (book section 53, be9_freeze.py): price back at a Close / Proj line from outside, their own frozen fit
+let nRet = 0;
+for (const [inst, days] of Object.entries(FIX.instruments)) {
+  const P = PAR.instruments[inst].ret;
+  assert.ok(P, `return-touch params for ${inst}`);
+  for (const d of days) {
+    const day = { open: d.open, sig: d.sig, widths: d.widths, releases: d.releases, profile: d.profile, high: d.high, low: d.low, close: d.close, r: d.r };
+    const rk = x => `${x.m}|${x.key}|${x.side}`;
+    const got = touchRows(day, P, undefined, { ret: true }).rows.filter(x => x.y >= 0 && x.p != null);
+    assert.deepEqual(got.map(rk).sort(), d.rows_ret.map(rk).sort(), `${inst} ${d.date}: return touches differ`);
+    const by = new Map(got.map(x => [rk(x), x]));
+    for (const w of d.rows_ret) {
+      const g = by.get(rk(w)), tag = `${inst} ${d.date} return ${rk(w)}`;
+      assert.equal(g.y, w.y, `${tag} outcome`); assert.equal(g.n, w.n, `${tag} count`);
+      close((g.level / d.open - 1) * 100, w.lv, 1e-3, `${tag} level`);
+      for (const c of P.columns) close(g.f[c], w.f[c], 1e-5, `${tag} ${c}`);
+      close(g.p, w.p, 1e-6, `${tag} p`); close(g.p_old, w.p_old, 1e-6, `${tag} p_old`);
+      assert.equal(g.pw, null, `${tag}: no which-way odds`);
+      nRet++;
+    }
+    // known when the touch bar closes: cutting the day at the touch minute gives the same odds
+    const last = d.rows_ret[d.rows_ret.length - 1];
+    if (last) { const c = touchRows(day, P, last.m, { ret: true }).rows.find(x => rk(x) === rk(last)); close(c.p, last.p, 1e-6, `${inst} ${d.date}: odds at the touch`); assert.equal(c.y, -1, 'outcome not known at the touch'); }
+  }
+}
+assert.ok(nRet > 0, 'the fixture carries return touches');
+console.log(`volLineEngine: ${nRet} return touches match the research engine`);
 // the profile helpers
 const sh = dayShares([0.1, 0.2, 0, 0.1].map(x => x / 100), [true, true, false, true]);
 close(sh[1], 0.04 / 0.06, 1e-12, 'dayShares');

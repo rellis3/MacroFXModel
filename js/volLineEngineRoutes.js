@@ -268,7 +268,7 @@ export function mountVolLineEngine(app, deps) {
   const loadLog = async session => {
     if (logRows && logRows.session === session) return logRows;
     const j = await r2Get(`${PFX}/log/${session}.json`).catch(() => null);
-    logRows = { session, rows: Array.isArray(j?.rows) ? j.rows : [], days: j?.days ?? {}, cp: Array.isArray(j?.cp) ? j.cp : [] };
+    logRows = { session, rows: Array.isArray(j?.rows) ? j.rows : [], days: j?.days ?? {}, cp: Array.isArray(j?.cp) ? j.cp : [], ret: Array.isArray(j?.ret) ? j.ret : [] };
     return logRows;
   };
 
@@ -302,7 +302,7 @@ export function mountVolLineEngine(app, deps) {
       if (!mem.cal || t - mem.calAt > CAL_TTL) { try { mem.cal = usMajorMinutes(await getEvents(), midnight); mem.calAt = t; } catch (e) { log.warn?.('[vol-line-engine] calendar', e.message); mem.cal = mem.cal ?? null; } }
       const fc = getForecast();
       const L = await loadLog(session);
-      const seen = new Map(L.rows.map(r => [`${r.market}|${r.m}|${r.key}|${r.side}`, r]));
+      const seen = new Map(L.rows.map(r => [`${r.market}|${r.m}|${r.key}|${r.side}`, r])), seenRet = new Map(L.ret.map(r => [`${r.market}|${r.m}|${r.key}|${r.side}`, r]));
       const summary = {};
       for (const s of VLE_MARKETS) {
         const q = mem.board.levels[s], inst = qlikeParams(s, 'cfd')?.oanda, P = PARAMS[s];
@@ -346,6 +346,22 @@ export function mountVolLineEngine(app, deps) {
             else if (!old.hour?.usual && r.hour?.usual) { old.hour = hourOf(r.hour); logDirty = true; }
           }
         }
+        // return touches (book section 53): price back at a Close / Proj line from outside. Own fit, own log, own scorecard;
+        // the touches above and their forward test are not changed. Size only: no which-way odds.
+        let retAdded = 0;
+        if (P.ret) for (const r of touchRows(day, P.ret, lastM, { ret: true }).rows) {
+          const k = `${s}|${r.m}|${r.key}|${r.side}`, old = seenRet.get(k);
+          if (!old) {
+            const row = { market: s, ret: 1, m: r.m, time: new Date(midnight + r.m * 60e3).toISOString(), key: r.key, fam: r.fam, q: r.q, side: r.side, n: r.n,
+              level: p8(r.level), p: r6(r.p), p_old: r6(r.p_old), y: r.y, f: Object.fromEntries(Object.entries(r.f).filter(([c]) => !c.startsWith('hr_')).map(([c, v]) => [c, r6(v)])),
+              hour: hourOf(r.hour), late: t - (midnight + (r.m + 1) * 60e3) > LATE_MS || r.p == null };
+            L.ret.push(row); seenRet.set(k, row); retAdded++; logDirty = true;
+          } else {
+            if (old.p == null && r.p != null) { old.p = r6(r.p); old.p_old = r6(r.p_old); old.late = true; logDirty = true; }
+            if (old.y === -1 && r.y !== -1) { old.y = r.y; old.hour = hourOf(r.hour); logDirty = true; }
+            else if (!old.hour?.usual && r.hour?.usual) { old.hour = hourOf(r.hour); logDirty = true; }
+          }
+        }
         // 2-hour checkpoints: the Vol Forecast widths at the daily sigma (the research's history had used = daily)
         const Lf = fc?.session_date === session ? fc?.instruments?.[s]?.ladder : null;
         const sc = fin(Lf?.sigma_used_pct) && Lf.sigma_used_pct > 0 ? sig / Lf.sigma_used_pct : null;
@@ -368,9 +384,9 @@ export function mountVolLineEngine(app, deps) {
             if (old.usual == null && r.usual != null) { old.usual = p8(r.usual); old.bigAt = p8(r.bigAt); logDirty = true; }
           }
         }
-        summary[s] = { bars: mk.bars.length, lastM, touches: rows.length, added, filled, checkpoints: cpr.rows.length, cpAdded, cpWhy: cpr.why ?? null };
+        summary[s] = { bars: mk.bars.length, lastM, touches: rows.length, added, filled, retAdded, checkpoints: cpr.rows.length, cpAdded, cpWhy: cpr.why ?? null };
       }
-      if (logDirty) { await r2Put(`${PFX}/log/${session}.json`, { session, note: VLE_NOTE, days: L.days, rows: L.rows, cp: L.cp }); logDirty = false; sumCache = null; }
+      if (logDirty) { await r2Put(`${PFX}/log/${session}.json`, { session, note: VLE_NOTE, days: L.days, rows: L.rows, cp: L.cp, ret: L.ret }); logDirty = false; sumCache = null; }
       lastRun = { at: new Date(t).toISOString(), trigger, session, markets: summary, profile: built, dist: rolled };
       return lastRun;
     } catch (e) { log.warn?.('[vol-line-engine]', e.message); lastRun = { at: new Date(t).toISOString(), trigger, error: e.message }; return lastRun; }
@@ -422,21 +438,24 @@ export function mountVolLineEngine(app, deps) {
         }
         return res.json({ ok: true, session: d, market: bsym, midnight: londonMidnightMs(d), day: dm ?? null, dist: dmarks, pre: pre ?? [],
           bars, live: d === mem.session, rows: (Lg?.rows ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r),
-          cp: (Lg?.cp ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r), note: VLE_NOTE });
+          cp: (Lg?.cp ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r),
+          ret: (Lg?.ret ?? []).filter(r => r.market === bsym).map(({ f, ...r }) => r), note: VLE_NOTE });
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         const j = date === mem.session ? await loadLog(date) : await r2Get(`${PFX}/log/${date}.json`).catch(() => null);
-        return res.json({ ok: !!j, session: date, rows: j?.rows ?? [], note: VLE_NOTE });
+        return res.json({ ok: !!j, session: date, rows: j?.rows ?? [], ret: j?.ret ?? [], note: VLE_NOTE });
       }
-      const L = mem.session ? await loadLog(mem.session) : { rows: [] };
+      const L = mem.session ? await loadLog(mem.session) : { rows: [], ret: [] };
       const markets = Object.fromEntries(VLE_MARKETS.map(s => {
         const mk = mem.mk[s] ?? {}, P = PARAMS[s];
         return [s, { state: mk.state ?? null, last: mk.bars?.length ? mk.bars[mk.bars.length - 1].c : null, levels: mk.levels ?? null,
           rows: L.rows.filter(r => r.market === s).map(({ f, inputs, ...r }) => r),
+          ret: (L.ret ?? []).filter(r => r.market === s).map(({ f, ...r }) => r),
           cp: (L.cp ?? []).filter(r => r.market === s).map(({ f, inputs, ...r }) => r), cpWhy: mk.cpWhy ?? null, frozenThrough: P?.frozen_through, profileSessions: prof[s]?.n ?? 0, dist: distInfo(s) }];
       }));
       res.json({ ok: true, session: mem.session, lastRun, markets, note: VLE_NOTE,
         rules: { touch: 'a minute bar reaches the line from inside (high for lines above, low for lines below); re-armed after 0.1 x the day sigma; rows 02:05-20:00 London',
+          returnTouch: 'ret: price traded beyond a Close / Proj line by 0.1 x the day sigma, then comes back to it from outside; own frozen fit (book section 53), size odds only',
           bigMove: 'realised variance from the minute after the touch over 60 minutes >= 1.5 x sigma^2 x the clock share of that hour (last 252 sessions)',
           forecastKnown: 'when the touch bar closes; the touch bar itself is not read', releases: 'US majors (USD high impact, FOMC, NFP, CPI) from the week calendar' } });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -445,15 +464,18 @@ export function mountVolLineEngine(app, deps) {
   async function summary() {
     if (sumCache && now() - sumCache.at < SUM_TTL) return sumCache.body;
     const keys = (await (deps.r2List ?? (async () => []))(`${PFX}/log/`)).map(k => (typeof k === 'string' ? k : k.key)).filter(k => /\d{4}-\d{2}-\d{2}\.json$/.test(k)).sort();
-    const all = [], cps = [];
+    const all = [], cps = [], rets = [];
     for (const k of keys) {
       const j = k.endsWith(`${mem.session}.json`) && logRows ? logRows : await r2Get(k).catch(() => null);
       for (const r of j?.rows ?? []) all.push({ ...r, session: k.slice(-15, -5) });
       for (const r of j?.cp ?? []) cps.push({ ...r, session: k.slice(-15, -5) });
+      for (const r of j?.ret ?? []) rets.push({ ...r, session: k.slice(-15, -5) });
     }
     body = scoreRows(all, keys.map(k => k.slice(-15, -5)));
     const c = scoreRows(cps, keys.map(k => k.slice(-15, -5)));
     body.checkpoints = { markets: c.markets, all: c.all, rule: 'live checkpoints only (odds when bar m-1 closed); outcome = next 2 h >= 1.5 x the clock-implied variance; benchmark forecast + range + hour. Read each market at 500 checkpoints.' };
+    const q = scoreRows(rets);
+    body.returns = { markets: q.markets, all: q.all, from: rets[0]?.session ?? null, rule: 'return touches (book section 53), live rows only; benchmark = forecast + range + hour fitted on return touches. Read each market at 500.' };
     sumCache = { at: now(), body };
     return body;
   }
