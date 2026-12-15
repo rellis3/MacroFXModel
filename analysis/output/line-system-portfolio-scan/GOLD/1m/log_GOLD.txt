@@ -1,0 +1,8 @@
+GOLD: 1736 sessions, tick 0.1, costs (0.1, 0.1, 0.12), stop window 1m, dukascopy XAUUSD
+pass 1: coverage {'base': 99.8}, missing hours 1, minutes tick/fallback 242697/1694113, sessions skipped (minute mismatch) 0, 7 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+GOLD base     IS -0.012 (n 336) | OOS +0.101 [-0.054,+0.323] n 860 tot +87R w/o top1% -82R gross +0.217 L +0.079 S +0.124 | cov 99.8% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 178.0, 0.289], [2022.0, 158.0, -0.351], [2023.0, 193.0, 0.263], [2024.0, 239.0, -0.14], [2025.0, 220.0, 0.381], [2026.0, 208.0, -0.069]]
+done in 11 min

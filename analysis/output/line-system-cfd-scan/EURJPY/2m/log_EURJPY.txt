@@ -1,0 +1,8 @@
+EURJPY: 1781 sessions, tick 0.001, costs (0.0009999999999763531, 0.0009999999999763531, 0.0009999999999763531), stop window 2m, dukascopy EURJPY
+pass 1: coverage {'base': 0.0}, missing hours 1679, minutes tick/fallback 0/2002022, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+EURJPY base     IS -0.369 (n 454) | OOS -0.370 [-0.514,-0.198] n 790 tot -293R w/o top1% -395R gross -0.370 L -0.359 S -0.382 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 194.0, -0.388], [2022.0, 260.0, -0.355], [2023.0, 237.0, -0.348], [2024.0, 198.0, -0.453], [2025.0, 189.0, -0.118], [2026.0, 166.0, -0.59]]
+done in 2 min

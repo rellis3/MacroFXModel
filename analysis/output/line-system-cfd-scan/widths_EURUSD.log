@@ -1,0 +1,6 @@
+positive control 1 (EURUSD C bars vs JS nyCloseDailyBars): 2757/2758 = 0.9996
+EURUSD_C.json 2733
+EURUSD C: 2831 sessions 2016-01-04 -> 2026-12-02
+C: 2314 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.78e-15 on 2314 sessions
+  common sample (all arms finite) 2020+: 1780 sessions; dropped 16
+EURUSD: C widths 1780 (2020-01-02 -> 2026-12-02), after 2026-08-21 72; rows_C old 2757 matched 2757 max rel diff 0.00e+00

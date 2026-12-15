@@ -1,0 +1,6 @@
+USDCAD_F.json 2943
+USDCAD F: 3006 sessions 2014-12-08 -> 2026-12-02
+F: 2224 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 2.00e-15 on 2224 sessions
+  common sample (all arms finite) 2020+: 1683 sessions; dropped 44
+USDCAD: OK F: 2224 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 2.00e-15 on 2224 sessions | common sample (all arms finite) 2020+: 1683 sessions; dropped 44
+USDCAD: old rows 1620, matched 1618, missing 2, max rel diff 1.01e-01; new sessions after 2026-08-21: 65 (2026-08-24 -> 2026-12-02)

@@ -1,0 +1,31 @@
+-- GBPUSD: CFD sessions 2832, tick 1e-05, bid/ask to 1970-01-21
+-- GBPUSD window 1m --
+GBPUSD: 1784 sessions, tick 1e-05, costs (9.999999999843467e-06, 9.999999999843467e-06, 9.999999999843467e-06), stop window 1m, dukascopy GBPUSD
+pass 1: coverage {'base': 0.0}, missing hours 1771, minutes tick/fallback 0/2000643, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+GBPUSD base     IS -0.450 (n 448) | OOS -0.193 [-0.308,-0.082] n 833 tot -161R w/o top1% -290R gross -0.193 L -0.128 S -0.258 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 197.0, -0.355], [2022.0, 251.0, -0.526], [2023.0, 226.0, -0.309], [2024.0, 222.0, -0.222], [2025.0, 201.0, -0.047], [2026.0, 184.0, -0.174]]
+done in 1 min
+   coverage 0.0% (1281 trades), missing hours 1771, real spread 0% of trades, mean cost 0.288R
+-- GBPUSD window 2m --
+GBPUSD: 1784 sessions, tick 1e-05, costs (9.999999999843467e-06, 9.999999999843467e-06, 9.999999999843467e-06), stop window 2m, dukascopy GBPUSD
+pass 1: coverage {'base': 0.0}, missing hours 1804, minutes tick/fallback 0/2000643, sessions skipped (minute mismatch) 0, 0 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+GBPUSD base     IS -0.373 (n 452) | OOS -0.216 [-0.337,-0.090] n 853 tot -184R w/o top1% -305R gross -0.216 L -0.105 S -0.327 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 196.0, -0.338], [2022.0, 256.0, -0.399], [2023.0, 239.0, -0.281], [2024.0, 224.0, -0.311], [2025.0, 198.0, -0.065], [2026.0, 192.0, -0.179]]
+done in 1 min
+   coverage 0.0% (1305 trades), missing hours 1804, real spread 0% of trades, mean cost 0.259R
+-- GBPUSD window 3m --
+GBPUSD: 1784 sessions, tick 1e-05, costs (9.999999999843467e-06, 9.999999999843467e-06, 9.999999999843467e-06), stop window 3m, dukascopy GBPUSD
+pass 1: coverage {'base': 0.0}, missing hours 1847, minutes tick/fallback 0/2000643, sessions skipped (minute mismatch) 0, 0 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+GBPUSD base     IS -0.294 (n 463) | OOS -0.204 [-0.325,-0.091] n 869 tot -177R w/o top1% -290R gross -0.204 L -0.105 S -0.303 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 200.0, -0.353], [2022.0, 263.0, -0.249], [2023.0, 240.0, -0.165], [2024.0, 234.0, -0.285], [2025.0, 205.0, -0.113], [2026.0, 190.0, -0.252]]
+done in 1 min
+   coverage 0.0% (1332 trades), missing hours 1847, real spread 0% of trades, mean cost 0.252R

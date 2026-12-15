@@ -1,0 +1,8 @@
+GBPUSD: 1726 sessions, tick 0.0001, costs (9.999999999998899e-05, 9.999999999998899e-05, 9.999999999998899e-05), stop window 3m, dukascopy GBPUSD
+pass 1: coverage {'base': 0.0}, missing hours 1592, minutes tick/fallback 0/1791927, sessions skipped (minute mismatch) 0, 3 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+GBPUSD base     IS -0.823 (n 431) | OOS -0.657 [-0.743,-0.559] n 779 tot -511R w/o top1% -580R gross -0.282 L -0.702 S -0.609 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 201.0, -0.656], [2022.0, 230.0, -0.969], [2023.0, 205.0, -0.719], [2024.0, 209.0, -0.591], [2025.0, 192.0, -0.644], [2026.0, 173.0, -0.675]]
+done in 6 min

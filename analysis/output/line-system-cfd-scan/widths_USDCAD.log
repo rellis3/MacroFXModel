@@ -1,0 +1,6 @@
+positive control 1 (USDCAD C bars vs JS nyCloseDailyBars): 2757/2758 = 0.9996
+USDCAD_C.json 2733
+USDCAD C: 2831 sessions 2016-01-04 -> 2026-12-02
+C: 2314 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 2.00e-15 on 2314 sessions
+  common sample (all arms finite) 2020+: 1779 sessions; dropped 17
+USDCAD: C widths 1779 (2020-01-02 -> 2026-12-02), after 2026-08-21 71; rows_C old 2757 matched 2757 max rel diff 0.00e+00

@@ -1,0 +1,31 @@
+-- NZDUSD: sessions 2986, spot tick median 5e-05, open median 0.65725
+-- NZDUSD window 1m --
+NZDUSD: 1675 sessions, tick 5e-05, costs (4.999999999999449e-05, 4.999999999999449e-05, 4.999999999999449e-05), stop window 1m, dukascopy NZDUSD
+pass 1: coverage {'base': 0.0}, missing hours 1537, minutes tick/fallback 0/1696285, sessions skipped (minute mismatch) 0, 2 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+NZDUSD base     IS -0.737 (n 414) | OOS -0.721 [-0.815,-0.612] n 690 tot -497R w/o top1% -563R gross -0.376 L -0.915 S -0.548 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 186.0, -0.623], [2022.0, 228.0, -0.829], [2023.0, 158.0, -0.612], [2024.0, 188.0, -0.599], [2025.0, 169.0, -0.933], [2026.0, 175.0, -0.745]]
+done in 4 min
+   coverage 0.0% (1104 trades), missing hours 1537
+-- NZDUSD window 2m --
+NZDUSD: 1675 sessions, tick 5e-05, costs (4.999999999999449e-05, 4.999999999999449e-05, 4.999999999999449e-05), stop window 2m, dukascopy NZDUSD
+pass 1: coverage {'base': 0.0}, missing hours 1564, minutes tick/fallback 0/1696285, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+NZDUSD base     IS -0.711 (n 419) | OOS -0.703 [-0.811,-0.555] n 703 tot -494R w/o top1% -560R gross -0.366 L -0.923 S -0.511 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 185.0, -0.637], [2022.0, 234.0, -0.77], [2023.0, 164.0, -0.467], [2024.0, 192.0, -0.619], [2025.0, 170.0, -0.934], [2026.0, 177.0, -0.792]]
+done in 2 min
+   coverage 0.0% (1122 trades), missing hours 1564
+-- NZDUSD window 3m --
+NZDUSD: 1675 sessions, tick 5e-05, costs (4.999999999999449e-05, 4.999999999999449e-05, 4.999999999999449e-05), stop window 3m, dukascopy NZDUSD
+pass 1: coverage {'base': 0.0}, missing hours 1580, minutes tick/fallback 0/1696285, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+NZDUSD base     IS -0.822 (n 431) | OOS -0.699 [-0.815,-0.582] n 713 tot -498R w/o top1% -557R gross -0.366 L -0.980 S -0.461 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 190.0, -0.644], [2022.0, 241.0, -0.962], [2023.0, 164.0, -0.446], [2024.0, 195.0, -0.715], [2025.0, 170.0, -0.923], [2026.0, 184.0, -0.701]]
+done in 2 min
+   coverage 0.0% (1144 trades), missing hours 1580

@@ -1,0 +1,6 @@
+NQ: 1753 sessions, tick 0.25, costs (0.25, 0.25, 0.25), stop window 2m, dukascopy USATECHIDXUSD
+pass 1: coverage {'base': 86.6}, missing hours 0, minutes tick/fallback 135856/1819647, sessions skipped (minute mismatch) 0, 2 min
+final pass with fake lines
+NQ base     IS -0.314 (n 497) | OOS -0.031 [-0.219,+0.136] n 817 tot -25R w/o top1% -167R gross +0.019 L +0.074 S -0.143 | cov 86.6% | fake -0.399 p95 -0.304 (cov 44%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False} -> NULL
+    by year [[2021.0, 212.0, -0.339], [2022.0, 285.0, -0.295], [2023.0, 239.0, 0.113], [2024.0, 245.0, -0.33], [2025.0, 179.0, 0.324], [2026.0, 154.0, -0.192]]
+done in 10 min

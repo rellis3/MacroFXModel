@@ -1,0 +1,6 @@
+positive control 1 (USDCHF C bars vs JS nyCloseDailyBars): 2757/2758 = 0.9996
+USDCHF_C.json 2733
+USDCHF C: 2828 sessions 2016-01-04 -> 2026-12-02
+C: 2311 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 2.00e-15 on 2311 sessions
+  common sample (all arms finite) 2020+: 1776 sessions; dropped 20
+USDCHF: C widths 1776 (2020-01-02 -> 2026-12-02), after 2026-08-21 72; rows_C old 2754 matched 2754 max rel diff 0.00e+00

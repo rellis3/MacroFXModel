@@ -1,0 +1,8 @@
+USDJPY: 1775 sessions, tick 0.001, costs (0.0009999999999763531, 0.0009999999999763531, 0.0009999999999763531), stop window 1m, dukascopy USDJPY
+pass 1: coverage {'base': 0.0}, missing hours 1657, minutes tick/fallback 0/1999198, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+USDJPY base     IS -0.503 (n 482) | OOS -0.368 [-0.545,-0.144] n 734 tot -270R w/o top1% -411R gross -0.368 L -0.354 S -0.383 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 230.0, -0.794], [2022.0, 252.0, -0.238], [2023.0, 215.0, -0.115], [2024.0, 196.0, -0.572], [2025.0, 183.0, -0.483], [2026.0, 140.0, -0.32]]
+done in 1 min

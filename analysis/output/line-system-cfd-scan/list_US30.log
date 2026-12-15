@@ -1,0 +1,31 @@
+-- US30: CFD sessions 2819, tick 0.1, bid/ask to 1970-01-21
+-- US30 window 1m --
+US30: 1778 sessions, tick 0.1, costs (0.09999999999854481, 0.09999999999854481, 0.09999999999854481), stop window 1m, dukascopy USA30IDXUSD
+pass 1: coverage {'base': 4.9}, missing hours 1613, minutes tick/fallback 9513/1952415, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+US30 base     IS -0.348 (n 452) | OOS -0.412 [-0.494,-0.297] n 885 tot -365R w/o top1% -462R gross -0.412 L -0.500 S -0.330 | cov 4.9% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 201.0, -0.1], [2022.0, 251.0, -0.546], [2023.0, 234.0, -0.454], [2024.0, 235.0, -0.383], [2025.0, 197.0, -0.487], [2026.0, 219.0, -0.33]]
+done in 1 min
+   coverage 4.9% (1337 trades), missing hours 1613, real spread 0% of trades, mean cost 0.071R
+-- US30 window 2m --
+US30: 1778 sessions, tick 0.1, costs (0.09999999999854481, 0.09999999999854481, 0.09999999999854481), stop window 2m, dukascopy USA30IDXUSD
+pass 1: coverage {'base': 4.7}, missing hours 1650, minutes tick/fallback 9513/1952415, sessions skipped (minute mismatch) 0, 0 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+US30 base     IS -0.328 (n 457) | OOS -0.373 [-0.438,-0.271] n 926 tot -346R w/o top1% -443R gross -0.373 L -0.460 S -0.294 | cov 4.7% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 209.0, -0.097], [2022.0, 248.0, -0.522], [2023.0, 245.0, -0.482], [2024.0, 248.0, -0.314], [2025.0, 208.0, -0.434], [2026.0, 225.0, -0.264]]
+done in 1 min
+   coverage 4.7% (1383 trades), missing hours 1650, real spread 0% of trades, mean cost 0.063R
+-- US30 window 3m --
+US30: 1778 sessions, tick 0.1, costs (0.09999999999854481, 0.09999999999854481, 0.09999999999854481), stop window 3m, dukascopy USA30IDXUSD
+pass 1: coverage {'base': 4.7}, missing hours 1658, minutes tick/fallback 9513/1952415, sessions skipped (minute mismatch) 0, 0 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+US30 base     IS -0.331 (n 466) | OOS -0.331 [-0.414,-0.241] n 910 tot -301R w/o top1% -389R gross -0.331 L -0.422 S -0.245 | cov 4.7% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 214.0, -0.157], [2022.0, 252.0, -0.479], [2023.0, 244.0, -0.36], [2024.0, 241.0, -0.302], [2025.0, 206.0, -0.43], [2026.0, 219.0, -0.237]]
+done in 1 min
+   coverage 4.7% (1376 trades), missing hours 1658, real spread 0% of trades, mean cost 0.061R

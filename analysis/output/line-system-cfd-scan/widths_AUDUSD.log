@@ -1,0 +1,6 @@
+positive control 1 (AUDUSD C bars vs JS nyCloseDailyBars): 2757/2758 = 0.9996
+AUDUSD_C.json 2733
+AUDUSD C: 2828 sessions 2016-01-04 -> 2026-12-02
+C: 2312 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.11e-15 on 2312 sessions
+  common sample (all arms finite) 2020+: 1777 sessions; dropped 19
+AUDUSD: C widths 1777 (2020-01-02 -> 2026-12-02), after 2026-08-21 72; rows_C old 2754 matched 2754 max rel diff 0.00e+00

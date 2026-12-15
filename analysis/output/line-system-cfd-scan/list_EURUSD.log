@@ -1,0 +1,31 @@
+-- EURUSD: CFD sessions 2832, tick 1e-05, bid/ask to 1970-01-21
+-- EURUSD window 1m --
+EURUSD: 1780 sessions, tick 1e-05, costs (9.999999999843467e-06, 9.999999999843467e-06, 9.999999999843467e-06), stop window 1m, dukascopy EURUSD
+pass 1: coverage {'base': 87.5}, missing hours 222, minutes tick/fallback 201558/1799027, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+EURUSD base     IS -0.066 (n 509) | OOS +0.012 [-0.098,+0.175] n 816 tot +10R w/o top1% -125R gross +0.012 L -0.060 S +0.079 | cov 87.5% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 217.0, 0.04], [2022.0, 292.0, -0.146], [2023.0, 247.0, -0.048], [2024.0, 215.0, -0.102], [2025.0, 184.0, -0.047], [2026.0, 170.0, 0.306]]
+done in 2 min
+   coverage 87.5% (1325 trades), missing hours 222, real spread 0% of trades, mean cost 0.280R
+-- EURUSD window 2m --
+EURUSD: 1780 sessions, tick 1e-05, costs (9.999999999843467e-06, 9.999999999843467e-06, 9.999999999843467e-06), stop window 2m, dukascopy EURUSD
+pass 1: coverage {'base': 87.4}, missing hours 225, minutes tick/fallback 201558/1799027, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+EURUSD base     IS -0.073 (n 518) | OOS +0.061 [-0.042,+0.214] n 836 tot +51R w/o top1% -90R gross +0.061 L -0.068 S +0.183 | cov 87.4% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 215.0, -0.099], [2022.0, 303.0, -0.054], [2023.0, 260.0, -0.027], [2024.0, 222.0, 0.057], [2025.0, 184.0, 0.082], [2026.0, 170.0, 0.179]]
+done in 2 min
+   coverage 87.4% (1354 trades), missing hours 225, real spread 0% of trades, mean cost 0.257R
+-- EURUSD window 3m --
+EURUSD: 1780 sessions, tick 1e-05, costs (9.999999999843467e-06, 9.999999999843467e-06, 9.999999999843467e-06), stop window 3m, dukascopy EURUSD
+pass 1: coverage {'base': 87.4}, missing hours 227, minutes tick/fallback 201558/1799027, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+EURUSD base     IS +0.025 (n 525) | OOS +0.106 [-0.015,+0.240] n 838 tot +89R w/o top1% -31R gross +0.106 L -0.002 S +0.210 | cov 87.4% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': True} -> NULL
+    by year [[2021.0, 223.0, -0.08], [2022.0, 302.0, 0.101], [2023.0, 255.0, 0.037], [2024.0, 225.0, 0.08], [2025.0, 181.0, 0.123], [2026.0, 177.0, 0.221]]
+done in 2 min
+   coverage 87.4% (1363 trades), missing hours 227, real spread 0% of trades, mean cost 0.245R

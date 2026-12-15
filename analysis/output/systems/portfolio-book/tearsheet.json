@@ -1,0 +1,1050 @@
+{
+ "id": "portfolio-book",
+ "meta": {
+  "model": "Portfolio Book P1 (equal-risk sleeves)",
+  "doc": "analysis/output/portfolio-book/RESULTS.md",
+  "evidence": "context",
+  "costs": "harness costs, net; % of book",
+  "note": null,
+  "backfill": true,
+  "writtenAt": "2026-12-14T13:12:11.139Z",
+  "skipped": 0
+ },
+ "ok": true,
+ "from": "2008-03-06",
+ "to": "2026-08-21",
+ "trades": 2911,
+ "days": 930,
+ "calendarDays": 4817,
+ "instruments": [
+  "NAS100",
+  "SPX500",
+  "XAUUSD",
+  "SPX500 1M variance (proxy)",
+  "USDCAD",
+  "GBPUSD",
+  "NZDUSD",
+  "USDJPY",
+  "USDCHF",
+  "AUDUSD",
+  "EURUSD"
+ ],
+ "perTrade": {
+  "trades": 2911,
+  "winRate": 0.4411,
+  "expectancy": 0.0802,
+  "profitFactor": 1.703,
+  "payoff": 2.16,
+  "totalPnl": 233.46,
+  "cagr": 6.74,
+  "sharpe": 1.094,
+  "sortino": 2.475,
+  "maxDD": -14.52,
+  "maxDDdur": 452,
+  "calmar": 0.46,
+  "tradesPerYr": 158,
+  "bootstrap": {
+   "total": {
+    "p5": 159.944,
+    "p50": 228.979,
+    "p95": 325.713
+   },
+   "sharpe": {
+    "p5": 0.873,
+    "p50": 1.11,
+    "p95": 1.371
+   },
+   "pPositive": 1
+  },
+  "montecarlo": {
+   "maxDD": {
+    "p50": -11.445,
+    "p95": -17.381,
+    "p99": -21.558
+   }
+  }
+ },
+ "portfolio": {
+  "days": 4817,
+  "sharpe": 0.88,
+  "sortino": 1.01,
+  "psr": 1,
+  "skew": 17.35,
+  "excessKurt": 443.01,
+  "acf1": 0,
+  "annVol": 13.93,
+  "cagr": 11.99,
+  "maxDD": -13.91,
+  "calmar": 0.86,
+  "profitFactor": 2.15,
+  "winRate": 7.3,
+  "var95": -0.189,
+  "var99": -0.9,
+  "cvar95": -0.718,
+  "raw": {
+   "maxDD": -13.91,
+   "mcMaxDD": {
+    "p50": -14.271,
+    "p95": -21.056,
+    "p99": -23.77
+   },
+   "mcMaxDDBlock": {
+    "p50": -13.825,
+    "p95": -22.826,
+    "p99": -26.621,
+    "blockMean": 21
+   }
+  },
+  "volTarget": {
+   "target": 10,
+   "cagr": 8.65,
+   "maxDD": -10.09,
+   "calmar": 0.86,
+   "mcMaxDD": {
+    "p50": -10.21,
+    "p95": -15.357,
+    "p99": -17.918
+   },
+   "mcMaxDDBlock": {
+    "p50": -9.931,
+    "p95": -16.839,
+    "p99": -20.437,
+    "blockMean": 21
+   }
+  }
+ },
+ "rMultiples": {
+  "mean": 0.625,
+  "median": -0.402,
+  "monteCarlo": {
+   "ok": true,
+   "trades": 2911,
+   "observedDrawdown": 241.757,
+   "drawdown": {
+    "p50": 144.2342,
+    "p95": 229.8032,
+    "p99": 291.1862
+   },
+   "total": {
+    "p5": 1147.8979,
+    "p50": 1794.2066,
+    "p95": 2522.775
+   },
+   "pLoss": 0,
+   "pRuin": null
+  },
+  "maeMedian": -1.44,
+  "mfeMedian": 1.596
+ },
+ "streaks": {
+  "longestWin": 12,
+  "longestLoss": 24
+ },
+ "byInstrument": {
+  "NAS100": {
+   "trades": 207,
+   "winRate": 0.411,
+   "totalPct": 39.741,
+   "expectancyPct": 0.192,
+   "meanR": 2.231,
+   "profitFactor": 2.649
+  },
+  "SPX500": {
+   "trades": 211,
+   "winRate": 0.379,
+   "totalPct": 26.813,
+   "expectancyPct": 0.127,
+   "meanR": 1.941,
+   "profitFactor": 2.012
+  },
+  "XAUUSD": {
+   "trades": 235,
+   "winRate": 0.472,
+   "totalPct": 26.896,
+   "expectancyPct": 0.114,
+   "meanR": 1.47,
+   "profitFactor": 1.833
+  },
+  "SPX500 1M variance (proxy)": {
+   "trades": 82,
+   "winRate": 0.512,
+   "totalPct": 103.475,
+   "expectancyPct": 1.262,
+   "meanR": 5.772,
+   "profitFactor": 3.266
+  },
+  "USDCAD": {
+   "trades": 335,
+   "winRate": 0.424,
+   "totalPct": -4.374,
+   "expectancyPct": -0.013,
+   "meanR": -0.298,
+   "profitFactor": 0.868
+  },
+  "GBPUSD": {
+   "trades": 304,
+   "winRate": 0.477,
+   "totalPct": 9.977,
+   "expectancyPct": 0.033,
+   "meanR": 0.107,
+   "profitFactor": 1.368
+  },
+  "NZDUSD": {
+   "trades": 330,
+   "winRate": 0.409,
+   "totalPct": 2.459,
+   "expectancyPct": 0.007,
+   "meanR": -0.068,
+   "profitFactor": 1.078
+  },
+  "USDJPY": {
+   "trades": 303,
+   "winRate": 0.429,
+   "totalPct": 9.804,
+   "expectancyPct": 0.032,
+   "meanR": 0.342,
+   "profitFactor": 1.344
+  },
+  "USDCHF": {
+   "trades": 313,
+   "winRate": 0.409,
+   "totalPct": 0.003,
+   "expectancyPct": 0,
+   "meanR": -0.313,
+   "profitFactor": 1
+  },
+  "AUDUSD": {
+   "trades": 312,
+   "winRate": 0.481,
+   "totalPct": 10.881,
+   "expectancyPct": 0.035,
+   "meanR": 0.363,
+   "profitFactor": 1.41
+  },
+  "EURUSD": {
+   "trades": 279,
+   "winRate": 0.487,
+   "totalPct": 7.785,
+   "expectancyPct": 0.028,
+   "meanR": 0.36,
+   "profitFactor": 1.285
+  }
+ },
+ "byYear": {
+  "2008": {
+   "trades": 83,
+   "winRate": 0.349,
+   "totalPct": -8.584,
+   "expectancyPct": -0.103,
+   "meanR": -0.511,
+   "profitFactor": 0.466
+  },
+  "2009": {
+   "trades": 91,
+   "winRate": 0.451,
+   "totalPct": 31.957,
+   "expectancyPct": 0.351,
+   "meanR": 2.465,
+   "profitFactor": 4.777
+  },
+  "2010": {
+   "trades": 103,
+   "winRate": 0.379,
+   "totalPct": 18.545,
+   "expectancyPct": 0.18,
+   "meanR": 1.473,
+   "profitFactor": 3.109
+  },
+  "2011": {
+   "trades": 110,
+   "winRate": 0.382,
+   "totalPct": 9.867,
+   "expectancyPct": 0.09,
+   "meanR": 0.484,
+   "profitFactor": 1.921
+  },
+  "2012": {
+   "trades": 90,
+   "winRate": 0.278,
+   "totalPct": 21.79,
+   "expectancyPct": 0.242,
+   "meanR": 0.283,
+   "profitFactor": 3.526
+  },
+  "2013": {
+   "trades": 108,
+   "winRate": 0.435,
+   "totalPct": 3.599,
+   "expectancyPct": 0.033,
+   "meanR": 0.122,
+   "profitFactor": 1.226
+  },
+  "2014": {
+   "trades": 135,
+   "winRate": 0.444,
+   "totalPct": 7.684,
+   "expectancyPct": 0.057,
+   "meanR": -0.039,
+   "profitFactor": 1.372
+  },
+  "2015": {
+   "trades": 150,
+   "winRate": 0.353,
+   "totalPct": -3.524,
+   "expectancyPct": -0.023,
+   "meanR": 0.107,
+   "profitFactor": 0.862
+  },
+  "2016": {
+   "trades": 204,
+   "winRate": 0.363,
+   "totalPct": 1.053,
+   "expectancyPct": 0.005,
+   "meanR": -0.482,
+   "profitFactor": 1.041
+  },
+  "2017": {
+   "trades": 144,
+   "winRate": 0.486,
+   "totalPct": 14.706,
+   "expectancyPct": 0.102,
+   "meanR": 0.697,
+   "profitFactor": 2.502
+  },
+  "2018": {
+   "trades": 270,
+   "winRate": 0.533,
+   "totalPct": 26.541,
+   "expectancyPct": 0.098,
+   "meanR": 1.053,
+   "profitFactor": 1.906
+  },
+  "2019": {
+   "trades": 218,
+   "winRate": 0.463,
+   "totalPct": 6.62,
+   "expectancyPct": 0.03,
+   "meanR": 0.052,
+   "profitFactor": 1.331
+  },
+  "2020": {
+   "trades": 156,
+   "winRate": 0.5,
+   "totalPct": 8.181,
+   "expectancyPct": 0.052,
+   "meanR": 0.578,
+   "profitFactor": 1.388
+  },
+  "2021": {
+   "trades": 140,
+   "winRate": 0.486,
+   "totalPct": 11.465,
+   "expectancyPct": 0.082,
+   "meanR": 1.136,
+   "profitFactor": 1.647
+  },
+  "2022": {
+   "trades": 221,
+   "winRate": 0.475,
+   "totalPct": 7.864,
+   "expectancyPct": 0.036,
+   "meanR": 0.882,
+   "profitFactor": 1.281
+  },
+  "2023": {
+   "trades": 133,
+   "winRate": 0.383,
+   "totalPct": 0.665,
+   "expectancyPct": 0.005,
+   "meanR": -0.136,
+   "profitFactor": 1.042
+  },
+  "2024": {
+   "trades": 181,
+   "winRate": 0.464,
+   "totalPct": 50.718,
+   "expectancyPct": 0.28,
+   "meanR": 2.351,
+   "profitFactor": 3.872
+  },
+  "2025": {
+   "trades": 199,
+   "winRate": 0.492,
+   "totalPct": 21.192,
+   "expectancyPct": 0.106,
+   "meanR": 1.236,
+   "profitFactor": 2.456
+  },
+  "2026": {
+   "trades": 175,
+   "winRate": 0.429,
+   "totalPct": 3.119,
+   "expectancyPct": 0.018,
+   "meanR": -0.068,
+   "profitFactor": 1.174
+  }
+ },
+ "byDirection": {
+  "Long": {
+   "trades": 1637,
+   "winRate": 0.439,
+   "totalPct": 111.591,
+   "expectancyPct": 0.068,
+   "meanR": 0.826,
+   "profitFactor": 1.635
+  },
+  "Short": {
+   "trades": 1274,
+   "winRate": 0.443,
+   "totalPct": 121.867,
+   "expectancyPct": 0.096,
+   "meanR": 0.367,
+   "profitFactor": 1.78
+  }
+ },
+ "costs": null,
+ "expectedShape": {
+  "ok": true,
+  "window": 254,
+  "paths": 5000,
+  "block": 5,
+  "realisedFrom": 1755900000000,
+  "live": false,
+  "metrics": {
+   "winRate": {
+    "p10": 0.39,
+    "p25": 0.413,
+    "p50": 0.441,
+    "p75": 0.469,
+    "p90": 0.492,
+    "mean": 0.441,
+    "realised": 0.484,
+    "percentile": 0.877,
+    "hist": {
+     "lo": 0.311,
+     "step": 0.00629921,
+     "counts": [
+      3,
+      3,
+      4,
+      7,
+      10,
+      13,
+      36,
+      27,
+      64,
+      29,
+      110,
+      146,
+      86,
+      199,
+      133,
+      256,
+      322,
+      188,
+      394,
+      198,
+      403,
+      374,
+      202,
+      332,
+      188,
+      277,
+      278,
+      104,
+      174,
+      73,
+      131,
+      86,
+      31,
+      43,
+      21,
+      26,
+      14,
+      6,
+      4,
+      5
+     ]
+    }
+   },
+   "profitFactor": {
+    "p10": 1.048,
+    "p25": 1.285,
+    "p50": 1.638,
+    "p75": 2.107,
+    "p90": 2.653,
+    "mean": 1.767,
+    "realised": 1.788,
+    "percentile": 0.595,
+    "hist": {
+     "lo": 0.432,
+     "step": 0.131113,
+     "counts": [
+      7,
+      17,
+      76,
+      187,
+      316,
+      412,
+      468,
+      453,
+      473,
+      432,
+      384,
+      313,
+      256,
+      236,
+      186,
+      152,
+      140,
+      105,
+      78,
+      63,
+      45,
+      45,
+      35,
+      29,
+      17,
+      14,
+      14,
+      15,
+      7,
+      6,
+      3,
+      2,
+      4,
+      4,
+      2,
+      1,
+      0,
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "expectancy": {
+    "p10": 0.006,
+    "p25": 0.033,
+    "p50": 0.07,
+    "p75": 0.119,
+    "p90": 0.172,
+    "mean": 0.081,
+    "realised": 0.066,
+    "percentile": 0.467,
+    "hist": {
+     "lo": -0.098,
+     "step": 0.0127321,
+     "counts": [
+      1,
+      4,
+      5,
+      12,
+      39,
+      66,
+      116,
+      221,
+      289,
+      392,
+      405,
+      449,
+      423,
+      404,
+      373,
+      303,
+      244,
+      214,
+      218,
+      172,
+      128,
+      128,
+      90,
+      69,
+      53,
+      42,
+      37,
+      17,
+      25,
+      18,
+      11,
+      8,
+      7,
+      3,
+      3,
+      4,
+      1,
+      2,
+      1,
+      3
+     ]
+    }
+   },
+   "maxDD": {
+    "p10": -10.267,
+    "p25": -7.904,
+    "p50": -5.862,
+    "p75": -4.427,
+    "p90": -3.424,
+    "mean": -6.454,
+    "realised": -4.937,
+    "percentile": 0.647,
+    "hist": {
+     "lo": -27.057,
+     "step": 0.641048,
+     "counts": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      3,
+      1,
+      1,
+      7,
+      1,
+      1,
+      3,
+      7,
+      6,
+      11,
+      22,
+      21,
+      40,
+      38,
+      52,
+      72,
+      82,
+      102,
+      146,
+      174,
+      196,
+      300,
+      340,
+      398,
+      445,
+      498,
+      617,
+      539,
+      408,
+      311,
+      131,
+      25
+     ]
+    }
+   }
+  }
+ },
+ "drawdownProbabilities": {
+  "ok": true,
+  "horizonTrades": 158,
+  "paths": 5000,
+  "rows": [
+   {
+    "threshold": -5,
+    "probability": 0.453
+   },
+   {
+    "threshold": -10,
+    "probability": 0.056
+   },
+   {
+    "threshold": -15,
+    "probability": 0.004
+   },
+   {
+    "threshold": -20,
+    "probability": 0
+   },
+   {
+    "threshold": -30,
+    "probability": 0
+   }
+  ],
+  "median": -4.696,
+  "p05": -10.192
+ },
+ "monthly": {
+  "2008": {
+   "months": [
+    null,
+    null,
+    -2.905,
+    -0.156,
+    0.03,
+    -0.514,
+    -1.47,
+    -1.031,
+    -3.102,
+    null,
+    0.046,
+    0.518
+   ],
+   "total": -8.584,
+   "trades": 83
+  },
+  "2009": {
+   "months": [
+    8.225,
+    0.642,
+    -0.836,
+    2.408,
+    0.114,
+    0.247,
+    0.883,
+    -0.272,
+    -0.313,
+    19.218,
+    0.386,
+    1.256
+   ],
+   "total": 31.957,
+   "trades": 91
+  },
+  "2010": {
+   "months": [
+    1.281,
+    -0.407,
+    -0.404,
+    7.472,
+    -0.068,
+    -1.069,
+    -0.668,
+    -0.327,
+    -0.5,
+    null,
+    12.719,
+    0.516
+   ],
+   "total": 18.545,
+   "trades": 103
+  },
+  "2011": {
+   "months": [
+    4.753,
+    -1.054,
+    1.459,
+    -0.407,
+    1.718,
+    3.263,
+    1.118,
+    -0.602,
+    -0.123,
+    1.499,
+    -0.442,
+    -1.315
+   ],
+   "total": 9.867,
+   "trades": 110
+  },
+  "2012": {
+   "months": [
+    -0.871,
+    -0.298,
+    -0.881,
+    -0.648,
+    -0.138,
+    0.039,
+    -0.207,
+    -1.569,
+    0.159,
+    -0.332,
+    0.4,
+    26.137
+   ],
+   "total": 21.79,
+   "trades": 90
+  },
+  "2013": {
+   "months": [
+    -1.15,
+    -0.364,
+    0.431,
+    -3.888,
+    -0.303,
+    1.059,
+    -0.317,
+    1.468,
+    -0.557,
+    7.634,
+    -0.415,
+    null
+   ],
+   "total": 3.599,
+   "trades": 108
+  },
+  "2014": {
+   "months": [
+    1.532,
+    0.696,
+    0.956,
+    3.565,
+    0.41,
+    -0.363,
+    6.703,
+    0.334,
+    -0.766,
+    -5.014,
+    null,
+    -0.37
+   ],
+   "total": 7.684,
+   "trades": 135
+  },
+  "2015": {
+   "months": [
+    -0.481,
+    -0.064,
+    1.662,
+    0.774,
+    3.493,
+    0.103,
+    -1.348,
+    -3.834,
+    -1.476,
+    0.942,
+    -0.873,
+    -2.422
+   ],
+   "total": -3.524,
+   "trades": 150
+  },
+  "2016": {
+   "months": [
+    -3.664,
+    1.637,
+    0.093,
+    -0.058,
+    -1.659,
+    2.735,
+    -0.732,
+    -2.369,
+    1.318,
+    0.868,
+    1.477,
+    1.405
+   ],
+   "total": 1.053,
+   "trades": 204
+  },
+  "2017": {
+   "months": [
+    0.598,
+    0.346,
+    -1.713,
+    12.338,
+    0.676,
+    0.807,
+    -0.235,
+    1.77,
+    1.408,
+    -0.127,
+    -0.457,
+    -0.704
+   ],
+   "total": 14.706,
+   "trades": 144
+  },
+  "2018": {
+   "months": [
+    5.458,
+    5.977,
+    3.418,
+    0.887,
+    -3.388,
+    1.617,
+    0.344,
+    0.178,
+    -0.178,
+    15.758,
+    -0.136,
+    -3.396
+   ],
+   "total": 26.541,
+   "trades": 270
+  },
+  "2019": {
+   "months": [
+    2.202,
+    1.582,
+    3.409,
+    -0.159,
+    4.206,
+    -5.594,
+    -0.988,
+    0.205,
+    0.573,
+    0.049,
+    1.352,
+    -0.216
+   ],
+   "total": 6.62,
+   "trades": 218
+  },
+  "2020": {
+   "months": [
+    7.001,
+    1.884,
+    0.419,
+    -0.282,
+    1.797,
+    -8.509,
+    -0.037,
+    -0.22,
+    1.664,
+    2.605,
+    1.083,
+    0.777
+   ],
+   "total": 8.181,
+   "trades": 156
+  },
+  "2021": {
+   "months": [
+    3.357,
+    0.35,
+    2.879,
+    0.451,
+    0.918,
+    -0.141,
+    -0.189,
+    -2.513,
+    -0.599,
+    -0.441,
+    0.094,
+    7.299
+   ],
+   "total": 11.465,
+   "trades": 140
+  },
+  "2022": {
+   "months": [
+    -0.446,
+    0.376,
+    -2.391,
+    3.499,
+    2.213,
+    -4.099,
+    0.736,
+    0.796,
+    0.328,
+    0.419,
+    2.235,
+    4.199
+   ],
+   "total": 7.864,
+   "trades": 221
+  },
+  "2023": {
+   "months": [
+    0.03,
+    2.962,
+    -1.711,
+    -0.316,
+    -2.659,
+    -1.946,
+    -0.036,
+    2.982,
+    4.457,
+    -0.155,
+    -3.114,
+    0.172
+   ],
+   "total": 0.665,
+   "trades": 133
+  },
+  "2024": {
+   "months": [
+    -0.144,
+    1.159,
+    0.25,
+    0.87,
+    -0.495,
+    -0.035,
+    24.695,
+    17.239,
+    -0.304,
+    3.719,
+    1.954,
+    1.81
+   ],
+   "total": 50.718,
+   "trades": 181
+  },
+  "2025": {
+   "months": [
+    -0.252,
+    1.692,
+    1.894,
+    -1.28,
+    1.303,
+    2.369,
+    1.157,
+    0.693,
+    2.034,
+    11.167,
+    0.261,
+    0.153
+   ],
+   "total": 21.192,
+   "trades": 199
+  },
+  "2026": {
+   "months": [
+    -1.393,
+    0.762,
+    -0.068,
+    -0.274,
+    -0.837,
+    2.217,
+    -0.119,
+    2.83,
+    null,
+    null,
+    null,
+    null
+   ],
+   "total": 3.119,
+   "trades": 175
+  }
+ },
+ "outliers": {
+  "total": 233.458,
+  "rows": [
+   {
+    "removed": 1,
+    "total": 208.094,
+    "shareOfTotal": 0.109,
+    "sharpePerTrade": 0.09
+   },
+   {
+    "removed": 5,
+    "total": 155.532,
+    "shareOfTotal": 0.334,
+    "sharpePerTrade": 0.092
+   },
+   {
+    "removed": 10,
+    "total": 127.49,
+    "shareOfTotal": 0.454,
+    "sharpePerTrade": 0.082
+   },
+   {
+    "removed": 20,
+    "total": 88.867,
+    "shareOfTotal": 0.619,
+    "sharpePerTrade": 0.063
+   },
+   {
+    "removed": 50,
+    "total": 18.529,
+    "shareOfTotal": 0.921,
+    "sharpePerTrade": 0.015
+   }
+  ]
+ },
+ "costModel": "harness costs, net; % of book",
+ "label": "backtest description; the validation desk gates decide whether it goes to paper"
+}

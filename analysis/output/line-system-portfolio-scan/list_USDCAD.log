@@ -1,0 +1,31 @@
+-- USDCAD: sessions 3007, spot tick median 8.80066e-05, open median 1.3267
+-- USDCAD window 1m --
+USDCAD: 1683 sessions, tick 5e-05, costs (4.999999999999449e-05, 4.999999999999449e-05, 4.999999999999449e-05), stop window 1m, dukascopy USDCAD
+pass 1: coverage {'base': 0.0}, missing hours 1521, minutes tick/fallback 0/1719750, sessions skipped (minute mismatch) 0, 2 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+USDCAD base     IS -0.755 (n 424) | OOS -0.808 [-0.923,-0.723] n 726 tot -586R w/o top1% -643R gross -0.382 L -0.829 S -0.786 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 215.0, -0.716], [2022.0, 209.0, -0.794], [2023.0, 183.0, -0.695], [2024.0, 197.0, -0.859], [2025.0, 179.0, -0.904], [2026.0, 167.0, -0.768]]
+done in 3 min
+   coverage 0.0% (1150 trades), missing hours 1521
+-- USDCAD window 2m --
+USDCAD: 1683 sessions, tick 5e-05, costs (4.999999999999449e-05, 4.999999999999449e-05, 4.999999999999449e-05), stop window 2m, dukascopy USDCAD
+pass 1: coverage {'base': 0.0}, missing hours 1501, minutes tick/fallback 0/1719750, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+USDCAD base     IS -0.780 (n 429) | OOS -0.801 [-0.917,-0.687] n 729 tot -584R w/o top1% -641R gross -0.363 L -0.793 S -0.809 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 215.0, -0.763], [2022.0, 214.0, -0.797], [2023.0, 183.0, -0.647], [2024.0, 197.0, -0.77], [2025.0, 183.0, -0.964], [2026.0, 166.0, -0.828]]
+done in 2 min
+   coverage 0.0% (1158 trades), missing hours 1501
+-- USDCAD window 3m --
+USDCAD: 1683 sessions, tick 5e-05, costs (4.999999999999449e-05, 4.999999999999449e-05, 4.999999999999449e-05), stop window 3m, dukascopy USDCAD
+pass 1: coverage {'base': 0.0}, missing hours 1489, minutes tick/fallback 0/1719750, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+USDCAD base     IS -0.784 (n 425) | OOS -0.816 [-0.929,-0.703] n 723 tot -590R w/o top1% -647R gross -0.373 L -0.794 S -0.839 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 216.0, -0.76], [2022.0, 209.0, -0.809], [2023.0, 183.0, -0.698], [2024.0, 195.0, -0.79], [2025.0, 177.0, -0.955], [2026.0, 168.0, -0.83]]
+done in 2 min
+   coverage 0.0% (1148 trades), missing hours 1489

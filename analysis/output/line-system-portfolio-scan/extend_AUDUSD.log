@@ -1,0 +1,6 @@
+AUDUSD_F.json 2951
+AUDUSD F: 3037 sessions 2014-12-08 -> 2026-12-02
+F: 2253 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.22e-15 on 2253 sessions
+  common sample (all arms finite) 2020+: 1721 sessions; dropped 35
+AUDUSD: OK F: 2253 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.22e-15 on 2253 sessions | common sample (all arms finite) 2020+: 1721 sessions; dropped 35
+AUDUSD: old rows 1652, matched 1652, missing 0, max rel diff 1.41e-03; new sessions after 2026-08-21: 69 (2026-08-24 -> 2026-12-02)

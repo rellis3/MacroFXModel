@@ -1,0 +1,6 @@
+GOLD: 1736 sessions, tick 0.1, costs (0.1, 0.1, 0.12), stop window 2m, dukascopy XAUUSD
+pass 1: coverage {'base': 100.0}, missing hours 0, minutes tick/fallback 242697/1694113, sessions skipped (minute mismatch) 0, 4 min
+final pass with fake lines
+GOLD base     IS -0.004 (n 346) | OOS +0.078 [-0.065,+0.231] n 891 tot +69R w/o top1% -82R gross +0.191 L +0.068 S +0.087 | cov 100.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 181.0, 0.347], [2022.0, 165.0, -0.388], [2023.0, 200.0, 0.175], [2024.0, 246.0, -0.049], [2025.0, 226.0, 0.185], [2026.0, 219.0, 0.02]]
+done in 7 min

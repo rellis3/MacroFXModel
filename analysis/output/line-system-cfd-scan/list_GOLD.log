@@ -1,0 +1,31 @@
+-- GOLD: CFD sessions 2819, tick 0.005, bid/ask to 1970-01-21
+-- GOLD window 1m --
+GOLD: 1773 sessions, tick 0.005, costs (0.1, 0.1, 0.12), stop window 1m, dukascopy XAUUSD
+pass 1: coverage {'base': 87.4}, missing hours 199, minutes tick/fallback 241208/1742800, sessions skipped (minute mismatch) 0, 3 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+GOLD base     IS +0.129 (n 356) | OOS -0.091 [-0.186,-0.008] n 920 tot -84R w/o top1% -201R gross -0.091 L -0.169 S -0.014 | cov 87.4% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': True} -> NULL
+    by year [[2021.0, 195.0, 0.364], [2022.0, 161.0, -0.154], [2023.0, 205.0, -0.003], [2024.0, 276.0, -0.116], [2025.0, 215.0, -0.093], [2026.0, 224.0, -0.139]]
+done in 5 min
+   coverage 87.4% (1276 trades), missing hours 199, real spread 0% of trades, mean cost 0.161R
+-- GOLD window 2m --
+GOLD: 1773 sessions, tick 0.005, costs (0.1, 0.1, 0.12), stop window 2m, dukascopy XAUUSD
+pass 1: coverage {'base': 87.5}, missing hours 201, minutes tick/fallback 241208/1742800, sessions skipped (minute mismatch) 0, 2 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+GOLD base     IS -0.069 (n 362) | OOS -0.065 [-0.157,+0.031] n 937 tot -61R w/o top1% -181R gross -0.065 L -0.137 S +0.007 | cov 87.5% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 200.0, -0.012], [2022.0, 162.0, -0.139], [2023.0, 207.0, -0.009], [2024.0, 282.0, -0.114], [2025.0, 217.0, -0.024], [2026.0, 231.0, -0.095]]
+done in 5 min
+   coverage 87.5% (1299 trades), missing hours 201, real spread 0% of trades, mean cost 0.145R
+-- GOLD window 3m --
+GOLD: 1773 sessions, tick 0.005, costs (0.1, 0.1, 0.12), stop window 3m, dukascopy XAUUSD
+pass 1: coverage {'base': 88.1}, missing hours 194, minutes tick/fallback 241208/1742800, sessions skipped (minute mismatch) 0, 3 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+GOLD base     IS -0.052 (n 366) | OOS -0.049 [-0.150,+0.041] n 925 tot -45R w/o top1% -159R gross -0.049 L -0.137 S +0.038 | cov 88.1% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 201.0, -0.04], [2022.0, 165.0, -0.067], [2023.0, 205.0, 0.106], [2024.0, 277.0, -0.133], [2025.0, 216.0, -0.071], [2026.0, 227.0, -0.066]]
+done in 9 min
+   coverage 88.1% (1291 trades), missing hours 194, real spread 0% of trades, mean cost 0.137R

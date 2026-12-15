@@ -1,0 +1,6 @@
+positive control 1 (UK100 C bars vs JS nyCloseDailyBars): 2687/2687 = 1.0000
+UK100_C.json 2662
+UK100 C: 2742 sessions 2016-01-04 -> 2026-12-02
+C: 2241 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.11e-15 on 2241 sessions
+  common sample (all arms finite) 2020+: 1448 sessions; dropped 291
+UK100: C widths 1448 (2021-01-04 -> 2026-12-02), after 2026-08-21 69; rows_C old 2669 matched 2669 max rel diff 0.00e+00

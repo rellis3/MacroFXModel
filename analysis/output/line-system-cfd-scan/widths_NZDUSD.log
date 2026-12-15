@@ -1,0 +1,6 @@
+positive control 1 (NZDUSD C bars vs JS nyCloseDailyBars): 2758/2759 = 0.9996
+NZDUSD_C.json 2734
+NZDUSD C: 2830 sessions 2016-01-04 -> 2026-12-02
+C: 2313 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.89e-15 on 2313 sessions
+  common sample (all arms finite) 2020+: 1768 sessions; dropped 28
+NZDUSD: C widths 1768 (2020-01-02 -> 2026-12-02), after 2026-08-21 72; rows_C old 2756 matched 2756 max rel diff 0.00e+00

@@ -1,0 +1,5 @@
+  GBPUSD: speed/accel percentiles 214s
+[BE4] GBPUSD T0=125: 27265 touch rows 2019-01-21 to 2026-12-01, 0 before 02:05, hours hr_3..hr_19
+  GBPUSD: speed/accel percentiles 185s
+[BE4] GBPUSD T0=125: 27265 touch rows 2019-01-21 to 2026-12-01, 0 before 02:05, hours hr_3..hr_19
+[BE4] GBPUSD T0=125: wrote rows_GBPUSD_t125.parquet, 21569 rows with engine odds out of sample

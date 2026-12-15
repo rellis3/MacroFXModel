@@ -1,0 +1,6 @@
+positive control 1 (SPX500 C bars vs JS nyCloseDailyBars): 2747/2748 = 0.9996
+SPX500_C.json 2723
+SPX500 C: 2726 sessions 2016-01-04 -> 2026-12-02
+C: 2292 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.78e-15 on 2292 sessions
+  common sample (all arms finite) 2020+: 1775 sessions; dropped 8
+SPX500: C widths 1775 (2020-01-02 -> 2026-12-02), after 2026-08-21 73; rows_C old 2652 matched 2652 max rel diff 0.00e+00

@@ -1,0 +1,6 @@
+GBPUSD_F.json 2952
+GBPUSD F: 3035 sessions 2014-12-08 -> 2026-12-02
+F: 2252 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.78e-15 on 2252 sessions
+  common sample (all arms finite) 2020+: 1726 sessions; dropped 29
+GBPUSD: OK F: 2252 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.78e-15 on 2252 sessions | common sample (all arms finite) 2020+: 1726 sessions; dropped 29
+GBPUSD: old rows 1659, matched 1659, missing 0, max rel diff 1.33e-02; new sessions after 2026-08-21: 67 (2026-08-24 -> 2026-12-02)

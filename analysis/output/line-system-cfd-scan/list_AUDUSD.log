@@ -1,0 +1,31 @@
+-- AUDUSD: CFD sessions 2829, tick 1e-05, bid/ask to 1970-01-21
+-- AUDUSD window 1m --
+AUDUSD: 1777 sessions, tick 1e-05, costs (9.99999999995449e-06, 9.99999999995449e-06, 9.99999999995449e-06), stop window 1m, dukascopy AUDUSD
+pass 1: coverage {'base': 0.0}, missing hours 1586, minutes tick/fallback 0/1978150, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+AUDUSD base     IS -0.329 (n 441) | OOS -0.343 [-0.467,-0.186] n 695 tot -238R w/o top1% -318R gross -0.343 L -0.343 S -0.343 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 200.0, -0.362], [2022.0, 241.0, -0.302], [2023.0, 212.0, -0.175], [2024.0, 185.0, -0.465], [2025.0, 142.0, -0.371], [2026.0, 156.0, -0.401]]
+done in 1 min
+   coverage 0.0% (1136 trades), missing hours 1586, real spread 0% of trades, mean cost 0.404R
+-- AUDUSD window 2m --
+AUDUSD: 1777 sessions, tick 1e-05, costs (9.99999999995449e-06, 9.99999999995449e-06, 9.99999999995449e-06), stop window 2m, dukascopy AUDUSD
+pass 1: coverage {'base': 0.0}, missing hours 1637, minutes tick/fallback 0/1978150, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+AUDUSD base     IS -0.336 (n 455) | OOS -0.266 [-0.362,-0.149] n 706 tot -188R w/o top1% -284R gross -0.266 L -0.256 S -0.277 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 207.0, -0.158], [2022.0, 248.0, -0.484], [2023.0, 219.0, -0.289], [2024.0, 188.0, -0.365], [2025.0, 142.0, -0.155], [2026.0, 157.0, -0.219]]
+done in 1 min
+   coverage 0.0% (1161 trades), missing hours 1637, real spread 0% of trades, mean cost 0.374R
+-- AUDUSD window 3m --
+AUDUSD: 1777 sessions, tick 1e-05, costs (9.99999999995449e-06, 9.99999999995449e-06, 9.99999999995449e-06), stop window 3m, dukascopy AUDUSD
+pass 1: coverage {'base': 0.0}, missing hours 1625, minutes tick/fallback 0/1978150, sessions skipped (minute mismatch) 0, 0 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+AUDUSD base     IS -0.312 (n 454) | OOS -0.333 [-0.397,-0.210] n 713 tot -237R w/o top1% -327R gross -0.333 L -0.377 S -0.292 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 201.0, -0.043], [2022.0, 253.0, -0.526], [2023.0, 224.0, -0.327], [2024.0, 186.0, -0.345], [2025.0, 145.0, -0.27], [2026.0, 158.0, -0.385]]
+done in 1 min
+   coverage 0.0% (1167 trades), missing hours 1625, real spread 0% of trades, mean cost 0.356R

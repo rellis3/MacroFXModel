@@ -1,0 +1,770 @@
+{
+ "id": "cog-setup-b",
+ "meta": {
+  "model": "C.OG setup B (his lines, no direction filter)",
+  "doc": "analysis/output/cog_setups/RESULTS.md",
+  "evidence": "null (cog-setups-direction)",
+  "costs": "round trip EURUSD 0.008%, GOLD 0.02%, NQ 0.008% of price, net",
+  "note": "exit not stored",
+  "backfill": true,
+  "writtenAt": "2026-12-14T13:13:18.033Z",
+  "skipped": 0
+ },
+ "ok": true,
+ "from": "2016-10-04",
+ "to": "2026-08-20",
+ "trades": 4536,
+ "days": 2314,
+ "calendarDays": 2578,
+ "instruments": [
+  "NQ",
+  "EURUSD",
+  "GOLD"
+ ],
+ "perTrade": {
+  "trades": 4536,
+  "winRate": 0.129,
+  "expectancy": -0.2014,
+  "profitFactor": 0.802,
+  "payoff": 5.42,
+  "totalPnl": -913.47,
+  "cagr": -87.74,
+  "sharpe": -1.448,
+  "sortino": -3.68,
+  "maxDD": -954.15,
+  "maxDDdur": 4208,
+  "calmar": -0.09,
+  "tradesPerYr": 459,
+  "bootstrap": {
+   "total": {
+    "p5": -1239.999,
+    "p50": -926.351,
+    "p95": -573.23
+   },
+   "sharpe": {
+    "p5": -2.054,
+    "p50": -1.47,
+    "p95": -0.873
+   },
+   "pPositive": 0
+  },
+  "montecarlo": {
+   "maxDD": {
+    "p50": -948.799,
+    "p95": -1021.9,
+    "p99": -1055.796
+   }
+  }
+ },
+ "portfolio": {
+  "days": 2578,
+  "sharpe": -1.41,
+  "sortino": -2.38,
+  "psr": 0,
+  "skew": 2.45,
+  "excessKurt": 6.74,
+  "acf1": -0.009,
+  "annVol": 63.28,
+  "cagr": -66.19,
+  "maxDD": -100,
+  "calmar": -0.66,
+  "profitFactor": 0.77,
+  "winRate": 18.4,
+  "var95": -3.583,
+  "var99": -3.713,
+  "cvar95": -3.669,
+  "raw": {
+   "maxDD": -100,
+   "mcMaxDD": {
+    "p50": -99.999,
+    "p95": -99.999,
+    "p99": -100
+   },
+   "mcMaxDDBlock": {
+    "p50": -99.999,
+    "p95": -100,
+    "p99": -100,
+    "blockMean": 21
+   }
+  },
+  "volTarget": {
+   "target": 10,
+   "cagr": -13.59,
+   "maxDD": -78.82,
+   "calmar": -0.17,
+   "mcMaxDD": {
+    "p50": -78.643,
+    "p95": -80.749,
+    "p99": -81.99
+   },
+   "mcMaxDDBlock": {
+    "p50": -78.752,
+    "p95": -87.337,
+    "p99": -90.073,
+    "blockMean": 21
+   }
+  }
+ },
+ "rMultiples": {
+  "mean": -0.201,
+  "median": -1.146,
+  "monteCarlo": {
+   "ok": true,
+   "trades": 4536,
+   "observedDrawdown": 954.1481,
+   "drawdown": {
+    "p50": 959.9812,
+    "p95": 1274.5948,
+    "p99": 1400.0255
+   },
+   "total": {
+    "p5": -1242.1281,
+    "p50": -917.4496,
+    "p95": -577.6101
+   },
+   "pLoss": 1,
+   "pRuin": null
+  },
+  "maeMedian": null,
+  "mfeMedian": null
+ },
+ "streaks": {
+  "longestWin": 5,
+  "longestLoss": 51
+ },
+ "byInstrument": {
+  "NQ": {
+   "trades": 1549,
+   "winRate": 0.097,
+   "totalPct": -326.81,
+   "expectancyPct": -0.211,
+   "meanR": -0.211,
+   "profitFactor": 0.785
+  },
+  "EURUSD": {
+   "trades": 1478,
+   "winRate": 0.146,
+   "totalPct": -250.586,
+   "expectancyPct": -0.17,
+   "meanR": -0.17,
+   "profitFactor": 0.831
+  },
+  "GOLD": {
+   "trades": 1509,
+   "winRate": 0.144,
+   "totalPct": -336.071,
+   "expectancyPct": -0.223,
+   "meanR": -0.223,
+   "profitFactor": 0.791
+  }
+ },
+ "byYear": {
+  "2016": {
+   "trades": 116,
+   "winRate": 0.121,
+   "totalPct": -11.861,
+   "expectancyPct": -0.102,
+   "meanR": -0.102,
+   "profitFactor": 0.9
+  },
+  "2017": {
+   "trades": 446,
+   "winRate": 0.148,
+   "totalPct": -59.549,
+   "expectancyPct": -0.134,
+   "meanR": -0.134,
+   "profitFactor": 0.869
+  },
+  "2018": {
+   "trades": 490,
+   "winRate": 0.116,
+   "totalPct": -103.699,
+   "expectancyPct": -0.212,
+   "meanR": -0.212,
+   "profitFactor": 0.8
+  },
+  "2019": {
+   "trades": 445,
+   "winRate": 0.144,
+   "totalPct": -95.619,
+   "expectancyPct": -0.215,
+   "meanR": -0.215,
+   "profitFactor": 0.792
+  },
+  "2020": {
+   "trades": 443,
+   "winRate": 0.12,
+   "totalPct": -126.037,
+   "expectancyPct": -0.285,
+   "meanR": -0.285,
+   "profitFactor": 0.719
+  },
+  "2021": {
+   "trades": 487,
+   "winRate": 0.115,
+   "totalPct": -146.429,
+   "expectancyPct": -0.301,
+   "meanR": -0.301,
+   "profitFactor": 0.712
+  },
+  "2022": {
+   "trades": 470,
+   "winRate": 0.143,
+   "totalPct": -48.024,
+   "expectancyPct": -0.102,
+   "meanR": -0.102,
+   "profitFactor": 0.894
+  },
+  "2023": {
+   "trades": 472,
+   "winRate": 0.127,
+   "totalPct": -100.159,
+   "expectancyPct": -0.212,
+   "meanR": -0.212,
+   "profitFactor": 0.791
+  },
+  "2024": {
+   "trades": 446,
+   "winRate": 0.117,
+   "totalPct": -151.525,
+   "expectancyPct": -0.34,
+   "meanR": -0.34,
+   "profitFactor": 0.671
+  },
+  "2025": {
+   "trades": 469,
+   "winRate": 0.16,
+   "totalPct": 51.753,
+   "expectancyPct": 0.11,
+   "meanR": 0.11,
+   "profitFactor": 1.114
+  },
+  "2026": {
+   "trades": 252,
+   "winRate": 0.083,
+   "totalPct": -122.318,
+   "expectancyPct": -0.485,
+   "meanR": -0.485,
+   "profitFactor": 0.53
+  }
+ },
+ "byDirection": {
+  "Long": {
+   "trades": 2248,
+   "winRate": 0.135,
+   "totalPct": -266.991,
+   "expectancyPct": -0.119,
+   "meanR": -0.119,
+   "profitFactor": 0.883
+  },
+  "Short": {
+   "trades": 2288,
+   "winRate": 0.123,
+   "totalPct": -646.476,
+   "expectancyPct": -0.283,
+   "meanR": -0.283,
+   "profitFactor": 0.724
+  }
+ },
+ "costs": null,
+ "expectedShape": {
+  "ok": true,
+  "window": 443,
+  "paths": 5000,
+  "block": 5,
+  "realisedFrom": 1755786180000,
+  "live": false,
+  "metrics": {
+   "winRate": {
+    "p10": 0.108,
+    "p25": 0.117,
+    "p50": 0.129,
+    "p75": 0.14,
+    "p90": 0.151,
+    "mean": 0.129,
+    "realised": 0.104,
+    "percentile": 0.065,
+    "hist": {
+     "lo": 0.077,
+     "step": 0.00299097,
+     "counts": [
+      6,
+      3,
+      3,
+      12,
+      15,
+      13,
+      59,
+      57,
+      60,
+      207,
+      142,
+      132,
+      364,
+      215,
+      231,
+      547,
+      270,
+      268,
+      521,
+      248,
+      248,
+      399,
+      169,
+      145,
+      244,
+      90,
+      74,
+      104,
+      36,
+      32,
+      41,
+      9,
+      13,
+      12,
+      6,
+      1,
+      2,
+      1,
+      0,
+      1
+     ]
+    }
+   },
+   "profitFactor": {
+    "p10": 0.634,
+    "p25": 0.712,
+    "p50": 0.801,
+    "p75": 0.893,
+    "p90": 0.982,
+    "mean": 0.806,
+    "realised": 0.709,
+    "percentile": 0.243,
+    "hist": {
+     "lo": 0.383,
+     "step": 0.0259115,
+     "counts": [
+      1,
+      2,
+      10,
+      12,
+      22,
+      32,
+      55,
+      101,
+      145,
+      185,
+      212,
+      273,
+      294,
+      370,
+      357,
+      390,
+      399,
+      361,
+      324,
+      312,
+      231,
+      202,
+      198,
+      128,
+      109,
+      82,
+      63,
+      56,
+      31,
+      8,
+      11,
+      12,
+      6,
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "expectancy": {
+    "p10": -0.381,
+    "p25": -0.295,
+    "p50": -0.203,
+    "p75": -0.107,
+    "p90": -0.018,
+    "mean": -0.2,
+    "realised": -0.3,
+    "percentile": 0.24,
+    "hist": {
+     "lo": -0.656,
+     "step": 0.026123,
+     "counts": [
+      1,
+      1,
+      8,
+      10,
+      20,
+      22,
+      34,
+      62,
+      104,
+      144,
+      173,
+      200,
+      254,
+      274,
+      351,
+      342,
+      383,
+      391,
+      351,
+      314,
+      312,
+      265,
+      202,
+      211,
+      152,
+      108,
+      94,
+      72,
+      60,
+      34,
+      15,
+      11,
+      14,
+      5,
+      0,
+      5,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "maxDD": {
+    "p10": -86.272,
+    "p25": -81.113,
+    "p50": -73.966,
+    "p75": -64.335,
+    "p90": -54.283,
+    "mean": -71.915,
+    "realised": -82.746,
+    "percentile": 0.198,
+    "hist": {
+     "lo": -95.627,
+     "step": 1.7889,
+     "counts": [
+      8,
+      35,
+      67,
+      137,
+      202,
+      239,
+      239,
+      299,
+      326,
+      328,
+      304,
+      285,
+      291,
+      252,
+      229,
+      228,
+      191,
+      169,
+      176,
+      140,
+      131,
+      107,
+      106,
+      92,
+      72,
+      71,
+      62,
+      56,
+      37,
+      23,
+      27,
+      22,
+      19,
+      13,
+      7,
+      5,
+      3,
+      0,
+      1,
+      1
+     ]
+    }
+   }
+  }
+ },
+ "drawdownProbabilities": {
+  "ok": true,
+  "horizonTrades": 459,
+  "paths": 5000,
+  "rows": [
+   {
+    "threshold": -5,
+    "probability": 1
+   },
+   {
+    "threshold": -10,
+    "probability": 1
+   },
+   {
+    "threshold": -15,
+    "probability": 1
+   },
+   {
+    "threshold": -20,
+    "probability": 1
+   },
+   {
+    "threshold": -30,
+    "probability": 0.999
+   }
+  ],
+  "median": -75.025,
+  "p05": -89.174
+ },
+ "monthly": {
+  "2016": {
+   "months": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    -2.335,
+    -37.42,
+    27.895
+   ],
+   "total": -11.861,
+   "trades": 116
+  },
+  "2017": {
+   "months": [
+    12.53,
+    -9.611,
+    8.428,
+    -14.645,
+    33.894,
+    14.624,
+    -36.099,
+    -15.877,
+    2.375,
+    -21.561,
+    -6.196,
+    -27.41
+   ],
+   "total": -59.549,
+   "trades": 446
+  },
+  "2018": {
+   "months": [
+    8.531,
+    -26.073,
+    -0.147,
+    4.661,
+    -45.105,
+    -18.193,
+    -41.495,
+    -12.856,
+    -38.131,
+    29.385,
+    27.569,
+    8.155
+   ],
+   "total": -103.699,
+   "trades": 490
+  },
+  "2019": {
+   "months": [
+    -12.509,
+    -3.289,
+    -1.531,
+    11.099,
+    -46.421,
+    -6.458,
+    1.863,
+    -9.613,
+    -0.188,
+    -3.995,
+    -11.434,
+    -13.142
+   ],
+   "total": -95.619,
+   "trades": 445
+  },
+  "2020": {
+   "months": [
+    -12.909,
+    -11.604,
+    33.272,
+    11.671,
+    -19.068,
+    -19.093,
+    -25.068,
+    -27.451,
+    -10.297,
+    -15.375,
+    -6.985,
+    -23.129
+   ],
+   "total": -126.037,
+   "trades": 443
+  },
+  "2021": {
+   "months": [
+    -27.343,
+    -15.452,
+    -6.716,
+    -23.522,
+    -8.642,
+    -39.807,
+    14.288,
+    -24.024,
+    -14.829,
+    -30.436,
+    33.087,
+    -3.033
+   ],
+   "total": -146.429,
+   "trades": 487
+  },
+  "2022": {
+   "months": [
+    5.8,
+    -18.008,
+    15.364,
+    -19.573,
+    -18.731,
+    -8.333,
+    -20.133,
+    10.52,
+    -16.507,
+    -10.251,
+    19.979,
+    11.849
+   ],
+   "total": -48.024,
+   "trades": 470
+  },
+  "2023": {
+   "months": [
+    36.925,
+    -22.726,
+    -4.248,
+    -14.587,
+    19.63,
+    -9.584,
+    -33.82,
+    -31.299,
+    -16.716,
+    -19.947,
+    -10.664,
+    6.878
+   ],
+   "total": -100.159,
+   "trades": 472
+  },
+  "2024": {
+   "months": [
+    -18.221,
+    -29.026,
+    -18.602,
+    -21.744,
+    -17.451,
+    -22.782,
+    -2.516,
+    -6.559,
+    -14.42,
+    -1.981,
+    0.178,
+    1.599
+   ],
+   "total": -151.525,
+   "trades": 446
+  },
+  "2025": {
+   "months": [
+    -7.457,
+    31.417,
+    1.671,
+    25.153,
+    -11.903,
+    26.426,
+    -12.679,
+    -3.963,
+    22.253,
+    -1.848,
+    -2.692,
+    -14.624
+   ],
+   "total": 51.753,
+   "trades": 469
+  },
+  "2026": {
+   "months": [
+    -7.382,
+    -6.071,
+    -11.862,
+    -16.442,
+    -26.046,
+    -14.354,
+    -29.877,
+    -10.284,
+    null,
+    null,
+    null,
+    null
+   ],
+   "total": -122.318,
+   "trades": 252
+  }
+ },
+ "outliers": {
+  "total": -913.467,
+  "rows": [
+   {
+    "removed": 1,
+    "total": -925.845,
+    "shareOfTotal": -0.014,
+    "sharpePerTrade": -0.069
+   },
+   {
+    "removed": 5,
+    "total": -975.29,
+    "shareOfTotal": -0.068,
+    "sharpePerTrade": -0.073
+   },
+   {
+    "removed": 10,
+    "total": -1037.054,
+    "shareOfTotal": -0.135,
+    "sharpePerTrade": -0.078
+   },
+   {
+    "removed": 20,
+    "total": -1160.511,
+    "shareOfTotal": -0.27,
+    "sharpePerTrade": -0.09
+   },
+   {
+    "removed": 50,
+    "total": -1529.952,
+    "shareOfTotal": -0.675,
+    "sharpePerTrade": -0.127
+   }
+  ]
+ },
+ "costModel": "round trip EURUSD 0.008%, GOLD 0.02%, NQ 0.008% of price, net",
+ "label": "backtest description; the validation desk gates decide whether it goes to paper"
+}

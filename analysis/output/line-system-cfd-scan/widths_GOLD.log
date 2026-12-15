@@ -1,0 +1,6 @@
+positive control 1 (GOLD C bars vs JS nyCloseDailyBars): 2744/2745 = 0.9996
+GOLD_C.json 2720
+GOLD C: 2818 sessions 2016-01-04 -> 2026-12-02
+C: 2303 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.11e-15 on 2303 sessions
+  common sample (all arms finite) 2020+: 1773 sessions; dropped 14
+GOLD: C widths 1773 (2020-01-02 -> 2026-12-02), after 2026-08-21 73; rows_C old 2744 matched 2744 max rel diff 0.00e+00

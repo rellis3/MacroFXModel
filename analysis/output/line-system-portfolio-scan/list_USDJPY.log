@@ -1,0 +1,38 @@
+-- USDJPY: sessions 3038, spot tick median 0.00667708, open median 115.56
+-- USDJPY window 1m --
+USDJPY: 1712 sessions, tick 5e-07, costs (4.999999999996327e-07, 4.999999999996327e-07, 4.999999999996327e-07), stop window 1m, dukascopy USDJPY
+pass 1: coverage {'base': 0.0}, missing hours 1548, minutes tick/fallback 0/1870478, sessions skipped (minute mismatch) 0, 3 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+-- USDJPY: sessions 3038, spot tick median 0.00667708, open median 115.56
+-- USDJPY window 1m --
+USDJPY: 1712 sessions, tick 5e-07, costs (4.999999999996327e-07, 4.999999999996327e-07, 4.999999999996327e-07), stop window 1m, dukascopy USDJPY
+pass 1: coverage {'base': 0.0}, missing hours 1548, minutes tick/fallback 0/1870478, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+USDJPY base     IS -0.812 (n 441) | OOS -0.880 [-1.039,-0.753] n 711 tot -626R w/o top1% -701R gross -0.530 L -0.784 S -0.981 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 214.0, -0.942], [2022.0, 227.0, -0.69], [2023.0, 205.0, -0.805], [2024.0, 202.0, -1.015], [2025.0, 168.0, -0.89], [2026.0, 136.0, -0.779]]
+done in 2 min
+   coverage 0.0% (1152 trades), missing hours 1548
+-- USDJPY window 2m --
+USDJPY: 1712 sessions, tick 5e-07, costs (4.999999999996327e-07, 4.999999999996327e-07, 4.999999999996327e-07), stop window 2m, dukascopy USDJPY
+pass 1: coverage {'base': 0.0}, missing hours 1515, minutes tick/fallback 0/1870478, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+USDJPY base     IS -0.927 (n 429) | OOS -0.889 [-1.027,-0.754] n 714 tot -635R w/o top1% -713R gross -0.536 L -0.768 S -1.015 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 205.0, -1.047], [2022.0, 224.0, -0.817], [2023.0, 199.0, -0.929], [2024.0, 205.0, -0.889], [2025.0, 175.0, -0.909], [2026.0, 135.0, -0.804]]
+done in 1 min
+   coverage 0.0% (1143 trades), missing hours 1515
+-- USDJPY window 3m --
+USDJPY: 1712 sessions, tick 5e-07, costs (4.999999999996327e-07, 4.999999999996327e-07, 4.999999999996327e-07), stop window 3m, dukascopy USDJPY
+pass 1: coverage {'base': 0.0}, missing hours 1527, minutes tick/fallback 0/1870478, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+USDJPY base     IS -0.841 (n 439) | OOS -0.874 [-1.048,-0.744] n 717 tot -627R w/o top1% -701R gross -0.521 L -0.738 S -1.016 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 208.0, -0.932], [2022.0, 231.0, -0.76], [2023.0, 202.0, -0.724], [2024.0, 207.0, -0.99], [2025.0, 173.0, -0.966], [2026.0, 135.0, -0.805]]
+done in 1 min
+   coverage 0.0% (1156 trades), missing hours 1527

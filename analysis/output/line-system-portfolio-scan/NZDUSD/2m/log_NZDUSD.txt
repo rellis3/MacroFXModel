@@ -1,0 +1,8 @@
+NZDUSD: 1675 sessions, tick 5e-05, costs (4.999999999999449e-05, 4.999999999999449e-05, 4.999999999999449e-05), stop window 2m, dukascopy NZDUSD
+pass 1: coverage {'base': 0.0}, missing hours 1564, minutes tick/fallback 0/1696285, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+NZDUSD base     IS -0.711 (n 419) | OOS -0.703 [-0.811,-0.555] n 703 tot -494R w/o top1% -560R gross -0.366 L -0.923 S -0.511 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 185.0, -0.637], [2022.0, 234.0, -0.77], [2023.0, 164.0, -0.467], [2024.0, 192.0, -0.619], [2025.0, 170.0, -0.934], [2026.0, 177.0, -0.792]]
+done in 2 min

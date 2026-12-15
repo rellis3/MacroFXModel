@@ -1,0 +1,5 @@
+  GOLD: speed/accel percentiles 217s
+[BE4] GOLD T0=1: 29007 touch rows 2019-01-18 to 2026-12-01, 2179 before 02:05, hours hr_1..hr_19
+  GOLD: speed/accel percentiles 184s
+[BE4] GOLD T0=1: 29007 touch rows 2019-01-18 to 2026-12-01, 2179 before 02:05, hours hr_1..hr_19
+[BE4] GOLD T0=1: wrote rows_GOLD_t1.parquet, 22894 rows with engine odds out of sample

@@ -1,0 +1,16 @@
+{
+ "checked": "2026-12-07T21:44",
+ "ends": {
+  "M1 EURUSD (laptop cache)": "2026-12-03",
+  "Release calendar (legacy)": "2026-07-02",
+  "Release calendar (Nasdaq, incl. scheduled)": "2026-12-14",
+  "Events extended (A2 classes)": "2026-12-11",
+  "Cboe VIX": "2026-12-04",
+  "Cboe VXN": "2026-12-04",
+  "Cboe GVZ": "2026-12-04",
+  "EURUSD iv30 (CME + QuikStrike)": "2026-12-04",
+  "NT8 NQ continuous": "2026-12-07",
+  "NT8 GC continuous": "2026-12-07",
+  "NT8 6E continuous": "2026-12-07"
+ }
+}

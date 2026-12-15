@@ -1,0 +1,5 @@
+  EURUSD: speed/accel percentiles 208s
+[BE4] EURUSD T0=1: 28489 touch rows 2019-01-02 to 2026-12-01, 1476 before 02:05, hours hr_1..hr_19
+  EURUSD: speed/accel percentiles 176s
+[BE4] EURUSD T0=1: 28489 touch rows 2019-01-02 to 2026-12-01, 1476 before 02:05, hours hr_1..hr_19
+[BE4] EURUSD T0=1: wrote rows_EURUSD_t1.parquet, 22165 rows with engine odds out of sample

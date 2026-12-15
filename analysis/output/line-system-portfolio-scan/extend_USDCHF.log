@@ -1,0 +1,6 @@
+USDCHF_F.json 2940
+USDCHF F: 2986 sessions 2014-12-08 -> 2026-12-02
+F: 2225 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.67e-15 on 2225 sessions
+  common sample (all arms finite) 2020+: 1697 sessions; dropped 39
+USDCHF: OK F: 2225 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.67e-15 on 2225 sessions | common sample (all arms finite) 2020+: 1697 sessions; dropped 39
+USDCHF: old rows 1627, matched 1627, missing 0, max rel diff 8.82e-02; new sessions after 2026-08-21: 70 (2026-08-24 -> 2026-12-02)

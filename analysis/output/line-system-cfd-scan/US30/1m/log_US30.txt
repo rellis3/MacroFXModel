@@ -1,0 +1,8 @@
+US30: 1778 sessions, tick 0.1, costs (0.09999999999854481, 0.09999999999854481, 0.09999999999854481), stop window 1m, dukascopy USA30IDXUSD
+pass 1: coverage {'base': 4.9}, missing hours 1613, minutes tick/fallback 9513/1952415, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+US30 base     IS -0.348 (n 452) | OOS -0.412 [-0.494,-0.297] n 885 tot -365R w/o top1% -462R gross -0.412 L -0.500 S -0.330 | cov 4.9% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 201.0, -0.1], [2022.0, 251.0, -0.546], [2023.0, 234.0, -0.454], [2024.0, 235.0, -0.383], [2025.0, 197.0, -0.487], [2026.0, 219.0, -0.33]]
+done in 1 min

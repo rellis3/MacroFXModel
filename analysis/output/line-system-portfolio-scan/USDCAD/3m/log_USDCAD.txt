@@ -1,0 +1,8 @@
+USDCAD: 1683 sessions, tick 5e-05, costs (4.999999999999449e-05, 4.999999999999449e-05, 4.999999999999449e-05), stop window 3m, dukascopy USDCAD
+pass 1: coverage {'base': 0.0}, missing hours 1489, minutes tick/fallback 0/1719750, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+USDCAD base     IS -0.784 (n 425) | OOS -0.816 [-0.929,-0.703] n 723 tot -590R w/o top1% -647R gross -0.373 L -0.794 S -0.839 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 216.0, -0.76], [2022.0, 209.0, -0.809], [2023.0, 183.0, -0.698], [2024.0, 195.0, -0.79], [2025.0, 177.0, -0.955], [2026.0, 168.0, -0.83]]
+done in 2 min

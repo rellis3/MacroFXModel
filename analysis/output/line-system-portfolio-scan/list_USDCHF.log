@@ -1,0 +1,31 @@
+-- USDCHF: sessions 2987, spot tick median 4.38357e-05, open median 0.93633
+-- USDCHF window 1m --
+USDCHF: 1697 sessions, tick 5e-05, costs (4.999999999988347e-05, 4.999999999988347e-05, 4.999999999988347e-05), stop window 1m, dukascopy USDCHF
+pass 1: coverage {'base': 0.0}, missing hours 1650, minutes tick/fallback 0/1608273, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+USDCHF base     IS -0.645 (n 414) | OOS -0.635 [-0.724,-0.503] n 828 tot -525R w/o top1% -621R gross -0.387 L -0.761 S -0.522 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 199.0, -0.69], [2022.0, 215.0, -0.604], [2023.0, 192.0, -0.529], [2024.0, 210.0, -0.783], [2025.0, 236.0, -0.505], [2026.0, 190.0, -0.737]]
+done in 2 min
+   coverage 0.0% (1242 trades), missing hours 1650
+-- USDCHF window 2m --
+USDCHF: 1697 sessions, tick 5e-05, costs (4.999999999988347e-05, 4.999999999988347e-05, 4.999999999988347e-05), stop window 2m, dukascopy USDCHF
+pass 1: coverage {'base': 0.0}, missing hours 1683, minutes tick/fallback 0/1608273, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+USDCHF base     IS -0.582 (n 419) | OOS -0.512 [-0.629,-0.370] n 856 tot -438R w/o top1% -559R gross -0.277 L -0.551 S -0.476 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 202.0, -0.653], [2022.0, 217.0, -0.516], [2023.0, 198.0, -0.392], [2024.0, 222.0, -0.644], [2025.0, 237.0, -0.503], [2026.0, 199.0, -0.493]]
+done in 1 min
+   coverage 0.0% (1275 trades), missing hours 1683
+-- USDCHF window 3m --
+USDCHF: 1697 sessions, tick 5e-05, costs (4.999999999988347e-05, 4.999999999988347e-05, 4.999999999988347e-05), stop window 3m, dukascopy USDCHF
+pass 1: coverage {'base': 0.0}, missing hours 1702, minutes tick/fallback 0/1608273, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+USDCHF base     IS -0.631 (n 422) | OOS -0.506 [-0.605,-0.357] n 863 tot -436R w/o top1% -555R gross -0.276 L -0.555 S -0.460 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 203.0, -0.616], [2022.0, 219.0, -0.645], [2023.0, 200.0, -0.477], [2024.0, 225.0, -0.616], [2025.0, 238.0, -0.457], [2026.0, 200.0, -0.468]]
+done in 1 min
+   coverage 0.0% (1285 trades), missing hours 1702

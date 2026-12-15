@@ -3356,6 +3356,35 @@ so it runs on the laptop: `VTS_LINES=qlike python scripts/vol-term-structure/d3_
 (set in the script), about the cost of c1_strong (tens of minutes per market). `C1_SMOKE=1` for a two-block wiring check first.
 Tables `tables/d3_phase_<I>.json`; register row `vts-phase-convexity`. Results go here as §47 outcome and on the page.
 
+## 48. BE8: does the frozen base engine hold on 10 markets it never saw? (brief 2026-12-11, owner go "Go" the same day)
+
+**Why.** The touch engine and the 2-hour checkpoint engine (section 39) were built and judged on GOLD, EURUSD, GBPUSD and NQ
+only. Before any other market goes live, the honest check is markets never used in any choice. Section 33 did this for
+the burst layer (8 of 8); it has not been done for the engine itself.
+
+**Markets (10).** The section 33 eight (USDJPY, AUDUSD, USDCAD, EURGBP, GBPJPY, SPX500, DE30, UK100), whose A1-A3 builds
+already exist, plus DOW (OANDA US30 M1) and US2000 (Russell), built now with the same A1, A2 run 3 and A3 code (US closure
+days as SPX500).
+
+**Spec, frozen (nothing tuned).** Exactly section 39's engines, refitted walk-forward per market (spec frozen, not the
+coefficients): touch = forecast + range + side + line family/quantile + realised vol last 30 min + day so far + US major
+releases + hour, no gap; checkpoint = the same pieces with the 15-min clock and C.OG's gap in. Releases are **US majors for
+every market** (the engine's definition), so DE30, UK100, EURGBP and GBPJPY get the US calendar, not their own. Lines =
+our QLIKE CFD lines; touches from 02:05 (the live rule, section 42). Same walk-forward (3-year calibration, 6-month blocks
+from 2020-10), same day bootstrap. Benchmark = the old control (forecast size + range so far + side + hour), the one the
+live page shows.
+
+**Pass rule (written before any number).** A row set passes when the engine beats the old control out of sample with the
+95% range clear of 0 and both halves above 0 (section 39's rule). A market passes when both its touch and its checkpoint
+sets pass. **Confirmed: >= 7 of 10 markets. Partial: 5-6 (name the failures). <= 4: the engine does not generalise, no
+rollout, and the core-4 numbers are read as partly fitted.** Also reported, not part of the rule: size of the lift against
+the core 4 (touch +23.6 to +28.5, checkpoints +14.0 to +17.4), the months after the July join, and calibration (mean gap
+by tenth; > 3 pp is flagged).
+
+**If it passes.** The markets the owner trades go live (S&P, Dow, Russell, FTSE, plus any FX named); the rest stay tested.
+
+**Cost.** Local data, below-normal priority, a few hours. Writes only `tables/be8_*.json`; no engine file, no live change.
+
 ## 49. Verification queue + D4: the second derivative on its own (2026-12-13, owner "yes do them all")
 
 Owner, after the D3 null: "should we not approach the 2nd derivative separately, not as an extension of the 1st derivative?"

@@ -1,0 +1,41 @@
+US30_F.json 2965
+US30 F: 3052 sessions 2014-12-08 -> 2026-12-02
+F: 2264 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.22e-15 on 2264 sessions
+  common sample (all arms finite) 2020+: 1750 sessions; dropped 6
+US30: OK F: 2264 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.22e-15 on 2264 sessions | common sample (all arms finite) 2020+: 1750 sessions; dropped 6
+US30: old rows 1678, matched 1678, missing 0, max rel diff 8.72e-03; new sessions after 2026-08-21: 72 (2026-08-24 -> 2026-12-02)
+US2000_F.json 2294
+US2000 F: 2361 sessions 2017-07-28 -> 2026-12-02
+F: 2012 sessions 2019-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.78e-15 on 2012 sessions
+  common sample (all arms finite) 2020+: 1738 sessions; dropped 16
+US2000: OK F: 2012 sessions 2019-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.78e-15 on 2012 sessions | common sample (all arms finite) 2020+: 1738 sessions; dropped 16
+US2000: old rows 1666, matched 1666, missing 0, max rel diff 7.43e-01; new sessions after 2026-08-21: 72 (2026-08-24 -> 2026-12-02)
+DE30_F.json 2851
+DE30 F: 2913 sessions 2014-12-08 -> 2026-12-02
+F: 2166 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.78e-15 on 2166 sessions
+  common sample (all arms finite) 2020+: 0 sessions; dropped 1686
+DE30: OK F: 2166 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.78e-15 on 2166 sessions | common sample (all arms finite) 2020+: 0 sessions; dropped 1686
+Traceback (most recent call last):
+  File "C:\Users\relli\AppData\Local\Temp\claude\s\349223825203\scratchpad\lowprio.py", line 4, in <module>
+    runpy.run_path(script, run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 294, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "scripts/line-system-tick-3mkt/extend_widths.py", line 62, in <module>
+    main(s)
+    ~~~~^^^
+  File "scripts/line-system-tick-3mkt/extend_widths.py", line 53, in main
+    diff = max(float(np.nanmax(np.abs(j[f"{c}_o"] - j[f"{c}_n"]) / np.abs(j[f"{c}_o"]))) for c in cols)
+  File "scripts/line-system-tick-3mkt/extend_widths.py", line 53, in <genexpr>
+    diff = max(float(np.nanmax(np.abs(j[f"{c}_o"] - j[f"{c}_n"]) / np.abs(j[f"{c}_o"]))) for c in cols)
+                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\relli\OneDrive\Documents\Programming\Trading\v2 trading model\MacroFXModel\.venv\Lib\site-packages\numpy\lib\_nanfunctions_impl.py", line 492, in nanmax
+    res = np.amax(a, axis=axis, out=out, **kwargs)
+  File "C:\Users\relli\OneDrive\Documents\Programming\Trading\v2 trading model\MacroFXModel\.venv\Lib\site-packages\numpy\_core\fromnumeric.py", line 3140, in amax
+    return _wrapreduction(a, np.maximum, 'max', axis, None, out,
+                          keepdims=keepdims, initial=initial, where=where)
+  File "C:\Users\relli\OneDrive\Documents\Programming\Trading\v2 trading model\MacroFXModel\.venv\Lib\site-packages\numpy\_core\fromnumeric.py", line 83, in _wrapreduction
+    return ufunc.reduce(obj, axis, dtype, out, **passkwargs)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: zero-size array to reduction operation maximum which has no identity

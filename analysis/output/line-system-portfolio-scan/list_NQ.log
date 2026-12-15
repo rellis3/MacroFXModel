@@ -1,0 +1,25 @@
+-- NQ: sessions 3057, spot tick median 0.25, open median 11458.5
+-- NQ window 1m --
+NQ: 1753 sessions, tick 0.25, costs (0.25, 0.25, 0.25), stop window 1m, dukascopy USATECHIDXUSD
+pass 1: coverage {'base': 86.0}, missing hours 0, minutes tick/fallback 166415/1789088, sessions skipped (minute mismatch) 0, 4 min
+final pass with fake lines
+NQ base     IS -0.309 (n 493) | OOS -0.034 [-0.236,+0.166] n 797 tot -27R w/o top1% -196R gross +0.023 L +0.028 S -0.099 | cov 86.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 213.0, -0.343], [2022.0, 280.0, -0.284], [2023.0, 234.0, 0.228], [2024.0, 239.0, -0.375], [2025.0, 179.0, 0.056], [2026.0, 145.0, -0.008]]
+done in 7 min
+   coverage 86.0% (1290 trades), missing hours 0
+-- NQ window 2m --
+NQ: 1753 sessions, tick 0.25, costs (0.25, 0.25, 0.25), stop window 2m, dukascopy USATECHIDXUSD
+pass 1: coverage {'base': 86.7}, missing hours 0, minutes tick/fallback 166415/1789088, sessions skipped (minute mismatch) 0, 5 min
+final pass with fake lines
+NQ base     IS -0.320 (n 501) | OOS -0.038 [-0.215,+0.131] n 822 tot -31R w/o top1% -173R gross +0.012 L +0.066 S -0.148 | cov 86.7% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 213.0, -0.342], [2022.0, 288.0, -0.303], [2023.0, 241.0, 0.103], [2024.0, 245.0, -0.33], [2025.0, 181.0, 0.308], [2026.0, 155.0, -0.198]]
+done in 8 min
+   coverage 86.7% (1323 trades), missing hours 0
+-- NQ window 3m --
+NQ: 1753 sessions, tick 0.25, costs (0.25, 0.25, 0.25), stop window 3m, dukascopy USATECHIDXUSD
+pass 1: coverage {'base': 87.2}, missing hours 0, minutes tick/fallback 166415/1789088, sessions skipped (minute mismatch) 0, 3 min
+final pass with fake lines
+NQ base     IS -0.313 (n 498) | OOS -0.115 [-0.294,+0.022] n 824 tot -95R w/o top1% -234R gross -0.069 L -0.069 S -0.164 | cov 87.2% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 210.0, -0.299], [2022.0, 288.0, -0.323], [2023.0, 246.0, 0.063], [2024.0, 248.0, -0.372], [2025.0, 181.0, 0.101], [2026.0, 149.0, -0.242]]
+done in 5 min
+   coverage 87.2% (1322 trades), missing hours 0

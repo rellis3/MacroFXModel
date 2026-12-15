@@ -1,0 +1,50 @@
+{
+ "old_minutes": 658,
+ "nasdaq_minutes": 1036,
+ "found_share": 0.7219,
+ "class_agreement": 0.7937,
+ "nasdaq_extra_minutes": 561,
+ "by_class": {
+  "cb_local": {
+   "n": 20,
+   "found": 0.85,
+   "agree": 1.0
+  },
+  "fomc": {
+   "n": 8,
+   "found": 1.0,
+   "agree": 1.0
+  },
+  "local_major": {
+   "n": 38,
+   "found": 0.974,
+   "agree": 0.838
+  },
+  "local_moderate": {
+   "n": 162,
+   "found": 0.704,
+   "agree": 0.746
+  },
+  "nfp": {
+   "n": 13,
+   "found": 1.0,
+   "agree": 1.0
+  },
+  "us_cpi": {
+   "n": 6,
+   "found": 1.0,
+   "agree": 1.0
+  },
+  "us_major": {
+   "n": 62,
+   "found": 1.0,
+   "agree": 0.532
+  },
+  "us_moderate": {
+   "n": 349,
+   "found": 0.625,
+   "agree": 0.844
+  }
+ },
+ "pass": false
+}

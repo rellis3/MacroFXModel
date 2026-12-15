@@ -1,0 +1,307 @@
+{
+ "passes": 5,
+ "of": 12,
+ "verdict": "not confirmed",
+ "rows": [
+  {
+   "market": "EURUSD",
+   "days": 108,
+   "base%": 5.59,
+   "lift%": 1.755,
+   "ci": [
+    -0.943,
+    4.298
+   ],
+   "halves": [
+    2.95,
+    -0.255
+   ],
+   "pass": false,
+   "top10%": 10.35,
+   "base_top10%": 7.38,
+   "ratio": 1.85,
+   "bot10% base/layer": [
+    0.74,
+    0.72
+   ],
+   "side_lift%": 1.541,
+   "side_pass": false,
+   "s33_lift%": 1.78
+  },
+  {
+   "market": "GBPUSD",
+   "days": 108,
+   "base%": 4.74,
+   "lift%": 1.046,
+   "ci": [
+    -1.806,
+    3.979
+   ],
+   "halves": [
+    2.644,
+    -1.245
+   ],
+   "pass": false,
+   "top10%": 9.49,
+   "base_top10%": 7.9,
+   "ratio": 2.0,
+   "bot10% base/layer": [
+    1.94,
+    0.0
+   ],
+   "side_lift%": 0.841,
+   "side_pass": false,
+   "s33_lift%": 2.658
+  },
+  {
+   "market": "GOLD",
+   "days": 108,
+   "base%": 4.99,
+   "lift%": -1.07,
+   "ci": [
+    -2.888,
+    1.116
+   ],
+   "halves": [
+    -1.274,
+    -0.849
+   ],
+   "pass": false,
+   "top10%": 0.0,
+   "base_top10%": NaN,
+   "ratio": 0.0,
+   "bot10% base/layer": [
+    1.18,
+    2.13
+   ],
+   "side_lift%": -1.05,
+   "side_pass": false,
+   "s33_lift%": 1.75
+  },
+  {
+   "market": "NQ",
+   "days": 108,
+   "base%": 5.55,
+   "lift%": 4.188,
+   "ci": [
+    1.643,
+    6.644
+   ],
+   "halves": [
+    4.424,
+    3.79
+   ],
+   "pass": true,
+   "top10%": 11.98,
+   "base_top10%": 10.3,
+   "ratio": 2.16,
+   "bot10% base/layer": [
+    2.66,
+    0.48
+   ],
+   "side_lift%": 4.188,
+   "side_pass": true,
+   "s33_lift%": 4.46
+  },
+  {
+   "market": "USDJPY",
+   "days": 108,
+   "base%": 6.35,
+   "lift%": 1.218,
+   "ci": [
+    -1.863,
+    4.002
+   ],
+   "halves": [
+    1.277,
+    1.145
+   ],
+   "pass": false,
+   "top10%": 9.57,
+   "base_top10%": 10.01,
+   "ratio": 1.51,
+   "bot10% base/layer": [
+    5.1,
+    1.75
+   ],
+   "side_lift%": 1.234,
+   "side_pass": false,
+   "s33_lift%": 1.018
+  },
+  {
+   "market": "AUDUSD",
+   "days": 108,
+   "base%": 5.34,
+   "lift%": 4.271,
+   "ci": [
+    1.632,
+    7.222
+   ],
+   "halves": [
+    3.903,
+    4.859
+   ],
+   "pass": true,
+   "top10%": 11.93,
+   "base_top10%": 8.05,
+   "ratio": 2.23,
+   "bot10% base/layer": [
+    1.72,
+    1.18
+   ],
+   "side_lift%": 4.161,
+   "side_pass": true,
+   "s33_lift%": 2.332
+  },
+  {
+   "market": "USDCAD",
+   "days": 108,
+   "base%": 3.85,
+   "lift%": 0.756,
+   "ci": [
+    -2.381,
+    3.887
+   ],
+   "halves": [
+    2.07,
+    -1.257
+   ],
+   "pass": false,
+   "top10%": 8.46,
+   "base_top10%": 7.66,
+   "ratio": 2.2,
+   "bot10% base/layer": [
+    0.0,
+    0.7
+   ],
+   "side_lift%": 0.81,
+   "side_pass": false,
+   "s33_lift%": 1.858
+  },
+  {
+   "market": "EURGBP",
+   "days": 108,
+   "base%": 7.37,
+   "lift%": 6.081,
+   "ci": [
+    2.776,
+    9.764
+   ],
+   "halves": [
+    10.525,
+    0.317
+   ],
+   "pass": true,
+   "top10%": 13.65,
+   "base_top10%": 9.31,
+   "ratio": 1.85,
+   "bot10% base/layer": [
+    1.65,
+    1.6
+   ],
+   "side_lift%": 6.089,
+   "side_pass": true,
+   "s33_lift%": 3.115
+  },
+  {
+   "market": "GBPJPY",
+   "days": 108,
+   "base%": 4.32,
+   "lift%": 1.866,
+   "ci": [
+    -1.282,
+    4.906
+   ],
+   "halves": [
+    2.795,
+    0.899
+   ],
+   "pass": false,
+   "top10%": 7.6,
+   "base_top10%": 6.39,
+   "ratio": 1.76,
+   "bot10% base/layer": [
+    1.68,
+    0.72
+   ],
+   "side_lift%": 1.813,
+   "side_pass": false,
+   "s33_lift%": 3.144
+  },
+  {
+   "market": "SPX500",
+   "days": 108,
+   "base%": 6.13,
+   "lift%": 4.006,
+   "ci": [
+    0.83,
+    7.168
+   ],
+   "halves": [
+    3.951,
+    4.094
+   ],
+   "pass": true,
+   "top10%": 11.5,
+   "base_top10%": 11.99,
+   "ratio": 1.88,
+   "bot10% base/layer": [
+    1.21,
+    1.21
+   ],
+   "side_lift%": 3.972,
+   "side_pass": true,
+   "s33_lift%": 4.189
+  },
+  {
+   "market": "DE30",
+   "days": 108,
+   "base%": 6.78,
+   "lift%": 2.036,
+   "ci": [
+    -0.512,
+    4.636
+   ],
+   "halves": [
+    1.546,
+    2.852
+   ],
+   "pass": false,
+   "top10%": 9.66,
+   "base_top10%": 7.2,
+   "ratio": 1.42,
+   "bot10% base/layer": [
+    0.53,
+    1.05
+   ],
+   "side_lift%": 2.007,
+   "side_pass": false,
+   "s33_lift%": 3.488
+  },
+  {
+   "market": "UK100",
+   "days": 107,
+   "base%": 6.73,
+   "lift%": 4.056,
+   "ci": [
+    1.788,
+    6.39
+   ],
+   "halves": [
+    1.879,
+    8.154
+   ],
+   "pass": true,
+   "top10%": 9.73,
+   "base_top10%": 12.0,
+   "ratio": 1.45,
+   "bot10% base/layer": [
+    0.27,
+    0.0
+   ],
+   "side_lift%": 4.023,
+   "side_pass": true,
+   "s33_lift%": 4.885
+  }
+ ]
+}

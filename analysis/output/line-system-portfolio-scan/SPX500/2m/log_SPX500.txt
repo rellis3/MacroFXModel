@@ -1,0 +1,8 @@
+SPX500: 1748 sessions, tick 0.25, costs (0.25, 0.25, 0.25), stop window 2m, dukascopy USA500IDXUSD
+pass 1: coverage {'base': 0.0}, missing hours 1604, minutes tick/fallback 0/1947622, sessions skipped (minute mismatch) 0, 2 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+SPX500 base     IS -0.665 (n 463) | OOS -0.565 [-0.680,-0.460] n 803 tot -454R w/o top1% -553R gross -0.407 L -0.536 S -0.596 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 171.0, -0.6], [2022.0, 292.0, -0.703], [2023.0, 240.0, -0.493], [2024.0, 226.0, -0.627], [2025.0, 167.0, -0.719], [2026.0, 170.0, -0.431]]
+done in 3 min

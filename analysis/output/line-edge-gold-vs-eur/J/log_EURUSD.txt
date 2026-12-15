@@ -1,0 +1,10 @@
+EURUSD: 1724 sessions, tick 5e-05, costs (4.999999999988347e-05, 4.999999999988347e-05, 4.999999999988347e-05), stop window 1m, dukascopy EURUSD
+pass 1: coverage {'base': 72.6}, missing hours 425, minutes tick/fallback 175960/1716809, sessions skipped (minute mismatch) 0, 2 min
+  fetched {'ok': 425}
+pass 2: coverage {'base': 98.6}, missing hours 16, minutes tick/fallback 201327/1691442, sessions skipped (minute mismatch) 0, 166 min
+  fetched {'ok': 16}
+pass 3: coverage {'base': 99.9}, missing hours 0, minutes tick/fallback 202278/1690491, sessions skipped (minute mismatch) 0, 170 min
+final pass with fake lines
+EURUSD base     IS -0.409 (n 427) | OOS -0.162 [-0.303,+0.034] n 825 tot -133R w/o top1% -273R gross +0.177 L -0.115 S -0.209 | cov 99.9% | fake -0.471 p95 -0.367 (cov 62%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False} -> NULL
+    by year [[2021.0, 201.0, -0.681], [2022.0, 226.0, -0.167], [2023.0, 217.0, -0.15], [2024.0, 224.0, -0.236], [2025.0, 194.0, 0.146], [2026.0, 190.0, -0.402]]
+done in 174 min

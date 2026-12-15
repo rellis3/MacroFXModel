@@ -1,0 +1,8 @@
+USDCHF: 1697 sessions, tick 5e-05, costs (4.999999999988347e-05, 4.999999999988347e-05, 4.999999999988347e-05), stop window 3m, dukascopy USDCHF
+pass 1: coverage {'base': 0.0}, missing hours 1702, minutes tick/fallback 0/1608273, sessions skipped (minute mismatch) 0, 1 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+USDCHF base     IS -0.631 (n 422) | OOS -0.506 [-0.605,-0.357] n 863 tot -436R w/o top1% -555R gross -0.276 L -0.555 S -0.460 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 203.0, -0.616], [2022.0, 219.0, -0.645], [2023.0, 200.0, -0.477], [2024.0, 225.0, -0.616], [2025.0, 238.0, -0.457], [2026.0, 200.0, -0.468]]
+done in 1 min

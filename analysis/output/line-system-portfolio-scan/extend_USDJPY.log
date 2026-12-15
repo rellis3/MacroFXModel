@@ -1,0 +1,6 @@
+USDJPY_F.json 2954
+USDJPY F: 3037 sessions 2014-12-08 -> 2026-12-02
+F: 2254 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.89e-15 on 2254 sessions
+  common sample (all arms finite) 2020+: 1712 sessions; dropped 45
+USDJPY: OK F: 2254 sessions 2018-01-02 -> 2026-12-02; positive control HARCJ max rel diff 1.89e-15 on 2254 sessions | common sample (all arms finite) 2020+: 1712 sessions; dropped 45
+USDJPY: old rows 1641, matched 1641, missing 0, max rel diff 3.24e-02; new sessions after 2026-08-21: 70 (2026-08-24 -> 2026-12-02)

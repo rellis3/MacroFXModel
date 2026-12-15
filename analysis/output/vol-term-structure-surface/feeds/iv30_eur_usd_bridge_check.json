@@ -1,0 +1,15 @@
+{
+ "pair": "EUR_USD",
+ "overlap_days": 17,
+ "overlap": [
+  "2026-07-30",
+  "2026-09-04"
+ ],
+ "corr_level": 0.9,
+ "corr_change": 0.927,
+ "mean_diff_volpts": -0.001,
+ "sd_diff_volpts": 0.079,
+ "cme_mean": 5.335,
+ "qs_end": "2026-12-04",
+ "offset_applied_volpts": -0.001
+}

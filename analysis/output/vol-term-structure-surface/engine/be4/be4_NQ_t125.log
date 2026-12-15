@@ -1,0 +1,5 @@
+  NQ: speed/accel percentiles 227s
+[BE4] NQ T0=125: 23821 touch rows 2019-05-21 to 2026-12-01, 0 before 02:05, hours hr_3..hr_19
+  NQ: speed/accel percentiles 204s
+[BE4] NQ T0=125: 23821 touch rows 2019-05-21 to 2026-12-01, 0 before 02:05, hours hr_3..hr_19
+[BE4] NQ T0=125: wrote rows_NQ_t125.parquet, 19884 rows with engine odds out of sample

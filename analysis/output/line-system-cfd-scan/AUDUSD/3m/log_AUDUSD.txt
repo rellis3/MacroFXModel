@@ -1,0 +1,8 @@
+AUDUSD: 1777 sessions, tick 1e-05, costs (9.99999999995449e-06, 9.99999999995449e-06, 9.99999999995449e-06), stop window 3m, dukascopy AUDUSD
+pass 1: coverage {'base': 0.0}, missing hours 1625, minutes tick/fallback 0/1978150, sessions skipped (minute mismatch) 0, 0 min
+  fetched {}
+  nothing could be fetched (server?) -> stop fetching
+final pass with fake lines
+AUDUSD base     IS -0.312 (n 454) | OOS -0.333 [-0.397,-0.210] n 713 tot -237R w/o top1% -327R gross -0.333 L -0.377 S -0.292 | cov 0.0% | fake +nan p95 +nan (cov nan%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False} -> NULL
+    by year [[2021.0, 201.0, -0.043], [2022.0, 253.0, -0.526], [2023.0, 224.0, -0.327], [2024.0, 186.0, -0.345], [2025.0, 145.0, -0.27], [2026.0, 158.0, -0.385]]
+done in 1 min
