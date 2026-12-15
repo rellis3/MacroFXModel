@@ -60,7 +60,7 @@ Four parallel reviews: data inventory, dashboard computations, educator teaching
   ranking) is how his output is shaped, so it moves up; (3) before building new scores, check whether our morning
   scores reproduce his ranking (card Q0).
 
-### Q0. Can our scores reproduce Jordan's ranking? — tool check, not a market finding
+**Q0 (dropped by the owner 2026-12-01, see Owner calls). Can our scores reproduce Jordan's ranking? Tool check, not a market finding.**
 
 > For each day we have a Macro Bot list, take each of our per-currency scores as of the evening before (Bias V1/V2
 > snapshots, 28-pair strength, surprise index, rate gap) and see which one orders the currencies the way his
