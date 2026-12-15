@@ -3665,3 +3665,38 @@ difference on 3.0m+ bars a market); the store was topped up to 2026-12-15 and PA
 lockbox since the 2026-12-12 audit, and a rebuild with LADDER_LOCK=2026-12-03 reused the cached `qlike_build` rows. Seen, not
 banked: it passed 5 of 5 with touch +17.9 to +23.9, so the rerun was for the registered window, not for a better number. The
 table above is the registered window (to 2026-12-01), lines rebuilt from scratch. No spec change.
+
+## 53. BE9: return touches, price coming back to a line from outside (brief given and approved 2026-12-15)
+
+**Why.** Owner, 2026-12-15, on gold's Close+ p50 at 13:30: "surly it tests in both directions?" It does not. The Open is scored from
+both sides; Close and Proj lines only when price arrives from the open's side (`c3b_touches.py`, `u1_levels.py`). Gold fell back
+through Close+ p50 and dropped about 28 dollars in half an hour with no odds shown. No study of return touches was found in the book,
+register or scripts. Written before any outcome on a return touch was looked at; only counts and the touch rule were checked
+(inside rows identical with the switch off; the Close-line rule recounted minute by minute on GOLD and EURCHF, 0 days differ).
+
+**Return touch.** Close+/- and Proj H/L, p50 / p75 / p90. Price first trades beyond the line by 0.1 x the day's sigma (the same
+distance as the inside re-arm), then, in a later minute, trades back to the line from outside. It counts again only after going
+beyond by that distance again. Scored 02:05 to 20:00 London. `side` = the line's own side, as the live engine would feed it. Inputs use
+minutes before the touch only; the outcome is unchanged (next 60 minutes from the minute after the touch >= 1.5 x the variance
+this clock usually carries). `u1_levels.build(ret=True)`, default off.
+
+**Tests, per market, 40 markets, all data to 2026-12-01, the section 48 blocks, C search and day bootstrap.** Benchmark for both: the
+old control (forecast size, range so far, line type, hour) refitted on the return touches themselves.
+- **A: today's engine as it is**, fitted walk-forward on inside touches only, scored on return touches.
+- **B: the same columns refitted on return touches.** No new inputs, no search.
+
+**Pass, per market.** 95% range clear of 0, both halves > 0, at least 500 out-of-sample return touches (fewer = UNDERPOWERED there).
+A must also have a calibration gap of 3 pp or less, because it claims that odds made for other touches are honest here. B over 3 pp
+is flagged on the page, as in section 52.
+
+**Which goes live.** One choice for the whole board: A if it passes on >= 28 of 40, otherwise B. **Batch: VALIDATED >= 28 of 40,
+partial 20-27, NULL below 20.** Only markets that pass with the chosen version show odds.
+
+**Controls.** The inside lift must reproduce the published touch lift on every market (same rows, within 0.05). A market that
+does not is fixed before its return result is read.
+
+**What it can and cannot say.** How big the next hour is likely to be. Not direction, and not that the line caused it: the engine also
+works at plain clock times (checkpoints), so a pass means honest odds at the moment price is back at the line, nothing more.
+
+**Expectation (a guess).** B passes widely, since the inputs are recent vol and clock. A ranks well but its level may be off, because
+price that has just been beyond a line comes from a busier part of the day.

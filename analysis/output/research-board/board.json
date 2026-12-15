@@ -73,7 +73,7 @@
   {
    "id": "vts-touch-from-outside",
    "programme": "Vol term structure",
-   "column": "idea",
+   "column": "running",
    "title": "Line touches from the outside (price falling back through a line)",
    "theory": "Owner 15 Dec: 'surely it tests in both directions?' Today only the Open is scored from both sides; Close and Proj lines only when price arrives from the open's side (c3b_touches.py / u1_levels.py)",
    "why": "Gold fell back through Close+ p50 at 13:30 on 15 Dec and dropped about 28 dollars in half an hour with no odds shown",
@@ -85,7 +85,7 @@
     "live only if it passes"
    ],
    "outcome": "",
-   "next": "Brief given to owner, waiting for go",
+   "next": "Owner said yes 15 Dec; prereg book section 53; running on 40 markets",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
