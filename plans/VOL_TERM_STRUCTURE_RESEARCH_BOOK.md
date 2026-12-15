@@ -3607,3 +3607,31 @@ All 20 pass both sets with both halves positive (touch +21 to +37, checkpoints +
 to the crosses; per §51 all 20 are eligible for the live page.**
 Curvature extension: 7 of 20 pass (AUDCAD, AUDJPY, AUDNZD, EURJPY, GBPCHF, NZDCAD, NZDJPY), 3 are clearly negative (EURCAD,
 GBPAUD, GBPCAD). Across all 30 non-core markets 10 pass: the same small, inconsistent add as §50. It stays off the engine.
+
+## 52. Batch 3: the six commodities (brief 2026-12-15, owner 2026-12-14: "silver, copper, oils etc. We have 40 assets")
+
+**Why.** The last 6 of the board's 40: SILVER, COPPER, WTI, BRENT, PLATINUM, PALLADIUM. They had no local M1 and no
+walk-forward fold specs, so no forecast history (the engine's "forecast size" input and the old control). Written before any
+commodity number exists.
+
+**Data.** OANDA M1 (XAG_USD, XCU_USD, WTICO_USD, BCO_USD, XPT_USD, XPD_USD), bid/ask/mid, 11 years, local only (no R2
+upload), fetched 2026-12-15 with `scripts/fetch_m1_oanda.py`. Data to 2026-12-01 as every other market.
+
+**Forecast history (the adapter).** Not a new method: the same walk-forward that made the other 34 markets' fold specs
+(`forge.run_vol`, 6 annual folds, 10 years, end 2026-08-21, the estimator grid as it was before HAR-RV joined it on
+2026-09-15), then `scripts/forecast_history/build.mjs` unchanged. Reproduction check on AUDCAD (2026-12-15): same six fold
+dates and the same estimator in each fold as the stored `vol_report.json`; width multipliers within 0.2% and train counts within
+1.5%, not byte-identical (the M1 cache was refetched with bid/ask since). Commodity fold specs go in a separate file
+(`forge/out_vol_lon/vol_report_commodities.json`); the stored report is not touched. Releases: US majors (the BE8 spec).
+
+**Spec and pass rule: §48 unchanged.** Frozen BE1 spec, walk-forward refit, the engine beats the old control with the 95% range
+clear of 0 and both halves > 0; a market passes when touch and checkpoint both pass. **Confirmed: >= 4 of 6 (the §48 70%,
+rounded down). Partial 2-3. <= 1: the engine does not carry to the commodities.** Only a market that passes goes live, whatever
+the batch verdict. Curvature (§50 spec) reported as an extension only.
+
+**Known risks, named before running.** Thin overnight trading (COPPER, PLATINUM, PALLADIUM) can leave sessions under the 50%
+coverage floor and cut the sample; WTI and BRENT have the April 2020 negative-price episode (WTI CFD) in the training window.
+Either can make a market fail for data reasons, and will be reported as such, not refitted.
+
+**Expectation (a guess).** 30 of 30 passed in §48 and §51, so I expect SILVER and the oils to pass; the thin metals are the open
+part.
