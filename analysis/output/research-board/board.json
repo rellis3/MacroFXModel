@@ -71,6 +71,29 @@
  ],
  "cards": [
   {
+   "id": "vts-one-read-cog-vs-ours",
+   "programme": "Vol term structure",
+   "column": "running",
+   "title": "One read per line touch (through or reject, plus big move), and C.OG's lines against ours",
+   "theory": "Owner 15 Dec: whichever side price comes from, say through or reject, and whether it will be a big move. And do C.OG's wider lines get a better reaction or better odds than our QLIKE lines?",
+   "why": "Return touches only carry a size score, so the page shows two kinds of label; his lines were only compared on size",
+   "objective": "Through / reject odds on return touches beat the line's own history on >= 28 of 40 markets; his lines 'better' only if clear on >= 2 of 3 (gold, EURUSD, NQ)",
+   "steps": [
+    "prereg (book 54)",
+    "through / reject on return touches, 40 markets",
+    "reaction against fake lines, his and ours",
+    "odds accuracy, his and ours",
+    "live if it passes"
+   ],
+   "outcome": "",
+   "next": "Running 15 Dec",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": "",
+   "log": ""
+  },
+  {
    "id": "vts-touch-from-outside",
    "programme": "Vol term structure",
    "column": "done",
