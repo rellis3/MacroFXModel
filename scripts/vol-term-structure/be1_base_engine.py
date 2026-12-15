@@ -206,7 +206,9 @@ def final(name, keep):
     # cross-market rule (brief): the gap goes into the engine of this row set only if it passes on >= 3 of 4 markets.
     # Run 2026-12-10: checkpoints 4 of 4 -> in; line touches 2 of 4 (ours) / 2 of 3 (his) -> out (BE1_GAP=off).
     gap_in = bool(res["gap_over_slim"] and res["gap_over_slim"]["pass"]) and os.environ.get("BE1_GAP") != "off"
-    res["gap_rule"] = "in" if gap_in else ("out: cross-market rule (BE1_GAP=off)" if os.environ.get("BE1_GAP") == "off" else "out: fails here")
+    if os.environ.get("BE1_GAP") == "force":     # BE8 / section 48 spec: checkpoints carry the gap on every market (not re-decided)
+        gap_in = True
+    res["gap_rule"] = "in (forced, section 48 spec)" if os.environ.get("BE1_GAP") == "force" else "in" if gap_in else ("out: cross-market rule (BE1_GAP=off)" if os.environ.get("BE1_GAP") == "off" else "out: fails here")
     fin = slim + (C["gaps"] if gap_in else [])
     old = C["core"] + C["hours"]
     ix, lf, lb, pf = oos(D, old, fin)

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -3979,6 +3979,40 @@
    ]
   },
   {
+   "id": "vts-engine-replicate",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "Does the base engine hold on 10 markets it never saw? (BE8)",
+   "theory": "Owner 2026-12-11: roll the analysis suite out to S&P, FTSE, Russell, Dow and other FX? Test first",
+   "why": "Touch and checkpoint engines were built and judged on the core 4 only; unseen markets are the honest holdout before any rollout",
+   "objective": "Pre-registered (book 48): engine beats old control (95% range > 0, both halves > 0) on touch AND checkpoints; confirmed >= 7/10, partial 5-6, <= 4 no rollout",
+   "steps": [
+    "A1-A3 build for DOW, US2000",
+    "gold control reproduces BE1",
+    "20 walk-forward runs",
+    "summary + calibration"
+   ],
+   "outcome": "All 10 pass touch (+21 to +31%) and checkpoints (+13 to +19%), ranges clear, both halves, calibration within 2 pp; after the July join checkpoint lifts +5 to +19 (USDJPY range crosses 0). The 12-11 run had stopped on a missing cost lookup; finished 2026-12-15",
+   "next": "Live on vol-line-live.html from 2026-12-15 (US30 = DOW); forward record judged at 500 checkpoints a market; batch 2 (20 FX, book 51) running",
+   "links": [
+    "scripts/vol-term-structure/be8_replicate.py"
+   ],
+   "from": [
+    "vts-checkpoint-live"
+   ],
+   "log": [
+    [
+     "2026-12-11",
+     "Owner go; pre-registered in book 48."
+    ],
+    [
+     "2026-12-15",
+     "Finished, CONFIRMED; engines frozen (be8_freeze.py), exported, seeds uploaded, page shows 14 markets"
+    ]
+   ],
+   "verdict": "CONFIRMED 10 of 10"
+  },
+  {
    "id": "river-vs-calc",
    "programme": "Builds",
    "column": "done",
@@ -4586,36 +4620,6 @@
     ]
    ],
    "verdict": "CONTEXT (screen)"
-  }
- ],
- "cog_questions": {
-  "note": "Every question or check C.OG set us, where he said it, and where it stands. done = answered with evidence; partly = run at a just-enough level or only some of it; open = not yet done; ask = a question for him, no answer on record.",
-  "groups": [
-   {
-    "name": "His DM of 29 Nov: the claims to test (book §0.2)",
-    "items": [
-     {
-      "q": "M1 The forecaster is an information layer, not the alpha engine",
-      "said": "DM 2026-11-29",
-      "status": "done",
-      "answer": "Yes: the vol layer gives size (big-move odds +3-13%), not direction.",
-      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
-      "card": "vts-c1"
-     },
-     {
-      "q": "M2 A vol distribution from 1-5 minutes to 1-4 weeks",
-      "said": "DM 2026-11-29",
-      "status": "done",
-      "answer": "Built (A1, A1b): every horizon as a percentile of its own history.",
-      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
-      "card": "vts-c1"
-     },
-     {
-      "q": "M3 First derivative: the rate of change of vol",
-      "said": "DM 2026-11-29",
-      "status": "done",
-      "answer": "Built raw (A3, C1) and as expected change from the forecaster (E1, L1).",
-      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
   },
   {
    "id": "straddle-paper",
@@ -4647,6 +4651,64 @@
     ]
    ],
    "verdict": ""
+  },
+  {
+   "id": "vts-curv-confirm",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "Curvature at the next hour: confirm on 10 unseen markets",
+   "theory": "Section 49 sweep: curvature added +0.4 to +0.5 at the next-hour outcome on gold, NQ, GBPUSD",
+   "why": "A sweep find must hold on markets that never saw it",
+   "objective": "Pre-registered: >= 6 of 10 pass VALIDATED, 3-5 UNDERPOWERED, <= 2 NULL",
+   "steps": [
+    "prereg book 50",
+    "c1_curv_confirm.py on the ten"
+   ],
+   "outcome": "3 of 10 pass (USDCAD, UK100, US2000); 8 of 10 positive at about half the core-4 size; 2 h check clear on UK100 and US2000",
+   "next": "Stays off the engine; batch 2 reports it as an extension",
+   "links": [
+    "scripts/vol-term-structure/c1_curv_confirm.py"
+   ],
+   "from": [
+    "vts-verify-queue-2026-12-13"
+   ],
+   "log": [
+    [
+     "2026-12-15",
+     "UNDERPOWERED"
+    ]
+   ],
+   "verdict": "UNDERPOWERED"
+  }
+ ],
+ "cog_questions": {
+  "note": "Every question or check C.OG set us, where he said it, and where it stands. done = answered with evidence; partly = run at a just-enough level or only some of it; open = not yet done; ask = a question for him, no answer on record.",
+  "groups": [
+   {
+    "name": "His DM of 29 Nov: the claims to test (book §0.2)",
+    "items": [
+     {
+      "q": "M1 The forecaster is an information layer, not the alpha engine",
+      "said": "DM 2026-11-29",
+      "status": "done",
+      "answer": "Yes: the vol layer gives size (big-move odds +3-13%), not direction.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "vts-c1"
+     },
+     {
+      "q": "M2 A vol distribution from 1-5 minutes to 1-4 weeks",
+      "said": "DM 2026-11-29",
+      "status": "done",
+      "answer": "Built (A1, A1b): every horizon as a percentile of its own history.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "vts-c1"
+     },
+     {
+      "q": "M3 First derivative: the rate of change of vol",
+      "said": "DM 2026-11-29",
+      "status": "done",
+      "answer": "Built raw (A3, C1) and as expected change from the forecaster (E1, L1).",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
       "card": "vts-c1"
      },
      {

@@ -117,7 +117,7 @@ const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const pct = v => fin(v) ? Math.round(v * 100) + '%' : '–';
 let MK = new URLSearchParams(location.search).get('m') || 'GOLD', DAY = new URLSearchParams(location.search).get('d') || '', TF = 1, D = null, SEL = null, chart, cs, lineSeries = [], bandSeries = [], priceLines = [];
-const MARKETS = ['GOLD','EURUSD','GBPUSD','NQ'];
+const MARKETS = ['GOLD','EURUSD','GBPUSD','NQ','SPX500','US30','US2000','UK100','DE30','USDJPY','AUDUSD','USDCAD','EURGBP','GBPJPY'];
 const lineName = r => r.key === 'open' ? (r.side > 0 ? 'Open (from below)' : 'Open (from above)') : (NM[r.key] || r.key);
 let PXD = 2;
 const px = v => fin(v) ? v.toFixed(PXD) : '–';
@@ -327,10 +327,10 @@ async function score(){
     const m = S.markets?.[MK] ?? {}, a = S.all ?? {};
     const line = (x, lab) => x.n ? `<tr><td>${lab}</td><td>${x.n}${x.ready ? '' : ' <span class="mut">/500</span>'}</td><td>${x.meanOddsPct}%</td><td>${x.bigPct}%</td><td class="${x.liftPct > 0 ? 'up' : 'dn'}">${x.liftPct > 0 ? '+' : ''}${x.liftPct}%</td><td>${x.nearerPct}%</td></tr>` : `<tr><td>${lab}</td><td colspan="5" class="mut">no scored touches yet (${x.late ?? 0} late, ${x.pending ?? 0} waiting)</td></tr>`;
     $('score').innerHTML = `<h2>Scorecard &middot; forward from ${S.from ?? '–'}</h2>
-      <div class="tw"><table><thead><tr><th></th><th>Touches</th><th>Said</th><th>Happened</th><th>Lift</th><th>Nearer</th></tr></thead><tbody>${line(m, MK)}${line(a, 'All 4')}</tbody></table></div>
+      <div class="tw"><table><thead><tr><th></th><th>Touches</th><th>Said</th><th>Happened</th><th>Lift</th><th>Nearer</th></tr></thead><tbody>${line(m, MK)}${line(a, 'All markets')}</tbody></table></div>
       ${m.n ? `<h2 style="margin-top:12px">${MK}: said vs happened, by odds band</h2><div class="tw"><table><thead><tr><th>Odds</th><th>Touches</th><th>Said</th><th>Happened</th></tr></thead><tbody>${m.bands.map(b => `<tr><td>${Math.round(b.from * 100)}&ndash;${Math.round(b.to * 100)}%</td><td>${b.n}</td><td>${b.oddsPct ?? '–'}${b.n ? '%' : ''}</td><td>${b.bigPct ?? '–'}${b.n ? '%' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${m.which?.n ? `<h2 style="margin-top:12px">${MK}: which way within 4 h (base rates)</h2><div class="tw"><table><thead><tr><th></th><th>Through</th><th>Rejected</th><th>Neither</th></tr></thead><tbody><tr><td>Said</td>${m.which.saidPct.map(v => `<td>${v}%</td>`).join('')}</tr><tr><td>Happened</td>${m.which.happenedPct.map(v => `<td>${v}%</td>`).join('')}</tr></tbody></table></div><div class="note">${m.which.n} touches; the most likely of the three happened on ${m.which.mostLikelyRightPct}%.${m.which.lean?.n ? ` Arrow (through vs rejected) on the ${m.which.lean.n} touches that ended one of the two: said ${m.which.lean.saidPct}%, right ${m.which.lean.rightPct}%.` : ''}</div>` : ''}
-      ${(() => { const c = S.checkpoints?.markets?.[MK], ca = S.checkpoints?.all; if (!c) return ''; return `<h2 style="margin-top:12px">2-hour checkpoints</h2><div class="tw"><table><thead><tr><th></th><th>Checkpoints</th><th>Said</th><th>Happened</th><th>Lift</th><th>Nearer</th></tr></thead><tbody>${line(c, MK)}${line(ca, 'All 4')}</tbody></table></div><div class="note">Backtest lift +14 to +17%. Judged at 500 checkpoints a market.</div>`; })()}
+      ${(() => { const c = S.checkpoints?.markets?.[MK], ca = S.checkpoints?.all; if (!c) return ''; return `<h2 style="margin-top:12px">2-hour checkpoints</h2><div class="tw"><table><thead><tr><th></th><th>Checkpoints</th><th>Said</th><th>Happened</th><th>Lift</th><th>Nearer</th></tr></thead><tbody>${line(c, MK)}${line(ca, 'All markets')}</tbody></table></div><div class="note">Backtest lift +14 to +17% on the first four markets, +13 to +19% on the ten added 15 Dec (tested on markets the engine never saw). Judged at 500 checkpoints a market.</div>`; })()}
       <div class="note">Live touches only. Lift = log-loss gain over the benchmark (forecast + clock alone); in the backtest it was +22 to +30%. Nearer = share of touches where the engine's number sat closer to what happened. Judged at 500 touches a market, not before.</div>`;
   } catch(e){ $('score').innerHTML = '<h2>Scorecard</h2><div class="err">' + e.message + '</div>'; }
 }

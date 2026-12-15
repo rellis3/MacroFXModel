@@ -11,7 +11,9 @@ import { VD, LEVELS, GAPS, SPEED_KEYS, VolDistState, dumpState, loadState } from
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const HIST = join(ROOT, 'analysis', 'output', 'vol-term-structure-surface', 'engine', 'be3_history');
-const NAMES = ['GOLD', 'EURUSD', 'NQ', 'GBPUSD'];
+const ARGN = process.argv.slice(2).filter(a => !a.startsWith('--'));
+const NAMES = ARGN.length ? ARGN : ['GOLD', 'EURUSD', 'NQ', 'GBPUSD'];
+const SERVER = { DOW: 'US30' };            // research name -> the live board's name (section 48 rollout)
 const rows = (a, n = VD.NMIN) => Array.from({ length: a.length / n }, (_, i) => a.subarray(i * n, (i + 1) * n));
 const maskOf = iv => { if (!iv || !iv.length) return null; const m = new Uint8Array(VD.NMIN); for (const [a, z] of iv) m.fill(1, a, z); return m; };
 const upload = process.argv.includes('--upload');
@@ -50,5 +52,5 @@ for (const name of NAMES) {
   writeFileSync(join(HIST, `seed_${name}.json`), txt);
   console.log(`${name}: state through ${through}, ${st.sessions.length} sessions, pool ${st.pool.length}, speed pool ${st.spdPool.length}, `
     + `${(txt.length / 1e6).toFixed(1)} MB, round trip exact`);
-  if (upload) { await put(`vol-line-engine/dist/${name}.json`, snap); console.log(`${name}: uploaded`); }
+  if (upload) { const key = SERVER[name] ?? name; await put(`vol-line-engine/dist/${key}.json`, { ...snap, market: key }); console.log(`${name}: uploaded as ${key}`); }
 }

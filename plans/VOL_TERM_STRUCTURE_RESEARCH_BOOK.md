@@ -3509,7 +3509,7 @@ Run alongside the resumed BE8 (§48), which stopped on 2026-12-11 after the GOLD
 
 ## 51. Batch 2: the other 20 FX on the board (brief 2026-12-14, owner: "them all ... we have 40 assets, why only 10?")
 
-**Why.** The live board carries 40 markets. The core 4 built the engine; Â§48 tested it on 10 more. The remaining 26 are 20 FX
+**Why.** The live board carries 40 markets. The core 4 built the engine; §48 tested it on 10 more. The remaining 26 are 20 FX
 pairs and 6 commodities (SILVER, COPPER, WTI, BRENT, PLATINUM, PALLADIUM). The 20 FX have M1 caches and forecast history, so
 they can be built and tested now. The commodities have no local M1 and no export fold specs, so their forecast history cannot
 be built with the current code: they are batch 3, after an M1 fetch and a forecast-history adapter for the QLIKE CFD lines.
@@ -3517,11 +3517,60 @@ be built with the current code: they are batch 3, after an M1 fetch and a foreca
 **Markets.** AUDCAD AUDCHF AUDJPY AUDNZD CADCHF CADJPY CHFJPY EURAUD EURCAD EURCHF EURJPY EURNZD GBPAUD GBPCAD GBPCHF GBPNZD
 NZDCAD NZDJPY NZDUSD USDCHF. Built with the same A1, A2 run 3, A3 code, data to 2026-12-01.
 
-**Spec and pass rule: Â§48 unchanged** (`be8_replicate.py`, frozen BE1 spec, walk-forward refit, beats the old control with the
+**Spec and pass rule: §48 unchanged** (`be8_replicate.py`, frozen BE1 spec, walk-forward refit, beats the old control with the
 95% range clear of 0 and both halves > 0, a market passes when touch and checkpoint both pass). **Confirmed: >= 14 of 20 (the
-Â§48 70%). Partial 10-13. <= 9: the engine does not generalise to the crosses.** A market that passes is eligible for the live
+§48 70%). Partial 10-13. <= 9: the engine does not generalise to the crosses.** A market that passes is eligible for the live
 page; a market that fails is not, whatever the batch verdict.
-**Curvature (Â§50 spec), reported as an extension, not part of the Â§50 verdict:** same pass rule per market.
+**Curvature (§50 spec), reported as an extension, not part of the §50 verdict:** same pass rule per market.
 
-**Expectation (a guess).** The touch engine passed 10 of 10 in Â§48 at the core-4 size, so I expect most crosses to pass on
+**Expectation (a guess).** The touch engine passed 10 of 10 in §48 at the core-4 size, so I expect most crosses to pass on
 touch; the checkpoint half is the open part.
+
+### §48 outcome: BE8 CONFIRMED, 10 of 10 (finished 2026-12-15; tables `be8_<touch|cp>_<I>.json`, `be8_summary.json`)
+
+The 2026-12-11 run stopped after the GOLD control and four touch sets: `c1_calibration.build_rows` looked up a trading cost
+for the core 4 only and raised on every other market. Fix (2026-12-14): markets without a cost on file get a NaN trade R, a
+column neither BE8 nor §50 reads; the outcome rows and the core 4 are unchanged. The GOLD control reproduced (+23.58).
+Frozen engine over the old control, out of sample (% log-loss lift [95% range], halves):
+
+| market | touch | checkpoints (2 h) |
+|---|---|---|
+| USDJPY | +25.0 [22.5, 27.3] 25.2 / 24.7 | +12.8 [11.2, 14.5] 12.8 / 12.9 |
+| AUDUSD | +26.0 [24.0, 27.9] 26.9 / 25.1 | +15.5 [14.1, 16.8] 16.7 / 14.5 |
+| USDCAD | +25.6 [23.6, 27.6] 25.3 / 26.0 | +15.9 [14.4, 17.5] 14.9 / 16.8 |
+| EURGBP | +21.2 [19.5, 22.9] 19.8 / 22.4 | +15.2 [13.7, 16.7] 13.3 / 16.7 |
+| GBPJPY | +27.9 [25.4, 30.4] 26.5 / 29.2 | +17.0 [15.1, 18.9] 17.2 / 16.8 |
+| SPX500 | +31.0 [28.8, 33.5] 33.4 / 28.7 | +18.4 [16.7, 20.1] 20.7 / 16.1 |
+| DE30 | +26.6 [24.7, 28.7] 29.0 / 24.1 | +18.0 [16.4, 19.6] 20.1 / 15.9 |
+| UK100 | +26.5 [24.4, 28.5] 29.8 / 23.5 | +18.8 [17.1, 20.5] 21.0 / 16.7 |
+| DOW | +28.3 [26.1, 30.6] 34.3 / 22.4 | +16.7 [14.9, 18.4] 20.1 / 13.5 |
+| US2000 | +26.7 [24.2, 29.2] 29.0 / 24.5 | +17.3 [15.7, 19.1] 19.8 / 14.9 |
+
+Every market passes both sets; calibration within 2 pp everywhere (touch 0.8-1.9, checkpoints 0.5-1.9). Sizes match the core 4
+(touch +23.6 to +28.5, checkpoints +14.0 to +17.4). Reported, not in the rule: on the months after the July join (about 2,900
+checkpoint rows each) the checkpoint lift is smaller, +5 to +19, and USDJPY's range crosses 0 (+5.0 [-2.8, 12.2]); the second
+half is lower than the first on the indices. **Verdict: the engine generalises. Per §48, the markets go live.**
+
+### §50 outcome: curvature at the next hour UNDERPOWERED, 3 of 10 (2026-12-15; tables `c1_curv_confirm_<I>.json`, summary)
+
+Curvature add over the strong control, % log-loss lift [95% range], halves; 52,000-54,500 rows per market:
+
+| market | next 1 h >= 1.5x (primary) | next 2 h >= 1.5x (check) |
+|---|---|---|
+| USDJPY | +0.46 [0.05, 0.84] -0.27 / 1.36 | +0.22 [-0.20, 0.69] |
+| AUDUSD | +0.21 [-0.09, 0.51] 0.39 / 0.02 | +0.26 [-0.15, 0.68] |
+| USDCAD | **+0.31 [0.05, 0.59] 0.29 / 0.34** | +0.17 [-0.28, 0.65] |
+| EURGBP | -0.13 [-0.44, 0.20] | -0.29 [-0.78, 0.19] |
+| GBPJPY | +0.23 [-0.22, 0.71] | +0.15 [-0.54, 0.78] |
+| SPX500 | +0.34 [0.02, 0.68] 0.72 / -0.05 | +0.30 [-0.17, 0.74] |
+| DE30 | -0.16 [-0.48, 0.17] | -0.43 [-0.91, 0.07] |
+| UK100 | **+0.34 [0.07, 0.61] 0.42 / 0.25** | +0.51 [0.12, 0.91] |
+| DOW | +0.07 [-0.29, 0.42] | -0.02 [-0.45, 0.40] |
+| US2000 | **+0.56 [0.21, 0.89] 0.50 / 0.61** | +0.53 [0.10, 0.98] |
+
+Three pass (USDCAD, UK100, US2000); USDJPY and SPX500 are clear of 0 but have one half below 0. Eight of ten point estimates
+are positive, mean about +0.22, half the core 4's +0.4 to +0.5. The 2-hour check is not ~0 as §49 found on the core 4: it is
+clear on UK100 and US2000. **Verdict: UNDERPOWERED, as guessed.** Read: curvature carries a small, inconsistent extra about
+the next hour or two on some markets, about half the sweep size; it is not a dependable add. It stays off the engine. The
+§49 sweep find is neither confirmed nor dropped; batch 2 (§51, 20 FX) reports it as an extension.
+

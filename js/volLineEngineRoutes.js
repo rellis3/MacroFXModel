@@ -33,7 +33,8 @@ import { londonParts } from './jarvis/jarvisLogic.js';
 import { londonMidnightMs } from './qlikeLevelAlerts.js';
 import { readFileSync } from 'node:fs';
 
-export const VLE_MARKETS = ['GOLD', 'EURUSD', 'GBPUSD', 'NQ'];
+// Core 4 (book section 40) + the section 48 markets (BE8 confirmed 10 of 10, live 2026-12-15; US30 = the research DOW)
+export const VLE_MARKETS = ['GOLD', 'EURUSD', 'GBPUSD', 'NQ', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'GBPJPY', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'];
 const PARAMS = JSON.parse(readFileSync(new URL('./volLineEngineParams.json', import.meta.url), 'utf8')).instruments;
 const PFX = 'vol-line-engine';
 const LATE_MS = 3 * 60e3, SUM_TTL = 10 * 60e3, BARS_CACHE = 6;

@@ -1,0 +1,209 @@
+{
+ "instrument": "USDJPY",
+ "mode": "touch",
+ "lines": "qlike",
+ "keep": [
+  "rv30",
+  "rvday",
+  "rel"
+ ],
+ "slim_control": [
+  "lsig",
+  "rng",
+  "side_f",
+  "is_open",
+  "is_proj",
+  "is75",
+  "is90",
+  "rv30",
+  "rvday",
+  "rel_b30",
+  "rel_a60",
+  "hr_3",
+  "hr_4",
+  "hr_5",
+  "hr_6",
+  "hr_7",
+  "hr_8",
+  "hr_9",
+  "hr_10",
+  "hr_11",
+  "hr_12",
+  "hr_13",
+  "hr_14",
+  "hr_15",
+  "hr_16",
+  "hr_17",
+  "hr_18",
+  "hr_19"
+ ],
+ "rows": 22986,
+ "from": "2018-12-28",
+ "to": "2026-12-01",
+ "share_yes": 34.3,
+ "gap_over_slim": {
+  "n": 18200,
+  "lift_pct": 0.6,
+  "ci": [
+   0.22,
+   0.94
+  ],
+  "halves": [
+   0.39,
+   0.82
+  ],
+  "pass": true
+ },
+ "gap_over_slim_after_join": {
+  "n": 1051,
+  "lift_pct": 1.38,
+  "ci": [
+   0.24,
+   2.41
+  ],
+  "halves": [
+   null,
+   1.38
+  ],
+  "pass": false
+ },
+ "gap_rule": "out: cross-market rule (BE1_GAP=off)",
+ "final_over_old_control": {
+  "n": 18200,
+  "lift_pct": 24.96,
+  "ci": [
+   22.64,
+   27.39
+  ],
+  "halves": [
+   25.18,
+   24.72
+  ],
+  "pass": true
+ },
+ "final_over_old_after_join": {
+  "n": 1051,
+  "lift_pct": 13.3,
+  "ci": [
+   1.74,
+   25.46
+  ],
+  "halves": [
+   null,
+   13.3
+  ],
+  "pass": false
+ },
+ "calibration_oos": {
+  "deciles_forecast_happened_n": [
+   [
+    1.8,
+    5.1,
+    1820
+   ],
+   [
+    4.8,
+    4.6,
+    1820
+   ],
+   [
+    8.4,
+    8.7,
+    1820
+   ],
+   [
+    13.1,
+    12.7,
+    1820
+   ],
+   [
+    19.2,
+    17.5,
+    1820
+   ],
+   [
+    27.8,
+    24.8,
+    1820
+   ],
+   [
+    39.1,
+    37.3,
+    1820
+   ],
+   [
+    55.4,
+    54.2,
+    1820
+   ],
+   [
+    77.5,
+    76.3,
+    1820
+   ],
+   [
+    95.4,
+    93.1,
+    1820
+   ]
+  ],
+  "mean_abs_gap_pp": 1.54
+ },
+ "calibration_oos_after_join": {
+  "deciles_forecast_happened_n": [
+   [
+    1.3,
+    8.6,
+    105
+   ],
+   [
+    3.6,
+    7.6,
+    105
+   ],
+   [
+    6.6,
+    13.2,
+    106
+   ],
+   [
+    11.1,
+    9.6,
+    104
+   ],
+   [
+    16.2,
+    21.9,
+    105
+   ],
+   [
+    23.6,
+    17.0,
+    106
+   ],
+   [
+    35.8,
+    38.5,
+    104
+   ],
+   [
+    53.5,
+    51.4,
+    105
+   ],
+   [
+    74.4,
+    78.1,
+    105
+   ],
+   [
+    94.0,
+    90.6,
+    106
+   ]
+  ],
+  "mean_abs_gap_pp": 4.37
+ },
+ "gap_in_engine": false,
+ "engine_file": "engine/be1_touch_qlike_USDJPY.json"
+}

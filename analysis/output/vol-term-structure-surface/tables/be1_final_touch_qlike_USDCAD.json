@@ -1,0 +1,209 @@
+{
+ "instrument": "USDCAD",
+ "mode": "touch",
+ "lines": "qlike",
+ "keep": [
+  "rv30",
+  "rvday",
+  "rel"
+ ],
+ "slim_control": [
+  "lsig",
+  "rng",
+  "side_f",
+  "is_open",
+  "is_proj",
+  "is75",
+  "is90",
+  "rv30",
+  "rvday",
+  "rel_b30",
+  "rel_a60",
+  "hr_3",
+  "hr_4",
+  "hr_5",
+  "hr_6",
+  "hr_7",
+  "hr_8",
+  "hr_9",
+  "hr_10",
+  "hr_11",
+  "hr_12",
+  "hr_13",
+  "hr_14",
+  "hr_15",
+  "hr_16",
+  "hr_17",
+  "hr_18",
+  "hr_19"
+ ],
+ "rows": 25715,
+ "from": "2019-02-19",
+ "to": "2026-12-01",
+ "share_yes": 31.6,
+ "gap_over_slim": {
+  "n": 20407,
+  "lift_pct": 0.57,
+  "ci": [
+   0.22,
+   0.94
+  ],
+  "halves": [
+   0.72,
+   0.42
+  ],
+  "pass": true
+ },
+ "gap_over_slim_after_join": {
+  "n": 1222,
+  "lift_pct": 0.47,
+  "ci": [
+   -0.82,
+   1.87
+  ],
+  "halves": [
+   null,
+   0.47
+  ],
+  "pass": false
+ },
+ "gap_rule": "out: cross-market rule (BE1_GAP=off)",
+ "final_over_old_control": {
+  "n": 20407,
+  "lift_pct": 25.63,
+  "ci": [
+   23.77,
+   27.58
+  ],
+  "halves": [
+   25.31,
+   25.95
+  ],
+  "pass": true
+ },
+ "final_over_old_after_join": {
+  "n": 1222,
+  "lift_pct": 22.39,
+  "ci": [
+   12.75,
+   32.65
+  ],
+  "halves": [
+   null,
+   22.39
+  ],
+  "pass": false
+ },
+ "calibration_oos": {
+  "deciles_forecast_happened_n": [
+   [
+    2.8,
+    3.3,
+    2041
+   ],
+   [
+    6.3,
+    5.4,
+    2041
+   ],
+   [
+    9.9,
+    8.7,
+    2040
+   ],
+   [
+    14.0,
+    12.0,
+    2041
+   ],
+   [
+    19.2,
+    18.8,
+    2040
+   ],
+   [
+    25.9,
+    23.9,
+    2041
+   ],
+   [
+    35.0,
+    30.9,
+    2041
+   ],
+   [
+    47.7,
+    49.2,
+    2040
+   ],
+   [
+    66.8,
+    66.2,
+    2041
+   ],
+   [
+    91.9,
+    89.7,
+    2041
+   ]
+  ],
+  "mean_abs_gap_pp": 1.54
+ },
+ "calibration_oos_after_join": {
+  "deciles_forecast_happened_n": [
+   [
+    2.5,
+    4.1,
+    123
+   ],
+   [
+    5.0,
+    6.6,
+    122
+   ],
+   [
+    8.2,
+    11.5,
+    122
+   ],
+   [
+    12.3,
+    9.0,
+    122
+   ],
+   [
+    17.2,
+    9.8,
+    122
+   ],
+   [
+    23.9,
+    22.1,
+    122
+   ],
+   [
+    33.4,
+    21.3,
+    122
+   ],
+   [
+    46.1,
+    43.4,
+    122
+   ],
+   [
+    64.9,
+    59.8,
+    122
+   ],
+   [
+    93.2,
+    78.0,
+    123
+   ]
+  ],
+  "mean_abs_gap_pp": 5.41
+ },
+ "gap_in_engine": false,
+ "engine_file": "engine/be1_touch_qlike_USDCAD.json"
+}

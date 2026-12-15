@@ -1,0 +1,317 @@
+{
+ "markets_pass": 3,
+ "of": 10,
+ "verdict": "UNDERPOWERED",
+ "markets": {
+  "USDJPY": {
+   "pass": false,
+   "primary": {
+    "n": 40281,
+    "days": 1492,
+    "lift_pct": 0.46,
+    "ci": [
+     0.05,
+     0.84
+    ],
+    "halves": [
+     -0.27,
+     1.36
+    ],
+    "pass": false
+   },
+   "check_2h": {
+    "n": 40281,
+    "days": 1492,
+    "lift_pct": 0.22,
+    "ci": [
+     -0.2,
+     0.69
+    ],
+    "halves": [
+     -0.52,
+     1.1
+    ],
+    "pass": false
+   }
+  },
+  "AUDUSD": {
+   "pass": false,
+   "primary": {
+    "n": 40179,
+    "days": 1491,
+    "lift_pct": 0.21,
+    "ci": [
+     -0.09,
+     0.51
+    ],
+    "halves": [
+     0.39,
+     0.02
+    ],
+    "pass": false
+   },
+   "check_2h": {
+    "n": 40179,
+    "days": 1491,
+    "lift_pct": 0.26,
+    "ci": [
+     -0.15,
+     0.68
+    ],
+    "halves": [
+     0.59,
+     -0.07
+    ],
+    "pass": false
+   }
+  },
+  "USDCAD": {
+   "pass": true,
+   "primary": {
+    "n": 40221,
+    "days": 1492,
+    "lift_pct": 0.31,
+    "ci": [
+     0.05,
+     0.59
+    ],
+    "halves": [
+     0.29,
+     0.34
+    ],
+    "pass": true
+   },
+   "check_2h": {
+    "n": 40221,
+    "days": 1492,
+    "lift_pct": 0.17,
+    "ci": [
+     -0.28,
+     0.65
+    ],
+    "halves": [
+     0.27,
+     0.06
+    ],
+    "pass": false
+   }
+  },
+  "EURGBP": {
+   "pass": false,
+   "primary": {
+    "n": 40154,
+    "days": 1492,
+    "lift_pct": -0.13,
+    "ci": [
+     -0.44,
+     0.2
+    ],
+    "halves": [
+     -0.27,
+     0.01
+    ],
+    "pass": false
+   },
+   "check_2h": {
+    "n": 40154,
+    "days": 1492,
+    "lift_pct": -0.29,
+    "ci": [
+     -0.78,
+     0.19
+    ],
+    "halves": [
+     -0.85,
+     0.25
+    ],
+    "pass": false
+   }
+  },
+  "GBPJPY": {
+   "pass": false,
+   "primary": {
+    "n": 40283,
+    "days": 1492,
+    "lift_pct": 0.23,
+    "ci": [
+     -0.22,
+     0.71
+    ],
+    "halves": [
+     0.31,
+     0.14
+    ],
+    "pass": false
+   },
+   "check_2h": {
+    "n": 40283,
+    "days": 1492,
+    "lift_pct": 0.15,
+    "ci": [
+     -0.54,
+     0.78
+    ],
+    "halves": [
+     0.17,
+     0.12
+    ],
+    "pass": false
+   }
+  },
+  "SPX500": {
+   "pass": false,
+   "primary": {
+    "n": 39985,
+    "days": 1482,
+    "lift_pct": 0.34,
+    "ci": [
+     0.02,
+     0.68
+    ],
+    "halves": [
+     0.72,
+     -0.05
+    ],
+    "pass": false
+   },
+   "check_2h": {
+    "n": 39985,
+    "days": 1482,
+    "lift_pct": 0.3,
+    "ci": [
+     -0.17,
+     0.74
+    ],
+    "halves": [
+     0.7,
+     -0.11
+    ],
+    "pass": false
+   }
+  },
+  "DE30": {
+   "pass": false,
+   "primary": {
+    "n": 39510,
+    "days": 1465,
+    "lift_pct": -0.16,
+    "ci": [
+     -0.48,
+     0.17
+    ],
+    "halves": [
+     -0.09,
+     -0.24
+    ],
+    "pass": false
+   },
+   "check_2h": {
+    "n": 39510,
+    "days": 1465,
+    "lift_pct": -0.43,
+    "ci": [
+     -0.91,
+     0.07
+    ],
+    "halves": [
+     -0.37,
+     -0.51
+    ],
+    "pass": false
+   }
+  },
+  "UK100": {
+   "pass": true,
+   "primary": {
+    "n": 38832,
+    "days": 1439,
+    "lift_pct": 0.34,
+    "ci": [
+     0.07,
+     0.61
+    ],
+    "halves": [
+     0.42,
+     0.25
+    ],
+    "pass": true
+   },
+   "check_2h": {
+    "n": 38832,
+    "days": 1439,
+    "lift_pct": 0.51,
+    "ci": [
+     0.12,
+     0.91
+    ],
+    "halves": [
+     0.81,
+     0.18
+    ],
+    "pass": true
+   }
+  },
+  "DOW": {
+   "pass": false,
+   "primary": {
+    "n": 39996,
+    "days": 1482,
+    "lift_pct": 0.07,
+    "ci": [
+     -0.29,
+     0.42
+    ],
+    "halves": [
+     -0.15,
+     0.29
+    ],
+    "pass": false
+   },
+   "check_2h": {
+    "n": 39996,
+    "days": 1482,
+    "lift_pct": -0.02,
+    "ci": [
+     -0.45,
+     0.4
+    ],
+    "halves": [
+     -0.08,
+     0.04
+    ],
+    "pass": false
+   }
+  },
+  "US2000": {
+   "pass": true,
+   "primary": {
+    "n": 39958,
+    "days": 1480,
+    "lift_pct": 0.56,
+    "ci": [
+     0.21,
+     0.89
+    ],
+    "halves": [
+     0.5,
+     0.61
+    ],
+    "pass": true
+   },
+   "check_2h": {
+    "n": 39958,
+    "days": 1480,
+    "lift_pct": 0.53,
+    "ci": [
+     0.1,
+     0.98
+    ],
+    "halves": [
+     0.6,
+     0.46
+    ],
+    "pass": true
+   }
+  }
+ }
+}

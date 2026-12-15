@@ -1,0 +1,677 @@
+{
+ "markets_pass": 10,
+ "of": 10,
+ "verdict": "confirmed",
+ "markets": {
+  "USDJPY": {
+   "pass": true,
+   "touch": {
+    "rows": 22986,
+    "share_yes": 34.3,
+    "final_over_old_control": {
+     "n": 18200,
+     "lift_pct": 24.96,
+     "ci": [
+      22.54,
+      27.34
+     ],
+     "halves": [
+      25.18,
+      24.72
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 1051,
+     "lift_pct": 13.3,
+     "ci": [
+      1.44,
+      24.56
+     ],
+     "halves": [
+      null,
+      13.3
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 1.54,
+    "calib_gap_after_join_pp": 4.37
+   },
+   "cp": {
+    "rows": 57369,
+    "share_yes": 13.7,
+    "final_over_old_control": {
+     "n": 43196,
+     "lift_pct": 12.83,
+     "ci": [
+      11.22,
+      14.47
+     ],
+     "halves": [
+      12.76,
+      12.91
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 2915,
+     "lift_pct": 4.97,
+     "ci": [
+      -2.83,
+      12.22
+     ],
+     "halves": [
+      null,
+      4.97
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 1.28,
+    "calib_gap_after_join_pp": 2.54
+   }
+  },
+  "AUDUSD": {
+   "pass": true,
+   "touch": {
+    "rows": 24966,
+    "share_yes": 32.1,
+    "final_over_old_control": {
+     "n": 20130,
+     "lift_pct": 25.97,
+     "ci": [
+      24.01,
+      27.87
+     ],
+     "halves": [
+      26.87,
+      25.07
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 1287,
+     "lift_pct": 22.49,
+     "ci": [
+      15.08,
+      29.49
+     ],
+     "halves": [
+      null,
+      22.49
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 0.99,
+    "calib_gap_after_join_pp": 4.45
+   },
+   "cp": {
+    "rows": 57138,
+    "share_yes": 14.2,
+    "final_over_old_control": {
+     "n": 43086,
+     "lift_pct": 15.51,
+     "ci": [
+      14.06,
+      16.82
+     ],
+     "halves": [
+      16.67,
+      14.46
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 2907,
+     "lift_pct": 8.58,
+     "ci": [
+      1.87,
+      15.08
+     ],
+     "halves": [
+      null,
+      8.58
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 0.91,
+    "calib_gap_after_join_pp": 1.89
+   }
+  },
+  "USDCAD": {
+   "pass": true,
+   "touch": {
+    "rows": 25715,
+    "share_yes": 31.6,
+    "final_over_old_control": {
+     "n": 20407,
+     "lift_pct": 25.63,
+     "ci": [
+      23.55,
+      27.59
+     ],
+     "halves": [
+      25.31,
+      25.95
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 1222,
+     "lift_pct": 22.39,
+     "ci": [
+      13.22,
+      32.41
+     ],
+     "halves": [
+      null,
+      22.39
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 1.54,
+    "calib_gap_after_join_pp": 5.41
+   },
+   "cp": {
+    "rows": 57273,
+    "share_yes": 15.1,
+    "final_over_old_control": {
+     "n": 43127,
+     "lift_pct": 15.88,
+     "ci": [
+      14.38,
+      17.45
+     ],
+     "halves": [
+      14.92,
+      16.76
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 2906,
+     "lift_pct": 14.21,
+     "ci": [
+      6.33,
+      22.57
+     ],
+     "halves": [
+      null,
+      14.21
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 0.88,
+    "calib_gap_after_join_pp": 3.44
+   }
+  },
+  "EURGBP": {
+   "pass": true,
+   "touch": {
+    "rows": 29610,
+    "share_yes": 37.8,
+    "final_over_old_control": {
+     "n": 23309,
+     "lift_pct": 21.21,
+     "ci": [
+      19.47,
+      22.94
+     ],
+     "halves": [
+      19.83,
+      22.37
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 1681,
+     "lift_pct": 26.96,
+     "ci": [
+      21.81,
+      31.97
+     ],
+     "halves": [
+      null,
+      26.96
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 1.27,
+    "calib_gap_after_join_pp": 6.4
+   },
+   "cp": {
+    "rows": 57204,
+    "share_yes": 22.1,
+    "final_over_old_control": {
+     "n": 43059,
+     "lift_pct": 15.22,
+     "ci": [
+      13.7,
+      16.66
+     ],
+     "halves": [
+      13.32,
+      16.74
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 2905,
+     "lift_pct": 18.87,
+     "ci": [
+      13.65,
+      23.47
+     ],
+     "halves": [
+      null,
+      18.87
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 1.87,
+    "calib_gap_after_join_pp": 6.56
+   }
+  },
+  "GBPJPY": {
+   "pass": true,
+   "touch": {
+    "rows": 25463,
+    "share_yes": 32.9,
+    "final_over_old_control": {
+     "n": 19773,
+     "lift_pct": 27.85,
+     "ci": [
+      25.35,
+      30.44
+     ],
+     "halves": [
+      26.48,
+      29.22
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 1138,
+     "lift_pct": 25.78,
+     "ci": [
+      16.02,
+      34.69
+     ],
+     "halves": [
+      null,
+      25.78
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 0.99,
+    "calib_gap_after_join_pp": 3.89
+   },
+   "cp": {
+    "rows": 57373,
+    "share_yes": 15.6,
+    "final_over_old_control": {
+     "n": 43199,
+     "lift_pct": 16.96,
+     "ci": [
+      15.08,
+      18.93
+     ],
+     "halves": [
+      17.15,
+      16.78
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 2916,
+     "lift_pct": 11.04,
+     "ci": [
+      2.23,
+      19.61
+     ],
+     "halves": [
+      null,
+      11.04
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 1.11,
+    "calib_gap_after_join_pp": 1.36
+   }
+  },
+  "SPX500": {
+   "pass": true,
+   "touch": {
+    "rows": 22768,
+    "share_yes": 40.3,
+    "final_over_old_control": {
+     "n": 19296,
+     "lift_pct": 30.97,
+     "ci": [
+      28.76,
+      33.47
+     ],
+     "halves": [
+      33.38,
+      28.66
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 1318,
+     "lift_pct": 18.35,
+     "ci": [
+      10.01,
+      27.36
+     ],
+     "halves": [
+      null,
+      18.35
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 1.28,
+    "calib_gap_after_join_pp": 4.98
+   },
+   "cp": {
+    "rows": 55824,
+    "share_yes": 18.4,
+    "final_over_old_control": {
+     "n": 42900,
+     "lift_pct": 18.35,
+     "ci": [
+      16.69,
+      20.05
+     ],
+     "halves": [
+      20.74,
+      16.12
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 2915,
+     "lift_pct": 5.33,
+     "ci": [
+      0.07,
+      10.48
+     ],
+     "halves": [
+      null,
+      5.33
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 0.66,
+    "calib_gap_after_join_pp": 2.74
+   }
+  },
+  "DE30": {
+   "pass": true,
+   "touch": {
+    "rows": 26424,
+    "share_yes": 33.4,
+    "final_over_old_control": {
+     "n": 21219,
+     "lift_pct": 26.59,
+     "ci": [
+      24.66,
+      28.67
+     ],
+     "halves": [
+      29.01,
+      24.07
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 1571,
+     "lift_pct": 14.59,
+     "ci": [
+      9.29,
+      19.75
+     ],
+     "halves": [
+      null,
+      14.59
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 1.12,
+    "calib_gap_after_join_pp": 3.65
+   },
+   "cp": {
+    "rows": 55950,
+    "share_yes": 17.5,
+    "final_over_old_control": {
+     "n": 42426,
+     "lift_pct": 18.03,
+     "ci": [
+      16.43,
+      19.56
+     ],
+     "halves": [
+      20.05,
+      15.93
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 2916,
+     "lift_pct": 10.22,
+     "ci": [
+      5.59,
+      15.15
+     ],
+     "halves": [
+      null,
+      10.22
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 0.45,
+    "calib_gap_after_join_pp": 2.08
+   }
+  },
+  "UK100": {
+   "pass": true,
+   "touch": {
+    "rows": 26358,
+    "share_yes": 31.6,
+    "final_over_old_control": {
+     "n": 20826,
+     "lift_pct": 26.47,
+     "ci": [
+      24.35,
+      28.54
+     ],
+     "halves": [
+      29.77,
+      23.48
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 1631,
+     "lift_pct": 19.96,
+     "ci": [
+      13.26,
+      26.43
+     ],
+     "halves": [
+      null,
+      19.96
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 0.81,
+    "calib_gap_after_join_pp": 2.08
+   },
+   "cp": {
+    "rows": 55238,
+    "share_yes": 17.0,
+    "final_over_old_control": {
+     "n": 41719,
+     "lift_pct": 18.84,
+     "ci": [
+      17.08,
+      20.46
+     ],
+     "halves": [
+      21.02,
+      16.72
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 2887,
+     "lift_pct": 18.68,
+     "ci": [
+      13.6,
+      23.68
+     ],
+     "halves": [
+      null,
+      18.68
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 0.7,
+    "calib_gap_after_join_pp": 1.87
+   }
+  },
+  "DOW": {
+   "pass": true,
+   "touch": {
+    "rows": 24291,
+    "share_yes": 37.8,
+    "final_over_old_control": {
+     "n": 20023,
+     "lift_pct": 28.3,
+     "ci": [
+      26.09,
+      30.63
+     ],
+     "halves": [
+      34.31,
+      22.39
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 1400,
+     "lift_pct": 15.4,
+     "ci": [
+      9.62,
+      21.47
+     ],
+     "halves": [
+      null,
+      15.4
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 1.92,
+    "calib_gap_after_join_pp": 3.97
+   },
+   "cp": {
+    "rows": 56943,
+    "share_yes": 18.7,
+    "final_over_old_control": {
+     "n": 42911,
+     "lift_pct": 16.71,
+     "ci": [
+      14.93,
+      18.42
+     ],
+     "halves": [
+      20.14,
+      13.52
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 2915,
+     "lift_pct": 9.33,
+     "ci": [
+      4.96,
+      13.54
+     ],
+     "halves": [
+      null,
+      9.33
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 0.81,
+    "calib_gap_after_join_pp": 2.3
+   }
+  },
+  "US2000": {
+   "pass": true,
+   "touch": {
+    "rows": 25681,
+    "share_yes": 37.4,
+    "final_over_old_control": {
+     "n": 20720,
+     "lift_pct": 26.69,
+     "ci": [
+      24.17,
+      29.19
+     ],
+     "halves": [
+      29.01,
+      24.5
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 1448,
+     "lift_pct": 9.74,
+     "ci": [
+      2.04,
+      17.33
+     ],
+     "halves": [
+      null,
+      9.74
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 1.68,
+    "calib_gap_after_join_pp": 6.03
+   },
+   "cp": {
+    "rows": 56833,
+    "share_yes": 18.7,
+    "final_over_old_control": {
+     "n": 42874,
+     "lift_pct": 17.28,
+     "ci": [
+      15.68,
+      19.05
+     ],
+     "halves": [
+      19.78,
+      14.9
+     ],
+     "pass": true
+    },
+    "final_over_old_after_join": {
+     "n": 2916,
+     "lift_pct": 6.0,
+     "ci": [
+      1.29,
+      10.47
+     ],
+     "halves": [
+      null,
+      6.0
+     ],
+     "pass": false
+    },
+    "calib_gap_pp": 0.97,
+    "calib_gap_after_join_pp": 3.32
+   }
+  }
+ }
+}
