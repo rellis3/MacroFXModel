@@ -65,6 +65,7 @@
 <div class="wrap">
   <div class="grid">
     <div class="card" style="padding:10px">
+      <div class="note" id="mkFlag" style="display:none;margin:0 0 8px;color:var(--l75)"></div>
       <div id="chart"><div id="tip"></div></div>
       <div class="legend">
         <span><i style="background:var(--lop)"></i>Open</span><span><i style="background:var(--l50)"></i>p50</span><span><i style="background:var(--l75)"></i>p75</span><span><i style="background:var(--l90)"></i>p90</span>
@@ -90,7 +91,7 @@
   <div class="card">
     <h2>2-hour checkpoints</h2>
     <div class="tw" id="cpList"></div>
-    <div class="note" id="cpNote">Every 30 minutes from 07:00 to 20:00 London the checkpoint engine (BE1, book &sect;39 and &sect;45) gives the <b>chance that the next 2 hours are busy</b>: realised movement at least &radic;1.5 &asymp; 1.22&times; what those 2 hours usually carry on this day's forecast. Known when the bar before the checkpoint closes. Benchmark = the forecast, the range so far, how far price is from the open and the hour, nothing else. In the backtest it beat that benchmark by 14&ndash;17%. Size only, never direction. * = odds came late (not scored).</div>
+    <div class="note" id="cpNote">Every 30 minutes from 07:00 to 20:00 London the checkpoint engine (BE1, book &sect;39 and &sect;45) gives the <b>chance that the next 2 hours are busy</b>: realised movement at least &radic;1.5 &asymp; 1.22&times; what those 2 hours usually carry on this day's forecast. Known when the bar before the checkpoint closes. Benchmark = the forecast, the range so far, how far price is from the open and the hour, nothing else. In the backtest it beat that benchmark by 8&ndash;26%, depending on the market. Size only, never direction. * = odds came late (not scored).</div>
   </div>
   <div class="card">
     <h2>Every touch today</h2>
@@ -117,7 +118,9 @@ const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const pct = v => fin(v) ? Math.round(v * 100) + '%' : '–';
 let MK = new URLSearchParams(location.search).get('m') || 'GOLD', DAY = new URLSearchParams(location.search).get('d') || '', TF = 1, D = null, SEL = null, chart, cs, lineSeries = [], bandSeries = [], priceLines = [];
-const MARKETS = ['GOLD','EURUSD','GBPUSD','NQ','SPX500','US30','US2000','UK100','DE30','USDJPY','AUDUSD','USDCAD','EURGBP','GBPJPY','AUDCAD','AUDCHF','AUDJPY','AUDNZD','CADCHF','CADJPY','CHFJPY','EURAUD','EURCAD','EURCHF','EURJPY','EURNZD','GBPAUD','GBPCAD','GBPCHF','GBPNZD','NZDCAD','NZDJPY','NZDUSD','USDCHF'];
+const MARKETS = ['GOLD','EURUSD','GBPUSD','NQ','SPX500','US30','US2000','UK100','DE30','USDJPY','AUDUSD','USDCAD','EURGBP','GBPJPY','AUDCAD','AUDCHF','AUDJPY','AUDNZD','CADCHF','CADJPY','CHFJPY','EURAUD','EURCAD','EURCHF','EURJPY','EURNZD','GBPAUD','GBPCAD','GBPCHF','GBPNZD','NZDCAD','NZDJPY','NZDUSD','USDCHF','SILVER','COPPER','WTI','BRENT','PLATINUM','PALLADIUM'];
+// book section 52: markets whose backtest odds missed by more than 3 points (passed, but shown with the warning)
+const HOT = { PLATINUM: 'Platinum odds run high. In the backtest, touches given about 27% were followed by a big hour 22% of the time, and 35% meant about 28%.', PALLADIUM: 'Palladium odds run high. In the backtest, touches given about 30% were followed by a big hour 25% of the time, and 43% meant about 37%.' };
 const lineName = r => r.key === 'open' ? (r.side > 0 ? 'Open (from below)' : 'Open (from above)') : (NM[r.key] || r.key);
 let PXD = 2;
 const px = v => fin(v) ? v.toFixed(PXD) : '–';
@@ -330,7 +333,7 @@ async function score(){
       <div class="tw"><table><thead><tr><th></th><th>Touches</th><th>Said</th><th>Happened</th><th>Lift</th><th>Nearer</th></tr></thead><tbody>${line(m, MK)}${line(a, 'All markets')}</tbody></table></div>
       ${m.n ? `<h2 style="margin-top:12px">${MK}: said vs happened, by odds band</h2><div class="tw"><table><thead><tr><th>Odds</th><th>Touches</th><th>Said</th><th>Happened</th></tr></thead><tbody>${m.bands.map(b => `<tr><td>${Math.round(b.from * 100)}&ndash;${Math.round(b.to * 100)}%</td><td>${b.n}</td><td>${b.oddsPct ?? '–'}${b.n ? '%' : ''}</td><td>${b.bigPct ?? '–'}${b.n ? '%' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${m.which?.n ? `<h2 style="margin-top:12px">${MK}: which way within 4 h (base rates)</h2><div class="tw"><table><thead><tr><th></th><th>Through</th><th>Rejected</th><th>Neither</th></tr></thead><tbody><tr><td>Said</td>${m.which.saidPct.map(v => `<td>${v}%</td>`).join('')}</tr><tr><td>Happened</td>${m.which.happenedPct.map(v => `<td>${v}%</td>`).join('')}</tr></tbody></table></div><div class="note">${m.which.n} touches; the most likely of the three happened on ${m.which.mostLikelyRightPct}%.${m.which.lean?.n ? ` Arrow (through vs rejected) on the ${m.which.lean.n} touches that ended one of the two: said ${m.which.lean.saidPct}%, right ${m.which.lean.rightPct}%.` : ''}</div>` : ''}
-      ${(() => { const c = S.checkpoints?.markets?.[MK], ca = S.checkpoints?.all; if (!c) return ''; return `<h2 style="margin-top:12px">2-hour checkpoints</h2><div class="tw"><table><thead><tr><th></th><th>Checkpoints</th><th>Said</th><th>Happened</th><th>Lift</th><th>Nearer</th></tr></thead><tbody>${line(c, MK)}${line(ca, 'All markets')}</tbody></table></div><div class="note">Backtest lift +14 to +17% on the first four markets, +13 to +26% on the thirty added 15 Dec (tested on markets the engine never saw). Judged at 500 checkpoints a market.</div>`; })()}
+      ${(() => { const c = S.checkpoints?.markets?.[MK], ca = S.checkpoints?.all; if (!c) return ''; return `<h2 style="margin-top:12px">2-hour checkpoints</h2><div class="tw"><table><thead><tr><th></th><th>Checkpoints</th><th>Said</th><th>Happened</th><th>Lift</th><th>Nearer</th></tr></thead><tbody>${line(c, MK)}${line(ca, 'All markets')}</tbody></table></div><div class="note">Backtest lift +14 to +17% on the first four markets, +8 to +26% on the thirty-six added 15 Dec (tested on markets the engine never saw). Judged at 500 checkpoints a market.</div>`; })()}
       <div class="note">Live touches only. Lift = log-loss gain over the benchmark (forecast + clock alone); in the backtest it was +22 to +30%. Nearer = share of touches where the engine's number sat closer to what happened. Judged at 500 touches a market, not before.</div>`;
   } catch(e){ $('score').innerHTML = '<h2>Scorecard</h2><div class="err">' + e.message + '</div>'; }
 }
@@ -351,6 +354,7 @@ async function load(keepView){
 }
 
 function tabs(){
+  $('mkFlag').textContent = HOT[MK] || ''; $('mkFlag').style.display = HOT[MK] ? '' : 'none';
   $('mkTabs').innerHTML = MARKETS.map(m => `<button class="tab" aria-pressed="${m === MK}" data-m="${m}">${m}</button>`).join('');
   $('mkTabs').querySelectorAll('button').forEach(b => b.onclick = () => { MK = b.dataset.m; SEL = null; tabs(); url(); load(false); });
 }

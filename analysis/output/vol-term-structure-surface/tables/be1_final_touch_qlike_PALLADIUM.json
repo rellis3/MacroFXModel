@@ -1,0 +1,209 @@
+{
+ "instrument": "PALLADIUM",
+ "mode": "touch",
+ "lines": "qlike",
+ "keep": [
+  "rv30",
+  "rvday",
+  "rel"
+ ],
+ "slim_control": [
+  "lsig",
+  "rng",
+  "side_f",
+  "is_open",
+  "is_proj",
+  "is75",
+  "is90",
+  "rv30",
+  "rvday",
+  "rel_b30",
+  "rel_a60",
+  "hr_3",
+  "hr_4",
+  "hr_5",
+  "hr_6",
+  "hr_7",
+  "hr_8",
+  "hr_9",
+  "hr_10",
+  "hr_11",
+  "hr_12",
+  "hr_13",
+  "hr_14",
+  "hr_15",
+  "hr_16",
+  "hr_17",
+  "hr_18",
+  "hr_19"
+ ],
+ "rows": 25697,
+ "from": "2019-04-04",
+ "to": "2026-12-01",
+ "share_yes": 40.8,
+ "gap_over_slim": {
+  "n": 20666,
+  "lift_pct": 0.07,
+  "ci": [
+   -0.13,
+   0.27
+  ],
+  "halves": [
+   0.11,
+   0.04
+  ],
+  "pass": false
+ },
+ "gap_over_slim_after_join": {
+  "n": 1439,
+  "lift_pct": 0.12,
+  "ci": [
+   -0.74,
+   0.93
+  ],
+  "halves": [
+   null,
+   0.12
+  ],
+  "pass": false
+ },
+ "gap_rule": "out: cross-market rule (BE1_GAP=off)",
+ "final_over_old_control": {
+  "n": 20666,
+  "lift_pct": 13.08,
+  "ci": [
+   11.83,
+   14.32
+  ],
+  "halves": [
+   9.11,
+   16.76
+  ],
+  "pass": true
+ },
+ "final_over_old_after_join": {
+  "n": 1439,
+  "lift_pct": 18.25,
+  "ci": [
+   12.91,
+   24.1
+  ],
+  "halves": [
+   null,
+   18.25
+  ],
+  "pass": false
+ },
+ "calibration_oos": {
+  "deciles_forecast_happened_n": [
+   [
+    8.5,
+    8.3,
+    2067
+   ],
+   [
+    17.2,
+    14.5,
+    2066
+   ],
+   [
+    24.1,
+    19.2,
+    2067
+   ],
+   [
+    30.4,
+    25.1,
+    2066
+   ],
+   [
+    36.6,
+    31.6,
+    2067
+   ],
+   [
+    43.2,
+    37.3,
+    2067
+   ],
+   [
+    50.6,
+    47.1,
+    2066
+   ],
+   [
+    59.2,
+    54.2,
+    2066
+   ],
+   [
+    70.0,
+    69.9,
+    2067
+   ],
+   [
+    86.2,
+    88.9,
+    2067
+   ]
+  ],
+  "mean_abs_gap_pp": 3.53
+ },
+ "calibration_oos_after_join": {
+  "deciles_forecast_happened_n": [
+   [
+    5.0,
+    10.4,
+    144
+   ],
+   [
+    8.7,
+    8.3,
+    144
+   ],
+   [
+    12.0,
+    8.3,
+    144
+   ],
+   [
+    15.6,
+    13.9,
+    144
+   ],
+   [
+    20.2,
+    19.6,
+    143
+   ],
+   [
+    25.2,
+    21.5,
+    144
+   ],
+   [
+    33.1,
+    31.9,
+    144
+   ],
+   [
+    44.6,
+    49.3,
+    144
+   ],
+   [
+    58.7,
+    55.6,
+    144
+   ],
+   [
+    82.3,
+    80.6,
+    144
+   ]
+  ],
+  "mean_abs_gap_pp": 2.62
+ },
+ "gap_in_engine": false,
+ "engine_file": "engine/be1_touch_qlike_PALLADIUM.json"
+}

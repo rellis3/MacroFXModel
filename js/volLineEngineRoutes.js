@@ -36,7 +36,9 @@ import { readFileSync } from 'node:fs';
 // Core 4 (book section 40) + the section 48 markets (BE8 confirmed 10 of 10, live 2026-12-15; US30 = the research DOW)
 export const VLE_MARKETS = ['GOLD', 'EURUSD', 'GBPUSD', 'NQ', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'GBPJPY', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100',
   // section 51: the other 20 FX on the board (20 of 20 confirmed, live 2026-12-15)
-  'AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'CADCHF', 'CADJPY', 'CHFJPY', 'EURAUD', 'EURCAD', 'EURCHF', 'EURJPY', 'EURNZD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPNZD', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'USDCHF'];
+  'AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'CADCHF', 'CADJPY', 'CHFJPY', 'EURAUD', 'EURCAD', 'EURCHF', 'EURJPY', 'EURNZD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPNZD', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'USDCHF',
+  // section 52: the six commodities (6 of 6 confirmed, live 2026-12-15; platinum and palladium odds run high, flagged on the page)
+  'SILVER', 'COPPER', 'WTI', 'BRENT', 'PLATINUM', 'PALLADIUM'];
 const PARAMS = JSON.parse(readFileSync(new URL('./volLineEngineParams.json', import.meta.url), 'utf8')).instruments;
 const PFX = 'vol-line-engine';
 const LATE_MS = 3 * 60e3, SUM_TTL = 10 * 60e3, BARS_CACHE = 6;

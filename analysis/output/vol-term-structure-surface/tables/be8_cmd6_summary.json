@@ -1,0 +1,427 @@
+{
+ "markets_pass": 6,
+ "of": 6,
+ "verdict": "CONFIRMED",
+ "markets": {
+  "SILVER": {
+   "touch": {
+    "n": 22063,
+    "lift_pct": 22.89,
+    "ci": [
+     21.13,
+     24.78
+    ],
+    "halves": [
+     20.53,
+     25.18
+    ],
+    "pass": true
+   },
+   "touch_after_join": {
+    "n": 1387,
+    "lift_pct": 18.59,
+    "ci": [
+     11.28,
+     25.47
+    ],
+    "halves": [
+     null,
+     18.59
+    ],
+    "pass": false
+   },
+   "touch_calib_pp": 1.41,
+   "cp": {
+    "n": 42977,
+    "lift_pct": 15.51,
+    "ci": [
+     14.26,
+     16.8
+    ],
+    "halves": [
+     16.62,
+     14.35
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2916,
+    "lift_pct": 9.42,
+    "ci": [
+     3.47,
+     15.28
+    ],
+    "halves": [
+     null,
+     9.42
+    ],
+    "pass": false
+   },
+   "cp_calib_pp": 0.62,
+   "curv": {
+    "n": 40061,
+    "days": 1484,
+    "lift_pct": -0.2,
+    "ci": [
+     -0.52,
+     0.11
+    ],
+    "halves": [
+     -0.09,
+     -0.34
+    ],
+    "pass": false
+   }
+  },
+  "COPPER": {
+   "touch": {
+    "n": 20969,
+    "lift_pct": 18.41,
+    "ci": [
+     16.66,
+     20.1
+    ],
+    "halves": [
+     17.56,
+     19.32
+    ],
+    "pass": true
+   },
+   "touch_after_join": {
+    "n": 1435,
+    "lift_pct": 20.17,
+    "ci": [
+     14.16,
+     26.3
+    ],
+    "halves": [
+     null,
+     20.17
+    ],
+    "pass": false
+   },
+   "touch_calib_pp": 1.04,
+   "cp": {
+    "n": 42952,
+    "lift_pct": 13.53,
+    "ci": [
+     12.15,
+     14.92
+    ],
+    "halves": [
+     13.61,
+     13.45
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2916,
+    "lift_pct": 12.85,
+    "ci": [
+     7.0,
+     19.12
+    ],
+    "halves": [
+     null,
+     12.85
+    ],
+    "pass": false
+   },
+   "cp_calib_pp": 0.86,
+   "curv": {
+    "n": 40036,
+    "days": 1483,
+    "lift_pct": 0.03,
+    "ci": [
+     -0.26,
+     0.3
+    ],
+    "halves": [
+     0.11,
+     -0.08
+    ],
+    "pass": false
+   }
+  },
+  "WTI": {
+   "touch": {
+    "n": 20307,
+    "lift_pct": 17.51,
+    "ci": [
+     15.68,
+     19.36
+    ],
+    "halves": [
+     16.42,
+     18.56
+    ],
+    "pass": true
+   },
+   "touch_after_join": {
+    "n": 1359,
+    "lift_pct": 16.33,
+    "ci": [
+     8.24,
+     24.32
+    ],
+    "halves": [
+     null,
+     16.33
+    ],
+    "pass": false
+   },
+   "touch_calib_pp": 1.88,
+   "cp": {
+    "n": 42951,
+    "lift_pct": 10.18,
+    "ci": [
+     8.82,
+     11.53
+    ],
+    "halves": [
+     10.76,
+     9.62
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2916,
+    "lift_pct": 5.02,
+    "ci": [
+     -2.6,
+     13.25
+    ],
+    "halves": [
+     null,
+     5.02
+    ],
+    "pass": false
+   },
+   "cp_calib_pp": 1.47,
+   "curv": {
+    "n": 40035,
+    "days": 1483,
+    "lift_pct": 0.03,
+    "ci": [
+     -0.23,
+     0.32
+    ],
+    "halves": [
+     -0.23,
+     0.32
+    ],
+    "pass": false
+   }
+  },
+  "BRENT": {
+   "touch": {
+    "n": 20635,
+    "lift_pct": 20.53,
+    "ci": [
+     18.56,
+     22.46
+    ],
+    "halves": [
+     21.23,
+     19.83
+    ],
+    "pass": true
+   },
+   "touch_after_join": {
+    "n": 1330,
+    "lift_pct": 17.73,
+    "ci": [
+     10.51,
+     24.84
+    ],
+    "halves": [
+     null,
+     17.73
+    ],
+    "pass": false
+   },
+   "touch_calib_pp": 1.98,
+   "cp": {
+    "n": 42954,
+    "lift_pct": 10.98,
+    "ci": [
+     9.62,
+     12.42
+    ],
+    "halves": [
+     11.85,
+     10.11
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2916,
+    "lift_pct": 3.22,
+    "ci": [
+     -3.12,
+     10.06
+    ],
+    "halves": [
+     null,
+     3.22
+    ],
+    "pass": false
+   },
+   "cp_calib_pp": 1.34,
+   "curv": {
+    "n": 40038,
+    "days": 1483,
+    "lift_pct": 0.07,
+    "ci": [
+     -0.23,
+     0.35
+    ],
+    "halves": [
+     -0.2,
+     0.36
+    ],
+    "pass": false
+   }
+  },
+  "PLATINUM": {
+   "touch": {
+    "n": 21635,
+    "lift_pct": 23.67,
+    "ci": [
+     21.74,
+     25.69
+    ],
+    "halves": [
+     23.67,
+     23.66
+    ],
+    "pass": true
+   },
+   "touch_after_join": {
+    "n": 1287,
+    "lift_pct": 15.43,
+    "ci": [
+     8.38,
+     22.16
+    ],
+    "halves": [
+     null,
+     15.43
+    ],
+    "pass": false
+   },
+   "touch_calib_pp": 4.0,
+   "cp": {
+    "n": 42361,
+    "lift_pct": 16.39,
+    "ci": [
+     14.79,
+     17.93
+    ],
+    "halves": [
+     16.7,
+     16.02
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2916,
+    "lift_pct": 8.69,
+    "ci": [
+     2.83,
+     14.32
+    ],
+    "halves": [
+     null,
+     8.69
+    ],
+    "pass": false
+   },
+   "cp_calib_pp": 2.74,
+   "curv": {
+    "n": 39445,
+    "days": 1461,
+    "lift_pct": -0.24,
+    "ci": [
+     -0.5,
+     0.03
+    ],
+    "halves": [
+     -0.16,
+     -0.34
+    ],
+    "pass": false
+   }
+  },
+  "PALLADIUM": {
+   "touch": {
+    "n": 20666,
+    "lift_pct": 13.08,
+    "ci": [
+     11.79,
+     14.28
+    ],
+    "halves": [
+     9.11,
+     16.76
+    ],
+    "pass": true
+   },
+   "touch_after_join": {
+    "n": 1439,
+    "lift_pct": 18.25,
+    "ci": [
+     12.51,
+     23.87
+    ],
+    "halves": [
+     null,
+     18.25
+    ],
+    "pass": false
+   },
+   "touch_calib_pp": 3.53,
+   "cp": {
+    "n": 41653,
+    "lift_pct": 7.83,
+    "ci": [
+     6.88,
+     8.73
+    ],
+    "halves": [
+     5.43,
+     10.33
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2916,
+    "lift_pct": 12.32,
+    "ci": [
+     6.9,
+     18.15
+    ],
+    "halves": [
+     null,
+     12.32
+    ],
+    "pass": false
+   },
+   "cp_calib_pp": 2.55,
+   "curv": {
+    "n": 38737,
+    "days": 1435,
+    "lift_pct": -0.42,
+    "ci": [
+     -0.62,
+     -0.21
+    ],
+    "halves": [
+     -0.23,
+     -0.65
+    ],
+    "pass": false
+   }
+  }
+ }
+}

@@ -1,0 +1,209 @@
+{
+ "instrument": "PLATINUM",
+ "mode": "touch",
+ "lines": "qlike",
+ "keep": [
+  "rv30",
+  "rvday",
+  "rel"
+ ],
+ "slim_control": [
+  "lsig",
+  "rng",
+  "side_f",
+  "is_open",
+  "is_proj",
+  "is75",
+  "is90",
+  "rv30",
+  "rvday",
+  "rel_b30",
+  "rel_a60",
+  "hr_3",
+  "hr_4",
+  "hr_5",
+  "hr_6",
+  "hr_7",
+  "hr_8",
+  "hr_9",
+  "hr_10",
+  "hr_11",
+  "hr_12",
+  "hr_13",
+  "hr_14",
+  "hr_15",
+  "hr_16",
+  "hr_17",
+  "hr_18",
+  "hr_19"
+ ],
+ "rows": 28112,
+ "from": "2019-01-03",
+ "to": "2026-12-01",
+ "share_yes": 31.5,
+ "gap_over_slim": {
+  "n": 21635,
+  "lift_pct": 0.59,
+  "ci": [
+   0.2,
+   0.96
+  ],
+  "halves": [
+   0.55,
+   0.65
+  ],
+  "pass": true
+ },
+ "gap_over_slim_after_join": {
+  "n": 1287,
+  "lift_pct": 0.53,
+  "ci": [
+   -1.0,
+   2.09
+  ],
+  "halves": [
+   null,
+   0.53
+  ],
+  "pass": false
+ },
+ "gap_rule": "out: cross-market rule (BE1_GAP=off)",
+ "final_over_old_control": {
+  "n": 21635,
+  "lift_pct": 23.67,
+  "ci": [
+   21.66,
+   25.53
+  ],
+  "halves": [
+   23.67,
+   23.66
+  ],
+  "pass": true
+ },
+ "final_over_old_after_join": {
+  "n": 1287,
+  "lift_pct": 15.43,
+  "ci": [
+   7.8,
+   22.69
+  ],
+  "halves": [
+   null,
+   15.43
+  ],
+  "pass": false
+ },
+ "calibration_oos": {
+  "deciles_forecast_happened_n": [
+   [
+    3.3,
+    4.5,
+    2164
+   ],
+   [
+    7.5,
+    7.4,
+    2163
+   ],
+   [
+    11.4,
+    10.2,
+    2164
+   ],
+   [
+    15.6,
+    12.2,
+    2163
+   ],
+   [
+    20.7,
+    15.1,
+    2163
+   ],
+   [
+    27.0,
+    21.6,
+    2164
+   ],
+   [
+    34.8,
+    27.5,
+    2163
+   ],
+   [
+    45.3,
+    38.5,
+    2164
+   ],
+   [
+    61.1,
+    54.6,
+    2163
+   ],
+   [
+    85.9,
+    83.4,
+    2164
+   ]
+  ],
+  "mean_abs_gap_pp": 4.0
+ },
+ "calibration_oos_after_join": {
+  "deciles_forecast_happened_n": [
+   [
+    2.3,
+    5.4,
+    129
+   ],
+   [
+    5.0,
+    14.0,
+    129
+   ],
+   [
+    7.2,
+    7.0,
+    128
+   ],
+   [
+    9.5,
+    10.1,
+    129
+   ],
+   [
+    12.6,
+    12.5,
+    128
+   ],
+   [
+    17.1,
+    15.5,
+    129
+   ],
+   [
+    22.7,
+    20.2,
+    129
+   ],
+   [
+    30.4,
+    32.0,
+    128
+   ],
+   [
+    45.2,
+    35.7,
+    129
+   ],
+   [
+    77.4,
+    73.6,
+    129
+   ]
+  ],
+  "mean_abs_gap_pp": 3.21
+ },
+ "gap_in_engine": false,
+ "engine_file": "engine/be1_touch_qlike_PLATINUM.json"
+}

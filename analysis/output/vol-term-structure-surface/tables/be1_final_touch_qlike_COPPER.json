@@ -1,0 +1,209 @@
+{
+ "instrument": "COPPER",
+ "mode": "touch",
+ "lines": "qlike",
+ "keep": [
+  "rv30",
+  "rvday",
+  "rel"
+ ],
+ "slim_control": [
+  "lsig",
+  "rng",
+  "side_f",
+  "is_open",
+  "is_proj",
+  "is75",
+  "is90",
+  "rv30",
+  "rvday",
+  "rel_b30",
+  "rel_a60",
+  "hr_3",
+  "hr_4",
+  "hr_5",
+  "hr_6",
+  "hr_7",
+  "hr_8",
+  "hr_9",
+  "hr_10",
+  "hr_11",
+  "hr_12",
+  "hr_13",
+  "hr_14",
+  "hr_15",
+  "hr_16",
+  "hr_17",
+  "hr_18",
+  "hr_19"
+ ],
+ "rows": 26513,
+ "from": "2019-01-07",
+ "to": "2026-12-01",
+ "share_yes": 31.0,
+ "gap_over_slim": {
+  "n": 20969,
+  "lift_pct": 0.59,
+  "ci": [
+   0.24,
+   0.93
+  ],
+  "halves": [
+   0.47,
+   0.73
+  ],
+  "pass": true
+ },
+ "gap_over_slim_after_join": {
+  "n": 1435,
+  "lift_pct": -0.73,
+  "ci": [
+   -1.89,
+   0.44
+  ],
+  "halves": [
+   null,
+   -0.73
+  ],
+  "pass": false
+ },
+ "gap_rule": "out: cross-market rule (BE1_GAP=off)",
+ "final_over_old_control": {
+  "n": 20969,
+  "lift_pct": 18.41,
+  "ci": [
+   16.75,
+   20.18
+  ],
+  "halves": [
+   17.56,
+   19.32
+  ],
+  "pass": true
+ },
+ "final_over_old_after_join": {
+  "n": 1435,
+  "lift_pct": 20.17,
+  "ci": [
+   13.99,
+   26.41
+  ],
+  "halves": [
+   null,
+   20.17
+  ],
+  "pass": false
+ },
+ "calibration_oos": {
+  "deciles_forecast_happened_n": [
+   [
+    3.3,
+    4.7,
+    2097
+   ],
+   [
+    7.4,
+    8.8,
+    2097
+   ],
+   [
+    11.4,
+    11.6,
+    2097
+   ],
+   [
+    15.8,
+    16.1,
+    2097
+   ],
+   [
+    20.9,
+    19.4,
+    2096
+   ],
+   [
+    27.1,
+    25.9,
+    2097
+   ],
+   [
+    35.1,
+    33.8,
+    2097
+   ],
+   [
+    45.2,
+    42.9,
+    2097
+   ],
+   [
+    60.6,
+    60.8,
+    2097
+   ],
+   [
+    85.9,
+    86.5,
+    2097
+   ]
+  ],
+  "mean_abs_gap_pp": 1.04
+ },
+ "calibration_oos_after_join": {
+  "deciles_forecast_happened_n": [
+   [
+    2.9,
+    4.2,
+    144
+   ],
+   [
+    5.5,
+    8.4,
+    143
+   ],
+   [
+    8.2,
+    7.6,
+    144
+   ],
+   [
+    11.6,
+    11.2,
+    143
+   ],
+   [
+    16.1,
+    23.1,
+    143
+   ],
+   [
+    21.6,
+    31.2,
+    144
+   ],
+   [
+    29.2,
+    26.6,
+    143
+   ],
+   [
+    38.3,
+    45.8,
+    144
+   ],
+   [
+    53.2,
+    47.6,
+    143
+   ],
+   [
+    84.8,
+    83.3,
+    144
+   ]
+  ],
+  "mean_abs_gap_pp": 3.9
+ },
+ "gap_in_engine": false,
+ "engine_file": "engine/be1_touch_qlike_COPPER.json"
+}

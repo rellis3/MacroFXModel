@@ -4700,7 +4700,7 @@
     "curvature extension"
    ],
    "outcome": "20 of 20 pass: touch +21 to +37, checkpoints +14 to +26; curvature 7 of 20",
-   "next": "Live on vol-line-live.html; batch 3 = 6 commodities (M1 fetch + forecast history first)",
+   "next": "Live on vol-line-live.html; batch 3 (commodities) done, see vts-engine-replicate-cmd6",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -4714,6 +4714,35 @@
     ]
    ],
    "verdict": "CONFIRMED 20 of 20"
+  },
+  {
+   "id": "vts-engine-replicate-cmd6",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "Batch 3: the engine on the six commodities",
+   "theory": "Owner 14 Dec: 'silver, copper, oils etc. We have 40 assets'",
+   "why": "Last 6 of the 40; each goes live only after passing on data the engine never saw",
+   "objective": "Same rule as BE8; confirmed >= 4 of 6",
+   "steps": [
+    "fold specs + forecast history",
+    "BE8 touch + cp",
+    "curvature extension"
+   ],
+   "outcome": "6 of 6 pass: touch +13 to +24, checkpoints +8 to +16; platinum and palladium odds run high (flagged on the page); curvature 0 of 6",
+   "next": "Live on vol-line-live.html, 40 of 40; read each market at 500 live touches",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [
+    "vts-engine-replicate-fx20"
+   ],
+   "log": [
+    [
+     "2026-12-15",
+     "CONFIRMED 6 of 6"
+    ]
+   ],
+   "verdict": "CONFIRMED 6 of 6"
   }
  ],
  "cog_questions": {

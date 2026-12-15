@@ -3635,3 +3635,33 @@ Either can make a market fail for data reasons, and will be reported as such, no
 
 **Expectation (a guess).** 30 of 30 passed in §48 and §51, so I expect SILVER and the oils to pass; the thin metals are the open
 part.
+
+### §52 outcome: CONFIRMED 6 of 6 (2026-12-15; tables `be8_<touch|cp>_<I>.json`, `be8_cmd6_summary.json`, `c1_curv_confirm_<I>.json`)
+
+Frozen engine over the old control, out of sample (% log-loss lift [95% range], halves); checkpoints after the July join; calibration
+gap (pp, touch / cp); curvature add at the next 1 h:
+
+| market | touch | checkpoints | cp after July | calib | curvature 1 h |
+|---|---|---|---|---|---|
+| SILVER | +22.9 [21.1, 24.8] 20.5 / 25.2 | +15.5 [14.3, 16.8] 16.6 / 14.3 | +9.4 [3.5, 15.3] | 1.41 / 0.62 | -0.2 [-0.5, 0.1] |
+| COPPER | +18.4 [16.7, 20.1] 17.6 / 19.3 | +13.5 [12.2, 14.9] 13.6 / 13.4 | +12.8 [7.0, 19.1] | 1.04 / 0.86 | +0.0 [-0.3, 0.3] |
+| WTI | +17.5 [15.7, 19.4] 16.4 / 18.6 | +10.2 [8.8, 11.5] 10.8 / 9.6 | +5.0 [-2.6, 13.2] | 1.88 / 1.47 | +0.0 [-0.2, 0.3] |
+| BRENT | +20.5 [18.6, 22.5] 21.2 / 19.8 | +11.0 [9.6, 12.4] 11.8 / 10.1 | +3.2 [-3.1, 10.1] | 1.98 / 1.34 | +0.1 [-0.2, 0.3] |
+| PLATINUM | +23.7 [21.7, 25.7] 23.7 / 23.7 | +16.4 [14.8, 17.9] 16.7 / 16.0 | +8.7 [2.8, 14.3] | 4.0 / 2.74 | -0.2 [-0.5, 0.0] |
+| PALLADIUM | +13.1 [11.8, 14.3] 9.1 / 16.8 | +7.8 [6.9, 8.7] 5.4 / 10.3 | +12.3 [6.9, 18.1] | 3.53 / 2.55 | -0.4 [-0.6, -0.2] |
+
+All six pass both sets with both halves positive. **Verdict: the engine carries to the commodities; all six are eligible for the
+live page, which makes 40 of 40.** The lifts are smaller than on FX, PALLADIUM least.
+**Flagged (> 3 pp): PLATINUM touch 4.0 and PALLADIUM touch 3.5** (checkpoints 2.7 and 2.6). The middle of the range runs too high:
+PLATINUM touches said 20.7 / 27.0 / 34.8 happened 15.1 / 21.6 / 27.5; PALLADIUM said 24.1 / 30.4 / 43.2 happened 19.2 / 25.1 / 37.3.
+The ranking holds, the level overstates by about 4-7 points there. The live page says so on both markets.
+WTI and BRENT checkpoints after the July join are not distinguishable from no gain yet (ranges include 0; ~2,900 checkpoints).
+Curvature: 0 of 6, PALLADIUM clearly negative. It stays off the engine.
+
+**Corrections to the §52 brief and run.** (1) "They had no local M1" was wrong: the ladder-v2 commodity store
+(`analysis/output/ladder-v2-data/m1_commod`) held all six from 2015-12-30 to 2026-11-20. The new download matches it bar for bar (0
+difference on 3.0m+ bars a market); the store was topped up to 2026-12-15 and PALLADIUM is that store plus a short fetch (the
+11-year pull kept dropping). (2) A first full run (five markets) had touch lines ending 2026-08-21: `ladder.py` LOCK defaults to the
+lockbox since the 2026-12-12 audit, and a rebuild with LADDER_LOCK=2026-12-03 reused the cached `qlike_build` rows. Seen, not
+banked: it passed 5 of 5 with touch +17.9 to +23.9, so the rerun was for the registered window, not for a better number. The
+table above is the registered window (to 2026-12-01), lines rebuilt from scratch. No spec change.

@@ -55,7 +55,10 @@ REPL = {"USDJPY": ("usdjpy", ("USD",)), "AUDUSD": ("audusd", ("USD",)), "USDCAD"
         # currencies that calendar_events.csv holds (USD / EUR / GBP); pairs with none get USD (BE8 uses US majors anyway).
         **{k: (k.lower(), tuple(c for c in ("USD", "EUR", "GBP") if c in k) or ("USD",)) for k in (
             "AUDCAD", "AUDCHF", "AUDJPY", "AUDNZD", "CADCHF", "CADJPY", "CHFJPY", "EURAUD", "EURCAD", "EURCHF",
-            "EURJPY", "EURNZD", "GBPAUD", "GBPCAD", "GBPCHF", "GBPNZD", "NZDCAD", "NZDJPY", "NZDUSD", "USDCHF")}}
+            "EURJPY", "EURNZD", "GBPAUD", "GBPCAD", "GBPCHF", "GBPNZD", "NZDCAD", "NZDJPY", "NZDUSD", "USDCHF")},
+        # book section 52 (batch 3): the six commodities, OANDA M1 fetched 2026-12-15 (file key "oil" = Brent, as the ladder)
+        "SILVER": ("silver", ("USD",)), "COPPER": ("copper", ("USD",)), "WTI": ("wti", ("USD",)), "BRENT": ("oil", ("USD",)),
+        "PLATINUM": ("platinum", ("USD",)), "PALLADIUM": ("palladium", ("USD",))}
 FUT_CFD = {"NQ_F": "NQ", "GOLD_F": "GOLD", "EURUSD_F": "EURUSD"}
 MAIN = Path(os.environ.get("MFX_MAIN", r"c:/Users/relli/OneDrive/Documents/Programming/Trading/v2 trading model/MacroFXModel"))
 WINDOW_START = pd.Timestamp("2016-10-03")   # first Monday of 2016-10; earlier 2016 data is warm-up only

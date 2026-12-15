@@ -28,6 +28,10 @@ const r6 = x => (x == null || !Number.isFinite(x)) ? '' : Math.round(x * 1e6) / 
 
 // Walk-forward fold specs per instrument, converted to buildLadder's params shape.
 const REPORT = JSON.parse(fs.readFileSync('forge/out_vol_lon/vol_report.json', 'utf8'));
+// Vol term structure book section 52: the six commodities' fold specs, made by the same forge.run_vol walk-forward later
+// (pre-HAR grid, end 2026-08-21) and kept in their own file so the stored report is never rewritten.
+const CMD_REPORT = 'forge/out_vol_lon/vol_report_commodities.json';
+if (fs.existsSync(CMD_REPORT)) Object.assign(REPORT, JSON.parse(fs.readFileSync(CMD_REPORT, 'utf8')));
 function foldSpecs(key) {
   const rep = REPORT[key];
   if (!rep) return null;
