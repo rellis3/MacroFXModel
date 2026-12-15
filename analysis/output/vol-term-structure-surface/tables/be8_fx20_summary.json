@@ -1,0 +1,1107 @@
+{
+ "markets_pass": 20,
+ "of": 20,
+ "verdict": "confirmed",
+ "markets": {
+  "AUDCAD": {
+   "touch": {
+    "n": 20853,
+    "lift_pct": 22.16,
+    "ci": [
+     20.43,
+     23.86
+    ],
+    "halves": [
+     22.29,
+     22.02
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43119,
+    "lift_pct": 14.33,
+    "ci": [
+     12.77,
+     15.8
+    ],
+    "halves": [
+     14.75,
+     13.93
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2914,
+    "lift_pct": 11.47,
+    "ci": [
+     5.43,
+     17.68
+    ],
+    "halves": [
+     null,
+     11.47
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40205,
+    "days": 1492,
+    "lift_pct": 0.31,
+    "ci": [
+     0.02,
+     0.61
+    ],
+    "halves": [
+     0.2,
+     0.42
+    ],
+    "pass": true
+   }
+  },
+  "AUDCHF": {
+   "touch": {
+    "n": 21592,
+    "lift_pct": 25.76,
+    "ci": [
+     23.76,
+     27.49
+    ],
+    "halves": [
+     23.53,
+     28.08
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43095,
+    "lift_pct": 20.23,
+    "ci": [
+     18.46,
+     21.99
+    ],
+    "halves": [
+     20.45,
+     20.0
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2909,
+    "lift_pct": 28.71,
+    "ci": [
+     22.2,
+     35.43
+    ],
+    "halves": [
+     null,
+     28.71
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40186,
+    "days": 1492,
+    "lift_pct": 0.32,
+    "ci": [
+     0.0,
+     0.65
+    ],
+    "halves": [
+     0.53,
+     0.09
+    ],
+    "pass": false
+   }
+  },
+  "AUDJPY": {
+   "touch": {
+    "n": 19985,
+    "lift_pct": 26.92,
+    "ci": [
+     24.72,
+     29.15
+    ],
+    "halves": [
+     25.4,
+     28.36
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43194,
+    "lift_pct": 19.65,
+    "ci": [
+     17.83,
+     21.5
+    ],
+    "halves": [
+     18.96,
+     20.28
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2915,
+    "lift_pct": 15.05,
+    "ci": [
+     6.93,
+     22.33
+    ],
+    "halves": [
+     null,
+     15.05
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40279,
+    "days": 1492,
+    "lift_pct": 0.41,
+    "ci": [
+     0.02,
+     0.78
+    ],
+    "halves": [
+     0.58,
+     0.22
+    ],
+    "pass": true
+   }
+  },
+  "AUDNZD": {
+   "touch": {
+    "n": 19599,
+    "lift_pct": 22.98,
+    "ci": [
+     20.65,
+     25.44
+    ],
+    "halves": [
+     20.38,
+     26.04
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43104,
+    "lift_pct": 16.9,
+    "ci": [
+     15.13,
+     18.62
+    ],
+    "halves": [
+     15.31,
+     18.68
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2909,
+    "lift_pct": 18.01,
+    "ci": [
+     9.89,
+     26.2
+    ],
+    "halves": [
+     null,
+     18.01
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40195,
+    "days": 1492,
+    "lift_pct": 0.75,
+    "ci": [
+     0.24,
+     1.34
+    ],
+    "halves": [
+     1.12,
+     0.29
+    ],
+    "pass": true
+   }
+  },
+  "CADCHF": {
+   "touch": {
+    "n": 21242,
+    "lift_pct": 23.17,
+    "ci": [
+     21.25,
+     25.03
+    ],
+    "halves": [
+     21.69,
+     24.64
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43046,
+    "lift_pct": 15.78,
+    "ci": [
+     14.1,
+     17.48
+    ],
+    "halves": [
+     15.23,
+     16.29
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2900,
+    "lift_pct": 16.12,
+    "ci": [
+     10.37,
+     21.88
+    ],
+    "halves": [
+     null,
+     16.12
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40146,
+    "days": 1492,
+    "lift_pct": 0.13,
+    "ci": [
+     -0.36,
+     0.76
+    ],
+    "halves": [
+     0.1,
+     0.17
+    ],
+    "pass": false
+   }
+  },
+  "CADJPY": {
+   "touch": {
+    "n": 18841,
+    "lift_pct": 30.07,
+    "ci": [
+     26.71,
+     33.23
+    ],
+    "halves": [
+     27.29,
+     32.4
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43192,
+    "lift_pct": 17.24,
+    "ci": [
+     15.3,
+     19.46
+    ],
+    "halves": [
+     16.15,
+     18.16
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2916,
+    "lift_pct": 13.1,
+    "ci": [
+     5.55,
+     20.59
+    ],
+    "halves": [
+     null,
+     13.1
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40276,
+    "days": 1492,
+    "lift_pct": 0.29,
+    "ci": [
+     -0.27,
+     0.95
+    ],
+    "halves": [
+     0.13,
+     0.46
+    ],
+    "pass": false
+   }
+  },
+  "CHFJPY": {
+   "touch": {
+    "n": 21772,
+    "lift_pct": 28.52,
+    "ci": [
+     25.69,
+     31.57
+    ],
+    "halves": [
+     25.05,
+     31.75
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43197,
+    "lift_pct": 16.1,
+    "ci": [
+     14.25,
+     18.06
+    ],
+    "halves": [
+     15.62,
+     16.57
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2916,
+    "lift_pct": 8.2,
+    "ci": [
+     1.13,
+     14.78
+    ],
+    "halves": [
+     null,
+     8.2
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40281,
+    "days": 1492,
+    "lift_pct": 0.36,
+    "ci": [
+     -0.19,
+     1.07
+    ],
+    "halves": [
+     0.54,
+     0.14
+    ],
+    "pass": false
+   }
+  },
+  "EURAUD": {
+   "touch": {
+    "n": 21019,
+    "lift_pct": 23.9,
+    "ci": [
+     22.13,
+     25.69
+    ],
+    "halves": [
+     22.41,
+     25.35
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43160,
+    "lift_pct": 18.3,
+    "ci": [
+     16.6,
+     19.99
+    ],
+    "halves": [
+     17.72,
+     18.83
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2914,
+    "lift_pct": 27.8,
+    "ci": [
+     20.03,
+     35.4
+    ],
+    "halves": [
+     null,
+     27.8
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40246,
+    "days": 1492,
+    "lift_pct": 0.31,
+    "ci": [
+     -0.03,
+     0.68
+    ],
+    "halves": [
+     0.63,
+     -0.01
+    ],
+    "pass": false
+   }
+  },
+  "EURCAD": {
+   "touch": {
+    "n": 21748,
+    "lift_pct": 25.5,
+    "ci": [
+     23.33,
+     27.85
+    ],
+    "halves": [
+     28.08,
+     22.86
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43121,
+    "lift_pct": 17.13,
+    "ci": [
+     15.36,
+     19.01
+    ],
+    "halves": [
+     20.72,
+     13.67
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2910,
+    "lift_pct": 15.83,
+    "ci": [
+     9.73,
+     22.58
+    ],
+    "halves": [
+     null,
+     15.83
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40211,
+    "days": 1492,
+    "lift_pct": -0.41,
+    "ci": [
+     -0.79,
+     -0.02
+    ],
+    "halves": [
+     -0.7,
+     -0.12
+    ],
+    "pass": false
+   }
+  },
+  "EURCHF": {
+   "touch": {
+    "n": 24063,
+    "lift_pct": 21.19,
+    "ci": [
+     19.29,
+     23.15
+    ],
+    "halves": [
+     17.54,
+     24.64
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43058,
+    "lift_pct": 14.26,
+    "ci": [
+     12.7,
+     15.76
+    ],
+    "halves": [
+     12.68,
+     15.8
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2900,
+    "lift_pct": 17.67,
+    "ci": [
+     11.85,
+     23.77
+    ],
+    "halves": [
+     null,
+     17.67
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40158,
+    "days": 1492,
+    "lift_pct": 0.12,
+    "ci": [
+     -0.14,
+     0.37
+    ],
+    "halves": [
+     0.11,
+     0.13
+    ],
+    "pass": false
+   }
+  },
+  "EURJPY": {
+   "touch": {
+    "n": 19739,
+    "lift_pct": 25.55,
+    "ci": [
+     22.7,
+     28.36
+    ],
+    "halves": [
+     24.23,
+     26.73
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43167,
+    "lift_pct": 16.07,
+    "ci": [
+     14.17,
+     17.83
+    ],
+    "halves": [
+     16.37,
+     15.8
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2916,
+    "lift_pct": 6.55,
+    "ci": [
+     -0.69,
+     13.78
+    ],
+    "halves": [
+     null,
+     6.55
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40251,
+    "days": 1491,
+    "lift_pct": 0.37,
+    "ci": [
+     0.04,
+     0.66
+    ],
+    "halves": [
+     0.47,
+     0.25
+    ],
+    "pass": true
+   }
+  },
+  "EURNZD": {
+   "touch": {
+    "n": 20802,
+    "lift_pct": 26.74,
+    "ci": [
+     24.81,
+     28.64
+    ],
+    "halves": [
+     26.05,
+     27.51
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43153,
+    "lift_pct": 20.57,
+    "ci": [
+     18.76,
+     22.51
+    ],
+    "halves": [
+     20.6,
+     20.53
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2913,
+    "lift_pct": 20.35,
+    "ci": [
+     14.25,
+     26.51
+    ],
+    "halves": [
+     null,
+     20.35
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40240,
+    "days": 1492,
+    "lift_pct": 0.07,
+    "ci": [
+     -0.16,
+     0.29
+    ],
+    "halves": [
+     0.04,
+     0.11
+    ],
+    "pass": false
+   }
+  },
+  "GBPAUD": {
+   "touch": {
+    "n": 18819,
+    "lift_pct": 36.52,
+    "ci": [
+     33.67,
+     39.61
+    ],
+    "halves": [
+     39.91,
+     33.35
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43166,
+    "lift_pct": 25.57,
+    "ci": [
+     23.0,
+     28.17
+    ],
+    "halves": [
+     27.66,
+     23.83
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2910,
+    "lift_pct": 24.46,
+    "ci": [
+     16.46,
+     32.58
+    ],
+    "halves": [
+     null,
+     24.46
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40256,
+    "days": 1492,
+    "lift_pct": -1.07,
+    "ci": [
+     -1.68,
+     -0.5
+    ],
+    "halves": [
+     -2.38,
+     0.12
+    ],
+    "pass": false
+   }
+  },
+  "GBPCAD": {
+   "touch": {
+    "n": 21833,
+    "lift_pct": 36.58,
+    "ci": [
+     31.35,
+     42.22
+    ],
+    "halves": [
+     45.37,
+     25.61
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43145,
+    "lift_pct": 20.35,
+    "ci": [
+     18.57,
+     22.12
+    ],
+    "halves": [
+     21.58,
+     19.16
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2911,
+    "lift_pct": 12.45,
+    "ci": [
+     8.57,
+     16.48
+    ],
+    "halves": [
+     null,
+     12.45
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40234,
+    "days": 1492,
+    "lift_pct": -0.35,
+    "ci": [
+     -0.66,
+     -0.02
+    ],
+    "halves": [
+     -0.73,
+     0.08
+    ],
+    "pass": false
+   }
+  },
+  "GBPCHF": {
+   "touch": {
+    "n": 22792,
+    "lift_pct": 25.21,
+    "ci": [
+     23.27,
+     27.22
+    ],
+    "halves": [
+     23.51,
+     26.98
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43113,
+    "lift_pct": 18.87,
+    "ci": [
+     17.29,
+     20.59
+    ],
+    "halves": [
+     17.69,
+     20.04
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2903,
+    "lift_pct": 30.53,
+    "ci": [
+     23.9,
+     37.0
+    ],
+    "halves": [
+     null,
+     30.53
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40210,
+    "days": 1492,
+    "lift_pct": 0.44,
+    "ci": [
+     0.02,
+     0.97
+    ],
+    "halves": [
+     0.41,
+     0.47
+    ],
+    "pass": true
+   }
+  },
+  "GBPNZD": {
+   "touch": {
+    "n": 21880,
+    "lift_pct": 29.19,
+    "ci": [
+     27.43,
+     30.95
+    ],
+    "halves": [
+     29.2,
+     29.17
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43160,
+    "lift_pct": 22.05,
+    "ci": [
+     20.33,
+     23.56
+    ],
+    "halves": [
+     23.0,
+     21.09
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2912,
+    "lift_pct": 15.63,
+    "ci": [
+     9.17,
+     22.25
+    ],
+    "halves": [
+     null,
+     15.63
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40248,
+    "days": 1492,
+    "lift_pct": -0.1,
+    "ci": [
+     -0.43,
+     0.2
+    ],
+    "halves": [
+     -0.3,
+     0.13
+    ],
+    "pass": false
+   }
+  },
+  "NZDCAD": {
+   "touch": {
+    "n": 19605,
+    "lift_pct": 22.84,
+    "ci": [
+     20.64,
+     24.85
+    ],
+    "halves": [
+     21.43,
+     24.27
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43125,
+    "lift_pct": 13.95,
+    "ci": [
+     12.35,
+     15.47
+    ],
+    "halves": [
+     13.13,
+     14.76
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2911,
+    "lift_pct": 9.73,
+    "ci": [
+     2.76,
+     16.09
+    ],
+    "halves": [
+     null,
+     9.73
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40214,
+    "days": 1492,
+    "lift_pct": 0.56,
+    "ci": [
+     0.2,
+     0.96
+    ],
+    "halves": [
+     0.64,
+     0.48
+    ],
+    "pass": true
+   }
+  },
+  "NZDJPY": {
+   "touch": {
+    "n": 19872,
+    "lift_pct": 27.99,
+    "ci": [
+     25.81,
+     30.35
+    ],
+    "halves": [
+     27.54,
+     28.46
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43195,
+    "lift_pct": 18.88,
+    "ci": [
+     17.05,
+     20.87
+    ],
+    "halves": [
+     18.35,
+     19.42
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2916,
+    "lift_pct": 13.91,
+    "ci": [
+     5.41,
+     21.88
+    ],
+    "halves": [
+     null,
+     13.91
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40279,
+    "days": 1492,
+    "lift_pct": 0.51,
+    "ci": [
+     0.17,
+     0.85
+    ],
+    "halves": [
+     0.53,
+     0.49
+    ],
+    "pass": true
+   }
+  },
+  "NZDUSD": {
+   "touch": {
+    "n": 19447,
+    "lift_pct": 25.67,
+    "ci": [
+     23.49,
+     27.77
+    ],
+    "halves": [
+     25.01,
+     26.36
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43102,
+    "lift_pct": 14.93,
+    "ci": [
+     13.53,
+     16.24
+    ],
+    "halves": [
+     15.17,
+     14.69
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2907,
+    "lift_pct": 6.04,
+    "ci": [
+     -2.39,
+     13.81
+    ],
+    "halves": [
+     null,
+     6.04
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40195,
+    "days": 1492,
+    "lift_pct": 0.2,
+    "ci": [
+     -0.12,
+     0.53
+    ],
+    "halves": [
+     0.58,
+     -0.23
+    ],
+    "pass": false
+   }
+  },
+  "USDCHF": {
+   "touch": {
+    "n": 21568,
+    "lift_pct": 23.61,
+    "ci": [
+     21.69,
+     25.55
+    ],
+    "halves": [
+     23.21,
+     24.03
+    ],
+    "pass": true
+   },
+   "cp": {
+    "n": 43089,
+    "lift_pct": 14.55,
+    "ci": [
+     13.12,
+     15.83
+    ],
+    "halves": [
+     15.3,
+     13.77
+    ],
+    "pass": true
+   },
+   "cp_after_join": {
+    "n": 2910,
+    "lift_pct": 9.43,
+    "ci": [
+     3.1,
+     15.79
+    ],
+    "halves": [
+     null,
+     9.43
+    ],
+    "pass": false
+   },
+   "curv": {
+    "n": 40179,
+    "days": 1492,
+    "lift_pct": -0.02,
+    "ci": [
+     -0.33,
+     0.27
+    ],
+    "halves": [
+     -0.41,
+     0.49
+    ],
+    "pass": false
+   }
+  }
+ }
+}

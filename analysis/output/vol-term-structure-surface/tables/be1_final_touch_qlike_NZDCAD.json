@@ -1,0 +1,209 @@
+{
+ "instrument": "NZDCAD",
+ "mode": "touch",
+ "lines": "qlike",
+ "keep": [
+  "rv30",
+  "rvday",
+  "rel"
+ ],
+ "slim_control": [
+  "lsig",
+  "rng",
+  "side_f",
+  "is_open",
+  "is_proj",
+  "is75",
+  "is90",
+  "rv30",
+  "rvday",
+  "rel_b30",
+  "rel_a60",
+  "hr_3",
+  "hr_4",
+  "hr_5",
+  "hr_6",
+  "hr_7",
+  "hr_8",
+  "hr_9",
+  "hr_10",
+  "hr_11",
+  "hr_12",
+  "hr_13",
+  "hr_14",
+  "hr_15",
+  "hr_16",
+  "hr_17",
+  "hr_18",
+  "hr_19"
+ ],
+ "rows": 25021,
+ "from": "2019-01-04",
+ "to": "2026-12-01",
+ "share_yes": 27.6,
+ "gap_over_slim": {
+  "n": 19605,
+  "lift_pct": 0.56,
+  "ci": [
+   0.16,
+   0.95
+  ],
+  "halves": [
+   0.5,
+   0.61
+  ],
+  "pass": true
+ },
+ "gap_over_slim_after_join": {
+  "n": 1145,
+  "lift_pct": -1.02,
+  "ci": [
+   -2.39,
+   0.4
+  ],
+  "halves": [
+   null,
+   -1.02
+  ],
+  "pass": false
+ },
+ "gap_rule": "out: cross-market rule (BE1_GAP=off)",
+ "final_over_old_control": {
+  "n": 19605,
+  "lift_pct": 22.84,
+  "ci": [
+   20.59,
+   24.91
+  ],
+  "halves": [
+   21.43,
+   24.27
+  ],
+  "pass": true
+ },
+ "final_over_old_after_join": {
+  "n": 1145,
+  "lift_pct": 18.18,
+  "ci": [
+   10.58,
+   26.03
+  ],
+  "halves": [
+   null,
+   18.18
+  ],
+  "pass": false
+ },
+ "calibration_oos": {
+  "deciles_forecast_happened_n": [
+   [
+    3.1,
+    4.1,
+    1961
+   ],
+   [
+    6.1,
+    4.9,
+    1960
+   ],
+   [
+    8.9,
+    7.5,
+    1961
+   ],
+   [
+    12.1,
+    9.9,
+    1960
+   ],
+   [
+    16.2,
+    13.6,
+    1960
+   ],
+   [
+    21.6,
+    19.5,
+    1961
+   ],
+   [
+    28.9,
+    27.5,
+    1960
+   ],
+   [
+    39.7,
+    41.1,
+    1961
+   ],
+   [
+    58.3,
+    58.5,
+    1960
+   ],
+   [
+    88.2,
+    84.0,
+    1961
+   ]
+  ],
+  "mean_abs_gap_pp": 1.77
+ },
+ "calibration_oos_after_join": {
+  "deciles_forecast_happened_n": [
+   [
+    2.5,
+    7.0,
+    115
+   ],
+   [
+    4.7,
+    3.5,
+    114
+   ],
+   [
+    6.6,
+    8.7,
+    115
+   ],
+   [
+    9.4,
+    11.4,
+    114
+   ],
+   [
+    12.7,
+    15.8,
+    114
+   ],
+   [
+    17.2,
+    20.0,
+    115
+   ],
+   [
+    23.6,
+    27.2,
+    114
+   ],
+   [
+    33.1,
+    29.6,
+    115
+   ],
+   [
+    52.0,
+    50.9,
+    114
+   ],
+   [
+    86.4,
+    76.5,
+    115
+   ]
+  ],
+  "mean_abs_gap_pp": 3.39
+ },
+ "gap_in_engine": false,
+ "engine_file": "engine/be1_touch_qlike_NZDCAD.json"
+}

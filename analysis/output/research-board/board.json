@@ -4685,6 +4685,35 @@
     ]
    ],
    "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "vts-engine-replicate-fx20",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "Batch 2: the engine on the other 20 FX",
+   "theory": "Owner 14 Dec: 'them all, we have 40 assets'",
+   "why": "Each market goes live only after passing on data the engine never saw",
+   "objective": "Same rule as BE8; confirmed >= 14 of 20",
+   "steps": [
+    "build A1-A3 for 20 FX",
+    "BE8 touch + cp",
+    "curvature extension"
+   ],
+   "outcome": "20 of 20 pass: touch +21 to +37, checkpoints +14 to +26; curvature 7 of 20",
+   "next": "Live on vol-line-live.html; batch 3 = 6 commodities (M1 fetch + forecast history first)",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [
+    "vts-engine-replicate"
+   ],
+   "log": [
+    [
+     "2026-12-15",
+     "CONFIRMED 20 of 20"
+    ]
+   ],
+   "verdict": "CONFIRMED 20 of 20"
   }
  ],
  "cog_questions": {

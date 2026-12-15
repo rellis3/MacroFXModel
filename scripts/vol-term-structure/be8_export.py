@@ -17,9 +17,13 @@ MK = ["USDJPY", "AUDUSD", "USDCAD", "EURGBP", "GBPJPY", "SPX500", "DE30", "UK100
 TOUCH = ["columns", "mean", "scale", "weight", "coef", "intercept", "C", "old_control", "frozen_through", "target", "releases"]
 CP = ["columns", "mean", "scale", "weight", "coef", "intercept", "C", "old_control", "frozen_through", "target", "gap_in"]
 
+ARGN = [a for a in sys.argv[1:] if not a.startswith("--")]
+if ARGN:
+    MK = ARGN                                  # book section 51: the 20 FX
 P = json.loads(PAR.read_text())
 if "--rename" in sys.argv:
-    P["instruments"]["US30"] = P["instruments"].pop("DOW")
+    if "DOW" in P["instruments"]:
+        P["instruments"]["US30"] = P["instruments"].pop("DOW")
 else:
     for m in MK:
         t = json.loads((ENG / f"be1_touch_qlike_{m}.json").read_text())
@@ -27,6 +31,6 @@ else:
         assert t["mode"] == "touch" and not t["gap_in"] and c["mode"] == "cp" and c["gap_in"], m
         P["instruments"][m] = {**{k: t[k] for k in TOUCH}, "cp": {k: c[k] for k in CP}}
         print(m, len(t["columns"]), len(c["columns"]), t["frozen_through"])
-P["note"] = P["note"].split(" Section 48")[0] + " Section 48 markets (BE8 confirmed 10 of 10) added 2026-12-15 by be8_export.py."
+P["note"] = P["note"].split(" Section 48")[0] + " Section 48 markets (BE8 confirmed 10 of 10) and section 51 FX (20 of 20) added 2026-12-15 by be8_export.py."
 PAR.write_text(json.dumps(P, indent=0))
 print(sorted(P["instruments"]))

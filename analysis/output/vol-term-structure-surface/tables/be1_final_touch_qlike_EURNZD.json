@@ -1,0 +1,209 @@
+{
+ "instrument": "EURNZD",
+ "mode": "touch",
+ "lines": "qlike",
+ "keep": [
+  "rv30",
+  "rvday",
+  "rel"
+ ],
+ "slim_control": [
+  "lsig",
+  "rng",
+  "side_f",
+  "is_open",
+  "is_proj",
+  "is75",
+  "is90",
+  "rv30",
+  "rvday",
+  "rel_b30",
+  "rel_a60",
+  "hr_3",
+  "hr_4",
+  "hr_5",
+  "hr_6",
+  "hr_7",
+  "hr_8",
+  "hr_9",
+  "hr_10",
+  "hr_11",
+  "hr_12",
+  "hr_13",
+  "hr_14",
+  "hr_15",
+  "hr_16",
+  "hr_17",
+  "hr_18",
+  "hr_19"
+ ],
+ "rows": 26192,
+ "from": "2019-01-29",
+ "to": "2026-12-01",
+ "share_yes": 35.0,
+ "gap_over_slim": {
+  "n": 20802,
+  "lift_pct": 0.25,
+  "ci": [
+   -0.06,
+   0.56
+  ],
+  "halves": [
+   0.06,
+   0.47
+  ],
+  "pass": false
+ },
+ "gap_over_slim_after_join": {
+  "n": 1291,
+  "lift_pct": -0.33,
+  "ci": [
+   -1.86,
+   1.19
+  ],
+  "halves": [
+   null,
+   -0.33
+  ],
+  "pass": false
+ },
+ "gap_rule": "out: cross-market rule (BE1_GAP=off)",
+ "final_over_old_control": {
+  "n": 20802,
+  "lift_pct": 26.74,
+  "ci": [
+   24.68,
+   28.83
+  ],
+  "halves": [
+   26.05,
+   27.51
+  ],
+  "pass": true
+ },
+ "final_over_old_after_join": {
+  "n": 1291,
+  "lift_pct": 18.76,
+  "ci": [
+   11.11,
+   26.97
+  ],
+  "halves": [
+   null,
+   18.76
+  ],
+  "pass": false
+ },
+ "calibration_oos": {
+  "deciles_forecast_happened_n": [
+   [
+    3.1,
+    4.2,
+    2081
+   ],
+   [
+    7.0,
+    5.1,
+    2080
+   ],
+   [
+    11.3,
+    8.9,
+    2080
+   ],
+   [
+    16.3,
+    14.1,
+    2080
+   ],
+   [
+    22.6,
+    21.6,
+    2080
+   ],
+   [
+    30.6,
+    28.5,
+    2080
+   ],
+   [
+    41.0,
+    40.1,
+    2080
+   ],
+   [
+    54.6,
+    54.7,
+    2080
+   ],
+   [
+    71.5,
+    72.0,
+    2080
+   ],
+   [
+    92.2,
+    90.2,
+    2081
+   ]
+  ],
+  "mean_abs_gap_pp": 1.42
+ },
+ "calibration_oos_after_join": {
+  "deciles_forecast_happened_n": [
+   [
+    2.3,
+    3.9,
+    129
+   ],
+   [
+    5.7,
+    5.4,
+    129
+   ],
+   [
+    10.4,
+    14.0,
+    129
+   ],
+   [
+    16.3,
+    18.6,
+    129
+   ],
+   [
+    23.9,
+    25.6,
+    129
+   ],
+   [
+    32.5,
+    34.1,
+    129
+   ],
+   [
+    43.8,
+    48.5,
+    130
+   ],
+   [
+    56.7,
+    52.3,
+    128
+   ],
+   [
+    73.6,
+    69.0,
+    129
+   ],
+   [
+    93.0,
+    86.2,
+    130
+   ]
+  ],
+  "mean_abs_gap_pp": 3.16
+ },
+ "gap_in_engine": false,
+ "engine_file": "engine/be1_touch_qlike_EURNZD.json"
+}

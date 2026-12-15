@@ -3574,3 +3574,36 @@ clear on UK100 and US2000. **Verdict: UNDERPOWERED, as guessed.** Read: curvatur
 the next hour or two on some markets, about half the sweep size; it is not a dependable add. It stays off the engine. The
 §49 sweep find is neither confirmed nor dropped; batch 2 (§51, 20 FX) reports it as an extension.
 
+### §51 outcome: CONFIRMED 20 of 20 (2026-12-15; tables `be8_<touch|cp>_<I>.json`, `be8_fx20_summary.json`, `c1_curv_confirm_<I>.json`)
+
+Frozen engine over the old control, % log-loss lift [95% range]; checkpoints after the July join; calibration gap (pp, touch / cp);
+curvature add at the next 1 h (the §50 extension):
+
+| market | touch | checkpoints | cp after July | calib | curvature 1 h |
+|---|---|---|---|---|---|
+| AUDCAD | +22.2 [20.4, 23.9] | +14.3 [12.8, 15.8] | +11.5 [5.4, 17.7] | 1.12 / 1.16 | +0.3 [0.0, 0.6] pass |
+| AUDCHF | +25.8 [23.8, 27.5] | +20.2 [18.5, 22.0] | +28.7 [22.2, 35.4] | 1.63 / 1.93 | +0.3 [0.0, 0.7] |
+| AUDJPY | +26.9 [24.7, 29.1] | +19.6 [17.8, 21.5] | +15.1 [6.9, 22.3] | 1.26 / 1.14 | +0.4 [0.0, 0.8] pass |
+| AUDNZD | +23.0 [20.6, 25.4] | +16.9 [15.1, 18.6] | +18.0 [9.9, 26.2] | 2.25 / 2.6 | +0.8 [0.2, 1.3] pass |
+| CADCHF | +23.2 [21.2, 25.0] | +15.8 [14.1, 17.5] | +16.1 [10.4, 21.9] | 1.51 / 1.08 | +0.1 [-0.4, 0.8] |
+| CADJPY | +30.1 [26.7, 33.2] | +17.2 [15.3, 19.5] | +13.1 [5.5, 20.6] | 0.93 / 1.01 | +0.3 [-0.3, 0.9] |
+| CHFJPY | +28.5 [25.7, 31.6] | +16.1 [14.2, 18.1] | +8.2 [1.1, 14.8] | 0.49 / 0.79 | +0.4 [-0.2, 1.1] |
+| EURAUD | +23.9 [22.1, 25.7] | +18.3 [16.6, 20.0] | +27.8 [20.0, 35.4] | 1.41 / 2.0 | +0.3 [-0.0, 0.7] |
+| EURCAD | +25.5 [23.3, 27.9] | +17.1 [15.4, 19.0] | +15.8 [9.7, 22.6] | 1.22 / 1.16 | -0.4 [-0.8, -0.0] |
+| EURCHF | +21.2 [19.3, 23.1] | +14.3 [12.7, 15.8] | +17.7 [11.8, 23.8] | 0.63 / 1.03 | +0.1 [-0.1, 0.4] |
+| EURJPY | +25.6 [22.7, 28.4] | +16.1 [14.2, 17.8] | +6.5 [-0.7, 13.8] | 1.17 / 1.18 | +0.4 [0.0, 0.7] pass |
+| EURNZD | +26.7 [24.8, 28.6] | +20.6 [18.8, 22.5] | +20.4 [14.2, 26.5] | 1.42 / 1.61 | +0.1 [-0.2, 0.3] |
+| GBPAUD | +36.5 [33.7, 39.6] | +25.6 [23.0, 28.2] | +24.5 [16.5, 32.6] | 1.32 / 0.51 | -1.1 [-1.7, -0.5] |
+| GBPCAD | +36.6 [31.4, 42.2] | +20.4 [18.6, 22.1] | +12.4 [8.6, 16.5] | 2.34 / 2.06 | -0.3 [-0.7, -0.0] |
+| GBPCHF | +25.2 [23.3, 27.2] | +18.9 [17.3, 20.6] | +30.5 [23.9, 37.0] | 1.6 / 2.07 | +0.4 [0.0, 1.0] pass |
+| GBPNZD | +29.2 [27.4, 30.9] | +22.1 [20.3, 23.6] | +15.6 [9.2, 22.2] | 1.26 / 1.73 | -0.1 [-0.4, 0.2] |
+| NZDCAD | +22.8 [20.6, 24.9] | +13.9 [12.3, 15.5] | +9.7 [2.8, 16.1] | 1.77 / 1.31 | +0.6 [0.2, 1.0] pass |
+| NZDJPY | +28.0 [25.8, 30.4] | +18.9 [17.1, 20.9] | +13.9 [5.4, 21.9] | 0.93 / 1.32 | +0.5 [0.2, 0.8] pass |
+| NZDUSD | +25.7 [23.5, 27.8] | +14.9 [13.5, 16.2] | +6.0 [-2.4, 13.8] | 1.47 / 1.14 | +0.2 [-0.1, 0.5] |
+| USDCHF | +23.6 [21.7, 25.6] | +14.6 [13.1, 15.8] | +9.4 [3.1, 15.8] | 0.93 / 0.59 | -0.0 [-0.3, 0.3] |
+
+All 20 pass both sets with both halves positive (touch +21 to +37, checkpoints +14 to +26). Calibration exceeds 2 pp on AUDNZD
+(2.3 / 2.6), GBPCAD (2.3 / 2.1) and EURAUD, GBPCHF (cp 2.0-2.1); none passes the 3 pp flag. **Verdict: the engine generalises
+to the crosses; per §51 all 20 are eligible for the live page.**
+Curvature extension: 7 of 20 pass (AUDCAD, AUDJPY, AUDNZD, EURJPY, GBPCHF, NZDCAD, NZDJPY), 3 are clearly negative (EURCAD,
+GBPAUD, GBPCAD). Across all 30 non-core markets 10 pass: the same small, inconsistent add as §50. It stays off the engine.

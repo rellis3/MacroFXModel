@@ -1,0 +1,209 @@
+{
+ "instrument": "EURAUD",
+ "mode": "touch",
+ "lines": "qlike",
+ "keep": [
+  "rv30",
+  "rvday",
+  "rel"
+ ],
+ "slim_control": [
+  "lsig",
+  "rng",
+  "side_f",
+  "is_open",
+  "is_proj",
+  "is75",
+  "is90",
+  "rv30",
+  "rvday",
+  "rel_b30",
+  "rel_a60",
+  "hr_3",
+  "hr_4",
+  "hr_5",
+  "hr_6",
+  "hr_7",
+  "hr_8",
+  "hr_9",
+  "hr_10",
+  "hr_11",
+  "hr_12",
+  "hr_13",
+  "hr_14",
+  "hr_15",
+  "hr_16",
+  "hr_17",
+  "hr_18",
+  "hr_19"
+ ],
+ "rows": 26729,
+ "from": "2018-12-28",
+ "to": "2026-12-01",
+ "share_yes": 35.9,
+ "gap_over_slim": {
+  "n": 21019,
+  "lift_pct": 0.4,
+  "ci": [
+   0.06,
+   0.75
+  ],
+  "halves": [
+   0.2,
+   0.6
+  ],
+  "pass": true
+ },
+ "gap_over_slim_after_join": {
+  "n": 1239,
+  "lift_pct": 0.33,
+  "ci": [
+   -1.21,
+   2.06
+  ],
+  "halves": [
+   null,
+   0.33
+  ],
+  "pass": false
+ },
+ "gap_rule": "out: cross-market rule (BE1_GAP=off)",
+ "final_over_old_control": {
+  "n": 21019,
+  "lift_pct": 23.9,
+  "ci": [
+   22.16,
+   25.64
+  ],
+  "halves": [
+   22.41,
+   25.35
+  ],
+  "pass": true
+ },
+ "final_over_old_after_join": {
+  "n": 1239,
+  "lift_pct": 33.5,
+  "ci": [
+   27.01,
+   40.32
+  ],
+  "halves": [
+   null,
+   33.5
+  ],
+  "pass": false
+ },
+ "calibration_oos": {
+  "deciles_forecast_happened_n": [
+   [
+    3.8,
+    4.7,
+    2102
+   ],
+   [
+    8.3,
+    8.4,
+    2102
+   ],
+   [
+    12.7,
+    10.9,
+    2102
+   ],
+   [
+    17.8,
+    16.2,
+    2102
+   ],
+   [
+    24.0,
+    21.4,
+    2101
+   ],
+   [
+    31.6,
+    29.8,
+    2102
+   ],
+   [
+    41.0,
+    37.7,
+    2102
+   ],
+   [
+    53.7,
+    52.2,
+    2102
+   ],
+   [
+    70.2,
+    70.1,
+    2102
+   ],
+   [
+    91.5,
+    91.9,
+    2102
+   ]
+  ],
+  "mean_abs_gap_pp": 1.41
+ },
+ "calibration_oos_after_join": {
+  "deciles_forecast_happened_n": [
+   [
+    2.7,
+    2.4,
+    124
+   ],
+   [
+    5.8,
+    5.6,
+    124
+   ],
+   [
+    8.4,
+    5.6,
+    124
+   ],
+   [
+    11.8,
+    7.3,
+    124
+   ],
+   [
+    15.9,
+    13.8,
+    123
+   ],
+   [
+    22.0,
+    12.1,
+    124
+   ],
+   [
+    31.3,
+    29.0,
+    124
+   ],
+   [
+    46.1,
+    36.3,
+    124
+   ],
+   [
+    67.0,
+    64.5,
+    124
+   ],
+   [
+    89.6,
+    88.7,
+    124
+   ]
+  ],
+  "mean_abs_gap_pp": 3.53
+ },
+ "gap_in_engine": false,
+ "engine_file": "engine/be1_touch_qlike_EURAUD.json"
+}

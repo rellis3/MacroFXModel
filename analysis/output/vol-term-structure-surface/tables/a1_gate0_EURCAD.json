@@ -1,0 +1,1189 @@
+{
+ "instrument": "EURCAD",
+ "first_bar_utc": "2016-01-04 00:00:00+00:00",
+ "last_bar_utc": "2026-12-11 21:58:00+00:00",
+ "sessions_kept_total": 2830,
+ "sessions_in_window": 2635,
+ "first_session": "2016-01-04",
+ "last_session": "2026-12-01",
+ "dropped_low_coverage": [],
+ "n_dropped_low_coverage": 0,
+ "duplicates": 0,
+ "spike_reverse_candidates": 94,
+ "spikes": [
+  {
+   "date": "2016-02-05",
+   "london_min": 810,
+   "r": 0.0037118773974195284,
+   "r_next": -0.002602701284715748
+  },
+  {
+   "date": "2016-03-10",
+   "london_min": 853,
+   "r": 0.002077239993809428,
+   "r_next": -0.001920445152719952
+  },
+  {
+   "date": "2016-03-23",
+   "london_min": 870,
+   "r": 0.0014304165899628267,
+   "r_next": -0.0013218772579158245
+  },
+  {
+   "date": "2016-03-25",
+   "london_min": 1246,
+   "r": 0.0006410797351572279,
+   "r_next": -0.0004858332472973026
+  },
+  {
+   "date": "2016-04-06",
+   "london_min": 930,
+   "r": -0.001428848284438728,
+   "r_next": 0.0015822946569004704
+  },
+  {
+   "date": "2016-07-21",
+   "london_min": 820,
+   "r": 0.001179646381704477,
+   "r_next": -0.0009158399308012306
+  },
+  {
+   "date": "2016-09-02",
+   "london_min": 809,
+   "r": -0.002808597104423065,
+   "r_next": 0.0031224510284677746
+  },
+  {
+   "date": "2016-10-26",
+   "london_min": 887,
+   "r": -0.0011778241747301813,
+   "r_next": 0.0010614730817542543
+  },
+  {
+   "date": "2016-11-04",
+   "london_min": 751,
+   "r": -0.0010354682384254143,
+   "r_next": 0.0010489088276611751
+  },
+  {
+   "date": "2016-11-09",
+   "london_min": 143,
+   "r": 0.0038955611810265493,
+   "r_next": -0.003191630874577029
+  },
+  {
+   "date": "2017-01-11",
+   "london_min": 993,
+   "r": 0.001273578459434733,
+   "r_next": -0.0009712265915482599
+  },
+  {
+   "date": "2017-01-31",
+   "london_min": 895,
+   "r": -0.0013782516955103043,
+   "r_next": 0.0013282964767851709
+  },
+  {
+   "date": "2017-03-15",
+   "london_min": 1089,
+   "r": 0.0010355734363291177,
+   "r_next": -0.0009515680599357456
+  },
+  {
+   "date": "2017-03-15",
+   "london_min": 1200,
+   "r": 0.0012904585021870163,
+   "r_next": -0.001255369674817124
+  },
+  {
+   "date": "2017-04-12",
+   "london_min": 986,
+   "r": 0.0013883971912225293,
+   "r_next": -0.0011615883900688126
+  },
+  {
+   "date": "2017-06-08",
+   "london_min": 826,
+   "r": -0.0012291021173311035,
+   "r_next": 0.0011300369620975623
+  },
+  {
+   "date": "2017-07-12",
+   "london_min": 1061,
+   "r": -0.0012272224260398762,
+   "r_next": 0.0009033268554090455
+  },
+  {
+   "date": "2017-09-07",
+   "london_min": 814,
+   "r": -0.0015248721924969947,
+   "r_next": 0.001792515185794111
+  },
+  {
+   "date": "2017-10-26",
+   "london_min": 818,
+   "r": 0.0009900563280274763,
+   "r_next": -0.0009900563280274448
+  },
+  {
+   "date": "2018-01-08",
+   "london_min": 930,
+   "r": 0.0010355935750378988,
+   "r_next": -0.0009817700891469017
+  },
+  {
+   "date": "2018-01-17",
+   "london_min": 904,
+   "r": -0.001515295920183386,
+   "r_next": 0.0014300804725378214
+  },
+  {
+   "date": "2018-03-07",
+   "london_min": 924,
+   "r": 0.0015060524986272525,
+   "r_next": -0.0011511168659022616
+  },
+  {
+   "date": "2018-03-07",
+   "london_min": 1190,
+   "r": -0.0013703581270185666,
+   "r_next": 0.0010341713534243204
+  },
+  {
+   "date": "2018-03-30",
+   "london_min": 1302,
+   "r": -0.0007300189122192015,
+   "r_next": 0.0007174368931826073
+  },
+  {
+   "date": "2018-04-19",
+   "london_min": 815,
+   "r": -0.0012891269394525152,
+   "r_next": 0.0010840039931677503
+  },
+  {
+   "date": "2018-05-04",
+   "london_min": 819,
+   "r": -0.0007794333914130191,
+   "r_next": 0.0005456671565822708
+  },
+  {
+   "date": "2018-06-14",
+   "london_min": 925,
+   "r": -0.00112999215742957,
+   "r_next": 0.0007931105549147552
+  },
+  {
+   "date": "2018-07-06",
+   "london_min": 809,
+   "r": -0.0018473472411244798,
+   "r_next": 0.0018473472411244488
+  },
+  {
+   "date": "2018-09-06",
+   "london_min": 964,
+   "r": 0.0010811163904300442,
+   "r_next": -0.0008465581407228846
+  },
+  {
+   "date": "2018-09-26",
+   "london_min": 1176,
+   "r": -0.0011773556646662506,
+   "r_next": 0.000843912270130542
+  },
+  {
+   "date": "2019-01-24",
+   "london_min": 815,
+   "r": 0.0011152503374892793,
+   "r_next": -0.001108647563663969
+  },
+  {
+   "date": "2019-02-14",
+   "london_min": 816,
+   "r": 0.0008324592991933452,
+   "r_next": -0.0008124721575871475
+  },
+  {
+   "date": "2019-02-18",
+   "london_min": 1262,
+   "r": 0.0006009334680430607,
+   "r_next": -0.000433971277912642
+  },
+  {
+   "date": "2019-02-21",
+   "london_min": 1065,
+   "r": -0.0008566686822566809,
+   "r_next": 0.0008901174137166928
+  },
+  {
+   "date": "2019-03-01",
+   "london_min": 808,
+   "r": -0.0010787990418094026,
+   "r_next": 0.0007725916837836304
+  },
+  {
+   "date": "2019-04-19",
+   "london_min": 35,
+   "r": -0.000545390466525423,
+   "r_next": 0.00047889535721630375
+  },
+  {
+   "date": "2019-04-19",
+   "london_min": 36,
+   "r": 0.00047889535721630375,
+   "r_next": -0.0003791065767186654
+  },
+  {
+   "date": "2019-06-18",
+   "london_min": 543,
+   "r": -0.0009105319930029504,
+   "r_next": 0.000658058750503215
+  },
+  {
+   "date": "2019-06-18",
+   "london_min": 984,
+   "r": 0.0009465973202179263,
+   "r_next": -0.000706530100243729
+  },
+  {
+   "date": "2019-07-31",
+   "london_min": 1143,
+   "r": -0.0011688912245664475,
+   "r_next": 0.0011962173620183756
+  },
+  {
+   "date": "2019-08-21",
+   "london_min": 814,
+   "r": 0.0007465168550499626,
+   "r_next": -0.0007193610212961731
+  },
+  {
+   "date": "2019-11-01",
+   "london_min": 751,
+   "r": -0.0008448938934370576,
+   "r_next": 0.0006201127986242123
+  },
+  {
+   "date": "2019-12-06",
+   "london_min": 812,
+   "r": 0.000716022220459976,
+   "r_next": -0.0007023789111386818
+  },
+  {
+   "date": "2020-01-23",
+   "london_min": 54,
+   "r": -0.0006994781629701923,
+   "r_next": 0.0005212262651439249
+  },
+  {
+   "date": "2020-03-06",
+   "london_min": 927,
+   "r": -0.002201845428795573,
+   "r_next": 0.0016880757312232072
+  },
+  {
+   "date": "2020-04-10",
+   "london_min": 246,
+   "r": 0.0006998427274713761,
+   "r_next": -0.0006605862452398099
+  },
+  {
+   "date": "2020-04-10",
+   "london_min": 823,
+   "r": 0.0009554036652534271,
+   "r_next": -0.000850657347645377
+  },
+  {
+   "date": "2020-04-10",
+   "london_min": 824,
+   "r": -0.000850657347645377,
+   "r_next": 0.0009029818643096688
+  },
+  {
+   "date": "2020-04-15",
+   "london_min": 901,
+   "r": 0.001475051665810434,
+   "r_next": -0.0011354664789098854
+  },
+  {
+   "date": "2020-06-10",
+   "london_min": 1141,
+   "r": -0.0012247237672051976,
+   "r_next": 0.0010536159754601484
+  }
+ ],
+ "top_abs_moves": [
+  {
+   "date": "2017-09-06",
+   "london_time": "15:00",
+   "r_pct": -1.6531554723528505
+  },
+  {
+   "date": "2020-03-09",
+   "london_time": "01:49",
+   "r_pct": 0.8424477471373336
+  },
+  {
+   "date": "2018-05-30",
+   "london_time": "15:00",
+   "r_pct": -0.6889941298087926
+  },
+  {
+   "date": "2018-06-22",
+   "london_time": "13:30",
+   "r_pct": 0.6525970727674032
+  },
+  {
+   "date": "2016-03-10",
+   "london_time": "12:45",
+   "r_pct": -0.6444276060632359
+  },
+  {
+   "date": "2016-01-21",
+   "london_time": "13:33",
+   "r_pct": -0.6235480635143784
+  },
+  {
+   "date": "2017-06-28",
+   "london_time": "13:17",
+   "r_pct": -0.6197392688357258
+  },
+  {
+   "date": "2016-01-15",
+   "london_time": "06:30",
+   "r_pct": 0.6187127280261508
+  },
+  {
+   "date": "2025-04-11",
+   "london_time": "01:32",
+   "r_pct": 0.6147625280959763
+  },
+  {
+   "date": "2016-12-08",
+   "london_time": "12:45",
+   "r_pct": 0.6111522494212313
+  }
+ ],
+ "by_year": {
+  "2016": {
+   "weekday_sessions": 65,
+   "kept": 64,
+   "kept_share": 0.9846153846153847,
+   "missing_minute_share": 0.0009706439393939448,
+   "median_ratio_rv_park": 1.2523492291009788
+  },
+  "2017": {
+   "weekday_sessions": 260,
+   "kept": 258,
+   "kept_share": 0.9923076923076923,
+   "missing_minute_share": 0.0008309842612168605,
+   "median_ratio_rv_park": 1.1445645526965187
+  },
+  "2018": {
+   "weekday_sessions": 261,
+   "kept": 259,
+   "kept_share": 0.9923371647509579,
+   "missing_minute_share": 0.0008804258804259169,
+   "median_ratio_rv_park": 1.2057324533162757
+  },
+  "2019": {
+   "weekday_sessions": 261,
+   "kept": 259,
+   "kept_share": 0.9923371647509579,
+   "missing_minute_share": 0.0017140517140517009,
+   "median_ratio_rv_park": 1.2647851111712265
+  },
+  "2020": {
+   "weekday_sessions": 262,
+   "kept": 260,
+   "kept_share": 0.9923664122137404,
+   "missing_minute_share": 0.0010751748251748294,
+   "median_ratio_rv_park": 1.1579660990069351
+  },
+  "2021": {
+   "weekday_sessions": 261,
+   "kept": 260,
+   "kept_share": 0.9961685823754789,
+   "missing_minute_share": 0.0031905594405594595,
+   "median_ratio_rv_park": 1.1403964527594574
+  },
+  "2022": {
+   "weekday_sessions": 260,
+   "kept": 259,
+   "kept_share": 0.9961538461538462,
+   "missing_minute_share": 0.002755352755352769,
+   "median_ratio_rv_park": 1.1924584108464542
+  },
+  "2023": {
+   "weekday_sessions": 260,
+   "kept": 259,
+   "kept_share": 0.9961538461538462,
+   "missing_minute_share": 0.0036153036153036,
+   "median_ratio_rv_park": 1.109145196935955
+  },
+  "2024": {
+   "weekday_sessions": 262,
+   "kept": 260,
+   "kept_share": 0.9923664122137404,
+   "missing_minute_share": 0.002290209790209774,
+   "median_ratio_rv_park": 1.162304771906209
+  },
+  "2025": {
+   "weekday_sessions": 261,
+   "kept": 259,
+   "kept_share": 0.9923371647509579,
+   "missing_minute_share": 0.0014537264537264338,
+   "median_ratio_rv_park": 1.1845488611671184
+  },
+  "2026": {
+   "weekday_sessions": 239,
+   "kept": 238,
+   "kept_share": 0.99581589958159,
+   "missing_minute_share": 0.001448306595365434,
+   "median_ratio_rv_park": 1.180843778736592
+  }
+ },
+ "median_ratio_rv_park": 1.176549620342486,
+ "missing_by_london_hour": [
+  0.004,
+  0.0007,
+  0.0004,
+  0.0009,
+  0.0017,
+  0.0019,
+  0.0008,
+  0.0006,
+  0.0004,
+  0.0001,
+  0.0001,
+  0.0,
+  0.0,
+  0.0,
+  0.0002,
+  0.0002,
+  0.0004,
+  0.0005,
+  0.0007,
+  0.0011,
+  0.0019,
+  0.0253
+ ],
+ "dst_seams": [
+  {
+   "clock": "UK",
+   "change": "2016-10-30",
+   "session": "2016-10-28",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "UK",
+   "change": "2016-10-30",
+   "session": "2016-10-31",
+   "which": "Mon after",
+   "bars": 1319,
+   "vs_median": 0.9992424242424243
+  },
+  {
+   "clock": "UK",
+   "change": "2017-03-26",
+   "session": "2017-03-24",
+   "which": "Fri before",
+   "bars": 1260,
+   "vs_median": 0.9552691432903715
+  },
+  {
+   "clock": "UK",
+   "change": "2017-03-26",
+   "session": "2017-03-27",
+   "which": "Mon after",
+   "bars": 1320,
+   "vs_median": 1.0007581501137226
+  },
+  {
+   "clock": "UK",
+   "change": "2017-10-29",
+   "session": "2017-10-27",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "UK",
+   "change": "2017-10-29",
+   "session": "2017-10-30",
+   "which": "Mon after",
+   "bars": 1319,
+   "vs_median": 0.9992424242424243
+  },
+  {
+   "clock": "UK",
+   "change": "2018-03-25",
+   "session": "2018-03-23",
+   "which": "Fri before",
+   "bars": 1260,
+   "vs_median": 0.9549071618037135
+  },
+  {
+   "clock": "UK",
+   "change": "2018-03-25",
+   "session": "2018-03-26",
+   "which": "Mon after",
+   "bars": 1320,
+   "vs_median": 1.0007581501137226
+  },
+  {
+   "clock": "UK",
+   "change": "2018-10-28",
+   "session": "2018-10-26",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "UK",
+   "change": "2018-10-28",
+   "session": "2018-10-29",
+   "which": "Mon after",
+   "bars": 1319,
+   "vs_median": 0.9992424242424243
+  },
+  {
+   "clock": "UK",
+   "change": "2019-03-31",
+   "session": "2019-03-29",
+   "which": "Fri before",
+   "bars": 1260,
+   "vs_median": 0.9552691432903715
+  },
+  {
+   "clock": "UK",
+   "change": "2019-03-31",
+   "session": "2019-04-01",
+   "which": "Mon after",
+   "bars": 1320,
+   "vs_median": 1.0007581501137226
+  },
+  {
+   "clock": "UK",
+   "change": "2019-10-27",
+   "session": "2019-10-25",
+   "which": "Fri before",
+   "bars": 1318,
+   "vs_median": 0.9992418498862775
+  },
+  {
+   "clock": "UK",
+   "change": "2019-10-27",
+   "session": "2019-10-28",
+   "which": "Mon after",
+   "bars": 1318,
+   "vs_median": 0.999620781190747
+  },
+  {
+   "clock": "UK",
+   "change": "2020-03-29",
+   "session": "2020-03-27",
+   "which": "Fri before",
+   "bars": 1260,
+   "vs_median": 0.9552691432903715
+  },
+  {
+   "clock": "UK",
+   "change": "2020-03-29",
+   "session": "2020-03-30",
+   "which": "Mon after",
+   "bars": 1320,
+   "vs_median": 1.0007581501137226
+  },
+  {
+   "clock": "UK",
+   "change": "2020-10-25",
+   "session": "2020-10-23",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "UK",
+   "change": "2020-10-25",
+   "session": "2020-10-26",
+   "which": "Mon after",
+   "bars": 1315,
+   "vs_median": 0.9962121212121212
+  },
+  {
+   "clock": "UK",
+   "change": "2021-03-28",
+   "session": "2021-03-26",
+   "which": "Fri before",
+   "bars": 1260,
+   "vs_median": 0.9559939301972686
+  },
+  {
+   "clock": "UK",
+   "change": "2021-03-28",
+   "session": "2021-03-29",
+   "which": "Mon after",
+   "bars": 1320,
+   "vs_median": 1.0015174506828528
+  },
+  {
+   "clock": "UK",
+   "change": "2021-10-31",
+   "session": "2021-10-29",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0030395136778116
+  },
+  {
+   "clock": "UK",
+   "change": "2021-10-31",
+   "session": "2021-11-01",
+   "which": "Mon after",
+   "bars": 1305,
+   "vs_median": 0.9916413373860182
+  },
+  {
+   "clock": "UK",
+   "change": "2022-03-27",
+   "session": "2022-03-25",
+   "which": "Fri before",
+   "bars": 1258,
+   "vs_median": 0.9562903838844545
+  },
+  {
+   "clock": "UK",
+   "change": "2022-03-27",
+   "session": "2022-03-28",
+   "which": "Mon after",
+   "bars": 1319,
+   "vs_median": 1.0041872858774268
+  },
+  {
+   "clock": "UK",
+   "change": "2022-10-30",
+   "session": "2022-10-28",
+   "which": "Fri before",
+   "bars": 1318,
+   "vs_median": 0.9992418498862775
+  },
+  {
+   "clock": "UK",
+   "change": "2022-10-30",
+   "session": "2022-10-31",
+   "which": "Mon after",
+   "bars": 1305,
+   "vs_median": 0.9893858984078847
+  },
+  {
+   "clock": "UK",
+   "change": "2023-03-26",
+   "session": "2023-03-24",
+   "which": "Fri before",
+   "bars": 1259,
+   "vs_median": 0.955960516324981
+  },
+  {
+   "clock": "UK",
+   "change": "2023-03-26",
+   "session": "2023-03-27",
+   "which": "Mon after",
+   "bars": 1319,
+   "vs_median": 1.00342335488779
+  },
+  {
+   "clock": "UK",
+   "change": "2023-10-29",
+   "session": "2023-10-27",
+   "which": "Fri before",
+   "bars": 1318,
+   "vs_median": 1.0007593014426728
+  },
+  {
+   "clock": "UK",
+   "change": "2023-10-29",
+   "session": "2023-10-30",
+   "which": "Mon after",
+   "bars": 1310,
+   "vs_median": 0.9946848899012908
+  },
+  {
+   "clock": "UK",
+   "change": "2024-03-31",
+   "session": "2024-03-29",
+   "which": "Fri before",
+   "bars": 1249,
+   "vs_median": 0.9487276870489936
+  },
+  {
+   "clock": "UK",
+   "change": "2024-03-31",
+   "session": "2024-04-01",
+   "which": "Mon after",
+   "bars": 1320,
+   "vs_median": 1.0026585643752375
+  },
+  {
+   "clock": "UK",
+   "change": "2024-10-27",
+   "session": "2024-10-25",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "UK",
+   "change": "2024-10-27",
+   "session": "2024-10-28",
+   "which": "Mon after",
+   "bars": 1315,
+   "vs_median": 0.9962121212121212
+  },
+  {
+   "clock": "UK",
+   "change": "2025-03-30",
+   "session": "2025-03-28",
+   "which": "Fri before",
+   "bars": 1260,
+   "vs_median": 0.9563567362428842
+  },
+  {
+   "clock": "UK",
+   "change": "2025-03-30",
+   "session": "2025-03-31",
+   "which": "Mon after",
+   "bars": 1320,
+   "vs_median": 1.0018975332068312
+  },
+  {
+   "clock": "UK",
+   "change": "2025-10-26",
+   "session": "2025-10-24",
+   "which": "Fri before",
+   "bars": 1317,
+   "vs_median": 0.9984836997725549
+  },
+  {
+   "clock": "UK",
+   "change": "2025-10-26",
+   "session": "2025-10-27",
+   "which": "Mon after",
+   "bars": 1315,
+   "vs_median": 0.9969673995451099
+  },
+  {
+   "clock": "UK",
+   "change": "2026-03-29",
+   "session": "2026-03-27",
+   "which": "Fri before",
+   "bars": 1260,
+   "vs_median": 0.9570831750854538
+  },
+  {
+   "clock": "UK",
+   "change": "2026-03-29",
+   "session": "2026-03-30",
+   "which": "Mon after",
+   "bars": 1319,
+   "vs_median": 1.001898974553741
+  },
+  {
+   "clock": "UK",
+   "change": "2026-10-25",
+   "session": "2026-10-23",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "UK",
+   "change": "2026-10-25",
+   "session": "2026-10-26",
+   "which": "Mon after",
+   "bars": 1303,
+   "vs_median": 0.9871212121212121
+  },
+  {
+   "clock": "US",
+   "change": "2016-11-06",
+   "session": "2016-11-04",
+   "which": "Fri before",
+   "bars": 1260,
+   "vs_median": 0.9545454545454546
+  },
+  {
+   "clock": "US",
+   "change": "2016-11-06",
+   "session": "2016-11-07",
+   "which": "Mon after",
+   "bars": 1320,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "US",
+   "change": "2017-03-12",
+   "session": "2017-03-10",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0007581501137226
+  },
+  {
+   "clock": "US",
+   "change": "2017-03-12",
+   "session": "2017-03-13",
+   "which": "Mon after",
+   "bars": 1319,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "US",
+   "change": "2017-11-05",
+   "session": "2017-11-03",
+   "which": "Fri before",
+   "bars": 1260,
+   "vs_median": 0.9545454545454546
+  },
+  {
+   "clock": "US",
+   "change": "2017-11-05",
+   "session": "2017-11-06",
+   "which": "Mon after",
+   "bars": 1320,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "US",
+   "change": "2018-03-11",
+   "session": "2018-03-09",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0003789314134142
+  },
+  {
+   "clock": "US",
+   "change": "2018-03-11",
+   "session": "2018-03-12",
+   "which": "Mon after",
+   "bars": 1319,
+   "vs_median": 0.9992424242424243
+  },
+  {
+   "clock": "US",
+   "change": "2018-11-04",
+   "session": "2018-11-02",
+   "which": "Fri before",
+   "bars": 1260,
+   "vs_median": 0.9545454545454546
+  },
+  {
+   "clock": "US",
+   "change": "2018-11-04",
+   "session": "2018-11-05",
+   "which": "Mon after",
+   "bars": 1320,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "US",
+   "change": "2019-03-10",
+   "session": "2019-03-08",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0007581501137226
+  },
+  {
+   "clock": "US",
+   "change": "2019-03-10",
+   "session": "2019-03-11",
+   "which": "Mon after",
+   "bars": 1318,
+   "vs_median": 0.9992418498862775
+  },
+  {
+   "clock": "US",
+   "change": "2019-11-03",
+   "session": "2019-11-01",
+   "which": "Fri before",
+   "bars": 1260,
+   "vs_median": 0.9552691432903715
+  },
+  {
+   "clock": "US",
+   "change": "2019-11-03",
+   "session": "2019-11-04",
+   "which": "Mon after",
+   "bars": 1317,
+   "vs_median": 0.9984836997725549
+  },
+  {
+   "clock": "US",
+   "change": "2020-03-08",
+   "session": "2020-03-06",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0007581501137226
+  },
+  {
+   "clock": "US",
+   "change": "2020-03-08",
+   "session": "2020-03-09",
+   "which": "Mon after",
+   "bars": 1314,
+   "vs_median": 0.9962092494313874
+  },
+  {
+   "clock": "US",
+   "change": "2020-11-01",
+   "session": "2020-10-30",
+   "which": "Fri before",
+   "bars": 1260,
+   "vs_median": 0.9545454545454546
+  },
+  {
+   "clock": "US",
+   "change": "2020-11-01",
+   "session": "2020-11-02",
+   "which": "Mon after",
+   "bars": 1320,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "US",
+   "change": "2021-03-14",
+   "session": "2021-03-12",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0007581501137226
+  },
+  {
+   "clock": "US",
+   "change": "2021-03-14",
+   "session": "2021-03-15",
+   "which": "Mon after",
+   "bars": 1314,
+   "vs_median": 0.9954545454545455
+  },
+  {
+   "clock": "US",
+   "change": "2021-11-07",
+   "session": "2021-11-05",
+   "which": "Fri before",
+   "bars": 1260,
+   "vs_median": 0.9556313993174061
+  },
+  {
+   "clock": "US",
+   "change": "2021-11-07",
+   "session": "2021-11-08",
+   "which": "Mon after",
+   "bars": 1318,
+   "vs_median": 1.0011393847322445
+  },
+  {
+   "clock": "US",
+   "change": "2022-03-13",
+   "session": "2022-03-11",
+   "which": "Fri before",
+   "bars": 1318,
+   "vs_median": 1.0019004180919802
+  },
+  {
+   "clock": "US",
+   "change": "2022-03-13",
+   "session": "2022-03-14",
+   "which": "Mon after",
+   "bars": 1306,
+   "vs_median": 0.9908952959028832
+  },
+  {
+   "clock": "US",
+   "change": "2022-11-06",
+   "session": "2022-11-04",
+   "which": "Fri before",
+   "bars": 1259,
+   "vs_median": 0.954510993176649
+  },
+  {
+   "clock": "US",
+   "change": "2022-11-06",
+   "session": "2022-11-07",
+   "which": "Mon after",
+   "bars": 1319,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "US",
+   "change": "2023-03-12",
+   "session": "2023-03-10",
+   "which": "Fri before",
+   "bars": 1319,
+   "vs_median": 1.0011385199240987
+  },
+  {
+   "clock": "US",
+   "change": "2023-03-12",
+   "session": "2023-03-13",
+   "which": "Mon after",
+   "bars": 1316,
+   "vs_median": 0.9977255496588324
+  },
+  {
+   "clock": "US",
+   "change": "2023-11-05",
+   "session": "2023-11-03",
+   "which": "Fri before",
+   "bars": 1258,
+   "vs_median": 0.9544764795144158
+  },
+  {
+   "clock": "US",
+   "change": "2023-11-05",
+   "session": "2023-11-06",
+   "which": "Mon after",
+   "bars": 1318,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "US",
+   "change": "2024-03-10",
+   "session": "2024-03-08",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0015174506828528
+  },
+  {
+   "clock": "US",
+   "change": "2024-03-10",
+   "session": "2024-03-11",
+   "which": "Mon after",
+   "bars": 1316,
+   "vs_median": 0.9984825493171472
+  },
+  {
+   "clock": "US",
+   "change": "2024-11-03",
+   "session": "2024-11-01",
+   "which": "Fri before",
+   "bars": 1259,
+   "vs_median": 0.9537878787878787
+  },
+  {
+   "clock": "US",
+   "change": "2024-11-03",
+   "session": "2024-11-04",
+   "which": "Mon after",
+   "bars": 1320,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "US",
+   "change": "2025-03-09",
+   "session": "2025-03-07",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0030395136778116
+  },
+  {
+   "clock": "US",
+   "change": "2025-03-09",
+   "session": "2025-03-10",
+   "which": "Mon after",
+   "bars": 1305,
+   "vs_median": 0.9912647170527915
+  },
+  {
+   "clock": "US",
+   "change": "2025-11-02",
+   "session": "2025-10-31",
+   "which": "Fri before",
+   "bars": 1259,
+   "vs_median": 0.954510993176649
+  },
+  {
+   "clock": "US",
+   "change": "2025-11-02",
+   "session": "2025-11-03",
+   "which": "Mon after",
+   "bars": 1319,
+   "vs_median": 1.0
+  },
+  {
+   "clock": "US",
+   "change": "2026-03-08",
+   "session": "2026-03-06",
+   "which": "Fri before",
+   "bars": 1320,
+   "vs_median": 1.0022779043280183
+  },
+  {
+   "clock": "US",
+   "change": "2026-03-08",
+   "session": "2026-03-09",
+   "which": "Mon after",
+   "bars": 1315,
+   "vs_median": 0.9984813971146546
+  },
+  {
+   "clock": "US",
+   "change": "2026-11-01",
+   "session": "2026-10-30",
+   "which": "Fri before",
+   "bars": 1259,
+   "vs_median": 0.9537878787878787
+  },
+  {
+   "clock": "US",
+   "change": "2026-11-01",
+   "session": "2026-11-02",
+   "which": "Mon after",
+   "bars": 1320,
+   "vs_median": 1.0
+  }
+ ],
+ "clock_check": {
+  "n_mismatch_sessions": 180,
+  "normal_peak_1230_1330": [
+   1.4657715319661087,
+   28.711272165390554
+  ],
+  "mismatch_peak_1230_1330": [
+   29.31071766231858,
+   2.527207360665114
+  ],
+  "normal_peak_1330_1430": [
+   28.711272165390554,
+   3.1329857517302737
+  ],
+  "mismatch_peak_1330_1430": [
+   2.527207360665114,
+   3.972298808676179
+  ]
+ },
+ "median_jump_share": 0.0464665982618917,
+ "long_gap_sessions": [
+  "2022-05-12",
+  "2024-05-20"
+ ],
+ "long_gap_share": 0.0007590132827324478,
+ "gate0": {
+  "G0a_duplicates": true,
+  "G0b_coverage_fail_years": [],
+  "G0e_long_gap_share": 0.0007590132827324478,
+  "G0e_pass": true,
+  "G0c_dst_fail": [
+   {
+    "clock": "UK",
+    "change": "2024-03-31",
+    "session": "2024-03-29",
+    "which": "Fri before",
+    "bars": 1249,
+    "vs_median": 0.9487276870489936
+   }
+  ],
+  "G0d_ratio_fail_years": [],
+  "pass": false,
+  "pass_g0e_for_g0b": false
+ }
+}
