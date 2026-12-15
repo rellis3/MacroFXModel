@@ -1,6 +1,6 @@
 # prop-all-systems — results
 
-Prereg: `forge/PROP_ALL_SYSTEMS_PREREG.md` (committed in `d26d21ff8`, 2026-12-14; amendments A1 pre-results, A2 post-hoc).
+Prereg: `forge/PROP_ALL_SYSTEMS_PREREG.md` (committed in `d26d21ff8`, 2026-12-14; amendments A1 pre-results, A2 post-hoc, A3 pre-results pass 2, A4 post-hoc).
 Run 2026-12-14, seed 20261214, 5,000 paths per cell, block 5; edge CI stationary bootstrap block 10, B = 2,000.
 Branch `main`. Ledger id `prop-all-systems`. Scripts `scripts/prop-all-systems/` (`systems.py` loaders, `propsim.py`
 simulator, `run.py`, `table.py`). Toolkit uploads (C.OG's `Date,Return %,MAE %` at 1% risk per trade, plus each
@@ -140,3 +140,123 @@ Nothing goes live. `noise-area-momentum-NQ` goes to a confirmation prereg (forwa
 real costs, or an out-of-time backtest) before any challenge is bought on it. Pass 2 (the systems needing new adapters
 or a regenerated trade dump) runs under its own amendment. The table tells the owner which challenges would only be a
 bet on FTMO's structure: that is allowed, knowingly, but it says nothing about the system.
+
+---
+
+# Pass 2 (amendment A3, run 2026-12-15)
+
+29 more systems through the same simulator, firms, sizes, twins and gate: the yield-spread book, the honest atlas
+books, G10 carry, the swing book, the Jordan race, the gold band/line systems, value migration, residual/hedge books,
+education backtests and others (A3 table). Loaders `systems2.py`; `run.py --pass2` then `--merge` →
+`results_pass2.json`. Seed 20261214; random streams keyed 1000 + the system's position. Holm runs **jointly over all
+57 systems** (pass 1 + pass 2); the pass-2-only Holm is in results_pass2.json. Every regenerated trade dump reproduced
+its banked headline before use (A4 lists them). Ten systems were not run, with reasons (A3).
+
+## Verdict: CONTEXT — nothing in pass 2 stands as a funded-account edge
+
+**One row clears the gate mechanically and does not stand: `rules-book`** (FTMO 2% funded 76% vs twin 22%, EV +8.3% vs
++0.7%; Goat EV +2.6%). The book is in-sample by construction and two of its three sleeves were later deflated from
+validated (family Holm). A4 demotes it.
+
+**`gold-line-system-jordan` shows FTMO EV +8.3% (twin +1.5%) but does not clear the gate (joint Holm p 0.61), and its
+number does not stand**: the edge sits in same-minute M1 fills the tick check did not confirm (A4).
+
+**The yield-spread book** (`ys-long`, six pairs, 1976-2026): FTMO 2% funded 21% vs 13%, EV +0.82% vs +0.14%; Goat EV
+−0.27%. Joint Holm p 0.21, and the trade file carries the GS2 lookahead found on 2026-10-17. Does not stand.
+
+**Everything else is structure or loss.** Fourteen more rows are EV-positive on FTMO only because the twin is
+(hedge-residual-CARRY, river-stops, value-migration-best, h4-trend-hold, gold-band-fade-A2, residual-pca, oi-gamma,
+cog-yield-dir, swing-book, Jordan race S1, trade-at-lines, g10 carry A0, gold-band-fade-A1); eight of them lose to their
+own twin. On Goat the best honest row is h4-trend-hold at +0.54% (twin +0.18%), not significant.
+
+**The honest atlas books, G10 carry, the swing book and the Jordan race:**
+- Atlas vote / asia fib / monday fib (honest gonogo): **doesn't pay** on either firm; 0% funded at every size.
+- G10 carry A0 (monthly): FTMO EV +0.23% (twin −0.12%), Goat −0.17%; edge CI spans 0. Structure only.
+- Swing book (2023-26 replay, net of costs and financing): FTMO +0.59% vs twin +1.52% (worse than zero edge); Goat −0.31%.
+- Jordan race S1: FTMO +0.46% vs +0.62%; S2 doesn't pay.
+
+## Tables
+
+### FTMO 2-step (fee 0.54%)
+
+| System | Trades | Mean per trade | Edge CI (daily, 1R units) | Holm p | Best risk | Funded (twin) | P(any payout) | Days to funded | EV per challenge (twin) | Gap | Call |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| gold-line-system-jordan | 647 | +0.306 | [+0.015, +0.269] | 0.61 | 0.5% | 58% (26%) | 50% | 116 | +8.34% (+1.48%) | +6.86% | pays from the structure only |
+| rules-book | 311 | +0.334 | [+0.016, +0.034] | 0.00 | 2.0% | 76% (22%) | 73% | 258 | +8.33% (+0.69%) | +7.64% | pays from its edge |
+| gold-band-fade-A2 | 936 | +0.055 | [-0.024, +0.087] | 1.00 | 1.0% | 40% (27%) | 33% | 111 | +3.76% (+1.65%) | +2.11% | pays from the structure only |
+| hedge-residual-CARRY | 2,434 | +0.005 | [-0.036, +0.041] | 1.00 | 1.0% | 36% (34%) | 30% | 145 | +2.36% (+2.13%) | +0.23% | pays from the structure only |
+| river-stops | 891 | +0.013 | [-0.053, +0.085] | 1.00 | 1.0% | 32% (26%) | 27% | 146 | +2.30% (+1.37%) | +0.92% | pays from the structure only |
+| value-migration-best | 1,255 | +0.044 | [-0.038, +0.081] | 1.00 | 0.5% | 34% (27%) | 28% | 204 | +2.09% (+1.29%) | +0.80% | pays from the structure only |
+| h4-trend-hold | 16,719 | +0.010 | [-0.182, +0.319] | 1.00 | 0.25% | 31% (27%) | 22% | 51 | +1.86% (+1.26%) | +0.60% | pays from the structure only |
+| residual-pca-idx6 | 2,540 | -0.008 | [-0.045, +0.027] | 1.00 | 1.0% | 28% (30%) | 22% | 151 | +1.41% (+1.65%) | -0.24% | pays from the structure only |
+| residual-pca-wide10 | 2,108 | -0.013 | [-0.057, +0.027] | 1.00 | 1.0% | 25% (33%) | 21% | 135 | +1.24% (+2.05%) | -0.81% | pays from the structure only |
+| gold-band-fade-A1 | 1,021 | -0.025 | [-0.068, +0.039] | 1.00 | 2.0% | 21% (26%) | 13% | 37 | +1.14% (+1.78%) | -0.63% | pays from the structure only |
+| oi-gamma-bot-backtest | 1,114 | -0.043 | [-0.107, +0.043] | 1.00 | 2.0% | 18% (27%) | 11% | 41 | +1.09% (+2.48%) | -1.38% | pays from the structure only |
+| ys-long-yield-spread | 1,173 | +0.098 | [+0.003, +0.015] | 0.21 | 2.0% | 21% (13%) | 17% | 272 | +0.82% (+0.14%) | +0.68% | pays from the structure only |
+| cog-yield-dir-oos | 1,521 | -0.033 | [-0.060, +0.008] | 1.00 | 2.0% | 20% (31%) | 14% | 60 | +0.75% (+2.22%) | -1.48% | pays from the structure only |
+| swing-book | 1,104 | -0.026 | [-0.109, +0.058] | 1.00 | 1.0% | 17% (26%) | 12% | 93 | +0.59% (+1.52%) | -0.94% | pays from the structure only |
+| jordan-race-S1 | 3,752 | -0.011 | [-0.207, +0.153] | 1.00 | 0.25% | 16% (19%) | 12% | 127 | +0.46% (+0.62%) | -0.17% | pays from the structure only |
+| trade-at-lines-follow-p75 | 3,404 | -0.056 | [-0.146, -0.020] | 1.00 | 1.0% | 15% (28%) | 10% | 47 | +0.27% (+1.76%) | -1.49% | pays from the structure only |
+| g10-carry-A0 | 260 | +0.069 | [-0.002, +0.008] | 1.00 | 2.0% | 18% (12%) | 16% | 456 | +0.23% (-0.12%) | +0.35% | pays from the structure only |
+| hedge-residual-MR | 2,430 | -0.074 | [-0.114, -0.034] | 1.00 | 2.0% | 10% (23%) | 5% | 44 | -0.17% (+1.05%) | -1.22% | doesn't pay |
+| dip-bias-with | 1,574 | -0.048 | [-0.059, -0.003] | 1.00 | 2.0% | 9% (17%) | 5% | 76 | -0.20% (+0.47%) | -0.67% | doesn't pay |
+| hedge-residual-MOM | 2,434 | -0.110 | [-0.150, -0.070] | 1.00 | 2.0% | 8% (25%) | 4% | 34 | -0.26% (+1.36%) | -1.63% | doesn't pay |
+| ladder-per-line | 2,990 | -0.086 | [-0.169, -0.091] | 1.00 | 2.0% | 4% (21%) | 2% | 31 | -0.43% (+0.76%) | -1.19% | doesn't pay |
+| jordan-race-S2 | 8,519 | -0.101 | [-0.749, -0.414] | 1.00 | 0.5% | 1% (12%) | 0% | 31 | -0.52% (-0.02%) | -0.50% | doesn't pay |
+| futures-exhaustion-vwap | 70,260 | -0.076 | [-2.526, -1.406] | 1.00 | 0.1% | 1% (9%) | 0% | 41 | -0.52% (-0.20%) | -0.33% | doesn't pay |
+| value-migration-base | 11,793 | -0.084 | [-0.449, -0.274] | 1.00 | 0.5% | 0% (21%) | 0% | 61 | -0.53% (+0.83%) | -1.36% | doesn't pay |
+| atlas-monday-fib-honest | 650 | -0.271 | [-0.194, -0.076] | 1.00 | 1.0% | 0% (18%) | 0% | 87 | -0.53% (+0.53%) | -1.07% | doesn't pay |
+| jordan-vwap-session-reversion | 55,200 | -0.114 | [-2.702, -1.978] | 1.00 | 0.25% | 0% (8%) | 0% | 12 | -0.54% (-0.36%) | -0.18% | doesn't pay |
+| close-reversal-C2 | 136,543 | -0.252 | [-21.977, -18.003] | 1.00 | 0.1% | 0% (0%) | 0% | — | -0.54% (-0.54%) | +0.00% | doesn't pay |
+| atlas-vote-honest | 27,480 | -0.060 | [-1.850, -1.040] | 1.00 | 0.1% | 0% (5%) | 0% | 79 | -0.54% (-0.36%) | -0.18% | doesn't pay |
+| atlas-asia-fib-honest | 4,100 | -0.414 | [-1.618, -1.221] | 1.00 | 0.1% | 0% (7%) | 0% | — | -0.54% (-0.32%) | -0.22% | doesn't pay |
+
+### Goat 2-Step GOAT (fee 0.458%)
+
+| System | Trades | Mean per trade | Edge CI (daily, 1R units) | Holm p | Best risk | Funded (twin) | P(any payout) | Days to funded | EV per challenge (twin) | Gap | Call |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| gold-line-system-jordan | 647 | +0.306 | [+0.015, +0.269] | 0.61 | 0.25% | 73% (27%) | 67% | 277 | +3.78% (+0.39%) | +3.39% | pays from the structure only |
+| rules-book | 311 | +0.334 | [+0.016, +0.034] | 0.00 | 2.0% | 66% (21%) | 54% | 225 | +2.64% (+0.03%) | +2.60% | pays from its edge |
+| h4-trend-hold | 16,719 | +0.010 | [-0.182, +0.319] | 1.00 | 0.1% | 35% (27%) | 29% | 265 | +0.54% (+0.18%) | +0.36% | pays from the structure only |
+| hedge-residual-CARRY | 2,434 | +0.005 | [-0.036, +0.041] | 1.00 | 0.5% | 27% (25%) | 22% | 356 | +0.22% (+0.09%) | +0.13% | pays from the structure only |
+| gold-band-fade-A2 | 936 | +0.055 | [-0.024, +0.087] | 1.00 | 0.25% | 22% (8%) | 19% | 509 | +0.21% (-0.27%) | +0.48% | pays from the structure only |
+| value-migration-best | 1,255 | +0.044 | [-0.038, +0.081] | 1.00 | 0.25% | 25% (16%) | 20% | 438 | +0.18% (-0.11%) | +0.30% | pays from the structure only |
+| river-stops | 891 | +0.013 | [-0.053, +0.085] | 1.00 | 0.5% | 32% (23%) | 22% | 360 | +0.15% (-0.05%) | +0.20% | pays from the structure only |
+| residual-pca-idx6 | 2,540 | -0.008 | [-0.045, +0.027] | 1.00 | 0.5% | 18% (23%) | 13% | 366 | -0.11% (+0.01%) | -0.12% | doesn't pay |
+| residual-pca-wide10 | 2,108 | -0.013 | [-0.057, +0.027] | 1.00 | 0.5% | 16% (26%) | 12% | 357 | -0.13% (+0.15%) | -0.28% | doesn't pay |
+| g10-carry-A0 | 260 | +0.069 | [-0.002, +0.008] | 1.00 | 2.0% | 17% (10%) | 9% | 404 | -0.17% (-0.31%) | +0.14% | doesn't pay |
+| oi-gamma-bot-backtest | 1,114 | -0.043 | [-0.107, +0.043] | 1.00 | 0.5% | 14% (29%) | 9% | 261 | -0.18% (+0.38%) | -0.56% | doesn't pay |
+| ys-long-yield-spread | 1,173 | +0.098 | [+0.003, +0.015] | 0.21 | 1.0% | 17% (7%) | 8% | 478 | -0.27% (-0.41%) | +0.14% | doesn't pay |
+| gold-band-fade-A1 | 1,021 | -0.025 | [-0.068, +0.039] | 1.00 | 0.5% | 18% (28%) | 10% | 287 | -0.28% (-0.19%) | -0.09% | doesn't pay |
+| jordan-race-S1 | 3,752 | -0.011 | [-0.207, +0.153] | 1.00 | 0.1% | 11% (14%) | 7% | 444 | -0.30% (-0.25%) | -0.05% | doesn't pay |
+| swing-book | 1,104 | -0.026 | [-0.109, +0.058] | 1.00 | 0.5% | 15% (30%) | 7% | 257 | -0.31% (-0.10%) | -0.21% | doesn't pay |
+| hedge-residual-MR | 2,430 | -0.074 | [-0.114, -0.034] | 1.00 | 2.0% | 8% (21%) | 3% | 34 | -0.40% (-0.20%) | -0.20% | doesn't pay |
+| cog-yield-dir-oos | 1,521 | -0.033 | [-0.060, +0.008] | 1.00 | 0.5% | 4% (17%) | 2% | 446 | -0.41% (-0.15%) | -0.26% | doesn't pay |
+| trade-at-lines-follow-p75 | 3,404 | -0.056 | [-0.146, -0.020] | 1.00 | 0.5% | 9% (31%) | 3% | 144 | -0.42% (+0.06%) | -0.48% | doesn't pay |
+| dip-bias-with | 1,574 | -0.048 | [-0.059, -0.003] | 1.00 | 1.0% | 5% (15%) | 2% | 188 | -0.43% (-0.35%) | -0.07% | doesn't pay |
+| hedge-residual-MOM | 2,434 | -0.110 | [-0.150, -0.070] | 1.00 | 2.0% | 7% (21%) | 2% | 29 | -0.43% (-0.29%) | -0.14% | doesn't pay |
+| ladder-per-line | 2,990 | -0.086 | [-0.169, -0.091] | 1.00 | 2.0% | 4% (19%) | 0% | 29 | -0.45% (-0.41%) | -0.05% | doesn't pay |
+| futures-exhaustion-vwap | 70,260 | -0.076 | [-2.526, -1.406] | 1.00 | 0.1% | 1% (5%) | 0% | 31 | -0.46% (-0.45%) | -0.00% | doesn't pay |
+| jordan-race-S2 | 8,519 | -0.101 | [-0.749, -0.414] | 1.00 | 0.5% | 1% (8%) | 0% | 28 | -0.46% (-0.43%) | -0.03% | doesn't pay |
+| atlas-monday-fib-honest | 650 | -0.271 | [-0.194, -0.076] | 1.00 | 1.0% | 0% (10%) | 0% | 69 | -0.46% (-0.42%) | -0.04% | doesn't pay |
+| close-reversal-C2 | 136,543 | -0.252 | [-21.977, -18.003] | 1.00 | 0.1% | 0% (0%) | 0% | — | -0.46% (-0.46%) | +0.00% | doesn't pay |
+| value-migration-base | 11,793 | -0.084 | [-0.449, -0.274] | 1.00 | 0.1% | 0% (2%) | 0% | — | -0.46% (-0.45%) | -0.01% | doesn't pay |
+| jordan-vwap-session-reversion | 55,200 | -0.114 | [-2.702, -1.978] | 1.00 | 0.1% | 0% (30%) | 0% | 75 | -0.46% (-0.46%) | -0.00% | doesn't pay |
+| atlas-vote-honest | 27,480 | -0.060 | [-1.850, -1.040] | 1.00 | 0.1% | 0% (1%) | 0% | — | -0.46% (-0.46%) | +0.00% | doesn't pay |
+| atlas-asia-fib-honest | 4,100 | -0.414 | [-1.618, -1.221] | 1.00 | 0.1% | 0% (7%) | 0% | — | -0.46% (-0.45%) | -0.00% | doesn't pay |
+
+## Deviations and caveats (pass 2)
+
+- A4 (post-hoc, demote only): rules-book, gold-line-system-jordan, ys-long do not stand; favourable picks stay descriptions.
+- futures-exhaustion-vwap, close-reversal-C2, jordan-vwap-session-reversion and atlas-vote trade every touch (tens of
+  trades a day); their daily sums describe the study, not a sizing anyone would use.
+- gold-line-system-jordan has no per-trade file: daily R sums from its equity curve, MAE = min(0, day).
+- MAE stored for: ys-long (close-to-close only), gold-band, close-reversal (proxy), value-migration, education sets,
+  atlas (mid), swing; the rest min(0, R) (optimistic). Same fee and replica caveats as pass 1.
+- Not run (A3): jordan-impulse-range, regime-picks-rule, bias-engine-backtest, residual-fx8, VolRange backtest,
+  jordan-impulse-4h-range-levels, level-context-engine, futures-line-lab, hedge-finder-book, OI bots live forward.
+
+## What pass 2 changes
+
+Nothing. Of 57 systems, noise-area-momentum-NQ remains the only screen pass, and it still needs its confirmation prereg.
+Toolkit files for the pass-2 systems are in `toolkit/`.

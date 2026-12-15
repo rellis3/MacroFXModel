@@ -1,6 +1,7 @@
 """prop-all-systems: every pass-1 system x firm x size, each against its zero-edge twin (forge/PROP_ALL_SYSTEMS_PREREG.md).
 
     python scripts/prop-all-systems/run.py [system-id ...]
+    python scripts/prop-all-systems/run.py --pass2 [system-id ...]   (amendment A3: results_pass2.json; gate Holm joint with pass 1)
 
 Writes analysis/output/prop-all-systems/results.json and toolkit/<id>.csv (+ _ZERO_EDGE) in C.OG's Date,Return %,MAE %
 format at 1% risk per trade. Runs at below-normal priority (CLAUDE.md).
@@ -20,6 +21,7 @@ except Exception:
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from systems import SYSTEMS, EXCLUDED, ROOT  # noqa: E402
+from systems2 import SYSTEMS2  # noqa: E402
 from propsim import FIRMS, simulate  # noqa: E402
 
 SEED = 20261214
@@ -81,7 +83,10 @@ def cells(R, M, scale, sizes, firm, rng_key):
     return out
 
 
-def main(only):
+def main(only, pass2=False, merge=False):
+    global SYSTEMS
+    if pass2:
+        SYSTEMS = SYSTEMS2
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'toolkit').mkdir(exist_ok=True)
     ids = [s for s in SYSTEMS if not only or s in only]
@@ -89,7 +94,16 @@ def main(only):
                                                      for k, f in FIRMS.items()},
            'excluded': EXCLUDED, 'systems': {}}
     pvals = {}
-    for k, sid in enumerate(ids):
+    parts = OUT / 'pass2_parts'
+    if merge:   # A3: systems run in separate processes; Holm and calls computed once over all parts
+        for sid in SYSTEMS:
+            e = json.load(open(parts / f'{sid}.json'))
+            res['systems'][sid] = e
+            pvals[sid] = e['p_one_sided']
+        ids = []
+    for k0, sid in enumerate(ids):
+        # pass 2: random streams keyed by the system's fixed position in SYSTEMS2 (+1000), so a subset run gives the same numbers
+        k = 1000 + list(SYSTEMS).index(sid) if pass2 else k0
         loader, kind, note = SYSTEMS[sid]
         trades = loader()
         g, scale, clean = daily(trades, kind)
@@ -113,12 +127,25 @@ def main(only):
         for fi, firm in enumerate(FIRMS):
             entry['firms'][firm] = cells(R, M, scale, SIZES, firm, (k, fi))
         res['systems'][sid] = entry
+        if pass2:
+            parts.mkdir(exist_ok=True)
+            json.dump(entry, open(parts / f'{sid}.json', 'w'), indent=1, default=float)
         best = {f: max(entry['firms'][f].items(), key=lambda kv: kv[1]['system']['ev']) for f in FIRMS}
         print(f"{sid:28s} n={entry['trades']:6d} meanR={entry['mean_trade']:+.3f} p={p:.3f} | " +
               ' | '.join(f"{f} best {b[0]}%: funded {b[1]['system']['funded']:.0%} vs twin {b[1]['twin']['funded']:.0%}, "
                          f"EV {100 * b[1]['system']['ev']:+.2f}% vs {100 * b[1]['twin']['ev']:+.2f}%" for f, b in best.items()), flush=True)
+    if pass2 and not merge:
+        return
     # Holm across ranked systems, then the gate
     adj = dict(zip(pvals, holm(np.array(list(pvals.values()))))) if pvals else {}
+    if pass2:
+        # A3: the gate's Holm runs jointly over pass 1's ranked systems and pass 2's (pass 1 calls stay as banked)
+        p1 = {('p1:' + k): v['p_one_sided'] for k, v in json.load(open(OUT / 'results.json'))['systems'].items()}
+        allp = {**p1, **pvals}
+        adj_all = dict(zip(allp, holm(np.array(list(allp.values())))))
+        adj_own = adj
+        adj = {k: adj_all[k] for k in pvals}
+        res['holm'] = {'joint_with_pass1': len(allp), 'pass2_only': {k: float(v) for k, v in adj_own.items()}}
     for sid, e in res['systems'].items():
         e['p_holm'] = float(adj[sid])
         e['verdicts'] = {}
@@ -129,7 +156,7 @@ def main(only):
                                 'funded': c['system']['funded'], 'funded_twin': c['twin']['funded'],
                                 'call': "doesn't pay" + (' (beats its twin)' if gate else '') if c['system']['ev'] <= 0 else ('pays from its edge' if gate else 'pays from the structure only')}
     # the mirror: a planted +0.1R per trade on one system's twin must lift the funded rate
-    if PLANT in SYSTEMS and (not only or PLANT in only):
+    if PLANT in SYSTEMS and (not only or PLANT in only) and not pass2:
         g, scale, _ = daily(SYSTEMS[PLANT][0](), SYSTEMS[PLANT][1])
         R, M, n = g.R.to_numpy(float), g.mae.to_numpy(float), g.n.to_numpy(float)
         Rt = R - R.mean()
@@ -141,8 +168,9 @@ def main(only):
             mirror[f] = {'twin_funded': a, 'planted_funded': b, 'ok': b > a + 0.02}
         res['mirror'] = {'system': PLANT, 'size': 0.5, 'planted_R_per_trade': 0.1, **mirror}
         print('mirror', mirror)
-    json.dump(res, open(OUT / 'results.json', 'w'), indent=1, default=float)
+    json.dump(res, open(OUT / ('results_pass2.json' if pass2 else 'results.json'), 'w'), indent=1, default=float)
 
 
 if __name__ == '__main__':
-    main(set(sys.argv[1:]))
+    a = sys.argv[1:]
+    main(set(x for x in a if not x.startswith('--')), pass2='--pass2' in a, merge='--merge' in a)

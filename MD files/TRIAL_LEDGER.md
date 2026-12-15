@@ -4,7 +4,7 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-14.
+Generated 2026-12-15.
 
 ## The count
 
@@ -15,7 +15,7 @@ Generated 2026-12-14.
 | null | 359 |
 | underpowered | 282 |
 | context (base rates, descriptions: not counted as tests) | 127 |
-| pre-registrations with no banked verdict (below) | 26 |
+| pre-registrations with no banked verdict (below) | 27 |
 
 **What the count says (Lesson 02 §05).** If none of the 857 claims were real, tests at the usual 5% size would still pass
 about **42.9** of them by luck. 216 passed, so most passes are unlikely to be luck alone, but
@@ -1038,6 +1038,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/RUSSELL_FED_PATH_LEAD_PREREG.md`: russell-fed-path-lead — does the Russell 2000's relative return lead the fed path, or only move with it?
 - `forge/SIGNAL_JOURNAL_PREREG.md`: Signal Journal — live alerts with stated odds, tracked forward (Lesson 01 card 10, Lesson 16)
 - `forge/SPX_USDCHF_NEXT_DAY_PREREG.md`: spx-usdchf-next-day — after a strong US stock day, does USD/CHF fall the next day?
+- `forge/STRADDLE_PAPER_PREREG.md`: Paper straddle book (options stage 2): pre-registration
 - `forge/TRADE_PLAN_SHADOW_PREREG.md`: trade-plan-shadow — does joining the tested direction score (which way) to the vol forecast (stop, target, siz
 - `forge/VF3_SHADOW_P1_PREREG.md`: VF3 shadow S1: time-aware intraday probabilities, prospective evaluation (registered 2026-10-10)
 - `forge/VIX_SIGNALS_FORWARD_PREREG.md`: vix-signals-forward: forward record of the four VIX/Nasdaq signals banked 2026-10-23

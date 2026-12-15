@@ -202,4 +202,24 @@ the pass-2-only Holm is printed beside it. **Overlap note:** exhaustion-vwap (~2
 (~80 a day) are run as their studies traded them (every touch); a daily sum of that many trades is not a sizing anyone
 would use, so those rows describe the study, not a plan.
 
+### A4 — 2026-12-15 — POST-HOC (pass-2 results seen): demote and describe only
+All 29 pass-2 systems ran; every regenerated dump reproduced its banked headline (cog-yield-dir 1521 / −0.0333; g10 carry
+Sharpe 0.2374 / 260 months; Jordan race S1 3752 / −0.011, S2 8519 / −0.101; swing replay 1359 trades = banked replay;
+atlas vote 27,480 / −0.0599, asia 4,100 / −0.4142, monday 650 / −0.2712). Bug audit of the rows at the top of the tables:
+
+- **rules-book** clears the gate mechanically (joint Holm p ≈ 0). **Demoted to "does not stand":** the book is exploratory
+  and in-sample by construction (its rules were found on the same history), and two of its three sleeves (vix-beta-change,
+  vix-second-derivative) were later deflated from validated for failing the 82-cell family Holm. A prop pass on it says
+  nothing about a funded account.
+- **gold-line-system-jordan** (FTMO EV +8.3%, gate not cleared, joint Holm p 0.61): **does not stand as a number.** Its
+  study's own A1 decomposition puts the edge in same-minute poke-and-retouch fills (326 OOS trades +0.64R; later-minute
+  fills +0.04R) that M1 bars cannot verify, the tick check found IS negative, and the result is tail-dependent. The honest
+  tick version is pass 1's gold-line-system-tick.
+- **ys-long-yield-spread** (joint Holm p 0.21): **does not stand.** `ys_long/trades.csv` is built on the GS2 lags that the
+  2026-10-17 re-run traced as lookahead (point-in-time: Sharpe −0.05, PF 0.94; Evidence Book ys-long-confirm). No
+  point-in-time per-trade file exists (the honest harness is a vol-targeted daily book 2003-14), so no substitute is run.
+- **Favourable picks** (gold-band-fade-A2, trade-at-lines-follow-p75, close-reversal-C2, value-migration-best) stay
+  descriptions under A3's arm rule.
+- **Joint Holm over 57** leaves pass 1's noise-area-momentum-NQ pass unchanged (p ≈ 0).
+
 ## RESULTS

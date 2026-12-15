@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-r = json.load(open(ROOT / 'analysis/output/prop-all-systems/results.json'))
+r = json.load(open(ROOT / 'analysis/output/prop-all-systems' / (sys.argv[1] if len(sys.argv) > 1 else 'results.json')))
 pc = lambda x: '—' if x is None else f'{100 * x:.0f}%'
 ev = lambda x: f'{100 * x:+.2f}%'
 

@@ -1,0 +1,3 @@
+# regenerable: dumps/*.py and the A3 loaders rebuild these (67 MB of fetched data and logs)
+inputs/
+pass2_parts/

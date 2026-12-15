@@ -1,6 +1,6 @@
 {
   "id": "prop-all-systems",
-  "at": "2026-12-14T13:47:09.242Z",
+  "at": "2026-12-15T02:05:13.184Z",
   "outcomes": [
     {
       "code": "MISALIGNED",
@@ -31,7 +31,11 @@
     },
     "resultsJson": "analysis/output/prop-all-systems/results.json",
     "resultsMd": "analysis/output/prop-all-systems/RESULTS.md",
-    "resultsFirstCommit": null,
+    "resultsFirstCommit": {
+      "sha": "6b095823",
+      "date": "2026-12-14T13:48:10Z",
+      "shallowRoot": false
+    },
     "ranAt": "2026-12-14T13:46:08Z",
     "ranAtSource": "ranAt",
     "verdictRaw": "context",
