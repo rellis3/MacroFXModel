@@ -91,6 +91,8 @@ def launch(pw, visible: bool):
     args = ['--autoplay-policy=no-user-gesture-required', f'--window-size={W + 40},{H + 140}']
     if not visible:
         args.append('--window-position=-32000,-32000')
+    # After a graphics reset Chrome refuses 3D to the page that was drawing; these let the page rebuild its 3D layer (js/terminal/jarvisGL.js recover; 15 Dec 2026)
+    args += ['--disable-domain-blocking-for-3d-apis', '--disable-gpu-process-crash-limit']
     args += [x for x in os.environ.get('JARVIS_CHROME_ARGS', '').split() if x]      # extra Chrome flags, e.g. for a machine without a GPU
     kw = dict(user_data_dir=str(PROFILE), headless=False, viewport={'width': W, 'height': H}, device_scale_factor=DPR, args=args)
     if os.environ.get('JARVIS_CHROME'):                       # an explicit browser executable (e.g. a portable Chrome); otherwise installed Chrome
@@ -234,6 +236,23 @@ def voice_plain(page):
     page.evaluate("() => { try { const k = 'jarvisVoice:v1'; localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), fx: 'off' })); } catch (e) {} }")
 
 
+class GraphicsLost(RuntimeError):
+    """The graphics chip was reset mid-recording and the page could not rebuild its 3D views: start again in a fresh browser."""
+
+
+WHITE_EVERY, WHITE_RUN = 150, 3      # look at one picture every 5 s of broadcast; three white ones in a row stop the take (15 Dec 2026: 20 minutes were recorded white)
+
+
+def picture_brightness(ff: str, jpg: bytes) -> float:
+    """Mean brightness (0 to 255) of one screenshot; 0 when it cannot be read, so a failed look never stops a recording."""
+    try:
+        raw = subprocess.run([ff, '-loglevel', 'error', '-f', 'mjpeg', '-i', '-', '-vf', 'scale=32:18,format=gray', '-frames:v', '1', '-f', 'rawvideo', '-'],
+                             input=jpg, capture_output=True, timeout=20).stdout
+        return sum(raw) / len(raw) if raw else 0.0
+    except Exception:
+        return 0.0
+
+
 def record_frames(base: str, length: str, engine: str, visible: bool, out_dir: Path, rate: float = 1.1, fps: int = 30, prog: dict | None = None) -> dict:
     """FRAME-BY-FRAME: freeze the page clock, then step it 1/fps s at a time with a screenshot after each step (see the module notes)."""
     from playwright.sync_api import sync_playwright
@@ -259,17 +278,28 @@ def record_frames(base: str, length: str, engine: str, visible: bool, out_dir: P
             window.__jarvisBroadcastAuto(o).then(r => { window.__vcRes = r; }, e => { window.__vcRes = { ok: false, error: String(e && e.message || e) }; }); }""",
                       {'len': length, 'engine': engine, 'rate': rate, 'budgetSec': FRAMES_SHORT_SEC, **(prog or {}).get('page', {})})
         log(f'recording the {length} broadcast frame by frame at {fps} fps (voice: {engine}, speed {rate}x)')
-        started, last_note, n = time.time(), time.time(), 0
+        started, last_note, n, resets, white = time.time(), time.time(), 0, 0, 0
         while True:
-            st = page.evaluate('async ms => { const v = await window.__vclock.step(ms); return { v, air: window.__vcOnAir || 0, done: !!window.__vcRes }; }', dt)
+            st = page.evaluate('async ms => { const v = await window.__vclock.step(ms); return { v, air: window.__vcOnAir || 0, done: !!window.__vcRes, gl: window.__jarvisGLLoss || null }; }', dt)
             if st['done']:
                 break
+            gl = st.get('gl') or {}
+            if gl.get('failed'):
+                raise GraphicsLost(f'the graphics chip was reset at frame {n} and the 3D views could not be rebuilt')
+            if gl.get('count', 0) > resets:
+                resets = gl['count']
+                log(f'  the graphics chip was reset at frame {n}: the page is rebuilding its 3D views')
             if st['air'] and st['v'] >= st['air'] - dt:
                 n += 1
                 shot = cdp.send('Page.captureScreenshot', {'format': 'jpeg', 'quality': 90})
                 name = f'f{n:06d}.jpg'
-                (frames_dir / name).write_bytes(base64.b64decode(shot['data']))
+                jpg = base64.b64decode(shot['data'])
+                (frames_dir / name).write_bytes(jpg)
                 frames.append((name, st['v'] / 1000.0))
+                if n % WHITE_EVERY == 0:
+                    white = white + 1 if picture_brightness(ffmpeg_exe(), jpg) > 150 else 0      # the same limit as washed_share
+                    if white >= WHITE_RUN:
+                        raise GraphicsLost(f'the 3D views have been white since about frame {n - (WHITE_RUN - 1) * WHITE_EVERY}')
             if time.time() - last_note > 60:
                 last_note = time.time()
                 on_air = (st['v'] - st['air']) / 1000 if st['air'] else 0
@@ -862,7 +892,11 @@ def main() -> None:
             mp4 = encode(cap, part)
         else:
             try:
-                cap = record_frames(a.base, a.len, a.voice, a.show, out_dir, a.rate, a.fps, prog)
+                try:
+                    cap = record_frames(a.base, a.len, a.voice, a.show, out_dir, a.rate, a.fps, prog)
+                except GraphicsLost as e:
+                    log(f'{e}; starting again in a fresh browser')
+                    cap = record_frames(a.base, a.len, a.voice, a.show, out_dir, a.rate, a.fps, prog)
                 mp4 = encode(cap, part)
             except Exception as e:                  # a video beats none: fall back to the live recording (but not when a line could not be voiced: live would be silent there too)
                 if 'VOICE_GAP' in str(e) or 'lines were voiced' in str(e):

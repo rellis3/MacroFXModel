@@ -9,7 +9,7 @@
 // Run: node js/terminal/jarvisGL.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyPan, orbitPos, hudOrbit } from './jarvisGL.js';
+import { applyPan, orbitPos, hudOrbit, glRetry } from './jarvisGL.js';
 
 /** The few bits of a THREE.PerspectiveCamera that applyPan touches. `rows` are the world-matrix basis vectors. */
 function fakeCam([x, y, z], right = [1, 0, 0], up = [0, 1, 0], fov = 40) {
@@ -68,4 +68,12 @@ test('the orbit helpers it sits beside still behave', () => {
   assert.ok(Math.abs(Math.hypot(...p) - 10) < 1e-9, 'an orbit keeps its distance');
   assert.ok(hudOrbit({ zoom: 2 }, { dist: 20 }).dist === 10, 'zoom divides the distance');
   assert.ok(hudOrbit({ pitch: -10 }, { dist: 20, lo: 0.05 }).pitch >= 0.05, 'pitch is clamped, so the camera never flips');
+});
+
+test('after a graphics reset a failed view is built again every 10th draw, 30 times, then called failed', () => {
+  const quiet = { pending: false, failed: false, tries: 30, wait: 0 };
+  for (let i = 0; i < 50; i++) assert.equal(glRetry(quiet), false, 'no reset: an ordinary error is never retried');
+  const s = { pending: true, failed: false, tries: 30, wait: 0 }; let n = 0, draws = 0;
+  while (!s.failed && draws < 1000) { draws++; if (glRetry(s)) n++; }
+  assert.equal(n, 30); assert.equal(draws, 310); assert.equal(s.failed, true); assert.equal(glRetry(s), false);
 });

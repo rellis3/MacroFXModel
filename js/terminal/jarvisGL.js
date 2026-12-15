@@ -86,7 +86,33 @@ function host(api) {
   let late = 0;
   const watch = () => { if (!HOST || HOST !== H) return; if (H.active && performance.now() - H.lastDraw > 180) { if (++late >= 3) { canvas.style.display = 'none'; H.active = null; late = 0; } } else late = 0; api.win.requestAnimationFrame(watch); };
   api.win.requestAnimationFrame(watch);
+  canvas.addEventListener('webglcontextlost', () => { H.lost = true; });      // the next draw rebuilds the layer (recover)
   HOST = H; return H;
+}
+
+/**
+ * THE GRAPHICS CHIP WAS RESET (2026-12-15: Windows logged an Intel GPU timeout at 09:18 and every 3D view recorded WHITE from that frame to the end; the same on
+ * 26 Nov). Every view draws through ONE WebGL context, so losing it blanks them all, and nothing rebuilt it. Here the dead canvas and every view built on it are
+ * dropped; the next draw builds them again. Chrome may need a moment before it hands out a new context, so a failed rebuild is tried again (glRetry) before it is
+ * called failed. GL_LOSS is read by the broadcast recorder (window.__jarvisGLLoss), which starts again when `failed` is true.
+ */
+export const GL_LOSS = { count: 0, rebuilt: 0, failed: false, tries: 0, wait: 0 };
+const LOSS_TRIES = 30, LOSS_EVERY = 10;
+function recover(api) {
+  const H = HOST; if (!H) return;
+  GL_LOSS.count++; GL_LOSS.failed = false; GL_LOSS.tries = LOSS_TRIES; GL_LOSS.wait = 0; GL_LOSS.pending = true;
+  try { api.win.__jarvisGLLoss = GL_LOSS; } catch (e) { /* read-only window in a test */ }
+  console.warn(`[hologram] the graphics context was lost (${GL_LOSS.count}); rebuilding the 3D layer`);
+  for (const e of INST.values()) { try { e.inst?.dispose?.(); } catch (er) { /* the context is gone */ } if (e.composer) freeComposer(e); }
+  INST.clear(); HOST = null;
+  try { H.renderer.dispose(); } catch (e) { /* gone */ } try { H.canvas.remove(); } catch (e) { /* gone */ }
+}
+/** After a loss: is this failed view due another build? Every 10th draw, 30 times, then it is called failed. Pure on `s`. */
+export function glRetry(s) {
+  if (!s.pending || s.failed) return false;
+  if (++s.wait < LOSS_EVERY) return false;
+  s.wait = 0; if (s.tries-- > 0) return true;
+  s.failed = true; return false;
 }
 
 /** Shared hologram parts, so every view has the same look. All additive, transparent, depthWrite off unless said. */
@@ -224,8 +250,10 @@ export function glView(spec) {
   }
   BUILD.set(id, build);
   function draw(ctx, g, api) {
+    if (HOST && (HOST.lost || HOST.renderer.getContext().isContextLost())) recover(api);
     let e = INST.get(id);
-    if (!e) { e = warm(id, build, api); }
+    if (e?.err && glRetry(GL_LOSS)) e = null;
+    if (!e) { e = warm(id, build, api); if (GL_LOSS.pending) api.win.__vclock?.hold?.(e.busy); }      // recording frame by frame: the clock waits for the rebuild
     if (e.busy) return loading(ctx, g);
     if (e.err) return msg(ctx, g, e.err);
     const H = host(api); if (!H) return msg(ctx, g, 'The hologram layer is not available.');
@@ -243,6 +271,7 @@ export function glView(spec) {
       H.kit.tick(g.t); e.inst.update?.(g.t, Math.min(0.05, g.dt || 0.016), api, g);
       applyPan(e.inst.camera, api.st?.pan, H.H);   // AFTER the view has placed its camera, so it reaches all of them
       e.composer.render();
+      if (GL_LOSS.pending) { GL_LOSS.pending = false; GL_LOSS.rebuilt++; }
     } catch (err) { INST.set(id, { err: `The hologram stopped: ${err?.message ?? err}` }); return; }
     try { e.inst.overlay?.(ctx, g, api, H); } catch (err) { /* labels must never stop the frame */ }
     if (k < 1) reveal(ctx, g, k, H.calm);

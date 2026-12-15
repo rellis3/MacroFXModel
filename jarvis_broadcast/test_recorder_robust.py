@@ -126,3 +126,16 @@ def test_every_laptop_push_to_the_server_can_carry_the_push_secret():
             src = f.read_text(encoding='utf-8', errors='replace')
             if '/api/' in src and re.search(r"method=['\"]POST['\"]", src):
                 assert '_push_auth(' in src or 'X-Auth-Token' in src, f'{f.relative_to(root)}: POSTs to the server without the push-secret header'
+
+
+def test_picture_brightness_tells_white_from_dark():
+    # 15 Dec 2026: a graphics reset left the 3D views white for 20 minutes of recording; the recorder now looks as it goes
+    import subprocess
+    import record_broadcast as rb
+    try:
+        ff = rb.ffmpeg_exe()
+    except Exception:
+        return                          # no ffmpeg on this machine (CI)
+    jpg = lambda c: subprocess.run([ff, '-loglevel', 'error', '-f', 'lavfi', '-i', f'color={c}:s=320x180', '-frames:v', '1', '-f', 'mjpeg', '-'], capture_output=True).stdout
+    assert rb.picture_brightness(ff, jpg('white')) > 150 > 60 > rb.picture_brightness(ff, jpg('0x050a18'))
+    assert rb.picture_brightness(ff, b'not a picture') == 0.0      # an unreadable shot never stops a recording
