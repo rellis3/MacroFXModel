@@ -23771,6 +23771,49 @@ const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _co
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
   'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore, 'market-stats': () => _coreMarketStatsIndex() });
+// ── THE MORNING, REPLAYED (js/core/morningReplay.js, layer 5: explaining work the desk has already done) ──────────────────
+// morning-replay.html walks one stored morning scene by scene, in the desk's own top-down order. Nothing is re-run and nothing
+// is invented: every scene is a quotation from `desk_run_<date>`, which keeps each analyst's report and what it was handed,
+// both sides of each debate with their openings AND rebuttals, the red team's challenges, the Head's answers and the book.
+// The analyst record badges come from the scorecard the desk already keeps, and are labelled as the record AS IT STANDS NOW --
+// a fact about the narrator, not about that morning's data.
+async function _mrScorecard() {
+  try { const st = await _ascLoad(); return _ascCard(st.days); } catch { return null; }
+}
+
+// GET /api/core/morning-replay?date=YYYY-MM-DD — one stored morning, as an ordered walk.
+app.get('/api/core/morning-replay', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const date = String(req.query.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
+    const run = await _drLoad(date);
+    if (!run) return res.status(404).json({ ok: false, error: `no stored desk run for ${date}` });
+    const MR = await import('./js/core/morningReplay.js');
+    const sc = req.query.record === '0' ? null : await _mrScorecard();
+    const scorecard = sc && sc.days ? sc : null;   // an empty card is no card: it would print "over 0 scored days" as if that meant something
+    const out = MR.buildReplay({ run, scorecard, now: Date.now() });
+    res.json({ ok: true, ...out,
+      recordNote: scorecard
+        ? `Each analyst's record is its running one to ${scorecard.to ?? '—'} over ${scorecard.days ?? '—'} scored days — as it stands now, not as it stood that morning. ${scorecard.label ?? ''}`.trim()
+        : 'No analyst scorecard was available, so no records are shown.' });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+// GET /api/core/morning-replay/days — the mornings there is a stored run for.
+app.get('/api/core/morning-replay/days', async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const idx = await _drLoadIndex();
+    const days = (Array.isArray(idx) ? idx : []).filter(d => d && d.date)
+      .map(d => ({ date: d.date, finishedAt: d.finishedAt ?? null, mode: d.mode ?? null, trigger: d.trigger ?? null,
+        headOk: d.headOk !== false, failed: Array.isArray(d.failed) ? d.failed : [], calls: d.calls ?? null }))
+      .sort((a, b) => (a.date < b.date ? 1 : -1));
+    res.json({ ok: true, n: days.length, from: days.length ? days[days.length - 1].date : null, to: days.length ? days[0].date : null, days,
+      note: 'One stored run per morning the desk ran. Kept for good, one key a day.' });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
 // ── DESK DAY (js/core/deskDay.js, layer 5: explaining a day that has already happened) ─────────────────────────────────────
 // desk-day.html plays one real past London session back: the beats in clock order, the day's releases as they printed, and a
 // driver board scored against each driver's own previous 60 days. Everything is point in time (js/core/deskDay.js upTo), so the
