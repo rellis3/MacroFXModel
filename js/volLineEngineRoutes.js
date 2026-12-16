@@ -334,7 +334,7 @@ export function mountVolLineEngine(app, deps) {
           if (!old) {
             const row = { market: s, m: r.m, time: new Date(midnight + r.m * 60e3).toISOString(), key: r.key, fam: r.fam, q: r.q, side: r.side, n: r.n,
               level: +r.level.toPrecision(8), p: r6(r.p), p_old: r6(r.p_old), y: r.y, f: Object.fromEntries(Object.entries(r.f).filter(([c]) => !c.startsWith('hr_')).map(([c, v]) => [c, r6(v)])),
-              hour: hourOf(r.hour), thr: p8(r.thr), rej: p8(r.rej), pw: r.pw ? r.pw.map(r6) : null, y240: r.y240, late: t - (midnight + (r.m + 1) * 60e3) > LATE_MS || r.p == null,
+              hour: hourOf(r.hour), thr: p8(r.thr), rej: p8(r.rej), pw: r.pw ? r.pw.map(r6) : null, y240: r.y240, m240: r.m240 ?? null, late: t - (midnight + (r.m + 1) * 60e3) > LATE_MS || r.p == null,
               inputs: { sig: r6(sig / 100), open, releases: mem.cal ?? null, profileN: prof[s]?.n ?? 0, lineset: 'live QLIKE CFD board' } };
             L.rows.push(row); seen.set(k, row); added++; logDirty = true;
           } else {
@@ -342,6 +342,7 @@ export function mountVolLineEngine(app, deps) {
             if (old.p == null && r.p != null) { old.p = r6(r.p); old.late = true; logDirty = true; }
             if (old.y === -1 && r.y !== -1) { old.y = r.y; old.hour = hourOf(r.hour); filled++; logDirty = true; }
             if ((old.y240 == null || old.y240 === -1) && r.y240 !== -1) { old.y240 = r.y240; old.thr = old.thr ?? p8(r.thr); old.rej = old.rej ?? p8(r.rej); logDirty = true; }
+            if (old.m240 == null && r.m240 != null) { old.m240 = r.m240; logDirty = true; }
             if (old.pw == null && r.pw) { old.pw = r.pw.map(r6); old.lateWhich = true; logDirty = true; }
             else if (!old.hour?.usual && r.hour?.usual) { old.hour = hourOf(r.hour); logDirty = true; }
           }
@@ -354,7 +355,7 @@ export function mountVolLineEngine(app, deps) {
           if (!old) {
             const row = { market: s, ret: 1, m: r.m, time: new Date(midnight + r.m * 60e3).toISOString(), key: r.key, fam: r.fam, q: r.q, side: r.side, n: r.n,
               level: p8(r.level), p: r6(r.p), p_old: r6(r.p_old), y: r.y, f: Object.fromEntries(Object.entries(r.f).filter(([c]) => !c.startsWith('hr_')).map(([c, v]) => [c, r6(v)])),
-              hour: hourOf(r.hour), thr: p8(r.thr), rej: p8(r.rej), pw: r.pw ? r.pw.map(r6) : null, y240: r.y240, late: t - (midnight + (r.m + 1) * 60e3) > LATE_MS || r.p == null };
+              hour: hourOf(r.hour), thr: p8(r.thr), rej: p8(r.rej), pw: r.pw ? r.pw.map(r6) : null, y240: r.y240, m240: r.m240 ?? null, late: t - (midnight + (r.m + 1) * 60e3) > LATE_MS || r.p == null };
             L.ret.push(row); seenRet.set(k, row); retAdded++; logDirty = true;
           } else {
             if (old.p == null && r.p != null) { old.p = r6(r.p); old.p_old = r6(r.p_old); old.late = true; logDirty = true; }
@@ -362,6 +363,7 @@ export function mountVolLineEngine(app, deps) {
             else if (!old.hour?.usual && r.hour?.usual) { old.hour = hourOf(r.hour); logDirty = true; }
             if (old.thr == null) { old.thr = p8(r.thr); old.rej = p8(r.rej); logDirty = true; }
             if ((old.y240 == null || old.y240 === -1) && r.y240 !== old.y240) { old.y240 = r.y240; logDirty = true; }
+            if (old.m240 == null && r.m240 != null) { old.m240 = r.m240; logDirty = true; }
             if (old.pw == null && r.pw) { old.pw = r.pw.map(r6); old.lateWhich = true; logDirty = true; }
           }
         }
@@ -439,10 +441,24 @@ export function mountVolLineEngine(app, deps) {
           const mid0 = londonMidnightMs(d), g0 = toGrid(bars.map(b => ({ t: b[0], o: b[1], h: b[2], l: b[3], c: b[4] })), mid0);
           pre = touchRows({ open: dm.open, sig: dm.sig, widths: dm.widths, releases: [], profile: null, ...g0 }, null, VLE.T0 - 1).pre;
         }
+        // m240 (the minute the 4-hour race resolved, display only, added 2026-12-16): rows logged before it existed have
+        // none, so recompute it for this session through the SAME touchRows engine - never a second copy of the race.
+        const mine = L => (L ?? []).filter(r => r.market === bsym);
+        let m240 = null;
+        if (mine(Lg?.rows).concat(mine(Lg?.ret)).some(r => r.y240 >= 0 && r.m240 == null) && dm?.widths && fin(dm.open) && fin(dm.sig)) {
+          const mid1 = londonMidnightMs(d), g1 = toGrid(bars.map(b => ({ t: b[0], o: b[1], h: b[2], l: b[3], c: b[4] })), mid1);
+          const day1 = { open: dm.open, sig: dm.sig, widths: dm.widths, releases: dm.releases ?? [], profile: null, ...g1 };
+          m240 = new Map();
+          for (const [tag, opts] of [['in', {}], ['ret', { ret: true }]]) {
+            try { for (const r of touchRows(day1, null, VLE.NMIN - 1, opts).rows) if (r.m240 != null) m240.set(`${tag}|${r.m}|${r.key}|${r.side}`, r.m240); }
+            catch (e) { log.warn?.(`[vol-line-engine] m240 ${bsym} ${d}: ${e.message}`); }
+          }
+        }
+        const withExit = (L, tag, drop) => mine(L).map(drop).map(r => (r.m240 == null && m240 ? { ...r, m240: m240.get(`${tag}|${r.m}|${r.key}|${r.side}`) ?? null } : r));
         return res.json({ ok: true, session: d, market: bsym, midnight: londonMidnightMs(d), day: dm ?? null, dist: dmarks, pre: pre ?? [],
-          bars, live: d === mem.session, rows: (Lg?.rows ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r),
+          bars, live: d === mem.session, rows: withExit(Lg?.rows, 'in', ({ f, inputs, ...r }) => r),
           cp: (Lg?.cp ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r),
-          ret: (Lg?.ret ?? []).filter(r => r.market === bsym).map(({ f, ...r }) => r), retGap: PARAMS[bsym]?.ret?.which?.gap_pp ?? null, note: VLE_NOTE });
+          ret: withExit(Lg?.ret, 'ret', ({ f, ...r }) => r), retGap: PARAMS[bsym]?.ret?.which?.gap_pp ?? null, note: VLE_NOTE });
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         const j = date === mem.session ? await loadLog(date) : await r2Get(`${PFX}/log/${date}.json`).catch(() => null);
