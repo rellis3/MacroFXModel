@@ -23781,6 +23781,28 @@ async function _mrScorecard() {
   try { const st = await _ascLoad(); return _ascCard(st.days); } catch { return null; }
 }
 
+// The afternoon and the close, from the same stores the live pages read. Both are optional: a morning with no stored
+// rechecks simply ends at the book, and an unscored day has no close. Nothing is back-filled.
+async function _mrAfternoon(date) {
+  try {
+    const raw = await kv.get(_DBP_KEY(date)).catch(() => null);
+    const morning = raw ? JSON.parse(raw) : null;
+    if (!morning?.markets) return null;
+    const rc = (await _dbpRcLoad(date)) ?? { slots: {} };
+    const schedule = Object.values(rc.slots ?? {}).map(s => ({ id: s.id, kind: s.kind, at: s.at, state: 'done' }));
+    const markets = Object.fromEntries(Object.keys(morning.markets).map(m => [m, { timeline: _rcTimeline(morning, rc, m) }]));
+    return { date, schedule, markets, morningIssuedAt: morning.issuedAt ?? null };
+  } catch { return null; }
+}
+async function _mrClose(date) {
+  try {
+    const raw = await kv.get(_DS_SCORE_KEY(date));
+    if (!raw) return null;
+    const ref = await kv.get(_DS_REFLECT_KEY(date)).catch(() => null);
+    return { score: JSON.parse(raw), reflection: ref ? JSON.parse(ref) : null };
+  } catch { return null; }
+}
+
 // GET /api/core/morning-replay?date=YYYY-MM-DD — one stored morning, as an ordered walk.
 app.get('/api/core/morning-replay', async (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -23792,7 +23814,8 @@ app.get('/api/core/morning-replay', async (req, res) => {
     const MR = await import('./js/core/morningReplay.js');
     const sc = req.query.record === '0' ? null : await _mrScorecard();
     const scorecard = sc && sc.days ? sc : null;   // an empty card is no card: it would print "over 0 scored days" as if that meant something
-    const out = MR.buildReplay({ run, scorecard, now: Date.now() });
+    const [rechecks, score] = await Promise.all([_mrAfternoon(date), _mrClose(date)]);
+    const out = MR.buildReplay({ run, scorecard, rechecks, score, now: Date.now() });
     res.json({ ok: true, ...out,
       recordNote: scorecard
         ? `Each analyst's record is its running one to ${scorecard.to ?? '—'} over ${scorecard.days ?? '—'} scored days — as it stands now, not as it stood that morning. ${scorecard.label ?? ''}`.trim()

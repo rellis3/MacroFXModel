@@ -441,6 +441,9 @@ function beatHtml(b, meta) {
     + '</div>';
 }
 
+const STATUS_W = { ISSUED: 'issued', STAND_ASIDE: 'stood aside', ACTIVE: 'went active', CONFIRMED: 'confirmed', HOLD: 'held', FLIPPED: 'flipped', CLOSED: 'closed', INVALIDATED: 'invalidated' };
+const statusWord = k => STATUS_W[k] || String(k || '–').toLowerCase().replace(/_/g, ' ');
+
 function sceneHtml(s) {
   const chips = ['<span class="chip who">' + esc(s.whoLabel || '') + '</span>']
     .concat(s.layer ? ['<span class="chip">' + esc(s.layer) + '</span>'] : [])
@@ -448,6 +451,8 @@ function sceneHtml(s) {
     .concat(s.ok === false ? ['<span class="chip bad">failed</span>'] : [])
     .concat(s.read && s.read.feeds != null ? ['<span class="chip">read ' + s.read.usable + ' of ' + s.read.feeds + ' feeds</span>'] : [])
     .concat(s.read && s.read.evidence ? ['<span class="chip">' + s.read.evidence + ' evidence entries</span>'] : [])
+    .concat(s.time ? ['<span class="chip">' + esc(s.time) + ' London</span>'] : [])
+    .concat(s.kind2 ? ['<span class="chip' + (s.kind2 === 'post-event' ? ' warnc' : '') + '">' + esc(s.kind2) + '</span>'] : [])
     .concat((s.tags || []).map(t => '<span class="chip">' + esc(t) + '</span>'));
   return '<div class="scene">'
     + '<div class="sc-top">' + chips.join('') + '</div>'
@@ -508,6 +513,33 @@ function bodyHtml(s) {
       + cards.map(c => '<tr><td class="n">' + esc(c.key) + '</td><td class="' + (/LONG/.test(c.rating) ? 'pos' : /SHORT/.test(c.rating) ? 'neg' : '') + '">' + esc(c.rating) + '</td>'
         + '<td>' + esc(c.conviction || '–') + '</td><td class="n">' + (c.size ?? '–') + '</td><td class="n">' + esc(c.invalidation || '–') + '</td><td>' + esc(c.why || '') + '</td></tr>').join('') + '</table>');
     if ((s.risks || []).length) P.push('<div class="sc-lab">What it is watching</div><div class="gaps">' + s.risks.map(r => '<div>· ' + esc(r) + '</div>').join('') + '</div>');
+  }
+  if (s.kind === 'recheck' && (s.rows || []).length) {
+    const arrow = r => r.from ? esc(statusWord(r.from.status)) + ' → ' + esc(statusWord(r.status)) : esc(statusWord(r.status));
+    P.push('<div class="sc-lab">Every market, read again</div>'
+      + '<table><tr><th>Market</th><th>Read as</th><th>Call</th><th>Conv.</th><th>By</th></tr>'
+      + s.rows.map(r => '<tr' + (r.moved ? ' style="background:var(--card2)"' : '') + '>'
+        + '<td class="n">' + esc(r.market) + '</td>'
+        + '<td' + (r.moved ? ' style="color:var(--amber)"' : '') + '>' + arrow(r) + '</td>'
+        + '<td class="' + (r.dir === 'BULLISH' ? 'pos' : r.dir === 'BEARISH' ? 'neg' : '') + '">' + esc(r.dir || '–') + '</td>'
+        + '<td class="n">' + (r.conviction ?? '–') + '</td>'
+        + '<td style="color:var(--text3)">' + esc(r.by || '–') + '</td></tr>').join('') + '</table>');
+    const why = (s.changed || []).filter(r => r.reason);
+    if (why.length) P.push('<div class="sc-lab">Why it changed</div><ul class="pts">'
+      + why.slice(0, 6).map(r => '<li><b style="color:var(--text)">' + esc(r.market) + '</b> — ' + esc(r.reason) + '</li>').join('') + '</ul>');
+  }
+  if (s.kind === 'close' && (s.rows || []).length) {
+    P.push('<table><tr><th>Reading</th><th>u</th><th></th></tr>'
+      + s.rows.map(r => '<tr><td>' + esc(r.key) + '</td><td class="n" style="color:' + (/Placebo|Drift/.test(r.key) ? 'var(--text3)' : 'var(--text)') + '">'
+        + esc(String(r.value)) + '</td><td style="color:var(--text3)">' + esc(r.note || '') + '</td></tr>').join('') + '</table>'
+      + (s.beat != null ? '<p style="margin-top:10px">Ahead of the shuffle by <b class="num" style="color:' + (s.beat > 0 ? 'var(--bull)' : 'var(--red)') + '">'
+        + (s.beat > 0 ? '+' : '') + s.beat.toFixed(3) + ' u</b> on this one day. One day is one draw.</p>' : ''));
+  }
+  if ((s.lists || []).length) {
+    P.push(s.lists.map(l => '<div class="sc-lab">' + esc(l.title) + '</div><ul class="pts">'
+      + l.items.map(it => '<li>' + (it.tag ? '<span class="chip" style="margin-right:7px">' + esc(it.tag) + '</span>' : '') + esc(it.text)
+        + (it.evidence ? '<div style="color:var(--text3);font-size:11.5px;margin-top:3px">' + esc(it.evidence) + '</div>' : '') + '</li>').join('')
+      + '</ul>').join(''));
   }
   if ((s.gaps || []).length) P.push('<div class="sc-lab">What it could not see</div><div class="gaps">' + s.gaps.map(g => '<div>· ' + esc(g) + '</div>').join('') + '</div>');
   const html = P.join('');
