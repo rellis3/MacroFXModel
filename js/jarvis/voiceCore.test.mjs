@@ -1,6 +1,6 @@
 // node js/jarvis/voiceCore.test.mjs
 import assert from 'node:assert/strict';
-import { pickProvider, cleanForSpeech, edgeRate, cacheKey, capCheck, AudioCache, ELEVEN_DEFAULT_VOICE, EDGE_DEFAULT_VOICE, MAX_CHARS } from './voiceCore.js';
+import { pickProvider, cleanForSpeech, breathMarks, edgeRate, cacheKey, capCheck, AudioCache, ELEVEN_DEFAULT_VOICE, EDGE_DEFAULT_VOICE, MAX_CHARS } from './voiceCore.js';
 
 // provider choice
 assert.equal(pickProvider({}).name, 'edge');
@@ -41,3 +41,9 @@ assert.ok(lru.get('a') && lru.get('c') && !lru.get('b'), 'least recently used go
 lru.set('d', { buf: Buffer.alloc(9) }); assert.equal(lru.size, 1, 'byte bound evicts');
 lru.set('huge', { buf: Buffer.alloc(11) }); assert.ok(!lru.get('huge'), 'an item over the byte bound is not kept');
 console.log('voiceCore: all tests passed');
+
+// breathing space
+assert.equal(breathMarks('Credit spreads have widened to a one-year high while equities are sold across nearly every sector and gold falls alongside softer yields, a growth scare.'),
+  'Credit spreads have widened to a one-year high, while equities are sold across nearly every sector and gold falls alongside softer yields, a growth scare.');
+for (const t of ['Stocks fell while gold rose.', 'The index spent the whole of the day trading between the low of the week and the high of the month again.', 'The pair moved in a range today of about 105 and 120 points in all by the time it closed.']) assert.equal(breathMarks(t), t);
+assert.equal(breathMarks(''), '');

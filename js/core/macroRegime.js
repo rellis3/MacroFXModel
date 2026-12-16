@@ -12,6 +12,9 @@
 // NEUTRAL. Trend words: EASING / STEADY / TIGHTENING from each pillar's own change rule. Thresholds are frozen descriptive cut-offs (set 2026-12-07
 // before any outcome was looked at); they are labels, not fitted parameters.
 //
+// THE TRANSMISSION NOTE (owner, 2026-12-14). The plumbing pillar also carries transmissionNote(): the net-liquidity identity split into the legs that
+// moved it and a statement of what absorbs the next drain (the ON RRP while it has a balance, bank reserves once it does not). Accounting, not a finding.
+//
 // Reads (all in process, server.js _coreMacroRegimeStore): fci-board, credit-board, liquidity-board, funding-read, risk-flags (L3 wrapped engines), the
 // growth/inflation regime (L3 /api/regime), bank-credit (BIS), and the core's cb-pricing, surprise-z and risk-state (L1). Pure: no fetch, no clock.
 // Tested in js/core/macroRegime.test.mjs.
@@ -46,7 +49,9 @@ export const RULES = {
   fci: { trend1m: 0.25 },          // FCI index change over a month (index units, + = tighter)
   credit: { widePct5y: 80, veryWidePct5y: 95, tightPct5y: 20, trend20dBp: 25, trend5dBp: 25 },
   rates: { hikeBp: 25, cutBp: -25, repriceBp: 10, movePct: 80, yieldZ: 1.5 },
-  plumbing: { netLiqBn: 100, flagsStress: 2 },
+  // rrpBufferBn: below this the ON RRP has nothing left to absorb a drain and it lands on reserves instead (it ran at $0.1bn in late 2026
+  // against a 2022 peak near $2,550bn). residualBn: the gap between the legs and net worth naming aloud. Labels, not fitted parameters.
+  plumbing: { netLiqBn: 100, flagsStress: 2, rrpBufferBn: 50, residualBn: 25 },
   banking: { swapPct: 90 },
   composite: { minPillars: 3 },
 };
@@ -107,7 +112,7 @@ export function ratesPillar(cbPricing, fci, flags) {
 
 export function plumbingPillar(liquidity, funding) {
   const items = liquidity?.items ?? [], get = l => items.find(i => i.label === l);
-  const net = get('Net liquidity'), res = get('Bank reserves'), rrp = get('Reverse repo'), tga = items.find(i => /^Treasury cash \(TGA/.test(i.label));   // the board names which TGA (H.4.1 week average)
+  const net = get('Net liquidity'), res = get('Bank reserves'), rrp = get('Reverse repo'), walcl = get('Fed balance sheet'), tga = items.find(i => /^Treasury cash \(TGA/.test(i.label));   // the board names which TGA (H.4.1 week average)
   const fit = funding?.items ?? [], f = id => fit.find(i => i.id === id), flags = funding?.flags ?? [];
   if (!net && !fit.length) return { score: null, trend: 0, inputs: [], line: 'plumbing not held', missing: true };
   const P = RULES.plumbing;
@@ -118,8 +123,62 @@ export function plumbingPillar(liquidity, funding) {
   for (const [x, l] of [[net, 'Net liquidity (Fed balance sheet - TGA - RRP)'], [res, 'Bank reserves'], [tga, 'Treasury cash (TGA)'], [rrp, 'Reverse repo (RRP)']]) if (x) inputs.push(inp(l, x.value, '$bn', x.asOf, { chg4w: x.chg4w, chg13w: x.chg13w, pctile: x.pctile }));
   for (const id of ['sofrIorb', 'sofrVol']) { const x = f(id); if (x) inputs.push(inp(x.label, x.stat?.value, x.unit, x.stat?.date, { pctile: x.stat?.pctile, state: x.state })); }
   const flagWords = flags.map(id => f(id)?.label ?? id);
-  return { score: r2(clip(s)), trend: t, inputs, asOf: net?.asOf ?? null, flags,
+  return { score: r2(clip(s)), trend: t, inputs, asOf: net?.asOf ?? null, flags, transmission: transmissionNote({ net, walcl, tga, rrp, res }),
     line: `${flags.length ? `${flags.length} plumbing flag${flags.length > 1 ? 's' : ''} on (${flagWords.join(', ')})` : 'plumbing quiet'}; net liquidity ${fin(net?.chg4w) ? `${net.chg4w >= 0 ? '+' : ''}${Math.round(net.chg4w)}bn in 4 weeks` : 'n/a'}${rrp ? `; RRP $${rrp.value}bn (${ord(rrp.pctile)} pct: ${rrp.pctile <= 10 ? 'buffer gone' : 'buffer left'})` : ''}${res ? `; reserves $${(res.value / 1000).toFixed(2)}tn` : ''}` };
+}
+
+/** The legs of the identity, with the sign each carries in it. A RISE in the balance sheet ADDS liquidity; a rise in the TGA or
+ *  the RRP TAKES it out, so those two enter with the opposite sign. Words are the mechanism, not a judgement. */
+export const LEGS = [
+  { id: 'walcl', label: 'Fed balance sheet', prose: 'the Fed balance sheet', sign: 1, up: 'expanding (adds)', down: 'contracting under QT (drains)' },
+  { id: 'tga', label: 'Treasury cash (TGA)', prose: 'Treasury cash (the TGA)', sign: -1, up: 'rebuilding (drains)', down: 'drawing down (adds)' },
+  { id: 'rrp', label: 'Reverse repo (RRP)', prose: 'the reverse repo facility (the RRP)', sign: -1, up: 'building (drains)', down: 'draining (adds)' },
+];
+
+/**
+ * THE TRANSMISSION NOTE (owner, 2026-12-14: the board should say "where liquidity is going and what absorbs it next", not
+ * print five levels and stop). Net liquidity = Fed assets - TGA - RRP, so each leg's 4-week change IS its contribution to the
+ * change in net liquidity, with the sign the identity gives it. Reserves are what the private system is left holding.
+ *
+ * THIS IS ACCOUNTING, NOT A FINDING. Nothing here is a tested claim and nothing casts a direction vote: it is the same identity
+ * js/netLiquidity.js already computes, written out so a reader can see which leg did the work and what takes the next drain.
+ * Until now the only place in the repo that stated the chain in words was the switched-off C.OG gates (js/cogLiquidityGate.js).
+ *
+ * WHO ABSORBS THE NEXT DRAIN. When the Treasury rebuilds its account, money funds can fund the bill purchases out of the ON RRP
+ * instead of out of bank deposits, and reserves are spared. With the facility empty there is nothing in between, so the drain
+ * lands on reserves directly. RULES.plumbing.rrpBufferBn is the line between those two readings.
+ *
+ * SPANS, honestly: the balance sheet, the TGA and reserves are the weekly H.4.1, the RRP is daily over 20 business days. The legs
+ * therefore cover about the same four weeks, not the same days, and `residual` reports the gap rather than hiding it.
+ */
+export function transmissionNote({ net, walcl, tga, rrp, res } = {}) {
+  const src = { walcl, tga, rrp };
+  const legs = LEGS.map(L => {
+    const x = src[L.id];
+    if (!x || !fin(x.chg4w)) return null;
+    return { id: L.id, label: L.label, prose: L.prose, change: r2(x.chg4w), contribution: r2(L.sign * x.chg4w), moving: x.chg4w >= 0 ? L.up : L.down };
+  }).filter(Boolean);
+  if (!legs.length) return null;
+  const n4 = fin(net?.chg4w) ? r2(net.chg4w) : null;
+  const driver = legs.reduce((a, b) => (Math.abs(b.contribution) > Math.abs(a.contribution) ? b : a));
+  const residual = fin(n4) ? r2(n4 - sum(legs.map(l => l.contribution))) : null;
+  const buffer = fin(rrp?.value) ? r2(rrp.value) : null;
+  const absorber = buffer == null ? null : buffer >= RULES.plumbing.rrpBufferBn ? 'rrp' : 'reserves';
+  const reservesBn = fin(res?.value) ? r2(res.value) : null;
+
+  const bn = v => `${v >= 0 ? '+' : '-'}$${Math.abs(Math.round(v))}bn`;
+  const tn = v => `$${(v / 1000).toFixed(2)}tn`;
+  const where = `${fin(n4) ? `Net liquidity ${bn(n4)} over 4 weeks` : 'The 4-week change in net liquidity is not held'}; the largest leg is ${driver.prose}, ${driver.moving}, ${bn(driver.contribution)} of it.`;
+  const next = absorber === 'reserves'
+    ? `The ON RRP is down to $${buffer}bn, so nothing sits between a Treasury rebuild and bank reserves any more: the next drain lands on reserves${reservesBn == null ? '' : ` (${tn(reservesBn)})`} rather than on the facility.`
+    : absorber === 'rrp'
+      ? `The ON RRP still holds $${Math.round(buffer)}bn, which a Treasury rebuild can draw on before the drain reaches bank reserves${reservesBn == null ? '' : ` (${tn(reservesBn)})`}.`
+      : 'The RRP balance is not held, so what absorbs the next drain cannot be said.';
+  const gap = fin(residual) && Math.abs(residual) >= RULES.plumbing.residualBn
+    ? ` Legs and net differ by ${bn(residual)}: the balance sheet, TGA and reserves are the weekly H.4.1 while the RRP is daily, so the legs cover about the same four weeks, not the same days.` : '';
+  const watch = absorber === 'reserves'
+    ? ' Reserve scarcity would show in the corridor first, in SOFR against IORB and the SOFR 99th percentile. Reading those as stress is NOT settled (funding-stress was banked null and reopened by the 2026-10-31 code audit), so watch them as the place it would appear, not as an alarm.' : '';
+  return { net4w: n4, legs, driver: driver.id, absorber, bufferBn: buffer, reservesBn, residual, line: `${where} ${next}${gap}${watch}` };
 }
 
 export function bankingPillar(funding, bankCredit) {
@@ -193,7 +252,8 @@ export function coreStore(inputs = {}, now = Date.now()) {
     qItems[`pillar:${def.id}`] = Q.item([Q.rule('held', !p.missing, 'warn', p.line), p.score == null ? null : Q.rule('range', p.score >= -2 && p.score <= 2, 'fail', `score ${p.score}`),
       fin(age) ? Q.rule('schedule', age <= (maxAgeD[def.clock] ?? 30), 'warn', `newest input ${Math.round(age)} days old`) : null]);
     return { ...def, held: !p.missing, score: p.score, state: def.kind === 'descriptor' ? (p.quadrant ? String(p.quadrant).toUpperCase() : 'NO DATA') : word(p.score),
-      trend: def.kind === 'descriptor' ? null : trendWord(p.trend), trendN: p.trend, line: p.line, asOf: p.asOf ?? null, inputs: p.inputs, ...(p.flags ? { flags: p.flags } : {}) };
+      trend: def.kind === 'descriptor' ? null : trendWord(p.trend), trendN: p.trend, line: p.line, asOf: p.asOf ?? null, inputs: p.inputs,
+      ...(p.flags ? { flags: p.flags } : {}), ...(p.transmission ? { transmission: p.transmission } : {}) };
   });
   const cond = pillars.filter(p => p.kind === 'conditions' && p.held && fin(p.score));
   const ok = cond.length >= RULES.composite.minPillars;
@@ -218,6 +278,7 @@ export function coreStore(inputs = {}, now = Date.now()) {
       'CONTEXT ONLY: no pillar casts a direction vote. Each was tested as a direction signal and none passed at a swing horizon (verdicts on each pillar). They set the environment, size and what could break.',
       'Scale: + = easier / supportive of risk, - = tighter / stressed. EASY >= +0.5, TIGHT <= -0.5. Cut-offs frozen 2026-12-07 as labels, not fitted.',
       'Growth and inflation is its own axis (the quadrant and the surprise trend), not averaged into conditions.',
+      'The plumbing pillar carries a transmission note: the net-liquidity identity split into its legs (balance sheet, TGA, RRP) and what absorbs the next drain. That is accounting written out, not a tested claim.',
     ],
     data: { headline, composite: { score, state: word(score), trend, pillars: cond.length }, pillars, byCcy: byCurrency(inputs), rules: RULES },
   });

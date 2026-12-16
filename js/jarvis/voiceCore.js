@@ -59,6 +59,22 @@ export function cleanForSpeech(text, max = MAX_CHARS) {
   return (cut > max * 0.5 ? t.slice(0, cut + 1) : t).trim();
 }
 
+/**
+ * Somewhere to breathe: a stretch of more than 14 words with no punctuation (a number counts as three: it takes as long to say) gets a comma before the joining word nearest its middle (5+ words each side), again until none is left.
+ * Speech only, the free voice only: subtitles and the screen keep the original text. "and" is used last, never after "between"/"both", and never before a number. (owner, 16 Dec 2026)
+ */
+const JOINS = /^(while|yet|whereas|but|because|although|though|which|where|when|after|before|as|with|unless|until|if)$/i;
+export function breathMarks(text, maxWords = 14, side = 5) {
+  const cut = w => {
+    if (w.reduce((n, x) => n + (/\d/.test(x) ? 3 : 1), 0) <= maxWords) return [w.join(' ')];
+    const best = ok => { let b = -1; for (let i = side; i <= w.length - side; i++) if (ok(i) && (b < 0 || Math.abs(i - w.length / 2) < Math.abs(b - w.length / 2))) b = i; return b; };
+    let i = best(k => JOINS.test(w[k]) && !/^(such|as|even|just|only|and|or|but|well|far|soon|long|much|many)$/i.test(w[k - 1]) && !(/^as$/i.test(w[k]) && w.slice(k + 1, k + 4).some(x => /^as$/i.test(x))));
+    if (i < 0) i = best(k => /^(and|or|so)$/i.test(w[k]) && !/\d/.test(w[k + 1]) && !w.slice(0, k).some(x => /^(between|both|either)$/i.test(x)));
+    return i < 0 ? [w.join(' ')] : [...cut(w.slice(0, i)), ...cut(w.slice(i))];
+  };
+  return String(text ?? '').split(/(?<=[,.;:!?])\s+/).map(p => cut(p.split(/\s+/)).join(', ')).join(' ');
+}
+
 /** The speaking style, clamped: rate 0.5..2 (1 = normal) -> Edge's percent string. */
 export const edgeRate = r => { const x = Math.max(0.5, Math.min(2, Number(r) || 1)); const p = Math.round((x - 1) * 100); return `${p >= 0 ? '+' : ''}${p}%`; };
 

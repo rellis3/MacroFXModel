@@ -3815,3 +3815,69 @@ differ slightly.)
 
 **Checks.** Live code against research: the fixture plus 2,375 return touches on NQ, DOW, PLATINUM and GBPCAD (last ~120 sessions), 0 mismatches.
 
+
+## 54. BE10: one through / reject read for every touch, and C.OG's lines against ours (owner 2026-12-15, written before any outcome)
+
+**Why.** Owner: "Can't the process be simple": whichever side price comes from, say whether it is likely to go through or be rejected,
+and separately whether a big move is likely. And: "do cog's wider lines or the qlike lines have a better reaction, and is the probability more
+correct on one or the other?" Live, return touches (section 53) carry size odds only. For C.OG's lines sections 36-39 compared size odds (level)
+and the vol layers; a direct reaction test and the which-way odds' accuracy on his lines were never run.
+
+**Names, by the way price is travelling.** Through = carries on; rejected = turns back. Inside touch: as live. Return touch: through = the level
+behind (back inside) first; rejected = the next line out first. Within 4 h from the minute after the touch; neither otherwise.
+
+**Part 1, return touches, 40 markets, our lines** (`be10_which_return.py`). Section 48 blocks, all data to 2026-12-01. N = the live which-way columns.
+S = N + the distance to each target in day sigmas (section 36 audit fault 5: the odds were never told the spacing). Benchmark = that line's own
+past shares in the calibration window. **S is used if it beats N (95% range clear of 0, both halves > 0) on >= 28 of 40, else N.** A market passes
+if the chosen version beats the benchmark by the same rule on >= 500 touches. **VALIDATED >= 28 of 40, partial 20-27, NULL < 20**; only passing markets
+show the odds; a calibration gap over 3 pp on any of the three outcomes is flagged. S on inside touches is reported only; the live inside odds and
+their forward test stay as they are. A pass means honest base rates, not a trading edge (section 44).
+
+**Part 2, accuracy on his lines against ours, GOLD, EURUSD, NQ** (his replica exists only there). Lift of the through / reject odds over each set's own
+line shares, and of the big-move odds over the old control, his minus ours on the same resampled days. **One set is "more correct" if the 95% range of the
+difference clears 0 the same way on >= 2 of 3 markets, inside touches; otherwise level.** Return touches and calibration gaps beside it.
+
+**Part 3, reaction, the same 3 markets, 2018 on** (`be10_reaction.py`). From the minute after a touch: 0.1 day sigma back the way it came (bounce) or 0.1
+beyond the line first? Equal distances, so the width of a line set cannot help it. Against 20 sets of fake lines (the day's set scaled by a random 7-33%).
+Excess = real minus fake bounce share. **Lines react if the excess clears 0 on >= 2 of 3 (inside touches, 0.1). His react better if his excess minus ours
+clears 0 on >= 2 of 3.** 0.2, 0.3 and return touches are reported beside it, not used to rescue a fail.
+
+**Expectation (a guess).** Part 1 passes but mostly on time of day; S helps. Parts 2 and 3: level, little or no reaction beyond fake lines.
+
+### 54 outcome (2026-12-16): part 1 VALIDATED 40 of 40, parts 2 and 3 LEVEL / NULL
+
+**Part 1, through / rejected on return touches: VALIDATED, 40 of 40, live.** Adding the distance to each target (S) beat the plain version on 40 of 40, so S
+is the live version. Lift over the line's own past shares +2.8% to +10.9%, median +6.6%. Shares (median market): through 23%, rejected 30%, neither 47%.
+On touches that ended through or rejected, the more likely of the two was right 60.3% of the time; always calling that market's commoner one was right 56.6%
+(the commoner one is picked with hindsight). **Base rates, not an edge** (section 44 stands).
+**Calibration flag: 30 of 40 markets are more than 3 pp off on at least one outcome** (mostly "rejected"; worst PLATINUM 5.9, AUDNZD 5.0, SPX500 4.4). The touch
+panel shows each market's figure. Inside touches: S also beat the live version on 40 of 40 (reported only, as registered; live inside odds unchanged).
+A candidate for a registered upgrade.
+
+**Part 2, odds accuracy, C.OG's lines against ours: LEVEL.** Inside touches, his lift minus ours:
+
+| market | through / rejected (S) | big move |
+|---|---|---|
+| GOLD | -0.6 [-2.5, 1.1] | +1.3 [-0.6, 3.1] |
+| EURUSD | -0.2 [-1.1, 0.7] | -0.8 [-1.9, 0.5] |
+| NQ | -0.1 [-1.3, 1.0] | -0.1 [-1.6, 1.4] |
+
+None clears 0. Return touches beside it: which way leans ours (GOLD -3.8 clear, NQ -2.0 not, EURUSD +0.7 not), big move leans his (GOLD +4.5 clear, NQ +3.2
+just short, EURUSD -1.1 not): one market each, so level there too. His gold lines end neither way on 76% of inside touches against our 54%, because his are further apart.
+
+**Part 3, reaction: NULL for both sets.** Excess bounce over fake lines, inside touches, 0.1 day sigma:
+
+| market | his | ours | his minus ours |
+|---|---|---|---|
+| GOLD | -0.1 [-1.1, 1.0] | +0.1 [-0.7, 0.9] | -0.2 [-1.5, 1.1] |
+| EURUSD | +0.8 [-0.0, 1.7] | -0.4 [-1.1, 0.5] | +1.2 [0.1, 2.4] |
+| NQ | +0.8 [-0.0, 1.7] | +0.5 [-0.4, 1.3] | +0.3 [-0.9, 1.5] |
+
+Price bounces at real lines about 49-50% of the time, and at fake lines nearby about 49%. His "reacts better" clears 0 on 1 of 3 (EURUSD, +1.2 points), and goes at 0.2.
+His lines are our replica, not his own posted prices.
+
+**Checks.** The site's JavaScript engine, written separately, reproduces the research rows, outcomes and odds (`js/volLineEngine.test.mjs`). Shuffled-outcome
+control on GOLD: lift -0.62% [-0.87, -0.35], nothing left, as it should be. Features use minutes before the touch only; the outcome starts the minute after.
+
+**Live.** `be10_freeze.py` -> `params.ret.which`; every touch now shows through / rejected by the way price is travelling, with an arrow, and the big-move odds.
+Return touches keep their own log and scorecard (`summary.returns.which`); judge at 500 live touches a market.

@@ -253,6 +253,18 @@ def picture_brightness(ff: str, jpg: bytes) -> float:
         return 0.0
 
 
+def spoken_note(res: dict) -> str | None:
+    """One log line on the spoken edit (the script turned into speech before it is voiced), or None when the programme does not use it."""
+    s = res.get('spoken')
+    if not s:
+        return None
+    if not s.get('ok'):
+        return f"spoken edit: not used, the script was read as written ({s.get('error') or 'no reason given'})"
+    b, a = (s.get('stats') or {}).get('before') or {}, (s.get('stats') or {}).get('after') or {}
+    return (f"spoken edit: {s.get('used')} lines rewritten, {s.get('refused')} kept as written{' (' + s['why'] + ')' if s.get('why') else ''}; average sentence {b.get('avg')} -> {a.get('avg')} words, "
+            f"figures {b.get('figures')} -> {a.get('figures')}, words {b.get('words')} -> {a.get('words')}")
+
+
 def record_frames(base: str, length: str, engine: str, visible: bool, out_dir: Path, rate: float = 1.1, fps: int = 30, prog: dict | None = None) -> dict:
     """FRAME-BY-FRAME: freeze the page clock, then step it 1/fps s at a time with a screenshot after each step (see the module notes)."""
     from playwright.sync_api import sync_playwright
@@ -320,6 +332,8 @@ def record_frames(base: str, length: str, engine: str, visible: bool, out_dir: P
     log(f"captured {len(frames)} frames and {audio.stat().st_size // 1024} KB of sound over {t1 - t0:.1f} s in {time.time() - started:.0f} s; voice: {res.get('voice')} ({((res.get('voiceInfo') or {}).get('server') or {}).get('provider') or '?'}, no robot finish); voiced {res.get('voiced', '?')} of {res.get('lines', '?')} lines")
     if res.get('voiceForced'):
         log(f"voice: {res['voiceForced']}")
+    if spoken_note(res):
+        log(spoken_note(res))
     why = voiced_problem(res)
     if why:
         raise RuntimeError(why)
@@ -366,6 +380,8 @@ def record(base: str, length: str, engine: str, visible: bool, out_dir: Path, ra
     audio.write_bytes(base64.b64decode(res['audio']))
     t0, t1 = res['t0'] / 1000.0, res['t1'] / 1000.0
     log(f"captured {len(frames)} frames and {audio.stat().st_size // 1024} KB of sound over {t1 - t0:.1f} s; voice: {res.get('voice')}; voiced {res.get('voiced', '?')} of {res.get('lines', '?')} lines")
+    if spoken_note(res):
+        log(spoken_note(res))
     why = voiced_problem(res)
     if why:
         raise RuntimeError(why)
@@ -584,7 +600,7 @@ def make_mp3(ff: str, audio: Path, out: Path) -> Path:
     return out
 
 
-LOG_KEYS = ('lines', 'voiced', 'marks', 'script', 'programme', 'headline', 'keys', 'voiceForced')
+LOG_KEYS = ('lines', 'voiced', 'marks', 'script', 'programme', 'headline', 'keys', 'voiceForced', 'spoken')
 
 
 def build_meta(cap: dict, mp4: Path, part: str, fmt: str, rel: dict | None, guide_url: str | None, started: datetime | None = None) -> dict:

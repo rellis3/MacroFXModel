@@ -1,0 +1,188 @@
+{
+ "instrument": "NQ",
+ "lines": "qlike",
+ "inside": {
+  "rows": 23824,
+  "oos": 19884,
+  "to": "2026-12-02",
+  "shares_pct": {
+   "through": 27.8,
+   "rejected": 23.9,
+   "neither": 48.3
+  },
+  "N_over_table": {
+   "n": 19884,
+   "lift_pct": 7.1,
+   "ci": [
+    6.01,
+    8.16
+   ],
+   "halves": [
+    7.58,
+    6.62
+   ],
+   "pass": true
+  },
+  "S_over_table": {
+   "n": 19884,
+   "lift_pct": 8.53,
+   "ci": [
+    7.54,
+    9.62
+   ],
+   "halves": [
+    9.3,
+    7.75
+   ],
+   "pass": true
+  },
+  "S_over_N": {
+   "n": 19884,
+   "lift_pct": 1.54,
+   "ci": [
+    0.98,
+    2.09
+   ],
+   "halves": [
+    1.86,
+    1.21
+   ],
+   "pass": true
+  },
+  "gap_pp": {
+   "N": {
+    "through": 1.8,
+    "rejected": 1.39,
+    "neither": 1.7,
+    "worst": 1.8
+   },
+   "S": {
+    "through": 1.92,
+    "rejected": 1.43,
+    "neither": 2.3,
+    "worst": 2.3
+   }
+  },
+  "lean": {
+   "N": {
+    "decided": 10281,
+    "lean_right_pct": 55.1,
+    "always_commoner_pct": 53.7
+   },
+   "S": {
+    "decided": 10281,
+    "lean_right_pct": 57.3,
+    "always_commoner_pct": 53.7
+   }
+  },
+  "big": {
+   "share_pct": 36.1,
+   "over_old": {
+    "n": 19884,
+    "lift_pct": 28.54,
+    "ci": [
+     26.08,
+     30.59
+    ],
+    "halves": [
+     30.7,
+     26.42
+    ],
+    "pass": true
+   },
+   "gap_pp": 1.85
+  }
+ },
+ "return": {
+  "rows": 9059,
+  "oos": 7456,
+  "to": "2026-11-27",
+  "shares_pct": {
+   "through": 28.9,
+   "rejected": 34.8,
+   "neither": 36.3
+  },
+  "N_over_table": {
+   "n": 7456,
+   "lift_pct": 3.95,
+   "ci": [
+    2.24,
+    5.5
+   ],
+   "halves": [
+    4.67,
+    3.26
+   ],
+   "pass": true
+  },
+  "S_over_table": {
+   "n": 7456,
+   "lift_pct": 6.58,
+   "ci": [
+    4.8,
+    8.33
+   ],
+   "halves": [
+    7.4,
+    5.81
+   ],
+   "pass": true
+  },
+  "S_over_N": {
+   "n": 7456,
+   "lift_pct": 2.74,
+   "ci": [
+    1.82,
+    3.67
+   ],
+   "halves": [
+    2.86,
+    2.63
+   ],
+   "pass": true
+  },
+  "gap_pp": {
+   "N": {
+    "through": 3.24,
+    "rejected": 3.18,
+    "neither": 2.49,
+    "worst": 3.24
+   },
+   "S": {
+    "through": 3.73,
+    "rejected": 3.4,
+    "neither": 2.38,
+    "worst": 3.73
+   }
+  },
+  "lean": {
+   "N": {
+    "decided": 4753,
+    "lean_right_pct": 58.8,
+    "always_commoner_pct": 54.6
+   },
+   "S": {
+    "decided": 4753,
+    "lean_right_pct": 59.4,
+    "always_commoner_pct": 54.6
+   }
+  },
+  "big": {
+   "share_pct": 46.5,
+   "over_old": {
+    "n": 7456,
+    "lift_pct": 28.73,
+    "ci": [
+     25.37,
+     32.1
+    ],
+    "halves": [
+     33.69,
+     24.3
+    ],
+    "pass": true
+   },
+   "gap_pp": 1.48
+  }
+ }
+}

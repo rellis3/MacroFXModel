@@ -425,7 +425,7 @@ export const LOOK_TEXT = {
 // London times and the test of the morning's story (its own "what would show this is wrong"). What is on the clock and what would test the story, never which way.
 const lcFirst = t => (t ? t[0].toLowerCase() + t.slice(1) : t);
 export function watchLine(inp, story = null) {
-  const ev = (inp?.events ?? []).map(normEvent).filter(e => e?.time), big = ev.filter(e => e.big || /\brate (statement|decision)\b|policy rate|cash rate|funds rate|bank rate|\bfomc\b/i.test(e.event));
+  const ev0 = (inp?.events ?? []).map(normEvent).filter(e => e?.time), hm = inp?.now ? londonParts(+new Date(inp.now)).hm : '', ev = hm >= '12:00' ? ev0.filter(e => e.time > hm) : ev0, big = ev.filter(e => e.big || /\brate (statement|decision)\b|policy rate|cash rate|funds rate|bank rate|\bfomc\b/i.test(e.event));
   const names = [...new Set((big.length ? big : ev).sort((a, b) => a.time.localeCompare(b.time)).map(e => `${releaseSay(e.event, e.ccy)} at ${e.time}`))].slice(0, 2);
   const t = [];
   if (names.length) t.push(`To watch today: ${names.length === 2 ? `${names[0]} and ${names[1]}` : names[0]} London time.`);

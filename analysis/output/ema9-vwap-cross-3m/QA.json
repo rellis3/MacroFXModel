@@ -1,0 +1,61 @@
+{
+  "id": "ema9-vwap-cross-3m",
+  "at": "2026-12-16T00:47:59.788Z",
+  "outcomes": [
+    {
+      "code": "MISALIGNED",
+      "detail": "scored data runs past the lockbox cut 2026-08-21 (meta.window.1); prereg Data row says: \"This is the only intraday cache present in this cloud session: `VolRangeForecaster/data/m1/` and the bid/ask store are absent and OANDA returns \"Insufficient authorization\" from here, so the window sits entirely **after** the 2026-08-21 lockbox cut (see §7b)\"",
+      "numbers": {
+        "latest": "2026-12-09",
+        "lockbox": "2026-08-21"
+      },
+      "kind": "mechanical",
+      "blocks": [],
+      "exemption": "(LOCKBOX) — the only intraday price cache present in this cloud session covers"
+    }
+  ],
+  "verdictWord": "underpowered",
+  "notes": [
+    "MISALIGNED is exempted by the prereg: (LOCKBOX) — the only intraday price cache present in this cloud session covers"
+  ],
+  "inputs": {
+    "prereg": "forge/EMA9_VWAP_CROSS_3M_PREREG.md",
+    "preregRegistered": "2026-12-16",
+    "preregFirstCommit": {
+      "sha": "42471f49",
+      "date": "2026-12-16T00:39:20+00:00",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/ema9-vwap-cross-3m/results.json",
+    "resultsMd": "analysis/output/ema9-vwap-cross-3m/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-16T00:47:31Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "underpowered",
+    "verdictSource": "results.json verdict",
+    "seed": 20261216,
+    "B": 2000,
+    "blocks": 31,
+    "bar": 0,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 2.24,
+    "registeredMdeProse": null,
+    "controls": [
+      "controls",
+      "C1_mirror",
+      "C2_random_side",
+      "C4_shuffled_bars"
+    ],
+    "splits": [
+      "h1",
+      "h2"
+    ],
+    "latestScoredDate": {
+      "key": "meta.window.1",
+      "date": "2026-12-09"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

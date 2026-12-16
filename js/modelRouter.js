@@ -182,6 +182,9 @@ export const TASK_CLASS = {
   // the Helix Letter's editor (js/jarvis/helixEditorCore.js; owner 2026-12-11): ONE call per edition (about 8k tokens in, 2k out), the paper's words rewritten for reading.
   'helix-weekly-editor': { ledger: null, label: 'Helix weekly: the editor (the week, written for reading)', defaultProvider: 'anthropic', models: { anthropic: 'claude-opus-5-5' }, effort: { anthropic: 'medium' } },
   'helix-letter-editor': { ledger: null, label: 'Helix Letter: the editor (words for reading)', defaultProvider: 'anthropic', models: { anthropic: 'claude-opus-5-5' }, effort: { anthropic: 'medium' } },
+  // the spoken edit (js/jarvis/helixSpokenCore.js; owner 2026-12-16, "a scripting issue rather than a voicing issue"): ONE call before each morning and evening briefing turns its script into speech
+  // (about 4k tokens in, 2k out, a few pence); every line is checked in code and a refused one keeps its original words.
+  'helix-spoken': { ledger: null, label: 'Helix: the spoken edit (the briefing said as a person would)', defaultProvider: 'anthropic', models: { anthropic: 'claude-opus-5-5' }, effort: { anthropic: 'medium' } },
   'helix-podcast': { ledger: null,  label: 'Helix podcast: the script', defaultProvider: 'anthropic', models: { anthropic: 'claude-opus-5-5' }, effort: { anthropic: 'medium' } },
   // summarising supplied text — the cheap jobs
   'headlines':    { ledger: null,    label: 'Headline summary',  cheapSafe: true, defaultProvider: 'deepseek' },

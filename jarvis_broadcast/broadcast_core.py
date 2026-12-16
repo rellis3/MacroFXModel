@@ -83,7 +83,7 @@ PART_TITLES = {'morning': 'Morning Briefing', 'afternoon': 'Afternoon Briefing',
 WINDOWS = {'morning': ((6, 45), (11, 30)), 'evening': ((18, 0), (23, 59)), 'weekly': ((7, 0), (23, 59)), 'weekahead': ((16, 0), (23, 59)), 'special': ((7, 0), (22, 30))}
 # the weekly window is day-aware: Saturday 07:00-23:59 (WINDOWS) or Sunday 00:00-12:00 (a Saturday run that slipped overnight); the week ahead is Sundays only
 WEEKLY_SUNDAY_UNTIL = (12, 0)
-PAGE_PROGRAMME = {'morning': ('briefing', None), 'evening': ('briefing', 'evening'), 'afternoon': ('briefing', None), 'weekly': ('weekly', None), 'weekahead': ('weekahead', None), 'special': ('special', 'evening')}
+PAGE_PROGRAMME = {'morning': ('briefing', None), 'evening': ('briefing', 'evening'), 'afternoon': ('briefing', 'morning'), 'weekly': ('weekly', None), 'weekahead': ('weekahead', None), 'special': ('special', 'evening')}
 
 
 def resolve_part(now: datetime, requested: str | None = None, force: bool = False) -> tuple[str | None, str | None]:

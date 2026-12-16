@@ -6,6 +6,8 @@
 // A ROBOT FINISH (FX_LEVELS: human / a little robotic (default) / full robot) runs the clip through the HUD's audio context: a ring modulator and a short metallic comb. Recorded with the tab like the rest.
 // The words are whatever is already on screen; nothing is generated here. Description only.
 
+import { breathe } from './voiceBreath.js';
+
 const MAX_CLIPS = 80, LS = 'jarvisVoice:v1';
 export const KOKORO_VOICES = [['bm_george', 'GEORGE'], ['bm_daniel', 'DANIEL'], ['bm_lewis', 'LEWIS'], ['bm_fable', 'FABLE']];
 /** The robot finish on the voice: off, a light machine edge (default), or a full synthetic voice. */
@@ -46,7 +48,8 @@ function serverEngine(win) {
           const ac = new win.AbortController(), to = win.setTimeout(() => ac.abort(), Math.min(50000, 15000 + 70 * t.length));
           const r = await win.fetch('/api/jarvis/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t, rate: bake, ...(prov ? { provider: prov } : {}), ...(cx?.prev ? { prev: sayName(cx.prev).slice(0, 600) } : {}), ...(cx?.next ? { next: sayName(cx.next).slice(0, 600) } : {}) }), signal: ac.signal }).finally(() => win.clearTimeout(to));
           if (!r.ok) throw new Error(String(r.status)); provider = r.headers.get('X-Jarvis-Voice') || provider;
-          const blob = await r.blob(); if (!blob.size) throw new Error('empty'); failures = 0; const u = win.URL.createObjectURL(blob); const hr = Number(r.headers.get('X-Jarvis-Rate')); byUrl.set(u, { provider: r.headers.get('X-Jarvis-Voice') || '', rate: bake, baked: Number.isFinite(hr) && hr > 0 ? hr : null }); return u;
+          const raw = await r.blob(); if (!raw.size) throw new Error('empty'); const blob = /eleven/i.test(r.headers.get('X-Jarvis-Voice') || '') ? raw : await breathe(raw, win);      // the free voice runs its commas together: breathing space (voiceBreath.js)
+          failures = 0; const u = win.URL.createObjectURL(blob); const hr = Number(r.headers.get('X-Jarvis-Rate')); byUrl.set(u, { provider: r.headers.get('X-Jarvis-Voice') || '', rate: bake, baked: Number.isFinite(hr) && hr > 0 ? hr : null }); return u;
         } catch (e) { clips.del(key); if (++failures >= 3) disabledUntil = Date.now() + 5 * 60_000; return null; }     // one slow line (prefetch + play = 2) must not silence the rest of the show
       })();
       clips.set(key, p); return p;

@@ -4,20 +4,20 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-15.
+Generated 2026-12-16.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **863** |
+| claims tested (validated + null + underpowered) | **864** |
 | validated | 216 |
 | null | 362 |
-| underpowered | 285 |
+| underpowered | 286 |
 | context (base rates, descriptions: not counted as tests) | 127 |
 | pre-registrations with no banked verdict (below) | 27 |
 
-**What the count says (Lesson 02 §05).** If none of the 863 claims were real, tests at the usual 5% size would still pass
+**What the count says (Lesson 02 §05).** If none of the 864 claims were real, tests at the usual 5% size would still pass
 about **43.2** of them by luck. 216 passed, so most passes are unlikely to be luck alone, but
 **roughly 43 of the 216 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
@@ -1017,6 +1017,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-15 | oi-strike-cross-section-q1 | positioning | underpowered | forge/OI_STRIKE_CROSS_SECTION_PREREG.md |
 | 2026-12-15 | oi-strike-cross-section-q2 | positioning | underpowered | forge/OI_STRIKE_CROSS_SECTION_PREREG.md |
 | 2026-12-15 | oi-strike-cross-section-q3 | positioning | underpowered | forge/OI_STRIKE_CROSS_SECTION_PREREG.md |
+| 2026-12-16 | ema9-vwap-cross-3m | misc | underpowered | forge/EMA9_VWAP_CROSS_3M_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 

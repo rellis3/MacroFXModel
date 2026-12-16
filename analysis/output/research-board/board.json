@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -70,6 +70,29 @@
   }
  ],
  "cards": [
+  {
+   "id": "vts-one-read-cog-vs-ours",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "One read per line touch (through or reject, plus big move), and C.OG's lines against ours",
+   "theory": "Owner 15 Dec: whichever side price comes from, say through or reject, and whether it will be a big move. And do C.OG's wider lines get a better reaction or better odds than our QLIKE lines?",
+   "why": "Return touches only carry a size score, so the page shows two kinds of label; his lines were only compared on size",
+   "objective": "Through / reject odds on return touches beat the line's own history on >= 28 of 40 markets; his lines 'better' only if clear on >= 2 of 3 (gold, EURUSD, NQ)",
+   "steps": [
+    "prereg (book 54)",
+    "through / reject on return touches, 40 markets",
+    "reaction against fake lines, his and ours",
+    "odds accuracy, his and ours",
+    "live if it passes"
+   ],
+   "outcome": "Through / reject odds on return touches beat the line's own history on 40 of 40 markets and are live (base rates, not an edge; 30 of 40 markets are more than 3 points off on at least one outcome). C.OG's lines and ours: odds equally good on gold, EURUSD and NQ. Neither set makes price bounce more than fake lines nearby.",
+   "next": "Judge the live return-touch odds at 500 a market. Candidate: add target distances to the main (inside) which-way odds, which helped on 40 of 40 in the backtest",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": "",
+   "log": ""
+  },
   {
    "id": "vts-touch-from-outside",
    "programme": "Vol term structure",

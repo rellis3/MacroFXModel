@@ -11,7 +11,9 @@
  * HL width / high so far - HL width). A touch = a minute bar's high (low) reaches the level from inside; re-armed after
  * price moves back 0.1 x the day's sigma; the open needs price to have left it first. Rows 02:05-20:00 London.
  * RETURN touches (opts.ret, book section 53): price first trades beyond a Close / Proj line by 0.1 x sigma, then comes back to
- * it from outside. Their own rows and their own frozen fit (params.ret); side stays the line's own side; size odds only.
+ * it from outside. Their own rows and their own frozen fits (params.ret, and params.ret.which for through / rejected, section 54);
+ * side stays the line's own side. THROUGH / REJECTED are named by the way price is TRAVELLING, for every touch: through = it
+ * carries on (a return touch: the level behind first), rejected = it turns back (a return touch: the next line out first).
  * Forecast: chance of a BIG MOVE in the 60 minutes from the minute after the touch (realised variance >= 1.5 x what the
  * clock usually carries at that time, sigma^2 x trailing-252-session time-of-day share). SIZE ONLY: it says nothing about
  * which way. Inputs at touch minute m use minutes < m only (the touch bar's close is not read), so the forecast is known
@@ -192,9 +194,11 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1, opts = {}) {
           rel_b30: rel.some(x => x >= m - 30 && x < m) ? 1 : 0, rel_a60: rel.some(x => x >= m && x < m + 60) ? 1 : 0,
         };
         for (let h = 3; h <= 19; h++) f[`hr_${h}`] = hr === h ? 1 : 0;
-        const thr = sp.thr(m), rej = sp.rej(m);
-        const row = { key: sp.key, fam: sp.fam, q: sp.q, side: sp.side, m, n, level: lvA[m], f, y: outcome(m), hour: hourView(m), thr, rej, y240: which(m, sp.side, thr, rej) };
-        if (params) { row.p = prob(params, f); row.p_old = prob(params.old_control, f); row.pw = ret ? null : prob3(params.which, f); }
+        const out = sp.thr(m), inn = sp.rej(m);              // the next line out, the level behind
+        if (ret) for (const [c, v] of [['ld_out', out], ['ld_in', inn]]) f[c] = Math.log(Math.max(Math.abs(v - lvA[m]) / (sg * o), 0.01));
+        const wy = which(m, sp.side, out, inn), thr = ret ? inn : out, rej = ret ? out : inn;
+        const row = { key: sp.key, fam: sp.fam, q: sp.q, side: sp.side, m, n, level: lvA[m], f, y: outcome(m), hour: hourView(m), thr, rej, y240: ret && (wy === 0 || wy === 1) ? 1 - wy : wy };
+        if (params) { row.p = prob(params, f); row.p_old = prob(params.old_control, f); row.pw = prob3(params.which, f); }
         rows.push(row);
       }
       const ra = nxt(rearm, m + 1);
