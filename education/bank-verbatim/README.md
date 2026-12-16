@@ -13,12 +13,12 @@ Source: cog000.github.io/Education-Bank/ (and the lessons it links to), read fro
 | Data-Terminal-Software | 2710 | 0 | https://cog000.github.io/Data-Terminal-Software/ |
 | Fixed-Income | 31894 | 0 | https://cog000.github.io/Fixed-Income/ |
 | From-Regression-To-Production-Models | 9275 | 0 | https://cog000.github.io/From-Regression-To-Production-Models/ |
-| Lesson-01-Foundations-Of-Open-Interest | 9894 | 2 | https://cog000.github.io/Lesson-01-Foundations-Of-Open-Interest/ |
-| Lesson-02-Reading-The-CME-Data-Access | 11067 | 2 | https://cog000.github.io/Lesson-02-Reading-The-CME-Data-Access/ |
-| Lesson-03-Futures-To-CFD-Conversion | 9150 | 0 | https://cog000.github.io/Lesson-03-Futures-To-CFD-Conversion/ |
-| Lesson-04-The-Open-Interest-Matrix | 11634 | 0 | https://cog000.github.io/Lesson-04-The-Open-Interest-Matrix/ |
-| Lesson-05-Gamma-Dealer-Dynamics | 12000 | 0 | https://cog000.github.io/Lesson-05-Gamma-Dealer-Dynamics/ |
-| Lesson-06-Trading-Frameworks | 12403 | 0 | https://cog000.github.io/Lesson-06-Trading-Frameworks/ |
+| Lesson-01-Foundations-Of-Open-Interest | 17836 | 0† | https://cog000.github.io/Lesson-01-Foundations-Of-Open-Interest/ |
+| Lesson-02-Reading-The-CME-Data-Access | 23092 | 0† | https://cog000.github.io/Lesson-02-Reading-The-CME-Data-Access/ |
+| Lesson-03-Futures-To-CFD-Conversion | 19286 | 0† | https://cog000.github.io/Lesson-03-Futures-To-CFD-Conversion/ |
+| Lesson-04-The-Open-Interest-Matrix | 21062 | 0† | https://cog000.github.io/Lesson-04-The-Open-Interest-Matrix/ |
+| Lesson-05-Gamma-Dealer-Dynamics | 28279 | 0† | https://cog000.github.io/Lesson-05-Gamma-Dealer-Dynamics/ |
+| Lesson-06-Trading-Frameworks | 24489 | 0† | https://cog000.github.io/Lesson-06-Trading-Frameworks/ |
 | Macro-Data-Importance | 15036 | 0 | https://cog000.github.io/Macro-Data-Importance/ |
 | Measuring-Model-Fit | 12599 | 0 | https://cog000.github.io/Measuring-Model-Fit/ |
 | Multiple-Regression-Factor-Models | 7063 | 0 | https://cog000.github.io/Multiple-Regression-Factor-Models/ |
@@ -44,3 +44,24 @@ Source: cog000.github.io/Education-Bank/ (and the lessons it links to), read fro
 | Lesson-3 | 9268 | 0 | https://free-education0.github.io/Lesson-3/ |
 
 Interactive demos in the Micro Learning Bank are code on the page, not data. Their captions are recorded; their charts are not.
+
+## Open Interest, December 2026 refresh
+
+The six Open Interest lessons were rewritten by the author and re-read on **2026-12-16**. Each of those folders now holds
+two editions:
+
+- `PAGE_TEXT.md` — the current edition (2026-12-16).
+- `PAGE_TEXT_2026-10-20.md` — the previous edition, kept because the refresh **corrects** several claims in it. The digest
+  in `../open-interest-course-notes.md` lists what changed; read that before trusting anything quoted from the old file.
+
+† The refreshed pages no longer embed the CME's own screenshots — the author replaced them with described, simulated
+figures and states that the exchange's pictures "are not reproduced". The `figures/fig01.png`/`fig02.png` in
+Lesson-01 and Lesson-02 belong to the **archived** October edition and are kept with it.
+
+The refreshed pages are personally licensed and watermarked. Before committing them here, two things were stripped,
+because this repository is public:
+
+- the per-licensee **zero-width watermark runs** embedded throughout the body text, and
+- the per-page footer carrying the licensee name, member number and a unique `Ref` tracing code.
+
+Nothing else was changed. Keep stripping both from any future refresh.
