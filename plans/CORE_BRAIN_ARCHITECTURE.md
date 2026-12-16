@@ -501,6 +501,15 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     exits non-zero but wrote its stores after it started warns (the OI download's own compare). JOBS maps each job to the stores it feeds.
   - First live read 14:07: 23 jobs, 4 data jobs failing (the three IBKR central-bank / basis / skew / chain runs, OI), IB Gateway not
     listening, CB 0630 and the R2 backup missed their Saturday runs.
+- **2026-12-16:** **Believe It or Bin It** (`js/core/evidenceGame.js`, `evidence-game.html`, `GET /api/core/evidence-game` + `POST /call` + `POST /reset`).
+  The Evidence Book played as a judgement drill: the claim as pre-registered, its sample and its bar, and the player calls the verdict before the result is shown.
+  A shared module and a global core route, not a dataset: it is a view over the banked book (`js/deskEvidence.js`) with no new maths, no new data and no quality
+  contract of its own. Three decisions worth keeping: (1) only SETTLED verdicts are dealt — 156 of the 990 entries were reopened or could not be traced by the code
+  audit, and a verdict that is not settled is not a fact to score a call against, leaving 741 playable; (2) the verdict never leaves the server before the call, so it
+  is not in the page source or the network tab (GET sends redacted cards, `POST /call` is the only reveal) and the redaction is guarded over every entry by
+  `js/core/evidenceGame.test.mjs`; (3) the benchmark is named on the page, as the house rules require — the deck runs 36% underpowered, so answering "underpowered" to
+  everything scores 36%, and that is the line, not 0%. Scored with a proper multi-class Brier, so a confident wrong call costs more than a hedged one and hedging a
+  call you knew costs something too.
 - **2026-12-12 (later):** `market-stats` on the core (owner: "yeah add to the core"). Layer 3, shadow. `js/core/marketStats.js` holds the page's live maths
   unchanged (sessions, ranges, ADR) plus the odds lookups as data, over the market-stats study tables and the shared desk-bars pulls (no new OANDA route).
   - The page's Live tab now reads `/api/core/market-stats?inst=`; old browser calc vs core compared on production bars (9 markets, every ~35 minutes over

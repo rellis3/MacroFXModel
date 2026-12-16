@@ -167,6 +167,8 @@ export const EXCLUDED_PAGES = {
   'vol-layer-day.html': 'research view: how the vol layer is used through a trading day (static explainer, no data feed)',
   'surprise-size.html': 'research view: does a bigger data surprise mean a bigger release-window range beyond the production forecast (surprise-size-pooled, 8 economies, reads analysis/output/surprise-size-pooled/results.json)',
   'bias-evidence.html': 'research view: the evidence behind the bias card (built from analysis/output/bias-evidence/manifest.json)',
+  'evidence-game.html': 'education: Believe It or Bin It, the Evidence Book played as a judgement drill (js/core/evidenceGame.js, /api/core/evidence-game) — a view over the banked book plus the player\'s own calibration record, no feed of its own',
+  'desk-day.html': 'education: Desk Day, one past London session replayed beat by beat with its macro driver board (js/core/deskDay.js, /api/core/desk-day) — reads FRED dailies, the committed calendar files and OANDA at request time, point in time; not an information feed',
   'drift.html': 'research view',
   'noise-area-build.html': 'research tool: the noise-area strategy builder (study noise-area-build); not an information feed',
   'forecast-analysis.html': 'research view: what price does at each vol-forecast line',

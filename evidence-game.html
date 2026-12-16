@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Believe It or Bin It — the Evidence Book, played</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;--card:#161b22;--card2:#1c2330;--card3:#222b38;--border:#30363d;--border2:#3d4654;
+    --text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --bull:#10b981;--amber:#d29922;--blue:#4f7df0;--red:#f85149;--purple:#a78bfa;--slate:#8b97a6;
+    --bull-bg:rgba(16,185,129,.11);--amber-bg:rgba(210,153,34,.11);--blue-bg:rgba(79,125,240,.11);
+    --red-bg:rgba(248,81,73,.11);--purple-bg:rgba(167,139,250,.11);--slate-bg:rgba(139,151,166,.10);
+    --sans:'DM Sans',-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'DM Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+    --r:10px;--rl:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font:400 14px/1.6 var(--sans);padding-bottom:72px;
+    background-image:radial-gradient(900px 480px at 85% -8%,rgba(79,125,240,.07),transparent 62%),radial-gradient(700px 420px at -8% 4%,rgba(167,139,250,.055),transparent 60%);
+    background-attachment:fixed}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* ── header ─────────────────────────────────────────── */
+  .hdr{position:sticky;top:0;z-index:60;background:rgba(13,17,23,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);padding:11px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .hdr h1{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+  .hdr .sub{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:.04em}
+  .hdr .spacer{flex:1}
+  .hbtn{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:7px;
+    padding:6px 13px;font:500 12px var(--sans);cursor:pointer;transition:.14s}
+  .hbtn:hover{color:var(--text);border-color:var(--border2)}
+  .hbtn.on{color:var(--text);background:var(--card3);border-color:var(--slate)}
+
+  .wrap{max-width:780px;margin:0 auto;padding:26px 20px 0}
+  .wide{max-width:980px}
+
+  /* ── intro ──────────────────────────────────────────── */
+  .kicker{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--purple);margin-bottom:9px}
+  .lede{font-size:26px;font-weight:600;line-height:1.25;letter-spacing:-.018em;margin-bottom:12px}
+  .dek{color:var(--text2);font-size:14.5px;line-height:1.7;margin-bottom:16px}
+  .dek b{color:var(--text);font-weight:500}
+  .rule{height:1px;background:var(--border);margin:24px 0}
+
+  .bench{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 15px;border:1px solid var(--border);
+    border-left:3px solid var(--amber);border-radius:var(--r);background:var(--card);font-size:12.5px;color:var(--text2);line-height:1.6}
+  .bench b{color:var(--text);font-weight:500}
+
+  /* ── the card ───────────────────────────────────────── */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:18px}
+  .card-top{padding:18px 22px 6px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .chip{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:5px;
+    background:var(--slate-bg);color:var(--text2);border:1px solid var(--border)}
+  .chip.dom{background:var(--blue-bg);color:var(--blue);border-color:transparent}
+  .claim{padding:4px 22px 18px;font-size:19.5px;font-weight:500;line-height:1.45;letter-spacing:-.011em}
+  .claim-lab{padding:0 22px;font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+
+  .design{border-top:1px solid var(--border);background:var(--card2);padding:14px 22px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:13px 22px}
+  .d-item{min-width:0}
+  .d-lab{font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:3px}
+  .d-val{font-size:12.5px;color:var(--text);line-height:1.5;word-break:break-word}
+  .d-val.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px}
+  .d-val.none{color:var(--text3);font-style:italic}
+
+  /* ── the call ───────────────────────────────────────── */
+  .call{padding:18px 22px 20px;border-top:1px solid var(--border)}
+  .call-lab{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:11px}
+  .verds{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+  @media(min-width:720px){.verds{grid-template-columns:repeat(4,1fr)}}
+  .verd{text-align:left;background:var(--card2);border:1.5px solid var(--border);border-radius:var(--r);
+    padding:11px 12px;cursor:pointer;font-family:var(--sans);transition:.14s;color:var(--text2);
+    display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+  .verd:hover{border-color:var(--border2);background:var(--card3)}
+  .verd .w{display:flex;align-items:center;gap:6px;font:700 11.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px;color:var(--text2)}
+  .verd .k{font:400 9.5px var(--mono);color:var(--text3);border:1px solid var(--border);border-radius:3px;padding:0 4px;margin-left:auto}
+  .verd .h{font-size:11px;line-height:1.45;color:var(--text3)}
+  .verd[aria-pressed="true"]{background:var(--card3)}
+  .verd[data-v="validated"][aria-pressed="true"]{border-color:var(--bull);background:var(--bull-bg)}
+  .verd[data-v="validated"][aria-pressed="true"] .w{color:var(--bull)}
+  .verd[data-v="null"][aria-pressed="true"]{border-color:var(--slate);background:var(--slate-bg)}
+  .verd[data-v="null"][aria-pressed="true"] .w{color:var(--text)}
+  .verd[data-v="underpowered"][aria-pressed="true"]{border-color:var(--purple);background:var(--purple-bg)}
+  .verd[data-v="underpowered"][aria-pressed="true"] .w{color:var(--purple)}
+  .verd[data-v="context"][aria-pressed="true"]{border-color:var(--amber);background:var(--amber-bg)}
+  .verd[data-v="context"][aria-pressed="true"] .w{color:var(--amber)}
+
+  .conf{margin-top:18px;opacity:.45;pointer-events:none;transition:opacity .2s}
+  .conf.live{opacity:1;pointer-events:auto}
+  .conf-row{display:flex;align-items:baseline;gap:10px;margin-bottom:7px}
+  .conf-n{font:500 22px var(--mono);font-variant-numeric:tabular-nums;color:var(--text);letter-spacing:-.02em}
+  .conf-say{font-size:12px;color:var(--text2)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
+    background:linear-gradient(90deg,var(--border2) 0%,var(--blue) 100%);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+    background:var(--text);border:3px solid var(--bg);cursor:pointer;box-shadow:0 0 0 1px var(--border2)}
+  input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:var(--text);
+    border:3px solid var(--bg);cursor:pointer;box-shadow:0 0 0 1px var(--border2)}
+  .ticks{display:flex;justify-content:space-between;font:400 9.5px var(--mono);color:var(--text3);margin-top:5px}
+
+  .lock{margin-top:17px;width:100%;padding:12px;border-radius:var(--r);border:1px solid var(--border);
+    background:var(--card3);color:var(--text3);font:600 13px var(--sans);cursor:not-allowed;transition:.16s}
+  .lock.ready{background:var(--text);color:#0d1117;border-color:var(--text);cursor:pointer}
+  .lock.ready:hover{background:#fff}
+
+  /* ── the reveal ─────────────────────────────────────── */
+  .reveal{border-top:1px solid var(--border)}
+  .banner{padding:13px 22px;display:flex;align-items:center;gap:11px;flex-wrap:wrap;font-size:13.5px}
+  .banner .mark{font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:5px}
+  .banner.right{background:var(--bull-bg);border-bottom:1px solid rgba(16,185,129,.25)}
+  .banner.right .mark{background:var(--bull);color:#06281d}
+  .banner.wrong{background:var(--red-bg);border-bottom:1px solid rgba(248,81,73,.25)}
+  .banner.wrong .mark{background:var(--red);color:#2b0806}
+  .banner .was{font-weight:600}
+  .banner .brier{margin-left:auto;font:400 11px var(--mono);color:var(--text3)}
+  .rv-sec{padding:15px 22px;border-bottom:1px solid var(--border)}
+  .rv-sec:last-child{border-bottom:none}
+  .rv-lab{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+  .rv-body{font-size:13px;line-height:1.68;color:var(--text2)}
+  .rv-body.use{color:var(--text)}
+  .rv-tag{font:400 11.5px var(--mono);color:var(--text3);line-height:1.6;word-break:break-word}
+  .rv-links{display:flex;gap:14px;flex-wrap:wrap;font:400 11.5px var(--mono)}
+  .next{display:flex;gap:10px;padding:15px 22px;background:var(--card2);border-top:1px solid var(--border)}
+  .next button{flex:1;padding:11px;border-radius:var(--r);border:1px solid var(--border);background:var(--text);
+    color:#0d1117;font:600 13px var(--sans);cursor:pointer}
+  .next button:hover{background:#fff}
+  .next button.ghost{background:var(--card3);color:var(--text2);border-color:var(--border)}
+  .next button.ghost:hover{background:var(--card3);color:var(--text)}
+
+  /* ── the record ─────────────────────────────────────── */
+  .rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:11px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px}
+  .stat .v{font:500 25px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1}
+  .stat .l{font:500 9.5px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--text3);margin-top:5px}
+  .stat .s{font-size:11px;color:var(--text3);margin-top:4px;line-height:1.45}
+  .stat.good .v{color:var(--bull)}.stat.bad .v{color:var(--red)}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:17px 20px;margin-bottom:16px}
+  .panel h3{font:600 13.5px var(--sans);margin-bottom:4px}
+  .panel .note{font-size:11.5px;color:var(--text3);line-height:1.6;margin-bottom:13px}
+  table{width:100%;max-width:580px;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font:500 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text3);
+    padding:0 10px 7px 0;border-bottom:1px solid var(--border)}
+  td{padding:7px 10px 7px 0;border-bottom:1px solid rgba(48,54,61,.5);color:var(--text2);
+    font-variant-numeric:tabular-nums}
+  td.n{font-family:var(--mono)}
+  tr:last-child td{border-bottom:none}
+  .bar{height:5px;border-radius:3px;background:var(--card3);overflow:hidden;min-width:54px}
+  .bar i{display:block;height:100%;background:var(--blue);border-radius:3px}
+  .empty{color:var(--text3);font-size:12.5px;line-height:1.7;font-style:italic}
+  footer{max-width:780px;margin:30px auto 0;padding:18px 20px 0;border-top:1px solid var(--border);
+    font-size:11.5px;color:var(--text3);line-height:1.7}
+  .hide{display:none!important}
+  .spin{color:var(--text3);font-size:12.5px;padding:30px 0;text-align:center;font-family:var(--mono)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>Believe It or Bin It</h1>
+  <span class="sub" id="hdr-mode">daily hand</span>
+  <span class="spacer"></span>
+  <button class="hbtn on" id="tab-play">Play</button>
+  <button class="hbtn" id="tab-rec">Record</button>
+  <a class="hbtn" href="evidence.html" style="text-decoration:none">Evidence Book</a>
+</div>
+
+<!-- ───────────────────────── PLAY ───────────────────────── -->
+<div id="view-play">
+  <div class="wrap" id="intro">
+    <div class="kicker">Research judgement, drilled</div>
+    <div class="lede">You cannot learn from a null you were simply told about.</div>
+    <p class="dek">Every card below is a real study this desk pre-registered and ran. You get the claim <b>as it was written before the answer existed</b>, the sample it was tested on, and the bar it had to clear. You do not get the result. Call the verdict, say how sure you are, and then the whole entry opens: what was found, how it may be quoted, and what it changed.</p>
+    <p class="dek">The verdict is held on the server until you commit, so it is not in this page or in the network tab before your call. Research judgement is the scarcest skill on a desk and the only way to build it is to feel the pull of a plausible claim and then be marked.</p>
+    <div class="bench" id="bench">Loading the deck…</div>
+    <div class="rule"></div>
+  </div>
+
+  <div class="wrap" id="stage">
+    <div class="spin" id="loading">dealing…</div>
+  </div>
+</div>
+
+<!-- ───────────────────────── RECORD ───────────────────────── -->
+<div id="view-rec" class="hide">
+  <div class="wrap wide">
+    <div class="kicker">Your record</div>
+    <div class="lede" style="font-size:22px" id="rec-head">No calls yet.</div>
+    <p class="dek" id="rec-dek">Play a hand and this fills in: accuracy against the benchmark, whether your confidence means anything, and which verdict word you get wrong.</p>
+    <div class="rec-grid" id="rec-stats"></div>
+    <div class="panel">
+      <h3>Is your confidence worth anything?</h3>
+      <p class="note">Each band is the calls you made at that confidence. If you are calibrated, <b>said</b> and <b>hit</b> match. Saying 90% and hitting 60% is not bad luck, it is overconfidence — and it is the one thing on this page that transfers straight to a trading decision.</p>
+      <div id="rec-cal"></div>
+    </div>
+    <div class="panel">
+      <h3>By domain</h3>
+      <p class="note">Where your judgement is good and where it is not, over the domains the book uses.</p>
+      <div id="rec-dom"></div>
+    </div>
+    <div class="panel">
+      <h3>The word you miss</h3>
+      <p class="note">Each row is a true verdict and what you called it instead. Calling underpowered studies "null" is the classic error: it treats "we could not have seen it" as "it is not there".</p>
+      <div id="rec-conf"></div>
+    </div>
+    <div class="panel">
+      <h3>Reset</h3>
+      <p class="note">Clears every call and starts the record again. The deck is unaffected.</p>
+      <button class="hbtn" id="btn-reset">Reset my record</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Built on <a href="evidence.html">the Evidence Book</a> (<span class="num" id="f-n">—</span> banked studies, <span class="num" id="f-play">—</span> of them playable).
+  Entries the code audit reopened or could not trace are never dealt: a verdict that is not settled is not a fact to be scored against.
+  Nothing here is a trading signal, and a card is a question about <em>evidence</em>, never about what a market will do next.
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = (v, d = 0) => v == null ? '—' : (v * 100).toFixed(d) + '%';
+
+const VERD = {
+  validated:    { label: 'Validated',    hint: 'Pre-registered, passed, interval clear of zero.' },
+  null:         { label: 'Null',         hint: 'Tested, nothing found — and the design could have found it.' },
+  underpowered: { label: 'Underpowered', hint: 'Only a far bigger effect could have shown up. Rules out a large one; silent on a small one.' },
+  context:      { label: 'Context',      hint: 'A base rate or a description. No claim of prediction.' },
+};
+const ORDER = ['validated', 'null', 'underpowered', 'context'];
+
+const state = { mode: 'daily', cards: [], i: 0, pick: null, conf: 60, bench: null, tally: null, locked: false, counts: null };
+
+/* how a probability reads in words — a number you cannot say out loud is a number you have not committed to */
+function inWords(c) {
+  if (c >= 95) return 'all but certain';
+  if (c >= 85) return 'about 6 times in 7';
+  if (c >= 75) return 'about 3 times in 4';
+  if (c >= 65) return 'about 2 times in 3';
+  if (c >= 55) return 'a bit better than a coin';
+  if (c >= 40) return 'barely better than a guess';
+  return 'a shrug — one in four is the floor';
+}
+
+async function api(path, opts) {
+  const r = await fetch('/api/core/evidence-game' + path, opts);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+async function load(mode = state.mode, domain = null) {
+  state.mode = mode;
+  $('#hdr-mode').textContent = mode === 'daily' ? 'daily hand' : 'free play';
+  const q = new URLSearchParams({ mode });
+  if (domain) q.set('domain', domain);
+  const d = await api('?' + q);
+  state.cards = d.cards || [];
+  state.bench = d.benchmark || null;
+  state.tally = d.record || null;
+  state.counts = d.deck || null;
+  state.i = 0;
+  $('#f-n').textContent = d.deck?.banked ?? '—';
+  $('#f-play').textContent = d.deck?.playable ?? '—';
+  renderBench();
+  renderCard();
+  renderRecord();
+}
+
+function renderBench() {
+  const b = state.bench;
+  if (!b) return;
+  $('#bench').innerHTML = 'Name the benchmark before you score yourself. Of the <b class="num">' + b.n + '</b> playable cards, '
+    + '<b class="num">' + pct(b.share.null) + '</b> are null, <b class="num">' + pct(b.share.underpowered) + '</b> underpowered, '
+    + '<b class="num">' + pct(b.share.validated) + '</b> validated and <b class="num">' + pct(b.share.context) + '</b> context. '
+    + 'So answering <b>"' + b.commonest + '"</b> to everything scores <b class="num">' + pct(b.alwaysSame) + '</b> &mdash; that is the line to beat, not zero.';
+}
+
+function dItem(lab, val, mono, title) {
+  const none = val == null || val === '';
+  return '<div class="d-item"><div class="d-lab">' + lab + '</div><div class="d-val' + (mono ? ' mono' : '') + (none ? ' none' : '') + '"'
+    + (title ? ' title="' + esc(title) + '"' : '') + '>' + (none ? 'not stated' : esc(val)) + '</div></div>';
+}
+const fileOf = p => p ? String(p).split('/').pop() : p;
+
+function renderCard() {
+  $('#loading')?.remove();
+  const c = state.cards[state.i];
+  if (!c) {
+    $('#stage').innerHTML = '<div class="card"><div class="rv-sec"><div class="rv-lab">Hand finished</div>'
+      + '<div class="rv-body">That is the hand. Open <b>Record</b> to see how it went, or start free play to keep going.</div></div>'
+      + '<div class="next"><button id="go-free">Free play</button><button class="ghost" id="go-rec">See my record</button></div></div>';
+    $('#go-free').onclick = () => load('free');
+    $('#go-rec').onclick = () => showRec(true);
+    return;
+  }
+  state.pick = null; state.locked = false; state.conf = 60;
+
+  $('#stage').innerHTML =
+    '<div class="card">'
+    + '<div class="card-top">'
+      + '<span class="chip dom">' + esc(c.domain) + '</span>'
+      + '<span class="chip">card ' + (state.i + 1) + ' of ' + state.cards.length + '</span>'
+      + (c.banked ? '<span class="chip">banked ' + esc(c.banked) + '</span>' : '')
+    + '</div>'
+    + '<div class="claim-lab">The claim, as pre-registered</div>'
+    + '<div class="claim">' + esc(c.claim) + '</div>'
+    + '<div class="design">'
+      + dItem('Markets', (c.instruments || []).join(', '))
+      + dItem('Sample', c.sample, true)
+      + dItem('Period', c.period, true)
+      + dItem('Pre-registered bar', c.bar, true)
+      + dItem('Prereg', fileOf(c.prereg), false, c.prereg)
+    + '</div>'
+    + '<div class="call">'
+      + '<div class="call-lab">Your call</div>'
+      + '<div class="verds">' + ORDER.map((v, n) =>
+          '<button class="verd" data-v="' + v + '" aria-pressed="false">'
+          + '<span class="w">' + VERD[v].label + '<span class="k">' + (n + 1) + '</span></span>'
+          + '<span class="h">' + VERD[v].hint + '</span></button>').join('')
+      + '</div>'
+      + '<div class="conf" id="confbox">'
+        + '<div class="call-lab" style="margin-top:4px">How sure are you?</div>'
+        + '<div class="conf-row"><span class="conf-n" id="conf-n">60%</span><span class="conf-say" id="conf-say"></span></div>'
+        + '<input type="range" min="25" max="99" step="1" value="60" id="conf">'
+        + '<div class="ticks"><span>25% — a shrug</span><span>99% — certain</span></div>'
+      + '</div>'
+      + '<button class="lock" id="lock" disabled>Pick a verdict first</button>'
+    + '</div></div>';
+
+  document.querySelectorAll('.verd').forEach(b => b.onclick = () => pickVerdict(b.dataset.v));
+  const slider = $('#conf');
+  slider.oninput = () => { state.conf = +slider.value; $('#conf-n').textContent = state.conf + '%'; $('#conf-say').textContent = inWords(state.conf); };
+  $('#conf-say').textContent = inWords(60);
+  $('#lock').onclick = lockIn;
+}
+
+function pickVerdict(v) {
+  if (state.locked) return;
+  state.pick = v;
+  document.querySelectorAll('.verd').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  $('#confbox').classList.add('live');
+  const l = $('#lock');
+  l.classList.add('ready'); l.disabled = false;
+  l.textContent = 'Lock in: ' + VERD[v].label + ' at ' + state.conf + '%';
+  $('#conf').oninput = () => {
+    state.conf = +$('#conf').value;
+    $('#conf-n').textContent = state.conf + '%';
+    $('#conf-say').textContent = inWords(state.conf);
+    l.textContent = 'Lock in: ' + VERD[state.pick].label + ' at ' + state.conf + '%';
+  };
+}
+
+async function lockIn() {
+  if (!state.pick || state.locked) return;
+  state.locked = true;
+  const c = state.cards[state.i];
+  const lock = $('#lock');
+  lock.textContent = 'checking…'; lock.classList.remove('ready'); lock.disabled = true;
+  let d;
+  try {
+    d = await api('/call', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: c.id, pick: state.pick, confidence: state.conf }) });
+  } catch (e) {
+    lock.textContent = 'could not reach the desk — try again'; state.locked = false; lock.classList.add('ready'); lock.disabled = false; return;
+  }
+  state.tally = d.record || state.tally;
+  renderReveal(d.reveal, d.score);
+  renderRecord();
+}
+
+function renderReveal(r, s) {
+  const right = s.correct;
+  const html =
+    '<div class="reveal">'
+    + '<div class="banner ' + (right ? 'right' : 'wrong') + '">'
+      + '<span class="mark">' + (right ? 'Right' : 'Wrong') + '</span>'
+      + '<span>' + (right
+          ? 'It was <span class="was">' + esc(r.shown) + '</span>, and you said so at ' + s.confidence + '%.'
+          : 'You called <span class="was">' + esc(VERD[s.pick] ? VERD[s.pick].label : s.pick) + '</span> at ' + s.confidence + '%. It was <span class="was">' + esc(r.shown) + '</span>.') + '</span>'
+      + '<span class="brier">Brier ' + s.brier.toFixed(3) + ' &middot; a shrug scores 0.750</span>'
+    + '</div>'
+    + '<div class="rv-sec"><div class="rv-lab">What was found</div><div class="rv-body">' + esc(r.result) + '</div></div>'
+    + '<div class="rv-sec"><div class="rv-lab">How the desk may use it</div><div class="rv-body use">' + esc(r.use) + '</div></div>'
+    + (r.power?.note ? '<div class="rv-sec"><div class="rv-lab">Recorded power</div><div class="rv-tag">' + esc(r.power.note) + '</div></div>' : '')
+    + '<div class="rv-sec"><div class="rv-lab">How it may be quoted</div><div class="rv-tag">' + esc(r.tag) + '</div></div>'
+    + '<div class="rv-sec"><div class="rv-lab">Papers</div><div class="rv-links">'
+      + [r.doc, ...(r.also || [])].filter(Boolean).map(p => '<span>' + esc(p) + '</span>').join('')
+    + '</div></div>'
+    + '<div class="next"><button id="nx">Next card</button><button class="ghost" id="nrec">Record</button></div>'
+    + '</div>';
+  $('.call').insertAdjacentHTML('afterend', html);
+  $('.call').classList.add('hide');
+  $('#nx').onclick = () => { state.i++; renderCard(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('#nrec').onclick = () => showRec(true);
+}
+
+/* ── the record ─────────────────────────────────────── */
+function renderRecord() {
+  const t = state.tally, b = state.bench;
+  if (!t || !t.n) { $('#rec-stats').innerHTML = ''; return; }
+  $('#rec-head').textContent = t.n + (t.n === 1 ? ' call' : ' calls') + ' on the record.';
+  const edge = t.edge;
+  $('#rec-dek').innerHTML = edge == null ? ''
+    : 'You are <b>' + (edge >= 0 ? 'ahead of' : 'behind') + '</b> the always-"' + esc(t.benchmark.word) + '" benchmark by <b class="num">'
+      + (edge >= 0 ? '+' : '') + (edge * 100).toFixed(1) + ' points</b>. '
+      + (t.n < 20 ? 'At ' + t.n + (t.n === 1 ? ' call' : ' calls') + ' that is far too few to mean anything &mdash; about 40 would start to.' : 'That is a real sample now, if a small one.');
+
+  $('#rec-stats').innerHTML =
+      stat(pct(t.accuracy, 0), 'Accuracy', t.hits + ' of ' + t.n + ' right', edge == null ? '' : (edge >= 0 ? 'good' : 'bad'))
+    + stat(t.brier == null ? '—' : t.brier.toFixed(3), 'Brier score', 'lower is better; a shrug is 0.750', t.brier != null && t.brier < 0.75 ? 'good' : 'bad')
+    + stat(b ? pct(b.alwaysSame, 0) : '—', 'Benchmark', 'saying "' + (b ? b.commonest : '—') + '" every time')
+    + stat(String(t.streak), 'Streak', 'best run ' + t.bestStreak);
+
+  // calibration
+  const rows = t.bands.filter(x => x.n > 0);
+  $('#rec-cal').innerHTML = !rows.length ? '<p class="empty">Nothing yet.</p>'
+    : '<table><tr><th>Confidence</th><th>Calls</th><th>You said</th><th>You hit</th><th>Read</th></tr>'
+      + rows.map(r => {
+          const gap = r.hit - r.said;
+          const read = Math.abs(gap) < 0.08 ? 'calibrated' : gap < 0 ? 'overconfident' : 'underconfident';
+          const col = Math.abs(gap) < 0.08 ? 'var(--bull)' : gap < 0 ? 'var(--red)' : 'var(--amber)';
+          return '<tr><td class="n">' + r.lo + '–' + r.hi + '%</td><td class="n">' + r.n + '</td><td class="n">' + pct(r.said, 0)
+            + '</td><td class="n">' + pct(r.hit, 0) + '</td><td style="color:' + col + '">' + read + '</td></tr>';
+        }).join('') + '</table>';
+
+  // domains
+  const ds = Object.entries(t.byDomain).sort((a, b2) => b2[1].n - a[1].n);
+  $('#rec-dom').innerHTML = !ds.length ? '<p class="empty">Nothing yet.</p>'
+    : '<table><tr><th>Domain</th><th>Calls</th><th>Right</th><th></th></tr>'
+      + ds.map(([d, v]) => '<tr><td>' + esc(d) + '</td><td class="n">' + v.n + '</td><td class="n">' + pct(v.hit / v.n, 0)
+        + '</td><td><div class="bar"><i style="width:' + (100 * v.hit / v.n).toFixed(0) + '%"></i></div></td></tr>').join('') + '</table>';
+
+  // confusion
+  const cs = Object.entries(t.confusion).sort((a, b2) => b2[1] - a[1]);
+  $('#rec-conf').innerHTML = !cs.length
+    ? '<p class="empty">' + (t.n ? 'No misses yet.' : 'Nothing yet.') + '</p>'
+    : '<table><tr><th>It was</th><th>You called it</th><th>Times</th></tr>'
+      + cs.map(([k, v]) => { const [truth, said] = k.split('>');
+          return '<tr><td>' + esc(VERD[truth]?.label || truth) + '</td><td>' + esc(VERD[said]?.label || said) + '</td><td class="n">' + v + '</td></tr>';
+        }).join('') + '</table>';
+}
+const stat = (v, l, s, cls) => '<div class="stat ' + (cls || '') + '"><div class="v">' + v + '</div><div class="l">' + l + '</div><div class="s">' + (s || '') + '</div></div>';
+
+/* ── chrome ─────────────────────────────────────────── */
+function showRec(on) {
+  $('#view-play').classList.toggle('hide', on);
+  $('#view-rec').classList.toggle('hide', !on);
+  $('#tab-play').classList.toggle('on', !on);
+  $('#tab-rec').classList.toggle('on', on);
+  if (on) { renderRecord(); window.scrollTo({ top: 0 }); }
+}
+$('#tab-play').onclick = () => showRec(false);
+$('#tab-rec').onclick = () => showRec(true);
+$('#btn-reset').onclick = async () => {
+  if (!confirm('Clear every call on your record? The deck is unaffected.')) return;
+  await api('/reset', { method: 'POST' });
+  state.tally = { n: 0, bands: [], byDomain: {}, confusion: {}, streak: 0, bestStreak: 0 };
+  $('#rec-head').textContent = 'No calls yet.';
+  $('#rec-stats').innerHTML = ''; renderRecord();
+};
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || $('#view-rec').classList.contains('hide') === false) return;
+  const n = '1234'.indexOf(e.key);
+  if (n >= 0 && !state.locked) { pickVerdict(ORDER[n]); e.preventDefault(); return; }
+  if (e.key === 'Enter' && state.pick && !state.locked) { lockIn(); e.preventDefault(); return; }
+  if ((e.key === 'n' || e.key === 'N') && state.locked) { $('#nx')?.click(); e.preventDefault(); }
+});
+
+load('daily').catch(e => { $('#stage').innerHTML = '<p class="empty">Could not deal a hand: ' + esc(e.message) + '</p>'; });
+</script>
+</body>
+</html>

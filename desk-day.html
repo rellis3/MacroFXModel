@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk Day — one real session, played back</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;--card:#161b22;--card2:#1c2330;--card3:#222b38;--border:#30363d;--border2:#3d4654;
+    --text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --bull:#10b981;--amber:#d29922;--blue:#4f7df0;--red:#f85149;--purple:#a78bfa;--slate:#8b97a6;
+    --bull-bg:rgba(16,185,129,.11);--amber-bg:rgba(210,153,34,.11);--blue-bg:rgba(79,125,240,.11);
+    --red-bg:rgba(248,81,73,.11);--purple-bg:rgba(167,139,250,.11);--slate-bg:rgba(139,151,166,.10);
+    --sans:'DM Sans',-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'DM Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+    --r:10px;--rl:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font:400 14px/1.6 var(--sans);padding-bottom:72px;
+    background-image:radial-gradient(900px 480px at 85% -8%,rgba(79,125,240,.07),transparent 62%),radial-gradient(700px 420px at -8% 4%,rgba(167,139,250,.055),transparent 60%);
+    background-attachment:fixed}
+  a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  .hdr{position:sticky;top:0;z-index:60;background:rgba(13,17,23,.93);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hdr h1{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+  .hdr .sub{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:.04em}
+  .hdr .spacer{flex:1}
+  .hbtn,select,input[type=date]{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:7px;
+    padding:6px 11px;font:500 12px var(--sans);cursor:pointer;transition:.14s}
+  .hbtn:hover,select:hover{color:var(--text);border-color:var(--border2)}
+  .hbtn.on{color:var(--text);background:var(--card3);border-color:var(--slate)}
+  input[type=date]{font-family:var(--mono);color-scheme:dark}
+
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 20px 0}
+  .kicker{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--purple);margin-bottom:9px}
+  .lede{font-size:25px;font-weight:600;line-height:1.26;letter-spacing:-.018em;margin-bottom:11px}
+  .dek{color:var(--text2);font-size:14px;line-height:1.7;margin-bottom:14px;max-width:72ch}
+  .dek b{color:var(--text);font-weight:500}
+  .rule{height:1px;background:var(--border);margin:22px 0}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:17px 20px;margin-bottom:16px}
+  .panel>h3{font:600 13.5px var(--sans);margin-bottom:3px}
+  .panel>.note{font-size:11.5px;color:var(--text3);line-height:1.6;margin-bottom:13px}
+  .lab{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:7px}
+
+  /* the day's shape */
+  .shape{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:11px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+  .stat .v{font:500 23px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15}
+  .stat .l{font:500 9.5px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--text3);margin-top:5px}
+  .stat.up .v{color:var(--bull)}.stat.dn .v{color:var(--red)}
+  .fid{display:inline-flex;align-items:center;gap:6px;font:500 10.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;
+    padding:3px 9px;border-radius:5px;background:var(--slate-bg);color:var(--text2);border:1px solid var(--border)}
+  .fid.intraday{background:var(--bull-bg);color:var(--bull);border-color:transparent}
+
+  /* the read */
+  .read{border-left:3px solid var(--blue);background:var(--card);border:1px solid var(--border);border-left-width:3px;
+    border-radius:var(--rl);padding:17px 20px;margin-bottom:16px}
+  .read .h{font-size:17px;font-weight:500;line-height:1.45;letter-spacing:-.01em;margin-bottom:11px}
+  .read ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+  .read li{font-size:13.5px;line-height:1.66;color:var(--text2);padding-left:15px;position:relative}
+  .read li::before{content:'';position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--border2)}
+
+  /* chart */
+  .chartbox{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:15px 18px 10px;margin-bottom:16px}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .ax{font:400 9.5px var(--mono);fill:var(--text3)}
+
+  /* transport */
+  .transport{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:11px 0 0;border-top:1px solid var(--border);margin-top:12px}
+  .tbtn{background:var(--text);color:#0d1117;border:none;border-radius:7px;padding:7px 15px;font:600 12.5px var(--sans);cursor:pointer}
+  .tbtn:hover{background:#fff}
+  .tbtn.ghost{background:var(--card3);color:var(--text2);border:1px solid var(--border)}
+  .tbtn.ghost:hover{background:var(--card3);color:var(--text)}
+  .tpos{font:400 11px var(--mono);color:var(--text3);margin-left:auto}
+
+  /* timeline */
+  .tl{position:relative;padding-left:22px}
+  .tl::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--border)}
+  .beat{position:relative;padding:9px 0 9px 0;opacity:.34;transition:opacity .25s}
+  .beat.on{opacity:1}
+  .beat.cur{opacity:1}
+  .beat::before{content:'';position:absolute;left:-21px;top:15px;width:9px;height:9px;border-radius:50%;
+    background:var(--bg);border:2px solid var(--border2)}
+  .beat.on::before{border-color:var(--slate)}
+  .beat.cur::before{border-color:var(--blue);background:var(--blue);box-shadow:0 0 0 4px rgba(79,125,240,.18)}
+  .beat.release::before{border-radius:2px}
+  .beat .bt{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .beat .tm{font:500 12px var(--mono);color:var(--text);min-width:44px}
+  .beat .nm{font-size:13.5px;font-weight:500}
+  .beat.release .nm{color:var(--amber)}
+  .beat .px{margin-left:auto;font:400 11.5px var(--mono);color:var(--text2)}
+  .beat .nt{font-size:12px;color:var(--text3);line-height:1.6;margin-top:3px;padding-left:53px}
+  .beat .imp{font:500 9px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:1px 6px;border-radius:4px;
+    background:var(--slate-bg);color:var(--text3);border:1px solid var(--border)}
+  .beat .imp.major{background:var(--amber-bg);color:var(--amber);border-color:transparent}
+  .imp.dup{background:var(--purple-bg);color:var(--purple);border-color:transparent}
+  .panel>.note .imp{display:inline-block;vertical-align:baseline}
+
+  /* drivers */
+  .drv{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(48,54,61,.55)}
+  .drv:last-child{border-bottom:none}
+  .drv .nm{flex:0 0 190px;font-size:13px;font-weight:500}
+  .drv .nm small{display:block;font-weight:400;font-size:11px;color:var(--text3);line-height:1.4;margin-top:1px}
+  .drv .ch{flex:0 0 92px;font:500 13px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+  .drv .ch.up{color:var(--bull)}.drv .ch.dn{color:var(--red)}
+  .drv .sig{flex:0 0 120px;display:flex;align-items:center;gap:7px}
+  .sigbar{flex:1;height:5px;border-radius:3px;background:var(--card3);position:relative;overflow:hidden}
+  .sigbar i{position:absolute;top:0;bottom:0;left:50%;background:var(--blue);border-radius:3px}
+  .drv .sg{font:400 10.5px var(--mono);color:var(--text3);min-width:34px}
+  .drv .rd{flex:1;font-size:12px;color:var(--text2);line-height:1.55;min-width:180px}
+  .drv.gap{opacity:.5}
+  .drv.gap .rd{font-style:italic}
+  .drv .lv{flex:0 0 74px;font:400 11.5px var(--mono);color:var(--text3);text-align:right}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font:500 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:0 10px 7px 0;border-bottom:1px solid var(--border)}
+  td{padding:7px 10px 7px 0;border-bottom:1px solid rgba(48,54,61,.5);color:var(--text2);font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:none}
+  tr.pick{cursor:pointer}
+  tr.pick:hover td{color:var(--text);background:var(--card2)}
+  td.n{font-family:var(--mono)}
+  .caveat{font-size:12px;color:var(--text3);line-height:1.65;padding:10px 13px;border-radius:var(--r);
+    background:var(--card2);border:1px solid var(--border);margin-top:12px}
+  .gapline{font-size:12px;color:var(--text3);line-height:1.65;padding:3px 0}
+  .hide{display:none!important}
+  .spin{color:var(--text3);font-size:12.5px;padding:34px 0;text-align:center;font-family:var(--mono)}
+  footer{max-width:1000px;margin:28px auto 0;padding:18px 20px 0;border-top:1px solid var(--border);font-size:11.5px;color:var(--text3);line-height:1.7}
+  @media(max-width:760px){.drv{flex-wrap:wrap}.drv .nm{flex-basis:100%}.drv .rd{flex-basis:100%}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>Desk Day</h1>
+  <span class="sub" id="hdr-sub">pick a session</span>
+  <span class="spacer"></span>
+  <select id="mkt" title="Which market the day is played on"></select>
+  <input type="date" id="dt" title="The London session to replay">
+  <button class="hbtn" id="go">Replay</button>
+  <button class="hbtn" id="tab-notable">Days worth replaying</button>
+</div>
+
+<div class="wrap" id="intro">
+  <div class="kicker">One real session, played back</div>
+  <div class="lede">What the macro data was doing while the day happened.</div>
+  <p class="dek">Pick a past London session and it is replayed beat by beat: the opens, every release at the minute it printed with what was expected and what came, and the close. Beside it, a <b>driver board</b> — the 2-year, the curve, real yields, credit, the dollar, the VIX — each day's move scored against <b>that driver's own previous 60 days</b>, so "a big move" means something.</p>
+  <p class="dek">Every window ends the day before the one being replayed. Nothing here knows anything the desk could not have known that morning, which is the whole point of a replay.</p>
+</div>
+
+<div class="wrap" id="notable">
+  <div class="panel">
+    <h3>Days worth replaying</h3>
+    <p class="note">The sessions where some driver made its biggest move against its own rolling 60-day scale. Ranked by the size of the <em>macro</em> move only — nothing here says what price then did. Click a row to replay it.</p>
+    <div id="notable-body"><div class="spin">loading…</div></div>
+  </div>
+</div>
+
+<div class="wrap hide" id="day"></div>
+
+<footer>
+  Drivers and daily closes: FRED daily series, keyless, through the one FRED door. Releases: the committed calendar files, the values <em>as printed</em> that day, never a later revision.
+  The intraday path is OANDA; where it cannot be reached the session is played close to close and says so.
+  Co-movement is measured on the same days — it is not proof of cause, and these drivers move with each other as well as with the market.
+  Nothing on this page is a trading signal.
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sign = v => (v > 0 ? '+' : '');
+const state = { day: null, step: -1, timer: null, speed: 1 };
+
+async function api(p) { const r = await fetch('/api/core/desk-day' + p); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+
+/* ── days worth replaying ─────────────────────────────── */
+async function loadNotable() {
+  try {
+    const d = await api('/notable?limit=24');
+    if (!d.ok) throw new Error(d.error || 'failed');
+    $('#mkt').innerHTML = (d.markets || []).map(m => '<option value="' + m.key + '">' + esc(m.label) + '</option>').join('');
+    $('#notable-body').innerHTML =
+      '<table><tr><th>Session</th><th>Driver that led</th><th>Move</th><th>Against its own 60 days</th></tr>'
+      + d.days.map(x => '<tr class="pick" data-d="' + esc(x.date) + '"><td class="n">' + esc(x.date) + '</td><td>' + esc(x.label)
+        + ' <span style="color:var(--text3)">' + esc(x.direction) + '</span></td><td class="n">' + sign(x.chg) + x.chg + (x.unit === '%' ? '%' : ' ' + x.unit)
+        + '</td><td class="n">' + Math.abs(x.z).toFixed(1) + 'σ</td></tr>').join('')
+      + '</table>'
+      + (d.pulls && d.pulls.length ? '<div class="caveat">Series that would not load: ' + esc(d.pulls.join('; ')) + '</div>' : '');
+    document.querySelectorAll('tr.pick').forEach(tr => tr.onclick = () => { $('#dt').value = tr.dataset.d; replay(); });
+  } catch (e) { $('#notable-body').innerHTML = '<p class="gapline">Could not build the list: ' + esc(e.message) + '</p>'; }
+}
+
+/* ── the replay ───────────────────────────────────────── */
+async function replay() {
+  const date = $('#dt').value, market = $('#mkt').value;
+  if (!date) return;
+  stop();
+  $('#notable').classList.add('hide'); $('#intro').classList.add('hide');
+  $('#day').classList.remove('hide');
+  $('#day').innerHTML = '<div class="spin">building ' + esc(date) + '…</div>';
+  let d;
+  try { d = await api('?date=' + encodeURIComponent(date) + '&market=' + encodeURIComponent(market)); }
+  catch (e) { $('#day').innerHTML = '<div class="panel"><p class="gapline">Could not reach the desk: ' + esc(e.message) + '</p></div>'; return; }
+  if (!d.ok) { $('#day').innerHTML = '<div class="panel"><p class="gapline">' + esc(d.error) + '</p></div>'; return; }
+  state.day = d; state.step = -1;
+  $('#hdr-sub').textContent = d.market.label + ' · ' + d.date;
+  render();
+}
+
+function render() {
+  const d = state.day, s = d.session;
+  const up = s.changePct > 0;
+  const shape = [
+    stat(s.changePct == null ? '—' : sign(s.changePct) + s.changePct.toFixed(2) + '%', 'Close on the day', s.changePct == null ? '' : up ? 'up' : 'dn'),
+    s.pips != null ? stat(sign(s.pips) + s.pips, 'Pips') : '',
+    s.rangePct != null ? stat(s.rangePct.toFixed(2) + '%', 'High to low') : '',
+    s.rangePips != null ? stat(String(s.rangePips), 'Range in pips') : '',
+    s.prevClose != null ? stat(String(s.prevClose), 'Previous close') : '',
+    stat(String(d.beats.filter(b => b.kind === 'release').length), 'Releases on the timeline'),
+    stat(String(d.drivers.filter(r => r.z != null && Math.abs(r.z) >= 1).length) + ' of ' + d.drivers.filter(r => !r.gap).length, 'Drivers over 1σ'),
+  ].join('');
+
+  $('#day').innerHTML =
+      '<div class="kicker">' + esc(d.market.label) + ' · ' + esc(d.date) + '</div>'
+    + '<div class="lede" style="font-size:21px">' + esc(d.read.headline) + '</div>'
+    + '<p class="dek"><span class="fid ' + (d.fidelity === 'intraday' ? 'intraday' : '') + '">'
+      + (d.fidelity === 'intraday' ? 'minute by minute' : d.fidelity === 'daily' ? 'close to close only' : 'no price')
+      + '</span>' + (d.intradayWhy ? ' <span style="color:var(--text3);font-size:12.5px">' + esc(d.intradayWhy) + '</span>' : '') + '</p>'
+    + '<div class="shape">' + shape + '</div>'
+    + '<div class="read"><div class="h">What moved with the day</div><ul>' + d.read.lines.map(l => '<li>' + esc(l) + '</li>').join('') + '</ul></div>'
+    + '<div class="chartbox"><div class="lab">' + (d.fidelity === 'intraday' ? 'The session' : 'The month into the day') + '</div>'
+      + '<div id="chart"></div>'
+      + '<div class="transport">'
+        + '<button class="tbtn" id="play">▶ Play the day</button>'
+        + '<button class="tbtn ghost" id="back">←</button><button class="tbtn ghost" id="fwd">→</button>'
+        + '<button class="tbtn ghost" id="speed">1×</button>'
+        + '<button class="tbtn ghost" id="all">Show all</button>'
+        + '<span class="tpos" id="tpos"></span>'
+      + '</div></div>'
+    + '<div class="panel"><h3>The day, beat by beat</h3><p class="note">Opens and the close are London wall-clock marks; every release sits at the minute it printed, with the consensus it was measured against. Exact duplicate rows in the calendar file are dropped. A row marked <span class="imp dup">2 series</span> is one of a pair printing under the same name at the same minute (a month-on-month and a year-on-year): the feed does not say which is which, so both are shown and neither is guessed at.</p>'
+      + '<div class="tl" id="tl">' + d.beats.map((b, i) => beatHtml(b, i)).join('') + '</div></div>'
+    + '<div class="panel"><h3>The driver board</h3><p class="note">Each driver\'s move on the day, and how unusual that is against its own previous ' + d.window + ' days. A driver with no print for the date is shown as a gap with the reason, never as a zero.</p>'
+      + d.drivers.map(r => drvHtml(r, d)).join('')
+      + '<div class="caveat">' + esc(d.caveat) + '</div></div>'
+    + coPanel(d)
+    + '<div class="panel"><h3>Sources, and what was missing</h3><p class="note">Stated, not filled in.</p>'
+      + '<div class="gapline">Drivers: ' + esc(d.sources.drivers) + '</div>'
+      + '<div class="gapline">Price: ' + esc(d.sources.price || 'none available') + '</div>'
+      + '<div class="gapline">Releases: ' + esc(d.calendar.source || 'none') + ' — ' + d.calendar.shown + ' shown, ' + d.calendar.droppedStandard + ' standard-impact rows left off the timeline</div>'
+      + (d.gaps.length ? d.gaps.map(g => '<div class="gapline">· ' + esc(g.why) + '</div>').join('') : '<div class="gapline">· every driver series covered this date</div>')
+      + ((d.sources.pulls || []).length ? d.sources.pulls.map(p => '<div class="gapline">· pull failed — ' + esc(p) + '</div>').join('') : '')
+      + '</div>';
+
+  drawChart();
+  $('#play').onclick = () => (state.timer ? stop() : play());
+  $('#back').onclick = () => { stop(); setStep(Math.max(-1, state.step - 1)); };
+  $('#fwd').onclick = () => { stop(); setStep(Math.min(d.beats.length - 1, state.step + 1)); };
+  $('#all').onclick = () => { stop(); setStep(d.beats.length - 1); };
+  $('#speed').onclick = () => { state.speed = state.speed === 1 ? 2 : state.speed === 2 ? 4 : 1; $('#speed').textContent = state.speed + '×'; if (state.timer) { stop(); play(); } };
+  setStep(-1);
+}
+
+/* the same words the desk read uses, so the board and the prose never disagree */
+function sizeWord(z) {
+  if (z == null) return 'not scored: too little history';
+  const a = Math.abs(z);
+  return a >= 3 ? 'an exceptional move' : a >= 2 ? 'a big move' : a >= 1 ? 'a notable move' : a >= 0.5 ? 'a middling day' : 'a quiet day';
+}
+const stat = (v, l, cls) => '<div class="stat ' + (cls || '') + '"><div class="v">' + v + '</div><div class="l">' + l + '</div></div>';
+
+function beatHtml(b, i) {
+  const imp = (b.impact ? '<span class="imp ' + (/^major/i.test(b.impact) ? 'major' : '') + '">' + esc(b.impact) + '</span>' : '')
+    + (b.dupName ? '<span class="imp dup">2 series</span>' : '');
+  const px = b.px != null ? '<span class="px">' + b.px + (b.pips != null ? '  ' + sign(b.pips) + b.pips + 'p' : '') + '</span>' : '';
+  return '<div class="beat ' + b.kind + '" data-i="' + i + '">'
+    + '<div class="bt"><span class="tm">' + esc(b.lon) + '</span><span class="nm">' + esc(b.label) + '</span>' + imp + px + '</div>'
+    + (b.note ? '<div class="nt">' + esc(b.note) + '</div>' : '') + '</div>';
+}
+
+function drvHtml(r, d) {
+  if (r.gap) return '<div class="drv gap"><div class="nm">' + esc(r.label) + '</div><div class="rd">' + esc(r.gap) + '</div></div>';
+  const z = r.z == null ? 0 : Math.max(-3, Math.min(3, r.z));
+  const w = Math.abs(z) / 3 * 50;
+  const bar = '<div class="sigbar"><i style="' + (z < 0 ? 'right:50%;left:auto;' : 'left:50%;') + 'width:' + w.toFixed(1) + '%;background:'
+    + (Math.abs(r.z || 0) >= 2 ? 'var(--amber)' : 'var(--blue)') + '"></i></div>';
+  return '<div class="drv">'
+    + '<div class="nm">' + esc(r.label) + '<small>' + esc(r.about) + '</small></div>'
+    + '<div class="lv">' + (r.level != null ? r.level : '—') + '</div>'
+    + '<div class="ch ' + (r.chg > 0 ? 'up' : r.chg < 0 ? 'dn' : '') + '">' + (r.chg == null ? '—' : sign(r.chg) + r.chg + (r.unit === '%' ? '%' : ' ' + r.unit)) + '</div>'
+    + '<div class="sig">' + bar + '<span class="sg">' + (r.z == null ? '—' : (r.z > 0 ? '+' : '') + r.z.toFixed(1) + 'σ') + '</span></div>'
+    + '<div class="rd">' + esc(r.direction) + ' · ' + esc(sizeWord(r.z)) + (r.z != null ? ' against its own last ' + d.window + ' days' : '') + '</div>'
+    + '</div>';
+}
+
+function coPanel(d) {
+  const rows = Object.values(d.coMoves || {});
+  if (!rows.length) return '';
+  return '<div class="panel"><h3>On days like this one, before this one</h3>'
+    + '<p class="note">For each driver that moved: every earlier day it moved at least as far the same way, and what this market did on those days. Point in time — only days before ' + esc(d.date) + ' are counted. Under ' + d.minBase + ' matches the rate is withheld and the count given instead.</p>'
+    + '<table><tr><th>Driver moved at least</th><th>Earlier days</th><th>Market closed higher</th><th>Read</th></tr>'
+    + rows.map(r => {
+        const dr = d.drivers.find(x => x.id === r.driver) || {};
+        return '<tr><td>' + esc(dr.label || r.driver) + ' ' + r.threshold + (r.unit === '%' ? '%' : ' ' + r.unit) + '</td>'
+          + '<td class="n">' + r.n + '</td>'
+          + '<td class="n">' + (r.enough ? (r.upShare * 100).toFixed(0) + '%' : '—') + '</td>'
+          + '<td style="color:var(--text3)">' + (r.enough ? 'a rate worth reading' : 'too few days to read a rate') + '</td></tr>';
+      }).join('')
+    + '</table><div class="caveat">' + esc(d.caveat) + '</div></div>';
+}
+
+/* ── chart ────────────────────────────────────────────── */
+const hhmmOf = ms => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
+function drawChart() {
+  const d = state.day, W = 960, H = 210, P = { l: 6, r: 52, t: 10, b: 20 };
+  const intr = d.fidelity === 'intraday' && Array.isArray(d.session.path) && d.session.path.length > 1;
+  const series = intr
+    ? d.session.path.map(p => ({ x: hhmmOf(p.t), y: +p.c }))
+    : (d.context || []).map(r => ({ x: r.d, y: +r.v }));
+  if (series.length < 2) { $('#chart').innerHTML = '<p class="gapline">No price series to draw for this day.</p>'; return; }
+  const ys = series.map(p => p.y), lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * 0.14 || 0.001;
+  const y0 = lo - pad, y1 = hi + pad;
+  const X = i => P.l + (i / (series.length - 1)) * (W - P.l - P.r);
+  const Y = v => P.t + (1 - (v - y0) / (y1 - y0)) * (H - P.t - P.b);
+  const path = series.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join(' ');
+  const area = path + ' L' + X(series.length - 1).toFixed(1) + ' ' + (H - P.b) + ' L' + X(0).toFixed(1) + ' ' + (H - P.b) + ' Z';
+  const lastIsDay = !intr && series[series.length - 1].x === d.date;
+  const dayI = series.length - 1;
+  const rise = series[series.length - 1].y >= series[0].y;
+  const col = rise ? 'var(--bull)' : 'var(--red)';
+  $('#chart').innerHTML =
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="price into the session">'
+    + '<defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1">'
+      + '<stop offset="0%" stop-color="' + (rise ? 'rgba(16,185,129,.22)' : 'rgba(248,81,73,.20)') + '"/>'
+      + '<stop offset="100%" stop-color="rgba(0,0,0,0)"/></linearGradient></defs>'
+    + '<path d="' + area + '" fill="url(#g)"/>'
+    + '<path d="' + path + '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linejoin="round"/>'
+    + (lastIsDay ? '<line x1="' + X(dayI).toFixed(1) + '" y1="' + P.t + '" x2="' + X(dayI).toFixed(1) + '" y2="' + (H - P.b) + '" stroke="var(--border2)" stroke-dasharray="3 3"/>' : '')
+    + '<circle cx="' + X(series.length - 1).toFixed(1) + '" cy="' + Y(series[series.length - 1].y).toFixed(1) + '" r="3.4" fill="' + col + '"/>'
+    + '<text class="ax" x="' + (W - P.r + 7) + '" y="' + (Y(hi) + 3).toFixed(1) + '">' + hi + '</text>'
+    + '<text class="ax" x="' + (W - P.r + 7) + '" y="' + (Y(lo) + 3).toFixed(1) + '">' + lo + '</text>'
+    + '<text class="ax" x="' + P.l + '" y="' + (H - 5) + '">' + esc(series[0].x) + '</text>'
+    + '<text class="ax" x="' + (W - P.r) + '" y="' + (H - 5) + '" text-anchor="end">' + esc(series[series.length - 1].x) + '</text>'
+    + '</svg>'
+    + '<p class="gapline" style="margin-top:6px">' + (d.fidelity === 'intraday'
+        ? 'The session itself.' : 'Daily closes into ' + esc(d.date) + ' (dashed). The session is played close to close: the minute-by-minute path needs OANDA.') + '</p>';
+}
+
+/* ── transport ────────────────────────────────────────── */
+function setStep(i) {
+  state.step = i;
+  const bs = document.querySelectorAll('.beat');
+  bs.forEach((el, n) => { el.classList.toggle('on', n <= i); el.classList.toggle('cur', n === i); });
+  const d = state.day;
+  $('#tpos').textContent = i < 0 ? 'not started' : (d.beats[i].lon + ' London · beat ' + (i + 1) + ' of ' + d.beats.length);
+  if (i >= 0 && bs[i]) bs[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+function play() {
+  const d = state.day;
+  if (state.step >= d.beats.length - 1) setStep(-1);
+  $('#play').textContent = '❚❚ Pause';
+  state.timer = setInterval(() => {
+    if (state.step >= d.beats.length - 1) { stop(); return; }
+    setStep(state.step + 1);
+  }, 1300 / state.speed);
+}
+function stop() { if (state.timer) clearInterval(state.timer); state.timer = null; const p = $('#play'); if (p) p.textContent = '▶ Play the day'; }
+
+/* ── chrome ───────────────────────────────────────────── */
+$('#go').onclick = replay;
+$('#tab-notable').onclick = () => { stop(); $('#day').classList.add('hide'); $('#intro').classList.remove('hide'); $('#notable').classList.remove('hide'); $('#hdr-sub').textContent = 'pick a session'; window.scrollTo({ top: 0 }); };
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === ' ' && state.day) { e.preventDefault(); state.timer ? stop() : play(); }
+  if (e.key === 'ArrowRight' && state.day) { stop(); setStep(Math.min(state.day.beats.length - 1, state.step + 1)); }
+  if (e.key === 'ArrowLeft' && state.day) { stop(); setStep(Math.max(-1, state.step - 1)); }
+});
+
+(async () => {
+  const y = new Date(Date.now() - 86400_000).toISOString().slice(0, 10);
+  $('#dt').max = y;
+  await loadNotable();   // it carries the market list, so the page asks for nothing it cannot have
+})();
+</script>
+</body>
+</html>
