@@ -1,0 +1,154 @@
+{
+ "instrument": "AUDCAD",
+ "lines": "qlike",
+ "inside": {
+  "rows": 26535,
+  "oos": 20853,
+  "to": "2026-12-01",
+  "shares_pct": {
+   "through": 23.8,
+   "rejected": 19.2,
+   "neither": 57.0
+  },
+  "N_over_table": {
+   "n": 20853,
+   "lift_pct": 4.28,
+   "ci": [
+    3.36,
+    5.14
+   ],
+   "halves": [
+    4.77,
+    3.76
+   ],
+   "pass": true
+  },
+  "S_over_table": {
+   "n": 20853,
+   "lift_pct": 6.08,
+   "ci": [
+    5.05,
+    7.1
+   ],
+   "halves": [
+    6.3,
+    5.84
+   ],
+   "pass": true
+  },
+  "S_over_N": {
+   "n": 20853,
+   "lift_pct": 1.88,
+   "ci": [
+    1.45,
+    2.38
+   ],
+   "halves": [
+    1.61,
+    2.17
+   ],
+   "pass": true
+  },
+  "gap_pp": {
+   "N": {
+    "through": 1.55,
+    "rejected": 1.35,
+    "neither": 1.64,
+    "worst": 1.64
+   },
+   "S": {
+    "through": 1.6,
+    "rejected": 1.6,
+    "neither": 1.8,
+    "worst": 1.8
+   }
+  },
+  "lean": {
+   "N": {
+    "decided": 8960,
+    "lean_right_pct": 56.3,
+    "always_commoner_pct": 55.4
+   },
+   "S": {
+    "decided": 8960,
+    "lean_right_pct": 58.4,
+    "always_commoner_pct": 55.4
+   }
+  }
+ },
+ "return": {
+  "rows": 11341,
+  "oos": 9041,
+  "to": "2026-12-01",
+  "shares_pct": {
+   "through": 21.5,
+   "rejected": 29.6,
+   "neither": 48.9
+  },
+  "N_over_table": {
+   "n": 9041,
+   "lift_pct": 3.37,
+   "ci": [
+    2.04,
+    4.64
+   ],
+   "halves": [
+    3.48,
+    3.26
+   ],
+   "pass": true
+  },
+  "S_over_table": {
+   "n": 9041,
+   "lift_pct": 5.74,
+   "ci": [
+    4.21,
+    7.31
+   ],
+   "halves": [
+    5.37,
+    6.15
+   ],
+   "pass": true
+  },
+  "S_over_N": {
+   "n": 9041,
+   "lift_pct": 2.45,
+   "ci": [
+    1.63,
+    3.23
+   ],
+   "halves": [
+    1.96,
+    2.99
+   ],
+   "pass": true
+  },
+  "gap_pp": {
+   "N": {
+    "through": 1.82,
+    "rejected": 3.04,
+    "neither": 2.31,
+    "worst": 3.04
+   },
+   "S": {
+    "through": 2.62,
+    "rejected": 2.99,
+    "neither": 2.58,
+    "worst": 2.99
+   }
+  },
+  "lean": {
+   "N": {
+    "decided": 4617,
+    "lean_right_pct": 57.8,
+    "always_commoner_pct": 57.9
+   },
+   "S": {
+    "decided": 4617,
+    "lean_right_pct": 60.3,
+    "always_commoner_pct": 57.9
+   }
+  }
+ }
+}

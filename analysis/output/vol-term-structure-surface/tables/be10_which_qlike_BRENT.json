@@ -1,0 +1,154 @@
+{
+ "instrument": "BRENT",
+ "lines": "qlike",
+ "inside": {
+  "rows": 26102,
+  "oos": 20635,
+  "to": "2026-12-01",
+  "shares_pct": {
+   "through": 25.5,
+   "rejected": 20.2,
+   "neither": 54.3
+  },
+  "N_over_table": {
+   "n": 20635,
+   "lift_pct": 6.45,
+   "ci": [
+    5.47,
+    7.42
+   ],
+   "halves": [
+    6.86,
+    6.05
+   ],
+   "pass": true
+  },
+  "S_over_table": {
+   "n": 20635,
+   "lift_pct": 7.96,
+   "ci": [
+    6.8,
+    9.01
+   ],
+   "halves": [
+    8.51,
+    7.43
+   ],
+   "pass": true
+  },
+  "S_over_N": {
+   "n": 20635,
+   "lift_pct": 1.62,
+   "ci": [
+    1.22,
+    2.06
+   ],
+   "halves": [
+    1.77,
+    1.47
+   ],
+   "pass": true
+  },
+  "gap_pp": {
+   "N": {
+    "through": 1.44,
+    "rejected": 1.14,
+    "neither": 1.99,
+    "worst": 1.99
+   },
+   "S": {
+    "through": 1.8,
+    "rejected": 1.11,
+    "neither": 1.91,
+    "worst": 1.91
+   }
+  },
+  "lean": {
+   "N": {
+    "decided": 9426,
+    "lean_right_pct": 57.1,
+    "always_commoner_pct": 55.8
+   },
+   "S": {
+    "decided": 9426,
+    "lean_right_pct": 58.7,
+    "always_commoner_pct": 55.8
+   }
+  }
+ },
+ "return": {
+  "rows": 10207,
+  "oos": 8091,
+  "to": "2026-12-01",
+  "shares_pct": {
+   "through": 24.2,
+   "rejected": 30.7,
+   "neither": 45.0
+  },
+  "N_over_table": {
+   "n": 8091,
+   "lift_pct": 7.09,
+   "ci": [
+    5.43,
+    8.82
+   ],
+   "halves": [
+    7.74,
+    6.45
+   ],
+   "pass": true
+  },
+  "S_over_table": {
+   "n": 8091,
+   "lift_pct": 9.37,
+   "ci": [
+    7.57,
+    11.24
+   ],
+   "halves": [
+    10.08,
+    8.67
+   ],
+   "pass": true
+  },
+  "S_over_N": {
+   "n": 8091,
+   "lift_pct": 2.45,
+   "ci": [
+    1.71,
+    3.23
+   ],
+   "halves": [
+    2.53,
+    2.37
+   ],
+   "pass": true
+  },
+  "gap_pp": {
+   "N": {
+    "through": 2.67,
+    "rejected": 2.74,
+    "neither": 2.16,
+    "worst": 2.74
+   },
+   "S": {
+    "through": 2.16,
+    "rejected": 2.87,
+    "neither": 2.4,
+    "worst": 2.87
+   }
+  },
+  "lean": {
+   "N": {
+    "decided": 4448,
+    "lean_right_pct": 57.7,
+    "always_commoner_pct": 55.9
+   },
+   "S": {
+    "decided": 4448,
+    "lean_right_pct": 58.8,
+    "always_commoner_pct": 55.9
+   }
+  }
+ }
+}

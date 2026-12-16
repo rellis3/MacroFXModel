@@ -1,0 +1,154 @@
+{
+ "instrument": "EURJPY",
+ "lines": "qlike",
+ "inside": {
+  "rows": 25433,
+  "oos": 19739,
+  "to": "2026-12-01",
+  "shares_pct": {
+   "through": 25.2,
+   "rejected": 19.1,
+   "neither": 55.7
+  },
+  "N_over_table": {
+   "n": 19739,
+   "lift_pct": 4.39,
+   "ci": [
+    3.45,
+    5.31
+   ],
+   "halves": [
+    4.74,
+    4.06
+   ],
+   "pass": true
+  },
+  "S_over_table": {
+   "n": 19739,
+   "lift_pct": 5.55,
+   "ci": [
+    4.54,
+    6.6
+   ],
+   "halves": [
+    6.0,
+    5.12
+   ],
+   "pass": true
+  },
+  "S_over_N": {
+   "n": 19739,
+   "lift_pct": 1.22,
+   "ci": [
+    0.78,
+    1.61
+   ],
+   "halves": [
+    1.32,
+    1.11
+   ],
+   "pass": true
+  },
+  "gap_pp": {
+   "N": {
+    "through": 1.64,
+    "rejected": 0.93,
+    "neither": 1.84,
+    "worst": 1.84
+   },
+   "S": {
+    "through": 1.67,
+    "rejected": 1.23,
+    "neither": 1.98,
+    "worst": 1.98
+   }
+  },
+  "lean": {
+   "N": {
+    "decided": 8741,
+    "lean_right_pct": 56.2,
+    "always_commoner_pct": 56.8
+   },
+   "S": {
+    "decided": 8741,
+    "lean_right_pct": 59.0,
+    "always_commoner_pct": 56.8
+   }
+  }
+ },
+ "return": {
+  "rows": 11107,
+  "oos": 8637,
+  "to": "2026-12-01",
+  "shares_pct": {
+   "through": 22.2,
+   "rejected": 28.0,
+   "neither": 49.8
+  },
+  "N_over_table": {
+   "n": 8637,
+   "lift_pct": 3.89,
+   "ci": [
+    2.1,
+    5.62
+   ],
+   "halves": [
+    5.13,
+    2.73
+   ],
+   "pass": true
+  },
+  "S_over_table": {
+   "n": 8637,
+   "lift_pct": 5.55,
+   "ci": [
+    3.64,
+    7.27
+   ],
+   "halves": [
+    6.63,
+    4.54
+   ],
+   "pass": true
+  },
+  "S_over_N": {
+   "n": 8637,
+   "lift_pct": 1.72,
+   "ci": [
+    1.01,
+    2.55
+   ],
+   "halves": [
+    1.57,
+    1.86
+   ],
+   "pass": true
+  },
+  "gap_pp": {
+   "N": {
+    "through": 2.15,
+    "rejected": 2.99,
+    "neither": 3.17,
+    "worst": 3.17
+   },
+   "S": {
+    "through": 2.2,
+    "rejected": 2.82,
+    "neither": 3.43,
+    "worst": 3.43
+   }
+  },
+  "lean": {
+   "N": {
+    "decided": 4339,
+    "lean_right_pct": 59.4,
+    "always_commoner_pct": 55.8
+   },
+   "S": {
+    "decided": 4339,
+    "lean_right_pct": 60.8,
+    "always_commoner_pct": 55.8
+   }
+  }
+ }
+}

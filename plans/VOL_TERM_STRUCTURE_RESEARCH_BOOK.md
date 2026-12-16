@@ -3843,3 +3843,41 @@ Excess = real minus fake bounce share. **Lines react if the excess clears 0 on >
 clears 0 on >= 2 of 3.** 0.2, 0.3 and return touches are reported beside it, not used to rescue a fail.
 
 **Expectation (a guess).** Part 1 passes but mostly on time of day; S helps. Parts 2 and 3: level, little or no reaction beyond fake lines.
+
+### 54 outcome (2026-12-16): part 1 VALIDATED 40 of 40, parts 2 and 3 LEVEL / NULL
+
+**Part 1, through / rejected on return touches: VALIDATED, 40 of 40, live.** Adding the distance to each target (S) beat the plain version on 40 of 40, so S
+is the live version. Lift over the line's own past shares +2.8% to +10.9%, median +6.6%. Shares (median market): through 23%, rejected 30%, neither 47%.
+On touches that ended through or rejected, the more likely of the two was right 60.3% of the time; always calling that market's commoner one was right 56.6%
+(the commoner one is picked with hindsight). **Base rates, not an edge** (section 44 stands).
+**Calibration flag: 30 of 40 markets are more than 3 pp off on at least one outcome** (mostly "rejected"; worst PLATINUM 5.9, AUDNZD 5.0, SPX500 4.4). The touch
+panel shows each market's figure. Inside touches: S also beat the live version on 40 of 40 (reported only, as registered; live inside odds unchanged).
+A candidate for a registered upgrade.
+
+**Part 2, odds accuracy, C.OG's lines against ours: LEVEL.** Inside touches, his lift minus ours:
+
+| market | through / rejected (S) | big move |
+|---|---|---|
+| GOLD | -0.6 [-2.5, 1.1] | +1.3 [-0.6, 3.1] |
+| EURUSD | -0.2 [-1.1, 0.7] | -0.8 [-1.9, 0.5] |
+| NQ | -0.1 [-1.3, 1.0] | -0.1 [-1.6, 1.4] |
+
+None clears 0. Return touches beside it: which way leans ours (GOLD -3.8 clear, NQ -2.0 not, EURUSD +0.7 not), big move leans his (GOLD +4.5 clear, NQ +3.2
+just short, EURUSD -1.1 not): one market each, so level there too. His gold lines end neither way on 76% of inside touches against our 54%, because his are further apart.
+
+**Part 3, reaction: NULL for both sets.** Excess bounce over fake lines, inside touches, 0.1 day sigma:
+
+| market | his | ours | his minus ours |
+|---|---|---|---|
+| GOLD | -0.1 [-1.1, 1.0] | +0.1 [-0.7, 0.9] | -0.2 [-1.5, 1.1] |
+| EURUSD | +0.8 [-0.0, 1.7] | -0.4 [-1.1, 0.5] | +1.2 [0.1, 2.4] |
+| NQ | +0.8 [-0.0, 1.7] | +0.5 [-0.4, 1.3] | +0.3 [-0.9, 1.5] |
+
+Price bounces at real lines about 49-50% of the time, and at fake lines nearby about 49%. His "reacts better" clears 0 on 1 of 3 (EURUSD, +1.2 points), and goes at 0.2.
+His lines are our replica, not his own posted prices.
+
+**Checks.** The site's JavaScript engine, written separately, reproduces the research rows, outcomes and odds (`js/volLineEngine.test.mjs`). Shuffled-outcome
+control on GOLD: lift -0.62% [-0.87, -0.35], nothing left, as it should be. Features use minutes before the touch only; the outcome starts the minute after.
+
+**Live.** `be10_freeze.py` -> `params.ret.which`; every touch now shows through / rejected by the way price is travelling, with an arrow, and the big-move odds.
+Return touches keep their own log and scorecard (`summary.returns.which`); judge at 500 live touches a market.

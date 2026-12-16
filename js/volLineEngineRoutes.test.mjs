@@ -108,12 +108,13 @@ assert.ok(res.body.markets.GOLD.late > 0, 'touches before the profile was ready 
   await routes['/api/vol-line-engine']({ query: { summary: '1' } }, res);
   assert.ok(res.body.checkpoints?.markets?.GOLD, 'the scorecard carries the checkpoints');
 }
-{ // return touches: their own log and scorecard, no which-way odds, never mixed into the touches
+{ // return touches: their own log and scorecard, through / rejected by travel direction, never mixed into the touches
   const R = JSON.parse(store.get('vol-line-engine/log/2026-12-10.json')), k2 = x => `${x.market}|${x.m}|${x.key}|${x.side}`;
   assert.ok(R.ret.length > 0, 'return touches logged');
   assert.equal(new Set(R.ret.map(k2)).size, R.ret.length, 'each return touch logged once');
-  assert.ok(R.ret.every(x => x.ret === 1 && x.key !== 'open' && x.pw === undefined) && R.rows.every(x => !x.ret), 'kept apart from the touches');
+  assert.ok(R.ret.every(x => x.ret === 1 && x.key !== 'open' && x.pw?.length === 3 && Math.abs(x.pw[0] + x.pw[1] + x.pw[2] - 1) < 1e-4 && (x.thr - x.level) * -x.side > 0) && R.rows.every(x => !x.ret), 'kept apart from the touches');
   assert.ok(R.ret.filter(x => x.m < 14 * 60 - 60).every(x => x.y !== -1), 'return outcomes filled');
+  assert.ok(R.ret.filter(x => x.m < 14 * 60 - 250).every(x => x.y240 >= 0), 'return through / rejected filled');
   await routes['/api/vol-line-engine']({ query: { bars: 'GOLD' } }, res);
   assert.equal(res.body.ret.length, R.ret.filter(x => x.market === 'GOLD').length); assert.ok(res.body.ret.every(x => x.f === undefined));
   await routes['/api/vol-line-engine']({ query: { summary: '1' } }, res);

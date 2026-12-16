@@ -1,0 +1,427 @@
+{
+ "use": "S",
+ "S_beats_N_return": 40,
+ "S_beats_N_inside": 40,
+ "pass": 40,
+ "of": 40,
+ "verdict": "VALIDATED",
+ "fail": [],
+ "flagged_over_3pp": {
+  "EURUSD": 3.8,
+  "GBPUSD": 3.9,
+  "NQ": 3.73,
+  "AUDUSD": 3.69,
+  "USDCAD": 3.03,
+  "GBPJPY": 3.24,
+  "SPX500": 4.39,
+  "DOW": 3.7,
+  "US2000": 3.42,
+  "DE30": 3.53,
+  "UK100": 3.28,
+  "AUDCHF": 3.32,
+  "AUDJPY": 3.19,
+  "AUDNZD": 4.95,
+  "CADCHF": 3.36,
+  "CADJPY": 3.85,
+  "CHFJPY": 3.27,
+  "EURCAD": 3.93,
+  "EURCHF": 3.1,
+  "EURJPY": 3.43,
+  "EURNZD": 3.18,
+  "GBPAUD": 3.17,
+  "GBPCAD": 4.19,
+  "GBPNZD": 3.26,
+  "NZDCAD": 3.78,
+  "NZDUSD": 3.57,
+  "USDCHF": 3.4,
+  "COPPER": 3.64,
+  "WTI": 4.06,
+  "PLATINUM": 5.9
+ },
+ "markets_eligible": [
+  "GOLD",
+  "EURUSD",
+  "GBPUSD",
+  "NQ",
+  "USDJPY",
+  "AUDUSD",
+  "USDCAD",
+  "EURGBP",
+  "GBPJPY",
+  "SPX500",
+  "DOW",
+  "US2000",
+  "DE30",
+  "UK100",
+  "AUDCAD",
+  "AUDCHF",
+  "AUDJPY",
+  "AUDNZD",
+  "CADCHF",
+  "CADJPY",
+  "CHFJPY",
+  "EURAUD",
+  "EURCAD",
+  "EURCHF",
+  "EURJPY",
+  "EURNZD",
+  "GBPAUD",
+  "GBPCAD",
+  "GBPCHF",
+  "GBPNZD",
+  "NZDCAD",
+  "NZDJPY",
+  "NZDUSD",
+  "USDCHF",
+  "SILVER",
+  "COPPER",
+  "WTI",
+  "BRENT",
+  "PLATINUM",
+  "PALLADIUM"
+ ],
+ "his_vs_ours": {
+  "GOLD inside": {
+   "which_N": {
+    "his": 5.49,
+    "ours": 5.66,
+    "diff": -0.17,
+    "ci": [
+     -1.93,
+     1.54
+    ]
+   },
+   "which_S": {
+    "his": 6.4,
+    "ours": 7.0,
+    "diff": -0.6,
+    "ci": [
+     -2.53,
+     1.11
+    ]
+   },
+   "big": {
+    "his": 24.85,
+    "ours": 23.58,
+    "diff": 1.27,
+    "ci": [
+     -0.58,
+     3.08
+    ]
+   },
+   "gap_his_ours": {
+    "which_N": [
+     2.14,
+     2.07
+    ],
+    "which_S": [
+     2.24,
+     2.03
+    ],
+    "big": [
+     1.74,
+     1.4
+    ]
+   },
+   "shares_his": {
+    "through": 15.4,
+    "rejected": 9.0,
+    "neither": 75.6
+   },
+   "shares_ours": {
+    "through": 25.4,
+    "rejected": 20.8,
+    "neither": 53.8
+   },
+   "n": [
+    13794,
+    21203
+   ]
+  },
+  "GOLD return": {
+   "which_N": {
+    "his": 3.91,
+    "ours": 6.12,
+    "diff": -2.21,
+    "ci": [
+     -4.93,
+     0.51
+    ]
+   },
+   "which_S": {
+    "his": 4.27,
+    "ours": 8.09,
+    "diff": -3.82,
+    "ci": [
+     -6.8,
+     -0.98
+    ]
+   },
+   "big": {
+    "his": 33.67,
+    "ours": 29.18,
+    "diff": 4.48,
+    "ci": [
+     0.7,
+     8.44
+    ]
+   },
+   "gap_his_ours": {
+    "which_N": [
+     4.97,
+     2.99
+    ],
+    "which_S": [
+     5.46,
+     2.97
+    ],
+    "big": [
+     2.74,
+     2.09
+    ]
+   },
+   "shares_his": {
+    "through": 14.1,
+    "rejected": 27.2,
+    "neither": 58.7
+   },
+   "shares_ours": {
+    "through": 22.0,
+    "rejected": 29.1,
+    "neither": 48.9
+   },
+   "n": [
+    3995,
+    9222
+   ]
+  },
+  "EURUSD inside": {
+   "which_N": {
+    "his": 5.34,
+    "ours": 5.13,
+    "diff": 0.21,
+    "ci": [
+     -0.59,
+     1.01
+    ]
+   },
+   "which_S": {
+    "his": 6.54,
+    "ours": 6.69,
+    "diff": -0.16,
+    "ci": [
+     -1.05,
+     0.7
+    ]
+   },
+   "big": {
+    "his": 25.02,
+    "ours": 25.78,
+    "diff": -0.75,
+    "ci": [
+     -1.88,
+     0.46
+    ]
+   },
+   "gap_his_ours": {
+    "which_N": [
+     1.56,
+     2.09
+    ],
+    "which_S": [
+     1.68,
+     1.92
+    ],
+    "big": [
+     1.0,
+     0.78
+    ]
+   },
+   "shares_his": {
+    "through": 25.5,
+    "rejected": 17.1,
+    "neither": 57.4
+   },
+   "shares_ours": {
+    "through": 26.9,
+    "rejected": 20.4,
+    "neither": 52.6
+   },
+   "n": [
+    18656,
+    20959
+   ]
+  },
+  "EURUSD return": {
+   "which_N": {
+    "his": 4.27,
+    "ours": 3.48,
+    "diff": 0.8,
+    "ci": [
+     -0.88,
+     2.57
+    ]
+   },
+   "which_S": {
+    "his": 6.32,
+    "ours": 5.65,
+    "diff": 0.67,
+    "ci": [
+     -1.29,
+     2.9
+    ]
+   },
+   "big": {
+    "his": 28.77,
+    "ours": 29.82,
+    "diff": -1.05,
+    "ci": [
+     -3.49,
+     1.37
+    ]
+   },
+   "gap_his_ours": {
+    "which_N": [
+     3.08,
+     2.9
+    ],
+    "which_S": [
+     4.02,
+     3.8
+    ],
+    "big": [
+     1.99,
+     2.09
+    ]
+   },
+   "shares_his": {
+    "through": 20.9,
+    "rejected": 35.1,
+    "neither": 44.0
+   },
+   "shares_ours": {
+    "through": 23.9,
+    "rejected": 31.4,
+    "neither": 44.7
+   },
+   "n": [
+    6843,
+    8367
+   ]
+  },
+  "NQ inside": {
+   "which_N": {
+    "his": 7.04,
+    "ours": 7.1,
+    "diff": -0.07,
+    "ci": [
+     -1.17,
+     1.05
+    ]
+   },
+   "which_S": {
+    "his": 8.39,
+    "ours": 8.53,
+    "diff": -0.14,
+    "ci": [
+     -1.31,
+     1.02
+    ]
+   },
+   "big": {
+    "his": 28.44,
+    "ours": 28.54,
+    "diff": -0.1,
+    "ci": [
+     -1.63,
+     1.35
+    ]
+   },
+   "gap_his_ours": {
+    "which_N": [
+     1.63,
+     1.8
+    ],
+    "which_S": [
+     1.64,
+     2.3
+    ],
+    "big": [
+     2.01,
+     1.85
+    ]
+   },
+   "shares_his": {
+    "through": 25.0,
+    "rejected": 19.1,
+    "neither": 56.0
+   },
+   "shares_ours": {
+    "through": 27.8,
+    "rejected": 23.9,
+    "neither": 48.3
+   },
+   "n": [
+    17317,
+    19884
+   ]
+  },
+  "NQ return": {
+   "which_N": {
+    "his": 1.69,
+    "ours": 3.95,
+    "diff": -2.26,
+    "ci": [
+     -4.77,
+     -0.12
+    ]
+   },
+   "which_S": {
+    "his": 4.54,
+    "ours": 6.58,
+    "diff": -2.04,
+    "ci": [
+     -4.4,
+     0.22
+    ]
+   },
+   "big": {
+    "his": 31.91,
+    "ours": 28.73,
+    "diff": 3.17,
+    "ci": [
+     -0.02,
+     6.2
+    ]
+   },
+   "gap_his_ours": {
+    "which_N": [
+     4.6,
+     3.24
+    ],
+    "which_S": [
+     4.55,
+     3.73
+    ],
+    "big": [
+     1.6,
+     1.48
+    ]
+   },
+   "shares_his": {
+    "through": 25.1,
+    "rejected": 37.0,
+    "neither": 38.0
+   },
+   "shares_ours": {
+    "through": 28.9,
+    "rejected": 34.8,
+    "neither": 36.3
+   },
+   "n": [
+    5522,
+    7456
+   ]
+  }
+ }
+}

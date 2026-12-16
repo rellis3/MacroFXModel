@@ -3,7 +3,7 @@
 //   node js/volLineEngine.test.mjs
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { touchRows, cpRows, profileFrom, dayShares, minuteReturns, prob, VLE } from './volLineEngine.js';
+import { touchRows, cpRows, profileFrom, dayShares, minuteReturns, prob, prob3, VLE } from './volLineEngine.js';
 
 const FIX = JSON.parse(readFileSync(new URL('./volLineEngine.fixture.json', import.meta.url), 'utf8'));
 const PAR = JSON.parse(readFileSync(new URL('./volLineEngineParams.json', import.meta.url), 'utf8'));
@@ -67,7 +67,17 @@ for (const [inst, days] of Object.entries(FIX.instruments)) {
       close((g.level / d.open - 1) * 100, w.lv, 1e-3, `${tag} level`);
       for (const c of P.columns) close(g.f[c], w.f[c], 1e-5, `${tag} ${c}`);
       close(g.p, w.p, 1e-6, `${tag} p`); close(g.p_old, w.p_old, 1e-6, `${tag} p_old`);
-      assert.equal(g.pw, null, `${tag}: no which-way odds`);
+      // through / rejected by the way price travels (section 54, be10_freeze.py): the targets' distances, the odds, the outcome.
+      // The research stores levels as a percent of the open to 4 decimals, so the same rounding goes in before comparing;
+      // the engine's own distances must be exactly those of its own unrounded levels.
+      const r4 = v => Math.round((v / d.open - 1) * 1e6) / 1e4, ld = (a, b, scale) => Math.log(Math.max(Math.abs(a - b) / scale, 0.01));
+      const ldr = { ld_out: ld(r4(g.rej), r4(g.level), d.sig * 100), ld_in: ld(r4(g.thr), r4(g.level), d.sig * 100) };
+      close(g.f.ld_out, ld(g.rej, g.level, d.sig * d.open), 1e-9, `${tag} own ld_out`); close(g.f.ld_in, ld(g.thr, g.level, d.sig * d.open), 1e-9, `${tag} own ld_in`);
+      close(ldr.ld_out, w.ld_out, 1e-5, `${tag} ld_out`); close(ldr.ld_in, w.ld_in, 1e-5, `${tag} ld_in`);
+      assert.equal(g.y240, w.w, `${tag} through / rejected / neither`);
+      prob3(P.which, { ...g.f, ...ldr }).forEach((v, k) => close(v, w.pw[k], 1e-5, `${tag} pw${k}`));
+      prob3(P.which, g.f).forEach((v, k) => close(g.pw[k], v, 1e-12, `${tag} live pw${k}`));
+      assert.ok((g.thr - g.level) * -g.side > 0 && (g.rej - g.level) * g.side > 0, `${tag}: through lies ahead, rejected behind`);
       nRet++;
     }
     // known when the touch bar closes: cutting the day at the touch minute gives the same odds

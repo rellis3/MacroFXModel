@@ -347,19 +347,22 @@ export function mountVolLineEngine(app, deps) {
           }
         }
         // return touches (book section 53): price back at a Close / Proj line from outside. Own fit, own log, own scorecard;
-        // the touches above and their forward test are not changed. Size only: no which-way odds.
+        // the touches above and their forward test are not changed. Through / rejected (section 54) by the way price travels.
         let retAdded = 0;
         if (P.ret) for (const r of touchRows(day, P.ret, lastM, { ret: true }).rows) {
           const k = `${s}|${r.m}|${r.key}|${r.side}`, old = seenRet.get(k);
           if (!old) {
             const row = { market: s, ret: 1, m: r.m, time: new Date(midnight + r.m * 60e3).toISOString(), key: r.key, fam: r.fam, q: r.q, side: r.side, n: r.n,
               level: p8(r.level), p: r6(r.p), p_old: r6(r.p_old), y: r.y, f: Object.fromEntries(Object.entries(r.f).filter(([c]) => !c.startsWith('hr_')).map(([c, v]) => [c, r6(v)])),
-              hour: hourOf(r.hour), late: t - (midnight + (r.m + 1) * 60e3) > LATE_MS || r.p == null };
+              hour: hourOf(r.hour), thr: p8(r.thr), rej: p8(r.rej), pw: r.pw ? r.pw.map(r6) : null, y240: r.y240, late: t - (midnight + (r.m + 1) * 60e3) > LATE_MS || r.p == null };
             L.ret.push(row); seenRet.set(k, row); retAdded++; logDirty = true;
           } else {
             if (old.p == null && r.p != null) { old.p = r6(r.p); old.p_old = r6(r.p_old); old.late = true; logDirty = true; }
             if (old.y === -1 && r.y !== -1) { old.y = r.y; old.hour = hourOf(r.hour); logDirty = true; }
             else if (!old.hour?.usual && r.hour?.usual) { old.hour = hourOf(r.hour); logDirty = true; }
+            if (old.thr == null) { old.thr = p8(r.thr); old.rej = p8(r.rej); logDirty = true; }
+            if ((old.y240 == null || old.y240 === -1) && r.y240 !== old.y240) { old.y240 = r.y240; logDirty = true; }
+            if (old.pw == null && r.pw) { old.pw = r.pw.map(r6); old.lateWhich = true; logDirty = true; }
           }
         }
         // 2-hour checkpoints: the Vol Forecast widths at the daily sigma (the research's history had used = daily)
@@ -439,7 +442,7 @@ export function mountVolLineEngine(app, deps) {
         return res.json({ ok: true, session: d, market: bsym, midnight: londonMidnightMs(d), day: dm ?? null, dist: dmarks, pre: pre ?? [],
           bars, live: d === mem.session, rows: (Lg?.rows ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r),
           cp: (Lg?.cp ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r),
-          ret: (Lg?.ret ?? []).filter(r => r.market === bsym).map(({ f, ...r }) => r), note: VLE_NOTE });
+          ret: (Lg?.ret ?? []).filter(r => r.market === bsym).map(({ f, ...r }) => r), retGap: PARAMS[bsym]?.ret?.which?.gap_pp ?? null, note: VLE_NOTE });
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         const j = date === mem.session ? await loadLog(date) : await r2Get(`${PFX}/log/${date}.json`).catch(() => null);
@@ -455,7 +458,8 @@ export function mountVolLineEngine(app, deps) {
       }));
       res.json({ ok: true, session: mem.session, lastRun, markets, note: VLE_NOTE,
         rules: { touch: 'a minute bar reaches the line from inside (high for lines above, low for lines below); re-armed after 0.1 x the day sigma; rows 02:05-20:00 London',
-          returnTouch: 'ret: price traded beyond a Close / Proj line by 0.1 x the day sigma, then comes back to it from outside; own frozen fit (book section 53), size odds only',
+          returnTouch: 'ret: price traded beyond a Close / Proj line by 0.1 x the day sigma, then comes back to it from outside; own frozen fits (book sections 53 and 54)',
+          whichWay: 'thr / rej / y240 / pw on every touch are named by the way price is travelling: through (0) = it carries on to the next level first, rejected (1) = it turns back first, neither (2), within 4 h',
           bigMove: 'realised variance from the minute after the touch over 60 minutes >= 1.5 x sigma^2 x the clock share of that hour (last 252 sessions)',
           forecastKnown: 'when the touch bar closes; the touch bar itself is not read', releases: 'US majors (USD high impact, FOMC, NFP, CPI) from the week calendar' } });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
