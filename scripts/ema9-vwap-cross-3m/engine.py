@@ -27,6 +27,20 @@ INSTRUMENTS = {"NQ": "NAS100_USD", "SPX500": "SPX500_USD", "DOW": "US30_USD", "R
 RTH_START, RTH_END = 9 * 60 + 30, 16 * 60          # minutes past NY midnight
 BARS_PER_SESSION = (RTH_END - RTH_START) // 3      # 130
 
+# The cash session a retail chart's "RTH" switch shows, per market. The US row is the one
+# the banked runs used (ema9-vwap-cross-3m and -oot); DE and UK were added 2026-12-16 for
+# ema9-vwap-20bar, which scores the 20-bar cell on markets the cell was not found on.
+SESSIONS = {
+    "US": dict(tz="America/New_York", start=9 * 60 + 30, end=16 * 60),     # 09:30-16:00, 130 bars
+    "DE": dict(tz="Europe/Berlin", start=9 * 60, end=17 * 60 + 30),        # Xetra 09:00-17:30, 170 bars
+    "UK": dict(tz="Europe/London", start=8 * 60, end=16 * 60 + 30),        # LSE 08:00-16:30, 170 bars
+}
+
+
+def session_bars(name: str) -> int:
+    s = SESSIONS[name]
+    return (s["end"] - s["start"]) // 3
+
 
 def load_m1(key: str) -> pd.DataFrame:
     """The cloud cache used by the first run (OHLC only, 2026-07-26 -> 2026-12-10)."""
@@ -51,15 +65,21 @@ def load_m1_root(pair: str, root: str) -> pd.DataFrame:
     return df.sort_index()
 
 
-def rth_3m_bars(df: pd.DataFrame, min_bars: int = BARS_PER_SESSION) -> pd.DataFrame:
-    """3-minute RTH bars, stamped by bar start (NY), only from complete sessions."""
-    ny = df.index.tz_convert(NY)
+def rth_3m_bars(df: pd.DataFrame, min_bars: int | None = None, session: str = "US") -> pd.DataFrame:
+    """3-minute cash-session bars, stamped by bar start in the market's own clock, only from
+    complete sessions. `session` is a key of SESSIONS; "US" reproduces the banked runs."""
+    spec = SESSIONS[session]
+    tz = NY if session == "US" else ZoneInfo(spec["tz"])
+    start, end = spec["start"], spec["end"]
+    if min_bars is None:
+        min_bars = (end - start) // 3
+    ny = df.index.tz_convert(tz)
     mins = ny.hour * 60 + ny.minute
-    keep = (mins >= RTH_START) & (mins < RTH_END) & (ny.dayofweek < 5)
+    keep = (mins >= start) & (mins < end) & (ny.dayofweek < 5)
     d = df.loc[keep].copy()
     ny = ny[keep]
     d["session"] = pd.Index(ny.date)
-    d["slot"] = ((ny.hour * 60 + ny.minute) - RTH_START) // 3
+    d["slot"] = ((ny.hour * 60 + ny.minute) - start) // 3
     g = d.groupby(["session", "slot"])
     cols = {
         "open": g["open"].first(),
