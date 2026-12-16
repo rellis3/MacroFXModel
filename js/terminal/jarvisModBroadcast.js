@@ -22,6 +22,7 @@ import { chartCommand } from './jarvisViewSession.js';
 import { dayRecordBody, postDayRecord } from './helixRecord.js';
 import { confidenceMap } from './helixConfidence.js';
 import { storyFor } from '../jarvis/helixStoryCore.js';
+import { useSpoken } from '../jarvis/helixSpokenCore.js';
 import { buildEdition, weekdayStep } from '../jarvis/helixLetterCore.js';
 import { plainMarket } from './jarvisNames.js';
 
@@ -358,6 +359,7 @@ registerJarvisModule({
       }
       return cache;
     }
+    let spokenOn = false;                           // the recorder's morning and evening briefings: the script is turned into speech before it is voiced (js/jarvis/helixSpokenCore.js)
     let shortSec;                                   // the short cut's budget (seconds at normal speed); the recorder may ask for more (undefined = the planner's default)
     let prog = { programme: 'briefing', pod: null, release: null };      // the laptop's extra programmes (weekly recap, release special); the panel always plays the briefing
     const plan = (inp, mode) => withFilm(planBroadcast({ ...inp, now: new Date(), mode }, { hooks: SHOW_HOOKS, have: new Set([...CORE_VIEWS, ...viewsOf().map(v => v.id)]), mode, rate: +q('rate').value || 1, budgetSec: shortSec, ...prog }));
@@ -389,10 +391,20 @@ registerJarvisModule({
       let left = ms; while (left > 0 && my === token && ctl.jump == null) { await sleep(100); if (!ctl.paused) left -= 100 * ctl.rate; }
     }
 
+    const holdClock = p => (api.win.__vclock?.frozen ? api.win.__vclock.hold(p) : p);      // frame by frame: the page's clock waits for the edit
+    async function spokenEdit(P) {
+      const part = partOfDay(dateWords(new Date()).hour) === 'evening' ? 'evening' : 'morning';
+      try {
+        const j = await api.jf('/api/helix/spoken', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ part, items: P.items.map(x => ({ kind: x.kind, title: x.title ?? '', text: x.text ?? '' })) }), timeoutMs: 240_000 });
+        P.spoken = { ok: !!j?.ok, used: j?.ok ? useSpoken(P.items, j.lines) : 0, refused: j?.refused?.length ?? 0, stats: j?.stats ?? null, error: j?.error ?? null };
+      } catch (e) { P.spoken = { ok: false, used: 0, error: String(e?.message ?? e) }; }
+    }
     async function run(onAir = null) {
       const my = ++token; status('Gathering the morning...');
       const c = await gather(true); if (my !== token) return;
       const P = plan(c.inp, q('len').value), items = P.items; api.win.__jarvisBroadcastPlan = P;     // for the lab harness and the console
+      // THE SPOKEN EDIT: what is SAID becomes shorter sentences with fewer figures; the cards, the Letter and the day's record keep the full text. Any failure = the script as written.
+      if (spokenOn) { await holdClock(spokenEdit(P)); if (my !== token) return; }
       ctl.rate = +q('rate').value || 1; ctl.paused = false; ctl.jump = null; st.voice = api.voiceOn ? api.voiceOn() : true; api.voiceBegin?.();
       // frame by frame: the offline sound buffer is sized from this script before anything plays (vclock.js; a fixed 15 min cut the end of a long run silently)
       try { api.win.__vclock?.audioSeconds?.(Math.ceil(items.reduce((a, x) => a + itemSeconds(x, ctl.rate), 0) * 1.8 + 180)); } catch (e) { /* not recording */ }
@@ -441,7 +453,7 @@ registerJarvisModule({
         for (const nx of items.slice(i + 1, i + 4)) if (nx.view && nx.view !== st.view) { glWarm(nx.view, api).catch(() => {}); break; }   // build the next hologram while this line plays
         if (it.text) {
           const chunks = subtitleChunks(it.text, st.compact ? 8 : 14), dur = itemSeconds({ text: it.text }, ctl.rate);
-          const subs = it.kind !== 'headline';        // the headline card already carries its words on screen
+          const subs = it.kind !== 'headline' || !!it.full;        // the headline card already carries its words on screen
           // THE HEADLINE's chart: a slow turn and push-in while the headline is read (it sat dead still for 18 s in the 24 Nov evening video and looked frozen)
           const headMove = it.kind === 'headline' && it.cam?.chart ? { cam: { drift: true }, motion: (a, p) => { a.st.yaw = 0.16 + 0.26 * p; } } : null;
           stopMotion(); stopMotion = sceneMotion(api, it.kind === 'scene' ? it.scene : headMove ?? { cam: null }, dur, () => my === token, ctl, p => ov?.sub(subs ? chunkAt(chunks, p)?.text : null));
@@ -468,7 +480,8 @@ registerJarvisModule({
     // ── the laptop's daily job (jarvis_broadcast/record_broadcast.py) ──
     // Plays the broadcast with no human at the controls and records ITS SOUND from the HUD's audio bus (voice + effects; a sound card is not needed), while the job records the
     // picture from Chrome's own frame feed. Returns the audio (base64) with the wall-clock start/end so the job can line the two up. engine: 'server' (default, steady) or 'kokoro'.
-    api.win.__jarvisBroadcastAuto = async ({ len = 'quick', engine = 'server', kokoroWaitMs = 180000, rate = 1, budgetSec, programme = 'briefing', pod = null, release = null, chainWin = null, prerender = true } = {}) => {
+    api.win.__jarvisBroadcastAuto = async ({ len = 'quick', engine = 'server', kokoroWaitMs = 180000, rate = 1, budgetSec, programme = 'briefing', pod = null, release = null, chainWin = null, prerender = true, spoken = true } = {}) => {
+      spokenOn = spoken && programme === 'briefing' && (len === 'quick' || len === 'full');
       shortSec = budgetSec; prog = { programme, pod, release }; api.win.__jarvisVoiceProvider = null;
       api.win.__helixRelease = programme === 'special' ? release : null;      // the release special's snapshot scenes (jarvisViewSession.js relsnap) read it
       if (chainWin && st.win !== chainWin) { try { api.$('win')?.querySelector(`[data-w="${chainWin}"]`)?.click(); } catch (e) { /* the 1-day chain stays */ } await sleep(5000); }      // the weekly recap reads the 5-day chain
@@ -487,7 +500,7 @@ registerJarvisModule({
       const logOut = t0 => { const L = api.win.__jarvisBroadcastLog ?? { marks: [], lines: [] }, P = api.win.__jarvisBroadcastPlan, rel = ms => Math.max(0, (ms - t0) / 1000);
         const spoken = L.lines.filter(x => x.text && String(x.text).trim());
         return { lines: spoken.length, voiced: spoken.filter(x => x.voiced).length, marks: L.marks.map(m => ({ t: rel(m.at), kind: m.kind, title: m.title })), script: spoken.map(x => ({ a: rel(x.a), b: rel(x.b), text: x.text, voiced: x.voiced })),
-          programme: P?.programme ?? programme, headline: P?.items?.find(x => x.kind === 'headline')?.head?.headline ?? null, keys: [...new Set([...(P?.lead ?? []).map(x => x.key), ...(P?.items?.find(x => x.kind === 'headline')?.head?.keys ?? [])].filter(Boolean))], voiceForced: forced }; };
+          programme: P?.programme ?? programme, spoken: P?.spoken ?? null, headline: P?.items?.find(x => x.kind === 'headline')?.head?.headline ?? null, keys: [...new Set([...(P?.lead ?? []).map(x => x.key), ...(P?.items?.find(x => x.kind === 'headline')?.head?.keys ?? [])].filter(Boolean))], voiceForced: forced }; };
       const bus = api.audioBus?.(); if (!bus?.stream) throw new Error('the HUD has no audio bus');
       q('len').value = ['full', 'short', 'guide'].includes(len) ? len : 'quick'; q('rate').value = String([0.9, 1, 1.1, 1.15, 1.3].includes(+rate) ? +rate : 1);      // one of the panel's speeds (calm, normal, steady, brisk, fast); the planner's short budget scales with it
       lsPut({ voice: true }); st.voice = true; st.neural = true; st.sound = true;
