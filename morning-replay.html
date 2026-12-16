@@ -129,6 +129,46 @@
     padding:10px 18px;font:600 12.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:.14s}
   .gate button:hover{border-color:var(--border2);color:var(--text)}
 
+  /* the screen: the reading itself, not the write-up */
+  .screen{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:14px}
+  .scr-top{padding:14px 20px 0;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .scr-look{padding:12px 20px 2px;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+  .scr-feed{padding:0 20px 2px;font:500 19px var(--sans);letter-spacing:-.012em;color:var(--text)}
+  .scr-sub{padding:2px 20px 12px;font-size:12px;color:var(--text3);font-style:italic}
+  .scr-panels{padding:4px 20px 6px;display:flex;flex-direction:column;gap:16px}
+  .scr-found{margin:8px 20px 16px;padding:13px 16px;border-radius:var(--r);background:var(--card2);
+    border:1px solid var(--border);border-left:3px solid var(--blue)}
+  .scr-found .l{font:700 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+  .scr-found .t{font-size:14.5px;line-height:1.65;color:var(--text)}
+  .ptitle{font:500 10px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+
+  .bar-row{display:grid;grid-template-columns:minmax(76px,auto) 1fr minmax(62px,auto);gap:11px;align-items:center;padding:5px 0}
+  .bar-k{font:500 12.5px var(--sans);color:var(--text2);text-align:right}
+  .bar-t{position:relative;height:17px;background:linear-gradient(90deg,transparent 49.6%,var(--border) 49.6%,var(--border) 50.4%,transparent 50.4%)}
+  .bar-t i{position:absolute;top:3px;height:11px;border-radius:2px;background:var(--slate);opacity:.55}
+  .bar-row.hot .bar-t i{background:var(--amber);opacity:1}
+  .bar-row.hot .bar-k{color:var(--text);font-weight:600}
+  .bar-v{font:500 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--text2)}
+  .bar-row.hot .bar-v{color:var(--amber);font-weight:500}
+  .bar-sub{grid-column:2/4;font-size:11.5px;color:var(--text3);line-height:1.5;margin:-2px 0 4px}
+
+  .kv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:9px 18px}
+  .kv-i{min-width:0}
+  .kv-i .k{font:500 9.5px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--text3)}
+  .kv-i .v{font:500 15px var(--mono);font-variant-numeric:tabular-nums;color:var(--text2);word-break:break-word;line-height:1.35}
+  .kv-i.hot .v{color:var(--amber)}
+  .kv-i.hot .k{color:var(--amber);opacity:.8}
+  .kv-i .v.txt{font-family:var(--sans);font-size:12.5px;font-weight:400}
+
+  .quote{border-left:2px solid var(--amber);padding:7px 0 7px 13px;margin:3px 0;font-size:13px;line-height:1.65;color:var(--text2)}
+  .quote b{color:var(--amber);font-weight:600;font-family:var(--mono)}
+  .spark{display:block;width:100%;height:54px}
+  .miss{font-size:12px;color:var(--text3);line-height:1.6;padding:8px 11px;border:1px dashed var(--border2);border-radius:var(--r)}
+  details.full{margin:0 20px 16px}
+  details.full summary{cursor:pointer;font:500 11.5px var(--mono);letter-spacing:.06em;color:var(--text3);padding:7px 0}
+  details.full summary:hover{color:var(--text2)}
+  .beatline{font:400 11px var(--mono);color:var(--text3);padding:0 20px 13px}
+
   .empty{color:var(--text3);font-size:12.5px;line-height:1.7;font-style:italic}
   .spin{color:var(--text3);font-size:12.5px;padding:36px 0;text-align:center;font-family:var(--mono)}
   .hide{display:none!important}
@@ -177,7 +217,7 @@
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const S = { d: null, i: -1, timer: null, speed: 1, gated: {} };
+const S = { d: null, i: -1, beat: 0, beats: {}, timer: null, speed: 1, gated: {} };
 const LS = 'morningReplayCommits';
 
 const api = async p => { const r = await fetch('/api/core/morning-replay' + p); if (!r.ok && r.status !== 404) throw new Error('HTTP ' + r.status); return r.json(); };
@@ -212,11 +252,11 @@ async function walk() {
   try { d = await api('?date=' + encodeURIComponent(date)); }
   catch (e) { $('#main').innerHTML = '<div class="panel"><p class="empty">Could not reach the desk: ' + esc(e.message) + '</p></div>'; return; }
   if (!d.ok) { $('#main').innerHTML = '<div class="panel"><p class="empty">' + esc(d.error) + '</p></div>'; return; }
-  S.d = d; S.i = 0; S.gated = loadCommits()[date] || {};
+  S.d = d; S.i = 0; S.beat = 0; S.beats = {}; S.gated = loadCommits()[date] || {};
   $('#hdr-sub').textContent = d.date + ' · ' + d.scenes.length + ' steps';
   $('#foot').innerHTML = esc(d.orderNote) + '<br>' + esc(d.recordNote || '') + '<br>Stored desk run v' + esc(String(d.runVersion ?? '?')) + ', role prompts ' + esc(d.rolesHash || '?') + ', ' + (d.minutes ?? '—') + ' minutes from first feed to published book.<br>' + esc(d.notProven || '');
   renderCast();
-  show(0);
+  show(0, 0);
 }
 
 function renderCast() {
@@ -229,24 +269,55 @@ function renderCast() {
       + (rec ? '<span class="ed">' + rec + '</span>' : '') + '</div>');
   });
   $('#cast').innerHTML = out.join('');
-  document.querySelectorAll('.cm').forEach(el => el.onclick = () => { stop(); show(+el.dataset.i); });
+  document.querySelectorAll('.cm').forEach(el => el.onclick = () => { stop(); show(+el.dataset.i, 0); });
 }
 
-function show(i) {
+async function show(i, beat = 0) {
   const d = S.d;
   S.i = Math.max(0, Math.min(d.scenes.length - 1, i));
+  S.beat = Math.max(0, beat);
   const s = d.scenes[S.i];
   const gate = d.commits.find(c => c.at === S.i && S.gated[c.id] == null);
   const a = d.acts.find(x => x.id === s.act) || {};
-  $('#main').innerHTML =
-      '<div class="act-hd"><span class="act-n">Act ' + (d.acts.findIndex(x => x.id === s.act) + 1) + ' of ' + d.acts.length + '</span><span class="act-t">' + esc(a.title || '') + '</span></div>'
-    + '<div class="act-l">' + esc(a.lede || '') + '</div>'
-    + (gate ? gateHtml(gate) : sceneHtml(s));
+  const head = '<div class="act-hd"><span class="act-n">Act ' + (d.acts.findIndex(x => x.id === s.act) + 1) + ' of ' + d.acts.length + '</span><span class="act-t">' + esc(a.title || '') + '</span></div>'
+    + '<div class="act-l">' + esc(a.lede || '') + '</div>';
+
+  // an analyst scene is shown as the SCREEN it was reading, one reading at a time; its write-up sits behind a toggle
+  if (!gate && s.kind === 'analyst' && s.ok !== false) {
+    $('#main').innerHTML = head + '<div class="spin">opening what ' + esc(s.whoLabel) + ' was looking at…</div>';
+    markRail();
+    const bs = await beatsFor(s.who);
+    if (S.i !== Math.max(0, Math.min(d.scenes.length - 1, i))) return;   // the reader moved on while it loaded
+    const beats = bs.beats || [];
+    S.beat = Math.min(S.beat, Math.max(0, beats.length - 1));
+    const body = beats.length
+      ? beatHtml(beats[S.beat], { label: s.whoLabel })
+      : '<div class="screen"><div class="scr-sub" style="padding:16px 20px">' + esc(bs.error || bs.note || 'No stored readings for this analyst.') + '</div></div>';
+    $('#main').innerHTML = head
+      + '<div class="scene"><div class="sc-top"><span class="chip who">' + esc(s.whoLabel) + '</span>'
+        + (s.layer ? '<span class="chip">' + esc(s.layer) + '</span>' : '')
+        + (s.confidence ? '<span class="chip">confidence ' + esc(s.confidence) + '</span>' : '')
+        + (s.read && s.read.feeds != null ? '<span class="chip">read ' + s.read.usable + ' of ' + s.read.feeds + ' feeds</span>' : '')
+        + '</div>'
+      + '<div class="sc-about">' + esc(s.about || '') + '</div>'
+      + (s.headline ? '<div class="sc-head">' + esc(s.headline) + '</div>' : '') + '</div>'
+      + body
+      + '<details class="full"><summary>Read the full report, and what it could not see</summary><div class="sc-body">' + bodyHtml(s) + '</div></details>'
+      + (s.record ? recHtml(s.record) : '');
+    finishShow(beats.length ? ' · reading ' + (S.beat + 1) + ' of ' + beats.length : '');
+    return;
+  }
+
+  $('#main').innerHTML = head + (gate ? gateHtml(gate) : sceneHtml(s));
   if (gate) {
     document.querySelectorAll('.gate button').forEach(b => b.onclick = () => {
-      saveCommit(d.date, gate.id, b.dataset.v); S.gated[gate.id] = b.dataset.v; show(S.i);
+      saveCommit(d.date, gate.id, b.dataset.v); S.gated[gate.id] = b.dataset.v; show(S.i, 0);
     });
   }
+  finishShow('');
+}
+
+function markRail() {
   document.querySelectorAll('.cm').forEach(el => {
     const n = +el.dataset.i;
     el.classList.toggle('cur', n === S.i);
@@ -254,9 +325,26 @@ function show(i) {
   });
   const cur = document.querySelector('.cm.cur');
   if (cur) cur.scrollIntoView({ block: 'nearest' });
-  $('#tpos').textContent = 'step ' + (S.i + 1) + ' of ' + d.scenes.length;
-  $('#prog').style.width = ((S.i + 1) / d.scenes.length * 100) + '%';
+}
+function finishShow(extra) {
+  markRail();
+  $('#tpos').textContent = 'step ' + (S.i + 1) + ' of ' + S.d.scenes.length + extra;
+  $('#prog').style.width = ((S.i + 1) / S.d.scenes.length * 100) + '%';
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* a reading, then the next reading, then the next scene: the film runs on one key */
+function advance(dir) {
+  const s = S.d.scenes[S.i];
+  const bs = S.beats[s && s.who];
+  const n = bs && bs.beats ? bs.beats.length : 0;
+  if (dir > 0) {
+    if (n && S.beat < n - 1) return show(S.i, S.beat + 1);
+    return show(S.i + 1, 0);
+  }
+  if (n && S.beat > 0) return show(S.i, S.beat - 1);
+  const prev = S.d.scenes[S.i - 1], pb = prev && S.beats[prev.who];
+  return show(S.i - 1, pb && pb.beats ? Math.max(0, pb.beats.length - 1) : 0);
 }
 
 function gateHtml(g) {
@@ -266,6 +354,91 @@ function gateHtml(g) {
     + '<p>' + esc(g.question) + ' You have read the same analysts and both cases the manager read. Commit, and the ruling opens.</p>'
     + '<div class="opts">' + g.options.map(o => '<button data-v="' + esc(o) + '">' + esc(o.replace(/_/g, '-')) + '</button>').join('') + '</div></div>'
     + (recap ? '<div class="panel"><h3>What you have just read</h3><p class="note">The cases, as they were argued. Nothing from after this point.</p><ul class="pts">' + recap + '</ul></div>' : '');
+}
+
+/* ── the screen: the reading the analyst was looking at ─────────────────── */
+async function beatsFor(who) {
+  if (S.beats[who]) return S.beats[who];
+  try {
+    const r = await fetch('/api/core/morning-replay/beats?date=' + encodeURIComponent(S.d.date) + '&who=' + encodeURIComponent(who));
+    const d = await r.json();
+    S.beats[who] = d && d.ok ? d : { ok: false, beats: [], error: (d && d.error) || 'no readings' };
+  } catch (e) { S.beats[who] = { ok: false, beats: [], error: e.message }; }
+  return S.beats[who];
+}
+
+const fmtNum = v => (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : String(+v.toFixed(4))) : String(v));
+
+function barsHtml(p) {
+  const vals = p.items.map(i => Math.abs(i.value)).filter(v => Number.isFinite(v));
+  const max = Math.max(0.0001, ...vals);
+  return '<div><div class="ptitle">' + esc(p.title) + '</div>' + p.items.map(i => {
+    const w = Math.min(50, Math.abs(i.value) / max * 50);
+    const side = i.value < 0 ? ('right:50%;width:' + w.toFixed(1) + '%') : ('left:50%;width:' + w.toFixed(1) + '%');
+    return '<div class="bar-row' + (i.hot ? ' hot' : '') + '" title="' + esc(i.path) + '">'
+      + '<span class="bar-k">' + esc(i.key) + '</span>'
+      + '<span class="bar-t"><i style="' + side + '"></i></span>'
+      + '<span class="bar-v">' + fmtNum(i.value) + '</span>'
+      + ((i.sub || []).length ? '<span class="bar-sub">' + i.sub.map(x => esc(x.text)).filter(Boolean).join(' · ') + '</span>' : '')
+      + '</div>';
+  }).join('') + '</div>';
+}
+
+function kvHtml(p) {
+  return '<div><div class="ptitle">' + esc(p.title || 'readings') + (p.of && p.of > p.items.length ? ' · ' + p.items.length + ' of ' + p.of : '') + '</div><div class="kv-grid">'
+    + p.items.map(i => '<div class="kv-i' + (i.hot ? ' hot' : '') + '" title="' + esc(i.path) + '">'
+        + '<div class="k">' + esc(i.key) + '</div>'
+        + '<div class="v' + (typeof i.value === 'number' ? '' : ' txt') + '">' + esc(String(i.value)) + '</div></div>').join('')
+    + '</div></div>';
+}
+
+function sparkHtml(p) {
+  const pts = (p.points || []).filter(v => typeof v === 'number');
+  if (pts.length < 2) return '';
+  const W = 700, H = 48, lo = Math.min(...pts), hi = Math.max(...pts), pad = (hi - lo) * 0.12 || 0.5;
+  const X = i => (i / (pts.length - 1)) * W;
+  const Y = v => H - ((v - (lo - pad)) / ((hi + pad) - (lo - pad))) * H;
+  const d = pts.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ');
+  const rise = pts[pts.length - 1] >= pts[0];
+  return '<div><div class="ptitle">' + esc(p.title) + ' · ' + pts.length + ' points, last ' + fmtNum(pts[pts.length - 1]) + '</div>'
+    + '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">'
+    + '<path d="' + d + '" fill="none" stroke="' + (rise ? 'var(--bull)' : 'var(--red)') + '" stroke-width="1.6"/>'
+    + '<circle cx="' + X(pts.length - 1).toFixed(1) + '" cy="' + Y(pts[pts.length - 1]).toFixed(1) + '" r="3" fill="' + (rise ? 'var(--bull)' : 'var(--red)') + '"/>'
+    + '</svg></div>';
+}
+
+function rowsHtml(p) {
+  return '<div><div class="ptitle">' + esc(p.title) + '</div><table><tr>' + p.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr>'
+    + p.items.map(r => '<tr>' + r.cells.map(c => '<td class="n"' + (c.hot ? ' style="color:var(--amber)"' : '') + '>' + esc(String(c.v ?? '–')).slice(0, 48) + '</td>').join('') + '</tr>').join('')
+    + '</table></div>';
+}
+
+const panelHtml = p => p.kind === 'bars' ? barsHtml(p) : p.kind === 'kv' ? kvHtml(p) : p.kind === 'series' ? sparkHtml(p) : p.kind === 'rows' ? rowsHtml(p) : '';
+
+function quoteHtml(q) {
+  const t = esc(q.text);
+  const tok = esc(q.token).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return '<div class="quote">' + t.replace(new RegExp('(^|[^\\d.])(\\+?' + tok.replace(/^\+/, '') + ')(?![\\d.])'), '$1<b>$2</b>') + '</div>';
+}
+
+function beatHtml(b, meta) {
+  const screens = (b.feeds || []).map(f => {
+    if (f.missing) return '<div class="miss">' + esc(f.feed) + ' — this feed is not in the morning\'s stored pack, so there is nothing to show from it.</div>';
+    const body = (f.panels || []).map(panelHtml).join('') + (f.quotes || []).map(quoteHtml).join('');
+    return '<div><div class="scr-feed">' + esc(f.resolved || f.feed) + (f.within ? ' <span style="color:var(--text3);font-size:14px">· ' + esc(f.within) + '</span>' : '') + '</div>'
+      + '<div class="scr-sub">' + esc(f.showing || '') + '</div>'
+      + (body || '<div class="miss">Nothing in this feed could be put on screen for this point.</div>') + '</div>';
+  }).join('');
+  return '<div class="screen">'
+    + '<div class="scr-top"><span class="chip who">' + esc(meta.label) + '</span>'
+      + '<span class="chip">reading ' + b.n + ' of ' + b.of + '</span>'
+      + '<span class="chip' + (b.located === b.quoted ? '' : ' warnc') + '">' + b.located + ' of ' + b.quoted + ' figures traced</span></div>'
+    + '<div class="scr-look">Looking at</div>'
+    + '<div class="scr-panels">' + screens + '</div>'
+    + '<div class="scr-found"><div class="l">What was found</div><div class="t">' + esc(b.caption.found) + '</div></div>'
+    + (b.unlocated && b.unlocated.length
+        ? '<div class="beatline">Quoted but not in the feed it was cited from: ' + b.unlocated.map(esc).join(', ') + '</div>' : '')
+    + '</div>';
 }
 
 function sceneHtml(s) {
@@ -367,10 +540,12 @@ const dwell = s => {
 function play() {
   if (!S.d) return;
   $('#play').textContent = '❚❚ Pause';
-  const tick = () => {
-    if (S.i >= S.d.scenes.length - 1) { stop(); return; }
-    const g = S.d.commits.find(c => c.at === S.i + 1 && S.gated[c.id] == null);
-    show(S.i + 1);
+  const tick = async () => {
+    const s = S.d.scenes[S.i], bs = S.beats[s && s.who], n = bs && bs.beats ? bs.beats.length : 0;
+    const lastBeat = !n || S.beat >= n - 1;
+    if (lastBeat && S.i >= S.d.scenes.length - 1) { stop(); return; }
+    const g = lastBeat ? S.d.commits.find(c => c.at === S.i + 1 && S.gated[c.id] == null) : null;
+    await advance(1);
     if (g) { stop(); return; }   // a gate stops the tape: you have to commit
     S.timer = setTimeout(tick, dwell(S.d.scenes[S.i]));
   };
@@ -380,16 +555,16 @@ function stop() { if (S.timer) clearTimeout(S.timer); S.timer = null; const p = 
 
 $('#go').onclick = walk;
 $('#play').onclick = () => (S.timer ? stop() : play());
-$('#prev').onclick = () => { stop(); show(S.i - 1); };
-$('#next').onclick = () => { stop(); show(S.i + 1); };
+$('#prev').onclick = () => { stop(); advance(-1); };
+$('#next').onclick = () => { stop(); advance(1); };
 $('#speed').onclick = () => { S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 4 : 1; $('#speed').textContent = S.speed + '×'; };
-$('#toend').onclick = () => { stop(); const b = S.d.scenes.findIndex(s => s.kind === 'book'); show(b < 0 ? S.d.scenes.length - 1 : b); };
+$('#toend').onclick = () => { stop(); const b = S.d.scenes.findIndex(x => x.kind === 'book'); show(b < 0 ? S.d.scenes.length - 1 : b, 0); };
 $('#back-list').onclick = () => { stop(); $('#run').classList.add('hide'); $('#tbar').classList.add('hide'); $('#intro').classList.remove('hide'); $('#hdr-sub').textContent = 'pick a morning'; window.scrollTo({ top: 0 }); };
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || !S.d) return;
   if (e.key === ' ') { e.preventDefault(); S.timer ? stop() : play(); }
-  if (e.key === 'ArrowRight') { stop(); show(S.i + 1); }
-  if (e.key === 'ArrowLeft') { stop(); show(S.i - 1); }
+  if (e.key === 'ArrowRight') { stop(); advance(1); }
+  if (e.key === 'ArrowLeft') { stop(); advance(-1); }
 });
 
 (async () => {
