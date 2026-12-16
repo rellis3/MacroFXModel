@@ -3,7 +3,7 @@
 // falls back to Edge; if both fail the route answers 502 and the browser speaks with its own built-in voice. Every clip is cached in memory, so a replayed show costs nothing.
 // It speaks text the client already shows on screen (template words, never a model call). Description only, like the rest of Jarvis.
 import { createHash } from 'node:crypto';
-import { pickProvider, cleanForSpeech, edgeRate, elevenBody, elevenSpeed, elevenDict, cacheKey, capCheck, AudioCache, EDGE_DEFAULT_VOICE } from './voiceCore.js';
+import { pickProvider, cleanForSpeech, breathMarks, edgeRate, elevenBody, elevenSpeed, elevenDict, cacheKey, capCheck, AudioCache, EDGE_DEFAULT_VOICE } from './voiceCore.js';
 
 // exported for the podcast's two voices (js/jarvis/helixPodcast.js): the same code path, a different voice per speaker
 export async function edgeSpeak(text, voice, rate) {
@@ -56,7 +56,7 @@ export async function mount(app, deps) {
               const today = londonDate(Date.now()), c = capCheck(cap, today, text.length, p.dailyChars); cap = c.state;
               if (!c.ok) { lastErr = `ElevenLabs daily cap of ${p.dailyChars} characters reached; using the free voice`; continue; }
               buf = await elevenSpeak(text, p, process.env.ELEVENLABS_API_KEY, { speed: o.rate, ...ctx }); cap = { ...cap, used: cap.used + text.length };
-            } else buf = await edgeSpeak(text, o.voice, o.rate);
+            } else buf = await edgeSpeak(breathMarks(text), o.voice, o.rate);
             const hit = { buf, provider: o.name, rate: o.rate }; cache.set(cacheKey(o.name, o.voice, o.rate, text), hit); return hit;
           } catch (e) { lastErr = `${o.name}: ${e?.message ?? e}`; console.warn('[jarvisVoice]', lastErr); }
         }
