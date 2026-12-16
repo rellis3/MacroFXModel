@@ -261,7 +261,7 @@ def spoken_note(res: dict) -> str | None:
     if not s.get('ok'):
         return f"spoken edit: not used, the script was read as written ({s.get('error') or 'no reason given'})"
     b, a = (s.get('stats') or {}).get('before') or {}, (s.get('stats') or {}).get('after') or {}
-    return (f"spoken edit: {s.get('used')} lines rewritten, {s.get('refused')} kept as written; average sentence {b.get('avg')} -> {a.get('avg')} words, "
+    return (f"spoken edit: {s.get('used')} lines rewritten, {s.get('refused')} kept as written{' (' + s['why'] + ')' if s.get('why') else ''}; average sentence {b.get('avg')} -> {a.get('avg')} words, "
             f"figures {b.get('figures')} -> {a.get('figures')}, words {b.get('words')} -> {a.get('words')}")
 
 

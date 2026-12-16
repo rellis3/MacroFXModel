@@ -1,8 +1,8 @@
 // js/jarvis/helixSpoken.js: POST /api/helix/spoken (owner only: the recorder's signed-in browser): { part, date, items: [{ kind, title, text }] } -> { ok, lines: [{ id, say }], refused, stats }.
-// ONE model call turns a briefing's script into speech (js/jarvis/helixSpokenCore.js has the brief and the checks). One try, no retry (the paid-API rule); a failure answers { ok: false } and the
+// One model call turns a briefing's script into speech (js/jarvis/helixSpokenCore.js has the brief and the checks). Lines the checks refuse get ONE more call; a failed call is never retried (the paid-API rule): it answers { ok: false } and the
 // programme is read as written. The same script asked for again is answered from memory, so a recording that restarts is not paid for twice. The last edit of each part is kept in KV for reading back.
 import { createHash } from 'node:crypto';
-import { SPOKEN_SYSTEM, spokenPack, spokenPrompt, applySpoken } from './helixSpokenCore.js';
+import { SPOKEN_SYSTEM, spokenPack, spokenPrompt, repairPrompt, applySpoken } from './helixSpokenCore.js';
 import { londonDate } from '../terminal/mediaCore.js';
 
 const DAY_CAP = 8;
@@ -23,8 +23,15 @@ export async function mount(app, deps) {
         calls.n++;
         inflight.set(id, (async () => {
           const t0 = Date.now(), r = await deps.callModel({ task: 'helix-spoken', system: SPOKEN_SYSTEM, prompt: spokenPrompt(pack, { part, date: day }), maxTokens: 16000, label: `helix-spoken:${day}-${part}` });
-          const out = deps.parseModelJson ? deps.parseModelJson(r?.text ?? '') : JSON.parse(String(r?.text ?? '').replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
-          const a = applySpoken(out, items), rec = { ok: a.lines.length > 0, ...a, model: r?.model ?? null, ms: Date.now() - t0 };
+          const parse = x => (deps.parseModelJson ? deps.parseModelJson(x?.text ?? '') : JSON.parse(String(x?.text ?? '').replace(/^[^{]*/, '').replace(/[^}]*$/, '')));
+          const out = parse(r); let a = applySpoken(out, items), repaired = 0;
+          if (a.refused.length && a.lines.length) {      // the second and last call: only the refused lines, with the reasons; if it fails, those lines stay as written
+            try {
+              const r2 = parse(await deps.callModel({ task: 'helix-spoken', system: SPOKEN_SYSTEM, prompt: repairPrompt(a, pack), maxTokens: 8000, label: `helix-spoken-repair:${day}-${part}` })), was = a.refused.length;
+              const fixed = new Set(a.refused.map(x => x.id)); a = applySpoken({ lines: [...a.lines, ...(Array.isArray(r2?.lines) ? r2.lines : []).filter(x => fixed.has(Number(x?.id)))] }, items); repaired = Math.max(0, was - a.refused.length);
+            } catch (e) { console.warn('[helix-spoken] repair:', e.message); }
+          }
+          const rec = { ok: a.lines.length > 0, ...a, repaired, model: r?.model ?? null, ms: Date.now() - t0 };
           cache.set(id, rec); if (cache.size > 6) cache.delete(cache.keys().next().value);
           if (a.refused.length) console.warn(`[helix-spoken] ${a.refused.length} of ${pack.length} lines kept as written: ${a.refused.map(x => `${x.id} ${x.why}`).join(' | ').slice(0, 500)}`);
           kv?.put?.(`helix_spoken_${day}_${part}`, JSON.stringify({ at: new Date().toISOString(), ...rec }), { expirationTtl: 30 * 86400 })?.catch?.(() => {});

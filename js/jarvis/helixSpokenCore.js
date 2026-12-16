@@ -44,7 +44,7 @@ export const spokenPrompt = (pack, { part = 'morning', date = '' } = {}) => `The
 const nums = t => [...String(t ?? '').matchAll(/\d[\d,]*(?:\.\d+)?/g)].map(m => ({ v: parseFloat(m[0].replace(/,/g, '')), dp: (m[0].split('.')[1] ?? '').length })).filter(x => Number.isFinite(x.v));
 const times = t => String(t ?? '').match(/\b\d{1,2}:\d{2}\b/g) ?? [];
 // 25,993 -> 26,000 and 384 -> 380 are how people say it: a whole number may be rounded to within 1 percent; a decimal must round to the source
-const near = (c, src) => src.some(f => Math.abs(f.v - c.v) <= 0.5 * 10 ** -c.dp + 1e-9 || (c.dp === 0 && c.v >= 100 && Math.abs(f.v - c.v) / Math.max(1, Math.abs(f.v)) <= 0.011) || (Math.abs(f.v / 100 - c.v) <= 0.5 * 10 ** -c.dp + 1e-9 && f.v >= 100 && c.dp > 0));
+const near = (c, src) => src.some(f => Math.abs(f.v - c.v) <= 0.5 * 10 ** -c.dp + 1e-9 || (c.dp === 0 && c.v >= 100 && c.v < 1000 && c.v % 10 === 0 && Math.abs(f.v - c.v) <= 5) || (c.dp === 0 && c.v >= 100 && Math.abs(f.v - c.v) / Math.max(1, Math.abs(f.v)) <= 0.011) || (Math.abs(f.v / 100 - c.v) <= 0.5 * 10 ** -c.dp + 1e-9 && f.v >= 100 && c.dp > 0));
 const WORDNUM = /\b(?:half|quarter|third|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b[\s-]+(?:of\s+)?(?:an?\s+)?(?:percentage\s+)?(?:percent|basis|points?|times)\b/i;
 const TOGETHER = /\b(?:is|are|was|were)\s+moving\b(?=\s+(?:the same|together|in step|apart|alike|in opposite))/gi;
 const PIN = /\b(?:hold|holds|holding|keep|keeps|keeping|pin|pins|pinning)\s+(?:it|the price|prices|gold|the index|the market)\s+(?:in place|still|there|steady)\b/i;      // "modelled in a pin" retold as an effect
@@ -57,7 +57,7 @@ export function spokenProblem(say, it) {
   const long = sentences(t).find(s => wc(s) > 26); if (long) return `a sentence of ${wc(long)} words`;
   if (/[!*_#<>{}[\]]/.test(t)) return 'markup or an exclamation mark';
   const badTime = times(t).find(x => !times(src).includes(x)); if (badTime) return `a time not in the line (${badTime})`;
-  const lost = nums(t.replace(/\b\d{1,2}:\d{2}\b/g, ' ')).find(c => !near(c, nums(src))); if (lost) return `a figure not in the line (${lost.v})`;
+  const lost = nums(t.replace(/\b\d{1,2}:\d{2}\b/g, ' ').replace(/\b\d{1,2}(?=(?:-| and \d{1,2}-| to \d{1,2}-)(?:year|month|day)\b)/gi, ' ')).find(c => !near(c, nums(src))); if (lost) return `a figure not in the line (${lost.v})`;
   const w = t.match(WORDNUM); if (w && !src.toLowerCase().includes(w[0].toLowerCase())) return `a figure in words (${w[0]})`;
   // the original's own wording is allowed through (a template that says "expected"); only what the edit brings in is refused
   if (!storyLineSafe(t) && storyLineSafe(src)) return 'predicts or advises';
@@ -84,6 +84,9 @@ export function speechStats(texts) {
   const s = texts.flatMap(sentences).map(wc), words = s.reduce((a, b) => a + b, 0);
   return { words, sentences: s.length, avg: s.length ? Math.round(words / s.length * 10) / 10 : 0, longest: Math.max(0, ...s), over20: s.filter(n => n > 20).length, figures: texts.reduce((a, t) => a + nums(t).length, 0) };
 }
+
+/** The second and last try: only the refused lines, each with its reason. first = applySpoken's result. */
+export const repairPrompt = (first, pack) => `These lines of your spoken version were refused by the checks. Write each one again, fixing only what the reason says (a figure must be in the line's own text; no wording that could be read as a prediction, advice or a cause), in the same spoken style.\n\n${JSON.stringify(first.refused.map(x => ({ ...pack.find(p => p.id === x.id), your_line: x.say, refused_because: x.why })), null, 1)}\n\nReturn JSON only: {"lines":[{"id":..,"say":".."}]}`;
 
 /** The plan's items with their spoken lines in place (mutates: text = what is said, full = the original). Returns how many changed. */
 export function useSpoken(items, lines) {

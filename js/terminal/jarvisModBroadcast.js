@@ -396,7 +396,7 @@ registerJarvisModule({
       const part = partOfDay(dateWords(new Date()).hour) === 'evening' ? 'evening' : 'morning';
       try {
         const j = await api.jf('/api/helix/spoken', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ part, items: P.items.map(x => ({ kind: x.kind, title: x.title ?? '', text: x.text ?? '' })) }), timeoutMs: 240_000 });
-        P.spoken = { ok: !!j?.ok, used: j?.ok ? useSpoken(P.items, j.lines) : 0, refused: j?.refused?.length ?? 0, stats: j?.stats ?? null, error: j?.error ?? null };
+        P.spoken = { ok: !!j?.ok, used: j?.ok ? useSpoken(P.items, j.lines) : 0, refused: j?.refused?.length ?? 0, why: (j?.refused ?? []).map(x => `${x.id}: ${x.why}`).join(' | ').slice(0, 600), kept: j?.ok ? P.items.filter(x => x.text && !x.full && x.kind !== 'open').length : null, stats: j?.stats ?? null, error: j?.error ?? null };
       } catch (e) { P.spoken = { ok: false, used: 0, error: String(e?.message ?? e) }; }
     }
     async function run(onAir = null) {

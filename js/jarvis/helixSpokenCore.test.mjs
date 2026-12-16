@@ -25,3 +25,9 @@ test('a refused or missing line keeps its original words; the sign-off must stay
   assert.ok(r.stats.after.words < r.stats.before.words);
 });
 test('speechStats counts what the ear has to carry', () => assert.deepEqual(speechStats(['One two three. Four 5 six.']), { words: 6, sentences: 2, avg: 3, longest: 3, over20: 0, figures: 1 }));
+test('a rounded ten and a bond maturity are not new figures', () => {
+  const it = { kind: 'scene', text: 'The dollar holds a 162 basis point edge. The two-to-ten year spread is 14 basis points.' };
+  assert.equal(spokenProblem('The dollar holds an edge of about 160 basis points.', it), null);
+  assert.equal(spokenProblem('The gap between 2-year and 10-year yields is 14 basis points.', it), null);
+  assert.match(spokenProblem('The dollar holds an edge of about 170 basis points.', it), /figure not in the line/);
+});
