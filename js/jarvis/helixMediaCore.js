@@ -73,11 +73,15 @@ export function mergeVideos(archive, rows, max = ARCHIVE_MAX) {
   return { videos, added, duplicates };
 }
 
-/** The podcast episodes for the page, from the R2 index (helix/podcast/index.json), each with its MP3 address under the feed's private path; [] with no feed. */
-export function podcastRows(episodes, feedBase) {
+/** What an episode is about: its own description, or its show's line when it has none (or only a list of its chapters, "In this episode: Welcome, ..."). */
+const aboutOf = (e, shows) => { const d = plain(e.desc, 600); return (d && !/^In this episode: Welcome\b/.test(d) ? d : '') || plain(shows?.[e.part]?.line, 300) || d; };
+const hostNames = v => (Array.isArray(v) ? v : []).map(x => plain(x, 24)).filter(Boolean).slice(0, 6);
+/** The podcast episodes for the page, from the R2 index (helix/podcast/index.json), each with its MP3 address under the feed's private path; [] with no feed. `shows` = { part: { line } }. */
+export function podcastRows(episodes, feedBase, shows = null) {
   if (!feedBase) return [];
   return (Array.isArray(episodes) ? episodes : []).filter(e => e && /^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/.test(String(e.id ?? '')) && Number.isFinite(Date.parse(e.at ?? '')))
-    .map(e => ({ id: e.id, part: PARTS[e.part] ? e.part : 'podcast', title: plain(e.title, 120) || 'H.E.L.I.X. episode', seconds: secsOf(e.seconds), at: e.at, src: `${feedBase}/${e.id}.mp3` }))
+    .map(e => ({ id: e.id, part: PARTS[e.part] ? e.part : 'podcast', title: plain(e.title, 120) || 'H.E.L.I.X. episode', seconds: secsOf(e.seconds), at: e.at, src: `${feedBase}/${e.id}.mp3`,
+      ...(aboutOf(e, shows) ? { desc: aboutOf(e, shows) } : {}), ...(hostNames(e.hosts).length ? { hosts: hostNames(e.hosts) } : {}) }))
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 120);
 }
 

@@ -122,3 +122,11 @@ test('the hidden list: valid ids only, either shape', async () => {
   assert.deepEqual(readHidden(['SdeVk8D2qE8']), ['SdeVk8D2qE8']);
   assert.deepEqual(readHidden(null), []);
 });
+
+test('podcastRows: each episode says what it is about (its own words, else its show line) and who is on it', () => {
+  const at = '2026-12-16T08:00:00Z', shows = { 'podcast-flash': { line: 'A short take soon after a big release.' } };
+  const [a, b, c] = podcastRows([{ id: 'episode-a', part: 'podcast-howitworks', title: 'A', at, desc: 'Delta hedging, explained.', hosts: ['Sophie', 'Tom'] },
+    { id: 'episode-b', part: 'podcast-flash', title: 'B', at, desc: 'In this episode: Welcome, The release and Sign-off.' }, { id: 'episode-c', part: 'podcast-lesson', title: 'C', at }], '/f', shows);
+  assert.equal(a.desc, 'Delta hedging, explained.'); assert.deepEqual(a.hosts, ['Sophie', 'Tom']);
+  assert.equal(b.desc, 'A short take soon after a big release.'); assert.ok(!('desc' in c) && !('hosts' in c));
+});

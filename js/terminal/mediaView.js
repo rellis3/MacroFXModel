@@ -67,7 +67,9 @@ const CSS = `
 .mx-ep.on{border-color:var(--mxa)}
 .mx-ep .mx-t{flex:1;min-width:0}
 .mx-ep small{color:var(--tx3,#8088ae);font-size:11px;white-space:nowrap}
-.mx-bar{height:3px;border-radius:2px;background:var(--line,#1f2950);margin-top:4px;overflow:hidden}.mx-bar i{display:block;height:100%;background:var(--mxa)}
+.mx-sub{display:block;margin-top:3px;font-weight:400;font-size:12px;line-height:1.45;color:var(--tx2,#a9b0d0)}
+.mx-about{grid-column:1/-1;font-size:12px;line-height:1.5;color:var(--tx2,#a9b0d0);max-height:7.5em;overflow:auto}.mx-about span{color:var(--tx3,#8088ae)}
+.mx-bar{display:block;height:3px;border-radius:2px;background:var(--line,#1f2950);margin-top:4px;overflow:hidden}.mx-bar i{display:block;height:100%;background:var(--mxa)}
 .mx-sched{margin:10px 0 12px;border:1px solid var(--line2,#2c3866);border-radius:10px;padding:8px 12px;font-size:12px}.mx-sched summary{cursor:pointer;color:var(--tx3,#8088ae);font-size:11px;letter-spacing:.06em}.mx-sr{display:grid;grid-template-columns:92px auto 1fr;gap:10px;align-items:center;padding:4px 0;color:var(--tx2,#a9b0d0)}.mx-sr b{font-variant-numeric:tabular-nums;color:var(--tx,#e6e9f5);font-weight:600}.mx-sr.on b,.mx-sr em{color:var(--teal,#5fd0c9);font-style:normal}
 .mx-note{color:var(--tx3,#8088ae);font-size:11px;margin-top:14px}
 @media (max-width:560px){.mx{padding:10px 16px 20px}.mx-f select,.mx-f label{flex:1 1 45%}.mx-f label input{flex:1}}
@@ -135,11 +137,11 @@ export function mount(root, opts = {}) {
     const player = `<div class="mx-player"><button class="mx-pp" data-pp ${ep ? '' : 'disabled'} aria-label="Play or pause">${audio.paused ? '▶' : '❚❚'}</button>
       <div class="mx-now"><div class="mx-t">${ep ? esc(ep.title) : 'Pick an episode below'}</div><div class="mx-meta" data-pnote>${ep ? `${esc(PART_LABEL[ep.part] ?? '')} · ${esc(londonDate(ep.at) ?? '')}` : 'The place in each episode is kept in this browser.'}</div></div>
       <button class="mx-btn" data-speed aria-label="Playback speed">${S.speed}×</button>
-      <div class="mx-scrub"><span data-cur>0:00</span><input type="range" min="0" max="1000" value="0" step="1" data-scrub aria-label="Position" ${ep ? '' : 'disabled'}><span data-dur>${ep?.seconds ? esc(clock(ep.seconds)) : '0:00'}</span></div></div>`;
+      <div class="mx-scrub"><span data-cur>0:00</span><input type="range" min="0" max="1000" value="0" step="1" data-scrub aria-label="Position" ${ep ? '' : 'disabled'}><span data-dur>${ep?.seconds ? esc(clock(ep.seconds)) : '0:00'}</span></div>${ep?.desc ? `<div class="mx-about">${esc(ep.desc)}${ep.hosts?.length ? ` <span>With ${esc(ep.hosts.join(', '))}.</span>` : ''}</div>` : ''}</div>`;
     const rows = days.map(d => `<div class="mx-day">${esc(d.label)}</div>${d.items.map(e => {
       const p = pos[e.id], frac = p && (p.d || e.seconds) ? Math.min(1, p.t / (p.d || e.seconds)) : 0;
       return `<button class="mx-ep${ep?.id === e.id ? ' on' : ''}" data-ep="${esc(e.id)}"><span class="mx-badge ${esc(e.part)}">${esc(PART_LABEL[e.part] ?? 'EPISODE')}</span>
-        <span class="mx-t">${esc(e.title)}${frac > 0.01 ? `<span class="mx-bar"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>` : ''}</span><small>${esc(clock(e.seconds))}</small></button>`;
+        <span class="mx-t">${esc(e.title)}${e.desc ? `<span class="mx-sub">${esc(e.desc)}</span>` : ''}${frac > 0.01 ? `<span class="mx-bar"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>` : ''}</span><small>${esc(clock(e.seconds))}</small></button>`;
     }).join('')}`).join('');
     const sched = scheduleLines(S.schedule).map(r => `<div class="mx-sr${r.today ? ' on' : ''}"><b>${esc(r.when)}</b><span class="mx-badge ${esc(r.part)}">${esc(PART_LABEL[r.part] ?? r.label)}</span><span>${esc(r.label)}${r.private ? ' (private)' : ''}${r.note ? ` · ${esc(r.note)}` : ''}${r.today ? ' · <em>today</em>' : ''}</span></div>`).join('');
     const schedBox = sched ? `<details class="mx-sched" open><summary>RELEASE SCHEDULE (London time)</summary>${sched}</details>` : '';

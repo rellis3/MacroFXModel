@@ -241,7 +241,13 @@ def main(argv=None) -> int:
     ep = pc.episode_id(now.date(), a.kind, a.release_key) + ('-dry' if a.dry_run else '')
     # Sunday has two starts (18:50 and a 21:30 catch-up, 2026-12-06: a restart at 18:52 on 29 Nov killed the only one). A build whose episode is already
     # on the feed stops here, so the catch-up costs nothing when the first run worked. If the list cannot be read, build anyway (the upload is duplicate-safe).
+    # The list is the PUBLIC one, and a private show (the diary) is never on it: the marker this laptop leaves after an upload covers it (2026-12-16: the 22:00
+    # catch-up would have voiced the diary a second time on the paid graphics card).
+    marker = (Path(a.out) if a.out else OUT / 'podcast' / ep) / 'published.json'
     if not a.dry_run and not a.force and a.kind != 'flash':
+        if marker.exists():
+            log(f'{ep} was already uploaded from this laptop: nothing to do')
+            return 0
         have = helix_notify.published_ids(a.base, log=log)
         if have is not None and ep in have:
             log(f'{ep} is already on the podcast feed: nothing to do')
@@ -323,6 +329,7 @@ def main(argv=None) -> int:
                                          replace=a.replace, desc=desc, hosts=cast, log=log)
         if not up or not up.get('ok'):
             raise RuntimeError(f"upload failed: {(up or {}).get('error', 'no answer')}")
+        marker.write_text(json.dumps({'id': ep, 'at': datetime.now().isoformat(timespec='seconds')}), encoding='utf-8')
         log(f"{'replaced' if up.get('replaced') else 'published'} {ep} on the podcast feed{' (already there: use --replace to overwrite)' if up.get('duplicate') else ''}")
         return 0
     except Exception as e:
