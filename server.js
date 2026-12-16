@@ -23800,6 +23800,43 @@ app.get('/api/core/morning-replay', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
+// GET /api/core/morning-replay/beats?date=YYYY-MM-DD&who=global_market — THE SCREEN behind one analyst's report.
+// The run says what the analyst wrote; `desk_pack_<date>` holds the payload of every feed it actually read. For each
+// point, js/core/deskView.js takes the numbers out of the claim, finds those exact values inside the feed the point
+// cited, and returns the pruned data with those values marked — so the page can show the reading rather than the prose.
+// A figure that is not in the feed it was cited from comes back in `unlocated`, never quietly dropped.
+app.get('/api/core/morning-replay/beats', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const date = String(req.query.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
+    const who = String(req.query.who || '');
+    const run = await _drLoad(date);
+    if (!run) return res.status(404).json({ ok: false, error: `no stored desk run for ${date}` });
+    const a = run.analysts?.[who];
+    if (!a) return res.status(404).json({ ok: false, error: `no analyst ${who} in the run for ${date}` });
+
+    const pack = await _dpLoad(date);
+    const slice = pack ? _dpForSkill(pack, who) : null;
+    const feeds = {};
+    for (const [id, f] of Object.entries(slice?.feeds ?? {})) if (f && f.status === 'ok' && f.data !== undefined) feeds[id] = f.data;
+
+    const DV = await import('./js/core/deskView.js');
+    const MR = await import('./js/core/morningReplay.js');
+    const points = Array.isArray(a.report?.points) ? a.report.points : [];
+    const beats = points.map((p, i) => ({ n: i + 1, of: points.length, ...DV.scene({ point: p, feeds }) }));
+    const quoted = beats.reduce((s, b) => s + b.quoted, 0), located = beats.reduce((s, b) => s + b.located, 0);
+
+    res.json({ ok: true, date, who, label: MR.ANALYST_BY_ID[who]?.name ?? who, about: MR.ANALYST_BY_ID[who]?.about ?? null,
+      headline: a.report?.headline ?? null, confidence: a.report?.confidence ?? null, gaps: a.report?.gaps ?? [],
+      pack: pack ? { builtAt: pack.builtAt ?? null, feeds: Object.keys(slice?.feeds ?? {}).length, usable: Object.keys(feeds).length } : null,
+      beats, quoted, located,
+      note: pack
+        ? 'Each beat shows the feed the point cited, pruned to the figure it quoted and the readings beside it. A highlight is drawn only where the analyst\'s own number is literally in that feed.'
+        : `No desk pack is stored for ${date}, so the readings behind this report cannot be shown — only what it wrote.` });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
 // GET /api/core/morning-replay/days — the mornings there is a stored run for.
 app.get('/api/core/morning-replay/days', async (_req, res) => {
   res.set('Cache-Control', 'no-store');

@@ -501,6 +501,17 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     exits non-zero but wrote its stores after it started warns (the OI download's own compare). JOBS maps each job to the stores it feeds.
   - First live read 14:07: 23 jobs, 4 data jobs failing (the three IBKR central-bank / basis / skew / chain runs, OI), IB Gateway not
     listening, CB 0630 and the R2 backup missed their Saturday runs.
+- **2026-12-16 (later still):** **The screen behind the claim** (`js/core/deskView.js`, `GET /api/core/morning-replay/beats`).
+  Owner, on the first build: "that design feeds too text like ... show me what to look for, highlight the info and a sentence on what is being
+  looked at and what was found, then move on ... each stage actually show me what numbers are looked at". The first build walked the morning as the
+  desk's PROSE. The numbers it was looking at are stored too: `desk_pack_<date>` keeps every feed's actual payload, per analyst, for the same 34
+  mornings. So each analyst scene is now a run of READINGS instead of a write-up. For each point: take the numbers out of the claim, find those exact
+  values inside the feed the point cited, prune the feed to the quoted field plus the siblings it is read against (quoting `axes.risk.score` puts all
+  five axes on screen), and draw it — bars, a sparkline, rows or a key-value grid, chosen from the SHAPE of the data so a feed that gains a field
+  still renders. **A highlight is only ever drawn where the analyst's own figure is literally in the feed it cited**; a figure that is not there comes
+  back in `unlocated` and is printed, because "the analyst quoted a number that is not in the feed it named" is exactly what a reader should see.
+  Figures written into a feed's own prose are found there too and marked as prose. On 2026-12-15, 94% of the global-market analyst's quoted figures
+  traced to a field or a sentence. The write-up is still there, behind a toggle.
 - **2026-12-16 (later):** **The Morning, Replayed** (`js/core/morningReplay.js`, `morning-replay.html`, `GET /api/core/morning-replay` + `/days`).
   The desk already runs a documented process every morning and saves all of it — `desk_run_<date>` keeps each of the eleven analysts' typed reports
   AND what each was handed, both sides of every debate with their openings and their rebuttals, the red team's numbered challenges, the Head's answer
