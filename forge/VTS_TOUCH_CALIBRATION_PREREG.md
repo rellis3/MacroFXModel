@@ -208,6 +208,79 @@ layer fitted on history is the wrong instrument and the results file must say so
 
 ---
 
+## Amendments
+
+### A1 — 2026-12-16 — PRE-RESULTS
+
+**No real outcome had been computed.** G4 was built and run first, on synthetic data only, as registered. Running it
+showed something the prereg should have said and did not: **the gap statistic has a noise floor.** A decile gap
+computed on *perfectly* calibrated probabilities is not 0, because each decile's happened-share is a finite sample.
+On the synthetic generator it reads:
+
+| rows | median worst gap, perfectly calibrated | p90 |
+|---|---|---|
+| 20,000 (an inside-touch market) | 0.84 pp | 1.20 pp |
+| 8,500 (a return-touch market) | 1.28 pp | 1.59 pp |
+| 970 (the live forward sample, pooled) | **4.20 pp** | **5.14 pp** |
+
+This is the `chosen_calibrated_to_noise` mistake the 2026-12-13 mechanics audit found across the ladder-v2 and
+exhaustion-v2 studies — a floor computed and then not gated — so it is added here **before** any real gate is read:
+
+1. **Every market reports its own floor**, by parametric bootstrap from its own fitted probabilities
+   (`calib_common.floor_from_P`: draw `y ~ P`, which makes `P` true by construction, and recompute the worst gap).
+   The synthetic floor above is indicative only, because the floor depends on the base rates and on how spread out
+   the probabilities are.
+2. **G2 is read against that floor.** The 3.0 pp bar stands as registered, because it is the threshold the page
+   already flags on, but a market whose floor-adjusted headroom (`gap − floor`) is under the 0.5 pp materiality bar
+   is reported as **UNDERPOWERED by design for G2**, not as a pass or a fail. On the numbers above that is likely to
+   catch most inside-touch markets, whose median worst gap is 1.92 pp against a floor near 0.84 pp.
+3. **The floor is reported beside every gap in RESULTS.md**, so no gap is quoted as if the statistic bottomed at 0.
+
+This can only make the study harder to pass, never easier.
+
+It also sharpens H3 without changing it: at 970 rows the floor is already about 4 pp, so the live scorecard's
+decile gaps are nearly all statistic at that sample size. The forward record's score date stands.
+
+### A2 — 2026-12-16 — PRE-RESULTS
+
+**No real outcome had been computed.** G5 was written and self-tested before the real run, and the self-test failed —
+on the gate as registered, not on the code. **The registered G5 mark was wrong**, and it is re-specified here. What
+§4 said:
+
+> **G5 — placebo.** Outcomes shuffled within date: R must produce no lift over the benchmark and **no gap reduction
+> clear of 0**.
+
+Two errors in that, both found by running it:
+
+1. **"No gap reduction" is the wrong null.** Shuffling makes the odds uninformative, and for uninformative odds the
+   *correct* calibration is to flatten them to the base rate — so a layer that works **must** show a large reduction
+   there. On the self-test it did: gap 23.4 → 3.8 pp. Reading that as a failure would have voided a sound study.
+2. **A within-date shuffle is not a leakage test.** It permutes inside each session and so **keeps the day-level
+   signal** — a quiet day stays quiet for every touch in it. Odds that know the day therefore beat the pooled base
+   rate under it honestly (self-test: lift +0.37% [0.03, 0.72], with no leakage present). Only a **full** shuffle,
+   across sessions as well as inside them, leaves nothing to know.
+
+G5 is therefore:
+
+- **G5a (the mark, blocks every verdict word).** Outcomes permuted across **all** rows. The recalibrated odds, fitted
+  on the calibration window and applied to the test rows, must carry **no log-loss lift over the calibration window's
+  base rate**: the 95% range must not sit clear of 0. A positive lift is the layer reading the test rows.
+- **G5b (the mark, and the source of the MDE).** The **calibrated-input null**: draw `y ~ P`, which makes `P` true by
+  construction, fit the layer on the calibration side and measure the gap reduction on the other. The honest answer is
+  0; the 95% range must cover it, and the spread is the study's MDE (`calib_common.null_from_P`). This replaces the
+  shuffle as the MDE source, because it holds the probabilities at their real spread and the sample at its real size.
+- **Reported, never a mark**: the within-date shuffle, and the gap reduction under either shuffle.
+
+Self-test figures (synthetic, `analysis/output/vts-touch-calibration/g5_self_test.json`): full shuffle lift
+−0.30% [−0.62, −0.00] (no leakage); within-date +0.37% [0.03, 0.72] (honest, as above); calibrated-input null mean
+−0.05 pp, range [−0.42, +0.14], **MDE 0.436 pp**, inside the 0.5 pp materiality bar. The real per-market MDE is
+computed the same way from each market's own `P` and fills the §5 table before any real gate is read.
+
+Both amendments tighten the study. Neither was made with a real outcome in view: G4 and G5 are synthetic by
+construction, and the research chain's row tables have not been read on this branch.
+
+---
+
 ## RESULTS — run <YYYY-MM-DD>
 
 *Nothing above this line changes after the run. Amendments go in an `## Amendments` section above this one, each dated and
