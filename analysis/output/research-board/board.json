@@ -71,6 +71,41 @@
  ],
  "cards": [
   {
+   "id": "ema9-vwap-cross-3m",
+   "programme": "Retail playbooks",
+   "column": "done",
+   "title": "The 3-minute EMA9 x session-VWAP cross (YouTube/Vela clip, \"$255,000 in October\")",
+   "theory": "Owner 16 Dec, pasted clip: on 3-minute RTH bars, buy calls when the 9-EMA of the close crosses above the session VWAP of OHLC4 and puts when it crosses below, exit when a candle breaches the EMA9. Then: \"run it on the ten years with real volume\"",
+   "why": "A claim with a dollar figure and a named recipe, which is exactly the kind of thing that can be settled rather than argued about",
+   "objective": "Pooled net bp per trade above zero with the CI above it, beating a shuffled-bar null, a shifted VWAP anchor, both halves, 3 of 4 instruments, 1.5x cost, and a majority of years",
+   "steps": [
+    "prereg, 95 sessions of cloud M1 (no volume column)",
+    "run 1: gate 0/6, UNDERPOWERED, every edge >= +0.58 bp/trade excluded",
+    "prereg 2, ten-year index M1 with the real volume VWAP, out of time",
+    "run 2 on the laptop: gate 0/7, NULL and powered",
+    "decomposition of the null on the long sample"
+   ],
+   "outcome": "NULL and powered (16 Dec): -0.646 bp/trade net [-1.023, -0.253] on 25,732 trades over 2,623 session dates (2016-01-04 to 2026-07-24, NQ/SPX500/DOW/RUT, real volume VWAP). Gross is +0.034 bp/trade, a breakeven cost of one twentieth of the real spread, so there is no edge for costs to eat. MDE 0.528 bp sits below the 0.68 bp round trip. 0 of 4 instruments and 1 of 11 years positive; 60th percentile of the shuffled-bar null. Real volume made it slightly worse than the first run's TWAP proxy. The clip's literal wick exit is the worst arm (-2.255). One part survives length: the direction call 20 bars after the cross, +0.703 bp GROSS [+0.184, +1.222], above all 20 shuffled passes - which is +0.023 bp NET, breakeven, and a decomposition cell, not a pass",
+   "next": "Family closed. The 20-bar direction tilt only reopens under its own prereg with a pass bar above zero net - not a swept stop, target or chop filter",
+   "links": [
+    "forge/EMA9_VWAP_CROSS_3M_OOT_PREREG.md",
+    "analysis/output/ema9-vwap-cross-3m-oot/RESULTS.md",
+    "plans/MISC_STUDIES.md"
+   ],
+   "from": "",
+   "verdict": "NULL (powered); first run UNDERPOWERED",
+   "log": [
+    [
+     "2026-12-16",
+     "clip pasted, prereg 1, run 1 underpowered on 95 sessions without volume"
+    ],
+    [
+     "2026-12-16",
+     "owner: run it on the ten years with real volume; prereg 2, laptop run, NULL and powered; decomposed"
+    ]
+   ]
+  },
+  {
    "id": "vts-one-read-cog-vs-ours",
    "programme": "Vol term structure",
    "column": "done",
