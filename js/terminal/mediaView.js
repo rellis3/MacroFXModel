@@ -3,7 +3,7 @@
 //   VIDEOS   every H.E.L.I.X. video by London day, newest first, programmes in broadcast order; a card plays in place (youtube-nocookie, one player at a time).
 //   PODCAST  the episodes by day and one audio player: play/pause, scrubber, 1x / 1.25x / 1.5x, the place in each episode kept in this browser.
 // Unlisted videos stay unlisted: nothing here lists them anywhere, it only embeds them for the owner. Description only.
-import { groupByDay, filterItems, partsIn, clock, thumbUrl, embedUrl, watchUrl, londonTime, londonDate, resumeAt, nextSpeed, trimPositions, safeSrc, PART_LABEL, scoreText, scheduleLines } from './mediaCore.js';
+import { groupByDay, filterItems, partsIn, clock, thumbUrl, embedUrl, watchUrl, londonTime, londonDate, linkedEpisode, resumeAt, nextSpeed, trimPositions, safeSrc, PART_LABEL, scoreText, scheduleLines } from './mediaCore.js';
 
 const LS_POS = 'helixMedia:pos:v1', LS_UI = 'helixMedia:ui:v1';
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
@@ -87,7 +87,7 @@ export function mount(root, opts = {}) {
   root.innerHTML = `<div class="mx${opts.variant === 'helix' ? ' hx' : ''}" data-mx></div>`;
   const box = root.querySelector('[data-mx]');
   const audio = doc.createElement('audio'); audio.preload = 'metadata'; AUDIOS.add(audio);
-  let lastSave = 0;
+  let lastSave = 0, readAt = 0, want = opts.variant === 'helix' ? '' : linkedEpisode(win.location?.search);
 
   const savePos = (force = false) => {
     if (!S.ep || !Number.isFinite(audio.currentTime)) return;
@@ -197,22 +197,29 @@ export function mount(root, opts = {}) {
     setTimeout(() => { btn.textContent = 'COPY FEED LINK'; }, 1800);
   }
 
-  async function load() {
-    S.loaded = false; paint();
+  // quiet: a list read again behind the page (wake below); it never blanks the list or replaces it with an error
+  async function load(quiet = false) {
+    if (!quiet) { S.loaded = false; paint(); }
     try {
       const r = await fetchFn('/api/helix/media', { credentials: 'same-origin', headers: { accept: 'application/json' } });
       if (r.status === 401 || r.status === 403) throw new Error('Media is owner only: sign in with the main login.');
       const j = await r.json().catch(() => null);
       if (!r.ok || !j?.ok) throw new Error(j?.error ? `The media list did not load: ${j.error}` : `The media list did not load (HTTP ${r.status}).`);
-      S.videos = Array.isArray(j.videos) ? j.videos : []; S.scores = j.scores && typeof j.scores === 'object' ? j.scores : {}; S.podcasts = Array.isArray(j.podcasts) ? j.podcasts : []; S.schedule = Array.isArray(j.podcastSchedule) ? j.podcastSchedule : []; S.feed = typeof j.podcastFeed === 'string' && j.podcastFeed.startsWith('/api/helix/podcast/') ? j.podcastFeed : null; S.err = null;
-    } catch (e) { S.err = e.message; }
+      S.videos = Array.isArray(j.videos) ? j.videos : []; S.scores = j.scores && typeof j.scores === 'object' ? j.scores : {}; S.podcasts = Array.isArray(j.podcasts) ? j.podcasts : []; S.schedule = Array.isArray(j.podcastSchedule) ? j.podcastSchedule : []; S.feed = typeof j.podcastFeed === 'string' && j.podcastFeed.startsWith('/api/helix/podcast/') ? j.podcastFeed : null; S.err = null; readAt = Date.now();
+    } catch (e) { if (quiet) return; S.err = e.message; }
     try { const r = await fetchFn('/api/helix/letter/public/index', { headers: { accept: 'application/json' } }); const j = await r.json().catch(() => null); S.letters = Array.isArray(j?.editions) ? j.editions : []; } catch (e) { S.letters = []; }
-    S.loaded = true; paint();
+    S.loaded = true;
+    const linked = want && S.podcasts.find(x => x.id === want);       // a linked episode: the PODCAST view with it in the player, ready to press play
+    if (linked && safeSrc(linked.src)) { want = ''; ui.tab = 'podcast'; S.ep = linked; audio.src = safeSrc(linked.src); audio.playbackRate = S.speed; }
+    paint();
   }
-  const destroy = () => { savePos(true); audio.pause(); audio.removeAttribute('src'); try { audio.load(); } catch (e) { /* ignore */ } AUDIOS.delete(audio); if (ACTIVE.get(opts.variant ?? 'desk')?.destroy === destroy) ACTIVE.delete(opts.variant ?? 'desk'); };
+  // a page left open shows new episodes: read the list again on coming back to it, when it is 2 minutes old and nothing is playing or being typed
+  const wake = () => { if (S.loaded && !doc.hidden && root.offsetParent && audio.paused && Date.now() - readAt > 120_000 && !box.querySelector('.mx-card.on') && !box.contains(doc.activeElement)) load(true); };
+  root.__mxWake = wake; doc.addEventListener('visibilitychange', wake);
+  const destroy = () => { doc.removeEventListener('visibilitychange', wake); savePos(true); audio.pause(); audio.removeAttribute('src'); try { audio.load(); } catch (e) { /* ignore */ } AUDIOS.delete(audio); if (ACTIVE.get(opts.variant ?? 'desk')?.destroy === destroy) ACTIVE.delete(opts.variant ?? 'desk'); };
   root.__mxDestroy = destroy; ACTIVE.set(opts.variant ?? 'desk', { destroy });
   load();
-  return { refresh: load, destroy };
+  return { refresh: () => load(), destroy };
 }
 
 const AUDIOS = new Set(), ACTIVE = new Map();

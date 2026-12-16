@@ -47,6 +47,12 @@ export const SCHEDULE = [
   { part: 'podcast-flash', when: 'soon after a big release or central bank decision' },
 ];
 const LABEL_ALL = { ...PART_LABEL, 'podcast-diary': 'Research diary' };
+/**
+ * The page a Telegram note opens for an episode: the friends' player, or for a private show (the research diary) the owner's desk terminal, Media tab, on that episode.
+ * The id travels in the query, not the hash, so it survives the login redirect.
+ */
+export const episodePage = (ep, { publicBase = DEFAULT_PUBLIC_BASE, site }) => (PUBLIC_PARTS.includes(ep.part)
+  ? `${String(publicBase).replace(/\/+$/, '')}/podcast?ep=${encodeURIComponent(ep.id)}` : `${site}/desk-terminal.html?ep=${encodeURIComponent(ep.id)}#media`);
 /** The schedule for a page: the public one leaves out private shows; the owner's (withPrivate) keeps them, marked. */
 export const podcastSchedule = ({ withPrivate = false } = {}) => SCHEDULE.filter(r => withPrivate || !r.private)
   .map(r => ({ part: r.part, label: LABEL_ALL[r.part] || r.part, ...(r.day ? { day: r.day } : {}), ...(r.days ? { days: r.days } : {}), ...(r.time ? { time: r.time } : {}), ...(r.when ? { when: r.when } : {}), ...(r.private ? { private: true } : {}) }));

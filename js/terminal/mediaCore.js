@@ -70,6 +70,8 @@ export function resumeAt(saved, duration) {
   const d = Number(duration); if (Number.isFinite(d) && d > 0 && s > d - 10) return 0;
   return s;
 }
+/** The episode a link asks for (desk-terminal.html?ep=<id>#media, sent in the Telegram note of a private show), or ''. */
+export const linkedEpisode = search => { const id = new URLSearchParams(String(search ?? '')).get('ep') ?? ''; return /^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/.test(id) ? id : ''; };
 /** The next speed in SPEEDS after `now` (wraps). */
 export const nextSpeed = now => SPEEDS[(SPEEDS.indexOf(+now) + 1) % SPEEDS.length];
 /** The saved positions kept small: at most `max` episodes, the most recently played first. map = { id: { t, at } } */
