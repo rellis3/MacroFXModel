@@ -15,7 +15,7 @@
 //
 // AUTH: the owner's session, or the laptop's X-Auth-Token matching KV_WRITE_SECRET or HELIX_PODCAST_SECRET (either may be set; HELIX_PODCAST_SECRET leaves the other laptop
 // pushes open). Never open: the script route can spend money. Description only, like the rest of Helix.
-import { buildFactPack, scriptFor, KINDS, SHOW_KINDS, wordCount, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, podEpisodeId } from './helixPodcastCore.js';
+import { buildFactPack, scriptFor, KINDS, SHOW_KINDS, wordCount, flashDesc, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, podEpisodeId } from './helixPodcastCore.js';
 import * as SH from './helixPodcastShows.js';
 import { matchEvidence } from './paperRank.js';
 import { pickAhead } from '../eventOdds.js';
@@ -215,6 +215,7 @@ export async function mount(app, deps) {
     out.taught = { explain: pack.glossary.map(g => g.term), known: pack.known ?? [] };
     // what this episode explains is recorded only when it is PUBLISHED (helixBroadcast.js), so a failed build never counts as taught
     if (r2) await r2.putJSON(`${TAUGHT_PENDING}${podEpisodeId(kind, day(), release)}.json`, { terms: out.taught.explain, at: new Date().toISOString() }).catch(e => console.warn('[helixPodcast] taught pending', e?.message));
+    if (kind === 'flash') out.desc = flashDesc(pack);      // what came out and how markets moved: shown under the title on both podcast pages
     if (kind === 'weekly') {
       out.forward = { episodeId, builtAt: pack.builtAt, kind: 'weekly', items: forwardItems(pack) };
       out.lookback = { prior: wk?.prior?.episodeId ?? null, source: wk?.prior?.source ?? null, results: wk?.results ?? [], picks: wk?.lookback?.picks ?? [] };

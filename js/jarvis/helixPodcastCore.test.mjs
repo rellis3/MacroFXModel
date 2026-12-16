@@ -351,3 +351,14 @@ test('the cast: each show names its own line-up in the prompt, and finished scri
   assert.deepEqual([...new Set(m.segments.map(s => s.speaker))].sort(), ['SOPHIE', 'TOM']);
   assert.equal(seatOf('ANALYST'), 'TOM'); assert.equal(seatOf('HANNAH'), 'HANNAH');
 });
+
+test('flashDesc: what printed and how the lead market moved, from the pack; the reaction record or the bare release when there is no snapshot', async () => {
+  const { flashDesc } = await import('./helixPodcastCore.js');
+  const f = (id, say) => ({ id, seg: 'release', say }), name = f('release-name', 'This is a release flash on UK CPI y/y, which printed at 07:00 London time.'), dayWords = 'Wednesday 16 December';
+  const a = flashDesc({ dayWords, facts: [name, f('snap-print', 'CPI on the year came in at 3.6 percent against 3.7 percent expected.'), f('snap-GBPUSD', 'In the first five minutes sterling dollar fell 0.07 percent. It was down 0.2 percent after half an hour. Now, 88 minutes on, it is down 0.28 percent.'), f('snap-shared', 'US data came out at the same minute.')] });
+  assert.equal(a, 'UK CPI y/y, out at 07:00 London time on Wednesday 16 December. CPI on the year came in at 3.6 percent against 3.7 percent expected. In the first five minutes sterling dollar fell 0.07 percent. It was down 0.2 percent after half an hour. US data came out at the same minute. Then what is priced and what is coming up.');
+  const rx = t => f('rx-0', `UK CPI y/y, on Wednesday at ${t} London time, came in at 3.6% against a consensus of 3.7%, below forecasts.`);
+  assert.match(flashDesc({ dayWords, facts: [name, rx('07:00'), f('rx-0-m', 'In the half hour after: Gold up 0.09 percent against a usual first half hour of about 0.2 percent.')] }), /It came in at 3\.6% against a consensus of 3\.7%, below forecasts\. In the half hour after: Gold up 0\.09 percent\. Then/);
+  assert.match(flashDesc({ dayWords, facts: [name, rx('09:30')] }), /December\. What came out, what is priced/, 'another release is never borrowed');
+  assert.equal(flashDesc({ facts: [] }), '');
+});

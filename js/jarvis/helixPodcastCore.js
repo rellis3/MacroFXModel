@@ -246,6 +246,23 @@ export function conceptFor(dateIso, kind = 'daily') {
 // last REEXPLAIN_DAYS is used freely (at most a few words of reminder); after that it is explained again for anyone new.
 export const REEXPLAIN_DAYS = 21;
 export const TAUGHT_KEY = 'helix/podcast/taught.json', TAUGHT_PENDING = 'helix/podcast/taught_pending/';
+/**
+ * What a release flash is about, from its own fact pack (no model): the release and its time, what printed against expectations, and the lead market's first five minutes and half
+ * hour. With no snapshot, the desk's reaction record for the same release; with neither, the release and the chapters. Whole sentences only, within 600 characters.
+ */
+export function flashDesc(pack) {
+  const by = id => pack?.facts?.find(f => f.id === id)?.say ?? '', sents = s => String(s).split(/(?<=[a-z0-9%)])\. (?=[A-Z])/).map(x => x.replace(/\.?$/, '.'));
+  const what = /release flash on (.+?), which printed at (\d\d:\d\d)/.exec(by('release-name')); if (!what) return '';
+  const out = [`${what[1]}, out at ${what[2]} London time${pack.dayWords ? ` on ${pack.dayWords}` : ''}.`];
+  if (by('snap-print')) out.push(by('snap-print').replace(/^Snb\b/, 'SNB'));
+  else { const r = by('rx-0'), m = /^(.+?), on \w+ at (\d\d:\d\d) London time, (came in at .+)$/.exec(r); if (m && m[2] === what[2] && what[1].split(' and ').some(n => n === m[1])) out.push(`It ${m[3]}`, (sents(by('rx-0-m'))[0] ?? '').replace(/ against a usual first half hour of about [\d.]+ percent/g, '')); }
+  const lead = pack.facts.find(f => /^snap-[A-Z0-9]+$/.test(f.id));
+  if (lead) out.push(...sents(lead.say).slice(0, 2));
+  if (by('snap-shared')) out.push(by('snap-shared'));
+  out.push(out.length > 1 ? 'Then what is priced and what is coming up.' : 'What came out, what is priced and what is coming up.');
+  let t = out.filter(Boolean); while (t.join(' ').length > 600 && t.length > 2) t.splice(-2, 1);
+  return t.join(' ');
+}
 /** The episode id the laptop gives a podcast (podcast_core.episode_id): '2026-12-02-podcast-flash-2026-12-02-chf-07-30'. */
 export const podEpisodeId = (kind, day, release = null) => `${day}-${PART_OF[kind] ?? `podcast-${kind}`}${release?.key ? `-${String(release.key).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase()}` : ''}`.slice(0, 64);
 const dayGap = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5);
