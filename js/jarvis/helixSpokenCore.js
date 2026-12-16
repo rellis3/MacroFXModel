@@ -33,7 +33,7 @@ HOW PEOPLE TALK
 HARD RULES (code checks each line, and a line that breaks one is thrown away)
 1. FACTS: use only what is in that line's own text. Never add a fact, a reason or a number. Do not swap up and down, above and below, or who holds what. Write figures in digits ("3.9 percent", "about 60 basis points"), never as words ("half a point"). Clock times exactly as given (13:30).
 2. Describe, never predict or advise. No: buy, sell, bullish, bearish, upside, downside, likely, should, expect to, breakout, target, opportunity, setup. "Expected" is fine only for a release's forecast figure. Long and short only with who holds them ("speculators are net short the euro").
-3. No cause that the text does not give. Never "pushed", "drove", "because of", "due to", "led to", "sent", "triggered", "behind". Say what happened alongside what.
+3. No cause that the text does not give. Never "pushed", "drove", "because of", "due to", "led to", "sent", "triggered", "behind". Say what happened alongside what. Options walls, flips and dealer gamma are only where positions SIT: never say they hold, pin, push or calm the price.
 4. Stay within max_words for each line. Fewer is better.
 5. A "headline" line opens the story; "lead" lines are its reasons, in order, and keep their First / Second / third signposts. A "close" line keeps the day's releases with their times and ends with exactly: "That is the briefing. Description, not advice." plus the original's goodbye.
 
@@ -46,6 +46,8 @@ const times = t => String(t ?? '').match(/\b\d{1,2}:\d{2}\b/g) ?? [];
 // 25,993 -> 26,000 and 384 -> 380 are how people say it: a whole number may be rounded to within 1 percent; a decimal must round to the source
 const near = (c, src) => src.some(f => Math.abs(f.v - c.v) <= 0.5 * 10 ** -c.dp + 1e-9 || (c.dp === 0 && c.v >= 100 && Math.abs(f.v - c.v) / Math.max(1, Math.abs(f.v)) <= 0.011) || (Math.abs(f.v / 100 - c.v) <= 0.5 * 10 ** -c.dp + 1e-9 && f.v >= 100 && c.dp > 0));
 const WORDNUM = /\b(?:half|quarter|third|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b[\s-]+(?:of\s+)?(?:an?\s+)?(?:percentage\s+)?(?:percent|basis|points?|times)\b/i;
+const TOGETHER = /\b(?:is|are|was|were)\s+moving\b(?=\s+(?:the same|together|in step|apart|alike|in opposite))/gi;
+const PIN = /\b(?:hold|holds|holding|keep|keeps|keeping|pin|pins|pinning)\s+(?:it|the price|prices|gold|the index|the market)\s+(?:in place|still|there|steady)\b/i;      // "modelled in a pin" retold as an effect
 const SIGN = /that is the briefing\. description, not advice\./i;
 
 /** null when a spoken line may replace `it`, else why not. */
@@ -59,7 +61,8 @@ export function spokenProblem(say, it) {
   const w = t.match(WORDNUM); if (w && !src.toLowerCase().includes(w[0].toLowerCase())) return `a figure in words (${w[0]})`;
   // the original's own wording is allowed through (a template that says "expected"); only what the edit brings in is refused
   if (!storyLineSafe(t) && storyLineSafe(src)) return 'predicts or advises';
-  const cl = storyLineClaims(t); if (cl && !storyLineClaims(src)) return `asserts an untested ${cl}`;
+  if (PIN.test(t)) return 'asserts an untested gamma effect';
+  const cl = storyLineClaims(t.replace(TOGETHER, 'move')); if (cl && !storyLineClaims(src)) return `asserts an untested ${cl}`;      // "are moving the same way" is not a cause
   if (it.kind === 'close' && SIGN.test(src) && !SIGN.test(t)) return 'the sign-off is missing';
   return null;
 }

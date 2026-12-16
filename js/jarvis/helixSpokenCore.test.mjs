@@ -13,6 +13,8 @@ test('rounding as people say it passes; a new figure, a changed time, a figure i
   assert.match(ok('The data comes at 14:30.'), /time not in the line/);
   assert.match(ok('Japan is priced for half a point.'), /figure in words/);
   assert.match(ok('You should buy the yen.'), /predicts or advises/);
+  assert.equal(ok('Credit and shares are moving the same way.'), null);
+  assert.match(ok('Dealers are modelled to hold the price in place.'), /gamma effect/);
   assert.match(ok('Japan sent yields higher.'), /untested cause/);
   assert.match(ok('One two three four five six seven eight nine ten eleven twelve a b c d e f g h i j k l m n o p q.'), /sentence of/);
 });
