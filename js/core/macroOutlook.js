@@ -225,7 +225,7 @@ export function coreStore(inputs = {}, { now = Date.now(), today, version = VERS
       '1-day: the day-bias engine (price, dollar, rates & risk at midnight), probability = its 2022-to-today replay hit rate for the class and strength; graded every day from the stamped midnight price.',
       'Environment, catalysts and positioning explain and size; they cast no direction vote (their own verdicts are on macro-regime and catalysts).',
     ],
-    data: { today: today ?? sb?.today ?? null, headline, environment: env ? { headline: env.headline, composite: env.composite, pillars: env.pillars.map(p => ({ id: p.id, name: p.name, state: p.state, trend: p.trend, line: p.line })) } : null,
+    data: { today: today ?? sb?.today ?? null, headline, environment: env ? { headline: env.headline, composite: env.composite, pillars: env.pillars.map(p => ({ id: p.id, name: p.name, state: p.state, trend: p.trend, line: p.line, ...(p.transmission ? { transmission: p.transmission.line } : {}) })) } : null,
       catalysts: cat ? { headline: cat.headline, meetings: cat.meetings, calendarTo: cat.calendarTo } : null,
       views: views.map(x => ({ asset: x.asset, label: x.label, cls: x.cls, h20: x.horizons.h20.view, p20: x.horizons.h20.prob, h5: x.horizons.h5.view, p5: x.horizons.h5.prob, alignment: x.alignment.state, summary: x.summary })),
       assets, rules: RULES, evidence: version === V1 ? RULE_EVIDENCE_V1 : RULE_EVIDENCE, ...(version === V1 ? {} : { shadowRules: SHADOW_RULES, version }) },

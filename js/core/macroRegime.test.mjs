@@ -48,4 +48,38 @@ assert.equal(thin.ok, false); assert.equal(thin.data.composite.score, null); ass
 // the liquidity board names which TGA it shows; the plumbing pillar still finds it
 const pp = M.plumbingPillar({ items: [...liquidity.items, { label: 'Treasury cash (TGA, H.4.1 week average)', value: 867.5, asOf: '2026-12-09', chg4w: 10 }] }, null);
 assert.ok(pp.inputs.some(x => /Treasury cash \(TGA\)/.test(x.label ?? x.name ?? JSON.stringify(x)) && JSON.stringify(x).includes('867.5')), 'TGA input found under the new label');
+// ── the transmission note (2026-12-14): the identity split into its legs, and who takes the next drain ──────────────
+const tItems = (rrpValue, rrpChg) => ({ items: [
+  { label: 'Net liquidity', value: 5760, chg4w: -118, asOf: '2026-12-10' },
+  { label: 'Fed balance sheet', value: 6680, chg4w: -28, asOf: '2026-12-10' },
+  { label: 'Treasury cash (TGA, H.4.1 week average)', value: 867.5, chg4w: 82, asOf: '2026-12-10' },
+  { label: 'Reverse repo', value: rrpValue, chg4w: rrpChg, asOf: '2026-12-10' },
+  { label: 'Bank reserves', value: 2980, chg4w: -96, asOf: '2026-12-10' },
+] });
+// the signs ARE the identity: net = WALCL - TGA - RRP, so a rising TGA or RRP subtracts
+const tr = M.plumbingPillar(tItems(0.1, -8), null).transmission;
+assert.deepEqual(tr.legs.map(l => [l.id, l.contribution]), [['walcl', -28], ['tga', -82], ['rrp', 8]], 'each leg contributes with the identity\'s sign');
+assert.equal(tr.driver, 'tga', 'the biggest absolute contribution names the driver');
+assert.equal(tr.residual, -118 - (-28 - 82 + 8), 'residual = net minus the legs (weekly H.4.1 against a daily RRP)');
+// an empty facility: the drain reaches reserves, and the note says so
+assert.equal(tr.absorber, 'reserves');
+assert.match(tr.line, /nothing sits between a Treasury rebuild and bank reserves/);
+assert.match(tr.line, /reserves \(\$2\.98tn\)/, 'reserves printed in $tn');
+assert.match(tr.line, /funding-stress was banked null/, 'the corridor watch carries its own verdict');
+// a facility with a balance: it absorbs first, and the corridor watch is not raised
+const tr2 = M.plumbingPillar(tItems(2200, 85), null).transmission;
+assert.equal(tr2.absorber, 'rrp');
+assert.match(tr2.line, /still holds \$2200bn/);
+assert.ok(!/funding-stress/.test(tr2.line), 'no reserve-scarcity watch while the buffer is there');
+assert.equal(M.RULES.plumbing.rrpBufferBn, 50, 'the buffer cut-off is frozen and declared');
+// the note never invents a direction or a score
+assert.equal(M.plumbingPillar(tItems(0.1, -8), null).score, -0.5, 'the score is the pre-existing net-liquidity rule alone (-118bn past the -100bn cut-off); the note adds nothing to it');
+// held only when a leg is held
+assert.equal(M.plumbingPillar({ items: [{ label: 'Net liquidity', value: 5760, chg4w: -118, asOf: '2026-12-10' }] }, null).transmission, null, 'no legs, no note');
+// it reaches the pillar shape the readers get
+const tStore = M.coreStore({ fci, credit, liquidity: tItems(0.1, -8), funding, riskState, regime }, NOW);
+const tP = tStore.data.pillars.find(p => p.id === 'plumbing');
+assert.ok(tP.transmission?.line, 'the note travels on the pillar out of coreStore');
+assert.ok(tStore.notes.some(n => /transmission note/.test(n)), 'the envelope says what the note is');
+
 console.log('macroRegime: ok');
