@@ -769,7 +769,7 @@ function oiHtml(m) {
     const d = pips(price, w.strike);
     const active = price != null && (type === 'call' ? price > w.strike - (d ?? 999) * pipSz && price < w.strike : price < w.strike + (d ?? 999) * pipSz && price > w.strike);
     return lvRow(
-      `${type === 'call' ? '🔴 Call wall' : '🟢 Put wall'} ${fmt(w.strike)}`,
+      `${type === 'call' ? '🧱 Call wall' : '🧱 Put wall'} ${fmt(w.strike)}`,
       `${w.oi ? Math.round(w.oi / 1000) + 'k OI' : ''}${d != null ? ` · ${d}p` : ''}`,
       false, active
     );
@@ -790,9 +790,10 @@ function oiHtml(m) {
       ${maxPain ? lvRow(`🎯 Max pain ${fmt(maxPain)}`, `${mpDir}${mpDist != null ? mpDist + 'p away' : ''}`, false, false) : ''}
       ${gexFlip ? lvRow(`⚡ Gamma flip ${fmt(gexFlip)}`, `${fpDir}${fpDist != null ? fpDist + 'p · regime changes here' : 'regime changes here'}`, false, false) : ''}
     </div>
+    <div class="al-meta" style="margin-top:4px">Where the contracts sit, not levels that have been shown to hold: wall-minus-placebo break rates came back within ±2.1pp with every CI containing 0 (wall-placebo), so these behave like ordinary levels. The gamma flip depends on the dealer-side assumption above.</div>
 
-    ${aboveCW ? `<div class="al-rationale AVOID" style="margin-top:6px">Price is <strong>above the call wall</strong> at ${fmt(callWall)} — options resistance has been breached; dynamic is now gamma-driven squeeze territory or reversal risk.</div>` : ''}
-    ${belowPW ? `<div class="al-rationale ACT" style="margin-top:6px">Price is <strong>below the put wall</strong> at ${fmt(putWall)} — put sellers defending this level; watch for a bounce or increased selling pressure.</div>` : ''}
+    ${aboveCW ? `<div class="al-rationale" style="margin-top:6px">Price is <strong>above the call wall</strong> at ${fmt(callWall)}. A squeeze from here would need dealers to have <em>sold</em> those calls, so their hedging chases price; if they own them it is a brake instead, and the book does not say which. Describes position in the structure only.</div>` : ''}
+    ${belowPW ? `<div class="al-rationale" style="margin-top:6px">Price is <strong>below the put wall</strong> at ${fmt(putWall)}. Not "put sellers defending": on the sign convention used above, dealers are taken to have <em>sold</em> these puts, which makes their hedging sell into the fall rather than support it. Support here needs the opposite assumption. Describes position in the structure only.</div>` : ''}
   `;
 }
 
