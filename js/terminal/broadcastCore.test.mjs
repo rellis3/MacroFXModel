@@ -1,5 +1,6 @@
 // js/terminal/broadcastCore.test.mjs: the MORNING BROADCAST's pure half (script, lead, segment plan, ticker, subtitles). Run: node js/terminal/broadcastCore.test.mjs
 import test from 'node:test';
+import { watchLine } from './broadcastCore.js';
 import assert from 'node:assert/strict';
 import { planBroadcast, pickLead, leadLines, keyFigure, tickerItems, tickerText, subtitleChunks, chunkAt, trimWords, timesWords, timesFig, pctWords, pctFig, dateWords, normEvent, clean,
   itemSeconds, durText, SEGMENTS, wantedSceneIds, BUILTIN, SIGNOFF_TEXT, QUICK_WORDS, partOfDay, speakFig, dedupeBody, LEAD_OPENERS, SHORT_BUDGET_SEC, LOOK_TEXT } from './broadcastCore.js';
@@ -379,4 +380,10 @@ test('the evening lead is the day\'s top decision, not the first release on the 
     { time: '19:00', ccy: 'USD', event: 'Federal Funds Rate' }, { time: '19:00', ccy: 'USD', event: 'FOMC Statement' }, { time: '19:30', ccy: 'USD', event: 'FOMC Press Conference' }];
   assert.equal(pickLead({ events: ev, evening: true }).find(x => x.kind === 'event').say, 'at 19:00 UK time, US Federal Funds Rate, the biggest of six high-impact releases today.');
   assert.match(pickLead({ events: ev }).find(x => x.kind === 'event').say, /^at 01:00 UK time/);      // the morning still reads the clock
+});
+
+test('a midday run with the morning story (pod morning): the watch line leaves out the releases already out', () => {
+  const events = [{ time: '07:00', event: 'CPI y/y', ccy: 'GBP', impact: 'high' }, { time: '13:30', event: 'Retail Sales m/m', ccy: 'USD', impact: 'high' }];
+  const at = t => watchLine({ now: new Date(`2026-12-16T${t}:00Z`), events });
+  assert.match(at('07:00'), /07:00/); assert.doesNotMatch(at('12:45'), /07:00/);
 });

@@ -313,7 +313,7 @@ registerJarvisModule({
       // THE STORY (owner, 2026-12-07; js/jarvis/helixStoryCore.js): the MORNING briefing opens on the desk run's argument, told as a thesis and three stories, description only.
       // Built on the server after the desk run (~06:50); the first read builds it if that missed, so the wait is long. No story (or a refused one): the template headline and lead, as before.
       let story = null;
-      if (prog.programme === 'briefing' && partOfDay(dateWords(new Date()).hour) === 'morning') { try { story = storyFor(await api.jf('/api/helix/story', { timeoutMs: 180_000, cache: 'no-store' }), Date.now()); } catch (e) { story = null; } }
+      if (prog.programme === 'briefing' && (prog.pod === 'morning' || partOfDay(dateWords(new Date()).hour) === 'morning')) { try { story = storyFor(await api.jf('/api/helix/story', { timeoutMs: 180_000, cache: 'no-store' }), Date.now()); } catch (e) { story = null; } }
       const s = st.sum, chain = s ? { holding: s.holding, broken: s.broken, quiet: s.quiet, judged: s.judged, brokenShort: s.brokenShort, headline: s.headline } : null;
       // NEW OPTIONAL INPUTS for the narration (it may read them; nothing here is spoken by itself): the data Helix did not use before (3.9), the G10 and funding boards (3.6), roll
       // health (3.10), the intraday stress line (3.13), and `degraded` (3.11): partial = a block the broadcast's own lines read is missing or failed.
