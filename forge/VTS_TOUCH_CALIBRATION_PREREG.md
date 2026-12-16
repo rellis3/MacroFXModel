@@ -1,0 +1,214 @@
+# vts-touch-calibration — can the vol-line touch odds be made honest in the large without losing their ranking?
+
+**Pre-registered 2026-12-16, before any outcome was computed.**
+
+| | |
+|---|---|
+| ID / ledger id | `vts-touch-calibration` (H1, H2), `vts-touch-live-gap` (H3, forward record) |
+| Branch | `claude/laughing-gates-lr3xzx` |
+| Register row | `plans/RESEARCH_REGISTER.md` → `vts-touch-calibration`, `vts-touch-live-gap` |
+| Data | 40 markets (the §48/§51/§52 board), OANDA M1 CFD mid, London minute grid. Backtest: the frozen BE1 chain, C1 walk-forward test blocks **2020-10-01 → 2026-12-01**. Forward (H3): live logged touches from **2026-12-17** only. Lockbox: see §7b |
+| Seed | `20261216` (every script in this study) |
+| Uncertainty | Date-block bootstrap, block = 1 London session, B = 2,000, percentile 95% range; the family's `B.score` convention (range clear of 0 **and** both halves the same sign) |
+| Scripts / outputs | `scripts/vts-touch-calibration/` → `analysis/output/vts-touch-calibration/` |
+| Harness | Own scripts, on the existing `scripts/vol-term-structure/` chain (`be10_which_return.py`'s `walk()`, `c1_calibration.blocks()`, `be1_base_engine.calib`). Reason: the engine, its walk-forward blocks and its calibration statistic already exist there and must not be re-implemented (Lego Principle 1) |
+
+---
+
+## 1. The claim (required)
+
+Owner, 2026-12-16, after reading the live page: the touch panel's odds should be worth reading as numbers, not only as a
+ranking. Two things say they are not, today:
+
+- **Backtest.** §54 flagged **30 of 40 markets** more than 3 pp off on at least one which-way outcome. Re-read across all
+  40 market tables, the defect is concentrated: on **return touches** the median worst absolute gap is 3.36 pp and
+  **30 of 40** markets exceed 3 pp; on **inside touches** the median is 1.92 pp and only **2 of 40** exceed it.
+- **Live.** The forward scorecard (from 2026-12-10, 970 touches with outcomes, 5 sessions) over-calls the big-move odds in
+  every band, worst in the middle, while ranking them well (log-loss lift +11.9%, `nearerPct` 65.9):
+
+  | band | said | happened |
+  |---|---|---|
+  | 0–20% | 10.7 | 7.4 |
+  | 20–35% | 26.9 | 14.6 |
+  | 35–50% | 42.2 | 20.8 |
+  | 50–65% | 57.5 | 39.2 |
+  | 65–100% | 82.4 | 70.6 |
+
+  Which-way live is the same shape: said through 24.2 / rejected 17.9 / neither 57.9, happened 20.2 / 12.9 / **66.9** —
+  the engine expects the 4 hours to resolve more often than they do.
+
+The claim is that this is a **calibration defect, not a ranking defect**, and that it is fixable by a layer that rescales
+the odds without touching the ranking. The study also asks whether the defect is **static or regime-dependent**, because
+only the first kind can be fixed by a layer fitted on history.
+
+**Edge source** (method lesson 4): none claimed. This is forecast *honesty*, not an edge. The thing on the other side of
+a calibration fix is nobody; it changes what a number means, not what a trade earns.
+
+## 2. Why it is not already settled (required)
+
+| Nearest entry / section | Verdict | Why this is a different question |
+|---|---|---|
+| §54 BE10 part 1 (`vts-one-read-cog-vs-ours`) | VALIDATED 40/40 | Scored **ranking** (log-loss lift over the line's own shares). It *computed* the calibration gaps and **flagged** them; it never tested a repair. Its own words: "A candidate for a registered upgrade." |
+| §53 BE9 (`vts-return-touch`) | VALIDATED 40/40 | Same: lift over the forecast-and-clock benchmark. Arm A ("today's engine as is") failed its ≤ 3 pp calibration condition on 20 of 40 and the answer was to **refit**, not to recalibrate. |
+| §43 BE5 (`vts-early-calibration`) | NULL 0/4 | A calibration layer for the **00:01–02:04 early touches only**, a window that is not scored at all today. This study is about the 02:05–20:00 rows that *are* scored, on 40 markets, and about return touches, which did not exist when BE5 ran. Different rows, different defect. |
+| §42 BE4 (`vts-touch-rules`) | NULL 0/4 (part 1) | Asked whether scoring could *start earlier*. Not a repair of the odds that are shipped. |
+| §44 BE6 (`vts-arrow-direction`) | NULL 0/4 | Direction. Explicitly out of scope here (§7). |
+| §50 (`vts-curv-confirm`) | UNDERPOWERED 3/10 | A new *input*. This study adds no input to the engine; H2's regime term enters the **recalibrator**, not the engine. |
+
+No register row is open on this question (`research_status.mjs`, 2026-12-16).
+
+**Method lessons applied** (`education/RESEARCH_METHOD_LESSONS.md`): **1** positive control from outside the pipeline
+(G4); **5** linear/minimal-DOF baseline first (temperature scaling, 1 parameter, before vector scaling); **18**
+Mincer–Zarnowitz separation of bias from slope (G6); **19** the recalibrator's fit window is itself a choice, so a rolling
+arm is reported beside the expanding one; **25** the quantile ladder is the display, not top-minus-bottom.
+
+## 3. Definitions, fixed in advance (required)
+
+- **The setup.** Every scored touch row the live engine produces: inside touches and return touches, 02:05–20:00 London,
+  40 markets, exactly as `touchRows()` emits them. No new rows, no re-definition of a touch.
+- **The two models being recalibrated.**
+  - *Big move* — binary `p` = P(realised variance over the 60 minutes from m+1 ≥ 1.5 × σ² × clock share).
+  - *Which way* — 3-class `pw` = [through, rejected, neither] within 4 h from m+1. The live version is **S** (§54).
+- **Knowable when?** Unchanged: every input uses minutes `< m`; the outcome window starts at `m+1`. The recalibrator is
+  fitted **only on the calibration window of each C1 block** and applied to that block's test rows. It never sees a test row.
+- **The recalibration layer R.** Fitted on **cross-fitted (out-of-fold) predictions** over the whole calibration window —
+  5 date-contiguous folds within `cal`, so the recalibrator trains against a model fitted on about as much data as the one
+  it will correct. (Fitting it on the engine's in-sample `cal` predictions would read a model that is already too sharp.)
+  - *Primary, big move*: **Platt** — logistic on `logit(p)`, 2 parameters.
+  - *Primary, which way*: **temperature scaling** — one parameter T on the 3 logits (Guo et al. 2017). Minimal DOF first.
+  - *Alternates, reported beside, never used to rescue a fail*: isotonic (big move), vector scaling (which way).
+  - *Fit window arm (lesson 19)*: expanding `cal` (primary) and a 2-year rolling `cal` (reported).
+- **H2's regime term.** The same layer with one extra input: `rvday` at the touch minute (log realised-to-expected
+  variance so far today) — already an engine input, so the test is whether the *miscalibration* depends on it even though
+  the *odds* already do. Pre-specified, one term, no sweep.
+- **The outcome.** `mean_abs_gap_pp` from `be1_base_engine.calib` — the existing statistic §52/§53/§54 flagged on, in
+  percentage points. For which-way, the **worst** of the three outcomes, as the family reports it.
+- **Instruments.** The 40 on the board, reported separately, never pooled into a basket. Inside and return touches are
+  separate cells throughout.
+- **The control.** Three: (a) the raw engine odds (the thing being improved on); (b) the shuffled-outcome placebo (G5);
+  (c) the synthetic known-temperature case (G4).
+- **De-clustering.** None at the row level: touches within a day are correlated, and the date-block bootstrap carries that.
+  The design effect is handled by blocking on the session, not by thinning.
+- **Sample / halves.** The C1 test blocks 2020-10-01 → 2026-12-01, split at the median test date for the both-halves gate.
+
+## 4. Hypotheses, expectation first (required)
+
+| # | Question | Pre-registered expectation |
+|---|---|---|
+| H1 | Does R cut the worst absolute calibration gap of the **return-touch** which-way odds? | **Yes**, on most markets. A monotone rescale can only help a proper score when the odds are systematically off in one direction, and the live bands say they are. Expected median reduction 0.5–1.5 pp |
+| H1b | Same for the **inside-touch** which-way odds and the **big-move** odds | **Little to gain**: inside gaps already sit at a 1.92 pp median with 2 of 40 over 3 pp. Registered so a null there is readable, not as a hoped-for pass |
+| H2 | Does a regime-aware R (adding `rvday`) beat the static R? | **Guess, labelled a guess**: yes on return touches. The live over-call appeared in a quiet mid-December stretch, and the outcome bar is set from the day's *forecast* σ, so a forecast that runs high mechanically produces "said > happened". If this is right, the static layer will under-fix |
+| H2b | Is the residual gap explained by **forecast-σ bias** rather than the touch model? Descriptive: the day's realised variance against the day's forecast σ², against the per-day gap | **Guess**: partly. If it is mostly this, the fix belongs in the ladder, not here, and H1 passing would be papering over it |
+| H3 | Does the live over-call persist on sessions the engine has not yet seen? | **Not predicted.** 5 sessions cannot tell. Registered as a forward record precisely so the answer is not read off the sample that prompted the question |
+| | **THE GATE** | Per market and per cell: G1 **and** G2 **and** G3 below. Counted: **VALIDATED ≥ 28 of 40**, partial 20–27, **NULL < 20** — the family's bar (§53, §54). G4 and G5 are study-wide and block every verdict word |
+| | **THE MIRROR** | A rescale that improves calibration must not improve it by flattening toward the base rate. The mirror is the **refinement term**: the ladder's monotonicity and the lift over the benchmark (G3) must survive. A layer that fixes the gap by throwing away the ranking fails |
+
+**The gates, each enforced** (owner's rule, 2026-12-13 — every computed check that can fail the claim is part of the verdict):
+
+- **G1 — reduction.** Worst `mean_abs_gap_pp` after R < before R; 95% range of the reduction clear of 0; both halves the
+  same sign. **Materiality: the reduction must be ≥ 0.5 pp** (below that no market changes flag status).
+- **G2 — absolute.** After R, worst gap **≤ 3.0 pp**, the threshold the page already flags on. A market that passes G1 but
+  fails G2 is reported as "improved, still flagged", and does not count toward the 28.
+- **G3 — no loss of skill.** Log-loss lift over the benchmark must not fall: 95% range of the change clear of **−1.0 pp**.
+  Reported with the band ladder (lesson 25), which must stay monotone.
+- **G4 — positive control, from outside the pipeline.** Synthetic probabilities drawn with a **known** temperature
+  T₀ ∈ {1.3, 1.6} must be recovered within the bootstrap range; and on already-calibrated synthetic probabilities the
+  layer must return T ≈ 1 (range covering 1) and **no** gap reduction. Failing either voids the study.
+- **G5 — placebo.** Outcomes shuffled within date: R must produce no lift over the benchmark and no gap reduction clear
+  of 0. A gap reduction on shuffled outcomes means the layer is reading the test rows.
+- **G6 — Mincer–Zarnowitz (descriptive, no pass weight).** Bias (intercept) and efficiency (slope) reported separately,
+  before and after, so the *kind* of error is named rather than just its size.
+
+## 5. Power — what this design can and cannot find (required)
+
+Planned n is the §54 walk-forward out-of-sample count per market, read from the existing tables (no setup outcome read).
+
+| Cell | Planned n per market | Sessions | Design effect | MDE (80%, α per §6) | Pass bar | Verdict |
+|---|---|---|---|---|---|---|
+| Return which-way, per market | 7,200–9,400 (median ≈ 8,500) | ≈ 1,520 | session block | **from the G5 placebo SE**, `mdeFromCI` | ≥ 0.5 pp | POWERED if MDE ≤ 0.5 pp |
+| Inside which-way, per market | 19,300–21,600 | ≈ 1,520 | session block | as above | ≥ 0.5 pp | POWERED if MDE ≤ 0.5 pp |
+| Big move, per market | as the touch rows | ≈ 1,520 | session block | as above | ≥ 0.5 pp | POWERED if MDE ≤ 0.5 pp |
+| H3 live pooled | ≈ 194 touches a session, 40 markets | **TBD, ≥ 60** | session block | 2.80 × SE(daily share) | ≥ 3 pp | **UNDERPOWERED by design today** |
+
+**The gap statistic has no closed-form SE**, so the MDE is taken from the **G5 placebo run** (control vs control, which
+reads no real setup outcome) with `mdeFromCI`, and the table is completed from it **before any real gate is read**. The
+rule stands as written: **a market whose MDE exceeds 0.5 pp is UNDERPOWERED by design for that cell**, is reported as
+such, and does not count toward the 28 in either direction.
+
+**H3 is underpowered today and is registered as a forward record, not scored now.** 5 sessions of a pooled, heavily
+cross-correlated daily share cannot separate a 10 pp over-call from sampling noise; the effective unit is the session, and
+there are five. It is scored when the forward sample reaches **60 sessions** *and* the MDE computed from the observed
+daily dispersion is ≤ 3 pp, whichever is later. Score date recorded in the register row.
+
+## 6. Multiplicity — how many cells, and the corrected bar (required)
+
+- **Scored cells.** Three families × 40 markets = 120 market-cells for H1/H1b, plus 120 for H2. Each market-cell's own
+  pass is **conjunctive** (G1 ∧ G2 ∧ G3, each needing a 95% range clear of 0 and both halves): already stricter than Holm,
+  so **no further correction within a market-cell**.
+- **Across markets**, the verdict is a **count against a fixed bar (≥ 28 of 40)**, fixed before the run, not a
+  search for significant markets. The chance baseline for 28/40 at a 50% per-market pass rate is < 0.002
+  (`chanceBaseline`), and is reported.
+- **H2 is a second family.** Its 120 cells are corrected against H1's by **Holm at α = 0.05 on the two family-level
+  statistics** (the counts), not cell by cell, because the H2 question is "does the regime term beat the static layer"
+  — one comparison per cell, pre-specified, one term.
+- **Disaggregation** (per rung, per hour, per line family) is **descriptive only**, reported with **BH at q = 0.10** and
+  its chance baseline, and is never a result — at most a candidate for its own prereg.
+- **Bootstrap ranges → p-values** for the corrections via `pFromCI` (normal approximation), stated as such.
+- **Promotion bar.** This never sizes or gates a position (§7), so the |t| ≥ 3 live-trading bar does not apply. It gates
+  what a **page prints**, and the bar for that is G1–G3 as written.
+
+## 7. What this does NOT test (required)
+
+- **Direction.** Nothing here says which way price goes. §44 closed that (NULL, 0 of 4: the arrow's margin adds nothing
+  over "always call breakout"). A better-calibrated `pw` is a better *base rate*, not a signal.
+- **Tradability.** No trade, no cost, no R. `vol-line-touch-layers` measured that separately: every touch trade loses
+  after spread (−0.09 to −0.19 R), and the best model's top fifth still loses. Recalibration changes none of it.
+- **Cause.** It does not test that the line makes price do anything. §54 part 3 is the live answer: price bounces at real
+  lines about as often as at fake ones (NULL for both sets).
+- **The engine's inputs.** No input is added to the engine. H2's `rvday` term enters the *recalibrator*.
+- **Whether S should be live on inside touches.** §54 measured S over N on inside touches as a reported-only secondary
+  and it passed 40 of 40 on **ranking**. Re-reading the tables for this prereg shows S is **worse calibrated than N on 22
+  of 40 inside and 28 of 40 return markets** — S buys ranking and pays in calibration, which is why the flagged count rose
+  from 27 (N) to 30 (S). Promoting S is therefore **not** a free upgrade and is deliberately **not** proposed here. It is
+  re-opened only after this study says whether a recalibrated S beats N on both counts at once.
+
+## 7b. QA exemptions
+
+**QA exemption:** `MISALIGNED` — the BE1–BE10 chain is scored on the family's frozen window **2020-10-01 → 2026-12-01**,
+past the 2026-08-21 lockbox cut, as §48, §51, §52, §53 and §54 all were, on the owner's go. The lockbox manifest
+(`forge/lockbox_manifest.json`) freezes the layer-3 **ladder** files (`forecastLadderParams*.js`, `har800_sigma.mjs`,
+`forecastSigma.js`, `forecastLadder.js`); the vol-line touch engine is not among them. **Stated plainly: sessions
+2026-08-21 → 2026-12-01 are no longer a clean holdout for this engine**, because §48–§54 have already scored it on them.
+The only genuinely unseen data for this engine is post-2026-12-01, which is why **H3 is a forward record** and is scored
+on sessions from 2026-12-17 only.
+
+**Disclosure, not an exemption:** the live over-call that motivates H3 (said 34.6% vs happened 24.2%) was **seen before
+registration** — the owner showed it in the 2026-12-16 session. H3 is therefore not a blind test of that sample and does
+not score it. It scores forward sessions only, from the day after registration.
+
+## 8. What each verdict changes (required)
+
+**H1/H2 pass (≥ 28 of 40)** → bank `vts-touch-calibration` as `validated`; the layer is frozen and exported beside
+`params.ret.which` the way `be10_freeze.py` does, the touch panel prints recalibrated odds, and the per-market
+"typical miss" figure and the `HOTR` warnings on `vol-line-live.html` are regenerated from the new gaps. A **forward
+record** is opened (protocol step 7) — banking validated says it passed on the sample it was scored on, not that it works.
+
+**H1/H2 null (< 20)** → bank as `null`. The page stops implying the odds are readable as levels: the touch panel keeps
+the ranking language and the scorecard, and says plainly that the numbers are a ranking whose level is off by the
+flagged amount. The `HOTR` warnings widen to every flagged market rather than the three listed today.
+
+**Underpowered** → bank as `underpowered`, with the MDE per cell. What would make it testable is stated in the results
+file: more sessions, or the forward record alone.
+
+**H2b descriptive** → if the residual gap tracks forecast-σ bias, that is a finding **about the ladder**, not the touch
+engine, and gets its own register row rather than a fix here.
+
+**H3 (forward)** → scored at the date in the register row. If the live gap is real and larger than the backtest gap, a
+layer fitted on history is the wrong instrument and the results file must say so rather than shipping it anyway.
+
+---
+
+## RESULTS — run <YYYY-MM-DD>
+
+*Nothing above this line changes after the run. Amendments go in an `## Amendments` section above this one, each dated and
+tagged `PRE-RESULTS` or `POST-HOC (results seen)`; a post-hoc amendment can only demote or describe.*
