@@ -1,0 +1,65 @@
+{
+ "1_alignment": {
+  "first_rth_minute": [
+   "09:30",
+   "09:31"
+  ],
+  "last_rth_minute": [
+   "10:58",
+   "12:59",
+   "13:14",
+   "15:59"
+  ],
+  "dst_sessions_before_nov1": 70,
+  "dst_sessions_after": 29,
+  "utc_hour_of_0930_open": [
+   13,
+   14
+  ],
+  "note": "both UTC hours must appear (13 in EDT, 14 in EST) or the clock is wrong"
+ },
+ "1_bars": {
+  "sessions": 95,
+  "all_130": true,
+  "m1_per_bar": {
+   "3": 12349,
+   "2": 1
+  },
+  "high_ge_low": true,
+  "high_ge_close": true,
+  "note": "3-minute high/low are the max/min of the three M1 highs/lows"
+ },
+ "2_indicators": {
+  "ema_matches_pandas_ewm": true,
+  "vwap_matches_cummean": true
+ },
+ "3_lookahead": {
+  "entries_not_at_next_bar_open": 0,
+  "trades": 298,
+  "honest_minus_optimistic_bp": 0.0186,
+  "note": "a rule that lived on intrabar information would change a lot between the two fills"
+ },
+ "4_dtypes_nan": {
+  "nan_in_gross": 0,
+  "inf": 0,
+  "sides": [
+   -1.0,
+   1.0
+  ],
+  "exit_after_entry": true,
+  "entry_before_warmup": 0,
+  "m1_dtype": "float64"
+ },
+ "5_costs": {
+  "gross_minus_net": 0.68,
+  "expected": 0.68,
+  "applied_once_per_round_trip": true
+ },
+ "6_controls": {
+  "mirror_gross_is_negated": true,
+  "random_side_mean_is_minus_cost": true,
+  "perfect_foresight_strongly_positive": true,
+  "note": "random side must pay exactly the spread; perfect foresight must print, or the PnL plumbing is broken"
+ },
+ "clean": true
+}
