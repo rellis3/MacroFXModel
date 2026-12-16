@@ -23771,6 +23771,191 @@ const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _co
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
   'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore, 'market-stats': () => _coreMarketStatsIndex() });
+// ── DESK DAY (js/core/deskDay.js, layer 5: explaining a day that has already happened) ─────────────────────────────────────
+// desk-day.html plays one real past London session back: the beats in clock order, the day's releases as they printed, and a
+// driver board scored against each driver's own previous 60 days. Everything is point in time (js/core/deskDay.js upTo), so the
+// replay knows nothing the desk could not have known that morning.
+//   drivers + the market's daily close  keyless fredgraph CSV through the one FRED door (js/core/fred.js). Cached 6 h in process:
+//                                       these are long daily series and a replay of any date then costs no pull at all.
+//   releases                            the COMMITTED calendar CSVs (calendar_events.csv to 2026-07-02, read latin-1, then
+//                                       calendar_events_nasdaq.csv): the values AS PRINTED that day, never a later revision.
+//   the intraday path                   OANDA through js/core/oanda.js. Where it cannot be reached the day is played
+//                                       close-to-close and `fidelity` says so; nothing is filled in.
+const _DD_TTL = 6 * 3600_000, _DD_MAX_ROWS = 6000, _DD_SEAM = '2026-07-03';
+const _ddFred = new Map();   // seriesId -> { at, rows:[{d,v}] }
+async function _ddSeries(id) {
+  const hit = _ddFred.get(id);
+  if (hit && Date.now() - hit.at < _DD_TTL) return hit.rows;
+  const F = await import('./js/core/fred.js');
+  const r = await F.fredFetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${encodeURIComponent(id)}`,
+    { headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, signal: AbortSignal.timeout(60_000) });
+  if (!r.ok) throw new Error(`FRED ${id} HTTP ${r.status}`);
+  const rows = (await r.text()).trim().split('\n').slice(1)
+    .map(l => l.split(',')).filter(([d, v]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && v && v !== '.' && Number.isFinite(+v))
+    .map(([d, v]) => ({ d, v: +v })).slice(-_DD_MAX_ROWS);
+  _ddFred.set(id, { at: Date.now(), rows });
+  return rows;
+}
+/** Every series the board needs, each failure carried as a gap rather than failing the day. */
+async function _ddAllSeries(extra = []) {
+  const DD = await import('./js/core/deskDay.js');
+  const ids = [...new Set([...DD.DRIVERS.map(d => d.fred), ...extra])];
+  const out = {}, errors = [];
+  for (const id of ids) {   // one at a time: FRED 403s bursts (memory project_macro_feed_health)
+    try { out[id] = await _ddSeries(id); } catch (e) { errors.push(`${id}: ${e.message}`); }
+  }
+  return { series: out, errors };
+}
+// the calendar rows are date,datetime_raw,country,ccy,impact,event,actual,previous,consensus[,source,impact_src,status];
+// an event name may itself hold a comma, so the fields are taken from both ends and whatever is left is the name.
+function _ddParseCalLine(line, tail) {
+  const f = line.split(',');
+  if (f.length < 9) return null;
+  const head = f.slice(0, 5), end = f.slice(f.length - (3 + tail));
+  const event = f.slice(5, f.length - (3 + tail)).join(',').trim();
+  const [date, raw, country, ccy, impact] = head;
+  const [actual, previous, consensus] = end;
+  const ms = Date.parse(String(raw).trim().replace(' ', 'T') + 'Z');
+  return { date, ms: Number.isFinite(ms) ? ms : null, country, ccy: (ccy || '').trim(), impact: (impact || '').trim(),
+    event, actual: (actual || '').trim(), previous: (previous || '').trim(), consensus: (consensus || '').trim() };
+}
+/** That date's releases from the committed CSVs. Standard-impact rows are counted and left off the timeline: 48 beats is not a timeline. */
+function _ddReleases(date) {
+  const nasdaq = date >= _DD_SEAM;
+  const file = path.join(__dirname, nasdaq ? 'calendar_events_nasdaq.csv' : 'calendar_events.csv');
+  let text = '';
+  try { text = fs.readFileSync(file, 'latin1'); } catch { return { rows: [], dropped: 0, source: null, error: `${nasdaq ? 'calendar_events_nasdaq.csv' : 'calendar_events.csv'} not readable` }; }
+  const all = [];
+  for (const line of text.split('\n')) {
+    if (!line.startsWith(date + ',')) continue;
+    const r = _ddParseCalLine(line.replace(/\r$/, ''), nasdaq ? 3 : 0);
+    if (r && r.ms != null && r.event) all.push(r);
+  }
+  const shown = all.filter(r => /^(major|moderate)/i.test(r.impact));
+  return { rows: shown, dropped: all.length - shown.length, total: all.length,
+    source: nasdaq ? 'calendar_events_nasdaq.csv (Nasdaq, 2026-07-03 on)' : 'calendar_events.csv (2014 to 2026-07-02)' };
+}
+/** The session's intraday path, M15 across 00:00-22:00 London. Null (with the reason) wherever OANDA cannot be reached. */
+async function _ddBars(market, date) {
+  try {
+    const DD = await import('./js/core/deskDay.js');
+    const O = await import('./js/core/oanda.js');
+    const from = new Date(DD.londonMs(date, 0)).toISOString(), to = new Date(DD.londonMs(date, 22)).toISOString();
+    const j = await O.candles(market.oanda, { granularity: 'M15', price: 'M', from, to }, { timeoutMs: 25_000, label: 'desk-day' });
+    const bars = (j?.candles ?? []).filter(c => c.complete !== false && c.mid)
+      .map(c => ({ t: Date.parse(c.time), o: +c.mid.o, h: +c.mid.h, l: +c.mid.l, c: +c.mid.c }))
+      .filter(b => Number.isFinite(b.t) && Number.isFinite(b.o));
+    return bars.length ? { bars, why: null } : { bars: null, why: 'OANDA returned no candles for that session' };
+  } catch (e) { return { bars: null, why: `the intraday path needs OANDA: ${e.message}` }; }
+}
+
+// GET /api/core/desk-day?date=YYYY-MM-DD&market=EURUSD — one session, played back.
+app.get('/api/core/desk-day', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const DD = await import('./js/core/deskDay.js');
+    const market = DD.MARKET_BY_KEY[String(req.query.market || 'EURUSD').toUpperCase()];
+    if (!market) return res.status(400).json({ ok: false, error: `market must be one of ${DD.MARKETS.map(m => m.key).join(', ')}` });
+    const date = String(req.query.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
+    if (date >= _dpLondonDate(Date.now())) return res.status(400).json({ ok: false, error: 'a day can only be replayed once it has finished' });
+
+    const { series, errors } = await _ddAllSeries([market.fred]);
+    const cal = _ddReleases(date);
+    const { bars, why } = await _ddBars(market, date);
+    const day = DD.buildDay({ date, market, series, marketRows: series[market.fred] ?? [], releases: cal.rows, bars, now: Date.now() });
+    res.json({ ok: true, ...day,
+      markets: DD.MARKETS.map(m => ({ key: m.key, label: m.label, kind: m.kind })),
+      calendar: { source: cal.source, shown: cal.rows.length, droppedStandard: cal.dropped, error: cal.error ?? null },
+      sources: { drivers: 'FRED daily series, keyless fredgraph, through js/core/fred.js', price: bars ? 'OANDA M15 through js/core/oanda.js' : (series[market.fred] ? 'FRED daily close (no intraday path)' : null),
+        releases: cal.source, pulls: errors },
+      intradayWhy: bars ? null : why });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+// GET /api/core/desk-day/notable?from=&to=&limit= — the days where a driver made its biggest move against its own 60-day scale.
+app.get('/api/core/desk-day/notable', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const DD = await import('./js/core/deskDay.js');
+    const { series, errors } = await _ddAllSeries();
+    const to = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.to)) ? String(req.query.to) : _dpLondonDate(Date.now() - 86400_000);
+    const from = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.from)) ? String(req.query.from)
+      : new Date(Date.parse(to) - 730 * 86400_000).toISOString().slice(0, 10);
+    const limit = Math.min(60, Math.max(5, +req.query.limit || 24));
+    res.json({ ok: true, from, to, days: DD.notableDays(series, { from, to, limit }), pulls: errors,
+      markets: DD.MARKETS.map(m => ({ key: m.key, label: m.label, kind: m.kind })),
+      note: 'Ranked by how unusual the biggest driver move was against its own previous 60 days. Nothing here says what price did.' });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+// ── BELIEVE IT OR BIN IT (js/core/evidenceGame.js, layer 6: a view and a track record over the Evidence Book) ───────────────
+// evidence-game.html deals cards from the book (js/deskEvidence.js) and the player calls the verdict before seeing the result.
+// THE VERDICT NEVER LEAVES THE SERVER BEFORE THE CALL. GET sends redacted cards only (evidenceGame.card(), whose redaction is
+// guarded over all 990 entries by js/core/evidenceGame.test.mjs); POST /call is the only thing that reveals one. Without that
+// split the answer sits in the page source and the drill teaches nothing. Only settled verdicts are dealt (shownVerdict), so a
+// call is never scored against a verdict the code audit reopened.
+const _EG_KV = 'evidence_game_v1', _EG_MAX_CALLS = 2000;
+let _egDeckCache = null;
+async function _egDeck() {
+  if (!_egDeckCache) {
+    const [{ DESK_EVIDENCE }, EG] = await Promise.all([import('./js/deskEvidence.js'), import('./js/core/evidenceGame.js')]);
+    const cards = EG.deck(DESK_EVIDENCE);
+    _egDeckCache = { EG, cards, byId: new Map(cards.map(c => [c.id, c])), banked: DESK_EVIDENCE.length, base: EG.baseRates(cards) };
+  }
+  return _egDeckCache;
+}
+async function _egRead() {
+  let s = null;
+  try { const raw = await kv.getStrict(_EG_KV); s = raw ? JSON.parse(raw) : null; } catch { s = null; }
+  return { v: 1, calls: [], ...(s && typeof s === 'object' && !Array.isArray(s) ? s : {}) };
+}
+const _egWrite = s => kv.put(_EG_KV, JSON.stringify({ ...s, calls: (s.calls ?? []).slice(-_EG_MAX_CALLS) }));
+async function _egRecord(st, EG, base) { return EG.tally(st.calls ?? [], { base }); }
+
+// GET /api/core/evidence-game?mode=daily|free&domain=volatility — a hand of redacted cards, the benchmark, and the player's record.
+app.get('/api/core/evidence-game', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const { EG, cards, banked, base } = await _egDeck();
+    const st = await _egRead();
+    const seen = (st.calls ?? []).map(c => c.id);
+    const mode = req.query.mode === 'free' ? 'free' : 'daily';
+    const domain = EG.DOMAINS.includes(String(req.query.domain)) ? String(req.query.domain) : null;
+    // the daily hand is seeded on the London date, so every player gets the same questions on the same day (as the Practice Lab does);
+    // free play is seeded on the clock so a new hand follows the last one.
+    const seed = mode === 'daily' ? `daily:${_dpLondonDate(Date.now())}` : `free:${Date.now()}`;
+    const hand = EG.deal(cards, { seed, size: mode === 'daily' ? 8 : 12, domain, seen: mode === 'daily' ? seen : [] });
+    res.json({ ok: true, mode, date: _dpLondonDate(Date.now()),
+      deck: { banked, playable: cards.length },
+      benchmark: base, cards: hand.map(EG.card), record: await _egRecord(st, EG, base) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+// POST /api/core/evidence-game/call { id, pick, confidence } — the reveal. The only route that states a verdict.
+app.post('/api/core/evidence-game/call', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const { EG, byId, base } = await _egDeck();
+    const { id, pick, confidence } = req.body ?? {};
+    const entry = byId.get(String(id ?? ''));
+    if (!entry) return res.status(404).json({ ok: false, error: 'not a card in the playable deck' });
+    if (!EG.VERDICT_IDS.includes(String(pick))) return res.status(400).json({ ok: false, error: 'pick must be one of the four verdicts' });
+    const score = EG.scoreCall({ verdict: entry.verdict, pick: String(pick), confidence });
+    const st = await _egRead();
+    st.calls = [...(st.calls ?? []), { id: entry.id, domain: entry.domain ?? 'misc', verdict: entry.verdict, pick: String(pick), confidence: score.confidence, at: new Date().toISOString() }];
+    await _egWrite(st);
+    res.json({ ok: true, reveal: EG.reveal(entry), score: { ...score, pick: String(pick) }, record: await _egRecord(st, EG, base) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+// POST /api/core/evidence-game/reset — clear the record (the deck is untouched).
+app.post('/api/core/evidence-game/reset', async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try { await _egWrite({ v: 1, calls: [] }); res.json({ ok: true }); }
+  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
 // the one door to the central banks' own pages (js/core/cbDocs.js, layer 0): every statement / minutes / speech / RSS pull since this restart, by bank
 // and status (host and path only). GET /api/core/cb-doc-pulls.
 // the one read door to the stores the core holds (js/core/stores.js, 2026-12-06): the stored text of a held key, verbatim, in the same
