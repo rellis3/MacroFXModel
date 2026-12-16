@@ -501,6 +501,18 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     exits non-zero but wrote its stores after it started warns (the OI download's own compare). JOBS maps each job to the stores it feeds.
   - First live read 14:07: 23 jobs, 4 data jobs failing (the three IBKR central-bank / basis / skew / chain runs, OI), IB Gateway not
     listening, CB 0630 and the R2 backup missed their Saturday runs.
+- **2026-12-16 (later):** **The Morning, Replayed** (`js/core/morningReplay.js`, `morning-replay.html`, `GET /api/core/morning-replay` + `/days`).
+  The desk already runs a documented process every morning and saves all of it — `desk_run_<date>` keeps each of the eleven analysts' typed reports
+  AND what each was handed, both sides of every debate with their openings and their rebuttals, the red team's numbered challenges, the Head's answer
+  to each, and the book; kept for good, one key a day. What was missing was the playback, not the recording. This walks one stored morning scene by
+  scene. A shared module and global core routes, not a dataset: it quotes a stored run and re-runs nothing. Decisions worth keeping: (1) the walk is
+  in the desk's own documented top-down order (global → currency → asset, evidence clerk first), and `ORDER_NOTE` tells the reader that the order is
+  the page's choice, because the eleven actually run in parallel and are stored alphabetically; (2) every analyst scene carries that analyst's record
+  from `js/analystScorecard.js`, including the CONVICTION SLOPE — on 2026-12-15 most analysts read "no clear edge" and several had negative slopes,
+  meaning their confident calls come off less often than their hedged ones, which is the most useful thing on the page; (3) `NOT_PROVEN` is carried in
+  the payload and printed on the page, because a smooth walk to a published book would otherwise teach the process as if the process were proven, and
+  `plans/DESK_BIAS_PROCESS_SPEC.md` records that every direction test behind it came back near the base rate; (4) a no-hindsight guard in the test
+  stops any scene carrying a field from after the run. 34 stored mornings on production as of 2026-12-16 (2026-11-03 → 2026-12-16), one per weekday.
 - **2026-12-16:** **Believe It or Bin It** (`js/core/evidenceGame.js`, `evidence-game.html`, `GET /api/core/evidence-game` + `POST /call` + `POST /reset`).
   The Evidence Book played as a judgement drill: the claim as pre-registered, its sample and its bar, and the player calls the verdict before the result is shown.
   A shared module and a global core route, not a dataset: it is a view over the banked book (`js/deskEvidence.js`) with no new maths, no new data and no quality
