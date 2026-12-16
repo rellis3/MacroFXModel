@@ -12,7 +12,6 @@ const OI1 = 'education/bank-verbatim/Lesson-01-Foundations-Of-Open-Interest/PAGE
 const OI4 = 'education/bank-verbatim/Lesson-04-The-Open-Interest-Matrix/PAGE_TEXT.md';
 const OI5 = 'education/bank-verbatim/Lesson-05-Gamma-Dealer-Dynamics/PAGE_TEXT.md';
 const OI6 = 'education/bank-verbatim/Lesson-06-Trading-Frameworks/PAGE_TEXT.md';
-const OIN = 'education/open-interest-course-notes.md';
 const MDN = 'education/macro-deep-dives-notes.md';
 const VP = 'education/bank-verbatim/Why-Volatility-Is-Predictable/PAGE_TEXT.md';
 const DV = 'education/bank-verbatim/Daily-Volatility-Forecasting/PAGE_TEXT.md';
@@ -388,8 +387,8 @@ export const QUESTIONS = [
     question: `Price rises while open interest falls. Which positions are mostly closing, and does the course call that a healthy or a weak rally?`,
     clue: `Clue: Closing shorts means buying them back.`,
     answer: `Short positions are being covered. The course calls it a weak rally, because no new longs are being added.`,
-    why: `The same price move can mean opposite things depending on what open interest does.`,
-    source: OIN, quote: `Rising price + falling OI = short covering (weak rally).`,
+    why: `The same price move can mean opposite things depending on what open interest does. The 2026-12 edition gives this as the usual reading, to be counted on your own market, not as a rule.`,
+    source: OI1, quote: `Rising price with falling OI: positions are being closed, often shorts buying back (read as a weak rally).`,
   },
   {
     id: 'oi-call-wall', topic: 'open-interest', level: 1,
