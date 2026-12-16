@@ -1,0 +1,135 @@
+{
+ "meta": {
+  "seed": 20261216,
+  "cost_bp": 0.68,
+  "crosses": 1055,
+  "draws": 200
+ },
+ "P1_direction_at_fixed_horizons": {
+  "h5": {
+   "gross_bp": 0.479,
+   "ci95": [
+    -0.499,
+    1.566
+   ],
+   "hit_rate": 0.5137,
+   "shuffled_mean": -0.12,
+   "shuffled_sd": 0.576,
+   "real_pctile_vs_shuffled": 90.0
+  },
+  "h10": {
+   "gross_bp": 0.217,
+   "ci95": [
+    -1.28,
+    1.684
+   ],
+   "hit_rate": 0.4976,
+   "shuffled_mean": -0.189,
+   "shuffled_sd": 0.386,
+   "real_pctile_vs_shuffled": 80.0
+  },
+  "h20": {
+   "gross_bp": 1.002,
+   "ci95": [
+    -0.583,
+    2.793
+   ],
+   "hit_rate": 0.5185,
+   "shuffled_mean": -0.199,
+   "shuffled_sd": 0.453,
+   "real_pctile_vs_shuffled": 100.0
+  },
+  "h40": {
+   "gross_bp": 0.243,
+   "ci95": [
+    -1.819,
+    2.625
+   ],
+   "hit_rate": 0.5052,
+   "shuffled_mean": -0.143,
+   "shuffled_sd": 0.429,
+   "real_pctile_vs_shuffled": 70.0
+  },
+  "to_close": {
+   "gross_bp": -0.795,
+   "ci95": [
+    -3.236,
+    2.446
+   ],
+   "hit_rate": 0.4948,
+   "shuffled_mean": -0.095,
+   "shuffled_sd": 0.37,
+   "real_pctile_vs_shuffled": 0.0
+  }
+ },
+ "P2_exit_vs_time_exits": {
+  "rule: close back through EMA9": {
+   "net_bp": -0.856,
+   "ci95": [
+    -2.148,
+    0.576
+   ],
+   "win_rate": 0.3318
+  },
+  "fixed 5 bars": {
+   "net_bp": -0.201,
+   "ci95": [
+    -1.179,
+    0.886
+   ],
+   "win_rate": 0.49
+  },
+  "fixed 10 bars": {
+   "net_bp": -0.463,
+   "ci95": [
+    -1.96,
+    1.004
+   ],
+   "win_rate": 0.4815
+  },
+  "fixed 20 bars": {
+   "net_bp": 0.322,
+   "ci95": [
+    -1.263,
+    2.113
+   ],
+   "win_rate": 0.5005
+  },
+  "fixed 40 bars": {
+   "net_bp": -0.437,
+   "ci95": [
+    -2.499,
+    1.945
+   ],
+   "win_rate": 0.4938
+  },
+  "hold to 16:00": {
+   "net_bp": -1.475,
+   "ci95": [
+    -3.916,
+    1.766
+   ],
+   "win_rate": 0.4796
+  }
+ },
+ "P2_hold_bars": {
+  "mean": 6.86,
+  "median": 5.0,
+  "p90": 15.0
+ },
+ "P3_cost_and_concentration": {
+  "gross_bp": -0.176,
+  "cost_bp": 0.68,
+  "net_bp": -0.856,
+  "net_without_top1pct": -1.894,
+  "ci95_without_top1pct": [
+   -2.926,
+   -0.778
+  ],
+  "top1pct_trades": 11,
+  "top1pct_share_of_gross": 5.84,
+  "win_rate": 0.3318,
+  "median_net_bp": -3.924,
+  "mean_abs_bp": 10.54
+ }
+}

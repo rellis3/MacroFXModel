@@ -1,0 +1,139 @@
+"""EMA9 x session-VWAP cross on 3-minute RTH bars (study ema9-vwap-cross-3m).
+
+Rule as described in the clip (YouTube/Vela, owner 2026-12-16):
+  - 3-minute chart, regular trading hours only (09:30-16:00 America/New_York)
+  - EMA9 of close; VWAP anchored at the session open, source OHLC4
+  - EMA9 closes above VWAP -> long ("calls"); closes below -> short ("puts")
+  - exit when a candle closes back through the EMA9 against the position
+  - flat at the cash close
+
+Bars: built here from OANDA M1 mid OHLC. A 3-minute bar's high/low is the max/min
+of its three M1 highs/lows (owner's rule 2026-12-13: say where highs and lows come
+from). No volume column exists in the cloud M1 cache, so VWAP is unweighted OHLC4
+by default (`vwap_mode='twap'`); `vwap_mode='range'` weights each bar by its range
+as a volume proxy.
+
+No lookahead: a cross is known only at the close of bar t. The headline fill is the
+OPEN of bar t+1 ('honest'); 'optimistic' fills at bar t's close, which is what a
+chart replay shows.
+"""
+import numpy as np
+import pandas as pd
+from zoneinfo import ZoneInfo
+
+NY = ZoneInfo("America/New_York")
+CACHE = "analysis/output/oi-wall-building-forward/_cache/m1_{}.parquet"
+INSTRUMENTS = {"NQ": "NAS100_USD", "SPX500": "SPX500_USD", "DOW": "US30_USD", "RUT": "US2000_USD"}
+RTH_START, RTH_END = 9 * 60 + 30, 16 * 60          # minutes past NY midnight
+BARS_PER_SESSION = (RTH_END - RTH_START) // 3      # 130
+
+
+def load_m1(key: str) -> pd.DataFrame:
+    df = pd.read_parquet(CACHE.format(key))
+    df.index = pd.to_datetime(df.index).tz_localize("UTC")
+    return df.sort_index()
+
+
+def rth_3m_bars(df: pd.DataFrame, min_bars: int = BARS_PER_SESSION) -> pd.DataFrame:
+    """3-minute RTH bars, stamped by bar start (NY), only from complete sessions."""
+    ny = df.index.tz_convert(NY)
+    mins = ny.hour * 60 + ny.minute
+    keep = (mins >= RTH_START) & (mins < RTH_END) & (ny.dayofweek < 5)
+    d = df.loc[keep].copy()
+    ny = ny[keep]
+    d["session"] = pd.Index(ny.date)
+    d["slot"] = ((ny.hour * 60 + ny.minute) - RTH_START) // 3
+    g = d.groupby(["session", "slot"])
+    bars = pd.DataFrame({
+        "open": g["open"].first(),
+        "high": g["high"].max(),
+        "low": g["low"].min(),
+        "close": g["close"].last(),
+        "n_m1": g["close"].size(),
+    }).reset_index()
+    full = bars.groupby("session")["slot"].size()
+    good = set(full[full >= min_bars].index)
+    bars = bars[bars["session"].isin(good)].sort_values(["session", "slot"]).reset_index(drop=True)
+    return bars
+
+
+def add_indicators(bars: pd.DataFrame, vwap_mode: str = "twap", ema_reset: bool = True,
+                   ema_len: int = 9) -> pd.DataFrame:
+    """EMA9 of close and session-anchored VWAP of OHLC4, per session."""
+    out = []
+    alpha = 2.0 / (ema_len + 1)
+    carry = None
+    for sess, d in bars.groupby("session", sort=True):
+        d = d.sort_values("slot").copy()
+        ohlc4 = (d["open"] + d["high"] + d["low"] + d["close"]) / 4.0
+        if vwap_mode == "twap":
+            w = np.ones(len(d))
+        elif vwap_mode == "range":
+            w = (d["high"] - d["low"]).to_numpy()
+            w = np.where(w > 0, w, np.nanmedian(w[w > 0]) if (w > 0).any() else 1.0)
+        else:
+            raise ValueError(vwap_mode)
+        d["vwap"] = np.cumsum(ohlc4.to_numpy() * w) / np.cumsum(w)
+        c = d["close"].to_numpy()
+        e = np.empty(len(c))
+        seed = c[0] if (ema_reset or carry is None) else carry + alpha * (c[0] - carry)
+        e[0] = seed
+        for i in range(1, len(c)):
+            e[i] = e[i - 1] + alpha * (c[i] - e[i - 1])
+        carry = e[-1]
+        d["ema"] = e
+        out.append(d)
+    return pd.concat(out, ignore_index=True)
+
+
+def session_trades(d: pd.DataFrame, fill: str = "honest", exit_rule: str = "close",
+                   warmup: int = 9, cost_bp_rt: float = 0.68) -> list:
+    """Trades for one session. d must hold open/high/low/close/ema/vwap sorted by slot."""
+    o = d["open"].to_numpy(); h = d["high"].to_numpy(); l = d["low"].to_numpy()
+    c = d["close"].to_numpy(); e = d["ema"].to_numpy(); v = d["vwap"].to_numpy()
+    n = len(c)
+    diff = np.sign(e - v)
+    pos, entry_px, entry_i, trades = 0, np.nan, -1, []
+
+    def close_at(i, px, reason):
+        nonlocal pos, entry_px, entry_i
+        gross = pos * np.log(px / entry_px) * 1e4
+        trades.append(dict(session=d["session"].iloc[0], side=pos, entry_slot=int(entry_i),
+                           exit_slot=int(i), entry_px=float(entry_px), exit_px=float(px),
+                           bars_held=int(i - entry_i), gross_bp=float(gross),
+                           net_bp=float(gross - cost_bp_rt), reason=reason))
+        pos, entry_px, entry_i = 0, np.nan, -1
+
+    for t in range(1, n):
+        last = t == n - 1
+        # --- exits decided on the close of bar t, filled per `fill` ---
+        if pos != 0 and not last:
+            hit = False
+            if exit_rule == "close":
+                hit = (pos == 1 and c[t] < e[t]) or (pos == -1 and c[t] > e[t])
+                px = c[t] if fill == "optimistic" else o[t + 1]
+            else:  # 'wick': intrabar touch of the EMA against the position
+                hit = (pos == 1 and l[t] <= e[t]) or (pos == -1 and h[t] >= e[t])
+                px = e[t]
+            if hit:
+                close_at(t, px, "ema_" + exit_rule)
+        # --- entries: cross confirmed at the close of bar t ---
+        if (not last) and t >= warmup and diff[t] != 0 and diff[t] != diff[t - 1]:
+            side = int(diff[t])
+            if pos == side:
+                pass
+            else:
+                if pos != 0:
+                    close_at(t, c[t] if fill == "optimistic" else o[t + 1], "flip")
+                px = c[t] if fill == "optimistic" else o[t + 1]
+                pos, entry_px, entry_i = side, px, t
+        if last and pos != 0:
+            close_at(t, c[t], "session_close")
+    return trades
+
+
+def run(bars: pd.DataFrame, **kw) -> pd.DataFrame:
+    rows = []
+    for _, d in bars.groupby("session", sort=True):
+        rows += session_trades(d.sort_values("slot").reset_index(drop=True), **kw)
+    return pd.DataFrame(rows)

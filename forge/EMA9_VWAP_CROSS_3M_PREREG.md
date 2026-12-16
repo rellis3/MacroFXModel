@@ -168,6 +168,17 @@ pre-2026-08-21 M1 from the laptop clone, not a validated label.
 - **Underpowered** → say which number was not excluded, and that the honest route is more history (pre-2026-08-21 M1
   on the laptop, where ten years exist) rather than more variants here.
 
+## Amendments
+
+**A1 — 2026-12-16, POST-HOC (results seen), demotion only.** §5 said a pooled CI top below the MDE (+2.24 bp/trade)
+makes the cell `NULL`, while §4c's pass bar is "net > 0, CI above 0". Those two are not the same bar, and the
+protocol settles it the strict way: a cell whose interval still contains its own pass bar is **UNDERPOWERED, never
+null** (`research-protocol`, "Four verdict words"; `scripts/research_qa.mjs` fires the same outcome mechanically).
+The banked word is therefore **UNDERPOWERED**, not NULL. What the run does rule out is stated with it: the CI top is
++0.58 bp/trade, so every edge at or above +0.58 bp per trade is excluded, which is the whole of the size the source
+claim would need. The §5 clause is withdrawn as a verdict rule and kept only as the ruled-out region. This amendment
+demotes the verdict; it promotes nothing.
+
 ---
 
 ## RESULTS — run 2026-12-16
