@@ -333,8 +333,10 @@ function cpList(){
 }
 
 async function score(){
+  const mk = MK;
   try {
     const S = await (await fetch(API + '?summary=1', {cache:'no-store'})).json();
+    if (mk !== MK) return;
     const m = S.markets?.[MK] ?? {}, a = S.all ?? {};
     const line = (x, lab) => x.n ? `<tr><td>${lab}</td><td>${x.n}${x.ready ? '' : ' <span class="mut">/500</span>'}</td><td>${x.meanOddsPct}%</td><td>${x.bigPct}%</td><td class="${x.liftPct > 0 ? 'up' : 'dn'}">${x.liftPct > 0 ? '+' : ''}${x.liftPct}%</td><td>${x.nearerPct}%</td></tr>` : `<tr><td>${lab}</td><td colspan="5" class="mut">no scored touches yet (${x.late ?? 0} late, ${x.pending ?? 0} waiting)</td></tr>`;
     $('score').innerHTML = `<h2>Scorecard &middot; forward from ${S.from ?? '–'}</h2>
@@ -347,19 +349,31 @@ async function score(){
   } catch(e){ $('score').innerHTML = '<h2>Scorecard</h2><div class="err">' + e.message + '</div>'; }
 }
 
+let LOADN = 0, FRESH = true;
+const SEL0 = $('sel').innerHTML;
 async function load(keepView){
+  if (!keepView) FRESH = true;                    // stays set until this market has loaded, even if the minute refresh steps in
+  const n = ++LOADN, mk = MK;                     // a slower answer for a market or day already left is dropped
+  if (FRESH) $('stamp').textContent = `${mk} · loading…`;
   const today = !DAY || DAY === LDATE.format(new Date());
   try {
     const r = await fetch(`${API}?bars=${MK}${DAY ? '&date=' + DAY : ''}`, {cache:'no-store'});
-    const j = await r.json(); if (!j.ok) throw new Error(j.error || 'no data');
-    const range = keepView ? chart.timeScale().getVisibleRange() : null;
+    const j = await r.json(); if (n !== LOADN) return; if (!j.ok) throw new Error(j.error || 'no data');
+    const range = !FRESH ? chart.timeScale().getVisibleRange() : null;
     j.rows = [...j.rows, ...(j.ret || [])];      // return touches (book section 53) share the chart and the list, not the scorecard
     D = j; $('day').value = j.session;
     if (SEL) SEL = D.rows.find(x => keyOf(x) === keyOf(SEL)) || null;
+    // a new market or day: rescale the price axis (dragging it switches auto-scale off and the old market's prices would stay)
+    if (FRESH) { chart.priceScale('right').applyOptions({autoScale:true}); if (!SEL) $('sel').innerHTML = SEL0; }
+    FRESH = false;
     draw(); list(); cpList(); strip(); if (SEL) select(SEL);
     if (range) chart.timeScale().setVisibleRange(range); else chart.timeScale().fitContent();
     $('stamp').textContent = `${MK} · ${j.session} · ${j.bars.length} minutes · ${j.live ? 'live, refreshes every minute' : !DAY ? 'market closed: latest stored session' : 'stored session'}`;
-  } catch(e){ $('stamp').innerHTML = '<span class="err">' + e.message + '</span>'; }
+  } catch(e){
+    if (n !== LOADN) return;
+    if (FRESH) { D = null; SEL = null; draw(); cs.setMarkers([]); heat([]); for (const x of ['list', 'cpList', 'strip', 'listNote']) $(x).textContent = ''; $('sel').innerHTML = SEL0; }   // never leave the last market's chart under this one's name
+    $('stamp').innerHTML = '<span class="err">' + mk + ': ' + e.message + '</span>';
+  }
   score();
 }
 
