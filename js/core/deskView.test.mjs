@@ -183,4 +183,51 @@ if (problems.length) {
   for (const p of problems) console.error(`  ✗ ${p}`);
   process.exit(1);
 }
-console.log('desk view: ok (a figure is highlighted only where it is really in the feed the analyst cited; prose matches are marked as prose)');
+
+// ── a figure traced into a LIST keeps the other records in that list ─────────
+// (2026-12-16: `flags[2].value` used to rebuild as an object keyed "2", which panels() drew nothing from — a blank
+//  monitor in the sim, which reads as missing data when the figure was actually found.)
+{
+  const feed = { asOf: '2026-12-15', flags: [
+    { name: 'breadth', state: 'quiet', value: 2 },
+    { name: 'vol', state: 'quiet', value: 11 },
+    { name: 'credit', state: 'active', value: 25 },
+    { name: 'funding', state: 'quiet', value: 4 },
+  ] };
+  const point = { claim: 'Credit is the one active stress flag: HY OAS +25bp over 5 daily prints.', evidence: 'risk-flags' };
+  const sc = V.scene({ point, feeds: { 'risk-flags': feed } });
+  const f = sc.feeds[0];
+  assert.equal(f.located, true, 'the +25 is in the feed');
+  assert.ok(f.panels.length >= 1, 'and it now draws something');
+  const rows = f.panels.find(p => p.kind === 'rows');
+  assert.ok(rows, 'a record in a list becomes a rows panel');
+  assert.equal(rows.items.length, 4, 'all four flags, so the quoted one has company');
+  const hot = rows.items.flatMap(r => r.cells).filter(c => c.hot);
+  assert.equal(hot.length, 1);
+  assert.equal(hot[0].v, 25, 'and only the quoted cell is marked');
+}
+
+// a list that really is a series still draws as one
+{
+  const feed = { hist: [{ d: '2026-12-10', v: 3.1 }, { d: '2026-12-11', v: 3.3 }, { d: '2026-12-12', v: 3.6 }, { d: '2026-12-13', v: 3.8 }] };
+  const sc = V.scene({ point: { claim: 'HY OAS reached 3.8%.', evidence: 'credit-board' }, feeds: { 'credit-board': feed } });
+  assert.ok(sc.feeds[0].panels.some(p => p.kind === 'series'), 'dated records are still a line');
+}
+
+// ── a figure written into the feed's own prose gets its own panel ────────────
+// (2026-12-16: eleven of the world act's thirty-nine live screens came up blank because the figure was in a
+//  sentence, not a field — the trace found it, nothing drew it.)
+{
+  const feed = { items: [{ title: 'Oracle beats: EPS 2.04 against 1.9322 expected (+5.58%)' }, { title: 'Canada November CPI 2.4% y/y vs 2.6% expected' }] };
+  const sc = V.scene({ point: { claim: 'Overnight: Canada CPI printed 2.4% against 2.6% expected.', evidence: 'desk-news' }, feeds: { 'desk-news': feed } });
+  const f = sc.feeds[0];
+  assert.equal(f.located, false, 'not a field anywhere');
+  const q = f.panels.find(p => p.kind === 'quotes');
+  assert.ok(q, 'but the sentence it is in is drawn');
+  assert.equal(q.items[0].path, 'items[1].title');
+  assert.ok(q.items[0].text.includes('2.4%'));
+  assert.equal(q.items[0].token, '2.4');
+  assert.equal(f.panels[0].kind, 'quotes', 'and it leads the screen');
+}
+
+console.log('desk view: ok (a figure is highlighted only where it is really in the feed the analyst cited; prose matches are marked as prose and drawn as the sentence they sit in; a record in a list keeps the list; only dated records draw as a line)');

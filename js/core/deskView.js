@@ -138,6 +138,20 @@ export function focus(data, paths) {
     // the siblings-of-the-parent case: a grandparent whose children share this parent's shape
     const gp = parentPath.length ? at(data, parentPath.slice(0, -1)) : null;
     const parentKey = parentPath[parentPath.length - 1];
+
+    // THE RECORD-IN-A-LIST CASE (2026-12-16). `flags[2].value` used to land here with an ARRAY grandparent, which `isObj`
+    // rejects, so no siblings were kept and the branch was rebuilt as an object keyed "2" — a shape `panels()` draws
+    // nothing from. On the page that was a blank panel; in the 3D sim it is a monitor that comes up empty, which reads as
+    // missing data when the figure was found. A record inside a list is read against the OTHER records in that list, so
+    // the list is kept whole (capped) under its own key and becomes a rows panel with the quoted cell marked.
+    if (Array.isArray(gp) && isObj(parent) && /^\d+$/.test(String(parentKey))) {
+      let cur = out;
+      const upto = parentPath.slice(0, -1);
+      for (const kk of upto.slice(0, -1)) cur = (cur[kk] ??= {});
+      const listKey = upto[upto.length - 1];
+      if (listKey != null && !(listKey in cur)) cur[listKey] = gp.slice(0, MAX_ARRAY).map(r => (isObj(r) ? Object.fromEntries(Object.entries(r).map(([k2, v2]) => [k2, compact(v2)])) : compact(r)));
+      continue;
+    }
     const kin = isObj(gp) && isObj(parent)
       ? Object.entries(gp).filter(([k, v]) => k !== parentKey && isObj(v) && Object.keys(v).some(kk => kk in parent))
       : [];
@@ -195,8 +209,12 @@ export function panels(tree, hot = new Set(), base = '', depth = 0) {
     if (Array.isArray(v)) {
       const nums = v.filter(isNum);
       if (nums.length >= 4 && nums.length === v.length) { out.push({ kind: 'series', title: k, path: p, points: v.slice(-120), hot: v.some(x => hot.has(String(x))) }); continue; }
+      // A LIST OF RECORDS IS NOT ALWAYS A SERIES (2026-12-16). `[{name, state, value} x4]` was drawn as a 4-point line,
+      // which is a chart of nothing: the x axis was the order the flags happen to be listed in. A series needs a
+      // time key (d / date / t / ts / time) or OHLC bars; a record that carries a NAME instead is a row.
       const pts = v.filter(x => isObj(x) && (isNum(x.v) || isNum(x.value) || isNum(x.close)));
-      if (pts.length >= 4) {
+      const dated = pts.filter(x => x.d != null || x.date != null || x.t != null || x.ts != null || x.time != null || isNum(x.close));
+      if (pts.length >= 4 && dated.length > pts.length / 2) {
         out.push({ kind: 'series', title: k, path: p, hot: false,
           points: pts.slice(-120).map(x => (isNum(x.v) ? x.v : isNum(x.value) ? x.value : x.close)),
           labels: pts.slice(-120).map(x => x.d ?? x.date ?? x.t ?? null) });
@@ -290,11 +308,23 @@ export function scene({ point, feeds = {} } = {}) {
     const located = paths.length > 0;
     const tree = located ? focus(data, paths) : (quotes.length ? {} : shallow(data));
     const all = panels(tree, hot);
-    const hasHot = pn => (pn.items ?? []).some(x => x.hot || (x.cells ?? []).some(c => c.hot)) || pn.hot;
+    // THE FIGURE IS IN THE FEED'S OWN SENTENCE (2026-12-16). Plenty of feeds carry their readings as prose —
+    // "Canada November CPI 2.4% y/y vs 2.6% expected" at items[16].title. `traceClaim` already finds those and marks
+    // them `asText`, but nothing drew them, so eleven of the thirty-nine live screens in the world act came up blank
+    // when the figure was sitting right there in words. A quote is its own panel: the feed's sentence, the field it
+    // is in, and the token inside it that the analyst quoted.
+    if (quotes.length) {
+      const qp = { kind: 'quotes', title: 'in the feed\'s own words', path: '', items: quotes.slice(0, MAX_PANEL_ROWS).map(q => ({ path: q.path, text: q.text, token: q.token })) };
+      // a located FIELD is the better lead: `global-read` quotes five axis scores as fields and one figure in prose,
+      // and the five fields are what the point is about. The sentence goes underneath them, not over them.
+      if (located) all.push(qp); else all.unshift(qp);
+    }
+    const hasHot = pn => pn.kind === 'quotes' || (pn.items ?? []).some(x => x.hot || (x.cells ?? []).some(c => c.hot)) || pn.hot;
     const ordered = [...all].sort((a, b) => (hasHot(b) ? 1 : 0) - (hasHot(a) ? 1 : 0));
     parts.push({ feed: cited, resolved: id, within, missing: false, traced, quotes,
       panels: ordered.slice(0, 3), panelsOf: all.length, located,
-      showing: located ? 'what was quoted, with its neighbours'
+      showing: located && !quotes.length ? 'what was quoted, with its neighbours'
+        : located ? 'what was quoted, with its neighbours — and the feed\'s own words where a figure was written into prose'
         : quotes.length ? 'the feed\'s own words, where the figure was read from'
         : 'the top of the feed: none of the quoted figures are in it' });
   }

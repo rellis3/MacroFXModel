@@ -501,6 +501,34 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     exits non-zero but wrote its stores after it started warns (the OI download's own compare). JOBS maps each job to the stores it feeds.
   - First live read 14:07: 23 jobs, 4 data jobs failing (the three IBKR central-bank / basis / skew / chain runs, OI), IB Gateway not
     listening, CB 0630 and the R2 backup missed their Saturday runs.
+- **2026-12-16 (the room):** **The Morning, Live** (`js/core/morningSim.js`, `morning-sim.html`, `GET /api/core/morning-sim`).
+  The owner turned down the replay three times in one day — prose, then data panels, then panels with highlights — and the third time named what was wrong:
+  "its like reading a book each morning, was thinking it would be like a simulation and i would see charts opening and highlighting, notes being taken of key
+  things found usefuly in 3d". Every version had rendered the data as a DOCUMENT, paced by the reader's scroll. A simulation is paced by a clock, has a place,
+  and leaves a record behind it. So this is the same stored morning in a room: six monitors on a shallow arc (three.js r160, the vendored engine the Jarvis
+  holograms use), the camera moving between them, each feed drawing itself in with the analyst's quoted figure bracketed where it really sits, and the findings
+  printing onto a notes board that fills up as the act runs. One act at a time — `?act=world` is the first, and `know`, `ccy` and `asset` work the same way.
+  - **What is real and what is staged, kept apart on the page.** Every number, panel, claim, feed id and clock reading is out of `desk_run_<date>` and
+    `desk_pack_<date>` through `js/core/deskView.js`; nothing is generated or paraphrased. The ROOM is not: no desk ever recorded a screen layout, a camera
+    path or how long anyone looked at anything, so monitor assignment, visiting order and dwell times are this page's staging. `STAGING` says exactly that and
+    the page prints it in the corner. A sim that let those blur would be worse than the document it replaces.
+  - **A citation is not always a feed.** The analysts' `evidence` field holds three different things: a pack feed (`global-read`), an Evidence Book entry id
+    (`surprise-size-pooled-fx`) and a series or field name read inside another feed (`BAMLH0A3HYC`, `rrp`). The replay page showed all three as a feed missing
+    from the pack, which reads as a hole in the data when two of the three are nothing of the kind. `citationKind` tells them apart; a non-feed cited beside a
+    live feed now rides along on that feed's shot ("also leaning on …") instead of taking a blank screen, which cut the world act's dark cards from 17 of 56
+    reads to 3 — the 3 being beats that rest entirely on banked results, which is itself worth seeing.
+  - **A feed keeps its monitor.** Coming back to `desk-watch` lights the same screen again, because that is how a person works; when all six are busy the one
+    not looked at longest is reused, and the shot records what it replaced.
+  - Three faults in `deskView.js` found by building the room, each of which had been showing a blank panel on the replay page as well:
+    a figure traced into a LIST (`flags[2].value`) rebuilt as an object keyed "2" that nothing could draw, so the list is now kept whole and becomes a rows
+    panel with the quoted cell marked; a list of `{name, state, value}` records drew as a 4-point line whose x axis was the order the flags happen to be listed
+    in, so a series now needs a time key or OHLC bars; and a figure written into a feed's own PROSE ("Canada November CPI 2.4% y/y vs 2.6% expected" at
+    `items[16].title`) was traced but never drawn, which alone accounted for 11 of the world act's 13 blank screens — it is now a `quotes` panel showing the
+    feed's sentence with the quoted token lit inside it.
+  - Checked by standing the page up against the real 2026-12-15 run and screenshotting it headless: 48 shots, 42 live screens, 3 dark, 25 notes, 5.6 minutes
+    of playback for the world act. Two fixes came out of that pass — the draw-in was clamped to frame time, so on a slow renderer a screen stayed half-empty
+    for twenty seconds (it now lands in wall-clock time whatever the frame rate), and stepping while PAUSED left every monitor blank, because the reveal was
+    driven by playback time rather than time since the shot came up.
 - **2026-12-16 (afternoon act):** **The day does not stop at the book.** Two more acts on records the desk already keeps.
   *The afternoon* (`afternoonScenes`) is the intraday rechecks of the morning bias-process call: at each fixed hour and after each tier-1 print,
   every market is read again against the same six layers, and the recheck is stored BESIDE the morning issue, never editing it. One scene per slot,
