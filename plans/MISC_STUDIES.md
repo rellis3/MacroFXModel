@@ -7,6 +7,7 @@ components. Add a row when you claim a misc study; update the verdict and reusab
 
 | ID | Source | Question (short) | Verdict | Reusable components found | Prereg |
 |---|---|---|---|---|---|
+| ema9-vwap-cross-3m | YouTube/Vela clip, "$255k in October, 3-minute EMA9 + VWAP" (owner, 2026-12-16) | US indices: long/short on the EMA9 x session-VWAP cross on 3-min RTH bars, exit when a candle closes back through the EMA9 | claimed 2026-12-16 | — | `forge/EMA9_VWAP_CROSS_3M_PREREG.md` |
 | daily-open-fib-retest | YouTube @Jay-ColezTrades, "My Daily Open Strategy Explained" (owner, 2026-10-27) | Gold: after an impulse off the 18:00 NY open, sell/buy the return to the fib 1, stop 1.2, target 0 (5R), BE at 1R | **NULL** (2026-10-28): bid/ask −0.72R/trade [−0.82, −0.63]; mid gross −0.05R, 14 of 28 shifted opens | gold none; EURUSD and NQ, see below | `forge/DAILY_OPEN_FIB_RETEST_PREREG.md` | `forge/DAILY_OPEN_FIB_RETEST_PREREG.md` |
 | daily-open-fib-tracker | owner, 2026-10-29 | Forward record of the same rule, every night, 20 instruments, bid/ask (`daily-open-fib.html`) | display only (verdict stays NULL) | — | none |
 | value-migration-nq | Fabio Valentini NQ auction method (owner, 2026-11-10) | NQ: value migration (POC/VAH/VAL drift between 15-min boxes) for direction, delta and absorption for confirmation, 1:1 scalps or box-trailing exits | **NULL** as a strategy (0/24, 2026-11-10); POC lean CONTEXT; delta/VA proxy NULL; absorption, combo UNDERPOWERED | NQ POC-migration continuation lean, see below | `forge/VALUE_MIGRATION_NQ_PREREG.md` |
