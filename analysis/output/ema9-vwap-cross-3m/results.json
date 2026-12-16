@@ -399,11 +399,11 @@
  },
  "verdict": "underpowered",
  "id": "ema9-vwap-cross-3m",
- "ranAt": "2026-12-16T00:47:31Z",
+ "ranAt": "2026-12-16T04:03:01Z",
  "seed": 20261216,
  "B": 2000,
  "prereg": "forge/EMA9_VWAP_CROSS_3M_PREREG.md",
- "preregCommit": "42471f49",
+ "preregCommit": "145f18ea",
  "branch": "claude/exciting-ritchie-rgofvf",
  "cells": [
   {

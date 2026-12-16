@@ -29,8 +29,25 @@ BARS_PER_SESSION = (RTH_END - RTH_START) // 3      # 130
 
 
 def load_m1(key: str) -> pd.DataFrame:
+    """The cloud cache used by the first run (OHLC only, 2026-07-26 -> 2026-12-10)."""
     df = pd.read_parquet(CACHE.format(key))
     df.index = pd.to_datetime(df.index).tz_localize("UTC")
+    return df.sort_index()
+
+
+def load_m1_root(pair: str, root: str) -> pd.DataFrame:
+    """A ten-year store, through the canonical loader (`forge.bars.load_m1`): handles the
+    RangeIndex+`time` layout, drops duplicate minutes, and leaves `volume` NaN when the
+    feed has none. `pair`/`root` are forge keys, e.g. ("nq", "portfolioBacktest/cache")."""
+    import sys
+    from pathlib import Path
+    repo = str(Path(__file__).resolve().parents[2])
+    if repo not in sys.path:
+        sys.path.insert(0, repo)
+    from forge.bars import load_m1 as _forge_load_m1
+    df = _forge_load_m1(pair, root)
+    if df.index.tz is None:
+        df.index = df.index.tz_localize("UTC")
     return df.sort_index()
 
 
@@ -44,13 +61,16 @@ def rth_3m_bars(df: pd.DataFrame, min_bars: int = BARS_PER_SESSION) -> pd.DataFr
     d["session"] = pd.Index(ny.date)
     d["slot"] = ((ny.hour * 60 + ny.minute) - RTH_START) // 3
     g = d.groupby(["session", "slot"])
-    bars = pd.DataFrame({
+    cols = {
         "open": g["open"].first(),
         "high": g["high"].max(),
         "low": g["low"].min(),
         "close": g["close"].last(),
         "n_m1": g["close"].size(),
-    }).reset_index()
+    }
+    if "volume" in d.columns:
+        cols["volume"] = g["volume"].sum(min_count=1)
+    bars = pd.DataFrame(cols).reset_index()
     full = bars.groupby("session")["slot"].size()
     good = set(full[full >= min_bars].index)
     bars = bars[bars["session"].isin(good)].sort_values(["session", "slot"]).reset_index(drop=True)
@@ -68,6 +88,13 @@ def add_indicators(bars: pd.DataFrame, vwap_mode: str = "twap", ema_reset: bool 
         ohlc4 = (d["open"] + d["high"] + d["low"] + d["close"]) / 4.0
         if vwap_mode == "twap":
             w = np.ones(len(d))
+        elif vwap_mode == "volume":
+            if "volume" not in d.columns or not np.isfinite(d["volume"].to_numpy(float)).all():
+                raise ValueError("vwap_mode='volume' needs a volume column with no gaps")
+            w = d["volume"].to_numpy(float)
+            if (w <= 0).any():                       # a halted/illiquid 3-minute bar
+                pos = w[w > 0]
+                w = np.where(w > 0, w, np.median(pos) if pos.size else 1.0)
         elif vwap_mode == "range":
             w = (d["high"] - d["low"]).to_numpy()
             w = np.where(w > 0, w, np.nanmedian(w[w > 0]) if (w > 0).any() else 1.0)

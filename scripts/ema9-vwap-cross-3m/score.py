@@ -11,6 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import engine as E          # noqa: E402  (readable reference implementation)
 import core as K            # noqa: E402  (fast numpy twin)
+import study as S           # noqa: E402  (shared scoring, also used by run_oot.py)
 
 SEED = 20261216
 B = 2000
@@ -23,13 +24,7 @@ rng = np.random.default_rng(SEED)
 
 # ---------------------------------------------------------------- data
 def sessions_for(key):
-    bars = E.rth_3m_bars(E.load_m1(key))
-    out = []
-    for d, g in bars.groupby("session", sort=True):
-        g = g.sort_values("slot")
-        out.append(dict(date=pd.Timestamp(d), o=g["open"].to_numpy(float), h=g["high"].to_numpy(float),
-                        l=g["low"].to_numpy(float), c=g["close"].to_numpy(float)))
-    return out
+    return S.sessions_from_bars(E.rth_3m_bars(E.load_m1(key)))
 
 
 DATA = {name: sessions_for(key) for name, key in E.INSTRUMENTS.items()}
@@ -38,69 +33,16 @@ print(f"instruments {list(DATA)}  sessions {len(DATES)}  "
       f"{DATES[0].date()} -> {DATES[-1].date()}", flush=True)
 
 
-def run_rule(fill="honest", exit_rule="close", vwap_mode="twap", ema_reset=True, shuffle=None,
-             anchor=0, perfect=False):
-    """One pass of the rule over every instrument/session. Returns a trade DataFrame."""
-    rows = []
-    for name, sess in DATA.items():
-        carry = None
-        for s in sess:
-            o, h, l, c = s["o"], s["h"], s["l"], s["c"]
-            if shuffle is not None:
-                p = shuffle.permutation(len(c))
-                o, h, l, c = o[p], h[p], l[p], c[p]
-            w = (h - l) if vwap_mode == "range" else None
-            if w is not None:
-                w = np.where(w > 0, w, np.median(w[w > 0]) if (w > 0).any() else 1.0)
-            if anchor:
-                v = np.full(len(c), np.nan)
-                p4 = (o + h + l + c) / 4.0
-                v[anchor:] = np.cumsum(p4[anchor:]) / np.arange(1, len(c) - anchor + 1)
-            else:
-                v = K.vwap_ohlc4(o, h, l, c, w)
-            if ema_reset or carry is None:
-                e = K.ema9(c)
-            else:
-                cc = np.concatenate(([carry], c))
-                e = K.ema9(cc)[1:]
-            carry = e[-1]
-            sides, px0, px1, i0, i1 = K.simulate(o, h, l, c, e, v, fill=fill, exit_rule=exit_rule,
-                                                 warmup=max(9, anchor + 9))
-            if len(sides) == 0:
-                continue
-            g = K.trade_bp(sides, px0, px1)
-            if perfect:
-                g = np.abs(g)
-                sides = np.sign(np.log(px1 / px0))
-            for k in range(len(sides)):
-                rows.append((name, s["date"], float(sides[k]), int(i0[k]), int(i1[k]), float(g[k])))
-    return pd.DataFrame(rows, columns=["inst", "date", "side", "i0", "i1", "gross_bp"])
+def run_rule(**kw):
+    return S.run_rule(DATA, **kw)
 
 
-# ---------------------------------------------------------------- statistics
 def boot_mean(tr, cost=COST_RT, b=B, seed=SEED):
-    """Date-clustered bootstrap of the mean net bp per trade (clusters = session dates)."""
-    net = tr["gross_bp"].to_numpy() - cost
-    dates = tr["date"].to_numpy()
-    uniq, inv = np.unique(dates, return_inverse=True)
-    by = [np.where(inv == i)[0] for i in range(len(uniq))]
-    r = np.random.default_rng(seed)
-    out = np.empty(b)
-    for i in range(b):
-        pick = r.integers(0, len(by), len(by))
-        idx = np.concatenate([by[j] for j in pick])
-        out[i] = net[idx].mean()
-    return float(net.mean()), float(np.percentile(out, 2.5)), float(np.percentile(out, 97.5)), out
+    return S.boot_mean(tr, cost=cost, b=b, seed=seed)
 
 
 def summary(tr, cost=COST_RT, label=""):
-    net = tr["gross_bp"] - cost
-    return dict(label=label, n=int(len(tr)), gross_bp=round(float(tr.gross_bp.mean()), 3),
-                net_bp=round(float(net.mean()), 3), win_rate=round(float((net > 0).mean()), 4),
-                median_bp=round(float(net.median()), 3),
-                net_bp_per_session=round(float(net.sum() / len(DATES) / len(DATA)), 2),
-                breakeven_cost_bp=round(float(tr.gross_bp.mean()), 3),
-                bars_held=round(float((tr.i1 - tr.i0).mean()), 2))
+    return S.summary(tr, len(DATES), len(DATA), cost=cost, label=label)
 
 
 # ---------------------------------------------------------------- base cell
@@ -225,20 +167,7 @@ gate = {
     "6_survives_1.5x_cost": bool(res["variants"]["V5_cost_x1.5"]["net_bp"] > 0),
 }
 mde = 2.24
-gate["mde_bp"] = mde
-gate["ci_top_below_mde"] = bool(g["ci95"][1] < mde)
-gate["ci_top_below_pass_bar_zero"] = bool(g["ci95"][1] < 0)
-gate["ruled_out_at_or_above_bp"] = round(g["ci95"][1], 3)
-gate["passed"] = all(v for k, v in gate.items() if k.startswith(("1_", "2_", "3_", "4_", "5_", "6_")))
-# Verdict by the protocol's rule, not the prereg §5 shortcut (see Amendment A1, 2026-12-16):
-# the registered pass bar is "net > 0", and a cell whose CI still contains that bar is
-# UNDERPOWERED, never null -- even when it rules out every effect large enough to matter.
-if gate["passed"]:
-    verdict = "validated"
-elif gate["ci_top_below_pass_bar_zero"]:
-    verdict = "null"
-else:
-    verdict = "underpowered"
+verdict = S.decide(gate, g["ci95"][1], mde)
 res["gate"] = gate
 res["verdict"] = verdict
 print("GATE", gate, "->", verdict, flush=True)
