@@ -62,6 +62,8 @@ export const ACTS = [
   { id: 'risk', title: 'The risk desk', lede: 'Three voices on the same book: aggressive, conservative, neutral.' },
   { id: 'redteam', title: 'The red team', lede: 'Someone whose only job is to attack the book before it is published.' },
   { id: 'book', title: 'The Head answers, and writes the book', lede: 'Every challenge answered on the record, then the cards.' },
+  { id: 'afternoon', title: 'The afternoon', lede: 'The morning call does not survive the day untouched. At each fixed hour, and after each tier-1 print, every market is read again against the same six layers.' },
+  { id: 'close', title: 'The close', lede: 'What the day did to the book, against what a shuffle of the same cards would have done.' },
 ];
 export const ACT_BY_ID = Object.fromEntries(ACTS.map(a => [a.id, a]));
 
@@ -177,12 +179,132 @@ export function rulingScene(block, act, label) {
     calls: v.calls && typeof v.calls === 'object' ? v.calls : null });
 }
 
+// ── the afternoon: the morning call, rechecked ──────────────────────────────
+// The desk re-reads every market at fixed hours and after each tier-1 print (js/deskBiasProcess.js, the recheck
+// schedule). A recheck is stored BESIDE the morning issue and never edits it, so the whole day is a record of what
+// the desk thought at each hour and why it changed its mind -- or why it did not.
+const STATUS_WORD = {
+  ISSUED: 'issued', STAND_ASIDE: 'stood aside', ACTIVE: 'went active', CONFIRMED: 'confirmed', HOLD: 'held',
+  FLIPPED: 'flipped', CLOSED: 'closed', INVALIDATED: 'invalidated',
+};
+
+/** One market's state at a slot, and the state it came from. */
+export function marketAt(timeline, slotId) {
+  const rows = arr(timeline);
+  const i = rows.findIndex(r => r?.slot === slotId);
+  if (i < 0) return null;
+  return { cur: rows[i], prev: i > 0 ? rows[i - 1] : null };
+}
+
+/**
+ * The afternoon, slot by slot. Each scene is one moment: what every market was read as, which of them changed, and
+ * the reason the desk gave for each change. Counts are computed from the stored rows, never asserted.
+ */
+export function afternoonScenes(rechecks) {
+  if (!rechecks || rechecks.empty || !isPlainObj(rechecks.markets)) return [];
+  const markets = Object.entries(rechecks.markets);
+  const slots = arr(rechecks.schedule).filter(s => s?.id).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  const out = [];
+
+  const first = markets[0]?.[1]?.timeline?.[0];
+  if (first) {
+    const issued = markets.map(([m, v]) => ({ market: m, ...(v?.timeline?.[0] ?? {}) })).filter(r => r.slot === 'morning');
+    out.push(scene({ kind: 'recheck', act: 'afternoon', who: 'morning-call', whoLabel: 'The call the day is measured against',
+      about: 'A separate, deterministic read from the desk run: six fixed layers per market, a rule-made call, and an AI analyst that may accept it or override it in writing. This is the thing the afternoon rechecks.',
+      headline: `${issued.length} markets issued at ${String(first.at ?? '').slice(11, 16)} London.`,
+      rows: issued.map(r => ({ market: r.market, status: r.status ?? null, dir: r.dir ?? null, conviction: r.conviction ?? null, by: r.by ?? null, reason: str(r.reason) })),
+      changed: [] }));
+  }
+
+  for (const s of slots) {
+    const rows = [];
+    for (const [m, v] of markets) {
+      const got = marketAt(v?.timeline, s.id);
+      if (!got) continue;
+      const { cur, prev } = got;
+      const moved = !!prev && (prev.status !== cur.status || prev.dir !== cur.dir || prev.conviction !== cur.conviction);
+      rows.push({ market: m, status: cur.status ?? null, dir: cur.dir ?? null, conviction: cur.conviction ?? null,
+        by: cur.by ?? null, reason: str(cur.reason), moved,
+        from: prev ? { status: prev.status ?? null, dir: prev.dir ?? null, conviction: prev.conviction ?? null } : null,
+        reaction: cur.reaction ?? null });
+    }
+    if (!rows.length) continue;
+    const changed = rows.filter(r => r.moved);
+    const tally = {};
+    for (const r of rows) tally[r.status ?? '—'] = (tally[r.status ?? '—'] ?? 0) + 1;
+    const words = Object.entries(tally).map(([k, n]) => `${n} ${STATUS_WORD[k] ?? String(k).toLowerCase()}`).join(', ');
+    out.push(scene({ kind: 'recheck', act: 'afternoon', who: s.id, whoLabel: slotLabel(s),
+      about: s.kind === 'post-event'
+        ? 'A tier-1 print has landed. Every market whose currencies it touches is read again, with the measured reaction in front of the analyst: a move that does not contradict the call is not a reason to change it.'
+        : s.kind === 'review' ? 'The last read of the day, before the close.'
+        : 'A fixed hour. Nothing has necessarily happened; the layers are read again anyway, because a process that only looks when something happens is not a process.',
+      time: String(s.at ?? '').slice(11, 16), kind2: s.kind ?? null, state: s.state ?? null,
+      headline: `${rows.length} markets read again: ${words}.` + (changed.length ? ` ${changed.length} changed.` : ' Nothing changed.'),
+      rows, changed }));
+  }
+  return out;
+}
+function slotLabel(s) {
+  const t = String(s.at ?? '').slice(11, 16);
+  const base = s.id === 'london-open' ? 'London open' : s.id === 'ny-open' ? 'New York open' : s.id === 'review' ? 'End-of-day review'
+    : /^post-event/.test(s.id) ? 'After the print' : s.id;
+  return `${t} · ${base}`;
+}
+
+// ── the close ───────────────────────────────────────────────────────────────
+/**
+ * What the day did to the book, with the benchmark beside it. `S` is the size-weighted score in u (each market's own
+ * forecast distance), and the placebo is the same cards with their directions shuffled: the number that says whether
+ * the day beat luck. The reflection is the desk's own, written that evening.
+ */
+export function closeScenes(score) {
+  if (!score || !score.score) return [];
+  const s = score.score, r = score.reflection ?? null;
+  const pb = s.placebo ?? null;
+  const beat = isNum(s.S) && isNum(pb?.mean) ? s.S - pb.mean : null;
+  const rows = [
+    { key: 'Size-weighted', value: fix(s.S), note: 'the book as it was actually sized' },
+    { key: 'Unweighted', value: fix(s.unweighted), note: 'every card counted the same' },
+    ...(isNum(pb?.mean) ? [{ key: 'Placebo mean', value: fix(pb.mean), note: 'the same cards with their directions shuffled' }] : []),
+    ...(isNum(pb?.p95) ? [{ key: 'Placebo 95th', value: fix(pb.p95), note: 'a good day for luck' }] : []),
+    ...(isNum(s.drift) ? [{ key: 'Drift side', value: fix(s.drift), note: 'the tested drift, for the same day' }] : []),
+    { key: 'Cards scored', value: `${s.scored ?? '—'} of ${s.live ?? '—'}`, note: 'live cards with a resolvable outcome' },
+  ];
+  const out = [scene({ kind: 'close', act: 'close', who: 'score', whoLabel: 'What the day did',
+    about: 'One day is one draw. The placebo is on the same row so the number is never read alone, and a single day beating it is not evidence of anything.',
+    headline: r?.headline ?? (isNum(s.S) ? `The book finished at ${fix(s.S)} u size-weighted.` : 'The day was scored.'),
+    rows, beat: beat == null ? null : +beat.toFixed(4) })];
+  if (r) {
+    out.push(scene({ kind: 'close', act: 'close', who: 'reflection', whoLabel: 'What the desk made of it',
+      about: 'Written that evening, on the day\'s own numbers. It is a reflection, not a result: nothing here has been tested.',
+      headline: null,
+      lists: [
+        { title: 'What worked', items: arr(r.worked).map(noteOf) },
+        { title: 'What failed', items: arr(r.failed).map(noteOf) },
+        { title: 'Lessons it drew', items: arr(r.lessons).map(noteOf) },
+        { title: 'What it will watch', items: arr(r.watch).map(noteOf) },
+      ].filter(l => l.items.length) }));
+  }
+  return out;
+}
+/** A reflection line is sometimes a sentence and sometimes a row ({ lesson, scope, about, evidence }). Both become one shape. */
+export function noteOf(x) {
+  if (typeof x === 'string') return { text: x, tag: null, evidence: null };
+  if (!x || typeof x !== 'object') return { text: String(x ?? ''), tag: null, evidence: null };
+  const text = str(x.lesson) ?? str(x.text) ?? str(x.note) ?? str(x.headline) ?? '';
+  const tag = [str(x.scope), str(x.about)].filter(Boolean).join(' · ') || null;
+  return { text, tag, evidence: str(x.evidence) };
+}
+const isNum = x => typeof x === 'number' && Number.isFinite(x);
+const isPlainObj = x => x && typeof x === 'object' && !Array.isArray(x);
+const fix = x => (isNum(x) ? (x > 0 ? '+' : '') + x.toFixed(3) : '—');
+
 // ── the whole morning ────────────────────────────────────────────────────────
 /**
  * The run, as an ordered list of scenes. `commits` marks the two places a watcher should call it before the reveal: the global tone, and the
  * Head's rating on one market. Those indices point at the scene that answers them, so the page can gate it.
  */
-export function buildReplay({ run, scorecard = null, now = Date.now() } = {}) {
+export function buildReplay({ run, scorecard = null, rechecks = null, score = null, now = Date.now() } = {}) {
   if (!run || !run.date) throw new Error('no stored run');
   const scenes = [];
   const push = s => { if (s) { s.i = scenes.length; scenes.push(s); } };
@@ -249,6 +371,9 @@ export function buildReplay({ run, scorecard = null, now = Date.now() } = {}) {
       currencies: book.currencies && typeof book.currencies === 'object' ? book.currencies : null,
       exposure: book.exposure ?? null, risks: arr(book.risks).map(String), gaps: arr(book.gaps).map(String) }));
   }
+
+  for (const s of afternoonScenes(rechecks)) push(s);
+  for (const s of closeScenes(score)) push(s);
 
   const acts = ACTS.filter(a => scenes.some(s => s.act === a.id));
   return {

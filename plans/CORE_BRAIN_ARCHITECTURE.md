@@ -501,6 +501,15 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     exits non-zero but wrote its stores after it started warns (the OI download's own compare). JOBS maps each job to the stores it feeds.
   - First live read 14:07: 23 jobs, 4 data jobs failing (the three IBKR central-bank / basis / skew / chain runs, OI), IB Gateway not
     listening, CB 0630 and the R2 backup missed their Saturday runs.
+- **2026-12-16 (afternoon act):** **The day does not stop at the book.** Two more acts on records the desk already keeps.
+  *The afternoon* (`afternoonScenes`) is the intraday rechecks of the morning bias-process call: at each fixed hour and after each tier-1 print,
+  every market is read again against the same six layers, and the recheck is stored BESIDE the morning issue, never editing it. One scene per slot,
+  with every market's state, which of them moved, and the reason the desk gave — on 2026-12-15, 13 markets stood aside at the London open on a
+  pending PPI, then 9 went active BEARISH at 14:00 because "the post-event reaction is negligible and does not contradict the bearish side".
+  *The close* (`closeScenes`) is the day's score with its PLACEBO ON THE SAME TABLE — the same cards with their directions shuffled — plus the
+  drift side, so the number is never read alone, and the page says a single day beating it is not evidence of anything. The desk's own evening
+  reflection (worked / failed / lessons / watch) follows, labelled as a reflection, not a result. Both acts are optional: a morning with no stored
+  rechecks simply ends at the book, and an unscored day has no close.
 - **2026-12-16 (later still):** **The screen behind the claim** (`js/core/deskView.js`, `GET /api/core/morning-replay/beats`).
   Owner, on the first build: "that design feeds too text like ... show me what to look for, highlight the info and a sentence on what is being
   looked at and what was found, then move on ... each stage actually show me what numbers are looked at". The first build walked the morning as the

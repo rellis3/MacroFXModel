@@ -238,6 +238,135 @@ check('the book card carries the reason and the level that would say it is wrong
 });
 
 // ── the frame ────────────────────────────────────────────────────────────────
+// ── the afternoon ────────────────────────────────────────────────────────────
+const RECHECKS = {
+  date: '2026-12-15',
+  schedule: [
+    { id: 'london-open', kind: 'fixed', at: '2026-12-15T08:06:00Z', state: 'done' },
+    { id: 'post-event-1330', kind: 'post-event', at: '2026-12-15T14:02:00Z', state: 'done' },
+    { id: 'review', kind: 'review', at: '2026-12-15T21:00:00Z', state: 'done' },
+  ],
+  markets: {
+    EURUSD: { timeline: [
+      { slot: 'morning', at: '2026-12-15T06:02:00Z', status: 'ISSUED', dir: 'NEUTRAL', conviction: null, by: 'ai-accept', reason: 'tier-1 release pending' },
+      { slot: 'london-open', kind: 'fixed', at: '2026-12-15T08:06:00Z', status: 'STAND_ASIDE', dir: 'NEUTRAL', by: 'rule', reason: 'tier-1 release pending' },
+      { slot: 'post-event-1330', kind: 'post-event', at: '2026-12-15T14:02:00Z', status: 'ACTIVE', dir: 'BEARISH', conviction: 3, by: 'ai-accept', reason: 'reaction is negligible and does not contradict the bearish side' },
+      { slot: 'review', kind: 'review', at: '2026-12-15T21:00:00Z', status: 'HOLD', dir: 'BEARISH', conviction: 3, by: 'ai-accept', reason: 'macro and structure still agree' },
+    ] },
+    GBPUSD: { timeline: [
+      { slot: 'morning', at: '2026-12-15T06:02:00Z', status: 'ISSUED', dir: 'NEUTRAL', by: 'ai-accept', reason: 'no macro side' },
+      { slot: 'london-open', kind: 'fixed', at: '2026-12-15T08:06:00Z', status: 'STAND_ASIDE', dir: 'NEUTRAL', by: 'rule', reason: 'tier-1 release pending' },
+      { slot: 'review', kind: 'review', at: '2026-12-15T21:00:00Z', status: 'STAND_ASIDE', dir: 'NEUTRAL', by: 'rule', reason: 'legs cancel' },
+    ] },
+  },
+};
+
+check('the afternoon is one scene per recheck, in clock order', () => {
+  const a = M.afternoonScenes(RECHECKS);
+  assert.deepEqual(a.map(s => s.who), ['morning-call', 'london-open', 'post-event-1330', 'review']);
+  assert.ok(a.every(s => s.act === 'afternoon' && s.kind === 'recheck'));
+  assert.equal(a[1].whoLabel, '08:06 · London open');
+  assert.equal(a[2].whoLabel, '14:02 · After the print');
+  assert.equal(a[3].whoLabel, '21:00 · End-of-day review');
+});
+
+check('a recheck counts what every market was read as, and names what changed', () => {
+  const a = M.afternoonScenes(RECHECKS);
+  const lon = a.find(s => s.who === 'london-open');
+  assert.equal(lon.rows.length, 2);
+  assert.match(lon.headline, /2 markets read again: 2 stood aside\. 2 changed\./);
+  assert.equal(lon.changed.length, 2, 'both moved off ISSUED');
+  assert.equal(lon.changed[0].from.status, 'ISSUED');
+  assert.equal(lon.changed[0].status, 'STAND_ASIDE');
+
+  const post = a.find(s => s.who === 'post-event-1330');
+  assert.equal(post.rows.length, 1, 'only the market that was rechecked at that slot appears');
+  assert.match(post.headline, /1 markets read again: 1 went active\. 1 changed\./);
+  assert.match(post.about, /A tier-1 print has landed/);
+  assert.equal(post.changed[0].market, 'EURUSD');
+  assert.equal(post.changed[0].dir, 'BEARISH');
+  assert.match(post.changed[0].reason, /does not contradict the bearish side/);
+});
+
+check('a market that did not move is still shown, and not counted as a change', () => {
+  const rev = M.afternoonScenes(RECHECKS).find(s => s.who === 'review');
+  const gbp = rev.rows.find(r => r.market === 'GBPUSD');
+  assert.equal(gbp.moved, false, 'STAND_ASIDE to STAND_ASIDE is not a change');
+  assert.ok(rev.rows.some(r => r.market === 'EURUSD' && r.moved));
+  assert.match(rev.headline, /1 held, 1 stood aside/);
+});
+
+check('the morning issue opens the afternoon as the thing being rechecked', () => {
+  const first = M.afternoonScenes(RECHECKS)[0];
+  assert.equal(first.whoLabel, 'The call the day is measured against');
+  assert.match(first.headline, /2 markets issued at 06:02 London/);
+  assert.deepEqual(first.changed, []);
+  assert.match(first.about, /may accept it or override it in writing/);
+});
+
+check('no rechecks is no afternoon, not an empty act', () => {
+  assert.deepEqual(M.afternoonScenes(null), []);
+  assert.deepEqual(M.afternoonScenes({ empty: true, note: 'none stored' }), []);
+  assert.deepEqual(M.afternoonScenes({ markets: {} }), []);
+});
+
+check('marketAt finds a slot and the state it came from', () => {
+  const tl = RECHECKS.markets.EURUSD.timeline;
+  assert.equal(M.marketAt(tl, 'post-event-1330').cur.status, 'ACTIVE');
+  assert.equal(M.marketAt(tl, 'post-event-1330').prev.status, 'STAND_ASIDE');
+  assert.equal(M.marketAt(tl, 'morning').prev, null);
+  assert.equal(M.marketAt(tl, 'nope'), null);
+});
+
+// ── the close ────────────────────────────────────────────────────────────────
+const SCORE = { score: { date: '2026-12-15', S: 0.7297, unweighted: 0.4842, drift: -0.056, live: 26, scored: 26,
+    placebo: { mean: 0.0824, p95: 0.6809 } },
+  reflection: { headline: 'the book finished ahead of its placebo',
+    worked: ['the risk-off leg carried it'], failed: ['the EUR crosses lost'],
+    lessons: [{ lesson: 'check whether the leg or the pair is the bet', scope: 'currency', about: 'EUR', evidence: 'four EUR cards lost' }],
+    watch: ['whether EUR -1 holds into the ECB'] } };
+
+check('the close puts the benchmark on the same row as the score', () => {
+  const [sc] = M.closeScenes(SCORE);
+  assert.equal(sc.act, 'close');
+  const keys = sc.rows.map(r => r.key);
+  assert.ok(keys.includes('Placebo mean'), 'the shuffle is never off the page');
+  assert.ok(keys.includes('Size-weighted') && keys.includes('Drift side'));
+  assert.equal(sc.rows.find(r => r.key === 'Size-weighted').value, '+0.730');
+  assert.equal(sc.rows.find(r => r.key === 'Placebo mean').value, '+0.082');
+  assert.equal(sc.beat, +(0.7297 - 0.0824).toFixed(4));
+  assert.match(sc.about, /one draw/);
+});
+
+check('the reflection is carried as the desk\'s own, and labelled as untested', () => {
+  const [, r] = M.closeScenes(SCORE);
+  assert.equal(r.who, 'reflection');
+  assert.match(r.about, /a reflection, not a result: nothing here has been tested/);
+  const lessons = r.lists.find(l => l.title === 'Lessons it drew');
+  assert.equal(lessons.items[0].text, 'check whether the leg or the pair is the bet');
+  assert.equal(lessons.items[0].tag, 'currency · EUR', 'a lesson row keeps its scope');
+  assert.equal(lessons.items[0].evidence, 'four EUR cards lost');
+  const watch = r.lists.find(l => l.title === 'What it will watch');
+  assert.equal(watch.items[0].text, 'whether EUR -1 holds into the ECB');
+  assert.equal(watch.items[0].tag, null, 'a plain sentence stays a plain sentence');
+});
+
+check('an unscored day has no close', () => {
+  assert.deepEqual(M.closeScenes(null), []);
+  assert.deepEqual(M.closeScenes({}), []);
+  assert.equal(M.closeScenes({ score: { S: 1 } }).length, 1, 'a score with no reflection is still a close');
+});
+
+check('the whole day runs morning, afternoon, close', () => {
+  const full = M.buildReplay({ run: RUN, rechecks: RECHECKS, score: SCORE });
+  const acts = full.acts.map(a => a.id);
+  assert.equal(acts[acts.length - 2], 'afternoon');
+  assert.equal(acts[acts.length - 1], 'close');
+  assert.ok(full.scenes.length > R.scenes.length, 'the afternoon adds to the morning, it does not replace it');
+  assert.equal(full.scenes[full.scenes.length - 1].who, 'reflection');
+  assert.deepEqual(M.buildReplay({ run: RUN }).acts.map(a => a.id).filter(a => a === 'afternoon'), [], 'a morning with no stored afternoon simply ends at the book');
+});
+
 check('the commit gate sits before the ruling it asks about', () => {
   const g = R.commits.find(c => c.id === 'tone');
   assert.ok(g.after < g.at, 'you are asked before the reveal');
