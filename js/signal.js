@@ -26,7 +26,8 @@ export function fvGapToPips(fvGap, atr, pipSize) {
 
 // ── Equity signal engine (NAS100) ────────────────────────────────────────────
 // Uses macro risk appetite indicators instead of yield spread data.
-// VIX level (0-3) + HY spread (0-2) + TIPS real yield (0-2, -1) + NFCI (0-2) + DXY (0-1) = max 10
+// VIX level (0-3) + HY spread (0-2) + TIPS real yield (0-2, -1) + NFCI (0-2) + broad USD (0-1) = max 10
+// (the broad-USD driver was unreachable from 2015 to 2026-12-17 — see the scale note below)
 
 function runEquitySignalEngine() {
   const vix  = S.fredData?.vix?.value  ?? null;
@@ -77,13 +78,30 @@ function runEquitySignalEngine() {
     reasons.push({ icon: '⚪', label: 'NFCI', val: 'No data', pts: 0 });
   }
 
-  // DXY — weaker USD generally supportive for US equities priced globally
+  // Broad dollar — weaker USD generally supportive for US equities priced globally.
+  //
+  // SCALE FIX 2026-12-17. `fredData.dxy` is FRED's DTWEXBGS, the Federal Reserve's
+  // BROAD trade-weighted dollar index (H.10), NOT the ICE DXY. Different basket,
+  // different base (Jan 2006 = 100), different scale. The old cut points here were
+  // 100 and 105, which are DXY levels: on the broad index the `< 100` branch could
+  // last have fired on 2014-12-01 and `< 105` on 2015-05-18, so for eleven years
+  // this driver was pinned on the bottom branch — a permanent 0 points and a
+  // permanent red flag. That silently capped this engine at 9 of its stated 10
+  // while the LONG/SHORT cuts below are calibrated to 10.
+  //
+  // New cut points are the broad index's own 10-year terciles, measured on the
+  // full FRED series on 2026-12-17 (n = 2,729 daily obs from 2016-01-01, range
+  // 106.5-130.0): 33rd pct 114.8, 67th pct 120.0, rounded to 115 and 120. Fixed
+  // levels on an index are fragile by nature (a percentile is a statement about
+  // its window), so these are a floor, not a model: re-derive them if the broad
+  // index regime shifts. Label says "broad USD" so the reading is not mistaken
+  // for DXY, which trades roughly 20 points lower.
   if (dxy != null) {
-    if (dxy < 100)      { score += 1; reasons.push({ icon: '🟢', label: 'DXY', val: `${dxy.toFixed(1)} — weak USD, equity supportive`, pts: 1 }); }
-    else if (dxy < 105) { score += 0; reasons.push({ icon: '🟡', label: 'DXY', val: `${dxy.toFixed(1)} — neutral USD`, pts: 0 }); }
-    else                { score += 0; reasons.push({ icon: '🔴', label: 'DXY', val: `${dxy.toFixed(1)} — strong USD, equity headwind`, pts: 0 }); }
+    if (dxy < 115)      { score += 1; reasons.push({ icon: '🟢', label: 'Broad USD', val: `${dxy.toFixed(1)} — weak USD (broad index, <115), equity supportive`, pts: 1 }); }
+    else if (dxy < 120) { score += 0; reasons.push({ icon: '🟡', label: 'Broad USD', val: `${dxy.toFixed(1)} — neutral USD (broad index, 115-120)`, pts: 0 }); }
+    else                { score += 0; reasons.push({ icon: '🔴', label: 'Broad USD', val: `${dxy.toFixed(1)} — strong USD (broad index, >120), equity headwind`, pts: 0 }); }
   } else {
-    reasons.push({ icon: '⚪', label: 'DXY', val: 'No data', pts: 0 });
+    reasons.push({ icon: '⚪', label: 'Broad USD', val: 'No data', pts: 0 });
   }
 
   const maxScore = 10;
