@@ -144,6 +144,26 @@ month block (≈ 21 sessions) for daily-or-slower studies". Both series here are
 indices, so a 10-day block would understate the uncertainty, which biases **towards** a false pass. The h = 20 cells
 would also have had a block shorter than their own horizon. No outcome had been computed when this was changed.
 
-## RESULTS — run <YYYY-MM-DD>
+### A2 — 2026-12-17 — POST-HOC (results seen)
+
+Two changes, both of which **demote or describe only**; neither turns a fail into a pass.
+
+1. **The gate was coded two-sided; corrected to signed, as registered.** §4 states H1 as `IC >= +0.03` and H2 as
+   `lift >= +5pp` — both directional. The first implementation tested `abs(stat) >= bar`, which let two
+   **negative** cells through as "passes". The prereg governs, so gates (a) and (b) now require the registered
+   sign. This makes the test **stricter**, and the pass count falls from 2 to 0. The wrong-signed cells are
+   reported as observations, never as passes.
+
+2. **A post-hoc level diagnostic was added**, because the registered persistence control is a CHANGE control,
+   `log(VIX_t / VIX_{t-5})`, which does not hold VIX's own LEVEL. MOVE and VIX co-move at lag 0 (+0.241
+   Spearman), so a MOVE level-z is partly a VIX level-z, and VIX mean-reverts from a high level. That alone
+   would produce a negative IC with nothing to do with MOVE. The diagnostic runs VIX's own level-z against
+   future VIX, and re-runs MOVE's level-z additionally residualised on VIX's level-z. Result: the wrong-signed
+   cells collapse to zero (§RESULTS). This **demotes** an observation; it promotes nothing.
+
+This is a design weakness worth naming for the next study in this family: a level-spec predictor needs a level
+control, not only a change control.
+
+## RESULTS — run 2026-12-17
 
 *(not yet run)*

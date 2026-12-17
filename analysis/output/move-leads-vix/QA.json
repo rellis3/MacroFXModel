@@ -1,0 +1,70 @@
+{
+  "id": "move-leads-vix",
+  "at": "2026-12-17T20:24:10.488Z",
+  "outcomes": [
+    {
+      "code": "MISALIGNED",
+      "detail": "scored data runs past the lockbox cut 2026-08-21 (data.series_last); prereg Data row says: \"Ends at the lockbox cut\"",
+      "numbers": {
+        "latest": "2026-12-16",
+        "lockbox": "2026-08-21"
+      },
+      "kind": "mechanical",
+      "blocks": [
+        "validated",
+        "null",
+        "underpowered",
+        "context"
+      ]
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "bar not found (no pass bar in results.json or the prereg §5/§6; UNDERPOWERED cannot be checked against a bar)",
+    "cells.4: MDE 0.115 is above the bar 0.03, but the realised CI upper bound 0.0223 is below it, so the useful effect IS ruled out; power not flagged",
+    "cells.8: MDE 0.057 is above the bar 0.03, but the realised CI upper bound -0.0586 is below it, so the useful effect IS ruled out; power not flagged",
+    "cells.10: MDE 0.115 is above the bar 0.03, but the realised CI upper bound -0.0924 is below it, so the useful effect IS ruled out; power not flagged"
+  ],
+  "inputs": {
+    "prereg": "forge/MOVE_LEADS_VIX_PREREG.md",
+    "preregRegistered": "2026-12-17",
+    "preregFirstCommit": {
+      "sha": "20371401",
+      "date": "2026-12-17T18:40:19+00:00",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/move-leads-vix/results.json",
+    "resultsMd": "analysis/output/move-leads-vix/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-17T20:23:34Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null",
+    "verdictSource": "results.json verdict",
+    "seed": 20261217,
+    "B": 2000,
+    "blocks": 61,
+    "bar": null,
+    "barSource": null,
+    "gateN": null,
+    "registeredMde": 0.026,
+    "registeredMdeProse": null,
+    "controls": [
+      "d_beats_placebo",
+      "mirror",
+      "placebo",
+      "positive_control",
+      "planted_lead_0.15",
+      "known_zero_shuffled"
+    ],
+    "splits": [
+      "h1",
+      "h20"
+    ],
+    "latestScoredDate": {
+      "key": "data.series_last",
+      "date": "2026-12-16"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}
