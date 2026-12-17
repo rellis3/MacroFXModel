@@ -1,5 +1,11 @@
 # Quant & Macro Insights — Lesson Notes (Lessons 1–6)
 
+> **Superseded by the 2026 rewrite.** The course was rebuilt as 13 lessons plus 2 readings; notes for that
+> are in [`QUANT_MACRO_COURSE_2026.md`](QUANT_MACRO_COURSE_2026.md). This file is the earlier 6-lesson cut and
+> is kept for reference. Topic coverage overlaps heavily, but the rewrite derives what this one asserts, and
+> two of its cross-asset claims have since been tested here and come back null.
+
+
 **Source:** "Colez Trades — Quantitative & Macro Insights" (C.OG), Lessons 1–6.
 **What this file is:** raw education notes on the lesson material — the key facts,
 frameworks, numbers, mechanisms, case studies and checklists as taught — kept as a
