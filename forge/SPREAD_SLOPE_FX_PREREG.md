@@ -195,4 +195,67 @@ reserve — which is itself a limit, recorded in §7.
 
 ## Amendments
 
-(none yet; A1 will carry the measured power table, PRE-RESULTS)
+### A1: 2026-12-17, PRE-RESULTS (the power table, and a units fix)
+
+Run by `scripts/spread-slope-fx/power.py`, seed 20261217, 500 draws, output
+`analysis/output/spread-slope-fx/a1_power.json`. **No outcome has been scored.** The script never fits the
+regression on unpermuted signs, so no real `b1`, `b2` or `b3` exists anywhere; every number below comes from the
+null sampling distribution or is a control-sample count.
+
+**A1.1 — a units fix to §3, made before any outcome was computed.** §3 defined `z = input / sd of the previous 250
+rows`. For a *change* variable whose mean is near zero (`ΔLS`, `MOM`) that is a z-score. For a persistent *level*
+like `HP` it is not: the first run measured **sd(HP_z) = 4.97 with a mean near 5**. Two consequences, both bad.
+`b1` would have been the spread's effect at `HP_z = 0`, a state that never occurs, so the interaction would have
+absorbed the main effect; and the §4 bar of 0.05 would not have been in per-standard-deviation units, so a "0.05"
+coefficient would have meant 0.25σ per one-SD pair. **Fixed: every regressor is now `(x − trailing mean) / trailing
+sd` over the same strictly-previous 250 rows.** Measured after the fix: sd(ΔLS_z) 1.08, sd(HP_z) 1.49 (a trailing z
+of a trending level ranges wider than unit variance, as expected). §4's bar now reads as intended: **σ of `R_h` per
+one-SD move in each regressor.**
+
+**A1.2 — the null is unbiased.** Across all six cells the null means are within **±0.003** of zero (`b1` −0.0030 to
++0.0022, `b2` −0.0014 to +0.0028, `b3` −0.0005 to +0.0006), inside §4's ±0.01 mirror bar.
+
+**A1.3 — block length does not drive the SE.** At h = 20 the registered block of 21 days only just exceeds the
+20-day outcome overlap, so the clustered SE of `b3` was recomputed on the primary pool at blocks of 20, 21, 40, 60,
+100 and 252 days: **0.0040 to 0.0054**, with no trend. At h = 40, blocks of 21 to 252 days give 0.0036 to 0.0051.
+The registered block stands.
+
+**A1.4 — two SE estimates, the larger used.** A block sign-flip null (signs shared across markets on a date, so both
+serial and cross-market correlation are preserved) and a block-clustered sandwich SE computed on permuted data
+(whose null residuals bound the real ones, so it is conservative). The two agree to within 10% in every cell. The
+MDE uses the larger.
+
+**A1.5 — the power table.** MDE = 2.8 × SE (80% power, alpha 0.05, two-sided), in σ of `R_h` per one-SD regressor
+move. The bar is 0.05.
+
+| Cell | Rows | Dates | Blocks | Span | sd(R) | MDE `b3` (H1) | MDE `b2` (H2) | MDE `b1` |
+|---|---|---|---|---|---|---|---|---|
+| **primary-h20** (DE, JP, CA, AU) | 25,291 | 9,765 | 465 | 1986-11-04 → 2026-07-24 | 1.153 | **0.036 — POWERED** | 0.065 | 0.064 |
+| **primary-h40** | 25,211 | 9,745 | 244 | 1986-11-04 → 2026-06-25 | 1.189 | **0.041 — POWERED** | 0.097 | 0.076 |
+| eurusd-h20 (DE alone) | 6,685 | 6,685 | 319 | 1999-04-30 → 2026-07-24 | 1.105 | 0.061 — under | 0.090 | 0.100 |
+| eurusd-h40 | 6,665 | 6,665 | 167 | 1999-04-30 → 2026-06-25 | 1.150 | 0.063 — under | 0.122 | 0.118 |
+| gb-h20 (descriptive) | 6,913 | 6,913 | 330 | 1998-04-30 → 2026-07-24 | 1.147 | 0.083 — under | 0.092 | 0.119 |
+| gb-h40 (descriptive) | 6,893 | 6,893 | 173 | 1998-04-30 → 2026-06-25 | 1.125 | 0.078 — under | 0.123 | 0.121 |
+
+Rows per market in the pool at h = 20: JP 9,388 · DE 6,685 · CA 6,177 · AU 3,041. The pool starts **1986-11-04**,
+earlier than §3's market list implies, because the JP leg runs from 1986; §3's per-market start dates are unchanged
+and correct, the pooled span is simply the union.
+
+**A1.6 — what this changes in the registered design.**
+
+1. **§5 was wrong, and in our favour.** It estimated MDE ≈ 0.14 at h = 20 and ≈ 0.20 at h = 40 and said the study
+   was "likely to be underpowered". That reasoning treated `b3` as a per-trade mean in σ units, where the effective
+   count is one observation per block; `b3` is a regression slope, which is also identified by regressor variation
+   *within* a block, so the information is several times larger. **The primary cells are POWERED at the 0.05 bar**,
+   with a margin of about 1.4× at h = 20 and 1.2× at h = 40. The thin margin at h = 40 is stated now, not after.
+2. **H2 cannot be tested at the bar.** Its MDE is 0.065 (h20) and 0.097 (h40), both above 0.05. So a `b2` whose CI
+   contains zero is `UNDERPOWERED`, **not** a confirmation of the hedging mechanism, and §4's wording — "if `b2`'s
+   CI excludes 0 the mechanism is wrong" — stands only in that one direction. The reverse inference is not
+   available from this sample, and §8's H2 line is read accordingly.
+3. **`b1` likewise.** MDE 0.064–0.076, so this design cannot rule out a bar-sized main effect either. `b1` stays
+   reported for completeness, and its five existing banked nulls remain the evidence on it, not this run.
+4. **The single-market cells are underpowered and stay descriptive**, as §6 already required. EUR/USD alone — the
+   lesson's own pair — cannot reach the bar, which is worth saying plainly: the lesson's claim is not testable at
+   the bar on the lesson's own pair, only on the pool.
+5. Holm over the four scored cells is unchanged.
+
