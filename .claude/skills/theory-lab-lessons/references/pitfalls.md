@@ -45,3 +45,12 @@ Add a line whenever a new one bites.
   (black-scholes, institutional-trade-classification, options-spreads-and-structures, time-value-of-money,
   trend-cycle-filters). Build only your board with `--no-index <name>`, then hand-add its card to `watch.html` (count in
   the hero line too). The hub's ▶ badge still has to be added by hand in that case: copy the `tl-card-wb-badge` span.
+
+## Literal Unicode vs HTML entities (cog/lessons, 2026-12-16)
+
+`cog/lessons/open-interest-course.html` (and likely its siblings) stores **literal Unicode**
+for punctuation — `—` `≈` `×` `→` `·` `–` — and uses entities only for `&amp;`. A scripted
+edit whose `old_text` spells those as `&mdash;` / `&asymp;` / `&times;` / `&rarr;` matches
+**nothing**, and a replace-loop that doesn't assert will report success having changed zero
+bytes. Check with `grep -c '&mdash;' <file>` before writing an edit script, and make every
+replacement assert it matched exactly once.

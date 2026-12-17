@@ -26,22 +26,30 @@
   <div class="tl-glosslink">🔎 <a href="../../theory-lab/glossary.html">Notation Glossary</a> — what Δ, Γ and the rest actually mean</div>
   <div class="tl-kicker">Course Notes · Lesson 7 of 10</div>
   <h1 class="tl-title">Open Interest — Applied Practice</h1>
-  <p class="tl-dek">Six lessons of applied study notes on reading real exchange positioning data: what open interest actually is, where to read it for free, how to convert a futures strike into the level your broker's chart really shows, and the mechanical dealer-hedging story that turns a pile of open contracts at one strike into a wall, a magnet, or a squeeze.</p>
+  <p class="tl-dek">Six lessons of applied study notes on reading real exchange positioning data: what open interest actually is, where to read it for free, how to convert a futures strike into the level your broker's chart really shows, and the dealer-hedging story that is supposed to turn a pile of open contracts at one strike into a wall, a magnet, or a squeeze — and what that story needs to be true before any of it can be traded.</p>
   <div class="tl-meta">
     <span class="tl-status course">COURSE NOTES — applied trading practice, not from-scratch theory</span>
-    <span>~26 min read</span>
+    <span>~50 min read</span>
     <span>Prereqs: Black-Scholes-Merton Option Pricing</span>
   </div>
+
+<div class="tl-solid red">
+  <strong>These notes follow the course's December 2026 edition, which corrects its own earlier one.</strong>
+  The author withdrew the "walls run out of fuel" mechanism (a dealer is only <em>half</em> hedged at the strike),
+  restated the market-scale figures, fixed the max-pain formula, and relabelled every claim about what a level
+  <em>does</em> as a hypothesis to be counted rather than a rule. Where this page taught the earlier version, it has
+  been rewritten. Nothing here has been tested on live data.
+</div>
 
 <div class="tl-tldr">
   <div class="tl-tldr-label">TL;DR</div>
   <ul>
     <li><strong>Open interest (OI)</strong> is the count of derivative contracts still open (not volume — contracts traded today). Rising OI means new money is entering; falling OI means positions are being closed — the same price move means opposite things depending on which one moved with it.</li>
-    <li>The <strong>CME Options Open Interest Heatmap</strong> is free, public, updated once daily, and is the same positioning data institutional desks look at — strike on the left, expiration across the top, calls and puts as separate columns.</li>
+    <li>The <strong>CME Options Open Interest Heatmap</strong> is free and updated once daily, and is the same positioning data institutional desks look at — strike on the left, expiration across the top, calls and puts as separate columns. Since at least December 2026 it asks for a free login first, and its shading compares cells <em>within one column</em>, not across the grid.</li>
     <li>CME strikes are quoted in <strong>futures</strong> terms, not spot — a level has to be converted (<code>spot = futures strike − basis</code>, basis = futures − spot) before it means anything on a broker's chart, with a special inversion step for JPY pairs.</li>
-    <li>The <strong>open interest matrix</strong> turns a heatmap into four concepts: the call wall (resistance), the put wall (support), max pain (the strike price gravitates toward near expiry), and magnetism (how strongly). A 3×-plus outlier versus neighboring strikes is the rule of thumb for a "real" wall.</li>
-    <li><strong>Gamma and dealer hedging</strong> is the mechanism, not folklore: dealers who sold options must rehedge as price moves, and that mechanical buying/selling is what creates — and then exhausts — the pressure at a wall. A wall breaking flips that same hedging into a squeeze in the breakout's direction.</li>
-    <li>Five <strong>trading frameworks</strong> turn all of this into a daily process: wall-to-wall range trading, max-pain reversion near expiry, wall-break momentum, and OI as a confirmation filter on top of a technical setup — all built on a 10–15 minute daily prep ritual.</li>
+    <li>The <strong>open interest matrix</strong> turns a heatmap into four concepts: the call wall, the put wall, max pain and magnetism. Each names a <em>level</em> reliably; each <em>claim</em> about what that level does to price is a hypothesis. A 3×-plus outlier versus neighbouring strikes is the rule of thumb for a "real" wall — a description of how far a strike stands out, not the odds of price stopping there.</li>
+    <li><strong>Gamma and dealer hedging</strong> is the proposed mechanism, and it runs <em>two ways</em>. Dealers who <em>own</em> the options at a strike trade against every move near it (a brake); dealers who <em>sold</em> them trade with the move, through the strike and beyond (an accelerator). Open interest counts contracts, not sides, so it cannot tell you which — and the same wall fits both readings.</li>
+    <li>Five <strong>trading frameworks</strong> turn all of this into a daily process: wall-to-wall range trading, max-pain reversion near expiry, wall-break momentum, and OI as a confirmation filter on top of a technical setup — all built on a 10–15 minute daily prep ritual. Frameworks 1 and 3 assume <em>opposite</em> things about the same wall, and each now carries the win rate it needs to break even (18%, 46% and 38%).</li>
   </ul>
 </div>
 
@@ -97,7 +105,7 @@ Case B: OI −15,000  → shorts covering, rally may be exhausted</pre>
 
   <h3>Market scale</h3>
   <ul>
-    <li>Global equities ≈ <strong>$100T</strong>; global bonds ≈ <strong>$130T</strong>; global derivatives ≈ <strong>$700T+</strong> notional — roughly 7× equities and bonds combined.</li>
+    <li>Off-exchange derivatives ≈ <strong>$846T notional</strong> (BIS, end-June 2025) — about <strong>2.66×</strong> global equities and bonds combined (SIFMA, 2026 Capital Markets Fact Book, end-2025). By <strong>gross market value</strong> the same market is ≈ <strong>$22T</strong>, or <strong>7%</strong> of equities and bonds. Notional is what the contracts <em>refer to</em>; market value is what they are <em>worth</em>. Both are true — know which one you are being quoted.</li>
     <li>This is where institutions hedge risk, express macro views, take leveraged exposure, and where market makers dynamically hedge their books.</li>
     <li>Three drivers of institutional activity: <strong>hedging</strong> (large put positions show where smart money sees risk), <strong>leverage/exposure</strong> (futures on margin), and <strong>market making</strong> (dealer hedging around key strikes creates predictable price behaviour).</li>
   </ul>
@@ -136,17 +144,18 @@ Case B: OI −15,000  → shorts covering, rally may be exhausted</pre>
 
   <h3>What OI reveals (the claimed edge)</h3>
   <ul>
-    <li><strong>Support &amp; resistance</strong> — large put OI acts as support; large call OI acts as resistance. Levels where real money is positioned, not arbitrary lines.</li>
-    <li><strong>Price magnets</strong> — near expiration, price gravitates toward max-pain strikes.</li>
+    <li><strong>Support &amp; resistance</strong> — large put OI is said to act as support; large call OI as resistance. Levels where real money is positioned, not arbitrary lines — though the count says how many contracts are open, not who holds them.</li>
+    <li><strong>Price magnets</strong> — near expiration, price is said to drift toward max-pain strikes.</li>
     <li><strong>Trend confirmation</strong> — OI contextualises price moves (see the case A/B example above).</li>
     <li><strong>Gamma acceleration</strong> — breaks through concentrated-OI levels accelerate via dealer hedging.</li>
   </ul>
   <p>
     The destination tool for all of it: the <strong>CME Options Open Interest
-    Heatmap</strong> — free, public, used by institutions, updated daily.
+    Heatmap</strong> — free, used by institutions, updated daily, and since at least
+    December 2026 behind a free login.
     Strikes run down the side, expirations run across the top, "C"/"P" mark
-    calls and puts, and cyan intensity marks OI concentration. Lesson 02
-    covers reading it.
+    calls and puts, and cyan intensity marks OI concentration <em>within a
+    column</em>. Lesson 02 covers reading it.
   </p>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -154,21 +163,38 @@ Case B: OI −15,000  → shorts covering, rally may be exhausted</pre>
 
   <h3>Why the CME</h3>
   <p>
-    CME Group (CME + CBOT + NYMEX + COMEX) is the world's largest derivatives
-    exchange. FX, indices, commodities, and rates — institutional positioning
-    happens here, and the heatmap is the same data desks at Goldman, JPM, and
-    hedge funds use. It's <strong>free, requires no account, and updates
-    daily.</strong>
+    CME Group (CME + CBOT + NYMEX + COMEX) carries the <strong>benchmark</strong>
+    futures and options for FX, indices, commodities and rates, and publishes the
+    count of every position in them. It is not the largest exchange by contract
+    volume — India's NSE led for years, and CME said Brazil's B3 passed it in July
+    2025. The heatmap is the same data desks at Goldman, JPM and hedge funds use.
+    It's <strong>free and updates daily</strong>, and since at least December 2026 it
+    asks for a free account first.
   </p>
+
+  <div class="tl-solid amber">
+    <strong>How much of FX this actually covers.</strong> Off-exchange currency
+    trading averaged <strong>$9.6 trillion a day</strong> in April 2025. The CME's
+    euro future traded <strong>228,964 contracts a day</strong> in November 2026, and
+    one contract is €125,000 — about <strong>€28.6 billion a day</strong>. So this
+    count is a small slice of the currency market. It is worth reading because it is
+    the slice that is published strike by strike. Carry that through every later
+    lesson: a level on this grid is where <em>listed options</em> are held, not where
+    the whole market stands.
+  </div>
 
   <h3>Access</h3>
   <p>
-    URL: <code>cmegroup.com/tools-information/quikstrike/options-open-interest-heatmap.html</code>
+    URL: <code>cmegroup.com/tools-information/quikstrike/open-interest-heatmap.html</code>
+    (as of December 2026; the older <code>options-open-interest-heatmap.html</code>
+    may still be bookmarked). Signed out, the grid is blurred behind a free-login box.
   </p>
   <p>
     Navigation is a three-column drill-down: <strong>Select Product → Asset
     Class → Product Family → Product</strong>. Example: Foreign Exchange → FX
-    Majors → EUR/USD (6E).
+    Majors → EUR/USD, listed as <code>EUU|6E</code>. Those are <em>two</em> codes:
+    <code>6E</code> is the future, <code>EUU</code> the monthly option on it. The
+    grid's columns are headed by <strong>option</strong> codes.
   </p>
   <div class="tl-datatable-wrap">
     <table class="tl-datatable">
@@ -187,14 +213,25 @@ Case B: OI −15,000  → shorts covering, rally may be exhausted</pre>
     <li><strong>Expiration</strong> — column headers; contract code + DTE.</li>
     <li><strong>C / P</strong> — call OI and put OI sub-columns per expiry.</li>
     <li><strong>OI value</strong> — outstanding contracts at that strike/expiry.</li>
-    <li><strong>Colour intensity</strong> — cyan; brighter/darker means more OI, i.e. bigger positions.</li>
+    <li><strong>Colour intensity</strong> — cyan; brighter/darker means more OI than the <em>other strikes of that same expiry</em>. See the trap below.</li>
     <li><strong>DTE</strong> — days to expiration; near-term expiries have the most immediate impact because gamma intensifies toward expiry (Lesson 05).</li>
   </ul>
   <p>
-    Read it as a matrix: strike on the left, scan across expiries. Big
-    numbers plus bright highlighting mean significant institutional
-    positioning at that level.
+    Read it as a matrix: strike on the left, scan across expiries. A large number at
+    a strike means many contracts are open there; who holds them, and what that does
+    to price, is Lesson 04's question.
   </p>
+
+  <div class="tl-solid red">
+    <strong>The shade compares within a column, not across the grid.</strong> Unless
+    you change it, each expiry is shaded on its own scale, so the heaviest strike of a
+    quiet expiry looks identical to the heaviest strike of a busy one. On the
+    exchange's own grid of 4 August 2025 a cell of <strong>10</strong> contracts
+    carried the same full shade as a cell of <strong>8,977</strong> in another column.
+    The tool has a drop-down for this — it calls the two modes <em>column</em> and
+    <em>matrix</em>. Use the shade to find the heaviest strikes <em>of one expiry</em>;
+    to compare one expiry with another, read the numbers.
+  </div>
 
   <h3>Contract codes</h3>
   <p>Format is <strong>Product + Month code + Year</strong>. Example: <code>6EU5</code> = 6E (EUR/USD) + U (September) + 5 (2025).</p>
@@ -208,8 +245,9 @@ Case B: OI −15,000  → shorts covering, rally may be exhausted</pre>
     </table>
   </div>
   <ul>
-    <li>Weeklies have codes like <code>WE1Q5</code> (Week 1, August 2025).</li>
-    <li><strong>Monthlies typically have more liquidity and larger OI</strong> — start with monthlies until comfortable with the data.</li>
+    <li>Weeklies are coded by <strong>weekday</strong>, and the number counts that weekday within the month — <code>WE1Q5</code> is the <strong>first Wednesday</strong> of August 2025 (the 6th), not "week 1". For EUR/USD: monthly <code>EUU</code>, Monday <code>MO1–5</code>, Tuesday <code>TU1–5</code>, Wednesday <code>WE1–5</code>, Thursday <code>SU1–5</code>, Friday <code>1EU–5EU</code>.</li>
+    <li>The year is a <strong>single digit</strong>, so a code only pins a date within its decade: <code>6EU5</code> is September 2025 <em>and</em> September 2035. The date beside the code on the grid settles it.</li>
+    <li><strong>Monthlies typically have more liquidity and larger OI</strong> — start with monthlies until comfortable with the data. Read their expiry dates off the grid rather than assuming: the third Friday is the <em>share</em> market's convention, and August 2025's monthly euro option expired on Friday the 8th, the <em>second</em> Friday.</li>
   </ul>
 
   <h3>Strike format warning</h3>
@@ -230,10 +268,21 @@ Case B: OI −15,000  → shorts covering, rally may be exhausted</pre>
 
   <h3>Data timing</h3>
   <p>
-    The heatmap updates <strong>once daily</strong>, typically early morning
-    US time, reflecting the <strong>previous day's close</strong>. Not
-    real-time — but sufficient for identifying key levels and structural
-    positioning.
+    The count updates <strong>once daily</strong> and reflects the <strong>previous
+    day's close</strong>. The exchange publishes a trading day's
+    <strong>preliminary</strong> figures at about midnight in Chicago and its
+    <strong>final</strong> figures at 10:00 the next morning there — about
+    <strong>06:00 and 16:00 UK time</strong> (Chicago is six hours behind the UK in
+    summer and winter alike; in the few weeks when the clocks are out of step, an hour
+    earlier). Those are the Daily Bulletin's hours; the exchange does not say when the
+    heatmap itself refreshes, and has said these reports change from <strong>1 January
+    2027</strong>.
+  </p>
+  <p>
+    Read the date before the numbers. <strong>Before about 06:00 UK the newest count
+    on offer is not yesterday's but the day before's</strong>, and a position opened
+    this morning is in no count at all until tomorrow. Not real-time — but sufficient
+    for identifying key levels and structural positioning.
   </p>
 
   <h3>Quick-reference product table</h3>
@@ -274,9 +323,28 @@ Case B: OI −15,000  → shorts covering, rally may be exhausted</pre>
     <li><strong>Supply &amp; demand</strong> — positioning can push futures away from fair value temporarily.</li>
   </ol>
   <p>
-    The practical upside: there's no need to compute a theoretical fair
-    value — just <strong>measure</strong> the current futures−spot
-    difference.
+    The practical upside: there's no need to compute a theoretical fair value — just
+    <strong>measure</strong> the current futures−spot difference. But measure it
+    <em>and check it against the carry</em>, because the carry is a sum, not a mystery:
+  </p>
+  <div class="tl-math">
+    <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);white-space:pre-wrap;line-height:1.7">Future = Spot × (1 + USD rate × days/360) ÷ (1 + EUR rate × days/360)
+
+Spot 1.1500, USD 4%, EUR 2%, 32 days left:
+  1.1500 × 1.003556 ÷ 1.001778 = 1.1520        (+20 pips)
+
+Quick form:  Spot × rate gap × days/360
+  1.1500 × 2% × 32/360 = 0.0020                ← the check on any measured basis</pre>
+  </div>
+  <p>
+    Three things follow. <strong>The sign:</strong> with dollar rates higher the
+    EUR/USD future sits above spot; with euro rates higher, below.
+    <strong>The run-off:</strong> those 20 pips decay at about
+    <strong>0.64 of a pip a day</strong>, steadily, to nothing at expiry.
+    <strong>The roll jump:</strong> when one contract expires the next takes over with
+    three more months of carry — a fresh 91-day contract starts about
+    <strong>58 pips</strong> above spot in this example. If a measured basis is several
+    pips from the sum, the fault is in the two prices you used, not in the market.
   </p>
 
   <div class="tl-box example">
@@ -305,9 +373,18 @@ Strike 1.1600 →  1.1600 − 0.0020 = 1.1580   ← draw the line here</pre>
     </p>
     <div class="tl-math">
       <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);white-space:pre-wrap;line-height:1.7">6J at 0.006700  → USD/JPY equivalent = 1 ÷ 0.006700 = 149.25
-Broker USD/JPY  = 149.00 → basis = +0.25
-CME strike 0.006667 → inverted = 150.00 → spot level = 150.00 − 0.25 = 149.75</pre>
+Broker USD/JPY  = 149.72 → basis = 149.25 − 149.72 = −0.47
+CME strike 0.006650 → inverted = 150.38 → spot level = 150.38 − (−0.47) = 150.85</pre>
     </div>
+    <p>
+      <strong>The basis is negative here, and that is the right way round.</strong>
+      With dollar rates above yen rates (4% against 0.5%, 32 days left) the yen future
+      sits <em>above</em> spot while both are priced in dollars per yen. Turn both
+      upside down and the order flips, so the future sits <em>below</em> your USD/JPY
+      spot. Subtracting a negative basis moves the level <em>up</em>, from 150.38 to
+      150.85. Getting this sign backwards puts every yen level on the wrong side of the
+      market.
+    </p>
     <p style="margin-bottom:0">
       Simplification: invert all strikes of interest first, then subtract the
       one basis figure from each.
@@ -318,23 +395,49 @@ CME strike 0.006667 → inverted = 150.00 → spot level = 150.00 − 0.25 = 149
   <ul>
     <li><strong>Futures price:</strong> the CME site ("Last" or "Settlement") or TradingView (6E, 6B…).</li>
     <li><strong>Spot price:</strong> your broker's feed — that's the price you actually trade at.</li>
-    <li><strong>Capture both at the same moment</strong> — basis fluctuates intraday; prices taken hours apart give a wrong basis. Tip: a TradingView layout with futures and spot side by side.</li>
+    <li><strong>Capture both at the same moment</strong> — the basis itself hardly moves in a day, but the two prices it is measured from do; prices taken hours apart give a wrong basis. Tip: a TradingView layout with futures and spot side by side.</li>
+    <li><strong>Use the future named above the strike's column</strong>, not whatever a chart calls the front contract. On the exchange's grid of 4 August 2025 every August expiry sat under the <em>September</em> future, and being one contract out costs the roll jump — about 58 pips in the worked example.</li>
   </ul>
+
+  <div class="tl-solid red">
+    <strong>A late quote is not a basis.</strong> The CME says of the quotes on its own
+    site: "Prices are delayed at least 10 minutes." TradingView shows CME data free with
+    a 10-minute delay and live only as a paid extra. Your broker's spot is live. Put a
+    futures price that is ten minutes old beside a spot price from this second and the
+    difference is not the basis — it is the basis plus whatever the market did in the
+    last ten minutes. In the course's worked case the truth was <strong>+20 pips at
+    every minute</strong>, and reading it this way gave anything from
+    <strong>+15 to +28</strong>, the worst single reading <strong>7.6 pips out</strong>.
+    Three ways to get a basis you can trust: two live prices; two prices with the
+    <em>same</em> delay (their difference is the basis as of that many minutes ago, and
+    it hardly moves); or the carry sum above as the check.
+  </div>
 
   <h3>Other markets</h3>
   <div class="tl-datatable-wrap">
     <table class="tl-datatable">
-      <tr><th>Market</th><th>Symbol</th><th>Typical basis</th><th>Notes</th></tr>
-      <tr><td>S&amp;P 500</td><td>ES</td><td>5–20 points</td><td>futures usually at premium to SPX cash</td></tr>
-      <tr><td>Nasdaq</td><td>NQ</td><td>10–40 points</td><td>same dynamic; premium varies with rates</td></tr>
-      <tr><td>Gold</td><td>GC</td><td>$2–10</td><td>slight premium common (contango)</td></tr>
-      <tr><td>Crude</td><td>CL</td><td>$0.20–2.00</td><td>contango <strong>or</strong> backwardation — check the curve</td></tr>
+      <tr><th>Market</th><th>Symbol</th><th>What sets the basis</th><th>Notes</th></tr>
+      <tr><td>S&amp;P 500</td><td>ES</td><td>the interest rate <em>less dividends</em>, over the days left</td><td>futures usually at premium to SPX cash</td></tr>
+      <tr><td>Nasdaq</td><td>NQ</td><td>the same, with smaller dividends</td><td>same dynamic; premium varies with rates</td></tr>
+      <tr><td>Gold</td><td>GC</td><td>the interest rate, over the days left</td><td>slight premium common (contango)</td></tr>
+      <tr><td>Crude</td><td>CL</td><td>storage, interest and how scarce oil is today</td><td>contango <strong>or</strong> backwardation — check the curve</td></tr>
     </table>
   </div>
   <p>
-    Retail <strong>index CFDs usually track the futures</strong>, not the
-    cash index, so the basis is often just a few points — verify per broker.
+    The December 2026 edition drops the "typical basis" ranges this table used to give,
+    because the size follows from the same sum and so moves with the days left. In round
+    numbers: an index at 6,000 with interest 4%, dividends 1.5% and 60 days gives
+    6,000 × 2.5% × 60/360 = <strong>25 points</strong>; gold at $3,000 on the same rate
+    and days gives <strong>$20</strong>. Halve the days and both halve — which is why no
+    single "typical" figure holds.
   </p>
+  <div class="tl-solid amber">
+    <strong>Index CFDs come in two kinds, and it changes the whole conversion.</strong>
+    A <em>futures</em> CFD tracks the futures price, and against it the basis is very
+    small — sometimes a few points. A <em>cash</em> CFD tracks the cash index, and
+    against it <strong>the whole carry has to come off</strong>. Verify which one your
+    broker gives you before converting a single strike.
+  </div>
 
   <h3>Workflow</h3>
   <ol>
@@ -363,11 +466,17 @@ CME strike 0.006667 → inverted = 150.00 → spot level = 150.00 − 0.25 = 149
   <h2>Lesson 04 — The Open Interest Matrix</h2>
 
   <h3>The framework — four core concepts</h3>
+  <p>
+    Each of the four names a level you can find reliably, and makes a <em>claim</em>
+    about what that level does to price. The claims are what this lesson sets out, and
+    the count itself says only how many contracts are open at a strike — not who holds
+    them. So read each line below as "find the level, then test the claim".
+  </p>
   <ul>
-    <li><strong>Call wall</strong> — a strike with massive call OI → resistance; price tends to stall or reverse there.</li>
-    <li><strong>Put wall</strong> — a strike with massive put OI → support; price tends to find a floor there.</li>
-    <li><strong>Max pain</strong> — the strike where option holders lose the most; price gravitates there near expiration.</li>
-    <li><strong>Magnetism</strong> — the pull of price toward high-OI strikes as expiry approaches.</li>
+    <li><strong>Call wall</strong> — a strike with massive call OI. <em>The claim:</em> resistance; price tends to stall or reverse there.</li>
+    <li><strong>Put wall</strong> — a strike with massive put OI. <em>The claim:</em> support; price tends to find a floor there.</li>
+    <li><strong>Max pain</strong> — the finishing price at which the options are worth least in total. <em>The claim:</em> price gravitates there near expiration.</li>
+    <li><strong>Magnetism</strong> — <em>the claim</em> that price is pulled toward high-OI strikes as expiry approaches.</li>
   </ul>
 
   <h3>Identifying walls — relative outliers</h3>
@@ -383,53 +492,92 @@ CME strike 0.006667 → inverted = 150.00 → spot level = 150.00 − 0.25 = 149
       <tr><th>OI vs. surrounding strikes</th><th>Wall strength</th></tr>
       <tr><td>1.5×</td><td>weak — minor level</td></tr>
       <tr><td>2×</td><td>moderate — worth watching</td></tr>
-      <tr><td><strong>3×+</strong></td><td><strong>strong — high-probability level</strong></td></tr>
+      <tr><td><strong>3×+</strong></td><td><strong>strong — the kind the framework leans on</strong></td></tr>
     </table>
   </div>
-  <p>Context matters: a 3× wall in a liquid market beats the same reading in an illiquid one.</p>
+  <p>
+    Context matters: a 3× wall in a liquid market beats the same reading in an illiquid
+    one. And note what the multiple is: <strong>a way of naming how far a strike stands
+    out from its neighbours, not the chance that price will stop there.</strong> On the
+    worked matrix below, the two walls come out at 2.7× and 2.3× — <em>moderate</em> by
+    this rule, not strong.
+  </p>
 
   <h3>Max pain</h3>
   <p>
     <strong>Definition:</strong> the strike at which option holders (calls and
     puts combined) would lose the most if the underlying expired there —
-    a.k.a. the maximum pain point, or op-ex price. It's computed by finding,
-    per candidate strike, the total value of options expiring worthless (the
-    course's simplified form):
+    a.k.a. the maximum pain point, or op-ex price. The sum runs over
+    <strong>finishing prices</strong>, not over the current price:
   </p>
   <div class="tl-math">
-    <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);white-space:pre-wrap;line-height:1.7">For each strike:
-  Call pain  = Call OI × max(0, Strike − Current price)
-  Put pain   = Put OI  × max(0, Current price − Strike)
-  Total pain = Call pain + Put pain
-Max pain strike = strike with LOWEST total pain
-(in practice: use online calculators or estimate visually from the heatmap)</pre>
+    <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);white-space:pre-wrap;line-height:1.7">For each candidate FINISH price:
+  Call payout = Σ over strikes BELOW the finish:  Call OI × (Finish − Strike)
+  Put payout  = Σ over strikes ABOVE the finish:  Put OI  × (Strike − Finish)
+  Total       = Call payout + Put payout
+Max pain = the FINISH with the LOWEST total
+(in practice: use a calculator, or read the bottom of the valley off the ladder)</pre>
+  </div>
+  <div class="tl-solid red">
+    <strong>The earlier edition's formula was wrong.</strong> It had
+    <code>Call pain = Call OI × max(0, Strike − Current price)</code>, which measures
+    nothing: max pain does not depend on where price is now, only on what each possible
+    <em>finish</em> would cost the writers. "Pain" here is what the people who
+    <em>wrote</em> the options would have to pay out.
   </div>
 
   <div class="tl-formula-parts">
     <div class="tl-fp blue">
-      <div class="tl-fp-term">Call pain</div>
-      <div class="tl-fp-name">Call OI × max(0, Strike − Price)</div>
-      <div class="tl-fp-desc">Zero if the strike is below current price — those calls are already in the money</div>
+      <div class="tl-fp-term">Call payout</div>
+      <div class="tl-fp-name">Σ Call OI × (Finish − Strike), strikes below the finish</div>
+      <div class="tl-fp-desc">What the call writers pay out if the market settles at this finish</div>
     </div>
     <div class="tl-fp amber">
-      <div class="tl-fp-term">Put pain</div>
-      <div class="tl-fp-name">Put OI × max(0, Price − Strike)</div>
-      <div class="tl-fp-desc">Zero if the strike is above current price — mirror image of call pain</div>
+      <div class="tl-fp-term">Put payout</div>
+      <div class="tl-fp-name">Σ Put OI × (Strike − Finish), strikes above the finish</div>
+      <div class="tl-fp-desc">Mirror image — what the put writers pay out at that same finish</div>
     </div>
     <div class="tl-fp purple">
-      <div class="tl-fp-term">Total pain</div>
-      <div class="tl-fp-name">Call pain + Put pain</div>
-      <div class="tl-fp-desc">Max pain is the candidate strike where this sum is lowest, not highest</div>
+      <div class="tl-fp-term">Total</div>
+      <div class="tl-fp-name">Call payout + Put payout</div>
+      <div class="tl-fp-desc">Max pain is the finish where this sum is lowest, not highest</div>
     </div>
   </div>
 
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">The valley, in dollars</div>
+    <h3>The floor is flatter than "max pain" suggests</h3>
+    <p>
+      Run the sum over the ladder below at $12.50 a pip and the total paid to holders
+      comes out as: 1.1350 → $17.75m · 1.1450 → $7.6m · <strong>1.1500 → $6.7m</strong>
+      · 1.1550 → $8.7m · 1.1600 → $13.75m. So 1.1500 is max pain — but one strike either
+      side costs $7.6m and $8.7m. <strong>The valley has a flat floor</strong>, which is
+      worth knowing before anyone calls max pain a price target.
+    </p>
+    <p style="margin-bottom:0">
+      The crossover rule tells you where the floor is without the arithmetic: the total
+      stops falling at the finish where the calls struck <em>below</em> it outweigh the
+      puts struck <em>above</em> it. Just below 1.1500 that is 3,800 calls against 5,200
+      puts, so the total is still falling; just above it, 6,200 against 3,000, and it is
+      rising.
+    </p>
+  </div>
+
   <p>
-    Why price gravitates there: option <strong>sellers</strong> (market
-    makers, institutions) profit when options expire worthless. The course
-    notes flag a live debate over whether this is active "pinning" or a
-    by-product of gamma hedging — but the empirical tendency is observable
-    either way.
+    Why price might gravitate there: option <strong>sellers</strong> (market makers,
+    institutions) profit when options expire worthless. There is a live debate over
+    whether this is active "pinning", a by-product of gamma hedging, or no steady
+    tendency at all.
   </p>
+  <div class="tl-solid amber">
+    <strong>What the evidence actually covers.</strong> The best-known study is
+    <strong>Ni, Pearson &amp; Poteshman (2005)</strong>, which found that on option
+    expiry days the closing prices of <em>US shares</em> with listed options cluster at
+    strikes. That is shares, on the day of expiry. For <strong>currency futures it
+    remains a hypothesis</strong> — and even firms that sell this kind of analysis
+    describe max pain theory as controversial and unproven.
+  </div>
   <p><strong>Limitations (as taught):</strong></p>
   <ul>
     <li>Most relevant <strong>within 2–3 days of expiration</strong>; earlier, other factors dominate.</li>
@@ -437,8 +585,11 @@ Max pain strike = strike with LOWEST total pain
     <li>One input among many, not a guaranteed target.</li>
   </ul>
   <p>
-    Quick estimation: look for the strike with roughly <strong>equal call and
-    put OI on either side</strong> — often close to max pain.
+    Quick estimation: look for the finish where the call OI <em>below</em> it roughly
+    balances the put OI <em>above</em> it — that is where the total stops falling, so it
+    is max pain or the strike next to it. Note that this is <em>not</em> the same as
+    "the strike where call OI ≈ put OI": on the worked ladder those two happen to
+    coincide at 1.1500, and the earlier edition mistook that coincidence for the test.
   </p>
 
   <h3>The complete structure map</h3>
@@ -486,10 +637,19 @@ Max pain strike = strike with LOWEST total pain
       <tr><td>&gt; 1.3</td><td>bearish / heavy hedging</td><td>downside protection in demand; fear or support</td></tr>
     </table>
   </div>
+  <div class="tl-solid red">
+    <strong>Two things to know before reading anything into that table.</strong> First,
+    <strong>the bands have no source</strong> — they are a convention borrowed from
+    share options, where the ratio is usually taken on a day's <em>volume</em>, not on
+    open interest. Second, every open put has a writer as well as a holder: a high ratio
+    says many puts are open, <strong>not that anyone is afraid</strong>. On the worked
+    ladder the sum is 19,000 puts to 17,750 calls, a ratio of 1.07.
+  </div>
   <p>
-    Extremes can be <strong>contrarian</strong>: very high put ratios (fear)
-    often mark bottoms; very low ratios (complacency) often mark tops — but
-    in strong trends, "extreme" readings can persist. Context matters.
+    Extremes are often read as <strong>contrarian</strong>: very high put ratios (fear)
+    as marking bottoms; very low ratios (complacency) as marking tops. That is a
+    hypothesis to test on your own market — and in strong trends, "extreme" readings can
+    persist. Context matters.
   </p>
   <p>
     <strong>OI skew</strong> = asymmetry of OI across strikes. Put OI
@@ -533,7 +693,7 @@ Max pain strike = strike with LOWEST total pain
 
   <div class="tl-chart">
     <div class="tl-chart-label">Open interest by strike — the matrix as a strike ladder</div>
-    <svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart of open interest by strike for a front-month EUR/USD-style ladder. Call open interest is drawn as blue bars above a zero axis; put open interest as red bars below it. The 1.1600 strike carries the tallest call bar and the largest combined call-plus-put open interest, highlighted in amber as the gamma wall. The 1.1350 strike carries the tallest put bar, marked as the put wall. A dashed line at 1.1500 marks the estimated max-pain zone, where call and put open interest are closest to balanced.">
+    <svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart of open interest by strike for a front-month EUR/USD-style ladder. Call open interest is drawn as blue bars above a zero axis; put open interest as red bars below it. The 1.1600 strike carries the tallest call bar and the largest combined call-plus-put open interest, highlighted in amber as the gamma wall. The 1.1350 strike carries the tallest put bar, marked as the put wall. A dashed line at 1.1500 marks the estimated max-pain zone, the finishing price at which the options on this ladder would be worth least in total.">
       <!-- axes -->
       <line x1="50" y1="20" x2="50" y2="300" style="stroke:var(--text3);stroke-width:1"/>
       <line x1="50" y1="150" x2="610" y2="150" style="stroke:var(--text3);stroke-width:1.2"/>
@@ -629,7 +789,9 @@ Max pain strike = strike with LOWEST total pain
       a "gamma wall" are so often the same level: Lesson 05's mechanism
       (dealers buying to hedge rising call delta, then running out of buying
       once delta saturates near the strike) is what turns a concentration
-      like this into resistance.
+      like this into a level worth watching. Whether it acts as a brake or an
+      accelerator depends on which side of those calls the dealers are on — which the
+      count cannot tell you.
     </div>
   </div>
 
@@ -638,9 +800,11 @@ Max pain strike = strike with LOWEST total pain
 
   <h3>The core concept</h3>
   <p>
-    Market makers who sell options must continuously hedge by trading the
-    underlying. That hedging is <strong>mechanical and predictable</strong> —
-    it is what creates the support/resistance observed at high-OI strikes.
+    Market makers holding options — <strong>bought or sold</strong> — hedge by
+    trading the underlying. The hedge follows a rule, so its direction can be worked
+    out, but <strong>only once you know which side of the options they are on</strong>.
+    The claim to be tested is that this hedging is what creates the support and
+    resistance observed at high-OI strikes.
   </p>
 
   <h3>The Greeks you need</h3>
@@ -654,7 +818,7 @@ Max pain strike = strike with LOWEST total pain
     operational version used here:
   </p>
   <div class="tl-symbols"><table>
-    <tr><td>Delta (Δ)</td><td>Option value change per $1 move in the underlying (a 0.50-delta call gains $0.50 per $1 up-move). Also ≈ the probability of expiring in the money.</td></tr>
+    <tr><td>Delta (Δ)</td><td>The <strong>share of one future</strong> the option behaves like right now (a 0.50-delta call gains $0.50 per $1 up-move). On the euro future one pip is $12.50 a contract, so a 0.50-delta call gains about $6.25 a pip — half a future. Also a rough guide to, but not the same thing as, the chance of expiring in the money.</td></tr>
     <tr><td>Gamma (Γ)</td><td>How fast delta changes per $1 move. <strong>Highest for at-the-money options near expiration.</strong> High gamma means constant rehedging, which means more market impact.</td></tr>
   </table></div>
   <p>
@@ -666,14 +830,45 @@ Max pain strike = strike with LOWEST total pain
   </p>
 
   <h3>Delta hedging flows</h3>
-  <ul>
-    <li>Dealer sells a <strong>call</strong> → exposed to upside → hedges by <strong>buying</strong> the underlying. Price rises → call delta rises → dealer buys more → <strong>supports the rally.</strong></li>
-    <li>Dealer sells a <strong>put</strong> → exposed to downside → price falls → put delta rises in magnitude → dealer <strong>sells</strong> → <strong>accelerates the decline.</strong></li>
-  </ul>
+  <p>The hedge is the delta. Sell one 0.50-delta call and you buy half a future against it; buy that call and you sell half a future. Four cases, not two:</p>
+  <div class="tl-datatable-wrap">
+    <table class="tl-datatable">
+      <tr><th>Position</th><th>On the trigger</th><th>Dealer action</th><th>Market impact</th></tr>
+      <tr><td><strong>Sold</strong> a call</td><td>price rises</td><td><strong>buy</strong> the underlying</td><td>supports and extends the rally</td></tr>
+      <tr><td><strong>Sold</strong> a put</td><td>price falls</td><td><strong>sell</strong> the underlying</td><td>accelerates the decline</td></tr>
+      <tr><td><strong>Owns</strong> a call</td><td>price rises</td><td><strong>sell</strong> the underlying</td><td>leans against the rally</td></tr>
+      <tr><td><strong>Owns</strong> a put</td><td>price falls</td><td><strong>buy</strong> the underlying</td><td>leans against the decline</td></tr>
+    </table>
+  </div>
   <p>
-    This looks like dealers amplify everything — true <strong>when short
-    gamma</strong>. The sign of dealer gamma exposure decides the regime.
+    This looks like dealers amplify everything — true <strong>when short gamma</strong>,
+    and exactly backwards when long gamma. The sign of dealer gamma exposure decides the
+    regime, and open interest does not carry it.
   </p>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">The hedge, in contracts</div>
+    <h3>At the strike the hedge is half done, not finished</h3>
+    <p>
+      Take the 8,450 calls struck at 1.1600 on the worked ladder, five trading days
+      out, from the point of view of the dealer who <em>sold</em> them:
+    </p>
+    <div class="tl-datatable-wrap">
+      <table class="tl-datatable">
+        <tr><th>Future</th><th>Futures held</th><th>Traded per 10 pips</th></tr>
+        <tr><td>1.1550 (50 below)</td><td>2,891 bought — <strong>34%</strong></td><td>+257 up / −248 down</td></tr>
+        <tr><td><strong>1.1600 (the strike)</strong></td><td><strong>4,225 — exactly half</strong></td><td><strong>±274 — the most anywhere on the line</strong></td></tr>
+        <tr><td>1.1700 (100 above)</td><td>6,692</td><td>still +190 per 10 pips</td></tr>
+      </table>
+    </div>
+    <p style="margin-bottom:0">
+      The dealer who <em>owns</em> those calls is the exact mirror: 2,891 futures
+      <em>sold</em>, selling 257 more into the same rise, buying 248 back on the same
+      fall — <strong>every trade against the move</strong>. Same calls, same delta, same
+      number of futures. Only the side differs.
+    </p>
+  </div>
 
   <h3>Long vs. short gamma</h3>
   <div class="tl-datatable-wrap">
@@ -683,72 +878,133 @@ Max pain strike = strike with LOWEST total pain
       <tr><td><strong>Long gamma</strong> (bought options)</td><td>must sell</td><td>must buy</td><td><strong>dampens</strong> moves — mean reversion</td></tr>
     </table>
   </div>
+  <div class="tl-solid red">
+    <strong>Which one dealers are cannot be read from open interest.</strong> The
+    earlier edition said they are "net short gamma in most conditions". The count
+    records contracts, not sides, so every published dealer-gamma estimate starts from
+    an <em>assumption</em>. The best-known one — SqueezeMetrics (2016, revised 2017),
+    on US share options — assumes investors sell calls and buy puts, so that dealers
+    <strong>own the calls and have sold the puts</strong>. Others assume dealers sold
+    most options of both kinds. <strong>For currency futures nobody publishes which is
+    nearer the truth.</strong>
+  </div>
   <p>
-    In most conditions dealers are <strong>net short gamma</strong> (retail
-    plus institutions are net option buyers).
+    How much that assumption matters: run the worked ladder five days out and ask what
+    hedgers would do into a 10-pip rise from 1.1420.
+  </p>
+  <div class="tl-datatable-wrap">
+    <table class="tl-datatable">
+      <tr><th>Assumption</th><th>Response to a 10-pip rise</th><th>Character</th></tr>
+      <tr><td>Hedgers <strong>own every</strong> option</td><td><strong>sell 842</strong> futures</td><td>a brake across the whole range</td></tr>
+      <tr><td>Hedgers <strong>sold every</strong> option</td><td><strong>buy 842</strong> futures</td><td>an accelerator</td></tr>
+      <tr><td>Own the calls, sold the puts (the share convention)</td><td><strong>buy 179</strong> futures</td><td>a mild accelerator</td></tr>
+    </table>
+  </div>
+  <p>
+    One set of open interest, and the hedging is a brake, an accelerator or a mild
+    accelerator depending on something the count does not show. A fourth case — sold the
+    calls, own the puts — is not ruled out either.
   </p>
   <p>
-    <strong>The gamma flip:</strong> there is often a price level where
-    aggregate dealer gamma flips sign — above it price tends to accelerate,
-    below it price tends to stabilise (or vice versa). It's estimable from
-    the OI distribution — a key structural level to watch.
+    <strong>The gamma flip:</strong> on an estimate of the third kind there is a price
+    level where aggregate dealer gamma changes sign — for the worked ladder,
+    <strong>1.1489</strong>. Below it those hedgers trade with moves, and the claim is
+    that price accelerates; above it they trade against moves, and the claim is that
+    price stabilises. The mirror assumption gives the mirror level, and if dealers sold
+    every option <strong>there is no flip at all</strong>. So the flip is estimable from
+    the OI distribution <em>only once an assumption has been made</em> — and a flip
+    level quoted without its assumption is the most misleading number this material can
+    produce.
   </p>
 
   <div class="tl-box intuition">
     <div class="tl-icon-badge blue">💡</div>
     <div class="tl-box-label">Plain-English intuition</div>
-    <h3>Walls don't push back — they run out of fuel</h3>
+    <h3>A wall is a brake or an accelerator, and the count cannot say which</h3>
+    <p>
+      Dealer hedging does not push price toward a wall and then stop at it. On one side
+      of the options it pushes price toward the strike <em>and straight through it</em>;
+      on the other it leans against <strong>every</strong> move near the strike. So the
+      same pile of open contracts fits both readings, and the difference is who holds
+      them.
+    </p>
     <p style="margin-bottom:0">
-      The counterintuitive part of this whole mechanism: dealer hedging
-      <em>accelerates</em> the move toward a wall, then <em>stops</em> right
-      at the wall. A wall isn't a barrier slowing price down on approach —
-      it's the point where the buying (or selling) that was fuelling the move
-      disappears, because the dealer's hedge is finally complete. That's why
-      a sharp move into a wall can suddenly stall with no obvious reversal
-      trigger: the reversal isn't caused by anything pushing back, it's
-      caused by the fuel running out.
+      That also means a sharp move into a wall that suddenly stalls is not explained by
+      one hedger on one side. It needs the holders to change, or a second group to take
+      over.
     </p>
   </div>
 
-  <h3>Why call walls are resistance (the mechanism)</h3>
-  <p>Trace-through from the lesson (large call OI at 1.1600, dealers short those calls, price 1.1550 and rising):</p>
-  <ol>
-    <li>Approaching 1.1600 → call delta increases → dealers <strong>buy to hedge</strong> → buying supports the rally.</li>
-    <li>At/through 1.1600 → calls go ATM/ITM, delta → 1.0 → dealers are <strong>fully hedged</strong> — no more buying needed.</li>
-    <li>Buying pressure evaporates → without fuel the rally stalls → <strong>resistance.</strong></li>
-  </ol>
+  <div class="tl-solid red">
+    <strong>The mechanism this page used to teach, and why it is wrong.</strong> The
+    earlier edition said a wall resists because dealers who sold the calls become
+    <em>fully hedged</em> at the strike, the buying evaporates, and "the market loses its
+    fuel". At the strike delta is about <strong>0.50</strong> — the hedge is
+    <strong>half done</strong> and changing faster there than anywhere else, and it keeps
+    buying through the strike and well beyond it (100 pips past: 6,692 of 8,450, still
+    adding 190 per 10 pips). There is no resistance in that story at all. Resistance
+    requires dealers to <strong>own</strong> the calls and sell into the rise.
+  </div>
+
+  <h3>What happens at a call wall — both columns</h3>
+  <p>Large call OI at 1.1600, price 1.1550 and rising. The trace depends entirely on which side the dealers are on:</p>
+  <div class="tl-datatable-wrap">
+    <table class="tl-datatable">
+      <tr><th>Stage</th><th>If dealers <strong>sold</strong> these calls</th><th>If dealers <strong>own</strong> these calls</th></tr>
+      <tr><td>Approaching 1.1600</td><td>Call delta rises → dealers <strong>buy</strong> to hedge → buying supports the rally</td><td>Call delta rises → dealers <strong>sell</strong> to hedge → selling leans against the rally</td></tr>
+      <tr><td>At 1.1600</td><td>Calls ATM, delta ≈ 0.50 → dealers are <strong>half hedged</strong>, and buying per pip is at its largest</td><td>Dealers have sold half of the full hedge, and selling per pip is at its largest</td></tr>
+      <tr><td>Beyond 1.1600</td><td>Calls ITM, delta → 1.0 → <strong>buying continues</strong>, fading only well past the strike. <strong>No resistance in this</strong></td><td>Selling continues past the strike. <strong>This is the resistance</strong></td></tr>
+    </table>
+  </div>
   <p>
-    Key point: the resistance is <strong>not</strong> dealers actively
-    selling at the level — it's the disappearance of the buying that was
-    supporting the move. The market loses its fuel.
+    So the resistance, where there is any, is <strong>dealers who own the calls actively
+    selling into the rise</strong> — not dealers who sold calls running out of buying. At
+    the strike they have half their buying still to do. Which of the two is at work at a
+    given strike, the open interest does not say.
+  </p>
+
+  <h3>What happens at a put wall (the mirror)</h3>
+  <p>
+    Falling toward a big put strike: dealers who <strong>sold</strong> the puts sell to
+    hedge growing put delta, accelerating the decline, are half hedged at the strike, and
+    <em>keep selling through it</em> — the decline gathers pace rather than stalling.
+    Dealers who <strong>own</strong> the puts buy as price falls, most heavily at the
+    strike, and that buying is the <strong>support</strong>.
   </p>
 
   <div class="tl-solid amber">
-    <strong>The misconception to drop:</strong> a wall is not a wall of
-    sellers waiting to push price back down. It's the point where dealer
-    hedging <em>demand</em> runs out — the mechanism is an absence of further
-    buying, not the appearance of selling. Get this backwards and "why did it
-    stall right there with no seller in sight" stops making sense.
+    <strong>The sting in the standard assumption.</strong> Put the two walls together
+    under the share-options convention above — hedgers own the calls and sold the puts —
+    and the call wall is a brake while the <strong>put wall is an accelerator</strong>,
+    which is the opposite of support. The tidy picture of resistance above and support
+    below needs hedgers to own <em>both</em> the calls and the puts.
   </div>
 
-  <h3>Why put walls are support (mirror image)</h3>
+  <h3>Gamma vs. time — it gathers, it doesn't explode</h3>
   <p>
-    Falling toward a big put strike: dealers sell to hedge growing put delta
-    (accelerating the decline) → at the strike, delta → −1.0, hedging
-    complete → selling evaporates → the decline stalls → <strong>support.</strong>
+    At the strike, gamma rises as <strong>one over the square root of the time left</strong>
+    — from 30 days to 1 day that is about <strong>5.5×</strong> (0.013 → 0.073 of delta
+    per 10 pips). It grows; it does not explode. <strong>Away</strong> from the strike it
+    does the opposite and <em>falls</em>: 150 pips out it is 0.015 with five days left
+    and 0.002 with one.
   </p>
-
-  <h3>Gamma vs. time — why effects intensify near expiry</h3>
-  <p>Gamma for at-the-money options rises exponentially as DTE → 0.</p>
   <ul>
-    <li><strong>2+ weeks out:</strong> gamma flat; hedging gradual; wall effects muted.</li>
-    <li><strong>~1 week:</strong> gamma rising; walls exert stronger influence.</li>
-    <li><strong>Final 48 hours:</strong> gamma peaks; hedging intense; max-pain magnetism strongest; walls most effective.</li>
+    <li><strong>2+ weeks out:</strong> gamma flat across strikes; hedging gradual; wall effects muted.</li>
+    <li><strong>~1 week:</strong> gamma rising at strikes <em>near the price</em>; walls near the price exert stronger influence.</li>
+    <li><strong>Final 48 hours:</strong> gamma peaks at the strike <em>nearest the price</em>; hedging there is rapid; the framework holds that max-pain magnetism is strongest and walls most effective.</li>
   </ul>
+  <div class="tl-solid amber">
+    <strong>Which way "effects intensify near expiry" actually cuts.</strong> The hedging
+    does not get larger everywhere — it <em>gathers</em> at the one or two strikes nearest
+    the price and leaves the rest. <strong>A wall 150 pips away with one day to go has
+    almost no gamma left, however many contracts are open there.</strong> So a distant
+    wall matters <em>less</em> at 2 DTE than at 20, not more.
+  </div>
   <p>
-    Practical takeaway: focus on the <strong>nearest expiration with
-    significant liquidity</strong> — monthly expiry (typically the third
-    Friday) and weeklies are the key dates.
+    Practical takeaway: focus on the <strong>nearest expiration with significant
+    liquidity</strong>, and <strong>read the expiry dates off the grid</strong> rather
+    than assuming them — the third Friday is the share market's convention, and August
+    2025's monthly euro option expired on Friday the 8th, the second Friday of that month.
   </p>
 
   <h3>When walls break — the gamma squeeze</h3>
@@ -759,33 +1015,87 @@ Dealers who thought they were hedged now need MORE long exposure
 Rapid catch-up buying → price accelerates higher</pre>
   </div>
   <p>
-    A <strong>gamma squeeze</strong> is hedging chasing price through a
-    broken high-OI strike, accelerating the breakout. The same positioning
-    that created resistance becomes fuel once breached. <strong>The bigger
-    the wall, the bigger the potential squeeze.</strong> (Puts: the same in
-    reverse — forced selling below a broken put wall.)
+    A <strong>gamma squeeze</strong> is hedging chasing price through a broken high-OI
+    strike, accelerating the breakout. It needs dealers to have <strong>sold</strong> the
+    options at that strike; dealers who own them do the opposite and take away from the
+    move. <strong>The bigger the wall, the bigger the potential effect — in whichever
+    direction.</strong> (Puts: the same in reverse — forced selling below a broken put
+    wall.)
   </p>
   <ul>
-    <li>Wall <strong>holds</strong> → price stalls, hedging complete, momentum dies → look for reversal/consolidation.</li>
-    <li>Wall <strong>breaks</strong> → squeeze ignites → expect acceleration to the next major level.</li>
+    <li>Wall <strong>holds</strong> → the reading is that dealers own the options here and lean against the move → look for reversal/consolidation.</li>
+    <li>Wall <strong>breaks</strong> → the reading is that dealers sold them → squeeze ignites → expect acceleration to the next major level.</li>
   </ul>
+
+  <div class="tl-solid red">
+    <strong>The same positioning cannot do both.</strong> Hedgers who own the calls lean
+    against moves on <em>both</em> sides of the strike; hedgers who sold them push on both
+    sides. So "the positioning that created resistance becomes fuel once breached" does
+    not follow from one book — for a wall to resist and <em>then</em> feed a squeeze, the
+    holders have to change, or a second group has to take over. This is the contradiction
+    that Frameworks 1 and 3 inherit.
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Telling the two apart</div>
+    <h3>A brake narrows the range; an accelerator widens it</h3>
+    <p>
+      Run one example path over the last five days, starting 50 pips under the 8,450
+      calls at 1.1600, with the <em>same</em> driving moves in each case:
+    </p>
+    <div class="tl-datatable-wrap">
+      <table class="tl-datatable">
+        <tr><th>Case</th><th>High-to-low</th><th>Finish</th></tr>
+        <tr><td>Hedgers <strong>own</strong> the calls</td><td><strong>89 pips</strong></td><td><strong>1.1602</strong> — beside the strike</td></tr>
+        <tr><td><strong>No</strong> hedgers</td><td>133 pips</td><td>—</td></tr>
+        <tr><td>Hedgers <strong>sold</strong> the calls</td><td><strong>227 pips</strong></td><td><strong>1.1694</strong> — away from it</td></tr>
+      </table>
+    </div>
+    <p style="margin-bottom:0">
+      Which gives a test. Take the last five days of each expiry where price began within
+      50 pips of the largest strike; record the high-to-low range and where price
+      finished, against your usual range. <strong>Narrower, finishing at the strike →
+      brake. Wider, finishing away from it → accelerator. No difference → the strike told
+      you nothing.</strong>
+    </p>
+  </div>
+
+  <div class="tl-solid amber">
+    <strong>Published evidence, on a different scale.</strong> Baltussen, Da, Lammers
+    &amp; Martens (2021) studied more than 60 futures markets, currencies among them,
+    from 1974 to 2020, and found that the day's move up to the last half hour tends to
+    carry on in that last half hour — tying it to hedging by option market makers and
+    leveraged funds that are <strong>short gamma</strong>. That supports the accelerator
+    case in general. It says nothing about any one strike.
+  </div>
 
   <h3>The complete mental model</h3>
   <div class="tl-datatable-wrap">
     <table class="tl-datatable">
-      <tr><th>Scenario</th><th>Dealer hedging</th><th>Price behaviour</th><th>Implication</th></tr>
-      <tr><td>Approaching call wall</td><td>buying</td><td>rally supported, stalls at wall</td><td>resistance / reversal</td></tr>
-      <tr><td>Breaks call wall</td><td>chase-buying</td><td>gamma squeeze</td><td>ride momentum to next level</td></tr>
-      <tr><td>Approaching put wall</td><td>selling</td><td>decline accelerates, stalls at wall</td><td>support / bounce</td></tr>
-      <tr><td>Breaks put wall</td><td>chase-selling</td><td>squeeze down</td><td>ride momentum to next level</td></tr>
-      <tr><td>Between walls</td><td>minimal</td><td>range-bound, technical-driven</td><td>trade the range; watch for break</td></tr>
-      <tr><td>Near expiration</td><td>amplified</td><td>max-pain magnetism, sharp moves</td><td>expect vol; respect walls</td></tr>
+      <tr><th>Scenario</th><th>If dealers <strong>sold</strong> the options</th><th>If dealers <strong>own</strong> them</th><th>The framework's reading</th></tr>
+      <tr><td>Approaching call wall</td><td>buying, most of all at the wall</td><td>selling, most of all at the wall</td><td>rally supported, then stalls at wall → resistance / reversal</td></tr>
+      <tr><td>Breaks call wall</td><td>chases with more buying</td><td>keeps selling into the move</td><td>gamma squeeze → ride momentum to next level</td></tr>
+      <tr><td>Approaching put wall</td><td>selling, most of all at the wall</td><td>buying, most of all at the wall</td><td>decline accelerates, then stalls → support / bounce</td></tr>
+      <tr><td>Breaks put wall</td><td>chases with more selling</td><td>keeps buying into the move</td><td>squeeze down → ride momentum to next level</td></tr>
+      <tr><td>Between walls</td><td>still buying rises, selling falls — the trades here are as large as at the walls</td><td>still selling rises, buying falls</td><td>"minimal hedging; range-bound, technical-driven" → trade the range</td></tr>
+      <tr><td>Near expiration</td><td colspan="2" style="text-align:center">gamma gathers at the strike nearest the price, whichever side holds it</td><td>effects amplified → expect vol; respect walls</td></tr>
     </table>
   </div>
+  <div class="tl-solid red">
+    <strong>Read that last column with care.</strong> It follows the first column when a
+    wall breaks and the second when a wall holds — it borrows from both sides as needed,
+    which is why it can never be wrong and never tells you anything. Note too that it
+    calls hedging "minimal" between the walls while the arithmetic puts the trades there
+    at the same size as at the walls. Before leaning on any line of it, find out by
+    counting which side your market behaves like.
+  </div>
   <p>
-    <strong>The feedback loop:</strong> price move → delta change → hedging →
-    more price movement. <strong>OI tells you <em>where</em> the loop
-    engages; gamma tells you <em>how powerful</em> it will be.</strong>
+    <strong>The feedback loop:</strong> price move → delta change → hedging → more price
+    movement, <em>or less</em>. The loop feeds moves where dealers sold the options and
+    starves them where dealers own them. <strong>OI tells you <em>where</em> the loop
+    could engage; gamma tells you <em>how large</em> the hedging trades would be. Neither
+    tells you which way the loop runs.</strong>
   </p>
 
   <div class="tl-box repo">
@@ -813,6 +1123,15 @@ Rapid catch-up buying → price accelerates higher</pre>
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Lesson 06 — Trading Frameworks</h2>
   <p>Five frameworks; use the ones that fit your style, and integrate them gradually.</p>
+  <div class="tl-solid red">
+    <strong>Each framework rests on the Lesson 05 story, which runs two ways — so each is
+    stated here with what it assumes.</strong> Frameworks 1 and 3 assume
+    <em>opposite</em> things about the same wall: Framework 1 needs dealers to own the
+    options there (a brake), Framework 3 needs them to have sold them (an accelerator).
+    One book cannot cap price and then fuel it. None of the four has been shown to work;
+    each is a hypothesis with rules clear enough to be tested, which is the most useful
+    thing a framework can be.
+  </div>
 
   <h3>Framework 5 first — the daily prep ritual (10–15 min, non-negotiable)</h3>
   <div class="tl-steps">
@@ -846,6 +1165,7 @@ Rapid catch-up buying → price accelerates higher</pre>
   <h3>Framework 1 — Wall-to-Wall Range Trading</h3>
   <ul>
     <li><strong>Concept:</strong> between the put wall (support) and the call wall (resistance) the market tends to oscillate; dealer hedging defends both ends. Trade the range until it breaks.</li>
+    <li><strong>What it assumes:</strong> that dealers <strong>own</strong> the options at <em>both</em> walls. Dealers who sold them would be pushing price through the walls, not holding it between them.</li>
     <li><strong>Use when:</strong> walls are clearly defined (3×+), price is mid-range, there's no major catalyst, and there are <strong>5+ DTE</strong> (moderate gamma).</li>
     <li><strong>Long</strong> near the put wall / <strong>short</strong> near the call wall on momentum exhaustion.</li>
     <li><strong>Stop:</strong> beyond the wall (10–20 pips FX). <strong>Targets:</strong> the max-pain zone, then the opposite wall.</li>
@@ -855,14 +1175,23 @@ Rapid catch-up buying → price accelerates higher</pre>
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Lesson example trade</div>
     <p style="margin-bottom:0">
-      PW 1.1350 / CW 1.1550 / MP 1.1450 → long 1.1360, stop 1.1330, T1 1.1450
-      (90 pips), T2 1.1530 (170 pips) — risking 30 pips to make 90–170.
+      PW 1.1330 / MP 1.1480 / CW 1.1580 (the worked ladder, converted at a 20-pip
+      basis) → long 1.1340, stop 1.1310, T1 1.1480 (140 pips), T2 1.1560 (220 pips) —
+      risking 30 pips to make 140–220.
+    </p>
+    <p style="margin-bottom:0">
+      That is <strong>4.7 to 1</strong> at the first target, which breaks even at a
+      <strong>18% win rate</strong>. So what the neat picture has to do on your market is
+      turn at the wall more than about one time in six. A ratio is not an edge — count the
+      turns.
     </p>
   </div>
 
   <h3>Framework 2 — Max Pain Reversion</h3>
   <ul>
     <li><strong>Concept:</strong> price gravitates toward max pain as expiry approaches; strongest in the final hours before settlement.</li>
+    <li><strong>What it assumes:</strong> that there is a pull at all. The one well-known study found US <em>shares</em> clustering at strikes on expiry days; for currency futures it is a hypothesis.</li>
+    <li><strong>The arithmetic:</strong> the worked setup — short 1.1545, stop 1.1600 (beyond the call wall), target 1.1480 — risks 55 pips to make 65, a ratio of <strong>1.2 to 1</strong> needing a <strong>46% win rate</strong>. A reversion trade has to be right nearly half the time to pay, so this is the framework that most needs a count behind it: over your last twenty expiries, how many finished nearer to max pain than they stood two days before?</li>
     <li><strong>Use when:</strong> within <strong>2 days of expiry</strong> (ideally the final 24h), price is meaningfully extended from max pain (<strong>50+ pips FX, 20+ points indices</strong>), and there's no major news catalyst that could override positioning.</li>
     <li>Long below MP on stabilisation / short above MP on exhaustion. <strong>Stop</strong> beyond the nearest wall. <strong>Target</strong> max pain (or a partial there).</li>
     <li>Magnetism strength: 5+ DTE weak · 2–4 DTE moderate · 1 DTE strong · expiry day maximum. Don't fight a clear trend far from expiry.</li>
@@ -872,14 +1201,19 @@ Rapid catch-up buying → price accelerates higher</pre>
   <h3>Framework 3 — Wall Break Momentum</h3>
   <ul>
     <li><strong>Concept:</strong> a decisive break of a major wall flips dealer hedging from resistance to acceleration — trade the gamma squeeze in the break direction.</li>
+    <li><strong>What it assumes:</strong> that dealers <strong>sold</strong> the options at that wall, so their hedging chases price. This is the opposite of what Framework 1 assumes about the same wall.</li>
+    <li><strong>The arithmetic:</strong> long 1.1600 (20 pips beyond the wall), stop 1.1570 back inside it, target 1.1650 — 30 pips risked for 50, a ratio of <strong>1.7 to 1</strong> needing a <strong>38% win rate</strong>.</li>
     <li><strong>Use when:</strong> a convincing break occurs (not a touch), ideally with a fundamental catalyst; a clean break, not choppy grinding.</li>
     <li><strong>Confirming a real break:</strong> weak = barely crosses, low volume/thin session, immediate reversal attempt → avoid/wait. Strong = <strong>20+ pips beyond the wall</strong>, elevated volume/active session, no immediate reversal, catalyst present → high-probability continuation.</li>
     <li><strong>Stop:</strong> back inside the broken wall. <strong>Target:</strong> next major OI level or a technical target.</li>
-    <li><strong>Size matters:</strong> a 10,000-contract wall break beats a 3,000-contract one — prioritise the largest concentrations for the most explosive moves.</li>
+    <li><strong>Size matters:</strong> a 10,000-contract wall break beats a 3,000-contract one — prioritise the largest concentrations for the most explosive moves. That holds only where dealers sold those options; where they own them, <strong>a larger wall is a larger brake</strong>.</li>
   </ul>
 
   <h3>Framework 4 — OI Confirmation (filter, not signal)</h3>
-  <p>Use OI to validate or invalidate technical setups:</p>
+  <p>
+    Use OI to validate or invalidate technical setups. <strong>What it assumes:</strong>
+    the brake reading of both walls, as Framework 1 does.
+  </p>
   <div class="tl-datatable-wrap">
     <table class="tl-datatable">
       <tr><th>Technical setup</th><th>OI alignment</th><th>Action</th></tr>
@@ -896,6 +1230,12 @@ Rapid catch-up buying → price accelerates higher</pre>
     Principle: <strong>OI doesn't replace technical analysis — it enhances
     it.</strong> Aligned → conviction up; conflicting → skip or reduce size.
   </p>
+  <div class="tl-solid amber">
+    <strong>This is the easiest of the four to test</strong>, because it only sorts
+    trades you were taking anyway. Mark each one in the journal as aligned, conflicting
+    or neither, and compare the three groups after fifty trades. If the aligned group has
+    not done better, the filter has not earned its place.
+  </div>
 
   <h3>Position management with OI</h3>
   <ul>
@@ -954,15 +1294,20 @@ Rapid catch-up buying → price accelerates higher</pre>
       <tr><th>Concept</th><th>Formula / value</th><th>Notes</th></tr>
       <tr><td>Basis</td><td><code>Basis = futures − spot</code></td><td>measure it, don't model it</td></tr>
       <tr><td>Spot conversion</td><td><code>Spot level = strike − basis</code></td><td>JPY: invert first (<code>1/rate</code>), then subtract</td></tr>
-      <tr><td>Max pain</td><td>strike minimising total option-holder payout</td><td>lowest total pain across candidate strikes</td></tr>
+      <tr><td>Max pain</td><td>the <em>finish</em> minimising total writer payout</td><td>Σ below: CallOI×(Finish−Strike); Σ above: PutOI×(Strike−Finish)</td></tr>
       <tr><td>Wall significance — weak</td><td>1.5×</td><td>vs. surrounding strikes</td></tr>
       <tr><td>Wall significance — moderate</td><td>2×</td><td>vs. surrounding strikes</td></tr>
-      <tr><td>Wall significance — strong</td><td><strong>3×+</strong></td><td>vs. surrounding strikes</td></tr>
-      <tr><td>P/C ratio bands</td><td>&lt;0.7 · 0.7–1.0 · 1.0–1.3 · &gt;1.3</td><td>bullish → neutral → cautious → hedging/fear</td></tr>
+      <tr><td>Wall significance — strong</td><td><strong>3×+</strong></td><td>vs. surrounding strikes — a description, not a probability</td></tr>
+      <tr><td>P/C ratio bands</td><td>&lt;0.7 · 0.7–1.0 · 1.0–1.3 · &gt;1.3</td><td>no source; a share-option convention, usually on volume not OI</td></tr>
+      <tr><td>Carry check</td><td><code>Spot × rate gap × days/360</code></td><td>run-off ≈0.64 pip/day; roll jump ≈58 pips on a fresh 91-day contract</td></tr>
+      <tr><td>Delta on 6E</td><td>1 pip = <strong>$12.50</strong> a contract</td><td>at the strike the hedge is <strong>half</strong> the position, not all of it</td></tr>
+      <tr><td>Gamma vs time</td><td>grows as <strong>1/√t</strong> at the strike</td><td>≈5.5× from 30 DTE to 1; <em>falls</em> away from the strike</td></tr>
+      <tr><td>Break-even win rates</td><td>F1 <strong>18%</strong> · F2 <strong>46%</strong> · F3 <strong>38%</strong></td><td>from each framework's own risk:reward</td></tr>
+      <tr><td>Publication hours</td><td>≈06:00 UK preliminary, ≈16:00 UK final</td><td>an hour earlier when the clocks are out of step; changing 1 Jan 2027</td></tr>
       <tr><td>Max-pain window</td><td>strongest final <strong>48h</strong></td><td>weak at 5+ DTE</td></tr>
       <tr><td>Break confirmation</td><td>20+ pips beyond the wall</td><td>plus volume, no instant reversal, catalyst</td></tr>
       <tr><td>Month codes</td><td>F G H J K M N Q U V X Z (Jan→Dec)</td><td><code>6EU5</code> = EUR/USD Sep 2025</td></tr>
-      <tr><td>Market scale</td><td>≈$700T derivatives</td><td>vs. ~$100T equities / ~$130T bonds</td></tr>
+      <tr><td>Market scale</td><td>≈$846T notional / ≈$22T market value</td><td>2.66× equities+bonds by notional; 7% by market value</td></tr>
       <tr><td>OI data lag</td><td>one day (previous close)</td><td>recalc basis every session</td></tr>
     </table>
   </div>
@@ -972,11 +1317,15 @@ Rapid catch-up buying → price accelerates higher</pre>
   <div class="tl-takeaways">
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>OI measures commitment, volume measures activity.</strong> Rising OI means new money is entering; falling OI means positions are closing — the same price move implies opposite things depending on which one moved with it.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>CME strikes are futures prices, not spot.</strong> A level has to be converted with <code>spot = futures strike − basis</code> (basis = futures − spot) before it means anything on a broker's chart — with an extra inversion step for JPY pairs.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Walls are relative outliers, not big absolute numbers.</strong> The 3× rule of thumb — a strike needs roughly 3× the OI of its neighbours before it counts as a strong, high-probability level.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Gamma hedging is the mechanism behind walls, not folklore.</strong> Dealers who sold options must rehedge as price moves; that mechanical buying/selling is what creates — and then exhausts — the pressure at a wall.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A wall breaking flips the same mechanism into a squeeze.</strong> The positioning that created resistance becomes fuel once breached — the bigger the wall, the bigger the potential squeeze.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The heatmap is a day old and a snapshot, not a promise.</strong> It updates once daily off the previous close, and max pain shifts as OI changes — treat every level as probabilistic and always use a stop.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>None of the five trading frameworks have been run through this repo's honest OOS harness.</strong> These are applied study notes from an external course, not a validated MacroFXModel strategy — per the Lego Principle, an idea only counts as edge after realistic fills, real costs, and a true in-sample/out-of-sample split, none of which have been done here yet (see the real-time implementation ideas appendix below for what that would take).</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Walls are relative outliers, not big absolute numbers.</strong> The 3× rule of thumb — a strike needs roughly 3× the OI of its neighbours before the framework leans on it. The multiple says how far a strike stands out, not the odds of price stopping there.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>"Walls run out of fuel" is wrong, and the author withdrew it.</strong> At the strike delta is ≈0.50, so a dealer who sold the calls is only <em>half</em> hedged and keeps buying through it — there is no resistance in that story. Resistance needs dealers to <strong>own</strong> the calls and sell into the rise.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Open interest cannot tell you which side dealers are on.</strong> It counts contracts, not sides. The same wall is a brake if they own the options and an accelerator if they sold them, and the same positioning cannot cap price and then fuel a squeeze through it. Every "dealer gamma" number, the flip level included, starts from an assumption — and nothing is published for FX.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The heatmap is a day old and a snapshot, not a promise.</strong> It updates once daily off the previous close — before ≈06:00 UK the newest count is the day <em>before</em> yesterday's — and max pain shifts as OI changes. Treat every level as probabilistic and always use a stop.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Gamma gathers near expiry; it does not swell everywhere.</strong> At the strike it grows as 1/√t (≈5.5× from 30 DTE to 1), but <em>falls</em> away from it — so a wall 150 pips out on expiry eve has almost no gamma left, however many contracts sit there.</span></div>
+    <!-- DESK:START -->
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The desk has tested the three central claims on its own data, and all three came back null.</strong> <em>Walls:</em> wall-minus-placebo break rates within ±2.1pp, every confidence interval containing 0, intervals excluding a wall-specific excess above ~2.8pp — "treat OI walls as ordinary levels" (wall-placebo, banked 2026-09-23, re-audited 2026-10-24). <em>Max pain:</em> null — "a level to know about, not a magnet" (oi-max-pain, 2026-09-10). <em>The gamma regime:</em> 1,963 trades over 4,632 sessions 2020–2026, <strong>−0.081 R per trade after costs [−0.124, −0.039]</strong>, negative on all three pairs and both halves — "no FX system from the gamma regime" (gamma-regime-trades-fx, 2026-10-20). The one positive result, a vol-matched range effect, is equity-index only and FX does not carry it (gex-range-es).</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The wall test failed its first audit on exactly the two traps Lesson 03 teaches.</strong> The original build compared futures-priced walls against CFD prices <em>without the futures–CFD basis</em> (EUR +25 pips, JPY −66, CHF −37, NQ ≈+100 points) and did not swap call/put on the inverted pairs (USD/JPY, CAD, CHF) — so it could not have seen a 4–6pp effect even if one existed. Corrected, it was still null. Lesson 03 is not bookkeeping; getting it wrong silently destroys the test.</span></div>
+    <!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 09</span></div>
@@ -1052,15 +1401,18 @@ Rapid catch-up buying → price accelerates higher</pre>
     <div class="tl-answer">
       Max pain is the strike at which option holders (calls and puts
       combined) would lose the most if the underlying expired there — the
-      strike where option sellers keep the most premium. Simplified
-      calculation: for each candidate strike, call pain = call OI ×
-      max(0, strike − current price), put pain = put OI × max(0, current
-      price − strike), total pain = call pain + put pain; max pain is the
-      strike with the <em>lowest</em> total pain. It is most relevant within
-      2–3 days of expiration, when magnetism is strongest; earlier than that
-      other factors dominate, it shifts as OI changes (it's a snapshot, not a
-      fixed target), and it's one input among many, never a guaranteed
-      target.
+      strike where option sellers keep the most premium. The calculation runs over
+      candidate <em>finishing</em> prices, not the current price: for each finish, add
+      call OI × (finish − strike) over every strike <em>below</em> it and put OI ×
+      (strike − finish) over every strike <em>above</em> it; max pain is the finish with
+      the <em>lowest</em> total. ("Pain" is what the writers pay out.) Note that the
+      valley has a flat floor — on the worked ladder, $6.7m at max pain against $7.6m and
+      $8.7m one strike either side. It is most relevant within
+      2–3 days of expiration, when magnetism is said to be strongest; earlier than that
+      other factors dominate, it shifts as OI changes (it's a snapshot, not a fixed
+      target), and it's one input among many, never a guaranteed target. The only
+      well-known evidence is on US shares on expiry days; for currency futures it is a
+      hypothesis.
     </div>
   </details>
   <details class="tl-quiz">
@@ -1077,17 +1429,23 @@ Rapid catch-up buying → price accelerates higher</pre>
     </div>
   </details>
   <details class="tl-quiz">
-    <summary>Q9. Explain why a call wall is resistance <em>without</em> saying "dealers sell there" (the fuel-exhaustion mechanism).</summary>
+    <summary>Q9. A call wall is said to be resistance. What has to be true about the dealers for that to work, and what does their hedge look like at and beyond the strike?</summary>
     <div class="tl-answer">
-      As price approaches a big call strike, the calls dealers sold gain
-      delta, so dealers buy the underlying to stay hedged — that buying is
-      what supports the rally on the way up. Once price reaches or passes the
-      strike, those calls go in the money and their delta saturates near 1.0,
-      meaning dealers are now fully hedged and have no further need to buy.
-      The buying pressure that was fuelling the rally simply stops — not
-      because anyone starts selling, but because the source of buying runs
-      out. Without that fuel, the rally stalls, and that stall is what shows
-      up on a chart as resistance.
+      The dealers have to <strong>own</strong> those calls. Then, as price rises toward
+      the strike, the calls gain delta and the owners <em>sell</em> the underlying to stay
+      hedged; that selling leans against the rally, is heaviest right at the strike, and
+      carries on past it. That selling is the resistance.
+      <br><br>
+      If instead the dealers <em>sold</em> those calls, there is no resistance in the
+      mechanism at all. They buy as price rises, and at the strike delta is only ≈0.50 —
+      the hedge is <strong>half done</strong> and changing faster there than anywhere
+      else, with the buying continuing through the strike and fading only well beyond it
+      (100 pips past: 6,692 futures of a possible 8,450, still adding ~190 per 10 pips).
+      <br><br>
+      So the earlier "fuel exhaustion" answer — that dealers are fully hedged at the
+      strike and the buying simply stops — is wrong, and the author withdrew it. Open
+      interest counts contracts, not sides, so it cannot tell you which of the two is at
+      work at a given strike.
     </div>
   </details>
   <details class="tl-quiz">
@@ -1097,13 +1455,16 @@ Rapid catch-up buying → price accelerates higher</pre>
       sell as price falls to stay hedged — this amplifies moves, accelerating
       trends. A long-gamma dealer (one who bought options) must sell as price
       rises and buy as price falls — this dampens moves, producing mean
-      reversion. Dealers are typically net short gamma, since retail and
-      institutions are net option buyers in aggregate. The gamma flip is the
-      price level where aggregate dealer gamma exposure changes sign —
-      trading above it behaves like a short-gamma (accelerating) regime,
-      below it like a long-gamma (dampening) one, or vice versa; it's
-      estimable from the OI distribution and is itself a structural level
-      worth watching.
+      reversion. <strong>Which one dealers actually are cannot be read from open
+      interest</strong>, which counts contracts and not sides — so the earlier answer
+      ("typically net short gamma") was an assumption presented as a fact. Every
+      published estimate makes one: the best-known, SqueezeMetrics on US share options,
+      assumes investors sell calls and buy puts, so dealers own the calls and have sold
+      the puts; others assume dealers sold most options of both kinds. Nothing is
+      published for FX. The gamma flip is the price level where aggregate dealer gamma
+      changes sign — but it exists only relative to such an assumption: on the worked
+      ladder the share convention puts it at 1.1489, the mirror assumption gives the
+      mirror level, and if dealers sold every option there is no flip at all.
     </div>
   </details>
   <details class="tl-quiz">
@@ -1115,10 +1476,12 @@ Rapid catch-up buying → price accelerates higher</pre>
       wall rather than stalling there, those puts move further in the money
       and delta pushes toward −1.0 faster than dealers' existing hedge
       accounts for, forcing rapid additional selling to catch up. That
-      catch-up selling is the squeeze: the same positioning that was
-      providing "support" on the way down becomes the fuel accelerating the
-      decline once the wall is broken, mirroring the call-wall breakout case
-      exactly but in the downward direction.
+      catch-up selling is the squeeze, mirroring the call-wall breakout case exactly but
+      in the downward direction. <strong>Note what it does not show:</strong> those puts
+      were never providing support on the way down. A dealer who sold them sells all the
+      way into the strike and on through it — the squeeze is that same selling
+      continuing, not a reversal of it. For a put wall to hold <em>and then</em> feed a
+      squeeze, the holders would have to change, or a second group take over.
     </div>
   </details>
   <details class="tl-quiz">
