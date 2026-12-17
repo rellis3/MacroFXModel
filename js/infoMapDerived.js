@@ -2644,6 +2644,7 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/broadcastHeadline.js",
      "js/terminal/dayAheadCore.js",
+     "js/terminal/gammaLivePanel.js",
      "js/terminal/helixScoreCore.js",
      "js/terminal/jarvisCandles.js",
      "js/terminal/jarvisCcyCore.js",
@@ -3957,7 +3958,7 @@ export const DERIVED = {
     {
      "file": "oi-dashboard-v2.html",
      "exists": true,
-     "lastModified": "2026-12-10",
+     "lastModified": "2026-12-17",
      "hub": [
       "live"
      ]
@@ -4060,6 +4061,7 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
+     "js/terminal/gammaLivePanel.js",
      "js/terminal/ivSurfaceCore.js",
      "js/terminal/jarvisViewVolSurface.js",
      "js/terminal/optionsView.js",
@@ -5162,7 +5164,7 @@ export const DERIVED = {
     {
      "file": "oi-dashboard-v2.html",
      "exists": true,
-     "lastModified": "2026-12-10",
+     "lastModified": "2026-12-17",
      "hub": [
       "live"
      ]
@@ -5198,6 +5200,7 @@ export const DERIVED = {
     "terminal": [
      "js/terminal/dataAge.js",
      "js/terminal/gammaHoloCore.js",
+     "js/terminal/gammaLivePanel.js",
      "js/terminal/helixFetch.js",
      "js/terminal/ivSurfaceCore.js",
      "js/terminal/jarvisGammaCore.js",
