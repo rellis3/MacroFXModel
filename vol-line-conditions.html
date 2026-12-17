@@ -135,20 +135,25 @@
       point of the arrow. The rise in the hit rate is the engine saying "a breakout is likely here", and you get that for nothing.</div>
     <div class="p"><b>The touch count changes almost nothing.</b> First, second, third, fourth-and-later touches all sit within a couple of
       points of each other, and the arrow never pulls clear of the dumb rule on any of them.</div>
-    <div class="p"><b>Hit rate is not payoff, and now you can see it.</b> Sections 5 to 7 price every touch. Across all of them
-      gross R sits within a hair of zero on all four markets (&minus;0.013 to +0.007), and the spread is worth 0.025 to 0.08R a touch
-      &mdash; bigger than any band's gross edge. <b>The eye-catching bands are thin and do not agree across markets</b>: gold's best is
-      60&ndash;100% on 176 touches, NQ's best is 50&ndash;60% while its 60&ndash;100% band is negative. That is what noise looks like.</div>
-    <div class="p"><b>Filtering to a higher % makes it worse, not better.</b> "Every touch, only &ge;50%" loses more than its own coin
-      flip on all four markets. The intuition that a confident reading is a better entry is the one thing the payoff view contradicts
-      outright.</div>
-    <div class="p"><b>One trade at a time, closing or reversing when a later touch disagrees: none of it helps.</b> Every config loses
-      net, and almost all of them lose more than the same management run on a coin flip. That is the expected answer &mdash; management
-      reshapes a distribution and only moves the mean if the entries carry something &mdash; but it is now measured here rather than
-      asserted. <span class="chip c-null">direction: NULL</span> <span class="note">book &sect;44, 0 of 4 markets; and
+    <div class="p"><b>Hit rate is not payoff, and now you can see it.</b> Sections 5 to 7 price every touch. Gross R sits within a
+      hair of zero on gold, EURUSD and GBPUSD (+0.002 to +0.006, every range spanning zero) and is <b>reliably negative on NQ</b>
+      (&minus;0.021, range &minus;0.038 to &minus;0.004). Spread is worth 0.024 to 0.076R a touch &mdash; bigger than any band's gross
+      edge &mdash; so <b>net R is reliably negative on all four markets</b>, with every range clear of zero.</div>
+    <div class="p"><b>Nothing in the slicing survives.</b> No confidence band and no line has a gross range clear of zero on the
+      positive side, on any market. The eye-catching cells are thin and do not agree between markets, which is what noise looks like.</div>
+    <div class="p"><b>One trade at a time, closing or reversing when a later touch disagrees: none of it beats a coin flip.</b> Each
+      config is run against 20 independent coin-flip arms on the same entries and timing, and counts only if it clears the best of the
+      20. <b>0 of 28 configs do.</b> The basic configs land within a hundredth of an R of their own placebo &mdash; management reshapes
+      a distribution and only moves the mean if the entries carry something. Filtering to &ge;40% or &ge;50% looks clearly worse than
+      not filtering, though part of that gap sits inside the placebo spread.
+      <span class="chip c-null">direction: NULL</span> <span class="note">book &sect;44, 0 of 4 markets; and
       vol-line-touch-layers, 137,524 touches, every version negative after spread</span></div>
     <div class="note">Sections 5 to 7 are <b>exploratory, not pre-registered</b>: they describe outcomes already banked elsewhere in
-      payoff terms. No cell here is a result, and a cell that looks good is at most a candidate for its own test.</div>
+      payoff terms. No cell here is a result, and a cell that looks good is at most a candidate for its own test.
+      <b>Corrected 2026-12-17</b> after a bug audit of the first version found five faults (futures pooled with cash, a position booked
+      twice in the book, missing bars read as zero, a placebo that replayed one fixed coin-flip sequence, and near-zero-risk touches
+      dominating the mean). The direction of every conclusion survived; several numbers did not. See
+      <code>scripts/vol-line-payoff/build.mjs</code> for what each fault was and what it changed.</div>
   </div>
 
 </div>
@@ -277,7 +282,7 @@ function renderPayoff(){
   // by line and by touch
   const L = Object.entries(m.by_line).map(([k, v]) => ({ k, ...v })).sort((a, b) => b.R - a.R);
   $('payLine').innerHTML = payRows(L, 'Line');
-  const T = Object.entries(m.by_touch).map(([k, v]) => ({ k: k === '4' ? '4th or later' : k + (k === '1' ? 'st' : k === '2' ? 'nd' : 'rd') + ' touch', ...v }));
+  const T = Object.entries(m.by_touch).map(([k, v]) => ({ k: k === '4+' ? '4th or later' : k + (k === '1' ? 'st' : k === '2' ? 'nd' : 'rd') + ' touch', ...v }));
   $('payTouch').innerHTML = payRows(T, 'Touch of this line today');
   const lineClear = L.filter(r => clear(r.ci)), cells = L.length + T.length + B.length;
   $('payNote').innerHTML = `<b>Count the cells.</b> ${cells} slices of ${MK} here; at a one-in-twenty chance each about
@@ -289,19 +294,23 @@ function renderPayoff(){
   const rows = m.book;
   $('cfgBar').innerHTML = rows.map(c => `<button class="tab" aria-pressed="${c.id === CFG}" data-c="${c.id}">${c.oneAtATime ? 'One at a time' : 'Every touch'}${c.onDisagree === 'close' ? ' &middot; close on disagree' : c.onDisagree === 'reverse' ? ' &middot; reverse on disagree' : ''}${c.minConf ? ' &middot; \u2265' + Math.round(c.minConf * 100) + '%' : ''}</button>`).join('');
   $('cfgBar').querySelectorAll('button').forEach(b => b.onclick = () => { CFG = b.dataset.c; renderPayoff(); });
-  $('bookTbl').innerHTML = `<table><thead><tr><th>Config</th><th>trades</th><th>closed early</th><th>net R a trade</th><th>coin-flip twin</th><th>real &minus; placebo</th></tr></thead><tbody>
+  $('bookTbl').innerHTML = `<table><thead><tr><th>Config</th><th>trades</th><th>closed early</th><th>net R a trade</th><th>${PAY.placebo_draws} coin flips: mean</th><th>their range</th><th>real &minus; placebo</th><th>beats every flip?</th></tr></thead><tbody>
     ${rows.map(c => `<tr${c.id === CFG ? ' style="background:var(--blue-bg)"' : ''}><td><b>${c.label}</b></td><td>${c.trades.toLocaleString()}</td>
       <td>${c.closed_early ? c.closed_early.toLocaleString() : '\u2013'}</td>
       <td>${rTxt(c.R_net)}</td><td class="mut">${fin(c.placebo_R_net) ? (c.placebo_R_net >= 0 ? '+' : '\u2212') + Math.abs(c.placebo_R_net).toFixed(3) : '–'}</td>
-      <td>${rTxt(c.real_minus_placebo)}</td></tr>`).join('')}
+      <td class="mut">[${c.placebo_lo}, ${c.placebo_hi}]</td>
+      <td>${rTxt(c.real_minus_placebo)}</td><td>${c.beats_placebo ? '<b class="up">yes</b>' : '<span class="mut">no</span>'}</td></tr>`).join('')}
   </tbody></table>`;
   const sel = rows.find(c => c.id === CFG) || rows[0];
-  const better = rows.filter(c => c.real_minus_placebo > 0);
+  const better = rows.filter(c => c.beats_placebo);
   $('bookNote').innerHTML = `<b>${sel.label}:</b> ${sel.trades.toLocaleString()} trades${sel.closed_early ? `, ${sel.closed_early.toLocaleString()} of them cut short because a later touch pointed the other way` : ''},
     ${rTxt(sel.R_net)} net a trade against a coin flip's ${sel.placebo_R_net >= 0 ? '+' : '\u2212'}${Math.abs(sel.placebo_R_net).toFixed(3)} on the same entries &mdash; <b>${rTxt(sel.real_minus_placebo)}</b> for knowing the arrow.
-    Across all ${rows.length} configs on ${MK}, ${better.length} beat${better.length === 1 ? 's' : ''} its own coin flip${better.length ? ` (${better.map(c => c.id).join(', ')})` : ''},
-    and every config loses money net. <b>Reconstruction check:</b> the 4-hour race replayed here agrees with the stored outcome on
-    ${m.race_agrees_with_stored_pct}% of ${m.priced.toLocaleString()} touches.`;
+    Each config is judged against <b>${PAY.placebo_draws} independent coin-flip arms</b>, and counts as beating them only if it clears the
+    <i>best</i> of the ${PAY.placebo_draws} &mdash; one lucky draw proves nothing. Across all ${rows.length} configs on ${MK},
+    <b>${better.length}</b> do${better.length === 1 ? 'es' : ''}${better.length ? ` (${better.map(c => c.id).join(', ')})` : ''}, and every config loses money net.
+    <b>Reconstruction check:</b> the 4-hour race replayed here agrees with the stored outcome on
+    ${m.race_agrees_with_stored_pct}% of ${m.priced.toLocaleString()} touches. Cash CFD only;
+    ${m.excluded_thin_risk} touches whose stop sat within ${PAY.min_risk_pct}% of the entry are excluded as arithmetic rather than risk.`;
 }
 
 (async function(){
