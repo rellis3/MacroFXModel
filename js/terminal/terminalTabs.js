@@ -38,6 +38,7 @@ import * as ACV from './autocorrView.js';
 import * as LLV from './leadLagView.js';
 import * as OPV from './optionsView.js';
 import * as OG from './optionsGroups.js';
+import { gammaLiveHtml, mountGammaLive } from './gammaLivePanel.js';
 import { terrainHtml, mountTerrain, terrainKeys, terrainStore, bookLegs } from './terrainPanel.js';
 import { smilePanelHtml, mountSmile, SMILE_SYMS } from '../smileChart.js';
 import { mountPathChart } from './pathChart.js';
@@ -868,6 +869,7 @@ async function renderOptions() {
 <p style="margin:4px 0 0">Price shows two dimensions: up and down. Options add a third, the <b>path</b>: every contract has a strike and an expiry, so the book shows at what price, by what date, the market is protected or speculating. Read it as positioning, one lens among several: every reading below carries what the Evidence Book found when it was tested.</p></div>
 ${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note" style="font-size:12px;margin:4px 0 0"></p>
 <div class="card" id="opt-mkt-bar" style="position:sticky;top:0;z-index:5;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px"><label class="lbl" for="opt-mkt" style="margin:0">Market</label><select id="opt-mkt" style="background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:4px 6px;font-size:14px;font-weight:600"></select><span class="muted" style="font-size:12px">Every chart on this tab shows this market. A chart that does not cover it says so. Data-source choices (CME, Cboe) stay on their own chart.</span><span id="opt-mkt-cov" style="flex-basis:100%;font-size:12px"></span></div>
+<div class="sfc" data-surface="panel.opt.gammalive">${sec('Live gamma chart', 'live price over the zones where option dealers\' hedging calms or speeds up moves')}${gammaLiveHtml()}</div>
 <div class="sfc" data-surface="panel.opt.skew"><div id="opt-skew"></div></div>
 <div class="sfc" data-surface="panel.opt.lines">${sec('Option lines', 'walls, max pain and gamma lines around the price')}<div id="opt-lad">${loading('option lines')}</div></div>
 <div class="sfc" data-surface="panel.opt.terrain">${sec('The terrain', 'open interest, the IV smile or gamma by expiry, and the labelled levels on one price axis')}${terrainHtml()}</div>
@@ -907,6 +909,8 @@ ${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note"
   const drawMarket = () => {
     const id = T.optMkt, name = nameOf(id);
     const cv = el('opt-mkt-cov'); if (cv) cv.textContent = OPV.coverageLine(id, cov);
+    // the live gamma chart
+    mountGammaLive(root, (T.gammaLive ??= {}), { id, store, idOf: OPV.idOf, nameOf }).catch(e => console.warn('gamma chart', e));
     // the terrain
     (T.terrain ??= {}).id = id;
     mountTerrain(root, J, T.terrain, { idOf: OPV.idOf, nameOf }).catch(e => console.warn('terrain', e));
@@ -940,7 +944,7 @@ ${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note"
     const g = T.optGroup;
     root.querySelectorAll('[data-optgrp]').forEach(b => { const on = b.dataset.optgrp === g; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; });
     for (const id of OG.ALL_PANELS) { const p = root.querySelector(`.sfc[data-surface="${id}"]`); if (p) p.style.display = OG.shows(g, id) ? '' : 'none'; }
-    const note = el('opt-grp-note'); if (note) note.textContent = g === 'fx' ? 'FX and commodity options: risk reversals, the option lines, the terrain and path of the market you pick, calls against puts and dealer hedging. The S&P, Nasdaq, Dow and Russell boards (gamma terrain, the IV smile, the VIX) are under Equity index options.' : 'Equity index options: gamma and open interest for the S&P 500, Nasdaq 100, Dow and Russell 2000, the IV smile from the Cboe index chains, dealer hedging and the VIX fear gauge.';
+    const note = el('opt-grp-note'); if (note) note.textContent = g === 'fx' ? 'FX and commodity options: the live gamma chart, risk reversals, the option lines, the terrain and path of the market you pick, calls against puts and dealer hedging. The S&P, Nasdaq, Dow and Russell boards (gamma terrain, the IV smile, the VIX) are under Equity index options.' : 'Equity index options: gamma and open interest for the S&P 500, Nasdaq 100, Dow and Russell 2000, the IV smile from the Cboe index chains, dealer hedging and the VIX fear gauge.';
     markets = OG.marketsFor(g, allMarkets); T.optMkt = OG.pickMarket(g, allMarkets, T.optMkt); fillSel();
     drawTables(); drawSkew();
   };

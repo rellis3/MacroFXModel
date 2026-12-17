@@ -5,7 +5,7 @@
 // The library is loaded on first visit from a pinned jsDelivr URL with an integrity hash (KLINE in kchartCore.js): nothing downloads for a session that never opens the tab, and a
 // changed file would not run. Colours are theme tokens read at draw time and repainted on 'themechange'. The linked selection (js/terminal/selectionCore.js) drives the market and
 // the candle size when linking is on. A PREVIEW feature (registry id tab.kchart): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
-import { KLINE, INDICATORS, TOKENS, toKline, periodFor, precisionFor, newerThan, levelsFromDay, mergeNearLines, styleFor, indicatorById, cleanSymbol, validateSettings, defaultSettings, describeSettings, loadSettings, saveSettings, settingsFor } from './kchartCore.js';
+import { KLINE, INDICATORS, TOKENS, toKline, periodFor, precisionFor, newerThan, levelsFromDay, dayFromBars, mergeNearLines, styleFor, indicatorById, cleanSymbol, validateSettings, defaultSettings, describeSettings, loadSettings, saveSettings, settingsFor } from './kchartCore.js';
 import { mountTfBar } from './timeframePills.js';
 import { attachMacroOverlays, overlayToolbar } from './kchartMacroView.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
@@ -156,9 +156,12 @@ ${overlayToolbar()}
     clearInterval(lvTimer); lvTimer = null;
     chart?.removeOverlay({ groupId: 'lv' }); dawn = ''; lvNote = ''; drawInfo();
     if (!lvOn || !chart) return;
-    if (!REPLAY_INSTRUMENTS[inst]) { lvNote = `Forecast and option lines cover the ${Object.keys(REPLAY_INSTRUMENTS).length} markets the Replay covers; ${inst} is not one of them.`; drawInfo(); return; }
-    const [day, qb] = await Promise.all([`/api/replay/day?inst=${inst}&date=${londonDate(Date.now())}`, '/api/vol-forecast/ladder-v2/qlike-today?track=cfd'].map(u => Promise.resolve().then(() => getJson(u)).catch(() => null)));
+    // the Replay's markets carry option walls and the plain forecast too; every other market on the QLIKE board reads its 5-minute bars for the open, high and low
+    const inReplay = !!REPLAY_INSTRUMENTS[inst], sym = inst;
+    const [raw, qb] = await Promise.all([inReplay ? `/api/replay/day?inst=${sym}&date=${londonDate(Date.now())}` : `/api/desk-bars?inst=${sym}&tf=5m&days=2`, '/api/vol-forecast/ladder-v2/qlike-today?track=cfd'].map(u => Promise.resolve().then(() => getJson(u)).catch(() => null)));
     if (my !== lvSeq || !chart) return;
+    if (!inReplay && qb?.ok && !qb.levels?.[sym]) { lvNote = `There are no forecast lines for ${instLabel(sym)} yet.`; drawInfo(); return; }
+    const day = inReplay ? raw : raw?.ok ? dayFromBars(sym, raw.bars, Date.now()) : null;
     const L = levelsFromDay(day ? { inst, ...day } : day, Date.now(), qb?.ok ? qb : null);
     lvNote = L.note; dawn = L.dawn ?? ''; drawInfo();
     if (!L.ok) return;

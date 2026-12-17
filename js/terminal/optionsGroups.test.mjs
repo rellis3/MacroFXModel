@@ -12,8 +12,9 @@ test('the tab opens on FX; every Options panel is registered and shown in at lea
   assert.deepEqual(GROUP_IDS, ['fx', 'index']);
   const reg = SURFACE_IDS.filter(id => id.startsWith('panel.opt.'));
   assert.deepEqual([...ALL_PANELS].sort(), [...reg].sort(), 'no Options panel is left out of both sub-sections');
-  assert.equal(PANELS.fx[0], 'panel.opt.skew', 'FX opens on the risk reversals');
-  assert.equal(PANELS.fx[1], 'panel.opt.lines');
+  assert.equal(PANELS.fx[0], 'panel.opt.gammalive', 'the live gamma chart is on top (owner 2026-12-17)');
+  assert.equal(PANELS.index[0], 'panel.opt.gammalive');
+  assert.equal(PANELS.fx[1], 'panel.opt.skew', 'then the risk reversals');
   for (const id of ['panel.opt.vix', 'panel.opt.smile']) { assert.ok(!shows('fx', id), `${id} is index content`); assert.ok(shows('index', id)); }
   assert.ok(shows('index', 'panel.opt.skew') && shows('fx', 'panel.opt.skew'), 'the skew board is in both, its rows cut to the sub-section');
 });
@@ -57,7 +58,7 @@ test('pills: a tablist, the open one selected', () => {
 test('the page draws the panels in the FX-first order and wires the sub-sections', () => {
   const src = fs.readFileSync(new URL('./terminalTabs.js', import.meta.url), 'utf8');
   const at = id => src.indexOf(`<div class="sfc" data-surface="${id}">`);
-  const order = ['panel.opt.skew', 'panel.opt.lines', 'panel.opt.terrain', 'panel.opt.smile', 'panel.opt.path', 'panel.opt.putcall', 'panel.opt.dealers', 'panel.opt.vix'];
+  const order = ['panel.opt.gammalive', 'panel.opt.skew', 'panel.opt.lines', 'panel.opt.terrain', 'panel.opt.smile', 'panel.opt.path', 'panel.opt.putcall', 'panel.opt.dealers', 'panel.opt.vix'];
   for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) > 0 && at(order[i - 1]) < at(order[i]), `${order[i - 1]} before ${order[i]}`);
   assert.ok(src.includes('OG.pillsHtml(OG.DEFAULT_GROUP)') && src.includes('OG.shows(g, id)'));
 });

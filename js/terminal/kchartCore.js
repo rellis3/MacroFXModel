@@ -10,7 +10,7 @@
 //   settings    each indicator's few numbers (periods, band width, MACD speeds): ranges, validation, the library's calcParams, a one-line legend, and what is remembered in this
 //               browser. Drawing tools were removed 2026-11-15 (owner: clunky); the chart keeps crosshair, zoom, the pills and our own lines.
 //   styleFor    the library's style object from the terminal's theme tokens, so every theme paints it and a theme change repaints it.
-import { INSTRUMENTS as REPLAY_INSTRUMENTS, sessionOpen, levelsAt, londonHM } from '../replayCore.js';
+import { INSTRUMENTS as REPLAY_INSTRUMENTS, sessionOpen, sessionWindow, londonDate, levelsAt, londonHM } from '../replayCore.js';
 
 export const KLINE = {
   version: '10.1.0',
@@ -143,6 +143,16 @@ export function qlikeLines(q, openPrice, hi = null, lo = null) {
 }
 
 /**
+ * A market the Replay does not cover (2026-12-17: 28 of the 40 QLIKE markets): the same shape as /api/replay/day, built from the desk's own 5-minute bars
+ * (/api/desk-bars, time in seconds), so levelsFromDay hangs the QLIKE lines off the same 00:00 London open. It carries no option book and no plain forecast.
+ */
+export function dayFromBars(inst, bars, now) {
+  const win = sessionWindow(londonDate(now));
+  return { ok: true, inst, win, oi: { entries: [] }, forecast: null, dawn: null,
+    bars: (bars ?? []).filter(b => [b?.time, b?.open, b?.high, b?.low, b?.close].every(fin)).map(b => [b.time * 1000, +b.open, +b.high, +b.low, +b.close]).filter(b => b[0] >= win.start && b[0] < win.end) };
+}
+
+/**
  * Today's lines for a market. day = the /api/replay/day payload, now = the moment to read them at.
  * qb = the QLIKE per-line board ({ session, levels: { SYM: {...} } }); when it is for this session and has this market, its lines replace the plain forecast (median, p75).
  * Returns { ok, lines:[{ id, label, price, tone, kind }], dawn: string|null, price, note, calc: 'qlike'|'forecast'|null } or { ok:false, note } when the market has no Replay data.
@@ -169,6 +179,7 @@ export function levelsFromDay(day, now, qb = null) {
   const d = day.dawn;
   const dawn = d && (d.tone || d.rating) ? `Morning read: ${[d.tone, d.rating].filter(Boolean).map(x => String(x).replace(/_/g, '-').toLowerCase()).join(', ')}${fin(d.finishedMs) ? `, written ${londonHM(d.finishedMs)} London` : ''}. A description of the morning's view, not a tested signal.` : null;
   const calc = lines.some(l => l.kind === 'ql') ? 'qlike' : lines.some(l => l.kind === 'fc') ? 'forecast' : null;
+  if (!calc && !day.forecast) return { ok: true, lines, dawn, price, calc, note: 'The forecast lines are not ready for this session.' };
   const notes = [calc === 'qlike' ? 'Forecast lines: each line from the forecast method that has scored best for that line.' : calc === 'forecast' ? 'Forecast lines: the plain forecast (median, p75); the best-per-line set is not ready for this session.' : '', lines.some(l => l.stale) ? 'Option walls are from an older capture (marked).' : ''];
   return { ok: true, lines, dawn, price, calc, note: notes.filter(Boolean).join(' ') };
 }

@@ -1,0 +1,161 @@
+/**
+ * The live gamma chart on the Desk Terminal's Options tab (owner, 2026-12-17: the OI Lab v2 chart "with the gamma bands and the call walls, put walls").
+ * The maths and the drawing are js/gammaLiveChart.js, shared with oi-dashboard-v2.html; this file is only the panel: controls, data and refreshes.
+ *
+ * Data: the stored OI entry the tab already holds (/api/oi-store), /api/oi-profile/export (the lines and the by-price rows, the same paste the TradingView
+ * indicator takes), /api/oanda_ohlc5m (candles with the forming bar), and for the "Forecast lines" switch the best-per-line board the Chart tab draws
+ * (levelsFromDay in kchartCore.js), so the volatility lines here and there are one calculation.
+ * Nothing is fetched while the tab or the page is hidden.
+ */
+import { OANDA, LINE_STYLE, MINOR_LINES, CHART_LOOK, deriveBook, gexCurve, parseProfileText, profileBars, gammaField, paintBands, paintCurve, paintStrengthBars, candleRows } from '../gammaLiveChart.js';
+import { levelsFromDay, dayFromBars, mergeNearLines } from './kchartCore.js';
+
+const TFS = [['M5', '5m'], ['M15', '15m'], ['M30', '30m'], ['H1', '1h'], ['H4', '4h']];
+const SWITCHES = [['bands', 'Gamma bands', 'The green and red zones behind the candles'], ['lines', 'Option lines', 'Call and put walls, the flips, max pain and the expected move, as OI Lab and the TradingView indicator draw them'],
+  ['vol', 'Forecast lines', 'Today\'s volatility forecast lines: the same ones as the Chart tab, each from the method that has scored best for that line'], ['bars', 'Strength bars', 'Net gamma and option volume at each price, on the left edge']];
+const LS = 'deskGammaLive:v1', POLL_MS = 15_000, PROFILE_MS = 180_000, VOL_MS = 300_000;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fin = Number.isFinite;
+
+/** Decimals for a price: FX five (three for the yen), cheap commodities three, the rest one or two. */
+export const dpFor = (sym, p) => (/JPY/.test(sym) ? 3 : Math.abs(p) < 10 ? (/\//.test(sym) && !/^X/.test(sym) ? 5 : 3) : Math.abs(p) < 1000 ? 2 : 1);
+/** What this browser remembers, cleaned: the bar size and the four switches. */
+export function readPrefs(raw) {
+  let j = null; try { j = JSON.parse(raw); } catch { /* nothing saved */ }
+  return { tf: TFS.some(([k]) => k === j?.tf) ? j.tf : 'M15', ...Object.fromEntries(SWITCHES.map(([k]) => [k, typeof j?.[k] === 'boolean' ? j[k] : true])) };
+}
+/** The option lines to draw: the Profile's (its minor ones left to OI Lab), or the stored entry's four when the Profile has not loaded. */
+export function optionLines(profile, D) {
+  if (profile?.lines?.length) return profile.lines.filter(l => !MINOR_LINES.has(l.type)).map(l => ({ price: l.price, title: l.label, color: (LINE_STYLE[l.type] ?? LINE_STYLE.oi_volume)[0], lineStyle: (LINE_STYLE[l.type] ?? LINE_STYLE.oi_volume)[1], lineWidth: l.strength >= 0.7 ? 2 : 1 }));
+  if (!D) return [];
+  return [['gex_flip', D.flip, 'GEX FLIP'], ['max_pain', D.mp, 'MAX PAIN'], ['call_wall', D.cw, 'CALL WALL'], ['put_wall', D.pw, 'PUT WALL']].filter(([, p]) => fin(p) && Math.abs(p - D.spot) < 3 * D.rm)
+    .map(([k, price, title]) => ({ price, title, color: LINE_STYLE[k][0], lineStyle: LINE_STYLE[k][1], lineWidth: 1 }));
+}
+/** Today's best-per-line forecast lines for the chart, near ones sharing a label. */
+export function volLines(inst, bars, qb, now) {
+  const L = levelsFromDay(dayFromBars(inst, bars, now), now, qb?.ok ? qb : null), ql = L.lines.filter(l => l.kind === 'ql');
+  if (!ql.length) return { lines: [], note: qb?.ok && !qb.levels?.[inst] ? 'This market has no forecast lines.' : 'The forecast lines are not ready for this session.' };
+  const ps = ql.map(l => l.price), tol = (Math.max(...ps) - Math.min(...ps)) / 60;
+  return { lines: mergeNearLines(ql, tol).map(l => ({ price: l.price, title: l.parts?.length > 1 ? l.parts.map(p => p.label).join(' · ') : l.label, color: CHART_LOOK.vol, lineStyle: 1, lineWidth: 1 })).map(l => ({ ...l, title: l.title.replace(/ \((low|high) so far [^)]*\)/g, '') })), note: '' };
+}
+
+export function gammaLiveHtml() {
+  return `<div class="card" id="gl-card" style="padding:14px 14px 10px">
+<div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px">
+<b id="gl-name" style="font-size:13px"></b><span id="gl-stat" class="mono" style="font-size:12.5px" role="status"></span>
+<span id="gl-tf" class="tt-pills" role="group" aria-label="Bar size" style="margin-left:auto">${TFS.map(([k, t]) => `<button type="button" data-tf="${k}" aria-pressed="false">${t}</button>`).join('')}</span>
+<span id="gl-sw" class="tt-pills" role="group" aria-label="What the chart shows">${SWITCHES.map(([k, t, n]) => `<button type="button" data-sw="${k}" aria-pressed="false" title="${esc(n)}">${t}</button>`).join('')}</span></div>
+<div class="muted" style="font-size:12.5px;margin-bottom:8px"><b style="color:var(--up)">Green</b>: dealers are modelled as trading against the move, which tends to calm it. <b style="color:var(--dn)">Red</b>: they are modelled as trading with it, which tends to speed it up. Brighter means more gamma. The curve on the right is the gamma if price were at each level; where it crosses the middle, calm turns to fast.</div>
+<div style="display:flex;gap:10px;align-items:stretch;height:clamp(400px,60vh,600px)">
+<div id="gl-host" style="position:relative;flex:1;min-width:0;background:${CHART_LOOK.bg};border-radius:10px;overflow:hidden"><canvas id="gl-bg" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas><div id="gl-lw" style="position:absolute;inset:0;z-index:1"></div><canvas id="gl-bars" style="position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none"></canvas><div id="gl-msg" role="status" style="position:absolute;inset:0;z-index:3;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;pointer-events:none;color:${CHART_LOOK.options.layout.textColor}"></div></div>
+<canvas id="gl-curve" role="img" aria-label="Dealer gamma if price were at each level" style="width:clamp(64px,15%,210px);height:100%;border-radius:10px;background:${CHART_LOOK.bg}"></canvas></div>
+<div id="gl-note" class="muted" style="font-size:12px;margin-top:8px"></div></div>`;
+}
+
+/**
+ * Fill the panel for the tab's market. S = the session object the caller keeps (one chart, reused on every market change and tab refresh);
+ * store = the /api/oi-store entries; idOf maps a stored key to the terminal's market id.
+ */
+export async function mountGammaLive(root, S, { id, store, idOf = k => k, nameOf = x => x, win = globalThis.window, now = () => Date.now() } = {}) {
+  const $ = q => root.querySelector(q), host = $('#gl-host'); if (!host) return;
+  const doc = root.ownerDocument;
+  const shown = () => host.isConnected && host.offsetParent !== null && !doc.hidden;
+  const sym = Object.keys(store ?? {}).find(k => store[k]?.spot > 0 && idOf(k) === id) ?? null, D = sym ? deriveBook(store[sym], true) : null;
+  const msg = t => { const m = $('#gl-msg'); if (m) { m.style.display = t ? 'flex' : 'none'; m.textContent = t || ''; } };
+  $('#gl-name').textContent = nameOf(id);
+  S.prefs ??= readPrefs((() => { try { return win.localStorage.getItem(LS); } catch { return null; } })());
+  const P = S.prefs, save = () => { try { win.localStorage.setItem(LS, JSON.stringify(P)); } catch { /* private window */ } };
+  if (!win.LightweightCharts) { msg('The chart library did not load.'); return; }
+
+  if (!S.chart || S.host !== host) {
+    S.host = host; S.lines = [];
+    S.chart = win.LightweightCharts.createChart($('#gl-lw'), { autoSize: true, ...CHART_LOOK.options, localization: { locale: 'en-GB' } });
+    S.series = S.chart.addCandlestickSeries(CHART_LOOK.candles);
+    // the bands, bars and curve follow the chart's own price scale: redrawn only when it (or the data) changed
+    const loop = () => {
+      if (!host.isConnected) return;
+      win.requestAnimationFrame(loop);
+      if (!shown() || !S.D?.L) return;
+      const w = host.clientWidth, h = host.clientHeight, plotW = w - S.chart.priceScale('right').width(), cu = $('#gl-curve'); if (!w || !h) return;
+      const a = S.series.priceToCoordinate(S.D.spot), b = S.series.priceToCoordinate(S.D.spot + S.D.rm);
+      const bars = P.bars && w >= 520;      // on a phone the bars would cover half the candles
+      const sig = [w, h, plotW, cu.clientWidth, a?.toFixed(1), b?.toFixed(1), S.rev, P.bands, bars].join('|'); if (sig === S.sig) return; S.sig = sig;
+      paintBands($('#gl-bg'), { series: S.series, w, h, plotW, field: a == null ? [] : S.field, peaks: S.peaks, on: P.bands, fmt: v => v.toFixed(S.dp), labelX: bars && S.bars ? 206 : 10 });
+      paintCurve(cu, { series: S.series, h, curve: a == null ? null : S.curve, spot: S.D.spot });
+      paintStrengthBars($('#gl-bars'), { series: S.series, w, h, plotW, bars: bars && a != null ? S.bars : null, show: { gex: true, vol: true }, stack: false });
+    };
+    win.requestAnimationFrame(loop);
+  }
+  const drawLines = () => {
+    for (const l of S.lines) S.series.removePriceLine(l);
+    S.lines = [...(P.vol ? S.vol?.lines ?? [] : []), ...(P.lines ? optionLines(S.profile, S.D) : [])].map(l => S.series.createPriceLine({ ...l, axisLabelVisible: true }));
+  };
+  const rebuild = () => { const f = gammaField(S.D, S.bars); S.field = f.field; S.peaks = f.peaks; S.rev = (S.rev ?? 0) + 1; };
+  const stat = () => {
+    const c = S.rows?.at(-1)?.close, M = S.profile?.meta ?? {}, reg = { PIN: 'calming at this price', BREAKOUT: 'speeding up at this price' }[String(M.regime ?? '').toUpperCase()];
+    $('#gl-stat').textContent = [fin(c) ? c.toFixed(S.dp) : '', M.regime ? `${M.regime}${reg ? ` (${reg})` : ''}` : ''].filter(Boolean).join(' · ');
+    $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; lines and bands from the ${M.book} expiries` : ''}. The price is live.${S.curve?.[0]?.near != null ? ' The curve uses the expiries within 3 days.' : ''}` : '',
+      S.profileErr ? 'The full set of option lines did not load, so only the stored ones are shown.' : '', P.vol && S.vol?.note ? S.vol.note : P.vol && S.vol?.lines?.length ? 'Blue dotted lines are today\'s volatility forecast.' : '',
+      'In our tests price held at these option lines no more often than at made-up lines beside them: a map of positioning, not a signal.'].filter(Boolean).join(' ');
+  };
+  const text = async u => { const r = await win.fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; };
+
+  async function candles(first) {
+    const k = S.key, j = await (await text(`/api/oanda_ohlc5m?symbol=${OANDA[S.sym] ?? S.sym.replace('/', '_')}&granularity=${P.tf}&incomplete=1`)).json(), rows = candleRows(j.values);
+    if (k !== S.key) return;
+    if (!rows.length) throw new Error('no candles');
+    const lastT = S.rows?.at(-1)?.time ?? 0;
+    if (first || !S.rows?.length) {
+      S.series.setData(rows); S.chart.priceScale('right').applyOptions({ autoScale: true });
+      const small = host.clientWidth < 520, n = small ? 60 : 180;      // room on the right, so the line labels do not sit on the newest candles
+      S.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, rows.length - n), to: rows.length + (small ? 30 : 36) });
+    } else for (const b of rows.filter(r => r.time >= lastT)) S.series.update(b);
+    S.rows = rows; S.rev = (S.rev ?? 0) + 1; msg(''); stat();
+  }
+  async function profile() {
+    const k = S.sym; S.profileAt = now();
+    try {
+      const p = parseProfileText(await (await text(`/api/oi-profile/export?pair=${encodeURIComponent(S.sym)}&reach=0`)).text()); if (k !== S.sym) return;
+      if (!p.lines.length) throw new Error('no lines');
+      S.profile = p; S.profileErr = null; S.bars = profileBars(p, now());
+    } catch (e) { if (k !== S.sym) return; S.profileErr = e.message; }
+    rebuild(); drawLines(); stat();
+  }
+  async function vol() {
+    const k = S.sym; S.volAt = now(); if (!P.vol) return;
+    const [b, q] = await Promise.all([`/api/desk-bars?inst=${S.id}&tf=5m&days=2`, '/api/vol-forecast/ladder-v2/qlike-today?track=cfd'].map(u => text(u).then(r => r.json()).catch(() => null)));
+    if (k !== S.sym) return;
+    S.vol = volLines(S.id, b?.bars, q, now()); drawLines(); stat();
+  }
+  function load() {
+    S.key = `${S.sym}|${P.tf}`; S.rows = null; S.series.setData([]); msg(`Loading ${nameOf(S.id)} candles…`);
+    candles(true).catch(() => msg('The candles did not load. Trying again in a few seconds.'));
+  }
+  const marks = () => { root.querySelectorAll('#gl-tf button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tf === P.tf))); root.querySelectorAll('#gl-sw button').forEach(b => b.setAttribute('aria-pressed', String(P[b.dataset.sw]))); };
+  $('#gl-tf').onclick = e => { const b = e.target.closest('[data-tf]'); if (!b || b.dataset.tf === P.tf) return; P.tf = b.dataset.tf; save(); marks(); if (S.D?.L) load(); };
+  $('#gl-sw').onclick = e => { const b = e.target.closest('[data-sw]'); if (!b) return; P[b.dataset.sw] = !P[b.dataset.sw]; save(); marks(); if (!S.D?.L) return; drawLines(); stat(); if (b.dataset.sw === 'vol' && P.vol && !S.vol?.lines?.length) vol(); };
+  marks();
+
+  const stamp = D ? `${sym}|${store[sym].savedAtMs ?? store[sym].savedAt ?? ''}|${D.spot}` : null;
+  if (!D?.L) {
+    win.clearInterval(S.timer); Object.assign(S, { sym: null, D: null, key: null, stamp: null, rows: null, profile: null, bars: null, vol: null, field: [], peaks: [], curve: null, sig: '' });
+    drawLines(); S.series.setData([]); for (const q of ['#gl-bg', '#gl-bars', '#gl-curve']) { const c = $(q); c.width = c.clientWidth || 1; }
+    msg(`No option book with strikes for ${nameOf(id)} today.`); stat(); return;
+  }
+  if (S.stamp === stamp) return;          // the tab redrew itself with the same market and the same book: keep the reader's zoom
+  const same = S.sym === sym;
+  Object.assign(S, { id, sym, D, stamp, curve: gexCurve(sym, D.e, D.spot - 3 * D.rm, D.spot + 3 * D.rm, 180) });
+  if (!same) Object.assign(S, { profile: null, profileErr: null, bars: null, vol: null });
+  S.dp = dpFor(sym, D.spot); S.series.applyOptions({ priceFormat: { type: 'price', precision: S.dp, minMove: 10 ** -S.dp } });
+  rebuild(); drawLines();
+  if (!same) load();
+  win.clearInterval(S.timer);
+  S.timer = win.setInterval(() => {
+    if (!host.isConnected) { win.clearInterval(S.timer); return; }
+    if (!shown()) return;
+    candles(false).catch(() => { if (!S.rows) msg('The candles did not load. Trying again in a few seconds.'); });
+    if (now() - S.profileAt > PROFILE_MS) profile();
+    if (now() - S.volAt > VOL_MS) vol();
+  }, POLL_MS);
+  await Promise.all([profile(), vol()]);
+}
