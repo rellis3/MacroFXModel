@@ -1,6 +1,6 @@
 /**
  * QLIKE level alerts (owner, 2026-11-28, desk layers): a note when price reaches one of the day's QLIKE per-line levels on the
- * CFD board (ladder-qlike-per-line-cfd, /api/vol-forecast/ladder-v2/qlike-today?track=cfd, the lines the KLineChart draws).
+ * CFD board (ladder-qlike-per-line-cfd, /api/vol-forecast/ladder-v2/qlike-today?track=cfd, the lines the Chart tab draws).
  * The levels are % of the 00:00 London open (js/ladderV2Qlike.js qlikeDayLevels); this module turns them into prices, finds
  * the ones price reached since the last check, and gates the notes. It reads the board and never changes it.
  *

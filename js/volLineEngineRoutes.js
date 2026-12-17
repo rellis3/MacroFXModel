@@ -3,7 +3,7 @@
 //
 // tick() (server.js service volLineEngine, every 60 s while the FX week is open, 00:00-22:00 London):
 //   - each market's M1 mid bars since 00:00 London (OANDA, complete bars only, fetched incrementally);
-//   - the day's lines: the stored QLIKE CFD board (the lines the KLineChart draws; % of the 00:00 open), the Vol Forecast
+//   - the day's lines: the stored QLIKE CFD board (the lines the Chart tab draws; % of the 00:00 open), the Vol Forecast
 //     daily sigma for the session (forecastState.latest, sigma_daily_pct), the US major releases of the day (the week calendar:
 //     USD high impact, FOMC / NFP / CPI);
 //   - the time-of-day profile: the variance shares of the last 252 sessions, built from OANDA M1 the first time (a few

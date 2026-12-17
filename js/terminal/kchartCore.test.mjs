@@ -1,64 +1,30 @@
-// node js/terminal/kchartCore.test.mjs: the Chart tab's pure half (bar mapping, the pinned library, indicators, level lines, theme styles).
+// node js/terminal/kchartCore.test.mjs: the Chart tab's pure half (bar mapping, theme options, London time, the QLIKE lines and the switch).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { KLINE, periodFor, INDICATORS, toKline, precisionFor, newerThan, levelsFromDay, mergeNearLines, fmtLevel, styleFor, TOKENS, cleanSymbol, NEAR, validateSettings, defaultSettings, describeSettings, loadSettings, saveSettings, settingsFor, SETTINGS_KEY } from './kchartCore.js';
-import { TF_KEYS } from '../deskBarsCore.js';
+import { toLwc, lwcOptions, londonTime, londonTick, chartLines, precisionFor, levelsFromDay, mergeNearLines, fmtLevel, TOKENS, cleanSymbol, NEAR, loadLinesOn, saveLinesOn, LINES_KEY } from './kchartCore.js';
 import { INSTRUMENTS } from '../replayCore.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-// the pinned library: exact version, jsDelivr, an integrity hash, Apache-2.0
-ok(/^\d+\.\d+\.\d+$/.test(KLINE.version) && KLINE.url.includes(`klinecharts@${KLINE.version}/`) && KLINE.url.startsWith('https://cdn.jsdelivr.net/npm/') && /^sha384-[A-Za-z0-9+/]{64}$/.test(KLINE.integrity) && KLINE.license === 'Apache-2.0', 'pinned: exact version on jsDelivr, a sha384 integrity hash, Apache-2.0');
-
-// every timeframe pill has a period
-for (const tf of TF_KEYS) ok(periodFor(tf).span > 0 && ['minute', 'hour'].includes(periodFor(tf).type), `${tf} has a library period`);
-ok(periodFor('15m').type === 'minute' && periodFor('4h').type === 'hour' && periodFor('4h').span === 4 && periodFor('nope').type === 'hour', 'periods');
-
 // bars
-const bars = [{ time: 200, open: 2, high: 3, low: 1, close: 2.5 }, { time: 100, open: 1, high: 2, low: 0.5, close: 1.5 }, { time: 'x', open: 1, high: 1, low: 1, close: 1 }, { time: 300, open: 1, high: null, low: 1, close: 1 }, null, { time: 400, open: 1, high: 2, low: 1, close: 1.5, volume: 7 }];
-const k = toKline(bars);
-ok(k.length === 3 && k[0].timestamp === 100000 && k[1].timestamp === 200000 && k[2].volume === 7 && !('volume' in k[0]), 'bars: seconds to ms, sorted, bad rows dropped, volume only when present');
-ok(toKline(null).length === 0 && toKline([]).length === 0, 'no bars is fine');
-ok(newerThan(k, 200000).length === 2 && newerThan(k, null).length === 3 && newerThan(k, 999999).length === 0, 'a refresh re-sends the last held bar and everything after it');
-ok(precisionFor('NQ', 27000) === INSTRUMENTS.NQ.dp && precisionFor('ZZZ', 1.12) === 5 && precisionFor('ZZZ', 150) === 3 && precisionFor('ZZZ', 4000) === 2 && precisionFor('ZZZ', null) === 2, 'price decimals');
+const bars = [{ time: 200, open: 1, high: 2, low: 0.5, close: 1.5 }, { time: 100, open: 1, high: 2, low: 0.5, close: 1.2 }, { time: 300, open: 'x', high: 2, low: 0.5, close: 1 }, { time: 200, open: 9, high: 9, low: 9, close: 9 }];
+const k = toLwc(bars);
+ok(k.length === 2 && k[0].time === 100 && k[1].time === 200 && k[1].close === 1.5, 'bars: seconds kept, sorted, bad rows and repeated times dropped');
+ok(toLwc(null).length === 0 && toLwc([]).length === 0, 'no bars is fine');
+ok(precisionFor('NQ', 27000) === INSTRUMENTS.NQ.dp && precisionFor('ZZZ', 1.12) === 5 && precisionFor('ZZZ', 150) === 3 && precisionFor('ZZZ', 4000) === 2, 'price decimals');
 
-// the toolbar's catalogue
-ok(INDICATORS.map(i => i.id).join() === 'MA,EMA,BOLL,RSI,MACD' && INDICATORS.every(i => i.label && i.note), 'indicators asked for: MA, EMA, BOLL, RSI, MACD (no volume: the bars have none)');
-ok(!('DRAWINGS' in await import('./kchartCore.js')), 'drawing tools are gone');
+// London time (16 Jul 2026 13:05 UTC is 14:05 in London; 16 Dec 13:05 UTC is 13:05)
+const jul = Date.parse('2026-07-16T13:05:00Z') / 1000, dec = Date.parse('2026-12-16T13:05:00Z') / 1000;
+ok(/14:05/.test(londonTime(jul)) && /13:05/.test(londonTime(dec)) && /Thu/.test(londonTime(jul)), 'crosshair label in London time, summer and winter');
+ok(londonTick(jul, 3) === '14:05' && londonTick(jul, 2) === '16 Jul' && londonTick(null, 3) === '', 'axis: hours within a day, the date at a new day');
 
-// indicator settings: ranges, validation, what the library gets, the legend, what this browser remembers
-const memStore = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); }, m }; };
-for (const i of INDICATORS) { const r = validateSettings(i.id, i.defaults); ok(r.ok && r.values.join() === i.defaults.join(), `${i.id}: the library's own defaults are valid settings`); ok(i.fields.length >= i.defaults.length, `${i.id}: a field per default number`); }
-ok(validateSettings('EMA', { p1: '9', p2: '21', p3: '' }).values.join() === '9,21', 'a blank optional line is dropped');
-ok(validateSettings('EMA', { p1: ' 9 ', p2: '21', p3: '50' }).values.join() === '9,21,50', 'up to three EMA lines, spaces trimmed');
-ok(validateSettings('MA', { p1: '5', p2: '10', p3: '30', p4: '60' }).values.length === 4, 'MA takes up to four lines');
-ok(!validateSettings('EMA', { p1: '', p2: '21' }).ok && /Line 1 is needed/.test(validateSettings('EMA', { p1: '' }).errors[0]), 'line 1 is always needed');
-ok(/between 1 and 250/.test(validateSettings('MA', { p1: '0' }).errors[0]) && /between 1 and 250/.test(validateSettings('MA', { p1: '251' }).errors[0]), 'MA range 1 to 250 is enforced both ends');
-ok(/whole number/.test(validateSettings('RSI', { p1: '14.5' }).errors[0]) && /must be a number/.test(validateSettings('RSI', { p1: 'abc' }).errors[0]) && /between 2 and 200/.test(validateSettings('RSI', { p1: '1' }).errors[0]), 'RSI: whole numbers, 2 to 200, words for the mistake');
-ok(validateSettings('RSI', { p1: '14' }).values.join() === '14', 'RSI with one period');
-ok(validateSettings('BOLL', { period: '20', width: '2.5' }).values.join() === '20,2.5' && !validateSettings('BOLL', { period: '20', width: '9' }).ok && !validateSettings('BOLL', { period: '1', width: '2' }).ok && !validateSettings('BOLL', { period: '20', width: '' }).ok, 'Bollinger: bars 2 to 200, width 0.5 to 5 with decimals, both needed');
-ok(validateSettings('BOLL', { period: '20', width: '2.456' }).values[1] === 2.46, 'a long decimal is rounded to two places');
-ok(validateSettings('MACD', { fast: '8', slow: '21', signal: '5' }).values.join() === '8,21,5' && /smaller than slow/.test(validateSettings('MACD', { fast: '26', slow: '12', signal: '9' }).errors[0]) && /smaller than slow/.test(validateSettings('MACD', { fast: '12', slow: '12', signal: '9' }).errors[0]), 'MACD: fast must be below slow');
-ok(!validateSettings('MACD', { fast: '12', slow: '26' }).ok && !validateSettings('NOPE', {}).ok, 'a missing MACD signal and an unknown indicator are refused');
-ok(validateSettings('EMA', [9, 21]).ok && !validateSettings('EMA', [9, 21, 50, 80]).ok && !validateSettings('BOLL', [20]).ok, 'the stored (array) form is checked the same way, and extra values are refused');
-ok(describeSettings('EMA', [6, 12, 20]) === 'EMA 6 / 12 / 20' && describeSettings('BOLL', [20, 2]) === 'BOLL 20 bars, 2 std devs' && describeSettings('MACD', null) === 'MACD 12 / 26 / 9', 'the legend line, defaults when nothing is set');
-ok(defaultSettings('MA').join() === '5,10,30,60' && defaultSettings('NOPE').length === 0, 'defaults');
-{ // persistence
-  const st = memStore();
-  ok(Object.keys(loadSettings(st)).length === 0 && Object.keys(loadSettings(null)).length === 0, 'nothing stored: no settings');
-  ok(saveSettings(st, { EMA: [9, 21], MA: [5, 10, 30, 60] }) === true, 'saved');
-  const raw = JSON.parse(st.getItem(SETTINGS_KEY)); ok(raw.EMA.join() === '9,21' && !('MA' in raw), 'only what differs from the default is stored');
-  const back = loadSettings(st); ok(back.EMA.join() === '9,21' && settingsFor(back, 'EMA').join() === '9,21' && settingsFor(back, 'RSI').join() === '6,12,24', 'read back; untouched indicators use the defaults');
-  saveSettings(st, { EMA: [6, 12, 20] }); ok(st.getItem(SETTINGS_KEY) === null, 'resetting everything to default clears the key');
-  st.setItem(SETTINGS_KEY, '{not json'); ok(Object.keys(loadSettings(st)).length === 0, 'a corrupt store is ignored');
-  st.setItem(SETTINGS_KEY, JSON.stringify({ EMA: [0, 5], RSI: [14], MACD: [26, 12, 9], BOLL: 'x', ZZZ: [1] })); const l = loadSettings(st);
-  ok(!('EMA' in l) && l.RSI.join() === '14' && !('MACD' in l) && !('BOLL' in l) && !('ZZZ' in l), 'invalid or unknown entries are dropped one by one, valid ones kept');
-  const bad = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); }, removeItem() { throw new Error('blocked'); } };
-  ok(Object.keys(loadSettings(bad)).length === 0 && saveSettings(bad, { EMA: [9] }) === false, 'a blocked store never throws');
-}
+// theme
+const o = lwcOptions({ up: '#0a0', dn: '#a00', tx2: '#888', tx3: '#666', line: '#222', bg1: '#000' });
+ok(o.candles.upColor === '#0a0' && o.candles.wickDownColor === '#a00' && o.grid.horzLines.color === '#222' && o.layout.background.color === '#000' && o.layout.textColor === '#666', 'a token map becomes the library options');
+ok(lwcOptions({}).candles.upColor === 'gray' && lwcOptions(null).grid.vertLines.color === 'gray', 'missing tokens paint grey, never undefined');
+ok(o.localization.timeFormatter === londonTime && o.timeScale.tickMarkFormatter === londonTick, 'the chart is drawn in London time');
 
 // levels from a Replay day payload
 const HOUR = 3600e3, start = Date.parse('2026-11-16T00:00:00Z'), end = start + 24 * HOUR, now = start + 6 * HOUR;
@@ -97,14 +63,27 @@ const mg = mergeNearLines([{ id: 'a', label: 'high p50', price: 1.10110 }, { id:
 ok(mg.length === 2 && mg[0].text === 'close up p75 1.10112 · high p50 1.10110' && mg[1].text === 'low p50 1.09500', 'near lines share one label, each with its price');
 ok(Q.lines.every(l => !/O-H|O-L|Close[+-]|Proj [HL]|\(Lo\+HL\)/.test(l.label)), 'line names are plain words');
 
-// themes
-const s = styleFor({ up: '#0a0', dn: '#a00', tx2: '#888', tx3: '#666', line: '#222', bg1: '#000', pur2: '#80f', gold: '#fa0' });
-ok(s.candle.bar.upColor === '#0a0' && s.candle.bar.downColor === '#a00' && s.grid.horizontal.color === '#222' && s.indicator.lines[0].color === '#80f' && s.crosshair.vertical.text.backgroundColor === '#888', 'a token map becomes the library styles');
-ok(styleFor({}).candle.bar.upColor === 'gray' && styleFor(null).xAxis.tickText.color === 'gray', 'missing tokens paint grey, never undefined');
-const hex = JSON.stringify(styleFor({ up: 'rgb(1,2,3)' })); ok(hex.includes('rgb(1,2,3)'), 'any CSS colour string passes through');
-ok(cleanSymbol('eur/usd', w => w === 'EURUSD') === 'EURUSD' && cleanSymbol('zzz', () => false) === null, 'symbols');
+// the chart's lines: QLIKE only, off the 00:00 London open of the 5-minute bars
+{
+  const s0 = Date.parse('2026-11-16T00:00:00Z'), b5 = []; for (let i = 0; i < 72; i++) { const p = 100 + i * 0.01; b5.push({ time: s0 / 1000 + i * 300, open: p, high: p + 0.05, low: p - 0.05, close: p + 0.01 }); }
+  const board = { ok: true, session: '2026-11-16', levels: { NQ: { oh_p50: 0.5, oh_p75: 0.8, oh_p90: 1.2, ol_p50: 0.6, ol_p75: 0.9, ol_p90: 1.3, cup_p50: 0.3, cup_p75: 0.6, cdn_p50: 0.35, cdn_p75: 0.7, hl_p50: 1.1 } } };
+  const t = s0 + 6 * 3600e3, r = chartLines('NQ', b5, board, t, { gold: 'G', tx2: 'T' });
+  ok(r.lines.length >= 6 && r.lines.every(l => Number.isFinite(l.price) && l.title && ['G', 'T'].includes(l.color)), 'QLIKE lines drawn with theme colours');
+  ok(r.lines.some(l => Math.abs(l.price - 100 * 1.012) < 1e-9), 'a rung hangs off the 00:00 open (high p90 = open x 1.012)');
+  ok(!r.lines.some(l => /Session|wall|open/i.test(l.title)) && /not which way/i.test(r.note), 'only the forecast lines, no walls or session range; the note says size, not direction');
+  ok(/no forecast lines for this market/.test(chartLines('WHEAT', b5, board, t).note) && chartLines('WHEAT', b5, board, t).lines.length === 0, 'a market not on the board says so');
+  ok(/not ready/.test(chartLines('NQ', b5, { ...board, session: '2026-11-17' }, t).note), 'a board for another session: not ready');
+  ok(/not ready/.test(chartLines('NQ', null, null, t).note), 'nothing loaded: not ready, no throw');
+}
 
-// the page and the registry: licence record is honest
-const notice = fs.readFileSync(path.join(ROOT, 'js/terminal/kchartCore.js'), 'utf8');
-ok(/Apache-2\.0/.test(notice) && /NOT used: its last release is 2023/.test(notice), 'the verification is recorded beside the code');
+// the switch
+{
+  const m = new Map(), st = { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) };
+  ok(loadLinesOn(st) === true && loadLinesOn(null) === true, 'on by default');
+  saveLinesOn(st, false); ok(m.get(LINES_KEY) === '0' && loadLinesOn(st) === false, 'switched off is remembered');
+  saveLinesOn(st, true); ok(loadLinesOn(st) === true, 'and back on');
+  const bad = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
+  ok(loadLinesOn(bad) === true && saveLinesOn(bad, false) === false, 'a blocked store never throws');
+}
+ok(cleanSymbol('eur/usd', w => w === 'EURUSD') === 'EURUSD' && cleanSymbol('zzz', () => false) === null, 'symbols');
 console.log(`kchartCore: ${n} checks OK`);

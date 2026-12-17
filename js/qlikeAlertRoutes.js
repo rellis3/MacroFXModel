@@ -1,6 +1,6 @@
 // js/qlikeAlertRoutes.js: the I/O half of the QLIKE level alerts (logic: js/qlikeLevelAlerts.js, pure and tested).
 //   tick() (server.js runs it as service qlikeAlerts, every 60 s while the FX week is open): the day's QLIKE per-line CFD board (read only, the same stored
-//        board the v3 export and the KLineChart use), each watched market's 00:00 London open (one M1 candle, once a session),
+//        board the v3 export and the Chart tab use), each watched market's 00:00 London open (one M1 candle, once a session),
 //        one OANDA pricing call for every watched market; a level reached since the last check becomes one log row, and the
 //        sendable rows of a check go out as ONE Telegram message (tgMaster.qlikeLevels, default on).
 //   GET /api/qlike-alerts?n=40   the log (sent and held), the levels watched today and the rules.

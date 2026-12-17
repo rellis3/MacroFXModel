@@ -9015,7 +9015,7 @@ async function _mbGlobalYields() {
 }
 _mbRoute('/api/global-yields', 'yields', 4, _mbGlobalYields);
 // GET /api/global-yields/series: the DATED 2y and 10y series behind that board (the same cached pull, the last ~400 prints per leg: US FRED, DE Bundesbank,
-// UK 10y, JP MoF, CA BoC, AU RBA; every 2y leg from the core y2 store since 2026-12-03), for the Chart tab's yield-spread overlays (js/terminal/macroOverlayCore.js). No fetch of its own.
+// UK 10y, JP MoF, CA BoC, AU RBA; every 2y leg from the core y2 store since 2026-12-03), (the Chart tab's yield-spread overlay that read it was removed 2026-12-17; the route stays on the core). No fetch of its own.
 app.get('/api/global-yields/series', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
