@@ -1,0 +1,83 @@
+{
+ "gate": "G5 self-test (amended A2)",
+ "rows": 8435,
+ "dates": 1200,
+ "seed": 20261216,
+ "real_outcomes": {
+  "T": 1.4316,
+  "gap_raw": 6.782,
+  "gap_cal": 2.624,
+  "reduction_pp": 4.158,
+  "ci": [
+   2.71,
+   5.071
+  ],
+  "clear_of_zero": true,
+  "note": "halves are not meaningful here: the self-test uses the HALF date as the train/test split, so every scored row sits on one side of it"
+ },
+ "shuffled_outcomes": {
+  "full": {
+   "T": 12.0,
+   "hit_search_bound": true,
+   "lift_over_base_rate": {
+    "n": 2979,
+    "lift_pct": -0.3,
+    "ci": [
+     -0.62,
+     -0.0
+    ],
+    "halves": [
+     null,
+     -0.3
+    ],
+    "pass": false
+   },
+   "gap_reduction_pp": 19.64,
+   "gap_raw": 23.405,
+   "gap_cal": 3.765
+  },
+  "within_date": {
+   "T": 11.8719,
+   "hit_search_bound": false,
+   "lift_over_base_rate": {
+    "n": 2979,
+    "lift_pct": 0.37,
+    "ci": [
+     0.03,
+     0.72
+    ],
+    "halves": [
+     null,
+     0.37
+    ],
+    "pass": false
+   },
+   "gap_reduction_pp": 19.199,
+   "gap_raw": 22.197,
+   "gap_cal": 2.998
+  },
+  "note": "A large GAP REDUCTION under either shuffle is EXPECTED and is not a failure: flattening uninformative odds toward the base rate is the correct calibration for them. The mark is the LIFT over the base rate, and only on the FULL shuffle: the within-date shuffle keeps the day-level signal, so a lift there is honest."
+ },
+ "calibrated_input_null": {
+  "reps": 25,
+  "mean_reduction_pp": -0.0517,
+  "p2.5": -0.4185,
+  "p97.5": 0.1431,
+  "se": 0.1558,
+  "mde_pp": 0.4364
+ },
+ "floor": {
+  "reps": 40,
+  "median_pp": 1.231,
+  "p90_pp": 1.488
+ },
+ "shuffle_keeps_daily_mix": true,
+ "pass": {
+  "layer_works_on_real": true,
+  "G5a_no_lift_over_base_on_shuffled": true,
+  "G5b_no_reduction_on_calibrated_input": true,
+  "mde_below_materiality_bar": true,
+  "shuffle_is_within_date": true
+ },
+ "G5_self_test": true
+}

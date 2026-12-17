@@ -1,0 +1,124 @@
+{
+ "gate": "G4",
+ "study": "vts-touch-calibration",
+ "seed": 20261216,
+ "boot": 2000,
+ "rows": 10118,
+ "dates": 1500,
+ "note": "known-answer control; predictions are planted, so the engine cross-fit is not exercised here (G5 does that)",
+ "three_class": {
+  "planted_T0_1.3": {
+   "T0": 1.3,
+   "T_hat": 1.2955,
+   "T_ci": [
+    1.2539,
+    1.3448
+   ],
+   "recovered": true,
+   "gap_raw": 4.265,
+   "gap_cal": 1.432,
+   "reduction_pp": 2.833,
+   "reduction_ci": [
+    1.428,
+    3.317
+   ],
+   "nll_raw": 0.9222,
+   "nll_cal": 0.91136,
+   "vector_nll": 0.91117
+  },
+  "planted_T0_1.6": {
+   "T0": 1.6,
+   "T_hat": 1.5945,
+   "T_ci": [
+    1.5433,
+    1.6551
+   ],
+   "recovered": true,
+   "gap_raw": 7.568,
+   "gap_cal": 1.432,
+   "reduction_pp": 6.136,
+   "reduction_ci": [
+    4.681,
+    6.66
+   ],
+   "nll_raw": 0.95138,
+   "nll_cal": 0.91136,
+   "vector_nll": 0.91117
+  },
+  "calibrated_T0_1.0": {
+   "T0": 1.0,
+   "T_hat": 0.9966,
+   "T_ci": [
+    0.9645,
+    1.0344
+   ],
+   "recovered": true,
+   "gap_raw": 1.419,
+   "gap_cal": 1.432,
+   "reduction_pp": -0.013,
+   "reduction_ci": [
+    -0.088,
+    0.082
+   ],
+   "nll_raw": 0.91136,
+   "nll_cal": 0.91136,
+   "vector_nll": 0.91117
+  }
+ },
+ "binary": {
+  "planted_a0_1.4": {
+   "a0": 1.4,
+   "a_hat": 0.7203,
+   "b_hat": -0.0308,
+   "a_times_a0": 1.0084,
+   "recovered": true,
+   "gap_raw": 4.756,
+   "gap_cal": 0.533,
+   "reduction_pp": 4.223,
+   "reduction_ci": [
+    2.734,
+    4.351
+   ],
+   "isotonic_gap_oos": 2.372
+  },
+  "calibrated_a0_1.0": {
+   "a0": 1.0,
+   "a_hat": 1.0084,
+   "b_hat": -0.0308,
+   "a_times_a0": 1.0084,
+   "recovered": true,
+   "gap_raw": 0.764,
+   "gap_cal": 0.533,
+   "reduction_pp": 0.231,
+   "reduction_ci": [
+    -0.271,
+    0.387
+   ],
+   "isotonic_gap_oos": 2.372
+  }
+ },
+ "noise_floor_perfectly_calibrated": {
+  "return_touch_market": {
+   "rows": 8500,
+   "median_worst_gap_pp": 1.278,
+   "p90_worst_gap_pp": 1.589
+  },
+  "inside_touch_market": {
+   "rows": 20000,
+   "median_worst_gap_pp": 0.838,
+   "p90_worst_gap_pp": 1.202
+  },
+  "live_forward_pooled": {
+   "rows": 970,
+   "median_worst_gap_pp": 4.2,
+   "p90_worst_gap_pp": 5.141
+  }
+ },
+ "pass": {
+  "recovers_planted_temperature": true,
+  "returns_one_when_calibrated": true,
+  "recovers_planted_slope": true,
+  "leaves_calibrated_binary_alone": true
+ },
+ "G4": true
+}

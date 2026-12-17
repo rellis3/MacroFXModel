@@ -145,6 +145,8 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1, opts = {}) {
   };
   // which way within 4 h (u1_levels.py, c3_sweep.label): THROUGH = the next level out first (0), REJECTED = the level behind
   // first (1), NEITHER (2, also when both on the same bar); -1 = not known yet. From the minute after the touch.
+  // Returns { w, at }: `at` is the minute the race resolved, so a reader can draw the exit without replaying the race
+  // itself (display only; `w` is unchanged and is what every fit and score reads).
   const which = (m, side, out, inn) => {
     const a = m + 1, b = Math.min(a + VLE.WIN4, NMIN);
     let ib = Infinity, ir = Infinity;
@@ -154,9 +156,9 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1, opts = {}) {
       if (ib !== Infinity && ir !== Infinity) break;
     }
     const first = Math.min(ib, ir);
-    if (first === Infinity) return b - 1 <= lim ? 2 : -1;
-    if (first > lim) return -1;
-    return ib === ir ? 2 : ib < ir ? 0 : 1;
+    if (first === Infinity) return { w: b - 1 <= lim ? 2 : -1, at: null };
+    if (first > lim) return { w: -1, at: null };
+    return { w: ib === ir ? 2 : ib < ir ? 0 : 1, at: first };
   };
   for (const t of [cu, cd, hl]) t.x = 2 * t.p90 - t.p75;
   const NX = { p50: 'p75', p75: 'p90', p90: 'x' }, BK = { p75: 'p50', p90: 'p75' };
@@ -196,8 +198,9 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1, opts = {}) {
         for (let h = 3; h <= 19; h++) f[`hr_${h}`] = hr === h ? 1 : 0;
         const out = sp.thr(m), inn = sp.rej(m);              // the next line out, the level behind
         if (ret) for (const [c, v] of [['ld_out', out], ['ld_in', inn]]) f[c] = Math.log(Math.max(Math.abs(v - lvA[m]) / (sg * o), 0.01));
-        const wy = which(m, sp.side, out, inn), thr = ret ? inn : out, rej = ret ? out : inn;
-        const row = { key: sp.key, fam: sp.fam, q: sp.q, side: sp.side, m, n, level: lvA[m], f, y: outcome(m), hour: hourView(m), thr, rej, y240: ret && (wy === 0 || wy === 1) ? 1 - wy : wy };
+        const w4 = which(m, sp.side, out, inn), wy = w4.w, thr = ret ? inn : out, rej = ret ? out : inn;
+        const row = { key: sp.key, fam: sp.fam, q: sp.q, side: sp.side, m, n, level: lvA[m], f, y: outcome(m), hour: hourView(m), thr, rej,
+          y240: ret && (wy === 0 || wy === 1) ? 1 - wy : wy, m240: w4.at };
         if (params) { row.p = prob(params, f); row.p_old = prob(params.old_control, f); row.pw = prob3(params.which, f); }
         rows.push(row);
       }
