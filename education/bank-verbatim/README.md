@@ -22,7 +22,7 @@ Source: cog000.github.io/Education-Bank/ (and the lessons it links to), read fro
 | Macro-Data-Importance | 15036 | 0 | https://cog000.github.io/Macro-Data-Importance/ |
 | Measuring-Model-Fit | 12599 | 0 | https://cog000.github.io/Measuring-Model-Fit/ |
 | Multiple-Regression-Factor-Models | 7063 | 0 | https://cog000.github.io/Multiple-Regression-Factor-Models/ |
-| Overnight-Buy-Hold-Task | 15272 | 0 | https://cog000.github.io/Overnight-Buy-Hold-Task/ |
+| Overnight-Buy-Hold-Task | 29222 | 0‡ | https://cog000.github.io/Overnight-Buy-Hold-Task/ |
 | Position-Sizing-with-Volatility | 10412 | 0 | https://cog000.github.io/Position-Sizing-with-Volatility/ |
 | Prop-Firm-Toolkit- | 5915 | 0 | https://cog000.github.io/Prop-Firm-Toolkit-/ |
 | Range-Extension-Levels | 7010 | 4 | https://cog000.github.io/Range-Extension-Levels/ |
@@ -88,3 +88,18 @@ runs in the body text, and the footer carrying the licensee name, member number 
 
 Still to come from this course, named by the refreshed page's own navigation and not held here in any edition:
 Lesson 13 *Reading The Options Market: Five Lenses*, and Reading 2 *Rates, Duration And Equity Options, April 2026*.
+
+### The research task, same refresh
+
+`Overnight-Buy-Hold-Task` came through the same way on **2026-12-17**, as *Overnight Hold Against Buy And Hold —
+Additional Materials*, now **Task 1 of 1, Part 1 (Research Tasks)**. It holds two editions on the same rule:
+`PAGE_TEXT.md` is the December edition and `PAGE_TEXT_2026-10-20.md` the October one. Nearly double the length:
+the task is unchanged, and what is new is the worked detail under it — seven named gates, the mirror identity
+stated as **three pieces** rather than two, the week's financing nights, return per unit of exposure, MAE from
+one-minute bars, and two real citations (Kelly and Clark 2011; Lou, Polk and Skouras 2019). The digest is in
+`../buy-and-hold-notes.md` §0.
+
+‡ The refreshed task carries **seven figures**, and its own disclaimer says every one of them is drawn from
+**simulated data**: "No figure in this task shows a price of Nasdaq, of gold or of any real instrument." They are
+transcribed as their headline numbers and captions, and none is reproduced as an image, so the figure count stays
+zero. Do not read any number in those figures as a market observation.

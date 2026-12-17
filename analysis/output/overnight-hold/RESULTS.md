@@ -93,3 +93,28 @@ the engine's prop-check fault in numbers.
 - The engine's defaults (costs 3–4× too high, triple-Wednesday on NQ, gross B&H, closed-trade prop check) should be
   replaced before the page is used again. Not done here.
 - Next if anyone reopens it: a forward paper record from 2026-08-22 on (lockbox + live) at the 14:30 exit only.
+
+## Addendum, 2026-12-17: return per unit of exposure
+
+Added when the course's December 2026 edition of the task was stored (`education/buy-and-hold-notes.md` §0.0). The
+task asks for return per unit of exposure beside the raw figure, and it defines it as the **total return divided by
+the share of time held**. This study reported exposure (42%) without doing that division. Computed from the stored
+trades in `honest_trades_*.csv` (mean hold **18.50 h**, which matches the refreshed edition's own Figure 1):
+
+| | Exposure | Net total | Net per unit of exposure | CFD buy & hold net total | Share of it |
+|---|---|---|---|---|---|
+| NQ | 41.9% | +77.9% | **+186.0%** | +267.4% | 70% |
+| Gold | 42.2% | +46.3% | **+109.8%** | +141.7% | 77% |
+
+Gross, on the same footing: NQ +391.7% per unit of exposure against +497.3% (79%); gold **+502.3% against +253.8%,
+or 198% of it** — nearly twice buy & hold's return for each hour held, all of which the financing takes.
+
+The adjustment does not change either verdict. It does change the size of the gap: at 42% of the exposure the rule
+earned 70–77% of what holding earned, net, rather than the 29–33% the raw totals suggest.
+
+**Correction to a live page.** `overnight-hold-real-costs.html` computed this line as `net.cagr / exposure` and
+compared it against buy & hold's CAGR at 100%. Dividing a compounded rate by an exposure share is not the same
+operation as scaling a total return, and it read high: on NQ it showed ≈14.4% a year against buy & hold's 14.2%,
+i.e. level, where the task's own definition gives 70% of buy & hold. Fixed 2026-12-17 to use the total return, with
+the implied annual rate shown beside it (NQ ≈11.3% a year against 14.2%). `js/overnightHoldEngine.js` already did it
+correctly and labelled it a naive linear scale-up; only this page differed.

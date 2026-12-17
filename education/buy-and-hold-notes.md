@@ -1,18 +1,49 @@
 # Overnight Hold vs Buy & Hold — Lesson Notes
 
 > **Source:** Colez Trades — Quantitative & Macro Insights (C.OG), Research Task —
-> "Overnight Hold vs Buy & Hold" (Nasdaq & Gold).
+> "Overnight Hold Against Buy And Hold" (Nasdaq & Gold).
+> **Edition:** the **2026-12-17 refresh**, now **Task 1 of 1, Part 1 (Research Tasks)**,
+> subtitled *Additional Materials*. Verbatim in
+> `bank-verbatim/Overnight-Buy-Hold-Task/PAGE_TEXT.md`; the October 2026 edition is kept
+> alongside as `PAGE_TEXT_2026-10-20.md`. §0.0 lists what the refresh adds.
 > **Purpose of this file:** raw study notes on the task material as set — the
 > question being tested, the seven-stage pipeline specified, the metrics and
-> export formats required, and the prop-firm rule checks. These are learning
-> notes on a research task's methodology, not conclusions: nothing in this file
-> has been run, tested, or judged yet, and no result is reported here because
-> none has been produced.
+> export formats required, and the prop-firm rule checks.
+> **Status (corrected 2026-12-17):** this file used to end "nothing in this file has been
+> run, tested, or judged yet". That has not been true since 2026-10-25. **The task was
+> built and run here**, on five instruments, and the verdicts are banked in the Evidence
+> Book. They are in §10; read them before quoting anything above as an open question.
 > **Task's own framing:** a comparison of holding an instrument only overnight
 > against holding it continuously (buy & hold), run on two markets "chosen
 > because they should disagree," with the trades then passed through a
 > prop-firm rule check as a separate question from raw profitability.
 > Educational content only — not financial advice.
+
+---
+
+## 0.0 ⚠ What the December 2026 refresh adds
+
+The refresh does not change the task. The rule, the two markets, the seven stages and the
+export format are identical. It roughly doubles the length by writing down the worked
+detail that the October edition left to the reader, and three of those additions are
+things our own run had to work out for itself.
+
+| # | October edition | Refresh adds |
+|---|---|---|
+| 1 | "Overnight plus intraday should roughly reconstruct buy & hold." | **Three pieces, not two.** No trade opens on a Friday evening, so Friday 20:00 → Monday 14:30 belongs to neither the rule nor its mirror. Worked on its example: rule +25.1%, mirror −11.3% (together +11.0%, well short of buy and hold at +26.5%), weekend +14.0%, and the three compounded give **+26.5% exactly**. "Check that all three pieces rebuild buy and hold to the last decimal." |
+| 2 | Stages listed; gates implied. | **Seven named gates**, one per stage, each the single check that catches that stage's own failure mode, with the warning that an early error "does not make the answer a little wrong — it makes it fiction that still looks plausible". |
+| 3 | "Handle BST." | **The four weeks of 2026 spelled out.** The US moves its clocks 8 March and 1 November, the UK 29 March and 25 October: 21 days in March and 7 in October when the US opens at **13:30** UK, so the rule's fixed 14:30 exit lands an hour *after* the open, not at it. "A test that converts times with one fixed offset gets those four weeks wrong, and they are the easiest weeks to check." |
+| 4 | "Check whether triple-swap Wednesday applies." | **The arithmetic of the week's nights.** 4 trades a week (Mon–Thu); the rule pays 4 nights per 74 hours of exposure against buy and hold's 7 per 168, so **1.3× the financing per hour of exposure, and 1.9× where one of the four nights is charged triple**. For metals the triple night is Wednesday, which the rule holds; for indices many brokers put it on **Friday, a night the rule never holds**. |
+| 5 | "Report return per unit of exposure." | **Defined and worked.** 74/168 = **44%** time in market; on its example +5.9% after costs ÷ 0.44 = **+13.4%** per unit of exposure against +26.5% for buy and hold. "Eighty percent of the return on forty percent of the exposure is a better strategy, not a worse one, and the headline number hides that completely." |
+| 6 | "Correlate to buy & hold." | **On returns, not account lines**, week against week; its example reads **0.46**. Near 1.0 is a lower-beta version of the same exposure, not a new thing. |
+| 7 | MAE defined. | **Worked minute by minute.** Its example trade returns +0.65% with an MAE of −0.30% struck at about **04:43**, from the lowest low of 1,110 one-minute bars. The entry bar alone would have given −0.01% — "which is why the task asks for one-minute data". |
+| 8 | "There is published research on an overnight effect." | **Two real citations**, with the gap to this task stated: **Kelly and Clark (2011)** (close-to-open far above open-to-close on index funds; Nasdaq-100 fund 1999–2006, first positive and second negative) and **Lou, Polk and Skouras (2019)** (the overnight and intraday components each persist for years). Both measured **21:00–14:30 UK on funds before any holding cost**, while this task is **20:00–14:30 on an instrument charged per night**. "Put the expectation as a hypothesis people can test and a first beginning point, not as a result waiting to be collected." |
+| 9 | Figures were page screenshots. | **Seven figures, and a disclaimer that every one is simulated**: "No figure in this task shows a price of Nasdaq, of gold or of any real instrument." The +25.1% / +5.9% / 416 trades / 0.46 correlation numbers are **worked examples on invented data**, not measurements. |
+| 10 | No objectives, no checkpoint. | Six stated objectives, **seven checkpoint questions**, a "What To Carry Away" card set, and the FCA risk warning in full. |
+
+**Nothing is withdrawn.** Nothing above contradicts the October edition or the run we made
+against it; item 1 is the one place where the old wording ("roughly") was loose enough to
+hide a bug, and our run found that third piece independently (§10).
 
 ---
 
@@ -363,32 +394,33 @@ the end":
 
 ## 8. Questions to investigate in future (arising from the task material)
 
-Open questions the task raises but leaves to the person running it — future
-research prompts, not conclusions:
+Open questions the task raises but leaves to the person running it. **Most are now
+answered** — see §10 and `analysis/output/overnight-hold/RESULTS.md`. Marked below:
+**[answered]**, **[answered, with a caveat]** or **[still open]**.
 
-1. **What overlapping M1 date range is actually available** for NAS100/US100
+1. **[answered]** **What overlapping M1 date range is actually available** for NAS100/US100
    and XAUUSD from whichever data source is used, and how long is the
    resulting common window once trimmed?
-2. **What timezone does the source feed actually publish in**, and what is
+2. **[answered]** **What timezone does the source feed actually publish in**, and what is
    its DST convention — this has to be established before stage 02 can run.
-3. **What is the fill-rule decision** for a missing minute (first tick after
+3. **[still open]** **What is the fill-rule decision** for a missing minute (first tick after
    vs last tick before), and does it change results materially between the
    two conventions?
-4. **Does triple-swap Wednesday apply** to the broker/feed being used, and by
+4. **[answered]** (no for NAS100, yes for gold) **Does triple-swap Wednesday apply** to the broker/feed being used, and by
    how much does it change stage-04 net results if included vs excluded?
-5. **Does the mirror test reconstruct buy & hold** within a reasonable
+5. **[answered]** (only with the weekend leg: identity 1.000000) **Does the mirror test reconstruct buy & hold** within a reasonable
    tolerance, or does it reveal a pipeline discrepancy to resolve first?
-6. **What does the gross-vs-net gap look like per instrument** once real
+6. **[answered]** (the central finding) **What does the gross-vs-net gap look like per instrument** once real
    spread/swap/slippage assumptions are applied — the task frames this as
    the central open question of the whole exercise.
-7. **Do NAS100 and XAUUSD in fact diverge**, and if so, is the divergence
+7. **[answered]** (no — both land in the same place) **Do NAS100 and XAUUSD in fact diverge**, and if so, is the divergence
    consistent with the task's stated a-priori expectation (stronger overnight
    effect in the index, weaker/near-noise in gold) or does it contradict it?
-8. **Which specific prop-firm rule set(s) should stage 07 be checked
+8. **[answered]** (FTMO 2-step replica + a generic set) **Which specific prop-firm rule set(s) should stage 07 be checked
    against** — daily loss %, static vs trailing drawdown %, profit target %
    and days allowed, and the consistency-rule cap all vary by firm and are
    not specified numerically in the task itself.
-9. **How sensitive is the rule-check verdict to position sizing** — the task
+9. **[answered, with a caveat]** (bracketed by intraday vs close-only equity) **How sensitive is the rule-check verdict to position sizing** — the task
    notes a single bad overnight gap can breach a daily loss limit even with a
    strong Sharpe ratio; what sizing keeps daily-loss exposure within a given
    cap without materially changing the return profile.
@@ -407,3 +439,98 @@ survivorship effects, and results achieved historically may not be
 achievable in live conditions. Please seek independent advice from a
 qualified, FCA-authorised professional before making any investment
 decisions.
+
+---
+
+## 10. What happened when we ran it
+
+The task was built and run here. Pre-registered in `forge/OVERNIGHT_HOLD_PREREG.md`
+(2026-10-25) and `forge/OVERNIGHT_HOLD_FX_PREREG.md` (2026-11-08), results in
+`analysis/output/overnight-hold/RESULTS.md` and `analysis/output/overnight-hold-fx/`,
+banked in the Evidence Book (`js/deskEvidence.js`). Live pages:
+`overnight-hold-backtest.html`, `overnight-hold-real-costs.html`.
+
+Window 2016-10-24 → 2026-08-21 (9.8 years), real OANDA bid/ask spread at the fill minute
+and OANDA financing modelled per rollover.
+
+### 10.1 The verdicts
+
+| Leg | Trades | Mean net / trade | Verdict | Net CAGR | CFD buy & hold |
+|---|---|---|---|---|---|
+| **NAS100** | 1,949 | +0.0335% [+0.0011, +0.0660], t 2.02, Holm p 0.085 | **UNDERPOWERED** | **+6.0%** | +14.3% |
+| **XAUUSD** | 1,962 | +0.0223% [−0.0092, +0.0538], t 1.39, Holm p 0.167 | **UNDERPOWERED** | **+4.0%** | +9.5% |
+| GBPUSD (our extension) | 2,026 | −0.026% [−0.044, −0.009], Holm p 0.008 **negative** | **NULL** | −5.4% | −0.4% |
+| USDJPY (our extension) | 2,026 | −0.005% [−0.026, +0.016], Holm p 0.62 | **UNDERPOWERED** | −1.3% | +6.0% |
+| Prop rule check (stage 7) | — | FTMO 2-step replica, 5,000 paths | **CONTEXT** | — | — |
+
+**The answer to the task's own question.** The effect exists gross on both of its markets
+and is largely eaten by costs — the case the refreshed edition warns about in Figure 6, and
+on its two markets it is what happened. Neither leg clears its registered gate, both sit
+below like-for-like CFD buy & hold on return *and* Sharpe, and neither passes a prop
+challenge at 1× size. The two markets did **not** reach opposite conclusions: gold was
+weaker than Nasdaq as the task predicts, but both land in the same place.
+
+C.OG's expectation for the index leg ("expect something here") was closer to right than his
+expectation for gold ("expect much less"): gold earns **+212% of its gross in the overnight
+window against +13% in all daytime and weekend time combined** — nearly the whole decade's
+move — but the financing on every night takes it.
+
+### 10.2 The refresh's new metric, computed on our run
+
+The refreshed edition asks for return **per unit of exposure** beside the raw figure, and
+our RESULTS file reported exposure (42%) without doing that division. Computed from the
+stored trades (mean hold **18.50 h**, exactly the figure in the refresh's Figure 1):
+
+| | Exposure | Net total | Net per unit of exposure | Buy & hold net | Share of it |
+|---|---|---|---|---|---|
+| NAS100 | 41.9% | +77.9% | **+186.0%** | +267.4% | 70% |
+| XAUUSD | 42.2% | +46.3% | **+109.8%** | +141.7% | 77% |
+
+So the adjustment the refresh insists on does change the picture, and it does not rescue the
+result: at 42% of the exposure the rule earns 70–77% of what buy and hold earned, net. It is
+worth more than the headline (+78% against +267% on NQ) and still less than holding. On
+**gross** the gold leg does clear it — +502% per unit of exposure against +254% for buy and
+hold, **198% of it** — which is the sharpest single statement of the finding: *the overnight
+window is where gold's return lives, and the cost of being there takes all of it.*
+
+### 10.3 Where our run and the refresh agree
+
+- **Three pieces, not two** (refresh item 1). Our mirror check failed at first for exactly
+  the reason the refresh now gives: "the engine's overnight × 14:30→20:00 legs don't
+  reconstruct buy & hold, because they leave out each Friday 14:30 → Monday 14:30. With
+  those legs included the identity closes to **1.000000** on both." We found the third piece
+  before the author wrote it down; the refresh is now the better-stated version.
+- **The clock gate** (item 3). Our timezone control used the refresh's own suggested check:
+  the largest one-minute move on NFP Fridays lands at 12:00 UTC on 126 / 123 Fridays.
+- **Expected days against actual trades** (stage 2's gate). 2,774 entry dates against
+  2,111 / 2,124 trades; the gap is Sunday 20:00 UK, when both markets are still closed, plus
+  holidays, logged as exceptions rather than forward-filled.
+- **The triple night** (item 4). Measured rather than assumed, and the refresh's warning is
+  right in both directions: **NAS100 has no triple Wednesday** (the engine charged one, which
+  was wrong for NQ), and **gold's is real** at 3 days.
+
+### 10.4 Where we have to depart from the refresh
+
+- **Its figures are simulated.** The edition says so itself. The +25.1% gross, +5.9% net,
+  416 trades, 7.2% drawdown and 0.46 correlation are a worked example on invented data. Do
+  not compare our numbers to them as if both were measurements.
+- **Correlation**: the refresh wants it weekly, on returns. Ours is daily and reads −0.09
+  (NQ) and −0.01 (gold) — so on our data the overnight leg is close to *independent* of buy
+  and hold rather than the 0.46 of the example. Re-running it weekly is a small open job.
+- **Costs are broker-specific and ours moved.** A later cost verification found the modelled
+  financing 3–4× too high for gold on one of two real accounts; re-costed, gold's net is
+  +4.7% to +6.3% a year. The verdict did not change. The earlier page result of "net
+  negative" came from placeholder costs 2.5× the real ones and should never be quoted.
+
+### 10.5 How to state the result
+
+- NQ: "a small real overnight effect, positive net of real costs (~6% a year), **not
+  confirmed**, decaying (halves +0.057% / +0.010% per trade; 2025 −4.6%), below buy and hold,
+  and not a prop-challenge strategy." Never "net negative"; never "beats buy and hold".
+- Gold: "the gains have come overnight (descriptive, gross), but the hold nets ~4% a year
+  after real costs, unconfirmed and below buy and hold."
+- GBPUSD: "there is no overnight drift; the hold just pays the 20:00 spread and the swap."
+- USDJPY: "what a long earns is carry, which buy and hold collects on every day."
+- Prop: "with no time limit a small positive-drift strategy gets funded roughly twice as
+  often as luck, but slowly. The toolkit pass rate is not edge: always compare it with the
+  zero-edge copy of the same trades."
