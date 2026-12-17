@@ -91,7 +91,7 @@ the engine's prop-check fault in numbers.
   (≈ +6% / +4% a year), not statistically confirmed, decaying on NQ, below buy & hold, and not a prop-challenge
   strategy at any size tested.
 - The engine's defaults (costs 3–4× too high, triple-Wednesday on NQ, gross B&H, closed-trade prop check) should be
-  replaced before the page is used again. Not done here.
+  replaced before the page is used again. **Done 2026-12-17 — see the addendum below.**
 - Next if anyone reopens it: a forward paper record from 2026-08-22 on (lockbox + live) at the 14:30 exit only.
 
 ## Addendum, 2026-12-17: return per unit of exposure
@@ -118,3 +118,33 @@ operation as scaling a total return, and it read high: on NQ it showed ≈14.4% 
 i.e. level, where the task's own definition gives 70% of buy & hold. Fixed 2026-12-17 to use the total return, with
 the implied annual rate shown beside it (NQ ≈11.3% a year against 14.2%). `js/overnightHoldEngine.js` already did it
 correctly and labelled it a naive linear scale-up; only this page differed.
+
+## Addendum, 2026-12-17: the engine's defaults now match this study
+
+Prompted by the course's refreshed edition of the task. All four faults listed under "What this changes" are fixed in
+`js/overnightHoldEngine.js`, so `overnight-hold-backtest.html` no longer reads net-negative where this study reads
++6% / +4% a year.
+
+| Was | Now |
+|---|---|
+| Illustrative costs, 2.5× (NQ) and 1.6× (gold) the measured totals | `MEASURED_COSTS`, taken from the table above: NQ spread 0.0068% / financing 1.35 bps a night; gold 0.0225% / 1.07 bps |
+| Slippage assumed on top of the spread | **Zero** wherever the spread is measured real bid/ask, which is what the banked verdicts carry. An override still applies, and `ILLUSTRATIVE_SLIP_PCT` keeps the old figure (it costs ~2 points a year on NQ) |
+| Every instrument charged a triple Wednesday | Measured per instrument, and `null` is a real setting: **NAS100 none**, gold Wednesday. `resolveTripleSwapDow()`; the page offers "None" and defaults to the measured value |
+| Prop rules checked on closed-trade equity | **MAE-bounded intraday equity** — the account at its worst each day, which is what the toolkit tests. `opts.equityBasis: 'closed'` restores the old behaviour for comparison |
+| Benchmark gross price-to-price against a net strategy | `netTotalPct` / `netCagrPct` charge the same financing every calendar night. `totalPct` / `cagrPct` stay gross, because the stage-03 mirror identity compares against them |
+
+Two checks that the new defaults are right, not merely different:
+
+- **Per-trade costs.** `applyCosts` over one Mon–Thu week returns NQ spread 0.0068% + financing 0.0135% = **0.0203%**
+  against this study's measured 0.020%, and gold 0.0225% + 0.0160% = **0.0386%** against 0.039%, with exactly one
+  triple night on gold and none on NQ.
+- **The benchmark.** The flat-rate financing drag reproduces this study's rate-dependent CFD buy & hold to within
+  0.03pp of CAGR: NQ **+268.0% / 14.19% a year** against +267.4% / 14.17%, gold **+141.0% / 9.37%** against
+  +141.7% / 9.40%.
+
+Five tests added in `js/overnightHoldEngine.test.mjs` cover the triple-night resolution, the measured spread and zero
+slippage, the benchmark's gross/net split, and a trade that closes +1% after going 9% under water — which the
+intraday check catches as a daily-loss breach and the closed-trade check misses entirely.
+
+None of this changes a verdict. The study already used the right numbers; it is the engine and its page that were
+reading them wrong.

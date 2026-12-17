@@ -9,6 +9,7 @@ import {
   resampleDailyFromPacked, costSensitivitySweep,
   yearlyDiversificationBreakdown, diversificationIsOosSplit,
   weekdayBreakdown, exitTimeSweep, nightVolFeatures,
+  resolveTripleSwapDow, MEASURED_COSTS,
 } from './overnightHoldEngine.js';
 import { dowOf } from './sessionRanges.js';
 
@@ -196,6 +197,77 @@ test('applyCosts: net = gross - spread - slip - financing, triple-swap multiplie
   assert.ok(Math.abs(wed.financingCostPct - mon.financingCostPct * 3) < 1e-6,
     `Wed financing ${wed.financingCostPct} should be 3x Monday's ${mon.financingCostPct}`);
   assert.ok(wed.netPct < wed.grossPct, 'net must be below gross once costs apply');
+});
+
+// ── Defaults corrected 2026-12-17 (see MEASURED_COSTS) ─────────────────────
+
+test('triple-swap night is measured per instrument: NAS100 none, gold Wednesday', () => {
+  assert.equal(resolveTripleSwapDow('nq'), null, 'NAS100 pays no triple night');
+  assert.equal(resolveTripleSwapDow('gold'), 3, "gold's triple night is Wednesday");
+  // An explicit setting still wins, and "none" is expressible.
+  assert.equal(resolveTripleSwapDow('gold', { tripleSwapDow: 'none' }), null);
+  assert.equal(resolveTripleSwapDow('gold', { tripleSwapDow: null }), null);
+  assert.equal(resolveTripleSwapDow('nq', { tripleSwapDow: 3 }), 3);
+  // An instrument with no measurement keeps the old Wednesday fallback.
+  assert.equal(resolveTripleSwapDow('eurusd'), 3);
+});
+
+test('applyCosts: NAS100 is charged no triple night by default, gold is', () => {
+  const mk = (date, exitDate) => ({ date, exitDate, entryEpoch: 0, exitEpoch: 3600, entryPrice: 2000, exitPrice: 2010, grossPct: 0.5, maePct: -0.1 });
+  const trades = [mk('2025-01-08', '2025-01-09'), mk('2025-01-06', '2025-01-07')]; // Wed, Mon
+  const nq = applyCosts(trades, 'nq');
+  assert.ok(nq.every(t => t.tripleSwap === false), 'no NAS100 night is a triple');
+  assert.ok(Math.abs(nq[0].financingCostPct - nq[1].financingCostPct) < 1e-9, 'every NAS100 night costs the same');
+
+  const gold = applyCosts(trades, 'gold');
+  const wed = gold.find(t => t.date === '2025-01-08');
+  assert.equal(wed.tripleSwap, true, "gold's Wednesday is still a triple");
+});
+
+test('applyCosts: measured spread is used as-is and slippage is zero by default', () => {
+  const trades = [{ date: '2025-01-06', exitDate: '2025-01-07', entryEpoch: 0, exitEpoch: 3600, entryPrice: 2000, exitPrice: 2010, grossPct: 0.5, maePct: -0.1 }];
+  for (const key of ['nq', 'gold']) {
+    const [t] = applyCosts(trades, key);
+    assert.ok(Math.abs(t.spreadCostPct - MEASURED_COSTS[key].effectiveSpreadPct) < 1e-9,
+      `${key} spread ${t.spreadCostPct} should be the measured ${MEASURED_COSTS[key].effectiveSpreadPct} with no leg multiplier on top`);
+    assert.equal(t.slipCostPct, 0, `${key} carries no assumed slippage on top of real bid/ask`);
+  }
+  // An explicit override still goes through the old leg-multiplier treatment.
+  const [over] = applyCosts(trades, 'nq', { slipPct: { index: 0.008 } });
+  assert.ok(over.slipCostPct > 0, 'an explicit slippage override still applies');
+});
+
+test('buy & hold benchmark: gross stays price-to-price, net charges financing every calendar night', () => {
+  const packed = buildSyntheticPacked('2025-01-01', '2025-03-01');
+  const { trades } = buildOvernightTrades(packed, packed.times[0], packed.times[packed.n - 1]);
+  assert.ok(trades.length > 5);
+  const gross = buildBuyHoldBenchmark(packed, trades);
+  assert.equal(gross.netTotalPct, null, 'without an assetKey the caller gets the gross-only object');
+
+  const net = buildBuyHoldBenchmark(packed, trades, 1800, 'nq');
+  assert.equal(net.totalPct, gross.totalPct, 'gross figure is unchanged — the mirror identity compares against it');
+  assert.ok(net.netTotalPct < net.totalPct, 'net must sit below gross once financing is charged');
+  assert.ok(net.financingNights > 30, `a two-month hold pays more than 30 nights, got ${net.financingNights}`);
+  assert.ok(Math.abs(net.financingBpsPerNight - MEASURED_COSTS.nq.financingBpsPerNight) < 1e-9);
+});
+
+test('prop rule check: intraday equity catches a daily breach that closed-trade equity misses', () => {
+  // One trade that closes +1% but was 9% under water on the way: a real daily
+  // loss breach the toolkit would see and a closed-trade check would not.
+  const netTrades = [{
+    date: '2025-01-06', exitDate: '2025-01-07', netPct: 1.0, maePct: -9.0,
+    spreadCostPct: 0.01, slipCostPct: 0, financingCostPct: 0.01,
+  }];
+  const closed = runPropFirmRuleCheck(netTrades, { dailyLossLimitPct: 5 }, { equityBasis: 'closed' });
+  assert.equal(closed.equityBasis, 'closed');
+  assert.equal(closed.dailyLossBreach, null, 'closed-trade equity sees only the +1% close');
+
+  const intraday = runPropFirmRuleCheck(netTrades, { dailyLossLimitPct: 5 });
+  assert.equal(intraday.equityBasis, 'intraday', 'MAE-bounded intraday equity is the default');
+  assert.ok(intraday.dailyLossBreach, 'the -9% excursion breaches a 5% daily cap');
+  assert.ok(intraday.dailyLossBreach.dayLossPct <= -9, `worst of the day should be at least -9%, got ${intraday.dailyLossBreach.dayLossPct}`);
+  assert.ok(intraday.dailyLossBreach.closePct > 0, 'and the record keeps where it actually closed');
+  assert.equal(intraday.verdict.dailyLoss, false);
 });
 
 test('CSV exports: exact 3-column schemas, MAE column never positive', () => {

@@ -522,6 +522,26 @@ window is where gold's return lives, and the cost of being there takes all of it
   +4.7% to +6.3% a year. The verdict did not change. The earlier page result of "net
   negative" came from placeholder costs 2.5× the real ones and should never be quoted.
 
+### 10.6 The engine was not built to this spec until 2026-12-17
+
+Reading the refreshed edition sent us back to check our own tool against it, and the
+*study* was faithful while the *engine behind the live page* was not, in four places. All
+four are now fixed (`js/overnightHoldEngine.js`; addendum in
+`analysis/output/overnight-hold/RESULTS.md`):
+
+| The task says | The engine did | Now |
+|---|---|---|
+| Charge the costs you actually pay | illustrative round numbers, 2.5× (NQ) and 1.6× (gold) the measured totals | `MEASURED_COSTS`, straight from the study |
+| Check whether triple-swap Wednesday applies — for indices the triple is often **Friday, a night this rule never holds** | charged **every** instrument a triple Wednesday, including NAS100, which pays none | measured per instrument; "none" is a setting the page can express |
+| The toolkit uses the MAE "to test the rules on the worst moment of each trade and not only on where it closed" | aggregated closed-trade P&L by exit date; a trade that closed up after going far against you registered nothing | MAE-bounded intraday equity by default |
+| "Build the benchmark on exactly the same footing" | buy & hold was gross price-to-price against a net strategy | the benchmark pays the same financing every calendar night |
+
+The fix reproduces the study rather than replacing it: per-trade costs come back at 0.0203%
+(NQ) and 0.0386% (gold) against the measured 0.020% / 0.039%, and the benchmark lands within
+0.03pp of CAGR of the study's own CFD buy & hold on both markets. **No verdict changed.**
+What changed is that the interactive page now agrees with the banked result instead of
+contradicting it.
+
 ### 10.5 How to state the result
 
 - NQ: "a small real overnight effect, positive net of real costs (~6% a year), **not
