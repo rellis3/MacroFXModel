@@ -429,7 +429,10 @@ ${narrativePanel}
     <div class="rc-body">
       <div class="rc-title">HY Credit Spreads</div>
       <div class="rc-status ${sentiment.hy.status}">${sentiment.hy.text}</div>
-      <div class="rc-detail">${sentiment.hy.change >= 0 ? '+' : ''}${sentiment.hy.change.toFixed(0)}bp — credit leads equities</div>
+      <!-- Not "credit leads equities": credit-leads-equities is banked NULL (2026-10-19,
+           22 years of Moody's spreads, 1-20 sessions, direction and vol). The two move
+           in the same window; neither goes first. -->
+      <div class="rc-detail">${sentiment.hy.change >= 0 ? '+' : ''}${sentiment.hy.change.toFixed(0)}bp — credit and equities move together</div>
     </div>
   </div>
   <div class="risk-card ${sentiment.composite}">

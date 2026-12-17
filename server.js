@@ -47234,7 +47234,7 @@ async function _creditFlipCheck() {
     if (Date.now() - _lastCreditAlertAt < CREDIT_ALERT_COOLDOWN_MS) return;
     const worse = ['RISK-ON', 'NEUTRAL', 'CAUTION', 'RISK-OFF'].indexOf(ctx.gate) > ['RISK-ON', 'NEUTRAL', 'CAUTION', 'RISK-OFF'].indexOf(prev);
     const so = ctx.widening > 0
-      ? 'Spreads widening — credit stress can lead equity vol / risk-off. Headwind for NAS100/SPX; watch risk FX.'
+      ? 'Spreads widening — credit stress shows up alongside equity vol / risk-off, not ahead of it (credit-leads-equities: banked null). Headwind for NAS100/SPX; watch risk FX.'
       : ctx.widening < 0 ? 'Spreads tightening — improving risk appetite, supportive for stocks.' : 'Credit direction has shifted.';
     const msg = [
       `${worse ? '🚨' : '🟢'} <b>Credit regime change</b>`,

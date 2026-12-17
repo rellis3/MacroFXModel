@@ -44,10 +44,11 @@ export const BOARD = [
   { key: 'giltgap', label: 'Gilt − UST',    group: 'Rates', kind: 'gap', what: 'UK yields against US. Who is repricing faster — the pound’s rate leg.' },
   { key: 'bundgap', label: 'Bund − UST',    group: 'Rates', kind: 'gap', what: 'German against US. The euro’s rate leg, and the tightest of the three.' },
   { key: 'jgbgap',  label: 'JGB − UST',     group: 'Rates', kind: 'gap', what: 'Japanese against US. The carry-unwind channel and the yen’s rate leg.' },
-  // ── credit: lenders vote before shareholders do ─────────────────────────────
+  // ── credit: lenders price the same risk, in the same window ─────────────────
+  // (not "before shareholders": credit-leads-equities is banked null)
   { key: 'ig',      label: 'Investment-grade OAS', group: 'Credit & fear', kind: 'rate', what: 'What the safest corporate borrowers pay over Treasuries. Moves here are about the SYSTEM, not one bad company.' },
-  { key: 'hy',      label: 'High-yield OAS',       group: 'Credit & fear', kind: 'rate', what: 'What junk borrowers pay over Treasuries. Lenders vote here before equity does.' },
-  { key: 'ccc',     label: 'CCC OAS',              group: 'Credit & fear', kind: 'rate', what: 'The bottom of the credit stack. It cracks first and hardest, so it leads high-yield the way high-yield leads equity.' },
+  { key: 'hy',      label: 'High-yield OAS',       group: 'Credit & fear', kind: 'rate', what: 'What junk borrowers pay over Treasuries. Lenders vote here at the same time equity does, not before it.' },
+  { key: 'ccc',     label: 'CCC OAS',              group: 'Credit & fear', kind: 'rate', what: 'The bottom of the credit stack: it cracks hardest when credit sells off. Note it is not a lead on equities — credit-leads-equities is banked null (22 years of Moody\u2019s spreads, 1\u201320 sessions); credit and equities move in the same window.' },
   { key: 'vix',     label: 'VIX',                  group: 'Credit & fear', kind: 'level', what: 'The price of thirty days of insurance on the S&P.' },
   { key: 'vix9d',   label: 'VIX 9-day',            group: 'Credit & fear', kind: 'level', what: 'Insurance for the next nine days. Above the VIX means the fear is about something on the calendar THIS WEEK.' },
   { key: 'vix3m',   label: 'VIX 3-month',          group: 'Credit & fear', kind: 'level', what: 'Three-month insurance. Normally the dearest of the three, because more can go wrong in more time.' },

@@ -306,6 +306,13 @@ function cotDriver(name, inputs, issueMs, w) {
   if (bad || !fin(x.pct)) return { ...base, d: null, why: bad ?? 'no percentile' };
   const { crowded, leaning } = TH.cotPct, p = x.pct, long = !fin(x.share) || x.share > 0, short = !fin(x.share) || x.share < 0;
   const d = p >= crowded && long ? -2 : p >= leaning ? -1 : p <= 100 - crowded && short ? 2 : p <= 100 - leaning ? 1 : 0;
+  // NOTE (2026-12-17): the percentile here is ranked against /api/cot-extremes'
+  // hard-capped 156-week (3-year) history, and a percentile without its window is
+  // half a reading — the same net position can sit at the 3rd percentile of two
+  // years and the 23rd of three. The window is NOT added to this string on
+  // purpose: `bias-engine-v1` is a pinned version (js/biasEngine.test.mjs hashes
+  // the whole record), so its wording is frozen. State the window at the display
+  // layer instead, or in the next engine version.
   return { ...base, d, asOf: x.asOf, reading: `speculators at the ${Math.round(p)}th percentile${fin(x.share) ? `, net ${x.share > 0 ? 'long' : 'short'} ${Math.abs(x.share).toFixed(1)}% of OI` : ''}` };
 }
 function trendDriver(name, zD1, zH4, w, asOf, src) {
