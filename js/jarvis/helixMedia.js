@@ -12,7 +12,8 @@ import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { pushOk, feedKey } from './helixBroadcast.js';
 import { HIDDEN_KEY, readHidden, ARCHIVE_KEY, readArchive, publishedVideos, mergeVideos, validateBackfill, podcastRows } from './helixMediaCore.js';
 import { dayScore, londonDate } from '../terminal/mediaCore.js';
-import { podcastSchedule } from './helixPodcastPublic.js';
+import { podcastSchedule, SHOWS } from './helixPodcastPublic.js';
+const SHOW_LINES = { ...SHOWS, 'podcast-diary': { line: 'The private research diary: what moved on the research board this week, the verdicts, and what is next.' } };
 
 export async function mount(app, deps) {
   const { express, kv } = deps;
@@ -51,7 +52,7 @@ export async function mount(app, deps) {
       const hidden = new Set(readHidden(await r2.getJSON(HIDDEN_KEY).catch(() => null)));
       const videos = r.videos.filter(v => !hidden.has(v.id));
       let scores = {}; try { scores = await scoresFor(videos); } catch (e) { scores = {}; }
-      res.json({ ok: true, videos, hiddenCount: hidden.size, podcasts: podcastRows(idx?.episodes, feedBase), podcastSchedule: podcastSchedule({ withPrivate: true }), podcastFeed: feedBase && `${feedBase}/feed.xml`, archive: true, scores });
+      res.json({ ok: true, videos, hiddenCount: hidden.size, podcasts: podcastRows(idx?.episodes, feedBase, SHOW_LINES), podcastSchedule: podcastSchedule({ withPrivate: true }), podcastFeed: feedBase && `${feedBase}/feed.xml`, archive: true, scores });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
 

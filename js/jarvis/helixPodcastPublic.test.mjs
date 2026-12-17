@@ -174,3 +174,15 @@ test('the podcast schedule: public leaves out the diary, the owner sees it, and 
   assert.match(ps1, /Helix Podcast Weekly\s+Sundays 18:50/);
   assert.match(ps1, /Helix Podcast Preview\s+Sun-Thu 17:45/);
 });
+
+// the Telegram note's link: the friends' player for a public show, the owner's desk terminal for a private one (owner, 16 Dec 2026)
+{
+  const { episodePage } = await import('./helixPodcastPublic.js'), { linkedEpisode } = await import('../terminal/mediaCore.js');
+  const { default: A } = await import('node:assert/strict');
+  const o = { publicBase: 'https://friends.example/', site: 'https://desk.example' };
+  A.equal(episodePage({ id: '2026-12-15-podcast-howitworks', part: 'podcast-howitworks' }, o), 'https://friends.example/podcast?ep=2026-12-15-podcast-howitworks');
+  const d = episodePage({ id: '2026-12-16-podcast-diary', part: 'podcast-diary' }, o);
+  A.equal(d, 'https://desk.example/desk-terminal.html?ep=2026-12-16-podcast-diary#media');
+  A.equal(linkedEpisode(new URL(d).search), '2026-12-16-podcast-diary');
+  A.equal(linkedEpisode('?ep=<script>'), ''); A.equal(linkedEpisode(''), '');
+}

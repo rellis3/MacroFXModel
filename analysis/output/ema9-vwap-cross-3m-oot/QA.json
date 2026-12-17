@@ -1,0 +1,59 @@
+{
+  "id": "ema9-vwap-cross-3m-oot",
+  "at": "2026-12-16T22:18:44.887Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "cells.0: MDE 0.528 is above the bar 0, but the realised CI upper bound -0.253 is below it, so the useful effect IS ruled out; power not flagged"
+  ],
+  "inputs": {
+    "prereg": "forge/EMA9_VWAP_CROSS_3M_OOT_PREREG.md",
+    "preregRegistered": "2026-12-16",
+    "preregFirstCommit": {
+      "sha": "5330fdff",
+      "date": "2026-12-16T04:06:18Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/ema9-vwap-cross-3m-oot/results.json",
+    "resultsMd": "analysis/output/ema9-vwap-cross-3m-oot/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-16T22:08:41Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null",
+    "verdictSource": "results.json verdict",
+    "seed": 20261216,
+    "B": 2000,
+    "blocks": 39,
+    "bar": 0,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.39,
+    "registeredMdeProse": null,
+    "controls": [
+      "controls",
+      "C1_mirror",
+      "C2_random_side",
+      "C4_shuffled_bars",
+      "control_sd_bp"
+    ],
+    "splits": [
+      "h1",
+      "h2",
+      "by_year"
+    ],
+    "latestScoredDate": {
+      "key": "meta.window.1",
+      "date": "2026-07-24"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

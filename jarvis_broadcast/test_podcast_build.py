@@ -268,3 +268,22 @@ def test_published_ids_reads_the_public_list():
     body = json.dumps({'ok': True, 'episodes': [{'id': 'a'}, {'id': 'b'}, {'x': 1}]}).encode()
     assert hn.published_ids('https://x', opener=lambda req, t: R(body), sleep=lambda s: None, log=lambda m: None) == {'a', 'b'}
     assert hn.published_ids('https://x', opener=lambda req, t: R(b'{"ok":false}'), sleep=lambda s: None, log=lambda m: None) is None
+
+
+def test_private_diary_catch_up_skips_on_the_local_marker():
+    """The diary is never on the public list, so its 22:00 start stops on the marker left by the 19:30 upload (2026-12-16)."""
+    import tempfile
+    import podcast_build as pb
+    calls, orig = [], (hn.published_ids, pb.claim_lock, pb.pc.in_window, pb.OUT)
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            pb.OUT = Path(d)
+            pb.pc.in_window = lambda kind, now: (True, None)
+            pb.claim_lock = lambda out: calls.append('lock') or False
+            hn.published_ids = lambda base, **k: set()
+            assert pb.main(['--kind', 'diary']) == 0 and calls == ['lock'], 'no marker: it goes on to build'
+            (Path(d) / 'podcast' / pc.episode_id(datetime.now().date(), 'diary') / 'published.json').write_text('{}', encoding='utf-8')
+            calls.clear()
+            assert pb.main(['--kind', 'diary']) == 0 and calls == [], 'already uploaded: nothing built'
+    finally:
+        hn.published_ids, pb.claim_lock, pb.pc.in_window, pb.OUT = orig

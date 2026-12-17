@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Morning, Live — sit at the desk while it works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05070b;--card:#0d1117;--card2:#161b22;--card3:#1c2330;--border:#262d38;--border2:#3d4654;
+    --text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --bull:#10b981;--amber:#d29922;--blue:#4f7df0;--red:#f85149;--purple:#a78bfa;--slate:#8b97a6;
+    --sans:'DM Sans',-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'DM Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{background:var(--bg);color:var(--text);font:400 14px/1.55 var(--sans)}
+  a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+  #stage{position:fixed;inset:0;z-index:0}
+  #stage canvas{display:block;width:100%;height:100%}
+
+  /* ── header ───────────────────────────────────────────────────────── */
+  .hdr{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:9px 16px;background:linear-gradient(180deg,rgba(5,7,11,.92),rgba(5,7,11,.55) 70%,transparent);pointer-events:none}
+  .hdr > *{pointer-events:auto}
+  .hdr h1{font-size:14px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+  .hdr .sub{font:400 10.5px var(--mono);color:var(--text3);letter-spacing:.07em;text-transform:uppercase}
+  .hdr .spacer{flex:1}
+  select,.hbtn{background:rgba(22,27,34,.85);border:1px solid var(--border);color:var(--text2);border-radius:7px;
+    padding:5px 10px;font:500 12px var(--sans);cursor:pointer;transition:.14s;backdrop-filter:blur(8px)}
+  select:hover,.hbtn:hover{color:var(--text);border-color:var(--border2)}
+  .hbtn.on{color:var(--text);background:var(--card3);border-color:var(--slate)}
+
+  /* ── clock ────────────────────────────────────────────────────────── */
+  .clock{position:fixed;top:48px;left:16px;z-index:38;font-family:var(--mono);pointer-events:none}
+  .clock .t{font-size:26px;font-weight:500;letter-spacing:.03em;color:var(--text);text-shadow:0 0 22px rgba(79,125,240,.45)}
+  .clock .l{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-top:1px}
+
+  /* ── cast rail ────────────────────────────────────────────────────── */
+  .rail{position:fixed;top:48px;right:14px;z-index:38;width:216px;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+  .seat{background:rgba(13,17,23,.74);border:1px solid var(--border);border-left:2px solid var(--border);border-radius:7px;
+    padding:6px 9px;backdrop-filter:blur(8px);opacity:.42;transition:.3s}
+  .seat.done{opacity:.72}
+  .seat.live{opacity:1;border-left-color:var(--blue);background:rgba(28,35,48,.9)}
+  .seat .nm{font:600 11.5px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seat .mt{font:400 9.5px var(--mono);color:var(--text3);letter-spacing:.04em;margin-top:1px}
+  .seat.live .mt{color:var(--blue)}
+
+  /* ── lower third ──────────────────────────────────────────────────── */
+  .lower{position:fixed;left:0;right:0;bottom:62px;z-index:38;display:flex;justify-content:center;padding:0 16px;pointer-events:none}
+  @media (min-width:981px){ .lower{padding-left:332px} body.no-note .lower{padding-left:16px} }
+  .lw{max-width:980px;width:100%;background:linear-gradient(180deg,rgba(13,17,23,.32),rgba(13,17,23,.9));
+    border:1px solid var(--border);border-radius:12px;padding:12px 16px 13px;backdrop-filter:blur(14px);
+    box-shadow:0 18px 48px rgba(0,0,0,.6)}
+  .lw .who{font:700 9.5px var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--purple);margin-bottom:6px;
+    display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .lw .who .beat{color:var(--text3);font-weight:400;letter-spacing:.08em}
+  .lw .look{font:500 11.5px var(--mono);color:var(--blue);letter-spacing:.02em;margin-bottom:5px;
+    display:flex;gap:7px;align-items:baseline}
+  .lw .look .tag{color:var(--text3);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;flex:none}
+  .lw .found{font-size:14.5px;line-height:1.5;color:var(--text)}
+  .lw .found .tag{display:block;font:700 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:3px}
+  .lw .meta{margin-top:8px;padding-top:7px;border-top:1px solid var(--border);display:flex;gap:14px;flex-wrap:wrap;
+    font:400 10.5px var(--mono);color:var(--text3);letter-spacing:.03em}
+  .lw .meta b{font-weight:500;color:var(--text2)}
+  .lw .meta .warn{color:var(--amber)}
+
+  /* ── transport ────────────────────────────────────────────────────── */
+  .tp{position:fixed;left:0;right:0;bottom:0;z-index:42;display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+    padding:9px 16px;background:linear-gradient(0deg,rgba(5,7,11,.95),rgba(5,7,11,.6) 70%,transparent)}
+  .tp .rail2{flex:1;min-width:150px;height:4px;background:var(--card2);border-radius:3px;position:relative;cursor:pointer}
+  .tp .rail2 .fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--purple),var(--blue));border-radius:3px;width:0}
+  .tp .rail2 .pips{position:absolute;inset:0}
+  .tp .rail2 .pip{position:absolute;top:-3px;width:2px;height:10px;background:var(--border2);border-radius:1px}
+  .tp .rail2 .pip.a{background:var(--purple)}
+  .tp .rail2 .pip.d{background:var(--amber)}
+  .tp .pos{font:500 11px var(--mono);color:var(--text3);letter-spacing:.05em;white-space:nowrap}
+
+  /* ── notices ──────────────────────────────────────────────────────── */
+  .boot{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:var(--bg);
+    flex-direction:column;gap:14px;text-align:center;padding:24px;transition:opacity .5s}
+  .boot.gone{opacity:0;pointer-events:none}
+  .boot h2{font:600 17px var(--sans)}
+  .boot p{max-width:620px;color:var(--text2);font-size:13.5px}
+  .boot .dots{font:500 11px var(--mono);color:var(--blue);letter-spacing:.2em}
+  .note{position:fixed;left:16px;bottom:62px;z-index:39;max-width:296px;background:rgba(13,17,23,.84);
+    border:1px solid var(--border);border-left:2px solid var(--amber);border-radius:8px;padding:9px 11px;
+    font-size:11.5px;line-height:1.5;color:var(--text2);backdrop-filter:blur(8px)}
+  .note b{display:block;font:700 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:4px}
+  .note .x{position:absolute;top:5px;right:7px;cursor:pointer;color:var(--text3);font:500 13px var(--mono)}
+  .note.hide{display:none}
+  .err{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:var(--bg);padding:24px;text-align:center}
+  .err.on{display:flex}
+  @media (max-width:980px){ .rail{display:none} .clock{top:44px} .note{display:none} }
+</style>
+</head>
+<body>
+
+<div id="stage"></div>
+
+<div class="hdr">
+  <h1>The Morning, Live</h1>
+  <span class="sub" id="act-sub">loading</span>
+  <span class="spacer"></span>
+  <select id="pick-date" title="which stored morning"></select>
+  <select id="pick-act" title="which act of that morning">
+    <option value="know">What we already know</option>
+    <option value="world" selected>The world</option>
+    <option value="ccy">The currencies</option>
+    <option value="asset">The assets</option>
+  </select>
+  <button class="hbtn" id="btn-wide" title="pull back and look at the whole wall (w)">Wide</button>
+  <a class="hbtn" href="morning-replay.html" style="text-decoration:none">Read it instead →</a>
+</div>
+
+<div class="clock"><div class="t" id="clk">--:--:--</div><div class="l" id="clk-l">run clock · london</div></div>
+
+<div class="rail" id="rail"></div>
+
+<div class="lower"><div class="lw">
+  <div class="who"><span id="lw-who">—</span><span class="beat" id="lw-beat"></span></div>
+  <div class="look"><span class="tag">looking at</span><span id="lw-look">—</span></div>
+  <div class="found" id="lw-found"></div>
+  <div class="meta" id="lw-meta"></div>
+</div></div>
+
+<div class="note" id="staging"><span class="x" id="staging-x">×</span><b>what is real here</b><span id="staging-t"></span></div>
+
+<div class="tp">
+  <button class="hbtn" id="b-back" title="previous shot (←)">&#9664;&#9664;</button>
+  <button class="hbtn on" id="b-play" title="play / pause (space)" style="min-width:74px">&#10074;&#10074; Pause</button>
+  <button class="hbtn" id="b-next" title="next shot (→)">&#9654;&#9654;</button>
+  <button class="hbtn" id="b-speed" title="playback speed">1×</button>
+  <div class="rail2" id="rail2"><div class="pips" id="pips"></div><div class="fill" id="fill"></div></div>
+  <span class="pos" id="pos">—</span>
+</div>
+
+<div class="boot" id="boot">
+  <h2>Bringing the desk up</h2>
+  <p id="boot-p">Loading one stored morning — the run the desk actually made, and every feed it actually read.</p>
+  <div class="dots" id="boot-d">● ○ ○</div>
+</div>
+<div class="err" id="err"><div><h2 style="font:600 17px var(--sans);margin-bottom:8px">The desk did not come up</h2><p id="err-t" style="color:var(--text2);max-width:560px"></p></div></div>
+
+<script type="module">
+import * as THREE from './js/vendor/three/three.module.min.js';
+import { EffectComposer } from './js/vendor/three/addons/EffectComposer.js';
+import { RenderPass } from './js/vendor/three/addons/RenderPass.js';
+import { UnrealBloomPass } from './js/vendor/three/addons/UnrealBloomPass.js';
+import { OutputPass } from './js/vendor/three/addons/OutputPass.js';
+
+const $ = s => document.querySelector(s);
+const CALM = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+const C = { blue: '#4f7df0', amber: '#d29922', bull: '#10b981', red: '#f85149', purple: '#a78bfa',
+  text: '#e6edf3', t2: '#9da7b3', t3: '#6e7681', line: '#262d38' };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ══════════════════════════════════════════════════════════════════════════
+// THE SCREEN
+//
+// Each monitor is a 2D canvas mapped onto a plane in the room. Everything drawn on it
+// comes off the shot: the feed's own field names, the feed's own numbers, and a highlight
+// ONLY where the analyst's quoted figure was literally located inside that feed. Nothing
+// is paraphrased and nothing is invented — if a quoted figure is not in the feed it was
+// cited from, the screen says so in the footer rather than quietly dropping it.
+// ══════════════════════════════════════════════════════════════════════════
+const SW = 1024, SH = 640;
+const fmt = v => {
+  if (v === null || v === undefined) return '—';
+  if (typeof v === 'number') {
+    if (!Number.isFinite(v)) return String(v);
+    const a = Math.abs(v);
+    return a >= 10000 ? v.toLocaleString('en-GB', { maximumFractionDigits: 0 })
+      : a >= 100 ? v.toFixed(1) : a >= 1 ? String(+v.toFixed(2)) : String(+v.toFixed(4));
+  }
+  if (typeof v === 'boolean') return v ? 'yes' : 'no';
+  const s = String(v); return s.length > 40 ? s.slice(0, 39) + '…' : s;
+};
+const clip = (ctx, s, w) => { if (ctx.measureText(s).width <= w) return s; let t = String(s); while (t.length > 1 && ctx.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
+const wrap = (ctx, s, w, max) => {
+  const out = []; let cur = '';
+  for (const word of String(s).split(/\s+/)) {
+    if (cur && ctx.measureText(cur + ' ' + word).width > w) { out.push(cur); cur = word; } else cur = cur ? cur + ' ' + word : word;
+    if (out.length >= max) break;
+  }
+  if (cur && out.length < max) out.push(cur);
+  return out;
+};
+/** A panel's header. A pruned path can be six levels deep (`events.pairs.EURUSD.US|building permits`); the last two
+ *  levels are the part that says what is on the screen, so the rest is elided rather than clipped from the right. */
+const head = p => {
+  const raw = String(p.path || p.title || '').trim();
+  if (!raw) return (p.title || '').toUpperCase();
+  const seg = raw.split('.');
+  return (seg.length > 2 ? '… ' + seg.slice(-2).join('.') : raw).toUpperCase();
+};
+function glowText(ctx, s, x, y, col, blur = 10) { ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = blur; ctx.fillStyle = col; ctx.fillText(s, x, y); ctx.restore(); }
+
+/** The highlight: a bracket that closes in on the figure, then holds as a steady ring. */
+function hotBox(ctx, x, y, w, h, p) {
+  const k = Math.min(1, Math.max(0, p)), g = 1 - (1 - k) ** 3, pad = 5 + (1 - g) * 18;
+  ctx.save();
+  ctx.strokeStyle = C.amber; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.shadowColor = C.amber; ctx.shadowBlur = 14 + (1 - g) * 28; ctx.globalAlpha = 0.4 + 0.6 * g;
+  const X = x - pad, Y = y - pad, W = w + pad * 2, H = h + pad * 2, c = Math.max(8, Math.min(18, W / 4, H / 2));
+  for (const [sx, sy, dx, dy] of [[X, Y, 1, 1], [X + W, Y, -1, 1], [X, Y + H, 1, -1], [X + W, Y + H, -1, -1]]) {
+    ctx.beginPath(); ctx.moveTo(sx, sy + dy * c); ctx.lineTo(sx, sy); ctx.lineTo(sx + dx * c, sy); ctx.stroke();
+  }
+  ctx.shadowBlur = 0; ctx.globalAlpha = 0.07 * g; ctx.fillStyle = C.amber; ctx.fillRect(X, Y, W, H);
+  ctx.restore();
+}
+
+/** A bars panel: one row per sibling reading, the quoted one flared. Returns the quoted row's rect. */
+function drawBars(ctx, p, x, y, w, h, rev) {
+  const items = (p.items || []).slice(0, 9);
+  if (!items.length) return null;
+  const max = Math.max(1e-9, ...items.map(i => Math.abs(Number(i.value) || 0)));
+  const rowH = Math.min(48, h / items.length), lw = Math.min(150, w * 0.17), vw = 92, bw = w - lw - vw - 14;
+  let hotRect = null;
+  ctx.textBaseline = 'middle';
+  items.forEach((it, i) => {
+    const ry = y + i * rowH, cy = ry + rowH / 2;
+    const shown = Math.min(1, Math.max(0, rev * (items.length + 1) - i));
+    if (shown <= 0) return;
+    const v = Number(it.value) || 0, frac = Math.abs(v) / max, neg = v < 0;
+    const col = it.hot ? C.amber : neg ? C.red : C.blue;
+    ctx.globalAlpha = 0.3 + 0.7 * shown;
+    ctx.font = '600 12px "DM Mono", monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = it.hot ? C.text : C.t2;
+    ctx.fillText(clip(ctx, String(it.key ?? ''), lw - 8), x, cy - (rowH > 36 ? 6 : 0));
+    const mid = x + lw + bw / 2, bh = Math.max(7, rowH * 0.3), len = (bw / 2) * frac * shown;
+    ctx.fillStyle = 'rgba(255,255,255,.04)'; ctx.fillRect(x + lw, cy - bh / 2 - (rowH > 36 ? 6 : 0), bw, bh);
+    ctx.save(); if (it.hot) { ctx.shadowColor = col; ctx.shadowBlur = 16; }
+    ctx.fillStyle = col; ctx.fillRect(neg ? mid - len : mid, cy - bh / 2 - (rowH > 36 ? 6 : 0), len, bh); ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(mid, cy - rowH * 0.3 - (rowH > 36 ? 6 : 0)); ctx.lineTo(mid, cy + rowH * 0.22 - (rowH > 36 ? 6 : 0)); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.font = '500 14px "DM Mono", monospace';
+    if (it.hot) glowText(ctx, fmt(it.value), x + w, cy - (rowH > 36 ? 6 : 0), C.amber, 12);
+    else { ctx.fillStyle = C.text; ctx.fillText(fmt(it.value), x + w, cy - (rowH > 36 ? 6 : 0)); }
+    if (it.hot) hotRect = { x: x + lw - 4, y: cy - rowH / 2 + 4 - (rowH > 36 ? 6 : 0), w: w - lw + 4, h: Math.min(rowH - 8, 26) };
+    // the readings behind a score, in the feed's own words
+    const sub = (it.sub || []).filter(s => s.text).slice(0, 3);
+    if (sub.length && rowH > 34) {
+      ctx.textAlign = 'left'; ctx.font = '400 10px "DM Mono", monospace'; ctx.fillStyle = C.t3;
+      ctx.globalAlpha = (0.3 + 0.7 * shown) * 0.8;
+      ctx.fillText(clip(ctx, sub.map(s => s.text).join('  ·  '), bw + vw), x + lw, cy + rowH * 0.3);
+    }
+    if ((it.extra || []).length && rowH > 34) {
+      ctx.textAlign = 'left'; ctx.font = '400 10px "DM Mono", monospace'; ctx.fillStyle = C.t3;
+      ctx.globalAlpha = (0.3 + 0.7 * shown) * 0.65;
+      ctx.fillText(clip(ctx, it.extra.join(' · '), lw - 8), x, cy + rowH * 0.3);
+    }
+  });
+  ctx.globalAlpha = 1;
+  return hotRect;
+}
+
+/** A series panel: the line, its area, the last point, the window's high and low. */
+function drawSeries(ctx, p, x, y, w, h, rev) {
+  const pts = (p.points || []).filter(v => typeof v === 'number' && Number.isFinite(v));
+  if (pts.length < 2) return null;
+  const lo = Math.min(...pts), hi = Math.max(...pts), sp = (hi - lo) || 1;
+  const n = Math.max(2, Math.round(pts.length * Math.min(1, rev)));
+  const px = i => x + (w * i) / (pts.length - 1), py = v => y + h - ((v - lo) / sp) * h;
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(px(0), py(pts[0]));
+  for (let i = 1; i < n; i++) ctx.lineTo(px(i), py(pts[i]));
+  ctx.lineTo(px(n - 1), y + h); ctx.lineTo(px(0), y + h); ctx.closePath();
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, p.hot ? 'rgba(210,153,34,.26)' : 'rgba(79,125,240,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(px(0), py(pts[0]));
+  for (let i = 1; i < n; i++) ctx.lineTo(px(i), py(pts[i]));
+  ctx.strokeStyle = p.hot ? C.amber : C.blue; ctx.lineWidth = 2.2;
+  ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 14; ctx.stroke();
+  ctx.beginPath(); ctx.arc(px(n - 1), py(pts[n - 1]), 4.2, 0, 7); ctx.fillStyle = ctx.strokeStyle; ctx.fill();
+  ctx.restore();
+  ctx.font = '400 10px "DM Mono", monospace'; ctx.fillStyle = C.t3;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(fmt(hi), x + 2, y - 2);
+  ctx.textBaseline = 'bottom'; ctx.fillText(fmt(lo), x + 2, y + h + 2);
+  ctx.textAlign = 'right'; ctx.fillStyle = C.t2;
+  const l0 = (p.labels || [])[0], l1 = (p.labels || [])[pts.length - 1];
+  ctx.fillText(`${pts.length} points${l0 && l1 ? ` · ${l0} to ${l1}` : ''} · last ${fmt(pts[pts.length - 1])}`, x + w, y + h + 2);
+  ctx.textBaseline = 'middle';
+  return p.hot ? { x, y, w, h } : null;
+}
+
+/** A rows panel: the quoted record with the records it is read against. */
+function drawRows(ctx, p, x, y, w, h, rev) {
+  const cols = (p.cols || []).slice(0, 6), items = (p.items || []).slice(0, 9);
+  if (!cols.length || !items.length) return null;
+  const cw = w / cols.length, rowH = Math.min(32, Math.max(16, (h - 22) / items.length));
+  let hotRect = null;
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.font = '600 9.5px "DM Mono", monospace'; ctx.fillStyle = C.t3;
+  cols.forEach((c, i) => ctx.fillText(clip(ctx, String(c).toUpperCase(), cw - 10), x + i * cw, y + 8));
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x, y + 18); ctx.lineTo(x + w, y + 18); ctx.stroke();
+  items.forEach((it, ri) => {
+    const shown = Math.min(1, Math.max(0, rev * (items.length + 1) - ri)); if (shown <= 0) return;
+    const cy = y + 22 + ri * rowH + rowH / 2;
+    ctx.globalAlpha = 0.3 + 0.7 * shown;
+    if (ri % 2) { ctx.fillStyle = 'rgba(255,255,255,.02)'; ctx.fillRect(x, cy - rowH / 2, w, rowH); }
+    (it.cells || []).slice(0, cols.length).forEach((cell, ci) => {
+      ctx.font = cell.hot ? '500 13px "DM Mono", monospace' : '400 11.5px "DM Mono", monospace';
+      ctx.fillStyle = cell.hot ? C.amber : C.t2; ctx.textAlign = 'left';
+      ctx.fillText(clip(ctx, fmt(cell.v), cw - 10), x + ci * cw, cy);
+      if (cell.hot) hotRect = { x: x + ci * cw - 4, y: cy - rowH / 2 + 2, w: cw - 8, h: rowH - 4 };
+    });
+  });
+  ctx.globalAlpha = 1;
+  return hotRect;
+}
+
+/** A key/value panel: the feed's own field names against its own values. */
+function drawKv(ctx, p, x, y, w, h, rev) {
+  const items = (p.items || []).slice(0, 10);
+  if (!items.length) return null;
+  const rowH = Math.min(32, h / items.length);
+  let hotRect = null;
+  ctx.textBaseline = 'middle';
+  items.forEach((it, i) => {
+    const shown = Math.min(1, Math.max(0, rev * (items.length + 1) - i)); if (shown <= 0) return;
+    const cy = y + i * rowH + rowH / 2;
+    ctx.globalAlpha = 0.3 + 0.7 * shown;
+    ctx.font = '400 11.5px "DM Mono", monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = it.hot ? C.text : C.t3;
+    ctx.fillText(clip(ctx, String(it.key ?? ''), w * 0.44), x, cy);
+    ctx.textAlign = 'right';
+    if (it.hot) { ctx.font = '500 14px "DM Mono", monospace'; glowText(ctx, clip(ctx, fmt(it.value), w * 0.54), x + w, cy, C.amber, 12); }
+    else { ctx.font = '400 12px "DM Mono", monospace'; ctx.fillStyle = it.elided ? C.t3 : C.t2; ctx.fillText(clip(ctx, fmt(it.value), w * 0.54), x + w, cy); }
+    if (it.hot) hotRect = { x, y: cy - rowH / 2 + 3, w, h: rowH - 6 };
+  });
+  ctx.globalAlpha = 1;
+  return hotRect;
+}
+
+/**
+ * A quotes panel: the feed's OWN sentence, with the figure the analyst quoted lit inside it.
+ * Plenty of feeds carry their readings as prose — "Canada November CPI 2.4% y/y vs 2.6% expected" — and the
+ * figure is really there, just in words rather than a field. Returns the rect round the first lit token.
+ */
+function drawQuotes(ctx, p, x, y, w, h, rev) {
+  const items = (p.items || []).slice(0, 6);
+  if (!items.length) return null;
+  const rowH = Math.min(62, h / items.length);
+  let hotRect = null;
+  ctx.textBaseline = 'top';
+  items.forEach((it, i) => {
+    const shown = Math.min(1, Math.max(0, rev * (items.length + 1) - i)); if (shown <= 0) return;
+    const ry = y + i * rowH;
+    ctx.globalAlpha = 0.3 + 0.7 * shown;
+    ctx.font = '400 10px "DM Mono", monospace'; ctx.fillStyle = C.t3; ctx.textAlign = 'left';
+    ctx.fillText(clip(ctx, String(it.path || ''), w), x, ry);
+    // the sentence, drawn in pieces so the quoted token can be lit where it actually falls
+    ctx.font = '400 16px "DM Sans", sans-serif';
+    const tok = String(it.token ?? ''), text = String(it.text ?? '');
+    const at = tok ? text.indexOf(tok) : -1;
+    const parts = at >= 0 ? [[text.slice(0, at), false], [tok, true], [text.slice(at + tok.length), false]] : [[text, false]];
+    let cx = x;
+    const ty = ry + 18, lim = x + w;
+    for (const [frag, lit] of parts) {
+      if (!frag) continue;
+      const fw = ctx.measureText(frag).width;
+      if (cx + fw > lim) {
+        const room = Math.max(0, lim - cx);
+        ctx.fillStyle = lit ? C.amber : C.t2;
+        ctx.fillText(clip(ctx, frag, room), cx, ty);
+        cx = lim; break;
+      }
+      if (lit) { glowText(ctx, frag, cx, ty, C.amber, 12); if (!hotRect) hotRect = { x: cx - 3, y: ty - 3, w: fw + 6, h: 22 }; }
+      else { ctx.fillStyle = C.t2; ctx.fillText(frag, cx, ty); }
+      cx += fw;
+    }
+  });
+  ctx.globalAlpha = 1; ctx.textBaseline = 'middle';
+  return hotRect;
+}
+
+/**
+ * One monitor's picture. `rev` 0..1 is the draw-in, `hl` 0..1 the highlight landing.
+ * A screen with no feed behind it says WHY in words: a blank screen reads as missing data
+ * when the real reason is usually that the citation was never a feed at all.
+ */
+function drawScreen(cv, shot, rev, hl) {
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#080c12'; ctx.fillRect(0, 0, SW, SH);
+  ctx.fillStyle = 'rgba(79,125,240,.02)';
+  for (let i = 0; i < SH; i += 4) ctx.fillRect(0, i, SW, 2);
+
+  const dark = shot.state !== 'ok';
+  ctx.fillStyle = dark ? 'rgba(210,153,34,.05)' : 'rgba(79,125,240,.07)'; ctx.fillRect(0, 0, SW, 46);
+  ctx.fillStyle = dark ? C.amber : C.blue; ctx.fillRect(0, 44, SW * Math.min(1, rev), 2);
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.font = '600 18px "DM Mono", monospace';
+  glowText(ctx, shot.cited || '—', 22, 24, dark ? C.amber : C.blue, 14);
+  const hw = ctx.measureText(shot.cited || '').width;
+  if (shot.within) { ctx.font = '400 12px "DM Mono", monospace'; ctx.fillStyle = C.t3; ctx.fillText(clip(ctx, '· ' + shot.within, SW - hw - 240), 34 + hw, 25); }
+  ctx.font = '400 11px "DM Mono", monospace'; ctx.fillStyle = C.t3; ctx.textAlign = 'right';
+  ctx.fillText(dark ? 'NO FEED' : (shot.panelsOf > (shot.panels || []).length ? `${shot.panels.length} of ${shot.panelsOf} panels` : `${(shot.panels || []).length} panel${(shot.panels || []).length === 1 ? '' : 's'}`), SW - 22, 24);
+
+  if (dark) {
+    const KIND = { evidence: 'AN EVIDENCE BOOK ENTRY', series: 'A SERIES CODE', field: 'A FIELD NAME', unknown: 'NOT A FEED', absent: 'NOT IN THIS ANALYST’S PACK' };
+    ctx.textAlign = 'center';
+    ctx.font = '600 13px "DM Mono", monospace';
+    glowText(ctx, KIND[shot.state] || 'NOT A FEED', SW / 2, SH / 2 - 62, C.amber, 16);
+    ctx.font = '400 18px "DM Sans", sans-serif'; ctx.fillStyle = C.t2;
+    wrap(ctx, shot.why || '', SW - 200, 4).forEach((l, i) => ctx.fillText(l, SW / 2, SH / 2 - 14 + i * 28));
+    ctx.font = '400 11.5px "DM Mono", monospace'; ctx.fillStyle = C.t3;
+    ctx.fillText('nothing is hidden: this screen stays dark on purpose', SW / 2, SH - 32);
+    ctx.textAlign = 'left';
+    return null;
+  }
+
+  if ((shot.alsoCited || []).length) {
+    ctx.font = '400 10.5px "DM Mono", monospace'; ctx.fillStyle = C.t3; ctx.textAlign = 'left';
+    ctx.fillText(clip(ctx, 'also leaning on: ' + shot.alsoCited.map(a => a.cited).join(', '), SW - 44), 22, 58);
+  }
+
+  const panels = (shot.panels || []).slice(0, 3);
+  if (!panels.length) {
+    ctx.textAlign = 'center'; ctx.font = '400 17px "DM Sans", sans-serif'; ctx.fillStyle = C.t2;
+    wrap(ctx, shot.showing || 'the feed answered, but nothing in it could be drawn', SW - 200, 3).forEach((l, i) => ctx.fillText(l, SW / 2, SH / 2 - 12 + i * 28));
+    ctx.textAlign = 'left'; return null;
+  }
+
+  const top = (shot.alsoCited || []).length ? 80 : 66, bot = SH - 44, gap = 18;
+  const weight = p => (p.kind === 'series' ? 1.1 : p.kind === 'quotes' ? Math.max(0.9, Math.min(2.6, ((p.items || []).length || 1) * 0.62))
+    : Math.max(0.7, Math.min(2.4, ((p.items || []).length || 4) / 4.5)));
+  const ws = panels.map(weight), tot = ws.reduce((a, b) => a + b, 0), avail = bot - top - gap * (panels.length - 1);
+  let yy = top, hot = null;
+  panels.forEach((p, i) => {
+    const ph = avail * (ws[i] / tot);
+    ctx.font = '600 10px "DM Mono", monospace'; ctx.fillStyle = C.t3; ctx.textAlign = 'left';
+    ctx.fillText(clip(ctx, head(p), SW - 220), 22, yy - 5);
+    if (p.of && p.of > ((p.items || []).length)) { ctx.textAlign = 'right'; ctx.fillText(`${p.items.length} of ${p.of} fields`, SW - 22, yy - 5); }
+    const r = p.kind === 'bars' ? drawBars(ctx, p, 22, yy + 8, SW - 44, ph - 12, rev)
+      : p.kind === 'series' ? drawSeries(ctx, p, 22, yy + 16, SW - 44, ph - 32, rev)
+        : p.kind === 'rows' ? drawRows(ctx, p, 22, yy + 4, SW - 44, ph - 8, rev)
+          : p.kind === 'quotes' ? drawQuotes(ctx, p, 22, yy + 4, SW - 44, ph - 8, rev)
+            : drawKv(ctx, p, 22, yy + 8, SW - 44, ph - 12, rev);
+    if (r && !hot) hot = r;
+    yy += ph + gap;
+  });
+
+  ctx.font = '400 11.5px "DM Mono", monospace'; ctx.fillStyle = C.t3; ctx.textAlign = 'left';
+  ctx.fillText(clip(ctx, shot.showing || '', SW - 420), 22, SH - 22);
+  if (shot.lead && (shot.unlocated || []).length) {
+    ctx.textAlign = 'right'; ctx.fillStyle = C.amber;
+    ctx.fillText(clip(ctx, 'quoted, but not in this feed: ' + shot.unlocated.join(', '), 380), SW - 22, SH - 22);
+  } else if (shot.lead && shot.quoted) {
+    ctx.textAlign = 'right'; ctx.fillStyle = C.bull;
+    ctx.fillText(`${shot.located} of ${shot.quoted} quoted figures found here`, SW - 22, SH - 22);
+  }
+  ctx.textAlign = 'left';
+
+  if (hot && hl > 0) hotBox(ctx, hot.x, hot.y, hot.w, hot.h, hl);
+  return hot;
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// THE ROOM. Six monitors on a shallow arc, a notes board to their right, a floor
+// under it all. The room is staging — no desk recorded a screen layout — and the
+// page says so; everything ON the screens is the stored morning's own.
+// ══════════════════════════════════════════════════════════════════════════
+const MW = 3.30, MH = 2.06, GX = 0.24, GY = 0.22, COLS = 3, ARC = 0.17;
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x05070b, 0.026);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setClearColor(0x05070b, 1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
+$('#stage').appendChild(renderer.domElement);
+
+let composer = null, bloom = null;
+function sizeUp() {
+  const w = window.innerWidth, h = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
+  if (!composer) {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.44, 0.7, 0.42);
+    composer.addPass(bloom); composer.addPass(new OutputPass());
+  }
+  composer.setPixelRatio(dpr); composer.setSize(w, h); bloom.resolution.set(w, h);
+}
+window.addEventListener('resize', sizeUp);
+
+(function buildRoom() {
+  const segs = [], R = 26;
+  for (let i = -R; i <= R; i += 2) { segs.push(-R, 0, i, R, 0, i, i, 0, -R, i, 0, R); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(segs, 3));
+  const grid = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x4f7df0, transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.AdditiveBlending }));
+  grid.position.y = -2.7; scene.add(grid);
+
+  const n = 800, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 44; pos[i * 3 + 1] = (Math.random() - 0.5) * 22; pos[i * 3 + 2] = (Math.random() - 0.5) * 32 - 3; }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const dust = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x9da7b3, size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0.26, depthWrite: false, blending: THREE.AdditiveBlending }));
+  dust.frustumCulled = false; scene.add(dust);
+})();
+
+const MON = [];
+for (let s = 0; s < 6; s++) {
+  const col = s % COLS, row = Math.floor(s / COLS);
+  const grp = new THREE.Group();
+  grp.position.set((col - 1) * (MW + GX), (0.5 - row) * (MH + GY) + 0.3, -Math.abs(col - 1) * 0.42);
+  grp.rotation.y = -(col - 1) * ARC;
+  scene.add(grp);
+
+  const cv = document.createElement('canvas'); cv.width = SW; cv.height = SH;
+  const cx = cv.getContext('2d'); cx.fillStyle = '#080c12'; cx.fillRect(0, 0, SW, SH);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0 }));
+  grp.add(screen);
+
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(MW + 0.6, MH + 0.6), new THREE.MeshBasicMaterial({ color: 0x4f7df0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  back.position.z = -0.04; grp.add(back);
+
+  const fg = new THREE.BufferGeometry();
+  fg.setAttribute('position', new THREE.Float32BufferAttribute([-MW / 2, -MH / 2, 0, MW / 2, -MH / 2, 0, MW / 2, MH / 2, 0, -MW / 2, MH / 2, 0, -MW / 2, -MH / 2, 0], 3));
+  const frame = new THREE.Line(fg, new THREE.LineBasicMaterial({ color: 0x3d4654, transparent: true, opacity: 0.3, depthWrite: false }));
+  frame.position.z = 0.005; grp.add(frame);
+
+  const bg = new THREE.BufferGeometry(), cc = 0.44, hx = MW / 2 + 0.12, hy = MH / 2 + 0.12, bs = [];
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    bs.push(sx * hx, sy * (hy - cc), 0, sx * hx, sy * hy, 0, sx * hx, sy * hy, 0, sx * (hx - cc), sy * hy, 0);
+  }
+  bg.setAttribute('position', new THREE.Float32BufferAttribute(bs, 3));
+  const brack = new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: 0x4f7df0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  brack.position.z = 0.012; grp.add(brack);
+
+  MON.push({ slot: s, grp, screen, back, frame, brack, cv, tex, on: 0, want: 0, shot: null, shotIdx: -1, rev: -1, hl: -1, focus: 0, wantFocus: 0, dim: 1 });
+}
+
+// ── the notes board: what was found, written down and left up ───────────────
+const NOTE_W = 3.0, NOTE_H = 0.56, NOTE_MAX = 9;
+const notesGrp = new THREE.Group();
+notesGrp.position.set(MW * 1.5 + GX * 2 + 2.45, 0.1, -2.5);
+notesGrp.rotation.y = -0.72; scene.add(notesGrp);
+{
+  const H = (NOTE_H + 0.12) * NOTE_MAX + 0.4;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-NOTE_W / 2 - 0.22, -H / 2, 0, -NOTE_W / 2 - 0.22, H / 2, 0], 3));
+  notesGrp.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xd29922, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending })));
+}
+const NOTES = [], NOTE_DIM = { v: 1 };
+function noteCard(note) {
+  const cv = document.createElement('canvas'); cv.width = 780; cv.height = 146;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = 'rgba(13,17,23,.93)'; ctx.fillRect(0, 0, 780, 146);
+  ctx.fillStyle = C.amber; ctx.fillRect(0, 0, 3, 146);
+  ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  const head = note.figure != null ? String(note.figure) : String(note.from || '');
+  ctx.font = '600 16px "DM Mono", monospace';
+  ctx.save(); ctx.shadowColor = C.amber; ctx.shadowBlur = 12; ctx.fillStyle = C.amber; ctx.fillText(head, 18, 14); ctx.restore();
+  const hw = ctx.measureText(head).width;
+  ctx.font = '400 12px "DM Mono", monospace'; ctx.fillStyle = C.t3;
+  ctx.fillText(clip(ctx, [note.figure != null ? note.from : null, note.where].filter(Boolean).join('  ·  '), 740 - hw - 34), 32 + hw, 17);
+  ctx.font = '400 17px "DM Sans", sans-serif'; ctx.fillStyle = C.text;
+  wrap(ctx, note.text || '', 736, 3).forEach((l, i) => ctx.fillText(l, 18, 46 + i * 25));
+  return cv;
+}
+function pushNote(note) {
+  const tex = new THREE.CanvasTexture(noteCard(note)); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(NOTE_W, NOTE_H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false }));
+  notesGrp.add(m);
+  NOTES.unshift({ mesh: m, age: 0 });
+  while (NOTES.length > NOTE_MAX) drop(NOTES.pop());
+}
+function drop(n) { notesGrp.remove(n.mesh); n.mesh.material.map?.dispose(); n.mesh.material.dispose(); n.mesh.geometry.dispose(); }
+function clearNotes() { NOTES.splice(0).forEach(drop); }
+
+// ── camera ──────────────────────────────────────────────────────────────────
+const WIDE_POS = new THREE.Vector3(0.9, 0.75, 13.9), WIDE_TGT = new THREE.Vector3(1.75, 0.18, -0.9);
+const CAM = { pos: new THREE.Vector3(0.2, 0.5, 17), tgt: new THREE.Vector3(0, 0, 0), wantPos: WIDE_POS.clone(), wantTgt: WIDE_TGT.clone() };
+/**
+ * Frame one monitor. The caption and the transport own the bottom third of the window, so the camera aims BELOW the
+ * screen's centre, which lifts the screen into the clear space above them; and it stands far enough back that the
+ * whole screen is inside the frame with room around it, rather than bleeding off every edge.
+ */
+function frameMonitor(i) {
+  const m = MON[i]; if (!m) return frameWall();
+  const c = new THREE.Vector3(); m.grp.getWorldPosition(c);
+  const nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(m.grp.quaternion);
+  const lift = 0.46;                       // the screen rides this far above the middle of the window
+  CAM.wantTgt.copy(c).setY(c.y - lift);
+  CAM.wantPos.copy(c).addScaledVector(nrm, 4.3); CAM.wantPos.y = c.y - lift * 0.55;
+}
+function frameWall() { CAM.wantPos.copy(WIDE_POS); CAM.wantTgt.copy(WIDE_TGT); }
+
+// ══════════════════════════════════════════════════════════════════════════
+// THE PLAYER
+// ══════════════════════════════════════════════════════════════════════════
+// `t` is playback time (it stops when you pause); `rt` is the time since this shot came up and never stops, because the
+// picture drawing itself in and the highlight landing are how the screen READS, not part of the playback. Stepping
+// through paused used to leave every monitor blank for exactly this reason.
+const ST = { data: null, i: -1, t: 0, rt: 0, playing: true, speed: 1, wide: false, ended: false };
+const SPEEDS = [1, 1.6, 2.4, 0.6];
+const ASIDE = { evidence: 'a banked result', series: 'a series inside another feed', field: 'a field inside another feed', unknown: 'not a feed' };
+const KINDWORD = { evidence: 'a banked result, not a feed', series: 'a series code, not a feed', field: 'a field inside another feed, not a feed', unknown: 'not a feed', absent: 'not in this analyst’s pack' };
+
+function paintRail() {
+  const d = ST.data;
+  $('#rail').innerHTML = (d.cast || []).map(c => `
+    <div class="seat" data-who="${esc(c.id)}">
+      <div class="nm">${esc(c.name)}</div>
+      <div class="mt">${c.beats} reads · ${c.located}/${c.quoted} figures found</div>
+    </div>`).join('');
+  const n = Math.max(1, (d.shots || []).length - 1);
+  $('#pips').innerHTML = (d.shots || []).map((s, i) =>
+    `<div class="pip${s.kind === 'analyst' ? ' a' : s.state && s.state !== 'ok' ? ' d' : ''}" style="left:${(i / n) * 100}%"></div>`).join('');
+}
+
+function goTo(i) {
+  const d = ST.data; if (!d || !d.shots.length) return;
+  ST.i = Math.max(0, Math.min(d.shots.length - 1, i)); ST.t = 0; ST.rt = 0; ST.ended = false;
+  const s = d.shots[ST.i];
+
+  if (s.kind === 'read' && s.slot !== null && s.slot !== undefined) {
+    const m = MON[s.slot];
+    if (m.shotIdx !== ST.i) { m.shot = s; m.shotIdx = ST.i; m.rev = -1; m.hl = -1; }
+    m.want = 1;
+    MON.forEach(x => { x.wantFocus = x === m ? 1 : 0; });
+    if (!ST.wide) frameMonitor(s.slot);
+  } else {
+    MON.forEach(x => { x.wantFocus = 0; });
+    frameWall();
+  }
+  if (s.note && !s._noted) { s._noted = true; pushNote(s.note); }
+  paintLower(s);
+  $('#fill').style.width = `${(ST.i / Math.max(1, d.shots.length - 1)) * 100}%`;
+  $('#pos').textContent = `shot ${ST.i + 1} / ${d.shots.length}`;
+  $('#clk').textContent = s.clock?.label || '--:--:--';
+  const now = (d.cast || []).findIndex(c => c.id === s.who);
+  document.querySelectorAll('.seat').forEach(el => {
+    const order = (d.cast || []).findIndex(c => c.id === el.dataset.who);
+    el.classList.toggle('live', el.dataset.who === s.who);
+    el.classList.toggle('done', order >= 0 && now >= 0 && order < now);
+  });
+}
+
+function paintLower(s) {
+  $('#lw-who').textContent = s.whoName || '—';
+  if (s.kind === 'analyst') {
+    $('#lw-beat').textContent = 'takes their seat';
+    $('#lw-look').textContent = 'their job, before a single number is read';
+    $('#lw-found').innerHTML = `<span class="tag">what they are for</span>${esc(s.about || '')}`;
+    $('#lw-meta').innerHTML = `<span><b>${s.beats}</b> things to look at</span>`
+      + `<span><b>${s.located}</b> of <b>${s.quoted}</b> quoted figures located in the data they cited</span>`;
+    return;
+  }
+  if (s.kind === 'verdict') {
+    $('#lw-beat').textContent = 'commits';
+    $('#lw-look').textContent = 'every screen above, together';
+    $('#lw-found').innerHTML = `<span class="tag">what they wrote</span>${esc(s.headline || 'nothing was recorded')}`;
+    $('#lw-meta').innerHTML = `<span>confidence <b>${esc(s.confidence || '—')}</b></span>`
+      + ((s.gaps || []).length ? `<span class="warn">blind on: ${esc(s.gaps.join('; '))}</span>` : '<span>no gaps declared</span>');
+    return;
+  }
+  $('#lw-beat').textContent = `read ${s.beat} of ${s.of}` + (s.feedsInBeat > 1 ? ` · ${s.feedsInBeat} screens for this one` : '');
+  $('#lw-look').textContent = s.looking || s.cited || '—';
+  $('#lw-found').innerHTML = `<span class="tag">what was found</span>`
+    + esc(s.found || (s.state === 'ok' ? 'read alongside the screen before it, for the same point' : s.why || ''));
+  const bits = [];
+  if (s.state === 'ok') {
+    bits.push(`<span>screen <b>${(s.slot ?? 0) + 1}</b> · <b>${esc(s.feedId || s.cited)}</b></span>`);
+    if ((s.marks || []).length) bits.push(`<span><b>${s.marks.length}</b> figure${s.marks.length === 1 ? '' : 's'} highlighted where it really sits</span>`);
+    if (s.lead && (s.unlocated || []).length) bits.push(`<span class="warn">quoted, not in the feed: ${esc(s.unlocated.join(', '))}</span>`);
+    const imp = Object.entries(s.impact || {}).filter(([, v]) => typeof v === 'number' && v !== 0);
+    if (imp.length) bits.push(`<span>impact ${esc(imp.map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`).join('  '))}</span>`);
+    if ((s.alsoCited || []).length) bits.push(`<span>also leaning on ${s.alsoCited.map(a => `<b>${esc(a.cited)}</b> (${esc(ASIDE[a.kind] || a.kind)})`).join(', ')}</span>`);
+  } else bits.push(`<span class="warn">${esc(KINDWORD[s.state] || s.state)}</span>`);
+  $('#lw-meta').innerHTML = bits.join('');
+}
+
+// ── the loop ────────────────────────────────────────────────────────────────
+let last = performance.now();
+function tick(now) {
+  requestAnimationFrame(tick);
+  // dt is clamped so one slow frame cannot jump the camera across the room. The REVEAL is clamped far more loosely
+  // (`rdt`): on a machine drawing three frames a second — a software renderer, a tired laptop — a 0.05 cap means the
+  // picture takes twenty real seconds to draw itself in and every screenshot catches it half-empty. What is on the
+  // screen should finish arriving at the same wall-clock moment whatever the frame rate.
+  const raw = (now - last) / 1000, dt = Math.min(0.05, raw), rdt = Math.min(0.5, raw); last = now;
+  const d = ST.data;
+
+  if (d && ST.i >= 0) {
+    const s = d.shots[ST.i];
+    ST.rt += rdt * (ST.playing ? ST.speed : 1);
+    if (ST.playing) {
+      ST.t += dt * ST.speed;
+      if (ST.t > s.dwell) {
+        if (ST.i < d.shots.length - 1) goTo(ST.i + 1);
+        else { ST.playing = false; ST.ended = true; $('#b-play').textContent = '▶ Replay'; $('#b-play').classList.remove('on'); }
+      }
+    }
+    const m = (s.kind === 'read' && s.slot !== null && s.slot !== undefined) ? MON[s.slot] : null;
+    if (m) {
+      const p = CALM ? 1 : Math.min(1, ST.rt / 1.05);
+      const q = CALM ? 1 : Math.min(1, Math.max(0, (ST.rt - 1.1) / 0.8));
+      if (Math.abs(p - m.rev) > 0.004 || Math.abs(q - m.hl) > 0.004) {
+        m.rev = p; m.hl = q; drawScreen(m.cv, s, p, q); m.tex.needsUpdate = true;
+      }
+    }
+  }
+
+  for (const m of MON) {
+    m.on += (m.want - m.on) * Math.min(1, rdt * 4.2);
+    m.focus += (m.wantFocus - m.focus) * Math.min(1, rdt * 5);
+    // THE REST OF THE WALL STAYS LIT BUT STEPS BACK. Close in on one monitor and its neighbours crowd the edges of
+    // the frame; left at full strength they fight the thing being read. They are dimmed to a glow while one screen
+    // has focus — still visibly on, still the morning's record, but plainly not where the eye is.
+    const near = !ST.wide && MON.some(x => x.wantFocus > 0.5);
+    m.dim += ((near && m.wantFocus < 0.5 ? 0.17 : 1) - m.dim) * Math.min(1, rdt * 3.4);
+    m.screen.material.opacity = m.on * m.dim;
+    m.back.material.opacity = (0.05 * m.on + 0.05 * m.focus) * m.dim;
+    m.frame.material.opacity = (0.13 + 0.25 * m.on + 0.3 * m.focus) * (0.3 + 0.7 * m.dim);
+    m.brack.material.opacity = 0.72 * m.focus;
+    m.brack.scale.setScalar(1 + (1 - m.focus) * 0.1);
+  }
+  // the board steps back with the rest of the room when the camera is in on one screen
+  NOTE_DIM.v += ((!ST.wide && MON.some(x => x.wantFocus > 0.5) ? 0.3 : 1) - NOTE_DIM.v) * Math.min(1, rdt * 3.4);
+  NOTES.forEach((n, i) => {
+    n.age += rdt;
+    const e = 1 - (1 - Math.min(1, n.age / 0.55)) ** 3;
+    n.mesh.position.set((1 - e) * 1.2, ((NOTE_MAX - 1) / 2 - i) * (NOTE_H + 0.12), i * -0.004);
+    n.mesh.material.opacity = e * Math.max(0.2, 1 - i * 0.1) * NOTE_DIM.v;
+  });
+
+  const k = Math.min(1, rdt * (CALM ? 9 : 4.4));
+  CAM.pos.lerp(CAM.wantPos, k); CAM.tgt.lerp(CAM.wantTgt, k);
+  const sway = CALM ? 0 : 1;
+  camera.position.set(CAM.pos.x + Math.sin(now / 5200) * 0.07 * sway, CAM.pos.y + Math.cos(now / 4100) * 0.05 * sway, CAM.pos.z);
+  camera.lookAt(CAM.tgt);
+  composer?.render();
+}
+
+// ── controls ────────────────────────────────────────────────────────────────
+function setPlay(on) { ST.playing = on; $('#b-play').textContent = on ? '❙❙ Pause' : '▶ Play'; $('#b-play').classList.toggle('on', on); }
+$('#b-play').onclick = () => { if (ST.ended) { restart(); return; } setPlay(!ST.playing); };
+$('#b-next').onclick = () => goTo(ST.i + 1);
+$('#b-back').onclick = () => goTo(ST.i - 1);
+$('#b-speed').onclick = () => { ST.speed = SPEEDS[(SPEEDS.indexOf(ST.speed) + 1) % SPEEDS.length]; $('#b-speed').textContent = `${ST.speed}×`; };
+$('#btn-wide').onclick = () => {
+  ST.wide = !ST.wide; $('#btn-wide').classList.toggle('on', ST.wide);
+  const s = ST.data?.shots?.[ST.i];
+  if (ST.wide || !s || s.slot === null || s.slot === undefined) frameWall(); else frameMonitor(s.slot);
+};
+$('#staging-x').onclick = () => { $('#staging').classList.add('hide'); document.body.classList.add('no-note'); };
+$('#rail2').onclick = ev => {
+  const r = ev.currentTarget.getBoundingClientRect();
+  goTo(Math.round(((ev.clientX - r.left) / r.width) * ((ST.data?.shots?.length ?? 1) - 1)));
+};
+window.addEventListener('keydown', ev => {
+  if (ev.target.tagName === 'SELECT' || ev.target.tagName === 'INPUT') return;
+  if (ev.key === ' ') { ev.preventDefault(); $('#b-play').click(); }
+  else if (ev.key === 'ArrowRight') goTo(ST.i + 1);
+  else if (ev.key === 'ArrowLeft') goTo(ST.i - 1);
+  else if (ev.key === 'w' || ev.key === 'W') $('#btn-wide').click();
+});
+// click a monitor to go back to what is on it
+const RAY = new THREE.Raycaster();
+renderer.domElement.addEventListener('click', ev => {
+  RAY.setFromCamera(new THREE.Vector2((ev.clientX / window.innerWidth) * 2 - 1, -(ev.clientY / window.innerHeight) * 2 + 1), camera);
+  const hit = RAY.intersectObjects(MON.filter(m => m.on > 0.4).map(m => m.screen))[0];
+  if (!hit) return;
+  const m = MON.find(x => x.screen === hit.object);
+  if (m && m.shotIdx >= 0 && m.shotIdx !== ST.i) { setPlay(false); goTo(m.shotIdx); }
+});
+
+// ── load ────────────────────────────────────────────────────────────────────
+function restart() {
+  clearNotes();
+  MON.forEach(m => { m.want = 0; m.on = 0; m.shot = null; m.shotIdx = -1; m.rev = -1; m.hl = -1; m.wantFocus = 0; m.focus = 0; m.dim = 1; });
+  (ST.data?.shots || []).forEach(s => { delete s._noted; });
+  CAM.pos.set(0.9, 0.75, 18.5);
+  setPlay(true); goTo(0);
+}
+
+async function load(date, act) {
+  $('#boot').classList.remove('gone');
+  $('#boot-p').textContent = `Loading ${date} — ${act}. The run the desk actually made, and every feed it actually read.`;
+  try {
+    const d = await (await fetch(`/api/core/morning-sim?date=${encodeURIComponent(date)}&act=${encodeURIComponent(act)}`)).json();
+    if (!d.ok) throw new Error(d.error || 'the run would not load');
+    if (!d.shots.length) throw new Error(`nothing was stored for ${act} on ${date}`);
+    ST.data = d;
+    $('#act-sub').textContent = `${d.actTitle} · ${date} · ${d.reads} screens${d.dark ? `, ${d.dark} dark` : ''}`;
+    $('#staging-t').textContent = d.staging;
+    paintRail(); restart();
+    $('#boot').classList.add('gone');
+  } catch (e) { $('#err').classList.add('on'); $('#err-t').textContent = String(e.message || e); }
+}
+
+// a handle for the headless checks that screenshot this page while it is being built
+try { window.__ST = ST; window.__CAM = CAM; window.__MON = MON; } catch (e) { /* no window in a test */ }
+
+(async function boot() {
+  sizeUp(); requestAnimationFrame(tick);
+  let i = 0; const dz = setInterval(() => { $('#boot-d').textContent = ['● ○ ○', '○ ● ○', '○ ○ ●'][i++ % 3]; }, 320);
+  try {
+    const days = await (await fetch('/api/core/morning-replay/days')).json();
+    const list = (days.days || []).filter(x => x.headOk);
+    if (!list.length) throw new Error('there is no stored desk run to sit in yet');
+    $('#pick-date').innerHTML = list.map(x => `<option value="${x.date}">${x.date}</option>`).join('');
+    clearInterval(dz);
+    await load(list[0].date, 'world');
+  } catch (e) { clearInterval(dz); $('#err').classList.add('on'); $('#err-t').textContent = String(e.message || e); }
+  $('#pick-date').onchange = () => load($('#pick-date').value, $('#pick-act').value);
+  $('#pick-act').onchange = () => load($('#pick-date').value, $('#pick-act').value);
+})();
+</script>
+</body>
+</html>

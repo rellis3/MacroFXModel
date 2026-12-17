@@ -23860,6 +23860,56 @@ app.get('/api/core/morning-replay/beats', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
+// GET /api/core/morning-sim?date=YYYY-MM-DD&act=world — THE MORNING, LIVE: the same stored morning as a SHOT LIST for the
+// 3D desk (morning-sim.html). For every analyst in the act it runs the beats the replay page uses, then js/core/morningSim.js
+// turns them into shots: which monitor each feed comes up on, what is drawn there, where the highlight lands, what goes on
+// the notes wall, how long the camera holds it, and the run's own clock at that moment. Every number is the stored run's;
+// the ROOM is staging and the payload says so (`staging`). No model is called and nothing is re-fetched.
+app.get('/api/core/morning-sim', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const date = String(req.query.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
+    const run = await _drLoad(date);
+    if (!run) return res.status(404).json({ ok: false, error: `no stored desk run for ${date}` });
+
+    const MS = await import('./js/core/morningSim.js');
+    const MR = await import('./js/core/morningReplay.js');
+    const DV = await import('./js/core/deskView.js');
+    const act = String(req.query.act || 'world');
+    if (!MR.ACT_BY_ID[act]) return res.status(400).json({ ok: false, error: `no act "${act}"`, acts: MR.ACTS.map(a => a.id) });
+
+    const cast = MR.ANALYSTS.filter(a => a.act === act);
+    if (!cast.length) return res.status(400).json({ ok: false, error: `the act "${act}" has no analysts to walk; the sim covers the analyst acts (know, world, ccy, asset)` });
+
+    const pack = await _dpLoad(date);
+    const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
+    const evidenceIds = DESK_EVIDENCE.map(e => e.id).filter(Boolean);
+
+    const analysts = [];
+    for (const who of cast) {
+      const a = run.analysts?.[who.id];
+      if (!a) { analysts.push({ id: who.id, name: who.name, about: who.about, missing: true, headline: null, confidence: null, gaps: [], quoted: 0, located: 0, packFeeds: 0, usable: 0, beats: [] }); continue; }
+      const slice = pack ? _dpForSkill(pack, who.id) : null;
+      const feeds = {};
+      for (const [id, f] of Object.entries(slice?.feeds ?? {})) if (f && f.status === 'ok' && f.data !== undefined) feeds[id] = f.data;
+      const points = Array.isArray(a.report?.points) ? a.report.points : [];
+      const beats = points.map((pt, i) => ({ n: i + 1, of: points.length, ...DV.scene({ point: pt, feeds }) }));
+      analysts.push({ id: who.id, name: who.name, about: who.about, headline: a.report?.headline ?? null,
+        confidence: a.report?.confidence ?? null, gaps: Array.isArray(a.report?.gaps) ? a.report.gaps : [],
+        quoted: beats.reduce((t, b) => t + b.quoted, 0), located: beats.reduce((t, b) => t + b.located, 0),
+        packFeeds: Object.keys(slice?.feeds ?? {}).length, usable: Object.keys(feeds).length, beats });
+    }
+
+    const list = MS.shotList({ act, analysts, run: { startedAt: run.startedAt, finishedAt: run.finishedAt }, evidenceIds });
+    res.json({ ok: true, date, version: MS.VERSION, act, actTitle: MR.ACT_BY_ID[act].title, actLede: MR.ACT_BY_ID[act].lede,
+      startedAt: run.startedAt ?? null, finishedAt: run.finishedAt ?? null, packBuiltAt: pack?.builtAt ?? null,
+      cast: analysts.map(a => ({ id: a.id, name: a.name, about: a.about, beats: a.beats.length, quoted: a.quoted ?? 0, located: a.located ?? 0, usable: a.usable ?? 0, packFeeds: a.packFeeds ?? 0 })),
+      notProven: MR.NOT_PROVEN, orderNote: MR.ORDER_NOTE, ...list,
+      note: pack ? null : `No desk pack is stored for ${date}, so no monitor can be brought up — only what the analysts wrote.` });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
 // GET /api/core/morning-replay/days — the mornings there is a stored run for.
 app.get('/api/core/morning-replay/days', async (_req, res) => {
   res.set('Cache-Control', 'no-store');

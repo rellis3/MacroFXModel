@@ -147,6 +147,7 @@ export const FAMILIES = [
 // Root html pages that are not in a family and not a backtest/bot/system page (pages.csv category c, d, e, f or g is excluded
 // automatically). Each needs a reason; js/infoMap.test.mjs fails when a page is in neither place.
 export const EXCLUDED_PAGES = {
+  'ema9-vwap-backtest.html': "research view: the EMA9 x session-VWAP trade book, both banked arms (ema9-vwap-cross-3m-oot NULL and ema9-vwap-20bar UNDERPOWERED/NULL) as a six-market portfolio with the standard stats battery and CSV exports; reads analysis/output/ema9-vwap-backtest/book.json, not an information feed",
   'yield-trigonometry-paper.html': 'research paper: trigonometry on yields (yield-trigonometry-explore + bull-steepener-fx), static write-up, not a feed',
   'futures-research.html': 'research view: NQ/6E/GC line touches and races on futures (futures-line research)',
   'oi-profile-lines.html': 'research view: do the OI Profile lines hold or break (oi-profile-lines, own nightly capture vs shifted placebo lines)',
@@ -168,6 +169,7 @@ export const EXCLUDED_PAGES = {
   'surprise-size.html': 'research view: does a bigger data surprise mean a bigger release-window range beyond the production forecast (surprise-size-pooled, 8 economies, reads analysis/output/surprise-size-pooled/results.json)',
   'bias-evidence.html': 'research view: the evidence behind the bias card (built from analysis/output/bias-evidence/manifest.json)',
   'morning-replay.html': 'education: The Morning, Replayed, one stored desk run walked scene by scene in the desk\'s own top-down order (js/core/morningReplay.js, /api/core/morning-replay) — quotes desk_run_<date> and the analyst scorecard, re-runs nothing; not an information feed',
+  'morning-sim.html': 'education: The Morning, Live, one act of a stored desk run played in a 3D room \u2014 six monitors, the feed each analyst read drawn on one of them with its quoted figure highlighted where it really sits, and the findings stacking on a notes board (js/core/morningSim.js + js/core/deskView.js, /api/core/morning-sim); quotes desk_run_<date> and desk_pack_<date>, re-runs nothing; not an information feed',
   'evidence-game.html': 'education: Believe It or Bin It, the Evidence Book played as a judgement drill (js/core/evidenceGame.js, /api/core/evidence-game) — a view over the banked book plus the player\'s own calibration record, no feed of its own',
   'desk-day.html': 'education: Desk Day, one past London session replayed beat by beat with its macro driver board (js/core/deskDay.js, /api/core/desk-day) — reads FRED dailies, the committed calendar files and OANDA at request time, point in time; not an information feed',
   'drift.html': 'research view',

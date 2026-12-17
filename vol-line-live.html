@@ -58,6 +58,7 @@
   <input type="date" id="day" title="Session (London date)">
   <button class="btn" id="dNext" title="next stored session">&#9654;</button>
   <button class="btn" id="tf">1 min</button>
+  <button class="btn" id="tr" aria-pressed="false">Trades: off</button>
   <span class="sp"></span>
   <span class="st" id="stamp"></span>
   <a class="btn" href="vol-line-odds.html">Replay study</a>
@@ -77,6 +78,7 @@
         <span>Base rates, not an edge: about half of touches end neither within 4 h.</span>
         <span><i class="dot" style="background:var(--text3)"></i><b>not scored</b> = a touch before 02:05: tested from midnight on 10 Dec (book &sect;42), the odds there were too sure of themselves, so they are shown, not scored</span>
       </div>
+      <div class="note" id="trNote" style="display:none;margin:8px 0 0"></div>
     </div>
     <div>
       <div class="card" id="sel"><h2>Touch</h2><div class="p">Click a touch on the chart or in the list.</div></div>
@@ -104,6 +106,7 @@
     <div class="p">The server runs the frozen base engine (BE1, book &sect;39&ndash;40) on the live QLIKE CFD lines. When a minute bar reaches a line it gives the <b>chance that the next hour is a big one</b>: realised movement at least &radic;1.5 &asymp; 1.22&times; what that hour of the day usually carries for this day's forecast. The odds are known when the touch bar closes; the hour is scored from the next minute. <b>This number says how big, never which way.</b></div>
     <div class="p"><b>Usual move</b> = one standard deviation of the next hour on this day (the day's forecast &times; that hour's normal share of the day). <b>Big at</b> = the bar for a big hour. <b>What it did</b> = the hour's realised movement, how far it went up and down from the touch bar's close, and where it ended.</div>
     <div class="p"><b>Which way (base rates).</b> For each touch, the usual odds over the next 4 hours that price goes <b>through</b> (carries on the way it was travelling and reaches the next level first), is <b>rejected</b> (turns back and reaches the level it came from first), or <b>neither</b>. They use the line type, side, forecast, range so far and time of day, all frozen. Click a touch to see the two target lines (green = through, red = rejected) drawn for the 4 hours. The backtest found C.OG's vol layers did not improve which way once recent vol was known (book &sect;38), so these are what usually happens, not an edge; they are logged and tallied so you can see how often the most likely outcome came true. In the backtest, on return touches that ended one way or the other, the arrow was right about 60% of the time; always picking that market's commoner outcome was right about 57%.</div>
+    <div class="p"><b>Trades (the toggle in the top bar).</b> Draws the 4-hour race as if it had been traded: <b>in at the line</b> the way the arrow points, the arrow's own target as the take-profit and the other target as the stop, <b>out</b> at whichever came first, or marked to the 4-hour close when neither did (those are the thin dashed lines). A square marks a decided exit with its R; a dot marks one that timed out. The tally under the chart adds the day up. It is <b>gross</b>: no spread, no commission, and the fill is assumed exactly at the line, which is the best case there is. It is drawn so the race can be inspected, <b>not because it is a strategy</b>: on 137,524 of these touches across 34 instruments every version lost once the real spread was paid (&minus;0.09 to &minus;0.19R a trade), the best model's top fifth still lost, and the arrow adds no direction over "always call breakout" (book &sect;44). One day's figure is far too small to read either way.</div>
     <div class="p"><b>Return touches.</b> The touches above count when price reaches a line from the open's side. A return touch is the other direction: price has gone beyond a Close or Proj line by at least a tenth of the day's usual move and comes back to it from outside. These have their own frozen model, with the same inputs fitted on past return touches, because the first model's odds ran off by more than 3 points on half the markets. It beat the forecast-and-clock benchmark on all 40 markets (book &sect;53). The through / rejected odds have their own model too (book &sect;54): it also looks at how far away the next level is on each side, and it beat each line's plain past shares on all 40 markets. On 30 of the 40 its odds were off by more than 3 points on at least one outcome; the touch panel shows the typical miss. None of this says the line causes the move: price turned at fake lines just as often (gold, EURUSD and NQ tested). <b>Big means busy, not far.</b> Movement adds up the minute-by-minute swings, so a smooth one-way slide can travel a long way and still count as a normal hour.</div>
     <div class="p"><b>Vol strip (C.OG's vol distribution).</b> Every 5 minutes the server places each horizon's vol (5 min, 30 min, 2 h, today, 1, 2 and 4 weeks, with the clock's normal pattern taken out) in its own last 252 sessions: 90% means busier than 9 in 10 of the past year at that horizon. The <b>gaps</b> compare a short horizon with a long one, and <b>speed</b> is how fast each is changing. This is the research chain behind book &sect;11&ndash;14 and the vol layers, recomputed live and checked number for number against it. It describes the state; on its own it is not a forecast of direction. The backtest found it adds to <i>how big</i> on some lines, not <i>which way</i> after recent vol (&sect;38); on top of recent vol it added nothing to which way on any market (&sect;38).</div>
     <div class="p"><b>Right or wrong.</b> A probability is not right or wrong on one touch: 30% means it should happen about 3 times in 10. Each touch is scored the honest way: was the engine's number nearer to what happened than the forecast-and-clock-alone number (the benchmark)? The scorecard adds them up: log-loss lift over the benchmark, and by odds band, what it said against what happened. Touches whose odds came late (profile warming up, a server restart) are shown with * and never counted.</div>
@@ -119,7 +122,7 @@ const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const pct = v => fin(v) ? Math.round(v * 100) + '%' : '–';
-let MK = new URLSearchParams(location.search).get('m') || 'GOLD', DAY = new URLSearchParams(location.search).get('d') || '', TF = 1, D = null, SEL = null, chart, cs, lineSeries = [], bandSeries = [], priceLines = [];
+let MK = new URLSearchParams(location.search).get('m') || 'GOLD', DAY = new URLSearchParams(location.search).get('d') || '', TF = 1, TR = false, D = null, SEL = null, chart, cs, lineSeries = [], bandSeries = [], priceLines = [], tradeSeries = [];
 const MARKETS = ['GOLD','EURUSD','GBPUSD','NQ','SPX500','US30','US2000','UK100','DE30','USDJPY','AUDUSD','USDCAD','EURGBP','GBPJPY','AUDCAD','AUDCHF','AUDJPY','AUDNZD','CADCHF','CADJPY','CHFJPY','EURAUD','EURCAD','EURCHF','EURJPY','EURNZD','GBPAUD','GBPCAD','GBPCHF','GBPNZD','NZDCAD','NZDJPY','NZDUSD','USDCHF','SILVER','COPPER','WTI','BRENT','PLATINUM','PALLADIUM'];
 // book section 52: markets whose backtest odds missed by more than 3 points (passed, but shown with the warning)
 const HOT = { PLATINUM: 'Platinum odds run high. In the backtest, touches given about 27% were followed by a big hour 22% of the time, and 35% meant about 28%.', PALLADIUM: 'Palladium odds run high. In the backtest, touches given about 30% were followed by a big hour 25% of the time, and 43% meant about 37%.' };
@@ -129,6 +132,7 @@ const lineName = r => r.ret ? `${NM[r.key] || r.key} (from ${r.side > 0 ? 'above
 let PXD = 2;
 const px = v => fin(v) ? v.toFixed(PXD) : '–';
 const sx = v => fin(v) ? (v >= 0 ? '+' : '\u2212') + Math.abs(v).toFixed(PXD) : '\u2013';   // signed
+const sR = (v, d = 2) => fin(v) ? (v >= 0 ? '+' : '\u2212') + Math.abs(v).toFixed(d) : '\u2013';   // signed R multiple
 
 function initChart(){
   chart = LightweightCharts.createChart($('chart'), {
@@ -164,9 +168,9 @@ function agg(bars){
 }
 
 function draw(){
-  for (const s of [...lineSeries, ...bandSeries]) chart.removeSeries(s);
+  for (const s of [...lineSeries, ...bandSeries, ...tradeSeries]) chart.removeSeries(s);
   for (const l of priceLines) cs.removePriceLine(l);
-  lineSeries = []; bandSeries = []; priceLines = [];
+  lineSeries = []; bandSeries = []; priceLines = []; tradeSeries = [];
   if (!D?.bars?.length) { cs.setData([]); return; }
   const o = D.day?.open ?? D.bars[0][1];
   PXD = o < 10 ? 5 : o < 1000 ? 3 : 1;
@@ -194,13 +198,47 @@ function draw(){
   }
   const preMk = (D.pre || []).map(r => ({ time: D.midnight / 1000 + r.m * 60 - ((D.midnight / 1000 + r.m * 60) % (TF * 60)), position: r.side > 0 ? 'aboveBar' : 'belowBar',
     shape: 'circle', color: css('--text3'), text: 'not scored', _t: r.m }));
-  cs.setMarkers([...preMk, ...D.rows.slice().sort((a, b) => tOf(a) - tOf(b)).map(r => {
+  const mk = [...preMk, ...D.rows.slice().sort((a, b) => tOf(a) - tOf(b)).map(r => {
     const L = lean(r), t = tOf(r) - (tOf(r) % (TF * 60)), big = (fin(r.p) ? 'B' + pct(r.p) : 'B–') + (r.y === 1 ? '\u2713' : '') + (r.late ? '*' : '');
     if (!L) return { time: t, position: trav(r) > 0 ? 'aboveBar' : 'belowBar', shape: 'circle', color: css('--blue'), text: big };
     return { time: t, position: L.up ? 'belowBar' : 'aboveBar', shape: L.up ? 'arrowUp' : 'arrowDown', color: leanCol(r, L),
       text: `${L.k === 0 ? 'T' : 'R'}${pct(L.p)} ${big}` };
-  })].sort((a, b) => a.time - b.time));
+  })];
+  if (TR) mk.push(...trades());
+  cs.setMarkers(mk.sort((a, b) => a.time - b.time));
   if (SEL) band(SEL);
+}
+
+/** Draw every resolved touch as the race it already is, and tally it. Returns the exit markers. */
+function trades(){
+  const snap = t => t - (t % (TF * 60)), out = [];
+  let n = 0, won = 0, lost = 0, flat = 0, sumR = 0;
+  for (const r of D.rows.slice().sort((x, y) => tOf(x) - tOf(y))) {
+    const T = trade(r);
+    if (!T) continue;
+    n++; sumR += T.R;
+    if (T.flat) flat++; else if (T.won) won++; else lost++;
+    const color = T.flat ? css('--text3') : T.won ? css('--good') : css('--bad');
+    const tIn = snap(T.inT), tOut = Math.max(snap(T.outT), tIn + TF * 60);
+    // a touch that timed out is the common case (about half) and the least interesting: draw it thin and dashed with no
+    // label, so the decided races stay readable instead of being buried under four-hour lines
+    const ls = chart.addLineSeries({color, lineWidth:T.flat ? 1 : 2, lineStyle:T.flat ? 2 : 0, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+    ls.setData([{time:tIn, value:T.inP}, {time:tOut, value:T.outP}]);
+    tradeSeries.push(ls);
+    out.push(T.flat ? { time: tOut, position: T.L.up ? 'aboveBar' : 'belowBar', shape: 'circle', color, text: '' }
+      : { time: tOut, position: T.L.up ? 'aboveBar' : 'belowBar', shape: 'square', color, text: `out ${sR(T.R)}R` });
+  }
+  const note = $('trNote');
+  note.style.display = '';
+  note.innerHTML = n === 0
+    ? 'Nothing to draw: no touch on this day has resolved its 4-hour race yet.'
+    : `<b>${n} touches drawn as trades</b> &middot; target hit ${won}, stopped ${lost}, timed out at 4 h ${flat} &middot; <b>${sR(sumR)}R</b> in total, ${sR(sumR / n, 3)}R a touch.`
+      + ` In at the line the way the arrow points, the arrow's own target as the take-profit and the other target as the stop; marked to the 4-hour close when neither was reached.`
+      + ` <b>Gross: no spread, no commission</b>, and the fill is assumed exactly at the line, which is the best case.`
+      + ` This is the 4-hour race the odds already describe, drawn so you can look at it &mdash; <b>it is not a strategy</b>.`
+      + ` On 137,524 of these touches across 34 instruments every version lost once the real spread was paid (&minus;0.09 to &minus;0.19R a trade), and the best model's top fifth still lost;`
+      + ` the arrow carries no direction beyond "always call breakout" (book &sect;44). One day here is far too small to say anything either way.`;
+  return out;
 }
 
 function band(r){
@@ -248,6 +286,10 @@ function select(r){
       <div>Arrow</div><div>${leanTxt(r)} (the more likely of through / rejected)</div>
       <div>What happened</div><div>${wOut(r)}${leanMark(r)}</div>
     </div>
+    ${(() => { const T = trade(r); if (!T) return '';
+      return `<div class="kv" style="margin-top:6px"><div>If traded</div><div>in ${px(T.inP)} ${T.L.up ? '&uarr; long' : '&darr; short'} &middot; out ${px(T.outP)} (${T.why}) &middot; <b>${sR(T.R)}R</b></div>
+        <div>Take-profit / stop</div><div>${px(T.target)} / ${px(T.stop)}</div></div>
+        <div class="note" style="margin-top:4px">Gross, no spread, filled at the line. The race the odds describe, not a trade to take (book &sect;44; vol-line-touch-layers).</div>`; })()}
     <div class="note">The usual odds for this line, side, forecast and time of day. The backtest found C.OG's vol layers did not improve which way (book &sect;38), so these are base rates, not an edge.${r.ret && fin(D.retGap) ? ` On ${MK} the backtest odds for touches from this side were off by about ${D.retGap.toFixed(1)} points at worst (the average miss on the least accurate of the three).` : ''}</div>
     ${(() => { const v = markAt(r.m); return v ? `<h2 style="margin-top:14px">Vol strip at the touch (${bHM(v.b)})</h2>${stripRows(v)}` : ''; })()}
     <div class="bar" style="margin-top:10px"><button class="btn" id="prev">&larr; previous touch</button><button class="btn" id="next">next touch &rarr;</button></div>`;
@@ -305,6 +347,32 @@ const leanCol = (r, L) => r.y240 == null || r.y240 < 0 ? css('--blue') : r.y240 
 const leanMark = r => { const L = lean(r); if (!L || r.y240 == null || r.y240 < 0) return ''; return r.y240 === 2 ? ' <span class="mut">(no call)</span>' : r.y240 === L.k ? ' <span class="up">&check;</span>' : ' <span class="dn">&cross;</span>'; };
 const leanTxt = r => { const L = lean(r); return L ? `${L.up ? '&uarr;' : '&darr;'} ${L.k === 0 ? 'through' : 'rejected'} ${pct(L.p)}` : '–'; };
 const readTxt = r => { const L = lean(r); return L ? `<div class="p">Price came from <b>${trav(r) > 0 ? 'below' : 'above'}</b>. ${r.pw[2] > L.p ? `Most likely <b>neither</b> within 4 h (${pct(r.pw[2])}); if it does move, more likely` : 'More likely'} <b>${L.k === 0 ? 'through' : 'rejected'} ${L.up ? '&uarr;' : '&darr;'}</b> (${pct(L.p)} against ${pct(r.pw[1 - L.k])}). A big next hour: <b>${pct(r.p)}</b>.</div>` : ''; };
+/** The last bar at or before London minute m. */
+const barAt = m => { const t = D.midnight / 1000 + m * 60; let b = null; for (const x of D.bars) { if (x[0] > t) break; b = x; } return b; };
+/** The race the odds already describe, drawn as a trade: IN at the line the way the arrow points, the arrow's own
+ *  target as the take-profit and the other target as the stop, OUT at whichever came first within 4 h, marked to the
+ *  4-hour close when neither did. GROSS: no spread, no commission, and the fill is assumed at the line. The desk's
+ *  own tests say this loses once the spread is paid (vol-line-touch-layers, 137,524 touches) - see the note below the
+ *  chart. It is drawn so the race can be inspected, not because it is a strategy. */
+function trade(r){
+  const L = lean(r);
+  if (!L || !fin(r.thr) || !fin(r.rej) || !fin(r.level) || r.y240 == null || r.y240 < 0) return null;
+  const target = L.k === 0 ? r.thr : r.rej, stop = L.k === 0 ? r.rej : r.thr, risk = Math.abs(stop - r.level);
+  if (!(risk > 0)) return null;
+  const dir = L.up ? 1 : -1;
+  let outT, outP, why;
+  if (r.y240 === 2) {
+    const b = barAt(Math.min(r.m + 240, 1319));
+    if (!b) return null;
+    outT = b[0]; outP = b[4]; why = 'timed out at 4 h';
+  } else {
+    outT = D.midnight / 1000 + (fin(r.m240) ? r.m240 : r.m + 240) * 60;
+    outP = r.y240 === L.k ? target : stop;
+    why = r.y240 === L.k ? 'target' : 'stop';
+  }
+  return { L, inT: tOf(r), inP: r.level, outT, outP, why, target, stop, risk,
+    R: dir * (outP - r.level) / risk, won: r.y240 === L.k, flat: r.y240 === 2 };
+}
 const keyOf = r => `${r.m}|${r.key}|${r.side}${r.ret ? '|ret' : ''}`;
 const WN = ['through', 'rejected', 'neither'];
 const wOut = r => r.y240 === 0 ? '<span class="up">through</span>' : r.y240 === 1 ? '<span class="dn">rejected</span>' : r.y240 === 2 ? 'neither' : '<span class="mut">waiting</span>';
@@ -393,6 +461,9 @@ async function stepDay(k){
 }
 $('dPrev').onclick = () => stepDay(-1); $('dNext').onclick = () => stepDay(1);
 $('tf').onclick = () => { TF = TF === 1 ? 5 : 1; $('tf').textContent = TF + ' min'; draw(); };
+$('tr').onclick = () => { TR = !TR; $('tr').textContent = 'Trades: ' + (TR ? 'on' : 'off'); $('tr').setAttribute('aria-pressed', String(TR));
+  if (!TR) { $('trNote').style.display = 'none'; $('trNote').innerHTML = ''; }
+  draw(); };
 initChart(); tabs(); if (DAY) $('day').value = DAY; load(false);
 window.addEventListener('resize', () => { if (D) heat(D.dist || []); });
 setInterval(() => { if (!DAY || DAY === LDATE.format(new Date())) load(true); }, 60000);

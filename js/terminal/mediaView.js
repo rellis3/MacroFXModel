@@ -3,7 +3,7 @@
 //   VIDEOS   every H.E.L.I.X. video by London day, newest first, programmes in broadcast order; a card plays in place (youtube-nocookie, one player at a time).
 //   PODCAST  the episodes by day and one audio player: play/pause, scrubber, 1x / 1.25x / 1.5x, the place in each episode kept in this browser.
 // Unlisted videos stay unlisted: nothing here lists them anywhere, it only embeds them for the owner. Description only.
-import { groupByDay, filterItems, partsIn, clock, thumbUrl, embedUrl, watchUrl, londonTime, londonDate, resumeAt, nextSpeed, trimPositions, safeSrc, PART_LABEL, scoreText, scheduleLines } from './mediaCore.js';
+import { groupByDay, filterItems, partsIn, clock, thumbUrl, embedUrl, watchUrl, londonTime, londonDate, linkedEpisode, resumeAt, nextSpeed, trimPositions, safeSrc, PART_LABEL, scoreText, scheduleLines } from './mediaCore.js';
 
 const LS_POS = 'helixMedia:pos:v1', LS_UI = 'helixMedia:ui:v1';
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
@@ -67,7 +67,9 @@ const CSS = `
 .mx-ep.on{border-color:var(--mxa)}
 .mx-ep .mx-t{flex:1;min-width:0}
 .mx-ep small{color:var(--tx3,#8088ae);font-size:11px;white-space:nowrap}
-.mx-bar{height:3px;border-radius:2px;background:var(--line,#1f2950);margin-top:4px;overflow:hidden}.mx-bar i{display:block;height:100%;background:var(--mxa)}
+.mx-sub{display:block;margin-top:3px;font-weight:400;font-size:12px;line-height:1.45;color:var(--tx2,#a9b0d0)}
+.mx-about{grid-column:1/-1;font-size:12px;line-height:1.5;color:var(--tx2,#a9b0d0);max-height:7.5em;overflow:auto}.mx-about span{color:var(--tx3,#8088ae)}
+.mx-bar{display:block;height:3px;border-radius:2px;background:var(--line,#1f2950);margin-top:4px;overflow:hidden}.mx-bar i{display:block;height:100%;background:var(--mxa)}
 .mx-sched{margin:10px 0 12px;border:1px solid var(--line2,#2c3866);border-radius:10px;padding:8px 12px;font-size:12px}.mx-sched summary{cursor:pointer;color:var(--tx3,#8088ae);font-size:11px;letter-spacing:.06em}.mx-sr{display:grid;grid-template-columns:92px auto 1fr;gap:10px;align-items:center;padding:4px 0;color:var(--tx2,#a9b0d0)}.mx-sr b{font-variant-numeric:tabular-nums;color:var(--tx,#e6e9f5);font-weight:600}.mx-sr.on b,.mx-sr em{color:var(--teal,#5fd0c9);font-style:normal}
 .mx-note{color:var(--tx3,#8088ae);font-size:11px;margin-top:14px}
 @media (max-width:560px){.mx{padding:10px 16px 20px}.mx-f select,.mx-f label{flex:1 1 45%}.mx-f label input{flex:1}}
@@ -87,7 +89,7 @@ export function mount(root, opts = {}) {
   root.innerHTML = `<div class="mx${opts.variant === 'helix' ? ' hx' : ''}" data-mx></div>`;
   const box = root.querySelector('[data-mx]');
   const audio = doc.createElement('audio'); audio.preload = 'metadata'; AUDIOS.add(audio);
-  let lastSave = 0;
+  let lastSave = 0, readAt = 0, want = opts.variant === 'helix' ? '' : linkedEpisode(win.location?.search);
 
   const savePos = (force = false) => {
     if (!S.ep || !Number.isFinite(audio.currentTime)) return;
@@ -135,11 +137,11 @@ export function mount(root, opts = {}) {
     const player = `<div class="mx-player"><button class="mx-pp" data-pp ${ep ? '' : 'disabled'} aria-label="Play or pause">${audio.paused ? '▶' : '❚❚'}</button>
       <div class="mx-now"><div class="mx-t">${ep ? esc(ep.title) : 'Pick an episode below'}</div><div class="mx-meta" data-pnote>${ep ? `${esc(PART_LABEL[ep.part] ?? '')} · ${esc(londonDate(ep.at) ?? '')}` : 'The place in each episode is kept in this browser.'}</div></div>
       <button class="mx-btn" data-speed aria-label="Playback speed">${S.speed}×</button>
-      <div class="mx-scrub"><span data-cur>0:00</span><input type="range" min="0" max="1000" value="0" step="1" data-scrub aria-label="Position" ${ep ? '' : 'disabled'}><span data-dur>${ep?.seconds ? esc(clock(ep.seconds)) : '0:00'}</span></div></div>`;
+      <div class="mx-scrub"><span data-cur>0:00</span><input type="range" min="0" max="1000" value="0" step="1" data-scrub aria-label="Position" ${ep ? '' : 'disabled'}><span data-dur>${ep?.seconds ? esc(clock(ep.seconds)) : '0:00'}</span></div>${ep?.desc ? `<div class="mx-about">${esc(ep.desc)}${ep.hosts?.length ? ` <span>With ${esc(ep.hosts.join(', '))}.</span>` : ''}</div>` : ''}</div>`;
     const rows = days.map(d => `<div class="mx-day">${esc(d.label)}</div>${d.items.map(e => {
       const p = pos[e.id], frac = p && (p.d || e.seconds) ? Math.min(1, p.t / (p.d || e.seconds)) : 0;
       return `<button class="mx-ep${ep?.id === e.id ? ' on' : ''}" data-ep="${esc(e.id)}"><span class="mx-badge ${esc(e.part)}">${esc(PART_LABEL[e.part] ?? 'EPISODE')}</span>
-        <span class="mx-t">${esc(e.title)}${frac > 0.01 ? `<span class="mx-bar"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>` : ''}</span><small>${esc(clock(e.seconds))}</small></button>`;
+        <span class="mx-t">${esc(e.title)}${e.desc ? `<span class="mx-sub">${esc(e.desc)}</span>` : ''}${frac > 0.01 ? `<span class="mx-bar"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>` : ''}</span><small>${esc(clock(e.seconds))}</small></button>`;
     }).join('')}`).join('');
     const sched = scheduleLines(S.schedule).map(r => `<div class="mx-sr${r.today ? ' on' : ''}"><b>${esc(r.when)}</b><span class="mx-badge ${esc(r.part)}">${esc(PART_LABEL[r.part] ?? r.label)}</span><span>${esc(r.label)}${r.private ? ' (private)' : ''}${r.note ? ` · ${esc(r.note)}` : ''}${r.today ? ' · <em>today</em>' : ''}</span></div>`).join('');
     const schedBox = sched ? `<details class="mx-sched" open><summary>RELEASE SCHEDULE (London time)</summary>${sched}</details>` : '';
@@ -197,22 +199,29 @@ export function mount(root, opts = {}) {
     setTimeout(() => { btn.textContent = 'COPY FEED LINK'; }, 1800);
   }
 
-  async function load() {
-    S.loaded = false; paint();
+  // quiet: a list read again behind the page (wake below); it never blanks the list or replaces it with an error
+  async function load(quiet = false) {
+    if (!quiet) { S.loaded = false; paint(); }
     try {
       const r = await fetchFn('/api/helix/media', { credentials: 'same-origin', headers: { accept: 'application/json' } });
       if (r.status === 401 || r.status === 403) throw new Error('Media is owner only: sign in with the main login.');
       const j = await r.json().catch(() => null);
       if (!r.ok || !j?.ok) throw new Error(j?.error ? `The media list did not load: ${j.error}` : `The media list did not load (HTTP ${r.status}).`);
-      S.videos = Array.isArray(j.videos) ? j.videos : []; S.scores = j.scores && typeof j.scores === 'object' ? j.scores : {}; S.podcasts = Array.isArray(j.podcasts) ? j.podcasts : []; S.schedule = Array.isArray(j.podcastSchedule) ? j.podcastSchedule : []; S.feed = typeof j.podcastFeed === 'string' && j.podcastFeed.startsWith('/api/helix/podcast/') ? j.podcastFeed : null; S.err = null;
-    } catch (e) { S.err = e.message; }
+      S.videos = Array.isArray(j.videos) ? j.videos : []; S.scores = j.scores && typeof j.scores === 'object' ? j.scores : {}; S.podcasts = Array.isArray(j.podcasts) ? j.podcasts : []; S.schedule = Array.isArray(j.podcastSchedule) ? j.podcastSchedule : []; S.feed = typeof j.podcastFeed === 'string' && j.podcastFeed.startsWith('/api/helix/podcast/') ? j.podcastFeed : null; S.err = null; readAt = Date.now();
+    } catch (e) { if (quiet) return; S.err = e.message; }
     try { const r = await fetchFn('/api/helix/letter/public/index', { headers: { accept: 'application/json' } }); const j = await r.json().catch(() => null); S.letters = Array.isArray(j?.editions) ? j.editions : []; } catch (e) { S.letters = []; }
-    S.loaded = true; paint();
+    S.loaded = true;
+    const linked = want && S.podcasts.find(x => x.id === want);       // a linked episode: the PODCAST view with it in the player, ready to press play
+    if (linked && safeSrc(linked.src)) { want = ''; ui.tab = 'podcast'; S.ep = linked; audio.src = safeSrc(linked.src); audio.playbackRate = S.speed; }
+    paint();
   }
-  const destroy = () => { savePos(true); audio.pause(); audio.removeAttribute('src'); try { audio.load(); } catch (e) { /* ignore */ } AUDIOS.delete(audio); if (ACTIVE.get(opts.variant ?? 'desk')?.destroy === destroy) ACTIVE.delete(opts.variant ?? 'desk'); };
+  // a page left open shows new episodes: read the list again on coming back to it, when it is 2 minutes old and nothing is playing or being typed
+  const wake = () => { if (S.loaded && !doc.hidden && root.offsetParent && audio.paused && Date.now() - readAt > 120_000 && !box.querySelector('.mx-card.on') && !box.contains(doc.activeElement)) load(true); };
+  root.__mxWake = wake; doc.addEventListener('visibilitychange', wake);
+  const destroy = () => { doc.removeEventListener('visibilitychange', wake); savePos(true); audio.pause(); audio.removeAttribute('src'); try { audio.load(); } catch (e) { /* ignore */ } AUDIOS.delete(audio); if (ACTIVE.get(opts.variant ?? 'desk')?.destroy === destroy) ACTIVE.delete(opts.variant ?? 'desk'); };
   root.__mxDestroy = destroy; ACTIVE.set(opts.variant ?? 'desk', { destroy });
   load();
-  return { refresh: load, destroy };
+  return { refresh: () => load(), destroy };
 }
 
 const AUDIOS = new Set(), ACTIVE = new Map();

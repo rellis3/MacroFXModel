@@ -85,10 +85,14 @@ def boot_mean(tr, cost=COST_RT, b=2000, seed=20261216):
     uniq, inv = np.unique(tr["date"].to_numpy(), return_inverse=True)
     by = [np.where(inv == i)[0] for i in range(len(uniq))]
     r = np.random.default_rng(seed)
-    out = np.empty(b)
-    for i in range(b):
-        idx = np.concatenate([by[j] for j in r.integers(0, len(by), len(by))])
-        out[i] = net[idx].mean()
+    # Same statistic as resampling clusters and taking the mean of the pooled trades, but
+    # via each cluster's (sum, count): with ~2,600 session dates in the ten-year run the
+    # per-replicate concatenate was the slowest thing in the study. The RNG is drawn in the
+    # same order, so the picks -- and the numbers -- are the ones the loop produced.
+    sums = np.array([net[ix].sum() for ix in by])
+    cnts = np.array([len(ix) for ix in by], dtype=float)
+    pick = r.integers(0, len(by), (b, len(by)))
+    out = sums[pick].sum(axis=1) / cnts[pick].sum(axis=1)
     return float(net.mean()), float(np.percentile(out, 2.5)), float(np.percentile(out, 97.5)), out
 
 

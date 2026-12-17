@@ -390,6 +390,13 @@ export function diaryCards(board, today) {
   const queue = cards.filter(c => c?.column === 'brief' || c?.column === 'running').slice(0, 5);
   return { recent: recent.slice(0, 8), queue, from };
 }
+/** "8 pieces of work moved on the research board this week, including: <title> (null); ..." within 600 characters: whole titles only. */
+export function diaryDesc(recent) {
+  const n = recent.length, names = recent.map(({ c }) => `${clip(c.title, 130)}${c.verdict ? ` (${String(c.verdict).toLowerCase()})` : ''}`);
+  const say = k => `${n} piece${n === 1 ? '' : 's'} of work moved on the research board this week${k < n ? ', including' : ''}: ${names.slice(0, k).join('; ')}. Then what is next.`;
+  let k = n; while (k > 1 && say(k).length > 590) k--;
+  return say(k);
+}
 export function diaryPack({ board, today, nowMs }) {
   const p = packer(), { recent, queue, from } = diaryCards(board, today), src = 'analysis/output/research-board/board.json';
   if (!recent.length) return null;
@@ -404,7 +411,7 @@ export function diaryPack({ board, today, nowMs }) {
   for (const [i, c] of queue.entries()) p.push('next', `queue-${i}`, `In the queue: ${clip(c.title, 160)}, ${COL_SAY[c.column] ?? c.column}.`, src);
   return finish('diary', nowMs, p, {
     topic: { id: today, title: `the week to ${isoDayWords(today)}` }, episodeTitle: `Research diary: the week to ${isoDayWords(today)}`,
-    desc: 'The private research diary: what moved on the research board this week, the verdicts, and what is next.',
+    desc: diaryDesc(recent),
     brief: [
       'SHOW: Research diary, PRIVATE: for the owner only. The week on the research board, as three colleagues catching up: what was tested, what came back, and what is next. Tom reports the work; Graham asks whether each verdict is honest (in-sample or not, costs, the benchmark, the sample); Sophie keeps it plain and asks "so what does that change?".',
       'Say every NULL as plainly as every pass, with no softening and no overselling of the next idea. Keep each verdict word (VALIDATED, NULL, UNDERPOWERED, CONTEXT) as given.',

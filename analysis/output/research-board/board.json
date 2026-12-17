@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -70,6 +70,85 @@
   }
  ],
  "cards": [
+  {
+   "id": "ema9-vwap-20bar",
+   "programme": "Retail playbooks",
+   "column": "done",
+   "title": "The 20-bar direction cell: the one part of the EMA9 x VWAP cross that survived a decade",
+   "theory": "Owner 16 Dec, \"test the 20-bar direction cell with a proper prereg\". The ten-year null decomposed into parts and exactly one survived: take the direction of the cross and hold it 20 bars (60 minutes), +0.703 bp gross [+0.184, +1.222] on NQ/SPX500/DOW/RUT. It chose its horizon from the window it was measured on, so it cannot confirm itself",
+   "why": "A decomposition candidate is listed as an input to later preregs, never as a result. Either it replicates on markets it was never found on, or it comes off the list - and leaving it on the list is how a null quietly becomes a belief",
+   "objective": "Q1: pooled gross bp per cross above zero on DE30 + UK100, with the CI above it, beating shuffled bars, a shifted VWAP anchor and slot-demeaning, in both halves, on both instruments and a majority of years. Q2: the same after each market's own costs. Holm over the two",
+   "steps": [
+    "prereg registered and pushed before any outcome (a648a246d), with Q2 registered in advance as expected to fail",
+    "engine given a session table so each market trades its own cash session; regression-checked against the banked US run",
+    "run: DE30 2,770 + UK100 2,731 sessions, 18,401 crosses, 500 placebo draws each for three controls",
+    "a new control (C7) that strips each time-of-day slot's own drift"
+   ],
+   "outcome": "UNDERPOWERED on Q1, powered NULL on Q2 (17 Dec). Gross +0.075 bp [-0.242, +0.392] on 18,401 crosses over 2,791 session dates (2016-01-04 to 2026-12-11, real volume VWAP, honest fills). The CI contains the bar of zero, so the word is UNDERPOWERED - but it excludes the +0.703 it set out to confirm, and the +0.437 volatility-scaled equivalent, from a design whose MDE was 0.654. Net -0.872 [-1.190, -0.556], gate 0 of 9. Perfect foresight on the same entries earns +17.0 bp, so there is movement in that hour and the rule's direction takes 0.075 of it. Twice now, on eight markets, the true VWAP anchor has done no better than a randomly shifted one (35th percentile here, 4.4th on the US indices). The candidate is spent and the family is closed",
+   "next": "Nothing. The candidate is spent and the family is closed on all six index markets. A tilt below about +0.39 bp gross is not excluded, cannot be excluded by index M1 we hold, and is less than half the cost of taking it",
+   "links": [
+    "forge/EMA9_VWAP_20BAR_PREREG.md",
+    "analysis/output/ema9-vwap-20bar/RESULTS.md",
+    "plans/MISC_STUDIES.md",
+    "ema9-vwap-backtest.html"
+   ],
+   "from": "ema9-vwap-cross-3m-oot",
+   "verdict": "UNDERPOWERED (Q1 gross); NULL, powered (Q2 net)",
+   "log": [
+    [
+     "2026-12-16",
+     "prereg + register row pushed before any outcome; control sample first (SD 18.8 bp, MDE ~0.66), Q2 registered as expected to fail"
+    ],
+    [
+     "2026-12-17",
+     "run finished, QA clean, banked underpowered on Q1 with the powered Q2 null stated beside it; the -oot entry now says the candidate is spent"
+    ],
+    [
+     "2026-12-17",
+     "trade book on the site: ema9-vwap-backtest.html, both arms on six markets as a portfolio, standard stats and CSV exports"
+    ]
+   ]
+  },
+  {
+   "id": "ema9-vwap-cross-3m",
+   "programme": "Retail playbooks",
+   "column": "done",
+   "title": "The 3-minute EMA9 x session-VWAP cross (YouTube/Vela clip, \"$255,000 in October\")",
+   "theory": "Owner 16 Dec, pasted clip: on 3-minute RTH bars, buy calls when the 9-EMA of the close crosses above the session VWAP of OHLC4 and puts when it crosses below, exit when a candle breaches the EMA9. Then: \"run it on the ten years with real volume\"",
+   "why": "A claim with a dollar figure and a named recipe, which is exactly the kind of thing that can be settled rather than argued about",
+   "objective": "Pooled net bp per trade above zero with the CI above it, beating a shuffled-bar null, a shifted VWAP anchor, both halves, 3 of 4 instruments, 1.5x cost, and a majority of years",
+   "steps": [
+    "prereg, 95 sessions of cloud M1 (no volume column)",
+    "run 1: gate 0/6, UNDERPOWERED, every edge >= +0.58 bp/trade excluded",
+    "prereg 2, ten-year index M1 with the real volume VWAP, out of time",
+    "run 2 on the laptop: gate 0/7, NULL and powered",
+    "decomposition of the null on the long sample"
+   ],
+   "outcome": "NULL and powered (16 Dec): -0.646 bp/trade net [-1.023, -0.253] on 25,732 trades over 2,623 session dates (2016-01-04 to 2026-07-24, NQ/SPX500/DOW/RUT, real volume VWAP). Gross is +0.034 bp/trade, a breakeven cost of one twentieth of the real spread, so there is no edge for costs to eat. MDE 0.528 bp sits below the 0.68 bp round trip. 0 of 4 instruments and 1 of 11 years positive; 60th percentile of the shuffled-bar null. Real volume made it slightly worse than the first run's TWAP proxy. The clip's literal wick exit is the worst arm (-2.255). One part survives length: the direction call 20 bars after the cross, +0.703 bp GROSS [+0.184, +1.222], above all 20 shuffled passes - which is +0.023 bp NET, breakeven, and a decomposition cell, not a pass",
+   "next": "Family closed. The 20-bar direction tilt only reopens under its own prereg with a pass bar above zero net - not a swept stop, target or chop filter",
+   "links": [
+    "forge/EMA9_VWAP_CROSS_3M_OOT_PREREG.md",
+    "analysis/output/ema9-vwap-cross-3m-oot/RESULTS.md",
+    "plans/MISC_STUDIES.md",
+    "ema9-vwap-backtest.html"
+   ],
+   "from": "",
+   "verdict": "NULL (powered); first run UNDERPOWERED",
+   "log": [
+    [
+     "2026-12-16",
+     "clip pasted, prereg 1, run 1 underpowered on 95 sessions without volume"
+    ],
+    [
+     "2026-12-16",
+     "owner: run it on the ten years with real volume; prereg 2, laptop run, NULL and powered; decomposed"
+    ],
+    [
+     "2026-12-17",
+     "trade book on the site: ema9-vwap-backtest.html, both arms on six markets as a portfolio, standard stats and CSV exports"
+    ]
+   ]
+  },
   {
    "id": "vts-one-read-cog-vs-ours",
    "programme": "Vol term structure",

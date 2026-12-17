@@ -839,7 +839,7 @@ tabGroups(); addEventListener('deskaccess', tabGroups); setTimeout(tabGroups, 80
 try { let q = 0; new MutationObserver(() => { clearTimeout(q); q = setTimeout(tabGroups, 120); }).observe(document.head, { childList: true, subtree: true, characterData: true }); } catch { /* old browser: the timers above cover it */ }
 try { const t = localStorage.getItem('deskTerminalTab'); if (t) document.querySelector(`#tabs [data-t="${t}"]`)?.click(); } catch { /* ignore */ }
 if (/^#macro/.test(location.hash)) document.querySelector('#tabs [data-t="macro"]')?.click();   // a shared #macro/rates link lands on that section
-if (/^#media/.test(location.hash)) document.querySelector('#tabs [data-t="media"]')?.click();   // the Command Hub shortcut (desk-terminal.html#media) lands on the Media tab
+if (/^#media/.test(location.hash) || /[?&]ep=/.test(location.search)) document.querySelector('#tabs [data-t="media"]')?.click();   // the Command Hub shortcut (desk-terminal.html#media) lands on the Media tab
 
 // ── modal ──
 function openModal(html) { const m = $('modal'); m.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; m.querySelectorAll('[data-aa]').forEach(b => globalThis.mountAnalyse?.(b)); m.querySelector('.x')?.focus(); globalThis.liveLayer?.patch(); m.querySelector('.x')?.addEventListener('click', closeModal); }
