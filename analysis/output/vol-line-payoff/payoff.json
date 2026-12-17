@@ -1,0 +1,1299 @@
+{
+ "built": "2026-12-17T23:26:25.106Z",
+ "seed": 20261217,
+ "win_min": 240,
+ "bar_min": 5,
+ "note": "R at vol-line touches: entry at the line in the arrow direction, the arrow target as TP and the other as SL, unresolved marked to the 4-hour close. Net uses js/perLineStrategy.js PAIR_COST_PCT, in and out, over the risk. Every book config has a coin-flip placebo twin on the same entries: read real minus placebo.",
+ "cost_pct": {
+  "GOLD": 0.02,
+  "EURUSD": 0.008,
+  "GBPUSD": 0.01,
+  "NQ": 0.008
+ },
+ "markets": {
+  "GOLD": {
+   "events": 42968,
+   "priced": 42968,
+   "race_agrees_with_stored_pct": 98.9,
+   "all": {
+    "n": 42968,
+    "R": -0.001,
+    "Rnet": -0.079,
+    "ci": [
+     -0.016,
+     0.014
+    ]
+   },
+   "by_band": [
+    {
+     "from": 0,
+     "to": 0.3,
+     "n": 24964,
+     "R": -0.006,
+     "Rnet": -0.083,
+     "ci": [
+      -0.022,
+      0.011
+     ]
+    },
+    {
+     "from": 0.3,
+     "to": 0.4,
+     "n": 9654,
+     "R": 0.002,
+     "Rnet": -0.078,
+     "ci": [
+      -0.026,
+      0.029
+     ]
+    },
+    {
+     "from": 0.4,
+     "to": 0.5,
+     "n": 6263,
+     "R": 0.006,
+     "Rnet": -0.071,
+     "ci": [
+      -0.028,
+      0.041
+     ]
+    },
+    {
+     "from": 0.5,
+     "to": 0.6,
+     "n": 1911,
+     "R": 0.007,
+     "Rnet": -0.068,
+     "ci": [
+      -0.066,
+      0.077
+     ]
+    },
+    {
+     "from": 0.6,
+     "to": 1,
+     "n": 176,
+     "R": 0.16,
+     "Rnet": 0.102,
+     "ci": [
+      -0.058,
+      0.328
+     ]
+    }
+   ],
+   "by_line": {
+    "open": {
+     "n": 16627,
+     "R": -0.003,
+     "Rnet": -0.08,
+     "ci": [
+      -0.02,
+      0.014
+     ]
+    },
+    "C+50": {
+     "n": 5582,
+     "R": 0.017,
+     "Rnet": -0.062,
+     "ci": [
+      -0.024,
+      0.056
+     ]
+    },
+    "C+75": {
+     "n": 2557,
+     "R": -0.021,
+     "Rnet": -0.098,
+     "ci": [
+      -0.074,
+      0.033
+     ]
+    },
+    "C-50": {
+     "n": 5100,
+     "R": 0.008,
+     "Rnet": -0.067,
+     "ci": [
+      -0.034,
+      0.051
+     ]
+    },
+    "PH50": {
+     "n": 2685,
+     "R": -0.051,
+     "Rnet": -0.136,
+     "ci": [
+      -0.1,
+      -0.001
+     ]
+    },
+    "PL50": {
+     "n": 2721,
+     "R": 0.071,
+     "Rnet": -0.002,
+     "ci": [
+      -0.017,
+      0.19
+     ]
+    },
+    "C-75": {
+     "n": 2565,
+     "R": -0.054,
+     "Rnet": -0.134,
+     "ci": [
+      -0.112,
+      0.007
+     ]
+    },
+    "C+90": {
+     "n": 815,
+     "R": 0.004,
+     "Rnet": -0.069,
+     "ci": [
+      -0.087,
+      0.09
+     ]
+    },
+    "PH75": {
+     "n": 1067,
+     "R": -0.064,
+     "Rnet": -0.15,
+     "ci": [
+      -0.144,
+      0.011
+     ]
+    },
+    "C-90": {
+     "n": 1162,
+     "R": -0.03,
+     "Rnet": -0.105,
+     "ci": [
+      -0.136,
+      0.076
+     ]
+    },
+    "PL75": {
+     "n": 1224,
+     "R": 0.017,
+     "Rnet": -0.062,
+     "ci": [
+      -0.058,
+      0.096
+     ]
+    },
+    "PL90": {
+     "n": 511,
+     "R": 0.114,
+     "Rnet": 0.048,
+     "ci": [
+      -0.094,
+      0.299
+     ]
+    },
+    "PH90": {
+     "n": 352,
+     "R": 0.058,
+     "Rnet": -0.02,
+     "ci": [
+      -0.085,
+      0.192
+     ]
+    }
+   },
+   "by_touch": {
+    "1": {
+     "n": 11039,
+     "R": 0.008,
+     "Rnet": -0.071,
+     "ci": [
+      -0.017,
+      0.04
+     ]
+    },
+    "2": {
+     "n": 9544,
+     "R": 0,
+     "Rnet": -0.078,
+     "ci": [
+      -0.019,
+      0.019
+     ]
+    },
+    "3": {
+     "n": 7312,
+     "R": -0.018,
+     "Rnet": -0.096,
+     "ci": [
+      -0.037,
+      0.002
+     ]
+    },
+    "4": {
+     "n": 15073,
+     "R": -0.001,
+     "Rnet": -0.076,
+     "ci": [
+      -0.025,
+      0.02
+     ]
+    }
+   },
+   "book": [
+    {
+     "id": "every",
+     "label": "Every touch, run to its own finish",
+     "oneAtATime": false,
+     "onDisagree": "ignore",
+     "minConf": 0,
+     "trades": 42968,
+     "closed_early": 0,
+     "days": 3134,
+     "R_net": -0.088,
+     "placebo_R_net": -0.06,
+     "real_minus_placebo": -0.028
+    },
+    {
+     "id": "one",
+     "label": "One trade at a time",
+     "oneAtATime": true,
+     "onDisagree": "ignore",
+     "minConf": 0,
+     "trades": 13816,
+     "closed_early": 0,
+     "days": 3134,
+     "R_net": -0.073,
+     "placebo_R_net": -0.062,
+     "real_minus_placebo": -0.011
+    },
+    {
+     "id": "one_close",
+     "label": "One at a time, close if a touch disagrees",
+     "oneAtATime": true,
+     "onDisagree": "close",
+     "minConf": 0,
+     "trades": 24563,
+     "closed_early": 6922,
+     "days": 3134,
+     "R_net": -0.09,
+     "placebo_R_net": -0.067,
+     "real_minus_placebo": -0.023
+    },
+    {
+     "id": "one_reverse",
+     "label": "One at a time, reverse if a touch disagrees",
+     "oneAtATime": true,
+     "onDisagree": "reverse",
+     "minConf": 0,
+     "trades": 31139,
+     "closed_early": 9308,
+     "days": 3134,
+     "R_net": -0.09,
+     "placebo_R_net": -0.078,
+     "real_minus_placebo": -0.012
+    },
+    {
+     "id": "one_close_c40",
+     "label": "One at a time, close on disagree, only >= 40%",
+     "oneAtATime": true,
+     "onDisagree": "close",
+     "minConf": 0.4,
+     "trades": 4644,
+     "closed_early": 770,
+     "days": 1974,
+     "R_net": -0.132,
+     "placebo_R_net": -0.098,
+     "real_minus_placebo": -0.034
+    },
+    {
+     "id": "one_close_c50",
+     "label": "One at a time, close on disagree, only >= 50%",
+     "oneAtATime": true,
+     "onDisagree": "close",
+     "minConf": 0.5,
+     "trades": 1181,
+     "closed_early": 49,
+     "days": 847,
+     "R_net": -0.108,
+     "placebo_R_net": -0.067,
+     "real_minus_placebo": -0.041
+    },
+    {
+     "id": "every_c50",
+     "label": "Every touch, only >= 50%",
+     "oneAtATime": false,
+     "onDisagree": "ignore",
+     "minConf": 0.5,
+     "trades": 2087,
+     "closed_early": 0,
+     "days": 847,
+     "R_net": -0.129,
+     "placebo_R_net": -0.008,
+     "real_minus_placebo": -0.121
+    }
+   ]
+  },
+  "EURUSD": {
+   "events": 41853,
+   "priced": 41853,
+   "race_agrees_with_stored_pct": 99.1,
+   "all": {
+    "n": 41853,
+    "R": 0.005,
+    "Rnet": -0.063,
+    "ci": [
+     -0.01,
+     0.021
+    ]
+   },
+   "by_band": [
+    {
+     "from": 0,
+     "to": 0.3,
+     "n": 23056,
+     "R": -0.003,
+     "Rnet": -0.07,
+     "ci": [
+      -0.017,
+      0.01
+     ]
+    },
+    {
+     "from": 0.3,
+     "to": 0.4,
+     "n": 9696,
+     "R": 0.015,
+     "Rnet": -0.054,
+     "ci": [
+      -0.018,
+      0.056
+     ]
+    },
+    {
+     "from": 0.4,
+     "to": 0.5,
+     "n": 6600,
+     "R": 0.021,
+     "Rnet": -0.053,
+     "ci": [
+      -0.014,
+      0.056
+     ]
+    },
+    {
+     "from": 0.5,
+     "to": 0.6,
+     "n": 2198,
+     "R": 0,
+     "Rnet": -0.071,
+     "ci": [
+      -0.079,
+      0.086
+     ]
+    },
+    {
+     "from": 0.6,
+     "to": 1,
+     "n": 303,
+     "R": 0.062,
+     "Rnet": -0.033,
+     "ci": [
+      -0.196,
+      0.403
+     ]
+    }
+   ],
+   "by_line": {
+    "open": {
+     "n": 17734,
+     "R": 0.008,
+     "Rnet": -0.056,
+     "ci": [
+      -0.009,
+      0.025
+     ]
+    },
+    "C+50": {
+     "n": 4955,
+     "R": -0.008,
+     "Rnet": -0.073,
+     "ci": [
+      -0.056,
+      0.038
+     ]
+    },
+    "C-50": {
+     "n": 5107,
+     "R": 0.008,
+     "Rnet": -0.055,
+     "ci": [
+      -0.035,
+      0.05
+     ]
+    },
+    "C+75": {
+     "n": 2341,
+     "R": -0.003,
+     "Rnet": -0.078,
+     "ci": [
+      -0.071,
+      0.066
+     ]
+    },
+    "PH50": {
+     "n": 2214,
+     "R": 0.063,
+     "Rnet": -0.014,
+     "ci": [
+      -0.052,
+      0.216
+     ]
+    },
+    "PL50": {
+     "n": 2451,
+     "R": -0.01,
+     "Rnet": -0.076,
+     "ci": [
+      -0.061,
+      0.043
+     ]
+    },
+    "C-75": {
+     "n": 2294,
+     "R": 0.008,
+     "Rnet": -0.073,
+     "ci": [
+      -0.054,
+      0.071
+     ]
+    },
+    "C-90": {
+     "n": 995,
+     "R": -0.022,
+     "Rnet": -0.106,
+     "ci": [
+      -0.119,
+      0.071
+     ]
+    },
+    "PL75": {
+     "n": 1027,
+     "R": 0.03,
+     "Rnet": -0.063,
+     "ci": [
+      -0.071,
+      0.135
+     ]
+    },
+    "C+90": {
+     "n": 781,
+     "R": -0.062,
+     "Rnet": -0.137,
+     "ci": [
+      -0.18,
+      0.057
+     ]
+    },
+    "PH75": {
+     "n": 1065,
+     "R": -0.01,
+     "Rnet": -0.1,
+     "ci": [
+      -0.105,
+      0.077
+     ]
+    },
+    "PL90": {
+     "n": 460,
+     "R": -0.037,
+     "Rnet": -0.128,
+     "ci": [
+      -0.212,
+      0.148
+     ]
+    },
+    "PH90": {
+     "n": 429,
+     "R": 0.067,
+     "Rnet": -0.018,
+     "ci": [
+      -0.112,
+      0.228
+     ]
+    }
+   },
+   "by_touch": {
+    "1": {
+     "n": 11191,
+     "R": 0.003,
+     "Rnet": -0.067,
+     "ci": [
+      -0.017,
+      0.026
+     ]
+    },
+    "2": {
+     "n": 9285,
+     "R": -0.005,
+     "Rnet": -0.074,
+     "ci": [
+      -0.024,
+      0.013
+     ]
+    },
+    "3": {
+     "n": 6867,
+     "R": 0.016,
+     "Rnet": -0.054,
+     "ci": [
+      -0.02,
+      0.064
+     ]
+    },
+    "4": {
+     "n": 14510,
+     "R": 0.009,
+     "Rnet": -0.058,
+     "ci": [
+      -0.016,
+      0.033
+     ]
+    }
+   },
+   "book": [
+    {
+     "id": "every",
+     "label": "Every touch, run to its own finish",
+     "oneAtATime": false,
+     "onDisagree": "ignore",
+     "minConf": 0,
+     "trades": 41853,
+     "closed_early": 0,
+     "days": 3152,
+     "R_net": -0.067,
+     "placebo_R_net": -0.06,
+     "real_minus_placebo": -0.007
+    },
+    {
+     "id": "one",
+     "label": "One trade at a time",
+     "oneAtATime": true,
+     "onDisagree": "ignore",
+     "minConf": 0,
+     "trades": 13414,
+     "closed_early": 0,
+     "days": 3152,
+     "R_net": -0.066,
+     "placebo_R_net": -0.066,
+     "real_minus_placebo": 0
+    },
+    {
+     "id": "one_close",
+     "label": "One at a time, close if a touch disagrees",
+     "oneAtATime": true,
+     "onDisagree": "close",
+     "minConf": 0,
+     "trades": 24214,
+     "closed_early": 6935,
+     "days": 3152,
+     "R_net": -0.072,
+     "placebo_R_net": -0.068,
+     "real_minus_placebo": -0.004
+    },
+    {
+     "id": "one_reverse",
+     "label": "One at a time, reverse if a touch disagrees",
+     "oneAtATime": true,
+     "onDisagree": "reverse",
+     "minConf": 0,
+     "trades": 30939,
+     "closed_early": 9415,
+     "days": 3152,
+     "R_net": -0.077,
+     "placebo_R_net": -0.066,
+     "real_minus_placebo": -0.011
+    },
+    {
+     "id": "one_close_c40",
+     "label": "One at a time, close on disagree, only >= 40%",
+     "oneAtATime": true,
+     "onDisagree": "close",
+     "minConf": 0.4,
+     "trades": 4997,
+     "closed_early": 979,
+     "days": 1814,
+     "R_net": -0.127,
+     "placebo_R_net": -0.09,
+     "real_minus_placebo": -0.037
+    },
+    {
+     "id": "one_close_c50",
+     "label": "One at a time, close on disagree, only >= 50%",
+     "oneAtATime": true,
+     "onDisagree": "close",
+     "minConf": 0.5,
+     "trades": 1364,
+     "closed_early": 108,
+     "days": 813,
+     "R_net": -0.072,
+     "placebo_R_net": -0.037,
+     "real_minus_placebo": -0.034
+    },
+    {
+     "id": "every_c50",
+     "label": "Every touch, only >= 50%",
+     "oneAtATime": false,
+     "onDisagree": "ignore",
+     "minConf": 0.5,
+     "trades": 2501,
+     "closed_early": 0,
+     "days": 813,
+     "R_net": -0.082,
+     "placebo_R_net": -0.061,
+     "real_minus_placebo": -0.021
+    }
+   ]
+  },
+  "GBPUSD": {
+   "events": 21569,
+   "priced": 21569,
+   "race_agrees_with_stored_pct": 99.4,
+   "all": {
+    "n": 21569,
+    "R": 0.007,
+    "Rnet": -0.065,
+    "ci": [
+     -0.008,
+     0.021
+    ]
+   },
+   "by_band": [
+    {
+     "from": 0,
+     "to": 0.3,
+     "n": 12657,
+     "R": -0.006,
+     "Rnet": -0.078,
+     "ci": [
+      -0.021,
+      0.009
+     ]
+    },
+    {
+     "from": 0.3,
+     "to": 0.4,
+     "n": 4665,
+     "R": 0.014,
+     "Rnet": -0.057,
+     "ci": [
+      -0.013,
+      0.042
+     ]
+    },
+    {
+     "from": 0.4,
+     "to": 0.5,
+     "n": 3148,
+     "R": 0.029,
+     "Rnet": -0.041,
+     "ci": [
+      -0.009,
+      0.067
+     ]
+    },
+    {
+     "from": 0.5,
+     "to": 0.6,
+     "n": 919,
+     "R": 0.058,
+     "Rnet": -0.014,
+     "ci": [
+      -0.032,
+      0.173
+     ]
+    },
+    {
+     "from": 0.6,
+     "to": 1,
+     "n": 180,
+     "R": 0.062,
+     "Rnet": 0.001,
+     "ci": [
+      -0.085,
+      0.229
+     ]
+    }
+   ],
+   "by_line": {
+    "open": {
+     "n": 9211,
+     "R": 0.012,
+     "Rnet": -0.057,
+     "ci": [
+      -0.007,
+      0.031
+     ]
+    },
+    "C-50": {
+     "n": 2613,
+     "R": 0.001,
+     "Rnet": -0.068,
+     "ci": [
+      -0.041,
+      0.041
+     ]
+    },
+    "PL50": {
+     "n": 1226,
+     "R": -0.015,
+     "Rnet": -0.079,
+     "ci": [
+      -0.076,
+      0.063
+     ]
+    },
+    "C-75": {
+     "n": 1226,
+     "R": 0.014,
+     "Rnet": -0.071,
+     "ci": [
+      -0.062,
+      0.087
+     ]
+    },
+    "PH50": {
+     "n": 1143,
+     "R": -0.013,
+     "Rnet": -0.074,
+     "ci": [
+      -0.075,
+      0.051
+     ]
+    },
+    "PH75": {
+     "n": 527,
+     "R": 0.049,
+     "Rnet": -0.037,
+     "ci": [
+      -0.056,
+      0.147
+     ]
+    },
+    "C+50": {
+     "n": 2561,
+     "R": -0.001,
+     "Rnet": -0.072,
+     "ci": [
+      -0.046,
+      0.048
+     ]
+    },
+    "C+75": {
+     "n": 1187,
+     "R": 0.022,
+     "Rnet": -0.058,
+     "ci": [
+      -0.045,
+      0.091
+     ]
+    },
+    "C-90": {
+     "n": 522,
+     "R": 0.007,
+     "Rnet": -0.076,
+     "ci": [
+      -0.114,
+      0.137
+     ]
+    },
+    "PL75": {
+     "n": 544,
+     "R": 0.043,
+     "Rnet": -0.048,
+     "ci": [
+      -0.07,
+      0.155
+     ]
+    },
+    "PH90": {
+     "n": 167,
+     "R": -0.011,
+     "Rnet": -0.095,
+     "ci": [
+      -0.204,
+      0.192
+     ]
+    },
+    "C+90": {
+     "n": 396,
+     "R": -0.096,
+     "Rnet": -0.177,
+     "ci": [
+      -0.217,
+      0.03
+     ]
+    },
+    "PL90": {
+     "n": 246,
+     "R": 0.057,
+     "Rnet": -0.024,
+     "ci": [
+      -0.137,
+      0.255
+     ]
+    }
+   },
+   "by_touch": {
+    "1": {
+     "n": 5733,
+     "R": 0.013,
+     "Rnet": -0.061,
+     "ci": [
+      -0.007,
+      0.037
+     ]
+    },
+    "2": {
+     "n": 4808,
+     "R": 0.007,
+     "Rnet": -0.065,
+     "ci": [
+      -0.012,
+      0.026
+     ]
+    },
+    "3": {
+     "n": 3567,
+     "R": 0.001,
+     "Rnet": -0.071,
+     "ci": [
+      -0.023,
+      0.022
+     ]
+    },
+    "4": {
+     "n": 7461,
+     "R": 0.005,
+     "Rnet": -0.065,
+     "ci": [
+      -0.02,
+      0.032
+     ]
+    }
+   },
+   "book": [
+    {
+     "id": "every",
+     "label": "Every touch, run to its own finish",
+     "oneAtATime": false,
+     "onDisagree": "ignore",
+     "minConf": 0,
+     "trades": 21569,
+     "closed_early": 0,
+     "days": 1599,
+     "R_net": -0.077,
+     "placebo_R_net": -0.07,
+     "real_minus_placebo": -0.007
+    },
+    {
+     "id": "one",
+     "label": "One trade at a time",
+     "oneAtATime": true,
+     "onDisagree": "ignore",
+     "minConf": 0,
+     "trades": 6803,
+     "closed_early": 0,
+     "days": 1599,
+     "R_net": -0.065,
+     "placebo_R_net": -0.066,
+     "real_minus_placebo": 0.001
+    },
+    {
+     "id": "one_close",
+     "label": "One at a time, close if a touch disagrees",
+     "oneAtATime": true,
+     "onDisagree": "close",
+     "minConf": 0,
+     "trades": 11992,
+     "closed_early": 3358,
+     "days": 1599,
+     "R_net": -0.079,
+     "placebo_R_net": -0.065,
+     "real_minus_placebo": -0.014
+    },
+    {
+     "id": "one_reverse",
+     "label": "One at a time, reverse if a touch disagrees",
+     "oneAtATime": true,
+     "onDisagree": "reverse",
+     "minConf": 0,
+     "trades": 15268,
+     "closed_early": 4568,
+     "days": 1599,
+     "R_net": -0.082,
+     "placebo_R_net": -0.071,
+     "real_minus_placebo": -0.011
+    },
+    {
+     "id": "one_close_c40",
+     "label": "One at a time, close on disagree, only >= 40%",
+     "oneAtATime": true,
+     "onDisagree": "close",
+     "minConf": 0.4,
+     "trades": 2354,
+     "closed_early": 423,
+     "days": 904,
+     "R_net": -0.115,
+     "placebo_R_net": -0.117,
+     "real_minus_placebo": 0.002
+    },
+    {
+     "id": "one_close_c50",
+     "label": "One at a time, close on disagree, only >= 50%",
+     "oneAtATime": true,
+     "onDisagree": "close",
+     "minConf": 0.5,
+     "trades": 626,
+     "closed_early": 45,
+     "days": 383,
+     "R_net": -0.024,
+     "placebo_R_net": -0.044,
+     "real_minus_placebo": 0.019
+    },
+    {
+     "id": "every_c50",
+     "label": "Every touch, only >= 50%",
+     "oneAtATime": false,
+     "onDisagree": "ignore",
+     "minConf": 0.5,
+     "trades": 1099,
+     "closed_early": 0,
+     "days": 383,
+     "R_net": -0.049,
+     "placebo_R_net": -0.047,
+     "real_minus_placebo": -0.002
+    }
+   ]
+  },
+  "NQ": {
+   "events": 40217,
+   "priced": 40217,
+   "race_agrees_with_stored_pct": 97.9,
+   "all": {
+    "n": 40217,
+    "R": -0.013,
+    "Rnet": -0.038,
+    "ci": [
+     -0.037,
+     0.02
+    ]
+   },
+   "by_band": [
+    {
+     "from": 0,
+     "to": 0.3,
+     "n": 16975,
+     "R": -0.024,
+     "Rnet": -0.047,
+     "ci": [
+      -0.04,
+      -0.007
+     ]
+    },
+    {
+     "from": 0.3,
+     "to": 0.4,
+     "n": 10690,
+     "R": -0.031,
+     "Rnet": -0.055,
+     "ci": [
+      -0.063,
+      0.002
+     ]
+    },
+    {
+     "from": 0.4,
+     "to": 0.5,
+     "n": 8288,
+     "R": -0.027,
+     "Rnet": -0.053,
+     "ci": [
+      -0.063,
+      0.009
+     ]
+    },
+    {
+     "from": 0.5,
+     "to": 0.6,
+     "n": 3518,
+     "R": 0.131,
+     "Rnet": 0.092,
+     "ci": [
+      -0.038,
+      0.404
+     ]
+    },
+    {
+     "from": 0.6,
+     "to": 1,
+     "n": 746,
+     "R": -0.021,
+     "Rnet": -0.043,
+     "ci": [
+      -0.159,
+      0.111
+     ]
+    }
+   ],
+   "by_line": {
+    "C+50": {
+     "n": 4175,
+     "R": -0.013,
+     "Rnet": -0.036,
+     "ci": [
+      -0.056,
+      0.032
+     ]
+    },
+    "C-50": {
+     "n": 5449,
+     "R": -0.032,
+     "Rnet": -0.057,
+     "ci": [
+      -0.083,
+      0.017
+     ]
+    },
+    "C-75": {
+     "n": 2515,
+     "R": -0.016,
+     "Rnet": -0.04,
+     "ci": [
+      -0.08,
+      0.047
+     ]
+    },
+    "PL50": {
+     "n": 2664,
+     "R": 0.192,
+     "Rnet": 0.149,
+     "ci": [
+      -0.035,
+      0.585
+     ]
+    },
+    "PL75": {
+     "n": 1410,
+     "R": -0.07,
+     "Rnet": -0.102,
+     "ci": [
+      -0.18,
+      0.032
+     ]
+    },
+    "C-90": {
+     "n": 922,
+     "R": -0.107,
+     "Rnet": -0.13,
+     "ci": [
+      -0.242,
+      0.018
+     ]
+    },
+    "open": {
+     "n": 17926,
+     "R": -0.021,
+     "Rnet": -0.043,
+     "ci": [
+      -0.043,
+      0.001
+     ]
+    },
+    "C+75": {
+     "n": 1627,
+     "R": -0.047,
+     "Rnet": -0.077,
+     "ci": [
+      -0.135,
+      0.04
+     ]
+    },
+    "PH50": {
+     "n": 1712,
+     "R": -0.034,
+     "Rnet": -0.066,
+     "ci": [
+      -0.108,
+      0.045
+     ]
+    },
+    "C+90": {
+     "n": 507,
+     "R": -0.038,
+     "Rnet": -0.066,
+     "ci": [
+      -0.191,
+      0.103
+     ]
+    },
+    "PH75": {
+     "n": 628,
+     "R": -0.018,
+     "Rnet": -0.045,
+     "ci": [
+      -0.185,
+      0.165
+     ]
+    },
+    "PH90": {
+     "n": 194,
+     "R": -0.136,
+     "Rnet": -0.158,
+     "ci": [
+      -0.395,
+      0.112
+     ]
+    },
+    "PL90": {
+     "n": 488,
+     "R": 0.034,
+     "Rnet": 0.003,
+     "ci": [
+      -0.166,
+      0.218
+     ]
+    }
+   },
+   "by_touch": {
+    "1": {
+     "n": 10950,
+     "R": -0.014,
+     "Rnet": -0.041,
+     "ci": [
+      -0.031,
+      0.004
+     ]
+    },
+    "2": {
+     "n": 8706,
+     "R": 0.05,
+     "Rnet": 0.023,
+     "ci": [
+      -0.018,
+      0.165
+     ]
+    },
+    "3": {
+     "n": 6485,
+     "R": -0.005,
+     "Rnet": -0.029,
+     "ci": [
+      -0.031,
+      0.021
+     ]
+    },
+    "4": {
+     "n": 14076,
+     "R": -0.054,
+     "Rnet": -0.078,
+     "ci": [
+      -0.084,
+      -0.023
+     ]
+    }
+   },
+   "book": [
+    {
+     "id": "every",
+     "label": "Every touch, run to its own finish",
+     "oneAtATime": false,
+     "onDisagree": "ignore",
+     "minConf": 0,
+     "trades": 40217,
+     "closed_early": 0,
+     "days": 3123,
+     "R_net": -0.05,
+     "placebo_R_net": -0.005,
+     "real_minus_placebo": -0.045
+    },
+    {
+     "id": "one",
+     "label": "One trade at a time",
+     "oneAtATime": true,
+     "onDisagree": "ignore",
+     "minConf": 0,
+     "trades": 12660,
+     "closed_early": 0,
+     "days": 3123,
+     "R_net": -0.036,
+     "placebo_R_net": -0.01,
+     "real_minus_placebo": -0.026
+    },
+    {
+     "id": "one_close",
+     "label": "One at a time, close if a touch disagrees",
+     "oneAtATime": true,
+     "onDisagree": "close",
+     "minConf": 0,
+     "trades": 21981,
+     "closed_early": 5899,
+     "days": 3123,
+     "R_net": -0.047,
+     "placebo_R_net": -0.018,
+     "real_minus_placebo": -0.029
+    },
+    {
+     "id": "one_reverse",
+     "label": "One at a time, reverse if a touch disagrees",
+     "oneAtATime": true,
+     "onDisagree": "reverse",
+     "minConf": 0,
+     "trades": 27586,
+     "closed_early": 7920,
+     "days": 3123,
+     "R_net": -0.042,
+     "placebo_R_net": -0.026,
+     "real_minus_placebo": -0.015
+    },
+    {
+     "id": "one_close_c40",
+     "label": "One at a time, close on disagree, only >= 40%",
+     "oneAtATime": true,
+     "onDisagree": "close",
+     "minConf": 0.4,
+     "trades": 6619,
+     "closed_early": 1297,
+     "days": 2174,
+     "R_net": -0.132,
+     "placebo_R_net": -0.047,
+     "real_minus_placebo": -0.085
+    },
+    {
+     "id": "one_close_c50",
+     "label": "One at a time, close on disagree, only >= 50%",
+     "oneAtATime": true,
+     "onDisagree": "close",
+     "minConf": 0.5,
+     "trades": 2198,
+     "closed_early": 256,
+     "days": 1071,
+     "R_net": -0.024,
+     "placebo_R_net": -0.04,
+     "real_minus_placebo": 0.016
+    },
+    {
+     "id": "every_c50",
+     "label": "Every touch, only >= 50%",
+     "oneAtATime": false,
+     "onDisagree": "ignore",
+     "minConf": 0.5,
+     "trades": 4264,
+     "closed_early": 0,
+     "days": 1071,
+     "R_net": -0.048,
+     "placebo_R_net": 0.037,
+     "real_minus_placebo": -0.085
+    }
+   ]
+  }
+ }
+}

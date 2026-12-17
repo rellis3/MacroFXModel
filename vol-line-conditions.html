@@ -94,6 +94,39 @@
   </div>
 
   <div class="card">
+    <h2>5 &middot; Payoff: what a touch is actually worth in R</h2>
+    <div class="key">
+      <div class="p" style="margin:0"><b>This is the hit rate's missing half.</b> The two targets sit at different distances, so a
+      hit rate cannot be read as a trade. Here each touch is priced: in at the line in the arrow's direction, the arrow's own target as
+      the take-profit, the other target as the stop, and whatever is unresolved after 4 hours marked to the close.
+      <b>R</b> = reward &divide; risk on a win, &minus;1 on a loss. <b>Net</b> charges the repo's own per-pair spread, in and out,
+      over the risk &mdash; so a tight stop pays proportionally more, which is the whole problem.</div>
+    </div>
+    <div id="band" class="tw"><div class="note">Loading&hellip;</div></div>
+    <div class="note" id="bandNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>6 &middot; Payoff by line, and by touch number</h2>
+    <div id="payLine" class="tw"></div>
+    <div id="payTouch" class="tw" style="margin-top:12px"></div>
+    <div class="note" id="payNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>7 &middot; The book: one trade at a time, and what to do when a later touch disagrees</h2>
+    <div class="key">
+      <div class="p" style="margin:0"><b>Every config is run twice.</b> Once for real, and once with the arrow replaced by a coin
+      flip on exactly the same entries, timing and management. <b>Read "real &minus; placebo", not the raw R.</b> Management reshapes a
+      distribution; it only moves the mean if the entries carry something, so a config that beats its own coin flip is the only kind
+      that has done anything.</div>
+    </div>
+    <div class="bar" id="cfgBar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"></div>
+    <div id="bookTbl" class="tw"></div>
+    <div class="note" id="bookNote"></div>
+  </div>
+
+  <div class="card">
     <h2>What it all says</h2>
     <div class="p"><b>A high % does mean something &mdash; but not what it looks like.</b> As the odds rise, the share of touches that end
       <i>neither</i> falls hard (about 65% down to about 38%). So the number is telling you <b>how likely the touch is to resolve at all</b>
@@ -102,16 +135,28 @@
       point of the arrow. The rise in the hit rate is the engine saying "a breakout is likely here", and you get that for nothing.</div>
     <div class="p"><b>The touch count changes almost nothing.</b> First, second, third, fourth-and-later touches all sit within a couple of
       points of each other, and the arrow never pulls clear of the dumb rule on any of them.</div>
-    <div class="p"><b>Hit rate is not payoff.</b> The two targets are at different distances &mdash; the through target is often the nearer
-      one &mdash; so a situation that resolves "through" 40% of the time can still lose money. Nothing on this page is an entry rule, and the
-      desk has tested entries at these touches directly: on 137,524 touches across 34 instruments every version lost once the real spread was
-      paid. <span class="chip c-null">direction: NULL</span> <span class="note">book &sect;44, 0 of 4 markets</span></div>
+    <div class="p"><b>Hit rate is not payoff, and now you can see it.</b> Sections 5 to 7 price every touch. Across all of them
+      gross R sits within a hair of zero on all four markets (&minus;0.013 to +0.007), and the spread is worth 0.025 to 0.08R a touch
+      &mdash; bigger than any band's gross edge. <b>The eye-catching bands are thin and do not agree across markets</b>: gold's best is
+      60&ndash;100% on 176 touches, NQ's best is 50&ndash;60% while its 60&ndash;100% band is negative. That is what noise looks like.</div>
+    <div class="p"><b>Filtering to a higher % makes it worse, not better.</b> "Every touch, only &ge;50%" loses more than its own coin
+      flip on all four markets. The intuition that a confident reading is a better entry is the one thing the payoff view contradicts
+      outright.</div>
+    <div class="p"><b>One trade at a time, closing or reversing when a later touch disagrees: none of it helps.</b> Every config loses
+      net, and almost all of them lose more than the same management run on a coin flip. That is the expected answer &mdash; management
+      reshapes a distribution and only moves the mean if the entries carry something &mdash; but it is now measured here rather than
+      asserted. <span class="chip c-null">direction: NULL</span> <span class="note">book &sect;44, 0 of 4 markets; and
+      vol-line-touch-layers, 137,524 touches, every version negative after spread</span></div>
+    <div class="note">Sections 5 to 7 are <b>exploratory, not pre-registered</b>: they describe outcomes already banked elsewhere in
+      payoff terms. No cell here is a result, and a cell that looks good is at most a candidate for its own test.</div>
   </div>
 
 </div>
 
 <script>
 const R = 'analysis/output/vol-term-structure-surface/';
+const P = 'analysis/output/vol-line-payoff/';
+let PAY = null, CFG = 'one_close';
 const MARKETS = ['GOLD','EURUSD','NQ','GBPUSD'];
 const $ = id => document.getElementById(id);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -190,10 +235,73 @@ function render(){
   // the chance baseline, because slicing invites picking the best cell (the repo's own rule on disaggregation)
   const cells = H.length + T.length + FAM.length + 2;
   const pos = [...H, ...T, ...FAM].filter(r => r.diff > NOISE).length;
+  renderPayoff();
   $('hourNote').innerHTML = `Hours are London, and a thin hour swings a long way on its own.
     <b>Count the cells before believing one.</b> This page shows ${cells} slices of ${MK}; at a one-in-six chance each, about
     ${(cells / 6).toFixed(0)} would clear +${NOISE.toFixed(1)} by luck alone. ${pos} actually do${pos === 1 ? 'es' : ''}.
     A cell that looks good here is a candidate for its own test, never a result &mdash; and &sect;44 ran that test: 0 of 4 markets.`;
+}
+
+/** A cell is only evidence if its 95% range sits clear of zero; otherwise it is a number, not a finding. */
+const clear = c => Array.isArray(c) && (c[0] > 0 || c[1] < 0);
+const ciTxt = c => Array.isArray(c) ? `<span class="${clear(c) ? (c[0] > 0 ? 'up' : 'dn') : 'mut'}">[${c[0].toFixed(3)}, ${c[1].toFixed(3)}]</span>` : '<span class="mut">–</span>';
+const rTxt = v => fin(v) ? `<b class="${v > 0 ? 'up' : v < 0 ? 'dn' : 'mut'}">${v >= 0 ? '+' : '\u2212'}${Math.abs(v).toFixed(3)}</b>` : '–';
+
+function payRows(rows, label){
+  return `<table><thead><tr><th>${label}</th><th>touches</th><th>gross R</th><th>net R (after spread)</th><th>95% range (gross)</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><b>${r.k}</b></td><td>${(r.n || 0).toLocaleString()}</td><td>${rTxt(r.R)}</td><td>${rTxt(r.Rnet)}</td><td>${ciTxt(r.ci)}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+function renderPayoff(){
+  const m = PAY?.markets?.[MK];
+  if (!m) { $('band').innerHTML = '<div class="note">Payoff table not loaded.</div>'; return; }
+
+  // by confidence band - the direct answer to "which % is best to enter"
+  const B = m.by_band.map(b => ({ k: `${Math.round(b.from * 100)}\u2013${Math.round(b.to * 100)}%`, ...b }));
+  $('band').innerHTML = payRows(B, 'The % the engine showed');
+  const best = B.filter(b => b.n > 0).sort((a, b) => b.R - a.R)[0];
+  const anyClear = B.filter(b => clear(b.ci));
+  $('bandNote').innerHTML = `<b>${MK}:</b> all touches together are ${rTxt(m.all.R)} gross and ${rTxt(m.all.Rnet)} net,
+    range ${ciTxt(m.all.ci)}. The best band is <b>${best.k}</b> at ${rTxt(best.R)} gross on ${best.n.toLocaleString()} touches
+    &mdash; but its range is ${ciTxt(best.ci)}.
+    ${anyClear.length ? `${anyClear.length} band${anyClear.length === 1 ? ' has a range' : 's have ranges'} clear of zero: ${anyClear.map(b => b.k + ' ' + (b.ci[0] > 0 ? 'positive' : 'negative')).join(', ')}.`
+      : '<b>No band has a range clear of zero, in either direction.</b>'}
+    Spread costs about ${(Math.abs(m.all.Rnet - m.all.R)).toFixed(3)}R a touch here, which is larger than any band's gross edge.
+    ${(() => { // how tight would the spread have to be before any of this broke even?
+      const c = PAY.cost_pct[MK], drag = m.all.R - m.all.Rnet, inv = drag / (2 * c), be = m.all.R / (2 * inv);
+      return be > 0 ? `<b>Break-even spread:</b> ${be.toFixed(5)}% against the ${c}% you actually pay &mdash;
+        the spread would have to be about <b>${(c / be).toFixed(0)}&times; tighter</b> before this broke even.`
+        : `<b>Break-even spread: there isn't one.</b> Gross R is already negative here, so no spread, however tight, makes it pay.`; })()}`;
+
+  // by line and by touch
+  const L = Object.entries(m.by_line).map(([k, v]) => ({ k, ...v })).sort((a, b) => b.R - a.R);
+  $('payLine').innerHTML = payRows(L, 'Line');
+  const T = Object.entries(m.by_touch).map(([k, v]) => ({ k: k === '4' ? '4th or later' : k + (k === '1' ? 'st' : k === '2' ? 'nd' : 'rd') + ' touch', ...v }));
+  $('payTouch').innerHTML = payRows(T, 'Touch of this line today');
+  const lineClear = L.filter(r => clear(r.ci)), cells = L.length + T.length + B.length;
+  $('payNote').innerHTML = `<b>Count the cells.</b> ${cells} slices of ${MK} here; at a one-in-twenty chance each about
+    ${(cells / 20).toFixed(1)} would show a range clear of zero by luck. ${lineClear.length + anyClear.length} do${(lineClear.length + anyClear.length) === 1 ? 'es' : ''}
+    ${lineClear.length ? `(${lineClear.map(r => r.k + ' ' + (r.ci[0] > 0 ? 'positive' : 'negative')).join(', ')})` : ''}.
+    A line that looks good in one market and not the other is noise, not a ranking.`;
+
+  // the book
+  const rows = m.book;
+  $('cfgBar').innerHTML = rows.map(c => `<button class="tab" aria-pressed="${c.id === CFG}" data-c="${c.id}">${c.oneAtATime ? 'One at a time' : 'Every touch'}${c.onDisagree === 'close' ? ' &middot; close on disagree' : c.onDisagree === 'reverse' ? ' &middot; reverse on disagree' : ''}${c.minConf ? ' &middot; \u2265' + Math.round(c.minConf * 100) + '%' : ''}</button>`).join('');
+  $('cfgBar').querySelectorAll('button').forEach(b => b.onclick = () => { CFG = b.dataset.c; renderPayoff(); });
+  $('bookTbl').innerHTML = `<table><thead><tr><th>Config</th><th>trades</th><th>closed early</th><th>net R a trade</th><th>coin-flip twin</th><th>real &minus; placebo</th></tr></thead><tbody>
+    ${rows.map(c => `<tr${c.id === CFG ? ' style="background:var(--blue-bg)"' : ''}><td><b>${c.label}</b></td><td>${c.trades.toLocaleString()}</td>
+      <td>${c.closed_early ? c.closed_early.toLocaleString() : '\u2013'}</td>
+      <td>${rTxt(c.R_net)}</td><td class="mut">${fin(c.placebo_R_net) ? (c.placebo_R_net >= 0 ? '+' : '\u2212') + Math.abs(c.placebo_R_net).toFixed(3) : '–'}</td>
+      <td>${rTxt(c.real_minus_placebo)}</td></tr>`).join('')}
+  </tbody></table>`;
+  const sel = rows.find(c => c.id === CFG) || rows[0];
+  const better = rows.filter(c => c.real_minus_placebo > 0);
+  $('bookNote').innerHTML = `<b>${sel.label}:</b> ${sel.trades.toLocaleString()} trades${sel.closed_early ? `, ${sel.closed_early.toLocaleString()} of them cut short because a later touch pointed the other way` : ''},
+    ${rTxt(sel.R_net)} net a trade against a coin flip's ${sel.placebo_R_net >= 0 ? '+' : '\u2212'}${Math.abs(sel.placebo_R_net).toFixed(3)} on the same entries &mdash; <b>${rTxt(sel.real_minus_placebo)}</b> for knowing the arrow.
+    Across all ${rows.length} configs on ${MK}, ${better.length} beat${better.length === 1 ? 's' : ''} its own coin flip${better.length ? ` (${better.map(c => c.id).join(', ')})` : ''},
+    and every config loses money net. <b>Reconstruction check:</b> the 4-hour race replayed here agrees with the stored outcome on
+    ${m.race_agrees_with_stored_pct}% of ${m.priced.toLocaleString()} touches.`;
 }
 
 (async function(){
@@ -207,6 +315,10 @@ function render(){
       <div class="note">It is served from <code>${R}tables/be6_arrow_direction.json</code>, the same place the Replay study reads from.</div>`;
     return;
   }
+  try {
+    const q = await fetch(P + 'payoff.json', {cache:'no-store'});
+    if (q.ok) PAY = await q.json();
+  } catch (e) { PAY = null; }
   render();
 })();
 </script>
