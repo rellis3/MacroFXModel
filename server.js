@@ -420,7 +420,7 @@ import { ladderLegs as _tierLadderLegs, czLegs as _tierCzLegs } from './js/oiTie
 import { createSrZones } from './js/srZonesRoutes.js';
 import { bookFresh as _srzBookFresh, londonDay as _srzLondonDay } from './js/srZones.js';   // OI Profile paste: gpsince only for a same-morning capture   // S/R zones export (side by side with OI tiers; display only)
 import { sessionState as _irSessionState, reforecast as _irReforecast, morningLevels as _irMorning } from './js/intradayRange.js';
-import { oiGexLadder as _oiGexLadder, computeExpiryLevels as _oiComputeExpiry, oiMatrixExpiryLegs as _oiMatrixLegs, oiFlatVol as _oiFlatVol, oiFuturesTermsPrice as _oiFutPx } from './js/oi.js';
+import { oiGexLadder as _oiGexLadder, computeExpiryLevels as _oiComputeExpiry, oiMatrixExpiryLegs as _oiMatrixLegs, oiFlatVol as _oiFlatVol, oiFuturesTermsPrice as _oiFutPx, futuresIsInverted as _oiFutInverted } from './js/oi.js';
 import { buildTradesText as _oiTradesText } from './js/oiTradesExport.js';   // OI bot zones → TradingView block (pine/OI Bot Trades.pine)
 import { emptyBook as _oiShadowEmptyBook, syncPlan as _oiShadowSyncPlan, stepBar as _oiShadowStepBar, summarize as _oiShadowSummarize } from './js/oiShadowExec.js';   // CME-vs-Cboe OI plan paper-trader (forward test, no orders)
 import { INTRADAY_SYMS as _CBOE_INTRA_SYMS, INTRADAY_FIELDS as _CBOE_INTRA_FIELDS, slimSnapshot as _cboeSlimSnapshot, volumeBetween as _cboeVolumeBetween, flowByStrike as _cboeFlowByStrike } from './js/cboeIntraday.js';
@@ -33981,6 +33981,7 @@ app.get('/api/vol-forecast/export', (_req, res) => {
 // GET /api/oi-profile/export?pair=nq,gold,spx   several blocks one after the other (the indicator picks the one matching its chart)
 // GET /api/oi-profile/export?pair=all           every instrument in the store (large — prefer one or a few)
 // GET /api/oi-profile/export?pair=nq&books=all  the same paste with the walls / gamma peak of EVERY expiry bucket, not just the strongest one (the OI Lab v2 "All lines" button); hidden-book lines are tagged and faint
+// GET …&terms=futures                           every price as the CME contract quotes it (NQ1!, GC1!, 6E1!, 6J1!); &json=1 gives JSON instead of the paste (honours terms too)
 // Built by js/oiProfile.js: the strongest-DTE book's walls / gamma / vanna, volume, the IV smile (real strikes only), the hedging-map curves, and P(touch)/ETA per level
 // (the same calibrated reachability as the other exports). Read-only; nothing here trades.
 app.get('/api/oi-profile/export', async (req, res) => {
@@ -34038,14 +34039,16 @@ app.get('/api/oi-profile/export', async (req, res) => {
     }
     // ?terms=futures — for a chart on the FUTURES contract (NQ1!, GC1!, ES1!, 6E1!…): every price gets the stored basis added back (same converter as the levels export)
     const futTerms = String(req.query.terms || '') === 'futures';
+    const toFut = (pr, inst) => shiftProfilePrices(pr, v => _oiFutPx(v, inst), 'futures', { swapCP: !!inst.cpSwapped });
+    const futDigits = (sk, inst) => (_oiFutInverted(inst.pair || sk) ? (/JPY/.test(sk) ? 7 : 5) : _priceDigits(sk, inst.spot));   // 6J is quoted like 0.0062345: the pair's 3 decimals would round every level to 0.006
     const blocks = items.map(({ sk, inst, prof: p0, dayMove: dm }) => {
-      const prof = futTerms ? shiftProfilePrices(p0, v => _oiFutPx(v, inst)) : p0;
+      const prof = futTerms ? toFut(p0, inst) : p0;
       const fk = (() => { try { return _forecastKeyForPair(sk); } catch { return null; } })();
       const fresh = _srzBookFresh(inst.savedAtMs, _srzLondonDay(Date.now() / 1000));   // the gamma-peak PIN ★ was only ever scored on morning captures
-      return buildProfileText(prof, { name: fk || String(sk).toUpperCase().replace(/[^A-Z0-9]/g, ''), generated: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC · saved ' + (inst.savedAt || '?'), digits: _priceDigits(sk, inst.spot), savedAtMs: Number.isFinite(inst.savedAtMs) ? inst.savedAtMs : null, sigma: dm, gpSince: fresh ? inst.savedAtMs : null });
+      return buildProfileText(prof, { name: fk || String(sk).toUpperCase().replace(/[^A-Z0-9]/g, ''), generated: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC · saved ' + (inst.savedAt || '?'), digits: futTerms ? futDigits(sk, inst) : _priceDigits(sk, inst.spot), savedAtMs: Number.isFinite(inst.savedAtMs) ? inst.savedAtMs : null, sigma: futTerms && dm > 0 ? dm * prof.distScale : dm, gpSince: fresh ? inst.savedAtMs : null });
     });
     if (!blocks.length) return res.status(404).type('text/plain').send('No profile could be built (no book on the record).');
-    if (String(req.query.json || '') === '1') return res.json({ ok: true, items: items.map(it => ({ sk: it.sk, dayMove: it.dayMove, prof: it.prof })) });   // internal: the OI-level hedging plan reads the levels
+    if (String(req.query.json || '') === '1') return res.json({ ok: true, items: items.map(it => { const prof = futTerms ? toFut(it.prof, it.inst) : it.prof; return { sk: it.sk, dayMove: futTerms && it.dayMove > 0 ? it.dayMove * prof.distScale : it.dayMove, prof }; }) });   // terms=futures applies here too; internal: the OI-level hedging plan reads the levels
     // Pine v6 caps a string at 40,960 characters. Instruments go in store order (FX, gold, indices, then commodities), so if the whole book ever outgrows the cap it is the
     // commodity blocks at the END that are left out, and a line says which (the indicator ignores it).
     const CAP = Math.min(40000, Math.max(4000, parseInt(req.query.max, 10) || 40000));

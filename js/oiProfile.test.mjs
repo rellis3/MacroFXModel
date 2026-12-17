@@ -60,6 +60,18 @@ ok('degenerate input is null', buildOiProfile({ spot: 0 }, { legs: [] }) === nul
 const fut = shiftProfilePrices(p, v => v + 170);
 ok('futures terms: every price shifts by the basis, magnitudes and distances do not', fut.spot === p.spot + 170 && fut.levels.every((l, i) => l.price === p.levels[i].price + 170 && l.strength === p.levels[i].strength) && fut.gex[0].net === p.gex[0].net && fut.refMove === p.refMove && fut.binWidth === p.binWidth && fut.zeroGamma === p.zeroGamma + 170);
 ok('futures terms are stamped on the M line (the indicator shows it)', /\|terms\|futures/.test(buildProfileText(fut, { name: 'NQ', generated: 't' })) && /\|terms\|spot/.test(buildProfileText(p, { name: 'NQ', generated: 't' })));
+// inverted contract (6J/6C/6S = 1/pair): same book upside down
+{
+  const iv = shiftProfilePrices(p, v => 1 / (v + 0.5)), near = (a, b) => Math.abs(a - b) < 1e-12;
+  const cw = p.levels.filter(l => l.type === 'call_wall'), pwF = iv.levels.filter(l => l.type === 'put_wall');
+  ok('inverted: a pair call wall is the contract put wall, below its price', pwF.length === cw.length && cw.every(c => pwF.some(x => near(x.price, 1 / (c.price + 0.5)))) && pwF.every(x => x.price < iv.spot && /^PUT WALL/.test(x.label)));
+  ok('inverted: with swapCP off the stored names stay', shiftProfilePrices(p, v => 1 / (v + 0.5), 'futures', { swapCP: false }).levels.filter(l => l.type === 'call_wall').length === cw.length);
+  ok('inverted: expected-move top is still the top, levels still high to low', iv.em.hi > iv.em.lo && near(iv.em.hi, 1 / (p.em.lo + 0.5)) && iv.levels.every((l, i, a) => i === 0 || a[i - 1].price >= l.price) && iv.gex.every((r, i, a) => i === 0 || a[i - 1].price <= r.price));
+  ok('inverted: distances are in contract units', Math.abs(iv.refMove / (p.refMove / 100.5 ** 2) - 1) < 1e-3 && Math.abs(iv.binWidth / iv.refMove - p.binWidth / p.refMove) < 1e-9);
+  ok('inverted: short gamma still buys a rise; risk reversal changes side', iv.hedgeRead.up1 === 780 && iv.hedgeRead.dn1 === -520 && iv.iv.rr === -1.5);
+  const g = shiftProfilePrices(p, v => v * 100);
+  ok('rescaled units (grains in cents): distances rescale, names do not swap', Math.abs(g.refMove - p.refMove * 100) < 1e-6 && g.levels[0].type === p.levels[0].type);
+}
 const big = Array.from({ length: 900 }, (_, i) => `G|${29000 + i}.5|${i}`).join(String.fromCharCode(10));
 const parts = chunkText(big, 3900);
 ok('chunkText: every part fits the 4,096-character Pine string limit', parts.length > 1 && parts.every(x => x.length <= 3900));

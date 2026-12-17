@@ -252,14 +252,26 @@ export function buildOiProfile(inst, opts = {}) {
   };
 }
 
-/** Re-express every PRICE in the profile through `fn` (e.g. spot CFD terms → futures terms for an NQ1!/GC1! chart). Distances (refMove, binWidth) and the gamma/vanna/volume
- *  magnitudes are untouched; P(touch) was computed on the spot-terms levels first, so it is not recomputed. */
-export function shiftProfilePrices(p, fn, label = 'futures') {
+/** Re-express every PRICE in the profile through `fn` (e.g. spot CFD terms → futures terms for an NQ1!/GC1! chart). P(touch) was computed on the spot-terms levels first, so it is not recomputed.
+ *  A plain basis shift leaves distances (refMove, binWidth) alone. Where `fn` also rescales (grains in cents) or inverts (6J/6C/6S = 1/pair) the distances follow the slope of `fn` at spot.
+ *  An INVERTED contract is the same book seen upside down: up and down swap (exp-move edges, the ±1% hedge, the risk reversal, vanna's sign), and with opts.swapCP (the stored book had its
+ *  calls/puts flipped into pair terms) a pair call wall goes back to being the contract's put wall. Gamma, volume, OI change and vega keep their values. */
+export function shiftProfilePrices(p, fn, label = 'futures', { swapCP = true } = {}) {
   if (!p) return p;
   const f = v => (Number.isFinite(v) ? fn(v) : v);
-  const mapRows = rows => (rows || []).map(r => ({ ...r, price: f(r.price) }));
-  return { ...p, terms: label, spot: f(p.spot), zeroGamma: f(p.zeroGamma), flip: f(p.flip), em: p.em ? { ...p.em, hi: f(p.em.hi), lo: f(p.em.lo) } : null,
-    levels: mapRows(p.levels), gex: mapRows(p.gex), vanna: mapRows(p.vanna), volume: mapRows(p.volume), oiChg: mapRows(p.oiChg ?? []), vega: mapRows(p.vega ?? []), vegaPeak: f(p.vegaPeak ?? NaN), smile: mapRows(p.smile), helix: p.helix ? mapRows(p.helix) : null };
+  const h = p.spot * 1e-4, slope = (fn(p.spot + h) - fn(p.spot - h)) / (2 * h);
+  const inv = slope < 0, k = Math.abs(Math.abs(slope) - 1) < 1e-6 ? 1 : Math.abs(slope);
+  const dist = v => (Number.isFinite(v) ? v * k : v);
+  const mapRows = (rows, sign = 1) => { const out = (rows || []).map(r => ({ ...r, price: f(r.price), ...(sign < 0 && Number.isFinite(r.v) ? { v: -r.v } : {}) })); return inv ? out.reverse() : out; };
+  const SWAP = { exp_hi: 'exp_lo', exp_lo: 'exp_hi', ...(swapCP ? { call_wall: 'put_wall', put_wall: 'call_wall' } : {}) };
+  const turn = l => (inv && SWAP[l.type] ? { ...l, type: SWAP[l.type], label: String(l.label ?? '').replace(LABEL[l.type], LABEL[SWAP[l.type]]) } : l);
+  const em = p.em ? { ...p.em, hi: f(inv ? p.em.lo : p.em.hi), lo: f(inv ? p.em.hi : p.em.lo) } : null;
+  const neg = v => (Number.isFinite(v) ? -v : v);
+  return { ...p, terms: label, spot: f(p.spot), refMove: dist(p.refMove), binWidth: dist(p.binWidth), distScale: k, zeroGamma: f(p.zeroGamma), flip: f(p.flip), em,
+    levels: mapRows(p.levels).map(turn),
+    gex: mapRows(p.gex).map(r => (inv && swapCP ? { ...r, call: r.put, put: r.call } : r)), vanna: mapRows(p.vanna, inv ? -1 : 1),
+    volume: mapRows(p.volume), oiChg: mapRows(p.oiChg ?? []), vega: mapRows(p.vega ?? []), vegaPeak: f(p.vegaPeak ?? NaN), smile: mapRows(p.smile), helix: p.helix ? mapRows(p.helix) : null,
+    ...(inv ? { iv: p.iv ? { ...p.iv, rr: neg(p.iv.rr) } : p.iv, hedgeRead: p.hedgeRead ? { up1: neg(p.hedgeRead.dn1), dn1: neg(p.hedgeRead.up1) } : null } : {}) };
 }
 
 /** Pipe-delimited block for the Pine indicator. One instrument per block; first line after the title names it.
