@@ -9,7 +9,7 @@
 | Register row | `plans/RESEARCH_REGISTER.md` → `move-leads-vix` |
 | Data | ICE BofA MOVE daily close (Yahoo `^MOVE`, 2002-11-12 →) and VIX daily close (FRED `VIXCLS`, 1990 →). Overlap used: **2002-11-12 → 2026-08-21**, 5,879 common trading days. Ends at the lockbox cut. |
 | Seed | `20261217` (every script in this study) |
-| Uncertainty | Stationary block bootstrap, block 10 trading days, B = 2,000. Newey–West HAC (lags = h) for overlapping-window cells. |
+| Uncertainty | Stationary block bootstrap, block 21 trading days (month block, amendment A1), B = 2,000. Newey–West HAC (lags = h) for overlapping-window cells. |
 | Scripts / outputs | `scripts/move-leads-vix/` → `analysis/output/move-leads-vix/` |
 | Harness | Own script. `js/harness/runStudy.mjs` is built around instrument price bars and a setup/outcome shape; this is a two-series information-coefficient study on index closes, so the harness would be fought rather than used. Bootstrap and FDR come from `references/stats-defaults.md` defaults. |
 
@@ -136,7 +136,13 @@ None. The study ends at the lockbox cut, registers before the run, and is powere
 
 ## Amendments
 
-*(none yet)*
+### A1 — 2026-12-17 — PRE-RESULTS
+
+Bootstrap block raised from **10 to 21 trading days** (a month block), and B stays 2,000.
+`references/stats-defaults.md` sets the default block as "the outcome horizon or 20 sessions, whichever is longer; a
+month block (≈ 21 sessions) for daily-or-slower studies". Both series here are strongly autocorrelated implied-vol
+indices, so a 10-day block would understate the uncertainty, which biases **towards** a false pass. The h = 20 cells
+would also have had a block shorter than their own horizon. No outcome had been computed when this was changed.
 
 ## RESULTS — run <YYYY-MM-DD>
 
