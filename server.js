@@ -18108,7 +18108,13 @@ app.post('/api/overnight-hold-v1/run', express.json({ limit: '256kb' }), (req, r
     ruleset,
     accountSize:       numOr(body.accountSize, OH_DEFAULT_ACCOUNT_SIZE),
     notionalPerTrade:  numOr(body.notionalPerTrade, numOr(body.accountSize, OH_DEFAULT_ACCOUNT_SIZE)),
-    tripleSwapDow:     body.tripleSwapDow != null ? parseInt(body.tripleSwapDow, 10) : undefined,
+    // 'none' is a real setting, not a missing one: NAS100 pays no triple night.
+    // Passed through as null so the engine charges none; omitted entirely when
+    // the caller sends nothing, so the measured per-instrument default applies.
+    tripleSwapDow:     body.tripleSwapDow == null ? undefined
+      : (body.tripleSwapDow === 'none' || body.tripleSwapDow === -1 || body.tripleSwapDow === '-1')
+        ? null : parseInt(body.tripleSwapDow, 10),
+    equityBasis:       body.equityBasis === 'closed' ? 'closed' : undefined,
     skipWeekdays,
     exitTimes: exitTimes && exitTimes.length ? exitTimes : undefined,
     // Research filters (js/overnightHoldEngine.js applyResearchFilters): trade only
@@ -18150,6 +18156,7 @@ app.post('/api/overnight-hold-v1/run', express.json({ limit: '256kb' }), (req, r
   if (opts.slipPct.index === undefined) delete opts.slipPct.index;
   if (!Object.keys(opts.slipPct).length) delete opts.slipPct;
   if (opts.tripleSwapDow === undefined || Number.isNaN(opts.tripleSwapDow)) delete opts.tripleSwapDow;
+  if (opts.equityBasis === undefined) delete opts.equityBasis;
 
   const jobId = `oh_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   const startedAt = Date.now();

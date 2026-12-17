@@ -72,7 +72,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="sub" style="border:1px solid var(--amber);border-radius:6px;padding:8px 10px;margin-bottom:10px"><b>Tested 2026-10-25 (Evidence Book <code>overnight-hold-nq</code> / <code>overnight-hold-gold</code>, both UNDERPOWERED):</b> with real OANDA bid/ask spreads and financing, net is about +6% a year on NQ and +4% on gold, not statistically confirmed, below CFD buy &amp; hold (+14% / +9.5%), and it passes the generic prop check on only 2-3% of rolling starts at 1x. This page's default costs are 2.5-4x too high and charge NQ a triple Wednesday it doesn't pay, so its net numbers read negative. See <code>analysis/output/overnight-hold/RESULTS.md</code>. <b>Use <a href="overnight-hold-real-costs.html" style="color:var(--acc)">the real-costs page</a> for the honest numbers and the toolkit CSVs.</b></div>
+  <div class="sub" style="border:1px solid var(--amber);border-radius:6px;padding:8px 10px;margin-bottom:10px"><b>Tested 2026-10-25 (Evidence Book <code>overnight-hold-nq</code> / <code>overnight-hold-gold</code>, both UNDERPOWERED):</b> with real OANDA bid/ask spreads and financing, net is about +6% a year on NQ and +4% on gold, not statistically confirmed, below CFD buy &amp; hold (+14% / +9.5%), and it passes the generic prop check on only 2-3% of rolling starts at 1x. See <code>analysis/output/overnight-hold/RESULTS.md</code>.<br><b>Defaults corrected 2026-12-17.</b> This page used to ship illustrative costs 2.5x (NQ) and 1.6x (gold) the real ones, charge NAS100 a triple Wednesday it does not pay, check the prop rules on closed trades only, and compare a net strategy against a gross buy &amp; hold. All four are fixed, so its numbers now track the study instead of reading net-negative. The <a href="overnight-hold-real-costs.html" style="color:var(--acc)">real-costs page</a> remains the place for the per-account cost sweep and the toolkit CSVs.</div>
   <h1>Overnight Hold vs Buy &amp; Hold <span style="color:var(--mut);font-weight:400">· NAS100 &amp; XAUUSD, then the prop-firm rule check</span></h1>
   <p class="sub">Enter long 20:00 UK, exit 14:30 UK the following session, M1 data, both instruments trimmed to their
     overlapping date range. Reports gross <i>and</i> net (spread+slip+overnight financing) against continuous buy &amp; hold
@@ -103,9 +103,14 @@
       </div>
       <div><label>Account size ($)</label><input id="accountSize" value="100000" type="number" min="1000" step="1000"></div>
       <div><label>Notional per trade ($)</label><input id="notionalPerTrade" value="100000" type="number" min="1000" step="1000"></div>
-      <div><label>Triple-swap day</label><select id="tripleSwapDow">
+      <div><label>Triple-swap night</label><select id="tripleSwapDow">
+        <option value="" selected>Measured per market (NAS100 none, gold Wed)</option>
+        <option value="none">None</option>
         <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option>
-        <option value="3" selected>Wednesday</option><option value="4">Thursday</option></select></div>
+        <option value="3">Wednesday</option><option value="4">Thursday</option></select></div>
+      <div><label>Rule check on</label><select id="equityBasis">
+        <option value="intraday" selected>Intraday equity (MAE)</option>
+        <option value="closed">Closed trades only</option></select></div>
       <div><label>Daily loss limit (%)</label><input id="dailyLossLimitPct" value="5" type="number" step="0.5"></div>
       <div><label>Drawdown rule</label><select id="ddMode"><option value="trailing" selected>Trailing</option><option value="static">Static</option></select></div>
       <div><label>Max drawdown, static (%)</label><input id="maxDrawdownStaticPct" value="10" type="number" step="0.5"></div>
@@ -335,8 +340,8 @@ function weekdaySection(weekday, actualTotalReturnPct, label) {
 
 function metricsTable(m, benchmark) {
   const rows = [
-    ['Total return %', spanN(m.totalReturnPct), spanN(m.grossTotalReturnPct), spanN(benchmark?.totalPct)],
-    ['CAGR %', spanN(m.cagrPct), '—', spanN(benchmark?.cagrPct)],
+    ['Total return %', spanN(m.totalReturnPct), spanN(m.grossTotalReturnPct), spanN(benchmark?.netTotalPct ?? benchmark?.totalPct)],
+    ['CAGR %', spanN(m.cagrPct), '—', spanN(benchmark?.netCagrPct ?? benchmark?.cagrPct)],
     ['Max drawdown %', spanN(m.maxDrawdown.maxDDPct), '—', '—'],
     ['Max DD duration (days)', fmtN(m.maxDrawdown.durationDays, 0) + (m.maxDrawdown.stillInDrawdown ? ' (ongoing)' : ''), '—', '—'],
     ['Sharpe (ann.)', fmtN(m.sharpe, 3), '—', '—'],
@@ -358,7 +363,7 @@ function ruleCheckCard(rc) {
   if (!rc) return '';
   const v = rc.verdict;
   const cards = [
-    ['Daily loss limit', v.dailyLoss, rc.dailyLossBreach ? `Breached ${rc.dailyLossBreach.day} (${fmtN(rc.dailyLossBreach.dayLossPct)}%)` : 'No single day breached the cap'],
+    ['Daily loss limit', v.dailyLoss, rc.dailyLossBreach ? `Breached ${rc.dailyLossBreach.day} (${fmtN(rc.dailyLossBreach.dayLossPct)}% at worst${rc.dailyLossBreach.closePct != null ? `, closed ${fmtN(rc.dailyLossBreach.closePct)}%` : ''})` : 'No single day breached the cap'],
     [`Max drawdown (${rc.activeDrawdownRule})`, v.drawdown, rc.activeDrawdownBreach ? `Breached ${rc.activeDrawdownBreach.day} — equity ${fmtN(rc.activeDrawdownBreach.equity)}` : 'Never breached'],
     ['Profit target & time', v.profitTargetReachedInTime, rc.profitTargetHitDate ? `Reached in ${rc.profitTargetTradingDays} trading days (limit ${rc.ruleset.profitTargetDays || 'none'})` : 'Target never reached'],
     ['Consistency cap', v.consistency, rc.consistency.ratioPct !== null ? `Best day = ${fmtN(rc.consistency.ratioPct,1)}% of profit-to-target (cap ${rc.ruleset.consistencyCapPct}%)` : 'n/a'],
@@ -370,6 +375,9 @@ function ruleCheckCard(rc) {
     <div class="verdict-line ${v.wouldPassOnHistoricalData ? 'pass' : 'fail'}">
       <b>${v.wouldPassOnHistoricalData ? '✅ Would have passed this ruleset on historical data.' : '❌ Would NOT have passed this ruleset on historical data.'}</b>
       If it breaches on historical data, assume it breaches live — the response is to change the strategy or sizing, not soften the ruleset until it passes.
+      ${rc.equityBasis === 'closed'
+        ? ' Checked on <b>closed trades only</b>: a trade that closed in profit after going far against you does not register here, so this reads optimistically. The toolkit uses the MAE.'
+        : ' Checked on <b>MAE-bounded intraday equity</b> — the account at its worst moment each day, which is what the toolkit tests, not only where each trade closed.'}
     </div>
     ${breachEventsTables(rc)}`;
 }
@@ -760,7 +768,8 @@ async function run() {
     sizing: $('sizing').value || undefined,
     accountSize: $('accountSize').value,
     notionalPerTrade: $('notionalPerTrade').value,
-    tripleSwapDow: $('tripleSwapDow').value,
+    tripleSwapDow: $('tripleSwapDow').value === '' ? undefined : $('tripleSwapDow').value,
+    equityBasis: $('equityBasis').value,
     dailyLossLimitPct: $('dailyLossLimitPct').value,
     ddMode: $('ddMode').value,
     maxDrawdownStaticPct: $('maxDrawdownStaticPct').value,

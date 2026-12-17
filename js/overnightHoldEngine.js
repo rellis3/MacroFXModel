@@ -25,26 +25,32 @@
  * convenience wrapper that does call it, for server-route use.
  *
  * ── Explicit, documented assumptions (read before trusting a number) ────────
- *   • Costs (spread+commission, slippage): reuse the SAME round-trip %-of-price
- *     defaults already in use for honestForecastEngine.js's honest harness
- *     (DEFAULT_COST_PCT / DEFAULT_SLIP_PCT below — restated here since that
- *     module doesn't export them; same numbers, same source). A configurable
- *     multiplier widens the gold entry leg (thin off-hours liquidity at 20:00
- *     UK) and the index exit leg (US cash-open volatility at 14:30 UK), per
- *     the task's stage-04 note — NOT fetched from a live spread feed.
- *   • Overnight financing/swap: no broker feed for this exists in the repo
- *     (rangeExtEngine.js flags the same gap for multi-day FX holds). Defaults
- *     below are ILLUSTRATIVE round-number bps/night — calibrate against the
- *     actual broker's published swap rate before trusting the net numbers.
- *     Triple-swap day defaults to Wednesday (the task's own framing); this is
- *     broker- and instrument-dependent (some CFD desks charge triple on
- *     Friday instead) — configurable, not fetched.
+ *   • Costs (spread, slippage, financing): for NAS100 and gold these are
+ *     MEASURED, not assumed — see MEASURED_COSTS below. Real OANDA bid/ask at
+ *     the fill minute and OANDA financing over 2016-10 → 2026-08, from the
+ *     2026-10-25 study (analysis/output/overnight-hold/RESULTS.md). Any other
+ *     instrument falls back to the asset-class tables, which ARE illustrative.
+ *     Slippage is zero by default wherever the spread is measured real bid/ask:
+ *     anything on top of an executable quote is a second assumption, and the
+ *     banked verdicts carry none. Override any of it per run.
+ *   • Triple-swap night: measured per instrument, and it can legitimately be
+ *     NONE. NAS100 pays no triple night; gold's is Wednesday. The index
+ *     convention is usually a triple on Friday, which this rule never holds.
+ *     Before 2026-12-17 this engine charged every instrument a triple
+ *     Wednesday, which was wrong for NAS100.
  *   • Prop-firm ruleset: the four rule categories the task names (daily loss,
  *     max drawdown static/trailing, profit target+time, consistency cap) are
  *     implemented generically with round illustrative defaults — NOT any
  *     single named firm's published rulebook. Replace with the real numbers
  *     of whichever firm is actually being targeted before drawing a pass/fail
- *     conclusion about that firm.
+ *     conclusion about that firm. The daily-loss and drawdown lines are tested
+ *     on MAE-bounded intraday equity (the account at its worst), not only on
+ *     where each trade closed; opts.equityBasis = 'closed' restores the old
+ *     behaviour, which reads roughly twice the pass rate at size.
+ *   • Buy & hold benchmark: totalPct/cagrPct are gross price-to-price (the
+ *     stage-03 mirror identity compares against them); netTotalPct/netCagrPct
+ *     charge the same financing every calendar night, which is the like-for-
+ *     like comparison stage 3 asks for.
  *   • Correlation to buy & hold uses the overnight trade's return against
  *     buy & hold's own full-calendar-day return ending at the SAME entry mark
  *     (price(20:00,D) / price(20:00,D-1) − 1) — a distinct, overlapping-but-
@@ -65,15 +71,50 @@ import {
 
 const UK_TZ = 'Europe/London';
 
-// ── Cost defaults (restated from honestForecastEngine.js's DEFAULT_COST_PCT /
+// ── Cost defaults ───────────────────────────────────────────────────────────
+//
+// Fallbacks, by asset class, for an instrument this engine has no measurement
+// for (restated from honestForecastEngine.js's DEFAULT_COST_PCT /
 // DEFAULT_SLIP_PCT — same numbers, same convention: round-trip friction as a
-// % of price, per asset class. Not exported there, so restated here.) ───────
+// % of price. Not exported there, so restated here.)
 export const DEFAULT_COST_PCT = { fx: 0.012, index: 0.010, commodity: 0.020 };
 export const DEFAULT_SLIP_PCT = { fx: 0.006, index: 0.008, commodity: 0.012 };
 
-// Illustrative — NOT fetched from any broker. Annualised-financing-style
+// What this engine assumed for slippage until 2026-12-17, kept for reference
+// and still applied to any instrument without a MEASURED_COSTS entry. On NQ it
+// costs about two points a year: +3.96% against the measured +6.04%.
+export const ILLUSTRATIVE_SLIP_PCT = { fx: 0.006, index: 0.008, commodity: 0.012 };
+
+// Fallback for an instrument with no measurement. Annualised-financing-style
 // bps/night, applied once per overnight hold (mirror/intraday legs pay none).
 export const DEFAULT_FINANCING_BPS_PER_NIGHT = { nq: 2.0, gold: 1.5 };
+
+// ── MEASURED costs (2026-10-25 study) ───────────────────────────────────────
+//
+// Real OANDA bid/ask at the fill minute over 2016-10 → 2026-08, and OANDA
+// financing from the overnight rate plus the broker's published markup (NAS100
+// 2.51pp, gold 1.44pp, 2026-10-20 snapshot), flattened to an average bps/night
+// because this engine charges a flat rate. Source:
+// analysis/output/overnight-hold/RESULTS.md ("Costs: real vs the engine's
+// placeholders"), ledger ids overnight-hold-nq / overnight-hold-gold.
+//
+// These REPLACE the illustrative round numbers this engine shipped with until
+// 2026-12-17, which totalled 2.5x (NQ) and 1.6x (gold) the measured costs and
+// made this engine read net-negative where the study reads +6% / +4% a year.
+//
+//   effectiveSpreadPct  round-trip bid/ask actually paid, both legs, averaged
+//                       over the study's trades. Already includes the wider
+//                       20:00 entry on gold, so DEFAULT_LEG_MULTIPLIERS is NOT
+//                       applied on top of it.
+//   tripleSwapDow       the night charged three times, or null for none.
+//                       NAS100 pays NO triple night (measured:
+//                       financing_days_wed = 1). Gold's is Wednesday, at 3.
+//                       The index convention is usually a triple on Friday,
+//                       a night this rule never holds.
+export const MEASURED_COSTS = {
+  nq:   { effectiveSpreadPct: 0.0068, financingBpsPerNight: 1.35, tripleSwapDow: null },
+  gold: { effectiveSpreadPct: 0.0225, financingBpsPerNight: 1.07, tripleSwapDow: 3 },
+};
 
 // Widens the entry leg for gold (thin liquidity outside main COMEX/LBMA hours
 // at 20:00 UK) and the exit leg for everything (14:30 UK sits in US cash-open
@@ -95,7 +136,24 @@ export const DEFAULT_RULESET = {
 };
 
 export const DEFAULT_ACCOUNT_SIZE = 100_000;   // for the Currency P&L CSV export
-export const DEFAULT_TRIPLE_SWAP_DOW = 3;      // 0=Sun..6=Sat; 3 = Wednesday
+// Fallback for an instrument with no MEASURED_COSTS entry. 0=Sun..6=Sat.
+export const DEFAULT_TRIPLE_SWAP_DOW = 3;      // 3 = Wednesday
+
+// Which night is charged three times, for this instrument and these opts.
+// Returns null for "no triple night" — a real setting, not a missing one:
+// NAS100 pays none. An explicit opts.tripleSwapDow wins (null, 'none' or -1
+// all mean none); otherwise the measured value for the instrument; otherwise
+// DEFAULT_TRIPLE_SWAP_DOW.
+export function resolveTripleSwapDow(assetKey, opts = {}) {
+  if (opts.tripleSwapDow !== undefined) {
+    const v = opts.tripleSwapDow;
+    if (v === null || v === 'none' || v === -1 || v === '-1') return null;
+    const n = typeof v === 'number' ? v : parseInt(v, 10);
+    return Number.isFinite(n) && n >= 0 && n <= 6 ? n : null;
+  }
+  if (MEASURED_COSTS[assetKey]) return MEASURED_COSTS[assetKey].tripleSwapDow;
+  return DEFAULT_TRIPLE_SWAP_DOW;
+}
 
 // ── Small date helpers (calendar-date strings, tz-agnostic) ─────────────────
 export function addDays(dateStr, n) {
@@ -319,19 +377,36 @@ export function applyCosts(trades, assetKey, opts = {}) {
   // costScale uniformly scales spread+slip+financing together (default 1 =
   // no change) — the single knob the cost-sensitivity sweep below turns.
   const costScale = opts.costScale ?? 1;
-  const costPct = (opts.costPct?.[cls] ?? DEFAULT_COST_PCT[cls] ?? DEFAULT_COST_PCT.fx) * costScale;
-  const slipPct = (opts.slipPct?.[cls] ?? DEFAULT_SLIP_PCT[cls] ?? DEFAULT_SLIP_PCT.fx) * costScale;
   const legMult = { ...DEFAULT_LEG_MULTIPLIERS, ...(opts.legMultipliers || {}) };
+  const measured = MEASURED_COSTS[assetKey] || null;
+  const entrySpreadMult = (assetKey === 'gold') ? legMult.goldEntrySpreadMult : 1;
+
+  // Spread. An explicit override wins and keeps the old leg-multiplier
+  // treatment (half entry, half exit, entry widened for gold). Otherwise the
+  // measured round-trip for this instrument, which ALREADY includes the wider
+  // 20:00 entry, so no multiplier goes on top. Otherwise the class fallback.
+  const overrideCostPct = opts.costPct?.[cls];
+  const effectiveSpreadPct = (overrideCostPct != null
+    ? overrideCostPct * ((entrySpreadMult + 1) / 2)
+    : measured ? measured.effectiveSpreadPct
+      : (DEFAULT_COST_PCT[cls] ?? DEFAULT_COST_PCT.fx) * ((entrySpreadMult + 1) / 2)) * costScale;
+
+  // Slippage. ZERO by default where the spread is measured real bid/ask at the
+  // fill minute: anything on top of an executable quote is a second assumption,
+  // and the banked verdicts carry none. An override still applies, and an
+  // instrument with no measurement keeps the illustrative figure.
+  const overrideSlipPct = opts.slipPct?.[cls];
+  const baseSlipPct = overrideSlipPct != null ? overrideSlipPct
+    : measured ? 0
+      : (ILLUSTRATIVE_SLIP_PCT[cls] ?? ILLUSTRATIVE_SLIP_PCT.fx);
+  const effectiveSlipPct = baseSlipPct * ((1 + legMult.exitSlipMult) / 2) * costScale; // exit leg widened
+
   const financingBpsPerNight = (opts.financingBpsPerNight?.[assetKey]
-    ?? DEFAULT_FINANCING_BPS_PER_NIGHT[assetKey] ?? 2.0) * costScale;
-  const tripleSwapDow = opts.tripleSwapDow ?? DEFAULT_TRIPLE_SWAP_DOW;
+    ?? measured?.financingBpsPerNight ?? DEFAULT_FINANCING_BPS_PER_NIGHT[assetKey] ?? 2.0) * costScale;
+  const tripleSwapDow = resolveTripleSwapDow(assetKey, opts);
 
   return trades.map(t => {
-    const entrySpreadMult = (assetKey === 'gold') ? legMult.goldEntrySpreadMult : 1;
-    const effectiveSpreadPct = costPct * ((entrySpreadMult + 1) / 2); // half entry, half exit leg — entry leg widened for gold
-    const effectiveSlipPct = slipPct * ((1 + legMult.exitSlipMult) / 2); // half entry, half exit leg — exit leg widened
-
-    const isTripleSwapNight = dowOf(t.date) === tripleSwapDow;
+    const isTripleSwapNight = tripleSwapDow !== null && dowOf(t.date) === tripleSwapDow;
     const financingPct = (financingBpsPerNight / 100) * (isTripleSwapNight ? 3 : 1); // bps → %
 
     const netPct = t.grossPct - effectiveSpreadPct - effectiveSlipPct - financingPct;
@@ -471,19 +546,44 @@ export function exitTimeSweep(packed, startEpoch, endEpoch, assetKey, buildOpts 
 
 // Continuous hold from the first trade's entry to the last trade's exit, same
 // fill convention (last-tick-at-or-before) applied at both endpoints.
-export function buildBuyHoldBenchmark(packed, trades, maxGapSec = 1800) {
+// totalPct / cagrPct stay GROSS (price to price): the stage-03 mirror identity
+// is a gross price identity and compares against them. netTotalPct / netCagrPct
+// are the like-for-like figures — stage 3 requires the benchmark on the same
+// footing as the strategy, and a CFD held continuously pays financing too.
+//
+// A continuously-held CFD is charged every weeknight with one night a week
+// charged triple to cover the weekend: 7 nights a week either way, so the
+// charge is applied once per CALENDAR day and compounded, not subtracted as a
+// lump. Pass assetKey to get the net figures; without it they are null and the
+// caller gets the gross-only object it always got.
+export function buildBuyHoldBenchmark(packed, trades, maxGapSec = 1800, assetKey = null, opts = {}) {
   if (!trades.length) return null;
   const first = trades[0], last = trades[trades.length - 1];
   const startFill = priceAt(packed, first.entryEpoch, maxGapSec);
   const endFill   = priceAt(packed, last.exitEpoch, maxGapSec);
   if (!startFill || !endFill) return null;
-  const totalPct = ((endFill.price / startFill.price) - 1) * 100;
+  const grossMult = endFill.price / startFill.price;
+  const totalPct = (grossMult - 1) * 100;
   const years = Math.max((last.exitEpoch - first.entryEpoch) / (365.25 * 86400), 1 / 365.25);
-  const cagrPct = (Math.pow(endFill.price / startFill.price, 1 / years) - 1) * 100;
+  const cagrPct = (Math.pow(grossMult, 1 / years) - 1) * 100;
+
+  const bps = assetKey == null ? null : ((opts.costScale ?? 1) * (opts.financingBpsPerNight?.[assetKey]
+    ?? MEASURED_COSTS[assetKey]?.financingBpsPerNight ?? DEFAULT_FINANCING_BPS_PER_NIGHT[assetKey] ?? null));
+  let netTotalPct = null, netCagrPct = null, financingNights = null;
+  if (bps != null && Number.isFinite(bps)) {
+    financingNights = Math.max(0, Math.round((last.exitEpoch - first.entryEpoch) / 86400));
+    const netMult = grossMult * Math.pow(1 - (bps / 100) / 100, financingNights);
+    netTotalPct = (netMult - 1) * 100;
+    netCagrPct = (Math.pow(Math.max(netMult, 1e-12), 1 / years) - 1) * 100;
+  }
+
   return {
     startDate: first.date, endDate: last.exitDate,
     startPrice: startFill.price, endPrice: endFill.price,
     totalPct: +totalPct.toFixed(3), cagrPct: +cagrPct.toFixed(3), years: +years.toFixed(2),
+    netTotalPct: netTotalPct === null ? null : +netTotalPct.toFixed(3),
+    netCagrPct: netCagrPct === null ? null : +netCagrPct.toFixed(3),
+    financingNights, financingBpsPerNight: bps === null ? null : +bps.toFixed(3),
   };
 }
 
@@ -886,14 +986,33 @@ function breachEpisodes(series, isBreached) {
   });
 }
 
-export function runPropFirmRuleCheck(netTrades, ruleset = DEFAULT_RULESET) {
+// Equity bound used for the rule checks. A prop firm's daily loss limit and
+// drawdown line are tested on the account as it stood at its WORST, not only on
+// where each trade closed — the task is explicit that the toolkit uses the MAE
+// for this, and a trade that closed in profit can still have broken a daily cap
+// on the way down. 'intraday' (the default since 2026-12-17) walks each day to
+// min(close, worst), where a trade's worst is its MAE less the costs it pays.
+// 'closed' is the old behaviour, kept for comparison: it reads roughly twice
+// the pass rate at size (study: NQ 3x, 37% closed-only against 13% intraday).
+function worstPctOf(t) {
+  const costs = (t.spreadCostPct || 0) + (t.slipCostPct || 0) + (t.financingCostPct || 0);
+  const mae = Number.isFinite(t.maePct) ? t.maePct - costs : t.netPct;
+  return Math.min(t.netPct, mae);
+}
+
+export function runPropFirmRuleCheck(netTrades, ruleset = DEFAULT_RULESET, opts = {}) {
   if (!netTrades.length) return null;
   const rs = { ...DEFAULT_RULESET, ...ruleset };
+  const equityBasis = opts.equityBasis === 'closed' ? 'closed' : 'intraday';
   const sorted = netTrades.slice().sort((a, b) => a.exitDate < b.exitDate ? -1 : 1);
 
   // Aggregate P&L by the day it CLOSES (exit date) — when it books.
   const byDay = new Map();
-  for (const t of sorted) byDay.set(t.exitDate, (byDay.get(t.exitDate) || 0) + t.netPct);
+  const worstByDay = new Map();
+  for (const t of sorted) {
+    byDay.set(t.exitDate, (byDay.get(t.exitDate) || 0) + t.netPct);
+    worstByDay.set(t.exitDate, (worstByDay.get(t.exitDate) || 0) + worstPctOf(t));
+  }
   const dayDates = [...byDay.keys()].sort();
 
   let equity = 100, peak = 100;
@@ -907,19 +1026,24 @@ export function runPropFirmRuleCheck(netTrades, ruleset = DEFAULT_RULESET) {
     const day = dayDates[i];
     const startEquity = equity;
     dailyEquityStart.set(day, startEquity);
-    equity *= (1 + byDay.get(day) / 100);
-    const dayLossPct = ((equity - startEquity) / startEquity) * 100;
+    const closeEquity = startEquity * (1 + byDay.get(day) / 100);
+    // The low-water mark the firm would have seen during the day.
+    const lowEquity = equityBasis === 'closed'
+      ? closeEquity
+      : Math.min(closeEquity, startEquity * (1 + worstByDay.get(day) / 100));
+    equity = closeEquity;
+    const dayLossPct = ((lowEquity - startEquity) / startEquity) * 100;
     if (dayLossPct <= -rs.dailyLossLimitPct) {
-      const ev = { day, dayLossPct: +dayLossPct.toFixed(2) };
+      const ev = { day, dayLossPct: +dayLossPct.toFixed(2), closePct: +(((closeEquity - startEquity) / startEquity) * 100).toFixed(2) };
       dailyLossBreachEvents.push(ev);
       if (!dailyLossBreach) dailyLossBreach = ev;
     }
 
-    if (!staticDDBreach && equity <= 100 * (1 - rs.maxDrawdownStaticPct / 100)) staticDDBreach = { day, equity: +equity.toFixed(2) };
+    if (!staticDDBreach && lowEquity <= 100 * (1 - rs.maxDrawdownStaticPct / 100)) staticDDBreach = { day, equity: +lowEquity.toFixed(2) };
 
     peak = Math.max(peak, equity);
-    if (!trailingDDBreach && equity <= peak * (1 - rs.maxDrawdownTrailingPct / 100)) trailingDDBreach = { day, equity: +equity.toFixed(2), peak: +peak.toFixed(2) };
-    equitySeries.push({ day, equity, peak });
+    if (!trailingDDBreach && lowEquity <= peak * (1 - rs.maxDrawdownTrailingPct / 100)) trailingDDBreach = { day, equity: +lowEquity.toFixed(2), peak: +peak.toFixed(2) };
+    equitySeries.push({ day, equity, peak, lowEquity });
 
     if (!profitTargetHitDate && equity >= 100 * (1 + rs.profitTargetPct / 100)) {
       profitTargetHitDate = day;
@@ -930,8 +1054,8 @@ export function runPropFirmRuleCheck(netTrades, ruleset = DEFAULT_RULESET) {
   // Full breach-event logs (not just the first/worst occurrence) — grouped
   // into contiguous episodes so a multi-year drawdown reads as one event,
   // not hundreds of daily rows.
-  const staticDrawdownEpisodes = breachEpisodes(equitySeries, pt => pt.equity <= 100 * (1 - rs.maxDrawdownStaticPct / 100));
-  const trailingDrawdownEpisodes = breachEpisodes(equitySeries, pt => pt.equity <= pt.peak * (1 - rs.maxDrawdownTrailingPct / 100));
+  const staticDrawdownEpisodes = breachEpisodes(equitySeries, pt => pt.lowEquity <= 100 * (1 - rs.maxDrawdownStaticPct / 100));
+  const trailingDrawdownEpisodes = breachEpisodes(equitySeries, pt => pt.lowEquity <= pt.peak * (1 - rs.maxDrawdownTrailingPct / 100));
 
   // Consistency: best single day's profit ÷ total profit, over the window up
   // to the target date (or the whole series if the target was never reached).
@@ -948,6 +1072,7 @@ export function runPropFirmRuleCheck(netTrades, ruleset = DEFAULT_RULESET) {
 
   return {
     ruleset: rs,
+    equityBasis,                    // 'intraday' (MAE-bounded) | 'closed'
     tradingDays: dayDates.length,
     finalEquity: +equity.toFixed(2),
     dailyLossBreach,
@@ -1208,9 +1333,9 @@ export function runOvernightHoldForInstrument(assetKey, packed, otherPacked, opt
       ? researchFilterReport(allNet, allNet.map(t => keptDates.has(t.date)), allNet.map(t => keptDates.get(t.date) ?? 1))
       : null,
   };
-  const benchmark = buildBuyHoldBenchmark(packed, allGross, opts.maxGapSec);
+  const benchmark = buildBuyHoldBenchmark(packed, allGross, opts.maxGapSec, assetKey, opts);
   const metrics = computeMetricsTable(netTrades, benchmark);
-  const ruleCheck = metrics ? runPropFirmRuleCheck(netTrades, opts.ruleset) : null;
+  const ruleCheck = metrics ? runPropFirmRuleCheck(netTrades, opts.ruleset, { equityBasis: opts.equityBasis }) : null;
   const costSweep = opts.includeCostSweep === false ? null : costSensitivitySweep(grossTrades, assetKey, opts);
   const weekday = weekdayBreakdown(netTrades);
   // Opt-in (rescans M1 once per candidate exit time, unlike costSweep) — only

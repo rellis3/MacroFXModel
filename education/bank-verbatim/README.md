@@ -22,7 +22,7 @@ Source: cog000.github.io/Education-Bank/ (and the lessons it links to), read fro
 | Macro-Data-Importance | 15036 | 0 | https://cog000.github.io/Macro-Data-Importance/ |
 | Measuring-Model-Fit | 12599 | 0 | https://cog000.github.io/Measuring-Model-Fit/ |
 | Multiple-Regression-Factor-Models | 7063 | 0 | https://cog000.github.io/Multiple-Regression-Factor-Models/ |
-| Overnight-Buy-Hold-Task | 15272 | 0 | https://cog000.github.io/Overnight-Buy-Hold-Task/ |
+| Overnight-Buy-Hold-Task | 29222 | 0‡ | https://cog000.github.io/Overnight-Buy-Hold-Task/ |
 | Position-Sizing-with-Volatility | 10412 | 0 | https://cog000.github.io/Position-Sizing-with-Volatility/ |
 | Prop-Firm-Toolkit- | 5915 | 0 | https://cog000.github.io/Prop-Firm-Toolkit-/ |
 | Range-Extension-Levels | 7010 | 4 | https://cog000.github.io/Range-Extension-Levels/ |
@@ -38,7 +38,7 @@ Source: cog000.github.io/Education-Bank/ (and the lessons it links to), read fro
 | Weekly-Regimes-Multi-Day-Structure | 9744 | 0 | https://cog000.github.io/Weekly-Regimes-Multi-Day-Structure/ |
 | Why-Regression-Matters | 14372 | 0 | https://cog000.github.io/Why-Regression-Matters/ |
 | Why-Volatility-Is-Predictable | 9605 | 0 | https://cog000.github.io/Why-Volatility-Is-Predictable/ |
-| Yield-Spread-Live-Example- | 6472 | 4 | https://cog000.github.io/Yield-Spread-Live-Example-/ |
+| Yield-Spread-Live-Example- | 14342 | 0† | https://cog000.github.io/Yield-Spread-Live-Example-/ |
 | Lesson-1- | 8154 | 0 | https://free-education0.github.io/Lesson-1-/ |
 | Lesson-2 | 8680 | 0 | https://free-education0.github.io/Lesson-2/ |
 | Lesson-3 | 9268 | 0 | https://free-education0.github.io/Lesson-3/ |
@@ -65,3 +65,41 @@ because this repository is public:
 - the per-page footer carrying the licensee name, member number and a unique `Ref` tracing code.
 
 Nothing else was changed. Keep stripping both from any future refresh.
+
+## Macro education, December 2026 refresh
+
+The macro-education course was rewritten as numbered lessons and readings, and the author started sending the
+pages out as personally licensed PDF exports rather than publishing them at the old address. The first of those
+to reach here is the yield-spread case study, now **Reading 1 of 2, Part 5**, re-read on **2026-12-17** from the
+PDF the owner supplied. `Yield-Spread-Live-Example-` therefore holds two editions, on the same rule as the Open
+Interest folders:
+
+- `PAGE_TEXT.md` — the current edition (2026-12-17), retitled *The Spread Moved First, 17 To 18 February 2026*.
+- `PAGE_TEXT_2026-10-20.md` — the October edition, kept because the refresh **adds limits** the old page did not
+  carry rather than contradicting it. The digest in `../macro-deep-dives-notes.md` §3.0 lists what changed; read
+  that before quoting the old file.
+
+† The refreshed page no longer embeds the four chart screenshots (the author says they "are not reproduced") and
+redraws only its own timing diagram, so the figure count for the current edition is zero. `figures/fig01.png`
+through `fig04.png` belong to the **archived** October edition and are kept with it.
+
+The same two things were stripped before committing, for the same reason: the per-licensee zero-width watermark
+runs in the body text, and the footer carrying the licensee name, member number and unique `Ref` tracing code.
+
+Still to come from this course, named by the refreshed page's own navigation and not held here in any edition:
+Lesson 13 *Reading The Options Market: Five Lenses*, and Reading 2 *Rates, Duration And Equity Options, April 2026*.
+
+### The research task, same refresh
+
+`Overnight-Buy-Hold-Task` came through the same way on **2026-12-17**, as *Overnight Hold Against Buy And Hold —
+Additional Materials*, now **Task 1 of 1, Part 1 (Research Tasks)**. It holds two editions on the same rule:
+`PAGE_TEXT.md` is the December edition and `PAGE_TEXT_2026-10-20.md` the October one. Nearly double the length:
+the task is unchanged, and what is new is the worked detail under it — seven named gates, the mirror identity
+stated as **three pieces** rather than two, the week's financing nights, return per unit of exposure, MAE from
+one-minute bars, and two real citations (Kelly and Clark 2011; Lou, Polk and Skouras 2019). The digest is in
+`../buy-and-hold-notes.md` §0.
+
+‡ The refreshed task carries **seven figures**, and its own disclaimer says every one of them is drawn from
+**simulated data**: "No figure in this task shows a price of Nasdaq, of gold or of any real instrument." They are
+transcribed as their headline numbers and captions, and none is reproduced as an image, so the figure count stays
+zero. Do not read any number in those figures as a market observation.

@@ -382,7 +382,10 @@ function panel(key, rows, grossRows, bh0, cfd, cfdLabel) {
   return `<div class="panel"><h2>${LABEL[key]} <span style="color:var(--mut);font-weight:400;font-size:13px">· ${rows[0].d} → ${rows.at(-1).x}</span>${VERDICT[key] ? ` <span class="tag">${VERDICT[key]}</span>` : ''}</h2>
     <div class="facts">
       <span>Time in market <b>${(exposure * 100).toFixed(1)}%</b> of all hours</span>
-      <span>CAGR per unit of exposure <b>${fmt(net.cagr / exposure, 1)}%</b> (buy &amp; hold ${fmt(bh.cagr, 1)}% at 100%)</span>
+      <span>Return per unit of exposure <b>${fmt(net.total / exposure, 1)}%</b> total (buy &amp; hold ${fmt(bh.total, 1)}% at 100% of the hours)
+        <span class="note" style="display:inline">— the total return scaled linearly by time in market, which is the task's own definition. As a rate that is
+        ${fmt((Math.pow(1 + net.total / exposure / 100, 1 / years) - 1) * 100, 1)}% a year against ${fmt(bh.cagr, 1)}%. Corrected 2026-12-17: this line used to divide the
+        <i>CAGR</i> by exposure, which is not the same operation and read about 3 points a year too high.</span></span>
       <span>Correlation to buy &amp; hold <b>${fmt(c)}</b> <span class="note" style="display:inline">(gross overnight vs the 20:00→20:00 move that contains it)</span></span>
     </div>
     ${missingNote(key, rows)}
