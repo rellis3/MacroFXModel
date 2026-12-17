@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMA9 x VWAP — trade book</title>
+<!-- Data: analysis/output/ema9-vwap-backtest/book.json, built by
+     `python scripts/ema9-vwap-backtest/build_book.py` from the same rule code the banked
+     studies ran (scripts/ema9-vwap-cross-3m/{engine,core,study}.py). Studies:
+     ema9-vwap-cross-3m-oot (NULL, powered) and ema9-vwap-20bar (Q1 UNDERPOWERED, Q2 NULL).
+     Stats battery: js/backtestStats.js, the same module the other backtest pages use. -->
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --text2:#c9d1d9; --text3:#8b949e;
+          --pos:#3fb950; --neg:#e5534b; --amber:#d29922; --blue:#4a8ee8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:1400px; margin:0 auto; padding:18px 16px 56px; display:grid; gap:16px; }
+  h1 { font-size:20px; margin:0; } h2 { font-size:13px; margin:0 0 8px; color:var(--text3); text-transform:uppercase; letter-spacing:.08em; font-weight:600; }
+  h3 { font-size:15px; margin:0 0 6px; }
+  .sub { color:var(--text3); max-width:120ch; margin:4px 0 0; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:6px; padding:14px; min-width:0; }
+  .verdict { border-left:3px solid var(--neg); background:#1c1416; }
+  .verdict b { color:#f0a5a0; }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+  th, td { padding:5px 8px; border-bottom:1px solid var(--border); text-align:right; white-space:nowrap; }
+  th:first-child, td:first-child, td.l, th.l { text-align:left; }
+  th { color:var(--text3); font-weight:500; font-size:12px; position:sticky; top:0; background:var(--card); z-index:1; }
+  td.l { white-space:normal; }
+  .tbl { overflow-x:auto; } .scroll { max-height:560px; overflow:auto; }
+  .muted, .note { color:var(--text3); } .note { font-size:12px; max-width:125ch; }
+  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+  .ctl { display:flex; gap:6px; align-items:center; }
+  select, input[type=text] { background:#21262d; color:var(--text); border:1px solid var(--border); border-radius:5px; padding:4px 8px; font:inherit; }
+  label { color:var(--text2); }
+  button { background:#21262d; color:var(--text2); border:1px solid var(--border); border-radius:5px; padding:4px 10px; cursor:pointer; font:inherit; }
+  button:hover { border-color:#5a6372; } button.on { background:#1f3a5f; color:#fff; border-color:#1f6feb; }
+  .gp { color:var(--pos); } .gn { color:var(--neg); } .dim { color:#6e7681; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; }
+  .kpi { background:#0d1117; border:1px solid var(--border); border-radius:5px; padding:10px; }
+  .kpi b { display:block; font-size:17px; } .kpi span { color:var(--text3); font-size:12px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .chip { padding:3px 10px; border-radius:12px; border:1px solid var(--border); background:#21262d; color:var(--text3); cursor:pointer; font-size:12px; }
+  .chip.on { background:#1f3a5f; color:#fff; border-color:#1f6feb; }
+  .badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11px; font-weight:600; }
+  .b-null { background:#3a1f1f; color:#f0a5a0; } .b-under { background:#2d2a1f; color:#d8c27a; } .b-shown { background:#21262d; color:var(--text3); }
+  svg { display:block; width:100%; height:300px; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--text3); margin-top:6px; }
+  .legend i { display:inline-block; width:14px; height:2px; vertical-align:middle; margin-right:5px; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(420px, 1fr)); gap:16px; }
+  .loading { color:var(--text3); padding:30px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div>
+    <h1>EMA9 &times; VWAP — the trade book</h1>
+    <p class="sub">Every trade the two banked studies scored, as a portfolio: the clip's own rule and the 20-bar
+    hold, on six index markets, 2016&ndash;2026. Built from the same rule code the studies ran, so a number here is a
+    number a study scored.</p>
+  </div>
+
+  <div class="card verdict">
+    <h2>What this page is, and is not</h2>
+    <p style="margin:0 0 8px"><b>Both arms are banked as failures.</b> The clip's rule is
+    <span class="badge b-null">NULL, powered</span> (<code>ema9-vwap-cross-3m-oot</code>) and the 20-bar hold is
+    <span class="badge b-under">UNDERPOWERED</span> on its gross cell and <span class="badge b-null">NULL, powered</span>
+    on its net cell (<code>ema9-vwap-20bar</code>). This page exists so the trades can be looked at, sorted and exported
+    &mdash; not because there is a system here.</p>
+    <p class="note" style="margin:0">An equity curve of a null still wanders, and a wandering curve reads like a system to
+    the eye. Read the <b>net</b> curve, which is the default, and read the bp-per-trade figure next to it. The cost line is
+    the whole story on both arms: each one earns roughly nothing gross and loses the spread.</p>
+  </div>
+
+  <div class="card">
+    <h2>Controls</h2>
+    <div class="controls">
+      <div class="ctl"><label>Arm</label>
+        <select id="arm">
+          <option value="hold20">20-bar hold (the decomposition cell)</option>
+          <option value="rule">The clip's rule (EMA9 exit)</option>
+        </select>
+      </div>
+      <div class="ctl"><label>Costs</label>
+        <select id="cost">
+          <option value="inst">per instrument (0.60&ndash;1.30 bp)</option>
+          <option value="flat">flat 0.68 bp (as the banked decade run)</option>
+          <option value="gross">gross, no costs</option>
+          <option value="x15">per instrument &times; 1.5</option>
+          <option value="x3">per instrument &times; 3</option>
+        </select>
+      </div>
+      <div class="ctl"><label>From</label><input type="text" id="from" size="10" placeholder="2016-01-04"></div>
+      <div class="ctl"><label>To</label><input type="text" id="to" size="10" placeholder="2026-12-11"></div>
+      <div class="ctl"><button id="scoredOnly">Scored window only</button><button id="reset">Reset</button></div>
+    </div>
+    <div class="chips" id="markets" style="margin-top:10px"></div>
+    <p class="note" id="scope" style="margin:10px 0 0"></p>
+  </div>
+
+  <div id="body" style="display:none; gap:16px;">
+
+    <div class="card">
+      <h2>Portfolio</h2>
+      <div class="kpis" id="kpis"></div>
+      <p class="note" style="margin:10px 0 0"><b>Sizing.</b> Every trade is one unit of notional, so a result is in basis
+      points of the price it was taken at. A market's day is the sum of its trades that day; the portfolio's day is the
+      equal-weight mean of the markets that traded that day. No vol targeting, no compounding of position size, no
+      leverage &mdash; the curve below is a cumulative sum of basis points, not a compounded account.</p>
+    </div>
+
+    <div class="card">
+      <h2>Equity, cumulative basis points</h2>
+      <svg id="chart" viewBox="0 0 1000 300" preserveAspectRatio="none"></svg>
+      <div class="legend">
+        <span><i style="background:#4a8ee8"></i>net, after costs</span>
+        <span><i style="background:#6e7681"></i>gross, before costs</span>
+        <span><i style="background:#e5534b"></i>zero</span>
+        <span id="chartNote" class="dim"></span>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Standard stats &mdash; the portfolio, daily</h2>
+        <div class="tbl"><table id="pstats"></table></div>
+        <p class="note" style="margin:8px 0 0">Daily, not per trade, on purpose: six markets trading one signal at the
+        same time are not independent bets, so a per-trade Sharpe annualised by &radic;(trades/yr) would flatter the book.
+        <code>js/backtestStats.js</code> carries that warning in its own comments; this is the number it calls honest.</p>
+      </div>
+      <div class="card">
+        <h2>Per-trade battery</h2>
+        <div class="tbl"><table id="tstats"></table></div>
+        <p class="note" style="margin:8px 0 0">The per-trade view of the same filtered book, with the bootstrap and
+        shuffled-order drawdown the module computes. Shown for completeness; the daily table on the left is the headline.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>By market</h2>
+      <div class="tbl"><table id="bymkt"></table></div>
+      <p class="note" style="margin:8px 0 0">Each market scored on its own trades, at the cost basis selected above.
+      <b>Scored</b> marks which study actually pre-registered that market on that arm; the rest is shown, never scored.</p>
+    </div>
+
+    <div class="card">
+      <h2>By year</h2>
+      <div class="tbl"><table id="byyear"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Trades</h2>
+      <div class="controls" style="margin-bottom:10px">
+        <div class="ctl"><label>Sort</label>
+          <select id="sort">
+            <option value="date">date, oldest first</option>
+            <option value="-date">date, newest first</option>
+            <option value="-net">best result first</option>
+            <option value="net">worst result first</option>
+          </select>
+        </div>
+        <div class="ctl"><label>Show</label>
+          <select id="page"><option value="200">200</option><option value="1000">1000</option><option value="5000">5000</option></select>
+          <span class="muted" id="tradeCount"></span>
+        </div>
+      </div>
+      <div class="tbl scroll"><table id="trades"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Export</h2>
+      <div class="controls">
+        <button id="csvTrades">Trades (as filtered) &rarr; CSV</button>
+        <button id="csvDaily">Daily portfolio series &rarr; CSV</button>
+        <button id="csvStats">Stats and per-market summary &rarr; CSV</button>
+      </div>
+      <p class="note" style="margin:10px 0 0">The exports carry exactly what is on screen, at the cost basis and filters
+      selected. The complete ledgers, with every price, are also on disk:
+      <code>analysis/output/ema9-vwap-backtest/trades_hold20.csv.gz</code> and <code>trades_rule.csv.gz</code>
+      (45,054 trades each).</p>
+    </div>
+
+    <div class="card">
+      <h2>How the trades were made</h2>
+      <div id="method"></div>
+    </div>
+
+  </div>
+  <div class="loading" id="loading">Loading the trade book&hellip;</div>
+</div>
+
+<script src="js/commandHub.js"></script>
+<script type="module">
+import { backtestStats, portfolioStats } from './js/backtestStats.js';
+
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 2) => (x === null || x === undefined || !Number.isFinite(x)) ? '—' : x.toFixed(d);
+const sgn = (x, d = 2) => (x > 0 ? '+' : '') + fmt(x, d);
+const cls = x => x > 0 ? 'gp' : x < 0 ? 'gn' : 'dim';
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+let BOOK = null, ARM = null;
+const state = { arm: 'hold20', cost: 'inst', from: null, to: null, markets: new Set() };
+
+/** Cost in bp for one trade, under the selected basis. */
+function costFor(inst) {
+  const c = BOOK.cost_bp[inst] ?? 0;
+  switch (state.cost) {
+    case 'gross': return 0;
+    case 'flat': return 0.68;
+    case 'x15': return c * 1.5;
+    case 'x3': return c * 3;
+    default: return c;
+  }
+}
+
+/** The filtered book as plain trade objects. */
+function filtered() {
+  const a = ARM, t = a.t, out = [];
+  for (let k = 0; k < a.n; k++) {
+    const inst = a.insts[t.i[k]];
+    if (!state.markets.has(inst)) continue;
+    const date = a.dates[t.d[k]];
+    if (state.from && date < state.from) continue;
+    if (state.to && date > state.to) continue;
+    const cost = costFor(inst);
+    out.push({ inst, date, entry: t.e[k], exit: t.x[k], side: t.s[k], bars: t.b[k],
+               px0: t.p0[k], px1: t.p1[k], gross: t.g[k], cost, net: t.g[k] - cost });
+  }
+  return out;
+}
+
+/** Per-day portfolio series: a market's day is the sum of its trades; the book is the mean across markets live that day. */
+function dailySeries(trades) {
+  const byDay = new Map();
+  for (const tr of trades) {
+    let d = byDay.get(tr.date);
+    if (!d) byDay.set(tr.date, d = new Map());
+    const m = d.get(tr.inst) || { g: 0, n: 0 };
+    m.g += tr.gross; m.n += tr.net;
+    d.set(tr.inst, m);
+  }
+  const dates = [...byDay.keys()].sort();
+  const gross = [], net = [];
+  for (const dt of dates) {
+    const ms = [...byDay.get(dt).values()];
+    gross.push(ms.reduce((s, m) => s + m.g, 0) / ms.length);
+    net.push(ms.reduce((s, m) => s + m.n, 0) / ms.length);
+  }
+  return { dates, gross, net };
+}
+
+function cum(arr) { let s = 0; return arr.map(x => (s += x)); }
+
+function drawChart(d) {
+  const svg = $('chart'), W = 1000, H = 300, pad = { l: 46, r: 8, t: 10, b: 18 };
+  if (!d.dates.length) { svg.innerHTML = ''; return; }
+  const cn = cum(d.net), cg = cum(d.gross);
+  const lo = Math.min(0, ...cn, ...cg), hi = Math.max(0, ...cn, ...cg);
+  const x = i => pad.l + (W - pad.l - pad.r) * (d.dates.length < 2 ? 0 : i / (d.dates.length - 1));
+  const y = v => pad.t + (H - pad.t - pad.b) * (1 - (v - lo) / ((hi - lo) || 1));
+  const path = a => a.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const ticks = [lo, lo + (hi - lo) / 2, hi].map(v =>
+    `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#30363d" stroke-width="1"/>` +
+    `<text x="4" y="${(y(v) + 4).toFixed(1)}" fill="#8b949e" font-size="11">${Math.round(v)}</text>`).join('');
+  svg.innerHTML = ticks +
+    `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="#e5534b" stroke-width="1" stroke-dasharray="3 3"/>` +
+    `<path d="${path(cg)}" fill="none" stroke="#6e7681" stroke-width="1.2"/>` +
+    `<path d="${path(cn)}" fill="none" stroke="#4a8ee8" stroke-width="1.6"/>` +
+    `<text x="${pad.l}" y="${H - 4}" fill="#8b949e" font-size="11">${d.dates[0]}</text>` +
+    `<text x="${W - pad.r}" y="${H - 4}" fill="#8b949e" font-size="11" text-anchor="end">${d.dates[d.dates.length - 1]}</text>`;
+  $('chartNote').textContent = `${d.dates.length} trading days, ${Math.round(cn[cn.length - 1])} bp net end to end`;
+}
+
+function kpiRow(trades, daily) {
+  const n = trades.length;
+  const g = n ? trades.reduce((s, t) => s + t.gross, 0) / n : 0;
+  const net = n ? trades.reduce((s, t) => s + t.net, 0) / n : 0;
+  const totalNet = daily.net.reduce((s, x) => s + x, 0);
+  const win = n ? trades.filter(t => t.net > 0).length / n : 0;
+  const cost = n ? trades.reduce((s, t) => s + t.cost, 0) / n : 0;
+  const k = [
+    ['bp per trade, net', sgn(net, 3), cls(net), `${n.toLocaleString()} trades`],
+    ['bp per trade, gross', sgn(g, 3), cls(g), `break-even cost ${fmt(g, 3)} bp`],
+    ['cost paid', fmt(cost, 3) + ' bp', 'dim', 'mean round trip'],
+    ['portfolio, net', Math.round(totalNet).toLocaleString() + ' bp', cls(totalNet), `over ${daily.dates.length.toLocaleString()} days`],
+    ['win rate', (win * 100).toFixed(1) + '%', win > 0.5 ? 'gp' : 'gn', 'per trade, net'],
+    ['bp per day', sgn(daily.dates.length ? totalNet / daily.dates.length : 0, 3), cls(totalNet), 'portfolio'],
+  ];
+  $('kpis').innerHTML = k.map(([lab, val, c, sub]) =>
+    `<div class="kpi"><span>${lab}</span><b class="${c}">${val}</b><span>${sub}</span></div>`).join('');
+}
+
+const PSTAT_ROWS = [
+  ['days', 'Trading days', 0, ''],
+  ['sharpe', 'Sharpe (daily, annualised)', 2, 'mean ÷ sd of the daily book × √252'],
+  ['sortino', 'Sortino', 2, 'same, downside deviation only'],
+  ['psr', 'P(true Sharpe > 0)', 3, 'penalises a short sample, negative skew and fat tails'],
+  ['cagr', 'CAGR %', 2, 'compounded on the daily series at 1× notional'],
+  ['maxDD', 'Max drawdown %', 2, 'peak to trough of that same compounded curve'],
+  ['calmar', 'Calmar', 2, 'CAGR ÷ |max drawdown|'],
+  ['annVol', 'Annual vol %', 2, ''],
+  ['winRate', 'Positive days %', 1, 'a day, not a trade'],
+  ['profitFactor', 'Profit factor', 2, 'gross positive days ÷ gross negative days'],
+  ['skew', 'Skew', 2, ''],
+  ['excessKurt', 'Excess kurtosis', 2, 'fat tails above a normal'],
+  ['acf1', 'Lag-1 autocorrelation', 3, 'below zero = mean-reverting days'],
+  ['var95', 'Daily VaR 95 %', 3, 'the loss the worst 5% of days exceed'],
+  ['cvar95', 'Daily CVaR 95 %', 3, 'the mean loss beyond that'],
+];
+
+function renderPstats(daily) {
+  const pct = daily.net.map(x => x / 100);       // bp -> % of price, the module's units
+  const s = pct.length > 2 ? portfolioStats(pct, { targetVol: 10 }) : { days: pct.length };
+  const rows = PSTAT_ROWS.map(([k, lab, d, why]) => {
+    const v = s[k];
+    if (v === undefined) return '';
+    const num = typeof v === 'number' ? (d ? fmt(v, d) : Math.round(v).toLocaleString()) : esc(v);
+    const c = ['sharpe', 'sortino', 'cagr', 'calmar', 'profitFactor'].includes(k) && typeof v === 'number' ? cls(v) : '';
+    return `<tr><td class="l">${lab}</td><td class="${c}">${num}</td><td class="l note">${why}</td></tr>`;
+  }).join('');
+  $('pstats').innerHTML = `<thead><tr><th class="l">Measure</th><th>Value</th><th class="l">What it is</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function renderTstats(trades) {
+  const pnl = trades.map(t => t.net / 100), dates = trades.map(t => t.date);
+  const s = pnl.length > 2 ? backtestStats(pnl, dates, { mcRuns: 300, bootRuns: 300 }) : { trades: pnl.length };
+  const rows = [
+    ['Trades', (s.trades || 0).toLocaleString(), ''],
+    ['Expectancy % per trade', fmt(s.expectancy, 4), `${sgn((s.expectancy || 0) * 100, 3)} bp`],
+    ['Win rate', s.winRate !== undefined ? (s.winRate * 100).toFixed(1) + '%' : '—', ''],
+    ['Profit factor', fmt(s.profitFactor), 'gross wins ÷ gross losses'],
+    ['Payoff', fmt(s.payoff), 'mean win ÷ mean loss'],
+    ['Total %', fmt(s.totalPnl), 'sum of every trade, 1 unit each'],
+    ['Max drawdown %', fmt(s.maxDD), `${s.maxDDdur ?? '—'} trades underwater at worst`],
+    ['Bootstrap total, p5 → p95', s.bootstrap ? `${fmt(s.bootstrap.total.p5)} → ${fmt(s.bootstrap.total.p95)}` : '—', 'resampling the trades'],
+    ['P(book profitable)', s.bootstrap ? fmt(s.bootstrap.pPositive, 3) : '—', 'share of resamples above zero'],
+    ['Shuffled-order max DD, p95', s.montecarlo ? fmt(s.montecarlo.maxDD.p95) : '—', 'same trades, a different order'],
+  ].map(([lab, v, why]) => `<tr><td class="l">${lab}</td><td>${v}</td><td class="l note">${why}</td></tr>`).join('');
+  $('tstats').innerHTML = `<thead><tr><th class="l">Measure</th><th>Value</th><th class="l">What it is</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function renderByMarket(trades) {
+  const scored = new Set(BOOK.scored[state.arm].markets);
+  const by = new Map();
+  for (const t of trades) {
+    const m = by.get(t.inst) || { n: 0, g: 0, net: 0, w: 0 };
+    m.n++; m.g += t.gross; m.net += t.net; if (t.net > 0) m.w++;
+    by.set(t.inst, m);
+  }
+  const rows = ARM.insts.filter(i => by.has(i)).map(i => {
+    const m = by.get(i), info = BOOK.markets[i];
+    const g = m.g / m.n, net = m.net / m.n;
+    return `<tr><td class="l">${i} <span class="muted">${esc(info.label)}</span></td>` +
+      `<td>${m.n.toLocaleString()}</td><td class="${cls(g)}">${sgn(g, 3)}</td><td class="${cls(net)}">${sgn(net, 3)}</td>` +
+      `<td class="${cls(m.net)}">${Math.round(m.net).toLocaleString()}</td><td>${(m.w / m.n * 100).toFixed(1)}%</td>` +
+      `<td>${fmt(BOOK.cost_bp[i], 2)}</td><td class="l muted">${esc(info.hours)} ${esc(info.tz.split('/')[1] || '')}</td>` +
+      `<td>${scored.has(i) ? '<span class="badge b-null">scored</span>' : '<span class="badge b-shown">shown only</span>'}</td></tr>`;
+  }).join('');
+  $('bymkt').innerHTML = `<thead><tr><th class="l">Market</th><th>Trades</th><th>Gross bp</th><th>Net bp</th>` +
+    `<th>Total net bp</th><th>Win</th><th>Cost bp</th><th class="l">Cash session</th><th>In the study</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function renderByYear(trades) {
+  const by = new Map();
+  for (const t of trades) {
+    const y = t.date.slice(0, 4);
+    const m = by.get(y) || { n: 0, g: 0, net: 0 };
+    m.n++; m.g += t.gross; m.net += t.net; by.set(y, m);
+  }
+  const rows = [...by.keys()].sort().map(y => {
+    const m = by.get(y), g = m.g / m.n, net = m.net / m.n;
+    return `<tr><td class="l">${y}</td><td>${m.n.toLocaleString()}</td><td class="${cls(g)}">${sgn(g, 3)}</td>` +
+      `<td class="${cls(net)}">${sgn(net, 3)}</td><td class="${cls(m.net)}">${Math.round(m.net).toLocaleString()}</td></tr>`;
+  }).join('');
+  $('byyear').innerHTML = `<thead><tr><th class="l">Year</th><th>Trades</th><th>Gross bp</th><th>Net bp</th><th>Total net bp</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function sortTrades(trades) {
+  const s = $('sort').value, a = trades.slice();
+  if (s === 'date') a.sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
+  else if (s === '-date') a.sort((x, y) => x.date > y.date ? -1 : x.date < y.date ? 1 : 0);
+  else if (s === '-net') a.sort((x, y) => y.net - x.net);
+  else a.sort((x, y) => x.net - y.net);
+  return a;
+}
+
+function renderTrades(trades) {
+  const lim = +$('page').value, a = sortTrades(trades).slice(0, lim);
+  $('tradeCount').textContent = `of ${trades.length.toLocaleString()}`;
+  const rows = a.map(t =>
+    `<tr><td class="l">${t.date}</td><td class="l">${t.inst}</td><td class="${t.side > 0 ? 'gp' : 'gn'}">${t.side > 0 ? 'long' : 'short'}</td>` +
+    `<td>${t.entry}</td><td>${t.exit}</td><td>${t.bars}</td><td>${fmt(t.px0, 2)}</td><td>${fmt(t.px1, 2)}</td>` +
+    `<td class="${cls(t.gross)}">${sgn(t.gross, 2)}</td><td class="dim">${fmt(t.cost, 2)}</td><td class="${cls(t.net)}">${sgn(t.net, 2)}</td></tr>`).join('');
+  $('trades').innerHTML = `<thead><tr><th class="l">Date</th><th class="l">Market</th><th>Side</th><th>In</th><th>Out</th>` +
+    `<th>Bars</th><th>Entry</th><th>Exit</th><th>Gross bp</th><th>Cost</th><th>Net bp</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function renderMethod() {
+  const s = BOOK.scored[state.arm];
+  $('method').innerHTML = `
+    <p class="note" style="margin:0 0 8px"><b>The rule.</b> 3-minute bars of each market's own cash session. The 9-period
+    EMA of the close against the session VWAP of OHLC4, weighted by real traded volume. A cross is confirmed on a bar's
+    <i>close</i> and filled at the <b>next bar's open</b> &mdash; never the signal bar's close, which is the lookahead that
+    has bitten this repo three times. ${state.arm === 'hold20'
+      ? 'The position is then held exactly 20 bars (60 minutes) and closed on that bar\'s close, whatever has happened in between.'
+      : 'The position is closed when a candle closes back through the EMA9, again at the next bar\'s open, and flat at the cash close.'}</p>
+    <p class="note" style="margin:0 0 8px"><b>Highs and lows.</b> A 3-minute bar's high is the max of its three M1 highs and
+    its low the min of its three M1 lows, from the OANDA M1 mid store. No decision on this page reads a high or a low: entries
+    and exits are opens and closes only. Highs and lows enter the <i>price</i>, through the VWAP's OHLC4 typical price, which
+    is the rule as the clip states it.</p>
+    <p class="note" style="margin:0 0 8px"><b>Costs.</b> Round-trip estimates from the repo's own cost table
+    (<code>scripts/market-stats/playbook.py</code>): DE30 0.70, UK100 1.20, NQ 0.68, SPX500 0.80, DOW 0.60, RUT 1.30 bp.
+    These are estimates, not fills. The 2012&ndash;15 OANDA audit found realised spreads 1.5&ndash;3.7&times; the estimates on
+    older data, which is why the &times;1.5 and &times;3 bases are offered above.</p>
+    <p class="note" style="margin:0"><b>What was scored on this arm.</b> <code>${esc(s.study)}</code> &mdash;
+    ${esc(s.verdict)} &mdash; on ${s.markets.join(', ')}, ${s.from} to ${s.to}: ${esc(s.headline)}. Everything outside that
+    span or those markets is shown here and was never scored; treat it as description. The page's default cost basis is
+    per-instrument, so the US rule arm reads a little worse here than the banked decade run, which used a flat 0.68 bp on all
+    four &mdash; pick "flat 0.68 bp" above to reproduce it exactly.</p>`;
+}
+
+// ── CSV ───────────────────────────────────────────────────────────────────────
+function save(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const csvOf = (head, rows) => [head.join(','), ...rows.map(r => r.map(v =>
+  typeof v === 'string' && /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(','))].join('\n');
+const stamp = () => new Date().toISOString().slice(0, 10);
+
+function render() {
+  ARM = BOOK.arms[state.arm];
+  const trades = filtered();
+  const daily = dailySeries(trades);
+  $('scope').innerHTML = `<b>${trades.length.toLocaleString()}</b> trades on <b>${state.markets.size}</b> markets, ` +
+    `${daily.dates.length ? daily.dates[0] + ' to ' + daily.dates[daily.dates.length - 1] : 'no dates'}. ` +
+    `Arm: ${esc(ARM.label)}.`;
+  if (!trades.length) { $('body').style.display = 'none'; return; }
+  $('body').style.display = 'grid';
+  kpiRow(trades, daily);
+  drawChart(daily);
+  renderPstats(daily);
+  renderTstats(trades);
+  renderByMarket(trades);
+  renderByYear(trades);
+  renderTrades(trades);
+  renderMethod();
+
+  $('csvTrades').onclick = () => save(`ema9-vwap-${state.arm}-trades-${stamp()}.csv`,
+    csvOf(['date', 'market', 'side', 'entry_time', 'exit_time', 'bars_held', 'entry_px', 'exit_px', 'gross_bp', 'cost_bp', 'net_bp'],
+      sortTrades(trades).map(t => [t.date, t.inst, t.side > 0 ? 'long' : 'short', t.entry, t.exit, t.bars,
+        t.px0, t.px1, t.gross.toFixed(4), t.cost.toFixed(2), t.net.toFixed(4)])));
+  $('csvDaily').onclick = () => {
+    const cn = cum(daily.net), cg = cum(daily.gross);
+    save(`ema9-vwap-${state.arm}-daily-${stamp()}.csv`,
+      csvOf(['date', 'gross_bp', 'net_bp', 'cum_gross_bp', 'cum_net_bp'],
+        daily.dates.map((d, i) => [d, daily.gross[i].toFixed(4), daily.net[i].toFixed(4), cg[i].toFixed(2), cn[i].toFixed(2)])));
+  };
+  $('csvStats').onclick = () => {
+    const pct = daily.net.map(x => x / 100);
+    const ps = pct.length > 2 ? portfolioStats(pct, { targetVol: 10 }) : {};
+    const rows = [['arm', state.arm], ['cost_basis', state.cost], ['markets', [...state.markets].join(' ')],
+      ['from', daily.dates[0]], ['to', daily.dates[daily.dates.length - 1]], ['trades', trades.length],
+      ['gross_bp_per_trade', (trades.reduce((s, t) => s + t.gross, 0) / trades.length).toFixed(4)],
+      ['net_bp_per_trade', (trades.reduce((s, t) => s + t.net, 0) / trades.length).toFixed(4)],
+      ...PSTAT_ROWS.filter(([k]) => ps[k] !== undefined).map(([k, lab]) => [lab, ps[k]])];
+    const by = ARM.insts.filter(i => state.markets.has(i)).map(i => {
+      const ts = trades.filter(t => t.inst === i);
+      return ts.length ? [`${i}_net_bp_per_trade`, (ts.reduce((s, t) => s + t.net, 0) / ts.length).toFixed(4)] : null;
+    }).filter(Boolean);
+    save(`ema9-vwap-${state.arm}-stats-${stamp()}.csv`, csvOf(['measure', 'value'], [...rows, ...by]));
+  };
+}
+
+function marketChips() {
+  $('markets').innerHTML = Object.keys(BOOK.markets).map(m =>
+    `<span class="chip on" data-m="${m}">${m}</span>`).join('') +
+    `<span class="chip" data-all="1" style="border-style:dashed">all / none</span>`;
+  $('markets').onclick = e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    if (c.dataset.all) {
+      const on = state.markets.size < Object.keys(BOOK.markets).length;
+      state.markets = new Set(on ? Object.keys(BOOK.markets) : []);
+      [...$('markets').querySelectorAll('[data-m]')].forEach(x => x.classList.toggle('on', on));
+    } else {
+      const m = c.dataset.m;
+      if (state.markets.has(m)) state.markets.delete(m); else state.markets.add(m);
+      c.classList.toggle('on', state.markets.has(m));
+    }
+    render();
+  };
+}
+
+(async function init() {
+  try {
+    const r = await fetch('analysis/output/ema9-vwap-backtest/book.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(`book.json ${r.status}`);
+    BOOK = await r.json();
+  } catch (e) {
+    $('loading').innerHTML = `Could not load the trade book: ${esc(e.message)}.<br><span class="note">Build it with ` +
+      `<code>python scripts/ema9-vwap-backtest/build_book.py</code>.</span>`;
+    return;
+  }
+  $('loading').style.display = 'none';
+  state.markets = new Set(Object.keys(BOOK.markets));
+  marketChips();
+  $('arm').onchange = () => { state.arm = $('arm').value; render(); };
+  $('cost').onchange = () => { state.cost = $('cost').value; render(); };
+  $('from').onchange = () => { state.from = $('from').value.trim() || null; render(); };
+  $('to').onchange = () => { state.to = $('to').value.trim() || null; render(); };
+  $('sort').onchange = () => render();
+  $('page').onchange = () => render();
+  $('scoredOnly').onclick = () => {
+    const s = BOOK.scored[state.arm];
+    state.from = s.from; state.to = s.to;
+    state.markets = new Set(s.markets);
+    $('from').value = s.from; $('to').value = s.to;
+    [...$('markets').querySelectorAll('[data-m]')].forEach(x => x.classList.toggle('on', state.markets.has(x.dataset.m)));
+    render();
+  };
+  $('reset').onclick = () => {
+    state.from = state.to = null; $('from').value = ''; $('to').value = '';
+    state.markets = new Set(Object.keys(BOOK.markets));
+    [...$('markets').querySelectorAll('[data-m]')].forEach(x => x.classList.add('on'));
+    state.cost = 'inst'; $('cost').value = 'inst';
+    render();
+  };
+  render();
+})();
+</script>
+</body>
+</html>

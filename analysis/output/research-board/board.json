@@ -89,7 +89,8 @@
    "links": [
     "forge/EMA9_VWAP_20BAR_PREREG.md",
     "analysis/output/ema9-vwap-20bar/RESULTS.md",
-    "plans/MISC_STUDIES.md"
+    "plans/MISC_STUDIES.md",
+    "ema9-vwap-backtest.html"
    ],
    "from": "ema9-vwap-cross-3m-oot",
    "verdict": "UNDERPOWERED (Q1 gross); NULL, powered (Q2 net)",
@@ -101,6 +102,10 @@
     [
      "2026-12-17",
      "run finished, QA clean, banked underpowered on Q1 with the powered Q2 null stated beside it; the -oot entry now says the candidate is spent"
+    ],
+    [
+     "2026-12-17",
+     "trade book on the site: ema9-vwap-backtest.html, both arms on six markets as a portfolio, standard stats and CSV exports"
     ]
    ]
   },
@@ -124,7 +129,8 @@
    "links": [
     "forge/EMA9_VWAP_CROSS_3M_OOT_PREREG.md",
     "analysis/output/ema9-vwap-cross-3m-oot/RESULTS.md",
-    "plans/MISC_STUDIES.md"
+    "plans/MISC_STUDIES.md",
+    "ema9-vwap-backtest.html"
    ],
    "from": "",
    "verdict": "NULL (powered); first run UNDERPOWERED",
@@ -136,6 +142,10 @@
     [
      "2026-12-16",
      "owner: run it on the ten years with real volume; prereg 2, laptop run, NULL and powered; decomposed"
+    ],
+    [
+     "2026-12-17",
+     "trade book on the site: ema9-vwap-backtest.html, both arms on six markets as a portfolio, standard stats and CSV exports"
     ]
    ]
   },
