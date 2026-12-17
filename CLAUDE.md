@@ -49,7 +49,9 @@ every push after yours fails as well.
    echo "x 0 refs/heads/main 0" | sh .githooks/pre-push
    ```
    On a clone with `git config core.hooksPath .githooks` this runs automatically on `git push` to main.
-   Cloud sessions don't have that hook, so run it by hand.
+   Cloud sessions don't have that git hook, but `.claude/settings.json` now carries a `PreToolUse` hook that runs the same
+   guard before any `git push`, on any branch, and blocks the push if it fails. The session branch is covered too, because
+   merging its PR is the deploy. Nothing to remember.
 2. If one fails, the message names the list. Add your file or host there with a one-line reason. The usual ones:
    - `js/infoMap.js` `EXCLUDED_PAGES`: a new research page
    - `js/deskSnapshot.js` `FULL_EXCLUDED`: a new /api route not in the snapshot
@@ -78,13 +80,14 @@ sweeps held the CPU at 100% and the 21:00 recording failed: its browser could no
 ## Results and honesty (every research or strategy answer)
 
 The owner is a capable builder, not a trading expert, and asked for a teammate who tells the truth on the way in and out.
-Ideas got sold as promising and came back null after days of work, more than once. The full contract is in `MD files/CLAUDE.md`
-("How we talk about results", "Working with the owner", "Before calling a null"), which is not auto-loaded: read it before
-strategy or backtest work. The short version:
+Ideas got sold as promising and came back null after days of work, more than once. The operative contract is the **`results-honesty` skill**, which loads whenever a result is being
+described or an idea screened. It is the extract of `MD files/CLAUDE.md` ("How we talk about results", "Working with the
+owner", "Corrections and uncertainty", "Before calling a null"), which is 787 lines and not auto-loaded. The short version:
 
 - Say which you mean: built, works, or has edge. In-sample or no-cost numbers are not results. Name the benchmark.
 - Pre-register what "worked" and "didn't" look like before running (`research-protocol`). Verdicts are VALIDATED, NULL, UNDERPOWERED or CONTEXT.
-- Before calling a null, run the bug audit (alignment, lookahead, indexing, NaN, costs, a control). If it's clean, the null stands:
+- Before calling a null, run the bug audit via the **`bug-audit` agent** (alignment, lookahead, indexing, types, NaN, costs, a control).
+  Brief it with the code and data only, never with your hypothesis. If it's clean, the null stands:
   say so plainly, then decompose it. Don't keep hunting for a bug, and don't oversell the next idea to soften it.
 - No "promising", "real signal" or similar without evidence. Don't predict an untested idea's outcome. If asked for a gut read, label it a guess.
 - When corrected, check the correction against the data. Switch if it holds, without a long apology. If it doesn't, say why in a line or two.

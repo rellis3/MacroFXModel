@@ -21,8 +21,10 @@ node .claude/skills/research-protocol/scripts/research_status.mjs
 This takes about 2 seconds and is read-only. It shows the register on main, register rows and new preregs/results that
 exist **only on other branches** (work that's in flight but not merged), hygiene problems, and preregs with no banked
 verdict. Also search the Evidence Book (`js/deskEvidence.js`) and the domain registers (e.g. `cog-knowledge`'s
-`references/verdicts.md`) for the question. If someone is already on it, or it's a banked null, say so to the user
-before doing anything. "Re-running a banked null in new clothes is not allowed" (`MD files/PREREG_TEMPLATE.md`).
+`references/verdicts.md`) for the question. **Delegate that search to the `evidence-check` agent**: the Book is ~8,000
+lines and reading it inline costs the session most of its context for an answer that is three lines long. It returns
+TESTED / ADJACENT / NOT TESTED with entry ids and verdicts. If someone is already on it, or it's a banked null, say so to
+the user before doing anything. "Re-running a banked null in new clothes is not allowed" (`MD files/PREREG_TEMPLATE.md`).
 
 Then skim `education/RESEARCH_METHOD_LESSONS.md`: method lessons taken from the quant teachers, C.OG and commentators
 the owner feeds in (via the `learn-intake` skill). Apply any marked DO WORSE / DON'T DO that bear on this study's design,
