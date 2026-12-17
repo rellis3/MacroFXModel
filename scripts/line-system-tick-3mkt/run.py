@@ -11,6 +11,11 @@ import numpy as np, pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "analysis/output/line-system-tick-3mkt"
 SEED, B, BLOCK, NFAKE, MAXPASS = 20261130, 2000, 63, 20, 5
+# A trade's R is only a measurement where the arm/fill/exit minutes had a real tick path. Without one the
+# engine walks the worst-case order (open -> adverse extreme -> favourable extreme -> close), which
+# manufactures losses: line-system-portfolio-scan scored 10 markets at 0% coverage in 2026-12 and the
+# cells read NULL. Below this bar a cell is INVALID, never a verdict. Override with LS_MIN_COV.
+MIN_COV = float(os.environ.get("LS_MIN_COV", "97"))
 START, END, IS_END = pd.Timestamp("2021-01-01"), pd.Timestamp("2026-08-21"), 2022
 DK = {"GOLD": "XAUUSD", "NQ": "USATECHIDXUSD", "EURUSD": "EURUSD"}
 WIN = {"GOLD": "2m", "NQ": "2m", "EURUSD": "1m"}
@@ -319,7 +324,17 @@ def main(sym):
                      G3=bool(len(oo) and c["OOS_R"] > c["fake_p95"]), G4=bool(len(isx) and c["IS_R"] >= 0))
             if a != "base": g["G5"] = bool(len(oo) and c["diff_ci"][0] > 0)
             c["gates"] = g
-            c["verdict"] = "UNDERPOWERED" if (len(oo) < 100 or all(g.values())) else "NULL"
+            # Controls that never ran leave fake_p95 NaN, which silently fails G3 and reads as NULL.
+            bad = []
+            if not (c["coverage"] >= MIN_COV):
+                bad.append(f"tick coverage {c['coverage']:.1f}% < {MIN_COV:g}% "
+                           f"(minutes tick/fallback {ntm['tick']}/{ntm['fallback']})")
+            if NFAKE and not fm:
+                bad.append(f"0 of {NFAKE} shuffled-line controls produced a mean")
+            if bad:
+                c["verdict"] = "INVALID"; c["invalid_reason"] = "; ".join(bad)
+            else:
+                c["verdict"] = "UNDERPOWERED" if (len(oo) < 100 or all(g.values())) else "NULL"
         res["cells"][a] = c
     for a, c in res["cells"].items():
         s = (f"{sym} {a:8s} IS {c['IS_R']:+.3f} (n {c['IS_n']}) | OOS {c['OOS_R']:+.3f} "
@@ -329,6 +344,7 @@ def main(sym):
         if c.get("diff_ci"): s += f" | vs base [{c['diff_ci'][0]:+.3f},{c['diff_ci'][1]:+.3f}]"
         if "fake_p95" in c: s += f" | fake {c['fake_mean']:+.3f} p95 {c['fake_p95']:+.3f} (cov {c['fake_cov']:.0f}%)"
         if "gates" in c: s += f" | {c['gates']} -> {c['verdict']}"
+        if c.get("invalid_reason"): s += f"\n    !! NOT A RESULT: {c['invalid_reason']}"
         s += f"\n    by year {c['by_year']}"
         say(s)
     say(f"done in {(time.time() - t0) / 60:.0f} min")

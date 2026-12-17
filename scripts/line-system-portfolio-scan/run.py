@@ -189,9 +189,22 @@ def summary():
                         shorts=float(oo.R[short].mean()) if len(oo) else np.nan,
                         cov=float(X["cov"].mean() * 100) if len(X) else np.nan,
                         by_year=X.groupby(X.date.dt.year).R.agg(["count", "mean"]).round(3).reset_index().values.tolist(),
-                        in_sel=bool(len(isx) >= 30 and isx.R.mean() > 0)))
+                        valid=bool((float(X["cov"].mean() * 100) if len(X) else 0) >= M.MIN_COV and len(fm)),
+                        # A market with no tick path is the worst-case order, not a measurement: it can never
+                        # join the portfolio, whatever its IS mean looks like (2026-12-17 audit).
+                        in_sel=bool(len(isx) >= 30 and isx.R.mean() > 0
+                                    and (float(X["cov"].mean() * 100) if len(X) else 0) >= M.MIN_COV
+                                    and len(fm))))
     P = pd.DataFrame(per)
     P["bh"] = bh(P.p.fillna(1).to_numpy())
+    invalid = P[~P.valid]
+    if len(invalid):
+        print(f"\n!! {len(invalid)} of {len(P)} markets are NOT measurements and are excluded from every "
+              f"portfolio (tick coverage < {M.MIN_COV:g}% or no shuffled-line controls):", flush=True)
+        for _, r_ in invalid.iterrows():
+            print(f"     {r_.sym:8s} cov {r_.cov:5.1f}%  controls {0 if np.isnan(r_.fake_mean) else 1}  "
+                  f"(reported OOS {r_.OOS_R:+.3f} is the worst-case order, not a result)", flush=True)
+        print("   Run prefetch.py, then re-run those markets before reading any verdict.\n", flush=True)
 
     def portfolio(markets, label):
         if not markets: return dict(label=label, markets=[], verdict_gate="empty")

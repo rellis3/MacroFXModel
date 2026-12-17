@@ -48,10 +48,10 @@ forecaster made a better 6E system before costs (+0.18R vs ours, `line-edge-gold
 add it as a layer on top of our lines, which stay as they are. Score it on sessions after 2026-12-02 only. It still loses after costs
 (−0.16R), so it only matters if A shows his costs are much lower than ours.
 
-**C. Poke size on NQ and 6E (RUNNING: `line-poke-size-nq-6e`, #16).** Same 10 arms as `gold-line-poke-size`, IS 2021–22, OOS 2023–26, tick fills.
+**C. Poke size on NQ and 6E (NOT STARTED: `line-poke-size-nq-6e`, #16).** Same 10 arms as `gold-line-poke-size`, IS 2021–22, OOS 2023–26, tick fills.
 Gold was NULL, so expect little, but it is the one Jordan task we only did on one market.
 
-**D. EUR/JPY (RUNNING: in `line-system-cfd-scan` with 14 other CFDs; futures twins in `line-system-portfolio-scan`, #20).** The fourth market he trades and the only one we have never run. Needs the line build and a
+**D. EUR/JPY (INVALID RUN, must be re-run: `line-system-cfd-scan` with 14 other CFDs; futures twins in `line-system-portfolio-scan`, #20).** The fourth market he trades and the only one we have never run. Needs the line build and a
 cost figure first (no NT8 future of our own; Dukascopy ticks exist). Run the same template system with tick fills.
 
 **E. Trade examples per year (DONE: analysis/output/line-system-trade-examples, #18).** For the gold system on our lines: 2–3 trades a year 2021–2026 on the chart
@@ -60,6 +60,25 @@ cost figure first (no NT8 future of our own; Dukascopy ticks exist). Run the sam
 **F. Gold forward record, then the lockbox once (FORWARD: arm F1 of `line-system-forward-record`).** Gold is the only market positive after costs (+0.08R, CI crosses 0).
 Record it forward with the template as it is (no Asia filter: Asia carries 6% of the gross). Open the lockbox
 once, at the end.
+
+## 2a. The 2026-12-17 audit: steps C and D are not done
+
+Re-reviewing #20 with the owner on 2026-12-17, the per-market tables sitting in the two scan folders turned out not to
+be results at all (DATA_SPEC §5 #29, `analysis/output/line-system-portfolio-scan/RUN_INVALID.md`):
+
+- The tick engine's **no-tick fallback is the worst-case ordering** (every minute travels to the adverse extreme
+  first). It is the honest anti-lookahead bound, but for a fade system with a stop it manufactures losses.
+- Both scans ran with the Dukascopy feed unreachable. Nine new futures and all 15 CFDs scored at **0.0% tick
+  coverage**; only gold, NQ and EUR/USD had a warm cache, and those three reproduced their banked numbers almost
+  exactly while everything else came in 0.3-0.6R a trade lower, uniformly, across every asset class.
+- The 20 shuffled-line controls produced nothing, so `fake_p95` was NaN, gate G3 failed silently, and each cell was
+  stamped `NULL`.
+
+So "the system loses on ten more markets" was never tested. **Nothing is known about those markets yet.** The guard is
+now in code (`MIN_COV`); the re-run needs the laptop (NT8 M1 parquets, numba, and ~15,800 Dukascopy tick-hours).
+
+Until then the picture stands where `line-edge-gold-vs-eur` left it: gold +0.08R net (CI crosses 0), NQ ~0,
+EUR/USD -0.27R with no gross edge and costs 2-3x gold's.
 
 ## 3. Rules from Jordan that stay on for every run
 
