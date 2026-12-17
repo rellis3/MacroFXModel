@@ -8,6 +8,7 @@ research hub are processed with `/read-queue`. **Routes** says what each item wa
 
 | Processed | Lane | Source | Title | URL | Note | Ideas carded | Method lessons | Routes |
 |---|---|---|---|---|---|---|---|---|
+| 2026-12-17 | cog | quantitativeandmacroinsights | **Quantitative And Macro Education, the 13-lesson 2026 rewrite** (Lessons 1-13; Readings 1-2 not yet obtained) | members' site, no public mirror | [notes](../QUANT_MACRO_COURSE_2026.md) | move-leads-vix (NULL), credit-leads-equities corrections | — | study notes + two tested claims; raw PDFs are gitignored and local-only, see the notes' header |
 | 2026-11-12 | technical | quant-guild | The ULTIMATE Quant Model Tier List | https://www.youtube.com/watch?v=HURDCdJNsgA | [note](technical/quant-guild/2026-11-12-model-tier-list.md) | model-audits Q1, Q3 | #3 #5 #6 | — |
 | 2026-11-12 | technical | quant-guild | Math tier list | https://www.youtube.com/watch?v=PL7bktjkJtk | [note](technical/quant-guild/2026-11-12-math-tier-list.md) | — | #3, learning | — |
 | 2026-11-12 | technical | quant-guild | Path signatures for quant finance | https://www.youtube.com/watch?v=kv5cJDP-GGo | [note](technical/quant-guild/2026-11-12-path-signatures.md) | model-audits Q2 | #1 #2 #13 | — |
