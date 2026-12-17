@@ -164,6 +164,7 @@ export const EXCLUDED_PAGES = {
   'ask-review.html': 'owner review of Helix / Ask the desk: the thumbs on answers and the rule-graded evaluation runs (GET /api/desk-ask/review); not a feed',
   'event-odds.html': 'prediction-market odds per release (GET /api/event-odds, Kalshi): bars of the priced outcomes with consensus and the print marked; context, not a feed of its own',
   'vol-line-live.html': 'live view of the vol line engine (GET /api/vol-line-engine: bars, touches with odds and outcomes, forward scorecard), research forward test, not a feed',
+  'vol-line-conditions.html': 'research view: what the touch odds are worth sliced by confidence fifth, touch number, line family, side and hour (reads analysis/output/vol-term-structure-surface/tables/be6_arrow_direction.json, book section 44), descriptive, not a feed',
   'vol-line-odds.html': 'research view: vol term structure replay, out-of-sample odds at each forecast-line touch and vol-gap jump (reads analysis/output/vol-term-structure-surface/replay/*.json and tables/c3_grid_review.json), exploratory, not a feed',
   'vol-layer-day.html': 'research view: how the vol layer is used through a trading day (static explainer, no data feed)',
   'surprise-size.html': 'research view: does a bigger data surprise mean a bigger release-window range beyond the production forecast (surprise-size-pooled, 8 economies, reads analysis/output/surprise-size-pooled/results.json)',
