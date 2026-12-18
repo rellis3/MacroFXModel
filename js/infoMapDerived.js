@@ -4527,6 +4527,7 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/analogueView.js",
      "js/terminal/analyticsSplit.js",
+     "js/terminal/askVoice.js",
      "js/terminal/assetFavourites.js",
      "js/terminal/biasLead.js",
      "js/terminal/boePathView.js",
