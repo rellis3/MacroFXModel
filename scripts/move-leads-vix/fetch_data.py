@@ -53,7 +53,13 @@ def fetch_vix():
 def main():
     os.makedirs(OUT, exist_ok=True)
     move, vix = fetch_move(), fetch_vix()
-    dates = sorted(set(move) & set(vix))
+    # Stop at the lockbox cut. The study scores nothing after it (every cell
+    # enforces i + h <= the cut), so rows beyond it are dead weight in the
+    # artefact and were what made research_qa read the cache's extent as the
+    # scored extent. Keeping the stored dataset equal to the registered window
+    # is the honest fix; the full series is one re-fetch away if ever needed.
+    LOCKBOX = '2026-08-21'
+    dates = [d for d in sorted(set(move) & set(vix)) if d <= LOCKBOX]
     path = os.path.join(OUT, 'series.csv')
     with open(path, 'w', newline='') as f:
         w = csv.writer(f)

@@ -43,6 +43,25 @@ const BANNED = [
     pattern: /credit\s+(?:markets\s+|spreads\s+)?(?:typically\s+|often\s+|usually\s+)?leads?\s+(?:equit|stock|share)|credit\s+leads\s+equity|(?:lenders|credit)\s+(?:vote|move|react|see)[a-z]*\s+(?:here\s+)?(?:first|before)\s+(?:equit|shareholder|stock)|credit\s+moves?\s+first/i,
     why: 'credit-leads-equities is banked null: credit and equities move in the same window, neither first.',
   },
+  {
+    id: 'move-leads-vix',
+    verdicts: ['null', 'underpowered'],
+    // "MOVE leads VIX", "rate vol moves first", "bond vol precedes equity vol".
+    // Not matched: naming the March 2023 episode, which the pages may still
+    // describe as one episode so long as the line also refutes the general rule.
+    // Case-SENSITIVE on the index names. An earlier /i version matched the
+    // ordinary word "move" in "does one market's daily move lead another's",
+    // which is the lead-lag grid's own description and asserts nothing about
+    // MOVE or VIX. The index is always written MOVE; the claim is always about
+    // VIX. Lower-case "move" is left alone.
+    pattern: new RegExp([
+      String.raw`\bMOVE\s+(?:[Ii]ndex\s+)?(?:often\s+|usually\s+|typically\s+|tends?\s+to\s+)?(?:leads?|led|precedes?|preceded|spikes?\s+before|spiked\s+before)\b`,
+      String.raw`\b[Rr]ate\s+vol(?:atility)?\s+(?:often\s+|usually\s+|typically\s+|tends?\s+to\s+)?(?:leads?|led|precedes?|moves?\s+first|moved\s+first)\b`,
+      String.raw`\b[Bb]ond\s+vol(?:atility)?\s+(?:often\s+|usually\s+|typically\s+|tends?\s+to\s+)?(?:leads?|led|precedes?|moves?\s+first)\b`,
+      String.raw`\bleads?\s+(?:the\s+)?VIX\b`,
+    ].join('|')),
+    why: 'move-leads-vix is banked null (0 of 12 cells, 2002-2026 daily): bond vol and equity vol move together at +0.241, and the reverse direction is if anything stronger.',
+  },
 ];
 
 const SKIP_DIRS = new Set([

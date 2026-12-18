@@ -164,6 +164,37 @@ Two changes, both of which **demote or describe only**; neither turns a fail int
 This is a design weakness worth naming for the next study in this family: a level-spec predictor needs a level
 control, not only a change control.
 
-## RESULTS — run 2026-12-17
+### A3 — 2026-12-18 — POST-HOC (results seen)
+
+Corrections from the repo's mandatory pre-null bug audit (`bug-audit` agent). It returned **FAULT FOUND** on
+four items; **none changed a scored estimate**, and all four are fixed. Every change here demotes or
+describes.
+
+1. **results.json was not the output of `run.py`.** The first run wrote the research-protocol fields
+   (`cells`, `verdict`, `ranAt`, ...) with a separate script afterwards. That reshape silently dropped
+   `half1`, `half2`, `nw_t`, `first` and `last`, so gate (b) could not be checked from the banked file, and a
+   re-run would have overwritten it with a shape `research_qa` cannot read. `run.py` now emits the schema
+   itself.
+2. **`data.first` was a hand-written number that matched nothing in the pipeline.** It read 2003-02-12; the
+   true first scored dates are 2002-11-19 (spec A) and 2003-11-25 (spec B). Now derived from the cells.
+3. **The non-overlapping arm reported phase 0 only, and phase 0 was the extreme.** A non-overlapping grid is
+   one of h disjoint subsamples; the audit measured phase 0 at the maximum or minimum of the phase
+   distribution in all three cells whose CI excluded zero (`A_change h20 direction` +0.107 against a phase
+   mean of −0.002; `B_levelz h20 direction` −0.240 against −0.175; `A_change h5 spike` −6.21 against +0.42).
+   Every phase is now swept and reported as mean and range. The two single numbers RESULTS.md quoted have
+   been removed. The gate does not score this arm, so the 0-of-12 headline never depended on it.
+4. **The attenuation figure was overstated, in the direction that softened the null.** "~17% conservative"
+   compared a single noise draw against the *Pearson* correlation implied by the construction, while the
+   statistic scored is a *Spearman*. Measured over 200 draws at three planted sizes against the Spearman the
+   construction implies, attenuation is **~8–9%**, flat across sizes. A true +0.03 reads ≈ +0.027, not +0.025.
+
+Also fixed, which cleared the QA block: the cached `series.csv` is now fetched only to the lockbox cut. The
+study never scored a row past it, but the cache's extent was what `research_qa` read as the scored extent.
+
+**Limitation recorded:** the audit was **not blind**. It was pointed at this prereg for the registered
+definitions, and §4 states the expectation while RESULTS.md stated the verdict. A future audit should be
+briefed with the definitions quoted, not with a link to the registration.
+
+## RESULTS — run 2026-12-18 (first run 2026-12-17; re-run after the bug audit)
 
 *(not yet run)*
