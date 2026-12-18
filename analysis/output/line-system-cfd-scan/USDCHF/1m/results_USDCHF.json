@@ -72,7 +72,9 @@
     "G3": false,
     "G4": false
    },
-   "verdict": "NULL"
+   "verdict": "INVALID",
+   "verdict_as_run": "NULL",
+   "invalid_reason": "tick coverage 16.0% < 97% (minutes tick/fallback 33185/1901305); 0 of 20 shuffled-line controls produced a mean \u2014 retro-stamped by the 2026-12-17 audit; see RUN_INVALID.md"
   }
  }
 }
