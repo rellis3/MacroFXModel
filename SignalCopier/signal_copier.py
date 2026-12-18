@@ -80,6 +80,15 @@ DEFAULT_CFG = {
     "skip_symbols": [],
     "max_signal_age_secs": 300,     # a MARKET signal older than this (restart, missed update) is not chased
     "max_entry_drift_r": 0.25,      # skip a market signal if price is already this many R worse than his entry
+    # His posting times (UK, by when the message was posted). "on": False = ignore new signals posted in that slot;
+    # "drift_r" = that slot's own Max entry drift (None = the global one). Closes, cancels and SL/TP moves are never
+    # filtered. A signal posted outside every slot follows "other". Defaults copy everything, as before 2026-12-18.
+    "time_slots": {
+        "morning":   {"on": True, "from": "06:30", "to": "09:00", "drift_r": None},
+        "ny_open":   {"on": True, "from": "14:20", "to": "14:50", "drift_r": None},
+        "afternoon": {"on": True, "from": "16:20", "to": "16:50", "drift_r": None},
+        "other":     {"on": True, "drift_r": None},
+    },
     "max_spread_r": 0.20,           # skip if the spread is more than this fraction of the stop distance (live: real MT5 spread)
     "limit_through": "market",      # limit already traded through (better price): "market" = take it now, "skip"
     "use_set_and_forget_tp": False, # his "Set and forget option: TP …" -- off = hold for his close, as he recommends
@@ -149,6 +158,30 @@ def session_start(now=None) -> float:
 
 def _now() -> float:
     return time.time()
+
+
+SLOT_NAMES = {"morning": "morning", "ny_open": "New York open", "afternoon": "16:30 slot", "other": "other times"}
+
+
+def _hm(s, default):
+    try:
+        h, m = str(s).split(":")
+        return int(h) * 60 + int(m)
+    except (ValueError, TypeError):
+        return default
+
+
+def time_slot(posted_epoch: float, cfg: dict):
+    """(slot key, slot cfg) for a signal posted at `posted_epoch`, by UK wall-clock time."""
+    slots = cfg.get("time_slots") or {}
+    t = datetime.fromtimestamp(posted_epoch, timezone.utc).astimezone(ZoneInfo("Europe/London"))
+    m = t.hour * 60 + t.minute
+    for key in ("morning", "ny_open", "afternoon"):
+        s = slots.get(key) or {}
+        a, b = _hm(s.get("from"), -1), _hm(s.get("to"), -1)
+        if a >= 0 and b >= 0 and a <= m <= b:
+            return key, s
+    return "other", slots.get("other") or {}
 
 
 def _tg_send(token, chat_id, text, reply_to=None):
@@ -589,6 +622,9 @@ class Copier:
             return self._skip(o, "kill switch on")
         if not manual and not cfg.get(f"copy_{style}", True):
             return self._skip(o, f"{style} signals switched off")
+        slot_key, slot = time_slot(_ts(o["posted_at"]), cfg)
+        if not manual and slot.get("on", True) is False:
+            return self._skip(o, f"posted in the {SLOT_NAMES[slot_key]} slot, which is switched off (Trade times)")
         if not manual and self.ignored(o["symbol"]):
             self.execs[o["id"]] = {"id": o["id"], "status": "skipped", "reason": "crypto ignored"}
             return self.decide(o, "skipped", "crypto ignored (Ignore crypto is on)")     # logged, no alert
@@ -636,8 +672,14 @@ class Copier:
         as_market = o["order"] == "market"
         if as_market and not manual:
             drift = (px - entry) * d / risk_dist
-            if drift > cfg.get("max_entry_drift_r", 0.25):
-                return self._skip(o, f"price {px:g} is {drift:.2f}R worse than his entry {entry:g}")
+            max_drift = slot.get("drift_r")
+            if max_drift is None or max_drift == "":
+                max_drift, where = cfg.get("max_entry_drift_r", 0.25), ""
+            else:
+                max_drift, where = float(max_drift), f" ({SLOT_NAMES[slot_key]} limit)"
+            if drift > max_drift:
+                return self._skip(o, f"price {px:g} is {drift:.2f}R worse than his entry {entry:g} "
+                                     f"(max {max_drift:g}R{where})")
         lots, why = self._size(pair, abs(px - o["sl"]) if as_market else risk_dist)
         if not lots:
             return self._skip(o, why)
@@ -952,7 +994,11 @@ async def telegram_login(cp: Copier):
         log.warning(cp.tg["detail"])
         await asyncio.sleep(30)
 
-    client = TelegramClient(SESSION, int(tgc["api_id"]), tgc["api_hash"])
+    # connection_retries=None: Telethon's own reconnect keeps trying instead of giving up after 5 attempts and
+    # leaving the client disconnected for good (2026-12-17 21:00 UTC: dropped, never came back, a day of signals
+    # missed). The run loop's watchdog (ensure_connected) is the second line.
+    client = TelegramClient(SESSION, int(tgc["api_id"]), tgc["api_hash"],
+                            connection_retries=None, retry_delay=5, auto_reconnect=True)
     await client.connect()
     if await client.is_user_authorized():
         return client
@@ -1079,7 +1125,8 @@ async def run(base_url, force_live, backfill_since=None, parse_only=False):
                     r = cp.catchup_pending.pop(0)
                     hrs = r.get("hours")
                     since = _now() - float(hrs) * 3600 if hrs else session_start()
-                    await catch_up(cp, client, chat, ok, since, "button")
+                    if await ensure_connected(cp, client, chat, ok):
+                        await catch_up(cp, client, chat, ok, since, "button")
                 if len(cp.manual_results) != before:
                     cp.push_status()                  # show the result on the page straight away
             # Safety poll: Telethon's live update stream can go quiet on a client left
@@ -1088,7 +1135,8 @@ async def run(base_url, force_live, backfill_since=None, parse_only=False):
             # any the book hasn't seen.
             if now - last_poll >= float(cp.cfg.get("tg_poll_secs", 60) or 60):
                 last_poll = now
-                await catch_up(cp, client, chat, ok, None, "poll", limit=30)
+                if await ensure_connected(cp, client, chat, ok):
+                    await catch_up(cp, client, chat, ok, None, "poll", limit=30)
             if now - last_resolve >= cp.cfg.get("resolve_secs", 60):
                 cp.resolve_open()
                 last_resolve = now
@@ -1115,6 +1163,34 @@ async def run(base_url, force_live, backfill_since=None, parse_only=False):
         except Exception as e:
             log.exception(f"loop error: {e}")
         await asyncio.sleep(cp.cfg.get("poll_secs", 5))
+
+
+async def ensure_connected(cp: Copier, client, chat, ok) -> bool:
+    """Watchdog: if the Telegram client has dropped, reconnect it and read the topic back
+    from the last good contact, so nothing posted while it was down is lost. True = connected.
+    The page shows "reconnecting" meanwhile instead of a stale "connected"."""
+    if client.is_connected():
+        return True
+    if cp.tg.get("state") != "reconnecting":
+        cp.tg.update(state="reconnecting", detail="Telegram connection lost — reconnecting", down_since=int(_now()))
+        cp.alert(f"⚠️ Signal Copier lost its Telegram connection — reconnecting{cp.mode_tag()}")
+        cp.push_status()
+    try:
+        await client.connect()
+    except Exception as e:
+        cp.tg["detail"] = f"Telegram connection lost — reconnect failed ({e}), retrying"
+        log.warning(cp.tg["detail"])
+        cp.push_status()
+        return False
+    if not client.is_connected():
+        return False
+    since = (cp.tg.get("last_ok_at") or cp.tg.get("down_since") or session_start()) - 120
+    mins = int((_now() - (cp.tg.get("down_since") or _now())) / 60)
+    cp.tg.update(state="connected", detail=None)
+    cp.tg.pop("down_since", None)
+    cp.alert(f"✅ Telegram reconnected after {mins} min — reading back what was posted meanwhile{cp.mode_tag()}")
+    await catch_up(cp, client, chat, ok, since, "reconnect")
+    return True
 
 
 async def catch_up(cp: Copier, client, chat, ok, since_ts: float | None, why: str, limit: int | None = None):
@@ -1151,6 +1227,7 @@ async def catch_up(cp: Copier, client, chat, ok, since_ts: float | None, why: st
             cp.apply(cp.book.tick(msg.date.astimezone(timezone.utc)))
             cp.on_message(msg.id, msg.message or "", msg.date, catchup=tally)
         err = None
+        cp.tg["last_ok_at"] = int(_now())         # the watchdog reads back from here after a drop
     except Exception as e:
         err = str(e)
         log.exception(f"catch-up failed: {e}")

@@ -4120,6 +4120,22 @@ SignalCopier\start.bat --url &lt;dashboard-url&gt; --live</pre>
         <div class="form-row"><span class="form-lbl" title="Skip if the spread is wider than this fraction of the stop distance.">Max spread (× stop)</span><input type="number" id="sc_max_spread_r" min="0.01" max="1" step="0.01" style="width:80px"></div>
         <div class="form-row"><span class="form-lbl" title="When his limit price is already traded through (a better price is available now).">Limit already through</span>
           <select id="sc_limit_through" style="background:var(--s3);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:3px 6px"><option value="market">take it at market</option><option value="skip">skip</option></select></div>
+        <div style="margin-top:8px;margin-bottom:4px;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em" title="Which of his posting times to copy, by the UK time his message was posted. Untick a slot to ignore NEW signals posted in it; his closes, cancels and stop moves are always followed, and Send to MT5 still works. Drift (R) = that slot's own Max entry drift; blank = the global one above. A signal outside all three windows follows 'Other times'.">Trade times (UK, when he posts)</div>
+        <div class="form-row"><span class="form-lbl">Morning</span>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px"><input type="checkbox" id="sc_ts_morning_on"> copy</label>
+          <input type="time" id="sc_ts_morning_from" style="width:88px;margin-left:6px"><span style="font-size:12px">–</span><input type="time" id="sc_ts_morning_to" style="width:88px">
+          <input type="number" id="sc_ts_morning_drift" min="0" max="3" step="0.05" placeholder="drift R" title="This slot's max entry drift (R). Blank = global." style="width:70px;margin-left:6px"></div>
+        <div class="form-row"><span class="form-lbl">New York open</span>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px"><input type="checkbox" id="sc_ts_ny_open_on"> copy</label>
+          <input type="time" id="sc_ts_ny_open_from" style="width:88px;margin-left:6px"><span style="font-size:12px">–</span><input type="time" id="sc_ts_ny_open_to" style="width:88px">
+          <input type="number" id="sc_ts_ny_open_drift" min="0" max="3" step="0.05" placeholder="drift R" title="This slot's max entry drift (R). Blank = global. The open moves fast: at the global 0.25R every 14:30 SP500 signal since 16 Nov was skipped." style="width:70px;margin-left:6px"></div>
+        <div class="form-row"><span class="form-lbl">16:30 slot</span>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px"><input type="checkbox" id="sc_ts_afternoon_on"> copy</label>
+          <input type="time" id="sc_ts_afternoon_from" style="width:88px;margin-left:6px"><span style="font-size:12px">–</span><input type="time" id="sc_ts_afternoon_to" style="width:88px">
+          <input type="number" id="sc_ts_afternoon_drift" min="0" max="3" step="0.05" placeholder="drift R" title="This slot's max entry drift (R). Blank = global." style="width:70px;margin-left:6px"></div>
+        <div class="form-row"><span class="form-lbl">Other times</span>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px"><input type="checkbox" id="sc_ts_other_on"> copy</label>
+          <input type="number" id="sc_ts_other_drift" min="0" max="3" step="0.05" placeholder="drift R" title="Max entry drift (R) outside the three windows. Blank = global." style="width:70px;margin-left:6px"></div>
         <div class="form-row"><span class="form-lbl" title="Risk % written into the COG template's Risk % column; Return/MAE/MFE scale with it. His posts say 1R per trade.">Template Risk %</span><input type="number" id="sc_record_risk_pct" min="0.1" max="10" step="0.1" style="width:80px"></div>
         <div style="margin-top:8px;margin-bottom:4px;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">Risk overlays</div>
         <div class="form-row"><span class="form-lbl" title="pylego RiskGuard, shared with the other bots. ON: a daily or monthly drawdown past the limits below blocks NEW entries for the lockout window (logged as pair_blocked). OFF: still tracked and shown in Risk Systems, never blocks. His signals come in correlated batches, so it defaults ON.">Risk Guard <small>enforce DD lockout</small></span>
