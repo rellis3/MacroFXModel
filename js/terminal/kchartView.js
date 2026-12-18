@@ -1,12 +1,13 @@
 // js/terminal/kchartView.js: the CHART tab, a TradingView Lightweight Charts candle chart on OUR bars (/api/desk-bars), the same library as the rest of the site
 // (desk-terminal.html loads it). Owner 2026-12-17: the KLineChart chart was removed and swapped for this one; its one extra feature is the QLIKE volatility lines,
-// switched on and off ("Forecast lines", remembered in this browser). The pure half (bars, theme options, London time, the lines) is kchartCore.js.
+// switched on and off ("Forecast lines", remembered in this browser). 2026-12-18: a practice trading account under the chart (practiceView.js; no real orders). The pure half (bars, theme options, London time, the lines) is kchartCore.js.
 //
 // Colours are theme tokens read at draw time and repainted on 'themechange'. The linked selection (js/terminal/selectionCore.js) drives the market and the candle
 // size when linking is on. A PREVIEW feature (registry id tab.kchart): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
 import { TOKENS, toLwc, lwcOptions, precisionFor, chartLines, cleanSymbol, loadLinesOn, saveLinesOn } from './kchartCore.js';
 import { mountTfBar } from './timeframePills.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
+import { practiceButton, practiceHtml, attachPractice } from './practiceView.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const LAST_KEY = 'deskKchartInst';
@@ -29,12 +30,14 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
 <div id="kc-tf" class="kc-tf"></div>
 <span class="kc-sep"></span>
 <button type="button" class="btn" id="kc-lv" aria-pressed="${lvOn}" title="The day's QLIKE volatility lines: how far the day usually reaches from the 00:00 London open (high and low p50, p75, p90; close up and down p50, p75; projected high and low), each line from its own best method">Forecast lines</button><button type="button" class="btn" id="kc-fit">Latest</button>
-</div><div id="kc-info" class="kc-info" role="status" aria-live="polite"></div><div id="kc-chart" class="kc-chart"></div>
+<span class="kc-sep"></span>
+${practiceButton()}
+</div><div id="kc-info" class="kc-info" role="status" aria-live="polite"></div><div id="kc-chart" class="kc-chart"></div>${practiceHtml()}
 <p class="kc-foot muted">Candles are the terminal's own OANDA mid-price bars, in London time. The forecast lines say how big the day is likely to be, not which way it goes. Chart by TradingView Lightweight Charts.</p>`;
   const $ = s => sec.querySelector(s);
   const symEl = $('#kc-sym'), infoEl = $('#kc-info'), box = $('#kc-chart');
 
-  let chart = null, series = null, tfbar = null, open = false, inst = null, lastTime = null, priceLines = [], lvTimer = null, lvSeq = 0, err = '', lvNote = '', dp = null, shown = null;
+  let rowsNow = [], prac = null, chart = null, series = null, tfbar = null, open = false, inst = null, lastTime = null, priceLines = [], lvTimer = null, lvSeq = 0, err = '', lvNote = '', dp = null, shown = null;
   const drawInfo = () => { infoEl.innerHTML = [err && `<span>${esc(err)}</span>`, lvOn && lvNote && `<span class="muted">${esc(lvNote)}</span>`].filter(Boolean).join(' '); };
   const say = t => { err = t || ''; drawInfo(); };
 
@@ -56,6 +59,7 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
   // ── data ──
   function apply(bars, { fit }) {
     const rows = toLwc(bars); if (!rows.length || !series) return;
+    rowsNow = rows;
     const want = precisionFor(inst, rows.at(-1).close);
     if (want !== dp) { dp = want; series.applyOptions({ priceFormat: { type: 'price', precision: dp, minMove: 10 ** -dp } }); }
     if (fit || shown !== inst || lastTime == null) {
@@ -64,6 +68,7 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
       loadLines();
     } else for (const b of rows) if (b.time >= lastTime) series.update(b);   // the last held bar is re-sent: it may still be forming
     lastTime = rows.at(-1).time;
+    prac?.onBars();
   }
   function mountTf() {
     tfbar?.stop();
@@ -93,7 +98,7 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
     const next = cleanSymbol(w, known); if (!next) { say(`"${w}" is not a market on this terminal.`); symEl.value = inst ?? ''; return false; }
     say('');
     if (next === inst) return true;
-    inst = next; symEl.value = inst; clearLines();
+    inst = next; symEl.value = inst; clearLines(); rowsNow = []; prac?.onInst();
     try { ls?.setItem(LAST_KEY, inst); } catch { /* blocked */ }
     if (!fromLink && sel()?.linked?.()) sel().set({ inst }, 'kchart');
     if (chart) mountTf();
@@ -109,9 +114,11 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
     if (!ensureChart()) { say('The chart library did not load. Refresh the page.'); open = false; return; }
     if (!inst) inst = startInst();
     symEl.value = inst;
+    prac ??= attachPractice({ sec, win, doc, getJson, store: ls, tc, series: () => series, chart: () => chart, inst: () => inst, bars: () => rowsNow, dp: () => dp });
+    prac.enter();
     mountTf();
   }
-  function leave() { open = false; tfbar?.stop(); tfbar = null; clearInterval(lvTimer); lvTimer = null; }
+  function leave() { prac?.leave(); open = false; tfbar?.stop(); tfbar = null; clearInterval(lvTimer); lvTimer = null; }
   const tabBtns = [...doc.querySelectorAll('#tabs [data-t]')], onTab = e => { const b = e.currentTarget ?? e.target; if (b.dataset.t === 'kchart') win.setTimeout(enter, 0); else leave(); };
   for (const b of tabBtns) b.addEventListener('click', onTab);
 
@@ -131,7 +138,7 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
   win.deskKchart = { show: (w, tf) => { doc.querySelector('#tabs [data-t="kchart"]')?.click(); if (w) { inst = inst ?? startInst(); setInst(w); } if (tf) sel()?.set({ tf }, 'kchart'); return true; } };
   return {
     enter, leave,
-    destroy() { leave(); unsub?.(); clearLines(); chart?.remove(); chart = series = null; for (const b of tabBtns) b.removeEventListener('click', onTab); win.removeEventListener?.('themechange', paintTheme); delete win.deskKchart; sec.innerHTML = ''; delete sec.dataset.mounted; },
-    get chart() { return chart; }, get linesOn() { return lvOn; },
+    destroy() { leave(); prac?.destroy(); unsub?.(); clearLines(); chart?.remove(); chart = series = null; for (const b of tabBtns) b.removeEventListener('click', onTab); win.removeEventListener?.('themechange', paintTheme); delete win.deskKchart; sec.innerHTML = ''; delete sec.dataset.mounted; },
+    get chart() { return chart; }, get linesOn() { return lvOn; }, get practice() { return prac; },
   };
 }

@@ -9,3 +9,36 @@
 .kc-chart { width: 100%; height: min(62vh, 560px); min-height: 340px; background: var(--bg1); border: 1px solid var(--line2); border-radius: 12px; overflow: hidden; }
 .kc-foot { font-size: 11.5px; margin: 10px 0 0; max-width: 78ch; }
 @media (max-width: 720px) { .kc-chart { height: 56vh; min-height: 300px; } .kc-sep { display: none; } }
+/* the practice account under the chart (js/terminal/practiceView.js) */
+.kc-prac { margin: 12px 0 0; padding: 12px; background: var(--bg2); border: 1px solid var(--line2); border-radius: 12px; display: flex; flex-direction: column; gap: 10px; }
+.kc-prac[hidden] { display: none; }
+.kp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.kp-k { font: 600 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+.kp-acct b { font: 700 14px var(--mono); color: var(--tx); margin-right: 8px; }
+.kp-reset { margin-left: auto; }
+.kc-prac input { background: var(--bg1); color: var(--tx); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 8px; font: 600 12px var(--mono); width: 110px; min-width: 0; }
+.kc-prac #kp-risk { width: 80px; }
+.kp-buy { border-color: var(--up); color: var(--up); }
+.kp-sell { border-color: var(--dn); color: var(--dn); }
+.kp-go { border-color: var(--pur2); color: var(--pur2); }
+.kp-px { font: 600 12px var(--mono); color: var(--tx2); }
+.kp-ticket { padding: 10px; border: 1px dashed var(--line2); border-radius: 10px; display: flex; flex-direction: column; gap: 6px; }
+.kp-ticket[hidden] { display: none; }
+.kp-ticket b { font: 700 13px var(--mono); }
+.kp-sum { font-size: 12.5px; color: var(--tx2); }
+.kp-err { font-size: 12.5px; color: var(--gold); min-height: 0; }
+.kp-err:empty { display: none; }
+.kp-up { color: var(--up); }
+.kp-dn { color: var(--dn); }
+.kp-tbl { overflow-x: auto; }
+.kp-tbl:empty { display: none; }
+.kp-tbl table { width: 100%; border-collapse: collapse; font: 600 12px var(--mono); }
+.kp-tbl caption { text-align: left; font: 600 11px var(--mono); letter-spacing: .06em; color: var(--tx3); padding: 0 0 6px; }
+.kp-tbl th { text-align: left; font-weight: 600; color: var(--tx3); padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line2); white-space: nowrap; }
+.kp-tbl td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); white-space: nowrap; color: var(--tx); }
+.kp-tbl td.kp-up { color: var(--up); } .kp-tbl td.kp-dn { color: var(--dn); }
+.kp-tbl .btn { padding: 3px 8px; font-size: 11px; }
+.kp-link { background: none; border: 0; padding: 0; color: var(--pur2); font: inherit; cursor: pointer; text-decoration: underline; }
+.kp-none { font-size: 12px; margin: 0; }
+.kp-foot { font-size: 11.5px; margin: 0; max-width: 100ch; }
+@media (max-width: 720px) { .kp-reset { margin-left: 0; } .kc-prac input { width: 92px; } }
