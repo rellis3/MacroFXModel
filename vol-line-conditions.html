@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol Line Conditions</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--card2:#1c2330;--border:#30363d;--text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --good:#10b981;--warn:#d29922;--bad:#f85149;--blue:#4f7df0;--good-bg:rgba(16,185,129,.12);--warn-bg:rgba(210,153,34,.12);--bad-bg:rgba(248,81,73,.12);--blue-bg:rgba(79,125,240,.12);
+    --up:#10b981;--dn:#f85149;--grid:rgba(240,246,252,.08)}
+  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f6f8fa;--card:#fff;--card2:#f0f3f6;--border:#d0d7de;--text:#1f2328;--text2:#57606a;--text3:#6e7781;--grid:rgba(31,35,40,.08)}}
+  :root[data-theme="light"]{--bg:#f6f8fa;--card:#fff;--card2:#f0f3f6;--border:#d0d7de;--text:#1f2328;--text2:#57606a;--text3:#6e7781;--grid:rgba(31,35,40,.08)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:13px/1.55 -apple-system,'Segoe UI',Roboto,sans-serif;padding-bottom:60px}
+  a{color:var(--blue);text-decoration:none}
+  .hdr{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hdr h1{font-size:17px;font-weight:700}.hdr .sp{flex:1}
+  .wrap{max-width:1500px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
+  .card h2{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+  .p{color:var(--text2);margin-bottom:8px}.p b{color:var(--text)}
+  .chip{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700}
+  .c-explo{background:var(--warn-bg);color:var(--warn)}
+  .c-null{background:var(--bad-bg);color:var(--bad)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab,.btn{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+  .tab[aria-pressed="true"]{border-color:var(--blue);color:var(--text);background:var(--blue-bg)}
+  .up{color:var(--good)}.dn{color:var(--bad)}.mut{color:var(--text3)}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+  td{padding:5px 8px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .note{font-size:11.5px;color:var(--text3);margin-top:6px}
+  .err{color:var(--bad)}
+  .bars{display:inline-block;width:84px;height:8px;background:var(--grid);border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:6px}
+  .bars i{display:block;height:100%;border-radius:4px}
+  .key{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
+  .key b{color:var(--text)}
+  @media (max-width:700px){.wrap{padding:6px}.card{padding:10px}}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>Vol Line Conditions</h1>
+  <span class="chip c-explo">backtest · book &sect;44</span>
+  <div class="tabs" id="mkTabs"></div>
+  <span class="sp"></span>
+  <a class="btn" href="vol-line-live.html">Live chart &rarr;</a>
+  <a class="btn" href="vol-line-odds.html">Replay study &rarr;</a>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>What this page answers</h2>
+    <div class="p">Two questions people ask of the touch odds, answered on the backtest rather than on a hunch:
+      <b>does a higher % mean the call is more likely right</b>, and <b>does it matter how many times a line has already been touched today</b>.
+      Also: which lines actually resolve within 4 hours and which go nowhere.</div>
+    <div class="key">
+      <div class="p" style="margin:0"><b>The column that matters is "arrow &minus; best".</b> A hit rate on its own means nothing, because some
+      situations simply break out more often, and you could call those right by always shouting "breakout". So beside every hit
+      rate sits the best of three dumb rules &mdash; always&nbsp;through, always&nbsp;rejected, and this line's own history &mdash; and the
+      difference. <b>If "arrow &minus; best" is about zero, the odds added nothing you could not get for free.</b></div>
+    </div>
+    <div class="note">Source: <code>be6_arrow_direction.json</code> (book &sect;44, run 2026-12-11), 2021&ndash;2026, about 20,000 scored touches
+      a market. Four markets, because that is what &sect;44 was run on; the other 36 on the live board have never had this split computed.
+      Outcomes are the 4-hour race from the minute after the touch: <b>through</b> = the next line out first, <b>rejected</b> = the level
+      behind first, <b>neither</b> = no target reached in 4 h.</div>
+  </div>
+
+  <div class="card">
+    <h2>1 &middot; Does a higher % mean it is more likely right?</h2>
+    <div id="fifths" class="tw"><div class="note">Loading&hellip;</div></div>
+    <div class="note" id="fifthsNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>2 &middot; Does the touch number matter?</h2>
+    <div id="touch" class="tw"><div class="note">Loading&hellip;</div></div>
+    <div class="note" id="touchNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>3 &middot; Which lines resolve, and which go nowhere?</h2>
+    <div id="family" class="tw"><div class="note">Loading&hellip;</div></div>
+    <div class="note" id="familyNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>4 &middot; By side, and by hour of the London day</h2>
+    <div id="side" class="tw"></div>
+    <div id="hour" class="tw" style="margin-top:12px"></div>
+    <div class="note" id="hourNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>5 &middot; Payoff: what a touch is actually worth in R</h2>
+    <div class="key">
+      <div class="p" style="margin:0"><b>This is the hit rate's missing half.</b> The two targets sit at different distances, so a
+      hit rate cannot be read as a trade. Here each touch is priced: in at the line in the arrow's direction, the arrow's own target as
+      the take-profit, the other target as the stop, and whatever is unresolved after 4 hours marked to the close.
+      <b>R</b> = reward &divide; risk on a win, &minus;1 on a loss. <b>Net</b> charges the repo's own per-pair spread, in and out,
+      over the risk &mdash; so a tight stop pays proportionally more, which is the whole problem.</div>
+    </div>
+    <div id="band" class="tw"><div class="note">Loading&hellip;</div></div>
+    <div class="note" id="bandNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>6 &middot; Payoff by line, and by touch number</h2>
+    <div id="payLine" class="tw"></div>
+    <div id="payTouch" class="tw" style="margin-top:12px"></div>
+    <div class="note" id="payNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>7 &middot; The book: one trade at a time, and what to do when a later touch disagrees</h2>
+    <div class="key">
+      <div class="p" style="margin:0"><b>Every config is run twice.</b> Once for real, and once with the arrow replaced by a coin
+      flip on exactly the same entries, timing and management. <b>Read "real &minus; placebo", not the raw R.</b> Management reshapes a
+      distribution; it only moves the mean if the entries carry something, so a config that beats its own coin flip is the only kind
+      that has done anything.</div>
+    </div>
+    <div class="bar" id="cfgBar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"></div>
+    <div id="bookTbl" class="tw"></div>
+    <div class="note" id="bookNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>What it all says</h2>
+    <div class="p"><b>A high % does mean something &mdash; but not what it looks like.</b> As the odds rise, the share of touches that end
+      <i>neither</i> falls hard (about 65% down to about 38%). So the number is telling you <b>how likely the touch is to resolve at all</b>
+      within 4 hours. That is the same thing the rest of this engine is good at: activity and size.</div>
+    <div class="p"><b>It is not telling you which way.</b> In every fifth, on every market, "always call through" scores within about a
+      point of the arrow. The rise in the hit rate is the engine saying "a breakout is likely here", and you get that for nothing.</div>
+    <div class="p"><b>The touch count changes almost nothing.</b> First, second, third, fourth-and-later touches all sit within a couple of
+      points of each other, and the arrow never pulls clear of the dumb rule on any of them.</div>
+    <div class="p"><b>Hit rate is not payoff, and now you can see it.</b> Sections 5 to 7 price every touch. Gross R sits within a
+      hair of zero on gold, EURUSD and GBPUSD (+0.002 to +0.006, every range spanning zero) and is <b>reliably negative on NQ</b>
+      (&minus;0.021, range &minus;0.038 to &minus;0.004). Spread is worth 0.024 to 0.076R a touch &mdash; bigger than any band's gross
+      edge &mdash; so <b>net R is reliably negative on all four markets</b>, with every range clear of zero.</div>
+    <div class="p"><b>Nothing in the slicing survives.</b> No confidence band and no line has a gross range clear of zero on the
+      positive side, on any market. The eye-catching cells are thin and do not agree between markets, which is what noise looks like.</div>
+    <div class="p"><b>One trade at a time, closing or reversing when a later touch disagrees: none of it beats a coin flip.</b> Each
+      config is run against 20 independent coin-flip arms on the same entries and timing, and counts only if it clears the best of the
+      20. <b>0 of 28 configs do.</b> The basic configs land within a hundredth of an R of their own placebo &mdash; management reshapes
+      a distribution and only moves the mean if the entries carry something. Filtering to &ge;40% or &ge;50% looks clearly worse than
+      not filtering, though part of that gap sits inside the placebo spread.
+      <span class="chip c-null">direction: NULL</span> <span class="note">book &sect;44, 0 of 4 markets; and
+      vol-line-touch-layers, 137,524 touches, every version negative after spread</span></div>
+    <div class="note">Sections 5 to 7 are <b>exploratory, not pre-registered</b>: they describe outcomes already banked elsewhere in
+      payoff terms. No cell here is a result, and a cell that looks good is at most a candidate for its own test.
+      <b>Corrected 2026-12-17</b> after a bug audit of the first version found five faults (futures pooled with cash, a position booked
+      twice in the book, missing bars read as zero, a placebo that replayed one fixed coin-flip sequence, and near-zero-risk touches
+      dominating the mean). The direction of every conclusion survived; several numbers did not. See
+      <code>scripts/vol-line-payoff/build.mjs</code> for what each fault was and what it changed.</div>
+  </div>
+
+</div>
+
+<script>
+const R = 'analysis/output/vol-term-structure-surface/';
+const P = 'analysis/output/vol-line-payoff/';
+let PAY = null, CFG = 'one_close';
+const MARKETS = ['GOLD','EURUSD','NQ','GBPUSD'];
+const $ = id => document.getElementById(id);
+const fin = v => typeof v === 'number' && Number.isFinite(v);
+const n1 = v => fin(v) ? v.toFixed(1) : '–';
+// Colour only outside about one standard error of a proportion difference at these row counts (~2 points). Painting
+// +0.6 green would contradict the page: across 19 hour cells a couple sit there by luck alone.
+const NOISE = 2.0;
+const sgn = v => fin(v) ? `<span class="${v > NOISE ? 'up' : v < -NOISE ? 'dn' : 'mut'}">${v >= 0 ? '+' : '\u2212'}${Math.abs(v).toFixed(1)}</span>` : '–';
+const bar = (v, max, col) => `<span class="bars"><i style="width:${Math.max(0, Math.min(100, 100 * v / max))}%;background:${col}"></i></span>`;
+let D = null, MK = new URLSearchParams(location.search).get('m') || 'GOLD';
+if (!MARKETS.includes(MK)) MK = 'GOLD';
+
+function tabs(){
+  $('mkTabs').innerHTML = MARKETS.map(m => `<button class="tab" aria-pressed="${m === MK}" data-m="${m}">${m}</button>`).join('');
+  $('mkTabs').querySelectorAll('button').forEach(b => b.onclick = () => {
+    MK = b.dataset.m; history.replaceState(null, '', '?m=' + MK); tabs(); render();
+  });
+}
+
+/** A split table: hit rate, the best dumb rule, the difference, and how often it went nowhere. */
+function splitTable(rows, label){
+  return `<table><thead><tr><th>${label}</th><th>touches</th><th>arrow right</th><th>best dumb rule</th><th>arrow &minus; best</th><th>neither (went nowhere)</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><b>${r.k}</b></td><td>${r.n.toLocaleString()}</td>
+      <td>${bar(r.hit, 50, 'var(--blue)')}${n1(r.hit)}%</td>
+      <td class="mut">${n1(r.best)}%</td>
+      <td><b>${sgn(r.diff)}</b></td>
+      <td>${bar(r.neither, 70, 'var(--text3)')}${n1(r.neither)}%</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+const asRows = (obj, name = k => k) => Object.entries(obj).map(([k, v]) =>
+  ({ k: name(k), n: v.n, hit: v.arrow_hit, best: v.best_simple, diff: v.arrow_minus_best, neither: v.neither }));
+
+function render(){
+  const m = D?.[MK];
+  if (!m) { $('fifths').innerHTML = '<div class="err">No data for ' + MK + '</div>'; return; }
+
+  // 1 - margin fifths. The benchmark columns are the whole point, so they sit next to the hit rate.
+  const F = m.by_margin_fifth;
+  $('fifths').innerHTML = `<table><thead><tr><th>Confidence fifth</th><th>touches</th><th>the % it showed</th><th>arrow right</th>
+      <th>always &ldquo;through&rdquo;</th><th>this line's history</th><th>neither (went nowhere)</th></tr></thead><tbody>
+    ${F.map((f, i) => `<tr><td><b>${['lowest','2nd','3rd','4th','highest'][i]}</b></td><td>${f.n.toLocaleString()}</td>
+      <td class="mut">margin ${n1(f.margin_mean)} pts</td>
+      <td>${bar(f.arrow_hit, 45, 'var(--blue)')}<b>${n1(f.arrow_hit)}%</b></td>
+      <td class="mut">${n1(f.always_thr)}%</td>
+      <td class="mut">${n1(f.line_hist)}%</td>
+      <td>${bar(f.neither, 70, 'var(--text3)')}${n1(f.neither)}%</td></tr>`).join('')}
+  </tbody></table>`;
+  const lo = F[0], hi = F[F.length - 1];
+  $('fifthsNote').innerHTML = `<b>${MK}:</b> the arrow is right ${n1(lo.arrow_hit)}% of the time in the least confident fifth and
+    ${n1(hi.arrow_hit)}% in the most confident &mdash; a real rise. But "always call through" scores ${n1(lo.always_thr)}% and
+    ${n1(hi.always_thr)}% on those same touches, so the rise is not the arrow knowing anything.
+    What does change: touches that went nowhere fall from ${n1(lo.neither)}% to ${n1(hi.neither)}%.
+    <b>A high % means the touch is likely to resolve, not that it will resolve your way.</b>`;
+
+  // 2 - touch number
+  const T = asRows(m.splits.touch, k => k === '4' ? '4th or later' : k + (k === '1' ? 'st' : k === '2' ? 'nd' : 'rd') + ' touch');
+  $('touch').innerHTML = splitTable(T, 'Touch of this line today');
+  const spread = Math.max(...T.map(r => r.hit)) - Math.min(...T.map(r => r.hit));
+  $('touchNote').innerHTML = `<b>${MK}:</b> hit rates across first to fourth-and-later touches span ${n1(spread)} points
+    (${T.map(r => n1(r.hit) + '%').join(' / ')}), and "arrow &minus; best" is ${T.map(r => (r.diff >= 0 ? '+' : '\u2212') + Math.abs(r.diff).toFixed(1)).join(' / ')}.
+    <b>How many times a line has been touched does not change how reliable the call is.</b>`;
+
+  // 3 - line family, ordered by how often the touch resolved at all
+  const FAM = asRows(m.splits.family, k => ({ 'Close+': 'Close+', 'Close-': 'Close\u2212', ProjH: 'Proj H', ProjL: 'Proj L', open: 'the Open' }[k] || k))
+    .sort((a, b) => a.neither - b.neither);
+  $('family').innerHTML = splitTable(FAM, 'Line');
+  $('familyNote').innerHTML = `<b>${MK}:</b> ordered by how often the touch went somewhere. <b>${FAM[0].k}</b> resolves most
+    (${n1(FAM[0].neither)}% went nowhere) and <b>${FAM[FAM.length - 1].k}</b> least (${n1(FAM[FAM.length - 1].neither)}%).
+    That is a ranking of <i>activity</i>, not of profit: "arrow &minus; best" is still about zero on every one of them.`;
+
+  // 4 - side and hour
+  $('side').innerHTML = splitTable(asRows(m.splits.side, k => k === '1' ? 'reached from below' : 'reached from above'), 'Side');
+  const H = asRows(m.splits.hour, k => (String(k).padStart(2, '0')) + ':00').sort((a, b) => a.k.localeCompare(b.k));
+  $('hour').innerHTML = splitTable(H, 'London hour');
+  // the chance baseline, because slicing invites picking the best cell (the repo's own rule on disaggregation)
+  const cells = H.length + T.length + FAM.length + 2;
+  const pos = [...H, ...T, ...FAM].filter(r => r.diff > NOISE).length;
+  renderPayoff();
+  $('hourNote').innerHTML = `Hours are London, and a thin hour swings a long way on its own.
+    <b>Count the cells before believing one.</b> This page shows ${cells} slices of ${MK}; at a one-in-six chance each, about
+    ${(cells / 6).toFixed(0)} would clear +${NOISE.toFixed(1)} by luck alone. ${pos} actually do${pos === 1 ? 'es' : ''}.
+    A cell that looks good here is a candidate for its own test, never a result &mdash; and &sect;44 ran that test: 0 of 4 markets.`;
+}
+
+/** A cell is only evidence if its 95% range sits clear of zero; otherwise it is a number, not a finding. */
+const clear = c => Array.isArray(c) && (c[0] > 0 || c[1] < 0);
+const ciTxt = c => Array.isArray(c) ? `<span class="${clear(c) ? (c[0] > 0 ? 'up' : 'dn') : 'mut'}">[${c[0].toFixed(3)}, ${c[1].toFixed(3)}]</span>` : '<span class="mut">–</span>';
+const rTxt = v => fin(v) ? `<b class="${v > 0 ? 'up' : v < 0 ? 'dn' : 'mut'}">${v >= 0 ? '+' : '\u2212'}${Math.abs(v).toFixed(3)}</b>` : '–';
+
+function payRows(rows, label){
+  return `<table><thead><tr><th>${label}</th><th>touches</th><th>gross R</th><th>net R (after spread)</th><th>95% range (gross)</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><b>${r.k}</b></td><td>${(r.n || 0).toLocaleString()}</td><td>${rTxt(r.R)}</td><td>${rTxt(r.Rnet)}</td><td>${ciTxt(r.ci)}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+function renderPayoff(){
+  const m = PAY?.markets?.[MK];
+  if (!m) { $('band').innerHTML = '<div class="note">Payoff table not loaded.</div>'; return; }
+
+  // by confidence band - the direct answer to "which % is best to enter"
+  const B = m.by_band.map(b => ({ k: `${Math.round(b.from * 100)}\u2013${Math.round(b.to * 100)}%`, ...b }));
+  $('band').innerHTML = payRows(B, 'The % the engine showed');
+  const best = B.filter(b => b.n > 0).sort((a, b) => b.R - a.R)[0];
+  const anyClear = B.filter(b => clear(b.ci));
+  $('bandNote').innerHTML = `<b>${MK}:</b> all touches together are ${rTxt(m.all.R)} gross and ${rTxt(m.all.Rnet)} net,
+    range ${ciTxt(m.all.ci)}. The best band is <b>${best.k}</b> at ${rTxt(best.R)} gross on ${best.n.toLocaleString()} touches
+    &mdash; but its range is ${ciTxt(best.ci)}.
+    ${anyClear.length ? `${anyClear.length} band${anyClear.length === 1 ? ' has a range' : 's have ranges'} clear of zero: ${anyClear.map(b => b.k + ' ' + (b.ci[0] > 0 ? 'positive' : 'negative')).join(', ')}.`
+      : '<b>No band has a range clear of zero, in either direction.</b>'}
+    Spread costs about ${(Math.abs(m.all.Rnet - m.all.R)).toFixed(3)}R a touch here, which is larger than any band's gross edge.
+    ${(() => { // how tight would the spread have to be before any of this broke even?
+      const c = PAY.cost_pct[MK], drag = m.all.R - m.all.Rnet, inv = drag / (2 * c), be = m.all.R / (2 * inv);
+      return be > 0 ? `<b>Break-even spread:</b> ${be.toFixed(5)}% against the ${c}% you actually pay &mdash;
+        the spread would have to be about <b>${(c / be).toFixed(0)}&times; tighter</b> before this broke even.`
+        : `<b>Break-even spread: there isn't one.</b> Gross R is already negative here, so no spread, however tight, makes it pay.`; })()}`;
+
+  // by line and by touch
+  const L = Object.entries(m.by_line).map(([k, v]) => ({ k, ...v })).sort((a, b) => b.R - a.R);
+  $('payLine').innerHTML = payRows(L, 'Line');
+  const T = Object.entries(m.by_touch).map(([k, v]) => ({ k: k === '4+' ? '4th or later' : k + (k === '1' ? 'st' : k === '2' ? 'nd' : 'rd') + ' touch', ...v }));
+  $('payTouch').innerHTML = payRows(T, 'Touch of this line today');
+  const lineClear = L.filter(r => clear(r.ci)), cells = L.length + T.length + B.length;
+  $('payNote').innerHTML = `<b>Count the cells.</b> ${cells} slices of ${MK} here; at a one-in-twenty chance each about
+    ${(cells / 20).toFixed(1)} would show a range clear of zero by luck. ${lineClear.length + anyClear.length} do${(lineClear.length + anyClear.length) === 1 ? 'es' : ''}
+    ${lineClear.length ? `(${lineClear.map(r => r.k + ' ' + (r.ci[0] > 0 ? 'positive' : 'negative')).join(', ')})` : ''}.
+    A line that looks good in one market and not the other is noise, not a ranking.`;
+
+  // the book
+  const rows = m.book;
+  $('cfgBar').innerHTML = rows.map(c => `<button class="tab" aria-pressed="${c.id === CFG}" data-c="${c.id}">${c.oneAtATime ? 'One at a time' : 'Every touch'}${c.onDisagree === 'close' ? ' &middot; close on disagree' : c.onDisagree === 'reverse' ? ' &middot; reverse on disagree' : ''}${c.minConf ? ' &middot; \u2265' + Math.round(c.minConf * 100) + '%' : ''}</button>`).join('');
+  $('cfgBar').querySelectorAll('button').forEach(b => b.onclick = () => { CFG = b.dataset.c; renderPayoff(); });
+  $('bookTbl').innerHTML = `<table><thead><tr><th>Config</th><th>trades</th><th>closed early</th><th>net R a trade</th><th>${PAY.placebo_draws} coin flips: mean</th><th>their range</th><th>real &minus; placebo</th><th>beats every flip?</th></tr></thead><tbody>
+    ${rows.map(c => `<tr${c.id === CFG ? ' style="background:var(--blue-bg)"' : ''}><td><b>${c.label}</b></td><td>${c.trades.toLocaleString()}</td>
+      <td>${c.closed_early ? c.closed_early.toLocaleString() : '\u2013'}</td>
+      <td>${rTxt(c.R_net)}</td><td class="mut">${fin(c.placebo_R_net) ? (c.placebo_R_net >= 0 ? '+' : '\u2212') + Math.abs(c.placebo_R_net).toFixed(3) : '–'}</td>
+      <td class="mut">[${c.placebo_lo}, ${c.placebo_hi}]</td>
+      <td>${rTxt(c.real_minus_placebo)}</td><td>${c.beats_placebo ? '<b class="up">yes</b>' : '<span class="mut">no</span>'}</td></tr>`).join('')}
+  </tbody></table>`;
+  const sel = rows.find(c => c.id === CFG) || rows[0];
+  const better = rows.filter(c => c.beats_placebo);
+  $('bookNote').innerHTML = `<b>${sel.label}:</b> ${sel.trades.toLocaleString()} trades${sel.closed_early ? `, ${sel.closed_early.toLocaleString()} of them cut short because a later touch pointed the other way` : ''},
+    ${rTxt(sel.R_net)} net a trade against a coin flip's ${sel.placebo_R_net >= 0 ? '+' : '\u2212'}${Math.abs(sel.placebo_R_net).toFixed(3)} on the same entries &mdash; <b>${rTxt(sel.real_minus_placebo)}</b> for knowing the arrow.
+    Each config is judged against <b>${PAY.placebo_draws} independent coin-flip arms</b>, and counts as beating them only if it clears the
+    <i>best</i> of the ${PAY.placebo_draws} &mdash; one lucky draw proves nothing. Across all ${rows.length} configs on ${MK},
+    <b>${better.length}</b> do${better.length === 1 ? 'es' : ''}${better.length ? ` (${better.map(c => c.id).join(', ')})` : ''}, and every config loses money net.
+    <b>Reconstruction check:</b> the 4-hour race replayed here agrees with the stored outcome on
+    ${m.race_agrees_with_stored_pct}% of ${m.priced.toLocaleString()} touches. Cash CFD only;
+    ${m.excluded_thin_risk} touches whose stop sat within ${PAY.min_risk_pct}% of the entry are excluded as arithmetic rather than risk.`;
+}
+
+(async function(){
+  tabs();
+  try {
+    const r = await fetch(R + 'tables/be6_arrow_direction.json', {cache:'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    D = await r.json();
+  } catch (e) {
+    $('fifths').innerHTML = `<div class="err">Could not load the backtest table: ${e.message}</div>
+      <div class="note">It is served from <code>${R}tables/be6_arrow_direction.json</code>, the same place the Replay study reads from.</div>`;
+    return;
+  }
+  try {
+    const q = await fetch(P + 'payoff.json', {cache:'no-store'});
+    if (q.ok) PAY = await q.json();
+  } catch (e) { PAY = null; }
+  render();
+})();
+</script>
+</body>
+</html>
