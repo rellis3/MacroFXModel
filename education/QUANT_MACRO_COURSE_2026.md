@@ -36,7 +36,7 @@ only where a source and date are printed is a figure real data.
 | 2, The Machinery | 2 The Federal Reserve · 3 Liquidity And The Other Central Banks · 4 Bonds: Price, Yield And Duration · 5 The Yield Curve, Real Yields And Credit · 6 Currencies: Structure And Drivers · 7 The Dollar, Carry And Funding Stress · 8 Risk Appetite, Flows And Positioning |
 | 3, Synthesis | 9 Macro Regimes · 10 Three Episodes: 2022, Late 2023, March 2023 · 11 From View To Position |
 | 4, Applied | 12 The Transatlantic Yield Spread · 13 Reading The Options Market: Five Lenses |
-| 5, Readings | Reading 1 (17–18 Feb 2026) · Reading 2 (April 2026) — **not yet obtained** |
+| 5, Readings | Reading 1 (17–18 Feb 2026) · Reading 2 (April 2026) — both held, notes below |
 
 ---
 
@@ -568,6 +568,124 @@ Any pair rebuilds as put = ATM + BF − RR/2, call = ATM + BF + RR/2.)
 
 Overlaps our own work: Lens 1 with the open-interest book and the cog G2 GEX gate; Lens 4 (vol cones) with the
 vol-forecasting track. Check `cog-knowledge` before reopening anything here.
+
+---
+
+## Part 5 — The two Readings (worked examples, not lessons)
+
+Both are **kept as they were written**: a desk note and a research note, replayed with the course's tools.
+They are examples of the method on real days, not new teaching. Both are unusually honest about their own
+limits, which is the part worth carrying.
+
+### Reading 1 — The Spread Moved First, 17–18 February 2026 (7 chapters, 1 figure)
+
+Follows Lesson 12. One episode of the US/German yield spread leading EUR/USD by about 24 hours.
+
+**The sign trap, first.** Lesson 12 quotes the spread as **US minus German**. This note quotes it as
+**German minus US** and calls it the DE-US spread. So here a *falling* spread is Lesson 12's *widening* one.
+Both say the euro should weaken. "When the note says 'the spread declines', read 'dollars now pay more'."
+
+**What happened.** Tuesday 17 Feb: the DE-US spread fell steadily all session — the US yield advantage
+widening, bearish for EUR/USD. The euro did nothing: ranged, mean-reverted, "spot traders had nothing
+actionable". Overnight the spread kept falling and the gap widened to ~12–18 hours. Wednesday 18 Feb: EUR/USD
+capitulated, selling hard and accelerating into the close.
+
+| Timeframe | Yield spread | EUR/USD | Signal |
+|---|---|---|---|
+| Tue morning | Declining | Flat, choppy | Divergence forming |
+| Tue afternoon | Still falling | Mean-reverting | Divergence widening |
+| Wed afternoon | Accelerating | Hard selloff | Full alignment |
+
+In Lesson 12's four cases, Tuesday was **"waiting"** — the spread has moved and the currency has not — and
+Wednesday turned it into **"confirmed"**, because the spread did not turn back. The note is explicit that
+*"on Tuesday evening nobody could know whether this was lead time, or a move the currency would never follow.
+'Not if but when' is how it looked afterwards."*
+
+**Cross-checked against the public record** — the Fed's H.10 and H.15, read from FRED:
+
+| Day | Dollars per euro, noon NY | US 10Y |
+|---|---|---|
+| Fri 13 Feb | 1.1870 | 4.04% |
+| Tue 17 Feb | 1.1831 | 4.05% |
+| Wed 18 Feb | 1.1810 | 4.09% |
+| Thu 19 Feb | 1.1762 | 4.08% |
+| Fri 20 Feb | 1.1781 | 4.08% |
+
+(16 Feb was a US holiday.) The daily record agrees in direction: the 10Y rose 4bps on the Wednesday and the
+euro fell ~0.6% from Tuesday noon to Thursday noon. Lesson 12's rule of thumb — 4–5bps of spread ≈ 0.4–0.5%
+of exchange rate — puts the size in line. The German yield is not in those figures, and nothing between noons
+is either.
+
+**The author's four rules of thumb**, with the course's own caveats attached: watch for divergence; don't
+fight the spread; use it for confirmation; estimate your lead time (hours to a couple of days normally, ~24h
+here — and *"in high-volatility regimes the lag compresses and the relationship becomes more coincident or can
+temporarily invert"*). The course immediately qualifies "the bigger the divergence, the more likely a
+snapback" by pointing at Lesson 12's April 2025 week, where a large divergence resolved the *other* way.
+
+**The honest ending, in the course's own words:**
+> **One Episode Is Not A Test.** "A case chosen because it worked shows how the mechanism looks. How often it
+> works is a question for many days, tested as Lesson 11 describes."
+
+**Its own prescription for the next stage** is a proper lead-lag study: rolling lag correlation (the optimal
+lag expands in quiet markets and compresses in volatile ones), **Granger causality testing** — including
+testing whether causality *reverses*, since "EUR/USD may lead the spread rather than follow it" — dynamic or
+regime-switching lag models, and regime conditioning. And: *"a lag found by searching a history has been
+fitted to that history, and has to be tried on days it has not seen."*
+
+> **Note for us:** that is exactly the design we ran for `move-leads-vix`, on a different pair, and it came
+> back NULL with the mirror direction *stronger* than the forward one. Reading 1's warning that causality can
+> reverse is the thing our asymmetry gate was built to catch. If anyone wants to run the spread→EUR/USD
+> version, it needs its own prereg and the same mirror.
+
+### Reading 2 — Rates, Duration And Equity Options, April 2026 (10 chapters, 12 figures)
+
+Follows Lesson 13. A research note of 21 April 2026 taking the five lenses to three CME products on one day:
+**SR3** (3M SOFR options), **TN** (10Y Ultra), **NQ** (Nasdaq-100). Reference futures that day: SR3M6 96.35,
+TNM6 114.02, NQM6 26,835.5.
+
+**The finding: three markets pricing different worlds.**
+
+- **SR3** — implied vol term structure is a *step function* with sharp lifts at the July and October FOMC
+  windows; skew positive and near historical highs; butterfly elevated in the same contracts. The 2-year
+  yield CVOL printed 103.87, up 4.38 on the day. "The front end of the rates complex is live and pricing
+  specific events with specific directional conviction."
+- **NQ** — every dimension signals structural complacency: ATM vol ~30th percentile of its one-month
+  distribution, risk reversal materially less negative than its historical average, butterfly at its
+  historical mean, and the term structure **smooth through the very FOMC meetings SR3 is flagging as binary**.
+- **TN** — in between: a mild parallel lift, no event signature, "watching without committing".
+
+The note's one-sentence version: *"the rates options market is paying up for specific identifiable scenarios
+the equity options market is not pricing at all."*
+
+**What the note declares about its own evidence**, up front, and the reason it is worth keeping: the figures
+are read off CME QuikStrike screens by eye — its percentiles are *"visual-eyeball reads from the QuikStrike
+charts … one person's reading of one day"*; the probability weights in chapters VIII–IX are *"my own"* and
+"reasonable observers could arrive at different weights"; and the trade structures "illustrate the method",
+not a recommendation.
+
+**Chapter X, what could falsify this read** — six named failure modes, each with what to watch. This is the
+best-constructed part of the whole course:
+
+| # | Failure mode | The claim it kills | Watch |
+|---|---|---|---|
+| 01 | **Vol-selling saturation** — NQ vol is cheap because passive short-vol flow suppresses it, not because macro is benign | Scenarios A/B/C; asymmetry persists unresolved | realized-implied spread; dealer gamma |
+| 02 | **Rates vol decay** — the FOMC events pass benignly and SR3 RR/butterfly decay into expiry | right that an event was priced, wrong on direction | SR3N26/V26 vol post-FOMC |
+| 03 | **Asymmetric resolution** — rates move but don't transmit, because the move is equity-benign (e.g. a dovish cut on falling inflation) | the transmission story | front-end realized vs SR3N26 IV on FOMC day; NQ vol over the next 3 sessions |
+| 04 | **Regime flip** — gold vol, FX vol or credit spreads lift, so it becomes general risk-off | thesis "works but for a different reason" | GCVL, EUVL, HY OAS, DXY |
+| 05 | **Data mining** — "rates-equity vol divergences exist all the time in small sizes. A biased observer, looking hard at a specific moment, might be pattern-matching noise." Explicitly flags that the readings may be **sensitive to lookback choice** | the whole read | alternative lookbacks (60d, 90d); whether readings hold across window choices |
+| 06 | **Implementation cost** — the edge is real but smaller than bid-offer, gamma-hedging and theta | not a thesis failure, an execution failure | carry estimates; bid-offer at entry; theta/vega |
+
+Plus a six-indicator monitoring dashboard with explicit triggers, e.g. SR3N26 ATM vol ~55bp (trigger: sustained
+sub-50 or above-60); SR3V26 25d RR +8bp vol (trigger: ±4bp); NQM26 ATM vol 19.8 (22+ validates, 18− weakens).
+
+> **Note for us:** failure mode 05 independently arrives at Lesson 12's percentile-window point — a percentile
+> is only as good as the window it is measured against — and says so about its *own* numbers. That is the same
+> discipline we applied to the COT percentile and the broad-dollar bands. Worth citing when anyone quotes a
+> percentile here without its lookback.
+
+**Where this sits relative to our work:** Lens 1 (open interest) overlaps the OI book and the cog G2 GEX gate;
+Lens 4 (vol cones) overlaps the vol-forecasting track. Nothing in Reading 2 is tested — it is one day, read by
+one person, and it says so.
 
 ---
 
