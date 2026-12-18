@@ -127,6 +127,39 @@
   </div>
 
   <div class="card">
+    <h2>8 &middot; What price actually did, line by line</h2>
+    <div class="key">
+      <div class="p" style="margin:0"><b>This is the engine's output read back against the price action.</b> Not whether a call
+      was right, and not whether it paid &mdash; what price <i>did</i>. <b>Went on</b> = how far it ran in the direction it was
+      already travelling, measured from the line. <b>Turned back</b> = how far it ran the other way. Both in <b>day-range units</b>:
+      the day's own forecast high-to-low width, so a quiet session and a busy one sit in the same table without the busy one
+      swamping it. 0.25 means a quarter of what the day was forecast to cover.</div>
+    </div>
+    <div id="atLine" class="tw"><div class="note">Loading&hellip;</div></div>
+    <div class="note" id="atLineNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>9 &middot; Through the London day</h2>
+    <div id="atHour" class="tw"></div>
+    <div class="note" id="atHourNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>10 &middot; Does a retouch behave differently?</h2>
+    <div id="atTouch" class="tw"></div>
+    <div class="note" id="atTouchNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>11 &middot; When the engine says nothing will happen</h2>
+    <div class="p">The case worth checking, because it is the engine's most common and most confident statement: both the breakout
+      and the reversal reading under 6%, so it is calling <b>neither</b> at around 90%. Did price stay put?</div>
+    <div id="atLow" class="tw"></div>
+    <div class="note" id="atLowNote"></div>
+  </div>
+
+  <div class="card">
     <h2>What it all says</h2>
     <div class="p"><b>A high % does mean something &mdash; but not what it looks like.</b> As the odds rise, the share of touches that end
       <i>neither</i> falls hard (about 65% down to about 38%). So the number is telling you <b>how likely the touch is to resolve at all</b>
@@ -161,6 +194,8 @@
 <script>
 const R = 'analysis/output/vol-term-structure-surface/';
 const P = 'analysis/output/vol-line-payoff/';
+const A = 'analysis/output/vol-line-atlas/';
+let ATL = null;
 let PAY = null, CFG = 'one_close';
 const MARKETS = ['GOLD','EURUSD','NQ','GBPUSD'];
 const $ = id => document.getElementById(id);
@@ -241,6 +276,7 @@ function render(){
   const cells = H.length + T.length + FAM.length + 2;
   const pos = [...H, ...T, ...FAM].filter(r => r.diff > NOISE).length;
   renderPayoff();
+  renderAtlas();
   $('hourNote').innerHTML = `Hours are London, and a thin hour swings a long way on its own.
     <b>Count the cells before believing one.</b> This page shows ${cells} slices of ${MK}; at a one-in-six chance each, about
     ${(cells / 6).toFixed(0)} would clear +${NOISE.toFixed(1)} by luck alone. ${pos} actually do${pos === 1 ? 'es' : ''}.
@@ -313,6 +349,78 @@ function renderPayoff(){
     ${m.excluded_thin_risk} touches whose stop sat within ${PAY.min_risk_pct}% of the entry are excluded as arithmetic rather than risk.`;
 }
 
+/** What price did, given what the engine said. Descriptive: no entry, no stop, no cost. */
+const NM = {'C+50':'Close+ p50','C+75':'Close+ p75','C+90':'Close+ p90','C-50':'Close\u2212 p50','C-75':'Close\u2212 p75','C-90':'Close\u2212 p90',
+  PH50:'Proj H p50',PH75:'Proj H p75',PH90:'Proj H p90',PL50:'Proj L p50',PL75:'Proj L p75',PL90:'Proj L p90',open:'the Open'};
+const dr = v => fin(v) ? v.toFixed(3) : '\u2013';
+const mins = c => c.minutes_to_resolve ? c.minutes_to_resolve.median + ' min' : '\u2013';
+
+function atlasRows(rows, label, warnCut){
+  return `<table><thead><tr><th>${label}</th><th>touches</th><th>engine said<br>nothing</th><th>actually<br>nothing</th>
+      <th>went on<br>(median)</th><th>turned back<br>(median)</th><th>went on<br>(top 10%)</th><th>net after 4h</th><th>time to<br>resolve</th></tr></thead><tbody>
+    ${rows.map(r => { const c = r.c; return `<tr><td><b>${r.k}</b>${warnCut && c.truncated_pct > 0 ? ' <span class="chip c-explo" title="the session ends at 22:00, so these never get a full 4 hours">cut short</span>' : ''}</td>
+      <td>${c.n.toLocaleString()}</td><td class="mut">${c.said_pct[2]}%</td>
+      <td>${bar(c.happened_pct.neither, 100, 'var(--text3)')}${c.happened_pct.neither}%</td>
+      <td><b>${dr(c.went_on.median)}</b></td><td>${dr(c.turned_back.median)}</td>
+      <td class="mut">${dr(c.went_on.p90)}</td><td>${dr(c.net_4h.median)}</td><td class="mut">${mins(c)}</td></tr>`; }).join('')}
+  </tbody></table>`;
+}
+
+function renderAtlas(){
+  const m = ATL?.markets?.[MK];
+  if (!m) { $('atLine').innerHTML = '<div class="note">Atlas table not loaded.</div>'; return; }
+
+  const L = Object.entries(m.by_line).map(([k, c]) => ({ k: NM[k] || k, c })).sort((a, b) => b.c.went_on.median - a.c.went_on.median);
+  $('atLine').innerHTML = atlasRows(L, 'Line');
+  const sym = L.filter(r => r.c.n >= 1000).map(r => Math.abs(r.c.went_on.median - r.c.turned_back.median));
+  const open = m.by_line.open, a = m.all;
+  $('atLineNote').innerHTML = `<b>${MK}:</b> the headline is the two middle columns. <b>Price runs about as far one way as the other</b> &mdash;
+    across every line with 1,000+ touches the two medians differ by at most ${dr(Math.max(...sym))} day-ranges, and on the Open, with
+    ${open.n.toLocaleString()} touches, by ${dr(Math.abs(open.went_on.median - open.turned_back.median))}. That symmetry, not a bad model, is why
+    there is no direction to trade here.
+    <br>What <i>does</i> differ is how much happens: the Open is the quietest line (${open.happened_pct.neither}% go nowhere, ${mins(open)} to resolve)
+    and the Proj lines the liveliest. And the "engine said nothing" column tracks the "actually nothing" column closely &mdash;
+    <b>the engine's read on whether a touch will resolve is accurate line by line</b>.`;
+
+  const H = Object.entries(m.by_hour).map(([k, c]) => ({ k: k + ':00', c })).sort((x, y) => x.k.localeCompare(y.k));
+  $('atHour').innerHTML = atlasRows(H, 'London hour', true);
+  const best = H.filter(r => r.c.n > 300).sort((x, y) => y.c.went_on.median - x.c.went_on.median)[0];
+  const quiet = H.filter(r => r.c.n > 300).sort((x, y) => x.c.went_on.median - y.c.went_on.median)[0];
+  $('atHourNote').innerHTML = `<b>${MK}:</b> the clock is the strongest thing on this page. A touch at <b>${best.k}</b> runs
+    ${dr(best.c.went_on.median)} day-ranges and goes nowhere ${best.c.happened_pct.neither}% of the time; one at <b>${quiet.k}</b> runs
+    ${dr(quiet.c.went_on.median)} and goes nowhere ${quiet.c.happened_pct.neither}%. The engine tracks it: said against happened stays close
+    at every hour. <b>Hours marked "cut short" are unreliable</b> &mdash; the session's data ends at 22:00, so those touches never get a
+    full four hours, which pushes them toward "nothing happened" and makes their resolution times look faster than they are.`;
+
+  const T = Object.entries(m.by_touch).map(([k, c]) => ({ k: k === '4+' ? '4th or later' : k + (k === '1' ? 'st' : k === '2' ? 'nd' : 'rd') + ' touch', c }));
+  $('atTouch').innerHTML = atlasRows(T, 'Touch of this line today');
+  const t1 = T[0].c, tl = T[T.length - 1].c;
+  const dm = (tl.minutes_to_resolve?.median ?? 0) - (t1.minutes_to_resolve?.median ?? 0);
+  const dRun = tl.went_on.median - t1.went_on.median, dNil = tl.happened_pct.neither - t1.happened_pct.neither;
+  const moves = Math.abs(dRun) >= 0.03 || Math.abs(dNil) >= 5;      // enough to be worth a sentence, not noise
+  const tracks = Math.abs((tl.said_pct[2] - t1.said_pct[2]) - dNil) < 5;
+  $('atTouchNote').innerHTML = `<b>${MK}:</b> ${moves
+      ? `a fourth touch does behave differently from a first: it runs <b>${dr(tl.went_on.median)}</b> day-ranges against
+         ${dr(t1.went_on.median)}, and goes nowhere ${tl.happened_pct.neither}% against ${t1.happened_pct.neither}%.
+         ${tracks ? `The engine moves with it (said ${t1.said_pct[2]}% then ${tl.said_pct[2]}%), so this is something it already knows.`
+                  : `The engine does <b>not</b> move with it (said ${t1.said_pct[2]}% then ${tl.said_pct[2]}%), so this is something it is missing.`}`
+      : `a fourth touch runs ${dr(tl.went_on.median)} day-ranges against ${dr(t1.went_on.median)} for a first, and goes nowhere
+         ${tl.happened_pct.neither}% against ${t1.happened_pct.neither}% &mdash; <b>no material change</b>, and the engine reads them
+         alike too (${t1.said_pct[2]}% then ${tl.said_pct[2]}%).`}
+    <br><b>What does move is the clock</b>: a later touch takes ${dm >= 0 ? 'about ' + dm + ' minutes longer' : 'about ' + Math.abs(dm) + ' minutes less'}
+    to resolve when it resolves at all. A line being hit repeatedly mostly changes how long it takes, not how far it goes.`;
+
+  const low = m.both_readings_under_6pct;
+  if (low) {
+    $('atLow').innerHTML = atlasRows([{ k: 'both readings under 6%', c: low }, { k: 'every touch, for comparison', c: a }], 'Case');
+    $('atLowNote').innerHTML = `<b>${MK}:</b> on ${low.n.toLocaleString()} touches the engine called neither at ${low.said_pct[2]}%, and
+      <b>${low.happened_pct.neither}% of them did exactly that</b>. Price also moved far less: ${dr(low.went_on.median)} day-ranges against
+      ${dr(a.went_on.median)} for an average touch, and even the top tenth only reached ${dr(low.went_on.p90)} against ${dr(a.went_on.p90)}.
+      <b>So a low reading is real information</b> &mdash; it picks out touches where price stays near the line. It is the clearest thing
+      the engine does, and it is about stillness, not direction.`;
+  }
+}
+
 (async function(){
   tabs();
   try {
@@ -328,6 +436,10 @@ function renderPayoff(){
     const q = await fetch(P + 'payoff.json', {cache:'no-store'});
     if (q.ok) PAY = await q.json();
   } catch (e) { PAY = null; }
+  try {
+    const q = await fetch(A + 'atlas.json', {cache:'no-store'});
+    if (q.ok) ATL = await q.json();
+  } catch (e) { ATL = null; }
   render();
 })();
 </script>

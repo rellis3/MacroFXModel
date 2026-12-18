@@ -1,0 +1,68 @@
+"""Judge vts-touch-calibration against the pre-registered gates and write RESULTS.md + results.json.
+
+    python scripts/vts-touch-calibration/summarise.py
+
+The gates, as registered (forge/VTS_TOUCH_CALIBRATION_PREREG.md, with amendments A1 and A2, both PRE-RESULTS):
+  G1  worst gap falls by >= 0.5 pp, 95% range clear of 0, both halves the same sign
+  G2  worst gap after the layer <= 3.0 pp, AND the market is not UNDERPOWERED by design for G2 - a market whose
+      raw gap sits within 0.5 pp of its own noise floor had nothing to find (A1)
+  G3  the log-loss lift over the benchmark does not fall by more than 1.0 pp
+  G4  the known-temperature positive control (already passed, analysis/output/vts-touch-calibration/g4_control.json)
+  G5a a full outcome shuffle must leave no lift over the calibration base rate - any lift is the layer reading test rows
+  G5b the calibrated-input null must cover zero, and supplies the MDE
+Counted: VALIDATED >= 28 of 40, partial 20-27, NULL < 20. G4 and G5 block every verdict word.
+"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "analysis" / "output" / "vts-touch-calibration"
+MKDIR = OUT / "markets"
+
+CELLS = [("return", "which"), ("inside", "which"), ("return", "big"), ("inside", "big")]
+
+
+def main():
+    files = sorted(MKDIR.glob("*.json")) if MKDIR.exists() else []
+    M = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in files}
+    g4 = json.loads((OUT / "g4_control.json").read_text(encoding="utf-8")) if (OUT / "g4_control.json").exists() else None
+    res = {"markets_done": len(M), "g4_pass": bool(g4 and g4.get("G4")), "cells": {}}
+
+    for tag, kind in CELLS:
+        rows = [(n, d.get(tag, {}).get(kind)) for n, d in M.items() if d.get(tag, {}).get(kind)]
+        if not rows:
+            continue
+        ok = [n for n, c in rows if c.get("pass")]
+        g5bad = [n for n, c in rows if not (c.get("G5a_pass") and c.get("G5b_pass"))]
+        under = [n for n, c in rows if c.get("G2_underpowered")]
+        unpow = [n for n, c in rows if not c.get("powered")]
+        n = len(rows)
+        verdict = ("INVALID - G5 failed somewhere" if g5bad else
+                   "VALIDATED" if len(ok) >= 28 else "partial" if len(ok) >= 20 else
+                   "UNDERPOWERED" if len(under) + len(unpow) > n / 2 else "NULL")
+        med = lambda f: round(sorted(f(c) for _, c in rows if f(c) is not None)[len(rows) // 2], 3) if rows else None
+        res["cells"][f"{tag}_{kind}"] = {
+            "markets": n, "pass": len(ok), "verdict": verdict,
+            "median_gap_before": med(lambda c: c.get("gap_raw_worst")),
+            "median_gap_after": med(lambda c: c.get("gap_cal_worst")),
+            "median_floor": med(lambda c: (c.get("floor") or {}).get("median_pp")),
+            "median_headroom": med(lambda c: c.get("headroom_raw")),
+            "median_lift_change_pp": med(lambda c: c.get("lift_change_pp")),
+            "median_mde_pp": med(lambda c: c.get("mde_pp")),
+            "over_3pp_before": sum(1 for _, c in rows if (c.get("gap_raw_worst") or 0) > 3),
+            "over_3pp_after": sum(1 for _, c in rows if (c.get("gap_cal_worst") or 0) > 3),
+            "G1_pass": sum(1 for _, c in rows if (c.get("G1") or {}).get("G1")),
+            "G3_pass": sum(1 for _, c in rows if c.get("G3")),
+            "underpowered_for_G2": len(under), "underpowered_mde": len(unpow),
+            "G5_failures": g5bad, "passing": ok,
+            "H2_better_than_flat": sum(1 for _, c in rows if c.get("H2_minus_flat_pp") is not None and c["H2_minus_flat_pp"] < 0),
+            "H2_median_delta_pp": med(lambda c: c.get("H2_minus_flat_pp")),
+        }
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "results.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print(json.dumps(res["cells"], indent=1))
+    print(f"\nmarkets done {res['markets_done']}  G4 {'PASS' if res['g4_pass'] else 'MISSING/FAIL'}")
+
+
+if __name__ == "__main__":
+    main()

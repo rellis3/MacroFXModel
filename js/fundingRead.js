@@ -154,9 +154,10 @@ export function buildFundingRead(series = {}, { now = Date.now(), basis = null }
 //   3 is it getting through   SOFR against IORB, each above-floor day labelled when it is a month-end or mid-month date
 //   4 the emergency tap   Standing Repo Facility take-up
 //   5 offshore dollars   Fed swap lines and the cross-currency basis
-// EVIDENCE: description only. funding-stress (Evidence Book) is NULL: away from month-end, SOFR above the floor mostly fell on
-// mid-month tax and settlement dates (12 of 15 episodes on the 14th-18th), the SRF was drawn on 31% of sessions, and markets were
-// CALMER after a draw. So no step is a warning or a forecast; the calendar labels are there so a reader can see the routine kind.
+// EVIDENCE: description only. funding-stress (Evidence Book) came back NULL: away from month-end, SOFR above the floor mostly fell on
+// mid-month tax and settlement dates (12 of 15 episodes on the 14th-18th). Its SRF half was reopened by a code audit (2026-10-31: the
+// series counts the Fed's $1-2M test operations as draws), so it is not settled; step 4 counts a day as used only from $1bn. No step is a
+// warning or a forecast; the calendar labels are there so a reader can see the routine kind.
 const iso = ms => new Date(ms).toISOString().slice(0, 10);
 function monthWeekdays(y, m) {
   const out = [];
@@ -187,7 +188,7 @@ export const PLUMBING_STEPS = [
   { id: 'through', question: 'Is the cash getting through?',
     teach: 'Creating cash is not the same as it reaching the market. When reserves flow freely, overnight repo trades below the rate the Fed pays banks on reserves. When it trades above, the cash exists but big banks are not lending it on at the margin, most often on month-end and mid-month dates when their balance sheets are full.' },
   { id: 'tap', question: "Is anyone using the Fed's emergency tap?",
-    teach: "The Standing Repo Facility lends cash against Treasuries at a set rate. Firms mostly avoid it except when the calendar forces them; in our test it was drawn on about a third of sessions, so a draw on its own is routine." },
+    teach: "The Standing Repo Facility lends cash against Treasuries at a set rate. Firms mostly avoid it, and real use has come at month-end, when the calendar forces them. Here a day counts as used only from $1bn, because the Fed's own small test operations show up in the series too." },
   { id: 'offshore', question: 'Are dollars short abroad?',
     teach: 'Banks abroad borrow dollars through currency swaps; a more negative cross-currency basis means paying extra for them. Fed swap lines are the backstop for foreign central banks.' },
 ];
@@ -255,7 +256,7 @@ export function buildPlumbingRead(series = {}, { basis = null } = {}) {
   const st = id => steps.find(s => s.id === id)?.state;
   return { asOf: dates.at(-1) ?? null, comparedWith: weekAgo, steps, changed: steps.filter(s => s.changed).map(s => s.id),
     line: `Plumbing: reserves ${st('amount') ?? '–'}; Fed ${st('fed') ?? '–'}; cash getting through: ${st('through') ?? '–'}; emergency tap ${st('tap') ?? '–'}; offshore dollars ${st('offshore') ?? '–'}.`,
-    evidence: 'Description only, not a warning or a forecast. funding-stress (Evidence Book) is NULL: SOFR above the floor away from month-end mostly fell on mid-month tax and settlement dates, the Standing Repo Facility was drawn on 31% of sessions, and markets were calmer, not wilder, after a draw.' };
+    evidence: 'Description only, not a warning or a forecast. Our test of funding stress (funding-stress) found SOFR above the floor away from month-end mostly fell on mid-month tax and settlement dates. Its emergency-tap half was reopened by a code audit (the Fed\'s small test operations were counted as draws), so whether tap use says anything about markets is not settled.' };
 }
 
 /** One line for the brief / Global Read. Context wording only. */

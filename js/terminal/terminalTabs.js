@@ -78,7 +78,8 @@ import { FAMILIES as MACRO_FAMILIES } from './macroEnginesCore.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { installReplayLink } from './replayLink.js';
 import * as BEV from './biasEngineView.js';
-import * as MMV from './macroModelsView.js';   // Macro tab: terms of trade, financial conditions, the Taylor rule (2026-11-29)
+import * as MMV from './macroModelsView.js';
+import { plumbingChainHtml, PLUMBING_CSS } from './plumbingView.js';   // Macro > Credit: the five-step plumbing read (2026-12-18)   // Macro tab: terms of trade, financial conditions, the Taylor rule (2026-11-29)
 
 const el = id => document.getElementById(id);
 const h = CB.esc;
@@ -1143,6 +1144,10 @@ globalThis.ratesBoardHtml = (rb, fp, gy, core) => { try { return RBV.boardHtml(r
 globalThis.realYieldsHtml = ry => { try { return RYV.boardHtml(ry); } catch (e) { console.warn('real yields', e); return ''; } };
 globalThis.macroMoreHtml = (E, extra) => macroMoreHtml(E, extra);
 globalThis.macroMoreBoard = (key, E, extra) => macroMoreBoard(key, E, extra);
+globalThis.plumbingChainHtml = pl => {
+  if (typeof document !== 'undefined' && !document.getElementById('pl-css')) { const st = document.createElement('style'); st.id = 'pl-css'; st.textContent = PLUMBING_CSS; document.head.appendChild(st); }
+  return plumbingChainHtml(pl);
+};
 globalThis.macroSubs = MacroSubs;
 globalThis.cbSummary = CbSummary;
 globalThis.cbPricing = CbPricing;   // Macro > Rates & central banks: meeting-by-meeting pricing, all eight banks (/api/cb-pricing)

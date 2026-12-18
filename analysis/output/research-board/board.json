@@ -73,20 +73,21 @@
   {
    "id": "kronos-zero-shot-range",
    "programme": "Builds",
-   "column": "ideas",
+   "column": "running",
    "verdict": "",
    "title": "Kronos (open K-line foundation model) zero-shot: does its path cloud beat our clock / HAR / Multiverse on rest-of-day range?",
    "theory": "Kronos (shiyu-coder/Kronos, AAAI 2026, MIT): decoder-only transformer over tokenised OHLCV, 12B candles from 45 exchanges; weights for 25M and 102M models; input up to 512 bars, output a sampled OHLCV path of any length",
    "why": "Owner asked 2026-12-18 how we could use it. Our frame is how far, not which way: its sampled paths give a range / band forecast we can score against validated benchmarks (multiverse-cloud-range CRPS +6.4% vs clock; HAR ladder). Direction from price history is null across our record (bias-learner, pa-bias-model, cog-analog, AnalogML), so direction is a secondary read only",
-   "objective": "Screen (exploratory): Kronos-small zero-shot, CPU, 5-min bars, 5 markets, 2025-09 onward (after its likely training cutoff) + forward: rest-of-day range point and 90% band vs clock and Multiverse (CRPS, pinball, coverage). Pass to prereg only if it beats the clock with CI above 0",
+   "objective": "Screen (exploratory, not pre-registered): Kronos zero-shot on CPU, scored exactly as the Multiverse walk-forward (07:00 / 12:00 / 15:00 London checkpoints, rest-of-session range and 22:00 close in sigma units, CRPS, 90% coverage) on NQ, DE30, US2000, EURUSD, GOLD 2025-09-01 to 2026-12-11 against the clock and the Multiverse cloud. Pass to prereg only if it beats the clock with CI above 0",
    "steps": [
-    "install torch CPU + weights (no GPU on the laptop; 25M model runs on CPU)",
-    "register EXPLORATORY row",
-    "screen on NQ, DE30, US2000, EURUSD, GOLD",
+    "install torch CPU + weights: done 2026-12-18 (venv C:/Users/relli/.venvs/kronos, repo clone kronos-src)",
+    "register EXPLORATORY row: done",
+    "timing: Kronos-small 140 s a session (3 checkpoints, 12 paths, 128 x 15-min bars), mini 27 s; every session would take a week on this CPU",
+    "running 2026-12-18 22:30 London: small on every 5th session, mini on every 2nd session, below-normal priority (scripts/kronos-zero-shot-range/screen.py)",
     "if anything: prereg on all 34 markets + forward"
    ],
    "result": "",
-   "next": "Owner go for the screen (about a day). Caveat: its training corpus likely contains 2016-2025, so any backtest before mid-2025 is in-sample for the model; only post-cutoff and forward counts",
+   "next": "Results when both runs finish (about a day). Method deviation from the brief: 15-minute bars (the library's slots) instead of 5-minute, 128-bar context and 12 paths, for CPU time; stated in RESULTS",
    "links": [
     "https://github.com/shiyu-coder/Kronos",
     "https://arxiv.org/abs/2508.02739",
@@ -102,7 +103,8 @@
      "date": "2026-12-18",
      "text": "Owner asked for a read of the repo; README, arXiv abstract and HF card read; record checked: no neural / foundation model ever run here; adjacent direction work all null."
     }
-   ]
+   ],
+   "updated": "2026-12-18"
   },
   {
    "id": "ema9-vwap-20bar",

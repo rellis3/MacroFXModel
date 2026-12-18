@@ -18,7 +18,7 @@ Work through:
    through, the emergency tap, offshore dollars), each with a state, the state a week ago and `changed`. A stock number never
    goes out alone: if you report the reverse repo pot or reserves, say in the same claim which way reserves are going, whether
    the Fed is adding, and SOFR against IORB with its calendar label (a month-end or mid-month day is the routine kind). Lead with
-   a step that `changed`; describe the rest briefly. Description only: funding-stress is NULL.
+   a step that `changed`; describe the rest briefly. Description only: funding-stress is NULL on the SOFR half and reopened (not settled) on the SRF half.
 3. Liquidity: the net-liquidity and liquidity-gate reads, and whether liquidity is being added or drained. The liquidity-gate feed is
    information only: untested as a filter (related studies NULL / UNDERPOWERED), so describe it; never call it a block, a veto or a trade signal.
 4. Bank credit (bank-credit): quarterly, so background only; say how old it is.
