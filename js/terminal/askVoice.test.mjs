@@ -1,0 +1,23 @@
+// node js/terminal/askVoice.test.mjs: Helix's voice in the terminal's Ask the desk box: what is read aloud, the switch, and the page wiring.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { speechOf, voiceOn, askVoiceHtml, VOICE_KEY } from './askVoice.js';
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+ok(speechOf({ speech: 'a', spoken: 'b', answer: 'c' }) === 'a' && speechOf({ spoken: 'b', answer: 'c' }) === 'b' && speechOf({ answer: 'c' }) === 'c' && speechOf(null) === '', 'speech text first, then spoken, then the answer');
+const long = speechOf({ answer: 'word '.repeat(1000) });
+ok(long.length < 2500 && /The rest is on screen\.$/.test(long), 'a long answer is cut at a word and says the rest is on screen');
+const m = new Map(), st = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+ok(voiceOn(st) === false, 'the voice starts off (a typed question is not read aloud unless switched on)');
+m.set(VOICE_KEY, '1'); ok(voiceOn(st) === true, 'remembered on');
+ok(voiceOn({ getItem() { throw new Error('x'); } }) === false, 'a blocked store never throws');
+ok(/id="qptt"/.test(askVoiceHtml(false)) && /aria-pressed="true"/.test(askVoiceHtml(true)) && /🔇/.test(askVoiceHtml(false)), 'hold-to-talk and speaker buttons');
+
+const html = fs.readFileSync(path.join(ROOT, 'desk-terminal.html'), 'utf8'), src = fs.readFileSync(path.join(ROOT, 'js/terminal/askVoice.js'), 'utf8');
+ok(/import\('\.\/js\/terminal\/askVoice\.js'\)/.test(html) && !/<script[^>]*askVoice/.test(html), 'loaded only when the Ask box opens');
+ok(/mode: globalThis\.__askVoice\?\.mode\(\) \?\? null/.test(html) && /__askVoice\?\.speak\(r\)/.test(html) && /closeModal\(\) \{[^}]*__askVoice\?\.stop\(\)/.test(html), 'asks in voice mode when on, reads the answer, stops when the box closes');
+ok(/from '\.\/pushToTalk\.js'/.test(src) && /from '\.\/jarvisVoiceClient\.js'/.test(src), 'the same hold-to-talk and voice as Helix');
+console.log(`askVoice: ${n} checks OK`);
