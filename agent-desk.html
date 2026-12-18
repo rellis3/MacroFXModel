@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Agent Desk — ten seats, and what each one is allowed to claim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;--card:#161b22;--card2:#1c2330;--card3:#222b38;--border:#30363d;--border2:#3d4654;
+    --text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --bull:#10b981;--amber:#d29922;--blue:#4f7df0;--red:#f85149;--purple:#a78bfa;--slate:#8b97a6;
+    --bull-bg:rgba(16,185,129,.11);--amber-bg:rgba(210,153,34,.11);--blue-bg:rgba(79,125,240,.11);
+    --red-bg:rgba(248,81,73,.11);--purple-bg:rgba(167,139,250,.11);--slate-bg:rgba(139,151,166,.10);
+    --sans:'DM Sans',-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'DM Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+    --r:10px;--rl:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font:400 14px/1.6 var(--sans);padding-bottom:72px;
+    background-image:radial-gradient(900px 480px at 85% -8%,rgba(79,125,240,.07),transparent 62%),radial-gradient(700px 420px at -8% 4%,rgba(167,139,250,.055),transparent 60%);
+    background-attachment:fixed}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  .hdr{position:sticky;top:0;z-index:60;background:rgba(13,17,23,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);padding:11px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .hdr h1{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+  .hdr .sub{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:.04em}
+  .hdr .spacer{flex:1}
+  .hbtn{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:7px;
+    padding:6px 13px;font:500 12px var(--sans);cursor:pointer;transition:.14s;text-decoration:none;display:inline-block}
+  .hbtn:hover{color:var(--text);border-color:var(--border2);text-decoration:none}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 0}
+  .kicker{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--purple);margin-bottom:9px}
+  .lede{font-size:27px;font-weight:600;line-height:1.24;letter-spacing:-.018em;margin-bottom:12px;max-width:760px}
+  .dek{color:var(--text2);font-size:14.5px;line-height:1.7;margin-bottom:14px;max-width:820px}
+  .dek b{color:var(--text);font-weight:500}
+  .rule{height:1px;background:var(--border);margin:26px 0}
+  h2.sec{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin:0 0 12px}
+  h2.sec span{color:var(--text2);text-transform:none;letter-spacing:0;font-weight:400;font-family:var(--sans);font-size:12.5px;margin-left:10px}
+
+  /* the gate */
+  .gate{display:flex;gap:14px;align-items:flex-start;padding:16px 19px;border:1px solid var(--border);border-radius:var(--rl);
+    background:var(--card);margin-bottom:18px;border-left:3px solid var(--slate)}
+  .gate.open{border-left-color:var(--bull);background:linear-gradient(90deg,var(--bull-bg),transparent 60%)}
+  .gate.shut{border-left-color:var(--amber);background:linear-gradient(90deg,var(--amber-bg),transparent 60%)}
+  .gate-w{font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:6px;white-space:nowrap}
+  .gate.open .gate-w{background:var(--bull-bg);color:var(--bull)}
+  .gate.shut .gate-w{background:var(--amber-bg);color:var(--amber)}
+  .gate-b{min-width:0}
+  .gate-b .why{font-size:15px;font-weight:500;line-height:1.45;margin-bottom:5px}
+  .gate-b .rule-t{font-size:12.5px;color:var(--text2);line-height:1.6}
+
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;margin-bottom:22px}
+  .tile{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+  .tile .lab{font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+  .tile .val{font:500 21px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1}
+  .tile .foot{font-size:11.5px;color:var(--text3);margin-top:4px;line-height:1.45}
+  .tile .val.good{color:var(--bull)}.tile .val.warn{color:var(--amber)}.tile .val.bad{color:var(--red)}
+
+  /* seats */
+  .seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-bottom:26px}
+  .seat{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;display:flex;flex-direction:column}
+  .seat.blind{opacity:.72;border-style:dashed}
+  .seat-top{padding:14px 17px 10px;border-bottom:1px solid var(--border)}
+  .seat-name{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:7px}
+  .seat-name b{font:500 15px var(--mono);letter-spacing:.07em}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex:none}
+  .dot.live{background:var(--bull);box-shadow:0 0 0 3px var(--bull-bg)}
+  .dot.watch{background:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+  .dot.quiet{background:var(--slate)}
+  .dot.blind{background:var(--red);box-shadow:0 0 0 3px var(--red-bg)}
+  .auth{font:500 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:5px;border:1px solid var(--border);background:var(--slate-bg);color:var(--text2)}
+  .auth.size{background:var(--bull-bg);color:var(--bull);border-color:transparent}
+  .auth.veto{background:var(--amber-bg);color:var(--amber);border-color:transparent}
+  .auth.propose{background:var(--blue-bg);color:var(--blue);border-color:transparent}
+  .seat-job{font-size:12.5px;color:var(--text2);line-height:1.55}
+  .seat-head{padding:12px 17px;font-size:14.5px;font-weight:500;line-height:1.45;letter-spacing:-.008em}
+  .seat-head.muted{color:var(--text3);font-weight:400;font-size:13px}
+  .seat-lines{padding:0 17px 12px;display:flex;flex-direction:column;gap:7px}
+  .ln{border-left:2px solid var(--border2);padding-left:10px}
+  .ln.strong{border-left-color:var(--bull)}
+  .ln.warn{border-left-color:var(--amber)}
+  .ln.muted{border-left-color:var(--border);opacity:.8}
+  .ln .t{font-size:13px;font-weight:500;line-height:1.4}
+  .ln .d{font-size:11.5px;color:var(--text3);font-family:var(--mono);line-height:1.5;word-break:break-word}
+  .seat-foot{margin-top:auto;border-top:1px solid var(--border);background:var(--card2);padding:11px 17px}
+  .cites{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+  .cite{font:500 10px var(--mono);letter-spacing:.03em;padding:2px 7px;border-radius:4px;border:1px solid var(--border);cursor:help}
+  .cite.VALIDATED{background:var(--bull-bg);color:var(--bull);border-color:transparent}
+  .cite.NULL{background:var(--red-bg);color:var(--red);border-color:transparent}
+  .cite.UNDERPOWERED{background:var(--amber-bg);color:var(--amber);border-color:transparent}
+  .cite.CONTEXT{background:var(--slate-bg);color:var(--text2);border-color:transparent}
+  .cite.UNCONFIRMED{background:var(--purple-bg);color:var(--purple);border-color:transparent}
+  .cite.MISSING{background:var(--red-bg);color:var(--red);border:1px dashed var(--red)}
+  .seat-note{font-size:11.5px;color:var(--text3);line-height:1.55}
+  .seat-src{font:400 10.5px var(--mono);color:var(--text3);margin-top:7px;word-break:break-all}
+
+  /* log */
+  .log{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:26px}
+  .lrow{display:grid;grid-template-columns:62px 92px 1fr;gap:12px;padding:10px 17px;border-top:1px solid var(--border);align-items:baseline}
+  .lrow:first-child{border-top:0}
+  .lrow .tm{font:400 11.5px var(--mono);color:var(--text3);font-variant-numeric:tabular-nums}
+  .lrow .sq{font:500 10px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text2);
+    background:var(--card3);border-radius:4px;padding:2px 7px;text-align:center}
+  .lrow .tx{font-size:13.5px;line-height:1.45;min-width:0}
+  .lrow .tx .d{font:400 11.5px var(--mono);color:var(--text3);display:block;word-break:break-word}
+  .lrow.strong .tx{color:var(--bull)}
+  .lrow.warn .tx{color:var(--amber)}
+  .lrow.muted .tx{color:var(--text2)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3);padding:0 10px 8px;border-bottom:1px solid var(--border)}
+  td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .empty{padding:18px;color:var(--text3);font-size:13px}
+  .warnbox{border:1px solid var(--amber);border-radius:var(--r);background:var(--amber-bg);padding:12px 15px;margin-bottom:20px;font-size:12.5px;line-height:1.65;color:var(--text)}
+  .warnbox b{display:block;font:700 10px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--amber);margin-bottom:5px}
+  .notes{font-size:12px;color:var(--text3);line-height:1.7;border-top:1px solid var(--border);padding-top:16px;margin-top:8px}
+  .notes li{margin-left:18px;margin-bottom:5px}
+  @media(max-width:620px){.lrow{grid-template-columns:54px 1fr;gap:9px}.lrow .sq{grid-column:2;justify-self:start}.lrow .tx{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>The Agent Desk</h1>
+  <span class="sub" id="asof">loading…</span>
+  <span class="spacer"></span>
+  <a class="hbtn" href="desk-reference/agent-desk-chain.html">How this works</a>
+  <a class="hbtn" href="swing-book.html">Swing book</a>
+  <a class="hbtn" href="evidence.html">Evidence Book</a>
+  <a class="hbtn" href="core-brain.html">Core brain</a>
+  <button class="hbtn" id="refresh">Refresh</button>
+</div>
+
+<div class="wrap">
+  <div class="kicker">Layer 6 · ten seats · /api/core/agent-desk</div>
+  <h2 class="lede" style="font:600 27px/1.24 var(--sans)">Ten agents, one job each — and every one of them says what it is allowed to claim.</h2>
+  <p class="dek">Built from a <b>Grok Bot advert</b>: ten AI agents turning $110 into $9,642 in 485 minutes on Solana launch tokens, labelled
+    <i>AI content</i> by its own uploader, with a <i>scenario replay</i> tag on the equity panel. The format is worth copying — ten seats, one job each,
+    a visible handoff, a book you can see. The numbers are not: they are a rendering of a session that never happened.</p>
+  <p class="dek">So this desk is that format with our own data under it, and with the thing the advert cannot have: <b>every seat carries its evidence.</b>
+    Each one declares the banked studies it stands on, by id, into the Evidence Book; the verdict on the chip is read from the book at load time, so a
+    study that is demoted or reopened changes the card on its own. Most of what this desk has tested came back null or underpowered, and the seats say so.
+    <b>Nothing here originates a number</b> — every figure is copied from the layer that owns it, with that layer's own as-of beside it.</p>
+  <p class="dek">The process end to end — how an input earns the right to vote, how votes become a call, and the one gate between all ten seats and any risk — is on the reference shelf: <a href="desk-reference/agent-desk-chain.html">the permission chain</a>.</p>
+
+  <div id="gate"></div>
+  <div id="warn"></div>
+  <div id="tiles" class="tiles"></div>
+
+  <div id="benches"></div>
+
+  <div class="rule"></div>
+  <h2 class="sec">The handoff <span>Every line is a dated fact an engine already stated, with the route it came from. Nothing is narrated into it.</span></h2>
+  <div class="log" id="log"></div>
+
+  <h2 class="sec">The book <span>The real forward record — open trades, and what the closed ones did in sigma.</span></h2>
+  <div class="log" id="book"></div>
+
+  <div class="notes" id="notes"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hhmm = t => { const d = new Date(t); return Number.isFinite(d.getTime()) ? d.toISOString().slice(11, 16) : '–'; };
+const dd = t => { const d = new Date(t); return Number.isFinite(d.getTime()) ? d.toISOString().slice(5, 10) : ''; };
+const n2 = x => (typeof x === 'number' && Number.isFinite(x) ? (Math.round(x * 100) / 100) : null);
+
+function seatCard(s) {
+  const cites = (s.cites ?? []).map(c => `<span class="cite ${c.found ? esc(c.verdict) : 'MISSING'}" title="${esc(c.found ? (c.claim || '') + (c.verdictNote ? ' — ' + c.verdictNote : '') : 'not held by the Evidence Book')}">${esc(c.id)} · ${esc(c.found ? c.verdict : 'MISSING')}</span>`).join('');
+  const lines = (s.lines ?? []).map(l => `<div class="ln ${esc(l.tone || 'plain')}"><div class="t">${esc(l.text)}</div>${l.detail ? `<div class="d">${esc(l.detail)}</div>` : ''}</div>`).join('');
+  const st = s.held ? (s.status || 'quiet') : 'blind';
+  return `<div class="seat ${s.held ? '' : 'blind'}">
+    <div class="seat-top">
+      <div class="seat-name"><span class="dot ${esc(st)}"></span><b>${esc(s.name)}</b>
+        <span class="auth ${esc(s.granted)}">${esc(s.granted)}</span>
+        ${s.stale ? '<span class="auth" title="' + esc(s.staleWhy || '') + '">stale</span>' : ''}</div>
+      <div class="seat-job">${esc(s.job)}</div>
+    </div>
+    <div class="seat-head ${s.held ? '' : 'muted'}">${esc(s.headline)}${s.held ? '' : ' — ' + esc(s.why || '')}</div>
+    ${lines ? `<div class="seat-lines">${lines}</div>` : ''}
+    <div class="seat-foot">
+      <div class="cites">${cites}</div>
+      <div class="seat-note">${esc(s.note)}</div>
+      <div class="seat-src">reads ${(s.reads ?? []).map(esc).join(' · ')}${s.asOf ? ' · as of ' + esc(String(s.asOf).slice(0, 16).replace('T', ' ')) : ''}</div>
+    </div>
+  </div>`;
+}
+
+function render(d) {
+  $('asof').textContent = `${d.today ?? ''} · built ${hhmm(d.builtAt)} UTC`;
+
+  const g = d.gate ?? {};
+  $('gate').innerHTML = `<div class="gate ${g.granted ? 'open' : 'shut'}">
+    <span class="gate-w">risk gate ${g.granted ? 'open' : 'shut'}</span>
+    <div class="gate-b"><div class="why">${esc(g.why)}</div><div class="rule-t">${esc(g.rule)}</div></div></div>`;
+
+  const w = d.warnings ?? [];
+  $('warn').innerHTML = w.length ? `<div class="warnbox"><b>What is not working right now</b>${w.map(x => `<div>${esc(x)}</div>`).join('')}</div>` : '';
+
+  const ev = d.evidence ?? {}, risk = d.book?.risk ?? {}, rec = d.book?.record ?? null;
+  const allN = rec?.all?.n ?? (Array.isArray(rec?.all) ? rec.all.length : null);
+  const allMean = n2(rec?.all?.mean);
+  const tile = (lab, val, foot, cls = '') => `<div class="tile"><div class="lab">${esc(lab)}</div><div class="val ${cls}">${esc(val)}</div><div class="foot">${esc(foot)}</div></div>`;
+  $('tiles').innerHTML = [
+    tile('Studies behind this desk', ev.total != null ? `${ev.validated}/${ev.total}` : '–', ev.share != null ? `${ev.share}% of what the seats cite came back validated` : 'no citations', ev.share != null && ev.share < 50 ? 'warn' : ''),
+    tile('Book risk', risk.usedPct != null ? `${risk.usedPct}%` : '0%', risk.capPct != null ? `of a ${risk.capPct}% cap, ${risk.groups ?? 0} correlation group(s)` : 'no cap held'),
+    tile('Open trades', String((d.book?.open ?? []).length), 'held to the horizon each rule was tested at'),
+    tile('Closed record', allN != null ? String(allN) : '–', allMean != null ? `mean ${allMean} sigma per closed trade` : 'the forward record starts at the first midnight snapshot'),
+    tile('Seats blind', String((d.seats ?? []).filter(s => !s.held).length), 'an input that did not load shows nothing, never a stale copy', (d.seats ?? []).some(s => !s.held) ? 'warn' : 'good'),
+  ].join('');
+
+  $('benches').innerHTML = (d.benches ?? []).map(b => {
+    const seats = (d.seats ?? []).filter(s => s.bench === b.id);
+    if (!seats.length) return '';
+    return `<h2 class="sec">${esc(b.name)} <span>${esc(b.clock)} — ${esc(b.what)}</span></h2><div class="seats">${seats.map(seatCard).join('')}</div>`;
+  }).join('');
+
+  const log = d.log ?? [];
+  $('log').innerHTML = log.length ? log.map(l => `<div class="lrow ${esc(l.tone || 'plain')}">
+      <div class="tm">${esc(hhmm(l.at))}</div><div class="sq">${esc(l.seat)}</div>
+      <div class="tx">${esc(l.text)}<span class="d">${esc([dd(l.at), l.detail, l.source].filter(Boolean).join(' · '))}</span></div></div>`).join('')
+    : '<div class="empty">No dated fact to show yet. The log fills as the engines run — it is never written forward.</div>';
+
+  const open = d.book?.open ?? [];
+  $('book').innerHTML = open.length ? `<table><thead><tr><th>Asset</th><th>Call</th><th>Entry</th><th>Day</th><th>Stop</th><th>Risk</th><th>Thesis</th></tr></thead><tbody>${
+    open.map(t => `<tr><td class="n">${esc(t.asset)}</td><td>${esc(t.call ?? t.side ?? '')}</td><td class="n">${esc(t.entry ?? '–')}<br><span style="color:var(--text3)">${esc(t.entryDate ?? '')}</span></td>
+      <td class="n">${esc(t.days ?? '–')} / ${esc(t.hold ?? '–')}</td><td class="n">${esc(t.stopPx ?? t.stop ?? '–')}</td><td class="n">${esc(t.riskPct ?? 0)}%</td>
+      <td>${esc(t.thesis?.state ?? '–')}${t.thesis?.exit ? `<br><span style="color:var(--text3);font-size:11.5px">shadow exit ${esc(t.thesis.exit.date)}</span>` : ''}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty">No open trade. On this desk that is an ordinary answer, not a failure: nothing opens unless a validated input fires past the threshold it was tested at.</div>';
+
+  $('notes').innerHTML = `<ul>${(d.notes ?? []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+}
+
+async function load() {
+  $('asof').textContent = 'loading…';
+  try {
+    const r = await fetch('/api/core/agent-desk', { headers: { accept: 'application/json' } });
+    const d = await r.json();
+    if (d.ok === false && !d.seats) throw new Error(d.error || `HTTP ${r.status}`);
+    render(d);
+  } catch (e) {
+    $('asof').textContent = 'failed';
+    $('gate').innerHTML = `<div class="gate shut"><span class="gate-w">desk down</span><div class="gate-b"><div class="why">${esc(e.message)}</div>
+      <div class="rule-t">The page shows nothing rather than a stale copy. Try Refresh, or check /api/core/agent-desk.</div></div></div>`;
+  }
+}
+$('refresh').addEventListener('click', load);
+load();
+</script>
+</body>
+</html>

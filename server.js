@@ -24116,6 +24116,31 @@ app.post('/api/core/evidence-game/reset', async (_req, res) => {
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
+// ── THE AGENT DESK (js/core/agentDesk.js, layer 6: a view and a track record over layers 1-4) ─────────────────────
+// agent-desk.html: ten named seats, one job each, the banked evidence behind every one of them, and the risk gate
+// between them (nothing sizes unless a validated input is firing past the threshold it was tested at). Every figure is
+// copied from the layer that owns it, so this route gathers those layers IN PROCESS (architecture rule 4: call their
+// functions, never self-fetch) and hands them to a pure builder. A layer that fails leaves its seat blind and the desk
+// says so — no stale copy, no substitute.
+app.get('/api/core/agent-desk', async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const [AD, SB, { DESK_EVIDENCE }] = await Promise.all([import('./js/core/agentDesk.js'), import('./js/core/swingBook.js'), import('./js/deskEvidence.js')]);
+    const soft = (k, p) => p.catch(e => { console.warn(`[agent-desk] ${k}:`, e.message); return null; });
+    const today = _dpLondonDate(Date.now());
+    const [swingBook, trades, volForecast, intradayLevels, sessionRefs, catalysts] = await Promise.all([
+      soft('swing-book', _coreSwingBookStore()), soft('book', _sbJson(_SB_TRADES, [])), soft('vol-forecast', _coreVfStore()),
+      soft('intraday-levels', _coreIntradayLevelsStore()), soft('session-refs', _coreSessionRefsStore()), soft('catalysts', _coreCatalystsStore())]);
+    if (!_ml.at) await _mlTick().catch(() => {});
+    let latestReview = null;
+    for (const hm of ['2100', '1430', '0800', '0600']) { latestReview = await _sbJson(_SB_REV(today, hm), null); if (latestReview) break; }
+    const list = Array.isArray(trades) ? trades : [];
+    const book = { trades: list, open: list.filter(t => t.status === 'open'), stats: SB.bookStats(list), latestReview };
+    res.json(AD.desk({ swingBook, book, marketLive: _mlPayload(), volForecast, intradayLevels, sessionRefs, catalysts, evidence: DESK_EVIDENCE },
+      { now: Date.now(), today }));
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
 // the one door to the central banks' own pages (js/core/cbDocs.js, layer 0): every statement / minutes / speech / RSS pull since this restart, by bank
 // and status (host and path only). GET /api/core/cb-doc-pulls.
 // the one read door to the stores the core holds (js/core/stores.js, 2026-12-06): the stored text of a held key, verbatim, in the same

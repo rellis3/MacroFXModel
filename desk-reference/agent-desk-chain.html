@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Agent Desk: the permission chain</title>
+<!-- Desk reference shelf page (owner only: outside the education and desk zones, so the main login is required; linked from ../desk-reference.html
+     and from ../agent-desk.html). It explains the process behind /api/core/agent-desk (js/core/agentDesk.js, layer 6) end to end.
+     Every rule and constant quoted here is the one in the code (js/core/swingBook.js RULES, js/core/agentDesk.js SEATS / AUTHORITY); the strip at the
+     top is a live read of the desk itself, so the page shows the rule and what the rule is saying right now side by side. If the route is down the
+     page still explains the process and says the strip is not held. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an engineering document for a permission system, not a brochure. The reader should be able to audit the rule, not admire it.
+   IDEA: a PERMISSION CHAIN. Data flows left to right through six stages; one gate sits in the middle; everything that cannot pass it
+         drops out of the risk path and keeps only the right to describe. The gate is the only thing drawn large.
+   PICTURE: numbered stages, a grade table, a handoff diagram, a gate with a two-row truth table, a day clock, an exit ladder.
+   COLOUR and TYPE: the Agent Desk's own palette, so the explanation and the surface read as one product. Green = may act, amber = may
+         only cut or cap, blue = may only propose, slate = may only describe, red = tested and empty. */
+  :root{
+    --bg:#0d1117;--card:#161b22;--card2:#1c2330;--card3:#222b38;--border:#30363d;--border2:#3d4654;
+    --text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --bull:#10b981;--amber:#d29922;--blue:#4f7df0;--red:#f85149;--purple:#a78bfa;--slate:#8b97a6;
+    --bull-bg:rgba(16,185,129,.11);--amber-bg:rgba(210,153,34,.11);--blue-bg:rgba(79,125,240,.11);
+    --red-bg:rgba(248,81,73,.11);--purple-bg:rgba(167,139,250,.11);--slate-bg:rgba(139,151,166,.10);
+    --sans:'DM Sans',-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'DM Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+    --r:10px;--rl:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font:400 15px/1.65 var(--sans);padding-bottom:80px;
+    background-image:radial-gradient(900px 480px at 85% -8%,rgba(79,125,240,.07),transparent 62%),radial-gradient(700px 420px at -8% 4%,rgba(167,139,250,.055),transparent 60%);
+    background-attachment:fixed}
+  a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .hdr{position:sticky;top:0;z-index:60;background:rgba(13,17,23,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);
+    padding:11px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .hdr b{font-size:14px;font-weight:600}
+  .hdr .lbl{font:400 11px var(--mono);color:var(--text3);letter-spacing:.06em}
+  .hdr .sp{flex:1}
+  .btn{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:7px;padding:6px 13px;font:500 12px var(--sans);text-decoration:none}
+  .btn:hover{color:var(--text);border-color:var(--border2);text-decoration:none}
+  .wrap{max-width:1000px;margin:0 auto;padding:30px 20px 0}
+  .kick{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--purple);margin-bottom:10px}
+  h1{font-size:clamp(28px,4.2vw,40px);line-height:1.15;font-weight:600;letter-spacing:-.022em;margin-bottom:14px;max-width:21ch}
+  .lead{color:var(--text2);font-size:16px;line-height:1.7;max-width:74ch;margin-bottom:14px}
+  .lead b{color:var(--text);font-weight:500}
+  h2{font-size:21px;font-weight:600;letter-spacing:-.014em;margin:0 0 4px;display:flex;align-items:baseline;gap:11px}
+  h2 i{font:700 11px var(--mono);font-style:normal;color:var(--purple);letter-spacing:.1em;flex:none}
+  h3{font-size:15px;font-weight:600;margin:18px 0 6px}
+  section{margin-top:40px}
+  p{max-width:74ch;margin-bottom:11px;color:var(--text2)}
+  p b,li b{color:var(--text);font-weight:500}
+  ul{margin:0 0 12px 20px;max-width:74ch;color:var(--text2)}li{margin-bottom:6px}
+  .sub{color:var(--text3);font-size:13px;margin-bottom:14px;max-width:74ch}
+  .rule{height:1px;background:var(--border);margin:36px 0 0}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:16px 19px;margin:14px 0}
+  .panel.tight{padding:12px 15px}
+  /* the one rule */
+  .law{border:1px solid var(--bull);border-left:4px solid var(--bull);background:linear-gradient(90deg,var(--bull-bg),transparent 70%);
+    border-radius:var(--rl);padding:18px 22px;margin:18px 0 6px}
+  .law .t{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--bull);margin-bottom:7px}
+  .law p{font-size:17.5px;line-height:1.5;color:var(--text);font-weight:500;max-width:68ch;margin:0}
+  /* live strip */
+  .live{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 4px}
+  .lt{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px}
+  .lt .l{font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+  .lt .v{font:500 19px var(--mono);font-variant-numeric:tabular-nums;line-height:1.15}
+  .lt .f{font-size:11.5px;color:var(--text3);margin-top:3px;line-height:1.45}
+  .lt .v.good{color:var(--bull)}.lt .v.warn{color:var(--amber)}
+  /* stage strip */
+  .stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:0;border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin:16px 0}
+  .stg{background:var(--card);padding:13px 14px;border-right:1px solid var(--border)}
+  .stg:last-child{border-right:0}
+  .stg .n{font:700 10px var(--mono);letter-spacing:.1em;color:var(--purple);margin-bottom:5px}
+  .stg .h{font-size:13.5px;font-weight:600;margin-bottom:4px;line-height:1.35}
+  .stg .d{font-size:11.5px;color:var(--text3);line-height:1.5}
+  .stg.gate{background:var(--amber-bg)}
+  .stg.gate .n{color:var(--amber)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0}
+  th{text-align:left;font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3);padding:0 10px 8px;border-bottom:1px solid var(--border);vertical-align:bottom}
+  td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text2)}
+  td:first-child{color:var(--text)}
+  td.n,th.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .g{font:700 11px var(--mono);padding:2px 8px;border-radius:5px;display:inline-block}
+  .g.V{background:var(--bull-bg);color:var(--bull)}.g.U{background:var(--blue-bg);color:var(--blue)}
+  .g.H{background:var(--slate-bg);color:var(--text2)}.g.X{background:var(--red-bg);color:var(--red)}
+  .g.S,.g.I{background:var(--purple-bg);color:var(--purple)}
+  .auth{font:500 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:5px;display:inline-block;white-space:nowrap}
+  .auth.size{background:var(--bull-bg);color:var(--bull)}.auth.veto{background:var(--amber-bg);color:var(--amber)}
+  .auth.propose{background:var(--blue-bg);color:var(--blue)}.auth.watch{background:var(--slate-bg);color:var(--text2)}
+  /* handoff */
+  .flow{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch;margin:14px 0}
+  .node{flex:1 1 150px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;position:relative}
+  .node b{font:500 13.5px var(--mono);letter-spacing:.06em;display:block;margin-bottom:5px}
+  .node .w{font-size:11.5px;color:var(--text3);line-height:1.5}
+  .node.gatey{border-color:var(--amber);background:var(--amber-bg)}
+  .arr{align-self:center;color:var(--text3);font:400 18px var(--mono);flex:none}
+  /* gate truth */
+  .truth{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
+  .tr{display:grid;grid-template-columns:120px 1fr;gap:14px;border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;background:var(--card)}
+  .tr.open{border-left:3px solid var(--bull)}
+  .tr.shut{border-left:3px solid var(--amber)}
+  .tr .w{font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;align-self:start;padding-top:2px}
+  .tr.open .w{color:var(--bull)}.tr.shut .w{color:var(--amber)}
+  .tr .b{font-size:13.5px;line-height:1.6;color:var(--text2)}
+  .tr .b b{color:var(--text)}
+  /* clock */
+  .clock{border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin:14px 0;background:var(--card)}
+  .ck{display:grid;grid-template-columns:104px 1fr;gap:14px;padding:11px 16px;border-top:1px solid var(--border)}
+  .ck:first-child{border-top:0}
+  .ck .t{font:500 12.5px var(--mono);color:var(--amber);font-variant-numeric:tabular-nums}
+  .ck .b{font-size:13.5px;line-height:1.55;color:var(--text2)}
+  .ck .b b{color:var(--text);font-weight:500;display:block}
+  .note{border-left:3px solid var(--border2);padding:2px 0 2px 14px;margin:14px 0;color:var(--text3);font-size:13px;line-height:1.65;max-width:74ch}
+  .warnbox{border:1px solid var(--amber);border-radius:var(--r);background:var(--amber-bg);padding:13px 16px;margin:16px 0;font-size:13.5px;line-height:1.65;color:var(--text);max-width:80ch}
+  .warnbox b{display:block;font:700 10px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+  @media(max-width:620px){.tr{grid-template-columns:1fr;gap:6px}.ck{grid-template-columns:1fr;gap:3px}.arr{display:none}}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <b>Reference shelf</b><span class="lbl">The Agent Desk · the permission chain</span>
+  <span class="sp"></span>
+  <a class="btn" href="../agent-desk.html">Open the desk</a>
+  <a class="btn" href="../desk-reference.html">Shelf</a>
+  <a class="btn" href="../evidence.html">Evidence Book</a>
+</div>
+
+<div class="wrap">
+  <div class="kick">Layer 6 · js/core/agentDesk.js · /api/core/agent-desk</div>
+  <h1>How a call gets made, and who is allowed to make it.</h1>
+  <p class="lead">The Agent Desk is not an engine. It makes no forecast, fits nothing, and originates no number. It is a
+    <b>permission system</b> laid over engines we already run: ten named seats, each with one job, each carrying the banked studies it
+    stands on, and one gate between all of them and any risk. This page is the process, end to end — what flows in, how an input earns
+    the right to vote, how votes become a call, which seat may do what to that call, and what has to happen before a seat's authority
+    can change.</p>
+
+  <div class="law">
+    <div class="t">The one rule everything else hangs off</div>
+    <p>A seat may size risk only while a seat graded <b>V</b> has a validated input <b>firing past the threshold it was tested at</b>,
+      and only while the book that found it is held. The intraday bench may never size: it has no forward record on this desk.</p>
+  </div>
+  <p class="sub">Everything below is either an input to that sentence or a consequence of it.</p>
+
+  <h3>What the rule is saying right now</h3>
+  <div class="live" id="live"></div>
+  <p class="sub" id="liveNote">Reading the desk…</p>
+
+  <div class="rule"></div>
+
+  <section>
+    <h2><i>STAGE 1</i> Where the numbers come from</h2>
+    <p>Nothing on this desk fetches anything. Every figure arrives through the core brain's layers, and the Agent Desk route gathers them
+      <b>in process</b> — it calls the other layers' functions directly rather than fetching its own server, which is architecture rule 4
+      (self-fetch costs memory on Railway).</p>
+    <div class="stages">
+      <div class="stg"><div class="n">LAYER 0</div><div class="h">One door per source</div><div class="d">OANDA, FRED, the central banks' own files, the calendars, Cboe, Yahoo. A reader never builds its own URL.</div></div>
+      <div class="stg"><div class="n">LAYER 1</div><div class="h">Core datasets</div><div class="d">One store per thing: 2y yields, currency strength, surprise z, COT, risk state, the vol forecast, session references, intraday levels.</div></div>
+      <div class="stg"><div class="n">LAYER 2–3</div><div class="h">Fundamentals, derived</div><div class="d">The macro scorecard; regimes, factors, catalysts, the live market layer.</div></div>
+      <div class="stg"><div class="n">LAYER 4</div><div class="h">Decision rules</div><div class="d">The swing book: the only place on this desk where a call is made.</div></div>
+      <div class="stg"><div class="n">LAYER 6</div><div class="h">This desk</div><div class="d">Reads the above, attributes it to seats, applies the gate, shows the record. Copies, never computes.</div></div>
+    </div>
+    <p>The practical consequence: <b>a seat whose input did not load shows nothing.</b> No stale copy, no average, no last-known-good.
+      It reports itself <i>blind</i>, the desk raises a warning, and if that seat was SIGNAL the gate shuts regardless of what the
+      half-built payload still contains. That last clause exists because the first live call got it wrong: the book answered
+      <code>ok: false</code> for want of a price feed, three of its seats went blind, and the gate opened anyway off the inputs those
+      blind seats could not read.</p>
+  </section>
+
+  <section>
+    <h2><i>STAGE 2</i> How an input earns the right to vote</h2>
+    <p>Every input the swing book reads carries an <b>evidence grade</b>. The grade is not a confidence score and not a weight someone
+      liked the look of — it is what the Evidence Book says happened when that input was tested. The grade decides how much the input
+      can move the score, and whether it can move it at all.</p>
+    <table>
+      <thead><tr><th>Grade</th><th>Means</th><th class="n">Vote</th><th>May it set the side?</th></tr></thead>
+      <tbody>
+        <tr><td><span class="g V">V</span></td><td>Validated out of sample</td><td class="n">full (1.0)</td><td>Yes — but only once <code>|z|</code> reaches the threshold it was tested at, and the trade is then held for the horizon it was tested at.</td></tr>
+        <tr><td><span class="g U">U</span></td><td>Unproven or underpowered</td><td class="n">0.25 × clip(z/2)</td><td>Only as a small vote. Several of them together can make a LOW call at half size, never more.</td></tr>
+        <tr><td><span class="g H">H</span></td><td>Held, never tested</td><td class="n">0.15 × clip(z/2)</td><td>Smaller small vote. Present so it builds a record, not because it has one.</td></tr>
+        <tr><td><span class="g X">X</span></td><td>Tested here: no edge</td><td class="n">0</td><td>No. Shown on the card so the reasoning stays visible, and so nobody re-derives it by eye.</td></tr>
+        <tr><td><span class="g S">S</span></td><td>Shadow: passed, then reopened by the code audit</td><td class="n">0</td><td>No. Shown when past its threshold, marked <i>no vote</i>.</td></tr>
+        <tr><td><span class="g I">I</span></td><td>In-sample only for this market</td><td class="n">0</td><td>No. Same treatment as S.</td></tr>
+      </tbody>
+    </table>
+    <div class="note">Why X inputs are displayed at all: a tested-and-empty relationship is the one most likely to be re-invented by a
+      human reading a chart. Printing it beside the call, with its verdict, is cheaper than discovering next month that someone has
+      quietly started trading it again.</div>
+  </section>
+
+  <section>
+    <h2><i>STAGE 3</i> How votes become a call</h2>
+    <p>The swing book sums the votes into a score <code>S</code> per asset, at London midnight, using only data dated before that date.
+      These constants are <code>js/core/swingBook.js</code> <code>RULES</code>, quoted exactly:</p>
+    <table>
+      <thead><tr><th>Step</th><th>Rule</th><th>Why it is that number</th></tr></thead>
+      <tbody>
+        <tr><td>Call with a V input</td><td class="n">|S| ≥ 0.50</td><td>A lone validated vote is 1.0, so this is "the V vote survived the small votes against it".</td></tr>
+        <tr><td>Call on small votes only</td><td class="n">|S| ≥ 0.35</td><td>LOW confidence, half size, 5-session hold. No validated input fired, so it can never be rated above LOW.</td></tr>
+        <tr><td>Confidence</td><td class="n">HIGH / MEDIUM / LOW</td><td>HIGH = a V input fired and the opposing small votes total under 0.10. MEDIUM = it fired with disagreement. LOW = small votes only.</td></tr>
+        <tr><td>Size</td><td class="n">1 / 0.75 / 0.5</td><td>Multiplier on the base risk, by confidence.</td></tr>
+        <tr><td>Risk per call</td><td class="n">0.5% × size</td><td>Percentage of equity at risk, not notional. Notional falls out of the stop.</td></tr>
+        <tr><td>One bet, one budget</td><td class="n">corr ≥ 0.5 over 60 days</td><td>Calls whose daily position moves correlate share a single <b>1.0%</b> budget, split pro rata, so five versions of the same dollar trade cannot be sized as five bets.</td></tr>
+        <tr><td>Book cap</td><td class="n">3.0%</td><td>The whole book, after grouping.</td></tr>
+        <tr><td>Stop</td><td class="n">2.5 × 20-day σ</td><td>A ceiling. Noise-threshold stops are pre-registered but not yet measured, so none is in use.</td></tr>
+        <tr><td>Hold</td><td class="n">the tested horizon</td><td>FX 2y-gap shock: 3 sessions. LOW calls: 5. The exit is the horizon the rule was <i>tested</i> at, not a horizon that looks right.</td></tr>
+      </tbody>
+    </table>
+    <p>Two separations matter and are easy to lose: <b>direction, size and timing are different jobs.</b> The inputs that describe the
+      move up to midnight (Clock B) may one day delay an entry or cut a size, but they never set the side — and no timing rule is
+      validated yet, so today they change nothing. And <b>indices are watch-only</b>: they have no validated input, their LOW calls lost
+      in replay, so they stay in the forward record at risk 0 to build evidence rather than being quietly dropped.</p>
+  </section>
+
+  <section>
+    <h2><i>STAGE 4</i> The ten seats, and the handoff</h2>
+    <p>Each seat has one job and one ceiling. <span class="auth size">size</span> may set risk, <span class="auth veto">veto</span> may
+      cut, cap or close but never open, <span class="auth propose">propose</span> may name a candidate but never size it, and
+      <span class="auth watch">watch</span> may only describe. The ceiling is what a seat may do <i>at most</i>; what it may do right
+      now is shown on its own card and is often lower.</p>
+
+    <h3>Swing bench — the only bench that can hold risk</h3>
+    <div class="flow">
+      <div class="node"><b>SCOUT</b><span class="auth propose">propose</span><div class="w">Names every asset with a direction tonight, plus the ones whose validated input is near its threshold but short of it.</div></div>
+      <div class="arr">→</div>
+      <div class="node"><b>SIGNAL</b><span class="auth size">size</span><div class="w">The only seat that turns a candidate into risk. Names which V input fired, at what z, past which tested threshold, for which tested hold.</div></div>
+      <div class="arr">→</div>
+      <div class="node"><b>RISK</b><span class="auth veto">veto</span><div class="w">Groups correlated calls, caps each group and the book, reports risk used against the cap. Can only reduce.</div></div>
+      <div class="arr">→</div>
+      <div class="node"><b>EXIT</b><span class="auth veto">veto</span><div class="w">Holds to the tested horizon or the stop; re-reads each thesis at midnight as intact, inside noise, or flipped.</div></div>
+    </div>
+    <div class="flow">
+      <div class="node" style="flex:1 1 100%;border-color:var(--amber)"><b>KEEPER</b><span class="auth veto">veto</span><div class="w">Audits the other nine against the Evidence Book: what each cites, what that study actually returned, anything being read as a reason that was tested and found empty, and any call resting on unproven inputs alone. This is the seat the advert this desk was built against cannot have.</div></div>
+    </div>
+
+    <h3>Intraday bench — describes the session, never sizes</h3>
+    <div class="flow">
+      <div class="node"><b>TAPE</b><span class="auth watch">watch</span><div class="w">Every market against its open in u, currency strength, the risk tape.</div></div>
+      <div class="node"><b>VOL</b><span class="auth watch">watch</span><div class="w">Today's expected range per instrument, the vol percentile, the event multiplier.</div></div>
+      <div class="node"><b>LEVELS</b><span class="auth watch">watch</span><div class="w">Structural levels drawn for today and the session references behind them.</div></div>
+      <div class="node"><b>CATALYST</b><span class="auth watch">watch</span><div class="w">What is scheduled, what is priced, what size of surprise would be unusual.</div></div>
+    </div>
+    <p>These four are watch-only <b>by construction, not by opinion</b>: no seat on this bench has a forward record on this desk, so
+      none of them may size, whatever the gate says and whatever they are reading. They are shown rather than omitted so that the day
+      they earn a record, the seat already exists and the change is visible.</p>
+
+    <h3>Head of desk</h3>
+    <div class="flow">
+      <div class="node" style="flex:1 1 100%"><b>CHIEF</b><span class="auth size">size</span><div class="w">Reads the other nine, states the one call, and names what is blocking it. Inherits the bench's limits: it cannot size anything SIGNAL has not graded, and it reports its own blind seats rather than routing around them.</div></div>
+    </div>
+    <div class="note">JOURNAL is deliberately not a seat. The record is a ledger, not an agent — it is the book panel at the bottom of the
+      desk, and it is written by trades closing, not by anybody's judgement.</div>
+  </section>
+
+  <section>
+    <h2><i>STAGE 5</i> The gate</h2>
+    <p>One choke point between all ten seats and any risk. It has two states and no middle.</p>
+    <div class="truth">
+      <div class="tr open"><div class="w">Open</div><div class="b">A seat graded <b>V</b> has a validated input firing past its tested threshold, <b>and</b> the book that found it is held.
+        SIGNAL and CHIEF are granted <b>size</b>; RISK and EXIT keep their vetoes; the intraday bench is still watch-only. The call carries the
+        hold and the stop that input was tested with, and the risk that confidence allows after grouping.</div></div>
+      <div class="tr shut"><div class="w">Shut</div><div class="b">Anything else — nothing firing, or the book not held. <b>No seat may size, including CHIEF.</b> SIGNAL drops from
+        <i>size</i> to <i>propose</i>, the desk is reduced to description, and CHIEF's call is "no trade". On this desk that is an ordinary
+        answer and the correct one, not a failure to find something.</div></div>
+    </div>
+    <p>The gate is the whole argument of the page. Ten agents that always have something to say will always find a reason to be in the
+      market; the only structural defence is that the right to act is held somewhere other than the agent that wants to act, and is
+      granted by a measurement rather than by a mood.</p>
+  </section>
+
+  <section>
+    <h2><i>STAGE 6</i> The day, hour by hour</h2>
+    <p>All times London. The desk page itself has no schedule — it reads whatever the engines below it have written when you open it.</p>
+    <div class="clock">
+      <div class="ck"><div class="t">00:05–00:45</div><div class="b"><b>Midnight snapshot</b>The swing book is built for the new date on weekdays, point in time: only data dated before today. Written once, never back-issued. This is the moment a call can appear or change.</div></div>
+      <div class="ck"><div class="t">06:00</div><div class="b"><b>First review</b>Open trades re-priced; the thesis re-read; a shadow exit flag recorded where a daily exit would have closed.</div></div>
+      <div class="ck"><div class="t">08:00</div><div class="b"><b>London open review</b>Same again as the session starts.</div></div>
+      <div class="ck"><div class="t">14:30</div><div class="b"><b>New York review</b>Same again across the US open.</div></div>
+      <div class="ck"><div class="t">21:00</div><div class="b"><b>Close review</b>The last read of the day; the one the desk shows as "latest review".</div></div>
+      <div class="ck"><div class="t">every 60s</div><div class="b"><b>Live layer</b>Market-live ticks while the FX week is open: moves since the open, currency strength, the risk tape. Feeds TAPE only.</div></div>
+      <div class="ck"><div class="t">session start</div><div class="b"><b>Vol forecast</b>Range lines and the σ ladder per instrument, with the event multiplier where a release is scheduled. Feeds VOL only.</div></div>
+    </div>
+    <div class="note">Reviews are <b>information, not exits.</b> Exiting early on a weakening daily bias was scored on these same entries
+      and did not beat the fixed hold, so the thesis exit is recorded beside the tested hold rather than taken. Switching it to live is a
+      decision that needs the forward record, or a re-test, to support it.</div>
+  </section>
+
+  <section>
+    <h2><i>STAGE 7</i> How a trade ends, and what gets banked</h2>
+    <ul>
+      <li><b>The tested hold.</b> The horizon the firing rule was measured at — 3 sessions for the FX 2y-gap shock, 5 for a LOW call. The default ending.</li>
+      <li><b>The stop.</b> 2.5 × the asset's 20-day daily σ, as a ceiling.</li>
+      <li><b>The thesis exit.</b> Recorded, not taken: each midnight the trade's own reason is re-read, and if it reads inside its noise band or flips, that date and price are stored beside the real exit so the two can be compared on the forward record.</li>
+    </ul>
+    <p>Every closed trade lands in the book in <b>sigma</b>, not in currency, so assets of different volatility are comparable and no
+      ending flatters itself by being large. The forward record starts at the first midnight snapshot and nothing is back-issued into it.
+      Until that record is long enough to judge, the swing book under this desk is explicitly in <b>shadow</b>.</p>
+  </section>
+
+  <section>
+    <h2><i>STAGE 8</i> The only way a seat's authority changes</h2>
+    <p>There is one route, and it does not run through this page or through anyone's conviction:</p>
+    <div class="panel tight"><p style="margin:0;color:var(--text)"><code>pre-register → run → bank a verdict in the Evidence Book → cite its id on the seat</code></p></div>
+    <p>A seat declares the study ids it stands on; the verdict shown on its chip is read from <code>js/deskEvidence.js</code> at build
+      time through <code>shownVerdict()</code>. Nothing is copied into the seat. So a study that is later demoted, or reopened by the code
+      audit, <b>changes the card by itself</b> — nobody has to remember to go and edit it.</p>
+    <p>Three guards keep that honest, in <code>js/core/agentDesk.test.mjs</code>:</p>
+    <ul>
+      <li>A seat may not cite an id the Evidence Book does not hold. A seat cannot stand on a study that was never banked.</li>
+      <li>A seat standing on an entry the audit reopened must say so in its own note. (This one caught three of the notes on the day the desk was written, where the prose still read like the original verdict.)</li>
+      <li>No intraday seat may ever be granted <i>size</i>, and the gate may not open while the book that found the input is not held.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><i>LIMITS</i> What this is not</h2>
+    <div class="warnbox">
+      <b>Read this before quoting the desk at anyone</b>
+      It is <b>built</b>. It does not <b>work</b> in the sense of improving a decision, and it has no <b>edge</b> of its own — it is a view,
+      and it originates no signal. The swing book beneath it is in shadow with a forward record that has barely started. Of the 25 studies the
+      ten seats stand on, 4 are validated; the rest are null, underpowered, unconfirmed or context, and the desk prints that ratio at the top
+      rather than burying it. The intraday bench has no record at all, which is why it cannot act.
+    </div>
+    <p>The honest comparison with the advert this was built against is not a P&amp;L one, because theirs is a rendering of a session that
+      never happened. It is this: their ten agents have no record, and these ten mostly have a record that says no — and are wired so that
+      saying no is the default rather than the exception.</p>
+  </section>
+
+  <div class="rule"></div>
+  <p class="sub" style="margin-top:18px">Code: <code>js/core/agentDesk.js</code> (seats, authority, gate, log) · <code>js/core/swingBook.js</code>
+    (the rules quoted in stages 2–3) · <code>js/deskEvidence.js</code> (every verdict) · route <code>GET /api/core/agent-desk</code> ·
+    surface <a href="../agent-desk.html">agent-desk.html</a> · log <code>plans/CORE_BRAIN_ARCHITECTURE.md</code>.</p>
+</div>
+
+<script>
+{
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tile = (l, v, f, cls = '') => `<div class="lt"><div class="l">${esc(l)}</div><div class="v ${cls}">${esc(v)}</div><div class="f">${esc(f)}</div></div>`;
+const live = document.getElementById('live'), note = document.getElementById('liveNote');
+fetch('/api/core/agent-desk', { headers: { accept: 'application/json' } })
+  .then(r => r.json())
+  .then(d => {
+    if (!d || !Array.isArray(d.seats)) throw new Error(d && d.error ? d.error : 'the desk did not answer');
+    const ev = d.evidence || {}, blind = d.seats.filter(s => !s.held), sized = d.seats.filter(s => s.granted === 'size');
+    live.innerHTML = [
+      tile('Gate', d.gate && d.gate.granted ? 'OPEN' : 'SHUT', d.gate && d.gate.granted ? 'a validated input is firing' : 'no seat may size', d.gate && d.gate.granted ? 'good' : 'warn'),
+      tile('Seats granted size', String(sized.length), sized.length ? sized.map(s => s.name).join(', ') : 'the desk may describe only'),
+      tile('Studies cited', ev.total != null ? ev.validated + '/' + ev.total : '–', ev.share != null ? ev.share + '% validated' : 'not held', ev.share != null && ev.share < 50 ? 'warn' : ''),
+      tile('Seats blind', String(blind.length), blind.length ? blind.map(s => s.name).join(', ') : 'every input loaded', blind.length ? 'warn' : 'good'),
+    ].join('');
+    note.textContent = (d.gate && d.gate.why ? d.gate.why : '') + (d.today ? ' · ' + d.today : '');
+  })
+  .catch(e => {
+    live.innerHTML = tile('Live read', 'not held', 'the page still explains the process; the strip is empty rather than guessed', 'warn');
+    note.textContent = 'Could not read /api/core/agent-desk: ' + e.message;
+  });
+}
+</script>
+</body>
+</html>

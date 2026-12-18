@@ -582,3 +582,24 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
   - Calibration record (2026-12-13): every market's live odds replayed at each half hour on the served 5-minute bars against what followed,
     folded into R2 `market-stats/calibration_v1.json`; `/api/core/market-stats/calibration`. Prereg `forge/MARKET_STATS_LIVE_ODDS_CALIBRATION_PREREG.md`.
     The forward and calibration records show on the market-stats page's Forward tab.
+
+- **2026-12-18 — The Agent Desk (layer 6):** `js/core/agentDesk.js`, `GET /api/core/agent-desk`, `agent-desk.html`.
+  Owner brought a Grok Bot advert (ten AI agents, $110 to $9,642 in 485 minutes on Solana launch tokens; labelled *AI content*
+  by its uploader, "scenario replay" on the equity panel) and asked for the better version on our own data. The format was the
+  part worth taking: ten seats, one job each, a visible handoff, a book you can see.
+  - **A view, not a dataset.** Registered as a shared module + global route (like `evidenceGame`), because it originates no
+    number: every figure is copied from the layer that owns it with that layer's own as-of. Inputs are gathered in process
+    (rule 4): `_coreSwingBookStore`, the swing trades store, `_mlPayload`, `_coreVfStore`, `_coreIntradayLevelsStore`,
+    `_coreSessionRefsStore`, `_coreCatalystsStore`, plus `js/deskEvidence.js`.
+  - **Ten seats on three benches.** Swing (SCOUT, SIGNAL, RISK, EXIT, KEEPER) reads the swing book, which is where the
+    validated inputs and the forward record are. Intraday (TAPE, VOL, LEVELS, CATALYST) describes the session and is
+    watch-only by construction: no seat there has a forward record on this desk. CHIEF reads the other nine.
+  - **The risk gate.** Nothing sizes unless a seat graded V has a validated input firing past its tested threshold AND the
+    book that found it is held. Shut, the whole desk is reduced to description, and that is the correct answer.
+  - **Every seat carries its evidence.** Each declares banked study ids; the verdict is read through `shownVerdict()` at build
+    time, so a demoted or reopened entry changes the card on its own. `js/core/agentDesk.test.mjs` fails on an id the Evidence
+    Book does not hold, and on a seat standing on an audit-reopened entry whose note does not say so.
+  - First live call found three faults, all fixed with tests: the gate opened off a half-built book whose own seats were blind;
+    KEEPER quoted a tally taken before the last two seats were built; the forecaster's `event_tag: 'none'` was being read as an
+    event on all 51 instruments. Of the 25 studies the seats stand on, 4 are validated, 7 null, 6 underpowered, 6 unconfirmed,
+    2 context — which is the honest headline, and the page leads with it.
