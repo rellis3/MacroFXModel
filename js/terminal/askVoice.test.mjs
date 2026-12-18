@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { speechOf, voiceOn, askVoiceHtml, VOICE_KEY } from './askVoice.js';
+import { speechOf, voiceOn, askVoiceHtml, VOICE_KEY, spaceIsOurs } from './askVoice.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -18,6 +18,15 @@ ok(/id="qptt"/.test(askVoiceHtml(false)) && /aria-pressed="true"/.test(askVoiceH
 
 const html = fs.readFileSync(path.join(ROOT, 'desk-terminal.html'), 'utf8'), src = fs.readFileSync(path.join(ROOT, 'js/terminal/askVoice.js'), 'utf8');
 ok(/import\('\.\/js\/terminal\/askVoice\.js'\)/.test(html) && !/<script[^>]*askVoice/.test(html), 'loaded only when the Ask box opens');
-ok(/mode: globalThis\.__askVoice\?\.mode\(\) \?\? null/.test(html) && /__askVoice\?\.speak\(r\)/.test(html) && /closeModal\(\) \{[^}]*__askVoice\?\.stop\(\)/.test(html), 'asks in voice mode when on, reads the answer, stops when the box closes');
+ok(/localStorage.getItem\('deskAskVoice'\) === '1' \? 'voice'/.test(html) && /__askVoice\?\.speak\(r\)/.test(html) && /closeModal\(\) \{[^}]*__askVoice\?\.stop\(\)/.test(html), 'asks in voice mode when on, reads the answer, stops when the box closes');
 ok(/from '\.\/pushToTalk\.js'/.test(src) && /from '\.\/jarvisVoiceClient\.js'/.test(src), 'the same hold-to-talk and voice as Helix');
+// Space: ours anywhere except while typing, inside the Ask box, or when another part of the page already used the key
+const el = sel => ({ closest: q => (q.split(',').some(x => x.trim() === sel) ? {} : null) });
+const docShut = { getElementById: () => ({ hidden: true }) }, docOpen = { getElementById: () => ({ hidden: false }) };
+const ev = (o = {}) => ({ key: ' ', ctrlKey: false, metaKey: false, altKey: false, defaultPrevented: false, target: el('body'), ...o });
+ok(spaceIsOurs(ev(), docShut) && spaceIsOurs(ev({ target: el('button') }), docShut), 'Space anywhere on the page, a focused button included');
+ok(!spaceIsOurs(ev({ target: el('input') }), docShut) && !spaceIsOurs(ev({ target: el('textarea') }), docShut) && !spaceIsOurs(ev({ target: el('select') }), docShut), 'not while typing');
+ok(!spaceIsOurs(ev({ defaultPrevented: true }), docShut), 'not when another handler used it (Replay play, the time dock)');
+ok(!spaceIsOurs(ev(), docOpen) && !spaceIsOurs(ev({ key: 'a' }), docShut) && !spaceIsOurs(ev({ ctrlKey: true }), docShut), 'not with the Ask box open, other keys or with Ctrl');
+ok(/id="micbtn"[^>]*data-surface="widget\.ask"/.test(html) && /mountTalkAnywhere\(/.test(html), 'the floating mic is owner-only like Ask the desk, and wired');
 console.log(`askVoice: ${n} checks OK`);

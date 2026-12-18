@@ -169,6 +169,10 @@ td.n{font-family:var(--mono);white-space:nowrap}
 .x{margin-left:auto;cursor:pointer;background:none;border:1px solid var(--line2);color:var(--tx2);border-radius:8px;width:30px;height:30px}
 /* ask */
 .fab{position:fixed;right:20px;bottom:20px;z-index:30;cursor:pointer;border:0;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,var(--pur),var(--pur-dk));color:var(--on-acc);font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 10px 30px rgba(var(--purrgb),.4)}
+.fab-mic{right:20px;bottom:76px;width:48px;height:48px;padding:0;font-size:20px;letter-spacing:0;display:grid;place-items:center}
+.fab-mic.on{box-shadow:0 0 0 4px rgba(var(--purrgb),.45),0 10px 30px rgba(0,0,0,.4);transform:scale(1.08)}
+.mic-tip{position:fixed;right:76px;bottom:84px;z-index:30;max-width:min(320px,70vw);padding:7px 11px;border-radius:10px;background:var(--bg2);border:1px solid var(--line2);color:var(--tx);font:600 12px var(--mono)}
+.mic-tip[hidden]{display:none}
 textarea{width:100%;min-height:80px;background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:10px;padding:10px;font:14px var(--sans);resize:vertical}
 textarea:focus{outline:none;border-color:var(--pur)}
 .ans{white-space:pre-wrap;margin-top:12px}
@@ -380,6 +384,8 @@ html[data-role="owner"] .disclaimer{display:none}
   <section id="media" hidden data-surface="tab.media"></section>
 </main>
 <button class="fab" id="askbtn" data-surface="widget.ask" aria-label="Ask the desk" title="Owner only: a free-form question is a paid model call">✦ Ask the desk</button>
+<button class="fab fab-mic" id="micbtn" type="button" data-surface="widget.ask" aria-pressed="false" aria-label="Hold to ask the desk by voice" title="Hold to talk (or hold Space anywhere): speak, let go, and Helix answers aloud. Transcribed in this browser; a question is a paid model call">🎙</button>
+<div class="mic-tip" id="mictip" role="status" aria-live="polite" hidden></div>
 <div class="modal" id="modal" hidden></div>
 <div class="tip" id="tip" hidden></div>
 <script>
@@ -2129,7 +2135,7 @@ $('askbtn').onclick = () => {
     const q = $('q').value.trim(); if (!q) return;
     const deep = $('qdeep').checked;
     $('qgo').disabled = true; $('qst').textContent = deep ? 'Looking things up, then thinking it through… (deep: up to a few minutes)' : 'Looking things up… (up to a minute)'; $('qa').textContent = '';
-    const r = await fetch('/api/desk-ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, who: $('qwho').value || null, depth: deep ? 'deep' : null, mode: globalThis.__askVoice?.mode() ?? null }) }).then(x => x.json()).catch(e => ({ ok: false, error: e.message }));
+    const r = await fetch('/api/desk-ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, who: $('qwho').value || null, depth: deep ? 'deep' : null, mode: (() => { try { return localStorage.getItem('deskAskVoice') === '1' ? 'voice' : null; } catch { return null; } })() }) }).then(x => x.json()).catch(e => ({ ok: false, error: e.message }));
     $('qgo').disabled = false; $('qst').textContent = r.ok ? `${r.who && r.who !== 'helix' ? `${r.name} · ` : ''}${r.fast ? 'quick catch-up · ' : ''}${r.remembered ? `remembers ${r.remembered} earlier · ` : ''}${r.deep ? 'deep · ' : ''}${r.model ?? ''}${r.web ? ' · web on' : ''}${r.timing?.totalMs ? ` · ${Math.round(r.timing.totalMs / 1000)} s` : ''}` : '';
     const looked = r.steps?.length ? `<p class="muted" style="margin-top:6px">Looked at: ${r.steps.map(esc).join(' · ')}</p>` : '';
     const lab = t => esc(t).replace(/(^|\n)(Bottom line|Why|Think of it like|In context|What the market already thinks|What would change the picture|How sure):/g, (_, n, l) => `${n}<b>${l}:</b>`);
@@ -2145,6 +2151,12 @@ $('askbtn').onclick = () => {
 };
 
 whenDeskAccess(load);
+// ── Ask from anywhere by voice (owner 2026-12-18): the mic above "Ask the desk" and holding Space anywhere (not while typing). js/terminal/askVoice.js ──
+globalThis.askDeskByVoice = text => {
+  if (!$('q')) $('askbtn').click();
+  $('q').value = text; $('qgo').click();
+};
+import('./js/terminal/askVoice.js').then(m => m.mountTalkAnywhere({ btn: $('micbtn'), tip: $('mictip'), askText: t => globalThis.askDeskByVoice(t), enabled: () => $('micbtn').getClientRects().length > 0 && getComputedStyle($('micbtn')).visibility !== 'hidden' })).catch(e => console.warn('voice anywhere', e));
 // the live layer: the trade watcher's state every minute, patched into the cards in place (no re-render, so an open card and its chart stay put)
 // the map's Today layer follows the live layer: redraw it when a new read lands, and only while it is the layer on screen
 addEventListener('marketlive', () => { if (assetSort === 'move' && !$('assets').hidden && $('modal').hidden && !$('assets').matches(':focus-within')) assets(); });
