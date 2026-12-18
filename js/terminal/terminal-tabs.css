@@ -379,3 +379,31 @@ html[data-market="closed"] [data-mktboard],html[data-market="closed"] #tt-chain 
 @media (prefers-reduced-motion:no-preference){.tfp-chip.forming{animation:tfpPulse 2.4s ease-in-out infinite}@keyframes tfpPulse{50%{opacity:.55}}}
 /* World stress strip: a chip wider than its card ("Global rate cycle 15 hiking, 4 cutting of 38") made the whole page 395px wide on a 390px phone. Chips here may wrap. */
 #wstrip{min-width:0}#wstrip .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+/* ── The Options tab's read (js/terminal/optionsRead.js): six question cards at the top of the tab, and the context bar
+      that carries the sub-section, the market and the book's as-of. Uses the page's own tokens only. ── */
+.or-grid{display:grid;gap:10px;grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 6px}
+@media (max-width:1180px){.or-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.or-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.or-c{position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;cursor:pointer;min-width:0;
+  background:linear-gradient(180deg,var(--bg2),var(--bg1));border:1px solid var(--line);border-radius:var(--r);
+  padding:11px 13px 10px;color:var(--tx);font:inherit;transition:border-color .15s,transform .15s}
+.or-c:hover,.or-c:focus-visible{border-color:var(--pur);outline:none;transform:translateY(-1px)}
+.or-n{position:absolute;top:9px;right:11px;font:600 10px var(--mono);color:var(--tx3);opacity:.6}
+.or-q{font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);padding-right:14px}
+.or-a{font:700 17px var(--mono);letter-spacing:.01em;margin-top:2px;overflow-wrap:anywhere}
+.or-a.or-none{font-size:14px;color:var(--tx3);font-weight:400}
+.or-w{font-size:11.5px;color:var(--tx2);line-height:1.4}
+.or-f{margin-top:auto;padding-top:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.or-t{font:600 9.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid;white-space:nowrap}
+.or-up{color:var(--up);border-color:rgba(var(--uprgb),.45);background:var(--upbg)}
+.or-gold{color:var(--gold);border-color:rgba(var(--goldrgb),.45);background:var(--goldbg)}
+.or-dn{color:var(--dn);border-color:rgba(var(--dnrgb),.45);background:var(--dnbg)}
+.or-flat{color:var(--tx3);border-color:var(--line2);background:var(--bg3)}
+.or-foot{font-size:11.5px;margin:2px 0 0;line-height:1.5}
+/* the context bar: the sub-section pills, the market and the book's as-of on one sticky line */
+#opt-mkt-bar .omb-spot{display:flex;flex-direction:column;line-height:1.15;padding-right:12px;border-right:1px solid var(--line)}
+#opt-mkt-bar .omb-spot b{font:700 19px var(--mono);letter-spacing:.02em}
+#opt-mkt-bar .omb-spot i{font-style:normal;font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tx3)}
+#opt-mkt-bar .omb-r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (max-width:700px){#opt-mkt-bar .omb-r{margin-left:0}#opt-mkt-bar .omb-spot{border-right:0}}

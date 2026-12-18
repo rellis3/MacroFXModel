@@ -859,3 +859,6 @@ analysis/output/market-stats-pd-break-oot/_rows_*.parquet
 
 # per-machine Claude Code overrides (shared config lives in .claude/settings.json)
 .claude/settings.local.json
+
+# render scratch from the Options read build (2026-12-18)
+scratchpad/read-render.*

@@ -50,3 +50,22 @@ The reference design (ChatGPT, in chat 2026-12-18) had two panels that break hou
 | `terminal-core.css` | **a point-in-time copy** of the inline `<style>` of `desk-terminal.html` (lines 15-287) as at 2026-12-18. It will drift from the real terminal. Do not import it from anything; re-copy it if this mockup is revisited |
 | `terminal-tabs.css` | a copy of `js/terminal/terminal-tabs.css`, same caveat |
 | `full.png`, `chart-closed.png` | renders at 1600px, Layers popover open and closed |
+
+---
+
+## What was built from this (2026-12-18)
+
+- **The context bar**: the sub-section pills moved into the existing sticky `#opt-mkt-bar` (they used to sit above it and
+  scroll away), plus the spot the book was read against and the book's as-of. `js/terminal/terminalTabs.js`.
+- **The read**: `panel.opt.read`, a new surface — `js/terminal/optionsRead.js` + test, reading `/api/core/oi` (layer 1).
+- **The Layers popover was NOT built.** The mockup collapsed 13 layer pills into a popover; that count is OI Lab v2's.
+  The terminal's gamma panel has **four** switches (`js/terminal/gammaLivePanel.js` SWITCHES: bands, lines, vol, bars).
+  Hiding four switches behind a click costs a click and hides their state for no gain.
+- **The read sits UNDER the chart, not above it.** The mockup put it first; `js/terminal/optionsGroups.test.mjs` pins
+  "the live gamma chart is on top (owner 2026-12-17)". That decision is a day old and was not revisited, so it stands.
+  Moving the read above it is two lines: `PANELS` in `optionsGroups.js` and the markup order in `renderOptions`.
+- **The gamma card in the mockup was wrong** and is fixed in the shipped version. The mockup tagged "LONG γ — dealers
+  lean against moves" as TESTED on NQ. The Evidence Book says: report GEX as a RANGE statement and never a direction;
+  the directional layer beside it was falsified at 48.8% out-of-sample; `gex-range` (NQ) is UNDERPOWERED and
+  `gex-range-es` (SPX500) VALIDATED; and "say nothing from GEX on FX -- it was tested there and does not carry".
+  So the shipped card is a range sentence on the indices and reads "not carried here" on FX and commodities.

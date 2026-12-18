@@ -38,6 +38,7 @@ import * as ACV from './autocorrView.js';
 import * as LLV from './leadLagView.js';
 import * as OPV from './optionsView.js';
 import * as OG from './optionsGroups.js';
+import * as ORD from './optionsRead.js';
 import { gammaLiveHtml, mountGammaLive } from './gammaLivePanel.js';
 import { terrainHtml, mountTerrain, terrainKeys, terrainStore, bookLegs } from './terrainPanel.js';
 import { smilePanelHtml, mountSmile, SMILE_SYMS } from '../smileChart.js';
@@ -867,9 +868,10 @@ async function renderOptions() {
     root.dataset.built = '1';
     root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">Options</span><h2 style="flex-basis:100%">What the options market is positioned for</h2></div>
 <p style="margin:4px 0 0">Price shows two dimensions: up and down. Options add a third, the <b>path</b>: every contract has a strike and an expiry, so the book shows at what price, by what date, the market is protected or speculating. Read it as positioning, one lens among several: every reading below carries what the Evidence Book found when it was tested.</p></div>
-${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note" style="font-size:12px;margin:4px 0 0"></p>
-<div class="card" id="opt-mkt-bar" style="position:sticky;top:0;z-index:5;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px"><label class="lbl" for="opt-mkt" style="margin:0">Market</label><select id="opt-mkt" style="background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:4px 6px;font-size:14px;font-weight:600"></select><span class="muted" style="font-size:12px">Every chart on this tab shows this market. A chart that does not cover it says so. Data-source choices (CME, Cboe) stay on their own chart.</span><span id="opt-mkt-cov" style="flex-basis:100%;font-size:12px"></span></div>
+<div class="card" id="opt-mkt-bar" style="position:sticky;top:0;z-index:5;padding:9px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px"><span class="omb-spot"><b id="opt-spot">–</b><i id="opt-asof">book –</i></span><label class="lbl" for="opt-mkt" style="margin:0">Market</label><select id="opt-mkt" style="background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:4px 6px;font-size:14px;font-weight:600"></select><span class="omb-r">${OG.pillsHtml(OG.DEFAULT_GROUP)}</span><span id="opt-mkt-cov" style="flex-basis:100%;font-size:12px"></span><span class="muted" style="flex-basis:100%;font-size:12px">Every chart on this tab shows this market. A chart that does not cover it says so. Data-source choices (CME, Cboe) and the bar size stay on their own chart.</span></div>
+<p class="muted opt-grp-note" id="opt-grp-note" style="font-size:12px;margin:8px 0 0"></p>
 <div class="sfc" data-surface="panel.opt.gammalive">${sec('Live gamma chart', 'live price over the zones where option dealers\' hedging calms or speeds up moves')}${gammaLiveHtml()}</div>
+<div class="sfc" data-surface="panel.opt.read">${sec('The read', 'six questions in order: how far, which levels, calms or amplifies, calmer or nervier, is positioning building, which side is dearer')}<div id="opt-read">${loading('the read')}</div></div>
 <div class="sfc" data-surface="panel.opt.skew"><div id="opt-skew"></div></div>
 <div class="sfc" data-surface="panel.opt.lines">${sec('Option lines', 'walls, max pain and gamma lines around the price')}<div id="opt-lad">${loading('option lines')}</div></div>
 <div class="sfc" data-surface="panel.opt.terrain">${sec('The terrain', 'open interest, the IV smile or gamma by expiry, and the labelled levels on one price axis')}${terrainHtml()}</div>
@@ -880,7 +882,9 @@ ${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note"
 <div class="sfc" data-surface="panel.opt.vix">${sec('Fear gauge', 'the VIX and its term structure')}<div id="opt-vix">${loading('the VIX')}</div></div>`;
   }
   const goPair = box => box?.querySelectorAll('[data-pair]').forEach(b => (b.onclick = () => openPair(b.dataset.pair)));
-  const [oi, hist, hs, sk, tKeys, store] = await Promise.all([J('/api/oi-today'), J('/api/options-history'), J('/api/hedging-summary'), J('/api/options-skew'), terrainKeys(J), terrainStore(J)]);
+  // the read reads the CORE open-interest dataset (layer 1, js/core/oi.js): the same numbers the rest of the tab shows,
+  // already flattened and quality-checked, so the six cards and the panels under them cannot drift apart
+  const [oi, hist, hs, sk, tKeys, store, core] = await Promise.all([J('/api/oi-today'), J('/api/options-history'), J('/api/hedging-summary'), J('/api/options-skew'), terrainKeys(J), terrainStore(J), J('/api/core/oi').catch(() => null)]);
   const rows = oi?.pairs ?? [];
   // the stored books' expiries (contract code and open interest per DTE): the lines' expiry dates and the front expiry
   const legsOf = pair => { try { return store?.[pair] ? bookLegs(store[pair]) : []; } catch { return []; } };
@@ -906,9 +910,29 @@ ${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note"
     msel.onchange = () => { T.optMkt = msel.value; try { localStorage.setItem('deskOptMarket', T.optMkt); } catch { /* ignore */ } drawMarket(); };
   };
   fillSel();
+  // the core's markets, keyed by the terminal's market id (the core keys them as the store does: 'EUR/USD', 'NAS100_USD' ...)
+  const coreOf = id => {
+    const m = core?.data?.markets ?? core?.markets ?? null; if (!m) return null;
+    const k = Object.keys(m).find(x => OPV.idOf(x) === id);
+    return k ? m[k] : null;
+  };
   const drawMarket = () => {
     const id = T.optMkt, name = nameOf(id);
     const cv = el('opt-mkt-cov'); if (cv) cv.textContent = OPV.coverageLine(id, cov);
+    // the context bar: the spot the book was read against, and when the book was saved
+    const C = coreOf(id);
+    const sp = el('opt-spot'); if (sp) sp.textContent = Number.isFinite(C?.spot) ? ORD.px(C.spot) : '–';
+    const ao = el('opt-asof'); if (ao) ao.textContent = C?.savedAt ? `book ${String(C.savedAt).replace('T', ' ').slice(0, 16)}` : 'book –';
+    // the read: six questions, each carrying its Evidence Book verdict
+    const rd = el('opt-read');
+    if (rd) {
+      rd.innerHTML = C ? ORD.readHtml(ORD.readCards(C, { id }), { asOf: C.oiAsOf ?? C.savedAt ?? null })
+        : `<div class="card muted">No core option book for ${h(name)} today, so there is no read. The panels below show whatever each one holds.</div>`;
+      rd.querySelectorAll('[data-goto]').forEach(b => (b.onclick = () => {
+        const p = root.querySelector(`.sfc[data-surface="${b.dataset.goto}"]`);
+        if (p && p.style.display !== 'none') p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+    }
     // the live gamma chart
     mountGammaLive(root, (T.gammaLive ??= {}), { id, store, idOf: OPV.idOf, nameOf }).catch(e => console.warn('gamma chart', e));
     // the terrain

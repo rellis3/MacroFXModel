@@ -14,7 +14,11 @@ test('the tab opens on FX; every Options panel is registered and shown in at lea
   assert.deepEqual([...ALL_PANELS].sort(), [...reg].sort(), 'no Options panel is left out of both sub-sections');
   assert.equal(PANELS.fx[0], 'panel.opt.gammalive', 'the live gamma chart is on top (owner 2026-12-17)');
   assert.equal(PANELS.index[0], 'panel.opt.gammalive');
-  assert.equal(PANELS.fx[1], 'panel.opt.skew', 'then the risk reversals');
+  // the six-question read (2026-12-18) sits under the chart, not above it: the top spot is the owner's 2026-12-17 decision
+  // and has not been revisited. If it is, move it in PANELS and in renderOptions' markup together.
+  assert.equal(PANELS.fx[1], 'panel.opt.read', 'then the read');
+  assert.equal(PANELS.index[1], 'panel.opt.read');
+  assert.equal(PANELS.fx[2], 'panel.opt.skew', 'then the risk reversals');
   for (const id of ['panel.opt.vix', 'panel.opt.smile']) { assert.ok(!shows('fx', id), `${id} is index content`); assert.ok(shows('index', id)); }
   assert.ok(shows('index', 'panel.opt.skew') && shows('fx', 'panel.opt.skew'), 'the skew board is in both, its rows cut to the sub-section');
 });
