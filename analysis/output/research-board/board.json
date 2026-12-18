@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-18",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -70,6 +70,40 @@
   }
  ],
  "cards": [
+  {
+   "id": "kronos-zero-shot-range",
+   "programme": "Builds",
+   "column": "ideas",
+   "verdict": "",
+   "title": "Kronos (open K-line foundation model) zero-shot: does its path cloud beat our clock / HAR / Multiverse on rest-of-day range?",
+   "theory": "Kronos (shiyu-coder/Kronos, AAAI 2026, MIT): decoder-only transformer over tokenised OHLCV, 12B candles from 45 exchanges; weights for 25M and 102M models; input up to 512 bars, output a sampled OHLCV path of any length",
+   "why": "Owner asked 2026-12-18 how we could use it. Our frame is how far, not which way: its sampled paths give a range / band forecast we can score against validated benchmarks (multiverse-cloud-range CRPS +6.4% vs clock; HAR ladder). Direction from price history is null across our record (bias-learner, pa-bias-model, cog-analog, AnalogML), so direction is a secondary read only",
+   "objective": "Screen (exploratory): Kronos-small zero-shot, CPU, 5-min bars, 5 markets, 2025-09 onward (after its likely training cutoff) + forward: rest-of-day range point and 90% band vs clock and Multiverse (CRPS, pinball, coverage). Pass to prereg only if it beats the clock with CI above 0",
+   "steps": [
+    "install torch CPU + weights (no GPU on the laptop; 25M model runs on CPU)",
+    "register EXPLORATORY row",
+    "screen on NQ, DE30, US2000, EURUSD, GOLD",
+    "if anything: prereg on all 34 markets + forward"
+   ],
+   "result": "",
+   "next": "Owner go for the screen (about a day). Caveat: its training corpus likely contains 2016-2025, so any backtest before mid-2025 is in-sample for the model; only post-cutoff and forward counts",
+   "links": [
+    "https://github.com/shiyu-coder/Kronos",
+    "https://arxiv.org/abs/2508.02739",
+    "scripts/multiverse-engine/common.py",
+    "js/core/multiverse.js"
+   ],
+   "from": [
+    "multiverse-cloud-range",
+    "market-stats"
+   ],
+   "log": [
+    {
+     "date": "2026-12-18",
+     "text": "Owner asked for a read of the repo; README, arXiv abstract and HF card read; record checked: no neural / foundation model ever run here; adjacent direction work all null."
+    }
+   ]
+  },
   {
    "id": "ema9-vwap-20bar",
    "programme": "Retail playbooks",
