@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readCards, readHtml, gammaVerdict, TAGS, px } from './optionsRead.js';
+
+/** A stored book in the /api/core/oi shape, near enough for the read. */
+const BOOK = {
+  spot: 27852.3, expectedMove: { move: 477, pct: 1.71, upper: 28451, lower: 27254, dte: 1 },
+  callWall: 28225.4, putWall: 27725.3, gexFlip: 26443.5, maxPain: 26805.3, gex: 4.2e9,
+  regime: 'PIN', pcRatio: 0.82, atmIV: 0.311, riskReversal: -1.4, termShape: 'backwardation',
+  totalCallOI: 120000, totalPutOI: 98000, savedAt: '2026-12-18T21:12:47Z',
+};
+
+test('six cards, numbered in order', () => {
+  const c = readCards(BOOK, { id: 'NQ' });
+  assert.equal(c.length, 6);
+  assert.deepEqual(c.map(x => x.n), [1, 2, 3, 4, 5, 6]);
+});
+
+test('the walls card never carries a probability and is tagged null', () => {
+  const [, walls] = readCards(BOOK, { id: 'NQ' });
+  assert.equal(walls.tag, 'null');
+  // no percentage that could read as a hit rate: only the signed distances
+  assert.match(walls.words, /Put wall \u22120?\.46%|Put wall -0\.46%/);
+  assert.doesNotMatch(`${walls.value} ${walls.words}`, /\b(hit|chance|probability|odds)\b/i);
+});
+
+test('gamma is a range statement on the indices and silent on FX', () => {
+  const nq = readCards(BOOK, { id: 'NQ' })[2];
+  assert.equal(nq.tag, 'underpowered');          // gex-range was banked underpowered
+  assert.match(nq.words, /vol-matched baseline/);
+  assert.doesNotMatch(nq.words, /revert|reversion|breakout|fade|bounce/i);
+
+  const es = readCards(BOOK, { id: 'SPX500' })[2];
+  assert.equal(es.tag, 'validated');
+
+  // FX: the effect was tested there and does not carry, so nothing is read from the sign
+  const fx = readCards({ ...BOOK, spot: 1.0612 }, { id: 'EURUSD' })[2];
+  assert.equal(fx.tag, 'na');
+  assert.equal(fx.value, '\u2013');
+  assert.match(fx.words, /does not carry/);
+});
+
+test('short gamma is not called wild', () => {
+  const c = readCards({ ...BOOK, regime: 'BREAKOUT', gex: -3e9 }, { id: 'SPX500' })[2];
+  assert.equal(c.value, 'SHORT \u03b3');
+  assert.match(c.words, /close to ordinary movement/);
+  assert.doesNotMatch(c.words, /wild|amplif|explosive/i);
+});
+
+test('the risk reversal card refuses a direction read', () => {
+  const rr = readCards(BOOK, { id: 'NQ' })[5];
+  assert.equal(rr.tag, 'underpowered');
+  assert.match(rr.words, /Puts are the dearer side/);
+  assert.match(rr.words, /ruled out/);
+  assert.doesNotMatch(rr.words, /\b(buy|sell|long|short) /i);
+});
+
+test('a missing field gives "no read", never a made-up number', () => {
+  const c = readCards({ spot: 100 }, { id: 'NQ' });
+  for (const x of c) assert.ok(x.value == null || x.value === '\u2013', `card ${x.n} invented ${x.value}`);
+  const html = readHtml(c);
+  assert.match(html, /no read/);
+  assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+});
+
+test('an empty book does not throw', () => {
+  assert.doesNotThrow(() => readCards(null, { id: 'NQ' }));
+  assert.doesNotThrow(() => readCards(undefined, {}));
+});
+
+test('gammaVerdict covers the four index ids and defaults to not-carried', () => {
+  assert.equal(gammaVerdict('SPX500').tag, 'validated');
+  assert.equal(gammaVerdict('NQ').tag, 'underpowered');
+  assert.equal(gammaVerdict('US30').tag, 'na');
+  assert.equal(gammaVerdict('GOLD').tag, 'na');
+  assert.equal(gammaVerdict(null).tag, 'na');
+});
+
+test('every tag used by a card exists in TAGS', () => {
+  for (const id of ['NQ', 'SPX500', 'EURUSD', 'GOLD', 'US30']) {
+    for (const c of readCards(BOOK, { id })) assert.ok(TAGS[c.tag], `${id} card ${c.n}: unknown tag ${c.tag}`);
+  }
+});
+
+test('html escapes and carries a goto for every card', () => {
+  const html = readHtml(readCards(BOOK, { id: 'NQ' }), { asOf: '<b>21:12</b>' });
+  assert.match(html, /&lt;b&gt;21:12&lt;\/b&gt;/);
+  assert.equal((html.match(/data-goto="panel\.opt\./g) ?? []).length, 6);
+});
+
+test('px keeps FX precision and index precision apart', () => {
+  assert.equal(px(1.06123), '1.0612');
+  assert.equal(px(27852.3), '27852.3');
+  assert.equal(px(null), '\u2013');
+});
