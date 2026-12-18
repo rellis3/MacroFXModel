@@ -74,7 +74,7 @@ assert.equal(fundingCalendar('nope'), null);
   assert.equal(st.tap, 'used on calendar dates');
   assert.equal(st.offshore, 'dear'); assert.match(r.steps[4].text, /most negative, JPY/);
   assert.ok(r.steps.every(s => s.teach && s.question));
-  assert.match(r.evidence, /NULL/);
+  assert.match(r.evidence, /not settled/); assert.doesNotMatch(r.evidence, /31%/);
   // an ordinary-day spike makes step 3 tight and is a change against a week ago
   const ord2 = { ...ser, sofr: daily((i, d) => (i >= 127 && !fundingCalendar(d) ? 4.25 : 4.10)) };
   const r2 = buildPlumbingRead(ord2);

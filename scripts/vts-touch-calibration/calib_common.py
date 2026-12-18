@@ -180,6 +180,12 @@ def _worst2(y, p):
     return tot / len(y)
 
 
+def _poscol(P):
+    """The positive-class probability, whether it arrives as (n,2) engine odds, an (n,1) column, or a flat vector."""
+    P = np.asarray(P, float)
+    return P[:, 1] if (P.ndim == 2 and P.shape[1] == 2) else P.reshape(-1)
+
+
 def boot_gap(dates, y, P_raw, P_cal, half, K=3, B_=BOOT, seed=SEED):
     """Date-block bootstrap of the gap REDUCTION (raw - recalibrated), in pp. Positive = the layer helped.
 
@@ -187,8 +193,8 @@ def boot_gap(dates, y, P_raw, P_cal, half, K=3, B_=BOOT, seed=SEED):
     recomputed inside every replicate, because the bins are data-dependent and fixing them would understate the spread.
     """
     f = _worst3 if K == 3 else _worst2
-    if K != 3:                      # binary: accept a column vector or a flat one
-        P_raw, P_cal, y = np.asarray(P_raw).reshape(-1), np.asarray(P_cal).reshape(-1), np.asarray(y).reshape(-1)
+    if K != 3:                      # binary: accept (n,2) odds, a column vector, or a flat one
+        P_raw, P_cal, y = _poscol(P_raw), _poscol(P_cal), np.asarray(y).reshape(-1)
     ud, inv = np.unique(dates, return_inverse=True)
     by = [np.where(inv == i)[0] for i in range(len(ud))]
     raw, cal = f(y, P_raw), f(y, P_cal)
@@ -244,7 +250,7 @@ def floor_from_P(y_dummy_shape_P, reps=40, seed=SEED, K=3):
             y = (u[:, None] > np.cumsum(P, axis=1)).sum(axis=1).clip(0, P.shape[1] - 1)
             vals.append(_worst3(y, P))
         else:
-            p = P.reshape(-1)
+            p = _poscol(P)
             vals.append(_worst2((u < p).astype(float), p))
     return {"reps": reps, "median_pp": round(float(np.median(vals)), 3), "p90_pp": round(float(np.percentile(vals, 90)), 3)}
 
@@ -270,7 +276,7 @@ def null_from_P(dates, P, half, method="temperature", reps=25, seed=SEED, K=3):
             par = fit(P[cal], y[cal])
             red.append(_worst3(y[te], P[te]) - _worst3(y[te], apply_(P[te], par)))
         else:
-            p = P.reshape(-1)
+            p = _poscol(P)
             y = (u < p).astype(float)
             par = fit(p[cal], y[cal])
             red.append(_worst2(y[te], p[te]) - _worst2(y[te], apply_(p[te], par)))
@@ -279,3 +285,39 @@ def null_from_P(dates, P, half, method="temperature", reps=25, seed=SEED, K=3):
     return {"reps": reps, "mean_reduction_pp": round(float(red.mean()), 4),
             "p2.5": round(float(np.percentile(red, 2.5)), 4), "p97.5": round(float(np.percentile(red, 97.5)), 4),
             "se": round(se, 4), "mde_pp": mde_from_se(se)}
+
+
+def temp_rv_fit(P, y, rv, lo=0.2, hi=12.0):
+    """H2, the regime-aware layer: one temperature that moves with rvday, T(x) = exp(a + b*x).
+
+    The engine already has rvday as an INPUT. This asks the different question of whether its MISCALIBRATION depends
+    on it - whether the odds are too sure of themselves when the day has been busy, or when it has been quiet.
+    """
+    L = np.log(np.clip(P, EPS, 1.0))
+    x = np.asarray(rv, float)
+    x = np.clip((x - np.nanmedian(x)) / (np.nanstd(x) + 1e-9), -4, 4)
+    x = np.nan_to_num(x)
+
+    def nll(a, b):
+        T = np.clip(np.exp(a + b * x), lo, hi)[:, None]
+        return _nll3(_softmax(L / T), y)
+
+    a, b, step = 0.0, 0.0, 0.25           # coordinate descent; the surface is smooth and 2-D
+    for _ in range(60):
+        for _ in range(12):
+            if nll(a + step, b) < nll(a, b): a += step
+            elif nll(a - step, b) < nll(a, b): a -= step
+            else: break
+        for _ in range(12):
+            if nll(a, b + step) < nll(a, b): b += step
+            elif nll(a, b - step) < nll(a, b): b -= step
+            else: break
+        step *= 0.7
+    return (float(a), float(b), float(np.nanmedian(np.asarray(rv, float))), float(np.nanstd(np.asarray(rv, float)) + 1e-9))
+
+
+def temp_rv_apply(P, par, rv):
+    a, b, med, sd = par
+    x = np.nan_to_num(np.clip((np.asarray(rv, float) - med) / sd, -4, 4))
+    T = np.clip(np.exp(a + b * x), 0.2, 12.0)[:, None]
+    return _softmax(np.log(np.clip(P, EPS, 1.0)) / T)
