@@ -147,6 +147,7 @@ export const FAMILIES = [
 // Root html pages that are not in a family and not a backtest/bot/system page (pages.csv category c, d, e, f or g is excluded
 // automatically). Each needs a reason; js/infoMap.test.mjs fails when a page is in neither place.
 export const EXCLUDED_PAGES = {
+  'agent-desk.html': 'the Agent Desk: ten named seats over layers 1-4 (js/core/agentDesk.js, /api/core/agent-desk) \u2014 who on this desk is saying what, on what authority, and the banked Evidence Book study behind each; a view that originates no number of its own, so no feed of its own',
   'ema9-vwap-backtest.html': "research view: the EMA9 x session-VWAP trade book, both banked arms (ema9-vwap-cross-3m-oot NULL and ema9-vwap-20bar UNDERPOWERED/NULL) as a six-market portfolio with the standard stats battery and CSV exports; reads analysis/output/ema9-vwap-backtest/book.json, not an information feed",
   'yield-trigonometry-paper.html': 'research paper: trigonometry on yields (yield-trigonometry-explore + bull-steepener-fx), static write-up, not a feed',
   'futures-research.html': 'research view: NQ/6E/GC line touches and races on futures (futures-line research)',
