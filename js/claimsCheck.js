@@ -83,7 +83,7 @@ export function numberCheck(run) {
 }
 
 const str = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);
-const PROBLEMS = ['unsourced', 'overstated', 'tested-null', 'forecast', 'contradiction', 'other'];
+const PROBLEMS = ['unsourced', 'overstated', 'tested-null', 'forecast', 'contradiction', 'missing-context', 'other'];
 /** Pass 2's reply: { verdict: clean|fix|hold, summary, items[{ quote, problem, severity, why, fix }] }. */
 export function validateClaims(obj) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { ok: false, errors: ['reply is not a JSON object'] };
@@ -95,6 +95,23 @@ export function validateClaims(obj) {
   let verdict = ['clean', 'fix', 'hold'].includes(obj.verdict) ? obj.verdict : (items.length ? 'fix' : 'clean');
   if (verdict === 'clean' && items.length) verdict = high ? 'hold' : 'fix';   // the items decide, not the label
   return { ok: true, value: { verdict, summary: str(obj.summary, 400) ?? '', items } };
+}
+
+/**
+ * The sections for checking Helix's morning story before it is recorded (owner, 2026-12-18: a true headline number without the context
+ * that changes its meaning, "the Fed's reverse repo buffer is nearly empty", got through). story = checkStory's story; rules = the
+ * story's context rules (js/jarvis/helixStoryCore.js storyContext), each with the figures that must travel with its topic.
+ */
+export function storyClaimsSections(run, story, rules, evidence) {
+  const nulls = (evidence ?? []).filter(e => e.verdict === 'null' || e.verdict === 'underpowered').map(e => `- [${e.id}, ${e.verdict}] ${e.claim}`).join('\n');
+  const text = [['thesis', `${story?.thesis?.headline ?? ''}. ${story?.thesis?.say ?? ''}`], ...(story?.stories ?? []).map((x, i) => [`story ${i + 1}: ${x.title}`, x.say]),
+    ['what would show it wrong', story?.against], ['open question', story?.question]].filter(([, t]) => t);
+  return [
+    ["What will be published: Helix's morning story, spoken on the video and the podcast (each part labelled)", text.map(([w, t]) => `### ${w}\n${t}`).join('\n\n')],
+    ['Context the desk holds for these topics (a headline number on one of these topics must not go out without it)', (rules ?? []).length ? rules.map(r => `- ${r.topic}: ${r.note}`).join('\n') : '(none today)'],
+    ["The analysts' reports", Object.fromEntries(Object.entries(run?.analysts ?? {}).filter(([, a]) => a.ok).map(([id, a]) => [id, { headline: a.report.headline, points: (a.report.points ?? []).map(p => p.claim) }]))],
+    ['Ideas the Evidence Book tested and found null or underpowered', nulls || '(none)'],
+  ];
 }
 
 /** The sections for the model call. */

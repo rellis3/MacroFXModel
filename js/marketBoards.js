@@ -113,7 +113,7 @@ export function creditBoard(series) {
   const state = !hy?.oas ? null : fast || (highPct && aboveFloor) ? 'stress' : highPct || hy.chg20d >= 30 || hy.pctile1y >= 75 ? 'widening' : hy.pctile1y <= 15 ? 'tight' : 'normal';
   const stateWhy = !hy?.oas ? null : fast ? `HY +${hy.chg20d}bp in 20 days (75bp or more)` : highPct ? `HY at the ${hy.pctile1y}th percentile of the past year, ${aboveFloor ? 'at or above' : `below the ${CREDIT_STRESS_FLOOR_BP}bp floor, so not called stress`} (${hy.oas}bp)` : null;
   const yrs = hy?.pctile5yWindow?.years;
-  return { rows, state, stateWhy, stateBasis: `stress = HY up 75bp or more in 20 days, or HY in the top decile of its past year AND at or above ${CREDIT_STRESS_FLOOR_BP}bp; widening = up 30bp, or above the 75th percentile of the past year`,
+  return { rows, state, stateWhy, stressFloorBp: CREDIT_STRESS_FLOOR_BP, stateBasis: `stress = HY up 75bp or more in 20 days, or HY in the top decile of its past year AND at or above ${CREDIT_STRESS_FLOOR_BP}bp; widening = up 30bp, or above the 75th percentile of the past year`,
     label: `ICE BofA option-adjusted spreads via FRED; bp; 1y percentile = where today sits in the last year; long percentile (pctile5y) = over the history FRED serves, which is ${yrs != null ? `${yrs} years (from ${hy.pctile5yWindow.from})` : 'shorter than 5 years'}, not 5 years` };
 }
 

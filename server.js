@@ -10356,27 +10356,48 @@ const _rsCache = new Map();
 // the reports. Built once after the desk run (and on the first GET of the day if that missed); a refusal is stored with its reasons so a failing day never keeps paying.
 const _HS_KEY = date => `desk_run_story_${date}`;
 let _hsBusy = null;
+// the claims checker (desk/roles/claims_checker.md, js/claimsCheck.js) on a story before it is recorded: one call; { verdict, summary, items } or throws
+async function _hsClaims(run, story, rules) {
+  const role = _deskLoadRoles().find(r => r.id === 'claims_checker');
+  if (!role || !_aiAnyKey()) throw new Error('no claims_checker role or model key');
+  const { DESK_EVIDENCE } = await import('./js/deskEvidence.js'), { storyClaimsSections } = await import('./js/claimsCheck.js');
+  const { system, prompt } = _deskStagePrompt({ role, pack: { date: run.date }, ledger: DESK_EVIDENCE, sections: storyClaimsSections(run, story, rules, DESK_EVIDENCE) });
+  const r = await callModel({ task: 'desk-head', system, prompt, maxTokens: 6_000, label: 'helix-story-claims' });
+  const v = _ccValidate(_parseModelJson(r.text ?? _antText(r), 'helix:claims'));
+  if (!v.ok) throw new Error(v.errors.join('; '));
+  return { ...v.value, model: r.model ?? null };
+}
 async function _hsBuild(date, { force = false } = {}) {
-  // a stored story is final; a stored refusal is tried once more (at most two builds a day, so a bad day costs at most four calls)
+  // a stored story is final; a stored refusal is tried once more (at most two builds a day; each build is at most two story calls and two claims checks, so a bad day costs at most eight calls)
   const prev = await kv.get(_HS_KEY(date)).then(r => (r ? JSON.parse(r) : null)).catch(() => null), builds = (prev?.builds ?? 1);
   if (prev && (prev.ok || builds >= 2) && !force) return prev;
   if (_hsBusy) return _hsBusy;
   _hsBusy = (async () => {
     const run = await _drLoad(date); if (!run?.analysts || !Object.keys(run.analysts).length) return { ok: false, date, error: 'no desk run for that day' };
     if (!_aiAnyKey()) return { ok: false, date, error: 'no model key' };
-    const { storyFacts, storyPrompt, checkStory, STORY_SYSTEM } = await import('./js/jarvis/helixStoryCore.js');
-    const facts = storyFacts(run), reasons = []; let out = null, model = null, draft = null;
+    const { storyFacts, storyPrompt, checkStory, storyContext, contextFacts, STORY_SYSTEM } = await import('./js/jarvis/helixStoryCore.js');
+    // A NUMBER NEVER TRAVELS ALONE (owner, 2026-12-18): the core's funding (plumbing), credit and basis reads supply the context a headline number must carry
+    const getCtx = async path => { try { const r = await _dpFetchFeed({ path, timeoutMs: 30_000 }); return r.json?.ok === false ? null : r.json; } catch { return null; } };
+    const [ctxFunding, ctxCredit, ctxBasis] = await Promise.all(['funding-read?spark=0', 'credit-board', 'xccy-basis'].map(getCtx));
+    const rules = storyContext({ funding: ctxFunding, credit: ctxCredit, basis: ctxBasis });
+    const facts = storyFacts(run) + contextFacts(rules), reasons = []; let out = null, model = null, draft = null, claims = null;
     for (let i = 0; i < 2 && !out; i++) {
       try {
-        const r = await callModel({ task: 'helix-story', system: STORY_SYSTEM, prompt: storyPrompt(run) + (reasons.length ? `\n\nYour last draft was refused (${reasons.at(-1)}). Write the whole JSON object again (thesis, three stories, against, question), fixing that.` : ''), maxTokens: 6000, label: 'helix-story' });
+        const r = await callModel({ task: 'helix-story', system: STORY_SYSTEM, prompt: storyPrompt(run, rules) + (reasons.length ? `\n\nYour last draft was refused (${reasons.at(-1)}). Write the whole JSON object again (thesis, three stories, against, question), fixing that.` : ''), maxTokens: 6000, label: 'helix-story' });
         model = r.model ?? null; draft = String(r.text ?? _antText(r) ?? '').slice(0, 8000);
-        const c = checkStory(_parseModelJson(r.text ?? _antText(r), 'helix-story'), facts);
-        if (c.ok) out = c.story; else reasons.push(c.reason);
+        const c = checkStory(_parseModelJson(r.text ?? _antText(r), 'helix-story'), facts, rules);
+        if (!c.ok) { reasons.push(c.reason); continue; }
+        // the claims checker reads the story before it is recorded (one call); a high-severity finding refuses the draft with its fix, a checker failure does not
+        claims = await _hsClaims(run, c.story, rules).catch(e => ({ error: e.message }));
+        const high = (claims?.items ?? []).filter(x => x.severity === 'high');
+        if (high.length) reasons.push(`claims check: ${high.slice(0, 3).map(x => `${x.problem} "${x.quote.slice(0, 120)}" -> ${x.fix}`).join(' | ')}`);
+        else out = c.story;
       } catch (e) { reasons.push(e.message); }
     }
     const n = prev ? builds + 1 : 1;
-    const rec = out ? { ok: true, builds: n, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, story: out, refused: reasons }
-      : { ok: false, builds: n, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, error: 'refused', refused: reasons, draft };      // the last draft kept, so a refusal can be read and the check tuned
+    const context = rules.map(r => ({ id: r.id, topic: r.topic, note: r.note }));
+    const rec = out ? { ok: true, builds: n, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, story: out, refused: reasons, context, claims }
+      : { ok: false, builds: n, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, error: 'refused', refused: reasons, draft, context, claims };      // the last draft kept, so a refusal can be read and the check tuned
     await kv.put(_HS_KEY(date), JSON.stringify(rec)).catch(e => console.warn('[helix-story] save:', e.message));
     if (!out) console.warn(`[helix-story] ${date} refused: ${reasons.join(' | ')}`);
     return rec;
@@ -11179,14 +11200,16 @@ async function _frTick() {
     if (!key) throw new Error('FRED_KEY not set');
     const { series, errors } = await _frFetchSeries((id, from) => fetchFredObservations(id, from, key));
     try { series.ustLev = await _frFetchUst(); } catch (e) { errors.ustLev = e.message; }
-    const read = _frBuild(series);
+    // the plumbing read's step 5 (js/fundingRead.js buildPlumbingRead) reads the cross-currency basis board; optional
+    let basis = null; try { const r = await _dpFetchFeed({ path: 'xccy-basis', timeoutMs: 30_000 }); basis = r.json?.ok ? r.json : null; } catch { /* optional */ }
+    const read = _frBuild(series, { basis });
     const spark = Object.fromEntries(Object.entries(series).map(([k, pts]) => [k, (pts ?? []).slice(-160)]));
     let prev = null;
     try { const raw = await kv.get(_FR_KV); prev = raw ? JSON.parse(raw) : null; }
     catch (e) { console.warn('[funding-read] store unreadable, not overwriting:', e.message); throw e; }
     const day = new Date().toISOString().slice(0, 10);
     const days = (prev?.days ?? []).filter(r => r.day !== day);
-    days.push({ day, flags: read.flags, values: Object.fromEntries(read.items.map(i => [i.id, { v: +i.stat.value.toFixed(3), date: i.stat.date, state: i.state, pct: i.stat.pctile }])) });
+    days.push({ day, flags: read.flags, plumbing: Object.fromEntries((read.plumbing?.steps ?? []).map(x => [x.id, x.state])), values: Object.fromEntries(read.items.map(i => [i.id, { v: +i.stat.value.toFixed(3), date: i.stat.date, state: i.state, pct: i.stat.pctile }])) });
     if (!prev || prev.days?.at(-1)?.day !== day) await kv.put(_FR_KV, JSON.stringify({ days: days.slice(-1000), updatedAt: new Date().toISOString() }));
     _frLast = { at: Date.now(), error: Object.keys(errors).length ? errors : null, read, spark, days: days.slice(-120) };
     return _frLast;

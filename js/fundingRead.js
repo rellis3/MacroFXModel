@@ -23,6 +23,10 @@ export const FRED_SERIES = {
   reserves: { id: 'WRESBAL', from: '2008-01-01', scale: 1 / 1000, unit: '$bn' },            // $mn -> $bn
   netDueForeign: { id: 'NDFFRIW027SBOG', from: '2008-01-01', scale: 1, unit: '$bn' },
   custodyUst: { id: 'WMTSECL1', from: '2008-01-01', scale: 1 / 1000, unit: '$bn' },      // $mn -> $bn
+  // the plumbing read (buildPlumbingRead, 2026-12-18): is the Fed adding, and is anyone using its tap
+  srf: { id: 'RPONTSYD', from: '2021-07-29', scale: 1, unit: '$bn' },                    // Standing Repo Facility take-up, $bn
+  fedBills: { id: 'WSHOBL', from: '2008-01-01', scale: 1 / 1000, unit: '$bn' },          // Fed's Treasury bills held outright, $mn -> $bn
+  tga: { id: 'WTREGEN', from: '2008-01-01', scale: 1 / 1000, unit: '$bn' },              // Treasury General Account (H.4.1 week average), $mn -> $bn
 };
 
 const C = 'CHICAGO BOARD OF TRADE';
@@ -78,7 +82,7 @@ const sg = (v, d = 0) => (v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(d)
  */
 const FRESH_DAYS = 28;                  // a structural state flags only when it is new within 4 weeks
 const RESERVES_WINDOW_DAYS = 5 * 365;   // reserves percentile window (same 5 years as the liquidity board)
-export function buildFundingRead(series = {}, { now = Date.now() } = {}) {
+export function buildFundingRead(series = {}, { now = Date.now(), basis = null } = {}) {
   const P = k => toPoints(series[k]);
   const items = [];
   const add = (o) => { if (o.stat) items.push(o); };
@@ -137,8 +141,121 @@ export function buildFundingRead(series = {}, { now = Date.now() } = {}) {
   // They stay as descriptions and count as flags only in the first FRESH_DAYS after the state began.
   const flags = items.filter(i => ['stress', 'watch', 'tight', 'low', 'record short', 'selling'].includes(i.state)
     || (['record', 'buffer gone'].includes(i.state) && i.fresh)).map(i => i.id);
-  return { builtAt: new Date(now).toISOString(), items, flags,
+  return { builtAt: new Date(now).toISOString(), items, flags, plumbing: buildPlumbingRead(series, { basis }),
            evidence: 'untested as forecasts (funding-stress reopened by code audit 2026-10-31, not settled); descriptions against each series\' own history' };
+}
+
+// ── THE PLUMBING READ (owner, 2026-12-18) ──────────────────────────────────────────────────────────────────────
+// WHY: the 18 Dec morning briefing said "the Fed's reverse repo buffer is nearly empty". True, but half the story: the
+// Fed can create reserves, and what matters is whether the cash is created AND reaches where it is needed. The read
+// follows the cash along the chain, one step each, so a stock number never goes out without the flow and price around it:
+//   1 how much cash   reserves (direction over 4 weeks) and the reverse repo pot
+//   2 is the Fed adding   its Treasury bill holdings, and the Treasury's cash account (falling adds reserves)
+//   3 is it getting through   SOFR against IORB, each above-floor day labelled when it is a month-end or mid-month date
+//   4 the emergency tap   Standing Repo Facility take-up
+//   5 offshore dollars   Fed swap lines and the cross-currency basis
+// EVIDENCE: description only. funding-stress (Evidence Book) is NULL: away from month-end, SOFR above the floor mostly fell on
+// mid-month tax and settlement dates (12 of 15 episodes on the 14th-18th), the SRF was drawn on 31% of sessions, and markets were
+// CALMER after a draw. So no step is a warning or a forecast; the calendar labels are there so a reader can see the routine kind.
+const iso = ms => new Date(ms).toISOString().slice(0, 10);
+function monthWeekdays(y, m) {
+  const out = [];
+  for (let d = 1; d <= 31; d++) { const t = Date.UTC(y, m, d), x = new Date(t); if (x.getUTCMonth() !== m) break; if (x.getUTCDay() % 6) out.push(iso(t)); }
+  return out;
+}
+/** The funding calendar a date sits on: 'month-end' / 'quarter-end' / 'year-end' (last two or first two weekdays of a month), 'mid-month tax and settlement date' (14th-18th), else null. */
+export function fundingCalendar(date) {
+  const t = Date.parse(`${date}T00:00:00Z`); if (!Number.isFinite(t)) return null;
+  const x = new Date(t), m = x.getUTCMonth(), wd = monthWeekdays(x.getUTCFullYear(), m);
+  const end = wd.slice(-2).includes(date), start = wd.slice(0, 2).includes(date);
+  if (end || start) { const em = end ? m : (m + 11) % 12; return em === 11 ? 'year-end' : em % 3 === 2 ? 'quarter-end' : 'month-end'; }
+  const day = x.getUTCDate();
+  return day >= 14 && day <= 18 ? 'mid-month tax and settlement date' : null;
+}
+const bnTxt = v => (Math.abs(v) >= 1000 ? `$${(v / 1000).toFixed(2)}tn` : `$${Math.abs(v) < 10 ? v.toFixed(1) : v.toFixed(0)}bn`);
+const sgBn = v => `${v >= 0 ? '+' : '−'}$${Math.abs(v).toFixed(0)}bn`;
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dm = d => `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}`;
+const my = d => `${MON[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+const mean = xs => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+
+export const PLUMBING_STEPS = [
+  { id: 'amount', question: 'How much cash is there?',
+    teach: "The Fed creates bank reserves; the Treasury's cash account and a shrinking Fed balance sheet drain them. With the reverse repo pot used up, any drain now comes straight out of reserves." },
+  { id: 'fed', question: 'Is the Fed adding?',
+    teach: "Buying Treasury bills is how the Fed adds reserves day to day. A falling Treasury cash account adds reserves too, because that money is spent into the banking system." },
+  { id: 'through', question: 'Is the cash getting through?',
+    teach: 'Creating cash is not the same as it reaching the market. When reserves flow freely, overnight repo trades below the rate the Fed pays banks on reserves. When it trades above, the cash exists but big banks are not lending it on at the margin, most often on month-end and mid-month dates when their balance sheets are full.' },
+  { id: 'tap', question: "Is anyone using the Fed's emergency tap?",
+    teach: "The Standing Repo Facility lends cash against Treasuries at a set rate. Firms mostly avoid it except when the calendar forces them; in our test it was drawn on about a third of sessions, so a draw on its own is routine." },
+  { id: 'offshore', question: 'Are dollars short abroad?',
+    teach: 'Banks abroad borrow dollars through currency swaps; a more negative cross-currency basis means paying extra for them. Fed swap lines are the backstop for foreign central banks.' },
+];
+
+function plumbingSteps(series, asOf, basis) {
+  const P = k => { const p = toPoints(series[k]); return asOf ? p.filter(x => x.date <= asOf) : p; };
+  const ch4 = pts => { const l = pts.at(-1), a = l && valueDaysAgo(pts, 28); return l && a ? l.value - a.value : null; };
+  const out = {};
+
+  const rs = P('reserves'), rr = P('rrp'), rsL = rs.at(-1), rsCh = ch4(rs), rrL = rr.at(-1);
+  if (rsL) {
+    let since = null;
+    if (rrL && rrL.value < 50) for (let i = rr.length - 1; i >= 0; i--) if (rr[i].value >= 50) { since = rr[i + 1]?.date ?? null; break; }
+    const state = rsCh == null ? null : rsCh >= 50 ? 'rising' : rsCh <= -50 ? 'falling' : 'flat';
+    out.amount = { state, asOf: rsL.date, text: `Bank reserves ${bnTxt(rsL.value)}${rsCh != null ? `, ${sgBn(rsCh)} over 4 weeks (${state})` : ''}.`
+      + (rrL ? ` The reverse repo pot holds ${bnTxt(rrL.value)}${rrL.value < 50 ? `, used up${since ? ` since ${my(since)}` : ''}` : ''}.` : '') };
+  }
+
+  const fb = P('fedBills'), tg = P('tga'), fbL = fb.at(-1), fbCh = ch4(fb), tgCh = ch4(tg);
+  if (fbL && fbCh != null) {
+    const state = fbCh >= 5 ? 'adding' : fbCh <= -5 ? 'shrinking' : 'steady';
+    out.fed = { state, asOf: fbL.date, text: `The Fed's Treasury bill holdings ${sgBn(fbCh)} over 4 weeks (${bnTxt(fbL.value)} held).`
+      + (tgCh != null ? ` The Treasury's cash account ${sgBn(tgCh)} over 4 weeks, which ${tgCh < 0 ? 'adds to' : 'drains'} reserves.` : '') };
+  }
+
+  const sp = diffSeries(P('sofr'), P('iorb'), 100).map(p => ({ date: p.date, value: Math.round(p.value) }));
+  if (sp.length >= 10) {
+    const l = sp.at(-1), last10 = sp.slice(-10), above = last10.filter(p => p.value >= 1);
+    const onCal = above.filter(p => fundingCalendar(p.date)).length, ordinary3 = last10.filter(p => p.value >= 3 && !fundingCalendar(p.date));
+    const a60 = mean(sp.slice(-60).map(p => p.value)), p60 = sp.length >= 120 ? mean(sp.slice(-120, -60).map(p => p.value)) : null, cal = fundingCalendar(l.date);
+    const state = ordinary3.length >= 2 ? 'tight' : ordinary3.length === 1 ? 'firm' : above.length ? 'at the floor' : 'flowing';
+    out.through = { state, asOf: l.date, text: `SOFR minus IORB ${sg(l.value)}bp on ${dm(l.date)}${cal ? ` (${cal})` : ''}. Last 10 sessions: above the floor on ${above.length}, ${onCal} of them month-end or mid-month dates; 3bp or more above on an ordinary day: ${ordinary3.length}.`
+      + (p60 != null ? ` Average ${sg(a60, 1)}bp over the last 60 sessions against ${sg(p60, 1)}bp in the 60 before.` : '') };
+  }
+
+  const srf = P('srf');
+  if (srf.length) {
+    const l = srf.at(-1), w = srf.slice(-20), mx = w.reduce((a, b) => (b.value > a.value ? b : a)), used = w.filter(p => p.value >= 1), cal = fundingCalendar(mx.date);
+    const state = !used.length ? 'unused' : used.every(p => fundingCalendar(p.date)) ? 'used on calendar dates' : 'used on an ordinary day';
+    out.tap = { state, asOf: l.date, text: `Standing Repo Facility: ${bnTxt(l.value)} on ${dm(l.date)}. Largest in the last 20 sessions ${bnTxt(mx.value)} on ${dm(mx.date)}${cal ? ` (${cal})` : ''}.` };
+  }
+
+  const sw = P('swaplines').at(-1), rows = (basis?.rows ?? []).filter(r => Number.isFinite(r.basis));
+  if (sw || rows.length) {
+    const worst = rows.length ? rows.reduce((a, b) => (b.basis < a.basis ? b : a)) : null;
+    const state = (sw?.value ?? 0) >= 5 || basis?.state === 'dollar squeeze' ? 'short' : basis?.state === 'dollars dear' ? 'dear' : 'normal';
+    out.offshore = { state, asOf: sw?.date ?? null, text: [sw ? `Fed swap lines ${bnTxt(sw.value)} drawn.` : '',
+      rows.length ? `Cross-currency basis: ${rows.map(r => `${r.ccy} ${sg(r.basis)}`).join(', ')}bp (negative = dollars dear offshore)${basis?.state && basis.state !== 'normal' ? `; the "${basis.state}" label comes from the most negative, ${worst.ccy}` : ''}.` : ''].filter(Boolean).join(' ') };
+  }
+  return out;
+}
+
+/**
+ * The five-step plumbing read. series = the funding read's series (display units); basis = the /api/xccy-basis board (optional).
+ * Each step carries its state now and a week ago (`changed`), so a programme can speak only when a step moves. The basis has no
+ * history here, so step 5's week-ago state uses today's basis: a basis label change alone does not count as a change.
+ */
+export function buildPlumbingRead(series = {}, { basis = null } = {}) {
+  const now = plumbingSteps(series, null, basis);
+  const dates = Object.values(now).map(s => s.asOf).filter(Boolean).sort();
+  const weekAgo = dates.length ? iso(Date.parse(`${dates.at(-1)}T00:00:00Z`) - 7 * 86400e3) : null;
+  const prev = weekAgo ? plumbingSteps(series, weekAgo, basis) : {};
+  const steps = PLUMBING_STEPS.filter(s => now[s.id]).map((s, i) => ({ ...s, n: i + 1, ...now[s.id], prev: prev[s.id]?.state ?? null, changed: !!prev[s.id] && prev[s.id].state !== now[s.id].state }));
+  if (!steps.length) return null;
+  const st = id => steps.find(s => s.id === id)?.state;
+  return { asOf: dates.at(-1) ?? null, comparedWith: weekAgo, steps, changed: steps.filter(s => s.changed).map(s => s.id),
+    line: `Plumbing: reserves ${st('amount') ?? '–'}; Fed ${st('fed') ?? '–'}; cash getting through: ${st('through') ?? '–'}; emergency tap ${st('tap') ?? '–'}; offshore dollars ${st('offshore') ?? '–'}.`,
+    evidence: 'Description only, not a warning or a forecast. funding-stress (Evidence Book) is NULL: SOFR above the floor away from month-end mostly fell on mid-month tax and settlement dates, the Standing Repo Facility was drawn on 31% of sessions, and markets were calmer, not wilder, after a draw.' };
 }
 
 /** One line for the brief / Global Read. Context wording only. */

@@ -52,9 +52,70 @@ Return JSON only:
  "question":"one sentence: the open question this leaves for the week"}
 Exactly three stories, on three different markets or themes, each adding something the thesis did not say. Spoken style: short sentences, no brackets, no abbreviations a voice would trip on (say "basis points", "percent", "Commitments of Traders").`;
 
-/** The prompt: today's date and the analysts' text. */
-export function storyPrompt(run) {
-  return `Date: ${run?.date ?? ''} (London). The desk's analyst reports this morning:\n\n${storyFacts(run)}\n\nWrite the story as JSON.`;
+// ── A NUMBER NEVER TRAVELS ALONE (owner, 2026-12-18) ──
+// The 18 Dec story said "the Fed's reverse repo buffer is nearly empty" without saying reserves were steady, the Fed was buying bills, and
+// SOFR's spell above the floor fell on mid-month tax dates: true, and misleading. So for each topic that went wrong that way, the core's
+// own reads supply the context that must travel with the headline number, the prompt asks for it, and checkStory refuses a line that
+// raises the topic without it. Inputs: /api/funding-read (its `plumbing` block and the basisTrade item), /api/credit-board, /api/xccy-basis.
+const CCY_NAME = { EUR: 'euro', GBP: 'pound', JPY: 'yen', CHF: 'Swiss franc' };
+const sgn = v => `${v >= 0 ? 'plus' : 'minus'} ${Math.abs(v)}`;
+const nth = n => `${n}${[11, 12, 13].includes(n % 100) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] ?? 'th'}`;
+/** The context rules for today: [{ id, topic, trigger, needs: [[label, RegExp]], note }]. Any input may be missing; its rule is then left out. */
+export function storyContext({ funding = null, credit = null, basis = null } = {}) {
+  const rules = [];
+  const step = id => funding?.plumbing?.steps?.find(x => x.id === id);
+  const plumb = ['amount', 'fed', 'through', 'tap'].map(id => step(id)?.text).filter(Boolean);
+  if (plumb.length) rules.push({ id: 'funding', topic: 'the reverse repo pot, bank reserves, repo volume or overnight funding',
+    trigger: /reverse repo|\bbuffer\b|\breserves\b|\brepo (?:market|volume|leverage|funding)\b|overnight funding/i,
+    needs: [['which way reserves are going, or whether the Fed is adding', /\b(?:ris(?:e|es|ing|en)|f(?:a|e)ll(?:s|ing|en)?|flat|steady|unchanged|adding|added|drain(?:s|ing|ed)?|grow(?:s|ing|n)?|grew|shr(?:ink|inks|inking|ank|unk)|buying|bought)\b/i],
+            ['whether the cash is getting through: overnight repo against the rate the Fed pays on reserves, with its month-end or mid-month label', /\b(?:floor|IORB|rate the Fed pays|month-end|mid-month|tax|settlement|emergency (?:tap|facility|lending)|standing repo)\b/i]],
+    note: plumb.join(' ') });
+  const hy = (credit?.rows ?? []).find(r => r.id === 'BAMLH0A0HYM2');
+  if (Number.isFinite(hy?.oas) && Number.isFinite(hy?.chg20d)) rules.push({ id: 'credit', topic: 'high-yield or credit spreads (what riskier companies pay to borrow)',
+    trigger: /high[- ]yield|credit spreads?|riskier companies|\bjunk\b|corporate (?:bond )?spreads?/i,
+    needs: [['how much it moved over the last month', /\b(?:widen\w*|narrow\w*|tighten\w*|(?:20|twenty) (?:sessions|trading days|days)|over (?:the last |the past |a )?month|in (?:a|one) month)\b/i],
+            [`where it sits against the ${credit.stressFloorBp ?? 450} basis point level the desk calls stress`, new RegExp(`\\b(?:${credit.stressFloorBp ?? 450}|stress(?:ed)?)\\b`, 'i')]],
+    note: `High-yield spread ${hy.oas} basis points, the ${nth(hy.pctile1y)} percentile of the past year, ${sgn(hy.chg20d)} basis points over 20 sessions. The desk calls credit stressed only at or above ${credit.stressFloorBp ?? 450} basis points, or after a 75 basis point jump in 20 sessions, so its credit board reads ${credit.state ?? 'unknown'}.` });
+  const lv = (funding?.items ?? []).find(i => i.id === 'basisTrade')?.stat;
+  if (Number.isFinite(lv?.value) && Number.isFinite(lv?.change)) {
+    const grew = (lv.value < 0) === (lv.change < 0);
+    rules.push({ id: 'positioning', topic: "leveraged funds' Treasury futures position (the basis trade)",
+      trigger: /treasury futures|basis trade|leveraged funds/i,
+      needs: [['how it changed over four weeks', /\b(?:four weeks|4 weeks|(?:over|in) a month|grew|grown|shrank|shrunk|added|trimmed|cut|rose|fell|bigger|smaller)\b/i],
+              ['that it is untested here as a forecast', /\b(?:untested|not (?:been )?tested|no tested|not a tested)\b/i]],
+      note: `Leveraged funds hold a net ${lv.value < 0 ? 'short' : 'long'} of ${Math.abs(lv.value).toFixed(0)} billion dollars face in Treasury futures; the position ${grew ? 'grew' : 'shrank'} by ${Math.abs(lv.change).toFixed(0)} billion over four weeks. It is mostly the cash-futures basis trade, financed in repo, and it is untested here as a forecast.` });
+  }
+  const rows = (basis?.rows ?? []).filter(r => Number.isFinite(r.basis) && CCY_NAME[r.ccy]);
+  if (rows.length && basis?.state && basis.state !== 'normal') {
+    const worst = rows.reduce((a, b) => (b.basis < a.basis ? b : a));
+    rules.push({ id: 'currencies', topic: 'the cross-currency basis or the cost of borrowing dollars offshore',
+      trigger: /cross[- ]currency basis|offshore dollars?|dollars? offshore|dollar premium|borrowing dollars/i,
+      needs: [[`which currency sets the "${basis.state}" label (the ${CCY_NAME[worst.ccy]})`, new RegExp(`\\b(?:${CCY_NAME[worst.ccy]}|most negative)\\b`, 'i')]],
+      note: `Cross-currency basis, in basis points: ${rows.map(r => `${CCY_NAME[r.ccy]} ${sgn(r.basis)}`).join(', ')}. Negative means dollars cost extra offshore. The board's "${basis.state}" label comes from the most negative, the ${CCY_NAME[worst.ccy]}.` });
+  }
+  return rules;
+}
+/** The rules' figures as fact lines (so the number check accepts them). */
+export const contextFacts = rules => (rules?.length ? `\n\n## context\n${rules.map(r => `- ${r.note}`).join('\n')}` : '');
+/** The rules as prompt text. */
+export function contextPrompt(rules) {
+  if (!rules?.length) return '';
+  return `\n\nA NUMBER NEVER TRAVELS ALONE. If the thesis or a story mentions one of these topics, that same story (or, for the thesis, the thesis or the story on that topic) must also say the context listed, in plain words, from these figures:\n${rules.map(r => `- ${r.topic}: also say ${r.needs.map(n => n[0]).join('; and ')}. Figures: ${r.note}`).join('\n')}`;
+}
+/** The rules a text raises without their context: [{ id, topic, missing: [label] }]. */
+export function missingContext(text, rules) {
+  const t = String(text ?? ''), out = [];
+  for (const r of rules ?? []) {
+    if (!r.trigger.test(t)) continue;
+    const missing = r.needs.filter(([, re]) => !re.test(t)).map(([l]) => l);
+    if (missing.length) out.push({ id: r.id, topic: r.topic, missing });
+  }
+  return out;
+}
+
+/** The prompt: today's date and the analysts' text (plus today's context rules, if any). */
+export function storyPrompt(run, rules = []) {
+  return `Date: ${run?.date ?? ''} (London). The desk's analyst reports this morning:\n\n${storyFacts(run)}${contextFacts(rules)}${contextPrompt(rules)}\n\nWrite the story as JSON.`;
 }
 
 // ── the check: same discipline as the newsletter's "From the desk" (js/openingCheck.js), applied to every line ──
@@ -118,8 +179,8 @@ const GAMMA_EFFECT = /\b(?:gamma|hedging|hedgers?)\b[^.;]*\b(?:amplif\w*|damp\w*
 /** null when a line asserts no untested cause or gamma effect, else what it asserts ('cause' | 'gamma effect'). */
 export const storyLineClaims = t => (CAUSAL.test(String(t ?? '')) ? 'cause' : GAMMA_EFFECT.test(String(t ?? '')) ? 'gamma effect' : null);
 
-/** { ok: true, story } or { ok: false, reason }. obj = the model's parsed JSON, facts = storyFacts(run). */
-export function checkStory(obj, facts) {
+/** { ok: true, story } or { ok: false, reason }. obj = the model's parsed JSON, facts = storyFacts(run) (+ contextFacts(rules)), rules = storyContext(...) or []. */
+export function checkStory(obj, facts, rules = []) {
   const th = obj?.thesis ?? {}, headline = sq(th.headline), say = sq(th.say), against = sq(obj?.against), question = sq(obj?.question);
   if (!headline || !say) return { ok: false, reason: 'no thesis' };
   if (words(headline) > 14 || words(say) < 20 || words(say) > 100) return { ok: false, reason: 'thesis length' };
@@ -138,11 +199,15 @@ export function checkStory(obj, facts) {
   const okLine = t => !t || (storyLineSafe(t) && !storyLineClaims(t) && !lostIn(t).length);
   const kept = stories.filter(s => {
     const bad = [s.title, s.say, s.figLabel].find(t => t && !storyLineSafe(t)), lost = [...lostIn(s.title, s.say), ...lostIn(s.say), ...lostIn(`${s.figure} ${s.figLabel}`, `${s.title} ${s.say}`)];
-    const claim = [s.title, s.say].find(t => t && storyLineClaims(t));
+    const claim = [s.title, s.say].find(t => t && storyLineClaims(t)), miss = missingContext(`${s.title} ${s.say} ${s.figLabel}`, rules);
+    if (miss.length) { dropped.push(`${s.title}: missing context on ${miss.map(m => `${m.topic} (say ${m.missing.join('; and ')})`).join(' | ')}`); return false; }
     if (bad || claim || lost.length) { dropped.push(`${s.title}: ${bad ? `predicts or advises: "${bad.slice(0, 70)}"` : claim ? `asserts an untested ${storyLineClaims(claim)}: "${claim.slice(0, 70)}"` : `figures not in the reports: ${lost.map(c => c.v + c.unit).join(', ')}`}`); return false; }
     return true;
   });
   if (kept.length < 2) return { ok: false, reason: `fewer than two stories clean and the right size, 25 to 110 words (${dropped.join(' | ')})` };
+  // the thesis may raise a topic briefly if a kept story on the same topic carries its context (that story passed missingContext, so it does)
+  const thMiss = missingContext(`${headline} ${say}`, rules).filter(m => !kept.slice(0, 3).some(s => rules.find(r => r.id === m.id)?.trigger.test(`${s.title} ${s.say}`)));
+  if (thMiss.length) return { ok: false, reason: `the thesis mentions ${thMiss.map(m => `${m.topic} without saying ${m.missing.join('; and ')}`).join(', and ')}` };
   return { ok: true, dropped, story: { thesis: { headline, say }, stories: kept.slice(0, 3), against: okLine(against) && against ? against : null, question: okLine(question) && question ? question : null } };
 }
 

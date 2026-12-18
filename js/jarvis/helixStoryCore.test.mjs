@@ -1,6 +1,7 @@
 // node js/jarvis/helixStoryCore.test.mjs: the morning story's facts, check and cards (description only; every figure from the analysts' own text)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { storyContext, contextFacts, missingContext } from './helixStoryCore.js';
 import { storyFacts, storyPrompt, checkStory, storyFor, storyHead, storyLead, storyLines, storyLineSafe, storyLineClaims, factUnits, lostFigures, STORY_SYSTEM } from './helixStoryCore.js';
 
 const RUN = { date: '2026-12-07', analysts: {
@@ -114,4 +115,44 @@ test('the weekly podcast argues the week\'s stories (its own chapter); a story l
   assert.equal(arg.length, 2, "Tuesday's story says 'short', which the podcast never voices: dropped and listed");
   assert.ok(p.missing.some(m => /arg-2026-12-08/.test(m)));
   assert.equal(buildFactPack({ kind: 'daily', nowMs: SUN, raw: {}, stories: [{ date: '2026-12-07', story: s }] }).facts.filter(f => f.seg === 'argument').length, 0);
+});
+
+// ── a number never travels alone (2026-12-18) ──
+const CTX_IN = {
+  funding: { plumbing: { steps: [
+    { id: 'amount', text: 'Bank reserves $3.00tn, +$16bn over 4 weeks (flat). The reverse repo pot holds $0.5bn, used up since Jan 2026.' },
+    { id: 'fed', text: "The Fed's Treasury bill holdings +$18bn over 4 weeks ($599bn held)." },
+    { id: 'through', text: 'SOFR minus IORB +2bp on 17 Dec (mid-month tax and settlement date).' } ] },
+    items: [{ id: 'basisTrade', stat: { value: -820, change: -40 } }] },
+  credit: { state: 'widening', stressFloorBp: 450, rows: [{ id: 'BAMLH0A0HYM2', oas: 376, pctile1y: 100, chg20d: 31 }] },
+  basis: { state: 'dollars dear', rows: [{ ccy: 'EUR', basis: 3 }, { ccy: 'JPY', basis: -35 }] },
+};
+test('storyContext builds one rule per topic, each with its figures', () => {
+  const r = storyContext(CTX_IN);
+  assert.deepEqual(r.map(x => x.id), ['funding', 'credit', 'positioning', 'currencies']);
+  assert.match(r[0].note, /reserves \$3\.00tn/); assert.match(r[1].note, /376 basis points.*450/); assert.match(r[2].note, /grew by 40 billion/); assert.match(r[3].note, /most negative, the yen/);
+  assert.deepEqual(storyContext({}), []);
+  assert.deepEqual(storyContext({ basis: { state: 'normal', rows: [{ ccy: 'EUR', basis: 3 }] } }), [], 'no basis rule when the label is normal');
+  assert.match(contextFacts(r), /## context/);
+});
+test('missingContext: the 18 Dec line fails, the same line with its context passes', () => {
+  const r = storyContext(CTX_IN);
+  assert.deepEqual(missingContext("The Fed's reverse repo buffer is nearly empty.", r).map(m => m.id), ['funding']);
+  assert.equal(missingContext("The reverse repo pot is empty, as it has been all year, but reserves are flat and the Fed is adding through bill buying. Repo traded just above the floor, on mid-month tax dates.", r).length, 0);
+  assert.deepEqual(missingContext('What riskier companies pay to borrow is at its highest in a year.', r)[0].missing.length, 2);
+  assert.equal(missingContext('High-yield spreads widened 31 basis points in a month, still below the 450 the desk calls stress.', r).length, 0);
+  assert.equal(missingContext('Gold sits mid-range.', r).length, 0);
+});
+test('checkStory drops a story that lacks its context and refuses a bare thesis', () => {
+  const r = storyContext(CTX_IN);
+  const facts = storyFacts(RUN) + contextFacts(r);
+  const good = s => ({ key: 'GOLD', title: s, figure: '', figLabel: '', say: 'Gold is holding inside its range this morning while dealers are modelled long gamma above the flip, and the desk reads the day as quiet so far with nothing new.' });
+  const bare = { key: null, title: 'Repo buffer empty', figure: '', figLabel: '', say: "The Fed's reverse repo buffer is nearly empty this morning, and overnight funding in the repo market is running at record volume across the system, which the desk notes as part of the plumbing picture today." };
+  const obj = { thesis: { headline: 'A quiet morning across markets', say: 'Markets are quiet this morning. Gold holds its range and currencies drift, with nothing on the calendar to change that before the afternoon data.' },
+    stories: [good('Gold holds'), good('Gold again'), bare] };
+  const c = checkStory(obj, facts, r);
+  assert.ok(c.ok, c.reason); assert.equal(c.story.stories.length, 2); assert.ok(c.dropped.some(d => /missing context on the reverse repo/.test(d)));
+  const th = checkStory({ ...obj, thesis: { headline: 'The Fed buffer is empty', say: "The Fed's reverse repo buffer is nearly empty this morning, while gold holds its range and currencies drift with nothing on the calendar before the afternoon." } }, facts, r);
+  assert.equal(th.ok, false); assert.match(th.reason, /thesis mentions the reverse repo/);
+  assert.ok(checkStory(obj, facts).ok, 'no rules, no context check');
 });

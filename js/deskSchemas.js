@@ -412,7 +412,7 @@ size: 0 to 1.5 (1 = normal). veto: true only when the trade should not be taken 
   claims_check: `{
   "verdict": "clean | fix | hold",   // hold = do not share as written; fix = change the listed items first
   "summary": "one sentence for the owner",
-  "items": [ { "quote": "the exact words from the published text", "problem": "unsourced | overstated | tested-null | forecast | contradiction | other",
+  "items": [ { "quote": "the exact words from the published text", "problem": "unsourced | overstated | tested-null | forecast | contradiction | missing-context | other",
                "severity": "high | medium | low", "why": "what the desk's material actually says", "fix": "the corrected wording" } ]   // [] when clean
 }`,
   theory_ideas: `{
