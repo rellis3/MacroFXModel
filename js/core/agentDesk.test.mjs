@@ -104,6 +104,19 @@ const volSeat = dark.seats.find(s => s.id === 'vol'), catSeat = dark.seats.find(
 assert.equal(volSeat.held, false); assert.equal(volSeat.status, 'blind'); assert.deepEqual(volSeat.lines, []);
 assert.equal(catSeat.held, false); assert.match(catSeat.why, /has not run/);
 assert.ok(dark.warnings.some(w => w.startsWith('VOL is blind')), 'a blind seat is a desk warning, not a silent gap');
+// A SHUT FX WEEK IS QUIET, NOT BLIND. 2026-12-18, found on production on a Friday evening: market-live answers ok:false all weekend because its tick
+// stops at Friday 20:00 UTC, and TAPE was reporting itself blind and raising a desk warning every weekend beside warnings that mean a broken feed.
+const weekend = AD.desk(full({ marketLive: { ok: false, open: false, at: null, markets: {}, error: 'the live layer has not run yet (the FX week is shut, or no desk book)' } }), { now: NOW, today: TODAY });
+const tapeShut = weekend.seats.find(s => s.id === 'tape');
+assert.equal(tapeShut.held, true, 'a shut market is an ordinary state, not a missing input');
+assert.equal(tapeShut.status, 'quiet');
+assert.match(tapeShut.headline, /FX week is shut/);
+assert.deepEqual(weekend.warnings.filter(w => w.startsWith('TAPE')), [], 'a shut week raises no warning');
+// but a live layer that fails WHILE the week is open is still blind
+const brokenTape = AD.desk(full({ marketLive: { ok: false, open: true, at: null, error: 'no desk book' } }), { now: NOW, today: TODAY });
+assert.equal(brokenTape.seats.find(s => s.id === 'tape').held, false, 'ok:false with the week open is a real fault');
+assert.ok(brokenTape.warnings.some(w => w.startsWith('TAPE is blind')));
+
 // the whole swing book missing: the gate shuts and says why
 const noBook = AD.desk(full({ swingBook: null }), { now: NOW, today: TODAY });
 assert.equal(noBook.gate.granted, false);
