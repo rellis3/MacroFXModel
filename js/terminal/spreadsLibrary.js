@@ -123,7 +123,7 @@ export const PAIRS = [
     what: 'How much movement the bond market is paying for (MOVE) over the stock market (VIX). A high ratio means bond uncertainty is outpacing equity uncertainty.',
     up: 'bond uncertainty is outpacing equity uncertainty', down: 'equity uncertainty is outpacing bond uncertainty',
     say: [q('C.OG course text', '"Rate vol relative to equity vol. High ratio = bond uncertainty outpacing equity uncertainty. Macro stress signal."', 'C.OG course, Cross-Asset-Synthesis page'),
-      q('C.OG course text', '"Treasury volatility index. Bond market\'s VIX. Elevated MOVE often precedes equity vol spikes."', 'C.OG course, Cross-Asset-Synthesis page')],
+      q('C.OG course text', '"Treasury volatility index. Bond market\'s VIX. Elevated MOVE often precedes equity vol spikes."', 'C.OG course, Cross-Asset-Synthesis page - tested here 2026-12-18 and it is NOT a lead (move-leads-vix: NULL): MOVE and VIX move together')],
     ev: [{ id: 'rates-vol-gap-move', about: 'MOVE as a percentile of its year and next-session Nasdaq realised vol' }, { id: 'rates-vol-gap-state', about: 'rates vol rich while equity vol is cheap, and the next week of Nasdaq' }],
     mentions: { n: 32, by: { 'C.OG course': 24, Podcasts: 4, Crown: 4 } } },
   { id: 'vvix-vix', story: 'Risk', label: 'Vol of vol: VVIX / VIX', short: 'VVIX / VIX', x: 'vvix', y: 'vix', op: 'ratio', group: 'Volatility',

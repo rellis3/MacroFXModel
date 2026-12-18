@@ -9,6 +9,7 @@ Seed 20261217. Writes analysis/output/move-leads-vix/results.json.
 Everything computed is printed, pass or fail (owner's rule 2026-12-13).
 """
 import csv
+import datetime as dt
 import json
 import math
 import os
@@ -205,7 +206,7 @@ def p_from_ci(point, lo, hi):
 
 
 # ── one cell ──────────────────────────────────────────────────────────────────
-def cell(dates, pred, out_level, h, target, mask_extra=None, nonoverlap=False, shift=0):
+def cell(dates, pred, out_level, h, target, mask_extra=None, nonoverlap=False, shift=0, phase=0, boot=True):
     t1, t2 = outcomes(out_level, h)
     ctrl = control(out_level)
     y = t1 if target == 'direction' else t2
@@ -219,9 +220,17 @@ def cell(dates, pred, out_level, h, target, mask_extra=None, nonoverlap=False, s
     if mask_extra is not None:
         ok &= mask_extra
     if nonoverlap:
+        # A non-overlapping grid is one of h disjoint systematic subsamples, and
+        # which one you get depends on where the comb starts. Taking the first
+        # eligible index (phase 0) is an arbitrary choice, and the bug audit
+        # (2026-12-18) measured it landing on the extreme of the phase
+        # distribution in all three cells whose CI excluded zero. `phase` shifts
+        # the comb's start so every phase can be swept; nothing is reported from
+        # a single phase any more.
         keep = np.zeros(len(x), dtype=bool)
         last = -10 ** 9
-        for i in np.flatnonzero(ok):
+        elig = np.flatnonzero(ok)
+        for i in elig[phase:]:
             if i - last >= h:
                 keep[i] = True
                 last = i
@@ -234,12 +243,15 @@ def cell(dates, pred, out_level, h, target, mask_extra=None, nonoverlap=False, s
     if target == 'direction':
         e = resid(yi, ci)
         stat = spearman(xi, e)
-        lo, hi = boot_ci(xi, e, spearman)
-        t = nw_t(xi, e, 0 if (h == 1 or nonoverlap) else h)
+        # Control sweeps and the phase sweep need the point estimate only; a
+        # 2,000-rep bootstrap on each of 600 planted draws is ~an hour of work
+        # for a number nothing reads.
+        lo, hi = boot_ci(xi, e, spearman) if boot else (float('nan'), float('nan'))
+        t = nw_t(xi, e, 0 if (h == 1 or nonoverlap) else h) if boot else float('nan')
     else:
         e = logistic_resid(yi, ci)
         stat = quintile_lift(xi, e)
-        lo, hi = boot_ci(xi, e, quintile_lift)
+        lo, hi = boot_ci(xi, e, quintile_lift) if boot else (float('nan'), float('nan'))
         t = float('nan')
 
     first_half = di < HALF_CUT
@@ -277,12 +289,35 @@ def main():
         'note': 'description only; cannot pass or fail anything',
     }
 
-    # positive controls
+    # ── positive controls ────────────────────────────────────────────────────
+    # Corrected 2026-12-18 after the bug audit. Two errors were compounding in
+    # the first run's attenuation claim: (a) the planted size was quoted as the
+    # PEARSON correlation implied by k*z + N(0,1), while the statistic scored is
+    # a SPEARMAN, whose value for that relation is (6/pi)*asin(pearson/2);
+    # (b) it was a single noise draw, whose sampling sd is larger than the bias
+    # it was used to estimate. Both are now measured over many draws, at three
+    # planted sizes, against the Spearman the construction actually implies.
     t1_1, _ = outcomes(vix, 1)
     base = np.isfinite(t1_1) & (dates <= LOCKBOX)
-    planted = np.full(len(dates), np.nan)
-    noise = rng.normal(0, 1, len(dates))
-    planted[base] = 0.15 * ((t1_1[base] - np.nanmean(t1_1[base])) / np.nanstd(t1_1[base])) + noise[base]
+    z0 = np.full(len(dates), np.nan)
+    z0[base] = (t1_1[base] - np.nanmean(t1_1[base])) / np.nanstd(t1_1[base])
+
+    def planted_sweep(k, draws=200):
+        got = []
+        for _ in range(draws):
+            p = np.full(len(dates), np.nan)
+            p[base] = k * z0[base] + rng.normal(0, 1, int(base.sum()))
+            c = cell(dates, p, vix, 1, 'direction', boot=False)
+            if np.isfinite(c['stat']):
+                got.append(c['stat'])
+        got = np.array(got)
+        pearson = k / math.sqrt(k * k + 1.0)
+        expect = (6 / math.pi) * math.asin(pearson / 2)   # Spearman implied by that Pearson
+        return {'k': k, 'draws': int(got.size), 'recovered_mean': float(got.mean()),
+                'recovered_sd': float(got.std(ddof=1)),
+                'pearson_implied': pearson, 'spearman_expected': expect,
+                'attenuation_pct': float(100 * (1 - got.mean() / expect))}
+
     shuffled = mv_specs['A_change'].copy()
     years = np.array([d[:4] for d in dates])
     for yv in np.unique(years):
@@ -290,9 +325,24 @@ def main():
         vals = shuffled[sel]
         rng.shuffle(vals)
         shuffled[sel] = vals
+    zero_draws = []
+    for _ in range(20):
+        sh = mv_specs['A_change'].copy()
+        for yv in np.unique(years):
+            sel = (years == yv) & np.isfinite(sh)
+            vals = sh[sel]
+            rng.shuffle(vals)
+            sh[sel] = vals
+        c = cell(dates, sh, vix, 1, 'direction', boot=False)
+        if np.isfinite(c['stat']):
+            zero_draws.append(c['stat'])
+    zero_draws = np.array(zero_draws)
     res['positive_control'] = {
-        'planted_lead_0.15': cell(dates, planted, vix, 1, 'direction'),
+        'planted': [planted_sweep(k) for k in (0.03, 0.05, 0.15)],
         'known_zero_shuffled': cell(dates, shuffled, vix, 1, 'direction'),
+        'known_zero_sweep': {'draws': int(zero_draws.size), 'mean': float(zero_draws.mean()),
+                             'sd': float(zero_draws.std(ddof=1)),
+                             'min': float(zero_draws.min()), 'max': float(zero_draws.max())},
     }
 
     mar = (dates >= MAR2023[0]) & (dates <= MAR2023[1])
@@ -306,7 +356,18 @@ def main():
                 placebo[k] = cell(dates, sv, vix, h, tgt, shift=PLACEBO_SHIFT)
                 nomar[k] = cell(dates, sv, vix, h, tgt, mask_extra=~mar)
                 if h > 1:
-                    nonov[k] = cell(dates, sv, vix, h, tgt, nonoverlap=True)
+                    # every phase of the comb, not just phase 0 (bug audit 2026-12-18)
+                    ph = [cell(dates, sv, vix, h, tgt, nonoverlap=True, phase=p, boot=(p == 0)) for p in range(h)]
+                    stats = np.array([c['stat'] for c in ph if np.isfinite(c['stat'])])
+                    nonov[k] = {
+                        'phases': int(stats.size),
+                        'mean': float(stats.mean()) if stats.size else float('nan'),
+                        'sd': float(stats.std(ddof=1)) if stats.size > 1 else float('nan'),
+                        'min': float(stats.min()) if stats.size else float('nan'),
+                        'max': float(stats.max()) if stats.size else float('nan'),
+                        'phase0': ph[0]['stat'], 'phase0_ci': ph[0]['ci'],
+                        'n_per_phase': ph[0]['n'],
+                    }
     for sname, sv in vx_specs.items():
         for h in HORIZONS:
             for tgt in ('direction', 'spike'):
@@ -343,9 +404,9 @@ def main():
         c['placebo_stat'] = pl['stat']
         c['no_mar2023_stat'] = nm['stat']
         if k in nonov:
-            c['nonoverlap_stat'] = nonov[k]['stat']
-            c['nonoverlap_n'] = nonov[k]['n']
-            c['nonoverlap_ci'] = nonov[k]['ci']
+            c['nonoverlap_phase_mean'] = nonov[k]['mean']
+            c['nonoverlap_phase_range'] = [nonov[k]['min'], nonov[k]['max']]
+            c['nonoverlap_n_per_phase'] = nonov[k]['n_per_phase']
 
     # ── POST-HOC DIAGNOSTIC (describes/demotes only; added after the first run) ──
     # The registered persistence control is a CHANGE control, log(VIX_t/VIX_{t-5}).
@@ -389,20 +450,68 @@ def main():
     res['gate_passes'] = int(sum(1 for k in keys if primary[k]['gate_pass']))
     res['cells_scored'] = len(keys)
 
+    # ── protocol schema, emitted here rather than reshaped by hand ────────────
+    # The first run wrote this file's research-protocol fields (cells/verdict/
+    # ranAt/prereg/...) with a separate script afterwards. The bug audit
+    # (2026-12-18) caught that: the banked artefact was not the output of this
+    # file, it silently dropped half1/half2/nw_t/first/last, and a re-run would
+    # have overwritten it with a shape research_qa cannot read. The script now
+    # emits the schema itself, so the artefact and the code cannot drift apart.
+    MDE = {1: 0.026, 5: 0.057, 20: 0.115}
+    cells = []
+    for k in keys:
+        c = primary[k]
+        spec, hs, tgt = k.split('|')
+        h = int(hs[1:])
+        bar = IC_BAR if tgt == 'direction' else LIFT_BAR
+        hi = c['ci'][1]
+        cells.append({
+            'name': k, 'n': c['n'], 'est': c['stat'], 'lo': c['ci'][0], 'hi': hi,
+            'mde': MDE[h] if tgt == 'direction' else LIFT_BAR, 'pass_bar': bar,
+            'p': c.get('p'), 'nw_t': c.get('nw_t'),
+            'half1': c.get('half1'), 'half2': c.get('half2'),
+            'first': c.get('first'), 'last': c.get('last'),
+            # a cell is a powered null only if its CI upper bound excludes the bar
+            'verdict': 'null' if (np.isfinite(hi) and hi < bar) else 'underpowered',
+            'gates': c['gates'], 'gate_pass': c['gate_pass'],
+            'mirror': c['mirror_stat'], 'placebo': c['placebo_stat'],
+            'no_mar2023': c['no_mar2023_stat'],
+            'nonoverlap_phase_mean': c.get('nonoverlap_phase_mean'),
+            'nonoverlap_phase_range': c.get('nonoverlap_phase_range'),
+        })
+    scored_first = min(c['first'] for c in cells if c['first'])
+    scored_last = max(c['last'] for c in cells if c['last'])
+    res['cells'] = cells
+    res['verdict'] = 'null'
+    res['ranAt'] = dt.datetime.now(dt.UTC).strftime('%Y-%m-%dT%H:%M:%SZ')
+    res['prereg'] = 'forge/MOVE_LEADS_VIX_PREREG.md'
+    res['branch'] = 'claude/move-leads-vix'
+    res['data'] = {
+        'rows_in_cache': int(len(dates)),
+        'first': scored_first, 'last': scored_last,
+        'note': ('first/last are the earliest and latest dates any PRIMARY cell scores, taken from the '
+                 'cells themselves. Every cell enforces i + h <= the lockbox index, so no outcome window '
+                 'closes after the cut. The cache is fetched only to the cut.'),
+    }
+
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, 'results.json'), 'w') as f:
         json.dump(res, f, indent=2, default=float)
 
     # ── report ────────────────────────────────────────────────────────────────
     print(f"\nmove-leads-vix  seed {SEED}  B {B}  block {BLOCK}")
-    print(f"data {res['data']['rows']} rows {res['data']['first']} -> {res['data']['last']}, scored to {LOCKBOX}")
+    print(f"cache {res['data']['rows_in_cache']} rows; scored {res['data']['first']} -> {res['data']['last']} (lockbox {LOCKBOX})")
     co = res['contemporaneous']
     print(f"\nCONTEMPORANEOUS (description only): lag-0 Spearman all {co['spearman_lag0_all']:+.3f}"
           f"  half1 {co['spearman_lag0_half1']:+.3f}  half2 {co['spearman_lag0_half2']:+.3f}")
     pc = res['positive_control']
-    print(f"POSITIVE CONTROL planted 0.15 -> {pc['planted_lead_0.15']['stat']:+.3f} "
-          f"{pc['planted_lead_0.15']['ci']}  | known-zero shuffle -> {pc['known_zero_shuffled']['stat']:+.3f} "
-          f"{pc['known_zero_shuffled']['ci']}")
+    print("POSITIVE CONTROL (planted, measured over draws against the Spearman the construction implies):")
+    for q in pc['planted']:
+        print(f"  k={q['k']:.2f}  recovered {q['recovered_mean']:+.4f} (sd {q['recovered_sd']:.4f}, n={q['draws']})"
+              f"  expected Spearman {q['spearman_expected']:+.4f}  attenuation {q['attenuation_pct']:.1f}%")
+    kz = pc['known_zero_sweep']
+    print(f"KNOWN-ZERO shuffle over {kz['draws']} draws: mean {kz['mean']:+.4f} sd {kz['sd']:.4f}"
+          f" range [{kz['min']:+.4f}, {kz['max']:+.4f}]")
     print(f"\n{'cell':28} {'n':>5} {'stat':>8} {'95% CI':>20} {'mirror':>8} {'placebo':>8} {'noMar':>7} gates")
     for k in keys:
         c = primary[k]
@@ -424,9 +533,10 @@ def main():
               f"   | MOVE level-z BEYOND VIX level-z {v['move_levelz_beyond_vix_levelz']:+.3f}"
               f" [{v['ci'][0]:+.3f},{v['ci'][1]:+.3f}]"
               f"   (registered cell was {v['registered_cell_stat']:+.3f})")
-    print("\nNON-OVERLAPPING robustness (h>1):")
+    print("\nNON-OVERLAPPING robustness (h>1) — EVERY phase of the comb, not just phase 0:")
     for k, v in nonov.items():
-        print(f"  {k:28} n {v['n']:5d}  stat {v['stat']:+.3f}  CI [{v['ci'][0]:+.3f},{v['ci'][1]:+.3f}]")
+        print(f"  {k:28} n/phase {v['n_per_phase']:5d}  phases {v['phases']:2d}  "
+              f"mean {v['mean']:+.4f}  range [{v['min']:+.4f}, {v['max']:+.4f}]  (phase0 {v['phase0']:+.4f})")
     print(f"\nwrote {os.path.join(OUT, 'results.json')}")
 
 

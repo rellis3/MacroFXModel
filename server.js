@@ -24605,8 +24605,10 @@ async function _stockBondCorr() {
 }
 
 // MOVE index (ICE BofA Treasury option vol, Yahoo ^MOVE) -- the bond market's VIX.
-// Lesson 6: "MOVE led VIX" in March 2023; rate vol tends to move first when the
-// stress is a rates/duration story. Context only: level, its 1-year percentile, the
+// The course's "MOVE led VIX" (March 2023) is null here -- move-leads-vix, 0 of
+// 12 cells on 24 years of daily closes, 2026-12-18. MOVE and VIX move together,
+// lag-0 Spearman +0.241, and VIX->MOVE is if anything the stronger direction.
+// One episode is not the rule. Context only: level, its 1-year percentile, the
 // 5- and 20-session change, and a short history for a sparkline. Not a risk flag
 // (it does not vote on the CALM/CAUTION/RISK_OFF level), so adding it changes no
 // existing read. Cached with the risk-flags payload.
