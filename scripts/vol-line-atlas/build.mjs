@@ -40,7 +40,14 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SURF = path.join(ROOT, 'analysis', 'output', 'vol-term-structure-surface');
-const SRCS = [path.join(SURF, 'replay_levels'), path.join(SURF, 'replay_levels_slim')];
+// Full levels win by default. VLA_SRC=slim flips the order, which is how the slim writer was proved to give the
+// atlas identical numbers on a market that has both (GOLD, 2026-12-19).
+// The slim cache lives outside the OneDrive-synced repo (see u1_levels.py _slim_dir): same default, same override.
+const SLIM_DIR = process.env.VTS_SLIM_DIR
+  || (process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'MacroFXModel', 'replay_levels_slim')
+                               : path.join(SURF, 'replay_levels_slim'));
+const FULL_DIR = path.join(SURF, 'replay_levels');
+const SRCS = process.env.VLA_SRC === 'slim' ? [SLIM_DIR, FULL_DIR] : [FULL_DIR, SLIM_DIR];
 const OUT = path.join(ROOT, 'analysis', 'output', 'vol-line-atlas');
 // The 40 CFD markets of the vol term structure book (scripts/vol-term-structure/common.py INSTRUMENTS + REPL).
 const ALL = ['EURUSD', 'GBPUSD', 'GOLD', 'NQ', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'GBPJPY', 'SPX500', 'DE30',

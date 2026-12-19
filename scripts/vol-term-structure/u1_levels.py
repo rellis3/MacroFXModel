@@ -60,7 +60,19 @@ LSET = os.environ.get("VTS_U1_LINES", "qlike")
 # payload is ~11 MB a market (vol strip, p0, big, per-event vol and gap), which is fine for 4 markets in git and
 # is not for 40. Slim files go to replay_levels_slim/, which is git-ignored and rebuilt by re-running this.
 SLIM = os.environ.get("VTS_U1_SLIM") == "1"
-OUT = SURF / ("replay_levels_cog" if LSET == "cog" else "replay_levels_slim" if SLIM else "replay_levels")
+# The slim cache is rebuildable and ~8 MB a market, and this repo lives on OneDrive: left inside it, 36 markets would
+# sync ~300 MB of scratch to the cloud and keep the sync client busy. So it goes to LOCALAPPDATA by default (outside
+# OneDrive), overridable with VTS_SLIM_DIR, and falls back in-repo where there is no LOCALAPPDATA.
+def _slim_dir():
+    env = os.environ.get("VTS_SLIM_DIR")
+    if env:
+        return Path(env)
+    la = os.environ.get("LOCALAPPDATA")
+    return Path(la) / "MacroFXModel" / "replay_levels_slim" if la else SURF / "replay_levels_slim"
+
+
+OUT = SURF / "replay_levels_cog" if LSET == "cog" else _slim_dir() if SLIM else SURF / "replay_levels"
+
 TABLES = SURF / "tables"
 TAG = "_cog" if LSET == "cog" else ""
 K = 0.1
