@@ -24,11 +24,14 @@ def vwap_ohlc4(o, h, l, c, w=None) -> np.ndarray:
     return np.cumsum(p * w) / np.cumsum(w)
 
 
-def simulate(o, h, l, c, e, v, fill="honest", exit_rule="close", warmup=9):
+def simulate(o, h, l, c, e, v, fill="honest", exit_rule="close", warmup=9, reverse=False):
     """Returns (sides, entry_px, exit_px, entry_i, exit_i) as lists for one session."""
     n = len(c)
     diff = np.sign(e - v)
     diff[~np.isfinite(diff)] = 0.0   # a shifted anchor has no VWAP before its anchor bar
+    if reverse:
+        diff = -diff                 # the genuine mirror: re-run the rule on the opposite side,
+                                     # so a side-dependent exit follows the flipped side too
     pos, epx, ei = 0, 0.0, -1
     sides, px0, px1, i0, i1 = [], [], [], [], []
 
@@ -40,10 +43,20 @@ def simulate(o, h, l, c, e, v, fill="honest", exit_rule="close", warmup=9):
     for t in range(1, n):
         last = t == n - 1
         if pos != 0 and not last:
-            if exit_rule == "close":
+            if exit_rule == "cross":
+                hit, px = False, c[t]      # always-in: only the opposite cross or the close flattens
+            elif exit_rule == "close":
                 hit = (pos == 1 and c[t] < e[t]) or (pos == -1 and c[t] > e[t])
                 px = c[t] if fill == "optimistic" else o[t + 1]
+            elif exit_rule == "wick_honest":
+                # same trigger as "wick", but the fill is the NEXT bar's open, so nothing is
+                # priced off a level that was only knowable at this bar's close
+                hit = (pos == 1 and l[t] <= e[t]) or (pos == -1 and h[t] >= e[t])
+                px = o[t + 1]
             else:
+                # "wick": OPTIMISTIC BY CONSTRUCTION -- it fills at e[t], an EMA value knowable
+                # only at the close of bar t, and assumes the touch came before that close
+                # (in-bar lookahead, data-rules item 4). Descriptive upper bound only.
                 hit = (pos == 1 and l[t] <= e[t]) or (pos == -1 and h[t] >= e[t])
                 px = e[t]
             if hit:

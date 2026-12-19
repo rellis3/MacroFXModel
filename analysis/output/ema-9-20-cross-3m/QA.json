@@ -1,0 +1,72 @@
+{
+  "id": "ema-9-20-cross-3m",
+  "at": "2026-12-19T00:49:28.899Z",
+  "outcomes": [
+    {
+      "code": "MISALIGNED",
+      "detail": "scored data runs past the lockbox cut 2026-08-21 (meta.window.1)",
+      "numbers": {
+        "latest": "2026-12-09",
+        "lockbox": "2026-08-21"
+      },
+      "kind": "mechanical",
+      "blocks": [],
+      "exemption": "(LOCKBOX) — the only intraday cache in this cloud session covers 2026-07-26 →"
+    }
+  ],
+  "verdictWord": "underpowered",
+  "notes": [
+    "MISALIGNED is exempted by the prereg: (LOCKBOX) — the only intraday cache in this cloud session covers 2026-07-26 →"
+  ],
+  "inputs": {
+    "prereg": "forge/EMA_9_20_CROSS_3M_PREREG.md",
+    "preregRegistered": "2026-12-19",
+    "preregFirstCommit": {
+      "sha": "6988e15d",
+      "date": "2026-12-19T00:18:43+00:00",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/ema-9-20-cross-3m/results.json",
+    "resultsMd": "analysis/output/ema-9-20-cross-3m/RESULTS.md",
+    "resultsFirstCommit": {
+      "sha": "9f242f7f",
+      "date": "2026-12-19T00:26:19+00:00",
+      "shallowRoot": false
+    },
+    "ranAt": "2026-12-19T00:45:05Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "underpowered",
+    "verdictSource": "results.json verdict",
+    "seed": 20261219,
+    "B": 2000,
+    "blocks": 34,
+    "bar": 0,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 2.42,
+    "registeredMdeProse": "MDE ≈ 0.5 bp",
+    "controls": [
+      "control_sd_bp",
+      "3_above_C3_random_pair_p95",
+      "controls",
+      "C1_mirror_E1",
+      "C2_random_side_E1",
+      "C1_mirror_E2",
+      "C2_random_side_E2",
+      "C3_random_ema_pair_E1",
+      "C3_random_ema_pair_E2",
+      "C4_shuffled_bars_E1",
+      "C4_shuffled_bars_E2"
+    ],
+    "splits": [
+      "h1",
+      "h2"
+    ],
+    "latestScoredDate": {
+      "key": "meta.window.1",
+      "date": "2026-12-09"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}
