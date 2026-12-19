@@ -29,11 +29,17 @@ def sessions_from_bars(bars: pd.DataFrame) -> list:
 
 
 def run_rule(data: dict, fill="honest", exit_rule="close", vwap_mode="twap", ema_reset=True,
-             shuffle=None, anchor=0, perfect=False) -> pd.DataFrame:
-    """One pass of the rule over every instrument/session in `data`."""
+             shuffle=None, anchor=0, perfect=False, fast_ema=9, slow_ema=0, warmup=None) -> pd.DataFrame:
+    """One pass of the rule over every instrument/session in `data`.
+
+    `slow_ema=0` is the EMA9 x session-VWAP rule (ema9-vwap-cross-3m). A positive
+    `slow_ema` replaces the VWAP with a second EMA, i.e. the plain moving-average
+    crossover (ema-9-20-cross-3m): the fast EMA is still the exit reference for
+    `exit_rule="close"`, and `exit_rule="cross"` means always-in, reverse on the
+    opposite cross."""
     rows = []
     for name, sess in data.items():
-        carry = None
+        carry = carry_slow = None
         for s in sess:
             o, h, l, c = s["o"], s["h"], s["l"], s["c"]
             vol = s.get("v")
@@ -42,7 +48,9 @@ def run_rule(data: dict, fill="honest", exit_rule="close", vwap_mode="twap", ema
                 o, h, l, c = o[p], h[p], l[p], c[p]
                 if vol is not None:
                     vol = vol[p]
-            if vwap_mode == "twap":
+            if slow_ema:
+                w = None                      # no VWAP in an EMA x EMA cross
+            elif vwap_mode == "twap":
                 w = None
             elif vwap_mode == "range":
                 w = h - l
@@ -55,7 +63,13 @@ def run_rule(data: dict, fill="honest", exit_rule="close", vwap_mode="twap", ema
             if w is not None:
                 pos = w[w > 0]
                 w = np.where(w > 0, w, np.median(pos) if pos.size else 1.0)
-            if anchor:
+            if slow_ema:
+                if anchor:
+                    raise ValueError("anchor placebo is a VWAP control; use a random EMA pair instead")
+                v = K.ema9(c, alpha=2.0 / (slow_ema + 1)) if (ema_reset or carry_slow is None) else \
+                    K.ema9(np.concatenate(([carry_slow], c)), alpha=2.0 / (slow_ema + 1))[1:]
+                carry_slow = v[-1]
+            elif anchor:
                 v = np.full(len(c), np.nan)
                 p4 = (o + h + l + c) / 4.0
                 if w is None:
@@ -64,10 +78,16 @@ def run_rule(data: dict, fill="honest", exit_rule="close", vwap_mode="twap", ema
                     v[anchor:] = np.cumsum(p4[anchor:] * w[anchor:]) / np.cumsum(w[anchor:])
             else:
                 v = K.vwap_ohlc4(o, h, l, c, w)
-            e = K.ema9(c) if (ema_reset or carry is None) else K.ema9(np.concatenate(([carry], c)))[1:]
+            af = 2.0 / (fast_ema + 1)
+            e = K.ema9(c, alpha=af) if (ema_reset or carry is None) else \
+                K.ema9(np.concatenate(([carry], c)), alpha=af)[1:]
             carry = e[-1]
+            if warmup is not None:
+                warm = warmup                 # caller's choice: 1 when the EMAs are carried in warm
+            else:
+                warm = max(fast_ema, slow_ema, 9) if slow_ema else max(9, anchor + 9)
             sides, px0, px1, i0, i1 = K.simulate(o, h, l, c, e, v, fill=fill, exit_rule=exit_rule,
-                                                 warmup=max(9, anchor + 9))
+                                                 warmup=warm)
             if len(sides) == 0:
                 continue
             g = K.trade_bp(sides, px0, px1)

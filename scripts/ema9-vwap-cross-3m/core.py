@@ -40,7 +40,9 @@ def simulate(o, h, l, c, e, v, fill="honest", exit_rule="close", warmup=9):
     for t in range(1, n):
         last = t == n - 1
         if pos != 0 and not last:
-            if exit_rule == "close":
+            if exit_rule == "cross":
+                hit, px = False, c[t]      # always-in: only the opposite cross or the close flattens
+            elif exit_rule == "close":
                 hit = (pos == 1 and c[t] < e[t]) or (pos == -1 and c[t] > e[t])
                 px = c[t] if fill == "optimistic" else o[t + 1]
             else:

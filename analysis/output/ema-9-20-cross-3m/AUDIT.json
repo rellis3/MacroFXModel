@@ -1,0 +1,79 @@
+{
+ "1_clock_and_bars": {
+  "utc_hour_of_0930_open": [
+   13,
+   14
+  ],
+  "sessions": 95,
+  "all_130": true,
+  "high_ge_low": true,
+  "high_ge_body": true,
+  "scored_sessions": 94,
+  "first_session_dropped_per_instrument": true,
+  "note": "both UTC hours must appear (13 EDT / 14 EST); only the wick-exit variant reads a high or low"
+ },
+ "2_indicators": {
+  "ema9_matches_pandas": true,
+  "ema20_matches_pandas": true
+ },
+ "2_cross_count_vs_independent": {
+  "NQ": {
+   "independent_within_session_flips": 515,
+   "crosses_on_the_final_bar_not_tradeable": 4,
+   "tradeable_flips": 511,
+   "engine_E1_trades": 511,
+   "diff": 0
+  },
+  "SPX500": {
+   "independent_within_session_flips": 478,
+   "crosses_on_the_final_bar_not_tradeable": 7,
+   "tradeable_flips": 471,
+   "engine_E1_trades": 471,
+   "diff": 0
+  },
+  "DOW": {
+   "independent_within_session_flips": 525,
+   "crosses_on_the_final_bar_not_tradeable": 4,
+   "tradeable_flips": 521,
+   "engine_E1_trades": 521,
+   "diff": 0
+  },
+  "RUT": {
+   "independent_within_session_flips": 484,
+   "crosses_on_the_final_bar_not_tradeable": 2,
+   "tradeable_flips": 482,
+   "engine_E1_trades": 482,
+   "diff": 0
+  }
+ },
+ "3_lookahead": {
+  "honest_minus_optimistic_E1": 0.012,
+  "honest_minus_optimistic_E2": 0.017,
+  "note": "entries and exits fill at the open of the bar AFTER the signal bar; a rule living on intrabar information would move a lot between the two fills"
+ },
+ "4_dtypes_nan": {
+  "nan": 0,
+  "inf": 0,
+  "sides": [
+   -1.0,
+   1.0
+  ],
+  "exit_after_entry": true,
+  "cells": [
+   "E1",
+   "E2"
+  ],
+  "same_entry_bars_both_cells": true
+ },
+ "5_costs": {
+  "E1": 0.68,
+  "E2": 0.68,
+  "expected": 0.68
+ },
+ "6_controls": {
+  "mirror_gross_negated": true,
+  "random_side_is_minus_cost": true,
+  "perfect_foresight_positive": true
+ },
+ "clean": true
+}
