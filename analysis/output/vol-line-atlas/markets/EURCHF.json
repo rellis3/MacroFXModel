@@ -37,6 +37,20 @@
    "median": 84,
    "p75": 146
   },
+  "heat": {
+   "before_through": {
+    "n": 6699,
+    "median": 0.161,
+    "p75": 0.341,
+    "p90": 0.561
+   },
+   "before_rejected": {
+    "n": 5486,
+    "median": 0.175,
+    "p75": 0.383,
+    "p90": 0.599
+   }
+  },
   "first_hour": {
    "travelled_median": 0.292,
    "travelled_p90": 0.561,
@@ -84,6 +98,20 @@
     "median": 114,
     "p75": 171
    },
+   "heat": {
+    "before_through": {
+     "n": 2072,
+     "median": 0.161,
+     "p75": 0.322,
+     "p90": 0.497
+    },
+    "before_rejected": {
+     "n": 2015,
+     "median": 0.16,
+     "p75": 0.325,
+     "p90": 0.501
+    }
+   },
    "first_hour": {
     "travelled_median": 0.26,
     "travelled_p90": 0.483,
@@ -129,6 +157,20 @@
    "minutes_to_resolve": {
     "median": 82,
     "p75": 147
+   },
+   "heat": {
+    "before_through": {
+     "n": 966,
+     "median": 0.175,
+     "p75": 0.347,
+     "p90": 0.577
+    },
+    "before_rejected": {
+     "n": 682,
+     "median": 0.174,
+     "p75": 0.366,
+     "p90": 0.56
+    }
    },
    "first_hour": {
     "travelled_median": 0.295,
@@ -176,6 +218,20 @@
     "median": 73,
     "p75": 126
    },
+   "heat": {
+    "before_through": {
+     "n": 494,
+     "median": 0.198,
+     "p75": 0.399,
+     "p90": 0.68
+    },
+    "before_rejected": {
+     "n": 416,
+     "median": 0.163,
+     "p75": 0.381,
+     "p90": 0.687
+    }
+   },
    "first_hour": {
     "travelled_median": 0.316,
     "travelled_p90": 0.617,
@@ -221,6 +277,20 @@
    "minutes_to_resolve": {
     "median": 66,
     "p75": 116
+   },
+   "heat": {
+    "before_through": {
+     "n": 473,
+     "median": 0.115,
+     "p75": 0.239,
+     "p90": 0.444
+    },
+    "before_rejected": {
+     "n": 139,
+     "median": 0.14,
+     "p75": 0.406,
+     "p90": 0.604
+    }
    },
    "first_hour": {
     "travelled_median": 0.323,
@@ -268,6 +338,20 @@
     "median": 87,
     "p75": 143
    },
+   "heat": {
+    "before_through": {
+     "n": 866,
+     "median": 0.16,
+     "p75": 0.332,
+     "p90": 0.574
+    },
+    "before_rejected": {
+     "n": 513,
+     "median": 0.187,
+     "p75": 0.43,
+     "p90": 0.631
+    }
+   },
    "first_hour": {
     "travelled_median": 0.29,
     "travelled_p90": 0.546,
@@ -313,6 +397,20 @@
    "minutes_to_resolve": {
     "median": 47,
     "p75": 106
+   },
+   "heat": {
+    "before_through": {
+     "n": 149,
+     "median": 0.212,
+     "p75": 0.422,
+     "p90": 0.672
+    },
+    "before_rejected": {
+     "n": 201,
+     "median": 0.156,
+     "p75": 0.497,
+     "p90": 0.723
+    }
    },
    "first_hour": {
     "travelled_median": 0.36,
@@ -360,6 +458,20 @@
     "median": 69,
     "p75": 121
    },
+   "heat": {
+    "before_through": {
+     "n": 316,
+     "median": 0.173,
+     "p75": 0.42,
+     "p90": 0.575
+    },
+    "before_rejected": {
+     "n": 431,
+     "median": 0.198,
+     "p75": 0.413,
+     "p90": 0.616
+    }
+   },
    "first_hour": {
     "travelled_median": 0.309,
     "travelled_p90": 0.575,
@@ -405,6 +517,20 @@
    "minutes_to_resolve": {
     "median": 58,
     "p75": 103
+   },
+   "heat": {
+    "before_through": {
+     "n": 74,
+     "median": 0.172,
+     "p75": 0.509,
+     "p90": 0.712
+    },
+    "before_rejected": {
+     "n": 82,
+     "median": 0.221,
+     "p75": 0.418,
+     "p90": 0.588
+    }
    },
    "first_hour": {
     "travelled_median": 0.374,
@@ -452,6 +578,20 @@
     "median": 53,
     "p75": 125
    },
+   "heat": {
+    "before_through": {
+     "n": 589,
+     "median": 0.106,
+     "p75": 0.254,
+     "p90": 0.455
+    },
+    "before_rejected": {
+     "n": 145,
+     "median": 0.194,
+     "p75": 0.412,
+     "p90": 0.655
+    }
+   },
    "first_hour": {
     "travelled_median": 0.324,
     "travelled_p90": 0.612,
@@ -497,6 +637,20 @@
    "minutes_to_resolve": {
     "median": 58,
     "p75": 117
+   },
+   "heat": {
+    "before_through": {
+     "n": 219,
+     "median": 0.214,
+     "p75": 0.366,
+     "p90": 0.635
+    },
+    "before_rejected": {
+     "n": 286,
+     "median": 0.244,
+     "p75": 0.47,
+     "p90": 0.719
+    }
    },
    "first_hour": {
     "travelled_median": 0.36,
@@ -544,6 +698,20 @@
     "median": 44,
     "p75": 96
    },
+   "heat": {
+    "before_through": {
+     "n": 232,
+     "median": 0.237,
+     "p75": 0.488,
+     "p90": 0.746
+    },
+    "before_rejected": {
+     "n": 295,
+     "median": 0.219,
+     "p75": 0.48,
+     "p90": 0.737
+    }
+   },
    "first_hour": {
     "travelled_median": 0.389,
     "travelled_p90": 0.749,
@@ -590,6 +758,20 @@
     "median": 40,
     "p75": 79
    },
+   "heat": {
+    "before_through": {
+     "n": 97,
+     "median": 0.14,
+     "p75": 0.394,
+     "p90": 0.645
+    },
+    "before_rejected": {
+     "n": 124,
+     "median": 0.219,
+     "p75": 0.476,
+     "p90": 0.608
+    }
+   },
    "first_hour": {
     "travelled_median": 0.427,
     "travelled_p90": 0.91,
@@ -635,6 +817,20 @@
    "minutes_to_resolve": {
     "median": 59,
     "p75": 111
+   },
+   "heat": {
+    "before_through": {
+     "n": 152,
+     "median": 0.256,
+     "p75": 0.562,
+     "p90": 0.814
+    },
+    "before_rejected": {
+     "n": 157,
+     "median": 0.22,
+     "p75": 0.454,
+     "p90": 0.719
+    }
    },
    "first_hour": {
     "travelled_median": 0.359,
@@ -684,6 +880,20 @@
     "median": 115,
     "p75": 172
    },
+   "heat": {
+    "before_through": {
+     "n": 514,
+     "median": 0.152,
+     "p75": 0.311,
+     "p90": 0.55
+    },
+    "before_rejected": {
+     "n": 408,
+     "median": 0.171,
+     "p75": 0.34,
+     "p90": 0.614
+    }
+   },
    "first_hour": {
     "travelled_median": 0.274,
     "travelled_p90": 0.481,
@@ -729,6 +939,20 @@
    "minutes_to_resolve": {
     "median": 120,
     "p75": 177
+   },
+   "heat": {
+    "before_through": {
+     "n": 492,
+     "median": 0.226,
+     "p75": 0.431,
+     "p90": 0.603
+    },
+    "before_rejected": {
+     "n": 377,
+     "median": 0.203,
+     "p75": 0.384,
+     "p90": 0.54
+    }
    },
    "first_hour": {
     "travelled_median": 0.267,
@@ -776,6 +1000,20 @@
     "median": 102,
     "p75": 158
    },
+   "heat": {
+    "before_through": {
+     "n": 533,
+     "median": 0.215,
+     "p75": 0.393,
+     "p90": 0.561
+    },
+    "before_rejected": {
+     "n": 422,
+     "median": 0.212,
+     "p75": 0.416,
+     "p90": 0.65
+    }
+   },
    "first_hour": {
     "travelled_median": 0.297,
     "travelled_p90": 0.541,
@@ -821,6 +1059,20 @@
    "minutes_to_resolve": {
     "median": 75,
     "p75": 125
+   },
+   "heat": {
+    "before_through": {
+     "n": 884,
+     "median": 0.194,
+     "p75": 0.432,
+     "p90": 0.701
+    },
+    "before_rejected": {
+     "n": 698,
+     "median": 0.178,
+     "p75": 0.39,
+     "p90": 0.583
+    }
    },
    "first_hour": {
     "travelled_median": 0.35,
@@ -868,6 +1120,20 @@
     "median": 65,
     "p75": 108
    },
+   "heat": {
+    "before_through": {
+     "n": 730,
+     "median": 0.17,
+     "p75": 0.332,
+     "p90": 0.52
+    },
+    "before_rejected": {
+     "n": 596,
+     "median": 0.21,
+     "p75": 0.457,
+     "p90": 0.723
+    }
+   },
    "first_hour": {
     "travelled_median": 0.365,
     "travelled_p90": 0.648,
@@ -913,6 +1179,20 @@
    "minutes_to_resolve": {
     "median": 50,
     "p75": 105
+   },
+   "heat": {
+    "before_through": {
+     "n": 737,
+     "median": 0.122,
+     "p75": 0.284,
+     "p90": 0.443
+    },
+    "before_rejected": {
+     "n": 602,
+     "median": 0.147,
+     "p75": 0.343,
+     "p90": 0.524
+    }
    },
    "first_hour": {
     "travelled_median": 0.333,
@@ -960,6 +1240,20 @@
     "median": 93,
     "p75": 155
    },
+   "heat": {
+    "before_through": {
+     "n": 280,
+     "median": 0.118,
+     "p75": 0.3,
+     "p90": 0.549
+    },
+    "before_rejected": {
+     "n": 219,
+     "median": 0.155,
+     "p75": 0.379,
+     "p90": 0.554
+    }
+   },
    "first_hour": {
     "travelled_median": 0.243,
     "travelled_p90": 0.418,
@@ -1005,6 +1299,20 @@
    "minutes_to_resolve": {
     "median": 97,
     "p75": 161
+   },
+   "heat": {
+    "before_through": {
+     "n": 136,
+     "median": 0.103,
+     "p75": 0.256,
+     "p90": 0.494
+    },
+    "before_rejected": {
+     "n": 123,
+     "median": 0.186,
+     "p75": 0.376,
+     "p90": 0.564
+    }
    },
    "first_hour": {
     "travelled_median": 0.201,
@@ -1052,6 +1360,20 @@
     "median": 94,
     "p75": 130
    },
+   "heat": {
+    "before_through": {
+     "n": 103,
+     "median": 0.095,
+     "p75": 0.242,
+     "p90": 0.575
+    },
+    "before_rejected": {
+     "n": 68,
+     "median": 0.115,
+     "p75": 0.29,
+     "p90": 0.505
+    }
+   },
    "first_hour": {
     "travelled_median": 0.172,
     "travelled_p90": 0.392,
@@ -1097,6 +1419,20 @@
    "minutes_to_resolve": {
     "median": 58,
     "p75": 103
+   },
+   "heat": {
+    "before_through": {
+     "n": 78,
+     "median": 0.121,
+     "p75": 0.386,
+     "p90": 0.579
+    },
+    "before_rejected": {
+     "n": 64,
+     "median": 0.094,
+     "p75": 0.276,
+     "p90": 0.386
+    }
    },
    "first_hour": {
     "travelled_median": 0.188,
@@ -1144,6 +1480,20 @@
     "median": 95,
     "p75": 95
    },
+   "heat": {
+    "before_through": {
+     "n": 1,
+     "median": 0.114,
+     "p75": 0.114,
+     "p90": 0.114
+    },
+    "before_rejected": {
+     "n": 1,
+     "median": 0.195,
+     "p75": 0.195,
+     "p90": 0.195
+    }
+   },
    "first_hour": {
     "travelled_median": 0.214,
     "travelled_p90": 0.416,
@@ -1189,6 +1539,20 @@
    "minutes_to_resolve": {
     "median": 25,
     "p75": 97
+   },
+   "heat": {
+    "before_through": {
+     "n": 37,
+     "median": 0.168,
+     "p75": 0.311,
+     "p90": 0.396
+    },
+    "before_rejected": {
+     "n": 8,
+     "median": 0.082,
+     "p75": 0.211,
+     "p90": 0.379
+    }
    },
    "first_hour": {
     "travelled_median": 0.132,
@@ -1236,6 +1600,20 @@
     "median": 165,
     "p75": 194
    },
+   "heat": {
+    "before_through": {
+     "n": 70,
+     "median": 0.177,
+     "p75": 0.328,
+     "p90": 0.554
+    },
+    "before_rejected": {
+     "n": 84,
+     "median": 0.205,
+     "p75": 0.407,
+     "p90": 0.702
+    }
+   },
    "first_hour": {
     "travelled_median": 0.138,
     "travelled_p90": 0.373,
@@ -1281,6 +1659,20 @@
    "minutes_to_resolve": {
     "median": 85,
     "p75": 146
+   },
+   "heat": {
+    "before_through": {
+     "n": 502,
+     "median": 0.167,
+     "p75": 0.329,
+     "p90": 0.587
+    },
+    "before_rejected": {
+     "n": 444,
+     "median": 0.174,
+     "p75": 0.362,
+     "p90": 0.582
+    }
    },
    "first_hour": {
     "travelled_median": 0.327,
@@ -1328,6 +1720,20 @@
     "median": 72,
     "p75": 138
    },
+   "heat": {
+    "before_through": {
+     "n": 780,
+     "median": 0.13,
+     "p75": 0.311,
+     "p90": 0.522
+    },
+    "before_rejected": {
+     "n": 641,
+     "median": 0.133,
+     "p75": 0.357,
+     "p90": 0.601
+    }
+   },
    "first_hour": {
     "travelled_median": 0.343,
     "travelled_p90": 0.666,
@@ -1373,6 +1779,20 @@
    "minutes_to_resolve": {
     "median": 85,
     "p75": 165
+   },
+   "heat": {
+    "before_through": {
+     "n": 607,
+     "median": 0.146,
+     "p75": 0.301,
+     "p90": 0.536
+    },
+    "before_rejected": {
+     "n": 514,
+     "median": 0.179,
+     "p75": 0.414,
+     "p90": 0.676
+    }
    },
    "first_hour": {
     "travelled_median": 0.314,
@@ -1420,6 +1840,20 @@
     "median": 126,
     "p75": 166
    },
+   "heat": {
+    "before_through": {
+     "n": 138,
+     "median": 0.221,
+     "p75": 0.388,
+     "p90": 0.673
+    },
+    "before_rejected": {
+     "n": 134,
+     "median": 0.199,
+     "p75": 0.35,
+     "p90": 0.588
+    }
+   },
    "first_hour": {
     "travelled_median": 0.211,
     "travelled_p90": 0.447,
@@ -1466,6 +1900,20 @@
     "median": 191,
     "p75": 215
    },
+   "heat": {
+    "before_through": {
+     "n": 47,
+     "median": 0.155,
+     "p75": 0.281,
+     "p90": 0.345
+    },
+    "before_rejected": {
+     "n": 58,
+     "median": 0.147,
+     "p75": 0.293,
+     "p90": 0.383
+    }
+   },
    "first_hour": {
     "travelled_median": 0.111,
     "travelled_p90": 0.243,
@@ -1511,6 +1959,20 @@
    "minutes_to_resolve": {
     "median": 115,
     "p75": 217
+   },
+   "heat": {
+    "before_through": {
+     "n": 30,
+     "median": 0.113,
+     "p75": 0.181,
+     "p90": 0.249
+    },
+    "before_rejected": {
+     "n": 25,
+     "median": 0.151,
+     "p75": 0.58,
+     "p90": 0.806
+    }
    },
    "first_hour": {
     "travelled_median": 0.121,
@@ -1560,6 +2022,20 @@
     "median": 77,
     "p75": 143
    },
+   "heat": {
+    "before_through": {
+     "n": 1781,
+     "median": 0.15,
+     "p75": 0.337,
+     "p90": 0.565
+    },
+    "before_rejected": {
+     "n": 1373,
+     "median": 0.169,
+     "p75": 0.379,
+     "p90": 0.601
+    }
+   },
    "first_hour": {
     "travelled_median": 0.296,
     "travelled_p90": 0.579,
@@ -1605,6 +2081,20 @@
    "minutes_to_resolve": {
     "median": 85,
     "p75": 150
+   },
+   "heat": {
+    "before_through": {
+     "n": 1384,
+     "median": 0.165,
+     "p75": 0.346,
+     "p90": 0.573
+    },
+    "before_rejected": {
+     "n": 1134,
+     "median": 0.189,
+     "p75": 0.406,
+     "p90": 0.616
+    }
    },
    "first_hour": {
     "travelled_median": 0.291,
@@ -1652,6 +2142,20 @@
     "median": 88,
     "p75": 150
    },
+   "heat": {
+    "before_through": {
+     "n": 1072,
+     "median": 0.165,
+     "p75": 0.339,
+     "p90": 0.553
+    },
+    "before_rejected": {
+     "n": 866,
+     "median": 0.191,
+     "p75": 0.391,
+     "p90": 0.609
+    }
+   },
    "first_hour": {
     "travelled_median": 0.292,
     "travelled_p90": 0.544,
@@ -1697,6 +2201,20 @@
    "minutes_to_resolve": {
     "median": 85,
     "p75": 145
+   },
+   "heat": {
+    "before_through": {
+     "n": 2462,
+     "median": 0.165,
+     "p75": 0.343,
+     "p90": 0.553
+    },
+    "before_rejected": {
+     "n": 2113,
+     "median": 0.167,
+     "p75": 0.372,
+     "p90": 0.576
+    }
    },
    "first_hour": {
     "travelled_median": 0.292,
@@ -1746,6 +2264,20 @@
     "median": 132,
     "p75": 179
    },
+   "heat": {
+    "before_through": {
+     "n": 93,
+     "median": 0.112,
+     "p75": 0.272,
+     "p90": 0.51
+    },
+    "before_rejected": {
+     "n": 57,
+     "median": 0.142,
+     "p75": 0.355,
+     "p90": 0.55
+    }
+   },
    "first_hour": {
     "travelled_median": 0.145,
     "travelled_p90": 0.271,
@@ -1791,6 +2323,20 @@
    "minutes_to_resolve": {
     "median": 102,
     "p75": 167
+   },
+   "heat": {
+    "before_through": {
+     "n": 1011,
+     "median": 0.128,
+     "p75": 0.263,
+     "p90": 0.418
+    },
+    "before_rejected": {
+     "n": 829,
+     "median": 0.139,
+     "p75": 0.306,
+     "p90": 0.496
+    }
    },
    "first_hour": {
     "travelled_median": 0.268,
@@ -1838,6 +2384,20 @@
     "median": 101,
     "p75": 162
    },
+   "heat": {
+    "before_through": {
+     "n": 1755,
+     "median": 0.164,
+     "p75": 0.346,
+     "p90": 0.536
+    },
+    "before_rejected": {
+     "n": 1357,
+     "median": 0.162,
+     "p75": 0.346,
+     "p90": 0.57
+    }
+   },
    "first_hour": {
     "travelled_median": 0.294,
     "travelled_p90": 0.522,
@@ -1884,6 +2444,20 @@
     "median": 69,
     "p75": 125
    },
+   "heat": {
+    "before_through": {
+     "n": 3451,
+     "median": 0.181,
+     "p75": 0.379,
+     "p90": 0.639
+    },
+    "before_rejected": {
+     "n": 2926,
+     "median": 0.203,
+     "p75": 0.425,
+     "p90": 0.657
+    }
+   },
    "first_hour": {
     "travelled_median": 0.363,
     "travelled_p90": 0.681,
@@ -1929,6 +2503,20 @@
    "minutes_to_resolve": {
     "median": 100,
     "p75": 167
+   },
+   "heat": {
+    "before_through": {
+     "n": 389,
+     "median": 0.108,
+     "p75": 0.229,
+     "p90": 0.438
+    },
+    "before_rejected": {
+     "n": 317,
+     "median": 0.146,
+     "p75": 0.302,
+     "p90": 0.474
+    }
    },
    "first_hour": {
     "travelled_median": 0.213,
@@ -1978,6 +2566,20 @@
     "median": 115,
     "p75": 167
    },
+   "heat": {
+    "before_through": {
+     "n": 121,
+     "median": 0.127,
+     "p75": 0.302,
+     "p90": 0.51
+    },
+    "before_rejected": {
+     "n": 86,
+     "median": 0.157,
+     "p75": 0.383,
+     "p90": 0.515
+    }
+   },
    "first_hour": {
     "travelled_median": 0.151,
     "travelled_p90": 0.3,
@@ -2023,6 +2625,20 @@
    "minutes_to_resolve": {
     "median": 105,
     "p75": 166
+   },
+   "heat": {
+    "before_through": {
+     "n": 1475,
+     "median": 0.152,
+     "p75": 0.309,
+     "p90": 0.482
+    },
+    "before_rejected": {
+     "n": 1271,
+     "median": 0.146,
+     "p75": 0.315,
+     "p90": 0.486
+    }
    },
    "first_hour": {
     "travelled_median": 0.279,
@@ -2070,6 +2686,20 @@
     "median": 83,
     "p75": 144
    },
+   "heat": {
+    "before_through": {
+     "n": 2875,
+     "median": 0.176,
+     "p75": 0.365,
+     "p90": 0.585
+    },
+    "before_rejected": {
+     "n": 2298,
+     "median": 0.196,
+     "p75": 0.405,
+     "p90": 0.625
+    }
+   },
    "first_hour": {
     "travelled_median": 0.324,
     "travelled_p90": 0.587,
@@ -2116,6 +2746,20 @@
     "median": 60,
     "p75": 112
    },
+   "heat": {
+    "before_through": {
+     "n": 1665,
+     "median": 0.17,
+     "p75": 0.38,
+     "p90": 0.639
+    },
+    "before_rejected": {
+     "n": 1334,
+     "median": 0.193,
+     "p75": 0.444,
+     "p90": 0.7
+    }
+   },
    "first_hour": {
     "travelled_median": 0.385,
     "travelled_p90": 0.73,
@@ -2161,6 +2805,20 @@
    "minutes_to_resolve": {
     "median": 103,
     "p75": 170
+   },
+   "heat": {
+    "before_through": {
+     "n": 563,
+     "median": 0.106,
+     "p75": 0.228,
+     "p90": 0.411
+    },
+    "before_rejected": {
+     "n": 497,
+     "median": 0.141,
+     "p75": 0.292,
+     "p90": 0.501
+    }
    },
    "first_hour": {
     "travelled_median": 0.229,
@@ -2210,6 +2868,20 @@
     "median": 102,
     "p75": 163
    },
+   "heat": {
+    "before_through": {
+     "n": 843,
+     "median": 0.148,
+     "p75": 0.316,
+     "p90": 0.532
+    },
+    "before_rejected": {
+     "n": 724,
+     "median": 0.174,
+     "p75": 0.349,
+     "p90": 0.526
+    }
+   },
    "first_hour": {
     "travelled_median": 0.264,
     "travelled_p90": 0.49,
@@ -2255,6 +2927,20 @@
    "minutes_to_resolve": {
     "median": 84,
     "p75": 147
+   },
+   "heat": {
+    "before_through": {
+     "n": 1121,
+     "median": 0.169,
+     "p75": 0.353,
+     "p90": 0.568
+    },
+    "before_rejected": {
+     "n": 935,
+     "median": 0.178,
+     "p75": 0.386,
+     "p90": 0.604
+    }
    },
    "first_hour": {
     "travelled_median": 0.293,
@@ -2302,6 +2988,20 @@
     "median": 107,
     "p75": 168
    },
+   "heat": {
+    "before_through": {
+     "n": 918,
+     "median": 0.157,
+     "p75": 0.306,
+     "p90": 0.501
+    },
+    "before_rejected": {
+     "n": 712,
+     "median": 0.16,
+     "p75": 0.314,
+     "p90": 0.524
+    }
+   },
    "first_hour": {
     "travelled_median": 0.256,
     "travelled_p90": 0.461,
@@ -2347,6 +3047,20 @@
    "minutes_to_resolve": {
     "median": 94,
     "p75": 150
+   },
+   "heat": {
+    "before_through": {
+     "n": 882,
+     "median": 0.148,
+     "p75": 0.328,
+     "p90": 0.535
+    },
+    "before_rejected": {
+     "n": 615,
+     "median": 0.159,
+     "p75": 0.357,
+     "p90": 0.548
+    }
    },
    "first_hour": {
     "travelled_median": 0.28,
@@ -2394,6 +3108,20 @@
     "median": 69,
     "p75": 129
    },
+   "heat": {
+    "before_through": {
+     "n": 2935,
+     "median": 0.169,
+     "p75": 0.363,
+     "p90": 0.584
+    },
+    "before_rejected": {
+     "n": 2500,
+     "median": 0.186,
+     "p75": 0.412,
+     "p90": 0.629
+    }
+   },
    "first_hour": {
     "travelled_median": 0.331,
     "travelled_p90": 0.653,
@@ -2440,6 +3168,20 @@
   "minutes_to_resolve": {
    "median": 132,
    "p75": 208
+  },
+  "heat": {
+   "before_through": {
+    "n": 34,
+    "median": 0.136,
+    "p75": 0.386,
+    "p90": 0.692
+   },
+   "before_rejected": {
+    "n": 20,
+    "median": 0.142,
+    "p75": 0.411,
+    "p90": 0.557
+   }
   },
   "first_hour": {
    "travelled_median": 0.13,

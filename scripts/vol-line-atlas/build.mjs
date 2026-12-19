@@ -32,8 +32,28 @@
  * NOT A TRADE. There is no entry, no stop and no cost here. "went on 0.4 day-ranges" says where price got to, not
  * that it was catchable. The payoff question is answered separately and negatively (scripts/vol-line-payoff).
  *
- * OUTPUT. atlas.json (headline per market + the across-market tables; small enough for a page to load) and
- * markets/<MKT>.json (the full per-market block, loaded on demand).
+ * THE ODDS AGAINST THE CLOCK AND THE LINE (added 2026-12-19, owner: "what % from the analysis is the best decision of
+ * what actually happened and what time ... a 6% breakout and 5% reversal at 8am reverses but the same % at 3pm breaks
+ * out"). A second set of tables scores the engine's three odds against the engine's OWN stored outcome label (`out`,
+ * made from 1-minute data - the label the odds were trained to predict, so said-vs-happened is like for like and does
+ * not depend on this file's 5-minute re-race):
+ *   line, hour                       said vs happened for through / rejected / neither
+ *   line_full                        the same on touches that had their whole 4-hour window (a control: a cut-short
+ *                                    window pushes an outcome toward "neither")
+ *   line_h1 / line_h2                the same before and from SPLIT, so a gap that only lives in one half shows
+ *   hour x through-odds band, hour x rejected-odds band, hour x the call (through odds minus rejected odds)
+ *   line x the same three, and line x hour
+ * The odds are walk-forward (c4_replay.oos: each 6-month block fitted on the 3 years before it), so every gap in these
+ * tables is an out-of-sample miss of the engine as it runs, not a fit. A CORRECTION built from them would be fitted on
+ * this same window and is untested. Descriptive: nothing here is a trade.
+ *
+ * HEAT. For a touch that resolved, how far price first went the WRONG way: before a through, the share of the distance
+ * to the rejected target it gave back; before a rejection, the share of the distance to the through target it ran.
+ * Bars strictly before the resolving bar, on the 5-minute re-race.
+ *
+ * OUTPUT. atlas.json (headline per market + the across-market tables; small enough for a page to load),
+ * markets/<MKT>.json (the full per-market block, loaded on demand), calibration.json (the odds tables pooled over
+ * every market, with per-market sign counts) and cal/<MKT>.json (the same tables for one market).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -81,6 +101,7 @@ function what(d, e) {
   const thr = e.thr * 1000, rej = e.rej * 1000, lv = e.lv * 1000;
   let hi = -Infinity, lo = Infinity, at1h = null, atEnd = null, hitT = null, hitR = null, seen = 0;
   let hi1 = -Infinity, lo1 = Infinity;                   // the first hour only: the big-move engine's own window
+  let adv = 0, fav = 0, snapT = null, snapR = null;      // the furthest price had gone each way BEFORE the resolving bar
   for (let i = b0; i <= bEnd; i++) {
     const H = d.h[i], L = d.l[i], Cl = d.c[i];
     if (H == null || L == null) continue;                // a missing bar carries no information
@@ -88,8 +109,10 @@ function what(d, e) {
     if (H > hi) hi = H;
     if (L < lo) lo = L;
     if (i <= b1h) { if (H > hi1) hi1 = H; if (L < lo1) lo1 = L; }
-    if (hitT == null && (up > 0 ? H >= thr : L <= thr)) hitT = i;
-    if (hitR == null && (up > 0 ? L <= rej : H >= rej)) hitR = i;
+    if (hitT == null && (up > 0 ? H >= thr : L <= thr)) { hitT = i; snapT = adv; }
+    if (hitR == null && (up > 0 ? L <= rej : H >= rej)) { hitR = i; snapR = fav; }
+    adv = Math.max(adv, up > 0 ? lv - L : H - lv);       // toward the rejected target
+    fav = Math.max(fav, up > 0 ? H - lv : lv - L);       // toward the through target
     if (Cl != null) { atEnd = Cl; if (i <= b1h) at1h = Cl; }
   }
   if (!seen || atEnd == null) return null;
@@ -98,13 +121,16 @@ function what(d, e) {
   const first = hitT != null && hitR != null ? (hitT <= hitR ? 'through' : 'rejected') : hitT != null ? 'through' : hitR != null ? 'rejected' : 'neither';
   const mins = first === 'neither' ? null : (Math.min(hitT ?? 1e9, hitR ?? 1e9) * BAR - e.t);
   const span1h = Number.isFinite(hi1) && Number.isFinite(lo1) ? (hi1 - lo1) / 1000 : null;
+  const dT = Math.abs(thr - lv), dR = Math.abs(lv - rej);
+  const heat = first === 'through' ? (dR > 0 ? Math.min(1, snapT / dR) : null)
+             : first === 'rejected' ? (dT > 0 ? Math.min(1, snapR / dT) : null) : null;
   return {
     wentOn: wentOn / 1000, turned: turned / 1000,        // back to % of the open
     on1h: Number.isFinite(hi1) ? (up > 0 ? hi1 - lv : lv - lo1) / 1000 : null,
     span1h,                                              // high-to-low travelled in the hour, direction aside
     net1h: at1h == null ? null : up * (at1h - lv) / 1000,
     net4h: up * (atEnd - lv) / 1000,
-    out: first, mins,
+    out: first, mins, heat,
     // the session's data stops at 22:00, so a late touch never gets its full 4 hours. Those rows are biased toward
     // "neither" and their resolution times are biased short, because only the quick ones are seen.
     truncated: Math.floor((e.t + WIN) / BAR) > d.c.length - 1,
@@ -112,7 +138,7 @@ function what(d, e) {
 }
 
 const cell = () => ({ n: 0, cut: 0, said: [0, 0, 0], out: { through: 0, rejected: 0, neither: 0 }, on: [], back: [], net: [], mins: [],
-  bsaid: 0, bn: 0, bhit: 0, bon: 0, span1h: [], on1h: [] });
+  bsaid: 0, bn: 0, bhit: 0, bon: 0, span1h: [], on1h: [], heatT: [], heatR: [] });
 function add(c, e, w, scale) {
   c.n++;
   if (w.truncated) c.cut++;
@@ -120,6 +146,7 @@ function add(c, e, w, scale) {
   c.out[w.out]++;
   c.on.push(w.wentOn / scale); c.back.push(w.turned / scale); c.net.push(w.net4h / scale);
   if (w.mins != null) c.mins.push(w.mins);
+  if (w.heat != null) (w.out === 'through' ? c.heatT : c.heatR).push(w.heat);
   if (w.span1h != null) c.span1h.push(w.span1h / scale);
   if (w.on1h != null) c.on1h.push(w.on1h / scale);
   // the big-move-next-hour engine: what it said, and whether the hour actually expanded (bigout, the stored label)
@@ -138,6 +165,9 @@ function fin(c) {
     turned_back: { p25: r3(q(c.back, .25)), median: r3(q(c.back, .5)), p75: r3(q(c.back, .75)), p90: r3(q(c.back, .9)) },
     net_4h: { p25: r3(q(c.net, .25)), median: r3(q(c.net, .5)), p75: r3(q(c.net, .75)) },
     minutes_to_resolve: c.mins.length ? { median: q(c.mins, .5), p75: q(c.mins, .75) } : null,
+    // share of the distance to the OTHER target that price covered before it resolved (0 = never looked back)
+    heat: { before_through: c.heatT.length ? { n: c.heatT.length, median: r3(q(c.heatT, .5)), p75: r3(q(c.heatT, .75)), p90: r3(q(c.heatT, .9)) } : null,
+            before_rejected: c.heatR.length ? { n: c.heatR.length, median: r3(q(c.heatR, .5)), p75: r3(q(c.heatR, .75)), p90: r3(q(c.heatR, .9)) } : null },
     first_hour: { travelled_median: r3(q(c.span1h, .5)), travelled_p90: r3(q(c.span1h, .9)), went_on_median: r3(q(c.on1h, .5)) },
     // the size engine, which is the validated one: its average reading against the share of hours that did expand
     big_move: c.bn ? { n: c.bn, said_pct: Math.round(1000 * c.bsaid / c.bn) / 10,
@@ -148,6 +178,35 @@ function fin(c) {
 const NEITHER_BANDS = [[0, 40], [40, 55], [55, 70], [70, 85], [85, 101]];
 const LEAN_BANDS = [[0, 10], [10, 20], [20, 30], [30, 45], [45, 101]];
 const BIG_BANDS = [[0, 15], [15, 25], [25, 35], [35, 50], [50, 101]];
+
+// ---- the odds against the engine's own stored outcome, cut by line, by clock and by the size of the reading ----
+const ODDS_BANDS = [[0, 10], [10, 20], [20, 30], [30, 40], [40, 101]];
+const bandKey = v => { const b = ODDS_BANDS.find(([a, z]) => v >= a && v < z); return b ? b.join('-') : null; };
+// the call: through odds minus rejected odds, in points. "level" = the two within 3 points of each other.
+const CALL_KEYS = ['rej>10', 'rej3-10', 'level', 'thr3-10', 'thr>10'];
+const callKey = m => m <= -10 ? CALL_KEYS[0] : m <= -3 ? CALL_KEYS[1] : m < 3 ? CALL_KEYS[2] : m < 10 ? CALL_KEYS[3] : CALL_KEYS[4];
+const SPLIT = '2023-11-01';      // about the middle of 2020-10 .. 2026-12
+const MIN_GRID = 60;             // a per-market grid cell below this is not carried into an across-market count
+const OUTK = { through: 0, rejected: 1, neither: 2 };
+const GRIDS = ['line', 'line_full', 'line_h1', 'line_h2', 'hour', 'hour_through', 'hour_rejected', 'hour_call',
+  'line_through', 'line_rejected', 'line_call', 'line_hour'];
+const gcell = () => ({ n: 0, s: [0, 0, 0], o: [0, 0, 0] });
+const r2 = v => Math.round(v * 100) / 100;
+const gfin = c => ({ n: c.n, said: c.s.map(v => r2(100 * v / c.n)), happened: c.o.map(v => r2(100 * v / c.n)) });
+function gridAdd(G, d, date, e) {
+  const k = OUTK[e.out];
+  if (k == null) return;
+  const hh = String(Math.floor(e.t / 60)).padStart(2, '0');
+  const cut = Math.floor((e.t + WIN) / BAR) > d.c.length - 1;
+  const tb = bandKey(e.p[0] / 10), rb = bandKey(e.p[1] / 10), ck = callKey((e.p[0] - e.p[1]) / 10);
+  const put = (g, key) => { const c = (G[g][key] ??= gcell()); c.n++; for (let i = 0; i < 3; i++) c.s[i] += e.p[i] / 1000; c.o[k]++; };
+  put('line', e.line); if (!cut) put('line_full', e.line); put(date < SPLIT ? 'line_h1' : 'line_h2', e.line);
+  put('hour', hh); put('line_hour', e.line + '|' + hh);
+  if (tb) { put('hour_through', hh + '|' + tb); put('line_through', e.line + '|' + tb); }
+  if (rb) { put('hour_rejected', hh + '|' + rb); put('line_rejected', e.line + '|' + rb); }
+  put('hour_call', hh + '|' + ck); put('line_call', e.line + '|' + ck);
+}
+const RAW = {};                  // market -> its raw grids, for the pooled tables
 
 /** every <MK>_<YEAR>.json across both source directories, newest source winning on a clash */
 function files(MK) {
@@ -163,16 +222,18 @@ function market(MK) {
   const fs_ = files(MK);
   if (!fs_.length) return null;
   const B = { line: {}, hour: {}, touch: {}, neither: {}, lean: {}, big: {}, both_low: cell(), all: cell() };
+  const G = Object.fromEntries(GRIDS.map(g => [g, {}]));
   let evN = 0, used = 0, days = 0;
   for (const f of fs_) {
     const J = JSON.parse(fs.readFileSync(f, 'utf8'));
-    for (const d of Object.values(J.days)) {
+    for (const [date, d] of Object.entries(J.days)) {
       const scale = d.lines?.hl_p50;                     // the day's own expected range, as the unit
       if (!(scale > 0)) continue;
       days++;
       for (const e of (d.ev || [])) {
         if (e.kind !== 'level' || !Array.isArray(e.p)) continue;
         evN++;
+        gridAdd(G, d, date, e);
         const w = what(d, e);
         if (!w) continue;
         used++;
@@ -194,6 +255,7 @@ function market(MK) {
     }
   }
   if (!B.all.n) return null;
+  RAW[MK] = G;
   const pack = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fin(v)]).filter(([, v]) => v));
   return { market: MK, days, events: evN, measured: used, all: fin(B.all),
     by_line: pack(B.line), by_hour: pack(B.hour),
@@ -221,6 +283,10 @@ function across(blocks, slice, keys) {
       big_said_pct_median: med(cells.map(c => c.big_move?.said_pct)),
       big_happened_pct_median: med(cells.map(c => c.big_move?.happened_pct)),
       truncated_pct_median: med(cells.map(c => c.truncated_pct)),
+      heat_before_through_median: med(cells.map(c => c.heat?.before_through?.median)),
+      heat_before_through_p90: med(cells.map(c => c.heat?.before_through?.p90)),
+      heat_before_rejected_median: med(cells.map(c => c.heat?.before_rejected?.median)),
+      heat_before_rejected_p90: med(cells.map(c => c.heat?.before_rejected?.p90)),
       // how many markets run further ON than BACK. Under symmetry this is about half of them. The COUNT answers
       // "is there a lean"; the MEDIAN GAP answers "is it worth anything" - a sign test on 0.001-sized differences
       // can clear chance and still mean nothing, so both are reported and the page must quote both.
@@ -292,6 +358,39 @@ const index = {
   },
 };
 fs.writeFileSync(path.join(OUT, 'atlas.json'), JSON.stringify(index, null, 1));
+
+// ---- calibration.json + cal/<MKT>.json: the odds tables. Compact JSON: about 800 cells a market.
+const calMeta = { built: index.built, window_min: WIN, split: SPLIT, min_grid: MIN_GRID, odds_bands: ODDS_BANDS.map(b => b.join('-')),
+  call_keys: CALL_KEYS, outcomes: ['through', 'rejected', 'neither'],
+  note: 'said / happened are % of touches, [through, rejected, neither], scored on the stored 1-minute outcome label. '
+      + 'Odds are walk-forward, so a gap is an out-of-sample miss. gap = said minus happened.' };
+fs.mkdirSync(path.join(OUT, 'cal'), { recursive: true });
+for (const [MK, G] of Object.entries(RAW)) {
+  const o = { market: MK, ...calMeta };
+  for (const g of GRIDS) o[g] = Object.fromEntries(Object.entries(G[g]).map(([k, c]) => [k, gfin(c)]));
+  fs.writeFileSync(path.join(OUT, 'cal', MK + '.json'), JSON.stringify(o));
+}
+const pooled = { markets: Object.keys(RAW).length, ...calMeta };
+for (const g of GRIDS) {
+  const keys = [...new Set(Object.values(RAW).flatMap(G => Object.keys(G[g])))].sort();
+  pooled[g] = {};
+  for (const key of keys) {
+    const tot = gcell(), per = [];
+    for (const G of Object.values(RAW)) {
+      const c = G[g][key];
+      if (!c) continue;
+      tot.n += c.n; for (let i = 0; i < 3; i++) { tot.s[i] += c.s[i]; tot.o[i] += c.o[i]; }
+      if (c.n >= MIN_GRID) per.push(c);
+    }
+    // per outcome: in how many markets did the engine say MORE than happened, against 50/50, and the median gap
+    const sign = [0, 1, 2].map(i => {
+      const gaps = per.map(c => 100 * (c.s[i] - c.o[i]) / c.n), over = gaps.filter(x => x > 0).length;
+      return { markets: per.length, over, p: binomP(over, per.length), median_gap: gaps.length ? r2(q(gaps, .5)) : null };
+    });
+    pooled[g][key] = { ...gfin(tot), sign };
+  }
+}
+fs.writeFileSync(path.join(OUT, 'calibration.json'), JSON.stringify(pooled));
 console.log('\n' + blocks.length + ' markets, ' + index.totals.touches + ' touches');
 console.log('ran further ON than BACK:', onBack, 'of', blocks.length, 'markets  p=' + index.symmetry.p_vs_half);
 console.log('  median gap on-back:', index.symmetry.on_minus_back_median, 'day-ranges, against a typical run of',

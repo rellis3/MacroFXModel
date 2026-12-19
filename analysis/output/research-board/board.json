@@ -176,11 +176,23 @@
     {
      "t": "On the site (vol-line-conditions.html 8-13)",
      "done": true
+    },
+    {
+     "t": "Odds vs what happened by line, clock and size of reading (sections 14-18)",
+     "done": true
+    },
+    {
+     "t": "Heat before a touch resolved (MAE)",
+     "done": true
+    },
+    {
+     "t": "Trailing stop on a disagreeing touch (owner 16 Dec list)",
+     "done": false
     }
    ],
-   "outcome": "830,852 touches over 63,744 sessions, 2020-10 to 2026-12. (1) NO SIDE: price runs further in its travel direction in 20 of 40 markets, p=1.000, median gap 0.001 day-ranges against a 0.209 run - the symmetry, not a weak model, is why the which-way half cannot be traded. (2) A RETOUCH CHANGES THE CLOCK, NOT THE DISTANCE: 4th+ vs 1st differs -0.001 day-ranges (18 of 40, p=0.636) but takes +6 min longer in 34 of 40 (p<0.001). (3) THE STILLNESS READ IS WELL CALIBRATED: said-neither 27.8/47.6/62.5/77.0/89.3% vs happened 30.5/48.4/61.2/75.0/88.3%, worst band 2.7 pp, 40 of 40 within 5 points, went-on falling 0.286 to 0.118. Activity: Proj L p90 liveliest (0.279, 32.2% go nowhere), the Open deadest (0.194, 65.7%, 338,293 touches); 13:00 busiest, 02:00 quietest, engine within ~2 pp at every hour",
+   "outcome": "830,852 touches over 63,744 sessions, 2020-10 to 2026-12. (1) NO SIDE: price runs further in its travel direction in 20 of 40 markets, p=1.000, median gap 0.001 day-ranges against a 0.209 run - the symmetry, not a weak model, is why the which-way half cannot be traded. (2) A RETOUCH CHANGES THE CLOCK, NOT THE DISTANCE: 4th+ vs 1st differs -0.001 day-ranges (18 of 40, p=0.636) but takes +6 min longer in 34 of 40 (p<0.001). (3) THE STILLNESS READ IS WELL CALIBRATED: said-neither 27.8/47.6/62.5/77.0/89.3% vs happened 30.5/48.4/61.2/75.0/88.3%, worst band 2.7 pp, 40 of 40 within 5 points, went-on falling 0.286 to 0.118. Activity: Proj L p90 liveliest (0.279, 32.2% go nowhere), the Open deadest (0.194, 65.7%, 338,293 touches); 13:00 busiest, 02:00 quietest, engine within ~2 pp at every hour ADDED 19 Dec, the odds themselves (walk-forward, so out-of-sample misses): (4) the REVERSAL % is out by line and the sign flips - Proj L p75 reversed 7.8 pts more than said (40 of 40 markets), Proj L p50 4.9 less (40 of 40), the open right to 0.1; breakout % within 1.7 on every line; holds on full-window touches and in both halves. (5) The clock moves a reading by a few points: a 20-30% breakout reading came true 29% at 02:00 and 12-13:00, 23% from 16:00. (6) The call is one-sided: a 10+ pt lean to breakout won 62-68% of resolved touches at every hour, a 10+ pt lean to reversal won only 45-55%.",
    "decision": "OVERTURNS the four-market read of 18 Dec that NQ's bigger 4th touches were a lead - NQ is an outlier and the distance effect did not replicate; only the slowdown did. The big-move read over-calls progressively at the top (+1.2, -0.6, -2.8, -3.9, -4.1 pp), which corroborates the vts-touch-calibration premise from a different slice",
-   "next": "Nothing is claimed as tradeable and nothing is proposed off it. Of 13 lines exactly one clears p<0.05 (Proj L p75, 13 of 40, p=0.038, gap -0.013) where 0.65 is expected by chance and the gap is under the 0.02 usable bar: not claimed. Touches from 18:00 are 100% truncated by the 22:00 data end and flagged on the page",
+   "next": "Description of the printed number, not a trade and not a tested fix. Candidate for its own prereg: a per-line shift between reversal and nothing, tested walk-forward. Still open from the owner's 16 Dec list: trailing stop on a disagreeing touch; the one-trade book beyond 4 markets. Nothing is claimed as tradeable and nothing is proposed off it. Of 13 lines exactly one clears p<0.05 (Proj L p75, 13 of 40, p=0.038, gap -0.013) where 0.65 is expected by chance and the gap is under the 0.02 usable bar: not claimed. Touches from 18:00 are 100% truncated by the 22:00 data end and flagged on the page",
    "from": [
     [
      "Section 54 tables",
@@ -199,11 +211,16 @@
     [
      "Register",
      "plans/RESEARCH_REGISTER.md"
+    ],
+    [
+     "Odds tables",
+     "analysis/output/vol-line-atlas/calibration.json"
     ]
    ],
    "log": [
     "2026-12-18 built on 4 markets on the owner's brief",
-    "2026-12-19 owner: run it across all 40 markets. Rebuilt on 40; the 4-market retouch read did not survive"
+    "2026-12-19 owner: run it across all 40 markets. Rebuilt on 40; the 4-market retouch read did not survive",
+    "2026-12-19 owner: per-line tables on the page + the % against the clock. Sections 14-18 added; reversal % out by line (PL75 +7.8, PL50 -4.9, 40 of 40 each), clock effect a few points, reversal lean near a coin flip"
    ],
    "updated": "2026-12-19"
   },

@@ -60,6 +60,9 @@
     <div class="p">Sections 8 to 13 then do something different and broader: they take <b>the engine's own output and read it back
       against the price action</b>, on <b>all 40 markets and 830,852 touches</b>. Not whether a call was right and not whether it paid
       &mdash; what price <i>did</i>, line by line, hour by hour, touch by touch, at every level of the reading.</div>
+    <div class="p"><a href="#odds">Sections 14 to 18</a> then set <b>the three odds themselves against what happened</b>: line by line,
+      hour by hour, and by the size of the reading &mdash; whether a given breakout or reversal % means the same thing at 08:00 as at
+      15:00, and on one line as on another.</div>
     <div class="key">
       <div class="p" style="margin:0"><b>The column that matters is "arrow &minus; best".</b> A hit rate on its own means nothing, because some
       situations simply break out more often, and you could call those right by always shouting "breakout". So beside every hit
@@ -68,7 +71,7 @@
     </div>
     <div class="note">Sources. <b>Sections 1&ndash;7:</b> <code>be6_arrow_direction.json</code> (book &sect;44, run 2026-12-11) and
       <code>vol-line-payoff/payoff.json</code>, four markets, because that is what &sect;44 was run on.
-      <b>Sections 8&ndash;13:</b> <code>vol-line-atlas/</code>, all 40 markets of the vol term structure book, 2020-10 to 2026-12.
+      <b>Sections 8&ndash;18:</b> <code>vol-line-atlas/</code>, all 40 markets of the vol term structure book, 2020-10 to 2026-12.
       Gold, EURUSD, GBPUSD and NQ read their replay levels as written on 2026-12-06; the other 36 were built on 2026-12-19 and so
       carry a handful more sessions each, from minute bars back-filled since. The four were deliberately <b>not</b> rebuilt, because
       &sect;44 and the payoff book are already banked against them.
@@ -202,9 +205,65 @@
     <div class="note" id="atBigNote"></div>
   </div>
 
+  <div class="card" id="odds">
+    <h2>14 &middot; Is each line's % honest?</h2>
+    <div class="key">
+      <div class="p" style="margin:0">At every touch the engine prints three odds: <b>breakout</b> (through), <b>reversal</b> (rejected) and
+      <b>nothing</b> (neither). This table takes every touch of each line and sets <b>what it said</b> beside <b>what happened</b>.
+      <b>Gap = happened minus said</b>: +7 means it happened 7 points more often than the engine said. The odds are walk-forward
+      (each 6-month block fitted only on the 3 years before it), so a gap here is the engine as it runs being wrong, not a fitting
+      artefact. Outcomes are the engine's own stored 1-minute result. Sections 14 to 18 all follow the switch below.</div>
+    </div>
+    <div class="tabs" id="calScope" style="margin-bottom:10px"></div>
+    <div id="calLine" class="tw"><div class="note">Loading&hellip;</div></div>
+    <div class="note" id="calLineNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>15 &middot; The clock against the %: does the same reading mean the same thing at 08:00 and at 15:00?</h2>
+    <div class="key">
+      <div class="p" style="margin:0">Rows are the London hour of the touch, columns are the size of the reading. Each cell is
+      <b>what happened</b>, with what the engine said in grey. Read <b>down a column</b> to see one reading through the day: if the
+      clock did not matter, every cell in a column would show the same number. <span style="background:var(--blue-bg);padding:0 4px;border-radius:3px">Blue</span>
+      = happened at least 3 points more than said; <span style="background:var(--warn-bg);padding:0 4px;border-radius:3px">amber</span> = at least 3 points less.
+      A dot is a cell with too few touches to read.</div>
+    </div>
+    <div class="tabs" id="clkPick" style="margin-bottom:10px"></div>
+    <div id="clkGrid" class="tw"></div>
+    <div class="note" id="clkNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>16 &middot; Each line against its %</h2>
+    <div class="p">The same cut by line, not by hour: when this line shows a reading of this size, what happened. Uses the
+      view chosen in section 15.</div>
+    <div id="lnGrid" class="tw"></div>
+    <div class="note" id="lnNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>17 &middot; Each line through the day</h2>
+    <div class="p">Every line at every hour, all readings together. Each cell is <b>happened minus said</b> for the outcome chosen
+      here, so the table shows where on the chart and when in the day the engine's number is furthest out.</div>
+    <div class="tabs" id="lhPick" style="margin-bottom:10px"></div>
+    <div id="lhGrid" class="tw"></div>
+    <div class="note" id="lhNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>18 &middot; How far it went the wrong way first</h2>
+    <div class="p">For touches that did resolve: before a <b>breakout</b>, how much of the distance to the reversal target price gave
+      back first; before a <b>reversal</b>, how much of the distance to the breakout target it ran first. 0% = never looked back,
+      100% = it got all the way to the other target's doorstep. This is the adverse move a position would have sat through.
+      5-minute bars, counting only the bars before the one that resolved it.</div>
+    <div id="heatTbl" class="tw"></div>
+    <div class="note" id="heatNote"></div>
+  </div>
+
   <div class="card">
     <h2>What it all says</h2>
     <div class="p" id="saysTop"></div>
+    <div class="p" id="saysOdds"></div>
     <div class="p"><b>A high % does mean something &mdash; but not what it looks like.</b> As the odds rise, the share of touches that end
       <i>neither</i> falls hard (about 65% down to about 38%). So the number is telling you <b>how likely the touch is to resolve at all</b>
       within 4 hours. That is the same thing the rest of this engine is good at: activity and size.</div>
@@ -259,7 +318,7 @@ let D = null, MK = new URLSearchParams(location.search).get('m') || 'GOLD';
 
 function tabs(){
   $('mkTabs').innerHTML = MARKETS.map(m => `<button class="tab" aria-pressed="${m === MK}" data-m="${m}"
-    title="${DEEP.includes(m) ? 'all sections' : 'sections 8-12 only (the arrow splits and the payoff book were run on four markets)'}"
+    title="${DEEP.includes(m) ? 'all sections' : 'sections 8-18 only (the arrow splits and the payoff book were run on four markets)'}"
     >${m}${DEEP.includes(m) ? '' : '<span class="mut"> \u00b7</span>'}</button>`).join('');
   $('mkTabs').querySelectorAll('button').forEach(b => b.onclick = () => {
     MK = b.dataset.m; history.replaceState(null, '', '?m=' + MK); tabs(); render();
@@ -283,10 +342,11 @@ const asRows = (obj, name = k => k) => Object.entries(obj).map(([k, v]) =>
 function render(){
   renderAcross();
   renderAtlas();
+  renderOdds();
   const m = D?.[MK];
   if (!m) {
     const msg = `<div class="note">${MK} is not one of the four markets sections 1 to 7 were run on
-      (${DEEP.join(', ')}). <b>Sections 8 to 12 below cover it in full.</b></div>`;
+      (${DEEP.join(', ')}). <b>Sections 8 to 18 below cover it in full.</b></div>`;
     for (const id of ['fifths','touch','family','side','hour','band','payLine','book']) if ($(id)) $(id).innerHTML = msg;
     for (const id of ['fifthsNote','touchNote','familyNote','hourNote','bandNote','payLineNote','bookNote']) if ($(id)) $(id).innerHTML = '';
     return;
@@ -677,6 +737,195 @@ async function renderAtlas(){
   }
 }
 
+
+/** Sections 14-18: the three odds against what happened, by line, by clock and by the size of the reading. */
+let CAL = null;                 // calibration.json: every market pooled, with per-market sign counts
+const CALM = {};                // cal/<MKT>.json
+let SC = 'all', CLK = 'through', LHK = 1;
+const LORD = ['PH90','PH75','PH50','C+90','C+75','C+50','open','C-50','C-75','C-90','PL50','PL75','PL90'];
+const HRS = Array.from({length: 18}, (_, i) => String(i + 2).padStart(2, '0'));
+const OUTN = ['breakout','reversal','nothing'];
+const CALLN = {'rej>10':'leans reversal<br>by 10+ pts','rej3-10':'leans reversal<br>3 to 10','level':'level<br>(within 3)','thr3-10':'leans breakout<br>3 to 10','thr>10':'leans breakout<br>by 10+ pts'};
+const VIEWS = { through: { g: 'through', i: 0, name: 'Breakout %', what: 'broke out' },
+                rejected: { g: 'rejected', i: 1, name: 'Reversal %', what: 'reversed' },
+                call: { g: 'call', i: 0, name: 'The call (breakout % minus reversal %)', what: 'of the touches that resolved, broke out' } };
+const gp = v => fin(v) ? `<span class="${Math.abs(v) >= 3 ? (v > 0 ? 'up' : 'dn') : 'mut'}">${v >= 0 ? '+' : '\u2212'}${Math.abs(v).toFixed(1)}</span>` : '\u2013';
+const calSrc = () => SC === 'all' ? CAL : CALM[MK];
+const minN = () => SC === 'all' ? 400 : 80;
+const bandLbl = k => k.replace('-101', '%+').replace('-', '\u2013') + (k.endsWith('101') ? '' : '%');
+
+/** one cell of a reading grid: [said, happened] for the view, or null when too thin */
+function cellVal(c, view){
+  if (!c || c.n < minN()) return null;
+  if (view === 'call') {
+    const rs = c.said[0] + c.said[1], rh = c.happened[0] + c.happened[1];
+    return rs > 0 && rh > 0 ? [100 * c.said[0] / rs, 100 * c.happened[0] / rh] : null;
+  }
+  const i = VIEWS[view].i;
+  return [c.said[i], c.happened[i]];
+}
+function readingGrid(S, rowKeys, rowName, rowLabel, prefix, view){
+  const G = S[prefix + '_' + VIEWS[view].g] || {};
+  const cols = view === 'call' ? S.call_keys : S.odds_bands;
+  const head = cols.map(k => `<th style="text-align:center">${view === 'call' ? CALLN[k] : 'engine said<br>' + bandLbl(k)}</th>`).join('');
+  let shown = 0, far = 0;
+  const body = rowKeys.map(rk => `<tr><td><b>${rowName(rk)}</b></td>${cols.map(ck => {
+      const c = G[rk + '|' + ck], v = cellVal(c, view);
+      if (!v) return `<td class="mut" style="text-align:center" title="${c ? c.n.toLocaleString() + ' touches: too few to read' : 'no touches'}">&middot;</td>`;
+      const d = v[1] - v[0]; shown++; if (Math.abs(d) >= 3) far++;
+      const sg = SC === 'all' && view !== 'call' ? c.sign[VIEWS[view].i] : null;
+      const tip = `${c.n.toLocaleString()} touches. Said ${v[0].toFixed(1)}%, happened ${v[1].toFixed(1)}%.`
+        + (sg && sg.markets ? ` The engine said more than happened in ${sg.over} of ${sg.markets} markets.` : '');
+      return `<td style="text-align:center;${Math.abs(d) >= 3 ? 'background:var(--' + (d > 0 ? 'blue' : 'warn') + '-bg)' : ''}" title="${tip}"><b>${v[1].toFixed(0)}%</b> <span class="mut">${v[0].toFixed(0)}</span></td>`;
+    }).join('')}</tr>`).join('');
+  return { html: `<table><thead><tr><th>${rowLabel}</th>${head}</tr></thead><tbody>${body}</tbody></table>`, shown, far, G, cols };
+}
+
+function renderCalLine(S){
+  const all = SC === 'all';
+  const rows = LORD.filter(l => S.line[l] && S.line[l].n >= (all ? 400 : 150));
+  const g = (grid, l, i) => { const c = S[grid]?.[l]; return c && c.n >= (all ? 400 : 100) ? c.happened[i] - c.said[i] : null; };
+  $('calLine').innerHTML = `<table><thead><tr><th>Line</th><th>touches</th>
+      <th>breakout<br>said &rarr; happened</th><th>gap</th><th>reversal<br>said &rarr; happened</th><th>gap</th>
+      <th>nothing<br>said &rarr; happened</th><th>gap</th>
+      ${all ? '<th>markets where reversal<br>happened MORE than said</th>' : ''}
+      <th>reversal gap,<br>full 4h window only</th><th>reversal gap<br>before ${S.split.slice(0, 7)}</th><th>reversal gap<br>from ${S.split.slice(0, 7)}</th></tr></thead><tbody>
+    ${rows.map(l => { const c = S.line[l], sg = all ? c.sign[1] : null; return `<tr><td><b>${NM[l] || l}</b></td><td>${c.n.toLocaleString()}</td>
+      ${[0, 1, 2].map(i => `<td><span class="mut">${c.said[i].toFixed(1)}%</span> &rarr; <b>${c.happened[i].toFixed(1)}%</b></td><td><b>${gp(c.happened[i] - c.said[i])}</b></td>`).join('')}
+      ${all ? `<td>${pTxt(sg.markets - sg.over, sg.markets, sg.p)}</td>` : ''}
+      <td>${gp(g('line_full', l, 1))}</td><td>${gp(g('line_h1', l, 1))}</td><td>${gp(g('line_h2', l, 1))}</td></tr>`; }).join('')}
+  </tbody></table>`;
+  const byGap = rows.map(l => ({ l, d: S.line[l].happened[1] - S.line[l].said[1] })).sort((a, b) => b.d - a.d);
+  const hi = byGap[0], lo = byGap[byGap.length - 1], op = S.line.open;
+  $('calLineNote').innerHTML = `<b>${all ? 'All ' + S.markets + ' markets pooled' : MK}:</b> the breakout column is close on every line. The error sits
+    between <b>reversal</b> and <b>nothing</b>, and it changes sign by line. On <b>${NM[hi.l]}</b> price reversed
+    <b>${Math.abs(hi.d).toFixed(1)} points ${hi.d >= 0 ? 'more' : 'less'}</b> often than the engine said; on <b>${NM[lo.l]}</b>,
+    <b>${Math.abs(lo.d).toFixed(1)} points ${lo.d >= 0 ? 'more' : 'less'}</b>.${op ? ` The Open, the most-touched line
+    (${op.n.toLocaleString()} touches), is out by ${Math.abs(op.happened[1] - op.said[1]).toFixed(1)}.` : ''}
+    ${all ? `The count column is the check that this is not one market: how many of the markets show reversal happening more than
+      said, against a 50/50 coin (exact two-sided binomial).` : `One market is a story; switch to <b>All 40 markets</b> for the count.`}
+    The last three columns are controls: touches that had their whole 4-hour window (a cut-short window is scored "nothing" by
+    default), and the two halves of the history apart.
+    <b>What this is:</b> a measured miss in the number the live page prints. <b>What it is not:</b> a trade (sections 5 to 7), or a tested
+    fix &mdash; an adjustment built from this table would be fitted on the same history it was measured on.`;
+}
+
+function renderClock(S){
+  $('clkPick').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button class="tab" aria-pressed="${k === CLK}" data-v="${k}">${v.name}</button>`).join('');
+  $('clkPick').querySelectorAll('button').forEach(b => b.onclick = () => { CLK = b.dataset.v; renderOdds(); });
+  const hours = HRS.filter(h => S.hour[h]);
+  const r = readingGrid(S, hours, h => h + ':00', 'London hour', 'hour', CLK);
+  $('clkGrid').innerHTML = r.html;
+  // the clock effect at one fixed reading: the middle column, highest hour against lowest
+  const mid = r.cols[Math.floor(r.cols.length / 2)];
+  const col = hours.map(h => ({ h, v: cellVal(r.G[h + '|' + mid], CLK) })).filter(x => x.v).sort((a, b) => b.v[1] - a.v[1]);
+  const top = r.cols[r.cols.length - 1];
+  const tv = hours.map(h => cellVal(r.G[h + '|' + top], CLK)).filter(Boolean);
+  const scope = SC === 'all' ? 'All ' + S.markets + ' markets pooled' : MK;
+  const midName = CLK === 'call' ? 'when the two readings are level' : 'at a reading of ' + bandLbl(mid);
+  let txt = `<b>${scope}, ${VIEWS[CLK].name.toLowerCase()}:</b> ${r.far} of ${r.shown} readable cells are 3 or more points away from what the engine said. `;
+  if (col.length > 1) txt += `<b>The clock does move it, by a few points.</b> ${midName[0].toUpperCase() + midName.slice(1)}, ${VIEWS[CLK].what}
+    <b>${col[0].v[1].toFixed(0)}%</b> at ${col[0].h}:00 against <b>${col[col.length - 1].v[1].toFixed(0)}%</b> at ${col[col.length - 1].h}:00,
+    while the engine said about ${med(col.map(x => x.v[0])).toFixed(0)}% throughout. `;
+  if (CLK === 'call') {
+    const l = r.cols[0], rr = hours.map(h => cellVal(r.G[h + '|' + l], CLK)).filter(Boolean);
+    txt += rr.length && tv.length ? `<b>The two sides of the call are not equally good.</b> When the engine leans to breakout by 10 or more points,
+      breakout won ${Math.min(...tv.map(v => v[1])).toFixed(0)}&ndash;${Math.max(...tv.map(v => v[1])).toFixed(0)}% of the touches that resolved, at every hour.
+      When it leans to reversal by 10 or more, breakout <i>still</i> won ${Math.min(...rr.map(v => v[1])).toFixed(0)}&ndash;${Math.max(...rr.map(v => v[1])).toFixed(0)}%
+      (the engine implied about ${med(rr.map(v => v[0])).toFixed(0)}%). A lean to reversal is close to a coin flip at any hour.` : '';
+  } else if (tv.length) {
+    txt += `<b>The top column is too high at every hour</b>: a reading of ${bandLbl(top)} came true
+      ${Math.min(...tv.map(v => v[1])).toFixed(0)}&ndash;${Math.max(...tv.map(v => v[1])).toFixed(0)}% of the time against about
+      ${med(tv.map(v => v[0])).toFixed(0)}% said.`;
+  }
+  $('clkNote').innerHTML = txt + ` Hours 18:00 and 19:00 never get a full 4 hours before the session's data ends. Hover a cell for its touch count${SC === 'all' ? ' and how many markets agree' : ''}.`;
+
+  const lines = LORD.filter(l => S.line[l]);
+  const q = readingGrid(S, lines, l => NM[l] || l, 'Line', 'line', CLK);
+  $('lnGrid').innerHTML = q.html;
+  $('lnNote').innerHTML = `<b>${scope}:</b> ${q.far} of ${q.shown} readable cells are 3 or more points away from the engine's number.
+    Read along a row: the bold number should climb left to right. Where it is flat, a bigger reading on that line told you nothing more.`;
+}
+
+function renderLineHour(S){
+  $('lhPick').innerHTML = OUTN.map((n, i) => `<button class="tab" aria-pressed="${i === LHK}" data-i="${i}">${n[0].toUpperCase() + n.slice(1)}</button>`).join('');
+  $('lhPick').querySelectorAll('button').forEach(b => b.onclick = () => { LHK = +b.dataset.i; renderOdds(); });
+  const lines = LORD.filter(l => S.line[l]), hours = HRS.filter(h => S.hour[h]), mn = SC === 'all' ? 300 : 60;
+  let worst = null;
+  $('lhGrid').innerHTML = `<table><thead><tr><th>Line</th>${hours.map(h => `<th style="text-align:center">${h}</th>`).join('')}</tr></thead><tbody>
+    ${lines.map(l => `<tr><td><b>${NM[l] || l}</b></td>${hours.map(h => { const c = S.line_hour[l + '|' + h];
+      if (!c || c.n < mn) return '<td class="mut" style="text-align:center">&middot;</td>';
+      const d = c.happened[LHK] - c.said[LHK];
+      if (!worst || Math.abs(d) > Math.abs(worst.d)) worst = { l, h, d, c };
+      return `<td style="text-align:center;${Math.abs(d) >= 3 ? 'background:var(--' + (d > 0 ? 'blue' : 'warn') + '-bg)' : ''}"
+        title="${c.n.toLocaleString()} touches. Said ${c.said[LHK].toFixed(1)}%, happened ${c.happened[LHK].toFixed(1)}%.">${(d >= 0 ? '+' : '\u2212') + Math.abs(d).toFixed(0)}</td>`; }).join('')}</tr>`).join('')}
+  </tbody></table>`;
+  $('lhNote').innerHTML = `<b>${SC === 'all' ? 'All ' + S.markets + ' markets pooled' : MK}, ${OUTN[LHK]}:</b> points that <b>happened minus said</b>.
+    Blue = it happened more than the engine said, amber = less.${worst ? ` The furthest cell is <b>${NM[worst.l]} at ${worst.h}:00</b>:
+    said ${worst.c.said[LHK].toFixed(0)}%, happened ${worst.c.happened[LHK].toFixed(0)}% on ${worst.c.n.toLocaleString()} touches.` : ''}
+    A row that keeps one colour all day is a line effect; a column that keeps one colour is a clock effect.`;
+}
+
+function renderHeat(){
+  const pc = v => fin(v) ? Math.round(100 * v) + '%' : '\u2013';
+  let rows;
+  if (SC === 'all') {
+    const X = ATL?.across_markets?.by_line || {};
+    rows = LORD.filter(l => X[l]).map(l => ({ l, n: X[l].touches, a: X[l].heat_before_through_median, a9: X[l].heat_before_through_p90,
+      b: X[l].heat_before_rejected_median, b9: X[l].heat_before_rejected_p90 }));
+  } else {
+    const X = MKA[MK]?.by_line || {};
+    rows = LORD.filter(l => X[l]?.heat).map(l => ({ l, n: X[l].n, a: X[l].heat.before_through?.median, a9: X[l].heat.before_through?.p90,
+      b: X[l].heat.before_rejected?.median, b9: X[l].heat.before_rejected?.p90 }));
+  }
+  if (!rows.length) { $('heatTbl').innerHTML = '<div class="note">No heat figures in this file yet.</div>'; $('heatNote').innerHTML = ''; return; }
+  $('heatTbl').innerHTML = `<table><thead><tr><th>Line</th><th>touches</th><th>before a breakout:<br>typical give-back</th><th>worst 1 in 10</th>
+      <th>before a reversal:<br>typical run-on</th><th>worst 1 in 10</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><b>${NM[r.l] || r.l}</b></td><td>${r.n.toLocaleString()}</td>
+      <td>${bar(100 * (r.a ?? 0), 100, 'var(--blue)')}<b>${pc(r.a)}</b></td><td class="mut">${pc(r.a9)}</td>
+      <td>${bar(100 * (r.b ?? 0), 100, 'var(--warn)')}<b>${pc(r.b)}</b></td><td class="mut">${pc(r.b9)}</td></tr>`).join('')}
+  </tbody></table>`;
+  const am = med(rows.map(r => r.a)), a9 = med(rows.map(r => r.a9));
+  $('heatNote').innerHTML = `<b>${SC === 'all' ? 'Median across the markets' : MK}:</b> a touch that went on to break out typically gave back about
+    <b>${pc(am)}</b> of the way to the reversal target first, and one in ten gave back <b>${pc(a9)}</b> or more. So a stop sat much inside
+    the reversal target would have been hit on a meaningful share of the touches that then went the right way. Description only:
+    no entry, spread or fill is modelled here.`;
+}
+
+async function renderOdds(){
+  if (!$('calLine')) return;
+  $('calScope').innerHTML = [['all', 'All 40 markets pooled'], ['mk', MK + ' only']].map(([k, n]) =>
+    `<button class="tab" aria-pressed="${k === SC}" data-s="${k}">${n}</button>`).join('');
+  $('calScope').querySelectorAll('button').forEach(b => b.onclick = () => { SC = b.dataset.s; renderOdds(); });
+  try {
+    if (!CAL) { const r = await fetch(A + 'calibration.json', {cache:'no-store'}); CAL = r.ok ? await r.json() : null; }
+    if (SC === 'mk' && !CALM[MK]) { const r = await fetch(A + 'cal/' + MK + '.json', {cache:'no-store'}); CALM[MK] = r.ok ? await r.json() : null; }
+    if (SC === 'mk' && !MKA[MK]) { const r = await fetch(A + 'markets/' + MK + '.json', {cache:'no-store'}); MKA[MK] = r.ok ? await r.json() : null; }
+  } catch (e) { /* falls through to the message below */ }
+  const S = calSrc();
+  if (!S) {
+    $('calLine').innerHTML = `<div class="note">No odds tables for ${SC === 'all' ? 'the pooled view' : MK}. They are written by
+      <code>node scripts/vol-line-atlas/build.mjs</code>.</div>`;
+    for (const id of ['calLineNote','clkGrid','clkNote','lnGrid','lnNote','lhGrid','lhNote','heatTbl','heatNote']) $(id).innerHTML = '';
+    return;
+  }
+  renderCalLine(S); renderClock(S); renderLineHour(S); renderHeat();
+  if (CAL && $('saysOdds')) {
+    const L = CAL.line, d = l => L[l] ? L[l].happened[1] - L[l].said[1] : null;
+    // 'reversed 7.8 points more often than the engine said, the same way in 40 of 40 markets'
+    const say = l => { const v = d(l), sg = L[l]?.sign[1]; if (!fin(v) || !sg) return '\u2013';
+      const same = v >= 0 ? sg.markets - sg.over : sg.over;
+      return `<b>${Math.abs(v).toFixed(1)} points ${v >= 0 ? 'more' : 'less'}</b> often than the engine said (the same way in ${same} of ${sg.markets} markets)`; };
+    $('saysOdds').innerHTML = `<b>The odds themselves, checked against what happened (sections 14 to 18).</b> The breakout % is close on every line.
+      The reversal % is not, and the miss depends on the line: at <b>Proj L p75</b> price reversed ${say('PL75')}, at <b>Proj L p50</b>
+      ${say('PL50')}, and at the <b>Open</b> the number is right to within ${Math.abs(d('open') ?? 0).toFixed(1)} of a point.
+      Pooled over all lines those cancel, which is why an all-lines check sees almost nothing.
+      <b>The clock shifts a reading by a few points, not from one answer to the other</b>: the same breakout % is worth a little more
+      around 02:00&ndash;03:00 and 11:00&ndash;13:00 and a little less from 16:00. <b>A lean to breakout holds at every hour; a lean to
+      reversal is near a coin flip at every hour.</b> All of this describes the printed number. It is not a trade and not a tested correction.`;
+  }
+}
+
 (async function(){
   try {
     const q = await fetch(A + 'atlas.json', {cache:'no-store'});
@@ -698,7 +947,7 @@ async function renderAtlas(){
     $('fifths').innerHTML = `<div class="err">Could not load the backtest table: ${e.message}</div>
       <div class="note">It is served from <code>${R}tables/be6_arrow_direction.json</code>, the same place the Replay study reads from.
       Sections 8 to 12 do not depend on it.</div>`;
-    renderAcross(); renderAtlas();
+    renderAcross(); renderAtlas(); renderOdds();
     return;
   }
   try {
