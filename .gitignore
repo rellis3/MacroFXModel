@@ -871,3 +871,4 @@ analysis/output/vol-term-structure-surface/replay_levels_slim/
 analysis/output/kronos-zero-shot-range/_bars/
 analysis/output/kronos-zero-shot-range/rows_*.json
 analysis/output/kronos-zero-shot-range/_logs/
+analysis/output/kronos-zero-shot-range/_paths/
