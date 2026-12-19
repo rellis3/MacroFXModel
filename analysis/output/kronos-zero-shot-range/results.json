@@ -1,0 +1,272 @@
+{
+ "id": "kronos-zero-shot-range",
+ "status": "EXPLORATORY, not pre-registered",
+ "seed": 20261218,
+ "date": "2026-12-19",
+ "question": "Kronos zero-shot path cloud vs clock and Multiverse cloud on remaining range and 22:00 close (CRPS skill, sigma units), 2025-09-01..2026-12-11, NQ DE30 US2000 EURUSD GOLD",
+ "screen_rule": "prereg on 34 markets only if Kronos beats the clock with CI > 0",
+ "outcome": "NO: Kronos far worse than the clock on every market, checkpoint and half; paths under-dispersed (coverage 42%, median range 0.47-0.73 of realised)",
+ "runs": {
+  "mini": {
+   "config": {
+    "model": "mini",
+    "context": 128,
+    "samples": 12,
+    "T": 1.0,
+    "top_p": 0.9,
+    "start": "2025-09-01",
+    "end": "2026-12-11",
+    "seed": 20261218,
+    "limit": 0,
+    "insts": [
+     "NQ",
+     "DE30",
+     "US2000",
+     "EURUSD",
+     "GOLD"
+    ],
+    "stride": 2,
+    "offset": 0,
+    "bars_min": 15,
+    "checkpoints": [
+     28,
+     48,
+     60
+    ],
+    "note": "exploratory, not pre-registered"
+   },
+   "n_rows": {
+    "NQ": 498,
+    "DE30": 492,
+    "US2000": 498,
+    "EURUSD": 501,
+    "GOLD": 498
+   },
+   "range_vs_clock": {
+    "skill": -0.6160886631133362,
+    "ci": [
+     -0.7244956302193513,
+     -0.5011425034202921
+    ],
+    "half1": -0.6113196019285243,
+    "half2": -0.6214205340506309,
+    "share_inst_positive": 0.0
+   },
+   "close_vs_clock": {
+    "skill": -0.20407016095406583,
+    "ci": [
+     -0.23969567101390699,
+     -0.1723584937186908
+    ],
+    "half1": -0.20811770183395484,
+    "half2": -0.1998170372990944,
+    "share_inst_positive": 0.0
+   },
+   "range_vs_cloud": {
+    "skill": -0.7501622936463854,
+    "ci": [
+     -0.8630119817124934,
+     -0.6384362201037329
+    ],
+    "half1": -0.7718530193805,
+    "half2": -0.7266773064932357,
+    "share_inst_positive": 0.0
+   },
+   "close_vs_cloud": {
+    "skill": -0.2119409313108771,
+    "ci": [
+     -0.24633564225695576,
+     -0.18092882109653993
+    ],
+    "half1": -0.21823036180905708,
+    "half2": -0.20535664875321236,
+    "share_inst_positive": 0.0
+   },
+   "fair": {
+    "range_vs_clock": {
+     "skill": -0.5878760305498023,
+     "lo": -0.6945134826422454,
+     "hi": -0.4746756656045288
+    },
+    "close_vs_clock": {
+     "skill": -0.16980853343109592,
+     "lo": -0.20658815139893155,
+     "hi": -0.13987599531218012
+    }
+   },
+   "per_inst": {
+    "NQ": {
+     "crps_range": -0.63649,
+     "crps_close": -0.21348
+    },
+    "DE30": {
+     "crps_range": -0.45928,
+     "crps_close": -0.18105
+    },
+    "US2000": {
+     "crps_range": -1.01157,
+     "crps_close": -0.20066
+    },
+    "EURUSD": {
+     "crps_range": -0.65991,
+     "crps_close": -0.21774
+    },
+    "GOLD": {
+     "crps_range": -0.28819,
+     "crps_close": -0.20548
+    }
+   },
+   "coverage90": {
+    "NQ": 0.3714859437751004,
+    "DE30": 0.508130081300813,
+    "US2000": 0.3493975903614458,
+    "EURUSD": 0.4171656686626746,
+    "GOLD": 0.4678714859437751
+   },
+   "pit_hist": [
+    849,
+    113,
+    110,
+    91,
+    73,
+    194,
+    81,
+    96,
+    128,
+    752
+   ],
+   "by_k": {
+    "28": {
+     "n": 829,
+     "vs_clock": -0.8591185282547302,
+     "vs_cloud": -0.9986724207100783
+    },
+    "48": {
+     "n": 829,
+     "vs_clock": -0.6760149948534553,
+     "vs_cloud": -0.8070501440898574
+    },
+    "60": {
+     "n": 829,
+     "vs_clock": -0.22486618309976425,
+     "vs_cloud": -0.3465752491570726
+    }
+   },
+   "bias": {
+    "NQ": {
+     "med_range_over_y": 0.5511261632513775,
+     "mean_pit": 0.5080321285140562,
+     "bad_values": 0
+    },
+    "DE30": {
+     "med_range_over_y": 0.6724694701639825,
+     "mean_pit": 0.5032181571815718,
+     "bad_values": 0
+    },
+    "US2000": {
+     "med_range_over_y": 0.46591519224648315,
+     "mean_pit": 0.5041834002677376,
+     "bad_values": 0
+    },
+    "EURUSD": {
+     "med_range_over_y": 0.624995965029477,
+     "mean_pit": 0.44128409846972716,
+     "bad_values": 0
+    },
+    "GOLD": {
+     "med_range_over_y": 0.730396560980573,
+     "mean_pit": 0.45933734939759036,
+     "bad_values": 0
+    }
+   },
+   "control_cloud_vs_clock": {
+    "crps_range": {
+     "skill": 0.07660639874357755,
+     "ci": [
+      0.05407178640097391,
+      0.1012194592892696
+     ],
+     "half1": 0.09060199446345929,
+     "half2": 0.06095914508564093,
+     "share_inst_positive": 1.0
+    },
+    "crps_close": {
+     "skill": 0.0064943514600979135,
+     "ci": [
+      0.0015106750680001807,
+      0.010921223507504314
+     ],
+     "half1": 0.008301106500157363,
+     "half2": 0.00459582768290856,
+     "share_inst_positive": 1.0
+    }
+   }
+  },
+  "mini_topp1": {
+   "config": {
+    "model": "mini",
+    "context": 128,
+    "samples": 12,
+    "T": 1.0,
+    "top_p": 1.0,
+    "start": "2025-09-01",
+    "end": "2026-12-11",
+    "seed": 20261218,
+    "limit": 0,
+    "insts": [
+     "NQ",
+     "EURUSD"
+    ],
+    "stride": 10,
+    "offset": 1,
+    "bars_min": 15,
+    "checkpoints": [
+     28,
+     48,
+     60
+    ],
+    "note": "exploratory, not pre-registered"
+   },
+   "n_rows": {
+    "NQ": 101,
+    "EURUSD": 102
+   },
+   "range_vs_clock": {
+    "skill": -0.4197569930661815,
+    "ci": [
+     -0.5037112126404216,
+     -0.2631793445806781
+    ],
+    "half1": -0.518410543288492,
+    "half2": -0.32703906280412265,
+    "share_inst_positive": 0.0
+   },
+   "close_vs_clock": {
+    "skill": -0.1331557063063451,
+    "ci": [
+     -0.20953608459585066,
+     -0.1001635024415839
+    ],
+    "half1": -0.1495822344709421,
+    "half2": -0.11756085093476543,
+    "share_inst_positive": 0.0
+   },
+   "coverage90_pooled": 0.4433497536945813,
+   "bias": {
+    "NQ": {
+     "med_range_over_y": 0.6937678877870739,
+     "mean_pit": 0.6056105610561056,
+     "bad_values": 0
+    },
+    "EURUSD": {
+     "med_range_over_y": 0.7118599697552235,
+     "mean_pit": 0.5490196078431373,
+     "bad_values": 0
+    }
+   }
+  },
+  "small": "running; see summary_small.json when complete (NQ: range -56.4% [-80.3,-52.4] vs clock, close -29.3%, coverage 29%)"
+ },
+ "bug_audit": "CLEAN (bug-audit agent 2026-12-19): alignment exact, no lookahead, scorer reproduces banked cloud-vs-clock skill",
+ "deviations_from_brief": "15-min bars (library slots) not 5-min; context 128 not 512; 12 paths not 20; sessions subsampled (stride 2 mini, 5 small); all for CPU time"
+}

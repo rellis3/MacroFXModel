@@ -209,8 +209,8 @@
   {
    "id": "kronos-zero-shot-range",
    "programme": "Builds",
-   "column": "running",
-   "verdict": "",
+   "column": "done",
+   "verdict": "SCREEN: NO (exploratory)",
    "title": "Kronos (open K-line foundation model) zero-shot: does its path cloud beat our clock / HAR / Multiverse on rest-of-day range?",
    "theory": "Kronos (shiyu-coder/Kronos, AAAI 2026, MIT): decoder-only transformer over tokenised OHLCV, 12B candles from 45 exchanges; weights for 25M and 102M models; input up to 512 bars, output a sampled OHLCV path of any length",
    "why": "Owner asked 2026-12-18 how we could use it. Our frame is how far, not which way: its sampled paths give a range / band forecast we can score against validated benchmarks (multiverse-cloud-range CRPS +6.4% vs clock; HAR ladder). Direction from price history is null across our record (bias-learner, pa-bias-model, cog-analog, AnalogML), so direction is a secondary read only",
@@ -219,11 +219,11 @@
     "install torch CPU + weights: done 2026-12-18 (venv C:/Users/relli/.venvs/kronos, repo clone kronos-src)",
     "register EXPLORATORY row: done",
     "timing: Kronos-small 140 s a session (3 checkpoints, 12 paths, 128 x 15-min bars), mini 27 s; every session would take a week on this CPU",
-    "running 2026-12-18 22:30 London: small on every 5th session, mini on every 2nd session, below-normal priority (scripts/kronos-zero-shot-range/screen.py)",
+    "runs: mini every 2nd session complete; small every 5th session NQ complete, 4 markets finishing; top_p 1.0 sensitivity complete",
     "if anything: prereg on all 34 markets + forward"
    ],
-   "result": "",
-   "next": "Results when both runs finish (about a day). Method deviation from the brief: 15-minute bars (the library's slots) instead of 5-minute, 128-bar context and 12 paths, for CPU time; stated in RESULTS",
+   "result": "Kronos zero-shot loses to the plain clock by a wide margin: remaining-range CRPS skill -62% [-72, -50], 22:00 close -20% [-24, -17] (Kronos-mini, 2,487 rows, 5 markets, 2025-09 to 2026-12), 0 of 5 markets ahead, both halves, every checkpoint. Its sampled paths are far too narrow: 90% band covers the close 42% of the time, median forecast range half to three quarters of realised. Kronos-small (NQ) the same; full-tail sampling recovers a third of the gap. Cloud-vs-clock control +7.7% as banked. Bug audit clean. Pass bar (beats clock, CI > 0) missed; no prereg",
+   "next": "Nothing scheduled. Untested routes if wanted: (1) scale its paths to our sigma (shape only), (2) fine-tune on our bars on paid GPU, (3) third generator for the Multiverse realism gate. Small-model run on the other 4 markets finishing 2026-12-19; RESULTS updated when it lands",
    "links": [
     "https://github.com/shiyu-coder/Kronos",
     "https://arxiv.org/abs/2508.02739",
@@ -240,7 +240,7 @@
      "text": "Owner asked for a read of the repo; README, arXiv abstract and HF card read; record checked: no neural / foundation model ever run here; adjacent direction work all null."
     }
    ],
-   "updated": "2026-12-18"
+   "updated": "2026-12-19"
   },
   {
    "id": "ema9-vwap-20bar",
