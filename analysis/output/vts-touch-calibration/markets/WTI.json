@@ -1,0 +1,413 @@
+{
+ "instrument": "WTI",
+ "seed": 20261216,
+ "built": "2026-12-19T11:30:27",
+ "inside": {
+  "which": {
+   "n": 20307,
+   "G1": {
+    "n": 20307,
+    "gap_raw": 2.222,
+    "gap_cal": 2.618,
+    "reduction_pp": -0.395,
+    "ci": [
+     -1.042,
+     0.58
+    ],
+    "halves": [
+     -1.374,
+     0.921
+    ],
+    "se": 0.4278,
+    "clear_of_zero": false,
+    "both_halves": false,
+    "material": false,
+    "G1": false
+   },
+   "floor": {
+    "reps": 40,
+    "median_pp": 0.842,
+    "p90_pp": 1.102
+   },
+   "gap_raw_worst": 2.222,
+   "gap_cal_worst": 2.618,
+   "headroom_raw": 1.38,
+   "lift_raw": {
+    "n": 20307,
+    "lift_pct": 8.29,
+    "ci": [
+     7.07,
+     9.43
+    ],
+    "halves": [
+     9.87,
+     6.77
+    ],
+    "pass": true
+   },
+   "lift_cal": {
+    "n": 20307,
+    "lift_pct": 8.25,
+    "ci": [
+     7.1,
+     9.36
+    ],
+    "halves": [
+     9.6,
+     6.97
+    ],
+    "pass": true
+   },
+   "lift_change_pp": -0.04,
+   "gap_raw_class": {
+    "through": 2.08,
+    "rejected": 1.07,
+    "neither": 2.22,
+    "worst": 2.22
+   },
+   "gap_cal_class": {
+    "through": 1.95,
+    "rejected": 1.04,
+    "neither": 2.64,
+    "worst": 2.64
+   },
+   "worst_class_switched": false,
+   "oracle_T": 1.0552,
+   "oracle_gap": 2.241,
+   "oracle_beats_raw": false,
+   "G2": true,
+   "G2_underpowered": false,
+   "G3": true,
+   "pass": false,
+   "alt_gap": 1.945,
+   "H2_gap": 2.365,
+   "H2_minus_flat_pp": -0.253,
+   "G5a_shuffled_lift_over_base": {
+    "n": 20307,
+    "lift_pct": -6.58,
+    "ci": [
+     -7.18,
+     -5.98
+    ],
+    "halves": [
+     -6.78,
+     -6.4
+    ],
+    "pass": false
+   },
+   "G5a_pass": true,
+   "G5a_degenerate": false,
+   "G5b_calibrated_input_null": {
+    "reps": 25,
+    "mean_reduction_pp": -0.0109,
+    "p2.5": -0.2259,
+    "p97.5": 0.189,
+    "se": 0.1138,
+    "mde_pp": 0.3188
+   },
+   "G5b_pass": true,
+   "mde_pp": 1.1978,
+   "mde_null_only_pp": 0.3188,
+   "mde_block_se_pp": 0.4278,
+   "powered": false,
+   "version": "S"
+  },
+  "big": {
+   "n": 20307,
+   "G1": {
+    "n": 20307,
+    "gap_raw": 1.882,
+    "gap_cal": 2.139,
+    "reduction_pp": -0.257,
+    "ci": [
+     -0.51,
+     0.214
+    ],
+    "halves": [
+     -0.386,
+     0.193
+    ],
+    "se": 0.1906,
+    "clear_of_zero": false,
+    "both_halves": false,
+    "material": false,
+    "G1": false
+   },
+   "floor": {
+    "reps": 40,
+    "median_pp": 0.677,
+    "p90_pp": 0.805
+   },
+   "gap_raw_worst": 1.882,
+   "gap_cal_worst": 2.139,
+   "headroom_raw": 1.205,
+   "lift_raw": {
+    "n": 20307,
+    "lift_pct": 21.93,
+    "ci": [
+     19.45,
+     24.57
+    ],
+    "halves": [
+     21.1,
+     22.72
+    ],
+    "pass": true
+   },
+   "lift_cal": {
+    "n": 20307,
+    "lift_pct": 21.94,
+    "ci": [
+     19.43,
+     24.71
+    ],
+    "halves": [
+     20.97,
+     22.89
+    ],
+    "pass": true
+   },
+   "lift_change_pp": 0.01,
+   "oracle_slope": 0.9545,
+   "oracle_gap": 1.139,
+   "oracle_beats_raw": true,
+   "G2": true,
+   "G2_underpowered": false,
+   "G3": true,
+   "pass": false,
+   "alt_gap": 1.868,
+   "G5a_shuffled_lift_over_base": {
+    "n": 20307,
+    "lift_pct": 0.0,
+    "ci": [
+     -0.01,
+     0.02
+    ],
+    "halves": [
+     0.01,
+     -0.01
+    ],
+    "pass": false
+   },
+   "G5a_pass": true,
+   "G5a_degenerate": true,
+   "G5b_calibrated_input_null": {
+    "reps": 25,
+    "mean_reduction_pp": -0.1206,
+    "p2.5": -0.4183,
+    "p97.5": 0.1526,
+    "se": 0.1776,
+    "mde_pp": 0.4975
+   },
+   "G5b_pass": true,
+   "mde_pp": 0.5337,
+   "mde_null_only_pp": 0.4975,
+   "mde_block_se_pp": 0.1906,
+   "powered": false
+  }
+ },
+ "return": {
+  "which": {
+   "n": 7865,
+   "G1": {
+    "n": 7865,
+    "gap_raw": 4.067,
+    "gap_cal": 3.961,
+    "reduction_pp": 0.106,
+    "ci": [
+     -1.17,
+     1.605
+    ],
+    "halves": [
+     -1.217,
+     1.764
+    ],
+    "se": 0.7541,
+    "clear_of_zero": false,
+    "both_halves": false,
+    "material": false,
+    "G1": false
+   },
+   "floor": {
+    "reps": 40,
+    "median_pp": 1.446,
+    "p90_pp": 1.863
+   },
+   "gap_raw_worst": 4.067,
+   "gap_cal_worst": 3.961,
+   "headroom_raw": 2.621,
+   "lift_raw": {
+    "n": 7865,
+    "lift_pct": 6.52,
+    "ci": [
+     2.1,
+     9.9
+    ],
+    "halves": [
+     9.99,
+     3.07
+    ],
+    "pass": true
+   },
+   "lift_cal": {
+    "n": 7865,
+    "lift_pct": 7.16,
+    "ci": [
+     3.38,
+     9.7
+    ],
+    "halves": [
+     9.73,
+     4.6
+    ],
+    "pass": true
+   },
+   "lift_change_pp": 0.64,
+   "gap_raw_class": {
+    "through": 2.26,
+    "rejected": 4.06,
+    "neither": 3.66,
+    "worst": 4.06
+   },
+   "gap_cal_class": {
+    "through": 1.57,
+    "rejected": 2.95,
+    "neither": 3.98,
+    "worst": 3.98
+   },
+   "worst_class_switched": true,
+   "oracle_T": 1.3065,
+   "oracle_gap": 4.301,
+   "oracle_beats_raw": false,
+   "G2": false,
+   "G2_underpowered": false,
+   "G3": true,
+   "pass": false,
+   "alt_gap": 3.057,
+   "H2_gap": 3.581,
+   "H2_minus_flat_pp": -0.38,
+   "G5a_shuffled_lift_over_base": {
+    "n": 7865,
+    "lift_pct": -3.01,
+    "ci": [
+     -3.58,
+     -2.42
+    ],
+    "halves": [
+     -2.99,
+     -3.02
+    ],
+    "pass": false
+   },
+   "G5a_pass": true,
+   "G5a_degenerate": false,
+   "G5b_calibrated_input_null": {
+    "reps": 25,
+    "mean_reduction_pp": -0.024,
+    "p2.5": -0.4225,
+    "p97.5": 0.1813,
+    "se": 0.1457,
+    "mde_pp": 0.4083
+   },
+   "G5b_pass": true,
+   "mde_pp": 2.1115,
+   "mde_null_only_pp": 0.4083,
+   "mde_block_se_pp": 0.7541,
+   "powered": false,
+   "version": "S"
+  },
+  "big": {
+   "n": 7865,
+   "G1": {
+    "n": 7865,
+    "gap_raw": 1.922,
+    "gap_cal": 1.628,
+    "reduction_pp": 0.294,
+    "ci": [
+     -0.462,
+     0.788
+    ],
+    "halves": [
+     0.047,
+     0.0
+    ],
+    "se": 0.3243,
+    "clear_of_zero": false,
+    "both_halves": false,
+    "material": false,
+    "G1": false
+   },
+   "floor": {
+    "reps": 40,
+    "median_pp": 1.081,
+    "p90_pp": 1.522
+   },
+   "gap_raw_worst": 1.922,
+   "gap_cal_worst": 1.628,
+   "headroom_raw": 0.841,
+   "lift_raw": {
+    "n": 7865,
+    "lift_pct": 24.56,
+    "ci": [
+     20.82,
+     28.4
+    ],
+    "halves": [
+     23.5,
+     25.62
+    ],
+    "pass": true
+   },
+   "lift_cal": {
+    "n": 7865,
+    "lift_pct": 24.65,
+    "ci": [
+     20.89,
+     28.27
+    ],
+    "halves": [
+     23.52,
+     25.79
+    ],
+    "pass": true
+   },
+   "lift_change_pp": 0.09,
+   "oracle_slope": 0.9049,
+   "oracle_gap": 1.307,
+   "oracle_beats_raw": true,
+   "G2": true,
+   "G2_underpowered": false,
+   "G3": true,
+   "pass": false,
+   "alt_gap": 1.731,
+   "G5a_shuffled_lift_over_base": {
+    "n": 7865,
+    "lift_pct": 0.02,
+    "ci": [
+     -0.03,
+     0.07
+    ],
+    "halves": [
+     0.04,
+     -0.0
+    ],
+    "pass": false
+   },
+   "G5a_pass": true,
+   "G5a_degenerate": true,
+   "G5b_calibrated_input_null": {
+    "reps": 25,
+    "mean_reduction_pp": -0.1306,
+    "p2.5": -0.8287,
+    "p97.5": 0.3156,
+    "se": 0.3304,
+    "mde_pp": 0.9255
+   },
+   "G5b_pass": true,
+   "mde_pp": 0.908,
+   "mde_null_only_pp": 0.9255,
+   "mde_block_se_pp": 0.3243,
+   "powered": false
+  }
+ }
+}

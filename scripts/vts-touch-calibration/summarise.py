@@ -13,7 +13,11 @@ The gates, as registered (forge/VTS_TOUCH_CALIBRATION_PREREG.md, with amendments
 Counted: VALIDATED >= 28 of 40, partial 20-27, NULL < 20. G4 and G5 block every verdict word.
 """
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import calib_common as C
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "analysis" / "output" / "vts-touch-calibration"
@@ -26,7 +30,14 @@ def main():
     files = sorted(MKDIR.glob("*.json")) if MKDIR.exists() else []
     M = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in files}
     g4 = json.loads((OUT / "g4_control.json").read_text(encoding="utf-8")) if (OUT / "g4_control.json").exists() else None
-    res = {"markets_done": len(M), "g4_pass": bool(g4 and g4.get("G4")), "cells": {}}
+    # provenance, so the QA script and a later reader can see what produced these numbers without opening a market file
+    seeds = sorted({d.get("seed") for d in M.values() if d.get("seed") is not None})
+    res = {"markets_done": len(M), "g4_pass": bool(g4 and g4.get("G4")),
+           "seed": seeds[0] if len(seeds) == 1 else seeds,
+           "B": C.BOOT, "blocks": "date-block bootstrap, block = one London session",
+           "ran_at": max((d.get("built") or "")[:10] for d in M.values()) if M else None,
+           "run": "corrected run; the first 2026-12-19 run is VOID (prereg amendment A3)",
+           "cells": {}}
 
     for tag, kind in CELLS:
         rows = [(n, d.get(tag, {}).get(kind)) for n, d in M.items() if d.get(tag, {}).get(kind)]

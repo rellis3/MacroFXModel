@@ -73,8 +73,8 @@
   {
    "id": "vts-touch-calibration",
    "programme": "Vol term structure",
-   "column": "running",
-   "verdict": "",
+   "column": "done",
+   "verdict": "underpowered",
    "title": "Can the vol-line touch odds be made honest in the large without losing their ranking?",
    "theory": "Owner 16 Dec after reading the live page: the touch panel's odds should be worth reading as numbers, not only as a ranking. Section 54 flagged 30 of 40 markets more than 3 pp off on at least one which-way outcome, concentrated on RETURN touches (median worst gap 3.36 pp) not inside ones (1.92 pp). H1: a walk-forward recalibration layer - Platt for big move, temperature scaling for which way, fitted cross-fitted on the calibration window only - cuts the worst gap. H2: a regime-aware layer adding rvday beats the static one",
    "why": "Forecast honesty, not edge. Nobody is on the other side of a calibration fix: it changes what a number means, not what a trade earns. It gates what a page prints",
@@ -102,20 +102,20 @@
     },
     {
      "t": "Faults fixed + verified vs the chain",
-     "done": false
+     "done": true
     },
     {
      "t": "Re-run 40 markets",
-     "done": false
+     "done": true
     },
     {
      "t": "Verdict",
-     "done": false
+     "done": true
     }
    ],
-   "outcome": "RUN 1 IS VOID - no verdict. The mandatory pre-null audit, briefed with code and data only, found that three of the four cells were not measuring the engine the desk ships: both big-move cells recalibrated a less-regularised model (nb=len(cols) where the chain uses nb=len(old), a 100x weaker L2 on four columns - EURUSD return 2.472 vs the chain's 2.078), and the inside which-way cell recalibrated model N while the chain ships S. The MDE was taken from outcome noise alone, understating the study's own session-block SE by 4.00x: the reported 0.478 pp is really 2.01 pp against a 0.5 pp bar. G5a cannot fail in the binary arm and no placebo re-runs the walk. Clean on audit: lookahead, the row join (reproduces the chain to 3 dp), units, dropped rows, and G4",
-   "decision": "Fixed in run.py and summarise.py, recorded as amendment A3 (POST-HOC, every change demotes), verifying against the chain's stored gaps before the 40-market re-run. Run 1's numbers are quarantined, not banked",
-   "next": "A design finding no fix removes, and the corrected run must report it: the layer minimises NLL while the gate reads the worst-of-three decile gap, and on the chain's own odds those two optima differ with the NLL optimum on the WRONG side - even a temperature fitted on the test rows raises the worst gap in 4 of 6 cross-checkable cells. A layer fitted to maximise likelihood is not fitted to minimise the statistic this study gates on",
+   "outcome": "UNDERPOWERED (banked). 0 of 40 markets pass G1 in any of the four cells - but the design cannot resolve what it registered: median MDE 2.03 pp on return which-way and 0.99 pp on inside, against a 0.5 pp bar, with 0 of 40 powered in either. Reaching that bar needs 24,535 sessions a market on return which-way - 97 YEARS - and we hold about 1,520. The per-market worst-of-three decile gap is too noisy to gate a 0.5 pp effect on at any sample this desk will ever have: a STATISTIC problem, not a sample problem, and the most useful thing the study produced. The one adequately powered cell (inside big move, MDE 0.35 pp, 35 of 40) is NULL and the layer makes the gap WORSE, 1.396 to 1.706 pp, with 17 of 40 worsening on a range clear of zero. G3 holds throughout: the ranking is untouched on 40 of 40 markets, which is what sections 53 and 54 validated",
+   "decision": "Run 1 of the same day is VOID. It read as a clean null and the mandatory pre-null audit found three of its four cells were not measuring the shipped engine, and that the MDE came from an outcome-only resampler understating the study's own session-block SE by 4.00x - which would have had us report a confident null. All six faults are in amendment A3 (POST-HOC, every correction demotes). After the fixes all 12 cross-checkable cells reproduce the shipped engine EXACTLY and 8 of the 12 moved. The page is NOT changed to print recalibrated odds, and is NOT changed to the null wording either: we did not show the layer fails, we showed this design cannot tell",
+   "next": "Two findings carry forward. (1) A DESIGN LIMIT no fix removes: the layer minimises NLL while the gate reads the worst-of-three decile gap, and on the chain's own odds those optima sit on opposite sides of T=1 - so even an oracle temperature fitted on the test outcomes fails to beat the raw engine on 8 of 40 return and 20 of 40 inside markets. (2) The worst-of-three HID a real movement: the layer improves the REJECTED odds in 37 of 40 markets by a median 0.99 pp while worsening NEITHER in 28 of 40, and because neither is usually the worst, the gate saw nothing. That is NOT a result and is not banked as one - per-class disaggregation is descriptive by prereg, with no CI, no both-halves check and no multiplicity correction - but it is the strongest candidate this study produced for its own prereg. NEXT PREREG: the same question on a statistic that is not a maximum (refinement/reliability decomposition or a per-outcome gap), a per-outcome layer gated per outcome, and a real placebo through the walk - because G5a is partly decorative (its binary arm cannot fail) and nothing in this study exercises the cross-fit or the block boundaries",
    "from": [
     [
      "Section 54 tables",
@@ -142,7 +142,8 @@
    ],
    "log": [
     "2026-12-16 preregistered; G4 passed; A1 added the gap statistic's noise floor; A2 re-specified G5 after its self-test failed on the gate as written",
-    "2026-12-19 run 1 finished (40 markets). Audit found 6 faults; run VOID, A3 written, fixes in, re-run pending"
+    "2026-12-19 run 1 finished (40 markets). Audit found 6 faults; run VOID, A3 written, fixes in, re-run pending",
+    "2026-12-19 corrected run banked UNDERPOWERED; research QA PASS; evidence id vts-touch-calibration with a POWER row"
    ],
    "updated": "2026-12-19"
   },
