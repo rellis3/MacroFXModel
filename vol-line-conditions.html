@@ -18,6 +18,7 @@
   .wrap{max-width:1500px;margin:0 auto;padding:16px}
   .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
   .card h2{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+  .card h3{font-size:12px;color:var(--text2);font-weight:600;margin:16px 0 6px}
   .p{color:var(--text2);margin-bottom:8px}.p b{color:var(--text)}
   .chip{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700}
   .c-explo{background:var(--warn-bg);color:var(--warn)}
@@ -127,7 +128,32 @@
   </div>
 
   <div class="card">
-    <h2>8 &middot; What price actually did, line by line</h2>
+    <h2>8 &middot; All 40 markets at once</h2>
+    <div class="key">
+      <div class="p" style="margin:0">One market's table is a story. <b>Forty markets agreeing is evidence.</b> Every row below is a
+      <b>median across markets</b> of that market's own median, plus a <b>count</b> &mdash; how many markets show the pattern &mdash; read
+      against an exact two-sided binomial test of 50/50. <b>A count near half the markets is the no-effect answer</b>, however
+      striking the per-market numbers look. Sections 9 to 12 then drill into one market at a time.</div>
+    </div>
+    <div id="xmTop"><div class="note">Loading&hellip;</div></div>
+    <h3>By line</h3>
+    <div id="xmLine" class="tw"></div>
+    <div class="note" id="xmLineNote"></div>
+    <h3>Through the London day</h3>
+    <div id="xmHour" class="tw"></div>
+    <h3>By touch number</h3>
+    <div id="xmTouch" class="tw"></div>
+    <div class="note" id="xmTouchNote"></div>
+    <h3>The big-move reading, band by band</h3>
+    <div id="xmBig" class="tw"></div>
+    <div class="note" id="xmBigNote"></div>
+    <h3>Every market</h3>
+    <div id="xmHead" class="tw"></div>
+    <div class="note" id="xmHeadNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>9 &middot; What price actually did, line by line</h2>
     <div class="key">
       <div class="p" style="margin:0"><b>This is the engine's output read back against the price action.</b> Not whether a call
       was right, and not whether it paid &mdash; what price <i>did</i>. <b>Went on</b> = how far it ran in the direction it was
@@ -140,23 +166,33 @@
   </div>
 
   <div class="card">
-    <h2>9 &middot; Through the London day</h2>
+    <h2>10 &middot; Through the London day</h2>
     <div id="atHour" class="tw"></div>
     <div class="note" id="atHourNote"></div>
   </div>
 
   <div class="card">
-    <h2>10 &middot; Does a retouch behave differently?</h2>
+    <h2>11 &middot; Does a retouch behave differently?</h2>
     <div id="atTouch" class="tw"></div>
     <div class="note" id="atTouchNote"></div>
   </div>
 
   <div class="card">
-    <h2>11 &middot; When the engine says nothing will happen</h2>
+    <h2>12 &middot; When the engine says nothing will happen</h2>
     <div class="p">The case worth checking, because it is the engine's most common and most confident statement: both the breakout
       and the reversal reading under 6%, so it is calling <b>neither</b> at around 90%. Did price stay put?</div>
     <div id="atLow" class="tw"></div>
     <div class="note" id="atLowNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>13 &middot; Does the engine know how big the move will be?</h2>
+    <div class="p">The other half of the engine's output, and the half that is <b>validated</b> (&sect;C2/C4, 40 of 40 markets, and
+      +21.3% lift forward on 1,965 live touches): at each touch it also gives the odds that the <b>next hour expands</b> &mdash; that
+      realised variance runs above 1.5&times; what the day's forecast implies. This table takes that reading and asks the same question
+      as the rest of the page: what then happened. <b>Travelled in the hour</b> is high-to-low distance, direction aside.</div>
+    <div id="atBig" class="tw"></div>
+    <div class="note" id="atBigNote"></div>
   </div>
 
   <div class="card">
@@ -195,11 +231,16 @@
 const R = 'analysis/output/vol-term-structure-surface/';
 const P = 'analysis/output/vol-line-payoff/';
 const A = 'analysis/output/vol-line-atlas/';
-let ATL = null;
+let ATL = null;                 // atlas.json: the headline per market + the across-market tables
+const MKA = {};                 // markets/<MKT>.json, fetched the first time a market is opened
 let PAY = null, CFG = 'one_close';
-const MARKETS = ['GOLD','EURUSD','NQ','GBPUSD'];
+// Sections 1-7 (the arrow splits and the payoff book) exist for these four only. The atlas covers every market it
+// found replay levels for, so the tab strip is whatever atlas.json reports and sections 1-7 say so when absent.
+const DEEP = ['GOLD','EURUSD','NQ','GBPUSD'];
+let MARKETS = DEEP.slice();
 const $ = id => document.getElementById(id);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
+const med = a => { const f = (a || []).filter(fin).sort((x, y) => x - y); return f.length ? f[Math.floor(f.length / 2)] : null; };
 const n1 = v => fin(v) ? v.toFixed(1) : '–';
 // Colour only outside about one standard error of a proportion difference at these row counts (~2 points). Painting
 // +0.6 green would contradict the page: across 19 hour cells a couple sit there by luck alone.
@@ -207,10 +248,11 @@ const NOISE = 2.0;
 const sgn = v => fin(v) ? `<span class="${v > NOISE ? 'up' : v < -NOISE ? 'dn' : 'mut'}">${v >= 0 ? '+' : '\u2212'}${Math.abs(v).toFixed(1)}</span>` : '–';
 const bar = (v, max, col) => `<span class="bars"><i style="width:${Math.max(0, Math.min(100, 100 * v / max))}%;background:${col}"></i></span>`;
 let D = null, MK = new URLSearchParams(location.search).get('m') || 'GOLD';
-if (!MARKETS.includes(MK)) MK = 'GOLD';
 
 function tabs(){
-  $('mkTabs').innerHTML = MARKETS.map(m => `<button class="tab" aria-pressed="${m === MK}" data-m="${m}">${m}</button>`).join('');
+  $('mkTabs').innerHTML = MARKETS.map(m => `<button class="tab" aria-pressed="${m === MK}" data-m="${m}"
+    title="${DEEP.includes(m) ? 'all sections' : 'sections 8-12 only (the arrow splits and the payoff book were run on four markets)'}"
+    >${m}${DEEP.includes(m) ? '' : '<span class="mut"> \u00b7</span>'}</button>`).join('');
   $('mkTabs').querySelectorAll('button').forEach(b => b.onclick = () => {
     MK = b.dataset.m; history.replaceState(null, '', '?m=' + MK); tabs(); render();
   });
@@ -231,8 +273,16 @@ const asRows = (obj, name = k => k) => Object.entries(obj).map(([k, v]) =>
   ({ k: name(k), n: v.n, hit: v.arrow_hit, best: v.best_simple, diff: v.arrow_minus_best, neither: v.neither }));
 
 function render(){
+  renderAcross();
+  renderAtlas();
   const m = D?.[MK];
-  if (!m) { $('fifths').innerHTML = '<div class="err">No data for ' + MK + '</div>'; return; }
+  if (!m) {
+    const msg = `<div class="note">${MK} is not one of the four markets sections 1 to 7 were run on
+      (${DEEP.join(', ')}). <b>Sections 8 to 12 below cover it in full.</b></div>`;
+    for (const id of ['fifths','touch','family','side','hour','band','payLine','book']) if ($(id)) $(id).innerHTML = msg;
+    for (const id of ['fifthsNote','touchNote','familyNote','hourNote','bandNote','payLineNote','bookNote']) if ($(id)) $(id).innerHTML = '';
+    return;
+  }
 
   // 1 - margin fifths. The benchmark columns are the whole point, so they sit next to the hit rate.
   const F = m.by_margin_fifth;
@@ -276,7 +326,6 @@ function render(){
   const cells = H.length + T.length + FAM.length + 2;
   const pos = [...H, ...T, ...FAM].filter(r => r.diff > NOISE).length;
   renderPayoff();
-  renderAtlas();
   $('hourNote').innerHTML = `Hours are London, and a thin hour swings a long way on its own.
     <b>Count the cells before believing one.</b> This page shows ${cells} slices of ${MK}; at a one-in-six chance each, about
     ${(cells / 6).toFixed(0)} would clear +${NOISE.toFixed(1)} by luck alone. ${pos} actually do${pos === 1 ? 'es' : ''}.
@@ -366,9 +415,159 @@ function atlasRows(rows, label, warnCut){
   </tbody></table>`;
 }
 
-function renderAtlas(){
-  const m = ATL?.markets?.[MK];
-  if (!m) { $('atLine').innerHTML = '<div class="note">Atlas table not loaded.</div>'; return; }
+/** The across-market view: a median of market medians, and a count read against chance. */
+function pTxt(k, n, p){
+  if (!fin(p)) return '\u2013';
+  const cls = p < 0.05 ? (k > n / 2 ? 'up' : 'dn') : 'mut';
+  return `<span class="${cls}">${k} of ${n}</span> <span class="mut">p=${p < 0.001 ? '<0.001' : p.toFixed(3)}</span>`;
+}
+function xmRows(rows, label, warnCut){
+  return `<table><thead><tr><th>${label}</th><th>markets</th><th>touches</th><th>engine said<br>nothing</th>
+      <th>actually<br>nothing</th><th>went on<br>(median of medians)</th><th>turned back</th>
+      <th>on &minus; back</th><th>markets running further on</th><th>time to<br>resolve</th></tr></thead><tbody>
+    ${rows.map(r => { const c = r.c; return `<tr><td><b>${r.k}</b>${warnCut && c.truncated_pct_median > 0 ? ' <span class="chip c-explo" title="the session ends at 22:00, so these never get a full 4 hours">cut short</span>' : ''}</td>
+      <td>${c.markets}</td><td>${c.touches.toLocaleString()}</td>
+      <td class="mut">${n1(c.said_neither_pct_median)}%</td>
+      <td>${bar(c.neither_pct_median, 100, 'var(--text3)')}${n1(c.neither_pct_median)}%</td>
+      <td><b>${dr(c.went_on_median)}</b></td><td>${dr(c.turned_back_median)}</td>
+      <td class="${fin(c.on_minus_back_median) && Math.abs(c.on_minus_back_median) > 0.02 ? (c.on_minus_back_median > 0 ? 'up' : 'dn') : 'mut'}">${fin(c.on_minus_back_median) ? (c.on_minus_back_median >= 0 ? '+' : '\u2212') + Math.abs(c.on_minus_back_median).toFixed(3) : '\u2013'}</td>
+      <td>${pTxt(c.markets_went_on_further, c.markets, c.p_vs_half)}</td>
+      <td class="mut">${fin(c.minutes_median) ? Math.round(c.minutes_median) + ' min' : '\u2013'}</td></tr>`; }).join('')}
+  </tbody></table>`;
+}
+
+function renderAcross(){
+  if (!ATL?.across_markets) { $('xmTop').innerHTML = '<div class="note">Across-market tables not loaded.</div>'; return; }
+  const X = ATL.across_markets, sy = ATL.symmetry, rt = ATL.retouch;
+  // Two numbers decide each row and the page must show both: the COUNT (is there a lean at all) and the SIZE (is it
+  // worth anything). A sign test on 0.001-sized differences can clear chance while changing nothing you could use.
+  const verdict = (k, n, pv, size, floor) => {
+    if (!fin(pv)) return '<b class="mut">not enough markets</b>';
+    if (pv >= 0.05) return '<b class="mut">no &mdash; consistent with chance</b>';
+    if (!fin(size) || Math.abs(size) < floor) return '<b class="mut">consistent, but too small to use</b>';
+    return '<b class="up">holds across markets</b>';
+  };
+  const typ = sy.typical_went_on;
+  const hd0 = ATL.headline || [];
+  const bigSaid = med(hd0.map(h => h.big_said_pct)), bigHap = med(hd0.map(h => h.big_happened_pct));
+  $('xmTop').innerHTML = `<div class="p"><b>${ATL.markets_built} markets, ${ATL.totals.touches.toLocaleString()} touches,
+      ${ATL.totals.days.toLocaleString()} sessions.</b> The questions four markets could not answer. <b>Read the count and the
+      size together</b> &mdash; a lean that is in nearly every market but worth a hundredth of a day's range is consistent, and
+      still not something to trade.</div>
+    <table><thead><tr><th>Question</th><th>Markets agreeing</th><th>Typical size</th><th>Read</th></tr></thead><tbody>
+      <tr><td><b>Does price run further ON than BACK?</b><br><span class="mut">the direction question, market by market</span></td>
+        <td>${pTxt(sy.markets_went_on_further, sy.markets, sy.p_vs_half)}</td>
+        <td>${dr(sy.on_minus_back_median)} <span class="mut">of a ${dr(typ)} run (${fin(typ) && typ ? n1(100 * sy.on_minus_back_median / typ) : '&ndash;'}%)</span></td>
+        <td>${verdict(sy.markets_went_on_further, sy.markets, sy.p_vs_half, sy.on_minus_back_median, 0.02)}</td></tr>
+      <tr><td><b>Does a 4th+ touch run further than a 1st?</b></td>
+        <td>${pTxt(rt.further_than_first, rt.markets, rt.p_vs_half)}</td>
+        <td>${dr(rt.went_on_delta_median)} <span class="mut">day-ranges further</span></td>
+        <td>${verdict(rt.further_than_first, rt.markets, rt.p_vs_half, rt.went_on_delta_median, 0.02)}</td></tr>
+      <tr><td><b>Does a 4th+ touch take LONGER to resolve?</b></td>
+        <td>${pTxt(rt.slower_than_first, rt.markets, rt.p_slower_vs_half)}</td>
+        <td>${fin(rt.minutes_delta_median) ? (rt.minutes_delta_median >= 0 ? '+' : '\u2212') + Math.abs(Math.round(rt.minutes_delta_median)) + ' min' : '\u2013'}</td>
+        <td>${verdict(rt.slower_than_first, rt.markets, rt.p_slower_vs_half, rt.minutes_delta_median, 5)}</td></tr>
+      <tr><td><b>Is the BIG-MOVE reading calibrated?</b><br><span class="mut">the validated half of the engine</span></td>
+        <td class="mut">&ndash;</td>
+        <td>said ${n1(bigSaid)}% / happened ${n1(bigHap)}%</td>
+        <td>${fin(bigSaid) && fin(bigHap) ? (Math.abs(bigHap - bigSaid) <= 5 ? '<b class="up">yes &mdash; within ' + Math.abs(bigHap - bigSaid).toFixed(1) + ' points</b>' : '<b class="dn">off by ' + Math.abs(bigHap - bigSaid).toFixed(1) + ' points</b>') : '<span class="mut">&ndash;</span>'}</td></tr>
+      <tr><td><b>Does a 4th+ touch go nowhere less often?</b></td>
+        <td class="mut">&ndash;</td>
+        <td>${fin(rt.neither_delta_median) ? (rt.neither_delta_median >= 0 ? '+' : '\u2212') + Math.abs(rt.neither_delta_median).toFixed(1) + ' pts' : '\u2013'}</td>
+        <td class="mut">size only &mdash; see the touch table below</td></tr>
+    </tbody></table>`;
+
+  const nm = k => NM[k] || k;
+  const L = Object.entries(X.by_line).map(([k, c]) => ({ k: nm(k), c })).sort((a, b) => b.c.went_on_median - a.c.went_on_median);
+  const thin = `<div class="note">Needs at least five markets with ${ATL.min_cell}+ touches in the cell. Built so far:
+    <b>${ATL.markets_built}</b>${ATL.markets_missing?.length ? `, still to build: ${ATL.markets_missing.length}
+    (<code>sh scripts/vol-line-atlas/build_slim.sh</code>, then rebuild the atlas)` : ''}.</div>`;
+  $('xmLine').innerHTML = L.length ? xmRows(L, 'Line') : thin;
+  if (L.length) {
+    const dead = L[L.length - 1], live = L[0];
+    const lean = L.filter(r => fin(r.c.p_vs_half) && r.c.p_vs_half < 0.05);
+    $('xmLineNote').innerHTML = `<b>Across markets:</b> the liveliest line is <b>${live.k}</b> (${dr(live.c.went_on_median)} day-ranges,
+      ${n1(live.c.neither_pct_median)}% go nowhere) and the deadest is <b>${dead.k}</b> (${dr(dead.c.went_on_median)},
+      ${n1(dead.c.neither_pct_median)}%). That ranking of <i>activity</i> is the real structure here.
+      ${lean.length ? `<b>${lean.length} line${lean.length === 1 ? '' : 's'} show a directional lean that clears chance across markets:
+        ${lean.map(r => `${r.k} (${r.c.markets_went_on_further} of ${r.c.markets}, gap ${dr(r.c.on_minus_back_median)})`).join(', ')}.</b>
+        Check the gap column before reading anything into that &mdash; a lean present in most markets but worth under 0.02 day-ranges is
+        consistent and unusable. And ${L.length} lines are tested here, so at one in twenty about ${(L.length / 20).toFixed(1)} would clear
+        chance by luck alone. A line with a count <i>and</i> a gap is a candidate for its own pre-registered test, not a result.`
+        : `<b>Not one line runs further on than back in enough markets to clear chance.</b> Each count sits near half,
+           which is what symmetry looks like &mdash; and it is why there is no direction to trade at these lines.`}`;
+  }
+
+  const H = Object.entries(X.by_hour).map(([k, c]) => ({ k: k + ':00', c })).sort((x, y) => x.k.localeCompare(y.k));
+  $('xmHour').innerHTML = H.length ? xmRows(H, 'London hour', true) : thin;
+
+  const T = Object.entries(X.by_touch).map(([k, c]) => ({ k: k === '4+' ? '4th or later' : k + (k === '1' ? 'st' : k === '2' ? 'nd' : 'rd') + ' touch', c }));
+  $('xmTouch').innerHTML = T.length ? xmRows(T, 'Touch of this line today') : thin;
+  if (T.length > 1) {
+    const t1 = T[0].c, tl = T[T.length - 1].c;
+    $('xmTouchNote').innerHTML = `<b>Across markets:</b> a fourth-or-later touch runs ${dr(tl.went_on_median)} day-ranges against
+      ${dr(t1.went_on_median)} for a first, and goes nowhere ${n1(tl.neither_pct_median)}% against ${n1(t1.neither_pct_median)}%.
+      Time to resolve moves from ${Math.round(t1.minutes_median)} to ${Math.round(tl.minutes_median)} minutes.
+      <b>${rt.p_slower_vs_half < 0.05 ? 'The slowdown is the one thing a retouch reliably changes' : 'Even the slowdown does not clear chance across markets'}</b>
+      (${rt.slower_than_first} of ${rt.markets} markets), while how far it goes does not
+      (${rt.further_than_first} of ${rt.markets}).`;
+  }
+
+  const Gb = Object.entries(X.by_big_move_band || {}).map(([k, c]) => ({ k: k.replace('-101', '%+').replace('-', '\u2013') + (k.endsWith('101') ? '' : '%'), c }))
+    .sort((a, b) => (a.c.big_said_pct_median ?? 0) - (b.c.big_said_pct_median ?? 0));
+  if (Gb.length) {
+    $('xmBig').innerHTML = `<table><thead><tr><th>Big-move reading</th><th>markets</th><th>touches</th><th>engine said big</th>
+        <th>actually big</th><th>gap</th><th>travelled in the hour</th><th>went nowhere in 4 h</th></tr></thead><tbody>
+      ${Gb.map(r => { const c = r.c, gp = fin(c.big_happened_pct_median) ? c.big_happened_pct_median - c.big_said_pct_median : null; return `<tr>
+        <td><b>${r.k}</b></td><td>${c.markets}</td><td>${c.touches.toLocaleString()}</td>
+        <td class="mut">${n1(c.big_said_pct_median)}%</td>
+        <td>${bar(c.big_happened_pct_median ?? 0, 100, 'var(--blue)')}<b>${n1(c.big_happened_pct_median)}%</b></td>
+        <td class="${fin(gp) && Math.abs(gp) > 5 ? 'dn' : 'mut'}">${fin(gp) ? (gp >= 0 ? '+' : '\u2212') + Math.abs(gp).toFixed(1) : '\u2013'}</td>
+        <td><b>${dr(c.hour1_travelled_median)}</b></td><td>${n1(c.neither_pct_median)}%</td></tr>`; }).join('')}
+    </tbody></table>`;
+    const b0 = Gb[0].c, bN = Gb[Gb.length - 1].c;
+    const worst = Math.max(...Gb.map(r => fin(r.c.big_happened_pct_median) ? Math.abs(r.c.big_happened_pct_median - r.c.big_said_pct_median) : 0));
+    $('xmBigNote').innerHTML = `<b>Across markets, this is the one thing on the page that works.</b> From
+      ${n1(b0.big_said_pct_median)}% said / ${n1(b0.big_happened_pct_median)}% happened at the bottom to
+      ${n1(bN.big_said_pct_median)}% / ${n1(bN.big_happened_pct_median)}% at the top, worst band off by
+      ${worst.toFixed(1)} points, and the distance price travels in the hour rising from ${dr(b0.hour1_travelled_median)} to
+      ${dr(bN.hour1_travelled_median)} day-ranges. <b>Size, not side.</b>`;
+  } else { $('xmBig').innerHTML = thin; }
+
+  const Hd = ATL.headline || [];
+  $('xmHead').innerHTML = `<table><thead><tr><th>Market</th><th>touches</th><th>sessions</th><th>went on</th><th>turned back</th>
+      <th>on &minus; back</th><th>engine said<br>nothing</th><th>actually<br>nothing</th><th>low read:<br>actually nothing</th>
+      <th>big move:<br>said / happened</th></tr></thead><tbody>
+    ${Hd.map(h => { const d = h.went_on - h.turned_back; return `<tr><td><b><a href="?m=${h.market}">${h.market}</a></b></td>
+      <td>${h.touches.toLocaleString()}</td><td class="mut">${h.days.toLocaleString()}</td>
+      <td>${dr(h.went_on)}</td><td>${dr(h.turned_back)}</td>
+      <td class="${Math.abs(d) > 0.02 ? (d > 0 ? 'up' : 'dn') : 'mut'}">${d >= 0 ? '+' : '\u2212'}${Math.abs(d).toFixed(3)}</td>
+      <td class="mut">${n1(h.said_neither_pct)}%</td><td>${n1(h.neither_pct)}%</td>
+      <td>${h.low_read_n >= 100 ? `<b>${n1(h.low_read_neither_pct)}%</b> <span class="mut">(n=${h.low_read_n.toLocaleString()})</span>` : '<span class="mut">thin</span>'}</td>
+      <td class="${fin(h.big_said_pct) && fin(h.big_happened_pct) && Math.abs(h.big_happened_pct - h.big_said_pct) <= 5 ? 'up' : 'mut'}">${n1(h.big_said_pct)}% / <b>${n1(h.big_happened_pct)}%</b></td></tr>`; }).join('')}
+  </tbody></table>`;
+  const calib = Hd.filter(h => fin(h.neither_pct) && fin(h.said_neither_pct));
+  const within5 = calib.filter(h => Math.abs(h.neither_pct - h.said_neither_pct) <= 5).length;
+  $('xmHeadNote').innerHTML = `<b>Click a market to drill into it.</b> The last three columns are the engine's one clear skill:
+    what it said about stillness against what happened. <b>${within5} of ${calib.length} markets land within 5 points</b>, and where the
+    engine calls neither at around 90% (both readings under 6%) price does exactly that in the great majority.
+    The "on &minus; back" column is the direction question market by market: values are coloured only beyond
+    0.020 day-ranges, and they do not agree on a sign.`;
+}
+
+async function renderAtlas(){
+  if (!MKA[MK]) {
+    $('atLine').innerHTML = '<div class="note">Loading ' + MK + '&hellip;</div>';
+    try {
+      const r = await fetch(A + 'markets/' + MK + '.json', {cache:'no-store'});
+      MKA[MK] = r.ok ? await r.json() : null;
+    } catch (e) { MKA[MK] = null; }
+  }
+  const m = MKA[MK];
+  if (!m) { $('atLine').innerHTML = `<div class="note">No atlas file for ${MK}. It is built by
+    <code>node scripts/vol-line-atlas/build.mjs ${MK}</code>, which needs that market's replay levels on disk.</div>`;
+    for (const id of ['atHour','atTouch','atLow','atBig','atLineNote','atHourNote','atTouchNote','atLowNote','atBigNote']) if ($(id)) $(id).innerHTML = '';
+    return; }
 
   const L = Object.entries(m.by_line).map(([k, c]) => ({ k: NM[k] || k, c })).sort((a, b) => b.c.went_on.median - a.c.went_on.median);
   $('atLine').innerHTML = atlasRows(L, 'Line');
@@ -410,6 +609,35 @@ function renderAtlas(){
     <br><b>What does move is the clock</b>: a later touch takes ${dm >= 0 ? 'about ' + dm + ' minutes longer' : 'about ' + Math.abs(dm) + ' minutes less'}
     to resolve when it resolves at all. A line being hit repeatedly mostly changes how long it takes, not how far it goes.`;
 
+  const G = Object.entries(m.by_big_move_band || {}).map(([k, c]) => ({ k: k.replace('-101', '%+').replace('-', '\u2013') + (k.endsWith('101') ? '' : '%'), c }))
+    .sort((a, b) => (a.c.big_move?.said_pct ?? 0) - (b.c.big_move?.said_pct ?? 0));
+  if (G.length) {
+    $('atBig').innerHTML = `<table><thead><tr><th>Big-move reading</th><th>touches</th><th>engine said<br>big</th>
+        <th>actually<br>big</th><th>gap</th><th>travelled in<br>the hour (median)</th><th>travelled in<br>the hour (top 10%)</th>
+        <th>went nowhere<br>in 4 h</th></tr></thead><tbody>
+      ${G.map(r => { const c = r.c, b = c.big_move, gp = fin(b?.happened_pct) ? b.happened_pct - b.said_pct : null; return `<tr>
+        <td><b>${r.k}</b></td><td>${c.n.toLocaleString()}</td>
+        <td class="mut">${n1(b?.said_pct)}%</td>
+        <td>${bar(b?.happened_pct ?? 0, 100, 'var(--blue)')}<b>${n1(b?.happened_pct)}%</b></td>
+        <td class="${fin(gp) && Math.abs(gp) > 5 ? 'dn' : 'mut'}">${fin(gp) ? (gp >= 0 ? '+' : '\u2212') + Math.abs(gp).toFixed(1) : '\u2013'}</td>
+        <td><b>${dr(c.first_hour?.travelled_median)}</b></td><td class="mut">${dr(c.first_hour?.travelled_p90)}</td>
+        <td>${n1(c.happened_pct.neither)}%</td></tr>`; }).join('')}
+    </tbody></table>`;
+    const g0 = G[0].c, gN = G[G.length - 1].c;
+    const gaps = G.map(r => fin(r.c.big_move?.happened_pct) ? Math.abs(r.c.big_move.happened_pct - r.c.big_move.said_pct) : null).filter(fin);
+    const mono = G.every((r, i) => i === 0 || (r.c.first_hour?.travelled_median ?? 0) >= (G[i - 1].c.first_hour?.travelled_median ?? 0));
+    $('atBigNote').innerHTML = `<b>${MK}:</b> this is the engine working. In the lowest band it says ${n1(g0.big_move.said_pct)}% and
+      ${n1(g0.big_move.happened_pct)}% of those hours expanded; in the highest it says ${n1(gN.big_move.said_pct)}% and
+      ${n1(gN.big_move.happened_pct)}% did. The largest gap across the ${G.length} bands is
+      ${gaps.length ? Math.max(...gaps).toFixed(1) : '\u2013'} points.
+      ${mono ? '<b>And the distance rises with it at every step</b>' : 'The distance broadly rises with it'}:
+      price travels ${dr(g0.first_hour?.travelled_median)} day-ranges in the hour at the bottom and
+      ${dr(gN.first_hour?.travelled_median)} at the top &mdash; ${fin(g0.first_hour?.travelled_median) && g0.first_hour.travelled_median
+        ? n1(100 * (gN.first_hour.travelled_median / g0.first_hour.travelled_median - 1)) + '% further' : ''}.
+      <b>This is the reading to use.</b> It says how much is about to happen, not which way, and the rest of this page is the
+      evidence that the which-way half does not work.`;
+  } else { $('atBig').innerHTML = `<div class="note">No big-move reading stored for ${MK}.</div>`; }
+
   const low = m.both_readings_under_6pct;
   if (low) {
     $('atLow').innerHTML = atlasRows([{ k: 'both readings under 6%', c: low }, { k: 'every touch, for comparison', c: a }], 'Case');
@@ -422,6 +650,17 @@ function renderAtlas(){
 }
 
 (async function(){
+  try {
+    const q = await fetch(A + 'atlas.json', {cache:'no-store'});
+    if (q.ok) {
+      ATL = await q.json();
+      const built = (ATL.headline || []).map(h => h.market);
+      // the four deep markets first, then every other market the atlas built, so the strip reads in order of depth
+      MARKETS = DEEP.filter(m => built.includes(m)).concat(built.filter(m => !DEEP.includes(m)).sort());
+      if (!MARKETS.length) MARKETS = DEEP.slice();
+    }
+  } catch (e) { ATL = null; }
+  if (!MARKETS.includes(MK)) MK = MARKETS[0] || 'GOLD';
   tabs();
   try {
     const r = await fetch(R + 'tables/be6_arrow_direction.json', {cache:'no-store'});
@@ -429,17 +668,15 @@ function renderAtlas(){
     D = await r.json();
   } catch (e) {
     $('fifths').innerHTML = `<div class="err">Could not load the backtest table: ${e.message}</div>
-      <div class="note">It is served from <code>${R}tables/be6_arrow_direction.json</code>, the same place the Replay study reads from.</div>`;
+      <div class="note">It is served from <code>${R}tables/be6_arrow_direction.json</code>, the same place the Replay study reads from.
+      Sections 8 to 12 do not depend on it.</div>`;
+    renderAcross(); renderAtlas();
     return;
   }
   try {
     const q = await fetch(P + 'payoff.json', {cache:'no-store'});
     if (q.ok) PAY = await q.json();
   } catch (e) { PAY = null; }
-  try {
-    const q = await fetch(A + 'atlas.json', {cache:'no-store'});
-    if (q.ok) ATL = await q.json();
-  } catch (e) { ATL = null; }
   render();
 })();
 </script>

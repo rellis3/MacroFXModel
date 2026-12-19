@@ -862,3 +862,7 @@ analysis/output/market-stats-pd-break-oot/_rows_*.parquet
 
 # render scratch from the Options read build (2026-12-18)
 scratchpad/read-render.*
+
+# vol-line atlas inputs: slim replay levels for the 36 extra markets, rebuilt by
+# VTS_U1_SLIM=1 python scripts/vol-term-structure/u1_levels.py <MARKET> (~400 MB for 40 markets)
+analysis/output/vol-term-structure-surface/replay_levels_slim/
