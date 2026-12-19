@@ -17,8 +17,8 @@ history, with a labelled backfill; (c) every reader in section 6 reads the engin
 
 ## 2. Where we are (measured 2026-12-19)
 
-**The core is in good shape below the states.** Layer 0 has one service per outside source. Layer 1 has 24 datasets
-(`js/core/registry.js`), 20 of them adopted. 66 older engines are wrapped like for like (`js/core/engines.js`). The catalogue
+**The core is in good shape below the states.** Layer 0 has one service per outside source. The core has 26 built datasets
+(`js/core/registry.js`: 16 adopted, 2 switching, 8 still in shadow). 66 older engines are wrapped like for like (`js/core/engines.js`). The catalogue
 holds 705 routes on their layers.
 
 **The states themselves are computed in several places.** This is the same problem the core fixed for central-bank pricing
