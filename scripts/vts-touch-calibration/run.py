@@ -62,18 +62,18 @@ def chain(name):
     return B10, C1, W, B
 
 
-def crossfit(C1, X, y, dates, K, best, folds=5):
+def crossfit(C1, X, y, dates, K, best, nb, folds=5):
     ud = np.unique(dates)
     P = np.zeros((len(y), K))
     for cut in np.array_split(ud, folds):
         m = np.isin(dates, cut)
         if m.all() or not m.any():
             continue
-        P[m] = C1.fit_pred(X[~m], y[~m], X[m], best, K, X.shape[1])
+        P[m] = C1.fit_pred(X[~m], y[~m], X[m], best, K, nb)
     return P
 
 
-def pass_blocks(C1, T, cols, ycol, K, want_rv):
+def pass_blocks(C1, T, cols, ycol, K, want_rv, nb):
     """One walk of the chain's blocks. Fits the engine, its cross-fitted twin and every layer inside the same block."""
     out = {k: [] for k in ("ix", "y", "dates", "raw", "bench", "flat", "alt", "rv")}
     for c0, t0, t1 in C1.blocks():
@@ -85,11 +85,11 @@ def pass_blocks(C1, T, cols, ycol, K, want_rv):
         if len(tr) < 100 or len(va) < 50:
             tr = va = cal
         X = lambda d: d[cols].to_numpy()
-        best = min(C1.CS, key=lambda c: C1.ll_rows(C1.fit_pred(X(tr), tr[ycol].to_numpy(), X(va), c, K, len(cols)),
+        best = min(C1.CS, key=lambda c: C1.ll_rows(C1.fit_pred(X(tr), tr[ycol].to_numpy(), X(va), c, K, nb),
                                                    va[ycol].to_numpy()).mean())
         Xc, yc, dc = X(cal), cal[ycol].to_numpy(), cal["date"].to_numpy()
-        Pte = C1.fit_pred(Xc, yc, X(te), best, K, len(cols))
-        Poof = crossfit(C1, Xc, yc, dc, K, best)
+        Pte = C1.fit_pred(Xc, yc, X(te), best, K, nb)
+        Poof = crossfit(C1, Xc, yc, dc, K, best, nb)
         sh = cal.groupby("cell")[ycol].apply(lambda v: np.bincount(v, minlength=K) + 1).to_dict()
         al = np.bincount(yc, minlength=K) + 1
         out["bench"].append(np.array([(lambda z: z / z.sum())(sh.get(c, al)) for c in te.cell]))
@@ -136,6 +136,11 @@ def gates(B, W, K, label):
     # registered layer could reach if the calibration window told it the truth. If the oracle does not close the gap
     # either, the defect is not the shape this layer can fix, and no amount of fitting would have helped.
     if K == 3:
+        out["gap_raw_class"] = C.gap3(B, y, raw)
+        out["gap_cal_class"] = C.gap3(B, y, cal)
+        out["worst_class_switched"] = bool(
+            max(range(3), key=lambda k: out["gap_raw_class"][("through", "rejected", "neither")[k]])
+            != max(range(3), key=lambda k: out["gap_cal_class"][("through", "rejected", "neither")[k]]))
         oracle = C.temp_apply(raw, C.temp_fit(raw, y))
         out["oracle_T"] = round(float(C.temp_fit(raw, y)), 4)
         out["oracle_gap"] = round(float(C._worst3(y, oracle)), 3)
@@ -156,7 +161,7 @@ def gates(B, W, K, label):
     return out
 
 
-def g5(B, W, K, seed):
+def g5(B, W, K, seed, block_se):
     """G5a full shuffle: no log-loss lift over the calibration base rate. G5b calibrated-input null: the MDE."""
     y, raw, dates = W["y"], W["raw"], W["dates"]
     rng = np.random.default_rng(seed)
@@ -170,11 +175,16 @@ def g5(B, W, K, seed):
         fixed = np.column_stack([1 - p, p])
     lift = B.score(pd.DataFrame({"date": dates}), np.arange(len(ysh)), ll(fixed, ysh), ll(base, ysh))
     nul = C.null_from_P(dates, raw, HALF, method="temperature" if K == 3 else "platt", K=K, seed=seed)
+    mde = round(2.8 * float(block_se), 4)        # same 2.8 x SE convention null_from_P uses, on the honest SE
     return {"G5a_shuffled_lift_over_base": lift,
             "G5a_pass": bool(lift is None or lift["ci"][0] <= 0),
+            "G5a_degenerate": bool(K == 2),       # see RESULTS: Platt drives the slope to 0 on shuffled labels, so
+                                                  # the recalibrated odds ARE the benchmark and the lift is
+                                                  # identically 0. The binary arm of this gate cannot fail.
             "G5b_calibrated_input_null": nul,
             "G5b_pass": bool(nul["p2.5"] <= 0 <= nul["p97.5"]),
-            "mde_pp": nul["mde_pp"], "powered": bool(nul["mde_pp"] <= 0.5)}
+            "mde_pp": mde, "mde_null_only_pp": nul["mde_pp"], "mde_block_se_pp": round(float(block_se), 4),
+            "powered": bool(mde <= 0.5)}
 
 
 def one(name):
@@ -183,15 +193,19 @@ def one(name):
     res = {"instrument": name, "seed": C.SEED, "built": time.strftime("%Y-%m-%dT%H:%M:%S")}
     for tag, ret in (("inside", False), ("return", True)):
         T, slim, old = B10.table(ret)
-        cols = (W.BASE + B10.DIST) if ret else list(W.BASE)       # what the live engine ships for this touch kind
+        # S = BASE + DIST for BOTH touch kinds: that is the chain's own selection and the only which-way engine it
+        # ships (be10_summary.json use="S"). nb matches the chain exactly: len(W.BASE) + 2 for S, len(old) for big.
+        cols, nbw = W.BASE + B10.DIST, len(W.BASE) + 2
         res[tag] = {}
-        w = pass_blocks(C1, T, cols, "w", 3, want_rv=("rvday" in T))
+        w = pass_blocks(C1, T, cols, "w", 3, want_rv=("rvday" in T), nb=nbw)
         if w:
-            res[tag]["which"] = gates(B, w, 3, "which") | g5(B, w, 3, C.SEED + 1)
-            res[tag]["which"]["version"] = "S" if ret else "N"
-        wb = pass_blocks(C1, T[T.y >= 0], slim, "y", 2, want_rv=False)
+            gw = gates(B, w, 3, "which")
+            res[tag]["which"] = gw | g5(B, w, 3, C.SEED + 1, gw["G1"]["se"])
+            res[tag]["which"]["version"] = "S"
+        wb = pass_blocks(C1, T[T.y >= 0], slim, "y", 2, want_rv=False, nb=len(old))
         if wb:
-            res[tag]["big"] = gates(B, wb, 2, "big") | g5(B, wb, 2, C.SEED + 2)
+            gb = gates(B, wb, 2, "big")
+            res[tag]["big"] = gb | g5(B, wb, 2, C.SEED + 2, gb["G1"]["se"])
         print(f"  {name} {tag}: which gap {res[tag].get('which',{}).get('gap_raw_worst')} -> "
               f"{res[tag].get('which',{}).get('gap_cal_worst')}  ({time.time()-t0:.0f}s)", flush=True)
     MKDIR.mkdir(parents=True, exist_ok=True)

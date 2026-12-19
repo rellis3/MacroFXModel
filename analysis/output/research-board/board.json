@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -70,6 +70,142 @@
   }
  ],
  "cards": [
+  {
+   "id": "vts-touch-calibration",
+   "programme": "Vol term structure",
+   "column": "running",
+   "verdict": "",
+   "title": "Can the vol-line touch odds be made honest in the large without losing their ranking?",
+   "theory": "Owner 16 Dec after reading the live page: the touch panel's odds should be worth reading as numbers, not only as a ranking. Section 54 flagged 30 of 40 markets more than 3 pp off on at least one which-way outcome, concentrated on RETURN touches (median worst gap 3.36 pp) not inside ones (1.92 pp). H1: a walk-forward recalibration layer - Platt for big move, temperature scaling for which way, fitted cross-fitted on the calibration window only - cuts the worst gap. H2: a regime-aware layer adding rvday beats the static one",
+   "why": "Forecast honesty, not edge. Nobody is on the other side of a calibration fix: it changes what a number means, not what a trade earns. It gates what a page prints",
+   "objective": "Per market and per cell: G1 reduction >= 0.5 pp with the 95% range clear of 0 and both halves the same sign, G2 worst gap <= 3.0 pp read against that market's own noise floor, G3 the log-loss lift must not fall by more than 1 pp. Study-wide G4 known-temperature control and G5 placebo block every verdict word. VALIDATED >= 28 of 40, partial 20-27, NULL < 20",
+   "steps": [
+    {
+     "t": "Prereg + G4 control (passed)",
+     "done": true
+    },
+    {
+     "t": "G5 self-test (forced amendment A2)",
+     "done": true
+    },
+    {
+     "t": "Noise floor gated (amendment A1)",
+     "done": true
+    },
+    {
+     "t": "Run 1, 40 markets",
+     "done": true
+    },
+    {
+     "t": "Bug audit before any verdict",
+     "done": true
+    },
+    {
+     "t": "Faults fixed + verified vs the chain",
+     "done": false
+    },
+    {
+     "t": "Re-run 40 markets",
+     "done": false
+    },
+    {
+     "t": "Verdict",
+     "done": false
+    }
+   ],
+   "outcome": "RUN 1 IS VOID - no verdict. The mandatory pre-null audit, briefed with code and data only, found that three of the four cells were not measuring the engine the desk ships: both big-move cells recalibrated a less-regularised model (nb=len(cols) where the chain uses nb=len(old), a 100x weaker L2 on four columns - EURUSD return 2.472 vs the chain's 2.078), and the inside which-way cell recalibrated model N while the chain ships S. The MDE was taken from outcome noise alone, understating the study's own session-block SE by 4.00x: the reported 0.478 pp is really 2.01 pp against a 0.5 pp bar. G5a cannot fail in the binary arm and no placebo re-runs the walk. Clean on audit: lookahead, the row join (reproduces the chain to 3 dp), units, dropped rows, and G4",
+   "decision": "Fixed in run.py and summarise.py, recorded as amendment A3 (POST-HOC, every change demotes), verifying against the chain's stored gaps before the 40-market re-run. Run 1's numbers are quarantined, not banked",
+   "next": "A design finding no fix removes, and the corrected run must report it: the layer minimises NLL while the gate reads the worst-of-three decile gap, and on the chain's own odds those two optima differ with the NLL optimum on the WRONG side - even a temperature fitted on the test rows raises the worst gap in 4 of 6 cross-checkable cells. A layer fitted to maximise likelihood is not fitted to minimise the statistic this study gates on",
+   "from": [
+    [
+     "Section 54 tables",
+     "vts-one-read-cog-vs-ours"
+    ],
+    [
+     "Atlas corroboration",
+     "vol-line-atlas"
+    ]
+   ],
+   "links": [
+    [
+     "Prereg",
+     "forge/VTS_TOUCH_CALIBRATION_PREREG.md"
+    ],
+    [
+     "Register",
+     "plans/RESEARCH_REGISTER.md"
+    ],
+    [
+     "Forward record",
+     "vts-touch-live-gap"
+    ]
+   ],
+   "log": [
+    "2026-12-16 preregistered; G4 passed; A1 added the gap statistic's noise floor; A2 re-specified G5 after its self-test failed on the gate as written",
+    "2026-12-19 run 1 finished (40 markets). Audit found 6 faults; run VOID, A3 written, fixes in, re-run pending"
+   ],
+   "updated": "2026-12-19"
+  },
+  {
+   "id": "vol-line-atlas",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "context",
+   "title": "The vol-line atlas: the engine's own output read back against price action, on all 40 markets",
+   "theory": "Owner 18 Dec: \"it was meant to be the analysis outcome against price action to find trends in analysis against each and every line\". Not a trading study - a descriptive atlas. For every touch the engine scores: how far price ran on in the direction it was travelling, how far it turned back, how far it went in the first hour, where it stood at 1 h and 4 h, and how long it took to resolve, all in day-range units (the day's own forecast high-low width), sliced by line, London hour, touch number, the which-way reading and the big-move reading",
+   "why": "Owner 19 Dec: \"run it across all 40 markets\". Four markets could not tell a real effect from an outlier - and did not: the 4th-touch read taken from them turned out to be NQ alone. Each across-market count now carries an exact two-sided binomial p against 50/50 AND its effect size, because a sign test on 0.001-sized differences can clear chance and still mean nothing",
+   "objective": "Descriptive only. Nothing is priced, nothing is entered. The question is what the engine's readings look like against what happened, per line and per hour, with enough markets to separate a trend from one market's luck",
+   "steps": [
+    {
+     "t": "Atlas on 4 markets",
+     "done": true
+    },
+    {
+     "t": "Slim replay levels for the other 36",
+     "done": true
+    },
+    {
+     "t": "Rebuild on all 40 (830,852 touches)",
+     "done": true
+    },
+    {
+     "t": "Across-market counts with exact binomial p + effect size",
+     "done": true
+    },
+    {
+     "t": "On the site (vol-line-conditions.html 8-13)",
+     "done": true
+    }
+   ],
+   "outcome": "830,852 touches over 63,744 sessions, 2020-10 to 2026-12. (1) NO SIDE: price runs further in its travel direction in 20 of 40 markets, p=1.000, median gap 0.001 day-ranges against a 0.209 run - the symmetry, not a weak model, is why the which-way half cannot be traded. (2) A RETOUCH CHANGES THE CLOCK, NOT THE DISTANCE: 4th+ vs 1st differs -0.001 day-ranges (18 of 40, p=0.636) but takes +6 min longer in 34 of 40 (p<0.001). (3) THE STILLNESS READ IS WELL CALIBRATED: said-neither 27.8/47.6/62.5/77.0/89.3% vs happened 30.5/48.4/61.2/75.0/88.3%, worst band 2.7 pp, 40 of 40 within 5 points, went-on falling 0.286 to 0.118. Activity: Proj L p90 liveliest (0.279, 32.2% go nowhere), the Open deadest (0.194, 65.7%, 338,293 touches); 13:00 busiest, 02:00 quietest, engine within ~2 pp at every hour",
+   "decision": "OVERTURNS the four-market read of 18 Dec that NQ's bigger 4th touches were a lead - NQ is an outlier and the distance effect did not replicate; only the slowdown did. The big-move read over-calls progressively at the top (+1.2, -0.6, -2.8, -3.9, -4.1 pp), which corroborates the vts-touch-calibration premise from a different slice",
+   "next": "Nothing is claimed as tradeable and nothing is proposed off it. Of 13 lines exactly one clears p<0.05 (Proj L p75, 13 of 40, p=0.038, gap -0.013) where 0.65 is expected by chance and the gap is under the 0.02 usable bar: not claimed. Touches from 18:00 are 100% truncated by the 22:00 data end and flagged on the page",
+   "from": [
+    [
+     "Section 54 tables",
+     "vts-one-read-cog-vs-ours"
+    ]
+   ],
+   "links": [
+    [
+     "Page",
+     "vol-line-conditions.html"
+    ],
+    [
+     "Atlas",
+     "analysis/output/vol-line-atlas/atlas.json"
+    ],
+    [
+     "Register",
+     "plans/RESEARCH_REGISTER.md"
+    ]
+   ],
+   "log": [
+    "2026-12-18 built on 4 markets on the owner's brief",
+    "2026-12-19 owner: run it across all 40 markets. Rebuilt on 40; the 4-market retouch read did not survive"
+   ],
+   "updated": "2026-12-19"
+  },
   {
    "id": "kronos-zero-shot-range",
    "programme": "Builds",

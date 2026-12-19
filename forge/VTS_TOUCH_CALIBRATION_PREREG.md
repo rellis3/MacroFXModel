@@ -279,6 +279,79 @@ computed the same way from each market's own `P` and fills the §5 table before 
 Both amendments tighten the study. Neither was made with a real outcome in view: G4 and G5 are synthetic by
 construction, and the research chain's row tables have not been read on this branch.
 
+### A3 — 2026-12-19 — POST-HOC (results seen)
+
+**The first full run completed and was audited before any verdict was written. The audit found implementation faults
+that make three of the four cells measure something other than the engine the desk ships, and a fourth fault that
+understates the study's own uncertainty. This amendment records them and the corrections. Every change here makes the
+study harder to pass or less conclusive; none makes it easier.** The 2026-12-19 run is therefore **void** and is not
+scored. The corrected run replaces it.
+
+**F1 — two of the four cells recalibrated a differently-regularised model.** `run.py` passed `nb = len(cols)` to
+`C1.fit_pred`, where `nb` is how many leading columns are scaled by `BASE_W = 10` after standardising (a 100× weaker L2
+penalty, `c1_calibration.py:265-277`). The chain fits the same big-move model with `nb = len(old)`
+(`be10_which_return.py:112`), and `len(slim) = len(old) + 4`. So both `*_big` cells recalibrated a **less regularised**
+model than the one the engine ships, and their `gap_raw_worst` was not the engine's calibration gap: EURUSD return
+2.472 against the chain's 2.078, EURUSD inside 0.904 against 0.787. The which-way cells were unaffected, because there
+`len(cols)` happens to equal the chain's `nb`. **Corrected**: `nb` is now passed explicitly and matches the chain.
+
+**F2 — the inside which-way cell recalibrated model N, not the shipped S.** `be10_summary.json` records `use: "S"` and
+`S_beats_N_inside: 40 of 40`, and the only shipped which-way engine files are the S ones. `run.py` used `W.BASE` (N) for
+the inside tag. The choice is not cosmetic: GOLD inside N 2.059 vs S 2.029, NQ inside N 1.824 vs S 2.321.
+**Corrected**: both tags now recalibrate S. Only the **return which-way** cell of the void run measured the shipped
+engine correctly (2.979 against the shipped 2.97).
+
+**F3 — the MDE, and so the `powered` flag, was taken from outcome noise alone.** A2 made `null_from_P` the MDE source.
+It resamples only the outcomes (`y ~ P`) with `P`, the dates and the fit held fixed, so it measures Bernoulli noise and
+**not** the session-clustered variation that this study's own date-block bootstrap measures for the same quantity.
+Measured ratio of the two standard errors: **4.00× on return/which** (0.717 pp vs 0.170 pp) and 2.86× on inside/which;
+the binary cells agree (1.09×, 0.90×). The reported median MDE on return/which was 0.478 pp; from the study's own
+bootstrap SE it is **2.01 pp**, four times the 0.5 pp materiality bar. **This is the correction that changes the verdict
+word**: a 0-of-40 result against a bar the design cannot resolve is UNDERPOWERED, not NULL. **Corrected**: `mde_pp` is
+now `2.8 × ` the date-block bootstrap SE (the same 2.8 convention A2 used); `null_from_P` is kept and reported as
+`mde_null_only_pp`. A2's choice of it as *the* MDE source is hereby superseded. Also noted: `null_from_P` uses 25 reps
+(≈14% relative error on the SE itself) and the same seed in every market, so its 40 values were never independent.
+
+**F4 — G5a is not a working leakage control, and no placebo exercises the walk.** Three findings, all measured:
+(a) in the binary arm, a full shuffle drives the Platt slope to ~0, so the "recalibrated" odds *are* the base-rate
+benchmark and the lift is identically zero — across 40 markets `lift_pct` ranges 0.00 to 0.04 in both big cells, so
+**the gate cannot fail**; (b) in the 3-class arm the temperature runs to 2.18–3.58, flattening toward uniform, so the
+lift is strongly negative (−0.12 to −6.59 pp) whatever the pipeline does; (c) most important, G5a shuffles the
+**already-computed** out-of-sample predictions and fits one layer on the pooled rows in-sample — it never re-runs
+`pass_blocks`, so the engine walk, the block boundaries and the cross-fit, the only parts that could leak, are never
+exercised by any placebo in this study. **Recorded, not repaired**: a real placebo means running shuffled labels through
+the full walk, which is the cost of the study again. Until one exists, **no verdict from this study may be reported as
+backed by a leakage control**; `G5a_degenerate` is now written into every binary cell so the output says so itself.
+Lookahead was separately checked and is clean: the block test windows tile with no overlap, the cross-fit uses
+calibration rows only, and `rvday` is normalised with calibration-window statistics.
+
+**F5 — the worst-of-three is a difference of two maxima.** `_worst3` takes `max` over the three one-vs-rest gaps
+independently before and after the layer, and the winning class switches in 3 of the 6 cross-checkable cells. The
+statistic is monotone so this cannot flip the sign when all three classes improve, but it **hides per-class
+improvement**: on GOLD return at T = 1.3 the *rejected* gap falls 2.89 → 2.45 while the reported worst rises
+2.98 → 4.36. **Corrected**: the per-class gaps before and after, and a `worst_class_switched` flag, are now recorded in
+every 3-class cell and reported beside the worst. The worst-of-three remains the registered statistic and the gate.
+
+**F6 — a verdict-printing bug.** `summarise.py` tested `len(under) + len(unpow) > n/2` on two **overlapping** sets, so a
+market underpowered on both counts was counted twice. On the void run that printed `inside_big` as UNDERPOWERED
+(11 + 10 = 21 > 20) where the union is 18 and the same rule gives NULL. **Corrected**: the union is used. (A second
+`summarise.py` fault, a median that indexed a filtered list at the unfiltered midpoint, raised `IndexError` rather than
+printing a wrong number, and is also fixed.)
+
+**What stands unchanged.** G4 recovers the planted temperature from outside the pipeline (1.3 → 1.2955, 1.6 → 1.5945,
+1.0 → 0.9966 with no gap reduction) and the planted Platt slope (a·a0 = 1.0084); the row join reproduces the chain's
+stored odds to 3 dp in all six cross-checkable which-way cells; no rows are dropped by this study; the units are right
+throughout; and the walk is free of lookahead. The faults are in **which model was recalibrated**, **how the
+uncertainty was measured**, and **what the placebo tests** — not in the plumbing that joins prices to outcomes.
+
+**A design finding the audit surfaced, which no correction removes and which the corrected run must report.** The layer
+minimises NLL while the gate reads the worst-of-three decile gap, and on the chain's own odds the two optima differ
+with the NLL optimum on the wrong side (gap-minimising T vs NLL-minimising T: GOLD inside 0.99 vs 1.05, GOLD return
+1.04 vs 1.10, EURUSD return 1.13 vs 1.24). Applying the NLL optimum *fitted on the test rows themselves* already raises
+the worst gap above its T = 1 value in 4 of the 6 cross-checkable cells. That is what `oracle_beats_raw: false` records,
+and it is a statement about the registered design, not about any bug: **a layer fitted to maximise likelihood is not
+fitted to minimise the statistic this study gates on.** It is reported as a result of the corrected run, not amended away.
+
 ---
 
 ## RESULTS — run <YYYY-MM-DD>
