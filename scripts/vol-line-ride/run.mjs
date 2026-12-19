@@ -37,6 +37,11 @@
  *
  * BENCHMARKS, each through the identical book:
  *   random     - every touch's arrow replaced by a fair coin, DRAWS books a market. The no-information band.
+ *   matched    - ADDED AFTER THE BUG AUDIT (2026-12-19, results seen; it can only demote). The coin-per-touch books
+ *                flip direction far more often than the real arrows, so their rides are shorter (GOLD 75 min against
+ *                135) and their band 0.59-0.95 the proper width, which pushed per-market percentiles to both extremes.
+ *                The matched band keeps the primary's own rides - same entries, exits, holds - and gives each a
+ *                coin-flip sign, MATCHED draws. real_pctile_matched and above_matched_p95 are the ones to read.
  *   through    - always the travel direction ("follow the move into the line"), the dumb rule the arrow mostly is.
  *   rejected   - always back.
  *   drift      - long from the first ride's entry to the session's last bar, one a day (index and gold drift).
@@ -71,7 +76,7 @@ const CLASS = m => ['NQ', 'SPX500', 'DE30', 'UK100', 'DOW', 'US2000'].includes(m
   : ['GOLD', 'SILVER', 'COPPER', 'WTI', 'BRENT', 'PLATINUM', 'PALLADIUM'].includes(m) ? 'commodity' : 'fx';
 const costOf = m => PAIR_COST_PCT[m.toLowerCase()] != null ? { pct: PAIR_COST_PCT[m.toLowerCase()], assumed: false }
   : { pct: DEFAULT_COST_PCT[CLASS(m)], assumed: true };
-const BAR = 5, SEED = 20261219, SPLIT = '2023-11-01', DRAWS = 100, BOOT = 2000, PLANT = 0.15;
+const BAR = 5, SEED = 20261219, SPLIT = '2023-11-01', DRAWS = 100, MATCHED = 400, BOOT = 2000, PLANT = 0.15;
 const LEANS = [0, 3, 10];
 
 function rng(seed) { let s = (seed >>> 0) || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
@@ -252,6 +257,13 @@ for (const MK of want) {
   M.random = { net_dr_mean: r(mean(rand)), net_dr_p05: r(q(rand, .05)), net_dr_p95: r(q(rand, .95)),
     gross_dr_p05: r(q(randG, .05)), gross_dr_p95: r(q(randG, .95)),
     real_pctile: r(100 * rand.filter(v => v < M.primary.net_dr).length / DRAWS, 0) };
+  // the like-for-like band: the primary's own rides, each given a coin-flip sign (cost still paid)
+  const mN = [], mG = [], fm = rng(hash(MK + '|matched') ^ SEED);
+  for (let k = 0; k < MATCHED; k++) { let sn = 0, sg = 0;
+    for (const x of prim) { const g = fm() < 0.5 ? x.gdr : -x.gdr; sg += g; sn += g - (x.gdr - x.dr); }
+    mN.push(sn / prim.length); mG.push(sg / prim.length); }
+  M.matched = { net_dr_p05: r(q(mN, .05)), net_dr_p95: r(q(mN, .95)), gross_dr_p05: r(q(mG, .05)), gross_dr_p95: r(q(mG, .95)),
+    real_pctile: r(100 * mN.filter(v => v < M.primary.net_dr).length / MATCHED, 0) };
   const fp = rng(hash(MK + '|plant') ^ SEED);
   M.planted_control = summary(runBook(days, e => fp() < PLANT ? { dir: e.truth, lean: 99 } : { dir: fp() < 0.5 ? 1 : -1, lean: 99 }, P, cost), MK + '|plant');
 
@@ -274,7 +286,7 @@ for (const MK of want) {
   res.markets[MK] = M;
   const p = M.primary;
   console.log(MK.padEnd(10), 'rides', String(p.n).padStart(6), '| net', String(p.net_dr).padStart(8), 'dr', JSON.stringify(p.net_dr_ci).padEnd(20),
-    '| gross', String(p.gross_dr).padStart(8), '| win', p.win_pct + '%', '| hold', p.hold_min_median + 'm', '| rand pct', M.random.real_pctile,
+    '| gross', String(p.gross_dr).padStart(8), '| win', p.win_pct + '%', '| hold', p.hold_min_median + 'm', '| matched pct', M.matched.real_pctile,
     '| thr', M.always_through.net_dr, '| planted', M.planted_control.net_dr, assumed ? '(cost assumed)' : '');
 }
 
@@ -286,11 +298,15 @@ const cnt = (pick) => { const v = mk.map(m => pick(res.markets[m])).filter(x => 
 res.counts = {
   net_positive: cnt(M => M.primary.net_dr), gross_positive: cnt(M => M.primary.gross_dr),
   net_positive_h1: cnt(M => M.primary_h1.net_dr), net_positive_h2: cnt(M => M.primary_h2.net_dr),
-  above_random_p95: { n: mk.filter(m => res.markets[m].primary.net_dr > res.markets[m].random.net_dr_p95).length, of: mk.length },
+  above_random_p95: { n: mk.filter(m => res.markets[m].primary.net_dr > res.markets[m].random.net_dr_p95).length, of: mk.length, note: 'band too narrow (bug audit): read the matched one' },
+  above_matched_p95: { n: mk.filter(m => res.markets[m].primary.net_dr > res.markets[m].matched.net_dr_p95).length, of: mk.length },
+  below_matched_p05: { n: mk.filter(m => res.markets[m].primary.net_dr < res.markets[m].matched.net_dr_p05).length, of: mk.length },
   above_always_through: { n: mk.filter(m => res.markets[m].primary.net_dr > res.markets[m].always_through.net_dr).length, of: mk.length },
   ci_clear_above_0: mk.filter(m => res.markets[m].primary.net_dr_ci[0] > 0).length,
   ci_clear_below_0: mk.filter(m => res.markets[m].primary.net_dr_ci[1] < 0).length,
-  planted_ci_above_0: mk.filter(m => res.markets[m].planted_control.net_dr_ci[0] > 0).length,
+  // the positive control is read on GROSS (bug audit): on net, 14 markets fail only because cost exceeds the planted edge
+  planted_gross_above_matched_p95: mk.filter(m => res.markets[m].planted_control.gross_dr > res.markets[m].matched.gross_dr_p95).length,
+  planted_gross_min: r(Math.min(...mk.map(m => res.markets[m].planted_control.gross_dr))),
   cost_assumed: mk.filter(m => res.markets[m].cost_assumed),
 };
 fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(res, null, 1));

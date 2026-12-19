@@ -260,6 +260,25 @@
     <div class="note" id="heatNote"></div>
   </div>
 
+  <div class="card" id="ride">
+    <h2>19 &middot; The theory trade: ride the arrows until one disagrees <span class="chip c-null">exploratory: did not work</span></h2>
+    <div class="key">
+      <div class="p" style="margin:0"><b>The rule (owner, 19 Dec 2026).</b> One trade at a time. When flat, the next touch opens a trade the way
+      its arrow points. Hold it through later touches while their arrows agree &mdash; no take-profit at the next line. The first opposite
+      arrow closes it, and that touch stands aside. The session's last bar closes anything left. <b>Day-range</b> = the day's forecast
+      high-to-low width. Filled at the close of the 5-minute bar containing the touch; the round-trip spread is charged once a ride.
+      The rule and what would count as "worked" were fixed before the run.</div>
+    </div>
+    <div id="rideTop"><div class="note">Loading&hellip;</div></div>
+    <h3>Against the simple alternatives, all 40 markets</h3>
+    <div id="rideBench" class="tw"></div>
+    <h3>Exit rule and stop variants (second half of the history only)</h3>
+    <div id="rideVar" class="tw"></div>
+    <h3>Every market</h3>
+    <div id="rideMk" class="tw"></div>
+    <div class="note" id="rideNote"></div>
+  </div>
+
   <div class="card">
     <h2>What it all says</h2>
     <div class="p" id="saysTop"></div>
@@ -343,6 +362,7 @@ function render(){
   renderAcross();
   renderAtlas();
   renderOdds();
+  renderRide();
   const m = D?.[MK];
   if (!m) {
     const msg = `<div class="note">${MK} is not one of the four markets sections 1 to 7 were run on
@@ -738,6 +758,46 @@ async function renderAtlas(){
 }
 
 
+/** Section 19: the ride rule (scripts/vol-line-ride). Exploratory. */
+async function renderRide(){
+  if (!$('rideTop') || renderRide.done) return;
+  let J = null;
+  try { const q = await fetch('analysis/output/vol-line-ride/results.json', {cache:'no-store'}); J = q.ok ? await q.json() : null; } catch (e) { J = null; }
+  if (!J) { $('rideTop').innerHTML = '<div class="note">No results file. Built by <code>node scripts/vol-line-ride/run.mjs</code>.</div>'; return; }
+  renderRide.done = true;
+  const P = J.pooled, C = J.counts, p = P.primary, d4 = v => fin(v) ? (v >= 0 ? '+' : '\u2212') + Math.abs(v).toFixed(4) : '\u2013';
+  const rng = x => `${d4(x.net_dr)} <span class="mut">[${d4(x.net_dr_ci[0])}, ${d4(x.net_dr_ci[1])}]</span>`;
+  $('rideTop').innerHTML = `<div class="p"><b>Net of spread it lost on ${C.net_positive.of - C.net_positive.positive} of ${C.net_positive.of} markets.</b>
+    Pooled: <b>${d4(p.net_dr)} day-ranges a ride</b> (95% range ${d4(p.net_dr_ci[0])} to ${d4(p.net_dr_ci[1])}) on ${p.n.toLocaleString()} rides.
+    <b>Before spread it made ${d4(p.gross_dr)}: nothing.</b> The spread, about 0.019 day-ranges a ride on a typical market, is the whole loss.
+    The smallest effect this test could have seen is ${p.mde_dr}, so more data would not change it.</div>`;
+  const B = [['primary', '<b>The rule</b>'], ['primary_h1', '&nbsp;&nbsp;before 2023-11'], ['primary_h2', '&nbsp;&nbsp;from 2023-11'],
+    ['primary_line_fill', '&nbsp;&nbsp;filled exactly at the line (optimistic)'], ['full_odds_arm', '&nbsp;&nbsp;arrows from the full odds (with the vol layers)'],
+    ['always_through', 'Always follow the move into the line'], ['always_rejected', 'Always fade it'], ['drift_long', 'Long from the first entry to the close']];
+  const tbl = rows => `<table><thead><tr><th>Book</th><th>rides</th><th>net a ride [95% range]</th><th>before spread</th><th>wins</th><th>typical hold</th></tr></thead><tbody>
+    ${rows.filter(([k]) => P[k]).map(([k, n]) => { const x = P[k]; return `<tr><td>${n}</td><td>${x.n.toLocaleString()}</td><td>${rng(x)}</td>
+      <td>${d4(x.gross_dr)}</td><td>${n1(x.win_pct)}%</td><td class="mut">${x.hold_min_median} min</td></tr>`; }).join('')}</tbody></table>`;
+  $('rideBench').innerHTML = tbl(B);
+  const V = [];
+  for (const l of [0, 3, 10]) for (const [st, k] of [['no stop', `lean${l}_nostop_h2`], ['stop at the MAE 75th pct', `lean${l}_stop_p75_h2`], ['stop at the MAE 90th pct', `lean${l}_stop_p90_h2`]])
+    V.push([k, `exit on an opposite arrow leaning ${l ? l + '+ pts' : 'at all'}, ${st}`]);
+  $('rideVar').innerHTML = tbl(V);
+  const M = Object.entries(J.markets).sort((a, b) => b[1].primary.net_dr - a[1].primary.net_dr);
+  $('rideMk').innerHTML = `<table><thead><tr><th>Market</th><th>rides</th><th>net a ride [95% range]</th><th>before spread</th><th>wins</th><th>typical hold</th>
+      <th>worst move against it<br>(median / 9 in 10 inside)</th><th>where it sits among<br>coin-flip versions</th></tr></thead><tbody>
+    ${M.map(([m, v]) => { const x = v.primary; return `<tr><td><b>${m}</b>${v.cost_assumed ? ' <span class="mut" title="spread not in the cost table: asset-class default used">*</span>' : ''}</td>
+      <td>${x.n.toLocaleString()}</td><td>${rng(x)}</td><td>${d4(x.gross_dr)}</td><td>${n1(x.win_pct)}%</td><td class="mut">${x.hold_min_median} min</td>
+      <td class="mut">${x.mae_dr.p50.toFixed(2)} / ${x.mae_dr.p90.toFixed(2)}</td><td class="mut">${v.matched ? v.matched.real_pctile + 'th pct' : '\u2013'}</td></tr>`; }).join('')}</tbody></table>`;
+  $('rideNote').innerHTML = `<b>How to read it.</b> Always following the move and always fading it land in the same place as the arrows, so the arrow adds
+    no direction. Against its own rides with a coin-flip direction, the rule is above the 95th percentile on ${C.above_matched_p95.n} of 40 markets and
+    below the 5th on ${C.below_matched_p05.n}; chance gives about 2 each. <b>The test can see direction when it exists</b>: with the true next-hour
+    direction planted into 15% of arrows, the before-spread return cleared the coin-flip band on ${C.planted_gross_above_matched_p95} of 40 markets.
+    No stop or exit variant turns it positive; these are nine tries, so the best of them is not a result. * = spread assumed from the asset class.
+    <b>Exploratory, not pre-registered.</b> An independent bug audit reproduced every market's numbers exactly and found two faults in the
+    comparison arm only, both fixed (<code>analysis/output/vol-line-ride/RESULTS.md</code>). Not tested here: return touches, minute-bar fills,
+    entering only on a strong lean.`;
+}
+
 /** Sections 14-18: the three odds against what happened, by line, by clock and by the size of the reading. */
 let CAL = null;                 // calibration.json: every market pooled, with per-market sign counts
 const CALM = {};                // cal/<MKT>.json
@@ -947,7 +1007,7 @@ async function renderOdds(){
     $('fifths').innerHTML = `<div class="err">Could not load the backtest table: ${e.message}</div>
       <div class="note">It is served from <code>${R}tables/be6_arrow_direction.json</code>, the same place the Replay study reads from.
       Sections 8 to 12 do not depend on it.</div>`;
-    renderAcross(); renderAtlas(); renderOdds();
+    renderAcross(); renderAtlas(); renderOdds(); renderRide();
     return;
   }
   try {

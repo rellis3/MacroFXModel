@@ -71,6 +71,65 @@
  ],
  "cards": [
   {
+   "id": "vol-line-ride",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "null",
+   "title": "The theory trade: ride the vol-line arrows one trade at a time until an arrow disagrees",
+   "theory": "Owner 19 Dec, drawn on the US30 chart of 15 Dec: enter at a touch the way the arrow points, hold through later lines while the arrows agree (no take-profit at the next line), close on the first opposite arrow, stand aside until the next touch.",
+   "why": "The book already tested (vol-line-payoff) takes profit at the next line, so it never rides. This is a different rule: one spread a ride, no target.",
+   "objective": "Does it make money after spread on 40 markets, against always-follow, always-fade, drift and its own rides with a coin-flip direction? Exploratory, rule and marks fixed before the run.",
+   "steps": [
+    {
+     "t": "Rule, fills, costs and marks committed before the run",
+     "done": true
+    },
+    {
+     "t": "Run on 40 markets, 9 variants, controls",
+     "done": true
+    },
+    {
+     "t": "Independent bug audit",
+     "done": true
+    },
+    {
+     "t": "Two control-arm faults fixed, re-run",
+     "done": true
+    },
+    {
+     "t": "On the site (vol-line-conditions.html section 19)",
+     "done": true
+    }
+   ],
+   "outcome": "Did not work. Net negative on 40 of 40 markets: -0.0244 day-ranges a ride [-0.0262, -0.0227] on 239,123 rides; before spread +0.0002. Always-follow and always-fade land in the same place. Both halves. No stop or exit-lean variant positive (9 tries). Planted-direction control seen on 40 of 40. Exploratory, not pre-registered.",
+   "decision": "The arrow carries no direction to ride. The loss is the spread on a zero-gross rule, not the exit or the stop.",
+   "next": "Untested: return touches, minute-bar fills, entering only on a strong lean. Side finding to fix: vol-line-payoff charges the round-trip cost twice, so its net R is one spread too harsh.",
+   "from": [
+    [
+     "Vol-line atlas",
+     "vol-line-atlas"
+    ]
+   ],
+   "links": [
+    [
+     "Results",
+     "analysis/output/vol-line-ride/RESULTS.md"
+    ],
+    [
+     "Page",
+     "vol-line-conditions.html#ride"
+    ],
+    [
+     "Register",
+     "plans/RESEARCH_REGISTER.md"
+    ]
+   ],
+   "log": [
+    "2026-12-19 owner's theory trade run on 40 markets; bug audit clean on the primary, two control faults fixed"
+   ],
+   "updated": "2026-12-19"
+  },
+  {
    "id": "vts-touch-calibration",
    "programme": "Vol term structure",
    "column": "done",
