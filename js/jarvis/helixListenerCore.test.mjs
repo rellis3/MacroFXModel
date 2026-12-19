@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cleanHeard, cleanJudged, storyScript, podcastScript, listenerLine, listenerPrompt, judgePrompt } from './helixListenerCore.js';
+import { cleanHeard, cleanJudged, storyScript, podcastScript, listenerLine, listenerPrompt, judgePrompt, listenerSystem, LISTENER_SYSTEM, LISTENER_DESK_SYSTEM } from './helixListenerCore.js';
 
 // the listener's reply: a takeaway is required; feeling must be one of four; lost capped at five and empty quotes dropped
 assert.equal(cleanHeard({ feeling: 'calm' }), null);
@@ -28,4 +28,9 @@ assert.match(pod.intended, /Episode: Repo week\./); assert.match(pod.intended, /
 // the log line
 assert.equal(listenerLine({ heard: h, judged: { verdict: 'mismatch', misled: 'serious', gap: 'heard a crisis' } }), 'mismatch (seriously misled), listener alarmed: heard a crisis');
 assert.equal(listenerLine({ error: 'no key' }), 'listener failed: no key');
+// two audiences (owner 2026-12-19): the morning story is heard by someone who knows the trade, the podcasts by a learner
+assert.equal(listenerSystem('desk'), LISTENER_DESK_SYSTEM); assert.equal(listenerSystem('learner'), LISTENER_SYSTEM); assert.equal(listenerSystem(undefined), LISTENER_SYSTEM);
+assert.match(LISTENER_DESK_SYSTEM, /do not need it explained/); assert.match(LISTENER_SYSTEM, /learning about markets/);
+assert.match(judgePrompt({ what: 'x', intended: 'y', heard: h, audience: 'desk' }), /Audience: an informed market professional/);
+assert.match(judgePrompt({ what: 'x', intended: 'y', heard: h }), /Audience: a learner/);
 console.log('helixListenerCore: ok');

@@ -150,14 +150,14 @@ export async function mount(app, deps) {
   // over several lines, so the rules' false-alarm rate on it is unknown. After a week of records the owner decides whether a finding should stop an episode.
   async function shadowChecks(out, kind, episodeId, stories = null) {
     if (!out?.model?.used || !Array.isArray(out.segments) || !out.segments.length) return;
-    const sc = podcastScript(out, { kind, stories }), checks = { mode: 'shadow', at: new Date().toISOString(), episodeId };
+    const sc = podcastScript(out, { kind, stories }), checks = { mode: 'shadow', at: new Date().toISOString(), episodeId, audience: 'learner' };      // the podcast is for learners (owner, 2026-12-19)
     let rules = []; try { rules = typeof deps.contextRules === 'function' ? await deps.contextRules() : []; } catch { rules = []; }
     checks.context = missingContext(sc.text, rules);
     checks.rules = rules.map(r => r.id);
     const chapters = []; for (const sg of out.segments) { const c = sg.chapter ?? 'script', last = chapters.at(-1); if (last && last[0] === c) last[1] += ` ${sg.speaker}: ${sg.text}`; else chapters.push([c, `${sg.speaker}: ${sg.text}`]); }
     const [claims, listener] = await Promise.all([
       typeof deps.publishedClaims === 'function' ? deps.publishedClaims({ what: `the Helix podcast (${kind}), four hosts in conversation`, parts: chapters, rules, label: `helix-podcast-claims:${episodeId}` }).catch(e => ({ error: String(e?.message ?? e).slice(0, 200) })) : null,
-      typeof deps.listen === 'function' ? deps.listen({ what: `the Helix podcast (${kind})`, text: sc.text, intended: sc.intended, label: `helix-listener:podcast:${episodeId}` }) : null]);
+      typeof deps.listen === 'function' ? deps.listen({ what: `the Helix podcast (${kind})`, text: sc.text, intended: sc.intended, label: `helix-listener:podcast:${episodeId}`, audience: 'learner' }) : null]);
     checks.claims = claims ? { items: claims.items ?? [], error: claims.error ?? null } : null;
     checks.listener = listener;
     checks.would = [checks.context.length && `missing context: ${checks.context.map(x => x.topic).join(', ')}`, (claims?.items ?? []).some(x => x.severity === 'high') && 'a high-severity claim',
@@ -166,6 +166,8 @@ export async function mount(app, deps) {
     console.log(`[helixPodcast] ${episodeId} checks (shadow): ${checks.would.length ? `would stop: ${checks.would.join('; ')}` : 'clean'}; ${listenerLine(listener)}`);
     const r2 = deps.r2?.configured?.() ? deps.r2 : null;
     if (r2) await r2.putJSON(`helix/checks/podcast/${episodeId}.json`, checks).catch(e => console.warn('[helixPodcast] checks store', e?.message));
+    // graded at once: a RED script sends the owner one Telegram line (server.js _hcAlert); the Sunday review reads the stored record
+    if (typeof deps.checksDone === 'function') await deps.checksDone({ id: episodeId, date: episodeId.slice(0, 10), kind, what: `podcast ${kind}`, audience: 'learner', rec: checks }).catch(e => console.warn('[helixPodcast] checks alert', e?.message));
   }
 
   async function buildShow(kind, useModel) {

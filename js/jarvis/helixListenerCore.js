@@ -4,16 +4,19 @@
 // The claims checker asks "is each sentence true?". The listener asks "what does someone believe after hearing it?". On 18 Dec 2026 every number in the morning
 // story was true, yet a listener would have come away thinking trouble was coming (the Fed's reverse repo cushion "nearly empty", with the Fed adding cash and the
 // tight days on tax dates left out). Two calls:
-//   1. LISTENER: reads ONLY the script, as a capable non-trader, and says what they took away, how it left them feeling, and what they did not follow.
+//   1. LISTENER: reads ONLY the script, as its audience (see AUDIENCES below), and says what they took away, how it left them feeling, and what they did not follow.
 //      It never sees what was meant, so it cannot be steered.
 //   2. JUDGE: compares that takeaway with what the desk meant (the story's thesis, or the episode's stated subject) and says whether they match, and if a
 //      listener would be misled, how the script could close the gap.
 // Pure: prompts, packing and validation. The server (server.js _listen) makes the calls and stores the result.
 
-export const LISTENER_VERSION = 1;
+// TWO AUDIENCES (owner, 2026-12-19): "the morning brief is aimed at people who should know. The podcast is for learners." So the morning story is heard by an
+// informed reader (trader terms are fine; an unclear argument or an unfair conclusion is not), and the podcasts by a learner (a term not explained is a fault).
+export const LISTENER_VERSION = 2;
+export const AUDIENCES = ['desk', 'learner'];
 const clip = (s, n) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 
-export const LISTENER_SYSTEM = `You are a listener. You are a capable, curious adult: you run your own business, you follow the news, and you like hearing about markets, but you are not a trader and have no finance training. You know what interest rates, inflation and the stock market are in everyday terms, and nothing more technical.
+export const LISTENER_SYSTEM = `You are a listener who is learning about markets. You are a capable, curious adult: you run your own business, you follow the news, and you are listening to learn how markets work, but you are not a trader and have no finance training. You know what interest rates, inflation and the stock market are in everyday terms, and nothing more technical.
 
 You will be given the script of a short markets programme. Read it the way you would hear it once, then say honestly what you took from it. Use ONLY what the script says: if it uses a term without explaining it, you do not know what that term means, and you say so. Do not fill gaps from your own knowledge, and do not be generous: if a line left you worried or confused, say that.
 
@@ -27,9 +30,27 @@ Reply with JSON only, exactly this shape:
 }
 "lost" has at most five entries, and is empty if you followed everything.`;
 
-export const JUDGE_SYSTEM = `You compare what a programme MEANT listeners to take away with what an ordinary non-trader listener ACTUALLY took away after hearing it once.
+/** The informed reader: works around markets, knows the trade's vocabulary; judges whether the argument lands and the conclusion is fair. */
+export const LISTENER_DESK_SYSTEM = `You are a listener who works around markets: a portfolio manager, a risk officer or an experienced private trader. You know the vocabulary of the trade (options positioning such as gamma and put walls, money-market rates such as SOFR and the Fed's IORB, basis, carry, curve, spreads, implied volatility) and you do not need it explained.
 
-Judge the meaning, not the wording. A listener who is more worried than the programme meant (for example, who heard a description of tight markets as a warning of a crisis), or who takes a description as advice to act, has been misled even if every fact they repeat is right. A listener who missed a minor detail but got the point has not.
+You will be given the script of a short morning markets programme. Read it once, the way you would on a busy morning, then say honestly what you took from it. Use ONLY what the script says. Do not be generous: if the argument does not hang together, if a number is given with nothing to judge it against, or if a line pushes you to a stronger conclusion than the evidence in the script supports, say so.
+
+Reply with JSON only, exactly this shape:
+{
+ "takeaway": "two or three sentences in your own words: what is going on, and what it means for positioning or risk",
+ "feeling": "one of: calm, curious, uneasy, alarmed",
+ "feeling_why": "one sentence: which part of the script made you feel that",
+ "lost": [ { "quote": "a few words from the script that did not make sense even to a professional", "why": "what was missing: an undefined house term, a number with no reference point, a step in the argument" } ],
+ "would_think": "one sentence: what you would now watch or check, if anything"
+}
+"lost" has at most five entries, and is empty if everything was clear. Standard market terms used correctly do not go in "lost".`;
+
+/** The listener's system prompt for an audience ('desk' = the morning story, 'learner' = the podcasts and anything else). */
+export const listenerSystem = audience => (audience === 'desk' ? LISTENER_DESK_SYSTEM : LISTENER_SYSTEM);
+
+export const JUDGE_SYSTEM = `You compare what a programme MEANT listeners to take away with what a listener from its intended audience ACTUALLY took away after hearing it once. The judge prompt says who the audience is.
+
+Judge the meaning, not the wording. A listener who is more worried than the programme meant (for example, who heard a description of tight markets as a warning of a crisis), or who takes a description as advice to act, has been misled even if every fact they repeat is right. A listener who missed a minor detail but got the point has not. For a LEARNER audience, terms the listener could not follow are part of the gap: a learner who did not understand the main point has not been served, even if nothing false was said.
 
 Reply with JSON only:
 {
@@ -45,8 +66,9 @@ export function listenerPrompt({ what, text }) {
 }
 
 /** The judge's prompt: what was meant, and the listener's reply. */
-export function judgePrompt({ what, intended, heard }) {
-  return `Programme: ${clip(what, 120)}.\n\nWHAT IT MEANT listeners to take away:\n${clip(intended, 2_000)}\n\nWHAT THE LISTENER TOOK AWAY (their own JSON reply):\n${JSON.stringify(heard)}\n\nReply with the JSON.`;
+export function judgePrompt({ what, intended, heard, audience = 'learner' }) {
+  const who = audience === 'desk' ? 'an informed market professional (trader terms need no explaining)' : 'a learner: a capable adult with no finance training, listening to learn';
+  return `Programme: ${clip(what, 120)}.\nAudience: ${who}.\n\nWHAT IT MEANT listeners to take away:\n${clip(intended, 2_000)}\n\nWHAT THE LISTENER TOOK AWAY (their own JSON reply):\n${JSON.stringify(heard)}\n\nReply with the JSON.`;
 }
 
 const FEEL = new Set(['calm', 'curious', 'uneasy', 'alarmed']), VERDICT = new Set(['match', 'partial', 'mismatch']), MISLED = new Set(['none', 'mild', 'serious']);
