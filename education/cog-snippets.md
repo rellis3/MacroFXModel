@@ -719,3 +719,81 @@ SOFR − IORB, SOFR 99th − IORB and SRF usage are all tested: `repo-stress-ran
 range. Not tested: SOFR 99th minus the median (dispersion) and escalation over weeks, which is his actual claim. Carded
 as `research-director/agendas/funding-plumbing.md` Q1/Q2. Non-bank leverage: `nbfi-rates-vol`, `tff-basis-*`
 UNDERPOWERED. Full note: `education/intake/cog/2026-12-12-vip-repo-stress-early-warning.md`.
+
+## 19. "Autocorrelation and serial dependence … losses tend to show clustering" (relayed by the owner, 2026-12-19)
+
+**Context.** The owner pasted this as C.OG's words on 2026-12-19. Asked what the opening "Something closer linked to
+**this**" referred back to, the owner answered: *"The message was autocorrelation and serial dependence"* — i.e. the
+exchange was already on that subject, and this is C.OG adding the loss-clustering point to it. The preceding message is
+not recorded verbatim, and the channel and the date posted are not known; add them as a dated line below if they turn up.
+Speaker tagged as C.OG on the owner's say-so; not screenshotted here.
+
+**C.OG (verbatim, as relayed):**
+
+> Something closer linked to this is autocorrelation and serial dependence
+>
+> In a lot of financial models losses tend to show clustering so rather than a reversion it's a continued weaker period
+
+### Reading (ours)
+
+Two claims, and they are not the same claim, which is the part worth keeping separate:
+
+1. **Serial dependence exists in financial series.** Uncontroversial, and the direction depends entirely on *what* is
+   serially dependent. Volatility is strongly persistent; signed returns mostly are not.
+2. **Losses cluster, so a weak period continues rather than reverts.** This is the sharper claim and the one that would
+   change how a book is run. Note what it is really about: not "do returns trend", but the behaviour of the *loss
+   process* — drawdowns, losing streaks, the equity curve. A strategy whose losses cluster has a fatter drawdown
+   distribution than its per-trade statistics imply, even when the per-trade mean is unchanged.
+
+The practical consequence, if 2 holds, is about **sizing and stopping, not direction**: a loss raises the odds of the next
+one, so flat-sizing through a weak period understates risk, and "it is due to revert" is the wrong instinct. It bears
+directly on this desk's exit rule (hold to the tested horizon) and on the swing book's group risk budget — if drawdowns
+cluster across correlated calls, one bet one budget is doing more work than the correlation number alone suggests.
+
+Worth separating from **volatility** clustering, which this desk has already measured and leans on heavily (see below).
+"Losses cluster" and "vol clusters" overlap but are not equivalent: vol clustering alone produces clustered *large* moves
+of either sign, which is not the same as clustered losses for a given position.
+
+### How it maps to this repo
+
+Checked against the whole record on 2026-12-19 (Evidence Book 994 entries, `plans/RESEARCH_REGISTER.md`, `forge/`,
+`analysis/output/`). The two halves of his message land in completely different places.
+
+**The vol half is the most validated family we have.** Serial dependence in the *size* of moves is not a hypothesis on
+this desk, it is what the daily lines are built on: `forecast-pick` [validated] persistence 0.980 [0.974, 0.985],
+`vol-layer-rv5-increment` [validated] 0.9884 across all 34 instruments, `vol-layer-feedback-confirm-persist` [validated]
+(today's realised-vol miss carries yesterday's, slope 0.465 [0.397, 0.534], 34/34 instruments),
+`vol-layer-feedback-confirm-morning` [validated] (big morning → big afternoon, 0.487 [0.412, 0.574]),
+`tape-speed-persistence` [validated] (monotonic in 68 of 68 cells). `plans/STYLIZED_FACTS.md` (2026-10-06, 34
+instruments) puts numbers on it directly: GARCH(1,1) α+β **0.968**, vol-shock half-life **25 days**, ACF of |return| at
+lags 1/20/60 **0.175 / 0.066 / 0.049**.
+
+**The direction half is measured and null.** Same file: lag-1 autocorrelation of daily returns median **−0.025**, and its
+own conclusion is *"the size of moves has memory … direction has almost none"*. `direction-baseline-audit` (EXPLORATORY,
+NULL, 1,200 cells, 10 series, 2016-2026) is the direct test, and it carries the finding that matters most here: the 85
+FX 20-60-day **reversal** cells are **what shuffled returns with no serial dependence at all already produce** (placebo
+mean 57, 20% of placebos ≥ real), because overlapping windows bias past-against-future sign toward reversal. Momentum
+came in *below* chance (4 real vs placebo mean 24). `pa-bias-model-long` [context] adds the one durable structure:
+reversal and continuation must be **signed by asset class** — indices revert, FX and rates continued, and FX/rates trend
+has been about flat since 2006.
+
+**His actual claim has never been tested here.** Not vol clustering, not return autocorrelation: *losses* clustering —
+drawdown persistence, losing streaks, a weak period staying weak. **Zero** banked entries (0 of 994 on every phrasing
+of streak / consecutive loss / drawdown persistence / weak period), zero preregs, zero register rows. "Max consecutive
+losses" exists only as a descriptive reporting metric (`analysis/trade_analyzer.py`, the grading scripts) and as a live
+pause rule (`backtestSystem/risk.py`). Nobody has asked whether a loss raises the odds of the next one.
+
+**And the machinery to answer it is already built and unread.** `js/backtestStats.js` computes `acf1`, the lag-1
+autocorrelation of daily strategy returns, with the comment *"the SIGN that explains block vs IID: <0 ⇒ mean-reverting
+(block shallower); >0 ⇒ momentum/clustering (block deeper)"* — and it already runs a stationary **block**-bootstrap
+max-drawdown Monte Carlo (`mcMaxDDBlock`) beside the **IID** one (`mcMaxDD`). That pair *is* C.OG's claim, operationalised:
+if losses cluster, the block distribution is deeper than the IID one. `acf1` is emitted on every backtest card across the
+fleet and **no study has ever read it across systems, and no Book entry cites it**.
+
+**Two things measured but never banked** (a future session will not find them by searching the ledger):
+`plans/STYLIZED_FACTS.md` has no ledger id and no register row, and the Hurst A/B
+(`MD files/ANALYTICS_ENGINE_DESIGN.md`, RESOLVED 2026-07-25, **DROP** — median OOS |IC| 0.026 incumbent / 0.010 DFA,
+0 of 10 instruments cleared the bar, `featureHurst` removed from `js/rangeBiasCore.js`) is in neither the Book nor the
+register. Live and descriptive only: `GET /api/autocorrelation` (`js/autocorr.js`) computes return ACF to lag 10 with
+heteroskedasticity-robust SEs, Lo-MacKinlay variance ratios at 5 and 20 days and |return| ACF, BH-corrected at 10% — its
+own header reads **"DESCRIPTION, NOT A SIGNAL"** and a test enforces that the view keeps saying so. Nothing from it is banked.
