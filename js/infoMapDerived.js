@@ -4049,6 +4049,7 @@ export const DERIVED = {
      "js/terminal/gammaLivePanel.js",
      "js/terminal/ivSurfaceCore.js",
      "js/terminal/jarvisViewVolSurface.js",
+     "js/terminal/optionsRead.js",
      "js/terminal/optionsView.js",
      "js/terminal/smileView.js",
      "js/terminal/terminalFeel.js",
@@ -5189,6 +5190,7 @@ export const DERIVED = {
      "js/terminal/jarvisViewGammaPillar.js",
      "js/terminal/jarvisViewVolSurface.js",
      "js/terminal/macroSubtabs.js",
+     "js/terminal/optionsRead.js",
      "js/terminal/optionsView.js",
      "js/terminal/paperBoardsView.js",
      "js/terminal/terminalTabs.js",
@@ -5805,5 +5807,5 @@ export const DERIVED = {
  "unclassified": [],
  "rootPageCount": 286,
  "packFeeds": 120,
- "generatedAt": "2026-12-18"
+ "generatedAt": "2026-12-19"
 };
