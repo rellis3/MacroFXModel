@@ -76,6 +76,27 @@ None. The window ends before the lockbox cut and is out of time with respect to 
   long sample to see whether any part survives length.
 - **Underpowered** → say which number was not excluded; there is no more index M1 to add.
 
+## Amendments
+
+**A1 — 2026-12-19, PRE-RESULTS (no outcome on this study's window computed).** Pre-flight for the laptop run, recorded
+before it happens:
+
+- **The code path was smoke-tested**, `--source forge --by-year`, against the already-scored 2026-08-22 → 2026-12-09
+  strip (not this study's window, which ends 2026-07-25). It completes, and `8_majority_of_years_positive` is both
+  computed and **enforced** — `results.json.gate.gates_enforced` lists all eight. That matters for this file: until
+  fault F2 was fixed on 2026-12-19 (`forge/EMA_9_20_CROSS_3M_PREREG.md`, Amendment A1), `decide()` enforced gate keys
+  `1_`–`6_` only, so this run would have computed gate 8, printed it beside the verdict and ignored it — exactly the
+  owner's 2026-12-13 rule. The fix is in the script this run uses.
+- **Expected runtime** ≈ 39 minutes at the registered 500 draws (measured: 0.115 ms per instrument-session per rule
+  pass × 10,156 instrument-sessions × ~2,020 passes), plus the M1 load and 3-minute bar build for four stores of
+  ~3.5M rows and the per-year bootstraps. At `--draws 100` it is ≈ 8 minutes, but 500 is what §6 registers; lowering
+  it is an amendment, not a free choice. The script lowers its own priority (`psutil`), so the H.E.L.I.X. recorder
+  keeps the CPU.
+- **The command, verbatim:** `python scripts/ema-9-20-cross-3m/run.py --source forge --end 2026-07-25 --by-year --out
+  analysis/output/ema-9-20-cross-3m-oot` (`--root` defaults to `portfolioBacktest/cache`).
+
+Nothing in §§1–8 changes.
+
 ---
 
 ## RESULTS — run <YYYY-MM-DD>
