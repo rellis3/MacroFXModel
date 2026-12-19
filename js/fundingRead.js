@@ -270,7 +270,10 @@ export function fundingLine(read) {
   const rs = g('reserves'); if (rs) parts.push(`reserves $${(rs.stat.value / 1000).toFixed(2)}tn (${sg(rs.stat.change)}bn 4w)`);
   const lv = g('basisTrade'); if (lv) parts.push(`lev funds net Treasury ${lv.stat.value < 0 ? 'short' : 'long'} $${Math.abs(lv.stat.value).toFixed(0)}bn (${lv.state})`);
   const cu = g('custodyUst'); if (cu?.stat.change != null) parts.push(`foreign official UST ${sg(cu.stat.change)}bn 4w`);
-  return `Funding & leverage: ${parts.join('; ')}. Context, untested as a forecast.`;
+  // the five-step plumbing read rides on the same line (2026-12-19, "a number never travels alone"): every reader of this line (the brief, the weekly newsletter,
+  // the Global Read) gets whether the Fed is adding and whether the cash gets through beside the reverse repo and reserves numbers
+  const pl = read.plumbing?.line ? ` ${read.plumbing.line}` : '';
+  return `Funding & leverage: ${parts.join('; ')}.${pl} Context, untested as a forecast.`;
 }
 
 // ── fetchers ─────────────────────────────────────────────────────────────

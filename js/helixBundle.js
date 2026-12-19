@@ -37,7 +37,9 @@ export const BUNDLE_FEEDS = [
   { id: 'xccy', url: '/api/xccy-basis', trim: null, prime: true },
   { id: 'cvol', url: '/api/cvol', trim: null, prime: true },
   { id: 'fxCarry', url: '/api/fx-carry', trim: j => ({ asOf: j?.financing?.asOf ?? j?.last ?? null, last: j?.last ?? null, current: j?.current ?? null, carry: (j?.haircut?.rows ?? []).map(x => pick(x, ['pair', 'ccy', 'interbankDiffPct', 'oandaCarryPct'])) }), maxBytes: 12_000 },
-  { id: 'fundingRead', url: '/api/funding-read?spark=0', trim: j => ({ ...pick(j, ['ok', 'builtAt', 'flags', 'evidence', 'line']), items: (j?.items ?? []).map(x => pick(x, ['id', 'group', 'label', 'unit', 'state', 'text'])) }) },
+  { id: 'fundingRead', url: '/api/funding-read?spark=0', trim: j => ({ ...pick(j, ['ok', 'builtAt', 'flags', 'evidence', 'line']), items: (j?.items ?? []).map(x => pick(x, ['id', 'group', 'label', 'unit', 'state', 'text'])),
+    // the five-step plumbing read (2026-12-19, js/fundingRead.js buildPlumbingRead): kept so the gauges are never read without the flow steps beside them
+    plumbing: j?.plumbing ? { ...pick(j.plumbing, ['asOf', 'comparedWith', 'line', 'evidence']), steps: (j.plumbing.steps ?? []).map(x => pick(x, ['id', 'n', 'question', 'state', 'prev', 'changed', 'text'])) } : null }) },
   { id: 'eventImpact', url: '/api/vol-forecast/event-impact', trim: null, maxBytes: 40_000 },
   // FACT CHECK and SCORE FEEDBACK (owner-only, js/helixMemoryRoutes.js): the numbers a second source disputes right now, and the rolling scorecard the wording reads
   { id: 'factcheck', url: '/api/helix/factcheck/pre', trim: j => ({ ok: j?.ok !== false, at: j?.at ?? null, counts: j?.counts ?? null, disputed: Array.isArray(j?.disputed) ? j.disputed.slice(0, 30) : [] }) },

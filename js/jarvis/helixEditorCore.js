@@ -91,6 +91,8 @@ export function editorPack(e, prev = null) {
     rates: (e.rates?.rows ?? []).map(x => ({ ccy: x.ccy, y2: x.y2, y2_chg20bp: x.c2, y10: x.y10, curve_bp: x.curve, gap_to_us_2y_bp: x.gap2 })),
     stress: (e.stress ?? []).map(x => ({ id: x.id, last: x.last, chg_pct: x.chgPct })),
     plumbing: (e.plumbing?.items ?? []).map(x => ({ gauge: x.label, value: x.value, unit: x.unit, change: x.chg, over_days: x.over, higher_than_pct_of_year: x.pct })),
+    // the five-step plumbing read (2026-12-19): read the gauges through it; a stock number (the reverse repo near zero) is never written up without the flow steps beside it
+    plumbing_read: e.plumbing?.read ? { as_of: e.plumbing.read.asOf, compared_with: e.plumbing.read.comparedWith, evidence: e.plumbing.read.evidence, steps: e.plumbing.read.steps.map(x => ({ step: x.n, question: x.question, state: x.state, a_week_earlier: x.prev, changed: x.changed, says: x.text })) } : null,
     previous_question: prev?.question ? { asked: `${prev.date} ${prev.part}`, question: prev.question } : null,
     // the professional pages (js/jarvis/helixLetterData.js): levels (the typical high/low are the tested forecast; the options levels are positioning, not turning points)
     levels: (e.levels?.markets ?? []).map(m => ({ market: m.key, name: m.name, price: m.price, open: m.open, today_high: m.hi, today_low: m.lo, typical_high: m.reachUp, typical_low: m.reachDn,
@@ -128,6 +130,7 @@ HARD RULES (a pure-code checker deletes any sentence that breaks them):
 4. PLAIN ENGLISH: short sentences. Explain any term a non-trader would not know the first time it appears, in a few words (e.g. "basis point (a hundredth of a percentage point)"). Write tickers the way people say them: WTI crude, the S&P 500, euro-dollar (EUR/USD).
 5. HONEST: if the market picture is muddled, say so in a line. Do not oversell. But never comment on the data itself (what the desk did not say, missing lists, tallies that differ, its notes): if something is missing, leave it out.
 6. British spelling. No exclamation marks. No emojis.
+7. A NUMBER NEVER TRAVELS ALONE: never write a stock number (a cushion near zero, reserves at a low) without what is flowing beside it. For the money markets, read the gauges through plumbing_read: say whether the Fed is adding and whether the cash is getting through, and say a step changed only when it says changed. A level above the floor on a month-end or mid-month date is the calendar, not a warning.
 
 OUTPUT: JSON only, no prose around it, exactly this shape:
 {

@@ -107,12 +107,24 @@ export function stressBlock(j) {
 }
 
 /** THE PLUMBING PAGE (from /api/funding-board): the US money-market gauges, value, change and over how many days, where the value sits in its year (pct250), and the spark. */
-export function plumbingBlock(j) {
+export function plumbingBlock(j, fr = null) {
+  const read = plumbingReadBlock(fr);
   const out = (j?.items ?? []).filter(x => x && fin(x.value)).map(x => ({
     id: x.id, label: String(x.label ?? x.id).slice(0, 90), unit: x.unit ?? '', value: r(x.value, 1), chg: fin(x.chg) ? r(x.chg, 1) : fin(x.chg5) ? r(x.chg5, 1) : null, over: fin(x.chgOver) ? x.chgOver : fin(x.chg5) ? 5 : null,
     pct: fin(x.pct250) ? Math.round(x.pct250) : null, spark: Array.isArray(x.spark) ? x.spark.slice(-30).map(v => r(v, 1)) : [], date: x.date ?? null, stale: !!x.stale,
   }));
-  return out.length ? { asOf: j.asOf ?? null, items: out } : null;
+  return out.length || read ? { asOf: j?.asOf ?? null, items: out, read } : null;
+}
+
+/**
+ * THE PLUMBING READ (owner 2026-12-18, "a number never travels alone"): the five steps from /api/funding-read `plumbing` (js/fundingRead.js buildPlumbingRead), printed above
+ * the gauges so a stock number (reverse repo near zero) never sits on the page without the flow beside it (the Fed adding, the cash getting through). Selects only; no number is made here.
+ */
+export function plumbingReadBlock(fr) {
+  const pl = fr?.ok === false ? null : fr?.plumbing;
+  const steps = (pl?.steps ?? []).filter(x => x && x.id && x.state).map(x => ({ id: x.id, n: x.n ?? null, question: String(x.question ?? '').slice(0, 120), state: String(x.state).slice(0, 40),
+    prev: x.prev ? String(x.prev).slice(0, 40) : null, changed: !!x.changed, text: String(x.text ?? '').slice(0, 400), teach: String(x.teach ?? '').slice(0, 400), asOf: x.asOf ?? null }));
+  return steps.length ? { asOf: pl.asOf ?? null, comparedWith: pl.comparedWith ?? null, line: pl.line ? String(pl.line).slice(0, 400) : null, evidence: pl.evidence ? String(pl.evidence).slice(0, 600) : null, steps } : null;
 }
 
 /**
@@ -296,7 +308,7 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
     // the macro chain as the programme drew it (2026-12-11: the printed chapter was one line where the video has a diagram): counts and the broken links' names
     chain: inp?.chain && fin(inp.chain.holding) ? { holding: inp.chain.holding, broken: fin(inp.chain.broken) ? inp.chain.broken : 0, quiet: fin(inp.chain.quiet) ? inp.chain.quiet : null,
       links: (inp.chain.brokenShort ?? []).map(x => publicText(String(x)).slice(0, 60)).filter(Boolean).slice(0, 12) } : null,
-    rates: ratesBlock(extras.rates), stress: stressBlock(extras.stress), plumbing: plumbingBlock(extras.funding), ranges: rangesBlock(extras.terrain, label),
+    rates: ratesBlock(extras.rates), stress: stressBlock(extras.stress), plumbing: plumbingBlock(extras.funding, extras.fundingRead), ranges: rangesBlock(extras.terrain, label),
     note: 'Description and education, not advice. Built from the same data and words as the Helix programme of the same time.',
   };
   e.awards = awardsOf(e.markets, e.ranges, e.rates);

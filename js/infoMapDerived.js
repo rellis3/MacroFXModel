@@ -2241,6 +2241,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/bisView.js",
+     "js/terminal/jarvisModBroadcast.js",
      "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/links.js",
      "js/terminal/macroSubtabs.js",

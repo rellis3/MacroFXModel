@@ -196,3 +196,11 @@ test('an evidence chip for an entry the code audit reopened says so (credit-lead
   assert.match(N.evidenceChip('credit-leads-equities', 'x').verdict, /^NULL \(reopened, not settled\)$/);
   assert.equal(N.evidenceChip('vix-inversion', 'x').verdict, 'VALIDATED');
 });
+
+test('the funding card carries the flow beside the cushion (plumbFlow, 2026-12-19); no read, no line', () => {
+  const pl = { steps: [{ id: 'amount', state: 'flat' }, { id: 'fed', state: 'adding' }, { id: 'through', state: 'at the floor', changed: true }, { id: 'tap', state: 'unused' }] };
+  const f = N.plumbFlow(pl);
+  assert.equal(f.line, 'Reserves flat, Fed adding, cash at the floor'); assert.deepEqual(f.changed, ['through']);
+  assert.ok(f.line.length <= 62, 'fits two 31-character lines on the poster card');
+  assert.equal(N.plumbFlow(null), null); assert.equal(N.plumbFlow({ steps: [] }), null);
+});
