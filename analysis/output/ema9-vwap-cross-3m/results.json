@@ -399,7 +399,7 @@
  },
  "verdict": "underpowered",
  "id": "ema9-vwap-cross-3m",
- "ranAt": "2026-12-16T04:03:01Z",
+ "ranAt": "2026-12-19T00:14:31Z",
  "seed": 20261216,
  "B": 2000,
  "prereg": "forge/EMA9_VWAP_CROSS_3M_PREREG.md",
