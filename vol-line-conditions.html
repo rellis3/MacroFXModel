@@ -57,14 +57,21 @@
     <div class="p">Two questions people ask of the touch odds, answered on the backtest rather than on a hunch:
       <b>does a higher % mean the call is more likely right</b>, and <b>does it matter how many times a line has already been touched today</b>.
       Also: which lines actually resolve within 4 hours and which go nowhere.</div>
+    <div class="p">Sections 8 to 13 then do something different and broader: they take <b>the engine's own output and read it back
+      against the price action</b>, on <b>all 40 markets and 830,852 touches</b>. Not whether a call was right and not whether it paid
+      &mdash; what price <i>did</i>, line by line, hour by hour, touch by touch, at every level of the reading.</div>
     <div class="key">
       <div class="p" style="margin:0"><b>The column that matters is "arrow &minus; best".</b> A hit rate on its own means nothing, because some
       situations simply break out more often, and you could call those right by always shouting "breakout". So beside every hit
       rate sits the best of three dumb rules &mdash; always&nbsp;through, always&nbsp;rejected, and this line's own history &mdash; and the
       difference. <b>If "arrow &minus; best" is about zero, the odds added nothing you could not get for free.</b></div>
     </div>
-    <div class="note">Source: <code>be6_arrow_direction.json</code> (book &sect;44, run 2026-12-11), 2021&ndash;2026, about 20,000 scored touches
-      a market. Four markets, because that is what &sect;44 was run on; the other 36 on the live board have never had this split computed.
+    <div class="note">Sources. <b>Sections 1&ndash;7:</b> <code>be6_arrow_direction.json</code> (book &sect;44, run 2026-12-11) and
+      <code>vol-line-payoff/payoff.json</code>, four markets, because that is what &sect;44 was run on.
+      <b>Sections 8&ndash;13:</b> <code>vol-line-atlas/</code>, all 40 markets of the vol term structure book, 2020-10 to 2026-12.
+      Gold, EURUSD, GBPUSD and NQ read their replay levels as written on 2026-12-06; the other 36 were built on 2026-12-19 and so
+      carry a handful more sessions each, from minute bars back-filled since. The four were deliberately <b>not</b> rebuilt, because
+      &sect;44 and the payoff book are already banked against them.
       Outcomes are the 4-hour race from the minute after the touch: <b>through</b> = the next line out first, <b>rejected</b> = the level
       behind first, <b>neither</b> = no target reached in 4 h.</div>
   </div>
@@ -197,6 +204,7 @@
 
   <div class="card">
     <h2>What it all says</h2>
+    <div class="p" id="saysTop"></div>
     <div class="p"><b>A high % does mean something &mdash; but not what it looks like.</b> As the odds rise, the share of touches that end
       <i>neither</i> falls hard (about 65% down to about 38%). So the number is telling you <b>how likely the touch is to resolve at all</b>
       within 4 hours. That is the same thing the rest of this engine is good at: activity and size.</div>
@@ -419,7 +427,7 @@ function atlasRows(rows, label, warnCut){
 function pTxt(k, n, p){
   if (!fin(p)) return '\u2013';
   const cls = p < 0.05 ? (k > n / 2 ? 'up' : 'dn') : 'mut';
-  return `<span class="${cls}">${k} of ${n}</span> <span class="mut">p=${p < 0.001 ? '<0.001' : p.toFixed(3)}</span>`;
+  return `<span class="${cls}">${k} of ${n}</span> <span class="mut">p=${p < 0.001 ? '&lt;0.001' : p.toFixed(3)}</span>`;
 }
 function xmRows(rows, label, warnCut){
   return `<table><thead><tr><th>${label}</th><th>markets</th><th>touches</th><th>engine said<br>nothing</th>
@@ -489,7 +497,7 @@ function renderAcross(){
     $('xmLineNote').innerHTML = `<b>Across markets:</b> the liveliest line is <b>${live.k}</b> (${dr(live.c.went_on_median)} day-ranges,
       ${n1(live.c.neither_pct_median)}% go nowhere) and the deadest is <b>${dead.k}</b> (${dr(dead.c.went_on_median)},
       ${n1(dead.c.neither_pct_median)}%). That ranking of <i>activity</i> is the real structure here.
-      ${lean.length ? `<b>${lean.length} line${lean.length === 1 ? '' : 's'} show a directional lean that clears chance across markets:
+      ${lean.length ? `<b>${lean.length} line${lean.length === 1 ? ' shows' : 's show'} a directional lean that clears chance across markets:
         ${lean.map(r => `${r.k} (${r.c.markets_went_on_further} of ${r.c.markets}, gap ${dr(r.c.on_minus_back_median)})`).join(', ')}.</b>
         Check the gap column before reading anything into that &mdash; a lean present in most markets but worth under 0.02 day-ranges is
         consistent and unusable. And ${L.length} lines are tested here, so at one in twenty about ${(L.length / 20).toFixed(1)} would clear
@@ -533,6 +541,26 @@ function renderAcross(){
       ${worst.toFixed(1)} points, and the distance price travels in the hour rising from ${dr(b0.hour1_travelled_median)} to
       ${dr(bN.hour1_travelled_median)} day-ranges. <b>Size, not side.</b>`;
   } else { $('xmBig').innerHTML = thin; }
+
+  if ($('saysTop')) {
+    const nb = X.by_neither_band || {}, lo = nb['0-40'], hi = nb['85-101'];
+    $('saysTop').innerHTML = `<b>On all ${ATL.markets_built} markets and ${ATL.totals.touches.toLocaleString()} touches, three things
+      are now settled.</b> <b>(1) There is no side.</b> Price runs further in the direction it was travelling in
+      ${sy.markets_went_on_further} of ${sy.markets} markets &mdash; exactly half, p=${sy.p_vs_half.toFixed(3)} &mdash; and the typical gap is
+      ${dr(sy.on_minus_back_median)} day-ranges against a ${dr(sy.typical_went_on)} run. That is symmetry, not a weak model, and it is the
+      whole reason the which-way half cannot be traded.
+      <b>(2) A retouch changes the clock, not the distance.</b> A fourth-or-later touch runs
+      ${dr(rt.went_on_delta_median)} day-ranges differently from a first (${rt.further_than_first} of ${rt.markets} markets, p=${rt.p_vs_half.toFixed(3)}),
+      but takes ${Math.round(rt.minutes_delta_median)} minutes longer to resolve in <b>${rt.slower_than_first} of ${rt.markets} markets</b>
+      (p${rt.p_slower_vs_half < 0.001 ? '&lt;0.001' : '=' + rt.p_slower_vs_half.toFixed(3)}).
+      ${lo && hi ? `<b>(3) The engine knows how much, and knows it accurately.</b> Where it calls <i>neither</i> at ${n1(lo.said_neither_pct_median)}%
+        it happens ${n1(lo.neither_pct_median)}% of the time and price runs ${dr(lo.went_on_median)}; where it calls it at
+        ${n1(hi.said_neither_pct_median)}% it happens ${n1(hi.neither_pct_median)}% and price runs ${dr(hi.went_on_median)} &mdash;
+        monotone, within about ${Math.max(...Object.values(nb).map(v => Math.abs(v.neither_pct_median - v.said_neither_pct_median))).toFixed(1)}
+        points at every band, with price travelling ${(lo.went_on_median / hi.went_on_median).toFixed(1)}&times; as far at one end as the other.` : ''}
+      <br><b>What changed by going from 4 markets to 40:</b> the gold/NQ hint that a fourth touch travels further
+      <b>did not survive</b> (${rt.further_than_first} of ${rt.markets}); NQ was an outlier, not a lead. The slowdown did survive.`;
+  }
 
   const Hd = ATL.headline || [];
   $('xmHead').innerHTML = `<table><thead><tr><th>Market</th><th>touches</th><th>sessions</th><th>went on</th><th>turned back</th>

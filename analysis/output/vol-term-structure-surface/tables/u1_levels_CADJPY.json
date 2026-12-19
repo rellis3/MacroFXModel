@@ -1,0 +1,99 @@
+{
+ "instrument": "CADJPY",
+ "lines": "daily-rebuilt QLIKE CFD (Q3)",
+ "touches": 23956,
+ "by_level": {
+  "open": 9255,
+  "C-50": 3017,
+  "C+50": 2642,
+  "C-75": 1696,
+  "PL50": 1646,
+  "PH50": 1263,
+  "C+75": 1227,
+  "PL75": 793,
+  "C-90": 738,
+  "PH75": 637,
+  "C+90": 456,
+  "PL90": 344,
+  "PH90": 242
+ },
+ "which_way_4h": {
+  "close": {
+   "n": 7702,
+   "lift_pct": 1.28,
+   "ci": [
+    0.36,
+    2.13
+   ],
+   "outcome_shares": {
+    "through": 28.9,
+    "rejected": 22.5,
+    "neither": 48.6
+   }
+  },
+  "open": {
+   "n": 7251,
+   "lift_pct": 0.62,
+   "ci": [
+    -0.56,
+    1.75
+   ],
+   "outcome_shares": {
+    "through": 14.7,
+    "rejected": 13.6,
+    "neither": 71.7
+   }
+  },
+  "proj": {
+   "n": 3888,
+   "lift_pct": 0.9,
+   "ci": [
+    -0.32,
+    2.03
+   ],
+   "outcome_shares": {
+    "through": 35.1,
+    "rejected": 22.4,
+    "neither": 42.6
+   }
+  }
+ },
+ "big_move_1h": {
+  "close": {
+   "n": 7702,
+   "lift_pct": 16.81,
+   "ci": [
+    14.16,
+    19.64
+   ],
+   "outcome_shares": {
+    "no": 62.8,
+    "yes": 37.2
+   }
+  },
+  "open": {
+   "n": 7251,
+   "lift_pct": 13.63,
+   "ci": [
+    9.64,
+    17.76
+   ],
+   "outcome_shares": {
+    "no": 77.5,
+    "yes": 22.5
+   }
+  },
+  "proj": {
+   "n": 3888,
+   "lift_pct": 21.94,
+   "ci": [
+    18.6,
+    25.07
+   ],
+   "outcome_shares": {
+    "no": 53.1,
+    "yes": 46.9
+   }
+  }
+ }
+}

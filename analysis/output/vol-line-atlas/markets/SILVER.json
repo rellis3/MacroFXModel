@@ -1,0 +1,2456 @@
+{
+ "market": "SILVER",
+ "days": 1592,
+ "events": 22063,
+ "measured": 22062,
+ "all": {
+  "n": 22062,
+  "truncated_pct": 7.7,
+  "said_pct": [
+   25.5,
+   21.3,
+   53.1
+  ],
+  "happened_pct": {
+   "through": 26.3,
+   "rejected": 21.5,
+   "neither": 52.2
+  },
+  "went_on": {
+   "p25": 0.094,
+   "median": 0.221,
+   "p75": 0.413,
+   "p90": 0.686
+  },
+  "turned_back": {
+   "p25": 0.095,
+   "median": 0.215,
+   "p75": 0.39,
+   "p90": 0.632
+  },
+  "net_4h": {
+   "p25": -0.203,
+   "median": -0.002,
+   "p75": 0.21
+  },
+  "minutes_to_resolve": {
+   "median": 71,
+   "p75": 133
+  },
+  "first_hour": {
+   "travelled_median": 0.296,
+   "travelled_p90": 0.635,
+   "went_on_median": 0.125
+  },
+  "big_move": {
+   "n": 22062,
+   "said_pct": 35.5,
+   "scored": 22062,
+   "happened_pct": 38.4
+  }
+ },
+ "by_line": {
+  "open": {
+   "n": 8456,
+   "truncated_pct": 4.7,
+   "said_pct": [
+    18.8,
+    17.8,
+    63.5
+   ],
+   "happened_pct": {
+    "through": 19.8,
+    "rejected": 18.7,
+    "neither": 61.5
+   },
+   "went_on": {
+    "p25": 0.086,
+    "median": 0.197,
+    "p75": 0.36,
+    "p90": 0.58
+   },
+   "turned_back": {
+    "p25": 0.087,
+    "median": 0.191,
+    "p75": 0.35,
+    "p90": 0.568
+   },
+   "net_4h": {
+    "p25": -0.179,
+    "median": -0.003,
+    "p75": 0.185
+   },
+   "minutes_to_resolve": {
+    "median": 91,
+    "p75": 154
+   },
+   "first_hour": {
+    "travelled_median": 0.243,
+    "travelled_p90": 0.535,
+    "went_on_median": 0.105
+   },
+   "big_move": {
+    "n": 8456,
+    "said_pct": 23.6,
+    "scored": 8456,
+    "happened_pct": 26.1
+   }
+  },
+  "C+50": {
+   "n": 2589,
+   "truncated_pct": 6.4,
+   "said_pct": [
+    29.1,
+    20.9,
+    50.1
+   ],
+   "happened_pct": {
+    "through": 31.4,
+    "rejected": 19.8,
+    "neither": 48.8
+   },
+   "went_on": {
+    "p25": 0.09,
+    "median": 0.208,
+    "p75": 0.388,
+    "p90": 0.654
+   },
+   "turned_back": {
+    "p25": 0.09,
+    "median": 0.211,
+    "p75": 0.381,
+    "p90": 0.652
+   },
+   "net_4h": {
+    "p25": -0.194,
+    "median": 0,
+    "p75": 0.206
+   },
+   "minutes_to_resolve": {
+    "median": 69,
+    "p75": 128
+   },
+   "first_hour": {
+    "travelled_median": 0.29,
+    "travelled_p90": 0.619,
+    "went_on_median": 0.123
+   },
+   "big_move": {
+    "n": 2589,
+    "said_pct": 31.2,
+    "scored": 2589,
+    "happened_pct": 32.1
+   }
+  },
+  "C+75": {
+   "n": 1440,
+   "truncated_pct": 11.7,
+   "said_pct": [
+    24.3,
+    36.4,
+    39.3
+   ],
+   "happened_pct": {
+    "through": 23,
+    "rejected": 36.8,
+    "neither": 40.2
+   },
+   "went_on": {
+    "p25": 0.089,
+    "median": 0.235,
+    "p75": 0.429,
+    "p90": 0.67
+   },
+   "turned_back": {
+    "p25": 0.108,
+    "median": 0.253,
+    "p75": 0.413,
+    "p90": 0.655
+   },
+   "net_4h": {
+    "p25": -0.204,
+    "median": 0,
+    "p75": 0.254
+   },
+   "minutes_to_resolve": {
+    "median": 65,
+    "p75": 124
+   },
+   "first_hour": {
+    "travelled_median": 0.332,
+    "travelled_p90": 0.66,
+    "went_on_median": 0.127
+   },
+   "big_move": {
+    "n": 1440,
+    "said_pct": 38.4,
+    "scored": 1440,
+    "happened_pct": 37.9
+   }
+  },
+  "C-50": {
+   "n": 2868,
+   "truncated_pct": 7,
+   "said_pct": [
+    30.5,
+    18.7,
+    50.8
+   ],
+   "happened_pct": {
+    "through": 29.9,
+    "rejected": 22.6,
+    "neither": 47.5
+   },
+   "went_on": {
+    "p25": 0.094,
+    "median": 0.225,
+    "p75": 0.43,
+    "p90": 0.705
+   },
+   "turned_back": {
+    "p25": 0.105,
+    "median": 0.226,
+    "p75": 0.386,
+    "p90": 0.597
+   },
+   "net_4h": {
+    "p25": -0.227,
+    "median": -0.023,
+    "p75": 0.189
+   },
+   "minutes_to_resolve": {
+    "median": 76,
+    "p75": 140
+   },
+   "first_hour": {
+    "travelled_median": 0.299,
+    "travelled_p90": 0.615,
+    "went_on_median": 0.126
+   },
+   "big_move": {
+    "n": 2868,
+    "said_pct": 38.3,
+    "scored": 2868,
+    "happened_pct": 43
+   }
+  },
+  "PL50": {
+   "n": 1411,
+   "truncated_pct": 11.3,
+   "said_pct": [
+    35.1,
+    15,
+    49.9
+   ],
+   "happened_pct": {
+    "through": 35.3,
+    "rejected": 10.9,
+    "neither": 53.8
+   },
+   "went_on": {
+    "p25": 0.103,
+    "median": 0.249,
+    "p75": 0.503,
+    "p90": 0.877
+   },
+   "turned_back": {
+    "p25": 0.109,
+    "median": 0.244,
+    "p75": 0.386,
+    "p90": 0.642
+   },
+   "net_4h": {
+    "p25": -0.22,
+    "median": -0.004,
+    "p75": 0.242
+   },
+   "minutes_to_resolve": {
+    "median": 50,
+    "p75": 106
+   },
+   "first_hour": {
+    "travelled_median": 0.354,
+    "travelled_p90": 0.737,
+    "went_on_median": 0.154
+   },
+   "big_move": {
+    "n": 1411,
+    "said_pct": 50.6,
+    "scored": 1411,
+    "happened_pct": 56.1
+   }
+  },
+  "C-75": {
+   "n": 1318,
+   "truncated_pct": 9.8,
+   "said_pct": [
+    26.2,
+    33.1,
+    40.6
+   ],
+   "happened_pct": {
+    "through": 27.2,
+    "rejected": 26.4,
+    "neither": 46.4
+   },
+   "went_on": {
+    "p25": 0.109,
+    "median": 0.249,
+    "p75": 0.466,
+    "p90": 0.868
+   },
+   "turned_back": {
+    "p25": 0.104,
+    "median": 0.226,
+    "p75": 0.395,
+    "p90": 0.653
+   },
+   "net_4h": {
+    "p25": -0.235,
+    "median": -0.003,
+    "p75": 0.214
+   },
+   "minutes_to_resolve": {
+    "median": 65,
+    "p75": 124
+   },
+   "first_hour": {
+    "travelled_median": 0.343,
+    "travelled_p90": 0.704,
+    "went_on_median": 0.158
+   },
+   "big_move": {
+    "n": 1318,
+    "said_pct": 47,
+    "scored": 1318,
+    "happened_pct": 54.7
+   }
+  },
+  "PH50": {
+   "n": 1331,
+   "truncated_pct": 10.7,
+   "said_pct": [
+    32.1,
+    16.5,
+    51.4
+   ],
+   "happened_pct": {
+    "through": 33.8,
+    "rejected": 11.5,
+    "neither": 54.7
+   },
+   "went_on": {
+    "p25": 0.116,
+    "median": 0.252,
+    "p75": 0.467,
+    "p90": 0.799
+   },
+   "turned_back": {
+    "p25": 0.103,
+    "median": 0.226,
+    "p75": 0.42,
+    "p90": 0.637
+   },
+   "net_4h": {
+    "p25": -0.175,
+    "median": 0.038,
+    "p75": 0.257
+   },
+   "minutes_to_resolve": {
+    "median": 55,
+    "p75": 111
+   },
+   "first_hour": {
+    "travelled_median": 0.349,
+    "travelled_p90": 0.705,
+    "went_on_median": 0.16
+   },
+   "big_move": {
+    "n": 1331,
+    "said_pct": 40.7,
+    "scored": 1331,
+    "happened_pct": 40.8
+   }
+  },
+  "C+90": {
+   "n": 533,
+   "truncated_pct": 13.3,
+   "said_pct": [
+    27.2,
+    29.7,
+    43.1
+   ],
+   "happened_pct": {
+    "through": 30.4,
+    "rejected": 27.2,
+    "neither": 42.4
+   },
+   "went_on": {
+    "p25": 0.113,
+    "median": 0.262,
+    "p75": 0.56,
+    "p90": 0.81
+   },
+   "turned_back": {
+    "p25": 0.1,
+    "median": 0.241,
+    "p75": 0.454,
+    "p90": 0.791
+   },
+   "net_4h": {
+    "p25": -0.23,
+    "median": 0.043,
+    "p75": 0.32
+   },
+   "minutes_to_resolve": {
+    "median": 63,
+    "p75": 131
+   },
+   "first_hour": {
+    "travelled_median": 0.357,
+    "travelled_p90": 0.775,
+    "went_on_median": 0.147
+   },
+   "big_move": {
+    "n": 533,
+    "said_pct": 50.6,
+    "scored": 533,
+    "happened_pct": 45.4
+   }
+  },
+  "PH75": {
+   "n": 560,
+   "truncated_pct": 16.3,
+   "said_pct": [
+    27.2,
+    27.7,
+    45.1
+   ],
+   "happened_pct": {
+    "through": 28,
+    "rejected": 34.1,
+    "neither": 37.9
+   },
+   "went_on": {
+    "p25": 0.111,
+    "median": 0.235,
+    "p75": 0.49,
+    "p90": 0.84
+   },
+   "turned_back": {
+    "p25": 0.094,
+    "median": 0.257,
+    "p75": 0.499,
+    "p90": 0.857
+   },
+   "net_4h": {
+    "p25": -0.246,
+    "median": 0.007,
+    "p75": 0.266
+   },
+   "minutes_to_resolve": {
+    "median": 58,
+    "p75": 102
+   },
+   "first_hour": {
+    "travelled_median": 0.386,
+    "travelled_p90": 0.756,
+    "went_on_median": 0.159
+   },
+   "big_move": {
+    "n": 560,
+    "said_pct": 51.8,
+    "scored": 560,
+    "happened_pct": 48.9
+   }
+  },
+  "C-90": {
+   "n": 518,
+   "truncated_pct": 11.8,
+   "said_pct": [
+    32.1,
+    29.7,
+    38.2
+   ],
+   "happened_pct": {
+    "through": 34.2,
+    "rejected": 26.1,
+    "neither": 39.8
+   },
+   "went_on": {
+    "p25": 0.098,
+    "median": 0.25,
+    "p75": 0.549,
+    "p90": 1.046
+   },
+   "turned_back": {
+    "p25": 0.117,
+    "median": 0.23,
+    "p75": 0.448,
+    "p90": 0.684
+   },
+   "net_4h": {
+    "p25": -0.275,
+    "median": 0.006,
+    "p75": 0.27
+   },
+   "minutes_to_resolve": {
+    "median": 56,
+    "p75": 98
+   },
+   "first_hour": {
+    "travelled_median": 0.392,
+    "travelled_p90": 0.774,
+    "went_on_median": 0.159
+   },
+   "big_move": {
+    "n": 518,
+    "said_pct": 58.6,
+    "scored": 518,
+    "happened_pct": 66.4
+   }
+  },
+  "PL75": {
+   "n": 597,
+   "truncated_pct": 11.2,
+   "said_pct": [
+    31.4,
+    27.2,
+    41.4
+   ],
+   "happened_pct": {
+    "through": 30.5,
+    "rejected": 34.5,
+    "neither": 35
+   },
+   "went_on": {
+    "p25": 0.113,
+    "median": 0.259,
+    "p75": 0.52,
+    "p90": 0.909
+   },
+   "turned_back": {
+    "p25": 0.107,
+    "median": 0.235,
+    "p75": 0.462,
+    "p90": 0.689
+   },
+   "net_4h": {
+    "p25": -0.27,
+    "median": -0.005,
+    "p75": 0.225
+   },
+   "minutes_to_resolve": {
+    "median": 52,
+    "p75": 95
+   },
+   "first_hour": {
+    "travelled_median": 0.393,
+    "travelled_p90": 0.735,
+    "went_on_median": 0.187
+   },
+   "big_move": {
+    "n": 597,
+    "said_pct": 57.5,
+    "scored": 597,
+    "happened_pct": 66.2
+   }
+  },
+  "PL90": {
+   "n": 217,
+   "truncated_pct": 7.4,
+   "said_pct": [
+    35,
+    22.4,
+    42.7
+   ],
+   "happened_pct": {
+    "through": 30.4,
+    "rejected": 33.6,
+    "neither": 35.9
+   },
+   "went_on": {
+    "p25": 0.068,
+    "median": 0.203,
+    "p75": 0.543,
+    "p90": 0.898
+   },
+   "turned_back": {
+    "p25": 0.109,
+    "median": 0.304,
+    "p75": 0.521,
+    "p90": 0.717
+   },
+   "net_4h": {
+    "p25": -0.361,
+    "median": -0.075,
+    "p75": 0.251
+   },
+   "minutes_to_resolve": {
+    "median": 60,
+    "p75": 89
+   },
+   "first_hour": {
+    "travelled_median": 0.405,
+    "travelled_p90": 0.734,
+    "went_on_median": 0.171
+   },
+   "big_move": {
+    "n": 217,
+    "said_pct": 69.8,
+    "scored": 217,
+    "happened_pct": 83.9
+   }
+  },
+  "PH90": {
+   "n": 224,
+   "truncated_pct": 13.8,
+   "said_pct": [
+    31.9,
+    26,
+    42.1
+   ],
+   "happened_pct": {
+    "through": 37.5,
+    "rejected": 26.8,
+    "neither": 35.7
+   },
+   "went_on": {
+    "p25": 0.135,
+    "median": 0.363,
+    "p75": 0.59,
+    "p90": 0.839
+   },
+   "turned_back": {
+    "p25": 0.104,
+    "median": 0.282,
+    "p75": 0.522,
+    "p90": 1.117
+   },
+   "net_4h": {
+    "p25": -0.254,
+    "median": 0.034,
+    "p75": 0.316
+   },
+   "minutes_to_resolve": {
+    "median": 57,
+    "p75": 116
+   },
+   "first_hour": {
+    "travelled_median": 0.422,
+    "travelled_p90": 0.856,
+    "went_on_median": 0.242
+   },
+   "big_move": {
+    "n": 224,
+    "said_pct": 63.2,
+    "scored": 224,
+    "happened_pct": 69.2
+   }
+  }
+ },
+ "by_hour": {
+  "10": {
+   "n": 613,
+   "truncated_pct": 0,
+   "said_pct": [
+    29.3,
+    28.3,
+    42.4
+   ],
+   "happened_pct": {
+    "through": 30.3,
+    "rejected": 24.6,
+    "neither": 45
+   },
+   "went_on": {
+    "p25": 0.11,
+    "median": 0.25,
+    "p75": 0.464,
+    "p90": 0.75
+   },
+   "turned_back": {
+    "p25": 0.132,
+    "median": 0.251,
+    "p75": 0.429,
+    "p90": 0.676
+   },
+   "net_4h": {
+    "p25": -0.219,
+    "median": -0.017,
+    "p75": 0.216
+   },
+   "minutes_to_resolve": {
+    "median": 168,
+    "p75": 200
+   },
+   "first_hour": {
+    "travelled_median": 0.197,
+    "travelled_p90": 0.385,
+    "went_on_median": 0.08
+   },
+   "big_move": {
+    "n": 613,
+    "said_pct": 35.8,
+    "scored": 613,
+    "happened_pct": 38.3
+   }
+  },
+  "11": {
+   "n": 730,
+   "truncated_pct": 0,
+   "said_pct": [
+    42.7,
+    31.9,
+    25.4
+   ],
+   "happened_pct": {
+    "through": 42.9,
+    "rejected": 30.4,
+    "neither": 26.7
+   },
+   "went_on": {
+    "p25": 0.164,
+    "median": 0.344,
+    "p75": 0.601,
+    "p90": 0.914
+   },
+   "turned_back": {
+    "p25": 0.145,
+    "median": 0.298,
+    "p75": 0.48,
+    "p90": 0.762
+   },
+   "net_4h": {
+    "p25": -0.25,
+    "median": 0.026,
+    "p75": 0.303
+   },
+   "minutes_to_resolve": {
+    "median": 128,
+    "p75": 171
+   },
+   "first_hour": {
+    "travelled_median": 0.22,
+    "travelled_p90": 0.503,
+    "went_on_median": 0.11
+   },
+   "big_move": {
+    "n": 730,
+    "said_pct": 35.1,
+    "scored": 730,
+    "happened_pct": 42.3
+   }
+  },
+  "12": {
+   "n": 1030,
+   "truncated_pct": 0,
+   "said_pct": [
+    40.3,
+    37,
+    22.7
+   ],
+   "happened_pct": {
+    "through": 40.1,
+    "rejected": 36.1,
+    "neither": 23.8
+   },
+   "went_on": {
+    "p25": 0.137,
+    "median": 0.322,
+    "p75": 0.587,
+    "p90": 1.032
+   },
+   "turned_back": {
+    "p25": 0.149,
+    "median": 0.323,
+    "p75": 0.578,
+    "p90": 0.828
+   },
+   "net_4h": {
+    "p25": -0.321,
+    "median": 0.009,
+    "p75": 0.352
+   },
+   "minutes_to_resolve": {
+    "median": 85,
+    "p75": 136
+   },
+   "first_hour": {
+    "travelled_median": 0.319,
+    "travelled_p90": 0.695,
+    "went_on_median": 0.134
+   },
+   "big_move": {
+    "n": 1030,
+    "said_pct": 35.8,
+    "scored": 1030,
+    "happened_pct": 38.3
+   }
+  },
+  "13": {
+   "n": 2918,
+   "truncated_pct": 0,
+   "said_pct": [
+    37.7,
+    34.5,
+    27.8
+   ],
+   "happened_pct": {
+    "through": 39.3,
+    "rejected": 35.5,
+    "neither": 25.2
+   },
+   "went_on": {
+    "p25": 0.139,
+    "median": 0.313,
+    "p75": 0.581,
+    "p90": 0.945
+   },
+   "turned_back": {
+    "p25": 0.143,
+    "median": 0.329,
+    "p75": 0.564,
+    "p90": 0.888
+   },
+   "net_4h": {
+    "p25": -0.336,
+    "median": -0.011,
+    "p75": 0.316
+   },
+   "minutes_to_resolve": {
+    "median": 57,
+    "p75": 96
+   },
+   "first_hour": {
+    "travelled_median": 0.443,
+    "travelled_p90": 0.802,
+    "went_on_median": 0.194
+   },
+   "big_move": {
+    "n": 2918,
+    "said_pct": 36.2,
+    "scored": 2918,
+    "happened_pct": 39.9
+   }
+  },
+  "14": {
+   "n": 3449,
+   "truncated_pct": 0,
+   "said_pct": [
+    33.2,
+    29,
+    37.8
+   ],
+   "happened_pct": {
+    "through": 34.4,
+    "rejected": 28.9,
+    "neither": 36.6
+   },
+   "went_on": {
+    "p25": 0.118,
+    "median": 0.277,
+    "p75": 0.507,
+    "p90": 0.769
+   },
+   "turned_back": {
+    "p25": 0.124,
+    "median": 0.271,
+    "p75": 0.465,
+    "p90": 0.702
+   },
+   "net_4h": {
+    "p25": -0.251,
+    "median": -0.001,
+    "p75": 0.269
+   },
+   "minutes_to_resolve": {
+    "median": 49,
+    "p75": 93
+   },
+   "first_hour": {
+    "travelled_median": 0.432,
+    "travelled_p90": 0.743,
+    "went_on_median": 0.195
+   },
+   "big_move": {
+    "n": 3449,
+    "said_pct": 32.8,
+    "scored": 3449,
+    "happened_pct": 32.4
+   }
+  },
+  "15": {
+   "n": 2819,
+   "truncated_pct": 0,
+   "said_pct": [
+    26,
+    20.6,
+    53.4
+   ],
+   "happened_pct": {
+    "through": 26.7,
+    "rejected": 20.5,
+    "neither": 52.8
+   },
+   "went_on": {
+    "p25": 0.091,
+    "median": 0.231,
+    "p75": 0.409,
+    "p90": 0.645
+   },
+   "turned_back": {
+    "p25": 0.091,
+    "median": 0.215,
+    "p75": 0.368,
+    "p90": 0.587
+   },
+   "net_4h": {
+    "p25": -0.205,
+    "median": 0.002,
+    "p75": 0.228
+   },
+   "minutes_to_resolve": {
+    "median": 57,
+    "p75": 112
+   },
+   "first_hour": {
+    "travelled_median": 0.339,
+    "travelled_p90": 0.627,
+    "went_on_median": 0.154
+   },
+   "big_move": {
+    "n": 2819,
+    "said_pct": 34.8,
+    "scored": 2819,
+    "happened_pct": 37.4
+   }
+  },
+  "16": {
+   "n": 1475,
+   "truncated_pct": 0,
+   "said_pct": [
+    19.8,
+    14,
+    66.2
+   ],
+   "happened_pct": {
+    "through": 19.5,
+    "rejected": 15.9,
+    "neither": 64.7
+   },
+   "went_on": {
+    "p25": 0.079,
+    "median": 0.19,
+    "p75": 0.339,
+    "p90": 0.521
+   },
+   "turned_back": {
+    "p25": 0.081,
+    "median": 0.191,
+    "p75": 0.313,
+    "p90": 0.469
+   },
+   "net_4h": {
+    "p25": -0.175,
+    "median": -0.004,
+    "p75": 0.189
+   },
+   "minutes_to_resolve": {
+    "median": 88,
+    "p75": 142
+   },
+   "first_hour": {
+    "travelled_median": 0.26,
+    "travelled_p90": 0.496,
+    "went_on_median": 0.115
+   },
+   "big_move": {
+    "n": 1475,
+    "said_pct": 39.1,
+    "scored": 1475,
+    "happened_pct": 42.6
+   }
+  },
+  "17": {
+   "n": 844,
+   "truncated_pct": 0,
+   "said_pct": [
+    12.3,
+    11.1,
+    76.6
+   ],
+   "happened_pct": {
+    "through": 10.7,
+    "rejected": 11.4,
+    "neither": 78
+   },
+   "went_on": {
+    "p25": 0.075,
+    "median": 0.165,
+    "p75": 0.274,
+    "p90": 0.415
+   },
+   "turned_back": {
+    "p25": 0.075,
+    "median": 0.163,
+    "p75": 0.281,
+    "p90": 0.415
+   },
+   "net_4h": {
+    "p25": -0.131,
+    "median": 0.003,
+    "p75": 0.149
+   },
+   "minutes_to_resolve": {
+    "median": 80,
+    "p75": 138
+   },
+   "first_hour": {
+    "travelled_median": 0.223,
+    "travelled_p90": 0.42,
+    "went_on_median": 0.092
+   },
+   "big_move": {
+    "n": 844,
+    "said_pct": 37.6,
+    "scored": 844,
+    "happened_pct": 42.1
+   }
+  },
+  "18": {
+   "n": 809,
+   "truncated_pct": 100,
+   "said_pct": [
+    12,
+    10.9,
+    77.1
+   ],
+   "happened_pct": {
+    "through": 13,
+    "rejected": 12.1,
+    "neither": 74.9
+   },
+   "went_on": {
+    "p25": 0.055,
+    "median": 0.128,
+    "p75": 0.269,
+    "p90": 0.46
+   },
+   "turned_back": {
+    "p25": 0.066,
+    "median": 0.14,
+    "p75": 0.265,
+    "p90": 0.428
+   },
+   "net_4h": {
+    "p25": -0.13,
+    "median": -0.008,
+    "p75": 0.138
+   },
+   "minutes_to_resolve": {
+    "median": 65,
+    "p75": 113
+   },
+   "first_hour": {
+    "travelled_median": 0.206,
+    "travelled_p90": 0.548,
+    "went_on_median": 0.092
+   },
+   "big_move": {
+    "n": 809,
+    "said_pct": 38.2,
+    "scored": 809,
+    "happened_pct": 43.6
+   }
+  },
+  "19": {
+   "n": 872,
+   "truncated_pct": 100,
+   "said_pct": [
+    18.3,
+    13,
+    68.7
+   ],
+   "happened_pct": {
+    "through": 19.5,
+    "rejected": 14.6,
+    "neither": 65.9
+   },
+   "went_on": {
+    "p25": 0.06,
+    "median": 0.143,
+    "p75": 0.34,
+    "p90": 0.815
+   },
+   "turned_back": {
+    "p25": 0.053,
+    "median": 0.144,
+    "p75": 0.274,
+    "p90": 0.576
+   },
+   "net_4h": {
+    "p25": -0.148,
+    "median": -0.005,
+    "p75": 0.168
+   },
+   "minutes_to_resolve": {
+    "median": 20,
+    "p75": 40
+   },
+   "first_hour": {
+    "travelled_median": 0.272,
+    "travelled_p90": 0.982,
+    "went_on_median": 0.117
+   },
+   "big_move": {
+    "n": 872,
+    "said_pct": 56.6,
+    "scored": 872,
+    "happened_pct": 62.2
+   }
+  },
+  "20": {
+   "n": 21,
+   "truncated_pct": 100,
+   "said_pct": [
+    18.4,
+    10.6,
+    70.9
+   ],
+   "happened_pct": {
+    "through": 9.5,
+    "rejected": 9.5,
+    "neither": 81
+   },
+   "went_on": {
+    "p25": 0.047,
+    "median": 0.104,
+    "p75": 0.167,
+    "p90": 0.305
+   },
+   "turned_back": {
+    "p25": 0.065,
+    "median": 0.112,
+    "p75": 0.162,
+    "p90": 0.409
+   },
+   "net_4h": {
+    "p25": -0.06,
+    "median": -0.025,
+    "p75": 0.053
+   },
+   "minutes_to_resolve": {
+    "median": 25,
+    "p75": 30
+   },
+   "first_hour": {
+    "travelled_median": 0.19,
+    "travelled_p90": 0.639,
+    "went_on_median": 0.078
+   },
+   "big_move": {
+    "n": 21,
+    "said_pct": 64.2,
+    "scored": 21,
+    "happened_pct": 71.4
+   }
+  },
+  "02": {
+   "n": 1152,
+   "truncated_pct": 0,
+   "said_pct": [
+    13,
+    10,
+    77
+   ],
+   "happened_pct": {
+    "through": 16.1,
+    "rejected": 11.4,
+    "neither": 72.6
+   },
+   "went_on": {
+    "p25": 0.076,
+    "median": 0.172,
+    "p75": 0.312,
+    "p90": 0.473
+   },
+   "turned_back": {
+    "p25": 0.072,
+    "median": 0.156,
+    "p75": 0.283,
+    "p90": 0.438
+   },
+   "net_4h": {
+    "p25": -0.159,
+    "median": -0.003,
+    "p75": 0.171
+   },
+   "minutes_to_resolve": {
+    "median": 78,
+    "p75": 180
+   },
+   "first_hour": {
+    "travelled_median": 0.229,
+    "travelled_p90": 0.474,
+    "went_on_median": 0.105
+   },
+   "big_move": {
+    "n": 1152,
+    "said_pct": 33.6,
+    "scored": 1152,
+    "happened_pct": 37.8
+   }
+  },
+  "07": {
+   "n": 927,
+   "truncated_pct": 0,
+   "said_pct": [
+    16.9,
+    11.6,
+    71.5
+   ],
+   "happened_pct": {
+    "through": 17.7,
+    "rejected": 11.1,
+    "neither": 71.2
+   },
+   "went_on": {
+    "p25": 0.091,
+    "median": 0.181,
+    "p75": 0.318,
+    "p90": 0.499
+   },
+   "turned_back": {
+    "p25": 0.074,
+    "median": 0.182,
+    "p75": 0.309,
+    "p90": 0.433
+   },
+   "net_4h": {
+    "p25": -0.147,
+    "median": 0.005,
+    "p75": 0.159
+   },
+   "minutes_to_resolve": {
+    "median": 106,
+    "p75": 166
+   },
+   "first_hour": {
+    "travelled_median": 0.228,
+    "travelled_p90": 0.401,
+    "went_on_median": 0.107
+   },
+   "big_move": {
+    "n": 927,
+    "said_pct": 25.6,
+    "scored": 927,
+    "happened_pct": 30.1
+   }
+  },
+  "06": {
+   "n": 855,
+   "truncated_pct": 0,
+   "said_pct": [
+    19.8,
+    16.4,
+    63.7
+   ],
+   "happened_pct": {
+    "through": 20.8,
+    "rejected": 15.2,
+    "neither": 64
+   },
+   "went_on": {
+    "p25": 0.09,
+    "median": 0.197,
+    "p75": 0.346,
+    "p90": 0.532
+   },
+   "turned_back": {
+    "p25": 0.088,
+    "median": 0.192,
+    "p75": 0.331,
+    "p90": 0.484
+   },
+   "net_4h": {
+    "p25": -0.184,
+    "median": 0.01,
+    "p75": 0.197
+   },
+   "minutes_to_resolve": {
+    "median": 109,
+    "p75": 163
+   },
+   "first_hour": {
+    "travelled_median": 0.222,
+    "travelled_p90": 0.438,
+    "went_on_median": 0.097
+   },
+   "big_move": {
+    "n": 855,
+    "said_pct": 33,
+    "scored": 855,
+    "happened_pct": 34
+   }
+  },
+  "09": {
+   "n": 815,
+   "truncated_pct": 0,
+   "said_pct": [
+    20.3,
+    17.6,
+    62.1
+   ],
+   "happened_pct": {
+    "through": 20.9,
+    "rejected": 16.3,
+    "neither": 62.8
+   },
+   "went_on": {
+    "p25": 0.088,
+    "median": 0.176,
+    "p75": 0.34,
+    "p90": 0.559
+   },
+   "turned_back": {
+    "p25": 0.096,
+    "median": 0.193,
+    "p75": 0.328,
+    "p90": 0.522
+   },
+   "net_4h": {
+    "p25": -0.177,
+    "median": -0.013,
+    "p75": 0.155
+   },
+   "minutes_to_resolve": {
+    "median": 145,
+    "p75": 207
+   },
+   "first_hour": {
+    "travelled_median": 0.189,
+    "travelled_p90": 0.36,
+    "went_on_median": 0.088
+   },
+   "big_move": {
+    "n": 815,
+    "said_pct": 27.7,
+    "scored": 815,
+    "happened_pct": 31.4
+   }
+  },
+  "04": {
+   "n": 406,
+   "truncated_pct": 0,
+   "said_pct": [
+    16.9,
+    9.1,
+    74
+   ],
+   "happened_pct": {
+    "through": 15,
+    "rejected": 8.9,
+    "neither": 76.1
+   },
+   "went_on": {
+    "p25": 0.083,
+    "median": 0.166,
+    "p75": 0.315,
+    "p90": 0.45
+   },
+   "turned_back": {
+    "p25": 0.093,
+    "median": 0.17,
+    "p75": 0.29,
+    "p90": 0.411
+   },
+   "net_4h": {
+    "p25": -0.144,
+    "median": -0.003,
+    "p75": 0.132
+   },
+   "minutes_to_resolve": {
+    "median": 165,
+    "p75": 202
+   },
+   "first_hour": {
+    "travelled_median": 0.146,
+    "travelled_p90": 0.317,
+    "went_on_median": 0.068
+   },
+   "big_move": {
+    "n": 406,
+    "said_pct": 35.7,
+    "scored": 406,
+    "happened_pct": 36.2
+   }
+  },
+  "08": {
+   "n": 1098,
+   "truncated_pct": 0,
+   "said_pct": [
+    16.9,
+    14.1,
+    69.1
+   ],
+   "happened_pct": {
+    "through": 17.6,
+    "rejected": 14.5,
+    "neither": 67.9
+   },
+   "went_on": {
+    "p25": 0.073,
+    "median": 0.176,
+    "p75": 0.321,
+    "p90": 0.514
+   },
+   "turned_back": {
+    "p25": 0.081,
+    "median": 0.176,
+    "p75": 0.312,
+    "p90": 0.489
+   },
+   "net_4h": {
+    "p25": -0.168,
+    "median": -0.001,
+    "p75": 0.164
+   },
+   "minutes_to_resolve": {
+    "median": 111,
+    "p75": 193
+   },
+   "first_hour": {
+    "travelled_median": 0.225,
+    "travelled_p90": 0.415,
+    "went_on_median": 0.1
+   },
+   "big_move": {
+    "n": 1098,
+    "said_pct": 30.6,
+    "scored": 1098,
+    "happened_pct": 33.3
+   }
+  },
+  "03": {
+   "n": 706,
+   "truncated_pct": 0,
+   "said_pct": [
+    12.8,
+    9.1,
+    78.1
+   ],
+   "happened_pct": {
+    "through": 14.6,
+    "rejected": 9.8,
+    "neither": 75.6
+   },
+   "went_on": {
+    "p25": 0.075,
+    "median": 0.167,
+    "p75": 0.303,
+    "p90": 0.46
+   },
+   "turned_back": {
+    "p25": 0.077,
+    "median": 0.157,
+    "p75": 0.273,
+    "p90": 0.428
+   },
+   "net_4h": {
+    "p25": -0.153,
+    "median": -0.003,
+    "p75": 0.145
+   },
+   "minutes_to_resolve": {
+    "median": 153,
+    "p75": 198
+   },
+   "first_hour": {
+    "travelled_median": 0.176,
+    "travelled_p90": 0.377,
+    "went_on_median": 0.076
+   },
+   "big_move": {
+    "n": 706,
+    "said_pct": 39.4,
+    "scored": 706,
+    "happened_pct": 42.1
+   }
+  },
+  "05": {
+   "n": 523,
+   "truncated_pct": 0,
+   "said_pct": [
+    20.1,
+    12.6,
+    67.3
+   ],
+   "happened_pct": {
+    "through": 19.7,
+    "rejected": 11.7,
+    "neither": 68.6
+   },
+   "went_on": {
+    "p25": 0.093,
+    "median": 0.2,
+    "p75": 0.335,
+    "p90": 0.561
+   },
+   "turned_back": {
+    "p25": 0.096,
+    "median": 0.183,
+    "p75": 0.312,
+    "p90": 0.446
+   },
+   "net_4h": {
+    "p25": -0.158,
+    "median": 0.01,
+    "p75": 0.181
+   },
+   "minutes_to_resolve": {
+    "median": 114,
+    "p75": 171
+   },
+   "first_hour": {
+    "travelled_median": 0.204,
+    "travelled_p90": 0.433,
+    "went_on_median": 0.094
+   },
+   "big_move": {
+    "n": 523,
+    "said_pct": 40.9,
+    "scored": 523,
+    "happened_pct": 42.6
+   }
+  }
+ },
+ "by_touch": {
+  "1": {
+   "n": 5722,
+   "truncated_pct": 4.4,
+   "said_pct": [
+    25.6,
+    20.7,
+    53.7
+   ],
+   "happened_pct": {
+    "through": 26.7,
+    "rejected": 20.8,
+    "neither": 52.5
+   },
+   "went_on": {
+    "p25": 0.094,
+    "median": 0.221,
+    "p75": 0.415,
+    "p90": 0.714
+   },
+   "turned_back": {
+    "p25": 0.098,
+    "median": 0.218,
+    "p75": 0.39,
+    "p90": 0.627
+   },
+   "net_4h": {
+    "p25": -0.212,
+    "median": -0.003,
+    "p75": 0.209
+   },
+   "minutes_to_resolve": {
+    "median": 70,
+    "p75": 134
+   },
+   "first_hour": {
+    "travelled_median": 0.299,
+    "travelled_p90": 0.667,
+    "went_on_median": 0.127
+   },
+   "big_move": {
+    "n": 5722,
+    "said_pct": 41.3,
+    "scored": 5722,
+    "happened_pct": 44.3
+   }
+  },
+  "2": {
+   "n": 4871,
+   "truncated_pct": 5.6,
+   "said_pct": [
+    25.2,
+    20.3,
+    54.5
+   ],
+   "happened_pct": {
+    "through": 26.4,
+    "rejected": 20.2,
+    "neither": 53.5
+   },
+   "went_on": {
+    "p25": 0.099,
+    "median": 0.221,
+    "p75": 0.409,
+    "p90": 0.672
+   },
+   "turned_back": {
+    "p25": 0.095,
+    "median": 0.208,
+    "p75": 0.377,
+    "p90": 0.615
+   },
+   "net_4h": {
+    "p25": -0.202,
+    "median": -0.003,
+    "p75": 0.21
+   },
+   "minutes_to_resolve": {
+    "median": 74,
+    "p75": 139
+   },
+   "first_hour": {
+    "travelled_median": 0.282,
+    "travelled_p90": 0.616,
+    "went_on_median": 0.123
+   },
+   "big_move": {
+    "n": 4871,
+    "said_pct": 33.6,
+    "scored": 4871,
+    "happened_pct": 35.4
+   }
+  },
+  "3": {
+   "n": 3694,
+   "truncated_pct": 7.4,
+   "said_pct": [
+    25.2,
+    22,
+    52.8
+   ],
+   "happened_pct": {
+    "through": 25.4,
+    "rejected": 22.3,
+    "neither": 52.3
+   },
+   "went_on": {
+    "p25": 0.094,
+    "median": 0.217,
+    "p75": 0.401,
+    "p90": 0.677
+   },
+   "turned_back": {
+    "p25": 0.101,
+    "median": 0.218,
+    "p75": 0.395,
+    "p90": 0.65
+   },
+   "net_4h": {
+    "p25": -0.207,
+    "median": -0.01,
+    "p75": 0.202
+   },
+   "minutes_to_resolve": {
+    "median": 77,
+    "p75": 135
+   },
+   "first_hour": {
+    "travelled_median": 0.291,
+    "travelled_p90": 0.621,
+    "went_on_median": 0.12
+   },
+   "big_move": {
+    "n": 3694,
+    "said_pct": 32.5,
+    "scored": 3694,
+    "happened_pct": 34.4
+   }
+  },
+  "4+": {
+   "n": 7775,
+   "truncated_pct": 11.6,
+   "said_pct": [
+    25.8,
+    22.1,
+    52.1
+   ],
+   "happened_pct": {
+    "through": 26.5,
+    "rejected": 22.4,
+    "neither": 51.1
+   },
+   "went_on": {
+    "p25": 0.091,
+    "median": 0.223,
+    "p75": 0.421,
+    "p90": 0.681
+   },
+   "turned_back": {
+    "p25": 0.089,
+    "median": 0.215,
+    "p75": 0.393,
+    "p90": 0.642
+   },
+   "net_4h": {
+    "p25": -0.197,
+    "median": 0.003,
+    "p75": 0.215
+   },
+   "minutes_to_resolve": {
+    "median": 68,
+    "p75": 127
+   },
+   "first_hour": {
+    "travelled_median": 0.306,
+    "travelled_p90": 0.639,
+    "went_on_median": 0.128
+   },
+   "big_move": {
+    "n": 7775,
+    "said_pct": 33.8,
+    "scored": 7775,
+    "happened_pct": 37.7
+   }
+  }
+ },
+ "by_neither_band": {
+  "85-101": {
+   "n": 1154,
+   "truncated_pct": 21.1,
+   "said_pct": [
+    6.9,
+    5.5,
+    87.6
+   ],
+   "happened_pct": {
+    "through": 9.7,
+    "rejected": 6.2,
+    "neither": 84.1
+   },
+   "went_on": {
+    "p25": 0.058,
+    "median": 0.132,
+    "p75": 0.242,
+    "p90": 0.388
+   },
+   "turned_back": {
+    "p25": 0.066,
+    "median": 0.131,
+    "p75": 0.236,
+    "p90": 0.36
+   },
+   "net_4h": {
+    "p25": -0.13,
+    "median": -0.014,
+    "p75": 0.125
+   },
+   "minutes_to_resolve": {
+    "median": 115,
+    "p75": 188
+   },
+   "first_hour": {
+    "travelled_median": 0.17,
+    "travelled_p90": 0.328,
+    "went_on_median": 0.074
+   },
+   "big_move": {
+    "n": 1154,
+    "said_pct": 16.3,
+    "scored": 1154,
+    "happened_pct": 15.5
+   }
+  },
+  "70-85": {
+   "n": 5307,
+   "truncated_pct": 15.9,
+   "said_pct": [
+    13,
+    9.8,
+    77.2
+   ],
+   "happened_pct": {
+    "through": 14.6,
+    "rejected": 10.6,
+    "neither": 74.8
+   },
+   "went_on": {
+    "p25": 0.076,
+    "median": 0.166,
+    "p75": 0.295,
+    "p90": 0.467
+   },
+   "turned_back": {
+    "p25": 0.071,
+    "median": 0.157,
+    "p75": 0.277,
+    "p90": 0.429
+   },
+   "net_4h": {
+    "p25": -0.148,
+    "median": 0.002,
+    "p75": 0.159
+   },
+   "minutes_to_resolve": {
+    "median": 100,
+    "p75": 172
+   },
+   "first_hour": {
+    "travelled_median": 0.207,
+    "travelled_p90": 0.412,
+    "went_on_median": 0.093
+   },
+   "big_move": {
+    "n": 5307,
+    "said_pct": 27.9,
+    "scored": 5307,
+    "happened_pct": 30.1
+   }
+  },
+  "0-40": {
+   "n": 6969,
+   "truncated_pct": 0.3,
+   "said_pct": [
+    39,
+    35,
+    26
+   ],
+   "happened_pct": {
+    "through": 39.1,
+    "rejected": 33.5,
+    "neither": 27.4
+   },
+   "went_on": {
+    "p25": 0.137,
+    "median": 0.31,
+    "p75": 0.578,
+    "p90": 0.935
+   },
+   "turned_back": {
+    "p25": 0.137,
+    "median": 0.305,
+    "p75": 0.536,
+    "p90": 0.828
+   },
+   "net_4h": {
+    "p25": -0.296,
+    "median": 0.002,
+    "p75": 0.318
+   },
+   "minutes_to_resolve": {
+    "median": 63,
+    "p75": 114
+   },
+   "first_hour": {
+    "travelled_median": 0.408,
+    "travelled_p90": 0.773,
+    "went_on_median": 0.172
+   },
+   "big_move": {
+    "n": 6969,
+    "said_pct": 42.7,
+    "scored": 6969,
+    "happened_pct": 44.5
+   }
+  },
+  "40-55": {
+   "n": 4000,
+   "truncated_pct": 2.6,
+   "said_pct": [
+    29,
+    23.5,
+    47.5
+   ],
+   "happened_pct": {
+    "through": 29.5,
+    "rejected": 24.4,
+    "neither": 46.1
+   },
+   "went_on": {
+    "p25": 0.105,
+    "median": 0.247,
+    "p75": 0.436,
+    "p90": 0.671
+   },
+   "turned_back": {
+    "p25": 0.116,
+    "median": 0.242,
+    "p75": 0.414,
+    "p90": 0.648
+   },
+   "net_4h": {
+    "p25": -0.222,
+    "median": 0,
+    "p75": 0.219
+   },
+   "minutes_to_resolve": {
+    "median": 70,
+    "p75": 132
+   },
+   "first_hour": {
+    "travelled_median": 0.34,
+    "travelled_p90": 0.645,
+    "went_on_median": 0.149
+   },
+   "big_move": {
+    "n": 4000,
+    "said_pct": 36.7,
+    "scored": 4000,
+    "happened_pct": 41.3
+   }
+  },
+  "55-70": {
+   "n": 4632,
+   "truncated_pct": 10.6,
+   "said_pct": [
+    21.3,
+    16,
+    62.7
+   ],
+   "happened_pct": {
+    "through": 21.9,
+    "rejected": 17.1,
+    "neither": 61
+   },
+   "went_on": {
+    "p25": 0.082,
+    "median": 0.198,
+    "p75": 0.364,
+    "p90": 0.582
+   },
+   "turned_back": {
+    "p25": 0.086,
+    "median": 0.2,
+    "p75": 0.342,
+    "p90": 0.518
+   },
+   "net_4h": {
+    "p25": -0.182,
+    "median": -0.007,
+    "p75": 0.193
+   },
+   "minutes_to_resolve": {
+    "median": 80,
+    "p75": 154
+   },
+   "first_hour": {
+    "travelled_median": 0.27,
+    "travelled_p90": 0.537,
+    "went_on_median": 0.116
+   },
+   "big_move": {
+    "n": 4632,
+    "said_pct": 37.1,
+    "scored": 4632,
+    "happened_pct": 41.7
+   }
+  }
+ },
+ "by_lean_band": {
+  "0-10": {
+   "n": 1786,
+   "truncated_pct": 18,
+   "said_pct": [
+    7.5,
+    6.5,
+    86
+   ],
+   "happened_pct": {
+    "through": 9.9,
+    "rejected": 7.3,
+    "neither": 82.9
+   },
+   "went_on": {
+    "p25": 0.064,
+    "median": 0.14,
+    "p75": 0.252,
+    "p90": 0.398
+   },
+   "turned_back": {
+    "p25": 0.066,
+    "median": 0.136,
+    "p75": 0.242,
+    "p90": 0.369
+   },
+   "net_4h": {
+    "p25": -0.133,
+    "median": -0.009,
+    "p75": 0.128
+   },
+   "minutes_to_resolve": {
+    "median": 116,
+    "p75": 183
+   },
+   "first_hour": {
+    "travelled_median": 0.176,
+    "travelled_p90": 0.341,
+    "went_on_median": 0.078
+   },
+   "big_move": {
+    "n": 1786,
+    "said_pct": 18.3,
+    "scored": 1786,
+    "happened_pct": 18.9
+   }
+  },
+  "10-20": {
+   "n": 5715,
+   "truncated_pct": 15.5,
+   "said_pct": [
+    14.1,
+    11.4,
+    74.5
+   ],
+   "happened_pct": {
+    "through": 15.9,
+    "rejected": 12.2,
+    "neither": 71.8
+   },
+   "went_on": {
+    "p25": 0.075,
+    "median": 0.17,
+    "p75": 0.309,
+    "p90": 0.5
+   },
+   "turned_back": {
+    "p25": 0.073,
+    "median": 0.164,
+    "p75": 0.286,
+    "p90": 0.45
+   },
+   "net_4h": {
+    "p25": -0.151,
+    "median": 0.002,
+    "p75": 0.168
+   },
+   "minutes_to_resolve": {
+    "median": 97,
+    "p75": 167
+   },
+   "first_hour": {
+    "travelled_median": 0.217,
+    "travelled_p90": 0.438,
+    "went_on_median": 0.096
+   },
+   "big_move": {
+    "n": 5715,
+    "said_pct": 28.8,
+    "scored": 5715,
+    "happened_pct": 30.9
+   }
+  },
+  "30-45": {
+   "n": 6601,
+   "truncated_pct": 1.3,
+   "said_pct": [
+    34.5,
+    29.2,
+    36.4
+   ],
+   "happened_pct": {
+    "through": 34.5,
+    "rejected": 29.4,
+    "neither": 36.1
+   },
+   "went_on": {
+    "p25": 0.118,
+    "median": 0.267,
+    "p75": 0.502,
+    "p90": 0.799
+   },
+   "turned_back": {
+    "p25": 0.125,
+    "median": 0.268,
+    "p75": 0.468,
+    "p90": 0.742
+   },
+   "net_4h": {
+    "p25": -0.263,
+    "median": -0.005,
+    "p75": 0.273
+   },
+   "minutes_to_resolve": {
+    "median": 65,
+    "p75": 119
+   },
+   "first_hour": {
+    "travelled_median": 0.372,
+    "travelled_p90": 0.72,
+    "went_on_median": 0.16
+   },
+   "big_move": {
+    "n": 6601,
+    "said_pct": 38.7,
+    "scored": 6601,
+    "happened_pct": 41.6
+   }
+  },
+  "20-30": {
+   "n": 5116,
+   "truncated_pct": 7.8,
+   "said_pct": [
+    23.4,
+    18.8,
+    57.9
+   ],
+   "happened_pct": {
+    "through": 24.7,
+    "rejected": 20.2,
+    "neither": 55.1
+   },
+   "went_on": {
+    "p25": 0.09,
+    "median": 0.216,
+    "p75": 0.39,
+    "p90": 0.631
+   },
+   "turned_back": {
+    "p25": 0.095,
+    "median": 0.21,
+    "p75": 0.365,
+    "p90": 0.557
+   },
+   "net_4h": {
+    "p25": -0.195,
+    "median": -0.005,
+    "p75": 0.197
+   },
+   "minutes_to_resolve": {
+    "median": 77,
+    "p75": 150
+   },
+   "first_hour": {
+    "travelled_median": 0.295,
+    "travelled_p90": 0.58,
+    "went_on_median": 0.125
+   },
+   "big_move": {
+    "n": 5116,
+    "said_pct": 36.6,
+    "scored": 5116,
+    "happened_pct": 42
+   }
+  },
+  "45-101": {
+   "n": 2844,
+   "truncated_pct": 0.3,
+   "said_pct": [
+    42.9,
+    37,
+    20.1
+   ],
+   "happened_pct": {
+    "through": 41.5,
+    "rejected": 32.9,
+    "neither": 25.6
+   },
+   "went_on": {
+    "p25": 0.151,
+    "median": 0.338,
+    "p75": 0.603,
+    "p90": 1.032
+   },
+   "turned_back": {
+    "p25": 0.146,
+    "median": 0.333,
+    "p75": 0.569,
+    "p90": 0.88
+   },
+   "net_4h": {
+    "p25": -0.299,
+    "median": 0.011,
+    "p75": 0.326
+   },
+   "minutes_to_resolve": {
+    "median": 60,
+    "p75": 110
+   },
+   "first_hour": {
+    "travelled_median": 0.43,
+    "travelled_p90": 0.8,
+    "went_on_median": 0.185
+   },
+   "big_move": {
+    "n": 2844,
+    "said_pct": 50.2,
+    "scored": 2844,
+    "happened_pct": 51.4
+   }
+  }
+ },
+ "by_big_move_band": {
+  "0-15": {
+   "n": 5268,
+   "truncated_pct": 4.9,
+   "said_pct": [
+    19.1,
+    18.7,
+    62.2
+   ],
+   "happened_pct": {
+    "through": 20.2,
+    "rejected": 18.8,
+    "neither": 61
+   },
+   "went_on": {
+    "p25": 0.082,
+    "median": 0.187,
+    "p75": 0.35,
+    "p90": 0.568
+   },
+   "turned_back": {
+    "p25": 0.087,
+    "median": 0.192,
+    "p75": 0.353,
+    "p90": 0.558
+   },
+   "net_4h": {
+    "p25": -0.18,
+    "median": -0.007,
+    "p75": 0.168
+   },
+   "minutes_to_resolve": {
+    "median": 89,
+    "p75": 148
+   },
+   "first_hour": {
+    "travelled_median": 0.245,
+    "travelled_p90": 0.518,
+    "went_on_median": 0.105
+   },
+   "big_move": {
+    "n": 5268,
+    "said_pct": 8.5,
+    "scored": 5268,
+    "happened_pct": 16.2
+   }
+  },
+  "15-25": {
+   "n": 3942,
+   "truncated_pct": 4.6,
+   "said_pct": [
+    22.9,
+    19.7,
+    57.4
+   ],
+   "happened_pct": {
+    "through": 23.7,
+    "rejected": 19.6,
+    "neither": 56.7
+   },
+   "went_on": {
+    "p25": 0.089,
+    "median": 0.203,
+    "p75": 0.376,
+    "p90": 0.617
+   },
+   "turned_back": {
+    "p25": 0.093,
+    "median": 0.204,
+    "p75": 0.363,
+    "p90": 0.566
+   },
+   "net_4h": {
+    "p25": -0.2,
+    "median": -0.006,
+    "p75": 0.196
+   },
+   "minutes_to_resolve": {
+    "median": 91,
+    "p75": 153
+   },
+   "first_hour": {
+    "travelled_median": 0.262,
+    "travelled_p90": 0.549,
+    "went_on_median": 0.108
+   },
+   "big_move": {
+    "n": 3942,
+    "said_pct": 19.8,
+    "scored": 3942,
+    "happened_pct": 22.5
+   }
+  },
+  "50-101": {
+   "n": 6026,
+   "truncated_pct": 13.9,
+   "said_pct": [
+    31.4,
+    24.4,
+    44.1
+   ],
+   "happened_pct": {
+    "through": 32.8,
+    "rejected": 25.5,
+    "neither": 41.7
+   },
+   "went_on": {
+    "p25": 0.113,
+    "median": 0.263,
+    "p75": 0.515,
+    "p90": 0.847
+   },
+   "turned_back": {
+    "p25": 0.109,
+    "median": 0.246,
+    "p75": 0.449,
+    "p90": 0.749
+   },
+   "net_4h": {
+    "p25": -0.233,
+    "median": 0.008,
+    "p75": 0.262
+   },
+   "minutes_to_resolve": {
+    "median": 52,
+    "p75": 106
+   },
+   "first_hour": {
+    "travelled_median": 0.376,
+    "travelled_p90": 0.781,
+    "went_on_median": 0.165
+   },
+   "big_move": {
+    "n": 6026,
+    "said_pct": 68.3,
+    "scored": 6026,
+    "happened_pct": 70.1
+   }
+  },
+  "25-35": {
+   "n": 3142,
+   "truncated_pct": 5.1,
+   "said_pct": [
+    25.3,
+    20.8,
+    53.9
+   ],
+   "happened_pct": {
+    "through": 25.3,
+    "rejected": 20.4,
+    "neither": 54.3
+   },
+   "went_on": {
+    "p25": 0.092,
+    "median": 0.219,
+    "p75": 0.39,
+    "p90": 0.677
+   },
+   "turned_back": {
+    "p25": 0.089,
+    "median": 0.205,
+    "p75": 0.379,
+    "p90": 0.595
+   },
+   "net_4h": {
+    "p25": -0.201,
+    "median": 0.005,
+    "p75": 0.209
+   },
+   "minutes_to_resolve": {
+    "median": 78,
+    "p75": 144
+   },
+   "first_hour": {
+    "travelled_median": 0.285,
+    "travelled_p90": 0.585,
+    "went_on_median": 0.117
+   },
+   "big_move": {
+    "n": 3142,
+    "said_pct": 29.7,
+    "scored": 3142,
+    "happened_pct": 30.7
+   }
+  },
+  "35-50": {
+   "n": 3684,
+   "truncated_pct": 7.2,
+   "said_pct": [
+    28,
+    22.3,
+    49.7
+   ],
+   "happened_pct": {
+    "through": 28.2,
+    "rejected": 21.6,
+    "neither": 50.2
+   },
+   "went_on": {
+    "p25": 0.095,
+    "median": 0.228,
+    "p75": 0.425,
+    "p90": 0.695
+   },
+   "turned_back": {
+    "p25": 0.097,
+    "median": 0.221,
+    "p75": 0.385,
+    "p90": 0.645
+   },
+   "net_4h": {
+    "p25": -0.202,
+    "median": -0.006,
+    "p75": 0.222
+   },
+   "minutes_to_resolve": {
+    "median": 69,
+    "p75": 131
+   },
+   "first_hour": {
+    "travelled_median": 0.309,
+    "travelled_p90": 0.653,
+    "went_on_median": 0.13
+   },
+   "big_move": {
+    "n": 3684,
+    "said_pct": 42,
+    "scored": 3684,
+    "happened_pct": 41.6
+   }
+  }
+ },
+ "both_readings_under_6pct": {
+  "n": 224,
+  "truncated_pct": 30.4,
+  "said_pct": [
+   4.8,
+   4.4,
+   90.8
+  ],
+  "happened_pct": {
+   "through": 11.6,
+   "rejected": 5.4,
+   "neither": 83
+  },
+  "went_on": {
+   "p25": 0.062,
+   "median": 0.112,
+   "p75": 0.224,
+   "p90": 0.412
+  },
+  "turned_back": {
+   "p25": 0.073,
+   "median": 0.138,
+   "p75": 0.218,
+   "p90": 0.367
+  },
+  "net_4h": {
+   "p25": -0.133,
+   "median": -0.027,
+   "p75": 0.106
+  },
+  "minutes_to_resolve": {
+   "median": 102,
+   "p75": 191
+  },
+  "first_hour": {
+   "travelled_median": 0.161,
+   "travelled_p90": 0.315,
+   "went_on_median": 0.076
+  },
+  "big_move": {
+   "n": 224,
+   "said_pct": 11.4,
+   "scored": 224,
+   "happened_pct": 11.6
+  }
+ }
+}
