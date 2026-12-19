@@ -61,9 +61,21 @@ export async function mount(app, deps) {
       const reply = await deps.callModel({ task: 'helix-letter-editor', system: EDITOR_SYSTEM, prompt: editorPrompt(pack), maxTokens: 16000, label: `helix-letter-editor:${e.id}` });
       const out = deps.parseModelJson ? deps.parseModelJson(reply?.text ?? '') : JSON.parse(String(reply?.text ?? '').replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
       if (!out || typeof out !== 'object') throw new Error(`the editor returned no JSON (stop: ${reply?.stop_reason ?? '?'})`);
-      const r = applyEditor(out, pack);
+      // A NUMBER NEVER TRAVELS ALONE (2026-12-19): the morning story's context rules drop a field that raises funding, credit, positioning or currencies without its context
+      let rules = []; try { rules = typeof deps.contextRules === 'function' ? await deps.contextRules() : []; } catch { rules = []; }
+      const r = applyEditor(out, pack, { rules });
+      // THE CLAIMS CHECK (2026-12-19): one call over what survived; a high-severity finding withholds the Editor's words (the edition keeps the programme's own,
+      // which came from the checked story). A checker failure does not block: it is stored, as for the story.
+      if (r.ok && typeof deps.publishedClaims === 'function') {
+        const f = r.fields, parts = [['headline', [f.headline, f.dek].filter(Boolean).join('. ')], ...(f.three ?? []).map((x, i) => [`three things ${i + 1}: ${x.title}`, `${x.text} ${x.watch ?? ''}`]),
+          ['the story', f.story ? `${f.story.text} ${(f.story.cards ?? []).map(c => `${c.title}: ${c.text}`).join(' ')}` : ''], ...Object.entries(f.chapters ?? {}).map(([id, c]) => [`chapter ${id}`, c.text]),
+          ['follow-up', f.followUp?.answer ?? ''], ['word of the day', f.word?.text ?? '']];
+        r.claims = await deps.publishedClaims({ date: e.date, what: 'the Helix Letter\'s AI Editor text (headline, three things, story, chapters)', parts, rules, label: `helix-letter-claims:${e.id}` }).catch(err => ({ error: String(err?.message ?? err).slice(0, 200) }));
+        const high = (r.claims?.items ?? []).filter(x => x.severity === 'high');
+        if (high.length) { r.ok = false; r.withheld = `claims check: ${high.slice(0, 3).map(x => `${x.problem} "${String(x.quote ?? '').slice(0, 100)}"`).join(' | ')}`; }
+      }
       if (graded.length) r.fields.graded = graded;
-      rec = { v: r.v, id: e.id, at: new Date().toISOString(), ms: Date.now() - t0, model: reply?.model ?? null, ok: r.ok, fields: r.fields, dropped: r.dropped, stats: readingStats(r.fields), raw: out };
+      rec = { v: r.v, id: e.id, at: new Date().toISOString(), ms: Date.now() - t0, model: reply?.model ?? null, ok: r.ok, fields: r.fields, dropped: r.dropped, stats: readingStats(r.fields), raw: out, claims: r.claims ?? null, withheld: r.withheld ?? null, context: rules.map(x => ({ id: x.id, topic: x.topic })) };
     } catch (err) { rec = { v: 1, id: e.id, at: new Date().toISOString(), ms: Date.now() - t0, ok: false, error: String(err?.message ?? err).slice(0, 300) }; }
     finally { running.delete(e.id); }
     try { await r2.putJSON(editKey(e.id), rec); } catch (err) { rec.storeError = err.message; }

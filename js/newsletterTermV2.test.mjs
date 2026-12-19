@@ -204,3 +204,13 @@ test('the funding card carries the flow beside the cushion (plumbFlow, 2026-12-1
   assert.ok(f.line.length <= 62, 'fits two 31-character lines on the poster card');
   assert.equal(N.plumbFlow(null), null); assert.equal(N.plumbFlow({ steps: [] }), null);
 });
+
+test('the funding light reads the flow, not the cushion (flowLevel, owner yes 2026-12-19); no read = the old count', () => {
+  const f = s => N.flowLevel(N.plumbFlow({ steps: Object.entries(s).map(([id, state]) => ({ id, state })) }));
+  assert.equal(f({ amount: 'flat', fed: 'adding', through: 'flowing', tap: 'unused', offshore: 'normal' }), 'ok');
+  assert.equal(f({ amount: 'flat', fed: 'adding', through: 'at the floor', tap: 'used on calendar dates', offshore: 'normal' }), 'ok');
+  assert.equal(f({ amount: 'flat', fed: 'adding', through: 'at the floor', offshore: 'dear' }), 'watch');
+  assert.equal(f({ amount: 'falling', fed: 'adding', through: 'flowing' }), 'watch');
+  assert.equal(f({ amount: 'flat', fed: 'adding', through: 'tight' }), 'stress');
+  assert.equal(N.flowLevel(null), null);
+});

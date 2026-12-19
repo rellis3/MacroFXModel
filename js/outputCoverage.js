@@ -67,8 +67,10 @@ export function coverage(outputs, deskRoutes) {
     const missing = TOPICS.map(t => t.id).filter(t => desk[t]?.length && !topics[t]?.length);
     const bare = TOPICS.filter(t => t.context && topics[t.id]?.length && !topics[t.id].some(r => t.context.test(r)))
       .map(t => ({ topic: t.id, reads: topics[t.id], needs: String(t.context).replace(/^\/|\/$/g, '') }));
-    const unguarded = TOPICS.filter(t => t.rule && (o.writes ?? []).includes(t.id) && !o.usesStory && !o.claimsChecked).map(t => t.id);
-    return { id: o.id, name: o.name, usesStory: !!o.usesStory, claimsChecked: !!o.claimsChecked, routes: o.routes.length, topics, missing, bare, unguarded, note: o.note ?? null };
+    // checks: 'live' = its own context rules and claims check stop a bad text; 'shadow' = they run and record only (counted as still unguarded, listed apart)
+    const open = TOPICS.filter(t => t.rule && (o.writes ?? []).includes(t.id) && !o.usesStory && !o.claimsChecked && o.checks !== 'live').map(t => t.id);
+    const unguarded = o.checks === 'shadow' ? [] : open, shadowOnly = o.checks === 'shadow' ? open : [];
+    return { id: o.id, name: o.name, usesStory: !!o.usesStory, claimsChecked: !!o.claimsChecked, checks: o.checks ?? null, routes: o.routes.length, topics, missing, bare, unguarded, shadowOnly, note: o.note ?? null };
   });
   return { desk, rows };
 }
@@ -79,10 +81,10 @@ export function reportMd(cov, { builtAt = new Date().toISOString() } = {}) {
   L.push('# Output coverage: what each published output reads, against the desk', '');
   L.push(`Built ${builtAt} by scripts/output_coverage.mjs from the source code (js/outputCoverage.js). A route named in a file counts as read; this describes the wiring, not whether any number is right.`, '');
   L.push('## Topics by output', '');
-  L.push(`| Output | ${TOPICS.map(t => t.id).join(' | ')} | story rules | claims check |`);
-  L.push(`|---|${TOPICS.map(() => '---').join('|')}|---|---|`);
-  L.push(`| **Desk run** | ${TOPICS.map(t => cov.desk[t.id]?.length ?? 0).join(' | ')} | – | – |`);
-  for (const r of cov.rows) L.push(`| ${r.name} | ${TOPICS.map(t => r.topics[t.id]?.length ?? 0).join(' | ')} | ${r.usesStory ? 'yes' : 'no'} | ${r.claimsChecked ? 'yes' : 'no'} |`);
+  L.push(`| Output | ${TOPICS.map(t => t.id).join(' | ')} | uses the story | claims check | own checks |`);
+  L.push(`|---|${TOPICS.map(() => '---').join('|')}|---|---|---|`);
+  L.push(`| **Desk run** | ${TOPICS.map(t => cov.desk[t.id]?.length ?? 0).join(' | ')} | – | – | – |`);
+  for (const r of cov.rows) L.push(`| ${r.name} | ${TOPICS.map(t => r.topics[t.id]?.length ?? 0).join(' | ')} | ${r.usesStory ? 'yes' : 'no'} | ${r.claimsChecked ? 'yes' : 'no'} | ${r.checks ?? '–'} |`);
   L.push('', 'Numbers are how many data routes of that topic the output reads.', '');
   L.push('## Gaps', '');
   let n = 0;
@@ -90,6 +92,7 @@ export function reportMd(cov, { builtAt = new Date().toISOString() } = {}) {
     const g = [];
     for (const b of r.bare) g.push(`- **Bare numbers (${b.topic})**: reads ${b.reads.join(', ')} but not ${b.needs}, the read that carries their context.`);
     for (const u of r.unguarded) g.push(`- **Unguarded words (${u})**: writes about ${u} without the morning story's context rule or a claims check of its own.`);
+    if (r.shadowOnly.length) g.push(`- Checks in shadow only (${r.shadowOnly.join(', ')}): the context rules, claims check and listener run and record, but do not stop an episode yet.`);
     if (r.missing.length) g.push(`- Topics the desk reads that this output does not: ${r.missing.join(', ')}.`);
     if (!g.length) continue;
     n += r.bare.length + r.unguarded.length;

@@ -138,6 +138,9 @@ export const TASK_CLASS = {
   // providers have no server-side web search, and buildRequest refuses the tool for them.
   'desk-ask-web': { ledger: null,    label: 'Ask the desk: web search (Anthropic server tool)', defaultProvider: 'anthropic', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'low' } },
   'helix-story':  { ledger: null,    label: 'Helix: the morning story from the desk run', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'medium' } },
+  // the listener (owner idea 2026-12-19, shadow): a capable non-trader reads a script and says what they took away; a second call compares it with what was meant.
+  // Two short calls per programme, so DeepSeek by default; a different model from the writer also gives a fresh ear.
+  'helix-listener': { ledger: null, label: 'Helix: the listener (what a non-trader takes away; shadow)', defaultProvider: 'deepseek' },
   // the news wire's headline reads (agent 21): a batch of up to 20 headlines every 2 minutes at most, so it runs on
   // DeepSeek by default whatever the global default is (owner 2026-11-05: "all model reads for news on DeepSeek for
   // cost"). `defaultProvider` sits under a per-task choice (ai_routing_v1 / AI_TASK_DESK_NEWS) and over the global one.

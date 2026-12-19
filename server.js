@@ -10358,17 +10358,50 @@ const _HS_KEY = date => `desk_run_story_${date}`;
 let _hsBusy = null;
 // the claims checker (desk/roles/claims_checker.md, js/claimsCheck.js) on a story before it is recorded: one call; { verdict, summary, items } or throws
 async function _hsClaims(run, story, rules) {
+  const { storyClaimsSections } = await import('./js/claimsCheck.js'), { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
+  return _pubClaimsCall(run, storyClaimsSections(run, story, rules, DESK_EVIDENCE), 'helix-story-claims');
+}
+async function _pubClaimsCall(run, sections, label) {
   const role = _deskLoadRoles().find(r => r.id === 'claims_checker');
   if (!role || !_aiAnyKey()) throw new Error('no claims_checker role or model key');
-  const { DESK_EVIDENCE } = await import('./js/deskEvidence.js'), { storyClaimsSections } = await import('./js/claimsCheck.js');
-  const { system, prompt } = _deskStagePrompt({ role, pack: { date: run.date }, ledger: DESK_EVIDENCE, sections: storyClaimsSections(run, story, rules, DESK_EVIDENCE) });
-  const r = await callModel({ task: 'desk-head', system, prompt, maxTokens: 6_000, label: 'helix-story-claims' });
-  const v = _ccValidate(_parseModelJson(r.text ?? _antText(r), 'helix:claims'));
+  const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
+  const { system, prompt } = _deskStagePrompt({ role, pack: { date: run?.date ?? null }, ledger: DESK_EVIDENCE, sections });
+  const r = await callModel({ task: 'desk-head', system, prompt, maxTokens: 6_000, label });
+  const v = _ccValidate(_parseModelJson(r.text ?? _antText(r), `${label}`));
   if (!v.ok) throw new Error(v.errors.join('; '));
   return { ...v.value, model: r.model ?? null };
 }
+// A NUMBER NEVER TRAVELS ALONE (owner, 2026-12-18): today's context rules from the core's funding (plumbing), credit and basis reads; shared by the morning story,
+// the Letter's AI Editor and the podcasts (2026-12-19). [] when the reads fail: the rules only ever add a check.
+async function _hsRules() {
+  const getCtx = async path => { try { const r = await _dpFetchFeed({ path, timeoutMs: 30_000 }); return r.json?.ok === false ? null : r.json; } catch { return null; } };
+  const [funding, credit, basis] = await Promise.all(['funding-read?spark=0', 'credit-board', 'xccy-basis'].map(getCtx));
+  const { storyContext } = await import('./js/jarvis/helixStoryCore.js');
+  return storyContext({ funding, credit, basis });
+}
+// THE CLAIMS CHECK FOR ANY PUBLISHED TEXT (2026-12-19: the Editor and the podcasts): one call against the day's desk run, the rules and the Evidence Book's nulls.
+// parts = [[label, text]]. Returns the checker's { items, ... } or throws; callers decide what a high-severity item does.
+async function _pubClaims({ date, what, parts, rules, label }) {
+  const run = await _drLoad(date ?? _dpLondonDate(Date.now())).catch(() => null);
+  const { publishedClaimsSections } = await import('./js/claimsCheck.js'), { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
+  return _pubClaimsCall(run, publishedClaimsSections({ what, parts, run, rules, evidence: DESK_EVIDENCE }), label);
+}
+// THE LISTENER (owner idea 2026-12-19; js/jarvis/helixListenerCore.js): a capable non-trader reads ONLY the script and says what they took away (call 1); a judge
+// compares it with what was meant (call 2). SHADOW: the result is stored beside the programme and never blocks it. Never throws: a failure is returned as { error }.
+async function _listen({ what, text, intended, label = 'helix-listener' }) {
+  const L = await import('./js/jarvis/helixListenerCore.js'), at = new Date().toISOString();
+  try {
+    if (!_aiAnyKey()) throw new Error('no model key');
+    if (String(text ?? '').trim().length < 200) throw new Error('no script to hear');
+    const r1 = await callModel({ task: 'helix-listener', system: L.LISTENER_SYSTEM, prompt: L.listenerPrompt({ what, text }), maxTokens: 1_500, label: `${label}:hear` });
+    const heard = L.cleanHeard(_parseModelJson(r1.text ?? _antText(r1), `${label}:hear`)); if (!heard) throw new Error('the listener gave no usable reply');
+    const r2 = await callModel({ task: 'helix-listener', system: L.JUDGE_SYSTEM, prompt: L.judgePrompt({ what, intended, heard }), maxTokens: 800, label: `${label}:judge` });
+    const judged = L.cleanJudged(_parseModelJson(r2.text ?? _antText(r2), `${label}:judge`)); if (!judged) throw new Error('the judge gave no usable reply');
+    return { v: L.LISTENER_VERSION, mode: 'shadow', at, what, intended: String(intended ?? '').slice(0, 1500), heard, judged, model: r1.model ?? null };
+  } catch (e) { return { v: L.LISTENER_VERSION, mode: 'shadow', at, what, error: String(e?.message ?? e).slice(0, 200) }; }
+}
 async function _hsBuild(date, { force = false } = {}) {
-  // a stored story is final; a stored refusal is tried once more (at most two builds a day; each build is at most two story calls and two claims checks, so a bad day costs at most eight calls)
+  // a stored story is final; a stored refusal is tried once more (at most two builds a day; each build is at most two story calls and two claims checks, so a bad day costs at most eight calls; an accepted story adds the listener's two short calls, 2026-12-19)
   const prev = await kv.get(_HS_KEY(date)).then(r => (r ? JSON.parse(r) : null)).catch(() => null), builds = (prev?.builds ?? 1);
   if (prev && (prev.ok || builds >= 2) && !force) return prev;
   if (_hsBusy) return _hsBusy;
@@ -10377,9 +10410,7 @@ async function _hsBuild(date, { force = false } = {}) {
     if (!_aiAnyKey()) return { ok: false, date, error: 'no model key' };
     const { storyFacts, storyPrompt, checkStory, storyContext, contextFacts, STORY_SYSTEM } = await import('./js/jarvis/helixStoryCore.js');
     // A NUMBER NEVER TRAVELS ALONE (owner, 2026-12-18): the core's funding (plumbing), credit and basis reads supply the context a headline number must carry
-    const getCtx = async path => { try { const r = await _dpFetchFeed({ path, timeoutMs: 30_000 }); return r.json?.ok === false ? null : r.json; } catch { return null; } };
-    const [ctxFunding, ctxCredit, ctxBasis] = await Promise.all(['funding-read?spark=0', 'credit-board', 'xccy-basis'].map(getCtx));
-    const rules = storyContext({ funding: ctxFunding, credit: ctxCredit, basis: ctxBasis });
+    const rules = await _hsRules();
     const facts = storyFacts(run) + contextFacts(rules), reasons = []; let out = null, model = null, draft = null, claims = null;
     for (let i = 0; i < 2 && !out; i++) {
       try {
@@ -10398,12 +10429,24 @@ async function _hsBuild(date, { force = false } = {}) {
     const context = rules.map(r => ({ id: r.id, topic: r.topic, note: r.note }));
     const rec = out ? { ok: true, builds: n, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, story: out, refused: reasons, context, claims }
       : { ok: false, builds: n, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, error: 'refused', refused: reasons, draft, context, claims };      // the last draft kept, so a refusal can be read and the check tuned
+    // the listener (shadow, two calls): what a non-trader takes from the accepted story; stored on the record, never blocks it
+    if (out) { try { const { storyScript, listenerLine } = await import('./js/jarvis/helixListenerCore.js'); const sc = storyScript(out); rec.listener = await _listen({ what: "Helix's morning story (spoken on the video)", text: sc.text, intended: sc.intended, label: `helix-listener:story:${date}` }); console.log(`[helix-story] ${date} listener: ${listenerLine(rec.listener)}`); } catch (e) { rec.listener = { error: e.message }; } }
     await kv.put(_HS_KEY(date), JSON.stringify(rec)).catch(e => console.warn('[helix-story] save:', e.message));
     if (!out) console.warn(`[helix-story] ${date} refused: ${reasons.join(' | ')}`);
     return rec;
   })().finally(() => { _hsBusy = null; });
   return _hsBusy;
 }
+// owner-only: the listener on a STORED story (calibration, 2026-12-19): two short paid calls, nothing stored, the story untouched. ?date=YYYY-MM-DD
+app.post('/api/helix/listener/try', _ownerOnly, async (req, res) => {
+  try {
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query?.date ?? '')) ? String(req.query.date) : null; if (!date) return res.status(400).json({ ok: false, error: 'date=YYYY-MM-DD' });
+    const raw = await kv.get(_HS_KEY(date)).catch(() => null), got = raw ? JSON.parse(raw) : null;
+    if (!got?.ok || !got.story) return res.json({ ok: false, date, error: 'no accepted story stored for that day' });
+    const { storyScript } = await import('./js/jarvis/helixListenerCore.js'), sc = storyScript(got.story);
+    res.json({ ok: true, date, headline: got.story.thesis?.headline ?? null, listener: await _listen({ what: "Helix's morning story (spoken on the video)", text: sc.text, intended: sc.intended, label: `helix-listener:try:${date}` }) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // owner-only: build today's story again (after a refusal, or a later desk run). One or two paid calls.
 app.post('/api/helix/story/rebuild', _ownerOnly, async (_req, res) => {
   try { res.json(await _hsBuild(_dpLondonDate(Date.now()), { force: true })); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -38584,6 +38627,8 @@ let _helixRoutesApi = null;      // set when the Helix data routes mount (below)
     helixWeek: (end, cookie = '') => (_helixRoutesApi?.weekBlock ? _helixRoutesApi.weekBlock(end, cookie || _internalOwnerCookie()) : Promise.resolve(null)),
     helixWeekAhead: (day, cookie = '') => (_helixRoutesApi?.weekAhead ? _helixRoutesApi.weekAhead(day, cookie || _internalOwnerCookie()) : Promise.resolve(null)),      // the Letter's week-ahead issue reads the Sunday video's block
     kv, PORT, express, ownerOnly: _ownerOnly, aiAnyKey: _aiAnyKey, callModel, parseModelJson: _parseModelJson,
+    // a number never travels alone (2026-12-19): the story's context rules, the claims check for any published text, and the listener (shadow); the Editor and the podcasts use them
+    contextRules: () => _hsRules(), publishedClaims: args => _pubClaims(args), listen: args => _listen(args),
     tgOn, tgSend: async text => { if (!tgOn('jarvis') || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
     tgSendAs: async (sender, text) => { if (!tgOn(sender) || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
     // a video to the owner's own chat (the Helix preview of a programme before it is published); one try, Telegram's 50 MB cap; the reason when refused

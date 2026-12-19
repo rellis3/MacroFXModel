@@ -362,3 +362,17 @@ test('flashDesc: what printed and how the lead market moved, from the pack; the 
   assert.match(flashDesc({ dayWords, facts: [name, rx('09:30')] }), /December\. What came out, what is priced/, 'another release is never borrowed');
   assert.equal(flashDesc({ facts: [] }), '');
 });
+
+test('the podcast hears the plumbing read and credit with its stress line (2026-12-19), both pass the pack lint, none without the reads', async () => {
+  const { plumbingSay, creditSay } = await import('./helixPodcastCore.js');
+  const funding = { ok: true, plumbing: { asOf: '2026-12-18', steps: [{ id: 'amount', state: 'flat' }, { id: 'fed', state: 'adding' }, { id: 'through', state: 'at the floor', prev: 'firm', changed: true }, { id: 'tap', state: 'used on calendar dates' }, { id: 'offshore', state: 'dear' }] } };
+  const credit = { state: 'widening', stressFloorBp: 450, rows: [{ id: 'BAMLH0A0HYM2', oas: 371, chg20d: 19, pctile5y: 96, pctile5yWindow: { years: 3 }, asOf: '2026-12-17' }] };
+  assert.match(plumbingSay(funding), /the Fed is adding cash/); assert.match(plumbingSay(funding), /getting cash through went from firm to at the floor/); assert.match(plumbingSay(funding), /not a warning or a forecast/);
+  assert.match(creditSay(credit), /371 basis points, up 19 basis points over 20 days/); assert.match(creditSay(credit), /stress line is 450 basis points, so this is widening, not stress/);
+  assert.equal(plumbingSay(null), ''); assert.equal(plumbingSay({ ok: false, plumbing: funding.plumbing }), ''); assert.equal(creditSay({ rows: [] }), '');
+  const pack = buildFactPack({ kind: 'daily', nowMs: Date.parse('2026-12-18T07:00:00Z'), raw: { funding, credit }, evidence: DESK_EVIDENCE });
+  const ids = pack.facts.map(f => f.id);
+  assert.ok(ids.includes('plumbing') && ids.includes('credit'), ids.join(','));
+  const bare = buildFactPack({ kind: 'daily', nowMs: Date.parse('2026-12-18T07:00:00Z'), raw: {}, evidence: DESK_EVIDENCE });
+  assert.ok(!bare.facts.some(f => f.id === 'plumbing' || f.id === 'credit'));
+});

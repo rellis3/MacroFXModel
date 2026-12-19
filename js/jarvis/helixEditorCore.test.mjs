@@ -97,3 +97,19 @@ const pe = editorPack({ ...e, story: null });
 const se = applyEditor({ headline: 'H', three: out.three, story: { title: 'The day', text: 'Gold rose 2.6%.', cards: [{ title: 'x', text: 'y' }] } }, pe).fields.story;
 assert.equal(se.text, 'Gold rose 2.6%.'); assert.deepEqual(se.cards, []);
 console.log('helixEditorCore: ok');
+
+// A NUMBER NEVER TRAVELS ALONE in the Editor (2026-12-19): a field raising a ruled topic without its context is dropped whole; the headline and dek together
+{
+  const { contextGuard } = await import('./helixEditorCore.js');
+  const rules = [{ id: 'funding', topic: 'funding', trigger: /reverse repo|safety buffer/i, needs: [['whether the Fed is adding', /adding|draining|bill/i]], note: 'n' }];
+  const f = { headline: 'The safety buffer is nearly empty', dek: 'Money markets are tight', three: [{ title: 'Repo', text: 'The reverse repo is near zero.', watch: 'w' }, { title: 'Gold', text: 'Gold rose.', watch: 'w' }, { title: 'Repo 2', text: 'The reverse repo is near zero, but the Fed is adding through bill buying.', watch: 'w' }],
+    chapters: { a: { title: 'x', text: 'The reverse repo is gone.' }, b: { title: 'y', text: 'Stocks rose.' } }, word: { term: 'repo', text: 'The reverse repo is a cushion.' } };
+  const dropped = [];
+  contextGuard(f, rules, dropped);
+  assert.equal(f.headline, undefined); assert.equal(f.dek, undefined);
+  assert.deepEqual(f.three.map(x => x.title), ['Gold', 'Repo 2']);
+  assert.deepEqual(Object.keys(f.chapters), ['b']); assert.equal(f.word, undefined);
+  assert.ok(dropped.every(d => /^missing context: funding needs whether the Fed is adding/.test(d.why)), JSON.stringify(dropped));
+  const g = { headline: 'Calm day', three: [] }; contextGuard(g, [], []); assert.equal(g.headline, 'Calm day');      // no rules, nothing touched
+}
+console.log('helixEditorCore context guard: ok');
