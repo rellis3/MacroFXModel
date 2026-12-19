@@ -5,7 +5,7 @@
  "date": "2026-12-19",
  "question": "Kronos zero-shot path cloud vs clock and Multiverse cloud on remaining range and 22:00 close (CRPS skill, sigma units), 2025-09-01..2026-12-11, NQ DE30 US2000 EURUSD GOLD",
  "screen_rule": "prereg on 34 markets only if Kronos beats the clock with CI > 0",
- "outcome": "NO: Kronos far worse than the clock on every market, checkpoint and half; paths under-dispersed (coverage 42%, median range 0.47-0.73 of realised)",
+ "outcome": "NO: Kronos far worse than the clock on every market, checkpoint and half; paths under-dispersed (coverage 42%, median range 0.47-0.73 of realised); Kronos-small (1,002 rows): range -47% [-64, -41], close -27% [-32, -23], 0 of 5 ahead, coverage 36%",
  "runs": {
   "mini": {
    "config": {
@@ -265,7 +265,201 @@
     }
    }
   },
-  "small": "running; see summary_small.json when complete (NQ: range -56.4% [-80.3,-52.4] vs clock, close -29.3%, coverage 29%)"
+  "small": {
+   "config": {
+    "model": "small",
+    "context": 128,
+    "samples": 12,
+    "T": 1.0,
+    "top_p": 0.9,
+    "start": "2025-09-01",
+    "end": "2026-12-11",
+    "seed": 20261218,
+    "limit": 0,
+    "insts": [
+     "NQ",
+     "DE30",
+     "US2000",
+     "EURUSD",
+     "GOLD"
+    ],
+    "stride": 5,
+    "offset": 0,
+    "bars_min": 15,
+    "checkpoints": [
+     28,
+     48,
+     60
+    ],
+    "note": "exploratory, not pre-registered"
+   },
+   "n_rows": {
+    "NQ": 201,
+    "DE30": 198,
+    "US2000": 201,
+    "EURUSD": 201,
+    "GOLD": 201
+   },
+   "range_vs_clock": {
+    "skill": -0.4669971055176525,
+    "ci": [
+     -0.6415957144564787,
+     -0.41118912176167066
+    ],
+    "half1": -0.3749803950187196,
+    "half2": -0.5442762164568629,
+    "share_inst_positive": 0.0
+   },
+   "close_vs_clock": {
+    "skill": -0.2688818529396344,
+    "ci": [
+     -0.3244572415329338,
+     -0.23066166250243322
+    ],
+    "half1": -0.2710823953614432,
+    "half2": -0.2672180138104603,
+    "share_inst_positive": 0.0
+   },
+   "range_vs_cloud": {
+    "skill": -0.6034515525748461,
+    "ci": [
+     -0.7844089094211829,
+     -0.5638071789375741
+    ],
+    "half1": -0.5208332854562883,
+    "half2": -0.6713449436237731,
+    "share_inst_positive": 0.0
+   },
+   "close_vs_cloud": {
+    "skill": -0.27958281918727645,
+    "ci": [
+     -0.3366746141497965,
+     -0.2365928069338766
+    ],
+    "half1": -0.27526846908874925,
+    "half2": -0.28287437973471596,
+    "share_inst_positive": 0.0
+   },
+   "fair": {
+    "range_vs_clock": {
+     "skill": -0.4309438554627829,
+     "lo": -0.6074988774043942,
+     "hi": -0.37821345776808546
+    },
+    "close_vs_clock": {
+     "skill": -0.23955196304132031,
+     "lo": -0.29417346244661274,
+     "hi": -0.19878745114399848
+    }
+   },
+   "per_inst": {
+    "NQ": {
+     "crps_range": -0.56436,
+     "crps_close": -0.29344
+    },
+    "DE30": {
+     "crps_range": -0.21917,
+     "crps_close": -0.29714
+    },
+    "US2000": {
+     "crps_range": -0.7949,
+     "crps_close": -0.19453
+    },
+    "EURUSD": {
+     "crps_range": -0.47587,
+     "crps_close": -0.20479
+    },
+    "GOLD": {
+     "crps_range": -0.19454,
+     "crps_close": -0.36914
+    }
+   },
+   "coverage90": {
+    "NQ": 0.2885572139303483,
+    "DE30": 0.3939393939393939,
+    "US2000": 0.30845771144278605,
+    "EURUSD": 0.373134328358209,
+    "GOLD": 0.4228855721393035
+   },
+   "pit_hist": [
+    318,
+    41,
+    25,
+    26,
+    27,
+    56,
+    27,
+    39,
+    55,
+    388
+   ],
+   "by_k": {
+    "28": {
+     "n": 334,
+     "vs_clock": -0.643738164683187,
+     "vs_cloud": -0.7966067779769237
+    },
+    "48": {
+     "n": 334,
+     "vs_clock": -0.4997665169850569,
+     "vs_cloud": -0.6312576541223942
+    },
+    "60": {
+     "n": 334,
+     "vs_clock": -0.196270362672754,
+     "vs_cloud": -0.31527622072833994
+    }
+   },
+   "bias": {
+    "NQ": {
+     "med_range_over_y": 0.5852756137050894,
+     "mean_pit": 0.5617744610281923,
+     "bad_values": 0
+    },
+    "DE30": {
+     "med_range_over_y": 0.8346661438758856,
+     "mean_pit": 0.5900673400673401,
+     "bad_values": 0
+    },
+    "US2000": {
+     "med_range_over_y": 0.49873560243767034,
+     "mean_pit": 0.5775290215588723,
+     "bad_values": 0
+    },
+    "EURUSD": {
+     "med_range_over_y": 0.6758106161870455,
+     "mean_pit": 0.4411276948590381,
+     "bad_values": 0
+    },
+    "GOLD": {
+     "med_range_over_y": 0.8165748400710032,
+     "mean_pit": 0.5439469320066336,
+     "bad_values": 0
+    }
+   },
+   "control_cloud_vs_clock": {
+    "crps_range": {
+     "skill": 0.08510044898960178,
+     "ci": [
+      0.06501281501132763,
+      0.11381250272810613
+     ],
+     "half1": 0.09590327344381411,
+     "half2": 0.07602782875652381,
+     "share_inst_positive": 1.0
+    },
+    "crps_close": {
+     "skill": 0.00836285552383298,
+     "ci": [
+      0.0027475098028414717,
+      0.012381814740400138
+     ],
+     "half1": 0.003282503903117129,
+     "half2": 0.012204130171726835,
+     "share_inst_positive": 1.0
+    }
+   }
+  }
  },
  "bug_audit": "CLEAN (bug-audit agent 2026-12-19): alignment exact, no lookahead, scorer reproduces banked cloud-vs-clock skill",
  "deviations_from_brief": "15-min bars (library slots) not 5-min; context 128 not 512; 12 paths not 20; sessions subsampled (stride 2 mini, 5 small); all for CPU time"

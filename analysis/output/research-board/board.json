@@ -220,11 +220,11 @@
     "install torch CPU + weights: done 2026-12-18 (venv C:/Users/relli/.venvs/kronos, repo clone kronos-src)",
     "register EXPLORATORY row: done",
     "timing: Kronos-small 140 s a session (3 checkpoints, 12 paths, 128 x 15-min bars), mini 27 s; every session would take a week on this CPU",
-    "runs: mini every 2nd session complete; small every 5th session NQ complete, 4 markets finishing; top_p 1.0 sensitivity complete",
+    "runs complete 2026-12-19: mini every 2nd session (2,487 rows), small every 5th (1,002 rows), top_p 1.0 sensitivity (203 rows)",
     "if anything: prereg on all 34 markets + forward"
    ],
-   "result": "Kronos zero-shot loses to the plain clock by a wide margin: remaining-range CRPS skill -62% [-72, -50], 22:00 close -20% [-24, -17] (Kronos-mini, 2,487 rows, 5 markets, 2025-09 to 2026-12), 0 of 5 markets ahead, both halves, every checkpoint. Its sampled paths are far too narrow: 90% band covers the close 42% of the time, median forecast range half to three quarters of realised. Kronos-small (NQ) the same; full-tail sampling recovers a third of the gap. Cloud-vs-clock control +7.7% as banked. Bug audit clean. Pass bar (beats clock, CI > 0) missed; no prereg",
-   "next": "Nothing scheduled. Untested routes if wanted: (1) scale its paths to our sigma (shape only), (2) fine-tune on our bars on paid GPU, (3) third generator for the Multiverse realism gate. Small-model run on the other 4 markets finishing 2026-12-19; RESULTS updated when it lands",
+   "result": "Kronos zero-shot loses to the plain clock by a wide margin: remaining-range CRPS skill -62% [-72, -50], 22:00 close -20% [-24, -17] (Kronos-mini, 2,487 rows, 5 markets, 2025-09 to 2026-12), 0 of 5 markets ahead, both halves, every checkpoint. Its sampled paths are far too narrow: 90% band covers the close 42% of the time, median forecast range half to three quarters of realised. Kronos-small (1,002 rows, 5 markets) the same: range -47% [-64, -41], close -27%, coverage 36%; full-tail sampling recovers a third of the gap. Cloud-vs-clock control +7.7% as banked. Bug audit clean. Pass bar (beats clock, CI > 0) missed; no prereg",
+   "next": "Nothing scheduled. Untested routes if wanted: (1) scale its paths to our sigma (shape only), (2) fine-tune on our bars on paid GPU, (3) third generator for the Multiverse realism gate",
    "links": [
     "https://github.com/shiyu-coder/Kronos",
     "https://arxiv.org/abs/2508.02739",

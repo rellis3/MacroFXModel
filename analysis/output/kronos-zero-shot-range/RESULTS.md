@@ -30,7 +30,7 @@ session for the three checkpoints; Kronos-mini (4.1M) about 27 s. Every session 
 | Run | Model | Sessions | Rows | Status |
 |---|---|---|---|---|
 | mini | Kronos-mini, top_p 0.9 | every 2nd (164-167 a market) | 2,487 | complete |
-| small | Kronos-small, top_p 0.9 | every 5th (67 a market) | 201 NQ so far | running; DE30, US2000, EURUSD, GOLD follow (this file is updated when they land) |
+| small | Kronos-small, top_p 0.9 | every 5th (66-67 a market) | 1,002 | complete |
 | mini_topp1 | Kronos-mini, top_p 1.0 (no tail truncation) | every 10th, NQ + EURUSD | 203 | complete (sensitivity) |
 
 ## Result: no. Kronos is far worse than the plain clock, on every market, at every checkpoint, in both halves
@@ -58,8 +58,12 @@ By checkpoint (range vs clock): 07:00 -85.9%, 12:00 -67.6%, 15:00 -22.5% (n = 82
 90% band holds the realised close 42% of the time (the cloud: 92%). The PIT histogram is a deep U (849 and 752 of 2,487 in the two outer
 deciles; the cloud's is flat, 180 to 286 a bin). Mean PIT is 0.44 to 0.51 a market, so it is not leaning one way; it simply does not spread.
 
-**The same with Kronos-small (NQ, 201 rows):** range -56.4% [-80.3, -52.4] vs clock, close -29.3% [-38.5, -25.1]; coverage 29%; median
-forecast range 0.59 of realised; PIT deciles [63, 9, 5, 2, 3, 14, 6, 5, 6, 88]. The larger model is not better here.
+**The same with Kronos-small (the model in the brief; 1,002 rows, 5 markets, every 5th session):** range **-46.7%** [-64.2, -41.1] vs
+clock (fair CRPS -43.1% [-60.7, -37.8]), close **-26.9%** [-32.5, -23.1]; vs cloud range -60.4%, close -28.0%. Halves: range -37.5% / -54.4%,
+close -27.1% / -26.7%. 0 of 5 markets ahead. Coverage 36% (NQ 29%, DE30 39%, US2000 31%, EURUSD 37%, GOLD 42%); PIT deciles
+[318, 41, 25, 26, 27, 56, 27, 39, 55, 388]; median forecast range / realised 0.50 (US2000) to 0.83 (DE30). By checkpoint: 07:00 -64%,
+12:00 -50%, 15:00 -20%. Per market, range vs clock: NQ -56%, DE30 -22%, US2000 -79%, EURUSD -48%, GOLD -19%. The larger model is a little
+less narrow than mini on DE30 and GOLD and no better anywhere on the close. Cloud-vs-clock control in these rows +8.5% [+6.5, +11.4].
 
 **Sensitivity, full-tail sampling (top_p 1.0, mini, NQ + EURUSD, 203 rows):** range -42.0% [-50.4, -26.3] vs clock, close -13.3%
 [-21.0, -10.0]; coverage 44%; median forecast range 0.69 to 0.71 of realised. Removing the nucleus truncation widens the paths a little and
@@ -100,7 +104,7 @@ Three reading notes from the audit, none of which comes near closing the gap:
 
 ## Files
 
-- `summary_mini.json`, `summary_mini_topp1.json`, `summary_small.json` (when complete), `results.json`; per-row scores `rows_*.json`
+- `summary_mini.json`, `summary_mini_topp1.json`, `summary_small.json`, `results.json`; per-row scores `rows_*.json`
   (git-ignored, on the laptop); 15-minute bars `_bars/` (git-ignored); logs `_logs/` (git-ignored).
 - Environment: venv `C:/Users/relli/.venvs/kronos` (torch 2.16 CPU), repo clone `C:/Users/relli/.venvs/kronos-src`, weights in the
   Hugging Face cache. Repro: `.venvs/kronos/Scripts/python scripts/kronos-zero-shot-range/screen.py --all --model mini --stride 2 --samples 12 --context 128`.
