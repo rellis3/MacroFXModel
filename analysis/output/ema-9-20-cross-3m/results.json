@@ -23,54 +23,54 @@
  "coverage": {
   "NQ": {
    "sessions": 94,
+   "warmup_session": "2026-07-27",
    "first": "2026-07-28",
    "last": "2026-12-09",
-   "dropped_cold_first_session": "2026-07-27",
    "m1_rows": 135542
   },
   "SPX500": {
    "sessions": 94,
+   "warmup_session": "2026-07-27",
    "first": "2026-07-28",
    "last": "2026-12-09",
-   "dropped_cold_first_session": "2026-07-27",
    "m1_rows": 134971
   },
   "DOW": {
    "sessions": 94,
+   "warmup_session": "2026-07-27",
    "first": "2026-07-28",
    "last": "2026-12-09",
-   "dropped_cold_first_session": "2026-07-27",
    "m1_rows": 135475
   },
   "RUT": {
    "sessions": 94,
+   "warmup_session": "2026-07-27",
    "first": "2026-07-28",
    "last": "2026-12-09",
-   "dropped_cold_first_session": "2026-07-27",
    "m1_rows": 135430
   }
  },
  "cells": [
   {
    "name": "E1: pooled net bp per trade, 9/20 EMA cross, cost x1",
-   "n": 1985,
-   "est": -1.173,
+   "n": 1978,
+   "est": -1.16,
    "lo": -2.94,
-   "hi": 0.662,
-   "mde": 2.423,
+   "hi": 0.688,
+   "mde": 2.425,
    "bar": 0.0,
-   "p": 0.20176,
+   "p": 0.21007,
    "verdict": "underpowered"
   },
   {
    "name": "E2: pooled net bp per trade, 9/20 EMA cross, cost x1",
-   "n": 1985,
-   "est": -0.779,
-   "lo": -1.858,
-   "hi": 0.44,
-   "mde": 1.627,
+   "n": 1978,
+   "est": -0.747,
+   "lo": -1.815,
+   "hi": 0.476,
+   "mde": 1.63,
    "bar": 0.0,
-   "p": 0.1839,
+   "p": 0.2012,
    "verdict": "underpowered"
   }
  ],
@@ -78,77 +78,77 @@
   "E1": {
    "base": {
     "label": "E1: cross exit, continuous EMAs, cost x1",
-    "n": 1985,
-    "gross_bp": -0.493,
-    "net_bp": -1.173,
-    "win_rate": 0.3068,
-    "median_bp": -6.034,
-    "net_bp_per_session": -6.19,
-    "breakeven_cost_bp": -0.493,
-    "bars_held": 17.78,
+    "n": 1978,
+    "gross_bp": -0.48,
+    "net_bp": -1.16,
+    "win_rate": 0.3069,
+    "median_bp": -6.003,
+    "net_bp_per_session": -6.1,
+    "breakeven_cost_bp": -0.48,
+    "bars_held": 17.79,
     "ci95": [
      -2.94,
-     0.662
+     0.688
     ],
-    "t": -1.28
+    "t": -1.25
    },
    "by_instrument": {
     "NQ": {
      "label": "NQ",
-     "n": 511,
-     "gross_bp": -1.352,
-     "net_bp": -2.032,
-     "win_rate": 0.3053,
+     "n": 509,
+     "gross_bp": -1.34,
+     "net_bp": -2.02,
+     "win_rate": 0.3045,
      "median_bp": -7.65,
-     "net_bp_per_session": -2.76,
-     "breakeven_cost_bp": -1.352,
-     "bars_held": 17.36
+     "net_bp_per_session": -2.73,
+     "breakeven_cost_bp": -1.34,
+     "bars_held": 17.38
     },
     "SPX500": {
      "label": "SPX500",
-     "n": 471,
-     "gross_bp": -1.106,
-     "net_bp": -1.786,
-     "win_rate": 0.2994,
-     "median_bp": -5.245,
-     "net_bp_per_session": -2.24,
-     "breakeven_cost_bp": -1.106,
-     "bars_held": 17.5
+     "n": 470,
+     "gross_bp": -1.097,
+     "net_bp": -1.777,
+     "win_rate": 0.3,
+     "median_bp": -5.219,
+     "net_bp_per_session": -2.22,
+     "breakeven_cost_bp": -1.097,
+     "bars_held": 17.53
     },
     "DOW": {
      "label": "DOW",
-     "n": 521,
-     "gross_bp": 0.27,
-     "net_bp": -0.41,
-     "win_rate": 0.2956,
-     "median_bp": -5.071,
-     "net_bp_per_session": -0.57,
-     "breakeven_cost_bp": 0.27,
-     "bars_held": 17.91
+     "n": 518,
+     "gross_bp": 0.229,
+     "net_bp": -0.451,
+     "win_rate": 0.2954,
+     "median_bp": -5.067,
+     "net_bp_per_session": -0.62,
+     "breakeven_cost_bp": 0.229,
+     "bars_held": 17.86
     },
     "RUT": {
      "label": "RUT",
-     "n": 482,
-     "gross_bp": 0.192,
-     "net_bp": -0.488,
-     "win_rate": 0.3278,
-     "median_bp": -6.367,
-     "net_bp_per_session": -0.63,
-     "breakeven_cost_bp": 0.192,
-     "bars_held": 18.36
+     "n": 481,
+     "gross_bp": 0.267,
+     "net_bp": -0.413,
+     "win_rate": 0.3285,
+     "median_bp": -6.366,
+     "net_bp_per_session": -0.53,
+     "breakeven_cost_bp": 0.267,
+     "bars_held": 18.4
     }
    },
    "by_half": {
     "h1": {
      "label": "< 2026-10-02",
-     "n": 987,
-     "gross_bp": -0.076,
-     "net_bp": -0.756,
-     "win_rate": 0.304,
-     "median_bp": -5.066,
-     "net_bp_per_session": -1.99,
-     "breakeven_cost_bp": -0.076,
-     "bars_held": 17.87
+     "n": 980,
+     "gross_bp": -0.048,
+     "net_bp": -0.728,
+     "win_rate": 0.3041,
+     "median_bp": -5.052,
+     "net_bp_per_session": -1.9,
+     "breakeven_cost_bp": -0.048,
+     "bars_held": 17.89
     },
     "h2": {
      "label": ">= 2026-10-02",
@@ -165,17 +165,17 @@
    "variants": {
     "V1_optimistic_fill": {
      "label": "V1_optimistic_fill",
-     "n": 1985,
-     "gross_bp": -0.505,
-     "net_bp": -1.185,
-     "win_rate": 0.3088,
-     "median_bp": -6.002,
-     "net_bp_per_session": -6.26,
-     "breakeven_cost_bp": -0.505,
-     "bars_held": 17.78,
+     "n": 1978,
+     "gross_bp": -0.491,
+     "net_bp": -1.171,
+     "win_rate": 0.3089,
+     "median_bp": -5.993,
+     "net_bp_per_session": -6.16,
+     "breakeven_cost_bp": -0.491,
+     "bars_held": 17.79,
      "ci95": [
-      -2.96,
-      0.663
+      -2.954,
+      0.686
      ]
     },
     "V2_session_reset_emas": {
@@ -195,44 +195,47 @@
     },
     "V4_cost_x1.5": {
      "label": "cost x1.5",
-     "n": 1985,
-     "gross_bp": -0.493,
-     "net_bp": -1.513,
+     "n": 1978,
+     "gross_bp": -0.48,
+     "net_bp": -1.5,
      "win_rate": 0.3043,
-     "median_bp": -6.374,
-     "net_bp_per_session": -7.99,
-     "breakeven_cost_bp": -0.493,
-     "bars_held": 17.78
+     "median_bp": -6.343,
+     "net_bp_per_session": -7.89,
+     "breakeven_cost_bp": -0.48,
+     "bars_held": 17.79
     },
     "V5_cost_x3": {
      "label": "cost x3",
-     "n": 1985,
-     "gross_bp": -0.493,
-     "net_bp": -2.533,
+     "n": 1978,
+     "gross_bp": -0.48,
+     "net_bp": -2.52,
      "win_rate": 0.2902,
-     "median_bp": -7.394,
-     "net_bp_per_session": -13.37,
-     "breakeven_cost_bp": -0.493,
-     "bars_held": 17.78
+     "median_bp": -7.363,
+     "net_bp_per_session": -13.26,
+     "breakeven_cost_bp": -0.48,
+     "bars_held": 17.79
     },
     "V6_gross": {
      "label": "no cost",
-     "n": 1985,
-     "gross_bp": -0.493,
-     "net_bp": -0.493,
-     "win_rate": 0.3184,
-     "median_bp": -5.354,
-     "net_bp_per_session": -2.6,
-     "breakeven_cost_bp": -0.493,
-     "bars_held": 17.78
+     "n": 1978,
+     "gross_bp": -0.48,
+     "net_bp": -0.48,
+     "win_rate": 0.3185,
+     "median_bp": -5.323,
+     "net_bp_per_session": -2.53,
+     "breakeven_cost_bp": -0.48,
+     "bars_held": 17.79
     }
    },
    "power": {
-    "control_sd_bp": 22.8,
-    "n": 1985,
+    "control_sd_bp": 22.79,
+    "n": 1978,
     "design_effect": 0.35,
-    "mde_bp": 2.423,
-    "p_from_ci": 0.20176
+    "mde_bp": 2.425,
+    "p_from_ci": 0.21007,
+    "bootstrap_se_bp": 0.926,
+    "mde_bp_from_realised_se": 2.591,
+    "note": "mde_bp uses the design effect 0.35 stipulated in prereg s5; mde_bp_from_realised_se = 2.8 x the bootstrap SE actually observed, which is the honest figure where the two differ. An implied design effect is not reported: its value depends on which SD you divide by (the unsigned control move or the signed estimator), and the two give materially different answers"
    },
    "gate": {
     "1_ci_above_zero": false,
@@ -242,10 +245,19 @@
     "5_three_of_four_instruments": false,
     "6_survives_1.5x_cost": false,
     "7_holm": false,
-    "mde_bp": 2.423,
+    "mde_bp": 2.425,
     "ci_top_below_mde": true,
     "ci_top_below_pass_bar_zero": false,
-    "ruled_out_at_or_above_bp": 0.662,
+    "ruled_out_at_or_above_bp": 0.688,
+    "gates_enforced": [
+     "1_ci_above_zero",
+     "2_above_C4_p95",
+     "3_above_C3_random_pair_p95",
+     "4_both_halves_positive",
+     "5_three_of_four_instruments",
+     "6_survives_1.5x_cost",
+     "7_holm"
+    ],
     "passed": false
    },
    "verdict": "underpowered"
@@ -253,77 +265,77 @@
   "E2": {
    "base": {
     "label": "E2: close exit, continuous EMAs, cost x1",
-    "n": 1985,
-    "gross_bp": -0.099,
-    "net_bp": -0.779,
-    "win_rate": 0.3164,
-    "median_bp": -3.614,
-    "net_bp_per_session": -4.11,
-    "breakeven_cost_bp": -0.099,
-    "bars_held": 6.5,
+    "n": 1978,
+    "gross_bp": -0.067,
+    "net_bp": -0.747,
+    "win_rate": 0.3165,
+    "median_bp": -3.588,
+    "net_bp_per_session": -3.93,
+    "breakeven_cost_bp": -0.067,
+    "bars_held": 6.51,
     "ci95": [
-     -1.858,
-     0.44
+     -1.815,
+     0.476
     ],
-    "t": -1.33
+    "t": -1.28
    },
    "by_instrument": {
     "NQ": {
      "label": "NQ",
-     "n": 511,
-     "gross_bp": 0.201,
-     "net_bp": -0.479,
-     "win_rate": 0.3053,
-     "median_bp": -4.719,
-     "net_bp_per_session": -0.65,
-     "breakeven_cost_bp": 0.201,
+     "n": 509,
+     "gross_bp": 0.192,
+     "net_bp": -0.488,
+     "win_rate": 0.3045,
+     "median_bp": -4.738,
+     "net_bp_per_session": -0.66,
+     "breakeven_cost_bp": 0.192,
      "bars_held": 6.48
     },
     "SPX500": {
      "label": "SPX500",
-     "n": 471,
-     "gross_bp": 0.164,
-     "net_bp": -0.516,
-     "win_rate": 0.3227,
-     "median_bp": -2.885,
-     "net_bp_per_session": -0.65,
-     "breakeven_cost_bp": 0.164,
-     "bars_held": 6.76
+     "n": 470,
+     "gross_bp": 0.184,
+     "net_bp": -0.496,
+     "win_rate": 0.3234,
+     "median_bp": -2.837,
+     "net_bp_per_session": -0.62,
+     "breakeven_cost_bp": 0.184,
+     "bars_held": 6.77
     },
     "DOW": {
      "label": "DOW",
-     "n": 521,
-     "gross_bp": 0.203,
-     "net_bp": -0.477,
+     "n": 518,
+     "gross_bp": 0.253,
+     "net_bp": -0.427,
      "win_rate": 0.3301,
-     "median_bp": -3.15,
-     "net_bp_per_session": -0.66,
-     "breakeven_cost_bp": 0.203,
-     "bars_held": 6.67
+     "median_bp": -3.147,
+     "net_bp_per_session": -0.59,
+     "breakeven_cost_bp": 0.253,
+     "bars_held": 6.68
     },
     "RUT": {
      "label": "RUT",
-     "n": 482,
-     "gross_bp": -1.003,
-     "net_bp": -1.683,
-     "win_rate": 0.3071,
-     "median_bp": -4.039,
-     "net_bp_per_session": -2.16,
-     "breakeven_cost_bp": -1.003,
-     "bars_held": 6.09
+     "n": 481,
+     "gross_bp": -0.93,
+     "net_bp": -1.61,
+     "win_rate": 0.3077,
+     "median_bp": -4.031,
+     "net_bp_per_session": -2.06,
+     "breakeven_cost_bp": -0.93,
+     "bars_held": 6.1
     }
    },
    "by_half": {
     "h1": {
      "label": "< 2026-10-02",
-     "n": 987,
-     "gross_bp": -0.042,
-     "net_bp": -0.722,
-     "win_rate": 0.3181,
-     "median_bp": -3.043,
-     "net_bp_per_session": -1.89,
-     "breakeven_cost_bp": -0.042,
-     "bars_held": 6.52
+     "n": 980,
+     "gross_bp": 0.025,
+     "net_bp": -0.655,
+     "win_rate": 0.3184,
+     "median_bp": -3.037,
+     "net_bp_per_session": -1.71,
+     "breakeven_cost_bp": 0.025,
+     "bars_held": 6.53
     },
     "h2": {
      "label": ">= 2026-10-02",
@@ -340,17 +352,17 @@
    "variants": {
     "V1_optimistic_fill": {
      "label": "V1_optimistic_fill",
-     "n": 1985,
-     "gross_bp": -0.116,
-     "net_bp": -0.796,
-     "win_rate": 0.3159,
-     "median_bp": -3.581,
-     "net_bp_per_session": -4.2,
-     "breakeven_cost_bp": -0.116,
-     "bars_held": 6.5,
+     "n": 1978,
+     "gross_bp": -0.083,
+     "net_bp": -0.763,
+     "win_rate": 0.316,
+     "median_bp": -3.573,
+     "net_bp_per_session": -4.02,
+     "breakeven_cost_bp": -0.083,
+     "bars_held": 6.51,
      "ci95": [
-      -1.868,
-      0.424
+      -1.831,
+      0.465
      ]
     },
     "V2_session_reset_emas": {
@@ -368,61 +380,81 @@
       -0.055
      ]
     },
-    "V3_wick_exit": {
-     "label": "V3_wick_exit",
-     "n": 1985,
-     "gross_bp": -1.012,
-     "net_bp": -1.692,
-     "win_rate": 0.2071,
-     "median_bp": -3.254,
-     "net_bp_per_session": -8.93,
-     "breakeven_cost_bp": -1.012,
-     "bars_held": 3.52,
+    "V3_wick_exit_optimistic": {
+     "label": "V3_wick_exit_optimistic",
+     "n": 1978,
+     "gross_bp": -1.005,
+     "net_bp": -1.685,
+     "win_rate": 0.2073,
+     "median_bp": -3.251,
+     "net_bp_per_session": -8.86,
+     "breakeven_cost_bp": -1.005,
+     "bars_held": 3.53,
      "ci95": [
-      -2.556,
-      -0.705
-     ]
+      -2.55,
+      -0.696
+     ],
+     "note": "fills at the EMA value, knowable only at that bar's close: in-bar lookahead, an upper bound, not a measurement"
+    },
+    "V3b_wick_exit_honest": {
+     "label": "V3b_wick_exit_honest",
+     "n": 1978,
+     "gross_bp": 0.323,
+     "net_bp": -0.357,
+     "win_rate": 0.3615,
+     "median_bp": -1.977,
+     "net_bp_per_session": -1.88,
+     "breakeven_cost_bp": 0.323,
+     "bars_held": 3.53,
+     "ci95": [
+      -1.259,
+      0.69
+     ],
+     "note": "same trigger, filled at the next bar's open"
     },
     "V4_cost_x1.5": {
      "label": "cost x1.5",
-     "n": 1985,
-     "gross_bp": -0.099,
-     "net_bp": -1.119,
+     "n": 1978,
+     "gross_bp": -0.067,
+     "net_bp": -1.087,
      "win_rate": 0.3038,
-     "median_bp": -3.954,
-     "net_bp_per_session": -5.91,
-     "breakeven_cost_bp": -0.099,
-     "bars_held": 6.5
+     "median_bp": -3.928,
+     "net_bp_per_session": -5.72,
+     "breakeven_cost_bp": -0.067,
+     "bars_held": 6.51
     },
     "V5_cost_x3": {
      "label": "cost x3",
-     "n": 1985,
-     "gross_bp": -0.099,
-     "net_bp": -2.139,
+     "n": 1978,
+     "gross_bp": -0.067,
+     "net_bp": -2.107,
      "win_rate": 0.2781,
-     "median_bp": -4.974,
-     "net_bp_per_session": -11.29,
-     "breakeven_cost_bp": -0.099,
-     "bars_held": 6.5
+     "median_bp": -4.948,
+     "net_bp_per_session": -11.08,
+     "breakeven_cost_bp": -0.067,
+     "bars_held": 6.51
     },
     "V6_gross": {
      "label": "no cost",
-     "n": 1985,
-     "gross_bp": -0.099,
-     "net_bp": -0.099,
-     "win_rate": 0.3355,
-     "median_bp": -2.934,
-     "net_bp_per_session": -0.52,
-     "breakeven_cost_bp": -0.099,
-     "bars_held": 6.5
+     "n": 1978,
+     "gross_bp": -0.067,
+     "net_bp": -0.067,
+     "win_rate": 0.3357,
+     "median_bp": -2.908,
+     "net_bp_per_session": -0.35,
+     "breakeven_cost_bp": -0.067,
+     "bars_held": 6.51
     }
    },
    "power": {
-    "control_sd_bp": 15.31,
-    "n": 1985,
+    "control_sd_bp": 15.32,
+    "n": 1978,
     "design_effect": 0.35,
-    "mde_bp": 1.627,
-    "p_from_ci": 0.1839
+    "mde_bp": 1.63,
+    "p_from_ci": 0.2012,
+    "bootstrap_se_bp": 0.584,
+    "mde_bp_from_realised_se": 1.636,
+    "note": "mde_bp uses the design effect 0.35 stipulated in prereg s5; mde_bp_from_realised_se = 2.8 x the bootstrap SE actually observed, which is the honest figure where the two differ. An implied design effect is not reported: its value depends on which SD you divide by (the unsigned control move or the signed estimator), and the two give materially different answers"
    },
    "gate": {
     "1_ci_above_zero": false,
@@ -432,10 +464,19 @@
     "5_three_of_four_instruments": false,
     "6_survives_1.5x_cost": false,
     "7_holm": false,
-    "mde_bp": 1.627,
+    "mde_bp": 1.63,
     "ci_top_below_mde": true,
     "ci_top_below_pass_bar_zero": false,
-    "ruled_out_at_or_above_bp": 0.44,
+    "ruled_out_at_or_above_bp": 0.476,
+    "gates_enforced": [
+     "1_ci_above_zero",
+     "2_above_C4_p95",
+     "3_above_C3_random_pair_p95",
+     "4_both_halves_positive",
+     "5_three_of_four_instruments",
+     "6_survives_1.5x_cost",
+     "7_holm"
+    ],
     "passed": false
    },
    "verdict": "underpowered"
@@ -443,112 +484,118 @@
  },
  "controls": {
   "C1_mirror_E1": {
-   "label": "E1 reversed",
-   "n": 1985,
-   "gross_bp": 0.493,
-   "net_bp": -0.187,
-   "win_rate": 0.664,
-   "median_bp": 4.674,
-   "net_bp_per_session": -0.99,
-   "breakeven_cost_bp": 0.493,
-   "bars_held": 17.78
+   "label": "E1 re-run with the signal reversed",
+   "n": 1978,
+   "gross_bp": 0.48,
+   "net_bp": -0.2,
+   "win_rate": 0.6643,
+   "median_bp": 4.643,
+   "net_bp_per_session": -1.05,
+   "breakeven_cost_bp": 0.48,
+   "bars_held": 17.79,
+   "negated_column_gross_bp": 0.4805,
+   "note": "compare gross with the negated column: equal means the exit is side-independent"
   },
   "C2_random_side_E1": {
    "draws": 500,
-   "mean": -0.656,
-   "sd": 0.612,
-   "p95": 0.384,
-   "real_percentile": 20.8
+   "mean": -0.744,
+   "sd": 0.61,
+   "p95": 0.245,
+   "real_percentile": 24.4
   },
   "C1_mirror_E2": {
-   "label": "E2 reversed",
-   "n": 1985,
-   "gross_bp": 0.099,
-   "net_bp": -0.581,
-   "win_rate": 0.6338,
-   "median_bp": 2.254,
-   "net_bp_per_session": -3.07,
-   "breakeven_cost_bp": 0.099,
-   "bars_held": 6.5
+   "label": "E2 re-run with the signal reversed",
+   "n": 1978,
+   "gross_bp": -0.162,
+   "net_bp": -0.842,
+   "win_rate": 0.4317,
+   "median_bp": -0.588,
+   "net_bp_per_session": -4.43,
+   "breakeven_cost_bp": -0.162,
+   "bars_held": 1.06,
+   "negated_column_gross_bp": 0.0666,
+   "note": "compare gross with the negated column: equal means the exit is side-independent"
   },
   "C2_random_side_E2": {
    "draws": 500,
-   "mean": -0.674,
-   "sd": 0.417,
-   "p95": 0.001,
-   "real_percentile": 40.8
+   "mean": -0.691,
+   "sd": 0.401,
+   "p95": -0.01,
+   "real_percentile": 45.2
   },
   "C3_random_ema_pair_E1": {
    "draws": 500,
-   "mean": 0.559,
-   "sd": 1.077,
-   "p95": 2.147,
-   "real_percentile": 4.8,
+   "mean": 0.568,
+   "sd": 1.08,
+   "p95": 2.184,
+   "real_percentile": 4.6,
    "best_pair": "(30, 39)",
-   "best_net_bp": 2.631
+   "best_net_bp": 2.694
   },
   "C3_random_ema_pair_E2": {
    "draws": 500,
-   "mean": -0.498,
-   "sd": 0.342,
-   "p95": 0.089,
-   "real_percentile": 20.0,
+   "mean": -0.433,
+   "sd": 0.351,
+   "p95": 0.209,
+   "real_percentile": 18.0,
    "best_pair": "(30, 39)",
-   "best_net_bp": 0.574
+   "best_net_bp": 0.695
   },
   "C4_shuffled_bars_E1": {
    "draws": 500,
-   "mean": -0.674,
-   "sd": 0.662,
-   "p95": 0.351,
-   "real_percentile": 23.0
+   "mean": -0.72,
+   "sd": 0.691,
+   "p95": 0.398,
+   "real_percentile": 24.4
   },
   "C4_shuffled_bars_E2": {
    "draws": 500,
-   "mean": -0.671,
-   "sd": 0.593,
-   "p95": 0.329,
-   "real_percentile": 44.2
+   "mean": -0.649,
+   "sd": 0.573,
+   "p95": 0.311,
+   "real_percentile": 41.6
   },
   "C5_always_long": {
    "label": "long 09:33 open -> 16:00 close",
-   "n": 376,
-   "gross_bp": -9.104,
-   "net_bp": -9.784,
-   "win_rate": 0.4973,
-   "median_bp": -0.615,
-   "net_bp_per_session": -9.78,
-   "breakeven_cost_bp": -9.104,
+   "n": 380,
+   "gross_bp": -9.758,
+   "net_bp": -10.438,
+   "win_rate": 0.4921,
+   "median_bp": -2.061,
+   "net_bp_per_session": -10.55,
+   "breakeven_cost_bp": -9.758,
    "bars_held": 128.0,
    "ci95": [
-    -27.567,
-    7.276
+    -28.577,
+    5.813
    ]
   },
   "C6_perfect_foresight_E1": {
    "label": "E1 entries/exits, correct side",
-   "n": 1985,
-   "gross_bp": 16.015,
-   "net_bp": 15.335,
-   "win_rate": 0.9708,
-   "median_bp": 8.695,
-   "net_bp_per_session": 80.96,
-   "breakeven_cost_bp": 16.015,
-   "bars_held": 17.78
+   "n": 1978,
+   "gross_bp": 15.965,
+   "net_bp": 15.285,
+   "win_rate": 0.9712,
+   "median_bp": 8.677,
+   "net_bp_per_session": 80.41,
+   "breakeven_cost_bp": 15.965,
+   "bars_held": 17.79,
+   "tautological": true,
+   "note": "positive BY CONSTRUCTION (|gross|): it checks that the summary, cost and bootstrap path prints a positive number, and says nothing about the signal. The informative placebos are C2, C3, C4 and the re-run mirror C1"
   }
  },
  "overlap_with_vwap_rule": {
-  "vwap_crosses": 1051,
-  "ema_crosses": 1985,
+  "vwap_crosses": 1055,
+  "ema_crosses": 1978,
   "ema_crosses_within_2_bars_of_a_vwap_cross": 357,
-  "share": 0.1798,
+  "share": 0.1805,
   "note": "descriptive (prereg 4f): how far apart the two rules actually fire"
  },
  "holm": {
   "alpha": 0.05,
   "p": {
-   "E1": 0.20176,
-   "E2": 0.1839
+   "E1": 0.21007,
+   "E2": 0.2012
   },
   "passed": {
    "E2": false,
@@ -563,5 +610,5 @@
  "prereg": "forge/EMA_9_20_CROSS_3M_PREREG.md",
  "preregCommit": "6988e15d",
  "branch": "claude/exciting-ritchie-rgofvf",
- "ranAt": "2026-12-19T00:20:51Z"
+ "ranAt": "2026-12-19T00:45:05Z"
 }

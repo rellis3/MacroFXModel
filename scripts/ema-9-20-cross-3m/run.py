@@ -66,13 +66,15 @@ def load(A):
         if A.end:
             bars = bars[bars.session <= pd.Timestamp(A.end).date()]
         sess = S.sessions_from_bars(bars)
-        dropped = str(sess[0]["date"].date()) if sess else None
-        sess = sess[1:]                      # the carried EMAs are cold in the first session
-        coverage[name] = dict(sessions=len(sess), first=str(sess[0]["date"].date()),
-                              last=str(sess[-1]["date"].date()), dropped_cold_first_session=dropped,
+        # The first session only WARMS the EMA recursion (run_rule's warm_sessions=1 books no
+        # trade from it). Dropping it here instead, as this script first did, left the first
+        # scored session cold: EMA9 == EMA20 == c[0] at bar 0, so bar 1 printed a spurious
+        # cross. Found by the independent bug audit, 2026-12-19.
+        coverage[name] = dict(sessions=len(sess) - 1, warmup_session=str(sess[0]["date"].date()),
+                              first=str(sess[1]["date"].date()), last=str(sess[-1]["date"].date()),
                               m1_rows=int(len(m1)))
-        print(f"{name:7s} {len(sess):5d} sessions  {coverage[name]['first']} -> {coverage[name]['last']}"
-              f"  (dropped cold {dropped})", flush=True)
+        print(f"{name:7s} {len(sess) - 1:5d} scored sessions  {coverage[name]['first']} -> "
+              f"{coverage[name]['last']}  (warm-up {coverage[name]['warmup_session']})", flush=True)
         data[name] = sess
     return data, coverage
 
@@ -84,13 +86,14 @@ def main():
     DATA, coverage = load(A)
     if len(DATA) < 2:
         raise SystemExit("coverage failure: fewer than two instruments")
-    DATES = sorted({s["date"] for v in DATA.values() for s in v})
+    DATES = sorted({s["date"] for v in DATA.values() for s in v[1:]})
     nI = len(DATA)
     print(f"pooled: {len(DATES)} session dates, {DATES[0].date()} -> {DATES[-1].date()}", flush=True)
 
     def run(**kw):
         kw.setdefault("fast_ema", FAST); kw.setdefault("slow_ema", SLOW)
         kw.setdefault("ema_reset", False); kw.setdefault("warmup", 1)
+        kw.setdefault("warm_sessions", 1)
         return S.run_rule(DATA, **kw)
 
     def summ(tr, c=cost, label=""):
@@ -131,10 +134,15 @@ def main():
             mm, ll, hh, _ = S.boot_mean(tv, cost=cost, b=B, seed=SEED)
             blk["variants"][vn] = summ(tv, label=vn) | {"ci95": [round(ll, 3), round(hh, 3)]}
         if cell == "E2":
-            tv = run(exit_rule="wick")
-            mm, ll, hh, _ = S.boot_mean(tv, cost=cost, b=B, seed=SEED)
-            blk["variants"]["V3_wick_exit"] = summ(tv, label="V3_wick_exit") | {
-                "ci95": [round(ll, 3), round(hh, 3)]}
+            for vn, er, note in (("V3_wick_exit_optimistic", "wick",
+                                  "fills at the EMA value, knowable only at that bar's close: "
+                                  "in-bar lookahead, an upper bound, not a measurement"),
+                                 ("V3b_wick_exit_honest", "wick_honest",
+                                  "same trigger, filled at the next bar's open")):
+                tv = run(exit_rule=er)
+                mm, ll, hh, _ = S.boot_mean(tv, cost=cost, b=B, seed=SEED)
+                blk["variants"][vn] = summ(tv, label=vn) | {"ci95": [round(ll, 3), round(hh, 3)],
+                                                            "note": note}
         blk["variants"]["V4_cost_x1.5"] = summ(tr, c=cost * 1.5, label="cost x1.5")
         blk["variants"]["V5_cost_x3"] = summ(tr, c=cost * 3, label="cost x3")
         blk["variants"]["V6_gross"] = summ(tr, c=0.0, label="no cost")
@@ -145,8 +153,13 @@ def main():
     print("controls ...", flush=True)
     ctl = {}
     for cell, tr in trades.items():
-        mir = tr.copy(); mir["gross_bp"] = -mir["gross_bp"]
-        ctl[f"C1_mirror_{cell}"] = summ(mir, label=f"{cell} reversed")
+        # C1 is a RE-RUN of the rule with the signal reversed, not the PnL column negated: for a
+        # side-dependent exit (E2) the two are not the same object, and a negated column can
+        # never fail the check the prereg asks it to make. (Audit 2026-12-19.)
+        mir = run(reverse=True, **CELLS[cell])
+        ctl[f"C1_mirror_{cell}"] = summ(mir, label=f"{cell} re-run with the signal reversed") | dict(
+            negated_column_gross_bp=round(float(-tr.gross_bp.mean()), 4),
+            note="compare gross with the negated column: equal means the exit is side-independent")
         r2 = np.random.default_rng(SEED + 2)
         g_abs = tr.gross_bp.to_numpy() * tr.side.to_numpy()
         c2 = np.array([float((g_abs * r2.choice([-1.0, 1.0], len(tr)) - cost).mean())
@@ -198,7 +211,11 @@ def main():
     ctl["C5_always_long"] = summ(longb, label="long 09:33 open -> 16:00 close") | {
         "ci95": [round(ll, 3), round(hh, 3)]}
     ctl["C6_perfect_foresight_E1"] = summ(run(perfect=True, **CELLS["E1"]),
-                                          label="E1 entries/exits, correct side")
+                                          label="E1 entries/exits, correct side") | dict(
+        tautological=True,
+        note="positive BY CONSTRUCTION (|gross|): it checks that the summary, cost and bootstrap "
+             "path prints a positive number, and says nothing about the signal. The informative "
+             "placebos are C2, C3, C4 and the re-run mirror C1")
     res["controls"] = ctl
 
     # ------------------------------------------------------------------ overlap with the VWAP rule
@@ -228,8 +245,15 @@ def main():
         se = (b["ci95"][1] - b["ci95"][0]) / 3.92
         p = erfc(abs(b["net_bp"] / se) / sqrt(2)) if se > 0 else 1.0     # pFromCI, normal approx
         ps[cell] = p
-        res["by_cell"][cell]["power"] = dict(control_sd_bp=round(float(g_abs.std()), 2), n=n,
-                                             design_effect=0.35, mde_bp=mde, p_from_ci=round(p, 5))
+        mde_se = round(2.8 * se, 3)
+        res["by_cell"][cell]["power"] = dict(
+            control_sd_bp=round(float(g_abs.std()), 2), n=n, design_effect=0.35, mde_bp=mde,
+            p_from_ci=round(p, 5), bootstrap_se_bp=round(se, 3), mde_bp_from_realised_se=mde_se,
+            note="mde_bp uses the design effect 0.35 stipulated in prereg s5; "
+                 "mde_bp_from_realised_se = 2.8 x the bootstrap SE actually observed, which is "
+                 "the honest figure where the two differ. An implied design effect is not "
+                 "reported: its value depends on which SD you divide by (the unsigned control "
+                 "move or the signed estimator), and the two give materially different answers")
     order = sorted(ps, key=ps.get)
     holm = {}
     for i, cell in enumerate(order):

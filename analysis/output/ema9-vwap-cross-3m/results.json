@@ -395,11 +395,19 @@
   "ci_top_below_mde": true,
   "ci_top_below_pass_bar_zero": false,
   "ruled_out_at_or_above_bp": 0.581,
+  "gates_enforced": [
+   "1_ci_above_zero",
+   "2_above_C4_p95",
+   "3_above_C3_p95",
+   "4_both_halves_positive",
+   "5_three_of_four_instruments",
+   "6_survives_1.5x_cost"
+  ],
   "passed": false
  },
  "verdict": "underpowered",
  "id": "ema9-vwap-cross-3m",
- "ranAt": "2026-12-19T00:14:31Z",
+ "ranAt": "2026-12-19T00:40:09Z",
  "seed": 20261216,
  "B": 2000,
  "prereg": "forge/EMA9_VWAP_CROSS_3M_PREREG.md",

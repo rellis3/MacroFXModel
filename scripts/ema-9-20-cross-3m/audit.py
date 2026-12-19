@@ -17,10 +17,11 @@ OUT = Path("analysis/output/ema-9-20-cross-3m")
 SEED, COST, HOR = 20261219, 0.68, [5, 10, 20, 40]
 A, D = {}, {}
 
-DATA = {}
-for n, k in E.INSTRUMENTS.items():
-    DATA[n] = S.sessions_from_bars(E.rth_3m_bars(E.load_m1(k)))[1:]
-DATES = sorted({s["date"] for v in DATA.values() for s in v})
+# The first session WARMS the EMA recursion and is not scored, matching run.py's
+# warm_sessions=1. Slicing it off before the recursion (what both this file and run.py did
+# until the 2026-12-19 audit) leaves the first scored session cold instead.
+DATA = {n: S.sessions_from_bars(E.rth_3m_bars(E.load_m1(k))) for n, k in E.INSTRUMENTS.items()}
+DATES = sorted({s["date"] for v in DATA.values() for s in v[1:]})
 
 
 def boot(vals, dates, b=2000, seed=SEED):
@@ -43,7 +44,8 @@ A["1_clock_and_bars"] = dict(
     sessions=int(len(per)), all_130=bool((per == 130).all()),
     high_ge_low=bool((bars.high >= bars.low).all()),
     high_ge_body=bool((bars.high >= bars[["open", "close"]].max(axis=1) - 1e-9).all()),
-    scored_sessions=len(DATES), first_session_dropped_per_instrument=True,
+    scored_sessions=len(DATES),
+    first_session_is_warmup_only_not_dropped=True,
     note="both UTC hours must appear (13 EDT / 14 EST); only the wick-exit variant reads a high or low")
 
 # ---- 2. both EMAs against pandas, and the cross set against an independent computation ----
@@ -60,12 +62,14 @@ for name in DATA:
     closes, marks = [], []
     for s in DATA[name]:
         closes.append(s["c"]); marks.append(np.full(len(s["c"]), len(closes) - 1))
+    warm_len = len(DATA[name][0]["c"])            # session 0 is warm-up only, never scored
     cc = np.concatenate(closes)
     e9 = pd.Series(cc).ewm(alpha=2 / 10, adjust=False).mean().to_numpy()
     e20 = pd.Series(cc).ewm(alpha=2 / 21, adjust=False).mean().to_numpy()
     sg = np.sign(e9 - e20)
     sess_id = np.concatenate(marks)
     within = (sg[1:] != sg[:-1]) & (sg[1:] != 0) & (sess_id[1:] == sess_id[:-1])
+    within &= np.arange(1, len(sg)) >= warm_len   # drop the warm-up session's own crosses
     # a cross printed by the session's FINAL bar cannot be entered (the fill would be the
     # 16:00 close you are flattening at), so the engine skips it: count those separately
     # rather than calling the difference a defect.
@@ -101,9 +105,16 @@ A["4_dtypes_nan"] = dict(nan=int(tr_all.gross_bp.isna().sum()), inf=int(np.isinf
 # ---- 5. costs, 6. controls ----
 A["5_costs"] = {c_: round(r["by_cell"][c_]["base"]["gross_bp"] - r["by_cell"][c_]["base"]["net_bp"], 4)
                 for c_ in ("E1", "E2")} | {"expected": COST}
+# C1 is a genuine re-run with the signal reversed, so "mirror == -gross" is a real test only
+# where the exit is side-independent (E1). E2 exits on a close through the EMA9 AGAINST the
+# position, so its mirror is a different object and must NOT be asserted equal: the figures are
+# reported instead. Asserting it for both is what made this check vacuous before 2026-12-19.
 A["6_controls"] = dict(
-    mirror_gross_negated=all(abs(r["controls"][f"C1_mirror_{c_}"]["gross_bp"]
-                                 + r["by_cell"][c_]["base"]["gross_bp"]) < 1e-9 for c_ in ("E1", "E2")),
+    mirror_matches_negation_E1=bool(abs(r["controls"]["C1_mirror_E1"]["gross_bp"]
+                                        + r["by_cell"]["E1"]["base"]["gross_bp"]) < 1e-9),
+    E2_mirror_gross=r["controls"]["C1_mirror_E2"]["gross_bp"],
+    E2_negated_column_gross=r["controls"]["C1_mirror_E2"]["negated_column_gross_bp"],
+    E2_mirror_is_not_the_negation="expected: E2's exit is side-dependent",
     random_side_is_minus_cost=all(abs(r["controls"][f"C2_random_side_{c_}"]["mean"] + COST) < 0.1
                                   for c_ in ("E1", "E2")),
     perfect_foresight_positive=bool(r["controls"]["C6_perfect_foresight_E1"]["net_bp"] > 5))
@@ -112,7 +123,7 @@ A["clean"] = bool(A["1_clock_and_bars"]["all_130"] and A["2_indicators"]["ema9_m
                   and all(v["diff"] == 0 for v in indep.values())
                   and A["4_dtypes_nan"]["nan"] == 0 and A["4_dtypes_nan"]["same_entry_bars_both_cells"]
                   and all(abs(A["5_costs"][c_] - COST) < 1e-6 for c_ in ("E1", "E2"))
-                  and A["6_controls"]["mirror_gross_negated"]
+                  and A["6_controls"]["mirror_matches_negation_E1"]
                   and A["6_controls"]["random_side_is_minus_cost"]
                   and A["6_controls"]["perfect_foresight_positive"])
 (OUT / "AUDIT.json").write_text(json.dumps(A, indent=1, default=str))
@@ -122,12 +133,14 @@ print(json.dumps(A, indent=1, default=str))
 rows = []
 for name, sess in DATA.items():
     carry9 = carry20 = None
-    for s in sess:
+    for si, s in enumerate(sess):
         o, h, l, c = s["o"], s["h"], s["l"], s["c"]
         e9 = K.ema9(c, 2 / 10) if carry9 is None else K.ema9(np.concatenate(([carry9], c)), 2 / 10)[1:]
         e20 = K.ema9(c, 2 / 21) if carry20 is None else K.ema9(np.concatenate(([carry20], c)), 2 / 21)[1:]
         carry9, carry20 = e9[-1], e20[-1]
         diff = np.sign(e9 - e20); n = len(c)
+        if si == 0:
+            continue                               # warm-up session: carries updated, nothing booked
         for t in range(1, n - 1):
             if diff[t] == 0 or diff[t] == diff[t - 1]:
                 continue
@@ -144,7 +157,7 @@ shuf = []
 for _ in range(20):
     acc = {f"h{H}": [] for H in HOR} | {"to_close": []}
     for name, sess in DATA.items():
-        for s in sess:
+        for s in sess[1:]:
             p = rng.permutation(len(s["c"]))
             o, h, l, c = s["o"][p], s["h"][p], s["l"][p], s["c"][p]
             e9, e20 = K.ema9(c, 2 / 10), K.ema9(c, 2 / 21)

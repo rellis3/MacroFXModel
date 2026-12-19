@@ -147,6 +147,34 @@ ladder, forecast or confidence output, and changes no frozen file. Same exemptio
   (the direction call at fixed horizons, the exit against fixed time exits, the cost drag, each against `C4`).
 - **Underpowered** → say which number was not excluded, and run the ten-year arm rather than more variants here.
 
+## Amendments
+
+**A1 — 2026-12-19, POST-HOC (results seen), describes only.** An independent `bug-audit` pass over the code, the data
+and §3 of this prereg (briefed without the result) found five implementation faults. All are fixed and the study was
+re-run; **no definition, gate, control or verdict word in this document changes**, and the figures moved in the third
+decimal (n 1,985 → 1,978; E1 net −1.173 → −1.160; E2 −0.779 → −0.747). Full table in
+`analysis/output/ema-9-20-cross-3m/RESULTS.md`, "Faults found after the first run". In brief:
+
+1. **F1** — the runner dropped each instrument's first session *before* the EMA recursion, so the first **scored**
+   session was cold and printed a spurious cross at its second bar. §3's drop is now implemented as a warm-up session
+   (`warm_sessions=1`), which is what §3 intended.
+2. **F2** — `decide()` enforced gate keys `1_`–`6_` only, so `7_holm` here (and `8_majority_of_years_positive` on the
+   ten-year path) were computed, printed and never enforced, against the owner's 2026-12-13 rule. Now every numbered
+   gate is enforced and the list of enforced gates is written into `results.json`. A sweep of every `results.json` in
+   the repo confirms no banked verdict was affected.
+3. **F3** — the wick exit fills at the EMA value, knowable only at that bar's close: in-bar lookahead. It is a
+   descriptive variant (§6 `V3`), no scored cell reads it; it is now named `V3_wick_exit_optimistic` and joined by an
+   honest next-bar-open sibling.
+4. **F4** — §3's `C1` was implemented as a negated PnL column and `C6` as `|gross|`, so neither could fail the check
+   §4e asks of it. `C1` is now a genuine reversed-signal re-run, which is also what revealed that E2's true mirror
+   loses gross (−0.162). `C6` is labelled tautological.
+5. **F5** — an "implied design effect" added while fixing the audit's power point was mis-scaled by the MDE's 2.8
+   factor; removed in favour of reporting the bootstrap SE directly.
+
+This amendment records faults and corrected figures. It promotes nothing: every gate that failed before still fails,
+and the realised-SE MDE it adds (2.59 bp for E1 against the registered 2.42) makes the design's reach *worse*, not
+better.
+
 ---
 
 ## RESULTS — run 2026-12-19

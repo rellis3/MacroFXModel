@@ -1,6 +1,6 @@
 {
   "id": "ema-9-20-cross-3m",
-  "at": "2026-12-19T00:26:08.765Z",
+  "at": "2026-12-19T00:49:28.899Z",
   "outcomes": [
     {
       "code": "MISALIGNED",
@@ -28,14 +28,18 @@
     },
     "resultsJson": "analysis/output/ema-9-20-cross-3m/results.json",
     "resultsMd": "analysis/output/ema-9-20-cross-3m/RESULTS.md",
-    "resultsFirstCommit": null,
-    "ranAt": "2026-12-19T00:20:51Z",
+    "resultsFirstCommit": {
+      "sha": "9f242f7f",
+      "date": "2026-12-19T00:26:19+00:00",
+      "shallowRoot": false
+    },
+    "ranAt": "2026-12-19T00:45:05Z",
     "ranAtSource": "ranAt",
     "verdictRaw": "underpowered",
     "verdictSource": "results.json verdict",
     "seed": 20261219,
     "B": 2000,
-    "blocks": 33,
+    "blocks": 34,
     "bar": 0,
     "barSource": "prereg §5 table",
     "gateN": null,

@@ -29,7 +29,8 @@ def sessions_from_bars(bars: pd.DataFrame) -> list:
 
 
 def run_rule(data: dict, fill="honest", exit_rule="close", vwap_mode="twap", ema_reset=True,
-             shuffle=None, anchor=0, perfect=False, fast_ema=9, slow_ema=0, warmup=None) -> pd.DataFrame:
+             shuffle=None, anchor=0, perfect=False, fast_ema=9, slow_ema=0, warmup=None, warm_sessions=0,
+             reverse=False) -> pd.DataFrame:
     """One pass of the rule over every instrument/session in `data`.
 
     `slow_ema=0` is the EMA9 x session-VWAP rule (ema9-vwap-cross-3m). A positive
@@ -40,7 +41,7 @@ def run_rule(data: dict, fill="honest", exit_rule="close", vwap_mode="twap", ema
     rows = []
     for name, sess in data.items():
         carry = carry_slow = None
-        for s in sess:
+        for si, s in enumerate(sess):
             o, h, l, c = s["o"], s["h"], s["l"], s["c"]
             vol = s.get("v")
             if shuffle is not None:
@@ -85,9 +86,15 @@ def run_rule(data: dict, fill="honest", exit_rule="close", vwap_mode="twap", ema
             if warmup is not None:
                 warm = warmup                 # caller's choice: 1 when the EMAs are carried in warm
             else:
-                warm = max(fast_ema, slow_ema, 9) if slow_ema else max(9, anchor + 9)
+                    warm = max(fast_ema, slow_ema, 9) if slow_ema else max(9, anchor + 9)
+            if si < warm_sessions:
+                # a leading session used ONLY to warm the EMA recursion: the carries above are
+                # already updated, and no trade is booked from it (prereg: the first session's
+                # EMAs are cold, so it must not be scored -- and dropping it before the
+                # recursion, as run.py once did, left the first SCORED session cold instead)
+                continue
             sides, px0, px1, i0, i1 = K.simulate(o, h, l, c, e, v, fill=fill, exit_rule=exit_rule,
-                                                 warmup=warm)
+                                                 warmup=warm, reverse=reverse)
             if len(sides) == 0:
                 continue
             g = K.trade_bp(sides, px0, px1)
@@ -134,7 +141,12 @@ def decide(gate: dict, ci_hi: float, mde: float) -> str:
     gate["ci_top_below_mde"] = bool(ci_hi < mde)
     gate["ci_top_below_pass_bar_zero"] = bool(ci_hi < 0)
     gate["ruled_out_at_or_above_bp"] = round(ci_hi, 3)
-    gate["passed"] = all(v for k, v in gate.items() if k[:2] in ("1_", "2_", "3_", "4_", "5_", "6_"))
+    # Every computed gate is an enforced gate (owner's rule, 2026-12-13). Match any "<digit>_"
+    # key, so a gate added later (7_holm, 8_majority_of_years_positive) cannot be computed,
+    # printed beside a verdict and then silently left out of the pass rule.
+    numbered = {k: v for k, v in gate.items() if len(k) > 1 and k[0].isdigit() and k[1] == "_"}
+    gate["gates_enforced"] = sorted(numbered)
+    gate["passed"] = bool(numbered) and all(numbered.values())
     if gate["passed"]:
         return "validated"
     return "null" if gate["ci_top_below_pass_bar_zero"] else "underpowered"
