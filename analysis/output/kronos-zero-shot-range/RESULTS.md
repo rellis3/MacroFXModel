@@ -88,15 +88,52 @@ Three reading notes from the audit, none of which comes near closing the gap:
 - DE30 in GMT: the CFD stops at 21:00 London, so Kronos is asked to forecast four bars that never trade; that can only widen its range,
   i.e. it works against the observed deficit.
 
+## Route 1 (owner 2026-12-19, "try the sigma-scaled paths route"): no. Scaled, Kronos is worse still, and worse than a random walk
+
+Setup (`scripts/kronos-zero-shot-range/scaled.py`, rules in its docstring written before any scaled number): Kronos-mini re-run on every 4th
+session with every sampled path stored (1,245 rows, 5 markets, the same settings as the mini run). Kronos supplies shape only: each path is
+multiplied by one factor per row so the 12 paths' spread of the 22:00 close equals the clock's spread at that checkpoint (library days strictly
+before the day). Pre-set reading: "Kronos shape helps" needs the scaled paths to beat the clock AND a 12-path Gaussian random walk scaled by the
+same rule, both intervals above zero.
+
+| Forecaster (all scaled to the clock's close spread) | range CRPS skill vs clock | close CRPS skill vs clock | 90% band covers the close |
+|---|---|---|---|
+| **KS-clock: Kronos paths, scaled (primary)** | **-192%** [-242, -154] | -51% [-64, -42] | 83% |
+| RW-clock: random walk, scaled the same way (control) | -13% [-17, -9] | -7% [-10, -5] | 89% |
+| KS-clock against RW-clock | -157% [-198, -131] | -41% [-51, -34] | |
+| KS-cloud: scaled to the cloud's spread, vs the cloud | -206% [-260, -175] | -51% | 83% |
+| KS-const: one constant per market from half 1, half 2 only (603 rows) | -229% [-334, -159] | -57% | 84% |
+| Kronos unscaled, same rows (for reference) | -61% [-76, -48] | -19% [-23, -16] | 42% |
+
+Scale factors needed (clock close std / Kronos close std), median per market: DE30 2.5, GOLD 2.8, EURUSD 2.9, NQ 3.7, US2000 3.9.
+0 of 5 markets positive on any line; both halves alike; every checkpoint alike.
+
+**Why scaling makes it worse: the shape is wrong, not just the size.** Kronos's paths are jagged. They wander far relative to how far they
+end up: median path range / close std is 2.2 to 2.4 on every market, against 1.3 for the clock's real sessions and 1.45 for a Gaussian random
+walk. Stretch them until the close spread is right and the ranges come out two to three times too wide. Each ensemble also carries a small
+drift (median |mean close| 0.12 to 0.15 sigma, mean about zero across days), which the stretch multiplies by three and which is not
+informative, so the close score collapses too. A path cloud that wanders more than a random walk and leans at random is, after scaling, a
+worse forecast than the random walk.
+
+Two POST-HOC variants (results seen; descriptive only): scaling the deviations around the ensemble mean, drift kept (KD-clock), range -70%
+[-93, -54], close -11% [-15, -8], coverage 90%; matching the clock's median range instead of the close spread (KR-clock), range -9%
+[-10, -6], close -20%, coverage 67%. Neither reaches the clock, and both leave the random-walk control ahead.
+
+**Pictures.** `figures/<INST>_<date>_k<k>.png` (six sessions): the twelve raw Kronos paths (left), the same paths scaled (right), the clock's
+5-95% and 25-75% bands of the close through the rest of the session, and what the day actually did with its high-low shading. The raw paths
+sit inside the clock's inner band and then fork at random; the scaled paths cover the band but wander across it.
+
+**Where this leaves routes 2 and 3.** Fine-tuning (route 2) is the only route that could change the shape, and it needs paid GPU time and a
+training cutoff before the scored window; a realism generator (route 3) is already answered in the negative for this model by the
+range-to-close ratio, which a classifier would see at once. Neither is proposed.
+
 ## What this does and does not say
 
 - **Says:** as shipped, zero-shot, Kronos's path cloud is not a usable range or band forecast for these markets at these horizons. It is
   systematically under-dispersed and loses to a plain clock by a wide margin, on every market, in both halves, with either model size and
   with or without tail truncation. The screen's pass bar (beats the clock, CI above zero) is missed by 50 to 70 percentage points; no prereg follows.
-- **Does not say:** that Kronos has no use. Three untested routes remain, each a separate decision: (1) a dispersion fix, scaling its
-  sampled paths to a sigma target (that would be our vol forecast doing the work, with Kronos supplying shape only); (2) fine-tuning on our own
-  bars, which needs paid GPU time and a training set that ends before the scored window; (3) its paths as a third generator for the Multiverse
-  realism gate, where the question is realism, not skill. None of these is proposed here; the owner can ask for any of them.
+- **Does not say:** that Kronos has no use in any form. Of the three routes named on 2026-12-19, route 1 (sigma-scaled paths) was run the same
+  day and failed (section above); route 2 (fine-tuning, paid GPU) and route 3 (realism generator) are not proposed.
 - **Direction** was not scored as a trade; the close CRPS (-20%) is a forecast score, and its mean PIT near 0.5 says no directional lean.
 - Power: with 2,487 rows the interval on range skill is about +-11 points, on close +-3; the result is far outside it. The small-model
   interval (201 rows) is wider but equally one-sided.
@@ -104,7 +141,7 @@ Three reading notes from the audit, none of which comes near closing the gap:
 
 ## Files
 
-- `summary_mini.json`, `summary_mini_topp1.json`, `summary_small.json`, `results.json`; per-row scores `rows_*.json`
+- `summary_mini.json`, `summary_mini_topp1.json`, `summary_small.json`, `summary_minipaths.json`, `scaled_minipaths.json` (route 1), `figures/`, `results.json`; per-row scores `rows_*.json`
   (git-ignored, on the laptop); 15-minute bars `_bars/` (git-ignored); logs `_logs/` (git-ignored).
 - Environment: venv `C:/Users/relli/.venvs/kronos` (torch 2.16 CPU), repo clone `C:/Users/relli/.venvs/kronos-src`, weights in the
   Hugging Face cache. Repro: `.venvs/kronos/Scripts/python scripts/kronos-zero-shot-range/screen.py --all --model mini --stride 2 --samples 12 --context 128`.

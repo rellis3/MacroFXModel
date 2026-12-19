@@ -5,7 +5,7 @@
  "date": "2026-12-19",
  "question": "Kronos zero-shot path cloud vs clock and Multiverse cloud on remaining range and 22:00 close (CRPS skill, sigma units), 2025-09-01..2026-12-11, NQ DE30 US2000 EURUSD GOLD",
  "screen_rule": "prereg on 34 markets only if Kronos beats the clock with CI > 0",
- "outcome": "NO: Kronos far worse than the clock on every market, checkpoint and half; paths under-dispersed (coverage 42%, median range 0.47-0.73 of realised); Kronos-small (1,002 rows): range -47% [-64, -41], close -27% [-32, -23], 0 of 5 ahead, coverage 36%",
+ "outcome": "NO: Kronos far worse than the clock on every market, checkpoint and half; paths under-dispersed (coverage 42%, median range 0.47-0.73 of realised); Kronos-small (1,002 rows): range -47% [-64, -41], close -27% [-32, -23], 0 of 5 ahead, coverage 36%; route 1 sigma-scaled paths NO (-192% range vs clock, worse than a scaled random walk)",
  "runs": {
   "mini": {
    "config": {
@@ -462,5 +462,169 @@
   }
  },
  "bug_audit": "CLEAN (bug-audit agent 2026-12-19): alignment exact, no lookahead, scorer reproduces banked cloud-vs-clock skill",
- "deviations_from_brief": "15-min bars (library slots) not 5-min; context 128 not 512; 12 paths not 20; sessions subsampled (stride 2 mini, 5 small); all for CPU time"
+ "deviations_from_brief": "15-min bars (library slots) not 5-min; context 128 not 512; 12 paths not 20; sessions subsampled (stride 2 mini, 5 small); all for CPU time",
+ "route1_sigma_scaled": {
+  "outcome": "NO: scaled to the clock's close spread, Kronos range CRPS skill -192% [-242,-154] vs clock, -157% vs a random walk scaled the same way; shape too jagged (range/close std 2.2-2.4 vs clock 1.3, RW 1.45)",
+  "n_rows": {
+   "DE30": 246,
+   "EURUSD": 252,
+   "GOLD": 249,
+   "NQ": 249,
+   "US2000": 249
+  },
+  "scale_median": {
+   "DE30": 2.535625849491847,
+   "EURUSD": 2.941980882248034,
+   "GOLD": 2.758586625789222,
+   "NQ": 3.7380625836497168,
+   "US2000": 3.884407767824564
+  },
+  "primary": {
+   "crps_range": {
+    "skill": -1.9165744178281323,
+    "ci": [
+     -2.4244879881854486,
+     -1.539116173016245
+    ],
+    "half1": -1.8551171816935828,
+    "half2": -1.987022001481515,
+    "share_inst_positive": 0.0
+   },
+   "crps_close": {
+    "skill": -0.5127605526188512,
+    "ci": [
+     -0.6435093420770978,
+     -0.4175066846774397
+    ],
+    "half1": -0.5171449721012951,
+    "half2": -0.5081888333962405,
+    "share_inst_positive": 0.0
+   }
+  },
+  "vs_rw": {
+   "crps_range": {
+    "skill": -1.5711927017997467,
+    "ci": [
+     -1.9824153980453765,
+     -1.3094579639754103
+    ],
+    "half1": -1.4926648752114224,
+    "half2": -1.663116605387851,
+    "share_inst_positive": 0.0
+   },
+   "crps_close": {
+    "skill": -0.40925355683702613,
+    "ci": [
+     -0.5137136531111847,
+     -0.33512112102857666
+    ],
+    "half1": -0.4133425953802139,
+    "half2": -0.40498986547153915,
+    "share_inst_positive": 0.0
+   }
+  },
+  "rw_vs_clock": {
+   "crps_range": {
+    "skill": -0.13432743325174745,
+    "ci": [
+     -0.17260615327172274,
+     -0.09294025245732944
+    ],
+    "half1": -0.14540755561913143,
+    "half2": -0.12162644153033297,
+    "share_inst_positive": 0.0
+   },
+   "crps_close": {
+    "skill": -0.07344809972602762,
+    "ci": [
+     -0.10053542042109287,
+     -0.051538865959567005
+    ],
+    "half1": -0.07344459656164015,
+    "half2": -0.07345175254347192,
+    "share_inst_positive": 0.0
+   }
+  },
+  "posthoc_kd": {
+   "crps_range": {
+    "skill": -0.7047780991351922,
+    "ci": [
+     -0.9323680466587572,
+     -0.5401728613994615
+    ],
+    "half1": -0.6932703866329066,
+    "half2": -0.7179692315412922,
+    "share_inst_positive": 0.0
+   },
+   "crps_close": {
+    "skill": -0.10697111815061922,
+    "ci": [
+     -0.147653490382545,
+     -0.07922853512826658
+    ],
+    "half1": -0.11148846662158829,
+    "half2": -0.10226079129374499,
+    "share_inst_positive": 0.0
+   }
+  },
+  "posthoc_kr": {
+   "crps_range": {
+    "skill": -0.08814897378376108,
+    "ci": [
+     -0.0985286322124103,
+     -0.06147221968802661
+    ],
+    "half1": -0.1000155234530602,
+    "half2": -0.07454651127349221,
+    "share_inst_positive": 0.0
+   },
+   "crps_close": {
+    "skill": -0.20321614016451184,
+    "ci": [
+     -0.25015701180105804,
+     -0.16413538130718278
+    ],
+    "half1": -0.2125561359207211,
+    "half2": -0.19347714545637795,
+    "share_inst_positive": 0.0
+   }
+  },
+  "diagnostics": {
+   "DE30": {
+    "drift_mean": 0.015242526606312097,
+    "drift_abs_median": 0.13989993184804916,
+    "kr_range_over_std": 2.2206236124038696,
+    "clock_range_over_std": 1.3252784538064386,
+    "rw_range_over_std": 1.4733549576385787
+   },
+   "EURUSD": {
+    "drift_mean": 0.0030581486334706406,
+    "drift_abs_median": 0.12137745320796967,
+    "kr_range_over_std": 2.2415616512298584,
+    "clock_range_over_std": 1.3388085016843,
+    "rw_range_over_std": 1.4588795607417393
+   },
+   "GOLD": {
+    "drift_mean": 0.017253467164200592,
+    "drift_abs_median": 0.1471555083990097,
+    "kr_range_over_std": 2.39103364944458,
+    "clock_range_over_std": 1.3214614216274894,
+    "rw_range_over_std": 1.4496412955464502
+   },
+   "NQ": {
+    "drift_mean": -0.013286106326770651,
+    "drift_abs_median": 0.12101653218269348,
+    "kr_range_over_std": 2.3175957202911377,
+    "clock_range_over_std": 1.2777081957900618,
+    "rw_range_over_std": 1.4720073753539422
+   },
+   "US2000": {
+    "drift_mean": -0.026006484202115824,
+    "drift_abs_median": 0.12473868578672409,
+    "kr_range_over_std": 2.2006382942199707,
+    "clock_range_over_std": 1.3587101920070843,
+    "rw_range_over_std": 1.4642497051202124
+   }
+  }
+ }
 }

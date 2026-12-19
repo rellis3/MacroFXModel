@@ -238,10 +238,11 @@
     "register EXPLORATORY row: done",
     "timing: Kronos-small 140 s a session (3 checkpoints, 12 paths, 128 x 15-min bars), mini 27 s; every session would take a week on this CPU",
     "runs complete 2026-12-19: mini every 2nd session (2,487 rows), small every 5th (1,002 rows), top_p 1.0 sensitivity (203 rows)",
+    "route 1 sigma-scaled paths: run 2026-12-19 (scaled.py, rules fixed first, random-walk control), NO",
     "if anything: prereg on all 34 markets + forward"
    ],
-   "result": "Kronos zero-shot loses to the plain clock by a wide margin: remaining-range CRPS skill -62% [-72, -50], 22:00 close -20% [-24, -17] (Kronos-mini, 2,487 rows, 5 markets, 2025-09 to 2026-12), 0 of 5 markets ahead, both halves, every checkpoint. Its sampled paths are far too narrow: 90% band covers the close 42% of the time, median forecast range half to three quarters of realised. Kronos-small (1,002 rows, 5 markets) the same: range -47% [-64, -41], close -27%, coverage 36%; full-tail sampling recovers a third of the gap. Cloud-vs-clock control +7.7% as banked. Bug audit clean. Pass bar (beats clock, CI > 0) missed; no prereg",
-   "next": "Nothing scheduled. Untested routes if wanted: (1) scale its paths to our sigma (shape only), (2) fine-tune on our bars on paid GPU, (3) third generator for the Multiverse realism gate",
+   "result": "Kronos zero-shot loses to the plain clock by a wide margin: remaining-range CRPS skill -62% [-72, -50], 22:00 close -20% [-24, -17] (Kronos-mini, 2,487 rows, 5 markets, 2025-09 to 2026-12), 0 of 5 markets ahead, both halves, every checkpoint. Its sampled paths are far too narrow: 90% band covers the close 42% of the time, median forecast range half to three quarters of realised. Kronos-small (1,002 rows, 5 markets) the same: range -47% [-64, -41], close -27%, coverage 36%; full-tail sampling recovers a third of the gap. Cloud-vs-clock control +7.7% as banked. Bug audit clean. Pass bar (beats clock, CI > 0) missed; no prereg. ROUTE 1 (sigma-scaled paths, owner ask 2026-12-19): NO. Stretched so its close spread matches the clock's, Kronos is -192% [-242, -154] on range vs the clock and -157% vs a random walk scaled the same way (1,245 rows, 5 markets, 0 of 5 positive). The shape is wrong, not just the size: its paths wander 2.2-2.4x their close spread against 1.3x for real sessions. Pictures in analysis/output/kronos-zero-shot-range/figures/",
+   "next": "Nothing scheduled. Routes left: fine-tune on our bars (paid GPU, owner call); the realism-generator route is answered by the range-to-close ratio",
    "links": [
     "https://github.com/shiyu-coder/Kronos",
     "https://arxiv.org/abs/2508.02739",

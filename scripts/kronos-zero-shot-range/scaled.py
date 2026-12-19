@@ -13,6 +13,12 @@ Rules written before any scaled number was computed:
   secondary KS-const : one constant per market fitted on the first half (median per-row scale), applied to the second half only.
   Reading: "Kronos shape helps" needs KS-clock > clock AND KS-clock > RW-clock with both intervals above zero. Anything else: no.
 
+POST-HOC (results seen, 2026-12-19 21:40): multiplicative scaling also multiplies the ensemble's mean displacement (the model's drift) and
+its range-to-close ratio, so two descriptive variants were added. They can only describe, never promote:
+  KD-clock : scale the DEVIATIONS around the ensemble mean path, path' = mean + c (path - mean), c as KS-clock; the model's drift kept.
+  KR-clock : scale so the ensemble's median RANGE equals the clock's median range (range-matched instead of close-matched).
+  Diagnostics: per-row ensemble mean close (drift) in sigma, and median range / close std for Kronos, the clock and a random walk.
+
     .venvs/kronos/Scripts/python scripts/kronos-zero-shot-range/scaled.py --tag minipaths
 """
 from __future__ import annotations
@@ -92,9 +98,18 @@ def run_inst(inst: str, tag: str, rows_all: dict) -> list[dict]:
         for name, s in (("ks_clock", s_clock), ("ks_cloud", s_cloud)):
             c, g = outcomes(paths * (s / max(s_kr, 1e-9)))
             row[name] = score(c, g, r0["y_close"], r0["y_range"])
+        mean_path = np.nanmean(paths, axis=0, keepdims=True)                     # POST-HOC variants
+        c, g = outcomes(mean_path + (paths - mean_path) * (s_clock / max(s_kr, 1e-9)))
+        row["kd_clock"] = score(c, g, r0["y_close"], r0["y_range"])
+        c0, g0 = outcomes(paths); med_r_clock = C.wquantile(f["range"], w_clock, 0.5)
+        c, g = outcomes(paths * (med_r_clock / max(float(np.median(g0)), 1e-9)))
+        row["kr_clock"] = score(c, g, r0["y_close"], r0["y_range"])
+        row["diag"] = dict(drift=float(c0.mean()), kr_range_over_std=float(np.median(g0) / max(s_kr, 1e-9)),
+                           clock_range_over_std=float(med_r_clock / max(s_clock, 1e-9)))
         rw = rw_paths(paths.shape[0], L, rng)
         c, g = outcomes(rw * s_clock)
         row["rw_clock"] = score(c, g, r0["y_close"], r0["y_range"])
+        row["diag"]["rw_range_over_std"] = float(np.median(g) / s_clock)
         row["_paths"] = paths                                   # for KS-const, dropped before saving
         out.append(row)
     # KS-const: one constant per market from the first half, applied to the second half
@@ -142,9 +157,17 @@ def main() -> None:
                rw_clock_vs_clock=skill_table(scored, rng, "rw_clock", "clock"),
                ks_cloud_vs_cloud=skill_table(scored, rng, "ks_cloud", "cloud"),
                ks_const_vs_clock_half2=skill_table(scored, rng, "ks_const", "clock"),
-               unscaled_kronos_vs_clock=skill_table(scored, rng, "kronos", "clock"))
+               unscaled_kronos_vs_clock=skill_table(scored, rng, "kronos", "clock"),
+               posthoc_kd_clock_vs_clock=skill_table(scored, rng, "kd_clock", "clock"),
+               posthoc_kr_clock_vs_clock=skill_table(scored, rng, "kr_clock", "clock"),
+               diagnostics={i: dict(drift_mean=float(np.mean([r["diag"]["drift"] for r in v])), drift_abs_median=float(np.median([abs(r["diag"]["drift"]) for r in v])),
+                                    kr_range_over_std=float(np.median([r["diag"]["kr_range_over_std"] for r in v])),
+                                    clock_range_over_std=float(np.median([r["diag"]["clock_range_over_std"] for r in v])),
+                                    rw_range_over_std=float(np.median([r["diag"]["rw_range_over_std"] for r in v]))) for i, v in scored.items() if v})
     (OUT / f"scaled_{args.tag}.json").write_text(json.dumps(res, indent=1, default=float))
-    for k in ("primary_ks_clock_vs_clock", "ks_clock_vs_rw_clock", "rw_clock_vs_clock", "ks_cloud_vs_cloud", "ks_const_vs_clock_half2", "unscaled_kronos_vs_clock"):
+    print("diagnostics", json.dumps(res["diagnostics"], indent=0))
+    for k in ("primary_ks_clock_vs_clock", "ks_clock_vs_rw_clock", "rw_clock_vs_clock", "ks_cloud_vs_cloud", "ks_const_vs_clock_half2", "unscaled_kronos_vs_clock",
+              "posthoc_kd_clock_vs_clock", "posthoc_kr_clock_vs_clock"):
         s = res[k]
         if not s:
             print(k, "no rows"); continue
