@@ -22,7 +22,7 @@ import { oiStoreToLevels } from './oiConfluence.js';
 import { cmeBookContracts } from './hedgingBooks.js';
 import { hedgingScenario } from './hedgingScenario.js';
 
-export const VERSION = 'oi-replay-3';
+export const VERSION = 'oi-replay-4';
 export const WINDOW_SIG = 3.5;   // ±3.5 one-day σ around the capture spot: a little past the Profile's ±3σ, so a big day still has its lines
 const r8 = v => (Number.isFinite(v) ? +(+v).toPrecision(8) : null);
 const r3 = v => (Number.isFinite(v) ? Math.round(v * 1000) / 1000 : null);
@@ -91,6 +91,21 @@ function rangeGammaFlip(inst, lo, hi) {
   const ks = [...by.keys()].sort((a, b) => a - b);
   try { const gp = buildGexProfile(ks, ks.map(k => by.get(k)[0]), ks.map(k => by.get(k)[1]), inst.spot, inst.pair); const f = gammaFlipOf(gp, inst.spot); return Number.isFinite(f) ? f : null; }
   catch { return null; }
+}
+
+/** The book by strike for the expiries in [lo, hi] DTE, spot terms, within `near` of spot: open interest per side and the net gamma of the summed
+ * book (the same sum and the same buildGexProfile call as rangeGammaFlip above, so its zero crossing is that flip). -> [{ price, callOI, putOI, netGex }] */
+export function strikeBook(inst, { lo = -Infinity, hi = Infinity, near = Infinity } = {}) {
+  const legs = (oiBookLegs(inst)?.legs || []).filter(l => !Number.isFinite(l.dte) || (l.dte >= lo && l.dte <= hi));
+  if (!legs.length) return [];
+  const by = new Map();
+  for (const l of legs) l.strikes.forEach((k, i) => { const v = by.get(k) || [0, 0]; v[0] += l.calls[i] || 0; v[1] += l.puts[i] || 0; by.set(k, v); });
+  const ks = [...by.keys()].filter(Number.isFinite).sort((a, b) => a - b);
+  let gp = [];
+  try { gp = buildGexProfile(ks, ks.map(k => by.get(k)[0]), ks.map(k => by.get(k)[1]), inst.spot, inst.pair) || []; } catch { gp = []; }
+  const g = new Map(gp.map(r => [r.strike, r.netGex]));
+  return ks.filter(k => Math.abs(k - inst.spot) <= near && (by.get(k)[0] || by.get(k)[1]))
+    .map(k => ({ price: r8(k), callOI: by.get(k)[0], putOI: by.get(k)[1], netGex: Number.isFinite(g.get(k)) ? Math.round(g.get(k)) : 0 })).sort((a, b) => b.price - a.price);
 }
 
 /** The expiry-book tag a Profile line carries ("0–1d") -> a stable id the page toggles on. */
@@ -182,6 +197,7 @@ export async function replayOiDay(cap, { sym, sigmaPct = null, windowSig = WINDO
   return {
     flips, retestMove: frontIv > 0 ? r8(inst.spot * frontIv / 100 / Math.sqrt(252)) : null,
     positioning: positioning(cap, inst, { lo, hi, near: windowSig * rm }),
+    strikes: strikeBook(inst, { lo, hi, near: windowSig * rm }),   // the book by strike (the terminal's OI Replay tab draws it beside the price axis)
     // spot -> futures terms as a local line (spotFut + slope x (p - spot)): exact on every market but the inverted ones, where 1/x bends < 0.1% over the window
     futures: { basis: fin(inst.basis), inverted: futuresIsInverted(sym), price: fin(cap.futures), spotFut: fin(oiFuturesTermsPrice(inst.spot, inst)),
       slope: r8((oiFuturesTermsPrice(inst.spot + rm, inst) - oiFuturesTermsPrice(inst.spot - rm, inst)) / (2 * rm)),

@@ -11,6 +11,7 @@ export const FEATURES = {
   alerts:          { surface: 'widget.alerts', name: 'Alerts', where: ['The ALERTS button in the top bar.'] },
   workspace:       { surface: 'tab.workspace', name: 'Workspace', where: ['The Workspace tab (Tools group of the tab strip).'] },
   chart:           { surface: 'tab.kchart', name: 'Chart', where: ['The Chart tab.'] },
+  oiReplay:        { surface: 'tab.oireplay', name: 'OI Replay', where: ['The OI Replay tab (Charts group of the tab strip).'] },
   river:           { surface: 'tab.river', name: 'River', where: ['The River tab.'] },
   monitor:         { surface: 'tab.monitor', name: 'Monitor', where: ['The Monitor tab, beside Assets.'] },
   asof: { surface: 'widget.asof', name: 'Time machine', where: ['A LIVE / PAST chip and a "Time machine" button in the top bar (the button shows or hides the bar).', 'A slim time bar docked at the bottom of the page: a green LIVE pill (a big amber "Back to live" button in a past view), step buttons, play with speeds, and a track that shows what is recorded; drag it to go back or forward. Fold it to a small tab with the arrow. Keys on the track: arrows step, Home is the first record, End is back to live, Space plays.', 'In a past view a purple banner under the top bar says "Viewing ..., not live" with a Back to live button. Or type ASOF 12 nov 14:30 (or ASOF live) in the command line.'] },

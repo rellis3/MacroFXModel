@@ -80,6 +80,7 @@ const TAB_WORDS = {
   news: ['NEWS', ['WIRE'], 'The News tab: the wire, with its reads.'],
   corr: ['CORRELATIONS', ['CORR', 'HEDGES'], 'The Correlations tab: the matrix, rolling correlations, factors and regimes.'],
   kchart: ['CHART', ['KLINE', 'CANDLES', 'PRO'], 'The Chart tab (preview): a candle chart with indicators (each with its own settings) and the day\'s lines. Add a market and a candle size: CHART NQ 15M.'],
+  oireplay: ['OILEVELS', ['OILINES', 'OIBOOK'], 'The OI Replay tab (preview): the option book on past days, every level on candles with a replay clock, a blind day and the book by strike. It describes the book; it is not a signal.'],
   river: ['RIVER', ['MULTIVERSE', 'CLOUD'], 'The River tab (preview): the rest of today for one market from past London sessions like it; how far, never which way.'],
   monitor: ['MONITOR', ['MON', 'WATCHLIST', 'MONITORS'], 'The Monitor tab (preview): a table of the markets you pick with live columns. Add a name to open a saved monitor: MONITOR INDICES.'],
   deep: ['DEEP', ['DEEPDIVE', 'DIVE'], 'The Deep dive tab (preview): the reference cards for one market (rates, positioning, behaviour, context). DEEP GOLD RATES opens it on that market and section.'],

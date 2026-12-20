@@ -1,0 +1,33 @@
+// node js/terminal/oiReplayView.test.mjs: the OI Replay tab's wiring. The drawing (a canvas over the chart) is not run here: there is no browser in the
+// repo's tests; the rules it draws from are pinned in oiReplayCore.test.mjs.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { mountOiReplay } from './oiReplayView.js';
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+ok(mountOiReplay({ doc: { getElementById: () => null }, win: {} }) === null, 'no #oireplay section: nothing mounted');
+
+const html = read('desk-terminal.html'), feel = read('js/terminal/terminalFeel.js'), src = read('js/terminal/oiReplayView.js'), css = read('js/terminal/oi-replay.css'), old = read('oi-replay.html');
+const code = src.replace(/^\s*\/\/.*$/gm, '');
+ok(/<button role="tab"[^>]*data-t="oireplay"[^>]*data-surface="tab\.oireplay"/.test(html) && /<section id="oireplay" hidden data-surface="tab\.oireplay">/.test(html), 'tab button and section are registered surfaces');
+ok(/import\('\.\/oiReplayView\.js'\)/.test(feel) && !/^import .*oiReplayView/m.test(feel) && feel.includes("'js/terminal/oi-replay.css'"), 'the loader imports the view dynamically and adds its stylesheet (a desk login with the switch off gets no code)');
+ok(src.includes('win.LightweightCharts') && src.includes('addCandlestickSeries'), 'the chart is the page\'s own Lightweight Charts');
+// the same feeds as the old page, so the two show the same book
+for (const u of ['/api/oi-replay?list=1', '/api/oi-replay?pair=', '/api/oi-replay/futures?pair=', '/api/ohlc-range?symbol=']) ok(src.includes(u) && old.includes(u), `reads ${u}, as oi-replay.html does`);
+ok(old.includes('Flip retest') && old.includes('Wall naming compare'), 'the old page still holds the flip-retest replay and the wall-naming compare');
+// it describes; it never trades
+ok(!/\b(buy|sell|order ticket|lots|take-profit|stop-loss|account)\b/i.test(code), 'no orders, tickets or account in the tab');
+ok(code.includes('K.ghostRead(') && code.includes('Real lines against ghosts'), 'the real-against-ghost comparison is always in the side panel');
+// the replay clock: every reader of a line passes the clock, and a blind day hides its date
+ok(code.includes('K.visibleLine(l, cfg, hidden, Td)') && code.includes('K.touchedBy(l, Td)') && code.includes('K.outcomeAt(l, d, Td)') && code.includes('K.levelRows(d, cfg, { T,'), 'drawing and the levels panel read lines as known at the clock');
+ok(code.includes("if (!d.oi || !landed) continue;") && code.includes('T >= sel.act'), 'nothing of the book is drawn before the capture has landed');
+ok(code.includes('Hidden during a blind day') && code.includes("blind ? 'Blind day'") && code.includes('K.tickLabel(t, type, blind)'), 'a blind day shows no date: strip, panel, axis');
+ok(code.includes('{ hidden, T: clockT() }'), 'the day strip shows nothing of a day the clock has not finished');
+// theme
+ok(!/#[0-9a-fA-F]{3,8}\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'the stylesheet uses theme tokens only');
+ok(code.includes("'themechange'") && !/var\(--\$\{/.test(code), 'canvas colours are read from the theme and repainted on a theme change');
+console.log(`oiReplayView: ${n} checks OK`);

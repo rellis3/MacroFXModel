@@ -55,6 +55,10 @@ assert.ok((await quiet(() => replayOiDay(fx.cap, { sym: fx.sym, sigmaPct, dteMin
 assert.ok(r.lines.filter(l => l.src === 'walls').every(l => l.wholeBook));
 // 2026-12-07 additions: the flips the planner reads, futures terms, the header settles, yesterday's positioning
 assert.ok(r.flips?.main && 'gammaFlip' in r.flips.main && 'gexFlip' in r.flips.main, 'main-book flips shipped');
+// 2026-12-20: the book by strike (the terminal's OI Replay tab draws it): inside the window, spot terms, same strikes as yesterday's positioning
+assert.ok(r.strikes.length >= 5 && r.strikes.every(s => Math.abs(s.price - r.spot) <= 3.5 * r.dayMove * 1.0001 && s.callOI >= 0 && s.putOI >= 0 && Number.isFinite(s.netGex)), 'strikes inside the window');
+assert.ok(r.positioning.every(q => r.strikes.some(s => Math.abs(s.price - q.price) < 1e-7)), 'positioning strikes are book strikes');
+assert.ok(rn.strikes.reduce((a, s) => a + s.callOI + s.putOI, 0) < r.strikes.reduce((a, s) => a + s.callOI + s.putOI, 0), 'a one-expiry range holds less OI than the whole book');
 assert.ok(r.lines.every(l => Number.isFinite(l.fut)), 'every line has its futures-terms price');
 assert.ok(Math.abs(r.futures.spotFut - (r.spot + r.futures.basis)) < 1e-6 && r.futures.slope === 1, 'EUR/USD: futures = spot + basis');
 const wf = r.lines.find(l => l.src === 'walls' && l.type === 'call_wall'); if (wf) assert.ok(Math.abs(wf.fut - (wf.price + r.futures.basis)) < 1e-6);
