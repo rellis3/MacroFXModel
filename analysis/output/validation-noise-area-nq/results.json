@@ -1,0 +1,360 @@
+{
+ "study": "validation-noise-area-nq",
+ "seed": 20261220,
+ "system": "noise-area-momentum V3 NQ (band + VWAP, vol-targeted)",
+ "window": [
+  "2015-12-28",
+  "2026-08-21"
+ ],
+ "n_days": 2675,
+ "mechanics": {
+  "sharpe_recomputed": 1.1535407286025212,
+  "sharpe_banked": 1.1534572823266762,
+  "note": "cache NQ_days_v3.npz rebuilt 2026-11-23 after the banked results (2026-11-18); same trade count, mean within 0.001 bp"
+ },
+ "checks": {
+  "1_multiple_testing": {
+   "primary": {
+    "T": 2675,
+    "sr_period": 0.07266623559682199,
+    "sr_ann": 1.1535407286025212,
+    "skew": 2.6928290126944363,
+    "kurt": 24.686322183531967,
+    "n_trials": 91,
+    "sr0_period": 0.04829251027257874,
+    "sr0_ann": 0.7666198342096525,
+    "dsr": 0.9160240401971853
+   },
+   "own_variants_only": {
+    "T": 2675,
+    "sr_period": 0.07266623559682199,
+    "sr_ann": 1.1535407286025212,
+    "skew": 2.6928290126944363,
+    "kurt": 24.686322183531967,
+    "n_trials": 7,
+    "sr0_period": 0.02681792264173896,
+    "sr0_ann": 0.4257213239364578,
+    "dsr": 0.9952515112060765
+   },
+   "pass": false
+  },
+  "2_out_of_time": {
+   "years": {
+    "2015": {
+     "n": 4,
+     "net": 0.011912238877501386,
+     "sharpe": 10.179854886059658
+    },
+    "2016": {
+     "n": 249,
+     "net": -0.17673248948143938,
+     "sharpe": -1.1769543825482518
+    },
+    "2017": {
+     "n": 251,
+     "net": 0.09563064506833005,
+     "sharpe": 0.5729561409367577
+    },
+    "2018": {
+     "n": 251,
+     "net": 0.5216967592877383,
+     "sharpe": 3.0044238140871986
+    },
+    "2019": {
+     "n": 252,
+     "net": 0.029113911153849606,
+     "sharpe": 0.24244193653076124
+    },
+    "2020": {
+     "n": 253,
+     "net": 0.2205674459873826,
+     "sharpe": 1.4795794224443162
+    },
+    "2021": {
+     "n": 252,
+     "net": 0.15908966191057697,
+     "sharpe": 1.1431299058478697
+    },
+    "2022": {
+     "n": 251,
+     "net": 0.17605190733987636,
+     "sharpe": 1.417285100048913
+    },
+    "2023": {
+     "n": 250,
+     "net": 0.31994389796819245,
+     "sharpe": 2.7092680172346806
+    },
+    "2024": {
+     "n": 252,
+     "net": 0.3329108255508917,
+     "sharpe": 2.5244765327301453
+    },
+    "2025": {
+     "n": 250,
+     "net": 0.04326784512966238,
+     "sharpe": 0.2379298266202731
+    },
+    "2026": {
+     "n": 160,
+     "net": 0.05962497064929428,
+     "sharpe": 0.7574909551486708
+    }
+   },
+   "full_years": 11,
+   "positive_years": 10,
+   "frac_positive": 0.9090909090909091,
+   "sharpe_h1": 0.9783002551352326,
+   "sharpe_h2": 1.351025504487116,
+   "total_net": 1.7930776194418567,
+   "best_year": 2018,
+   "best_year_share": 0.29095046061091895,
+   "pass": true
+  },
+  "3_regime_side": {
+   "vol_terciles": [
+    {
+     "tercile": 0,
+     "n": 892,
+     "mean_bp": 7.086277905102871,
+     "sharpe": 0.9697506398993723
+    },
+    {
+     "tercile": 1,
+     "n": 891,
+     "mean_bp": 6.322959172766039,
+     "sharpe": 1.2236673285753863
+    },
+    {
+     "tercile": 2,
+     "n": 892,
+     "mean_bp": 6.699618475484602,
+     "sharpe": 1.4527084279129545
+    }
+   ],
+   "long_mean_bp": 8.566475797468353,
+   "short_mean_bp": 7.09720686131387,
+   "n_long": 1185,
+   "n_short": 1096,
+   "pass": true
+  },
+  "4_costs": {
+   "cost_rt_pts": 0.725,
+   "mean_bp_1x": 6.70309390445554,
+   "mean_bp_2x": 5.2518416082911425,
+   "mean_ci_bp_2x": [
+    2.060552938456718,
+    8.618700749418569
+   ],
+   "sharpe_2x": 0.9011552969020155,
+   "pass": true
+  },
+  "5_sample": {
+   "n_days": 2675,
+   "traded_days": 1575,
+   "n_trades": 2281,
+   "mean_bp": 6.70309390445554,
+   "mean_ci_bp": [
+    3.6366409360048553,
+    9.92130722604202
+   ],
+   "pass": true
+  },
+  "6_benchmark": {
+   "permutation_null_pct": 100.0,
+   "source": "noise-area-momentum results.json (banked)",
+   "prop_twin": "prop-all-systems: FTMO EV +11.1% vs twin +1.3%; Goat +1.9% vs twin -0.2% (register row, banked)",
+   "pass": true
+  },
+  "7_trade_sequence": {
+   "ljung_box": {
+    "acf": [
+     -0.055655310889261914,
+     -0.029739611651300818,
+     -0.01673471516707279,
+     -0.02180183004803601,
+     0.006117064934861217
+    ],
+    "lb_p": [
+     0.007818161381045154,
+     0.010594496515459016,
+     0.020967752018630038,
+     0.028679228656954107,
+     0.05331510749239072
+    ]
+   },
+   "runs": {
+    "n_win": 904,
+    "n_loss": 1377,
+    "runs": 1117,
+    "expected": 1092.458132398071,
+    "z": 1.0741550979130685,
+    "p": 0.282753173403261
+   },
+   "longest_losing_streak": 12,
+   "streak_null_q5_50_95": [
+    11.0,
+    14.0,
+    19.0
+   ],
+   "streak_pct": 11.4,
+   "drawdown": {
+    "max_dd": 0.3033133108847894,
+    "longest_dd_days": 490,
+    "iid": {
+     "dd_q5_50_95": [
+      0.13646763475057352,
+      0.1889613734436002,
+      0.27877972514248045
+     ],
+     "dur_q5_50_95": [
+      231.0,
+      400.5,
+      762.0999999999999
+     ],
+     "dd_pct": 97.8,
+     "dur_pct": 69.65
+    },
+    "block": {
+     "mean_block": 20,
+     "dd_q5_50_95": [
+      0.1225290618245664,
+      0.18159122805335098,
+      0.2959132274898179
+     ],
+     "dur_q5_50_95": [
+      178.0,
+      371.5,
+      834.0999999999999
+     ],
+     "dd_pct": 96.1,
+     "dur_pct": 72.05
+    },
+    "flag": "CLUSTERED"
+   },
+   "after_drawdown": {
+    "horizon": 20,
+    "threshold_dd": 0.02881409176797184,
+    "n_entries_in_dd": 1017,
+    "mean_next_in_dd": 0.0006226635539331378,
+    "mean_next_other": 0.0009047017793810293,
+    "diff": -0.00028203822544789145,
+    "null_pct": 13.950000000000001,
+    "null_q5_50_95": [
+     -0.0005069816468840465,
+     9.400444324499845e-05,
+     0.0006255064524504521
+    ]
+   },
+   "pass": null
+  },
+  "8_style_mirror": {
+   "family": "breakout / momentum",
+   "mirror_mean_bp": -9.605598496784326,
+   "mirror_ci_bp": [
+    -12.80253175483102,
+    -6.535597227628861
+   ],
+   "system_ci_bp": [
+    3.6366409360048553,
+    9.92130722604202
+   ],
+   "pass": true
+  },
+  "9_exit_families": {
+   "net_sharpe": {
+    "V1": 1.0344947226879166,
+    "V3": 1.1535407286025212,
+    "V4": 1.1912842734127087,
+    "V5": 1.1727510715785758
+   },
+   "labels": {
+    "V1": "opposite band, 1x",
+    "V3": "band + VWAP, vol-targeted",
+    "V4": "VWAP only, vol-targeted",
+    "V5": "band only, 1x"
+   },
+   "pass": true
+  },
+  "10_neighbourhood": {
+   "net_sharpe": {
+    "lb10_vm0.75": 1.0337501054967395,
+    "lb10_vm1.0": 1.0671641881008438,
+    "lb10_vm1.25": 0.9499436323456891,
+    "lb14_vm0.75": 0.99723228360253,
+    "lb14_vm1.0": 1.1535407286025212,
+    "lb14_vm1.25": 1.022041458203172,
+    "lb18_vm0.75": 1.0632056095713178,
+    "lb18_vm1.0": 1.1192135601964115,
+    "lb18_vm1.25": 1.1951414665020488
+   },
+   "centre": 1.1535407286025212,
+   "positive_neighbours": 8,
+   "median_neighbour": 1.0484778575340288,
+   "median_over_centre": 0.9089214030650025,
+   "pass": true
+  },
+  "11_trials_counted": {
+   "n_trials": 91,
+   "sources": "noise-area 7 variants x 5 instruments (35) + prop screen 57, minus 1 overlap",
+   "pass": true
+  }
+ },
+ "overall_pass": false,
+ "failed": [
+  "1_multiple_testing"
+ ],
+ "id": "validation-noise-area-nq",
+ "verdict": "context",
+ "B": 2000,
+ "ranAt": "2026-12-20T00:11:55.677209+00:00",
+ "prereg": "forge/VALIDATION_NOISE_AREA_NQ_PREREG.md",
+ "preregCommit": "002c0a2c7",
+ "branch": "main",
+ "cells": [
+  {
+   "name": "1_multiple_testing",
+   "verdict": "fail"
+  },
+  {
+   "name": "2_out_of_time",
+   "verdict": "pass"
+  },
+  {
+   "name": "3_regime_side",
+   "verdict": "pass"
+  },
+  {
+   "name": "4_costs",
+   "verdict": "pass"
+  },
+  {
+   "name": "5_sample",
+   "verdict": "pass"
+  },
+  {
+   "name": "6_benchmark",
+   "verdict": "pass"
+  },
+  {
+   "name": "7_trade_sequence",
+   "verdict": "descriptive"
+  },
+  {
+   "name": "8_style_mirror",
+   "verdict": "pass"
+  },
+  {
+   "name": "9_exit_families",
+   "verdict": "pass"
+  },
+  {
+   "name": "10_neighbourhood",
+   "verdict": "pass"
+  },
+  {
+   "name": "11_trials_counted",
+   "verdict": "pass"
+  }
+ ]
+}

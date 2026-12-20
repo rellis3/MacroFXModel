@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -70,6 +70,65 @@
   }
  ],
  "cards": [
+  {
+   "id": "validation-noise-area-nq",
+   "programme": "Validation checklist",
+   "column": "done",
+   "verdict": "context",
+   "title": "Validation checklist, first run: is noise-area NQ (the only prop-screen pass) sound?",
+   "theory": "Owner 19-20 Dec: one checklist every backtest passes before we trust it, plus C.OG's point (18 Dec) that drawdowns cluster and exits from drawdown expand.",
+   "why": "Positive results were getting the least checking. Nothing counted the whole search before calling a winner, and our drawdown models assume trades are independent.",
+   "objective": "11 checks with pass marks fixed before the run: deflated Sharpe over 91 trials, years, vol regime and side, 2x cost, CI, benchmark, trade-sequence clustering, mirror, exit families, parameter neighbourhood, trials counted.",
+   "steps": [
+    {
+     "t": "Checklist skill + generic checks script",
+     "done": true
+    },
+    {
+     "t": "Prereg with pass marks committed before the run",
+     "done": true
+    },
+    {
+     "t": "Run on noise-area NQ V3",
+     "done": true
+    },
+    {
+     "t": "Banked as context",
+     "done": true
+    },
+    {
+     "t": "Run the checklist on the next positive result",
+     "done": false
+    }
+   ],
+   "outcome": "Fails one check: multiple testing. Deflated Sharpe probability 0.916 at 91 trials (bar 0.95); 0.995 at its own 7 variants. Passes the other nine: 10 of 11 years positive, both vol and side splits positive, 2x cost still +5.3 bp a day [+2.1, +8.6], 8 of 8 parameter neighbours positive, all 4 exit families positive. Drawdown 30.3% is deeper than 97.8% of shuffles (clustered at the year scale, not trade to trade). No expansion after drawdown: next 20 trades 2.8 bp a trade weaker, not stronger (not significant). In sample to Aug 2026.",
+   "decision": "Noise-area NQ stays a screen pass, not a validated system. Size it from the real path, not an iid Monte Carlo. The NAS100 out-of-time confirmation keeps its full bar.",
+   "next": "Owner go on the NAS100 CFD / out-of-time confirmation prereg. Thin style families to look at: regime as a live switch (~5 tests), carry (~8), price breakout (~10), classic pairs (0).",
+   "from": [
+    [
+     "Prop all systems",
+     "prop-all-systems"
+    ]
+   ],
+   "links": [
+    [
+     "Results",
+     "analysis/output/validation-noise-area-nq/RESULTS.md"
+    ],
+    [
+     "Checklist",
+     ".claude/skills/validation-checklist/SKILL.md"
+    ],
+    [
+     "Prereg",
+     "forge/VALIDATION_NOISE_AREA_NQ_PREREG.md"
+    ]
+   ],
+   "log": [
+    "2026-12-20 checklist built; first run on noise-area NQ: 9 of 10 pass, fails the search-wide deflation"
+   ],
+   "updated": "2026-12-20"
+  },
   {
    "id": "vol-line-ride",
    "programme": "Vol term structure",
