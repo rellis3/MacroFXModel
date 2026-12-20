@@ -23,6 +23,20 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'clock-line-trade-cog', domain: 'execution', verdict: 'null', date: '2026-12-20', doc: 'forge/CLOCK_LINE_TRADE_PREREG.md', also: ['analysis/output/clock-line-trade/RESULTS.md'],
+    claim: 'C.OG forecast-terminal example rule pays after costs: at 15:00 London, price beyond the Close+/Close- p50 line (OC50), fade at the market, stop 0.5 x the p50 distance, target 1.5R, flat at 20:55, one trade a day',
+    result: 'Pre-registered. EURUSD, GBPUSD, GOLD, NQ CFD, 5-minute bars with the walk-forward QLIKE lines, 2020-10 to 2026-08-21, table costs on mid bars: pooled net -0.063R [-0.119, -0.005] (n 2,352), gross -0.002R, MDE 0.081R vs the +0.10R bar. All five outcome gates fail: halves -0.067 / -0.059, doubled cost -0.123R, 0 of 4 markets positive (EURUSD -0.043, GBPUSD -0.051, GOLD -0.067, NQ -0.099), below the coin-flip placebo (net -0.038R, p95 -0.001). Win rate 32.9% vs 40% needed and 33.8% for the coin. Mirror (follow) -0.013R [-0.064, +0.040]; shifted lines no different. Planted control seen. Bug audit clean; next-bar fill -0.042R.',
+    use: 'Do not trade the fixed-clock OC50 fade: gross is zero and the cost is the loss, as with the touch trades. C.OG terminal examples stay "thesis before costs". Four markets only; the other 36 were not run (no bars in the repo).',
+    instruments: ['EURUSD', 'GBPUSD', 'GOLD', 'NQ'],
+  },
+  {
+    id: 'clock-line-trade-pick', domain: 'execution', verdict: 'underpowered', date: '2026-12-20', doc: 'forge/CLOCK_LINE_TRADE_PREREG.md', also: ['analysis/output/clock-line-trade/RESULTS.md'],
+    claim: 'A fixed-clock line trade tuned per market (clock 08:00-18:00 London x p50/p75 line x fade/follow, C.OG exits) on 2020-10 to 2022-12 pays after costs on 2023-01 to 2026-08',
+    result: 'Pre-registered, picks frozen, confirm scored once. Picks: EURUSD and GBPUSD 15:00 p75 follow, GOLD 11:00 p50 follow, NQ 16:00 p75 follow (discovery net +0.11 to +0.24R). Pooled confirm net -0.081R [-0.168, +0.003] (n 716), gross -0.019R, MDE 0.120R vs the +0.10R bar, so UNDERPOWERED by the registered rule; every outcome gate fails (halves -0.066 / -0.096, doubled cost -0.144R, 1 of 4 markets positive: NQ +0.087 [-0.094, +0.275]; GBPUSD -0.254). Inside the selection-aware placebo (mean -0.055, p95 +0.019). Clock map: 0 of 324 cells pass BH q = 0.10; discovery-to-confirm correlation +0.18. Exploratory candidate only: NQ above Close+ p75 at 16:00-18:00 keeps rising to 20:55 (t 3.0 to 3.9, long side only).',
+    use: 'Do not publish per-market clock rules from this: tuning on 2020-22 did not carry to 2023-26. The NQ afternoon long-side drift needs its own prereg with a long-from-the-same-clock benchmark. Testable with the other 36 markets from the slim store.',
+    instruments: ['EURUSD', 'GBPUSD', 'GOLD', 'NQ'],
+  },
+  {
     id: 'noise-area-nq-oot', domain: 'execution', verdict: 'null', date: '2026-12-20', doc: 'forge/NOISE_AREA_NQ_OOT_PREREG.md', also: ['analysis/output/noise-area-nq-oot/RESULTS.md'],
     instruments: ['NQ'],
     claim: 'Noise-area momentum V3 on Nasdaq (the only prop-screen pass of 57 systems; deflated 0.92 at 91 trials) holds on 11 years it never saw: NAS100 CFD 2005-2015 (OANDA M1), rule unchanged, at the banked 0.725-point cost.',
@@ -7024,6 +7038,8 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'clock-line-trade-cog': { n: '2,352 trades on 1,528 dates (one a market a day, date-clustered)', note: 'MDE 0.081R vs bar 0.10R' },
+  'clock-line-trade-pick': { n: '716 confirm trades on 943 dates', note: 'MDE 0.120R vs bar 0.10R: underpowered by design once thin cells were picked' },
   'validation-noise-area-nq': { n: '2,675 NQ sessions, ~560 ISO weeks (week-cluster bootstrap); 2,281 trades for sequence checks', note: 'audit: gate is the 11-check conjunction; DSR bar 0.95 at N 91' },
   'vts-touch-calibration': { n: '~1,520 London sessions a market x 40 markets (median 20,826 rows an inside cell, 8,538 a return cell); the session is the independent unit and the date-block bootstrap treats it as such', note: 'UNDERPOWERED BY THE STATISTIC, not the sample: median MDE 2.03 pp (return which-way) and 0.99 pp (inside) vs a 0.5 pp bar, 0 of 40 markets powered in either; reaching the bar needs 16.1x the sessions on return which-way = 97 years a market. Only inside big move is powered (MDE 0.35 pp, 35 of 40) and it is null with the layer worsening the gap. The registered MDE source (null_from_P, outcome-only resampling) understated the study\u2019s own session-block SE by 4.00x and would have put every which-way cell inside the bar at 0.497 pp \u2014 superseded by amendment A3' },
   'ema-9-20-cross-3m': { n: '94 sessions (1,978 crosses a cell, date-clustered across 4 indices)', note: 'MDE 2.42 bp (E1) / 1.63 bp (E2) as registered, 2.59 / 1.64 on the realised bootstrap SE, vs a bar of 0; CI tops +0.69 and +0.48 exclude every effect at or above them' },

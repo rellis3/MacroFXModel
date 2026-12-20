@@ -151,6 +151,12 @@ coin flips are replaced by the true sign of the move from T to 20:55, averaged o
 above the coin-flip placebo's 95th percentile. Applied to the real directions its level would depend on the answer under
 test, so it could fail for a reason that is not a broken pipeline. No outcome had been computed.
 
-## RESULTS
+### A2 — 2026-12-20 — POST-HOC (results seen)
+The bug audit computed a "decide at T, fill at the close of the next bar" figure (data-rules item 4), which the script
+does not print: Q1 pooled net -0.042R against the headline -0.063R. Reported as a sensitivity only; it changes no gate.
 
-(not run)
+## RESULTS — run 2026-12-20
+
+- `clock-line-trade-cog`: **NULL**. Net -0.063R [-0.119, -0.005], n 2,352, gross -0.002R, MDE 0.081R; coin-flip placebo net -0.038R.
+- `clock-line-trade-pick`: **UNDERPOWERED**. Confirm net -0.081R [-0.168, +0.003], n 716, MDE 0.120R against the 0.10R bar.
+- Bug audit clean. Full tables: `analysis/output/clock-line-trade/RESULTS.md`.

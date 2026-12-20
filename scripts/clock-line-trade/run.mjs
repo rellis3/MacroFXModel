@@ -256,7 +256,7 @@ for (const m of MARKETS) for (const T of HOURS) {
   for (const [state, a] of Object.entries(b)) { const mu = mean(a), sd = a.length > 1 ? Math.sqrt(mean(a.map(x => (x - mu) ** 2))) : null; drift.push({ m, T, state, n: a.length, mean: r4(mu), t: sd ? r4(mu / (sd / Math.sqrt(a.length))) : null }); }
 }
 
-const out = { id: 'clock-line-trade', verdict: q1.verdict === q2.verdict ? q1.verdict : 'split', ranAt: new Date().toISOString(), seed: SEED, B,
+const out = { id: 'clock-line-trade', verdict: q1.verdict, verdictNote: 'top-level word is Q1 (clock-line-trade-cog); each cell carries its own', verdicts: { 'clock-line-trade-cog': q1.verdict, 'clock-line-trade-pick': q2.verdict }, ranAt: new Date().toISOString(), seed: SEED, B,
   prereg: 'forge/CLOCK_LINE_TRADE_PREREG.md', branch: 'claude/gracious-franklin-rtg5ib', markets: MARKETS, window: { from: FROM, to: TO, split: SPLIT },
   sessions: Object.fromEntries(MARKETS.map(m => [m, data[m].length])), costPct: Object.fromEntries(MARKETS.map(m => [m, costOf(m)])),
   cells: [q1, q2].map(c => ({ name: c.name, n: c.n, est: c.est, lo: c.lo, hi: c.hi, mde: c.mde, bar: c.bar, p: c.p, verdict: c.verdict })),
