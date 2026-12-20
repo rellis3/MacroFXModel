@@ -846,6 +846,8 @@ analysis/output/pa-bias-model/preds.parquet
 # IBKR futures-options capture logs (laptop only)
 scripts/ibkr-fop-capture/logs/
 scripts/straddle-paper/logs/
+scripts/noise-area-forward/logs/
+analysis/output/noise-area-forward/_m1/
 scripts/fx_expiries/logs/
 
 # scripts/validate/daily_check.mjs output (the daily self-check; CI uploads it as an artifact)

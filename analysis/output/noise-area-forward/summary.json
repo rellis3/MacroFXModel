@@ -1,0 +1,41 @@
+{
+ "study": "noise-area-forward",
+ "prereg": "forge/NOISE_AREA_FORWARD_PREREG.md",
+ "updated": "2026-12-20T22:33:51+00:00",
+ "scored_from": "2026-08-24",
+ "last_day": "2026-12-18",
+ "n_days": 82,
+ "cum_net_pct": 13.67787,
+ "mean_net_bp": 16.680329268292684,
+ "sharpe": 2.9743466790544333,
+ "mean_cost_bp": 0.48209756097560974,
+ "mean_banked_cost_bp": 0.32639024390243904,
+ "median_spread_pts": 0.8,
+ "quote_flag_days": 0,
+ "look1": {
+  "at_days": 252,
+  "days_to_go": 170,
+  "kill_line_bp": -0.49
+ },
+ "look2": {
+  "at_days": 756,
+  "days_to_go": 674
+ },
+ "dropped_weekdays": [
+  "2026-09-07",
+  "2026-11-23",
+  "2026-11-26"
+ ],
+ "dropped_rule": "engine rule: no 09:30 bar, < 200 cash bars, or last bar before 13:10 (exchange holidays and half days)",
+ "virtual_ftmo_1pct": {
+  "passed": 0,
+  "failed": 0,
+  "current": {
+   "phase": 2,
+   "equity_pct": 2.309,
+   "days": 18
+  },
+  "history": []
+ },
+ "note": "descriptive until look 1 (252 days, kill check only) and look 2 (756 days, the judgment)"
+}

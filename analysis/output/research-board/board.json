@@ -5068,6 +5068,36 @@
    "verdict": "CONTEXT (screen)"
   },
   {
+   "id": "noise-area-forward",
+   "programme": "Execution",
+   "column": "forward",
+   "title": "Noise-area momentum NQ forward paper record on the NAS100 CFD at the live spread",
+   "theory": "The out-of-time test came back NULL at that era's costs while the gross signal persisted; only unseen days at today's cost can settle it",
+   "why": "Decide whether noise-area is ever a prop-challenge system, or retire it",
+   "objective": "Frozen V3 scored on every cash session from 2026-08-24 at OANDA's quoted spread; look 1 at 252 days = kill check (mean < -0.49 bp/day), look 2 at 756 days = judgment; virtual FTMO run printed",
+   "steps": [
+    "prereg be6740db5 before any post-lockbox outcome",
+    "recorder + daily task MacroFX noise-area forward 22:15",
+    "first run: 82 days scored (2026-08-24 to 12-18), descriptive only"
+   ],
+   "outcome": "running; descriptive until look 1 (~2027-08)",
+   "next": "look 1 at 252 scored days",
+   "links": [
+    "forge/NOISE_AREA_FORWARD_PREREG.md",
+    "analysis/output/noise-area-forward/summary.json"
+   ],
+   "log": [
+    [
+     "2026-12-20",
+     "Owner \"Yes\"; prereg pushed; recorder built and scheduled; first run scored 82 days"
+    ]
+   ],
+   "verdict": "",
+   "from": [
+    "noise-area-nq-oot"
+   ]
+  },
+  {
    "id": "noise-area-nq-oot",
    "programme": "Execution",
    "column": "done",
