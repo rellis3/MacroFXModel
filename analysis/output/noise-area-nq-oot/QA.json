@@ -1,0 +1,56 @@
+{
+  "id": "noise-area-nq-oot",
+  "at": "2026-12-20T21:44:11.041Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "prereg declares a QA exemption this pass cannot read: the",
+    "bar not found (no pass bar in results.json or the prereg §5/§6; UNDERPOWERED cannot be checked against a bar)",
+    "results ran 21.5h before the prereg was first committed (2026-12-20 vs 2026-12-20T21:29:15Z); a date and a timestamp under a day apart cannot be ordered, so the order check did not fire",
+    "prereg Data row runs to 2026-12-14, after the lockbox cut 2026-08-21; results.json carries no scored end date to check"
+  ],
+  "inputs": {
+    "prereg": "forge/NOISE_AREA_NQ_OOT_PREREG.md",
+    "preregRegistered": "2026-12-20",
+    "preregFirstCommit": {
+      "sha": "0ebc693f",
+      "date": "2026-12-20T21:29:15Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/noise-area-nq-oot/results.json",
+    "resultsMd": "analysis/output/noise-area-nq-oot/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-20",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "NULL",
+    "verdictSource": "results.json verdict",
+    "seed": 20261220,
+    "B": 2000,
+    "blocks": 58,
+    "bar": null,
+    "barSource": null,
+    "gateN": null,
+    "registeredMde": null,
+    "registeredMdeProse": null,
+    "controls": [
+      "control_banked_window"
+    ],
+    "splits": [
+      "by_year"
+    ],
+    "latestScoredDate": {
+      "key": "scored.1",
+      "date": "2015-12-24"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

@@ -5068,6 +5068,38 @@
    "verdict": "CONTEXT (screen)"
   },
   {
+   "id": "noise-area-nq-oot",
+   "programme": "Execution",
+   "column": "done",
+   "title": "Noise-area momentum NQ out of time: does the only prop-screen pass hold on 2005-2015 (NAS100 CFD)?",
+   "theory": "The best of 57 systems at the prop screen (deflated 0.92 at 91 trials) needs untouched years before a challenge is bought on it",
+   "why": "Decide whether any system is a funded-account edge or whether a challenge is only a bet on the firm rules",
+   "objective": "V3 unchanged on OANDA NAS100 M1 2005-01 to 2015-12; gate at the banked 0.725-pt cost: beat permutation null, mean CI > 0, both halves, 2x cost; CFD spread beside; prop re-run with 250-day blocks",
+   "steps": [
+    "prereg 0ebc693f8 before any OOT outcome",
+    "control: builder on 2016-26 reproduces 1.10 vs banked 1.15 (corr 0.98)",
+    "run: NULL",
+    "post-hoc decomposition: gross 0.99, cost 6.6 bp/day"
+   ],
+   "outcome": "NULL: net Sharpe -0.12 [-0.72, +0.47]; gross signal persisted (Sharpe 0.99) but the era cost ate it; prop OOT worse than zero-edge twin",
+   "next": "only with owner go: forward record on the CFD at the live spread",
+   "links": [
+    "forge/NOISE_AREA_NQ_OOT_PREREG.md",
+    "analysis/output/noise-area-nq-oot/RESULTS.md"
+   ],
+   "from": [
+    "prop-all-systems",
+    "validation-noise-area-nq"
+   ],
+   "log": [
+    [
+     "2026-12-20",
+     "Owner \"yes do it\"; prereg pushed; ran; NULL; banked same day"
+    ]
+   ],
+   "verdict": "NULL"
+  },
+  {
    "id": "straddle-paper",
    "programme": "Vol term structure",
    "column": "running",

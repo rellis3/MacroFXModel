@@ -1,0 +1,90 @@
+{
+ "gross_sharpe": 0.9935566320038867,
+ "gross_mean_bp": 5.855509804996378,
+ "cost_mean_bp": 6.562795218879351,
+ "ci_gross_mean_bp": [
+  2.407297291441364,
+  9.230299758685684
+ ],
+ "units_per_day": 1.8381712626995645,
+ "lev_median": 2.0194037255391084,
+ "null_C1_median": -1.5829386633099138,
+ "null_C1_p975": -1.2382895931007725,
+ "null_pct_C1": 100.0,
+ "by_year": {
+  "2005": {
+   "gross_bp": 2.32,
+   "net_bp": -10.88,
+   "cost_bp": 13.2,
+   "net_sharpe": -1.79
+  },
+  "2006": {
+   "gross_bp": 2.97,
+   "net_bp": -6.64,
+   "cost_bp": 9.62,
+   "net_sharpe": -0.98
+  },
+  "2007": {
+   "gross_bp": 12.74,
+   "net_bp": 5.57,
+   "cost_bp": 7.16,
+   "net_sharpe": 0.91
+  },
+  "2008": {
+   "gross_bp": 9.36,
+   "net_bp": 4.43,
+   "cost_bp": 4.94,
+   "net_sharpe": 0.74
+  },
+  "2009": {
+   "gross_bp": -1.04,
+   "net_bp": -8.16,
+   "cost_bp": 7.12,
+   "net_sharpe": -1.33
+  },
+  "2010": {
+   "gross_bp": -1.14,
+   "net_bp": -7.6,
+   "cost_bp": 6.46,
+   "net_sharpe": -1.36
+  },
+  "2011": {
+   "gross_bp": 8.58,
+   "net_bp": 3.45,
+   "cost_bp": 5.13,
+   "net_sharpe": 0.58
+  },
+  "2012": {
+   "gross_bp": 11.16,
+   "net_bp": 5.59,
+   "cost_bp": 5.56,
+   "net_sharpe": 0.98
+  },
+  "2013": {
+   "gross_bp": 2.36,
+   "net_bp": -3.21,
+   "cost_bp": 5.57,
+   "net_sharpe": -0.54
+  },
+  "2014": {
+   "gross_bp": 6.9,
+   "net_bp": 2.42,
+   "cost_bp": 4.48,
+   "net_sharpe": 0.42
+  },
+  "2015": {
+   "gross_bp": 10.34,
+   "net_bp": 7.41,
+   "cost_bp": 2.93,
+   "net_sharpe": 1.33
+  }
+ },
+ "long_gross_pct": 70.19686110616772,
+ "short_gross_pct": 91.18098911953241,
+ "banked": {
+  "gross_sharpe": 1.4422583195675558,
+  "gross_mean_bp": 8.327824627087733,
+  "cost_mean_bp": 1.5766900985648418,
+  "units_per_day": 1.700615174299385
+ }
+}
