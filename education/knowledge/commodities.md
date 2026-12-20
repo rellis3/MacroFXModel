@@ -12,3 +12,12 @@ model's residual (method lesson #30). The Oct–Nov correlations rest on about 9
 Status: PARTLY ON FILE (`which-gold` CONTEXT: rates/dollar/neither shares to Sep 2026, no oil leg; re-run with oil = `gold-drivers` Q1).
 Tags: mechanism, gold, regime.
 Source: [note](../intake/informational/pasted-explainers/2026-11-30-refinancing-wall.md)
+
+### Cushing from space (2026-12-20, MatFinOg, technical)
+Floating-roof tanks cast shadows that show how full they are. EIA publishes only the Cushing total each Wednesday. The
+operators are landlords and don't own the oil. MC, finishing a PhD student's model: out of sample, the satellite reading
+calls the direction of the weekly EIA Cushing change 72% of the time, against 58% for "repeat last week". His per-operator
+equity strategy (in-sample 2017–23, one run on 2024–26) has no public truth to check it against. Status: UNTESTED
+here. The EIA-surprise → WTI/USDCAD range question waits on whether our calendar carries the EIA consensus. Tags:
+oil, EIA, alt data.
+Source: [note](../intake/technical/matfinog/2026-12-20-cushing-satellite-midstream.md)

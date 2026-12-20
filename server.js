@@ -9692,7 +9692,7 @@ async function _deskAskRun(q0, who0, opts = {}) {
       library: async ({ query } = {}) => {
         if (!libDocs) {
           libDocs = {};
-          const files = ['education/intake/INDEX.md', 'education/RESEARCH_METHOD_LESSONS.md', 'education/knowledge/BUILD_IDEAS.md', 'education/intake/technical/quant-guild/PLAYBOOK.md', 'MD files/CROWN_WATCH.md', 'education/podcast_transcripts/PODCAST_INSIGHTS.md', 'education/cog-snippets.md'];
+          const files = ['education/intake/INDEX.md', 'education/RESEARCH_METHOD_LESSONS.md', 'education/knowledge/BUILD_IDEAS.md', 'education/intake/technical/quant-guild/PLAYBOOK.md', 'education/intake/technical/matfinog/PLAYBOOK.md', 'MD files/CROWN_WATCH.md', 'education/podcast_transcripts/PODCAST_INSIGHTS.md', 'education/cog-snippets.md'];
           for (const f of files) libDocs[f] = await fs.promises.readFile(path.join(__dirname, f), 'utf8').catch(() => '');
         }
         return A.searchLines(libDocs, query, 12);
