@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { GROUP_IDS, DEFAULT_GROUP, PANELS, ALL_PANELS, shows, groupOf, isIndex, pickGroup, marketsFor, pickMarket, rowsFor, skewFor, pillsHtml } from './optionsGroups.js';
 import { SURFACE_IDS } from './tabRegistry.js';
+import { ALL_CARDS } from './optionsSections.js';
 import { SKEW_TO_ID, idOf } from './optionsView.js';
 
 test('the tab opens on FX; every Options panel is registered and shown in at least one sub-section', () => {
@@ -12,13 +13,11 @@ test('the tab opens on FX; every Options panel is registered and shown in at lea
   assert.deepEqual(GROUP_IDS, ['fx', 'index']);
   const reg = SURFACE_IDS.filter(id => id.startsWith('panel.opt.'));
   assert.deepEqual([...ALL_PANELS].sort(), [...reg].sort(), 'no Options panel is left out of both sub-sections');
-  assert.equal(PANELS.fx[0], 'panel.opt.gammalive', 'the live gamma chart is on top (owner 2026-12-17)');
-  assert.equal(PANELS.index[0], 'panel.opt.gammalive');
-  // the six-question read (2026-12-18) sits under the chart, not above it: the top spot is the owner's 2026-12-17 decision
-  // and has not been revisited. If it is, move it in PANELS and in renderOptions' markup together.
-  assert.equal(PANELS.fx[1], 'panel.opt.read', 'then the read');
-  assert.equal(PANELS.index[1], 'panel.opt.read');
-  assert.equal(PANELS.fx[2], 'panel.opt.skew', 'then the risk reversals');
+  // ORDER is owned by js/terminal/optionsSections.js, not by this file: PANELS answers membership only.
+  // Its own test asserts the gamma chart is first in the read section (owner 2026-12-17).
+  assert.deepEqual([...PANELS.fx].sort(), [...new Set(PANELS.fx)].sort(), 'no panel listed twice under fx');
+  assert.deepEqual([...PANELS.index].sort(), [...new Set(PANELS.index)].sort(), 'no panel listed twice under index');
+  assert.ok(PANELS.fx.every(id => PANELS.index.includes(id)), 'the index class shows everything FX does, plus its own');
   for (const id of ['panel.opt.vix', 'panel.opt.smile']) { assert.ok(!shows('fx', id), `${id} is index content`); assert.ok(shows('index', id)); }
   assert.ok(shows('index', 'panel.opt.skew') && shows('fx', 'panel.opt.skew'), 'the skew board is in both, its rows cut to the sub-section');
 });
@@ -59,10 +58,16 @@ test('pills: a tablist, the open one selected', () => {
   assert.match(h, /Equity index options/);
 });
 
-test('the page draws the panels in the FX-first order and wires the sub-sections', () => {
+test('the markup order follows SECTIONS, and both axes are wired', () => {
   const src = fs.readFileSync(new URL('./terminalTabs.js', import.meta.url), 'utf8');
   const at = id => src.indexOf(`<div class="sfc" data-surface="${id}">`);
-  const order = ['panel.opt.gammalive', 'panel.opt.skew', 'panel.opt.lines', 'panel.opt.terrain', 'panel.opt.smile', 'panel.opt.path', 'panel.opt.putcall', 'panel.opt.dealers', 'panel.opt.vix'];
-  for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) > 0 && at(order[i - 1]) < at(order[i]), `${order[i - 1]} before ${order[i]}`);
-  assert.ok(src.includes('OG.pillsHtml(OG.DEFAULT_GROUP)') && src.includes('OG.shows(g, id)'));
+  // ORDER IS OWNED BY js/terminal/optionsSections.js. This guard checks the markup against that file rather than
+  // against a copy of it here, so there is nothing to keep in step by hand when a section gains a card.
+  const order = ALL_CARDS;
+  for (const id of order) assert.ok(at(id) > 0, `${id} is in a section but has no markup`);
+  for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) < at(order[i]), `${order[i - 1]} must be drawn before ${order[i]}`);
+  // both filters are applied: the section decides what is open, the market class what the open section may show
+  assert.ok(src.includes('OG.pillsHtml(OG.DEFAULT_GROUP)'), 'the market-class pills are rendered');
+  assert.ok(src.includes('OSE.navHtml('), 'the section nav is rendered');
+  assert.match(src, /OSE\.shows\(T\.optSection, id, x => OG\.shows\(g, x\)\)/, 'a panel needs BOTH axes to be drawn');
 });

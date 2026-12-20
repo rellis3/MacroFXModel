@@ -409,3 +409,60 @@ html[data-market="closed"] [data-mktboard],html[data-market="closed"] #tt-chain 
 #opt-mkt-bar .omb-spot i{font-style:normal;font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tx3)}
 #opt-mkt-bar .omb-r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (max-width:700px){#opt-mkt-bar .omb-r{margin-left:0}#opt-mkt-bar .omb-spot{border-right:0}}
+
+/* ── The Options tab's section nav (js/terminal/optionsSections.js) and book panels (js/terminal/optionsBook.js),
+      ported from OI Lab v2 cards 03, 04, 05, 05b and A. Page tokens only. ── */
+.opt-sections{margin:10px 0 4px}
+.opt-secnote{font-size:12px;color:var(--tx3);margin:0 0 14px;line-height:1.5;max-width:94ch}
+.ob-t{width:100%;border-collapse:collapse;font:12.5px var(--mono)}
+.ob-t th{text-align:left;font:600 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);padding:5px 8px;border-bottom:1px solid var(--line)}
+.ob-t td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.ob-t tr:last-child td{border-bottom:0}
+.ob-t tr.ob-spot td{background:rgba(var(--goldrgb),.07);color:var(--gold)}
+.ob-bar{display:flex;gap:3px;height:52px}
+.ob-seg{border-radius:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:34px;
+  font:12px var(--mono);background:var(--bg3);color:var(--tx3);border:1px solid var(--line)}
+.ob-seg b{font-weight:600;color:var(--tx2)}
+.ob-seg span{font-size:10.5px;opacity:.9}
+.ob-seg.on{background:rgba(var(--goldrgb),.18);border-color:rgba(var(--goldrgb),.5);color:var(--gold)}
+.ob-seg.on b{color:var(--gold)}
+.ob-svg{display:block;width:100%;height:auto;font-family:var(--mono)}
+.ob-key{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:var(--tx3)}
+.ob-key i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.ob-note{font-size:11.5px;line-height:1.5;margin:10px 0 0}
+
+/* ── S/R zones (js/terminal/optionsLevels.js) and the export panel (js/terminal/optionsExport.js). ── */
+.ol-ctx{font-size:11.5px;margin:0 0 10px;line-height:1.5}
+.ol-wrap{overflow-x:auto}
+.ol-t{min-width:720px}
+.ol-t td{white-space:nowrap}
+.ol-t td:nth-child(5),.ol-t td:nth-child(6){white-space:normal}
+.ol-s{color:var(--up);font-weight:600}
+.ol-r{color:var(--dn);font-weight:600}
+.ol-cand{color:var(--gold);font-weight:600}
+.ol-t tr.ol-spot td{background:rgba(var(--goldrgb),.07);color:var(--gold);text-align:center;border-top:1px dashed var(--line2)}
+.oe-top{margin:0 0 12px}
+.oe-opts{margin:0 0 12px}
+.oe-list{display:flex;flex-direction:column;gap:2px}
+.oe-row{display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.oe-row:first-child{border-top:0}
+.oe-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.oe-main b{font-size:13.5px}
+.oe-what{font-size:12px;color:var(--tx2);line-height:1.45}
+.oe-meta{font:11px var(--mono);color:var(--tx3)}
+.oe-meta code{color:var(--pur2)}
+.oe-btn{flex:none;min-width:116px;text-align:center}
+.oe-out{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.oe-outhead{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.oe-ta{width:100%;height:220px;background:var(--bg);color:var(--tx);border:1px solid var(--line2);border-radius:8px;padding:10px;font:12px/1.5 var(--mono);resize:vertical}
+.od-pick{margin:0 0 12px}
+.od-legend{margin-top:10px;display:flex;flex-direction:column;gap:3px}
+.od-l{margin:0;font-size:11.5px;color:var(--tx3);line-height:1.5}
+.od-l b{color:var(--tx2)}
+.od-tiles{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin:0 0 12px}
+.od-tile{background:var(--bg3);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.od-tile .s{font:600 9.5px var(--mono);letter-spacing:.1em;color:var(--tx3)}
+.od-tile .v{font:700 15px var(--mono);margin-top:2px}
+.od-shift{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.od-shift .lbl{display:block;margin-bottom:8px}
+.od-ztab{max-width:420px;margin-top:10px}
