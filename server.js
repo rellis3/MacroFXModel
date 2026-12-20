@@ -9586,6 +9586,7 @@ const _askCoreStores = () => ({
   'surprise-z': _coreSzStore, 'cot': _coreCotStore, 'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'oi': _coreOiStore,
   'vol-forecast': _coreVfStore, 'swing-bias': _coreSwingStore, 'swing-book': _coreSwingBookStore, 'macro-regime': _coreMacroRegimeStore,
   'catalysts': _coreCatalystsStore, 'day-bias': () => _coreDayBiasStore(), 'macro-outlook': _coreMacroOutlookStore, 'day-card': () => _coreDayCardStore(),
+  'country-regime': () => _coreCountryRegimeStore(), 'asset-bias': () => _coreAssetBiasStore(),
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore,
   'event-calendar': _coreEventCalendarStore, 'session-refs': _coreSessionRefsStore,
 });
@@ -23582,6 +23583,46 @@ async function _macroOutlookMidnightTick() {
   } finally { _moBusy = false; }
 }
 svcInterval('macroOutlookMidnight', () => _macroOutlookMidnightTick().catch(e => console.error('[macro-outlook]', e.message)), 5 * 60_000);
+// ── dataset: country regime (js/core/countryRegime.js, L3, SHADOW; owner 2026-12-19: "the macro layer explains US ... we need similar for German, UK,
+// Canadian, Japan, Swiss, euro"). The growth x inflation state of all eight economies from the fundamental-core pillars, the priced path beside it
+// (cb-pricing) and the series quadrant where /api/regime holds one. Context only, no vote. Cached 10 minutes.
+let _coreCrSc = { at: 0, body: null };
+async function _coreCountryRegimeStore() {
+  if (_coreCrSc.body && Date.now() - _coreCrSc.at < 10 * 60_000) return _coreCrSc.body;
+  const CR = await import('./js/core/countryRegime.js'), safe = p => p.catch(e => { console.warn('[country-regime] input:', e.message); return null; });
+  const [fundamental, cbPricing] = await Promise.all([safe(_coreFundStore()), safe(_coreCbpStore())]);
+  const body = CR.coreStore({ fundamental, cbPricing, series: _macroRegime.currencies ?? null }, Date.now());
+  _coreCrSc = { at: Date.now(), body };
+  return body;
+}
+app.get('/api/core/country-regime', _coreStoreRoute(_coreCountryRegimeStore));
+// ── dataset: asset bias (js/core/assetBias.js, L4, SHADOW; owner 2026-12-19: "build the best one from the parts of the others but every asset needs
+// a bias"). One bias per market: the swing book's score (unchanged) read against fixed bands, its votes grouped into layers, the economies the market
+// reads (country-regime), the price state from the swing book's own daily bars, and what changed against the stored midnight snapshots. No new
+// weights, no new pulls. Each stored snapshot is read once (write-once records) and kept as { date, assets: { ASSET: { score } } }. Cached 10 minutes.
+const _abSnapScores = new Map();
+async function _abHistory(today) {
+  const idx = await _sbJson(_SB_INDEX, []), dates = [...new Set(idx.map(r => r.date).filter(d => d && d < today))].sort().slice(-60), out = [];
+  for (const d of dates) {
+    if (!_abSnapScores.has(d)) { const rec = await _sbJson(_SB_KEY(d), null), as = rec?.data?.assets;
+      if (as) _abSnapScores.set(d, { date: d, assets: Object.fromEntries(Object.entries(as).map(([k, v]) => [k, { score: v?.lastDate == null ? null : v?.score ?? null }])) }); }
+    if (_abSnapScores.has(d)) out.push(_abSnapScores.get(d));
+  }
+  for (const k of _abSnapScores.keys()) if (!dates.includes(k)) _abSnapScores.delete(k);
+  return out;
+}
+let _coreAbSc = { at: 0, key: '', body: null };
+async function _coreAssetBiasStore() {
+  const today = _dpLondonDate(Date.now());
+  if (_coreAbSc.body && _coreAbSc.key === today && Date.now() - _coreAbSc.at < 10 * 60_000) return _coreAbSc.body;
+  const AB = await import('./js/core/assetBias.js'), safe = (k, p) => p.catch(e => { console.warn(`[asset-bias] ${k}:`, e.message); return null; });
+  const [swingBook, swingBias, countryRegime, h, history] = await Promise.all([_coreSwingBookStore(), safe('swing-bias', _coreSwingStore()),
+    safe('country-regime', _coreCountryRegimeStore()), safe('bars', _sbHistory()), safe('snapshots', _abHistory(today))]);
+  const body = AB.coreStore({ swingBook, swingBias, countryRegime, bars: h?.bars ?? {}, history: history ?? [] }, { now: Date.now(), today });
+  _coreAbSc = { at: Date.now(), key: today, body };
+  return body;
+}
+app.get('/api/core/asset-bias', _coreStoreRoute(_coreAssetBiasStore));
 // ── dataset: the day card (js/core/dayCard.js, L4, SHADOW; owner 2026-12-08: "an output like Max's Telegram ... the fund-bias weighting").
 // Pure over the macro outlook: tonight's stored midnight snapshot when it exists (so the card carries the stamped 00:00 entry), else the live read.
 // No KV of its own: every past card rebuilds exactly from macro_outlook_<date>.
