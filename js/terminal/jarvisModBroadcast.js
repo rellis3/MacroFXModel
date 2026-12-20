@@ -3,14 +3,15 @@
 // bumper card each (Markets, The Chain, Rates, Currencies, Volatility, Positioning, The Day Ahead; each plays the first view that exists, a segment with nothing is skipped), and a sign-off card.
 // Broadcast graphics throughout, drawn as DOM inside the HUD root so RECORD AS VIDEO (tab capture) gets them: a lower-third (segment and the line's key number), a ticker crawl of the desk's
 // markets with their move against their usual move, a corner bug, and broadcast subtitles of the spoken line (the HUD's own caption is hidden while it runs).
-// THE PICTURE FOLLOWS THE VOICE (owner, 2026-12-20; spokenSync.js): the helix mark in the corner bug swells with the voice's real loudness, and each market, row or chain node lights
+// THE PICTURE FOLLOWS THE VOICE (owner, 2026-12-20; spokenSync.js): a woven band across the foot of the screen pulses out from the centre with the voice's real loudness (helixLogo.js
+// voiceWeave), the helix mark in the corner bug and on the title card swells with it, and each market, row or chain node lights
 // up as its name is said: its words in the subtitle, its item on the ticker, its row on a wide panel, and a ring on it in the hologram view.
 // The voice LEADS, as in the SHOW: the picture moves on only when the line has been spoken (or skipped). Back / skip / pause / speed / Esc work as in the SHOW, and the SHOW's recorder is reused.
 // Words, lead, segment plan, ticker and subtitles: broadcastCore.js (templates over numbers, no model call). DESCRIPTION ONLY: nothing in it is a forecast, a signal or a trade.
 import { registerJarvisModule, viewsOf } from './jarvisModules.js';
 import { SHOW_HOOKS } from './showCore.js';
 import { glWarm } from './jarvisGL.js';
-import { helixLogo } from './helixLogo.js';
+import { helixLogo, voiceWeave } from './helixLogo.js';
 import { planBroadcast, wantedSceneIds, subtitleChunks, chunkAt, itemSeconds, durText, tickerText, dateWords, partOfDay, todShare } from './broadcastCore.js';
 import { hourProfile } from './dayAheadCore.js';
 import { boardSummary, topMovers } from './jarvisCandles.js';
@@ -55,6 +56,10 @@ const css = R => `
 /* the voice mark: the helix, driven by the voice's loudness (helixLogo level) */
 #${R} .bc-bug .bc-voice{position:static;inset:auto;flex:none;width:150px;height:36px;margin:-11px 0;cursor:default}
 #${R}.jv-compact .bc-bug .bc-voice{width:58px;height:20px;margin:-5px 0}
+/* the voice weave: a braid across the foot of the screen, over the ticker, that pulses out from the centre as he speaks (helixLogo.js voiceWeave) */
+#${R} .bc-weave{position:absolute;inset:auto 0 36px 0;width:100%;height:62px;cursor:default;opacity:0;transition:opacity .8s ease;-webkit-mask-image:linear-gradient(90deg,transparent,black 12%,black 88%,transparent);mask-image:linear-gradient(90deg,transparent,black 12%,black 88%,transparent)}
+#${R} .bc.on .bc-weave{opacity:.9}
+#${R}.jv-compact .bc-weave{bottom:32px;height:46px}
 /* named as it is said: the words in the subtitle, the item on the ticker, the row on a panel, a ring on the view */
 #${R} .bc-sub b.hot{font-weight:700;color:color-mix(in srgb,white 45%,var(--bca));text-shadow:0 0 12px color-mix(in srgb,var(--bca) 70%,transparent),0 1px 2px black}
 #${R} .bc-tick .it{transition:background .25s ease,box-shadow .25s ease}
@@ -145,7 +150,7 @@ const css = R => `
 /* subtitles */
 #${R} .bc-sub{position:absolute;left:50%;transform:translateX(-50%);bottom:136px;width:min(980px,84vw);text-align:center;transition:opacity .25s ease}
 #${R} .bc-sub span{display:inline;font-weight:500;font-size:clamp(17px,1.75vw,24px);line-height:1.62;color:white;background:rgba(0,0,0,.62);padding:3px 12px;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:0 1px 2px black}
-#${R} .bc-sub.full{bottom:64px}#${R} .bc-sub:empty,#${R} .bc-sub.off{opacity:0}
+#${R} .bc-sub.full{bottom:104px}#${R} .bc-sub:empty,#${R} .bc-sub.off{opacity:0}
 /* ticker */
 #${R} .bc-tick{position:absolute;left:0;right:0;bottom:0;height:36px;display:flex;align-items:stretch;background:color-mix(in srgb,var(--bg) 90%,transparent);border-top:1px solid color-mix(in srgb,var(--bca) 55%,transparent);box-shadow:0 -6px 26px color-mix(in srgb,var(--bca) 14%,transparent);transform:translateY(100%);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 #${R} .bc.bc-tkon .bc-tick{transform:none}
@@ -162,7 +167,7 @@ const css = R => `
 #${R}.jv-compact .bc-bug{left:12px;top:12px;max-width:calc(100% - 140px);font-size:9px;letter-spacing:.14em;padding:5px 8px}#${R}.jv-compact .bc-bug .clk,#${R}.jv-compact .bc-bug .ld{display:none}
 #${R}.jv-compact .bc-l3{left:10px;right:10px;bottom:46px;max-width:none}#${R}.jv-compact .bc-l3 .m{flex:1;padding:8px 12px}#${R}.jv-compact .bc-l3 .s{font-size:16px;letter-spacing:.08em}#${R}.jv-compact .bc-l3 .t{font-size:10px;letter-spacing:.08em}
 #${R}.jv-compact .bc-l3 .n{padding:0 9px;font-size:12px}#${R}.jv-compact .bc-l3 .f{padding:6px 10px}#${R}.jv-compact .bc-l3 .f b{font-size:19px}#${R}.jv-compact .bc-l3 .f small{font-size:9px;letter-spacing:.08em}
-#${R}.jv-compact .bc-sub{bottom:calc(56px + var(--l3h));width:calc(100% - 24px)}#${R}.jv-compact .bc-sub span{font-size:16px;line-height:1.55;padding:2px 8px}#${R}.jv-compact .bc-sub.full{bottom:52px}
+#${R}.jv-compact .bc-sub{bottom:calc(56px + var(--l3h));width:calc(100% - 24px)}#${R}.jv-compact .bc-sub span{font-size:16px;line-height:1.55;padding:2px 8px}#${R}.jv-compact .bc-sub.full{bottom:84px}
 #${R}.jv-compact .bc-tick{height:32px}#${R}.jv-compact .bc-tick .lb{padding:0 9px;font-size:9px}#${R}.jv-compact .bc-tick .lb small{display:none}#${R}.jv-compact .bc-tick .it{font-size:12px;padding:0 14px}
 #${R}.jv-compact .bc-lw{left:20px;right:20px;width:auto;top:46%}#${R}.jv-compact .bc-ghost{font-size:62vw;right:-4vw;bottom:2vh}#${R}.jv-compact .bc-lead{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 70%,transparent),color-mix(in srgb,var(--bg) 92%,transparent) 40%,color-mix(in srgb,var(--bg) 92%,transparent))}
 #${R}.jv-compact .bc-kick{font-size:11px;letter-spacing:.5em;padding-left:.5em}#${R}.jv-compact .bc-h1{letter-spacing:.06em;padding-left:.06em}#${R}.jv-compact .bc-date{font-size:11px;letter-spacing:.24em;gap:10px}
@@ -191,7 +196,7 @@ function makeOverlay(api) {
 <div class="bc-card bc-lead"><div class="bc-ghost" data-b="ghost"></div><div class="bc-lw"><div class="bc-tag">THE LEAD <span data-b="lnum"></span></div><div class="bc-fig" data-b="fig"></div><div class="bc-figl" data-b="figl"></div><div class="bc-hl" data-b="hl"></div><div class="bc-hs" data-b="hs"></div><div class="bc-pips" data-b="pips"></div></div></div>
 <div class="bc-card bc-bump"><div class="bc-scan"></div><div class="bc-tc"><div class="bc-bn" data-b="bn"></div><div class="bc-bname" data-b="bname"></div><div class="bc-bar"></div></div></div>
 <div class="bc-card bc-close"><div class="bc-scan"></div><div class="bc-ring"></div><div class="bc-tc"><div class="bc-h1" data-b="chead">That is the briefing.</div><div class="bc-not">Description, not advice.</div><div class="bc-date" data-b="cdate"></div><div class="bc-sig" data-b="sig">H.E.L.I.X. · THE MORNING BRIEFING</div></div></div>
-<div class="bc-scrim"></div><div class="bc-l3"><div class="n" data-b="l3n"></div><div class="m"><div class="s" data-b="l3s"></div><div class="t" data-b="l3t"></div></div><div class="f" data-b="l3f"><b data-b="l3v"></b><small data-b="l3l"></small></div></div>
+<div class="bc-scrim"></div><canvas class="bc-weave" data-b="wv" aria-hidden="true"></canvas><div class="bc-l3"><div class="n" data-b="l3n"></div><div class="m"><div class="s" data-b="l3s"></div><div class="t" data-b="l3t"></div></div><div class="f" data-b="l3f"><b data-b="l3v"></b><small data-b="l3l"></small></div></div>
 <div class="bc-sub off" data-b="sub"></div>
 <div class="bc-tick"><div class="lb" data-b="tlb">MARKETS <small>MOVE · ×USUAL</small></div><div class="cw"><div class="tr" data-b="tr"></div></div></div>
 <div class="bc-wipe"></div>
@@ -199,18 +204,19 @@ function makeOverlay(api) {
 <div class="bc-count" data-b="count"><small>RECORDING STARTS</small><b></b></div>`;
   root.appendChild(el); root.classList.add('jv-bcast');
   const $ = k => el.querySelector(`[data-b="${k}"]`), card = c => el.querySelector(`.bc-${c}`);
-  let clockId = 0, l3h = 0, hxStop = null, vmStop = null, targets = new Map(), hot = null, tickKeys = new Set();
+  let clockId = 0, l3h = 0, hxStop = null, vmStop = null, wvStop = null, targets = new Map(), hot = null, tickKeys = new Set();
   const ROWS = '.bp-row,.bp-bar,.bp-flag,.bp-call,.bp-slope,.bp-news,.bp-mc', rowLabel = r => (r.matches('.bp-row,.bp-bar') ? r.querySelector('span') : r.matches('.bp-news') ? r.querySelector('h4') : r.querySelector('b'))?.textContent?.trim() ?? '';
+  const voiceLevel = () => api.st.speakCtl?.level?.() ?? 0;
   const calmNow = () => !!api.win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   const clock = () => { try { $('clk').textContent = `LDN ${dateWords(new Date()).hm}`; } catch (e) { /* label only */ } };
   const O = {
     el,
     on() { clock(); clockId = api.win.setInterval(clock, 15000); requestAnimationFrame(() => el.classList.add('on')); doc.documentElement.classList.add('jvbc-on'); root.dataset.fontFloor = api.st.compact ? '13' : '15';
       // THE VOICE MARK: the helix in the bug follows the loudness of whatever line is being spoken (st.speakCtl.level(): the clip's own envelope; flat when nothing is said)
-      try { vmStop = helixLogo($('vm'), { calm: calmNow(), turns: 1.5, speed: 1.6, pad: 4, level: () => api.st.speakCtl?.level?.() ?? 0 }); } catch (e) { /* decoration */ } },      // wide: no HUD label under 15 px on a 1080p video (owner, 25 Nov 2026)
+      try { vmStop = helixLogo($('vm'), { calm: calmNow(), turns: 1.5, speed: 1.6, pad: 4, level: voiceLevel }); wvStop = voiceWeave($('wv'), { calm: calmNow(), level: voiceLevel }); } catch (e) { /* decoration */ } },      // wide: no HUD label under 15 px on a 1080p video (owner, 25 Nov 2026)
     cards(which) {
       for (const c of ['open', 'head', 'panel', 'lead', 'bump', 'close']) card(c).classList.toggle('on', c === which);
-      if (which === 'open' && !hxStop) { try { hxStop = helixLogo($('hx'), { calm: !!api.win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches }); } catch (e) { /* decoration */ } }
+      if (which === 'open' && !hxStop) { try { hxStop = helixLogo($('hx'), { calm: calmNow(), level: voiceLevel, rest: 0.62 }); } catch (e) { /* decoration */ } }
       else if (which !== 'open' && hxStop) api.win.setTimeout(() => { if (!card('open').classList.contains('on')) { hxStop?.(); hxStop = null; } }, 700);      // after the card has faded
     },
     veil(on) { el.querySelector('.bc-veil').classList.toggle('on', !!on); },
@@ -282,7 +288,7 @@ function makeOverlay(api) {
       el.classList.add('bc-tkon');
     },
     count(n) { const c = $('count'); c.classList.toggle('on', n > 0); c.querySelector('b').textContent = n > 0 ? String(n) : ''; },
-    remove() { globalThis.__helixAsOfOverride = null; vmStop?.(); vmStop = null; api.win.clearInterval(clockId); el.remove(); root.classList.remove('jv-bcast'); doc.documentElement.classList.remove('jvbc-on'); delete root.dataset.fontFloor; },
+    remove() { globalThis.__helixAsOfOverride = null; vmStop?.(); vmStop = null; wvStop?.(); wvStop = null; api.win.clearInterval(clockId); el.remove(); root.classList.remove('jv-bcast'); doc.documentElement.classList.remove('jvbc-on'); delete root.dataset.fontFloor; },
   };
   return O;
 }

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { voiceEnvelope, levelAt, rippleLevel, findMentions, mentionAt, markName, buildCues } from './spokenSync.js';
 import { spokenAliases, spokenName } from './jarvisNames.js';
+import { pulseTrain } from './helixLogo.js';
 
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const entry = k => ({ key: k, names: spokenAliases(k) });
@@ -69,4 +70,12 @@ test('buildCues: things said the same way are one target, with every key and row
   assert.deepEqual([...eurusd.keys].sort(), ['EURUSD', 'eurusd']);
   assert.deepEqual(buildCues('Nothing named here.', items).mentions, []);
   assert.deepEqual(buildCues('gold', null).mentions, []);
+});
+test('pulseTrain: a pulse made at the centre is read further out as it ages, and fades off the end', () => {
+  const t = pulseTrain(10); assert.equal(t.peak(), 0);
+  t.push(1); assert.equal(t.at(0), 1); assert.equal(t.at(1), 0);
+  for (let i = 0; i < 9; i++) t.push(0);
+  assert.equal(t.at(0), 0); assert.equal(t.at(1), 1); assert.equal(t.peak(), 1);
+  t.push(0); assert.equal(t.peak(), 0);
+  t.push(7); assert.equal(t.at(-3), 1); t.push(NaN); assert.equal(t.at(0), 0);      // clamped, never NaN
 });

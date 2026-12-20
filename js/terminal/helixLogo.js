@@ -15,7 +15,7 @@ export function helixPoints(n, t, turns = 2.2) {
   return out;
 }
 
-export function helixLogo(canvas, { calm = false, turns = 2.2, speed = 0.9, level = null, pad = 10 } = {}) {
+export function helixLogo(canvas, { calm = false, turns = 2.2, speed = 0.9, level = null, pad = 10, rest = 0.14 } = {}) {
   const win = canvas.ownerDocument.defaultView, ctx = canvas.getContext('2d'); if (!ctx) return () => {};
   const css = getComputedStyle(canvas), tok = (n, d) => css.getPropertyValue(n).trim() || d;
   const cA = tok('--jva', 'deepskyblue'), cB = tok('--gold', 'goldenrod');
@@ -27,7 +27,7 @@ export function helixLogo(canvas, { calm = false, turns = 2.2, speed = 0.9, leve
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     if (level) { let v = 0; try { v = +level() || 0; } catch (e) { v = 0; } v = Math.max(0, Math.min(1, v)); lv += (v - lv) * (v > lv ? 0.45 : 0.14); }      // opens quickly, settles slowly
     const dt = Math.max(0, Math.min(0.1, (now - prev) / 1000)); prev = now; ph += dt * speed * (level ? 0.6 + 1.6 * lv : 1);
-    const open = level ? 0.14 + 0.86 * lv : 1, glow = level ? 0.3 + 0.7 * lv : 1;
+    const open = level ? rest + (1 - rest) * lv : 1, glow = level ? 0.3 + 0.7 * lv : 1;
     const t = calm ? 0.6 : level ? ph : ((now - t0) / 1000) * speed, P = helixPoints(64, t, turns), amp = H * 0.34 * open, mid = H / 2, X = u => pad + u * (W - 2 * pad);
     const fadeEnd = u => Math.min(1, u * 6, (1 - u) * 6);          // the strands taper in at both ends
     ctx.lineCap = 'round';
@@ -53,6 +53,50 @@ export function helixLogo(canvas, { calm = false, turns = 2.2, speed = 0.9, leve
     }
     ctx.globalAlpha = 1;
     if (!calm) raf = win.requestAnimationFrame(frame);
+  };
+  raf = win.requestAnimationFrame(frame);
+  return () => { stopped = true; win.cancelAnimationFrame(raf); };
+}
+
+/** The weave's pulse memory: the voice level of the last `n` ticks, newest first. A pulse made at the centre is read further out as it ages, so it travels to the edges. Pure (tested). */
+export function pulseTrain(n = 120) {
+  const h = new Float32Array(n);
+  return { push(v) { h.copyWithin(1, 0, n - 1); h[0] = Math.max(0, Math.min(1, +v || 0)); }, at: d => h[Math.max(0, Math.min(n - 1, Math.round(Math.max(0, Math.min(1, d)) * (n - 1))))], peak: () => { let m = 0; for (let i = 0; i < n; i++) if (h[i] > m) m = h[i]; return m; } };
+}
+/**
+ * THE VOICE WEAVE (owner, 2026-12-20: "a woven form, moving and pulsing with his voice"): a wide braid of strands across the screen. Each word's loudness starts a pulse at the
+ * centre that travels out to both edges in about two seconds, so the braid opens where the voice has just been and lies flat, almost unseen, in silence. Strands pass over
+ * and under each other (the front one brighter and thicker), in the accent, gold and a pale mix. level() gives the loudness now (0..1). Reduced motion: nothing is drawn.
+ * Returns stop(); it also stops by itself when the canvas leaves the page.
+ */
+export function voiceWeave(canvas, { level, calm = false, strands = 5, waves = 9, speed = 2.4 } = {}) {
+  const win = canvas.ownerDocument.defaultView, ctx = canvas.getContext('2d'); if (!ctx || calm || typeof level !== 'function') return () => {};
+  const tok = (n, d) => getComputedStyle(canvas).getPropertyValue(n).trim() || d;
+  let cols = [], raf = 0, stopped = false, prev = win.performance.now(), acc = 0, ph = 0, n = 0, lv = 0, blank = true; const train = pulseTrain(120);
+  const frame = now => {
+    if (stopped || !canvas.isConnected) return;
+    const dpr = Math.min(2, win.devicePixelRatio || 1), W = canvas.clientWidth, H = canvas.clientHeight;
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+    if (n++ % 45 === 0) { const a = tok('--jva', 'deepskyblue'), g = tok('--gold', 'goldenrod'); cols = [a, g, 'white', a, g]; }      // the accent follows the view on screen
+    const dt = Math.max(0, Math.min(0.1, (now - prev) / 1000)); prev = now; acc += dt;
+    let v = 0; try { v = +level() || 0; } catch (e) { v = 0; } lv += (Math.max(0, Math.min(1, v)) - lv) * (v > lv ? 0.5 : 0.2);
+    while (acc >= 1 / 60) { acc -= 1 / 60; train.push(lv); }
+    ph += dt * speed * (0.5 + lv);
+    const peak = train.peak();
+    if (peak < 0.02) { if (!blank) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); blank = true; } raf = win.requestAnimationFrame(frame); return; }      // silence: nothing to draw
+    blank = false; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
+    const mid = H / 2, half = W / 2, step = Math.max(6, W / 220), k = waves * Math.PI * 2 / W;
+    for (let s = 0; s < strands; s++) {
+      const p0 = s * Math.PI * 2 / strands; ctx.strokeStyle = cols[s % cols.length];
+      let x0 = 0, y0 = mid, a0 = 0;
+      for (let x = 0; x <= W + 0.5; x += step) {
+        const d = Math.abs(x - half) / half, a = train.at(d) * Math.pow(1 - d, 0.55), th = (x - half) * k * (x < half ? -1 : 1) - ph + p0, y = mid + Math.sin(th) * a * H * 0.44;
+        if (x > 0) { const z = (Math.cos(th) + 1) / 2, amp = (a + a0) / 2; if (amp > 0.01) { ctx.globalAlpha = Math.min(1, (0.18 + 0.6 * z) * (0.25 + amp)); ctx.lineWidth = 0.8 + 2.2 * z * (0.4 + amp); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke(); } }
+        x0 = x; y0 = y; a0 = a;
+      }
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    raf = win.requestAnimationFrame(frame);
   };
   raf = win.requestAnimationFrame(frame);
   return () => { stopped = true; win.cancelAnimationFrame(raf); };
