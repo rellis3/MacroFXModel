@@ -400,3 +400,46 @@ Score: value 1 (a card wording), answerable 2, mechanism 1, novelty 1 (variant o
 ## Owner calls
 
 (none yet)
+
+## Added by intake 2026-12-20: MatFinOg (technical lane)
+
+Candidates only. Nothing starts from intake; the owner picks, then `research-protocol`. MC's numbers are in-sample and gross.
+
+### Q13. Is the overnight drift a red-day, European-open effect? — score 12/15
+
+> Split the banked overnight hold (20:00→14:30 UK) into segments (20–23, 23–07, 07–09, 09–14:30 UK) and condition each
+> on the sign and size (z) of the previous 14:30–21:00 UK cash session. Is the drift concentrated after red sessions and in
+> 07–09 UK, as a dealer-inventory premium predicts, against green-day nights and shifted windows of the same width?
+
+| | |
+|---|---|
+| Construct | signed NQ and gold return in σ per UK segment; prior cash-session sign and z (known at 21:00 UK) |
+| Condition | red vs green prior session; z terciles |
+| Horizons | each segment, plus 23:00→09:00 cumulative; 10–11 ET is one pre-named extra cell (MC: the worst hour to be long) |
+| Noise threshold | MDE from the 1,949 banked nights (~0.03% a night); Holm over segments × condition |
+| Benchmark / control / mirror | unconditional nights; shifted same-width windows; the green-day mirror |
+| Mechanism | NY Fed SR 917: dealers absorb US-session selling and unload into the European open, so the premium should follow the inventory |
+| Builds on | `overnight-hold-nq` UNDERPOWERED, `overnight-vol-regime-nq` flat; **this is the queued, never-run `overnight-prior-session`** (`forge/OVERNIGHT_VOL_REGIME_PREREG.md` Queue) |
+| Data & power | in repo (NQ 2009+, gold 2016+) |
+| If yes → | the banked hold exits at 09:00 UK and takes the prior-session condition |
+| If no → | the overnight hold stays unconditional; stop citing the inventory story for timing |
+| Source | MC [overnight drift](../../../../education/intake/technical/matfinog/2026-12-20-overnight-drift-nasdaq.md) (red-day nights $137k of $141k, 2021–26 in-sample), [hour bias](../../../../education/intake/technical/matfinog/2026-12-20-intraday-hour-bias.md) |
+
+### Q14. NY 30-minute opening range breakout on NQ: breakout, beta or narrow-range days? — score 9/15
+
+> Long when NQ breaks above the 09:30–10:00 ET range, stop at the other side, exits 1R / 11:00 / 13:00 / 15:00 ET, net of
+> 1 tick each side plus $4.50. Compare it with being long 10:00→15:00 on the same days, the mirrored short and random
+> entries after 10:00. Then split equal-dollar-risk sizing by range-width tercile, to see whether its gain is sizing or
+> narrow-day conditioning.
+
+| | |
+|---|---|
+| Condition | range-width tercile; break side |
+| Horizons | 1R, 11:00, 13:00, 15:00 ET |
+| Noise threshold | mean-R CI; random-entry control (#27) |
+| Benchmark / mirror | long 10:00→15:00 on the same days; the short mirror |
+| Builds on | `opening-range-break` (London first hour, NULL); market-stats §5 (US 15-min range, CONTEXT); `close-window-momentum` NULL (the Gao basis MC cites) |
+| Data & power | NT8 NQ 2016 → lockbox 2026-08-21 |
+| If yes → | an NY-session system candidate for the forward book |
+| If no → | Fabio's ORB is beta plus narrow-day conditioning on our data |
+| Source | MC [improve FaberVaale](../../../../education/intake/technical/matfinog/2026-12-20-improve-fabervaale-orb.md) (846 trades, PF 1.33, in-sample, costs unstated) |

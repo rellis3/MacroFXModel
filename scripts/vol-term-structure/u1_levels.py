@@ -53,7 +53,26 @@ SURF = Path(__file__).resolve().parents[2] / "analysis" / "output" / "vol-term-s
 # VTS_U1_LINES=cog (2026-12-08, book section 36): the same study on C.OG's own lines (qlike_daily/cog/<I>, cog1_lines.py),
 # written apart (replay_levels_cog/, tables/u1_levels_cog_<I>.json) so the two line sets never mix. Default: QLIKE, unchanged.
 LSET = os.environ.get("VTS_U1_LINES", "qlike")
-OUT = SURF / ("replay_levels_cog" if LSET == "cog" else "replay_levels")
+# VTS_U1_SLIM=1 (2026-12-19, the vol-line atlas across all 40 markets): write only the fields the atlas reads - open,
+# the 5-minute h/l/c, the day's line widths, and each touch's line/side/t/n/lv/thr/rej, both odds sets (p, p0), the
+# big-move-next-hour odds (big, big0) and both outcomes (out, bigout). Dropped: the per-day vol STRIP and the
+# per-event vol / gap, which are the bulk of the file and are the replay page's, not the atlas's. The full
+# payload is ~11 MB a market (vol strip, p0, big, per-event vol and gap), which is fine for 4 markets in git and
+# is not for 40. Slim files go to replay_levels_slim/, which is git-ignored and rebuilt by re-running this.
+SLIM = os.environ.get("VTS_U1_SLIM") == "1"
+# The slim cache is rebuildable and ~8 MB a market, and this repo lives on OneDrive: left inside it, 36 markets would
+# sync ~300 MB of scratch to the cloud and keep the sync client busy. So it goes to LOCALAPPDATA by default (outside
+# OneDrive), overridable with VTS_SLIM_DIR, and falls back in-repo where there is no LOCALAPPDATA.
+def _slim_dir():
+    env = os.environ.get("VTS_SLIM_DIR")
+    if env:
+        return Path(env)
+    la = os.environ.get("LOCALAPPDATA")
+    return Path(la) / "MacroFXModel" / "replay_levels_slim" if la else SURF / "replay_levels_slim"
+
+
+OUT = SURF / "replay_levels_cog" if LSET == "cog" else _slim_dir() if SLIM else SURF / "replay_levels"
+
 TABLES = SURF / "tables"
 TAG = "_cog" if LSET == "cog" else ""
 K = 0.1
@@ -242,8 +261,8 @@ def run(name):
     S = len(X["dates"])
     hi, lo, cl = X["hi"], X["lo"], X["cl"]
     op = fc["open"].to_numpy()
-    strip = {h: X["F"][f"L|{h}"].reshape(S, -1) for h in C4.STRIP}
-    gap = X["F"]["G|30m-1d"].reshape(S, -1)
+    strip = {} if SLIM else {h: X["F"][f"L|{h}"].reshape(S, -1) for h in C4.STRIP}
+    gap = None if SLIM else X["F"]["G|30m-1d"].reshape(S, -1)
     days = {}
     keep = np.where((X["dates"] >= C1.FIRST_TEST) & (X["dates"] < C4.SEAL) & np.isfinite(op))[0]
     LK = [f"pit_{s}_{p}" for s in ("hl", "cup", "cdn") for p in QS]
@@ -258,8 +277,8 @@ def run(name):
         days[str(X["dates"][s].date())] = {
             "open": float(o), "h": enc(h5), "l": enc(l5), "c": enc(c5),
             "lines": {k[4:]: (None if not np.isfinite(fc[k].iloc[s]) else round(float(fc[k].iloc[s]), 4)) for k in LK},
-            "strip": {"t": [int(5 * b + 5) for b in marks], **{h: [None if not np.isfinite(x) else round(float(x), 2) for x in strip[h][s, marks]] for h in C4.STRIP},
-                      "gap": [None if not np.isfinite(x) else round(float(x), 2) for x in gap[s, marks]]},
+            **({} if SLIM else {"strip": {"t": [int(5 * b + 5) for b in marks], **{h: [None if not np.isfinite(x) else round(float(x), 2) for x in strip[h][s, marks]] for h in C4.STRIP},
+                                          "gap": [None if not np.isfinite(x) else round(float(x), 2) for x in gap[s, marks]]}}),
             "ev": []}
     for ix, r in T.iterrows():
         if ix not in Py:
@@ -271,17 +290,26 @@ def run(name):
         ef = Pe.get(ix)
         days[d]["ev"].append({"kind": "level", "line": r["key"], "side": int(r["side"]), "t": int(r["m"]), "n": int(r["touch_n"]),
                               "lv": r["lv_pct"], "thr": r["thr_pct"], "rej": r["rej_pct"],
-                              "p": [round(float(x), 3) for x in pf], "p0": [round(float(x), 3) for x in pb],
+                              "p": [round(float(x), 3) for x in pf],
+                              "p0": [round(float(x), 3) for x in pb],
                               "big": None if ef is None else round(float(ef[0][1]), 3), "big0": None if ef is None else round(float(ef[1][1]), 3),
                               "out": OUTN[int(r["y240"])] if r["y240"] >= 0 else None, "bigout": None if r["e60"] < 0 else int(r["e60"]),
-                              "vol": {h: (None if not np.isfinite(r[f"L|{h}"]) else round(float(r[f"L|{h}"]), 2)) for h in C4.STRIP},
-                              "gap": None if not np.isfinite(r["G|30m-1d"]) else round(float(r["G|30m-1d"]), 2)})
+                              **({} if SLIM else {
+                                  "vol": {h: (None if not np.isfinite(r[f"L|{h}"]) else round(float(r[f"L|{h}"]), 2)) for h in C4.STRIP},
+                                  "gap": None if not np.isfinite(r["G|30m-1d"]) else round(float(r["G|30m-1d"]), 2)})})
     OUT.mkdir(parents=True, exist_ok=True)
     for y in sorted({d[:4] for d in days}):
         sub = {d: v for d, v in days.items() if d.startswith(y)}
         for v in sub.values():
             v["ev"].sort(key=lambda e: e["t"])
-            C4.compact(v)
+            if SLIM:
+                od = lambda x: None if x is None else int(round(x * 1000))
+                for e in v["ev"]:                      # same odds encoding as C4.compact, so the atlas reads both alike
+                    e["p"], e["p0"] = [od(x) for x in e["p"]], [od(x) for x in e["p0"]]
+                    e["big"], e["big0"] = od(e["big"]), od(e["big0"])
+                v["v"] = 2
+            else:
+                C4.compact(v)
         (OUT / f"{name}_{y}.json").write_text(json.dumps({"instrument": name, "year": y, "lineset": "cog_levels" if LSET == "cog" else "qlike_levels", "days": sub},
                                                          separators=(",", ":")), encoding="utf-8")
     C4.OUT = OUT

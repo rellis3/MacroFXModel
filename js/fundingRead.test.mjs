@@ -40,6 +40,9 @@ const rsItem = resv.items.find(i => i.id === 'reserves');
 assert.equal(rsItem.state, 'low'); assert.ok(resv.flags.includes('reserves'));
 assert.ok(rsItem.stat.since >= '2024-08-01', rsItem.stat.since);
 assert.match(fundingLine(read), /^Funding & leverage: swap lines \$12\.0bn \(stress\).*Context, untested as a forecast\.$/);
+// the plumbing read rides on the line before the context note (2026-12-19), so no reader of the line gets the cushion numbers without the flow
+assert.match(fundingLine({ ...read, plumbing: { line: 'Plumbing: reserves flat; Fed adding.' } }), /4w\. Plumbing: reserves flat; Fed adding\. Context, untested as a forecast\.$/);
+assert.doesNotMatch(fundingLine({ ...read, plumbing: null }), /Plumbing/);
 assert.equal(fundingLine({ items: [] }), null);
 // ── the plumbing read (2026-12-18) ──
 import { fundingCalendar, buildPlumbingRead } from './fundingRead.js';

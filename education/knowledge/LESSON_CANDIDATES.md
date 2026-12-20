@@ -26,3 +26,15 @@ A short addition to `fed-corridor-iorb-srf-discount-window`: SOFR is a volume-we
 75th and 99th percentiles. Level against IORB (where the market sits in the corridor) and dispersion (99th minus median:
 whether some borrowers pay far more) are different questions. Add the dispersion result once `funding-plumbing` Q1 runs.
 Source: [note](../intake/cog/2026-12-12-vip-repo-stress-early-warning.md)
+
+### Concept vs strategy, and the trading process (2026-12-20, MatFinOg, technical)
+MC's clearest explanations:
+- **Concept vs strategy:** a concept is not a strategy, and an untested stack of concepts is a "Frankenstein".
+- **"Be the casino":** research → validation → execution. Pair it with a win-rate vs expectancy caveat: his "7/10" has no benchmark.
+- **Market maker P&L:** spread vs inventory.
+- **Spec drift:** the YouTube Turtle (hourly NQ) is not the published Turtle rules (20/55-day daily breakouts). A good example of spec drift and a missing benchmark.
+
+Sources: [concept vs strategy](../intake/technical/matfinog/2026-12-20-concept-vs-strategy.md),
+[grandma](../intake/technical/matfinog/2026-12-20-trading-explained-grandma.md),
+[market makers](../intake/technical/matfinog/2026-12-20-market-makers-exposed.md),
+[turtles](../intake/technical/matfinog/2026-12-20-turtles-simple-strategy.md)

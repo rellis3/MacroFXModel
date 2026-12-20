@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18",
+ "updated": "2026-12-20",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -71,10 +71,282 @@
  ],
  "cards": [
   {
+   "id": "validation-noise-area-nq",
+   "programme": "Validation checklist",
+   "column": "done",
+   "verdict": "context",
+   "title": "Validation checklist, first run: is noise-area NQ (the only prop-screen pass) sound?",
+   "theory": "Owner 19-20 Dec: one checklist every backtest passes before we trust it, plus C.OG's point (18 Dec) that drawdowns cluster and exits from drawdown expand.",
+   "why": "Positive results were getting the least checking. Nothing counted the whole search before calling a winner, and our drawdown models assume trades are independent.",
+   "objective": "11 checks with pass marks fixed before the run: deflated Sharpe over 91 trials, years, vol regime and side, 2x cost, CI, benchmark, trade-sequence clustering, mirror, exit families, parameter neighbourhood, trials counted.",
+   "steps": [
+    {
+     "t": "Checklist skill + generic checks script",
+     "done": true
+    },
+    {
+     "t": "Prereg with pass marks committed before the run",
+     "done": true
+    },
+    {
+     "t": "Run on noise-area NQ V3",
+     "done": true
+    },
+    {
+     "t": "Banked as context",
+     "done": true
+    },
+    {
+     "t": "Run the checklist on the next positive result",
+     "done": false
+    }
+   ],
+   "outcome": "Fails one check: multiple testing. Deflated Sharpe probability 0.916 at 91 trials (bar 0.95); 0.995 at its own 7 variants. Passes the other nine: 10 of 11 years positive, both vol and side splits positive, 2x cost still +5.3 bp a day [+2.1, +8.6], 8 of 8 parameter neighbours positive, all 4 exit families positive. Drawdown 30.3% is deeper than 97.8% of shuffles (clustered at the year scale, not trade to trade). No expansion after drawdown: next 20 trades 2.8 bp a trade weaker, not stronger (not significant). In sample to Aug 2026.",
+   "decision": "Noise-area NQ stays a screen pass, not a validated system. Size it from the real path, not an iid Monte Carlo. The NAS100 out-of-time confirmation keeps its full bar.",
+   "next": "Owner go on the NAS100 CFD / out-of-time confirmation prereg. Thin style families to look at: regime as a live switch (~5 tests), carry (~8), price breakout (~10), classic pairs (0).",
+   "from": [
+    [
+     "Prop all systems",
+     "prop-all-systems"
+    ]
+   ],
+   "links": [
+    [
+     "Results",
+     "analysis/output/validation-noise-area-nq/RESULTS.md"
+    ],
+    [
+     "Checklist",
+     ".claude/skills/validation-checklist/SKILL.md"
+    ],
+    [
+     "Prereg",
+     "forge/VALIDATION_NOISE_AREA_NQ_PREREG.md"
+    ]
+   ],
+   "log": [
+    "2026-12-20 checklist built; first run on noise-area NQ: 9 of 10 pass, fails the search-wide deflation"
+   ],
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "vol-line-ride",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "null",
+   "title": "The theory trade: ride the vol-line arrows one trade at a time until an arrow disagrees",
+   "theory": "Owner 19 Dec, drawn on the US30 chart of 15 Dec: enter at a touch the way the arrow points, hold through later lines while the arrows agree (no take-profit at the next line), close on the first opposite arrow, stand aside until the next touch.",
+   "why": "The book already tested (vol-line-payoff) takes profit at the next line, so it never rides. This is a different rule: one spread a ride, no target.",
+   "objective": "Does it make money after spread on 40 markets, against always-follow, always-fade, drift and its own rides with a coin-flip direction? Exploratory, rule and marks fixed before the run.",
+   "steps": [
+    {
+     "t": "Rule, fills, costs and marks committed before the run",
+     "done": true
+    },
+    {
+     "t": "Run on 40 markets, 9 variants, controls",
+     "done": true
+    },
+    {
+     "t": "Independent bug audit",
+     "done": true
+    },
+    {
+     "t": "Two control-arm faults fixed, re-run",
+     "done": true
+    },
+    {
+     "t": "On the site (vol-line-conditions.html section 19)",
+     "done": true
+    }
+   ],
+   "outcome": "Did not work. Net negative on 40 of 40 markets: -0.0244 day-ranges a ride [-0.0262, -0.0227] on 239,123 rides; before spread +0.0002. Always-follow and always-fade land in the same place. Both halves. No stop or exit-lean variant positive (9 tries). Planted-direction control seen on 40 of 40. Exploratory, not pre-registered.",
+   "decision": "The arrow carries no direction to ride. The loss is the spread on a zero-gross rule, not the exit or the stop.",
+   "next": "Untested: return touches, minute-bar fills, entering only on a strong lean. Side finding to fix: vol-line-payoff charges the round-trip cost twice, so its net R is one spread too harsh.",
+   "from": [
+    [
+     "Vol-line atlas",
+     "vol-line-atlas"
+    ]
+   ],
+   "links": [
+    [
+     "Results",
+     "analysis/output/vol-line-ride/RESULTS.md"
+    ],
+    [
+     "Page",
+     "vol-line-conditions.html#ride"
+    ],
+    [
+     "Register",
+     "plans/RESEARCH_REGISTER.md"
+    ]
+   ],
+   "log": [
+    "2026-12-19 owner's theory trade run on 40 markets; bug audit clean on the primary, two control faults fixed"
+   ],
+   "updated": "2026-12-19"
+  },
+  {
+   "id": "vts-touch-calibration",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "underpowered",
+   "title": "Can the vol-line touch odds be made honest in the large without losing their ranking?",
+   "theory": "Owner 16 Dec after reading the live page: the touch panel's odds should be worth reading as numbers, not only as a ranking. Section 54 flagged 30 of 40 markets more than 3 pp off on at least one which-way outcome, concentrated on RETURN touches (median worst gap 3.36 pp) not inside ones (1.92 pp). H1: a walk-forward recalibration layer - Platt for big move, temperature scaling for which way, fitted cross-fitted on the calibration window only - cuts the worst gap. H2: a regime-aware layer adding rvday beats the static one",
+   "why": "Forecast honesty, not edge. Nobody is on the other side of a calibration fix: it changes what a number means, not what a trade earns. It gates what a page prints",
+   "objective": "Per market and per cell: G1 reduction >= 0.5 pp with the 95% range clear of 0 and both halves the same sign, G2 worst gap <= 3.0 pp read against that market's own noise floor, G3 the log-loss lift must not fall by more than 1 pp. Study-wide G4 known-temperature control and G5 placebo block every verdict word. VALIDATED >= 28 of 40, partial 20-27, NULL < 20",
+   "steps": [
+    {
+     "t": "Prereg + G4 control (passed)",
+     "done": true
+    },
+    {
+     "t": "G5 self-test (forced amendment A2)",
+     "done": true
+    },
+    {
+     "t": "Noise floor gated (amendment A1)",
+     "done": true
+    },
+    {
+     "t": "Run 1, 40 markets",
+     "done": true
+    },
+    {
+     "t": "Bug audit before any verdict",
+     "done": true
+    },
+    {
+     "t": "Faults fixed + verified vs the chain",
+     "done": true
+    },
+    {
+     "t": "Re-run 40 markets",
+     "done": true
+    },
+    {
+     "t": "Verdict",
+     "done": true
+    }
+   ],
+   "outcome": "UNDERPOWERED (banked). 0 of 40 markets pass G1 in any of the four cells - but the design cannot resolve what it registered: median MDE 2.03 pp on return which-way and 0.99 pp on inside, against a 0.5 pp bar, with 0 of 40 powered in either. Reaching that bar needs 24,535 sessions a market on return which-way - 97 YEARS - and we hold about 1,520. The per-market worst-of-three decile gap is too noisy to gate a 0.5 pp effect on at any sample this desk will ever have: a STATISTIC problem, not a sample problem, and the most useful thing the study produced. The one adequately powered cell (inside big move, MDE 0.35 pp, 35 of 40) is NULL and the layer makes the gap WORSE, 1.396 to 1.706 pp, with 17 of 40 worsening on a range clear of zero. G3 holds throughout: the ranking is untouched on 40 of 40 markets, which is what sections 53 and 54 validated",
+   "decision": "Run 1 of the same day is VOID. It read as a clean null and the mandatory pre-null audit found three of its four cells were not measuring the shipped engine, and that the MDE came from an outcome-only resampler understating the study's own session-block SE by 4.00x - which would have had us report a confident null. All six faults are in amendment A3 (POST-HOC, every correction demotes). After the fixes all 12 cross-checkable cells reproduce the shipped engine EXACTLY and 8 of the 12 moved. The page is NOT changed to print recalibrated odds, and is NOT changed to the null wording either: we did not show the layer fails, we showed this design cannot tell",
+   "next": "Two findings carry forward. (1) A DESIGN LIMIT no fix removes: the layer minimises NLL while the gate reads the worst-of-three decile gap, and on the chain's own odds those optima sit on opposite sides of T=1 - so even an oracle temperature fitted on the test outcomes fails to beat the raw engine on 8 of 40 return and 20 of 40 inside markets. (2) The worst-of-three HID a real movement: the layer improves the REJECTED odds in 37 of 40 markets by a median 0.99 pp while worsening NEITHER in 28 of 40, and because neither is usually the worst, the gate saw nothing. That is NOT a result and is not banked as one - per-class disaggregation is descriptive by prereg, with no CI, no both-halves check and no multiplicity correction - but it is the strongest candidate this study produced for its own prereg. NEXT PREREG: the same question on a statistic that is not a maximum (refinement/reliability decomposition or a per-outcome gap), a per-outcome layer gated per outcome, and a real placebo through the walk - because G5a is partly decorative (its binary arm cannot fail) and nothing in this study exercises the cross-fit or the block boundaries",
+   "from": [
+    [
+     "Section 54 tables",
+     "vts-one-read-cog-vs-ours"
+    ],
+    [
+     "Atlas corroboration",
+     "vol-line-atlas"
+    ]
+   ],
+   "links": [
+    [
+     "Prereg",
+     "forge/VTS_TOUCH_CALIBRATION_PREREG.md"
+    ],
+    [
+     "Register",
+     "plans/RESEARCH_REGISTER.md"
+    ],
+    [
+     "Forward record",
+     "vts-touch-live-gap"
+    ]
+   ],
+   "log": [
+    "2026-12-16 preregistered; G4 passed; A1 added the gap statistic's noise floor; A2 re-specified G5 after its self-test failed on the gate as written",
+    "2026-12-19 run 1 finished (40 markets). Audit found 6 faults; run VOID, A3 written, fixes in, re-run pending",
+    "2026-12-19 corrected run banked UNDERPOWERED; research QA PASS; evidence id vts-touch-calibration with a POWER row"
+   ],
+   "updated": "2026-12-19"
+  },
+  {
+   "id": "vol-line-atlas",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "context",
+   "title": "The vol-line atlas: the engine's own output read back against price action, on all 40 markets",
+   "theory": "Owner 18 Dec: \"it was meant to be the analysis outcome against price action to find trends in analysis against each and every line\". Not a trading study - a descriptive atlas. For every touch the engine scores: how far price ran on in the direction it was travelling, how far it turned back, how far it went in the first hour, where it stood at 1 h and 4 h, and how long it took to resolve, all in day-range units (the day's own forecast high-low width), sliced by line, London hour, touch number, the which-way reading and the big-move reading",
+   "why": "Owner 19 Dec: \"run it across all 40 markets\". Four markets could not tell a real effect from an outlier - and did not: the 4th-touch read taken from them turned out to be NQ alone. Each across-market count now carries an exact two-sided binomial p against 50/50 AND its effect size, because a sign test on 0.001-sized differences can clear chance and still mean nothing",
+   "objective": "Descriptive only. Nothing is priced, nothing is entered. The question is what the engine's readings look like against what happened, per line and per hour, with enough markets to separate a trend from one market's luck",
+   "steps": [
+    {
+     "t": "Atlas on 4 markets",
+     "done": true
+    },
+    {
+     "t": "Slim replay levels for the other 36",
+     "done": true
+    },
+    {
+     "t": "Rebuild on all 40 (830,852 touches)",
+     "done": true
+    },
+    {
+     "t": "Across-market counts with exact binomial p + effect size",
+     "done": true
+    },
+    {
+     "t": "On the site (vol-line-conditions.html 8-13)",
+     "done": true
+    },
+    {
+     "t": "Odds vs what happened by line, clock and size of reading (sections 14-18)",
+     "done": true
+    },
+    {
+     "t": "Heat before a touch resolved (MAE)",
+     "done": true
+    },
+    {
+     "t": "Trailing stop on a disagreeing touch (owner 16 Dec list)",
+     "done": false
+    }
+   ],
+   "outcome": "830,852 touches over 63,744 sessions, 2020-10 to 2026-12. (1) NO SIDE: price runs further in its travel direction in 20 of 40 markets, p=1.000, median gap 0.001 day-ranges against a 0.209 run - the symmetry, not a weak model, is why the which-way half cannot be traded. (2) A RETOUCH CHANGES THE CLOCK, NOT THE DISTANCE: 4th+ vs 1st differs -0.001 day-ranges (18 of 40, p=0.636) but takes +6 min longer in 34 of 40 (p<0.001). (3) THE STILLNESS READ IS WELL CALIBRATED: said-neither 27.8/47.6/62.5/77.0/89.3% vs happened 30.5/48.4/61.2/75.0/88.3%, worst band 2.7 pp, 40 of 40 within 5 points, went-on falling 0.286 to 0.118. Activity: Proj L p90 liveliest (0.279, 32.2% go nowhere), the Open deadest (0.194, 65.7%, 338,293 touches); 13:00 busiest, 02:00 quietest, engine within ~2 pp at every hour ADDED 19 Dec, the odds themselves (walk-forward, so out-of-sample misses): (4) the REVERSAL % is out by line and the sign flips - Proj L p75 reversed 7.8 pts more than said (40 of 40 markets), Proj L p50 4.9 less (40 of 40), the open right to 0.1; breakout % within 1.7 on every line; holds on full-window touches and in both halves. (5) The clock moves a reading by a few points: a 20-30% breakout reading came true 29% at 02:00 and 12-13:00, 23% from 16:00. (6) The call is one-sided: a 10+ pt lean to breakout won 62-68% of resolved touches at every hour, a 10+ pt lean to reversal won only 45-55%.",
+   "decision": "OVERTURNS the four-market read of 18 Dec that NQ's bigger 4th touches were a lead - NQ is an outlier and the distance effect did not replicate; only the slowdown did. The big-move read over-calls progressively at the top (+1.2, -0.6, -2.8, -3.9, -4.1 pp), which corroborates the vts-touch-calibration premise from a different slice",
+   "next": "Description of the printed number, not a trade and not a tested fix. Candidate for its own prereg: a per-line shift between reversal and nothing, tested walk-forward. Still open from the owner's 16 Dec list: trailing stop on a disagreeing touch; the one-trade book beyond 4 markets. Nothing is claimed as tradeable and nothing is proposed off it. Of 13 lines exactly one clears p<0.05 (Proj L p75, 13 of 40, p=0.038, gap -0.013) where 0.65 is expected by chance and the gap is under the 0.02 usable bar: not claimed. Touches from 18:00 are 100% truncated by the 22:00 data end and flagged on the page",
+   "from": [
+    [
+     "Section 54 tables",
+     "vts-one-read-cog-vs-ours"
+    ]
+   ],
+   "links": [
+    [
+     "Page",
+     "vol-line-conditions.html"
+    ],
+    [
+     "Atlas",
+     "analysis/output/vol-line-atlas/atlas.json"
+    ],
+    [
+     "Register",
+     "plans/RESEARCH_REGISTER.md"
+    ],
+    [
+     "Odds tables",
+     "analysis/output/vol-line-atlas/calibration.json"
+    ]
+   ],
+   "log": [
+    "2026-12-18 built on 4 markets on the owner's brief",
+    "2026-12-19 owner: run it across all 40 markets. Rebuilt on 40; the 4-market retouch read did not survive",
+    "2026-12-19 owner: per-line tables on the page + the % against the clock. Sections 14-18 added; reversal % out by line (PL75 +7.8, PL50 -4.9, 40 of 40 each), clock effect a few points, reversal lean near a coin flip"
+   ],
+   "updated": "2026-12-19"
+  },
+  {
    "id": "kronos-zero-shot-range",
    "programme": "Builds",
-   "column": "running",
-   "verdict": "",
+   "column": "done",
+   "verdict": "SCREEN: NO (exploratory)",
    "title": "Kronos (open K-line foundation model) zero-shot: does its path cloud beat our clock / HAR / Multiverse on rest-of-day range?",
    "theory": "Kronos (shiyu-coder/Kronos, AAAI 2026, MIT): decoder-only transformer over tokenised OHLCV, 12B candles from 45 exchanges; weights for 25M and 102M models; input up to 512 bars, output a sampled OHLCV path of any length",
    "why": "Owner asked 2026-12-18 how we could use it. Our frame is how far, not which way: its sampled paths give a range / band forecast we can score against validated benchmarks (multiverse-cloud-range CRPS +6.4% vs clock; HAR ladder). Direction from price history is null across our record (bias-learner, pa-bias-model, cog-analog, AnalogML), so direction is a secondary read only",
@@ -83,11 +355,12 @@
     "install torch CPU + weights: done 2026-12-18 (venv C:/Users/relli/.venvs/kronos, repo clone kronos-src)",
     "register EXPLORATORY row: done",
     "timing: Kronos-small 140 s a session (3 checkpoints, 12 paths, 128 x 15-min bars), mini 27 s; every session would take a week on this CPU",
-    "running 2026-12-18 22:30 London: small on every 5th session, mini on every 2nd session, below-normal priority (scripts/kronos-zero-shot-range/screen.py)",
+    "runs complete 2026-12-19: mini every 2nd session (2,487 rows), small every 5th (1,002 rows), top_p 1.0 sensitivity (203 rows)",
+    "route 1 sigma-scaled paths: run 2026-12-19 (scaled.py, rules fixed first, random-walk control), NO",
     "if anything: prereg on all 34 markets + forward"
    ],
-   "result": "",
-   "next": "Results when both runs finish (about a day). Method deviation from the brief: 15-minute bars (the library's slots) instead of 5-minute, 128-bar context and 12 paths, for CPU time; stated in RESULTS",
+   "result": "Kronos zero-shot loses to the plain clock by a wide margin: remaining-range CRPS skill -62% [-72, -50], 22:00 close -20% [-24, -17] (Kronos-mini, 2,487 rows, 5 markets, 2025-09 to 2026-12), 0 of 5 markets ahead, both halves, every checkpoint. Its sampled paths are far too narrow: 90% band covers the close 42% of the time, median forecast range half to three quarters of realised. Kronos-small (1,002 rows, 5 markets) the same: range -47% [-64, -41], close -27%, coverage 36%; full-tail sampling recovers a third of the gap. Cloud-vs-clock control +7.7% as banked. Bug audit clean. Pass bar (beats clock, CI > 0) missed; no prereg. ROUTE 1 (sigma-scaled paths, owner ask 2026-12-19): NO. Stretched so its close spread matches the clock's, Kronos is -192% [-242, -154] on range vs the clock and -157% vs a random walk scaled the same way (1,245 rows, 5 markets, 0 of 5 positive). The shape is wrong, not just the size: its paths wander 2.2-2.4x their close spread against 1.3x for real sessions. Pictures in analysis/output/kronos-zero-shot-range/figures/",
+   "next": "Nothing scheduled. Routes left: fine-tune on our bars (paid GPU, owner call); the realism-generator route is answered by the range-to-close ratio",
    "links": [
     "https://github.com/shiyu-coder/Kronos",
     "https://arxiv.org/abs/2508.02739",
@@ -104,7 +377,7 @@
      "text": "Owner asked for a read of the repo; README, arXiv abstract and HF card read; record checked: no neural / foundation model ever run here; adjacent direction work all null."
     }
    ],
-   "updated": "2026-12-18"
+   "updated": "2026-12-19"
   },
   {
    "id": "ema9-vwap-20bar",

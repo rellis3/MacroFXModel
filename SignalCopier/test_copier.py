@@ -588,6 +588,85 @@ def test_allow_min_lot_takes_the_minimum_on_a_small_account():
     assert lots == 0.01 and "2.0× the 25.00 target" in why and "Allow min lot" in why
 
 
+def test_time_slot_reads_uk_wall_clock_winter_and_summer():
+    cfg = sc.DEFAULT_CFG
+    uk = sc.ZoneInfo("Europe/London")
+    at = lambda y, mo, d, h, mi: datetime(y, mo, d, h, mi, tzinfo=uk).timestamp()
+    assert sc.time_slot(at(2026, 12, 18, 7, 0), cfg)[0] == "morning"
+    assert sc.time_slot(at(2026, 12, 18, 14, 30), cfg)[0] == "ny_open"
+    assert sc.time_slot(at(2026, 7, 1, 14, 30), cfg)[0] == "ny_open"          # BST: 13:30 UTC is still 14:30 UK
+    assert sc.time_slot(at(2026, 12, 18, 16, 30), cfg)[0] == "afternoon"
+    assert sc.time_slot(at(2026, 12, 18, 12, 0), cfg)[0] == "other"
+
+
+def _slot_around_now(**slot):
+    m = datetime.now(sc.ZoneInfo("Europe/London"))
+    m = m.hour * 60 + m.minute
+    hm = lambda x: f"{x // 60:02d}:{x % 60:02d}"
+    return {"time_slots": {"ny_open": {"from": hm(max(0, m - 5)), "to": hm(min(1439, m + 5)), **slot}}}
+
+
+def test_switched_off_time_slot_skips_new_signals_but_not_by_hand():
+    cp, _ = make(_slot_around_now(on=False))
+    cp.on_message(101, DAILY, datetime.now(timezone.utc))
+    assert statuses(cp)["101:0"] == "skipped"
+    assert "New York open slot, which is switched off" in cp.execs["101:0"]["reason"]
+    assert cp.send_manual("101:0")["ok"] and statuses(cp)["101:0"] == "open"
+    cp, _ = make()                                         # defaults: every slot on, as before
+    cp.on_message(101, DAILY, datetime.now(timezone.utc))
+    assert statuses(cp)["101:0"] == "open"
+
+
+def test_time_slot_has_its_own_entry_drift():
+    cp, _ = make(_slot_around_now(on=True, drift_r=0.5))
+    cp.prices["USDJPY"] = 157.60                           # 0.33R worse: over the global 0.25, under the slot's 0.5
+    cp.on_message(101, DAILY, datetime.now(timezone.utc))
+    assert statuses(cp)["101:0"] == "open"
+    cp, _ = make(_slot_around_now(on=True, drift_r=0.1))
+    cp.prices["EURJPY"] = 176.45 + 0.0                     # better than his entry: never a drift skip
+    cp.prices["USDJPY"] = 157.60
+    cp.on_message(101, DAILY, datetime.now(timezone.utc))
+    st = statuses(cp)
+    assert st["101:0"] == "skipped" and "max 0.1R (New York open limit)" in cp.execs["101:0"]["reason"], cp.execs["101:0"]
+    assert st["101:1"] == "open"
+
+
+class _DroppingClient(_Client):
+    def __init__(self, msgs):
+        super().__init__(msgs)
+        self.up, self.connects = False, 0
+
+    def is_connected(self):
+        return self.up
+
+    async def connect(self):
+        self.connects += 1
+        self.up = self.connects >= 2                           # first attempt fails, second works
+
+
+def test_watchdog_reconnects_and_reads_back_what_was_missed():
+    """17-18 Dec 2026: the client dropped at 21:00 UTC and never came back; a whole day of signals was missed."""
+    import asyncio
+    cp, kv = make({"tg_topic": 6319})
+    cp.push_status = lambda: None
+    now = datetime.now(timezone.utc)
+    cp.tg["last_ok_at"] = int((now - timedelta(hours=10)).timestamp())
+    msgs = [_Msg(700, "SELL GBPJPY now at 211.20\nStop loss (SL) 211.60", now - timedelta(hours=8)),
+            _Msg(701, "SELL USDJPY now at 157.70\nStop loss (SL) 157.96", now - timedelta(seconds=30))]
+    client = _DroppingClient(msgs)
+    ok = lambda m: True
+    assert asyncio.run(sc.ensure_connected(cp, client, 0, ok)) is False
+    assert cp.tg["state"] == "reconnecting" and sum("lost its Telegram" in a[0] for a in cp.alerts) == 1
+    assert asyncio.run(sc.ensure_connected(cp, client, 0, ok)) is True
+    assert cp.tg["state"] == "connected" and "down_since" not in cp.tg
+    st = statuses(cp)
+    assert st["700:0"] == "skipped" and "missed while the bot was off" in cp.execs["700:0"]["reason"]
+    assert st["701:0"] == "open", st
+    assert sum("lost its Telegram" in a[0] for a in cp.alerts) == 1
+    assert any("reconnected" in a[0] for a in cp.alerts) and cp.catchup_last["why"] == "reconnect"
+    assert asyncio.run(sc.ensure_connected(cp, client, 0, ok)) is True and client.connects == 2
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for f in fns:

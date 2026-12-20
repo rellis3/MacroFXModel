@@ -39,6 +39,25 @@ export const wordCount = s => (String(s ?? '').replace(/<[^>]*>/g, ' ').match(/[
 /** The Evidence Book's verdict word for an id, or null when the id is unknown (a test fails if any id used here goes missing). */
 // A verdict the code audit reopened or could not verify (js/evidenceAudit.js) is not settled: the chip says so.
 const auditTag = id => { const s = auditStatus(id); return s === 'reopened' ? ' (reopened, not settled)' : s === 'unverified' ? ' (unverified)' : ''; };
+// THE FLOW BESIDE THE CUSHION (2026-12-19, "a number never travels alone"): the plumbing read's first three states (js/fundingRead.js buildPlumbingRead), so the
+// funding card never shows the reverse repo cushion without whether the Fed is adding and whether the cash gets through. Selects only.
+export function plumbFlow(pl) {
+  const st = id => pl?.steps?.find(x => x.id === id)?.state ?? null, amount = st('amount'), fed = st('fed'), through = st('through'), tap = st('tap'), offshore = st('offshore');
+  if (!amount && !fed && !through) return null;
+  const line = [amount && `Reserves ${amount}`, fed && `Fed ${fed}`, through && `cash ${through}`].filter(Boolean).join(', ');
+  return { amount, fed, through, tap, offshore, line, changed: (pl.steps ?? []).filter(x => x.changed).map(x => x.id) };
+}
+
+// THE FUNDING LIGHT from the flow (owner yes 2026-12-19): until then the light was graded on the reverse repo cushion alone (its percentile has sat under 10 since
+// Jan 2026, so the light was amber every day whatever the Fed did). Red: cash not getting through on ordinary days, or dollars short abroad. Amber: firm, the Fed
+// shrinking, reserves falling, the emergency tap used on an ordinary day, or dollars dear abroad. Else green. Description only, like the steps it reads.
+export function flowLevel(f) {
+  if (!f) return null;
+  if (f.through === 'tight' || f.offshore === 'short') return 'stress';
+  if (f.through === 'firm' || f.fed === 'shrinking' || f.amount === 'falling' || f.tap === 'used on an ordinary day' || f.offshore === 'dear') return 'watch';
+  return 'ok';
+}
+
 export function evidenceChip(id, label) { const e = DESK_EVIDENCE.find(x => x.id === id); return e ? { id, label, verdict: String(e.verdict).toUpperCase() + auditTag(id) } : null; }
 export const EVIDENCE_IDS = ['band-reach-from-here', 'gex-range', 'surprise-size', 'calendar-range-profile', 'cb-tone-direction'];
 const ev = (...a) => evidenceChip(...a);
@@ -231,7 +250,8 @@ function posterFacts({ d, run, rul, sc, rank, order, sc1w, sc4h, calRows, winds,
   const gate = g0 ? { level: 'info', word: NLW[g0.netliq] ?? 'n/a', netliqZ: g0.netliqZ ?? null, creditZ: g0.creditZ ?? null, curveZ: g0.curveZ ?? null, note: 'information only' } : null;
   const fi = Object.fromEntries((d.FUND?.items ?? []).map(i => [i.id, i.stat])), rrp = fi.rrp, res = fi.reserves, bas = fi.basisTrade;
   const hits = [rrp && rrp.pctile <= 10, res && res.change < -50, bas && bas.pctile <= 10].filter(Boolean).length;
-  const funding = rrp || res || bas ? { level: hits >= 2 ? 'stress' : hits === 1 ? 'watch' : 'ok', rrp: rrp?.value ?? null, rrpPct: rrp?.pctile ?? null, res: res?.value ?? null, resChg: res?.change ?? null, basis: bas?.value ?? null } : null;
+  const flow = plumbFlow(d.FUND?.plumbing);      // the light reads the flow when the plumbing read is there; the old cushion count only without it
+  const funding = rrp || res || bas ? { level: flowLevel(flow) ?? (hits >= 2 ? 'stress' : hits === 1 ? 'watch' : 'ok'), rrp: rrp?.value ?? null, rrpPct: rrp?.pctile ?? null, res: res?.value ?? null, resChg: res?.change ?? null, basis: bas?.value ?? null , flow } : null;
   const credit = ccc ? { level: foundation.level, ccc: ccc.oas, chg: ccc.chg20d, pct5: ccc.pctile5y, pct5Years: ccc.pctile5yWindow?.years ?? null, ig: ig?.oas ?? null, igPct: ig?.pctile1y ?? null } : null;
   const ladder = order.map(c => ({ ccy: c, w1: sc1w[c], w4: sc4h?.[c] ?? null, word: sc1w[c] >= 1 ? 'Firm' : sc1w[c] <= -1 ? 'Weak' : 'Neutral' }));
   const seen = new Set(), events = []; for (const r of calRows) { const kk = r.time + '|' + r.ccy; if (seen.has(kk)) continue; seen.add(kk); events.push({ name: r.name, ccy: r.ccy, time: lonHm(r.ms) }); if (events.length >= 3) break; }

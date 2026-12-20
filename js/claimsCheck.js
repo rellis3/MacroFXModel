@@ -103,11 +103,20 @@ export function validateClaims(obj) {
  * story's context rules (js/jarvis/helixStoryCore.js storyContext), each with the figures that must travel with its topic.
  */
 export function storyClaimsSections(run, story, rules, evidence) {
-  const nulls = (evidence ?? []).filter(e => e.verdict === 'null' || e.verdict === 'underpowered').map(e => `- [${e.id}, ${e.verdict}] ${e.claim}`).join('\n');
   const text = [['thesis', `${story?.thesis?.headline ?? ''}. ${story?.thesis?.say ?? ''}`], ...(story?.stories ?? []).map((x, i) => [`story ${i + 1}: ${x.title}`, x.say]),
     ['what would show it wrong', story?.against], ['open question', story?.question]].filter(([, t]) => t);
+  return publishedClaimsSections({ what: "Helix's morning story, spoken on the video and the podcast", parts: text, run, rules, evidence });
+}
+
+/**
+ * The same check for any published text (2026-12-19: the Letter's AI Editor and the podcasts): `parts` = [[label, text]], checked against the day's analysts'
+ * reports, the context rules (js/jarvis/helixStoryCore.js storyContext) and the Evidence Book's nulls.
+ */
+export function publishedClaimsSections({ what, parts, run, rules, evidence }) {
+  const nulls = (evidence ?? []).filter(e => e.verdict === 'null' || e.verdict === 'underpowered').map(e => `- [${e.id}, ${e.verdict}] ${e.claim}`).join('\n');
+  const text = (parts ?? []).filter(([, t]) => t);
   return [
-    ["What will be published: Helix's morning story, spoken on the video and the podcast (each part labelled)", text.map(([w, t]) => `### ${w}\n${t}`).join('\n\n')],
+    [`What will be published: ${what} (each part labelled)`, text.map(([w, t]) => `### ${w}\n${t}`).join('\n\n')],
     ['Context the desk holds for these topics (a headline number on one of these topics must not go out without it)', (rules ?? []).length ? rules.map(r => `- ${r.topic}: ${r.note}`).join('\n') : '(none today)'],
     ["The analysts' reports", Object.fromEntries(Object.entries(run?.analysts ?? {}).filter(([, a]) => a.ok).map(([id, a]) => [id, { headline: a.report.headline, points: (a.report.points ?? []).map(p => p.claim) }]))],
     ['Ideas the Evidence Book tested and found null or underpowered', nulls || '(none)'],

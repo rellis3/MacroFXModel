@@ -13,6 +13,8 @@ found null or underpowered.
 
 You also read Helix's morning story (the thesis and stories spoken on the video and podcast) before it is recorded. Then
 there is no book: you get the story, the context the desk holds for its topics, the analysts' reports and the null ideas.
+Since 2026-12-19 you also read the Helix Letter's AI Editor text and the podcast scripts (four hosts in conversation, labelled by chapter), with the same
+material. The first section names which you are reading. In a podcast a point can be spread over several lines or hosts: judge each chapter as a whole.
 
 Find what a careful reader could fairly object to:
 - **unsourced**: a number or fact that is not in the desk's material. Use the script's list, and check that each

@@ -662,7 +662,7 @@ export const DERIVED = {
      "exists": true,
      "lastModified": "2026-09-20",
      "hub": [
-      "macro"
+      "retired"
      ]
     }
    ],
@@ -2241,6 +2241,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/bisView.js",
+     "js/terminal/jarvisModBroadcast.js",
      "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/links.js",
      "js/terminal/macroSubtabs.js",
@@ -4049,6 +4050,7 @@ export const DERIVED = {
      "js/terminal/gammaLivePanel.js",
      "js/terminal/ivSurfaceCore.js",
      "js/terminal/jarvisViewVolSurface.js",
+     "js/terminal/optionsRead.js",
      "js/terminal/optionsView.js",
      "js/terminal/smileView.js",
      "js/terminal/terminalFeel.js",
@@ -5189,6 +5191,7 @@ export const DERIVED = {
      "js/terminal/jarvisViewGammaPillar.js",
      "js/terminal/jarvisViewVolSurface.js",
      "js/terminal/macroSubtabs.js",
+     "js/terminal/optionsRead.js",
      "js/terminal/optionsView.js",
      "js/terminal/paperBoardsView.js",
      "js/terminal/terminalTabs.js",
@@ -5803,7 +5806,7 @@ export const DERIVED = {
   }
  },
  "unclassified": [],
- "rootPageCount": 286,
+ "rootPageCount": 287,
  "packFeeds": 120,
- "generatedAt": "2026-12-18"
+ "generatedAt": "2026-12-20"
 };

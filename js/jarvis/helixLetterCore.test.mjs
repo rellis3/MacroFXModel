@@ -163,3 +163,18 @@ console.log('helixLetterCore: ok');
   assert.equal(buildSpecialEdition({ snap, releaseKey: 'x' }), null);
 }
 console.log('scenarios block ok');
+
+// THE PLUMBING READ on the Letter's plumbing page (2026-12-19): the five steps ride with the gauges; no read, no block; a failed read is dropped
+{
+  const { plumbingBlock, plumbingReadBlock } = await import('./helixLetterCore.js');
+  const fr = { ok: true, plumbing: { asOf: '2026-12-18', comparedWith: '2026-12-11', line: 'Plumbing: reserves flat; Fed adding.', evidence: 'Description only.', steps: [
+    { id: 'amount', n: 1, question: 'How much cash is there?', state: 'flat', prev: 'flat', changed: false, text: 'Bank reserves $3.00tn.', teach: 't' },
+    { id: 'through', n: 3, question: 'Is the cash getting through?', state: 'at the floor', prev: 'firm', changed: true, text: 'SOFR minus IORB +2bp.', teach: 't' }] } };
+  const b = plumbingBlock({ asOf: '2026-12-18', items: [{ id: 'rrp', label: 'Reverse repo', unit: '$bn', value: 0.5 }] }, fr);
+  assert.equal(b.items.length, 1); assert.equal(b.read.steps.length, 2); assert.equal(b.read.steps[1].prev, 'firm'); assert.equal(b.read.steps[1].changed, true);
+  assert.equal(plumbingBlock(null, fr).read.comparedWith, '2026-12-11');        // the steps alone still make a page
+  assert.equal(plumbingBlock({ items: [{ id: 'rrp', value: 0.5 }] }, null).read, null);
+  assert.equal(plumbingReadBlock({ ok: false, plumbing: fr.plumbing }), null);
+  assert.equal(plumbingBlock(null, null), null);
+}
+console.log('plumbing read block ok');

@@ -1,0 +1,57 @@
+{
+  "id": "validation-noise-area-nq",
+  "at": "2026-12-20T00:13:02.441Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "context",
+  "notes": [
+    "bar not found (no pass bar in results.json or the prereg §5/§6; UNDERPOWERED cannot be checked against a bar)"
+  ],
+  "inputs": {
+    "prereg": "forge/VALIDATION_NOISE_AREA_NQ_PREREG.md",
+    "preregRegistered": "2026-12-20",
+    "preregFirstCommit": {
+      "sha": "002c0a2c",
+      "date": "2026-12-20T00:08:30Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/validation-noise-area-nq/results.json",
+    "resultsMd": "analysis/output/validation-noise-area-nq/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-20T00:11:55.677209+00:00",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "context",
+    "verdictSource": "results.json verdict",
+    "seed": 20261220,
+    "B": 2000,
+    "blocks": 15,
+    "bar": null,
+    "barSource": null,
+    "gateN": null,
+    "registeredMde": null,
+    "registeredMdeProse": null,
+    "controls": [
+      "6_benchmark",
+      "permutation_null_pct",
+      "8_style_mirror",
+      "mirror_mean_bp",
+      "mirror_ci_bp"
+    ],
+    "splits": [
+      "years"
+    ],
+    "latestScoredDate": {
+      "key": "window.1",
+      "date": "2026-08-21"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

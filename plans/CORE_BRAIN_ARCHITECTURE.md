@@ -276,6 +276,8 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `day-bias` 1-day bias | 4 | shadow (2026-12-07) | `js/core/dayBias.js`, `/api/core/day-bias` | macro-outlook, macro-outlook.html | A direction for every market for the next London day from price, dollar and rates & risk inputs at midnight; weights and hit rates from scripts/day-bias-replay (OOS 49.7% all, 50.3% strong); graded daily inside the macro outlook record |
 | `macro-outlook` Macro outlook (20/5/1-day) | 4 | shadow (2026-12-07) | `js/core/macroOutlook.js`, `/api/core/macro-outlook`, `/api/core/macro-outlook/record` | macro-outlook.html | Per asset: direction only from validated rules at their tested horizon (probability = the rule's out-of-sample hit rate), unproven leans at 50%, 1-day from `day-bias` at its replay rate; alignment, catalysts, positioning, range. Write-once midnight snapshot built on the night's swing book; graded forward |
 | `day-card` Day card (bias, weighting, day map, plan) | 4 | shadow (2026-12-08) | `js/core/dayCard.js`, `/api/core/day-card`, `/api/core/day-card/record` | day-card.html | One card per market at London midnight, built only on macro-outlook: bias from a validated rule, else the tested drift (indices, gold long), else STAND ASIDE; every input's vote shown with counts yes/no; day map and plan from the vol-forecast open-to-high/low lines (plan untested); Telegram-style text; graded per tier from the stored midnight outlook snapshots |
+| `country-regime` Country regime (growth x inflation, eight economies) | 3 | shadow (2026-12-19) | `js/core/countryRegime.js`, `/api/core/country-regime` | asset-bias | The quadrant for all eight economies from the fundamental-core pillars (growth, labour, demand; inflation) with the priced policy path and the series quadrant beside it where held. Context, no vote. Germany reads the euro area |
+| `asset-bias` Asset bias (one bias per market) | 4 | shadow (2026-12-19) | `js/core/assetBias.js`, `/api/core/asset-bias` | asset-bias.html | The swing book score read as BULLISH / BEARISH / NEUTRAL for every market, its votes grouped into seven layers that add up to the score, the economies it reads, the price state (trend, volatility, break alarm) and what changed. No new weights |
 | `term-premium` | 3 | Term premium | /api/term-premium |
 | `leading-indicators` | 3 | Leading indicators (OECD) | /api/leading-indicators |
 | `commodity-fx` | 3 | Commodity currencies | /api/commodity-fx |
@@ -603,3 +605,19 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     KEEPER quoted a tally taken before the last two seats were built; the forecaster's `event_tag: 'none'` was being read as an
     event on all 51 instruments. Of the 25 studies the seats stand on, 4 are validated, 7 null, 6 underpowered, 6 unconfirmed,
     2 context — which is the honest headline, and the page leads with it.
+- **2026-12-19:** Owner: "build the best one from the parts of the others but every asset needs a bias"; "we need similar [macro] for German, UK,
+  Canadian, Japan, Swiss, euro". Two shadow datasets, no new weights and no new pulls:
+  - `country-regime` (L3): the growth x inflation quadrant for all eight economies from the fundamental-core pillars, the priced path beside it,
+    and the series quadrant where held (a disagreement is flagged). Japan, Switzerland, Australia and New Zealand had no quadrant before.
+    Germany reads the euro area (German-only releases are not held). Context only: the quadrant tilt is UNDERPOWERED.
+  - `asset-bias` (L4): the swing book score read as BULLISH / BEARISH / NEUTRAL for all 42 markets, its votes grouped into seven layers that add
+    up to the score (the FX slow vote split back into the swing-bias inputs), the economies each market reads, a price state from the swing
+    book's bars (trend, volatility, a CUSUM break alarm; description, untested as predictors) and what changed against the stored snapshots.
+  - View: asset-bias.html. Hub: regime.html, regime-viewer.html and regime-backtest.html moved to Retired (nothing deleted; routes unchanged).
+    The hub now applies a retirement over a saved layout once (`NAV_MOVES`), keeping the rest of the owner's layout.
+- **2026-12-20:** `asset-bias` intraday (owner: "add the intraday watch flags and shadow re-read"; "track the price in OANDA at the read times and see
+  if over the day the bias was right"). Four write-once reads a weekday (06:00, 08:00, 14:30, 21:00 London; KV `asset_bias_rev_<date>_<hhmm>`):
+  every market's OANDA mid against the midnight snapshot's close, watch flags (1.5 daily sigma against the bias; high-impact releases since
+  midnight) and a shadow re-read (the swing book rebuilt with the live mid as today's bar). The bias never changes intraday. Routes
+  `/api/core/asset-bias/intraday` and `/api/core/asset-bias/record` (the midnight bias graded to each read and to the day close against a
+  same-mix benchmark, excess interval taken across days; shadow flips graded from their read to the close). Under 60 days: a running count.

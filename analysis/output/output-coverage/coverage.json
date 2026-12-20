@@ -1,0 +1,1047 @@
+{
+ "builtAt": "2026-12-19T12:34:33.232Z",
+ "deskRoutes": 111,
+ "desk": {
+  "other": [
+   "analyst-scorecard",
+   "asia-today",
+   "beigebook/latest",
+   "book-risk",
+   "cb-expectations",
+   "chain-read",
+   "consumer-confidence",
+   "copper-gold",
+   "cpi",
+   "crack",
+   "daily-open-fib",
+   "daily-read",
+   "daily-snapshot",
+   "data-health",
+   "desk-memory",
+   "desk-watch",
+   "desk-weekly",
+   "direction-ledger",
+   "earnings-ahead",
+   "econ-surprise",
+   "econ-trend",
+   "em-gauges",
+   "eod-review",
+   "event-day",
+   "exhaustion-ladder",
+   "fed-speakers",
+   "forecast-path/iv",
+   "forecast-path/summary",
+   "gdp",
+   "global-read",
+   "gold-etf-flow",
+   "hedging-summary",
+   "ism",
+   "labor-market",
+   "ledger",
+   "market-sense/last",
+   "morning-brief",
+   "oanda-book/history",
+   "options-skew",
+   "ppi",
+   "rate-diff",
+   "real-yield",
+   "retail-sales",
+   "risk-flags",
+   "speech-drift",
+   "spread-episodes/live",
+   "thesis-reality",
+   "today-reads",
+   "trade-balance",
+   "treasury-auctions",
+   "trend-basket",
+   "weekmap",
+   "wider-market",
+   "yield-coupling",
+   "yield-curve",
+   "yield-spread/plan"
+  ],
+  "credit": [
+   "bank-credit",
+   "chain-extra",
+   "credit-board",
+   "credit-quality",
+   "credit-stress"
+  ],
+  "macro": [
+   "calendar-ahead",
+   "event-odds",
+   "events",
+   "fiscal/events",
+   "leading-indicators",
+   "macro-changes",
+   "macro-scorecard",
+   "nowcast",
+   "release-calls",
+   "release-reactions"
+  ],
+  "currencies": [
+   "carry-vol",
+   "commodity-fx",
+   "fair-value",
+   "fx-expiries",
+   "hmm/regimes",
+   "macro-regime-fx",
+   "rates-regime",
+   "regime",
+   "xccy-basis"
+  ],
+  "rates": [
+   "cb-pricing",
+   "core/cb-pricing",
+   "fed-path",
+   "global-yields",
+   "intl-yields",
+   "policy-rates",
+   "rates",
+   "rbnz/decisions",
+   "term-premium",
+   "world-rates"
+  ],
+  "positioning": [
+   "cot-extremes",
+   "cot-state",
+   "oi-levels",
+   "oi-today"
+  ],
+  "vol": [
+   "cvol",
+   "range-calls",
+   "vol-forecast",
+   "vol-forecast/intelligence",
+   "vol-forecast/persist-ladder/json",
+   "vol-forecast/session",
+   "vol-forecast/weekly",
+   "world-stress"
+  ],
+  "news": [
+   "desk-news",
+   "gpr",
+   "news-outcome"
+  ],
+  "funding": [
+   "funding-read",
+   "liquidity-board",
+   "liquidity-gate/live",
+   "liquidity-pulse/data"
+  ],
+  "prices": [
+   "levels",
+   "swing-map"
+  ]
+ },
+ "rows": [
+  {
+   "id": "story",
+   "name": "Morning story (thesis + 3 stories)",
+   "usesStory": true,
+   "claimsChecked": true,
+   "checks": "live",
+   "routes": 111,
+   "topics": {
+    "other": [
+     "analyst-scorecard",
+     "asia-today",
+     "beigebook/latest",
+     "book-risk",
+     "cb-expectations",
+     "chain-read",
+     "consumer-confidence",
+     "copper-gold",
+     "cpi",
+     "crack",
+     "daily-open-fib",
+     "daily-read",
+     "daily-snapshot",
+     "data-health",
+     "desk-memory",
+     "desk-watch",
+     "desk-weekly",
+     "direction-ledger",
+     "earnings-ahead",
+     "econ-surprise",
+     "econ-trend",
+     "em-gauges",
+     "eod-review",
+     "event-day",
+     "exhaustion-ladder",
+     "fed-speakers",
+     "forecast-path/iv",
+     "forecast-path/summary",
+     "gdp",
+     "global-read",
+     "gold-etf-flow",
+     "hedging-summary",
+     "ism",
+     "labor-market",
+     "ledger",
+     "market-sense/last",
+     "morning-brief",
+     "oanda-book/history",
+     "options-skew",
+     "ppi",
+     "rate-diff",
+     "real-yield",
+     "retail-sales",
+     "risk-flags",
+     "speech-drift",
+     "spread-episodes/live",
+     "thesis-reality",
+     "today-reads",
+     "trade-balance",
+     "treasury-auctions",
+     "trend-basket",
+     "weekmap",
+     "wider-market",
+     "yield-coupling",
+     "yield-curve",
+     "yield-spread/plan"
+    ],
+    "credit": [
+     "bank-credit",
+     "chain-extra",
+     "credit-board",
+     "credit-quality",
+     "credit-stress"
+    ],
+    "macro": [
+     "calendar-ahead",
+     "event-odds",
+     "events",
+     "fiscal/events",
+     "leading-indicators",
+     "macro-changes",
+     "macro-scorecard",
+     "nowcast",
+     "release-calls",
+     "release-reactions"
+    ],
+    "currencies": [
+     "carry-vol",
+     "commodity-fx",
+     "fair-value",
+     "fx-expiries",
+     "hmm/regimes",
+     "macro-regime-fx",
+     "rates-regime",
+     "regime",
+     "xccy-basis"
+    ],
+    "rates": [
+     "cb-pricing",
+     "core/cb-pricing",
+     "fed-path",
+     "global-yields",
+     "intl-yields",
+     "policy-rates",
+     "rates",
+     "rbnz/decisions",
+     "term-premium",
+     "world-rates"
+    ],
+    "positioning": [
+     "cot-extremes",
+     "cot-state",
+     "oi-levels",
+     "oi-today"
+    ],
+    "vol": [
+     "cvol",
+     "range-calls",
+     "vol-forecast",
+     "vol-forecast/intelligence",
+     "vol-forecast/persist-ladder/json",
+     "vol-forecast/session",
+     "vol-forecast/weekly",
+     "world-stress"
+    ],
+    "news": [
+     "desk-news",
+     "gpr",
+     "news-outcome"
+    ],
+    "funding": [
+     "funding-read",
+     "liquidity-board",
+     "liquidity-gate/live",
+     "liquidity-pulse/data"
+    ],
+    "prices": [
+     "levels",
+     "swing-map"
+    ]
+   },
+   "missing": [],
+   "bare": [],
+   "unguarded": [],
+   "shadowOnly": [],
+   "note": "written from the desk run; context rules and the claims check stop a bad draft; the listener runs in shadow (server.js _hsBuild)"
+  },
+  {
+   "id": "video-am",
+   "name": "Morning video",
+   "usesStory": true,
+   "claimsChecked": false,
+   "checks": null,
+   "routes": 42,
+   "topics": {
+    "other": [
+     "asia-today",
+     "daily-brief",
+     "drill-series",
+     "helix/broadcasts",
+     "helix/bundle",
+     "helix/diary",
+     "helix/factcheck/pre",
+     "helix/letter",
+     "helix/scorecard",
+     "helix/spoken",
+     "helix/story",
+     "helix/week",
+     "helix/week-ahead",
+     "helix/weekly-editor",
+     "jarvis/morning",
+     "jarvis/voice/info",
+     "state",
+     "wider-market"
+    ],
+    "positioning": [
+     "core/cot",
+     "core/oi"
+    ],
+    "rates": [
+     "core/macro-series/points",
+     "g10-rates",
+     "vol-forecast/hit-rates"
+    ],
+    "prices": [
+     "core/session-refs"
+    ],
+    "vol": [
+     "core/vol-forecast",
+     "cvol",
+     "helix/stress",
+     "vol-forecast",
+     "vol-forecast/event-impact",
+     "vol-forecast/intraday-profile",
+     "vol-forecast/ladder-v2/qlike-today",
+     "vol-forecast/session",
+     "vol-terrain"
+    ],
+    "macro": [
+     "event-odds",
+     "events",
+     "macro-changes",
+     "release-reactions"
+    ],
+    "funding": [
+     "funding-board",
+     "funding-read"
+    ],
+    "currencies": [
+     "fx-carry",
+     "fx-expiries",
+     "xccy-basis"
+    ]
+   },
+   "missing": [
+    "credit",
+    "news"
+   ],
+   "bare": [],
+   "unguarded": [],
+   "shadowOnly": [],
+   "note": "speaks the morning story; the rest of the script is built by code from the broadcast inputs (js/terminal/broadcastCore.js), then reworded for speech by one model call with checks (js/jarvis/helixSpoken.js)"
+  },
+  {
+   "id": "video-pm",
+   "name": "Evening video",
+   "usesStory": false,
+   "claimsChecked": false,
+   "checks": null,
+   "routes": 42,
+   "topics": {
+    "other": [
+     "asia-today",
+     "daily-brief",
+     "drill-series",
+     "helix/broadcasts",
+     "helix/bundle",
+     "helix/diary",
+     "helix/factcheck/pre",
+     "helix/letter",
+     "helix/scorecard",
+     "helix/spoken",
+     "helix/story",
+     "helix/week",
+     "helix/week-ahead",
+     "helix/weekly-editor",
+     "jarvis/morning",
+     "jarvis/voice/info",
+     "state",
+     "wider-market"
+    ],
+    "positioning": [
+     "core/cot",
+     "core/oi"
+    ],
+    "rates": [
+     "core/macro-series/points",
+     "g10-rates",
+     "vol-forecast/hit-rates"
+    ],
+    "prices": [
+     "core/session-refs"
+    ],
+    "vol": [
+     "core/vol-forecast",
+     "cvol",
+     "helix/stress",
+     "vol-forecast",
+     "vol-forecast/event-impact",
+     "vol-forecast/intraday-profile",
+     "vol-forecast/ladder-v2/qlike-today",
+     "vol-forecast/session",
+     "vol-terrain"
+    ],
+    "macro": [
+     "event-odds",
+     "events",
+     "macro-changes",
+     "release-reactions"
+    ],
+    "funding": [
+     "funding-board",
+     "funding-read"
+    ],
+    "currencies": [
+     "fx-carry",
+     "fx-expiries",
+     "xccy-basis"
+    ]
+   },
+   "missing": [
+    "credit",
+    "news"
+   ],
+   "bare": [],
+   "unguarded": [],
+   "shadowOnly": [],
+   "note": "no story in the evening; the code-built script has no funding, credit or positioning prose of its own (js/terminal/broadcastCore.js), then the speech rewording"
+  },
+  {
+   "id": "letter",
+   "name": "Helix Letter (pages)",
+   "usesStory": true,
+   "claimsChecked": false,
+   "checks": null,
+   "routes": 42,
+   "topics": {
+    "other": [
+     "asia-today",
+     "daily-brief",
+     "drill-series",
+     "helix/broadcasts",
+     "helix/bundle",
+     "helix/diary",
+     "helix/factcheck/pre",
+     "helix/letter",
+     "helix/scorecard",
+     "helix/spoken",
+     "helix/story",
+     "helix/week",
+     "helix/week-ahead",
+     "helix/weekly-editor",
+     "jarvis/morning",
+     "jarvis/voice/info",
+     "state",
+     "wider-market"
+    ],
+    "positioning": [
+     "core/cot",
+     "core/oi"
+    ],
+    "rates": [
+     "core/macro-series/points",
+     "g10-rates",
+     "vol-forecast/hit-rates"
+    ],
+    "prices": [
+     "core/session-refs"
+    ],
+    "vol": [
+     "core/vol-forecast",
+     "cvol",
+     "helix/stress",
+     "vol-forecast",
+     "vol-forecast/event-impact",
+     "vol-forecast/intraday-profile",
+     "vol-forecast/ladder-v2/qlike-today",
+     "vol-forecast/session",
+     "vol-terrain"
+    ],
+    "macro": [
+     "event-odds",
+     "events",
+     "macro-changes",
+     "release-reactions"
+    ],
+    "funding": [
+     "funding-board",
+     "funding-read"
+    ],
+    "currencies": [
+     "fx-carry",
+     "fx-expiries",
+     "xccy-basis"
+    ]
+   },
+   "missing": [
+    "credit",
+    "news"
+   ],
+   "bare": [],
+   "unguarded": [],
+   "shadowOnly": [],
+   "note": "the edition prints the story and the broadcast texts, plus its own data pages"
+  },
+  {
+   "id": "editor",
+   "name": "Helix Letter AI Editor",
+   "usesStory": false,
+   "claimsChecked": true,
+   "checks": "live",
+   "routes": 42,
+   "topics": {
+    "other": [
+     "asia-today",
+     "daily-brief",
+     "drill-series",
+     "helix/broadcasts",
+     "helix/bundle",
+     "helix/diary",
+     "helix/factcheck/pre",
+     "helix/letter",
+     "helix/scorecard",
+     "helix/spoken",
+     "helix/story",
+     "helix/week",
+     "helix/week-ahead",
+     "helix/weekly-editor",
+     "jarvis/morning",
+     "jarvis/voice/info",
+     "state",
+     "wider-market"
+    ],
+    "positioning": [
+     "core/cot",
+     "core/oi"
+    ],
+    "rates": [
+     "core/macro-series/points",
+     "g10-rates",
+     "vol-forecast/hit-rates"
+    ],
+    "prices": [
+     "core/session-refs"
+    ],
+    "vol": [
+     "core/vol-forecast",
+     "cvol",
+     "helix/stress",
+     "vol-forecast",
+     "vol-forecast/event-impact",
+     "vol-forecast/intraday-profile",
+     "vol-forecast/ladder-v2/qlike-today",
+     "vol-forecast/session",
+     "vol-terrain"
+    ],
+    "macro": [
+     "event-odds",
+     "events",
+     "macro-changes",
+     "release-reactions"
+    ],
+    "funding": [
+     "funding-board",
+     "funding-read"
+    ],
+    "currencies": [
+     "fx-carry",
+     "fx-expiries",
+     "xccy-basis"
+    ]
+   },
+   "missing": [
+    "credit",
+    "news"
+   ],
+   "bare": [],
+   "unguarded": [],
+   "shadowOnly": [],
+   "note": "writes its own words from the edition; code drops numbers not in the edition and fields missing context (contextGuard); a high-severity claim withholds its words (2026-12-19)"
+  },
+  {
+   "id": "podcast-weekly",
+   "name": "Podcast, weekly show",
+   "usesStory": true,
+   "claimsChecked": false,
+   "checks": "shadow",
+   "routes": 26,
+   "topics": {
+    "credit": [
+     "chain-extra",
+     "credit-board"
+    ],
+    "prices": [
+     "chain-live",
+     "ohlc"
+    ],
+    "rates": [
+     "core/cb-pricing",
+     "fed-path",
+     "fredhistory",
+     "g10-rates",
+     "intl-yields",
+     "real-yields"
+    ],
+    "positioning": [
+     "cot-state"
+    ],
+    "other": [
+     "crack",
+     "helix/podcast/forward",
+     "helix/podcast/script",
+     "helix/podcast/voice",
+     "helix/podcast/voice/info",
+     "helix/story"
+    ],
+    "news": [
+     "desk-news",
+     "gpr"
+    ],
+    "macro": [
+     "event-odds",
+     "events",
+     "helix/release-snapshot",
+     "release-history",
+     "release-layer1",
+     "release-reactions"
+    ],
+    "funding": [
+     "funding-read"
+    ]
+   },
+   "missing": [
+    "currencies",
+    "vol"
+   ],
+   "bare": [],
+   "unguarded": [],
+   "shadowOnly": [],
+   "note": "reads the week of stored morning stories (js/jarvis/helixPodcast.js) plus the podcast data reads"
+  },
+  {
+   "id": "podcast-themed",
+   "name": "Podcast, themed shows",
+   "usesStory": false,
+   "claimsChecked": false,
+   "checks": "shadow",
+   "routes": 17,
+   "topics": {
+    "credit": [
+     "chain-extra",
+     "credit-board"
+    ],
+    "prices": [
+     "chain-live",
+     "ohlc"
+    ],
+    "rates": [
+     "core/cb-pricing",
+     "fed-path",
+     "fredhistory",
+     "g10-rates",
+     "intl-yields",
+     "real-yields"
+    ],
+    "positioning": [
+     "cot-state"
+    ],
+    "other": [
+     "crack"
+    ],
+    "news": [
+     "desk-news",
+     "gpr"
+    ],
+    "macro": [
+     "events",
+     "release-reactions"
+    ],
+    "funding": [
+     "funding-read"
+    ]
+   },
+   "missing": [
+    "currencies",
+    "vol"
+   ],
+   "bare": [],
+   "unguarded": [],
+   "shadowOnly": [
+    "funding",
+    "credit",
+    "currencies",
+    "positioning"
+   ],
+   "note": "four hosts written by a model; context rules, claims check and listener in shadow (js/jarvis/helixPodcast.js shadowChecks, 2026-12-19)"
+  },
+  {
+   "id": "newsletter",
+   "name": "Desk newsletter (desk run)",
+   "usesStory": false,
+   "claimsChecked": true,
+   "checks": null,
+   "routes": 111,
+   "topics": {
+    "other": [
+     "analyst-scorecard",
+     "asia-today",
+     "beigebook/latest",
+     "book-risk",
+     "cb-expectations",
+     "chain-read",
+     "consumer-confidence",
+     "copper-gold",
+     "cpi",
+     "crack",
+     "daily-open-fib",
+     "daily-read",
+     "daily-snapshot",
+     "data-health",
+     "desk-memory",
+     "desk-watch",
+     "desk-weekly",
+     "direction-ledger",
+     "earnings-ahead",
+     "econ-surprise",
+     "econ-trend",
+     "em-gauges",
+     "eod-review",
+     "event-day",
+     "exhaustion-ladder",
+     "fed-speakers",
+     "forecast-path/iv",
+     "forecast-path/summary",
+     "gdp",
+     "global-read",
+     "gold-etf-flow",
+     "hedging-summary",
+     "ism",
+     "labor-market",
+     "ledger",
+     "market-sense/last",
+     "morning-brief",
+     "oanda-book/history",
+     "options-skew",
+     "ppi",
+     "rate-diff",
+     "real-yield",
+     "retail-sales",
+     "risk-flags",
+     "speech-drift",
+     "spread-episodes/live",
+     "thesis-reality",
+     "today-reads",
+     "trade-balance",
+     "treasury-auctions",
+     "trend-basket",
+     "weekmap",
+     "wider-market",
+     "yield-coupling",
+     "yield-curve",
+     "yield-spread/plan"
+    ],
+    "credit": [
+     "bank-credit",
+     "chain-extra",
+     "credit-board",
+     "credit-quality",
+     "credit-stress"
+    ],
+    "macro": [
+     "calendar-ahead",
+     "event-odds",
+     "events",
+     "fiscal/events",
+     "leading-indicators",
+     "macro-changes",
+     "macro-scorecard",
+     "nowcast",
+     "release-calls",
+     "release-reactions"
+    ],
+    "currencies": [
+     "carry-vol",
+     "commodity-fx",
+     "fair-value",
+     "fx-expiries",
+     "hmm/regimes",
+     "macro-regime-fx",
+     "rates-regime",
+     "regime",
+     "xccy-basis"
+    ],
+    "rates": [
+     "cb-pricing",
+     "core/cb-pricing",
+     "fed-path",
+     "global-yields",
+     "intl-yields",
+     "policy-rates",
+     "rates",
+     "rbnz/decisions",
+     "term-premium",
+     "world-rates"
+    ],
+    "positioning": [
+     "cot-extremes",
+     "cot-state",
+     "oi-levels",
+     "oi-today"
+    ],
+    "vol": [
+     "cvol",
+     "range-calls",
+     "vol-forecast",
+     "vol-forecast/intelligence",
+     "vol-forecast/persist-ladder/json",
+     "vol-forecast/session",
+     "vol-forecast/weekly",
+     "world-stress"
+    ],
+    "news": [
+     "desk-news",
+     "gpr",
+     "news-outcome"
+    ],
+    "funding": [
+     "funding-read",
+     "liquidity-board",
+     "liquidity-gate/live",
+     "liquidity-pulse/data"
+    ],
+    "prices": [
+     "levels",
+     "swing-map"
+    ]
+   },
+   "missing": [],
+   "bare": [],
+   "unguarded": [],
+   "shadowOnly": [],
+   "note": "written inside the desk run from the analysts' notes; claims-checked after saving (server.js _ccRun)"
+  },
+  {
+   "id": "poster",
+   "name": "Newsletter poster (atlas, newsletterTermV2)",
+   "usesStory": false,
+   "claimsChecked": false,
+   "checks": null,
+   "routes": 21,
+   "topics": {
+    "macro": [
+     "calendar-ahead",
+     "events",
+     "release-reactions"
+    ],
+    "currencies": [
+     "ccy-strength",
+     "regime-board"
+    ],
+    "credit": [
+     "credit-board"
+    ],
+    "prices": [
+     "desk-bars",
+     "levels"
+    ],
+    "other": [
+     "desk-run",
+     "desk-score",
+     "drill-series",
+     "replay/curve"
+    ],
+    "rates": [
+     "fed-path",
+     "rates"
+    ],
+    "funding": [
+     "funding-read",
+     "liquidity-gate/live"
+    ],
+    "news": [
+     "newsletter/archive"
+    ],
+    "positioning": [
+     "oi-store"
+    ],
+    "vol": [
+     "vol-clock",
+     "vol-forecast",
+     "world-stress"
+    ]
+   },
+   "missing": [],
+   "bare": [],
+   "unguarded": [],
+   "shadowOnly": [],
+   "note": "cards of numbers and states, no free prose"
+  },
+  {
+   "id": "terminal",
+   "name": "Desk Terminal (owner)",
+   "usesStory": false,
+   "claimsChecked": false,
+   "checks": null,
+   "routes": 105,
+   "topics": {
+    "other": [
+     "analyst-scorecard",
+     "autocorrelation",
+     "bias-engine",
+     "book-risk",
+     "cb-board",
+     "cb-expectations",
+     "chain-read",
+     "chain-stats",
+     "copper-gold",
+     "crack",
+     "desk-alerts",
+     "desk-ask",
+     "desk-ask/feedback",
+     "desk-ask/forget",
+     "desk-dayfc",
+     "desk-history",
+     "desk-paper/history",
+     "desk-quality",
+     "desk-risk",
+     "desk-run",
+     "desk-run/index",
+     "desk-score",
+     "desk-score/record",
+     "desk-season",
+     "desk-update",
+     "desk-watch",
+     "desk-weekly",
+     "econ-surprise",
+     "em-gauges",
+     "global-read",
+     "global-read/record",
+     "hedging-summary",
+     "jobs-read",
+     "lead-lag",
+     "live-layer",
+     "oanda-book/history",
+     "options-history",
+     "options-skew",
+     "pair-select",
+     "rate-diff",
+     "real-yield",
+     "research-pod",
+     "research-pod/papers",
+     "risk-flags",
+     "scenario",
+     "speech-drift",
+     "taylor-board",
+     "terminal-bundle",
+     "thesis-reality",
+     "tot-board",
+     "trade-watch",
+     "wider-market"
+    ],
+    "credit": [
+     "bank-credit",
+     "chain-extra",
+     "credit-board",
+     "fci-board"
+    ],
+    "macro": [
+     "calendar-ahead",
+     "calendar-feed",
+     "events",
+     "leading-indicators",
+     "macro-engines-board",
+     "macro-scorecard",
+     "nowcast",
+     "release-reactions",
+     "release-surprises",
+     "scenarios"
+    ],
+    "currencies": [
+     "carry-vol",
+     "ccy-strength",
+     "commodity-fx",
+     "fair-value",
+     "fx-fair-value",
+     "macro-regime-fx",
+     "regime",
+     "xccy-basis"
+    ],
+    "rates": [
+     "cb-path/boe",
+     "cb-pricing",
+     "core/cb-pricing",
+     "fed-path",
+     "fredhistory",
+     "global-yields",
+     "intl-yields",
+     "policy-rates",
+     "rates",
+     "rates-board",
+     "real-yields",
+     "term-premium",
+     "world-rates"
+    ],
+    "prices": [
+     "chain-live",
+     "desk-bars",
+     "ohlc",
+     "session-heat",
+     "swing-map"
+    ],
+    "positioning": [
+     "core/oi",
+     "cot-state",
+     "desk-cot-history",
+     "oi-today"
+    ],
+    "news": [
+     "desk-news",
+     "desk-news/record",
+     "gpr"
+    ],
+    "vol": [
+     "desk-volcheck",
+     "terminal/stress-snap",
+     "world-stress"
+    ],
+    "funding": [
+     "earnings-reported",
+     "funding-read",
+     "liquidity-board"
+    ]
+   },
+   "missing": [],
+   "bare": [],
+   "unguarded": [],
+   "shadowOnly": [],
+   "note": "boards for the owner; no written analysis"
+  }
+ ]
+}

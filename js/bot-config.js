@@ -4986,6 +4986,13 @@ const SC_DEFAULTS = {
   kill_switch: false, paper_mode: true, risk_pct: 0.5, record_risk_pct: 1.0, max_lot: 5.0, max_open: 12,
   copy_swing: true, copy_day: true, copy_single: true, ignore_crypto: true, symbol_map: {}, skip_symbols: [],
   max_signal_age_secs: 300, max_entry_drift_r: 0.25, max_spread_r: 0.20, limit_through: 'market',
+  // his posting times (UK); mirrors DEFAULT_CFG.time_slots in signal_copier.py. drift_r null = the global drift
+  time_slots: {
+    morning: { on: true, from: '06:30', to: '09:00', drift_r: null },
+    ny_open: { on: true, from: '14:20', to: '14:50', drift_r: null },
+    afternoon: { on: true, from: '16:20', to: '16:50', drift_r: null },
+    other: { on: true, drift_r: null },
+  },
   use_set_and_forget_tp: false, catchup_on_start: true, allow_min_lot: false,
   tg_chat: -1001606516039, tg_topic: null, tg_senders: '',
   risk_guard_enabled: true, ddlimit: 3.0, monthlydd: 6.0, lockout: 3, cooldown: 0, retry_rejects: 3,
@@ -5007,6 +5014,12 @@ function renderScForm() {
    'limit_through', 'tg_chat', 'tg_senders', 'tg_token', 'tg_chat_id',
    'ddlimit', 'monthlydd', 'lockout', 'cooldown', 'retry_rejects'].forEach(k => setVal(`sc_${k}`, c[k] ?? ''));
   setVal('sc_tg_topic', c.tg_topic ?? '');
+  for (const [k, d] of Object.entries(SC_DEFAULTS.time_slots)) {
+    const s = { ...d, ...((c.time_slots || {})[k] || {}) };
+    chk(`sc_ts_${k}_on`, s.on !== false);
+    if ('from' in d) { setVal(`sc_ts_${k}_from`, s.from || d.from); setVal(`sc_ts_${k}_to`, s.to || d.to); }
+    setVal(`sc_ts_${k}_drift`, s.drift_r ?? '');
+  }
   setVal('sc_skip_symbols', (c.skip_symbols || []).join(', '));
   setVal('sc_symbol_map', Object.entries(c.symbol_map || {}).map(([k, v]) => `${k}=${v}`).join('\n'));
 }
@@ -5020,6 +5033,17 @@ function readScForm() {
     if (k && v) map[k.toUpperCase()] = v;
   });
   const topic = (get('sc_tg_topic')?.value || '').trim();
+  const slots = {};
+  for (const [k, d] of Object.entries(SC_DEFAULTS.time_slots)) {
+    const old = { ...d, ...((_scCfg.time_slots || {})[k] || {}) };
+    if (!get(`sc_ts_${k}_on`)) { slots[k] = old; continue; }    // older cached page: keep what is saved
+    const drift = parseFloat(get(`sc_ts_${k}_drift`)?.value);
+    slots[k] = { on: !!get(`sc_ts_${k}_on`).checked, drift_r: isFinite(drift) ? drift : null };
+    if ('from' in d) {
+      slots[k].from = get(`sc_ts_${k}_from`)?.value || old.from;
+      slots[k].to = get(`sc_ts_${k}_to`)?.value || old.to;
+    }
+  }
   _scCfg = {
     ..._scCfg,
     paper_mode: chk('sc_paper_mode', 'paper_mode'), kill_switch: chk('sc_kill_switch', 'kill_switch'),
@@ -5036,6 +5060,7 @@ function readScForm() {
     max_entry_drift_r: num('sc_max_entry_drift_r', SC_DEFAULTS.max_entry_drift_r),
     max_spread_r: num('sc_max_spread_r', SC_DEFAULTS.max_spread_r),
     limit_through: get('sc_limit_through')?.value || 'market',
+    time_slots: slots,
     tg_chat: parseInt(get('sc_tg_chat')?.value, 10) || SC_DEFAULTS.tg_chat,
     tg_topic: topic ? parseInt(topic, 10) : null,
     tg_senders: (get('sc_tg_senders')?.value || '').trim(),
@@ -5136,7 +5161,7 @@ function _mtBox(title, dot, rows) {
 
 const SC_TG_STATE = {
   connected: ['#34d399', 'connected'], need_code: ['#f59e0b', 'needs login code'], need_password: ['#f59e0b', 'needs 2FA password'],
-  no_credentials: ['#f87171', 'no Telegram credentials'], error: ['#f87171', 'error'], starting: ['var(--text3)', 'starting'],
+  no_credentials: ['#f87171', 'no Telegram credentials'], error: ['#f87171', 'error'], starting: ['var(--text3)', 'starting'], reconnecting: ['#f87171', 'disconnected — reconnecting'],
 };
 async function loadScStatus() {
   let st = null;
@@ -5293,7 +5318,7 @@ function _renderScLife(st, age, okS) {
     _mtBox('Bot process', _mtDot(age, okS, okS * 4), [
       ['Last status push', _mtFmtAgo(age)], ['Uptime', up], ['Loop ticks', life.ticks ?? '—'],
       ['Mode', (st.mode || '—').toUpperCase()]]),
-    _mtBox('Telegram listener', tg.state !== 'connected' ? _mtDot(9e9, 1, 2) : pollAge == null ? _mtDot(0, 1, 2) : _mtDot(pollAge, 180, 600), [
+    _mtBox('Telegram listener', (tg.state !== 'connected' || tg.poll_error) ? _mtDot(9e9, 1, 2) : pollAge == null ? _mtDot(0, 1, 2) : _mtDot(pollAge, 180, 600), [
       ['State', (SC_TG_STATE[tg.state] || [0, tg.state || '—'])[1]], ['Messages this run', tg.msgs ?? 0],
       ['Last live message', _mtFmtAgo(msgAge)], ['Topic', tg.topic ?? 'all'],
       ['Safety poll', pollAge == null ? '—' : `${_mtFmtAgo(pollAge)}${tg.poll_error ? ' · error' : ''}`],
