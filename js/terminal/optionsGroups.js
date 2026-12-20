@@ -15,14 +15,20 @@ export const INDEX_IDS = ['NQ', 'SPX500', 'US30', 'US2000'];
 export const isIndex = id => INDEX_IDS.includes(String(id ?? '').toUpperCase());
 export const groupOf = id => (isIndex(id) ? 'index' : 'fx');
 
-/** Which panels a sub-section shows, in on-screen order (the live gamma chart first, owner 2026-12-17, then the read, 2026-12-18, then the skew board).
- *  The read is the six-question summary and would normally open the tab; the chart keeps the top because the owner put it there on 2026-12-17 and that
- *  decision has not been revisited. Moving the read above it is this array and the markup in terminalTabs.js renderOptions, nothing else. The skew board is in both, its rows
- *  cut to the sub-section's markets (skewFor: FX and commodities under FX, the Nasdaq and S&P rows under Equity index); the smile and the VIX are index-only by their data. */
-export const PANELS = {
-  fx: ['panel.opt.gammalive', 'panel.opt.read', 'panel.opt.skew', 'panel.opt.lines', 'panel.opt.terrain', 'panel.opt.path', 'panel.opt.putcall', 'panel.opt.dealers'],
-  index: ['panel.opt.gammalive', 'panel.opt.read', 'panel.opt.skew', 'panel.opt.lines', 'panel.opt.terrain', 'panel.opt.smile', 'panel.opt.path', 'panel.opt.putcall', 'panel.opt.dealers', 'panel.opt.vix'],
-};
+/** WHICH MARKET CLASS EACH PANEL BELONGS TO — membership, NOT order. On-screen order is owned by one file only,
+ *  js/terminal/optionsSections.js SECTIONS, so the two cannot drift apart; this one answers "may this panel be drawn for
+ *  the open market class?" and nothing else. INDEX_ONLY panels need an equity-index book by their data: the smile and the
+ *  day drift come from the Cboe index chains, the VIX is an index gauge, and the order flow is Nasdaq. Everything else is
+ *  in both, with the all-market tables' rows cut to the class (rowsFor, skewFor). */
+const INDEX_ONLY = ['panel.opt.smile', 'panel.opt.vix'];
+const BOTH = [
+  'panel.opt.gammalive', 'panel.opt.read',
+  'panel.opt.lines', 'panel.opt.zones', 'panel.opt.ripple',
+  'panel.opt.dealers', 'panel.opt.gammaprice', 'panel.opt.putcall',
+  'panel.opt.terrain', 'panel.opt.skew', 'panel.opt.heat',
+  'panel.opt.path', 'panel.opt.expiry',
+];
+export const PANELS = { fx: [...BOTH], index: [...BOTH, ...INDEX_ONLY] };
 export const ALL_PANELS = [...new Set(Object.values(PANELS).flat())];
 export const shows = (group, surface) => (PANELS[group] ?? PANELS[DEFAULT_GROUP]).includes(surface);
 

@@ -407,3 +407,24 @@ html[data-market="closed"] [data-mktboard],html[data-market="closed"] #tt-chain 
 #opt-mkt-bar .omb-spot i{font-style:normal;font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tx3)}
 #opt-mkt-bar .omb-r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (max-width:700px){#opt-mkt-bar .omb-r{margin-left:0}#opt-mkt-bar .omb-spot{border-right:0}}
+
+/* ── The Options tab's section nav (js/terminal/optionsSections.js) and book panels (js/terminal/optionsBook.js),
+      ported from OI Lab v2 cards 03, 04, 05, 05b and A. Page tokens only. ── */
+.opt-sections{margin:10px 0 4px}
+.opt-secnote{font-size:12px;color:var(--tx3);margin:0 0 14px;line-height:1.5;max-width:94ch}
+.ob-t{width:100%;border-collapse:collapse;font:12.5px var(--mono)}
+.ob-t th{text-align:left;font:600 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);padding:5px 8px;border-bottom:1px solid var(--line)}
+.ob-t td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.ob-t tr:last-child td{border-bottom:0}
+.ob-t tr.ob-spot td{background:rgba(var(--goldrgb),.07);color:var(--gold)}
+.ob-bar{display:flex;gap:3px;height:52px}
+.ob-seg{border-radius:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:34px;
+  font:12px var(--mono);background:var(--bg3);color:var(--tx3);border:1px solid var(--line)}
+.ob-seg b{font-weight:600;color:var(--tx2)}
+.ob-seg span{font-size:10.5px;opacity:.9}
+.ob-seg.on{background:rgba(var(--goldrgb),.18);border-color:rgba(var(--goldrgb),.5);color:var(--gold)}
+.ob-seg.on b{color:var(--gold)}
+.ob-svg{display:block;width:100%;height:auto;font-family:var(--mono)}
+.ob-key{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:var(--tx3)}
+.ob-key i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.ob-note{font-size:11.5px;line-height:1.5;margin:10px 0 0}

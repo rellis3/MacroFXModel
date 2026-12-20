@@ -93,6 +93,13 @@ export const SURFACES = [
   mk('panel.opt.dealers', 'panel', 'Options: Dealer hedging', 'Options', null, 'a block on the Options tab: dealer hedging; can be moved with the Layout button'),
   mk('panel.opt.skew', 'panel', 'Options: Options skew', 'Options', null, 'a block on the Options tab: options skew; can be moved with the Layout button'),
   mk('panel.opt.vix', 'panel', 'Options: Fear gauge (VIX)', 'Options', null, 'a block on the Options tab: fear gauge (vix); can be moved with the Layout button'),
+  // ── ported from OI Lab v2 (oi-dashboard-v2.html), owner 2026-12-20: the page's remaining cards as terminal panels, grouped by
+  //    js/terminal/optionsSections.js rather than stacked flat. The card number each one came from is given, so the two can be compared.
+  mk('panel.opt.zones', 'panel', 'Options: Zones near price', 'Options', null, 'a block on the Options tab (OI Lab card 03): the biggest gamma zones above and below spot. Descriptive; the lines themselves were null against placebo lines'),
+  mk('panel.opt.ripple', 'panel', 'Options: What each level is made of', 'Options', null, 'a block on the Options tab (OI Lab card 05b): the ripple, breaking each level into the strikes and expiries behind it'),
+  mk('panel.opt.gammaprice', 'panel', 'Options: Gamma by price level', 'Options', null, 'a block on the Options tab (OI Lab card 05): net dealer gamma at each strike, as bars down the price axis'),
+  mk('panel.opt.heat', 'panel', 'Options: Strike against expiry', 'Options', null, 'a block on the Options tab (OI Lab card A, its Experiments block): every cell one strike in one expiry, by share of the book\'s gamma. Dense; a picture of the book'),
+  mk('panel.opt.expiry', 'panel', 'Options: When the gamma expires', 'Options', null, 'a block on the Options tab (OI Lab card 04): how much of the book\'s gamma leaves at each expiry'),
   mk('widget.terrainlive', 'widget', 'Terrain live price line', 'Options', null, 'on the OI terrain chart (Options tab): a violet line for the price now with its age ("at close" while the market is shut) and the distance to the nearest labelled level above and below, in points and in expected-move units; the white snapshot line is relabelled; where price is, not where it will go'),
   mk('widget.dqchip', 'widget', 'Data-quality chip', 'Shell', I, 'the desk\'s data health count (ops)'),
   mk('widget.ask', 'widget', 'Ask the desk (floating button)', 'Shell', C, 'free-form paid model calls'),

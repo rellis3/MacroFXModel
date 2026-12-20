@@ -865,3 +865,6 @@ analysis/output/kronos-zero-shot-range/_logs/
 
 # render scratch from the Options read build (2026-12-18)
 scratchpad/read-render.*
+
+# render scratch from the OI Lab port (2026-12-20)
+scratchpad/book-render.*
