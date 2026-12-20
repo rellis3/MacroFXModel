@@ -42,14 +42,24 @@ music_image = (modal.Image.debian_slim(python_version="3.11")
 MUSIC_MODEL = "MIT/ast-finetuned-audioset-10-10-0.4593"
 
 
+# THE NOISE CHECK (owner 2026-12-20: the 19 Dec lesson had "mic scraping" at 2:11 and 3:29, "a huff" at 3:09 and an illegible word at 1:53; all
+# four were VibeVoice's own output, and neither Whisper nor the music check could see them). The same model scores these AudioSet classes in the
+# same windows; each row gains p_noise (the highest of them) and the index of the one that scored it. Rows stay [t, p_music, p_speech, ...], so
+# a caller that reads only the first three columns is unchanged.
+NOISE_CLASSES = ["Scrape", "Rub", "Scratch", "Rustle", "Crumpling, crinkling", "Breathing", "Gasp", "Pant", "Snort", "Static", "Noise", "White noise",
+                 "Pink noise", "Crackle", "Hiss", "Clicking", "Distortion", "Squeak", "Squeal", "Buzz", "Hum"]
+
+
 @app.function(image=music_image, gpu="T4", volumes={"/weights": vol}, timeout=1800)
 def music_many(audios: list, win_s: float = 3.0, hop_s: float = 1.0) -> list:
-    """For each clip: [[t, p_music, p_speech], ...] at window starts t (seconds), sigmoid scores from the AudioSet model."""
+    """For each clip: [[t, p_music, p_speech, p_noise, noise_index], ...] at window starts t (seconds), sigmoid scores from the AudioSet model.
+    noise_index points into NOISE_CLASSES (-1 when none of them is in the model's labels)."""
     import io, numpy as np, soundfile as sf, torch
     from scipy.signal import resample_poly
     from transformers import ASTFeatureExtractor, ASTForAudioClassification
     fe = ASTFeatureExtractor.from_pretrained(MUSIC_MODEL); m = ASTForAudioClassification.from_pretrained(MUSIC_MODEL).to("cuda").eval()
     lab = {v: int(k) for k, v in m.config.id2label.items()}; mi, si = lab["Music"], lab["Speech"]
+    ni = [(j, lab[c]) for j, c in enumerate(NOISE_CLASSES) if c in lab]
     res = []
     for audio in audios:
         x, sr = sf.read(io.BytesIO(audio), dtype="float32")
@@ -62,18 +72,20 @@ def music_many(audios: list, win_s: float = 3.0, hop_s: float = 1.0) -> list:
             chunk = [x[s:s + W] for s in starts[b:b + 32]]
             f = fe(chunk, sampling_rate=16000, return_tensors="pt").to("cuda")
             with torch.no_grad(): p = torch.sigmoid(m(**f).logits).cpu().numpy()
-            out += [[round(starts[b + k] / 16000, 1), round(float(p[k, mi]), 3), round(float(p[k, si]), 3)] for k in range(len(chunk))]
+            for k in range(len(chunk)):
+                nz = max(((float(p[k, c]), j) for j, c in ni), default=(0.0, -1))
+                out.append([round(starts[b + k] / 16000, 1), round(float(p[k, mi]), 3), round(float(p[k, si]), 3), round(nz[0], 3), nz[1]])
         res.append(out)
     vol.commit()
     return res
 
 @app.local_entrypoint()
-def main(audio: str, out: str, parts: bool = False, music: bool = False, music_only: bool = False):
+def main(audio: str, out: str, parts: bool = False, music: bool = False, music_only: bool = False, win: float = 3.0, hop: float = 1.0):
     import json
     if parts:      # audio is a JSON list of WAV paths; out gets a JSON list of transcripts, one per clip
         files = json.load(open(audio, encoding="utf-8"))
         blobs = [open(f, "rb").read() for f in files]
-        mj = music_many.spawn(blobs) if (music or music_only) else None          # the music check runs beside Whisper, same call
+        mj = music_many.spawn(blobs, win, hop) if (music or music_only) else None          # the music check runs beside Whisper, same call
         if not music_only:
             r = transcribe_many.remote(blobs)
             json.dump(r, open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)

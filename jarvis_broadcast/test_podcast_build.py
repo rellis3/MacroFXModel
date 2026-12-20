@@ -287,3 +287,21 @@ def test_private_diary_catch_up_skips_on_the_local_marker():
             assert pb.main(['--kind', 'diary']) == 0 and calls == [], 'already uploaded: nothing built'
     finally:
         hn.published_ids, pb.claim_lock, pb.pc.in_window, pb.OUT = orig
+
+
+def test_soften_cuts_fades_every_edge_of_digital_silence():
+    # owner 2026-12-20: VibeVoice drops to exact silence and comes back at full level (a click); each edge gets an 8 ms fade
+    from array import array
+    import podcast_core as pcore
+    sr = 44100
+    tone = [8000 if (k // 20) % 2 else -8000 for k in range(sr // 10)]          # 100 ms of loud sound
+    x = array('h', tone + [0] * (sr // 50) + tone)                               # 20 ms of digital silence between
+    edges = pcore.soften_cuts(x, sr)
+    assert edges == 2
+    cut = len(tone) + sr // 50
+    assert x[cut] == 0 and abs(x[cut + 30]) < 8000 * 0.1 and abs(x[cut + 400]) == 8000          # fades in from silence
+    assert abs(x[len(tone) - 1]) < 100 and abs(x[len(tone) - 400]) == 8000                      # fades out into it
+    assert x[0] == 0 and abs(x[-1]) < 100                                                       # the take's own start and end
+    y = array('h', tone + [0] * 100 + tone)                                      # a gap shorter than 10 ms is speech, left alone
+    assert pcore.soften_cuts(y, sr) == 0
+

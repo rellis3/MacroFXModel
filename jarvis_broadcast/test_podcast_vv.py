@@ -29,7 +29,7 @@ def test_parts_one_per_chapter_speakers_numbered_in_order():
 def test_long_chapter_split():
     line = ' '.join(['word'] * 700)
     ps = vv.parts([{'speaker': 'TOM', 'chapter': 'A', 'text': line} for _ in range(4)])
-    assert len(ps) == 2 and all(p['chapter'] == 'A' for p in ps)
+    assert len(ps) == 4 and all(p['chapter'] == 'A' for p in ps)      # 2026-12-20: takes of ~550 words; a single turn is never cut, so one line a take
 
 
 def test_not_ready_without_venv(tmp_path):
@@ -170,3 +170,21 @@ def test_clean_says_helix_as_a_word():
     assert vv.clean('this is H.E.L.I.X., the weekly') == 'this is Helix, the weekly'
     assert vv.clean('This is HELIX The Weekly') == 'This is Helix The Weekly'
     assert vv.parts([{'speaker': 'SOPHIE', 'chapter': 'x', 'text': 'Thanks for listening to H.E.L.I.X.'}])[0]['script'].endswith('listening to Helix.')
+
+
+def test_long_chapter_split_evenly_at_turns():
+    # owner 2026-12-20: takes of about 3 minutes at most; a long chapter is split evenly, only between speaker turns
+    line = ' '.join(['word'] * 100)
+    segs = [{'speaker': 'TOM' if i % 2 else 'SOPHIE', 'chapter': 'Lesson', 'text': line} for i in range(14)] + [{'speaker': 'TOM', 'chapter': 'Bye', 'text': 'Bye now.'}]
+    ps = vv.parts(segs)
+    lesson = [p for p in ps if p['chapter'] == 'Lesson']
+    assert len(lesson) == 3 and [len(p['text'].split()) for p in lesson] == [500, 500, 400]
+    assert all(len(p['text'].split()) <= vv.MAX_PART_WORDS for p in lesson)
+    assert ps[-1]['chapter'] == 'Bye' and len(ps) == 4
+    assert vv.parts([{'speaker': 'TOM', 'chapter': 'A', 'text': line}])[0]['text'] == line      # a short chapter stays one take
+
+
+def test_noise_note_records_only_high_windows():
+    assert vv.noise_note([[0.0, 0.01, 0.9, 0.02, 5], [1.0, 0.01, 0.9, 0.31, 6], [2.0, 0.0, 0.9, 0.16, 9]]) == {'windows': 2, 'top': [[1.0, 0.31], [2.0, 0.16]]}
+    assert vv.noise_note([[0.0, 0.01, 0.9]]) == {'windows': 0, 'top': []}        # older rows without the noise score
+

@@ -38,7 +38,10 @@ CAST = {
 ALIAS = {'HOST': 'SOPHIE', 'ANALYST': 'TOM', 'QUANT': 'TOM', 'MACRO': 'HANNAH', 'SCEPTIC': 'GRAHAM', 'SKEPTIC': 'GRAHAM'}
 MUSIC_P = 0.3          # AudioSet "Music" score that counts (clean chapters: median ~0.015; the 14 Dec opening reached 0.70)
 MUSIC_RUN = 3          # windows in a row (one a second, each 3 s long) before a chapter is flagged
-MAX_PART_WORDS = 1800   # one VibeVoice pass; longer chapters are split at a speaker turn
+MAX_PART_WORDS = 550    # one VibeVoice take, about 2.5-3 minutes at its 180-225 words a minute; a longer chapter is split evenly at speaker turns
+# (owner, 2026-12-20: the 19 Dec lesson's 8-minute take had scraping at 2:11 and 3:29, a huff at 3:09 and a garbled word at 1:53; it was 1800 before)
+NOISE_P = 0.15          # recorded, never acted on: the AudioSet noise score (gasp, static, scrape...) of a window. Calibrated 2026-12-20 on the owner's four
+                        # spots: they score above 95% of clean windows, but clean chapters score as often as the bad one, so it cannot pick a chapter to re-voice
 
 
 def seat(speaker: str) -> str:
@@ -76,21 +79,37 @@ def clean(text: str) -> str:
     return ' '.join(t.split())
 
 
+def _split_even(lines: list, limit: int) -> list:
+    """A chapter's lines in ceil(words / limit) takes of near-equal length, cut only between lines (speaker turns)."""
+    total = sum(len(t.split()) for _, t in lines)
+    k = max(1, -(-total // limit))
+    if k == 1:
+        return [lines]
+    target, out, cur, w = total / k, [], [], 0
+    for ln in lines:
+        n = len(ln[1].split())
+        if cur and len(out) < k - 1 and w + n / 2 > target:
+            out.append(cur)
+            cur, w = [], 0
+        cur.append(ln)
+        w += n
+    return out + [cur]
+
+
 def parts(segs: list[dict]) -> list[dict]:
-    """Group the script's lines into parts: one per chapter (split if very long). Each part numbers its own speakers 1..n
-    in order of first appearance, since VibeVoice maps 'Speaker N' to the Nth reference voice it is given."""
-    out, cur, words = [], None, 0
+    """Group the script's lines into parts: one per chapter, a long chapter split evenly into takes of at most about MAX_PART_WORDS
+    (at speaker turns). Each part numbers its own speakers 1..n in order of first appearance, since VibeVoice maps 'Speaker N' to
+    the Nth reference voice it is given."""
+    chs = []
     for s in segs:
         txt = clean(s.get('text'))
         if not txt:
             continue
-        ch, n = s.get('chapter') or '', len(txt.split())
-        if cur is None or ch != cur['chapter'] or words + n > MAX_PART_WORDS:
-            cur = {'chapter': ch, 'lines': []}
-            out.append(cur)
-            words = 0
-        cur['lines'].append((seat(s.get('speaker')), txt))
-        words += n
+        ch = s.get('chapter') or ''
+        if not chs or chs[-1]['chapter'] != ch:
+            chs.append({'chapter': ch, 'lines': []})
+        chs[-1]['lines'].append((seat(s.get('speaker')), txt))
+    out = [{'chapter': c['chapter'], 'lines': ls} for c in chs for ls in _split_even(c['lines'], MAX_PART_WORDS)]
     res = []
     for p in out:
         order = []
@@ -180,6 +199,12 @@ def music_spans(scores) -> list:
     return out
 
 
+def noise_note(scores) -> dict:
+    """What the noise scores saw in a take (recorded only): windows at NOISE_P or more and the top three, [t, p]. Older rows without the score count as none."""
+    hi = sorted(([float(r[0]), float(r[3])] for r in scores or [] if len(r) > 3 and float(r[3]) >= NOISE_P), key=lambda x: -x[1])
+    return {'windows': len(hi), 'top': [[round(t, 1), round(p, 3)] for t, p in hi[:3]]}
+
+
 def music_secs(spans) -> float:
     return round(sum(b - a for a, b in spans or []), 1)
 
@@ -231,12 +256,16 @@ def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int 
     else:
         for i, q in enumerate(qa):
             q['music'] = music_spans(mus[i])
+            q['noise'] = noise_note(mus[i])
     bad = [i for i, q in enumerate(qa) if not q['ok']]
     loud = [i for i, q in enumerate(qa) if q['ok'] and q.get('music')]
     log(f"transcript check: {len(ps) - len(bad)} of {len(ps)} chapters clean" + ''.join(f"\n  part {i + 1} ({ps[i]['chapter']}): {'; '.join(qa[i]['issues'])}" for i in bad))
     if mus is not None:
         log(f"music check: {len(ps) - len(loud) - len([i for i in bad if qa[i].get('music')])} of {len(ps)} chapters with no made-up music"
             + ''.join(f"\n  part {i + 1} ({ps[i]['chapter']}): music at {', '.join(f'{a:.0f}-{b:.0f} s' for a, b in qa[i]['music'])}" for i in range(len(ps)) if qa[i].get('music')))
+        noisy = [i for i in range(len(ps)) if (qa[i].get('noise') or {}).get('windows')]
+        log(f"noise (recorded, not acted on): {len(noisy)} of {len(ps)} takes with a window at {NOISE_P} or more"
+            + ''.join(f"\n  part {i + 1} ({ps[i]['chapter']}): {qa[i]['noise']['windows']} window(s), top {qa[i]['noise']['top']}" for i in noisy))
     if loud:      # music only: one more take in the same re-voice call; kept when its words pass and it has less music
         r2 = _voice([ps[i] for i in bad + loud], work / 'vv_redo', tts_dir, timeout, cfg=retry_cfg)
         h2, m2 = _transcribe(r2['clips'], work / 'vv_redo_transcripts.json', tts_dir, timeout)
@@ -246,7 +275,7 @@ def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int 
             was = music_secs(qa[i]['music'])
             if q['ok'] and music_secs(sp) < was:
                 clips[i] = r2['clips'][k]
-                qa[i] = {**q, 'music': sp, 'revoiced': True}
+                qa[i] = {**q, 'music': sp, 'noise': noise_note(m2[k]) if m2 is not None else qa[i].get('noise'), 'revoiced': True}
                 log(f"music check: part {i + 1} re-voiced, music now {music_secs(sp)} s (was {was} s)")
             else:
                 qa[i] = {**qa[i], 'music_retry': music_secs(sp), 'revoice_words_ok': q['ok']}

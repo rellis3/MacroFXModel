@@ -175,6 +175,72 @@ TRIM_AF = ('silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.
            'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse')
 
 
+# SOFT EDGES (owner, 2026-12-20). VibeVoice's takes sometimes drop to exact digital silence and come back at full level within a sample: an audible
+# click (19 Dec lesson: 7 in its 8-minute take; the "huff" at 3:09 and the garbled word at 1:53 sit on two of them). Every edge of a stretch of
+# digital silence, and the take's own start and end, gets a short raised-cosine fade. Pure; samples is an array('h') of mono 16-bit audio.
+FADE_MS = 8
+SILENT_MS = 10
+_SILENT = 3          # |sample| at or below this is digital silence
+
+
+def soften_cuts(samples, sr: int = SR, fade_ms: int = FADE_MS, silent_ms: int = SILENT_MS) -> int:
+    """Fades in place every edge where digital silence (silent_ms or longer) meets sound, and the clip's first and last fade_ms.
+    Returns how many edges were faded. Scans in 64-sample blocks, so a run is found to within one block, then refined to the sample."""
+    import math
+    n, B = len(samples), 64
+    N = max(1, int(sr * fade_ms / 1000))
+    ramp = [0.5 - 0.5 * math.cos(math.pi * k / N) for k in range(N)]
+
+    def fade_in(a):
+        for k in range(min(N, n - a)):
+            samples[a + k] = int(samples[a + k] * ramp[k])
+
+    def fade_out(b):
+        for k in range(min(N, b)):
+            samples[b - 1 - k] = int(samples[b - 1 - k] * ramp[k])
+
+    need = max(1, int(sr * silent_ms / 1000) // B - 1)      # a run of silent_ms always holds this many whole blocks, wherever it starts
+    edges, i, nb = 0, 0, n // B
+    while i < nb:
+        blk = samples[i * B:(i + 1) * B]
+        if max(blk) <= _SILENT and min(blk) >= -_SILENT:
+            j = i
+            while j + 1 < nb and max(samples[(j + 1) * B:(j + 2) * B]) <= _SILENT and min(samples[(j + 1) * B:(j + 2) * B]) >= -_SILENT:
+                j += 1
+            if j - i + 1 >= need:
+                a, b = i * B, (j + 1) * B
+                while a > 0 and abs(samples[a - 1]) <= _SILENT:
+                    a -= 1
+                while b < n and abs(samples[b]) <= _SILENT:
+                    b += 1
+                if a > 0:
+                    fade_out(a); edges += 1
+                if b < n:
+                    fade_in(b); edges += 1
+            i = j + 1
+        else:
+            i += 1
+    fade_in(0)
+    fade_out(n)
+    return edges
+
+
+def soften_wav(path) -> int:
+    """soften_cuts on a mono 16-bit WAV, rewritten in place. Returns the edges faded."""
+    import wave
+    from array import array
+    with wave.open(str(path), 'rb') as w:
+        params, raw = w.getparams(), w.readframes(w.getnframes())
+    if params.sampwidth != 2 or params.nchannels != 1:
+        return 0
+    x = array('h'); x.frombytes(raw)
+    edges = soften_cuts(x, params.framerate)
+    with wave.open(str(path), 'wb') as w:
+        w.setparams(params)
+        w.writeframes(x.tobytes())
+    return edges
+
+
 def cmd_silence(ff: str, dst: str, seconds: float) -> list[str]:
     return [ff, '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=mono', '-t', f'{seconds:.3f}', '-sample_fmt', 's16', dst]
 

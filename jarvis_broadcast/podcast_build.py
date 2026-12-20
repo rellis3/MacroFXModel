@@ -198,6 +198,7 @@ def assemble(ff: str, clips: list[Path], segs: list[dict], work: Path, out_mp3: 
     for i, c in enumerate(clips):
         dst = f'{w}/l_{i:03d}.wav'
         run(pc.cmd_line_wav(ff, str(c), dst))
+        pc.soften_wav(dst)      # short fades at every hard cut into or out of digital silence (2026-12-20)
         durs.append(wav_len(Path(dst)))
     plan = pc.timeline(durs, [s['speaker'] for s in segs], [s.get('chapter') or '' for s in segs])
     order, sil = pc.concat_order(plan, w)
