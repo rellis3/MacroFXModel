@@ -1,0 +1,99 @@
+{
+ "instrument": "EURCHF",
+ "lines": "daily-rebuilt QLIKE CFD (Q3)",
+ "touches": 31250,
+ "by_level": {
+  "open": 13118,
+  "C-50": 3839,
+  "C+50": 3472,
+  "PL50": 1930,
+  "C-75": 1857,
+  "PH50": 1613,
+  "C+75": 1567,
+  "PL75": 946,
+  "C-90": 897,
+  "PH75": 688,
+  "C+90": 639,
+  "PL90": 373,
+  "PH90": 311
+ },
+ "which_way_4h": {
+  "close": {
+   "n": 9425,
+   "lift_pct": 0.55,
+   "ci": [
+    -0.07,
+    1.16
+   ],
+   "outcome_shares": {
+    "through": 32.0,
+    "rejected": 26.3,
+    "neither": 41.8
+   }
+  },
+  "open": {
+   "n": 10155,
+   "lift_pct": 0.06,
+   "ci": [
+    -0.65,
+    0.83
+   ],
+   "outcome_shares": {
+    "through": 20.2,
+    "rejected": 19.6,
+    "neither": 60.1
+   }
+  },
+  "proj": {
+   "n": 4483,
+   "lift_pct": 0.7,
+   "ci": [
+    -0.29,
+    1.67
+   ],
+   "outcome_shares": {
+    "through": 36.0,
+    "rejected": 21.9,
+    "neither": 42.1
+   }
+  }
+ },
+ "big_move_1h": {
+  "close": {
+   "n": 9425,
+   "lift_pct": 9.27,
+   "ci": [
+    7.45,
+    11.12
+   ],
+   "outcome_shares": {
+    "no": 53.4,
+    "yes": 46.6
+   }
+  },
+  "open": {
+   "n": 10155,
+   "lift_pct": 6.14,
+   "ci": [
+    4.01,
+    8.28
+   ],
+   "outcome_shares": {
+    "no": 66.8,
+    "yes": 33.2
+   }
+  },
+  "proj": {
+   "n": 4483,
+   "lift_pct": 11.9,
+   "ci": [
+    8.99,
+    14.42
+   ],
+   "outcome_shares": {
+    "no": 43.3,
+    "yes": 56.7
+   }
+  }
+ }
+}

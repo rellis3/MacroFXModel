@@ -859,6 +859,19 @@ analysis/output/market-stats-pd-break-oot/_rows_*.parquet
 
 # per-machine Claude Code overrides (shared config lives in .claude/settings.json)
 .claude/settings.local.json
+analysis/output/kronos-zero-shot-range/_bars/
+analysis/output/kronos-zero-shot-range/rows_*.json
+analysis/output/kronos-zero-shot-range/_logs/
 
 # render scratch from the Options read build (2026-12-18)
 scratchpad/read-render.*
+
+# vol-line atlas inputs: slim replay levels for the 36 extra markets, rebuilt by
+# VTS_U1_SLIM=1 python scripts/vol-term-structure/u1_levels.py <MARKET> (~400 MB for 40 markets)
+analysis/output/vol-term-structure-surface/replay_levels_slim/
+
+# kronos-zero-shot-range: 15-minute bar cache, per-row scores and run logs (hundreds of MB, rebuilt by screen.py)
+analysis/output/kronos-zero-shot-range/_bars/
+analysis/output/kronos-zero-shot-range/rows_*.json
+analysis/output/kronos-zero-shot-range/_logs/
+analysis/output/kronos-zero-shot-range/_paths/

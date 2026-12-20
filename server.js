@@ -2095,6 +2095,7 @@ const TG_SENDERS = {
   newsWire:          'Desk news wire: mute for all of its Telegram notes (the breaking note below is the one it sends)',
   newsBreaking:      'Desk news wire: a breaking tier-1 headline, its currency read and the book cards it supports or goes against (once per headline, at most 6 an hour; context, not a signal)',
   deskWeekly:        'Desk weekly strategist: the Sunday week-ahead note',
+  helixChecks:       'Programme checks (owner only): a podcast or morning story the checks grade RED (one line, when its checks finish), and the Sunday 19:30 weekly review of every programme (shadow: nothing is stopped)',
   chiefOfStaff:      'Desk chief of staff: the morning note after the book, the evening note after the score',
   allocation:        'Desk allocation committee: the weekly per-bot keep / cut / pause / raise note (advice; the owner decides)',
   liveLayer:         'Desk Terminal live layer: a p75/p90 line reached, a new strongest or weakest currency, the risk tape turning, a macro-tilt turn at an hourly re-run (each once a day, one note a minute at most; what the day is doing, not a call)',
@@ -9585,6 +9586,7 @@ const _askCoreStores = () => ({
   'surprise-z': _coreSzStore, 'cot': _coreCotStore, 'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'oi': _coreOiStore,
   'vol-forecast': _coreVfStore, 'swing-bias': _coreSwingStore, 'swing-book': _coreSwingBookStore, 'macro-regime': _coreMacroRegimeStore,
   'catalysts': _coreCatalystsStore, 'day-bias': () => _coreDayBiasStore(), 'macro-outlook': _coreMacroOutlookStore, 'day-card': () => _coreDayCardStore(),
+  'country-regime': () => _coreCountryRegimeStore(), 'asset-bias': () => _coreAssetBiasStore(),
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore,
   'event-calendar': _coreEventCalendarStore, 'session-refs': _coreSessionRefsStore,
 });
@@ -9691,7 +9693,7 @@ async function _deskAskRun(q0, who0, opts = {}) {
       library: async ({ query } = {}) => {
         if (!libDocs) {
           libDocs = {};
-          const files = ['education/intake/INDEX.md', 'education/RESEARCH_METHOD_LESSONS.md', 'education/knowledge/BUILD_IDEAS.md', 'education/intake/technical/quant-guild/PLAYBOOK.md', 'MD files/CROWN_WATCH.md', 'education/podcast_transcripts/PODCAST_INSIGHTS.md', 'education/cog-snippets.md'];
+          const files = ['education/intake/INDEX.md', 'education/RESEARCH_METHOD_LESSONS.md', 'education/knowledge/BUILD_IDEAS.md', 'education/intake/technical/quant-guild/PLAYBOOK.md', 'education/intake/technical/matfinog/PLAYBOOK.md', 'MD files/CROWN_WATCH.md', 'education/podcast_transcripts/PODCAST_INSIGHTS.md', 'education/cog-snippets.md'];
           for (const f of files) libDocs[f] = await fs.promises.readFile(path.join(__dirname, f), 'utf8').catch(() => '');
         }
         return A.searchLines(libDocs, query, 12);
@@ -10358,17 +10360,50 @@ const _HS_KEY = date => `desk_run_story_${date}`;
 let _hsBusy = null;
 // the claims checker (desk/roles/claims_checker.md, js/claimsCheck.js) on a story before it is recorded: one call; { verdict, summary, items } or throws
 async function _hsClaims(run, story, rules) {
+  const { storyClaimsSections } = await import('./js/claimsCheck.js'), { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
+  return _pubClaimsCall(run, storyClaimsSections(run, story, rules, DESK_EVIDENCE), 'helix-story-claims');
+}
+async function _pubClaimsCall(run, sections, label) {
   const role = _deskLoadRoles().find(r => r.id === 'claims_checker');
   if (!role || !_aiAnyKey()) throw new Error('no claims_checker role or model key');
-  const { DESK_EVIDENCE } = await import('./js/deskEvidence.js'), { storyClaimsSections } = await import('./js/claimsCheck.js');
-  const { system, prompt } = _deskStagePrompt({ role, pack: { date: run.date }, ledger: DESK_EVIDENCE, sections: storyClaimsSections(run, story, rules, DESK_EVIDENCE) });
-  const r = await callModel({ task: 'desk-head', system, prompt, maxTokens: 6_000, label: 'helix-story-claims' });
-  const v = _ccValidate(_parseModelJson(r.text ?? _antText(r), 'helix:claims'));
+  const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
+  const { system, prompt } = _deskStagePrompt({ role, pack: { date: run?.date ?? null }, ledger: DESK_EVIDENCE, sections });
+  const r = await callModel({ task: 'desk-head', system, prompt, maxTokens: 6_000, label });
+  const v = _ccValidate(_parseModelJson(r.text ?? _antText(r), `${label}`));
   if (!v.ok) throw new Error(v.errors.join('; '));
   return { ...v.value, model: r.model ?? null };
 }
+// A NUMBER NEVER TRAVELS ALONE (owner, 2026-12-18): today's context rules from the core's funding (plumbing), credit and basis reads; shared by the morning story,
+// the Letter's AI Editor and the podcasts (2026-12-19). [] when the reads fail: the rules only ever add a check.
+async function _hsRules() {
+  const getCtx = async path => { try { const r = await _dpFetchFeed({ path, timeoutMs: 30_000 }); return r.json?.ok === false ? null : r.json; } catch { return null; } };
+  const [funding, credit, basis] = await Promise.all(['funding-read?spark=0', 'credit-board', 'xccy-basis'].map(getCtx));
+  const { storyContext } = await import('./js/jarvis/helixStoryCore.js');
+  return storyContext({ funding, credit, basis });
+}
+// THE CLAIMS CHECK FOR ANY PUBLISHED TEXT (2026-12-19: the Editor and the podcasts): one call against the day's desk run, the rules and the Evidence Book's nulls.
+// parts = [[label, text]]. Returns the checker's { items, ... } or throws; callers decide what a high-severity item does.
+async function _pubClaims({ date, what, parts, rules, label }) {
+  const run = await _drLoad(date ?? _dpLondonDate(Date.now())).catch(() => null);
+  const { publishedClaimsSections } = await import('./js/claimsCheck.js'), { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
+  return _pubClaimsCall(run, publishedClaimsSections({ what, parts, run, rules, evidence: DESK_EVIDENCE }), label);
+}
+// THE LISTENER (owner idea 2026-12-19; js/jarvis/helixListenerCore.js): a capable non-trader reads ONLY the script and says what they took away (call 1); a judge
+// compares it with what was meant (call 2). SHADOW: the result is stored beside the programme and never blocks it. Never throws: a failure is returned as { error }.
+async function _listen({ what, text, intended, label = 'helix-listener', audience = 'learner' }) {
+  const L = await import('./js/jarvis/helixListenerCore.js'), at = new Date().toISOString();
+  try {
+    if (!_aiAnyKey()) throw new Error('no model key');
+    if (String(text ?? '').trim().length < 200) throw new Error('no script to hear');
+    const r1 = await callModel({ task: 'helix-listener', system: L.listenerSystem(audience), prompt: L.listenerPrompt({ what, text }), maxTokens: 1_500, label: `${label}:hear` });
+    const heard = L.cleanHeard(_parseModelJson(r1.text ?? _antText(r1), `${label}:hear`)); if (!heard) throw new Error('the listener gave no usable reply');
+    const r2 = await callModel({ task: 'helix-listener', system: L.JUDGE_SYSTEM, prompt: L.judgePrompt({ what, intended, heard, audience }), maxTokens: 800, label: `${label}:judge` });
+    const judged = L.cleanJudged(_parseModelJson(r2.text ?? _antText(r2), `${label}:judge`)); if (!judged) throw new Error('the judge gave no usable reply');
+    return { v: L.LISTENER_VERSION, mode: 'shadow', at, what, audience, intended: String(intended ?? '').slice(0, 1500), heard, judged, model: r1.model ?? null };
+  } catch (e) { return { v: L.LISTENER_VERSION, mode: 'shadow', at, what, error: String(e?.message ?? e).slice(0, 200) }; }
+}
 async function _hsBuild(date, { force = false } = {}) {
-  // a stored story is final; a stored refusal is tried once more (at most two builds a day; each build is at most two story calls and two claims checks, so a bad day costs at most eight calls)
+  // a stored story is final; a stored refusal is tried once more (at most two builds a day; each build is at most two story calls and two claims checks, so a bad day costs at most eight calls; an accepted story adds the listener's two short calls, 2026-12-19)
   const prev = await kv.get(_HS_KEY(date)).then(r => (r ? JSON.parse(r) : null)).catch(() => null), builds = (prev?.builds ?? 1);
   if (prev && (prev.ok || builds >= 2) && !force) return prev;
   if (_hsBusy) return _hsBusy;
@@ -10377,9 +10412,7 @@ async function _hsBuild(date, { force = false } = {}) {
     if (!_aiAnyKey()) return { ok: false, date, error: 'no model key' };
     const { storyFacts, storyPrompt, checkStory, storyContext, contextFacts, STORY_SYSTEM } = await import('./js/jarvis/helixStoryCore.js');
     // A NUMBER NEVER TRAVELS ALONE (owner, 2026-12-18): the core's funding (plumbing), credit and basis reads supply the context a headline number must carry
-    const getCtx = async path => { try { const r = await _dpFetchFeed({ path, timeoutMs: 30_000 }); return r.json?.ok === false ? null : r.json; } catch { return null; } };
-    const [ctxFunding, ctxCredit, ctxBasis] = await Promise.all(['funding-read?spark=0', 'credit-board', 'xccy-basis'].map(getCtx));
-    const rules = storyContext({ funding: ctxFunding, credit: ctxCredit, basis: ctxBasis });
+    const rules = await _hsRules();
     const facts = storyFacts(run) + contextFacts(rules), reasons = []; let out = null, model = null, draft = null, claims = null;
     for (let i = 0; i < 2 && !out; i++) {
       try {
@@ -10398,12 +10431,75 @@ async function _hsBuild(date, { force = false } = {}) {
     const context = rules.map(r => ({ id: r.id, topic: r.topic, note: r.note }));
     const rec = out ? { ok: true, builds: n, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, story: out, refused: reasons, context, claims }
       : { ok: false, builds: n, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, error: 'refused', refused: reasons, draft, context, claims };      // the last draft kept, so a refusal can be read and the check tuned
+    // the listener (shadow, two calls): what a non-trader takes from the accepted story; stored on the record, never blocks it
+    if (out) { try { const { storyScript, listenerLine } = await import('./js/jarvis/helixListenerCore.js'); const sc = storyScript(out); rec.listener = await _listen({ what: "Helix's morning story (spoken on the video)", text: sc.text, intended: sc.intended, label: `helix-listener:story:${date}`, audience: 'desk' }); console.log(`[helix-story] ${date} listener: ${listenerLine(rec.listener)}`); _hcAlert({ id: `${date}-story`, date, kind: 'story', what: 'the morning story', audience: 'desk', rec }).catch(() => {}); } catch (e) { rec.listener = { error: e.message }; } }
     await kv.put(_HS_KEY(date), JSON.stringify(rec)).catch(e => console.warn('[helix-story] save:', e.message));
     if (!out) console.warn(`[helix-story] ${date} refused: ${reasons.join(' | ')}`);
     return rec;
   })().finally(() => { _hsBusy = null; });
   return _hsBusy;
 }
+// owner-only: the listener on a STORED story (calibration, 2026-12-19): two short paid calls, nothing stored, the story untouched. ?date=YYYY-MM-DD
+app.post('/api/helix/listener/try', _ownerOnly, async (req, res) => {
+  try {
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query?.date ?? '')) ? String(req.query.date) : null; if (!date) return res.status(400).json({ ok: false, error: 'date=YYYY-MM-DD' });
+    const raw = await kv.get(_HS_KEY(date)).catch(() => null), got = raw ? JSON.parse(raw) : null;
+    if (!got?.ok || !got.story) return res.json({ ok: false, date, error: 'no accepted story stored for that day' });
+    const { storyScript } = await import('./js/jarvis/helixListenerCore.js'), sc = storyScript(got.story);
+    res.json({ ok: true, date, headline: got.story.thesis?.headline ?? null, listener: await _listen({ what: "Helix's morning story (spoken on the video)", text: sc.text, intended: sc.intended, label: `helix-listener:try:${date}`, audience: req.query?.audience === 'learner' ? 'learner' : 'desk' }) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// ── THE PROGRAMME CHECKS, GRADED AND REVIEWED (owner, 2026-12-19: "how do we alert to a badly written podcast script ... I want this reviewed on a periodic
+// basis"; js/jarvis/helixChecksReview.js). A RED programme (would be stopped if the checks were live) sends one Telegram line when its checks finish; every
+// Sunday from 19:30 London the week's records (R2 helix/checks/podcast/*, the stored morning stories) become a review: Telegram, R2 helix/checks/review/<date>.json.
+// No model call: it reads what the checks already wrote. Telegram: tgMaster.helixChecks.
+async function _hcAlert(entry) {
+  const { gradeCheck, alertText } = await import('./js/jarvis/helixChecksReview.js');
+  const g = gradeCheck(entry.rec, { audience: entry.audience }), txt = alertText({ ...entry, ...g });
+  if (txt && tgOn('helixChecks') && state.tg?.token && state.tg?.chatId) await sendTelegram(state.tg.token, state.tg.chatId, txt);
+  return g;
+}
+const _HC_LAST = 'helix_checks_review_last';
+async function _hcEntries(days = 7) {
+  const to = _dpLondonDate(Date.now()), from = _dpLondonDate(Date.now() - (days - 1) * 864e5), out = [];
+  if (_r2Ok()) {
+    const keys = (await _r2ListKeys('helix/checks/podcast/').catch(() => [])).filter(k => { const d = k.slice(21, 31); return d >= from && d <= to; });
+    for (const k of keys.slice(-60)) {
+      const rec = await _r2GetJSON(k).catch(() => null); if (!rec) continue;
+      const id = k.slice(21).replace(/\.json$/, ''), kind = id.slice(11);
+      out.push({ id, date: id.slice(0, 10), kind, what: `podcast ${kind.replace(/^podcast-/, '')}`, audience: 'learner', rec });
+    }
+  }
+  for (let i = 0; i < days; i++) {
+    const date = _dpLondonDate(Date.now() - i * 864e5), raw = await kv.get(_HS_KEY(date)).catch(() => null), got = raw ? JSON.parse(raw) : null;
+    if (got?.ok && got.listener) out.push({ id: `${date}-story`, date, kind: 'story', what: 'the morning story', audience: 'desk', rec: got });
+  }
+  return { from, to, entries: out };
+}
+async function _hcReview({ days = 7, send = false } = {}) {
+  const { weekReview } = await import('./js/jarvis/helixChecksReview.js');
+  const { from, to, entries } = await _hcEntries(days), r = { ...weekReview(entries, { from, to }), at: new Date().toISOString() };
+  if (send) {
+    if (_r2Ok()) await _r2PutJSON(`helix/checks/review/${to}.json`, r).catch(e => console.warn('[helix-checks] store', e.message));
+    if (tgOn('helixChecks') && state.tg?.token && state.tg?.chatId) r.sent = await sendTelegram(state.tg.token, state.tg.chatId, r.text);
+    await kv.put(_HC_LAST, to).catch(() => {});
+  }
+  return r;
+}
+// GET /api/helix/checks/review?days=7: the week's grades, worked out now from the stored records (nothing sent). POST .../run: work it out, store and send it.
+app.get('/api/helix/checks/review', _ownerOnly, async (req, res) => {
+  try { res.set('Cache-Control', 'no-store'); const r = await _hcReview({ days: Math.min(31, Math.max(1, parseInt(req.query.days, 10) || 7)) }); res.json(req.query.format === 'md' ? { ok: true, md: r.md } : { ok: true, ...r }); }
+  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.post('/api/helix/checks/review/run', _ownerOnly, async (_req, res) => {
+  try { const r = await _hcReview({ send: true }); res.json({ ok: true, counts: r.counts, sent: r.sent ?? false }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+svcInterval('helixChecksReview', async () => {
+  const now = Date.now(), date = _dpLondonDate(now);
+  if (new Date(_dsLondonMs(date, 12)).getUTCDay() !== 0 || now < _dsLondonMs(date, 19) + 30 * 60_000) return;
+  if ((await kv.get(_HC_LAST).catch(() => null)) === date) return;
+  await _hcReview({ send: true });
+}, 30 * 60_000);
 // owner-only: build today's story again (after a refusal, or a later desk run). One or two paid calls.
 app.post('/api/helix/story/rebuild', _ownerOnly, async (_req, res) => {
   try { res.json(await _hsBuild(_dpLondonDate(Date.now()), { force: true })); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -23487,6 +23583,143 @@ async function _macroOutlookMidnightTick() {
   } finally { _moBusy = false; }
 }
 svcInterval('macroOutlookMidnight', () => _macroOutlookMidnightTick().catch(e => console.error('[macro-outlook]', e.message)), 5 * 60_000);
+// ── dataset: country regime (js/core/countryRegime.js, L3, SHADOW; owner 2026-12-19: "the macro layer explains US ... we need similar for German, UK,
+// Canadian, Japan, Swiss, euro"). The growth x inflation state of all eight economies from the fundamental-core pillars, the priced path beside it
+// (cb-pricing) and the series quadrant where /api/regime holds one. Context only, no vote. Cached 10 minutes.
+let _coreCrSc = { at: 0, body: null };
+async function _coreCountryRegimeStore() {
+  if (_coreCrSc.body && Date.now() - _coreCrSc.at < 10 * 60_000) return _coreCrSc.body;
+  const CR = await import('./js/core/countryRegime.js'), safe = p => p.catch(e => { console.warn('[country-regime] input:', e.message); return null; });
+  const [fundamental, cbPricing] = await Promise.all([safe(_coreFundStore()), safe(_coreCbpStore())]);
+  const body = CR.coreStore({ fundamental, cbPricing, series: _macroRegime.currencies ?? null }, Date.now());
+  _coreCrSc = { at: Date.now(), body };
+  return body;
+}
+app.get('/api/core/country-regime', _coreStoreRoute(_coreCountryRegimeStore));
+// ── dataset: asset bias (js/core/assetBias.js, L4, SHADOW; owner 2026-12-19: "build the best one from the parts of the others but every asset needs
+// a bias"). One bias per market: the swing book's score (unchanged) read against fixed bands, its votes grouped into layers, the economies the market
+// reads (country-regime), the price state from the swing book's own daily bars, and what changed against the stored midnight snapshots. No new
+// weights, no new pulls. Each stored snapshot is read once (write-once records) and kept as { date, assets: { ASSET: { score } } }. Cached 10 minutes.
+const _abSnapScores = new Map();
+async function _abHistory(today) {
+  const idx = await _sbJson(_SB_INDEX, []), dates = [...new Set(idx.map(r => r.date).filter(d => d && d < today))].sort().slice(-60), out = [];
+  for (const d of dates) {
+    if (!_abSnapScores.has(d)) { const rec = await _sbJson(_SB_KEY(d), null), as = rec?.data?.assets;
+      if (as) _abSnapScores.set(d, { date: d, assets: Object.fromEntries(Object.entries(as).map(([k, v]) => [k, { score: v?.lastDate == null ? null : v?.score ?? null, c: v?.lastClose ?? null, ld: v?.lastDate ?? null }])) }); }
+    if (_abSnapScores.has(d)) out.push(_abSnapScores.get(d));
+  }
+  for (const k of _abSnapScores.keys()) if (!dates.includes(k)) _abSnapScores.delete(k);
+  return out;
+}
+let _coreAbSc = { at: 0, key: '', body: null };
+async function _coreAssetBiasStore() {
+  const today = _dpLondonDate(Date.now());
+  if (_coreAbSc.body && _coreAbSc.key === today && Date.now() - _coreAbSc.at < 10 * 60_000) return _coreAbSc.body;
+  const AB = await import('./js/core/assetBias.js'), safe = (k, p) => p.catch(e => { console.warn(`[asset-bias] ${k}:`, e.message); return null; });
+  const [swingBook, swingBias, countryRegime, h, history, intraday] = await Promise.all([_coreSwingBookStore(), safe('swing-bias', _coreSwingStore()),
+    safe('country-regime', _coreCountryRegimeStore()), safe('bars', _sbHistory()), safe('snapshots', _abHistory(today)), safe('intraday', _abLatestRead(today))]);
+  const body = AB.coreStore({ swingBook, swingBias, countryRegime, bars: h?.bars ?? {}, history: history ?? [], intraday }, { now: Date.now(), today });
+  _coreAbSc = { at: Date.now(), key: today, body };
+  return body;
+}
+app.get('/api/core/asset-bias', _coreStoreRoute(_coreAssetBiasStore));
+// ── asset-bias intraday (owner 2026-12-20: "add the intraday watch flags and shadow re-read"; "track the price in OANDA at the read times and see if
+// over the day the bias was right"). Four write-once reads a weekday at the swing book's review times (06:00, 08:00, 14:30, 21:00 London), each within a
+// 25-minute window; a missed read is a gap, never back-filled. Each read: the OANDA mid of every market, the move since the midnight snapshot's last
+// close, watch flags, and a SHADOW re-read (the swing book rebuilt with the live mid as today's bar). KV (kept across deploys, kv.js asset_bias_ rule):
+//   asset_bias_rev_<date>_<hhmm>   the read      asset_bias_rev_index   one row { date, slot } per read
+const _AB_REV = (d, hm) => `asset_bias_rev_${d}_${hm}`, _AB_REV_INDEX = 'asset_bias_rev_index';
+const _abRevDone = new Set(); let _abRevBusy = false;
+async function _abLatestRead(today) {
+  const idx = await _sbJson(_AB_REV_INDEX, []), last = idx.filter(r => r.date === today).map(r => r.slot).sort().at(-1);
+  return last ? _sbJson(_AB_REV(today, last), null) : null;
+}
+async function _abLivePrices(syms) {
+  const live = {};
+  for (let i = 0; i < syms.length; i += 20) {
+    const prices = await _pxPricing(syms.slice(i, i + 20), { timeoutMs: 10_000 }).catch(e => { console.warn('[asset-bias read] pricing:', e.message); return []; });
+    for (const p of prices ?? []) if (p?.bids?.[0] && p?.asks?.[0]) live[p.instrument] = (+p.bids[0].price + +p.asks[0].price) / 2;
+  }
+  return live;
+}
+async function _abReadTick() {
+  const now = Date.now(), date = _dpLondonDate(now);
+  if (!_bsIsWeekday(date) || _abRevBusy) return;
+  const AB = await import('./js/core/assetBias.js');
+  const slot = AB.SLOTS.find(([hh, mm]) => now >= _bsLondonMs(date, hh, mm) && now < _bsLondonMs(date, hh, mm + 25));
+  if (!slot) return;
+  const hm = AB.slotKey(slot), key = _AB_REV(date, hm);
+  if (_abRevDone.has(key)) return;
+  _abRevBusy = true;
+  try {
+    if (await kv.get(key)) { _abRevDone.add(key); return; }
+    const snap = (await _sbJson(_SB_KEY(date), null))?.data ?? null;
+    if (!snap?.assets) { console.warn(`[asset-bias read] ${date} ${hm}: no midnight snapshot, no read`); _abRevDone.add(key); return; }
+    const SB = await import('./js/core/swingBook.js');
+    const syms = [...new Set([...SB.ASSETS.map(a => a.sym), ...Object.keys(SB.DXY_W), ...Object.values(SB.Y2_PROXY)])];
+    const [live, h, swingBias, cot, sz, cal] = await Promise.all([_abLivePrices(syms), _sbHistory(), _coreSwingStore().catch(() => null), _coreCotStore().catch(() => null),
+      _coreSzStore().catch(() => null), _coreEventCalendarStore().catch(() => null)]);
+    // the shadow re-read: today's bar = the live mid, so price inputs move; yields and FRED publish a day late and do not
+    let shadow = null;
+    try {
+      const bars = Object.fromEntries(Object.entries(h.bars ?? {}).map(([sym, b]) => [sym, Number.isFinite(live[sym]) ? [...b.filter(x => x.date < date), { date, o: live[sym], h: live[sym], l: live[sym], c: live[sym] }] : b]));
+      const next = new Date(Date.parse(`${date}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+      shadow = SB.coreStore({ swingBias, y2: h.y2, bars, series: h.series, prev: null, cot: cot?.data?.markets ?? null, surprise: sz?.data?.ccys ?? null, events: [] }, { now, today: next }).data;
+    } catch (e) { console.warn('[asset-bias read] shadow:', e.message); }
+    const rec = AB.intradayRead({ snap, shadow, live, events: cal?.data?.events ?? [], date, slot: hm, now, midnightMs: _bsLondonMs(date, 0, 0) });
+    await kv.put(key, JSON.stringify(rec));
+    const idx = await _sbJson(_AB_REV_INDEX, []);
+    if (!idx.some(r => r.date === date && r.slot === hm)) { idx.push({ date, slot: hm }); await kv.put(_AB_REV_INDEX, JSON.stringify(idx.slice(-2000))); }
+    _abRevDone.add(key); _coreAbSc = { at: 0, key: '', body: null };
+    console.log(`[asset-bias read] ${date} ${hm}: ${Object.keys(rec.rows).length} markets, ${Object.values(rec.rows).filter(r => r.watch.length).length} with watch flags`);
+  } finally { _abRevBusy = false; }
+}
+svcInterval('assetBiasRead', () => _abReadTick().catch(e => console.error('[asset-bias read]', e.message)), 5 * 60_000);
+// GET /api/core/asset-bias/intraday?date=D   that day's reads (default today), with the midnight anchor
+app.get('/api/core/asset-bias/intraday', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const d = req.query.date ? String(req.query.date) : _dpLondonDate(Date.now());
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
+    const idx = await _sbJson(_AB_REV_INDEX, []), slots = idx.filter(r => r.date === d).map(r => r.slot).sort(), reads = {};
+    for (const hm of slots) { const r = await _sbJson(_AB_REV(d, hm), null); if (r) reads[hm] = r; }
+    res.json({ ok: true, date: d, reads, slots, dates: [...new Set(idx.map(r => r.date))].sort().slice(-60) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// GET /api/core/asset-bias/record   every stored day graded: the midnight bias against the move to each read and to the day close (the next midnight
+// snapshot's last close for that day), and each shadow flip against the move from its read to the close. Cached 30 minutes; reads are write-once, so
+// each one is held in a compact form after its first read.
+const _abRevMemo = new Map(); let _abRecC = { at: 0, body: null };
+const _abCompact = r => ({ date: r.date, slot: r.slot, rows: Object.fromEntries(Object.entries(r.rows ?? {}).map(([a, x]) => [a, { cls: x.cls, bias: x.bias, ref: x.ref, px: x.px, sigmaPct: x.sigmaPct,
+  shadow: x.shadow ? { bias: x.shadow.bias, flipped: x.shadow.flipped } : null }])) });
+app.get('/api/core/asset-bias/record', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (_abRecC.body && Date.now() - _abRecC.at < 30 * 60_000) return res.json(_abRecC.body);
+    const AB = await import('./js/core/assetBias.js'), today = _dpLondonDate(Date.now());
+    const idx = await _sbJson(_AB_REV_INDEX, []), dates = [...new Set(idx.map(r => r.date))].filter(d => d < today).sort().slice(-120);
+    const snaps = await _abHistory(today), days = [];
+    for (const d of dates) {
+      const reads = {};
+      for (const r of idx.filter(x => x.date === d)) {
+        const k = _AB_REV(d, r.slot);
+        if (!_abRevMemo.has(k)) { const rec = await _sbJson(k, null); if (rec) _abRevMemo.set(k, _abCompact(rec)); }
+        if (_abRevMemo.has(k)) reads[r.slot] = _abRevMemo.get(k);
+      }
+      // the day close: the first later snapshot whose last bar is this London day
+      const later = snaps.filter(s => s.date > d), close = {};
+      for (const s of later) for (const [a, v] of Object.entries(s.assets ?? {})) if (close[a] == null && v?.ld === d && v?.c != null) close[a] = v.c;
+      for (const [a, x] of Object.entries(reads['2100']?.rows ?? {})) if (close[a] == null && x.px != null) close[a] = x.px;   // fallback: the 21:00 read
+      days.push({ date: d, reads, close });
+    }
+    const body = { ok: true, builtAt: new Date().toISOString(), firstDate: dates[0] ?? null, lastDate: dates.at(-1) ?? null, ...AB.gradeRecord(days),
+      notes: ['Shadow record. Hit = the move since midnight went the way of the midnight bias; neutral markets are left out.',
+        'Benchmark = what a caller with the same long/short mix would hit on the same rows that day, so a day when everything rose does not count as skill. Excess and its interval are taken across days: markets on one day move together.',
+        `Day close = the close of that London day's bar (the next midnight snapshot); the 21:00 read where it is missing. Under ${AB.RULES_INTRADAY.minDaysToJudge} days this is a running count, not a result.`] };
+    _abRecC = { at: Date.now(), body };
+    res.json(body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // ── dataset: the day card (js/core/dayCard.js, L4, SHADOW; owner 2026-12-08: "an output like Max's Telegram ... the fund-bias weighting").
 // Pure over the macro outlook: tonight's stored midnight snapshot when it exists (so the card carries the stamped 00:00 entry), else the live read.
 // No KV of its own: every past card rebuilds exactly from macro_outlook_<date>.
@@ -38584,6 +38817,8 @@ let _helixRoutesApi = null;      // set when the Helix data routes mount (below)
     helixWeek: (end, cookie = '') => (_helixRoutesApi?.weekBlock ? _helixRoutesApi.weekBlock(end, cookie || _internalOwnerCookie()) : Promise.resolve(null)),
     helixWeekAhead: (day, cookie = '') => (_helixRoutesApi?.weekAhead ? _helixRoutesApi.weekAhead(day, cookie || _internalOwnerCookie()) : Promise.resolve(null)),      // the Letter's week-ahead issue reads the Sunday video's block
     kv, PORT, express, ownerOnly: _ownerOnly, aiAnyKey: _aiAnyKey, callModel, parseModelJson: _parseModelJson,
+    // a number never travels alone (2026-12-19): the story's context rules, the claims check for any published text, and the listener (shadow); the Editor and the podcasts use them
+    contextRules: () => _hsRules(), publishedClaims: args => _pubClaims(args), listen: args => _listen(args), checksDone: entry => _hcAlert(entry),
     tgOn, tgSend: async text => { if (!tgOn('jarvis') || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
     tgSendAs: async (sender, text) => { if (!tgOn(sender) || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
     // a video to the owner's own chat (the Helix preview of a programme before it is published); one try, Telegram's 50 MB cap; the reason when refused

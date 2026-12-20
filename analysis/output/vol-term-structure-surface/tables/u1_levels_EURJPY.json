@@ -1,0 +1,99 @@
+{
+ "instrument": "EURJPY",
+ "lines": "daily-rebuilt QLIKE CFD (Q3)",
+ "touches": 25433,
+ "by_level": {
+  "open": 9587,
+  "C-50": 3243,
+  "C+50": 2985,
+  "C-75": 1795,
+  "PL50": 1636,
+  "PH50": 1399,
+  "C+75": 1374,
+  "PL75": 823,
+  "C-90": 710,
+  "PH75": 652,
+  "C+90": 611,
+  "PL90": 384,
+  "PH90": 234
+ },
+ "which_way_4h": {
+  "close": {
+   "n": 8271,
+   "lift_pct": 0.88,
+   "ci": [
+    0.3,
+    1.46
+   ],
+   "outcome_shares": {
+    "through": 29.4,
+    "rejected": 21.2,
+    "neither": 49.4
+   }
+  },
+  "open": {
+   "n": 7436,
+   "lift_pct": 0.48,
+   "ci": [
+    -0.24,
+    1.22
+   ],
+   "outcome_shares": {
+    "through": 16.7,
+    "rejected": 16.2,
+    "neither": 67.1
+   }
+  },
+  "proj": {
+   "n": 4032,
+   "lift_pct": 0.45,
+   "ci": [
+    -0.47,
+    1.41
+   ],
+   "outcome_shares": {
+    "through": 32.1,
+    "rejected": 20.1,
+    "neither": 47.8
+   }
+  }
+ },
+ "big_move_1h": {
+  "close": {
+   "n": 8271,
+   "lift_pct": 15.34,
+   "ci": [
+    12.95,
+    17.62
+   ],
+   "outcome_shares": {
+    "no": 61.9,
+    "yes": 38.1
+   }
+  },
+  "open": {
+   "n": 7436,
+   "lift_pct": 11.21,
+   "ci": [
+    7.6,
+    14.72
+   ],
+   "outcome_shares": {
+    "no": 75.9,
+    "yes": 24.1
+   }
+  },
+  "proj": {
+   "n": 4032,
+   "lift_pct": 18.92,
+   "ci": [
+    15.88,
+    21.93
+   ],
+   "outcome_shares": {
+    "no": 49.7,
+    "yes": 50.3
+   }
+  }
+ }
+}

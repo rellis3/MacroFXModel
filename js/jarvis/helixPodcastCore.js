@@ -393,6 +393,29 @@ const evidenceOf = (list, id) => (Array.isArray(list) ? list.find(e => e?.id ===
 const usableTitle = t => { const s = clip(t, 160); return s && !lint(s).length && !/\b(forecast|outlook|predict\w*|expects?|expected to|price target|rebound|scope for)\b/i.test(s) && numbersIn(s).length <= 3 ? s : null; };
 const median = a => { const s = a.filter(fin).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
+/** The plumbing read, said: the five states in words, the step that changed, and that it is description. '' without the read (push skips an empty fact). */
+const THROUGH_SAY = { flowing: 'cash is reaching the market freely', 'at the floor': "cash is getting through, with overnight borrowing right at the Fed's floor rate",
+  firm: "cash is getting through less easily, with overnight borrowing a little above the Fed's floor rate", tight: "cash is not getting through easily: overnight borrowing is above the Fed's floor rate on ordinary days" };
+const TAP_SAY = { unused: "nobody is using the Fed's emergency tap", 'used on calendar dates': "the Fed's emergency tap was used only around month-end and tax dates", 'used on an ordinary day': "the Fed's emergency tap was used on an ordinary day" };
+const STEP_SAY = { amount: 'the amount of cash', fed: "the Fed's step", through: 'getting cash through', tap: 'the emergency tap', offshore: 'dollars abroad' };
+export function plumbingSay(fr) {
+  const pl = fr?.ok === false ? null : fr?.plumbing, st = id => pl?.steps?.find(x => x.id === id);
+  const a = st('amount'), f = st('fed'), t = st('through'), tap = st('tap'), o = st('offshore');
+  if (!a || !f || !t) return '';
+  const parts = [`bank reserves are ${a.state}`, f.state === 'adding' ? 'the Fed is adding cash' : f.state === 'shrinking' ? 'the Fed is taking cash out' : 'the Fed is holding steady',
+    THROUGH_SAY[t.state] ?? `getting cash through is ${t.state}`];
+  if (tap) parts.push(TAP_SAY[tap.state] ?? `the Fed's emergency tap was ${tap.state}`);
+  if (o) parts.push(`dollars abroad are ${o.state === 'normal' ? 'easy to get' : o.state}`);
+  const ch = (pl.steps ?? []).filter(x => x.changed && x.prev).map(x => `${STEP_SAY[x.id] ?? x.id} went from ${x.prev} to ${x.state}`);
+  return `In the dollar plumbing under every market, ${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}.${ch.length ? ` What changed this week: ${ch.join('; ')}.` : ''} This describes the pipes; it is not a warning or a forecast.`;
+}
+/** US high yield, said with its context: level, 20-day change, where it sits, and the desk's stress line. '' without the board. */
+export function creditSay(cb) {
+  const hy = (cb?.rows ?? []).find(r => r.id === 'BAMLH0A0HYM2'); if (!hy || !fin(hy.oas)) return '';
+  const floor = fin(cb.stressFloorBp) ? cb.stressFloorBp : null, yrs = hy.pctile5yWindow?.years ?? 5;
+  return `US high-yield credit spreads, the extra yield riskier companies pay over government bonds, are ${bpWords(hy.oas)}${fin(hy.chg20d) ? `, ${upDown(hy.chg20d)} ${bpWords(hy.chg20d)} over 20 days` : ''}${fin(hy.pctile5y) ? `, wider than on ${earNum(hy.pctile5y)} percent of days in the last ${earNum(yrs)} years` : ''}.${floor ? ` The desk's stress line is ${bpWords(floor)}, so this is ${hy.oas >= floor ? 'past it' : `${cb.state ?? 'moving'}, not stress`}.` : ''}`;
+}
+
 /**
  * The fact pack. inputs = { raw (helixPodcastData.gatherInputs().raw), tr (traderReadFrom), scorecard (helix/scores/_summary.json or null), evidence (DESK_EVIDENCE),
  * release (flash: { key, ccy, ms, name }) }. Returns { kind, builtAt, date, facts: [{ id, seg, say, src, asOf }], concept, glossary: [terms], plan, sources, missing }.
@@ -546,6 +569,10 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
   if (crowded.length && !flash) push('priced', 'crowd', `In the latest CFTC report, for the week to ${isoDayWords(cot.reportDate)}, speculators are crowded in ${crowded.map(([k, v]) => `${PAIR_SAY[k] ?? k}, positioned for it to go ${v.crowd > 0 ? 'higher' : 'lower'}`).join('; ')}. That says who would have to act if they were wrong, not which way price goes.`, '/api/cot-state', cot.reportDate ?? null,
     { kind: 'crowding', markets: crowded.map(([k, v]) => ({ key: k, crowd: v.crowd > 0 ? 1 : -1 })) });
   else if (cot && !flash) push('priced', 'crowd', `Nothing is crowded in the latest CFTC report, for the week to ${isoDayWords(cot.reportDate)}.`, '/api/cot-state', cot.reportDate ?? null);
+  // A NUMBER NEVER TRAVELS ALONE (2026-12-19): the dollar plumbing as the core reads it (five steps, /api/funding-read `plumbing`) and US high-yield credit with
+  // the desk's stress line (/api/credit-board). Before this the podcast heard credit only through the chain's spreads and funding only as SOFR against IORB.
+  if (!flash) push('priced', 'plumbing', plumbingSay(raw.funding), '/api/funding-read (the plumbing read, js/fundingRead.js)', raw.funding?.plumbing?.asOf ?? null);
+  if (!flash) push('priced', 'credit', creditSay(raw.credit), '/api/credit-board (US high yield, the 450bp stress line)', raw.credit?.rows?.find(r => r.id === 'BAMLH0A0HYM2')?.asOf ?? null);
 
   // WHAT IS COMING UP (question 6): the calendar, why it matters, the usual first half hour, the tested base rates with grades
   const evs = (Array.isArray(raw.events) ? raw.events : raw.events?.events ?? []).map(e => ({ ...e, ms: fin(+e?.ms) ? +e.ms : Date.parse(String(e?.time ?? '').replace(' ', 'T') + 'Z') }))

@@ -1,0 +1,47 @@
+{
+  "id": "vts-touch-calibration",
+  "at": "2026-12-19T11:57:25.982Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "underpowered",
+  "notes": [],
+  "inputs": {
+    "prereg": "forge/VTS_TOUCH_CALIBRATION_PREREG.md",
+    "preregRegistered": "2026-12-16",
+    "preregFirstCommit": {
+      "sha": "a4962a66",
+      "date": "2026-12-16T21:36:23Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/vts-touch-calibration/results.json",
+    "resultsMd": "analysis/output/vts-touch-calibration/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "corrected run; the first 2026-12-19 run is VOID (prereg amendment A3)",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "UNDERPOWERED",
+    "verdictSource": "RESULTS.md verdict heading",
+    "seed": 20261216,
+    "B": 2000,
+    "blocks": 0,
+    "bar": 0.5,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 5,
+    "registeredMdeProse": null,
+    "controls": [],
+    "splits": [
+      "H2_better_than_flat",
+      "H2_median_delta_pp"
+    ],
+    "latestScoredDate": null,
+    "lockboxEnd": "2026-08-21",
+    "forward": true
+  }
+}

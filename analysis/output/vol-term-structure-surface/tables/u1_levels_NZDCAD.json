@@ -1,0 +1,99 @@
+{
+ "instrument": "NZDCAD",
+ "lines": "daily-rebuilt QLIKE CFD (Q3)",
+ "touches": 25021,
+ "by_level": {
+  "open": 9636,
+  "C+50": 3368,
+  "C-50": 3086,
+  "C+75": 1662,
+  "C-75": 1558,
+  "PL50": 1384,
+  "PH50": 1359,
+  "PL75": 684,
+  "C-90": 634,
+  "PH75": 615,
+  "C+90": 561,
+  "PH90": 265,
+  "PL90": 209
+ },
+ "which_way_4h": {
+  "close": {
+   "n": 8439,
+   "lift_pct": 0.38,
+   "ci": [
+    -0.17,
+    0.9
+   ],
+   "outcome_shares": {
+    "through": 28.5,
+    "rejected": 21.7,
+    "neither": 49.9
+   }
+  },
+  "open": {
+   "n": 7590,
+   "lift_pct": 0.13,
+   "ci": [
+    -0.56,
+    0.87
+   ],
+   "outcome_shares": {
+    "through": 14.6,
+    "rejected": 14.5,
+    "neither": 70.9
+   }
+  },
+  "proj": {
+   "n": 3576,
+   "lift_pct": 0.02,
+   "ci": [
+    -0.91,
+    0.93
+   ],
+   "outcome_shares": {
+    "through": 34.3,
+    "rejected": 20.4,
+    "neither": 45.2
+   }
+  }
+ },
+ "big_move_1h": {
+  "close": {
+   "n": 8439,
+   "lift_pct": 11.14,
+   "ci": [
+    9.14,
+    13.05
+   ],
+   "outcome_shares": {
+    "no": 69.1,
+    "yes": 30.9
+   }
+  },
+  "open": {
+   "n": 7590,
+   "lift_pct": 12.01,
+   "ci": [
+    9.54,
+    14.76
+   ],
+   "outcome_shares": {
+    "no": 78.5,
+    "yes": 21.5
+   }
+  },
+  "proj": {
+   "n": 3576,
+   "lift_pct": 11.98,
+   "ci": [
+    9.32,
+    14.37
+   ],
+   "outcome_shares": {
+    "no": 58.0,
+    "yes": 42.0
+   }
+  }
+ }
+}

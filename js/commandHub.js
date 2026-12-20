@@ -100,6 +100,7 @@
       <a class="chub-item" href="swing-book.html" target="_blank" data-href="swing-book.html"><span class="ci-txt">🌙 Swing Book (midnight bias: FX, indices, metals, energy)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('swing-book.html')" data-href="swing-book.html">☆</button></a>
       <a class="chub-item" href="macro-outlook.html" target="_blank" data-href="macro-outlook.html"><span class="ci-txt">🧭 Macro Outlook (20 / 5 / 1-day: environment, catalysts, bias)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('macro-outlook.html')" data-href="macro-outlook.html">☆</button></a>
       <a class="chub-item" href="day-card.html" target="_blank" data-href="day-card.html"><span class="ci-txt">🃏 Day Card (bias, weighting, day map and plan per market)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('day-card.html')" data-href="day-card.html">☆</button></a>
+      <a class="chub-item" href="asset-bias.html" target="_blank" data-href="asset-bias.html"><span class="ci-txt">🎯 Asset Bias (one bias per market: layers, economies, price state, what changed)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('asset-bias.html')" data-href="asset-bias.html">☆</button></a>
       <a class="chub-item" href="release-reaction.html" target="_blank" data-href="release-reaction.html"><span class="ci-txt">⏱ Release reaction (live)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('release-reaction.html')" data-href="release-reaction.html">☆</button></a>
       <a class="chub-item" href="evidence.html" target="_blank" data-href="evidence.html"><span class="ci-txt">📗 Evidence Book</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('evidence.html')" data-href="evidence.html">☆</button></a>
       <a class="chub-item" href="desk-office.html" target="_blank" data-href="desk-office.html"><span class="ci-txt">🗂 Desk Office (internal analysis)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('desk-office.html')" data-href="desk-office.html">☆</button></a>
@@ -194,7 +195,6 @@
       <a class="chub-item" href="world-economies.html" target="_blank" data-href="world-economies.html"><span class="ci-txt">🌍 The Economies</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('world-economies.html')" data-href="world-economies.html">☆</button></a>
       <a class="chub-item" href="weekmap.html" target="_blank" data-href="weekmap.html"><span class="ci-txt">🗺 The Week, Scored</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('weekmap.html')" data-href="weekmap.html">☆</button></a>
       <a class="chub-item" href="market-view.html" target="_blank" data-href="market-view.html"><span class="ci-txt">🌐 Market View</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('market-view.html')" data-href="market-view.html">☆</button></a>
-      <a class="chub-item" href="regime.html" target="_blank" data-href="regime.html"><span class="ci-txt">🧭 Regime</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('regime.html')" data-href="regime.html">☆</button></a>
       <a class="chub-item" href="bank-credit.html" target="_blank" data-href="bank-credit.html"><span class="ci-txt">🏦 Bank credit &amp; funding</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('bank-credit.html')" data-href="bank-credit.html">☆</button></a>
       <a class="chub-item" href="feed.html" target="_blank" data-href="feed.html"><span class="ci-txt">📡 The Feed</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('feed.html')" data-href="feed.html">☆</button></a>
       <a class="chub-item" href="chapters.html" target="_blank" data-href="chapters.html"><span class="ci-txt">📖 Chapters</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('chapters.html')" data-href="chapters.html">☆</button></a>
@@ -235,7 +235,6 @@
       <a class="chub-item" href="decision-lab.html" target="_blank" data-href="decision-lab.html"><span class="ci-txt">🧰 Decision Lab</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('decision-lab.html')" data-href="decision-lab.html">☆</button></a>
       <a class="chub-item" href="backtest-exit-study.html" target="_blank" data-href="backtest-exit-study.html"><span class="ci-txt">🚪 Backtest Exit Study (TP/trail/time)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('backtest-exit-study.html')" data-href="backtest-exit-study.html">☆</button></a>
       <a class="chub-item" href="backtest-vmc.html" target="_blank" data-href="backtest-vmc.html"><span class="ci-txt">🌊 Backtest VMC Test (entry quality)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('backtest-vmc.html')" data-href="backtest-vmc.html">☆</button></a>
-      <a class="chub-item" href="regime-viewer.html" target="_blank" data-href="regime-viewer.html"><span class="ci-txt">🔍 Regime Viewer</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('regime-viewer.html')" data-href="regime-viewer.html">☆</button></a>
     </div>
   </div>
 
@@ -292,7 +291,6 @@
       <a class="chub-item" href="book-stress.html" target="_blank" data-href="book-stress.html"><span class="ci-txt">🌊 Book Stress</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('book-stress.html')" data-href="book-stress.html">☆</button></a>
       <a class="chub-item" href="trend-v2.html" target="_blank" data-href="trend-v2.html"><span class="ci-txt">⚖️ Trend v2 σ-Sizing A/B</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('trend-v2.html')" data-href="trend-v2.html">☆</button></a>
       <a class="chub-item" href="trend-flip-backtest.html" target="_blank" data-href="trend-flip-backtest.html"><span class="ci-txt">🔀 Trend-Flip BT</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('trend-flip-backtest.html')" data-href="trend-flip-backtest.html">☆</button></a>
-      <a class="chub-item" href="regime-backtest.html" target="_blank" data-href="regime-backtest.html"><span class="ci-txt">⚡ Regime BT</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('regime-backtest.html')" data-href="regime-backtest.html">☆</button></a>
       <a class="chub-item" href="analysis.html" target="_blank" data-href="analysis.html"><span class="ci-txt">📊 Pattern Lab</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('analysis.html')" data-href="analysis.html">☆</button></a>
       <a class="chub-item" href="strategy-lab.html" target="_blank" data-href="strategy-lab.html"><span class="ci-txt">🥊 Strategy Lab</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('strategy-lab.html')" data-href="strategy-lab.html">☆</button></a>
       <a class="chub-item" href="range-level-edge.html" target="_blank" data-href="range-level-edge.html"><span class="ci-txt">📐 Range-Level Edge</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('range-level-edge.html')" data-href="range-level-edge.html">☆</button></a>
@@ -402,6 +400,9 @@
       <a class="chub-item" href="hedge-backtest.html" target="_blank" data-href="hedge-backtest.html" style="opacity:.7"><span class="ci-txt">Hedge backtest v1 (retired)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('hedge-backtest.html')" data-href="hedge-backtest.html">☆</button></a>
       <a class="chub-item" href="hedge-signals.html" target="_blank" data-href="hedge-signals.html" style="opacity:.7"><span class="ci-txt">Hedge signals v1 (retired)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('hedge-signals.html')" data-href="hedge-signals.html">☆</button></a>
       <a class="chub-item" href="hedge-signals-v2.html" target="_blank" data-href="hedge-signals-v2.html" style="opacity:.7"><span class="ci-txt">Hedge signals v2 (retired)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('hedge-signals-v2.html')" data-href="hedge-signals-v2.html">☆</button></a>
+      <a class="chub-item" href="regime.html" target="_blank" data-href="regime.html" style="opacity:.7"><span class="ci-txt">🧭 Regime, US quadrant only (→ Asset Bias: all eight economies)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('regime.html')" data-href="regime.html">☆</button></a>
+      <a class="chub-item" href="regime-viewer.html" target="_blank" data-href="regime-viewer.html" style="opacity:.7"><span class="ci-txt">🔍 Regime Viewer, HMM bot (bot off; → Asset Bias price state)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('regime-viewer.html')" data-href="regime-viewer.html">☆</button></a>
+      <a class="chub-item" href="regime-backtest.html" target="_blank" data-href="regime-backtest.html" style="opacity:.7"><span class="ci-txt">⚡ Regime BT, HMM bot (regime-picks-rule: null)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('regime-backtest.html')" data-href="regime-backtest.html">☆</button></a>
       <a class="chub-item" href="credit-leadlag.html" target="_blank" data-href="credit-leadlag.html" style="opacity:.7"><span class="ci-txt">🚨 Credit Lead-Lag</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('credit-leadlag.html')" data-href="credit-leadlag.html">☆</button></a>
       <a class="chub-item" href="global-liquidity.html" target="_blank" data-href="global-liquidity.html" style="opacity:.7"><span class="ci-txt">🌊 Global Liq</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('global-liquidity.html')" data-href="global-liquidity.html">☆</button></a>
       <a class="chub-item" href="gold-backtest.html" target="_blank" data-href="gold-backtest.html" style="opacity:.7"><span class="ci-txt">📊 Gold BT</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('gold-backtest.html')" data-href="gold-backtest.html">☆</button></a>
@@ -561,6 +562,11 @@ window.chubHealthOpen = function () {
     chubDDretired:{label:'🗃 Retired',color:'#6b7280'}
   };
   var NAV_LAYOUT_VERSION=2; // bump when the tabs are restructured; older saved layouts are then ignored once
+  // Pages moved to another tab since layouts were first saved (see resolveLayout). Add a row with the next v when a page is retired or moved.
+  var NAV_MOVES=[
+    {v:1,href:'regime.html'},{v:1,href:'regime-viewer.html'},{v:1,href:'regime-backtest.html'} // 2026-12-19: retired, Asset Bias took over
+  ];
+  var NAV_MOVES_VERSION=1;
   var registry={};       // href -> {text}
   var defaultLayout={};  // catId -> [href,...] as hardcoded above
   var curLayout=null;    // catId -> [href,...] currently rendered
@@ -588,6 +594,15 @@ window.chubHealthOpen = function () {
     // old 118-item Live tab straight back, so it is ignored once and the new defaults show. The next "Edit Nav"
     // save writes _v and from then on the owner's own placement wins again.
     if(saved&&saved._v!==NAV_LAYOUT_VERSION)saved=null;
+    // Retirements after a layout was saved: a saved layout wins for pages it knows, so a page moved to another tab in the defaults would stay where
+    // it was. Pages in NAV_MOVES are dropped from a layout saved before that move, once, so they fall to their new default tab; the rest of the
+    // owner's layout is kept. The next save writes _m.
+    if(saved&&(saved._m||0)<NAV_MOVES_VERSION){
+      var moved={};NAV_MOVES.forEach(function(m){if(m.v>(saved._m||0))moved[m.href]=true;});
+      var kept={_v:saved._v,_m:saved._m};
+      CATS.forEach(function(catId){kept[catId]=(saved[catId]||[]).filter(function(h){return !moved[h];});});
+      saved=kept;
+    }
     var placed={},result={};
     CATS.forEach(function(catId){
       result[catId]=((saved&&saved[catId])||[]).filter(function(h){return registry[h]&&!placed[h];});
@@ -694,7 +709,7 @@ window.chubHealthOpen = function () {
     buildEditBody(defaultLayout);
   };
   window.navEditSave=async function(){
-    var layout={_v:NAV_LAYOUT_VERSION};
+    var layout={_v:NAV_LAYOUT_VERSION,_m:NAV_MOVES_VERSION};
     document.querySelectorAll('#navEditBody .ne-col').forEach(function(col){
       layout[col.dataset.cat]=Array.from(col.querySelectorAll('.ne-item')).map(function(it){return it.dataset.href;});
     });

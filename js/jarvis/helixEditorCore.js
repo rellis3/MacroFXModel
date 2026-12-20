@@ -13,6 +13,7 @@
 //   - no trade words (buy, sell, go long, target, stop, entry ...): such a sentence is dropped,
 //   - word budgets per field; a field that ends empty falls back to the edition's own text (the page reads e.editor field by field).
 // Pure; tested in js/jarvis/helixEditorCore.test.mjs. The server half (one call, the switch, the store) is in js/jarvis/helixLetter.js.
+import { missingContext } from './helixStoryCore.js';      // the story's context rules, reused (2026-12-19)
 
 export const EDITOR_VERSION = 4;      // 4: the human-not-hype brief and guards (2026-12-12)
 // earlier: 2: the evening story (no desk story) is written too; 3: previous issue by morning/evening order (v2 runs took the wrong one)
@@ -91,6 +92,8 @@ export function editorPack(e, prev = null) {
     rates: (e.rates?.rows ?? []).map(x => ({ ccy: x.ccy, y2: x.y2, y2_chg20bp: x.c2, y10: x.y10, curve_bp: x.curve, gap_to_us_2y_bp: x.gap2 })),
     stress: (e.stress ?? []).map(x => ({ id: x.id, last: x.last, chg_pct: x.chgPct })),
     plumbing: (e.plumbing?.items ?? []).map(x => ({ gauge: x.label, value: x.value, unit: x.unit, change: x.chg, over_days: x.over, higher_than_pct_of_year: x.pct })),
+    // the five-step plumbing read (2026-12-19): read the gauges through it; a stock number (the reverse repo near zero) is never written up without the flow steps beside it
+    plumbing_read: e.plumbing?.read ? { as_of: e.plumbing.read.asOf, compared_with: e.plumbing.read.comparedWith, evidence: e.plumbing.read.evidence, steps: e.plumbing.read.steps.map(x => ({ step: x.n, question: x.question, state: x.state, a_week_earlier: x.prev, changed: x.changed, says: x.text })) } : null,
     previous_question: prev?.question ? { asked: `${prev.date} ${prev.part}`, question: prev.question } : null,
     // the professional pages (js/jarvis/helixLetterData.js): levels (the typical high/low are the tested forecast; the options levels are positioning, not turning points)
     levels: (e.levels?.markets ?? []).map(m => ({ market: m.key, name: m.name, price: m.price, open: m.open, today_high: m.hi, today_low: m.lo, typical_high: m.reachUp, typical_low: m.reachDn,
@@ -128,6 +131,7 @@ HARD RULES (a pure-code checker deletes any sentence that breaks them):
 4. PLAIN ENGLISH: short sentences. Explain any term a non-trader would not know the first time it appears, in a few words (e.g. "basis point (a hundredth of a percentage point)"). Write tickers the way people say them: WTI crude, the S&P 500, euro-dollar (EUR/USD).
 5. HONEST: if the market picture is muddled, say so in a line. Do not oversell. But never comment on the data itself (what the desk did not say, missing lists, tallies that differ, its notes): if something is missing, leave it out.
 6. British spelling. No exclamation marks. No emojis.
+7. A NUMBER NEVER TRAVELS ALONE: never write a stock number (a cushion near zero, reserves at a low) without what is flowing beside it. For the money markets, read the gauges through plumbing_read: say whether the Fed is adding and whether the cash is getting through, and say a step changed only when it says changed. A level above the floor on a month-end or mid-month date is the calendar, not a warning.
 
 OUTPUT: JSON only, no prose around it, exactly this shape:
 {
@@ -155,7 +159,7 @@ const fit = (s, n) => { const w = String(s ?? '').trim().split(/\s+/); return w.
  * The Editor's reply through the guards. out = the parsed JSON. Returns { v, fields, dropped, ok }: fields holds only what survived (a missing field = the page
  * keeps the edition's own text); ok = the core of the edit survived (a headline and at least two of the three).
  */
-export function applyEditor(out, pack) {
+export function applyEditor(out, pack, { rules = [] } = {}) {
   const allowed = allowedNumbers(pack), dropped = [], g = (t, n, where) => { const r = guardText(t, allowed); r.dropped.forEach(d => dropped.push({ ...d, where })); return r.text ? fit(r.text, n) : ''; };
   const f = {};
   const head = g(out?.headline, BUDGET.headline, 'headline'); if (head) f.headline = head.replace(/[.]$/, '');
@@ -181,7 +185,24 @@ export function applyEditor(out, pack) {
   if (ch.length) f.chapters = Object.fromEntries(ch.map(c => [c.id, { title: c.title || null, text: c.text }]));
   if (out?.chart && (pack.charts ?? []).some(c => c.key === out.chart.key)) { const cap = g(out.chart.caption, BUDGET.caption, 'chart.caption'); f.chart = { key: out.chart.key, title: g(out.chart.title, BUDGET.title, 'chart.title') || null, caption: cap || null }; }
   const so = g(out?.signoff, BUDGET.signoff, 'signoff'); if (so && !numbersIn(so).length) f.signoff = so;
+  contextGuard(f, rules, dropped);
   return { v: EDITOR_VERSION, fields: f, dropped: dropped.slice(0, 40), ok: !!(f.headline && (f.three?.length ?? 0) >= 2) };
+}
+
+/**
+ * A NUMBER NEVER TRAVELS ALONE (2026-12-19, the story's rules: js/jarvis/helixStoryCore.js storyContext): a field that raises a ruled topic (funding, credit,
+ * positioning, currencies) without its context is dropped whole; the headline and dek are judged together, so a headline that loses its context drops the
+ * edit (ok needs a headline) and the edition keeps the programme's own words. Mutates f; pushes to dropped.
+ */
+export function contextGuard(f, rules, dropped) {
+  if (!rules?.length) return;
+  const miss = t => missingContext(t, rules), why = m => `missing context: ${m.map(x => `${x.topic} needs ${x.missing.join(', ')}`).join('; ')}`;
+  const note = (where, t, m) => dropped.push({ s: clip(t, 160), why: why(m), where });
+  { const t = [f.headline, f.dek].filter(Boolean).join('. '), m = miss(t); if (m.length) { note('headline', t, m); delete f.headline; delete f.dek; } }
+  if (f.three) f.three = f.three.filter((x, i) => { const t = [x.title, x.text, x.watch].filter(Boolean).join('. '), m = miss(t); if (m.length) note(`three${i}`, t, m); return !m.length; });
+  if (f.story) { const t = [f.story.title, f.story.text, ...(f.story.cards ?? []).map(c => `${c.title}. ${c.text}`)].filter(Boolean).join(' '), m = miss(t); if (m.length) { note('story', t, m); delete f.story; } }
+  if (f.chapters) for (const [id, c] of Object.entries(f.chapters)) { const t = `${c.title ?? ''}. ${c.text}`, m = miss(t); if (m.length) { note(`ch:${id}`, t, m); delete f.chapters[id]; } }
+  for (const k of ['followUp', 'word', 'chart']) { const t = f[k]?.answer ?? f[k]?.text ?? f[k]?.caption ?? '', m = t ? miss(t) : []; if (m.length) { note(k, t, m); delete f[k]; } }
 }
 
 /** Quick reading stats for the compare view: words, average sentence length. */

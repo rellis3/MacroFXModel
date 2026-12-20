@@ -16,6 +16,8 @@
 // AUTH: the owner's session, or the laptop's X-Auth-Token matching KV_WRITE_SECRET or HELIX_PODCAST_SECRET (either may be set; HELIX_PODCAST_SECRET leaves the other laptop
 // pushes open). Never open: the script route can spend money. Description only, like the rest of Helix.
 import { buildFactPack, scriptFor, KINDS, SHOW_KINDS, wordCount, flashDesc, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, podEpisodeId } from './helixPodcastCore.js';
+import { missingContext } from './helixStoryCore.js';
+import { podcastScript, listenerLine } from './helixListenerCore.js';
 import * as SH from './helixPodcastShows.js';
 import { matchEvidence } from './paperRank.js';
 import { pickAhead } from '../eventOdds.js';
@@ -143,6 +145,31 @@ export async function mount(app, deps) {
     }
     return { skip: true, reason: `unknown show ${kind}` };
   }
+  // THE CHECKS, SHADOW (2026-12-19, owner yes): the morning story's context rules (pure code), the claims check (one call) and the listener (two calls) run on every
+  // model-written script. They record (out.checks, and R2 helix/checks/podcast/<episode>.json) and never block a show yet: the podcast's dialogue spreads a point
+  // over several lines, so the rules' false-alarm rate on it is unknown. After a week of records the owner decides whether a finding should stop an episode.
+  async function shadowChecks(out, kind, episodeId, stories = null) {
+    if (!out?.model?.used || !Array.isArray(out.segments) || !out.segments.length) return;
+    const sc = podcastScript(out, { kind, stories }), checks = { mode: 'shadow', at: new Date().toISOString(), episodeId, audience: 'learner' };      // the podcast is for learners (owner, 2026-12-19)
+    let rules = []; try { rules = typeof deps.contextRules === 'function' ? await deps.contextRules() : []; } catch { rules = []; }
+    checks.context = missingContext(sc.text, rules);
+    checks.rules = rules.map(r => r.id);
+    const chapters = []; for (const sg of out.segments) { const c = sg.chapter ?? 'script', last = chapters.at(-1); if (last && last[0] === c) last[1] += ` ${sg.speaker}: ${sg.text}`; else chapters.push([c, `${sg.speaker}: ${sg.text}`]); }
+    const [claims, listener] = await Promise.all([
+      typeof deps.publishedClaims === 'function' ? deps.publishedClaims({ what: `the Helix podcast (${kind}), four hosts in conversation`, parts: chapters, rules, label: `helix-podcast-claims:${episodeId}` }).catch(e => ({ error: String(e?.message ?? e).slice(0, 200) })) : null,
+      typeof deps.listen === 'function' ? deps.listen({ what: `the Helix podcast (${kind})`, text: sc.text, intended: sc.intended, label: `helix-listener:podcast:${episodeId}`, audience: 'learner' }) : null]);
+    checks.claims = claims ? { items: claims.items ?? [], error: claims.error ?? null } : null;
+    checks.listener = listener;
+    checks.would = [checks.context.length && `missing context: ${checks.context.map(x => x.topic).join(', ')}`, (claims?.items ?? []).some(x => x.severity === 'high') && 'a high-severity claim',
+      listener?.judged?.misled === 'serious' && 'the listener was seriously misled'].filter(Boolean);
+    out.checks = checks;
+    console.log(`[helixPodcast] ${episodeId} checks (shadow): ${checks.would.length ? `would stop: ${checks.would.join('; ')}` : 'clean'}; ${listenerLine(listener)}`);
+    const r2 = deps.r2?.configured?.() ? deps.r2 : null;
+    if (r2) await r2.putJSON(`helix/checks/podcast/${episodeId}.json`, checks).catch(e => console.warn('[helixPodcast] checks store', e?.message));
+    // graded at once: a RED script sends the owner one Telegram line (server.js _hcAlert); the Sunday review reads the stored record
+    if (typeof deps.checksDone === 'function') await deps.checksDone({ id: episodeId, date: episodeId.slice(0, 10), kind, what: `podcast ${kind}`, audience: 'learner', rec: checks }).catch(e => console.warn('[helixPodcast] checks alert', e?.message));
+  }
+
   async function buildShow(kind, useModel) {
     const nowMs = Date.now(), today = day(), r2 = deps.r2?.configured?.() ? deps.r2 : null;
     const state = r2 ? await r2.getJSON(SH.SHOW_STATE_KEY(kind)).catch(() => null) : null;
@@ -162,6 +189,7 @@ export async function mount(app, deps) {
     out.taught = { explain: pack.glossary.map(g => g.term), known: pack.known ?? [] };
     out.topic = pack.topic; out.episodeTitle = pack.episodeTitle; out.desc = pack.desc;
     if (!out.model?.used) return { refuse: `no model script (${out.model?.reason ?? 'unknown'}); a show is never published from the template`, model: out.model };
+    shadowChecks(out, kind, podEpisodeId(kind, today)).catch(e => console.warn("[helixPodcast] checks", e?.message));      // not awaited: shadow, the laptop never waits for it
     if (r2) {
       await r2.putJSON(SH.SHOW_STATE_KEY(kind), SH.markPicked(state, today, src.pick)).catch(e => console.warn('[helixPodcast] show state', e?.message));
       await r2.putJSON(`${TAUGHT_PENDING}${podEpisodeId(kind, today)}.json`, { terms: out.taught.explain, at: new Date().toISOString() }).catch(e => console.warn('[helixPodcast] taught pending', e?.message));
@@ -226,6 +254,7 @@ export async function mount(app, deps) {
         if (wk?.record && wk.results?.length) await r2.putJSON(RECORD_KEY, wk.record).catch(e => console.warn('[helixPodcast] record store', e?.message));
       }
     }
+    shadowChecks(out, kind, podEpisodeId(kind, day(), release), stories).catch(e => console.warn("[helixPodcast] checks", e?.message));      // not awaited: shadow
     return out;
   }
 

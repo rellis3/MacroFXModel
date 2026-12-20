@@ -43,6 +43,7 @@ import walkforward as WF  # noqa: E402
 KRONOS_SRC = Path(os.environ.get("KRONOS_SRC", "C:/Users/relli/.venvs/kronos-src"))
 OUT = ROOT / "analysis" / "output" / "kronos-zero-shot-range"
 CACHE = OUT / "_bars"                       # 15-minute bars, git-ignored
+PATHS = OUT / "_paths"                      # sampled paths in sigma units (--save-paths), git-ignored
 SEED = 20261218
 INSTS = ["NQ", "DE30", "US2000", "EURUSD", "GOLD"]
 M1 = {"NQ": "nq", "DE30": "de30", "US2000": "us2000", "EURUSD": "eurusd", "GOLD": "gold"}
@@ -186,7 +187,7 @@ def run_inst(inst: str, args, tok, mod, max_ctx) -> list[dict]:
             jobs[k] = jobs[k][:args.limit]
         keep = {id(r) for k in jobs for r in jobs[k]}
         rows = [r for r in rows if id(r) in keep]
-    n_done = 0; t0 = time.time()
+    n_done = 0; t0 = time.time(); saved = []
     for k, rs in jobs.items():
         pred_len = C.SLOTS - k
         for b0 in range(0, len(rs), args.batch):
@@ -204,11 +205,22 @@ def run_inst(inst: str, args, tok, mod, max_ctx) -> list[dict]:
                 paths = z[i] * (std[i] + 1e-5) + mean[i]
                 paths[..., :4] = np.maximum(paths[..., :4], 1e-9)
                 r["kronos"] = kronos_row(paths, r["_base"], r["_sigma"], r["y_close"], r["y_range"])
+                if args.save_paths:                                   # sigma-unit path per sample: [S, pred_len, 3] c/h/l
+                    pc = np.log(paths[:, :, [3, 1, 2]] / r["_base"]) / r["_sigma"]
+                    saved.append((r["date"], k, pc.astype(np.float32)))
             n_done += len(batch)
             print(f"  {inst} k={k} {n_done}/{sum(len(v) for v in jobs.values())} {time.time() - t0:.0f}s", flush=True)
     for r in rows:
         for key in ("_ctx", "_sigma", "_base"):
             r.pop(key, None)
+    if args.save_paths and saved:
+        PATHS.mkdir(parents=True, exist_ok=True)
+        L = max(p.shape[1] for _, _, p in saved); S = saved[0][2].shape[0]
+        arr = np.full((len(saved), S, L, 3), np.nan, np.float32)
+        for i, (_, _, p) in enumerate(saved):
+            arr[i, :, :p.shape[1]] = p
+        np.savez_compressed(PATHS / f"{args.tag or args.model}_{inst}.npz", date=np.array([d for d, _, _ in saved]),
+                            k=np.array([k for _, k, _ in saved]), paths=arr)
     return rows
 
 
@@ -256,6 +268,7 @@ def main() -> None:
     ap.add_argument("--offset", type=int, default=0)
     ap.add_argument("--tag", default="")
     ap.add_argument("--summarise-only", action="store_true")
+    ap.add_argument("--save-paths", action="store_true", help="store every sampled path (sigma units) in _paths/")
     args = ap.parse_args()
     insts = INSTS if (args.all or not args.insts) else args.insts
     tag = args.tag or args.model

@@ -210,6 +210,7 @@ html.still .boot div{opacity:1}
 .watchgrid{display:grid;grid-template-columns:1.7fr 1fr;gap:26px;align-items:start}.watchgrid.one{grid-template-columns:1fr}.watchgrid .chap{column-count:1}
 .cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;align-content:start}
 .ratesgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}
+.plread{margin:0 0 6px}.prsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:0 0 10px}.prstep{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--ink3);padding:12px 14px}.prstep.pr-ok{border-top-color:var(--ok)}.prstep.pr-gold{border-top-color:var(--gold)}.prstep.pr-dn{border-top-color:var(--dn)}.prq{font:700 12px/1.35 var(--sans);color:var(--ink2)}.prst{font:700 20px/1.2 var(--serif);color:var(--ink);margin:6px 0 2px}.pr-ok .prst{color:var(--ok)}.pr-gold .prst{color:var(--gold)}.pr-dn .prst{color:var(--dn)}.prstep p.small{margin:6px 0 0}
 .pipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-content:start}
 .exp{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.exp .card{padding:12px}.pipes .gauge p.small{font-size:11.5px;line-height:1.4}
 .pipes .gauge h3{min-height:0;margin-bottom:4px}.pipes .big{font-size:24px;margin:2px 0}.mu{color:var(--ink3)}
@@ -521,9 +522,9 @@ function buildPages(e) {
   const hasPic = s => (s.id === 'chain' && e.chain) || (s.id === 'markets' && md.length >= 4);      // a page with a picture holds less text
   for (const s of secs) { const len = s.items.reduce((a, i) => a + (i.text?.length ?? 0), 0), g = groups[groups.length - 1], cap = g && (g.pic || hasPic(s)) ? 900 : 1500; if (g && g.len + len < cap && g.secs.length < 3) { g.secs.push(s); g.len += len; g.pic ||= hasPic(s); } else groups.push({ secs: [s], len, pic: hasPic(s) }); }
   groups.forEach((g, i) => plan.push([`ch${i}`, g.secs.map(s => s.name).join(' · '), g.secs.map(s => s.items[0]?.title).filter(Boolean).join(', ')]));
-  const rt = e.rates?.rows ?? [], st = e.stress ?? [], pipe = e.plumbing?.items ?? [];
+  const rt = e.rates?.rows ?? [], st = e.stress ?? [], pipe = e.plumbing?.items ?? [], pread = e.plumbing?.read?.steps?.length ? e.plumbing.read : null;
   if (rt.length || st.length) plan.push(['rates', 'Bonds and the Dollar', `${rt.length} government curves, bond volatility and the dollar`]);
-  if (pipe.length) plan.push(['pipe', 'The Plumbing', 'The money markets under everything']);
+  if (pipe.length || pread) plan.push(['pipe', 'The Plumbing', pread ? 'Is the cash reaching where it is needed? Five steps, then the gauges' : 'The money markets under everything']);
   const diaryName = e.part === 'evening' ? "Tomorrow's Diary" : e.part === 'weekahead' ? "The Week's Diary" : e.part === 'special' ? 'The Prints' : 'The Day Ahead';
   const smallDiary = (e.calendar?.length ?? 0) <= 4 && !(e.odds?.length) && ex?.list?.length;
   if ((e.calendar?.length || e.odds?.length) && !smallDiary) plan.push(['diary', diaryName, e.odds?.length ? `${e.calendar?.length ?? 0} releases, ${e.odds.length} priced by the prediction markets` : `${e.calendar?.length ?? 0} releases on the clock`]);
@@ -725,10 +726,19 @@ function buildPages(e) {
     add('rates', 'Bonds and the Dollar', h + fol('rates') + '</div>');
   }
 
-  // THE PLUMBING: the US money-market gauges (/api/funding-board); a dial where we know where the value sits in its year
-  if (pipe.length) {
+  // THE PLUMBING: the five-step read first (/api/funding-read `plumbing`, 2026-12-19: "a number never travels alone", so the cushion's size is never printed without
+  // whether the Fed is adding and whether the cash gets through), then the US money-market gauges (/api/funding-board); a dial where we know where the value sits in its year
+  if (pipe.length || pread) {
     const what = { sofr_p99_iorb: 'The dearest 1% of overnight borrowing against Treasuries, less the rate the Fed pays on reserves. Rises when some borrowers pay up for cash.', sofr_iorb: 'Typical overnight secured borrowing less the Fed’s reserve rate. Above zero: cash costs more in the market than it earns at the Fed.', sofr_tgcr: 'Two measures of the same overnight market. A wider gap: its dearer corners pay more.', rrp: 'Spare cash money funds park at the Fed overnight. Near zero: that cushion is used up.', reserves: 'The banks’ own cash at the Fed: the main cushion.', tga: 'The Treasury’s cash at the Fed. Up: cash leaves the banks; down: it flows back.', mmf_repo_fed: 'Money funds lending to the Fed through repo (monthly).' };
     let h = `<div class="sheet">${head('The Plumbing', 'The plumbing', 'Under every market is the overnight market for dollars. Nobody notices the pipes until they rattle.')}`;
+    if (pread) {
+      const tone = st => /^(tight|short)$/.test(st) ? 'pr-dn' : /^(firm|dear|falling|shrinking|used on an ordinary day)$/.test(st) ? 'pr-gold' : /^(rising|adding|flowing|unused|normal)$/.test(st) ? 'pr-ok' : 'pr-mid';
+      const ch = pread.steps.filter(x => x.changed);
+      h += `<div class="plread"><div class="kick">Is the cash reaching where it is needed? Five steps${pread.comparedWith ? `, against ${esc(fmtDay(pread.comparedWith))}` : ''}</div>`;
+      h += `<div class="prsteps">${pread.steps.map(x => `<div class="prstep ${tone(x.state)}"><div class="prq">${x.n ? `${x.n}. ` : ''}${esc(x.question)}</div><div class="prst">${esc(x.state)}${x.changed ? ' <span class="code">CHANGED</span>' : ''}</div>${x.changed && x.prev ? `<div class="small mu">was ${esc(x.prev)} a week earlier</div>` : ''}<p class="small">${esc(x.text)}</p></div>`).join('')}</div>`;
+      h += `<p class="small">${ch.length ? `<b>Changed this week:</b> ${ch.map(x => `${esc(x.question.replace(/\?$/, ''))}, ${esc(x.prev ?? '?')} to ${esc(x.state)}`).join('; ')}. ` : '<b>No step changed this week.</b> '}${esc(pread.evidence ?? '')}</p></div>`;
+      if (pipe.length) h += `<div class="kick" style="margin-top:18px">The gauges behind the steps</div>`;
+    }
     h += `<div class="pipes grow">${pipe.map(x => `<div class="gauge"><h3>${esc(x.label)}</h3>${fin(x.pct) ? dial(x.pct) : spark(x.spark, { w: 200, h: 44 })}<div class="big">${x.unit === '$bn' ? '$' + x.value.toLocaleString('en-GB') + 'bn' : x.value + ' ' + esc(x.unit)}</div><div class="small">${fin(x.chg) ? `<span class="${x.chg >= 0 ? 'u' : 'd'}">${x.unit === '$bn' ? (x.chg >= 0 ? '+' : '−') + '$' + Math.abs(x.chg).toFixed(1) + 'bn' : sgn(x.chg, x.unit === 'bp' ? 0 : 1) + (x.unit === 'bp' ? 'bp' : '')}</span> over ${x.over ?? '?'} ${x.id === 'mmf_repo_fed' ? 'month' : 'days'}` : ''}${x.date ? ` · ${esc(fmtDay(x.date))}` : ''}</div><p class="small mu">${esc(what[x.id] ?? '')}</p></div>`).join('')}</div>`;
     add('pipe', 'The Plumbing', h + fol('pipe') + '</div>');
   }
