@@ -797,3 +797,24 @@ fleet and **no study has ever read it across systems, and no Book entry cites it
 register. Live and descriptive only: `GET /api/autocorrelation` (`js/autocorr.js`) computes return ACF to lag 10 with
 heteroskedasticity-robust SEs, Lo-MacKinlay variance ratios at 5 and 20 days and |return| ACF, BH-corrected at 10% — its
 own header reads **"DESCRIPTION, NOT A SIGNAL"** and a test enforces that the view keeps saying so. Nothing from it is banked.
+
+## 20. "They're currently just a thesis before costs" (platform walkthrough video, pasted by the owner 2026-12-20)
+
+**Context.** A member video touring the rebuilt platform: the prop EV simulator, the data terminal, and a new
+forecast terminal that plots the HL and OC p50/p75 lines for gold, EURUSD and Nasdaq (CFDs) with a day replay. The
+speaker is not named in the transcript; filed as C.OG on the owner's instruction. No URL was supplied.
+
+> We're going to take one of these as they're currently just a thesis before costs. […] having a main engine overlaid
+> with a bid/ask-derived costing engine so we can walk everything through the book
+>
+> we'll be covering in lectures exactly what the rules are, exactly what the system itself is doing
+>
+> there is a slight cap on the forecast days […] just to ensure that everything stays proprietary
+
+### How it maps to this repo
+The terminal ships example systems built on his forecast lines (one day shown: gold and Nasdaq shorts tied to the OC
+p75 line). He states no rules and says the numbers are before costs, so they are not results. Our tests of trading at
+his lines are null (`cog-knowledge/references/verdicts.md`: fade at his line, setups A/B, `regime-picks-rule-*`);
+whether his systems are the same rules is unknown until the promised lectures. Nothing new on how the lines are
+built. He also recommends simple over compounded returns and percent over R. Full note:
+`education/intake/cog/2026-12-20-platform-forecast-terminal-walkthrough.md`.

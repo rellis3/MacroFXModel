@@ -8,6 +8,7 @@ research hub are processed with `/read-queue`. **Routes** says what each item wa
 
 | Processed | Lane | Source | Title | URL | Note | Ideas carded | Method lessons | Routes |
 |---|---|---|---|---|---|---|---|---|
+| 2026-12-20 | cog | C.OG video | New platform walkthrough: EV software, data terminal, forecast terminal; example systems on his lines are "just a thesis before costs", rules promised in lectures (pasted transcript) | pasted 2026-12-20; URL not supplied | [note](cog/2026-12-20-platform-forecast-terminal-walkthrough.md) | — (held until the rules are published) | #37; #29 source | Method, Knowledge(cog) |
 | 2026-12-20 | technical | matfinog | Market Makers Exposed | https://www.youtube.com/watch?v=Mx1ErAkPkQQ | [note](technical/matfinog/2026-12-20-market-makers-exposed.md) | — | — | Knowledge(microstructure), Teach |
 | 2026-12-20 | technical | matfinog | Gamma exposure from an Ex Market Maker | https://www.youtube.com/watch?v=bMs9PzQzrqM | [note](technical/matfinog/2026-12-20-gamma-exposure-ex-market-maker.md) | gex-range Q6 | top-k share (WATCH) | Test, Method, Knowledge(microstructure) |
 | 2026-12-20 | technical | matfinog | I distilled liquid gold from 9 years of MBO data | https://www.youtube.com/watch?v=IeaFAj83Ufg | [note](technical/matfinog/2026-12-20-mbo-whale-prints.md) | volume-footprints Q8 | drop spread/roll prints (WATCH) | Test, Method, Knowledge(microstructure) |
