@@ -5233,6 +5233,42 @@
      "Brief, owner go, prereg, run, audit and banked: history NULL 3 of 3 questions, own captures UNDERPOWERED 3 of 3."
     ]
    ]
+  },
+  {
+   "id": "vol-line-bracket",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "null",
+   "title": "Long vol on CFD: a breakout bracket only when the big-move odds are high",
+   "theory": "C.OG's long straddle pays when the move beats what was priced. A CFD cannot buy that curve; a two-sided stop bracket is the nearest copy. Arm it only when the engine's validated size read (big-move odds) is high.",
+   "why": "Owner 20 Dec: 'could we do something with what he meant but against cfd/futures?' The engine's tested part is size, not direction; a bracket needs no direction.",
+   "objective": "After spread plus stop slippage, on 40 markets: does the high-odds bracket pay, and beat the low-odds bracket and a same-hour random-day bracket? Exploratory, rule and marks fixed before the run.",
+   "steps": [
+    {
+     "t": "Rule, fills, costs and marks committed before the run",
+     "done": true
+    },
+    {
+     "t": "Run on 40 markets, 6 variants, controls",
+     "done": true
+    },
+    {
+     "t": "Bug audit",
+     "done": true
+    },
+    {
+     "t": "On the site (vol-line-conditions.html section 20)",
+     "done": true
+    }
+   ],
+   "outcome": "Did not work. Odds >= 0.50 bracket: -0.0422 day-ranges a trade after costs [-0.0441, -0.0404] on 94,969 trades; before costs +0.0001; negative on 40 of 40 markets, both halves. No better than the low-odds bracket (-0.0067) or the same hour on a random day. The size read is real (67% vs 12% big moves) but the moves are no more one-way, so a CFD bracket cannot cash it. Even with hindsight it loses after costs. Bug audit clean. Exploratory.",
+   "decision": "Size alone pays only through options: the paper straddle bot is the live test. No CFD bracket system.",
+   "log": [
+    {
+     "date": "2026-12-20",
+     "t": "Claimed, rule committed (612be0269), run on 40 markets (units fault in run 1 fixed), bug audit clean, NULL; section 20 on vol-line-conditions.html."
+    }
+   ]
   }
  ],
  "cog_questions": {
