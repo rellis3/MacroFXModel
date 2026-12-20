@@ -9586,6 +9586,7 @@ const _askCoreStores = () => ({
   'surprise-z': _coreSzStore, 'cot': _coreCotStore, 'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'oi': _coreOiStore,
   'vol-forecast': _coreVfStore, 'swing-bias': _coreSwingStore, 'swing-book': _coreSwingBookStore, 'macro-regime': _coreMacroRegimeStore,
   'catalysts': _coreCatalystsStore, 'day-bias': () => _coreDayBiasStore(), 'macro-outlook': _coreMacroOutlookStore, 'day-card': () => _coreDayCardStore(),
+  'country-regime': () => _coreCountryRegimeStore(), 'asset-bias': () => _coreAssetBiasStore(),
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore,
   'event-calendar': _coreEventCalendarStore, 'session-refs': _coreSessionRefsStore,
 });
@@ -23582,6 +23583,143 @@ async function _macroOutlookMidnightTick() {
   } finally { _moBusy = false; }
 }
 svcInterval('macroOutlookMidnight', () => _macroOutlookMidnightTick().catch(e => console.error('[macro-outlook]', e.message)), 5 * 60_000);
+// ── dataset: country regime (js/core/countryRegime.js, L3, SHADOW; owner 2026-12-19: "the macro layer explains US ... we need similar for German, UK,
+// Canadian, Japan, Swiss, euro"). The growth x inflation state of all eight economies from the fundamental-core pillars, the priced path beside it
+// (cb-pricing) and the series quadrant where /api/regime holds one. Context only, no vote. Cached 10 minutes.
+let _coreCrSc = { at: 0, body: null };
+async function _coreCountryRegimeStore() {
+  if (_coreCrSc.body && Date.now() - _coreCrSc.at < 10 * 60_000) return _coreCrSc.body;
+  const CR = await import('./js/core/countryRegime.js'), safe = p => p.catch(e => { console.warn('[country-regime] input:', e.message); return null; });
+  const [fundamental, cbPricing] = await Promise.all([safe(_coreFundStore()), safe(_coreCbpStore())]);
+  const body = CR.coreStore({ fundamental, cbPricing, series: _macroRegime.currencies ?? null }, Date.now());
+  _coreCrSc = { at: Date.now(), body };
+  return body;
+}
+app.get('/api/core/country-regime', _coreStoreRoute(_coreCountryRegimeStore));
+// ── dataset: asset bias (js/core/assetBias.js, L4, SHADOW; owner 2026-12-19: "build the best one from the parts of the others but every asset needs
+// a bias"). One bias per market: the swing book's score (unchanged) read against fixed bands, its votes grouped into layers, the economies the market
+// reads (country-regime), the price state from the swing book's own daily bars, and what changed against the stored midnight snapshots. No new
+// weights, no new pulls. Each stored snapshot is read once (write-once records) and kept as { date, assets: { ASSET: { score } } }. Cached 10 minutes.
+const _abSnapScores = new Map();
+async function _abHistory(today) {
+  const idx = await _sbJson(_SB_INDEX, []), dates = [...new Set(idx.map(r => r.date).filter(d => d && d < today))].sort().slice(-60), out = [];
+  for (const d of dates) {
+    if (!_abSnapScores.has(d)) { const rec = await _sbJson(_SB_KEY(d), null), as = rec?.data?.assets;
+      if (as) _abSnapScores.set(d, { date: d, assets: Object.fromEntries(Object.entries(as).map(([k, v]) => [k, { score: v?.lastDate == null ? null : v?.score ?? null, c: v?.lastClose ?? null, ld: v?.lastDate ?? null }])) }); }
+    if (_abSnapScores.has(d)) out.push(_abSnapScores.get(d));
+  }
+  for (const k of _abSnapScores.keys()) if (!dates.includes(k)) _abSnapScores.delete(k);
+  return out;
+}
+let _coreAbSc = { at: 0, key: '', body: null };
+async function _coreAssetBiasStore() {
+  const today = _dpLondonDate(Date.now());
+  if (_coreAbSc.body && _coreAbSc.key === today && Date.now() - _coreAbSc.at < 10 * 60_000) return _coreAbSc.body;
+  const AB = await import('./js/core/assetBias.js'), safe = (k, p) => p.catch(e => { console.warn(`[asset-bias] ${k}:`, e.message); return null; });
+  const [swingBook, swingBias, countryRegime, h, history, intraday] = await Promise.all([_coreSwingBookStore(), safe('swing-bias', _coreSwingStore()),
+    safe('country-regime', _coreCountryRegimeStore()), safe('bars', _sbHistory()), safe('snapshots', _abHistory(today)), safe('intraday', _abLatestRead(today))]);
+  const body = AB.coreStore({ swingBook, swingBias, countryRegime, bars: h?.bars ?? {}, history: history ?? [], intraday }, { now: Date.now(), today });
+  _coreAbSc = { at: Date.now(), key: today, body };
+  return body;
+}
+app.get('/api/core/asset-bias', _coreStoreRoute(_coreAssetBiasStore));
+// ── asset-bias intraday (owner 2026-12-20: "add the intraday watch flags and shadow re-read"; "track the price in OANDA at the read times and see if
+// over the day the bias was right"). Four write-once reads a weekday at the swing book's review times (06:00, 08:00, 14:30, 21:00 London), each within a
+// 25-minute window; a missed read is a gap, never back-filled. Each read: the OANDA mid of every market, the move since the midnight snapshot's last
+// close, watch flags, and a SHADOW re-read (the swing book rebuilt with the live mid as today's bar). KV (kept across deploys, kv.js asset_bias_ rule):
+//   asset_bias_rev_<date>_<hhmm>   the read      asset_bias_rev_index   one row { date, slot } per read
+const _AB_REV = (d, hm) => `asset_bias_rev_${d}_${hm}`, _AB_REV_INDEX = 'asset_bias_rev_index';
+const _abRevDone = new Set(); let _abRevBusy = false;
+async function _abLatestRead(today) {
+  const idx = await _sbJson(_AB_REV_INDEX, []), last = idx.filter(r => r.date === today).map(r => r.slot).sort().at(-1);
+  return last ? _sbJson(_AB_REV(today, last), null) : null;
+}
+async function _abLivePrices(syms) {
+  const live = {};
+  for (let i = 0; i < syms.length; i += 20) {
+    const prices = await _pxPricing(syms.slice(i, i + 20), { timeoutMs: 10_000 }).catch(e => { console.warn('[asset-bias read] pricing:', e.message); return []; });
+    for (const p of prices ?? []) if (p?.bids?.[0] && p?.asks?.[0]) live[p.instrument] = (+p.bids[0].price + +p.asks[0].price) / 2;
+  }
+  return live;
+}
+async function _abReadTick() {
+  const now = Date.now(), date = _dpLondonDate(now);
+  if (!_bsIsWeekday(date) || _abRevBusy) return;
+  const AB = await import('./js/core/assetBias.js');
+  const slot = AB.SLOTS.find(([hh, mm]) => now >= _bsLondonMs(date, hh, mm) && now < _bsLondonMs(date, hh, mm + 25));
+  if (!slot) return;
+  const hm = AB.slotKey(slot), key = _AB_REV(date, hm);
+  if (_abRevDone.has(key)) return;
+  _abRevBusy = true;
+  try {
+    if (await kv.get(key)) { _abRevDone.add(key); return; }
+    const snap = (await _sbJson(_SB_KEY(date), null))?.data ?? null;
+    if (!snap?.assets) { console.warn(`[asset-bias read] ${date} ${hm}: no midnight snapshot, no read`); _abRevDone.add(key); return; }
+    const SB = await import('./js/core/swingBook.js');
+    const syms = [...new Set([...SB.ASSETS.map(a => a.sym), ...Object.keys(SB.DXY_W), ...Object.values(SB.Y2_PROXY)])];
+    const [live, h, swingBias, cot, sz, cal] = await Promise.all([_abLivePrices(syms), _sbHistory(), _coreSwingStore().catch(() => null), _coreCotStore().catch(() => null),
+      _coreSzStore().catch(() => null), _coreEventCalendarStore().catch(() => null)]);
+    // the shadow re-read: today's bar = the live mid, so price inputs move; yields and FRED publish a day late and do not
+    let shadow = null;
+    try {
+      const bars = Object.fromEntries(Object.entries(h.bars ?? {}).map(([sym, b]) => [sym, Number.isFinite(live[sym]) ? [...b.filter(x => x.date < date), { date, o: live[sym], h: live[sym], l: live[sym], c: live[sym] }] : b]));
+      const next = new Date(Date.parse(`${date}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+      shadow = SB.coreStore({ swingBias, y2: h.y2, bars, series: h.series, prev: null, cot: cot?.data?.markets ?? null, surprise: sz?.data?.ccys ?? null, events: [] }, { now, today: next }).data;
+    } catch (e) { console.warn('[asset-bias read] shadow:', e.message); }
+    const rec = AB.intradayRead({ snap, shadow, live, events: cal?.data?.events ?? [], date, slot: hm, now, midnightMs: _bsLondonMs(date, 0, 0) });
+    await kv.put(key, JSON.stringify(rec));
+    const idx = await _sbJson(_AB_REV_INDEX, []);
+    if (!idx.some(r => r.date === date && r.slot === hm)) { idx.push({ date, slot: hm }); await kv.put(_AB_REV_INDEX, JSON.stringify(idx.slice(-2000))); }
+    _abRevDone.add(key); _coreAbSc = { at: 0, key: '', body: null };
+    console.log(`[asset-bias read] ${date} ${hm}: ${Object.keys(rec.rows).length} markets, ${Object.values(rec.rows).filter(r => r.watch.length).length} with watch flags`);
+  } finally { _abRevBusy = false; }
+}
+svcInterval('assetBiasRead', () => _abReadTick().catch(e => console.error('[asset-bias read]', e.message)), 5 * 60_000);
+// GET /api/core/asset-bias/intraday?date=D   that day's reads (default today), with the midnight anchor
+app.get('/api/core/asset-bias/intraday', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const d = req.query.date ? String(req.query.date) : _dpLondonDate(Date.now());
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
+    const idx = await _sbJson(_AB_REV_INDEX, []), slots = idx.filter(r => r.date === d).map(r => r.slot).sort(), reads = {};
+    for (const hm of slots) { const r = await _sbJson(_AB_REV(d, hm), null); if (r) reads[hm] = r; }
+    res.json({ ok: true, date: d, reads, slots, dates: [...new Set(idx.map(r => r.date))].sort().slice(-60) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// GET /api/core/asset-bias/record   every stored day graded: the midnight bias against the move to each read and to the day close (the next midnight
+// snapshot's last close for that day), and each shadow flip against the move from its read to the close. Cached 30 minutes; reads are write-once, so
+// each one is held in a compact form after its first read.
+const _abRevMemo = new Map(); let _abRecC = { at: 0, body: null };
+const _abCompact = r => ({ date: r.date, slot: r.slot, rows: Object.fromEntries(Object.entries(r.rows ?? {}).map(([a, x]) => [a, { cls: x.cls, bias: x.bias, ref: x.ref, px: x.px, sigmaPct: x.sigmaPct,
+  shadow: x.shadow ? { bias: x.shadow.bias, flipped: x.shadow.flipped } : null }])) });
+app.get('/api/core/asset-bias/record', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (_abRecC.body && Date.now() - _abRecC.at < 30 * 60_000) return res.json(_abRecC.body);
+    const AB = await import('./js/core/assetBias.js'), today = _dpLondonDate(Date.now());
+    const idx = await _sbJson(_AB_REV_INDEX, []), dates = [...new Set(idx.map(r => r.date))].filter(d => d < today).sort().slice(-120);
+    const snaps = await _abHistory(today), days = [];
+    for (const d of dates) {
+      const reads = {};
+      for (const r of idx.filter(x => x.date === d)) {
+        const k = _AB_REV(d, r.slot);
+        if (!_abRevMemo.has(k)) { const rec = await _sbJson(k, null); if (rec) _abRevMemo.set(k, _abCompact(rec)); }
+        if (_abRevMemo.has(k)) reads[r.slot] = _abRevMemo.get(k);
+      }
+      // the day close: the first later snapshot whose last bar is this London day
+      const later = snaps.filter(s => s.date > d), close = {};
+      for (const s of later) for (const [a, v] of Object.entries(s.assets ?? {})) if (close[a] == null && v?.ld === d && v?.c != null) close[a] = v.c;
+      for (const [a, x] of Object.entries(reads['2100']?.rows ?? {})) if (close[a] == null && x.px != null) close[a] = x.px;   // fallback: the 21:00 read
+      days.push({ date: d, reads, close });
+    }
+    const body = { ok: true, builtAt: new Date().toISOString(), firstDate: dates[0] ?? null, lastDate: dates.at(-1) ?? null, ...AB.gradeRecord(days),
+      notes: ['Shadow record. Hit = the move since midnight went the way of the midnight bias; neutral markets are left out.',
+        'Benchmark = what a caller with the same long/short mix would hit on the same rows that day, so a day when everything rose does not count as skill. Excess and its interval are taken across days: markets on one day move together.',
+        `Day close = the close of that London day's bar (the next midnight snapshot); the 21:00 read where it is missing. Under ${AB.RULES_INTRADAY.minDaysToJudge} days this is a running count, not a result.`] };
+    _abRecC = { at: Date.now(), body };
+    res.json(body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // ── dataset: the day card (js/core/dayCard.js, L4, SHADOW; owner 2026-12-08: "an output like Max's Telegram ... the fund-bias weighting").
 // Pure over the macro outlook: tonight's stored midnight snapshot when it exists (so the card carries the stamped 00:00 entry), else the live read.
 // No KV of its own: every past card rebuilds exactly from macro_outlook_<date>.

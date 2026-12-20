@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Asset Bias · one bias per market, the layers behind it, and what changed</title>
+<style>
+/* Asset Bias (js/core/assetBias.js, /api/core/asset-bias): one row per market. The bias first, then the seven layers that add up to the score,
+   the state price is in, and when each began. Tap a market for the full audit. Economies come from /api/core/country-regime through the same answer. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#111316);--card:light-dark(#fff,#1a1d21);--ink:light-dark(#16181b,#eceef1);--mute:light-dark(#5e646c,#9aa2ad);
+--line:light-dark(#e3e1dc,#2a2f35);--long:light-dark(#0b7a4b,#3ecf8e);--short:light-dark(#b3261e,#ff6b6b);--amber:light-dark(#8a5a00,#f0b429);--low:light-dark(#6c757d,#8b939c);
+--track:light-dark(#efede8,#23272c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px max(3vw,12px) 56px}
+h1{font-size:clamp(22px,5vw,30px);margin:4px 0 2px;letter-spacing:-.01em}
+h2{font-size:18px;margin:26px 0 8px}
+h3{font-size:14px;margin:14px 0 6px}
+.mute{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
+.warn{border-left:3px solid var(--amber)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:12.5px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.bar button{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.bar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:12px;white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#detail{border-top:4px solid var(--ink);scroll-margin-top:8px}#detail .hd{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}#detail .hd b{font-size:18px}
+#detail .hd button{font:inherit;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+tr.row{cursor:pointer}tr.row:hover td,tr.row.open td{background:color-mix(in srgb,var(--track) 45%,transparent)}
+.nm{font-weight:700;white-space:nowrap}.nm small{display:block;font-weight:400;color:var(--mute);font-size:11.5px}
+.chip{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.BULLISH{color:var(--long)}.BEARISH{color:var(--short)}.NEUTRAL,.NO{color:var(--low)}
+.st{font-size:12px;white-space:nowrap}.st small{color:var(--mute)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-left:4px;vertical-align:middle}
+/* a signed bar on a centred zero line */
+.sb{position:relative;width:44px;height:14px;background:var(--track);border-radius:3px}
+.sb::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--low)}
+.sb i{position:absolute;top:2px;bottom:2px;border-radius:2px}
+.sb i.p{left:50%;background:var(--long)}.sb i.m{right:50%;background:var(--short)}
+.sb.wide{width:100%;height:16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:6px 22px}
+.wf{display:grid;grid-template-columns:minmax(110px,150px) 1fr 56px;gap:4px 8px;align-items:center;font-size:12.5px}
+.wf .v{text-align:right;font-variant-numeric:tabular-nums}
+.wf .tot{font-weight:800;border-top:1px solid var(--line);padding-top:4px}
+.ev{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:4px;border:1px solid currentColor;color:var(--mute)}
+.ev.V{color:var(--long)}.ev.X,.ev.S,.ev.I{color:var(--low);opacity:.8}
+.kv{font-size:13px;margin:3px 0}.kv b{font-weight:700}
+.chg{font-size:13px;padding:3px 0;border-bottom:1px dashed var(--line)}.chg:last-child{border-bottom:0}
+.eco{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.ec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px}
+.ec .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ec .t b{font-size:15px}
+.q{font-weight:800}.q.mixed{color:var(--mute)}
+svg text{fill:var(--mute);font-size:11px}svg .lab{fill:var(--ink);font-weight:700;font-size:11.5px}
+.wl{font-size:13px;padding:4px 0;border-bottom:1px dashed var(--line)}.wl:last-child{border-bottom:0}.wl .tag{font-size:11px;font-weight:800;padding:1px 6px;border-radius:4px;border:1px solid currentColor;margin-right:6px}
+.tag.against{color:var(--short)}.tag.release{color:var(--amber)}.tag.flip{color:var(--mute)}
+.mv.w{color:var(--long)}.mv.a{color:var(--short)}.mv.z{color:var(--low)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin:6px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+details{font-size:13px;margin-top:6px}details summary{cursor:pointer;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Asset Bias</h1>
+<div class="mute" id="meta">Loading…</div>
+
+<div class="card warn" style="margin-top:12px">
+ <b>Shadow. A bias is a read, not a trade.</b> Every market gets <b>BULLISH</b>, <b>BEARISH</b> or <b>NEUTRAL</b> from the Swing Book's score,
+ which is not changed here. On this desk's own tests, bias labels like these have <b>not</b> beaten each market's base rate at 1 to 20 days, so use this
+ page to see <i>what the inputs say and why</i>, and what changed. The Swing Book's trade call sits beside each bias; that is the part with a forward record.
+</div>
+
+<div class="tiles" id="tiles"></div>
+
+<h2>Today, since midnight</h2>
+<div class="mute" id="intraMeta">The day is read at 06:00, 08:00, 14:30 and 21:00 London. None of this changes the bias: it is a watch list and a shadow, both untested.</div>
+<div class="card" id="watch"><span class="mute">Loading…</span></div>
+
+<h2>What changed</h2>
+<div class="card" id="changes"><span class="mute">Loading…</span></div>
+
+<h2>The eight economies</h2>
+<div class="mute">Growth and inflation for each economy on one scale (the macro scorecard's pillars), and the rate path the market prices. Context: it explains the
+ backdrop and casts no vote. Germany reads the euro area.</div>
+<div class="cols" style="margin-top:8px;align-items:start">
+ <div class="card" style="margin:0"><svg id="quad" viewBox="0 0 360 300" role="img" aria-label="Growth against inflation for the eight economies" style="width:100%;height:auto;display:block"></svg></div>
+ <div class="eco" id="eco"></div>
+</div>
+
+<h2>Every market</h2>
+<div class="legend"><span><i style="background:var(--long)"></i>pushes bullish (+)</span><span><i style="background:var(--short)"></i>pushes bearish (−)</span>
+ <span><span class="dot" style="margin:0 4px 0 0"></span>something changed in the last 3 sessions</span><span>Bars: each layer's contribution, on one scale (±0.5 fills the bar)</span></div>
+<div class="bar" id="filters"></div>
+<div class="card" id="detail" hidden></div>
+<div class="card scroll" style="padding:4px 8px"><table id="board"><thead></thead><tbody></tbody></table></div>
+
+<h2>Was the midnight bias right over the day?</h2>
+<div class="mute">Each read compares the OANDA price with the midnight price. A hit means the market moved the way the midnight bias said; neutral markets are left out.
+ The benchmark is what a caller with the same mix of bullish and bearish calls would hit on the same markets that day, so a day when everything rose doesn't count as skill.</div>
+<div class="card scroll" id="record"><span class="mute">Loading…</span></div>
+
+<details class="card"><summary>How to read this, and what it is built on</summary><div id="notes" style="margin-top:8px"></div></details>
+</main>
+<script>
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fin = Number.isFinite, sg = v => (fin(v) ? (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) : '–');
+const CLS = { ALL: 'All', FX: 'FX', IDX: 'Indices', METAL: 'Metals', ENERGY: 'Energy', CHANGED: 'Changed' };
+let D = null, filter = 'ALL', open = null;
+
+/** A signed bar: value against a full-scale `max`, zero in the middle. The number is in the title and beside it where there is room. */
+function sbar(v, max = 0.5, wide = false, title = '') {
+  const w = fin(v) ? Math.min(50, Math.abs(v) / max * 50) : 0;
+  return `<div class="sb${wide ? ' wide' : ''}" title="${esc(title || sg(v))}">${w > 0.5 ? `<i class="${v > 0 ? 'p' : 'm'}" style="width:${w.toFixed(1)}%"></i>` : ''}</div>`;
+}
+const chip = a => `<span class="chip ${a.bias === 'NO DATA' ? 'NO' : a.bias}">${a.bias === 'BULLISH' ? '▲ ' : a.bias === 'BEARISH' ? '▼ ' : ''}${esc(a.read)}</span>`;
+
+function tiles() {
+  const c = D.data.counts;
+  $('#tiles').innerHTML = [[c.bullish, '▲ Bullish'], [c.bearish, '▼ Bearish'], [c.neutral, 'Neutral'], [c.changed, 'Changed in the last 3 sessions'], [D.data.snapshots, 'Midnight snapshots behind "since"']]
+    .map(([n, l]) => `<div class="tile"><b>${n}</b><span>${l}</span></div>`).join('');
+}
+function changes() {
+  const ch = D.data.changes;
+  $('#changes').innerHTML = ch.length ? ch.slice(0, 40).map(c => `<div class="chg"><b>${esc(c.label)}</b>${c.cls === 'ECONOMY' ? ' <span class="mute">(economy)</span>' : ''} <span class="mute">${esc(c.date)}</span> · ${esc(c.text)}</div>`).join('')
+    + (ch.length > 40 ? `<div class="mute">and ${ch.length - 40} more: filter the table by "Changed".</div>` : '')
+    : '<span class="mute">Nothing changed in the last 3 sessions: no bias flipped, no trend or volatility state turned, no break alarm.</span>';
+}
+function economies() {
+  const E = {}; for (const a of Object.values(D.data.assets)) for (const e of a.macro.economies) E[e.ccy] ??= e;
+  const list = Object.values(E).sort((a, b) => a.ccy.localeCompare(b.ccy));
+  $('#eco').innerHTML = list.map(e => `<div class="ec"><div class="t"><b>${esc(e.ccy)}</b><span class="q ${e.clear ? '' : 'mixed'}">${e.label ? (e.clear ? esc(e.label) : `Mixed → ${esc(e.label)}`) : 'No read'}</span></div>
+    <div class="mute">${esc(e.name)}</div>
+    <div class="kv">Growth ${sg(e.growth)} · Inflation ${sg(e.inflation)}</div>
+    <div class="kv">${e.policy ? `Priced: ${esc(e.policy.stance)} (${e.policy.bp12m > 0 ? '+' : ''}${e.policy.bp12m} bp / 12m)` : '<span class="mute">priced path not held</span>'}</div>
+    ${e.series ? `<div class="kv mute">Series method: ${esc(e.series.label ?? e.series.regime)} since ${esc(e.series.since)}${e.series.agrees === false ? ' — <b style="color:var(--amber)">disagrees</b>' : ''}</div>` : ''}
+    ${e.note ? `<div class="mute">${esc(e.note)}</div>` : ''}</div>`).join('');
+  // quadrant map: x = growth, y = inflation, both -1..+1
+  const W = 360, H = 300, m = { l: 36, r: 12, t: 16, b: 30 }, X = v => m.l + (v + 1) / 2 * (W - m.l - m.r), Y = v => H - m.b - (v + 1) / 2 * (H - m.t - m.b);
+  const band = 0.15;   // country-regime RULES.band: inside it a score reads FLAT
+  let s = `<rect x="${X(-band)}" y="${Y(1)}" width="${X(band) - X(-band)}" height="${Y(-1) - Y(1)}" fill="var(--track)"/><rect x="${X(-1)}" y="${Y(band)}" width="${X(1) - X(-1)}" height="${Y(-band) - Y(band)}" fill="var(--track)"/>`;
+  s += `<line x1="${X(0)}" y1="${Y(1)}" x2="${X(0)}" y2="${Y(-1)}" stroke="var(--low)" stroke-width="1"/><line x1="${X(-1)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(0)}" stroke="var(--low)" stroke-width="1"/>`;
+  s += `<text x="${X(0.97)}" y="${Y(0.9)}" text-anchor="end">Reflation</text><text x="${X(-0.97)}" y="${Y(0.9)}">Stagflation</text><text x="${X(0.97)}" y="${Y(-0.93)}" text-anchor="end">Goldilocks</text><text x="${X(-0.97)}" y="${Y(-0.93)}">Slowdown</text>`;
+  s += `<text x="${(X(-1) + X(1)) / 2}" y="${H - 6}" text-anchor="middle">growth weak ← → growth firm</text><text transform="translate(11 ${(Y(1) + Y(-1)) / 2}) rotate(-90)" text-anchor="middle">inflation soft ← → hot</text>`;
+  const pts = list.filter(e => fin(e.growth) && fin(e.inflation)).map(e => ({ e, x: X(Math.max(-1, Math.min(1, e.growth))), y: Y(Math.max(-1, Math.min(1, e.inflation))) }));
+  // nudge labels that would sit on top of each other
+  pts.sort((a, b) => a.y - b.y); for (let i = 0; i < pts.length; i++) { pts[i].ly = pts[i].y - 8; for (let j = 0; j < i; j++) if (Math.abs(pts[i].x - pts[j].x) < 30 && Math.abs(pts[i].ly - pts[j].ly) < 12) pts[i].ly = pts[j].ly + 12; }
+  for (const p of pts) s += `<g><title>${esc(p.e.line)}</title><circle cx="${p.x}" cy="${p.y}" r="5" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/><text class="lab" x="${p.x + 8}" y="${p.ly + 4}">${esc(p.e.ccy)}</text></g>`;
+  $('#quad').innerHTML = s;
+}
+
+function detail(a) {
+  const max = Math.max(0.5, ...a.layers.map(l => Math.abs(l.contribution)), Math.abs(a.score ?? 0));
+  const wf = a.layers.map(l => `<div>${esc(l.name)} <span class="mute">w ${l.weight.toFixed(2)}</span></div>${sbar(l.contribution, max, true)}<div class="v">${sg(l.contribution)}</div>`).join('')
+    + `<div class="tot">Score</div><div class="tot">${sbar(a.score, max, true)}</div><div class="v tot">${sg(a.score)}</div>`;
+  const ins = a.layers.filter(l => l.inputs.length).map(l => `<tr><th colspan="5">${esc(l.name)} · ${esc(l.clock)}</th></tr>` + l.inputs.map(i => `<tr>
+     <td>${esc(i.label)}${i.firing ? ' <b style="color:var(--long)">fired</b>' : ''}${i.shadowFiring ? ' <span class="mute">(past its tested threshold, no vote)</span>' : ''}${i.note ? `<div class="mute" style="font-size:11.5px">${esc(i.note)}</div>` : ''}</td>
+     <td><span class="ev ${esc(i.evidence)}" title="${esc(EV[i.evidence] ?? '')}">${esc(i.evidence)}</span></td><td class="n">${fin(i.z) ? sg(i.z) : '–'}</td><td class="n">${i.weight.toFixed(2)}</td><td class="n"><b>${sg(i.push)}</b></td></tr>`).join('')).join('');
+  const p = a.price, t = p.trend, v = p.vol, b = p.brk, h = a.history;
+  const hist = h.series.length > 1 ? spark(h.series) : '<span class="mute">one snapshot so far: history builds each midnight</span>';
+  return `<div class="hd"><span><b>${esc(a.label)}</b> ${chip(a)} <span class="mute">score ${sg(a.score)}</span></span><button id="closeDetail">Close</button></div><div class="cols">
+   <div><h3>Why: the layers add up to the score</h3><div class="wf">${wf}</div>
+     <div class="kv" style="margin-top:8px">${esc(a.why)}.</div>
+     <div class="kv"><b>Swing Book call:</b> ${esc(a.call.side)}${a.call.confidence ? ` (${esc(a.call.confidence)})` : ''}${a.call.watchOnly ? ' · watch-only' : ''}${a.call.hold ? ` · hold ${a.call.hold} sessions` : ''}<div class="mute">${esc(a.call.why ?? '')}</div></div></div>
+   <div><h3>Price state <span class="mute">(description, no vote)</span></h3>
+     ${t ? `<div class="kv"><b>Trend: ${esc(t.state)}</b> since ${esc(t.since)} (${t.days} sessions${t.previous ? `, was ${esc(t.previous)}` : ''}) · strength ${sg(t.t)} · 1m ${sg(t.ret21Pct)}% · 3m ${sg(t.ret63Pct)}%</div>` : '<div class="kv mute">Too few bars for a trend read.</div>'}
+     ${v?.state ? `<div class="kv"><b>Volatility: ${esc(v.state)}</b> since ${esc(v.since)} (${v.days} sessions) · ${v.pct}th percentile of the last year · ${v.sigma20Pct}% a day</div>` : ''}
+     ${b ? `<div class="kv"><b>Break alarm:</b> ${b.lastAlarm ? `last ${esc(b.lastAlarm.side)} on ${esc(b.lastAlarm.date)} (${b.lastAlarm.sessionsAgo} sessions ago)` : 'none in the bars held'} · pressure now ${Math.round(b.pressure * 100)}%${b.side ? ` ${esc(b.side.toLowerCase())}` : ''}</div>` : ''}
+     <h3>Today <span class="mute">(watch only, no vote)</span></h3>${a.intraday ? `<div class="kv">${esc(a.intraday.slot.slice(0, 2))}:${esc(a.intraday.slot.slice(2))} read: ${a.intraday.px ?? '–'} · ${sg(a.intraday.movePct)}% since midnight (${sg(a.intraday.moveSigma)} daily sigma)${a.intraday.withSigma != null ? `, ${a.intraday.withSigma >= 0 ? 'with' : 'against'} the bias` : ''}</div>`
+       + (a.intraday.shadow ? `<div class="kv">Shadow re-read with the live price: ${esc(a.intraday.shadow.read)} (${sg(a.intraday.shadow.score)})${a.intraday.shadow.flipped ? ' — <b>disagrees with midnight</b>' : ''}</div>` : '')
+       + (a.intraday.watch ?? []).map(w => `<div class="kv">• ${esc(w.text)}</div>`).join('') : '<div class="kv mute">No read yet today.</div>'}
+     <h3>Bias history</h3><div class="kv">${esc(a.read)} since ${esc(h.since ?? '–')}${h.previous ? ` (was ${esc(h.previous)})` : h.startsWithHistory ? ' (as far back as the snapshots go)' : ''} · ${h.flips} flip${h.flips === 1 ? '' : 's'} in ${h.series.length} snapshots${fin(h.change1) ? ` · score ${sg(h.change1)} on the day` : ''}</div>${hist}
+     <h3>Economies <span class="mute">(context, no vote)</span></h3><div class="kv">${esc(a.macro.read)}</div>
+     ${a.changes.length ? `<h3>Changed</h3>${a.changes.map(c => `<div class="chg"><span class="mute">${esc(c.date)}</span> · ${esc(c.text)}</div>`).join('')}` : ''}</div>
+   </div>
+   <h3>Every input</h3><div class="scroll"><table><thead><tr><th>Input</th><th>Evidence</th><th style="text-align:right">z</th><th style="text-align:right">Max vote</th><th style="text-align:right">Vote</th></tr></thead><tbody>${ins}</tbody></table></div>`;
+}
+/** The Today cell: move since midnight in sigma, signed by the bias (+ with it), a ! for a watch flag, the shadow bias when it disagrees. */
+function todayCell(a) {
+  const x = a.intraday; if (!x) return '<span class="mute">–</span>';
+  const v = x.withSigma != null ? x.withSigma : x.moveSigma, cls = x.withSigma == null ? 'z' : x.withSigma >= 0 ? 'w' : 'a';
+  return `<span class="mv ${cls}" title="${esc(`${x.slot.slice(0, 2)}:${x.slot.slice(2)} read: ${sg(x.movePct)}% since midnight (${sg(x.moveSigma)} sigma)`)}">${v == null ? '–' : `${sg(v)}σ`}</span>`
+    + `${x.watch?.length ? ` <b style="color:var(--amber)" title="${esc(x.watch.map(w => w.text).join('; '))}">!</b>` : ''}`
+    + `${x.shadow?.flipped ? `<small> re-read ${esc(x.shadow.bias.toLowerCase())}</small>` : ''}`;
+}
+function watch() {
+  const A = Object.values(D.data.assets), slot = D.data.intradaySlot;
+  $('#intraMeta').innerHTML = slot ? `Latest read <b>${esc(slot.slice(0, 2))}:${esc(slot.slice(2))}</b> London (${esc(new Date(D.data.intradayAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }))}). The bias is unchanged by it: the watch list and the shadow re-read are untested.`
+    : 'No read yet today. The day is read at 06:00, 08:00, 14:30 and 21:00 London on weekdays.';
+  const items = [];
+  for (const a of A) { const x = a.intraday; if (!x) continue;
+    for (const w of x.watch ?? []) items.push({ a, kind: w.kind, text: w.text, k: w.kind === 'against' ? 0 : 2 });
+    if (x.shadow?.flipped) items.push({ a, kind: 'flip', text: `shadow re-read with the live price reads ${x.shadow.read} (midnight: ${a.read})`, k: 1 }); }
+  items.sort((p, q) => p.k - q.k || p.a.label.localeCompare(q.a.label));
+  const seen = new Set(), rel = [];   // a release that matters to many markets is listed once
+  for (const i of items.filter(i => i.kind === 'release')) { if (seen.has(i.text)) { rel.find(r => r.text === i.text).who.push(i.a.label); continue; } seen.add(i.text); rel.push({ text: i.text, who: [i.a.label] }); }
+  const rows = items.filter(i => i.kind !== 'release').map(i => `<div class="wl"><span class="tag ${i.kind}">${i.kind === 'against' ? 'AGAINST' : 'RE-READ'}</span><b>${esc(i.a.label)}</b> · ${esc(i.text)}</div>`)
+    .concat(rel.map(r => `<div class="wl"><span class="tag release">RELEASE</span>${esc(r.text)} <span class="mute">· ${esc(r.who.length > 6 ? `${r.who.slice(0, 6).join(', ')} and ${r.who.length - 6} more` : r.who.join(', '))}</span></div>`));
+  $('#watch').innerHTML = slot ? (rows.length ? rows.join('') : '<span class="mute">No watch flags at this read: nothing moved 1.5 daily sigma against its bias, no high-impact release printed, no shadow re-read disagrees.</span>')
+    : '<span class="mute">Nothing to show until the first read.</span>';
+}
+async function record() {
+  try {
+    const r = await fetch('/api/core/asset-bias/record'), j = await r.json(); if (!r.ok) throw new Error(j.error ?? `HTTP ${r.status}`);
+    const H = j.horizons ?? {}, pc = v => (v == null ? '–' : `${Math.round(v * 100)}%`), pp = v => (v == null ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v * 1000) / 10)} pts`);
+    const lab = { '0600': 'Midnight → 06:00', '0800': 'Midnight → 08:00', '1430': 'Midnight → 14:30', '2100': 'Midnight → 21:00', close: 'Midnight → day close' };
+    const rows = ['0600', '0800', '1430', '2100', 'close'].map(k => { const x = H[k] ?? {}; return `<tr><td>${lab[k]}</td><td class="n">${x.days ?? 0}</td><td class="n">${x.calls ?? 0}</td><td class="n"><b>${pc(x.hitRate)}</b></td><td class="n">${pc(x.benchmark)}</td><td class="n"><b>${pp(x.excess)}</b></td><td class="n">${x.excessCi?.[0] == null ? '–' : `${pp(x.excessCi[0])} to ${pp(x.excessCi[1])}`}</td><td class="n">${x.meanWithSigma == null ? '–' : `${sg(x.meanWithSigma)}σ`}</td></tr>`; }).join('');
+    const f = j.flips ?? {};
+    $('#record').innerHTML = `<div class="kv"><b>${esc(j.verdict)}</b>${j.firstDate ? ` · ${esc(j.firstDate)} to ${esc(j.lastDate)}` : ''}</div>
+      <table><thead><tr><th>Horizon</th><th style="text-align:right">Days</th><th style="text-align:right">Calls</th><th style="text-align:right">Hit</th><th style="text-align:right">Benchmark</th><th style="text-align:right">Excess</th><th style="text-align:right">95% interval (by day)</th><th style="text-align:right">Avg move with bias</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="kv" style="margin-top:8px"><b>Shadow flips:</b> ${f.n ? `${f.n} times a re-read disagreed with the midnight bias. From that read to the close the re-read was right ${pc(f.shadowRight)} of ${f.shadowCalls}, the midnight bias ${pc(f.midnightRight)} of ${f.midnightCalls}.` : 'none recorded yet.'}</div>`
+      + (j.days ? '' : '<div class="mute">No graded day yet: the first one is graded the morning after its first read.</div>');
+  } catch (e) { $('#record').innerHTML = `<span class="mute">Record not available: ${esc(e.message)}</span>`; }
+}
+const EV = { V: 'validated out of sample', U: 'unproven / underpowered', H: 'held, not tested', X: 'tested: no edge (shown only)', S: 'shadow: no vote', I: 'in-sample only: no vote', N: 'not tested yet' };
+/** The score over the stored snapshots, with the lean band shaded and each point's bias in its title. */
+function spark(series) {
+  const W = 320, H = 70, m = 6, mx = Math.max(0.5, ...series.map(p => Math.abs(p.score))), X = i => m + i / (series.length - 1) * (W - 2 * m), Y = v => H / 2 - v / mx * (H / 2 - m);
+  const path = series.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(p.score).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:340px;height:auto;display:block" role="img" aria-label="Score over the stored snapshots">
+    <rect x="${m}" y="${Y(0.15)}" width="${W - 2 * m}" height="${Y(-0.15) - Y(0.15)}" fill="var(--track)"/><line x1="${m}" y1="${Y(0)}" x2="${W - m}" y2="${Y(0)}" stroke="var(--low)" stroke-width="1"/>
+    <path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2"/>${series.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.score)}" r="4" fill="${p.bias === 'BULLISH' ? 'var(--long)' : p.bias === 'BEARISH' ? 'var(--short)' : 'var(--low)'}" stroke="var(--card)" stroke-width="1.5"><title>${esc(p.date)}: ${sg(p.score)} ${esc(p.bias)}</title></circle>`).join('')}
+    <text x="${m}" y="${H - 1}">${esc(series[0].date)}</text><text x="${W - m}" y="${H - 1}" text-anchor="end">${esc(series.at(-1).date)}</text></svg>`;
+}
+
+function board() {
+  const L = D.data.layers;
+  $('#filters').innerHTML = Object.entries(CLS).map(([k, l]) => `<button data-f="${k}" class="${filter === k ? 'on' : ''}">${l}</button>`).join('');
+  $('#board thead').innerHTML = `<tr><th>Market</th><th>Bias</th><th style="text-align:right">Score</th>${L.map(l => `<th title="${esc(l.what)}">${esc(l.name.replace(' and ', ' & '))}</th>`).join('')}<th title="Move since London midnight, in daily sigma, signed by the bias: + = with it, − = against">Today</th><th>Trend</th><th>Vol</th><th>Since</th><th>Swing Book</th></tr>`;
+  const rows = D.data.ranking.filter(r => filter === 'ALL' || (filter === 'CHANGED' ? r.changed : r.cls === filter));
+  $('#board tbody').innerHTML = rows.map(r => { const a = D.data.assets[r.asset];
+    return `<tr class="row${open === r.asset ? ' open' : ''}" data-a="${esc(r.asset)}"><td class="nm">${esc(a.label)}${a.changed ? '<span class="dot" title="changed in the last 3 sessions"></span>' : ''}<small>${esc(a.asset)}</small></td>
+      <td>${chip(a)}</td><td class="n">${sg(a.score)}</td>${a.layers.map(l => `<td>${sbar(l.contribution, 0.5, false, `${l.name}: ${sg(l.contribution)} (max vote ${l.weight.toFixed(2)})`)}</td>`).join('')}
+      <td class="st">${todayCell(a)}</td>
+      <td class="st">${a.price.trend ? `${esc(a.price.trend.state)} <small>${a.price.trend.days} sess.</small>` : '–'}</td>
+      <td class="st">${a.price.vol?.state ? `${esc(a.price.vol.state)} <small>${a.price.vol.pct}%</small>` : '–'}</td>
+      <td class="st">${esc((a.history.since ?? '–').slice(5))}</td>
+      <td class="st">${esc(a.call.side)}${a.call.confidence ? ` <small>${esc(a.call.confidence)}${a.call.watchOnly ? ', watch' : ''}</small>` : ''}</td></tr>`
+; }).join('')
+    || `<tr><td colspan="${8 + L.length}" class="mute">No market matches this filter.</td></tr>`;
+  const d = $('#detail'), a = open ? D.data.assets[open] : null;
+  d.hidden = !a; d.innerHTML = a ? detail(a) : '';
+}
+document.addEventListener('click', e => {
+  const f = e.target.closest('#filters button'); if (f) { filter = f.dataset.f; open = null; board(); return; }
+  if (e.target.closest('#closeDetail')) { open = null; board(); return; }
+  const r = e.target.closest('tr.row'); if (r) { open = open === r.dataset.a ? null : r.dataset.a; board(); if (open) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+});
+
+async function load() {
+  try {
+    const r = await fetch('/api/core/asset-bias'), j = await r.json();
+    if (!r.ok || !j.data) throw new Error(j.error ?? `HTTP ${r.status}`);
+    D = j;
+    const q = j.quality?.counts ?? {};
+    $('#meta').innerHTML = `London date ${esc(j.data.today)} · built ${esc(new Date(j.builtAt).toLocaleString('en-GB', { timeZone: 'Europe/London', dateStyle: 'medium', timeStyle: 'short' }))} London · ${Object.keys(j.data.assets).length} markets`
+      + `${j.stale ? ` · <b style="color:var(--amber)">stale: ${esc(j.staleWhy)}</b>` : ''}${q.fail ? ` · <b style="color:var(--short)">${q.fail} quality fail(s)</b>` : ''}`;
+    tiles(); watch(); changes(); economies(); board(); record();
+    $('#notes').innerHTML = j.notes.map(n => `<p style="margin:6px 0">${esc(n)}</p>`).join('')
+      + `<p class="mute">Evidence grades: ${Object.entries(EV).map(([k, v]) => `<span class="ev ${k}">${k}</span> ${v}`).join(' · ')}</p>`
+      + `<p class="mute">Sources: ${j.sources.map(s => `${esc(s.label)} ${s.asOf ? esc(s.asOf.slice(0, 10)) : '(not held)'}`).join(' · ')}</p>`;
+  } catch (e) { $('#meta').innerHTML = `<b style="color:var(--short)">Could not load: ${esc(e.message)}</b>`; }
+}
+load(); setInterval(load, 10 * 60_000);
+</script>
+</body>
+</html>
