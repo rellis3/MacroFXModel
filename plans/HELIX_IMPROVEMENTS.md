@@ -69,6 +69,7 @@ Size: S is under an hour, M is a few hours, L is about a session.
     - FLIP MAP: every market's distance to its gamma flip.
     - RANGE USED vs IMPLIED: a scatter.
     - THE DAY SO FAR: London 00–24, with releases as pylons over the move per 15 minutes.
+13. **The picture follows the voice** (done 2026-12-20, `spokenSync.js`): the helix mark in the broadcast's corner bug swells with the voice's real loudness (measured from each clip, so it also works in the frame-by-frame recording), and each market, chain node or panel row lights up as its name is said: its words in the subtitle, its ticker item, its panel row, and a ring on it in the view. Display only; no spoken word or number changes.
 
 ## Wave 3: data and feeds
 

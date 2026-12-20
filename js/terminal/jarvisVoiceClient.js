@@ -7,6 +7,7 @@
 // The words are whatever is already on screen; nothing is generated here. Description only.
 
 import { breathe } from './voiceBreath.js';
+import { voiceEnvelope, levelAt } from './spokenSync.js';
 
 const MAX_CLIPS = 80, LS = 'jarvisVoice:v1';
 export const KOKORO_VOICES = [['bm_george', 'GEORGE'], ['bm_daniel', 'DANIEL'], ['bm_lewis', 'LEWIS'], ['bm_fable', 'FABLE']];
@@ -97,12 +98,20 @@ function kokoroEngine(win) {
   };
 }
 
-/** The voice for one Jarvis window: { prefetch(text), play(text, rate, onEnd) -> Promise<ctl {stop, pause, setRate, progress}|null>; the clip goes through the robot finish into the HUD's audio bus, so a recording has the voice, slow(), warm(), info(), stopAll(), engine/setEngine, kvoice/setKvoice }. */
+/** The voice for one Jarvis window: { prefetch(text), play(text, rate, onEnd) -> Promise<ctl {stop, pause, setRate, progress, level}|null>; the clip goes through the robot finish into the HUD's audio bus, so a recording has the voice, slow(), warm(), info(), stopAll(), engine/setEngine, kvoice/setKvoice }. */
 export function makeNeuralVoice(win, opts = {}) {
   // opts: the HUD's audio bus (a function -> { ctx, input, stream }: speakers + the recorder's tap), or { audioBus, audioCtx }
   const audioBus = typeof opts === 'function' ? opts : (opts?.audioBus ?? null), audioCtx = opts?.audioCtx ?? (audioBus ? () => audioBus()?.ctx ?? null : null);
   const server = serverEngine(win), kokoro = kokoroEngine(win);
   let audio = null;
+  // THE VOICE LEVEL (spokenSync.js): each clip's loudness over time, measured from the decoded clip, so the broadcast's helix mark can swell with the voice. Kept per clip url.
+  const ENV_HZ = 50, envs = new Map();
+  const envelopeOf = buf => { try { return voiceEnvelope(buf.getChannelData(0), buf.sampleRate, ENV_HZ); } catch (e) { return null; } };
+  function envelopeFor(u) {
+    if (envs.has(u)) return envs.get(u);
+    const p = (async () => { const ac = audioBus?.()?.ctx ?? audioCtx?.(); if (!ac?.decodeAudioData) return null; return envelopeOf(await ac.decodeAudioData(await (await win.fetch(u)).arrayBuffer())); })().catch(() => null);
+    envs.set(u, p); if (envs.size > MAX_CLIPS) envs.delete(envs.keys().next().value); return p;
+  }
   const engine = () => lsGet().engine || 'kokoro';
   const order = () => (engine() === 'kokoro' ? [kokoro, server] : [server]);
   // The narration must never wait for Kokoro to download or warm up. Within one programme (a SHOW or BROADCAST run) ONE voice is used throughout:
@@ -153,13 +162,14 @@ export function makeNeuralVoice(win, opts = {}) {
     })().catch(() => null));
     if (!got) return null;
     const { c, buf } = got, pr = Math.max(0.5, Math.min(2, (rate || 1) / (c.by === 'server' ? server.baked(c.u) : 1)));
-    const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = pr;
+    const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = pr; const env = envelopeOf(buf);
     const at = ac.currentTime, unfx = fxGraph(ac, src, b.input ?? ac.destination, at), dur = buf.duration / pr;
     src.start(at);
     let ended = false, tid = 0; const end = () => { if (!ended) { ended = true; win.clearTimeout(tid); unfx(); onEnd(); } };
     tid = win.setTimeout(end, dur * 1000);
     return { by: c.by, seconds: dur, stop() { if (!ended) { try { src.stop(ac.currentTime); } catch (e) { /* done */ } } end(); }, pause() { /* a recording is never paused */ }, setRate() { /* fixed for the recording */ },
-      progress: () => (ended ? 1 : Math.max(0, Math.min(1, (ac.currentTime - at) / dur))) };
+      progress: () => (ended ? 1 : Math.max(0, Math.min(1, (ac.currentTime - at) / dur))),
+      level: () => (ended ? 0 : env ? levelAt(env, ENV_HZ, (ac.currentTime - at) * pr) : null) };      // how loud the voice is right now (0..1), on the virtual clock like the frames
   }
   async function play(text, rate = 1, onEnd = () => {}) {
     if (win.__vclock?.frozen) return playVirtual(text, rate, onEnd);
@@ -170,6 +180,7 @@ export function makeNeuralVoice(win, opts = {}) {
     let ended = false, dog = 0; const end = () => { if (!ended) { ended = true; win.clearInterval(dog); unfx(); onEnd(); } };
     a.onended = end; a.onerror = end;
     try { await a.play(); } catch (e) { return null; }
+    let env = null; envelopeFor(c.u).then(e => { env = e; });      // measured beside the playback, never in its way
     // stall guard: on a loaded machine the element can stop advancing mid-clip without 'ended' (the 23 Nov 21:00 recording sat 28 s silent mid-line). After 3 s still, nudge it;
     // after 7 s still, give the line up so the programme moves on (a lost half-sentence beats a silent picture). A user pause is not a stall.
     let last = -1, still = 0;
@@ -182,7 +193,9 @@ export function makeNeuralVoice(win, opts = {}) {
     }, 1000);
     // progress(): how far through the clip the audio really is (0..1, from the element's own clock), or null while the duration is not known yet; subtitles and the scene camera follow it
     return { by: c.by, stop() { try { a.pause(); } catch (e) { /* idle */ } end(); }, pause(on) { try { on ? a.pause() : a.play(); } catch (e) { /* idle */ } }, setRate(r) { a.playbackRate = Math.max(0.5, Math.min(2, r || 1)); },
-      progress() { const d = a.duration; return ended ? 1 : Number.isFinite(d) && d > 0 ? Math.max(0, Math.min(1, a.currentTime / d)) : null; } };
+      progress() { const d = a.duration; return ended ? 1 : Number.isFinite(d) && d > 0 ? Math.max(0, Math.min(1, a.currentTime / d)) : null; },
+      // level(): how loud the voice is right now (0..1) from the clip's own envelope; null until it has been measured (the caller then draws a plain ripple)
+      level: () => (ended || a.paused ? 0 : env ? levelAt(env, ENV_HZ, a.currentTime) : null) };
   }
   return {
     /** Render a line ahead. Returns the clip's promise (an object URL, or null when it failed): the recorder pre-renders every line before going on air. */

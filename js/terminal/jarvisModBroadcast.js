@@ -3,6 +3,8 @@
 // bumper card each (Markets, The Chain, Rates, Currencies, Volatility, Positioning, The Day Ahead; each plays the first view that exists, a segment with nothing is skipped), and a sign-off card.
 // Broadcast graphics throughout, drawn as DOM inside the HUD root so RECORD AS VIDEO (tab capture) gets them: a lower-third (segment and the line's key number), a ticker crawl of the desk's
 // markets with their move against their usual move, a corner bug, and broadcast subtitles of the spoken line (the HUD's own caption is hidden while it runs).
+// THE PICTURE FOLLOWS THE VOICE (owner, 2026-12-20; spokenSync.js): the helix mark in the corner bug swells with the voice's real loudness, and each market, row or chain node lights
+// up as its name is said: its words in the subtitle, its item on the ticker, its row on a wide panel, and a ring on it in the hologram view.
 // The voice LEADS, as in the SHOW: the picture moves on only when the line has been spoken (or skipped). Back / skip / pause / speed / Esc work as in the SHOW, and the SHOW's recorder is reused.
 // Words, lead, segment plan, ticker and subtitles: broadcastCore.js (templates over numbers, no model call). DESCRIPTION ONLY: nothing in it is a forecast, a signal or a trade.
 import { registerJarvisModule, viewsOf } from './jarvisModules.js';
@@ -25,6 +27,7 @@ import { storyFor } from '../jarvis/helixStoryCore.js';
 import { useSpoken } from '../jarvis/helixSpokenCore.js';
 import { buildEdition, weekdayStep } from '../jarvis/helixLetterCore.js';
 import { plainMarket } from './jarvisNames.js';
+import { buildCues, mentionAt, markName } from './spokenSync.js';
 
 const LS = 'jarvisBroadcast:v1';
 const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } };
@@ -49,6 +52,20 @@ const css = R => `
 #${R} .bc.on .bc-bug{opacity:.92}#${R} .bc-bug i{width:7px;height:7px;border-radius:50%;background:var(--dn);box-shadow:0 0 8px var(--dn);animation:bc-pulse 1.6s infinite}
 #${R} .bc-bug .clk{color:var(--tx2);font-weight:400}#${R} .bc-bug .d{color:var(--bca)}
 @keyframes bc-pulse{50%{opacity:.25}}
+/* the voice mark: the helix, driven by the voice's loudness (helixLogo level) */
+#${R} .bc-bug .bc-voice{position:static;inset:auto;flex:none;width:150px;height:36px;margin:-11px 0;cursor:default}
+#${R}.jv-compact .bc-bug .bc-voice{width:58px;height:20px;margin:-5px 0}
+/* named as it is said: the words in the subtitle, the item on the ticker, the row on a panel, a ring on the view */
+#${R} .bc-sub b.hot{font-weight:700;color:color-mix(in srgb,white 45%,var(--bca));text-shadow:0 0 12px color-mix(in srgb,var(--bca) 70%,transparent),0 1px 2px black}
+#${R} .bc-tick .it{transition:background .25s ease,box-shadow .25s ease}
+#${R} .bc-tick .it.hot{background:color-mix(in srgb,var(--bca) 30%,transparent);box-shadow:inset 0 -3px 0 var(--bca),inset 0 3px 0 var(--bca)}
+#${R} .bc-pb .bp-said{background:color-mix(in srgb,var(--bca) 18%,transparent);box-shadow:-5px 0 0 var(--bca),0 0 26px color-mix(in srgb,var(--bca) 40%,transparent);border-radius:6px}
+#${R} .bc-pb .bp-row,#${R} .bc-pb .bp-bar,#${R} .bc-pb .bp-flag,#${R} .bc-pb .bp-call,#${R} .bc-pb .bp-slope,#${R} .bc-pb .bp-news,#${R} .bc-pb .bp-mc{transition:background .3s ease,box-shadow .3s ease}
+#${R} .bc-spot{position:absolute;left:0;top:0;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:2px solid color-mix(in srgb,white 35%,var(--bca));box-shadow:0 0 24px var(--bca),inset 0 0 18px color-mix(in srgb,var(--bca) 45%,transparent);opacity:0;transition:opacity .3s ease;will-change:transform}
+#${R} .bc-spot.on{opacity:1}
+#${R} .bc-spot::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--bca);animation:bc-spot 1.5s ease-out infinite}
+@keyframes bc-spot{from{transform:scale(1);opacity:.75}to{transform:scale(1.7);opacity:0}}
+#${R}.jv-compact .bc-spot{width:64px;height:64px;margin:-32px 0 0 -32px}
 /* veil for cross-fades and the wipe flash */
 #${R} .bc-veil{position:absolute;inset:0;background:var(--bg);opacity:0;transition:opacity .32s ease}#${R} .bc-veil.on{opacity:.9}
 #${R} .bc-wipe{position:absolute;top:0;bottom:0;left:-30%;width:26%;opacity:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bca) 26%,transparent) 45%,color-mix(in srgb,white 40%,var(--bca)) 50%,color-mix(in srgb,var(--bca) 26%,transparent) 55%,transparent);filter:blur(2px)}
@@ -167,7 +184,7 @@ function makeOverlay(api) {
   const doc = api.doc, root = doc.getElementById(api.ID); if (!root) return null;
   doc.getElementById(`${api.ID}-bc`)?.remove();
   const el = doc.createElement('div'); el.className = 'bc'; el.id = `${api.ID}-bc`; el.setAttribute('aria-live', 'polite');
-  el.innerHTML = `<style>${css(api.ID)}${PANEL_CSS(api.ID)}${WEEK_CSS(api.ID)}</style><div class="bc-veil"></div>
+  el.innerHTML = `<style>${css(api.ID)}${PANEL_CSS(api.ID)}${WEEK_CSS(api.ID)}</style><div class="bc-veil"></div><div class="bc-spot" data-b="spot" aria-hidden="true"></div>
 <div class="bc-card bc-open"><div class="bc-scan"></div><div class="bc-ring"></div><div class="bc-line"></div><div class="bc-tc bc-reveal"><canvas class="bc-helix" data-b="hx" aria-hidden="true"></canvas><div class="bc-kick">H.E.L.I.X.</div><h1 class="bc-h1">THE <b data-b="part">MORNING</b> <span data-b="pkind">BRIEFING</span></h1><div class="bc-date" data-b="odate"></div></div></div>
 <div class="bc-card bc-head"><div class="bc-hw"><div class="bc-hk" data-b="hk"></div><div class="bc-tag">THE HEADLINE</div><div class="bc-hh" data-b="hh"></div><div class="bc-hf" data-b="hf"><b data-b="hfv"></b><small data-b="hfl"></small></div><div class="bc-hm" data-b="hm"></div></div></div>
 <div class="bc-card bc-panel"><div class="bc-pw"><div class="bc-pk" data-b="pk"></div><div class="bc-pt" data-b="pt"></div><div class="bc-pb" data-b="pb"></div></div></div>
@@ -178,15 +195,19 @@ function makeOverlay(api) {
 <div class="bc-sub off" data-b="sub"></div>
 <div class="bc-tick"><div class="lb" data-b="tlb">MARKETS <small>MOVE · ×USUAL</small></div><div class="cw"><div class="tr" data-b="tr"></div></div></div>
 <div class="bc-wipe"></div>
-<div class="bc-bug"><i></i><span>H.E.L.I.X. · <span class="ld" data-b="ld">LIVE DATA · </span><span class="d">DESCRIPTION ONLY</span></span><span class="clk" data-b="clk"></span></div>
+<div class="bc-bug"><i></i><canvas class="bc-voice" data-b="vm" aria-hidden="true"></canvas><span>H.E.L.I.X. · <span class="ld" data-b="ld">LIVE DATA · </span><span class="d">DESCRIPTION ONLY</span></span><span class="clk" data-b="clk"></span></div>
 <div class="bc-count" data-b="count"><small>RECORDING STARTS</small><b></b></div>`;
   root.appendChild(el); root.classList.add('jv-bcast');
   const $ = k => el.querySelector(`[data-b="${k}"]`), card = c => el.querySelector(`.bc-${c}`);
-  let clockId = 0, l3h = 0, hxStop = null;
+  let clockId = 0, l3h = 0, hxStop = null, vmStop = null, targets = new Map(), hot = null, tickKeys = new Set();
+  const ROWS = '.bp-row,.bp-bar,.bp-flag,.bp-call,.bp-slope,.bp-news,.bp-mc', rowLabel = r => (r.matches('.bp-row,.bp-bar') ? r.querySelector('span') : r.matches('.bp-news') ? r.querySelector('h4') : r.querySelector('b'))?.textContent?.trim() ?? '';
+  const calmNow = () => !!api.win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   const clock = () => { try { $('clk').textContent = `LDN ${dateWords(new Date()).hm}`; } catch (e) { /* label only */ } };
   const O = {
     el,
-    on() { clock(); clockId = api.win.setInterval(clock, 15000); requestAnimationFrame(() => el.classList.add('on')); doc.documentElement.classList.add('jvbc-on'); root.dataset.fontFloor = api.st.compact ? '13' : '15'; },      // wide: no HUD label under 15 px on a 1080p video (owner, 25 Nov 2026)
+    on() { clock(); clockId = api.win.setInterval(clock, 15000); requestAnimationFrame(() => el.classList.add('on')); doc.documentElement.classList.add('jvbc-on'); root.dataset.fontFloor = api.st.compact ? '13' : '15';
+      // THE VOICE MARK: the helix in the bug follows the loudness of whatever line is being spoken (st.speakCtl.level(): the clip's own envelope; flat when nothing is said)
+      try { vmStop = helixLogo($('vm'), { calm: calmNow(), turns: 1.5, speed: 1.6, pad: 4, level: () => api.st.speakCtl?.level?.() ?? 0 }); } catch (e) { /* decoration */ } },      // wide: no HUD label under 15 px on a 1080p video (owner, 25 Nov 2026)
     cards(which) {
       for (const c of ['open', 'head', 'panel', 'lead', 'bump', 'close']) card(c).classList.toggle('on', c === which);
       if (which === 'open' && !hxStop) { try { hxStop = helixLogo($('hx'), { calm: !!api.win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches }); } catch (e) { /* decoration */ } }
@@ -228,15 +249,40 @@ function makeOverlay(api) {
       el.classList.add('l3on'); el.querySelector('.bc-l3').classList.add('on'); el.querySelector('.bc-sub').classList.remove('full');
       if (!l3h) { const h = el.querySelector('.bc-l3').offsetHeight; if (h > 20) { l3h = h; el.style.setProperty('--l3h', `${h}px`); } }      // measured once: the phone's subtitles sit just above it
     },
-    sub(t) { const s = $('sub'); if (!t) { s.classList.add('off'); return; } if (s.dataset.t === t) return; s.dataset.t = t; s.innerHTML = `<span>${ESC(t)}</span>`; s.classList.remove('off'); },
+    sub(t, name = null) { const s = $('sub'); if (!t) { s.classList.add('off'); return; } const k = `${t}|${name ?? ''}`; if (s.dataset.t === k) return; s.dataset.t = k; s.innerHTML = `<span>${markName(t, name, ESC)}</span>`; s.classList.remove('off'); },
+    /** The cues of a line about to be spoken: what it names among the ticker's markets, the chain's nodes and (rows) the rows of the panel on screen. Returns the mentions for mentionAt. */
+    cue(text, { keys = [], rows = false } = {}) {
+      try {
+        const onView = [...new Set((api.st.proj ?? []).map(p => p.key).filter(k => typeof k === 'string' && k && !k.includes(':')))];      // whatever the view on screen draws by key
+        tickKeys = new Set(keys);
+        const items = [...keys.map(k => ({ label: k, key: k })), ...onView.map(k => ({ label: k, key: k })), ...Object.entries(api.names ?? {}).map(([k, label]) => ({ label, key: k }))];
+        if (rows) for (const r of $('pb').querySelectorAll(ROWS)) { const label = rowLabel(r); if (label) items.push({ label, row: r }); }
+        const c = buildCues(text, items); targets = c.targets; return c.mentions;
+      } catch (e) { targets = new Map(); return []; }      // the highlights must never stop the show
+    },
+    /** Light what is being named now (m = mentionAt's answer, or null): its ticker item, its panel rows, and (ring) a ring on it in the view, which follows it every frame.
+     *  Returns whether anything on screen is lit, so the subtitle marks a name only when the picture shows it too. */
+    spot(m, ring = false) {
+      const t = m ? targets.get(m.key) ?? null : null;
+      if (t !== hot) {
+        hot = t;
+        for (const e of el.querySelectorAll('.bc-tick .it')) e.classList.toggle('hot', !!t && t.keys.has(e.dataset.k));
+        for (const e of el.querySelectorAll('.bp-said')) e.classList.remove('bp-said');
+        for (const r of t?.rows ?? []) r.classList?.add('bp-said');
+      }
+      const sp = $('spot'), pt = ring && t ? (api.st.proj ?? []).find(p => t.keys.has(p.key)) : null;
+      const ringOn = !!pt && Number.isFinite(pt.sx) && Number.isFinite(pt.sy);
+      if (ringOn) { sp.style.transform = `translate(${pt.sx.toFixed(1)}px,${pt.sy.toFixed(1)}px)`; sp.classList.add('on'); } else sp.classList.remove('on');
+      return !!t && (ringOn || t.rows.length > 0 || [...t.keys].some(k => tickKeys.has(k)));
+    },
     ticker(items) {
       if (!items.length) { el.classList.remove('bc-tkon'); return; }
-      const one = items.map(i => `<span class="it"><span>${ESC(i.label)}</span><span class="a ${i.tone}">${i.arrow}</span><span class="${i.tone}">${ESC(i.pct)}</span><span class="x">${ESC(i.x)}</span></span>`).join('');
+      const one = items.map(i => `<span class="it" data-k="${ESC(i.key ?? '')}"><span>${ESC(i.label)}</span><span class="a ${i.tone}">${i.arrow}</span><span class="${i.tone}">${ESC(i.pct)}</span><span class="x">${ESC(i.x)}</span></span>`).join('');
       const tr = $('tr'); tr.innerHTML = one + one; tr.style.setProperty('--dur', `${Math.max(30, items.length * 4.2)}s`); tr.setAttribute('aria-label', tickerText(items));
       el.classList.add('bc-tkon');
     },
     count(n) { const c = $('count'); c.classList.toggle('on', n > 0); c.querySelector('b').textContent = n > 0 ? String(n) : ''; },
-    remove() { globalThis.__helixAsOfOverride = null; api.win.clearInterval(clockId); el.remove(); root.classList.remove('jv-bcast'); doc.documentElement.classList.remove('jvbc-on'); delete root.dataset.fontFloor; },
+    remove() { globalThis.__helixAsOfOverride = null; vmStop?.(); vmStop = null; api.win.clearInterval(clockId); el.remove(); root.classList.remove('jv-bcast'); doc.documentElement.classList.remove('jvbc-on'); delete root.dataset.fontFloor; },
   };
   return O;
 }
@@ -424,7 +470,7 @@ registerJarvisModule({
       if (onAir) { try { await onAir(P); } catch (e) { /* the recorder's hook must never stop the show */ } if (my !== token) return; }      // the daily job starts recording HERE, on the title card, not on the panel while the data loads
       status(`On air: ${P.segments.length} segments, about ${durText(items.reduce((a, x) => a + itemSeconds(x, ctl.rate), 0))}. Voice: ${api.voiceLabel?.() ?? "on"}.`);
       api.voicePrefetch?.(items[0]?.text);
-      let i = Math.max(0, Math.min(items.length - 1, +(api.win.__jarvisBroadcastFrom ?? 0) || 0)), prevKind = null, prevView = null;
+      let i = Math.max(0, Math.min(items.length - 1, +(api.win.__jarvisBroadcastFrom ?? 0) || 0)), prevKind = null, prevView = null; const tickerKeys = (P.ticker ?? []).map(x => x.key).filter(Boolean);
       while (i < items.length && my === token) {
         const it = items[i];
         // the transition: a whoosh and a light wipe; the view changes behind a quick veil so the cut never shows
@@ -447,7 +493,7 @@ registerJarvisModule({
         if (it.kind === 'scene' && it.scene?.panel) ov.panel(it.scene.panel);
         if (it.kind === 'bumper') ov.bump(it.seg);
         if (it.kind === 'scene') ov.l3(it.seg, it.title, it.figure); else ov.l3(null);
-        ov.sub(null);
+        ov.sub(null); ov.spot(null);
         if (it.kind === 'open') { sting(api); await hold(1500, my); }
         // the line: subtitles and the scene's own camera follow the voice's REAL progress (the audio clock; the reading-speed estimate when there is none)
         for (const nx of items.slice(i + 1, i + 4)) api.voicePrefetch?.(nx.text);     // three lines ahead: a long line renders while the short ones before it play
@@ -457,11 +503,14 @@ registerJarvisModule({
           const subs = it.kind !== 'headline' || !!it.full;        // the headline card already carries its words on screen
           // THE HEADLINE's chart: a slow turn and push-in while the headline is read (it sat dead still for 18 s in the 24 Nov evening video and looked frozen)
           const headMove = it.kind === 'headline' && it.cam?.chart ? { cam: { drift: true }, motion: (a, p) => { a.st.yaw = 0.16 + 0.26 * p; } } : null;
-          stopMotion(); stopMotion = sceneMotion(api, it.kind === 'scene' ? it.scene : headMove ?? { cam: null }, dur, () => my === token, ctl, p => ov?.sub(subs ? chunkAt(chunks, p)?.text : null));
+          // NAMED AS IT IS SAID: what this line names (markets, chain nodes, the panel's rows), lit at the moment its name is spoken and for about two seconds after
+          const onPanel = it.kind === 'scene' && !!it.scene?.panel, mentions = ov.cue(it.text, { keys: tickerKeys, rows: onPanel }), ring = it.kind === 'scene' && !onPanel, holdF = 2.2 / Math.max(2, dur);
+          const follow = p => { const m = mentions.length ? mentionAt(mentions, p, { hold: holdF }) : null, lit = ov?.spot(m, ring); ov?.sub(subs ? chunkAt(chunks, p)?.text : null, lit ? m.name : null); };
+          stopMotion(); stopMotion = sceneMotion(api, it.kind === 'scene' ? it.scene : headMove ?? { cam: null }, dur, () => my === token, ctl, follow);
           const ls = Date.now(), v0 = st.voiceTally?.hit ?? 0;
           await api.speak(it.text, ctl.rate);       // the voice leads: nothing moves on until he has finished the line, or you skip it
           lines.push({ a: ls, b: Date.now(), text: it.text, kind: it.kind, voiced: (st.voiceTally?.hit ?? 0) > v0 });
-          stopMotion(); stopMotion = () => {};
+          stopMotion(); stopMotion = () => {}; ov?.spot(null);
         }
         if (my !== token) break;
         if (ctl.jump == null) await hold((it.hold ?? 0.6) * 1000, my);
