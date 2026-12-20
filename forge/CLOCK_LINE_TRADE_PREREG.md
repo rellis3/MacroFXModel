@@ -145,7 +145,11 @@ Q2's power depends on which cells discovery picks. The realised MDE is printed a
 
 ## Amendments
 
-(none)
+### A1 — 2026-12-20 — PRE-RESULTS
+The planted positive control (§3) is applied to **coin-flip** directions, not to the cell's real directions: 15% of the
+coin flips are replaced by the true sign of the move from T to 20:55, averaged over 200 draws, and that mean must sit
+above the coin-flip placebo's 95th percentile. Applied to the real directions its level would depend on the answer under
+test, so it could fail for a reason that is not a broken pipeline. No outcome had been computed.
 
 ## RESULTS
 
