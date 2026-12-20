@@ -19,8 +19,12 @@ ok(src.includes('win.LightweightCharts') && src.includes('addCandlestickSeries')
 // the same feeds as the old page, so the two show the same book
 for (const u of ['/api/oi-replay?list=1', '/api/oi-replay?pair=', '/api/oi-replay/futures?pair=', '/api/ohlc-range?symbol=']) ok(src.includes(u) && old.includes(u), `reads ${u}, as oi-replay.html does`);
 ok(old.includes('Flip retest') && old.includes('Wall naming compare'), 'the old page still holds the flip-retest replay and the wall-naming compare');
-// it describes; it never trades
-ok(!/\b(buy|sell|order ticket|lots|take-profit|stop-loss|account)\b/i.test(code), 'no orders, tickets or account in the tab');
+// the practice ticket is practice: its two files make no network request at all, and the tab feeds it the clock
+const prac = read('js/terminal/oiPracticeView.js') + read('js/terminal/oiPracticeCore.js');
+ok(!/\bfetch\b|getJson|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\/api\//.test(prac.replace(/^\s*\/\/.*$/gm, '')), 'the practice ticket never talks to the server: no real order can leave the browser');
+ok(code.includes('if (next < prev) prac?.rewind(next);') && code.includes('if (next > prev) prac?.clock(prev, next);'), 'each new candle is played into the practice account once; a step back closes what is open first');
+ok(['stop(); prac?.leaveDay(); mode = \'replay\';', 'stop(); prac?.leaveDay(); mode = \'explore\';', 'stop(); prac?.leaveDay(); loading = true;'].every(s => code.includes(s)), 'leaving a day (another day, explore, a reload of the data) closes its open practice trade');
+ok(prac.includes("placeOrder(acc, draft(), v.T, cur)") && prac.includes('x.placedT < b.time'), 'an order is stamped with the clock and can only fill on a later candle');
 ok(code.includes('K.ghostRead(') && code.includes('Real lines against ghosts'), 'the real-against-ghost comparison is always in the side panel');
 // the replay clock: every reader of a line passes the clock, and a blind day hides its date
 ok(code.includes('K.visibleLine(l, cfg, hidden, Td)') && code.includes('K.touchedBy(l, Td)') && code.includes('K.outcomeAt(l, d, Td)') && code.includes('K.levelRows(d, cfg, { T,'), 'drawing and the levels panel read lines as known at the clock');

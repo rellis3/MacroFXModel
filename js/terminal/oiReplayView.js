@@ -5,10 +5,13 @@
 // The old page stays as it is: its flip-retest replay and wall-naming compare are not here.
 //
 // It DESCRIBES the option book on past days. The real-against-ghost comparison sits in the side panel on every load, so the page never implies the
-// lines predict anything. No orders, no account. Colours are theme tokens read at draw time and repainted on 'themechange'.
+// lines predict anything. Colours are theme tokens read at draw time and repainted on 'themechange'.
+// The practice ticket (oiPracticeView.js, owner 2026-12-20) trades practice pounds on the day being replayed, in this browser only: no real orders, no
+// network request. This file tells it when the clock moves (prac.clock), goes back (prac.rewind) or leaves the day (prac.leaveDay).
 // A PREVIEW feature (registry id tab.oireplay): js/terminal/terminalFeel.js loads this file only when the session may see that surface.
 import * as K from './oiReplayCore.js';
 import { lwcOptions, TOKENS as LWC_TOKENS } from './kchartCore.js';
+import { attachOiPractice } from './oiPracticeView.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -39,13 +42,13 @@ export function mountOiReplay({ doc = document, win = window, fetchJson = null, 
 </div>
 <div class="or-grid">
 <div class="or-main">
-<div class="or-wrap" id="or-wrap"><div class="or-chart" id="or-chart"></div><canvas class="or-ov" id="or-ov"></canvas><div class="or-chips" id="or-chips"></div><div class="or-tip" id="or-tip" hidden></div><div class="or-hint" id="or-hint">Loading the option book…</div></div>
+<div class="or-wrap" id="or-wrap"><div class="or-chart" id="or-chart"></div><canvas class="or-ov" id="or-ov"></canvas><div class="or-chips" id="or-chips"></div><div class="or-tip" id="or-tip" hidden></div><div class="or-ctx" id="or-ctx" role="menu" hidden></div><div class="or-hint" id="or-hint">Loading the option book…</div></div>
 <div class="or-play" id="or-play" hidden></div>
 <div class="or-strip"><div class="or-striphead"><span class="or-k">Capture days</span><span class="muted" id="or-stripnote"></span><span class="or-legend"><i class="or-sw or-bg-up"></i>long gamma<i class="or-sw or-bg-flat"></i>neutral<i class="or-sw or-bg-dn"></i>short gamma<i class="or-sw or-bg-none"></i>not loaded</span></div><div class="or-days" id="or-days"></div></div>
 </div>
-<aside class="or-side" id="or-side" aria-label="The selected day"></aside>
+<div class="or-right"><section class="or-prac" id="or-prac" aria-label="Practice ticket" hidden></section><aside class="or-side" id="or-side" aria-label="The selected day"></aside></div>
 </div>
-<p class="or-foot muted">Days run 07:00 to 07:00 London. A line counts from 07:00 or the capture, whichever is later, and nothing before it is used. The capture lands about 06:45 UTC from the prior session's CME settlement, so it describes yesterday's session; Monday's capture is Friday's book, and a weekend day with no capture carries the last one. Line colour is the kind of level, line weight its strength, line style how far out the book is (solid 0 to 1 days, dashed 2 to 7, dotted longer, dash-dot the OI WALLS export). This describes the option book on past days. It is not a signal. The flip-retest replay and the wall-naming compare are on the full OI Replay page.</p>`;
+<p class="or-foot muted">Days run 07:00 to 07:00 London. A line counts from 07:00 or the capture, whichever is later, and nothing before it is used. The capture lands about 06:45 UTC from the prior session's CME settlement, so it describes yesterday's session; Monday's capture is Friday's book, and a weekend day with no capture carries the last one. Line colour is the kind of level, line weight its strength, line style how far out the book is (solid 0 to 1 days, dashed 2 to 7, dotted longer, dash-dot the OI WALLS export). This describes the option book on past days. It is not a signal. The practice ticket trades practice pounds, in this browser only; no real order is ever sent. The flip-retest replay and the wall-naming compare are on the full OI Replay page.</p>`;
   const $ = s => sec.querySelector(s);
   const box = $('#or-chart'), cv = $('#or-ov'), wrap = $('#or-wrap'), tipEl = $('#or-tip'), hintEl = $('#or-hint'), sideEl = $('#or-side'), playEl = $('#or-play'), statusEl = $('#or-status');
   const ctx = cv.getContext?.('2d') ?? null;
@@ -54,6 +57,7 @@ export function mountOiReplay({ doc = document, win = window, fetchJson = null, 
   let days = [], barTimes = [], rows = [], meta = null, selDate = null, ghost = null, regAgg = {};
   let mode = 'explore', clockI = 0, i0 = 0, i1 = 0, playing = false, speed = 5, timer = null, blind = false, sidePending = false;
   const hidden = new Set();
+  let prac = null;   // the practice ticket (attached below, once the helpers it reads exist)
   const say = t => { statusEl.textContent = t || ''; };
   const selDay = () => days.find(d => d.date === selDate) ?? null;
   const replay = () => mode === 'replay';
@@ -106,12 +110,12 @@ ${chip('opt', 'touchOnly', cfg.touchOnly, 'touched only', 'Hide every line price
     series = chart.addCandlestickSeries(candles);
     chart.subscribeCrosshairMove(onHover);
     chart.subscribeClick(p => { const d = dayAtParam(p); if (d && !blind && d.date !== selDate) select(d.date); });
-    if (win.ResizeObserver) { ro = new win.ResizeObserver(() => { sizeOverlay(); draw(); }); ro.observe(wrap); }
+    if (win.ResizeObserver) { ro = new win.ResizeObserver(() => { sizeOverlay(); draw(); if (needFit) win.setTimeout(() => { if (needFit && chart?.timeScale().width?.() > 0) { fitView(); redraw(); } }, 0); }); ro.observe(wrap); }
     sizeOverlay();
     return true;
   }
   function paintTheme() { _tok = null; if (!chart) return; const { candles, opts } = chartOpts(); chart.applyOptions(opts); series.applyOptions(candles); draw(); }
-  let dpr = 1;
+  let dpr = 1, needFit = false;
   function sizeOverlay() { const w = wrap.clientWidth, h = wrap.clientHeight; dpr = win.devicePixelRatio || 1; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
   function loop() {
     if (!open) { raf = 0; return; }
@@ -125,6 +129,7 @@ ${chip('opt', 'touchOnly', cfg.touchOnly, 'touched only', 'Hide every line price
   // every loaded bar (or a..b), leaving room at the right for the book by strike so it never sits on the last candles
   function fitAll(a = 0, b = rows.length - 1, lead = 1) {
     if (!chart || !rows.length) return;
+    needFit = !(chart.timeScale().width?.() > 0);   // not laid out yet (a hidden tab, a slow first paint): fitted again when it has a width
     const { pw } = geom(), room = cfg.profile !== 'off' ? profW(pw) * 2 + 16 : 0, n = Math.max(1, b - a + lead);
     chart.timeScale().setVisibleLogicalRange({ from: a - lead, to: b + (pw > room + 80 ? n * room / (pw - room) : 0) + 1 });
     chart.priceScale('right').applyOptions({ autoScale: true });
@@ -160,7 +165,7 @@ ${chip('opt', 'touchOnly', cfg.touchOnly, 'touched only', 'Hide every line price
     const my = ++seq, pair = cfg.pair, dates = pairDates(pair);
     to ??= meta?.pair === pair ? meta.to : dates.at(-1) ?? new Date().toISOString().slice(0, 10);
     from ??= meta?.pair === pair ? meta.from : dates.length > 8 ? dates.at(-8) : dates[0] ?? K.addDay(to, -10);
-    stop(); loading = true; tipEl.hidden = true;
+    stop(); prac?.leaveDay(); loading = true; tipEl.hidden = true;
     try {
       say('Loading candles…');
       const [cr, oi] = await Promise.all([fetchCandles(pair, from, to, cfg.tf, cfg.source), fetchOi(pair, from, to)]);
@@ -194,7 +199,7 @@ ${chip('opt', 'touchOnly', cfg.touchOnly, 'touched only', 'Hide every line price
     const dte = cfg.dteMin != null || cfg.dteMax != null ? ` · expiries ${cfg.dteMin ?? 0} to ${cfg.dteMax ?? '∞'} days` : '';
     say(blind ? `${K.nameOf(meta.pair)} · blind day` : `${K.nameOf(meta.pair)}${meta.source === 'futures' ? ` (${meta.root} futures)` : ''} · ${days.length} days, ${days.filter(d => d.oi).length} with a book · ${shown} of ${all} lines shown · ${shown ? Math.round(touched / shown * 100) : 0}% of shown touched${dte}${miss ? ` · no capture: ${miss}` : ''}`);
   }
-  function paintAll() { paintBar(); paintChips(); paintPlay(); paintStrip(); paintSide(); status(); redraw(); }
+  function paintAll() { paintBar(); paintChips(); paintPlay(); paintStrip(); paintSide(); prac?.paint(); status(); redraw(); }
   function changed({ stats = true } = {}) { save(); if (stats) recompute(); paintLayers(); paintChips(); paintStrip(); paintSide(); status(); redraw(); }
 
   // ── selection, replay clock ──
@@ -215,30 +220,38 @@ ${chip('opt', 'touchOnly', cfg.touchOnly, 'touched only', 'Hide every line price
     paintPlay();
   }
   function setClock(i, step = false) {
-    const prev = clockI; clockI = clamp(i, i0, i1);
+    const prev = clockI, next = clamp(i, i0, i1);
+    if (next < prev) prac?.rewind(next);   // nothing stays open across a step back in time
+    clockI = next;
+    // the library slides the view along with each new candle; a replay keeps the day where it is, so the candles fill the empty space instead
+    const ts = chart.timeScale(), keep = needFit ? null : ts.getVisibleLogicalRange();
     if (step && clockI === prev + 1) series.update(rows[clockI]); else series.setData(rows.slice(0, clockI + 1));
+    if (keep) ts.setVisibleLogicalRange(keep);
     const sl = playEl.querySelector('#or-slider'); if (sl) sl.value = String(clockI);
     const ck = playEl.querySelector('#or-clock'); if (ck) ck.textContent = `${K.hhmm(barTimes[clockI])} London`;
+    if (next > prev) prac?.clock(prev, next); else prac?.paint();   // each new candle is played into the practice account once, in order
     if (!sidePending) { sidePending = true; win.requestAnimationFrame(() => { sidePending = false; paintSide(); }); }
     redraw();
   }
   function enterReplay({ startAt = null } = {}) {
     const d = selDay(); if (!d || !chart) return;
-    stop(); mode = 'replay';
+    stop(); prac?.leaveDay(); mode = 'replay';
     i0 = Math.max(0, K.barIndexAt(barTimes, d.tStart)); i1 = Math.max(i0, K.barIndexAt(barTimes, d.tEnd));
     clockI = i0; series.setData(rows.slice(0, i0 + 1));
     fitAll(i0, i1, Math.max(6, Math.round((i1 - i0) * 0.35)));
     chart.applyOptions(timeOpts());
+    prac?.startDay();
     if (startAt != null) setClock(K.barIndexAt(barTimes, startAt));
     paintAll();
   }
   function leaveReplay() {
-    stop(); mode = 'explore'; blind = false;
+    stop(); prac?.leaveDay(); mode = 'explore'; blind = false;
     if (series) { series.setData(rows); chart.applyOptions(timeOpts()); }
     paintAll();
   }
   function blindDay() {
-    const pool = days.filter(d => d.oi && !d.carried && d.live.length > 10 && d.date !== selDate);
+    const full = Math.max(0, ...days.map(d => d.bars.length));   // a full session only: not a Sunday-evening stub or a half day
+    const pool = days.filter(d => d.oi && !d.carried && d.live.length > 10 && d.bars.length >= 0.6 * full && d.date !== selDate);
     if (!pool.length) { say('No other loaded day has a book to hide. Load more days from the strip first.'); return; }
     selDate = pool[Math.floor(Math.random() * pool.length)].date; blind = true;
     enterReplay();
@@ -432,6 +445,7 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
         ctx.restore();
       }
     }
+    prac?.draw({ ctx, Y, xT, pw, C, T });   // the practice ticket's lines: resting orders, open trades, closed trades so far
     ctx.restore();
   }
 
@@ -530,6 +544,11 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
   const onDocClick = e => { const m = $('#or-layers'); if (m?.open && !m.contains(e.target)) m.open = false; };
   doc.addEventListener?.('click', onDocClick);
 
+  prac = attachOiPractice({ host: $('#or-prac'), menu: $('#or-ctx'), wrap, win, store: ls, fmt, dp, series: () => series, redraw, barAt: i => rows[i] ?? null,
+    levels: () => { const d = selDay(); return d ? K.levelRows(d, cfg, { T: clockT(), hidden }) : []; },
+    view: () => ({ replay: replay(), blind, pair: meta?.pair ?? null, date: selDate, T: clockT(), i: clockI, i1,
+      tradable: meta?.source === 'futures' && meta.inverted ? 'Practice trades need the Spot candles for this market.' : '' }) });
+
   // ── the page ──
   async function init() {
     try { list = await getJson('/api/oi-replay?list=1'); if (!list?.ok) list = null; } catch { list = null; }
@@ -557,8 +576,8 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
   win.deskOiReplay = { show: (pair, date) => { doc.querySelector('#tabs [data-t="oireplay"]')?.click(); if (pair && pair !== cfg.pair && inited) { cfg.pair = pair; save(); meta = null; const s = $('#or-pair'); if (s) s.value = pair; load({ select: date ?? null }); } else if (date && inited) select(date); return true; } };
   return {
     enter, leave, load, select, enterReplay, leaveReplay, blindDay, setClock,
-    destroy() { leave(); seq++; ro?.disconnect?.(); chart?.remove(); chart = series = null; for (const b of tabBtns) b.removeEventListener('click', onTab); win.removeEventListener?.('themechange', paintTheme); doc.removeEventListener?.('click', onDocClick); sec.removeEventListener('click', onClick); sec.removeEventListener('input', onInput); sec.removeEventListener('change', onChange); delete win.deskOiReplay; sec.innerHTML = ''; delete sec.dataset.mounted; },
-    get chart() { return chart; }, get series() { return series; },
+    destroy() { leave(); seq++; prac?.destroy(); prac = null; ro?.disconnect?.(); chart?.remove(); chart = series = null; for (const b of tabBtns) b.removeEventListener('click', onTab); win.removeEventListener?.('themechange', paintTheme); doc.removeEventListener?.('click', onDocClick); sec.removeEventListener('click', onClick); sec.removeEventListener('input', onInput); sec.removeEventListener('change', onChange); delete win.deskOiReplay; sec.innerHTML = ''; delete sec.dataset.mounted; },
+    get chart() { return chart; }, get series() { return series; }, get practice() { return prac; },
     get state() { return { mode, blind, playing, selDate, clockI, i0, i1, days: days.length, loading, cfg }; },
   };
 }
