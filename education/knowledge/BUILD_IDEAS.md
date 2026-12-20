@@ -27,3 +27,10 @@ next to dollar, US 2y, S&P and oil (`js/terminal/corrMath.js` FACTORS). 2. Add o
 correlation to the 2y, labelled "growth-led" when it is positive and "inflation-led" when it is negative, with the
 `stock-bond-flip` duration base rate (median 5 sessions). Display only; CONTEXT.
 Source: [note](../intake/informational/marilee-cordova/2026-12-13-rates-up-stocks-up-growth-not-inflation.md)
+
+### Strategy health band per system (2026-12-20, MatFinOg, technical)
+For each live or shadow system, show where its last 10/20/30/50/100 trades sit in its own backtest bootstrap band, as an
+inside/outside chip, starting with the signal copier. It reads the same band as `model-audits` Q6. It is a display only
+until `prop-ev` Q5 says whether a switch-off gate beats always-on.
+Sources: [scale-500k](../intake/technical/matfinog/2026-12-20-scale-500k-funded-process.md),
+[algo trading](../intake/technical/matfinog/2026-12-20-reintroduce-algo-trading.md)

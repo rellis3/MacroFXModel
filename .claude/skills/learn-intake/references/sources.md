@@ -15,6 +15,7 @@ Add a row the first time a new creator turns up (ask the owner which lane).
 | Pasted explainer pages (unattributed HTML or docs the owner pastes in a session, often AI-assisted) | informational | `pasted-explainers` | none |
 | Titans of Tomorrow (guest Jordi Visser: ex-Morgan Stanley MD, ex-president of a USD 4bn hedge fund) | informational | `titans-of-tomorrow` | `education/podcast_transcripts/PODCAST_INSIGHTS.md` (T-series), `HOW_THEY_THINK.md` |
 | QuantGuild, quantguild (Quant Guild, Roman Paolucci) | technical | `quant-guild` | `education/intake/technical/quant-guild/PLAYBOOK.md` |
+| MatFinOg, matfinog (Matteo Conti: says ex-bank market maker, now runs an automated fund; sells "The Institutional Protocol") | technical (owner, 2026-12-20: "institutional trader / quant trading") | `matfinog` | `education/intake/technical/matfinog/PLAYBOOK.md`, `SYNTHESIS.md` |
 
 Singletons in the library (OrderFlowAlchemy, IQCapital_io, LowLevelTV, Foot Clan Trading, RobinhoodApp, fabervaaleEng):
 no lane until the owner sends one in.

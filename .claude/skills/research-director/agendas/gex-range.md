@@ -197,3 +197,21 @@ whether a *strongly* short book does anything, which the CME book can't answer.
 
 ## Owner calls
 
+
+## Added by intake 2026-12-20: MatFinOg (technical lane)
+
+### Q6. Does the first cross of the 0DTE flip carry direction, against placebo crosses? — score 8/15 (data-gated)
+
+> Take the first NQ minute close across the NDX 0DTE gamma flip in a cluster and hold it 5/15/30/50/90 minutes. Does it
+> beat crosses of the same flip shifted by ±0.25/0.5σ, crosses of the gamma centroid and crosses of a rolling 30-minute VWAP,
+> and its mirror?
+
+| | |
+|---|---|
+| Condition | cross direction; flip distance from spot; long vs short book |
+| Noise threshold | placebo-line crosses with a session-block bootstrap |
+| Builds on | `gamma-regime-trades` NULL; RESEARCH_BOOK Part 6 (spot crossing the flip, CME daily book, null; n 61). MC's version uses the 0DTE book, which ours never had |
+| Data & power | **Gated**: needs intraday 0DTE chains. Check whether the Cboe capture keeps intraday snapshots; otherwise get a quote for OPRA minute data |
+| If yes → | the first intraday direction role for gamma |
+| If no → | close "trade the flip cross" on the 0DTE book too |
+| Source | MC [gamma exposure](../../../../education/intake/technical/matfinog/2026-12-20-gamma-exposure-ex-market-maker.md): $80/trade net of $19 on ~1,500 trades, hold and lockout picked in-sample, ~t 1.7, top 20 trades ≈ 90% of profit |

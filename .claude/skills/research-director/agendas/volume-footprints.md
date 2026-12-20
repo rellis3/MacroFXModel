@@ -208,3 +208,22 @@ instrument windows as the TPO and value-migration studies, so count them with th
 | If yes → | Delta earns a place in the zone overlay |
 | If no → | Stop saying a delta outlier marks a zone that holds, on FX futures |
 | Falsifier | No increment over Q6 zones without the outlier |
+
+## Added by intake 2026-12-20: MatFinOg (technical lane)
+
+### Q8. Does the largest aggressor print of the minute lead price, up to a size ceiling? — score 10/15
+
+> For each minute, take the largest aggressor-flagged print, with its size as a percentile by hour of day, signed by
+> side. Does following it lead price at 1/5/15/20/30/60 minutes, more in RTH and when the print is in the wick, and does the
+> lead reverse above a size ceiling? Compare against random minutes in the same hour, minutes with equal volume and no
+> outsized print, and bar-level aggressor imbalance on the same minutes.
+
+| | |
+|---|---|
+| Condition | size bins up to above p99.9; RTH vs overnight; wick vs body |
+| Noise threshold | the random-minute and equal-volume controls; spread, implied and roll-week prints dropped first (lesson #35) |
+| Builds on | `orderflow-lead` (NQ tick rule) and `orderflow-lead-aggressor` (6E/6J) test bar totals, not single prints; `footprint-absorption` (wick vs body, gate failed) |
+| Data & power | runs now on 6E/6J Databento trades (2023-10 on); NQ needs a purchase |
+| If yes → | the desk's first flow lead; it would justify buying NQ trades |
+| If no → | close "follow the whale" on FX futures |
+| Source | MC [MBO whale prints](../../../../education/intake/technical/matfinog/2026-12-20-mbo-whale-prints.md): NQ 2017–26, $53 gross on 1,587 trades with every filter stacked in-sample (~180 cells), ~t 2.1 gross |
