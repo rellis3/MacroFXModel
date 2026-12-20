@@ -42,6 +42,8 @@ P_SIGNAL, DEAR_MAX = 0.30, 1.10
 ENTRY_LAG_MIN, EXIT_LAG_MIN = 25, 145
 STOP_FRAC, TARGET_FRAC = 0.60, 2.00
 MAX_TRIES = 4
+ENTRY_MAX_MIN = 75      # an entry not priced by checkpoint + 75 min is dropped as stale (bot or gateway was down)
+EXIT_LATE_MIN = 30      # an exit priced over 30 min after its due time is flagged exit_late and left out of the score
 ORDERS = os.environ.get('STRADDLE_ORDERS', '1') == '1'
 MARKETS = {   # engine market -> IB symbol, future trading class, exchange, future months carrying the options (None = all)
     'GOLD': ('GC', 'GC', 'COMEX', {'G', 'J', 'M', 'Q', 'V', 'Z'}),
@@ -223,6 +225,10 @@ def price_entries(ib, acct, state, now):
         if now < T + timedelta(minutes=ENTRY_LAG_MIN):
             keep.append(e)
             continue
+        if now > T + timedelta(minutes=ENTRY_MAX_MIN):
+            append('trades.jsonl', {**e, 'status': 'stale', 'dropped_at': now.isoformat()})
+            log('stale', e['id'])
+            continue
         e['tries'] += 1
         ch = choose(ib, e['market'])
         Q = quote(ib, [ch[0], ch[1]]) if ch else None
@@ -264,7 +270,8 @@ def manage(ib, acct, state, now):
             still.append(p)
             continue
         pnl = Q['bid'] - p['entry_cost']
-        rec = {**p, 'status': 'closed', 'exit': Q, 'exit_why': why, 'pnl_pts': round(pnl, 6),
+        late = now > T + timedelta(minutes=EXIT_LAG_MIN + EXIT_LATE_MIN)
+        rec = {**p, 'status': 'closed', 'exit_late': late, 'exit': Q, 'exit_why': why, 'pnl_pts': round(pnl, 6),
                'pnl_pct': round(pnl / p['entry_cost'] * 100, 3), 'pnl_usd': round(pnl * p['info']['mult'], 2)}
         append('trades.jsonl', rec)
         log('exit', p['id'], why, rec['pnl_pct'])

@@ -10,7 +10,7 @@ import numpy as np
 DIR = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'MacroFX' / 'straddle_paper'
 rng = np.random.default_rng(20261214)
 T = [json.loads(l) for l in open(DIR / 'trades.jsonl', encoding='utf-8')] if (DIR / 'trades.jsonl').exists() else []
-T = [t for t in T if t.get('status') == 'closed']
+T = [t for t in T if t.get('status') == 'closed' and not t.get('exit_late')]   # late exits (bot/gateway down) are not scored
 days = sorted({t['session'] for t in T})
 books = {'every checkpoint': lambda t: True, 'signal p>=0.30': lambda t: t['signal'], 'traded (signal + not dear)': lambda t: t['traded']}
 

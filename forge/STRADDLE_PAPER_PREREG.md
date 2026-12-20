@@ -40,3 +40,10 @@ and the signal books to lose less but not to be positive: NULL or UNDERPOWERED.
 ## Files
 `scripts/straddle-paper/bot.py` (one run every 15 min, task "MacroFX straddle paper", hidden), `score.py`; logs in
 `%LOCALAPPDATA%/MacroFX/straddle_paper/` (`state.json`, `checkpoints.jsonl`, `trades.jsonl`, `orders.jsonl`).
+
+## Amendments
+- **2026-12-20, PRE-RESULTS (0 traded-book trades scored).** Operational guard, not a rule change. The IB Gateway was down from
+  16 Dec, leaving 252 entries waiting with no age limit, which would have been bought days late at the next live quote.
+  Now an entry not priced by checkpoint + 75 min is written to `trades.jsonl` as `status: stale` and never entered
+  (normal entries price at +25 to +70 min), and a position whose exit is priced more than 30 min after its due time is closed
+  with `exit_late: true` and left out of `score.py`. Entry, exit, stop, target and book rules are unchanged.
