@@ -2,7 +2,7 @@
 // The thing worth guarding: a citation that is not a feed must never be shown as a missing feed, a feed must keep its
 // monitor when the desk comes back to it, and nothing the page draws may be invented here.
 import assert from 'node:assert/strict';
-import { cleanCite, citationKind, panelRows, dwellOf, assignMonitors, clockAt, londonClock, noteOf, marksOf, shotList, MONITORS, N_MONITORS, STAGING } from './morningSim.js';
+import { cleanCite, citationKind, panelRows, dwellOf, assignMonitors, clockAt, londonClock, noteOf, marksOf, shotList, gradeOf, GRADES, MONITORS, N_MONITORS, STAGING } from './morningSim.js';
 
 // ── cleanCite: the evidence field is hand-written ─────────────────────────────
 assert.equal(cleanCite('global-read'), 'global-read');
@@ -138,6 +138,7 @@ assert.equal(londonClock(NaN), null);
     analysts: [{ id: 'global_market', name: 'Global market', about: 'What is the world doing.', headline: 'Risk is being sold.', confidence: 'medium', gaps: ['oi-levels undated'], beats, quoted: 5, located: 4 }],
     run: { startedAt: '2026-12-15T06:39:15.631Z', finishedAt: '2026-12-15T06:43:02.637Z' },
     evidenceIds: ['surprise-size-pooled-fx'],
+    evidence: { 'surprise-size-pooled-fx': { verdict: 'validated', use: 'Size only, never a direction.' } },
   });
 
   // one shot for the analyst, one per LIVE feed, one for the verdict. Beat 2 cites a feed and an Evidence Book
@@ -175,6 +176,17 @@ assert.equal(londonClock(NaN), null);
   assert.equal(notes[0].note.figure, '-0.62');
   assert.equal(notes[0].note.from, 'global-read');
 
+  // each note is graded by what it leans on: a feed alone is a reading; a cited banked result carries its verdict and its use line
+  assert.equal(notes[0].note.grade.kind, 'reading');
+  assert.deepEqual(notes[0].note.grade.entries, []);
+  assert.equal(notes[1].note.grade.kind, 'validated');
+  assert.equal(notes[1].note.grade.word, GRADES.validated.word);
+  assert.deepEqual(notes[1].note.grade.entries, [{ id: 'surprise-size-pooled-fx', verdict: 'validated', use: 'Size only, never a direction.' }]);
+  assert.deepEqual(out.focus, { notes: 2, validated: 1, context: 0, underpowered: 0, null: 0, reading: 1 });
+  assert.match(out.gradeNote, /not the note itself/);
+  // with no verdict map (an older caller) every note is a reading, never a guess
+  assert.equal(only.shots.find(s => s.note)?.note.grade.kind ?? 'reading', 'reading');
+
   // the clock runs across the act and the first shot is the run's own start
   assert.equal(out.shots[0].clock.label, '06:39:15');
   assert.equal(out.shots[out.shots.length - 1].clock.label, '06:43:02');
@@ -193,3 +205,16 @@ assert.equal(londonClock(NaN), null);
 { const e = shotList({ act: 'world' }); assert.equal(e.shots.length, 0); assert.equal(e.runtime, 0); }
 
 console.log('morning sim: ok (citations told apart — feed, Evidence Book entry, series, field; a feed keeps its monitor; the clock is the run\'s own stamps; nothing on a shot is invented)');
+
+// ── the grade: the strongest thing cited leads, every cited result is listed, unknown ids are ignored ──
+{
+  const ev = { a: { verdict: 'null', use: 'x' }, b: { verdict: 'validated', use: 'y' }, c: { verdict: 'context' }, d: { verdict: 'made-up' } };
+  const g = gradeOf(['a', 'b', 'c', 'd', 'zzz', 'b'], ev);
+  assert.equal(g.kind, 'validated');
+  assert.deepEqual(g.entries.map(e => e.id), ['b', 'c', 'a']);
+  assert.equal(g.entries[1].use, null);
+  assert.equal(gradeOf(['a'], ev).kind, 'null');
+  assert.equal(gradeOf([], ev).kind, 'reading');
+  assert.equal(gradeOf(null, null).kind, 'reading');
+  assert.equal(gradeOf(['b']).kind, 'reading');
+}

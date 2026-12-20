@@ -29,7 +29,7 @@
 //
 // Pure: no fetch, no clock, no KV (pass the run, the pack-backed beats and the evidence ids). Tested in js/core/morningSim.test.mjs.
 
-export const DATASET = 'morning-sim', VERSION = 'core-ms-1';
+export const DATASET = 'morning-sim', VERSION = 'core-ms-2';
 
 export const STAGING = 'Every number, panel, claim and feed id here is out of the stored run and its stored data pack. '
   + 'The ROOM is not: no desk recorded a screen layout, a camera path or how long anyone looked at anything, so which '
@@ -179,6 +179,36 @@ export function marksOf(panels) {
   return out.filter(m => { const k = `${m.value}|${m.path}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
+// ── WHAT EACH NOTE LEANS ON (owner, 2026-12-20: "overwhelmed by data and don't know what is good or bad") ─────────────
+// A note on the wall is an analyst's finding. Some findings cite an Evidence Book entry: a relationship this desk has
+// TESTED. Most cite only a feed: a number that was read, with no test behind what it is taken to mean. The grade says
+// which, in the Evidence Book's own verdict words, so the wall shows what to give weight to. It grades what the note
+// LEANS ON, never the note: a finding that cites a passed result is not itself a passed result.
+export const GRADES = {
+  validated: { word: 'TESTED · PASSED', means: 'leans on a banked result that passed its registered test' },
+  context: { word: 'BASE RATE', means: 'leans on a banked base rate or description, not a prediction' },
+  underpowered: { word: 'TESTED · COULD NOT TELL', means: 'leans on a test that could not tell either way' },
+  null: { word: 'TESTED · NOTHING FOUND', means: 'names a relationship that was tested here and found nothing' },
+  reading: { word: 'A READING · NOT TESTED', means: 'a number that was read; nothing banked says what it leads to' },
+};
+const GRADE_ORDER = ['validated', 'context', 'underpowered', 'null'];
+export const GRADE_NOTE = 'The grade is about what a note leans on, not the note itself. TESTED · PASSED means it cites a result in '
+  + 'the Evidence Book that passed its registered test; most of those say how far a market tends to move, not which way. '
+  + 'A READING is a real number with no banked test behind what it is taken to mean.';
+
+/**
+ * The grade of one note. `cited` = the Evidence Book ids the beat cited; `evidence` = { id: { verdict, use } }.
+ * `kind` is the strongest thing cited (passed, then base rate, then could-not-tell, then nothing-found), or 'reading' when
+ * no banked result was cited; `entries` lists every cited result with its verdict and its own "use" line.
+ */
+export function gradeOf(cited, evidence = {}) {
+  const seen = new Set(), entries = [];
+  for (const id of arr(cited)) { const e = isObj(evidence) ? evidence[id] : null; if (!e || seen.has(id) || !GRADES[e.verdict] || e.verdict === 'reading') continue; seen.add(id); entries.push({ id, verdict: e.verdict, use: str(e.use) }); }
+  entries.sort((a, b) => GRADE_ORDER.indexOf(a.verdict) - GRADE_ORDER.indexOf(b.verdict));
+  const kind = entries[0]?.verdict ?? 'reading';
+  return { kind, word: GRADES[kind].word, means: GRADES[kind].means, entries };
+}
+
 /**
  * The shot list for one act.
  *
@@ -186,7 +216,7 @@ export function marksOf(panels) {
  * is what GET /api/core/morning-replay/beats returns for that analyst — each beat already carrying its claim, its
  * caption and, per cited feed, the pruned panels and which figures were located. Nothing here re-reads the pack.
  */
-export function shotList({ act, analysts = [], run = {}, evidenceIds = [], monitors = N_MONITORS } = {}) {
+export function shotList({ act, analysts = [], run = {}, evidenceIds = [], evidence = {}, monitors = N_MONITORS } = {}) {
   const reads = [];
   for (const a of arr(analysts)) {
     const feedIds = [...new Set(arr(a.beats).flatMap(b => arr(b.feeds).map(f => f.resolved).filter(Boolean)))];
@@ -216,6 +246,7 @@ export function shotList({ act, analysts = [], run = {}, evidenceIds = [], monit
           looking: b.caption?.looking ?? null, found: fi === 0 ? (b.caption?.found ?? null) : null,
           claim: fi === 0 ? (b.claim ?? null) : null, impact: fi === 0 ? (b.impact ?? null) : null,
           alsoCited: fi === 0 && live.length ? aside : [],
+          evCited: fi === 0 ? cites.filter(c => c.c.kind === 'evidence').map(c => c.c.id) : [],
           marks, quoted: b.quoted ?? 0, located: b.located ?? 0, unlocated: arr(b.unlocated),
         });
       });
@@ -234,7 +265,8 @@ export function shotList({ act, analysts = [], run = {}, evidenceIds = [], monit
     const dwell = r.type === 'read'
       ? (r.state === 'ok' ? dwellOf({ panels: r.panels, words }) : 3.4)
       : r.type === 'analyst' ? 5.0 : dwellOf({ panels: [], words });
-    const note = r.type === 'read' && r.lead ? noteOf({ found: r.found, marks: r.marks, feedId: r.feedId }) : null;
+    const note0 = r.type === 'read' && r.lead ? noteOf({ found: r.found, marks: r.marks, feedId: r.feedId }) : null;
+    const note = note0 ? { ...note0, grade: gradeOf(r.evCited, evidence) } : null;
     return {
       n: i + 1, of, act, kind: r.type,
       framing: r.type === 'read' && p ? { target: 'monitor', slot: p.slot } : { target: 'wall', slot: null },
@@ -244,8 +276,11 @@ export function shotList({ act, analysts = [], run = {}, evidenceIds = [], monit
     };
   });
 
+  const focus = { notes: 0, validated: 0, context: 0, underpowered: 0, null: 0, reading: 0 };
+  for (const s of shots) if (s.note) { focus.notes++; focus[s.note.grade.kind]++; }
+
   return {
-    act, shots, monitors,
+    act, shots, monitors, focus, gradeNote: GRADE_NOTE,
     reads: shots.filter(s => s.kind === 'read').length,
     dark: shots.filter(s => s.kind === 'read' && s.state !== 'ok').length,
     runtime: +shots.reduce((s, x) => s + x.dwell, 0).toFixed(1),
