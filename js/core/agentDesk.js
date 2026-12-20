@@ -275,9 +275,15 @@ function readKeeper(seat, { cards, swingBook }) {
 }
 
 function readTape(seat, { marketLive }) {
+  // THE FX WEEK BEING SHUT IS NOT A FAULT (2026-12-18). market-live answers ok:false all weekend, because its tick returns early once the week closes
+  // (Friday 20:00 UTC) and there is nothing to describe. Routing that through heldness() made TAPE report itself BLIND and raised a desk warning every
+  // weekend, next to warnings that mean a feed is broken — and it made this function's own 'the week is shut' branch unreachable. A desk that cries
+  // fault two days in seven teaches you to ignore its warnings, so the closed week is read first, from the payload's own `open` flag, and is quiet.
+  const raw = marketLive && typeof marketLive === 'object' ? marketLive : null;
+  if (raw?.open === false) return card(seat, { status: 'quiet', asOf: iso(ms(raw.at)),
+    headline: 'The FX week is shut — no live session to describe', figures: { closed: true }, lines: [] });
   const h = heldness(marketLive, { label: 'the live layer' }), ml = dataOf(marketLive);
   if (!h.held) return card(seat, { status: 'blind', headline: 'Not held', held: false, why: h.why });
-  if (ml.open === false) return card(seat, { status: 'quiet', headline: 'The FX week is shut', asOf: iso(ms(ml.at)), lines: [], figures: {} });
   const mk = Object.entries(ml.markets ?? {}).map(([k, v]) => ({ k, u: v?.u ?? v?.moveU ?? null, pct: v?.pct ?? v?.movePct ?? null }))
     .filter(x => fin(x.u)).sort((a, b) => Math.abs(b.u) - Math.abs(a.u));
   const ccy = (ml.ccy ?? []).filter(c => fin(c?.z ?? c?.value)).slice(0, 4);
