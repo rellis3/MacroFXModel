@@ -24,6 +24,7 @@ import { THEMES } from './themes.js';
 import { GLOBE_HOLO, drawGlobeOverlay } from './jarvisGlobeHolo.js';
 import { globeFrame } from './jarvisGlobeHoloCore.js';
 import { makeNeuralVoice, KOKORO_VOICES, ENGINES, FX_LEVELS } from './jarvisVoiceClient.js';
+import { rippleLevel } from './spokenSync.js';
 import { SHOW_HOOKS } from './showCore.js';
 import { helixLogo } from './helixLogo.js';
 import { guideFor, guideHtml, guideText } from './helixGuides.js';
@@ -331,6 +332,8 @@ export async function openJarvis(win = window, opts = {}) {
           else if (!aloud) { if (paused) left = left * r / nr; else arm(Math.max(200, (left - (performance.now() - since)) * r / nr)); }      // subtitles only: the remaining time scales with the new speed
           est = est1 / nr; r = nr;                                                                                                            // (a browser voice keeps its speed until the next line)
         },
+        // level(): how loud the voice is right now, 0..1 (the natural voice's own envelope; a plain ripple for a voice that cannot be measured); 0 when nothing is being said
+        level: () => { if (done || paused || !aloud || waiting) return 0; let v = null; if (nctl) { try { v = nctl.level?.() ?? null; } catch (e) { v = null; } } return v ?? rippleLevel(performance.now()); },
         progress: () => { if (done) return 1; if (!aloud) return null; if (nctl) { try { return nctl.progress?.() ?? null; } catch (e) { return null; } } if (waiting) return 0; return bChar >= 0 && t.length ? Math.min(1, bChar / t.length) : null; } };
       st.speakStop = stop; st.speakCtl = ctl;
       if (!aloud) { arm(est); return; }

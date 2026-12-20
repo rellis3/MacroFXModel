@@ -59,3 +59,25 @@ export const capStarts = t => (typeof t === 'string' ? t.replace(/(^|[.!?]\s+)th
 const NICK = Object.fromEntries(Object.entries(CCY).map(([c, n]) => [n, c]));
 const NICK_RX = new RegExp(`\\b(${Object.values(CCY).join('|')})( ?/ ?| )(${Object.values(CCY).join('|')})\\b`, 'g');
 export const plainNicknames = t => (typeof t === 'string' ? t.replace(NICK_RX, (m, a, sep, b) => { const k = NICK[a] + NICK[b]; return isPair(k) ? (sep.trim() === '/' ? plainMarket(k) : spokenName(k).replace(/^the /, '')) : m; }) : t);
+/**
+ * The phrases a market, currency or label may be SPOKEN as, lower case, longest first (the broadcast lights the item on screen when the voice names it: spokenSync.js).
+ * A market key gives its spoken, plain and display names; a lone currency code its plain name; any other label is its own phrase (a label with brackets, either part). "dollar" alone never matches inside
+ * "Australian dollar" and the other named dollars. Each phrase is a regular-expression source.
+ */
+const RX_ESC = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const BARE_DOLLAR = '(?<!australian |new zealand |canadian |hong kong |singapore )(?:us )?dollar';
+export function spokenAliases(keyOrLabel) {
+  const raw = String(keyOrLabel ?? '').trim(); if (!raw) return [];
+  const out = new Set(), add = s => { const t = String(s ?? '').toLowerCase().replace(/^the /, '').replace(/\s+/g, ' ').trim(); if (t.length >= 3) out.add(t === 'dollar' || t === 'us dollar' ? BARE_DOLLAR : RX_ESC(t)); };
+  let key = raw;
+  if (!isPair(key) && !FIXED[key] && !PLAIN[key]) { const lc = raw.toLowerCase(); key = Object.keys(FIXED).find(k => FIXED[k].some(n => n.toLowerCase() === lc)) ?? raw; }      // a display name ("S&P 500") back to its key
+  if (isPair(key)) {
+    const a = key.slice(0, 3), b = key.slice(3), A = plainCurrency(a, b), B = plainCurrency(b, a);
+    out.add(`${A === 'dollar' ? BARE_DOLLAR : RX_ESC(A)} against the ${B === 'dollar' ? BARE_DOLLAR : RX_ESC(B)}`);
+    add(`${CCY[a]} ${CCY[b]}`); add(`${CCY[a]}/${CCY[b]}`); add(`${a}/${b}`); add(`${a}${b}`);
+  } else if (FIXED[key]) { for (const n of FIXED[key]) add(n); add(key); }
+  else if (PLAIN[key]) { add(PLAIN[key]); add(CCY[key]); if (LONG[key]) add(LONG[key]); }
+  else if (/^[A-Za-z]{3}\/[A-Za-z]{3}$/.test(raw) && isPair(raw.replace('/', '').toUpperCase())) return spokenAliases(raw.replace('/', '').toUpperCase());      // "EUR/USD"
+  else { const m = raw.match(/^(.*?)\s*\(([^)]+)\)\s*$/); if (m) { for (const part of [m[1], m[2]]) { const lc = part.trim().toLowerCase(), k = Object.keys(FIXED).find(x => FIXED[x].some(n => n.toLowerCase() === lc)); if (k) for (const n of FIXED[k]) add(n); else add(part); } } else add(raw); }      // "Growth stocks (Nasdaq)": either part
+  return [...out].sort((x, y) => y.length - x.length);
+}

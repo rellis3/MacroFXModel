@@ -24148,6 +24148,7 @@ app.get('/api/core/morning-sim', async (req, res) => {
     const pack = await _dpLoad(date);
     const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
     const evidenceIds = DESK_EVIDENCE.map(e => e.id).filter(Boolean);
+    const evidence = Object.fromEntries(DESK_EVIDENCE.filter(e => e.id).map(e => [e.id, { verdict: e.verdict, use: e.use ?? null }]));      // each note on the wall is graded by the banked result it cites
 
     const analysts = [];
     for (const who of cast) {
@@ -24164,7 +24165,7 @@ app.get('/api/core/morning-sim', async (req, res) => {
         packFeeds: Object.keys(slice?.feeds ?? {}).length, usable: Object.keys(feeds).length, beats });
     }
 
-    const list = MS.shotList({ act, analysts, run: { startedAt: run.startedAt, finishedAt: run.finishedAt }, evidenceIds });
+    const list = MS.shotList({ act, analysts, run: { startedAt: run.startedAt, finishedAt: run.finishedAt }, evidenceIds, evidence });
     res.json({ ok: true, date, version: MS.VERSION, act, actTitle: MR.ACT_BY_ID[act].title, actLede: MR.ACT_BY_ID[act].lede,
       startedAt: run.startedAt ?? null, finishedAt: run.finishedAt ?? null, packBuiltAt: pack?.builtAt ?? null,
       cast: analysts.map(a => ({ id: a.id, name: a.name, about: a.about, beats: a.beats.length, quoted: a.quoted ?? 0, located: a.located ?? 0, usable: a.usable ?? 0, packFeeds: a.packFeeds ?? 0 })),
