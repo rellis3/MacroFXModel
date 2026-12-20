@@ -348,7 +348,9 @@ html[data-market="closed"] [data-mktboard],html[data-market="closed"] #tt-chain 
 .ll-tag{font:600 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);text-align:right}
 .ll-tag.disagree{color:var(--gold)}.ll-tag.agree{color:var(--up)}
 @media (max-width:760px){.ll-prh{display:none}.ll-pr{grid-template-columns:62px minmax(40px,1fr) 24px minmax(40px,1fr) 50px;row-gap:2px}.ll-ps,.ll-tag{grid-column:2 / -1;text-align:left}.ll-rr{grid-template-columns:62px minmax(0,1fr) 40px 56px}}
-@media (prefers-reduced-motion:reduce){.ll-pulse{animation:none}.ll-rf,.ll-pa,.ll-mk{transition:none}}
+.pk [data-pt].tick .v{animation:pk-tick 1.1s ease-out 1}
+@keyframes pk-tick{0%{color:var(--gold);text-shadow:0 0 10px var(--gold)}100%{text-shadow:none}}
+@media (prefers-reduced-motion:reduce){.pk [data-pt].tick .v{animation:none}.ll-pulse{animation:none}.ll-rf,.ll-pa,.ll-mk{transition:none}}
 
 /* paper-ideas boards (js/terminal/paperBoardsView.js): condition lights, spillover flow, big numbers, bid-to-cover bars. Tokens only; motion off under prefers-reduced-motion. */
 .pb-lights{display:grid;gap:14px}

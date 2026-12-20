@@ -1411,7 +1411,7 @@ function mountHero() {
 function overviewNoBook() {
   const viewer = globalThis.deskAccessState?.role === 'viewer';
   if (HLAYER === 'bias') HLAYER = 'rates';
-  $('overview').innerHTML = `${viewer ? '' : `<div class="card"><p>No desk book yet today.</p><p class="muted">${esc(D.run?.error ?? '')} The book is written at 06:55 London when the Desk Run service is on, or from the Desk Run page.</p></div>`}<div class="sfc" data-surface="panel.ov.hero">${heroCard('The world', 'Policy, markets, economy, credit and value', false)}</div><div class="sfc" data-surface="panel.ov.engine"><div id="beov" style="margin-bottom:14px"></div></div><div id="xo"></div><div class="sfc" data-surface="panel.ov.dayshape">${dayShape()}</div><div class="sec"><h2>News</h2></div><div class="sfc" data-surface="panel.ov.wire">${wireCard(D.news)}</div>`;
+  $('overview').innerHTML = `${viewer ? '' : `<div class="card"><p>No desk book yet today.</p><p class="muted">${/POST \/api\//.test(D.run?.error ?? '') ? '' : esc(D.run?.error ?? '') + ' '}The book is written at 06:55 London on weekdays when the Desk Run service is on, or from the Desk Run page. The market boards below do not need it.</p></div>`}<div class="sfc" data-surface="panel.ov.hero">${heroCard('The world', 'Policy, markets, economy, credit and value', false)}</div><div class="sfc" data-surface="panel.ov.engine"><div id="beov" style="margin-bottom:14px"></div></div><div id="xo"></div><div class="sfc" data-surface="panel.ov.dayshape">${dayShape()}</div><div class="sec"><h2>News</h2></div><div class="sfc" data-surface="panel.ov.wire">${wireCard(D.news)}</div>`;
   wire($('overview'));
   mountHero();
   beOverview();
