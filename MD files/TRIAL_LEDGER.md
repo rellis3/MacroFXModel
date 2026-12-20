@@ -10,16 +10,16 @@ Generated 2026-12-20.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **868** |
+| claims tested (validated + null + underpowered) | **869** |
 | validated | 216 |
 | null | 364 |
-| underpowered | 288 |
+| underpowered | 289 |
 | context (base rates, descriptions: not counted as tests) | 128 |
-| pre-registrations with no banked verdict (below) | 28 |
+| pre-registrations with no banked verdict (below) | 29 |
 
-**What the count says (Lesson 02 §05).** If none of the 868 claims were real, tests at the usual 5% size would still pass
-about **43.4** of them by luck. 216 passed, so most passes are unlikely to be luck alone, but
-**roughly 43 of the 216 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 869 claims were real, tests at the usual 5% size would still pass
+about **43.5** of them by luck. 216 passed, so most passes are unlikely to be luck alone, but
+**roughly 44 of the 216 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -1021,6 +1021,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-16 | ema9-vwap-cross-3m-oot | misc | null | forge/EMA9_VWAP_CROSS_3M_OOT_PREREG.md |
 | 2026-12-17 | ema9-vwap-20bar | misc | underpowered | forge/EMA9_VWAP_20BAR_PREREG.md |
 | 2026-12-18 | move-leads-vix | macro | null | forge/MOVE_LEADS_VIX_PREREG.md |
+| 2026-12-19 | ema-9-20-cross-3m | misc | underpowered | forge/EMA_9_20_CROSS_3M_PREREG.md |
 | 2026-12-19 | vts-touch-calibration | volatility | underpowered | forge/VTS_TOUCH_CALIBRATION_PREREG.md |
 | 2026-12-20 | validation-noise-area-nq | price | context | forge/VALIDATION_NOISE_AREA_NQ_PREREG.md |
 
@@ -1033,6 +1034,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/DECISION_LAB_FILTERS_PREREG.md`: Decision Lab: filters on rule A (DRAFT, not registered; needs the owner's approval before any test runs)
 - `forge/DESK_ANALYST_PIPELINE_PREREG.md`: desk-analyst-pipeline — Does the desk's morning book call the day's direction better than chance, a single pro
 - `forge/DIRECTION_SCORE_PILOT_PREREG.md`: direction-score-pilot — what 1-to-10 score does the tested direction evidence give each market, and does it ea
+- `forge/EMA_9_20_CROSS_3M_OOT_PREREG.md`: ema-9-20-cross-3m-oot — the same 9/20 EMA cross on ten years of index M1
 - `forge/HEDGING_PLAN_OI_PREREG.md`: HEDGING PLAN, OI-LEVEL VERSION: do orders on the OI map's own levels do better than orders on the forecast lin
 - `forge/LADDER_V2_FAIR_RERUN_PREREG.md`: ladder-v2-fair-rerun — does the chosen sigma still beat the live sigma when no arm defines the regime groups?
 - `forge/LEVEL_SCENARIO_SHADOW_PREREG.md`: S3 shadow: level scenarios, live reach / which-first / time (registered 2026-10-11, before any live session is
