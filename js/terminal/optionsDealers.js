@@ -1,0 +1,151 @@
+/**
+ * The Options tab's DEALER panels, ported from OI Lab v2 (owner, 2026-12-20).
+ *
+ *   greekLayersHtml  OI Lab card 05d, "Greek context"      each Greek layer by strike, switchable
+ *   hedgeFlowHtml    OI Lab card 05h, "Dealer hedge flow"  what dealers must trade on the way to each price
+ *
+ * Both run on the shared cores, not on a copy of their maths: js/greekLayers.js greekLayers() and hedgeFlow(), over the
+ * legs js/oi.js oiBookLegs() builds from the stored book. OI Lab draws them at a fixed 1000px into #gkChart / #hfChart
+ * with page globals; these take the book and a width and return a string in the terminal's own tokens.
+ *
+ * WHAT THESE MAY SAY. js/greekLayers.js GREEKS already carries the honest line per layer — gamma is "the only one with a
+ * tested link to next-day range", charm is "untested as a signal" — and this file shows that text rather than inventing
+ * its own. Two limits are added on top, from the Evidence Book:
+ *   - that tested link is a RANGE statement on the EQUITY INDICES (gex-range-es validated, gex-range underpowered), it
+ *     carries no direction, and it does not carry on FX. isIndex says which sentence a market gets.
+ *   - the hedge-flow schedule is CONTEXT ONLY, and that is a tested result, not an open question. `hedge-flow` is banked
+ *     NULL: the size of the schedule does not predict next-day range beyond the gamma sign ("no cell passes ... a tight
+ *     null" on 4,501 FX days), and the Evidence Book's instruction is explicit — the card "stays context: no
+ *     range-expectation line, no flow-asymmetry filter". So the panel reports the schedule and forecasts nothing from it.
+ *
+ * Pure: no DOM, no fetch, no storage. Tested in js/terminal/optionsDealers.test.mjs.
+ */
+import { GREEKS, greekLayers, hedgeFlow } from '../greekLayers.js';
+
+const fin = Number.isFinite;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const px = (p, spot = p) => (!fin(p) ? '–' : (+p).toFixed(!fin(spot) ? 2 : Math.abs(spot) >= 1000 ? 1 : Math.abs(spot) >= 100 ? 2 : Math.abs(spot) < 10 ? 4 : 2));
+const empty = what => `<p class="muted" style="margin:0">${esc(what)}</p>`;
+/** Big numbers as 1.2k / 3.4M, so a notional fits in a label. */
+export function compact(v) {
+  if (!fin(v)) return '–';
+  const a = Math.abs(v), s = v < 0 ? '-' : '';
+  if (a >= 1e9) return `${s}${(a / 1e9).toFixed(1)}bn`;
+  if (a >= 1e6) return `${s}${(a / 1e6).toFixed(1)}M`;
+  if (a >= 1e3) return `${s}${(a / 1e3).toFixed(1)}k`;
+  return `${s}${a.toFixed(0)}`;
+}
+
+/** The layers offered in the picker, in the order OI Lab shows them: the flow Greeks first, then P&L, then the rest. */
+export const LAYER_ORDER = ['gex', 'dex', 'vanna', 'charm', 'vex', 'tex', 'oi'];
+export const LAYERS = LAYER_ORDER.map(k => GREEKS.find(g => g.key === k)).filter(Boolean);
+export const DEFAULT_LAYERS = ['gex', 'dex'];
+/** Keep only layers that exist, never an empty set (an empty chart would just read as broken). */
+export const cleanLayers = keys => {
+  const k = (Array.isArray(keys) ? keys : []).filter(x => LAYERS.some(g => g.key === x));
+  return k.length ? k : [...DEFAULT_LAYERS];
+};
+
+/** The one sentence about what a gamma reading is worth on THIS market. */
+export function gammaCaveat(isIndex) {
+  return isIndex
+    ? 'Gamma is the only layer here with a tested link to anything: on the equity indices, long gamma has been quieter than a vol-matched baseline. That is a RANGE statement and carries no direction.'
+    : 'On this market nothing is claimed from the gamma sign: the range effect was tested on FX and did not carry. Every layer below is a description of the book.';
+}
+
+/** The layer picker, in the terminal's pill style. */
+export function pickerHtml(active = DEFAULT_LAYERS) {
+  const on = new Set(cleanLayers(active));
+  return `<div class="tt-pills od-pick" role="group" aria-label="Greek layers">${LAYERS.map(g =>
+    `<button type="button" data-glayer="${g.key}" aria-pressed="${on.has(g.key)}" title="${esc(g.text)}">${esc(g.label)}</button>`).join('')}</div>`;
+}
+
+/**
+ * ── OI Lab 05d: the chosen Greek layers by strike, one column each, bars left/right of a zero line.
+ * legsBook is js/oi.js oiBookLegs(entry): { legs, spot, mult, flat }.
+ */
+export function greekLayersHtml(legsBook, D, { keys = DEFAULT_LAYERS, maxDte = Infinity, width = 760, isIndex = false } = {}) {
+  if (!legsBook?.legs?.length || !D?.spot) return empty('No per-expiry book stored for this market, so the Greek layers cannot be built.');
+  const act = cleanLayers(keys).map(k => LAYERS.find(g => g.key === k));
+  const lo = D.spot - 2.2 * D.rm, hi = D.spot + 2.2 * D.rm;
+  if (!(hi > lo)) return empty('No usable price range in this book.');
+  let G = null;
+  try { G = greekLayers(legsBook.legs, legsBook.spot ?? D.spot, { mult: legsBook.mult ?? 1, maxDte, lo, hi, flatSigma: legsBook.flat ?? 0.2 }); } catch { /* reported below */ }
+  if (!G?.rows?.length) return empty('No strikes near price in this book.');
+
+  const NB = 30, bw = (hi - lo) / NB;
+  const bands = Array.from({ length: NB }, () => ({}));
+  for (const r of G.rows) {
+    const i = Math.min(NB - 1, Math.max(0, Math.floor((r.strike - lo) / bw)));
+    for (const g of act) bands[i][g.key] = (bands[i][g.key] || 0) + (r[g.key] || 0);
+  }
+  const W = Math.max(560, width), L = 92, R = 14, T = 34, rowH = 15, H = T + NB * rowH + 12;
+  const cw = (W - L - R) / act.length;
+  const mx = Object.fromEntries(act.map(g => [g.key, Math.max(...bands.map(b => Math.abs(b[g.key] || 0))) || 1]));
+
+  let h = act.map((g, j) => `<text x="${(L + j * cw + cw / 2).toFixed(0)}" y="${T - 18}" text-anchor="middle" fill="var(--tx2)" font-size="11" font-weight="600">${esc(g.label)}</text>`
+    + `<line x1="${(L + j * cw + cw / 2).toFixed(1)}" x2="${(L + j * cw + cw / 2).toFixed(1)}" y1="${T - 8}" y2="${H - 10}" stroke="var(--line2)"/>`).join('');
+  for (let r = 0; r < NB; r++) {
+    const b = NB - 1 - r, y = T + r * rowH, mid = lo + (b + 0.5) * bw;
+    const hasSpot = D.spot >= lo + b * bw && D.spot < lo + (b + 1) * bw;
+    const any = act.some(g => bands[b][g.key]);
+    if (hasSpot) h += `<rect x="0" y="${y}" width="${W}" height="${rowH}" fill="rgba(var(--goldrgb),.08)"/>`;
+    if (any || hasSpot) h += `<text x="${L - 8}" y="${y + rowH * 0.72}" text-anchor="end" fill="${hasSpot ? 'var(--gold)' : 'var(--tx3)'}" font-size="10.5">${px(mid, D.spot)}</text>`;
+    act.forEach((g, j) => {
+      const v = bands[b][g.key] || 0; if (!v) return;
+      const cx = L + j * cw + cw / 2, half = cw / 2 * 0.86, w = Math.min(1, Math.abs(v) / mx[g.key]) * half;
+      h += `<rect x="${(v >= 0 ? cx : cx - w).toFixed(1)}" y="${y + 3}" width="${w.toFixed(1)}" height="${rowH - 6}" rx="2" fill="${v >= 0 ? 'var(--up)' : 'var(--dn)'}" opacity=".82">`
+        + `<title>${esc(`${px(mid, D.spot)} · ${g.label} ${v >= 0 ? 'positive' : 'negative'} (${compact(v)})`)}</title></rect>`;
+    });
+  }
+  const legend = act.map(g => `<p class="od-l"><b>${esc(g.label)}</b> — ${esc(g.text)}</p>`).join('');
+  return `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Greek layers by strike">${h}</svg>`
+    + `<div class="od-legend">${legend}</div>`
+    + `<p class="ob-note muted">${esc(gammaCaveat(isIndex))}</p>`;
+}
+
+/**
+ * ── OI Lab 05h: the hedge-flow schedule. flow(P) is what dealers must trade on the way to P;
+ * positive means they BUY into it, negative means they SELL into it.
+ */
+export function hedgeFlowHtml(legsBook, D, { maxDte = Infinity, width = 760, isIndex = false } = {}) {
+  if (!legsBook?.legs?.length || !D?.spot) return empty('No per-expiry book stored for this market, so the hedge flow cannot be built.');
+  const lo = D.spot - 2 * D.rm, hi = D.spot + 2 * D.rm;
+  if (!(hi > lo)) return empty('No usable price range in this book.');
+  let F = null;
+  try { F = hedgeFlow(legsBook.legs, legsBook.spot ?? D.spot, { mult: legsBook.mult ?? 1, maxDte, lo, hi, n: 111, flatSigma: legsBook.flat ?? 0.2 }); } catch { /* reported below */ }
+  if (!F?.points?.length) return empty('The hedge-flow schedule could not be built from this book.');
+
+  const W = Math.max(560, width), L = 64, R = 108, T = 16, B = 30, H = 300;
+  const fl = F.points.map(p => p.flow), mx = Math.max(...fl.map(Math.abs)) || 1;
+  const x = p => L + (p - lo) / (hi - lo) * (W - L - R);
+  const y = v => T + (1 - (v / mx + 1) / 2) * (H - T - B);
+  const path = F.points.map((p, i) => `${i ? 'L' : 'M'}${x(p.price).toFixed(1)},${y(p.flow).toFixed(1)}`).join('');
+  // shade the half dealers must BUY into and the half they must SELL into
+  const zero = y(0);
+  let h = `<rect x="${L}" y="${T}" width="${W - L - R}" height="${zero - T}" fill="var(--up)" opacity=".05"/>`
+    + `<rect x="${L}" y="${zero}" width="${W - L - R}" height="${H - B - zero}" fill="var(--dn)" opacity=".05"/>`
+    + `<line x1="${L}" x2="${W - R}" y1="${zero}" y2="${zero}" stroke="var(--line2)"/>`
+    + `<path d="${path}" fill="none" stroke="var(--pur2)" stroke-width="2"/>`
+    + `<line x1="${x(D.spot).toFixed(1)}" x2="${x(D.spot).toFixed(1)}" y1="${T}" y2="${H - B}" stroke="var(--gold)" stroke-dasharray="4 4"/>`
+    + `<text x="${x(D.spot).toFixed(1)}" y="${H - B + 14}" text-anchor="middle" fill="var(--gold)" font-size="10.5">spot ${px(D.spot, D.spot)}</text>`
+    + `<text x="${W - R + 8}" y="${T + 12}" fill="var(--up)" font-size="10.5">dealers BUY</text>`
+    + `<text x="${W - R + 8}" y="${H - B - 4}" fill="var(--dn)" font-size="10.5">dealers SELL</text>`;
+  for (const t of (F.turns ?? []).slice(0, 4)) {
+    if (!fin(t) || t < lo || t > hi) continue;
+    h += `<line x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${T}" y2="${H - B}" stroke="var(--pur)" stroke-dasharray="2 5" opacity=".8"/>`
+      + `<text x="${x(t).toFixed(1)}" y="${T + 11}" text-anchor="middle" fill="var(--pur2)" font-size="10">${px(t, D.spot)}</text>`;
+  }
+  for (const p of [lo, D.spot, hi]) h += `<text x="${x(p).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--tx3)" font-size="10">${px(p, D.spot)}</text>`;
+
+  const up = F.at(Math.min(hi, D.spot + D.rm)), dn = F.at(Math.max(lo, D.spot - D.rm));
+  const tiles = `<div class="od-tiles">`
+    + `<div class="od-tile"><div class="s">IF PRICE RISES 1 REF MOVE</div><div class="v" style="color:${up.flow >= 0 ? 'var(--up)' : 'var(--dn)'}">${up.flow >= 0 ? 'BUY' : 'SELL'} ${compact(Math.abs(up.flow))}</div></div>`
+    + `<div class="od-tile"><div class="s">IF PRICE FALLS 1 REF MOVE</div><div class="v" style="color:${dn.flow >= 0 ? 'var(--up)' : 'var(--dn)'}">${dn.flow >= 0 ? 'BUY' : 'SELL'} ${compact(Math.abs(dn.flow))}</div></div>`
+    + `<div class="od-tile"><div class="s">AT SPOT, THE FLOW</div><div class="v">${F.spotSlope >= 0 ? 'feeds the move' : 'leans against it'}</div></div>`
+    + `<div class="od-tile"><div class="s">TURNS AT</div><div class="v">${(F.turns ?? []).length ? esc((F.turns).slice(0, 2).map(t => px(t, D.spot)).join(' · ')) : 'none in range'}</div></div>`
+    + `</div>`;
+  return tiles
+    + `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="What dealers must trade on the way to each price">${h}</svg>`
+    + `<p class="ob-note muted">Notional dealers are modelled as having to trade on the way to each price, from the book re-priced there. Purple dashes mark where the flow turns from leaning against moves to feeding them. ${esc(gammaCaveat(isIndex))} <b>The size of this schedule was tested as a predictor of next-day range and came back null</b> (4,501 FX days, no cell passing), so it is context and nothing here is a range expectation.</p>`;
+}

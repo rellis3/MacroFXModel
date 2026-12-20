@@ -41,9 +41,10 @@ import * as OG from './optionsGroups.js';
 import * as ORD from './optionsRead.js';
 import * as OSE from './optionsSections.js';
 import * as OBK from './optionsBook.js';
+import * as ODL from './optionsDealers.js';
 import { gammaLiveHtml, mountGammaLive } from './gammaLivePanel.js';
 import { deriveBook, gammaField } from '../gammaLiveChart.js';
-import { oiRippleBook } from '../oi.js';
+import { oiRippleBook, oiBookLegs as oiLegsOf } from '../oi.js';
 import { terrainHtml, mountTerrain, terrainKeys, terrainStore, bookLegs } from './terrainPanel.js';
 import { smilePanelHtml, mountSmile, SMILE_SYMS } from '../smileChart.js';
 import { mountPathChart } from './pathChart.js';
@@ -882,15 +883,17 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
 <div class="sfc" data-surface="panel.opt.zones">${sec('Zones near price', 'the biggest gamma zones above and below spot (OI Lab 03)')}<div class="card" id="opt-zones">${loading('the zones')}</div></div>
 <div class="sfc" data-surface="panel.opt.ripple">${sec('What each level is made of', 'each band\'s gamma split by how soon it expires (OI Lab 05b)')}<div class="card" id="opt-ripple">${loading('the ripple')}</div></div>
 <div class="sfc" data-surface="panel.opt.dealers">${sec('Dealer hedging', 'which way the dealers who sold the options must trade as price moves, every market')}<div id="opt-dl">${loading('dealer hedging')}</div></div>
+<div class="sfc" data-surface="panel.opt.hedgeflow">${sec('Dealer hedge flow', 'what dealers must trade on the way to each price (OI Lab 05h)')}<div class="card" id="opt-hedgeflow">${loading('the hedge flow')}</div></div>
 <div class="sfc" data-surface="panel.opt.gammaprice">${sec('Gamma by price level', 'net dealer gamma at each price, whole book against the part expiring within three days (OI Lab 05)')}<div class="card" id="opt-gammaprice">${loading('gamma by price')}</div></div>
+<div class="sfc" data-surface="panel.opt.greeks">${sec('Greek layers', 'each Greek by strike, switchable (OI Lab 05d)')}<div class="card" id="opt-greeks">${loading('the Greek layers')}</div></div>
 <div class="sfc" data-surface="panel.opt.putcall">${sec('Calls against puts', 'the put/call open-interest ratio for every market, read against its own history')}<div id="opt-pos">${loading('open interest')}</div></div>
 <div class="sfc" data-surface="panel.opt.terrain">${sec('The terrain', 'open interest, the IV smile or gamma by expiry, and the labelled levels on one price axis')}${terrainHtml()}</div>
 <div class="sfc" data-surface="panel.opt.smile">${sec('The IV smile', 'implied vol against strike, one curve per expiry, with the IV and realised-vol reference lines')}<div id="opt-smile-none" class="card muted" hidden></div><div id="opt-smile">${smilePanelHtml()}</div></div>
 <div class="sfc" data-surface="panel.opt.skew"><div id="opt-skew"></div></div>
 <div class="sfc" data-surface="panel.opt.vix">${sec('Fear gauge', 'the VIX and its term structure')}<div id="opt-vix">${loading('the VIX')}</div></div>
-<div class="sfc" data-surface="panel.opt.heat">${sec('Strike against expiry', 'every strike in every expiry, by share of the book\'s gamma (OI Lab A)')}<div class="card" id="opt-heat">${loading('the strike map')}</div></div>`;
+<div class="sfc" data-surface="panel.opt.heat">${sec('Strike against expiry', 'every strike in every expiry, by share of the book\'s gamma (OI Lab A)')}<div class="card" id="opt-heat">${loading('the strike map')}</div></div>
 <div class="sfc" data-surface="panel.opt.path">${sec('The path', 'open interest by expiry and strike, ahead of the price')}<div class="card" id="opt-path">${loading('the path')}</div></div>
-<div class="sfc" data-surface="panel.opt.expiry">${sec('When the gamma expires', 'how much of the book\'s gamma leaves at each expiry (OI Lab 04)')}<div class="card" id="opt-expiry">${loading('the expiry split')}</div></div>
+<div class="sfc" data-surface="panel.opt.expiry">${sec('When the gamma expires', 'how much of the book\'s gamma leaves at each expiry (OI Lab 04)')}<div class="card" id="opt-expiry">${loading('the expiry split')}</div></div>`;
   }
   const goPair = box => box?.querySelectorAll('[data-pair]').forEach(b => (b.onclick = () => openPair(b.dataset.pair)));
   // the read reads the CORE open-interest dataset (layer 1, js/core/oi.js): the same numbers the rest of the tab shows,
@@ -911,6 +914,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   const nameOf = id => OPV.NAME[id] ?? id;
   // two sub-sections (js/terminal/optionsGroups.js, 2026-11-29 declutter): the tab opens on FX & commodity options; the equity-index boards are one click away
   if (!T.optGroup) { try { T.optGroup = OG.pickGroup(localStorage.getItem(OG.LS_KEY)); } catch { T.optGroup = OG.DEFAULT_GROUP; } }
+  if (!T.optLayers) { try { T.optLayers = ODL.cleanLayers(JSON.parse(localStorage.getItem('deskOptLayers'))); } catch { T.optLayers = ODL.cleanLayers(null); } }
   if (!T.optSection) { try { T.optSection = OSE.pickSection(localStorage.getItem(OSE.LS_KEY)); } catch { T.optSection = OSE.DEFAULT_SECTION; } }
   if (!T.optMkt) { try { T.optMkt = localStorage.getItem('deskOptMarket'); } catch { /* private window */ } }
   let markets = OG.marketsFor(T.optGroup, allMarkets);
@@ -945,6 +949,21 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     put('opt-gammaprice', D?.L ? OBK.gammaPriceHtml(D, { width: w() }) : none('gamma by price'));
     put('opt-ripple', D?.L ? OBK.rippleHtml(D, ripple, { width: w() }) : none('the ripple'));
     put('opt-heat', D?.L ? OBK.heatHtml(D, { width: w() }) : none('the strike map'));
+    // the Greek layers and the hedge-flow schedule run on the per-expiry legs (js/oi.js oiBookLegs), not on the ladder
+    let legs = null;
+    try { if (D?.e) legs = oiLegsOf(D.e); } catch { /* no per-expiry book: both panels say so */ }
+    const isIdx = OG.isIndex(id);
+    T.optLayers = ODL.cleanLayers(T.optLayers);
+    put('opt-greeks', ODL.pickerHtml(T.optLayers) + ODL.greekLayersHtml(legs, D, { keys: T.optLayers, width: w(), isIndex: isIdx }));
+    put('opt-hedgeflow', ODL.hedgeFlowHtml(legs, D, { width: w(), isIndex: isIdx }));
+    const gp = el('opt-greeks');
+    gp?.querySelectorAll('[data-glayer]').forEach(b => (b.onclick = () => {
+      const k = b.dataset.glayer, on = new Set(ODL.cleanLayers(T.optLayers));
+      if (on.has(k)) on.delete(k); else on.add(k);
+      T.optLayers = ODL.cleanLayers([...on]);
+      try { localStorage.setItem('deskOptLayers', JSON.stringify(T.optLayers)); } catch { /* private window */ }
+      drawBookPanels(id);
+    }));
   };
 
   const drawMarket = () => {
