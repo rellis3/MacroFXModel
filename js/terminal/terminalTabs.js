@@ -44,6 +44,7 @@ import * as OBK from './optionsBook.js';
 import * as ODL from './optionsDealers.js';
 import * as OLV from './optionsLevels.js';
 import * as OEX from './optionsExport.js';
+import * as OAH from './optionsAhead.js';
 import { gammaLiveHtml, mountGammaLive } from './gammaLivePanel.js';
 import { deriveBook, gammaField } from '../gammaLiveChart.js';
 import { oiRippleBook, oiBookLegs as oiLegsOf } from '../oi.js';
@@ -896,6 +897,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
 <div class="sfc" data-surface="panel.opt.vix">${sec('Fear gauge', 'the VIX and its term structure')}<div id="opt-vix">${loading('the VIX')}</div></div>
 <div class="sfc" data-surface="panel.opt.heat">${sec('Strike against expiry', 'every strike in every expiry, by share of the book\'s gamma (OI Lab A)')}<div class="card" id="opt-heat">${loading('the strike map')}</div></div>
 <div class="sfc" data-surface="panel.opt.path">${sec('The path', 'open interest by expiry and strike, ahead of the price')}<div class="card" id="opt-path">${loading('the path')}</div></div>
+<div class="sfc" data-surface="panel.opt.ahead">${sec('The day ahead', 'where the simulated paths put price next, with the levels on top (OI Lab 02)')}<div class="card" id="opt-ahead">${loading('the day ahead')}</div></div>
 <div class="sfc" data-surface="panel.opt.expiry">${sec('When the gamma expires', 'how much of the book\'s gamma leaves at each expiry (OI Lab 04)')}<div class="card" id="opt-expiry">${loading('the expiry split')}</div></div>
 <div class="sfc" data-surface="panel.opt.export">${sec('Exports', 'the TradingView pastes (OI Lab\'s header buttons, as one panel)')}<div class="card" id="opt-export"></div></div>`;
   }
@@ -1008,6 +1010,32 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     }));
   };
 
+  // ── the day ahead (OI Lab 02): the path simulation, one run per market and horizon, kept for two minutes ─────────
+  const drawAhead = async id => {
+    const box = el('opt-ahead'); if (!box) return;
+    const sym = Object.keys(store ?? {}).find(k => OPV.idOf(k) === id) ?? null;
+    if (!sym) { box.innerHTML = `<div class="card muted">No option book for ${h(nameOf(id))}, so there is no day-ahead map.</div>`; return; }
+    T.ahH = OAH.pickHorizon(T.ahH ?? OAH.DEFAULT_H);
+    T.ah ??= { at: {}, data: {} };
+    const key = `${sym}|${T.ahH}`;
+    const pills = () => {
+      box.querySelectorAll('[data-ahead]').forEach(b => (b.onclick = () => { T.ahH = OAH.pickHorizon(b.dataset.ahead); drawAhead(id); }));
+    };
+    let R = T.ah.data[key] && Date.now() - (T.ah.at[key] ?? 0) < 120_000 ? T.ah.data[key] : null;
+    if (!R) {
+      box.innerHTML = OAH.horizonPillsHtml(T.ahH) + loading('the path simulation');
+      pills();
+      R = await J(`/api/oi-reachability?pair=${encodeURIComponent(sym)}&h=${T.ahH}`).catch(e => ({ ok: false, error: e?.message }));
+      if (T.optMkt !== id) return;                       // the market changed while this ran
+      if (R?.ok) { T.ah.data[key] = R; T.ah.at[key] = Date.now(); }
+    }
+    if (T.optMkt !== id) return;
+    const spot = coreOf(id)?.spot ?? null;
+    box.innerHTML = OAH.horizonPillsHtml(T.ahH)
+      + OAH.dayAheadHtml(R, { ref: spot, width: Math.max(460, (box.clientWidth || 860) - 36), horizon: T.ahH });
+    pills();
+  };
+
   const drawMarket = () => {
     const id = T.optMkt, name = nameOf(id);
     const cv = el('opt-mkt-cov'); if (cv) cv.textContent = OPV.coverageLine(id, cov);
@@ -1031,6 +1059,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     // book the gamma chart uses, so the two can never disagree about where the levels are
     drawBookPanels(id);
     drawSrZones(id).catch(e => console.warn('sr zones', e));
+    drawAhead(id).catch(e => console.warn('day ahead', e));
     drawExports();
     // the terrain
     (T.terrain ??= {}).id = id;

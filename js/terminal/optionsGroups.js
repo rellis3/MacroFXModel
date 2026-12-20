@@ -26,7 +26,7 @@ const BOTH = [
   'panel.opt.lines', 'panel.opt.zones', 'panel.opt.ripple', 'panel.opt.srzones',
   'panel.opt.dealers', 'panel.opt.hedgeflow', 'panel.opt.gammaprice', 'panel.opt.greeks', 'panel.opt.putcall',
   'panel.opt.terrain', 'panel.opt.skew', 'panel.opt.heat',
-  'panel.opt.path', 'panel.opt.expiry',
+  'panel.opt.path', 'panel.opt.ahead', 'panel.opt.expiry',
   'panel.opt.export',
 ];
 export const PANELS = { fx: [...BOTH], index: [...BOTH, ...INDEX_ONLY] };
