@@ -42,6 +42,8 @@ import * as ORD from './optionsRead.js';
 import * as OSE from './optionsSections.js';
 import * as OBK from './optionsBook.js';
 import * as ODL from './optionsDealers.js';
+import * as OLV from './optionsLevels.js';
+import * as OEX from './optionsExport.js';
 import { gammaLiveHtml, mountGammaLive } from './gammaLivePanel.js';
 import { deriveBook, gammaField } from '../gammaLiveChart.js';
 import { oiRippleBook, oiBookLegs as oiLegsOf } from '../oi.js';
@@ -882,6 +884,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
 <div class="sfc" data-surface="panel.opt.lines">${sec('Option lines', 'walls, max pain and gamma lines around the price')}<div id="opt-lad">${loading('option lines')}</div></div>
 <div class="sfc" data-surface="panel.opt.zones">${sec('Zones near price', 'the biggest gamma zones above and below spot (OI Lab 03)')}<div class="card" id="opt-zones">${loading('the zones')}</div></div>
 <div class="sfc" data-surface="panel.opt.ripple">${sec('What each level is made of', 'each band\'s gamma split by how soon it expires (OI Lab 05b)')}<div class="card" id="opt-ripple">${loading('the ripple')}</div></div>
+<div class="sfc" data-surface="panel.opt.srzones">${sec('S/R zones', 'the desk-note ladder of support and resistance zones (OI Lab 05s)')}<div class="card" id="opt-srzones">${loading('the S/R zones')}</div></div>
 <div class="sfc" data-surface="panel.opt.dealers">${sec('Dealer hedging', 'which way the dealers who sold the options must trade as price moves, every market')}<div id="opt-dl">${loading('dealer hedging')}</div></div>
 <div class="sfc" data-surface="panel.opt.hedgeflow">${sec('Dealer hedge flow', 'what dealers must trade on the way to each price (OI Lab 05h)')}<div class="card" id="opt-hedgeflow">${loading('the hedge flow')}</div></div>
 <div class="sfc" data-surface="panel.opt.gammaprice">${sec('Gamma by price level', 'net dealer gamma at each price, whole book against the part expiring within three days (OI Lab 05)')}<div class="card" id="opt-gammaprice">${loading('gamma by price')}</div></div>
@@ -893,7 +896,8 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
 <div class="sfc" data-surface="panel.opt.vix">${sec('Fear gauge', 'the VIX and its term structure')}<div id="opt-vix">${loading('the VIX')}</div></div>
 <div class="sfc" data-surface="panel.opt.heat">${sec('Strike against expiry', 'every strike in every expiry, by share of the book\'s gamma (OI Lab A)')}<div class="card" id="opt-heat">${loading('the strike map')}</div></div>
 <div class="sfc" data-surface="panel.opt.path">${sec('The path', 'open interest by expiry and strike, ahead of the price')}<div class="card" id="opt-path">${loading('the path')}</div></div>
-<div class="sfc" data-surface="panel.opt.expiry">${sec('When the gamma expires', 'how much of the book\'s gamma leaves at each expiry (OI Lab 04)')}<div class="card" id="opt-expiry">${loading('the expiry split')}</div></div>`;
+<div class="sfc" data-surface="panel.opt.expiry">${sec('When the gamma expires', 'how much of the book\'s gamma leaves at each expiry (OI Lab 04)')}<div class="card" id="opt-expiry">${loading('the expiry split')}</div></div>
+<div class="sfc" data-surface="panel.opt.export">${sec('Exports', 'the TradingView pastes (OI Lab\'s header buttons, as one panel)')}<div class="card" id="opt-export"></div></div>`;
   }
   const goPair = box => box?.querySelectorAll('[data-pair]').forEach(b => (b.onclick = () => openPair(b.dataset.pair)));
   // the read reads the CORE open-interest dataset (layer 1, js/core/oi.js): the same numbers the rest of the tab shows,
@@ -966,6 +970,44 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     }));
   };
 
+  // ── S/R zones (OI Lab 05s): one fetch per market, kept for five minutes as the page does ──────────────────────────
+  const drawSrZones = async id => {
+    const box = el('opt-srzones'); if (!box) return;
+    const sym = Object.keys(store ?? {}).find(k => OPV.idOf(k) === id) ?? null;
+    if (!sym) { box.innerHTML = `<div class="card muted">No option book for ${h(nameOf(id))}, so there are no S/R zones.</div>`; return; }
+    T.srz ??= { at: {}, data: {} };
+    let it = T.srz.data[sym] && Date.now() - (T.srz.at[sym] ?? 0) < 300_000 ? T.srz.data[sym] : null;
+    if (!it) {
+      box.innerHTML = loading('the S/R zones');
+      const j = await J(`/api/sr-zones?pair=${encodeURIComponent(sym)}`).catch(e => ({ ok: false, error: e?.message }));
+      if (T.optMkt !== id) return;                       // the market changed while this loaded
+      if (!j?.ok || !j.items?.length) { box.innerHTML = `<div class="card muted">S/R zones unavailable for ${h(nameOf(id))}${j?.error ? `: ${h(j.error)}` : ''}.</div>`; return; }
+      it = j.items[0]; T.srz.data[sym] = it; T.srz.at[sym] = Date.now();
+    }
+    if (T.optMkt !== id) return;
+    box.innerHTML = OLV.srZonesHtml(it);
+  };
+
+  // ── the export panel (OI Lab's seven header buttons, as one panel) ───────────────────────────────────────────────
+  const drawExports = () => {
+    const box = el('opt-export'); if (!box) return;
+    T.exOpts ??= OEX.defaultOptions();
+    box.innerHTML = OEX.exportHtml({ opts: T.exOpts, busy: T.exBusy ?? null })
+      + (T.exText ? `<div class="oe-out"><div class="oe-outhead"><b>${h(T.exTitle ?? 'Paste')}</b><button type="button" class="btn" data-excopy="1">Copy</button></div><textarea readonly class="oe-ta">${h(T.exText)}</textarea></div>` : '');
+    box.querySelectorAll('[data-exopt]').forEach(b => (b.onclick = () => { T.exOpts[b.dataset.exopt] = !T.exOpts[b.dataset.exopt]; drawExports(); }));
+    box.querySelector('[data-excopy]')?.addEventListener('click', () => { navigator.clipboard?.writeText(T.exText ?? '').catch(() => {}); });
+    box.querySelectorAll('[data-export]').forEach(b => (b.onclick = async () => {
+      const e = OEX.exportById(b.dataset.export); if (!e || T.exBusy) return;
+      const sym = Object.keys(store ?? {}).find(k => OPV.idOf(k) === T.optMkt) ?? null;
+      const url = OEX.routeFor(e.id, { pair: sym, opts: T.exOpts });
+      if (!url) { T.exTitle = e.title; T.exText = `This paste needs a market with an option book; ${nameOf(T.optMkt)} has none today.`; drawExports(); return; }
+      T.exBusy = e.id; T.exTitle = e.title; T.exText = ''; drawExports();
+      try { const r = await fetch(url, { cache: 'no-store' }); T.exText = await r.text(); }
+      catch (err) { T.exText = `The export failed: ${err?.message ?? err}`; }
+      T.exBusy = null; drawExports();
+    }));
+  };
+
   const drawMarket = () => {
     const id = T.optMkt, name = nameOf(id);
     const cv = el('opt-mkt-cov'); if (cv) cv.textContent = OPV.coverageLine(id, cov);
@@ -988,6 +1030,8 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     // the OI Lab book panels (zones, expiry, gamma by price, ripple, strike map): all pure functions of the SAME derived
     // book the gamma chart uses, so the two can never disagree about where the levels are
     drawBookPanels(id);
+    drawSrZones(id).catch(e => console.warn('sr zones', e));
+    drawExports();
     // the terrain
     (T.terrain ??= {}).id = id;
     mountTerrain(root, J, T.terrain, { idOf: OPV.idOf, nameOf }).catch(e => console.warn('terrain', e));

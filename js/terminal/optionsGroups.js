@@ -23,10 +23,11 @@ export const groupOf = id => (isIndex(id) ? 'index' : 'fx');
 const INDEX_ONLY = ['panel.opt.smile', 'panel.opt.vix'];
 const BOTH = [
   'panel.opt.gammalive', 'panel.opt.read',
-  'panel.opt.lines', 'panel.opt.zones', 'panel.opt.ripple',
+  'panel.opt.lines', 'panel.opt.zones', 'panel.opt.ripple', 'panel.opt.srzones',
   'panel.opt.dealers', 'panel.opt.hedgeflow', 'panel.opt.gammaprice', 'panel.opt.greeks', 'panel.opt.putcall',
   'panel.opt.terrain', 'panel.opt.skew', 'panel.opt.heat',
   'panel.opt.path', 'panel.opt.expiry',
+  'panel.opt.export',
 ];
 export const PANELS = { fx: [...BOTH], index: [...BOTH, ...INDEX_ONLY] };
 export const ALL_PANELS = [...new Set(Object.values(PANELS).flat())];

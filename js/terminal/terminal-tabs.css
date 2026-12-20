@@ -428,3 +428,28 @@ html[data-market="closed"] [data-mktboard],html[data-market="closed"] #tt-chain 
 .ob-key{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:var(--tx3)}
 .ob-key i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .ob-note{font-size:11.5px;line-height:1.5;margin:10px 0 0}
+
+/* ── S/R zones (js/terminal/optionsLevels.js) and the export panel (js/terminal/optionsExport.js). ── */
+.ol-ctx{font-size:11.5px;margin:0 0 10px;line-height:1.5}
+.ol-wrap{overflow-x:auto}
+.ol-t{min-width:720px}
+.ol-t td{white-space:nowrap}
+.ol-t td:nth-child(5),.ol-t td:nth-child(6){white-space:normal}
+.ol-s{color:var(--up);font-weight:600}
+.ol-r{color:var(--dn);font-weight:600}
+.ol-cand{color:var(--gold);font-weight:600}
+.ol-t tr.ol-spot td{background:rgba(var(--goldrgb),.07);color:var(--gold);text-align:center;border-top:1px dashed var(--line2)}
+.oe-top{margin:0 0 12px}
+.oe-opts{margin:0 0 12px}
+.oe-list{display:flex;flex-direction:column;gap:2px}
+.oe-row{display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.oe-row:first-child{border-top:0}
+.oe-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.oe-main b{font-size:13.5px}
+.oe-what{font-size:12px;color:var(--tx2);line-height:1.45}
+.oe-meta{font:11px var(--mono);color:var(--tx3)}
+.oe-meta code{color:var(--pur2)}
+.oe-btn{flex:none;min-width:116px;text-align:center}
+.oe-out{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.oe-outhead{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.oe-ta{width:100%;height:220px;background:var(--bg);color:var(--tx);border:1px solid var(--line2);border-radius:8px;padding:10px;font:12px/1.5 var(--mono);resize:vertical}
