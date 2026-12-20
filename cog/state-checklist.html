@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>State Checklist — the 13 lessons as engines — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../theory-lab/assets/theory.css">
+<style>
+/* sc-* : this page only. Colours are terminal tokens (theory.css), never literals. */
+#page{max-width:1160px}
+.sc-threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 26px}
+.sc-thread{background:var(--s2);border:1px solid var(--border);border-left:3px solid var(--purple);border-radius:var(--rl);padding:14px 16px}
+.sc-thread h4{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text)}
+.sc-thread p{font-size:12.5px;margin-bottom:8px;line-height:1.55}
+.sc-thread .sc-where{font-family:var(--mono);font-size:10.5px;color:var(--text3);letter-spacing:.03em;text-transform:uppercase}
+.sc-st-n{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--purple);letter-spacing:.08em}
+.sc-st-q{font-size:12.5px;color:var(--text2);margin:2px 0 8px;line-height:1.5}
+.sc-st-l{list-style:none;margin:0 0 8px;padding:0}
+.sc-st-l li{display:flex;gap:7px;align-items:baseline;font-size:12.5px;color:var(--text2);margin:0;padding:3px 0;line-height:1.45}
+.sc-st-l .sc-tag{font-size:8.5px;padding:1px 6px;flex:0 0 auto}
+.sc-st-l i{font-style:normal;color:var(--text3);font-family:var(--mono);font-size:10px}
+.sc-bar{position:sticky;top:0;z-index:20;background:var(--s1);border:1px solid var(--border);border-radius:var(--rl);padding:10px 14px;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sc-bar .sc-prog{flex:1 1 180px;min-width:160px}
+.sc-prog-track{height:7px;border-radius:4px;background:var(--s3);overflow:hidden;border:1px solid var(--border)}
+.sc-prog-fill{height:100%;background:var(--purple);width:0%;transition:width .2s}
+.sc-prog-label{font-family:var(--mono);font-size:10.5px;color:var(--text3);margin-top:5px;letter-spacing:.04em;text-transform:uppercase}
+.sc-f{font-family:var(--mono);font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid var(--border2);background:var(--s2);color:var(--text2);cursor:pointer}
+.sc-f[aria-pressed="true"]{border-color:var(--purple-bd);background:var(--purple-bg);color:var(--purple)}
+.sc-f.sc-plain{border-radius:var(--r)}
+.sc-part{margin:34px 0 0}
+.sc-part-h{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);border-bottom:1.5px solid var(--border);padding-bottom:7px;margin-bottom:4px}
+.sc-lesson{border:1px solid var(--border);border-radius:var(--rl);background:var(--s1);margin:14px 0;overflow:hidden}
+.sc-lesson-h{display:flex;gap:12px;align-items:baseline;padding:13px 16px;background:var(--s2);border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
+.sc-lesson-n{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--purple);flex:0 0 auto;letter-spacing:.06em}
+.sc-lesson-t{font-size:15px;font-weight:700;color:var(--text);flex:1 1 auto}
+.sc-lesson-c{font-family:var(--mono);font-size:10.5px;color:var(--text3);flex:0 0 auto}
+.sc-mp{border-top:1px solid var(--border);padding:14px 16px}
+.sc-mp:first-child{border-top:none}
+.sc-mp-h{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px}
+.sc-mp-t{font-size:14px;font-weight:650;color:var(--text);line-height:1.45}
+.sc-subs{list-style:none;margin:0 0 12px 0;padding:0}
+.sc-sub{display:flex;gap:9px;align-items:flex-start;padding:4px 0;font-size:13px;color:var(--text2);line-height:1.55}
+.sc-sub input{margin-top:4px;accent-color:var(--purple);flex:0 0 auto;cursor:pointer}
+.sc-sub label{cursor:pointer}
+.sc-sub.on label{color:var(--text3);text-decoration:line-through}
+.sc-eng{background:var(--s2);border:1px solid var(--border2);border-radius:var(--r);padding:11px 13px;font-size:12.5px}
+.sc-eng-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.sc-eng-name{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--text);letter-spacing:.02em}
+.sc-eng-row{display:grid;grid-template-columns:76px 1fr;gap:4px 10px;align-items:baseline}
+.sc-eng-k{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.sc-eng-v{color:var(--text2);line-height:1.5}
+.sc-eng-v code{font-size:.88em}
+.sc-tag{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.sc-tag.built{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.sc-tag.partial{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd)}
+.sc-tag.gap{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-bd)}
+.sc-tag.rejected{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd)}
+.sc-tag.discipline{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd)}
+.sc-warn{border-left:3px solid var(--red);background:var(--red-bg);border-radius:var(--r);padding:9px 12px;margin-top:9px;font-size:12.5px;color:var(--text2)}
+.sc-warn strong{color:var(--red)}
+.sc-hide{display:none}
+.sc-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text3);margin:0 0 22px}
+.sc-legend span{display:flex;gap:6px;align-items:center}
+table.sc-t{width:100%;border-collapse:collapse;font-size:12.5px;margin:10px 0 18px}
+table.sc-t th,table.sc-t td{border:1px solid var(--border);padding:6px 9px;text-align:left;vertical-align:top}
+table.sc-t th{background:var(--s2);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);font-weight:700}
+table.sc-t td{color:var(--text2)}
+@media (max-width:640px){.sc-eng-row{grid-template-columns:1fr}.sc-lesson-c{display:none}}
+</style>
+</head>
+<body>
+<div id="page">
+
+  <div class="tl-crumb"><a href="../index.html">MacroFX Dashboard</a> / <a href="hub.html">COG Hub</a> / State Checklist</div>
+
+  <div class="tl-hub-hero">
+    <div class="tl-kicker">Education · Curriculum to engines</div>
+    <h1>State Checklist — the 13 lessons as engines</h1>
+    <p>Every main point and sub point of the 13-lesson 2026 Quantitative &amp; Macro course, laid out as a hierarchy, with a proposed <strong>state engine</strong> against each main point: the one thing it would decide, what it reads, which states it can print, and whether this repo already has it.</p>
+    <div class="tl-callout">
+      <strong>What this page is, and is not.</strong> The hierarchy is the <em>course's</em> teaching, taken from
+      <a href="../education/QUANT_MACRO_COURSE_2026.md">education/QUANT_MACRO_COURSE_2026.md</a> (study notes on the 13-lesson 2026 rewrite, 16 to 17 December 2026).
+      The engine column is <strong>ours</strong>: a proposal for what to build, not a built thing and not a result.
+      Nothing here is evidence. Three of the course's own claims have already been tested in this repo and two came back
+      <strong>null</strong>; those are marked in red and must not be built as signals. Tick a box when the point is
+      <em>understood and covered</em>, not when it has been shown to work. "Has edge" only ever comes from the Evidence Book.
+    </div>
+  </div>
+
+  <h2 style="margin-top:4px">The state list: eleven things to know about today</h2>
+  <p>The course taken apart by <strong>state</strong> instead of by lesson. Each main point is one question about the market that
+  has an answer today; the sub points are the components that make up the answer. One engine per main point, fed by its
+  sub points. The lesson-by-lesson detail, with the course's numbers, is underneath.</p>
+  <div class="sc-threads" id="scStates"></div>
+  <div class="tl-callout"><strong>Why "alpha" is not on the list.</strong> Alpha is not a state of the market. It is what is left of a
+  strategy's result after costs and after the benchmark, so it is an <em>output</em> measured by testing, and the course never uses the word.
+  What the course does have is its ingredients, and they sit in state 1: whether there is signal at your horizon at all, and what
+  trading at that horizon costs. Four more things in the course are rules and not states, so they apply to every engine instead of
+  being one: state the window of every percentile (L12), put the sign convention in the name (Reading 1), one episode is not a test
+  (Reading 1), and write down what would falsify the read before you conclude (Reading 2).</div>
+
+  <div class="sc-bar">
+    <div class="sc-prog">
+      <div class="sc-prog-track"><div class="sc-prog-fill" id="scFill"></div></div>
+      <div class="sc-prog-label" id="scProgLabel">0 of 0 sub points ticked</div>
+    </div>
+    <button class="sc-f" id="scFilterAll" aria-pressed="true" data-st="all">All</button>
+    <button class="sc-f" aria-pressed="false" data-st="built">Built</button>
+    <button class="sc-f" aria-pressed="false" data-st="partial">Partial</button>
+    <button class="sc-f" aria-pressed="false" data-st="gap">Gap</button>
+    <button class="sc-f" aria-pressed="false" data-st="rejected">Tested, rejected</button>
+    <button class="sc-f" aria-pressed="false" data-st="discipline">Discipline</button>
+    <button class="sc-f sc-plain" id="scOpen">Expand all</button>
+    <button class="sc-f sc-plain" id="scShut">Collapse all</button>
+    <button class="sc-f sc-plain" id="scReset">Clear ticks</button>
+  </div>
+
+  <div class="sc-legend">
+    <span><span class="sc-tag built">Built</span> a core engine or dataset already prints this state</span>
+    <span><span class="sc-tag partial">Partial</span> the pieces exist, but no single state output on the core</span>
+    <span><span class="sc-tag gap">Gap</span> nothing in the repo decides this</span>
+    <span><span class="sc-tag rejected">Tested, rejected</span> banked null or underpowered here: description only</span>
+    <span><span class="sc-tag discipline">Discipline</span> a rule for how we work, not a state to compute</span>
+  </div>
+
+  <div class="tl-stat-row" id="scStats"></div>
+
+  <div id="scBody"></div>
+
+  <h2>Appendix: the two Readings, and the falsification template</h2>
+  <p>Part 5 of the course is two worked examples rather than lessons, and both are unusually honest about their own
+  limits. They are not in the checklist above because they teach no new mechanism, but they carry the two rules
+  worth imposing on every engine this page proposes.</p>
+
+  <h3>Reading 1 — the sign trap, and "one episode is not a test"</h3>
+  <ul>
+    <li><strong>The sign trap.</strong> Lesson 12 quotes the spread as US minus German. Reading 1 quotes it as German minus US. So a <em>falling</em> spread there is Lesson 12's <em>widening</em> one, and both say the euro should weaken. Any engine on a spread must carry its sign convention in the field name.</li>
+    <li><strong>Waiting versus confirmed.</strong> The spread moved and the currency had not: on the Tuesday evening nobody could know whether that was lead time or a move the currency would never follow. "Not if but when" is how it looked afterwards, which is a statement about hindsight.</li>
+    <li><strong>Lead time is regime-dependent.</strong> Hours to a couple of days normally, about 24 hours in this episode, and in high-volatility regimes the lag compresses and the relationship becomes more coincident or can temporarily invert.</li>
+    <li><strong>Its own prescription for the next stage</strong> is a proper lead-lag study: rolling lag correlation, Granger causality including a test of whether causality <em>reverses</em>, regime conditioning, and out-of-sample. In its own words: "a lag found by searching a history has been fitted to that history, and has to be tried on days it has not seen."</li>
+  </ul>
+  <div class="sc-warn"><strong>Ours, not the course's.</strong> That is exactly the design this repo ran for <code>move-leads-vix</code>, on a different pair, and it came back <strong>null</strong> with the mirror direction if anything stronger than the forward one. Any spread-to-FX lead study needs its own pre-registration and the same mirror.</div>
+
+  <h3>Reading 2 — chapter X, six named failure modes</h3>
+  <p>A research note taking the five lenses to three CME products on one day, which declares up front that its
+  percentiles are eyeball reads of one person on one day and its probability weights are its own. The part worth
+  copying is its chapter X: before the conclusion, six ways the read could be wrong, each with what to watch.</p>
+  <table class="sc-t">
+    <thead><tr><th>#</th><th>Failure mode</th><th>The claim it kills</th><th>Watch</th></tr></thead>
+    <tbody>
+      <tr><td>01</td><td><strong>Vol-selling saturation</strong>: equity vol is cheap because passive short-vol flow suppresses it, not because macro is benign</td><td>the scenarios; the asymmetry persists unresolved</td><td>realised-implied spread; dealer gamma</td></tr>
+      <tr><td>02</td><td><strong>Rates vol decay</strong>: the events pass benignly and the risk reversal and butterfly decay into expiry</td><td>right that an event was priced, wrong on direction</td><td>front-end option vol after the meeting</td></tr>
+      <tr><td>03</td><td><strong>Asymmetric resolution</strong>: rates move but do not transmit, because the move is equity-benign</td><td>the transmission story</td><td>front-end realised versus implied on the day; equity vol over the next three sessions</td></tr>
+      <tr><td>04</td><td><strong>Regime flip</strong>: gold vol, FX vol or credit spreads lift, so it becomes general risk-off</td><td>the thesis "works but for a different reason"</td><td>gold and FX vol, HY OAS, the dollar</td></tr>
+      <tr><td>05</td><td><strong>Data mining</strong>: these divergences exist all the time in small sizes, and a biased observer looking hard at one moment may be pattern-matching noise. Explicitly flags that its own readings may be sensitive to the lookback chosen</td><td>the whole read</td><td>alternative lookbacks (60d, 90d); whether the readings hold across window choices</td></tr>
+      <tr><td>06</td><td><strong>Implementation cost</strong>: the edge is real but smaller than bid-offer, hedging and theta</td><td>not a thesis failure, an execution failure</td><td>carry estimates; bid-offer at entry; theta and vega</td></tr>
+    </tbody>
+  </table>
+  <div class="tl-callout"><strong>Make this a required field.</strong> Failure mode 05 arrives independently at Lesson 12's percentile-window point, and says it about its <em>own</em> numbers. Every engine card above should carry the same: what would falsify this state, and the lookback every percentile in it is measured against. That is also what <code>research-protocol</code> already asks for in a pre-registration's kill condition.</div>
+
+  <h2>Where the course and this repo disagree</h2>
+  <p>Run from this material in December 2026. These are the repo's answers, not the course's, and they are the
+  reason three cards above are red.</p>
+  <table class="sc-t">
+    <thead><tr><th>Course claim</th><th>Our verdict</th></tr></thead>
+    <tbody>
+      <tr><td>"Credit typically leads equity at turning points" (Lessons 1, 5, 10, 11)</td><td><strong>NULL</strong> — <code>credit-leads-equities</code>, 2026-10-19, 22 years of Moody's spreads, 1 to 20 sessions, direction and vol. They move in the same window, neither first. Five live surfaces were asserting the lead and were corrected; <code>js/liveClaimGuard.test.mjs</code> now fails CI if any page drifts back.</td></tr>
+      <tr><td>"MOVE leads VIX", bond vol precedes equity vol (Lessons 10, 11)</td><td><strong>NULL</strong> — <code>move-leads-vix</code>, 2026-12-17. 0 of 12 cells pass; lag-0 Spearman +0.241. They move together. Three cells cleared a confidence interval with the wrong sign and all three collapsed once the equity index's own level-z was held.</td></tr>
+      <tr><td>Curve-shape signals (Lesson 5's four moves)</td><td>The taxonomy exists as <code>js/curveBoardCore.js</code> <code>shapeMove()</code>. The predictive readings are not adopted: <code>bull-steepener-fx</code> is banked <strong>underpowered</strong>, with "curve regime stays description only".</td></tr>
+      <tr><td>Net liquidity to risk assets (Lesson 11)</td><td>Banked <strong>underpowered</strong> (<code>net-liquidity-tailwind-spx</code> and <code>-nq</code>); <code>macro-confluence-direction</code> null. The course agrees with us here: "a condition, not a signal".</td></tr>
+      <tr><td><code>DTWEXBGS</code> mislabelled "DXY" (the course's own warning)</td><td><strong>Caught a real bug here.</strong> <code>js/signal.js</code> banded the dollar at 100/105, which are DXY levels, on a broad-index input sitting at 125. The sub-100 branch was last reachable in 2014. Fixed 2026-12-17.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tl-callout" style="margin-top:26px">
+    <strong>Reading order if you are building from this.</strong> Take the gaps in Part 1 first: the capital-flow
+    origin state and the SNR-by-horizon state are what the rest of the course hangs off, and neither exists. Then
+    the two cheap ones in Part 2 and Part 3: the policy gap (dots against market pricing) and the explicit
+    stock-bond correlation sign, which both already have their inputs on the core. Leave the four model families
+    until there is a regime state you trust, because that mapping is only as good as the regime underneath it.
+    Nothing here is registered yet: a point moves from this page into
+    <a href="../research.html">research</a> through <code>research-protocol</code>, with a pre-registration and a
+    kill condition, before any of it reaches a live surface.
+  </div>
+
+  <div class="tl-footer-nav" style="margin-top:30px">
+    <a href="hub.html">← COG Hub</a> ·
+    <a href="../theory-lab/hub.html">Theory Lab</a> ·
+    <a href="../evidence.html">Evidence Book</a>
+  </div>
+
+</div>
+
+<script>
+/* The hierarchy. One entry per lesson; `mps` are the main points; `pts` the sub points under each.
+   `eng` is OUR proposal for the state engine, never the course's. st: built | partial | gap | rejected | discipline. */
+const PARTS = [
+  { part: 'Part 1 — The Map', lessons: [
+    { n: 1, t: 'Why Macro Comes First', mps: [
+      { t: 'Signal to noise rises with holding period', st: 'partial',
+        pts: [
+          'SNR = Signal Power / Noise Power. Below 1 noise dominates; near 1 edge is uncertain; above 1 patterns are exploitable. It cannot be measured directly, but its change with holding period can be worked out, and that is enough.',
+          'An edge grows linearly with time; random movement grows with the square root of time. For an 8%/yr edge at 16% annual vol: one day 0.03% against 1.01% (ratio 0.03), one month 0.67% / 4.62% (0.14), one year 8.00% / 16.00% (0.50), four years 32% / 32% (1.00).',
+          'Two ways out, and only two: hold longer, which improves the ratio with no improvement in skill; or make very many independent bets (50 bets is about 7 times the ratio of one), which needs HFT costs, speed and scale.',
+          'Markets aggregate participants with different horizons, mandates and information. A pension fund paying pensions, a dealer clearing inventory and an algorithm working a large order all move price and none says anything about where it goes next.'
+        ],
+        eng: { name: 'snr-by-horizon', state: 'per instrument: noise-dominated / transition / signal-extractable, with the holding period at which it crosses',
+          reads: 'core market-stats base rates, the autocorrelation board (/api/autocorrelation), realised vol per horizon',
+          out: 'one band per instrument per horizon (1d, 1w, 1m, 1q), plus the horizon where the ratio first clears a stated threshold',
+          where: 'nearest existing: /api/autocorrelation, hurst-bench.html, js/core/marketStats.js. None of them prints a horizon band.',
+          note: 'The numerator is the problem: the edge has to come from a banked result, not from the course. Build it as a frame that takes an edge estimate as an input and reports the ratio, rather than one that claims an edge.' } },
+      { t: 'What a trading habit costs', st: 'partial',
+        pts: [
+          'A round trip costing 2 bps, whole account each trade: five a day is 1,250 round trips and 25.0% a year; one a day 250 and 5.0%; one a week 52 and 1.0%; one a month 12 and 0.24%.',
+          'The cost per trade is identical in every row. Frequency alone turns a small cost into a large one.',
+          'The double penalty: short horizons carry both the lowest SNR and the highest cost.'
+        ],
+        eng: { name: 'cost-drag', state: 'per strategy or book: annual cost drag, printed beside its gross result',
+          reads: 'trade count from the paper record and the swing book, spread and slippage from the fill-realism work',
+          out: 'round trips a year, cost a round trip, annual drag, and the gross result it has to clear',
+          where: 'studies exist (fill-realism.html, overnight-hold-real-costs.html) but no engine attaches a drag number to a live book.',
+          note: 'Cheap to build and it changes how every other result reads. This is the clearest single thing on the page.' } },
+      { t: 'The capital flow hierarchy', st: 'partial',
+        pts: [
+          'Central Banks → Sovereign Bonds → FX → Equity Indices → Credit. The ordering is not by size (2025: world bonds about $160.7tn, listed shares about $157.8tn; FX turnover $9.6tn a day, April 2025).',
+          'It is ordered because each level\u2019s price is an input to the next: policy rate → bond yield (expected average policy plus term premium) → exchange rate (yield gap) → share price (discount rate) → corporate bond (govt yield plus spread). Run it backwards and it fails.',
+          'Typical lag and signal quality by level: central banks, the source, highest; government bonds hours to days, high; G10 FX days to weeks, medium-high; equity indices weeks to months, medium; corporate credit months to quarters, lower.',
+          'Signal quality and average lag in months: central banks 9.5 / 0; sovereign bonds 8.2 / 0.5; G10 FX 7.0 / 1.5; equity indices 5.5 / 4; corporate credit 4.2 / 8; single stocks 2.8 / 12.',
+          'A single stock is not a sixth level. It is level 4 plus one company\u2019s news.'
+        ],
+        eng: { name: 'flow-chain-state', state: 'is the chain aligned or broken today, and at which link',
+          reads: 'js/flowChain.js levels and series (fed funds, ECB DFR, BoE Bank Rate, 2Y and 10Y legs, G10 FX, indices, HY and IG)',
+          out: 'per link: aligned / diverging / inverted, at a chosen lag',
+          where: 'js/flowChain.js and flow-chain.html already describe co-movement at a chosen lag, deliberately as description, not a test.',
+          note: 'Keep it descriptive. The lag ordering in the figures is a lead-lag claim and the two links we tested from it (credit to equity, bond vol to equity vol) are banked null.' } },
+      { t: 'Where the map bends', st: 'gap',
+        pts: [
+          'A shock can enter from below: March 2020 and March 2023 both did.',
+          'Credit can be an early warning of a slowdown even though it is last to feel policy.',
+          'Markets move the central bank, through financial conditions, so the arrow runs both ways.',
+          'The course\u2019s own framing: "The first question on any day is not what did the Fed do, but where did this start?"'
+        ],
+        eng: { name: 'shock-origin', state: 'which level of the chain today\u2019s move entered at',
+          reads: 'the same series as flow-chain-state, at intraday resolution, plus the catalysts layer',
+          out: 'origin level 1 to 5, or "no single origin", with the size of the first move at that level',
+          where: 'nothing in the repo answers this. Closest in spirit is the catalysts layer (/api/core/e/catalysts), which names the story, not the level.',
+          note: 'This is the one the course says to ask first and the one we most clearly cannot answer. It is also testable: an origin label is checkable after the fact.' } },
+      { t: 'Markets move on surprise, not level', st: 'built',
+        pts: [
+          'The consensus is already in the price. Only the gap between consensus and print is news.',
+          'The same surprise means opposite things in different regimes.',
+          'The cascade, one CPI morning (the course\u2019s made-up numbers, New York time): 8:30:00 prints 0.5% against 0.3% consensus → within a second the priced chance of a cut falls from about 80% to about 35% → 8:31 the 2Y is +12 bps and the 10Y +7 → 8:32 the dollar is +0.6% against the yen and +0.4% against the euro → 8:35 index futures −1.1% → 9:30 growth −2% and banks flat → close HY spreads +6 bps → over the following weeks analysts cut forecasts for indebted companies.'
+        ],
+        eng: { name: 'surprise-z (exists)', state: 'how surprising each print was, in standard deviations of its own history',
+          reads: 'calendar with actuals and consensus; prediction-market odds before the print',
+          out: 'a z per release, plus the first-30-minute direction after above and below prints with n',
+          where: 'built: js/core/surpriseZ.js (core dataset surprise-z), /api/release-scenarios, /api/event-odds.',
+          note: 'Covered. What is missing is the regime conditioning the course flags, which is lesson 9\u2019s state, not this one.' } },
+      { t: 'Calendar tiers', st: 'built',
+        pts: [
+          'Tier 1, can move every level in minutes: central bank decisions, the US jobs report, US CPI.',
+          'Tier 2, matters when the regime makes it matter: PCE, GDP, retail sales, PMIs, JOLTS, claims, Treasury auctions.',
+          'Tier 3, background: housing, regional surveys, confidence, trade.'
+        ],
+        eng: { name: 'event-calendar (exists)', state: 'what is scheduled, at what tier, before a given horizon',
+          reads: 'the calendar feed and the release book',
+          out: 'tiered events per day and per week',
+          where: 'built: js/core/eventCalendar.js, js/core/releaseBook.js, /api/calendar-feed.',
+          note: 'Worth checking our tiering against the course\u2019s three tiers once, as a one-off reconciliation.' } }
+    ] }
+  ] },
+  { part: 'Part 2 — The Machinery', lessons: [
+    { n: 2, t: 'The Federal Reserve', mps: [
+      { t: 'The corridor: how the policy rate is actually held in its range', st: 'partial',
+        pts: [
+          'Interest on reserve balances and the overnight reverse repo facility act as the floor and ceiling that hold the effective rate inside the target range.',
+          'This is the chapter the older cut of the course did not have at all.'
+        ],
+        eng: { name: 'corridor-state', state: 'where the effective rate sits inside its range, and whether the floor is being tested',
+          reads: 'effective rate, IORB, ON RRP take-up, reserve balances',
+          out: 'inside / at the floor / at the ceiling, with the take-up trend',
+          where: 'the inputs are already pulled for net liquidity (js/netLiquidity.js, js/core/tga.js, /api/liquidity-board). No corridor state is printed.',
+          note: 'A small engine over data we already hold.' } },
+      { t: 'Fed funds futures, worked by hand', st: 'built',
+        pts: [
+          'Implied rate = 100 minus price. Each contract settles on the month\u2019s average effective rate, so a mid-month decision has to be weighted.',
+          'Worked example: 30-day month, decision effective the 19th, contract at 96.08, effective rate 3.88% today. Implied average 100 − 96.08 = 3.92%. First 18 days at 3.88% = 69.84. Whole month must total 30 × 3.92 = 117.60. So the last 12 days average (117.60 − 69.84) ÷ 12 = 3.98%. Implied change at the meeting = +0.10 points. Chance of a quarter point = 0.10 ÷ 0.25 = 40%.',
+          'Two cautions the course gives: it assumes the only outcomes are no change and one quarter point; and a meeting late in the month leaves few days at the new rate, so the next month\u2019s contract reads cleaner.'
+        ],
+        eng: { name: 'cb-pricing (exists)', state: 'the priced path per central bank, per meeting',
+          reads: 'futures and OIS per bank',
+          out: 'implied rate and probability per meeting',
+          where: 'built: js/core/cbPricing.js (core dataset cb-pricing), /api/fed-path, /api/cb-expectations.',
+          note: 'Covered. The course\u2019s two cautions are worth carrying as caveats on the meeting-probability field.' } },
+      { t: 'The dot plot, and what it is not', st: 'partial',
+        pts: [
+          'Each dot is one participant\u2019s view of the right policy rate at each year-end, plus the longer-run estimate. Dots are conditional projections, not forecasts.',
+          'The figure\u2019s default: year 1 median 3.875%, year 2 3.375%, year 3 3.125%, longer run 3%.',
+          'Its dirty secret, in the course\u2019s words: a poor track record. The March 2021 median showed near zero through 2023; by end-2022 rates were above 4%.',
+          '"Dots tell you where the Fed thinks it is going, not where it will go."'
+        ],
+        eng: { name: 'policy-gap', state: 'dots against market pricing',
+          reads: 'the dot medians and cb-pricing\u2019s implied path',
+          out: 'dots above market (more hawkish than priced), below (more dovish), equal (focus shifts to tone), or dispersion widening (committee uncertain)',
+          where: 'both inputs are on the core already (/api/fed-path, cb-pricing). The gap itself is not a field anywhere.',
+          note: 'The course attaches a cross-asset reading to each state (yields, stocks, dollar). Store the state; do not store the reading until it is tested here.' } },
+      { t: 'Reading Fedspeak and trading around Fed events', st: 'built',
+        pts: [
+          'The communication cycle: statement, projections, press conference, the blackout, and the speeches between meetings.',
+          'Hawk and dove positioning across the voters, and the reaction function.'
+        ],
+        eng: { name: 'cb-language (exists)', state: 'the tone of the latest communication per bank',
+          reads: 'central-bank documents and speeches',
+          out: 'a hawkish-to-dovish read per bank, with the changed phrases',
+          where: 'built: js/core/cbLanguage.js, js/core/cbDocs.js, fomc-sentiment.html and the per-bank sentiment pages.',
+          note: '' } }
+    ] },
+    { n: 3, t: 'Liquidity And The Other Central Banks', mps: [
+      { t: 'The mechanics of QE and QT', st: 'built',
+        pts: [
+          'The balance sheet grew from about $900bn pre-2008 to nearly $9tn at the 2022 peak.',
+          'When the central bank buys assets it pays with newly created reserves, which enter the banking system. QT runs the same steps in reverse.'
+        ],
+        eng: { name: 'liquidity-board (exists)', state: 'the level and direction of the balance sheet and its parts',
+          reads: 'balance sheet, reserves, RRP, TGA',
+          out: 'levels and week-on-week change per component',
+          where: 'built: /api/liquidity-board, js/netLiquidity.js, js/core/tga.js, js/globalLiquidityEngine.js.',
+          note: '' } },
+      { t: 'One balance sheet, five moves: the total and the reserves are different things', st: 'rejected',
+        pts: [
+          'Start: assets 8.0 ($tn, illustration) as Treasuries 5.2, MBS 2.4, loans and other 0.4; liabilities 8.0 as currency 2.0, reserves 3.0, RRP 1.8, TGA 0.6, other 0.6; net liquidity 5.6.',
+          'The Fed buys: Treasuries +0.5 and reserves +0.5 → balance sheet 8.5, reserves 3.5, net liquidity 6.1.',
+          'Bonds run off: Treasuries −0.5 and reserves −0.5 → balance sheet 7.5, reserves 2.5, net liquidity 5.1.',
+          'Run off and money funds pay: Treasuries −0.5 and RRP −0.5 → balance sheet 7.5, reserves unchanged at 3.0, net liquidity unchanged at 5.6.',
+          'Treasury builds cash: reserves −0.4 and TGA +0.4 → balance sheet unchanged, reserves 2.6, net liquidity 5.2.',
+          'Funds leave the facility: reserves +0.4 and RRP −0.4 → balance sheet unchanged, reserves 3.4, net liquidity 6.0.',
+          'Two of the five change the total and leave reserves alone, or the reverse. Composition: Treasuries about 60 to 70%, MBS 25 to 30%, loans and other 5%; currency about 25%, reserves 35 to 40%, RRP 20 to 25%, TGA 5 to 10%.'
+        ],
+        eng: { name: 'net-liquidity (exists, and bounded)', state: 'net liquidity as a condition, not a signal',
+          reads: 'balance sheet minus TGA minus RRP',
+          out: 'a level and a direction, with its publication lag',
+          where: 'built: js/netLiquidity.js, js/stateLiquidity.js, /api/liquidity-board.',
+          note: 'We are ahead of the course here: our version also carries the millions-against-billions units trap and the five-day publication lag, neither of which the course mentions.' },
+        warn: 'Tested here and bounded. <code>net-liquidity-tailwind-spx</code> and <code>-nq</code> are banked <strong>underpowered</strong>; <code>macro-confluence-direction</code> is <strong>null</strong>. The course says the same thing in its own words: "The relationship is not mechanical. It is a condition, not a signal." Build the state, never a direction off it.' },
+      { t: 'Policy divergence is the FX driver', st: 'built',
+        pts: [
+          'What moves a currency is the gap between two central banks, and how that gap compares with what was expected.',
+          'Not the level of either rate.'
+        ],
+        eng: { name: 'yield-2y / cb-expectations (exists)', state: 'the 2-year gap per pair, and its change against what was priced',
+          reads: 'per-country 2Y yields and the priced path per bank',
+          out: 'gap level, gap change, and the surprise component',
+          where: 'built: js/core/yield2y.js (core dataset yield-2y), /api/cb-expectations, /api/policy-rates, g10-2y-gap-momentum.html.',
+          note: 'This is the single best-covered claim in the course, and the one with the most support in our own factor work.' } }
+    ] },
+    { n: 4, t: 'Bonds: Price, Yield And Duration', mps: [
+      { t: 'A bond is its payments', st: 'discipline',
+        pts: [
+          '$50 a year for three years plus $1,000 back. At a 4% market yield: 48.08 + 46.23 + 933.45 = $1,027.75, a premium. At 5%: 47.62 + 45.35 + 907.03 = $1,000.00, at par. At 6%: 47.17 + 44.50 + 881.60 = $973.27, a discount.',
+          'A quote of 97.33. "Nobody decided that. It is the only price at which this bond earns its buyer the same 6% as a new one."',
+          'Treasury quote convention: 99-16+ means 99 whole points plus 16/32 (0.50) plus 1/64 (0.015625) per 100 of face.'
+        ],
+        eng: { name: '—', state: 'no state: this is the arithmetic every later lesson spends',
+          reads: '', out: '', where: 'nothing to build. It is the prerequisite for the duration and curve engines below.', note: '' } },
+      { t: 'Duration as a balance point', st: 'gap',
+        pts: [
+          'Ten-year bond at a 4% yield, semiannual. Zero coupon: Macaulay 10.00 years, modified 9.80, price 67.30. 4% coupon: 8.34, 8.18, 100.00. 8% coupon: 7.50, 7.35, 132.70.',
+          'Only a zero-coupon bond has duration equal to maturity.',
+          'Three forms: Macaulay, the average wait in years; modified, the rule-of-thumb percentage move per point of yield, which is what people mean by "duration"; and DV01 or dollar duration, money per basis point = modified × position × 0.0001.',
+          'Price change is about −Duration × Yield change. At +0.50 points: the 2Y (duration 2) −1.0%, the 10Y (8) −4.0%, the 30Y (18) −9.0%.',
+          'Convexity is where the straight line stops being true: the price curve sits above the duration line, so prices rise more than they fall for equal yield moves, usually.',
+          '2022\u2019s bond crash is the worked case: about a 2.5% yield rise times about 8 duration is about a 20% loss.'
+        ],
+        eng: { name: 'duration-dv01', state: 'the DV01 of each rates leg we hold or quote',
+          reads: 'the yield curve per country and the position book',
+          out: 'money per basis point per leg, and the hedge ratio between any two legs',
+          where: 'nothing prints a DV01. js/yieldCurveEngine.js and /api/term-premium hold the curve but not the sensitivity.',
+          note: 'Lesson 5 spends this two lessons later to size a curve trade. Without it, the curve engine can describe a shape but cannot size a position in it.' } },
+      { t: 'A rate cycle, market by market', st: 'partial',
+        pts: [
+          'Rates rising: the domestic currency strengthens on inflows seeking yield; bond prices fall; growth stocks underperform on a higher discount rate; value and banks outperform on net interest margin expansion; gold is pressured by higher real rates; EM sees outflows.',
+          'Rates falling: the mirror of each row.',
+          'Tendencies, not rules. The lesson flags where it breaks: gold answers to real rates, so it can rally through a hiking cycle if inflation outruns nominal rates. Watch TIPS yields.'
+        ],
+        eng: { name: 'rate-cycle-state', state: 'which half of the cycle we are in, and which rows are behaving',
+          reads: 'policy path, nominal and real yields, the factor scorecard',
+          out: 'rising / falling / turning, plus a per-row behaving-or-not flag',
+          where: 'partial: /api/rates-regime, js/ratesRegime.js and /api/fx-factors cover parts of it; nothing checks the rows against the map.',
+          note: 'The valuable half is the second: which rows are not behaving. That is a divergence detector, and divergence is what lesson 11 says to look for.' } }
+    ] },
+    { n: 5, t: 'The Yield Curve, Real Yields And Credit', mps: [
+      { t: 'Four curve shapes, and which spread you watch', st: 'built',
+        pts: [
+          'Example yields, not market data. Normal: 3M 3.00, 2Y 3.60, 5Y 4.00, 10Y 4.40, 30Y 4.70 → 2s10s +80, 3M-10Y +140, 2s30s +110.',
+          'Flat: 4.20, 4.25, 4.25, 4.30, 4.30 → +5, +10, +5. Inverted: 5.30, 4.90, 4.30, 4.10, 4.20 → −80, −120, −70.',
+          'Humped is the instructive one: 3.90, 4.60, 4.80, 4.50, 4.20 → 2s10s −10 and 2s30s −40, but 3M-10Y +60. Which spread you watch decides whether you call the curve inverted.',
+          '3M-10Y is the Fed\u2019s preferred measure and some research gives it better recession-predictive power than 2s10s; 2s30s is more volatile and can move differently.'
+        ],
+        eng: { name: 'curve-shape (exists)', state: 'the curve\u2019s shape, per spread',
+          reads: 'the sovereign curve per country',
+          out: 'normal / flat / inverted / humped, reported per spread rather than as one verdict',
+          where: 'built: js/curveBoardCore.js, js/yieldShapeRegimeCore.js, js/core/curve.js, yield-curve.html.',
+          note: 'Carry every spread, not one. The humped case is exactly the failure mode of reporting a single "the curve is inverted".' } },
+      { t: 'The four curve moves', st: 'rejected',
+        pts: [
+          'All four from the same +80 bps start, symmetric at plus or minus 56 bps.',
+          'Bull steepener: 2Y −93, 10Y −37 → +136, steeper. Market pricing cuts; often early recession or crisis.',
+          'Bear steepener: 2Y +27, 10Y +83 → +136, steeper. Growth and inflation expectations rising.',
+          'Bull flattener: 2Y −27, 10Y −83 → +24, flatter. Flight to quality; growth fears.',
+          'Bear flattener: 2Y +93, 10Y +37 → +24, flatter. Tightening; inversion risk.',
+          'The point: the same slope arrives from opposite directions and means opposite things. Bull or bear says which way yields went; steeper or flatter says what happened to the gap.'
+        ],
+        eng: { name: 'shapeMove (exists, description only)', state: 'which of the four moves the curve just made',
+          reads: 'the change in each leg',
+          out: 'bull or bear, steepener or flattener',
+          where: 'built as a taxonomy: js/curveBoardCore.js shapeMove().',
+          note: '' },
+        warn: 'The taxonomy is adopted; the <strong>predictive</strong> readings are not. <code>bull-steepener-fx</code> is banked <strong>underpowered</strong> with "curve regime stays description only". Print the move; do not print what it implies.' },
+      { t: 'What sets each part of the curve', st: 'partial',
+        pts: [
+          'Expected policy plus term premium.',
+          'Worked forward rate: ten years at 3.5% is 35.0; less the first two years at 4.5%, or −9.0; leaves 26.0 over eight years, so 3.25% is priced for years 3 to 10.',
+          '"That implied rate is called a forward rate, and it is what traders mean when they say cuts are priced in."'
+        ],
+        eng: { name: 'forward-rate', state: 'what is priced for each forward window, against the policy path',
+          reads: 'the curve and the priced policy path',
+          out: 'the forward rate per window, and the gap between it and the dots and the market path',
+          where: 'partial: /api/term-premium holds the premium; no engine prints forward windows.',
+          note: 'This is the formal version of "are cuts priced in", which the desk asks constantly in words.' } },
+      { t: 'Real yields and breakevens', st: 'partial',
+        pts: [
+          'Real yield (TIPS) plus breakeven inflation equals the nominal yield, always.',
+          'It follows that any nominal move decomposes into a real move and an expectations move, and the two mean different things.'
+        ],
+        eng: { name: 'real-decomp', state: 'how much of today\u2019s nominal move was real and how much was breakevens',
+          reads: 'DFII10 and T10YIE from the macro series layer',
+          out: 'the split per day and per week, per tenor',
+          where: 'partial: the series are on the core (js/core/macroSeries.js) and real-yield.html charts them; no engine prints the split.',
+          note: 'Gold answers to the real leg (lesson 4), so this feeds the gold work directly.' } },
+      { t: 'Sizing a curve trade so only the slope matters', st: 'gap',
+        pts: [
+          'A basis point is worth about $818 on $1m of 10Y notes and about $190 on $1m of 2Y, at par and a 4% yield, from lesson 4.',
+          'So a steepener is buy $4.3m of twos against short $1m of tens: $190 × 4.3 = $817, about $818, and each leg gains or loses the same per basis point of its own yield.',
+          'This is lesson 4\u2019s DV01 being spent two lessons later. The older cut of the course never cashed in its own definitions.'
+        ],
+        eng: { name: 'dv01-neutral-sizing', state: 'the leg ratio that makes a spread trade a bet on the spread alone',
+          reads: 'duration-dv01 above, per leg',
+          out: 'the ratio, and what the residual exposure is if you size differently',
+          where: 'nothing. js/positionSizerEngine.js sizes by risk per trade, not by rate sensitivity.',
+          note: 'Depends on duration-dv01. Build that first.' } },
+      { t: 'Credit as the last level', st: 'built',
+        pts: [
+          'A corporate bond yield is the government yield plus a spread, so credit sits below equities in the hierarchy.',
+          'HY and IG option-adjusted spreads are the working measures.'
+        ],
+        eng: { name: 'credit-board (exists)', state: 'the level and direction of HY, IG and CCC spreads',
+          reads: 'the spread series',
+          out: 'levels, changes and bands',
+          where: 'built: /api/credit-board, js/creditCore.js, js/creditStressCore.js.',
+          note: 'Do not attach a lead to it. See the rejected claims table at the foot of this page.' } }
+    ] },
+    { n: 6, t: 'Currencies: Structure And Drivers', mps: [
+      { t: 'A price is always one currency in terms of another', st: 'discipline',
+        pts: [
+          'Reading the quote the right way round is the first skill, and the commonest error.',
+          'FX market structure and the quoting conventions are the rest of the chapter.'
+        ],
+        eng: { name: '—', state: 'no state. A convention to get right in every field name.',
+          reads: '', out: '', where: 'relevant to us as a naming rule: Reading 1\u2019s sign trap is this same error one level up.', note: '' } },
+      { t: 'Each G10 currency has a personality', st: 'partial',
+        pts: [
+          'How it behaves in different conditions, what drives it, how it relates to risk sentiment.',
+          'No interactive figures in this lesson: the cleanest-captured of the thirteen, and the thinnest.'
+        ],
+        eng: { name: 'ccy-character', state: 'per currency: which driver is dominant now',
+          reads: 'the currency-strength dataset, the factor scorecard, commodity-FX and terms of trade',
+          out: 'a dominant driver per currency (rates, risk, commodity, funding), with its strength',
+          where: 'partial: js/core/ccyStrength.js, /api/fx-factors, /api/commodity-fx, /api/tot-board and /api/macro-regime-fx each hold a piece.',
+          note: 'The pieces are all on the core. What is missing is one field that says which of them is in charge today.' } },
+      { t: 'Different factors dominate at different timeframes', st: 'gap',
+        pts: [
+          'Using the wrong lens for the horizon is the common error.',
+          'Rate differentials are the primary driver over medium horizons, which is where fixed-income knowledge becomes actionable for FX.'
+        ],
+        eng: { name: 'horizon-driver', state: 'which driver explains the move at each horizon',
+          reads: 'the same inputs as ccy-character, measured at 1d, 1w, 1m and 1q',
+          out: 'a driver per horizon per pair, with how much of the variance it accounts for',
+          where: 'nothing does this. It is the same question as lesson 1\u2019s SNR, asked about attribution instead of about edge.',
+          note: 'Pairs naturally with snr-by-horizon: one says whether there is anything at this horizon, the other says what it would be.' } }
+    ] },
+    { n: 7, t: 'The Dollar, Carry And Funding Stress', mps: [
+      { t: 'The dollar smile', st: 'partial',
+        pts: [
+          'The dollar is strong at both extremes and weak in the middle. A way of thinking, not a measurement: the curve has no scale.',
+          'US exceptionalism, the left side: dollar strong because US growth outperforms and the Fed is more hawkish; US equities hold up, EM and exporters are pressured, gold struggles against higher yields. It ends when US data weaken or the rest of the world catches up and the rate gap closes.',
+          'Synchronized growth, the middle: dollar weak, global growth strong, risk appetite high; carry works, EM and commodities do well, vol is low. It ends when either end takes over.',
+          'Global risk-off, the right side: dollar strong on fear and flight to safety; almost everything falls together, the yen and the franc rise with the dollar, funding tightens. It ends when the panic passes, usually once central banks supply dollars; and if the US economy is weak by then the dollar can fall quickly.',
+          'The key insight: "A strong dollar doesn\u2019t always mean the same thing. In 2022, USD was strong for left-side reasons. In March 2020, USD was strong for right-side reasons. The implications for other assets differ."'
+        ],
+        eng: { name: 'dollar-smile-state', state: 'which side of the smile the dollar is strong for',
+          reads: 'the rate gap, relative growth surprises, the risk tape, funding stress from the basis',
+          out: 'left / middle / right, with the condition that would end it',
+          where: 'partial: the phrase appears in js/statePlaybook.js and js/deskBiasProcess.js, and /api/funding-read and /api/world-stress hold inputs. No engine assigns the side.',
+          note: 'A strong candidate: it is a three-state classification over inputs we already hold, and the course even names the exit condition for each state, which is a kill condition ready-made.' } },
+      { t: 'Carry, and why it loses quickly', st: 'built',
+        pts: [
+          'Borrow yen at 0.1%, hold pesos at 10%: interest earned is +9.9% over a year.',
+          'At five times leverage that is +49.5% on your own capital.',
+          'A 9.0% fall in the peso wipes out the year.',
+          '"The income arrives slowly and is known in advance. The currency can take it back in a week."'
+        ],
+        eng: { name: 'carry-vol (exists)', state: 'carry against the vol it is exposed to',
+          reads: 'rate differentials and implied vol per pair',
+          out: 'carry, carry per unit of vol, and the move that wipes a year',
+          where: 'built: /api/carry-vol, js/carryEngine.js, js/carryDrift.js, js/fxVolCarryEngine.js, /api/em-gauges.',
+          note: 'Our version already carries the wipe-out distance, which is the part of the lesson that matters.' } },
+      { t: 'Cross-currency basis as a funding-stress gauge', st: 'built',
+        pts: [
+          'A blowout in the basis is a crisis signal. March 2020 is the case.',
+          'It belongs to the dollar-funding picture rather than to the rate gap.'
+        ],
+        eng: { name: 'xccy-basis (exists)', state: 'dollar funding: normal, tightening, or stressed',
+          reads: 'the basis per pair',
+          out: 'level, change and a stress band',
+          where: 'built: /api/xccy-basis, /api/funding-read.',
+          note: '' } }
+    ] },
+    { n: 8, t: 'Risk Appetite, Flows And Positioning', mps: [
+      { t: 'Risk-on and risk-off, market by market', st: 'built',
+        pts: [
+          'The levels are guideposts, not rules. S&P and Nasdaq rally or drop; AUD/JPY rises, "the best risk-on proxy", or falls as a carry-unwind signal; VIX falls or spikes; Treasury prices fall as money leaves safety, or rally on flight to quality.',
+          'Risk-on characteristics: VIX below 18, spreads tightening, EM outperforming DM, carry profitable.',
+          'Risk-off: VIX above 25 and spiking, spreads widening sharply, EM underperforming, carry unwinding violently.'
+        ],
+        eng: { name: 'risk-state (exists)', state: 'the risk tape, on a scale',
+          reads: 'equity indices, AUD/JPY, VIX, Treasuries, spreads, EM',
+          out: 'risk-on / neutral / risk-off with the components that disagree',
+          where: 'built: js/core/riskState.js (core dataset risk-state), /api/risk-flags, /api/world-stress, /api/market-live.',
+          note: '' } },
+      { t: 'The third case the switch cannot show', st: 'partial',
+        pts: [
+          'In both positions of the risk switch, stocks and Treasuries move in opposite directions, and that opposition is what makes a mixed portfolio work.',
+          '"When the fear is inflation, and with it higher policy rates, stocks and bonds fall together. Money is not moving from risk to safety. It is leaving both."',
+          'In that case the dollar tends to rise, gold can go either way, and the usual havens give little shelter. 2022 was a year of this kind.'
+        ],
+        eng: { name: 'stock-bond-sign', state: 'the sign of the stock-bond correlation, as a first-class state',
+          reads: 'index and Treasury returns on a rolling window',
+          out: 'negative (diversification working), near zero, or positive (both leaving), with the window stated',
+          where: 'partial: js/crossAssetCore.js and correlations.html hold the correlation; nothing elevates its sign to a state that other engines read.',
+          note: 'Cheap, and it gates a lot: the risk tape means something different in each sign. 2022 printed firmly positive at about +0.5.' } },
+      { t: 'Correlation bands', st: 'partial',
+        pts: [
+          '0.2 to 0.4 is normal and diversification works.',
+          '0.5 to 0.7 is elevated stress: reduce exposure.',
+          '0.8 to 1.0 is crisis: everything moves together and cash is king.'
+        ],
+        eng: { name: 'correlation-band', state: 'which band the book\u2019s average pairwise correlation sits in',
+          reads: 'the open book and its return history',
+          out: 'a band, and the effective number of independent bets',
+          where: 'partial: js/factorRisk.js, correlations.html and diversification.html compute correlation; the Multiverse book river reports co-movement for open trades.',
+          note: 'The effective-bets number is the part that changes sizing, and it is the part nothing prints.' } },
+      { t: 'Regime indicators, with their levels', st: 'built',
+        pts: [
+          'VIX: below 15 calm, 15 to 25 normal, 25 to 35 elevated, 35 and above panic.',
+          'VIX term structure: contango is normal, backwardation is fear.',
+          'HY OAS: below 350 bps risk-on, above 500 bps risk-off.',
+          'Yen and franc strengthening is risk-off flow.',
+          'Gold and Treasuries rising together is classic flight to quality.'
+        ],
+        eng: { name: 'risk-state components (exists)', state: 'each indicator against its own bands',
+          reads: 'the vol complex, credit spreads, haven FX, gold',
+          out: 'a band per indicator and an agreement count',
+          where: 'built: /api/cvol, vol-term-structure.html, /api/credit-board, core risk-state.',
+          note: 'Worth one reconciliation of our bands against the course\u2019s numbers, then a note saying which we use and why.' } },
+      { t: 'Forced flows: the month-end rebalance', st: 'gap',
+        pts: [
+          'A 60/40 fund, equities +5% and bonds flat in the month: 60 × 1.05 = 63.0 against 40.0, a total of 103.0, so equities are 63/103 = 61.2% against a 60% target.',
+          'The mandate requires selling 1.2 units, which is 1.165% of the fund: $120m on a $10bn fund.',
+          '"The better equities did this month, the more of them the fund has to sell."',
+          'This is flow that has nothing to do with a view, and it arrives on a known date.'
+        ],
+        eng: { name: 'forced-flow', state: 'the direction and rough size of mechanical month-end and quarter-end flow',
+          reads: 'month-to-date index and bond returns, the calendar',
+          out: 'expected rebalance direction per asset, with the days it usually lands on',
+          where: 'nothing computes it. Several modules mention month-end in passing; the pre-trade checklist asks the question of a human.',
+          note: 'It is the most mechanical thing in the whole course: a known date and an arithmetic size. It is also the easiest to test, because the dates are fixed in advance and the hypothesis is pre-registrable without searching.' } }
+    ] }
+  ] },
+  { part: 'Part 3 — Synthesis', lessons: [
+    { n: 9, t: 'Macro Regimes', mps: [
+      { t: 'The growth-inflation quadrant', st: 'built',
+        pts: [
+          'Growth is read from ISM, employment and GDP; inflation from CPI, PCE and breakevens.',
+          'Growth rising with inflation falling is Goldilocks: overweight equities, credit, growth and EM; underweight commodities, gold and cash. Duration neutral, credit overweight, growth over value, sell volatility. Examples: 2017, mid-2019, late 2023.',
+          'Growth rising with inflation rising is Reflation: overweight commodities, value, TIPS and energy; underweight duration, growth and bonds. Examples: the 2021 reopening, 2004 to 2006.',
+          'Growth falling with inflation falling is the deflation or risk-off cell: duration max overweight, quality, dollar, defensives; underweight cyclicals, EM and high yield. Safe-haven FX in yen, franc and dollar; credit investment grade only; long volatility. Examples: 2008, March 2020, 2015 to 2016.',
+          'Growth falling with inflation rising is Stagflation: overweight gold, energy, cash and TIPS; underweight equities, bonds and credit. Duration is the one cell that declines to give a direction, because the central bank is trapped: cut and inflation worsens, raise and growth does. Examples: 2022 in part, the 1970s.'
+        ],
+        eng: { name: 'macro-regime (exists)', state: 'which quadrant we are in',
+          reads: 'growth and inflation data, or market-implied proxies',
+          out: 'a quadrant, with its distance from the boundary',
+          where: 'built: js/core/macroRegime.js (core dataset macro-regime), js/regimeCore.js, js/crossAssetCore.js, /api/regime.',
+          note: '' } },
+      { t: 'Two caveats the course puts on its own figure', st: 'discipline',
+        pts: [
+          '"The stances are where an allocator starts, on average and over many cycles. They are not instructions." And: "no single cycle is the average."',
+          'The fourth regime is misnamed: "In most of its examples prices did not fall. Inflation fell, which is properly called disinflation. The regime takes its name from the extreme case." Read it as a disinflation quadrant.'
+        ],
+        eng: { name: '—', state: 'no state: two wording rules',
+          reads: '', out: '',
+          where: 'applies to every regime surface we already have: label the cell disinflation, and never render a stance as an instruction.', note: '' } },
+      { t: 'Same labels, different construction', st: 'discipline',
+        pts: [
+          'Our js/crossAssetCore.js transitionLean() uses the same four names but infers them from market-price changes: the curve, breakevens, HY, VIX, commodities.',
+          'The course defines them from macro data: ISM, employment, GDP, CPI, PCE.',
+          'Not a bug, but they are different constructions and can disagree. Say which you mean, on every surface that prints a quadrant.'
+        ],
+        eng: { name: 'regime-provenance', state: 'a field on every regime output saying which construction produced it',
+          reads: 'the regime engines themselves',
+          out: 'data-inferred or price-inferred, and the disagreement between them when both exist',
+          where: 'both constructions exist. Neither output says which it is.',
+          note: 'The disagreement between the two is itself informative, and is a cheap thing to log before it is a cheap thing to test.' } },
+      { t: 'Correlation regimes, classification and transition signals', st: 'partial',
+        pts: [
+          'The lesson\u2019s remaining chapters: correlation regimes, systematic regime classification, and regime transition signals.',
+          'The transition is the part that matters for position-taking, and the part the figures say least about.'
+        ],
+        eng: { name: 'regime-transition', state: 'is the regime stable, or is it turning',
+          reads: 'the regime engines\u2019 own history, plus the hidden-Markov work',
+          out: 'stable / turning, with the series that moved first',
+          where: 'partial: js/creditHmm.js, hmm5m.js, js/regime-confidence.js and /api/rates-regime hold pieces of this.',
+          note: 'Lesson 11 says knowing the regime is knowing which model family has the wind behind it, so a transition state is what connects this lesson to that one.' } }
+    ] },
+    { n: 10, t: 'Three Episodes', mps: [
+      { t: '2022, when diversification failed', st: 'partial',
+        pts: [
+          'November 2021: the Fed retires "transitory" and the 2Y begins its climb from 0.5%. January 2022: the 2Y is past 1%, 10Y real yields flip from −1.0% toward 0%, and the Nasdaq corrects with growth leading down, "exactly as duration math predicts".',
+          'March 2022: the first hike, plus Ukraine; oil to $130; the curve inverts, with 2s10s negative in April.',
+          'May to June: 50 then 75 bps; the 2Y hits 3%; real yields are positive for the first time since 2019; HY goes from 300 to over 500; the stock-bond correlation is firmly positive at about +0.5.',
+          'September to October, peak stress: 2Y about 4.5%, 10Y real +1.7%, the dollar index above 114, the UK gilt crisis, a MOVE spike, the S&P −27%.',
+          'Seven hikes in 2022: 25 bps on 16 March, 50 on 4 May, 75 at each of 15 June, 27 July, 21 September and 2 November, and 50 on 14 December. 425 bps in nine months, from a range topping 0.25% to one topping 4.50%.',
+          'What worked: short duration, long commodities early, long dollar, long volatility, value over growth, cash.'
+        ],
+        eng: { name: 'episode-analogue', state: 'which historical episode today\u2019s cross-asset configuration most resembles',
+          reads: 'the regime state, the curve state, the risk tape, the correlation sign, all as a vector',
+          out: 'the nearest episodes with a distance, and what was different',
+          where: 'nothing does this at macro horizon. The Multiverse cloud does the analogous thing for intraday London sessions.',
+          note: 'The intraday precedent is the reason to think it is buildable: /api/multiverse/cloud already draws the rest of today from past sessions like it, symmetric and with no direction. The macro version would need the same discipline: how far, never which way.' } },
+      { t: 'Late 2023, peak coherence', st: 'partial',
+        pts: [
+          'The October trough first: the 10Y spiked to 5%, the S&P was −10% from July highs, spreads widened modestly, VIX about 20.',
+          '"Crucially, this was a rates-driven selloff, not a credit-driven selloff. HY spreads didn\u2019t blow out. Credit was not confirming a hard landing. This divergence was informative."',
+          'Then: 27 October soft core PCE → 1 November FOMC holds, "proceed carefully" → 3 November weak payrolls, the 10Y goes 4.9% to 4.5% in days → November and December everything rallies → 13 December the projections show a median of three cuts for 2024.',
+          'October lows to year-end: 10Y 5.0% to 3.9%; 2Y 5.2% to 4.2%; HY spreads 450 to 330 bps; S&P 4,100 to 4,770; dollar index 107 to 101; VIX 21 to 12; gold $1,820 to $2,060.',
+          'Every class told the same story: soft landing, pivot coming, risk-on.'
+        ],
+        eng: { name: 'coherence', state: 'are the levels of the chain telling the same story or different ones',
+          reads: 'the chain levels from lesson 1, each with its own direction',
+          out: 'coherent / divergent, naming which level dissents',
+          where: 'partial: flow-chain.html charts co-movement, /api/world-monitor and /api/wider-market hold the boards.',
+          note: 'This is the usable version of the episode: "credit was not confirming" is a statement about disagreement at a point in time, not about who moves first, so it survives the null on the lead.' } },
+      { t: 'March 2023, SVB', st: 'partial',
+        pts: [
+          'Wednesday 8: Silvergate winds down, treated as idiosyncratic. Thursday 9: SVB discloses a $1.8bn bond loss and a capital raise, the stock is −60%, regional bank CDS spikes. Friday 10: the FDIC seizes SVB after a $42bn one-day deposit outflow, the largest failure since 2008.',
+          'Sunday 12: Signature is closed, the Bank Term Funding Program is announced, all depositors of both banks are covered. Monday 13: the 2Y collapses more than 50 bps in a day.',
+          '13 to 15: stabilisation, with First Republic worries persisting; Credit Suisse is taken over by UBS on 19 March; and the Fed still hikes 25 bps on 22 March.',
+          'The facility in the Fed\u2019s own words: loans "of up to one year in length" against Treasuries, agency debt and MBS, with collateral "valued at par", $25bn from the Treasury behind it. Valuing at par was the point: a bank could borrow against maturity value instead of selling at a loss.',
+          'Pre-crisis 8 March, peak stress 13 March, post-response 20 March: 2Y 5.05%, 3.98% (−107 bps), 4.17%; 10Y 3.97%, 3.55%, 3.60%; Fed funds expectations +50 bps priced, cuts priced for 2023, +25 bps priced; regional banks $58, $40 (−30%), $42; HY spreads about 450, 520, 480; MOVE about 120, 180, 140; VIX about 19, 26, 22.'
+        ],
+        eng: { name: 'shock-origin (see Lesson 1)', state: 'the same origin question, on a crisis',
+          reads: 'as lesson 1',
+          out: 'the level the shock entered at: here, level 5 and below, from a single institution',
+          where: 'nothing. This episode is the clearest case of the course\u2019s own "a shock can enter from below".',
+          note: '' } },
+      { t: 'The course\u2019s three observations from March 2023', st: 'rejected',
+        pts: [
+          'Its claims: credit led, with bank CDS and subordinated debt moving before equity on 9 March; MOVE led VIX; and the 2Y move was historic.',
+          'The third is a fact about one day and is not in dispute.',
+          'The first two are general rules stated from one episode, and both have now been tested here.'
+        ],
+        eng: { name: '—', state: 'nothing to build. Two of these must never reach a live surface.',
+          reads: '', out: '',
+          where: 'js/liveClaimGuard.test.mjs fails CI if any live page asserts either lead.', note: '' },
+        warn: '<strong>Both "led" claims are banked null.</strong> <code>credit-leads-equities</code> (2026-10-19): credit and equities move in the same window, neither before the other. <code>move-leads-vix</code> (2026-12-17): 0 of 12 cells pass, lag-0 Spearman +0.241, and the reverse direction is if anything stronger. Describing the episode is allowed; stating either as a rule is not.' }
+    ] },
+    { n: 11, t: 'From View To Position', mps: [
+      { t: 'The 36-series macro dashboard', st: 'built',
+        pts: [
+          'Six tiers of six, each with publisher, code and purpose.',
+          'Tier 1 policy and liquidity: WALCL, RRPONTSYD, WTREGEN, NFCI, DRTSCILM, global M2.',
+          'Tier 2 rates and curve: DGS2, DGS10, T10Y2Y, DFII10, T10YIE, MOVE.',
+          'Tier 3 credit and risk appetite: BAMLC0A0CM, BAMLH0A0HYM2, CDX.NA.IG, CDX.NA.HY, BAMLEMCBPIOAS, TEDRATE.',
+          'Tier 4 FX and global flows: DTWEXBGS, DEXUSEU, DEXJPUS, DEXUSAL, EUR/USD basis swap, an EM FX index.',
+          'Tier 5 volatility surface: VIXCLS, the VIX term structure, VVIX, SKEW, MOVE, the MOVE/VIX ratio.',
+          'Tier 6 commodities: DCOILWTICO, PCOPPUSDM, GOLDAMGBD228NLBM, copper/gold, BCOM, DHHNGSP.'
+        ],
+        eng: { name: 'macro-series (exists)', state: 'every series on its own cadence, with its health',
+          reads: 'the publishers directly',
+          out: 'the series, plus a per-source health board',
+          where: 'built: js/core/macroSeries.js (core dataset macro-series), /api/data-health, js/dataFeeds.js.',
+          note: '' } },
+      { t: 'Four of its own codes are wrong or stale', st: 'discipline',
+        pts: [
+          'The course flags these itself, as of 2 December 2026. TEDRATE is discontinued, having died with LIBOR. GOLDAMGBD228NLBM was withdrawn from FRED in 2022.',
+          'DTWEXBGS is labelled "DXY" but is the broad index: a different index on a different scale.',
+          'BAMLEMCBPIOAS is labelled "EM Sovereign" but is EM corporate.',
+          'That DTWEXBGS warning caught a real bug here: js/signal.js banded the dollar at 100 and 105, which are DXY levels, on a broad-index input sitting at 125. The sub-100 branch was last reachable in 2014. Fixed 17 December 2026.',
+          'Where we were already ahead: net liquidity with its units trap and publication lag, BAMLEMCBPIOAS correctly labelled corporate, and copper sourced daily rather than from the course\u2019s monthly series.'
+        ],
+        eng: { name: 'feed-label-audit', state: 'does each series\u2019 label match what the code actually returns',
+          reads: 'the feed registry and the series themselves',
+          out: 'a per-series mismatch flag, including scale mismatches',
+          where: 'partial: /api/data-health watches cadence and js/dataFeeds.js registers hosts. Neither checks that a label matches a scale.',
+          note: 'A scale check is mechanical: assert each series sits in its expected range, and fail loudly when it does not. That is the exact bug this caught.' } },
+      { t: 'Net liquidity', st: 'rejected',
+        pts: [
+          'Net liquidity is about the balance sheet minus TGA minus RRP.',
+          'The course\u2019s own caveat, worth keeping verbatim: "The relationship is not mechanical. It is a condition, not a signal."'
+        ],
+        eng: { name: 'net-liquidity (see Lesson 3)', state: 'as lesson 3', reads: '', out: '',
+          where: 'built, and bounded by our own verdicts.', note: '' },
+        warn: 'Banked <strong>underpowered</strong> here (<code>net-liquidity-tailwind-spx</code>, <code>-nq</code>) and <code>macro-confluence-direction</code> is <strong>null</strong>. The course and the repo agree: a condition, not a signal.' },
+      { t: 'Four families of systematic model', st: 'gap',
+        pts: [
+          'Mean reversion: prices oscillate around a central tendency. Signal Z = (Price − MA)/σ with entry at |Z| above 2; RSI below 30 or above 70; Bollinger; pairs on a cointegrated spread. Best in range-bound, low-vol markets with no strong catalyst.',
+          'Momentum: winners keep winning, from behavioural bias and slow diffusion. Signal = Return(t−252 to t−21); the 50/200 cross; Donchian and ATR breakouts; cross-sectional deciles. Best in trending markets, regime changes and high dispersion.',
+          'Statistical arbitrage: related securities keep stable relationships. Spread = β₀ + β₁·Asset₁ − Asset₂ + ε. Needs cointegration, not just correlation, an economic linkage, and liquidity in both legs.',
+          'Lead-lag: information does not propagate instantly. ρ(lag) = Corr(X_t, Y_{t+lag}); copper to equities, credit to equity, large to small cap, futures to cash. Needs Granger causality, out-of-sample stability and an economic rationale.',
+          'All four already appeared in the course unnamed: 2022\u2019s sellers were momentum, lesson 7\u2019s carry bets a rate gap persists, lesson 1\u2019s hierarchy is a lead-lag claim, and lesson 8\u2019s extremes invite mean reversion.',
+          'The framing is the useful part: "They also fail in opposite conditions. Mean reversion earns a little at a time in quiet markets and loses heavily when a regime changes. Momentum does the reverse. Knowing the regime is knowing which family has the wind behind it."'
+        ],
+        eng: { name: 'family-wind', state: 'which model family the current regime favours',
+          reads: 'the regime state, the transition state, realised vol and dispersion',
+          out: 'a favoured family, a disfavoured family, and the confidence in the regime read underneath',
+          where: 'nothing maps regime to family. The regime engines exist; the mapping does not.',
+          note: 'Build it last. It is only as good as the regime state beneath it, and it is the kind of mapping that is easy to fit to history. Its own test should be whether the favoured family outperforms the disfavoured one out of sample, which is a cleanly pre-registrable question.' } },
+      { t: 'Confirmation, expression, sizing, testing, implementation', st: 'partial',
+        pts: [
+          'The remaining chapters: confirmation and divergence; expressing views across the capital structure; sizing a position; rigorous strategy testing; implementation reality.',
+          'Chapters 6 and 7 cover similar ground to this repo\u2019s own research-protocol and data-rules, but as a summary, with no lockbox, register or verdict vocabulary.',
+          'Where they disagree, the repo\u2019s own rules win.'
+        ],
+        eng: { name: 'position-sizer (exists) + research-protocol', state: 'size from risk, and run every test the same way',
+          reads: 'the book, the stop distance, the account',
+          out: 'a size per trade; and for testing, a register row, a pre-registration and a verdict',
+          where: 'built: js/positionSizerEngine.js, position-sizer.html; plans/RESEARCH_REGISTER.md and the research-protocol skill.',
+          note: 'The divergence half of chapter 2 is the gap, and it is the same gap as the coherence state in lesson 10.' } }
+    ] }
+  ] },
+  { part: 'Part 4 — Applied', lessons: [
+    { n: 12, t: 'The Transatlantic Yield Spread', mps: [
+      { t: 'The spread, and a deliberately dated snapshot', st: 'built',
+        pts: [
+          'US 10Y less German 10Y. The snapshot is kept at 2 September 2025 on purpose: "a dated reading you can check is worth more than a current one you cannot."',
+          'That day: US 10Y 4.27%, Bund 2.79%, spread +149 bps, the 21st percentile of five years.',
+          'The daily record: low 101 on 24 April 2023, high 227 on 24 December 2024, average 169.'
+        ],
+        eng: { name: 'yield-spread (exists)', state: 'the spread, its percentile and its direction',
+          reads: 'the two sovereign curves',
+          out: 'level, change, percentile with its window',
+          where: 'built: yield-spread.html, /api/global-yields, g10-2y-gap-momentum.html.',
+          note: 'The sign convention has to be in the field name. See Reading 1\u2019s sign trap in the appendix.' } },
+      { t: 'The percentile demonstration', st: 'discipline',
+        pts: [
+          'The same weekly reading, 148.5 bps, against different lookbacks. One year (52w): lowest 135.5, highest 220.3, average 182.2, so the 6th percentile, 3 of 52 narrower. Two years (104w): same range, average 183.2, the 3rd percentile, 3 of 104.',
+          'Three years (156w): lowest 107.9, average 170.1, the 23rd percentile, 36 of 156. All (268w): lowest 102.9, average 168.6, the 21st percentile, 57 of 268.',
+          'The 2-year to 3-year jump happens because three years reaches back to April 2023, when the spread hit 107.9 after SVB.',
+          '"A percentile is a claim about its window as much as about the reading, and the window is a choice. Always state it."'
+        ],
+        eng: { name: 'percentile-with-window', state: 'a rule, not a state: every percentile field carries its lookback',
+          reads: 'every surface that prints a percentile',
+          out: 'the percentile, the window, and the n behind it',
+          where: 'partial: we apply this already to the COT percentile and the broad-dollar bands. It is not enforced anywhere.',
+          note: 'The cheapest change on this page: make the lookback a required field wherever a percentile is rendered, and have a guard test fail a page that prints one without it.' } },
+      { t: 'Five periods, 2020 to 2025', st: 'built',
+        pts: [
+          '2020 from late July: low 102.9, high 151.8, average 129.3. Both central banks eased into the same shock; the ECB deposit rate was already −0.50% and did not cut. EUR/USD went 1.08 to 1.22.',
+          '2021: 148.2, 200.6, 174.4. The US recovery was faster and the spread widened as markets priced Fed tightening before the ECB\u2019s.',
+          '2022 to 2023: 107.9, 202.4, 162.6. The Fed did +525 bps and the ECB +450; EUR/USD went below parity for the first time since 2002; the spread touched 101 in April 2023 after SVB.',
+          '2024: 150.4, 220.3, 186.0. Higher for longer against an ECB cutting from June; the spread was widest in the dataset at 227 in December; EUR/USD tested 1.02.',
+          '2025 to the snapshot: 135.5, 215.2, 177.4, compressed to about 149 as markets priced slower ECB cuts.'
+        ],
+        eng: { name: 'spread-history (exists)', state: 'the spread\u2019s own distribution, by period',
+          reads: 'the daily and weekly series',
+          out: 'per-period low, high and average',
+          where: 'built in chart form on yield-spread.html.',
+          note: '' } },
+      { t: 'The course tests its own rule of thumb and reports it failing half the time', st: 'rejected',
+        pts: [
+          'The rule: ten times the change in the spread, sign reversed, against what EUR/USD did.',
+          'September to December 2024: the sum said −6.9%, EUR/USD did −6.0%. Confirmed.',
+          'First week of March 2025: +4.4% against +4.4%. Confirmed.',
+          '4 to 11 April 2025: −6.0% against +2.8%. Broken, and wrong sign.',
+          'August to September 2022: +2.8% against −3.8%. Broken, and wrong sign.',
+          'Two of four, and both failures are sign errors, not size errors.'
+        ],
+        eng: { name: 'spread-to-fx', state: 'if built at all: the spread\u2019s implied FX move, printed with its own 2-of-4 record beside it',
+          reads: 'the spread change and the pair',
+          out: 'an implied move, a realised move, and a running confirmed-or-broken tally',
+          where: 'nothing prints the rule. yield-spread.html charts the two series.',
+          note: 'The honest way to build it is as a scoreboard rather than a signal: show the rule, show what it said, show what happened, keep the tally. That is a surface that cannot oversell itself.' },
+        warn: 'The course reports its own rule at <strong>2 of 4</strong>, with both failures on the sign. Nothing here should state a spread-to-FX rule as a signal.' },
+      { t: 'Why the rule breaks: hedged flow', st: 'partial',
+        pts: [
+          'Hedged buyers respond to the difference between the two curves\u2019 slopes, not to the spread.',
+          'And hedged buying leaves the exchange rate alone, because the forward sale cancels the purchase.',
+          '"So a wide spread does not mean money is pouring across the Atlantic."',
+          'Provenance the lesson gives about itself: figure 1 draws the original lesson\u2019s weekly series, and "the old page did not name the source of the series, so the figure is a picture of that series and not a checked record". Daily yields are H.15, FX is H.10. The original lesson\u2019s panes were corrected in four places.'
+        ],
+        eng: { name: 'slope-difference', state: 'the difference between two curves\u2019 slopes, beside their level spread',
+          reads: 'both curves, not just the 10Y legs',
+          out: 'the slope gap per pair, and whether it agrees with the level spread',
+          where: 'partial: both curves are on the core (/api/global-yields, js/core/curve.js); the slope gap is not a field.',
+          note: 'This is the mechanism the course offers for its own failures, so it is the natural next variable rather than another test of the level spread.' } }
+    ] },
+    { n: 13, t: 'Reading The Options Market: Five Lenses', mps: [
+      { t: 'Five questions, asked in order', st: 'partial',
+        pts: [
+          'Where: open interest. How much: implied volatility. When: term structure. Rich or cheap: volatility cones. Which way: skew.',
+          'Then putting them together, and a glossary shared with the second Reading.'
+        ],
+        eng: { name: 'five-lens-state', state: 'one options read per product, from all five lenses',
+          reads: 'OI, IV, term structure, cones, skew',
+          out: 'a per-lens reading and an agreement count across the five',
+          where: 'partial, and the pieces are strong: js/oiBoard.js, js/oiProfile.js, js/oiZones.js, js/impliedVolCore.js, /api/cvol, vol-term-structure.html, js/volDistribution.js, js/optionsSkew.js. No single state combines them.',
+          note: 'Lens 1 overlaps the open-interest book and the cog G2 gate, where GEX predicting next-day range on the Nasdaq is the one real finding; lens 4 overlaps the vol-forecasting track. Check cog-knowledge before reopening anything here.' } },
+      { t: 'IV is a width, and a price', st: 'built',
+        pts: [
+          'Worth keeping verbatim: "It is not a forecast: it is a price. When you buy an option, you are paying for exposure to a distribution of future outcomes; IV is the width of that distribution the market is currently charging for."',
+          'At 20% annualised: plus or minus 20.0% over a year, 5.8% over a month of 21 trading days, 1.26% a day. Divide by about 16.',
+          'The shaded band is one standard deviation, about two thirds of outcomes if moves are normal.'
+        ],
+        eng: { name: 'expected-move (exists)', state: 'the priced width per horizon',
+          reads: 'implied vol per product',
+          out: 'the one-sigma band per day, week and month',
+          where: 'built: /api/vol-forecast, expected-moves.html, js/volForecast.js.',
+          note: 'Our vol work already separates the implied width from a forecast of realised, which is the distinction the lesson is making.' } },
+      { t: 'The smile, in two numbers', st: 'built',
+        pts: [
+          'Risk reversal: RR = 25-delta call vol minus 25-delta put vol. Which wing is dearer. Positive means calls bid and upside skew; negative means puts bid and downside skew.',
+          'Butterfly: BF = the average of the two wings minus ATM. How dear both wings are.',
+          'Worked example at RR −3.0, BF 1.0, ATM 20%: put 22.5%, ATM 20.0%, call 19.5%. "Puts are dearer: the downside is being paid for", and "large moves either way cost extra".',
+          'Any pair rebuilds the others: put = ATM + BF − RR/2, call = ATM + BF + RR/2.'
+        ],
+        eng: { name: 'options-skew (exists)', state: 'which wing is being paid for, and how dear both wings are',
+          reads: 'the vol surface per product',
+          out: 'RR and BF per tenor, with their own percentiles and the window stated',
+          where: 'built: js/optionsSkew.js, /api/cvol.',
+          note: 'Apply the percentile-with-window rule here especially: a skew percentile is exactly the kind of number Reading 2 warns is lookback-sensitive.' } }
+    ] }
+  ] }
+];
+
+const TAGS = { built: 'Built', partial: 'Partial', gap: 'Gap', rejected: 'Tested, rejected', discipline: 'Discipline' };
+const KEY = 'cogStateChecklist';
+let ticks = {};
+try { ticks = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { ticks = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ticks)); } catch (e) {} };
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+
+/* The same course by STATE. s: [sub point, lessons, status]. Statuses are the lesson cards' own. */
+const STATES = [
+  { t: 'Signal against noise', q: 'At my holding period, is there anything to extract, and does it survive the cost?', s: [
+    ['Signal-to-noise by holding period', 'L1', 'partial'], ['Cost drag of the trading frequency', 'L1', 'partial'],
+    ['Which driver explains the move at this horizon', 'L6', 'gap'], ['Number of independent bets', 'L1, L8', 'partial']] },
+  { t: 'Capital flow chain', q: 'Where did today\u2019s move start, and are the levels telling one story?', s: [
+    ['Alignment link by link: central bank, bonds, FX, equities, credit', 'L1', 'partial'], ['Shock origin: the level it entered at', 'L1, L10', 'gap'],
+    ['Coherence: which level dissents', 'L10, L11', 'partial'], ['Lead claims along the chain (credit first, bond vol first)', 'L10', 'rejected']] },
+  { t: 'Policy and its pricing', q: 'What is priced for each central bank, and where is the gap?', s: [
+    ['The priced path, meeting by meeting', 'L2', 'built'], ['Policy gap: dots against market pricing', 'L2', 'partial'],
+    ['Tone of the latest communication', 'L2', 'built'], ['Divergence between two banks, against what was expected', 'L3', 'built'],
+    ['The corridor: where the effective rate sits in its range', 'L2', 'partial']] },
+  { t: 'Liquidity and funding', q: 'Is cash being added or drained, and is it reaching the banking system?', s: [
+    ['Balance sheet direction (QE or QT)', 'L3', 'built'], ['Reserves against the total: the five moves', 'L3', 'built'],
+    ['Net liquidity, as a condition only', 'L3, L11', 'rejected'], ['Dollar funding stress (cross-currency basis)', 'L7', 'built']] },
+  { t: 'Rates and the curve', q: 'What shape is the curve, how did it just move, and what is priced forward?', s: [
+    ['Shape, reported per spread', 'L5', 'built'], ['The move: bull or bear, steeper or flatter (description only)', 'L5', 'rejected'],
+    ['Real yield against breakeven split', 'L5', 'partial'], ['Forward rates: are cuts priced in', 'L5', 'partial'],
+    ['Duration and DV01 of each leg', 'L4, L5', 'gap'], ['Rate cycle: which markets are behaving to the map', 'L4', 'partial']] },
+  { t: 'Dollar and FX regime', q: 'Why is the dollar where it is, and what is driving each currency?', s: [
+    ['Dollar smile side: left, middle or right', 'L7', 'partial'], ['Rate differential per pair', 'L3, L6', 'built'],
+    ['Carry against the vol it is exposed to', 'L7', 'built'], ['Each currency\u2019s dominant driver now', 'L6', 'partial'],
+    ['Yield spread and the slope difference behind it', 'L12', 'partial']] },
+  { t: 'Risk appetite', q: 'Risk-on, risk-off, or the third case where stocks and bonds fall together?', s: [
+    ['The risk tape: equities, AUD/JPY, VIX, Treasuries', 'L8', 'built'], ['Stock-bond correlation sign', 'L8, L10', 'partial'],
+    ['Correlation band of the book', 'L8', 'partial'], ['Indicator bands: VIX, its term structure, HY spreads, havens', 'L8', 'built'],
+    ['Credit spreads: level and direction', 'L5', 'built']] },
+  { t: 'Flows and positioning', q: 'Who is forced to trade, and how crowded is the trade?', s: [
+    ['Forced flow: month-end and quarter-end rebalancing', 'L8', 'gap'], ['Positioning extremes (COT is on the core)', 'L8', 'built'],
+    ['Hedged against unhedged flow', 'L12', 'partial']] },
+  { t: 'Macro regime', q: 'Which growth and inflation quadrant, and is it turning?', s: [
+    ['The quadrant', 'L9', 'built'], ['Which construction: macro data or market prices', 'L9', 'discipline'],
+    ['Transition: stable or turning', 'L9', 'partial'], ['Which model family the regime favours', 'L11', 'gap'],
+    ['Nearest past episode', 'L10', 'partial']] },
+  { t: 'Surprise and the calendar', q: 'What is due, how much does it matter, and how big was the gap to consensus?', s: [
+    ['Event tier before my horizon', 'L1', 'built'], ['Surprise size against its own history', 'L1', 'built'],
+    ['The same surprise read by regime', 'L1, L9', 'partial']] },
+  { t: 'Volatility and options', q: 'What width is priced, where, when, and which way is it leaning?', s: [
+    ['Where: open interest', 'L13', 'built'], ['How much: implied vol as a priced width', 'L13', 'built'],
+    ['When: term structure', 'L13', 'built'], ['Rich or cheap: vol cones', 'L13', 'partial'],
+    ['Which way: skew (risk reversal, butterfly)', 'L13', 'built'], ['All five as one read per product', 'L13', 'partial']] },
+];
+document.getElementById('scStates').innerHTML = STATES.map((S, i) => `<div class="sc-thread"><div class="sc-st-n">STATE ${i + 1}</div><h4>${esc(S.t)}</h4><div class="sc-st-q">${S.q}</div><ul class="sc-st-l">${S.s.map(([n, l, st]) => `<li><span class="sc-tag ${st}">${TAGS[st]}</span><span>${esc(n)} <i>${l}</i></span></li>`).join('')}</ul></div>`).join('');
+let total = 0;
+const body = document.getElementById('scBody');
+const counts = { built: 0, partial: 0, gap: 0, rejected: 0, discipline: 0 };
+let mainPoints = 0;
+
+const html = [];
+for (const P of PARTS) {
+  html.push(`<div class="sc-part"><div class="sc-part-h">${esc(P.part)}</div>`);
+  for (const L of P.lessons) {
+    let subs = 0;
+    for (const m of L.mps) subs += m.pts.length;
+    mainPoints += L.mps.length;
+    html.push(`<div class="sc-lesson" data-lesson="${L.n}">`);
+    html.push(`<div class="sc-lesson-h" role="button" tabindex="0"><span class="sc-lesson-n">L${L.n}</span><span class="sc-lesson-t">${esc(L.t)}</span><span class="sc-lesson-c">${L.mps.length} main · ${subs} sub</span></div>`);
+    html.push('<div class="sc-lesson-b">');
+    L.mps.forEach((m, i) => {
+      counts[m.st] = (counts[m.st] || 0) + 1;
+      html.push(`<div class="sc-mp" data-st="${m.st}">`);
+      html.push(`<div class="sc-mp-h"><span class="sc-tag ${m.st}">${TAGS[m.st]}</span><span class="sc-mp-t">${esc(m.t)}</span></div>`);
+      html.push('<ul class="sc-subs">');
+      m.pts.forEach((p, j) => {
+        const id = `L${L.n}-${i}-${j}`;
+        total++;
+        const on = !!ticks[id];
+        html.push(`<li class="sc-sub${on ? ' on' : ''}"><input type="checkbox" id="${id}"${on ? ' checked' : ''}><label for="${id}">${esc(p)}</label></li>`);
+      });
+      html.push('</ul>');
+      if (m.eng) {
+        const e = m.eng;
+        html.push('<div class="sc-eng">');
+        html.push(`<div class="sc-eng-top"><span class="sc-eng-name">${esc(e.name)}</span><span class="sc-tag ${m.st}">${TAGS[m.st]}</span></div>`);
+        html.push('<div class="sc-eng-row">');
+        if (e.state) html.push(`<span class="sc-eng-k">Decides</span><span class="sc-eng-v">${esc(e.state)}</span>`);
+        if (e.reads) html.push(`<span class="sc-eng-k">Reads</span><span class="sc-eng-v">${esc(e.reads)}</span>`);
+        if (e.out) html.push(`<span class="sc-eng-k">Prints</span><span class="sc-eng-v">${esc(e.out)}</span>`);
+        if (e.where) html.push(`<span class="sc-eng-k">Today</span><span class="sc-eng-v">${esc(e.where)}</span>`);
+        if (e.note) html.push(`<span class="sc-eng-k">Note</span><span class="sc-eng-v">${esc(e.note)}</span>`);
+        html.push('</div></div>');
+      }
+      if (m.warn) html.push(`<div class="sc-warn">${m.warn}</div>`);
+      html.push('</div>');
+    });
+    html.push('</div></div>');
+  }
+  html.push('</div>');
+}
+body.innerHTML = html.join('');
+
+document.getElementById('scStats').innerHTML = [
+  ['13', 'lessons', 'in five parts'],
+  [String(mainPoints), 'main points', 'the checklist spine'],
+  [String(total), 'sub points', 'the detail under them'],
+  [String(counts.built), 'built', 'a state already exists'],
+  [String(counts.partial), 'partial', 'pieces, no state'],
+  [String(counts.gap), 'gaps', 'nothing decides it'],
+  [String(counts.rejected), 'rejected', 'null or underpowered here'],
+].map(([n, l, s]) => `<div class="tl-stat"><div class="tl-stat-num">${n}</div><div class="tl-stat-label">${l}</div><div class="tl-stat-sub">${s}</div></div>`).join('');
+
+const fill = document.getElementById('scFill'), label = document.getElementById('scProgLabel');
+function progress() {
+  const n = Object.keys(ticks).filter(k => ticks[k]).length;
+  fill.style.width = total ? (100 * n / total).toFixed(1) + '%' : '0%';
+  label.textContent = `${n} of ${total} sub points ticked`;
+}
+progress();
+
+body.addEventListener('change', e => {
+  const cb = e.target;
+  if (cb.type !== 'checkbox') return;
+  ticks[cb.id] = cb.checked;
+  if (!cb.checked) delete ticks[cb.id];
+  cb.closest('.sc-sub').classList.toggle('on', cb.checked);
+  save(); progress();
+});
+
+function toggle(el, force) {
+  const b = el.querySelector('.sc-lesson-b');
+  if (!b) return;
+  b.classList.toggle('sc-hide', force === undefined ? !b.classList.contains('sc-hide') : !force);
+}
+body.addEventListener('click', e => {
+  const h = e.target.closest('.sc-lesson-h');
+  if (h) toggle(h.parentElement);
+});
+body.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const h = e.target.closest('.sc-lesson-h');
+  if (h) { e.preventDefault(); toggle(h.parentElement); }
+});
+document.getElementById('scOpen').onclick = () => body.querySelectorAll('.sc-lesson').forEach(l => toggle(l, true));
+document.getElementById('scShut').onclick = () => body.querySelectorAll('.sc-lesson').forEach(l => toggle(l, false));
+document.getElementById('scReset').onclick = () => {
+  if (!confirm('Clear every tick on this page?')) return;
+  ticks = {}; save();
+  body.querySelectorAll('.sc-sub input').forEach(cb => { cb.checked = false; cb.closest('.sc-sub').classList.remove('on'); });
+  progress();
+};
+
+const fbtns = Array.from(document.querySelectorAll('.sc-f[data-st]'));
+fbtns.forEach(b => b.onclick = () => {
+  fbtns.forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+  const st = b.dataset.st;
+  body.querySelectorAll('.sc-mp').forEach(mp => mp.classList.toggle('sc-hide', st !== 'all' && mp.dataset.st !== st));
+  body.querySelectorAll('.sc-lesson').forEach(l => {
+    const any = l.querySelectorAll('.sc-mp:not(.sc-hide)').length > 0;
+    l.classList.toggle('sc-hide', !any);
+    if (st !== 'all' && any) toggle(l, true);
+  });
+  body.querySelectorAll('.sc-part').forEach(p => {
+    p.classList.toggle('sc-hide', p.querySelectorAll('.sc-lesson:not(.sc-hide)').length === 0);
+  });
+});
+</script>
+</body>
+</html>

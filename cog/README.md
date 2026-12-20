@@ -43,6 +43,10 @@ earns trust after it clears this repo's real out-of-sample bar.
 ```
 cog/
   hub.html      — curriculum map for both categories, linked from index.html
+  state-checklist.html — the 13-lesson 2026 Quant & Macro course (education/QUANT_MACRO_COURSE_2026.md)
+                   as a main-point / sub-point hierarchy, with a PROPOSED state engine against each main
+                   point and what this repo already has. The engine column is ours, not the course's; the
+                   claims banked null or underpowered here are marked and must not be built as signals.
   lessons/*.html — 29 files: 10 Course Notes + 2 COG, where Course Note 2 (Quant & Macro) is an index plus
                    six lessons in eight parts (qm-1, qm-2 + qm-2b, qm-3 … qm-5, qm-6 + qm-6b, each with a
                    -micro Visual Guide) and a reference page; reusing
