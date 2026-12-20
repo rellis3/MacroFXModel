@@ -42,6 +42,8 @@
  *             high above the clock placebo. Even then exploratory: next step a prereg on the forward record.
  *   DIDN'T  = pooled net range entirely below 0, OR high - low range covering 0 (the odds add nothing to a bracket).
  *   Otherwise undecided; the smallest detectable effect (2.8 x SE) is printed.
+ * FIX 2026-12-20 after the first run (rule unchanged): the replay stores odds in thousandths, so run 1 compared 331 with
+ *   0.50 - every touch was 'high', 9 were 'low'. Odds are now divided by 1000. Run 1's ceiling arm (bigout) was unaffected.
  * OI: not used. The OI history we hold starts in August 2026 and the banked strike cross-section was NULL; it could be
  *   a later split if this base shows anything, not before.
  */
@@ -96,7 +98,8 @@ function load(MK) {
         if (e.kind !== 'level' || e.big == null) continue;
         let fb = Math.floor(e.t / BAR); while (fb <= last && d.c[fb] == null) fb++;
         if (fb >= last) continue;
-        ev.push({ t: e.t, bar: fb, big: e.big, big0: e.big0, bigout: e.bigout });
+        // the replay stores odds in thousandths (od() in u1_levels.py): 331 = 0.331
+        ev.push({ t: e.t, bar: fb, big: e.big / 1000, big0: e.big0 == null ? null : e.big0 / 1000, bigout: e.bigout });
       }
       ev.sort((a, b) => a.t - b.t);
       days.push({ date, unit, h: d.h, l: d.l, c: d.c, last, ev });

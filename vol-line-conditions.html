@@ -279,6 +279,23 @@
     <div class="note" id="rideNote"></div>
   </div>
 
+  <div class="card" id="bracket">
+    <h2>20 &middot; Long vol on CFD: a breakout bracket when the big-move odds are high <span class="chip c-null">exploratory: did not work</span></h2>
+    <div class="key">
+      <div class="p" style="margin:0"><b>The idea (20 Dec 2026, from C.OG's long-straddle messages).</b> A straddle pays when the next move is bigger
+      than was priced. A CFD cannot buy that curve; the nearest copy is a two-sided stop bracket. At a touch whose big-move odds are 50% or more,
+      put a buy stop 0.10 day-ranges above the touch-bar close and a sell stop the same distance below. The first fill cancels the other, the
+      opposite level is the stop, and the trade closes after 60 minutes. Spread once a trade plus half a spread of slippage for each stop that
+      fills. The rule and what would count as "worked" were fixed before the run.</div>
+    </div>
+    <div id="brTop"><div class="note">Loading&hellip;</div></div>
+    <h3>The rule against its comparisons, all 40 markets</h3>
+    <div id="brBench" class="tw"></div>
+    <h3>Bracket size and stop (6 tries, so the best is not a result)</h3>
+    <div id="brVar" class="tw"></div>
+    <div class="note" id="brNote"></div>
+  </div>
+
   <div class="card">
     <h2>What it all says</h2>
     <div class="p" id="saysTop"></div>
@@ -362,7 +379,7 @@ function render(){
   renderAcross();
   renderAtlas();
   renderOdds();
-  renderRide();
+  renderRide(); renderBracket();
   const m = D?.[MK];
   if (!m) {
     const msg = `<div class="note">${MK} is not one of the four markets sections 1 to 7 were run on
@@ -759,6 +776,34 @@ async function renderAtlas(){
 
 
 /** Section 19: the ride rule (scripts/vol-line-ride). Exploratory. */
+async function renderBracket(){
+  if (!$('brTop') || renderBracket.done) return;
+  let J = null;
+  try { const q = await fetch('analysis/output/vol-line-bracket/results.json', {cache:'no-store'}); J = q.ok ? await q.json() : null; } catch (e) { J = null; }
+  if (!J) { $('brTop').innerHTML = '<div class="note">No results file. Built by <code>node scripts/vol-line-bracket/run.mjs</code>.</div>'; return; }
+  renderBracket.done = true;
+  const P = J.pooled, C = J.counts, h = P.high, d4 = v => fin(v) ? (v >= 0 ? '+' : '\u2212') + Math.abs(v).toFixed(4) : '\u2013';
+  const rng = x => `${d4(x.net_dr)} <span class="mut">[${d4(x.net_dr_ci[0])}, ${d4(x.net_dr_ci[1])}]</span>`;
+  $('brTop').innerHTML = `<div class="p"><b>After costs it lost on ${C.high_net_positive.of - C.high_net_positive.positive} of ${C.high_net_positive.of} markets</b>, in both halves.
+    Pooled: <b>${d4(h.net_dr)} day-ranges a trade</b> (95% range ${d4(h.net_dr_ci[0])} to ${d4(h.net_dr_ci[1])}) on ${h.n.toLocaleString()} trades; before costs ${d4(h.gross_dr)}.
+    <b>The odds add nothing to a bracket:</b> high minus low odds = ${d4(P.high_minus_low.diff)} (range ${d4(P.high_minus_low.ci[0])} to ${d4(P.high_minus_low.ci[1])}).</div>`;
+  const tbl = rows => `<table><thead><tr><th>Bracket</th><th>trades</th><th>net a trade [95% range]</th><th>before costs</th><th>wins</th></tr></thead><tbody>
+    ${rows.filter(([k]) => P[k]).map(([k, n]) => { const x = P[k]; return `<tr><td>${n}</td><td>${x.n.toLocaleString()}</td><td>${rng(x)}</td>
+      <td>${d4(x.gross_dr)}</td><td>${n1(x.win_pct)}%</td></tr>`; }).join('')}</tbody></table>`;
+  $('brBench').innerHTML = tbl([['high', '<b>Big-move odds 50%+ (the rule)</b>'], ['high_h1', '&nbsp;&nbsp;before 2023-11'], ['high_h2', '&nbsp;&nbsp;from 2023-11'],
+    ['high_cost_x2', '&nbsp;&nbsp;double costs'], ['base_high', '&nbsp;&nbsp;base odds only (no vol layers)'], ['low', 'Big-move odds under 20%'], ['all', 'Every touch'],
+    ['clock', 'Same hour, a random day (no touch)'], ['ceiling', 'Hindsight: only touches where a big move DID follow']]);
+  const V = [];
+  for (const d of [0.05, 0.1, 0.2]) for (const [st, lab] of [['opp', 'stop at the other side'], ['ref', 'stop at the touch price']]) V.push(['var_d' + d + '_' + st, `\u00b1${d} day-range, ${lab}`]);
+  $('brVar').innerHTML = tbl(V);
+  $('brNote').innerHTML = `<b>Why it fails.</b> The size read is real: on 8 markets, touches with odds of 50%+ moved 0.36 day-ranges in the next hour
+    against 0.23 for odds under 20%, and 67% became big moves against 12%. But the net move was 45% of the hour's range in both groups: bigger,
+    not more one-way. A bracket only earns on one-way moves, so more size means bigger wins and bigger losses in equal measure. Even knowing the
+    big move was coming (hindsight row), it made ${d4(P.ceiling.gross_dr)} before costs and lost after them on ${C.ceiling_net_positive.of - C.ceiling_net_positive.positive} of 40 markets.
+    Paying for size alone is what an option does; this is what the paper straddle bot tests. <b>Exploratory, not pre-registered.</b> An independent
+    bug audit rebuilt GOLD, NQ and GBPNZD with its own code and matched exactly (<code>analysis/output/vol-line-bracket/RESULTS.md</code>).`;
+}
+
 async function renderRide(){
   if (!$('rideTop') || renderRide.done) return;
   let J = null;
@@ -1007,7 +1052,7 @@ async function renderOdds(){
     $('fifths').innerHTML = `<div class="err">Could not load the backtest table: ${e.message}</div>
       <div class="note">It is served from <code>${R}tables/be6_arrow_direction.json</code>, the same place the Replay study reads from.
       Sections 8 to 12 do not depend on it.</div>`;
-    renderAcross(); renderAtlas(); renderOdds(); renderRide();
+    renderAcross(); renderAtlas(); renderOdds(); renderRide(); renderBracket();
     return;
   }
   try {
