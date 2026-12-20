@@ -7,7 +7,7 @@
 // title bar, Shift + arrows resize it. On a phone the tiles stack and cannot be dragged.
 //
 // A PREVIEW feature (registry id tab.workspace): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
-import { PANELS, COLS, snap, homeSection, moveTile, resizeTile, tileLabel } from './workspaceCore.js';
+import { PANELS, COLS, snap, homeSection, moveTile, resizeTile, tileLabel, STARTERS } from './workspaceCore.js';
 import { createWorkspaceState } from './workspaceState.js';
 import { createAdopter } from './panelAdopter.js';
 
@@ -52,7 +52,7 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
   // ── drawing ──
   function drawBar() {
     const cur = state.current;
-    pick.innerHTML = `<optgroup label="Built in">${state.allNames().slice(0, 3).map(n => `<option value="${esc(n)}"${n === cur.name && cur.source === 'starter' ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`
+    pick.innerHTML = `<optgroup label="Built in">${state.allNames().slice(0, STARTERS.length).map(n => `<option value="${esc(n)}"${n === cur.name && cur.source === 'starter' ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`
       + (state.saved.length ? `<optgroup label="Saved by the desk">${state.saved.map(l => `<option value="${esc(l.name)}"${l.name === cur.name && cur.source === 'saved' ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</optgroup>` : '')
       + (cur.source === 'new' ? `<optgroup label="Open now"><option value="" selected>${esc(cur.name)} (not saved)</option></optgroup>` : '');
     const used = new Set(state.current.tiles.map(t => t.id)), groups = new Map();

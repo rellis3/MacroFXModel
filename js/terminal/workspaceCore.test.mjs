@@ -1,6 +1,7 @@
 // node js/terminal/workspaceCore.test.mjs: the layout model (shape, unknown surfaces dropped safely, no overlap, starters, files).
 import assert from 'node:assert/strict';
 import { COLS, MAX_TILES, STARTERS, PANELS, sanitizeLayout, resolve, addTile, removeTile, moveTile, resizeTile, exportLayout, parseImport, uniqueName, sanitizeStore, homeSection, cleanName, snap, isPanel, tileLabel } from './workspaceCore.js';
+import { SURFACES } from './tabRegistry.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const noOverlap = tiles => tiles.every((a, i) => tiles.every((b, j) => i === j || !(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)));
 const inGrid = tiles => tiles.every(t => t.x >= 0 && t.w >= 1 && t.x + t.w <= COLS && t.y >= 0 && t.h >= 1 && Number.isInteger(t.x + t.y + t.w + t.h));
@@ -44,7 +45,14 @@ ok(removeTile(t, 'panel.macro.vol').length === 1, 'removeTile');
 ok(snap(137, 48) === 3 && snap(10, 0) === 0, 'snap');
 
 // starters: registered panels only, valid shape
-ok(STARTERS.length >= 3 && STARTERS.map(s => s.name).join() === 'Morning,Rates,Event day', 'the three starters');
+ok(STARTERS.map(s => s.name).join() === 'Morning,Rates,Event day,Morning walk', 'the starters, the three originals first');
+{ // the Morning walk screen reads in the walk's own order: each question's panel sits above the next question's, and the desk's read comes last
+  const mw = STARTERS[3], y = id => mw.tiles.find(t => t.id === id)?.y ?? -1;
+  const order = ['panel.ov.movedwhy', 'panel.macro.cbsummary', 'panel.ov.releases', 'panel.ov.dayshape', 'panel.ov.priceread', 'panel.macro.releases', 'panel.ov.book'];
+  ok(order.every(id => y(id) >= 0) && order.every((id, i) => i === 0 || y(id) > y(order[i - 1])), 'Morning walk: top to bottom in the walk order');
+  ok(mw.tiles.every(t => t.y <= y('panel.ov.book') || t.id === 'panel.ov.riskwarn' || t.id === 'panel.ov.regime'), 'Morning walk: nothing but the desk\'s own panels sits below its read');
+  ok(mw.tiles.every(t => !SURFACES.find(s => s.id === t.id)?.hidden), 'Morning walk: no trade, P&L, internal or preview panel');
+}
 for (const s of STARTERS) {
   const { layout, dropped } = sanitizeLayout(s);
   ok(dropped.length === 0 && layout.tiles.length === s.tiles.length, `starter ${s.name}: every tile is a registered panel`);

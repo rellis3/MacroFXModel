@@ -144,7 +144,7 @@ test('workspace commands: WORKSPACE <name> loads a starter or a saved layout, SA
   assert.deepEqual(top('workspace', cmds).cmd.id, 'tab.workspace');
   assert.deepEqual(top('workspace rates', cmds).action, { kind: 'workspace', name: 'Rates' });
   assert.deepEqual(top('ws team', cmds).action, { kind: 'workspace', name: 'Team view' }, 'a saved name, by prefix, through an alias');
-  assert.match(top('workspace nope', cmds).error, /No workspace called "nope".*Morning, Rates, Event day, Team view/);
+  assert.match(top('workspace nope', cmds).error, /No workspace called "nope".*Morning, Rates, Event day, Morning walk, Team view/);
   assert.deepEqual(top('save workspace my morning', cmds).action, { kind: 'workspace-save', name: 'my morning' }, 'typed capitals are kept');
   assert.deepEqual(top('save desk', cmds).action, { kind: 'workspace-save', name: 'desk' });
   assert.match(top('save workspace rates', cmds).error, /built-in starter/);
