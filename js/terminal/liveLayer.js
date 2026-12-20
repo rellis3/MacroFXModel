@@ -295,7 +295,9 @@ function patchTape(doc) {
   for (const n of names) {
     const b = tapeBits(LIVE.markets[n]);
     for (const sp of el.querySelectorAll(`[data-pt="${globalThis.CSS?.escape ? globalThis.CSS.escape(n) : n}"]`)) {
-      sp.querySelector('.v').textContent = b.v; const c = sp.querySelector('.c'); c.textContent = b.c; c.className = `c ${b.cls}`; sp.querySelector('.u').textContent = b.u;
+      const v = sp.querySelector('.v');
+      if (v.textContent && v.textContent !== b.v) { sp.classList.remove('tick'); void sp.offsetWidth; sp.classList.add('tick'); }      // the price changed since the last update: a brief flash (terminal-tabs.css pk-tick)
+      v.textContent = b.v; const c = sp.querySelector('.c'); c.textContent = b.c; c.className = `c ${b.cls}`; sp.querySelector('.u').textContent = b.u;
     }
   }
 }

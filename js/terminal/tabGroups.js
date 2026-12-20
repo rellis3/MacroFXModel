@@ -9,6 +9,16 @@ const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS) || '{}') 
 const lsPut = o => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) { /* private window */ } };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+/** Which nav button a key press asks for (0-based), or null when it is not a plain digit or the page is not listening for one. */
+export function groupKeyIndex(e, doc) {
+  if (!e || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented || !/^[0-9]$/.test(String(e.key))) return null;
+  const t = e.target, tag = String(t?.tagName ?? '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || t?.isContentEditable) return null;
+  const open = sel => { const el = doc.querySelector?.(sel); return !!el && !el.hidden; };
+  if (open('#jarvis') || open('#cmdk-back') || open('#modal')) return null;
+  return e.key === '0' ? 9 : +e.key - 1;
+}
+
 export function mountTabGroups(doc = document) {
   const orig = doc.getElementById('tabs');
   if (!orig || doc.getElementById('tabsMerged')) return false;
@@ -42,6 +52,13 @@ export function mountTabGroups(doc = document) {
     const last = lsGet()[g.id], t = ok.includes(last) ? last : ok[0]; if (t) go(t);
   });
   pills.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) go(b.dataset.p); });
+  // NUMBER KEYS (2026-12-20): 1 to 9 open the first nine nav buttons, 0 the tenth, in the order they are drawn. Never while typing, with a modifier held, or while a
+  // window that owns the keyboard is open (the command line, a modal, the full-screen H.E.L.I.X. view, which uses the same keys for its own sections).
+  doc.addEventListener('keydown', e => {
+    const n = groupKeyIndex(e, doc); if (n == null) return;
+    const b = nav.querySelectorAll('button[data-g]')[n]; if (!b) return;
+    e.preventDefault(); b.click();
+  });
   new MutationObserver(() => { const g = groupOf(current()); if (g) { const m = lsGet(); if (m[g] !== current()) { m[g] = current(); lsPut(m); } } refresh(); })
     .observe(orig, { attributes: true, attributeFilter: ['aria-selected'], subtree: true });
   refresh();
