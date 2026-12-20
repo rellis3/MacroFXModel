@@ -615,3 +615,9 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     book's bars (trend, volatility, a CUSUM break alarm; description, untested as predictors) and what changed against the stored snapshots.
   - View: asset-bias.html. Hub: regime.html, regime-viewer.html and regime-backtest.html moved to Retired (nothing deleted; routes unchanged).
     The hub now applies a retirement over a saved layout once (`NAV_MOVES`), keeping the rest of the owner's layout.
+- **2026-12-20:** `asset-bias` intraday (owner: "add the intraday watch flags and shadow re-read"; "track the price in OANDA at the read times and see
+  if over the day the bias was right"). Four write-once reads a weekday (06:00, 08:00, 14:30, 21:00 London; KV `asset_bias_rev_<date>_<hhmm>`):
+  every market's OANDA mid against the midnight snapshot's close, watch flags (1.5 daily sigma against the bias; high-impact releases since
+  midnight) and a shadow re-read (the swing book rebuilt with the live mid as today's bar). The bias never changes intraday. Routes
+  `/api/core/asset-bias/intraday` and `/api/core/asset-bias/record` (the midnight bias graded to each read and to the day close against a
+  same-mix benchmark, excess interval taken across days; shadow flips graded from their read to the close). Under 60 days: a running count.

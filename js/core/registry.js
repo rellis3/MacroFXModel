@@ -192,7 +192,7 @@ export const DATASETS = {
   },
   'asset-bias': {
     layer: 4, status: 'shadow', name: 'Asset bias (one bias per market: layers, economies, price state, what changed)', since: '2026-12-19',
-    module: 'js/core/assetBias.js', routes: { core: '/api/core/asset-bias' },
+    module: 'js/core/assetBias.js', routes: { core: '/api/core/asset-bias', intraday: '/api/core/asset-bias/intraday', record: '/api/core/asset-bias/record' },
     shape: 'data: { today, rules, layers[], counts, snapshots, ranking[] { asset, cls, bias, strength, read, score, call, confidence, trend, vol, since, changed }, changes[] { asset, kind bias|trend|vol|break|macro, date, text }, assets[ASSET]: { bias BULLISH|BEARISH|NEUTRAL|NO DATA, strength STRONG|FIRM|LEAN|null, read, score (the swing book score), why, call { side, confidence, hold, watchOnly, why }, layers[] { id, name, contribution, weight, share, inputs[] { key, label, evidence, z, push, weight, firing, note } }, macro { economies[] { ccy, role, label, clear, growth, inflation, policy, series, line }, read, gap }, price { trend { state UP|DOWN|RANGE, since, days, previous, t }, vol { state QUIET|NORMAL|LOUD, since, days, pct, sigma20Pct }, brk { pressure, side, lastAlarm } }, history { since, snapshots, previous, flips, change1, series[] }, changed, changes[] } }',
     builtOn: 'in process: swing-book (L4: the score and every input vote, unchanged), swing-bias (L4: the FX slow vote split back into its inputs), country-regime (L3), the swing book daily bars (price state), the stored swing-book midnight snapshots (bias history). No new weights',
     oldWays: ['regime.html (US-only quadrant page; hub: Retired)', 'regime-viewer.html and regime-backtest.html (HMM regime bot pages; hub: Retired)'],

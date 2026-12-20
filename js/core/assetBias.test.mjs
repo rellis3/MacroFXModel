@@ -1,6 +1,6 @@
 // node js/core/assetBias.test.mjs
 import assert from 'node:assert/strict';
-import { coreStore, biasOf, layerOf, layersFor, priceState, biasHistory, economiesFor, LAYERS, RULES } from './assetBias.js';
+import { coreStore, biasOf, layerOf, layersFor, priceState, biasHistory, economiesFor, LAYERS, RULES, intradayRead, gradeRecord, SLOTS, slotKey, RULES_INTRADAY, eventCcysFor } from './assetBias.js';
 import * as SB from './swingBook.js';
 import * as SWB from './swingBias.js';
 import * as CR from './countryRegime.js';
@@ -132,4 +132,76 @@ assert.equal(e.data.ranking.length, SB.ASSETS.length);
 { const fake = structuredClone(swingBook); fake.data.assets.EURUSD.inputs.push({ key: 'somethingNew', label: 'x', evidence: 'U', push: 0, z: 1 });
   const x = coreStore({ swingBook: fake, swingBias, countryRegime, bars, history: [] }, { now, today }); assert.ok(x.quality.issues.some(i => i.key === 'EURUSD' && i.id === 'mapped')); }
 assert.match(e.notes.join(' '), /Nothing is re-weighted/);
+
+// ── intraday reads
+assert.deepEqual(SLOTS.map(slotKey), ['0600', '0800', '1430', '2100']);
+assert.deepEqual(eventCcysFor({ asset: 'EURJPY', cls: 'FX' }), ['EUR', 'JPY']); assert.deepEqual(eventCcysFor({ asset: 'DE40', cls: 'IDX' }), ['EUR', 'USD']);
+assert.deepEqual(eventCcysFor({ asset: 'US500', cls: 'IDX' }), ['USD']); assert.deepEqual(eventCcysFor({ asset: 'XAUUSD', cls: 'METAL' }), ['USD']);
+{ const snap = { today, assets: {
+    EURUSD: { asset: 'EURUSD', sym: 'EUR_USD', cls: 'FX', label: 'EUR/USD', score: 0.6, lastClose: 1.1000, lastDate: '2026-12-17', sigmaDailyPct: 0.5 },
+    USDJPY: { asset: 'USDJPY', sym: 'USD_JPY', cls: 'FX', label: 'USD/JPY', score: -0.4, lastClose: 150, lastDate: '2026-12-17', sigmaDailyPct: 0.6 },
+    US500: { asset: 'US500', sym: 'SPX500_USD', cls: 'IDX', label: 'S&P 500', score: 0.05, lastClose: 6000, lastDate: '2026-12-17', sigmaDailyPct: 1 },
+    GOLD0: { asset: 'GOLD0', sym: 'XAU_USD', cls: 'METAL', label: 'Gold', score: 0.9, lastClose: null, lastDate: null, sigmaDailyPct: 1 } } };
+  const mid = Date.parse('2026-12-18T00:00:00Z'), at = Date.parse('2026-12-18T14:35:00Z');
+  const events = [{ country: 'US', event: 'CPI', impact: 'High', ms: Date.parse('2026-12-18T13:30:00Z'), actual: '0.4%', estimate: '0.3%' },
+    { country: 'JP', event: 'BoJ', impact: 'High', ms: Date.parse('2026-12-18T16:00:00Z'), actual: null },   // later than now: not shown
+    { country: 'GB', event: 'CPI', impact: 'High', ms: Date.parse('2026-12-18T07:00:00Z'), actual: '3%' },   // not EUR/USD's, not USD/JPY's
+    { country: 'US', event: 'Claims', impact: 'Medium', ms: Date.parse('2026-12-18T13:30:00Z'), actual: '220K' },   // not high impact
+    { country: 'US', event: 'PPI', impact: 'High', ms: Date.parse('2026-12-17T13:30:00Z'), actual: '1%' }];   // before midnight
+  const shadow = { assets: { EURUSD: { score: -0.2 }, USDJPY: { score: -0.5 } } };
+  const r = intradayRead({ snap, shadow, live: { EUR_USD: 1.0890, USD_JPY: 150.3, SPX500_USD: 6010 }, events, date: today, slot: '1430', now: at, midnightMs: mid });
+  assert.equal(r.slot, '1430'); assert.equal(r.date, today);
+  const e = r.rows.EURUSD;   // bullish at midnight, fell 1% = 2 sigma: against
+  assert.equal(e.bias, 'BULLISH'); assert.equal(e.movePct, -1); assert.equal(e.moveSigma, -2); assert.equal(e.withSigma, -2);
+  assert.ok(e.watch.some(w => w.kind === 'against')); assert.deepEqual(e.watch.filter(w => w.kind === 'release').map(w => w.event), ['CPI']);
+  assert.match(e.watch.find(w => w.kind === 'release').text, /0.4% vs 0.3% expected/);
+  assert.deepEqual(e.shadow, { score: -0.2, bias: 'BEARISH', read: 'LEAN BEARISH', flipped: true });
+  const j = r.rows.USDJPY;   // bearish, rose 0.2% = 0.33 sigma: not enough to flag
+  assert.equal(j.watch.filter(w => w.kind === 'against').length, 0); assert.equal(j.shadow.flipped, false);
+  assert.equal(r.rows.US500.bias, 'NEUTRAL'); assert.equal(r.rows.US500.withSigma, null); assert.ok(!r.rows.US500.watch.some(w => w.kind === 'against'));
+  assert.equal(r.rows.US500.shadow, null);
+  assert.equal(r.rows.GOLD0.bias, 'NO DATA'); assert.equal(r.rows.GOLD0.px, null); assert.equal(r.rows.GOLD0.movePct, null);
+  assert.equal(RULES_INTRADAY.shockK, SB.RULES.shockK);
+  // the latest read rides on the main answer
+  const x = coreStore({ swingBook, swingBias, countryRegime, bars, history: [], intraday: { ...r, rows: { EURUSD: e } } }, { now, today });
+  assert.equal(x.data.assets.EURUSD.intraday.slot, '1430'); assert.equal(x.data.assets.EURUSD.intraday.withSigma, -2); assert.equal(x.data.assets.GBPUSD.intraday, null);
+  assert.equal(x.data.intradaySlot, '1430'); assert.equal(x.data.watchCount, 1); assert.equal(x.data.ranking.find(q => q.asset === 'EURUSD').watch, e.watch.length);
+  // the bias itself is never changed by an intraday read
+  assert.equal(x.data.assets.EURUSD.bias, A.EURUSD.bias); assert.equal(x.data.assets.EURUSD.score, A.EURUSD.score); }
+
+// ── the shadow re-read on the real swing book: today's live bar moves the price inputs, nothing dated after it is read
+{ const date = today, next = '2026-12-19', live = {};
+  for (const [sym, b] of Object.entries(bars)) live[sym] = b.at(-1).c * (sym === 'XAU_USD' ? 0.97 : 1);
+  const b2 = Object.fromEntries(Object.entries(bars).map(([sym, b]) => [sym, [...b.filter(x => x.date < date), { date, o: live[sym], h: live[sym], l: live[sym], c: live[sym] }]]));
+  const sh = SB.coreStore({ swingBias, y2, bars: b2, series, prev: null, cot: null, surprise: null, events: [] }, { now, today: next }).data;
+  assert.equal(sh.assets.XAUUSD.lastDate, date); assert.equal(sh.assets.EURUSD.lastDate, date);
+  const g0 = swingBook.data.assets.XAUUSD.inputs.find(i => i.key === 'mom63'), g1 = sh.assets.XAUUSD.inputs.find(i => i.key === 'mom63');
+  assert.ok(g1.z < g0.z, 'a 3% fall in gold today lowers its 3-month trend input'); }
+
+// ── the day record
+{ const mk = (date, rows) => ({ date, slot: '0600', rows });
+  const row = (bias, ref, px, cls = 'FX', shadow = null) => ({ cls, bias, ref, px, sigmaPct: 1, shadow });
+  const days = [
+    // day 1: everything rose. Bullish calls hit, the bearish one missed. Benchmark = 2/3 long x 1 up + 1/3 short x 0 = 0.667; hit 0.667: no excess
+    { date: '2026-12-14', reads: { '0600': mk('2026-12-14', { A: row('BULLISH', 100, 101), B: row('BULLISH', 100, 101), C: row('BEARISH', 100, 101), N: row('NEUTRAL', 100, 105) }),
+        '1430': mk('2026-12-14', { A: row('BULLISH', 100, 102), B: row('BULLISH', 100, 99), C: row('BEARISH', 100, 98, 'FX', { bias: 'BULLISH', flipped: true }), N: row('NEUTRAL', 100, 105) }) },
+      close: { A: 103, B: 98, C: 99, N: 104 } },
+    // day 2: mixed. A up (bullish hit), B down (bullish miss), C down (bearish hit). up share 1/3, long share 2/3: benchmark 2/3 x 1/3 + 1/3 x 2/3 = 0.444; hit 0.667
+    { date: '2026-12-15', reads: { '0600': mk('2026-12-15', { A: row('BULLISH', 100, 101), B: row('BULLISH', 100, 99), C: row('BEARISH', 100, 99) }) }, close: { A: 101, B: 99, C: 99 } },
+    { date: '2026-12-16', reads: {}, close: {} },   // no reads: not a day
+  ];
+  const g = gradeRecord(days);
+  assert.equal(g.days, 2);
+  const h6 = g.horizons['0600'];
+  assert.equal(h6.calls, 6); assert.equal(h6.hits, 4); assert.equal(h6.hitRate, 0.667); assert.equal(h6.days, 2);
+  assert.equal(h6.excess, +(((2 / 3 - 2 / 3) + (2 / 3 - 4 / 9)) / 2).toFixed(3)); assert.ok(h6.excessCi[0] <= h6.excess && h6.excess <= h6.excessCi[1]);
+  assert.ok(h6.hitCi[0] < 0.667 && h6.hitCi[1] > 0.667); assert.equal(h6.meanWithSigma, +((1 + 1 - 1 + 1 - 1 + 1) / 6).toFixed(3));
+  const hc = g.horizons.close;   // day 1 close: A 103 hit, B 98 miss, C 99 hit; day 2: A hit, B miss, C hit
+  assert.equal(hc.calls, 6); assert.equal(hc.hits, 4);
+  assert.equal(g.horizons['1430'].days, 1); assert.equal(g.horizons['1430'].calls, 3);   // the 14:30 read only on day 1 (B and C reversed, A kept going)
+  assert.equal(g.horizons['1430'].hits, 2);
+  // the one shadow flip: C read bullish at 14:30 at 98, closed 99: the shadow was right, the midnight bias was not
+  assert.equal(g.flips.n, 1); assert.equal(g.flips.shadowRight, 1); assert.equal(g.flips.midnightRight, 0); assert.equal(g.flips.recent[0].moveToClosePct, 1.02);
+  assert.match(g.verdict, /too few days to judge/);
+  assert.equal(gradeRecord([]).days, 0); assert.equal(gradeRecord([]).horizons.close.hitRate, null); }
 console.log(`assetBias: ok (${e.data.counts.bullish} bullish, ${e.data.counts.bearish} bearish, ${e.data.counts.neutral} neutral)`);

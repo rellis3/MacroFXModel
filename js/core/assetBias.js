@@ -244,6 +244,7 @@ function changesFor(hist, ps, macro, today) {
  */
 export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
   const sb = inputs.swingBook, A = sb?.data?.assets ?? {}, pairs = inputs.swingBias?.data?.pairs ?? {}, cr = inputs.countryRegime ?? null, bars = inputs.bars ?? {};
+  const intra = inputs.intraday ?? null;   // today's newest intraday read (intradayRead output) or null
   const hist = (inputs.history ?? []).filter(h => h && h.date && h.date < today).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-RULES.histMax);
   const assets = {}, qItems = {}, changes = [];
   for (const a of Object.values(A)) {
@@ -264,6 +265,7 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
       call: { side: a.call, confidence: a.confidence ?? null, hold: a.hold ?? null, watchOnly: !!a.watchOnly, why: a.why ?? null },
       layers: L.layers, macro, price: ps,
       history: h, changed: ch.some(c => c.kind !== 'macro'), changes: ch,   // a macro change belongs to the economy: listed once on the board, not a flag on every market that reads it
+      intraday: intra?.rows?.[a.asset] ? { slot: intra.slot, at: intra.at, ...intra.rows[a.asset] } : null,
       lastClose: a.lastClose ?? ps.lastClose, lastDate: a.lastDate ?? ps.lastDate, sigmaDailyPct: a.sigmaDailyPct ?? null, eventRisk: a.eventRisk ?? [],
     };
     for (const c of ch) if (c.kind !== 'macro') changes.push({ asset: a.asset, label: a.label, cls: a.cls, ...c });
@@ -281,7 +283,8 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
   const list = Object.values(assets), order = { BULLISH: 0, NEUTRAL: 1, BEARISH: 2, 'NO DATA': 3 };
   const ranking = [...list].sort((x, y) => (order[x.bias] - order[y.bias]) || (y.score ?? 0) - (x.score ?? 0))
     .map(x => ({ asset: x.asset, label: x.label, cls: x.cls, bias: x.bias, strength: x.strength, read: x.read, score: x.score, call: x.call.side, confidence: x.call.confidence,
-      trend: x.price.trend?.state ?? null, vol: x.price.vol?.state ?? null, since: x.history.since, changed: x.changed }));
+      trend: x.price.trend?.state ?? null, vol: x.price.vol?.state ?? null, since: x.history.since, changed: x.changed,
+      withSigma: x.intraday?.withSigma ?? null, watch: x.intraday?.watch?.length ?? 0, shadow: x.intraday?.shadow?.bias ?? null }));
   const count = k => list.filter(x => x.bias === k).length;
   const src = [['swing-book', 'Swing book score and inputs (core L4)', sb?.asOf], ['swing-bias', 'FX slow layers (core L4)', inputs.swingBias?.asOf],
     ['country-regime', 'Economies (core L3)', cr?.asOf], ['oanda-d1', 'Daily bars (OANDA D1)', list.map(x => x.price.lastDate).filter(Boolean).sort().at(-1)],
@@ -298,9 +301,113 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
       'Layer weight = the largest vote the layer\'s inputs can cast on that market: a validated input a full vote past its tested threshold, unproven 0.25, held-untested 0.15, tested-null and shadow inputs none. Contributions add up to the score.',
       'Economies (growth x inflation, policy path) are context with no vote: the quadrant tilt is UNDERPOWERED on this desk. Germany reads the euro area.',
       'Price state (trend, volatility, break alarm) is description with no vote. Its cut-offs are textbook defaults, frozen, and not tested as predictors.',
+      'Intraday (06:00, 08:00, 14:30, 21:00 London): the move since midnight, watch flags (a move of 1.5 daily sigma against the bias; high-impact releases since midnight) and a SHADOW re-read of the score with the live price. None of these changes the bias, and none is tested. The record grades the midnight bias over the day against a same-mix benchmark.',
       `Bias history comes from the stored midnight snapshots (${hist.length} held${hist.length ? `, from ${hist[0].date}` : ''}): "since" cannot go back further than the first one.`,
     ],
     data: { today, rules: RULES, layers: LAYERS, counts: { bullish: count('BULLISH'), bearish: count('BEARISH'), neutral: count('NEUTRAL'), noData: count('NO DATA'), changed: list.filter(x => x.changed).length },
+      intradaySlot: intra?.slot ?? null, intradayAt: intra?.at ?? null, watchCount: list.filter(x => intra?.rows?.[x.asset]?.watch?.length).length,
       ranking, changes: changes.sort((x, y) => (String(y.date) < String(x.date) ? -1 : 1)), assets, snapshots: hist.length },
   });
+}
+
+// ── INTRADAY (owner 2026-12-20: "add the intraday watch flags and shadow re-read"; "track the price in OANDA at the read times and see if over the day
+// the bias was right"). Four write-once reads a weekday (06:00, 08:00, 14:30, 21:00 London, the swing book's review times). Each read keeps, per market:
+//   - the OANDA mid at the read, and the move since London midnight (the midnight anchor = the swing book snapshot's last close), in % and in daily sigma
+//   - WATCH FLAGS (shown only, untested): a move against the midnight bias of RULES_INTRADAY.shockK sigma or more (the swing book's shock rule), and
+//     high-impact releases for the market's currencies that printed since midnight
+//   - a SHADOW RE-READ: the swing book score rebuilt with the live price as today's bar (price inputs move; yields and FRED do not, they publish a
+//     day late). Never changes the bias: it is stored so its record can be scored.
+// The record grades the MIDNIGHT bias on the move from midnight to each read and to the day's close, against a benchmark that has the same long/short
+// mix on the same rows (so a day when everything rose does not count as skill), and grades each shadow flip on the move from the read to the close.
+
+export const SLOTS = [[6, 0], [8, 0], [14, 30], [21, 0]];
+export const slotKey = ([h, m]) => `${String(h).padStart(2, '0')}${String(m).padStart(2, '0')}`;
+export const RULES_INTRADAY = { shockK: 1.5, minDaysToJudge: 60 };
+const CTRY = { US: 'USD', EU: 'EUR', EZ: 'EUR', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', GB: 'GBP', UK: 'GBP', JP: 'JPY', CA: 'CAD', AU: 'AUD', NZ: 'NZD', CH: 'CHF' };
+const dirOf = b => (b === 'BULLISH' ? 1 : b === 'BEARISH' ? -1 : 0);
+/** The currencies whose releases move a market (FX: both legs; an index: home and the dollar; metals and energy: the dollar). */
+export const eventCcysFor = a => (a.cls === 'FX' ? [a.asset.slice(0, 3), a.asset.slice(3)] : a.cls === 'IDX' ? [...new Set([HOME[a.asset] ?? 'USD', 'USD'])] : ['USD']);
+
+/**
+ * One intraday read (pure). snap = the swing book midnight snapshot data ({ today, assets }), shadow = the swing book data rebuilt with the live price
+ * as today's bar (or null), live = { sym: mid }, events = event-calendar rows, midnightMs = London midnight of `date` in ms.
+ * Returns { date, slot, at, rows: { ASSET: { sym, cls, label, bias, score, ref, refDate, px, movePct, moveSigma, withSigma, shadow, watch[] } } }.
+ */
+export function intradayRead({ snap, shadow = null, live = {}, events = [], date, slot, now = Date.now(), midnightMs }) {
+  const rows = {};
+  for (const a of Object.values(snap?.assets ?? {})) {
+    const b = a.lastDate == null ? biasOf(NaN) : biasOf(num(a.score)), ref = num(a.lastClose), px = num(live[a.sym]), sig = num(a.sigmaDailyPct);
+    const movePct = fin(ref) && fin(px) && ref > 0 ? (px / ref - 1) * 100 : NaN, moveSigma = fin(movePct) && sig > 0 ? movePct / sig : NaN, d = dirOf(b.bias);
+    const watch = [];
+    if (d && fin(moveSigma) && d * moveSigma <= -RULES_INTRADAY.shockK) watch.push({ kind: 'against', text: `moved ${r2(Math.abs(moveSigma))} daily sigma against the ${b.bias.toLowerCase()} bias since midnight` });
+    const ccys = eventCcysFor(a);
+    for (const e of events ?? []) {
+      if (!e || String(e.impact).toLowerCase() !== 'high' || !fin(e.ms) || e.ms < midnightMs || e.ms > now) continue;
+      const c = CTRY[e.country] ?? e.country; if (!ccys.includes(c)) continue;
+      const printed = e.actual != null && String(e.actual).trim() !== '';
+      watch.push({ kind: 'release', ccy: c, event: e.event, at: new Date(e.ms).toISOString(), actual: printed ? String(e.actual) : null, estimate: e.estimate ?? null,
+        text: `${c} ${e.event}${printed ? `: ${e.actual}${e.estimate != null && e.estimate !== '' ? ` vs ${e.estimate} expected` : ''}` : ' (due; actual not held yet)'}` });
+    }
+    const sh = shadow?.assets?.[a.asset], ss = num(sh?.score), sb = fin(ss) ? biasOf(ss) : null;
+    rows[a.asset] = { sym: a.sym, cls: a.cls, label: a.label, bias: b.bias, score: r3(num(a.score)), ref: fin(ref) ? ref : null, refDate: a.lastDate ?? null, sigmaPct: fin(sig) ? r3(sig) : null,
+      px: fin(px) ? px : null, movePct: r3(movePct), moveSigma: r2(moveSigma), withSigma: d && fin(moveSigma) ? r2(d * moveSigma) : null,
+      shadow: sb ? { score: r3(ss), bias: sb.bias, read: sb.label, flipped: sb.bias !== b.bias } : null, watch };
+  }
+  return { date, slot, at: new Date(now).toISOString(), version: VERSION, midnight: snap?.today ?? null, rows };
+}
+
+/** Wilson 95% interval for k of n. */
+const wilson = (k, n) => { if (!n) return [null, null]; const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [r3(c - h), r3(c + h)]; };
+
+/**
+ * Grade the midnight bias and the shadow flips (pure). days = [{ date, reads: { HHMM: intradayRead output }, close: { ASSET: day close } }].
+ * The day close = the close of that London day's bar (the next midnight snapshot's last close for the asset), else the 21:00 read.
+ * For each horizon (each read, and the close): hit = the move since midnight went the bias's way (neutral markets are left out). Benchmark = the hit
+ * rate a caller with the same long/short mix would expect on the same rows: pLong x upShare + pShort x (1 - upShare), per day. Excess and its 95%
+ * interval are taken across days (markets on one day move together, so days, not rows, are the sample).
+ */
+export function gradeRecord(days = []) {
+  const horizons = [...SLOTS.map(slotKey), 'close'];
+  const priceAt = (d, a, h) => (h === 'close' ? num(d.close?.[a]) : num(d.reads?.[h]?.rows?.[a]?.px));
+  const anchor = d => { for (const h of SLOTS.map(slotKey)) if (d.reads?.[h]) return d.reads[h]; return null; };
+  const out = {};
+  for (const h of horizons) {
+    let k = 0, n = 0, sumSig = 0, nSig = 0; const perDay = [];
+    const byClass = {};
+    for (const d of days) {
+      const base = anchor(d); if (!base) continue;
+      let dk = 0, dn = 0, up = 0, nL = 0;
+      for (const [a, r] of Object.entries(base.rows ?? {})) {
+        const dir = dirOf(r.bias), p = priceAt(d, a, h); if (!dir || !fin(p) || !fin(num(r.ref)) || r.ref <= 0) continue;
+        const m = p / r.ref - 1; if (m === 0) continue;
+        const hit = Math.sign(m) === dir; dn++; dk += hit; up += m > 0; nL += dir > 0;
+        const sigma = num(r.sigmaPct); if (fin(sigma) && sigma > 0) { sumSig += dir * m * 100 / sigma; nSig++; }
+        const c = byClass[r.cls] ??= { k: 0, n: 0 }; c.k += hit; c.n++;
+      }
+      if (!dn) continue;
+      const u = up / dn, pL = nL / dn, b0 = pL * u + (1 - pL) * (1 - u);
+      perDay.push({ date: d.date, hit: dk / dn, b0, n: dn }); k += dk; n += dn;
+    }
+    const ex = perDay.map(x => x.hit - x.b0), mEx = ex.length ? ex.reduce((s, x) => s + x, 0) / ex.length : NaN;
+    const sEx = ex.length > 1 ? sd(ex) / Math.sqrt(ex.length) : NaN;
+    const b0 = perDay.length ? perDay.reduce((s, x) => s + x.b0 * x.n, 0) / perDay.reduce((s, x) => s + x.n, 0) : NaN;
+    out[h] = { horizon: h, days: perDay.length, calls: n, hits: k, hitRate: n ? r3(k / n) : null, hitCi: wilson(k, n), benchmark: r3(b0), excess: r3(mEx),
+      excessCi: fin(sEx) ? [r3(mEx - 1.96 * sEx), r3(mEx + 1.96 * sEx)] : [null, null], meanWithSigma: nSig ? r3(sumSig / nSig) : null,
+      byClass: Object.fromEntries(Object.entries(byClass).map(([c, v]) => [c, { calls: v.n, hitRate: r3(v.k / v.n) }])) };
+  }
+  // shadow flips: at a read where the shadow re-read disagrees with the midnight bias, who was right about the move from that read to the close?
+  const flips = []; let fk = 0, fn = 0, mk = 0, mn = 0;
+  for (const d of days) for (const h of SLOTS.map(slotKey)) {
+    const rd = d.reads?.[h]; if (!rd) continue;
+    for (const [a, r] of Object.entries(rd.rows ?? {})) {
+      if (!r.shadow?.flipped || !fin(num(r.px))) continue;
+      const pc = num(d.close?.[a]); if (!fin(pc) || pc === r.px) continue;
+      const m = Math.sign(pc - r.px), sd2 = dirOf(r.shadow.bias), md = dirOf(r.bias);
+      if (sd2) { fn++; fk += m === sd2; } if (md) { mn++; mk += m === md; }
+      flips.push({ date: d.date, slot: h, asset: a, midnight: r.bias, shadow: r.shadow.bias, moveToClosePct: r3((pc / r.px - 1) * 100) });
+    }
+  }
+  const nDays = new Set(days.filter(d => anchor(d)).map(d => d.date)).size;
+  return { days: nDays, horizons: out, flips: { n: flips.length, shadowRight: fn ? r3(fk / fn) : null, shadowCalls: fn, midnightRight: mn ? r3(mk / mn) : null, midnightCalls: mn, recent: flips.slice(-40) },
+    verdict: nDays < RULES_INTRADAY.minDaysToJudge ? `too few days to judge (${nDays} of the ${RULES_INTRADAY.minDaysToJudge} set before the first read); read it as a running count, not a result` : 'enough days for a first look: judge on the excess interval, not the hit rate' };
 }
