@@ -100,3 +100,46 @@ test('html is escaped', () => {
   const h = pickerHtml(['gex']);
   assert.doesNotMatch(h, /<script/);
 });
+
+// ── OI Lab 05c, folded into the hedge-flow panel as a vol-shift view ──────────────────────────────────────────────
+import { volShiftHtml } from './optionsDealers.js';
+
+const grid = Array.from({ length: 41 }, (_, i) => 27400 + i * 25);
+const curve = (dv, scale) => ({ dv, hedge: grid.map(p => (p - 27852.3) * scale), zeroGamma: [27852.3 - dv * 30] });
+const SC = { spot: 27852.3, grid, shifts: [-2, 0, 2, 4], curves: [curve(-2, -1.1), curve(0, -1), curve(2, -0.9), curve(4, -0.8)] };
+
+test('the vol-shift view draws one line per shift and names where the flip sits', () => {
+  const h = volShiftHtml(SC, { spot: 27852.3 });
+  assert.equal((h.match(/<path /g) ?? []).length, SC.curves.length);
+  assert.equal((h.match(/<tr>/g) ?? []).length, SC.curves.length + 1, 'a row per shift plus the header');
+  assert.match(h, /today’s vol/);
+  assert.match(h, /\+4 vol pts/);
+  assert.match(h, /-2 vol pts/);
+  assert.doesNotMatch(h, /NaN|undefined|Infinity/);
+});
+
+test('today\'s curve is the solid one and the rest are dashed', () => {
+  const h = volShiftHtml(SC, { spot: 27852.3 });
+  assert.equal((h.match(/stroke-dasharray="3 4"/g) ?? []).length, SC.curves.length - 1);
+  assert.match(h, /stroke="var\(--pur2\)" stroke-width="2"/);
+});
+
+test('the vol-shift view forecasts nothing', () => {
+  const h = volShiftHtml(SC, { spot: 27852.3 });
+  assert.match(h, /not a forecast of where vol or price will go/);
+  const chart = h.slice(0, h.indexOf('<p class="ob-note'));
+  assert.doesNotMatch(chart, /\b(buy|sell|entry|stop|target|expect)\b/i);
+});
+
+test('the vol-shift view disappears rather than breaking without a scenario', () => {
+  for (const bad of [null, undefined, {}, { curves: [] }, { curves: [curve(0, -1)], grid: [] }, { grid, curves: [] }]) {
+    assert.equal(volShiftHtml(bad, { spot: 1 }), '', 'it should render nothing at all');
+  }
+  // a flat grid cannot be drawn
+  assert.equal(volShiftHtml({ grid: [100, 100], curves: [{ dv: 0, hedge: [0, 0] }] }, { spot: 100 }), '');
+});
+
+test('a shift with no flip in range says so', () => {
+  const h = volShiftHtml({ ...SC, curves: [{ dv: 0, hedge: grid.map(() => 1), zeroGamma: [] }] }, { spot: 27852.3 });
+  assert.match(h, /none in range/);
+});

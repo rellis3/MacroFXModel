@@ -149,3 +149,47 @@ export function hedgeFlowHtml(legsBook, D, { maxDte = Infinity, width = 760, isI
     + `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="What dealers must trade on the way to each price">${h}</svg>`
     + `<p class="ob-note muted">Notional dealers are modelled as having to trade on the way to each price, from the book re-priced there. Purple dashes mark where the flow turns from leaning against moves to feeding them. ${esc(gammaCaveat(isIndex))} <b>The size of this schedule was tested as a predictor of next-day range and came back null</b> (4,501 FX days, no cell passing), so it is context and nothing here is a range expectation.</p>`;
 }
+
+/**
+ * ── OI Lab 05c, "Dealer hedging map", folded into the hedge-flow panel rather than shipped as a second card.
+ *
+ * 05c and 05h answer the same question through the same book: what the dealers must trade as price moves. The only
+ * thing 05c adds is a VOL dimension - js/hedgingScenario.js hedgingScenario() re-prices the book at several implied-vol
+ * shifts and reports where zero gamma sits in each. A separate panel would have been a near-duplicate of the flow
+ * curve, so that dimension lives here instead: the curve at today's vol, the same curve at the other shifts behind it,
+ * and where the gamma flip moves as vol changes.
+ *
+ * Same limits as the rest of the panel. The flip moving is arithmetic from the book, not a forecast of anything.
+ */
+export function volShiftHtml(sc, D, { width = 760 } = {}) {
+  if (!sc?.curves?.length || !sc.grid?.length) return '';
+  const W = Math.max(560, width), L = 64, R = 96, T = 14, B = 28, H = 230;
+  const g = sc.grid, lo = g[0], hi = g[g.length - 1];
+  if (!(hi > lo)) return '';
+  const all = sc.curves.flatMap(c => c.hedge ?? []).filter(fin);
+  const mx = Math.max(...all.map(Math.abs)) || 1;
+  const x = p => L + (p - lo) / (hi - lo) * (W - L - R);
+  const y = v => T + (1 - (v / mx + 1) / 2) * (H - T - B);
+  const dp2 = p => px(p, D?.spot ?? p);
+
+  const line = c => {
+    const now = c.dv === 0;
+    const d = (c.hedge ?? []).map((v, i) => `${i ? 'L' : 'M'}${x(g[i]).toFixed(1)},${y(v).toFixed(1)}`).join('');
+    return `<path d="${d}" fill="none" stroke="${now ? 'var(--pur2)' : 'var(--blue)'}" stroke-width="${now ? 2 : 1}" opacity="${now ? 1 : 0.42}"${now ? '' : ' stroke-dasharray="3 4"'}/>`;
+  };
+  let h = `<line x1="${L}" x2="${W - R}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="var(--line2)"/>`
+    + sc.curves.map(line).join('');
+  if (fin(D?.spot)) h += `<line x1="${x(D.spot).toFixed(1)}" x2="${x(D.spot).toFixed(1)}" y1="${T}" y2="${H - B}" stroke="var(--gold)" stroke-dasharray="4 4"/>`;
+  for (const p of [lo, hi]) h += `<text x="${x(p).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--tx3)" font-size="10">${dp2(p)}</text>`;
+
+  const rows = sc.curves.map(c => {
+    const z = (c.zeroGamma ?? []).filter(fin);
+    return `<tr><td>${c.dv === 0 ? 'today\u2019s vol' : `${c.dv > 0 ? '+' : ''}${c.dv} vol pts`}</td>`
+      + `<td>${z.length ? esc(z.slice(0, 2).map(dp2).join(' · ')) : '<span class="muted">none in range</span>'}</td></tr>`;
+  }).join('');
+
+  return `<div class="od-shift"><div class="lbl">If implied vol moves</div>`
+    + `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="The hedge requirement at several implied-vol shifts">${h}</svg>`
+    + `<table class="ob-t od-ztab"><thead><tr><th>Implied vol</th><th>Gamma flip sits at</th></tr></thead><tbody>${rows}</tbody></table>`
+    + `<p class="ob-note muted">Solid is today\u2019s vol; the dashed lines are the same book re-priced at the other shifts. Where the flip sits is arithmetic from the book, not a forecast of where vol or price will go.</p></div>`;
+}

@@ -453,3 +453,14 @@ html[data-market="closed"] [data-mktboard],html[data-market="closed"] #tt-chain 
 .oe-out{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .oe-outhead{display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .oe-ta{width:100%;height:220px;background:var(--bg);color:var(--tx);border:1px solid var(--line2);border-radius:8px;padding:10px;font:12px/1.5 var(--mono);resize:vertical}
+.od-pick{margin:0 0 12px}
+.od-legend{margin-top:10px;display:flex;flex-direction:column;gap:3px}
+.od-l{margin:0;font-size:11.5px;color:var(--tx3);line-height:1.5}
+.od-l b{color:var(--tx2)}
+.od-tiles{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin:0 0 12px}
+.od-tile{background:var(--bg3);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.od-tile .s{font:600 9.5px var(--mono);letter-spacing:.1em;color:var(--tx3)}
+.od-tile .v{font:700 15px var(--mono);margin-top:2px}
+.od-shift{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.od-shift .lbl{display:block;margin-bottom:8px}
+.od-ztab{max-width:420px;margin-top:10px}

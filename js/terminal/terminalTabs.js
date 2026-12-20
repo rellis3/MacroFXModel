@@ -48,6 +48,8 @@ import * as OAH from './optionsAhead.js';
 import { gammaLiveHtml, mountGammaLive } from './gammaLivePanel.js';
 import { deriveBook, gammaField } from '../gammaLiveChart.js';
 import { oiRippleBook, oiBookLegs as oiLegsOf } from '../oi.js';
+import { hedgingScenario } from '../hedgingScenario.js';
+import { cmeBookContracts } from '../hedgingBooks.js';
 import { terrainHtml, mountTerrain, terrainKeys, terrainStore, bookLegs } from './terrainPanel.js';
 import { smilePanelHtml, mountSmile, SMILE_SYMS } from '../smileChart.js';
 import { mountPathChart } from './pathChart.js';
@@ -961,7 +963,13 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     const isIdx = OG.isIndex(id);
     T.optLayers = ODL.cleanLayers(T.optLayers);
     put('opt-greeks', ODL.pickerHtml(T.optLayers) + ODL.greekLayersHtml(legs, D, { keys: T.optLayers, width: w(), isIndex: isIdx }));
-    put('opt-hedgeflow', ODL.hedgeFlowHtml(legs, D, { width: w(), isIndex: isIdx }));
+    // the hedge-flow panel also carries OI Lab 05c: the same book re-priced at several implied-vol shifts
+    let scen = null;
+    try {
+      const cons = sym && D?.e ? cmeBookContracts(sym, D.e) : null;
+      if (cons?.length && D?.spot > 0 && D?.rm > 0) scen = hedgingScenario(cons, { spot: D.spot, lo: D.spot - 2 * D.rm, hi: D.spot + 2 * D.rm });
+    } catch (e) { console.warn('hedging scenario', e); }
+    put('opt-hedgeflow', ODL.hedgeFlowHtml(legs, D, { width: w(), isIndex: isIdx }) + ODL.volShiftHtml(scen, D, { width: w() }));
     const gp = el('opt-greeks');
     gp?.querySelectorAll('[data-glayer]').forEach(b => (b.onclick = () => {
       const k = b.dataset.glayer, on = new Set(ODL.cleanLayers(T.optLayers));
