@@ -6,7 +6,7 @@
 //   - drops a tile whose surface is not registered (a panel that was renamed or removed) and says so in `dropped`, it never throws,
 //   - keeps each surface once, clamps every number into the grid, caps the tile count, and
 //   - pushes overlapping tiles down so no two tiles ever share a cell.
-// The three STARTERS are built in (they cannot be deleted; saving over one makes a copy under your own name).
+// The STARTERS are built in (they cannot be deleted; saving over one makes a copy under your own name).
 import { SURFACES } from './tabRegistry.js';
 
 export const COLS = 12, MAX_TILES = 24, MAX_H = 40, MAX_Y = 400, NAME_MAX = 40, MAX_LAYOUTS = 30, MIN_W = 2, MIN_H = 3;
@@ -121,6 +121,19 @@ export const STARTERS = [
     ['panel.macro.fedyields', 0, 0, 12, 13], ['panel.macro.curve', 0, 13, 6, 11], ['panel.macro.globalyields', 6, 13, 6, 11], ['panel.macro.ratediff', 0, 24, 6, 9], ['panel.macro.termprem', 6, 24, 6, 9]]),
   S('Event day', 'The FOMC clock, today\'s releases, the live market layer, vol against its forecast and the fear gauges.', [
     ['panel.macro.fomcstrip', 0, 0, 6, 10], ['panel.macro.releases', 6, 0, 6, 10], ['panel.macro.livelayer', 0, 10, 12, 11], ['panel.asset.volclock', 0, 21, 6, 11], ['panel.macro.vol', 6, 21, 6, 11]]),
+  // THE MORNING, FIRST TO LAST (owner, 2026-12-20: "a page layout you think I need to go through ... most first to last read"). One screen to read top to bottom, in the
+  // order of the Morning walk (js/terminal/morningWalkCore.js): what moved and the mood; what central banks are priced to do; today's releases; how far each market can
+  // travel and how much is used; who is strong; where the crowd is; and the desk's own read LAST, so it is met with a picture already formed. Added after the three
+  // originals so their order (and "starts on Morning") is unchanged.
+  S('Morning walk', 'Read top to bottom: what moved and the mood, central banks, today\'s releases, how far markets can travel, who is strong, the crowd, then the desk\'s read last.', [
+    ['panel.ov.movedwhy', 0, 0, 8, 11], ['panel.ov.riskstate', 8, 0, 4, 11],
+    ['panel.macro.cbsummary', 0, 11, 12, 11],
+    ['panel.ov.releases', 0, 22, 7, 10], ['panel.macro.fomcstrip', 7, 22, 5, 10],
+    ['panel.ov.dayshape', 0, 32, 6, 11], ['panel.asset.volclock', 6, 32, 6, 11],
+    ['panel.ov.priceread', 0, 43, 6, 10], ['panel.ov.ccystrength', 6, 43, 6, 10],
+    ['panel.macro.releases', 0, 53, 12, 10],
+    ['panel.ov.book', 0, 63, 8, 10], ['panel.ov.regime', 8, 63, 4, 10],
+    ['panel.ov.riskwarn', 0, 73, 12, 8]]),
 ];
 export const starterByName = n => STARTERS.find(s => s.name.toLowerCase() === String(n ?? '').trim().toLowerCase()) ?? null;
 
