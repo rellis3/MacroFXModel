@@ -97,3 +97,27 @@ console.log(`${n} passed`);
   } finally { globalThis.fetch = real; _resetHistory(); }
   console.log('pathCompare: ok');
 }
+
+// THE KEYLESS CSV IS REFUSED (2026-12-20): with a key, a fredgraph CSV URL is read from the keyed API and handed back as the same CSV text
+{
+  const assert4 = (await import('node:assert/strict')).default;
+  const { csvAsApi, apiToCsv, fredFetch: ff } = await import('./fred.js');
+  const KEY = 'abcdefabcdefabcdefabcdefabcdefab';
+  assert4.equal(csvAsApi('https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10', null), null, 'no key: the CSV as before');
+  assert4.equal(csvAsApi('https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10,DGS2', KEY), null, 'several ids: not converted');
+  assert4.equal(csvAsApi('https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&fq=Monthly', KEY), null, 'a CSV option the API call would not copy');
+  assert4.equal(csvAsApi('https://api.stlouisfed.org/fred/series/observations?series_id=DGS10', KEY), null);
+  const c = csvAsApi('https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=2026-01-01', KEY);
+  assert4.equal(c.id, 'DGS2'); assert4.match(c.url, /series_id=DGS2&api_key=abc.*&observation_start=2026-01-01$/);
+  assert4.equal(apiToCsv('DGS2', { observations: [{ date: '2026-01-01', value: '.' }, { date: '2026-01-02', value: '4.21' }] }), 'observation_date,DGS2\n2026-01-01,\n2026-01-02,4.21\n');
+  // the converted read: the API answers, the reader gets CSV text; the API refuses, the CSV is tried
+  const seen = [];
+  const api = async u => { seen.push(new URL(u).host); return new Response(JSON.stringify({ observations: [{ date: '2026-12-18', value: '4.10' }] }), { status: 200 }); };
+  const r = await ff('https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10', {}, { fetchImpl: api, fredKey: KEY });
+  assert4.equal(await r.text(), 'observation_date,DGS10\n2026-12-18,4.10\n'); assert4.deepEqual(seen, ['api.stlouisfed.org']);
+  const seen2 = [];
+  const refuse = async u => { seen2.push(new URL(u).host); return new Response(new URL(u).host === 'api.stlouisfed.org' ? '{}' : 'observation_date,X\n', { status: new URL(u).host === 'api.stlouisfed.org' ? 400 : 200 }); };
+  const r2 = await ff('https://fred.stlouisfed.org/graph/fredgraph.csv?id=X', {}, { fetchImpl: refuse, fredKey: KEY });
+  assert4.equal(r2.status, 200); assert4.deepEqual(seen2, ['api.stlouisfed.org', 'fred.stlouisfed.org'], 'a 400 is not retried; the CSV is tried');
+  console.log('csv via api: ok');
+}

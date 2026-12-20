@@ -459,7 +459,7 @@ import { forecastAccuracy as _forecastAccuracy } from './js/forecastAccuracyEngi
 import { reversionProof as _reversionProof } from './js/reversionProofEngine.js';   // per-day transparent reversion-vs-line proof
 import { sizePortfolio as _sizePortfolio } from './js/positionSizerEngine.js';   // vol-based position sizing off the forecast
 import { exhaustionForecast as _exhaustionForecast } from './js/exhaustionForecastEngine.js';   // fade-back line + range-budget-gated fade
-import { exhaustionLadder as _exhaustionLadder } from './js/exhaustionLadderEngine.js';   // layered turn ladder (session/ordinal/side) + hazard curve
+import { exhaustionLadder as _exhaustionLadder, compactLadder as _compactLadder } from './js/exhaustionLadderEngine.js';   // layered turn ladder (session/ordinal/side) + hazard curve
 import { newsExhaustion as _newsExhaustion } from './js/newsExhaustionEngine.js';   // does news predict fade@median vs blow-through@75th
 import { forecastStyleFade as _forecastStyleFade } from './js/forecastStyleFadeEngine.js';   // which forecaster's lines fade best (basis × line × fade/follow)
 import { pooledFade as _pooledFade, poolPortfolio as _poolPortfolio, inspectSession as _inspectSession, sigmaSeriesForSessions as _sigmaSeriesForSessions } from './js/pooledFadeEngine.js';   // pooled VuManChu fade w/ trader's real exit + cost sensitivity; single-session inspector for the viewer
@@ -40471,13 +40471,29 @@ const _latestExhLadderFile = () => {
 // Trim the engine's full output to what a page actually renders. Dropping the IS hazard and
 // the per-session hazard here is deliberate: the OOS curve is the only one that was never
 // fitted, so it is the only one a live page should ever show.
-const _compactLadder = e => ({
-  nDays: e.nDays, daysUsed: e.daysUsed, dateFrom: e.dateFrom, dateTo: e.dateTo, splitDate: e.splitDate,
-  revFrac: e.revFrac, turnsPerDay: e.turnsPerDay, nTurnsIs: e.nTurnsIs, nTurnsOos: e.nTurnsOos,
-  ladder: e.ladder, runLadder: e.runLadder, coverage: e.coverage,
-  hazard: { thetaSig: e.hazard.thetaSig, horizonMin: e.hazard.horizonMin, spacingMin: e.hazard.spacingMin,
-            nOos: e.hazard.nOos, oos: e.hazard.oos },
-});
+// _compactLadder now lives in js/exhaustionLadderEngine.js (compactLadder, unchanged), shared with the refit's worker.
+// ONE MARKET'S FIT IN A WORKER OF ITS OWN (2026-12-20; js/exhaustionLadderWorker.js): the 19 Dec refit took the server to 5 GB fitting 28 markets in
+// its own heap. Same loader, engine and options; the worker's heap is capped and freed when it ends. No M1 (or the worker failing to start) falls
+// back to the H1 path here, as _intradayForAB always did. Resolves { c, src } | { insufficient, reason, nDays } | { error }.
+const _EXH_WORKER_HEAP_MB = 1536;
+function _exhFitWorker(cfg, opts) {
+  return new Promise(resolve => {
+    let done = false; const finish = v => { if (!done) { done = true; resolve(v); } };
+    let w; try { w = new _NodeWorker(new URL('./js/exhaustionLadderWorker.js', import.meta.url), { workerData: { pair: cfg.name, opts }, resourceLimits: { maxOldGenerationSizeMb: _EXH_WORKER_HEAP_MB } }); }
+    catch (e) { return finish({ noM1: true, why: e.message }); }
+    w.once('message', m => finish(m));
+    w.once('error', e => finish({ error: e?.code === 'ERR_WORKER_OUT_OF_MEMORY' ? `the fit ran out of its ${_EXH_WORKER_HEAP_MB} MB` : e?.message ?? String(e) }));
+    w.once('exit', code => finish({ error: `the fit's worker stopped (exit ${code})` }));
+  });
+}
+async function _exhFitOne(cfg, opts) {
+  const m = await _exhFitWorker(cfg, opts);
+  if (m.c) return { c: m.c, src: 'm1-5min' };
+  if (!m.noM1) return m;
+  const h1 = await _fetchH1AB(cfg.oanda, 10);      // the H1 fallback, in this thread, as before
+  const e = _exhaustionLadder(h1, { ...opts, pair: cfg.name });
+  return e.insufficient ? { insufficient: true, reason: e.reason, nDays: e.nDays } : { c: _compactLadder(e), src: 'h1' };
+}
 
 app.get('/api/exhaustion-ladder', async (req, res) => {
   const fp = _latestExhLadderFile();
@@ -40512,11 +40528,11 @@ app.post('/api/exhaustion-ladder/run', express.json({ limit: '16kb' }), (req, re
     try {
       for (const cfg of insts) {
         try {
-          const { bars, src } = await _intradayForAB(cfg);
-          const e = _exhaustionLadder(bars, { ...opts, pair: cfg.name });
-          if (e.insufficient) { log.push(`${cfg.name}: insufficient (${e.reason || e.nDays + 'd'})`); continue; }
-          const c = _compactLadder(e); c.src = src; perPair[cfg.name] = c;
-          const L = e.ladder, s = L.bySession;
+          const f = await _exhFitOne(cfg, opts), src = f.src;       // one market at a time, each in its own worker (2026-12-20)
+          if (f.error) { log.push(`${cfg.name}: ${f.error}`); continue; }
+          if (f.insufficient) { log.push(`${cfg.name}: insufficient (${f.reason || f.nDays + 'd'})`); continue; }
+          const c = f.c; c.src = src; perPair[cfg.name] = c;
+          const e = c, L = e.ladder, s = L.bySession;
           log.push(`${cfg.name}: ${e.daysUsed}d - ${e.turnsPerDay} turns/day - dom p50 ${L.dominant.is.p50} to OOS ${L.dominant.oos.p50} - session p50 asia ${s.asia.is.p50}/lon ${s.london.is.p50}/ny ${s.ny.is.p50} - p50 coverage ${e.coverage.p50?.oosCoverage} (src ${src})`);
         } catch (e) { log.push(`${cfg.name}: ${e?.message}`); }
       }

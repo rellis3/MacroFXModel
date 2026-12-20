@@ -41,15 +41,55 @@ function note(url, status, ms, error) {
  * Drop-in for fetch(url, init) on a FRED URL: the same request, fetch's own Response (or its own thrown error), plus one line in the pull log.
  * The api_key never enters the log (only the series id is kept). A URL on any other host throws: this door is FRED's only.
  */
-export async function fredFetch(url, init, { fetchImpl = globalThis.fetch } = {}) {
+export async function fredFetch(url, init, { fetchImpl = globalThis.fetch, fredKey = globalThis.process?.env?.FRED_KEY } = {}) {
   let host; try { host = new URL(url).host; } catch { host = null; }
   if (!HOSTS.has(host)) throw new Error(`core fred: ${host ?? 'a bad URL'} is not FRED`);
+  // THE KEYLESS CSV IS REFUSED (2026-12-20): fred.stlouisfed.org/graph/fredgraph.csv answers every scripted request with HTTP 403 (Railway and the
+  // laptop alike, any user-agent), so six boards (rates, regime, chapters, weekmap, drill, crack) lost their series. With a key, the same series is
+  // read from the keyed API and handed back as the CSV text the reader already parses (same dates, same values, a missing value left blank as the
+  // CSV does). The CSV is still tried if the API fails, so nothing is lost when the key is absent.
+  const asApi = csvAsApi(url, fredKey);
+  if (asApi) {
+    // queued behind the same four-at-a-time gate as every keyed pull (the API answers a burst with 403 too), and retried twice on 403/429/5xx
+    const t1 = Date.now();
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let r = null;
+      await _fredAcquire();
+      try { r = await fetchImpl(asApi.url, { signal: init?.signal }); } catch { r = null; } finally { _fredRelease(); }
+      if (r?.ok) {
+        const j = await r.json();
+        note(url, 200, Date.now() - t1, null);
+        stats.viaApi = (stats.viaApi ?? 0) + 1;
+        return new Response(apiToCsv(asApi.id, j), { status: 200, headers: { 'content-type': 'text/csv' } });
+      }
+      if (!r || !(r.status === 403 || r.status === 429 || r.status >= 500)) break;
+      await _fredSleep(400 * 2 ** attempt + Math.random() * 250);
+    }
+    // the API failed: fall through to the CSV itself, as before
+  }
   const t0 = Date.now();
   try {
     const r = await fetchImpl(url, init);
     note(url, r.status, Date.now() - t0, null);
     return r;
   } catch (e) { note(url, null, Date.now() - t0, e?.message ?? e); throw e; }
+}
+
+/** A keyless fredgraph CSV URL as the keyed API URL for the same series and window, or null (no key, not the CSV, several ids, or a CSV option the API
+ *  call would not reproduce). cosd/coed = the CSV's start/end dates. */
+export function csvAsApi(url, fredKey) {
+  if (!fredKey || !/^[A-Za-z0-9]{16,64}$/.test(String(fredKey))) return null;
+  let u; try { u = new URL(url); } catch { return null; }
+  if (u.host !== 'fred.stlouisfed.org' || u.pathname !== '/graph/fredgraph.csv') return null;
+  const id = u.searchParams.get('id');
+  if (!id || !/^[A-Za-z0-9_]+$/.test(id)) return null;
+  if ([...u.searchParams.keys()].some(k => !['id', 'cosd', 'coed'].includes(k))) return null;
+  const day = v => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null), from = day(u.searchParams.get('cosd')), to = day(u.searchParams.get('coed'));
+  return { id, url: `https://api.stlouisfed.org/fred/series/observations?series_id=${id}&api_key=${fredKey}&file_type=json&sort_order=asc${from ? `&observation_start=${from}` : ''}${to ? `&observation_end=${to}` : ''}` };
+}
+/** The API's observations as fredgraph CSV text: "observation_date,ID", then "YYYY-MM-DD,value", a missing value ('.') left blank. */
+export function apiToCsv(id, json) {
+  return [`observation_date,${id}`, ...(json?.observations ?? []).map(o => `${o.date},${o.value === '.' || o.value == null ? '' : o.value}`)].join('\n') + '\n';
 }
 
 /** The pull log: totals, by HTTP status, by series (pulls, failures, last), the last 200 pulls. A copy, safe to serve. */

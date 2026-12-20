@@ -650,6 +650,6 @@ def main() -> None:
 
 
 if __name__ == '__main__':
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root, for pylego
+    # the repo root is already on the path (top of file, as _sys); a bare `sys` here was a NameError at startup (2026-12-14 to 2026-12-20)
     from pylego.venv import ensure_mt5_python; ensure_mt5_python()  # bare `python` has no MetaTrader5: re-run under .venv, not PAPER
     main()

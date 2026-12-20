@@ -404,3 +404,13 @@ export function hazardAt(curve, extSig) {
   }
   return null;
 }
+
+// The compact fit the refit stores (exhaustion_ladder_v1 perPair): moved here unchanged from server.js _compactLadder (2026-12-20) so the refit's
+// worker (js/exhaustionLadderWorker.js) and the server build the same object.
+export const compactLadder = e => ({
+  nDays: e.nDays, daysUsed: e.daysUsed, dateFrom: e.dateFrom, dateTo: e.dateTo, splitDate: e.splitDate,
+  revFrac: e.revFrac, turnsPerDay: e.turnsPerDay, nTurnsIs: e.nTurnsIs, nTurnsOos: e.nTurnsOos,
+  ladder: e.ladder, runLadder: e.runLadder, coverage: e.coverage,
+  hazard: { thetaSig: e.hazard.thetaSig, horizonMin: e.hazard.horizonMin, spacingMin: e.hazard.spacingMin,
+            nOos: e.hazard.nOos, oos: e.hazard.oos },
+});
