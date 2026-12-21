@@ -22,6 +22,7 @@ export const ENGINES = {
   'global-yields': E('/api/global-yields', 1, 'Global yields board (2y from the core, 10y legs)', 24),
   'world-rates': E('/api/world-rates', 1, 'World rates and cycle', 72),
   'xccy-basis': E('/api/xccy-basis', 1, 'Cross-currency basis', 72),
+  'tic-holders': E('/api/tic-holders', 1, 'US Treasury holders by country (TIC major foreign holders: latest month and the change over twelve; holdings by custody location, not flows)', 24 * 80, false),
   'em-gauges': E('/api/em-gauges', 1, 'EM carry gauges', 48),
   'credit-board': E('/api/credit-board', 1, 'Credit board (HY, IG, CCC spreads)', 48),
   'liquidity-board': E('/api/liquidity-board', 1, 'Liquidity board', 168, false),

@@ -205,3 +205,24 @@ export function buildFundingBoard(series, auctions = {}, { nowMs = Date.now(), t
     label: 'Description of plumbing, not a stress signal: away from month-end SOFR above the floor gave 15 episodes, too few to test, and the study (funding-stress) was reopened by a code audit 2026-10-31 (its SRF series counts $1-2M test operations as draws), so it is not settled. At month-end it is balance-sheet dressing, mid-month it is tax and settlement dates.',
   };
 }
+
+// ── US Treasury holders by country (TIC), for the Money Globe's "Who funds America" mode ──
+const TIC_NOT_COUNTRIES = new Set(['TOTAL', 'GRAND_TOTAL', 'FOREIGN_OFFICIAL', 'FOREIGN_OFFICIAL_BILLS', 'FOREIGN_OFFICIAL_BONDS_NOTES', 'ALL_OTHER', 'OTHER', 'OIL_EXPORTERS', 'CARIB_BNKNG_CTRS', 'CARIBBEAN_BANKING_CENTERS']);
+/**
+ * The TIC "major foreign holders" table (R2 archive/tables/tic/major_foreign_holders, rows [{ date: 'YYYY-MM-01', JAPAN: 1061.5, ..., TOTAL, FOREIGN_OFFICIAL }], $bn)
+ * as the latest month's holders with the change over twelve months. HOLDINGS, not flows, by where the securities are HELD: the UK, Belgium, Luxembourg, Ireland and
+ * the Cayman Islands hold for owners elsewhere, so a row is a custody location as much as a lender. A 12-month change mixes buying, selling and price moves.
+ * Returns { ok, asOf, prev (the month compared with, or null), totalBn, officialBn, holders: [{ key, usdBn, prevBn, chgBn }] biggest first, n }.
+ */
+export function buildTicHolders(rows, { top = 24 } = {}) {
+  const all = (Array.isArray(rows) ? rows : []).filter(r => r && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date))).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const last = all.at(-1); if (!last) return { ok: false, error: 'no TIC table in the archive yet', holders: [] };
+  const want = `${+last.date.slice(0, 4) - 1}${last.date.slice(4)}`, prev = all.find(r => r.date === want) ?? null;
+  const num = v => (v != null && v !== '' && Number.isFinite(+v) ? +v : null);
+  const holders = Object.keys(last).filter(k => k !== 'date' && !TIC_NOT_COUNTRIES.has(k) && num(last[k]) != null && num(last[k]) > 0)
+    .map(k => { const v = num(last[k]), p = prev ? num(prev[k]) : null; return { key: k, usdBn: +v.toFixed(1), prevBn: p != null ? +p.toFixed(1) : null, chgBn: p != null ? +(v - p).toFixed(1) : null }; })
+    .sort((a, b) => b.usdBn - a.usdBn).slice(0, top);
+  if (!holders.length) return { ok: false, error: 'the TIC table has no country rows', holders: [] };
+  return { ok: true, asOf: last.date.slice(0, 7), prev: prev ? prev.date.slice(0, 7) : null, totalBn: num(last.TOTAL), officialBn: num(last.FOREIGN_OFFICIAL), holders, n: holders.length,
+    note: 'Holdings in $bn by where the securities are held, not flows and not always the final owner: the UK, Belgium, Luxembourg, Ireland and the Cayman Islands are custody centres. About seven weeks late.' };
+}
