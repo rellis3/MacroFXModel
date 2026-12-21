@@ -70,7 +70,8 @@ const SKIP_DIRS = new Set([
   'desk-reference', 'backtest-data', 'logs', 'pine', 'safety',
 ]);
 // The ledger itself, the study harness and this guard quote the claim by design.
-const SKIP_FILES = new Set(['deskEvidence.js', 'liveClaimGuard.test.mjs']);
+// deskEvidencePlain.js restates each ledger claim for the podcast, which reads it as "the desk tested the claim that ..." with its grade: a claim, not an assertion
+const SKIP_FILES = new Set(['deskEvidence.js', 'deskEvidencePlain.js', 'liveClaimGuard.test.mjs']);
 
 // Wording that shows the line is refuting the claim rather than making it.
 const REFUTES = /banked null|: null|\bnull\b|does not lead|did not lead|not a lead|no(?:t)? lead|same window|not before it|untested|not proven|not supported|reopened|moves? together/i;
