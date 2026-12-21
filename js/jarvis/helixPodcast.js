@@ -15,7 +15,8 @@
 //
 // AUTH: the owner's session, or the laptop's X-Auth-Token matching KV_WRITE_SECRET or HELIX_PODCAST_SECRET (either may be set; HELIX_PODCAST_SECRET leaves the other laptop
 // pushes open). Never open: the script route can spend money. Description only, like the rest of Helix.
-import { buildFactPack, scriptFor, KINDS, SHOW_KINDS, wordCount, flashDesc, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, podEpisodeId } from './helixPodcastCore.js';
+import { buildFactPack, scriptFor, KINDS, SHOW_KINDS, wordCount, flashDesc, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, podEpisodeId, speakable, chaptersOf, factGate } from './helixPodcastCore.js';
+import * as RW from './helixPodcastRewrite.js';
 import { missingContext } from './helixStoryCore.js';
 import { podcastScript, listenerLine } from './helixListenerCore.js';
 import * as SH from './helixPodcastShows.js';
@@ -32,6 +33,7 @@ import { SEED_FORWARD } from './helixPodcastSeed.js';
 export const POLISH_DAY_CAP = 40;             // the conversation pass: one cheap call per chapter (about 9 for a weekly), counted apart from the script calls
 export const MODEL_DAY_CAP = 12;              // model calls a London day across every kind (a weekly or a show, a preview, two flashes, each with its one retry; 6 -> 12 with the themed shows, 2026-12-12)
 export const SCRIPT_TTL_MS = 3 * 3600e3;
+export const REWRITE_LATE_MS = 14 * 60e3;       // no rewrite once the script itself took this long (the laptop waits at most 25 minutes for the script)
 export const EDGE_HOST = 'en-US-AndrewMultilingualNeural', EDGE_ANALYST = 'en-US-AvaMultilingualNeural';   // 2026-12-02 owner picked these by ear over Ryan + Libby (more natural). They fail now and then, so each line is tried 3 times, then the fallback below
 export const EDGE_HOST_FALLBACK = 'en-GB-RyanNeural', EDGE_ANALYST_FALLBACK = 'en-GB-LibbyNeural';
 
@@ -145,13 +147,14 @@ export async function mount(app, deps) {
     }
     return { skip: true, reason: `unknown show ${kind}` };
   }
-  // THE CHECKS, SHADOW (2026-12-19, owner yes): the morning story's context rules (pure code), the claims check (one call) and the listener (two calls) run on every
-  // model-written script. They record (out.checks, and R2 helix/checks/podcast/<episode>.json) and never block a show yet: the podcast's dialogue spreads a point
-  // over several lines, so the rules' false-alarm rate on it is unknown. After a week of records the owner decides whether a finding should stop an episode.
-  async function shadowChecks(out, kind, episodeId, stories = null) {
-    if (!out?.model?.used || !Array.isArray(out.segments) || !out.segments.length) return;
+  // THE CHECKS (2026-12-19, owner yes): the morning story's context rules (pure code), the claims check (one call) and the listener (two calls) run on every
+  // model-written script, stored at R2 helix/checks/podcast/<episode>.json and graded (a RED script sends the owner one Telegram line, server.js _hcAlert; the
+  // Sunday review reads the stored record). They never stop a show.
+  // THE ONE REWRITE (owner, 2026-12-21; js/jarvis/helixPodcastRewrite.js): when context is missing or the listener only partly got it, the writer gets ONE call
+  // with the script and the targeted fixes; the rewrite passes the fact gate and the same checks, and the script with fewer problems is the one recorded. This
+  // runs BEFORE the laptop gets the script (it waits a few minutes more). Never a second rewrite; a flash keeps the old after-the-fact checks (no time to spare).
+  async function runChecks(out, kind, episodeId, stories, rules) {
     const sc = podcastScript(out, { kind, stories }), checks = { mode: 'shadow', at: new Date().toISOString(), episodeId, audience: 'learner' };      // the podcast is for learners (owner, 2026-12-19)
-    let rules = []; try { rules = typeof deps.contextRules === 'function' ? await deps.contextRules() : []; } catch { rules = []; }
     checks.context = missingContext(sc.text, rules);
     checks.rules = rules.map(r => r.id);
     const chapters = []; for (const sg of out.segments) { const c = sg.chapter ?? 'script', last = chapters.at(-1); if (last && last[0] === c) last[1] += ` ${sg.speaker}: ${sg.text}`; else chapters.push([c, `${sg.speaker}: ${sg.text}`]); }
@@ -162,13 +165,49 @@ export async function mount(app, deps) {
     checks.listener = listener;
     checks.would = [checks.context.length && `missing context: ${checks.context.map(x => x.topic).join(', ')}`, (claims?.items ?? []).some(x => x.severity === 'high') && 'a high-severity claim',
       listener?.judged?.misled === 'serious' && 'the listener was seriously misled'].filter(Boolean);
+    return checks;
+  }
+  async function checkScript(out, kind, episodeId, { stories = null, pack = null, callModel = null, startedMs = Date.now(), rewrite = true } = {}) {
+    if (!out?.model?.used || !Array.isArray(out.segments) || !out.segments.length) return;
+    let rules = []; try { rules = typeof deps.contextRules === 'function' ? await deps.contextRules() : []; } catch { rules = []; }
+    let checks = await runChecks(out, kind, episodeId, stories, rules);
+    const need = RW.needsRewrite(checks), rw = { v: RW.REWRITE_VERSION, wanted: need.go, triggers: need.why, tried: false };
+    if (need.go) {
+      if (!rewrite) rw.skipped = 'not for this kind (a flash goes out at once)';
+      else if (!pack || typeof callModel !== 'function') rw.skipped = "the podcast's model budget for today is used";
+      else if (Date.now() - startedMs > REWRITE_LATE_MS) rw.skipped = `the script took over ${REWRITE_LATE_MS / 60e3} minutes already`;
+      else {
+        const fixes = RW.rewriteFixes(checks, rules), p = RW.rewritePrompt(out.segments, pack, fixes);
+        rw.tried = true; rw.fixes = fixes;
+        let reply = null;
+        try { reply = await callModel({ task: 'helix-podcast', system: p.system, prompt: p.prompt, maxTokens: p.maxTokens, label: `helix-podcast-rewrite:${kind}` }); }
+        catch (e) { rw.error = `model failed: ${String(e?.message ?? e).slice(0, 160)}`; }
+        const acc = reply ? RW.acceptRewrite(out.segments, reply, pack, deps.parseModelJson) : null;
+        if (acc && !acc.ok) { rw.rejected = acc.why; if (acc.violations) rw.violations = acc.violations; }
+        if (acc?.ok) {
+          const alt = { ...out, segments: speakable(acc.segs) };
+          const after = await runChecks(alt, kind, episodeId, stories, rules);
+          const pick = RW.pickBetter(checks, after);
+          Object.assign(rw, { pick: pick.pick, why: pick.why, before: pick.before, after: pick.after, wordsBefore: wordCount(out.segments), wordsAfter: wordCount(alt.segments) });
+          if (pick.pick === 'rewrite') {
+            rw.original = out.segments;
+            out.segments = alt.segments; out.chapters = chaptersOf(alt.segments); out.words = wordCount(alt.segments); out.gate = factGate(alt.segments, pack);
+            out.model = { ...out.model, rewritten: true };
+            checks = after;
+          } else rw.rewriteSegments = alt.segments;
+        }
+      }
+    }
+    checks.rewrite = rw;
     out.checks = checks;
-    console.log(`[helixPodcast] ${episodeId} checks (shadow): ${checks.would.length ? `would stop: ${checks.would.join('; ')}` : 'clean'}; ${listenerLine(listener)}`);
+    console.log(`[helixPodcast] ${episodeId} checks: ${checks.would.length ? `would stop: ${checks.would.join('; ')}` : 'clean'}; ${listenerLine(checks.listener)}; rewrite: ${rw.pick ?? rw.skipped ?? rw.rejected ?? rw.error ?? (need.go ? '?' : 'not needed')}`);
     const r2 = deps.r2?.configured?.() ? deps.r2 : null;
     if (r2) await r2.putJSON(`helix/checks/podcast/${episodeId}.json`, checks).catch(e => console.warn('[helixPodcast] checks store', e?.message));
-    // graded at once: a RED script sends the owner one Telegram line (server.js _hcAlert); the Sunday review reads the stored record
-    if (typeof deps.checksDone === 'function') await deps.checksDone({ id: episodeId, date: episodeId.slice(0, 10), kind, what: `podcast ${kind}`, audience: 'learner', rec: checks }).catch(e => console.warn('[helixPodcast] checks alert', e?.message));
+    if (typeof deps.checksDone === 'function') await deps.checksDone({ id: episodeId, date: episodeId.slice(0, 10), kind, what: `podcast ${kind}${rw.pick === 'rewrite' ? ' (after one rewrite)' : ''}`, audience: 'learner', rec: checks }).catch(e => console.warn('[helixPodcast] checks alert', e?.message));
   }
+  // the one rewrite's model call, counted in the day's script budget (a failed call can still bill)
+  const rewriteModel = () => (typeof deps.callModel === 'function' && calls.n + 1 <= MODEL_DAY_CAP ? async args => { calls.n++; return deps.callModel(args); } : null);
+  const checkSafely = (p) => p.catch(e => console.warn('[helixPodcast] checks', e?.message));
 
   async function buildShow(kind, useModel) {
     const nowMs = Date.now(), today = day(), r2 = deps.r2?.configured?.() ? deps.r2 : null;
@@ -189,7 +228,7 @@ export async function mount(app, deps) {
     out.taught = { explain: pack.glossary.map(g => g.term), known: pack.known ?? [] };
     out.topic = pack.topic; out.episodeTitle = pack.episodeTitle; out.desc = pack.desc;
     if (!out.model?.used) return { refuse: `no model script (${out.model?.reason ?? 'unknown'}); a show is never published from the template`, model: out.model };
-    shadowChecks(out, kind, podEpisodeId(kind, today)).catch(e => console.warn("[helixPodcast] checks", e?.message));      // not awaited: shadow, the laptop never waits for it
+    await checkSafely(checkScript(out, kind, podEpisodeId(kind, today), { pack, callModel: useModel ? rewriteModel() : null, startedMs: nowMs }));      // awaited: the one rewrite happens before recording
     if (r2) {
       await r2.putJSON(SH.SHOW_STATE_KEY(kind), SH.markPicked(state, today, src.pick)).catch(e => console.warn('[helixPodcast] show state', e?.message));
       await r2.putJSON(`${TAUGHT_PENDING}${podEpisodeId(kind, today)}.json`, { terms: out.taught.explain, at: new Date().toISOString() }).catch(e => console.warn('[helixPodcast] taught pending', e?.message));
@@ -254,7 +293,8 @@ export async function mount(app, deps) {
         if (wk?.record && wk.results?.length) await r2.putJSON(RECORD_KEY, wk.record).catch(e => console.warn('[helixPodcast] record store', e?.message));
       }
     }
-    shadowChecks(out, kind, podEpisodeId(kind, day(), release), stories).catch(e => console.warn("[helixPodcast] checks", e?.message));      // not awaited: shadow
+    const chk = checkSafely(checkScript(out, kind, podEpisodeId(kind, day(), release), { stories, pack, callModel: useModel ? rewriteModel() : null, startedMs: nowMs, rewrite: kind !== 'flash' }));
+    if (kind !== 'flash') await chk;      // a flash goes out at once and is checked after the fact; the others wait for the one rewrite
     return out;
   }
 

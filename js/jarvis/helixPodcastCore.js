@@ -39,7 +39,7 @@ export const seatOf = s => LEGACY[s] ?? s;
 const castOf = kind => CAST[kind] ?? CAST.daily;
 // an exemplar's speaker who is not in this show's cast is shown as its last member, so the prompt names only the cast
 const inCast = (kind, n) => (castOf(kind).includes(n) ? n : castOf(kind).at(-1));
-const castLine = kind => `The cast, and the only speaker names you may use: ${castOf(kind).map(n => `${n} (${ROLES[n]})`).join('; ')}. Every one of them speaks, each from their own angle.`;
+export const castLine = kind => `The cast, and the only speaker names you may use: ${castOf(kind).map(n => `${n} (${ROLES[n]})`).join('; ')}. Every one of them speaks, each from their own angle.`;
 // the target length of each programme in spoken words (about 150 words a minute for two British voices at the default rate)
 export const WORDS = { daily: [1200, 1500], weekly: [3000, 3700], flash: [300, 550],
   profile: [1900, 2400], howitworks: [1500, 2000], teardown: [1700, 2300], lesson: [1500, 2100], preview: [650, 950], diary: [1100, 1600] };      // a market profile 12-15 minutes (owner 2026-12-08)
