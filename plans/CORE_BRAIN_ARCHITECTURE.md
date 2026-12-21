@@ -239,6 +239,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 | `event-calendar` Economic calendar | 1 | adopted (2026-12-06) | `js/core/eventCalendar.js`, `/api/core/event-calendar` (fetchWeekEvents, values unchanged) | ~20 readers share fetchWeekEvents; a second ForexFactory pull in _refreshCalFeed | The two ForexFactory pulls folded into one (ffWeek 10-minute shared copy) after the compare agreed 103/103 and 23/23 on the new week |
 | `tga` Treasury General Account | 1 | switching (2026-12-12) | `js/core/tga.js`, `/api/core/tga` (FRED WTREGEN week average, FRED WDTGAL Wednesday level, the Treasury statement daily close; three definitions kept apart, $bn) | liquidity pulse, the Feed, state layer DTS read (switched, identical by construction, checked on the live sources); liquidity board, COG shadow DTS parse, Helix funding archive (not yet) | Switch the WTREGEN-in-$M readers once net liquidity reads TGA from here |
 | `market-stats` Market stats (stat-trader base rates) | 3 | shadow (2026-12-12) | `js/core/marketStats.js`, `/api/core/market-stats` (?inst= today's state + odds from here; no inst = tables held; `/base` = the full table) over the study tables (analysis/output/market-stats/web) + the shared desk-bars pulls | the market-stats page Live tab's browser calc (moved unchanged; 966/966 renders identical on production bars, 9 markets) | Readers: market-stats page (switched), day-card live odds lines (new). CONTEXT only: no direction. Next: any system that wants a range's odds reads here, never the study files |
+| `state-risk` State: risk appetite | 3 | shadow (2026-12-21) | `js/core/stateRisk.js`, `/api/core/state-risk` (+ `?date=`, `/history`); the state contract `js/core/stateContract.js` | none yet: the pilot of `plans/STATE_ENGINES_SPEC.md` (engine 7 of 11). No maths of its own, the core risk state in the state contract | A week of saved days (22:30 London, KV `core_state_risk_<date>`) with state and score equal to `risk-state`; then the next consolidation engines (policy, liquidity, catalyst, vol) |
 
 ### Wrapped engines (2026-12-03, like for like)
 
@@ -622,3 +623,13 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
   midnight) and a shadow re-read (the swing book rebuilt with the live mid as today's bar). The bias never changes intraday. Routes
   `/api/core/asset-bias/intraday` and `/api/core/asset-bias/record` (the midnight bias graded to each read and to the day close against a
   same-mix benchmark, excess interval taken across days; shadow flips graded from their read to the close). Under 60 days: a running count.
+- **2026-12-21: state engines, phase 0 (owner: "start the state engines build with the risk appetite pilot").** The plan is
+  `plans/STATE_ENGINES_SPEC.md`: eleven questions about the market, one layer 3 engine each, every reader on its output.
+  - The contract is `js/core/stateContract.js`: one state word from a fixed list, components each with its window and as-of, the components that
+    disagree, when the word last changed, the Evidence Book verdicts, a falsifier, and which construction (market prices or macro data).
+  - The pilot is `state-risk` (`js/core/stateRisk.js`, `/api/core/state-risk`): the core risk state in the contract, no maths of its own. SHADOW.
+  - History starts today: each engine is saved write-once each London weekday 22:30 to 23:30 (KV `core_state_<engine>_<date>` and an index);
+    `?date=` returns a saved day and `/history` the index. Days before today do not exist (the backfill is phase 3 of the spec).
+  - Guard `js/core/stateWords.test.mjs`: a new file that writes "risk-on" / "risk-off" itself fails; the 21 older readers are listed and the
+    list only shrinks.
+  - Exit test for the pilot: a week of saved days whose state and score equal `risk-state` (quality rule "mirror"). Nothing reads it yet.

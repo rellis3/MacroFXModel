@@ -646,6 +646,9 @@ function isCfKey(key) {
   // core_risk_r_<date> and core_risk_r_index: the core's own risk score R, issued write-once at 05:30 London beside the bias engine's (server.js _coreRiskRTick,
   // js/core/riskState.js computeR). Point-in-time: a late-arriving close would change a recompute, so it must survive redeploys.
   if (key.startsWith('core_risk_r_')) return true;
+  // core_state_<engine>_<date> and core_state_<engine>_index: the state engines' daily write-once records (js/core/stateContract.js recordKey / indexKey,
+  // server.js _coreStateTick; plans/STATE_ENGINES_SPEC.md section 5). The only history of each state as known that evening: must survive redeploys.
+  if (key.startsWith('core_state_')) return true;
   return _CF_EXACT.has(key) || key.startsWith('journal_') || key.startsWith('ai_');
 }
 
