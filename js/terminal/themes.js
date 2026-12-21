@@ -136,6 +136,26 @@ export const THEMES = [
       tx3: '#8088ae', flat: '#9aa3c4', blue: '#c4a8ff', blue2: '#a78bfa', bluergb: '196,168,255',
     },
     swatch: [DEFAULT.bg, DEFAULT.bg2, DEFAULT.pur, '#8ee0ff', '#e8590c'] },
+
+  // CLEAN (owner, 2026-12-21: "style and looks clean"): near-black slate with ONE accent, a soft gold, for everything you can press; no page glow; quieter chips and
+  // squarer cards. Green and red still mean direction only, and grades take a pale gold so they are not mistaken for a button.
+  { id: 'clean', label: 'Clean', note: 'Near-black slate, one gold accent for anything you can press, no glow.',
+    tokens: {
+      bg: '#07090d', bg1: '#0c1016', bg2: '#11161e', bg3: '#182029', line: '#1a212c', line2: '#273140', line3: '#394658',
+      tx: '#e9edf3', tx2: '#a3adbb', tx3: '#838e9e', flat: '#8a94a3',
+      pur: '#d6b25e', pur2: '#e8c97e', pur3: '#dcbb6a', purdeep: '#5c4718', gold: '#f3e6bd', gold2: '#faf3dc',
+      up: '#22c58b', dn: '#f0566e', blue: '#7ea6e8', blue2: '#5fb6f0', teal: '#5fcfc4',
+      bgrgb: '7,9,13', txrgb: '233,237,243', purrgb: '214,178,94', pur2rgb: '232,201,126', goldrgb: '243,230,189',
+      uprgb: '34,197,139', dnrgb: '240,86,110', bluergb: '126,166,232', tealrgb: '95,207,196',
+      glow1: 'rgba(214,178,94,.035)', glow2: 'rgba(0,0,0,0)', scrim: 'rgba(2,3,5,.78)', 'on-acc': '#14110a',
+      'chart-grid': 'rgba(39,49,64,.45)', 'chart-text': '#a3adbb',
+      'map-land': '#151b24', 'map-sea': '#07090d', 'map-line': '#273140',
+      'bg1rgb': '12,16,22', pur3rgb: '220,187,106', flatrgb: '138,148,163', line2rgb: '39,49,64', 'pur-dk': '#b08f3e',
+      'map-glow-hi': '#0f141b', 'map-sea-hi': '#182029', 'map-nodata': '#222b38', 'gauge-mid': '#394658',
+    },
+    extra: 'html[data-theme="clean"] :where(.card){border-radius:8px;box-shadow:none}html[data-theme="clean"] :where(.chip){border-radius:6px;background:transparent}',
+    login: { btnBg: 'linear-gradient(90deg,#d6b25e,#c29d47)', btnFg: '#14110a', brandMid: '#f3e6bd' },
+    swatch: ['#07090d', '#11161e', '#d6b25e', '#22c58b', '#f0566e'] },
 ];
 
 // The sign-in page (js/deskLoginPage.js) has three looks of its own beyond the shared tokens; the default values live in that page's :root.
