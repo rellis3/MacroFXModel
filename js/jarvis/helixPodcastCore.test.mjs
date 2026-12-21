@@ -297,7 +297,7 @@ test('taught terms: explained in the last 21 days = used freely, older or never 
   assert.equal(REEXPLAIN_DAYS, 21);
   assert.deepEqual(markTaught({ a: '2026-11-01' }, ['the VIX'], '2026-12-02'), { a: '2026-11-01', 'the VIX': '2026-12-02' });
   const p = pack(); const pr = dialoguePrompt({ ...p, known: ['the VIX'] }).prompt;
-  assert.match(pr, /ALREADY EXPLAINED.*the VIX.*do NOT define/); assert.ok(!/ALREADY EXPLAINED/.test(dialoguePrompt(p).prompt));
+  assert.match(pr, /ALREADY EXPLAINED.*a new listener may be here.*the VIX: a measure/); assert.ok(!/ALREADY EXPLAINED/.test(dialoguePrompt(p).prompt));
   assert.equal(podEpisodeId('flash', '2026-12-02', { key: '2026-12-02|CHF|07:30' }), '2026-12-02-podcast-flash-2026-12-02-chf-07-30');
   assert.equal(podEpisodeId('weekly', '2026-12-06'), '2026-12-06-podcast-weekly');
 });

@@ -11,7 +11,7 @@
 // Each pack has the shape js/jarvis/helixPodcastCore.js scriptFor() takes (facts, plan, glossary, allow), plus `brief` (the show's own rules, added to the
 // prompt), `topic` ({ id, title }: what this episode is about) and `episodeTitle`/`desc` for the player. The same fact gate runs on every script: every
 // number heard must be in a fact. A show is published only from a model script (the route refuses the template: reading a lesson out is not a show).
-import { lint, GLOSSARY, GRADE_SAY, london, cbFromCore, earNum, rateNum, WHY_FAMILY, SPEECH_RE, SIGNOFF, BASE_RATES, PLAN, KINDS, BANK, CCY_NAME, CTRY_CCY, isoDayWords } from './helixPodcastCore.js';
+import { lint, GLOSSARY, glossEntry, glossAllow, termsIn, claimSay, GRADE_SAY, london, cbFromCore, earNum, rateNum, WHY_FAMILY, SPEECH_RE, SIGNOFF, BASE_RATES, PLAN, KINDS, BANK, CCY_NAME, CTRY_CCY, isoDayWords } from './helixPodcastCore.js';
 import { familyOf } from '../releasePlaybook.js';
 import { casesFor, idsFor, CAVEAT as SCEN_CAVEAT } from '../core/releaseScenarios.js';
 import { bookFor, bookLines } from '../core/releaseBook.js';
@@ -41,13 +41,13 @@ function finish(kind, nowMs, p, { brief = [], topic = null, episodeTitle = null,
   const L = london(nowMs);
   p.facts.unshift({ id: 'date', seg: 'intro', say: `It is ${L.weekday} ${L.day} ${L.month}.`, src: 'clock', asOf: L.date });
   p.facts.push({ id: 'signoff', seg: 'signoff', say: SIGNOFF, src: 'house rule', asOf: null });
-  const text = p.facts.map(f => f.say).join(' ').toLowerCase();
+  const text = p.facts.map(f => f.say).join(' ');
   // a chapter on what is priced explains basis points and the rates path (the template does, so their numbers must be allowed)
   const terms = new Set([...extraTerms, ...(PLAN[kind].includes('priced') ? ['basis point', 'rates path'] : [])].filter(t => GLOSSARY[t]));
-  for (const t of Object.keys(GLOSSARY)) if (text.includes(t.toLowerCase().replace(/^the /, ''))) terms.add(t);
-  const glossary = [...terms].slice(0, 12).map(t => ({ term: t, plain: GLOSSARY[t].plain, why: GLOSSARY[t].why }));
+  for (const t of termsIn(text)) terms.add(t);   // the term bank: a term's own match, else its words (2026-12-21)
+  const glossary = [...terms].slice(0, 16).map(glossEntry).filter(Boolean);   // 16: known terms take slots too (they are split off later), and teaching moments are capped at 3 in the prompt
   return { kind, title: KINDS[kind], builtAt: new Date(nowMs).toISOString(), date: L.date, dayWords: `${L.weekday} ${L.day} ${L.month}`, plan: PLAN[kind], facts: p.facts, concept: null,
-    glossary, baseRates: [], release: null, sources: [...p.sources].map(([src, asOf]) => ({ src, asOf })), missing: p.missing, allow: [...glossary.map(g => `${g.plain} ${g.why}`), ...allow],
+    glossary, baseRates: [], release: null, sources: [...p.sources].map(([src, asOf]) => ({ src, asOf })), missing: p.missing, allow: [...glossary.map(glossAllow), ...allow],
     brief, topic, episodeTitle, desc };
 }
 
@@ -98,7 +98,7 @@ export function lessonPack({ cls, evidence = [], nowMs }) {
   }
   for (const id of classEvidenceIds(cls).slice(0, 5)) {
     const e = (evidence ?? []).find(x => x?.id === id); if (!e?.claim) continue;
-    p.push('evidence', `ev-${id}`, `The desk tested the claim that ${lower1(noDot(clip(e.claim, 320)))}. ${gradeLine(e)}.`, `js/deskEvidence.js (${id})`, e.date ?? null);
+    p.push('evidence', `ev-${id}`, `The desk tested the claim that ${lower1(claimSay(e, 320))}. ${gradeLine(e)}.`, `js/deskEvidence.js (${id})`, e.date ?? null);
   }
   if (cls?.blurb) p.push('recap', 'recap', `The one idea to take away: ${lower1(noDot(cls.blurb))}.`, src);
   p.push('recap', 'lesson-link', 'The full lesson, with its charts and a quiz, is in the Theory Lab.', src);
@@ -171,7 +171,7 @@ export function howPack({ topic, cls = null, evidence = [], nowMs }) {
     for (const [i, s] of classSays(cls).slice(0, 90).entries()) p.push('mechanism', `cls-${i}`, s.say, src);
     for (const id of classEvidenceIds(cls).slice(0, 4)) {
       const e = (evidence ?? []).find(x => x?.id === id); if (!e?.claim) continue;
-      p.push('evidence', `ev-${id}`, `The desk tested the claim that ${lower1(noDot(clip(e.claim, 320)))}. ${gradeLine(e)}.`, `js/deskEvidence.js (${id})`, e.date ?? null);
+      p.push('evidence', `ev-${id}`, `The desk tested the claim that ${lower1(claimSay(e, 320))}. ${gradeLine(e)}.`, `js/deskEvidence.js (${id})`, e.date ?? null);
     }
   }
   if (!p.facts.some(f => f.seg === 'evidence')) p.push('evidence', 'ev-none', 'This one is explanation, not a tested result: the desk has no Evidence Book entry on it yet.', 'js/deskEvidence.js');
@@ -224,7 +224,7 @@ export function teardownPack({ paper, ourTests = [], nowMs }) {
   if (costs) p.push('verdict', 'costs', costs === 'yes' ? 'Trading costs were included.' : costs === 'no' ? 'Trading costs were not included, so any trading result in it is before costs.' : `On trading costs: ${noDot(n.costs)}.`, src);
   for (const k of ['caveats', 'limitations', 'risks']) if (typeof n[k] === 'string' && n[k]) p.push('verdict', k, `The weak spots: ${noDot(n[k])}.`, src);
   if (n.relevance) p.push('verdict', 'relevance', `Why the desk filed it: ${noDot(n.relevance)}.`, src);
-  for (const e of (ourTests ?? []).slice(0, 3)) p.push('verdict', `ev-${e.id}`, `A related test on the desk: the claim that ${lower1(noDot(clip(e.claim, 300)))}. ${gradeLine(e)}.`, `js/deskEvidence.js (${e.id})`);
+  for (const e of (ourTests ?? []).slice(0, 3)) p.push('verdict', `ev-${e.id}`, `A related test on the desk: the claim that ${lower1(claimSay(e, 300))}. ${gradeLine(e)}.`, `js/deskEvidence.js (${e.id})`);
   if (!(ourTests ?? []).length) p.push('verdict', 'ev-none', 'The desk has not tested anything close to this paper yet.', 'js/deskEvidence.js');
   return finish('teardown', nowMs, p, {
     topic: { id: String(paper?.id ?? ''), title: clip(paper?.title, 160) }, allow: TEARDOWN_ALLOW, episodeTitle: `Paper Teardown: ${clip(paper?.title, 90)}`,
@@ -316,7 +316,7 @@ export function profilePack({ inst, table, core = null, cot = null, evidenceHits
   }
   const ck = COT_KEY[inst], cv = ck ? cot?.instruments?.[ck] : null;
   if (cv && cot?.reportDate) p.push('priced', 'cot', cotSay(name, cv, cot.reportDate), '/api/cot-state', cot.reportDate);
-  for (const e of (evidenceHits ?? []).slice(0, 3)) p.push('numbers', `ev-${e.id}`, `Another test on the desk: the claim that ${lower1(noDot(clip(e.claim, 280)))}. ${gradeLine(e)}.`, `js/deskEvidence.js (${e.id})`);
+  for (const e of (evidenceHits ?? []).slice(0, 3)) p.push('numbers', `ev-${e.id}`, `Another test on the desk: the claim that ${lower1(claimSay(e, 280))}. ${gradeLine(e)}.`, `js/deskEvidence.js (${e.id})`);
   return finish('profile', nowMs, p, {
     topic: { id: inst, title: name }, extraTerms: ['base rate', 'priced in'], allow: TEARDOWN_ALLOW, episodeTitle: `Market Profiles: ${name}`,
     desc: `Market Profiles: ${name}. What it is, what drives it, measured facts from our own data beside a random walk, and what is priced now.`,

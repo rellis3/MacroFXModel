@@ -5,7 +5,7 @@
 // listener who only partly got it (or worse), the writer gets ONE call with the original script and the exact list of what went wrong, and answers with LINE EDITS only
 // (changed lines and added lines; an edit that breaks a rule on its own is left out). The result must pass the same fact gate, keep every number the original says and stay within 70-130% of its length; then the checks run on it too, and the script with fewer problems
 // is the one recorded. A tie, a failed check, a failed or missing call: the original goes out exactly as before. Never a second rewrite. Pure: no I/O.
-import { SYSTEM_RULES, CHAPTERS, KINDS, SPEAKERS, castLine, seatOf, polishCheck, lint, numbersIn, matchNumber, allowedFrom, wordCount } from './helixPodcastCore.js';
+import { SYSTEM_RULES, CHAPTERS, KINDS, SPEAKERS, castLine, seatOf, polishCheck, lint, numbersIn, matchNumber, allowedFrom, wordCount, termsIn, glossEntry } from './helixPodcastCore.js';
 import { gradeCheck } from './helixChecksReview.js';
 
 export const REWRITE_VERSION = 1;
@@ -33,7 +33,12 @@ export function rewriteFixes(checks, rules = []) {
   }
   const L = checks?.listener;
   if (L?.judged?.gap) out.push(`A listener heard this differently from what was meant: ${clip(L.judged.gap, 300)}${L.judged.fix ? ` Fix: ${clip(L.judged.fix, 300)}` : ''}`);
-  for (const t of L?.heard?.lost ?? []) out.push(`A learner did not follow "${clip(t.quote, 80)}"${t.why ? ` (${clip(t.why, 160)})` : ''}: explain it in plain words, with a short everyday example, the first time it is said.`);
+  for (const t of L?.heard?.lost ?? []) {
+    // a term the bank covers gets the bank's tested explanation, not one invented live (2026-12-21)
+    const bank = termsIn(t.quote).map(glossEntry).filter(Boolean).slice(0, 2);
+    const how = bank.length ? bank.map(g => `"${g.term}" is ${g.plain}${g.like ? `; everyday comparison: ${g.like}` : ''}`).join('. ') : '';
+    out.push(`A learner did not follow "${clip(t.quote, 80)}"${t.why ? ` (${clip(t.why, 160)})` : ''}: explain it in plain words, with a short everyday example, the first time it is said.${how ? ` Use this: ${clip(how, 500)}.` : ''}`);
+  }
   return out.slice(0, 20);
 }
 
@@ -92,6 +97,20 @@ export function acceptRewrite(orig, reply, pack, parseJson = null) {
   const segs = [...lines.flatMap((s, i) => [s, ...(after.get(i) ?? [])]), ...sign];
   const c = polishCheck(orig, segs, pack);
   return c.ok ? { ok: true, segs, why: null, applied, reverted } : { ok: false, why: c.why, violations: (c.gate?.violations ?? []).slice(0, 6), applied, reverted };
+}
+
+/**
+ * What the learner's lost terms say about the term bank: { relearn: [bank terms the episode treated as known that a learner still got lost on], missed: [{ quote, why }]
+ * the bank does not cover yet }. known: the terms the pack treated as already explained. Pure.
+ */
+export function lostTerms(checks, known = []) {
+  const k = new Set(known ?? []), relearn = new Set(), missed = [];
+  for (const t of checks?.listener?.heard?.lost ?? []) {
+    const hit = termsIn(t?.quote);
+    if (!hit.length) { missed.push({ quote: clip(t?.quote, 140), why: clip(t?.why, 200) }); continue; }
+    for (const term of hit) if (k.has(term)) relearn.add(term);
+  }
+  return { relearn: [...relearn], missed };
 }
 
 /** A number for how much the checks found (lower is better): context and serious claims weigh most, then the listener, then lost terms. */

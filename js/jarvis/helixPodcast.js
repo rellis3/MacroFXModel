@@ -15,7 +15,7 @@
 //
 // AUTH: the owner's session, or the laptop's X-Auth-Token matching KV_WRITE_SECRET or HELIX_PODCAST_SECRET (either may be set; HELIX_PODCAST_SECRET leaves the other laptop
 // pushes open). Never open: the script route can spend money. Description only, like the rest of Helix.
-import { buildFactPack, scriptFor, KINDS, SHOW_KINDS, wordCount, flashDesc, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, podEpisodeId, speakable, chaptersOf, factGate } from './helixPodcastCore.js';
+import { buildFactPack, scriptFor, KINDS, SHOW_KINDS, wordCount, flashDesc, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, TERMS_MISSED_KEY, podEpisodeId, speakable, chaptersOf, factGate } from './helixPodcastCore.js';
 import * as RW from './helixPodcastRewrite.js';
 import { missingContext } from './helixStoryCore.js';
 import { podcastScript, listenerLine } from './helixListenerCore.js';
@@ -200,11 +200,28 @@ export async function mount(app, deps) {
       }
     }
     checks.rewrite = rw;
+    // THE TERM BANK LEARNS FROM THE MISSES (2026-12-21): a "known" term a learner still got lost on is explained in full next time (its taught date is cleared),
+    // and a lost term the bank does not cover yet is kept in R2 helix/podcast/terms_missed.json for the bank to grow (the Sunday review lists it).
+    const lt = RW.lostTerms(checks, out.factPack?.known ?? pack?.known ?? []);
+    checks.terms = lt;
     out.checks = checks;
     console.log(`[helixPodcast] ${episodeId} checks: ${checks.would.length ? `would stop: ${checks.would.join('; ')}` : 'clean'}; ${listenerLine(checks.listener)}; rewrite: ${rw.pick ?? rw.skipped ?? rw.rejected ?? rw.error ?? (need.go ? '?' : 'not needed')}`);
     const r2 = deps.r2?.configured?.() ? deps.r2 : null;
     if (r2) await r2.putJSON(`helix/checks/podcast/${episodeId}.json`, checks).catch(e => console.warn('[helixPodcast] checks store', e?.message));
+    if (r2 && (lt.relearn.length || lt.missed.length)) await noteLostTerms(r2, episodeId, lt).catch(e => console.warn('[helixPodcast] term bank', e?.message));
     if (typeof deps.checksDone === 'function') await deps.checksDone({ id: episodeId, date: episodeId.slice(0, 10), kind, what: `podcast ${kind}${rw.pick === 'rewrite' ? ' (after one rewrite)' : ''}`, audience: 'learner', rec: checks }).catch(e => console.warn('[helixPodcast] checks alert', e?.message));
+  }
+  async function noteLostTerms(r2, episodeId, { relearn, missed }) {
+    if (relearn.length) {
+      const t = (await r2.getJSON(TAUGHT_KEY).catch(() => null)) ?? { terms: {} };
+      const terms = { ...(t.terms ?? {}) }; for (const k of relearn) delete terms[k];
+      await r2.putJSON(TAUGHT_KEY, { ...t, terms });
+    }
+    if (missed.length) {
+      const m = (await r2.getJSON(TERMS_MISSED_KEY).catch(() => null)) ?? { items: [] };
+      const at = new Date().toISOString(), items = [...(m.items ?? []), ...missed.map(x => ({ ...x, episodeId, at }))].slice(-200);
+      await r2.putJSON(TERMS_MISSED_KEY, { items });
+    }
   }
   // the one rewrite's model call, counted in the day's script budget (a failed call can still bill)
   const rewriteModel = () => (typeof deps.callModel === 'function' && calls.n + 1 <= MODEL_DAY_CAP ? async args => { calls.n++; return deps.callModel(args); } : null);

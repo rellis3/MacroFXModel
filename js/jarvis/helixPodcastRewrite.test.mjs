@@ -85,3 +85,48 @@ assert.equal(pickBetter(bad, { ...clean, listener: { error: 'judge failed' } }).
 assert.equal(pickBetter(bad, { ...clean, claims: { items: [], error: 'timeout' } }).why, 'a check did not run on the rewrite');
 
 console.log('helixPodcastRewrite: ok');
+
+// ── the term bank (2026-12-21): what a learner got lost on, the bank's explanation in the fix, and what the bank does not cover yet ──
+import { termsIn, glossEntry, glossAllow, claimSay, TEACH, GLOSSARY, lint as lintText, dialoguePrompt as dPrompt } from './helixPodcastCore.js';
+import { lostTerms } from './helixPodcastRewrite.js';
+const test = (name, fn) => { try { fn(); } catch (e) { console.error(`FAIL ${name}`); throw e; } };
+
+test('term bank: the 21 Dec lost lines find their terms; every teaching line passes the lint', () => {
+  assert.deepEqual(termsIn('futures have about 22 basis points of hiking priced for that one'), ['basis point', 'rate futures']);
+  assert.deepEqual(termsIn('net bet itself is only about 2 percent of open interest'), ['open interest']);
+  assert.deepEqual(termsIn('a Nasdaq momentum system that had got through an earlier screen'), ['momentum', 'screen']);
+  assert.ok(termsIn('graded CONTEXT in the Evidence Book').includes('Evidence Book grade'));
+  assert.deepEqual(termsIn('the usual inputs'), []);
+  for (const [k, v] of Object.entries(TEACH)) { assert.ok(GLOSSARY[k], k); for (const x of [v.like, v.ask]) if (x) assert.deepEqual(lintText(x), [], `${k}: ${x}`); }
+  for (const [k, v] of Object.entries(GLOSSARY)) for (const x of [v.plain, v.why]) assert.deepEqual(lintText(x), [], k);
+  const g = glossEntry('basis point'); assert.match(g.like, /25 basis points/); assert.match(glossAllow(g), /4\.25/);
+});
+
+test('term bank: a lost term the bank covers gets its explanation in the rewrite fix', () => {
+  const fixes = rewriteFixes({ listener: { heard: { lost: [{ quote: 'about 2 percent of open interest', why: 'big or not?' }, { quote: 'the usual inputs', why: '' }] } } });
+  assert.match(fixes[0], /Use this: "open interest" is the total number of futures contracts.*everyday comparison: two numbers answer two questions/);
+  assert.ok(!/Use this/.test(fixes[1]));
+});
+
+test('term bank: lostTerms splits known terms to re-teach from terms the bank lacks', () => {
+  const checks = { listener: { heard: { lost: [{ quote: '22 basis points of hiking', why: 'how?' }, { quote: 'the usual inputs', why: 'which?' }, { quote: 'open interest', why: '' }] } } };
+  const r = lostTerms(checks, ['basis point', 'the VIX']);
+  assert.deepEqual(r.relearn, ['basis point']);
+  assert.deepEqual(r.missed, [{ quote: 'the usual inputs', why: 'which?' }]);
+  assert.deepEqual(lostTerms({}, []), { relearn: [], missed: [] });
+});
+
+test('claimSay: the plain line when there is one, else the shorthand taken out', () => {
+  assert.equal(claimSay({ plain: 'A plain line.', claim: 'x (y)' }), 'A plain line');
+  assert.equal(claimSay({ claim: 'Owner brief, Phase D for Nasdaq-100: decomposed drivers (2y, real, slope) add value beyond momentum/vol/VIX, after costs' }), 'decomposed drivers add value beyond momentum, vol and VIX, after costs');
+  assert.equal(claimSay({ claim: 'The plain 9/20 EMA cross (owner 2026-12-19, a note): it works' }), 'The plain 9/20 EMA cross: it works');
+  assert.ok(claimSay({ claim: 'a, '.repeat(200) }, 100).length <= 100);
+});
+
+test('prompt: glossary lines carry the comparison and the question; teaching moments capped at 3', () => {
+  const pack = { kind: 'daily', plan: ['intro', 'signoff'], dayWords: 'Monday 21 December', facts: [], glossary: [glossEntry('open interest')], known: ['basis point'] };
+  const pr = dPrompt(pack).prompt;
+  assert.match(pr, /- open interest: .*Everyday comparison: two numbers.*A learner might ask: "So is that a big bet or not\?"/);
+  assert.match(pr, /TEACHING MOMENTS: pick at most 3/);
+  assert.match(pr, /basis point: one hundredth of a percentage point/);
+});

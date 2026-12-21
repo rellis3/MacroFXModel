@@ -159,7 +159,64 @@ export const GLOSSARY = {
   'sigma': { plain: 'a market’s usual size of move, used as a ruler, so moves in different markets can be compared', why: 'a one-percent move is huge for a currency and ordinary for a tech stock; sigma puts them on one scale' },
   'VIX inversion': { plain: 'when fear priced for the next month is higher than fear priced for the next three months', why: 'normally the far future looks more uncertain than next month, so the flip says near-term stress is unusual' },
   'Evidence Book': { plain: 'the desk’s ledger of every relationship it has tested, with the verdict and the numbers', why: 'it is how the programme separates what has been measured from what is only a story' },
+  // the term bank's first additions (2026-12-21): the terms a learner got lost on in the 21 Dec profile and the lesson re-voice. `match` finds the term in a fact or a lost quote.
+  'rate futures': { plain: 'futures contracts that settle on what a central bank’s rate actually turns out to be, so their price shows the rate traders are putting money on', why: 'reading them turns a vague "will the central bank move?" into an amount the market has priced',
+    match: /\bbasis points of (?:hiking|cutting)\b|\bfutures (?:price|have|imply|show)\b[^.]*\b(?:basis points|no change)\b|\bfed funds futures\b/i },
+  'open interest': { plain: 'the total number of futures contracts still open in a market, every bet that has not been closed', why: 'it is the size of the whole pool, so one group’s net bet can be measured against it', match: /\bopen interest\b/i },
+  'momentum': { plain: 'a rule that goes with the recent trend, on the idea that a move in progress tends to carry on for a while', why: 'it is one of the oldest ideas in markets, and one of the easiest to fool yourself with when testing on the past', match: /\bmomentum\b/i },
+  'screen': { plain: 'a quick first test that many ideas go through at once; passing it only earns a proper test, it does not show the idea works', why: 'when you try many ideas, some pass by luck, so a pass has to be confirmed on data the test never saw', match: /\b(?:prop-)?screen(?:ed|ing)?\b|\bscreen pass\b/i },
+  'out-of-sample': { plain: 'tested on data the method never saw while it was being built', why: 'a rule tuned on the past always looks good on that same past; only unseen data is a fair test', match: /\bout[- ]of[- ](?:sample|time)\b|\b(?:years|data|days) it never saw\b/i },
+  'random walk': { plain: 'a make-believe market with the same usual size of moves but no pattern at all, every move a coin flip', why: 'it is the yardstick: if the real market does something about as often as the coin-flip market, there is nothing special there', match: /\brandom walk\b/i },
+  'Evidence Book grade': { plain: 'every idea the desk tests ends with one of four grades: validated, tested and found nothing, too small a sample to settle it, or context, meaning a description of past cases rather than a prediction', why: 'the grade says how far a number can be trusted, so it travels with the number',
+    match: /\bgraded\b|\bgrades?:? (?:VALIDATED|NULL|UNDERPOWERED|CONTEXT)\b|\b(?:VALIDATED|UNDERPOWERED|CONTEXT)\b/ },
 };
+// THE TERM BANK'S TEACHING LAYER (owner, 2026-12-21: a term a learner gets lost on is a chance to explain more, "in the lesson or an analogy"). For a glossary term:
+// `like` is an everyday comparison and `ask` the question a learner in the cast asks, so the writer is handed a tested explanation instead of inventing one live.
+// Grow it from the misses: R2 helix/podcast/terms_missed.json lists what learners got lost on that the bank does not cover yet (the Sunday review shows them).
+export const TEACH = {
+  'basis point': { like: 'if a rate goes from 4 percent to 4.25 percent, that is a rise of 25 basis points', ask: 'Why not just say a quarter of a percent?' },
+  'rate futures': { like: 'think of a betting market on the next meeting: if the prices add up to most of a quarter-point rise, most of the money is on a rise and the rest on no change', ask: 'How can a futures price tell you what the central bank is going to do?' },
+  'rates path': { like: 'a timetable the market has written for the central bank, meeting by meeting, and rewrites whenever new data lands' },
+  'priced in': { like: 'a sale everyone already knew about: the shop is busy before it opens, so opening day itself changes little' },
+  'crowded': { like: 'a packed cinema exit: it tells you how hard it would be to get out if the film turned bad, not whether it will', ask: 'So does crowded mean it is about to turn?' },
+  'open interest': { like: 'two numbers answer two questions. How one-sided the speculators are compared with past reports says how unusual their lean is; their net bet as a share of open interest says how big it is. A lean can be unusual and still small', ask: 'So is that a big bet or not?' },
+  'CFTC report': { like: 'a weekly photo of who is sitting on which side of the room, a few days old by the time you see it' },
+  'momentum': { like: 'assuming a team on a winning streak keeps winning for a few more games', ask: 'What does a momentum system actually do?' },
+  'screen': { like: 'a first-round interview: getting through it gets you to the real interview, not the job', ask: 'If it passed the screen, why does it not count?' },
+  'out-of-sample': { like: 'marking a student on a new exam paper rather than the practice paper they revised from', ask: 'Why does it matter that the data was new?' },
+  'random walk': { like: 'checking a "lucky" streak against how often streaks turn up when you just flip an ordinary coin', ask: 'Why compare a real market with a made-up one?' },
+  'Evidence Book grade': { like: 'a school report with only four possible marks, and the mark is read out with every number' },
+  'sigma': { like: 'comparing a sprinter and a marathon runner by how far each beat their own usual time, not by the raw minutes' },
+  'noise band': { like: 'the usual wobble on a bathroom scale: a reading inside it says nothing about your weight' },
+};
+/** A glossary entry with its teaching layer: { term, plain, why, like?, ask? } (null for an unknown term). */
+export function glossEntry(term) {
+  const g = GLOSSARY[term]; if (!g) return null;
+  const t = TEACH[term] ?? {};
+  return { term, plain: g.plain, why: g.why, ...(t.like ? { like: t.like } : {}), ...(t.ask ? { ask: t.ask } : {}) };
+}
+/** The words of an entry the fact gate allows (its numbers may be said). */
+export const glossAllow = g => [g?.plain, g?.why, g?.like].filter(Boolean).join(' ');
+/** The bank terms a text uses: an entry's `match` when it has one, else the term itself (a leading "the" dropped), case ignored. */
+export function termsIn(text) {
+  const t = String(text ?? ''), lo = t.toLowerCase(), out = [];
+  for (const [term, g] of Object.entries(GLOSSARY)) if (g.match ? g.match.test(t) : lo.includes(term.toLowerCase().replace(/^the /, ''))) out.push(term);
+  return out;
+}
+/**
+ * An Evidence Book entry said for the ear: its `plain` line when it has one, otherwise the claim with the research shorthand taken out (a leading brief label,
+ * asides in brackets, "a/b/c" lists said as "a, b and c"). 21 Dec 2026: two of a learner's five lost terms were raw claim text read into the profile
+ * ("decomposed US rate drivers (2y, real, breakeven, term premium, slope)...", "deflated 0.92 at 91 trials"). No trailing full stop.
+ */
+export function claimSay(e, max = 280) {
+  const cut = s => { s = String(s).replace(/\s+/g, ' ').trim(); if (s.length <= max) return s; const c = s.slice(0, max); const i = Math.max(c.lastIndexOf(', '), c.lastIndexOf('; ')); return (i > max * 0.5 ? c.slice(0, i) : c.replace(/\s+\S*$/, '')).trim(); };
+  if (e?.plain) return cut(e.plain).replace(/[.;:,]+$/, '');
+  let s = String(e?.claim ?? '');
+  for (let i = 0; i < 3; i++) s = s.replace(/\s*\([^()]*\)/g, '');
+  s = s.replace(/^(?:owner brief|brief|phase)\b[^:]{0,40}:\s*/i, '');
+  s = s.replace(/\b[A-Za-z]+(?:\/[A-Za-z]+)+\b/g, m => { const p = m.split('/'); return `${p.slice(0, -1).join(', ')} and ${p.at(-1)}`; });
+  return cut(s).replace(/[.;:,]+$/, '');
+}
 
 // the grades a base rate is read out with (js/deskEvidence.js verdicts)
 export const GRADE_SAY = { validated: 'validated on this desk', null: 'tested here and found nothing', underpowered: 'tested here, but too small a sample to settle it', context: 'a description of past cases, not a prediction' };
@@ -246,6 +303,7 @@ export function conceptFor(dateIso, kind = 'daily') {
 // last REEXPLAIN_DAYS is used freely (at most a few words of reminder); after that it is explained again for anyone new.
 export const REEXPLAIN_DAYS = 21;
 export const TAUGHT_KEY = 'helix/podcast/taught.json', TAUGHT_PENDING = 'helix/podcast/taught_pending/';
+export const TERMS_MISSED_KEY = 'helix/podcast/terms_missed.json';   // lost terms the term bank does not cover yet (helixPodcast.js noteLostTerms)
 /**
  * What a release flash is about, from its own fact pack (no model): the release and its time, what printed against expectations, and the lead market's first five minutes and half
  * hour. With no snapshot, the desk's reaction record for the same release; with neither, the release and the chapters. Whole sentences only, within 600 characters.
@@ -619,7 +677,7 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
     concept = { id: c.id, title: c.title, lesson: c.lesson ? `theory-lab/lessons/${c.lesson}.html` : null, terms: c.terms, pattern: c.pattern ?? null, evidence: e ? { id: e.id, verdict: e.verdict, date: e.date } : null };
     push('concept', 'concept-title', `Today's idea: ${c.title}.`, 'desk notes', null);
     c.lines.forEach((l, i) => push('concept', `concept-${i}`, l, c.evidence ? `js/deskEvidence.js (${c.evidence})` : 'desk notes', e?.date ?? null));
-    if (e) push('concept', 'concept-grade', `The desk tested the claim that ${clip(e.claim, 280).replace(/^./, c => c.toLowerCase()).replace(/\.$/, '')}. ${gradeLine(e)}.`, `js/deskEvidence.js (${e.id})`, e.date);
+    if (e) push('concept', 'concept-grade', `The desk tested the claim that ${claimSay(e, 280).replace(/^./, c => c.toLowerCase())}. ${gradeLine(e)}.`, `js/deskEvidence.js (${e.id})`, e.date);
     else push('concept', 'concept-grade', 'This one is explanation, not a tested result: there is no Evidence Book entry behind it.', 'js/deskEvidence.js', null);
     if (c.pattern) push('concept', 'concept-pattern', `There is a way traders think about this, which the hosts of The Macro Trading Floor call "${c.pattern.name}": ${c.pattern.plain}. It is a way of thinking, not a tested signal; none of their patterns is tested in the desk's Evidence Book.`, 'education/podcast_transcripts/HOW_THEY_THINK.md', null,
       { kind: 'pattern_watch', patternId: c.pattern.code, name: c.pattern.name, label: 'untested' });
@@ -651,11 +709,12 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
   if (facts.some(f => /geopolitical risk index/.test(f.say))) terms.add('geopolitical risk index');
   if (facts.some(f => /consensus/.test(f.say))) terms.add('consensus');
   if (facts.some(f => /Evidence Book/.test(f.say))) terms.add('Evidence Book');
-  const glossary = [...terms].filter(t => GLOSSARY[t]).map(t => ({ term: t, plain: GLOSSARY[t].plain, why: GLOSSARY[t].why }));
+  for (const t of termsIn(facts.map(f => f.say).join(' '))) if (GLOSSARY[t].match) terms.add(t);   // the term bank's additions (2026-12-21)
+  const glossary = [...terms].map(glossEntry).filter(Boolean);
   return { kind, title: KINDS[kind], builtAt: new Date(nowMs).toISOString(), date: L.date, dayWords: `${L.weekday} ${L.day} ${L.month}`, plan: PLAN[kind], facts, concept, glossary, baseRates: rates,
     release: release ? { key: release.key ?? null, ccy: release.ccy ?? null, name: clip(release.name, 80), at: fin(release.ms) ? new Date(release.ms).toISOString() : null } : null,
     sources: [...sources].map(([src, asOf]) => ({ src, asOf })), missing,
-    allow: glossary.map(g => `${g.plain} ${g.why}`) };
+    allow: glossary.map(glossAllow) };
 }
 
 // ── the template dialogue (no model): the fact sentences, the glossary, and connective lines with no numbers in them ──
@@ -769,7 +828,7 @@ export const SYSTEM_RULES = [
   'British English. Written for the ear: short sentences, one idea per sentence, numbers rounded the way a person says them ("about 22 basis points", "roughly 88 percent"). Write numbers as digits.',
   'Use ONLY numbers that appear in the fact pack sentences. Never invent a number, date, time, event, name, quote or headline. If a fact is not in the pack, do not say it.',
   'Description and education only. Never give advice or a trade call. Never use the words long, short, buy, sell, target, should, recommend, sizing or leverage, never "we expect", "I expect" or "you could / need to" (curve words like "the long end" and "short-dated", and "inflation target", are allowed). Never say what price will do or what you expect. Forward-looking content only as scenarios with no odds, and the base rates the pack gives, always with their Evidence Book grade.',
-  'Explain every piece of jargon in plain English the first time it appears, with a short "why this matters" for a learner, using the glossary given.',
+  'Explain every piece of jargon in plain English the first time it appears, with a short "why this matters" for a learner, using the glossary given. A term the glossary does not cover (the name of a system, a test or a statistic) is said in plain words a newcomer would follow, or left out: never read out an internal name, a version label or a statistic\'s name as if the listener knows it. A desk test is told as what was asked and what was found, in one or two plain sentences, with its grade.',
   'Follow the reasoning spine of the eight questions: the story, what it rests on (the weak link), whether the data agrees now, what the market already prices and how it is positioned, how price reacted to news, what is on the calendar, the horizon, and what would change the picture. For us "expression" means how the market is pricing and positioned, never what to do.',
   'A named way of thinking from The Macro Trading Floor may be used only as "a way traders think about this", and you must say it is not a tested signal here.',
   'The chapter "Last week we said…" (weekly) checks what the previous episode said against what happened: say every miss as plainly as every hit, keep each outcome word (held, did not hold, not yet, could not check) as the fact gives it, and frame any trader pattern as one anecdote, not a test.',
@@ -791,8 +850,10 @@ export function dialoguePrompt(pack, violations = null) {
     `Chapters, in this order (skip one only if it has no facts): ${chapters.join(' | ')}.`,
     castLine(pack.kind),
     'Style exemplars (the register, not content to copy):', ...STYLE_EXEMPLARS.map(e => `${inCast(pack.kind, seatOf(e.speaker))}: ${e.text}`),
-    'Glossary (explain each the first time it is used):', ...pack.glossary.map(g => `- ${g.term}: ${g.plain}. Why it matters: ${g.why}.`),
-    pack.known?.length ? `ALREADY EXPLAINED in recent episodes, so listeners know them: ${pack.known.join(', ')}. Use these freely and do NOT define them; at most a few words of reminder the first time ("the VIX, the fear gauge,").` : '',
+    'Glossary (explain each the first time it is used):', ...pack.glossary.map(g => { const t = TEACH[g.term] ?? {}, like = g.like ?? t.like, ask = g.ask ?? t.ask; return `- ${g.term}: ${g.plain}. Why it matters: ${g.why}.${like ? ` Everyday comparison: ${like}.` : ''}${ask ? ` A learner might ask: "${ask}"` : ''}`; }),
+    pack.glossary.length ? 'TEACHING MOMENTS: pick at most 3 glossary terms that matter most to this episode\'s story. For each, the host stops and asks what it means, in their own words, and another presenter answers with the plain meaning and the everyday comparison, then the story carries on. Explain every other term in one plain clause as it comes up, without stopping.' : '',
+    // 21 Dec 2026: every term was "known", none was explained, and a new listener was lost on basis points. Known terms still get a few words of reminder, now required.
+    pack.known?.length ? `ALREADY EXPLAINED in recent episodes, so no full explanation and no teaching moment, but a new listener may be here: the first time each is used, add a reminder of a few plain words ("the VIX, the fear gauge,", "basis points, hundredths of a percent,"). The terms and what they mean: ${pack.known.map(t => `${t}: ${GLOSSARY[t]?.plain ?? ''}`).join('; ')}.` : '',
     pack.concept ? `Today's idea: ${pack.concept.title}${pack.concept.pattern ? `; the way of thinking: "${pack.concept.pattern.name}"` : ''}.` : '',
     'FACT PACK (every number you may say is in these sentences):', JSON.stringify(facts),
     violations?.length ? `Your previous script failed the fact gate. Fix every one of these and change nothing else: ${JSON.stringify(violations.slice(0, 30))}` : '',
