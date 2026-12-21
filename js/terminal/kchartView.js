@@ -8,6 +8,8 @@ import { TOKENS, toLwc, lwcOptions, precisionFor, chartLines, cleanSymbol, loadL
 import { mountTfBar } from './timeframePills.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
 import { practiceButton, practiceHtml, attachPractice } from './practiceView.js';
+import { LAYERS, loadLayers, saveLayers, releaseMarkers, sessionMarkers, touchMarkers, mergeMarkers, eventLines } from './kchartEvents.js';
+import { londonDate } from '../replayCore.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const LAST_KEY = 'deskKchartInst';
@@ -23,7 +25,7 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
   const sel = () => win.deskSelection ?? null;
   const tc = n => win.themeColor?.(n) ?? win.getComputedStyle(doc.documentElement).getPropertyValue(`--${n}`).trim();
   const tokens = () => Object.fromEntries(TOKENS.map(k => [k, tc(k)]));
-  let lvOn = loadLinesOn(ls);
+  let lvOn = loadLinesOn(ls), layers = loadLayers(ls);
 
   sec.innerHTML = `<div class="kc-bar" role="toolbar" aria-label="Chart tools">
 <label class="kc-l" for="kc-sym">Market</label><input id="kc-sym" list="kc-syms" autocomplete="off" spellcheck="false" maxlength="12"><datalist id="kc-syms">${ALL_INSTRUMENTS.map(k => `<option value="${k}">${esc(instLabel(k))}</option>`).join('')}</datalist>
@@ -32,8 +34,8 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
 <button type="button" class="btn" id="kc-lv" aria-pressed="${lvOn}" title="The day's QLIKE volatility lines: how far the day usually reaches from the 00:00 London open (high and low p50, p75, p90; close up and down p50, p75; projected high and low), each line from its own best method">Forecast lines</button><button type="button" class="btn" id="kc-fit">Latest</button>
 <span class="kc-sep"></span>
 ${practiceButton()}
-</div><div id="kc-info" class="kc-info" role="status" aria-live="polite"></div><div id="kc-chart" class="kc-chart"></div>${practiceHtml()}
-<p class="kc-foot muted">Candles are the terminal's own OANDA mid-price bars, in London time. The forecast lines say how big the day is likely to be, not which way it goes. Chart by TradingView Lightweight Charts.</p>`;
+</div><div class="kc-layers" role="group" aria-label="Events on the chart"><span class="kc-l">On the chart</span>${LAYERS.map(l => `<button type="button" class="btn" data-kcl="${l.id}" aria-pressed="${!!layers[l.id]}" title="${esc(l.title)}">${esc(l.label)}</button>`).join('')}<span class="kc-layernote muted" id="kc-layernote"></span></div><div id="kc-info" class="kc-info" role="status" aria-live="polite"></div><div id="kc-chart" class="kc-chart"></div>${practiceHtml()}
+<p class="kc-foot muted">Candles are the terminal's own OANDA mid-price bars, in London time. The forecast lines say how big the day is likely to be, not which way it goes. The switches under the market mark where things happened (releases, session opens, a line reached, the session range, option walls); none is a level to trade from. Chart by TradingView Lightweight Charts.</p>`;
   const $ = s => sec.querySelector(s);
   const symEl = $('#kc-sym'), infoEl = $('#kc-info'), box = $('#kc-chart');
 
@@ -53,7 +55,7 @@ ${practiceButton()}
   function paintTheme() {
     if (!chart) return;
     const { candles, ...opts } = lwcOptions(tokens());
-    chart.applyOptions(opts); series.applyOptions(candles); loadLines();
+    chart.applyOptions(opts); series.applyOptions(candles); loadLines(); loadEvents();
   }
 
   // ── data ──
@@ -65,10 +67,11 @@ ${practiceButton()}
     if (fit || shown !== inst || lastTime == null) {
       series.setData(rows); shown = inst;
       chart.timeScale().scrollToRealTime(); chart.priceScale('right').applyOptions({ autoScale: true });
-      loadLines();
+      loadLines(); loadEvents();
     } else for (const b of rows) if (b.time >= lastTime) series.update(b);   // the last held bar is re-sent: it may still be forming
     lastTime = rows.at(-1).time;
     prac?.onBars();
+    drawMarkers();
   }
   function mountTf() {
     tfbar?.stop();
@@ -93,12 +96,46 @@ ${practiceButton()}
     lvTimer = win.setInterval(() => { if (open && doc.visibilityState !== 'hidden') loadLines(); }, 5 * 60_000);
   }
 
+  // ── the event layers (kchartEvents.js): markers on the candles and level lines, each with its own switch under the market ──
+  let evRows = null, evAt = 0, evDay = null, evLines = [], evSeq = 0, evTimer = null;
+  const layerNote = t => { const n = $('#kc-layernote'); if (n) n.textContent = t || ''; };
+  function drawMarkers() {
+    if (!series) return;
+    const out = [];
+    if (layers.releases && evRows) out.push(...releaseMarkers(evRows, inst, rowsNow, tc('gold')));
+    if (layers.sessions) out.push(...sessionMarkers(rowsNow, tc('tx3')));
+    if (layers.touches && evDay) out.push(...touchMarkers(evDay.ql, evDay.dayBars, rowsNow, { touch: tc('pur2') }));
+    try { series.setMarkers(mergeMarkers(out)); } catch { /* an older library build without markers: the lines still draw */ }
+  }
+  function clearEvLines() { for (const p of evLines) { try { series?.removePriceLine(p); } catch { /* gone */ } } evLines = []; }
+  async function loadEvents() {
+    const my = ++evSeq; clearInterval(evTimer); evTimer = null;
+    if (!series || !inst) return;
+    const sym = inst, needDay = layers.touches || layers.range || layers.walls, now = Date.now();
+    if (layers.releases && (!evRows || now - evAt > 10 * 60_000)) {
+      const j = await Promise.resolve().then(() => getJson('/api/events')).catch(() => null);
+      if (my !== evSeq) return;
+      evRows = Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []; evAt = now;
+    }
+    if (needDay) {
+      const [b5, qb, rd] = await Promise.all([`/api/desk-bars?inst=${sym}&tf=5m&days=2`, QLIKE_URL, layers.walls ? `/api/replay/day?inst=${sym}&date=${londonDate(now)}` : null]
+        .map(u => (u ? Promise.resolve().then(() => getJson(u)).catch(() => null) : null)));
+      if (my !== evSeq || sym !== inst || !series) return;
+      evDay = eventLines(sym, b5?.ok ? b5.bars : null, qb, now, rd, layers, tokens());
+    } else evDay = null;
+    clearEvLines();
+    evLines = (evDay?.lines ?? []).map(({ layer, ...l }) => series.createPriceLine({ ...l, axisLabelVisible: true, lineVisible: true }));
+    layerNote(layers.walls && evDay && !evDay.hasBook ? `No option book is held for ${instLabel(sym)}, so there are no option walls to draw.` : layers.touches && evDay && !evDay.ql.length ? 'The forecast lines are not ready for this session, so no line has been reached yet.' : '');
+    drawMarkers();
+    evTimer = win.setInterval(() => { if (open && doc.visibilityState !== 'hidden') loadEvents(); }, 5 * 60_000);
+  }
+
   // ── choosing the market ──
   function setInst(w, fromLink = false) {
     const next = cleanSymbol(w, known); if (!next) { say(`"${w}" is not a market on this terminal.`); symEl.value = inst ?? ''; return false; }
     say('');
     if (next === inst) return true;
-    inst = next; symEl.value = inst; clearLines(); rowsNow = []; prac?.onInst();
+    inst = next; symEl.value = inst; clearLines(); clearEvLines(); evDay = null; layerNote(''); try { series?.setMarkers([]); } catch { /* no markers */ } rowsNow = []; prac?.onInst();
     try { ls?.setItem(LAST_KEY, inst); } catch { /* blocked */ }
     if (!fromLink && sel()?.linked?.()) sel().set({ inst }, 'kchart');
     if (chart) mountTf();
@@ -118,7 +155,7 @@ ${practiceButton()}
     prac.enter();
     mountTf();
   }
-  function leave() { prac?.leave(); open = false; tfbar?.stop(); tfbar = null; clearInterval(lvTimer); lvTimer = null; }
+  function leave() { prac?.leave(); open = false; tfbar?.stop(); tfbar = null; clearInterval(lvTimer); lvTimer = null; clearInterval(evTimer); evTimer = null; }
   const tabBtns = [...doc.querySelectorAll('#tabs [data-t]')], onTab = e => { const b = e.currentTarget ?? e.target; if (b.dataset.t === 'kchart') win.setTimeout(enter, 0); else leave(); };
   for (const b of tabBtns) b.addEventListener('click', onTab);
 
@@ -126,6 +163,10 @@ ${practiceButton()}
   symEl.addEventListener('keydown', e => { if (e.key === 'Enter') setInst(symEl.value); });
   $('#kc-fit').addEventListener('click', () => { chart?.timeScale().scrollToRealTime(); chart?.priceScale('right').applyOptions({ autoScale: true }); });
   $('#kc-lv').addEventListener('click', e => { lvOn = !lvOn; saveLinesOn(ls, lvOn); e.currentTarget.setAttribute('aria-pressed', String(lvOn)); loadLines(); });
+  $('.kc-layers').addEventListener('click', e => {
+    const b = e.target.closest?.('[data-kcl]'); if (!b) return;
+    const id = b.getAttribute("data-kcl"); layers = { ...layers, [id]: !layers[id] }; saveLayers(ls, layers); b.setAttribute('aria-pressed', String(layers[id])); loadEvents();
+  });
   win.addEventListener?.('themechange', paintTheme);
   $('.kc-bar').addEventListener('click', e => { const b = e.target.closest?.('#kc-tf [data-tf]'); if (b && sel()?.linked?.()) sel().set({ tf: b.dataset.tf }, 'kchart'); });
   const unsub = sel()?.subscribe?.(({ changed, source }) => {
@@ -138,7 +179,7 @@ ${practiceButton()}
   win.deskKchart = { show: (w, tf) => { doc.querySelector('#tabs [data-t="kchart"]')?.click(); if (w) { inst = inst ?? startInst(); setInst(w); } if (tf) sel()?.set({ tf }, 'kchart'); return true; } };
   return {
     enter, leave,
-    destroy() { leave(); prac?.destroy(); unsub?.(); clearLines(); chart?.remove(); chart = series = null; for (const b of tabBtns) b.removeEventListener('click', onTab); win.removeEventListener?.('themechange', paintTheme); delete win.deskKchart; sec.innerHTML = ''; delete sec.dataset.mounted; },
-    get chart() { return chart; }, get linesOn() { return lvOn; }, get practice() { return prac; },
+    destroy() { leave(); prac?.destroy(); unsub?.(); clearLines(); clearEvLines(); chart?.remove(); chart = series = null; for (const b of tabBtns) b.removeEventListener('click', onTab); win.removeEventListener?.('themechange', paintTheme); delete win.deskKchart; sec.innerHTML = ''; delete sec.dataset.mounted; },
+    get chart() { return chart; }, get linesOn() { return lvOn; }, get layers() { return { ...layers }; }, get practice() { return prac; },
   };
 }

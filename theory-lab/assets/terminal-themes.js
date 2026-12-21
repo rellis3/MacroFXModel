@@ -5,6 +5,7 @@ window.TL_THEMES = [
   {"id":"amber","label":"Amber terminal","note":"Warm amber on near-black, mono headings.","swatch":["#0b0803","#1b1408","#e6a22e","#a6d96a","#ff6a4d"]},
   {"id":"console","label":"Green console","note":"Green phosphor on black, monospace everywhere.","swatch":["#020a04","#07190e","#2fcfee","#39ff88","#ff5252"],"fontHref":"https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"},
   {"id":"contrast","label":"High contrast","note":"Black and white, thicker lines, AAA text.","swatch":["#000000","#141414","#b4a8ff","#00ff9c","#ff7088"]},
-  {"id":"colourblind","label":"Colour-blind safe","note":"Blue for up, orange for down: they differ in brightness as well as hue.","swatch":["#070a17","#111833","#8b7cf6","#8ee0ff","#e8590c"]}
+  {"id":"colourblind","label":"Colour-blind safe","note":"Blue for up, orange for down: they differ in brightness as well as hue.","swatch":["#070a17","#111833","#8b7cf6","#8ee0ff","#e8590c"]},
+  {"id":"clean","label":"Clean","note":"Near-black slate, one gold accent for anything you can press, no glow.","swatch":["#07090d","#11161e","#d6b25e","#22c58b","#f0566e"]}
 ];
 window.TL_THEME_KEY = "deskTheme";
