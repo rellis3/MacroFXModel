@@ -149,3 +149,5 @@
 .or-dates { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; font-size: 11px; }
 .or-dates input { background: var(--bg2); color: var(--tx); border: 1px solid var(--line2); border-radius: 8px; padding: 5px 6px; font: 600 11px var(--mono); }
 .or-dates .btn { padding: 5px 10px; }
+.or-chip-t { margin-left: 6px; }
+.or-chip-t[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); background: var(--goldbg); }
