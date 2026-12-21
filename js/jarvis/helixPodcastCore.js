@@ -15,6 +15,7 @@
 import { familyOf } from '../releasePlaybook.js';
 import { evidenceWeek, weekSay } from '../evidenceWeek.js';
 import { podcastDropIds } from '../terminal/helixFactCheckCore.js';
+import { EVIDENCE_PLAIN } from '../deskEvidencePlain.js';
 
 export const KINDS = { daily: 'Daily', weekly: 'Weekly', flash: 'Release flash',
   // the themed shows (owner 2026-12-08 picked them; scheduled 2026-12-12): their fact packs are built in js/jarvis/helixPodcastShows.js, not here
@@ -210,7 +211,8 @@ export function termsIn(text) {
  */
 export function claimSay(e, max = 280) {
   const cut = s => { s = String(s).replace(/\s+/g, ' ').trim(); if (s.length <= max) return s; const c = s.slice(0, max); const i = Math.max(c.lastIndexOf(', '), c.lastIndexOf('; ')); return (i > max * 0.5 ? c.slice(0, i) : c.replace(/\s+\S*$/, '')).trim(); };
-  if (e?.plain) return cut(e.plain).replace(/[.;:,]+$/, '');
+  const plain = e?.plain ?? (e?.id ? EVIDENCE_PLAIN[e.id] : null);   // js/deskEvidencePlain.js: every entry's line for the ear
+  if (plain) return cut(plain).replace(/[.;:,]+$/, '');
   let s = String(e?.claim ?? '');
   for (let i = 0; i < 3; i++) s = s.replace(/\s*\([^()]*\)/g, '');
   s = s.replace(/^(?:owner brief|brief|phase)\b[^:]{0,40}:\s*/i, '');
