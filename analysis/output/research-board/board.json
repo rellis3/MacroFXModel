@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -70,6 +70,36 @@
   }
  ],
  "cards": [
+  {
+   "id": "clock-line-trade-eurusd-2y",
+   "programme": "Execution",
+   "column": "done",
+   "title": "EUR/USD New York Open (OC50 fade at 15:00) on our QLIKE lines: last two years and prop EV",
+   "theory": "Owner's screenshot rule; banked NULL over 2020-26 on four markets, but EURUSD 2024-26 years were positive",
+   "why": "Decide whether it is worth running as a short-term prop/EV system",
+   "objective": "EURUSD only, 2024-12-02 to 2026-12-01: net R, CI, coin flip, rolling 2y windows, FTMO 2-step at 0.5% risk vs twins",
+   "steps": [
+    "control reproduces banked EURUSD cell (628, -0.043R)",
+    "last 2y +0.077R [-0.071, +0.226], n 204",
+    "FTMO 0.5%: 42% funded vs coin 2% on last-2y sample; 6% vs 6% on whole history"
+   ],
+   "outcome": "Exploratory: +7.8% at 0.5% risk over 2y, but CI spans zero, inside the coin flip, sells only, best 2y window of six years; edge not shown",
+   "next": "none unless owner wants a frozen forward record (prereg first)",
+   "links": [
+    "analysis/output/clock-line-trade-eurusd-2y/RESULTS.md",
+    "analysis/output/clock-line-trade/RESULTS.md"
+   ],
+   "log": [
+    [
+     "2026-12-21",
+     "Owner screenshot question; exploratory slice run"
+    ]
+   ],
+   "verdict": "",
+   "from": [
+    "clock-line-trade-cog"
+   ]
+  },
   {
    "id": "validation-noise-area-nq",
    "programme": "Validation checklist",
