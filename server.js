@@ -23218,7 +23218,29 @@ async function _coreStateRiskStore() {
   const [riskState, index] = await Promise.all([_coreRiskStore().catch(() => null), _stateIndex('state-risk')]);
   return SR.coreStore({ riskState, index }, now, _dpLondonDate(now));
 }
-const _STATE_ENGINES = { 'state-risk': _coreStateRiskStore };
+// Phase 1 (2026-12-21, owner: "build the next four consolidation engines"): each reads core datasets in process and adds no maths of its own.
+const _stateSafe = (k, p) => p.catch(e => { console.warn(`[core-state] ${k}:`, e.message); return null; });
+async function _coreStatePolicyStore() {
+  const M = await import('./js/core/statePolicy.js'), now = Date.now();
+  const [cbPricing, cbLanguage, yield2y, index] = await Promise.all([_stateSafe('cb-pricing', _coreCbpStore()), _stateSafe('cb-language', _coreCblStore()), _stateSafe('yield-2y', _coreY2Store()), _stateIndex('state-policy')]);
+  return M.coreStore({ cbPricing, cbLanguage, yield2y, index }, now, _dpLondonDate(now));
+}
+async function _coreStateLiquidityStore() {
+  const M = await import('./js/core/stateLiquidity.js'), now = Date.now();
+  const [macroRegime, tga, index] = await Promise.all([_stateSafe('macro-regime', _coreMacroRegimeStore()), _stateSafe('tga', _coreTgaStore()), _stateIndex('state-liquidity')]);
+  return M.coreStore({ macroRegime, tga, index }, now, _dpLondonDate(now));
+}
+async function _coreStateCatalystStore() {
+  const M = await import('./js/core/stateCatalyst.js'), now = Date.now();
+  const [catalysts, surpriseZ, index] = await Promise.all([_stateSafe('catalysts', _coreCatalystsStore()), _stateSafe('surprise-z', _coreSzStore()), _stateIndex('state-catalyst')]);
+  return M.coreStore({ catalysts, surpriseZ, index }, now, _dpLondonDate(now));
+}
+async function _coreStateVolStore() {
+  const M = await import('./js/core/stateVol.js');
+  const [volForecast, oi] = await Promise.all([_stateSafe('vol-forecast', _coreVfStore()), _stateSafe('oi', _coreOiStore())]);
+  return M.coreStore({ volForecast, oi }, Date.now());
+}
+const _STATE_ENGINES = { 'state-risk': _coreStateRiskStore, 'state-policy': _coreStatePolicyStore, 'state-liquidity': _coreStateLiquidityStore, 'state-catalyst': _coreStateCatalystStore, 'state-vol': _coreStateVolStore };
 let _csBusy = false; const _csDone = new Set();
 async function _coreStateTick() {
   const SC = await import('./js/core/stateContract.js'), now = Date.now(), date = _dpLondonDate(now);
@@ -23262,6 +23284,14 @@ const _coreStateHistoryRoute = engine => async (req, res) => {
 };
 app.get('/api/core/state-risk', _coreStateRoute('state-risk'));
 app.get('/api/core/state-risk/history', _coreStateHistoryRoute('state-risk'));
+app.get('/api/core/state-policy', _coreStateRoute('state-policy'));
+app.get('/api/core/state-policy/history', _coreStateHistoryRoute('state-policy'));
+app.get('/api/core/state-liquidity', _coreStateRoute('state-liquidity'));
+app.get('/api/core/state-liquidity/history', _coreStateHistoryRoute('state-liquidity'));
+app.get('/api/core/state-catalyst', _coreStateRoute('state-catalyst'));
+app.get('/api/core/state-catalyst/history', _coreStateHistoryRoute('state-catalyst'));
+app.get('/api/core/state-vol', _coreStateRoute('state-vol'));
+app.get('/api/core/state-vol/history', _coreStateHistoryRoute('state-vol'));
 // GET /api/core/risk-state/r: ?date=YYYY-MM-DD one stored day; ?compare=1 every stored day beside the bias engine's stored R (score, coverage and each
 // driver's d); ?recompute=YYYY-MM-DD the core R recomputed now at that day's bias-engine issue time beside its stored R (a check: data that arrived
 // after the issue can differ); else the index.
@@ -24098,7 +24128,7 @@ app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore, 'state-risk': _coreStateRiskStore, 'market-stats': () => _coreMarketStatsIndex() });
+  'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore, 'state-risk': _coreStateRiskStore, 'state-policy': _coreStatePolicyStore, 'state-liquidity': _coreStateLiquidityStore, 'state-catalyst': _coreStateCatalystStore, 'state-vol': _coreStateVolStore, 'market-stats': () => _coreMarketStatsIndex() });
 // ── THE MORNING, REPLAYED (js/core/morningReplay.js, layer 5: explaining work the desk has already done) ──────────────────
 // morning-replay.html walks one stored morning scene by scene, in the desk's own top-down order. Nothing is re-run and nothing
 // is invented: every scene is a quotation from `desk_run_<date>`, which keeps each analyst's report and what it was handed,
