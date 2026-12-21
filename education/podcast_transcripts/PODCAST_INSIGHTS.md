@@ -198,6 +198,30 @@ Note: `education/intake/informational/titans-of-tomorrow/2026-11-18-visser-agent
 
 **Calls to score:** none dated.
 
+### T02: Titans of Tomorrow x Morad Askar (FuturesTrader71): statistics for targets, order flow for entries (pasted 2026-12-21)
+Note: `education/intake/informational/titans-of-tomorrow/2026-12-21-askar-statistical-order-flow-trader.md`. Recording date unknown.
+
+**PROCESS**
+- **MA: three layers.** Touch statistics choose the target, "stalk zones" (very heavy or absent past volume) choose the
+  place, the tape chooses the moment: "I'm interested in how weak are the sellers."
+- **MA: manage risk first.** Scale out near 1R, re-add on pullbacks, same risk every trade, size down as the day's
+  loss grows, no P&L on screen. ON FILE as method lesson #27: this reshapes outcomes, it is not an edge.
+- **MA: watch the trend of expectancy**, and cut size when it falls. ON FILE as #20 (PROPOSED), third source.
+
+**TESTABLE**
+- **MA: an open inside the prior day's initial balance breaks more often and further.** Logged as a stats-page row
+  (`education/knowledge/BUILD_IDEAS.md`), not a study.
+
+**ON FILE**
+- **MA: IB taken 98.2% (NQ); overnight high or low taken 98.2% (ES); other side after an IB break 28%.** `market-stats`
+  (2026-12-12, CONTEXT): they reproduce (96.2%, 95.8%, 22.9%) and a same-volatility random walk gives the same. Geometry.
+- **MA: overnight high taken, then the low "like 2%".** Not reproduced: NQ 12 to 31% over 2016-26 (`market-stats`).
+- **MA: weak sellers at the bid.** `footprint-absorption` NULL and `value-migration-nq-absorption-proxy` UNDERPOWERED
+  tested bar-level versions; the live order-book read is untested (volume-footprints Q3).
+- **MA: indices do better overnight.** `overnight-hold-nq` UNDERPOWERED (+6% a year net, below buy and hold).
+
+**Calls to score:** none dated.
+
 ## Theme Index
 
 | Theme | Speaker | Episodes |

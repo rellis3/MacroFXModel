@@ -34,3 +34,9 @@ inside/outside chip, starting with the signal copier. It reads the same band as 
 until `prop-ev` Q5 says whether a switch-off gate beats always-on.
 Sources: [scale-500k](../intake/technical/matfinog/2026-12-20-scale-500k-funded-process.md),
 [algo trading](../intake/technical/matfinog/2026-12-20-reintroduce-algo-trading.md)
+
+### A conditional row on the stats page: opens inside the prior day's first-hour range (2026-12-21, Morad Askar)
+Askar says that when a session opens inside the prior day's initial balance, the break is more likely and larger. Add
+it at the next monthly `market-stats` refresh as a conditional row with its random-walk rate beside it (IB break rate
+and extension, split by open inside / outside the prior IB). It is a description only; the IB break itself is no signal (`tpo-ib-follow`).
+Source: [note](../intake/informational/titans-of-tomorrow/2026-12-21-askar-statistical-order-flow-trader.md)
