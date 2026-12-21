@@ -146,3 +146,6 @@
 .or-days::-webkit-scrollbar, .or-side::-webkit-scrollbar, .or-tblwrap::-webkit-scrollbar, .or-pop::-webkit-scrollbar { width: 8px; height: 8px; }
 .or-days::-webkit-scrollbar-thumb, .or-side::-webkit-scrollbar-thumb, .or-tblwrap::-webkit-scrollbar-thumb, .or-pop::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
 .or-days::-webkit-scrollbar-track, .or-side::-webkit-scrollbar-track, .or-tblwrap::-webkit-scrollbar-track, .or-pop::-webkit-scrollbar-track { background: transparent; }
+.or-dates { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; font-size: 11px; }
+.or-dates input { background: var(--bg2); color: var(--tx); border: 1px solid var(--line2); border-radius: 8px; padding: 5px 6px; font: 600 11px var(--mono); }
+.or-dates .btn { padding: 5px 10px; }

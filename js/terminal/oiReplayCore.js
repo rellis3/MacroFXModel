@@ -77,6 +77,13 @@ export const DEFAULTS = {
 };
 /** How much history the tab opens with, in capture days (0 = every capture day held). */
 export const SPANS = [[8, '1 wk', 'The latest 8 capture days'], [22, '1 mo', 'The latest 22 capture days'], [66, '3 mo', 'The latest 66 capture days'], [0, 'All', 'Every capture day held; the option book is rebuilt for each day, so this takes about a minute the first time']];
+/** Two picked dates as a range inside the capture archive: swapped if back to front, clamped to the first and last capture. null if either is not a date. */
+export function dateRange(dates, a, b) {
+  const ok = x => /^\d{4}-\d{2}-\d{2}$/.test(x ?? ''); if (!ok(a) || !ok(b)) return null;
+  const xs = (dates ?? []).slice().sort(); let from = a < b ? a : b, to = a < b ? b : a;
+  if (xs.length) { if (to < xs[0] || from > xs.at(-1)) return null; if (from < xs[0]) from = xs[0]; if (to > xs.at(-1)) to = xs.at(-1); }
+  return { from, to };
+}
 /** The first date of the latest `span` capture days (0 = all). null with no dates. */
 export const spanFrom = (dates, span) => { const xs = (dates ?? []).slice().sort(); return xs.length ? xs[span > 0 ? Math.max(0, xs.length - span) : 0] : null; };
 export function loadCfg(store) {

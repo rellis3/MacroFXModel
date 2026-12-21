@@ -196,3 +196,10 @@ test('history: the span is the latest N capture days, 0 is every day, and a stor
   assert.equal(K.DEFAULTS.span, 8); assert.ok(K.SPANS.some(([n]) => n === 0));
   assert.equal(K.loadCfg({ getItem: () => JSON.stringify({ span: 22 }) }).span, 22); assert.equal(K.loadCfg({ getItem: () => JSON.stringify({ span: 5 }) }).span, 8);
 });
+
+test('history: two picked dates become a range inside the archive', () => {
+  const dates = ['2026-08-20', '2026-09-01', '2026-12-21'];
+  assert.deepEqual(K.dateRange(dates, '2026-09-10', '2026-09-01'), { from: '2026-09-01', to: '2026-09-10' });
+  assert.deepEqual(K.dateRange(dates, '2026-01-01', '2027-01-01'), { from: '2026-08-20', to: '2026-12-21' });
+  assert.equal(K.dateRange(dates, '2026-01-01', '2026-02-01'), null); assert.equal(K.dateRange(dates, '', '2026-09-01'), null);
+});

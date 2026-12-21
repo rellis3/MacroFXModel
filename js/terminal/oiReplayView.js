@@ -69,7 +69,12 @@ export function mountOiReplay({ doc = document, win = window, fetchJson = null, 
   // ── toolbar ──
   function paintBar() {
     $('#or-tf').innerHTML = seg('tf', K.TFS, cfg.tf, 'Candle size');
-    $('#or-span').innerHTML = seg('span', K.SPANS, cfg.span, 'History loaded');
+    // the History buttons load the latest N capture days; the two dates load any stretch of the archive (none of the buttons is lit then)
+    const ds = pairDates(cfg.pair), mine = meta?.pair === cfg.pair, from = mine ? meta.from : K.spanFrom(ds, cfg.span), to = mine ? meta.to : ds.at(-1);
+    const custom = mine && ds.length && !(to === ds.at(-1) && from === K.spanFrom(ds, cfg.span));
+    const lim = ds.length ? ` min="${ds[0]}" max="${ds.at(-1)}"` : '';
+    $('#or-span').innerHTML = seg('span', K.SPANS, custom ? null : cfg.span, 'History loaded')
+      + `<span class="or-dates" title="Load any stretch of the capture archive${ds.length ? `, ${ds[0]} to ${ds.at(-1)}` : ''}"><input type="date" id="or-from" aria-label="Load from"${lim} value="${esc(from ?? '')}"><span class="muted">to</span><input type="date" id="or-to" aria-label="Load to"${lim} value="${esc(to ?? '')}"><button type="button" class="btn" id="or-go" title="Load the days between the two dates">Load</button></span>`;
     const fut = !!list?.futRoots?.[cfg.pair];
     $('#or-src').innerHTML = seg('source', [['oanda', 'Spot', 'OANDA spot candles, the lines in spot terms'], ['futures', 'Futures', fut ? `CME ${list.futRoots[cfg.pair]} one-minute bars, the lines at their raw strikes` : 'No futures bars for this market']], cfg.source, 'Candles');
     const fb = $('#or-src [data-v="futures"]'); if (fb) fb.disabled = !fut;
@@ -488,6 +493,11 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
   const setPath = (p, v) => { const ks = p.split('.'); let o = cfg; for (const k of ks.slice(0, -1)) o = o[k]; o[ks.at(-1)] = v; };
   function onClick(e) {
     const t = e.target, sb = t.closest?.('[data-seg] button');
+    if (t.id === 'or-go') {   // both dates are read on the button, so picking the first does not start a load of its own
+      const r = K.dateRange(pairDates(cfg.pair), $('#or-from').value, $('#or-to').value);
+      if (r) load({ from: r.from, to: r.to, select: selDate }); else say('Pick two dates inside the capture archive.');
+      return;
+    }
     if (sb) {
       if (sb.disabled) return;
       const id = sb.parentElement.dataset.seg, v = sb.dataset.v;
