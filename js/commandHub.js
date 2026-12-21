@@ -36,7 +36,25 @@
 .chub-star:hover{opacity:1!important;color:#f59e0b!important}
 .chub-star.starred{color:#f59e0b!important;opacity:1!important}
 #chubFavDD{display:none}
-#scratchBtn{background:none;border:1px solid var(--border,#1e2a3a);border-radius:6px;color:var(--text3,#4b5563);font-size:11px;font-weight:600;cursor:pointer;padding:4px 10px;font-family:'DM Sans',sans-serif;margin-left:auto;white-space:nowrap}
+/* Search (2026-12-21): every page by name, with the date it was added and last changed (js/navDates.json, built by scripts/build_nav_dates.mjs) */
+#chubSearch{position:relative;margin-left:auto;display:flex;gap:4px;align-items:center}
+#chubLatestBtn{background:none;border:1px solid var(--border,#1e2a3a);border-radius:6px;color:var(--text2,#94a3b8);font-size:11px;font-weight:600;cursor:pointer;padding:4px 10px;font-family:'DM Sans',sans-serif;white-space:nowrap}
+#chubLatestBtn:hover{background:var(--s2,#161b27);color:var(--text,#e2e8f0)}
+#chubSearch + #chubHealthBtn{margin-left:0}
+#chubSearchIn{width:190px;background:var(--s2,#161b27);border:1px solid var(--border,#1e2a3a);border-radius:6px;color:var(--text,#e2e8f0);font-size:11px;padding:4px 9px;font-family:'DM Sans',sans-serif;outline:none}
+#chubSearchIn:focus{border-color:#60a5fa;width:260px}
+#chubSearchRes{display:none;position:absolute;top:calc(100% + 3px);right:0;z-index:310;width:520px;max-width:92vw;max-height:72vh;overflow-y:auto;background:var(--s1,#111827);border:1px solid var(--border,#1e2a3a);border-radius:8px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#chubSearchRes.open{display:block}
+.chs-head{display:flex;gap:6px;align-items:center;padding:5px 8px 6px;font-size:10px;color:var(--text3,#64748b);font-family:'DM Sans',sans-serif}
+.chs-head button{background:none;border:1px solid var(--border,#1e2a3a);border-radius:10px;color:var(--text2,#94a3b8);font-size:10px;padding:1px 8px;cursor:pointer}
+.chs-head button.on{border-color:#60a5fa;color:#60a5fa}
+.chs-row{display:block;text-decoration:none;padding:6px 8px;border-radius:5px;font-family:'DM Sans',sans-serif}
+.chs-row:hover,.chs-row.sel{background:var(--s2,#161b27)}
+.chs-t{display:block;font-size:12px;color:var(--text,#e2e8f0);line-height:1.3}
+.chs-m{display:block;font-size:10px;color:var(--text3,#64748b);margin-top:2px;font-family:'DM Mono',monospace}
+.chs-m b{font-weight:500;color:var(--text2,#94a3b8)}
+.chs-none{padding:10px 8px;font-size:11px;color:var(--text3,#64748b);font-family:'DM Sans',sans-serif}
+#scratchBtn{background:none;border:1px solid var(--border,#1e2a3a);border-radius:6px;color:var(--text3,#4b5563);font-size:11px;font-weight:600;cursor:pointer;padding:4px 10px;font-family:'DM Sans',sans-serif;white-space:nowrap}
 #scratchBtn:hover{background:var(--s2,#161b27);color:var(--text2,#94a3b8)}
 /* Data Map pill: same shape as Notes / Edit Nav. The dot carries the state; the count
    only appears when something needs eyes, so a healthy desk shows a quiet grey pill. */
@@ -335,6 +353,7 @@
       <a class="chub-item" href="library.html" target="_blank" data-href="library.html"><span class="ci-txt">📚 Library (papers: search, read, listen)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('library.html')" data-href="library.html">☆</button></a>
       <a class="chub-item" href="paper-synthesis.html" target="_blank" data-href="paper-synthesis.html"><span class="ci-txt">🧬 Paper cross-analysis (every paper vs every other → system blueprints)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('paper-synthesis.html')" data-href="paper-synthesis.html">☆</button></a>
       <a class="chub-item" href="cog/hub.html" target="_blank" data-href="cog/hub.html"><span class="ci-txt">📊 COG Hub</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('cog/hub.html')" data-href="cog/hub.html">☆</button></a>
+      <a class="chub-item" href="cog/state-checklist.html" target="_blank" data-href="cog/state-checklist.html"><span class="ci-txt">🧭 State Checklist (the 13 lessons as 11 states)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('cog/state-checklist.html')" data-href="cog/state-checklist.html">☆</button></a>
       <a class="chub-item" href="market-review.html#learn" target="_blank" data-href="market-review.html#learn"><span class="ci-txt">🎙 How Traders Think (podcast decodes)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('market-review.html#learn')" data-href="market-review.html#learn">☆</button></a>
       <a class="chub-item" href="primary-signal.html" target="_blank" data-href="primary-signal.html"><span class="ci-txt">🧭 The primary signal (explainer)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('primary-signal.html')" data-href="primary-signal.html">☆</button></a>
       <a class="chub-item" href="morning-replay.html" target="_blank" data-href="morning-replay.html"><span class="ci-txt">🎬 The Morning, Replayed (walk a stored desk run, step by step)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('morning-replay.html')" data-href="morning-replay.html">☆</button></a>
@@ -429,6 +448,7 @@
     </div>
   </div>
 
+  <div id="chubSearch"><input id="chubSearchIn" type="search" placeholder="Search pages  ( / )" autocomplete="off" spellcheck="false" aria-label="Search pages"><button type="button" id="chubLatestBtn" title="The pages changed most recently">🕘 Latest</button><div id="chubSearchRes"></div></div>
   <button id="chubHealthBtn" onclick="chubHealthOpen()" title="Data Map — every data feed, where it is used and when it last updated"><span class="chd"></span>🗄 Data Map<span class="chn"></span></button>
   <button id="scratchBtn" onclick="scratchOpen()" title="Personal notes, synced across devices">📝 Notes</button>
   <button id="navEditBtn" onclick="navEditOpen()" title="Drag shortcuts between categories">✏️ Edit Nav</button>
@@ -729,6 +749,83 @@ window.chubHealthOpen = function () {
       setTimeout(function(){btn.textContent=orig;btn.style.color='';},4000);
     }
   };
+
+  // ── Search (2026-12-21, owner: "add a search to the command shortcut bar ... see date the files were added and modified") ──
+  // Looks through every shortcut in the menus (by its label) and every other page of the site (by its title and file name).
+  // Dates are git commit dates from js/navDates.json, fetched once on first use; without the file the search still works, with no dates.
+  var chsDates=null,chsLoading=false,chsSort='match',chsSel=0,chsRows=[],chsTop=40;
+  function chsEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function chsFile(href){var h=href.split('#')[0].split('?')[0];return /\/$/.test(h)?h+'index.html':h;}
+  function chsLoad(done){
+    if(chsDates||chsLoading)return;
+    chsLoading=true;
+    fetch('js/navDates.json').then(function(r){return r.ok?r.json():{files:{}};}).catch(function(){return{files:{}};})
+      .then(function(j){chsDates=(j&&j.files)||{};chsLoading=false;done();});
+  }
+  function chsIndex(){
+    var out=[],seen={};
+    CATS.forEach(function(catId){
+      ((curLayout&&curLayout[catId])||[]).forEach(function(href){
+        var d=registry[href];if(!d||seen[chsFile(href)])return;
+        seen[chsFile(href)]=true;
+        out.push({href:href,file:chsFile(href),text:d.text,where:CAT_META[catId]?CAT_META[catId].label:''});
+      });
+    });
+    Object.keys(chsDates||{}).forEach(function(f){
+      if(seen[f])return;
+      out.push({href:f,file:f,text:(chsDates[f][2]||f),where:'not in a menu'});
+    });
+    return out;
+  }
+  function chsRender(){
+    var box=document.getElementById('chubSearchRes'),inp=document.getElementById('chubSearchIn');
+    if(!box||!inp)return;
+    var q=inp.value.trim().toLowerCase(),words=q?q.split(/\s+/):[];
+    var rows=chsIndex().map(function(r){
+      var dt=(chsDates&&chsDates[r.file])||null;
+      r.added=dt?dt[0]:'';r.changed=dt?dt[1]:'';
+      var hay=(r.text+' '+r.file).toLowerCase(),lab=r.text.toLowerCase();
+      r.hit=words.every(function(w){return hay.indexOf(w)>=0;});
+      r.rank=!q?0:(lab.indexOf(q)===0?0:lab.indexOf(q)>0?1:words.every(function(w){return lab.indexOf(w)>=0;})?2:3)+(r.where==='not in a menu'?4:0);
+      return r;
+    }).filter(function(r){return r.hit;});
+    var mode=(!q&&chsSort==='match')?'added':chsSort;
+    rows.sort(function(a,b){
+      if(mode==='added')return (b.added||'').localeCompare(a.added||'')||a.text.localeCompare(b.text);
+      if(mode==='changed')return (b.changed||'').localeCompare(a.changed||'')||a.text.localeCompare(b.text);
+      return a.rank-b.rank||a.text.localeCompare(b.text);
+    });
+    var total=rows.length,cap=q?40:chsTop;rows=rows.slice(0,cap);chsRows=rows;if(chsSel>=rows.length)chsSel=0;
+    var top=function(n){return '<button type="button" data-chstop="'+n+'" class="'+(chsTop===n?'on':'')+'">'+n+'</button>';};
+    var btn=function(k,l){return '<button type="button" data-chs="'+k+'" class="'+(mode===k?'on':'')+'">'+l+'</button>';};
+    box.innerHTML='<div class="chs-head"><span>'+(q?total+' found'+(total>40?', first 40 shown':''):(mode==='changed'?'Last changed pages':'Newest pages')+' · show '+top(10)+top(15)+top(40))+'</span><span style="margin-left:auto">sort</span>'+(q?btn('match','best match'):'')+btn('added','newest')+btn('changed','last changed')+'</div>'+
+      (rows.length?rows.map(function(r,i){
+        return '<a class="chs-row'+(i===chsSel?' sel':'')+'" href="'+chsEsc(r.href)+'" target="_blank"><span class="chs-t">'+chsEsc(r.text)+'</span><span class="chs-m">'+chsEsc(r.where)+' · '+chsEsc(r.file)+(r.added?' · added <b>'+r.added+'</b> · changed <b>'+r.changed+'</b>':(chsDates?' · no date held':' · loading dates'))+'</span></a>';
+      }).join(''):'<div class="chs-none">No page matches.</div>');
+    box.classList.add('open');
+  }
+  function chsOpen(){chsLoad(chsRender);chsRender();}
+  function chsClose(){var b=document.getElementById('chubSearchRes');if(b)b.classList.remove('open');}
+  document.addEventListener('input',function(e){if(e.target&&e.target.id==='chubSearchIn'){chsSel=0;chsOpen();}});
+  document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='chubSearchIn')chsOpen();});
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(t&&t.getAttribute&&t.getAttribute('data-chs')){e.preventDefault();e.stopPropagation();chsSort=t.getAttribute('data-chs');chsSel=0;chsRender();return;}
+    if(t&&t.getAttribute&&t.getAttribute('data-chstop')){e.preventDefault();e.stopPropagation();chsTop=+t.getAttribute('data-chstop');chsSel=0;chsRender();return;}
+    if(t&&t.id==='chubLatestBtn'){e.stopPropagation();var si=document.getElementById('chubSearchIn');if(si)si.value='';chsSort='changed';chsTop=15;chsSel=0;chsOpen();return;}
+    if(t&&t.closest&&t.closest('#chubSearch'))return;
+    chsClose();
+  });
+  document.addEventListener('keydown',function(e){
+    var inp=document.getElementById('chubSearchIn');if(!inp)return;
+    var el=document.activeElement,typing=el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable);
+    if(e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();inp.focus();inp.select();return;}
+    if(el!==inp)return;
+    if(e.key==='Escape'){chsClose();inp.blur();}
+    else if(e.key==='ArrowDown'){e.preventDefault();chsSel=Math.min(chsSel+1,chsRows.length-1);chsRender();}
+    else if(e.key==='ArrowUp'){e.preventDefault();chsSel=Math.max(chsSel-1,0);chsRender();}
+    else if(e.key==='Enter'&&chsRows[chsSel]){window.open(chsRows[chsSel].href,'_blank');}
+  });
 
   document.addEventListener('DOMContentLoaded',loadAndRender);
 })();
