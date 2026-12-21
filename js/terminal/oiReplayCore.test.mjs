@@ -189,3 +189,10 @@ test('settings: defaults load, saved values merge, a bad saved value falls back'
   assert.ok(K.saveCfg(store, c)); assert.equal(K.loadCfg(store).pair, 'NAS100_USD');
   assert.equal(K.priceDp('XAU/USD'), 2); assert.equal(K.priceDp('XAU/USD', { futures: true }), 1); assert.equal(K.priceDp('USD/JPY'), 3); assert.equal(K.priceDp('EUR/USD'), 5);
 });
+
+test('history: the span is the latest N capture days, 0 is every day, and a stored span that is not offered falls back', () => {
+  const dates = Array.from({ length: 30 }, (_, i) => `2026-11-${String(i + 1).padStart(2, '0')}`);
+  assert.equal(K.spanFrom(dates, 8), '2026-11-23'); assert.equal(K.spanFrom(dates, 66), '2026-11-01'); assert.equal(K.spanFrom(dates, 0), '2026-11-01'); assert.equal(K.spanFrom([], 8), null);
+  assert.equal(K.DEFAULTS.span, 8); assert.ok(K.SPANS.some(([n]) => n === 0));
+  assert.equal(K.loadCfg({ getItem: () => JSON.stringify({ span: 22 }) }).span, 22); assert.equal(K.loadCfg({ getItem: () => JSON.stringify({ span: 5 }) }).span, 8);
+});

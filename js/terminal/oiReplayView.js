@@ -33,7 +33,7 @@ export function mountOiReplay({ doc = document, win = window, fetchJson = null, 
   const seg = (id, opts, cur, label) => `<span class="or-seg" data-seg="${id}" role="group" aria-label="${esc(label)}">${opts.map(([v, lab, title]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(cur) === String(v)}"${title ? ` title="${esc(title)}"` : ''}>${esc(lab)}</button>`).join('')}</span>`;
   sec.innerHTML = `<div class="or-bar" role="toolbar" aria-label="OI Replay tools">
 <label class="or-l" for="or-pair">Market</label><select id="or-pair"></select>
-<span id="or-tf"></span><span id="or-src"></span>
+<span id="or-tf"></span><span id="or-src"></span><span id="or-span"></span>
 <span class="or-sep"></span><span id="or-mode"></span>
 <span class="or-sep"></span>
 <details class="or-menu" id="or-layers"><summary class="btn">Layers</summary><div class="or-pop" id="or-pop"></div></details>
@@ -69,6 +69,7 @@ export function mountOiReplay({ doc = document, win = window, fetchJson = null, 
   // ── toolbar ──
   function paintBar() {
     $('#or-tf').innerHTML = seg('tf', K.TFS, cfg.tf, 'Candle size');
+    $('#or-span').innerHTML = seg('span', K.SPANS, cfg.span, 'History loaded');
     const fut = !!list?.futRoots?.[cfg.pair];
     $('#or-src').innerHTML = seg('source', [['oanda', 'Spot', 'OANDA spot candles, the lines in spot terms'], ['futures', 'Futures', fut ? `CME ${list.futRoots[cfg.pair]} one-minute bars, the lines at their raw strikes` : 'No futures bars for this market']], cfg.source, 'Candles');
     const fb = $('#or-src [data-v="futures"]'); if (fb) fb.disabled = !fut;
@@ -164,7 +165,7 @@ ${chip('opt', 'touchOnly', cfg.touchOnly, 'touched only', 'Hide every line price
   async function load({ from = null, to = null, select: want = null } = {}) {
     const my = ++seq, pair = cfg.pair, dates = pairDates(pair);
     to ??= meta?.pair === pair ? meta.to : dates.at(-1) ?? new Date().toISOString().slice(0, 10);
-    from ??= meta?.pair === pair ? meta.from : dates.length > 8 ? dates.at(-8) : dates[0] ?? K.addDay(to, -10);
+    from ??= meta?.pair === pair ? meta.from : K.spanFrom(dates, cfg.span) ?? K.addDay(to, -10);
     stop(); prac?.leaveDay(); loading = true; tipEl.hidden = true;
     try {
       say('Loading candles…');
@@ -274,7 +275,7 @@ ${d ? jump(d.act, 'Capture', 'The moment the book landed: the lines count from h
     const el = $('#or-days'), note = $('#or-stripnote');
     if (blind) { el.innerHTML = '<p class="muted or-none">Hidden during a blind day.</p>'; note.textContent = ''; return; }
     const xs = K.stripDays(pairDates(cfg.pair), days, cfg, { hidden, T: clockT() });   // in a replay the day being played shows nothing of how it ended
-    note.textContent = xs.length ? 'Click a day to open it. Height: the day\'s range in day-moves (full height = 2). Grey days load when clicked.' : '';
+    note.textContent = xs.length ? 'Click a day to open it. Height: the day\'s range in day-moves (full height = 2). Grey days load when clicked, or pick a longer History above.' : '';
     let lastM = '';
     el.innerHTML = xs.map(x => {
       const m = x.date.slice(0, 7), head = m !== lastM ? `<span class="or-mon">${esc(K.dayLabel(x.date + '', { year: false }).split(' ')[2])}</span>` : ''; lastM = m;
@@ -491,6 +492,7 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
       if (sb.disabled) return;
       const id = sb.parentElement.dataset.seg, v = sb.dataset.v;
       if (id === 'tf') { cfg.tf = v; save(); paintBar(); if (meta) load({ select: selDate }); }
+      else if (id === 'span') { cfg.span = +v; save(); paintBar(); const ds = pairDates(cfg.pair); if (ds.length) load({ from: K.spanFrom(ds, cfg.span), to: ds.at(-1), select: selDate }); }
       else if (id === 'source') { cfg.source = v; save(); paintBar(); if (meta) load({ select: selDate }); }
       else if (id === 'mode') { if (v === 'replay' && !replay()) enterReplay(); else if (v === 'explore' && replay()) leaveReplay(); }
       else if (id === 'speed') { speed = +v; if (playing) play(); else paintPlay(); }

@@ -73,14 +73,19 @@ export const DEFAULTS = {
   src: { profile: true, d0_1: true, d2_7: true, d8_45: true, d46p: false, walls: false },
   types: Object.fromEntries(Object.keys(TYPES).map(t => [t, !['exp_hi', 'exp_lo', 'hvl'].includes(t)])),
   minStrength: 0.3, touchOnly: false, labels: 'top', hilo: true, capLine: true, sessions: true, drift: true, ghostDraw: false,
-  zones: 0.1, profile: 'oi', regime: { on: true, flip: 'gamma', book: 'main', band: 0.25 },
+  zones: 0.1, profile: 'oi', regime: { on: true, flip: 'gamma', book: 'main', band: 0.25 }, span: 8,
 };
+/** How much history the tab opens with, in capture days (0 = every capture day held). */
+export const SPANS = [[8, '1 wk', 'The latest 8 capture days'], [22, '1 mo', 'The latest 22 capture days'], [66, '3 mo', 'The latest 66 capture days'], [0, 'All', 'Every capture day held; the option book is rebuilt for each day, so this takes about a minute the first time']];
+/** The first date of the latest `span` capture days (0 = all). null with no dates. */
+export const spanFrom = (dates, span) => { const xs = (dates ?? []).slice().sort(); return xs.length ? xs[span > 0 ? Math.max(0, xs.length - span) : 0] : null; };
 export function loadCfg(store) {
   let s = {}; try { s = JSON.parse(store?.getItem(CFG_KEY) || '{}') || {}; } catch { s = {}; }
   const c = { ...DEFAULTS, ...s };
   c.src = { ...DEFAULTS.src, ...(s.src || {}) }; c.types = { ...DEFAULTS.types, ...(s.types || {}) }; c.regime = { ...DEFAULTS.regime, ...(s.regime || {}) };
   if (!TFS.some(([g]) => g === c.tf)) c.tf = DEFAULTS.tf;
   if (!ZONE_STEPS.includes(c.zones)) c.zones = DEFAULTS.zones;
+  c.span = +c.span; if (!SPANS.some(([n]) => n === c.span)) c.span = DEFAULTS.span;
   return c;
 }
 export const saveCfg = (store, c) => { try { store?.setItem(CFG_KEY, JSON.stringify(c)); return true; } catch { return false; } };

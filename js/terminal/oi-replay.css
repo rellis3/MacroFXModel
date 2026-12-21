@@ -141,3 +141,8 @@
 .op-mh .muted { font-weight: 500; font-size: 11px; }
 @media (max-width: 1100px) { .or-grid { grid-template-columns: minmax(0, 1fr); } .or-side { max-height: none; } }
 @media (max-width: 720px) { .or-wrap { height: 58vh; min-height: 320px; } .or-sep { display: none; } .or-status { margin-left: 0; text-align: left; flex-basis: 100%; } .or-chips { max-width: 92%; } }
+/* the tab's own scrollers follow the theme (owner's screenshot, 2026-12-21: white bars in the levels table and the capture-days strip) */
+.or-days, .or-side, .or-tblwrap, .or-pop, .op-tbl, .op-hist > div { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+.or-days::-webkit-scrollbar, .or-side::-webkit-scrollbar, .or-tblwrap::-webkit-scrollbar, .or-pop::-webkit-scrollbar { width: 8px; height: 8px; }
+.or-days::-webkit-scrollbar-thumb, .or-side::-webkit-scrollbar-thumb, .or-tblwrap::-webkit-scrollbar-thumb, .or-pop::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
+.or-days::-webkit-scrollbar-track, .or-side::-webkit-scrollbar-track, .or-tblwrap::-webkit-scrollbar-track, .or-pop::-webkit-scrollbar-track { background: transparent; }
