@@ -188,6 +188,7 @@ export async function mount(app, deps) {
           const alt = { ...out, segments: speakable(acc.segs) };
           const after = await runChecks(alt, kind, episodeId, stories, rules);
           const pick = RW.pickBetter(checks, after);
+          if (acc.repaired) rw.repaired = acc.repaired;
           Object.assign(rw, { pick: pick.pick, why: pick.why, before: pick.before, after: pick.after, wordsBefore: wordCount(out.segments), wordsAfter: wordCount(alt.segments) });
           if (pick.pick === 'rewrite') {
             rw.original = out.segments;

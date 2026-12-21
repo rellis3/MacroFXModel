@@ -55,6 +55,15 @@ assert.equal(acceptRewrite(orig, reply(own.map(s => ({ ...s, chapter: ch1 }))), 
 assert.equal(acceptRewrite(orig, { text: JSON.stringify({ segments: better }), stop_reason: 'max_tokens' }, pack).ok, false);
 assert.equal(acceptRewrite(orig, { text: 'sorry' }, pack).why, 'no lines');
 
+// a stray banned word in one sentence (21 Dec: one "short" threw a whole rewrite away): that sentence is dropped, the rest of the rewrite is kept
+const long = Array.from({ length: 14 }, (_, i) => ({ chapter: i < 7 ? ch1 : ch2, speaker: i % 2 ? 'SOPHIE' : 'TOM', text: i === 0 ? 'Gold rose 1.2 percent today, which is a decent day for it.' : i === 1 ? 'And the dollar fell 0.4 percent, so the two moved apart.' : `Line ${'abcdefghijkl'[i - 2]} of plain talk about how markets move from day to day.` }));
+const longOrig = [...long, orig.at(-1)];
+const stray = long.map((s, i) => (i === 5 ? { ...s, text: `${s.text} Traders went short in a hurry.` } : i === 9 ? { ...s, text: `${s.text} A random walk means each step is a coin toss.` } : s));
+const rep = acceptRewrite(longOrig, reply(stray), pack);
+assert.equal(rep.ok, true, rep.why);
+assert.equal(rep.repaired.sentencesDropped, 1);
+assert.ok(!rep.segs.some(s => /short/.test(s.text)) && rep.segs.some(s => /coin toss/.test(s.text)));
+
 // the comparison: lower grade wins; same grade, lower score wins; a tie or a check that did not run keeps the original
 assert.equal(problemScore(clean), 0);
 assert.ok(problemScore(bad) > problemScore({ ...bad, context: [] }));

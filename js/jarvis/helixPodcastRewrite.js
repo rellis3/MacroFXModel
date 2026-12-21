@@ -5,7 +5,7 @@
 // listener who only partly got it (or worse), the writer gets ONE call with the original script and the exact list of what went wrong. The rewrite must pass the
 // same fact gate, keep every number the original says and stay within 70-130% of its length; then the checks run on it too, and the script with fewer problems
 // is the one recorded. A tie, a failed check, a failed or missing call: the original goes out exactly as before. Never a second rewrite. Pure: no I/O.
-import { SYSTEM_RULES, CHAPTERS, KINDS, castLine, seatOf, parseDialogue, polishCheck, wordCount } from './helixPodcastCore.js';
+import { SYSTEM_RULES, CHAPTERS, KINDS, castLine, seatOf, parseDialogue, polishCheck, repairScript, factGate, wordCount } from './helixPodcastCore.js';
 import { gradeCheck } from './helixChecksReview.js';
 
 export const REWRITE_VERSION = 1;
@@ -60,7 +60,15 @@ export function acceptRewrite(orig, reply, pack, parseJson = null) {
   const titles = a => [...new Set(a.filter(s => s.chapter !== CHAPTERS.signoff).map(s => s.chapter))].join('|');
   if (titles(segs) !== titles(orig)) return { ok: false, why: 'the chapters changed' };
   const c = polishCheck(orig, segs, pack);
-  return c.ok ? { ok: true, segs, why: null } : { ok: false, why: c.why, violations: (c.gate?.violations ?? []).slice(0, 6) };
+  if (c.ok) return { ok: true, segs, why: null };
+  // a stray banned word or a number not in the pack (21 Dec: one "short" threw a whole rewrite away): the same REPAIR as the first draft drops just the failing
+  // sentences (no model call), then the same checks again
+  if (c.why === 'fact gate') {
+    const fixed = repairScript(segs, pack, factGate(segs, pack));
+    const c2 = fixed ? polishCheck(orig, fixed.segs, pack) : null;
+    if (c2?.ok) return { ok: true, segs: fixed.segs, why: null, repaired: { sentencesDropped: fixed.dropped, violations: (c.gate?.violations ?? []).slice(0, 6) } };
+  }
+  return { ok: false, why: c.why, violations: (c.gate?.violations ?? []).slice(0, 6) };
 }
 
 /** A number for how much the checks found (lower is better): context and serious claims weigh most, then the listener, then lost terms. */
