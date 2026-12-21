@@ -944,6 +944,25 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   // ── the OI Lab book panels (js/terminal/optionsBook.js) ──────────────────────────────────────────────────────────
   // deriveBook + gammaField are the gamma chart's own maths (js/gammaLiveChart.js); running them here keeps the panels
   // on one book rather than a second parse of the store.
+  // the width each drawn box was built at, and one observer that redraws the book panels (or the day-ahead map) when a
+  // box's real width moves away from it: the tab was hidden at draw time, the window changed, or a Workspace tile resized.
+  T.optDrawnW ??= {};
+  const watchBox = (boxId, cw) => {
+    T.optDrawnW[boxId] = cw;
+    if (typeof ResizeObserver !== 'function') return;
+    T.optRO ??= new ResizeObserver(entries => {
+      let book = false, ahead = false;
+      for (const en of entries) {
+        const k = en.target.id, now = en.target.clientWidth;
+        if (!now || !(k in T.optDrawnW) || Math.abs(now - T.optDrawnW[k]) <= 24) continue;
+        if (k === 'opt-ahead') ahead = true; else book = true;
+      }
+      if (!book && !ahead) return;
+      clearTimeout(T.optROt);
+      T.optROt = setTimeout(() => { if (book) T.optRedraw?.book(T.optMkt); if (ahead) T.optRedraw?.ahead(T.optMkt)?.catch?.(() => {}); }, 120);
+    });
+    const b = el(boxId); if (b) T.optRO.observe(b);
+  };
   const drawBookPanels = id => {
     const sym = Object.keys(store ?? {}).find(k => store[k]?.spot > 0 && OPV.idOf(k) === id) ?? null;
     let D = null, peaks = [], ripple = null;
@@ -951,26 +970,29 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     try { if (D?.L) peaks = gammaField(D, null).peaks ?? []; } catch (e) { console.warn('peaks', e); }
     try { if (D?.e) ripple = oiRippleBook(D.e); } catch { /* no per-expiry book: the panel says so */ }
     const none = what => `<div class="card muted">No option book with strikes for ${h(nameOf(id))} today, so ${what} cannot be drawn.</div>`;
-    const w = () => Math.max(460, (el('opt-gammaprice')?.clientWidth || 760) - 36);
+    // each drawing is built at the width of its own box. A box drawn while its tab is hidden has no width; the drawing
+    // then falls back to 760 and the browser stretches it to the panel, text and all (owner, 2026-12-21: "absolutely
+    // huge"). watchBox redraws a box once its real width is known, and again whenever that width changes.
+    const w = (boxId = 'opt-gammaprice') => { const cw = el(boxId)?.clientWidth || 0; watchBox(boxId, cw); return Math.max(460, (cw || el('opt-gammaprice')?.clientWidth || 760) - 36); };
     const put = (boxId, html) => { const b = el(boxId); if (b) b.innerHTML = html; };
     put('opt-zones', D?.L ? OBK.zonesHtml(D, peaks) : none('the zones'));
     put('opt-expiry', D?.L ? OBK.expiryHtml(D) : none('the expiry split'));
     put('opt-gammaprice', D?.L ? OBK.gammaPriceHtml(D, { width: w() }) : none('gamma by price'));
-    put('opt-ripple', D?.L ? OBK.rippleHtml(D, ripple, { width: w() }) : none('the ripple'));
-    put('opt-heat', D?.L ? OBK.heatHtml(D, { width: w() }) : none('the strike map'));
+    put('opt-ripple', D?.L ? OBK.rippleHtml(D, ripple, { width: w('opt-ripple') }) : none('the ripple'));
+    put('opt-heat', D?.L ? OBK.heatHtml(D, { width: w('opt-heat') }) : none('the strike map'));
     // the Greek layers and the hedge-flow schedule run on the per-expiry legs (js/oi.js oiBookLegs), not on the ladder
     let legs = null;
     try { if (D?.e) legs = oiLegsOf(D.e); } catch { /* no per-expiry book: both panels say so */ }
     const isIdx = OG.isIndex(id);
     T.optLayers = ODL.cleanLayers(T.optLayers);
-    put('opt-greeks', ODL.pickerHtml(T.optLayers) + ODL.greekLayersHtml(legs, D, { keys: T.optLayers, width: w(), isIndex: isIdx }));
+    put('opt-greeks', ODL.pickerHtml(T.optLayers) + ODL.greekLayersHtml(legs, D, { keys: T.optLayers, width: w('opt-greeks'), isIndex: isIdx }));
     // the hedge-flow panel also carries OI Lab 05c: the same book re-priced at several implied-vol shifts
     let scen = null;
     try {
       const cons = sym && D?.e ? cmeBookContracts(sym, D.e) : null;
       if (cons?.length && D?.spot > 0 && D?.rm > 0) scen = hedgingScenario(cons, { spot: D.spot, lo: D.spot - 2 * D.rm, hi: D.spot + 2 * D.rm });
     } catch (e) { console.warn('hedging scenario', e); }
-    put('opt-hedgeflow', ODL.hedgeFlowHtml(legs, D, { width: w(), isIndex: isIdx }) + ODL.volShiftHtml(scen, D, { width: w() }));
+    put('opt-hedgeflow', ODL.hedgeFlowHtml(legs, D, { width: w('opt-hedgeflow'), isIndex: isIdx }) + ODL.volShiftHtml(scen, D, { width: w('opt-hedgeflow') }));
     const gp = el('opt-greeks');
     gp?.querySelectorAll('[data-glayer]').forEach(b => (b.onclick = () => {
       const k = b.dataset.glayer, on = new Set(ODL.cleanLayers(T.optLayers));
@@ -1040,11 +1062,13 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     }
     if (T.optMkt !== id) return;
     const spot = coreOf(id)?.spot ?? null;
+    watchBox('opt-ahead', box.clientWidth || 0);
     box.innerHTML = OAH.horizonPillsHtml(T.ahH)
       + OAH.dayAheadHtml(R, { ref: spot, width: Math.max(460, (box.clientWidth || 860) - 36), horizon: T.ahH });
     pills();
   };
 
+  T.optRedraw = { book: drawBookPanels, ahead: drawAhead };
   const drawMarket = () => {
     const id = T.optMkt, name = nameOf(id);
     const cv = el('opt-mkt-cov'); if (cv) cv.textContent = OPV.coverageLine(id, cov);
