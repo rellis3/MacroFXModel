@@ -7,7 +7,7 @@
 // title bar, Shift + arrows resize it. On a phone the tiles stack and cannot be dragged.
 //
 // A PREVIEW feature (registry id tab.workspace): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
-import { PANELS, COLS, snap, homeSection, moveTile, resizeTile, tileLabel, STARTERS } from './workspaceCore.js';
+import { PANELS, COLS, snap, homeSection, moveTile, resizeTile, tileLabel, STARTERS, packedTops } from './workspaceCore.js';
 import { createWorkspaceState } from './workspaceState.js';
 import { createAdopter } from './panelAdopter.js';
 
@@ -85,6 +85,13 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
     if (narrow()) { grid.style.height = ''; grid.classList.add('stack'); } else { grid.classList.remove('stack'); grid.style.height = `${Math.max(6, ts.reduce((m, t) => Math.max(m, t.y + t.h), 0)) * ROW}px`; }
     const order = narrow() ? [...ts].sort((a, b) => a.y - b.y || a.x - b.x) : ts;
     for (const t of order) { const el = tileEls.get(t.id); if (el) { place(el, t); if (narrow()) grid.appendChild(el); } }
+    // close the holes under short panels (display only; not while dragging, where the grid's own places are what the pointer maths uses)
+    if (!narrow() && preview == null && open) {
+      const drawn = {}; for (const t of ts) { const el = tileEls.get(t.id); if (el) drawn[t.id] = parseFloat(el.style.height) || t.h * ROW; }
+      const tops = packedTops(ts, drawn, ROW); let bottom = 0;
+      for (const t of ts) { const el = tileEls.get(t.id); if (!el) continue; el.style.top = `${tops[t.id]}px`; bottom = Math.max(bottom, tops[t.id] + drawn[t.id]); }
+      grid.style.height = `${Math.max(6 * ROW, bottom + 8)}px`;
+    }
   }
   function body(id) { return tileEls.get(id)?.querySelector('.ws-body'); }
   function missingHtml(id) {
@@ -122,12 +129,36 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
       for (const h of new Set(state.current.tiles.map(t => homeSection(t.id)).filter(Boolean))) { const e = doc.getElementById(h); if (e) obs.observe(e, { childList: true, subtree: true }); }
     }
     render();
+    win.setTimeout(autoLoad, 350);
+    for (const ms of [1500, 4000]) win.setTimeout(() => { if (open && preview == null) placeAll(); }, ms);      // panels fill in after their data arrives: fit and pack again
   }
   function leave() {
     if (!open) return; open = false;
     obs?.disconnect(); obs = null;
     adopter.releaseAll();
     for (const [, el] of tileEls) { const b = el.querySelector('.ws-body'); if (b) b.innerHTML = ''; }
+  }
+  // LOAD WHAT IS MISSING, ONCE (2026-12-21): a panel exists only after its own tab has been opened, and every tile of a tab that had not been was a "Load it" button.
+  // On entering, each home tab with a missing tile is visited once per page load (the Macro tab at the section of the first missing board), then the Workspace comes back.
+  const tried = new Set(); let loading = false;
+  function autoLoad() {
+    if (!open || loading) return;
+    const miss = state.current.tiles.map(t => t.id).filter(id => on(win, id) && !adopter.has(id) && homeSection(id) && homeSection(id) !== 'overview' && !tried.has(id));      // the Overview is drawn with the page: a tile of it that is missing has no data to show, and a visit would not change that
+    const homes = [...new Set(miss.map(homeSection))]; if (!homes.length) return;
+    const back = doc.querySelector('#tabs [data-t="workspace"]'); if (!back) return;
+    loading = true; for (const id of miss) tried.add(id);      // each panel is asked for once per page load: one that still is not there has no data to show
+    flash = 'Loading the panels this screen needs…'; drawBar();
+    let k = 0;
+    const step = () => {
+      if (k >= homes.length) { loading = false; flash = ''; back.click(); return; }
+      const h = homes[k++], first = miss.find(id => homeSection(id) === h);
+      if (h === 'macro' && win.openMacroBoard) win.openMacroBoard(first); else doc.querySelector(`#tabs [data-t="${h}"]`)?.click();
+      // stay until every missing panel of this tab is in the page (some are drawn only after their data arrives), at least 0.9 s and at most 6 s
+      const want = miss.filter(id => homeSection(id) === h), t0 = Date.now();
+      const wait = () => { const el = Date.now() - t0; if ((el >= 900 && want.every(id => adopter.findLive(id))) || el >= 6000) step(); else win.setTimeout(wait, 250); };
+      win.setTimeout(wait, 250);
+    };
+    step();
   }
   function loadIt(id) {
     const home = homeSection(id), back = doc.querySelector('#tabs [data-t="workspace"]');
@@ -194,7 +225,7 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
     say(state.importText(await f.text()), 'Opened. Save it to keep it.');
   });
 
-  state.subscribe(() => { if (open) { if (preview == null) render(); } else drawBar(); });
+  state.subscribe(() => { if (open) { if (preview == null) { render(); win.setTimeout(autoLoad, 350); } } else drawBar(); });      // another screen was opened: load what it is missing too
   // tab buttons: entering Workspace adopts the panels, leaving puts every one back
   const tabBtns = [...doc.querySelectorAll('#tabs [data-t]')], onTab = e => { const b = e.currentTarget ?? e.target; if (b.dataset.t === 'workspace') win.setTimeout(enter, 0); else leave(); };
   for (const b of tabBtns) b.addEventListener('click', onTab);

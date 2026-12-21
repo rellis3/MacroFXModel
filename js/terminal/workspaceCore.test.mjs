@@ -1,7 +1,8 @@
 // node js/terminal/workspaceCore.test.mjs: the layout model (shape, unknown surfaces dropped safely, no overlap, starters, files).
 import assert from 'node:assert/strict';
-import { COLS, MAX_TILES, STARTERS, PANELS, sanitizeLayout, resolve, addTile, removeTile, moveTile, resizeTile, exportLayout, parseImport, uniqueName, sanitizeStore, homeSection, cleanName, snap, isPanel, tileLabel } from './workspaceCore.js';
+import { COLS, MAX_TILES, STARTERS, PANELS, sanitizeLayout, resolve, addTile, removeTile, moveTile, resizeTile, exportLayout, parseImport, uniqueName, sanitizeStore, homeSection, cleanName, snap, packedTops, isPanel, tileLabel } from './workspaceCore.js';
 import { SURFACES } from './tabRegistry.js';
+import { MACRO_SUBS } from './macroSubtabs.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const noOverlap = tiles => tiles.every((a, i) => tiles.every((b, j) => i === j || !(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)));
 const inGrid = tiles => tiles.every(t => t.x >= 0 && t.w >= 1 && t.x + t.w <= COLS && t.y >= 0 && t.h >= 1 && Number.isInteger(t.x + t.y + t.w + t.h));
@@ -48,10 +49,18 @@ ok(snap(137, 48) === 3 && snap(10, 0) === 0, 'snap');
 ok(STARTERS.map(s => s.name).join() === 'Morning,Rates,Event day,Morning walk', 'the starters, the three originals first');
 { // the Morning walk screen reads in the walk's own order: each question's panel sits above the next question's, and the desk's read comes last
   const mw = STARTERS[3], y = id => mw.tiles.find(t => t.id === id)?.y ?? -1;
-  const order = ['panel.ov.movedwhy', 'panel.macro.cbsummary', 'panel.ov.releases', 'panel.ov.dayshape', 'panel.ov.priceread', 'panel.macro.releases', 'panel.ov.book'];
+  const order = ['panel.ov.movedwhy', 'panel.macro.cbsummary', 'panel.ov.releases', 'panel.ov.dayshape', 'panel.ov.priceread', 'panel.ov.book'];
   ok(order.every(id => y(id) >= 0) && order.every((id, i) => i === 0 || y(id) > y(order[i - 1])), 'Morning walk: top to bottom in the walk order');
   ok(mw.tiles.every(t => t.y <= y('panel.ov.book') || t.id === 'panel.ov.riskwarn' || t.id === 'panel.ov.regime'), 'Morning walk: nothing but the desk\'s own panels sits below its read');
   ok(mw.tiles.every(t => !SURFACES.find(s => s.id === t.id)?.hidden), 'Morning walk: no trade, P&L, internal or preview panel');
+  // the Macro tab builds one section at a time: a built-in screen's Macro tiles must all sit in ONE section or some can never be drawn together
+  for (const s of STARTERS) { const subs = new Set(s.tiles.filter(t => t.id.startsWith('panel.macro.')).map(t => MACRO_SUBS.find(m => m.blocks.includes(t.id))?.id)); ok(subs.size <= 1 || s.name !== 'Morning walk', `${s.name}: Macro tiles in one Macro section (${[...subs]})`); }
+  { // packed tops: a short tile lets the row below rise; rows stay aligned; nothing drops below its grid place
+    const T = [{ id: 'a', x: 0, y: 0, w: 8, h: 10 }, { id: 'b', x: 8, y: 0, w: 4, h: 10 }, { id: 'c', x: 0, y: 10, w: 6, h: 5 }, { id: 'd', x: 6, y: 10, w: 6, h: 5 }, { id: 'e', x: 0, y: 15, w: 12, h: 4 }];
+    const tops = packedTops(T, { a: 100, b: 300, c: 50, d: 220, e: 40 }, 44);
+    ok(tops.a === 0 && tops.b === 0 && tops.c === 300 && tops.d === 300 && tops.e === 520, `packed tops ${JSON.stringify(tops)}`);
+    const full = packedTops(T, {}, 44); ok(full.c === 440 && full.e === 660, 'full-height tiles stay on the grid');
+  }
 }
 for (const s of STARTERS) {
   const { layout, dropped } = sanitizeLayout(s);

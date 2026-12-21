@@ -109,6 +109,23 @@ export function resizeTile(tiles, id, w, h) {
   return resolve(tiles.map(q => (q.id === id ? { ...q, w: nw, h: nh, x: Math.min(q.x, COLS - nw) } : q)), id);
 }
 
+/**
+ * PACKED TOPS (display only, 2026-12-21). A tile's frame shrinks to its panel, but the grid kept the tile's full height, so a short panel left a hole under it.
+ * Given each tile's grid place and the height its frame is DRAWN at (px), returns { id: top px } with the rows closed up: a tile sits under the lowest drawn
+ * bottom of the tiles above it that share a column, and tiles that share a grid row keep one top. The saved layout is not touched; dragging uses the grid as before.
+ */
+export function packedTops(tiles, drawn, row, gap = 0) {
+  const ts = [...tiles].sort((a, b) => a.y - b.y || a.x - b.x), top = {}, done = [];
+  const ys = [...new Set(ts.map(t => t.y))];
+  for (const y of ys) {
+    const rowTiles = ts.filter(t => t.y === y);
+    const want = Math.max(0, ...rowTiles.map(t => Math.max(0, ...done.filter(u => u.x < t.x + t.w && t.x < u.x + u.w).map(u => top[u.id] + (drawn[u.id] ?? u.h * row) + gap))));
+    for (const t of rowTiles) top[t.id] = Math.min(want, t.y * row);      // never lower than the grid put it
+    done.push(...rowTiles);
+  }
+  return top;
+}
+
 /** Pixels to the nearest grid cell: snap(137, 48) = 3. Used by the drag handlers. */
 export const snap = (px, cell) => (cell > 0 ? Math.round(px / cell) : 0);
 
@@ -126,14 +143,15 @@ export const STARTERS = [
   // travel and how much is used; who is strong; where the crowd is; and the desk's own read LAST, so it is met with a picture already formed. Added after the three
   // originals so their order (and "starts on Morning") is unchanged.
   S('Morning walk', 'Read top to bottom: what moved and the mood, central banks, today\'s releases, how far markets can travel, who is strong, the crowd, then the desk\'s read last.', [
-    ['panel.ov.movedwhy', 0, 0, 8, 11], ['panel.ov.riskstate', 8, 0, 4, 11],
-    ['panel.macro.cbsummary', 0, 11, 12, 11],
-    ['panel.ov.releases', 0, 22, 7, 10], ['panel.macro.fomcstrip', 7, 22, 5, 10],
-    ['panel.ov.dayshape', 0, 32, 6, 11], ['panel.asset.volclock', 6, 32, 6, 11],
-    ['panel.ov.priceread', 0, 43, 6, 10], ['panel.ov.ccystrength', 6, 43, 6, 10],
-    ['panel.macro.releases', 0, 53, 12, 10],
-    ['panel.ov.book', 0, 63, 8, 10], ['panel.ov.regime', 8, 63, 4, 10],
-    ['panel.ov.riskwarn', 0, 73, 12, 8]]),
+    // 2026-12-21 (owner: "not working that well"): the Macro tab builds ONE of its sections at a time, so Macro tiles from two sections can never be on screen together.
+    // Both Macro tiles here are in "Rates & central banks"; "Releases and who is positioned" (the Economy section) came off. The test holds this.
+    ['panel.ov.movedwhy', 0, 0, 8, 14], ['panel.ov.riskstate', 8, 0, 4, 14],
+    ['panel.macro.cbsummary', 0, 14, 12, 12],
+    ['panel.ov.releases', 0, 26, 7, 10], ['panel.macro.fomcstrip', 7, 26, 5, 10],
+    ['panel.ov.dayshape', 0, 36, 6, 12], ['panel.asset.volclock', 6, 36, 6, 12],
+    ['panel.ov.priceread', 0, 48, 6, 11], ['panel.ov.ccystrength', 6, 48, 6, 11],
+    ['panel.ov.book', 0, 59, 8, 10], ['panel.ov.regime', 8, 59, 4, 10],
+    ['panel.ov.riskwarn', 0, 69, 12, 8]]),
 ];
 export const starterByName = n => STARTERS.find(s => s.name.toLowerCase() === String(n ?? '').trim().toLowerCase()) ?? null;
 

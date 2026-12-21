@@ -14,7 +14,10 @@
 .ws-head b { font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ws-x { background: transparent; border: 0; color: var(--tx3); font-size: 16px; line-height: 1; cursor: pointer; padding: 0 4px; border-radius: 6px; }
 .ws-x:hover { color: var(--tx); background: var(--bg3); }
-.ws-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 10px; }
+.ws-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 10px; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+.ws-body::-webkit-scrollbar { width: 8px; height: 8px; }
+.ws-body::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
+.ws-body::-webkit-scrollbar-track, .ws-body::-webkit-scrollbar-corner { background: transparent; }
 .ws-rs { position: absolute !important; right: 8px; bottom: 8px; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none; border-right: 2px solid var(--pur2); border-bottom: 2px solid var(--pur2); border-bottom-right-radius: 6px; opacity: .55; }
 .ws-tile:hover .ws-rs { opacity: 1; }
 .ws-tile.drag { z-index: 5; transition: none; }
