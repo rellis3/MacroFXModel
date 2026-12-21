@@ -23208,6 +23208,60 @@ async function _coreRiskRTick() {
   } finally { _crBusy = false; }
 }
 svcInterval('coreRiskR', () => _coreRiskRTick().catch(e => console.error('[core-risk-r]', e.message)), 5 * 60_000);
+// ── STATE ENGINES (plans/STATE_ENGINES_SPEC.md; owner 2026-12-21: "start the state engines build with the risk appetite pilot") ──────────────────────────
+// A state engine is a layer 3 dataset in the state contract (js/core/stateContract.js): one word, its components with their windows, evidence, falsifier.
+// _STATE_ENGINES is the one list the save tick and the routes run over: adding an engine is one row here plus its registry entry. Each engine's store
+// takes the saved days' index (for "changed"). Saved write-once each London weekday inside the contract's window; a missed window is a missing day.
+const _stateIndex = async engine => { const SC = await import('./js/core/stateContract.js'); try { const v = JSON.parse((await kv.get(SC.indexKey(engine))) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+async function _coreStateRiskStore() {
+  const SR = await import('./js/core/stateRisk.js'), now = Date.now();
+  const [riskState, index] = await Promise.all([_coreRiskStore().catch(() => null), _stateIndex('state-risk')]);
+  return SR.coreStore({ riskState, index }, now, _dpLondonDate(now));
+}
+const _STATE_ENGINES = { 'state-risk': _coreStateRiskStore };
+let _csBusy = false; const _csDone = new Set();
+async function _coreStateTick() {
+  const SC = await import('./js/core/stateContract.js'), now = Date.now(), date = _dpLondonDate(now);
+  if (!_bsIsWeekday(date) || !SC.inSaveWindow(now, date, _bsLondonMs) || _csBusy) return;
+  _csBusy = true;
+  try {
+    for (const [engine, store] of Object.entries(_STATE_ENGINES)) {
+      const tag = `${engine}:${date}`;
+      if (_csDone.has(tag)) continue;
+      try {
+        if (await kv.get(SC.recordKey(engine, date))) { _csDone.add(tag); continue; }   // write-once
+        const env = await store();
+        if (!SC.inSaveWindow(Date.now(), date, _bsLondonMs)) { console.warn(`[core-state] ${engine} ${date}: finished after the window, not stored`); continue; }
+        const rec = SC.dayRecord(env, date, Date.now());
+        await kv.put(SC.recordKey(engine, date), JSON.stringify(rec));
+        await kv.put(SC.indexKey(engine), JSON.stringify(SC.mergeIndex(await _stateIndex(engine), SC.indexRow(rec))));
+        _csDone.add(tag);
+        console.log(`[core-state] ${engine} ${date} stored: ${rec.state} (score ${rec.score}, quality ${rec.quality})`);
+      } catch (e) { console.error(`[core-state] ${engine} ${date}:`, e.message); }
+    }
+  } finally { _csBusy = false; }
+}
+svcInterval('coreState', () => _coreStateTick().catch(e => console.error('[core-state]', e.message)), 5 * 60_000);
+// GET /api/core/state-risk: now. ?date=YYYY-MM-DD: that day's saved record (404 when the day was not saved). /history?from=&to=: the saved days' index rows.
+const _coreStateRoute = engine => async (req, res) => {
+  const d = String(req.query.date ?? '');
+  if (!d) return _coreStoreRoute(_STATE_ENGINES[engine])(req, res);
+  try {
+    const SC = await import('./js/core/stateContract.js');
+    if (!SC.isDate(d)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
+    const raw = await kv.get(SC.recordKey(engine, d));
+    if (!raw) return res.status(404).json({ ok: false, error: `no saved ${engine} record for ${d} (saved write-once on London weekdays from 2026-12-21; never back-dated)` });
+    res.json({ ok: true, engine, saved: true, record: JSON.parse(raw) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+};
+const _coreStateHistoryRoute = engine => async (req, res) => {
+  try {
+    const SC = await import('./js/core/stateContract.js'), rows = SC.historySlice(await _stateIndex(engine), String(req.query.from ?? ''), String(req.query.to ?? ''));
+    res.json({ ok: true, engine, contract: SC.VERSION, days: rows.length, first: rows[0]?.date ?? null, last: rows.at(-1)?.date ?? null, rows });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+};
+app.get('/api/core/state-risk', _coreStateRoute('state-risk'));
+app.get('/api/core/state-risk/history', _coreStateHistoryRoute('state-risk'));
 // GET /api/core/risk-state/r: ?date=YYYY-MM-DD one stored day; ?compare=1 every stored day beside the bias engine's stored R (score, coverage and each
 // driver's d); ?recompute=YYYY-MM-DD the core R recomputed now at that day's bias-engine issue time beside its stored R (a check: data that arrived
 // after the issue can differ); else the index.
@@ -24044,7 +24098,7 @@ app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore, 'market-stats': () => _coreMarketStatsIndex() });
+  'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore, 'state-risk': _coreStateRiskStore, 'market-stats': () => _coreMarketStatsIndex() });
 // ── THE MORNING, REPLAYED (js/core/morningReplay.js, layer 5: explaining work the desk has already done) ──────────────────
 // morning-replay.html walks one stored morning scene by scene, in the desk's own top-down order. Nothing is re-run and nothing
 // is invented: every scene is a quotation from `desk_run_<date>`, which keeps each analyst's report and what it was handed,
