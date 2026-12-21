@@ -23640,6 +23640,17 @@ async function _abLivePrices(syms) {
     const prices = await _pxPricing(syms.slice(i, i + 20), { timeoutMs: 10_000 }).catch(e => { console.warn('[asset-bias read] pricing:', e.message); return []; });
     for (const p of prices ?? []) if (p?.bids?.[0] && p?.asks?.[0]) live[p.instrument] = (+p.bids[0].price + +p.asks[0].price) / 2;
   }
+  // The account's pricing call leaves some instruments out (NATGAS_USD and XCU_USD on 21 Dec, every read) while their candles download fine.
+  // For those, take the mid close of the latest 5-minute candle, only if it is under 30 minutes old (a closed market keeps no price).
+  const missing = syms.filter(s => !Number.isFinite(live[s]));
+  for (const s of missing) {
+    try {
+      const cs = await _pxCandles(s, { granularity: 'M5', count: 1, price: 'M' }, { timeoutMs: 8_000 });
+      const c = cs?.[cs.length - 1], px = +c?.mid?.c, at = Date.parse(c?.time);
+      if (Number.isFinite(px) && px > 0 && Date.now() - at < 30 * 60_000) live[s] = px;
+    } catch (e) { console.warn(`[asset-bias read] candle price ${s}:`, e.message); }
+  }
+  if (missing.length) console.log(`[asset-bias read] not in pricing: ${missing.join(',')}; from candles: ${missing.filter(s => Number.isFinite(live[s])).join(',') || 'none'}`);
   return live;
 }
 async function _abReadTick() {
