@@ -37,7 +37,9 @@
 .chub-star.starred{color:#f59e0b!important;opacity:1!important}
 #chubFavDD{display:none}
 /* Search (2026-12-21): every page by name, with the date it was added and last changed (js/navDates.json, built by scripts/build_nav_dates.mjs) */
-#chubSearch{position:relative;margin-left:auto}
+#chubSearch{position:relative;margin-left:auto;display:flex;gap:4px;align-items:center}
+#chubLatestBtn{background:none;border:1px solid var(--border,#1e2a3a);border-radius:6px;color:var(--text2,#94a3b8);font-size:11px;font-weight:600;cursor:pointer;padding:4px 10px;font-family:'DM Sans',sans-serif;white-space:nowrap}
+#chubLatestBtn:hover{background:var(--s2,#161b27);color:var(--text,#e2e8f0)}
 #chubSearch + #chubHealthBtn{margin-left:0}
 #chubSearchIn{width:190px;background:var(--s2,#161b27);border:1px solid var(--border,#1e2a3a);border-radius:6px;color:var(--text,#e2e8f0);font-size:11px;padding:4px 9px;font-family:'DM Sans',sans-serif;outline:none}
 #chubSearchIn:focus{border-color:#60a5fa;width:260px}
@@ -446,7 +448,7 @@
     </div>
   </div>
 
-  <div id="chubSearch"><input id="chubSearchIn" type="search" placeholder="Search pages  ( / )" autocomplete="off" spellcheck="false" aria-label="Search pages"><div id="chubSearchRes"></div></div>
+  <div id="chubSearch"><input id="chubSearchIn" type="search" placeholder="Search pages  ( / )" autocomplete="off" spellcheck="false" aria-label="Search pages"><button type="button" id="chubLatestBtn" title="The pages changed most recently">🕘 Latest</button><div id="chubSearchRes"></div></div>
   <button id="chubHealthBtn" onclick="chubHealthOpen()" title="Data Map — every data feed, where it is used and when it last updated"><span class="chd"></span>🗄 Data Map<span class="chn"></span></button>
   <button id="scratchBtn" onclick="scratchOpen()" title="Personal notes, synced across devices">📝 Notes</button>
   <button id="navEditBtn" onclick="navEditOpen()" title="Drag shortcuts between categories">✏️ Edit Nav</button>
@@ -751,7 +753,7 @@ window.chubHealthOpen = function () {
   // ── Search (2026-12-21, owner: "add a search to the command shortcut bar ... see date the files were added and modified") ──
   // Looks through every shortcut in the menus (by its label) and every other page of the site (by its title and file name).
   // Dates are git commit dates from js/navDates.json, fetched once on first use; without the file the search still works, with no dates.
-  var chsDates=null,chsLoading=false,chsSort='match',chsSel=0,chsRows=[];
+  var chsDates=null,chsLoading=false,chsSort='match',chsSel=0,chsRows=[],chsTop=40;
   function chsEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function chsFile(href){var h=href.split('#')[0].split('?')[0];return /\/$/.test(h)?h+'index.html':h;}
   function chsLoad(done){
@@ -793,9 +795,10 @@ window.chubHealthOpen = function () {
       if(mode==='changed')return (b.changed||'').localeCompare(a.changed||'')||a.text.localeCompare(b.text);
       return a.rank-b.rank||a.text.localeCompare(b.text);
     });
-    var total=rows.length;rows=rows.slice(0,40);chsRows=rows;if(chsSel>=rows.length)chsSel=0;
+    var total=rows.length,cap=q?40:chsTop;rows=rows.slice(0,cap);chsRows=rows;if(chsSel>=rows.length)chsSel=0;
+    var top=function(n){return '<button type="button" data-chstop="'+n+'" class="'+(chsTop===n?'on':'')+'">'+n+'</button>';};
     var btn=function(k,l){return '<button type="button" data-chs="'+k+'" class="'+(mode===k?'on':'')+'">'+l+'</button>';};
-    box.innerHTML='<div class="chs-head"><span>'+(q?total+' found':'Newest pages')+(total>40?', first 40 shown':'')+'</span><span style="margin-left:auto">sort</span>'+(q?btn('match','best match'):'')+btn('added','newest')+btn('changed','last changed')+'</div>'+
+    box.innerHTML='<div class="chs-head"><span>'+(q?total+' found'+(total>40?', first 40 shown':''):(mode==='changed'?'Last changed pages':'Newest pages')+' · show '+top(10)+top(15)+top(40))+'</span><span style="margin-left:auto">sort</span>'+(q?btn('match','best match'):'')+btn('added','newest')+btn('changed','last changed')+'</div>'+
       (rows.length?rows.map(function(r,i){
         return '<a class="chs-row'+(i===chsSel?' sel':'')+'" href="'+chsEsc(r.href)+'" target="_blank"><span class="chs-t">'+chsEsc(r.text)+'</span><span class="chs-m">'+chsEsc(r.where)+' · '+chsEsc(r.file)+(r.added?' · added <b>'+r.added+'</b> · changed <b>'+r.changed+'</b>':(chsDates?' · no date held':' · loading dates'))+'</span></a>';
       }).join(''):'<div class="chs-none">No page matches.</div>');
@@ -808,6 +811,8 @@ window.chubHealthOpen = function () {
   document.addEventListener('click',function(e){
     var t=e.target;
     if(t&&t.getAttribute&&t.getAttribute('data-chs')){e.preventDefault();e.stopPropagation();chsSort=t.getAttribute('data-chs');chsSel=0;chsRender();return;}
+    if(t&&t.getAttribute&&t.getAttribute('data-chstop')){e.preventDefault();e.stopPropagation();chsTop=+t.getAttribute('data-chstop');chsSel=0;chsRender();return;}
+    if(t&&t.id==='chubLatestBtn'){e.stopPropagation();var si=document.getElementById('chubSearchIn');if(si)si.value='';chsSort='changed';chsTop=15;chsSel=0;chsOpen();return;}
     if(t&&t.closest&&t.closest('#chubSearch'))return;
     chsClose();
   });
