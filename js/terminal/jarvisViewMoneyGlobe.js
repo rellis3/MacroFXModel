@@ -24,16 +24,21 @@ import { registerJarvisModule } from './jarvisModules.js';
 import { registerShowScene } from './showCore.js';
 import { glView, orbitPos } from './jarvisGL.js';
 import { holoGlobeParts } from './jarvisGlobeHolo.js';
+import { WASHINGTON, NEW_YORK, holdersModel, stressModel, flowReadout, flowHero, flowCard, fmtTn, fmtSbn, fmtBp } from './moneyGlobeFlows.js';
 import { landDots, subsolar, sunFacing, dotLight, openCentres, strengthSpots, liveLine, flowRate, arrival, heroFor, unit } from './moneyGlobeLive.js';
 import { EURO_PLACES, REGIONS, REGION_LABEL, REGION_SHORT, RATE_CAP, GAP_CAP, RING_MAX, POOL_Y, POOL_R, ratesModel, creditModel, gapsModel, rateLabels, placeLabels, cardFor, moneyScript, moneyFigure,
   showStops, stopAt, llVec, poolArc, bez, gapArc, facing, angDiff, pct, pp, sbn, bn, sg } from './moneyGlobeCore.js';
 
-const KEY_ALL = 'pillars = policy rates · arcs = BIS cross-border bank credit (totals) or rate gaps (incentive) · description only, not a forecast';
+const KEY_ALL = 'pillars = policy rates · arcs = bank credit (BIS totals), rate gaps (incentive), Treasury holdings (TIC) or the cost of dollars (basis) · description only, not a forecast';
 const KEY_LIVE = 'bright land = daylight now · ring = a centre that is open · glow at a currency\'s home = its price move today (green up, red down)';
 const LIVE_TTL = 5 * 60 * 1000;
 const KEY_CREDIT = 'lenders and borrowers are totals; the BIS does not publish who lends to whom here';
 const KEY_GAPS = 'where the rate gap pays to move money: an incentive, not a measured flow';
-const LAYERS = [['rates', 'RATES'], ['credit', 'BANK CREDIT'], ['gaps', 'RATE GAPS']];
+const LAYERS = [['rates', 'RATES'], ['credit', 'BANK CREDIT'], ['gaps', 'RATE GAPS'], ['holders', 'WHO FUNDS AMERICA'], ['stress', 'DOLLAR STRESS']];
+const LAYER_SHORT = { rates: 'RATES', credit: 'CREDIT', gaps: 'GAPS', holders: 'HOLDERS', stress: 'USD STRESS' };      // a phone's row
+const KEY_HOLDERS = 'holdings of US Treasuries by where they are kept, not flows; the UK, Belgium, Luxembourg, Ireland and Cayman hold for owners elsewhere';
+const KEY_STRESS = 'what it costs the rest of the world to borrow dollars through FX swaps: a price on four routes, not a measured flow';
+const FLOW_TTL = 30 * 60 * 1000;
 const NS = 28;                 // samples per pool arc
 const TTL = 10 * 60 * 1000;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -41,7 +46,15 @@ const S = {
   raw: { rates: null, credit: null }, rates: null, credit: null, gaps: null, at: 0, busy: null, ver: 0, layer: 'rates', region: 'world', selKey: null, base: 0.26, el: 0.38, cam: null, goYaw: null, goEl: null, goZoom: 1,
   spin: null, showP: -1, showAt: 0, stops: [], bg: 'black', hudTop: 70, hudAt: -9, colKey: '', builtVer: -1, off: 0, land: null,
   live: { spots: [], centres: [], at: 0, busy: false, ver: 0, sunAt: 0 }, dots: null,
+  holders: null, stress: null, flowAt: 0, flowBusy: false,
 };
+/** The two extra modes' feeds (kept thirty minutes), read the first time either mode is opened: who holds US Treasuries, and the cost of dollars on four routes. */
+function loadFlows(api) {
+  if (S.flowBusy || (S.holders && Date.now() - S.flowAt < FLOW_TTL)) return;
+  S.flowBusy = true;
+  const get = u => Promise.resolve().then(() => api.jf(u)).catch(e => ({ ok: false, error: String(e?.message ?? e) }));
+  Promise.all([get('/api/tic-holders'), get('/api/xccy-basis')]).then(([h, x]) => { S.holders = holdersModel(h); S.stress = stressModel(x); S.flowAt = Date.now(); S.ver++; S.flowBusy = false; });
+}
 /** THE LIVE LAYER's one feed: today's currency strength from the core (kept five minutes). A failed read leaves the glows off and the line says so. */
 function loadLive(api) {
   const lv = S.live; if (lv.busy || Date.now() - lv.at < LIVE_TTL) return;
@@ -62,7 +75,8 @@ export function loadMoney(api, force) {
   })();
   return S.busy;
 }
-const selParts = () => { const m = /^(b|l|r):(.+)$/.exec(S.selKey ?? ''); return m ? { kind: m[1] === 'b' ? 'bank' : m[1] === 'l' ? 'lender' : 'borrower', code: m[2] } : null; };
+const SEL_KIND = { b: 'bank', l: 'lender', r: 'borrower', h: 'holder', s: 'route' };
+const selParts = () => { const m = /^(b|l|r|h|s):(.+)$/.exec(S.selKey ?? ''); return m ? { kind: SEL_KIND[m[1]], code: m[2] } : null; };
 function turnTo(lat, lon, zoom) { const f = facing(lat, lon); S.goYaw = f.yaw; S.goEl = f.el; if (zoom != null) S.goZoom = zoom; }
 const userReset = st => { S.base += (st.yaw ?? 0.35) - 0.35; st.yaw = 0.35; st.pitch = -0.45; st.zoom = 1; };
 
@@ -75,7 +89,7 @@ function commands(api) {
     if (c.startsWith('layer:')) { S.layer = c.slice(6); S.selKey = null; }
     else if (c.startsWith('reg:')) { const r = c.slice(4); if (REGIONS[r]) { S.region = r; const [la, lo, z] = REGIONS[r]; userReset(st); turnTo(la, lo, z); } }
     else if (c === 'close') S.selKey = null;
-    else if (/^(b|l|r):/.test(c)) { S.selKey = c; const p = selParts(), o = p && placeOf(p); if (o) turnTo(o.lat, o.lon, null); }
+    else if (/^(b|l|r|h|s):/.test(c)) { S.selKey = c; const p = selParts(), o = p && placeOf(p); if (o) turnTo(o.lat, o.lon, null); }
     st.sel = S.selKey ? 'mg:' + S.selKey : null; api.blip?.(760, 0.05); return;
   }
   if (s == null && S.selKey) S.selKey = null;
@@ -83,6 +97,8 @@ function commands(api) {
 function placeOf(p) {
   if (p.kind === 'bank') return S.rates?.by?.[p.code] ?? null;
   if (p.kind === 'lender') return S.credit?.lenders?.find(x => x.code === p.code) ?? null;
+  if (p.kind === 'holder') return S.holders?.holders?.find(x => x.key === p.code) ?? null;
+  if (p.kind === 'route') return S.stress?.routes?.find(x => x.ccy === p.code) ?? null;
   return S.credit?.borrowers?.find(x => x.code === p.code) ?? null;
 }
 
@@ -171,9 +187,9 @@ export async function setupMoneyGlobe(L, H, api) {
   // ── the three layers ──
   function buildLayers(C) {
     if (layers) { for (const g of Object.values(layers.groups)) { scene.remove(g); dispose(g); } }
-    const groups = { rates: new THREE.Group(), credit: new THREE.Group(), gaps: new THREE.Group() };
+    const groups = { rates: new THREE.Group(), credit: new THREE.Group(), gaps: new THREE.Group(), holders: new THREE.Group(), stress: new THREE.Group() };
     for (const g of Object.values(groups)) scene.add(g);
-    const out = { groups, pillars: {}, pools: [], partPool: null, gapArcs: [], partGap: null, poolFx: null };
+    const out = { groups, pillars: {}, pools: [], partPool: null, gapArcs: [], partGap: null, poolFx: null, holdArcs: [], partHold: null, stressArcs: [], partStress: null };
     const boxG = new THREE.BoxGeometry(...Array(3).fill(1)).translate(0, 0.5, 0), coneG = new THREE.ConeGeometry(0.022, 0.04, 4), torG = new THREE.TorusGeometry(0.026, 0.0035, 6, 24);
     // RATES
     const rm = S.rates;
@@ -245,7 +261,54 @@ export async function setupMoneyGlobe(L, H, api) {
       for (const t of gm.targets) { const fl = kit.flare(gold, 0.13, 0.8), v = llVec(t.lat, t.lon, 1.01); fl.position.set(v[0], v[1], v[2]); groups.gaps.add(fl); }
       out.partGap = kit.points(Math.max(1, np), 'white', 4, { colors: true }); groups.gaps.add(out.partGap); out.goldCol = H.color(gold);
     }
+    // WHO FUNDS AMERICA: an arc from each holder to Washington; width = holdings, colour = the twelve-month change, a grey ring on a custody centre
+    const hm = S.holders;
+    if (hm?.ok) {
+      let np = 0;
+      for (const h of hm.holders) {
+        const col = h.dir === 'add' ? C.up : h.dir === 'cut' ? C.dn : C.blue, pts = gapArc(h.lat, h.lon, WASHINGTON[0], WASHINGTON[1], 48, 0.36);
+        const line = kit.line(pts, col, h.w, 0.42), glow = kit.line(pts, col, h.w * 2.2, 0.04); groups.holders.add(line); groups.holders.add(glow);
+        const foot = kit.flare(col, 0.07 + 0.11 * Math.sqrt(h.share), 0.85), v = llVec(h.lat, h.lon, 1.012); foot.position.set(v[0], v[1], v[2]); groups.holders.add(foot);
+        if (h.custody) { const grp = new THREE.Group(), r = new THREE.Mesh(new THREE.RingGeometry(0.022, 0.027, 32), basic(C.tx2, 0.8)); r.rotation.x = -Math.PI / 2; grp.add(r); place(grp, h.lat, h.lon, 1.013); groups.holders.add(grp); }
+        const n = Math.max(2, Math.round(2 + 9 * h.share));
+        out.holdArcs.push({ x: h, key: h.key, pts, line, glow, foot, col: H.color(col), p0: np, n, back: h.dir === 'cut', seed: (h.key.charCodeAt(0) * 0.137 + h.key.length * 0.071) % 1, op: 0.42 }); np += n;
+      }
+      const us = kit.flare(C.gold, 0.2, 0.9), uv = llVec(WASHINGTON[0], WASHINGTON[1], 1.015); us.position.set(uv[0], uv[1], uv[2]); groups.holders.add(us);
+      out.partHold = kit.points(Math.max(1, np), 'white', 4.2, { colors: true }); groups.holders.add(out.partHold);
+    }
+    // DOLLAR STRESS: an arc from New York to each funding centre; width and colour = how dear dollars are on that route
+    const sm = S.stress;
+    if (sm?.ok) {
+      let np = 0;
+      for (const r of sm.routes) {
+        const col = r.tone === 'squeeze' ? C.dn : r.tone === 'dear' ? C.gold : C.blue, pts = gapArc(NEW_YORK[0], NEW_YORK[1], r.lat, r.lon, 48, 0.4);
+        const line = kit.line(pts, col, r.w, 0.5), glow = kit.line(pts, col, r.w * 2.4, 0.05); groups.stress.add(line); groups.stress.add(glow);
+        const foot = kit.flare(col, 0.1 + 0.16 * r.share, 0.9), v = llVec(r.lat, r.lon, 1.012); foot.position.set(v[0], v[1], v[2]); groups.stress.add(foot);
+        const n = Math.max(2, Math.round(2 + 9 * r.share));
+        out.stressArcs.push({ x: r, key: r.ccy, pts, line, glow, foot, col: H.color(col), p0: np, n, back: false, seed: (r.ccy.charCodeAt(0) * 0.173) % 1, op: 0.5 }); np += n;
+      }
+      const ny = kit.flare(C.cy, 0.2, 0.9), nv = llVec(NEW_YORK[0], NEW_YORK[1], 1.015); ny.position.set(nv[0], nv[1], nv[2]); groups.stress.add(ny);
+      out.partStress = kit.points(Math.max(1, np), 'white', 4.2, { colors: true }); groups.stress.add(out.partStress);
+    }
     layers = out;
+  }
+  /** Particles along a set of arcs (the two extra modes): faster on a bigger arc, the far end glowing as one arrives; `back` runs them the other way. */
+  function runArcs(arcs, part, t, calm, selCode, base) {
+    if (!part) return;
+    const pos = part.geometry.attributes.position.array, col = part.geometry.attributes.color.array, N = 48;
+    for (const r of arcs) {
+      const dim = !selCode || selCode === r.key ? 1 : 0.16, rate = flowRate(r.x.share); let arr = 0;
+      r.line.material.opacity = r.op * dim; r.glow.material.opacity = 0.045 * dim;
+      for (let j = 0; j < r.n; j++) {
+        let u = ((calm ? 0.5 : t * base * rate) + j / r.n + r.seed) % 1; if (r.back) u = 1 - u;
+        const f = u * N, i0 = Math.min(N - 1, Math.floor(f)), w = f - i0, a = r.pts[i0], b = r.pts[i0 + 1], ix = (r.p0 + j) * 3;
+        pos[ix] = a[0] + (b[0] - a[0]) * w; pos[ix + 1] = a[1] + (b[1] - a[1]) * w; pos[ix + 2] = a[2] + (b[2] - a[2]) * w;
+        const br = dim * (0.3 + 0.6 * Math.sin(Math.PI * u)); col[ix] = r.col.r * br; col[ix + 1] = r.col.g * br; col[ix + 2] = r.col.b * br;
+        arr = Math.max(arr, arrival(u));
+      }
+      r.foot.material.opacity = Math.min(1, 0.85 * dim * (calm ? 1 : 0.6 + 0.6 * arr));
+    }
+    part.geometry.attributes.position.needsUpdate = true; part.geometry.attributes.color.needsUpdate = true;
   }
 
   // ── camera ──
@@ -309,6 +372,9 @@ export async function setupMoneyGlobe(L, H, api) {
       L.partPool.geometry.attributes.position.needsUpdate = true; L.partPool.geometry.attributes.color.needsUpdate = true;
       if (L.poolFx) L.poolFx.material.opacity = calm ? 0.5 : 0.4 + 0.15 * Math.sin(t * 1.3);
     }
+    if (S.layer === 'holders' || S.layer === 'stress') loadFlows(api);
+    if (S.layer === 'holders') runArcs(L.holdArcs, L.partHold, t, calm, sp?.kind === 'holder' ? sp.code : null, 0.11);
+    if (S.layer === 'stress') runArcs(L.stressArcs, L.partStress, t, calm, sp?.kind === 'route' ? sp.code : null, 0.13);
     if (S.layer === 'gaps' && L.partGap) {
       const pos = L.partGap.geometry.attributes.position.array, col = L.partGap.geometry.attributes.color.array, gc = L.goldCol, N = 48;
       for (const r of L.gapArcs) {
@@ -342,22 +408,23 @@ export async function setupMoneyGlobe(L, H, api) {
       items.forEach(([k, l], i) => { const on = k === onKey; card(ctx, bx, y, bw[i], h, on ? C.gold : C.blue, on ? 0.85 : 0.7); ctx.fillStyle = on ? C.gold : small ? C.tx2 : C.tx; ctx.textAlign = 'center'; ctx.fillText(l, bx + bw[i] / 2, y + h / 2 + 4); g.hit(pre + k, bx + bw[i] / 2, y + h / 2); obst.push({ x: bx, y, w: bw[i], h }); bx += bw[i] + gap; });
       return y + h;
     };
-    let y = row(LAYERS, top, S.layer, 'mg:layer:', false);
+    let y = row(cpct ? LAYERS.map(([k]) => [k, LAYER_SHORT[k]]) : LAYERS, top, S.layer, 'mg:layer:', false);
     y = row(Object.keys(REGIONS).map(r => [r, cpct ? REGION_SHORT[r] : REGION_LABEL[r]]), y + 6, S.region, 'mg:reg:', true);
     // loading / failure in words
     const lay = S.layer, rm = S.rates, cm = S.credit, gm = S.gaps;
-    const model = lay === 'credit' ? cm : lay === 'gaps' ? gm : rm;
-    if (!model) { msg(ctx, g, S.busy ? 'Reading the BIS policy rates and bank statistics...' : 'Waiting for the data...'); keyBlock(ctx, g, keyY); ctx.restore(); return; }
+    const hm = S.holders, sm = S.stress, flow = lay === 'holders' || lay === 'stress';
+    const model = lay === 'credit' ? cm : lay === 'gaps' ? gm : lay === 'holders' ? hm : lay === 'stress' ? sm : rm;
+    if (!model) { msg(ctx, g, flow ? (lay === 'holders' ? 'Reading who holds US Treasuries...' : 'Reading the cost of dollars...') : S.busy ? 'Reading the BIS policy rates and bank statistics...' : 'Waiting for the data...'); keyBlock(ctx, g, keyY); ctx.restore(); return; }
     // readout block
-    const ro = readout(lay, rm, cm, gm), rx = cpct ? 12 : 18, ry = cpct ? y + 10 : top;
+    const ro = flow ? flowReadout(lay, hm, sm) : readout(lay, rm, cm, gm), rx = cpct ? 12 : 18, ry = cpct ? y + 10 : top;
     ctx.font = '11px ui-monospace,monospace'; const rw = Math.min(cpct ? W - 24 : 330, Math.max(...ro.lines.map(l => ctx.measureText(l[0]).width)) + 24, W - 24), rh = 26 + ro.lines.length * 15;
     if (!cpct && rw > (W - 2 * 330) / 2) { /* fits beside the centred buttons on desktop */ }
     card(ctx, rx, ry, rw, rh, C.blue, 0.72); ctx.textAlign = 'left'; ctx.fillStyle = C.blue; ctx.font = '600 12px ui-monospace,monospace'; ctx.fillText(ro.title, rx + 12, ry + 17);
     ctx.font = '11px ui-monospace,monospace'; ro.lines.forEach(([s, c], i) => { ctx.fillStyle = c ? C[c] : C.tx; ctx.fillText(s, rx + 12, ry + 33 + i * 15, rw - 24); });
     obst.push({ x: rx, y: ry, w: rw, h: rh });
-    if (!model.ok) { msg(ctx, g, `No ${lay === 'credit' ? 'bank-credit' : 'policy-rate'} picture: ${model.why}.`); keyBlock(ctx, g, keyY); ctx.restore(); return; }
+    if (!model.ok) { msg(ctx, g, `No ${lay === 'credit' ? 'bank-credit' : lay === 'holders' ? 'Treasury-holders' : lay === 'stress' ? 'dollar-funding' : 'policy-rate'} picture: ${model.why}.`); keyBlock(ctx, g, keyY); ctx.restore(); return; }
     // THE HEADLINE of the mode: one figure and one sentence (plans/HELIX_IMPROVEMENTS.md 2.3). Desktop only, and not while a broadcast's own lower third is up.
-    const hero = !cpct && W >= 1000 && !g.cinema ? heroFor(lay, rm, cm, gm) : null;
+    const hero = !cpct && W >= 1000 && !g.cinema ? (flow ? flowHero(lay, hm, sm) : heroFor(lay, rm, cm, gm)) : null;
     if (hero) {
       const hx = 22, hy = keyY - 54; ctx.textAlign = 'left'; ctx.fillStyle = C.tx; ctx.font = '200 44px Inter,"Segoe UI",system-ui,sans-serif'; ctx.fillText(hero.value, hx, hy);
       const hw = ctx.measureText(hero.value).width; ctx.font = '500 12px ui-monospace,monospace'; ctx.fillStyle = C.tx2; ctx.fillText(hero.label.toUpperCase(), hx, hy + 20);
@@ -366,7 +433,7 @@ export async function setupMoneyGlobe(L, H, api) {
     // THE LIVE LINE: who is open and who is strong, right now
     { ctx.font = '600 11px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.fillStyle = C.tx; ctx.globalAlpha = fade * 0.92; const ll = wrap(ctx, liveLine(S.live.centres, S.live.spots), W - 24, 2); ll.forEach((l, i) => ctx.fillText(l, W / 2, keyY - 10 - (ll.length - 1 - i) * 14)); ctx.globalAlpha = fade; }
     // the card (before labels, so labels steer round it)
-    const sp = selParts(), cd = sp ? cardFor(sp.kind, sp.code, { rates: rm, credit: cm }) : null;
+    const sp = selParts(), cd = !sp ? null : sp.kind === 'holder' || sp.kind === 'route' ? flowCard(sp.kind, sp.code, hm, sm) : cardFor(sp.kind, sp.code, { rates: rm, credit: cm });
     if (cd) obst.push(drawCard(ctx, g, cd, cpct ? keyY - 8 : ry + rh + 12, keyY));
     // labels
     const items = [], hits = [];
@@ -400,6 +467,20 @@ export async function setupMoneyGlobe(L, H, api) {
       // the pool's own label
       const ps = H.toScreen([0, POOL_Y + 0.1, -POOL_R * 0.2], camera);
       if (ps.vis) { const t1 = 'GLOBAL DOLLAR POOL', t2 = cm.usdG != null ? `world USD credit ${sg(cm.usdG)} y/y · ${cm.regime}` : ''; ctx.font = '600 12px ui-monospace,monospace'; const w = Math.max(ctx.measureText(t1).width, (ctx.font = '11px ui-monospace,monospace', ctx.measureText(t2).width)) + 16; items.push({ id: 'pool', x: ps.x - w / 2, y: ps.y - 40, w, h: 31, pri: 900, side: 1, s: null, l1: t1, l2: t2, col: C.cy, a: 1 }); }
+    } else if (lay === 'holders') {
+      const top8 = hm.holders.slice(0, cpct ? 4 : 9).map(h => h.key);
+      for (const h of hm.holders) {
+        const lab = top8.includes(h.key) || (sp?.kind === 'holder' && sp.code === h.key), base = vc(h.lat, h.lon), at = vc(h.lat, h.lon, 1.03);
+        addLabel('h' + h.key, { base, at }, lab ? `${h.name} ${fmtTn(h.usdBn)}` : null, lab ? `${h.dir === 'add' ? '▲ added' : h.dir === 'cut' ? '▼ cut' : h.dir === 'flat' ? '• little changed' : '•'}${h.chgBn != null ? ` ${fmtSbn(h.chgBn)} 12m` : ''}${h.custody ? ' · custody' : ''}` : null,
+          h.dir === 'add' ? C.up : h.dir === 'cut' ? C.dn : C.tx2, lab ? 60 + h.share * 30 + (sp?.code === h.key ? 1000 : 0) : 0, 'mg:h:' + h.key);
+      }
+      { const base = vc(WASHINGTON[0], WASHINGTON[1]), at = vc(WASHINGTON[0], WASHINGTON[1], 1.04); addLabel('usT', { base, at }, 'US Treasury', hm.totalBn != null ? `${fmtTn(hm.totalBn)} held abroad` : 'the borrower', C.gold, 500, 'mg:close'); }
+    } else if (lay === 'stress') {
+      for (const r of sm.routes) {
+        const base = vc(r.lat, r.lon), at = vc(r.lat, r.lon, 1.03);
+        addLabel('s' + r.ccy, { base, at }, `${r.ccy} ${fmtBp(r.basis)}`, `${r.tone}${r.chg5d != null ? ` · ${fmtBp(r.chg5d)} 5d` : ''} · ${r.place}`, r.tone === 'squeeze' ? C.dn : r.tone === 'dear' ? C.gold : C.blue, 200 + r.share * 50 + (sp?.code === r.ccy ? 1000 : 0), 'mg:s:' + r.ccy);
+      }
+      { const base = vc(NEW_YORK[0], NEW_YORK[1]), at = vc(NEW_YORK[0], NEW_YORK[1], 1.04); addLabel('usD', { base, at }, 'Dollars', sm.state ? `state: ${sm.state}` : 'the source', C.cy, 500, 'mg:close'); }
     } else {
       const fset = new Set(gm.funders.map(f => f.area));
       for (const b of [...gm.funders, ...gm.targets]) {
@@ -468,8 +549,10 @@ export async function setupMoneyGlobe(L, H, api) {
     card(ctx, 0, y, W, Hh - y, null, 0.6);
     const items = lay === 'rates' ? [[C.up, '▲ hiked (3m)'], [C.dn, '▼ cut (3m)'], [C.tx2, '▮ unchanged'], [C.tx, `height = rate, 0–${RATE_CAP}% linear`], [C.tx2, 'ring area = 12m change (solid up, dashed down)']]
       : lay === 'credit' ? [[C.blue, '━ lender banks: width = USD claims'], [C.up, '↓ borrower inflow (4Q)'], [C.dn, '↑ outflow'], [C.cy, '◯ dollar pool']]
-        : [[C.cy, '● funder'], [C.gold, `━▶ width = rate gap, 0–${GAP_CAP}pp`], [C.gold, '· particles run funder → high rate']];
-    const line2 = lay === 'credit' ? KEY_CREDIT : lay === 'gaps' ? KEY_GAPS : null;
+        : lay === 'holders' ? [[C.up, '━ added over 12m'], [C.dn, '━ cut'], [C.blue, '━ little changed'], [C.tx, 'width = holdings'], [C.tx2, '◯ custody centre']]
+          : lay === 'stress' ? [[C.blue, '━ normal'], [C.gold, '━ dollars dear (−30bp)'], [C.dn, '━ squeeze (−60bp)'], [C.tx, 'width = cost of dollars']]
+            : [[C.cy, '● funder'], [C.gold, `━▶ width = rate gap, 0–${GAP_CAP}pp`], [C.gold, '· particles run funder → high rate']];
+    const line2 = lay === 'credit' ? KEY_CREDIT : lay === 'gaps' ? KEY_GAPS : lay === 'holders' ? KEY_HOLDERS : lay === 'stress' ? KEY_STRESS : null;
     ctx.font = '11px ui-monospace,monospace'; ctx.textAlign = 'left';
     const rows = []; let cur = [], cw = 0;
     for (const it of items) { const w = ctx.measureText(it[1]).width + 16; if (cw + w > W - 24 && cur.length) { rows.push(cur); cur = []; cw = 0; } cur.push([...it, w]); cw += w; }

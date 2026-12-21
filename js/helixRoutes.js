@@ -10,7 +10,7 @@
 //   POST /api/helix/record       owner-only: one broadcast run into helix/days/<date>.json (inputs, headline, plan, scene texts, watcher summary)
 //   GET  /api/helix/record       owner-only: ?date=YYYY-MM-DD, the day's record
 // Every cache is a single slot with one shared promise in flight, so a burst of requests costs one build. Read-only except the record. DESCRIPTION ONLY.
-import { buildG10Rates, G10_KEYS, buildFundingBoard, FUNDING_KEYS, AUCTION_KEYS, core2ySeries, CORE2Y } from './helixData.js';
+import { buildG10Rates, G10_KEYS, buildFundingBoard, FUNDING_KEYS, AUCTION_KEYS, core2ySeries, CORE2Y, buildTicHolders } from './helixData.js';
 import { buildWeek, buildWeekAhead, lastWeek, comingWeek, londonIso, REACT_KEYS, G10_2Y, releaseCandidates, releaseExplain, usualAt } from './jarvis/helixWeekCore.js';
 import { buildScenarios } from './core/releaseScenarios.js';
 import { loadBook } from './core/releaseBook.js';
@@ -51,6 +51,13 @@ export function mountHelixRoutes(app, deps) {
     const core2y = coreY2 ? core2ySeries(await Promise.resolve().then(coreY2).catch(() => null), series) : null;
     return { ...buildG10Rates(series, { nowMs: now(), core2y }), builtAt: new Date(now()).toISOString(), source: coreY2 ? 'R2 archive/series (js/macroCapture.js, FRED archive); every 2y leg: the core 2y store (KV yield2y_daily_v1)' : 'R2 archive/series (js/macroCapture.js, FRED archive)' };
   }, 3600e3, { now });
+  // GET /api/tic-holders: who holds US Treasuries, by country, latest month and the change over twelve (R2 archive/tables/tic, monthly, ~7 weeks late). The Money Globe's
+  // "Who funds America" mode reads it. Core: wrapped engine 'tic-holders' (js/core/engines.js).
+  const tic = slot(async () => {
+    if (!r2Ok()) return { ok: false, error: 'R2 not configured', holders: [] };
+    let j = null; try { j = await r2GetJSON('archive/tables/tic/major_foreign_holders.json'); } catch (e) { j = null; }
+    return { ...buildTicHolders(j?.rows ?? []), builtAt: new Date(now()).toISOString(), source: 'US Treasury TIC, major foreign holders (R2 archive/tables/tic, js/g10FreeCapture.js)' };
+    }, 6 * 3600e3, { now });
   const funding = slot(async () => {
     if (!r2Ok()) return { ok: false, error: 'R2 not configured' };
     const [series, auctions] = await Promise.all([seriesOf(FUNDING_KEYS), (async () => {
@@ -198,6 +205,7 @@ export function mountHelixRoutes(app, deps) {
     send(res, weekAhead(start, req.headers.cookie ?? '').then(b => b?.scenarios ?? { ok: false, error: b?.error ?? 'no week-ahead block' }), 120);
   });
   app.get('/api/g10-rates', (_req, res) => send(res, g10()));
+  app.get('/api/tic-holders', (_req, res) => send(res, tic(), 3600));
   app.get('/api/funding-board', (_req, res) => send(res, funding()));
   app.get('/api/vol-terrain', (_req, res) => send(res, terrain(), 120));
   app.get('/api/helix/roll-health', (_req, res) => send(res, rollHealth(), 120));

@@ -250,6 +250,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `global-yields` | 1 | Global yields board (2y from the core, 10y legs) | /api/global-yields |
 | `world-rates` | 1 | World rates and cycle | /api/world-rates |
 | `xccy-basis` | 1 | Cross-currency basis | /api/xccy-basis |
+| `tic-holders` | 1 | US Treasury holders by country (TIC, monthly; holdings by custody location, not flows): the Money Globe's "Who funds America" mode | /api/tic-holders |
 | `em-gauges` | 1 | EM carry gauges | /api/em-gauges |
 | `credit-board` | 1 | Credit board (HY, IG, CCC spreads) | /api/credit-board |
 | `liquidity-board` | 1 | Liquidity board | /api/liquidity-board |
