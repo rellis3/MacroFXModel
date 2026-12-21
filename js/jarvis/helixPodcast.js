@@ -159,7 +159,7 @@ export async function mount(app, deps) {
     checks.rules = rules.map(r => r.id);
     const chapters = []; for (const sg of out.segments) { const c = sg.chapter ?? 'script', last = chapters.at(-1); if (last && last[0] === c) last[1] += ` ${sg.speaker}: ${sg.text}`; else chapters.push([c, `${sg.speaker}: ${sg.text}`]); }
     const [claims, listener] = await Promise.all([
-      typeof deps.publishedClaims === 'function' ? deps.publishedClaims({ what: `the Helix podcast (${kind}), four hosts in conversation`, parts: chapters, rules, label: `helix-podcast-claims:${episodeId}` }).catch(e => ({ error: String(e?.message ?? e).slice(0, 200) })) : null,
+      typeof deps.publishedClaims === 'function' ? deps.publishedClaims({ what: `the Helix podcast (${kind}), four hosts in conversation`, parts: chapters, rules, facts: out.factPack?.facts ?? null, label: `helix-podcast-claims:${episodeId}` }).catch(e => ({ error: String(e?.message ?? e).slice(0, 200) })) : null,
       typeof deps.listen === 'function' ? deps.listen({ what: `the Helix podcast (${kind})`, text: sc.text, intended: sc.intended, label: `helix-listener:podcast:${episodeId}`, audience: 'learner' }) : null]);
     checks.claims = claims ? { items: claims.items ?? [], error: claims.error ?? null } : null;
     checks.listener = listener;
@@ -183,12 +183,12 @@ export async function mount(app, deps) {
         try { reply = await callModel({ task: 'helix-podcast', system: p.system, prompt: p.prompt, maxTokens: p.maxTokens, label: `helix-podcast-rewrite:${kind}` }); }
         catch (e) { rw.error = `model failed: ${String(e?.message ?? e).slice(0, 160)}`; }
         const acc = reply ? RW.acceptRewrite(out.segments, reply, pack, deps.parseModelJson) : null;
-        if (acc && !acc.ok) { rw.rejected = acc.why; if (acc.violations) rw.violations = acc.violations; }
+        if (acc && !acc.ok) { rw.rejected = acc.why; if (acc.violations) rw.violations = acc.violations; if (acc.reverted?.length) rw.edits = { applied: acc.applied ?? 0, reverted: acc.reverted }; }
         if (acc?.ok) {
           const alt = { ...out, segments: speakable(acc.segs) };
           const after = await runChecks(alt, kind, episodeId, stories, rules);
           const pick = RW.pickBetter(checks, after);
-          if (acc.repaired) rw.repaired = acc.repaired;
+          rw.edits = { applied: acc.applied, reverted: acc.reverted ?? [] };
           Object.assign(rw, { pick: pick.pick, why: pick.why, before: pick.before, after: pick.after, wordsBefore: wordCount(out.segments), wordsAfter: wordCount(alt.segments) });
           if (pick.pick === 'rewrite') {
             rw.original = out.segments;

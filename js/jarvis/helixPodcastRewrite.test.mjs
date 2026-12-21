@@ -36,33 +36,41 @@ const orig = [
   { chapter: ch1, speaker: 'SOPHIE', text: 'And the dollar fell 0.4 percent, so the two moved apart as they often do.' },
   { chapter: ch2, speaker: 'TOM', text: 'Prices move like a random walk most days, so one day says little.' },
   { chapter: ch2, speaker: 'SOPHIE', text: 'Right, a single day is mostly noise, not a message about tomorrow.' },
+  ...Array.from({ length: 12 }, (_, i) => ({ chapter: ch2, speaker: i % 2 ? 'TOM' : 'SOPHIE', text: `Line ${'abcdefghijkl'[i]} of plain talk about how markets move from one day to the next, and why that matters.` })),
   { chapter: CHAPTERS.signoff, speaker: 'TOM', text: 'That is all for today from the programme, thanks for listening.' }];
 const p = rewritePrompt(orig, pack, fx);
-assert.match(p.system, /REVISING a finished script/);
+assert.match(p.system, /EDITING a finished script/);
 assert.match(p.prompt, /WHAT TO FIX:\n1\. /);
+assert.match(p.prompt, /"n":2,/);
 assert.ok(!p.prompt.includes('thanks for listening'), 'the sign-off is the programme\'s, not sent');
 
-const reply = segs => ({ text: JSON.stringify({ segments: segs }) });
-const own = orig.slice(0, 4);
-const better = [...own.slice(0, 2), { ...own[2], text: 'Prices move like a random walk most days, meaning each step is a coin toss nobody can call, so one day says little.' }, own[3]];
-const a = acceptRewrite(orig, reply(better), pack);
+// the reply is line edits: changed lines and added lines; everything else stays as it was
+const reply = (edits = [], add = []) => ({ text: JSON.stringify({ edits, add }) });
+const a = acceptRewrite(orig, reply([{ n: 2, text: 'Prices move like a random walk most days, meaning each step is a coin toss nobody can call, so one day says little.' }],
+  [{ after: 2, speaker: 'SOPHIE', text: 'So a random walk is just chance, step by step, with no memory of yesterday.' }]), pack);
 assert.equal(a.ok, true, a.why);
+assert.equal(a.applied, 2);
+assert.equal(a.segs.length, orig.length + 1);
+assert.equal(a.segs[0].text, orig[0].text, 'untouched lines stay word for word');
+assert.match(a.segs[3].text, /no memory of yesterday/, 'the added line sits after line 2');
 assert.equal(a.segs.at(-1).chapter, CHAPTERS.signoff, 'the original sign-off is kept');
-// refused: a number not in the pack, a number dropped, the chapters changed, a cut-off reply, no lines
-assert.equal(acceptRewrite(orig, reply([{ ...own[0], text: 'Gold rose 3.7 percent today, a big day for it.' }, ...own.slice(1)]), pack).ok, false);
-assert.match(acceptRewrite(orig, reply([{ ...own[0], text: 'Gold rose today, which is a decent day for it, really.' }, ...own.slice(1)]), pack).why, /numbers dropped/);
-assert.equal(acceptRewrite(orig, reply(own.map(s => ({ ...s, chapter: ch1 }))), pack).why, 'the chapters changed');
-assert.equal(acceptRewrite(orig, { text: JSON.stringify({ segments: better }), stop_reason: 'max_tokens' }, pack).ok, false);
-assert.equal(acceptRewrite(orig, { text: 'sorry' }, pack).why, 'no lines');
-
-// a stray banned word in one sentence (21 Dec: one "short" threw a whole rewrite away): that sentence is dropped, the rest of the rewrite is kept
-const long = Array.from({ length: 14 }, (_, i) => ({ chapter: i < 7 ? ch1 : ch2, speaker: i % 2 ? 'SOPHIE' : 'TOM', text: i === 0 ? 'Gold rose 1.2 percent today, which is a decent day for it.' : i === 1 ? 'And the dollar fell 0.4 percent, so the two moved apart.' : `Line ${'abcdefghijkl'[i - 2]} of plain talk about how markets move from day to day.` }));
-const longOrig = [...long, orig.at(-1)];
-const stray = long.map((s, i) => (i === 5 ? { ...s, text: `${s.text} Traders went short in a hurry.` } : i === 9 ? { ...s, text: `${s.text} A random walk means each step is a coin toss.` } : s));
-const rep = acceptRewrite(longOrig, reply(stray), pack);
-assert.equal(rep.ok, true, rep.why);
-assert.equal(rep.repaired.sentencesDropped, 1);
-assert.ok(!rep.segs.some(s => /short/.test(s.text)) && rep.segs.some(s => /coin toss/.test(s.text)));
+// an edit that breaks a rule on its own is left out, the good edit in the same reply is kept
+const mix = acceptRewrite(orig, reply([{ n: 0, text: 'Gold rose 3.7 percent today, a big day for it.' }, { n: 3, text: 'Right, a single day is mostly noise, not a message about tomorrow, just chance.' }],
+  [{ after: 1, speaker: 'TOM', text: 'Traders went short in a hurry when that happened.' }]), pack);
+assert.equal(mix.ok, true, mix.why);
+assert.equal(mix.applied, 1);
+assert.equal(mix.reverted.length, 2);
+assert.equal(mix.segs[0].text, orig[0].text);
+assert.ok(!mix.segs.some(s => /short/.test(s.text)));
+// a changed line must keep its numbers; an unknown speaker or line is ignored
+assert.equal(acceptRewrite(orig, reply([{ n: 0, text: 'Gold rose today, which is a decent day for it, really.' }]), pack).why, 'every edit broke a rule');
+assert.equal(acceptRewrite(orig, reply([{ n: 99, text: 'Nothing here to change at all today.' }], [{ after: 0, speaker: 'NOBODY', text: 'Who is this person speaking now?' }]), pack).why, 'no edits');
+// refused: a cut-off reply, no JSON, no edits
+assert.equal(acceptRewrite(orig, { text: JSON.stringify({ edits: [] }), stop_reason: 'max_tokens' }, pack).ok, false);
+assert.equal(acceptRewrite(orig, { text: 'sorry' }, pack).why, 'no edits');
+assert.equal(acceptRewrite(orig, reply(), pack).why, 'no edits');
+// too long: the edits may not grow the script past 130%
+assert.match(acceptRewrite(orig, reply([], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({ after: n, speaker: 'TOM', text: 'Here is a rambling aside about how markets work in general, which goes on for quite a while and adds a great many words to the script without saying much.' }))), pack).why, /length/);
 
 // the comparison: lower grade wins; same grade, lower score wins; a tie or a check that did not run keeps the original
 assert.equal(problemScore(clean), 0);

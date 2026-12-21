@@ -112,7 +112,7 @@ export function storyClaimsSections(run, story, rules, evidence) {
  * The same check for any published text (2026-12-19: the Letter's AI Editor and the podcasts): `parts` = [[label, text]], checked against the day's analysts'
  * reports, the context rules (js/jarvis/helixStoryCore.js storyContext) and the Evidence Book's nulls.
  */
-export function publishedClaimsSections({ what, parts, run, rules, evidence }) {
+export function publishedClaimsSections({ what, parts, run, rules, evidence, facts = null }) {
   const nulls = (evidence ?? []).filter(e => e.verdict === 'null' || e.verdict === 'underpowered').map(e => `- [${e.id}, ${e.verdict}] ${e.claim}`).join('\n');
   const text = (parts ?? []).filter(([, t]) => t);
   return [
@@ -120,6 +120,9 @@ export function publishedClaimsSections({ what, parts, run, rules, evidence }) {
     ['Context the desk holds for these topics (a headline number on one of these topics must not go out without it)', (rules ?? []).length ? rules.map(r => `- ${r.topic}: ${r.note}`).join('\n') : '(none today)'],
     ["The analysts' reports", Object.fromEntries(Object.entries(run?.analysts ?? {}).filter(([, a]) => a.ok).map(([id, a]) => [id, { headline: a.report.headline, points: (a.report.points ?? []).map(p => p.claim) }]))],
     ['Ideas the Evidence Book tested and found null or underpowered', nulls || '(none)'],
+    // the programme's own fact pack (2026-12-21: a podcast's 22 bp for the next Fed meeting, from this morning's fed funds futures, was called unsourced because the
+    // desk run's Fed path was four days older): each fact with its live source and time counts as sourced; where it differs from an older report, the newer one stands
+    ...(Array.isArray(facts) && facts.length ? [['Facts the programme was given (each from a named live source, with its time). These count as sourced. Where one differs from an analyst report, compare the times: the newer figure stands, and a difference in time is not a contradiction', facts.slice(0, 80).map(f => `- ${String(f.say ?? '').slice(0, 400)} [${f.src ?? 'source not named'}${f.asOf ? `, ${f.asOf}` : ''}]`).join('\n')]] : []),
   ];
 }
 

@@ -2,10 +2,10 @@
 // recording. Don't constantly build a loop of rewriting, just a single rewrite if context is missing or if the listener only partly got it, with targeted fixes").
 //
 // After a podcast script is written, the checks (context rules, claims check, listener) run BEFORE the laptop gets it. When they find missing context or a
-// listener who only partly got it (or worse), the writer gets ONE call with the original script and the exact list of what went wrong. The rewrite must pass the
-// same fact gate, keep every number the original says and stay within 70-130% of its length; then the checks run on it too, and the script with fewer problems
+// listener who only partly got it (or worse), the writer gets ONE call with the original script and the exact list of what went wrong, and answers with LINE EDITS only
+// (changed lines and added lines; an edit that breaks a rule on its own is left out). The result must pass the same fact gate, keep every number the original says and stay within 70-130% of its length; then the checks run on it too, and the script with fewer problems
 // is the one recorded. A tie, a failed check, a failed or missing call: the original goes out exactly as before. Never a second rewrite. Pure: no I/O.
-import { SYSTEM_RULES, CHAPTERS, KINDS, castLine, seatOf, parseDialogue, polishCheck, repairScript, factGate, wordCount } from './helixPodcastCore.js';
+import { SYSTEM_RULES, CHAPTERS, KINDS, SPEAKERS, castLine, seatOf, polishCheck, lint, numbersIn, matchNumber, allowedFrom, wordCount } from './helixPodcastCore.js';
 import { gradeCheck } from './helixChecksReview.js';
 
 export const REWRITE_VERSION = 1;
@@ -37,38 +37,61 @@ export function rewriteFixes(checks, rules = []) {
   return out.slice(0, 20);
 }
 
-/** { system, prompt, maxTokens } for the one rewrite: the writer's own rules, the fact pack, the script, and the fixes. */
+/** { system, prompt, maxTokens } for the one rewrite. EDITS ONLY (2026-12-21: a whole-script rewrite came back 17% longer with new problems): the script goes out
+ *  with numbered lines, and the writer answers with the lines it changes and the lines it adds, nothing else, so every untouched line stays as it was. */
 export function rewritePrompt(segs, pack, fixes) {
-  const own = (segs ?? []).filter(s => s.chapter !== CHAPTERS.signoff).map(s => ({ chapter: s.chapter, speaker: seatOf(s.speaker), text: s.text }));
+  const own = (segs ?? []).filter(s => s.chapter !== CHAPTERS.signoff).map((s, i) => ({ n: i, chapter: s.chapter, speaker: seatOf(s.speaker), text: s.text }));
   const facts = (pack?.facts ?? []).filter(f => f.seg !== 'signoff').map(f => ({ chapter: CHAPTERS[f.seg] ?? f.seg, say: f.say }));
   const system = [SYSTEM_RULES,
-    'THIS TIME YOU ARE REVISING a finished script, not writing a new one. Checks found the problems listed. Fix each one where it happens, by adding or changing as few lines as needed (a plain definition, a missing line of context, a clearer sentence). Leave every other line exactly as it is, word for word, in the same order. Keep every number the script already says. The chapters, their titles and their order stay the same. The length may grow a little for the fixes, never by more than a quarter.'].join('\n');
+    'THIS TIME YOU ARE EDITING a finished script, not writing one. Checks found the problems listed. Fix each one at the line where it happens: change that line, or add a line or two after it (a plain definition with an everyday example, the missing context, a clearer sentence). Touch nothing else.',
+    'Every number in a line you change must still be in it. Use only numbers from the fact pack; if a fix needs a figure that is not there, say it in words. Never the banned words. Keep each speaker in their role; an added line may be any cast member in that chapter.',
+    'Reply with JSON only: {"edits":[{"n":<line number>,"text":"<the whole new line>"}],"add":[{"after":<line number>,"speaker":"<cast name>","text":"..."}]}. Lines you do not list stay exactly as they are.'].join('\n');
   const prompt = [`The ${KINDS[pack?.kind] ?? ''} episode${pack?.topic?.title ? ` on ${pack.topic.title}` : ''}, ${wordCount(own)} words, for learners.`, castLine(pack?.kind),
     'WHAT TO FIX:', ...fixes.map((f, i) => `${i + 1}. ${f}`),
-    'FACT PACK (every number you may say is in these sentences; if a fix needs a figure that is not here, say it in words without the number):', JSON.stringify(facts),
-    'THE SCRIPT:', JSON.stringify({ segments: own })].join('\n');
-  return { system, prompt, maxTokens: pack?.kind === 'weekly' ? 32000 : 24000 };
+    'FACT PACK (every number you may say is in these sentences):', JSON.stringify(facts),
+    'THE SCRIPT (numbered lines):', JSON.stringify(own)].join('\n');
+  return { system, prompt, maxTokens: 12000 };
 }
 
-/** The rewrite as script lines, checked against the original: { ok, segs, why }. The original sign-off is kept; the same checks as the conversation pass. */
+const parseObj = (reply, parseJson) => {
+  if (reply && typeof reply === 'object' && (Array.isArray(reply.edits) || Array.isArray(reply.add))) return reply;
+  const t = typeof reply === 'string' ? reply : reply?.text ?? '';
+  try { return parseJson ? parseJson(t) : JSON.parse(String(t).replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, '')); } catch { return null; }
+};
+/** Does one line keep the rules on its own: no banned phrase, every number in the pack, and (for a changed line) every number the old line said? */
+function lineOk(text, allowed, old = null) {
+  if (lint(text).length) return false;
+  const nums = numbersIn(text);
+  if (!nums.every(n => matchNumber(n, allowed))) return false;
+  if (old != null) { const have = new Set(nums.map(n => String(Math.abs(n.value)))); if (numbersIn(old).some(n => !have.has(String(Math.abs(n.value))))) return false; }
+  return String(text).trim().length >= 10;
+}
+
+/** The edits applied and checked: { ok, segs, why, applied, reverted }. An edit or added line that breaks a rule on its own is left out (the original line stays);
+ *  the whole script must then pass the fact gate and keep every number, within 70-130% of the length. The original sign-off is kept. */
 export function acceptRewrite(orig, reply, pack, parseJson = null) {
   if (reply?.stop_reason === 'max_tokens') return { ok: false, why: 'the reply was cut off' };
-  const next = parseDialogue(reply?.text ?? reply, parseJson);
-  if (!next.length) return { ok: false, why: 'no lines' };
-  const sign = orig.filter(s => s.chapter === CHAPTERS.signoff);
-  const segs = [...next.filter(s => s.chapter !== CHAPTERS.signoff), ...sign].map(s => ({ ...s, speaker: seatOf(s.speaker) }));
-  const titles = a => [...new Set(a.filter(s => s.chapter !== CHAPTERS.signoff).map(s => s.chapter))].join('|');
-  if (titles(segs) !== titles(orig)) return { ok: false, why: 'the chapters changed' };
-  const c = polishCheck(orig, segs, pack);
-  if (c.ok) return { ok: true, segs, why: null };
-  // a stray banned word or a number not in the pack (21 Dec: one "short" threw a whole rewrite away): the same REPAIR as the first draft drops just the failing
-  // sentences (no model call), then the same checks again
-  if (c.why === 'fact gate') {
-    const fixed = repairScript(segs, pack, factGate(segs, pack));
-    const c2 = fixed ? polishCheck(orig, fixed.segs, pack) : null;
-    if (c2?.ok) return { ok: true, segs: fixed.segs, why: null, repaired: { sentencesDropped: fixed.dropped, violations: (c.gate?.violations ?? []).slice(0, 6) } };
+  const j = parseObj(reply, parseJson);
+  if (!j || (!Array.isArray(j.edits) && !Array.isArray(j.add))) return { ok: false, why: 'no edits' };
+  const own = orig.filter(s => s.chapter !== CHAPTERS.signoff), sign = orig.filter(s => s.chapter === CHAPTERS.signoff), allowed = allowedFrom(pack);
+  const lines = own.map(s => ({ ...s, speaker: seatOf(s.speaker) })), after = new Map(), reverted = [];
+  let applied = 0;
+  for (const e of j.edits ?? []) {
+    const n = Number(e?.n), t = String(e?.text ?? '').trim();
+    if (!Number.isInteger(n) || !lines[n]) continue;
+    if (!lineOk(t, allowed, own[n].text)) { reverted.push({ n, text: t.slice(0, 160) }); continue; }
+    lines[n] = { ...lines[n], text: t }; applied++;
   }
-  return { ok: false, why: c.why, violations: (c.gate?.violations ?? []).slice(0, 6) };
+  for (const a of j.add ?? []) {
+    const n = Number(a?.after), sp = String(a?.speaker ?? '').trim().toUpperCase(), t = String(a?.text ?? '').trim();
+    if (!Number.isInteger(n) || !lines[n] || !SPEAKERS.includes(sp)) continue;
+    if (!lineOk(t, allowed)) { reverted.push({ after: n, text: t.slice(0, 160) }); continue; }
+    (after.get(n) ?? after.set(n, []).get(n)).push({ chapter: lines[n].chapter, speaker: seatOf(sp), text: t }); applied++;
+  }
+  if (!applied) return { ok: false, why: reverted.length ? 'every edit broke a rule' : 'no edits', reverted };
+  const segs = [...lines.flatMap((s, i) => [s, ...(after.get(i) ?? [])]), ...sign];
+  const c = polishCheck(orig, segs, pack);
+  return c.ok ? { ok: true, segs, why: null, applied, reverted } : { ok: false, why: c.why, violations: (c.gate?.violations ?? []).slice(0, 6), applied, reverted };
 }
 
 /** A number for how much the checks found (lower is better): context and serious claims weigh most, then the listener, then lost terms. */

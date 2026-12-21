@@ -10383,10 +10383,10 @@ async function _hsRules() {
 }
 // THE CLAIMS CHECK FOR ANY PUBLISHED TEXT (2026-12-19: the Editor and the podcasts): one call against the day's desk run, the rules and the Evidence Book's nulls.
 // parts = [[label, text]]. Returns the checker's { items, ... } or throws; callers decide what a high-severity item does.
-async function _pubClaims({ date, what, parts, rules, label }) {
+async function _pubClaims({ date, what, parts, rules, label, facts = null }) {
   const run = await _drLoad(date ?? _dpLondonDate(Date.now())).catch(() => null);
   const { publishedClaimsSections } = await import('./js/claimsCheck.js'), { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
-  return _pubClaimsCall(run, publishedClaimsSections({ what, parts, run, rules, evidence: DESK_EVIDENCE }), label);
+  return _pubClaimsCall(run, publishedClaimsSections({ what, parts, run, rules, evidence: DESK_EVIDENCE, facts }), label);
 }
 // THE LISTENER (owner idea 2026-12-19; js/jarvis/helixListenerCore.js): a capable non-trader reads ONLY the script and says what they took away (call 1); a judge
 // compares it with what was meant (call 2). SHADOW: the result is stored beside the programme and never blocks it. Never throws: a failure is returned as { error }.

@@ -285,6 +285,21 @@ export function statFacts(inst, table) {
   if (F.cost_src && /measured/i.test(F.cost_src) && fin(F.cost_pct)) out.push(['cost', `The measured cost of a trade, the spread, is about ${earNum(F.cost_pct)} percent of the price.`]);
   return out;
 }
+// THE POSITIONING SENTENCE (2026-12-21: "speculators are crowded in the Nasdaq 100, positioned for it to go higher" was flagged as a contradiction in three drafts
+// running: the desk reads the same report as crowded AGAINST a falling trend, with a net bet of only 2% of open interest). Says the side, how extreme, the size
+// of the net bet, the 13-week trend and our test's verdict, from /api/cot-state's own fields (js/cotState.js). Never the words long or short (the podcast's lint).
+export function cotSay(name, cv, reportDate) {
+  const when = `In the latest CFTC report, for the week to ${isoDayWords(reportDate)},`;
+  if (!cv?.crowd) return `${when} speculators' positioning in ${name} is not at an extreme.`;
+  const up = cv.crowd > 0, pct = Number.isFinite(+cv.pct) ? Math.round(up ? +cv.pct : 100 - +cv.pct) : null;
+  const out = [`${when} speculators are positioned for ${name} to go ${up ? 'higher' : 'lower'}${pct != null ? `, more one-sided than in ${pct} percent of past reports` : ''}.`];
+  if (Number.isFinite(+cv.share)) out.push(`The net bet itself is about ${Math.round(Math.abs(+cv.share) * 10) / 10} percent of open interest.`);
+  if (cv.trend) out.push(cv.trend === cv.crowd ? `The price trend over the last 13 weeks has gone the same way, so they are crowded with the trend.` : `But the price trend over the last 13 weeks has been ${cv.trend > 0 ? 'up' : 'down'}, so they are crowded against the trend.`);
+  if (cv.verdict === 'null') out.push('Our own test of this state found it was not a reversal signal.');
+  out.push('That says who would have to act if they were wrong, not which way price goes.');
+  return out.join(' ');
+}
+
 export function profilePack({ inst, table, core = null, cot = null, evidenceHits = [], nowMs }) {
   const p = packer(), name = MARKET_SAY[inst] ?? inst, src = `analysis/output/market-stats/web/${inst}.json (market-stats study, CONTEXT)`;
   p.push('intro', 'market', `This episode's market is ${name}.`, 'desk notes');
@@ -300,7 +315,7 @@ export function profilePack({ inst, table, core = null, cot = null, evidenceHits
     if (fin(b.policy)) p.push('priced', `policy-${c}`, `${BANK[c]}'s policy rate is ${rateNum(b.policy)} percent.`, '/api/core/cb-pricing', b.asOf ?? null);
   }
   const ck = COT_KEY[inst], cv = ck ? cot?.instruments?.[ck] : null;
-  if (cv && cot?.reportDate) p.push('priced', 'cot', cv.crowd ? `In the latest CFTC report, for the week to ${isoDayWords(cot.reportDate)}, speculators are crowded in ${name}, positioned for it to go ${cv.crowd > 0 ? 'higher' : 'lower'}. That says who would have to act if they were wrong, not which way price goes.` : `In the latest CFTC report, for the week to ${isoDayWords(cot.reportDate)}, speculators' positioning in ${name} is not at an extreme.`, '/api/cot-state', cot.reportDate);
+  if (cv && cot?.reportDate) p.push('priced', 'cot', cotSay(name, cv, cot.reportDate), '/api/cot-state', cot.reportDate);
   for (const e of (evidenceHits ?? []).slice(0, 3)) p.push('numbers', `ev-${e.id}`, `Another test on the desk: the claim that ${lower1(noDot(clip(e.claim, 280)))}. ${gradeLine(e)}.`, `js/deskEvidence.js (${e.id})`);
   return finish('profile', nowMs, p, {
     topic: { id: inst, title: name }, extraTerms: ['base rate', 'priced in'], allow: TEARDOWN_ALLOW, episodeTitle: `Market Profiles: ${name}`,

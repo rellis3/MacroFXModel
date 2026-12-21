@@ -122,3 +122,17 @@ test('a show script: the model reply is gated like every podcast, and a model fa
   const bad = await scriptFor(pack, { callModel: async () => { throw new Error('down'); }, polish: false });
   assert.equal(bad.model.used, false);
 });
+
+test('the positioning sentence says the side, how extreme, the size, the trend and the test, never the words long or short (2026-12-21)', async () => {
+  const { cotSay } = await import('./helixPodcastShows.js'), { lint } = await import('./helixPodcastCore.js');
+  const nq = cotSay('the Nasdaq 100', { crowd: 1, trend: -1, pct: 95, share: 2, verdict: 'null' }, '2026-12-16');
+  assert.match(nq, /positioned for the Nasdaq 100 to go higher, more one-sided than in 95 percent of past reports/);
+  assert.match(nq, /about 2 percent of open interest/);
+  assert.match(nq, /13 weeks has been down, so they are crowded against the trend/);
+  assert.match(nq, /not a reversal signal/);
+  assert.deepEqual(lint(nq), []);
+  const g = cotSay('gold', { crowd: -1, trend: -1, pct: 4, share: -12.34, verdict: 'descriptive' }, '2026-12-16');
+  assert.match(g, /to go lower, more one-sided than in 96 percent.*12\.3 percent.*crowded with the trend/);
+  assert.ok(!/reversal/.test(g));
+  assert.match(cotSay('gold', { crowd: 0 }, '2026-12-16'), /not at an extreme/);
+});
