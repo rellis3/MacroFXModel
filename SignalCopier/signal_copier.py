@@ -89,6 +89,12 @@ DEFAULT_CFG = {
         "afternoon": {"on": True, "from": "16:20", "to": "16:50", "drift_r": None},
         "other":     {"on": True, "drift_r": None},
     },
+    # His broker's index prices differ from ours (2026-12-21: SP500 -11.8, NAS100 -37.4, DJI30 -57 at 07:00; FX and
+    # gold ~0). For these symbols: a MARKET order keeps his entry->SL and entry->TP distances, laid from our price;
+    # a LIMIT order (and the entry-drift check) shifts his levels by the gap = our price - his "now at" price,
+    # measured on his market posts in the window (quiet market, so it is the broker gap, not movement).
+    "price_offset": {"on": True, "symbols": ["SP500", "NAS100", "DJI30", "US30"],
+                     "window": ["06:55", "07:20"], "max_age_days": 4},
     "max_spread_r": 0.20,           # skip if the spread is more than this fraction of the stop distance (live: real MT5 spread)
     "limit_through": "market",      # limit already traded through (better price): "market" = take it now, "skip"
     "use_set_and_forget_tp": False, # his "Set and forget option: TP …" -- off = hold for his close, as he recommends
@@ -246,6 +252,7 @@ class Copier:
         self.catchup_seen: list = list(st.get("catchup_seen") or [])    # catch-up request ids already handled
         self.catchup_pending: list = []           # [{req, hours}] from the bot page's "Catch up" button
         self.catchup_last: dict | None = st.get("catchup_last")
+        self.offsets: dict[str, dict] = st.get("offsets") or {}   # symbol -> {value, at, n, samples}: his broker gap
         self.guard = RiskGuard(log=log)
         self.guard.sync_cfg(cfg)
         self.guard_state: dict = {}
@@ -609,6 +616,52 @@ class Copier:
         self.decide(o, status, why)
         self.alert(f"⏭ SKIPPED {describe(o)} — {why}{self.mode_tag()}")
 
+    # ── his broker's prices vs ours (price_offset) ──────────────────────
+    def record_gap(self, o, px):
+        """One reading of the broker gap: our price minus his "now at" price, taken only from a market
+        post seen live (<= 60s) inside the quiet window (default 06:55-07:20 UK). The day's gap is the
+        median of that morning's readings; a new day starts afresh."""
+        po = self.cfg.get("price_offset") or {}
+        posted = _ts(o["posted_at"])
+        if _now() - posted > 60:
+            return
+        uk = datetime.fromtimestamp(posted, timezone.utc).astimezone(ZoneInfo("Europe/London"))
+        m = uk.hour * 60 + uk.minute
+        win = po.get("window") or ["06:55", "07:20"]
+        if not (_hm(win[0], 0) <= m <= _hm(win[1], -1)):
+            return
+        sym, day = o["symbol"].upper(), uk.strftime("%Y-%m-%d")
+        rec = self.offsets.get(sym) or {}
+        samples = (rec.get("samples") or []) if rec.get("day") == day else []
+        samples.append(round(px - o["entry"], 6))
+        s = sorted(samples)
+        med = s[len(s) // 2] if len(s) % 2 else (s[len(s) // 2 - 1] + s[len(s) // 2]) / 2
+        self.offsets[sym] = {"value": round(med, 6), "day": day, "at": int(posted), "n": len(samples),
+                             "samples": samples[-20:]}
+        self.dirty["state"] = True
+        log.info(f"broker gap {sym}: {px:g} ours vs {o['entry']:g} his -> {samples[-1]:+g} (day median {med:+g}, "
+                 f"{len(samples)} reading(s))")
+
+    def gap_for(self, symbol):
+        """(gap or None, plain-English source). Too old (max_age_days) = None: his levels go as posted."""
+        rec = self.offsets.get(symbol.upper())
+        if not rec or rec.get("value") is None:
+            return None, "no broker gap measured yet"
+        age = (_now() - rec["at"]) / 86400
+        when = datetime.fromtimestamp(rec["at"], timezone.utc).astimezone(ZoneInfo("Europe/London")).strftime("%a %H:%M")
+        if age > float((self.cfg.get("price_offset") or {}).get("max_age_days", 4)):
+            return None, f"last gap {rec['value']:+g} from {when} UK is {age:.0f} days old, not used"
+        return rec["value"], f"gap measured {when} UK on {rec.get('n', 1)} post(s)"
+
+    def _rnd(self, pair, x):
+        digits = 5
+        if self.data is not None:
+            try:
+                digits = int(getattr(self.data.mt5.symbol_info(self.bsym(pair)), "digits", 5))
+            except Exception:
+                pass
+        return round(x, digits)
+
     def _place(self, o, manual=False):
         """Enter one of his signals. `manual` (the bot page's "Send to MT5") skips
         the timing and preference checks -- signal age, entry drift, style switch,
@@ -658,37 +711,61 @@ class Copier:
                                  f"terminal's Market Watch, or wrong name in the symbol map")
         if isinstance(self.broker, PaperBroker):
             self.broker.set_price(pair, px)
+        as_market = o["order"] == "market"
+        his_tp = o.get("tp")
+        if his_tp is None and cfg.get("use_set_and_forget_tp") and o.get("tp_option") is not None:
+            his_tp = o["tp_option"]              # his 1:1 "set and forget" TP instead of holding for his close
+        # His levels on OUR broker's prices (price_offset). Market: his distances from our price. Limit: his
+        # levels + the measured gap. Not an adjusted symbol, or no gap measured yet: his numbers as posted.
+        po = cfg.get("price_offset") or {}
+        adj = bool(po.get("on")) and o["symbol"].upper() in {str(s).upper() for s in po.get("symbols") or []}
+        gap, gap_note = self.gap_for(o["symbol"]) if adj else (None, None)
+        sl, tp, lvl_entry, lvl_note = o["sl"], his_tp, o.get("entry"), None
+        if adj and as_market and o.get("entry") is not None:
+            sl = self._rnd(pair, px + (o["sl"] - o["entry"]))
+            tp = None if his_tp is None else self._rnd(pair, px + (his_tp - o["entry"]))
+            lvl_note = f"his stop distance {abs(o['entry'] - o['sl']):g} kept from our price"
+        elif adj and gap is not None:
+            sl = self._rnd(pair, o["sl"] + gap)
+            tp = None if his_tp is None else self._rnd(pair, his_tp + gap)
+            lvl_entry = None if o.get("entry") is None else self._rnd(pair, o["entry"] + gap)
+            lvl_note = f"his levels shifted {gap:+g} ({gap_note})"
+        elif adj:
+            lvl_note = f"his levels as posted ({gap_note})"
         # "XAUUSD buy" with no price: his entry is the market price when we see it
         entry = o["entry"] if o.get("entry") is not None else px
         risk_dist = abs(entry - o["sl"])
         if not risk_dist:
             return self._skip(o, "stop equals entry")
-        if (px - o["sl"]) * d <= 0:
-            return self._skip(o, f"price {px:g} is already beyond the stop {o['sl']:g}")
+        if (px - sl) * d <= 0:
+            return self._skip(o, f"price {px:g} is already beyond the stop {sl:g}")
         spread = spread_for(canonical(pair), self.data or self.broker)
         if spread > cfg.get("max_spread_r", 0.2) * risk_dist:
             return self._skip(o, f"spread {spread:g} > {cfg.get('max_spread_r')}R of the {risk_dist:g} stop")
 
-        as_market = o["order"] == "market"
+        if adj and as_market and o.get("entry") is not None and not manual:
+            self.record_gap(o, px)               # after gap_for above: this post never judges its own drift
         if as_market and not manual:
-            drift = (px - entry) * d / risk_dist
+            # drift = how far price moved since his post, on our prices: his entry + the broker gap
+            ref = entry + (gap or 0) if o.get("entry") is not None else entry
+            drift = (px - ref) * d / risk_dist
             max_drift = slot.get("drift_r")
             if max_drift is None or max_drift == "":
                 max_drift, where = cfg.get("max_entry_drift_r", 0.25), ""
             else:
                 max_drift, where = float(max_drift), f" ({SLOT_NAMES[slot_key]} limit)"
             if drift > max_drift:
-                return self._skip(o, f"price {px:g} is {drift:.2f}R worse than his entry {entry:g} "
+                theirs = f"his entry {entry:g}" + (f" = {ref:g} on our prices (gap {gap:+g})" if gap else "")
+                return self._skip(o, f"price {px:g} is {drift:.2f}R worse than {theirs} "
                                      f"(max {max_drift:g}R{where})")
-        lots, why = self._size(pair, abs(px - o["sl"]) if as_market else risk_dist)
+        lots, why = self._size(pair, abs(px - sl) if as_market else abs((lvl_entry or entry) - sl))
         if not lots:
             return self._skip(o, why)
         if why:
             self.decide(o, "note", why)
-
-        tp = o.get("tp")
-        if tp is None and cfg.get("use_set_and_forget_tp") and o.get("tp_option") is not None:
-            tp = o["tp_option"]                  # his 1:1 "set and forget" TP instead of holding for his close
+        if lvl_note:
+            self.decide(o, "note", f"{lvl_note}: entry {(px if as_market else lvl_entry):g} SL {sl:g}"
+                                   + (f" TP {tp:g}" if tp is not None else ""))
         tag = o["id"].replace(":", "-")
         comment = f"SC[{tag}]"
         direction = "LONG" if d > 0 else "SHORT"
@@ -696,7 +773,7 @@ class Copier:
         ticket, kind = None, "market"
         if not as_market:
             kind = "pending"
-            ticket = self.broker.place_pending(pair, direction, o["order"], o["entry"], o["sl"], tp,
+            ticket = self.broker.place_pending(pair, direction, o["order"], lvl_entry, sl, tp,
                                                lots, False, comment=comment, dedupe_tag=tag)
             if ticket is None and (self.broker.last_reject_reason or "").startswith("price_through"):
                 if cfg.get("limit_through") == "market" and o["order"] == "limit":
@@ -706,7 +783,7 @@ class Copier:
                 else:
                     return self._skip(o, f"limit already traded through ({self.broker.last_reject_reason})")
         if kind == "market":
-            ticket = self.broker.enter(pair, direction, o["sl"], tp or 0, lots, max_spread_pips, False,
+            ticket = self.broker.enter(pair, direction, sl, tp or 0, lots, max_spread_pips, False,
                                        comment=comment, dedupe_tag=tag)
         if ticket is None:
             reason = self.broker.last_reject_reason or "rejected"
@@ -731,7 +808,10 @@ class Copier:
                     lots=lots, ticket=ticket)
         icon = "🖐" if manual else ("🟢" if d > 0 else "🔴")
         mid = self.alert(f"{icon} {'MANUAL ' if manual else ''}{'ENTERED' if kind == 'market' else 'ORDER PLACED'} "
-                         f"{describe(o)} — {lots} lots @ {px:g}{self.mode_tag()}")
+                         f"{describe(o)} — {lots} lots @ {px:g}"
+                         + (f"\n↔ ours: SL {sl:g}" + (f" TP {tp:g}" if tp is not None else "")
+                            + ("" if as_market else f" entry {lvl_entry:g}") + f" ({lvl_note})" if lvl_note else "")
+                         + self.mode_tag())
         if mid:
             self.tg_entry_msgid[str(ticket)] = mid
 
@@ -797,7 +877,7 @@ class Copier:
                 kv.put_json(f"{K}_state", {"book": self.book.to_dict(), "execs": self.execs, "retries": self.retries,
                                            "manual_seen": self.manual_seen[-200:],
                                            "catchup_seen": self.catchup_seen[-50:], "catchup_last": self.catchup_last,
-                                           "tg_entry_msgid": self.tg_entry_msgid,
+                                           "tg_entry_msgid": self.tg_entry_msgid, "offsets": self.offsets,
                                            "tg_closed_alerted": sorted(self.tg_closed_alerted, key=str)[-2000:]})
                 self.dirty["state"] = False
             if self.dirty["signals"] or force:
@@ -905,6 +985,7 @@ class Copier:
             "manual_results": self.manual_results,
             "catchup": self.catchup_last, "catchup_running": bool(self.catchup_pending),
             "use_set_and_forget_tp": bool(self.cfg.get("use_set_and_forget_tp")),
+            "price_offsets": {k: {kk: v.get(kk) for kk in ("value", "day", "at", "n")} for k, v in self.offsets.items()},
             "pushed_at": int(_now()),
         }
 

@@ -667,6 +667,63 @@ def test_watchdog_reconnects_and_reads_back_what_was_missed():
     assert asyncio.run(sc.ensure_connected(cp, client, 0, ok)) is True and client.connects == 2
 
 
+def _window_now():
+    m = datetime.now(sc.ZoneInfo("Europe/London"))
+    m = m.hour * 60 + m.minute
+    hm = lambda x: f"{x // 60:02d}:{x % 60:02d}"
+    return {"price_offset": {"on": True, "symbols": ["SP500", "NAS100", "DJI30", "US30"],
+                             "window": [hm(max(0, m - 5)), hm(min(1439, m + 5))], "max_age_days": 4}}
+
+
+def _pos(cp, pair):
+    (p,) = [p for p in cp.broker._pos.values() if p["pair"] == pair]
+    return p
+
+
+def test_index_market_order_keeps_his_stop_distance_from_our_price():
+    """21 Dec 2026: he bought SP500 at 7337.9 SL 7294.7 (43.2); we filled 7326.1 but kept his 7294.7 (31.4)."""
+    now = datetime.now(timezone.utc)
+    cp, _ = make(_window_now())
+    cp.prices["SP500"] = 7326.1
+    cp.on_message(801, "BUY SP500 now at 7,337.9\nStop loss (SL) 7,294.7", now)
+    p = _pos(cp, "SP500")
+    assert abs(p["sl"] - 7282.9) < 1e-6, p
+    assert abs(cp.offsets["SP500"]["value"] + 11.8) < 1e-6 and cp.offsets["SP500"]["n"] == 1
+    assert any("his stop distance 43.2 kept" in (e.get("reason") or "") for e in cp.decisions)
+    # FX is untouched: his levels as posted
+    cp.on_message(802, "SELL USDJPY now at 157.70\nStop loss (SL) 157.96", now)
+    assert abs(_pos(cp, "USDJPY")["sl"] - 157.96) < 1e-9
+    # switched off: his stop as posted, as before
+    cp, _ = make({**_window_now(), "price_offset": {"on": False}})
+    cp.prices["SP500"] = 7326.1
+    cp.on_message(801, "BUY SP500 now at 7,337.9\nStop loss (SL) 7,294.7", now)
+    assert abs(_pos(cp, "SP500")["sl"] - 7294.7) < 1e-9 and not cp.offsets
+
+
+def test_index_limit_is_shifted_by_the_morning_gap():
+    now = datetime.now(timezone.utc)
+    later = (now + timedelta(hours=3)).astimezone(sc.ZoneInfo("Europe/London")).strftime("%H:%M")
+    cp, _ = make(_window_now())
+    cp.prices["NAS100"] = 28005.6
+    cp.on_message(811, "BUY NAS100 now at 28,043\nStop loss (SL) 27,782\n\n"
+                       f"Limit BUY NAS100 at 27,900\nSL 27,700, TP 28,300\nCancel at {later} UK if not filled", now)
+    (o,) = cp.broker._orders.values()
+    assert abs(o["price"] - (27900 - 37.4)) < 1e-6 and abs(o["sl"] - (27700 - 37.4)) < 1e-6, o
+    assert abs(o["tp"] - (28300 - 37.4)) < 1e-6
+
+
+def test_drift_is_judged_on_our_prices_and_an_old_gap_is_not_used():
+    now = datetime.now(timezone.utc)
+    cp, _ = make(_window_now())
+    cp.offsets["SP500"] = {"value": -12.0, "day": "x", "at": int(now.timestamp()) - 3600, "n": 1, "samples": [-12.0]}
+    cp.prices["SP500"] = 7019.4                      # his 7031.8 sell, our price sits 12.4 below: 0.4 of real move
+    cp.on_message(821, "SELL SP500 now at 7,031.8\nStop loss (SL) 7,052.5", now)
+    assert statuses(cp)["821:0"] == "open", cp.decisions[-3:]
+    cp, _ = make(_window_now())
+    cp.offsets["SP500"] = {"value": -12.0, "day": "x", "at": int(now.timestamp()) - 6 * 86400, "n": 1}
+    assert cp.gap_for("SP500")[0] is None and "days old" in cp.gap_for("SP500")[1]
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for f in fns:

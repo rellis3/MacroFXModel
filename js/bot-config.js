@@ -4993,6 +4993,8 @@ const SC_DEFAULTS = {
     afternoon: { on: true, from: '16:20', to: '16:50', drift_r: null },
     other: { on: true, drift_r: null },
   },
+  // his broker's index prices -> ours; mirrors DEFAULT_CFG.price_offset in signal_copier.py
+  price_offset: { on: true, symbols: ['SP500', 'NAS100', 'DJI30', 'US30'], window: ['06:55', '07:20'], max_age_days: 4 },
   use_set_and_forget_tp: false, catchup_on_start: true, allow_min_lot: false,
   tg_chat: -1001606516039, tg_topic: null, tg_senders: '',
   risk_guard_enabled: true, ddlimit: 3.0, monthlydd: 6.0, lockout: 3, cooldown: 0, retry_rejects: 3,
@@ -5020,6 +5022,9 @@ function renderScForm() {
     if ('from' in d) { setVal(`sc_ts_${k}_from`, s.from || d.from); setVal(`sc_ts_${k}_to`, s.to || d.to); }
     setVal(`sc_ts_${k}_drift`, s.drift_r ?? '');
   }
+  const po = { ...SC_DEFAULTS.price_offset, ...(c.price_offset || {}) };
+  chk('sc_po_on', po.on);
+  setVal('sc_po_symbols', (po.symbols || []).join(', '));
   setVal('sc_skip_symbols', (c.skip_symbols || []).join(', '));
   setVal('sc_symbol_map', Object.entries(c.symbol_map || {}).map(([k, v]) => `${k}=${v}`).join('\n'));
 }
@@ -5061,6 +5066,10 @@ function readScForm() {
     max_spread_r: num('sc_max_spread_r', SC_DEFAULTS.max_spread_r),
     limit_through: get('sc_limit_through')?.value || 'market',
     time_slots: slots,
+    price_offset: get('sc_po_on') ? {
+      ...SC_DEFAULTS.price_offset, ...(_scCfg.price_offset || {}), on: !!get('sc_po_on').checked,
+      symbols: (get('sc_po_symbols')?.value || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean),
+    } : (_scCfg.price_offset ?? SC_DEFAULTS.price_offset),
     tg_chat: parseInt(get('sc_tg_chat')?.value, 10) || SC_DEFAULTS.tg_chat,
     tg_topic: topic ? parseInt(topic, 10) : null,
     tg_senders: (get('sc_tg_senders')?.value || '').trim(),
