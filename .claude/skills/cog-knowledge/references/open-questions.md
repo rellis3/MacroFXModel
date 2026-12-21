@@ -47,3 +47,5 @@ exact rules (entry, direction, stop, exit, hours); whether they match anything w
 A/B, `regime-picks-rule-*`, all null); how his bid/ask cost engine prices fills; and how many forecast days the
 terminal exposes ("full history loaded" vs "a slight cap on the forecast days"). When the lectures appear, intake
 them first and card his rules as stated. Note: `education/intake/cog/2026-12-20-platform-forecast-terminal-walkthrough.md`.
+**Update 2026-12-20:** the owner supplied one rule set from the terminal (EUR/USD New York Open, 15:00 UK OC50 fade). Tested on our
+lines as `clock-line-trade-cog`: NULL after costs (see `verdicts.md`). Still open: the other terminal rules, and his own lines and cost engine.

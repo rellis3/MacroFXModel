@@ -1,0 +1,56 @@
+{
+  "id": "clock-line-trade",
+  "at": "2026-12-20T23:24:22.525Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [],
+  "inputs": {
+    "prereg": "forge/CLOCK_LINE_TRADE_PREREG.md",
+    "preregRegistered": "2026-12-20",
+    "preregFirstCommit": {
+      "sha": "0fb8c009",
+      "date": "2026-12-20T23:07:44+00:00",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/clock-line-trade/results.json",
+    "resultsMd": "analysis/output/clock-line-trade/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-20T23:24:22.443Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null",
+    "verdictSource": "results.json verdict",
+    "seed": 20261220,
+    "B": 2000,
+    "blocks": 662,
+    "bar": 0.1,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.078,
+    "registeredMdeProse": null,
+    "controls": [
+      "placeboWin",
+      "placebo",
+      "plantedNet",
+      "mirror",
+      "mirrorNet",
+      "G3_above_placebo95",
+      "G6_planted_seen",
+      "selectionPlacebo"
+    ],
+    "splits": [],
+    "latestScoredDate": {
+      "key": "window.to",
+      "date": "2026-08-21"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}
