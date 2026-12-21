@@ -357,7 +357,7 @@ export const GUIDE_TEXT = {
   wx: 'Market weather: one glass panel per asset class and per currency, each with a little weather scene driven by its move today. Calm skies are a quiet day; storms are big moves.',
   reactor: 'The chain reactor: the macro chain as a glowing ring, cut into themes like energy, rates and currencies. Each link is a relationship we expect to hold, say higher yields and a stronger dollar; it glows when it is holding today and breaks when it is not.',
   chainfly: 'The chain fly-through: the same macro links as a tunnel, cause to effect, flown through one by one.',
-  moneyglobe: 'The money globe: a hologram Earth with the flows between economies drawn on it, money, trade and rates, so you can see where the pressure is building.',
+  moneyglobe: 'The money globe: a hologram Earth with policy rates, cross-border bank credit and the rate gaps between economies drawn on it, so you can see where the pressure is building.',
   surprise: 'Data surprises: an eight by eight block of towers, the eight currencies against the families of economic data. A tall tower is data beating forecasts; a sunken one is data missing.',
   cycle: "The world cycle: the business-cycle clock, expansion, slowdown, contraction and recovery, from the OECD's leading indicators, with each economy's last two years climbing as a trail.",
   cbpaths: 'Rate paths: each central bank as a lane running away from you, today at your feet and about a year out at the far end. The lane rises where the market prices hikes and falls where it prices cuts.',
@@ -395,7 +395,7 @@ export const GUIDE_CLOSE = 'That is every picture in the briefings. Everything h
 export const LOOK_TEXT = {
   candles: "On the board, each candle's height is its move against that market's usual day.",
   wx: "Each panel's weather is its move today: calm skies are quiet, storms are big moves.",
-  moneyglobe: 'On the globe, the lines are flows of money, trade and rates between economies.',
+  moneyglobe: 'On the globe, the pillars are policy rates and the lines are bank credit and rate gaps between economies.',
   surprise: 'Tall towers are data beating forecasts; sunken ones are data missing.',
   cycle: "On the clock, each economy's trail shows where it sits in the business cycle.",
   cbpaths: 'Each lane is a central bank: it rises where markets price hikes and falls where they price cuts.',

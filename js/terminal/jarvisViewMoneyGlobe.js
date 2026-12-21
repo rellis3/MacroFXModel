@@ -24,10 +24,13 @@ import { registerJarvisModule } from './jarvisModules.js';
 import { registerShowScene } from './showCore.js';
 import { glView, orbitPos } from './jarvisGL.js';
 import { holoGlobeParts } from './jarvisGlobeHolo.js';
+import { landDots, subsolar, sunFacing, dotLight, openCentres, strengthSpots, liveLine, flowRate, arrival, heroFor, unit } from './moneyGlobeLive.js';
 import { EURO_PLACES, REGIONS, REGION_LABEL, REGION_SHORT, RATE_CAP, GAP_CAP, RING_MAX, POOL_Y, POOL_R, ratesModel, creditModel, gapsModel, rateLabels, placeLabels, cardFor, moneyScript, moneyFigure,
   showStops, stopAt, llVec, poolArc, bez, gapArc, facing, angDiff, pct, pp, sbn, bn, sg } from './moneyGlobeCore.js';
 
 const KEY_ALL = 'pillars = policy rates · arcs = BIS cross-border bank credit (totals) or rate gaps (incentive) · description only, not a forecast';
+const KEY_LIVE = 'bright land = daylight now · ring = a centre that is open · glow at a currency\'s home = its price move today (green up, red down)';
+const LIVE_TTL = 5 * 60 * 1000;
 const KEY_CREDIT = 'lenders and borrowers are totals; the BIS does not publish who lends to whom here';
 const KEY_GAPS = 'where the rate gap pays to move money: an incentive, not a measured flow';
 const LAYERS = [['rates', 'RATES'], ['credit', 'BANK CREDIT'], ['gaps', 'RATE GAPS']];
@@ -37,7 +40,14 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const S = {
   raw: { rates: null, credit: null }, rates: null, credit: null, gaps: null, at: 0, busy: null, ver: 0, layer: 'rates', region: 'world', selKey: null, base: 0.26, el: 0.38, cam: null, goYaw: null, goEl: null, goZoom: 1,
   spin: null, showP: -1, showAt: 0, stops: [], bg: 'black', hudTop: 70, hudAt: -9, colKey: '', builtVer: -1, off: 0, land: null,
+  live: { spots: [], centres: [], at: 0, busy: false, ver: 0, sunAt: 0 }, dots: null,
 };
+/** THE LIVE LAYER's one feed: today's currency strength from the core (kept five minutes). A failed read leaves the glows off and the line says so. */
+function loadLive(api) {
+  const lv = S.live; if (lv.busy || Date.now() - lv.at < LIVE_TTL) return;
+  lv.busy = true;
+  Promise.resolve().then(() => api.jf('/api/core/ccy-strength')).then(j => strengthSpots(j), () => []).then(sp => { lv.spots = sp; lv.at = Date.now(); lv.ver++; lv.busy = false; });
+}
 const showing = () => S.showP >= 0 && Date.now() - S.showAt < 1500;
 
 /** Read both feeds (kept ten minutes). A failed read is kept as a model with ok:false and a reason in words. */
@@ -91,11 +101,20 @@ registerJarvisModule({
       loadMoney(api).catch(() => null);
     },
     onLeave(api) { S.showP = -1; if (S.spin != null) api.st.spin = S.spin; S.spin = null; },
-    setup,
+    setup: setupMoneyGlobe,
   })],
 });
 
-async function setup(L, H, api) {
+/** What the HUD's onEnter does for the globe, for any other screen that hosts it (the desk terminal's own 3D panel, js/terminal/globe3dView.js). */
+export function moneyGlobeEnter(api) {
+  S.cam = null; S.goZoom = REGIONS[S.region]?.[2] ?? 1;
+  try { S.bg = api.win.getComputedStyle(api.doc.documentElement).getPropertyValue('--bg1').trim() || 'black'; } catch (e) { S.bg = 'black'; }
+  loadMoney(api).catch(() => null);
+}
+/** The globe's scene, built for one screen. Exported so the desk terminal can host the SAME globe (one drawing, two places); what belongs to a screen (its built colours,
+ *  its camera offset, its own minute clock for the sun) lives in `I`, so two screens never undo each other's work. The data and the choices (mode, region, selection) are shared. */
+export async function setupMoneyGlobe(L, H, api) {
+  const I = { colKey: '', builtVer: -1, off: 0, hudTop: 70, hudAt: -9, sunAt: 0 };
   const { THREE } = L, kit = H.kit, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.05, 200);
   if (!S.land) { try { S.land = (await import('./jarvisLand.js')).LAND; } catch (e) { S.land = []; } }
   scene.add(kit.dust(1400, 36));
@@ -112,6 +131,39 @@ async function setup(L, H, api) {
     const parts = holoGlobeParts(L, H, C, S.land, { bg: S.bg });          // the shared Earth (jarvisGlobeHolo.js): the WORLD MAP globe is built from the same parts
     globe.add(parts.sphere); globe.add(parts.orbit); globe.add(parts.floor);
     const orbit = parts.orbit, glint = parts.glint; orbit.rotation.x = 0.42; orbit.rotation.z = -0.18; globe.userData = { orbit, glint };
+    // THE LIVE LAYER (moneyGlobeLive.js): the land as dots lit by the sun's real position, the day/night line, a ring on each trading centre that is open,
+    // and (buildLive) a glow at each currency's home for its price move today. The globe does not turn (the camera orbits), so a dot's place is fixed.
+    S.dots ??= landDots(S.land, 2);
+    const nd = S.dots.length / 2, dots = kit.points(Math.max(1, nd), 'white', 3.4, { colors: true }), dp = dots.geometry.attributes.position.array;
+    for (let i = 0; i < nd; i++) { const v = llVec(S.dots[2 * i], S.dots[2 * i + 1], 1.004); dp[3 * i] = v[0]; dp[3 * i + 1] = v[1]; dp[3 * i + 2] = v[2]; }
+    dots.geometry.attributes.position.needsUpdate = true; globe.add(dots);
+    const term = kit.line(circle(1.006, 160), C.gold, 1, 0.22); globe.add(term);
+    const rings = openCentres(Date.now()).map(c => { const grp = new THREE.Group(), r = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.037, 40), basic(C.tx, 0.9)); r.rotation.x = -Math.PI / 2; grp.add(r); place(grp, c.lat, c.lon, 1.012); globe.add(grp); return { id: c.id, grp, mat: r.material }; });
+    globe.userData.live = { dots, term, rings, col: H.color(C.blue), spots: null, spotVer: -1, C };
+    I.sunAt = 0;
+  }
+  /** The glows for today's currency strength, rebuilt when the feed changes. */
+  function buildSpots() {
+    const lv = globe?.userData?.live; if (!lv || lv.spotVer === S.live.ver) return;
+    lv.spotVer = S.live.ver;
+    if (lv.spots) { globe.remove(lv.spots); dispose(lv.spots); }
+    lv.spots = new THREE.Group(); lv.spotRecs = [];
+    for (const s of S.live.spots) {
+      const col = s.tone === 'up' ? lv.C.up : s.tone === 'dn' ? lv.C.dn : lv.C.tx2, op = s.tone === 'flat' ? 0.25 : 0.55 + 0.35 * s.size, fl = kit.flare(col, 0.1 + 0.3 * s.size, op), v = llVec(s.lat, s.lon, 1.02);
+      fl.position.set(v[0], v[1], v[2]); lv.spots.add(fl); lv.spotRecs.push({ fl, op, seed: s.ccy.charCodeAt(0) * 0.37, flat: s.tone === 'flat' });
+    }
+    globe.add(lv.spots);
+  }
+  /** Once a minute: shade the land by the sun, turn the day/night line, and light the open centres. */
+  function sunUpdate(now) {
+    const lv = globe?.userData?.live; if (!lv || now - I.sunAt < 60_000) return;
+    I.sunAt = now;
+    const sun = subsolar(now), col = lv.dots.geometry.attributes.color.array, c = lv.col, nd = S.dots.length / 2;
+    for (let i = 0; i < nd; i++) { const b = dotLight(sunFacing(S.dots[2 * i], S.dots[2 * i + 1], sun)); col[3 * i] = c.r * b; col[3 * i + 1] = c.g * b; col[3 * i + 2] = c.b * b; }
+    lv.dots.geometry.attributes.color.needsUpdate = true;
+    const sv = unit(sun.lat, sun.lon); tv.set(sv[0], sv[1], sv[2]).normalize(); lv.term.quaternion.setFromUnitVectors(UP, tv);      // the circle whose axis points at the sun IS the day/night line
+    S.live.centres = openCentres(now);
+    for (const r of lv.rings) r.open = !!S.live.centres.find(x => x.id === r.id)?.open;
   }
   const place = (grp, lat, lon, r = 1.0) => { const v = llVec(lat, lon, r); grp.position.set(v[0], v[1], v[2]); tv.set(v[0], v[1], v[2]).normalize(); grp.quaternion.setFromUnitVectors(UP, tv); };
   const toneCol = (C, t) => (t === 'up' ? C.up : t === 'dn' ? C.dn : C.tx2);
@@ -211,19 +263,24 @@ async function setup(L, H, api) {
     camera.position.set(p[0], p[1], p[2]); camera.lookAt(0, S.cam.ty, 0);
     const fov = cpct ? 50 : 38; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
     const off = Math.round(g.W / 2 - (g.cx ?? g.W / 2));
-    if (off !== S.off) { S.off = off; if (off) camera.setViewOffset(g.W, g.H, off, 0, g.W, g.H); else camera.clearViewOffset(); }
+    if (off !== I.off) { I.off = off; if (off) camera.setViewOffset(g.W, g.H, off, 0, g.W, g.H); else camera.clearViewOffset(); }
   }
 
   function update(t, dt, api, g) {
     const st = api.st, C = g.C, ck = [C.blue, C.up, C.dn, C.gold, C.tx, C.tx2, C.cy, S.bg].join('|');
     if (!S.rates && !S.busy) loadMoney(api).catch(() => null);
-    if (ck !== S.colKey || !globe) { S.colKey = ck; buildGlobe(C); S.builtVer = -1; }
-    if (S.builtVer !== S.ver) { S.builtVer = S.ver; buildLayers(C); }
+    if (ck !== I.colKey || !globe) { I.colKey = ck; buildGlobe(C); I.builtVer = -1; }
+    if (I.builtVer !== S.ver) { I.builtVer = S.ver; buildLayers(C); }
     commands(api);
     // SHOW: the narration visits each notable country in turn
     if (showing() && S.stops.length) { const s = S.stops[stopAt(S.stops.length, S.showP)]; if (s) { if (S.layer !== s.layer) S.layer = s.layer; S.selKey = `${s.kind === 'bank' ? 'b' : 'r'}:${s.code}`; turnTo(s.lat, s.lon, 1.25); } }
     camUpdate(st, dt, g);
     if (globe) { const u = globe.userData; if (!H.calm) { u.orbit.rotation.y = t * 0.05; const a = t * 0.35; u.glint.position.set(Math.cos(a) * 1.42, 0, Math.sin(a) * 1.42); } }
+    loadLive(api); buildSpots(); sunUpdate(Date.now());
+    { const lv = globe?.userData?.live; if (lv) {
+      for (const r of lv.rings) { r.grp.visible = !!r.open; if (r.open) { const k = H.calm ? 1 : 1 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.2)); r.grp.scale.setScalar(k); r.mat.opacity = H.calm ? 0.9 : 0.95 - 0.5 * (k - 1) / 0.35; } }
+      for (const s of lv.spotRecs ?? []) s.fl.material.opacity = s.flat || H.calm ? s.op : s.op * (0.8 + 0.2 * Math.sin(t * 1.6 + s.seed));
+    } }
     const L = layers; if (!L) return;
     for (const [k, grp] of Object.entries(L.groups)) grp.visible = k === S.layer;
     const sp = selParts(), calm = H.calm;
@@ -237,14 +294,17 @@ async function setup(L, H, api) {
       const pos = L.partPool.geometry.attributes.position.array, col = L.partPool.geometry.attributes.color.array;
       for (const r of L.pools) {
         const on = !sp || sp.kind === 'bank' || (sp.code === r.code && ((sp.kind === 'lender') === (r.kind === 'lender'))), dim = on ? 1 : 0.18;
-        r.line.material.opacity = 0.5 * dim; r.glow.material.opacity = 0.045 * dim; r.foot.material.opacity = 0.85 * dim;
+        r.line.material.opacity = 0.5 * dim; r.glow.material.opacity = 0.045 * dim;
+        let arr = 0; const rate = flowRate(r.x.share);      // a bigger arc runs faster, and its foot glows as a particle reaches (or leaves) the country
         for (let j = 0; j < r.n; j++) {
-          let u = ((calm ? 0.5 : t * 0.16) + j / r.n + r.seed) % 1; if (!r.upward) u = 1 - u;
+          let u = ((calm ? 0.5 : t * 0.16 * rate) + j / r.n + r.seed) % 1; if (!r.upward) u = 1 - u;
+          if (!r.still) arr = Math.max(arr, arrival(u));
           const f = u * NS, i0 = Math.min(NS - 1, Math.floor(f)), w = f - i0, a = r.pts[i0], b = r.pts[i0 + 1], ix = (r.p0 + j) * 3;
           pos[ix] = a[0] + (b[0] - a[0]) * w; pos[ix + 1] = a[1] + (b[1] - a[1]) * w; pos[ix + 2] = a[2] + (b[2] - a[2]) * w;
           const br = r.still ? 0 : dim * (0.3 + 0.6 * Math.sin(Math.PI * u));
           col[ix] = r.col.r * br; col[ix + 1] = r.col.g * br; col[ix + 2] = r.col.b * br;
         }
+        r.foot.material.opacity = Math.min(1, 0.85 * dim * (calm ? 1 : 0.55 + 0.75 * arr));
       }
       L.partPool.geometry.attributes.position.needsUpdate = true; L.partPool.geometry.attributes.color.needsUpdate = true;
       if (L.poolFx) L.poolFx.material.opacity = calm ? 0.5 : 0.4 + 0.15 * Math.sin(t * 1.3);
@@ -255,7 +315,7 @@ async function setup(L, H, api) {
         const on = !sp || sp.kind !== 'bank' || sp.code === r.a.from || sp.code === r.a.to, dim = on ? 1 : 0.15;
         r.line.material.opacity = 0.3 * dim; r.glow.visible = !!sp && dim === 1; r.glow.material.opacity = 0.05; r.head.material.opacity = 0.9 * dim;
         for (let j = 0; j < r.n; j++) {
-          const u = ((calm ? 0.5 : t * 0.12) + j / r.n + r.seed) % 1, f = u * N, i0 = Math.min(N - 1, Math.floor(f)), w = f - i0, a = r.pts[i0], b = r.pts[i0 + 1], ix = (r.p0 + j) * 3;
+          const u = ((calm ? 0.5 : t * 0.12 * flowRate(Math.min(r.a.gap, GAP_CAP) / GAP_CAP)) + j / r.n + r.seed) % 1, f = u * N, i0 = Math.min(N - 1, Math.floor(f)), w = f - i0, a = r.pts[i0], b = r.pts[i0 + 1], ix = (r.p0 + j) * 3;
           pos[ix] = a[0] + (b[0] - a[0]) * w; pos[ix + 1] = a[1] + (b[1] - a[1]) * w; pos[ix + 2] = a[2] + (b[2] - a[2]) * w;
           const br = dim * (0.25 + 0.6 * u); col[ix] = gc.r * br; col[ix + 1] = gc.g * br; col[ix + 2] = gc.b * br;
         }
@@ -270,9 +330,9 @@ async function setup(L, H, api) {
   const front = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; cp.copy(camera.position).sub(tv.set(v[0], v[1], v[2])).normalize(); return (v[0] * cp.x + v[1] * cp.y + v[2] * cp.z) / l; };
   function overlay(ctx, g, api) {
     const { W, H: Hh, C, fade } = g, cpct = g.compact;
-    if (g.t - S.hudAt > 1) { S.hudAt = g.t; try { S.hudTop = parseFloat(api.win.getComputedStyle(api.doc.getElementById(api.ID)).getPropertyValue('--jvtop')) || 70; } catch (e) { S.hudTop = 70; } }
+    if (g.t - I.hudAt > 1) { I.hudAt = g.t; try { I.hudTop = parseFloat(api.win.getComputedStyle(api.doc.getElementById(api.ID)).getPropertyValue('--jvtop')) || 70; } catch (e) { I.hudTop = 70; } }
     ctx.save(); ctx.globalAlpha = fade; ctx.textBaseline = 'alphabetic';
-    const top = S.hudTop + 8, obst = [], keyH = (cpct ? 104 : 50) + (S.layer === 'rates' ? 0 : cpct ? 28 : 14), keyY = Hh - keyH;
+    const top = I.hudTop + 8, obst = [], keyH = (cpct ? 132 : 64) + (S.layer === 'rates' ? 0 : cpct ? 28 : 14), keyY = Hh - keyH;
     // layer buttons, then region buttons
     ctx.font = '600 12px ui-monospace,monospace';
     const bh = cpct ? 30 : 26, row = (items, y, onKey, pre, small) => {
@@ -296,6 +356,15 @@ async function setup(L, H, api) {
     ctx.font = '11px ui-monospace,monospace'; ro.lines.forEach(([s, c], i) => { ctx.fillStyle = c ? C[c] : C.tx; ctx.fillText(s, rx + 12, ry + 33 + i * 15, rw - 24); });
     obst.push({ x: rx, y: ry, w: rw, h: rh });
     if (!model.ok) { msg(ctx, g, `No ${lay === 'credit' ? 'bank-credit' : 'policy-rate'} picture: ${model.why}.`); keyBlock(ctx, g, keyY); ctx.restore(); return; }
+    // THE HEADLINE of the mode: one figure and one sentence (plans/HELIX_IMPROVEMENTS.md 2.3). Desktop only, and not while a broadcast's own lower third is up.
+    const hero = !cpct && W >= 1000 && !g.cinema ? heroFor(lay, rm, cm, gm) : null;
+    if (hero) {
+      const hx = 22, hy = keyY - 54; ctx.textAlign = 'left'; ctx.fillStyle = C.tx; ctx.font = '200 44px Inter,"Segoe UI",system-ui,sans-serif'; ctx.fillText(hero.value, hx, hy);
+      const hw = ctx.measureText(hero.value).width; ctx.font = '500 12px ui-monospace,monospace'; ctx.fillStyle = C.tx2; ctx.fillText(hero.label.toUpperCase(), hx, hy + 20);
+      obst.push({ x: hx - 4, y: hy - 44, w: Math.max(hw, ctx.measureText(hero.label.toUpperCase()).width) + 12, h: 72 });
+    }
+    // THE LIVE LINE: who is open and who is strong, right now
+    { ctx.font = '600 11px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.fillStyle = C.tx; ctx.globalAlpha = fade * 0.92; const ll = wrap(ctx, liveLine(S.live.centres, S.live.spots), W - 24, 2); ll.forEach((l, i) => ctx.fillText(l, W / 2, keyY - 10 - (ll.length - 1 - i) * 14)); ctx.globalAlpha = fade; }
     // the card (before labels, so labels steer round it)
     const sp = selParts(), cd = sp ? cardFor(sp.kind, sp.code, { rates: rm, credit: cm }) : null;
     if (cd) obst.push(drawCard(ctx, g, cd, cpct ? keyY - 8 : ry + rh + 12, keyY));
@@ -411,6 +480,7 @@ async function setup(L, H, api) {
     if (line2) { ctx.globalAlpha = fade; ctx.fillStyle = lay === 'gaps' ? C.gold : C.cy; ctx.font = '600 11px ui-monospace,monospace'; for (const l of wrap(ctx, line2, W - 24, 2)) { ctx.fillText(l, W / 2, yy); yy += 14; } ctx.font = '11px ui-monospace,monospace'; }
     ctx.globalAlpha = fade * 0.85; ctx.fillStyle = C.tx2;
     for (const l of wrap(ctx, KEY_ALL, W - 24, 3)) { ctx.fillText(l, W / 2, yy); yy += 13; }
+    for (const l of wrap(ctx, KEY_LIVE, W - 24, 2)) { ctx.fillText(l, W / 2, yy); yy += 13; }
     ctx.globalAlpha = fade;
   }
   function card(ctx, x, y, w, h, edge, a) {
@@ -421,7 +491,7 @@ async function setup(L, H, api) {
 
   return {
     scene, camera, update, overlay, bloom: { strength: 0.55, radius: 0.45, threshold: 0.18 },
-    dispose() { if (layers) for (const g of Object.values(layers.groups)) { scene.remove(g); dispose(g); } if (globe) { scene.remove(globe); dispose(globe); } layers = null; globe = null; S.builtVer = -1; S.colKey = ''; },
+    dispose() { if (layers) for (const g of Object.values(layers.groups)) { scene.remove(g); dispose(g); } if (globe) { scene.remove(globe); dispose(globe); } layers = null; globe = null; I.builtVer = -1; I.colKey = ''; },
   };
 }
 
