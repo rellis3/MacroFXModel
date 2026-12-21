@@ -115,6 +115,40 @@ export function glRetry(s) {
   s.failed = true; return false;
 }
 
+/**
+ * A HOST OF ITS OWN for one hologram outside the HUD (the desk terminal's 3D globe panel, js/terminal/globe3dView.js). The HUD's host above is one per open Jarvis and is
+ * torn down with it; this one belongs to the element it is mounted in and shares nothing with it but the library and the kit's code. Returns null with no WebGL.
+ * Call loadThree() first. The caller owns the frame loop: resize(w, h, dpr), then kit.tick, inst.update, pipeline.composer.render.
+ */
+export function glStandalone({ win, doc, mount }) {
+  if (!LIB || !mount) return null;
+  const { THREE } = LIB, canvas = doc.createElement('canvas');
+  canvas.className = 'g3d-gl'; canvas.setAttribute('aria-hidden', 'true'); canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block';
+  mount.insertBefore(canvas, mount.firstChild);
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }); } catch (e) { canvas.remove(); return null; }
+  renderer.setClearColor(0x000000, 1); renderer.localClippingEnabled = true; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  const H = { root: mount, canvas, renderer, W: 0, H: 0, dpr: 1, calm: !!win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches, kit: null, lost: false };
+  H.color = (css, fb) => new THREE.Color(cssColour(css, fb));
+  const v = new THREE.Vector3();
+  H.toScreen = (p, camera) => { v.set(p[0] ?? p.x, p[1] ?? p.y, p[2] ?? p.z).project(camera); return { x: (v.x + 1) / 2 * H.W, y: (1 - v.y) / 2 * H.H, z: v.z, vis: v.z > -1 && v.z < 1 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.15 }; };
+  H.kit = makeKit(LIB, H);
+  canvas.addEventListener('webglcontextlost', () => { H.lost = true; });
+  /** The bloom pipeline for a view instance on this host. */
+  H.pipeline = inst => { const e = { inst }; makeComposer(e, H); return e; };
+  /** Size the layer and a pipeline to the mount. */
+  H.resize = (e, w, h, dpr) => {
+    if (H.W === w && H.H === h && H.dpr === dpr) return false;
+    H.W = w; H.H = h; H.dpr = dpr; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); H.kit.resize(w * dpr, h * dpr);
+    e.composer.setPixelRatio(dpr); e.composer.setSize(w, h);
+    if (e.inst.camera.isPerspectiveCamera) { e.inst.camera.aspect = w / Math.max(1, h); e.inst.camera.updateProjectionMatrix(); }
+    return true;
+  };
+  H.dispose = e => { try { e?.inst?.dispose?.(); if (e?.composer) freeComposer(e); renderer.dispose(); canvas.remove(); } catch (er) { /* gone */ } };
+  return H;
+}
+export const threeLib = () => LIB;
+
 /** Shared hologram parts, so every view has the same look. All additive, transparent, depthWrite off unless said. */
 function makeKit(L, H) {
   const { THREE } = L, kit = {};

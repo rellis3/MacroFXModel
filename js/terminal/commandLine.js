@@ -37,6 +37,7 @@ export function perform(a, doc = document, win = window) {
       return ok;
     }
     case 'workspace': { const ok = tab('workspace'); if (ok && a.name) win.setTimeout(() => win.deskWorkspace?.load?.(a.name), 60); return ok; }
+    case 'globe3d': return typeof win.deskGlobe3d?.open === 'function' ? win.deskGlobe3d.open() !== false : (import('./jarvisView.js').then(m => m.openJarvis(win, { args: 'money' })).catch(e => console.warn('jarvis', e)), true);
     case 'morning': return typeof win.deskMorningWalk?.open === 'function' ? win.deskMorningWalk.open() !== false : false;
     case 'glance': { const ok = tab('overview'); if (ok) win.setTimeout(() => win.document?.querySelector?.('.fl-glance')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }), 80); return ok; }
     case 'density': return typeof win.deskFlow?.density?.set === 'function' ? (win.deskFlow.density.set(a.word === 'toggle' || !a.word ? win.deskFlow.density.get() === 'dense' ? 'comfortable' : 'dense' : (a.word === 'off' || a.word === 'comfortable' || a.word === 'normal') ? 'comfortable' : 'dense'), true) : false;

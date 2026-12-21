@@ -101,11 +101,20 @@ registerJarvisModule({
       loadMoney(api).catch(() => null);
     },
     onLeave(api) { S.showP = -1; if (S.spin != null) api.st.spin = S.spin; S.spin = null; },
-    setup,
+    setup: setupMoneyGlobe,
   })],
 });
 
-async function setup(L, H, api) {
+/** What the HUD's onEnter does for the globe, for any other screen that hosts it (the desk terminal's own 3D panel, js/terminal/globe3dView.js). */
+export function moneyGlobeEnter(api) {
+  S.cam = null; S.goZoom = REGIONS[S.region]?.[2] ?? 1;
+  try { S.bg = api.win.getComputedStyle(api.doc.documentElement).getPropertyValue('--bg1').trim() || 'black'; } catch (e) { S.bg = 'black'; }
+  loadMoney(api).catch(() => null);
+}
+/** The globe's scene, built for one screen. Exported so the desk terminal can host the SAME globe (one drawing, two places); what belongs to a screen (its built colours,
+ *  its camera offset, its own minute clock for the sun) lives in `I`, so two screens never undo each other's work. The data and the choices (mode, region, selection) are shared. */
+export async function setupMoneyGlobe(L, H, api) {
+  const I = { colKey: '', builtVer: -1, off: 0, hudTop: 70, hudAt: -9, sunAt: 0 };
   const { THREE } = L, kit = H.kit, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.05, 200);
   if (!S.land) { try { S.land = (await import('./jarvisLand.js')).LAND; } catch (e) { S.land = []; } }
   scene.add(kit.dust(1400, 36));
@@ -131,7 +140,7 @@ async function setup(L, H, api) {
     const term = kit.line(circle(1.006, 160), C.gold, 1, 0.22); globe.add(term);
     const rings = openCentres(Date.now()).map(c => { const grp = new THREE.Group(), r = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.037, 40), basic(C.tx, 0.9)); r.rotation.x = -Math.PI / 2; grp.add(r); place(grp, c.lat, c.lon, 1.012); globe.add(grp); return { id: c.id, grp, mat: r.material }; });
     globe.userData.live = { dots, term, rings, col: H.color(C.blue), spots: null, spotVer: -1, C };
-    S.live.sunAt = 0;
+    I.sunAt = 0;
   }
   /** The glows for today's currency strength, rebuilt when the feed changes. */
   function buildSpots() {
@@ -147,8 +156,8 @@ async function setup(L, H, api) {
   }
   /** Once a minute: shade the land by the sun, turn the day/night line, and light the open centres. */
   function sunUpdate(now) {
-    const lv = globe?.userData?.live; if (!lv || now - S.live.sunAt < 60_000) return;
-    S.live.sunAt = now;
+    const lv = globe?.userData?.live; if (!lv || now - I.sunAt < 60_000) return;
+    I.sunAt = now;
     const sun = subsolar(now), col = lv.dots.geometry.attributes.color.array, c = lv.col, nd = S.dots.length / 2;
     for (let i = 0; i < nd; i++) { const b = dotLight(sunFacing(S.dots[2 * i], S.dots[2 * i + 1], sun)); col[3 * i] = c.r * b; col[3 * i + 1] = c.g * b; col[3 * i + 2] = c.b * b; }
     lv.dots.geometry.attributes.color.needsUpdate = true;
@@ -254,14 +263,14 @@ async function setup(L, H, api) {
     camera.position.set(p[0], p[1], p[2]); camera.lookAt(0, S.cam.ty, 0);
     const fov = cpct ? 50 : 38; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
     const off = Math.round(g.W / 2 - (g.cx ?? g.W / 2));
-    if (off !== S.off) { S.off = off; if (off) camera.setViewOffset(g.W, g.H, off, 0, g.W, g.H); else camera.clearViewOffset(); }
+    if (off !== I.off) { I.off = off; if (off) camera.setViewOffset(g.W, g.H, off, 0, g.W, g.H); else camera.clearViewOffset(); }
   }
 
   function update(t, dt, api, g) {
     const st = api.st, C = g.C, ck = [C.blue, C.up, C.dn, C.gold, C.tx, C.tx2, C.cy, S.bg].join('|');
     if (!S.rates && !S.busy) loadMoney(api).catch(() => null);
-    if (ck !== S.colKey || !globe) { S.colKey = ck; buildGlobe(C); S.builtVer = -1; }
-    if (S.builtVer !== S.ver) { S.builtVer = S.ver; buildLayers(C); }
+    if (ck !== I.colKey || !globe) { I.colKey = ck; buildGlobe(C); I.builtVer = -1; }
+    if (I.builtVer !== S.ver) { I.builtVer = S.ver; buildLayers(C); }
     commands(api);
     // SHOW: the narration visits each notable country in turn
     if (showing() && S.stops.length) { const s = S.stops[stopAt(S.stops.length, S.showP)]; if (s) { if (S.layer !== s.layer) S.layer = s.layer; S.selKey = `${s.kind === 'bank' ? 'b' : 'r'}:${s.code}`; turnTo(s.lat, s.lon, 1.25); } }
@@ -321,9 +330,9 @@ async function setup(L, H, api) {
   const front = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; cp.copy(camera.position).sub(tv.set(v[0], v[1], v[2])).normalize(); return (v[0] * cp.x + v[1] * cp.y + v[2] * cp.z) / l; };
   function overlay(ctx, g, api) {
     const { W, H: Hh, C, fade } = g, cpct = g.compact;
-    if (g.t - S.hudAt > 1) { S.hudAt = g.t; try { S.hudTop = parseFloat(api.win.getComputedStyle(api.doc.getElementById(api.ID)).getPropertyValue('--jvtop')) || 70; } catch (e) { S.hudTop = 70; } }
+    if (g.t - I.hudAt > 1) { I.hudAt = g.t; try { I.hudTop = parseFloat(api.win.getComputedStyle(api.doc.getElementById(api.ID)).getPropertyValue('--jvtop')) || 70; } catch (e) { I.hudTop = 70; } }
     ctx.save(); ctx.globalAlpha = fade; ctx.textBaseline = 'alphabetic';
-    const top = S.hudTop + 8, obst = [], keyH = (cpct ? 132 : 64) + (S.layer === 'rates' ? 0 : cpct ? 28 : 14), keyY = Hh - keyH;
+    const top = I.hudTop + 8, obst = [], keyH = (cpct ? 132 : 64) + (S.layer === 'rates' ? 0 : cpct ? 28 : 14), keyY = Hh - keyH;
     // layer buttons, then region buttons
     ctx.font = '600 12px ui-monospace,monospace';
     const bh = cpct ? 30 : 26, row = (items, y, onKey, pre, small) => {
@@ -482,7 +491,7 @@ async function setup(L, H, api) {
 
   return {
     scene, camera, update, overlay, bloom: { strength: 0.55, radius: 0.45, threshold: 0.18 },
-    dispose() { if (layers) for (const g of Object.values(layers.groups)) { scene.remove(g); dispose(g); } if (globe) { scene.remove(globe); dispose(globe); } layers = null; globe = null; S.builtVer = -1; S.colKey = ''; },
+    dispose() { if (layers) for (const g of Object.values(layers.groups)) { scene.remove(g); dispose(g); } if (globe) { scene.remove(globe); dispose(globe); } layers = null; globe = null; I.builtVer = -1; I.colKey = ''; },
   };
 }
 

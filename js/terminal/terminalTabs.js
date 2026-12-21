@@ -29,6 +29,7 @@ import { reportedHtml } from '../earningsReported.js';
 import { reviewState, stateChip, unreviewedNote } from './reviewState.js';
 import './morningWalk.js';   // the Morning button (widget.morningwalk, preview): eight questions in a trader's order, one existing panel each, with the Evidence Book grade behind it
 import './panelGuides.js';   // a "So what" line and a "How to read it" lesson link under each panel of the Morning walk screen (widget.panelguides, preview)
+import './globe3dView.js';   // the money globe in 3D under the World stress strip (widget.globe3d, preview): the same globe H.E.L.I.X. draws, hosted here in the terminal's colours
 import './myPanelsView.js';   // the Panels button (widget.mypanels, preview): hide and bring back panels per tab
 import './layoutView.js';
 import './tabGroups.js';   // nine nav buttons with pills for the merged tabs; drives the original tab strip (tabGroupsCore.js)   // the Layout button (widget.layouteditor, preview): move panels within their block, lock, share (owner)
