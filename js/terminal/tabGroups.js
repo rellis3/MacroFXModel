@@ -52,6 +52,23 @@ export function mountTabGroups(doc = document) {
     const last = lsGet()[g.id], t = ok.includes(last) ? last : ok[0]; if (t) go(t);
   });
   pills.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) go(b.dataset.p); });
+  // HOVER MENU (2026-12-21): with the nav in the sticky header, resting the pointer on a section lists its pages, so any page is one move away from anywhere on
+  // the page without a second sticky row. Mouse only (a touch screen has no hover); the pills under the header stay as they were.
+  const menu = doc.createElement('div'); menu.className = 'tabmenu'; menu.id = 'tabMenu'; menu.setAttribute('role', 'menu'); menu.hidden = true; doc.body.appendChild(menu);
+  let hideT = 0; const win = doc.defaultView;
+  const hideMenu = () => { menu.hidden = true; }, hideSoon = () => { win.clearTimeout(hideT); hideT = win.setTimeout(hideMenu, 220); };
+  nav.addEventListener('mouseover', e => {
+    const b = e.target.closest?.('button[data-g]'); if (!b) return;
+    win.clearTimeout(hideT);
+    const off = new Set(GROUPS.flatMap(x => x.tabs).filter(offFor)), ps = pillsFor(b.dataset.g, off), cur = current();
+    if (ps.length < 2) { hideMenu(); return; }
+    menu.innerHTML = ps.map(t => `<button type="button" role="menuitem" data-p="${esc(t)}" aria-selected="${t === cur}">${esc(label(t))}</button>`).join('');
+    const r = b.getBoundingClientRect(); menu.hidden = false;
+    menu.style.top = `${Math.round(r.bottom + 4)}px`; menu.style.left = `${Math.round(Math.max(8, Math.min(r.left, win.innerWidth - menu.offsetWidth - 8)))}px`;
+  });
+  nav.addEventListener('mouseleave', hideSoon); menu.addEventListener('mouseleave', hideSoon); menu.addEventListener('mouseenter', () => win.clearTimeout(hideT));
+  menu.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) { go(b.dataset.p); hideMenu(); } });
+  win.addEventListener('scroll', hideMenu, { passive: true });
   // NUMBER KEYS (2026-12-20): 1 to 9 open the first nine nav buttons, 0 the tenth, in the order they are drawn. Never while typing, with a modifier held, or while a
   // window that owns the keyboard is open (the command line, a modal, the full-screen H.E.L.I.X. view, which uses the same keys for its own sections).
   doc.addEventListener('keydown', e => {
