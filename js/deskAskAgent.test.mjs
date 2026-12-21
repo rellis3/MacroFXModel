@@ -306,7 +306,7 @@ test('server wiring: feedback is owner only, keeps the answer with its kind and 
   assert.match(s, /desk_ask_feedback_v1/);
   const i = s.indexOf('async function _deskAskRun('), body = s.slice(i, i + 18000);
   assert.match(body, /remembered: memTurns\.length, at, kind: out\.kind \?\? null, check: out\.check \?\? null/);
-  const h = rd('../desk-terminal.html'), v = rd('./terminal/jarvisView.js');
+  const h = rd('./terminal/askChat.js'), v = rd('./terminal/jarvisView.js');   // the desk terminal's Ask is the panel in askChat.js (2026-12-21)
   for (const t of [h, v]) { assert.match(t, /\/api\/desk-ask\/feedback/); assert.match(t, /data-fb="down"/); }
 });
 
@@ -430,7 +430,7 @@ test('server wiring: the history tools, deep mode, JSON mode, eval runs off the 
   assert.equal(CATALOGUE['/api/desk-ask/review'], 0);
   const page = rd('../ask-review.html');
   assert.match(page, /\/api\/desk-ask\/review/); assert.match(page, /\/api\/desk-ask\/eval/);
-  for (const t of [rd('../desk-terminal.html'), rd('./terminal/jarvisView.js')]) { assert.match(t, /depth: deep \? 'deep' : null/); assert.match(t, /ask-review\.html/); }
+  for (const t of [rd('./terminal/askChat.js'), rd('./terminal/jarvisView.js')]) { assert.match(t, /depth: deep \? 'deep' : null/); assert.match(t, /ask-review\.html/); }
 });
 
 // ── 2026-12-13: human, not a wiki page (owner: "picking the best parts of the reply and humanising it") ──

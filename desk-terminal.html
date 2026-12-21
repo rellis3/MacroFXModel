@@ -298,6 +298,7 @@ html[data-role="owner"] .disclaimer{display:none}
 <link rel="stylesheet" href="js/terminal/themes.css">
 <link rel="stylesheet" href="js/terminal/theme-picker.css">
 <link rel="stylesheet" href="js/terminal/phone-header.css">
+<link rel="stylesheet" href="js/terminal/ask-chat.css">
 </head>
 <body>
 <header class="top">
@@ -851,7 +852,7 @@ if (/^#media/.test(location.hash) || /[?&]ep=/.test(location.search)) document.q
 
 // ── modal ──
 function openModal(html) { const m = $('modal'); m.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; m.querySelectorAll('[data-aa]').forEach(b => globalThis.mountAnalyse?.(b)); m.querySelector('.x')?.focus(); globalThis.liveLayer?.patch(); m.querySelector('.x')?.addEventListener('click', closeModal); }
-function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; globalThis.__askVoice?.stop(); }
+function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; }
 globalThis.deskTelegram = { open: () => import('./js/terminal/telegramSwitchView.js').then(m => m.mount({ open: openModal }).show()).catch(e => console.warn('telegram feeds', e)) };   // the Telegram feeds panel (News tab button, TELEGRAM command)
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
@@ -924,13 +925,22 @@ function flagValue(f) {
   const U = { vix_level: x => `VIX ${x}`, vix_term: x => `VIX/VIX3M ${x}`, hy_speed: x => `${x > 0 ? '+' : ''}${x}bp junk spread in 5 days`, jpy_bid: x => `USD/JPY ${x > 0 ? '+' : ''}${x}% in 5 days`, stock_bond_corr: x => `stock-bond correlation ${x}`, evz_stress: x => `EUR/USD implied vol ${x}%` };
   return U[f.key] ? U[f.key](+v.toFixed(2)) : String(f.value);
 }
+// the risk flags: the ones that are ON as chips, the rest in one quiet line (owner 2026-12-21: on a calm day five greyed "off" chips filled the panel)
+function riskFlagsHtml(rf) {
+  const fl = (rf.flags ?? []).filter(f => !globalThis.riskFlagRetired?.(f.key));
+  const on = fl.filter(f => f.on === true), off = fl.filter(f => f.on === false), nr = fl.filter(f => f.on !== true && f.on !== false);
+  const chips = on.map(f => `<span class="chip dn" title="${esc(`ON: ${f.detail ?? ''}`)}"><b>ON</b> · ${esc(f.label)}${f.value != null ? ` · ${esc(flagValue(f))}` : ''}</span>`).join(' ');
+  const quiet = l => l.map(f => `<span title="${esc(f.detail ?? '')}">${esc(f.label)}${f.value != null ? ` (${esc(flagValue(f))})` : ''}</span>`).join(' · ');
+  const line = (head, l) => (l.length ? `<p class="muted rf-quiet" style="font-size:12px;margin:6px 0 0"><b>${head}:</b> ${quiet(l)}</p>` : '');
+  return `${chips ? `<div class="drv">${chips}</div>` : ''}${line(on.length ? 'Off' : `All ${off.length} flags read are off`, off)}${line('Not read', nr)}`;
+}
 function enrichOverview() {
   const el = $('xo'); if (!el) return;
   const rf = E['risk-flags'], em = E['em-gauges'];
   const LV = { CALM: 'up', CAUTION: 'gold', RISK_OFF: 'dn' }, EL = { calm: 'up', 'risk-on': 'up', watch: 'gold', stress: 'dn' };
   el.innerHTML = `<div class="grid g2" style="margin-top:14px">
 ${rf?.ok ? `<div class="sfc" data-surface="panel.ov.riskstate"><div class="card"><div class="ch"><span class="lbl">Risk state</span><span class="r"><span class="chip ${LV[rf.level] ?? ''}">${esc(String(rf.level).replace('_', ' ').toLowerCase())}</span> <span class="muted">${rf.active}/${rf.available} flags on</span></span></div>
-<div class="drv">${(rf.flags ?? []).filter(f => !globalThis.riskFlagRetired?.(f.key)).map(f => `<span class="chip ${f.on === true ? 'dn' : ''}" style="${f.on === true ? '' : 'opacity:.6'}" title="${esc(`${f.on === true ? 'ON' : f.on === false ? 'Off' : 'Not read'}: ${f.detail ?? ''}`)}"><b>${f.on === true ? 'ON' : f.on === false ? 'off' : 'not read'}</b> · ${esc(f.label)}${f.value != null ? ` · ${esc(flagValue(f))}` : ''}</span>`).join(' ')}</div>${(rf.flags ?? []).map(f => globalThis.riskFlagRetired?.(f.key)).filter(Boolean).map(t => `<p class="muted" style="font-size:11.5px;margin:6px 0 0">${esc(t)}</p>`).join('')}${rf.note ? `<p class="muted" style="font-size:12px">${esc(rf.note)}</p>` : ''}</div></div>` : ''}
+${riskFlagsHtml(rf)}${(rf.flags ?? []).map(f => globalThis.riskFlagRetired?.(f.key)).filter(Boolean).map(t => `<p class="muted" style="font-size:11.5px;margin:6px 0 0">${esc(t)}</p>`).join('')}${rf.note ? `<p class="muted" style="font-size:12px">${esc(rf.note)}</p>` : ''}</div></div>` : ''}
 ${em?.ok ? `<div class="sfc" data-surface="panel.ov.em"><div class="card"><div class="ch"><span class="lbl">Emerging markets · read, not traded</span>${em.stress ? `<span class="r"><span class="chip ${EL[em.stress.level] ?? ''}">${esc(em.stress.level)}</span> <span class="muted mono">z ${sgn(em.stress.z)}</span></span>` : ''}</div>
 ${em.stress ? `<p style="margin:2px 0 8px">${esc(cap1(em.stress.read))} <span class="muted" style="font-size:12px">(${esc(em.stress.horizon ?? '5-day move, daily closes')}${em.stress.asOf ? ` to ${esc(em.stress.asOf)}` : ''}; the last column is today, live)</span>.</p>` : ''}<div class="scroll"><table><tbody>${Object.values(em.pairs).filter(p => p.ok).map(p => `<tr title="${esc(p.role)}"><td class="mono"><b>${esc(p.label)}</b></td><td>${spk(p.spark)}</td><td class="n mono ${p.chg5d > 0 ? 'dn' : 'up'}">${sgn(p.chg5d)}% 5d</td><td class="n mono">z ${sgn(p.z5)}</td>${globalThis.liveEmCell?.(p.id) ?? ''}</tr>`).join('')}</tbody></table></div><p class="muted" style="font-size:12px">USD/EM up (red) = the EM currency weaker. MXN and ZAR are the carry gauges; CNH leads AUD and NZD.</p></div></div>` : ''}
 </div><div class="sfc" data-surface="panel.ov.alerts">${alertsHtml()}</div>${globalThis.overviewMoreHtml?.() ?? ''}`;
@@ -1281,7 +1291,7 @@ function releasesCard() {
   const live = (e?.view?.briefs ?? []).map((b, i) => ({ b, r: rel[i] })).filter(x => !(x.r && Date.parse(x.r.at) < now));
   const list = live.length ? live.map(({ b, r }) => { const m = r?.playbook ? Object.values(r.playbook.markets)[0] : null;
     return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="ch" style="margin:0 0 4px"><span class="chip gold">tier 1</span><b>${esc(b.event)}</b><span class="r mono muted">${r ? lt(Date.parse(r.at)) : ''}</span></div><div class="muted">${esc(b.sizeAndSpeed)}</div>${m ? `<div class="mono" style="font-size:12px;margin-top:4px">${esc(m.label)}: typical ${m.abs30}${m.unit} at 30 min, ${m.abs240}${m.unit} at 4 h <span class="muted">(n ${m.n})</span></div>` : ''}${b.watch ? `<div style="margin-top:4px"><span class="lbl" style="color:var(--gold)">Watch</span> ${esc(b.watch)}</div>` : ''}</div>`; }).join('')
-    : upcoming(36).filter(e => /high/i.test(e.impact)).slice(0, 6).map(e => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(e.country)} ${esc(e.event)}</b> <span class="mono muted">${lt(e.ms)}</span></div>`).join('') || '<p class="muted">Nothing high-impact in the next 36 hours.</p>';
+    : upcoming(36).filter(e => /high/i.test(e.impact)).slice(0, 6).map(e => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(e.country)} ${esc(e.event)}</b> <span class="mono muted">${lt(e.ms)}</span></div>`).join('') || `<p class="muted">Nothing high-impact in the next 36 hours.${(n => (n ? ` Next: <b>${esc(n.country)} ${esc(n.event)}</b>, ${ltd(n.ms ?? Date.parse(n.time))}.` : ''))(upcoming(24 * 14).find(x => /high/i.test(x.impact)))}</p>`;
   return `<div class="card"><div class="ch"><span class="lbl">Releases ahead</span><span class="r muted">${live.length ? `the economist, from the desk's release history${D.run?.date ? ` · desk run ${esc(D.run.date)}` : ''}` : 'the live calendar (the desk run\'s briefs have all printed)'}</span></div>${list}</div>`;
 }
 // the weekly strategist's view (agent 19): the week's ranking against today's, themes, key dates, scenarios
@@ -2122,43 +2132,8 @@ function wire(root) {
   root.querySelectorAll('[data-analyse]').forEach(b => { b.onclick = e => { e.stopPropagation(); const n = b.dataset.analyse, c = D.cards[n]; if (!c) return; globalThis.aaAutoRun = n; openAsset(n); }; b.onkeydown = e => e.stopPropagation(); });
 }
 
-// ── Ask the desk ──
-$('askbtn').onclick = () => {
-  openModal(`<div class="ch"><span class="lbl">Ask the desk</span><button class="x" aria-label="Close">✕</button></div>
-<p class="muted">Helix starts from today's book and the analysts' reports, then looks up what the question needs: core datasets, live prices, the news wire, an analyst's full report, the platform's other engines, the Evidence Book, the research register, what the desk has learned, the live book (read only), and the web when that switch is on in Bot Config &gt; Agents. It remembers the recent conversation, so follow-ups like "and gold?" work. "What's changed?" is a quick catch-up since you last asked. It lists what it looked at, cites its sources and says when the data does not answer.</p>
-<textarea id="q" placeholder="Why is the desk short USD/JPY when the Fed is hawkish? Or: what's changed since I last looked?"></textarea>
-<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><label class="muted" for="qwho">Ask</label><select id="qwho" title="A specialist answers from their own lane: their analysts and datasets"><option value="">Helix (whole desk)</option><option value="rates">Rates: central banks, yields</option><option value="flow">Flow: positioning, COT, options</option><option value="vol">Vol: ranges and levels</option><option value="calendar">Calendar: data and news</option><option value="markets">Markets: cross-asset and risk</option></select><button class="btn" id="qgo">Ask</button><span id="qvoice"></span><button class="btn" id="qnew" title="Forget the conversation so far">New chat</button><label class="muted" title="Deep: looks up both sides, then a deeper model writes the answer (up to a few minutes)"><input type="checkbox" id="qdeep"> Deep</label>${ownerLink('ask-review.html', 'Review', { cls: 'muted', target: '_blank' })}<span id="qst" class="muted"></span></div><div class="ans" id="qa"></div>`);
-  $('q').focus();
-  // Helix's voice (js/terminal/askVoice.js): hold to talk, and the answer read aloud. Loaded only when the box opens.
-  globalThis.__askVoice = null;
-  import('./js/terminal/askVoice.js').then(m => { if (!$('qvoice')) return; $('qvoice').innerHTML = m.askVoiceHtml(m.voiceOn()); globalThis.__askVoice = { ...m.mountAskVoice($('modal'), { ask: () => $('qgo').click(), say: t => { $('qst').textContent = t; } }), speak: m.speak }; }).catch(e => console.warn('ask voice', e));
-  $('qnew').onclick = async () => { const r = await fetch('/api/desk-ask/forget', { method: 'POST' }).then(x => x.json()).catch(() => null); $('qst').textContent = r?.ok ? 'New conversation: the earlier questions are forgotten.' : 'Could not clear the memory.'; };
-  $('qgo').onclick = async () => {
-    const q = $('q').value.trim(); if (!q) return;
-    const deep = $('qdeep').checked;
-    $('qgo').disabled = true; $('qst').textContent = deep ? 'Looking things up, then thinking it through… (deep: up to a few minutes)' : 'Looking things up… (up to a minute)'; $('qa').textContent = '';
-    const r = await fetch('/api/desk-ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, who: $('qwho').value || null, depth: deep ? 'deep' : null, mode: (() => { try { return localStorage.getItem('deskAskVoice') === '1' ? 'voice' : null; } catch { return null; } })() }) }).then(x => x.json()).catch(e => ({ ok: false, error: e.message }));
-    $('qgo').disabled = false; $('qst').textContent = r.ok ? `${r.who && r.who !== 'helix' ? `${r.name} · ` : ''}${r.fast ? 'quick catch-up · ' : ''}${r.remembered ? `remembers ${r.remembered} earlier · ` : ''}${r.deep ? 'deep · ' : ''}${r.model ?? ''}${r.web ? ' · web on' : ''}${r.timing?.totalMs ? ` · ${Math.round(r.timing.totalMs / 1000)} s` : ''}` : '';
-    const looked = r.steps?.length ? `<p class="muted" style="margin-top:6px">Looked at: ${r.steps.map(esc).join(' · ')}</p>` : '';
-    const lab = t => esc(t).replace(/(^|\n)(Bottom line|Why|Think of it like|In context|What the market already thinks|What would change the picture|How sure):/g, (_, n, l) => `${n}<b>${l}:</b>`);
-    const chk = r.check?.still?.length ? `<p class="muted" style="margin-top:6px">Number check: ${r.check.still.map(esc).join(', ')} not found in what it looked up; treat as approximate.</p>` : '';
-    const fb = r.ok && r.at ? `<div style="display:flex;gap:6px;margin-top:8px;align-items:center"><span class="muted">Did that land?</span><button class="btn" data-fb="up">👍</button><button class="btn" data-fb="down">👎</button><input id="qfbn" placeholder="what was wrong or missing (optional)" style="flex:1"><span id="qfbs" class="muted"></span></div>` : '';
-    $('qa').innerHTML = r.ok ? `<div class="synth" style="font-style:normal;white-space:pre-wrap">${lab(r.answer)}</div>${r.sources?.length ? `<div class="drv">${r.sources.map(s => `<span>${esc(s)}</span>`).join('')}</div>` : ''}${chk}${looked}${fb}` : `<p class="dn">${esc(r.error ?? 'failed')}</p>${looked}`;
-    $('qa').querySelectorAll('button[data-fb]').forEach(b => { b.onclick = async () => {
-      const x = await fetch('/api/desk-ask/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ at: r.at, vote: b.dataset.fb, note: $('qfbn')?.value ?? '' }) }).then(y => y.json()).catch(e => ({ ok: false, error: e.message }));
-      $('qfbs').textContent = x.ok ? 'Thanks: saved.' : `Not saved: ${x.error ?? 'error'}`;
-    }; });
-    if (!$('modal').hidden) globalThis.__askVoice?.speak(r);
-  };
-};
-
+// ── Ask the desk: the conversation panel, js/terminal/askChat.js (its button, the floating mic and holding Space are wired there) ──
 whenDeskAccess(load);
-// ── Ask from anywhere by voice (owner 2026-12-18): the mic above "Ask the desk" and holding Space anywhere (not while typing). js/terminal/askVoice.js ──
-globalThis.askDeskByVoice = text => {
-  if (!$('q')) $('askbtn').click();
-  $('q').value = text; $('qgo').click();
-};
-import('./js/terminal/askVoice.js').then(m => m.mountTalkAnywhere({ btn: $('micbtn'), tip: $('mictip'), askText: t => globalThis.askDeskByVoice(t), enabled: () => $('micbtn').getClientRects().length > 0 && getComputedStyle($('micbtn')).visibility !== 'hidden' })).catch(e => console.warn('voice anywhere', e));
 // the live layer: the trade watcher's state every minute, patched into the cards in place (no re-render, so an open card and its chart stay put)
 // the map's Today layer follows the live layer: redraw it when a new read lands, and only while it is the layer on screen
 addEventListener('marketlive', () => { if (assetSort === 'move' && !$('assets').hidden && $('modal').hidden && !$('assets').matches(':focus-within')) assets(); });
@@ -2181,5 +2156,6 @@ setInterval(() => { if (!document.hidden) { ANA = null; ASC = null; load(); if (
 <script type="module" src="js/terminal/analyticsSplit.js"></script>
 <script type="module" src="js/terminal/terminalFeel.js"></script>
 <script type="module" src="js/terminal/phoneHeader.js"></script>
+<script type="module" src="js/terminal/askChat.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nyFivePm, sessionBounds, sessionDateAt, pickSession, sessionMove, pathOf, peakWindow, reactionAfter, candidateCauses, rankCauses, universe,
-  yieldMoves, ratesLine, deskLine, buildMovedWhy, CB_RX, causeFits, leadCcy } from './movedWhyCore.js';
+  yieldMoves, ratesLine, deskLine, buildMovedWhy, CB_RX, causeFits, leadCcy, moverLine, UNUSUAL_Z, REACT_MIN_SHARE } from './movedWhyCore.js';
 import { shiftDate } from './fxPerfCore.js';
 import { movedWhyHtml } from './movedWhyView.js';
 import './callOfRecord.js';
@@ -195,4 +195,60 @@ test('a headline led by another currency is not a cause for gold or a dollar pai
   assert.equal(causeFits({ kind: 'news', title: t }, eurusd), false);
   assert.equal(causeFits({ kind: 'news', title: t }, audusd), true);
   assert.equal(causeFits({ kind: 'news', title: 'Gold jumps as the Fed signals a pause' }, gold), true);
+});
+
+test('a release the market did not move on is "no reaction": it ranks last and is never the cause in the summary (owner 2026-12-21)', () => {
+  const U = Object.fromEntries(universe().map(m => [m.id, m]));
+  const { causes } = candidateCauses({ eco: ECO, news: NEWS, speeches: SPEECH }, S);
+  const pts = pathOf(m15Drop(1.1), S, 1.1), pk = peakWindow(pts, -1, 'pct');
+  const r = rankCauses(causes, U.EURUSD, { pts, peak: pk, dir: -1, dayMove: -1 });
+  const ifo = r.find(c => /Ifo/.test(c.text));
+  assert.equal(ifo.noReact, true, 'Ifo printed hours before the drop and the pair did not move on it');
+  assert.equal(r.find(c => /Core CPI/.test(c.text)).noReact, false, 'a cause at the move is never marked no reaction');
+  const firstFlat = r.findIndex(c => c.noReact);
+  assert.ok(r.slice(firstFlat).every(c => c.noReact), 'everything after the first no-reaction cause is one too: they rank last');
+  assert.ok(rankCauses(causes, U.EURUSD, {}).every(c => c.noReact === false), 'with no intraday bars nothing is measured, so nothing is marked');
+  assert.equal(moverLine({ label: 'EUR/USD', move: -1, unit: 'pct', z: -3, causes: [ifo] }), 'EUR/USD −1.00% (z −3.0): nothing matched that it reacted to');
+  assert.match(moverLine({ label: 'EUR/USD', move: -1, unit: 'pct', z: -3, causes: [ifo, r[0]].reverse() }), /Core CPI/);
+  assert.match(moverLine({ label: 'EUR/USD', move: -1, unit: 'pct', z: -3, causes: [ifo, r[0]] }), /Core CPI/, 'the summary skips a no-reaction item even when it is listed first');
+  assert.ok(UNUSUAL_Z === 1 && REACT_MIN_SHARE === 0.1);
+});
+
+test('a quiet day says so: movers under z 1 are not ranked as news, pending yields are not repeated on every row', () => {
+  const mk = (id, z, extra = {}) => ({ id, label: id, group: 'fx', unit: 'pct', move: z * 0.3, z, intraday: true, causes: [], noCause: true, rates: null, ...extra });
+  const flat = { kind: 'release', time: '00:30', timing: 'earlier in the session', text: 'AUD Housing Credit 0.6%', react: 0.002, noReact: true };
+  const real = { kind: 'release', time: '13:30', timing: 'at the move', text: 'USD Core CPI 0.5%', react: -0.4, noReact: false };
+  const pend = { text: 'rates: no UK 2y print dated 2026-12-21 yet (the issuers publish a day late)', with: null, legs: [], pending: true };
+  const quiet = { ok: true, ranked: 49, unusual: 0, session: { mode: 'today', date: '2026-12-21', partial: true, why: 'today so far' }, movers: [mk('GBPAUD', -0.9, { causes: [flat], rates: pend }), mk('AUDNZD', 0.9, { causes: [flat] }), mk('X3', 0.4)] };
+  const q = movedWhyHtml(quiet, { max: 5, maxCauses: 2 });
+  assert.match(q, /<b>Nothing unusual so far\.<\/b> No market has moved more than one ordinary day's move; the largest is GBPAUD −0\.27% \(z −0\.9\)/);
+  assert.match(q, /nothing unusual<\/span>/); assert.match(q, /A part day is measured against full days/);
+  const open = q.slice(0, q.indexOf('class="mw-more"'));
+  assert.ok(!/class="mw-row/.test(open), 'no mover is listed up front on a quiet day');
+  assert.match(q, /Show all 3/); assert.equal((q.match(/class="mw-row mw-ord"/g) ?? []).length, 3, 'they are all still there behind "show all"');
+  assert.ok(!/no UK 2y print/.test(q), 'the pending-yields line is not printed on the row');
+  assert.match(q, /today's government yields are not published yet/);
+  assert.match(q, /no cause it reacted to: 1 item printed that session and the market did not move on it/);
+  assert.ok(!/AUD Housing Credit/.test(q), 'the short form does not list what drew no reaction');
+  // a day with real movers: they lead, the ordinary ones wait behind "show all", and the long form keeps everything under a divider
+  const busy = { ...quiet, unusual: 2, movers: [mk('EURUSD', -2.4, { causes: [real, flat] }), mk('GOLD', 1.3), ...quiet.movers] };
+  const b = movedWhyHtml(busy, { max: 5, maxCauses: 2 }), bOpen = b.slice(0, b.indexOf('class="mw-more"'));
+  assert.ok(!/Nothing unusual/.test(b)); assert.match(b, /2 unusual<\/span>/);
+  assert.equal((bOpen.match(/class="mw-row"/g) ?? []).length, 2); assert.ok(!/mw-ord/.test(bOpen));
+  assert.match(bOpen, /USD Core CPI/); assert.match(bOpen, /1 other item printed that session with no reaction/);
+  const w = movedWhyHtml(busy, { max: 0 });
+  assert.equal((w.match(/class="mw-row/g) ?? []).length, 5); assert.match(w, /Inside an ordinary day's move/);
+  assert.match(w, /AUD Housing Credit 0\.6% <span class="mw-nr"[^>]*>· no reaction \(\+0\.00% in 30 min\)/, 'the long form lists it, marked');
+  assert.ok(w.indexOf('GOLD') < w.indexOf('Inside an ordinary') && w.indexOf('Inside an ordinary') < w.indexOf('GBPAUD'));
+  // a payload from before this change (no flags) still draws: unusual is read from z
+  assert.equal((movedWhyHtml({ ok: true, session: {}, movers: [{ id: 'A', label: 'A', unit: 'pct', move: 1, z: 2.2, causes: [] }] }, { max: 5 }).match(/class="mw-row"/g) ?? []).length, 1);
+});
+
+test('buildMovedWhy marks each mover unusual or not and counts them', () => {
+  const END2 = END, bars = { EURUSD: series(END2, 300, 1.1, { last: 1.1 * 0.98 }), GBPUSD: series(END2, 300, 1.3) };
+  const out = buildMovedWhy({ bars, session: S, now: T('2026-11-28T09:00:00Z') });
+  const eur = out.movers.find(m => m.id === 'EURUSD'), gbp = out.movers.find(m => m.id === 'GBPUSD');
+  assert.equal(eur.unusual, true); assert.equal(gbp.unusual, Math.abs(gbp.z) >= 1);
+  assert.equal(out.unusual, out.movers.filter(m => m.unusual).length);
+  assert.equal(eur.noReaction, false); assert.match(out.note, /no reaction/);
 });

@@ -4,7 +4,7 @@
 //     to /api/desk-ask like a typed question. If Whisper cannot run, the browser's own recogniser is tried.
 //   - THE VOICE (jarvisVoiceClient.js makeNeuralVoice): Helix's British voice reads the answer (Kokoro in the browser when it has loaded, else the server's voice,
 //     else the browser's own). A spoken question turns the voice on; the speaker button turns it off and on, remembered in this browser.
-// Loaded only when the Ask box is opened (a dynamic import from desk-terminal.html).
+// Used by the Ask panel (js/terminal/askChat.js), which owns the buttons; this file is the voice and the hold-to-talk behind them.
 import { makePushToTalk } from './pushToTalk.js';
 import { makeNeuralVoice } from './jarvisVoiceClient.js';
 
@@ -20,8 +20,8 @@ export function speechOf(r) {
 export const voiceOn = (store = globalThis.localStorage) => { try { return store?.getItem(VOICE_KEY) === '1'; } catch { return false; } };
 const setVoice = (on, store = globalThis.localStorage) => { try { store?.setItem(VOICE_KEY, on ? '1' : '0'); } catch { /* private window */ } };
 
-/** The buttons, for the Ask box's row. */
-export const askVoiceHtml = on => `<button class="btn" id="qptt" type="button" title="Hold to talk: speak your question, let go to send. Transcribed in this browser; only the text is sent.">🎙 Hold to talk</button><button class="btn" id="qspk" type="button" aria-pressed="${on}" title="Read answers aloud in Helix's voice">${on ? '🔊' : '🔇'}</button>`;
+/** Switch the voice on or off (remembered in this browser). */
+export const setVoiceOn = (on, win = globalThis) => setVoice(!!on, win.localStorage);
 
 export function stopVoice(win = globalThis) { try { ctl?.stop?.(); } catch { /* done */ } ctl = null; try { win.speechSynthesis?.cancel(); } catch { /* none */ } }
 
@@ -70,25 +70,6 @@ export function makeTalker({ win = globalThis, onText, say }) {
   };
 }
 
-/** Turn the voice on (a spoken question is answered aloud). */
-export const voiceUp = (win = globalThis) => setVoice(true, win.localStorage);
-
-/**
- * Wire the buttons in an open Ask box. root = the box; ask(text) sends a question; say(text) writes the status line.
- * Returns { mode() ('voice' | null, for /api/desk-ask), stop() }.
- */
-export function mountAskVoice(root, { ask, say, win = globalThis } = {}) {
-  const pb = root.querySelector('#qptt'), sb = root.querySelector('#qspk'), q = root.querySelector('#q');
-  const paint = () => { const on = voiceOn(win.localStorage); sb.setAttribute('aria-pressed', String(on)); sb.textContent = on ? '🔊' : '🔇'; };
-  sb.onclick = () => { const on = !voiceOn(win.localStorage); setVoice(on, win.localStorage); paint(); if (!on) stopVoice(win); };
-  const talk = makeTalker({ win, say, onText: t => { q.value = t; setVoice(true, win.localStorage); paint(); ask(t); } });
-  talk.warm();       // start loading Whisper now, so the first question is not kept waiting
-  pb.onpointerdown = e => { e.preventDefault(); pb.setAttribute('aria-pressed', 'true'); talk.press(); };
-  const release = () => { pb.setAttribute('aria-pressed', 'false'); talk.release(); };
-  pb.onpointerup = release; pb.onpointerleave = release; pb.onpointercancel = release;
-  return { mode: () => (voiceOn(win.localStorage) ? 'voice' : null), stop: () => stopVoice(win) };
-}
-
 /** Keys that are someone else's: typing in a box, a key another part of the page already used (Replay's play, the time dock), or the Ask box (it has its own button). */
 export function spaceIsOurs(e, doc = globalThis.document) {
   if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return false;
@@ -99,14 +80,15 @@ export function spaceIsOurs(e, doc = globalThis.document) {
 
 /**
  * ASK FROM ANYWHERE (owner 2026-12-18): the floating mic button above "Ask the desk", and holding SPACE anywhere on the page (not while typing).
- * btn = the mic button, tip = a small status line beside it, askText(text) opens the Ask box and asks. Returns { destroy() }.
+ * btn = the mic button, tip = a small status line beside it, askText(text) opens the Ask panel and asks. onPress() runs as the hold starts (the panel
+ * opens, so the listening shows in the thread); onSay(text) is offered each status line first and returns true when it showed it. Returns { destroy() }.
  */
-export function mountTalkAnywhere({ btn, tip, askText, win = globalThis, doc = globalThis.document, enabled = () => true }) {
+export function mountTalkAnywhere({ btn, tip, askText, win = globalThis, doc = globalThis.document, enabled = () => true, onPress = null, onSay = null }) {
   let hideT = 0;
-  const say = t => { tip.textContent = t; tip.hidden = !t; win.clearTimeout(hideT); if (t && !/Listening|Transcribing|Loading/.test(t)) hideT = win.setTimeout(() => { tip.hidden = true; }, 4000); };
+  const say = t => { if (onSay?.(t)) { tip.hidden = true; return; } tip.textContent = t; tip.hidden = !t; win.clearTimeout(hideT); if (t && !/Listening|Transcribing|Loading/.test(t)) hideT = win.setTimeout(() => { tip.hidden = true; }, 4000); };
   const talk = makeTalker({ win, say, onText: t => { say(''); setVoice(true, win.localStorage); askText(t); } });
   const on = v => { btn.setAttribute('aria-pressed', String(v)); btn.classList.toggle('on', v); };
-  btn.addEventListener('pointerdown', e => { e.preventDefault(); on(true); talk.press(); });
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); on(true); onPress?.(); talk.press(); });
   const up = () => { if (!talk.holding()) return; on(false); talk.release(); };
   btn.addEventListener('pointerup', up); btn.addEventListener('pointerleave', up); btn.addEventListener('pointercancel', up);
   btn.addEventListener('pointerenter', () => talk.warm(), { once: true });
@@ -115,7 +97,7 @@ export function mountTalkAnywhere({ btn, tip, askText, win = globalThis, doc = g
     if (!spaceIsOurs(e, doc) || !enabled()) return;
     e.preventDefault();                 // no page scroll, no button press
     if (e.repeat || spaceDown) return;
-    spaceDown = true; on(true); talk.press();
+    spaceDown = true; on(true); onPress?.(); talk.press();
   };
   const ku = e => { if (e.key !== ' ' || !spaceDown) return; e.preventDefault(); spaceDown = false; on(false); talk.release(); };
   const blur = () => { if (spaceDown) { spaceDown = false; on(false); talk.release(); } };

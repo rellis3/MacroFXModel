@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { speechOf, voiceOn, askVoiceHtml, VOICE_KEY, spaceIsOurs } from './askVoice.js';
+import { speechOf, voiceOn, setVoiceOn, VOICE_KEY, spaceIsOurs } from './askVoice.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -14,11 +14,12 @@ const m = new Map(), st = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m
 ok(voiceOn(st) === false, 'the voice starts off (a typed question is not read aloud unless switched on)');
 m.set(VOICE_KEY, '1'); ok(voiceOn(st) === true, 'remembered on');
 ok(voiceOn({ getItem() { throw new Error('x'); } }) === false, 'a blocked store never throws');
-ok(/id="qptt"/.test(askVoiceHtml(false)) && /aria-pressed="true"/.test(askVoiceHtml(true)) && /🔇/.test(askVoiceHtml(false)), 'hold-to-talk and speaker buttons');
+setVoiceOn(false, { localStorage: st }); ok(voiceOn(st) === false, 'switched off'); setVoiceOn(true, { localStorage: st }); ok(voiceOn(st) === true, 'and on again');
 
 const html = fs.readFileSync(path.join(ROOT, 'desk-terminal.html'), 'utf8'), src = fs.readFileSync(path.join(ROOT, 'js/terminal/askVoice.js'), 'utf8');
-ok(/import\('\.\/js\/terminal\/askVoice\.js'\)/.test(html) && !/<script[^>]*askVoice/.test(html), 'loaded only when the Ask box opens');
-ok(/localStorage.getItem\('deskAskVoice'\) === '1' \? 'voice'/.test(html) && /__askVoice\?\.speak\(r\)/.test(html) && /closeModal\(\) \{[^}]*__askVoice\?\.stop\(\)/.test(html), 'asks in voice mode when on, reads the answer, stops when the box closes');
+const chat = fs.readFileSync(path.join(ROOT, 'js/terminal/askChat.js'), 'utf8');
+ok(/<script type="module" src="js\/terminal\/askChat\.js">/.test(html) && /from '\.\/askVoice\.js'/.test(chat) && !/<script[^>]*askVoice/.test(html), 'the Ask panel loads the voice; the page has no second copy');
+ok(/mode: voiceOn\(store\) \? 'voice' : null/.test(chat) && /speak\(r, win\)/.test(chat) && /function close\(\) \{[^}]*stopVoice\(win\)/.test(chat), 'asks in voice mode when on, reads the answer, stops when the panel closes');
 ok(/from '\.\/pushToTalk\.js'/.test(src) && /from '\.\/jarvisVoiceClient\.js'/.test(src), 'the same hold-to-talk and voice as Helix');
 // Space: ours anywhere except while typing, inside the Ask box, or when another part of the page already used the key
 const el = sel => ({ closest: q => (q.split(',').some(x => x.trim() === sel) ? {} : null) });
@@ -28,5 +29,6 @@ ok(spaceIsOurs(ev(), docShut) && spaceIsOurs(ev({ target: el('button') }), docSh
 ok(!spaceIsOurs(ev({ target: el('input') }), docShut) && !spaceIsOurs(ev({ target: el('textarea') }), docShut) && !spaceIsOurs(ev({ target: el('select') }), docShut), 'not while typing');
 ok(!spaceIsOurs(ev({ defaultPrevented: true }), docShut), 'not when another handler used it (Replay play, the time dock)');
 ok(!spaceIsOurs(ev(), docOpen) && !spaceIsOurs(ev({ key: 'a' }), docShut) && !spaceIsOurs(ev({ ctrlKey: true }), docShut), 'not with the Ask box open, other keys or with Ctrl');
-ok(/id="micbtn"[^>]*data-surface="widget\.ask"/.test(html) && /mountTalkAnywhere\(/.test(html), 'the floating mic is owner-only like Ask the desk, and wired');
+ok(/id="micbtn"[^>]*data-surface="widget\.ask"/.test(html) && /mountTalkAnywhere\(/.test(chat) && /setAttribute\('data-surface', 'widget\.ask'\)/.test(chat), 'the floating mic and the panel are owner-only like Ask the desk, and wired');
+ok(/onPress\?\.\(\); talk\.press\(\)/.test(src) && /onPress: \(\) => open\(\{ focus: false \}\)/.test(chat), 'holding to talk opens the panel, so the listening shows in the thread');
 console.log(`askVoice: ${n} checks OK`);

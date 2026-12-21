@@ -17,6 +17,10 @@
 //   With M15 bars, the biggest part of the move is the stretch of at most one hour that moved most in the day's direction; a cause timed within
 //   +-30 min of it is "at the move" and ranks first, then one the market moved at least a quarter of the day's move on in the 30 min after it, then the
 //   rest of the session. Without intraday bars every cause is "same day". When nothing fits, the row says "no matched cause".
+//   NOT EVERYTHING IS A MOVE, AND NOT EVERYTHING THAT PRINTED IS A CAUSE (owner 2026-12-21, a quiet Monday whose "top movers" were z 0.9 with a
+//   housing-credit print that moved nothing listed as the cause): a mover is `unusual` only at |z| >= UNUSUAL_Z (one ordinary day's spread), and a timed
+//   cause the market moved under REACT_MIN_SHARE of the day's move on in the 30 min after (and that is not at the biggest part of the move) is
+//   `noReact`: it ranks last and is never the cause in the one-line summary. The panels lead with the unusual movers and say so when there are none.
 //   "Rates moved too" is the related yield's move on the same date (US 2y for USD legs, each leg's 2y for a cross, US 10y for gold and silver, the home
 //   10y for an index, the other tenor for a yield), with whether it moved the way the market did. Coincidence in time, never a proven cause.
 //   The desk's view is the call of record (js/terminal/callOfRecord.js callOf), set against the move as evidence: "went its way" / "went against it".
@@ -28,6 +32,8 @@ export const AUTO_TODAY_AFTER_H = 4;
 export const AT_MOVE_MS = 30 * 60_000;
 export const PEAK_BARS = 4;   // M15 bars: the biggest part of the move is at most one hour
 export const MAX_CAUSES = 4;
+export const UNUSUAL_Z = 1;            // under this the move is inside one ordinary day's spread for that market
+export const REACT_MIN_SHARE = 0.1;    // a cause the market moved less than a tenth of the day's move on (30 min after) drew no reaction
 const fin = v => v != null && Number.isFinite(+v);
 const round = (v, dp) => (fin(v) ? +(+v).toFixed(dp) : null);
 const sgn = v => (v > 0 ? 1 : v < 0 ? -1 : 0);
@@ -245,9 +251,12 @@ export function rankCauses(cands, m, { pts = null, peak = null, dir = 0, dayMove
       else if (fin(react) && fin(dayMove) && Math.abs(dayMove) > 0 && react * dir >= 0.25 * Math.abs(dayMove)) { timing = 'moved it'; rank = 2; }
       else { timing = c.ms < peak.from ? 'earlier in the session' : 'later in the session'; rank = 1; }
     }
+    // measured, away from the move, and the market did not move on it: printed that session, but not a cause
+    const flat = timing !== 'at the move' && fin(react) && (Math.abs(react) < (m.unit === 'bp' ? 0.05 : 0.005) || (fin(dayMove) && Math.abs(react) < REACT_MIN_SHARE * Math.abs(dayMove)));
+    if (flat) rank = 0;
     const nd = c.kind === 'news' ? newsDir(c, m) : 0;
     out.push({ kind: c.kind, at: fin(c.ms) ? new Date(c.ms).toISOString() : null, time: fin(c.ms) && c.timed ? londonHm(c.ms) : null, timing, text: c.text,
-      react: fin(react) ? round(react, m.unit === 'bp' ? 1 : 3) : null, readDir: nd || null, readWith: nd && dir ? nd === dir : null, score: rank + c.weight });
+      react: fin(react) ? round(react, m.unit === 'bp' ? 1 : 3) : null, noReact: flat, readDir: nd || null, readWith: nd && dir ? nd === dir : null, score: rank + c.weight });
   }
   out.sort((a, b) => b.score - a.score || (a.at ?? '').localeCompare(b.at ?? ''));
   // one line per story: the same headline on two feeds is one cause
@@ -272,7 +281,7 @@ export function ratesLine(m, ym, dir, session) {
   if (!m.rates?.length) return null;
   const legs = m.rates.map(([ccy, k, s]) => ({ id: YIELD_ID(ccy, k), label: `${YIELD_OF[ccy].country} ${k === 'y2' ? YIELD_OF[ccy].t2 : YIELD_OF[ccy].t10}`, s, ...(ym?.[YIELD_ID(ccy, k)] ?? {}) }));
   const have = legs.filter(l => fin(l.bp));
-  if (!have.length) return { text: `rates: no ${legs.map(l => l.label).join(' / ')} print dated ${session.date} yet (the issuers publish a day late)`, with: null, legs };
+  if (!have.length) return { text: `rates: no ${legs.map(l => l.label).join(' / ')} print dated ${session.date} yet (the issuers publish a day late)`, with: null, legs, pending: true };
   const parts = have.map(l => `${l.label} ${signed(l.bp, 1, ' bp')}${fin(l.z) && Math.abs(l.z) >= 1.5 ? ` (z ${signed(l.z, 1)})` : ''}`);
   let impl = 0, signedLegs = have.filter(l => l.s);
   if (signedLegs.length && signedLegs.length === legs.filter(l => l.s).length) impl = sgn(signedLegs.reduce((a, l) => a + l.s * l.bp, 0));
@@ -300,7 +309,8 @@ export function deskLine(call, mover) {
 /** The one-line summary of a mover. */
 export function moverLine(r) {
   const head = `${r.label} ${fmtMove(r.move, r.unit)}${fin(r.z) ? ` (z ${signed(r.z, 1)})` : ''}`;
-  const top = r.causes[0];
+  const top = r.causes.find(c => !c.noReact);
+  if (!top && r.causes.length) return `${head}: nothing matched that it reacted to`;
   return top ? `${head}: ${top.text}${top.time ? ` at ${top.time}` : ''}${top.timing !== 'same day' ? `, ${top.timing}` : ''}` : `${head}: no matched cause`;
 }
 
@@ -342,7 +352,7 @@ export function buildMovedWhy({ bars = {}, m15 = {}, yields = {}, eco = [], news
       id: m.id, label: m.label, group: m.group, unit: m.unit, move: round(mv.move, m.unit === 'bp' ? 1 : 3), z: round(mv.z, 2), level: mv.level ?? null,
       intraday: !!peak,
       peak: peak ? { from: new Date(peak.from).toISOString(), to: new Date(peak.to).toISOString(), fromHm: londonHm(peak.from), toHm: londonHm(peak.to), move: round(peak.move, m.unit === 'bp' ? 1 : 3), share: round(peak.share, 2) } : null,
-      causes, noCause: !causes.length, rates: ratesLine(m, ym, dir, session),
+      unusual: Math.abs(mv.z) >= UNUSUAL_Z, causes, noCause: !causes.length, noReaction: causes.length > 0 && causes.every(c => c.noReact), rates: ratesLine(m, ym, dir, session),
     };
     r.line = moverLine(r);
     return r;
@@ -350,8 +360,8 @@ export function buildMovedWhy({ bars = {}, m15 = {}, yields = {}, eco = [], news
   return {
     ok: movers.length > 0, at: fin(now) ? new Date(now).toISOString() : null,
     session: { mode: session.mode, date: session.date, from: new Date(session.from).toISOString(), to: new Date(session.to).toISOString(), partial: !!session.partial, why: session.why },
-    movers, ranked: rows.length, universe: U.length, heldBack: held, skipped, sources: asOf,
+    movers, unusual: rows.filter(r => Math.abs(r.mv.z) >= UNUSUAL_Z).length, ranked: rows.length, universe: U.length, heldBack: held, skipped, sources: asOf,
     missing: Object.entries(errors ?? {}).map(([k, why]) => ({ key: k, why: String(why).slice(0, 160) })),
-    note: 'Ranked by z: the session\'s move over the spread of that market\'s daily moves in the past year (a partial day against full days). Causes are what printed, was said or was headlined that session for the market\'s currencies, ranked by timing against the biggest hour of the move where M15 bars exist; held-back releases are never used. Coincidence in time, not proof; no model reads it. Market data, not a call.',
+    note: 'Ranked by z: the session\'s move over the spread of that market\'s daily moves in the past year (a partial day against full days). Causes are what printed, was said or was headlined that session for the market\'s currencies, ranked by timing against the biggest hour of the move where M15 bars exist; held-back releases are never used. A move under z 1 is inside an ordinary day; a release or headline the market did not move on in the 30 minutes after is marked no reaction. Coincidence in time, not proof; no model reads it. Market data, not a call.',
   };
 }
