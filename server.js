@@ -31044,7 +31044,11 @@ app.get('/api/oi-today', async (req, res) => {
       return res.json({ ..._oiTodayCache.payload, cached: true });
     }
 
-    const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};
+    const storeAll = (await _coreOiRead(kv, { kvSafe: true })) ?? {};
+    // a market the core withholds (its book failed the quality check: an empty or half-parsed book, walls at 0) is not served here either
+    // (2026-12-22: US30 failed in the core, yet this route still served its put/call ratio, max pain and levels)
+    const _oiQ = await _coreOiStore().catch(() => null), withheld = Object.entries(_oiQ?.quality?.byKey ?? {}).filter(([, s]) => s === 'fail').map(([k]) => k);
+    const store = Object.fromEntries(Object.entries(storeAll).filter(([k]) => !withheld.includes(k)));
 
     // P(touch) per pair, same path the zones export uses. Fail-safe: any pair that
     // errors simply has no touch labels — a missing probability is honest, a wrong

@@ -25,7 +25,7 @@ export const QUALITY = [
   { id: 'book', what: 'the book holds open interest (calls + puts > 0)', fail: 'empty: no OI parsed' },
   { id: 'walls', what: 'call and put walls within 25% of spot', warn: 'beyond 25%', fail: 'beyond 60% (a price-scale or contract fault)' },
   { id: 'max-pain', what: 'max pain within 25% of spot', warn: 'beyond 25%', fail: 'beyond 60% (a price-scale or contract fault)' },
-  { id: 'pc', what: 'the put/call ratio is 0-20', warn: 'above 20', fail: 'negative (impossible)' },
+  { id: 'pc', what: 'the put/call ratio is 0-10', warn: '10 to 20', fail: 'above 20 (one side of the book did not parse: GBP/USD read 46 on 2026-12-22 with 777 calls against 35,771 puts) or negative' },
   { id: 'basis', what: 'the store’s futures basis within 10% of spot (commodity carry between contract months is real)', warn: 'beyond 10% (a roll or a stale leg)' },
   { id: 'warning', what: 'the pipeline raised no data warning', warn: 'it did (shown as written)' },
 ];
@@ -108,7 +108,7 @@ export function qualityOf(m, now = Date.now()) {
     Q.rule('book', (m.totalCallOI ?? 0) + (m.totalPutOI ?? 0) > 0, 'fail', 'no open interest parsed'),
     fin(m.callWall) || fin(m.putWall) ? Q.inRange('walls', wall, { soft: [0, 25], hard: [0, 60], unit: '% from spot' }) : null,
     Q.inRange('max-pain', dist(m.maxPain, m.spot), { soft: [0, 25], hard: [0, 60], unit: '% from spot' }),
-    Q.inRange('pc', m.pcRatio, { soft: [0, 20], hard: [0, Infinity] }),
+    Q.inRange('pc', m.pcRatio, { soft: [0, 10], hard: [0, 20] }),
     basisPct == null ? null : Q.rule('basis', basisPct <= 10, 'warn', `futures basis ${basisPct.toFixed(2)}% of spot`),
     Q.rule('warning', !m.dataWarning, 'warn', String(m.dataWarning ?? '').slice(0, 200)),
   ]);
