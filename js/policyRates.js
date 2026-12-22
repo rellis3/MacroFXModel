@@ -25,6 +25,7 @@
  */
 import { URLS as OS_URLS } from './core/officialStats.js';
 import { parseCbpolDaily } from './worldRates.js';
+import * as Q from './core/quality.js';
 
 export const SOURCES = {
   USD: { label: 'Fed funds target range, midpoint', fred: 'DFEDTARU', fredLower: 'DFEDTARL' },
@@ -141,34 +142,90 @@ export function spreadsToUsd(rates = {}) {
 }
 
 /**
- * A decision the published series have not caught up with yet. FRED's Fed range moves the day AFTER an FOMC (the 9 Dec 2026 hike to
- * 4.00-4.25 still read 3.75-4.00 the next morning), and the other banks' series lag by a day or more. The live release tracker
- * (/api/release-reactions `live`) holds the decided rate within minutes. A tracked decision on or after a bank's as-of date, whose
- * rate differs from the series, replaces it, marked `fromDecision` with the series value kept as `seriesRate`. JPY is the BoJ target (from
- * 2026-12-12; before that it was the call rate and was never replaced); its call rate rides along as `overnight`. Pure; rows: { ccy, event, ms, surprise: { actual } }.
+ * A DECISION PRINT LAID OVER A LAGGING PUBLISHER SERIES (rewritten 2026-12-22, owner: "one answer per quantity, every number dated").
+ * The fault it fixes: on 2026-12-22 /api/policy-rates held JPY 1.25 though the BoJ set 1.50 on 12-18 (BIS lags a week or two, and the live release
+ * tracker's own row had no actual), and EUR 2.50 though the ECB moved on 12-17 (ECBDFR changes on the EFFECTIVE date, the Wednesday after; the
+ * calendar prints the main refinancing rate, which the old rule skipped). The priced path is measured against this rate, so cb-pricing then showed
+ * a move already made as "priced for the next meeting" (+58.9 bp for the ECB).
+ *
+ * rows: decision rows from the calendar stores (the eco grid, the live surprise reader, the release tracker): { ccy, event, ms, actual | surprise.actual,
+ * prev }. Per bank the LATEST decision print is compared with the publisher series (USD: the range's upper bound; EUR: the deposit rate, and a main
+ * refinancing rate print is read as deposit = refi - 15 bp, the ECB's corridor since 2024-09-18):
+ *   - they agree within 1 bp                                                   the publisher series stands
+ *   - the print is NEWER than the series' date                                 the print is the rate, source "decision print <date>", fromDecision set
+ *   - the series is dated on or after the print but still sits at the print's PREVIOUS value, within CATCH_UP_DAYS of the decision
+ *                                                                              the same (a series carried forward daily has a newer date and the old rate)
+ *   - anything else (the series has had its chance and says otherwise)         the publisher value is KEPT and a warning names both
+ * Returns { rates, warnings: [{ ccy, why, decision, publisher }], decisions: { CCY: { date, rate, prev, event, status } } }. Pure.
  */
-const DECISION_EVENT = /\b(funds rate|cash rate|policy rate|bank rate|overnight rate|deposit (facility )?rate|interest rate decision|rate decision)\b/i;
-export function withDecisions(rates = {}, rows = [], now = Date.now()) {
-  const out = { ...rates };
-  const latestBy = {};
+const DECISION_EVENT = /\b(funds rate|cash rate|policy rate|bank rate|overnight rate|deposit (facility )?rate|interest rate decision|rate decision|main refinancing rate|refinancing rate|refi rate)\b/i;
+export const DECISION_TOL = 0.0101;      // 1 bp (in percentage points, with float slack)
+export const CATCH_UP_DAYS = 10;         // an ECB change takes effect within a week; FRED's Fed range moves the next day; BIS lags a week or two (its date lags too)
+export const DECISION_WARN_DAYS = 45;    // older than this a print can have been superseded by a decision we do not hold: no warning is raised on it
+export const ECB_CORRIDOR = 0.15;        // main refinancing rate minus deposit facility rate (operational framework from 2024-09-18)
+const pctOf = v => { const x = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace('%', '').trim()); return Number.isFinite(x) && /^-?[\d.]/.test(String(v ?? '').trim()) ? x : NaN; };
+const r4p = v => +v.toFixed(4);
+/** The decision rows among calendar rows, one shape: { ccy, event, ms, day, value, prev, refi }. Unreadable actuals ("<1.50%", null) are dropped. */
+export function decisionRows(rows = [], now = Date.now()) {
+  const out = [];
   for (const r of rows ?? []) {
-    const c = r?.ccy, a = parseFloat(String(r?.surprise?.actual ?? '').replace('%', ''));
-    if (!c || !out[c] || !Number.isFinite(a) || !Number.isFinite(r.ms) || r.ms > now || !DECISION_EVENT.test(r.event ?? '')) continue;
-    if (c === 'EUR' && !/deposit/i.test(r.event) && /refi|main/i.test(r.event)) continue;   // the ECB series is the deposit rate
-    if (!latestBy[c] || r.ms > latestBy[c].ms) latestBy[c] = { ...r, value: a };
-  }
-  for (const [c, r] of Object.entries(latestBy)) {
-    const cur = out[c], day = new Date(r.ms).toISOString().slice(0, 10);
-    if (!cur?.asOf || day < cur.asOf) continue;
-    const at = new Date(r.ms).toISOString();
-    if (c === 'USD') {
-      if (Math.abs(r.value - (cur.upper ?? cur.rate)) < 1e-9) continue;
-      const step = Number.isFinite(cur.upper) && Number.isFinite(cur.lower) ? cur.upper - cur.lower : 0.25;
-      out.USD = { rate: +(r.value - step / 2).toFixed(3), lower: +(r.value - step).toFixed(3), upper: r.value, asOf: day, fromDecision: at, seriesRate: cur.rate, source: `Fed funds target range from the ${day} decision (live release tracker; FRED has not updated yet)` };
-    } else {
-      if (Math.abs(r.value - cur.rate) < 1e-9) continue;
-      out[c] = { ...(cur.overnight != null ? { overnight: cur.overnight, overnightAsOf: cur.overnightAsOf, overnightSource: cur.overnightSource } : {}), rate: r.value, asOf: day, fromDecision: at, seriesRate: cur.rate, source: `${SOURCES[c]?.label ?? c} from the ${day} decision (live release tracker; the published series has not updated yet)` };
-    }
+    const c = r?.ccy, ev = String(r?.event ?? ''), ms = Number.isFinite(r?.ms) ? r.ms : Date.parse(String(r?.at ?? ''));
+    if (!c || !SOURCES[c] || !Number.isFinite(ms) || ms > now || !DECISION_EVENT.test(ev) || /unemploy|inflation|mortgage|prime rate|lending/i.test(ev)) continue;
+    const a = pctOf(r.actual ?? r.surprise?.actual); if (!Number.isFinite(a)) continue;
+    const refi = c === 'EUR' && !/deposit/i.test(ev) && /refi|main/i.test(ev), p = pctOf(r.prev ?? r.previous ?? r.surprise?.prev);
+    out.push({ ccy: c, event: ev, ms, day: new Date(ms).toISOString().slice(0, 10), value: refi ? r4p(a - ECB_CORRIDOR) : a, prev: Number.isFinite(p) ? (refi ? r4p(p - ECB_CORRIDOR) : p) : null, refi, printed: a,
+      raw: { ccy: c, event: ev, ms, actual: r.actual ?? r.surprise?.actual, prev: r.prev ?? r.previous ?? r.surprise?.prev ?? null } });   // raw: the row as a store keeps it (server.js _prDecisionRows)
   }
   return out;
+}
+export function overlayDecisions(rates = {}, rows = [], now = Date.now()) {
+  const out = { ...rates }, warnings = [], decisions = {}, latestBy = {};
+  // per bank the newest decision day; on that day a non-refi row beats a refi one, a row with its previous value beats one without, then the later minute
+  const better = (a, b) => (a.day !== b.day ? a.day > b.day : a.refi !== b.refi ? !a.refi : (a.prev != null) !== (b.prev != null) ? a.prev != null : a.ms > b.ms);
+  for (const d of decisionRows(rows, now)) if (out[d.ccy] && (!latestBy[d.ccy] || better(d, latestBy[d.ccy]))) latestBy[d.ccy] = d;
+  for (const [c, d] of Object.entries(latestBy)) {
+    const cur = out[c], sRate = c === 'USD' ? (cur.upper ?? cur.rate) : cur.rate, sDate = cur?.asOf ?? null;
+    const rec = decisions[c] = { date: d.day, rate: d.value, prev: d.prev, event: d.event, ...(d.refi ? { from: `main refinancing rate ${d.printed}% less the ${Math.round(ECB_CORRIDOR * 100)} bp corridor` } : {}), status: 'agrees' };
+    if (!sDate || !Number.isFinite(sRate) || Math.abs(d.value - sRate) <= DECISION_TOL) continue;
+    const ageD = (now - d.ms) / 864e5, atPrev = d.prev != null && Math.abs(d.prev - sRate) <= DECISION_TOL;
+    const lay = d.day > sDate ? 'the publisher series is dated before the decision'
+      : d.day === sDate && d.prev == null ? 'the publisher series is dated the decision day and holds the rate from before the announcement'
+        : atPrev && ageD <= CATCH_UP_DAYS ? `the publisher series (as of ${sDate}) still holds the pre-decision ${sRate}%` : null;
+    if (!lay) {
+      rec.status = 'disagrees';
+      if (ageD <= DECISION_WARN_DAYS) warnings.push({ ccy: c, decision: { date: d.day, rate: d.value, event: d.event }, publisher: { rate: sRate, asOf: sDate, source: cur.source ?? null },
+        why: `the decision print (${d.event}, ${d.day}: ${d.value}%${rec.from ? `, from the ${rec.from}` : ''}) and the publisher series (${cur.source ?? SOURCES[c]?.label ?? c}: ${sRate}% as of ${sDate}) disagree by ${Math.round(Math.abs(d.value - sRate) * 100)} bp; the publisher value is kept` });
+      continue;
+    }
+    rec.status = 'overlaid';
+    const at = new Date(d.ms).toISOString(), src = `decision print ${d.day} (${d.event}${rec.from ? `: ${rec.from}` : ''}; ${lay})`;
+    if (c === 'USD') {
+      const step = Number.isFinite(cur.upper) && Number.isFinite(cur.lower) ? cur.upper - cur.lower : 0.25;
+      out.USD = { rate: +(d.value - step / 2).toFixed(3), lower: +(d.value - step).toFixed(3), upper: d.value, asOf: d.day, fromDecision: at, seriesRate: cur.rate, seriesAsOf: sDate, source: `Fed funds target range, midpoint · ${src}` };
+    } else {
+      out[c] = { ...(cur.overnight != null ? { overnight: cur.overnight, overnightAsOf: cur.overnightAsOf, overnightSource: cur.overnightSource } : {}), rate: d.value, asOf: d.day, fromDecision: at, seriesRate: cur.rate, seriesAsOf: sDate, source: `${SOURCES[c]?.label ?? c} · ${src}` };
+    }
+  }
+  return { rates: out, warnings, decisions };
+}
+/** The rates only (the shape every older caller takes). */
+export function withDecisions(rates = {}, rows = [], now = Date.now()) { return overlayDecisions(rates, rows, now).rates; }
+
+/** The /api/policy-rates quality block (js/core/quality.js conventions): one item per bank; a decision/publisher disagreement and a carried or fallback rate warn. */
+export const QUALITY = [
+  { id: 'decision', what: 'the latest decision print and the publisher series agree (1 bp), or the print is laid over a series that has not caught up', warn: 'they disagree: the publisher value is kept and both are named' },
+  { id: 'source', what: 'the bank\'s own series answered', warn: 'a carried last-good reading or a lagging fallback (BIS)' },
+  { id: 'fetch', what: 'a rate is held for the bank', warn: 'none: the source failed' },
+];
+export function qualityOf(rates = {}, errors = {}, warnings = [], now = Date.now()) {
+  const items = {};
+  for (const c of Object.keys(SOURCES)) {
+    const v = rates[c], w = warnings.find(x => x.ccy === c);
+    items[c] = Q.item([
+      Q.rule('fetch', !!v && Number.isFinite(v.rate), 'warn', `no policy rate held${errors[c] ? `: ${String(errors[c]).slice(0, 120)}` : ''}`),
+      v ? Q.rule('decision', !w, 'warn', w?.why) : null,
+      v ? Q.rule('source', !v.carried && !v.fallback, 'warn', v.carried ? `last good reading carried (${String(v.error ?? 'source failed').slice(0, 100)})` : `fallback source ${v.fallback}`) : null,
+    ]);
+  }
+  return Q.summarise(items, { now });
 }

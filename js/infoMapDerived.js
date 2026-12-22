@@ -1303,6 +1303,7 @@ export const DERIVED = {
      "js/terminal/pricedVsDeskCore.js",
      "js/terminal/pricedVsDeskView.js",
      "js/terminal/ratePathsCore.js",
+     "js/terminal/ratesReadView.js",
      "js/terminal/tabRegistry.js",
      "js/terminal/terminalTabs.js"
     ],
@@ -4709,6 +4710,7 @@ export const DERIVED = {
      "js/terminal/fxPerfView.js",
      "js/terminal/movedWhyCore.js",
      "js/terminal/movedWhyView.js",
+     "js/terminal/ratesReadView.js",
      "js/terminal/worldBoards.js",
      "js/terminal/worldMonitorCore.js",
      "js/terminal/worldMonitorView.js"

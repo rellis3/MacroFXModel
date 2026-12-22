@@ -314,7 +314,7 @@ import { attribution as _atAttribution, attributionRecord as _atRecord } from '.
 import { bookRisk as _rkBookRisk } from './js/deskRisk.js';
 import { isoWeek as _wkIso, weekBooks as _wkBooks, weekCalendar as _wkCalendar, validateWeekly as _wkValidate, weeklyNote as _wkNote } from './js/weeklyDesk.js';   // agent 19
 import { DAY_MARKETS as _DF_MARKETS, realisedShape as _dfRealised, validateDayForecast as _dfValidate, scoreDayForecast as _dfScore, dayForecastRecord as _dfRecord } from './js/dayForecast.js';   // Phase 3's day-forecast writer
-import { policyRates as _prRates, spreadsToUsd as _prSpreads, withDecisions as _prWithDecisions } from './js/policyRates.js';   // each central bank's policy rate, from its own series
+import { policyRates as _prRates, spreadsToUsd as _prSpreads, overlayDecisions as _prOverlay, decisionRows as _prDecisionRowsOf, qualityOf as _prQuality } from './js/policyRates.js';   // each central bank's policy rate, from its own series
 import { expectations as _cbExpect } from './js/cbExpectations.js';   // what the futures price for each bank
 import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, wireText as _nwText } from './js/newsAnalyst.js';   // agent 21
 import { isPreview as _nwIsPreview, pairImpacts as _nwPairs, reactionMarkets as _nwReactMarkets, reactionStart as _nwReactStart, scoreMarket as _nwScoreMarket, headlineReaction as _nwHeadReact, recordRow as _nwRecordRow, appendRecord as _nwAppendRecord, aggregateRecord as _nwAggregate } from './js/newsImpact.js';
@@ -8983,12 +8983,34 @@ app.get('/api/terminal-bundle', async (req, res) => {
 let _prCache = { at: 0, data: null }, _prLastGood = {};
 // The published series lag a decision by a day or more (FRED's Fed range the morning after the 9 Dec 2026 hike still read 3.75-4.00), so
 // a decision the live release tracker holds is laid over the cached series on every read (js/policyRates.js withDecisions), spreads redone.
+// 2026-12-22 (owner: one answer per quantity, every number dated): the decision rows come from EVERY calendar store, not the tracker alone. On 12-22 the
+// rate read JPY 1.25 four days after the BoJ set 1.50 (the tracker's row had no actual; the eco grid's did) and EUR 2.50 five days after the ECB moved
+// (the calendar prints the refinancing rate; ECBDFR changes on the effective date). js/policyRates.js overlayDecisions holds the rule; the answer also
+// carries warnings (a print and a publisher that disagree: the publisher is kept, both named), decisions (the latest print per bank) and a quality block.
+// The latest decision row per bank is kept in KV (core_rates_read_decisions_v1) so the overlay outlives the calendar grid's window of a few days.
+const _PR_DEC_KV = 'core_rates_read_decisions_v1';
+let _prDec = { at: 0, rows: [], stored: null };
+async function _prDecisionRows(now = Date.now()) {
+  if (_prDec.at && now - _prDec.at < 5 * 60_000) return _prDec.rows;
+  const raw = [];
+  try { await _rrxLoad(false); raw.push(...(_rrx0.log ?? [])); } catch { /* the tracker is not loaded */ }
+  try { await _lsrEnsureLog(); raw.push(...(_lsr0.log ?? [])); } catch { /* the live reader is not loaded */ }
+  try { const g = await Promise.race([_wbEcoGet(), new Promise(r => setTimeout(() => r(null), 8000))]); raw.push(...(g?.rows ?? [])); } catch { /* no calendar grid */ }
+  if (_prDec.stored == null) { try { const v = JSON.parse((await kv.get(_PR_DEC_KV)) ?? '{}'); _prDec.stored = v && typeof v === 'object' ? v : {}; } catch { _prDec.stored = {}; } }
+  const latest = { ..._prDec.stored }; let changed = false;
+  for (const d of _prDecisionRowsOf(raw, now)) {
+    const k = `${d.ccy}|${d.refi ? 'refi' : 'rate'}`, old = latest[k];
+    if (!old || d.ms > old.ms || (d.ms === old.ms && d.raw.prev != null && old.prev == null)) { latest[k] = d.raw; changed = true; }
+  }
+  if (changed) { _prDec.stored = latest; kv.put(_PR_DEC_KV, JSON.stringify(latest)).catch(e => console.warn('[policy-rates] decision store:', e.message)); }
+  _prDec = { ..._prDec, at: now, rows: Object.values(latest) };
+  return _prDec.rows;
+}
 async function _policyRatesNow() {
   const data = await _policyRatesSeries();
   try {
-    await _rrxLoad(false);
-    const rates = _prWithDecisions(data.rates, _rrx0.log, Date.now());
-    if (Object.values(rates).some(v => v?.fromDecision)) return { ...data, rates, spreadToUsdBp: _prSpreads(rates) };
+    const now = Date.now(), o = _prOverlay(data.rates, await _prDecisionRows(now), now);
+    return { ...data, rates: o.rates, spreadToUsdBp: _prSpreads(o.rates), decisions: o.decisions, warnings: o.warnings, quality: _prQuality(o.rates, data.errors ?? {}, o.warnings, now) };
   } catch { /* the series as published */ }
   return data;
 }
@@ -9643,6 +9665,7 @@ const _srHttpError = (status, message) => Object.assign(new Error(message), { st
 let _askBusy = false, _askDay = { date: null, n: 0, web: 0 };
 const _ASK_WEB_CAP = 40;
 const _askCoreStores = () => ({
+  'rates-read': () => _coreRatesReadStore(),   // what rates did overnight: the like-for-like 2y gaps, the priced paths and how both moved (js/core/ratesRead.js)
   'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'curve': _coreCurveStore, 'ccy-strength': _coreCcysStore, 'fundamental-core': _coreFundStore,
   'surprise-z': _coreSzStore, 'cot': _coreCotStore, 'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'oi': _coreOiStore,
   'vol-forecast': _coreVfStore, 'swing-bias': _coreSwingStore, 'swing-book': _coreSwingBookStore, 'macro-regime': _coreMacroRegimeStore,
@@ -16020,7 +16043,12 @@ app.get('/api/rate-diff', async (_req, res) => {
   try {
     const p = await _coreElRead(kv, 'rateDiff');   // core read (js/core/econLevels.js readEngine), same parse
     if (!p) return res.json({ ok: false, error: 'No rate differential data yet — click Refresh.' });
-    res.json({ ok: true, ...p, ..._coreElDataAsOf(p) });   // asOf = the oldest currency's last observation (monthly data), so the desk pack ages the data, not the build
+    // 2026-12-22: the numbers and their meaning are unchanged (owner rule); the answer now SAYS what they are, so no reader takes them for a like-for-like gap
+    res.json({ ok: true, ...p, ..._coreElDataAsOf(p), likeForLike: false, legs: Object.fromEntries(Object.entries(p.availability ?? {}).map(([c, a]) => [c, a?.[0]?.series ?? null])),
+      notes: ['Monthly averages, dated the 1st of their month (see latestDate per currency): weeks old by construction.',
+        'NOT like for like: the USD leg is the 2-year Treasury yield (GS2); GBP is Bank Rate; the others are call-money or 3-month interbank rates. A difference between two of these legs mixes tenors.',
+        'The like-for-like read is the 2-year gap on a common date: /api/core/rates-read (data.ccys[CCY].gap, data.pairs[PAIR]).',
+        'Still read as an input, unchanged, by: the bias engine V1 rates driver, the macro scorecard rateDiff dimension (the fundamental-core rates pillar), the hedging carry, the state page and the Desk Pack rates_cb feed.'] });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _rateDiffRunning = false;
@@ -23104,6 +23132,8 @@ async function _cbpBuild(now = Date.now()) {
     if (b?.rungs?.length) hist[c] = { asOf: h.json.asOf ?? `${h.day}T06:30:00Z`, policy: h.json.policy?.[c]?.rate ?? b.policy ?? null, kind: b.kind, rungs: b.rungs };
   }));
   const body = _cbpBuildPricing({ futures, boe, boeSince, policy: pr.rates ?? {}, calendars: cals, hist, now });
+  // a decision print that disagrees with the publisher rate the path is measured against (js/policyRates.js overlayDecisions): the core's policy-base check reads it
+  if (pr.warnings?.length) body.policyWarnings = Object.fromEntries(pr.warnings.map(w => [w.ccy, w.why]));
   return { ...body, ...(futures?.banks ? {} : { futuresNote: 'no futures pull held: run scripts/rates_line/run_cb_expectations.bat on the laptop (IB Gateway open)' }) };
 }
 app.get('/api/cb-pricing', async (_req, res) => {
@@ -24207,7 +24237,7 @@ app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore, 'state-risk': _coreStateRiskStore, 'market-stats': () => _coreMarketStatsIndex() });
+  'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore, 'state-risk': _coreStateRiskStore, 'market-stats': () => _coreMarketStatsIndex(), 'rates-read': () => _coreRatesReadStore() });
 // ── THE MORNING, REPLAYED (js/core/morningReplay.js, layer 5: explaining work the desk has already done) ──────────────────
 // morning-replay.html walks one stored morning scene by scene, in the desk's own top-down order. Nothing is re-run and nothing
 // is invented: every scene is a quotation from `desk_run_<date>`, which keeps each analyst's report and what it was handed,
@@ -24662,6 +24692,39 @@ app.get('/api/core/e/:key', async (req, res) => {
     res.json(_coreWrapEngine(key, r.json, { envelope }));
   } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
 });
+// ── dataset: rates read (js/core/ratesRead.js, layer 3; owner 2026-12-22) ── the like-for-like 2y gap to USD on a common date, its 1/5/20-day change with a z,
+// the policy rate with its date, the priced path and how it moved since the previous stored snapshot, a stale flag per currency, and the ranked "what moved
+// in rates" sentences. Built in process from the yield-2y and cb-pricing core stores, the 2y store's points (js/core/yield2y.js readStore) and
+// _policyRatesNow(); cached 5 minutes, nothing fetched per request. The snapshots (KV core_rates_read_snaps_v1, one small row per London day, the day's last
+// reading standing) are written by the ratesReadSnap service; the comparison starts from the first stored day.
+let _rrdCache = { at: 0, body: null }, _rrdSnaps = null;
+async function _rrdSnapsRead() {
+  if (_rrdSnaps) return _rrdSnaps;
+  const RR = await import('./js/core/ratesRead.js');
+  try { const v = JSON.parse((await kv.get(RR.SNAP_KV)) ?? '[]'); _rrdSnaps = Array.isArray(v) ? v : []; } catch { return []; }   // a failed read is not cached: the next call asks again
+  return _rrdSnaps;
+}
+async function _coreRatesReadStore() {
+  if (_rrdCache.body && Date.now() - _rrdCache.at < 5 * 60_000) return _rrdCache.body;
+  const RR = await import('./js/core/ratesRead.js'), now = Date.now();
+  const [yield2y, store, cbPricing, policyRates, snaps] = await Promise.all([_coreY2Store().catch(() => null), _y2Read().catch(() => null), _coreCbpStore().catch(() => null),
+    _policyRatesNow().catch(() => null), _rrdSnapsRead().catch(() => [])]);
+  const series = Object.fromEntries(Object.entries(store?.byCcy ?? {}).map(([c, v]) => [c, v?.points ?? []]));
+  const body = RR.coreStore({ yield2y, series, cbPricing, policyRates, snaps }, now, _dpLondonDate(now));
+  _rrdCache = { at: now, body };
+  return body;
+}
+async function _rrdSnapTick() {
+  const RR = await import('./js/core/ratesRead.js'), now = Date.now(), cb = await _coreCbpStore();
+  if (!cb?.ok) return;
+  const m = RR.mergeSnaps(await _rrdSnapsRead(), RR.snapRow(cb, _dpLondonDate(now), now));
+  if (!m.changed) return;
+  await kv.put(RR.SNAP_KV, JSON.stringify(m.list));
+  _rrdSnaps = m.list; _rrdCache = { at: 0, body: null };
+}
+svcInterval('ratesReadSnap', () => _rrdSnapTick().catch(e => console.error('[rates-read]', e.message)), 30 * 60_000);
+svcBoot('ratesReadSnap', () => _rrdSnapTick().catch(e => console.error('[rates-read]', e.message)), 150_000, 25 * 60_000);
+app.get('/api/core/rates-read', _coreStoreRoute(_coreRatesReadStore));
 // @@CORE_DATASETS@@ (the next datasets are added above this line)
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
 // Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency

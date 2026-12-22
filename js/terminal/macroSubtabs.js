@@ -14,7 +14,7 @@ export const MACRO_SUBS = [
   { id: 'policy', alias: 'policy', label: 'Rates & central banks',
     blocks: ['panel.macro.cbsummary', 'panel.macro.cbpricing', 'panel.macro.taylor', 'panel.macro.cbcards', 'panel.macro.cbboard', 'panel.macro.cbfutures', 'panel.macro.ratediff', 'panel.macro.pathdiff', 'panel.macro.ratesboard', 'panel.macro.fedyields', 'panel.macro.boepath', 'panel.macro.ratecycle', 'panel.macro.fomcstrip', 'panel.macro.speakers', 'panel.macro.speechdrift'] },
   { id: 'rates', alias: 'rates', label: 'Curve & yields',
-    blocks: ['panel.macro.legchart', 'panel.macro.curve', 'panel.macro.globalyields', 'panel.macro.realyields', 'panel.macro.termprem', 'panel.macro.jgb', 'panel.macro.inflation', 'panel.macro.fiscalauct'] },
+    blocks: ['panel.macro.ratesnight', 'panel.macro.legchart', 'panel.macro.curve', 'panel.macro.globalyields', 'panel.macro.realyields', 'panel.macro.termprem', 'panel.macro.jgb', 'panel.macro.inflation', 'panel.macro.fiscalauct'] },
   { id: 'economy', alias: 'economy', label: 'Economy',
     blocks: ['panel.macro.engines', 'panel.macro.scorecard', 'panel.macro.nowcasts', 'panel.macro.cli', 'panel.macro.releases'] },
   { id: 'credit', alias: 'credit', label: 'Credit & liquidity',

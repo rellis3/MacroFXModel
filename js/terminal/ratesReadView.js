@@ -1,0 +1,156 @@
+// js/terminal/ratesReadView.js: draws "Rates overnight" from the core dataset rates-read (/api/core/rates-read, js/core/ratesRead.js). ONE dataset, no
+// second calculation: this file only formats what the core answered. Pure HTML builders (tested in ratesReadView.test.mjs) plus one mount helper.
+//   panelHtml      the Overview / Macro panel: the ranked "what moved in rates" sentences, then one row per currency (2y, gap to USD, the gap's 1-day
+//                  change with its z, the policy rate, what is priced for the next meeting and how that moved since the previous stored snapshot)
+//   pairRowsHtml   the Pair / Deep tab Rates card's 2-year rows (the like-for-like gap for that pair, replacing the mismatched short-rate differential)
+//   ccyGapHtml     the currency modal's line (2y print and the gap to USD)
+// Every number sits beside its date. A stale row is greyed AND says "stale" with its date in text. No green / red: a rates move is described, never
+// turned into a direction. An unusual move (|z| >= 1.5, the dataset's own threshold) is marked.
+import { esc } from './fxPerfView.js';
+
+const fin = v => v != null && v !== '' && Number.isFinite(+v);
+const MINUS = '−';
+export const sg = (v, dp = 1, u = '') => (fin(v) ? `${+v > 0 ? '+' : +v < 0 ? MINUS : ''}${Math.abs(+v).toFixed(dp)}${u}` : '–');
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "2026-12-18" -> "18 Dec"; the year is added when it is not `refYear` ("4 Feb 27"). */
+export function dShort(iso, refYear = null) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? '')); if (!m) return '';
+  return `${+m[3]} ${MON[+m[2] - 1]}${refYear != null && +m[1] !== +refYear ? ` ${m[1].slice(2)}` : ''}`;
+}
+const yearOf = env => +String(env?.data?.today ?? env?.builtAt ?? '').slice(0, 4) || null;
+const unusualZ = env => env?.data?.rules?.unusualZ ?? 1.5;
+const isUnusual = (z, env) => fin(z) && Math.abs(+z) >= unusualZ(env);
+const zHtml = (z, n, env) => (fin(z) ? `<span class="rr-z${isUnusual(z, env) ? ' rr-zbig' : ''}" title="the change against its own last ${n} changes of this length">z ${sg(z, 2)}</span>` : '');
+const dateTag = (iso, env, word = '') => (iso ? `<span class="rr-d">${word ? `${word} ` : ''}${esc(dShort(iso, yearOf(env)))}</span>` : '');
+const cell = (label, html, extra = '') => `<div class="rr-c${extra}" data-l="${esc(label)}">${html}</div>`;
+
+function y2Cell(r, env) {
+  const y = r.y2 ?? {};
+  if (!fin(y.level)) return cell('2y yield', `<span class="muted">no 2y series held</span>`);
+  const est = y.newest?.estimated ? `<div class="rr-sub">est. <span class="mono">${(+y.newest.level).toFixed(2)}%</span> ${dateTag(y.newest.date, env)} <span title="${esc(`estimated from ${y.newest.source ?? 'a proxy series'}: the change of the proxy, never its level`)}">(estimated, not official)</span></div>` : '';
+  return cell('2y yield', `<span class="mono rr-n">${(+y.level).toFixed(2)}%</span> ${dateTag(y.date, env)}${y.stale ? ` <span class="chip rr-stalechip">stale · ${esc(dShort(y.date, yearOf(env)))}</span>` : ''}${est}`);
+}
+function gapCell(r, env) {
+  if (r.ccy === 'USD') return cell('Gap to USD', '<span class="muted">the base</span>');
+  const g = r.gap;
+  if (!g?.ok || !fin(g.bp)) return cell('Gap to USD', `<span class="muted">${esc(g?.withheld ? `withheld: ${g.withheld}` : g?.staleWhy ?? 'no common date')}</span>`);
+  return cell('Gap to USD', `<span class="mono rr-n">${sg(g.bp, 1)} bp</span> ${dateTag(g.date, env)}${g.estimated ? ' <span class="rr-sub">one leg estimated</span>' : ''}${g.stale && !r.y2?.stale ? ` <span class="chip rr-stalechip">stale · ${esc(dShort(g.date, yearOf(env)))}</span>` : ''}`);
+}
+function chgCell(r, env) {
+  const usd = r.ccy === 'USD', c = usd ? r.y2?.chg : r.gap?.chg, d1 = c?.d1, label = usd ? '2y, 1-day change' : 'Gap, 1-day change';
+  if (!d1 || !fin(d1.bp)) return cell(label, `<span class="muted">${esc(d1?.why ?? 'no change held')}</span>`);
+  const more = ['d5', 'd20'].filter(k => fin(c?.[k]?.bp)).map(k => `${k === 'd5' ? '5d' : '20d'} <span class="mono">${sg(c[k].bp, 1)}</span>${fin(c[k].z) ? ` <span class="rr-z${isUnusual(c[k].z, env) ? ' rr-zbig' : ''}">z ${sg(c[k].z, 1)}</span>` : ''}`).join(' · ');
+  return cell(label, `<span class="mono rr-n">${sg(d1.bp, 1)} bp</span> ${zHtml(d1.z, d1.n, env) || `<span class="rr-sub" title="${esc(d1.zWhy ?? '')}">no z</span>`} ${dateTag(d1.fromDate, env, 'from')}${more ? `<div class="rr-sub">${more} bp</div>` : ''}`,
+    isUnusual(d1.z, env) ? ' rr-hot' : '');
+}
+function policyCell(r, env) {
+  const p = r.policy ?? {};
+  if (!fin(p.rate)) return cell('Policy rate', '<span class="muted">not held</span>');
+  const dec = p.fromDecision ? ' <span class="rr-sub" title="the decision print, until the publisher series catches up">decision print</span>' : '';
+  return cell('Policy rate', `<span class="mono rr-n" title="${esc(p.source ?? '')}">${+(+p.rate).toFixed(3)}%</span> ${dateTag(p.asOf, env)}${dec}${p.warning ? ` <span class="chip gold" title="${esc(p.warning)}">check</span>` : ''}`);
+}
+function pricedCell(r, env) {
+  const p = r.pricing ?? {}, y = yearOf(env);
+  if (!fin(p.nextBp)) return cell('Priced, next meeting', `<span class="muted">${esc(p.nextMeeting ? `${dShort(p.nextMeeting, y)}: ` : '')}${esc(p.why ?? 'no priced path')}</span>`);
+  const m = p.moved?.next, mv = m && fin(m.chgBp)
+    ? `<div class="rr-sub${isUnusual(m.z, env) ? ' rr-hotline' : ''}">moved <span class="mono">${sg(m.chgBp, 1)} bp</span> ${fin(m.z) ? zHtml(m.z, m.n, env) : '<span title="' + esc(m.why ?? '') + '">no z yet</span>'} since ${esc(dShort(p.moved.since, y))}</div>`
+    : `<div class="rr-sub">moved: ${esc(shortWhy(m?.why ?? p.moved?.why))}</div>`;
+  const m12 = fin(p.m12Bp) ? `<div class="rr-sub">12m <span class="mono">${sg(p.m12Bp, 1)} bp</span>${fin(p.moved?.m12?.chgBp) ? ` (moved <span class="mono">${sg(p.moved.m12.chgBp, 1)}</span>)` : ''}</div>` : '';
+  return cell('Priced, next meeting', `<span class="mono rr-n">${sg(p.nextBp, 1)} bp</span> <span class="rr-d">for ${esc(dShort(p.nextMeeting, y))}</span>${mv}${m12}`, isUnusual(m?.z, env) ? ' rr-hot' : '');
+}
+/** The reason a move is null, cut to what fits a cell (the full text is in the dataset). */
+export function shortWhy(why) {
+  const w = String(why ?? '');
+  if (!w) return 'no earlier snapshot';
+  if (/starts from the first stored day|no snapshot from a previous day/.test(w)) return 'no earlier day stored yet';
+  if (/has not updated since/.test(w)) return 'source not updated since the last snapshot';
+  if (/rolled from/.test(w)) return 'the next meeting changed';
+  if (/policy rate changed/.test(w)) return 'the policy rate changed in between';
+  if (/days old, limit/.test(w)) return 'last snapshot too old';
+  return w.length > 70 ? `${w.slice(0, 67)}…` : w;
+}
+
+function rowHtml(r, env) {
+  return `<div class="rr-row${r.stale ? ' rr-stale' : ''}" data-ccy="${esc(r.ccy)}"><div class="rr-c rr-ccy"><b>${esc(r.ccy)}</b> <span class="rr-bank">${esc(r.bank ?? '')}</span></div>${y2Cell(r, env)}${gapCell(r, env)}${chgCell(r, env)}${policyCell(r, env)}${pricedCell(r, env)}</div>`;
+}
+function movesHtml(env) {
+  const d = env.data ?? {}, moves = d.moves ?? [], un = d.unranked ?? [], any = moves.some(m => m.unusual);
+  const li = m => `<li class="${m.unusual ? 'rr-mhot' : 'rr-mord'}">${m.unusual ? '<span class="chip gold">unusual</span> ' : ''}${esc(m.text)}</li>`;
+  const lead = !moves.length ? `<p class="rr-quiet">No dated rates move can be ranked yet${d.movesNote ? ` (${esc(d.movesNote)})` : ''}.</p>`
+    : any ? '' : `<p class="rr-quiet"><b>Nothing unusual.</b> No rates move since the previous close is ${unusualZ(env)} or more of its own typical moves; the three largest:</p>`;
+  const unHtml = un.length ? `<div class="rr-un"><span class="lbl">Priced paths, not ranked yet</span><ul class="rr-moves">${un.map(m => `<li class="rr-mord">${esc(m.text)}</li>`).join('')}</ul></div>` : '';
+  return `<div class="rr-top"><span class="lbl">What moved in rates</span>${lead}${moves.length ? `<ol class="rr-moves">${moves.map(li).join('')}</ol>` : ''}${unHtml}</div>`;
+}
+
+/** The panel's inner HTML (a card). env = the /api/core/rates-read answer; null = still loading. */
+export function panelHtml(env, { title = 'Rates overnight' } = {}) {
+  const head = sub => `<div class="ch"><span class="lbl">${esc(title)}</span>${sub ? `<span class="r muted">${sub}</span>` : ''}</div>`;
+  if (!env) return `<div class="card rr-card">${head('')}<p class="muted">Loading the rates read…</p></div>`;
+  if (!env.data?.ccys) return `<div class="card rr-card">${head('')}<p class="muted">${esc(env.error ?? 'The rates read is not available.')}</p></div>`;
+  const d = env.data, y = yearOf(env), order = ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'NZD', 'CHF'].filter(c => d.ccys[c]);
+  const px = env.sources?.find(s => s.id === 'cb-pricing')?.asOf, staleN = order.filter(c => d.ccys[c].stale).length;
+  const sub = [`as of ${esc(dShort(d.today, null))} ${esc(String(d.today ?? '').slice(0, 4))}`, px ? `pricing ${esc(dShort(px, y))} ${esc(String(px).slice(11, 16))} UTC` : '', d.snapshots?.previous ? `previous snapshot ${esc(dShort(d.snapshots.previous, y))}` : 'no earlier snapshot stored yet',
+    staleN ? `${staleN} stale` : ''].filter(Boolean).join(' · ');
+  const hdr = `<div class="rr-row rr-hdr"><div class="rr-c">Currency</div><div class="rr-c">2y yield</div><div class="rr-c">Gap to USD</div><div class="rr-c">1-day change</div><div class="rr-c">Policy rate</div><div class="rr-c">Priced, next meeting</div></div>`;
+  const foot = ['2y against 2y on a date both legs hold, in basis points; nothing is carried forward, a stale row keeps its own date', `z = the change against its own past changes (n up to ${Math.max(0, ...order.map(c => d.ccys[c].gap?.chg?.d1?.n ?? d.ccys[c].y2?.chg?.d1?.n ?? 0))} days held)`,
+    'priced, not forecast'].join(' · ');
+  return `<div class="card rr-card">${head(sub)}${movesHtml(env)}<div class="rr-grid">${hdr}${order.map(c => rowHtml(d.ccys[c], env)).join('')}</div>
+<p class="muted rr-foot">${esc(foot)}. Description only: no figure here says which way a market should go.</p></div>`;
+}
+
+/** The like-for-like 2y gap for a pair, base a minus quote b, from data.pairs (stored under the market convention; flipped here when the page asks the other way round). */
+export function pairGap(env, a, b) {
+  const P = env?.data?.pairs; if (!P || !a || !b) return null;
+  const direct = P[`${a}${b}`], inv = P[`${b}${a}`], p = direct ?? inv; if (!p) return null;
+  if (direct) return p;
+  const neg = v => (fin(v) ? -v : v), flip = c => (c ? { ...c, bp: neg(c.bp), z: neg(c.z) } : c);
+  return { ...p, base: a, quote: b, bp: neg(p.bp), legs: p.legs ? { a: p.legs.b, b: p.legs.a } : null, chg: p.chg ? { d1: flip(p.chg.d1), d5: flip(p.chg.d5), d20: flip(p.chg.d20) } : null };
+}
+/** The Rates card's two rows (label + value pairs for a .tt-kv grid). */
+export function pairRowsHtml(env, a, b) {
+  const lab = (t, title = '') => `<b title="${esc(title)}">${t}</b>`;
+  if (!env) return `${lab('2-year gap')}<span class="muted">loading the rates read…</span>`;
+  const g = pairGap(env, a, b), y = yearOf(env), T = 'each leg\'s 2-year government yield on a date both hold (/api/core/rates-read): like for like, base minus quote';
+  if (!g?.ok || !fin(g.bp)) return `${lab('2-year gap', T)}<span class="muted">${esc(g?.staleWhy ?? `no 2-year pair held for ${a}/${b}`)}</span>`;
+  const c = k => { const x = g.chg?.[k]; return fin(x?.bp) ? `${k.slice(1)}d <span class="mono">${sg(x.bp, 1)}</span>${fin(x.z) ? ` <span class="rr-z${isUnusual(x.z, env) ? ' rr-zbig' : ''}">z ${sg(x.z, 1)}</span>` : ''}` : `${k.slice(1)}d –`; };
+  return `${lab(`2-year gap, as of ${esc(dShort(g.date, y))}`, T)}<span class="${g.stale ? 'rr-stale' : ''}"><span class="mono">${sg(g.bp, 1)} bp</span> <span class="muted">${esc(a)} ${(+g.legs.a.level).toFixed(2)}% ${MINUS} ${esc(b)} ${(+g.legs.b.level).toFixed(2)}%${g.estimated ? ', one leg estimated' : ''}</span>${g.stale ? ` <span class="chip rr-stalechip">stale · ${esc(dShort(g.date, y))}</span>` : ''}</span>
+${lab('Gap change, bp', 'the change of that gap over 1, 5 and 20 observations, with each change\'s z against its own past changes')}<span>${['d1', 'd5', 'd20'].map(c).join(' · ')}</span>`;
+}
+/** The currency modal's line: the 2y print and the like-for-like gap to USD, each with its date. */
+export function ccyGapHtml(env, c) {
+  const r = env?.data?.ccys?.[c]; if (!r) return env ? '' : '<div class="muted" style="font-size:11px;margin-top:4px">2-year gap to USD: loading…</div>';
+  const y = yearOf(env), y2 = fin(r.y2?.level) ? `2-year yield <span class="mono">${(+r.y2.level).toFixed(2)}%</span>, ${esc(dShort(r.y2.date, y))}${r.y2.stale ? ' <span class="chip rr-stalechip">stale</span>' : ''}` : 'no 2-year series held';
+  if (c === 'USD') return `<div class="rr-modal${r.stale ? ' rr-stale' : ''}">${y2}</div>`;
+  const g = r.gap, ch = k => (fin(g?.chg?.[k]?.bp) ? `${k.slice(1)}d ${sg(g.chg[k].bp, 1)}` : null);
+  const gap = g?.ok && fin(g.bp) ? `2-year gap to USD, as of ${esc(dShort(g.date, y))}: <span class="mono">${sg(g.bp, 1)} bp</span>${['d1', 'd5', 'd20'].map(ch).filter(Boolean).length ? ` <span class="muted">(${['d1', 'd5', 'd20'].map(ch).filter(Boolean).join(', ')} bp)</span>` : ''}` : `2-year gap to USD: ${esc(g?.staleWhy ?? 'not held')}`;
+  return `<div class="rr-modal${r.stale ? ' rr-stale' : ''}">${y2}<br>${gap}</div>`;
+}
+
+// ── mount: one fetch shared by every host on the page (the route caches 5 minutes) ───────────────────────────────────────────────────────────────
+export const REFRESH_MS = 5 * 60_000;
+const TITLES = { 'panel.ov.ratesnight': 'Rates overnight', 'panel.macro.ratesnight': 'Rates overnight' };
+let state = { at: 0, data: null, p: null };
+const on = id => (typeof globalThis.deskSurfaceOn === 'function' ? globalThis.deskSurfaceOn(id) !== false : true);
+async function getJson(url) { try { const r = await fetch(url, { credentials: 'same-origin' }); return r.ok ? await r.json() : { ok: false, error: `${url} answered HTTP ${r.status}` }; } catch (e) { return { ok: false, error: `${url}: ${e.message}` }; } }
+/** The dataset (fetched at most once per REFRESH_MS). */
+export function get() {
+  if (state.data && Date.now() - state.at < REFRESH_MS - 5_000) return Promise.resolve(state.data);
+  state.p ??= getJson('/api/core/rates-read').then(d => { state = { at: Date.now(), data: d, p: null }; fill(); return d; });
+  return state.p;
+}
+/** A host's inner HTML from the last fetch (the page calls this while it builds its own HTML, so a re-render keeps the panel). */
+export const inner = surface => (on(surface) ? panelHtml(state.data, { title: TITLES[surface] ?? 'Rates overnight' }) : '');
+/** Fill every host on the page: <div data-rr-host="<surface id>">. */
+export function fill() {
+  if (typeof document === 'undefined') return;
+  for (const h of document.querySelectorAll('[data-rr-host]')) h.innerHTML = inner(h.dataset.rrHost);
+}
+function start() {
+  if (!document.getElementById('rrCss')) { const l = document.createElement('link'); l.id = 'rrCss'; l.rel = 'stylesheet'; l.href = 'js/terminal/rates-read.css'; document.head.appendChild(l); }
+  const tick = () => { if (!document.hidden) get(); };
+  tick(); setInterval(tick, REFRESH_MS);
+}
+if (typeof document !== 'undefined' && !globalThis.__ratesReadNoAutoStart) {
+  globalThis.ratesRead = { data: () => state.data, get, inner, fill, panelHtml, pairRowsHtml, ccyGapHtml, pairGap };
+  start();
+}

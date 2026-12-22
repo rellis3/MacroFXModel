@@ -270,13 +270,19 @@ function policyDriver(c, inputs, issueMs) {
   const what = p.proxy ? `2y yield ${sgn(p.weekBp, 0)}bp over the week (proxy, futures ${/stale/.test(p.futuresWhy ?? '') ? 'stale' : 'missing'})` : `${p.horizon ?? '6m'} priced ${sgn(p.weekBp, 0)}bp over the week`;
   return { ...base, ...(p.proxy ? { source: `${p.source ?? '2y government yield'} + /api/macro-scorecard cbSentiment`, proxy: true } : {}), d, asOf: p.asOf, reading: `${what}${stOk ? `; stance ${st.score >= TH.stance ? 'hawkish' : st.score <= -TH.stance ? 'dovish' : 'neutral'} (${sgn(st.score)}, ${st.meetingDate ?? ''})` : ''}`, policyD: d };
 }
+/**
+ * The fault in this driver's INPUT, said on its output (2026-12-22 review; the input itself is left as tested and recorded: V1 inputs are frozen).
+ * /api/rate-diff is a monthly average dated the 1st of its month, and its legs are not one tenor: the USD leg is the 2-year Treasury yield, GBP is Bank
+ * Rate, the others call-money or 3-month interbank rates. So "vs the 8 average" sets a 2-year yield against overnight rates. `d` is unchanged.
+ */
+export const RATES_CAVEAT = asOf => `input not like for like: a monthly average${asOf ? ` (month of ${String(asOf).slice(0, 7)})` : ''}; the USD leg is a 2-year yield, the other legs overnight or 3-month rates, so the gap to "the 8 average" mixes tenors. The like-for-like 2-year gap is /api/core/rates-read`;
 function ratesDriver(c, inputs, issueMs, avg) {
   const r = inputs?.rates?.[c], base = { key: 'rates', label: 'Rate differential trend', w: CCY_WEIGHTS.rates, source: '/api/rate-diff' };
   const bad = r ? unusable(r.asOf, issueMs, MAX_AGE_DAYS.rates) : 'no short rate';
   if (bad || !fin(r.z)) return { ...base, d: null, why: bad ?? 'no z (too little history)' };
   const gap = fin(r.level) && fin(avg) ? r.level - avg : null;
   const d = clamp(band(r.z, TH.ratesZ) + (gap == null ? 0 : gap >= TH.ratesGapPp ? 1 : gap <= -TH.ratesGapPp ? -1 : 0), -2, 2);
-  return { ...base, d, asOf: r.asOf, reading: `short rate ${fin(r.level) ? `${r.level.toFixed(2)}%` : '?'}${gap == null ? '' : ` (${sgn(gap)}pp vs the 8 average)`}, z ${sgn(r.z)} vs its own history` };
+  return { ...base, d, asOf: r.asOf, reading: `short rate ${fin(r.level) ? `${r.level.toFixed(2)}%` : '?'}${gap == null ? '' : ` (${sgn(gap)}pp vs the 8 average)`}, z ${sgn(r.z)} vs its own history`, caveat: RATES_CAVEAT(r.asOf) };
 }
 function dataDriver(c, inputs, issueMs, w = CCY_WEIGHTS.data, key = 'data', label = 'Data momentum') {
   const x = inputs?.data?.[c], base = { key, label, w, source: '/api/macro-scorecard' };

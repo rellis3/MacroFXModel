@@ -239,6 +239,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 | `event-calendar` Economic calendar | 1 | adopted (2026-12-06) | `js/core/eventCalendar.js`, `/api/core/event-calendar` (fetchWeekEvents, values unchanged) | ~20 readers share fetchWeekEvents; a second ForexFactory pull in _refreshCalFeed | The two ForexFactory pulls folded into one (ffWeek 10-minute shared copy) after the compare agreed 103/103 and 23/23 on the new week |
 | `tga` Treasury General Account | 1 | switching (2026-12-12) | `js/core/tga.js`, `/api/core/tga` (FRED WTREGEN week average, FRED WDTGAL Wednesday level, the Treasury statement daily close; three definitions kept apart, $bn) | liquidity pulse, the Feed, state layer DTS read (switched, identical by construction, checked on the live sources); liquidity board, COG shadow DTS parse, Helix funding archive (not yet) | Switch the WTREGEN-in-$M readers once net liquidity reads TGA from here |
 | `market-stats` Market stats (stat-trader base rates) | 3 | shadow (2026-12-12) | `js/core/marketStats.js`, `/api/core/market-stats` (?inst= today's state + odds from here; no inst = tables held; `/base` = the full table) over the study tables (analysis/output/market-stats/web) + the shared desk-bars pulls | the market-stats page Live tab's browser calc (moved unchanged; 966/966 renders identical on production bars, 9 markets) | Readers: market-stats page (switched), day-card live odds lines (new). CONTEXT only: no direction. Next: any system that wants a range's odds reads here, never the study files |
+| `rates-read` Rates read (like-for-like 2y gap, priced path, the day's repricing) | 3 | switching (2026-12-22) | `js/core/ratesRead.js`, `/api/core/rates-read`; daily snapshots KV `core_rates_read_snaps_v1` (service `ratesReadSnap`) | on SCREENS: the mismatched short-rate differential from `/api/rate-diff` (Pair / Deep Rates card "Short leg" rows, the currency modal bar). `/api/rate-diff` itself stays and now says it is not like for like | Engines NOT switched by rule (tested or recorded inputs): bias engine V1 rates driver, macro scorecard `rateDiff`, hedging carry, state page, Desk Pack `rates_cb`. z against ~90 stored 2y points (n about 88), not 250. The priced-path repricing needs two stored days; its z needs 20 |
 | `state-risk` State: risk appetite | 3 | shadow (2026-12-21) | `js/core/stateRisk.js`, `/api/core/state-risk` (+ `?date=`, `/history`); the state contract `js/core/stateContract.js` | none yet: the pilot of `plans/STATE_ENGINES_SPEC.md` (engine 7 of 11). No maths of its own, the core risk state in the state contract | A week of saved days (22:30 London, KV `core_state_risk_<date>`) with state and score equal to `risk-state`; then the next consolidation engines (policy, liquidity, catalyst, vol) |
 
 ### Wrapped engines (2026-12-03, like for like)
@@ -652,3 +653,28 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
   - **The forward record across the bump.** Stored snapshots (`swing_book_<date>`), index rows and trades keep the version that made them and are
     never re-graded. Open trades run to their tested hold or stop. `bookStats.byVersion` reads the closed record split by the version that
     opened each trade (rule 5). The asset-bias intraday reads now name the swing book version of their midnight snapshot.
+- **2026-12-22 (later): the rates side of the first screen (owner: the analysis made better and correct, one answer per quantity, every number dated).**
+  A review found three faults: the "rate differential" on screens was `/api/rate-diff`, a monthly series weeks old that sets a US 2-YEAR yield against
+  other countries' overnight or 3-month rates; `/api/policy-rates` lagged decisions (JPY 1.25 four days after the BoJ set 1.50, EUR 2.50 five days after
+  the ECB moved), so `cb-pricing` showed a move already made as "priced for the next meeting" (+58.9 bp for the ECB) and its check passed; and the
+  day's repricing was on no first screen.
+  - **`rates-read`, layer 3** (`js/core/ratesRead.js`, `/api/core/rates-read`, cached 5 minutes, built in process from `yield-2y`, `cb-pricing` and
+    the policy rates). Per currency: the official 2y print and its date (the estimated day flagged), the gap to the US 2y on a date BOTH legs hold, its
+    1 / 5 / 20-observation change with a z against its own past changes (n stated; about 88 today because the 2y store keeps ~90 points), the policy
+    rate with its date and source, the priced next meeting and 12 months and how each moved since the previous stored snapshot, a stale flag with the
+    reason, and the three largest moves by |z| as dated sentences. `data.pairs` holds the same gap for the 28 crosses. A stale row keeps its own date
+    and is never dropped or carried forward. Description only.
+  - **Snapshots.** `cb-pricing` holds only a 1-week change, so the dataset stores its own: KV `core_rates_read_snaps_v1`, one row a London day (the
+    day's last reading stands), service `ratesReadSnap` every 30 minutes, written only on change. The comparison is null with its reason until two
+    days exist; a z on it needs 20 stored daily changes. Never back-filled.
+  - **Policy rates on decision day** (`js/policyRates.js` `overlayDecisions`). The latest decision print per bank from every calendar store (the eco
+    grid, the live reader, the tracker; kept in KV `core_rates_read_decisions_v1`) is the rate when it is newer than the publisher series, or when the
+    series is dated later but still sits at the print's previous value within 10 days (the ECB's deposit rate changes on the effective date; the
+    calendar prints the refinancing rate, read as deposit = refi - 15 bp). Source "decision print <date>". Once the publisher has caught up and they
+    disagree by more than 1 bp the publisher is kept and a warning names both (`/api/policy-rates` `warnings`, `quality`).
+  - **`cb-pricing` check `policy-base`**: FAILS (the bank is withheld) when the first meeting's step is over 35 bp while the policy rate's date is
+    before the bank's latest decision date, or a decision print disagrees with it.
+  - **Screens switched**: the Overview and Macro > Curve & yields "Rates overnight" panel (`js/terminal/ratesReadView.js`), the Pair / Deep Rates
+    card (2-year gap for the pair, replacing "Short leg" and "Short-leg gap z"), the currency modal. **Engines left as tested, the fault said on
+    their output**: `/api/rate-diff` (`likeForLike: false`, `legs`, `notes`), the bias engine V1 rates driver (`caveat`). Not touched: the macro
+    scorecard `rateDiff` dimension, the hedging carry, the state page, the Desk Pack `rates_cb` feed.
