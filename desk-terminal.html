@@ -933,7 +933,9 @@ function riskFlagsHtml(rf) {
   const chips = on.map(f => `<span class="chip dn" title="${esc(`ON: ${f.detail ?? ''}`)}"><b>ON</b> · ${esc(f.label)}${f.value != null ? ` · ${esc(flagValue(f))}` : ''}</span>`).join(' ');
   const quiet = l => l.map(f => `<span title="${esc(f.detail ?? '')}">${esc(f.label)}${f.value != null ? ` (${esc(flagValue(f))})` : ''}</span>`).join(' · ');
   const line = (head, l) => (l.length ? `<p class="muted rf-quiet" style="font-size:12px;margin:6px 0 0"><b>${head}:</b> ${quiet(l)}</p>` : '');
-  return `${chips ? `<div class="drv">${chips}</div>` : ''}${line(on.length ? 'Off' : `All ${off.length} flags read are off`, off)}${line('Not read', nr)}`;
+  // these are daily closes, not the live session: say which close (2026-12-22: "CALM" from the previous close stood undated through a 2% Nasdaq fall)
+  const ds = [...new Set(fl.map(f => f.asOf).filter(Boolean))].sort(), asOf = ds.length ? `<p class="muted" style="font-size:12px;margin:6px 0 0"><b>Closes as of ${esc(ds[0])}${ds.at(-1) !== ds[0] ? ` to ${esc(ds.at(-1))}` : ''}.</b> Today's session is not in this read; the header tape is the live one.</p>` : '';
+  return `${chips ? `<div class="drv">${chips}</div>` : ''}${line(on.length ? 'Off' : `All ${off.length} flags read are off`, off)}${line('Not read', nr)}${asOf}`;
 }
 function enrichOverview() {
   const el = $('xo'); if (!el) return;
@@ -1211,8 +1213,10 @@ function header() {
   if (!r?.ok || !r.head?.ok) { $('bookchip').className = 'chip dn'; $('bookchip').textContent = 'no book today'; }
   else {
     const t = new Date(r.finishedAt).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' });
-    $('bookchip').className = 'chip pur'; $('bookchip').textContent = `book ${r.date} · ${t}`;
-    $('bookchip').title = `${r.mode ? `${r.mode} run, ` : ''}finished ${t} London`;
+    // an old book must not look like today's (2026-12-22: the chip was the same purple whatever the date): on a weekday, a book from another day is red
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: LONDON }), wd = new Date().toLocaleDateString('en-GB', { timeZone: LONDON, weekday: 'short' }), old = r.date !== today && !/Sat|Sun/.test(wd);
+    $('bookchip').className = old ? 'chip dn' : 'chip pur'; $('bookchip').textContent = old ? `book ${r.date} · NOT TODAY'S` : `book ${r.date} · ${t}`;
+    $('bookchip').title = `${old ? 'No desk run has finished today: this is the last stored book. ' : ''}${r.mode ? `${r.mode} run, ` : ''}finished ${t} London`;
     // what has printed since the book was written, and whether an update has re-read it (owner 2026-12-10: the morning's write-ups went stale silently)
     const bookMs = Date.parse(r.finishedAt), now = Date.now(), sc = $('sincechip');
     const since = (D.ev ?? []).filter(e => e.impact === 'high' && +e.ms > bookMs && +e.ms <= now).sort((a, b) => a.ms - b.ms);
@@ -1284,7 +1288,7 @@ function recordCard() {
   const r = D.rec?.record;
   if (!r) return '';
   return `<div class="card"><div class="ch"><span class="lbl">The desk's record</span><span class="r" style="min-width:0"><span class="chip" style="white-space:normal">${esc(String(r.label ?? 'running').replace(/\s*\((?:[\w-]+\/)+[\w.-]+\.md\)/g, ' under the pre-registration'))}</span></span></div>
-<div class="grid g4" style="gap:10px">${[['Counted days', r.eligibleDays, ''], ['Mean day', r.S?.mean == null ? '–' : f(r.S.mean) + ' u', dirCls(r.S?.mean)], ['vs single analyst', f(r.vsControl?.mean), dirCls(r.vsControl?.mean)], ['Lean side first', r.race?.leanFirstShare == null ? '–' : Math.round(r.race.leanFirstShare * 100) + '%', '']].map(([k, v, c]) => `<div><span class="lbl">${k}</span><div class="mono ${c}" style="font-size:20px;font-weight:700">${v}</div></div>`).join('')}</div>
+<div class="grid g4" style="gap:10px">${[['Counted days', r.eligibleDays, ''], ['Mean day', r.S?.mean == null ? '–' : f(r.S.mean) + ' u' + (r.S.ci ? `<span class="muted" style="display:block;font-size:11px;font-weight:400" title="The range the true daily average plausibly sits in, and what chance alone gave (placebo). A range that spans zero means no measured skill yet.">likely ${f(r.S.ci.lo)} to ${f(r.S.ci.hi)}${r.placebo?.meanOfDayMeans != null ? ` · chance ${f(r.placebo.meanOfDayMeans)}` : ''}</span>` : ''), r.S?.ci && r.S.ci.lo <= 0 && r.S.ci.hi >= 0 ? '' : dirCls(r.S?.mean)], ['vs single analyst', f(r.vsControl?.mean), dirCls(r.vsControl?.mean)], ['Lean side first', r.race?.leanFirstShare == null ? '–' : Math.round(r.race.leanFirstShare * 100) + '%<span class="muted" style="display:block;font-size:11px;font-weight:400">a coin gives 50%</span>', '']].map(([k, v, c]) => `<div><span class="lbl">${k}</span><div class="mono ${c}" style="font-size:20px;font-weight:700">${v}</div></div>`).join('')}</div>
 <p class="muted">Judged at 120+ counted days under the pre-registration. Until then a running number, nothing tuned to it. Grades ("A+ conviction") are the book's own conviction, not a tested hit rate; scores run −5..+5, signed by direction.</p></div>`;
 }
 function releasesCard() {
@@ -1945,7 +1949,8 @@ ${rows.map((r, k) => (k % every === 0 ? `<text x="${50 + k * cw + (cw - 2) / 2}"
 }
 const strengthStripFor = r => `<div class="drv">${CCYS.map(c => `<span class="${dirCls(r.biases[c])}">${c} ${r.biases[c] == null ? '–' : `${r.biases[c] > 0 ? '+' : ''}${r.biases[c]}`}</span>`).join('')}</div>`;
 function trackChart(el, h) {
-  const rows = (h?.rows ?? []).filter(r => r.score && Number.isFinite(r.score.S));
+  // counted days only: the line is the record the test judges (2026-12-22: it summed 4 uncounted days too, +6.20u drawn against +3.50u counted)
+  const scored = (h?.rows ?? []).filter(r => r.score && Number.isFinite(r.score.S)), rows = scored.some(r => r.score.counts) ? scored.filter(r => r.score.counts) : scored;
   if (!rows.length) { el.innerHTML = '<p class="muted">No scored day yet: each day is scored after 21:10 London, and the record is judged at 120 counted days. The chart fills in from the first.</p>'; return; }
   if (rows.length < 5) {   // one to four days make a dot, not a chart: show the days themselves until there is a line to draw
     el.innerHTML = `<div style="display:grid;gap:10px;grid-template-columns:repeat(${rows.length},minmax(0,1fr));margin:6px 0 10px">${rows.map(r => `<div style="background:var(--bg3);border-radius:10px;padding:10px 12px"><span class="lbl">${esc(r.date)}</span><b class="mono ${dirCls(r.score.S)}" style="display:block;font-size:24px;margin:4px 0">${f(r.score.S)} u</b><i class="muted" style="font-style:normal">${r.score.counts ? 'counts in the test' : 'not counted'}${Number.isFinite(r.score.control) ? ` · control ${f(r.score.control)}` : ''}</i></div>`).join('')}</div>
