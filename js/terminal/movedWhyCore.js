@@ -203,6 +203,8 @@ export function candidateCauses({ eco = [], news = [], speeches = [] } = {}, ses
   }
   return { causes: out, held };
 }
+/** A headline that opens on a named asset or pair is commentary on that asset. */
+const OTHER_ASSET_LEAD = /^\s*(gold|silver|xau|xag|platinum|palladium|copper|wti|brent|crude|oil|natural gas|bitcoin|btc|ethereum|[A-Z]{3}\/[A-Z]{3})\b/i;
 /** The G10 currency a headline names first (its subject), or null. */
 export function leadCcy(title) {
   let best = null, at = Infinity;
@@ -215,9 +217,15 @@ export function causeFits(c, m) {
     if (!(m.news ?? []).some(rx => rx.test(c.title))) return false;
     // a story led by another currency is about that currency: "Australian Dollar edges higher ... hawkish Fed backdrop" is an AUD story, not a
     // gold or EUR/USD cause, though it names the Fed. The subject is the G10 currency named first in the title.
+    const own = m.news?.[0]?.test(c.title) ?? false;   // the headline names this market itself
     if (m.group === 'fx' || m.group === 'metal') {
-      const metal = m.group === 'metal' && (m.news?.[0]?.test(c.title) ?? false);
+      const metal = m.group === 'metal' && own;
       if (!metal) { const lead = leadCcy(c.title); if (lead && !m.ccys.includes(lead)) return false; }
+    } else if (!own) {
+      // an index, oil, a yield or crypto: a headline led by a currency ("Euro remains subdued as traders await US data") is an FX story, and one led by
+      // another asset ("Gold remains under pressure ...") is that asset's story. Neither is a cause of this market (2026-12-22: both were given for a Nasdaq fall).
+      const lead = leadCcy(c.title);   // a headline led by this market's own currency or central bank (the Fed for a US index) stays
+      if ((lead && !m.ccys.includes(lead)) || OTHER_ASSET_LEAD.test(String(c.title ?? ''))) return false;
     }
     return true;
   }
@@ -244,10 +252,12 @@ export function rankCauses(cands, m, { pts = null, peak = null, dir = 0, dayMove
   const out = [];
   for (const c of cands) {
     if (!causeFits(c, m)) continue;
-    let timing = 'same day', rank = 1, react = null;
+    let timing = 'same day', rank = 1, react = null, against = false;
     if (pts && peak && c.timed && fin(c.ms)) {
       react = reactionAfter(pts, c.ms, m.unit);
-      if (c.ms >= peak.from - AT_MOVE_MS && c.ms <= peak.to + AT_MOVE_MS) { timing = 'at the move'; rank = 3; }
+      // a cause comes before the move it explains: up to AT_MOVE_MS ahead of the largest move, never after that move has ended (a 05:00 print was given
+      // for a 03:30-04:30 move). One the market then moved AGAINST (the 30-minute reaction opposes the day's direction) is kept but ranked low.
+      if (c.ms >= peak.from - AT_MOVE_MS && c.ms <= peak.to) { timing = 'at the move'; rank = 3; if (fin(react) && dir && react * dir < 0) { against = true; rank = 1; } }
       else if (fin(react) && fin(dayMove) && Math.abs(dayMove) > 0 && react * dir >= 0.25 * Math.abs(dayMove)) { timing = 'moved it'; rank = 2; }
       else { timing = c.ms < peak.from ? 'earlier in the session' : 'later in the session'; rank = 1; }
     }
@@ -256,7 +266,7 @@ export function rankCauses(cands, m, { pts = null, peak = null, dir = 0, dayMove
     if (flat) rank = 0;
     const nd = c.kind === 'news' ? newsDir(c, m) : 0;
     out.push({ kind: c.kind, at: fin(c.ms) ? new Date(c.ms).toISOString() : null, time: fin(c.ms) && c.timed ? londonHm(c.ms) : null, timing, text: c.text,
-      react: fin(react) ? round(react, m.unit === 'bp' ? 1 : 3) : null, noReact: flat, readDir: nd || null, readWith: nd && dir ? nd === dir : null, score: rank + c.weight });
+      react: fin(react) ? round(react, m.unit === 'bp' ? 1 : 3) : null, noReact: flat, against, readDir: nd || null, readWith: nd && dir ? nd === dir : null, score: rank + c.weight });
   }
   out.sort((a, b) => b.score - a.score || (a.at ?? '').localeCompare(b.at ?? ''));
   // one line per story: the same headline on two feeds is one cause

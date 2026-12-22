@@ -87,7 +87,8 @@ export async function rawDayDates(kv, { archivedDates = null, cmdty = false } = 
 export function marketOf(key, v) {
   return {
     key, pair: v.pair ?? key, oiAsOf: v.oiAsOf ?? null, savedAt: fin(v.savedAtMs) ? new Date(v.savedAtMs).toISOString() : null,
-    spot: n(v.spot), futures: n(v.futures), basis: n(v.basis), basisAt: n(v.basisAt) ?? n(v.basisAtMs),   // the live ticker re-bases these every few minutes priceScale: n(v.priceScale) ?? 1, futuresSource: v.futuresSource ?? null,
+    spot: n(v.spot), futures: n(v.futures), basis: n(v.basis), basisAt: n(v.basisAt) ?? n(v.basisAtMs),   // the live ticker re-bases these every few minutes
+    priceScale: n(v.priceScale) ?? 1, futuresSource: v.futuresSource ?? null,
     expiry: v.primaryExpiry?.code ?? null, dte: n(v.dte),
     maxPain: n(v.maxPain), callWall: n(v.callWall), putWall: n(v.putWall), callWallOI: n(v.callWallOI), putWallOI: n(v.putWallOI),
     gammaFlip: n(v.gammaFlip), gexFlip: n(v.gexFlip), gex: n(v.exposures?.gex), dex: n(v.exposures?.dex),

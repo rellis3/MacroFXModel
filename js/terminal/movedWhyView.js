@@ -19,7 +19,7 @@ function causeHtml(c, unit) {
   if (c.noReact) return `<li class="mw-c mw-flat mw-${esc(c.kind)}"><span class="mono mw-t">${esc(c.time ?? 'day')}</span> <span class="chip mw-k">${esc(KIND[c.kind] ?? c.kind)}</span> ${esc(c.text)} <span class="mw-nr" title="the market's move in the 30 minutes after: under a tenth of the day's move">· no reaction (${esc(reactTxt(c, unit))} in 30 min)</span></li>`;
   const react = fin(c.react) ? ` <span class="muted" title="the market's move in the 30 minutes after">(${reactTxt(c, unit)} in 30 min)</span>` : '';
   const read = c.readWith === true ? ' <span class="muted">· the read pointed this way</span>' : c.readWith === false ? ' <span class="muted">· the read pointed the other way</span>' : '';
-  return `<li class="mw-c mw-${esc(c.kind)}"><span class="mono mw-t">${esc(c.time ?? 'day')}</span> <span class="chip mw-k">${esc(KIND[c.kind] ?? c.kind)}</span> ${esc(c.text)} <span class="muted">· ${esc(c.timing)}</span>${react}${read}</li>`;
+  return `<li class="mw-c mw-${esc(c.kind)}"><span class="mono mw-t">${esc(c.time ?? 'day')}</span> <span class="chip mw-k">${esc(KIND[c.kind] ?? c.kind)}</span> ${esc(c.text)} <span class="muted">· ${esc(c.timing === 'moved it' ? 'the market moved after it' : c.timing)}</span>${react}${c.against ? ' <span class="mw-nr" title="the 30 minutes after it went against the day\'s direction, so it is unlikely to be the cause">· the market went the other way after</span>' : ''}${read}</li>`;
 }
 
 /** One mover. maxCauses > 0 is the short form (Today): the causes it reacted to, and a count of what printed without a reaction; 0 lists everything. */

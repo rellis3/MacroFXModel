@@ -23874,7 +23874,7 @@ async function _coreMarketStatsIndex() {
   let index = null;
   try { index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8')); } catch { index = null; }
   for (const f of (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(f => f.endsWith('.json') && f !== 'index.json')) {
-    try { tables[f.slice(0, -5)] = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { tables[f.slice(0, -5)] = null; }
+    try { const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); if (t && typeof t.frames === 'object' && t.frames) tables[f.slice(0, -5)] = t; } catch { tables[f.slice(0, -5)] = null; }   // a study file with no frames (oot.json, prior-break.json) is not an instrument table: it made this route answer 500
   }
   _msIndex = { at: Date.now(), env: MS.indexStore({ index, tables, now: Date.now() }) };
   return _msIndex.env;

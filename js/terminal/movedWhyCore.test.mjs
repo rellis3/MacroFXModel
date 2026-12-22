@@ -252,3 +252,16 @@ test('buildMovedWhy marks each mover unusual or not and counts them', () => {
   assert.equal(out.unusual, out.movers.filter(m => m.unusual).length);
   assert.equal(eur.noReaction, false); assert.match(out.note, /no reaction/);
 });
+
+test('an index is not given a currency-led or other-asset headline as its cause, and a cause never comes after the move', async () => {
+  const { causeFits, rankCauses } = await import('./movedWhyCore.js');
+  const nq = { group: 'index', ccys: ['USD'], news: [/nasdaq|tech stocks/i, /\bUS\b|Fed|inflation/i], unit: '%' };
+  assert.equal(causeFits({ kind: 'news', title: 'Euro remains subdued as traders await US inflation data' }, nq), false);
+  assert.equal(causeFits({ kind: 'news', title: 'Gold remains under pressure as US yields rise' }, nq), false);
+  assert.equal(causeFits({ kind: 'news', title: 'Nasdaq slides as chip stocks sell off' }, nq), true);
+  assert.equal(causeFits({ kind: 'news', title: 'Fed officials signal another hike' }, nq), true);
+  const peak = { from: 1_000_000, to: 1_000_000 + 3600_000 }, pts = [[peak.from, 100], [peak.to, 99], [peak.to + 3600_000, 99]];
+  const late = { kind: 'cb', ccy: 'USD', ms: peak.to + 20 * 60_000, timed: true, text: 'late print', weight: 0.5 };
+  const [r] = rankCauses([late], { ...nq, news: [] }, { pts, peak, dir: -1, dayMove: -1 });
+  assert.notEqual(r.timing, 'at the move');
+});
