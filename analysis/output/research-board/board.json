@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -70,6 +70,52 @@
   }
  ],
  "cards": [
+  {
+   "id": "expiry-cut-pin",
+   "programme": "OI levels",
+   "column": "done",
+   "title": "Pinning at the option expiry time, ten markets",
+   "theory": "Hedging of expiring options pulls price to the biggest strike (Ni, Pearson, Poteshman 2005)",
+   "why": "Decide whether any page may call a strike a pin",
+   "objective": "Two hours before the true expiry time: drift to the strike, and ending near it against the mirror price",
+   "steps": [
+    "1,180 expiries on 215 dates",
+    "drift +0.010 day-moves [-0.027, +0.047]",
+    "ends near +0.7 points [-1.5, +2.8]"
+   ],
+   "outcome": "NULL: no pull. Thin on drift, clear on ending near",
+   "verdict": "NULL"
+  },
+  {
+   "id": "near-atm-oi-range",
+   "programme": "OI levels",
+   "column": "done",
+   "title": "Large near-expiry book and the size of the day",
+   "theory": "Elms 2026: such SPY days run 16% wider; our own candidate said smaller moves",
+   "why": "The two claims point opposite ways",
+   "objective": "Bottom to top of the near-expiry share, implied vol in the benchmark",
+   "steps": [
+    "monthlies 2021-26: -0.9% [-6.6, +4.7]",
+    "own captures: +8.3% [-3.7, +20.2], 71 dates"
+   ],
+   "outcome": "NULL on monthlies; own captures UNDERPOWERED, re-read at about 260 capture dates",
+   "verdict": "NULL"
+  },
+  {
+   "id": "gex-sign-vs-size",
+   "programme": "OI levels",
+   "column": "done",
+   "title": "Does our dealer sign add anything over the size of the book?",
+   "theory": "If hedging drives it, the short-gamma effect should grow with the book",
+   "why": "Decides how the pages word the gamma regime",
+   "objective": "NQ and ES next-session range with sign, size and their interaction",
+   "steps": [
+    "sign x size: ES +0.125 [-0.26, +0.51], NQ -0.058 [-0.33, +0.21]",
+    "implied vol absorbs the sign"
+   ],
+   "outcome": "UNDERPOWERED: the dealer side stays an assumption, neither supported nor refuted",
+   "verdict": "UNDERPOWERED"
+  },
   {
    "id": "clock-line-trade-eurusd-2y",
    "programme": "Execution",

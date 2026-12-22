@@ -5,6 +5,10 @@
 // should...); 3. no internal label (ids, file names, V3/E1/H3, p75); 4. faithful to the claim, never its result. Drafted 2026-12-21 from each claim and checked by code.
 // Banking a new entry? Add its line here (scripts/bank_result.mjs entries without one fall back to the cleaned claim). Editing a claim? Check its line still fits.
 export const EVIDENCE_PLAIN = {
+  "expiry-cut-pin": "in the last two hours before an option expires, price is pulled toward the strike with the most expiring contracts",
+  "near-atm-oi-range": "days when an unusually large pile of options near the current price is about to expire are bigger or smaller than usual, beyond what option prices already imply",
+  "near-atm-oi-range-own": "days when a large pile of options is about to expire are bigger or smaller than usual, tested on the desk’s own daily records with weekly and daily contracts included",
+  "gex-sign-vs-size": "the usual guess about which side option dealers are on says more about the size of the next session than simply how many options are open",
   "clock-line-trade-cog": "a one-trade-a-day rule that fades price at 15:00 London whenever it is beyond the forecast line for the day's usual move, with a fixed exit level and profit level, makes money after costs",
   "clock-line-trade-pick": "a trade at a fixed clock time, with the time, forecast line and fade-or-follow choice tuned separately for each market on older data, still makes money after costs on later data it never saw",
   "noise-area-nq-oot": "A Nasdaq momentum system, the only one of 57 systems to pass an earlier screen, keeps working on 11 years of older data it never saw, at that era’s trading costs",
