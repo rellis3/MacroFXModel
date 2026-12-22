@@ -231,6 +231,7 @@ import * as _deskMon from './js/deskMonitors.js';   // the Desk Terminal's named
 import * as _deskWs from './js/deskWorkspaces.js';
 import * as _deskAr from './js/deskAlertRules.js';   // the alert rules you set (js/deskAlertRules.js); the older automatic board alerts are js/deskAlerts.js   // the Desk Terminal's named workspaces (shared saved layouts; js/deskWorkspaces.js)
 import { viewerMayCall as _deskViewerMayCall, deskLoginDecision as _deskLoginDecision } from './js/deskAccess.js';                       // what a desk-login VIEWER may call (js/deskAccess.js)
+import { anonDecision as _anonDecision, isLoopback as _anonLoopback, tokenOk as _anonTokenOk, makeAnonLog as _makeAnonLog } from './js/anonGate.js';   // what a caller with no login may read (js/anonGate.js)
 import { deskLoginPage as _deskLoginPage } from './js/deskLoginPage.js';                  // the desk zone's sign-in page (js/deskLoginPage.js)
 import { logoutPlan as _logoutPlan, clearCookieHeader as _clearCookieHeader, sameSiteOk as _logoutSameSiteOk } from './js/deskLogout.js';   // what /logout clears and where it goes (desk, all, library, education, main)
 import { visibleFor as _deskVisibleFor, cleanSwitches as _deskCleanSwitches, savedFor as _deskSavedFor, SCHEMA as _DESK_SCHEMA } from './js/terminal/tabRegistry.js';   // the Desk Terminal surface registry
@@ -3439,6 +3440,32 @@ app.use((req, res, next) => {
   };
   next();
 });
+// NO-LOGIN CALLS (owner, 2026-12-22; js/anonGate.js). The pages are behind the login but /api is not, and the repo is public, so the owner's trades,
+// model spend and ops ledgers were readable by anyone. Step one: those GETs now need the owner's login, the service token (env API_SERVICE_TOKEN
+// or RESEARCH_READ_TOKEN, sent as "Authorization: Bearer ..." or "x-service-token"), or to come from this server itself. Every other no-login
+// write, and every no-login read of an owner-data prefix, is only RECORDED (GET /api/anon-calls, owner only): the bots, the laptop jobs and the
+// signal copier call /api with no cookie, so the rest closes only after each recorded caller has a key. With the login off (local), nothing changes.
+const _anonLog = _makeAnonLog();
+let _anonDirty = false;
+kv.get('anon_calls_v1', 'json').then(v => _anonLog.load(v)).catch(() => {});
+setInterval(() => { if (!_anonDirty) return; _anonDirty = false; kv.put('anon_calls_v1', JSON.stringify(_anonLog.dump())).catch(() => {}); }, 10 * 60_000).unref?.();
+app.use('/api', (req, res, next) => {
+  if (!AUTH_ENABLED) return next();
+  const c = req.headers.cookie ? authParseCookies(req) : {};
+  const svc = process.env.API_SERVICE_TOKEN || process.env.RESEARCH_READ_TOKEN;
+  const who = {
+    owner: authVerifyCookie(c[`${AUTH_COOKIE_NAME}_main`], 'main'),
+    viewer: DESK_ENABLED && authVerifyCookie(c[`${AUTH_COOKIE_NAME}_desk`], 'desk'),
+    token: _anonTokenOk(req.get('x-service-token') || req.get('authorization'), svc),
+    loopback: _anonLoopback(req.socket?.remoteAddress, req.headers['x-forwarded-for']),
+  };
+  const d = _anonDecision(req.method, req.originalUrl, who);
+  if (d === 'allow') return next();
+  _anonLog.note(d === 'deny' ? `DENIED ${req.method}` : req.method, req.originalUrl, req.get('user-agent')); _anonDirty = true;
+  if (d === 'deny') return res.set('Cache-Control', 'no-store').status(401).json({ ok: false, error: 'login required (owner data). A script can send the service token: Authorization: Bearer <API_SERVICE_TOKEN>' });
+  next();
+});
+app.get('/api/anon-calls', (_req, res) => res.set('Cache-Control', 'no-store').json({ ok: true, note: 'Calls made with no login since 2026-12-22: writes and owner-data reads (recorded, not blocked) and refused private reads (DENIED). The list of callers that need a key before the rest of /api is closed.', rows: _anonLog.list() }));
 // A request that carries a DESK cookie (and not the owner's) is a read-only viewer: held to js/deskAccess.js (owner-data routes, ops paths, every
 // POST except the shared once-a-day reads). Requests with no cookie are unchanged: /api/* is ungated by design, so this governs the desk login, it is
 // not a wall. A request with both cookies is the owner.
