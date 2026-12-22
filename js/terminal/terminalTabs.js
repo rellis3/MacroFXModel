@@ -92,7 +92,6 @@ import { cellHtml as macroCellHtml } from './macroEngines.js';
 import { FAMILIES as MACRO_FAMILIES } from './macroEnginesCore.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { installReplayLink } from './replayLink.js';
-import * as BEV from './biasEngineView.js';
 import * as MMV from './macroModelsView.js';
 import { plumbingChainHtml, PLUMBING_CSS } from './plumbingView.js';   // Macro > Credit: the five-step plumbing read (2026-12-18)   // Macro tab: terms of trade, financial conditions, the Taylor rule (2026-11-29)
 
@@ -476,8 +475,8 @@ function drawWeek(ca, es) {
 const CHAIN_NODE_OF = { EURUSD: 'eurusd', GBPUSD: 'gbpusd', USDJPY: 'usdjpy', AUDUSD: 'audusd', USDCAD: 'usdcad', GOLD: 'gold', NQ: 'nq', SPX500: 'spx', BTCUSD: 'btc', COPPER: 'copper', WTI: 'oil' };
 function pairList() {
   const s = new Set([...Object.keys(D.cards ?? {})]);
-  // the bias engine reads every cross of the eight and its assets: those markets get a page too, even with no desk card
-  for (const k of Object.keys(D.be?.markets ?? {})) if (groupOf(k) !== 'other') s.add(k);
+  // every cross of the eight and the other markets the server reads get a page too, even with no desk card (names only: desk-terminal.html load(), D.pairNames)
+  for (const k of D.pairNames ?? []) if (groupOf(k) !== 'other') s.add(k);
   return [...s].sort((a, b) => (groupOf(a) === groupOf(b) ? a.localeCompare(b) : Object.keys(UNIVERSE).indexOf(groupOf(a)) - Object.keys(UNIVERSE).indexOf(groupOf(b))));
 }
 // A market the user picks adds a history entry, so Back returns to the previous market or to the tab it was opened from (js/terminal/pairHistory.js).
@@ -566,7 +565,7 @@ async function renderPair() {
 <div data-lv-pstrip="${h(n)}"></div>
 <div class="card glow"><div class="ch"><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}<span class="r">${c ? gradeChip(c) : ''}</span></div>
 <h2 style="margin:0 0 8px;font:700 24px var(--sans)">${h(nice(n))}</h2><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
-${c ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${rateChip(c.rating)}${globalThis.deskUpdChip?.(n) ?? ''}${scoreBar(assetScore(c), '240px', assetWordV(c))}<span class="sfc" data-surface="panel.asset.enginefallback">${globalThis.deskBeFallback?.(n) ?? ''}</span></div>
+${c ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${rateChip(c.rating)}${globalThis.deskUpdChip?.(n) ?? ''}${scoreBar(assetScore(c), '240px', assetWordV(c))}</div>
 <div data-lv-thennow="${h(n)}">${CT.thenNowHtml({ card: tradeOpen() ? c : noPlan(c), m: null, rows: [], change: globalThis.deskViewChangeHtml?.(c) ?? '' })}</div><div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}<span title="the card's own conviction, not the global ruling's or a currency's">card conviction ${h(c.conviction ?? '–')}</span></div>` : '<div class="muted">The desk has no card for this market today.</div>'}
 <div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full></div>
@@ -575,7 +574,6 @@ ${c ? `${CT.details('The desk\'s full reasoning', `<p style="margin:0">${h(CT.ti
 <p class="tt-note">Chart: candles in the size you pick (5m to 4h; the choice is remembered) and today's forecast lines (open, up and down p50 / p75 / p90); with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them.</p></div>
 ${AAV.boxHtml(n)}${CT.details(`The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk</span>`, globalThis.deskViewHtml?.(n) ?? '')}
 <div class="sfc" data-surface="panel.pair.surprises"><div class="card" id="tt-p-sp" style="margin-top:14px" hidden></div></div>
-<div class="sfc" data-surface="panel.pair.engine"><div class="card" id="tt-p-be" style="margin-top:14px" hidden></div></div>
 ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_ORDER)}</div>`}`;
   const wirePick = () => {
     root.querySelector('#tt-sel').onchange = e => openPair(e.target.value);
@@ -610,12 +608,6 @@ ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${dee
     const b = mine() && el('tt-p-sp'); if (!b || !r?.ok || !legs) return;
     const html = pairStripHtml(r.log, Date.now(), legs);
     if (html && !/No high-impact print/.test(html)) { b.innerHTML = `<div class="ch"><span class="lbl">Surprises since the last close</span><span class="r muted">${legs.filter(Boolean).join(' / ')} · high-impact prints only</span></div>${html}`; b.hidden = false; }
-  }).catch(() => {});
-  // the bias engine for this market (any cross of the eight, a currency or an asset); fetched fresh, not cached for the page's life. No read: the card stays hidden.
-  getJson(`/api/bias-engine?market=${encodeURIComponent(n)}`).then(r => {
-    const b = mine() && el('tt-p-be'); if (!b || !r?.ok || !r.market) return;
-    // evidence under the book's call, not a pair score of its own
-    try { b.innerHTML = BEV.pairCardHtml(r.market, { ...r, call: globalThis.deskCallOf?.(n) ?? null }); b.hidden = false; } catch (e) { console.warn('bias engine pair', e); }
   }).catch(() => {});
 }
 async function pairChart(n, c) {
@@ -1285,8 +1277,6 @@ const RENDER = { today: renderToday, pair: renderPair, deep: renderDeep, changed
   infomap: () => import('./infoMapView.js').then(V => { const r = el('infomap'); if (!r.dataset.built) { r.dataset.built = '1'; V.mount(r); } }).catch(e => { el('infomap').innerHTML = `<div class="card"><p class="muted">The Info map did not load: ${h(e.message)}</p></div>`; }),
   // the Replay tab (the time machine): pick a London session and play it forward; the view loads on first use (js/terminal/replayView.js)
   replay: () => import('./replayView.js').then(V => V.mount(el('replay'))).catch(e => { el('replay').innerHTML = `<div class="card"><p class="muted">The Replay tab did not load: ${h(e.message)}</p></div>`; }),
-  // the Bias process (plans/DESK_BIAS_PROCESS_SPEC.md "Desk Terminal"): cards, head to head, weekly review, the owner's FundaBias log (js/terminal/deskBiasProcessView.js)
-  bprocess: () => import('./deskBiasProcessView.js').then(V => V.mount(el('bprocess'), { getJson, book: () => D?.cards ?? null })).catch(e => { el('bprocess').innerHTML = `<div class="card"><p class="muted">The Bias process tab did not load: ${h(e.message)}</p></div>`; }),
   // the Media tab (owner only): every H.E.L.I.X. video by day and the podcast player (js/terminal/mediaView.js, GET /api/helix/media); mounted once, kept while you switch tabs
   media: () => { const r = el('media'); if (r.dataset.built) { r.__mxWake?.(); return; } r.dataset.built = '1'; import('./mediaView.js').then(V => V.mount(r, { variant: 'desk' })).catch(e => { r.dataset.built = ''; r.innerHTML = `<div class="card"><p class="muted">The Media tab did not load: ${h(e.message)}</p></div>`; }); },
   corr: () => import('./corrView.js').then(V => V.render(el('corr'), { getJson, book: () => D })).catch(e => { el('corr').innerHTML = `<div class="card"><p class="muted">Correlations &amp; hedges did not load: ${h(e.message)}</p></div>`; }) };
@@ -1337,8 +1327,6 @@ globalThis.macroSubs = MacroSubs;
 globalThis.cbSummary = CbSummary;
 globalThis.cbPricing = CbPricing;   // Macro > Rates & central banks: meeting-by-meeting pricing, all eight banks (/api/cb-pricing)
 globalThis.riskFlagRetired = flagRetired;                       // a risk light retired from the boards (js/riskFlagStripCore.js): the Overview risk card leaves it out                                // Macro > Rates & central banks: the summary row per bank
-globalThis.bev2Mount = el => import('./biasEngineV2View.js').then(V => V.mount(el, { getJson })).catch(e => { el.innerHTML = `<p class="muted">The V2 shadow panel did not load: ${h(e.message)}</p>`; });   // owner-only Bias Engine V2 shadow (panel.macro.bev2)
-globalThis.biasEngineView = BEV;                                   // the bias engine on the Assets, Currencies, Overview and Macro cards (desk-terminal.html beOf / beOverview)
 globalThis.paperBoardById = (surface, E) => paperBoardById(surface, E);                // the paper-ideas boards (js/terminal/paperBoardsView.js): FOMC day, path gap, JGB, inflation, auctions, coverage, connectedness ...
 globalThis.volClockHtml = VCV.boardHtml;                           // the Assets tab's vol clock board (js/terminal/volClockView.js)
 globalThis.volClockMount = VCV.mount;

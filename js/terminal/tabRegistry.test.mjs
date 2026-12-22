@@ -66,18 +66,17 @@ test('the owner\'s list: exactly these are hidden, each for its reason', () => {
   const want = {
     // 2026-12-22: panel.opt.orders is OI Lab card 00b, two-sided pending orders with an entry, a stop and a target per
     // side. Hidden as a trade instruction, and it is a shadow besides: the walls it sits on did not beat placebo levels.
-    trade: ['panel.opt.orders', 'tab.read', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.bestpairs', 'panel.ccy.expressions', 'panel.asset.plan', 'panel.asset.size', 'panel.corr.hedges', 'panel.asset.beflip', 'panel.bp.invalid'],
+    trade: ['panel.opt.orders', 'tab.read', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ccy.expressions', 'panel.asset.plan', 'panel.asset.size', 'panel.corr.hedges'],
     cost: ['widget.ask', 'nav.research', 'nav.research-tab'],
-    internal: ['tab.infomap', 'tab.media', 'nav.deskoffice', 'nav.deskrun', 'nav.access', 'widget.dqchip', 'panel.ov.alerts', 'panel.bp.fundabias', 'panel.macro.bev2'],
-    pnl: ['panel.ov.record', 'panel.ana.track', 'panel.ana.fall', 'panel.ana.days', 'panel.charts.ranking', 'panel.changed.thesis', 'panel.changed.paper', 'panel.bp.h2h', 'panel.bp.review'],
+    internal: ['tab.infomap', 'tab.media', 'nav.deskoffice', 'nav.deskrun', 'nav.access', 'widget.dqchip', 'panel.ov.alerts'],
+    pnl: ['panel.ov.record', 'panel.ana.track', 'panel.ana.fall', 'panel.ana.days', 'panel.charts.ranking', 'panel.changed.thesis', 'panel.changed.paper'],
     preview: ['tab.deep', 'widget.layouteditor', 'widget.morningwalk', 'widget.panelguides', 'widget.globe3d', 'widget.cmdline', 'widget.linked', 'panel.cal.drills', 'widget.export', 'panel.news.saved', 'tab.monitor', 'tab.workspace', 'tab.kchart', 'tab.oireplay', 'tab.river', 'widget.alerts', 'tab.insight', 'widget.replayviz', 'widget.asof', 'widget.ghostwalk', 'widget.jarvis', 'widget.oitime', 'panel.ov.glance', 'panel.flow.promos', 'panel.pair.driveshort', 'widget.density', 'widget.eventreplay', 'panel.changed.since', 'panel.risk.strip', 'widget.oidrill', 'widget.smile', 'panel.insight.bis', 'panel.insight.reach', 'widget.ov.sections',
-      // 2026-11-16 owner: a coin-flip direction read is hidden; bias-engine-backtest found no skill at 1, 5 or 20 days (plans/ONE_DESK_BIAS.md).
-      // The Macro section's driver grid (panel.macro.biasengine) stays shown as context.
-      'panel.ov.engine', 'panel.ccy.engine', 'panel.asset.engine', 'panel.asset.enginefallback', 'panel.pair.engine', 'panel.replay.engine', 'panel.insight.spreads', 'panel.insight.roc', 'panel.insight.evidence',
-      // 2026-11-17: the Desk Bias Process cards, a direction read with no forward record yet (plans/DESK_BIAS_PROCESS_SPEC.md "Desk Terminal")
-      'tab.bprocess'],
+      'panel.insight.spreads', 'panel.insight.roc', 'panel.insight.evidence'],
   };
   for (const [reason, ids] of Object.entries(want)) for (const id of ids) assert.equal(surfaceById(id)?.hidden, reason, `${id} is hidden as '${reason}'`);
+  // 2026-12-22 (owner: one bias on the site): every bias-engine surface (V1 and V2), the Bias process tab and its panels, and the best-pairs panel were REMOVED, not hidden
+  for (const id of ['panel.ov.engine', 'panel.ccy.engine', 'panel.asset.engine', 'panel.asset.enginefallback', 'panel.asset.beflip', 'panel.pair.engine', 'panel.replay.engine', 'panel.macro.biasengine', 'panel.macro.bev2',
+    'tab.bprocess', 'panel.bp.invalid', 'panel.bp.h2h', 'panel.bp.review', 'panel.bp.fundabias', 'panel.ov.bestpairs']) assert.equal(surfaceById(id), null, `${id} is gone`);
   const listed = Object.values(want).flat();
   assert.deepEqual(SURFACES.filter(s => s.hidden).map(s => s.id).sort(), [...listed].sort(), 'a surface is hidden that is not on the owner\'s list (or the other way round)');
 });
@@ -85,8 +84,7 @@ test('the owner\'s list: exactly these are hidden, each for its reason', () => {
 test('the owner\'s complaint: the analysis is shown, including book intelligence, exposure, the lean lists and the risk panels', () => {
   for (const id of ['panel.ov.bookintel', 'panel.ov.exposure', 'panel.ov.regime', 'panel.ov.regime-lists', 'panel.ov.strength', 'panel.ana.risk', 'panel.ana.scenmap', 'panel.ana.web', 'panel.ana.analysts',
     'panel.ana.strength', 'panel.ana.volfc', 'panel.ana.fans', 'panel.charts.bookflow', 'panel.changed.cards', 'panel.macro.carryside', 'tab.ccy', 'tab.ana', 'tab.changed', 'tab.corr', 'tab.charts', 'tab.pair',
-    'strip.regime', 'strip.update', 'widget.ovl.bias',
-    'panel.macro.biasengine']) {
+    'strip.regime', 'strip.update', 'widget.ovl.bias']) {
     assert.equal(surfaceById(id)?.hidden, null, `${id} is analysis and must be shown. ${RULES}`);
   }
 });
@@ -142,6 +140,7 @@ test('schema: switches saved under another schema are ignored whole, and the own
   const old = savedFor({ 'panel.ov.bestpairs': true, 'panel.ov.regime-lists': false }).saved;
   const v = visibleFor('viewer', old);
   assert.ok(!v.includes('panel.ov.bestpairs')); assert.ok(v.includes('panel.ov.regime-lists'));
+  assert.ok(!visibleFor('viewer', { schema: SCHEMA, 'tab.bprocess': true, 'panel.ov.engine': true }).some(id => /bprocess|engine$/.test(id) && id !== 'panel.macro.engines'), 'a saved switch for a removed surface is ignored');
 });
 
 test('cleanSwitches accepts known ids with booleans and nothing else', () => {

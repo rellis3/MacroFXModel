@@ -9,13 +9,13 @@
 //   brightness      grows smoothly with the size of the move; the bright face is the close-so-far end.
 //   wick            the session's high and low so far, in the same units, also clipped at 3.
 //   chevron (blue)  the desk's call: the book's current card, the morning desk run with the session updates applied (js/terminal/callOfRecord.js), the one call the Desk Terminal shows
-//                   (▲ long, ▼ short, a dot = flat; size grows with the card's size). Blue so it is never mistaken for what has happened. ONE VOICE (owner, 2026-11-29): the bias engine
-//                   is never drawn as a direction; it appears only as evidence under the desk's call ("bias engine agrees on N of M", and per market on the card).
+//                   (▲ long, ▼ short, a dot = flat; size grows with the card's size). Blue so it is never mistaken for what has happened. ONE VOICE (owner, 2026-11-29; one bias, 2026-12-22): the bias engine
+//                   is not drawn or named anywhere on the board.
 //   flare + sparks  the loudest movers (the biggest moves against their own normal, over one usual move) and only those carry a name, so the field stays readable.
 //   click           a candle (or a row of the LOUDEST list) flies the camera to it and opens its card; ALL MARKETS flies back.
 // SHOW            the core scenes 'candles' and 'lean' (the desk's calls; showCore.js) drive the camera through st.cdTarget (api.flyTo, eased into st.cdCam by the HUD): this view follows that point LOW across the
 //                 floor (front to back for the candles, back to front for the desk's calls, when the chevrons are lifted forward and the candles dim).
-// DATA  api.candles() = the HUD's cached board feed (/api/vol-forecast/live, the desk call from /api/desk-run + /api/desk-update, /api/bias-engine as evidence; through deskCalls / candleRows /
+// DATA  api.candles() = the HUD's cached board feed (/api/vol-forecast/live, the desk call from /api/desk-run + /api/desk-update; through deskCalls / candleRows /
 //       candleLayout / boardSummary in jarvisCandles.js, a 60 s cache).
 // DESCRIPTION ONLY: the candle is what has happened so far today; the chevron is the desk's own written call. Nothing here is a forecast or a trade of ours.
 import { registerJarvisModule } from './jarvisModules.js';
@@ -24,7 +24,7 @@ import { fontPx, lineHeight, slotCache } from './helixLayout.js';
 // rows and columns follow the REAL font size (the broadcast's font floor lifts 11px labels to 15px): each gap is max(the old fixed gap, the measured one), so the board looks the same
 // at normal sizes and never draws text over text under the floor. LC caches the measured column widths per font and contents, so a steady frame measures nothing.
 const LC = slotCache(), rowH = (ctx, base) => Math.max(base, lineHeight(fontPx(ctx.font)) + 1);
-import { candleBox, topMovers, callWord, deskTally, evTally, ROWS, CAP } from './jarvisCandles.js';
+import { candleBox, topMovers, callWord, deskTally, ROWS, CAP } from './jarvisCandles.js';
 import { marketName } from './jarvisNames.js';
 import { placeLabels } from './ratePathsCore.js';
 
@@ -37,9 +37,6 @@ const TRY_UP = [0, -1, -2, -3, 1], TRY_DN = [0, 1, 2, 3, -1];
 const arrow = r => (r.tone === 'up' ? '▲' : r.tone === 'dn' ? '▼' : '•');
 const pctTxt = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(Math.abs(v) < 1 ? 2 : 1)}%`;
 const xTxt = v => `${v >= 0 ? '+' : '−'}${Math.min(Math.abs(v), CAP).toFixed(1)}×${Math.abs(v) > CAP ? ' cap' : ''}`;
-const EV_WORD = { agrees: 'agrees', disagrees: 'disagrees', 'stands aside': 'stands aside', leans: 'has a side where the desk is flat', 'no read': 'no read' };
-/** The engine as evidence under the desk's call, one line: "bias engine: disagrees · evidence, not a call". */
-const evLine = r => `bias engine: ${r.ev == null ? 'no read' : r.haveCall ? EV_WORD[r.evRel] ?? r.evRel : 'no read (no desk card)'} · evidence, not a call`;
 const sinceWord = r => (r.callSrc === 'session update' ? ` · updated${r.was ? `, was ${String(r.was).replace('_', ' ').toLowerCase()}` : ''}` : '');
 
 /** Ask the HUD for its cached board (it refreshes once a minute). Never throws. */
@@ -196,10 +193,10 @@ function overlay(ctx, g, api, H, camera, recs, rowsW, post) {
   if (cd.label) ctx.fillText(`${cd.label} · each candle sized against its market's usual open-to-close move`, 16, y1); else ctx.fillText(cp ? `today so far vs each market's usual move${cd.at ? ` · ${londonTime(cd.at)}` : ''}` : `today's session so far, each candle sized against its market's usual open-to-close move${cd.at ? ` · read ${londonTime(cd.at)} London` : ''}`, 16, y1);
   let x = 16; const y2 = y1 + Math.max(17, lh1); ctx.font = '600 11px ui-monospace,monospace';
   for (const [t2, c] of [[`▲ ${bd.up ?? 0} up`, C.up], [`▼ ${bd.dn ?? 0} down`, C.dn], [`• ${bd.quiet ?? 0} barely moving`, C.tx2]]) { ctx.fillStyle = c; ctx.fillText(t2, x, y2); x += ctx.measureText(t2).width + 14; }
-  // ONE VOICE: the only direction in the header is the desk's (its book's current calls); the engine is one evidence clause after it
+  // ONE VOICE: the only direction in the header is the desk's (its book's current calls)
   ctx.font = '11px ui-monospace,monospace'; ctx.fillStyle = C.blue;
-  const dt = deskTally(bd), et = evTally(bd), upd = bd.updated ? ` · ${bd.updated} updated in session` : '';
-  ctx.fillText(dt ? (cp ? `${dt}${et ? ` · engine agrees ${bd.ev.agrees}/${bd.ev.total}` : ''}` : `${dt}${upd}${et ? `  ·  ${et} (evidence, not a call)` : ''}`) : cd.air ? 'description only: moves against usual, no calls' : 'no desk book yet: no calls shown', 16, y2 + lh1);
+  const dt = deskTally(bd), upd = bd.updated ? ` · ${bd.updated} updated in session` : '';
+  ctx.fillText(dt ? (cp ? dt : `${dt}${upd}`) : cd.air ? 'description only: moves against usual, no calls' : 'no desk book yet: no calls shown', 16, y2 + lh1);
   const hdrBot = y2 + lh1 + 10;
 
   // labels: reserved areas first (never drawn), then the loudest candles' names, the street names and the scale marks
@@ -270,7 +267,7 @@ function card(ctx, g, r, ty) {
   const lines = cp
     ? [[`${arrow(r)} ${pctTxt(r.oc)} = ${xTxt(r.ratio)} usual · desk ${callWord(r)}`, c]]
     : [[`${arrow(r)} ${pctTxt(r.oc)} open to now`, c], [`= ${xTxt(r.ratio)} its usual open-to-close move (${Math.abs(r.noise).toFixed(2)}%)`, C.tx2],
-      [`session high ${xTxt(r.hi)} · low ${xTxt(r.lo)} (usual moves)`, C.tx2], [`desk: ${callWord(r)}${r.conviction ? ` (${r.conviction})` : ''}${sinceWord(r)}`, C.blue], [evLine(r), C.tx2]];
+      [`session high ${xTxt(r.hi)} · low ${xTxt(r.lo)} (usual moves)`, C.tx2], [`desk: ${callWord(r)}${r.conviction ? ` (${r.conviction})` : ''}${sinceWord(r)}`, C.blue]];
   ctx.font = '11px ui-monospace,monospace'; const lc = rowH(ctx, 16), top0 = Math.max(18, lc + 2);
   ctx.globalAlpha = fade * 0.78; ctx.fillStyle = 'rgba(0,0,0,0.82)'; ctx.fillRect(x - 8, y0 - 14, w + 16, 12 + top0 + lines.length * lc);
   ctx.globalAlpha = fade * 0.6; ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.strokeRect(x - 7.5, y0 - 13.5, w + 15, 11 + top0 + lines.length * lc);
@@ -296,14 +293,14 @@ function key(ctx, g) {
   ctx.fillStyle = C.tx2; ctx.fillText('CANDLES · today\'s session so far against each market\'s usual open-to-close move · height = the move ÷ that usual move · faint lines = ±1 usual move · capped at 3×', 16, y);
   const k1 = '▲ green above the floor = up', k2 = '▼ red below = down';
   let x = 16; ctx.fillStyle = C.up; ctx.fillText(k1, x, y + lk); x += Math.max(214, ctx.measureText(k1).width + 18); ctx.fillStyle = C.dn; ctx.fillText(k2, x, y + lk); x += Math.max(146, ctx.measureText(k2).width + 18); ctx.fillStyle = C.tx2; ctx.fillText('• grey = under half a usual move · click a candle to fly there · drag to turn, scroll to zoom', x, y + lk);
-  ctx.fillStyle = C.blue; ctx.fillText('CHEVRONS · the desk\'s call, its book\'s current card with the session updates (▲ long, ▼ short, dot flat; size = the card\'s size) · the bias engine is evidence only', 16, y + 2 * lk);
+  ctx.fillStyle = C.blue; ctx.fillText('CHEVRONS · the desk\'s call, its book\'s current card with the session updates (▲ long, ▼ short, dot flat; size = the card\'s size)', 16, y + 2 * lk);
   ctx.fillStyle = C.gold; ctx.fillText('What has happened so far today, description only, not a forecast or a trade.', 16, y + 3 * lk);
 }
 
 registerJarvisModule({
   id: 'board3d', label: 'MARKET BOARD',
   render(pane, api) {
-    pane.innerHTML = `<h3>MARKET BOARD</h3><p>Every desk market's session candle so far today, standing on a glowing trading floor: green candles rise above the floor, red ones hang below it, each sized against its own market's usual open-to-close move so a big day in a quiet market stands as tall as a big day in a wild one (capped at three usual moves). The blue chevron over each is the desk's call: its book's current card (the morning desk run with the session updates applied), the same call the Desk Terminal shows. The bias engine is not drawn as a direction; it appears only as evidence under the desk's call. Only the loudest movers are named; click any candle to fly to it.</p><p class="jv-sub">What has happened so far today, description only, not a forecast.</p><div class="jv-row"><button type="button" data-bd="go">▶ SHOW THE BOARD</button></div>`;
+    pane.innerHTML = `<h3>MARKET BOARD</h3><p>Every desk market's session candle so far today, standing on a glowing trading floor: green candles rise above the floor, red ones hang below it, each sized against its own market's usual open-to-close move so a big day in a quiet market stands as tall as a big day in a wild one (capped at three usual moves). The blue chevron over each is the desk's call: its book's current card (the morning desk run with the session updates applied), the same call the Desk Terminal shows. Only the loudest movers are named; click any candle to fly to it.</p><p class="jv-sub">What has happened so far today, description only, not a forecast.</p><div class="jv-row"><button type="button" data-bd="go">▶ SHOW THE BOARD</button></div>`;
     pane.querySelector('[data-bd="go"]').onclick = () => { api.setView(ID); S.asked = 0; };
   },
   views: [glView({

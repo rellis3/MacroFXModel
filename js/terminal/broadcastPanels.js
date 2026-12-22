@@ -162,22 +162,8 @@ function drawCurve(cv, rb) {
 
 // ───────────────────────── THE BIAS (morning board) ─────────────────────────
 const GROUP = k => (/^[A-Z]{6}$/.test(k) ? 'FX' : ['NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'].includes(k) ? 'INDICES' : ['GOLD', 'SILVER', 'COPPER', 'PLATINUM', 'PALLADIUM'].includes(k) ? 'METALS' : 'ENERGY');
-/** The engine's reads with a side: [{ key, dir 'up'|'dn', strength, score, driver }], strongest first. EVIDENCE ONLY: used to say whether the engine agrees with the desk, never shown as a call. */
-export function biasCalls(bev2) {
-  const m = bev2?.variants?.v2?.markets ?? bev2?.markets ?? {};      // V2's record (variants.v2) or V1's (/api/bias-engine: markets at the top)
-  return Object.entries(m).filter(([, x]) => x && (x.dir === 'BULLISH' || x.dir === 'BEARISH')).map(([key, x]) => {
-    const dr = (Array.isArray(x.drivers) ? x.drivers : []).filter(d => fin(d.contrib) && d.contrib !== 0).sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib))[0];
-    return { key, dir: x.dir === 'BULLISH' ? 'up' : 'dn', strength: fin(x.strength) ? x.strength : 0, score: fin(x.score) ? x.score : 0, driver: dr?.label ?? '', group: GROUP(key) };
-  }).sort((a, b) => (b.strength - a.strength) || (Math.abs(b.score) - Math.abs(a.score)));
-}
-/** The engine against the desk's calls: { agrees, total } over the desk's called markets the engine reads (a neutral engine read counts as not agreeing). */
-export function engineAgreement(calls, ev) {
-  const R = globalThis.callOfRecord, side = d => (d === 'up' ? 1 : d === 'dn' ? -1 : 0), byKey = Object.fromEntries((ev ?? []).map(c => [c.key, side(c.dir)]));
-  const t = R.tally(calls.map(c => [side(c.dir), ev == null ? null : (byKey[c.key] ?? 0)]));
-  return { agrees: t.agrees, total: t.total };
-}
-/** The spoken desk reading. source must be 'desk': nothing else is said as a direction (a non-desk source returns ''). agree = engineAgreement() or null. */
-export function biasText(calls, issuedAt, source = 'desk', agree = null) {
+/** The spoken desk reading. source must be 'desk': nothing else is said as a direction (a non-desk source returns ''). */
+export function biasText(calls, issuedAt, source = 'desk') {
   if (!calls.length || source !== 'desk') return '';
   const up = calls.filter(c => c.dir === 'up'), dn = calls.filter(c => c.dir === 'dn');
   const names = a => list(a.slice(0, 5).map(c => say(c.key))) + (a.length > 5 ? `, and ${numWord(a.length - 5)} more` : '');
@@ -187,13 +173,12 @@ export function biasText(calls, issuedAt, source = 'desk', agree = null) {
   const parts = [dn.length ? `negative on ${names(dn)}` : '', up.length ? `positive on ${names(up)}` : ''].filter(Boolean);
   if (parts.length) t.push(`${who} is ${parts.join('; ')}. A reading, not a call.`);
   t.push(`${cap1(numWord(calls.length))} markets have a reading; the rest are neutral.`);
-  if (agree?.total) t.push(`As evidence only, the bias engine agrees with the desk on ${ofWord(agree.agrees)} of ${numWord(agree.total)}.`);
   return t.join(' ');
 }
-function biasHtml(calls, issuedAt, source = 'desk', agree = null) {
+function biasHtml(calls, issuedAt, source = 'desk') {
   const col = (dir, title) => { const a = calls.filter(c => c.dir === dir); return `<section class="bp-box"><h3 class="bp-${dir}">${title} · ${a.length}</h3>${a.map((c, i) => `<div class="bp-call" style="--i:${i}"><span class="g">${c.group}</span><b>${esc(label(c.key))}</b><span class="pips">${Array.from({ length: source === 'desk' ? 3 : 6 }, (_, k) => `<i class="${k < c.strength ? `on ${dir}` : ''}"></i>`).join('')}</span><small>${esc(c.driver)}</small></div>`).join('') || '<div class="bp-foot">none</div>'}</section>`; };
   return `<div class="bp-grid bp-g2">${col('up', '▲ READING POSITIVE')}${col('dn', '▼ READING NEGATIVE')}</div>
-  <div class="bp-foot">Desk run · ${issuedAt ? londonHM(Date.parse(issuedAt)) : ''} London · session updates applied · conviction 1–3 · main reason shown${agree?.total ? ` · bias engine agrees on ${agree.agrees} of ${agree.total} (evidence only)` : ''} · a reading, not a call · untested, not advice</div>`;
+  <div class="bp-foot">Desk run · ${issuedAt ? londonHM(Date.parse(issuedAt)) : ''} London · session updates applied · conviction 1–3 · main reason shown · a reading, not a call · untested, not advice</div>`;
 }
 
 // ───────────────────────── THE BIAS AGAINST THE DAY (evening) ─────────────────────────
@@ -209,13 +194,11 @@ export function biasDay(call, bars, u, intraMarket, fromMs) {
 }
 /** A call's verdict on a day already measured by biasDay: 'with' | 'against' | 'flat'. */
 export const verdictOf = (dir, d) => { const big = d.moveU != null ? Math.abs(d.moveU) >= 0.25 : Math.abs(d.movePct) >= 0.1; if (!big) return 'flat'; return Math.sign(d.last - d.open) === (dir === 'up' ? 1 : -1) ? 'with' : 'against'; };
-/** The desk's calls against the day. Every day is a DESK call (biasDay over deskCalls); d.ev = the engine against that call (callOfRecord.relation), said only as evidence. */
+/** The desk's calls against the day. Every day is a DESK call (biasDay over deskCalls). */
 export function biasDayText(days) {
   if (!days.length) return '';
   const w = days.filter(d => d.verdict === 'with'), a = days.filter(d => d.verdict === 'against'), f = days.filter(d => d.verdict === 'flat');
   const t = [`The desk's calls against the day, from seven this morning. The desk run: ${ofWord(w.length)} of ${numWord(days.length)} went the called way, ${noneWord(a.length)} against${f.length ? `, and ${numWord(f.length)} barely moved` : ''}.`];
-  const ev = days.filter(d => d.ev && d.ev !== 'no read');
-  if (ev.length) t.push(`As evidence only, the bias engine agreed with the desk on ${ofWord(ev.filter(d => d.ev === 'agrees').length)} of ${numWord(ev.length)}.`);
   const best = [...w].sort((x, y) => Math.abs(y.moveU ?? 0) - Math.abs(x.moveU ?? 0))[0], worst = [...a].sort((x, y) => Math.abs(y.moveU ?? 0) - Math.abs(x.moveU ?? 0))[0];
   const u = d => (d.moveU != null ? `${Math.abs(d.moveU).toFixed(1)} times its usual move` : `${Math.abs(d.movePct).toFixed(2)} percent`);
   if (best) t.push(`Best: ${say(best.key)}, called ${best.dir === 'up' ? 'higher' : 'lower'}, ${best.dir === 'up' ? 'rose' : 'fell'} ${u(best)}.`);
@@ -225,8 +208,7 @@ export function biasDayText(days) {
 }
 function biasDayHtml(days) {
   const V = { with: ['✓', 'WITH THE CALL', 'up'], against: ['✗', 'AGAINST', 'dn'], flat: ['–', 'FLAT', 'tx'] };
-  const evTag = d => (d.ev && d.ev !== 'no read' ? ` <span class="bp-tag bp-tx" title="evidence, not a call">engine ${esc(d.ev)}</span>` : '');
-  return `<div class="bp-mini">${days.map((d, i) => `<section class="bp-box bp-mc" style="--i:${i}"><div class="bp-mh"><b>${esc(label(d.key))}</b><span class="bp-${d.dir}">DESK ${d.dir === 'up' ? '▲ HIGHER' : '▼ LOWER'}</span>${evTag(d)}</div>
+  return `<div class="bp-mini">${days.map((d, i) => `<section class="bp-box bp-mc" style="--i:${i}"><div class="bp-mh"><b>${esc(label(d.key))}</b><span class="bp-${d.dir}">DESK ${d.dir === 'up' ? '▲ HIGHER' : '▼ LOWER'}</span></div>
     <canvas class="bp-cv" data-draw="day" data-i="${i}" width="420" height="230"></canvas>
     <div class="bp-mv"><strong class="bp-${V[d.verdict][2]}">${V[d.verdict][0]} ${V[d.verdict][1]}</strong><span>${d.movePct >= 0 ? '+' : ''}${d.movePct.toFixed(2)}%${d.moveU != null ? ` · ${d.moveU >= 0 ? '+' : ''}${d.moveU.toFixed(1)}× usual` : ''}</span></div>
     ${d.changes.length ? `<small class="bp-ch">changed: ${d.changes.slice(0, 3).map(([s, x]) => `${esc(s)} ${x === 'up' ? '▲' : x === 'dn' ? '▼' : '–'}`).join(' · ')}</small>` : '<small class="bp-ch">held all day</small>'}</section>`).join('')}</div>
@@ -272,27 +254,24 @@ registerShowScene({
 });
 registerShowScene({
   id: 'biasboard', after: 'ahead',
-  // ONE VOICE (owner, 2026-11-29): the DESK's current calls (today's run, session updates applied) and nothing else as a direction. No desk run = no scene: the engine never stands in.
-  // The bias engine is read only to say whether it agrees with the desk (evidence).
+  // ONE VOICE (owner, 2026-11-29): the DESK's current calls (today's run, session updates applied) and nothing else as a direction. No desk run = no scene: nothing else stands in.
   async prepare(api) {
     const dr = deskToday(await ok(api.jf('/api/desk-run'))); if (!dr) return null;
-    const [upd, b] = await Promise.all([ok(api.jf('/api/desk-update')), ok(api.jf('/api/bias-engine'))]), calls = deskCalls(dr, upd);
-    return { calls, issuedAt: dr.finishedAt, source: 'desk', agree: b ? engineAgreement(calls, biasCalls(b)) : null };
+    const upd = await ok(api.jf('/api/desk-update')), calls = deskCalls(dr, upd);
+    return { calls, issuedAt: dr.finishedAt, source: 'desk' };
   },
-  build(inp, d) { const text = biasText(d?.calls ?? [], d?.issuedAt, d?.source, d?.agree); if (!text) return null; return { title: "The desk's reading", view: 'globe', cam: { region: 'world' }, text, figure: { value: String(d.calls.length), label: 'markets with a reading' }, panel: panel('bias', "THE DESK'S READING", "The desk run's reading for today, session updates applied: untested, not a call", biasHtml(d.calls, d.issuedAt, d.source, d.agree)) }; },
+  build(inp, d) { const text = biasText(d?.calls ?? [], d?.issuedAt, d?.source); if (!text) return null; return { title: "The desk's reading", view: 'globe', cam: { region: 'world' }, text, figure: { value: String(d.calls.length), label: 'markets with a reading' }, panel: panel('bias', "THE DESK'S READING", "The desk run's reading for today, session updates applied: untested, not a call", biasHtml(d.calls, d.issuedAt, d.source)) }; },
 });
 registerShowScene({
   id: 'biasday', after: 'biasboard',
   async prepare(api) {
-    // ONE VOICE (owner, 2026-11-29): the DESK's calls only (today's run, session updates applied); the bias engine is one evidence tag per market (agrees / disagrees), never a call of its own
+    // ONE VOICE (owner, 2026-11-29): the DESK's calls only (today's run, session updates applied)
     const now = Date.now(), dr = deskToday(await ok(api.jf('/api/desk-run')), now); if (!dr) return null;
-    const [upd, b, ml] = await Promise.all([ok(api.jf('/api/desk-update')), ok(api.jf('/api/bias-engine')), ok(api.jf('/api/market-live'))]), desk = deskCalls(dr, upd), ev = b ? biasCalls(b) : null, from = sevenLondon(now);
-    const R = globalThis.callOfRecord, side = d => (d === 'up' ? 1 : d === 'dn' ? -1 : 0);
+    const [upd, ml] = await Promise.all([ok(api.jf('/api/desk-update')), ok(api.jf('/api/market-live'))]), desk = deskCalls(dr, upd), from = sevenLondon(now);
     const days = await Promise.all(desk.filter(c => intradayAsset(c.key)).slice(0, 8).map(async call => {
       try {
         const d = biasDay(call, await bars15(api, call.key), ml?.markets?.[call.key]?.u, null, from); if (!d) return null;
-        const e = ev == null ? null : side(ev.find(c => c.key === call.key)?.dir);
-        return { ...d, changes: call.update ? [[call.update.at ? londonHM(Date.parse(call.update.at)) : call.update.label, call.dir]] : [], ev: R.relation(side(call.dir), e) };
+        return { ...d, changes: call.update ? [[call.update.at ? londonHM(Date.parse(call.update.at)) : call.update.label, call.dir]] : [] };
       } catch (e) { return null; }
     }));
     return days.filter(Boolean);

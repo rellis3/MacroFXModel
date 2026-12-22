@@ -46,7 +46,7 @@ test('visibleSubs: a section with every block off is not offered', () => {
   assert.deepEqual(visibleSubs(() => true), SUB_IDS);
   assert.deepEqual(visibleSubs(() => false), []);
   // a desk login: the trade/pnl/internal blocks are off, so The desk keeps only book intelligence
-  const desk = visibleSubs(id => !['panel.ov.record', 'panel.ov.bestpairs', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.alerts'].includes(id));
+  const desk = visibleSubs(id => !['panel.ov.record', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.alerts'].includes(id));
   assert.ok(desk.includes('desk'));
   // narrowing to blocks that are on the page
   assert.ok(!visibleSubs(() => true, id => !['panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn'].includes(id)).includes('news'));

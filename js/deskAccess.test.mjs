@@ -35,12 +35,12 @@ test('a route that backs a switchable surface opens when the owner switches that
   assert.equal(viewerMayCall('GET', '/api/thesis-reality?date=2026-11-12', only('panel.charts.ranking')), true);
   assert.equal(viewerMayCall('GET', '/api/desk-paper/history', only('panel.changed.paper')), true);
   assert.equal(viewerMayCall('GET', '/api/trade-watch', only('panel.ov.tradewatch')), true);
-  assert.equal(viewerMayCall('GET', '/api/pair-select', only('panel.ov.bestpairs')), true);
+  assert.equal(viewerMayCall('GET', '/api/pair-select', () => true), false, 'its panel was removed 2026-12-22: no switch opens the route');
   assert.equal(viewerMayCall('GET', '/api/desk-quality', only('widget.dqchip')), true);
   // a different surface does not open it, and ops paths and forced refreshes still lose
   assert.equal(viewerMayCall('GET', '/api/trade-watch', only('panel.ana.track')), false);
   assert.equal(viewerMayCall('GET', '/api/desk-score/run', only('panel.ana.track')), false);
-  assert.equal(viewerMayCall('GET', '/api/pair-select?force=1', only('panel.ov.bestpairs')), false);
+  assert.equal(viewerMayCall('GET', '/api/trade-watch?force=1', only('panel.ov.tradewatch')), false);
   assert.equal(viewerMayCall('POST', '/api/trade-watch', only('panel.ov.tradewatch')), false);
   // every surface named in the table exists in the registry
   for (const [p, ids] of VIEWER_SURFACE_ROUTES) { assert.match(p, /^\/api\/[a-z0-9_-]+(\/[a-z0-9_-]+)?$/, p); for (const id of ids) assert.ok(surfaceById(id), `${p}: unknown surface ${id}`); }
@@ -120,11 +120,7 @@ test('if the two passwords are the same string, the owner path wins (never a vie
   assert.deepEqual(deskLoginDecision({ password: 'same', mainPassword: 'same', deskPassword: 'same', deskEnabled: true }), { zone: 'main', role: null });
 });
 
-test('the Bias process: the cards open with the tab switch, the head to head only with its own pnl switches (longest prefix decides)', () => {
-  const only = ids => id => ids.includes(id);
-  assert.equal(viewerMayCall('GET', '/api/desk-bias-process'), false, 'preview: off by default');
-  assert.equal(viewerMayCall('GET', '/api/desk-bias-process?date=2026-11-17', only(['tab.bprocess'])), true);
-  assert.equal(viewerMayCall('GET', '/api/desk-bias-process/h2h', only(['tab.bprocess'])), false, 'the tab switch does not open the scored record');
-  assert.equal(viewerMayCall('GET', '/api/desk-bias-process/h2h', only(['panel.bp.review'])), true);
-  assert.equal(viewerMayCall('POST', '/api/fundabias-log', only(['tab.bprocess', 'panel.bp.fundabias'])), false, 'the FundaBias log POST is never the desk login\'s');
+test('the Bias process: its tab was removed 2026-12-22 (one bias on the site), so no switch opens its routes for the desk login', () => {
+  for (const u of ['/api/desk-bias-process', '/api/desk-bias-process?date=2026-11-17', '/api/desk-bias-process/rechecks', '/api/desk-bias-process/h2h']) assert.equal(viewerMayCall('GET', u, () => true), false, u);
+  assert.equal(viewerMayCall('POST', '/api/fundabias-log', () => true), false, 'the FundaBias log POST is never the desk login\'s');
 });

@@ -11,12 +11,12 @@ export const HELIX_GUIDES = [
       'Height is today\'s open-to-now move divided by the market\'s usual open-to-close move. One faint guide step is one usual move; it is capped at 3.',
       'Green rising above the floor is up; red hanging below it is down; grey is under half a usual move.',
       'The wick is the session high and low so far, in the same units.',
-      'The blue chevron is the bias engine\'s lean (up, down, or a dot for neutral). Blue so it is never read as what has happened.',
+      'The blue chevron is the desk\'s own call from its book (long, short, or a dot for flat). Blue so it is never read as what has happened.',
       'Only the loudest movers carry a name and throw sparks.'
     ],
     unusual: 'A candle at or near the 3-usual-move cap, or a whole street leaning one way.',
-    notTell: 'It describes today so far. The chevron is not a forecast: the bias engine\'s back-test found no proven direction skill.',
-    evidence: ['bias-engine-backtest-5d', 'bias-engine-backtest-sameday'],
+    notTell: 'It describes today so far. The chevron is the desk\'s written call, not a forecast.',
+    evidence: [],
     lesson: null
   },
   {

@@ -1,6 +1,6 @@
 // js/terminal/cardTidy.js: the tidy full view of a market (owner 2026-11-24: "tidy the asset card and pair detail up"; the Pair page and the
 // Assets pop-up). The full view used to read as four screens of text: the data pack's field names quoted back, the levels as one run-on
-// paragraph, the same levels four times over and the macro tilt's two tables at full length. This module holds the pieces that replace that:
+// paragraph, the same levels four times over and two engine tables at full length. This module holds the pieces that replace that:
 //   tidyText(s)                   the data pack's field names and raw timestamps rewritten in words (the deep read, the desk's line)
 //   planLevels(card)              the plan's entry zone, invalidation and first target as prices (js/tradeWatch.js's rule, any size)
 //   mergedLevels(card, m)         every level once, sorted by price and labelled in words, with its distance from price in u:
@@ -127,7 +127,7 @@ export function statusStripHtml(o) {
 }
 
 const firstSentence = s => { const t = String(s ?? '').trim(); const i = t.search(/[.!?](\s|$)/); return i > 0 ? t.slice(0, i + 1) : t; };
-/** Then and now. o: { card, m, against, tilt: { now, at, turned }, tape, rows, change (html: what would change the view, js/terminal/biasLead.js) }.
+/** Then and now. o: { card, m, against, tape, rows, change (html: what would change the view, js/terminal/biasLead.js) }.
  *  Bias first (owner 2026-11-29): the call is worded as direction and conviction, never a size; "Plan out" shows only when the card passed in still carries its plan. */
 export function thenNowHtml(o) {
   const c = o.card, m = o.m;
@@ -139,7 +139,6 @@ export function thenNowHtml(o) {
     if (m.dayType && m.dayType !== 'quiet') since.push(`${m.dayType} so far`);
   }
   if (o.tape?.label) since.push(`tape ${o.tape.label}${o.tape.since ? ` since ${new Date(o.tape.since).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}` : ''}`);
-  if (o.tilt?.turned) since.push(`hourly tilt (bias engine, an input) turned ${o.tilt.turned}`);
   const nl = nearestLevels(o.rows, m?.last);
   const lvl = r => `${px(r.price)} (${r.labels.join(' · ')}${fin(r.dU) ? `, ${sg(r.dU)}u` : ''})`;
   const plan = planLevels(c);

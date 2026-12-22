@@ -48,9 +48,10 @@ test('ladderHtml puts the price row between the levels around it', () => {
 test('status strip, then and now, details', () => {
   const s = statusStripHtml({ card, m, against: ['the day is +0.90u from the open'], nextEvent: '⏱ GBP PMI in 42m', tape: { label: 'risk-on' } });
   assert.match(s, /208\.64/); assert.match(s, /▲ \+0\.90u/); assert.match(s, /day against the call/); assert.match(s, /trend up so far/); assert.match(s, /range 50% of the p50 span/); assert.match(s, /risk-on/);
-  const t = thenNowHtml({ card, m, against: ['x'], tilt: { turned: 'bullish at 13:00' }, tape: { label: 'risk-on' }, rows: mergedLevels(card, m) });
+  const t = thenNowHtml({ card, m, against: ['x'], tape: { label: 'risk-on' }, rows: mergedLevels(card, m) });
   assert.match(t, /<b>short<\/b>, low conviction: GBP 0 vs JPY \+1 risk-off haven\./);
-  assert.match(t, /\+0\.90u from the open · up p50 hit · trend up so far · tape risk-on · hourly tilt \(bias engine, an input\) turned bullish at 13:00/);
+  assert.match(t, /\+0\.90u from the open · up p50 hit · trend up so far · tape risk-on/);
+  assert.doesNotMatch(t, /tilt/, 'the bias engine\'s hourly tilt is off the screens (2026-12-22)');
   assert.doesNotMatch(t, /Call now/, 'an unchanged card has no "call now" row');
   // a card a session update changed: the morning as written, then the call now (owner 2026-11-29: the current card is the call)
   const u = thenNowHtml({ card: { ...card, rating: 'FLAT', size: 0, update: { label: 'London open update', was: 'SHORT', why: 'New fact contradicts the short. More.' } }, m: null, rows: [] });

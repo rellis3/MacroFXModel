@@ -1,7 +1,7 @@
 // Tests for js/terminal/broadcastPanels.js: the wide broadcast's market-wide panels (tone, wire, curve, bias board, bias against the day).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toneData, toneText, wireItems, wireText, curveText, biasCalls, biasText, biasDay, biasDayText } from './broadcastPanels.js';
+import { toneData, toneText, wireItems, wireText, curveText, biasText, biasDay, biasDayText } from './broadcastPanels.js';
 
 test('market tone: the tape, the flags that are on, strongest and weakest currency', () => {
   const ml = { tape: { label: 'risk-off', score: -0.27, legs: { havens: 0.62 } }, ccy: [{ ccy: 'USD', score: -1.07 }, { ccy: 'CHF', score: 1.79 }, { ccy: 'EUR', score: 0.1 }, { ccy: 'AUD', score: -0.9 }] };
@@ -32,21 +32,14 @@ test('the curve: spread, weekly change, percentile and the 2-year; an old print 
   assert.equal(curveText({}), '');
 });
 
-test('the desk\'s reading: the engine is parsed only as evidence; it is never said as a direction', async () => {
-  const { engineAgreement } = await import('./broadcastPanels.js');
-  const bev2 = { variants: { v2: { markets: {
-    GOLD: { dir: 'BEARISH', strength: 4, score: -0.7, drivers: [{ label: 'Real yield', contrib: -0.3 }, { label: 'Dollar', contrib: 0.1 }] },
-    USDCAD: { dir: 'BULLISH', strength: 5, score: 0.8, drivers: [] },
-    EURGBP: { dir: 'NEUTRAL', strength: 2, score: 0.1 } } } } };
-  const c = biasCalls(bev2);
-  assert.deepEqual(c.map(x => [x.key, x.dir, x.driver]), [['USDCAD', 'up', ''], ['GOLD', 'dn', 'Real yield']]);
+test('the desk\'s reading: only the desk is said; the bias engine is not read or named (2026-12-22, one bias)', async () => {
+  const P = await import('./broadcastPanels.js'); assert.equal(P.biasCalls, undefined); assert.equal(P.engineAgreement, undefined);
+  const c = [{ key: 'USDCAD', dir: 'up', strength: 3, driver: '' }, { key: 'GOLD', dir: 'dn', strength: 2, driver: 'Real yield' }];
   assert.equal(biasText(c), biasText(c, null, 'desk'), 'the default source is the desk');
   assert.equal(biasText(c, null, 'v1'), '', 'one voice: the engine is never said as the reading');
-  const t = biasText(c, null, 'desk', { agrees: 1, total: 2 });
+  const t = biasText(c, null, 'desk', { agrees: 1, total: 2 });   // an old caller's agreement argument is ignored
   assert.equal(biasText(c, null, 'desk'), "The desk's reading, from this morning's desk run, which is untested. The desk run's reading is negative on gold; positive on the US dollar against the Canadian dollar. A reading, not a call. Two markets have a reading; the rest are neutral.");
-  assert.match(t, /Two markets have a reading; the rest are neutral\. As evidence only, the bias engine agrees with the desk on one of two\.$/);
-  assert.deepEqual(engineAgreement([{ key: 'GOLD', dir: 'dn' }, { key: 'USDCAD', dir: 'dn' }, { key: 'NQ', dir: 'up' }], c), { agrees: 1, total: 3 }, 'GOLD agrees, USDCAD disagrees, NQ: the engine stands aside');
-  assert.deepEqual(engineAgreement([{ key: 'GOLD', dir: 'dn' }], null), { agrees: 0, total: 0 }, 'no engine, no evidence line');
+  assert.match(t, /Two markets have a reading; the rest are neutral\.$/); assert.doesNotMatch(t, /engine/);
   // Helix review 0.1: never long/short words, never "favours", never the nightly scoring line in a public script
   for (const x of [t, biasText(c, null, 'desk')]) assert.doesNotMatch(x, /(short|long|favou?rs?|scored)/i);
   assert.equal(biasText([]), '');
@@ -89,7 +82,7 @@ test('the bias against the day: from 07:00, judged against a quarter of the usua
   assert.equal(biasDay(call, bars.slice(0, 2), 2, null, from), null, 'too few bars since 07:00');
   const t = biasDayText([{ ...d, changes: [['08:06', 'dn']], ev: 'agrees' }, { ...e, ev: 'disagrees' }, { ...f, ev: 'no read' }]);
   assert.match(t, /^The desk's calls against the day, from seven this morning\. The desk run: one of three went the called way, one against, and one barely moved\./);
-  assert.match(t, /As evidence only, the bias engine agreed with the desk on one of two\./);
+  assert.doesNotMatch(t, /engine/);
   assert.doesNotMatch(t, /Bias Engine V1|engine against the day/);
   assert.match(t, /Best: gold, called lower, fell 1\.0 times its usual move\./);
   assert.match(t, /One of the calls changed at a session update\./);
