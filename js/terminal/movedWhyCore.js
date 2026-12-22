@@ -303,17 +303,18 @@ export function ratesLine(m, ym, dir, session) {
 
 // ── the desk's view against the move ──
 /**
- * "the desk is short EUR/USD: the move went its way" from a call of record (callOfRecord.callOf) and the move's sign. Evidence wording, not a call.
- * call = { dir, rating, size, label } or null.
+ * "the call is short EUR/USD (lean bearish, untested lean): the move went its way" from a call of record (callOfRecord.callOf, the kept bias
+ * system's call) and the move's sign. Evidence wording, not a call. call = { dir, call, label, grade } or null.
  */
 export function deskLine(call, mover) {
   if (!call || call.dir == null || !mover) return null;
   const d = sgn(mover.move);
   const side = call.dir > 0 ? 'long' : call.dir < 0 ? 'short' : 'flat';
-  if (call.dir === 0) return { rel: 'flat', text: `the desk is flat ${mover.label}: no side on this move` };
-  if (!d) return { rel: 'flat-move', text: `the desk is ${side} ${mover.label}: the market barely moved` };
-  const rel = d === call.dir ? 'with' : 'against';
-  return { rel, text: `the desk is ${side} ${mover.label}${call.label && call.label !== 'morning book' ? ` (${call.label})` : ''}: the move went ${rel === 'with' ? 'its way' : 'against it'}` };
+  // the call of record is the kept bias system's (owner 2026-12-22): "the call is short EUR/USD (lean bearish, untested lean): ..."
+  if (call.dir === 0) return { rel: 'flat', text: `the call is flat ${mover.label}: no side on this move` };
+  if (!d) return { rel: 'flat-move', text: `the call is ${side} ${mover.label}: the market barely moved` };
+  const rel = d === call.dir ? 'with' : 'against', lab = [call.label && call.label !== call.call ? String(call.label).toLowerCase() : '', call.grade ?? ''].filter(Boolean).join(', ');
+  return { rel, text: `the call is ${side} ${mover.label}${lab ? ` (${lab})` : ''}: the move went ${rel === 'with' ? 'its way' : 'against it'}` };
 }
 
 /** The one-line summary of a mover. */

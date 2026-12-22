@@ -6128,7 +6128,7 @@ async function renderDrawerTimeline(r) {
   // how big a move was, against this pair's own 20-day band
   const band20 = r.fc?.ladder_monthly?.oh?.p50 != null ? (r.fc.ladder_monthly.oh.p50 + r.fc.ladder_monthly.ol.p50) / 2 : null;
   const moveWord = (x, days) => { if (!x) return ''; const a = Math.abs(x.pct); const rel = band20 ? a / (band20 * (days === 5 ? 0.5 : 1)) : null; const size = rel == null ? '' : rel >= 1.3 ? 'a big move for it' : rel >= 0.6 ? 'an ordinary move' : 'a small move'; return `${dispName(r.name)} ${x.pct >= 0 ? 'rose' : 'fell'} <span class="${x.pct >= 0 ? 'up' : 'dn'}">${a.toFixed(2)}%</span>${size ? `, ${size}` : ''} <span class="muted" style="font-size:10px;font-weight:400">${fmtN(x.from, d.dp)} → ${fmtN(x.to, d.dp)}</span>`; };
-  const leanWord = dir?.direction === 'up' || dir?.direction === 'down' ? `Desk call ${dir.rating.replace('_', ' ')}` : dir ? 'Desk call FLAT' : 'No desk call yet today';
+  const leanWord = dir?.direction === 'up' || dir?.direction === 'down' ? `The call: ${dir.rating.replace('_', ' ')}${dir.grade ? ` (${dir.grade})` : ''}` : dir ? `The call: ${dir.rating === 'NO VIEW' ? 'no view' : 'FLAT'}` : 'No call yet today';
   const biasWord = o => !o?.bias || o.noRead ? 'No read' : o.bias === 'NEUTRAL' ? 'No lean either way' : `${o.bias === 'BULLISH' ? 'Leans up' : 'Leans down'}${o.confidence != null ? `, agreement ${o.confidence}/100` : ''}`;
   const chainMine = (deskWatch?.log ?? []).filter(f => f.id.startsWith('chain-') && f.event === 'started').slice(0, 3).map(f => `<div class="tl-l"><span class="k">${f.at.slice(5, 10)}</span>${esc0(f.label)}</div>`).join('');
   box.innerHTML = _tlChart(closes, r.fc, d.dp) + `<div class="tl">
@@ -8242,21 +8242,24 @@ function directionFor(r) {
 // it ran at about 42% at the next close. Shape matches directionFor for the callers.
 const _DESK_DIR = { STRONG_LONG: 'up', LONG: 'up', SHORT: 'down', STRONG_SHORT: 'down', FLAT: 'flat', NEUTRAL: 'flat' };
 function _londonToday() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date()); }
+// Owner 2026-12-22 (one bias system): /api/desk-run?summary=1 is the summary of the desk run's PUBLIC book (js/deskPublic.js), so the rating here is
+// the kept bias system's call for the market (swing book and asset bias), with its read and evidence grade in head.calls. The desk run's own rating
+// is not served. REVIEW = the call is unavailable for this run: no lean is shown.
 function deskCallFor(r) {
-  const rt = deskCall?.head?.ratings?.[r.name];
-  if (!rt || deskCall.date !== _londonToday()) return null;
-  const direction = _DESK_DIR[rt] ?? 'flat';
-  return { direction, rating: rt, strength: /STRONG/.test(rt) ? 'strong' : 'normal', agree: null, total: null, desk: true,
-           why: `Desk call ${rt.replace('_', ' ')} (morning desk run ${deskCall.date}, issued ${String(deskCall.finishedAt ?? '').slice(11, 16)} UTC)` };
+  const rt = deskCall?.head?.ratings?.[r.name], k = deskCall?.head?.calls?.[r.name] ?? null;
+  if (!rt || rt === 'REVIEW' || deskCall.date !== _londonToday()) return null;
+  const direction = _DESK_DIR[rt] ?? 'flat', word = k?.call ?? rt;
+  return { direction, rating: word, strength: 'normal', agree: null, total: null, desk: true, grade: (word === 'LONG' || word === 'SHORT') ? (k?.grade ?? null) : null, label: k?.label ?? null, stale: !!k?.stale,
+           why: `The call: ${word}${k?.label && k.label !== word ? ` (${k.label})` : ''}${(word === 'LONG' || word === 'SHORT') && k?.grade ? `, ${k.grade}` : ''}${k?.stale ? ', on stale data' : ''}. The site's one bias system (swing book and asset bias), as stored with this morning's desk run (${deskCall.date}, ${String(deskCall.finishedAt ?? '').slice(11, 16)} UTC)` };
 }
 function directionChip(r) {
   const c = deskCallFor(r);
-  if (!deskCall || deskCall.date !== _londonToday()) return `<span class="chip neu" title="The desk run issues the day's call about 07:50 London; until then there is no lean on the cards.">desk call pending</span>`;
+  if (!deskCall || deskCall.date !== _londonToday()) return `<span class="chip neu" title="The bias system's call for the day is shown here once this morning's desk run has stored it (about 07:00 London); until then there is no lean on the cards.">call pending</span>`;
   if (!c) return '';
-  const face = { up: '▲ LONG', down: '▼ SHORT', flat: '— FLAT' }[c.direction];
+  const face = { up: '▲ LONG', down: '▼ SHORT', flat: c.rating === 'NO VIEW' ? 'NO VIEW' : '— FLAT' }[c.direction];
   const cls = c.direction === 'up' ? 'bull' : c.direction === 'down' ? 'bear' : 'neu';
-  const tip = [`${c.why}.`, '', `Desk view: ${deskCall.head?.headline ?? ''}`, '', 'The one lean for the day: it does not change intraday. Scored every evening on the Desk Score record (interim, few days so far). The old tape-based direction tag is in All reads.'].join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  return `<span class="chip ${cls} dir-tag ${c.strength === 'strong' ? 'dir-strong' : ''}" title="${tip}">Desk ${face}</span>`;
+  const tip = [`${c.why}.`, '', `Desk commentary: ${deskCall.head?.headline ?? ''}`, '', 'The one lean for the day: the kept bias system\'s call. "validated rule" = a validated rule is firing on its side; "untested lean" = untested inputs only, no measured edge. The old tape-based direction tag is in All reads.'].join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  return `<span class="chip ${cls} dir-tag" title="${tip}">${face}${c.grade ? ` · ${c.grade}` : ''}</span>`;
 }
 // The old direction tag: kept for All reads and its own forward ledger, not the card face.
 function tapeTagChip(r) {

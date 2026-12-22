@@ -28,6 +28,7 @@ import { checkBook } from './planCheck.js';
 import { buildBookPlans } from './planBuilder.js';
 import { holdUnexplained, yesterdaySection, YESTERDAY_TITLE, changedSection, CHANGED_TITLE } from './deskStability.js';
 import { anchorToFactors, anchorToPillars, derivePairCards, g10Legs } from './deskVoice.js';
+import { keptSections, publicBook, ideasOnPublicCall } from './deskPublic.js';
 import { createHash } from 'node:crypto';
 
 export const DESK_RUN_VERSION = 1;
@@ -45,7 +46,7 @@ const transient = e => /fetch failed|ECONNRESET|socket|timed? ?out|did not answe
 
 async function askValidated({ callModel, parseJson, task, system, prompt, maxTokens, validate, label, retryDelayMs = 4000 }) {
   const attempts = [];
-  let userPrompt = prompt, cap = maxTokens;
+  let userPrompt = prompt, cap = maxTokens, salvage = null;
   for (let i = 0; i < 2; i++) {
     let reply;
     try { reply = await callModel({ task, system, prompt: userPrompt, maxTokens: cap, label }); }
@@ -67,6 +68,7 @@ async function askValidated({ callModel, parseJson, task, system, prompt, maxTok
     attempts.push({ ok: v.ok, errors: v.ok ? undefined : v.errors, usage: reply.usage ?? null, model: reply.model ?? null, truncated: !!reply.truncated,
       stopReason: reply.stopReason ?? null, ...(parsed ? {} : { sample: { chars: text.length, start: text.slice(0, 400), end: text.slice(-400) } }) });
     if (v.ok) return { ok: true, value: v.value, notes: v.notes, attempts };
+    if (v.salvage) salvage = v.salvage;   // what could be read of a reply that failed (the Head's commentary, js/deskSchemas.js)
     if (reply.truncated) {
       // more room if there is any; at the ceiling (the Head and the control, 32k with thinking) the same prompt would
       // only be cut off again (2026-11-05: the Head hit 32,000 twice at 51 cards), so the retry asks for a shorter reply
@@ -76,7 +78,7 @@ async function askValidated({ callModel, parseJson, task, system, prompt, maxTok
     }
     userPrompt = `${prompt}\n\nYour previous reply could not be used: ${v.errors.join('; ')}. Reply again with JSON only, in the exact shape given.`;
   }
-  return { ok: false, attempts, errors: attempts.at(-1)?.errors ?? [attempts.at(-1)?.error ?? 'failed'] };
+  return { ok: false, attempts, errors: attempts.at(-1)?.errors ?? [attempts.at(-1)?.error ?? 'failed'], ...(salvage ? { salvage } : {}) };
 }
 
 /**
@@ -108,8 +110,12 @@ async function pool(items, limit, fn) {
  * roles: parsed role files (js/deskRoles.js parseRole), analysts plus one with id head_of_desk.
  * Returns the run record that the server saves and the pages read.
  */
-export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null, prices = null, engines = [], yesterday = null, factors = null, pillars = null, changedFeeds = null }) {
+export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null, prices = null, engines = [], yesterday = null, factors = null, pillars = null, changedFeeds = null, kept = null }) {
   if (!pack?.skills) throw new Error('no desk pack to run on');
+  // Owner 2026-12-22 (prereg A26): the site's call is the kept bias system's. `kept` is its rows for this morning (js/deskPublic.js keptSnapshot of
+  // the /api/core/bias-call store, read in process by the server); null when the store gave nothing, and the Head is then told so.
+  const keptSecs = keptSections(kept, allInstruments());
+  const KEPT_TAIL = kept ? "Explain the site's call you were given for each market; the call is fixed. " : "The site's calls could not be read this morning: for each market write what the desk sees in \"explains\" and leave \"agrees\" null. ";
   const head = roles.find(r => r.id === 'head_of_desk');
   if (!head) throw new Error('role head_of_desk is missing');
   const analysts = roles.filter(r => r.output === 'analyst_report');
@@ -141,7 +147,9 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
       const draft = Object.fromEntries(Object.values(debate.assets).flatMap(a => Object.entries(a.view?.instruments ?? {})).map(([n, c]) => [n, { rating: c.rating, size: 1, conviction: c.conviction, why: c.why }]));
       const { system, prompt } = buildStagePrompt({ role: rtRole, pack, ledger, sections: [
         ['Global ruling', debate.global.view ?? '(failed)'], ['Currency ruling', debate.currency.view ?? '(failed)'],
-        ["The asset desks' draft book", draft],
+        // the book the reader sees is the site's calls (A26): the red team reads them beside the desks' own draft, so a challenge can be aimed at either
+        ...keptSecs,
+        ["The asset desks' draft book (the desk's own side, not shown on the site; challenge it, and the commentary the Head will write on the site's calls)", draft],
         ["The draft book's net exposure by currency (each card at size 1; a pair is long its base, commodities and crypto count against USD)", netExposure(draft)],
         ['The risk voices', Object.fromEntries(Object.entries(debate.risk).map(([k, v]) => [k, v.view ? { headline: v.view.headline, warnings: v.view.warnings } : { failed: true }]))],
         ["Events today (the events analyst's report)", reportsText(results.filter(r => r.id === 'events_news'))],
@@ -161,7 +169,8 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
       ...(debate.global.view ? [] : [['Global analysts', reportsText(results, 'global')]]),
       ...(debate.currency.view ? [] : [['Currency analysts', reportsText(results, 'currency')]]),
       ['Analysts\' headlines', Object.fromEntries(good.map(r => [r.id, r.report.headline]))],
-      // single voice (prereg A19): the desk's rule engines are inputs the Head reconciles with, not rival calls (js/deskEngines.js)
+      // prereg A26: the site's call per market, which the Head explains (js/deskPublic.js); then the factor scorecard (A21, js/deskEngines.js)
+      ...keptSecs,
       ...(engines ?? []),
       ...ydaySections,
       ['Instruments (with the currency legs each is read from)', universeText()],
@@ -170,17 +179,20 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
     ];
     const missing = [...failed, ...debate.failed];
     const { system, prompt } = buildStagePrompt({ role: head, pack, ledger: [], sections,
-      tail: `${missing.length ? `Stages that failed today (treat their areas as unseen): ${missing.join(', ')}.\n` : ''}Write a card for every one of the ${allInstruments().length} instruments, with size and plan where the asset desks and the risk desk support them.${debate.redTeam?.view?.challenges?.length ? ' Answer each red-team challenge in "redTeamAnswers": [{ "id": 1, "answer": "what you did and why", "changed": true }]; change a card only where the challenge holds.' : ''}` });
+      tail: `${missing.length ? `Stages that failed today (treat their areas as unseen): ${missing.join(', ')}.\n` : ''}${KEPT_TAIL}Write an entry for every one of the ${allInstruments().length} instruments, each with its dissent (the desk's own side, with a size where the asset desks and the risk desk support one).${debate.redTeam?.view?.challenges?.length ? ' Answer each red-team challenge in "redTeamAnswers": [{ "id": 1, "answer": "what you did and why", "changed": true }]; you cannot change the site\'s call: where a challenge holds, change the commentary or the dissent, and set "changed" true.' : ''}` });
     const r = await ask({ callModel, parseJson, retryDelayMs, task: TASK[head.tier], system, prompt, maxTokens: CAPS.head, label: 'desk:head',
       validate: o => validateHeadBook(o, allInstruments()) });
-    headOut = { ok: r.ok, book: r.value ?? null, notes: r.notes ?? [], errors: r.errors ?? [], attempts: r.attempts };
+    headOut = { ok: r.ok, book: r.value ?? null, notes: r.notes ?? [], errors: r.errors ?? [], attempts: r.attempts, ...(!r.ok && r.salvage ? { commentary: r.salvage } : {}) };
   } else {
     const reports = Object.fromEntries(good.map(r => [r.id, { skill: r.id, layer: r.layer, report: r.report }]));
-    const { system, prompt } = buildHeadPrompt({ role: head, pack, reports, failed, engines: [...(engines ?? []), ...ydaySections] });
+    const { system, prompt } = buildHeadPrompt({ role: head, pack, reports, failed, engines: [...keptSecs, ...(engines ?? []), ...ydaySections], tail: KEPT_TAIL });
     const r = await ask({ callModel, parseJson, retryDelayMs, task: TASK[head.tier], system, prompt, maxTokens: CAPS.head, label: 'desk:head',
       validate: o => validateHeadBook(o, allInstruments()) });
-    headOut = { ok: r.ok, book: r.value ?? null, notes: r.notes ?? [], errors: r.errors ?? [], attempts: r.attempts };
+    headOut = { ok: r.ok, book: r.value ?? null, notes: r.notes ?? [], errors: r.errors ?? [], attempts: r.attempts, ...(!r.ok && r.salvage ? { commentary: r.salvage } : {}) };
   }
+  // A26: the kept rows this book was written against are stored with it, whether or not the Head succeeded, so the public book
+  // (js/deskPublic.js publicRun) always has a call to show. headOut.book stays the Head's OWN book (the scored object) from here on.
+  if (kept) headOut.kept = kept;
   // The per-currency exposure cap (js/deskExposure.js): arithmetic on the Head's sizes, after the model.
   // Today's forecast lines in price on every card (arithmetic, js/deskRoles.js priceLadder), for the newsletter's
   // ladder charts and the page.
@@ -219,10 +231,10 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
     onProgress({ stage: 'economist', label: 'the economist' });
     const MK = { eurusd: ['EURUSD'], gbpusd: ['GBPUSD'], usdjpy: ['USDJPY'], dx: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF'], gold: ['GOLD'], nq: ['NQ'], es: ['SPX500'], dax: ['DE30'], ftse: ['UK100'] };
     const exposed = [...new Set(releases.flatMap(r => Object.keys(r.playbook.markets).slice(0, 6).flatMap(m => MK[m] ?? [])))];
-    const cards = headOut.book.instruments;
+    const cards = publicBook(headOut.book, kept).instruments;   // A26: the economist reads the site's calls (the public book), never the desk's own side
     const { system, prompt } = buildStagePrompt({ role: eco, pack, ledger, sections: [
       ['Releases ahead, with the desk\'s history of each', releases.map((r, i) => `${i + 1}. ${r.event} (${r.country}) at ${r.at}; consensus ${r.estimate ?? 'n/a'}, previous ${r.prev ?? 'n/a'}\n${playbookText(r.playbook)}`).join('\n\n')],
-      ["The desk's book on the markets these releases move", Object.fromEntries(exposed.filter(n => cards[n]).map(n => [n, { view: cards[n].rating, size: cards[n].size ?? null, forecastP50: cards[n].levels ? `${cards[n].levels.down.p50} to ${cards[n].levels.up.p50}` : null }]))],
+      ["The site's call on the markets these releases move (the kept bias system; the desk explains it)", Object.fromEntries(exposed.filter(n => cards[n]).map(n => [n, { view: cards[n].call, read: cards[n].label, evidence: cards[n].grade, forecastP50: cards[n].levels ? `${cards[n].levels.down.p50} to ${cards[n].levels.up.p50}` : null }]))],
     ], tail: `Write one brief for each of the ${releases.length} releases, in that order.` });
     const r = await ask({ callModel, parseJson, retryDelayMs, task: TASK[eco.tier], system, prompt, maxTokens: CAPS.economist, label: 'desk:economist', validate: o => validateEconomist(o, releases) });
     economist = { ok: r.ok, view: r.value ?? null, releases, errors: r.errors ?? [], attempts: r.attempts };
@@ -232,11 +244,15 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
   const writer = roles.find(r => r.id === 'newsletter_writer');
   if (mode === 'full' && headOut.ok && writer) {
     onProgress({ stage: 'newsletter', label: 'writing the desk edition of the newsletter' });
-    const sections = newsletterSections({ head: headOut, debate, analysts: analystsOut }, styleExamples);
+    // A26: the newsletter is written from the FINAL PUBLIC book (the site's calls with the desk's commentary), and its ideas are then held to
+    // those calls by code (js/deskPublic.js ideasOnPublicCall), so whatever it says about a market's direction is the site's call
+    const pub = publicBook(headOut.book, kept);
+    const sections = newsletterSections({ head: { ...headOut, book: pub }, debate, analysts: analystsOut }, styleExamples);
     const { system, prompt } = buildStagePrompt({ role: writer, pack, ledger: [], sections });
     const r = await ask({ callModel, parseJson, retryDelayMs, task: TASK[writer.tier], system, prompt, maxTokens: CAPS.writer, label: 'desk:newsletter',
       validate: o => validateNewsletterIssue(o, allInstruments()) });
     newsletter = { ok: r.ok, issue: r.value ?? null, notes: r.notes ?? [], errors: r.errors ?? [], attempts: r.attempts };
+    if (newsletter.ok) { const held = ideasOnPublicCall(newsletter.issue.ideas, pub); newsletter.issue = { ...newsletter.issue, ideas: held.ideas }; newsletter.notes = [...newsletter.notes, ...held.notes]; }
   }
   // The single-prompt control (prereg H2): one analyst, the whole pack in one slice, the same card schema. Full runs
   // only, after the book, and it never sees the book. Its cards get the same price levels so they score the same way.
@@ -372,13 +388,15 @@ export async function runDebate({ pack, roles, ledger, callModel, parseJson, res
   return { global: { debate: gDebate, ...gView }, currency: { debate: cDebate, ...cView }, assets, risk, failed, attempts, bookRisk: riskRead?.text ? riskRead : null };
 }
 
-/** A run without prompts' bulk, for lists: per analyst ok/headline, and the Head's ratings. */
+/** A run without prompts' bulk, for lists: per analyst ok/headline, and the book's ratings (the site's calls when given the public run, js/deskPublic.js). */
 export function runSummary(run) {
   if (!run) return null;
   return {
-    date: run.date, finishedAt: run.finishedAt, failed: run.failed, usage: run.usage,
+    date: run.date, finishedAt: run.finishedAt, failed: run.failed, usage: run.usage, ...(run.publicVersion ? { publicVersion: run.publicVersion } : {}),
     analysts: Object.fromEntries(Object.entries(run.analysts).map(([k, a]) => [k, { ok: a.ok, headline: a.report?.headline ?? null }])),
     head: run.head?.ok ? { headline: run.head.book.headline, tone: run.head.book.global.tone,
-      ratings: Object.fromEntries(Object.entries(run.head.book.instruments).map(([k, c]) => [k, c.rating])) } : { ok: false, errors: run.head?.errors ?? [] },
+      ratings: Object.fromEntries(Object.entries(run.head.book.instruments).map(([k, c]) => [k, c.rating])),
+      // the public run (js/deskPublic.js): each market's call from the kept bias system with its read and evidence grade, for the pages that read the summary
+      ...(run.publicVersion ? { calls: Object.fromEntries(Object.entries(run.head.book.instruments).map(([k, c]) => [k, { call: c.call, label: c.label, grade: c.grade ?? null, tag: c.tag ?? null, ...(c.stale ? { stale: true } : {}), ...(c.changed ? { changed: true } : {}) }])) } : {}) } : { ok: false, errors: run.head?.errors ?? [] },
   };
 }

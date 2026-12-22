@@ -36,7 +36,8 @@ export function buildScenes(inp = {}) {
   // cards); with no book there is no direction scene at all. The id stays 'lean' because other scenes are placed after it.
   if (bd && bd.haveCall) {
     const upd = bd.updated ? ` ${bd.updated === 1 ? 'One call was' : `${bd.updated} calls were`} changed at the session update${bd.updated === 1 ? '' : 's'}.` : '';
-    sc.push({ id: 'lean', title: "The desk's calls", view: 'candles', cam: { fly: true, calls: true }, text: `Over each candle, the desk's own call from its book: long on ${bd.long}, short on ${bd.short}, flat on ${bd.flat}.${upd}` });
+    // owner 2026-12-22 (one bias system): the call over each candle is the kept bias system's (js/terminal/callOfRecord.js), not the desk run's own
+    sc.push({ id: 'lean', title: 'The calls', view: 'candles', cam: { fly: true, calls: true }, text: `Over each candle, the site's one call, from its bias system: long on ${bd.long}, short on ${bd.short}, flat on ${bd.flat}.${upd}` });
   }
   if (ch) {
     const head = ch.headline ? ch.headline.replace(/\s+/g, ' ') : `${ch.holding} links are holding and ${ch.broken} are broken.`;

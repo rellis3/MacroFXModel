@@ -22,7 +22,11 @@ export function bookOf(run) {
   const num = v => (v == null || v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : null);
   const biases = cv?.currencies ? Object.fromEntries(Object.entries(cv.currencies).map(([k, v]) => [k, num(v?.bias)]))
     : Object.fromEntries(Object.entries(b.currencies ?? {}).map(([k, v]) => [k, num(v?.bias)]));
-  const cards = Object.fromEntries(Object.entries(b.instruments ?? {}).map(([k, c]) => [k, { rating: c.rating ?? 'FLAT', dir: DIRN[c.rating] ?? 0, conviction: c.conviction ?? null, size: Number(c.size) || 0, why: c.why ?? '' }]));
+  // A PUBLIC card (js/deskPublic.js, owner 2026-12-22: the call is the kept bias system's) has no conviction and no size: each side counts as one
+  // unit, and a card whose call was not recorded that morning (UNAVAILABLE) is marked `na` so it is never read as "flat" in a comparison.
+  const cards = Object.fromEntries(Object.entries(b.instruments ?? {}).map(([k, c]) => [k, c.call
+    ? { rating: c.call === 'NO VIEW' ? 'NO VIEW' : c.rating ?? 'FLAT', dir: c.call === 'LONG' ? 1 : c.call === 'SHORT' ? -1 : 0, conviction: null, size: c.call === 'LONG' || c.call === 'SHORT' ? 1 : 0, why: c.callWhy ?? '', pub: true, grade: c.grade ?? null, na: c.call === 'UNAVAILABLE' }
+    : { rating: c.rating ?? 'FLAT', dir: DIRN[c.rating] ?? 0, conviction: c.conviction ?? null, size: Number(c.size) || 0, why: c.why ?? '' }]));
   return { date: run.date ?? null, finishedAt: run.finishedAt ?? null, tone: b.global?.tone ?? null, conviction: run.debate?.global?.view?.conviction ?? null, ranking: cv?.ranking ?? null, biases, cards };
 }
 
@@ -47,11 +51,13 @@ export function diffBooks(prev, cur) {
   }
   for (const k of new Set([...Object.keys(prev.cards ?? {}), ...Object.keys(cur.cards ?? {})])) {
     const a = prev.cards?.[k] ?? { rating: 'FLAT', dir: 0, size: 0 }, b = cur.cards?.[k] ?? { rating: 'FLAT', dir: 0, size: 0 };
-    const sizeA = a.dir ? a.size : 0, sizeB = b.dir ? b.size : 0;
+    // a call that was not recorded on one of the two mornings cannot be compared; neither can the kept system's call with a desk rating of the old shape
+    if (a.na || b.na || (!!a.pub !== !!b.pub && prev.cards?.[k] && cur.cards?.[k])) continue;
+    const sizeA = a.dir ? a.size : 0, sizeB = b.dir ? b.size : 0, pub = !!(a.pub || b.pub), ev = b.grade ? `evidence: ${b.grade}` : 'the bias system\'s call';
     if (sgn(a.dir) !== sgn(b.dir)) {
-      if (!a.dir) out.push({ kind: 'card', key: k, change: 'added', title: `${k} new ${word(b.rating)}`, detail: `size ${sizeB}${b.conviction ? ` · ${b.conviction} conviction` : ''}`, weight: 2 + 6 * sizeB + (CONV[b.conviction] ?? 1) * 0.5, dir: sgn(b.dir) });
-      else if (!b.dir) out.push({ kind: 'card', key: k, change: 'removed', title: `${k} ${word(a.rating)} dropped`, detail: `was size ${sizeA}`, weight: 2 + 6 * sizeA, dir: -sgn(a.dir) });
-      else out.push({ kind: 'card', key: k, change: 'flipped', title: `${k} flipped ${word(a.rating)} → ${word(b.rating)}`, detail: `size ${sizeA} → ${sizeB}`, weight: 5 + 6 * (sizeA + sizeB), dir: sgn(b.dir) });
+      if (!a.dir) out.push({ kind: 'card', key: k, change: 'added', title: `${k} new ${word(b.rating)}`, detail: pub ? ev : `size ${sizeB}${b.conviction ? ` · ${b.conviction} conviction` : ''}`, weight: 2 + 6 * sizeB + (CONV[b.conviction] ?? 1) * 0.5, dir: sgn(b.dir) });
+      else if (!b.dir) out.push({ kind: 'card', key: k, change: 'removed', title: `${k} ${word(a.rating)} dropped`, detail: pub ? `now ${word(b.rating)}` : `was size ${sizeA}`, weight: 2 + 6 * sizeA, dir: -sgn(a.dir) });
+      else out.push({ kind: 'card', key: k, change: 'flipped', title: `${k} flipped ${word(a.rating)} → ${word(b.rating)}`, detail: pub ? ev : `size ${sizeA} → ${sizeB}`, weight: 5 + 6 * (sizeA + sizeB), dir: sgn(b.dir) });
       continue;
     }
     if (!b.dir) continue;

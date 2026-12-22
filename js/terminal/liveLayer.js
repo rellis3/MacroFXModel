@@ -93,7 +93,7 @@ export function tapeChip(tape, backdrop) {
 export function againstHtml(rows, total) {
   if (!total) return '';
   if (!rows.length) return `<div class="lv-row lv-sub muted lv-against"><span class="lv-tag">CALLS</span>the day is not against any of the ${total} desk calls</div>`;
-  return `<div class="card lv-against"><div class="ch"><span class="lbl">Day against the call · ${rows.length} of ${total}</span><span class="r muted">a move of 0.75u or more against the book's call (as session updates left it)</span></div><div class="drv">${rows.map(r => `<span class="click" tabindex="0" data-lv-open="${E(r.n)}" title="${E(r.why.join('; '))}">⚠ ${E(r.label)}</span>`).join('')}</div></div>`;
+  return `<div class="card lv-against"><div class="ch"><span class="lbl">Day against the call · ${rows.length} of ${total}</span><span class="r muted">a move of 0.75u or more against the call</span></div><div class="drv">${rows.map(r => `<span class="click" tabindex="0" data-lv-open="${E(r.n)}" title="${E(r.why.join('; '))}">⚠ ${E(r.label)}</span>`).join('')}</div></div>`;
 }
 /**
  * The first block of the Overview's Today section (review 2026-11-27): the book against the tape, one row per live card. What has tested
@@ -107,18 +107,18 @@ export function bookTapeHtml(rows, { at = null, open = true, now = Date.now(), t
   if (!rows.length) return '';
   const word = r => String(r ?? '').replace('STRONG_', 'strong ').toLowerCase();
   const used = m => (fin(m?.spanUsed) ? Math.round(m.spanUsed * 100) : null);
-  const head = `<div class="ch"><span class="lbl">Book against the tape</span><span class="r muted">${open ? `live ${E(hhmm(at))} London` : 'markets closed: the last session'} · range used = today's high-to-low as a share of the expected p50 range</span></div>`;
+  const head = `<div class="ch"><span class="lbl">The calls against the tape</span><span class="r muted">${open ? `live ${E(hhmm(at))} London` : 'markets closed: the last session'} · range used = today's high-to-low as a share of the expected p50 range</span></div>`;
   const tr = r => {
     const u = used(r.m), d = DIRN[r.rating] ?? 0;
     const move = fin(r.m?.nowU) ? `<b class="${cls(r.m.nowU * d)}" title="since the open, in u (the day's p50 distance); coloured by whether it is with the call">${sg(r.m.nowU)}u</b>` : '<span class="muted">–</span>';
     const hit = (r.m?.touched ?? []).slice(-2).join(', ');
     const nx = r.next ? `${E(r.next.country)} ${E(r.next.event)} <span class="muted">in ${E(r.next.ms - now >= 864e5 ? `${Math.floor((r.next.ms - now) / 864e5)}d ${Math.round(((r.next.ms - now) % 864e5) / 3600e3)}h` : mins(r.next.ms - now))}</span>` : '<span class="muted">none in 48h</span>';
-    return `<tr class="click" tabindex="0" data-lv-open="${E(r.n)}"><td class="mono"><b>${E(r.n)}</b></td><td class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(word(r.rating))}${r.conviction && d ? `<span class="muted">, ${E(r.conviction)} conviction</span>` : ''}${trade && fin(r.size) ? ` <span class="muted" title="size">· ${E(r.size)}</span>` : ''}${r.upd ? ` <span class="chip gold" title="${E(`changed at the ${r.upd.label ?? 'session update'}${r.upd.was ? ` (the morning card was ${word(r.upd.was)})` : ''}. ${r.upd.why ?? ''}`)}">updated</span>` : ''}</td>
+    return `<tr class="click" tabindex="0" data-lv-open="${E(r.n)}"><td class="mono"><b>${E(r.n)}</b></td><td class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(word(r.rating))}${r.grade && d ? `<span class="muted" title="the call's evidence grade: a validated rule firing on its side, or an untested lean with no measured edge"> (${E(r.grade)})</span>` : ''}${r.conviction && d ? `<span class="muted">, ${E(r.conviction)} conviction</span>` : ''}${trade && fin(r.size) ? ` <span class="muted" title="size">· ${E(r.size)}</span>` : ''}${r.upd ? ` <span class="chip gold" title="${E(`changed at the ${r.upd.label ?? 'session update'}${r.upd.was ? ` (the morning card was ${word(r.upd.was)})` : ''}. ${r.upd.why ?? ''}`)}">updated</span>` : ''}</td>
 <td class="n mono">${move}${r.against.length ? ' <span class="chip dn" title="' + E(r.against.join('; ')) + '">against</span>' : ''}</td>
 <td class="n mono"${u != null && u >= 100 ? ' style="color:var(--gold)" title="the day has already covered its expected p50 range"' : ''}>${u != null ? `${u}%` : '–'}</td>
 <td class="muted" style="font-size:12px">${E(hit) || '–'}</td>${trade ? `<td>${r.plan || '<span class="muted">–</span>'}</td>` : ''}<td style="font-size:12px">${nx}</td></tr>`;
   };
-  return `<div class="card lv-booktape">${head}<div class="scroll"><table><thead><tr><th>Market</th><th title="the book's call as it stands: the morning card with the session updates applied, and its conviction">Desk view</th><th class="n">Since open</th><th class="n" title="today's high-to-low as a share of the expected p50 range">Range used</th><th>Lines traded</th>${trade ? '<th title="the trade watcher\'s plan state (Levels &amp; trade plan is open)">Plan</th>' : ''}<th>Next high-impact release</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div></div>`;
+  return `<div class="card lv-booktape">${head}<div class="scroll"><table><thead><tr><th>Market</th><th title="the site's one call for the market: the kept bias system (swing book and asset bias), with its evidence grade">The call</th><th class="n">Since open</th><th class="n" title="today's high-to-low as a share of the expected p50 range">Range used</th><th>Lines traded</th>${trade ? '<th title="the trade watcher\'s plan state (Levels &amp; trade plan is open)">Plan</th>' : ''}<th>Next high-impact release</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div></div>`;
 }
 /** The live favourites board: one row per starred market. */
 export function favsHtml(rows) {
@@ -306,8 +306,9 @@ export function patch(doc = document) {
   doc.querySelectorAll('[data-lv-against]').forEach(el => set(el, LIVE ? againstHtml(agRows, called.length) : ''));
   if (doc.querySelector('[data-lv-booktape]')) {
     const evs = (globalThis.deskEvents?.() ?? []).map(e => ({ ...e, ms: Number(e.ms ?? Date.parse(e.time ?? e.date)) })).filter(e => /high/i.test(e.impact ?? '') && e.ms > Date.now() && e.ms < Date.now() + 48 * 3600e3).sort((a, b) => a.ms - b.ms);
-    const CV = { high: 3, medium: 2, low: 1 }, str = c => Math.abs(DIRN[c.rating] ?? 0) * (/^STRONG/.test(c.rating) ? 2 : 1) * 10 + (CV[c.conviction] ?? 0);
-    const bt = called.slice().sort((a, b) => str(b[1]) - str(a[1]) || (+b[1].size || 0) - (+a[1].size || 0)).map(([n, c]) => ({ n, rating: c.rating, size: tradeOn() ? c.size : null, conviction: c.conviction ?? null, upd: c.update ?? null, m: mk[n], against: againstCall(c.rating, mk[n]),
+    // a card from the kept bias system (callOfRecord.publicCards): validated rules first, then by the system's score; it has no conviction and no size
+    const CV = { high: 3, medium: 2, low: 1 }, str = c => (c.call ? (c.tag === 'V' ? 1000 : 0) + Math.abs(c.score ?? 0) : Math.abs(DIRN[c.rating] ?? 0) * (/^STRONG/.test(c.rating) ? 2 : 1) * 10 + (CV[c.conviction] ?? 0));
+    const bt = called.slice().sort((a, b) => str(b[1]) - str(a[1]) || (+b[1].size || 0) - (+a[1].size || 0)).map(([n, c]) => ({ n, rating: c.rating, grade: c.call ? c.grade ?? null : null, size: tradeOn() && !c.call ? c.size : null, conviction: c.call ? null : c.conviction ?? null, upd: c.update ?? null, m: mk[n], against: againstCall(c.rating, mk[n]),
       plan: tradeOn() ? (globalThis.twChip?.(n) ?? '') : null, next: evs.find(e => ccysOf(n).includes(e.country) || (e.country === 'EU' && ccysOf(n).includes('EUR'))) ?? null }));
     doc.querySelectorAll('[data-lv-booktape]').forEach(el => set(el, bookTapeHtml(bt, { at, open: !!LIVE?.open, trade: tradeOn() })));
   }

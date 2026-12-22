@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseRole, selectEvidence, sliceText, buildAnalystPrompt, buildHeadPrompt, feedBlock, shareBudget, priceLadder, scandiContext, groupData, SCANDI_DIGITS, roleKeywords, evidenceBlock, evidenceStatus, EVIDENCE_BUDGET } from './deskRoles.js';
 import { SHORTER, runDesk, runSummary, CAPS } from './deskRun.js';
+import { keptSnapshot } from './deskPublic.js';
 import { DESK_SKILLS, expandFeeds, buildDeskPack, allInstruments, DESK_CCYS, DESK_UNIVERSE } from './deskPack.js';
 import { DESK_EVIDENCE } from './deskEvidence.js';
 
@@ -203,7 +204,9 @@ await t('runDesk: a reply cut off at the 32k ceiling is retried with the "much s
 
 await t('runDesk full mode: analysts, global debate + ruling, currency debate + ruling, 7 asset desks, 3 risk voices, then the Head', async () => {
   const m = fakeModel();
-  const run = await runDesk({ pack, roles, ledger: DESK_EVIDENCE, callModel: m.fn, parseJson, now: clock });
+  // prereg A26: the kept bias system's calls are given to the run; the newsletter is written from the public book and its ideas are held to those calls
+  const kept = keptSnapshot({ ok: true, asOf: '2026-11-03T00:10:00Z', version: 'core-biascall-1', data: { calls: Object.fromEntries(allInstruments().map(i => [i, { market: i, call: i === 'AUDJPY' ? 'SHORT' : i === 'GOLD' ? 'LONG' : 'FLAT', label: i === 'AUDJPY' ? 'LEAN BEARISH' : 'NEUTRAL', score: i === 'AUDJPY' ? -0.2 : 0, evidence: { tag: i === 'AUDJPY' ? 'U' : '-', text: 't' }, topLayers: [], why: 'w' }])) } });
+  const run = await runDesk({ pack, roles, ledger: DESK_EVIDENCE, callModel: m.fn, parseJson, now: clock, kept });
   assert.equal(run.mode, 'full');
   const d = run.debate;
   assert.deepEqual(d.failed, []);
@@ -221,6 +224,10 @@ await t('runDesk full mode: analysts, global debate + ruling, currency debate + 
   assert.equal(run.debate.redTeam.view.challenges.length, 1, 'unknown target dropped'); assert.equal(run.debate.redTeam.view.challenges[0].kind, 'crowding');
   assert.ok(run.control.ok && run.control.book.instruments.GOLD, 'the control wrote its own book'); assert.match(run.rolesHash, /^[0-9a-f]{12}$/);
   assert.ok(run.newsletter.ok); assert.equal(run.newsletter.issue.ideas[0].instrument, 'AUDJPY');
+  assert.equal(run.newsletter.issue.ideas[0].view, 'SHORT', "the idea's view is the site's call (the kept system's), whatever the writer wrote"); assert.equal(run.newsletter.issue.ideas[0].size, null);
+  assert.ok(run.newsletter.issue.ideas.every(i => ['AUDJPY', 'GOLD'].includes(i.instrument)), 'an idea on a market the site is flat on is dropped');
+  assert.equal(run.head.kept, kept, 'the kept rows the book was written against are stored with it');
+  assert.equal(run.head.book.instruments.GOLD.rating, 'LONG'); assert.equal(run.head.book.instruments.AUDJPY.rating, 'FLAT', "run.head.book stays the Head's OWN book (AUDJPY: both legs at bias 0), not the site's SHORT");
   assert.ok(run.head.book.exposure, 'exposure report attached');
   assert.equal(m.calls.at(-1), 'desk-head', 'the control runs on the deep tier, last');
 });
@@ -332,13 +339,22 @@ await t('head prompt lists every instrument with its legs and the analysts in gl
   assert.ok(p.prompt.includes('failed today') && p.prompt.includes('options_oi'));
 });
 
-await t('head prompt carries the rule engines as inputs to reconcile with (single voice, prereg A19)', () => {
-  const reports = { global_market: { skill: 'global_market', layer: 'global', report: { confidence: 'low' } } };
-  const engines = [['Bias process, per market', { markets: { EURUSD: 'BEARISH c3 (system)' } }]];
-  const p = buildHeadPrompt({ role: roles.find(r => r.id === 'head_of_desk'), pack, reports, engines });
-  assert.ok(p.prompt.includes('## Bias process, per market') && p.prompt.includes('BEARISH c3 (system)'));
-  assert.ok(p.system.includes('Reconcile with the desk'));
-  assert.ok(!buildHeadPrompt({ role: roles.find(r => r.id === 'head_of_desk'), pack, reports }).prompt.includes('Bias process'));
+await t("head prompt carries the site's calls as given and explains them; the bias engine and the Bias process are not direction inputs (prereg A26)", async () => {
+  const reports = { global_market: { skill: 'global_market', layer: 'global', report: { confidence: 'low' } } }, head = roles.find(r => r.id === 'head_of_desk');
+  const { keptSections, KEPT_TITLE } = await import('./deskPublic.js');
+  const kept = keptSnapshot({ ok: true, asOf: '2026-12-22T00:10:00Z', data: { calls: { EURUSD: { call: 'LONG', label: 'LEAN BULLISH', score: 0.21, evidence: { tag: 'U', text: 'Lean from untested inputs only: no measured edge.' }, topLayers: [{ name: 'Rates and policy', contribution: 0.15 }], changed: true, stale: true, staleWhy: 'last price bar 2026-12-10', why: 'Rates and policy lean bullish' }, BTCUSD: { call: 'NO VIEW', label: 'NO VIEW', why: 'not covered by the bias system yet', evidence: { tag: '-', text: 'No view.' } } } } });
+  const p = buildHeadPrompt({ role: head, pack, reports, engines: keptSections(kept, ['EURUSD', 'BTCUSD', 'GOLD']), tail: 'Explain the call. ' });
+  assert.ok(p.prompt.includes(`## ${KEPT_TITLE}`));
+  assert.match(p.prompt, /"EURUSD":"LONG; read LEAN BULLISH \(score \+0\.21\); evidence U \(untested lean\): Lean from untested inputs only: no measured edge\.; top layers: Rates and policy \+0\.15; because Rates and policy lean bullish; CHANGED since the last snapshot; STALE: last price bar 2026-12-10"/);
+  assert.match(p.prompt, /"BTCUSD":"NO VIEW: not covered by the bias system yet"/); assert.match(p.prompt, /"GOLD":"CALL UNAVAILABLE/);
+  assert.ok(p.prompt.includes('Explain the call. Write a card for every one'));
+  // the role: the call is not the Head's to set; it explains, agrees or not, says what would change it and the timing, and records its own side as dissent
+  for (const w of ["THE SITE'S CALL IS NOT YOURS TO SET", 'explains:', 'agrees:', 'agreeWhy:', 'wouldChange:', 'timing:', 'dissent:']) assert.ok(p.system.includes(w), w);
+  assert.ok(p.system.includes('"dissent": { "rating"'), 'the explain schema'); assert.equal(head.output, 'head_explain');
+  assert.ok(!/Bias engine|Bias process|bias engine \(per currency\)/.test(p.system), 'the role no longer names the bias engine or the Bias process as inputs');
+  assert.ok(!buildHeadPrompt({ role: head, pack, reports }).prompt.includes("The site's call for each market"));
+  // the single-prompt control keeps the old card schema (prereg H2: its arm is unchanged)
+  assert.equal(roles.find(r => r.id === 'control_single').output, 'head_book');
 });
 
 await t('runDesk: a run cut off mid-way (server restart) picks up from its checkpoint without paying again', async () => {

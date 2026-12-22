@@ -18,6 +18,8 @@ const sg = (v, d = 2) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.ab
 const px = v => (fin(v) ? v.toFixed(v >= 1000 ? 1 : v >= 100 ? 2 : v >= 10 ? 3 : 5) : '–');
 const DIRN = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };
 const WORD = { STRONG_LONG: 'strong long', LONG: 'long', SHORT: 'short', STRONG_SHORT: 'strong short', FLAT: 'flat' };
+// a card from the kept bias system (js/terminal/callOfRecord.js publicCards, owner 2026-12-22): the call in words
+const CALLW = { LONG: 'long', SHORT: 'short', FLAT: 'flat', 'NO VIEW': 'no view', UNAVAILABLE: 'call unavailable' };
 
 // ── words for the data pack's own names ──────────────────────────────────────────────────────────────────────────
 const TERMS = [
@@ -116,7 +118,8 @@ export function nearestLevels(rows, last) {
 export function statusStripHtml(o) {
   const c = o.card, m = o.m, d = DIRN[c?.rating] ?? 0, parts = [];
   if (m) parts.push(`<b class="mono">${px(m.last)}</b>`, `<b class="${m.nowU > 0.05 ? 'up' : m.nowU < -0.05 ? 'dn' : ''}">${fin(m.nowU) ? `${m.nowU > 0 ? '▲' : m.nowU < 0 ? '▼' : '▬'} ${sg(m.nowU)}u` : `${sg(m.chgPct)}%`}</b>`);
-  if (c?.rating) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(WORD[c.rating] ?? c.rating)}</span>`);
+  if (c?.call) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" title="${E(`The site's call: the kept bias system. ${c.callWhy ?? ''}`)}">${E(CALLW[c.call] ?? 'no view')}</span>${c.grade && d ? `<span class="chip${c.tag === 'V' ? ' gold' : ''}" title="${E(c.evidence?.text ?? '')}">${E(c.grade)}</span>` : ''}`);
+  else if (c?.rating) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(WORD[c.rating] ?? c.rating)}</span>`);
   if (o.against?.length) parts.push(`<span class="chip gold" title="${E(o.against.join('; '))}">⚠ day against the call</span>`);
   if (o.planChip) parts.push(o.planChip);
   if (m?.dayType) parts.push(`<span class="muted">${E(m.dayType === 'quiet' ? 'quiet so far' : `${m.dayType} so far`)}</span>`);
@@ -146,6 +149,13 @@ export function thenNowHtml(o) {
   const row = (k, v, cls = '') => `<div class="ct-tn-row"><span class="lbl">${k}</span><span class="${cls}">${v}</span></div>`;
   // c is the current card (book + session updates, js/terminal/callOfRecord.js): a changed card shows the morning as written, then the call now
   const u = c?.update;
+  // the kept bias system's card: the call with its read and evidence grade, then the desk's text as commentary; no conviction, no size, no plan
+  if (c?.call) return `<div class="ct-tn">${row('The call', `<b>${E(CALLW[c.call] ?? 'no view')}</b>${c.label && c.label !== c.call && c.call !== 'UNAVAILABLE' ? `, ${E(String(c.label).toLowerCase())}` : ''}${c.grade && DIRN[c.rating] ? ` (${E(c.grade)})` : ''}${c.callWhy ? `: ${E(tidyText(firstSentence(c.callWhy)))}` : ''}${c.stale ? ` <span class="gold">stale: ${E(c.staleWhy ?? 'old data')}</span>` : ''}`)}
+${row('Desk commentary', c.commentary ? `${E(tidyText(firstSentence(c.explains)))}${c.agrees === false ? ' <span class="gold">(the desk disagrees)</span>' : ''}` : '<span class="muted">no commentary today</span>')}
+${c.wouldChange ? row('Would change it', E(tidyText(firstSentence(c.wouldChange)))) : ''}
+${o.change ? `<div class="ct-tn-chg">${o.change}</div>` : ''}
+${m ? row('Since', E(since.join(' · ')), o.against?.length ? 'gold' : '') : ''}
+${change.length ? row('Next levels', E(change.join(' · '))) : ''}</div>`;
   return `<div class="ct-tn">${c ? row('Morning', `<b>${E(WORD[u ? u.was : c.rating] ?? (u ? u.was : c.rating) ?? 'no call')}</b>${c.conviction ? `, ${E(c.conviction)} conviction` : ''}: ${E(tidyText(firstSentence(c.why)))}`) : row('Morning', '<span class="muted">no desk card for this market today</span>')}
 ${u ? row('Call now', `<b>${E(WORD[c.rating] ?? c.rating)}</b>${c.conviction && DIRN[c.rating] ? `, ${E(c.conviction)} conviction` : ''} <span class="muted">(${E(u.label ?? 'session update')}): ${E(tidyText(firstSentence(u.why)))}</span>`, 'gold') : ''}
 ${o.change ? `<div class="ct-tn-chg">${o.change}</div>` : ''}

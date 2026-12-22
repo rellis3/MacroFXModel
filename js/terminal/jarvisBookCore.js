@@ -20,18 +20,23 @@ export const convWord = c => { const w = String(c?.conviction ?? '').toLowerCase
  */
 export function bookRows(run, moves = {}, upd = null) {
   const head = run?.head; if (!head || head.ok === false) return { rows: [], partial: false, date: run?.date ?? null };
-  const cards = head.book?.instruments ?? null, partial = !cards, src0 = cards ?? Object.fromEntries(Object.entries(head.ratings ?? {}).map(([k, r]) => [k, { rating: r }]));
+  const cards = head.book?.instruments ?? null, partial = !cards, src0 = cards ?? Object.fromEntries(Object.entries(head.ratings ?? {}).map(([k, r]) => [k, run.publicVersion ? { rating: r, call: r === 'REVIEW' ? 'UNAVAILABLE' : r, label: r } : { rating: r }]));
   const same = !!upd && upd.ok !== false && (!upd.date || !run.date || upd.date === run.date), live = same ? (upd.live?.instruments ?? upd.live ?? null) : null;
   const src = live ? globalThis.callOfRecord.currentCards(src0, live, upd.slots) : src0;
   const rows = [];
+  // Owner 2026-12-22 (one bias system): /api/desk-run serves the PUBLIC book (js/deskPublic.js): a card's call is the kept bias system's, with an
+  // evidence grade in place of a conviction, and no size. `pub` says so, and the tower's width then carries the grade: validated rule = wide
+  // (step 3), untested lean = narrow (step 1). The labels say "evidence", never "conviction" (jarvisViewBook.js).
+  const pub = !!run.publicVersion || Object.values(src).some(c => c && c.call);
   for (const [key, c] of Object.entries(src)) {
-    const d = DIR[c?.rating] ?? 0, rs = reviewState(c), conv = convWord(c), strong = /^STRONG/.test(String(c?.rating));
+    const d = DIR[c?.rating] ?? 0, rs = reviewState(c), tag = c?.tag ?? c?.evidence?.tag ?? null, conv = pub ? (d ? (tag === 'V' ? 'high' : 'low') : null) : convWord(c), strong = /^STRONG/.test(String(c?.rating));
     let state, h;
     if (d !== 0) { state = d > 0 ? 'long' : 'short'; h = CONV[conv] ?? 1; }
     else { state = partial ? 'unknown' : rs.state === 'neutral' ? 'neutral' : 'unreviewed'; h = PLINTH; }
-    const m = moves[key]; rows.push({ key, state, call: d, strong, conv, h, size: Number.isFinite(+c?.size) ? +c.size : null, why: String(c?.update?.why || c?.why || ''), move: m == null ? null : m, updated: !!c?.update, was: c?.update?.was ?? null });
+    const m = moves[key]; rows.push({ key, state, call: d, strong, conv, h, size: Number.isFinite(+c?.size) ? +c.size : null, why: String(c?.update?.why || c?.why || ''), move: m == null ? null : m, updated: !!c?.update, was: c?.update?.was ?? null,
+      ...(pub ? { grade: d ? c?.grade ?? (tag === 'V' ? 'validated rule' : 'untested lean') : null, label: c?.label ?? null, noView: c?.call === 'NO VIEW' || c?.call === 'UNAVAILABLE', why: String(c?.callWhy || c?.why || '') } : {}) });
   }
-  return { rows, partial, date: run.date ?? null };
+  return { rows, partial, date: run.date ?? null, pub };
 }
 
 /** The tower's 3D box: a call rises (long) or hangs (short) from the floor; a flat card is a low plinth above it. Thickness follows the card's size. k = world units per conviction step. */
@@ -60,6 +65,14 @@ const list = a => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} an
 /** The SHOW scene's words, or null when there is no book. Short plain sentences: it is spoken. */
 export function bookScript(book) {
   if (!book?.rows?.length) return null; const s = bookSummary(book.rows);
+  if (book.pub) {   // the kept bias system's calls: counted by evidence grade, never a conviction
+    const v = book.rows.filter(r => r.call !== 0 && r.conv === 'high').length;
+    const p = [s.calls ? `The bias system has a call on ${s.calls} markets: ${s.long} long and ${s.short} short.` : 'The bias system has no long or short call on any market today.'];
+    if (s.calls) p.push(v ? `${v === 1 ? 'One of them has' : `${v} of them have`} a validated rule firing; the rest are untested leans, with no measured edge.` : 'None has a validated rule firing: every one is an untested lean, with no measured edge.');
+    if (s.flat) p.push(`${s.flat} markets are flat or have no view.`);
+    p.push("That is the site's one bias system, a description of its inputs, not a forecast.");
+    return p.join(' ');
+  }
   const parts = [s.calls ? `The desk has a view on ${s.calls} markets: ${s.long} long and ${s.short} short.` : 'The desk has no long or short call on any market this morning.'];
   if (s.top.length && !book.partial) parts.push(`The biggest conviction is ${s.topConv}, on ${list(s.top.slice(0, 3).map(spoken))}${s.top.length > 3 ? ' and others' : ''}.`);
   if (s.flat) parts.push(book.partial ? `${s.flat} markets are flat.` : s.unreviewed ? `${s.neutral} markets are neutral: the desk looked and has no lean. ${s.unreviewed} were simply not reviewed, which is not a neutral call.` : `${s.flat} markets are neutral: the desk looked at each and has no lean.`);

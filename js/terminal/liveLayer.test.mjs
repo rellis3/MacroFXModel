@@ -116,8 +116,11 @@ test('bookTapeHtml: one row per card, range used, the move coloured by the call,
   const now = Date.parse('2026-11-27T12:00:00Z');
   const h = bookTapeHtml([{ n: 'NQ', rating: 'SHORT', size: 0.5, m: { nowU: 1.31, spanUsed: 1.04, touched: ['up p50'] }, against: ['the day is +1.31u from the open'], plan: '', next: { country: 'US', event: 'ISM Manufacturing PMI', ms: now + 2 * 864e5 + 3 * 3600e3 } },
     { n: 'USDCAD', rating: 'LONG', size: 1, m: { nowU: 0.08, spanUsed: 0.74, touched: [] }, against: [], plan: '<span class="chip">⏳ waiting</span>', next: null }], { at: '2026-11-27T12:00:00Z', open: true, now });
-  assert.match(h, /Book against the tape/); assert.match(h, /104%/); assert.match(h, /74%/); assert.match(h, /class="dn"[^>]*>\+1\.31u/, 'a move against a short is red');
+  assert.match(h, /The calls against the tape/); assert.match(h, /104%/); assert.match(h, /74%/); assert.match(h, /class="dn"[^>]*>\+1\.31u/, 'a move against a short is red');
   assert.match(h, />against</); assert.match(h, /ISM Manufacturing PMI <span class="muted">in 2d 3h/); assert.match(h, /none in 48h/); assert.match(h, /waiting/);
   assert.equal(bookTapeHtml([]), '');
+  // a row from the kept bias system: the call with its evidence grade in words, no conviction and no size (owner 2026-12-22)
+  const k = bookTapeHtml([{ n: 'GOLD', rating: 'LONG', grade: 'untested lean', size: null, conviction: null, m: null, against: [], plan: '', next: null }], { open: true, now });
+  assert.match(k, />long<span class="muted"[^>]*> \(untested lean\)<\/span>/); assert.doesNotMatch(k, /conviction|title="size"/);
   assert.match(bookTapeHtml([{ n: 'X', rating: 'LONG', size: 1, m: null, against: [], plan: '', next: null }], { open: false }), /markets closed/);
 });

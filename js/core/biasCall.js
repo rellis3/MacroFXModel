@@ -17,7 +17,9 @@
 // THE NAME MAP IS EXPLICIT (DESK_MAP): one line per desk market, its asset-bias key or null. biasCall.test.mjs holds it to the desk universe
 // (every desk market present, none extra), to the swing book's universe (every key exists) and to one claim per key.
 //
-// SHADOW. Not a trade signal: the swing book behind it is a forward-recorded shadow. No reader yet; the desk terminal's cards are the planned one.
+// SHADOW. Not a trade signal: the swing book behind it is a forward-recorded shadow. READERS (2026-12-22): the Desk Terminal's cards (the call of
+// record, js/terminal/callOfRecord.js publicCards, GET /api/core/bias-call) and the desk run (the Head is given these rows and explains them, and the
+// public book takes every call from them: js/deskPublic.js, read in process by server.js _drKeptNow).
 // Pure: no fetch, no clock (now is passed in). Tested in js/core/biasCall.test.mjs.
 
 import { envelope } from './registry.js';

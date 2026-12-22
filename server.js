@@ -356,6 +356,7 @@ import { EVENING_V2_ADDENDUM as _EV2_ADD } from './js/eveningPromptV2.js';
 import { moveTiming as _efTiming, timingText as _efTimingText, releasesText as _efReleases, headlinesText as _efHeadlines, ratesText as _efRates, pastEvents as _efPast, RATE_SERIES as _EF_RATES } from './js/eveningFacts.js';
 import { runDesk as _runDesk, runSummary as _deskRunSummary } from './js/deskRun.js';
 import { engineSections as _deskEngineSections } from './js/deskEngines.js';
+import { keptSnapshot as _dkSnapshot, publicRun as _dkPublicRun, GRADE_WORD as _DK_GRADE } from './js/deskPublic.js';   // the desk run's public book: the kept bias system's call, the desk's text as commentary (prereg A26)
 import { factorComposites as _deskFactorComposites, pillarComposites as _deskPillarComposites } from './js/deskVoice.js';
 import { changedFeedIds as _deskChangedFeeds, eventFeedsOnly as _deskEventFeeds } from './js/deskStability.js';
 import { biasRecord as _biasRecord, HORIZONS as _BR_HORIZONS } from './js/biasRecord.js';
@@ -5112,6 +5113,19 @@ async function _drLoad(date) {
   if (_drLatest?.date === date) return _drLatest;
   try { const raw = await kv.get(_DR_KEY(date)); return raw ? JSON.parse(zlib.gunzipSync(Buffer.from(raw, 'base64')).toString('utf8')) : null; } catch { return null; }
 }
+// Owner 2026-12-22 (prereg A26): ONE bias system. The site's call on a market is the kept system's (core bias-call, in process); the desk run explains it.
+// _drKeptNow: the kept rows now, for the Head's prompt and for a run that stored none (null when the store gives nothing within 20 s: the caller degrades).
+// _drPublic: the run as every screen and every text written from the book reads it (js/deskPublic.js). The STORED run keeps the Head's own book where
+// it always was (run.head.book: the scored object, the trade watcher's and the paper trades' cards); those readers call _drLoad and are untouched.
+async function _drKeptNow() {
+  try { return _dkSnapshot(await Promise.race([_coreBiasCallStore(), new Promise(r => setTimeout(() => r(null), 20_000))])); }
+  catch (e) { console.warn('[desk-run] kept calls:', e.message); return null; }
+}
+async function _drPublic(run) {
+  if (!run) return run;
+  const today = _dpLondonDate(Date.now());
+  return _dkPublicRun(run, { kept: !run.head?.kept && run.date === today ? await _drKeptNow() : null, today });
+}
 async function _deskRun(trigger, job, mode = 'full') {
   const roles = _deskLoadRoles();
   const today = _dpLondonDate(Date.now());
@@ -5159,18 +5173,23 @@ async function _deskRun(trigger, job, mode = 'full') {
   if (yesterday) {
     try { changedFeeds = _deskEventFeeds(_deskChangedFeeds(await _dpLoad(yesterday.date), pack)); } catch (e) { console.warn('[desk-run] changed feeds:', e.message); }
   }
-  // single voice (prereg A19): the bias engine and the Bias process are inputs the Head reconciles with, not rival calls on the site
+  // prereg A26 (owner 2026-12-22, one bias system): the bias engine (V1) and the Bias process are no longer read here or passed to the Head as
+  // direction inputs (they were, under A19, from 2026-11-29). The Head is given the kept system's call per market instead (`kept` below).
+  // The FX factor scorecard stays: it is descriptive and anchors the currency biases (A21, A24).
   let engines = [], factors = null;
   try {
-    const [be, bp, fxf] = await Promise.all(['bias-engine', 'desk-bias-process', 'fx-factors'].map(p => _dpFetchFeed({ id: p, path: p, timeoutMs: 90_000 })));
-    engines = _deskEngineSections(be.json, bp.json, fxf.json);   // prereg A21: the factor scorecard joins the engines
+    const fxf = await _dpFetchFeed({ id: 'fx-factors', path: 'fx-factors', timeoutMs: 90_000 });
+    engines = _deskEngineSections(null, null, fxf.json);   // prereg A21: the factor scorecard
     factors = _deskFactorComposites(fxf.json);   // prereg A24: per-currency composite z, the anchor for the currency biases
   } catch (e) { console.warn('[desk-run] engines:', e.message); }
+  // the kept bias system's call for every desk market, read in process (core bias-call); null = the Head is told the calls could not be read
+  const kept = await _drKeptNow();
+  if (!kept) console.warn('[desk-run] the kept calls could not be read: the Head writes commentary without them and the public book shows "call unavailable" until the store answers');
   // prereg A25 (owner 2026-12-06): the core fundamental pillars' composite per currency, the second anchor (factors veto it); in process
   let pillars = null;
   try { pillars = _deskPillarComposites(await _coreFundStore()); } catch (e) { console.warn('[desk-run] pillars:', e.message); }
   const run = await _runDesk({
-    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines, yesterday, factors, pillars, changedFeeds,
+    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines, yesterday, factors, pillars, changedFeeds, kept,
     trackRecord: await _ascTrackRecord(),   // the analyst scorecard for the rulings: null unless service analystScorecardFeedback is on (prereg A10)
     bookRisk: _bkrDraftRead,   // §9ak: factor exposure, VaR and scenarios on the draft book, for the risk desk and the Head
     // the price when the book is published, for the code-built plans (js/planBuilder.js): OANDA mids, one batch call
@@ -5370,7 +5389,9 @@ app.get('/api/desk-run/trial', _ownerOnly, async (req, res) => {
   try { const raw = await kv.get(_DT_KEY(date)); res.json({ ok: true, job: _dtJob, trial: raw ? JSON.parse(zlib.gunzipSync(Buffer.from(raw, 'base64')).toString('utf8')) : null }); }
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
-// GET /api/desk-run: today's run (or the latest saved); ?date=YYYY-MM-DD a saved day; ?summary=1 headlines and ratings only
+// GET /api/desk-run: today's run (or the latest saved); ?date=YYYY-MM-DD a saved day; ?summary=1 headlines and calls only.
+// Served as the PUBLIC run (prereg A26, js/deskPublic.js): each card's call is the kept bias system's, the desk's text is commentary under it, and
+// the Head's own rating, conviction, size and plan are not in it. ?own=1 serves the stored run as it is (the desk's own paper book: the scored object).
 app.get('/api/desk-run', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
@@ -5378,7 +5399,10 @@ app.get('/api/desk-run', async (req, res) => {
     let run = date ? await _drLoad(date) : _drLatest;
     if (!run && !date) { const last = (await _drLoadIndex()).at(-1); if (last) run = await _drLoad(last.date); }
     if (!run) return res.status(404).json({ ok: false, error: date ? `no desk run saved for ${date}` : 'no desk run yet: POST /api/desk-run', running: _drJob?.status === 'running' });
-    res.json({ ok: true, ...(req.query.summary === '1' ? _deskRunSummary(run) : run) });
+    // the stored run (the desk's own paper book) is for the owner's session only: a desk login is always served the public run
+    if (req.query.own === '1' && _srIsOwner(req)) return res.json({ ok: true, own: true, label: "the desk's own paper book (its dissent): recorded and scored, not the site's call", ...run });
+    const pub = await _drPublic(run);
+    res.json({ ok: true, ...(req.query.summary === '1' ? _deskRunSummary(pub) : pub) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.get('/api/desk-run/index', async (_req, res) => {
@@ -8256,7 +8280,7 @@ svcInterval('multiverse', () => _multiverse.tick().catch(e => console.warn('[mul
 const _CC_KEY = d => `desk_run_claims_${d}`;
 let _ccJob = null;
 async function _ccRun(date) {
-  const run = await _drLoad(date);
+  const run = await _drPublic(await _drLoad(date));   // the newsletter is written from the public book, so it is checked against the public book
   if (!run?.newsletter?.ok) return { ok: false, error: `no desk newsletter for ${date}` };
   const numbers = _ccNumbers(run), out = { ok: true, date, runFinishedAt: run.finishedAt, checkedAt: new Date().toISOString(), numbers, review: null, error: null };
   const role = _deskLoadRoles().find(r => r.id === 'claims_checker');
@@ -8405,8 +8429,9 @@ async function _nwRecSave() {
 async function _nwBook() {
   const date = _dpLondonDate(Date.now());
   if (_nwBookCache.date === date && Date.now() - _nwBookCache.at < 2 * 60_000) return _nwBookCache;
-  const run = await _drLoad(date).catch(() => null), live = run?.head?.ok ? Object.entries(run.head.book.instruments ?? {}).filter(([, c]) => /LONG|SHORT/.test(c.rating) && c.size > 0) : [];
-  _nwBookCache = { at: Date.now(), date, book: Object.fromEntries(live.map(([n, c]) => [n, c.rating])), sized: Object.fromEntries(live.map(([n, c]) => [n, `${c.rating} ${c.size}`])) };
+  // the site's calls (the public book, prereg A26): the markets the kept bias system is LONG or SHORT on, each with its evidence grade
+  const run = await _drPublic(await _drLoad(date).catch(() => null)).catch(() => null), live = run?.head?.ok ? Object.entries(run.head.book.instruments ?? {}).filter(([, c]) => c.call === 'LONG' || c.call === 'SHORT') : [];
+  _nwBookCache = { at: Date.now(), date, book: Object.fromEntries(live.map(([n, c]) => [n, c.call])), sized: Object.fromEntries(live.map(([n, c]) => [n, `${c.call} (${c.grade ?? 'no grade'})`])) };
   return _nwBookCache;
 }
 async function _nwFetchSource(src, url, incoming, health) {
@@ -8639,7 +8664,7 @@ async function _cosTick({ force = null } = {}) {
   const sent = JSON.parse((await kv.get(_COS_KEY(date)).catch(() => null)) ?? '{}'), out = {};
   const send = async text => (tgOn('chiefOfStaff') && state.tg?.token && state.tg?.chatId ? sendTelegram(state.tg.token, state.tg.chatId, text) : false);
   if ((force === 'morning' || (!force && !sent.morning))) {
-    const run = await _drLoad(date);
+    const run = await _drPublic(await _drLoad(date));   // the morning note quotes the site's calls, not the desk's own side
     if (run?.head?.ok) {
       const claims = JSON.parse((await kv.get(_CC_KEY(date)).catch(() => null)) ?? 'null');
       if (force || claims || now > _dsLondonMs(date, 8, 30)) {
@@ -8850,7 +8875,8 @@ async function _mlTiltTurns(date) {   // the macro tilt's hourly re-run: markets
   const slots = Object.entries(JSON.parse(raw).slots ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)); if (slots.length < 2) return [];
   const [[sl, cur], [, prev]] = [slots.at(-1), slots.at(-2)], out = [];
   // one voice (owner 2026-11-29): the tilt is an input; the alert says how it now stands against the book's current call (book + session updates)
-  const run = await _drLoad(date).catch(() => null), view = run?.head?.ok ? _duLiveView(run.head.book, await _duLoad(date).catch(() => ({}))) : {};
+  // prereg A26: "the book's call" in these alerts is the site's call (the public book), not the desk's own side
+  const run = await _drPublic(await _drLoad(date).catch(() => null)).catch(() => null), view = run?.head?.ok ? Object.fromEntries(Object.entries(run.head.book.instruments ?? {}).filter(([, c]) => c.call !== 'UNAVAILABLE').map(([n, c]) => [n, { rating: c.rating }])) : {};
   const SIDE = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 }, rel = (m, d) => { const v = view[m], b = SIDE[v?.rating] ?? 0, t = d === 'BULLISH' ? 1 : d === 'BEARISH' ? -1 : 0, w = String(v?.rating ?? '').replace('STRONG_', 'strong ').toLowerCase();
     return !v ? '' : !b ? (t ? `; the book is flat on ${m}` : '') : !t ? `; it now stands aside from the book's ${w}` : t === b ? `; it agrees with the book's ${w}` : `; it now disagrees with the book's ${w}`; };
   for (const [m, c] of Object.entries(cur.v1r ?? {})) { const p = prev.v1r?.[m]; if (p && p[0] !== c[0] && _ml.cards[m] && !_ml.cards[m].extra) out.push({ key: `tilt:${m}:${sl}`, text: `Hourly tilt (bias engine, an input) on ${m} turned ${String(c[0]).toLowerCase()} at the ${sl} re-run (score ${c[1] > 0 ? '+' : ''}${c[1]}; was ${String(p[0]).toLowerCase()})${rel(m, c[0])}. The book's call stands.` }); }
@@ -8933,7 +8959,8 @@ app.get('/api/market-live', async (req, res) => {
 // exactly as if the page had asked for it. Only the terminal's own load routes are accepted, at most 25, and never this route itself.
 const _TB_ALLOWED = new Set(['/api/desk-run', '/api/desk-score/record', '/api/desk-update', '/api/desk-quality', '/api/macro-scorecard', '/api/rate-diff', '/api/real-yield',
   '/api/rates', '/api/cot-state', '/api/oanda-book/history', '/api/gpr', '/api/events', '/api/trade-watch', '/api/desk-weekly', '/api/desk-news', '/api/policy-rates',
-  '/api/cb-expectations', '/api/desk-dayfc', '/api/pair-select', '/api/market-live', '/api/bias-engine']);
+  '/api/cb-expectations', '/api/desk-dayfc', '/api/pair-select', '/api/market-live', '/api/bias-engine',
+  '/api/core/bias-call']);   // the kept bias system's call per desk market: the terminal's call of record (js/terminal/callOfRecord.js, owner 2026-12-22)
 app.get('/api/terminal-bundle', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
@@ -9385,7 +9412,7 @@ app.get('/api/pair-select', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? '')) ? String(req.query.date) : _dpLondonDate(Date.now());
-    const run = await _drLoad(date); if (!run?.head?.ok) return res.status(404).json({ ok: false, error: `no desk book for ${date}` });
+    const run = await _drPublic(await _drLoad(date)); if (!run?.head?.ok) return res.status(404).json({ ok: false, error: `no desk book for ${date}` });   // public cards: "the card" a pair is held against is the site's call
     const view = run.debate?.currency?.view, currencies = view?.currencies ?? Object.fromEntries(Object.entries(run.head.book.currencies ?? {}).map(([k, v]) => [k, { bias: v.bias, conviction: v.conviction ?? 'medium' }]));
     const sp = spreadProfileReport(_SPREAD_TABLE), spreads = Object.fromEntries(Object.values(sp.pairs ?? {}).map(r => [r.pair, r.entryHoursMean ?? r.allHoursMean ?? r.table ?? null]).filter(([, v]) => Number.isFinite(v)));
     const pr = await _policyRatesNow().catch(() => ({ rates: {} }));
@@ -9686,11 +9713,13 @@ async function _deskAskRun(q0, who0, opts = {}) {
   _askBusy = true; if (!evalRun) _askDay.n++;
   try {
     const sp = A.SPECIALISTS[who];
-    const run = await _drLoad(today), idx = (await _dsLoadIndex().catch(() => [])).slice(-3);
+    const run = await _drPublic(await _drLoad(today)), idx = (await _dsLoadIndex().catch(() => [])).slice(-3);   // the Ask agent's book is the public book: the site's call and its grade, the desk's text as commentary
     const refl = await Promise.all(idx.map(async r => { const x = await kv.get(_DS_REFLECT_KEY(r.date)).catch(() => null); return x ? { date: r.date, score: r.S, review: JSON.parse(x) } : null; }));
     const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
     const book = run?.head?.ok ? { date: run.date, writtenAt: run.finishedAt, headline: run.head.book.headline, global: run.head.book.global, currencies: run.head.book.currencies, risks: run.head.book.risks,
-      cards: Object.fromEntries(Object.entries(run.head.book.instruments).map(([n, c]) => [n, { rating: c.rating, conviction: c.conviction, why: c.why }])) } : null;
+      callSource: 'the kept bias system (swing book -> asset bias); the desk run explains each call and does not set it',
+      cards: Object.fromEntries(Object.entries(run.head.book.instruments).map(([n, c]) => [n, { call: c.call, rating: c.rating, label: c.label, grade: c.grade, evidence: c.evidence?.text ?? null, ...(c.stale ? { stale: c.staleWhy ?? true } : {}), ...(c.changed ? { changed: true } : {}),
+        deskCommentary: c.commentary ? c.explains : 'no commentary today', ...(c.agrees != null ? { deskAgrees: c.agrees } : {}), ...(c.wouldChange ? { wouldChange: c.wouldChange } : {}) }])) } : null;
     const okAnalysts = (run ? Object.entries(run.analysts ?? {}).filter(([, a]) => a.ok) : []).filter(([id]) => !sp.analysts || sp.analysts.includes(id));
     const headlines = Object.fromEntries(okAnalysts.map(([id, a]) => [id, a.report.headline]));
     const riskCtx = await _bkrAskContext(q).catch(() => '(unavailable)');
@@ -9921,7 +9950,7 @@ app.post('/api/desk-asset-analyse', express.json({ limit: '4kb' }), async (req, 
     if (d.action === 'generate' && !_aiAnyKey()) return res.status(503).json({ ok: false, error: 'no model key on the server' });
     const out = await _srFlight.run(flightKey, async () => {
       _srUpdate(x => _srCountCall(x, kind));
-      const run = await _drLoad(today).catch(() => null);
+      const run = await _drPublic(await _drLoad(today).catch(() => null)).catch(() => null);   // the market read is written under the site's call (public card)
       const pack = _dpLatest?.date === today ? _dpLatest : await _dpLoad(today).catch(() => null);
       const newsText = await _nwLoad().then(s2 => _nwText(_nwPick(s2.wire, { sinceMs: Date.now() - 24 * 3600e3, tier: 2, limit: 30 }))).catch(() => '');
       const build = audience === 'desk' ? buildAssetPrompt : buildSharedAssetPrompt;
@@ -10418,7 +10447,7 @@ async function _hsRules() {
 // THE CLAIMS CHECK FOR ANY PUBLISHED TEXT (2026-12-19: the Editor and the podcasts): one call against the day's desk run, the rules and the Evidence Book's nulls.
 // parts = [[label, text]]. Returns the checker's { items, ... } or throws; callers decide what a high-severity item does.
 async function _pubClaims({ date, what, parts, rules, label, facts = null }) {
-  const run = await _drLoad(date ?? _dpLondonDate(Date.now())).catch(() => null);
+  const run = await _drPublic(await _drLoad(date ?? _dpLondonDate(Date.now())).catch(() => null)).catch(() => null);   // published text is checked against the public book
   const { publishedClaimsSections } = await import('./js/claimsCheck.js'), { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
   return _pubClaimsCall(run, publishedClaimsSections({ what, parts, run, rules, evidence: DESK_EVIDENCE, facts }), label);
 }
@@ -24202,7 +24231,7 @@ app.get('/api/core/morning-replay', async (req, res) => {
   try {
     const date = String(req.query.date || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
-    const run = await _drLoad(date);
+    const run0 = await _drLoad(date), run = run0?.head?.kept ? await _drPublic(run0) : run0;   // a run written under A26 is replayed as its public book; an older run as it was stored (its cards are the desk's own of that morning)
     if (!run) return res.status(404).json({ ok: false, error: `no stored desk run for ${date}` });
     const MR = await import('./js/core/morningReplay.js');
     const sc = req.query.record === '0' ? null : await _mrScorecard();
@@ -24227,7 +24256,7 @@ app.get('/api/core/morning-replay/beats', async (req, res) => {
     const date = String(req.query.date || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
     const who = String(req.query.who || '');
-    const run = await _drLoad(date);
+    const run0 = await _drLoad(date), run = run0?.head?.kept ? await _drPublic(run0) : run0;   // a run written under A26 is replayed as its public book; an older run as it was stored (its cards are the desk's own of that morning)
     if (!run) return res.status(404).json({ ok: false, error: `no stored desk run for ${date}` });
     const a = run.analysts?.[who];
     if (!a) return res.status(404).json({ ok: false, error: `no analyst ${who} in the run for ${date}` });
@@ -24263,7 +24292,7 @@ app.get('/api/core/morning-sim', async (req, res) => {
   try {
     const date = String(req.query.date || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
-    const run = await _drLoad(date);
+    const run0 = await _drLoad(date), run = run0?.head?.kept ? await _drPublic(run0) : run0;   // a run written under A26 is replayed as its public book; an older run as it was stored (its cards are the desk's own of that morning)
     if (!run) return res.status(404).json({ ok: false, error: `no stored desk run for ${date}` });
 
     const MS = await import('./js/core/morningSim.js');
@@ -34585,10 +34614,13 @@ createSrZones({
   deskCards: async () => {
     const date = _dpLondonDate(Date.now()), run = await _drLoad(date);
     if (!run?.head?.ok) return { date, cards: {}, reason: 'no desk book today' };
+    // prereg A26: the context line (`rating`) is the SITE'S call with its evidence grade (the kept bias system); the plan levels (`card`) are still
+    // the desk's own paper plan, the same numbers the trade watcher alerts on, kept only while the session updates leave the desk's direction unchanged
     const view = _duLiveView(run.head.book, await _duLoad(date)), D = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 }, cards = {};
+    const pub = (await _drPublic(run).catch(() => null))?.head?.book?.instruments ?? {};
     for (const [n, c] of Object.entries(run.head.book.instruments ?? {})) {
-      const v = view[n] ?? { rating: c.rating, size: c.size }, d0 = Math.sign(D[c.rating] ?? 0), d1 = Math.sign(D[v.rating] ?? 0);
-      cards[n] = { rating: v.rating ?? c.rating, card: d0 && d0 === d1 ? { ...c, rating: v.rating, size: v.size ?? c.size } : null };
+      const v = view[n] ?? { rating: c.rating, size: c.size }, d0 = Math.sign(D[c.rating] ?? 0), d1 = Math.sign(D[v.rating] ?? 0), p = pub[n];
+      cards[n] = { rating: p && p.call !== 'UNAVAILABLE' ? `${p.call} (${p.grade ?? _DK_GRADE['-']})` : null, card: d0 && d0 === d1 ? { ...c, rating: v.rating, size: v.size ?? c.size } : null };
     }
     return { date, cards };
   },

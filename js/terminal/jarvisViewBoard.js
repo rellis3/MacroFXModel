@@ -265,9 +265,9 @@ function loudest(ctx, g, movers, ty, w) {
 function card(ctx, g, r, ty) {
   const { W, C, fade } = g, cp = g.compact, w = cp ? W - 32 : 314, x = cp ? 16 : W - w - 16, y0 = cp ? ty + 46 : ty, c = toneCol(C, r);
   const lines = cp
-    ? [[`${arrow(r)} ${pctTxt(r.oc)} = ${xTxt(r.ratio)} usual · desk ${callWord(r)}`, c]]
+    ? [[`${arrow(r)} ${pctTxt(r.oc)} = ${xTxt(r.ratio)} usual · call ${callWord(r)}`, c]]
     : [[`${arrow(r)} ${pctTxt(r.oc)} open to now`, c], [`= ${xTxt(r.ratio)} its usual open-to-close move (${Math.abs(r.noise).toFixed(2)}%)`, C.tx2],
-      [`session high ${xTxt(r.hi)} · low ${xTxt(r.lo)} (usual moves)`, C.tx2], [`desk: ${callWord(r)}${r.conviction ? ` (${r.conviction})` : ''}${sinceWord(r)}`, C.blue]];
+      [`session high ${xTxt(r.hi)} · low ${xTxt(r.lo)} (usual moves)`, C.tx2], [`the call (bias system): ${callWord(r)}${r.grade && r.call ? ` (${r.grade})` : ''}`, C.blue]];
   ctx.font = '11px ui-monospace,monospace'; const lc = rowH(ctx, 16), top0 = Math.max(18, lc + 2);
   ctx.globalAlpha = fade * 0.78; ctx.fillStyle = 'rgba(0,0,0,0.82)'; ctx.fillRect(x - 8, y0 - 14, w + 16, 12 + top0 + lines.length * lc);
   ctx.globalAlpha = fade * 0.6; ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.strokeRect(x - 7.5, y0 - 13.5, w + 15, 11 + top0 + lines.length * lc);
@@ -293,7 +293,7 @@ function key(ctx, g) {
   ctx.fillStyle = C.tx2; ctx.fillText('CANDLES · today\'s session so far against each market\'s usual open-to-close move · height = the move ÷ that usual move · faint lines = ±1 usual move · capped at 3×', 16, y);
   const k1 = '▲ green above the floor = up', k2 = '▼ red below = down';
   let x = 16; ctx.fillStyle = C.up; ctx.fillText(k1, x, y + lk); x += Math.max(214, ctx.measureText(k1).width + 18); ctx.fillStyle = C.dn; ctx.fillText(k2, x, y + lk); x += Math.max(146, ctx.measureText(k2).width + 18); ctx.fillStyle = C.tx2; ctx.fillText('• grey = under half a usual move · click a candle to fly there · drag to turn, scroll to zoom', x, y + lk);
-  ctx.fillStyle = C.blue; ctx.fillText('CHEVRONS · the desk\'s call, its book\'s current card with the session updates (▲ long, ▼ short, dot flat; size = the card\'s size)', 16, y + 2 * lk);
+  ctx.fillStyle = C.blue; ctx.fillText('CHEVRONS · the call: the site\'s one bias system, swing book and asset bias (▲ long, ▼ short, dot flat)', 16, y + 2 * lk);
   ctx.fillStyle = C.gold; ctx.fillText('What has happened so far today, description only, not a forecast or a trade.', 16, y + 3 * lk);
 }
 

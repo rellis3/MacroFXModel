@@ -68,10 +68,31 @@ export function validateAnalystReport(obj, skillId) {
   return { ok: true, notes, value: { skill: skillId, headline, points, gaps, confidence } };
 }
 
+/** true / false as a model may write it ('yes', 'no', 'agree'); null when it said neither. */
+const bool = v => (v === true || v === false ? v : /^(true|yes|agree[sd]?)$/i.test(String(v ?? '').trim()) ? true : /^(false|no|disagree[sd]?)$/i.test(String(v ?? '').trim()) ? false : null);
+/** The commentary fields of one instrument (owner 2026-12-22: the desk explains the site's call). Every one is optional; a missing field is ''. */
+function commentaryFields(v) {
+  if (!v || typeof v !== 'object') return {};
+  const out = {}, explains = str(v.explains, 900), agreeWhy = str(v.agreeWhy, 400), wouldChange = str(v.wouldChange, 400), timing = str(v.timing, 400), agrees = bool(v.agrees);
+  if (explains) out.explains = explains;
+  if (agrees != null) out.agrees = agrees;
+  if (agreeWhy) out.agreeWhy = agreeWhy;
+  if (wouldChange) out.wouldChange = wouldChange;
+  if (timing) out.timing = timing;
+  return out;
+}
+
 /**
- * The Head of Desk's book: { headline, global{tone, summary}, currencies{CCY{bias, why}}, instruments{NAME{rating,
- * conviction, why, invalidation}}, risks[], gaps[] }. Every instrument in `instruments` gets a card: one the model
- * left out, or rated with something unreadable, is REVIEW and listed in notes.
+ * The Head of Desk's book. TWO reply shapes validate into the same stored card (owner 2026-12-22, prereg A26):
+ *   - the explain shape (SCHEMA_PROMPTS.head_explain): instruments{NAME{explains, agrees, agreeWhy, wouldChange, timing,
+ *     dissent{rating, conviction, size, changedBecause}}}. `dissent` is the Head's OWN side on the five-step scale: it is stored as the
+ *     card's rating / conviction / size exactly as the old shape's were, so the scored object and every reader of it are unchanged.
+ *   - the old shape (SCHEMA_PROMPTS.head_book, still the single-prompt control's): instruments{NAME{rating, conviction, why,
+ *     invalidation, size, plan}}. A Head that answers in it validates as before: its rating is the dissent.
+ * The commentary fields are LENIENT: a card without them is a good card (the screens show the site's call and "no commentary today").
+ * Every instrument in `instruments` gets a card: one the model left out, or whose own side is unreadable, is REVIEW and listed in notes.
+ * A reply that fails still hands back what could be read of it in `salvage` (headline, global, currencies, risks, gaps and each
+ * instrument's commentary), so a failed Head costs the desk's own side for the day, never the commentary it did write.
  */
 export function validateHeadBook(obj, instruments = allInstruments()) {
   const errors = [], notes = [];
@@ -93,23 +114,40 @@ export function validateHeadBook(obj, instruments = allInstruments()) {
   const cards = {};
   let review = 0;
   for (const name of instruments) {
-    const v = src[name] ?? src[name.replace(/^([A-Z]{3})([A-Z]{3})$/, '$1/$2')];
+    const raw = src[name] ?? src[name.replace(/^([A-Z]{3})([A-Z]{3})$/, '$1/$2')];
+    const v = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null;
     if (!v) { cards[name] = { rating: RATING_REVIEW, conviction: 'low', why: '', invalidation: '', missing: true }; review++; continue; }
-    const rating = normalizeRating(v.rating);
-    if (rating === RATING_REVIEW) { review++; notes.push(`${name}: rating "${v.rating}" unreadable -> REVIEW`); }
-    let conviction = String(v.conviction ?? '').toLowerCase();
+    // the Head's own side: `dissent` in the explain shape (an object, or just the rating as a string), else the old shape's top-level fields
+    const d = v.dissent && typeof v.dissent === 'object' && !Array.isArray(v.dissent) ? v.dissent : (typeof v.dissent === 'string' ? { rating: v.dissent } : {});
+    const com = commentaryFields(v), rawRating = d.rating ?? v.rating;
+    const rating = normalizeRating(rawRating);
+    if (rating === RATING_REVIEW) { review++; notes.push(`${name}: ${v.dissent != null ? 'dissent ' : ''}rating "${rawRating}" unreadable -> REVIEW`); }
+    let conviction = String(d.conviction ?? v.conviction ?? '').toLowerCase();
     if (!CONFIDENCE.includes(conviction)) conviction = 'low';
-    const card = { rating, conviction, why: str(v.why, 600), invalidation: str(v.invalidation, 300) };
-    if (v.size != null) { const sz = Number(v.size); if (Number.isFinite(sz)) card.size = Math.max(0, Math.min(1.5, Math.round(sz * 100) / 100)); }
-    if (str(v.changedBecause, 300)) card.changedBecause = str(v.changedBecause, 300);   // prereg A20
-    if (v.plan && typeof v.plan === 'object') card.plan = { zone: str(v.plan.zone, 200), invalidation: str(v.plan.invalidation, 200), timing: str(v.plan.timing, 200) };
+    // the own card's why and invalidation: as written in the old shape; in the explain shape, the agree sentence and what would change the call
+    const card = { rating, conviction, why: str(v.why, 600) || str(d.why, 600) || str([com.agreeWhy, com.explains].filter(Boolean).join(' '), 600),
+      invalidation: str(v.invalidation, 300) || str(d.invalidation, 300) || str(com.wouldChange ?? '', 300) };
+    const size = d.size ?? v.size;
+    if (size != null) { const sz = Number(size); if (Number.isFinite(sz)) card.size = Math.max(0, Math.min(1.5, Math.round(sz * 100) / 100)); }
+    const cb = str(d.changedBecause, 300) || str(v.changedBecause, 300);
+    if (cb) card.changedBecause = cb;   // prereg A20
+    const plan = v.plan && typeof v.plan === 'object' ? v.plan : d.plan && typeof d.plan === 'object' ? d.plan : null;
+    if (plan) card.plan = { zone: str(plan.zone, 200), invalidation: str(plan.invalidation, 200), timing: str(plan.timing, 200) };
+    // the explain shape has no plan object: a sized dissent takes the instrument's timing as its plan's timing (the only plan text the model writes; js/planBuilder.js builds the numbers)
+    else if (com.timing && card.size > 0) card.plan = { zone: '', invalidation: '', timing: str(com.timing, 200) };
+    Object.assign(card, com);
     cards[name] = card;
   }
   if (review) notes.push(`${review} of ${instruments.length} instruments are REVIEW`);
-  if (review > instruments.length / 2) errors.push(`more than half the instruments have no readable rating (${review})`);
+  if (review > instruments.length / 2) errors.push(`more than half the instruments have no readable rating of the desk's own side (${review}): give "dissent": { "rating": ... } for every instrument`);
   const risks = (Array.isArray(obj.risks) ? obj.risks : []).map(r => str(r, 300)).filter(Boolean).slice(0, 10);
   const gaps = (Array.isArray(obj.gaps) ? obj.gaps : []).map(g => str(g, 300)).filter(Boolean).slice(0, 20);
-  if (errors.length) return { ok: false, errors };
+  if (errors.length) {
+    // what could be read of a reply that failed: the screens still show it as commentary under the site's call (js/deskPublic.js)
+    const com = Object.fromEntries(Object.entries(cards).map(([n, c]) => [n, { ...(c.explains ? { explains: c.explains } : {}), ...(c.agrees != null ? { agrees: c.agrees } : {}), ...(c.agreeWhy ? { agreeWhy: c.agreeWhy } : {}), ...(c.wouldChange ? { wouldChange: c.wouldChange } : {}), ...(c.timing ? { timing: c.timing } : {}) }]).filter(([, c]) => Object.keys(c).length));
+    const any = headline || global.summary || Object.keys(com).length;
+    return { ok: false, errors, ...(any ? { salvage: { headline, global, currencies, instruments: com, risks, gaps } } : {}) };
+  }
   // Phase 7: the Head's answer to each red-team challenge (optional; only when there were challenges)
   const redTeamAnswers = (Array.isArray(obj.redTeamAnswers) ? obj.redTeamAnswers : []).slice(0, 12)
     .map(a => ({ id: Number.isFinite(Number(a?.id)) ? Number(a.id) : null, answer: str(a?.answer, 400), changed: a?.changed === true })).filter(a => a.answer);
@@ -360,6 +398,25 @@ impact values: integers from -2 (strongly negative for it) to +2 (strongly posit
   "gaps": ["what the desk could not see today"]
 }
 currency bias: integer -2..+2. Every instrument must have a card. size: 0 (stand aside) to 1.5, 1 = normal; include size and plan only when the risk desk and asset desks gave you the material.`,
+  // the Head of Desk from 2026-12-22 (prereg A26): the site's call is the kept bias system's and is GIVEN in the prompt; the Head explains it.
+  // head_book above stays the single-prompt control's shape. validateHeadBook reads both.
+  head_explain: `{
+  "headline": "one sentence for the day, consistent with the site's calls you were given",
+  "global": { "tone": "risk_on | risk_off | mixed", "summary": "2-4 sentences" },
+  "currencies": { "USD": { "bias": 1, "why": "one sentence", "changedBecause": "only when the side differs from yesterday: the input that changed, with the number" }, "EUR": { ... }, ... all eight },
+  "instruments": { "EURUSD": {
+      "explains": "2-3 plain sentences: what is behind the site's call on this market today, naming the feeds you used",
+      "agrees": true,
+      "agreeWhy": "one sentence naming a specific feed and its number: why the desk agrees or disagrees with the site's call",
+      "wouldChange": "the concrete, checkable thing that would change the call: a level, a print, a data point",
+      "timing": "what today's calendar or session means for it, or null",
+      "dissent": { "rating": "STRONG_LONG | LONG | FLAT | SHORT | STRONG_SHORT", "conviction": "low | medium | high", "size": 1.0, "changedBecause": "only when your own direction differs from yesterday's card" }
+    }, ... every instrument listed },
+  "risks": ["the things that could break the day"],
+  "gaps": ["what the desk could not see today"]
+}
+currency bias: integer -2..+2. Every instrument must have an entry, and every entry must have "dissent" with a "rating": that is the desk's OWN side, recorded and scored but never shown; it may differ from the site's call. size: 0 (stand aside) to 1.5, 1 = normal.
+The site's call itself is not yours to write: do not repeat it as a field and do not argue a different call in "explains". A market the site has NO VIEW on gets one sentence in "explains" saying what the desk sees there, and its dissent.`,
   debate_case: `{
   "headline": "your case in one sentence",
   "cases": { "SUBJECT": { "argument": "the strongest honest case, with numbers", "evidence": ["analyst id or ledger tag"], "strength": "low | medium | high" }, ... one per subject },

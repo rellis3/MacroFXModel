@@ -45,7 +45,7 @@ export function bookIntel({ run, risk = null, matrix = null }) {
 
   const tiles = [
     { k: 'Global call', v: toneTxt(tone), s: conv ? `${conv} conviction · the Head's ruling` : "the Head's ruling", tone: /off/i.test(tone ?? '') ? 'dn' : /on/i.test(tone ?? '') ? 'up' : '' },
-    { k: 'Largest net currency', v: top ? `${sideTxt(top.net, top.key)} ${n2(Math.abs(top.net))}` : '–', s: top ? `${top.cards.length} cards · units as the cap counts them${cap ? ` · cap ±${cap}` : ''}` : 'no FX exposure', tone: '' },
+    { k: 'Largest net currency', v: top ? `${sideTxt(top.net, top.key)} ${n2(Math.abs(top.net))}` : '–', s: top ? `${top.cards.length} calls · one unit per call${cap ? ` · cap ±${cap}` : ''}` : 'no FX lean', tone: '' },
     { k: 'Effective bets', v: eb ? `${n2(eb.bets)} of ${eb.of}` : '–', s: eb ? `independent bets · ${eb.days} sessions' correlations` : (risk?.error ?? risk?.reason ?? 'risk read not loaded'), tone: '' },
     { k: 'Largest scenario loss', v: worst ? `${sgn(worst.total)} card-σ` : '–', s: worst ? `${worst.label}${worst.totalPct != null ? ` · ${sgn(worst.totalPct)}% of the book's gross size` : ''} · 1 card-σ = one size-1 card moving one usual day (one daily σ)` : matrix ? 'no listed scenario loses' : 'scenarios not loaded', tone: worst ? 'dn' : '' },
     { k: 'Against currency view', v: tally.judged ? `${tally.against.length} of ${tally.judged}` : '–', s: tally.judged ? `FX cards with a direction · ${tally.agree} agree with their currencies' biases${noViewTxt ? ` · ${noViewTxt}` : ''}` : 'no FX card with a ruling on its legs', tone: tally.against.length ? 'gold' : '' },

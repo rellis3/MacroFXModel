@@ -63,7 +63,7 @@ const onFn = on => (typeof on === 'function' ? on : () => false);
 // Trade-level KEYS, removed wherever they appear. `plan` and `invalidation` come back when the owner switches panel.asset.plan on.
 const TRADE_KEYS = new Set(['entry', 'entries', 'stop', 'stops', 'stopLoss', 'stop_loss', 'takeProfit', 'take_profit', 'tp', 'target', 'targets', 'riskReward', 'risk_reward', 'rr',
   'ideas', 'adjustments', 'veto']);
-const PLAN_KEYS = new Set(['plan', 'invalidation']);
+const PLAN_KEYS = new Set(['plan', 'invalidation', 'wouldChange']);   // wouldChange: the public card's "what would change the call" (js/deskPublic.js), which may carry a level, as invalidation did
 const INTERNAL_KEYS = new Set(['tokens', 'roles', 'cost', 'costs', 'stack', 'job', 'mode']);
 // Imperative trade sentences that carry a LEVEL. Narrower than TRADE_RES above on purpose: "go long the dollar" is a lean, "buy at 1.0850" is an instruction.
 const LEVEL_RES = [

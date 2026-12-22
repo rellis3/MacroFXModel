@@ -11,8 +11,15 @@ const f2 = x => (Number.isFinite(x) ? (x > 0 ? '+' : '') + x.toFixed(2) : '–')
 const DIRW = { STRONG_LONG: 2, LONG: 1, SHORT: -1, STRONG_SHORT: -2 };
 const CONV = { low: 0.6, medium: 0.8, high: 1 };
 
-/** The largest live cards, by size × conviction × strength. */
+/**
+ * The largest live cards. A PUBLIC book (js/deskPublic.js, prereg A26: the card's call is the site's bias system's): the long and short calls,
+ * validated first, then by the system's score, each with its evidence grade. A book in the old shape: by size × conviction × strength.
+ */
 export function topCards(cards, k = 4) {
+  const pub = Object.entries(cards ?? {}).filter(([, c]) => c?.call);
+  if (pub.length) return pub.filter(([, c]) => c.call === 'LONG' || c.call === 'SHORT')
+    .sort((a, b) => ((b[1].evidence?.tag === 'V') - (a[1].evidence?.tag === 'V')) || Math.abs(b[1].score ?? 0) - Math.abs(a[1].score ?? 0))
+    .slice(0, k).map(([n, c]) => `${c.call === 'LONG' ? '▲' : '▼'} ${n} ${c.call.toLowerCase()} (${c.grade ?? 'no grade'})`);
   return Object.entries(cards ?? {}).filter(([, c]) => DIRW[c.rating] && c.size > 0)
     .sort((a, b) => b[1].size * (CONV[b[1].conviction] ?? 0.8) * Math.abs(DIRW[b[1].rating]) - a[1].size * (CONV[a[1].conviction] ?? 0.8) * Math.abs(DIRW[a[1].rating]))
     .slice(0, k).map(([n, c]) => `${DIRW[c.rating] > 0 ? '▲' : '▼'} ${n} ${c.rating.replace('_', ' ').toLowerCase()} (${c.conviction}, ${c.size})`);
@@ -26,7 +33,7 @@ export function morningText({ date, run, claims, ops, theory, rules, news } = {}
   const b = run?.head?.book; if (!b) return null;
   const L = [`☀️ <b>Desk morning · ${esc(date)}</b>`];
   L.push(`<b>${esc(String(b.global?.tone ?? '').replace('_', '-').toUpperCase())}</b>: ${esc(b.headline ?? '')}`);
-  const top = topCards(b.instruments); if (top.length) L.push(`Biggest cards: ${top.map(esc).join(' · ')}`);
+  const top = topCards(b.instruments); if (top.length) L.push(`${b.call ? "The site's strongest calls" : 'Biggest cards'}: ${top.map(esc).join(' · ')}`);
   const todo = [];
   if (claims?.ok) {
     if (claims.verdict === 'hold') todo.push(`⛔ The claims check says HOLD the newsletter: ${esc(claims.review?.summary ?? 'see the Desk Office')}`);

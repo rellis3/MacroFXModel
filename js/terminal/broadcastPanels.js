@@ -330,6 +330,11 @@ export const deskToday = (dr, nowMs = Date.now()) => (dr?.ok !== false && dr?.he
 /** The desk's calls with a direction: [{ key, dir, conviction, why, group, strength, update }], the markets the owner trades first, then by conviction. upd = /api/desk-update (optional). */
 export function deskCalls(dr, upd = null) {
   const R = globalThis.callOfRecord, I0 = dr?.head?.book?.instruments ?? {}, CV = { high: 3, medium: 2, low: 1 };
+  // Owner 2026-12-22 (one bias system): /api/desk-run now serves the PUBLIC book, whose direction per market is the kept bias system's call. The
+  // recorded programme is description only and never carries a call, so it does not pick that direction up: with a public book there are no
+  // per-market direction rows, and the scenes built on them (the desk's reading, the desk against the day) are left out. The desk's view scene
+  // (headline, tone, the currency read as commentary, the risks) stays.
+  if (Object.values(I0).some(x => x && x.call)) return [];
   const same = !!upd && upd.ok !== false && (!upd.date || !dr?.date || upd.date === dr.date), live = same ? (upd.live?.instruments ?? upd.live ?? null) : null, I = live ? R.currentCards(I0, live, upd.slots) : I0;
   return Object.entries(I).filter(([, x]) => x && R.dirOfRating(x.rating)).map(([key, x]) => ({ key, dir: R.dirOfRating(x.rating) > 0 ? 'up' : 'dn', conviction: x.conviction ?? '', strength: CV[x.conviction] ?? 1, update: x.update ?? null,
     why: String(x.why ?? '').split(/(?<=[.;])\s/)[0].slice(0, 140), driver: String(x.why ?? '').split(/[,.;(]/)[0].slice(0, 60), group: GROUP(key) }))
@@ -351,7 +356,7 @@ function deskViewHtml(dr) {
   const cc = Object.entries(b.currencies ?? {}).filter(([, v]) => fin(v?.bias)).sort((a, b2) => b2[1].bias - a[1].bias);
   return `<div class="bp-grid bp-g2"><section class="bp-box"><h3>THE DESK'S BOOK · ${esc(tone.toUpperCase())}</h3><div class="bp-deskh">${esc(b.headline)}</div>
     ${(b.risks ?? []).slice(0, 2).map((r, i) => `<p class="bp-risk" style="--i:${i}">${esc(String(r).slice(0, 220))}</p>`).join('')}</section>
-  <section class="bp-box"><h3>CURRENCY VIEWS · −2 TO +2</h3>${cc.map(([k, v], i) => `<div class="bp-bar" style="--i:${i}"><span>${esc(k)}</span><div class="bp-track"><i class="${v.bias >= 0 ? 'up' : 'dn'}" style="${v.bias >= 0 ? 'left:50%' : `left:${50 - Math.abs(v.bias) * 25}%`};width:${Math.abs(v.bias) * 25}%"></i></div><b class="bp-${v.bias > 0 ? 'up' : v.bias < 0 ? 'dn' : 'tx'}">${v.bias > 0 ? '+' : ''}${v.bias}</b></div><small class="bp-why">${esc(String(v.why ?? '').slice(0, 120))}</small>`).join('')}</section></div>
+  <section class="bp-box"><h3>THE DESK'S CURRENCY READ · −2 TO +2 · COMMENTARY, UNTESTED</h3>${cc.map(([k, v], i) => `<div class="bp-bar" style="--i:${i}"><span>${esc(k)}</span><div class="bp-track"><i class="${v.bias >= 0 ? 'up' : 'dn'}" style="${v.bias >= 0 ? 'left:50%' : `left:${50 - Math.abs(v.bias) * 25}%`};width:${Math.abs(v.bias) * 25}%"></i></div><b class="bp-${v.bias > 0 ? 'up' : v.bias < 0 ? 'dn' : 'tx'}">${v.bias > 0 ? '+' : ''}${v.bias}</b></div><small class="bp-why">${esc(String(v.why ?? '').slice(0, 120))}</small>`).join('')}</section></div>
   <div class="bp-foot">Desk run ${dr.finishedAt ? `finished ${londonHM(Date.parse(dr.finishedAt))} London` : ''} · ${esc(dr.label ?? 'context, untested')} · not advice</div>`;
 }
 registerShowScene({

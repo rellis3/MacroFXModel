@@ -113,7 +113,7 @@ export const TOOLS = {
   unusual: { args: '{ "instrument": as for prices (also bond futures-style CFDs USB10Y_USD, USB02Y_USD, DE10YB_EUR: these are PRICES, so price up = yield down) }', what: 'how unusual today is for one market against about ten years of its own daily history: the move in typical days and its percentile, when a move this big last happened, the range, where it sits in its 20/60/250-day range, the streak' },
   history: { args: '{ "instrument": as for prices, "condition": "move" | "streak" | "high" | "low", "z": optional move size in typical days, "sign": optional "up" | "down", "n": optional streak length, "days": optional N for a new N-day high or low }', what: 'the last times this happened in that market (defaults: like today) and what followed 1, 5 and 20 days later, beside ordinary days (the benchmark) with a noise flag: history, not a tested rule' },
   session_odds: { args: '{ "instrument": e.g. "NQ", "GOLD", "EURUSD", "DE30" (34 markets: FX majors and crosses, gold, NQ, SPX500, US30, US2000, DE30, UK100) }', what: 'today\'s session ranges for one market (Asia, London and New York opening hours, yesterday, Globex, the cash open) with which sides are taken and when, and how often each side still gets taken from here, 2016-26, beside the random walk' },
-  track_record: { args: '{ "instrument": optional market name as the book cards use it (e.g. "EURUSD", "GOLD"); none = the whole book }', what: 'the desk\'s own recent calls and how they scored (card rating, direction, R, the evening review\'s lesson): use it to own a call, right or wrong' },
+  track_record: { args: '{ "instrument": optional market name as the book cards use it (e.g. "EURUSD", "GOLD"); none = the whole book }', what: 'the desk run\'s OWN recent paper calls and how they scored (its own card rating, direction, R, the evening review\'s lesson; this is the desk\'s paper record, not the site\'s call, which is the bias system\'s): use it to own a call, right or wrong' },
   web: { args: '{ "query": a web search query }', what: 'search the web and get a short factual summary with source links (for anything off the platform)' },
 };
 
@@ -231,7 +231,7 @@ ${ds}${eng}
 RULES
 - Every number in the answer must come from a tool result or the base context. Never invent or recall a price, yield or figure.
 - Prefer the platform's own data (core, prices, news, desk_report, evidence, register). Use web only for what the platform does not hold, and name the site.
-- Description and explanation only: no advice to buy or sell, no entries, stops or targets, no "if it breaks X, next is Y". Other people's positioning may be stated with its holder named. The desk's own card ratings may be quoted as what the desk wrote.
+- Description and explanation only: no advice to buy or sell, no entries, stops or targets, no "if it breaks X, next is Y". Other people's positioning may be stated with its holder named. The call on a market is the site's one bias system's (the book's "call", with its evidence grade: validated rule or untested lean); quote it as that, and the desk's text as the desk's commentary on it.
 - When a finding in the Evidence Book bears on the question, respect its verdict (a null is a null).
 - If the data does not answer the question, say so plainly and say what would.
 ${voice}

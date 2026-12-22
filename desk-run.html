@@ -98,11 +98,12 @@ function render(run, universe) {
   if (h?.ok) {
     const b = h.book;
     parts.push(`<div class="panel"><p class="headline">${esc(b.headline)}</p>
+      ${h.fallback ? `<div class="fail">The desk's own run did not finish this morning (${esc((h.errors ?? []).join('; ').slice(0, 300))}), so there is no desk commentary beyond what is shown. Every call below is the bias system's.</div>` : ''}
       <div class="muted">Global tone: <b>${esc(b.global.tone.replace('_', '-'))}</b> · ${esc(run.date)} · pack ${esc(run.packHealth?.ok)} ok of ${esc(run.packHealth?.total)} feeds</div>
       <p>${esc(b.global.summary)}</p>
       ${b.risks.length ? `<div class="muted">Risks: ${b.risks.map(esc).join(' · ')}</div>` : ''}
       ${b.gaps.length ? `<div class="muted">Could not see: ${b.gaps.map(esc).join(' · ')}</div>` : ''}</div>`);
-    parts.push(`<div class="panel"><h2>Currencies</h2><div class="ccys">${Object.entries(b.currencies).map(([c, v]) =>
+    parts.push(`<div class="panel"><h2>Currencies${b.call ? '<span class="desc">the desk\'s currency read: desk commentary, untested; not the call on any pair</span>' : ''}</h2><div class="ccys">${Object.entries(b.currencies).map(([c, v]) =>
       `<div class="ccy"><b>${c}</b> ${sgn(v.bias)}<div class="muted">${esc(v.why)}</div></div>`).join('')}</div></div>`);
     if (b.exposure) {
       const e = b.exposure, cell = k => `<div class="ccy"><b>${k}</b> ${sgn(e.after[k])}${e.before[k] !== e.after[k] ? ` <span class="muted">(was ${e.before[k]})</span>` : ''}</div>`;
@@ -115,12 +116,16 @@ function render(run, universe) {
       return `<tr class="grp"><td colspan="4">${label}</td></tr>` + names.map(n => { const c = b.instruments[n] ?? { rating: 'REVIEW' };
         const plan = c.plan && (c.plan.zone || c.plan.timing) ? `<div class="plan">Plan: ${esc(c.plan.zone)}${c.plan.timing ? ` · ${esc(c.plan.timing)}` : ''}${c.plan.invalidation ? ` · wrong if ${esc(c.plan.invalidation)}` : ''}</div>` : '';
         const pc = c.planCheck && !c.planCheck.ok ? `<div class="muted" style="color:var(--gold,#e8b85a)">⚠ Plan check: ${c.planCheck.issues.map(esc).join('; ')}</div>` : '';
+        // a PUBLIC card (owner 2026-12-22, js/deskPublic.js): the call is the kept bias system's, with its read and its evidence grade in words; the desk's text beneath is commentary
+        if (c.call) { const grade = c.call === 'UNAVAILABLE' ? '' : (c.call === 'LONG' || c.call === 'SHORT') ? (c.grade ?? 'untested lean') : 'no view';
+          return `<tr><td class="n">${n}</td><td><span class="r ${c.rating}" title="${esc(c.callWhy ?? '')}">${esc(c.call === 'UNAVAILABLE' ? 'call unavailable' : c.call)}</span>${c.label && c.label !== c.call && c.call !== 'UNAVAILABLE' ? `<div class="muted">${esc(c.label)}</div>` : ''}${grade ? `<div class="size" title="${esc(c.evidence?.text ?? '')}">${esc(grade)}</div>` : ''}${c.stale ? `<div class="muted" style="color:var(--gold,#e8b85a)">stale: ${esc(c.staleWhy ?? 'old data')}</div>` : ''}${c.changed ? '<div class="muted" style="color:var(--gold,#e8b85a)">changed</div>' : ''}</td>
+<td>${c.call === 'UNAVAILABLE' ? '' : `<div class="muted">${esc(c.call === 'NO VIEW' ? `No view: ${c.callWhy ?? ''}` : [c.callWhy, c.evidence?.text, (c.topLayers ?? []).length ? `Top layers: ${c.topLayers.map(l => `${l.name} ${l.contribution > 0 ? '+' : ''}${l.contribution}`).join(', ')}` : ''].filter(Boolean).join(' · '))}</div>`}<div style="margin-top:4px"><b class="muted">Desk commentary${c.agrees === false ? ' (the desk disagrees)' : c.agrees === true ? ' (the desk agrees)' : ''}:</b> ${c.commentary ? esc(c.explains) : '<span class="muted">no commentary today</span>'}</div>${c.agreeWhy ? `<div class="muted">${esc(c.agreeWhy)}</div>` : ''}${c.timing ? `<div class="plan">Timing: ${esc(c.timing)}</div>` : ''}</td><td class="muted">${esc(c.wouldChange ?? '')}</td></tr>`; }
         return `<tr><td class="n">${n}</td><td><span class="r ${c.rating}">${c.rating.replace('_', ' ')}</span><div class="muted">${esc(c.conviction)}</div>${c.size != null ? `<div class="size">size ${c.size}${c.sizeBeforeCap != null ? ` <span class="muted">(was ${c.sizeBeforeCap}, ${esc((c.cappedBy ?? []).join('/'))} cap)</span>` : ''}</div>` : ''}</td><td>${esc(c.why) || '<span class="muted">no card</span>'}${plan}${pc}</td><td class="muted">${esc(c.invalidation)}</td></tr>`; }).join('');
     }).join('');
-    parts.push(`<div class="panel"><h2>Instruments · five-step scale</h2><table><thead><tr><th>Instrument</th><th>Rating</th><th>Why</th><th>Wrong if</th></tr></thead><tbody>${rows}</tbody></table>
+    parts.push(`<div class="panel"><h2>${b.call ? `Instruments · the site's call, and the desk's commentary<span class="desc">the call is the kept bias system's (swing book and asset bias)${b.call.available ? `: ${b.call.long} long, ${b.call.short} short, of which ${b.call.validated} on a validated rule and ${b.call.untested} untested leans; ${b.call.flat} flat, ${b.call.noView} no view` : ': call unavailable for this run (the kept calls were not recorded with it)'}</span>` : 'Instruments · five-step scale'}</h2><table><thead><tr><th>Instrument</th><th>${b.call ? 'The call' : 'Rating'}</th><th>${b.call ? 'Why, and the desk commentary' : 'Why'}</th><th>${b.call ? 'What would change it' : 'Wrong if'}</th></tr></thead><tbody>${rows}</tbody></table>
       ${h.notes?.length ? `<p class="muted">Repairs: ${h.notes.map(esc).join(' · ')}</p>` : ''}${(() => { const pcs = Object.values(b.instruments).map(c => c.planCheck).filter(Boolean); return pcs.length ? `<p class="muted">Plan check (prereg A18, description): ${pcs.filter(p => p.ok).length} of ${pcs.length} sized plans have the right shape (invalidation, zone, first target in order; zone at most one p50 move wide).</p>` : ''; })()}</div>`);
-    parts.push(exportPanel(b));
-    parts.push(`<div class="panel" id="paper"><h2>Paper trades (the alerts' own rules)<span class="desc">description</span></h2><div class="muted">Loading…</div></div>`);
+    if (!b.call) parts.push(exportPanel(b));   // the TradingView export draws the desk's own plan (rating, size, entry zone): not offered from the public book
+    parts.push(`<div class="panel" id="paper"><h2>Paper trades (the alerts' own rules)<span class="desc">description · the desk run's OWN paper side, not the site's call</span></h2><div class="muted">Loading…</div></div>`);
   } else {
     parts.push(`<div class="panel fail">The Head of Desk did not produce a book: ${esc((h?.errors ?? []).join('; '))}</div>`);
   }
@@ -134,7 +139,7 @@ function render(run, universe) {
   parts.push(`<p class="muted">Tokens: in ${run.usage?.in ?? '?'} · out ${run.usage?.out ?? '?'} · finished ${esc(run.finishedAt)} · ${esc(run.trigger ?? '')}${run.resumed ? ` · resumed after a server restart (${run.resumed.stages} finished stages kept, not paid for twice)` : ''}. This book is context from the analyst pipeline (plans/DESK_ANALYST_PIPELINE.md). It is not a tested signal: it is scored each evening under forge/DESK_ANALYST_PIPELINE_PREREG.md and judged only at the end of that test.</p>`);
   $('out').innerHTML = parts.join('');
   CUR = run;
-  if (h?.ok) { wireExport(run); loadPaper(run.date); }
+  if (h?.ok) { if ($('tvCopy')) wireExport(run); loadPaper(run.date); }
   const cmp = document.getElementById('nlCmp');
   if (cmp) cmp.onclick = () => { const box = document.getElementById('nlCmpBox'); const show = box.style.display === 'none'; box.style.display = show ? 'grid' : 'none'; if (show) box.querySelectorAll('iframe').forEach(f => { if (f.src === 'about:blank') f.src = f.dataset.src; }); };
 }
@@ -178,7 +183,7 @@ async function loadPaper(date) {
   const box = $('paper'); if (!box) return;
   const [d, hist] = await Promise.all([getJson(`/api/desk-paper?date=${date}`).catch(e => ({ ok: false, error: e.message })), getJson('/api/desk-paper/history').catch(() => null)]);
   if (CUR?.date !== date || !document.body.contains(box)) return;
-  const head = `<h2>Paper trades (the alerts' own rules)<span class="desc">description</span></h2><p class="muted"><b>${esc(PAPER_NOTE)}</b></p>`;
+  const head = `<h2>Paper trades (the alerts' own rules)<span class="desc">description · the desk run's OWN paper side, not the site's call</span></h2><p class="muted"><b>${esc(PAPER_NOTE)}</b> These are the forward record of the desk run's own plans (its own long or short and size per market, kept on the server and scored). The site's call on a market is the kept bias system's, in the table above.</p>`;
   const tot = hist?.total, totHtml = tot?.days ? `<p class="muted">Running total over ${tot.days} day${tot.days === 1 ? '' : 's'} (${esc(tot.from)} to ${esc(tot.to)}): ${tot.trades} trades, ${tot.wins} won${tot.hitRate != null ? ` (${Math.round(tot.hitRate * 100)}%)` : ''}, mean ${fx(tot.meanR)} u a trade, size × R ${fx(tot.sumSizeR)} after costs (${fx(tot.sumGrossSizeR)} before).</p>` : '<p class="muted">No finished day is stored yet: the first is saved after the evening score (21:10 London).</p>';
   if (!d?.ok) { box.innerHTML = `${head}<p class="muted">${esc(d?.error ?? 'Could not load the paper trades.')}</p>${totHtml}`; return; }
   const s = d.summary, why = { target: 'first target', invalid: 'invalidation', close: '21:00 close', 'no-entry': 'not entered' };
@@ -217,7 +222,7 @@ function caseHtml(label, stage, subj) {
   return `<div class="case"><b>${esc(label)}</b> (${esc(c?.strength ?? '–')}): ${esc(c?.argument ?? 'no argument')}${subj === 'GLOBAL' && stage.view.rebuttal ? `<div class="muted">Rebuttal: ${esc(stage.view.rebuttal)}</div>` : ''}</div>`;
 }
 function renderDebate(d) {
-  const out = ['<div class="panel"><h2>The debate · global → currency → asset → risk</h2>'];
+  const out = ['<div class="panel"><h2>The debate · global → currency → asset → risk<span class="desc">the desk\'s working: its own debate, behind the commentary; it does not set the site\'s call</span></h2>'];
   const g = d.global;
   out.push('<h3>Global ruling</h3>');
   if (g.ok) out.push(`<div><b>${esc(g.view.tone.replace('_', '-'))}</b> · ${esc(g.view.conviction)} conviction</div><p>${esc(g.view.summary)}</p>

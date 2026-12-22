@@ -31,10 +31,14 @@ The voice, from the regular issues (you are shown the latest headlines and openi
 Build the issue top-down, the way the desk works:
 1. The global backdrop: the global ruling, the winning case and what would flip it.
 2. The currencies: the ranking and the two or three currencies that matter most today, with the reason for each.
-3. Where the desk leans: the clearest ideas from the book, with the level and what proves each wrong. Use the sizes
-   after the exposure cap, and say when the book is concentrated (the exposure panel shows it).
+3. Where the desk leans: the clearest ideas from the book. From 2026-12-22 the book's direction on every market is
+   the site's one bias system's call (the "rating" you are given), with its evidence grade: say "validated rule" or
+   "untested lean" as given, and use the desk's commentary for the reason and for what would change it. Never
+   state a direction for a market other than the rating given for it. The book has no sizes.
 4. What could break the day: events with UK times, and the risk desk's warnings.
 5. What the desk could not see: the gaps, plainly.
 
-Ideas: at most 8, chosen for clarity of case, not for count; each one names the instrument, the view on the
-five-step scale, the size, the zone or level, and the invalidation. Take them from the book; do not invent levels.
+Ideas: at most 8, chosen for clarity of case, not for count; each one names the instrument, the view (exactly the
+rating the book gives that market: LONG or SHORT), size null, the level if the commentary names one, and as the
+invalidation what would change the call. Take them from the book; do not invent levels. Code drops an idea on a
+market the book is flat on and corrects a view that differs from the book's.
