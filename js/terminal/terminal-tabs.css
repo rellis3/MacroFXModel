@@ -466,3 +466,14 @@ html[data-market="closed"] [data-mktboard],html[data-market="closed"] #tt-chain 
 .od-shift{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .od-shift .lbl{display:block;margin-bottom:8px}
 .od-ztab{max-width:420px;margin-top:10px}
+
+/* ── Through the day (optionsIntraday.js) and the textbook level orders (optionsOrders.js, hidden under `trade`). ── */
+.oo-warn{border:1px solid rgba(var(--dnrgb),.4);background:rgba(var(--dnrgb),.08);border-radius:9px;
+  padding:10px 12px;margin:0 0 14px;font-size:12.5px;line-height:1.55;color:var(--tx2)}
+.oo-t td{vertical-align:top;padding:8px}
+.oo-mkt{white-space:nowrap}
+.oo-reg{font:600 10.5px var(--mono);letter-spacing:.06em}
+.oo-up{color:var(--up)} .oo-dn{color:var(--dn)} .oo-flat{color:var(--tx3)}
+.oo-ord{margin:3px 0;font-size:12.5px;line-height:1.5}
+.oo-buy{color:var(--up)} .oo-sell{color:var(--dn)}
+.oo-skip{font-size:11.5px;margin-top:3px}

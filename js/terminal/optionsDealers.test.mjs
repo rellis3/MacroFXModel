@@ -143,3 +143,27 @@ test('a shift with no flip in range says so', () => {
   const h = volShiftHtml({ ...SC, curves: [{ dv: 0, hedge: grid.map(() => 1), zeroGamma: [] }] }, { spot: 27852.3 });
   assert.match(h, /none in range/);
 });
+
+// ── regression: the vol-shift view silently drew nothing from the day it shipped ─────────────────────────────────
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+test('the tab feeds hedgingScenario the CONTRACTS ARRAY, not the book object', () => {
+  // js/hedgingBooks.js cmeBookContracts returns { contracts, spot, ... }. The first wiring tested `cons?.length`
+  // (undefined on an object) and passed `cons` itself; hedgingScenario's Array.isArray guard then refused it and
+  // returned null, so volShiftHtml got null and rendered '' - no error, no panel, nothing to notice.
+  const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'terminalTabs.js'), 'utf8');
+  assert.match(src, /cmeBook\?\.contracts \?\? null/, 'the contracts array must be taken off the book object');
+  assert.match(src, /hedgingScenario\(cons,/, 'hedgingScenario must be given the array');
+  assert.doesNotMatch(src, /hedgingScenario\(cmeBook\b/, 'the book object must never be passed as the contracts');
+  assert.doesNotMatch(src, /cmeBookContracts\(sym, D\.e\)\s*:\s*null;\s*\n\s*if \(cons\?\.length/, 'the old shape is back');
+});
+
+test('volShiftHtml renders for a real contracts array and not for the book object', () => {
+  const g2 = Array.from({ length: 21 }, (_, i) => 27500 + i * 35);
+  const sc = { spot: 27852, grid: g2, shifts: [0, 2], curves: [{ dv: 0, hedge: g2.map(p => p - 27852), zeroGamma: [27852] }] };
+  assert.ok(volShiftHtml(sc, { spot: 27852 }).length > 100, 'a real scenario must draw');
+  // what the bug produced: hedgingScenario(null-ish) -> null -> empty string, no error
+  assert.equal(volShiftHtml(null, { spot: 27852 }), '');
+});

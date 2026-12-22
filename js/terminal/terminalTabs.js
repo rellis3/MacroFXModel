@@ -48,6 +48,8 @@ import * as ODL from './optionsDealers.js';
 import * as OLV from './optionsLevels.js';
 import * as OEX from './optionsExport.js';
 import * as OAH from './optionsAhead.js';
+import * as OIN from './optionsIntraday.js';
+import * as OOR from './optionsOrders.js';
 import { gammaLiveHtml, mountGammaLive } from './gammaLivePanel.js';
 import { deriveBook, gammaField } from '../gammaLiveChart.js';
 import { oiRippleBook, oiBookLegs as oiLegsOf } from '../oi.js';
@@ -891,6 +893,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
 <div class="sfc" data-surface="panel.opt.zones">${sec('Zones near price', 'the biggest gamma zones above and below spot (OI Lab 03)')}<div class="card" id="opt-zones">${loading('the zones')}</div></div>
 <div class="sfc" data-surface="panel.opt.ripple">${sec('What each level is made of', 'each band\'s gamma split by how soon it expires (OI Lab 05b)')}<div class="card" id="opt-ripple">${loading('the ripple')}</div></div>
 <div class="sfc" data-surface="panel.opt.srzones">${sec('S/R zones', 'the desk-note ladder of support and resistance zones (OI Lab 05s)')}<div class="card" id="opt-srzones">${loading('the S/R zones')}</div></div>
+<div class="sfc" data-surface="panel.opt.orders">${sec('Level orders (textbook)', 'shadow, not live: the textbook orders on the OI levels (OI Lab 00b)')}<div class="card" id="opt-orders">${loading('the textbook plan')}</div></div>
 <div class="sfc" data-surface="panel.opt.dealers">${sec('Dealer hedging', 'which way the dealers who sold the options must trade as price moves, every market')}<div id="opt-dl">${loading('dealer hedging')}</div></div>
 <div class="sfc" data-surface="panel.opt.hedgeflow">${sec('Dealer hedge flow', 'what dealers must trade on the way to each price (OI Lab 05h)')}<div class="card" id="opt-hedgeflow">${loading('the hedge flow')}</div></div>
 <div class="sfc" data-surface="panel.opt.gammaprice">${sec('Gamma by price level', 'net dealer gamma at each price, whole book against the part expiring within three days (OI Lab 05)')}<div class="card" id="opt-gammaprice">${loading('gamma by price')}</div></div>
@@ -904,6 +907,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
 <div class="sfc" data-surface="panel.opt.path">${sec('The path', 'open interest by expiry and strike, ahead of the price')}<div class="card" id="opt-path">${loading('the path')}</div></div>
 <div class="sfc" data-surface="panel.opt.ahead">${sec('The day ahead', 'where the simulated paths put price next, with the levels on top (OI Lab 02)')}<div class="card" id="opt-ahead">${loading('the day ahead')}</div></div>
 <div class="sfc" data-surface="panel.opt.expiry">${sec('When the gamma expires', 'how much of the book\'s gamma leaves at each expiry (OI Lab 04)')}<div class="card" id="opt-expiry">${loading('the expiry split')}</div></div>
+<div class="sfc" data-surface="panel.opt.intraday">${sec('Through the day', 'gamma and the hedge the clock alone forces, stepped forward (OI Lab 05g)')}<div class="card" id="opt-intraday">${loading('the day surface')}</div></div>
 <div class="sfc" data-surface="panel.opt.export">${sec('Exports', 'the TradingView pastes (OI Lab\'s header buttons, as one panel)')}<div class="card" id="opt-export"></div></div>`;
   }
   const goPair = box => box?.querySelectorAll('[data-pair]').forEach(b => (b.onclick = () => openPair(b.dataset.pair)));
@@ -989,12 +993,19 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     T.optLayers = ODL.cleanLayers(T.optLayers);
     put('opt-greeks', ODL.pickerHtml(T.optLayers) + ODL.greekLayersHtml(legs, D, { keys: T.optLayers, width: w('opt-greeks'), isIndex: isIdx }));
     // the hedge-flow panel also carries OI Lab 05c: the same book re-priced at several implied-vol shifts
+    // cmeBookContracts returns { contracts, spot, ... }, NOT an array: the first cut of this tested `cons?.length` and
+    // passed `cons` itself, so hedgingScenario's Array.isArray guard refused it and the vol-shift view (OI Lab 05c)
+    // silently drew nothing from the day it shipped. One parse of the book, reused by the vol shift and the day surface.
+    let cmeBook = null;
+    try { cmeBook = sym && D?.e ? cmeBookContracts(sym, D.e) : null; } catch (e) { console.warn('cme book', e); }
+    const cons = cmeBook?.contracts ?? null;
     let scen = null;
     try {
-      const cons = sym && D?.e ? cmeBookContracts(sym, D.e) : null;
       if (cons?.length && D?.spot > 0 && D?.rm > 0) scen = hedgingScenario(cons, { spot: D.spot, lo: D.spot - 2 * D.rm, hi: D.spot + 2 * D.rm });
     } catch (e) { console.warn('hedging scenario', e); }
     put('opt-hedgeflow', ODL.hedgeFlowHtml(legs, D, { width: w('opt-hedgeflow'), isIndex: isIdx }) + ODL.volShiftHtml(scen, D, { width: w('opt-hedgeflow') }));
+    // the day surface (OI Lab 05g) off the same contracts
+    put('opt-intraday', OIN.surfaceDayHtml(cons, D, { width: w('opt-intraday'), isIndex: isIdx }));
     const gp = el('opt-greeks');
     gp?.querySelectorAll('[data-glayer]').forEach(b => (b.onclick = () => {
       const k = b.dataset.glayer, on = new Set(ODL.cleanLayers(T.optLayers));
@@ -1071,6 +1082,14 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   };
 
   T.optRedraw = { book: drawBookPanels, ahead: drawAhead };
+  // ── the textbook level orders (OI Lab 00b). Hidden under the `trade` reason. Every market comes in one call, so it
+  //    is fetched once for the tab rather than again on each market change.
+  const drawOrders = async () => {
+    const box = el('opt-orders'); if (!box) return;
+    if (!T.oiPlan) T.oiPlan = await J('/api/hedging-plan-oi').catch(e => ({ ok: false, error: e?.message }));
+    box.innerHTML = OOR.ordersHtml(T.oiPlan, { nameOf: pr => OPV.NAME[OPV.idOf(pr)] ?? pr });
+  };
+
   const drawMarket = () => {
     const id = T.optMkt, name = nameOf(id);
     const cv = el('opt-mkt-cov'); if (cv) cv.textContent = OPV.coverageLine(id, cov);
@@ -1095,6 +1114,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     drawBookPanels(id);
     drawSrZones(id).catch(e => console.warn('sr zones', e));
     drawAhead(id).catch(e => console.warn('day ahead', e));
+    drawOrders().catch(e => console.warn('level orders', e));
     drawExports();
     // the terrain
     (T.terrain ??= {}).id = id;

@@ -64,7 +64,9 @@ test('the rule: a surface with a hide reason is OFF by default, a surface withou
 
 test('the owner\'s list: exactly these are hidden, each for its reason', () => {
   const want = {
-    trade: ['tab.read', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.bestpairs', 'panel.ccy.expressions', 'panel.asset.plan', 'panel.asset.size', 'panel.corr.hedges', 'panel.asset.beflip', 'panel.bp.invalid'],
+    // 2026-12-22: panel.opt.orders is OI Lab card 00b, two-sided pending orders with an entry, a stop and a target per
+    // side. Hidden as a trade instruction, and it is a shadow besides: the walls it sits on did not beat placebo levels.
+    trade: ['panel.opt.orders', 'tab.read', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.bestpairs', 'panel.ccy.expressions', 'panel.asset.plan', 'panel.asset.size', 'panel.corr.hedges', 'panel.asset.beflip', 'panel.bp.invalid'],
     cost: ['widget.ask', 'nav.research', 'nav.research-tab'],
     internal: ['tab.infomap', 'tab.media', 'nav.deskoffice', 'nav.deskrun', 'nav.access', 'widget.dqchip', 'panel.ov.alerts', 'panel.bp.fundabias', 'panel.macro.bev2'],
     pnl: ['panel.ov.record', 'panel.ana.track', 'panel.ana.fall', 'panel.ana.days', 'panel.charts.ranking', 'panel.changed.thesis', 'panel.changed.paper', 'panel.bp.h2h', 'panel.bp.review'],
