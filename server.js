@@ -8270,6 +8270,13 @@ async function _ccRun(date) {
   } else out.error = 'no claims_checker role or model key: numbers pass only';
   out.verdict = out.review?.verdict ?? (numbers.unsourced.length ? 'fix' : 'clean');
   await kv.put(_CC_KEY(date), JSON.stringify(out));
+  // a 'fix' verdict used to sit unread in KV while the issue went out (2026-12-21: the subject line was flagged as a contradiction and nothing happened).
+  // Until the check runs before the issue is archived, the owner is at least told the same morning what it found.
+  try {
+    const items = (out.review?.items ?? []).filter(x => x.severity === 'high' || x.severity === 'medium');
+    if (out.verdict !== 'clean' && (items.length || numbers.unsourced.length) && tgOn('helixChecks') && state.tg?.token && state.tg?.chatId)
+      await sendTelegram(state.tg.token, state.tg.chatId, `Desk newsletter ${date}: claims check says ${String(out.verdict).toUpperCase()} (${items.length} item${items.length === 1 ? '' : 's'}${numbers.unsourced.length ? `, ${numbers.unsourced.length} unsourced number${numbers.unsourced.length === 1 ? '' : 's'}` : ''}).\n${items.slice(0, 4).map(x => `- [${x.severity}] ${String(x.problem ?? '').slice(0, 140)}${x.quote ? ` "${String(x.quote).slice(0, 90)}"` : ''}`).join('\n')}`.slice(0, 1500));
+  } catch (e) { console.warn('[desk-claims] alert:', e.message); }
   return out;
 }
 function _ccStart(date) {
