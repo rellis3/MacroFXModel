@@ -769,7 +769,9 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/macroSubtabs.js",
+     "js/terminal/moneyGlobeFlows.js",
      "js/terminal/moreBoards.js",
      "js/terminal/regimeBoardView.js"
     ],
@@ -2046,7 +2048,9 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/dataAge.js",
+     "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/macroSubtabs.js",
+     "js/terminal/moneyGlobeFlows.js",
      "js/terminal/spreadsLibrary.js"
     ],
     "today": [],
@@ -2422,7 +2426,8 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/broadcastPanels.js",
      "js/terminal/flagsView.js",
-     "js/terminal/liveLayer.js"
+     "js/terminal/liveLayer.js",
+     "js/terminal/panelGuidesCore.js"
     ],
     "today": [
      "today.html"
@@ -3338,10 +3343,13 @@ export const DERIVED = {
      "js/terminal/eventMovesView.js",
      "js/terminal/jarvisModBroadcast.js",
      "js/terminal/jarvisViewDayAhead.js",
+     "js/terminal/kchartEvents.js",
+     "js/terminal/kchartView.js",
      "js/terminal/monitorView.js",
      "js/terminal/morningWalkCore.js",
      "js/terminal/movedWhyCore.js",
      "js/terminal/newsView.js",
+     "js/terminal/panelGuidesCore.js",
      "js/terminal/tabGroupsCore.js",
      "js/terminal/tabRegistry.js",
      "js/terminal/terminalTabs.js",
@@ -3512,7 +3520,10 @@ export const DERIVED = {
      "js/terminal/dayAheadCore.js",
      "js/terminal/jarvisModBroadcast.js",
      "js/terminal/jarvisViewDayAhead.js",
+     "js/terminal/kchartEvents.js",
+     "js/terminal/kchartView.js",
      "js/terminal/morningWalkCore.js",
+     "js/terminal/panelGuidesCore.js",
      "js/terminal/releasesBoardView.js",
      "js/terminal/tabGroupsCore.js",
      "js/terminal/tabRegistry.js",
@@ -5392,6 +5403,8 @@ export const DERIVED = {
      "js/terminal/ghostWalk.js",
      "js/terminal/jarvisFilmCore.js",
      "js/terminal/kchartCore.js",
+     "js/terminal/kchartEvents.js",
+     "js/terminal/kchartView.js",
      "js/terminal/linkedSelection.js",
      "js/terminal/oiDrill.js",
      "js/terminal/oiTime.js",
@@ -5822,5 +5835,5 @@ export const DERIVED = {
  "unclassified": [],
  "rootPageCount": 287,
  "packFeeds": 120,
- "generatedAt": "2026-12-21"
+ "generatedAt": "2026-12-22"
 };
