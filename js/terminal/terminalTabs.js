@@ -336,14 +336,8 @@ function onTodayClick(ev) {
 // ── Global Read (today.html "Global Read — full detail, every engine weighted by its evidence") ──
 const AXES = { risk: ['Risk appetite', 'risk-on', 'risk-off'], usd: ['Dollar', 'stronger', 'weaker'], rates: ['Rates', 'tightening', 'easing'], vol: ['Volatility', 'elevated', 'compressed'], credit: ['Credit', 'stress', 'easing'] };
 const stanceChip = s0 => { const s = s0 === 'NO READ' ? 'NO RANGE READ' : s0; const t = String(s ?? ''); return `<span class="chip ${/fade/i.test(t) ? 'pur' : /follow|break/i.test(t) ? 'gold' : ''}" title="${h(t)}">${h(t || '—')}</span>`; };
-// the Global Read's lean as evidence under the book's call (js/terminal/callOfRecord.js): "the book long 0.3 · Global Read: disagrees (down 53%)"
-const grLean = (sym, dir, detail, title = '') => { const k = globalThis.deskCallOf?.(sym) ?? null, R = globalThis.callOfRecord;
-  return `<span class="gr-ev">${k ? `<b class="mono ${k.dir > 0 ? 'up' : k.dir < 0 ? 'dn' : ''}" title="the book's call">${h(R.callWord(k))}</b> ` : ''}${R.evidenceRow('Global Read', dir, detail, { call: k, title: `${title} The Global Read is range and structure context.`.trim() })}</span>`; };
-// a currency row: the book's bias (the Currency Manager), then the Global Read's "stronger / weaker" lean as evidence against it
-const ccyLean = x => { const b = D?.ccy?.[x.ccy]?.bias, R = globalThis.callOfRecord, k = R.callOfCcy(Number.isFinite(+b) && b !== null ? +b : null), p = x.pStronger;
-  const dir = !Number.isFinite(p) || Math.abs(p - 0.5) < 0.04 ? (Number.isFinite(p) ? 0 : null) : p > 0.5 ? 1 : -1;
-  return `<span class="gr-ev">${k ? `<b class="mono ${k.dir > 0 ? 'up' : k.dir < 0 ? 'dn' : ''}" title="the book's bias for ${h(x.ccy)}">book ${k.bias > 0 ? '+' : k.bias < 0 ? '−' : ''}${Math.abs(k.bias)}</b> ` : ''}${R.evidenceRow('Global Read', dir, x.directionView ?? '', { call: k, up: 'stronger', down: 'weaker' })}</span>`; };
-const dirChip = (d, sym) => (!d || d.pUp == null ? '<span class="chip">no tested lean</span>' : grLean(sym, Math.abs(d.pUp - 0.5) < 0.02 ? 0 : d.pUp > 0.5 ? 1 : -1, Math.abs(d.pUp - 0.5) < 0.02 ? 'two-way' : `${d.pUp > 0.5 ? 'up' : 'down'} ${Math.round(Math.max(d.pUp, 1 - d.pUp) * 100)}%`, d.label ?? ''));
+// 2026-12-22 (owner: one bias on the site): the Global Read's direction reads (tested P(up), the story lean, the currency stronger/weaker lean) are not drawn;
+// the read is shown for range and structure only. /api/global-read still computes and scores them.
 function drawGR(g) {
   const box = el('tt-gr'); if (!box) return;
   if (!g?.cards) { box.innerHTML = `<div class="card muted">${h(g?.error ?? 'The Global Read is not available.')}</div>`; return; }
@@ -361,42 +355,35 @@ function drawGR(g) {
   const axes = Object.entries(g.axes ?? {}).map(([k, a]) => { const [name, pos, neg] = AXES[k] ?? [k, '+', '−']; const wd = Math.abs(a.score) < 0.15 ? 'neutral' : a.score > 0 ? pos : neg;
     return `<tr><td><b>${h(name)}</b></td><td class="n" style="color:${Math.abs(a.score) < 0.15 ? 'var(--tx2)' : 'var(--pur2)'}">${sg(a.score)} · ${h(wd)}</td><td class="n">${h(a.agree ?? '')}</td><td class="muted" style="font-size:12px">${h((a.inputs ?? []).map(i => i.text).join(' · '))}</td></tr>`; }).join('');
   const ccys = Object.values(g.currencies ?? {}).map(x => { const s = x.state ?? {};
-    return `<tr class="tt-click" data-ccy2="${h(x.ccy)}" tabindex="0"><td><b>${FLAG[x.ccy] ?? ''} ${h(x.ccy)}</b></td><td class="n">${pctTxt(x.rangePressure)}</td><td>${ccyLean(x)}</td><td class="n ${dirCls(s.move20Pct)}">${s.move20Pct != null ? `${sg(s.move20Pct)}%` : '–'}</td><td class="n">${s.cb ? `${h(s.cb.regime)} ${s.cb.score}` : '–'}</td><td class="n">${s.cot ? `${ordinal(s.cot.pct ?? s.cot.specPct)}` : '–'}</td><td class="n">${s.realYield != null ? `${s.realYield}%` : '–'}</td><td class="n">${sg(s.spreadZ)}</td><td class="muted" style="font-size:12px">${h((x.notes ?? []).join(' · '))}</td></tr>`; }).join('');
+    return `<tr class="tt-click" data-ccy2="${h(x.ccy)}" tabindex="0"><td><b>${FLAG[x.ccy] ?? ''} ${h(x.ccy)}</b></td><td class="n">${pctTxt(x.rangePressure)}</td><td class="n ${dirCls(s.move20Pct)}">${s.move20Pct != null ? `${sg(s.move20Pct)}%` : '–'}</td><td class="n">${s.cb ? `${h(s.cb.regime)} ${s.cb.score}` : '–'}</td><td class="n">${s.cot ? `${ordinal(s.cot.pct ?? s.cot.specPct)}` : '–'}</td><td class="n">${s.realYield != null ? `${s.realYield}%` : '–'}</td><td class="n">${sg(s.spreadZ)}</td><td class="muted" style="font-size:12px">${h((x.notes ?? []).join(' · '))}</td></tr>`; }).join('');
   const pairs = (g.ranked ?? []).map(rk => { const k = g.cards[rk.sym]; if (!k) return '';
-    return `<tr class="tt-click" data-pair="${h(rk.sym)}" tabindex="0"><td><b>${h(nice(rk.sym))}</b></td><td>${stanceChip(k.plan?.stance)}</td><td class="n"${isLinesDefault(k.range) ? ' title="The chosen lines already carry implied vol and nothing is added on top: 25% is how the p75 line is drawn, not a reading"' : ''}>${pctTxt(k.range?.pAbove75)}${isLinesDefault(k.range) ? ' <span class="muted">by def.</span>' : ''}</td><td class="n">${k.range?.mult != null ? `×${k.range.mult}` : '—'}</td><td>${dirChip(k.direction, rk.sym)}</td><td class="muted" style="font-size:12px;min-width:220px">${h(isLinesDefault(k.range) ? String(k.plan?.lines ?? '').replace(/^Normal day \(beyond p75 25%\)\./, 'The size is in the lines (they already carry implied vol); beyond p75 is 25% by construction, not a call.') : (k.plan?.lines ?? ''))}</td></tr>`; }).join('');
+    return `<tr class="tt-click" data-pair="${h(rk.sym)}" tabindex="0"><td><b>${h(nice(rk.sym))}</b></td><td>${stanceChip(k.plan?.stance)}</td><td class="n"${isLinesDefault(k.range) ? ' title="The chosen lines already carry implied vol and nothing is added on top: 25% is how the p75 line is drawn, not a reading"' : ''}>${pctTxt(k.range?.pAbove75)}${isLinesDefault(k.range) ? ' <span class="muted">by def.</span>' : ''}</td><td class="n">${k.range?.mult != null ? `×${k.range.mult}` : '—'}</td><td class="muted" style="font-size:12px;min-width:220px">${h(isLinesDefault(k.range) ? String(k.plan?.lines ?? '').replace(/^Normal day \(beyond p75 25%\)\./, 'The size is in the lines (they already carry implied vol); beyond p75 is 25% by construction, not a call.') : (k.plan?.lines ?? ''))}</td></tr>`; }).join('');
   box.innerHTML = `<div class="card glow"><div class="synth" style="font-style:normal;margin-top:0"><b>${h(g.headline)}</b>${g.meta?.asOf ? ` <span class="muted">· ${h(hm(Date.parse(g.meta.asOf)))} London · <a href="/api/global-read/record" target="_blank" rel="noopener">forward record →</a></span>` : ''}</div>
-<div class="tt-tiles">${rangeTile}${tile('Direction conviction', c.direction, 'only tested inputs count')}${tile('Data quality', c.dataQuality, `${probs.length} problem${probs.length === 1 ? '' : 's'} flagged`)}</div>
+<div class="tt-tiles">${rangeTile}${tile('Data quality', c.dataQuality, `${probs.length} problem${probs.length === 1 ? '' : 's'} flagged`)}</div>
 <div class="lbl" style="margin-top:12px">Global — the state</div><div class="scroll"><table><thead><tr><th>Axis</th><th>Reading</th><th>Agree</th><th>Made of</th></tr></thead><tbody>${axes}</tbody></table></div>
 ${(g.scenarios ?? []).length ? `<div class="lbl" style="margin-top:14px">Scenarios</div>${g.scenarios.map(scen).join('')}` : ''}
-<div class="lbl" style="margin-top:14px">Currencies — pairs rolled up · tap for the currency card</div><div class="scroll"><table style="min-width:760px"><thead><tr><th>Ccy</th><th class="n">Range pressure</th><th>Direction</th><th class="n">20d</th><th class="n">CB</th><th class="n">COT</th><th class="n">Real 10Y</th><th class="n">2Y spread z</th><th>State</th></tr></thead><tbody>${ccys}</tbody></table></div>
-<div class="lbl" style="margin-top:14px">Pairs — ranked by clarity · tap for the pair page</div><div class="scroll"><table style="min-width:680px"><thead><tr><th>Market</th><th>Stance</th><th class="n" title="P(today's high-low beyond the ladder's p75); 25% is a normal day">Beyond p75</th><th class="n">Range ×</th><th title="the book's call, then the Global Read's tested lean as evidence against it">Book · Global Read lean</th><th>Plan</th></tr></thead><tbody>${pairs}</tbody></table></div>
+<div class="lbl" style="margin-top:14px">Currencies — pairs rolled up · tap for the currency card</div><div class="scroll"><table style="min-width:760px"><thead><tr><th>Ccy</th><th class="n">Range pressure</th><th class="n">20d</th><th class="n">CB</th><th class="n">COT</th><th class="n">Real 10Y</th><th class="n">2Y spread z</th><th>State</th></tr></thead><tbody>${ccys}</tbody></table></div>
+<div class="lbl" style="margin-top:14px">Pairs — ranked by clarity · tap for the pair page</div><div class="scroll"><table style="min-width:680px"><thead><tr><th>Market</th><th>Stance</th><th class="n" title="P(today's high-low beyond the ladder's p75); 25% is a normal day">Beyond p75</th><th class="n">Range ×</th><th>Plan</th></tr></thead><tbody>${pairs}</tbody></table></div>
 ${(g.invalidation ?? []).length ? `<div class="lbl" style="margin-top:14px">What would change this read</div>${g.invalidation.map(x => `<div class="tt-row">${h(x)}</div>`).join('')}` : ''}
 <details><summary>Data problems (${probs.length})</summary>${probs.map(p => `<div class="tt-row muted">${h(p)}</div>`).join('')}</details>
 <details><summary>Context — read, not weighted (${(g.context ?? []).length})</summary>${(g.context ?? []).map(x => `<div class="tt-row muted">${h(x)}</div>`).join('')}</details>
 <p class="tt-note">Weight = P(real | evidence tier) × predictive value × sample-size shrink × freshness. A null is read and shown, never dropped; it carries no weight. Day-level continuation against reversal is a banked coin flip, so the read names the range regime and leaves continuation to the intraday rules.</p></div>`;
 }
-const FAM = { 'macro-state': 'Macro', 'price-state': 'Trend', events: 'Events', positioning: 'Positioning', rates: 'Yields', 'rates-rv': 'Spreads', risk: 'Credit/risk', intraday: 'Today so far', 'vol-surface': 'Vol curve' };
 function drawDay(g) {
   const box = el('tt-day'); if (!box) return;
   if (!g?.cards) { box.innerHTML = '<div class="muted">No Global Read, so no Day Read.</div>'; return; }
   // the chain read's hook and stories lead the Day Read only while the read is fresh: an 18-day-old "growth scare" is not today's thesis
   const ch0 = g.meta?.chain, chStale = ch0?.ageMin != null && ch0.ageMin > CHAIN_READ_STALE_MIN(20), ch = chStale ? null : ch0, doms = (ch?.stories ?? []).filter(x => x.status === 'dominant').map(x => x.name);
   const rows = (g.ranked ?? []).map(rk => { const k = g.cards[rk.sym]; if (!k) return '';
-    const st = k.direction?.story, pUp = st?.nLive ? st.pUp : 0.5, edge = Math.abs(pUp - 0.5);
-    // the book's call leads; the story lean is evidence against it, never an up/down call of its own (owner 2026-11-29, one voice)
-    const lean = grLean(rk.sym, edge < 0.02 ? 0 : pUp > 0.5 ? 1 : -1, edge < 0.02 ? 'two-way' : `${pUp > 0.5 ? 'up' : 'down'} ${Math.round(Math.max(pUp, 1 - pUp) * 100)}%`, st?.label ?? '');
-    // no range row: say so (a story lean can still show, which is why NZD read "Down" while the pairs table said no read);
+    // no range row: say so;
     // the chosen lines with nothing on top: the size is in the lines, the 25% is by construction
-    const p75 = k.range?.pAbove75, day = p75 == null ? '<span class="chip" title="No IV÷σ row for this market today, so no day-size read. The lean beside it is the story lean only.">no range read</span>'
+    const p75 = k.range?.pAbove75, day = p75 == null ? '<span class="chip" title="No IV÷σ row for this market today, so no day-size read.">no range read</span>'
       : isLinesDefault(k.range) ? '<span class="chip" title="The chosen lines already carry implied vol and nothing is added on top, so P(beyond p75) is 25% by construction: the day\'s size is in the lines themselves (Pair tab).">In the lines</span>'
         : p75 >= 0.32 ? '<span class="chip gold">Wide</span>' : p75 <= 0.18 ? '<span class="chip pur">Capped</span>' : '<span class="chip">Normal</span>';
-    const fam = {}; for (const x of st?.reads ?? []) { const f = (fam[x.family] ??= { s: 0, notes: [] }); f.s += x.contrib ?? x.s * 0.05; f.notes.push(`${x.label}: ${x.note ?? ''}`); }
-    const tot = Object.values(fam).reduce((a, f) => a + Math.abs(f.s), 0) || 1;
-    const why = Object.entries(fam).filter(([, f]) => Math.abs(f.s) / tot >= 0.12).sort((a, b) => Math.abs(b[1].s) - Math.abs(a[1].s)).slice(0, 3).map(([k2, f]) => `<span class="${f.s > 0 ? 'up' : 'dn'}" title="${h(f.notes.join(' · '))}">${f.s > 0 ? '▲' : '▼'} ${h(FAM[k2] ?? k2)}</span>`).join('');
-    return `<div class="tt-day tt-click" data-pair="${h(rk.sym)}" tabindex="0"><b>${h(nice(rk.sym))}</b>${lean}${day || '<span></span>'}<span class="why">${why}</span></div>`; }).join('');
+    return `<div class="tt-day tt-click" data-pair="${h(rk.sym)}" tabindex="0"><b>${h(nice(rk.sym))}</b>${day || '<span></span>'}</div>`; }).join('');
   box.innerHTML = `${ch?.hook ? `<div class="thesis" style="margin-top:0">“${h(ch.hook)}”</div>` : `<div class="thesis" style="margin-top:0">${h(g.headline ?? '')}</div>`}${doms.length ? `<div class="muted">The live stories: ${doms.map(h).join(' · ')}</div>` : chStale ? `<div class="muted">The last chain read was written ${Math.round(ch0.ageMin / 1440)} days ago, so its stories are not shown as today's.</div>` : ''}
-<div class="tt-day" style="font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)"><span>Market</span><span title="the book's call, then the Global Read's story lean as evidence against it">Book · story lean</span><span>Day size</span><span>Because</span></div>${rows}
-<p class="tt-note"><b>Day size</b> (wide / normal / capped, from P(range beyond p75)) is tested. <b>Up / down</b> is the story lean: every read that points a way, family-weighted, scored forward as a shadow; it is not validated.</p>`;
+<div class="tt-day" style="font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)"><span>Market</span><span>Day size</span></div>${rows}
+<p class="tt-note"><b>Day size</b> (wide / normal / capped, from P(range beyond p75)) is tested.</p>`;
 }
 function drawWatch(w) {
   const box = el('tt-watch'); if (!box) return;
@@ -689,11 +676,10 @@ function pairGR(n, g) {
   const k = g?.cards?.[n];
   if (!k) { box.innerHTML = `<div class="lbl">Global Read · the pair drill</div><p class="muted">The Global Read covers ${h(Object.keys(g?.cards ?? {}).join(', ') || 'no markets')} today, not ${h(n)}.</p>`; return; }
   const drv = (k.range?.drivers ?? []).map(d => `${h(d.why)} ×${d.mult}`).join(' · ') || 'no conditioner active';
-  const ins = (k.direction?.shown ?? []).map(x => `<tr><td>${h(x.label)}</td><td class="${x.s > 0 ? 'up' : x.s < 0 ? 'dn' : 'fl'}" style="opacity:${x.e > 0 ? 1 : 0.45}">${x.s > 0 ? '▲' : x.s < 0 ? '▼' : '0'}</td><td class="n">${x.e}</td><td class="muted" style="font-size:11.5px">${h(x.tierLabel ?? x.tier ?? '')}</td><td class="muted" style="font-size:11.5px">${h(x.note ?? '')}</td></tr>`).join('');
-  box.innerHTML = `<div class="ch"><span class="lbl">Global Read · the pair drill</span><span class="r">${stanceChip(k.plan?.stance)}</span></div><div style="margin:4px 0">${dirChip(k.direction, n)}</div>
-<div style="font-size:13px"><b>${h(k.plan?.lines ?? '')}</b><br>${h(k.plan?.direction ?? '')}</div>
-<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Beyond p75</div><div class="v">${pctTxt(k.range?.pAbove75)}</div><div class="s">25% is a normal day</div></div><div class="tt-tile"><div class="lbl">Range ×</div><div class="v">${k.range?.mult ?? '—'}</div><div class="s">${k.range?.expectedHl ?? '—'}% vs ${k.range?.hlP50 ?? '—'}%</div></div><div class="tt-tile"><div class="lbl">Tested P(up)</div><div class="v">${pctTxt(k.direction?.pUp)}</div><div class="s">${k.direction?.story?.nLive ? `story ${pctTxt(k.direction.story.pUp)} (shadow)` : 'no story lean'}</div></div></div>
-<div class="muted">${drv}</div>${ins ? `<div class="scroll" style="margin-top:8px"><table style="min-width:520px"><thead><tr><th>Input</th><th>Says</th><th class="n">Weight</th><th>Evidence</th><th>Reading</th></tr></thead><tbody>${ins}</tbody></table></div>` : ''}
+  box.innerHTML = `<div class="ch"><span class="lbl">Global Read · the pair drill</span><span class="r">${stanceChip(k.plan?.stance)}</span></div>
+<div style="font-size:13px"><b>${h(k.plan?.lines ?? '')}</b></div>
+<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Beyond p75</div><div class="v">${pctTxt(k.range?.pAbove75)}</div><div class="s">25% is a normal day</div></div><div class="tt-tile"><div class="lbl">Range ×</div><div class="v">${k.range?.mult ?? '—'}</div><div class="s">${k.range?.expectedHl ?? '—'}% vs ${k.range?.hlP50 ?? '—'}%</div></div></div>
+<div class="muted">${drv}</div>
 <p class="tt-note">${h(k.behaviour?.label ?? '')}${k.behaviour?.why ? ` — ${h(k.behaviour.why)}` : ''}</p>`;
 }
 function pairRates(n, g) {
