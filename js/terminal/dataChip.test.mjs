@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+globalThis.__DATA_CHIP_TEST__ = true;
+const { dataChipState } = await import('./dataChip.js');
+
+const pack = { ok: true, decision: 'run', health: { usable: 132, total: 139 } };
+test('green only when the pack, the core and the laptop are all clean', () => {
+  const s = dataChipState({ dq: pack, quality: { ok: true, datasets: { a: { status: 'pass' } }, engines: {} }, jobs: { ok: true, data: { counts: { fail: 0, warn: 0 }, ibGateway: { process: true, port4002: true }, jobs: [] } } });
+  assert.equal(s.cls, 'up'); assert.equal(s.text, 'data 132/139');
+});
+test('a failing core dataset turns a green pack red and is named', () => {
+  const s = dataChipState({ dq: pack, quality: { ok: true, datasets: { oi: { status: 'fail', issues: [{ why: 'units fault' }] }, cot: { status: 'warn', issues: [] } }, engines: {} } });
+  assert.equal(s.cls, 'dn'); assert.match(s.text, /core 1 failing/); assert.match(s.title, /FAIL oi: units fault/); assert.match(s.title, /warn cot/);
+});
+test('laptop: a failing job or a dead gateway is red, silence is amber', () => {
+  assert.equal(dataChipState({ dq: pack, jobs: { ok: true, data: { counts: { fail: 5 }, jobs: [{ name: 'download ZQ data', status: 'fail' }] } } }).cls, 'dn');
+  const gw = dataChipState({ dq: pack, jobs: { ok: true, data: { counts: { fail: 0 }, ibGateway: { process: false, port4002: false } } } });
+  assert.equal(gw.cls, 'dn'); assert.match(gw.text, /gateway down/);
+  const quiet = dataChipState({ dq: pack, jobs: { ok: true, stale: true, staleWhy: 'no report from the laptop', data: { counts: {} } } });
+  assert.equal(quiet.cls, 'gold'); assert.match(quiet.text, /laptop silent/);
+});
+test('stale feeds inside the pack count are amber, a hold is red, an unanswered core check is amber', () => {
+  assert.equal(dataChipState({ dq: { ...pack, health: { usable: 132, total: 139, stale: 11 } } }).cls, 'gold');
+  assert.equal(dataChipState({ dq: { ...pack, decision: 'hold' } }).cls, 'dn');
+  assert.equal(dataChipState({ dq: pack, quality: { ok: false } }).cls, 'gold');
+  assert.equal(dataChipState({}).text, 'data \u2013');
+});

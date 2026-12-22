@@ -1223,7 +1223,9 @@ function header() {
       sc.title = `High-impact releases since the book was written at ${t}. The views, analysts and Releases ahead are the morning's; the session and release updates re-read what printed.\n` + since.map(e => `${lt(+e.ms)} ${e.country ?? ''} ${e.event}${e.actual != null && e.actual !== '' ? `: ${e.actual}` : ''}${+e.ms > reread ? ' (not yet re-read)' : ''}`).join('\n');
     } else if (sc) sc.hidden = true;
   }
-  const q = D.dq; if (q?.ok) { $('dqchip').className = `chip ${q.decision === 'hold' ? 'dn' : q.decision === 'run-with-gaps' ? 'gold' : 'up'}`; $('dqchip').textContent = `data ${q.health?.usable ?? q.health?.ok ?? '?'}/${q.health?.total ?? '?'}`; }
+  const q = D.dq; globalThis.__dq = q;   // the chip's colour is the worst of the pack, the core's live health and the laptop jobs (js/terminal/dataChip.js)
+  if (globalThis.paintDataChip) globalThis.paintDataChip();
+  else if (q?.ok) { $('dqchip').className = `chip ${q.decision === 'hold' ? 'dn' : q.decision === 'run-with-gaps' ? 'gold' : 'up'}`; $('dqchip').textContent = `data ${q.health?.usable ?? q.health?.ok ?? '?'}/${q.health?.total ?? '?'}`; }
   else { $('dqchip').textContent = 'data –'; }
 }
 
@@ -2163,5 +2165,6 @@ setInterval(() => { if (!document.hidden) { ANA = null; ASC = null; load(); if (
 <script type="module" src="js/terminal/terminalFeel.js"></script>
 <script type="module" src="js/terminal/phoneHeader.js"></script>
 <script type="module" src="js/terminal/askChat.js"></script>
+<script type="module" src="js/terminal/dataChip.js"></script>
 </body>
 </html>
