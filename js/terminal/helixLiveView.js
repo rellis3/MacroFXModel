@@ -90,7 +90,9 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
   function lowerThird(it) {
     const el = $('hl-l3'), brk = (it?.pri ?? 0) >= H.PRI.tape;
     $('hl-k').textContent = it?.kicker ?? ''; const href = safeHref(it?.link);
-    $('hl-h').innerHTML = href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(it?.headline)}</a>` : esc(it?.headline ?? '');
+    const hEl = $('hl-h'); hEl.textContent = '';
+    if (href) { const a = doc.createElement('a'); a.href = safeHref(it.link); a.target = '_blank'; a.rel = 'noopener'; a.textContent = it?.headline ?? ''; hEl.appendChild(a); }   // an http(s) news source only (safeHref), built as a node
+    else hEl.textContent = it?.headline ?? '';
     $('hl-s').textContent = it?.sub ?? '';
     el.classList.toggle('brk', brk); el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
   }

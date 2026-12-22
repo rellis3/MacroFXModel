@@ -345,7 +345,7 @@ function chime(e, when) {
   } else if (e.kind === 'line') {
     for (let i = 0; i < 2; i++) note(R.scaleNote(60, 12), 0.34 - i * 0.12, pan, when + i * 0.26, { dur: 1.3, bell: true, attack: 0.02 });
   } else if (e.kind === 'tape') {
-    const d = R.DRONES[e.dir > 0 ? 'risk-on' : e.dir < 0 ? 'risk-off' : 'mixed'], ch = d.chord.length < 3 ? [...d.chord, d.chord[0] + 12] : d.chord;
+    const d = R.DRONES[e.dir > 0 ? 'on' : e.dir < 0 ? 'off' : 'mixed'], ch = d.chord.length < 3 ? [...d.chord, d.chord[0] + 12] : d.chord;
     ch.forEach((m, i) => note(m + 12, 0.45, 0, when + i * 0.42, { dur: 2.4, attack: 0.12 }));
   } else if (e.kind === 'reaction') {
     for (let i = 0; i < 2; i++) note(55, 0.42, 0, when + i * 0.2, { dur: 0.5, wave: 'triangle', attack: 0.015 });
@@ -439,7 +439,7 @@ function render() {
   $('sTempo').textContent = sc.voices.length ? `${sc.tempoBpm} bpm` : '–';
   $('sUsed').textContent = fin(sc.used) ? `${Math.round(sc.used * 100)}%` : '–';
   $('sTape').textContent = sc.drone.label ?? '–';
-  $('sTapeS').textContent = sc.drone.label ? `the hum: ${R.DRONES[sc.drone.label].text}` : 'no tape reading: a single low note';
+  $('sTapeS').textContent = sc.drone.label ? `the hum: ${R.DRONES[R.tapeKey(sc.drone.label)].text}` : 'no tape reading: a single low note';
   $('sAsOf').textContent = demo ? 'DEMO' : hhmm(sc.asOf);
   $('sAsOfS').textContent = demo ? 'made-up day' : p?.stored ? `stored day ${p.date ?? ''}` : p?.date ?? '–';
   $('state').textContent = S.song ? `Playing the song of ${S.song.demo ? 'a made-up demo day' : S.song.payload.date ?? 'the day'}.` : S.playing ? (demo ? 'Playing the DEMO day.' : 'On air: the live session.') : 'Press Play to start the radio.';
@@ -566,7 +566,7 @@ function songFrame() {
     // the hum follows the day's own tape history when the stored day has one
     const hist = Array.isArray(s.payload.tape?.history) ? s.payload.tape.history : [];
     let label = null; if (st.clock != null) for (const h of hist) if (Date.parse(h.at) <= st.clock) label = h.label;
-    if (label !== s.label) { s.label = label; const d = R.DRONES[label]; setDrone(d ? { chord: d.chord, gain: 0.7 } : null, 1.2); }
+    if (label !== s.label) { s.label = label; const d = R.DRONES[R.tapeKey(label)]; setDrone(d ? { chord: d.chord, gain: 0.7 } : null, 1.2); }
   }
   $('songBar').style.width = `${Math.max(0, Math.min(100, (pos / song.durationMs) * 100))}%`;
   return song.steps[i].moves;
@@ -582,7 +582,7 @@ document.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click',
   else if (k === 'fx') ['USDJPY', 'EURUSD', 'GBPUSD', 'AUDUSD'].forEach((m, i) => note(R.pitchOf(m, 0.5).midi, 0.5, R.panOf(m), t + i * 0.5, {}));
   else if (k === 'index') note(R.pitchOf('NQ', 0.5).midi, 0.6, R.panOf('NQ'), t, { wave: 'triangle' });
   else if (k === 'metal') note(R.pitchOf('GOLD', 0.5).midi, 0.5, R.panOf('GOLD'), t, {});
-  else if (k === 'drone') { if (!S.playing) { setDrone({ chord: R.DRONES['risk-on'].chord, gain: 0.9 }, 0.6); setTimeout(() => { if (!S.playing && !S.song) setDrone(null, 1); }, 2600); } }
+  else if (k === 'drone') { if (!S.playing) { setDrone({ chord: R.DRONES.on.chord, gain: 0.9 }, 0.6); setTimeout(() => { if (!S.playing && !S.song) setDrone(null, 1); }, 2600); } }
   else if (k === 'up') chime({ kind: 'cross', key: 'cross:EURUSD:above:1.5', dir: 1 }, t);
   else if (k === 'down') chime({ kind: 'cross', key: 'cross:EURUSD:below:1.5', dir: -1 }, t);
   else if (k === 'line') chime({ kind: 'line', key: 'line:EURUSD:up p75', dir: 1 }, t);

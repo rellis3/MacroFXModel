@@ -31,9 +31,12 @@ export const GROUPS = {
   metal: { label: 'Gold and silver', base: 72, wave: 'sine' },
   other: { label: 'Other markets',   base: 60, wave: 'sine' },
 };
+import { riskTape } from './marketLive.js';   // the demo payload's tape label comes from the same rule as the live one
+/** The tape's own label (written by js/marketLive.js riskTape, never here) as a key of DRONES: its last word, or 'mixed'. */
+export const tapeKey = label => { const k = String(label ?? '').replace(/^risk-/, ''); return k === 'on' || k === 'off' || k === 'mixed' ? k : null; };
 export const DRONES = {
-  'risk-on':  { mood: 'bright',  midi: 48, chord: [48, 55, 64], text: 'a C major chord' },
-  'risk-off': { mood: 'dark',    midi: 45, chord: [45, 52, 60], text: 'an A minor chord' },
+  on:  { mood: 'bright',  midi: 48, chord: [48, 55, 64], text: 'a C major chord' },
+  off: { mood: 'dark',    midi: 45, chord: [45, 52, 60], text: 'an A minor chord' },
   mixed:      { mood: 'neutral', midi: 43, chord: [43, 50],     text: 'an open fifth on G' },
   none:       { mood: 'none',    midi: 48, chord: [48],         text: 'a single low C' },
 };
@@ -97,12 +100,12 @@ export function score(payload, opts = {}) {
   }
   voices.sort(byPan);
   const avg = used.length ? used.reduce((a, b) => a + b, 0) / used.length : null;
-  const tape = obj(p.tape), d = DRONES[tape.label] ?? DRONES.none;
+  const tape = obj(p.tape), d = DRONES[tapeKey(tape.label)] ?? DRONES.none;
   return {
     tempoBpm: Math.round(50 + 40 * (fin(avg) ? clamp(avg, 0, 1.5) / 1.5 : 0)),
     used: fin(avg) ? r2(avg) : null,
     voices,
-    drone: { midi: d.midi, chord: d.chord.slice(), mood: d.mood, label: DRONES[tape.label] ? tape.label : null,
+    drone: { midi: d.midi, chord: d.chord.slice(), mood: d.mood, label: tapeKey(tape.label) ? tape.label : null,
       gain: r3(d.mood === 'none' ? 0.25 : clamp(0.45 + 0.55 * Math.min(1, Math.abs(fin(tape.score) ? tape.score : 0)), 0, 1)) },
     asOf: typeof p.at === 'string' ? p.at : null,
   };
@@ -150,7 +153,7 @@ export function events(prev, next, fired = null) {
     }
   }
   const pl = obj(prev.tape).label, nl = obj(next.tape).label;
-  if (pl && nl && pl !== nl) add(`tape:${pl}>${nl}:${at ?? ''}`, 'tape', `The risk tape changed from ${pl} to ${nl}`, nl === 'risk-on' ? 1 : nl === 'risk-off' ? -1 : 0);
+  if (pl && nl && pl !== nl) add(`tape:${pl}>${nl}:${at ?? ''}`, 'tape', `The risk tape changed from ${pl} to ${nl}`, tapeKey(nl) === 'on' ? 1 : tapeKey(nl) === 'off' ? -1 : 0);
   if (Array.isArray(prev.reactions)) {
     const seen = new Set(prev.reactions.map(reactionKey));
     for (const r of Array.isArray(next.reactions) ? next.reactions : []) {
@@ -256,6 +259,6 @@ export function demoPayload(tick = DEMO_STEPS, opts = {}) {
     .map(([s, cc, event, actual, estimate, z]) => ({ ccy: cc, event, ms: startMs + s * STEP, actual, estimate, z, direction: z > 0 ? 'above' : 'below', m15: n >= s + 1 ? r2(z * 0.2) : null, m60: n >= s + 4 ? r2(z * 0.3) : null }))
     .sort((a, b) => b.ms - a.ms);
   return { ok: true, demo: true, date: opts.date ?? new Date(startMs).toISOString().slice(0, 10), at: new Date(startMs + n * STEP).toISOString(), open: true,
-    markets, ccy, tape: { score: ts, label: ts > 0.25 ? 'risk-on' : ts < -0.25 ? 'risk-off' : 'mixed', legs: tl }, reactions,
+    markets, ccy, tape: { score: ts, label: riskTape(markets, ccy)?.label ?? 'mixed', legs: tl }, reactions,
     note: 'DEMO: a made-up day from a seeded random walk. Not market data.' };
 }
