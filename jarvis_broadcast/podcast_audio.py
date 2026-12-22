@@ -23,7 +23,12 @@ from pathlib import Path
 
 import numpy as np
 
-BURST_X = 3.5           # a window this many times the take's median speech level is a burst (the 21 Dec scream was 5.3x)
+BURST_X = 4.6           # a window this many times the take's median speech level is a burst.
+                        # CALIBRATED 2026-12-22 on the published 21 Dec episode, 3,283 windows: the seven CLEAN parts peak at
+                        # 3.0-4.4x (normal emphasis) and the part with the scream peaks at 5.34x. 4.6 sits in that gap. The first
+                        # cut used 3.5x, which the episode survived only because a burst must also last BURST_MIN - but the same
+                        # 3.5x flagged three ordinary emphatic moments in an 80 s bake-off excerpt. A false positive spends a paid
+                        # re-voice, so the bar sits above the loudest clean moment seen rather than at the edge of it.
 BURST_WIN = 0.25        # seconds per window
 BURST_MIN = 0.5         # a burst must last at least this long to count (one window is a consonant, three is a scream)
 DRIFT_LOW = 0.970       # cosine similarity below this, against the same pitch band pooled over the episode, is RECORDED.
