@@ -14,7 +14,8 @@
 import { pull, hostOf } from './pull.js';
 
 export const HOSTS = ['www.federalreserve.gov', 'markets.newyorkfed.org', 'www.clevelandfed.org', 'www.treasurydirect.gov',
-  'api.fiscaldata.treasury.gov', 'ticdata.treasury.gov', 'data.financialresearch.gov', 'api.bls.gov', 'publicreporting.cftc.gov'];
+  'api.fiscaldata.treasury.gov', 'ticdata.treasury.gov', 'data.financialresearch.gov', 'api.bls.gov', 'publicreporting.cftc.gov',
+  'home.treasury.gov'];   // the daily par yield curve CSV only (js/yield2y.js); the fiscal-events page reader keeps its own fetcher
 
 const q = query => (query ? `?${query}` : '');
 const TD = 'https://www.treasurydirect.gov/TA_WS/securities';
@@ -34,6 +35,8 @@ export const URLS = {
   tdUpcoming: `${TD}/upcoming?format=json`,
   /** Fiscal Data, Daily Treasury Statement operating cash balance (the TGA); query as a string. */
   dtsCash: query => `https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance${q(query)}`,
+  /** Treasury daily par yield curve for one calendar year, CSV, newest row first (posted the same evening; FRED republishes it a day later as DGS1MO..DGS30). */
+  treasuryParCurve: year => `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${year}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${year}&page&_format=csv`,
   /** Treasury International Capital text files, file e.g. 'mfhhis01.txt'. */
   tic: file => `https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/${file}`,
   /** OFR financial stability monitor series by mnemonic. */
