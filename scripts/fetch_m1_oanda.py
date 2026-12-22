@@ -86,6 +86,8 @@ INSTRUMENTS = {
     # the filename the M1 store already uses.
     "dax":     {"oanda": "DE30_EUR",    "class": "index",     "desc": "DAX 40"},
     "uk100":   {"oanda": "UK100_GBP",   "class": "index",     "desc": "FTSE 100"},
+    # 2026-12-22: the Asset Bias board's Nikkei (Swing Book JP225), for the bid/ask cost history
+    "jp225":   {"oanda": "JP225_USD",   "class": "index",     "desc": "Nikkei 225"},
 
     # Additional commodities
     "silver":  {"oanda": "XAG_USD",     "class": "commodity", "desc": "Silver"},

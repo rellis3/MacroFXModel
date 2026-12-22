@@ -127,6 +127,8 @@ export const G10_YIELDS = {
   EA_2Y: 'Euro area AAA 2y', EA_5Y: 'Euro area AAA 5y', EA_10Y: 'Euro area AAA 10y', EA_30Y: 'Euro area AAA 30y',
   JP_2Y: 'Japan 2y', JP_5Y: 'Japan 5y', JP_10Y: 'Japan 10y', JP_30Y: 'Japan 30y',
   UK_5Y: 'UK gilt 5y (par)', UK_10Y: 'UK gilt 10y (par)', UK_20Y: 'UK gilt 20y (par)',
+  // 2026-12-22, for the bias backtests (plans/BIAS_BACKTEST_DATA.md): Germany on its own, not only the euro-area AAA curve
+  DE_2Y: 'Germany 2y (Bundesbank par)', DE_5Y: 'Germany 5y (Bundesbank par)', DE_10Y: 'Germany 10y (Bundesbank par)',
 };
 export const UK_GILT_CODES = { UK_5Y: 'IUDSNPY', UK_10Y: 'IUDMNPY', UK_20Y: 'IUDLNPY' };
 const BOC = { CA_2Y: 'BD.CDN.2YR.DQ.YLD', CA_5Y: 'BD.CDN.5YR.DQ.YLD', CA_10Y: 'BD.CDN.10YR.DQ.YLD', CA_LONG: 'BD.CDN.LONG.DQ.YLD' };
@@ -135,6 +137,11 @@ const RIKS = { SE_2Y: 'SEGVB2YC', SE_5Y: 'SEGVB5YC', SE_10Y: 'SEGVB10YC' };
 const NORGES = { NO_3Y: '3Y', NO_5Y: '5Y', NO_10Y: '10Y' };
 const ECB = { EA_2Y: 'SR_2Y', EA_5Y: 'SR_5Y', EA_10Y: 'SR_10Y', EA_30Y: 'SR_30Y' };
 const MOF = { JP_2Y: '2Y', JP_5Y: '5Y', JP_10Y: '10Y', JP_30Y: '30Y' };
+const BUBA = { DE_2Y: 'R02XX', DE_5Y: 'R05XX', DE_10Y: 'R10XX' };   // Bundesbank BBSIS daily par yields of Federal securities, from 1997
+/** The Bundesbank BBSIS CSV: header lines, then 'YYYY-MM-DD,value,flag'; '.' = no value that day. */
+export function parseBubaYields(text) {
+  return pts(String(text ?? '').split(/\r?\n/).map(l => { const c = l.split(','); return /^\d{4}-\d{2}-\d{2}$/.test(c[0]) ? { date: c[0], value: num(c[1]) } : null; }).filter(Boolean));
+}
 
 export const NYFED_RATES = { SOFR: 'secured/sofr', BGCR: 'secured/bgcr', TGCR: 'secured/tgcr', EFFR: 'unsecured/effr', OBFR: 'unsecured/obfr' };
 export const OFR_SERIES = {
@@ -190,6 +197,7 @@ export async function fetchG10Yields({ fetchImpl = fetch, from = '2000-01-01', f
     const hist = parseMofCsv(f.all), cur = parseMofCsv(f.cur);
     return Object.fromEntries(Object.entries(MOF).map(([id, k]) => [id, [...(hist[k] ?? []).filter(p => p.date >= from), ...(cur[k] ?? [])]]));
   });
+  for (const [id, code] of Object.entries(BUBA)) await step(`bundesbank ${code}`, async () => ({ [id]: parseBubaYields(await stat(fetchImpl, URLS.buba(code), 'text', 60_000)).filter(p => p.date >= from) }));
   if (fetchBoe) for (const [id, code] of Object.entries(UK_GILT_CODES)) await step(`boe ${code}`, async () => {
     const m = await fetchBoe(`BOE_${code}`, from);
     return { [id]: pts(Array.isArray(m) ? m : [...m].map(([date, value]) => ({ date, value }))) };
