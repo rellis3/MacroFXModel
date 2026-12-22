@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Evidence Galaxy: every banked test as a star</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;--card:#161b22;--card2:#1c2330;--card3:#222b38;--border:#30363d;--border2:#3d4654;
+    --text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --bull:#10b981;--amber:#d29922;--blue:#4f7df0;--red:#f85149;--purple:#a78bfa;--slate:#8b97a6;--reopen:#c4b5fd;
+    --bull-bg:rgba(16,185,129,.11);--amber-bg:rgba(210,153,34,.11);--blue-bg:rgba(79,125,240,.11);
+    --red-bg:rgba(248,81,73,.11);--purple-bg:rgba(167,139,250,.11);--slate-bg:rgba(139,151,166,.10);
+    --sans:'DM Sans',-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'DM Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+    --r:10px;--rl:14px;--hdr:49px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  html{-webkit-text-size-adjust:100%}
+  body{background:#070a10;color:var(--text);font:400 14px/1.6 var(--sans);overflow:hidden}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{font-family:var(--sans)}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* ── header ─────────────────────────────────────────── */
+  .hdr{position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(13,17,23,.88);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);padding:9px 18px;display:flex;align-items:center;gap:10px;min-height:var(--hdr)}
+  .hdr h1{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+  .hdr .sub{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hdr .spacer{flex:1}
+  .hbtn{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:7px;
+    padding:6px 13px;font:500 12px var(--sans);cursor:pointer;transition:.14s;white-space:nowrap}
+  .hbtn:hover{color:var(--text);border-color:var(--border2);text-decoration:none}
+  .hbtn.on{color:var(--text);background:var(--card3);border-color:var(--slate)}
+  .hbtn.go{color:#0d1117;background:var(--text);border-color:var(--text);font-weight:600}
+  .hbtn.go:hover{background:#fff;color:#0d1117}
+  #btn-panel{display:none}
+
+  /* ── the sky ────────────────────────────────────────── */
+  #sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;
+    background:radial-gradient(1200px 700px at 70% 20%,rgba(79,125,240,.10),transparent 65%),radial-gradient(900px 600px at 15% 85%,rgba(167,139,250,.08),transparent 60%),#070a10}
+  #sky.drag{cursor:grabbing}
+  #sky.over{cursor:pointer}
+  #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+  .dlab{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;text-align:center;
+    font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--text);
+    text-shadow:0 0 10px #070a10,0 0 4px #070a10;padding:3px 9px;border-radius:6px;background:none;border:1px solid transparent;white-space:nowrap}
+  .dlab small{display:block;font:400 10px var(--mono);letter-spacing:.06em;color:var(--text3);text-transform:none}
+  .dlab:hover{border-color:var(--border2);background:rgba(13,17,23,.7)}
+  .dlab.off{opacity:.3}
+  .tlab{position:absolute;transform:translate(-50%,-50%);font:400 10px var(--mono);letter-spacing:.08em;color:var(--text2);
+    text-shadow:0 0 8px #070a10,0 0 3px #070a10;white-space:nowrap;opacity:.8}
+  #ring{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1.5px solid var(--text);
+    box-shadow:0 0 14px rgba(230,237,243,.45);display:none;animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.22);opacity:.55}}
+  @media(prefers-reduced-motion:reduce){#ring{animation:none}}
+  #tip{position:fixed;z-index:40;pointer-events:none;max-width:340px;background:rgba(22,27,34,.96);border:1px solid var(--border2);
+    border-radius:8px;padding:8px 11px;display:none;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+  #tip .i{font:500 11.5px var(--mono);color:var(--text);word-break:break-word;display:flex;gap:7px;align-items:baseline}
+  #tip .c{font-size:12px;color:var(--text2);line-height:1.45;margin-top:3px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 7px var(--c)}
+  .dot.hollow{background:none;border:2px solid var(--c)}
+
+  /* ── left panel ─────────────────────────────────────── */
+  .side{position:fixed;z-index:30;top:calc(var(--hdr) + 12px);left:12px;width:292px;max-height:calc(100% - var(--hdr) - 24px);
+    overflow:auto;background:rgba(22,27,34,.9);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:var(--rl);padding:14px}
+  .kicker{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--purple);margin-bottom:6px}
+  .what{font-size:12px;color:var(--text2);line-height:1.55}
+  .what b{color:var(--text);font-weight:500}
+  .lab{font:700 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin:14px 0 6px;display:flex;align-items:center;gap:8px}
+  .lab button{margin-left:auto;background:none;border:none;color:var(--blue);font:400 10.5px var(--mono);cursor:pointer;letter-spacing:.04em;text-transform:none}
+  .lab button:hover{text-decoration:underline}
+  #q{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 11px;font:400 13px var(--sans);outline:none}
+  #q:focus{border-color:var(--blue)}
+  #q::placeholder{color:var(--text3)}
+  #hits{margin-top:6px;max-height:232px;overflow:auto;display:none;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+  .hit{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);
+    padding:7px 10px;color:var(--text2);cursor:pointer;font:400 11.5px var(--mono)}
+  .hit:last-child{border-bottom:none}
+  .hit:hover,.hit:focus{background:var(--card2);color:var(--text);outline:none}
+  .hit .hi{flex:1;min-width:0;word-break:break-word}
+  .hit .hd{color:var(--text3);font-size:10px;flex:none}
+  .hitnote{padding:7px 10px;font-size:11.5px;color:var(--text3)}
+  .row{display:flex;align-items:center;gap:9px;width:100%;background:none;border:1px solid transparent;border-radius:7px;padding:5px 8px;
+    color:var(--text);cursor:pointer;text-align:left;font:400 12.5px var(--sans)}
+  .row:hover{background:var(--card2);border-color:var(--border)}
+  .row .n{margin-left:auto;font:400 12px var(--mono);font-variant-numeric:tabular-nums;color:var(--text2)}
+  .row[aria-pressed="false"]{color:var(--text3)}
+  .row[aria-pressed="false"] .dot{opacity:.25;box-shadow:none}
+  .row[aria-pressed="false"] .n{color:var(--text3)}
+  .row .g{display:block;font-size:10.5px;color:var(--text3);line-height:1.35}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chipb{font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:6px;cursor:pointer;
+    background:var(--blue-bg);color:var(--blue);border:1px solid rgba(79,125,240,.35)}
+  .chipb .n{color:var(--text2);margin-left:5px;font-variant-numeric:tabular-nums}
+  .chipb[aria-pressed="false"]{background:none;color:var(--text3);border-color:var(--border)}
+  .chipb[aria-pressed="false"] .n{color:var(--text3)}
+  .tot{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text2);line-height:1.5}
+  .tot b{color:var(--text);font-weight:500}
+  .help{margin-top:8px;font:400 10.5px var(--mono);color:var(--text3);line-height:1.6}
+
+  /* ── star panel ─────────────────────────────────────── */
+  #star{position:fixed;z-index:35;top:calc(var(--hdr) + 12px);right:12px;width:400px;max-width:calc(100% - 24px);max-height:calc(100% - var(--hdr) - 24px);
+    overflow:auto;background:rgba(22,27,34,.95);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:var(--rl);
+    transform:translateX(calc(100% + 24px));transition:transform .28s ease;visibility:hidden}
+  #star.open{transform:none;visibility:visible}
+  @media(prefers-reduced-motion:reduce){#star{transition:none}}
+  .s-top{padding:15px 18px 4px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .s-x{margin-left:auto;background:none;border:1px solid var(--border);color:var(--text2);border-radius:6px;width:27px;height:27px;cursor:pointer;font-size:14px;line-height:1}
+  .s-x:hover{color:var(--text);border-color:var(--border2)}
+  .chip{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:5px;
+    background:var(--slate-bg);color:var(--text2);border:1px solid var(--border)}
+  .chip.dom{background:var(--blue-bg);color:var(--blue);border-color:transparent}
+  .chip.v{color:var(--c);border-color:var(--c);background:none;display:inline-flex;align-items:center;gap:6px}
+  .s-id{padding:6px 18px 0;font:500 12.5px var(--mono);color:var(--text2);word-break:break-word}
+  .s-claim{padding:6px 18px 14px;font-size:16.5px;font-weight:500;line-height:1.45;letter-spacing:-.008em}
+  .s-note{margin:0 18px 14px;padding:9px 12px;border:1px solid var(--border);border-left:3px solid var(--reopen);border-radius:8px;background:var(--card2);
+    font-size:12px;color:var(--text2);line-height:1.55}
+  .s-sec{padding:12px 18px;border-top:1px solid var(--border)}
+  .s-lab{font:700 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+  .s-body{font-size:12.5px;line-height:1.65;color:var(--text2);word-break:break-word}
+  .s-body.use{color:var(--text)}
+  .s-mono{font:400 11.5px var(--mono);color:var(--text2);line-height:1.6;word-break:break-all}
+  .s-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+  .sib{display:block;width:100%;text-align:left;background:none;border:none;color:var(--blue);font:400 11.5px var(--mono);cursor:pointer;padding:2px 0;word-break:break-word}
+  .sib:hover{text-decoration:underline}
+
+  /* ── coverage drawer ────────────────────────────────── */
+  #cov{position:fixed;z-index:50;left:0;right:0;bottom:0;height:min(66%,620px);background:rgba(13,17,23,.97);backdrop-filter:blur(12px);
+    border-top:1px solid var(--border2);transform:translateY(102%);transition:transform .3s ease;display:flex;flex-direction:column;visibility:hidden}
+  #cov.open{transform:none;visibility:visible}
+  @media(prefers-reduced-motion:reduce){#cov{transition:none}}
+  .cov-h{padding:13px 20px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+  .cov-h h2{font-size:14.5px;font-weight:600}
+  .cov-n{padding:9px 20px;font-size:12px;color:var(--text2);line-height:1.55;border-bottom:1px solid var(--border);max-width:1000px}
+  .cov-n b{color:var(--text);font-weight:500}
+  .cov-b{overflow:auto;flex:1;padding:0 20px 20px}
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;font-size:12px}
+  th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+  thead th{position:sticky;top:0;background:#0d1117;font:700 9.5px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--text3);z-index:2}
+  th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#0d1117;font:500 11.5px var(--mono);color:var(--text);z-index:1}
+  thead th:first-child{z-index:3}
+  td.c{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--text)}
+  td.e{color:var(--text3);font-size:10px;font-style:italic;opacity:.75}
+  td.t,tfoot td{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--text2)}
+  tfoot td{border-top:1px solid var(--border2);border-bottom:none}
+
+  /* ── boot / no webgl ────────────────────────────────── */
+  #msg{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
+  #msg > div{max-width:520px;background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:24px 26px}
+  #msg h2{font-size:17px;font-weight:600;margin-bottom:8px}
+  #msg p{color:var(--text2);font-size:13.5px;line-height:1.65}
+
+  @media(max-width:860px){
+    :root{--hdr:90px}
+    .hdr{flex-wrap:wrap;padding:8px 12px;gap:8px}
+    .hdr h1{width:100%}
+    .hdr .spacer{display:none}
+    .hdr .sub{display:none}
+    #btn-panel{display:inline-block}
+    .side{display:none;width:auto;right:12px}
+    .side.open{display:block}
+    #star{top:auto;bottom:0;right:0;width:100%;max-width:100%;max-height:62%;border-radius:var(--rl) var(--rl) 0 0;transform:translateY(105%)}
+    .hbtn.wide{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>The Evidence Galaxy</h1>
+  <span class="sub" id="h-sub">every banked test, as a star</span>
+  <span class="spacer"></span>
+  <button class="hbtn" id="btn-panel" aria-pressed="false">Filters</button>
+  <button class="hbtn go" id="btn-rand" title="Fly to a star picked at random from the ones showing">Take me somewhere</button>
+  <button class="hbtn" id="btn-cov" aria-pressed="false" title="How many tests are banked in each corner of the book">Coverage</button>
+  <button class="hbtn wide" id="btn-home" title="Back to the whole sky">Whole sky</button>
+  <a class="hbtn wide" href="evidence.html">Evidence Book</a>
+</div>
+
+<canvas id="sky" aria-label="A 3D map of the Evidence Book. Use the search box and the lists to reach any entry without the map."></canvas>
+<div id="labels"><div id="ring"></div></div>
+<div id="tip"></div>
+
+<aside class="side" id="side">
+  <div class="kicker">What this is</div>
+  <p class="what">A map of the <b>Evidence Book</b>: one star for each test the desk has banked, coloured by how it came out. It is a record of past tests. It is <b>not a forecast, a signal or a list of ideas to trade</b>. Where a star sits shows only its domain, its theme and its age.</p>
+
+  <div class="lab">Find a test</div>
+  <input id="q" type="search" placeholder="id, words in the claim, or a market" autocomplete="off" spellcheck="false" aria-label="Search the book">
+  <div id="hits" role="listbox" aria-label="Matches"></div>
+
+  <div class="lab">How it came out <button id="v-all">show all</button></div>
+  <div id="legend"></div>
+
+  <div class="lab">Domain <button id="d-all">show all</button></div>
+  <div class="chips" id="domains"></div>
+
+  <div class="tot" id="tot"></div>
+  <div class="help">Drag to turn. Scroll or pinch to zoom. Right-drag or two fingers to slide. Click a star to fly to it. Older tests sit further from the middle of their cluster and are dimmer.</div>
+</aside>
+
+<aside id="star" aria-live="polite"></aside>
+
+<section id="cov" aria-label="Coverage grid">
+  <div class="cov-h">
+    <h2>Coverage: what is banked where</h2>
+    <span class="spacer" style="flex:1"></span>
+    <button class="hbtn on" id="cov-theme" aria-pressed="true">Domain by theme</button>
+    <button class="hbtn" id="cov-inst" aria-pressed="false">Domain by market</button>
+    <button class="hbtn" id="cov-x">Close</button>
+  </div>
+  <div class="cov-n" id="cov-n"></div>
+  <div class="cov-b" id="cov-b"></div>
+</section>
+
+<div id="msg"><div><h2 id="msg-h"></h2><p id="msg-p"></p></div></div>
+
+<script type="module">
+import { DESK_EVIDENCE, shownVerdict, citable } from './js/deskEvidence.js';
+import { layout, counts, search, coverage, statusOf, oneLine, siblings, rngFrom, STATUSES, EMPTY_CELL } from './js/evidenceGalaxyCore.js';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dash = s => { const t = String(s ?? '').trim(); return t ? esc(t) : '–'; };
+const CALM = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+const STATUS = Object.fromEntries(STATUSES.map(s => [s.id, s]));
+const dotHtml = id => '<span class="dot' + (id === 'unconfirmed' ? ' hollow' : '') + '" style="--c:' + STATUS[id].colour + '"></span>';
+
+function fail(title, text) {
+  $('#msg-h').textContent = title; $('#msg-p').innerHTML = text; $('#msg').style.display = 'flex';
+}
+
+// ── the book, laid out ────────────────────────────────────────────────────────
+const BOOK = DESK_EVIDENCE;
+const L = layout(BOOK), K = counts(BOOK);
+const N = BOOK.length;
+const state = {
+  status: new Set(STATUSES.map(s => s.id)), domain: new Set(K.domains),
+  selected: -1, hover: -1, covBy: 'theme',
+};
+const visible = i => state.status.has(L.stars[i].status) && state.domain.has(L.stars[i].domain);
+
+$('#h-sub').textContent = N.toLocaleString('en-GB') + ' banked tests, ' + K.domains.length + ' domains';
+
+// ── legend and filters (work with or without WebGL) ───────────────────────────
+function drawLegend() {
+  $('#legend').innerHTML = STATUSES.map(s => {
+    const n = K.domains.reduce((t, d) => t + (state.domain.has(d) ? K.cross[d][s.id] : 0), 0);
+    return '<button class="row" data-s="' + s.id + '" aria-pressed="' + state.status.has(s.id) + '" title="' + esc(s.gloss) + '">'
+      + dotHtml(s.id) + '<span>' + s.label + '<span class="g">' + esc(s.gloss) + '</span></span><span class="n">' + n + '</span></button>';
+  }).join('');
+  $('#domains').innerHTML = K.domains.map(d => {
+    const n = STATUSES.reduce((t, s) => t + (state.status.has(s.id) ? K.cross[d][s.id] : 0), 0);
+    return '<button class="chipb" data-d="' + esc(d) + '" aria-pressed="' + state.domain.has(d) + '">' + esc(d) + '<span class="n">' + n + '</span></button>';
+  }).join('');
+  let showing = 0;
+  for (let i = 0; i < N; i++) if (visible(i)) showing++;
+  const held = K.byStatus.unconfirmed;
+  $('#tot').innerHTML = 'Showing <b class="num">' + showing + '</b> of <b class="num">' + N + '</b> stars.'
+    + (held ? ' <span class="num">' + held + '</span> banked verdicts were reopened or could not be verified by the code audit. They are drawn as hollow rings and never in a verdict colour.' : '');
+}
+function setFilter(kind, key, only) {
+  const set = state[kind], all = kind === 'status' ? STATUSES.map(s => s.id) : K.domains;
+  if (key === null) all.forEach(k => set.add(k));
+  else if (only) { set.clear(); set.add(key); }
+  else if (set.has(key)) set.delete(key); else set.add(key);
+  drawLegend(); applyFilter();
+}
+$('#legend').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setFilter('status', b.dataset.s, e.altKey || e.shiftKey); });
+$('#domains').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) setFilter('domain', b.dataset.d, e.altKey || e.shiftKey); });
+$('#v-all').addEventListener('click', () => setFilter('status', null));
+$('#d-all').addEventListener('click', () => setFilter('domain', null));
+let applyFilter = () => {};      // replaced once the sky exists
+let flyToStar = () => {};
+
+// ── the star panel ────────────────────────────────────────────────────────────
+function select(i, { fly = true } = {}) {
+  if (i < 0 || i >= N) return;
+  const st = L.stars[i];
+  // A star reached by search or by a link is shown even if a filter was hiding it.
+  if (!visible(i)) { state.status.add(st.status); state.domain.add(st.domain); drawLegend(); applyFilter(); }
+  state.selected = i;
+  const e = BOOK[i], sv = shownVerdict(e), s = statusOf(e), c = citable(e);
+  const sibs = siblings(BOOK, i);
+  const ins = Array.isArray(e.instruments) ? e.instruments.filter(Boolean) : [];
+  const also = Array.isArray(e.also) ? e.also.filter(Boolean) : [];
+  $('#star').innerHTML =
+    '<div class="s-top">'
+      + '<span class="chip v" style="--c:' + STATUS[s.id].colour + '">' + dotHtml(s.id) + esc(s.id === 'unconfirmed' ? sv.word || 'UNCONFIRMED' : STATUS[s.id].label) + '</span>'
+      + '<span class="chip dom">' + esc(st.domain) + '</span>'
+      + '<span class="chip" title="Theme: the first word of the id. Small themes are pooled as other.">' + esc(st.theme) + '</span>'
+      + '<button class="s-x" id="s-x" aria-label="Close">×</button>'
+    + '</div>'
+    + '<div class="s-id">' + dash(e.id) + '</div>'
+    + '<div class="s-claim">' + dash(e.claim) + '</div>'
+    + (s.settled ? '' : '<div class="s-note"><b style="color:var(--text);font-weight:500">Not settled.</b> ' + esc(sv.note || s.note || 'The audit has not confirmed this entry.') + '. The result below is what the first run reported. It has not been confirmed.</div>')
+    + '<div class="s-sec"><div class="s-lab">Result</div><div class="s-body">' + dash(e.result) + '</div></div>'
+    + '<div class="s-sec"><div class="s-lab">How the desk uses it</div><div class="s-body use">' + dash(e.use) + '</div></div>'
+    + '<div class="s-sec"><div class="s-grid">'
+      + '<div><div class="s-lab">Banked</div><div class="s-mono">' + dash(e.date) + '</div></div>'
+      + '<div><div class="s-lab">Markets</div><div class="s-mono" style="word-break:normal">' + (ins.length ? esc(ins.join(', ')) : '–') + '</div></div>'
+    + '</div></div>'
+    + '<div class="s-sec"><div class="s-lab">How it may be cited</div><div class="s-mono" style="word-break:normal">' + dash(c?.tag) + '</div></div>'
+    + '<div class="s-sec"><div class="s-lab">Study doc</div><div class="s-mono">' + dash(e.doc) + '</div>'
+      + (also.length ? '<div class="s-lab" style="margin-top:9px">Also</div>' + also.map(a => '<div class="s-mono">' + esc(a) + '</div>').join('') : '') + '</div>'
+    + (sibs.length ? '<div class="s-sec"><div class="s-lab">Same study doc (' + sibs.length + ')</div>'
+      + sibs.slice(0, 12).map(j => '<button class="sib" data-i="' + j + '">' + esc(BOOK[j].id) + '</button>').join('')
+      + (sibs.length > 12 ? '<div class="s-mono">and ' + (sibs.length - 12) + ' more</div>' : '') + '</div>' : '');
+  $('#star').classList.add('open'); $('#star').scrollTop = 0;
+  if (fly) flyToStar(i);
+  applyFilter();
+}
+function closeStar() { state.selected = -1; $('#star').classList.remove('open'); applyFilter(); }
+$('#star').addEventListener('click', e => {
+  if (e.target.closest('#s-x')) return closeStar();
+  const b = e.target.closest('.sib'); if (b) select(+b.dataset.i);
+});
+
+// ── search ────────────────────────────────────────────────────────────────────
+function drawHits() {
+  const q = $('#q').value, box = $('#hits');
+  if (!q.trim()) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const all = search(BOOK, q, { limit: 0 }), hits = all.slice(0, 30);
+  box.style.display = 'block';
+  box.innerHTML = hits.length
+    ? hits.map(h => '<button class="hit" role="option" data-i="' + h.index + '" title="' + esc(oneLine(BOOK[h.index].claim, 160)) + '">'
+        + dotHtml(L.stars[h.index].status) + '<span class="hi">' + esc(h.id) + '</span><span class="hd">' + esc(h.domain) + '</span></button>').join('')
+      + (all.length > hits.length ? '<div class="hitnote">First 30 of ' + all.length + ' matches. Add a word to narrow it.</div>' : '')
+    : '<div class="hitnote">No entry in the book matches that.</div>';
+}
+$('#q').addEventListener('input', drawHits);
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('#hits .hit'); if (b) select(+b.dataset.i); } });
+$('#hits').addEventListener('click', e => { const b = e.target.closest('.hit'); if (b) { select(+b.dataset.i); if (matchMedia('(max-width:860px)').matches) togglePanel(false); } });
+
+// ── coverage drawer ───────────────────────────────────────────────────────────
+function drawCoverage() {
+  const g = coverage(BOOK, { by: state.covBy });
+  $('#cov-theme').classList.toggle('on', state.covBy === 'theme'); $('#cov-theme').setAttribute('aria-pressed', state.covBy === 'theme');
+  $('#cov-inst').classList.toggle('on', state.covBy === 'instrument'); $('#cov-inst').setAttribute('aria-pressed', state.covBy === 'instrument');
+  $('#cov-n').innerHTML = 'Counts only: how many of the <b class="num">' + g.entries + '</b> entries are banked in each cell, whatever their verdict. '
+    + (state.covBy === 'theme'
+      ? 'A theme is the first word of an entry\'s id; themes with fewer than four entries in a domain are pooled as "other". Each entry sits in one cell.'
+      : 'An entry that lists several markets is counted once under each, so the cells add up to <b class="num">' + g.cellSum + '</b>, more than the number of entries.')
+    + ' An empty cell means nothing has been banked there. It is not a suggestion to test it, and it does not mean anything is there to find.';
+  $('#cov-b').innerHTML = '<table><thead><tr><th>' + (state.covBy === 'theme' ? 'Theme' : 'Market') + '</th>'
+    + g.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '<th>All</th></tr></thead><tbody>'
+    + g.rows.map(r => '<tr><td>' + esc(r.key) + '</td>'
+      + r.cells.map(c => c.count ? '<td class="c">' + c.label + '</td>' : '<td class="e">' + EMPTY_CELL + '</td>').join('')
+      + '<td class="t">' + r.total + '</td></tr>').join('')
+    + '</tbody><tfoot><tr><td>All</td>' + g.colTotals.map(n => '<td>' + n + '</td>').join('') + '<td>' + g.cellSum + '</td></tr></tfoot></table>';
+}
+function toggleCov(on) {
+  const open = on ?? !$('#cov').classList.contains('open');
+  if (open) drawCoverage();
+  $('#cov').classList.toggle('open', open); $('#btn-cov').classList.toggle('on', open); $('#btn-cov').setAttribute('aria-pressed', open);
+}
+$('#btn-cov').addEventListener('click', () => toggleCov());
+$('#cov-x').addEventListener('click', () => toggleCov(false));
+$('#cov-theme').addEventListener('click', () => { state.covBy = 'theme'; drawCoverage(); });
+$('#cov-inst').addEventListener('click', () => { state.covBy = 'instrument'; drawCoverage(); });
+
+function togglePanel(on) {
+  const open = on ?? !$('#side').classList.contains('open');
+  $('#side').classList.toggle('open', open); $('#btn-panel').classList.toggle('on', open); $('#btn-panel').setAttribute('aria-pressed', open);
+}
+$('#btn-panel').addEventListener('click', () => togglePanel());
+
+// ── take me somewhere ─────────────────────────────────────────────────────────
+// The core has no clock; the page seeds the pick from the time of the click.
+let hops = 0;
+$('#btn-rand').addEventListener('click', () => {
+  const pool = []; for (let i = 0; i < N; i++) if (visible(i) && i !== state.selected) pool.push(i);
+  if (!pool.length) return;
+  const rnd = rngFrom('hop|' + Date.now() + '|' + (hops++));
+  select(pool[Math.floor(rnd() * pool.length)]);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if ($('#cov').classList.contains('open')) toggleCov(false); else if (state.selected >= 0) closeStar(); else $('#q').blur(); }
+  else if (e.key === '/' && document.activeElement !== $('#q')) { e.preventDefault(); togglePanel(true); $('#q').focus(); }
+});
+
+drawLegend();
+
+// ── the sky ───────────────────────────────────────────────────────────────────
+let THREE = null, addons = null;
+try {
+  THREE = await import('./js/vendor/three/three.module.min.js');
+} catch (err) {
+  fail('The 3D library did not load', 'The star map needs it. The search box, the counts and the coverage grid on this page still work, and the full list is in <a href="evidence.html">the Evidence Book</a>.');
+}
+try {
+  if (THREE) {
+    const [a, b, c, d] = await Promise.all([
+      import('./js/vendor/three/addons/EffectComposer.js'), import('./js/vendor/three/addons/RenderPass.js'),
+      import('./js/vendor/three/addons/UnrealBloomPass.js'), import('./js/vendor/three/addons/OutputPass.js')]);
+    addons = { EffectComposer: a.EffectComposer, RenderPass: b.RenderPass, UnrealBloomPass: c.UnrealBloomPass, OutputPass: d.OutputPass };
+  }
+} catch (err) { addons = null; }      // the glow is decoration; the map draws without it
+
+let renderer = null;
+if (THREE) {
+  try {
+    const probe = document.createElement('canvas');
+    if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('no webgl');
+    renderer = new THREE.WebGLRenderer({ canvas: $('#sky'), antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (err) {
+    renderer = null;
+    fail('This browser cannot draw the 3D map', 'WebGL is switched off or not available here, so there is no star map. The search box, the counts and the coverage grid on this page still work, and every entry is listed in <a href="evidence.html">the Evidence Book</a>.');
+  }
+}
+
+if (renderer) startSky();
+
+function startSky() {
+  const canvas = $('#sky');
+  renderer.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 4000);
+
+  // ── stars ──
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), size = new Float32Array(N), alpha = new Float32Array(N), hollow = new Float32Array(N);
+  const tint = new THREE.Color();
+  L.stars.forEach((s, i) => {
+    pos[i * 3] = s.x; pos[i * 3 + 1] = s.y; pos[i * 3 + 2] = s.z;
+    tint.set(STATUS[s.status].colour);
+    col[i * 3] = tint.r; col[i * 3 + 1] = tint.g; col[i * 3 + 2] = tint.b;
+    hollow[i] = s.status === 'unconfirmed' ? 1 : 0;
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
+  geo.setAttribute('aHollow', new THREE.BufferAttribute(hollow, 1));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), L.extent + 10);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uScale: { value: 1 }, uTime: { value: 0 } },
+    vertexShader: `
+      attribute vec3 aColor; attribute float aSize; attribute float aAlpha; attribute float aHollow;
+      uniform float uScale; uniform float uTime;
+      varying vec3 vColor; varying float vAlpha; varying float vHollow;
+      void main(){
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        float tw = 1.0 + 0.10 * sin(uTime * 1.7 + position.x * 3.1 + position.y * 5.3);
+        gl_PointSize = clamp(aSize * tw * uScale / max(1.0, -mv.z), 3.4, 34.0);
+        gl_Position = projectionMatrix * mv;
+        vColor = aColor; vAlpha = aAlpha; vHollow = aHollow;
+      }`,
+    fragmentShader: `
+      varying vec3 vColor; varying float vAlpha; varying float vHollow;
+      void main(){
+        float d = length(gl_PointCoord - 0.5) * 2.0;
+        if (d > 1.0) discard;
+        float disc = smoothstep(0.46, 0.30, d) * 0.9 + 0.22 * pow(1.0 - d, 2.4);
+        float ring = smoothstep(0.15, 0.03, abs(d - 0.52)) * 0.95 + 0.10 * pow(1.0 - d, 2.4);
+        float a = mix(disc, ring, vHollow) * vAlpha;
+        gl_FragColor = vec4(vColor * a, a);
+      }`,
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  });
+  scene.add(new THREE.Points(geo, mat));
+
+  // ── far dust, decoration only (seeded, so the sky is the same on every visit) ──
+  {
+    const M = 1400, p = new Float32Array(M * 3), rnd = rngFrom('dust');
+    for (let i = 0; i < M; i++) {
+      const z = 2 * rnd() - 1, a = 2 * Math.PI * rnd(), r = Math.sqrt(1 - z * z), R = 700 + 900 * rnd();
+      p[i * 3] = Math.cos(a) * r * R; p[i * 3 + 1] = z * R; p[i * 3 + 2] = Math.sin(a) * r * R;
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x55627a, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.6, depthWrite: false })));
+  }
+
+  // ── faint shells round each domain, and lines to the selected star's siblings ──
+  for (const d of L.domains) {
+    const pts = [];
+    for (let i = 0; i < 128; i++) { const t = (i / 128) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(t) * d.radius * 1.03, Math.sin(t) * d.radius * 1.03, 0)); }
+    const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color: 0x4f7df0, transparent: true, opacity: 0.3, depthWrite: false }));
+    ring.position.set(d.x, d.y, d.z); ring.rotation.x = Math.PI / 2; ring.userData.domain = d.domain;
+    scene.add(ring); d._ring = ring;
+  }
+  const linkGeo = new THREE.BufferGeometry();
+  const links = new THREE.LineSegments(linkGeo, new THREE.LineBasicMaterial({ color: 0xe6edf3, transparent: true, opacity: 0.28, depthWrite: false }));
+  links.frustumCulled = false; scene.add(links);
+
+  // ── labels ──
+  const labels = $('#labels');
+  const dLabs = L.domains.map(d => {
+    const el = document.createElement('button');
+    el.className = 'dlab'; el.innerHTML = esc(d.domain) + '<small>' + d.count + ' banked</small>';
+    el.title = 'Fly to ' + d.domain;
+    el.addEventListener('click', () => flyTo(new THREE.Vector3(d.x, d.y, d.z), d.radius * 3.1));
+    labels.appendChild(el);
+    return { el, d, v: new THREE.Vector3(d.x, d.y + d.radius * 1.12, d.z) };
+  });
+  const tLabs = L.clusters.filter(c => c.theme !== 'other').map(c => {
+    const el = document.createElement('div');
+    el.className = 'tlab'; el.textContent = c.theme + ' · ' + c.count; el.style.display = 'none';
+    labels.appendChild(el);
+    return { el, c, v: new THREE.Vector3(c.x, c.y + c.radius * 0.9 + 1.2, c.z) };
+  });
+  const ringEl = $('#ring');
+
+  // ── camera: an orbit round a target, eased toward a goal ──
+  const HOME = L.extent * 2.1;
+  const cam = { t: new THREE.Vector3(0, 0, 0), th: 0.6, ph: 0.92, d: HOME * 1.5 };
+  const goal = { t: new THREE.Vector3(0, 0, 0), th: 0.6, ph: 0.92, d: HOME };
+  let lastTouch = performance.now() - 1e6, userMoved = false;
+  const clampGoal = () => { goal.ph = Math.min(Math.PI - 0.08, Math.max(0.08, goal.ph)); goal.d = Math.min(L.extent * 5, Math.max(4, goal.d)); };
+  function flyTo(v, dist) { goal.t.copy(v); goal.d = dist; clampGoal(); lastTouch = performance.now(); }
+  flyToStar = i => { const s = L.stars[i]; flyTo(new THREE.Vector3(s.x, s.y, s.z), 30); };
+  $('#btn-home').addEventListener('click', () => { goal.t.set(0, 0, 0); goal.d = homeDist(); goal.ph = 0.92; userMoved = false; });
+
+  // a tall, narrow window needs to stand further back to hold the whole ring
+  function homeDist() { const w = window.innerWidth, h = window.innerHeight; return Math.min(L.extent * 5, HOME * Math.max(1, (0.8 * h) / w)); }
+  function placeCamera() {
+    const sp = Math.sin(cam.ph);
+    camera.position.set(cam.t.x + cam.d * sp * Math.sin(cam.th), cam.t.y + cam.d * Math.cos(cam.ph), cam.t.z + cam.d * sp * Math.cos(cam.th));
+    camera.lookAt(cam.t); camera.updateMatrixWorld();
+  }
+
+  // ── pointer: drag turns, right-drag / two fingers slide, wheel / pinch zooms ──
+  const ptrs = new Map();
+  let downAt = null, moved = 0, pinch = null;
+  const right = new THREE.Vector3(), up = new THREE.Vector3();
+  function pan(dx, dy) {
+    const k = cam.d * 0.0016;
+    right.setFromMatrixColumn(camera.matrixWorld, 0); up.setFromMatrixColumn(camera.matrixWorld, 1);
+    goal.t.addScaledVector(right, -dx * k).addScaledVector(up, dy * k);
+    const far = L.extent * 1.6; if (goal.t.length() > far) goal.t.setLength(far);
+  }
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, button: e.button, shift: e.shiftKey });
+    if (ptrs.size === 1) { downAt = { x: e.clientX, y: e.clientY }; moved = 0; }
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; moved = 99; }
+    canvas.classList.add('drag'); hideTip();
+  });
+  canvas.addEventListener('pointermove', e => {
+    const p = ptrs.get(e.pointerId);
+    if (!p) { hoverAt(e.clientX, e.clientY); return; }
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastTouch = performance.now();
+    if (ptrs.size === 1) {
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved < 5) return;
+      userMoved = true;
+      if (p.button === 2 || p.button === 1 || p.shift) pan(dx, dy);
+      else { goal.th -= dx * 0.0052; goal.ph -= dy * 0.0052; clampGoal(); }
+    } else if (ptrs.size === 2 && pinch) {
+      userMoved = true;
+      const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+      if (pinch.d > 0 && d > 0) goal.d *= pinch.d / d;
+      pan(cx - pinch.cx, cy - pinch.cy); clampGoal();
+      pinch = { d, cx, cy };
+    }
+  });
+  function up_(e) {
+    const p = ptrs.get(e.pointerId);
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) pinch = null;
+    if (!ptrs.size) {
+      canvas.classList.remove('drag');
+      if (p && moved < 5 && e.type === 'pointerup' && p.button === 0) {
+        const i = pick(e.clientX, e.clientY, e.pointerType === 'touch' ? 22 : 12);
+        if (i >= 0) select(i);
+      }
+    }
+  }
+  canvas.addEventListener('pointerup', up_); canvas.addEventListener('pointercancel', up_);
+  canvas.addEventListener('pointerleave', () => { if (!ptrs.size) hideTip(); });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const step = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+    goal.d *= Math.exp(Math.max(-0.6, Math.min(0.6, step * 0.0012))); clampGoal();
+    lastTouch = performance.now(); userMoved = true;
+  }, { passive: false });
+
+  // ── picking: the nearest showing star to the pointer, in screen pixels ──
+  const v = new THREE.Vector3();
+  let W = 1, H = 1;
+  function toScreen(x, y, z) {
+    v.set(x, y, z).project(camera);
+    if (v.z < -1 || v.z > 1) return null;
+    return [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * H, v.z];
+  }
+  function pick(px, py, reach) {
+    let best = -1, bd = reach * reach;
+    for (let i = 0; i < N; i++) {
+      if (!visible(i)) continue;
+      const s = L.stars[i], p = toScreen(s.x, s.y, s.z);
+      if (!p) continue;
+      const d2 = (p[0] - px) ** 2 + (p[1] - py) ** 2;
+      if (d2 < bd) { best = i; bd = d2; }
+    }
+    return best;
+  }
+  const tip = $('#tip');
+  function hideTip() { tip.style.display = 'none'; canvas.classList.remove('over'); if (state.hover !== -1) { state.hover = -1; applyFilter(); } }
+  function hoverAt(px, py) {
+    const i = pick(px, py, 11);
+    if (i < 0) return hideTip();
+    if (i !== state.hover) {
+      state.hover = i; applyFilter();
+      const e = BOOK[i], s = L.stars[i];
+      tip.innerHTML = '<div class="i">' + dotHtml(s.status) + '<span>' + dash(e.id) + '</span></div><div class="c">' + esc(oneLine(e.claim, 130)) + '</div>';
+    }
+    tip.style.display = 'block'; canvas.classList.add('over');
+    const r = tip.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(W - r.width - 8, px + 16)) + 'px';
+    tip.style.top = Math.max(8, Math.min(H - r.height - 8, py + 16)) + 'px';
+  }
+
+  // ── filter, hover and selection into the buffers ──
+  applyFilter = () => {
+    for (let i = 0; i < N; i++) {
+      const s = L.stars[i], on = visible(i), hot = i === state.selected || i === state.hover;
+      alpha[i] = on ? (hot ? 1 : 0.38 + 0.5 * s.bright) : 0.03;
+      size[i] = (hollow[i] ? 2.3 : 1.8) * (0.72 + 0.28 * s.bright) * (hot ? 1.9 : 1) * (on ? 1 : 0.6);
+    }
+    geo.attributes.aAlpha.needsUpdate = true; geo.attributes.aSize.needsUpdate = true;
+    for (const d of L.domains) d._ring.material.opacity = state.domain.has(d.domain) ? 0.3 : 0.07;
+    for (const l of dLabs) l.el.classList.toggle('off', !state.domain.has(l.d.domain));
+    // lines from the selected star to the other entries of the same study doc
+    const seg = [];
+    if (state.selected >= 0) {
+      const a = L.stars[state.selected];
+      for (const j of siblings(BOOK, state.selected)) if (visible(j)) { const b = L.stars[j]; seg.push(a.x, a.y, a.z, b.x, b.y, b.z); }
+    }
+    linkGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(seg), 3));
+  };
+  applyFilter();
+
+  // ── size, glow ──
+  let composer = null, bloom = null;
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    // on a wide screen the left panel covers 300px, so the middle of the sky is moved to the middle of what is left
+    if (W > 860) camera.setViewOffset(W, H, -152, 0, W, H); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    if (!userMoved && state.selected < 0) goal.d = homeDist();
+    mat.uniforms.uScale.value = H * dpr * 0.5 / Math.tan((camera.fov * Math.PI) / 360);
+    if (addons) {
+      try {
+        if (!composer) {
+          composer = new addons.EffectComposer(renderer);
+          composer.addPass(new addons.RenderPass(scene, camera));
+          bloom = new addons.UnrealBloomPass(new THREE.Vector2(W, H), 0.38, 0.5, 0.2);
+          composer.addPass(bloom); composer.addPass(new addons.OutputPass());
+        }
+        composer.setPixelRatio(dpr); composer.setSize(W, H); bloom.resolution.set(W, H);
+      } catch (err) { composer = null; addons = null; }
+    }
+  }
+  window.addEventListener('resize', resize); resize();
+
+  // ── the frame ──
+  let prev = performance.now();
+  const sv = new THREE.Vector3();
+  function place(el, vec, maxDist) {
+    sv.copy(vec).project(camera);
+    if (sv.z < -1 || sv.z > 1 || (maxDist && camera.position.distanceTo(vec) > maxDist)) { el.style.display = 'none'; return; }
+    el.style.display = ''; el.style.left = ((sv.x * 0.5 + 0.5) * W).toFixed(1) + 'px'; el.style.top = ((-sv.y * 0.5 + 0.5) * H).toFixed(1) + 'px';
+  }
+  function frame(now) {
+    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    // a slow turn while nobody is steering, so the depth reads; it stops for good once the visitor moves the view
+    if (!CALM && !userMoved && state.selected < 0 && !ptrs.size) goal.th += dt * 0.035;
+    const k = CALM ? 1 : 1 - Math.exp(-dt * 4.2);
+    cam.t.lerp(goal.t, k); cam.th += (goal.th - cam.th) * k; cam.ph += (goal.ph - cam.ph) * k; cam.d += (goal.d - cam.d) * k;
+    placeCamera();
+    mat.uniforms.uTime.value = CALM ? 0 : now / 1000;
+
+    for (const l of dLabs) place(l.el, l.v);
+    for (const l of tLabs) { if (state.domain.has(l.c.domain)) place(l.el, l.v, 105); else l.el.style.display = 'none'; }
+    if (state.selected >= 0) {
+      const s = L.stars[state.selected]; sv.set(s.x, s.y, s.z).project(camera);
+      if (sv.z > -1 && sv.z < 1) { ringEl.style.display = 'block'; ringEl.style.left = ((sv.x * 0.5 + 0.5) * W) + 'px'; ringEl.style.top = ((-sv.y * 0.5 + 0.5) * H) + 'px'; }
+      else ringEl.style.display = 'none';
+    } else ringEl.style.display = 'none';
+
+    if (composer) composer.render(); else renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    fail('The 3D map stopped', 'The browser took the graphics context away. Reload the page to bring the sky back. The search box and the coverage grid still work.');
+  });
+
+  // for the page's own checks
+  window.__galaxy = { ready: true, screenOf: i => { const s = L.stars[i]; const p = toScreen(s.x, s.y, s.z); return p ? [p[0], p[1]] : null; }, state, settle: () => { cam.t.copy(goal.t); cam.th = goal.th; cam.ph = goal.ph; cam.d = goal.d; placeCamera(); } };
+}
+</script>
+</body>
+</html>
