@@ -511,7 +511,7 @@ import { PROCESS_MARKETS as _DBP_MARKETS, OANDA as _DBP_OANDA, buildLayers as _d
 const _BEV2_META = { version: 'bias-engine-v2-shadow', spec: '1.1', configHash: '2a9a89046f9b0f60021ed3f7189aa26e88a2b77399131142ca9b756ce4e9a5ad', forwardStart: '2026-11-23' };
 import { slotsFor as _rcSlots, dueSlot as _rcDue, stateFor as _rcState, invalidationHit as _rcInvalid, reactionOf as _rcReaction, systemUpdate as _rcUpdate, needsAi as _rcNeedsAi, buildRecheckPack as _rcPack, RECHECK_SYSTEM_PROMPT as _RC_SYSTEM, recheckPromptOf as _rcPrompt, slotRow as _rcRow, slotRecord as _rcRecord, recheckCalls as _rcCalls, timeline as _rcTimeline, RECHECK_VERSION as _RC_VERSION, RECHECK_PROMPT_VERSION as _RC_PROMPT, SLOT_WINDOW_MS as _RC_WINDOW } from './js/deskBiasRecheck.js';   // Desk Bias Process intraday rechecks
 import { headToHead as _h2hRun, processCalls as _h2hProcessCalls, ledgerCalls as _h2hLedgerCalls, engineV2Calls as _h2hEngineV2Calls, callOutcome as _h2hOutcome, H2H_VERSION as _H2H_VERSION } from './js/deskBiasH2H.js';   // the Desk Bias Process head to head (GET /api/desk-bias-process/h2h)
-import { weeklyReview as _dbpWeeklyReview } from './js/terminal/deskBiasProcessView.js';   // its weekly review of wrong calls (pure)
+import { weeklyReview as _dbpWeeklyReview } from './js/deskBiasReview.js';   // its weekly review of wrong calls (pure)
 import { scoreTrack as _dlScoreTrack } from './js/directionScore.js';
 import { hedgingScenario, hedgingRead } from './js/hedgingScenario.js';   // dealer hedging map: /api/hedging-summary
 import { buildPlan as _hpBuild, scorePlan as _hpScore, PLAN_EVIDENCE as _HP_EVIDENCE } from './js/hedgingPlan.js';   // today's plan + paper scoring
@@ -32892,7 +32892,7 @@ app.post('/api/fundabias-log', (req, res, next) => (_srIsOwner(req) ? next() : r
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // GET /api/desk-bias-process/h2h: the head to head (js/deskBiasH2H.js, the same scoring as scripts/bias-scoreboard/h2h.mjs) and the weekly
-// review of wrong calls (js/terminal/deskBiasProcessView.js weeklyReview), computed from stored records only: the process issues (KV
+// review of wrong calls (js/deskBiasReview.js weeklyReview), computed from stored records only: the process issues (KV
 // desk_bias_process_<date>), the bias scoreboard's same-day records (R2 forward/direction_ledger/sameday/) from the first issue on, and OANDA M5
 // bid/ask/mid bars for the outcomes and the fixed trade rule. Cached 30 minutes in memory; nothing is stored. Empty (empty: true) until the first
 // issue. The Desk Terminal's Bias process tab (panel.bp.h2h, panel.bp.review: the scored record, hidden from the desk login by default).
