@@ -82,24 +82,29 @@
   .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
   @media(min-width:940px){.grid{grid-template-columns:minmax(0,1fr) 330px}}
   .stage{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden}
-  .scene{display:block;width:100%;height:auto;background:linear-gradient(#141a24,#10151d)}
-  .bubble-zone{padding:0 16px 14px;margin-top:-6px;position:relative}
-  .bubble{position:relative;background:var(--card2);border:1.5px solid var(--border2);border-radius:14px;padding:13px 16px 14px;min-height:118px;
-    --tail:50%;--tone:var(--slate)}
-  .bubble::before{content:"";position:absolute;top:-9px;left:var(--tail);width:16px;height:16px;margin-left:-8px;background:var(--card2);
-    border-left:1.5px solid var(--tone);border-top:1.5px solid var(--tone);transform:rotate(45deg);transition:left .25s}
-  .bubble{border-color:var(--tone)}
-  .bubble[data-s=judge]{--tail:50%;--tone:var(--amber)}
-  .bubble[data-s=clerk]{--tail:50%;--tone:var(--slate)}
-  .bubble[data-s=prosecution]{--tail:17%;--tone:var(--red)}
-  .bubble[data-s=defence]{--tail:83%;--tone:var(--bull)}
+  .scene{display:block;width:100%;height:auto;background:#8f6238}
+  .bubble-zone{padding:2px 16px 16px;margin-top:-4px;position:relative}
+  /* the speech bubble: a piece of cream card, cut by hand, with a strip of coloured card down the left edge */
+  .bubble{position:relative;z-index:0;isolation:isolate;padding:14px 18px 16px 28px;min-height:118px;color:#2b2118;
+    filter:drop-shadow(2px 3px 0 rgba(0,0,0,.42));--tail:50%;--tone:#4c5a6b}
+  .bubble::after{content:"";position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(90deg,var(--tone) 0 10px,transparent 10px),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='5'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  -.8 0 0 0 .47'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>"),
+      #f4ebd4;
+    clip-path:polygon(.3% 4%,24% .8%,55% 2.6%,81% 0,99.7% 2.2%,100% 46%,99.3% 97%,70% 100%,41% 98.2%,12% 100%,.5% 97.5%,0 52%)}
+  .bubble::before{content:"";position:absolute;z-index:-1;top:-15px;left:var(--tail);width:30px;height:22px;margin-left:-15px;background:#f4ebd4;
+    clip-path:polygon(44% 0,100% 100%,0 92%)}
+  .bubble[data-s=judge]{--tail:50%;--tone:#a06a00}
+  .bubble[data-s=clerk]{--tail:50%;--tone:#4c5a6b}
+  .bubble[data-s=prosecution]{--tail:17%;--tone:#b9302a}
+  .bubble[data-s=defence]{--tail:83%;--tone:#0c7c57}
   .who{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tone);margin-bottom:5px}
-  .say{font-size:13px;color:var(--text2);line-height:1.55}
-  .quote{margin-top:7px;padding-left:11px;border-left:2px solid var(--tone);font-size:14.5px;line-height:1.6;color:var(--text);word-break:break-word;
+  .say{font-size:13px;color:#5a4a37;line-height:1.55}
+  .quote{margin-top:7px;padding-left:11px;border-left:2px solid var(--tone);font-size:14.5px;line-height:1.6;color:#2b2118;word-break:break-word;
     max-height:190px;overflow:auto}
   .quote.long{font-size:13px}
-  .pop{animation:pop .22s ease-out}
-  @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .pop{animation:pop .24s steps(3,jump-none)}
+  @keyframes pop{from{transform:translateY(5px) rotate(-.6deg)}to{transform:none}}
   .ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-top:1px solid var(--border);background:var(--card2)}
   .ctrl .prog{margin-left:auto;font:400 11px var(--mono);color:var(--text3)}
   .ctrl .go{padding:7px 18px}
@@ -149,27 +154,56 @@
     display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
   footer{max-width:1060px;margin:30px auto 0;padding:18px 20px 0;border-top:1px solid var(--border);font-size:11.5px;color:var(--text3);line-height:1.7}
 
-  /* ── the characters ─────────────────────────────────── */
-  .ch .breathe{animation:breathe 3.4s ease-in-out infinite}
-  .ch:nth-of-type(2) .breathe{animation-delay:-.9s}.ch:nth-of-type(3) .breathe{animation-delay:-1.7s}.ch:nth-of-type(4) .breathe{animation-delay:-2.5s}
-  @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
-  .ch .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
-  .ch:nth-of-type(2) .eyes{animation-delay:-1.3s}.ch:nth-of-type(3) .eyes{animation-delay:-2.9s}.ch:nth-of-type(4) .eyes{animation-delay:-3.6s}
-  @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-  .ch.speaking .bob{animation:bob .46s ease-in-out infinite}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-  .ch .mouth-open{opacity:0}.ch.speaking .mouth-open{opacity:1;transform-box:fill-box;transform-origin:center;animation:talk .3s ease-in-out infinite}
-  .ch.speaking .mouth-shut{opacity:0}
-  @keyframes talk{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
-  .ch .glow{opacity:0;transition:opacity .2s}.ch.speaking .glow{opacity:.55}
-  #gavel{transform-box:fill-box;transform-origin:85% 85%}
-  #gavel.bang{animation:bang .9s ease-in}
-  @keyframes bang{0%{transform:rotate(0)}30%{transform:rotate(38deg)}45%{transform:rotate(-12deg)}60%{transform:rotate(30deg)}75%{transform:rotate(-12deg)}100%{transform:rotate(0)}}
-  #thud{opacity:0}#thud.bang{animation:thud .9s ease-out}
-  @keyframes thud{0%,40%{opacity:0}47%{opacity:1}100%{opacity:0}}
-  .scales{transform-box:fill-box;transform-origin:50% 0;animation:sway 5s ease-in-out infinite}
-  @keyframes sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
-  @media(prefers-reduced-motion:reduce){.ch .breathe,.ch .eyes,.ch.speaking .bob,.ch.speaking .mouth-open,.scales,#gavel.bang,#thud.bang,.pop,.ex.new{animation:none}}
+  /* ── the paper-cutout cast: every move is a stepped frame, like stop-motion ── */
+  #scene .e,#scene .m,#scene .arms-up,#scene #confetti{display:none}
+  #scene [data-face=idle] .e-dot,#scene [data-face=cheer] .e-happy,#scene [data-face=wince] .e-wince,#scene [data-face=gasp] .e-wide{display:inline}
+  #scene [data-face=idle]:not(.speaking) .m-shut,#scene [data-face=cheer]:not(.speaking) .m-smile,
+  #scene [data-face=wince]:not(.speaking) .m-wince,#scene [data-face=gasp]:not(.speaking) .m-o{display:inline}
+  #scene [data-face=cheer] .arms-up{display:inline}
+  #scene .speaking .m-shut,#scene .speaking .m-half,#scene .speaking .m-open{display:inline}
+  #scene .speaking .m-shut,#scene .speaking .m-open{opacity:0}
+  #scene .speaking .m-shut{animation:mshut .88s step-end infinite}
+  #scene .speaking .m-half{animation:mhalf .88s step-end infinite}
+  #scene .speaking .m-open{animation:mopen .88s step-end infinite}
+  /* eight frames: shut, half, open, half, shut, open, open, half */
+  @keyframes mshut{0%{opacity:1}12.5%{opacity:0}50%{opacity:1}62.5%{opacity:0}}
+  @keyframes mhalf{0%{opacity:0}12.5%{opacity:1}25%{opacity:0}37.5%{opacity:1}50%{opacity:0}87.5%{opacity:1}}
+  @keyframes mopen{0%{opacity:0}25%{opacity:1}37.5%{opacity:0}62.5%{opacity:1}87.5%{opacity:0}}
+
+  #scene .blink{transform-box:fill-box;transform-origin:center;animation:blink 4.6s step-end infinite;animation-delay:var(--d,0s)}
+  @keyframes blink{0%{transform:none}93%{transform:scaleY(.12)}96%{transform:none}}
+  #scene .head{transform-box:fill-box;transform-origin:50% 100%}
+  #scene .ch .head{animation:fidget 7.5s step-end infinite;animation-delay:var(--d,0s)}
+  @keyframes fidget{0%{transform:none}58%{transform:rotate(-2.5deg)}66%{transform:none}84%{transform:rotate(2deg) translateY(-1px)}89%{transform:none}}
+  #scene .jur .head{animation:turn var(--t,9s) step-end infinite;animation-delay:var(--d,0s)}
+  @keyframes turn{0%{transform:none}52%{transform:scaleX(-1)}66%{transform:none}90%{transform:rotate(3deg)}95%{transform:none}}
+
+  #scene [data-face=cheer] .bob{animation:cheer .5s step-end infinite}
+  @keyframes cheer{0%{transform:none}50%{transform:translateY(-6px)}}
+  #scene .ch[data-face=wince] .head,#scene .jur[data-face=wince] .head{animation:none;transform:translateY(3px) rotate(6deg)}
+  #scene .ch[data-face=gasp] .head,#scene .jur[data-face=gasp] .head{animation:gasp 1.1s step-end 1}
+  @keyframes gasp{0%{transform:translateY(-8px)}18%{transform:translateY(-3px)}36%{transform:translateY(-6px)}54%{transform:none}}
+
+  #scene .ch.speaking .head{animation:yak .72s step-end infinite;transform:none}
+  @keyframes yak{0%{transform:none}16%{transform:translateY(-4px) rotate(-4deg)}33%{transform:translateY(-1px)}50%{transform:translateY(-5px) rotate(3deg)}66%{transform:none}83%{transform:translateY(-2px) rotate(-2deg)}}
+  #scene .ch.speaking .bob{animation:hop .72s step-end infinite}
+  @keyframes hop{0%{transform:none}50%{transform:translateY(-2px)}}
+  #scene .glow{opacity:0;transform-box:fill-box;transform-origin:center}
+  #scene .ch.speaking .glow{opacity:1;animation:burst .48s step-end infinite}
+  @keyframes burst{0%{transform:none}50%{transform:rotate(15deg)}}
+
+  #gavel{transform-origin:0 0}
+  #gavel.bang{animation:bang 1.2s step-end}
+  @keyframes bang{0%{transform:none}8%{transform:rotate(-64deg)}24%{transform:none}34%{transform:rotate(-46deg)}48%{transform:none}58%{transform:rotate(-46deg)}72%{transform:none}}
+  #thud{opacity:0}#thud.bang{animation:thud 1.2s step-end}
+  @keyframes thud{0%{opacity:0}24%{opacity:1}34%{opacity:0}48%{opacity:1}58%{opacity:0}72%{opacity:1}90%{opacity:0}}
+  #scene .scales{transform-origin:0 0;animation:sway 3s step-end infinite}
+  @keyframes sway{0%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  #scene .tick{transform-origin:0 0;animation:tick 60s steps(60) infinite}
+  @keyframes tick{to{transform:rotate(360deg)}}
+  #scene[data-mood=VALIDATED] #confetti{display:inline;animation:confetti 1s step-end infinite}
+  @keyframes confetti{0%{transform:none}25%{transform:translate(3px,7px)}50%{transform:translate(-2px,14px)}75%{transform:translate(2px,21px)}}
+  @media(prefers-reduced-motion:reduce){#scene *,#scene .ch.speaking *,#gavel.bang,#thud.bang,.pop,.ex.new{animation:none!important}}
 </style>
 </head>
 <body>
@@ -230,7 +264,7 @@
     <div class="case-head" id="case-head"></div>
     <div class="grid">
       <div class="stage">
-        <svg class="scene" id="scene" viewBox="0 0 800 300" role="img" aria-label="A small courtroom: a judge at the bench, a prosecutor on the left, a defender on the right and a clerk in the middle"></svg>
+        <svg class="scene" id="scene" viewBox="0 0 800 400" role="img" aria-label="A paper-cutout courtroom: a judge at the bench, a jury box of five, a prosecutor on the left, a defender on the right and a clerk in the middle"></svg>
         <div class="bubble-zone">
           <div class="bubble" id="bubble" data-s="clerk" aria-live="polite">
             <div class="who" id="who"></div>
@@ -392,63 +426,219 @@ async function openPaper(id) {
   } catch (e) { paperMsg(`That paper could not be read (${e.message}).`); setTimeout(() => { if (view === 'papers' && papersState === 'ok') renderPapers(); }, 2600); }
 }
 
-// ── the scene ────────────────────────────────────────────────────────────────
-function person(id, x, y, { robe, trim, hair, wig = false, scale = 1 }) {
-  const wigCurls = wig ? `<g fill="#e9e6df"><circle cx="-19" cy="-48" r="8"/><circle cx="19" cy="-48" r="8"/><circle cx="-22" cy="-36" r="7"/><circle cx="22" cy="-36" r="7"/><circle cx="-21" cy="-25" r="6"/><circle cx="21" cy="-25" r="6"/><path d="M-19 -52 Q0 -72 19 -52 Q10 -60 0 -60 Q-10 -60 -19 -52Z"/><circle cx="-9" cy="-60" r="7"/><circle cx="9" cy="-60" r="7"/><circle cx="0" cy="-63" r="7"/></g>`
-    : `<path d="M-17 -48 Q-16 -66 0 -66 Q16 -66 17 -48 Q8 -57 0 -56 Q-8 -57 -17 -48Z" fill="${hair}"/>`;
-  return `<g class="ch" id="ch-${id}" transform="translate(${x} ${y}) scale(${scale})"><g class="bob"><g class="breathe">
-    <ellipse class="glow" cx="0" cy="-36" rx="40" ry="44" fill="${trim}" filter="url(#soft)"/>
-    <path d="M-27 6 Q-29 -22 0 -24 Q29 -22 27 6Z" fill="${robe}"/>
-    <path d="M-6 -24 L0 -10 L6 -24Z" fill="${trim}"/>
-    <circle cx="0" cy="-42" r="17" fill="#f3d2b3"/>
-    ${wigCurls}
-    <g class="eyes"><circle cx="-6" cy="-43" r="2.3" fill="#1b2230"/><circle cx="6" cy="-43" r="2.3" fill="#1b2230"/></g>
-    <circle cx="-11" cy="-37" r="3" fill="#f0a9a0" opacity=".55"/><circle cx="11" cy="-37" r="3" fill="#f0a9a0" opacity=".55"/>
-    <path class="mouth-shut" d="M-4 -34 Q0 -31 4 -34" stroke="#1b2230" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <ellipse class="mouth-open" cx="0" cy="-33" rx="3.4" ry="3" fill="#1b2230"/>
-  </g></g></g>`;
-}
+// ── the scene: an original paper-cutout courtroom ────────────────────────────
+// Every figure here is the desk's own design, drawn as flat card shapes. The jitter is seeded, so the room is cut the same way on every visit.
+const INK = '#2b2118', CARD = '#fbf5e6';
+function seeded(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function drawScene() {
+  const rnd = seeded(1222), jit = (v, k) => (v + (rnd() - .5) * 2 * k).toFixed(1);
+  // a rectangle cut by an unsteady hand: eight points, each nudged
+  const card = (x, y, w, h, fill, k = 1.4, extra = '') => `<polygon ${extra} fill="${fill}" points="${[[x, y], [x + w / 2, y], [x + w, y], [x + w, y + h / 2], [x + w, y + h], [x + w / 2, y + h], [x, y + h], [x, y + h / 2]].map(([a, b]) => `${jit(a, k)},${jit(b, k)}`).join(' ')}"/>`;
+  // one layer of card: rough edge, paper grain and a soft shadow on whatever lies under it
+  const lay = (inner, attrs = '') => `<g filter="url(#cut)" ${attrs}>${inner}</g>`;
+  const star = (cx, cy, r1, r2, n) => Array.from({ length: n * 2 }, (_, i) => { const a = Math.PI * i / n, r = i % 2 ? r2 : r1; return `${jit(cx + Math.cos(a) * r, 1.5)},${jit(cy + Math.sin(a) * r, 1.5)}`; }).join(' ');
+  const tag = (cx, cy, w, text, rot = 0, size = 11) => `<g transform="rotate(${rot} ${cx} ${cy})">${lay(card(cx - w / 2, cy - 9, w, 18, CARD, 1))}<text x="${cx}" y="${cy + size * .36}" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-weight="500" font-size="${size}" letter-spacing="1.5" fill="${INK}">${text}</text></g>`;
+  // eyes (dot, wide, wince, happy) and mouths (three for talking, three for the verdict)
+  const face = ({ ey, dx, my, s = 1, talk = true }) => {
+    const eye = cx => `<ellipse cx="${cx}" cy="${ey}" rx="${4.6 * s}" ry="${6 * s}" fill="${CARD}"/><circle cx="${cx}" cy="${ey + 1}" r="${2.1 * s}" fill="${INK}"/>`;
+    const wide = cx => `<circle cx="${cx}" cy="${ey - 1}" r="${6.8 * s}" fill="${CARD}"/><circle cx="${cx}" cy="${ey - 1}" r="${1.7 * s}" fill="${INK}"/>`;
+    const line = `stroke="${INK}" stroke-width="${2.4 * s}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+    return `<g class="e e-dot"><g class="blink">${eye(-dx)}${eye(dx)}</g></g>
+      <g class="e e-wide">${wide(-dx)}${wide(dx)}</g>
+      <g class="e e-wince" ${line}><path d="M${-dx - 4 * s} ${ey - 4 * s} L${-dx + 3 * s} ${ey} L${-dx - 4 * s} ${ey + 4 * s}"/><path d="M${dx + 4 * s} ${ey - 4 * s} L${dx - 3 * s} ${ey} L${dx + 4 * s} ${ey + 4 * s}"/></g>
+      <g class="e e-happy" ${line}><path d="M${-dx - 5 * s} ${ey + 2} Q${-dx} ${ey - 6 * s} ${-dx + 5 * s} ${ey + 2}"/><path d="M${dx - 5 * s} ${ey + 2} Q${dx} ${ey - 6 * s} ${dx + 5 * s} ${ey + 2}"/></g>
+      <path class="m m-shut" d="M${-5 * s} ${my} L${5 * s} ${my + .9}" ${line}/>
+      ${talk ? `<ellipse class="m m-half" cx="0" cy="${my + 1}" rx="${5 * s}" ry="${3.2 * s}" fill="${INK}"/>
+      <g class="m m-open"><path d="M${-7 * s} ${my - 3 * s} L${7 * s} ${my - 3 * s} Q${8 * s} ${my + 8 * s} 0 ${my + 9 * s} Q${-8 * s} ${my + 8 * s} ${-7 * s} ${my - 3 * s}Z" fill="${INK}"/><ellipse cx="0" cy="${my + 6 * s}" rx="${3.6 * s}" ry="${2.1 * s}" fill="#d9605a"/></g>` : ''}
+      <g class="m m-smile"><path d="M${-8 * s} ${my - 2 * s} L${8 * s} ${my - 2 * s} Q${6 * s} ${my + 7 * s} 0 ${my + 7 * s} Q${-6 * s} ${my + 7 * s} ${-8 * s} ${my - 2 * s}Z" fill="${INK}"/><rect x="${-5.5 * s}" y="${my - 2 * s}" width="${11 * s}" height="${2.6 * s}" fill="${CARD}"/></g>
+      <circle class="m m-o" cx="0" cy="${my + 2 * s}" r="${3.8 * s}" fill="${INK}"/>
+      <path class="m m-wince" d="M${-7 * s} ${my + 1} l${3.5 * s} ${-3 * s} l${3.5 * s} ${3 * s} l${3.5 * s} ${-3 * s} l${3.5 * s} ${3 * s}" ${line}/>`;
+  };
+  const armsUp = (sx, sy, fill, skin) => `<g class="arms-up">${lay(`<polygon points="${-sx - 4},${sy + 6} ${-sx - 22},${sy - 40} ${-sx - 11},${sy - 44} ${-sx + 7},${sy}" fill="${fill}"/><polygon points="${sx + 4},${sy + 6} ${sx + 22},${sy - 40} ${sx + 11},${sy - 44} ${sx - 7},${sy}" fill="${fill}"/>`)}${lay(`<circle cx="${-sx - 18}" cy="${sy - 47}" r="7" fill="${skin}"/><circle cx="${sx + 18}" cy="${sy - 47}" r="7" fill="${skin}"/>`)}</g>`;
+  const glow = (cy, r) => `<polygon class="glow" filter="url(#cut)" fill="#f2c84b" points="${star(0, cy, r, r * .72, 11)}"/>`;
+
+  // the judge: plum robe, two white bands, a tall wig of paper rolls, heavy brows
+  const judge = `<g class="ch" id="ch-judge" data-face="idle" style="--d:-1.1s" transform="translate(400 176)"><g class="bob">
+    ${glow(-76, 62)}
+    ${lay(`<path d="M-52 6 L-44 -30 Q-39 -44 -20 -46 L20 -46 Q39 -44 44 -30 L52 6Z" fill="#7d3553"/><path d="M-44 -30 Q-39 -44 -20 -46 L-13 -46 L-24 6 L-52 6Z" fill="#6a2b45"/>`)}
+    <g class="head">
+      ${lay([0, 1, 2, 3].map(i => `<rect x="-46" y="${-96 + i * 13}" width="19" height="12" rx="6" fill="#efe8d4"/><rect x="27" y="${-96 + i * 13}" width="19" height="12" rx="6" fill="#efe8d4"/>`).join('') + [0, 1, 2, 3].map(i => `<path d="M-41 ${-90 + i * 13} h9 M32 ${-90 + i * 13} h9" stroke="#cbbf9f" stroke-width="2" stroke-linecap="round"/>`).join(''))}
+      ${lay(`<path d="M-24 -96 Q0 -104 24 -96 Q32 -76 29 -60 Q21 -44 0 -44 Q-21 -44 -29 -60 Q-32 -76 -24 -96Z" fill="#eebd94"/>`)}
+      ${lay(`<path d="M-31 -86 Q-34 -113 0 -116 Q34 -113 31 -86 Q24 -97 13 -92 Q7 -99 0 -93 Q-7 -99 -13 -92 Q-24 -97 -31 -86Z" fill="#f6f0de"/><path d="M-16 -104 q4 -5 8 0 M-2 -108 q4 -5 8 0 M10 -103 q4 -5 8 0" stroke="#cbbf9f" stroke-width="2" fill="none" stroke-linecap="round"/>`)}
+      <circle cx="-19" cy="-62" r="5" fill="#e58f7d" opacity=".65"/><circle cx="19" cy="-62" r="5" fill="#e58f7d" opacity=".65"/>
+      ${face({ ey: -77, dx: 10, my: -55 })}
+      <polygon points="-18,-88 -5,-87 -4,-83 -17,-85" fill="#b9b3a2"/><polygon points="18,-88 5,-87 4,-83 17,-85" fill="#b9b3a2"/>
+      <ellipse cx="0" cy="-67" rx="5.5" ry="6.5" fill="#dc9d75"/>
+    </g>
+    ${lay(`<polygon points="-9,-47 -1,-47 -2,-22 -11,-25" fill="${CARD}"/><polygon points="1,-47 9,-47 11,-25 2,-22" fill="${CARD}"/>`)}
+  </g></g>`;
+
+  // the prosecutor: long face, slick side parting, navy suit, red tie, a pencil behind the ear
+  const prosecution = `<g class="ch" id="ch-prosecution" data-face="idle" style="--d:-2.7s" transform="translate(136 302) scale(1.16)"><g class="bob">
+    ${glow(-46, 50)}
+    ${armsUp(28, -6, '#3d4a66', '#f1c9a2')}
+    ${lay(`<path d="M-36 24 L-31 -4 Q-28 -15 -14 -17 L14 -17 Q28 -15 31 -4 L36 24Z" fill="#3d4a66"/>`)}
+    ${lay(`<polygon points="-10,-17 10,-17 0,6" fill="${CARD}"/><polygon points="-3,-14 3,-14 5,8 0,14 -5,8" fill="#d0453d"/><polygon points="-10,-17 -16,-15 -4,10" fill="#2e3850"/><polygon points="10,-17 16,-15 4,10" fill="#2e3850"/>`)}
+    <g class="head">
+      ${lay(`<circle cx="-24" cy="-42" r="5.5" fill="#e9bb91"/><circle cx="24" cy="-42" r="5.5" fill="#e9bb91"/><rect x="-23" y="-76" width="46" height="62" rx="14" fill="#f1c9a2"/>`)}
+      ${lay(`<path d="M-25 -50 L-25 -66 Q-22 -82 2 -82 Q25 -81 25 -62 L25 -50 L20 -61 L-9 -66 L-19 -58Z" fill="#2c2530"/>`)}
+      <polygon points="19,-61 23,-62 31,-38 29,-36" fill="#e0b13c"/><polygon points="29,-36 31,-38 32,-33" fill="${INK}"/>
+      ${face({ ey: -45, dx: 9, my: -24 })}
+      <path d="M-16 -56 L-4 -52 M16 -56 L4 -52" stroke="#2c2530" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="0,-43 4.5,-31 -3.5,-32" fill="#dca67a"/>
+    </g>
+  </g></g>`;
+
+  // the defender: round face, a cloud of curls, big round glasses, green jumper with a zigzag
+  const defence = `<g class="ch" id="ch-defence" data-face="idle" style="--d:-3.9s" transform="translate(664 302) scale(1.16)"><g class="bob">
+    ${glow(-46, 50)}
+    ${armsUp(28, -4, '#2f9e7a', '#a8714a')}
+    ${lay(`<path d="M-37 24 L-33 -2 Q-30 -14 -15 -15 L15 -15 Q30 -14 33 -2 L37 24Z" fill="#2f9e7a"/>`)}
+    ${lay(`<polygon points="-12,-16 -1,-15 -7,-5" fill="#f0c94f"/><polygon points="12,-16 1,-15 7,-5" fill="#f0c94f"/>`)}
+    <path d="M-32 6 l8 -7 l8 7 l8 -7 l8 7 l8 -7 l8 7 l8 -7 l8 7" stroke="${CARD}" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+    <g class="head">
+      ${lay(`<circle cx="-26" cy="-50" r="13"/><circle cx="-17" cy="-66" r="14"/><circle cx="0" cy="-72" r="14"/><circle cx="17" cy="-66" r="14"/><circle cx="26" cy="-50" r="13"/><circle cx="-29" cy="-34" r="10"/><circle cx="29" cy="-34" r="10"/>`, 'fill="#3b2a24"')}
+      ${lay(`<ellipse cx="0" cy="-41" rx="26" ry="25" fill="#a8714a"/>`)}
+      ${lay(`<path d="M-24 -52 Q-12 -70 0 -62 Q12 -70 24 -52 Q10 -60 0 -56 Q-10 -60 -24 -52Z" fill="#3b2a24"/>`)}
+      <circle cx="-27" cy="-29" r="2.6" fill="#f0c94f"/><circle cx="27" cy="-29" r="2.6" fill="#f0c94f"/>
+      ${face({ ey: -42, dx: 11, my: -26, s: .9 })}
+      <g stroke="#f4ebd4" stroke-width="2.6" fill="none"><circle cx="-11" cy="-42" r="9.6"/><circle cx="11" cy="-42" r="9.6"/><path d="M-1.6 -43 h3.2"/></g>
+      <circle cx="0" cy="-34" r="2.6" fill="#8f5c39"/>
+    </g>
+  </g></g>`;
+
+  // the clerk: small, bald on top, a green eyeshade, a white moustache and a bow tie
+  const clerk = `<g class="ch" id="ch-clerk" data-face="idle" style="--d:-.4s" transform="translate(400 336) scale(1.14)"><g class="bob">
+    ${glow(-36, 44)}
+    ${armsUp(20, -4, '#5c6f8a', '#f3d6bd')}
+    ${lay(`<path d="M-26 20 L-22 -3 Q-20 -11 -9 -12 L9 -12 Q20 -11 22 -3 L26 20Z" fill="#5c6f8a"/>`)}
+    ${lay(`<polygon points="-7,-12 7,-12 4,14 -4,14" fill="${CARD}"/><polygon points="-10,-12 0,-7 -10,-1" fill="#d9a441"/><polygon points="10,-12 0,-7 10,-1" fill="#d9a441"/>`)}
+    <g class="head">
+      ${lay(`<circle cx="-19" cy="-34" r="7" fill="#c9ccd1"/><circle cx="19" cy="-34" r="7" fill="#c9ccd1"/>`)}
+      ${lay(`<path d="M-19 -34 Q-20 -60 0 -60 Q20 -60 19 -34 Q17 -13 0 -13 Q-17 -13 -19 -34Z" fill="#f3d6bd"/>`)}
+      ${face({ ey: -38, dx: 7.5, my: -20, s: .78 })}
+      <circle cx="0" cy="-31" r="2.8" fill="#e7a996"/>
+      <path d="M-10 -26 Q-5 -32 0 -28 Q5 -32 10 -26 Q5 -24 0 -26 Q-5 -24 -10 -26Z" fill="${CARD}"/>
+      ${lay(`<path d="M-21 -47 Q0 -58 21 -47 L28 -41 Q0 -51 -28 -41Z" fill="#3f9263"/>`)}
+    </g>
+  </g></g>`;
+
+  // the jury: five plain card figures. They blink, turn their heads now and then, and react to the verdict.
+  const JURY = [
+    { skin: '#f0c7a0', top: '#c96f4a', hair: '#6b4a2e', head: 'round', cut: 'bob' },
+    { skin: '#8d5a3b', top: '#e0b13c', hair: '#2b2118', head: 'square', cut: 'flat' },
+    { skin: '#f3d6bd', top: '#5f86b3', hair: '#c9ccd1', head: 'oval', cut: 'bald' },
+    { skin: '#d9a273', top: '#8a6bb0', hair: '#a8452f', head: 'round', cut: 'tuft' },
+    { skin: '#b98058', top: '#4f9d8f', hair: '#2b2118', head: 'square', cut: 'bun' },
+  ];
+  const juror = (j, i) => {
+    const x = 60 + i * 44, shape = j.head === 'round' ? `<circle cx="0" cy="-29" r="15.5" fill="${j.skin}"/>` : j.head === 'square' ? `<rect x="-15" y="-45" width="30" height="31" rx="8" fill="${j.skin}"/>` : `<ellipse cx="0" cy="-30" rx="13.5" ry="17" fill="${j.skin}"/>`;
+    const hair = { bob: `<path d="M-17 -22 Q-20 -47 0 -47 Q20 -47 17 -22 L12 -24 Q13 -38 3 -39 Q-10 -38 -12 -24Z" fill="${j.hair}"/>`,
+      flat: `<polygon points="-16,-36 -15,-50 15,-50 16,-36 9,-41 -9,-41" fill="${j.hair}"/>`,
+      bald: `<path d="M-14 -30 q-5 -3 -2 -9 M14 -30 q5 -3 2 -9" stroke="${j.hair}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+      tuft: `<path d="M-15 -34 Q-13 -48 2 -46 L8 -54 L8 -45 Q16 -42 15 -34 Q4 -42 -15 -34Z" fill="${j.hair}"/>`,
+      bun: `<circle cx="9" cy="-50" r="7" fill="${j.hair}"/><path d="M-16 -34 Q-15 -48 0 -48 Q15 -48 16 -34 Q0 -43 -16 -34Z" fill="${j.hair}"/>` }[j.cut];
+    return `<g class="jur" data-face="idle" style="--d:${(-1.7 * i - .6).toFixed(1)}s;--t:${[9, 13, 11, 15, 10][i]}s" transform="translate(${x} 172) scale(1.12)"><g class="bob">
+      ${lay(`<path d="M-18 10 L-16 -7 Q-14 -14 0 -14 Q14 -14 16 -7 L18 10Z" fill="${j.top}"/>`)}
+      <g class="head">${lay(shape)}${lay(hair)}${face({ ey: -30, dx: 6, my: -20, s: .66, talk: false })}<circle cx="2.5" cy="-25" r="1.9" fill="${INK}" opacity=".35"/></g>
+    </g></g>`;
+  };
+
+  const now = new Date(), hourDeg = (now.getHours() % 12 + now.getMinutes() / 60) * 30, minDeg = now.getMinutes() * 6;
+  const CONF = ['#f2c84b', '#d0453d', '#2f9e7a', '#5f86b3', '#e98b3a', '#8a6bb0'];
   $('scene').innerHTML = `
   <defs>
-    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
-    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#4a321f"/></linearGradient>
-    <linearGradient id="wood2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4029"/><stop offset="1" stop-color="#3c2a1b"/></linearGradient>
+    <filter id="cut" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="wob"/>
+      <feDisplacementMap in="SourceGraphic" in2="wob" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11" result="fib"/>
+      <feColorMatrix in="fib" type="matrix" values="0 0 0 0 .16  0 0 0 0 .11  0 0 0 0 .06  -.9 0 0 0 .53" result="spk"/>
+      <feComposite in="spk" in2="shape" operator="in" result="grain"/>
+      <feGaussianBlur in="shape" stdDeviation="1.2" result="blur"/>
+      <feOffset in="blur" dx="1.3" dy="2.6" result="off"/>
+      <feColorMatrix in="off" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .42 0" result="shade"/>
+      <feMerge><feMergeNode in="shade"/><feMergeNode in="shape"/><feMergeNode in="grain"/></feMerge>
+    </filter>
   </defs>
-  <rect x="0" y="0" width="800" height="210" fill="#161d29"/>
-  <g stroke="#1f2836" stroke-width="2">${[80, 200, 320, 480, 600, 720].map(x => `<line x1="${x}" y1="0" x2="${x}" y2="210"/>`).join('')}</g>
-  <rect x="0" y="206" width="800" height="6" fill="#263041"/>
-  <rect x="0" y="212" width="800" height="88" fill="#111722"/>
-  <g opacity=".5" stroke="#1a2230" stroke-width="1.5">${[0, 1, 2, 3].map(i => `<line x1="0" y1="${232 + i * 20}" x2="800" y2="${232 + i * 20}"/>`).join('')}</g>
-  <!-- the crest: a pair of scales -->
-  <g transform="translate(400 22)"><circle r="3.5" fill="#d29922"/><g class="scales" stroke="#d29922" stroke-width="2" fill="none" stroke-linecap="round">
-    <line x1="-26" y1="6" x2="26" y2="6"/><line x1="0" y1="0" x2="0" y2="6"/><path d="M-26 6 L-33 22 M-26 6 L-19 22 M26 6 L19 22 M26 6 L33 22"/>
-    <path d="M-35 22 Q-26 30 -17 22Z" fill="#d29922" stroke="none"/><path d="M17 22 Q26 30 35 22Z" fill="#d29922" stroke="none"/></g></g>
+  <!-- the room: wood panels cut from two browns, a floor of blue card -->
+  ${lay([0, 2, 4, 6, 8].map(i => card(i * 80 - 4, -6, 88, 262, '#94643a', 1.2)).join(''))}
+  ${lay([1, 3, 5, 7, 9].map(i => card(i * 80 + 1, -6, 78, 262, '#a47345', 1.6)).join(''))}
+  ${lay(card(-6, 128, 812, 9, '#7b4f2b', 1.2))}
+  ${lay(card(-6, 252, 812, 154, '#56677d', 1.5))}
+  ${lay(`<polygon points="330,256 470,256 540,404 260,404" fill="#6c7f96"/>`)}
+  ${lay(card(-6, 244, 812, 11, '#6b4424', 1.3))}
+  <!-- the banner -->
+  <path d="M316 0 L322 14 M484 0 L478 14" stroke="${CARD}" stroke-width="2"/>
+  ${lay(`<polygon points="296,12 504,10 495,26 505,44 297,46 306,28" fill="#f2e6c4"/>`)}
+  <text x="400" y="34" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-weight="500" font-size="17" letter-spacing="3" fill="#6b2b45">EVIDENCE BOOK</text>
+  <!-- the paper clock: the hands are set from this browser's clock when the page opens -->
+  <g transform="translate(606 70)">${lay(`<polygon points="${star(0, 0, 33, 31, 9)}" fill="#6b4424"/>`)}${lay(`<circle r="26" fill="${CARD}"/>`)}
+    <g fill="${INK}"><rect x="-1.5" y="-23" width="3" height="6"/><rect x="-1.5" y="17" width="3" height="6"/><rect x="-23" y="-1.5" width="6" height="3"/><rect x="17" y="-1.5" width="6" height="3"/></g>
+    <polygon points="-2.5,2 2.5,2 1.5,-13 -1.5,-13" fill="${INK}" transform="rotate(${hourDeg.toFixed(1)})"/><polygon points="-2,2 2,2 1,-20 -1,-20" fill="${INK}" transform="rotate(${minDeg})"/>
+    <g transform="rotate(${now.getSeconds() * 6})"><rect class="tick" x="-.8" y="-21" width="1.6" height="24" fill="#d0453d"/></g><circle r="3" fill="#d0453d"/></g>
+  <!-- a framed pair of scales -->
+  <g transform="translate(704 74)">${lay(card(-36, -34, 72, 66, '#6b4424', 1.6))}${lay(card(-29, -27, 58, 52, '#f2e6c4', 1.2))}
+    <rect x="-2" y="-20" width="4" height="34" fill="#a06a00"/><polygon points="-13,14 13,14 9,19 -9,19" fill="#a06a00"/>
+    <g transform="translate(0 -17)"><g class="scales"><rect x="-20" y="-2" width="40" height="4" fill="#a06a00"/><path d="M-19 1 L-25 15 M-19 1 L-13 15 M19 1 L13 15 M19 1 L25 15" stroke="#a06a00" stroke-width="1.6"/><polygon points="-27,15 -11,15 -14,20 -24,20" fill="#a06a00"/><polygon points="11,15 27,15 24,20 14,20" fill="#a06a00"/></g></g></g>
+  <!-- a card pot plant -->
+  ${lay(`<ellipse cx="760" cy="196" rx="8" ry="24" fill="#3f9263" transform="rotate(-24 760 220)"/><ellipse cx="770" cy="194" rx="8" ry="26" fill="#2f7d52"/><ellipse cx="780" cy="198" rx="8" ry="24" fill="#3f9263" transform="rotate(24 780 220)"/>`)}
+  ${lay(`<polygon points="752,216 788,216 783,250 757,250" fill="#c96f4a"/>`)}
+  <!-- the jury box -->
+  ${JURY.map(juror).join('')}
+  ${lay(card(30, 176, 232, 66, '#7b4f2b', 1.6))}
+  ${lay(card(24, 168, 244, 12, '#b98552', 1.3))}
+  ${tag(222, 212, 58, 'JURY', -2)}
   <!-- the judge and the bench -->
-  ${person('judge', 400, 118, { robe: '#20242e', trim: '#d29922', hair: '#e9e6df', wig: true, scale: 1.12 })}
-  <rect x="288" y="112" width="224" height="78" rx="6" fill="url(#wood)"/>
-  <rect x="280" y="106" width="240" height="12" rx="4" fill="#7d5836"/>
-  <rect x="306" y="130" width="188" height="44" rx="4" fill="none" stroke="#3c2a1b" stroke-width="2"/>
-  <text x="400" y="158" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" letter-spacing="3" fill="#c9a877">EVIDENCE BOOK</text>
-  <g transform="translate(476 96)"><ellipse cx="2" cy="9" rx="15" ry="3.5" fill="#3c2a1b"/><g id="thud" stroke="#d29922" stroke-width="2" stroke-linecap="round"><line x1="-16" y1="-2" x2="-24" y2="-8"/><line x1="20" y1="-2" x2="28" y2="-8"/><line x1="2" y1="-8" x2="2" y2="-17"/></g>
-    <g id="gavel"><rect x="-12" y="-8" width="22" height="12" rx="3" fill="#8a6238"/><rect x="-14" y="-8" width="4" height="12" rx="1.5" fill="#d29922"/><rect x="8" y="-8" width="4" height="12" rx="1.5" fill="#d29922"/><rect x="-2" y="3" width="30" height="4" rx="2" fill="#8a6238" transform="rotate(32 -2 3)"/></g></g>
+  ${judge}
+  ${lay(card(292, 172, 216, 80, '#7b4f2b', 1.6))}
+  ${lay(card(308, 188, 184, 52, '#8f5f36', 1.4))}
+  ${lay(card(278, 160, 244, 14, '#b98552', 1.3))}
+  ${lay(`<polygon points="${star(400, 214, 22, 18, 12)}" fill="#f2c84b"/>`)}
+  ${lay(`<circle cx="400" cy="214" r="14" fill="#7d3553"/>`)}
+  <text x="400" y="218.5" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-weight="500" font-size="12" fill="${CARD}">EB</text>
+  ${lay(card(476, 152, 34, 8, '#6b4424', .8))}
+  <g id="thud">${lay(`<polygon points="${star(520, 126, 27, 15, 9)}" fill="#f2c84b"/>`)}<text x="520" y="129.5" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-weight="500" font-size="10" fill="#b9302a">BANG</text></g>
+  ${lay(`<polygon points="428,150 436,134 458,142 455,154" fill="#7d3553"/>`)}
+  <g transform="translate(456 146)"><g id="gavel">${lay(`<rect x="2" y="-3" width="34" height="6" fill="#d9a441"/>`)}${lay(`<rect x="28" y="-13" width="18" height="19" rx="3" fill="#6b4424"/><rect x="28" y="-8" width="18" height="3" fill="#d9a441"/>`)}${lay(`<circle r="7.5" fill="#eebd94"/>`)}</g></g>
   <!-- the prosecution (left) -->
-  ${person('prosecution', 136, 208, { robe: '#3a1f24', trim: '#f85149', hair: '#3b2a20' })}
-  <rect x="62" y="204" width="148" height="12" rx="4" fill="#7d5836"/><rect x="72" y="216" width="128" height="54" rx="4" fill="url(#wood2)"/>
-  <rect x="150" y="193" width="34" height="11" rx="2" fill="#e6edf3" opacity=".9" transform="rotate(-5 167 198)"/><rect x="92" y="196" width="26" height="8" rx="2" fill="#f85149" opacity=".8"/>
-  <text x="136" y="250" text-anchor="middle" font-family="DM Mono, monospace" font-size="9.5" letter-spacing="2" fill="#c98a86">PROSECUTION</text>
+  ${prosecution}
+  ${lay(card(66, 330, 140, 66, '#7b4f2b', 1.6))}
+  ${lay(card(54, 318, 164, 13, '#b98552', 1.3))}
+  ${lay(card(160, 306, 38, 13, '#d0453d', 1, 'transform="rotate(-6 179 312)"'))}
+  ${lay(card(72, 308, 30, 11, CARD, 1, 'transform="rotate(5 87 313)"'))}
+  ${tag(136, 362, 116, 'PROSECUTION', 1.5)}
   <!-- the defence (right) -->
-  ${person('defence', 664, 208, { robe: '#17332b', trim: '#10b981', hair: '#c98b3c' })}
-  <rect x="590" y="204" width="148" height="12" rx="4" fill="#7d5836"/><rect x="600" y="216" width="128" height="54" rx="4" fill="url(#wood2)"/>
-  <rect x="616" y="193" width="34" height="11" rx="2" fill="#e6edf3" opacity=".9" transform="rotate(4 633 198)"/><rect x="684" y="196" width="26" height="8" rx="2" fill="#10b981" opacity=".8"/>
-  <text x="664" y="250" text-anchor="middle" font-family="DM Mono, monospace" font-size="9.5" letter-spacing="2" fill="#7fc7ae">DEFENCE</text>
+  ${defence}
+  ${lay(card(594, 330, 140, 66, '#7b4f2b', 1.6))}
+  ${lay(card(582, 318, 164, 13, '#b98552', 1.3))}
+  ${lay(card(602, 306, 38, 13, '#2f9e7a', 1, 'transform="rotate(5 621 312)"'))}
+  ${lay(`<polygon points="702,300 720,300 718,318 704,318" fill="${CARD}"/><rect x="701" y="304" width="20" height="5" fill="#c96f4a"/>`)}
+  ${tag(664, 362, 86, 'DEFENCE', -1.5)}
   <!-- the clerk (centre, below the bench) -->
-  ${person('clerk', 400, 252, { robe: '#2a3344', trim: '#8b97a6', hair: '#6b7686', scale: .86 })}
-  <rect x="352" y="250" width="96" height="9" rx="3" fill="#7d5836"/><rect x="360" y="259" width="80" height="34" rx="3" fill="url(#wood2)"/>
-  <text x="400" y="281" text-anchor="middle" font-family="DM Mono, monospace" font-size="8.5" letter-spacing="2" fill="#9da7b3">CLERK</text>`;
+  ${clerk}
+  ${lay(card(358, 356, 84, 42, '#7b4f2b', 1.4))}
+  ${lay(card(348, 346, 104, 12, '#b98552', 1.2))}
+  ${lay(card(420, 337, 22, 10, CARD, .8, 'transform="rotate(-4 431 342)"'))}
+  ${lay(`<rect x="362" y="338" width="12" height="9" rx="2" fill="#2e3850"/><rect x="365" y="330" width="6" height="9" fill="#d9a441"/>`)}
+  ${tag(400, 378, 60, 'CLERK', 1, 10)}
+  <!-- card confetti, shown only when the book's verdict is VALIDATED -->
+  <g id="confetti">${Array.from({ length: 26 }, (_, i) => { const x = Math.round(40 + rnd() * 720), y = Math.round(30 + rnd() * 170); return `<rect x="${x}" y="${y}" width="7" height="7" fill="${CONF[i % CONF.length]}" transform="rotate(${Math.round(rnd() * 90)} ${x} ${y})"/>`; }).join('')}</g>`;
 }
 function setSpeaker(s) { for (const k of Object.keys(NAMES)) document.getElementById(`ch-${k}`)?.classList.toggle('speaking', k === s); }
 function bang() { for (const id of ['gavel', 'thud']) { const g = document.getElementById(id); if (!g) continue; g.classList.remove('bang'); void g.getBoundingClientRect(); g.classList.add('bang'); } }
+// The faces after the gavel. They follow the book's verdict word and nothing else: decoration, not a second opinion.
+const FACES = {
+  VALIDATED: { prosecution: 'wince', defence: 'cheer', clerk: 'cheer', jury: ['cheer'] },
+  NULL: { prosecution: 'cheer', defence: 'wince', clerk: 'gasp', jury: ['gasp', 'wince', 'gasp', 'idle', 'wince'] },
+  UNDERPOWERED: { prosecution: 'wince', defence: 'wince', clerk: 'gasp', jury: ['gasp', 'idle', 'wince', 'gasp', 'idle'] },
+  other: { prosecution: 'gasp', defence: 'gasp', clerk: 'idle', jury: ['gasp', 'idle', 'gasp', 'gasp', 'idle'] },
+};
+function setMood(word) {
+  const f = word ? FACES[word] ?? FACES.other : null, sc = $('scene');
+  if (word) sc.dataset.mood = word; else delete sc.dataset.mood;
+  for (const k of Object.keys(NAMES)) { const n = document.getElementById(`ch-${k}`); if (n) n.dataset.face = f?.[k] ?? 'idle'; }
+  sc.querySelectorAll('.jur').forEach((n, i) => { n.dataset.face = f ? f.jury[i % f.jury.length] : 'idle'; });
+}
 
 // ── playing a case ───────────────────────────────────────────────────────────
 let cse = null, beats = [], at = -1, voted = false, auto = false, timer = null, speedIx = 0;
@@ -525,6 +715,7 @@ function showBeat(i) {
   const q = $('quote'); q.classList.toggle('hide', !b.quote); q.textContent = b.quote ?? ''; q.classList.toggle('long', (b.quote ?? '').length > 320); q.scrollTop = 0;
   bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop');
   setSpeaker(b.speaker);
+  setMood(endIx() >= 0 && i >= endIx() ? (cse.kind === 'inquest' ? 'RULING' : cse.verdict.word) : null);
   fillTray(i, i); renderChecks(i);
   const needVote = b.kind === 'vote' && !voted;
   $('vote').classList.toggle('hide', !needVote);
