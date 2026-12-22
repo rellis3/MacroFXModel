@@ -10,6 +10,7 @@ import * as RG from './regimeBoardView.js';
 import * as RL from './releasesBoardView.js';
 import * as VB from './volBoardView.js';
 import * as CS from './ccyStrengthView.js';
+import { load as loadStrength } from './ccyStrengthRead.js';   // the terminal's one strength read: the core dataset (2026-12-22)
 import * as LV from './liveLayerView.js';
 
 const BOARDS = [
@@ -30,11 +31,11 @@ export function mountOverview(getJson) {
   const doc = typeof document !== 'undefined' ? document : null; if (!doc) return;
   const root = doc.getElementById('csx'); if (root) CS.mount(root, { getJson });
   const sum = doc.getElementById('csxsum');
-  if (sum && getJson && !sum.dataset.busy) { sum.dataset.busy = '1'; Promise.resolve(getJson('/api/ccy-strength')).then(p => { sum.innerHTML = CS.summaryLineHtml(p); }).catch(() => { sum.innerHTML = CS.summaryLineHtml(null); }).finally(() => { delete sum.dataset.busy; }); }
+  if (sum && getJson && !sum.dataset.busy) { sum.dataset.busy = '1'; Promise.resolve(loadStrength(getJson)).then(p => { sum.innerHTML = CS.summaryLineHtml(p); }).catch(() => { sum.innerHTML = CS.summaryLineHtml(null); }).finally(() => { delete sum.dataset.busy; }); }
 }
 
 /** The one-line strength summary wherever a tab leaves a [data-cs-sum] slot (the Assets tab, 2026-11-30: it had its own live strip, a second strength
- *  board). One /api/ccy-strength read per 90 s, shared by every slot; a repaint between reads puts the last line back without a fetch. */
+ *  board). One read of the core strength (js/terminal/ccyStrengthRead.js) per 90 s, shared by every slot; a repaint between reads puts the last line back without a fetch. */
 const SUM = { at: 0, html: '', busy: false };
 export function fillStrengthSummaries(getJson, doc = typeof document !== 'undefined' ? document : null, now = Date.now()) {
   if (!doc) return;
@@ -42,7 +43,7 @@ export function fillStrengthSummaries(getJson, doc = typeof document !== 'undefi
   put();
   if (SUM.busy || !getJson || (SUM.html && now - SUM.at < 90e3) || !doc.querySelector('[data-cs-sum]')) return;
   SUM.busy = true;
-  return Promise.resolve().then(() => getJson('/api/ccy-strength')).then(p => CS.summaryLineHtml(p)).catch(() => CS.summaryLineHtml(null))
+  return Promise.resolve().then(() => loadStrength(getJson)).then(p => CS.summaryLineHtml(p)).catch(() => CS.summaryLineHtml(null))
     .then(html => { SUM.html = html; SUM.at = now; SUM.busy = false; put(); });
 }
 export const _sum = SUM;

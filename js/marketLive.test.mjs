@@ -53,14 +53,16 @@ test('ccyStrength: base counts for, quote against, ranked', () => {
   assert.equal(by.GBP.rank, 1);
 });
 
-import { dayType, riskTape, tapeHistory, tapeSince, priceAt, reaction, retailSince, nudges, sessionOf } from './marketLive.js';
+import { dayPosition, riskTape, tapeHistory, tapeSince, priceAt, reaction, retailSince, nudges, sessionOf } from './marketLive.js';
+import * as ML from './marketLive.js';
 
-test('dayType: the day forecaster\'s rule', () => {
-  assert.equal(dayType(0.2, 0.3), 'quiet');
-  assert.equal(dayType(0.9, 1.0), 'trend up');
-  assert.equal(dayType(-0.6, 1.0), 'trend down');
-  assert.equal(dayType(0.2, 1.0), 'range');
-  assert.equal(dayType(null, null, 5, 8), 'trend up');   // no unit: the raw move against the raw range
+test('dayPosition: where price sits in the day\'s range, in words; no day-type word (day-type-expansion is NULL)', () => {
+  assert.equal(dayPosition(0.05), "near the low of the day's range");
+  assert.equal(dayPosition(0.2), "near the low of the day's range");
+  assert.equal(dayPosition(0.42), 'mid-range');             // gold on 2026-12-22: 42% of its range after a full bounce read "trend down"
+  assert.equal(dayPosition(0.8), "near the high of the day's range");
+  assert.equal(dayPosition(null), null);
+  assert.equal(ML.dayType, undefined, 'the day-type rule is gone');
 });
 
 test('sessionOf: London wall hours', () => {
@@ -79,9 +81,17 @@ test('riskTape: equities for, havens against, AUD/NZD for; gold shown, not score
   assert.equal(t.legs.havens, -0.4);
   assert.equal(t.legs.gold, -0.3);
   assert.equal(t.score, 0.47);                    // mean of 0.7, 0.4, 0.3
+  assert.deepEqual(t.equity, { u: 0.7, word: 'up', n: 2, of: 4 }, 'the equity leg on its own, beside the composite');
   assert.equal(riskTape({}, []), null);
   const h = []; tapeHistory(h, t, 1); tapeHistory(h, t, 2); tapeHistory(h, { label: 'mixed' }, 3);
   assert.deepEqual(h.map(x => x.at), [1, 3]);
+});
+
+test('riskTape: the composite can hide its largest leg, so the equity leg is returned on its own (2026-12-22: equities -1.15u read "mixed")', () => {
+  const t = riskTape({ NQ: { nowU: -1.2 }, SPX500: { nowU: -1.1 } }, [{ ccy: 'JPY', score: 0.1 }, { ccy: 'CHF', score: 0.02 }, { ccy: 'AUD', score: 0.3 }, { ccy: 'NZD', score: 2.2 }]);
+  assert.equal(t.label, 'mixed'); assert.equal(t.equity.u, -1.15); assert.equal(t.equity.word, 'down');
+  assert.equal(riskTape({}, [{ ccy: 'JPY', score: 1 }]).equity, null);
+  assert.equal(ML.legWord(0.1), 'flat'); assert.equal(ML.legWord(0.3), 'up'); assert.equal(ML.legWord(null), null);
 });
 
 test('tapeSince: "since at least" when the history began mid-day with one label (a restart with no saved history)', () => {
@@ -116,6 +126,9 @@ test('nudges: new p75/p90 lines, a new strongest or weakest, a tape turn; each o
   const cur = { markets: { GBPJPY: { touched: ['up p50', 'up p75'], nowU: 1.6 } }, ccy: [{ ccy: 'AUD' }, { ccy: 'JPY' }], tape: { label: 'risk-on', score: 0.4, legs: {} } };
   const n = nudges(prev, cur, fired);
   assert.deepEqual(n.map(x => x.key.split(':')[0]), ['line', 'top', 'tape']);
+  assert.match(n[2].text, /Live price tape \(intraday composite, not the core risk state\) turned risk-on/);
+  // a new first place inside the noise floor (clear: false) is not announced as a new strongest
+  assert.deepEqual(nudges({ ccy: [{ ccy: 'GBP' }, { ccy: 'JPY' }] }, { ccy: [{ ccy: 'AUD', clear: false }, { ccy: 'JPY' }] }, new Set()).map(x => x.key), []);
   assert.equal(nudges(prev, cur, fired).length, 0);
   assert.equal(nudges(null, cur, fired).length, 0);
 });
@@ -128,9 +141,13 @@ test('refLevels: yesterday and the week open', () => {
   assert.equal(refLevels(d1, '2026-11-23').pdh, 2);
   assert.equal(refLevels([], '2026-11-23'), null);
 });
-test('view: unit, span used, path times', () => {
-  const v = view({ markets: { X: { open: 100, hi: 101, lo: 99.5, last: 100.5, path: [[0, 100], [300000, 100.5]] } } }, { X: { levels: { open: 100, up: { p50: 101 }, down: { p50: 99 } } } });
+test('view: unit, range used copied from the core rows (never computed here), position words, path times', () => {
+  const st = { markets: { X: { open: 100, hi: 101, lo: 99.5, last: 100.5, path: [[0, 100], [300000, 100.5]] } } }, cards = { X: { levels: { open: 100, up: { p50: 101 }, down: { p50: 99 } } } };
+  const v = view(st, cards, { X: { used: 0.6, forecastDate: '2026-12-22', basis: 'hl_p50' } });
   assert.equal(v.X.u, 1);
-  assert.equal(v.X.spanUsed, 0.75);
+  assert.equal(v.X.rangeUsed, 0.6); assert.deepEqual(v.X.rangeUsedOf, { forecastDate: '2026-12-22', basis: 'hl_p50', why: null });
+  assert.equal(v.X.spanUsed, undefined, 'the p50-to-p50 span figure is gone'); assert.equal(v.X.dayType, undefined);
+  assert.equal(v.X.where, 'mid-range');
+  assert.equal(view(st, cards).X.rangeUsed, null, 'no core rows: no figure, no fallback to another definition');
   assert.deepEqual(v.X.pathT, [0, 300000]);
 });

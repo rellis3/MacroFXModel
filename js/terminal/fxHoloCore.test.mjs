@@ -11,8 +11,8 @@ const P = { ok: true, asOf: '2026-11-20T14:00:00Z', closed: false, closeLabel: n
   '1W': { available: false, reason: 'only 9 of 28 pairs had prices and a normal move for 1W', pairs: 9 } } };
 
 test('model reads the real payload shape and keeps unavailable windows with their reason', () => {
-  const m = holoModel(P); assert.equal(m.ok, true); assert.deepEqual(m.windows.map(w => w.key), ['1H', '4H', '1D', '1W']);
-  assert.equal(m.windows[3].available, false); assert.match(m.windows[3].reason, /9 of 28/);
+  const m = holoModel(P); assert.equal(m.ok, true); assert.deepEqual(m.windows.map(w => w.key), ['TODAY', '1H', '4H', '1D', '1W']);   // today is the headline window (2026-12-22); this payload has no today reading
+  assert.equal(m.windows[0].available, false); assert.equal(m.windows[4].available, false); assert.match(m.windows[4].reason, /9 of 28/);
   assert.equal(m.score['1H'].CHF, P.horizons['1H'].scores[0].score); assert.equal(m.rank['1D'].USD, 1);
   assert.equal(defaultWindow(m), '1D'); assert.equal(shortestWindow(m), '1H');
 });
@@ -65,9 +65,18 @@ test('labels never overlap; higher priority wins; out-of-bounds dropped', () => 
   const shown = it.filter(x => x.show); assert.equal(it[1].show, true); assert.equal(it[1].y, 12); assert.equal(it[4].show, false);
   for (const a of shown) for (const b of shown) if (a !== b) assert.ok(!(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h));
 });
+test('today is the window the view opens on and the show line reads; a leader inside the noise floor is not named (2026-12-22)', () => {
+  const td = hz([0.42, 0.4, 0.1, -1.3, 0.2, 0.2, -0.3, 0.3]);
+  const p = { ...P, horizons: { ...P.horizons, TODAY: { ...td, lead: { leader: null, laggard: 'JPY', gapTop: 0.02, gapBottom: 1 } } } };
+  const m = holoModel(p);
+  assert.equal(defaultWindow(m), 'TODAY'); assert.equal(shortestWindow(m), 'TODAY');
+  const w = windowState(m, 'TODAY'); assert.equal(w.leader, null); assert.equal(w.laggard, 'JPY');
+  const t = fxgridScript(m);
+  assert.match(t, /^So far today, no currency is clearly the strongest of the eight; the yen is the weakest\./); assert.match(t, /typical moves/); assert.doesNotMatch(t, /is next strongest/);
+});
 test('script: plain words, rounded, no forecast wording', () => {
   const t = fxgridScript(holoModel(P));
-  assert.match(t, /^Over the last hour, the Swiss franc is the strongest/); assert.match(t, /the yen the weakest/); assert.match(t, /2\.2 times a usual move/); assert.match(t, /not a forecast/);
+  assert.match(t, /^Over the last hour, the Swiss franc is the strongest/); assert.match(t, /the yen the weakest/); assert.match(t, /about 2\.2 typical moves/); assert.match(t, /not a forecast/);
   assert.doesNotMatch(t, /\bwill\b|expect|target|signal/i); assert.ok(t.split(/\s+/).length < 75);
   assert.equal(sg(1.234), '+1.2'); assert.equal(sg(-0.01), '0.0'); assert.equal(sg(undefined), 'n/a');
 });

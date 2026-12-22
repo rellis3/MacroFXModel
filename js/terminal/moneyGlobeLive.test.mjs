@@ -40,9 +40,11 @@ test('currency strength: one glow per currency at its home, strongest first, fla
 });
 test('the live line says who is open and who is strong, and says so when it cannot', () => {
   const c = [{ name: 'London', open: true }, { name: 'New York', open: true }, { name: 'Tokyo', open: false }];
-  assert.equal(liveLine(c, strengthSpots({ data: { ccys: { USD: { today: { score: 1.2 } }, JPY: { today: { score: -0.94 } } } } })), '● open now: London, New York  ·  by price since 00:00 London: strongest USD +1.2σ, weakest JPY −0.9σ');
+  assert.equal(liveLine(c, strengthSpots({ data: { ccys: { USD: { today: { score: 1.2 } }, JPY: { today: { score: -0.94 } } } } })), '● open now: London, New York  ·  by price since 00:00 London: strongest USD +1.2×, weakest JPY −0.9×');   // typical moves (×), labelled σ until 2026-12-22; numbers unchanged
+  // the core's noise-floor rule: a first place inside the floor is not named
+  assert.match(liveLine(c, strengthSpots({ data: { windows: { today: { lead: { leader: null, laggard: 'JPY' } } }, ccys: { USD: { today: { score: 1.2 } }, EUR: { today: { score: 1.19 } }, JPY: { today: { score: -0.94 } } } } })), /no clear leader, weakest JPY −0\.9×$/);
   assert.match(liveLine([{ name: 'Tokyo', open: false }], []), /none of the four centres.*not available/);
-  assert.match(liveLine(c, strengthSpots({ data: { ccys: { USD: { today: { score: 0.1 } }, JPY: { today: { score: -0.1 } } } } })), /inside a quarter of a normal move/);
+  assert.match(liveLine(c, strengthSpots({ data: { ccys: { USD: { today: { score: 0.1 } }, JPY: { today: { score: -0.1 } } } } })), /inside a quarter of a typical move/);
 });
 test('flow: a bigger arc runs faster; an end glows as a particle reaches it', () => {
   assert.equal(flowRate(0), 0.55); assert.ok(Math.abs(flowRate(1) - 2.15) < 1e-9); assert.equal(flowRate(9), flowRate(1)); assert.equal(flowRate(NaN), 0.55); assert.ok(flowRate(0.5) > flowRate(0.2));

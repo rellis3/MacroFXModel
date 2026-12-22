@@ -41,6 +41,8 @@ export function toneData(ml, flags, gpr) {
   const on = (flags?.flags ?? []).filter(f => f?.on).map(f => ({ label: f.label, detail: f.detail ?? '' }));
   const ccy = (Array.isArray(ml?.ccy) ? ml.ccy : []).filter(c => c?.ccy && fin(c.score)).sort((a, b) => b.score - a.score);
   return { label: String(tape?.label ?? '').toLowerCase() || null, score: fin(tape?.score) ? tape.score : null, legs: tape?.legs ?? {}, flags: flags?.flags ?? [], flagsOn: on, flagsTotal: flags?.total ?? (flags?.flags ?? []).length,
+    // the site's one risk word is the core risk state (/api/market-live .risk, js/core/riskLead.js compactRisk); the price tape is named as a tape beside it
+    core: ml?.risk?.direction ? { direction: ml.risk.direction, score: fin(ml.risk.score) ? ml.risk.score : null } : null,
     level: flags?.level ?? null, ccy, gpr: fin(gpr?.level) ? { level: gpr.level, z: gpr.z, trend: gpr.trend, asOf: gpr.asOfDate } : null };
 }
 export function toneText(d) {
@@ -50,7 +52,9 @@ export function toneText(d) {
   const LEG = { equities: 'equities', havens: 'the havens', commodityFx: 'the commodity currencies', gold: 'gold' };
   const legs = Object.entries(d.legs ?? {}).filter(([k, v]) => LEG[k] && fin(v) && Math.abs(v) >= 0.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2);
   const led = (d.label === 'risk-off' || d.label === 'risk-on') && legs.length ? `, led by ${list(legs.map(([k, v]) => `${LEG[k]} ${v > 0 ? 'up' : 'down'}`))}` : '';
-  t.push(d.label ? `Market tone: ${d.label === 'mixed' ? 'mixed, no clear risk direction' : d.label}${led}.` : 'Market tone.');
+  // with the core risk state on the payload the line leads with it and names the tape as the live price tape (2026-12-22: one risk word on the site)
+  if (d.core) t.push(`The core risk state is ${d.core.direction}.${d.label ? ` The live price tape today is ${d.label === 'mixed' ? 'mixed, no clear direction' : d.label}${led}.` : ''}`);
+  else t.push(d.label ? `Market tone: ${d.label === 'mixed' ? 'mixed, no clear risk direction' : d.label}${led}.` : 'Market tone.');
   if (d.flagsTotal && !d.flagsOn.length && (d.label === 'risk-off' || d.label === 'risk-on')) t.push(`None of the ${numWord(d.flagsTotal)} stress flags is on, so this is prices moving, not stress building.`);
   else if (d.flagsTotal) t.push(d.flagsOn.length ? `${cap1(numWord(d.flagsOn.length))} of ${numWord(d.flagsTotal)} stress flag${d.flagsTotal === 1 ? '' : 's'} ${d.flagsOn.length === 1 ? 'is' : 'are'} on: ${list(d.flagsOn.slice(0, 3).map(f => (/^[A-Z]{2,}/.test(f.label) ? f.label : f.label[0].toLowerCase() + f.label.slice(1))))}.` : `None of the ${numWord(d.flagsTotal)} stress flags is on.`);
   if (d.ccy.length >= 4) t.push(`The strongest currency today is ${CCY[d.ccy[0].ccy] ?? d.ccy[0].ccy}, the weakest ${CCY[d.ccy[d.ccy.length - 1].ccy] ?? d.ccy[d.ccy.length - 1].ccy}.`);
@@ -61,7 +65,7 @@ function toneHtml(d) {
   const mx = Math.max(0.5, ...d.ccy.map(c => Math.abs(c.score)));
   const legs = Object.entries(d.legs ?? {}).filter(([, v]) => fin(v));
   return `<div class="bp-grid ${d.ccy.length ? 'bp-g3' : 'bp-g2'}">
-  <section class="bp-box bp-gauge"><h3>RISK TAPE</h3><div class="bp-big bp-${tone}">${esc((d.label ?? '—').toUpperCase())}</div>
+  <section class="bp-box bp-gauge"><h3>${d.core ? `CORE RISK STATE: ${esc(d.core.direction.toUpperCase())}${fin(d.core.score) ? ` · R ${d.core.score > 0 ? '+' : ''}${d.core.score.toFixed(2)}` : ''} · ` : ''}LIVE PRICE TAPE</h3><div class="bp-big bp-${tone}">${esc((d.label ?? '—').toUpperCase())}</div>
     <div class="bp-meter"><i style="left:${((sc + 1) / 2 * 100).toFixed(1)}%"></i><span>RISK-OFF</span><span>RISK-ON</span></div>
     <div class="bp-legs">${legs.map(([k, v], i) => `<div class="bp-row" style="--i:${i}"><span>${esc(k.replace(/([A-Z])/g, ' $1').toUpperCase())}</span><b class="bp-${v > 0.05 ? 'up' : v < -0.05 ? 'dn' : 'tx'}">${v > 0 ? '+' : ''}${v.toFixed(2)}</b></div>`).join('')}</div></section>
   <section class="bp-box"><h3>STRESS FLAGS · ${d.flagsOn.length} OF ${d.flagsTotal} ON</h3>${d.flags.map((f, i) => `<div class="bp-flag ${f.on ? 'on' : ''}" style="--i:${i}"><i></i><div><b>${esc(f.label)}</b><small>${esc(f.detail ?? (f.on ? 'on' : 'off'))}</small></div></div>`).join('')}

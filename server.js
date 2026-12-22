@@ -8912,13 +8912,20 @@ async function _mlTick() {
       ML.step(_ml.state, prices, now);
     }
     const prev = _ml.at ? { markets: _ml.view, ccy: _ml.ccy, tape: _ml.tape } : null;
-    _ml.view = ML.view(_ml.state, _ml.cards); _ml.ccyU = ML.ccyStrength(Object.fromEntries(Object.entries(_ml.view).filter(([n]) => !_ml.cards[n]?.extra)));
+    // RANGE USED (owner 2026-12-22, one definition): the core's rows (js/core/rangeUsed.js) are built from this very state and copied onto each market,
+    // so the cards, the book tape, the Monitor, the vol clock and the live-layer board all show the one number. Core down = no figure (no fallback).
+    try { _ml.ru = await _ruBuild(now); } catch (e) { _ml.ru = null; console.warn('[market-live] range used', e.message); }
+    _ml.view = ML.view(_ml.state, _ml.cards, _ml.ru?.data?.markets ?? null); _ml.ccyU = ML.ccyStrength(Object.fromEntries(Object.entries(_ml.view).filter(([n]) => !_ml.cards[n]?.extra)));
     // currency strength = the core today window, since 00:00 London (owner 2026-12-03; js/core/ccyStrength.js todayRows). Core down -> [] (no fallback to the mean-u rows).
     // Rebuilt at most every 5 minutes from here: each rebuild refreshes the strength feed's OANDA bars (28 M5 pulls), which otherwise only run while a tab is open.
     try { const fresh = _coreCcysSc.body && Date.now() - _coreCcysSc.at < 5 * 60_000; _ml.ccy = (await import('./js/core/ccyStrength.js')).todayRows(fresh ? _coreCcysSc.body : await _coreCcysStore()); }
     catch (e) { _ml.ccy = []; console.warn('[market-live] core ccy', e.message); }
     const nHist = _ml.tapeHist.length;
-    _ml.tape = ML.riskTape(_ml.view, _ml.ccyU);   // the risk tape keeps the mean-u rows: its legs are averaged with the equity indices in u ML.tapeHistory(_ml.tapeHist, _ml.tape, now);
+    _ml.tape = ML.riskTape(_ml.view, _ml.ccyU);   // the price tape keeps the mean-u rows: its legs are averaged with the equity indices in u
+    ML.tapeHistory(_ml.tapeHist, _ml.tape, now);   // 2026-12-22: this call had sat inside the comment above since 2026-12-03, so no label history was kept ("since" was always empty)
+    // THE RISK WORD (owner 2026-12-22, one lead): the core risk state, compact, travels with the live payload so the header chip and the cards read the
+    // core's word, number and as-of, with the price tape's equity leg beside it. At most every 5 minutes; core down = null (the chip says so).
+    if (!_ml.riskAt || now - _ml.riskAt > 5 * 60_000) { _ml.riskAt = now; try { _ml.risk = (await import('./js/core/riskLead.js')).compactRisk(await _coreRiskStore()); } catch (e) { _ml.risk = null; console.warn('[market-live] core risk', e.message); } }
     _ml.tapeSince = ML.tapeSince(_ml.tapeHist, _ml.tapeFrom, _dsLondonMs(date, 0));
     if (_ml.tapeHist.length !== nHist) await kv.put(_ML_TAPE_KEY(date), JSON.stringify({ hist: _ml.tapeHist, from: _ml.tapeFrom }), { expirationTtl: 3 * 86400 }).catch(e => console.warn('[market-live] tape history', e.message));
     _ml.at = new Date(now).toISOString();
@@ -8937,11 +8944,51 @@ async function _mlTick() {
     }
   } finally { _mlBusy = false; }
 }
-const _mlPayload = () => ({ ok: !!_ml.at, date: _ml.date, runDate: _ml.runDate, at: _ml.at, open: _fxWeekOpen(Date.now()), markets: _ml.view, ccy: _ml.ccy, ccyUnit: 'σ', ccySource: '/api/core/ccy-strength today (since 00:00 London)', ccyU: _ml.ccyU ?? [],
+const _mlPayload = () => ({ ok: !!_ml.at, date: _ml.date, runDate: _ml.runDate, at: _ml.at, open: _fxWeekOpen(Date.now()), markets: _ml.view, ccy: _ml.ccy, ccyUnit: 'typical moves', ccyUnitNote: 'unit renamed 2026-12-22 (was σ): 1.0 = the median absolute move of a typical currency for the time of day, about 0.67 of a standard deviation; the numbers did not change', ccySource: '/api/core/ccy-strength today (since 00:00 London)', ccyU: _ml.ccyU ?? [],
+  risk: _ml.risk ?? null,   // the core risk state, compact (js/core/riskLead.js compactRisk): the one risk word
+  rangeUsed: _ml.ru?.data ? { definition: _ml.ru.data.definition, forecast: _ml.ru.data.forecast, check: _ml.ru.data.check, source: '/api/core/range-used' } : null,
   tape: _ml.tape ? { ..._ml.tape, since: _ml.tapeHist?.at(-1)?.at ? new Date(_ml.tapeHist.at(-1).at).toISOString() : null, sinceAtLeast: !!_ml.tapeSince?.atLeast, history: (_ml.tapeHist ?? []).map(h => ({ at: new Date(h.at).toISOString(), label: h.label })) } : null,
   reactions: _ml.reactions ?? [], retail: _ml.retail ?? null, extra: Object.keys(_ml.cards ?? {}).filter(n => _ml.cards[n]?.extra),
   note: 'Where each market is now against the open, in u (the day\'s p50 distance; for the equity indices and gold off the book, half the median daily range). A description, not a forecast or a call.' });
 svcInterval('marketLive', () => _mlTick().catch(e => console.warn('[market-live]', e.message)), 60_000);
+// ── dataset: RANGE USED (js/core/rangeUsed.js, layer 3; owner 2026-12-22 "I don't want the same site showing contradictory info") ──
+// One definition: today's high minus low (the live layer's day, from 00:00 London) over the forecast's fitted median daily high-low range
+// (ladder_flat.hl_p50) for that market and that London date. Built in process from the live layer's state and the forecast store; no new pull.
+// After ~22:00 London the forecast store has rolled to tomorrow's session, so today's median is read from the dated store (one KV read, kept).
+let _ruDated = { date: null, body: null, at: 0 };
+async function _ruForecastDated(date) {
+  if (!date || forecastState.latest?.session_date === date) return null;
+  if (_ruDated.date === date && (_ruDated.body || Date.now() - _ruDated.at < 10 * 60_000)) return _ruDated.body;
+  let body = null;
+  try { const p = await _coreVfDay(kv, date, { kvSafe: true, jsonSafe: true }); if (p?.instruments) body = { session_date: p.session_date ?? date, computed_at: p.computed_at ?? null, instruments: _ruSlim(p.instruments) }; } catch { body = null; }
+  _ruDated = { date, body, at: Date.now() };
+  return body;
+}
+const _ruSlim = ins => Object.fromEntries(Object.entries(ins ?? {}).map(([k, f]) => [k, { hl_median: f?.hl_median ?? null, stale: !!f?.stale, ladder_flat: f?.ladder_flat ? { hl_p50: f.ladder_flat.hl_p50 } : null }]));
+// The forecast check: the fitted median and the forecaster's older hl_median line scored on the same market-days the desk's thesis-vs-reality record
+// holds (realised London-day ranges, js/volCheck.js). Built in the background, one stored day at a time (each read once per boot), refreshed 6-hourly.
+const _ruCheck = { at: 0, body: null, busy: false, days: new Map() };
+function _ruCheckKick() {
+  if (_ruCheck.busy || process.uptime() < 240 || (_ruCheck.at && Date.now() - _ruCheck.at < 6 * 3600_000)) return;   // not in the first four minutes after a start: a restart already reloads a lot (CLAUDE.md), and this line can wait
+  _ruCheck.busy = true;
+  (async () => {
+    const RU = await import('./js/core/rangeUsed.js'), st = await _trLoad();
+    for (const d of st.days.map(x => x.date).filter(Boolean)) {
+      if (_ruCheck.days.has(d)) continue;
+      const [raw, fc] = await Promise.all([kv.get(_TR_DAY_KEY(d)).catch(() => null), _coreVfDay(kv, d, { kvSafe: true, jsonSafe: true }).catch(() => null)]);
+      let rows = null; try { rows = raw ? JSON.parse(raw).range?.rows ?? null : null; } catch { rows = null; }
+      _ruCheck.days.set(d, rows && fc?.instruments ? { date: d, rows: rows.map(r => ({ inst: r.inst, hl: r.hl })), instruments: _ruSlim(fc.instruments) } : { date: d, rows: [] });
+    }
+    _ruCheck.body = RU.forecastCheck([..._ruCheck.days.values()]); _ruCheck.at = Date.now();
+  })().catch(e => { _ruCheck.at = Date.now() - 6 * 3600_000 + 10 * 60_000; console.warn('[range-used] forecast check', e.message); }).finally(() => { _ruCheck.busy = false; });
+}
+async function _ruBuild(now = Date.now()) {
+  const RU = await import('./js/core/rangeUsed.js'), date = _ml.date ?? _dpLondonDate(now);
+  _ruCheckKick();
+  const live = Object.fromEntries(Object.entries(_ml.state?.markets ?? {}).map(([n, m]) => [n, { open: m.open, hi: m.hi, lo: m.lo, at: m.at }]));
+  return RU.coreStore({ date, live, latest: forecastState.latest, dated: await _ruForecastDated(date), check: _ruCheck.body, open: _fxWeekOpen(now) }, now);
+}
+async function _coreRuStore() { if (!_ml.at) await _mlTick().catch(() => {}); return _ruBuild(Date.now()); }
 // GET /api/market-live: every market on the book now (move since the open in u and %, the day's range, sessions, day type, lines touched,
 // a 15-minute path), the currency strength, the risk tape, release reactions and retail positioning since the morning. ?date=YYYY-MM-DD: a
 // stored day (written at 21:05 London). Market data, no trade levels: the desk login reads it too.
@@ -23270,6 +23317,7 @@ async function _coreRiskStore() {
   return RS.coreStore({ bias, flags }, Date.now());
 }
 app.get('/api/core/risk-state', _coreStoreRoute(_coreRiskStore));
+app.get('/api/core/range-used', _coreStoreRoute(_coreRuStore));   // range used, the one definition (js/core/rangeUsed.js; the store is built beside the live layer above)
 // The core's own R (2026-12-06, step 1 of retiring Bias V1). Same raw series and the same arithmetic as the bias engine's gather ('risk' step of
 // _beGather: CBOE VIX / VIX3M, the FRED cache as fallback, HY OAS from the FRED cache; OANDA SPX500_USD daily for the 20-day return) and its riskScore,
 // via js/core/riskState.js riskInputs / computeR. Stored write-once each London weekday at the same 05:30-06:00 issue window (KV core_risk_r_<date>,
@@ -24237,7 +24285,7 @@ app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore, 'state-risk': _coreStateRiskStore, 'market-stats': () => _coreMarketStatsIndex(), 'rates-read': () => _coreRatesReadStore() });
+  'session-refs': _coreSessionRefsStore, 'range-used': () => _coreRuStore(), 'laptop-jobs': _coreLaptopJobsStore, 'state-risk': _coreStateRiskStore, 'market-stats': () => _coreMarketStatsIndex(), 'rates-read': () => _coreRatesReadStore() });
 // ── THE MORNING, REPLAYED (js/core/morningReplay.js, layer 5: explaining work the desk has already done) ──────────────────
 // morning-replay.html walks one stored morning scene by scene, in the desk's own top-down order. Nothing is re-run and nothing
 // is invented: every scene is a quotation from `desk_run_<date>`, which keeps each analyst's report and what it was handed,
@@ -39146,6 +39194,7 @@ const _llLayer = _mountLiveLayer(app, {
   },
   selfJson: async p => { const r = await fetch(`http://127.0.0.1:${PORT}${p}`, { signal: AbortSignal.timeout(60_000) }); if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); },
   clMarket: _clMarket, clYield: _clYield, ylOfficial: _ylOfficial, YL: _YL, getSession: getSessionStatus, isFxOpen: _llIsFxOpen,
+  rangeUsed: async () => (await _coreRuStore())?.data ?? null,   // range used is the core's one number (js/core/rangeUsed.js), never recomputed in the live layer
   strengthState: () => app.locals.strengthFeed?.state ?? null,
 });
 svcInterval('dailyRead', () => svcRun('dailyRead', () => dailyRead.tick('scheduled')), 5 * 60_000);

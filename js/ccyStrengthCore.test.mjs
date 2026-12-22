@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { CCYS, PAIRS, HORIZONS, priceAt, normalMoves, weekdayBars, fitStrength, buildStrength, describeStrength } from './ccyStrengthCore.js';
 import { makeStrengthFeed } from './deskBoardRoutes.js';
 import { boardHtml, geometry, stampHtml } from './terminal/ccyStrengthView.js';
+import { fromCore } from './terminal/ccyStrengthRead.js';
+import { coreStore as coreStrength } from './core/ccyStrength.js';
 
 const H = 3600e3;
 const NOW = Date.parse('2026-11-12T14:37:00Z');
@@ -93,7 +95,7 @@ test('a shut market is flagged and a flat window says so; too few pairs is repor
 test('the footer is by rule: strongest vs weakest, the spread, whether one currency is doing the moving; ordering only', () => {
   const p = buildStrength({ bars: barsFrom({ USD: 1.5, EUR: -1.5, GBP: 0, JPY: 0, CHF: 0, CAD: 0, AUD: 0, NZD: 0 }), now: NOW });
   const s = describeStrength(p, '1D');
-  assert.match(s, /^Strongest vs weakest on 1D: USD vs EUR \(\+\d+\.\dσ and −\d+\.\dσ, a \d+\.\dσ spread\)\./);
+  assert.match(s, /^Strongest vs weakest on 1D: USD vs EUR \(\+\d+\.\d× and −\d+\.\d×, a \d+\.\d× spread, in typical moves\)\./);   // the unit named for what it is (2026-12-22)
   assert.doesNotMatch(s, /buy|sell|long|short|will|forecast/i);
   assert.equal(describeStrength(p, '2H'), null);
 });
@@ -110,28 +112,35 @@ test('the feed keeps two layers: hourly and daily history every 15 minutes, five
   t += 16 * 60e3; await feed.get(); assert.equal(seen.H1, 56); assert.equal(seen.D, 56);
 });
 
-test('the board: four pills with 1H pressed, eight rows sorted by the window, labelled price-based/live against the analyst read, ghost from the last refresh, tokens only', () => {
+// 2026-12-22 (one read): the board draws the CORE dataset (js/core/ccyStrength.js over this engine, through js/terminal/ccyStrengthRead.js), not the raw
+// engine payload: today is the headline window, the four rolling windows are a switch on the same board, the unit is typical moves.
+test('the board: one read (the core), today plus the four rolling windows on one switch, eight rows sorted by the window, ghost from the last refresh, tokens only', () => {
   const truth = { USD: 1, EUR: -1, GBP: 0.5, JPY: -0.5, CHF: 0, CAD: 0.2, AUD: -0.2, NZD: 0 };
-  const p = buildStrength({ bars: barsFrom(truth), now: NOW }), prev = buildStrength({ bars: barsFrom({ ...truth, USD: 0.2, EUR: 0 }), now: NOW });
+  const core = b => fromCore(coreStrength(buildStrength({ bars: b, now: NOW }), NOW, { bars: b }));
+  const raw = buildStrength({ bars: barsFrom(truth), now: NOW }), p = core(barsFrom(truth)), prev = core(barsFrom({ ...truth, USD: 0.2, EUR: 0 }));
+  assert.deepEqual(p.horizons['1D'].scores.map(s => [s.ccy, s.score]), [...raw.horizons['1D'].scores].sort((a, b) => b.score - a.score).map(s => [s.ccy, s.score]), 'the core hands on the engine\'s scores unchanged');
   const html = boardHtml(p, '1D', prev);
-  assert.equal((html.match(/data-cshz="/g) ?? []).length, 4);
-  assert.match(html, /data-cshz="1D" aria-pressed="true"/); assert.match(html, /data-cshz="1H" aria-pressed="false"/);
+  assert.equal((html.match(/data-cshz="/g) ?? []).length, 5);
+  assert.match(html, /data-cshz="TODAY" aria-pressed="false"/); assert.match(html, /data-cshz="1D" aria-pressed="true"/); assert.match(html, /data-cshz="1H" aria-pressed="false"/);
   assert.equal((html.match(/data-ccy="/g) ?? []).length, 8);
-  assert.match(html, /price-based, live/); assert.match(html, /analyst read, daily/);
-  assert.match(html, /Strongest vs weakest on 1D: USD vs EUR/);
+  assert.match(html, /price-based, live/); assert.match(html, /one read: the core dataset/);
+  assert.match(html, /data-cswin>1D window · not adjusted for time of day/);
+  assert.match(html, /Strongest over the last 24 hours: USD at \+\d+\.\d×/);
   assert.ok(html.indexOf('data-ccy="USD"') < html.indexOf('data-ccy="EUR"'));
   assert.match(html, /class="cs-row cs-lead" data-ccy="USD" style="top:0px"/);
   const g = geometry(p.horizons['1D'], prev.horizons['1D']);
   assert.ok(g.rows.every(r => r.ghost != null), 'every row carries a ghost from the previous refresh');
   assert.equal(geometry(p.horizons['1D'], null).rows[0].ghost, null);
   assert.doesNotMatch(html, /#[0-9a-f]{3,6}\b|rgb\(/i);
-  assert.match(html, /1\.0σ is a typical currency/);
+  assert.match(html, /Unit: typical moves \(×\)/); assert.match(html, /1\.0× is about/); assert.match(html, /noise floor/);
   assert.match(stampHtml({ asOf: p.asOf, closed: true }), /market closed/);
+  // with no window chosen the board opens on today (the headline) when the core has it, else on the first window that reads
+  assert.match(boardHtml(p), p.horizons.TODAY.available ? /data-cshz="TODAY" aria-pressed="true"/ : /data-cshz="TODAY" aria-pressed="true"/);
 });
 
 test('loading, error and unavailable-window states', () => {
   assert.match(boardHtml(null), /Loading the price bars/);
-  assert.match(boardHtml({ ok: false, error: 'no price bars yet' }), /no price bars yet.*stands on its own/);
+  assert.match(boardHtml({ ok: false, error: 'no price bars yet' }), /no price bars yet.*No other strength read is shown in its place/);
   assert.match(boardHtml({ ok: true, asOf: null, horizons: { '1H': { available: false, reason: 'only 4 of 28 pairs had prices' } } }, '1H'), /only 4 of 28 pairs/);
 });
 
