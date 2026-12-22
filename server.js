@@ -3446,9 +3446,8 @@ app.use((req, res, next) => {
 // write, and every no-login read of an owner-data prefix, is only RECORDED (GET /api/anon-calls, owner only): the bots, the laptop jobs and the
 // signal copier call /api with no cookie, so the rest closes only after each recorded caller has a key. With the login off (local), nothing changes.
 const _anonLog = _makeAnonLog();
-let _anonDirty = false;
+let _anonSavedAt = 0;   // saved as calls are noted, at most every 10 minutes (no background timer)
 kv.get('anon_calls_v1', 'json').then(v => _anonLog.load(v)).catch(() => {});
-setInterval(() => { if (!_anonDirty) return; _anonDirty = false; kv.put('anon_calls_v1', JSON.stringify(_anonLog.dump())).catch(() => {}); }, 10 * 60_000).unref?.();
 app.use('/api', (req, res, next) => {
   if (!AUTH_ENABLED) return next();
   const c = req.headers.cookie ? authParseCookies(req) : {};
@@ -3461,7 +3460,8 @@ app.use('/api', (req, res, next) => {
   };
   const d = _anonDecision(req.method, req.originalUrl, who);
   if (d === 'allow') return next();
-  _anonLog.note(d === 'deny' ? `DENIED ${req.method}` : req.method, req.originalUrl, req.get('user-agent')); _anonDirty = true;
+  _anonLog.note(d === 'deny' ? `DENIED ${req.method}` : req.method, req.originalUrl, req.get('user-agent'));
+  if (Date.now() - _anonSavedAt > 10 * 60_000) { _anonSavedAt = Date.now(); kv.put('anon_calls_v1', JSON.stringify(_anonLog.dump())).catch(() => {}); }
   if (d === 'deny') return res.set('Cache-Control', 'no-store').status(401).json({ ok: false, error: 'login required (owner data). A script can send the service token: Authorization: Bearer <API_SERVICE_TOKEN>' });
   next();
 });
