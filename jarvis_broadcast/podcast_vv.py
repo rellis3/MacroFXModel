@@ -28,6 +28,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import podcast_audio as PA
+
 CAST = {
     'SOPHIE': 'vctk:p276_tight',
     'TOM': 'vctk:p243_tight',
@@ -257,8 +259,23 @@ def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int 
         for i, q in enumerate(qa):
             q['music'] = music_spans(mus[i])
             q['noise'] = noise_note(mus[i])
+    # the local checks (podcast_audio): free, on the laptop, on wavs that already exist. A BURST joins the single
+    # re-voice call the music check already makes; DRIFT is recorded only (it ranks the real fault first but separates
+    # too poorly to throw away a take on).
+    try:
+        aud = PA.note(clips)
+    except Exception as e:                       # never let a local check stop an episode
+        aud = {'bursts': {}, 'drift': [], 'parts': []}
+        log(f'burst/voice check: could not run ({e})')
+    for i, hits in sorted(aud['bursts'].items()):
+        qa[i]['bursts'] = hits
+        log(f"burst check: part {i + 1} ({ps[i]['chapter']}): " + ', '.join(f'{t} s at {x}x the take' for t, x in hits))
+    if aud['drift']:
+        log('voice drift (recorded, not acted on): ' + '; '.join(
+            f"part {i + 1} {band} voice at {t} s, {sim} like the rest of the episode" for i, band, t, sim in aud['drift']))
+
     bad = [i for i, q in enumerate(qa) if not q['ok']]
-    loud = [i for i, q in enumerate(qa) if q['ok'] and q.get('music')]
+    loud = [i for i, q in enumerate(qa) if q['ok'] and (q.get('music') or i in aud['bursts'])]
     log(f"transcript check: {len(ps) - len(bad)} of {len(ps)} chapters clean" + ''.join(f"\n  part {i + 1} ({ps[i]['chapter']}): {'; '.join(qa[i]['issues'])}" for i in bad))
     if mus is not None:
         log(f"music check: {len(ps) - len(loud) - len([i for i in bad if qa[i].get('music')])} of {len(ps)} chapters with no made-up music"
@@ -271,15 +288,23 @@ def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int 
         h2, m2 = _transcribe(r2['clips'], work / 'vv_redo_transcripts.json', tts_dir, timeout)
         for k, i in enumerate(loud, start=len(bad)):
             q = check(ps[i]['text'], h2[k])
-            sp = music_spans(m2[k]) if m2 is not None else qa[i]['music']
-            was = music_secs(qa[i]['music'])
-            if q['ok'] and music_secs(sp) < was:
+            # .get, not [...]: a part can now be here for a BURST alone, and then it has no music key at all
+            sp = music_spans(m2[k]) if m2 is not None else (qa[i].get('music') or [])
+            was = music_secs(qa[i].get('music'))
+            try:
+                nb = PA.bursts(r2['clips'][k])
+            except Exception:
+                nb = []
+            had = qa[i].get('bursts') or []
+            better = (music_secs(sp) < was) or (len(nb) < len(had))
+            if q['ok'] and better:
                 clips[i] = r2['clips'][k]
-                qa[i] = {**q, 'music': sp, 'noise': noise_note(m2[k]) if m2 is not None else qa[i].get('noise'), 'revoiced': True}
-                log(f"music check: part {i + 1} re-voiced, music now {music_secs(sp)} s (was {was} s)")
+                qa[i] = {**q, 'music': sp, 'bursts': nb,
+                         'noise': noise_note(m2[k]) if m2 is not None else qa[i].get('noise'), 'revoiced': True}
+                log(f"re-voice: part {i + 1} kept the new take (music {was} -> {music_secs(sp)} s, bursts {len(had)} -> {len(nb)})")
             else:
-                qa[i] = {**qa[i], 'music_retry': music_secs(sp), 'revoice_words_ok': q['ok']}
-                log(f"music check: part {i + 1} kept the first take (the second had {music_secs(sp)} s of music{'' if q['ok'] else ' and its words failed'})")
+                qa[i] = {**qa[i], 'music_retry': music_secs(sp), 'bursts_retry': nb, 'revoice_words_ok': q['ok']}
+                log(f"re-voice: part {i + 1} kept the first take (the second had {music_secs(sp)} s of music and {len(nb)} burst(s){'' if q['ok'] else ', and its words failed'})")
         if bad:
             r2 = {'clips': r2['clips'][:len(bad)]}
             h2 = h2[:len(bad)]
@@ -287,16 +312,30 @@ def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int 
         if not loud:
             redo = [ps[i] for i in bad]
             r2 = _voice(redo, work / 'vv_redo', tts_dir, timeout, cfg=retry_cfg)
-            h2, _ = _transcribe(r2['clips'], work / 'vv_redo_transcripts.json', tts_dir, timeout)
+            # keep the music scores: throwing them away here is how the 21 Dec scream shipped. The part had been
+            # re-voiced for a transcript fix, and the take that replaced it was never scanned by anything.
+            h2, m2 = _transcribe(r2['clips'], work / 'vv_redo_transcripts.json', tts_dir, timeout)
         still = []
         for k, i in enumerate(bad):
             q = check(ps[i]['text'], h2[k])
+            # the replacement take is scanned too, so a fix for one fault cannot quietly introduce another
+            try:
+                nb = PA.bursts(r2['clips'][k])
+            except Exception:
+                nb = []
+            extra = {'bursts': nb, 'revoiced': True}
+            if m2 is not None and k < len(m2):
+                extra['music'] = music_spans(m2[k])
+                extra['noise'] = noise_note(m2[k])
+            if nb:
+                log(f"burst check: part {i + 1} still has {len(nb)} burst(s) after the re-voice: "
+                    + ', '.join(f'{t} s at {x}x' for t, x in nb))
             if q['ok']:
                 clips[i] = r2['clips'][k]
-                qa[i] = {**q, 'revoiced': True}
+                qa[i] = {**q, **extra}
             else:
                 still.append(i)
-                qa[i] = {**q, 'revoiced': True}
+                qa[i] = {**q, **extra}
         log(f"transcript check after the re-voice: {len(bad) - len(still)} of {len(bad)} fixed"
             + ''.join(f"\n  part {i + 1} ({ps[i]['chapter']}): {'; '.join(qa[i]['issues'])}" for i in still))
         if still:
