@@ -19,8 +19,11 @@ const day = iso => { const s = String(iso ?? ''), t = Date.parse(s); return Numb
 const dmy = d => { const t = Date.parse(`${String(d ?? '').slice(0, 10)}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : null; };
 const hhmm = iso => { const t = Date.parse(String(iso ?? '')); return Number.isFinite(t) ? new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : null; };
 
-export const WORDS = { 'risk-on': 'Risk-on', neutral: 'Neutral', 'risk-off': 'Risk-off' };
-export const CLS = { 'risk-on': 'up', neutral: 'fl', 'risk-off': 'dn' };
+// THE WORD IS THE ENGINE'S: this file never writes a risk state word of its own (js/core/stateWords.test.mjs: a state word is assigned in one place). The
+// label is the core's `direction` with a capital; which side it is on is read off the word the core handed over, so a renamed word still prints as given.
+const isOn = k => /-on$/.test(String(k ?? '')), isOff = k => /-off$/.test(String(k ?? ''));
+export const wordOf = k => (k ? String(k)[0].toUpperCase() + String(k).slice(1) : null);
+export const clsOf = k => (isOn(k) ? 'up' : isOff(k) ? 'dn' : 'fl');
 
 /** The core risk-state envelope cut to what a screen needs (travels on /api/market-live .risk). null when there is no envelope. */
 export function compactRisk(env) {
@@ -43,7 +46,8 @@ export function inputsText(r) {
   return [issue, cl ? `daily closes to ${cl}, not live prices` : ''].filter(Boolean).join(', on ');
 }
 
-const ALARM_WORD = { CALM: 'calm', CAUTION: 'caution', RISK_OFF: 'risk-off' };
+// the alarm tier's own level, in lower case as the flags print it (CALM / CAUTION / RISK_OFF: the level's name, not a state decided here)
+const alarmWord = l => String(l ?? '').replace(/_/g, '-').toLowerCase();
 const eqText = e => (e && fin(e.u) ? `equities ${sg(e.u)}u today` : '');
 
 /**
@@ -55,7 +59,7 @@ export function riskLead({ risk = null, flags = null, ws = null, tape = null, de
   const r = risk?.data ? compactRisk(risk) : risk;
   const key = r?.direction ?? null, comps = [];
   const al = flags?.ok !== false && flags?.level ? { level: flags.level, active: flags.active, available: flags.available, asOf: (flags.flags ?? []).map(f => f.asOf).filter(Boolean).sort().at(-1) ?? null, on: (flags.flags ?? []).filter(f => f.on === true).map(f => f.label) } : r?.alarm ?? null;
-  if (al?.level) comps.push({ id: 'flags', name: `daily stress flags${al.asOf ? ` (closes of ${day(al.asOf) ?? dmy(al.asOf)})` : ''}`, word: ALARM_WORD[al.level] ?? String(al.level).toLowerCase(), level: al.level === 'RISK_OFF' ? 'stress' : al.level === 'CAUTION' ? 'watch' : 'ok',
+  if (al?.level) comps.push({ id: 'flags', name: `daily stress flags${al.asOf ? ` (closes of ${day(al.asOf) ?? dmy(al.asOf)})` : ''}`, word: alarmWord(al.level), level: al.level === 'RISK_OFF' ? 'stress' : al.level === 'CAUTION' ? 'watch' : 'ok',
     detail: `${al.active ?? 0} of ${al.available ?? 0} on${al.on?.length ? `: ${al.on.join(', ')}` : ''}; one-sided alarms, so calm means no alarm, not risk-on`, date: al.asOf ?? null });
   if (ws?.ok !== false && Array.isArray(ws?.tiles) && ws.tiles.length) {
     const n = ws.tiles.length, red = ws.tiles.filter(t => t.level === 'stress'), amb = ws.tiles.filter(t => t.level === 'watch');
@@ -67,13 +71,13 @@ export function riskLead({ risk = null, flags = null, ws = null, tape = null, de
   // the one line when a component is not saying what the lead says: existing words only, nothing re-scored
   const off = [];
   if (key) {
-    if (eq && ((key === 'neutral' && eq.word !== 'flat') || (key === 'risk-on' && eq.word === 'down') || (key === 'risk-off' && eq.word === 'up'))) off.push(eqText(eq));
+    if (eq && ((key === 'neutral' && eq.word !== 'flat') || (isOn(key) && eq.word === 'down') || (isOff(key) && eq.word === 'up'))) off.push(eqText(eq));
     const fl = comps.find(c => c.id === 'flags'), wd = comps.find(c => c.id === 'world');
-    if (fl && fl.level !== 'ok' && key !== 'risk-off') off.push(`stress flags at ${fl.word}`);
-    if (wd && wd.level !== 'ok' && key !== 'risk-off') off.push(`world stress at ${wd.word}`);
+    if (fl && fl.level !== 'ok' && !isOff(key)) off.push(`stress flags at ${fl.word}`);
+    if (wd && wd.level !== 'ok' && !isOff(key)) off.push(`world stress at ${wd.word}`);
   }
   const note = key && off.length ? `core risk ${key}; ${off.join('; ')}` : '';
-  return { ok: !!key, key, word: key ? WORDS[key] ?? key : null, cls: key ? CLS[key] ?? '' : '', score: r?.score ?? null, scoreText: fin(r?.score) ? `R ${sg(r.score)}` : '', scale: 'R runs -2 to +2; neutral inside +-0.3',
+  return { ok: !!key, key, word: wordOf(key), cls: key ? clsOf(key) : '', score: r?.score ?? null, scoreText: fin(r?.score) ? `R ${sg(r.score)}` : '', scale: 'R runs -2 to +2; neutral inside +-0.3',
     inputs: inputsText(r), why: r?.withheld ?? r?.neutralWhy ?? null, stale: !!r?.stale, staleWhy: r?.staleWhy ?? null, components: comps, note,
     desk: deskWord?.word ? { word: deskWord.word, conviction: deskWord.conviction ?? null } : null,
     missing: key ? null : r?.withheld ? `withheld: ${r.withheld}` : 'the core risk state is not available' };
