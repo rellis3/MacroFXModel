@@ -208,11 +208,14 @@ const L = layout(BOOK);
 {
   assert.equal(oneLine(''), '–'); assert.equal(oneLine(null), '–');
   assert.equal(oneLine('short  claim'), 'short claim');
-  const long = oneLine(BOOK[0].claim, 80);
+  const long = oneLine('a claim that runs well past the limit so the cut is tested on text this file owns '.repeat(3), 80);
   assert.ok(long.length <= 80 && long.endsWith('…'));
-  const sib = siblings(BOOK, 0);
-  assert.ok(sib.includes(1), 'the two clock-line entries share a prereg');
-  assert.ok(sib.every(i => i !== 0 && BOOK[i].doc === BOOK[0].doc));
+  // found by id, not by place: new entries are banked at the top of the book
+  const iCog = BOOK.findIndex(e => e.id === 'clock-line-trade-cog'), iPick = BOOK.findIndex(e => e.id === 'clock-line-trade-pick');
+  assert.ok(iCog >= 0 && iPick >= 0);
+  const sib = siblings(BOOK, iCog);
+  assert.ok(sib.includes(iPick), 'the two clock-line entries share a prereg');
+  assert.ok(sib.every(i => i !== iCog && BOOK[i].doc === BOOK[iCog].doc));
   assert.deepEqual(siblings([{ id: 'a' }, { id: 'b' }], 0), []);
 }
 
