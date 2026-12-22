@@ -50,6 +50,24 @@
 //   - Everything else is v3 unchanged. Every older version stays reproducible: coreStore(inputs, { version: 'core-swingbook-2' }) or
 //     'core-swingbook-3' gives that version's envelope exactly (swingBook.test.mjs pins both by hash). Stored snapshots and index rows carry the
 //     version that made them; trades opened under v4 carry it too. (updateBook's first-session stop fix of 2026-12-11 applies to every version.)
+// v5 (owner 2026-12-22: this chain, swing bias -> swing book -> asset bias, is kept as the site's ONE bias system; a review found a correctness fault):
+//   - STALE GATE ON VALIDATED VOTES. The 2y yield-gap shock (gapShock5, the only voting validated rule; Evidence Book
+//     macro-input-horizon-map-confirm-F5-h3) was tested on same-day yields: the issue at midnight read the yields of the session that had just
+//     closed. Live, on 2026-12-22, it fired from a series whose last print was 2026-12-16 (four business days old) and the envelope said
+//     stale: false, quality pass. From v5 a validated (V) vote is cast only when the newest point of EVERY series behind it (for the shock: both
+//     currencies' 2y series as the rule reads them, official prints plus any bond-future nowcast days) is dated no more than RULES.vMaxAgeBd = 1
+//     business day before the snapshot date. Weekends are skipped (a Friday print is fresh on Monday); there is no holiday calendar, so a holiday can
+//     suppress a vote that was in truth fresh: that errs to the safe side (no vote), never to a vote on old data.
+//   - A suppressed input is still listed with its z and asOf: firing false, push 0, suppressed true, staleDays N, and its note opens with
+//     "not cast: yield data N business days old ...". The asset's why says so. Any V input whose data is past the limit carries staleDays, fired or not.
+//   - The quality check vFresh WARNS for each market where a V vote was suppressed, the envelope reads stale with the reason, and data.vGate lists
+//     each 2y series' newest point and age, the suppressed markets and the markets whose V input could not be read fresh.
+//   - coreStore's freshAt option (default: today) is the date freshness is measured against: the asset-bias intraday shadow re-read builds the
+//     book for tomorrow's date with today's live bar and passes freshAt = today, so it judges the yields exactly as the midnight issue did.
+//   - NOTHING ELSE CHANGES: U and H votes, thresholds, weights, bands, holds, stops, sizing and the thesis are v4's. A re-weighted or fitted vote
+//     would be a new untested claim (swing-blend-test2-improves: fitted weights lost to equal weights out of sample).
+//   - v2, v3 and v4 stay reproducible (coreStore version option; all three pinned by hash in swingBook.test.mjs; they do not gate). Stored
+//     snapshots, index rows and trades keep the version that made them; bookStats adds byVersion so the record is read split at the switch.
 //
 // SHADOW: a forward record starts with the first midnight snapshot (server.js keeps it). Pure: no fetch, no clock (now and today are passed in).
 // Tested in js/core/swingBook.test.mjs.
@@ -57,10 +75,12 @@
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
 
-export const DATASET = 'swing-book', VERSION = 'core-swingbook-4';
+export const DATASET = 'swing-book', VERSION = 'core-swingbook-5';
 /** Every version this module can reproduce (oldest first). The live build uses VERSION. */
-export const VERSIONS = ['core-swingbook-2', 'core-swingbook-3', 'core-swingbook-4'];
-const V2 = 'core-swingbook-2', V3 = 'core-swingbook-3', V4 = 'core-swingbook-4';
+export const VERSIONS = ['core-swingbook-2', 'core-swingbook-3', 'core-swingbook-4', 'core-swingbook-5'];
+const V2 = 'core-swingbook-2', V3 = 'core-swingbook-3', V4 = 'core-swingbook-4', V5 = 'core-swingbook-5';
+/** True when `version` is `from` or a later one (v5 keeps everything v4 changed). */
+const since = (version, from) => VERSIONS.indexOf(version) >= VERSIONS.indexOf(from);
 
 /** The universe. sym = the OANDA instrument; cls drives the input set. */
 export const ASSETS = [
@@ -93,6 +113,7 @@ const CTRY = { US: 'USD', EU: 'EUR', EZ: 'EUR', GB: 'GBP', UK: 'GBP', JP: 'JPY',
 export const QUALITY = [
   { id: 'bars', what: 'each asset has a daily bar within 5 days of the snapshot', warn: 'older or missing (the asset reads FLAT on thin data)' },
   { id: 'future', what: 'no input dated on or after the snapshot date (point in time at London midnight)', fail: 'dated on or after it' },
+  { id: 'vFresh', what: 'v5: every validated vote rests on data no more than 1 business day old (the rule was tested on same-day yields)', warn: 'a validated input was past its threshold on older data: its vote was not cast' },
 ];
 export const EVIDENCE_V2 = Object.freeze({ V: 'validated out of sample', U: 'unproven / underpowered', H: 'held, not tested', X: 'tested: no edge (shown only)' });
 export const EVIDENCE = { ...EVIDENCE_V2, S: 'shadow: passed a held-out test that is reopened (shown, no vote)', I: 'in-sample only: this market was in the fit set (shown, no vote)' };
@@ -116,10 +137,15 @@ export const RULES = {
   thesisBand: 0.5,        // the reason is gone when the thesis input reads s*z < 0.5 (swing-monitor-test3 BIAS05 exit band, pre-registered there)
   thesisReads: 1,         // midnight reads in a row with the reason gone (test3 exited at the first such midnight)
   stopLookbacks: [10, 21, 42, 63],   // the noise-stop look-back family (2 weeks, 1, 2, 3 months), forge/SWING_NOISE_STOP_PREREG.md
+  // v5 stale gate (see the header)
+  vMaxAgeBd: 1,           // a validated vote needs data dated no more than this many business days before the snapshot date
 };
 /** RULES as core-swingbook-2 published them (the v3 thesis and stop keys came later). */
 const V3_RULE_KEYS = ['thesisExit', 'thesisBand', 'thesisReads', 'stopLookbacks'];
-const rulesV2 = () => Object.fromEntries(Object.entries(RULES).filter(([k]) => !V3_RULE_KEYS.includes(k)));
+const V5_RULE_KEYS = ['vMaxAgeBd'];
+const rulesV2 = () => Object.fromEntries(Object.entries(RULES).filter(([k]) => !V3_RULE_KEYS.includes(k) && !V5_RULE_KEYS.includes(k)));
+/** RULES as each version published them: v2 without the v3 and v5 keys, v3 and v4 without the v5 key. */
+const rulesFor = version => (version === V2 ? rulesV2() : since(version, V5) ? RULES : Object.fromEntries(Object.entries(RULES).filter(([k]) => !V5_RULE_KEYS.includes(k))));
 /**
  * Measured noise band per validated input key: { band, verdict, source }. EMPTY: no input has a measured band yet, so RULES.thesisBand (the band
  * swing-monitor-test3 pre-registered) applies to every thesis.
@@ -149,6 +175,19 @@ export function changeZ(vals, w) {
   if (ch.length < RULES.zMinObs + 1) return { value: ch.at(-1) ?? null, z: null, n: ch.length };
   const hist = ch.slice(Math.max(0, ch.length - 1 - RULES.zMaxObs), -1), s = sd(hist);
   return { value: ch.at(-1), z: s > 0 ? ch.at(-1) / s : null, n: hist.length };
+}
+/**
+ * How many business days old a print is at a snapshot: the weekdays (Mon-Fri) after `printDate`, up to and including `today`. A print dated the
+ * snapshot date is 0, the business day before it 1 (a Friday print on a Monday snapshot is 1), two before it 2. Weekends never count. There is no
+ * holiday calendar: a market holiday counts as a business day, so a print can read one day older than it is (the gate then errs to no vote).
+ * null when either date cannot be read.
+ */
+export function businessDaysOld(printDate, today) {
+  const a = Date.parse(`${String(printDate ?? '').slice(0, 10)}T00:00:00Z`), b = Date.parse(`${String(today ?? '').slice(0, 10)}T00:00:00Z`);
+  if (!fin(a) || !fin(b)) return null;
+  let n = 0;
+  for (let t = a + 864e5; t <= b; t += 864e5) { const d = new Date(t).getUTCDay(); if (d !== 0 && d !== 6) n++; }
+  return n;
 }
 /** Completed daily closes (ascending) dated before today. bars: [{date, c, complete?}] */
 const closes = (bars, today) => (bars ?? []).filter(b => b && fin(Number(b.c)) && Number(b.c) > 0 && b.complete !== false && String(b.date) < today)
@@ -224,7 +263,7 @@ export function gapShock(y2, base, quote, today, w) {
   const series = []; let lb = null, lq = null;
   for (const d of dates) { if (cb.has(d)) lb = cb.get(d); if (cq.has(d)) lq = cq.get(d); if (lb != null && lq != null) series.push(lb - lq); }
   const z = (() => { if (series.length < RULES.zMinObs + 1) return null; const h = series.slice(Math.max(0, series.length - 1 - RULES.zMaxObs), -1), s = sd(h); return s > 0 ? series.at(-1) / s : null; })();
-  return { value: series.at(-1) ?? null, z, asOf: [b.at(-1).date, q.at(-1).date].sort()[0] };
+  return { value: series.at(-1) ?? null, z, asOf: [b.at(-1).date, q.at(-1).date].sort()[0], legs: { [base]: b.at(-1).date, [quote]: q.at(-1).date } };
 }
 
 /** The inputs per class. Each returns { key, label, clock, evidence, z, side (+1 with / -1 against), q (V threshold), hold (V), asOf, note }. */
@@ -245,7 +284,7 @@ function inputsFor(a, ctx) {
     if (Y2_CCYS.includes(base) && Y2_CCYS.includes(quote)) {
       const s5 = gapShock(y2, base, quote, today, 5), s1 = gapShock(y2, base, quote, today, 1);
       const est = [base, quote].filter(c => ctx.nowcast?.[c]?.est?.length).map(c => `${c} to ${ctx.nowcast[c].est.at(-1).date}`);
-      out.push({ key: 'gapShock5', label: '2y yield-gap shock, 5 days', clock: 'daily', evidence: 'V', q: 1.5, hold: 3, z: s5.z, side: 1, asOf: s5.asOf,
+      out.push({ key: 'gapShock5', label: '2y yield-gap shock, 5 days', clock: 'daily', evidence: 'V', q: 1.5, hold: 3, z: s5.z, side: 1, asOf: s5.asOf, legs: s5.legs ?? null,
         note: `macro-input-horizon-map-confirm: +0.085 sigma a trade 2005-15, hold 3 days${est.length ? `; latest days estimated from bond futures (${est.join(', ')})` : ''}` });
       out.push({ key: 'gapShock1', label: '2y yield-gap move, 1 day', clock: 'daily', evidence: 'X', z: s1.z, side: 1, asOf: s1.asOf, note: 'about 0 at 1-5 days' });
     }
@@ -263,7 +302,7 @@ function inputsFor(a, ctx) {
     const heldOut = a.asset === 'XPTUSD';
     if (ctx.version === V3) out.push({ key: 'dxy20', label: 'Dollar index, 20-day change', clock: 'daily', evidence: 'V', q: 1.5, hold: 20, z: dxy[20]?.z ?? null, side: -1,
       asOf: dxy[20]?.asOf ?? null, note: 'commodity-rules-heldout: +0.24 on platinum 2005-19 (fitted on gold/silver)' });
-    else if (ctx.version === V4) {   // v4: shadow only (S on platinum, I on gold/silver: their fit set), no vote
+    else if (since(ctx.version, V4)) {   // v4 on: shadow only (S on platinum, I on gold/silver: their fit set), no vote
       out.push({ key: 'dxy20', label: 'Dollar index, 20-day change', clock: 'daily', evidence: heldOut ? 'S' : 'I', q: 1.5, hold: 20, z: dxy[20]?.z ?? null, side: -1, asOf: dxy[20]?.asOf ?? null,
         note: heldOut ? 'commodity-rules-heldout: +0.24 on platinum 2005-19 held out; reopened 2026-12-12 (DESIGN): shadow, no vote'
           : `in-sample only: ${a.label.toLowerCase()} was in the fit set of commodity-rules-heldout (cross-asset-swing-test: CONTEXT); the held-out pass was on platinum and is reopened: shown, no vote` });
@@ -280,7 +319,7 @@ function inputsFor(a, ctx) {
     cotIn(COT_KEY[a.asset]);
   } else if (a.cls === 'ENERGY') {
     // v4: shadow only. Held out on Brent and natgas (S); WTI and copper were its fit set (I, in-sample), the same split as the dollar rule on metals.
-    if (ctx.version === V4) { const ho = a.asset === 'BRENT' || a.asset === 'NATGAS';
+    if (since(ctx.version, V4)) { const ho = a.asset === 'BRENT' || a.asset === 'NATGAS';
       ser('us2y', 63, 'US 2y yield, 3-month change', ho ? 'S' : 'I', -1, { q: 1.5, hold: 20, note: ho ? 'commodity-rules-heldout: +0.22 on Brent/natgas 2005-19 held out; reopened 2026-12-12 (DESIGN): shadow, no vote'
         : `in-sample only: ${a.label.toLowerCase()} was in the fit set of commodity-rules-heldout; the held-out pass was on Brent/natgas and is reopened: shown, no vote` }); }
     else ser('us2y', 63, 'US 2y yield, 3-month change', 'V', -1, { q: 1.5, hold: 20, note: 'commodity-rules-heldout: +0.22 on Brent/natgas 2005-19' });
@@ -378,12 +417,26 @@ export function stopFor(a, cl) {
 export function decideAsset(a, ctx) {
   const { list, cl } = inputsFor(a, ctx);
   let S = 0, vPush = 0, oppSmall = 0; const fired = [];
+  // v5 stale gate: a validated vote needs every series behind it dated within RULES.vMaxAgeBd business days of the snapshot (i.asOf is the OLDEST
+  // of its series' newest points; for the 2y shock, the staler currency). No holiday calendar: a holiday may suppress a fresh vote (the safe side).
+  const gated = since(ctx.version, V5), freshAt = ctx.freshAt ?? ctx.today;
+  const ageOf = i => (i.asOf ? businessDaysOld(i.asOf, freshAt) : null), tooOld = age => age == null || age > RULES.vMaxAgeBd;
   for (const i of list) {
     i.firing = false; i.push = 0; i.role = roleOf(i);
     if (i.role !== 'direction') i.push = 0;                    // X inputs and Clock B timing inputs never set the side
     else if (i.key === 'slow') { if (fin(i.slowScore)) i.push = RULES.wSlow * clip(i.slowScore / 1); }
     else if (!fin(i.z)) i.push = 0;
-    else if (i.evidence === 'V') { if (Math.abs(i.z) >= i.q) { i.firing = true; i.push = i.side * Math.sign(i.z); fired.push(i); } }
+    else if (i.evidence === 'V') {
+      const age = gated ? ageOf(i) : 0, old = gated && tooOld(age);
+      if (old) i.staleDays = age;                                // shown on the input whether or not it is past its threshold
+      if (Math.abs(i.z) >= i.q) {
+        if (old) {                                               // past its tested threshold on old data: listed with its z and asOf, vote not cast
+          const what = i.legs ? 'yield data' : 'data', legs = i.legs ? Object.entries(i.legs).map(([c, d]) => `${c} ${d}`).join(', ') : `last print ${i.asOf ?? 'not dated'}`;
+          i.suppressed = true;
+          i.note = `not cast: ${what} ${age == null ? 'not dated' : `${age} business days old`} (${legs}; rule tested on same-day ${i.legs ? 'yields' : 'data'}, limit ${RULES.vMaxAgeBd} business day)${i.note ? `; ${i.note}` : ''}`;
+        } else { i.firing = true; i.push = i.side * Math.sign(i.z); fired.push(i); }
+      }
+    }
     else if (i.evidence === 'U') i.push = RULES.wU * i.side * clip(i.z / 2);
     else if (i.evidence === 'H') i.push = RULES.wH * i.side * clip(i.z / 2);
     else if (i.evidence === 'S' || i.evidence === 'I') i.shadowFiring = Math.abs(i.z) >= i.q;   // v4: no vote; past its tested threshold is shown
@@ -404,6 +457,8 @@ export function decideAsset(a, ctx) {
     const top = list.filter(i => i.push && Math.sign(i.push) === Math.sign(S)).sort((x, y) => Math.abs(y.push) - Math.abs(x.push)).slice(0, 2).map(i => i.label);
     why = `no validated input firing; unproven inputs lean ${call.toLowerCase()} (${top.join(', ')}): half size`;
   } else why = fired.length ? 'validated inputs cancel out' : 'no validated input firing and the small votes are mixed';
+  const suppressed = list.filter(i => i.suppressed);
+  if (suppressed.length) why += `; validated input not cast: ${suppressed.map(i => `${i.label} past its tested threshold (${i.side * Math.sign(i.z) > 0 ? 'long' : 'short'} side) on ${i.legs ? 'yield ' : ''}data ${i.staleDays == null ? 'with no date' : `${i.staleDays} business days old`}`).join(', ')}`;
   const shadowed = list.filter(i => i.shadowFiring);
   if (shadowed.length) why += `; shadow only, no vote: ${shadowed.map(i => `${i.label} past its tested threshold (${i.side * Math.sign(i.z) > 0 ? 'long' : 'short'} side)`).join(', ')}`;
   const stop = stopFor(a, cl), stopPct = stop.stopPct, size = confidence ? RULES.size[confidence] : null;   // v2's stop = the same 2.5 sigma (NOISE_STOP empty)
@@ -424,7 +479,7 @@ export function decideAsset(a, ctx) {
     notionalPctOfEquity: confidence && stopPct && !watchOnly ? r2(RULES.riskPct / stopPct * 100 * size) : null,
     inputs: list.map(i => ({ key: i.key, label: i.label, clock: i.clock, evidence: i.evidence, ...(v2 ? {} : { role: i.role }), z: r2(i.z), slowScore: r3(i.slowScore), firing: i.firing,
       threshold: i.q ?? null, hold: i.hold ?? null, side: i.side === -1 ? 'against' : 'with', push: r3(i.push), asOf: i.asOf ?? null, note: i.note ?? null,
-      ...(i.shadowFiring != null ? { shadowFiring: i.shadowFiring } : {}) })) };
+      ...(i.shadowFiring != null ? { shadowFiring: i.shadowFiring } : {}), ...(i.suppressed ? { suppressed: true } : {}), ...('staleDays' in i ? { staleDays: i.staleDays } : {}) })) };
 }
 
 /**
@@ -478,20 +533,22 @@ export function dxyChange(bars, today, w = 20) {
  * event-calendar data.events), prev (yesterday's snapshot data or null) }. today = the London date of the snapshot (YYYY-MM-DD); only data dated
  * before it is used (events: those after `now`, for the event-risk flag only).
  */
-export function coreStore(inputs = {}, { now = Date.now(), today, version = VERSION } = {}) {
+export function coreStore(inputs = {}, { now = Date.now(), today, version = VERSION, freshAt = today } = {}) {
   if (!VERSIONS.includes(version)) throw new Error(`swing book: unknown version ${version} (have ${VERSIONS.join(', ')})`);
   const bars = inputs.bars ?? {}, nowcast = {}, y2 = {};
   for (const [c, pts] of Object.entries(inputs.y2 ?? {})) { const n = Y2_PROXY[c] ? nowcastY2(pts, bars[Y2_PROXY[c]], today) : { points: before(pts, today), est: [] }; nowcast[c] = n; y2[c] = n.points; }
-  const ctx = { version, today, now, y2, nowcast, series: inputs.series ?? {}, bars, swingBias: inputs.swingBias ?? null, dxy: { 5: dxyChange(bars, today, 5), 20: dxyChange(bars, today, 20) },
+  const ctx = { version, today, now, freshAt, y2, nowcast, series: inputs.series ?? {}, bars, swingBias: inputs.swingBias ?? null, dxy: { 5: dxyChange(bars, today, 5), 20: dxyChange(bars, today, 20) },
     strength: strengthIndex(bars, today), cot: inputs.cot ?? null, surprise: inputs.surprise ?? null, events: inputs.events ?? [] };
-  const prev = inputs.prev?.assets ?? {}, qItems = {}, assets = {};
+  const prev = inputs.prev?.assets ?? {}, qItems = {}, assets = {}, gated = since(version, V5);
   for (const a of ASSETS) {
     const d = decideAsset(a, ctx);
     d.lifecycle = lifecycle(d, prev[a.asset]); d.prevCall = prev[a.asset]?.call ?? null; d.prevScore = prev[a.asset]?.score ?? null;
     assets[a.asset] = d;
     const stale = d.lastDate == null ? 'no price bars' : (Date.parse(today) - Date.parse(d.lastDate)) / 864e5 > 5 ? `last bar ${d.lastDate}` : null;
+    const sup = d.inputs.filter(i => i.suppressed);
     qItems[`asset:${a.asset}`] = Q.item([Q.rule('bars', !stale, 'warn', stale ?? 'ok'),
-      Q.rule('future', d.inputs.every(i => !i.asOf || String(i.asOf).slice(0, 10) <= today), 'fail', 'an input is dated on or after the snapshot date')]);
+      Q.rule('future', d.inputs.every(i => !i.asOf || String(i.asOf).slice(0, 10) <= today), 'fail', 'an input is dated on or after the snapshot date'),
+      ...(gated ? [Q.rule('vFresh', !sup.length, 'warn', sup.map(i => `${i.label}: past its threshold (z ${i.z}) on data ${i.staleDays == null ? 'with no date' : `${i.staleDays} business days old`} (as of ${i.asOf ?? 'n/a'}); vote not cast`).join('; '))] : [])]);
   }
   const confRank = { HIGH: 3, MEDIUM: 2, LOW: 1 };
   const ranked = Object.values(assets).filter(x => x.call !== 'FLAT').sort((x, y) => (x.watchOnly - y.watchOnly) || confRank[y.confidence] - confRank[x.confidence] || Math.abs(y.score) - Math.abs(x.score));
@@ -509,20 +566,33 @@ export function coreStore(inputs = {}, { now = Date.now(), today, version = VERS
   const sources = src.map(([id, label, at]) => ({ id, label, asOf: at ? new Date(Date.parse(at)).toISOString() : null, ageH: at ? Math.round((now - Date.parse(at)) / 36e5) : null }));
   const times = sources.map(s => Date.parse(s.asOf)).filter(fin);
   const missing = sources.filter(s => !s.asOf).map(s => s.label);
+  // v5: the stale gate, in one place. Each 2y series' newest point as the rule reads it (official or nowcast) and its age in business days.
+  let vGate = null, gateWhy = null;
+  if (gated) {
+    const all = Object.values(assets), has = f => all.filter(x => x.inputs.some(f)).map(x => x.asset);
+    const y2Age = Object.fromEntries(Object.entries(y2).map(([c, pts]) => { const last = pts.at(-1)?.date ?? null, bd = last ? businessDaysOld(last, freshAt) : null;
+      return [c, { last, estimated: !!pts.at(-1)?.est, businessDays: bd, fresh: bd != null && bd <= RULES.vMaxAgeBd }]; }));
+    vGate = { maxAgeBd: RULES.vMaxAgeBd, measuredAt: freshAt, y2: y2Age, suppressed: has(i => i.suppressed), staleInputs: has(i => i.evidence === 'V' && 'staleDays' in i),
+      note: 'A validated vote is cast only on data no more than maxAgeBd business days before the snapshot date (the rule was tested on same-day yields). No holiday calendar: a holiday can suppress a fresh vote, never allow a stale one.' };
+    const oldY2 = Object.entries(y2Age).filter(([, v]) => !v.fresh).map(([c, v]) => `${c} ${v.last ?? 'none'}${v.businessDays != null ? ` (${v.businessDays} business days)` : ''}`);
+    if (vGate.suppressed.length) gateWhy = `${vGate.suppressed.length} validated vote${vGate.suppressed.length === 1 ? '' : 's'} not cast on old yield data (${vGate.suppressed.join(', ')})${oldY2.length ? `: 2y last print ${oldY2.join(', ')}` : ''}`;
+  }
+  const staleWhy = [missing.length ? `not held: ${missing.join(', ')}` : null, gateWhy].filter(Boolean).join('; ') || null;
   return envelope(DATASET, {
     ok: Object.values(assets).some(x => x.lastDate), version, builtAt: new Date(now).toISOString(), asOf: times.length ? new Date(Math.max(...times)).toISOString() : null,
-    stale: missing.length > 0, staleWhy: missing.length ? `not held: ${missing.join(', ')}` : null, sources, quality: Q.summarise(qItems, { now }),
+    stale: !!staleWhy, staleWhy, sources, quality: Q.summarise(qItems, { now }),
     notes: [
       'SHADOW: the forward record starts with the first midnight snapshot. Not live until that record (or |t| >= 3) supports it.',
-      version !== V4 ? 'Votes follow the evidence: validated inputs (2y-gap shock for FX; dollar 20d for metals; US 2y 3-month change for energy) cast full votes past their tested threshold; unproven inputs cast small votes; tested-null inputs are shown only. Indices have no validated input yet, so they are never above LOW.'
+      !since(version, V4) ? 'Votes follow the evidence: validated inputs (2y-gap shock for FX; dollar 20d for metals; US 2y 3-month change for energy) cast full votes past their tested threshold; unproven inputs cast small votes; tested-null inputs are shown only. Indices have no validated input yet, so they are never above LOW.'
         : 'Votes follow the evidence: the validated input (2y-gap shock for FX) casts a full vote past its tested threshold; unproven inputs cast small votes; tested-null inputs are shown only. The commodity rules (dollar 20d for metals, US 2y 3-month change for energy) are shadow only since 2026-12-12 (commodity-rules-heldout reopened; in-sample for gold and silver): shown, no vote. Indices, metals and energy have no voting validated input, so they are never above LOW.',
       'Exit = the tested hold (FX shock 3, metals/energy 20, LOW 5) or a 2.5-sigma stop. The daily re-read is lifecycle information (swing-monitor-test3: daily exits did not beat the hold).',
       ...(version === V2 ? [] : [`Thesis: every call names the validated input that made it. Each midnight the book re-reads it; the reason is gone when it reads inside its noise band (side x z < ${RULES.thesisBand}) or flips. That exit is ${RULES.thesisExit === 'live' ? 'LIVE' : 'a SHADOW recorded beside the hold'} (swing-monitor-test3 scored this exit on these entries: no gain anywhere, worse for metals).`,
       `Stop: ${RULES.stopK} x 20-day sigma, the ceiling. ${Object.keys(NOISE_STOP).length ? 'Noise-threshold stops where validated (stop.basis).' : 'Noise-threshold stops (C.OG method) are pre-registered, not yet measured: none in use.'} Direction, size and timing are separate (roles): Clock B inputs never set the side.`]),
       'Only data dated before the snapshot date is used (point in time at London midnight). Official 2y yields publish a day late: missing days are estimated from bond futures (see y2).',
       `Sizing: calls that move together (60-day correlation >= ${RULES.corr}) share one ${RULES.groupRiskPct}% risk budget; the book is capped at ${RULES.bookRiskPct}%. Indices are watch-only (risk 0).`,
+      ...(gated ? [`Stale gate (v5): a validated vote is cast only when every series behind it is dated no more than ${RULES.vMaxAgeBd} business day before the snapshot date (the 2y-gap shock was tested on same-day yields). A vote past its threshold on older data is listed, not cast (suppressed, staleDays), the market warns (quality vFresh) and the answer reads stale. Weekends are skipped; there is no holiday calendar, so a holiday can suppress a fresh vote.`] : []),
     ],
-    data: { today, ...(version === V4 ? { version } : {}), rules: version === V2 ? rulesV2() : RULES, evidence: version === V4 ? EVIDENCE : EVIDENCE_V2, dxy: { z: r2(ctx.dxy[20].z), change20: r3(ctx.dxy[20].value), z5: r2(ctx.dxy[5].z), asOf: ctx.dxy[20].asOf }, y2: y2Info, groups,
+    data: { today, ...(since(version, V4) ? { version } : {}), rules: rulesFor(version), evidence: since(version, V4) ? EVIDENCE : EVIDENCE_V2, ...(gated ? { vGate } : {}), dxy: { z: r2(ctx.dxy[20].z), change20: r3(ctx.dxy[20].value), z5: r2(ctx.dxy[5].z), asOf: ctx.dxy[20].asOf }, y2: y2Info, groups,
       bookRiskPct: r3(groups.reduce((s, g) => s + g.riskPct, 0)), ranking, assets,
       counts: { calls: ranking.filter(x => !x.watchOnly).length, watch: ranking.filter(x => x.watchOnly).length, high: ranking.filter(x => x.confidence === 'HIGH').length,
         medium: ranking.filter(x => x.confidence === 'MEDIUM').length, low: ranking.filter(x => x.confidence === 'LOW' && !x.watchOnly).length, groups: groups.length } },
@@ -587,7 +657,12 @@ export function bookStats(trades = []) {
   const closed = trades.filter(t => t.status === 'closed' && fin(t.pnlSigma)), g = {};
   for (const t of closed) for (const k of t.watch ? ['watch', `watch ${t.cls}`] : ['all', t.cls, t.confidence]) { (g[k] ??= []).push(t.pnlSigma); }
   const mean = v => r2(v.reduce((s, x) => s + x, 0) / v.length);
-  const out = Object.fromEntries(Object.entries(g).map(([k, v]) => [k, { n: v.length, meanSigma: mean(v), hit: r2(v.filter(x => x > 0).length / v.length) }]));
+  const cell = v => ({ n: v.length, meanSigma: mean(v), hit: r2(v.filter(x => x > 0).length / v.length) });
+  const out = Object.fromEntries(Object.entries(g).map(([k, v]) => [k, cell(v)]));
+  // the record split at each version switch (registry rule 5): a closed trade counts under the version that OPENED it ('before core-swingbook-4':
+  // v2 and v3 trades carry no version). Risk-bearing trades only, as in 'all'. Added with v5; the pooled cells above are unchanged.
+  const bv = {}; for (const t of closed) if (!t.watch) (bv[t.version ?? 'before core-swingbook-4'] ??= []).push(t.pnlSigma);
+  if (Object.keys(bv).length) out.byVersion = Object.fromEntries(Object.entries(bv).map(([k, v]) => [k, cell(v)]));
   // the thesis exit beside the tested hold, on the same closed trades (shadow mode: a trade whose thesis held to the end exits on the hold or stop in both)
   const th = closed.filter(t => !t.watch && t.thesis?.kind === 'validated' && t.exitWhy !== 'thesis');
   if (th.length) { const tv = th.map(t => (fin(t.thesis.exit?.pnlSigma) ? t.thesis.exit.pnlSigma : t.pnlSigma)), hv = th.map(t => t.pnlSigma);

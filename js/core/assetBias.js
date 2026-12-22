@@ -25,6 +25,16 @@
 // SHADOW. Not a trade signal. The bias labels have no forward record of their own: the swing book's record is the record of the score.
 // The price-state cut-offs and the break detector are textbook defaults frozen before any outcome was looked at; none is tested as a predictor.
 //
+// core-ab-2 (owner 2026-12-22: this chain, swing bias -> swing book -> asset bias, is kept as the site's ONE bias system). Additive: every core-ab-1
+// field is unchanged, and no label, band or number moves.
+//   - THE EVIDENCE GRADE ON THE LABEL: each market carries evidence { tag, text }. V = at least one validated input is firing on the side of the
+//     bias (after the swing book's stale gate, core-swingbook-5: a vote not cast on old yield data does not count). U = the bias rests only on
+//     unproven or held-untested inputs. '-' = NEUTRAL or NO DATA. text is one plain sentence; a validated rule's hit rate is quoted from its
+//     Evidence Book entry (VALIDATED_RULES, checked against js/deskEvidence.js in the test), never from a number made here.
+//   - data.summary counts the markets by grade (validated / untested / noView), and data.swingBookVersion names the swing book version read.
+//   - A validated input the swing book suppressed for old data rides through the layers (suppressed, staleDays) and is named in the evidence text.
+// Stored intraday reads (asset_bias_rev_*) keep the version that wrote them and, from core-ab-2, the swing book version of their midnight snapshot.
+//
 // Reads (in process): swing-book and swing-bias (L4), country-regime (L3), the swing book's daily bars, its stored midnight snapshots.
 // Pure: no fetch, no clock (now and today are passed in). Tested in js/core/assetBias.test.mjs.
 
@@ -33,7 +43,39 @@ import * as Q from './quality.js';
 import { RULES as SB_RULES } from './swingBook.js';
 import { LAYERS as SWB_LAYERS, INPUTS as SWB_INPUTS } from './swingBias.js';
 
-export const DATASET = 'asset-bias', VERSION = 'core-ab-1';
+export const DATASET = 'asset-bias', VERSION = 'core-ab-2';
+/** Every version this module has issued (oldest first). core-ab-2 adds fields only: a core-ab-1 reader finds every field it read, unchanged. */
+export const VERSIONS = ['core-ab-1', 'core-ab-2'];
+
+/**
+ * The validated direction rules, by swing-book input key, worded from their Evidence Book entry (js/deskEvidence.js; assetBias.test.mjs checks the
+ * hit rate and the sample against the entry, and against js/core/macroOutlook.js RULE_EVIDENCE). The entry: hit 53.1% on 5,235 calls 2005-2015;
+ * the same rule on 2023-26 failed the multiple-test correction and its 2016-22 fit period was about flat, so the later years are not a confirmation;
+ * "never present it as a trade signal yet".
+ */
+export const VALIDATED_RULES = {
+  gapShock5: { name: '2y yield-gap shock', hit: 0.531, hitText: '53.1%', sample: 'FX 2005-15', later: 'later years not confirmed', evidenceId: 'macro-input-horizon-map-confirm-F5-h3' },
+};
+const NOT_SIGNAL = 'Not a trade signal.';
+const ruleText = i => { const k = String(i.key), r = VALIDATED_RULES[k]; return r ? `${r.name}, ${r.hitText} out of sample (${r.sample}; ${r.later})` : String(i.label ?? k); };
+const ruleName = i => VALIDATED_RULES[String(i.key)]?.name ?? String(i.label ?? i.key);
+
+/**
+ * The evidence grade behind a market's bias, from its layers (layersFor) and its bias (biasOf). Returns { tag 'V'|'U'|'-', text, validated[],
+ * against[], suppressed[] }: validated = the validated input keys firing on the bias's side; against = those firing the other way; suppressed = the
+ * validated inputs the swing book did not cast on old data ([{ key, staleDays }]).
+ */
+export function evidenceOf(b, layers) {
+  const ins = (layers ?? []).flatMap(l => l.inputs ?? []), dir = b?.bias === 'BULLISH' ? 1 : b?.bias === 'BEARISH' ? -1 : 0;
+  const firing = ins.filter(i => i.evidence === 'V' && i.firing && num(i.push)), sup = ins.filter(i => i.suppressed);
+  const withB = dir ? firing.filter(i => Math.sign(i.push) === dir) : [], against = dir ? firing.filter(i => Math.sign(i.push) === -dir) : [];
+  const supText = sup.length ? ` ${sup.map(ruleName).join(' and ')} not counted: ${sup.some(i => /^gapShock/.test(String(i.key))) ? 'yield ' : ''}data ${Math.max(...sup.map(i => (fin(i.staleDays) ? i.staleDays : 0))) || 'several'} business days old.` : '';
+  const extra = { validated: withB.map(i => i.key), against: against.map(i => i.key), suppressed: sup.map(i => ({ key: i.key, staleDays: i.staleDays ?? null })) };
+  if (!dir) return { tag: '-', text: `${b?.bias === 'NO DATA' ? 'No view: no recent price data.' : 'No view.'}${supText}`, ...extra };
+  if (withB.length) return { tag: 'V', text: `Validated rule firing: ${withB.map(ruleText).join(' and ')}. ${NOT_SIGNAL}`, ...extra };
+  if (against.length) return { tag: 'U', text: `Lean from untested inputs only: no measured edge. A validated rule (${against.map(ruleName).join(', ')}) is firing the other way.${supText}`, ...extra };
+  return { tag: 'U', text: `Lean from untested inputs only: no measured edge.${supText}`, ...extra };
+}
 
 /** The layers, slow to fast. A layer's weight on a market is the sum of the largest vote each of its inputs can cast there (by evidence grade). */
 export const LAYERS = [
@@ -122,7 +164,8 @@ export function layersFor(sbAsset, swbPair) {
       continue;
     }
     rows.push({ key: i.key, label: i.label, evidence: i.evidence, clock: i.clock, z: i.z ?? null, push: num(i.push) || 0, weight: weightOf(i), asOf: i.asOf ?? null,
-      firing: !!i.firing, shadowFiring: !!i.shadowFiring, threshold: i.threshold ?? null, role: i.role ?? null, note: i.note ?? null });
+      firing: !!i.firing, shadowFiring: !!i.shadowFiring, threshold: i.threshold ?? null, role: i.role ?? null, note: i.note ?? null,
+      ...(i.suppressed ? { suppressed: true } : {}), ...(i.staleDays !== undefined ? { staleDays: i.staleDays } : {}) });
   }
   const by = Object.fromEntries(LAYERS.map(l => [l.id, []]));
   for (const r of rows) { const id = layerOf(r.key); if (id && by[id]) by[id].push(r); else unmapped.push(r.key); }
@@ -261,7 +304,7 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
         : `${forL.slice(0, 2).join(' and ') || 'the weighted inputs'} lean ${b.bias.toLowerCase()}${againstL.length ? `; ${againstL.slice(0, 2).join(' and ')} against` : ''}`;
     assets[a.asset] = {
       asset: a.asset, label: a.label, cls: a.cls, sym: a.sym,
-      bias: b.bias, strength: b.strength, read: b.label, score: r3(score), why,
+      bias: b.bias, strength: b.strength, read: b.label, score: r3(score), why, evidence: evidenceOf(b, L.layers),
       call: { side: a.call, confidence: a.confidence ?? null, hold: a.hold ?? null, watchOnly: !!a.watchOnly, why: a.why ?? null },
       layers: L.layers, macro, price: ps,
       history: h, changed: ch.some(c => c.kind !== 'macro'), changes: ch,   // a macro change belongs to the economy: listed once on the board, not a flag on every market that reads it
@@ -282,10 +325,10 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
     changes.push({ asset: null, label: e.name, cls: 'ECONOMY', kind: 'macro', date: e.series.since, text: `series quadrant turned ${e.series.label ?? e.series.regime} this month (was ${e.series.previous})` });
   const list = Object.values(assets), order = { BULLISH: 0, NEUTRAL: 1, BEARISH: 2, 'NO DATA': 3 };
   const ranking = [...list].sort((x, y) => (order[x.bias] - order[y.bias]) || (y.score ?? 0) - (x.score ?? 0))
-    .map(x => ({ asset: x.asset, label: x.label, cls: x.cls, bias: x.bias, strength: x.strength, read: x.read, score: x.score, call: x.call.side, confidence: x.call.confidence,
+    .map(x => ({ asset: x.asset, label: x.label, cls: x.cls, bias: x.bias, strength: x.strength, read: x.read, score: x.score, evidence: x.evidence.tag, call: x.call.side, confidence: x.call.confidence,
       trend: x.price.trend?.state ?? null, vol: x.price.vol?.state ?? null, since: x.history.since, changed: x.changed,
       withSigma: x.intraday?.withSigma ?? null, watch: x.intraday?.watch?.length ?? 0, shadow: x.intraday?.shadow?.bias ?? null }));
-  const count = k => list.filter(x => x.bias === k).length;
+  const count = k => list.filter(x => x.bias === k).length, grade = k => list.filter(x => x.evidence.tag === k).length;
   const src = [['swing-book', 'Swing book score and inputs (core L4)', sb?.asOf], ['swing-bias', 'FX slow layers (core L4)', inputs.swingBias?.asOf],
     ['country-regime', 'Economies (core L3)', cr?.asOf], ['oanda-d1', 'Daily bars (OANDA D1)', list.map(x => x.price.lastDate).filter(Boolean).sort().at(-1)],
     ['snapshots', 'Stored midnight snapshots (bias history)', hist.at(-1)?.date]];
@@ -302,9 +345,12 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
       'Economies (growth x inflation, policy path) are context with no vote: the quadrant tilt is UNDERPOWERED on this desk. Germany reads the euro area.',
       'Price state (trend, volatility, break alarm) is description with no vote. Its cut-offs are textbook defaults, frozen, and not tested as predictors.',
       'Intraday (06:00, 08:00, 14:30, 21:00 London): the move since midnight, watch flags (a move of 1.5 daily sigma against the bias; high-impact releases since midnight) and a SHADOW re-read of the score with the live price. None of these changes the bias, and none is tested. The record grades the midnight bias over the day against a same-mix benchmark.',
+      `Evidence grade: V = a validated rule is firing on the side of the bias (today the only one is the 2y yield-gap shock, FX pairs between USD, EUR, GBP, JPY, AUD and CAD; a vote the swing book did not cast on old yield data does not count); U = untested inputs only, no measured edge; - = no view. Tonight: ${grade('V')} V, ${grade('U')} U, ${grade('-')} no view.`,
       `Bias history comes from the stored midnight snapshots (${hist.length} held${hist.length ? `, from ${hist[0].date}` : ''}): "since" cannot go back further than the first one.`,
     ],
-    data: { today, rules: RULES, layers: LAYERS, counts: { bullish: count('BULLISH'), bearish: count('BEARISH'), neutral: count('NEUTRAL'), noData: count('NO DATA'), changed: list.filter(x => x.changed).length },
+    data: { today, swingBookVersion: sb?.version ?? null, summary: { markets: list.length, validated: grade('V'), untested: grade('U'), noView: grade('-'),
+        suppressed: list.filter(x => x.evidence.suppressed.length).map(x => x.asset) },
+      rules: RULES, layers: LAYERS, counts: { bullish: count('BULLISH'), bearish: count('BEARISH'), neutral: count('NEUTRAL'), noData: count('NO DATA'), changed: list.filter(x => x.changed).length },
       intradaySlot: intra?.slot ?? null, intradayAt: intra?.at ?? null, watchCount: list.filter(x => intra?.rows?.[x.asset]?.watch?.length).length,
       ranking, changes: changes.sort((x, y) => (String(y.date) < String(x.date) ? -1 : 1)), assets, snapshots: hist.length },
   });
@@ -353,7 +399,7 @@ export function intradayRead({ snap, shadow = null, live = {}, events = [], date
       px: fin(px) ? px : null, movePct: r3(movePct), moveSigma: r2(moveSigma), withSigma: d && fin(moveSigma) ? r2(d * moveSigma) : null,
       shadow: sb ? { score: r3(ss), bias: sb.bias, read: sb.label, flipped: sb.bias !== b.bias } : null, watch };
   }
-  return { date, slot, at: new Date(now).toISOString(), version: VERSION, midnight: snap?.today ?? null, rows };
+  return { date, slot, at: new Date(now).toISOString(), version: VERSION, swingBookVersion: snap?.version ?? null, midnight: snap?.today ?? null, rows };
 }
 
 /** Wilson 95% interval for k of n. */

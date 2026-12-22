@@ -280,6 +280,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `day-card` Day card (bias, weighting, day map, plan) | 4 | shadow (2026-12-08) | `js/core/dayCard.js`, `/api/core/day-card`, `/api/core/day-card/record` | day-card.html | One card per market at London midnight, built only on macro-outlook: bias from a validated rule, else the tested drift (indices, gold long), else STAND ASIDE; every input's vote shown with counts yes/no; day map and plan from the vol-forecast open-to-high/low lines (plan untested); Telegram-style text; graded per tier from the stored midnight outlook snapshots |
 | `country-regime` Country regime (growth x inflation, eight economies) | 3 | shadow (2026-12-19) | `js/core/countryRegime.js`, `/api/core/country-regime` | asset-bias | The quadrant for all eight economies from the fundamental-core pillars (growth, labour, demand; inflation) with the priced policy path and the series quadrant beside it where held. Context, no vote. Germany reads the euro area |
 | `asset-bias` Asset bias (one bias per market) | 4 | shadow (2026-12-19) | `js/core/assetBias.js`, `/api/core/asset-bias` | asset-bias.html | The swing book score read as BULLISH / BEARISH / NEUTRAL for every market, its votes grouped into seven layers that add up to the score, the economies it reads, the price state (trend, volatility, break alarm) and what changed. No new weights |
+| `bias-call` Bias call (the one call per desk market) | 4 | shadow (2026-12-22) | `js/core/biasCall.js`, `/api/core/bias-call` | nothing yet (the desk terminal's cards are the planned reader) | The kept bias system (swing bias -> swing book -> asset bias) under the desk's own market names: call (the swing book trade call, unchanged), bias, label, score, evidence grade, top layers. 41 of 51 desk markets covered; the other 10 read NO VIEW. A name map and a copy, no maths |
 | `term-premium` | 3 | Term premium | /api/term-premium |
 | `leading-indicators` | 3 | Leading indicators (OECD) | /api/leading-indicators |
 | `commodity-fx` | 3 | Commodity currencies | /api/commodity-fx |
@@ -633,3 +634,21 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
   - Guard `js/core/stateWords.test.mjs`: a new file that writes "risk-on" / "risk-off" itself fails; the 21 older readers are listed and the
     list only shrinks.
   - Exit test for the pilot: a week of saved days whose state and score equal `risk-state` (quality rule "mirror"). Nothing reads it yet.
+- **2026-12-22: one bias system (owner: of about eleven direction systems, the chain swing bias -> swing book -> asset bias is kept).** Three
+  changes make it fit the slot; no screen and no reader changed yet.
+  - `swing-book` **core-swingbook-5, the stale gate.** The 2y yield-gap shock (the only voting validated rule) was tested on same-day yields. On
+    2026-12-22 it fired from a series last printed 2026-12-16 while the envelope read stale false, quality pass. A validated vote is now cast
+    only when every series behind it is dated no more than one business day before the snapshot date (weekends skipped; no holiday calendar,
+    so a holiday can suppress a fresh vote, never allow a stale one). A suppressed input stays listed (z, asOf, `suppressed`, `staleDays`, a
+    note), its market warns (quality `vFresh`), the envelope reads stale and `data.vGate` shows each 2y series' age. U and H votes, thresholds,
+    weights and bands are untouched. v2, v3 and v4 are pinned by hash and do not gate. The macro outlook and the day card read "a validated
+    rule fired" from the book's own `firing`, so they follow; the outlook now also carries the book's stale flag.
+  - `asset-bias` **core-ab-2, the evidence grade on the label.** Each market carries `evidence { tag, text }`: V (a validated rule firing on the
+    bias's side, after the gate), U (untested inputs only) or - (no view), in one plain sentence whose hit rate is the Evidence Book entry's.
+    `data.summary` counts the grades. Additive: every core-ab-1 field is unchanged.
+  - `bias-call` **(L4, new): the adapter.** One call per DESK market name (GOLD, NQ, SPX500, DE30 ...) copied from asset bias through an explicit,
+    tested name map. 41 of the 51 desk markets are covered; EURNOK, EURSEK, USDNOK, USDSEK, PALLADIUM, SOYBEAN, WHEAT, CORN, SUGAR and BTCUSD
+    read NO VIEW ("not covered by the bias system yet"): no call is borrowed from a related market. Nothing reads it yet.
+  - **The forward record across the bump.** Stored snapshots (`swing_book_<date>`), index rows and trades keep the version that made them and are
+    never re-graded. Open trades run to their tested hold or stop. `bookStats.byVersion` reads the closed record split by the version that
+    opened each trade (rule 5). The asset-bias intraday reads now name the swing book version of their midnight snapshot.

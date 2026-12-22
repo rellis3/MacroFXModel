@@ -23718,6 +23718,28 @@ async function _coreAssetBiasStore() {
   return body;
 }
 app.get('/api/core/asset-bias', _coreStoreRoute(_coreAssetBiasStore));
+// ── dataset: bias call (js/core/biasCall.js, L4, SHADOW; owner 2026-12-22: one bias system is kept, swing bias -> swing book -> asset bias). The one
+// call per DESK market name (GOLD, NQ, SPX500, DE30 ...), copied from the asset-bias answer: no pull and no maths of its own. It rides on the
+// asset-bias store's 10-minute cache and is rebuilt only when that store hands back a new answer, so a request costs a lookup.
+//   GET /api/core/bias-call               every desk market         GET /api/core/bias-call?market=GOLD   that one row (an unknown name reads NO VIEW)
+let _coreBcSc = { src: null, body: null };
+async function _coreBiasCallStore() {
+  const ab = await _coreAssetBiasStore();
+  if (_coreBcSc.body && _coreBcSc.src === ab) return _coreBcSc.body;
+  const BC = await import('./js/core/biasCall.js'), body = BC.coreStore(ab, { now: Date.now() });
+  _coreBcSc = { src: ab, body };
+  return body;
+}
+app.get('/api/core/bias-call', async (req, res, next) => {
+  if (!req.query.market) return next();
+  try {
+    res.set('Cache-Control', 'no-store');
+    const [BC, env] = await Promise.all([import('./js/core/biasCall.js'), _coreBiasCallStore()]), m = BC.deskMarketOf(String(req.query.market).slice(0, 40));
+    res.json({ ok: env.ok, dataset: env.dataset, version: env.version, asOf: env.asOf, stale: env.stale, staleWhy: env.staleWhy,
+      call: m ? env.data.calls[m] : BC.callFor(null, String(req.query.market).slice(0, 40)) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.get('/api/core/bias-call', _coreStoreRoute(_coreBiasCallStore));
 // ── asset-bias intraday (owner 2026-12-20: "add the intraday watch flags and shadow re-read"; "track the price in OANDA at the read times and see if
 // over the day the bias was right"). Four write-once reads a weekday at the swing book's review times (06:00, 08:00, 14:30, 21:00 London), each within a
 // 25-minute window; a missed read is a gap, never back-filled. Each read: the OANDA mid of every market, the move since the midnight snapshot's last
@@ -23770,7 +23792,9 @@ async function _abReadTick() {
     try {
       const bars = Object.fromEntries(Object.entries(h.bars ?? {}).map(([sym, b]) => [sym, Number.isFinite(live[sym]) ? [...b.filter(x => x.date < date), { date, o: live[sym], h: live[sym], l: live[sym], c: live[sym] }] : b]));
       const next = new Date(Date.parse(`${date}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
-      shadow = SB.coreStore({ swingBias, y2: h.y2, bars, series: h.series, prev: null, cot: cot?.data?.markets ?? null, surprise: sz?.data?.ccys ?? null, events: [] }, { now, today: next }).data;
+      // freshAt = today: the swing book's stale gate (v5) measures the yields' age from the midnight issue's date, not from tomorrow's, so the
+      // shadow drops a validated vote only where the midnight book did
+      shadow = SB.coreStore({ swingBias, y2: h.y2, bars, series: h.series, prev: null, cot: cot?.data?.markets ?? null, surprise: sz?.data?.ccys ?? null, events: [] }, { now, today: next, freshAt: date }).data;
     } catch (e) { console.warn('[asset-bias read] shadow:', e.message); }
     const rec = AB.intradayRead({ snap, shadow, live, events: cal?.data?.events ?? [], date, slot: hm, now, midnightMs: _bsLondonMs(date, 0, 0) });
     await kv.put(key, JSON.stringify(rec));

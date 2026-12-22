@@ -25,6 +25,11 @@
 // The FX 2y-gap shock (macro-input-horizon-map-confirm) is the only validated rule left. v1 stays reproducible: coreStore(..., { version:
 // 'core-outlook-1' }) gives v1's numbers exactly (macroOutlook.test.mjs pins it). It reads any swing-book version (v2/v3 V+firing, v4 shadowFiring).
 //
+// 2026-12-22 (swing book core-swingbook-5, the stale gate): "a validated rule fired" is read from the swing book's own answer (evidence V and
+// firing), never re-derived here, so a vote the book did not cast on old yield data sets no direction and quotes no probability. Where the book
+// marks an input suppressed, the horizon it speaks for says so (basis, and a `suppressed` list), and the swing book's stale flag is carried on
+// this envelope. No rule, probability or number changed, so the version stays core-outlook-2; books before v5 carry no suppressed input.
+//
 // SHADOW: written once at London midnight (server.js) and graded forward by gradeRecord(). Not a trade signal until that record supports it.
 // Pure: no fetch, no clock (now and today are passed in). Tested in js/core/macroOutlook.test.mjs.
 
@@ -98,6 +103,11 @@ export function horizonsOf(a, day = null, { version = VERSION } = {}) {
       + (sh.length ? `; shadow only, no direction or probability: ${sh.map(i => `${i.label} past its tested threshold (z ${r2(i.z)}; ${SHADOW_RULES[i.key].study} ${SHADOW_RULES[i.key].why})`).join('; ')}` : '') };
     if (sh.length) out[h].shadow = sh.map(i => ({ key: i.key, label: i.label, z: r2(i.z), study: SHADOW_RULES[i.key].study, why: SHADOW_RULES[i.key].why }));
   }
+  // a validated rule the swing book did not cast (v5 stale gate): said on the horizon it speaks for; it sets nothing
+  const supp = version === V1 ? [] : inputs.filter(i => i.suppressed && RE[i.key]);
+  for (const h of ['h20', 'h5']) { const s = supp.filter(i => RE[i.key].horizon === h); if (!s.length) continue;
+    out[h].suppressed = s.map(i => ({ key: i.key, label: i.label, z: r2(i.z), asOf: i.asOf ?? null, staleDays: i.staleDays ?? null }));
+    out[h].basis += `; validated rule not cast: ${s.map(i => `${i.label} past its tested threshold (z ${r2(i.z)}) on data ${i.staleDays == null ? 'with no date' : `${i.staleDays} business days old`} (${RE[i.key].study} was tested on same-day yields)`).join('; ')}`; }
   const live = ['h20', 'h5'].map(h => out[h]).find(x => x.evidence === 'V'), inside = live ? `; today sits inside the ${live.view} call (${live.hold}-session hold)` : '';
   if (day && /LONG|SHORT/.test(day.view)) {
     const r = day.replay;
@@ -215,9 +225,11 @@ export function coreStore(inputs = {}, { now = Date.now(), today, version = VERS
   const sources = [['swing-book', 'Direction (core swing book)', inputs.swingBook?.asOf], ['macro-regime', 'Environment (core macro regime)', inputs.regime?.asOf], ['catalysts', 'Catalysts (core)', inputs.catalysts?.asOf], ['cot', 'COT (core)', inputs.cot?.asOf], ['vol-forecast', 'Ranges (core vol forecast)', inputs.vol?.asOf]]
     .map(([id, label, at]) => ({ id, label, asOf: at ?? null, ageH: at ? Math.round((now - Date.parse(at)) / 36e5) : null }));
   const missing = sources.filter(s => !s.asOf).map(s => s.label);
+  const sbStale = version !== V1 && !!inputs.swingBook?.stale;   // the direction layer's own stale flag (v5: a validated vote not cast on old yields)
   return envelope(DATASET, {
     ok: !!sb?.assets, version, builtAt: new Date(now).toISOString(), asOf: sources.map(s => s.asOf).filter(Boolean).sort().at(-1) ?? null,
-    stale: missing.length > 0, staleWhy: missing.length ? `not held: ${missing.join(', ')}` : null, sources, quality: Q.summarise(qItems, { now }),
+    stale: missing.length > 0 || sbStale, staleWhy: [missing.length ? `not held: ${missing.join(', ')}` : null, sbStale ? `swing book: ${inputs.swingBook.staleWhy ?? 'stale'}` : null].filter(Boolean).join('; ') || null,
+    sources, quality: Q.summarise(qItems, { now }),
     notes: [
       'SHADOW: a forward record from the first midnight snapshot. Not a trade signal until that record supports it.',
       version === V1 ? 'Probabilities are the out-of-sample hit rates of the validated rule that fired (RULE_EVIDENCE), never fitted or guessed. Unproven leans read 50%.'
