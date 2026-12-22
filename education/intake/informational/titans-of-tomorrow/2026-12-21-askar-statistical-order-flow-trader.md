@@ -35,7 +35,7 @@ day's losses build. He says the purpose of all the management is to hold less ri
 | 2 | "Once it breaks the high, there's a 28% probability that it would take out the IB low" (MA) | trading | ON FILE: `market-stats`. NQ 22.9% against 27.2% for the walk. |
 | 3 | Opens inside the Globex range: touches the overnight high or low "98.2% for the S&P, somewhere around 97.6% in the Nasdaq" (MA) | trading | ON FILE: `market-stats`. NQ 95.8% against 96.1% for the walk. Geometry. |
 | 4 | "If the market takes out the overnight high the probability of it taking out the overnight low is like 2%" (MA) | trading | ON FILE and **not reproduced**: `market-stats` found no reading near 2% over 2016-26 (NQ 12 to 31%). Closest: high taken and held 30 minutes, last 250 sessions, 4.7%. |
-| 5 | Open inside the prior day's initial balance: the break odds are "even higher and the move out of it will likely be explosive" (MA) | trading | UNTESTED as a conditional row (see Build). The parent finding is that an IB break is no signal: `tpo-ib-follow` NULL, `opening-range-break` NULL. |
+| 5 | Open inside the prior day's initial balance: the break odds are "even higher and the move out of it will likely be explosive" (MA) | trading | PARTLY ON FILE (corrected 2026-12-22): the break-rate half is in `market-stats` and **not seen**. IB taken when the open is inside / outside yesterday's IB: NQ 94.9% / 96.8%, SPX500 98.0% / 98.1%, US30 96.3% / 96.2%, US2000 95.3% / 94.7%, each within 3 points of the random walk. The "explosive" half (extension split) was not computed; rows added to the script (prereg A4), numbers at the next refresh. |
 | 6 | Scale out a little under half at 1R, re-add on pullbacks: "booking profits which are improving your average... this is a big edge" (MA) | management | ON FILE as method lesson #27 (management is not an edge; test on placebo entries). The "theoretical average" is bookkeeping: total P&L is the sum of the round trips either way. Third source for #27. |
 | 7 | "I'm interested in how weak are the sellers": sellers hit the bid, the bid refills, price does not fall, then enter long (MA) | mechanism | PARTLY ON FILE: `footprint-absorption` NULL on 6E/6J bars (about -0.3R net), `value-migration-nq-absorption-proxy` UNDERPOWERED. Both read bars; his read is the live order book inside a chosen zone, which neither tested. Open as volume-footprints Q3. |
 | 8 | What is advertised in the book is noise ("the biggest order is usually bait"); only what trades counts (MA) | mechanism | UNTESTED here (no order-book history). Consistent with the MatFinOg market-maker note. |
@@ -60,8 +60,8 @@ day's losses build. He says the purpose of all the management is to hold less ri
 
 ## Research ideas
 None carded. Claims 1 to 4 and 14 are on file. Claim 7 is the existing volume-footprints Q3 and needs order-book
-data we don't hold. Claim 5 is a conditional row for the monthly `market-stats` refresh, logged as a Build idea
-rather than a study. Claim 12 would be a question for `prop-ev` only if a system's losses were shown to cluster.
+data we don't hold. Claim 5: the break-rate row already existed; the extension split was added to the `market-stats` script on
+2026-12-22 (prereg A4) and fills at the next refresh. Claim 12 would be a question for `prop-ev` only if a system's losses were shown to cluster.
 
 ## Routes
 - Reasoning -> `education/knowledge/microstructure.md` (tagged reasoning): the three-layer routine and "weak sellers".

@@ -209,8 +209,9 @@ Note: `education/intake/informational/titans-of-tomorrow/2026-12-21-askar-statis
 - **MA: watch the trend of expectancy**, and cut size when it falls. ON FILE as #20 (PROPOSED), third source.
 
 **TESTABLE**
-- **MA: an open inside the prior day's initial balance breaks more often and further.** Logged as a stats-page row
-  (`education/knowledge/BUILD_IDEAS.md`), not a study.
+- **MA: an open inside the prior day's initial balance breaks more often and further.** The break-rate half
+  is ON FILE and not seen (`market-stats`: NQ IB taken 94.9% opening inside yesterday's IB, 96.8% outside). The
+  extension half was added to the stats script 2026-12-22 (prereg A4); numbers at the next refresh.
 
 **ON FILE**
 - **MA: IB taken 98.2% (NQ); overnight high or low taken 98.2% (ES); other side after an IB break 28%.** `market-stats`
