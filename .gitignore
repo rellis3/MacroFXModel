@@ -881,3 +881,4 @@ analysis/output/kronos-zero-shot-range/_paths/
 # render scratch from the OI Lab port (2026-12-20)
 scratchpad/book-render.*
 scripts/futures-m1-upload/logs/
+jarvis_broadcast/.desk_login.dpapi

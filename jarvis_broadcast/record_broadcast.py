@@ -119,14 +119,80 @@ def do_login(base: str) -> None:
     print('Saved. The daily run will reuse this login.')
 
 
+# ── Automatic re-login (22 Dec 2026) ─────────────────────────────────────────────────────────────────────────────────
+# The desk login lasts 30 days and does not renew itself; on 22 Dec the profile's login (made 22 Nov) ran out at 20:32 and the 21:00 show
+# failed. Owner: "reset it automatically". The password is kept in LOGIN_KEY, encrypted with Windows DPAPI to this Windows account (only
+# this user on this laptop can read it; git-ignored, never printed). Each run renews the login when it has under LOGIN_RENEW_DAYS left,
+# and logs back in if the site sends it to /login. Store or update it with:  railway run -- python record_broadcast.py --save-login
+# (reads DASHBOARD_PASSWORD from Railway) or plain  python record_broadcast.py --save-login  (asks for it). A changed password = save again.
+LOGIN_KEY = HERE / '.desk_login.dpapi'
+LOGIN_RENEW_DAYS = 5
+
+
+def _dpapi(data: bytes, protect: bool) -> bytes:
+    import ctypes
+    from ctypes import wintypes
+
+    class BLOB(ctypes.Structure):
+        _fields_ = [('cbData', wintypes.DWORD), ('pbData', ctypes.POINTER(ctypes.c_char))]
+    buf = ctypes.create_string_buffer(data, len(data))
+    src, dst = BLOB(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char))), BLOB()
+    fn = ctypes.windll.crypt32.CryptProtectData if protect else ctypes.windll.crypt32.CryptUnprotectData
+    if not fn(ctypes.byref(src), None, None, None, None, 0, ctypes.byref(dst)):
+        raise OSError('DPAPI call failed')
+    try:
+        return ctypes.string_at(dst.pbData, dst.cbData)
+    finally:
+        ctypes.windll.kernel32.LocalFree(dst.pbData)
+
+
+def save_login() -> None:
+    pw_ = os.environ.get('DASHBOARD_PASSWORD') or __import__('getpass').getpass('Desk site password (owner): ')
+    if not pw_:
+        raise SystemExit('no password given')
+    LOGIN_KEY.write_bytes(_dpapi(pw_.encode('utf-8'), True))
+    print(f'Saved, encrypted to this Windows account: {LOGIN_KEY}')
+
+
+def auto_login(ctx, base: str, why: str) -> bool:
+    """Log the profile in with the stored password. True when the site accepted it. Never raises."""
+    try:
+        if not LOGIN_KEY.exists():
+            log(f'login {why}, but no stored password ({LOGIN_KEY.name}): run  python record_broadcast.py --save-login  once')
+            return False
+        pw_ = _dpapi(LOGIN_KEY.read_bytes(), False).decode('utf-8')
+        r = ctx.request.post(base + '/login', data={'zone': 'main', 'password': pw_, 'remember': True})
+        ok = r.status == 200
+        log(f'login {why}: ' + ('logged back in automatically (good for 30 days)' if ok else f'the site refused the stored password (HTTP {r.status}): save the current one with --save-login'))
+        return ok
+    except Exception as e:
+        log(f'login {why}: automatic login failed ({type(e).__name__}: {e})')
+        return False
+
+
+def login_days_left(ctx, base: str):
+    """Days until the profile's desk login runs out (None when there is no login cookie)."""
+    exp = [c.get('expires', -1) for c in ctx.cookies(base) if c['name'].startswith('mfx_session_')]
+    exp = [e for e in exp if e and e > 0]
+    return (max(exp) - time.time()) / 86400 if exp else None
+
+
 def open_broadcast(ctx, base: str):
     """The desk terminal with Jarvis open on the broadcast panel. Returns the page."""
     page = ctx.pages[0] if ctx.pages else ctx.new_page()
     page.set_default_timeout(120_000)
+    try:
+        left = login_days_left(ctx, base)
+        if left is not None and left < LOGIN_RENEW_DAYS:
+            auto_login(ctx, base, f'had {left:.1f} days left')
+    except Exception:
+        pass
     log(f'opening {base}/desk-terminal.html')
     page.goto(base + '/desk-terminal.html', wait_until='domcontentloaded')
+    if '/login' in page.url and auto_login(ctx, base, 'had run out'):
+        page.goto(base + '/desk-terminal.html', wait_until='domcontentloaded')
     if '/login' in page.url:
-        raise RuntimeError('the saved browser profile is logged out: run  python record_broadcast.py --login  once')
+        raise RuntimeError('the saved browser profile is logged out and could not log back in: run  python record_broadcast.py --save-login  once')
     try:
         page.wait_for_load_state('networkidle', timeout=45_000)
     except Exception:
@@ -809,6 +875,7 @@ def preflight(a, out_dir: Path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--login', action='store_true', help='one-off: log into the desk site in a visible window')
+    ap.add_argument('--save-login', action='store_true', help='store the desk password (DPAPI, this Windows account) so runs log back in by themselves')
     ap.add_argument('--youtube-auth', action='store_true', help='one-off: sign in to YouTube and save token.json')
     ap.add_argument('--youtube-auth-captions', action='store_true', help='one-off: a second sign-in with the captions permission (youtube.force-ssl), saved as token_captions.json')
     ap.add_argument('--no-upload', action='store_true', help='record and encode only')
@@ -849,6 +916,8 @@ def main() -> None:
         # 1.1 only where a 3-minute YouTube Short needs it. A release special is short but WIDE (no limit), so it speaks at 1.0 like the daily
         # programmes (owner 2026-12-14: the special "sounds bad"; it was still at the 1.1 the daily videos left on 12 Dec as too dense)
         a.rate = 1.1 if a.format == 'short' or (a.len == 'short' and a.part != 'special') else 1.0
+    if a.save_login:
+        return save_login()
     if a.login:
         return do_login(a.base)
     if a.youtube_auth or a.youtube_auth_captions:
