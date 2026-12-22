@@ -698,7 +698,6 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
-     "js/terminal/deskBiasProcessView.js",
      "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/moreBoards.js",
@@ -1547,7 +1546,6 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/analogueView.js",
      "js/terminal/askChat.js",
-     "js/terminal/biasEngineView.js",
      "js/terminal/broadcastCore.js",
      "js/terminal/broadcastPanels.js",
      "js/terminal/cotHoloCore.js",
@@ -4561,7 +4559,6 @@ export const DERIVED = {
      "js/terminal/callOfRecord.js",
      "js/terminal/chainBoard.js",
      "js/terminal/commandCore.js",
-     "js/terminal/deskBiasProcessView.js",
      "js/terminal/goldCore.js",
      "js/terminal/helixFactCheckCore.js",
      "js/terminal/insightData.js",
