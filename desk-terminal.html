@@ -442,7 +442,8 @@ const keptScoreHtml = c => (keptScore(c) == null ? '' : `<span class="mono ${dir
 const CALL_V = { LONG: 'bullish', SHORT: 'bearish', FLAT: 'neutral', 'NO VIEW': 'no view', UNAVAILABLE: 'call unavailable' }, CALL_O = { LONG: 'long', SHORT: 'short', FLAT: 'flat', 'NO VIEW': 'no view', UNAVAILABLE: 'call unavailable' };
 const callWordC = c => (c?.call ? (globalThis.deskIsViewer?.() ? CALL_V : CALL_O)[c.call] ?? 'no view' : 'no card');
 // the read beside the call ("LEAN BULLISH"), and the lines under it (the reason, the evidence sentence, the top layers, changed, stale)
-const readHtml = c => (c?.label && c.label !== c.call && c.call !== 'UNAVAILABLE' ? `<span class="muted" style="font-size:12px;letter-spacing:.03em">${esc(c.label)}</span>` : '');
+const readHtml = c => (c?.label && c.label !== c.call && c.call !== 'UNAVAILABLE' && !(globalThis.deskIsViewer?.() && c.label === CALL_V[c.call]) ?   // a desk-login viewer's chip already says BULLISH / BEARISH: do not print the read twice
+  `<span class="muted" style="font-size:12px;letter-spacing:.03em">${esc(c.label)}</span>` : '');
 const callLinesHtml = (c, full = false) => globalThis.callOfRecord?.callLinesHtml(c, { full }) ?? '';
 const commentaryHtml = (c, full = false) => globalThis.callOfRecord?.commentaryHtml(c, { full }) ?? '';
 const px = v => (Number.isFinite(+v) ? (+v).toFixed(+v >= 1000 ? 1 : +v >= 100 ? 2 : +v >= 10 ? 3 : 5) : '–');
