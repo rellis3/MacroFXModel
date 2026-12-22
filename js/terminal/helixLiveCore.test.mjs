@@ -129,6 +129,22 @@ const BANNED = /\b(buy|sell|long|short|should|must|target|expect(s|ed)?|will|lik
   assert.equal(H.sessionLabel(Date.UTC(2026, 11, 22, 9, 0)), 'London'); assert.equal(H.sessionLabel(Date.UTC(2026, 11, 22, 15, 0)), 'New York'); assert.equal(H.sessionLabel(Date.UTC(2026, 11, 19, 12, 0)), 'Weekend');
 }
 
+// ── candles in u, and the calendar strip ──
+{
+  const m = mkt(0.5), bars = [0, 1, 2, 3].map(i => ({ time: (T0 - 20 * MIN + i * 5 * MIN) / 1000, open: 1.1 + i * 0.001, high: 1.1 + i * 0.001 + 0.002, low: 1.1 + i * 0.001 - 0.001, close: 1.1 + i * 0.001 + 0.001 }));
+  const c = H.candlesOf([{ time: (T0 - 300 * MIN) / 1000, open: 1, high: 1, low: 1, close: 1 }, ...bars], m);
+  assert.equal(c.cs.length, 4, 'bars before the day shown are dropped'); assert.ok(Math.abs(c.cs[0].o) < 1e-9); assert.ok(Math.abs(c.cs[0].h - 0.5) < 1e-9); assert.ok(c.yMax >= c.hiU);
+  assert.equal(H.candlesOf(bars.slice(0, 2), m), null); assert.equal(H.candlesOf(bars, { open: 1, u: 0 }), null); assert.equal(H.candlesOf(null, m), null);
+  assert.equal(H.fmtPx(1.08512), '1.08512'); assert.equal(H.fmtPx(154.2), '154.20'); assert.equal(H.fmtPx(21034.56), '21034.6'); assert.equal(H.fmtPx(null), '–');
+  const ev = [{ ms: T0 + 30 * MIN, country: 'USD', impact: 'High', event: 'CPI m/m' }, { ms: T0 + 10 * MIN, country: 'EUR', impact: 'Low', event: 'Minor' }, { ms: T0 - MIN, country: 'GBP', impact: 'High', event: 'Past' },
+    { ms: T0 + 200 * MIN, country: 'CAD', impact: 'high', event: 'BoC Rate Decision' }, { ms: T0 + 60 * 3600e3, country: 'JPY', impact: 'High', event: 'Too far' }];
+  const up = H.comingUp(ev, T0); assert.deepEqual(up.map(e => e.name), ['CPI m/m', 'BoC Rate Decision']); assert.equal(up[0].inMin, 30);
+  assert.deepEqual(H.comingUp([{ ms: T0 + MIN, country: 'EUR', impact: 'Medium', event: 'PMI' }], T0).map(e => e.name), ['PMI'], 'medium when nothing high is due');
+  assert.deepEqual(H.comingUp(null, T0), []); assert.deepEqual(H.comingUp({ ok: false }, T0), []);
+  const a = H.aheadSegment(ev, T0); assert.match(a.say, /USD CPI m\/m at 14 30 London time, in 30 minutes/); assert.ok(!BANNED.test(`${a.headline} ${a.say}`)); assert.equal(H.aheadSegment([], T0), null);
+  assert.equal(H.inWords(0), 'now'); assert.equal(H.inWords(1), 'in 1 minute'); assert.equal(H.inWords(200), 'in 3 hours');
+}
+
 // ── nothing here throws on an empty or broken payload ──
 for (const bad of [null, {}, { markets: null }, { markets: { X: null } }, { markets: { X: {} }, ccy: [{}], reactions: [{}] }]) {
   assert.doesNotThrow(() => { H.detect(bad, bad, {}, T0); H.detect(null, bad, {}, T0); H.segments(bad, { now: T0 }); H.backlog(bad, [], T0); H.ticker(bad); });

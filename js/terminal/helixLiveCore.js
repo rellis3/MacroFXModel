@@ -231,6 +231,40 @@ export function chartOf(m) {
   return { pts, hiU, loU, nowU: fin(m.nowU) ? m.nowU : pts.at(-1).u, yMax: Math.max(1.25, Math.ceil(Math.max(Math.abs(hiU), Math.abs(loU)) * 4 + 0.5) / 4) };
 }
 
+/**
+ * Real candles for the screen: the terminal's own bars ([{ time (s), open, high, low, close }], /api/desk-bars) for the day so far, re-based to the
+ * open in u so every market shares one scale. fromMs: the start of the day shown (the first point of the live path). Null when there is too little.
+ */
+export function candlesOf(bars, m, fromMs = null) {
+  if (!m || !fin(m.open) || !fin(m.u) || !(m.u > 0) || !Array.isArray(bars)) return null;
+  const from = fin(fromMs) ? fromMs : (m.pathT?.[0] ?? -Infinity), U = v => (v - m.open) / m.u;
+  const cs = bars.filter(b => b && [b.time, b.open, b.high, b.low, b.close].every(v => fin(+v)) && +b.time * 1000 >= from)
+    .map(b => ({ t: +b.time * 1000, o: U(+b.open), h: U(+b.high), l: U(+b.low), c: U(+b.close) })).sort((x, y) => x.t - y.t);
+  if (cs.length < 3) return null;
+  const hiU = Math.max(...cs.map(c => c.h)), loU = Math.min(...cs.map(c => c.l));
+  return { cs, hiU, loU, nowU: cs.at(-1).c, yMax: Math.max(0.75, Math.ceil(Math.max(Math.abs(hiU), Math.abs(loU)) * 1.2 * 4) / 4) };
+}
+
+/** A price as the screen writes it, by its size. */
+export const fmtPx = v => (fin(v) ? v.toFixed(v >= 1000 ? 1 : v >= 100 ? 2 : v >= 10 ? 3 : 5) : '–');
+
+const IMPACT = { high: 3, medium: 2, low: 1 };
+/** The next releases on the calendar (/api/events rows: { ms, country, impact, event }): high impact first choice, then medium; soonest first. */
+export function comingUp(events, now, n = 3) {
+  const rows = (Array.isArray(events) ? events : []).filter(e => fin(+e?.ms) && +e.ms > now && +e.ms - now <= 36 * 3600e3 && e?.event)
+    .map(e => ({ ms: +e.ms, who: String(e.country ?? e.ccy ?? '').trim(), name: String(e.event), rank: IMPACT[String(e.impact ?? '').toLowerCase()] ?? 0 }));
+  const top = rows.filter(r => r.rank >= 3), pool = top.length ? top : rows.filter(r => r.rank >= 2);
+  return pool.sort((a, b) => a.ms - b.ms).slice(0, n).map(r => ({ ...r, inMin: Math.round((r.ms - now) / 60_000), at: hhmm(r.ms) }));
+}
+/** "in 42 minutes", "in 3 hours". */
+export const inWords = mins => (mins < 1 ? 'now' : mins < 90 ? `in ${mins} ${mins === 1 ? 'minute' : 'minutes'}` : `in ${Math.round(mins / 60)} hours`);
+/** The calendar as an idle item: what is due next, and when. A timetable, nothing about the outcome. */
+export function aheadSegment(events, now) {
+  const up = comingUp(events, now, 3); if (!up.length) return null;
+  return { id: 'idle|ahead', kind: 'idle', pri: PRI.idle, at: now, focus: null, kicker: 'COMING UP', headline: `Next: ${up[0].who} ${up[0].name}, ${up[0].at} London`, sub: up.map(e => `${e.at} ${e.who} ${e.name}`).join(' · '),
+    say: `Coming up on the calendar. ${up.map(e => `${e.who} ${e.name} at ${e.at.replace(':', ' ')} London time, ${inWords(e.inMin)}`).join('. ')}.` };
+}
+
 /** Which session London time is in, for the on-air strip. */
 export function sessionLabel(now) {
   let h = 0, wd = ''; try { const p = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', weekday: 'short', timeZone: 'Europe/London' }).formatToParts(new Date(now)); h = +p.find(x => x.type === 'hour').value; wd = p.find(x => x.type === 'weekday').value; } catch { /* no Intl */ }
