@@ -54,8 +54,8 @@ tr.counts td{font-weight:700}
 
 <div class="card warn" style="margin-top:12px">
  <b>Shadow, graded forward.</b> Each market gets one card at London midnight. A direction is called only on tested evidence:
- <b>(1)</b> a validated multi-day macro rule (out-of-sample hit 53-56%), or <b>(2)</b> the tested drift (six indices and gold are LONG: up on 53-54% of London days
- 2016-26; no price-timing rule beat it). Everything else, including the 1-day engine (replayed 49.7%), is shown in the weighting but doesn't set the bias:
+ <b>(1)</b> a validated multi-day macro rule (53.1% out of sample (FX, 2005-15); weaker since), or <b>(2)</b> the tested drift (six indices and gold are LONG: up on 53-54% of London days
+ 2016-26; no price-timing rule beat it). Everything else is shown in the weighting but doesn't set the bias (the 1-day engine's lean is no longer shown, 2026-12-22):
  those markets read <b>STAND ASIDE</b> on direction. The day map comes from the validated range forecast. The stop/target plan is untested, so the scoreboard below is its test.
 </div>
 
@@ -70,7 +70,7 @@ tr.counts td{font-weight:700}
 <div class="card" id="record"><span class="mute">Loading…</span></div>
 <div class="scroll card" id="rows" style="display:none"></div>
 
-<p class="mute">Source: <code>/api/core/day-card</code>, built only on <code>/api/core/macro-outlook</code> (validated rules, the 1-day engine, the vol-forecast range lines,
+<p class="mute">Source: <code>/api/core/day-card</code>, built only on <code>/api/core/macro-outlook</code> (validated rules, the vol-forecast range lines,
 catalysts and COT). A past day: add <code>?date=YYYY-MM-DD</code> to this page's address (rebuilt from that night's stored outlook).</p>
 </main>
 <script>
@@ -96,10 +96,14 @@ function mapSvg(c) {
     ${p ? `<circle cx="${x(p.stop)}" cy="26" r="4" fill="var(--short)"/><circle cx="${x(p.t1)}" cy="26" r="4" fill="var(--long)"/>` : ''}</svg>
     <div class="mute">Typical day: high ~${f(m.high)}, low ~${f(m.low)} (median from the 00:00 open); outer marks = the 75th percentile. Range ~${m.rangePct}%${m.volPct != null ? ` · vol ${Math.round(m.volPct)}th pct` : ''}${m.eventTag ? ` · ${esc(m.eventTag)}` : ''}.${p ? ' Dots: stop and TP1.' : ''}</div>`;
 }
+// The stored card still carries the 1-day engine's rows and its lean in the basis sentence (js/core/dayCard.js keeps the record whole); neither is drawn
+// (2026-12-22, one bias on the site). Older stored cards have no row id, so those rows are also matched by name.
+const no1dBasis = s => String(s ?? '').replace(/; the 1-day engine leans [\s\S]*?, shown only/, '');
+const no1dLine = s => String(s ?? '').replace(/; 1-day [A-Z ]+(?: \([^)]*\))?(?:, range about ([\d.]+%))?\./, (m, r) => (r ? `; day range about ${r}.` : '.'));
 function weightTable(c) {
   const v = n => `<span class="vote ${n > 0 ? 'p' : n < 0 ? 'm' : 'z'}">${n > 0 ? '▲' : n < 0 ? '▼' : '·'}</span>`;
   return `<div class="scroll"><table><tr><th>Input</th><th>Vote</th><th class="n">Value</th><th>Counts</th><th>Evidence</th></tr>
-    ${c.weighting.map(w => `<tr class="${w.counts ? 'counts' : ''}"><td>${esc(w.name)}</td><td>${v(w.vote)}</td><td class="n">${esc(w.value)}</td><td>${w.counts ? '✔ sets the bias' : 'shown'}</td><td class="mute">${esc(w.evidence)}</td></tr>`).join('')}</table></div>`;
+    ${c.weighting.filter(w => !/^day(:|$)/.test(w.id ?? '') && !/^1-day engine/.test(w.name ?? '')).map(w => `<tr class="${w.counts ? 'counts' : ''}"><td>${esc(w.name)}</td><td>${v(w.vote)}</td><td class="n">${esc(w.value)}</td><td>${w.counts ? '✔ sets the bias' : 'shown'}</td><td class="mute">${esc(w.evidence)}</td></tr>`).join('')}</table></div>`;
 }
 function card(c) {
   const b = c.bias === 'STAND ASIDE' ? 'STAND' : c.bias, t = c.tier.split(' ')[0];
@@ -111,10 +115,10 @@ function card(c) {
     ${c.flags.map(f => `<div class="flag">⚠ ${esc(f.line)}</div>`).join('')}
     ${c.rates ? `<div class="flag" style="border-color:var(--accent,#6aa0ff)" title="${esc(c.rates.study)}">ℹ ${esc(c.rates.line)}</div>` : ''}
     <div class="map">${mapSvg(c)}</div>
-    <details><summary>Why: the weighting</summary><p style="margin:6px 0">${esc(c.basis)}</p>${weightTable(c)}</details>
+    <details><summary>Why: the weighting</summary><p style="margin:6px 0">${esc(no1dBasis(c.basis))}</p>${weightTable(c)}</details>
     ${c.plan ? `<details><summary>Plan details</summary><p style="margin:6px 0">Entry ${esc(c.plan.entry)} at ${esc(c.plan.entryWhen)}; stop ${esc(c.plan.stop)} (${c.plan.stopPct}% away, beyond the 75th-percentile adverse move);
       TP1 ${esc(c.plan.t1)} (${c.plan.rT1}R, the median favourable move), TP2 ${esc(c.plan.t2)} (${c.plan.rT2}R, the 75th); ${esc(c.plan.exit)}. ${esc(c.plan.note)}.</p></details>` : ''}
-    ${c.summary ? `<details><summary>Macro outlook line</summary><p style="margin:6px 0">${esc(c.summary)}</p></details>` : ''}</div>`;
+    ${c.summary ? `<details><summary>Macro outlook line</summary><p style="margin:6px 0">${esc(no1dLine(c.summary))}</p></details>` : ''}</div>`;
 }
 function render() {
   const cards = DATA.cards, fil = FILTERS.find(f => f[0] === FILTER);

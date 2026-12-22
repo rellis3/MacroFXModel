@@ -69,8 +69,9 @@ const pctS = p => `${Math.round(p * 1000) / 10}%`;
 /** Plain words for the chosen line: what picked it and how much the lean is worth (each layer at its tested rate). */
 export function chosenWords(d) {
   const ch = d?.chosen; if (!ch?.pts?.length) return null;
-  const hName = { 1: '1-day bias', 3: '5-day rule', 5: '5-day rule', 20: '20-day rule' };
-  const parts = (ch.lean?.layers ?? []).map(l => /LONG|SHORT/.test(l.view) && l.prob !== 0.5 ? `${hName[l.h] ?? `${l.h}-day`} ${l.view.replace('LEAN ', 'leans ').toLowerCase()} (right ${pctS(l.prob)} when tested)` : null).filter(Boolean);
+  const hName = { 3: '5-day rule', 5: '5-day rule', 20: '20-day rule' };
+  // the 1-day bias engine's call is not named (2026-12-22, one bias on the site); the line is still chosen by the stored layers, which the forward test (prereg Q7) scores
+  const parts = (ch.lean?.layers ?? []).filter(l => l.h !== 1).map(l => /LONG|SHORT/.test(l.view) && l.prob !== 0.5 ? `${hName[l.h] ?? `${l.h}-day`} ${l.view.replace('LEAN ', 'leans ').toLowerCase()} (right ${pctS(l.prob)} when tested)` : null).filter(Boolean);
   const lean = Math.abs(ch.pUp - 0.5) < 0.005 ? 'The layers add no tested lean today, so the line is chosen for its shape alone: when the day moves and how far, not which way.'
     : `The layers lean ${ch.pUp > 0.5 ? 'up' : 'down'}: ${pctS(ch.pUp)} of the rest of today closes ${ch.pUp > 0.5 ? 'higher' : 'lower'} once they are laid on${parts.length ? ` (${parts.join('; ')})` : ''}. That is the size of the evidence, so the tilt is small.`;
   const end = ch.pts.at(-1);

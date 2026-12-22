@@ -7,7 +7,7 @@
 //   threads          past London sessions like today, laid on from now to 22:00 at today's volatility (the same 160 to 200 paths the 2D river draws),
 //                    faint and additive on the floor, so where many agree they glow.
 //   the line         phase 3: today's gold line carries on from NOW over the ridge as ONE real past session, the most typical once the layers
-//                    (macro outlook: 1-day bias, validated 5/20-day rules, each at its tested rate) have leaned the cloud. FLY walks its forks.
+//                    (macro outlook layers, each at its tested rate) have leaned the cloud. FLY walks its forks.
 //   the ridge        height = how densely those sessions pass each price at each quarter-hour (riverDraw.js densityGrid): a tall narrow ridge = little room
 //                    left; a low wide one = a day that can still travel. The 5% and 95% edges run along the floor as gold rails, priced at the far end.
 // DATA  /api/multiverse/cloud (js/multiverseRoutes.js), the same answer as the River tab and multiverse.html; a 60-second cache.

@@ -116,7 +116,7 @@ export function decide(x) {
 export function weighting(x, dec) {
   const b = x.breakdown ?? {}, day = b.day, rows = [], sg = v => (fin(v) ? Math.sign(Math.round(v * 1000)) : 0);
   const v = ['h5', 'h20'].map(h => ({ h, ...(x.horizons?.[h] ?? {}) })).find(z => z.evidence === 'V' && dirOf(z.view));
-  rows.push({ id: 'rule', name: 'Validated macro rule (5 / 20 days)', vote: v ? dirOf(v.view) : 0, value: v ? `${v.view} ${pct(v.prob)}` : 'none firing', counts: dec.tier === 'VALIDATED', evidence: 'V: out-of-sample hit 53-56%' });
+  rows.push({ id: 'rule', name: 'Validated macro rule (5 / 20 days)', vote: v ? dirOf(v.view) : 0, value: v ? `${v.view} ${pct(v.prob)}` : 'none firing', counts: dec.tier === 'VALIDATED', evidence: 'V: 53.1% out of sample (FX, 2005-15); weaker since' });
   const drift = driftOf(x.asset);
   rows.push({ id: 'drift', name: 'Tested drift (indices, gold)', vote: drift ? 1 : 0, value: drift ? `${pct(drift.hit)} up days` : 'none for this market', counts: dec.tier === 'DRIFT', evidence: drift ? `+${drift.edgeSigma} sigma a day, ${drift.years} years` : 'n/a' });
   if (b.layers?.length) for (const l of b.layers) rows.push({ id: `fund:${l.id}`, name: `Fundamental: ${l.name}`, vote: sg(l.score), value: r3(l.score), counts: false, evidence: 'unproven at 1 day (carry NULL at 10-20 days)' });
