@@ -15,6 +15,8 @@ const sq = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 const words = s => sq(s).split(' ').filter(Boolean).length;
 
 /** The markets a story may be about (the lead's markets; any other is said by name, with no chart). */
+/** A story's longest spoken length. 130, not 110: a story that carries its mandatory context (credit, funding, basis) ran to 118 words and was dropped for it. */
+export const STORY_MAX_WORDS = 130;
 export const STORY_KEYS = ['NQ', 'SPX500', 'GOLD', 'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'BRENT', 'WTI', 'DE30', 'UK100', 'BTCUSD'];
 
 /**
@@ -180,7 +182,10 @@ const GAMMA_EFFECT = /\b(?:gamma|hedging|hedgers?)\b[^.;]*\b(?:amplif\w*|damp\w*
 export const storyLineClaims = t => (CAUSAL.test(String(t ?? '')) ? 'cause' : GAMMA_EFFECT.test(String(t ?? '')) ? 'gamma effect' : null);
 
 /** { ok: true, story } or { ok: false, reason }. obj = the model's parsed JSON, facts = storyFacts(run) (+ contextFacts(rules)), rules = storyContext(...) or []. */
-export function checkStory(obj, facts, rules = []) {
+export function checkStory(obj, facts, rules = [], { extra = [], minStories = 2 } = {}) {
+  // extra = stories an EARLIER draft of the same morning already passed (each was fully checked then); they are pooled with this draft's so one
+  // bad story in each of two drafts no longer sinks the morning (21 and 22 Dec 2026: refused twice, the Letter led on filler). minStories 1 is the
+  // last-resort pass for the final draft.
   const th = obj?.thesis ?? {}, headline = sq(th.headline), say = sq(th.say), against = sq(obj?.against), question = sq(obj?.question);
   if (!headline || !say) return { ok: false, reason: 'no thesis' };
   if (words(headline) > 14 || words(say) < 20 || words(say) > 100) return { ok: false, reason: 'thesis length' };
@@ -189,7 +194,7 @@ export function checkStory(obj, facts, rules = []) {
     title: sq(s?.title), figure: sq(s?.figure), figLabel: sq(s?.figLabel), say: sq(s?.say),
   })).filter(s => s.title && s.say)
     // a story the wrong size is dropped, not the whole piece (7 Dec 2026, first live run: one long story sank the lot); an over-long figure is left off the card
-    .filter(s => words(s.title) <= 10 && words(s.say) >= 25 && words(s.say) <= 110).map(s => ({ ...s, figure: s.figure.length > 24 ? '' : s.figure, figLabel: words(s.figLabel) > 8 ? '' : s.figLabel }));
+    .filter(s => words(s.title) <= 10 && words(s.say) >= 25 && words(s.say) <= STORY_MAX_WORDS).map(s => ({ ...s, figure: s.figure.length > 24 ? '' : s.figure, figLabel: words(s.figLabel) > 8 ? '' : s.figLabel }));
   // the thesis must pass whole; a story that predicts, advises or carries a figure the reports never wrote is dropped (with its reason), the rest kept
   const units = factUnits(facts), lostIn = (t, ctx = '') => lostFigures(t, units, ctx), dropped = [];
   const core = [headline, say];
@@ -204,11 +209,37 @@ export function checkStory(obj, facts, rules = []) {
     if (bad || claim || lost.length) { dropped.push(`${s.title}: ${bad ? `predicts or advises: "${bad.slice(0, 70)}"` : claim ? `asserts an untested ${storyLineClaims(claim)}: "${claim.slice(0, 70)}"` : `figures not in the reports: ${lost.map(c => c.v + c.unit).join(', ')}`}`); return false; }
     return true;
   });
-  if (kept.length < 2) return { ok: false, reason: `fewer than two stories clean and the right size, 25 to 110 words (${dropped.join(' | ')})` };
+  for (const x of extra ?? []) if (x?.title && x?.say && !kept.some(k => k.title.toLowerCase() === x.title.toLowerCase() || (k.key && k.key === x.key))) kept.push(x);
+  if (kept.length < minStories) return { ok: false, kept, reason: `fewer than ${minStories === 1 ? 'one story' : 'two stories'} clean and the right size, 25 to ${STORY_MAX_WORDS} words (${dropped.join(' | ')})` };
   // the thesis may raise a topic briefly if a kept story on the same topic carries its context (that story passed missingContext, so it does)
   const thMiss = missingContext(`${headline} ${say}`, rules).filter(m => !kept.slice(0, 3).some(s => rules.find(r => r.id === m.id)?.trigger.test(`${s.title} ${s.say}`)));
   if (thMiss.length) return { ok: false, reason: `the thesis mentions ${thMiss.map(m => `${m.topic} without saying ${m.missing.join('; and ')}`).join(', and ')}` };
   return { ok: true, dropped, story: { thesis: { headline, say }, stories: kept.slice(0, 3), against: okLine(against) && against ? against : null, question: okLine(question) && question ? question : null } };
+}
+
+/**
+ * THE STORY OF LAST RESORT (owner, 2026-12-22: "sends out daily regardless"). Written by code from /api/moved-why when every model draft was refused,
+ * so the morning programmes and the Letter always have a ranked lead: the session's largest moves against each market's own typical day. Plain record
+ * only: sizes, times and what printed in the window. No cause is asserted and nothing is predicted. Returns the story shape, or null with no movers.
+ */
+export function fallbackStory(mw) {
+  const movers = (mw?.movers ?? []).filter(m => m && Number.isFinite(+m.move) && m.label && m.group !== 'yield').slice(0, 3);
+  if (!movers.length) return null;
+  const n2 = v => Math.abs(+v).toFixed(2).replace(/\.?0+$/, ''), unitWord = m => (m.unit === 'bp' ? 'basis points' : 'percent');
+  const fig = m => `${+m.move > 0 ? '+' : '\u2212'}${n2(m.move)}${m.unit === 'bp' ? ' bp' : '%'}`, verb = m => (+m.move > 0 ? 'rose' : 'fell');
+  const size = m => (Number.isFinite(+m.z) ? `about ${Math.abs(+m.z).toFixed(1)} times its typical daily move over the past year` : 'with no typical-day comparison available');
+  const story = m => {
+    const c = (m.causes ?? []).find(c => !c.noReact && !c.against && c.time && storyLineSafe(c.text) && !storyLineClaims(c.text));
+    const peak = m.peak?.fromHm ? ` The largest part came between ${m.peak.fromHm} and ${m.peak.toHm} London${Number.isFinite(+m.peak.share) ? `, ${Math.round(m.peak.share * 100)} percent of the move` : ''}.` : '';
+    const printed = c ? ` Printed around then, at ${c.time}: ${sq(c.text).replace(/\s*\([^)]*tier \d\)\s*$/, '')}. That is a record of timing, not a tested cause.` : ' Nothing on the calendar or the wire was matched to that window.';
+    return { key: STORY_KEYS.includes(String(m.id ?? '').toUpperCase()) ? String(m.id).toUpperCase() : null, title: `${m.label} ${verb(m)} ${n2(m.move)} ${unitWord(m)}`, figure: fig(m), figLabel: 'on the session',
+      say: `${m.label} ${verb(m)} ${n2(m.move)} ${unitWord(m)} on the session, ${size(m)}.${peak}${printed}` };
+  };
+  const top = movers[0], unusual = Number.isFinite(+mw?.unusual) ? +mw.unusual : null, ranked = Number.isFinite(+mw?.ranked) ? +mw.ranked : null;
+  const thesis = { headline: `${top.label} ${verb(top)} ${n2(top.move)} ${unitWord(top)}, the session's largest move`,
+    say: `Measured against each market's own typical day, the largest move of the session was in ${top.label}, which ${verb(top)} ${n2(top.move)} ${unitWord(top)}, ${size(top)}.${unusual != null && ranked ? ` ${unusual} of the ${ranked} markets tracked moved more than a typical day.` : ''} This is the plain record of what moved and when.` };
+  const stories = movers.map(story).filter(s => [s.title, s.say].every(storyLineSafe));
+  return stories.length && [thesis.headline, thesis.say].every(storyLineSafe) ? { thesis, stories, against: null, question: null } : null;
 }
 
 /** The stored story for a programme made at nowMs: same London day as the desk run it was written from, re-checked line by line; else null (the programme falls back to its templates). */

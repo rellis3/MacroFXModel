@@ -84,7 +84,7 @@ test('an untested cause or gamma effect sinks the thesis and drops a story (the 
 test('missing or thin pieces are refused', () => {
   assert.equal(checkStory({}, FACTS).reason, 'no thesis');
   assert.match(checkStory({ ...GOOD, stories: GOOD.stories.slice(0, 1) }, FACTS).reason, /^fewer than two stories/);
-  const long = structuredClone(GOOD); long.stories[1].say = `${long.stories[1].say} ${'and the book holds there '.repeat(20)}`;
+  const long = structuredClone(GOOD); long.stories[1].say = `${long.stories[1].say} ${'and the book holds there '.repeat(28)}`;   // past STORY_MAX_WORDS (130)
   const r = checkStory(long, FACTS); assert.equal(r.ok, true); assert.deepEqual(r.story.stories.map(s => s.key), ['EURUSD', 'USDJPY'], 'the over-long story is dropped, the rest kept');
 });
 
@@ -155,4 +155,36 @@ test('checkStory drops a story that lacks its context and refuses a bare thesis'
   const th = checkStory({ ...obj, thesis: { headline: 'The Fed buffer is empty', say: "The Fed's reverse repo buffer is nearly empty this morning, while gold holds its range and currencies drift with nothing on the calendar before the afternoon." } }, facts, r);
   assert.equal(th.ok, false); assert.match(th.reason, /thesis mentions the reverse repo/);
   assert.ok(checkStory(obj, facts).ok, 'no rules, no context check');
+});
+
+test('the story of last resort is a plain record of the largest moves and passes the stored-story re-check', async () => {
+  const { fallbackStory, storyFor, storyLineSafe } = await import('./helixStoryCore.js');
+  const mw = { unusual: 4, ranked: 47, movers: [
+    { id: 'NQ', label: 'Nasdaq 100', group: 'index', unit: 'pct', move: -1.84, z: -1.23, peak: { fromHm: '14:15', toHm: '15:15', share: 0.31 },
+      causes: [{ time: '14:09', text: 'Oil pushes higher on supply fears (Wire, tier 2)', noReact: false }, { time: '14:20', text: 'Fed officials signal another hike (Wire, tier 1)', noReact: false }] },
+    { id: 'GOLD', label: 'Gold', group: 'metal', unit: 'pct', move: 0.9, z: 1.1, peak: null, causes: [] },
+    { id: 'USD2y', label: 'US 2-year', group: 'yield', unit: 'bp', move: 6, z: 1.4, causes: [] },
+  ] };
+  const s = fallbackStory(mw);
+  assert.equal(s.stories.length, 2);                      // the yield row is left to the rates line
+  assert.equal(s.stories[0].key, 'NQ');
+  assert.match(s.thesis.headline, /Nasdaq 100 fell 1\.84 percent/);
+  assert.match(s.stories[0].say, /14:15 and 15:15 London, 31 percent/);
+  assert.match(s.stories[0].say, /Fed officials signal another hike/);       // the causal-verb headline ("pushes") is skipped for the next clean one
+  assert.doesNotMatch(s.stories[0].say, /pushes/);
+  assert.match(s.stories[1].say, /Nothing on the calendar or the wire was matched/);
+  for (const t of [s.thesis.headline, s.thesis.say, ...s.stories.flatMap(x => [x.title, x.say])]) assert.ok(storyLineSafe(t), t);
+  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+  assert.ok(storyFor({ date: day, story: s }));
+  assert.equal(fallbackStory({ movers: [] }), null);
+});
+
+test('a story an earlier draft passed is pooled, and the last draft may pass with one', async () => {
+  const { checkStory } = await import('./helixStoryCore.js');
+  const say = 'The dollar index is higher on the session and the two year yield is higher with it while the euro and the pound are both lower against it over the same hours of trading today.';
+  const obj = { thesis: { headline: 'The dollar is higher on the session', say }, stories: [{ key: 'EURUSD', title: 'The euro is lower', say }] };
+  assert.equal(checkStory(obj, '', []).ok, false);
+  assert.equal(checkStory(obj, '', []).kept.length, 1);
+  assert.equal(checkStory(obj, '', [], { extra: [{ key: 'GOLD', title: 'Gold is lower', say }] }).ok, true);
+  assert.equal(checkStory(obj, '', [], { minStories: 1 }).ok, true);
 });

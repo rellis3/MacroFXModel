@@ -10437,16 +10437,19 @@ async function _hsBuild(date, { force = false } = {}) {
   _hsBusy = (async () => {
     const run = await _drLoad(date); if (!run?.analysts || !Object.keys(run.analysts).length) return { ok: false, date, error: 'no desk run for that day' };
     if (!_aiAnyKey()) return { ok: false, date, error: 'no model key' };
-    const { storyFacts, storyPrompt, checkStory, storyContext, contextFacts, STORY_SYSTEM } = await import('./js/jarvis/helixStoryCore.js');
+    const { storyFacts, storyPrompt, checkStory, storyContext, contextFacts, fallbackStory, STORY_SYSTEM } = await import('./js/jarvis/helixStoryCore.js');
     // A NUMBER NEVER TRAVELS ALONE (owner, 2026-12-18): the core's funding (plumbing), credit and basis reads supply the context a headline number must carry
     const rules = await _hsRules();
-    const facts = storyFacts(run) + contextFacts(rules), reasons = []; let out = null, model = null, draft = null, claims = null;
-    for (let i = 0; i < 2 && !out; i++) {
+    const facts = storyFacts(run) + contextFacts(rules), reasons = []; let out = null, model = null, draft = null, claims = null, pool = [], how = 'model';
+    // three drafts at most; a story one draft got clean is kept for the next (pool), and the last draft may pass with one story (owner 2026-12-22: the
+    // story was refused twice on 21 and 22 Dec and the Letter led on filler)
+    for (let i = 0; i < 3 && !out; i++) {
       try {
         const r = await callModel({ task: 'helix-story', system: STORY_SYSTEM, prompt: storyPrompt(run, rules) + (reasons.length ? `\n\nYour last draft was refused (${reasons.at(-1)}). Write the whole JSON object again (thesis, three stories, against, question), fixing that.` : ''), maxTokens: 6000, label: 'helix-story' });
         model = r.model ?? null; draft = String(r.text ?? _antText(r) ?? '').slice(0, 8000);
-        const c = checkStory(_parseModelJson(r.text ?? _antText(r), 'helix-story'), facts, rules);
-        if (!c.ok) { reasons.push(c.reason); continue; }
+        const c = checkStory(_parseModelJson(r.text ?? _antText(r), 'helix-story'), facts, rules, { extra: pool, minStories: i === 2 ? 1 : 2 });
+        if (!c.ok) { reasons.push(c.reason); if (c.kept?.length) pool = c.kept; continue; }
+        if (pool.length || i === 2) how = 'model, salvaged across drafts';
         // the claims checker reads the story before it is recorded (one call); a high-severity finding refuses the draft with its fix, a checker failure does not
         claims = await _hsClaims(run, c.story, rules).catch(e => ({ error: e.message }));
         const high = (claims?.items ?? []).filter(x => x.severity === 'high');
@@ -10454,12 +10457,16 @@ async function _hsBuild(date, { force = false } = {}) {
         else out = c.story;
       } catch (e) { reasons.push(e.message); }
     }
+    // THE STORY OF LAST RESORT: every draft refused, so code writes the plain record of the session's largest moves (js/jarvis/helixStoryCore.js
+    // fallbackStory). The programmes and the Letter always have a ranked lead; the owner is told the model's story did not pass.
+    if (!out) { try { const mw = await _coreLocal('moved-why'); const fb = fallbackStory(mw); if (fb) { out = fb; how = 'code: the day\'s largest moves (every model draft was refused)'; model = 'code'; } } catch (e) { reasons.push(`fallback: ${e.message}`); } }
+    if (how !== 'model' && tgOn('helixChecks') && state.tg?.token && state.tg?.chatId) sendTelegram(state.tg.token, state.tg.chatId, `Helix story ${date}: ${out ? `written by ${how}` : 'NO STORY: every draft and the fallback failed'}.\nRefused: ${reasons.slice(0, 3).join(' | ').slice(0, 700)}`).catch(() => {});
     const n = prev ? builds + 1 : 1;
     const context = rules.map(r => ({ id: r.id, topic: r.topic, note: r.note }));
-    const rec = out ? { ok: true, builds: n, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, story: out, refused: reasons, context, claims }
+    const rec = out ? { ok: true, builds: n, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, how, story: out, refused: reasons, context, claims }
       : { ok: false, builds: n, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, error: 'refused', refused: reasons, draft, context, claims };      // the last draft kept, so a refusal can be read and the check tuned
     // the listener (shadow, two calls): what a non-trader takes from the accepted story; stored on the record, never blocks it
-    if (out) { try { const { storyScript, listenerLine } = await import('./js/jarvis/helixListenerCore.js'); const sc = storyScript(out); rec.listener = await _listen({ what: "Helix's morning story (spoken on the video)", text: sc.text, intended: sc.intended, label: `helix-listener:story:${date}`, audience: 'desk' }); console.log(`[helix-story] ${date} listener: ${listenerLine(rec.listener)}`); _hcAlert({ id: `${date}-story`, date, kind: 'story', what: 'the morning story', audience: 'desk', rec }).catch(() => {}); } catch (e) { rec.listener = { error: e.message }; } }
+    if (out && model !== 'code') { try { const { storyScript, listenerLine } = await import('./js/jarvis/helixListenerCore.js'); const sc = storyScript(out); rec.listener = await _listen({ what: "Helix's morning story (spoken on the video)", text: sc.text, intended: sc.intended, label: `helix-listener:story:${date}`, audience: 'desk' }); console.log(`[helix-story] ${date} listener: ${listenerLine(rec.listener)}`); _hcAlert({ id: `${date}-story`, date, kind: 'story', what: 'the morning story', audience: 'desk', rec }).catch(() => {}); } catch (e) { rec.listener = { error: e.message }; } }
     await kv.put(_HS_KEY(date), JSON.stringify(rec)).catch(e => console.warn('[helix-story] save:', e.message));
     if (!out) console.warn(`[helix-story] ${date} refused: ${reasons.join(' | ')}`);
     return rec;
