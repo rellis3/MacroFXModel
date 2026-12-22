@@ -19,6 +19,7 @@ import { archiveG10Free as _archiveG10Free } from './js/g10FreeCapture.js';
 import { createRefreshGuard } from './js/refreshGuard.js';
 import { mountHelixRoutes } from './js/helixRoutes.js';
 import { mountHelixMemory } from './js/helixMemoryRoutes.js';
+import { buildOracleLedger as _buildOracleLedger } from './js/oracleLedgerRoutes.js';   // the Oracle Ledger: every dated call on file with its written outcome (/api/core/oracle-ledger)
 import express              from 'express';
 import zlib from 'node:zlib';
 import path                from 'path';
@@ -39057,6 +39058,28 @@ try {
     svcInterval: fn => svcInterval('helixScore', fn, 10 * 60_000),
   });
 } catch (e) { console.warn('[helix] memory routes not mounted:', e.message); }
+// The Oracle Ledger (js/oracleLedgerRoutes.js, layer 6: a view over hand-kept notes): every dated market call on file (the podcast's Calls to Score table,
+// Crown Watch, the intake notes) with the outcome that was WRITTEN DOWN for it, and Helix's own description scorecard in a separate panel. Read-only,
+// nothing scored from prices, no model call. Owner only: it carries the Helix scorecard, which /api/helix/scorecard keeps to the owner.
+try {
+  const _olRoot = __dirname;
+  const _olWalk = async rel => { const out = []; for (const e of await fs.promises.readdir(path.join(_olRoot, rel), { withFileTypes: true })) { const r = `${rel}/${e.name}`; if (e.isDirectory()) out.push(...await _olWalk(r)); else if (/\.md$/i.test(e.name)) out.push(r); } return out; };
+  const _olDeps = {
+    readText: rel => fs.promises.readFile(path.join(_olRoot, rel), 'utf8').catch(() => null),
+    listFiles: rel => _olWalk(rel).catch(() => []),
+    helixSummary: () => (_r2Ok() ? _r2GetJSON('helix/scores/_summary.json').catch(() => null) : null),
+    today: () => _dpLondonDate(Date.now()),
+  };
+  let _olHit = null;   // ten minutes: the notes change with a deploy, the Helix summary once an evening
+  app.get('/api/core/oracle-ledger', _ownerOnly, async (_req, res) => {
+    try {
+      res.set('Cache-Control', 'no-store');
+      const key = _olDeps.today();
+      if (!_olHit || _olHit.key !== key || Date.now() - _olHit.at > 10 * 60_000) _olHit = { key, at: Date.now(), v: await _buildOracleLedger(_olDeps) };
+      res.json(_olHit.v);
+    } catch (e) { if (!res.headersSent) res.status(500).json({ ok: false, error: e.message }); }
+  });
+} catch (e) { console.warn('[oracle-ledger] route not mounted:', e.message); }
 // OI over time (js/oiTimeRoutes.js): read-only, daily candles + the option-OI history; no model call, nothing is written.
 _mountOiTime(app, {
   fetchRange: (sym, gran, fromISO, toISO) => { if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not configured'); return fetchOandaCandleRange(_liqGateOandaSym(sym), gran, fromISO, toISO); },
