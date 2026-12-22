@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Courtroom: the Evidence Book, on trial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;--card:#161b22;--card2:#1c2330;--card3:#222b38;--border:#30363d;--border2:#3d4654;
+    --text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --bull:#10b981;--amber:#d29922;--blue:#4f7df0;--red:#f85149;--purple:#a78bfa;--slate:#8b97a6;
+    --bull-bg:rgba(16,185,129,.11);--amber-bg:rgba(210,153,34,.11);--blue-bg:rgba(79,125,240,.11);
+    --red-bg:rgba(248,81,73,.11);--purple-bg:rgba(167,139,250,.11);--slate-bg:rgba(139,151,166,.10);
+    --sans:'DM Sans',-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'DM Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+    --r:10px;--rl:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font:400 14px/1.6 var(--sans);padding-bottom:72px;
+    background-image:radial-gradient(900px 480px at 85% -8%,rgba(79,125,240,.07),transparent 62%),radial-gradient(700px 420px at -8% 4%,rgba(167,139,250,.055),transparent 60%);
+    background-attachment:fixed}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{font-family:var(--sans)}
+  .hide{display:none!important}
+
+  .hdr{position:sticky;top:0;z-index:60;background:rgba(13,17,23,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);padding:11px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .hdr h1{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+  .hdr .sub{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:.04em}
+  .hdr .spacer{flex:1}
+  .hbtn{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:7px;
+    padding:6px 13px;font:500 12px var(--sans);cursor:pointer;transition:.14s}
+  .hbtn:hover{color:var(--text);border-color:var(--border2);text-decoration:none}
+  .hbtn.on{color:var(--text);background:var(--card3);border-color:var(--slate)}
+  .hbtn:disabled{opacity:.45;cursor:not-allowed}
+
+  .wrap{max-width:1060px;margin:0 auto;padding:26px 20px 0}
+  .kicker{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--purple);margin-bottom:9px}
+  .lede{font-size:26px;font-weight:600;line-height:1.25;letter-spacing:-.018em;margin-bottom:12px}
+  .dek{color:var(--text2);font-size:14.5px;line-height:1.7;margin-bottom:16px;max-width:760px}
+  .dek b{color:var(--text);font-weight:500}
+  .bench{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 15px;border:1px solid var(--border);
+    border-left:3px solid var(--amber);border-radius:var(--r);background:var(--card);font-size:12.5px;color:var(--text2);line-height:1.6}
+  .bench b{color:var(--text);font-weight:500}
+  .rule{height:1px;background:var(--border);margin:22px 0}
+  .chip{display:inline-block;font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:5px;
+    background:var(--slate-bg);color:var(--text2);border:1px solid var(--border);white-space:nowrap}
+  .chip.dom{background:var(--blue-bg);color:var(--blue);border-color:transparent}
+  .chip.v-VALIDATED{background:var(--bull-bg);color:var(--bull);border-color:transparent}
+  .chip.v-NULL{background:var(--slate-bg);color:var(--text);border-color:var(--border2)}
+  .chip.v-UNDERPOWERED{background:var(--purple-bg);color:var(--purple);border-color:transparent}
+  .chip.v-CONTEXT{background:var(--amber-bg);color:var(--amber);border-color:transparent}
+  .chip.v-UNCONFIRMED{background:var(--red-bg);color:var(--red);border-color:transparent}
+  .chip.sealed{color:var(--text3);font-style:italic;text-transform:none;letter-spacing:0}
+
+  /* ── docket ─────────────────────────────────────────── */
+  .tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .tools input[type=search],.tools select{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;
+    padding:8px 11px;font:400 13px var(--sans);outline:none}
+  .tools input[type=search]{flex:1;min-width:200px}
+  .tools input[type=search]:focus,.tools select:focus{border-color:var(--blue)}
+  .tools label{font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center;cursor:pointer}
+  .go{background:var(--text);color:#0d1117;border:1px solid var(--text);border-radius:8px;padding:8px 14px;font:600 12.5px var(--sans);cursor:pointer}
+  .go:hover{background:#fff}
+  .count{font:400 11.5px var(--mono);color:var(--text3);margin-bottom:9px}
+  .rows{display:flex;flex-direction:column;gap:7px}
+  .row{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:start;text-align:left;width:100%;background:var(--card);
+    border:1px solid var(--border);border-radius:var(--r);padding:11px 14px;cursor:pointer;color:var(--text);transition:.13s}
+  .row:hover{border-color:var(--border2);background:var(--card2)}
+  .row .c{font-size:13.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .row .m{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap;align-items:center;font:400 11px var(--mono);color:var(--text3)}
+  .row .m .id{color:var(--text2);word-break:break-all}
+  .msg{padding:16px 18px;border:1px dashed var(--border2);border-radius:var(--r);color:var(--text2);font-size:13px;line-height:1.65;background:var(--card)}
+
+  /* ── the court ──────────────────────────────────────── */
+  .case-head{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .case-head .id{font:500 12px var(--mono);color:var(--text2);word-break:break-all}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+  @media(min-width:940px){.grid{grid-template-columns:minmax(0,1fr) 330px}}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden}
+  .scene{display:block;width:100%;height:auto;background:linear-gradient(#141a24,#10151d)}
+  .bubble-zone{padding:0 16px 14px;margin-top:-6px;position:relative}
+  .bubble{position:relative;background:var(--card2);border:1.5px solid var(--border2);border-radius:14px;padding:13px 16px 14px;min-height:118px;
+    --tail:50%;--tone:var(--slate)}
+  .bubble::before{content:"";position:absolute;top:-9px;left:var(--tail);width:16px;height:16px;margin-left:-8px;background:var(--card2);
+    border-left:1.5px solid var(--tone);border-top:1.5px solid var(--tone);transform:rotate(45deg);transition:left .25s}
+  .bubble{border-color:var(--tone)}
+  .bubble[data-s=judge]{--tail:50%;--tone:var(--amber)}
+  .bubble[data-s=clerk]{--tail:50%;--tone:var(--slate)}
+  .bubble[data-s=prosecution]{--tail:17%;--tone:var(--red)}
+  .bubble[data-s=defence]{--tail:83%;--tone:var(--bull)}
+  .who{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tone);margin-bottom:5px}
+  .say{font-size:13px;color:var(--text2);line-height:1.55}
+  .quote{margin-top:7px;padding-left:11px;border-left:2px solid var(--tone);font-size:14.5px;line-height:1.6;color:var(--text);word-break:break-word;
+    max-height:190px;overflow:auto}
+  .quote.long{font-size:13px}
+  .pop{animation:pop .22s ease-out}
+  @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-top:1px solid var(--border);background:var(--card2)}
+  .ctrl .prog{margin-left:auto;font:400 11px var(--mono);color:var(--text3)}
+  .ctrl .go{padding:7px 18px}
+  .ctrl .go:disabled{background:var(--card3);color:var(--text3);border-color:var(--border);cursor:not-allowed}
+
+  .vote{padding:14px 16px;border-top:1px solid var(--border);background:var(--card)}
+  .vote .lab{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:9px}
+  .vbtns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  @media(min-width:620px){.vbtns{grid-template-columns:repeat(4,1fr)}}
+  .vbtn{text-align:left;background:var(--card2);border:1.5px solid var(--border);border-radius:var(--r);padding:9px 11px;cursor:pointer;color:var(--text2)}
+  .vbtn:hover{border-color:var(--border2);background:var(--card3)}
+  .vbtn b{display:block;font:700 11px var(--mono);letter-spacing:.07em;color:var(--text);margin-bottom:3px}
+  .vbtn span{font-size:10.5px;line-height:1.4;color:var(--text3);display:block}
+  .vote .skipv{margin-top:9px;background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;text-decoration:underline}
+
+  .vcard{border-top:1px solid var(--border);padding:16px 18px;background:var(--card)}
+  .vcard .word{font:700 22px var(--mono);letter-spacing:.06em}
+  .vcard.w-VALIDATED .word{color:var(--bull)}.vcard.w-NULL .word{color:var(--text)}.vcard.w-UNDERPOWERED .word{color:var(--purple)}
+  .vcard.w-CONTEXT .word{color:var(--amber)}.vcard.w-UNCONFIRMED .word{color:var(--red)}.vcard.w-RULING .word{color:var(--amber);font-size:15px;letter-spacing:0;line-height:1.5}
+  .vcard .gl{font-size:12px;color:var(--text3);margin:3px 0 12px}
+  .vcard .lab{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin:12px 0 5px}
+  .vcard .body{font-size:13.5px;line-height:1.65;color:var(--text);word-break:break-word}
+  .vcard .path{font:400 11.5px var(--mono);color:var(--text2);word-break:break-all;line-height:1.7}
+  .vcard .mine{margin-top:12px;padding:9px 12px;border-radius:8px;font-size:12.5px;background:var(--card2);border:1px solid var(--border);color:var(--text2)}
+  .vcard .mine b{color:var(--text)}
+
+  .side{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:14px 16px}
+  .panel h3{font:600 13px var(--sans);margin-bottom:3px}
+  .panel .note{font-size:11.5px;color:var(--text3);line-height:1.55;margin-bottom:10px}
+  .tray{display:flex;flex-direction:column;gap:7px;max-height:420px;overflow:auto}
+  .ex{border:1px solid var(--border);border-left:3px solid var(--slate);border-radius:7px;padding:7px 10px;font-size:12px;line-height:1.5;color:var(--text2);
+    background:var(--card2);word-break:break-word}
+  .ex.prosecution{border-left-color:var(--red)}.ex.defence{border-left-color:var(--bull)}
+  .ex .n{font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text3);display:block;margin-bottom:2px}
+  .ex.new{animation:drop .35s ease-out}
+  @keyframes drop{from{opacity:0;transform:translateY(-8px) rotate(-1.5deg)}to{opacity:1;transform:none}}
+  .empty{font-size:12px;color:var(--text3);font-style:italic}
+  .chk{display:grid;grid-template-columns:18px 1fr auto;gap:3px 8px;align-items:baseline;padding:6px 0;border-bottom:1px solid rgba(48,54,61,.5);font-size:12.5px}
+  .chk:last-child{border-bottom:none}
+  .chk .dot{width:9px;height:9px;border-radius:50%;background:var(--card3);border:1px solid var(--border2);align-self:center}
+  .chk.on .dot{background:var(--bull);border-color:var(--bull)}.chk.off .dot{background:transparent;border-color:var(--text3)}
+  .chk .st{font:400 10.5px var(--mono);color:var(--text3)}
+  .chk.on .st{color:var(--bull)}
+  .chk .g{grid-column:2/-1;font-size:11px;color:var(--text3);line-height:1.45}
+  .chk .q{grid-column:2/-1;font-size:11px;color:var(--text2);line-height:1.45;border-left:2px solid var(--border2);padding-left:7px;margin-top:2px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  footer{max-width:1060px;margin:30px auto 0;padding:18px 20px 0;border-top:1px solid var(--border);font-size:11.5px;color:var(--text3);line-height:1.7}
+
+  /* ── the characters ─────────────────────────────────── */
+  .ch .breathe{animation:breathe 3.4s ease-in-out infinite}
+  .ch:nth-of-type(2) .breathe{animation-delay:-.9s}.ch:nth-of-type(3) .breathe{animation-delay:-1.7s}.ch:nth-of-type(4) .breathe{animation-delay:-2.5s}
+  @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+  .ch .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+  .ch:nth-of-type(2) .eyes{animation-delay:-1.3s}.ch:nth-of-type(3) .eyes{animation-delay:-2.9s}.ch:nth-of-type(4) .eyes{animation-delay:-3.6s}
+  @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+  .ch.speaking .bob{animation:bob .46s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .ch .mouth-open{opacity:0}.ch.speaking .mouth-open{opacity:1;transform-box:fill-box;transform-origin:center;animation:talk .3s ease-in-out infinite}
+  .ch.speaking .mouth-shut{opacity:0}
+  @keyframes talk{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+  .ch .glow{opacity:0;transition:opacity .2s}.ch.speaking .glow{opacity:.55}
+  #gavel{transform-box:fill-box;transform-origin:85% 85%}
+  #gavel.bang{animation:bang .9s ease-in}
+  @keyframes bang{0%{transform:rotate(0)}30%{transform:rotate(38deg)}45%{transform:rotate(-12deg)}60%{transform:rotate(30deg)}75%{transform:rotate(-12deg)}100%{transform:rotate(0)}}
+  #thud{opacity:0}#thud.bang{animation:thud .9s ease-out}
+  @keyframes thud{0%,40%{opacity:0}47%{opacity:1}100%{opacity:0}}
+  .scales{transform-box:fill-box;transform-origin:50% 0;animation:sway 5s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+  @media(prefers-reduced-motion:reduce){.ch .breathe,.ch .eyes,.ch.speaking .bob,.ch.speaking .mouth-open,.scales,#gavel.bang,#thud.bang,.pop,.ex.new{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>The Courtroom</h1>
+  <span class="sub" id="hdr-sub">the Evidence Book, on trial</span>
+  <span class="spacer"></span>
+  <button class="hbtn on" id="tab-docket">Docket</button>
+  <button class="hbtn" id="tab-papers">Papers</button>
+  <a class="hbtn" href="evidence.html">Evidence Book</a>
+  <a class="hbtn" href="evidence-game.html">Believe It or Bin It</a>
+</div>
+
+<!-- ───────────────────────── DOCKET ───────────────────────── -->
+<div id="view-docket">
+  <div class="wrap">
+    <div class="kicker">Every banked study gets its day in court</div>
+    <div class="lede">Pick a case. Hear both sides. The book has the last word.</div>
+    <p class="dek">Each case is a real study from the desk's Evidence Book. The claim is the charge. The prosecution and the defence read lines from the banked result, the clerk runs the standard checks, and the judge reads the verdict that is <b>already banked</b>. You can vote before the gavel.</p>
+    <div class="bench" id="honesty"><span><b>What this is.</b> The court reads out what is banked, word for word. It adds no analysis and makes no forecast. Lines are sorted to a side by keyword rules, not by judgement, so a line can sit on the wrong side. A paper inquest without a desk replication is a hypothesis.</span></div>
+    <div class="rule"></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search the docket: a word, an instrument, a case id" autocomplete="off">
+      <select id="f-domain" aria-label="Domain"><option value="">All domains</option></select>
+      <select id="f-verdict" aria-label="Verdict"><option value="">All verdicts</option></select>
+      <button class="go" id="random">Random case</button>
+    </div>
+    <div class="tools" style="margin-bottom:6px">
+      <label><input type="checkbox" id="show-v"> Show verdicts in the docket (off keeps your vote honest)</label>
+      <span class="spacer" style="flex:1"></span>
+      <span class="count" id="agree-line" style="margin:0"></span>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="rows" id="rows"></div>
+  </div>
+</div>
+
+<!-- ───────────────────────── PAPERS ───────────────────────── -->
+<div id="view-papers" class="hide">
+  <div class="wrap">
+    <div class="kicker">The inquest</div>
+    <div class="lede">Why is this not edge any more?</div>
+    <p class="dek">A paper from the library gets an inquest. Five causes of death are possible: arbitraged away after publication, never real (data-mined), killed by costs, regime change, or alive but too small to harvest. A cause is only read out when an exhibit supports it: a line of the desk's own notes on the paper, or a related Evidence Book test.</p>
+    <div class="bench"><span><b>Read this first.</b> An inquest without a desk replication is a hypothesis, not a finding. Related desk tests are matched by shared terms. They are not a like-for-like replication of the paper.</span></div>
+    <div class="rule"></div>
+    <div class="tools">
+      <input type="search" id="pq" placeholder="Search papers by title or author" autocomplete="off">
+    </div>
+    <div class="count" id="pcount"></div>
+    <div class="rows" id="prows"></div>
+  </div>
+</div>
+
+<!-- ───────────────────────── COURT ───────────────────────── -->
+<div id="view-court" class="hide">
+  <div class="wrap">
+    <div class="case-head" id="case-head"></div>
+    <div class="grid">
+      <div class="stage">
+        <svg class="scene" id="scene" viewBox="0 0 800 300" role="img" aria-label="A small courtroom: a judge at the bench, a prosecutor on the left, a defender on the right and a clerk in the middle"></svg>
+        <div class="bubble-zone">
+          <div class="bubble" id="bubble" data-s="clerk" aria-live="polite">
+            <div class="who" id="who"></div>
+            <div class="say" id="say"></div>
+            <div class="quote hide" id="quote"></div>
+          </div>
+        </div>
+        <div class="vote hide" id="vote">
+          <div class="lab" id="vote-lab">Your verdict, before the gavel (optional, kept in this browser only)</div>
+          <div class="vbtns" id="vbtns"></div>
+          <button class="skipv" id="novote">No vote, go to the gavel</button>
+        </div>
+        <div class="vcard hide" id="vcard"></div>
+        <div class="ctrl">
+          <button class="go" id="next">Next</button>
+          <button class="hbtn" id="auto" aria-pressed="false">Auto</button>
+          <button class="hbtn" id="speed" title="Reading speed for Auto">Speed 1x</button>
+          <button class="hbtn" id="skip">Skip to verdict</button>
+          <button class="hbtn" id="replay">Replay</button>
+          <button class="hbtn" id="back">Back to docket</button>
+          <span class="prog" id="prog"></span>
+        </div>
+      </div>
+      <div class="side">
+        <div class="panel">
+          <h3>Exhibits tray</h3>
+          <div class="note" id="tray-note">Fills as each exhibit is read. Red edge: read by the prosecution. Green edge: read by the defence. Grey: read by the clerk, taking no side.</div>
+          <div class="tray" id="tray"><div class="empty">Nothing read yet.</div></div>
+        </div>
+        <div class="panel" id="checks-panel">
+          <h3 id="checks-h">Cross-examination</h3>
+          <div class="note" id="checks-note">"Not stated" means the banked text does not mention it. It does not mean the check was skipped.</div>
+          <div id="checks"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  The Courtroom reads the desk's Evidence Book (<span style="font-family:var(--mono)">js/deskEvidence.js</span>) through <span style="font-family:var(--mono)">js/core/courtroom.js</span>. No model writes these lines: every quoted line is taken word for word from the banked claim, result, use or doc path, or from the desk's notes on a paper. The verdict is always the book's own. Nothing here is a forecast, a signal or a trade instruction. Your votes stay in this browser.
+</footer>
+
+<script type="module">
+import { DESK_EVIDENCE } from './js/deskEvidence.js';
+import * as C from './js/core/courtroom.js';
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const dash = v => (v == null || v === '' ? '–' : String(v));
+const BY_ID = new Map(DESK_EVIDENCE.map(e => [e.id, e]));
+const LIST_MAX = 60, VOTE_KEY = 'courtroom_votes_v1';
+const NAMES = { judge: 'The judge', prosecution: 'The prosecution', defence: 'The defence', clerk: 'The clerk' };
+
+// ── votes (localStorage only) ────────────────────────────────────────────────
+let votes = {};
+try { const raw = JSON.parse(localStorage.getItem(VOTE_KEY) ?? '{}'); if (raw && typeof raw === 'object' && !Array.isArray(raw)) votes = raw; } catch { votes = {}; }
+const saveVotes = () => { try { localStorage.setItem(VOTE_KEY, JSON.stringify(votes)); } catch { /* private mode: the vote lives for this visit only */ } };
+function agreeText() {
+  const a = C.agreement(votes);
+  if (!a.n) return 'No votes yet.';
+  return `You agreed with the book on ${a.agree} of ${a.n} ${a.n === 1 ? 'case' : 'cases'} (${Math.round(a.rate * 100)}%, n = ${a.n}${a.small ? ', a small sample' : ''}).`;
+}
+
+// ── views ────────────────────────────────────────────────────────────────────
+let view = 'docket', cameFrom = 'docket';
+function show(v) {
+  view = v;
+  for (const k of ['docket', 'papers', 'court']) $(`view-${k}`).classList.toggle('hide', k !== v);
+  $('tab-docket').classList.toggle('on', v === 'docket' || (v === 'court' && cameFrom === 'docket'));
+  $('tab-papers').classList.toggle('on', v === 'papers' || (v === 'court' && cameFrom === 'papers'));
+  if (v !== 'court') { stopAuto(); $('hdr-sub').textContent = v === 'papers' ? 'paper inquests' : 'the Evidence Book, on trial'; }
+  if (v === 'docket') renderDocket();
+  if (v === 'papers') loadPapers();
+  window.scrollTo(0, 0);
+}
+$('tab-docket').onclick = () => { cameFrom = 'docket'; history.replaceState(null, '', location.pathname); show('docket'); };
+$('tab-papers').onclick = () => { cameFrom = 'papers'; history.replaceState(null, '', location.pathname); show('papers'); };
+$('back').onclick = () => { history.replaceState(null, '', location.pathname); show(cameFrom); };
+
+// ── the docket ───────────────────────────────────────────────────────────────
+for (const d of C.DOMAINS) $('f-domain').append(new Option(d, d));
+for (const w of C.VERDICT_WORDS) $('f-verdict').append(new Option(w.toLowerCase(), w));
+function currentRows() { return C.docket(DESK_EVIDENCE, { q: $('q').value, domain: $('f-domain').value, verdict: $('f-verdict').value }); }
+function renderDocket() {
+  const rows = currentRows(), showV = $('show-v').checked, box = $('rows');
+  box.textContent = '';
+  $('count').textContent = rows.length > LIST_MAX ? `Showing the newest ${LIST_MAX} of ${rows.length.toLocaleString('en-GB')} cases. Narrow the search to see the rest.` : `${rows.length.toLocaleString('en-GB')} ${rows.length === 1 ? 'case' : 'cases'}.`;
+  $('agree-line').textContent = agreeText();
+  if (!rows.length) { box.append(el('div', 'msg', 'No case matches. Clear the search or the filters.')); return; }
+  for (const r of rows.slice(0, LIST_MAX)) {
+    const b = el('button', 'row'); b.type = 'button';
+    b.append(el('div', 'c', r.claim));
+    b.append(showV ? el('span', `chip v-${r.word}`, r.word) : el('span', 'chip sealed', votes[r.id] ? 'heard' : 'sealed'));
+    const m = el('div', 'm');
+    m.append(el('span', 'chip dom', r.domain), el('span', null, dash(r.date)), el('span', 'id', r.id));
+    if (r.instruments.length) m.append(el('span', null, r.instruments.slice(0, 5).join(' ') + (r.instruments.length > 5 ? ` +${r.instruments.length - 5}` : '')));
+    b.append(m);
+    b.onclick = () => openCase(r.id);
+    box.append(b);
+  }
+}
+for (const id of ['q', 'f-domain', 'f-verdict', 'show-v']) $(id).addEventListener('input', renderDocket);
+$('random').onclick = () => { const pick = C.pickRandom(currentRows(), Date.now()); if (pick) openCase(pick.id); };
+
+// ── papers (GET /api/library/papers, GET /api/library/paper?id=) ─────────────
+let papers = null, papersState = 'idle';
+async function loadPapers() {
+  if (papersState === 'ok') return renderPapers();
+  if (papersState === 'loading') return;
+  papersState = 'loading';
+  $('prows').textContent = ''; $('prows').append(el('div', 'msg', 'Fetching the paper library…')); $('pcount').textContent = '';
+  try {
+    const r = await fetch('/api/library/papers', { credentials: 'same-origin' });
+    if (r.status === 401) { papersState = 'idle'; return paperMsg('The Paper Library has its own login. Open the library page, log in, then come back to this tab. The Evidence Book docket works without it.', 'library.html', 'Open the Paper Library'); }
+    if (r.status === 404) { papersState = 'idle'; return paperMsg('Papers arrive when the library route is added on this server (GET /api/library/papers). The Evidence Book docket works without it.'); }
+    if (!r.ok) throw new Error(`the library answered ${r.status}`);
+    const j = await r.json();
+    if (!j?.ok || !Array.isArray(j.papers)) throw new Error('the library sent no list of papers');
+    papers = j.papers; papersState = 'ok'; renderPapers();
+  } catch (e) { papersState = 'idle'; paperMsg(`The paper library could not be read (${e.message}). Try the tab again in a moment. The Evidence Book docket works without it.`); }
+}
+function paperMsg(text, href, linkText) {
+  const box = $('prows'); box.textContent = ''; $('pcount').textContent = '';
+  const m = el('div', 'msg', text); if (href) { m.append(' '); const a = el('a', null, linkText); a.href = href; m.append(a); }
+  box.append(m);
+}
+function renderPapers() {
+  const words = $('pq').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const read = papers.filter(p => p?.id && p.read), unread = papers.length - read.length;
+  const rows = read.filter(p => { const hay = `${p.title ?? ''} ${(p.authors ?? []).join(' ')} ${p.year ?? ''}`.toLowerCase(); return words.every(w => hay.includes(w)); })
+    .sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || String(a.title).localeCompare(String(b.title)));
+  const box = $('prows'); box.textContent = '';
+  $('pcount').textContent = `${rows.length.toLocaleString('en-GB')} ${rows.length === 1 ? 'paper' : 'papers'} with desk notes${rows.length > LIST_MAX ? `, showing ${LIST_MAX}` : ''}. ${unread.toLocaleString('en-GB')} more in the library have no desk notes yet, so there is nothing to read out for them.`;
+  if (!rows.length) { box.append(el('div', 'msg', read.length ? 'No paper matches the search.' : 'No paper in the library has desk notes yet.')); return; }
+  for (const p of rows.slice(0, LIST_MAX)) {
+    const b = el('button', 'row'); b.type = 'button';
+    b.append(el('div', 'c', dash(p.title)), el('span', 'chip', dash(p.year)));
+    const m = el('div', 'm');
+    m.append(el('span', null, (p.authors ?? []).slice(0, 3).join(', ') || '–'));
+    if (p.readFrom) m.append(el('span', 'chip', `read from: ${p.readFrom}`));
+    b.append(m); b.onclick = () => openPaper(p.id);
+    box.append(b);
+  }
+}
+$('pq').addEventListener('input', () => { if (papersState === 'ok') renderPapers(); });
+async function openPaper(id) {
+  paperMsg('Calling the inquest…');
+  try {
+    const r = await fetch(`/api/library/paper?id=${encodeURIComponent(id)}`, { credentials: 'same-origin' });
+    if (r.status === 401) return paperMsg('The Paper Library login has expired. Open the library page, log in, then come back.', 'library.html', 'Open the Paper Library');
+    if (!r.ok) throw new Error(`the library answered ${r.status}`);
+    const j = await r.json();
+    if (!j?.ok || !j.paper) throw new Error('the library sent no paper');
+    const related = (Array.isArray(j.paper.desk) ? j.paper.desk : []).map(d => BY_ID.get(d?.id)).filter(Boolean);
+    cameFrom = 'papers';
+    startCourt(C.buildInquest(j.paper, related));
+    renderPapers();
+  } catch (e) { paperMsg(`That paper could not be read (${e.message}).`); setTimeout(() => { if (view === 'papers' && papersState === 'ok') renderPapers(); }, 2600); }
+}
+
+// ── the scene ────────────────────────────────────────────────────────────────
+function person(id, x, y, { robe, trim, hair, wig = false, scale = 1 }) {
+  const wigCurls = wig ? `<g fill="#e9e6df"><circle cx="-19" cy="-48" r="8"/><circle cx="19" cy="-48" r="8"/><circle cx="-22" cy="-36" r="7"/><circle cx="22" cy="-36" r="7"/><circle cx="-21" cy="-25" r="6"/><circle cx="21" cy="-25" r="6"/><path d="M-19 -52 Q0 -72 19 -52 Q10 -60 0 -60 Q-10 -60 -19 -52Z"/><circle cx="-9" cy="-60" r="7"/><circle cx="9" cy="-60" r="7"/><circle cx="0" cy="-63" r="7"/></g>`
+    : `<path d="M-17 -48 Q-16 -66 0 -66 Q16 -66 17 -48 Q8 -57 0 -56 Q-8 -57 -17 -48Z" fill="${hair}"/>`;
+  return `<g class="ch" id="ch-${id}" transform="translate(${x} ${y}) scale(${scale})"><g class="bob"><g class="breathe">
+    <ellipse class="glow" cx="0" cy="-36" rx="40" ry="44" fill="${trim}" filter="url(#soft)"/>
+    <path d="M-27 6 Q-29 -22 0 -24 Q29 -22 27 6Z" fill="${robe}"/>
+    <path d="M-6 -24 L0 -10 L6 -24Z" fill="${trim}"/>
+    <circle cx="0" cy="-42" r="17" fill="#f3d2b3"/>
+    ${wigCurls}
+    <g class="eyes"><circle cx="-6" cy="-43" r="2.3" fill="#1b2230"/><circle cx="6" cy="-43" r="2.3" fill="#1b2230"/></g>
+    <circle cx="-11" cy="-37" r="3" fill="#f0a9a0" opacity=".55"/><circle cx="11" cy="-37" r="3" fill="#f0a9a0" opacity=".55"/>
+    <path class="mouth-shut" d="M-4 -34 Q0 -31 4 -34" stroke="#1b2230" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <ellipse class="mouth-open" cx="0" cy="-33" rx="3.4" ry="3" fill="#1b2230"/>
+  </g></g></g>`;
+}
+function drawScene() {
+  $('scene').innerHTML = `
+  <defs>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#4a321f"/></linearGradient>
+    <linearGradient id="wood2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4029"/><stop offset="1" stop-color="#3c2a1b"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="800" height="210" fill="#161d29"/>
+  <g stroke="#1f2836" stroke-width="2">${[80, 200, 320, 480, 600, 720].map(x => `<line x1="${x}" y1="0" x2="${x}" y2="210"/>`).join('')}</g>
+  <rect x="0" y="206" width="800" height="6" fill="#263041"/>
+  <rect x="0" y="212" width="800" height="88" fill="#111722"/>
+  <g opacity=".5" stroke="#1a2230" stroke-width="1.5">${[0, 1, 2, 3].map(i => `<line x1="0" y1="${232 + i * 20}" x2="800" y2="${232 + i * 20}"/>`).join('')}</g>
+  <!-- the crest: a pair of scales -->
+  <g transform="translate(400 22)"><circle r="3.5" fill="#d29922"/><g class="scales" stroke="#d29922" stroke-width="2" fill="none" stroke-linecap="round">
+    <line x1="-26" y1="6" x2="26" y2="6"/><line x1="0" y1="0" x2="0" y2="6"/><path d="M-26 6 L-33 22 M-26 6 L-19 22 M26 6 L19 22 M26 6 L33 22"/>
+    <path d="M-35 22 Q-26 30 -17 22Z" fill="#d29922" stroke="none"/><path d="M17 22 Q26 30 35 22Z" fill="#d29922" stroke="none"/></g></g>
+  <!-- the judge and the bench -->
+  ${person('judge', 400, 118, { robe: '#20242e', trim: '#d29922', hair: '#e9e6df', wig: true, scale: 1.12 })}
+  <rect x="288" y="112" width="224" height="78" rx="6" fill="url(#wood)"/>
+  <rect x="280" y="106" width="240" height="12" rx="4" fill="#7d5836"/>
+  <rect x="306" y="130" width="188" height="44" rx="4" fill="none" stroke="#3c2a1b" stroke-width="2"/>
+  <text x="400" y="158" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" letter-spacing="3" fill="#c9a877">EVIDENCE BOOK</text>
+  <g transform="translate(476 96)"><ellipse cx="2" cy="9" rx="15" ry="3.5" fill="#3c2a1b"/><g id="thud" stroke="#d29922" stroke-width="2" stroke-linecap="round"><line x1="-16" y1="-2" x2="-24" y2="-8"/><line x1="20" y1="-2" x2="28" y2="-8"/><line x1="2" y1="-8" x2="2" y2="-17"/></g>
+    <g id="gavel"><rect x="-12" y="-8" width="22" height="12" rx="3" fill="#8a6238"/><rect x="-14" y="-8" width="4" height="12" rx="1.5" fill="#d29922"/><rect x="8" y="-8" width="4" height="12" rx="1.5" fill="#d29922"/><rect x="-2" y="3" width="30" height="4" rx="2" fill="#8a6238" transform="rotate(32 -2 3)"/></g></g>
+  <!-- the prosecution (left) -->
+  ${person('prosecution', 136, 208, { robe: '#3a1f24', trim: '#f85149', hair: '#3b2a20' })}
+  <rect x="62" y="204" width="148" height="12" rx="4" fill="#7d5836"/><rect x="72" y="216" width="128" height="54" rx="4" fill="url(#wood2)"/>
+  <rect x="150" y="193" width="34" height="11" rx="2" fill="#e6edf3" opacity=".9" transform="rotate(-5 167 198)"/><rect x="92" y="196" width="26" height="8" rx="2" fill="#f85149" opacity=".8"/>
+  <text x="136" y="250" text-anchor="middle" font-family="DM Mono, monospace" font-size="9.5" letter-spacing="2" fill="#c98a86">PROSECUTION</text>
+  <!-- the defence (right) -->
+  ${person('defence', 664, 208, { robe: '#17332b', trim: '#10b981', hair: '#c98b3c' })}
+  <rect x="590" y="204" width="148" height="12" rx="4" fill="#7d5836"/><rect x="600" y="216" width="128" height="54" rx="4" fill="url(#wood2)"/>
+  <rect x="616" y="193" width="34" height="11" rx="2" fill="#e6edf3" opacity=".9" transform="rotate(4 633 198)"/><rect x="684" y="196" width="26" height="8" rx="2" fill="#10b981" opacity=".8"/>
+  <text x="664" y="250" text-anchor="middle" font-family="DM Mono, monospace" font-size="9.5" letter-spacing="2" fill="#7fc7ae">DEFENCE</text>
+  <!-- the clerk (centre, below the bench) -->
+  ${person('clerk', 400, 252, { robe: '#2a3344', trim: '#8b97a6', hair: '#6b7686', scale: .86 })}
+  <rect x="352" y="250" width="96" height="9" rx="3" fill="#7d5836"/><rect x="360" y="259" width="80" height="34" rx="3" fill="url(#wood2)"/>
+  <text x="400" y="281" text-anchor="middle" font-family="DM Mono, monospace" font-size="8.5" letter-spacing="2" fill="#9da7b3">CLERK</text>`;
+}
+function setSpeaker(s) { for (const k of Object.keys(NAMES)) document.getElementById(`ch-${k}`)?.classList.toggle('speaking', k === s); }
+function bang() { for (const id of ['gavel', 'thud']) { const g = document.getElementById(id); if (!g) continue; g.classList.remove('bang'); void g.getBoundingClientRect(); g.classList.add('bang'); } }
+
+// ── playing a case ───────────────────────────────────────────────────────────
+let cse = null, beats = [], at = -1, voted = false, auto = false, timer = null, speedIx = 0;
+const SPEEDS = [1, 1.6, 2.6];
+
+function openCase(id) {
+  const e = BY_ID.get(id); if (!e) return;
+  cameFrom = 'docket';
+  history.replaceState(null, '', `#case=${encodeURIComponent(id)}`);
+  startCourt(C.buildCase(e));
+}
+function startCourt(c) {
+  cse = c; beats = C.script(c); at = -1; voted = false; myVote = null; stopAuto();
+  const inquest = c.kind === 'inquest';
+  $('hdr-sub').textContent = inquest ? 'an inquest' : 'a trial';
+  const h = $('case-head'); h.textContent = '';
+  if (inquest) {
+    h.append(el('span', 'chip v-CONTEXT', 'Inquest'), el('span', 'chip', dash(c.year)));
+    const t = el('span', null, dash(c.title)); t.style.cssText = 'font-weight:600;font-size:14.5px'; h.append(t);
+    h.append(el('span', 'id', c.authors.slice(0, 3).join(', ') || '–'));
+    if (c.readFrom) h.append(el('span', 'chip', `desk read: ${c.readFrom}`));
+  } else {
+    h.append(el('span', 'chip', 'Trial'), el('span', 'chip dom', dash(c.domain)), el('span', 'chip', dash(c.date)), el('span', 'id', c.id));
+    if (c.instruments.length) h.append(el('span', 'chip', c.instruments.slice(0, 6).join(' ') + (c.instruments.length > 6 ? ` +${c.instruments.length - 6}` : '')));
+  }
+  $('skip').textContent = inquest ? 'Skip to ruling' : 'Skip to verdict';
+  $('back').textContent = inquest ? 'Back to papers' : 'Back to docket';
+  $('checks-h').textContent = inquest ? 'Causes with an exhibit' : 'Cross-examination';
+  $('checks-note').textContent = inquest ? 'Only a cause with an exhibit is listed. A listed cause is a pointer from the text, not a proven cause.' : '"Not stated" means the banked text does not mention it. It does not mean the check was skipped.';
+  $('tray').textContent = ''; $('tray').append(el('div', 'empty', 'Nothing read yet.'));
+  $('vcard').classList.add('hide'); $('vcard').textContent = ''; $('vote').classList.add('hide');
+  renderChecks();
+  show('court');
+  step(1);
+}
+const lastBeat = () => beats.length - 1;
+const voteIx = () => beats.findIndex(b => b.kind === 'vote');
+const endIx = () => beats.findIndex(b => b.kind === 'verdict' || b.kind === 'ruling');
+
+function renderChecks(upTo = at) {
+  const box = $('checks'); box.textContent = '';
+  if (cse.kind === 'inquest') {
+    const seen = new Set(beats.slice(0, upTo + 1).map(b => b.cause).filter(Boolean));
+    const shown = cse.causes.filter(c => seen.has(c.id));
+    if (!cse.causes.length) { box.append(el('div', 'empty', 'No cause has an exhibit on file.')); return; }
+    if (!shown.length) { box.append(el('div', 'empty', 'Nothing read yet.')); return; }
+    for (const c of shown) { const r = el('div', 'chk on'); r.append(el('span', 'dot'), el('span', null, c.label), el('span', 'st', `${c.exhibits.length} ${c.exhibits.length === 1 ? 'exhibit' : 'exhibits'}`), el('div', 'g', c.gloss)); box.append(r); }
+    return;
+  }
+  const read = new Set(beats.slice(0, upTo + 1).map(b => b.check).filter(Boolean));
+  for (const k of cse.checks) {
+    const done = read.has(k.id), r = el('div', `chk ${done ? (k.status === C.ON_RECORD ? 'on' : 'off') : ''}`);
+    r.append(el('span', 'dot'), el('span', null, k.label), el('span', 'st', done ? k.status : 'not yet read'), el('div', 'g', k.gloss));
+    if (done && k.quote) r.append(el('div', 'q', k.quote));
+    box.append(r);
+  }
+}
+function addExhibit(x, fresh) {
+  const tray = $('tray'); if (tray.querySelector('.empty')) tray.textContent = '';
+  const d = el('div', `ex ${x.side}${fresh ? ' new' : ''}`);
+  d.append(el('span', 'n', `Exhibit ${x.n}${x.label ? ` · ${x.label}` : x.side === 'record' ? ' · the record' : ` · ${x.side}`}`), document.createTextNode(x.text));
+  tray.prepend(d);
+}
+function fillTray(upTo, freshIx = -1) {
+  $('tray').textContent = '';
+  let any = false;
+  beats.slice(0, upTo + 1).forEach((b, i) => { for (const x of [b.exhibit, ...(b.exhibits ?? [])].filter(Boolean)) { addExhibit(x, i === freshIx); any = true; } });
+  if (!any) $('tray').append(el('div', 'empty', 'Nothing read yet.'));
+}
+function showBeat(i) {
+  at = i; const b = beats[i], bub = $('bubble');
+  bub.dataset.s = b.speaker; $('who').textContent = NAMES[b.speaker];
+  $('say').textContent = b.say;
+  const q = $('quote'); q.classList.toggle('hide', !b.quote); q.textContent = b.quote ?? ''; q.classList.toggle('long', (b.quote ?? '').length > 320); q.scrollTop = 0;
+  bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop');
+  setSpeaker(b.speaker);
+  fillTray(i, i); renderChecks(i);
+  const needVote = b.kind === 'vote' && !voted;
+  $('vote').classList.toggle('hide', !needVote);
+  if (needVote) { stopAuto(); renderVote(); }
+  if (b.kind === 'verdict' || b.kind === 'ruling') { bang(); renderVerdict(); }
+  if (i < endIx()) { $('vcard').classList.add('hide'); }
+  $('next').disabled = needVote || i >= lastBeat();
+  $('next').textContent = i >= lastBeat() ? 'Court is adjourned' : 'Next';
+  $('skip').disabled = i >= (voteIx() >= 0 && !voted ? voteIx() : endIx());
+  $('prog').textContent = `beat ${i + 1} of ${beats.length}`;
+  if (i >= lastBeat()) stopAuto();
+}
+function step(d) { const i = Math.max(0, Math.min(lastBeat(), at + d)); if (i !== at) showBeat(i); }
+function renderVote() {
+  const settled = cse.verdict.settled, box = $('vbtns'); box.textContent = '';
+  $('vote-lab').textContent = settled ? 'Your verdict, before the gavel (optional, kept in this browser only)' : 'Your verdict, before the gavel (optional, and not scored: the book has no settled word for this case)';
+  for (const w of C.VERDICT_WORDS.slice(0, 4)) {
+    const b = el('button', 'vbtn'); b.type = 'button'; b.append(el('b', null, w), el('span', null, C.VERDICT_GLOSS[w]));
+    b.onclick = () => castVote(w); box.append(b);
+  }
+}
+let myVote = null;
+function castVote(w) {
+  myVote = w; voted = true;
+  if (w && cse.verdict.settled) { votes = C.addVote(votes, cse, w); saveVotes(); }
+  $('vote').classList.add('hide');
+  step(1);
+}
+$('novote').onclick = () => castVote(null);
+function renderVerdict() {
+  const v = $('vcard'); v.textContent = ''; v.classList.remove('hide');
+  if (cse.kind === 'inquest') {
+    v.className = 'vcard w-RULING';
+    v.append(el('div', 'lab', 'The ruling'), el('div', 'word', cse.ruling.text));
+    v.append(el('div', 'lab', 'What that means'), el('div', 'body', 'A hypothesis, not a finding. The court read lines from the desk notes and from related Evidence Book tests. It did not test the paper.'));
+    v.append(el('div', 'lab', 'Related desk tests'));
+    if (!cse.related.length) v.append(el('div', 'path', '–'));
+    for (const r of cse.related) { const p = el('div', 'path'); p.append(el('span', `chip v-${r.word}`, r.word), document.createTextNode(` ${r.id}${r.doc ? `  ·  ${r.doc}` : ''}`)); p.style.marginBottom = '5px'; v.append(p); }
+    return;
+  }
+  const w = cse.verdict.word;
+  v.className = `vcard w-${w}`;
+  v.append(el('div', 'lab', 'The verdict banked in the book'), el('div', 'word', w), el('div', 'gl', cse.verdict.gloss));
+  if (!cse.verdict.settled && cse.verdict.note) v.append(el('div', 'lab', 'Why it is not settled'), el('div', 'body', cse.verdict.note));
+  v.append(el('div', 'lab', 'The judge\'s reasons (the banked "use" text)'), el('div', 'body', dash(cse.reasons)));
+  v.append(el('div', 'lab', 'Filed at'), el('div', 'path', dash(cse.doc)));
+  for (const a of cse.also) v.append(el('div', 'path', a));
+  const mine = el('div', 'mine');
+  if (myVote && cse.verdict.settled) { mine.append(el('b', null, myVote === w ? 'You agreed with the book. ' : `You said ${myVote}. The book says ${w}. `), document.createTextNode(agreeText())); }
+  else if (myVote) mine.textContent = `You said ${myVote}. Not scored: this case is not settled in the book.`;
+  else mine.textContent = `No vote on this case. ${agreeText()}`;
+  v.append(mine);
+}
+
+// ── controls ─────────────────────────────────────────────────────────────────
+function beatMs(b) { return Math.max(1500, Math.min(11000, 1300 + b.text.length * 34)) / SPEEDS[speedIx]; }
+function schedule() { clearTimeout(timer); if (!auto) return; timer = setTimeout(() => { if (!auto) return; if (at >= lastBeat() || (beats[at].kind === 'vote' && !voted)) return stopAuto(); step(1); schedule(); }, beatMs(beats[at])); }
+function stopAuto() { auto = false; clearTimeout(timer); $('auto').classList.remove('on'); $('auto').textContent = 'Auto'; $('auto').setAttribute('aria-pressed', 'false'); }
+$('auto').onclick = () => { if (auto) return stopAuto(); if (at >= lastBeat()) return; auto = true; $('auto').classList.add('on'); $('auto').textContent = 'Pause'; $('auto').setAttribute('aria-pressed', 'true'); schedule(); };
+$('speed').onclick = () => { speedIx = (speedIx + 1) % SPEEDS.length; $('speed').textContent = `Speed ${SPEEDS[speedIx]}x`; if (auto) schedule(); };
+$('next').onclick = () => { step(1); if (auto) schedule(); };
+$('skip').onclick = () => { stopAuto(); const v = voteIx(); showBeat(v >= 0 && !voted ? v : endIx()); };
+$('replay').onclick = () => { if (cse) startCourt(cse); };
+document.addEventListener('keydown', e => {
+  if (view !== 'court' || e.target.matches('input, select, textarea')) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); if (!$('next').disabled) $('next').click(); }
+});
+
+// ── start ────────────────────────────────────────────────────────────────────
+drawScene();
+const m = /^#case=(.+)$/.exec(location.hash);
+const first = m ? decodeURIComponent(m[1]) : null;
+if (first && BY_ID.has(first)) openCase(first); else show('docket');
+</script>
+</body>
+</html>
