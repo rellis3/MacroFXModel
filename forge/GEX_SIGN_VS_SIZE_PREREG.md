@@ -75,3 +75,7 @@ S3 passes: "dealers" wording is supported and the regime strip may scale with bo
 the sign as "puts outweigh calls near price" and call the dealer side an assumption. A wording change needs the owner's yes.
 
 ## Amendments
+
+### A1 — 2026-12-22 — POST-HOC (results seen)
+Audit fault F3 (inherited, DATA_SPEC fault 12): gamma compared the CFD price with futures strikes. Strikes are now moved by each expiry's put-call parity gap
+(`build.py --basis`, `score.py --basis`); the sign flips on 1.2% (ES) and 1.5% (NQ) of dates. Same gate, no cell changes verdict. The corrected numbers are the headline.

@@ -128,4 +128,8 @@ None of the papers offers a new mechanism for these, and two of them (ssrn.70824
 
 ## Owner calls
 
-(none yet)
+- 2026-12-22: owner "Do the investigations then". All three run the same day, corrected after an independent audit.
+  - **Q1** `near-atm-oi-range` NULL on six years of monthlies (-0.9% [-6.6, +4.7]); `near-atm-oi-range-own` UNDERPOWERED (+8.3% [-3.7, +20.2], 71 dates). Re-read at about 260 capture dates.
+  - **Q2** `gex-sign-vs-size` UNDERPOWERED. The "flip the convention" arm was dropped: it is the same regression with the sign reversed, so it can never discriminate.
+  - **Q3** `expiry-cut-pin` NULL (thin on drift, clear on ending near the strike).
+- Follow-ups these leave: none on CME history. What would move the subject is a book with known holders or the full SPX book (parked above).

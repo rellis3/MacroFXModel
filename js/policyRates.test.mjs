@@ -77,4 +77,54 @@ await t('NZD: RBNZ first; when it fails, BIS with the lag said in the source', a
   const r3 = await policyRates({ ...base, getText: async () => { throw new Error('BIS down'); }, rbnz: async () => null });
   assert.ok(!r3.rates.NZD); assert.match(r3.errors.NZD, /RBNZ decisions: no value; BIS: BIS down/);
 });
+// ── the decision-day overlay (2026-12-22): the two cases the rule exists for, from the day's own rows ──
+const { overlayDecisions, decisionRows, qualityOf: prQuality, CATCH_UP_DAYS } = await import('./policyRates.js');
+const NOW22 = Date.parse('2026-12-22T21:00:00Z');
+const SERIES22 = { USD: { rate: 4.125, lower: 4, upper: 4.25, asOf: '2026-12-22', source: 'Fed funds target range, midpoint · DFEDTARL-DFEDTARU' }, EUR: { rate: 2.5, asOf: '2026-12-22', source: 'ECB deposit rate · ECBDFR' },
+  JPY: { rate: 1.25, asOf: '2026-12-15', source: 'BoJ policy target · BIS WS_CBPOL', overnight: 1.227, overnightAsOf: '2026-12-18' }, GBP: { rate: 4, asOf: '2026-12-21', source: 'Bank Rate · BoE IUDBEDR' }, CAD: { rate: 2.75, asOf: '2026-12-21', source: 'BoC' } };
+const ROWS22 = [
+  { ccy: 'JPY', event: 'BOJ Policy Rate', ms: Date.parse('2026-12-18T02:53:00Z'), actual: null, estimate: '<1.50%', prev: '<1.25%' },              // the live reader's row: no actual
+  { ccy: 'JPY', event: 'BoJ Interest Rate Decision', ms: Date.parse('2026-12-18T03:00:00Z'), actual: '1.50%', prev: '1.25%' },                    // the eco grid's row
+  { ccy: 'EUR', event: 'Main Refinancing Rate', ms: Date.parse('2026-12-17T13:15:00Z'), actual: '2.90%', prev: '2.65%' },
+  { ccy: 'GBP', event: 'Official Bank Rate', ms: Date.parse('2026-12-17T12:00:00Z'), surprise: { actual: '4.00%' }, prev: '4.00%' },
+  { ccy: 'USD', event: 'Federal Funds Rate', ms: Date.parse('2026-12-09T19:00:00Z'), actual: '4.25%', prev: '4.00%' },
+  { ccy: 'CAD', event: 'Overnight Rate', ms: Date.parse('2026-12-09T14:45:00Z'), actual: '2.75%', prev: '2.50%' },
+  { ccy: 'USD', event: 'Unemployment Rate', ms: NOW22 - 1000, actual: '4.0%', prev: '4.1%' }, { ccy: 'CNY', event: '1-y Loan Prime Rate', ms: NOW22 - 1000, actual: '3.00%' },
+  { ccy: 'GBP', event: 'Official Bank Rate', ms: NOW22 + 864e5, actual: '9%' },                                                                  // in the future: not a print
+];
+await t('overlay case 1: a decision print newer than the publisher series is the rate on the day, sourced "decision print <date>"', async () => {
+  const o = overlayDecisions(SERIES22, ROWS22, NOW22);
+  assert.equal(o.rates.JPY.rate, 1.5); assert.equal(o.rates.JPY.asOf, '2026-12-18'); assert.equal(o.rates.JPY.seriesRate, 1.25); assert.equal(o.rates.JPY.seriesAsOf, '2026-12-15');
+  assert.match(o.rates.JPY.source, /decision print 2026-12-18 \(BoJ Interest Rate Decision; the publisher series is dated before the decision\)/);
+  assert.equal(o.rates.JPY.overnight, 1.227, 'the call rate rides along');
+  // the ECB: the calendar prints the refinancing rate; the deposit rate is 15bp under it; ECBDFR is dated after the decision but still at the old rate
+  assert.equal(o.rates.EUR.rate, 2.75); assert.equal(o.rates.EUR.asOf, '2026-12-17');
+  assert.match(o.rates.EUR.source, /decision print 2026-12-17 \(Main Refinancing Rate: main refinancing rate 2\.9% less the 15 bp corridor; the publisher series \(as of 2026-12-22\) still holds the pre-decision 2\.5%\)/);
+  assert.equal(o.rates.GBP, SERIES22.GBP); assert.equal(o.rates.USD, SERIES22.USD); assert.equal(o.rates.CAD, SERIES22.CAD, 'agreeing series are untouched');
+  assert.deepEqual(o.warnings, []);
+  assert.deepEqual(Object.fromEntries(Object.entries(o.decisions).map(([c, d]) => [c, [d.date, d.rate, d.status]])), { JPY: ['2026-12-18', 1.5, 'overlaid'], EUR: ['2026-12-17', 2.75, 'overlaid'], GBP: ['2026-12-17', 4, 'agrees'], USD: ['2026-12-09', 4.25, 'agrees'], CAD: ['2026-12-09', 2.75, 'agrees'] });
+  assert.equal(spreadsToUsd(o.rates).JPY, -262); assert.equal(spreadsToUsd(o.rates).EUR, -137);   // (the series alone gave -287 and -162)
+  assert.equal(decisionRows(ROWS22, NOW22).length, 5, 'no-actual, non-decision, non-G8 and future rows are dropped');
+  // once the publisher series catches up the print steps back
+  const caught = overlayDecisions({ ...SERIES22, JPY: { rate: 1.5, asOf: '2026-12-21' }, EUR: { rate: 2.75, asOf: '2026-12-23' } }, ROWS22, NOW22 + 2 * 864e5);
+  assert.equal(caught.rates.JPY.fromDecision, undefined); assert.equal(caught.rates.EUR.fromDecision, undefined); assert.deepEqual(caught.warnings, []);
+  { const q = prQuality(o.rates, {}, o.warnings, NOW22); assert.equal(q.byKey.JPY, 'pass'); assert.equal(q.byKey.EUR, 'pass'); assert.equal(q.byKey.AUD, 'warn', 'no rate held in this fixture'); }
+});
+await t('overlay case 2: the publisher has caught up and disagrees by more than 1 bp: the publisher value is kept and a warning names both', async () => {
+  // the series is dated after the decision and sits at neither the print nor its previous value
+  const a = overlayDecisions({ JPY: { rate: 1.4, asOf: '2026-12-21', source: 'BoJ policy target · BIS WS_CBPOL' } }, ROWS22, NOW22);
+  assert.equal(a.rates.JPY.rate, 1.4); assert.equal(a.rates.JPY.fromDecision, undefined);
+  assert.equal(a.warnings.length, 1); assert.equal(a.warnings[0].ccy, 'JPY');
+  assert.match(a.warnings[0].why, /the decision print \(BoJ Interest Rate Decision, 2026-12-18: 1\.5%\) and the publisher series \(BoJ policy target · BIS WS_CBPOL: 1\.4% as of 2026-12-21\) disagree by 10 bp; the publisher value is kept/);
+  assert.equal(a.decisions.JPY.status, 'disagrees');
+  const q = prQuality(a.rates, {}, a.warnings, NOW22);
+  assert.equal(q.status, 'warn'); assert.ok(q.issues.some(i => i.key === 'JPY' && i.id === 'decision' && /disagree by 10 bp/.test(i.why)));
+  // still at the pre-decision value long after the catch-up window: no longer "not caught up", a disagreement
+  const late = NOW22 + (CATCH_UP_DAYS + 1) * 864e5, b = overlayDecisions({ EUR: { rate: 2.5, asOf: '2027-01-02', source: 'ECB deposit rate · ECBDFR' } }, ROWS22, late);
+  assert.equal(b.rates.EUR.rate, 2.5); assert.match(b.warnings[0].why, /disagree by 25 bp; the publisher value is kept/);
+  // within 1 bp is agreement
+  assert.deepEqual(overlayDecisions({ JPY: { rate: 1.495, asOf: '2026-12-21' } }, ROWS22, NOW22).warnings, []);
+  // a missing rate warns in the quality block
+  assert.ok(prQuality({}, { NZD: 'RBNZ decisions: 403' }, [], NOW22).issues.some(i => i.key === 'NZD' && i.id === 'fetch' && /403/.test(i.why)));
+});
 console.log(`policyRates: ${n} tests passed`);

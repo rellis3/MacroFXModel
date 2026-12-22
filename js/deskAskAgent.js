@@ -27,6 +27,7 @@ export const TRANSCRIPT_CHARS = 40000;  // the whole transcript sent back, at mo
 
 /** The core datasets the agent may read (js/core/registry.js; served at /api/core/<id>). One line each, so the model can choose. */
 export const CORE_DATASETS = {
+  'rates-read': 'what rates did overnight: each currency\'s 2-year yield and its like-for-like gap to USD on a common date (1/5/20-day change with a z), the policy rate with its date, the priced path and how it moved since the previous close, stale rows flagged, and the three largest moves as dated sentences (description only, no direction)',
   'cb-pricing': 'central-bank pricing: what the market prices for each G10 bank\'s next meetings',
   'yield-2y': '2-year government yields per currency and their changes',
   'curve': 'yield curves (2s10s and the rest) per country',
@@ -59,7 +60,7 @@ export const CORE_DATASETS = {
  */
 export const SPECIALISTS = {
   helix: { name: 'Helix', voice: null, analysts: null, datasets: null, lane: 'the whole desk' },
-  rates: { name: 'Rates', voice: 'bm_daniel', analysts: ['rates_cb', 'yields_curve'], datasets: ['cb-pricing', 'yield-2y', 'curve', 'cb-language', 'macro-outlook', 'fundamental-core'],
+  rates: { name: 'Rates', voice: 'bm_daniel', analysts: ['rates_cb', 'yields_curve'], datasets: ['rates-read', 'cb-pricing', 'yield-2y', 'curve', 'cb-language', 'macro-outlook', 'fundamental-core'],
     lane: 'central banks, rate expectations, yields and curves', words: ['rates', 'rate', 'fed', 'central bank', 'central banks', 'yields', 'bonds', 'mac'] },
   flow: { name: 'Flow', voice: 'bm_lewis', analysts: ['cot_positioning', 'options_oi'], datasets: ['cot', 'oi', 'ccy-strength', 'risk-state'],
     lane: 'positioning: COT, options open interest, crowding and currency strength', words: ['flow', 'flows', 'positioning', 'cot', 'options'] },

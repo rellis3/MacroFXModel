@@ -82,3 +82,8 @@ Validated: a size-only near-dated read may be offered for the Options tab. Null 
 or calms the day, and `oi-strike-cross-section-q2` loses its support from monthlies. Own stays open until about 260 capture dates.
 
 ## Amendments
+
+### A1 — 2026-12-22 — POST-HOC (results seen)
+Audit faults, own captures only. F1: strike offsets were wrong around futures rolls (index 15-18 Sep and 14-15 Dec, FX 7-11 Sep and 7-11 Dec, by up to 2.7 day-moves); corrected
+approximately from adjacent days. F2: index expiry dates now come from the contract codes, not "DTE minus one". Code: `scripts/near-atm-oi-range/audit/`. Same gate, no cell
+changes verdict. The corrected numbers are the headline.

@@ -1,0 +1,51 @@
+{
+  "id": "expiry-cut-pin",
+  "at": "2026-12-22T23:15:18.521Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "cells.0: MDE 0.0588 is above the bar 0.05, but the realised CI upper bound 0.047 is below it, so the useful effect IS ruled out; power not flagged",
+    "as_registered_cells.0: MDE 0.0591 is above the bar 0.05, but the realised CI upper bound 0.0424 is below it, so the useful effect IS ruled out; power not flagged",
+    "prereg Data row runs to 2026-12-15, after the lockbox cut 2026-08-21; results.json carries no scored end date to check"
+  ],
+  "inputs": {
+    "prereg": "forge/EXPIRY_CUT_PIN_PREREG.md",
+    "preregRegistered": "2026-12-22",
+    "preregFirstCommit": {
+      "sha": "562bc419",
+      "date": "2026-12-22T22:31:39Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/expiry-cut-pin/results.json",
+    "resultsMd": "analysis/output/expiry-cut-pin/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-22T22:41:21.351905+00:00",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null",
+    "verdictSource": "results.json verdict",
+    "seed": 20261223,
+    "B": 4000,
+    "blocks": 4,
+    "bar": 0.05,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.049,
+    "registeredMdeProse": null,
+    "controls": [
+      "placebo_day_before",
+      "minus_placebo"
+    ],
+    "splits": [],
+    "latestScoredDate": null,
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

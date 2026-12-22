@@ -1,7 +1,7 @@
 // node --test js/macroCapture.test.mjs : parsers on fixtures cut from the real responses (2026-11-27), plus the archive job on fakes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitCsv, parseSdmxCsv, parseRbaCsv, parseMofCsv, parseValet, parseNyFedRates, parseNyFedOps, parseOfr, parseAuctions, parseYahooIntraday, archiveMacro } from './macroCapture.js';
+import { splitCsv, parseSdmxCsv, parseRbaCsv, parseMofCsv, parseValet, parseNyFedRates, parseNyFedOps, parseOfr, parseAuctions, parseYahooIntraday, parseBubaYields, archiveMacro } from './macroCapture.js';
 
 test('CSV split keeps quoted commas', () => {
   assert.deepEqual(splitCsv('a,"b, c",d'), ['a', 'b, c', 'd']);
@@ -88,6 +88,7 @@ test('the archive job: every family written, a failing source recorded, a shorte
   const t0 = Date.UTC(2026, 10, 25, 15) / 1000;
   const fetchImpl = async url => {
     const ok = body => ({ ok: true, json: async () => body, text: async () => (typeof body === 'string' ? body : JSON.stringify(body)) });
+    if (url.includes('bundesbank') && url.includes('R02XX')) return ok('"BBSIS.D.I.ZAR..."\n1997-08-01,.,No value available\n2026-11-24,2.11,\n2026-11-25,2.09,\n');
     if (url.includes('bankofcanada')) return ok({ observations: [{ d: '2026-11-25', 'BD.CDN.2YR.DQ.YLD': { v: '3.24' } }] });
     if (url.includes('newyorkfed') && url.includes('/rates/')) return ok({ refRates: [{ effectiveDate: '2026-11-24', percentRate: 3.9 }] });
     if (url.includes('treasurydirect') && url.includes('type=Note')) return ok([{ auctionDate: '2026-11-25', type: 'Note', originalSecurityTerm: '7-Year', highYield: '4.7' }]);
@@ -99,8 +100,14 @@ test('the archive job: every family written, a failing source recorded, a shorte
   const r = await archiveMacro(archive, { fetchImpl, getJSON, log: {} });
   assert.equal(r.ok, true);
   assert.ok(wrote.includes('s:g10_yields/CA_2Y')); assert.ok(wrote.includes('s:nyfed/SOFR'));
+  assert.ok(wrote.includes('s:g10_yields/DE_2Y'), 'the German 2y (Bundesbank) is archived');
   assert.ok(wrote.includes('t:ust_auctions/Note_7-Year'));
   assert.ok(wrote.includes('d:i15_MOVE/2026-11-25')); assert.ok(!wrote.some(w => w.startsWith('d:i15_DXY')), 'a fuller stored day is kept');
   assert.ok(r.failed.some(f => /rba/.test(f)), 'the failed source is named');
   assert.deepEqual(await archiveMacro({ enabled: false }), { ok: false, reason: 'R2 not configured' });
+});
+
+test('the Bundesbank yield CSV: header lines skipped, no-value days dropped', () => {
+  const p = parseBubaYields('"BBSIS.D.I.ZAR.ZI.EUR.S1311.B.A604.R02XX.R.A.A._Z._Z.A"\r\nunit,percent\r\n1997-08-01,.,No value available\r\n1997-08-07,3.89,\r\n2026-12-22,3.06,\r\n');
+  assert.deepEqual(p, [{ date: '1997-08-07', value: 3.89 }, { date: '2026-12-22', value: 3.06 }]);
 });

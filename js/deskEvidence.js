@@ -23,6 +23,30 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'expiry-cut-pin', domain: 'positioning', verdict: 'null', date: '2026-12-22', doc: 'forge/EXPIRY_CUT_PIN_PREREG.md', also: ['analysis/output/expiry-cut-pin/RESULTS.md'], instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'GOLD', 'NQ', 'SPX500', 'US2000'],
+    claim: 'In the last two hours before a CME option expires, price moves toward the biggest expiring strike and ends near it more often than near the mirror price the same distance away',
+    result: 'NULL on both, thin on the first. Drift toward the strike +0.010 day-moves [-0.027, +0.047] against a 0.05 bar; ending within 0.1 day-move +0.7 points [-1.5, +2.8] against 5. 1,180 expiries, ten markets, true expiry times (FX 10:00, gold 13:30, index quarterlies 09:30, weeklies 16:00 New York): Databento monthlies 2020-10 to 2026-08 plus own weekly and daily captures to 2026-12-15. No different from the day before (+0.014 [-0.032, +0.060]); bigger strikes do not pull more; leaving out payroll Fridays -0.001. Independent audit found roll-offset and expiry-date faults in the own captures; corrected numbers quoted, verdicts unchanged.',
+    use: 'Do not describe an expiring strike as a pin or a magnet on FX, gold or index futures options. The gold hint in oi-gold-magnet-m4 does not reappear at the true expiry time. SPX and single-stock expiries were not tested.',
+  },
+  {
+    id: 'near-atm-oi-range', domain: 'positioning', verdict: 'null', date: '2026-12-22', doc: 'forge/NEAR_ATM_OI_RANGE_PREREG.md', also: ['analysis/output/near-atm-oi-range/RESULTS.md'], instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'GOLD', 'NQ', 'SPX500'],
+    claim: 'In expiry weeks, days with an unusually large near-expiry, near-the-money option book run wider or narrower than days with a small one, once implied vol is known',
+    result: 'NULL: -0.9% bottom to top [-6.6%, +4.7%], 08:00-22:00 London range, Databento monthly and quarterly books 2021-03 to 2026-08, nine markets. An effect the size of the one reported for SPY (about 16% wider, Elms 2026, read as a summary) is ruled out here. Without implied vol the large-book days were about 7.7% quieter [-13%, -2%]; implied vol absorbs it. Planted +0.10 recovered; shuffled near zero.',
+    use: 'No page should say a large expiring book widens or calms the day. Monthlies and quarterlies only: weeklies and daily expiries are near-atm-oi-range-own.',
+  },
+  {
+    id: 'near-atm-oi-range-own', domain: 'positioning', verdict: 'underpowered', date: '2026-12-22', doc: 'forge/NEAR_ATM_OI_RANGE_PREREG.md', also: ['analysis/output/near-atm-oi-range/RESULTS.md'], instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'GOLD', 'NQ', 'SPX500', 'US30', 'US2000'],
+    claim: 'The same question on our own nightly captures, which include weekly and daily expiries',
+    result: 'UNDERPOWERED by design: +8.3% bottom to top [-3.7%, +20.2%], 71 dates 2026-08-21 to 2026-12-11, eleven markets, corrected for roll-offset and expiry-date faults found in audit (+8.6% before). Halves +3.7% and +7.7%. Neither zero nor 16% is excluded.',
+    use: 'Say nothing yet. Re-read at about 260 capture dates.',
+  },
+  {
+    id: 'gex-sign-vs-size', domain: 'positioning', verdict: 'underpowered', date: '2026-12-22', doc: 'forge/GEX_SIGN_VS_SIZE_PREREG.md', also: ['analysis/output/gex-sign-vs-size/RESULTS.md'], instruments: ['NQ', 'SPX500'],
+    claim: 'The assumed dealer side (short or long gamma) says something about next-session range beyond the size of the gamma book, and its effect grows with the book as hedging would require',
+    result: 'UNDERPOWERED on the deciding test: sign x size ES +0.125 [-0.257, +0.508], NQ -0.058 [-0.328, +0.211]. Book size alone nothing (ES +0.057, NQ +0.006). The sign with size held: NQ +0.141 [+0.036, +0.245], Holm p just under 0.05 (context, seen data), ES +0.151 [-0.001, +0.303]. Sign and size are nearly unrelated (0.06, 0.01). With implied vol the sign falls to +0.022 and -0.013. Strikes corrected to CFD terms after audit; no verdict moved.',
+    use: 'In our numbers short gamma means put gamma near price exceeds call gamma. Reversing the dealer convention only flips the coefficient, so this data cannot confirm who the dealer is: call the side an assumption.',
+  },
+  {
     id: 'clock-line-trade-cog', domain: 'execution', verdict: 'null', date: '2026-12-20', doc: 'forge/CLOCK_LINE_TRADE_PREREG.md', also: ['analysis/output/clock-line-trade/RESULTS.md'],
     claim: 'C.OG forecast-terminal example rule pays after costs: at 15:00 London, price beyond the Close+/Close- p50 line (OC50), fade at the market, stop 0.5 x the p50 distance, target 1.5R, flat at 20:55, one trade a day',
     result: 'Pre-registered. EURUSD, GBPUSD, GOLD, NQ CFD, 5-minute bars with the walk-forward QLIKE lines, 2020-10 to 2026-08-21, table costs on mid bars: pooled net -0.063R [-0.119, -0.005] (n 2,352), gross -0.002R, MDE 0.081R vs the +0.10R bar. All five outcome gates fail: halves -0.067 / -0.059, doubled cost -0.123R, 0 of 4 markets positive (EURUSD -0.043, GBPUSD -0.051, GOLD -0.067, NQ -0.099), below the coin-flip placebo (net -0.038R, p95 -0.001). Win rate 32.9% vs 40% needed and 33.8% for the coin. Mirror (follow) -0.013R [-0.064, +0.040]; shifted lines no different. Planted control seen. Bug audit clean; next-bar fill -0.042R.',
@@ -7038,6 +7062,10 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'expiry-cut-pin': { n: '1,180 market-expiries on about 215 dates (dates resampled whole)', note: 'MDE 0.059 day-moves vs bar 0.05, but the interval tops out at 0.047; C2 MDE 3.4 points vs bar 5' },
+  'near-atm-oi-range': { n: '2,747 market-days on 682 dates (date-clustered)', note: 'MDE 0.081 log range; interval inside +-0.10, the 16% SPY effect is ruled out' },
+  'near-atm-oi-range-own': { n: '744 market-days on 71 dates (date-clustered)', note: 'MDE 0.17 log range: underpowered by design, even for a 16% effect' },
+  'gex-sign-vs-size': { n: '710 ES and 720 NQ sessions (block bootstrap)', note: 'MDE 0.17-0.25 for the sign, 0.35 or more for size and the interaction, vs a 0.05 gate' },
   'clock-line-trade-cog': { n: '2,352 trades on 1,528 dates (one a market a day, date-clustered)', note: 'MDE 0.081R vs bar 0.10R' },
   'clock-line-trade-pick': { n: '716 confirm trades on 943 dates', note: 'MDE 0.120R vs bar 0.10R: underpowered by design once thin cells were picked' },
   'validation-noise-area-nq': { n: '2,675 NQ sessions, ~560 ISO weeks (week-cluster bootstrap); 2,281 trades for sequence checks', note: 'audit: gate is the 11-check conjunction; DSR bar 0.95 at N 91' },
