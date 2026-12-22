@@ -36,6 +36,8 @@ export const JOBS = {
   'MacroFX FOP capture': { tier: 'data', ibkr: true, feeds: [], what: 'CME options on futures intraday (IBKR delayed)' },
   'MacroFX straddle paper': { tier: 'ops', ibkr: true, feeds: [], what: 'paper straddle book on the IBKR paper account (forge/STRADDLE_PAPER_PREREG.md)' },
   'MacroFX noise-area forward': { tier: 'ops', feeds: [], what: 'forward paper record of noise-area momentum on the NAS100 CFD at the OANDA spread (forge/NOISE_AREA_FORWARD_PREREG.md)' },
+  // ops, not data: NinjaTrader is often closed, and then the job says so and changes nothing (the server keeps its last bars)
+  'MacroFX futures bars': { tier: 'ops', feeds: [], what: 'futures 1-minute bars for the OI Replay futures candles (NinjaTrader to R2 fut_m1/)' },
   'MacroFX FX expiries': { tier: 'data', feeds: [], what: 'FX option expiries' },
   'Jarvis Desk Run': { tier: 'ops', feeds: [], what: 'the desk run trigger' },
   'Jarvis Broadcast': { tier: 'ops', feeds: [], what: 'H.E.L.I.X. morning broadcast' },

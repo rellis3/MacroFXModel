@@ -45,6 +45,7 @@ $out | ConvertTo-Json -Depth 5 -Compress
 
 # verdict lines the jobs write in their own logs (the newest log of the job's last-run day); name -> (log path pattern, regex, ok test)
 VERDICTS = {
+    'MacroFX futures bars': ('scripts/futures-m1-upload/logs/refresh_{d}.log', re.compile(r'VERDICT\s+(.+)'), lambda m: m.group(1).strip().startswith('OK')),
     'Download OI data': ('oi_recon/logs/daily_{d}.log', re.compile(r'VERDICT\s+(.+)'), lambda m: m.group(1).strip().startswith('OK')),
     'Downlaod 2nd oi data package': ('oi_recon/logs/secondary_{d}.log', re.compile(r'VERDICT\s+(.+)'), lambda m: m.group(1).strip().startswith('OK')),
     'MacroFX CB expectations 0730': ('scripts/rates_line/logs/cb_expectations_{d}.log', re.compile(r'(basis exit \d+, skew exit \d+, index chains exit \d+)'),
