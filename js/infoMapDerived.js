@@ -6,7 +6,7 @@ export const DERIVED = {
     {
      "file": "labor-market.html",
      "exists": true,
-     "lastModified": "2026-12-05",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -64,7 +64,7 @@ export const DERIVED = {
     {
      "file": "cpi.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -131,7 +131,7 @@ export const DERIVED = {
     {
      "file": "gdp.html",
      "exists": true,
-     "lastModified": "2026-12-12",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -193,7 +193,7 @@ export const DERIVED = {
     {
      "file": "ism.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -242,7 +242,7 @@ export const DERIVED = {
     {
      "file": "ppi.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -292,7 +292,7 @@ export const DERIVED = {
     {
      "file": "retail-sales.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -344,7 +344,7 @@ export const DERIVED = {
     {
      "file": "trade-balance.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -397,7 +397,7 @@ export const DERIVED = {
     {
      "file": "consumer-confidence.html",
      "exists": true,
-     "lastModified": "2026-10-26",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
