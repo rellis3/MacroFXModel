@@ -8530,6 +8530,7 @@ async function _nwTick() {
       try {
         const { system, prompt } = _deskStagePrompt({ role, pack: { date: _dpLondonDate(now) }, ledger: [], sections: [
           ['The headlines (numbered)', toRead.map((h, i) => `${i}. [${h.sources.join(', ')} ${new Date(h.ms).toISOString().slice(11, 16)}Z] ${h.title}${h.summary ? ` — ${h.summary.slice(0, 160)}` : ''} (touches ${h.touches.join(' ') || 'none'}; ${h.topic})`).join('\n')],
+          ['The word for the mood', 'Never write risk-on or risk-off in "why": the site has one risk word and it is not yours to set. Name the markets the headline touches instead.'],
           ["Today's live cards", Object.keys(sized).length ? Object.entries(sized).map(([n, c]) => `${n} ${c}`).join(', ') : '(no book today)'],
         ] });
         const r = await callModel({ task: 'desk-news', system, prompt, maxTokens: 3_000, timeoutMs: 120_000 });
@@ -11843,7 +11844,7 @@ Respond with one valid JSON object, no markdown:
     const r = await callModel({ task: 'oi-explain', maxTokens: 1500,
       system: 'You explain options-market positioning charts to a trader who is learning. You ALWAYS respond with valid complete JSON only -- no markdown, no backticks, no text before or after the JSON object.',
       prompt });
-    const explain = _parseModelJson(_antText(r), 'oi-explain');
+    const explain0 = _parseModelJson(_antText(r), 'oi-explain'), explain = explain0 ? (await _hxFix(explain0, { what: 'Options panel explainer' })).value : explain0;   // no gamma effect outside the S&P 500, no second figure
     if (!explain) return res.status(502).json({ error: 'model did not return parseable JSON, press it again' });
     if (_oixCache.size > 300) _oixCache.clear();
     _oixCache.set(ck, { at: Date.now(), data: explain });
@@ -12001,7 +12002,7 @@ app.post('/api/chain-read', async (req, res) => {
       const ck = `${String(snapshot.asOf ?? '').slice(0, 13)}${win === 20 ? '' : `|w${win}`}`;   // the 20-day key stays as it was, so a warmed read still matches
       let headlines = [];
       try { headlines = await _fetchYahooHeadlines(); } catch { /* prompt tolerates absence */ }
-      const prompt = buildChainReadPrompt(snapshot, headlines);
+      const chainCore = await _hxBlock(), prompt = `${buildChainReadPrompt(snapshot, headlines)}${chainCore ? `\n\n${chainCore}` : ''}`;   // quote the core (2026-12-23)
       const antRes = await callModel({ task: 'chain', maxTokens: 4000,
       // THE LEDGER AS STANDING CONTENT. ~34k tokens, identical on every call of this task,
       // and it used to sit in the MIDDLE of a prompt whose opening paragraphs are today's
@@ -12014,7 +12015,7 @@ app.post('/api/chain-read', async (req, res) => {
         prompt: prompt });
       const j = antRes;
       const txt = _antText(j);
-      const read = _parseModelJson(txt, 'chain-read');
+      const read0 = _parseModelJson(txt, 'chain-read'), read = read0 ? (await _hxFix(read0, { what: 'Chain read' })).value : read0;
       if (!read) throw _srHttpError(502, `model did not return parseable JSON${j.stop_reason === 'max_tokens' ? ' (response truncated at the token cap)' : ''} -- press re-read once more`);
       const out = { read, generatedAt: new Date().toISOString(), headlineCount: headlines.length, snapshotKey: ck, window: win, generatedBy: owner ? 'owner' : 'viewer' };
       _chainReadCaches[win] = { at: Date.now(), data: out, key: ck };
@@ -12030,7 +12031,7 @@ app.post('/api/currency-analysis', _ownerOnly, async (req, res) => {
   try {
     const { ccy, snapshot, mode } = req.body ?? {};
     if (!ccy || !snapshot) return res.status(400).json({ error: 'Missing ccy or snapshot' });
-    const prompt = buildCurrencyPrompt(ccy, snapshot, mode === 'desk' ? 'desk' : 'teach');
+    const ccyCore = await _hxBlock(), prompt = `${buildCurrencyPrompt(ccy, snapshot, mode === 'desk' ? 'desk' : 'teach')}${ccyCore ? `\n\n${ccyCore}` : ''}`;   // quote the core (2026-12-23); the owner's tool, so its trade wording stays
     const antRes = await callModel({ task: 'currency', maxTokens: 16000,
       system: 'You are a professional FX macro strategist. You ALWAYS respond with valid complete JSON only — no markdown, no backticks, no text before or after the JSON object. JSON must be fully closed.',
       prompt: prompt });
@@ -12038,7 +12039,7 @@ app.post('/api/currency-analysis', _ownerOnly, async (req, res) => {
     const txt = _antText(j);
     const analysis = _parseModelJson(txt, 'currency-analysis');
     if (!analysis) return res.status(502).json({ error: 'model did not return parseable JSON' });
-    res.json({ ok: true, ccy, analysis, generatedAt: new Date().toISOString() });
+    res.json({ ok: true, ccy, analysis: (await _hxFix(analysis, { what: `Currency analysis ${ccy}`, skip: ['instruction', 'conviction'] })).value, generatedAt: new Date().toISOString() });
   } catch (e) { res.status(e.status ?? 500).json({ error: e.message }); }
 });
 
@@ -12055,7 +12056,7 @@ app.post('/api/analysis', _ownerOnly, async (req, res) => {
     // caller (index.html + today.html) without duplicating client assembly.
     try { await _injectServerContext(pair, s); } catch { /* prompt tolerates absence */ }
 
-    const prompt = buildAnalysisPrompt(pair, s);
+    const pairCore = await _hxBlock(), prompt = `${buildAnalysisPrompt(pair, s)}${pairCore ? `\n\n${pairCore}` : ''}`;   // quote the core (2026-12-23)
 
     const antRes = await callModel({ task: 'pair', maxTokens: 16000,
       system: 'You are a professional FX/futures desk analyst. You ALWAYS respond with valid complete JSON only — no markdown, no backticks, no text before or after the JSON object. Keep each string value to 1-2 sentences max. Arrays max 3 items. JSON must be fully closed.',
@@ -12081,6 +12082,7 @@ app.post('/api/analysis', _ownerOnly, async (req, res) => {
       return res.status(502).json({ error: `JSON parse failed (stop=${antData.stop_reason}): ${clean.slice(0, 300)}` });
     }
 
+    parsed = (await _hxFix(parsed, { what: `Pair analysis ${pair}`, skip: ['instruction', 'conviction'] })).value;
     res.json({ ok: true, analysis: parsed, generatedAt: new Date().toISOString() });
   } catch (e) {
     console.error('[analysis]', e.message);
@@ -13405,7 +13407,7 @@ Respond with ONLY valid JSON, no markdown:
   const antData = antRes;
   if (antData.stop_reason === 'max_tokens') throw new Error('response truncated — try again');
   const clean = (_antText(antData)).replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
-  const analysis = JSON.parse(clean);
+  const analysis = (await _hxFix(JSON.parse(clean), { what: 'Positioning analysis', skip: ['instruction', 'conviction'] })).value;   // the core's words for risk, credit and rates (2026-12-23)
   const payload = { analysis, generatedAt: new Date().toISOString(), reportDate, marketCount: ranked.length, extremeCount: ext.length };
   await kv.put(_COT_ANALYSIS_KV, JSON.stringify(payload)).catch(() => {});
   return payload;
@@ -13686,10 +13688,10 @@ async function _buildPairAnalysis(name, sym) {
   const snapshot = await _serverSnapshotFor(name, sym);
   const antRes = await callModel({ task: 'pair', maxTokens: 16000,
     system: 'You ALWAYS respond with valid complete JSON only — no markdown, no backticks. Keep each string value to 1-2 sentences. Arrays max 3 items.',
-    prompt: buildAnalysisPrompt(_aiPairName(name, sym), snapshot) });
+    prompt: `${buildAnalysisPrompt(_aiPairName(name, sym), snapshot)}\n\n${await _hxBlock()}` });   // quote the core (2026-12-23)
   const antData = antRes;
   const clean = (_antText(antData)).replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
-  const analysis = JSON.parse(clean);
+  const analysis = (await _hxFix(JSON.parse(clean), { what: `Pair analysis ${name}`, skip: ['instruction', 'conviction'] })).value;
   await kv.put(_aiKvKey(name, sym), JSON.stringify({ data: { analysis, generatedAt: new Date().toISOString(), pair: name }, timestamp: Date.now() })).catch(() => {});
 }
 async function _runAutoBrief(reason = 'schedule') {
