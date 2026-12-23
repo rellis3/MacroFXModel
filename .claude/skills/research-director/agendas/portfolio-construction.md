@@ -93,6 +93,7 @@ needs the owner to keep the log; months before any power. Source: QG quant vs di
 
 Not a direction or reversion test (the spread-reversion record is weak: `hedge-residual-mr` NULL). It's a hedging-mechanics
 question: what "neutral" is still worth a month later. Source: Crown 2026-11-15 relative-value clip (owner: "take it further").
+Also QG full course (2026-12-23): sizes on a beta ratio, then assumes dollar-neutral is beta-neutral for Coke/Pepsi.
 
 ### Q6. Is trailing correlation the wrong price for the stress state? — score 9/15
 
