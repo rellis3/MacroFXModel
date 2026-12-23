@@ -1,19 +1,29 @@
-// js/terminal/helixLiveView.js: the Desk Terminal's HELIX LIVE tab (preview, surface tab.live; owner 2026-12-22: "like a Bloomberg YouTube news
-// channel ... commentating on news as it arrives and the changes of the day", "flipping between charts as big moves happen").
-// A rolling channel built on what the terminal already polls: /api/market-live (every minute) and /api/desk-news (every 90 s). The pure half
-// (helixLiveCore.js) turns what changed between two polls into broadcast items; this file puts them on a screen: a chart that cuts to the market
-// in the news, a lower third, a ticker crawl, a rundown of everything said, and a voice that reads each item (off, the browser's own voice, or
-// Helix's neural voice from jarvisVoiceClient.js).
-// NO MODEL CALL: every line is a template over the numbers, so the channel costs nothing to leave running. The browser voice is free; the Helix
-// voice uses whatever engine the owner has picked in Helix (Kokoro in the browser is free; the server voice counts against its own daily budget).
-// ON AIR keeps running when another tab is open, so the voice follows you round the terminal. DESCRIPTION ONLY: never a forecast or a trade.
+// js/terminal/helixLiveView.js: the Desk Terminal's HELIX LIVE tab (surface tab.live). Rebuilt 2026-12-23 (owner: "looks a little boring ... market checks,
+// cycling the markets, news cycling across the bottom ... different panels ... like a news channel reporting live on my dashboard").
+//
+// A ROTATING PROGRAMME: a dozen screens (market checks, a candle chart with VWAP, the EMAs and the levels, headlines, level watch, VWAP stretch, the option
+// book, US stocks and sectors, currency strength, the calendar) shown in turn, cut into when something happens. Three pure files do the thinking:
+//   helixLiveCore.js    what changed on the live layer and the wire (forecast lines, data, the risk tape, headlines)
+//   helixLiveProducer.js  how unusual a reading is, several markets as one story, the scorecard, the timeline's dots
+//   helixLiveDesk.js    what changed on the scan (VWAP, levels, option levels, EMA crosses) and on US stocks; and the programme
+//   helixLiveScenes.js  the pictures
+// WHAT HAPPENED TODAY comes from the server's day log (/api/core/live-desk, js/helixLiveRecorder.js), so the timeline under the picture is whole however late you tune in.
+// This file polls, directs and speaks. It reads /api/market-live, /api/desk-news, /api/core/live-scan (+ /chart), /api/oi-today, /api/core/stock-tape,
+// /api/events and /api/earnings-ahead, and ONLY while on air. NO MODEL CALL. It keeps running when another tab is open.
+// DESCRIPTION ONLY, and every technical item carries what the desk's own tests found about it (helixLiveDesk.js RECORD).
 import * as H from './helixLiveCore.js';
+import * as D from './helixLiveDesk.js';
+import * as P from './helixLiveProducer.js';
+import { sceneHtml, drawChart, barsToChart } from './helixLiveScenes.js';
 import { marketName } from './jarvisNames.js';
 
-const LS = 'helixLive:v1', POLL_MS = 60_000, NEWS_MS = 90_000, EVENTS_MS = 10 * 60_000, BARS_MS = 60_000, IDLE_GAP_MS = 22_000, MAX_LOG = 150, REVEAL_MS = 900;
+const LS = 'helixLive:v1', MIN = 60_000, REVEAL_MS = 900, CHIPS = 16;
+const FAMS = [['story', 'Several markets at once'], ['news', 'Headlines'], ['data', 'Data'], ['moves', 'Big moves and forecast lines'], ['vwap', 'VWAP'], ['level', 'Levels'], ['oi', 'Option levels'], ['ema', 'EMA crosses'], ['stocks', 'Stocks']];
+const famOf = P.famOf;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const sg = (v, d = 2) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}` : '–');
+const cls = v => (fin(v) ? (v > 0.05 ? 'up' : v < -0.05 ? 'dn' : '') : '');
 const safeHref = u => (/^https?:\/\/[^\s"'<>]+$/i.test(String(u ?? '')) ? String(u) : null);
 
 export function mountHelixLive({ doc = document, win = window, fetchJson = null, now = () => Date.now() } = {}) {
@@ -22,145 +32,133 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
   sec.dataset.mounted = '1';
   const getJson = fetchJson ?? (async url => { try { const r = await win.fetch(url, { credentials: 'same-origin' }); return await r.json(); } catch { return { ok: false, error: 'The server did not answer.' }; } });
   const tc = n => win.themeColor?.(n) || win.getComputedStyle(doc.documentElement).getPropertyValue(`--${n}`).trim();
-  const prefs = (() => { try { return { voice: 'off', chime: true, auto: true, ...(JSON.parse(win.localStorage.getItem(LS) || '{}') || {}) }; } catch { return { voice: 'off', chime: true, auto: true }; } })();
+  const DEF = { voice: 'off', readAll: false, chime: true, mute: [] };
+  const prefs = (() => { try { return { ...DEF, ...(JSON.parse(win.localStorage.getItem(LS) || '{}') || {}) }; } catch { return { ...DEF }; } })();
+  if (!Array.isArray(prefs.mute)) prefs.mute = [];
   const save = () => { try { win.localStorage.setItem(LS, JSON.stringify(prefs)); } catch { /* storage blocked */ } };
 
   sec.innerHTML = `<div class="hl-bar">
 <button type="button" class="hl-air" id="hl-air" aria-pressed="false" title="Start or stop the channel. On air, it keeps running while you use other tabs."><span class="dot"></span><span id="hl-air-t">GO ON AIR</span></button>
-<span class="hl-clock" id="hl-clock">--:--:--</span><span class="hl-sess" id="hl-sess"></span>
-<label>Voice <select id="hl-voice"><option value="off">Off (captions only)</option><option value="browser">Browser voice (free)</option><option value="helix">Helix voice</option></select></label>
-<label><input type="checkbox" id="hl-chime"> Chime on breaking items</label>
-<label title="The screen cuts to the market each item is about. Click a market chip to hold the screen on one."><input type="checkbox" id="hl-auto"> Cut to the market in the news</label>
+<label>Voice <select id="hl-voice"><option value="off">Off</option><option value="browser">Browser voice (free)</option><option value="helix">Helix voice</option></select></label>
+<label title="Off: the voice reads breaking items only. On: it reads every screen too."><input type="checkbox" id="hl-readall"> Read every screen</label>
+<label><input type="checkbox" id="hl-chime"> Chime</label>
+<details class="hl-what"><summary>What breaks in</summary><div>${FAMS.map(([k, l]) => `<label><input type="checkbox" data-fam="${k}"> ${esc(l)}</label>`).join('')}</div></details>
 <span class="hl-st" id="hl-st" role="status" aria-live="polite"></span></div>
+<div class="hl-jump" id="hl-jump" aria-label="Screens: click one to hold it, click again to go on">${D.RUN.map(([k, l]) => `<button type="button" data-seg="${k}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>
 <div class="hl-grid">
 <div class="hl-screen" id="hl-screen">
-<canvas id="hl-cv" aria-label="The day so far for the market on screen, against the open"></canvas>
-<div class="hl-mkt"><span class="n" id="hl-mn"></span><span class="p" id="hl-mp"></span><span class="v" id="hl-mv"></span></div>
-<div class="hl-next" id="hl-next"></div>
-<div class="hl-side" id="hl-side"></div>
+<div class="hl-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="hl-top"><span class="hl-ck" id="hl-ck"></span><span class="hl-next" id="hl-next"></span><span class="hl-bug"><b>●</b> H.E.L.I.X. LIVE</span><button type="button" class="hl-fs" id="hl-fs" title="Full screen" aria-label="Full screen">⛶</button></div>
+<div class="hl-mid"><div class="hl-stage" id="hl-stage"><div class="hl-scene" id="hl-scene"></div><div class="hl-chart" id="hl-chart" hidden><div class="hl-ch"><span class="n" id="hl-mn"></span><span class="p" id="hl-mp"></span><span class="v" id="hl-mv"></span><span class="k"><i class="vw"></i>VWAP <i class="ef"></i>20 EMA <i class="es"></i>50 EMA <i class="oi"></i>options</span></div><div class="cvw"><canvas id="hl-cv" aria-label="Today's candles with VWAP, averages and levels"></canvas></div></div></div>
+<div class="hl-side" id="hl-side"></div></div>
+<div class="hl-l3" id="hl-l3"><div class="show"><b id="hl-sh1"></b><span id="hl-sh2"></span></div><div class="bd"><div class="k" id="hl-k"></div><div class="h" id="hl-h"></div><div class="s" id="hl-s"></div><div class="un" id="hl-un"></div><div class="rec" id="hl-rec"></div></div></div>
+<div class="hl-cap" id="hl-cap"></div>
+<div class="hl-news"><b>TOP NEWS</b><div class="w"><div class="hl-run1" id="hl-news"></div></div></div>
+<div class="hl-crawl"><div class="hl-run1" id="hl-crawl"></div></div>
 <div class="hl-sting" id="hl-sting"><span id="hl-sting-t"></span></div>
-<button type="button" class="hl-fs" id="hl-fs" title="Full screen" aria-label="Full screen">⛶</button>
-<div class="hl-bug"><b>●</b> H.E.L.I.X. LIVE</div><div class="hl-hold">HELD · click the chip again to release</div>
-<div class="hl-l3" id="hl-l3"><div class="k" id="hl-k"></div><div class="h" id="hl-h"></div><div class="s" id="hl-s"></div><div class="cap" id="hl-cap"></div></div>
-<div class="hl-crawl"><div class="hl-crawl-in" id="hl-crawl"></div></div>
-<div class="hl-off" id="hl-off"><h3>OFF AIR</h3><p>Helix Live reads the day as it happens: headlines as they arrive, markets crossing their forecast lines, data and the first minutes after it, the risk tape and currency strength. Press GO ON AIR.</p></div>
+<div class="hl-off" id="hl-off"><h3>OFF AIR</h3><p>Helix Live works through the markets screen by screen, and cuts in when something happens: headlines, data, forecast lines, VWAP stretches, levels, option strikes, EMA crosses and big stock moves.</p><button type="button" class="hl-air" id="hl-air2"><span class="dot"></span>GO ON AIR</button></div>
 </div>
-<aside class="hl-run"><h3>RUNDOWN</h3><ol id="hl-log"><li class="e" style="display:block;cursor:default">Nothing yet. Items appear here as they are read; click one to put its market back on screen.</li></ol></aside>
 </div>
-<div class="hl-board" id="hl-board" aria-label="Markets: click one to hold the screen on it"></div>
-<p class="hl-note">What this is: a rolling description of today, from the live layer and the news wire the terminal already holds. u is each market's own unit, the distance the morning forecast gives even odds of reaching from the open, so moves compare across markets. What it is not: a forecast, a signal or advice. No line says which way next. Headlines are read as written and are context only. Nothing here calls a model, so it costs nothing to leave on.</p>`;
+<div class="hl-tl" id="hl-tl" aria-label="Today so far: every event on a time line"><div class="ses" id="hl-ses"></div><svg id="hl-act" preserveAspectRatio="none" aria-hidden="true"></svg><div class="done" id="hl-done"></div><div class="trk" id="hl-trk"></div><div class="hrs" id="hl-hrs"></div><div class="tip" id="hl-tip" role="tooltip" hidden></div></div>
+<details class="hl-list"><summary id="hl-cnt">Everything today</summary><ol id="hl-log"></ol></details>
+<div class="hl-board" id="hl-board" aria-label="Markets: click one to hold its chart"></div>
+<p class="hl-note">What this is: a rolling description of today. σ and u are each market's own usual distance, so moves compare across markets. VWAP and the volume levels use OANDA tick counts, not traded volume. What it is not: a forecast, a signal or advice. Levels traders watch are shown because they are watched, and each comes with what our own tests found. A headline beside a stock is the latest on file, not the reason it moved. No model is called, so it costs nothing to leave on.</p>`;
   const $ = id => sec.querySelector(`#${id}`);
-  $('hl-voice').value = prefs.voice; $('hl-chime').checked = !!prefs.chime; $('hl-auto').checked = !!prefs.auto;
+  $('hl-voice').value = prefs.voice; $('hl-chime').checked = !!prefs.chime; $('hl-readall').checked = !!prefs.readAll;
+  for (const c of sec.querySelectorAll('[data-fam]')) c.checked = !prefs.mute.includes(c.dataset.fam);
 
-  const S = { on: false, visible: !sec.hidden, snap: null, news: [], seenM: {}, seenN: {}, firstM: true, firstN: true, queue: [], log: [], focus: null, hold: null, speaking: false,
-    current: null, idleIdx: 0, lastEndAt: 0, timers: [], ctl: null, voice: null, actx: null, err: null, spoken: 0, bars: {}, events: [], cutAt: 0, raf: 0 };
+  const S = { on: false, visible: !sec.hidden, snap: null, scan: null, oi: null, stocks: null, earn: null, news: [], events: [], rev: 0, date: null, from: null, day: [], score: [], loaded: false, seen: new Set(), queue: [], focus: null,
+    pin: null, pinSeg: null, busy: false, token: 0, startedAt: 0, current: null, seg: null, turns: {}, lastEndAt: 0, timers: [], ctl: null, voice: null, actx: null, err: null, spoken: 0, charts: {}, cutAt: 0, raf: 0, allChips: false, scene: null };
+  const ctx = () => ({ snap: S.snap, scan: S.scan, oi: S.oi, stocks: S.stocks, earn: S.earn, news: S.news, events: S.events, score: S.score, pinned: S.pinSeg, now: now(), focus: S.focus });
+  const shown = () => S.day.filter(i => !prefs.mute.includes(famOf(i)));
 
   // ── the picture ──
-  const sideW = w => (w >= 780 ? 236 : 0);
+  const chartData = k => S.charts[k]?.c ?? null;
   function paint() {
-    if (!S.visible) return;
-    const cv = $('hl-cv'), r = cv.getBoundingClientRect(); if (!r.width) return;
-    const dpr = Math.min(2.5, win.devicePixelRatio || 1), W = Math.round(r.width * dpr), Hh = Math.round(r.height * dpr);
-    if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; }
-    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
-    const m = S.snap?.markets?.[S.focus], kd = H.candlesOf(S.bars[S.focus]?.bars, m), ln = kd ? null : H.chartOf(m), c = kd ?? ln;
-    $('hl-mn').textContent = S.focus ? marketName(S.focus) : ''; $('hl-mp').textContent = m ? H.fmtPx(m.last) : '';
-    const mv = $('hl-mv'); mv.textContent = m ? `${sg(m.nowU)}u from the open · ${sg(m.chgPct)}%${m.dayType ? ` · ${m.dayType}` : ''}` : ''; mv.className = `v ${fin(m?.nowU) ? (m.nowU > 0.05 ? 'up' : m.nowU < -0.05 ? 'dn' : '') : ''}`;
-    if (!c) { g.fillStyle = tc('tx3'); g.font = '13px sans-serif'; g.textAlign = 'center'; g.fillText(S.on ? (S.focus ? 'No path for this market yet today.' : 'Waiting for the live layer…') : '', (r.width - sideW(r.width)) / 2, r.height / 2); return; }
-    const t = now(), mono = 'ui-monospace,SFMono-Regular,Menlo,monospace', rev = Math.min(1, (t - S.cutAt) / REVEAL_MS), ease = 1 - (1 - rev) ** 3;
-    const L = 20, R = 106 + sideW(r.width), T = 104, B = 192, w = r.width - L - R, h = r.height - T - B, y = u => T + h / 2 - (u / c.yMax) * (h / 2);
-    // the frame: soft horizontal bands at each unit, the open as the spine, prices on the right
-    g.font = `11px ${mono}`; g.textBaseline = 'middle';
-    const ticks = c.yMax < 1 ? [0, 0.5, -0.5] : [0, 1, -1, ...(c.yMax >= 2.25 ? [2, -2] : []), ...(c.yMax >= 3.25 ? [3, -3] : [])];
-    for (const u of ticks) { g.strokeStyle = u === 0 ? tc('line3') : tc('line2'); g.globalAlpha = u === 0 ? 1 : 0.7; g.lineWidth = 1; g.setLineDash(u === 0 ? [] : [3, 6]); g.beginPath(); g.moveTo(L, y(u)); g.lineTo(L + w, y(u)); g.stroke(); }
-    g.globalAlpha = 1; g.setLineDash([]);
-    const col = c.nowU >= 0 ? tc('up') : tc('dn'), rgb = tc(c.nowU >= 0 ? 'uprgb' : 'dnrgb');
-    let ex, ey;
-    if (kd) {
-      const n = kd.cs.length, slot = w / Math.max(n, 40), bw = Math.max(1.5, Math.min(11, slot * 0.64)), shown = Math.max(1, Math.ceil(n * ease)), x = i => L + slot * (i + 0.5);
-      // a faint area under the closes gives the day its shape before the eye reads the candles
-      const grad = g.createLinearGradient(0, y(Math.max(0, kd.hiU)), 0, y(Math.min(0, kd.loU))); grad.addColorStop(0, `rgba(${rgb},${c.nowU >= 0 ? 0.16 : 0.01})`); grad.addColorStop(1, `rgba(${rgb},${c.nowU >= 0 ? 0.01 : 0.16})`);
-      g.beginPath(); g.moveTo(x(0), y(0)); for (let i = 0; i < shown; i++) g.lineTo(x(i), y(kd.cs[i].c)); g.lineTo(x(shown - 1), y(0)); g.closePath(); g.fillStyle = grad; g.fill();
-      for (let i = 0; i < shown; i++) {
-        const k = kd.cs[i], up = k.c >= k.o, cc = up ? tc('up') : tc('dn');
-        g.strokeStyle = cc; g.lineWidth = Math.max(1, bw * 0.16); g.beginPath(); g.moveTo(x(i), y(k.h)); g.lineTo(x(i), y(k.l)); g.stroke();
-        const y0 = y(Math.max(k.o, k.c)), y1 = y(Math.min(k.o, k.c)); g.fillStyle = cc; g.fillRect(x(i) - bw / 2, y0, bw, Math.max(1, y1 - y0));
-      }
-      ex = x(shown - 1); ey = y(kd.cs[shown - 1].c);
-      g.fillStyle = tc('tx3'); g.textAlign = 'center'; g.textBaseline = 'top'; const every = Math.max(1, Math.ceil(n / 7));
-      kd.cs.forEach((k, i) => { if (i % every === 0 && i < shown) g.fillText(H.londonTime(k.t), x(i), T + h + 8); });
-    } else {
-      const n = ln.pts.length, shown = Math.max(2, Math.ceil(n * ease)), x = i => L + (n > 1 ? (i / (n - 1)) * w : 0);
-      const grad = g.createLinearGradient(0, y(Math.max(0, ln.hiU)), 0, y(Math.min(0, ln.loU))); grad.addColorStop(0, `rgba(${rgb},${c.nowU >= 0 ? 0.28 : 0.02})`); grad.addColorStop(1, `rgba(${rgb},${c.nowU >= 0 ? 0.02 : 0.28})`);
-      g.beginPath(); g.moveTo(x(0), y(0)); for (let i = 0; i < shown; i++) g.lineTo(x(i), y(ln.pts[i].u)); g.lineTo(x(shown - 1), y(0)); g.closePath(); g.fillStyle = grad; g.fill();
-      g.beginPath(); for (let i = 0; i < shown; i++) (i ? g.lineTo(x(i), y(ln.pts[i].u)) : g.moveTo(x(i), y(ln.pts[i].u))); g.strokeStyle = col; g.lineWidth = 2.4; g.lineJoin = 'round'; g.stroke();
-      ex = x(shown - 1); ey = y(ln.pts[shown - 1].u);
-      g.fillStyle = tc('tx3'); g.textAlign = 'center'; g.textBaseline = 'top'; const every = Math.max(1, Math.ceil(n / 7));
-      ln.pts.forEach((p, i) => { if (p.t && i < shown && (i % every === 0 || i === n - 1)) g.fillText(H.londonTime(p.t), x(i), T + h + 8); });
-    }
-    g.font = `11px ${mono}`; g.textBaseline = 'middle'; g.fillStyle = tc('tx3'); g.textAlign = 'left';
-    for (const u of ticks) if (Math.abs(y(u) - ey) > 15) g.fillText(`${u === 0 ? 'open' : `${u > 0 ? '+' : '−'}${Math.abs(u)}u`}  ${H.fmtPx(m.open + u * m.u)}`, L + w + 10, y(u));
-    // the last price: a hairline across, a breathing ring, and its tag on the price axis
-    g.textBaseline = 'middle'; g.strokeStyle = `rgba(${rgb},.55)`; g.lineWidth = 1; g.setLineDash([2, 4]); g.beginPath(); g.moveTo(ex, ey); g.lineTo(L + w, ey); g.stroke(); g.setLineDash([]);
-    const ph = (t % 1800) / 1800; g.strokeStyle = `rgba(${rgb},${0.6 * (1 - ph)})`; g.lineWidth = 1.5; g.beginPath(); g.arc(ex, ey, 4 + ph * 12, 0, 7); g.stroke();
-    g.fillStyle = col; g.beginPath(); g.arc(ex, ey, 3.6, 0, 7); g.fill();
-    const tag = `${H.fmtPx(m.last)}`; g.font = `600 11.5px ${mono}`; const tw = g.measureText(tag).width + 14;
-    g.fillStyle = col; g.beginPath(); g.roundRect?.(L + w + 4, ey - 10, tw, 20, 4); g.fill(); g.fillStyle = tc('bg'); g.textAlign = 'left'; g.fillText(tag, L + w + 11, ey + 0.5);
-    g.font = `11px ${mono}`; g.fillStyle = tc('tx3'); g.textAlign = 'right'; g.fillText(`day high ${sg(c.hiU)}u · low ${sg(c.loU)}u${kd ? ' · 5-minute candles' : ' · 15-minute closes'}`, L + w, T - 14);
+    if (!S.visible || S.scene !== 'chart') return;
+    const cv = $('hl-cv'), r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const dpr = Math.min(2.5, win.devicePixelRatio || 1), W = Math.round(r.width * dpr), Hh = Math.round(r.height * dpr); if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const c = chartData(S.focus), t = now();
+    if (!c) { g.clearRect(0, 0, r.width, r.height); g.fillStyle = tc('tx3'); g.font = '13px sans-serif'; g.textAlign = 'center'; g.fillText('Loading the chart…', r.width / 2, r.height / 2); return; }
+    const seen = [], lv = D.levelsFor(S.focus, S.scan, S.oi).filter(l => { const dup = seen.some(p => Math.abs(p - l.price) < 0.015 * (S.scan?.markets?.[S.focus]?.adr ?? 0)); if (!dup) seen.push(l.price); return !dup; }).slice(0, 7);
+    drawChart(g, r.width, r.height, c, lv, { tc, time: H.londonTime, mark: S.current?.kind !== 'segment' ? S.current?.at : null, ease: 1 - (1 - Math.min(1, (t - S.cutAt) / REVEAL_MS)) ** 3, phase: (t % 1800) / 1800 });
   }
-  function loop() {   // the picture only animates while it is on air and on screen
-    S.raf = 0; if (!S.on || !S.visible) return;
-    paint(); S.raf = win.requestAnimationFrame(loop);
+  function chartHead() {
+    const m = S.snap?.markets?.[S.focus], q = S.scan?.markets?.[S.focus], last = m?.last ?? q?.last;
+    $('hl-mn').textContent = S.focus ? marketName(S.focus) : ''; $('hl-mp').textContent = fin(last) ? H.fmtPx(last) : '';
+    const v = $('hl-mv'); v.textContent = [fin(m?.chgPct) && `${sg(m.chgPct)}% since midnight`, fin(q?.z) && `${sg(q.z, 1)}σ from VWAP`, fin(q?.used) && `${Math.round(q.used * 100)}% of a usual day used`].filter(Boolean).join(' · '); v.className = `v ${fin(m?.chgPct) ? (m.chgPct >= 0 ? 'up' : 'dn') : ''}`;
   }
-  const startLoop = () => { if (!S.raf && S.on && S.visible) S.raf = win.requestAnimationFrame(loop); };
-  async function fetchBars(inst) {
-    if (!inst) return; const hit = S.bars[inst]; if (hit && now() - hit.at < BARS_MS) return;
-    S.bars[inst] = { at: now(), bars: hit?.bars ?? null };
-    const j = await getJson(`/api/desk-bars?inst=${encodeURIComponent(inst)}&tf=5m&days=1`);
-    if (j?.ok && Array.isArray(j.bars)) { S.bars[inst] = { at: now(), bars: j.bars }; if (inst === S.focus) paint(); }
+  function loop() { S.raf = 0; if (!S.on || !S.visible || S.scene !== 'chart') return; paint(); S.raf = win.requestAnimationFrame(loop); }
+  const startLoop = () => { if (!S.raf && S.on && S.visible && S.scene === 'chart') S.raf = win.requestAnimationFrame(loop); };
+  async function fetchChart(inst) {
+    if (!inst) return; const hit = S.charts[inst]; if (hit && now() - hit.at < MIN) return; S.charts[inst] = { at: now(), c: hit?.c ?? null };
+    let c = null; if (S.scan?.markets?.[inst]) { const j = await getJson(`/api/core/live-scan/chart?inst=${encodeURIComponent(inst)}`); if (j?.ok) c = j; }
+    if (!c) { const j = await getJson(`/api/desk-bars?inst=${encodeURIComponent(inst)}&tf=5m&days=1`); if (j?.ok) c = barsToChart(j.bars, S.snap?.markets?.[inst]); }
+    if (c) { S.charts[inst] = { at: now(), c }; if (inst === S.focus) paint(); }
   }
-  function side() {
-    const el = $('hl-side'), rows = H.ticker(S.snap).filter(x => fin(x.u)).sort((a, b) => Math.abs(b.u) - Math.abs(a.u)).slice(0, 6), cc = (S.snap?.ccy ?? []).filter(x => fin(+x?.score));
-    if (!rows.length) { el.innerHTML = ''; return; }
-    const mx = Math.max(1, ...rows.map(x => Math.abs(x.u))), cm = Math.max(0.3, ...cc.map(x => Math.abs(+x.score)));
-    el.innerHTML = `<div class="hl-pan"><h4>FURTHEST FROM THE OPEN</h4>${rows.map(x => `<div class="row${x.key === S.focus ? ' on' : ''}"><span class="n">${esc(x.label)}</span><span class="bar"><i class="${x.u >= 0 ? 'up' : 'dn'}" style="width:${Math.round(Math.abs(x.u) / mx * 100)}%"></i></span><span class="v ${x.u >= 0 ? 'up' : 'dn'}">${sg(x.u)}u</span></div>`).join('')}</div>
-${cc.length >= 4 ? `<div class="hl-pan"><h4>CURRENCY STRENGTH TODAY</h4>${cc.map(x => `<div class="row"><span class="n">${esc(x.ccy)}</span><span class="bar mid"><i class="${+x.score >= 0 ? 'up' : 'dn'}" style="width:${Math.round(Math.abs(+x.score) / cm * 50)}%;${+x.score >= 0 ? 'left:50%' : 'right:50%'}"></i></span><span class="v ${+x.score >= 0 ? 'up' : 'dn'}">${sg(+x.score)}</span></div>`).join('')}</div>` : ''}`;
-  }
-  function nextUp() {
-    const up = H.comingUp(S.events, now(), 1)[0];
-    $('hl-next').innerHTML = up ? `<b>NEXT</b> ${esc(up.at)} ${esc(up.who)} ${esc(up.name)} <span>${esc(H.inWords(up.inMin))}</span>` : '';
-  }
-  function sting(text) { const el = $('hl-sting'); $('hl-sting-t').textContent = text; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
-  function cut(inst, { force = false } = {}) {
-    if (!inst || !S.snap?.markets?.[inst]) return;
-    if (S.hold && !force) return;
-    if (S.focus !== inst) { S.focus = inst; S.cutAt = now(); const sc = $('hl-screen'); sc.classList.remove('cut'); void sc.offsetWidth; sc.classList.add('cut'); }
-    fetchBars(inst); paint(); board(); side();
+  function showScene(it) {
+    const sc = it.scene === 'chart' || !sceneHtml(it) ? 'chart' : it.scene, el = $('hl-scene'), ch = $('hl-chart');
+    if (it.focus) { if (S.focus !== it.focus) S.cutAt = now(); S.focus = it.focus; }
+    S.scene = sc; ch.hidden = sc !== 'chart'; el.hidden = sc === 'chart';
+    if (sc === 'chart') { S.cutAt = now(); fetchChart(S.focus); chartHead(); paint(); startLoop(); } else el.innerHTML = sceneHtml(it);
+    const st = $('hl-stage'); st.dataset.tone = it.seg ?? famOf(it); st.classList.remove('in'); void st.offsetWidth; st.classList.add('in'); side(); board();
   }
   function lowerThird(it) {
-    const el = $('hl-l3'), brk = (it?.pri ?? 0) >= H.PRI.tape;
-    $('hl-k').textContent = it?.kicker ?? ''; const href = safeHref(it?.link);
-    const hEl = $('hl-h'); hEl.textContent = '';
-    if (href) { const a = doc.createElement('a'); a.href = safeHref(it.link); a.target = '_blank'; a.rel = 'noopener'; a.textContent = it?.headline ?? ''; hEl.appendChild(a); }   // an http(s) news source only (safeHref), built as a node
-    else hEl.textContent = it?.headline ?? '';
-    $('hl-s').textContent = it?.sub ?? ''; $('hl-cap').textContent = it?.say ?? '';
+    const el = $('hl-l3'), brk = it.kind !== 'segment' && (it.pri ?? 0) >= H.PRI.tape, [a, b] = D.showName(now()); $('hl-sh1').textContent = a; $('hl-sh2').textContent = b;
+    $('hl-k').textContent = it.kicker ?? ''; const hEl = $('hl-h'); hEl.textContent = '';
+    if (safeHref(it.link)) { const n = doc.createElement('a'); n.href = safeHref(it.link); n.target = '_blank'; n.rel = 'noopener'; n.textContent = it.headline ?? ''; hEl.appendChild(n); }   // an http(s) news source only, built as a node
+    else hEl.textContent = it.headline ?? '';
+    $('hl-s').textContent = [it.also?.length && `also ${it.also.join(', ')}`, it.sub].filter(Boolean).join(' · '); $('hl-un').textContent = it.unusual ?? ''; $('hl-rec').textContent = [it.record, P.recordLine(S.score, it.kind)].filter(Boolean).join(' '); $('hl-cap').textContent = voiceFor(it) === 'off' ? '' : it.say ?? '';
     el.classList.toggle('brk', brk); el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
   }
-  function crawl() {
-    const t = H.ticker(S.snap); if (!t.length) return;
-    const html = t.map(x => `<span>${esc(x.label)} <b class="${fin(x.u) ? (x.u > 0.05 ? 'up' : x.u < -0.05 ? 'dn' : '') : ''}">${fin(x.u) ? `${sg(x.u)}u` : ''}</b> ${fin(x.pct) ? `${sg(x.pct)}%` : ''}</span>`).join('');
-    const el = $('hl-crawl'); if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html + html; el.style.animationDuration = `${Math.max(40, t.length * 5)}s`; }
+  /** A crawl whose text changes in place each minute, so it does not jump back to the start. */
+  function runLine(el, parts, secs) {
+    const key = parts.map(p => p.k).join('|');
+    if (el.dataset.k !== key) { el.dataset.k = key; const h = parts.map((p, i) => `<span data-i="${i}">${p.h}</span>`).join(''); el.innerHTML = h + h; el.style.animationDuration = `${secs}s`; return; }
+    for (const s of el.querySelectorAll('[data-i]')) { const h = parts[+s.dataset.i].h; if (s.dataset.h !== h) { s.dataset.h = h; s.innerHTML = h; } }
   }
+  function crawl() { const t = H.ticker(S.snap); if (t.length) runLine($('hl-crawl'), t.map(x => ({ k: x.key, h: `${esc(x.label)} <b class="${cls(x.u ?? x.pct)}">${fin(x.pct) ? `${x.pct > 0 ? '▲' : x.pct < 0 ? '▼' : ''} ${Math.abs(x.pct).toFixed(2)}%` : ''}</b>` })), Math.max(60, t.length * 5)); }
+  function newsLine() {   // tier 1 and 2 for twelve hours, then the rest of the wire (tier 3: company and general stories) for four, marked OTHER; tier 3 never breaks in
+    const t = now(), by = [...S.news].filter(h => h?.title).sort((a, b) => b.ms - a.ms), top = by.filter(h => H.newsTier(h) <= 2 && t - h.ms < 12 * 60 * MIN).slice(0, 14), rest = by.filter(h => H.newsTier(h) === 3 && t - h.ms < 4 * 60 * MIN).slice(0, 8);
+    const n = [...top, ...rest].map(h => { const q = H.newsTier(h); return { k: H.newsId(h), h: `${q === 1 ? '<i class="t1">TOP</i>' : q === 3 ? '<i class="t3">OTHER</i>' : ''}<em>${esc(H.londonTime(h.ms))}</em>${esc(h.title)}` }; });
+    for (const s of (S.stocks?.stocks ?? []).filter(q => q.news?.length).slice(0, 4)) n.push({ k: `s${s.sym}${s.news[0].ms}`, h: `<i class="t3">${esc(s.sym)} ${sg(s.pct, 1)}%</i>${esc(s.news[0].title)}` });
+    if (n.length) runLine($('hl-news'), n, Math.max(50, n.reduce((a, x) => a + x.h.length, 0) / 11)); else $('hl-news').innerHTML = '<span>The wire has nothing for the last few hours, or did not answer.</span>';
+  }
+  function side() {
+    const el = $('hl-side'), rows = H.ticker(S.snap).filter(x => fin(x.u)).sort((a, b) => Math.abs(b.u) - Math.abs(a.u)).slice(0, 5), mx = Math.max(1, ...rows.map(x => Math.abs(x.u))), near = D.watchList(S.scan, S.oi, 4);
+    el.innerHTML = `<div class="hl-pan al"><h4>LIVE ALERTS</h4>${shown().filter(a => !a.inStory).sort((a, b) => b.at - a.at).slice(0, 4).map(a => `<p class="${a.fam ?? famOf(a)}"><em>${esc(H.londonTime(a.at))}</em>${esc(a.headline)}</p>`).join('') || '<p class="no">Watching. Nothing yet today.</p>'}</div>
+${rows.length ? `<div class="hl-pan"><h4>FURTHEST FROM THE OPEN</h4>${rows.map(x => `<div class="row${x.key === S.focus && S.scene === 'chart' ? ' on' : ''}"><span class="n">${esc(x.label)}</span><span class="bar"><i class="${x.u >= 0 ? 'up' : 'dn'}" style="width:${Math.round(Math.abs(x.u) / mx * 100)}%"></i></span><span class="v ${x.u >= 0 ? 'up' : 'dn'}">${sg(x.u, 1)}u</span></div>`).join('')}</div>` : ''}
+${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r => `<div class="row"><span class="n">${esc(marketName(r.inst, { short: true }))}</span><span class="l">${esc(r.label)}</span><span class="v">${Math.abs(r.dist * 100).toFixed(0)}%</span></div>`).join('')}</div>` : ''}`;
+  }
+  function nextUp() { const up = H.comingUp(S.events, now(), 1)[0]; $('hl-next').innerHTML = up ? `<b>NEXT</b>${esc(up.at)} ${esc(up.who)} ${esc(up.name)} <span>${esc(H.inWords(up.inMin))}</span>` : ''; }
+  function sting(text) { const el = $('hl-sting'); $('hl-sting-t').textContent = text; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
   function board() {
-    const t = H.ticker(S.snap).sort((a, b) => Math.abs(b.u ?? 0) - Math.abs(a.u ?? 0));
-    $('hl-board').innerHTML = t.map(x => `<button type="button" class="hl-chip" data-inst="${esc(x.key)}" aria-pressed="${S.hold === x.key}" title="Hold the screen on ${esc(marketName(x.key))}"><b>${esc(x.label)}</b> <span class="${fin(x.u) ? (x.u > 0.05 ? 'up' : x.u < -0.05 ? 'dn' : '') : ''}">${fin(x.u) ? `${sg(x.u)}u` : sg(x.pct) + '%'}</span></button>`).join('');
-    $('hl-screen').classList.toggle('held', !!S.hold);
+    const t = H.ticker(S.snap).sort((a, b) => Math.abs(b.u ?? 0) - Math.abs(a.u ?? 0)), show = S.allChips ? t : t.slice(0, CHIPS);
+    $('hl-board').innerHTML = show.map(x => `<button type="button" class="hl-chip" data-inst="${esc(x.key)}" aria-pressed="${S.pin === x.key}" title="Hold the chart on ${esc(marketName(x.key))}"><b>${esc(x.label)}</b> <span class="${cls(x.u ?? x.pct)}">${fin(x.u) ? `${sg(x.u)}u` : `${sg(x.pct)}%`}</span></button>`).join('') + (t.length > CHIPS ? `<button type="button" class="hl-chip" data-more="1">${S.allChips ? 'fewer' : `all ${t.length}`}</button>` : '');
+    for (const b of sec.querySelectorAll('[data-seg]')) { b.setAttribute('aria-pressed', String(S.pinSeg === b.dataset.seg)); b.classList.toggle('now', S.current?.seg === b.dataset.seg); }
   }
-  function rundown() {
-    const el = $('hl-log'); if (!S.log.length) return;
-    el.innerHTML = S.log.map((it, i) => `<li data-i="${i}" class="${it === S.current ? 'now ' : ''}${(it.pri ?? 0) >= H.PRI.tape ? 'brk ' : ''}${it.earlier ? 'old' : ''}"><span class="t">${it.timed === false ? '' : esc(H.londonTime(it.at))}</span><span><div class="k">${esc(it.kicker)}</div><div class="h">${esc(it.headline)}</div></span></li>`).join('');
+  // ── the timeline: the day on one bar, like a video's. Dots are events (close ones share a dot), the hump line is how busy it was, hollow marks are releases still to come ──
+  const after = o => (o ? `In the hour after: a ${o.sz >= 1.5 ? 'much bigger' : o.sz > 1 ? 'bigger' : 'smaller'} move than usual (${o.sz.toFixed(1)}×)${o.cont == null ? '' : o.cont > 0 ? ', and it carried on' : o.cont < 0 ? ', and it turned back' : ''}.` : '');
+  const tl = { dots: [], ahead: [], open: null };
+  function timeline() {
+    const el = $('hl-tl'), w = el.clientWidth; if (!S.from || !w) return; const from = S.from + P.DAY_START_H * 3600e3, to = S.from + P.DAY_END_H * 3600e3, t = now(), X = ms => ((ms - from) / (to - from)) * 100, its = shown();
+    $('hl-ses').innerHTML = [[0, 6, 'Asia'], [7, 12, 'London'], [12, 21, 'New York']].map(([a, b, n]) => `<span style="left:${X(from + a * 3600e3)}%;width:${((b - a) / 22) * 100}%">${n}</span>`).join('');
+    $('hl-hrs').innerHTML = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22].map(h => `<span style="left:${X(from + h * 3600e3)}%">${String(h).padStart(2, '0')}:00</span>`).join('');
+    const a = P.activity(its.filter(i => i.at <= t), { from, to }); $('hl-act').setAttribute('viewBox', `0 0 ${a.length - 1} 1`); $('hl-act').innerHTML = `<path d="M0,1 ${a.map((v, i) => `L${i},${(1 - v * 0.95).toFixed(3)}`).join(' ')} L${a.length - 1},1Z"/>`;
+    $('hl-done').style.width = `${Math.max(0, Math.min(100, X(t)))}%`;
+    tl.dots = P.clusters(its, { from, to, width: w }); tl.ahead = (Array.isArray(S.events) ? S.events : []).filter(e => +e?.ms > t && +e.ms <= to && /high|medium/i.test(e.impact ?? '')).map(e => ({ ms: +e.ms, who: e.country ?? '', name: e.event, high: /high/i.test(e.impact) })); const byMs = new Map(); for (const e of tl.ahead) byMs.set(e.ms, [...(byMs.get(e.ms) ?? []), e]); tl.ahead = [...byMs.values()];
+    $('hl-trk').innerHTML = tl.dots.map((c, i) => `<button type="button" data-d="${i}" class="f-${c.fam}${c.pri >= 80 ? ' big' : c.pri >= 56 ? ' mid' : ''}${c.items.some(q => q.rare) ? ' rare' : ''}${c.items.includes(S.current) ? ' now' : ''}" style="left:${(c.x / w * 100).toFixed(2)}%" aria-label="${esc(`${H.londonTime(c.top.at)} ${c.top.headline}`)}">${c.items.length > 1 ? c.items.length : ''}</button>`).join('') + tl.ahead.map((g, i) => `<button type="button" data-a="${i}" class="ah${g.some(e => e.high) ? ' hi' : ''}" style="left:${X(g[0].ms).toFixed(2)}%" aria-label="${esc(`Due ${H.londonTime(g[0].ms)} ${g[0].who} ${g[0].name}`)}"></button>`).join('');
+    $('hl-cnt').textContent = `Everything today (${its.length})`;
+    $('hl-log').innerHTML = [...its].sort((p, q) => q.at - p.at).map(it => `<li data-id="${esc(it.id)}" class="f-${famOf(it)}"><span class="t">${esc(H.londonTime(it.at))}</span><span><b>${esc(it.headline)}</b>${it.unusual ? ` <em>${esc(it.unusual)}</em>` : ''}${it.o ? ` <small>${esc(after(it.o))}</small>` : ''}</span></li>`).join('');
   }
-  const logItem = it => { S.log.unshift(it); if (S.log.length > MAX_LOG) S.log.length = MAX_LOG; };
+  function tip(btn) {
+    const el = $('hl-tip'); if (!btn) { el.hidden = true; return; }
+    const c = tl.dots[btn.dataset.d], g = tl.ahead[btn.dataset.a], line = q => `<div class="i f-${famOf(q)}"><em>${esc(H.londonTime(q.at))} · ${esc(q.kicker)}</em><b>${esc(q.headline)}</b>${q.sub ? `<span>${esc(q.sub)}</span>` : ''}${q.unusual ? `<span class="un">${esc(q.unusual)}</span>` : ''}${q.o ? `<span>${esc(after(q.o))}</span>` : ''}</div>`;
+    el.innerHTML = c ? [...c.items].sort((a, b) => b.pri - a.pri).slice(0, 4).map(line).join('') + (c.items.length > 4 ? `<p>and ${c.items.length - 4} more, in the list below</p>` : '') + '<p>Click to put it back on screen</p>' : g ? g.slice(0, 5).map(e => `<div class="i"><em>DUE ${esc(H.londonTime(e.ms))}</em><b>${esc(e.who)} ${esc(e.name)}</b></div>`).join('') : '';
+    el.hidden = false; const w = $('hl-tl').clientWidth, x = btn.offsetLeft, tw = el.offsetWidth; el.style.left = `${Math.max(4, Math.min(w - tw - 4, x - tw / 2))}px`;
+  }
+  /** Put a past item back on the screen, for one reading. */
+  function replay(it) { if (!it) return; if (!S.on) goOn(); stopVoice(); $('hl-tip').hidden = true; present(it); }
 
   // ── the sound ──
   function actx() { try { S.actx ??= new (win.AudioContext || win.webkitAudioContext)(); if (S.actx.state === 'suspended') S.actx.resume(); } catch { S.actx = null; } return S.actx; }
@@ -168,94 +166,109 @@ ${cc.length >= 4 ? `<div class="hl-pan"><h4>CURRENCY STRENGTH TODAY</h4>${cc.map
     if (!prefs.chime) return; const a = actx(); if (!a) return;
     [[880, 0], [1174.7, 0.16]].forEach(([f, t]) => { const o = a.createOscillator(), gn = a.createGain(); o.type = 'sine'; o.frequency.value = f; gn.gain.setValueAtTime(0, a.currentTime + t); gn.gain.linearRampToValueAtTime(0.07, a.currentTime + t + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t + 0.5); o.connect(gn).connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.55); });
   }
-  const dwell = text => Math.max(6000, Math.min(20_000, String(text ?? '').split(/\s+/).length * 380));
+  const dwell = text => Math.max(9000, Math.min(16_000, String(text ?? '').split(/\s+/).length * 330));
   function stopVoice() { try { S.ctl?.stop?.(); } catch { /* idle */ } S.ctl = null; try { win.speechSynthesis?.cancel(); } catch { /* none */ } }
   function browserSay(text, done) {
     const ss = win.speechSynthesis; if (!ss || !win.SpeechSynthesisUtterance) return false;
     const u = new win.SpeechSynthesisUtterance(text), v = ss.getVoices().find(x => /en-GB/i.test(x.lang)) ?? ss.getVoices().find(x => /^en/i.test(x.lang));
     if (v) u.voice = v; u.rate = 1.03; u.onend = done; u.onerror = done; ss.speak(u); return true;
   }
-  async function say(text, done) {
+  /** Who reads a line: a programme screen is read by the free browser voice; the Helix voice reads breaking items only unless told to read everything (the server voice has a daily budget). */
+  const voiceFor = it => (prefs.voice === 'off' || (it?.kind === 'segment' && !prefs.readAll) ? 'off' : prefs.voice);
+  async function say(text, done, voice = prefs.voice) {
     let ended = false; const end = () => { if (ended) return; ended = true; win.clearTimeout(guard); done(); };
     const guard = win.setTimeout(end, dwell(text) + 25_000);   // a voice that never reports its end must not stop the channel
-    if (prefs.voice === 'helix') {
+    if (voice === 'helix') {
       try {
         S.voice ??= (await import('./jarvisVoiceClient.js')).makeNeuralVoice(win);
         const ctl = await S.voice.play(text, 1, end);
         if (ctl) { S.ctl = ctl; return; }
       } catch (e) { S.err = `Helix voice: ${e?.message ?? e}`; }
       if (browserSay(text, end)) return;
-    } else if (prefs.voice === 'browser' && browserSay(text, end)) return;
+    } else if (voice === 'browser' && browserSay(text, end)) return;
     win.clearTimeout(guard); win.setTimeout(end, dwell(text));   // captions only: hold the item for as long as it takes to read
   }
 
   // ── the director ──
   function present(it) {
-    S.current = it; S.speaking = true; S.spoken += 1;
-    if (!S.log.includes(it)) logItem(it);
-    lowerThird(it); if (prefs.auto && it.focus) cut(it.focus); rundown();
-    if ((it.pri ?? 0) >= H.PRI.tape) { chime(); sting(it.kind === 'news' ? 'HEADLINE' : it.kind === 'release' ? 'DATA' : it.kicker); }
-    say(it.say, () => { S.speaking = false; S.lastEndAt = now(); S.ctl = null; });
+    const seg = it.kind === 'segment', tok = ++S.token; S.current = it; S.busy = true; S.startedAt = now(); S.spoken += 1;
+    if (seg) { S.seg = it.seg; S.turns[it.seg] = (S.turns[it.seg] ?? 0) + 1; } lowerThird(it); showScene(it); timeline();
+    if (!seg && (it.pri ?? 0) >= H.PRI.tape) { chime(); sting(it.kind === 'news' ? 'HEADLINE' : it.kind === 'release' ? 'DATA' : it.kicker); }
+    say(it.say, () => { if (tok !== S.token) return; S.busy = false; S.lastEndAt = now(); S.ctl = null; }, voiceFor(it));
+  }
+  function programme() {
+    if (S.pin) return { ...(D.segment('chart', { ...ctx(), scan: S.scan?.markets?.[S.pin] ? { ...S.scan, markets: { [S.pin]: S.scan.markets[S.pin] } } : null }) ?? { kind: 'segment', seg: 'chart', scene: 'chart', pri: 0, at: now(), kicker: 'ON THE CHART', headline: marketName(S.pin), sub: '', say: marketName(S.pin) }), focus: S.pin };
+    if (S.pinSeg) { const p = D.segment(S.pinSeg, { ...ctx(), turn: S.turns[S.pinSeg] ?? 0 }); if (p) return p; }
+    return D.nextSegment(S.seg, ctx(), S.turns);
   }
   function tick() {
-    const t = now();
-    $('hl-clock').textContent = new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Europe/London' }); $('hl-sess').textContent = H.sessionLabel(t);
-    if (!S.on || S.speaking) return;
+    const t = now(), hm = z => new Date(t).toLocaleTimeString('en-GB', { timeZone: z, hour: '2-digit', minute: '2-digit' });
+    $('hl-ck').innerHTML = `<b>LON</b>${hm('Europe/London')} <b>NY</b>${hm('America/New_York')} <b>TYO</b>${hm('Asia/Tokyo')}`;
+    if (!S.on) return;
     const { item, rest } = H.nextUp(S.queue, t); S.queue = rest;
-    if (item) { if (t - S.lastEndAt >= 1200) present(item); else S.queue.unshift(item); return; }
-    if (t - S.lastEndAt < IDLE_GAP_MS || !S.snap) return;
-    const ahead = H.aheadSegment(S.events, t), seg = [...H.segments(S.snap, { news: S.news, now: t }), ...(ahead ? [ahead] : [])]; if (!seg.length) return;
-    present({ ...seg[S.idleIdx++ % seg.length], id: `idle|${t}` });
-  }
-  const status = () => { $('hl-st').textContent = S.err ? S.err : S.on ? `on air · live layer ${S.snap?.at ? H.londonTime(Date.parse(S.snap.at)) : '–'} · ${S.queue.length} waiting` : ''; };
-  async function pollMarkets() {
-    const j = await getJson('/api/market-live'), t = now();
-    if (!j?.ok || !j.markets) { S.err = j?.error ? `Live layer: ${j.error}` : 'The live layer did not answer.'; status(); return; }
-    S.err = null;
-    const r = H.detect(S.firstM ? null : S.snap, j, S.seenM, t); S.seenM = r.seen; const first = S.firstM; S.firstM = false; S.snap = j;
-    for (const e of H.rankEvents(r.events)) { const it = H.lineFor(e, j); if (it) { S.queue.push({ ...it, queuedAt: t }); warm(it.say); } }
-    if (first) {
-      for (const b of H.backlog(j, S.news, t).reverse()) logItem({ ...b, earlier: true, pri: 0 });
-      const open = H.segments(j, { news: S.news, now: t })[0]; if (open) S.queue.push({ ...open, id: `open|${t}`, kicker: 'ON AIR', queuedAt: t }); S.idleIdx = 1;
-      if (!S.focus) cut(open?.focus ?? Object.keys(j.markets)[0], { force: true });
-      rundown();
+    if (item) {
+      if (!S.busy) { present(item); return; }
+      if (S.current?.kind === 'segment' && t - S.startedAt > 4000) { stopVoice(); present(item); return; }   // breaking news cuts into a screen, never into another breaking item
+      S.queue.unshift(item);
     }
-    if (!S.focus || !j.markets[S.focus]) S.focus = Object.keys(j.markets)[0] ?? null;
-    fetchBars(S.focus); crawl(); board(); side(); nextUp(); paint(); status();
+    if (S.busy || !S.snap || t - S.lastEndAt < 600) return;
+    const p = programme(); if (p) present(p);
   }
-  async function pollEvents() { const j = await getJson('/api/events'); S.events = Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []; nextUp(); }
-  const warm = text => { if (prefs.voice === 'helix') try { S.voice?.prefetch?.(text); } catch { /* the line is fetched when it is read */ } };   // the next line is rendered while this one plays, so there is no gap
+  const status = () => { $('hl-st').textContent = S.err ? S.err : S.on ? `on air · prices ${S.snap?.at ? H.londonTime(Date.parse(S.snap.at)) : '–'} · scan ${S.scan?.at ? H.londonTime(Date.parse(S.scan.at)) : '–'} · ${S.queue.length} waiting` : ''; };
+  const push = items => { for (const it of items) if (it && !prefs.mute.includes(famOf(it))) { S.queue.push({ ...it, queuedAt: now() }); if (voiceFor(it) === 'helix') try { S.voice?.prefetch?.(it.say); } catch { /* fetched when it is read */ } } status(); };
+  async function pollMarkets() {
+    const j = await getJson('/api/market-live');
+    if (!j?.ok || !j.markets) { S.err = j?.error ? `Live layer: ${j.error}` : 'The live layer did not answer.'; status(); return; }
+    S.err = null; S.snap = j; if (!S.focus) S.focus = Object.keys(j.markets)[0] ?? null;
+    crawl(); board(); side(); nextUp(); if (S.scene === 'chart') { chartHead(); fetchChart(S.focus); }
+  }
+  async function pollScan() {
+    const j = await getJson('/api/core/live-scan'); if (!j?.ok) return;
+    S.scan = j; side();
+  }
+  /** The day log. The first answer fills the timeline and breaks nothing in; after that, what is new goes on air (at most four a minute, the strongest; an item inside a story is left to the story). */
+  async function pollDay() {
+    const j = await getJson(`/api/core/live-desk?rev=${S.rev}&date=${S.date ?? ''}`); if (!j?.ok) return;
+    const first = !S.loaded || j.date !== S.date; if (j.all) { S.day = []; } const at = new Map(S.day.map((x, i) => [x.id, i])), fresh = [];
+    for (const it of j.items) { if (at.has(it.id)) S.day[at.get(it.id)] = it; else S.day.push(it); if (!S.seen.has(it.id)) { S.seen.add(it.id); if (!first && !it.earlier && !it.inStory && now() - it.at < 8 * MIN) fresh.push(it); } }
+    Object.assign(S, { rev: j.rev, date: j.date, from: j.from, score: j.score ?? [], loaded: true }); if (fresh.length) push(fresh.sort((a, b) => b.pri - a.pri).slice(0, 4)); if (j.items.length || first) { timeline(); side(); }
+  }
+  async function pollOi() { const j = await getJson('/api/oi-today?reach=0'); if (j?.ok) S.oi = j; }
+  async function pollStocks() { const j = await getJson('/api/core/stock-tape'); if (!j?.ok) return; S.stocks = j; newsLine(); }
+  async function pollEvents() { const j = await getJson('/api/events'); S.events = Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []; nextUp(); timeline(); }
+  async function pollEarn() { const j = await getJson('/api/earnings-ahead'); if (j?.ok) S.earn = j; }
   async function pollNews() {
-    const j = await getJson('/api/desk-news?hours=12&tier=2'), t = now();
-    if (!j?.ok || !Array.isArray(j.items)) return;
-    const r = H.detectNews(j.items, S.seenN, t, { first: S.firstN }); S.seenN = r.seen; S.firstN = false; S.news = j.items;
-    for (const e of r.events) { const it = H.lineFor(e, S.snap); if (it) { S.queue.push({ ...it, queuedAt: t }); warm(it.say); } }
-    status();
+    const j = await getJson('/api/desk-news?hours=12&tier=3'); if (!j?.ok || !Array.isArray(j.items)) return;
+    S.news = j.items; newsLine();
   }
   function goOn() {
-    if (S.on) return; S.on = true; actx();
-    $('hl-air').setAttribute('aria-pressed', 'true'); $('hl-air-t').textContent = 'ON AIR'; $('hl-off').style.display = 'none';
-    S.firstM = true; S.firstN = true; S.queue = []; S.lastEndAt = 0;
-    pollNews().then(pollMarkets).then(startLoop); pollEvents();
-    S.timers = [win.setInterval(pollMarkets, POLL_MS), win.setInterval(pollNews, NEWS_MS), win.setInterval(pollEvents, EVENTS_MS), win.setInterval(nextUp, 30_000)];
-    status();
+    if (S.on) return; S.on = true; actx(); $('hl-air').setAttribute('aria-pressed', 'true'); $('hl-air-t').textContent = 'ON AIR'; $('hl-off').style.display = 'none';
+    Object.assign(S, { loaded: false, rev: 0, queue: [], busy: false, lastEndAt: 0, seg: null });
+    pollNews().then(pollMarkets); pollOi().then(pollScan).then(pollDay); pollStocks(); pollEvents(); pollEarn();
+    const every = (f, m) => win.setInterval(f, m * MIN); S.timers = [every(pollMarkets, 1), every(pollScan, 1), every(pollDay, 0.5), every(timeline, 1), every(pollNews, 1.5), every(pollStocks, 3), every(pollOi, 10), every(pollEvents, 10), every(pollEarn, 120), every(nextUp, 0.5)]; status();
   }
   function goOff() {
-    if (!S.on) return; S.on = false; S.timers.forEach(t => win.clearInterval(t)); S.timers = []; stopVoice(); S.speaking = false; S.queue = [];
+    if (!S.on) return; S.on = false; S.token++; S.timers.forEach(t => win.clearInterval(t)); S.timers = []; stopVoice(); S.busy = false; S.queue = [];
     $('hl-air').setAttribute('aria-pressed', 'false'); $('hl-air-t').textContent = 'GO ON AIR'; $('hl-off').style.display = ''; status();
   }
+  const cutTo = () => { if (!S.on || !S.snap) { board(); return; } stopVoice(); const p = programme(); if (p) present(p); };
 
-  $('hl-air').addEventListener('click', () => (S.on ? goOff() : goOn()));
+  $('hl-air').addEventListener('click', () => (S.on ? goOff() : goOn())); $('hl-air2').addEventListener('click', goOn);
   $('hl-voice').addEventListener('change', e => { prefs.voice = e.target.value; save(); stopVoice(); if (prefs.voice === 'browser') try { win.speechSynthesis?.getVoices(); } catch { /* none */ } });
+  $('hl-readall').addEventListener('change', e => { prefs.readAll = e.target.checked; save(); });
   $('hl-chime').addEventListener('change', e => { prefs.chime = e.target.checked; save(); });
-  $('hl-auto').addEventListener('change', e => { prefs.auto = e.target.checked; save(); });
-  $('hl-board').addEventListener('click', e => { const b = e.target.closest('[data-inst]'); if (!b) return; const k = b.dataset.inst; S.hold = S.hold === k ? null : k; if (S.hold) cut(k, { force: true }); else board(); });
-  $('hl-log').addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (!li) return; const it = S.log[+li.dataset.i]; if (!it) return; lowerThird(it); if (it.focus) cut(it.focus, { force: true }); });
-  for (const b of doc.querySelectorAll('#tabs [data-t]')) b.addEventListener('click', e => { S.visible = (e.currentTarget ?? e.target).dataset.t === 'live'; if (S.visible) win.setTimeout(() => { paint(); rundown(); startLoop(); }, 0); });
-  win.addEventListener('resize', () => paint());
+  for (const c of sec.querySelectorAll('[data-fam]')) c.addEventListener('change', () => { prefs.mute = FAMS.map(f => f[0]).filter(f => !sec.querySelector(`[data-fam="${f}"]`).checked); save(); timeline(); side(); });
+  $('hl-jump').addEventListener('click', e => { const k = e.target.closest('[data-seg]')?.dataset.seg; if (!k) return; S.pin = null; S.pinSeg = S.pinSeg === k ? null : k; cutTo(); });
+  $('hl-board').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.more) { S.allChips = !S.allChips; board(); return; } S.pinSeg = null; S.pin = S.pin === b.dataset.inst ? null : b.dataset.inst; cutTo(); });
+  $('hl-log').addEventListener('click', e => { const id = e.target.closest('li[data-id]')?.dataset.id; if (id) replay(S.day.find(i => i.id === id)); });
+  for (const k of ['mouseover', 'focusin']) $('hl-trk').addEventListener(k, e => tip(e.target.closest('button')));
+  $('hl-tl').addEventListener('mouseleave', () => tip(null)); $('hl-trk').addEventListener('focusout', () => tip(null));
+  $('hl-trk').addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.d) replay(tl.dots[b.dataset.d]?.top); else tip(b); });
+  for (const b of doc.querySelectorAll('#tabs [data-t]')) b.addEventListener('click', e => { S.visible = (e.currentTarget ?? e.target).dataset.t === 'live'; if (S.visible) win.setTimeout(() => { paint(); timeline(); startLoop(); if (!S.on && !S.loaded) { pollDay(); pollEvents(); } }, 0); });
+  win.addEventListener('resize', () => { paint(); timeline(); }); if (S.visible) { pollDay(); pollEvents(); }
   $('hl-fs').addEventListener('click', () => { const sc = $('hl-screen'); try { if (doc.fullscreenElement) doc.exitFullscreen(); else sc.requestFullscreen?.(); } catch { /* not allowed here */ } });
   doc.addEventListener('fullscreenchange', () => win.setTimeout(paint, 60));
   win.setInterval(tick, 1000); tick();
-  win.deskHelixLive = { on: goOn, off: goOff, state: () => ({ on: S.on, focus: S.focus, hold: S.hold, queued: S.queue.length, logged: S.log.length, spoken: S.spoken, speaking: S.speaking, current: S.current?.headline ?? null }) };
+  win.deskHelixLive = { on: goOn, off: goOff, show: k => { S.pinSeg = k; cutTo(); }, state: () => ({ on: S.on, seg: S.current?.seg ?? null, kind: S.current?.kind ?? null, scene: S.scene, focus: S.focus, pin: S.pin, pinSeg: S.pinSeg, queued: S.queue.length, logged: S.day.length, dots: tl.dots.length, spoken: S.spoken, current: S.current?.headline ?? null }) };
   return true;
 }
