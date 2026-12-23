@@ -48,12 +48,23 @@ nominal effective exchange rates. VIX from 1990, VIX3M from 2007, MOVE daily fro
 1980s (the long credit leg). G10 2y/10y curves: CA, AU, SE, NO, EA AAA, JP (MoF), UK (BoE fitted curve from 1979),
 CH (SNB spot 1988-2025-07, then interpolated), US (FRED). 2y yield shock and dollar inputs were already tested 2005-2015.
 
+### US rate futures from NinjaTrader (2026-12-23)
+
+`scripts/backtest_data/fetch_nt8_rate_strip.py` (needs NT8 open and the bridge) -> `data/rates_strip/<ROOT>/*_1m.parquet` and `data/rates_strip/daily.parquet` (one row per contract per UTC day: last 1-minute close before 21:00 UTC, implied_rate = 100 - price, day_volume).
+
+- NT8 serves each contract only for about its last 6-9 months, back to 2008. SOFR (SR3, SR1) resolves but returns no bars at all.
+- Eurodollar (GE): 58 quarterly contracts, 2008-10 to the Jun-2023 expiry. On a typical day the furthest contract with volume expires about 4 months ahead, so the 3-month rate it prices reaches about 7 months.
+- Fed funds (ZQ): 197 monthly contracts, 2008-09 to now. The furthest month with volume is about 5 months ahead. Nothing for 2011-05 to 2013-12 (the zero-rate years; GE covers them).
+- That makes a US path about 6 months ahead from 2009, not the 12 months the engine reads. Use it as a cross-check on the 2y stand-in, not as the input.
+- IBKR not pulled: it serves about 2 years of expired futures, and the store already holds SR3 from 2024-04 and ER3 from 2024-11. Non-US STIR history beyond that stays a paid gap.
+- A contract still trading is saved up to the pull date and then skipped on reruns: delete its file to extend it.
+
 ## Still missing (by input)
 
 | Input | Gap | Free fix | Paid fix |
 |---|---|---|---|
 | Risk state | uses the high-yield OAS 20-day change, which FRED holds only from 2023-10 | substitute Moody's Baa or HYG (2007) for the backtest; the live engine is not changed | ICE index history |
-| Priced 12-month path | market pricing stored only from our captures; non-US futures since 2026-11 | 2y yield as the stand-in (all held, NZ excepted) | futures settlement history (CME / ICE / Eurex data shops) |
+| Priced 12-month path | market pricing stored only from our captures; non-US futures since 2026-11. US partly filled 2026-12-23 from NT8 (below) | 2y yield as the stand-in (all held, NZ excepted) | futures settlement history (CME / ICE / Eurex data shops) |
 | Data surprises | needs the consensus each release was expected at, for years | none clean (calendar sites: terms of use) | economic calendar history (Bloomberg ECO or similar) |
 | Index dividends | OANDA pays/charges dividends separately on index CFDs | index dividend yields (monthly) as an estimate | dividend futures / vendor |
 | NZD 2-year | RBNZ blocks our pulls (owner: leave blank) | none | - |
