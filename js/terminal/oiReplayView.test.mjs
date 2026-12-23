@@ -31,6 +31,10 @@ ok(code.includes('K.visibleLine(l, cfg, hidden, Td)') && code.includes('K.touche
 ok(code.includes("if (!d.oi || !landed) continue;") && code.includes('T >= sel.act'), 'nothing of the book is drawn before the capture has landed');
 ok(code.includes('Hidden during a blind day') && code.includes("blind ? 'Blind day'") && code.includes('K.tickLabel(t, type, blind)'), 'a blind day shows no date: strip, panel, axis');
 ok(code.includes('{ hidden, T: clockT() }'), 'the day strip shows nothing of a day the clock has not finished');
+// strikes through the day (oiFlowView.js): follows the clock, names no trade, keeps a blind day blind
+const flow = read('js/terminal/oiFlowView.js');
+ok(code.includes('T: clockT(), replay: replay(), blind })') && flow.includes('F.indexAt(d.s, v.T)') && (code.match(/flow\?\.sync\(\)/g) || []).length >= 4, 'the strike captures are read up to the replay clock only');
+ok(flow.includes('This is not a signal') && flow.includes('does not say who started the trade') && flow.includes("Future${blind ? '' :"), 'the panel says what it cannot show, and hides the contract month on a blind day');
 // theme
 ok(!/#[0-9a-fA-F]{3,8}\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'the stylesheet uses theme tokens only');
 ok(code.includes("'themechange'") && !/var\(--\$\{/.test(code), 'canvas colours are read from the theme and repainted on a theme change');

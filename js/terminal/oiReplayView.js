@@ -12,6 +12,7 @@
 import * as K from './oiReplayCore.js';
 import { lwcOptions, TOKENS as LWC_TOKENS } from './kchartCore.js';
 import { attachOiPractice } from './oiPracticeView.js';
+import { attachOiFlow } from './oiFlowView.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -44,6 +45,7 @@ export function mountOiReplay({ doc = document, win = window, fetchJson = null, 
 <div class="or-main">
 <div class="or-wrap" id="or-wrap"><div class="or-chart" id="or-chart"></div><canvas class="or-ov" id="or-ov"></canvas><div class="or-chips" id="or-chips"></div><div class="or-tip" id="or-tip" hidden></div><div class="or-ctx" id="or-ctx" role="menu" hidden></div><div class="or-hint" id="or-hint">Loading the option book…</div></div>
 <div class="or-play" id="or-play" hidden></div>
+<section class="or-flow" id="or-flow" aria-label="Strikes through the day"></section>
 <div class="or-strip"><div class="or-striphead"><span class="or-k">Capture days</span><span class="muted" id="or-stripnote"></span><span class="or-legend"><i class="or-sw or-bg-up"></i>long gamma<i class="or-sw or-bg-flat"></i>neutral<i class="or-sw or-bg-dn"></i>short gamma<i class="or-sw or-bg-none"></i>not loaded</span></div><div class="or-days" id="or-days"></div></div>
 </div>
 <div class="or-right"><section class="or-prac" id="or-prac" aria-label="Practice ticket" hidden></section><aside class="or-side" id="or-side" aria-label="The selected day"></aside></div>
@@ -57,6 +59,7 @@ export function mountOiReplay({ doc = document, win = window, fetchJson = null, 
   let days = [], barTimes = [], rows = [], meta = null, selDate = null, ghost = null, regAgg = {};
   let mode = 'explore', clockI = 0, i0 = 0, i1 = 0, playing = false, speed = 5, timer = null, blind = false, sidePending = false;
   const hidden = new Set();
+  let flow = null;   // strikes through the day (oiFlowView.js, owner 2026-12-23): the 15-minute option captures, up to the clock
   let prac = null;   // the practice ticket (attached below, once the helpers it reads exist)
   const say = t => { statusEl.textContent = t || ''; };
   const selDay = () => days.find(d => d.date === selDate) ?? null;
@@ -206,7 +209,7 @@ ${chip('opt', 'hilo', cfg.hilo, 'day high / low')}${chip('opt', 'capLine', cfg.c
     const dte = cfg.dteMin != null || cfg.dteMax != null ? ` · expiries ${cfg.dteMin ?? 0} to ${cfg.dteMax ?? '∞'} days` : '';
     say(blind ? `${K.nameOf(meta.pair)} · blind day` : `${K.nameOf(meta.pair)}${meta.source === 'futures' ? ` (${meta.root} futures)` : ''} · ${days.length} days, ${days.filter(d => d.oi).length} with a book · ${shown} of ${all} lines shown · ${shown ? Math.round(touched / shown * 100) : 0}% of shown touched${dte}${miss ? ` · no capture: ${miss}` : ''}`);
   }
-  function paintAll() { paintBar(); paintChips(); paintPlay(); paintStrip(); paintSide(); prac?.paint(); status(); redraw(); }
+  function paintAll() { paintBar(); paintChips(); paintPlay(); paintStrip(); paintSide(); prac?.paint(); flow?.sync(); status(); redraw(); }
   function changed({ stats = true } = {}) { save(); if (stats) recompute(); paintLayers(); paintChips(); paintStrip(); paintSide(); status(); redraw(); }
 
   // ── selection, replay clock ──
@@ -216,7 +219,7 @@ ${chip('opt', 'hilo', cfg.hilo, 'day high / low')}${chip('opt', 'capLine', cfg.c
       load({ from: w.from, to: w.to, select: date }); return;
     }
     selDate = date;
-    if (replay()) enterReplay(); else { paintStrip(); paintSide(); redraw(); }
+    if (replay()) enterReplay(); else { paintStrip(); paintSide(); flow?.sync(); redraw(); }
   }
   function stop() { playing = false; if (timer) { win.clearInterval(timer); timer = null; } }
   function play() {
@@ -237,7 +240,7 @@ ${chip('opt', 'hilo', cfg.hilo, 'day high / low')}${chip('opt', 'capLine', cfg.c
     const sl = playEl.querySelector('#or-slider'); if (sl) sl.value = String(clockI);
     const ck = playEl.querySelector('#or-clock'); if (ck) ck.textContent = `${K.hhmm(barTimes[clockI])} London`;
     if (next > prev) prac?.clock(prev, next); else prac?.paint();   // each new candle is played into the practice account once, in order
-    if (!sidePending) { sidePending = true; win.requestAnimationFrame(() => { sidePending = false; paintSide(); }); }
+    if (!sidePending) { sidePending = true; win.requestAnimationFrame(() => { sidePending = false; paintSide(); flow?.sync(); }); }
     redraw();
   }
   function enterReplay({ startAt = null } = {}) {
@@ -562,6 +565,9 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
     view: () => ({ replay: replay(), blind, pair: meta?.pair ?? null, date: selDate, T: clockT(), i: clockI, i1,
       tradable: meta?.source === 'futures' && meta.inverted ? 'Practice trades need the Spot candles for this market.' : '' }) });
 
+  flow = attachOiFlow({ host: $('#or-flow'), win, store: ls, getJson,
+    view: () => ({ open, pair: meta?.pair ?? null, date: selDate, T: clockT(), replay: replay(), blind }) });
+
   // ── the page ──
   async function init() {
     try { list = await getJson('/api/oi-replay?list=1'); if (!list?.ok) list = null; } catch { list = null; }
@@ -577,7 +583,7 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
   let inited = false;
   function enter() {
     if (open) return; open = true;
-    if (!inited) { inited = true; init(); } else { sizeOverlay(); redraw(); }
+    if (!inited) { inited = true; init(); } else { sizeOverlay(); redraw(); flow?.sync(); }
     if (!raf) raf = win.requestAnimationFrame(loop);
   }
   function leave() { open = false; stop(); if (replay()) paintPlay(); if (raf) { win.cancelAnimationFrame?.(raf); raf = 0; } tipEl.hidden = true; }
@@ -589,7 +595,7 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
   win.deskOiReplay = { show: (pair, date) => { doc.querySelector('#tabs [data-t="oireplay"]')?.click(); if (pair && pair !== cfg.pair && inited) { cfg.pair = pair; save(); meta = null; const s = $('#or-pair'); if (s) s.value = pair; load({ select: date ?? null }); } else if (date && inited) select(date); return true; } };
   return {
     enter, leave, load, select, enterReplay, leaveReplay, blindDay, setClock,
-    destroy() { leave(); seq++; prac?.destroy(); prac = null; ro?.disconnect?.(); chart?.remove(); chart = series = null; for (const b of tabBtns) b.removeEventListener('click', onTab); win.removeEventListener?.('themechange', paintTheme); doc.removeEventListener?.('click', onDocClick); sec.removeEventListener('click', onClick); sec.removeEventListener('input', onInput); sec.removeEventListener('change', onChange); delete win.deskOiReplay; sec.innerHTML = ''; delete sec.dataset.mounted; },
+    destroy() { leave(); seq++; prac?.destroy(); prac = null; flow?.destroy(); flow = null; ro?.disconnect?.(); chart?.remove(); chart = series = null; for (const b of tabBtns) b.removeEventListener('click', onTab); win.removeEventListener?.('themechange', paintTheme); doc.removeEventListener?.('click', onDocClick); sec.removeEventListener('click', onClick); sec.removeEventListener('input', onInput); sec.removeEventListener('change', onChange); delete win.deskOiReplay; sec.innerHTML = ''; delete sec.dataset.mounted; },
     get chart() { return chart; }, get series() { return series; }, get practice() { return prac; },
     get state() { return { mode, blind, playing, selDate, clockI, i0, i1, days: days.length, loading, cfg }; },
   };

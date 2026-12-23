@@ -427,6 +427,7 @@ import { oiGexLadder as _oiGexLadder, computeExpiryLevels as _oiComputeExpiry, o
 import { buildTradesText as _oiTradesText } from './js/oiTradesExport.js';   // OI bot zones → TradingView block (pine/OI Bot Trades.pine)
 import { emptyBook as _oiShadowEmptyBook, syncPlan as _oiShadowSyncPlan, stepBar as _oiShadowStepBar, summarize as _oiShadowSummarize } from './js/oiShadowExec.js';   // CME-vs-Cboe OI plan paper-trader (forward test, no orders)
 import { INTRADAY_SYMS as _CBOE_INTRA_SYMS, INTRADAY_FIELDS as _CBOE_INTRA_FIELDS, slimSnapshot as _cboeSlimSnapshot, volumeBetween as _cboeVolumeBetween, flowByStrike as _cboeFlowByStrike } from './js/cboeIntraday.js';
+import { strikesDay as _fopStrikesDay, STRIKE_ROOTS as _FOP_STRIKE_ROOTS } from './js/optionStrikesDay.js';
 import { chooseIndexBook as _chooseIndexBook, IBKR_BOOK_KEYS as _IBKR_BOOK_KEYS } from './js/indexBookSource.js';   // Cboe chain first, else the laptop's IBKR book from KV (scripts/ibkr/refresh_index_smile.py)
 import { CBOE_PAIRS as _CBOE_PAIRS, parseCboeChain as _parseCboeChain, cboeLadder as _cboeLadder, cboeSnapshotRow as _cboeSnapshotRow, cboeOverlayInst as _cboeOverlayInst, cfdCashOffset as _cfdCashOffset, cboeShift as _cboeShift, cashRefTime as _cashRefTime } from './js/cboeChain.js';   // free delayed Cboe index-options chain (additive to CME; dashboard toggle + tracking)   // per-expiry strike ladder for oi-dashboard (built on read, never stored)
 import { dailyCsv as _cboeDaily, chain as _cboeChain } from './js/core/cboe.js';   // the one door to Cboe (core layer 0): daily index CSVs and delayed option chains
@@ -31739,12 +31740,20 @@ app.get('/api/cboe-intraday', async (req, res) => {
 // GET /api/fop-intraday?sym=GC&date=YYYY-MM-DD   -> that day's snapshots and the volume traded between each pair, per strike
 // The real CME futures options, from IB Gateway's delayed feed on the laptop (scripts/ibkr-fop-capture, every 15 min, 07:00-21:30 London
 // weekdays, only while the laptop and Gateway are on). Same row layout as the Cboe log, so the same diff applies. Where trading happened, not who.
+// GET /api/fop-intraday?sym=ES&date=YYYY-MM-DD&view=strikes&book=today|later -> contracts and dollar gamma per contract at each snapshot (js/optionStrikesDay.js),
+// for the terminal's OI Replay panel. No captures that day answers ok with day:null, so the page can say so.
+const _fopStrikesCache = new Map();   // the last few answers, keyed by the number of snapshots held, so a new capture is never hidden
 const _FOP_INTRA_R2 = 'fop_intraday/';
 const _FOP_INTRA_KEY_RE = /^fop_intraday\/([A-Z]+)\/(\d{4}-\d{2}-\d{2})\/(\d{6})\.json$/;
 app.get('/api/fop-intraday', async (req, res) => {
   try {
     const sym = String(req.query.sym || '').toUpperCase(), date = String(req.query.date || '');
-    const keys = _r2Ok() ? (await _r2ListKeys(_FOP_INTRA_R2)).filter(k => _FOP_INTRA_KEY_RE.test(k)).sort() : [];
+    const strikesView = req.query.view === 'strikes' && sym && date;
+    if (strikesView && (!_FOP_STRIKE_ROOTS[sym] || !/^\d{4}-\d{2}-\d{2}$/.test(date))) return res.status(400).json({ ok: false, error: 'sym must be one of ' + Object.keys(_FOP_STRIKE_ROOTS).join(', ') + ' and date YYYY-MM-DD' });
+    const keys = _r2Ok() ? (await _r2ListKeys(strikesView ? `${_FOP_INTRA_R2}${sym}/${date}/` : _FOP_INTRA_R2)).filter(k => _FOP_INTRA_KEY_RE.test(k)).sort() : [];
+    const book = req.query.book === 'later' ? 'later' : 'today', sKey = `${sym}|${date}|${book}|${keys.length}`;
+    if (strikesView && !keys.length) return res.json({ ok: true, sym, date, book, day: null });
+    if (strikesView && _fopStrikesCache.has(sKey)) return res.json(_fopStrikesCache.get(sKey));
     if (!sym || !date) {
       const by = {};
       for (const k of keys) { const m = k.match(_FOP_INTRA_KEY_RE); (by[m[1]] ||= {})[m[2]] = ((by[m[1]] || {})[m[2]] || 0) + 1; }
@@ -31757,6 +31766,12 @@ app.get('/api/fop-intraday', async (req, res) => {
     for (const k of mine) {
       const rec = await _r2GetJSON(k);
       if (rec?.rows) snaps.push({ t: rec.t, spot: rec.spot, und: rec.und, rows: JSON.parse(zlib.gunzipSync(Buffer.from(rec.rows, 'base64')).toString()) });
+    }
+    if (strikesView) {
+      const out = { ok: true, sym, date, book, src: 'ibkr-delayed', day: _fopStrikesDay(snaps, { root: sym, date, book }) };
+      if (_fopStrikesCache.size >= 6) _fopStrikesCache.delete(_fopStrikesCache.keys().next().value);
+      _fopStrikesCache.set(sKey, out);
+      return res.json(out);
     }
     const steps = [];
     for (let i = 1; i < snaps.length; i++) {
