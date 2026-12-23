@@ -70,3 +70,11 @@ read by regime, which concerns the plain line's calibration, not the chosen line
 
 **Before 2027-01-04:** a script with the frozen parameters only (no fitting) is committed and tested on data up to 2026-08-21. `scripts/forecast_history/
 forecast_fix.py` and `forecast_pick.py` must not be run on later data: they refit.
+
+## Amendment H2 (2026-12-23): the holdout test is withdrawn, unopened
+
+The owner withdrew section 2 and Amendment H1. The holdout was never opened, so there is no result, for or against. Section 1 (stability) stands.
+
+A rehearsal on data to 2026-08-21 had just shown the pass mark could not do its job: condition 4 (stop crossing at most 5% in every class, both sides) sits at the
+level the stops were fitted to, and over past 93-session windows a line as good as the walk-forward one met all four conditions about 9% of the time. The switch
+`chosenRangeLine` stays off, and every range that follows the export line keeps doing so. The scripts and rehearsal are in the git history (removed 2026-12-23).

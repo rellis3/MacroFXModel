@@ -140,7 +140,7 @@ function stats(T) {
 function render() {
   const T = trades(), st = stats(T), rule = $('cRule').value;
   $('ruleNote').innerHTML = `<b>Rule ${rule}.</b> ${RULES[rule]} Stop ${$('cStop').value}σ behind the line; target ${TGT_LABEL[$('cTgt').value]}; otherwise out at the last minute before 22:00 London. When a stop and a target fall inside the same minute, the stop is taken. Costs: ${$('cCost').value}× the repo spread table${cur.spread_assumed ? ' (this instrument\'s spread is assumed, not measured)' : ''}, charged once per round trip.
-    <br><span class="muted">Evidence status: 2025-09 → 2026-08 was already used as a test year by the forecast work; everything after 2026-08-20 is the sealed holdout and is not in this page. ${3 * cur.stops.length * cur.targets.length} rule × stop × target settings are offered here: picking the best of them after looking is a search, and its result must be discounted (Lesson 02; Lesson 04 §03).</span>`;
+    <br><span class="muted">Evidence status: 2025-09 → 2026-08 was already used as a test year by the forecast work; sessions after 2026-08-20 are not in this page. ${3 * cur.stops.length * cur.targets.length} rule × stop × target settings are offered here: picking the best of them after looking is a search, and its result must be discounted (Lesson 02; Lesson 04 §03).</span>`;
   $('resSub').textContent = st ? `— ${cur.inst} · rule ${rule} · ${st.n} trades` : `— no trades for this rule on ${cur.inst}`;
   $('stats').innerHTML = st ? [
     ['Trades', st.n, ''], ['Per week', fmt(st.perWeek, 2), ''], ['Win rate', fmt(st.win * 100, 1) + '%', ''],
@@ -234,7 +234,6 @@ function renderSearch(st) {
     <br>1. The registered test on the v4 lines (forge/BREAK_IVRV_PREREG.md): <span class="pos">passed</span>.
     <br>2. This backtest on the chosen lines: <span class="muted">same history, so not independent of 1; it shows the rule survives the change of lines, not new evidence</span>.
     <br>3. The forward paper record (paper-record.html, since 2026-10-02): <span class="muted">running; too few trades to count yet</span>.
-    <br>4. The sealed holdout (opens once, 2027-01-04): <span class="muted">not yet</span>.
     <br><span class="muted">Lesson 04's arithmetic with its own example numbers (a 4% prior that an idea is real, each independent pass 4× likelier if it is): one pass → ${fmt(post(1) * 100, 0)}%, two → ${fmt(post(2) * 100, 0)}%, three → ${fmt(post(3) * 100, 0)}%. Rule A has one.</span>`;
 }
 // ── Lesson 05: data provenance, regimes, the bad-print screen.
@@ -250,7 +249,7 @@ function renderData() {
   const sc = r.screen ?? {}, dt = r.data ?? {};
   const short = h => h ? `<span title="${h}">${h.slice(0, 12)}…</span>` : '—';
   $('dataPanel').innerHTML = [
-    ['Lines', `point-in-time (each day's widths fitted only on earlier data) · ${r.from} → ${r.to} · the sealed holdout after 2026-08-20 is not here`],
+    ['Lines', `point-in-time (each day's widths fitted only on earlier data) · ${r.from} → ${r.to} · sessions after 2026-08-20 are not here`],
     ['Prices', `research 1-minute cache (OANDA mid), London 00:00–22:00 · ${r.days.length} sessions · 1-minute noise checked: no effect on the daily σ (analysis/output/signature_plot)`],
     ['Regimes in this period', `${spells.length} high-volatility spells (σ ≥ 22% above its usual level for ≥ 10 sessions), averaging ${fmt(avg, 0)} sessions: ${spells.map(x => `${x.s}→${x.e}`).join(', ') || 'none'}. Lesson 05: a record holds about T ÷ τ regimes, so ${D.length} days are far fewer independent macro episodes.`],
     ['Bad-print screen', sc.rule ? `${sc.flags} flagged minutes on ${sc.days_flagged} days (${sc.rule}). Trade entries within 5 minutes of a flag: A ${sc.trade_entries_within_5min?.A ?? 0}, B ${sc.trade_entries_within_5min?.B ?? 0}, C ${sc.trade_entries_within_5min?.C ?? 0}. Most flags sit at release times (genuine spikes), so nothing is removed.` : '—'],

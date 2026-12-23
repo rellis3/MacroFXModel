@@ -20589,7 +20589,7 @@ app.get('/api/vol-forecast/archive/range', async (req, res) => {
 // not — so on event days the two sources can differ slightly.)
 const _REPLAY_INDEX = new Set(['nq', 'spx500', 'us30', 'us2000', 'uk100', 'de30']);
 // NQ is the one index whose COG lines are drawn from close-to-close HV σ (mirrors
-// _cogVol / _CCHV_USE in vol-forecast-v2.html), so its Backtest COG bands need that
+// _cogVol / _CCHV_USE in vol-forecast-v3.html), so its Backtest COG bands need that
 // σ too — everything else uses the platform vol_annual.
 const _REPLAY_CCHV_USE = new Set(['nq']);
 const _REPLAY_CCHV_WINDOW = 30;
@@ -30377,7 +30377,7 @@ setTimeout(() => _refreshOIVolBotZones(), 90_000);
 // ── volatility_bot_v2 pair universe ──────────────────────────────────────────
 // The bot, its plan producer and its pages were deleted 2026-12-05. The
 // default pair list stays for /api/level-atlas/bot-enabled and
-// /api/level-atlas/vote-state, which today.html and vol-forecast-v2/v3 still read.
+// /api/level-atlas/vote-state, which today.html and vol-forecast-v3 still read.
 const VOLATILITY_V2_ALL_PAIRS = ['eurusd', 'gbpusd', 'usdjpy', 'audusd', 'nzdusd', 'usdcad', 'usdchf',
   'eurjpy', 'eurgbp', 'euraud', 'eurcad', 'eurchf', 'gbpjpy', 'gbpaud',
   'gbpchf', 'audjpy', 'audcad', 'cadjpy', 'chfjpy', 'nzdjpy', 'gold',
@@ -30515,7 +30515,7 @@ if (process.env.OANDA_KEY) {
 
 // GET /api/level-atlas/bot-enabled?instruments=EUR/USD,XAU/USD,NAS100_USD —
 // which of the given instruments are in volatility_bot_v2's CURRENT
-// enabled_pairs config. Lets a page (vol-forecast-v2.html's cards) badge
+// enabled_pairs config. Lets a page (vol-forecast-v3.html's cards) badge
 // "is this pair actually being traded by the bot" without duplicating the
 // alias-resolution logic client-side — a card's display-form name
 // ("EUR/USD") and the bot's stored canonical key ("eurusd") are bridged by
@@ -31569,7 +31569,7 @@ app.get('/api/oi-levels', async (_req, res) => {
 // strike chart, heat and gamma-flip never come up blank just because a pair got trimmed.
 // Returns the SAME { data } envelope as /api/kv/get so the dashboard's read is unchanged.
 // ?cmdty=1 also merges `oi_store_cmdty` (silver, copper, crude, gas, grains — the secondary
-// pull). Opt-in: oi-dashboard.html asks for it; cot-extremes.html and indexv2.html read this
+// pull). Opt-in: oi-dashboard.html asks for it; cot-extremes.html reads this
 // route too and get exactly what they always did.
 // Memoised per KV version (plans/HELIX_IMPROVEMENTS.md 3.4): the ~1.5 MB parse, the GEX self-heal and the ladder are rebuilt only when the stored text changes. Two entries at most
 // (with and without cmdty), each holding the raw text it was built from and the JSON it sends, so the reply is byte-identical to a fresh build.
@@ -34778,7 +34778,7 @@ app.get('/api/vol-forecast/ladder/frozen', async (req, res) => {
       return res.status(202).json({ ok: false, error: 'OHLC cache warming — try again shortly.' });
     }
 
-    // London-day period start, matching vol-forecast-v2.html's `_periodStart`.
+    // London-day period start, matching vol-forecast-v3.html's `_periodStart`.
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' }).format(new Date()).slice(0, 10);
     let start;
     if (kind === 'monthly') {
@@ -35146,7 +35146,7 @@ app.get('/api/vol-forecast/live', async (_req, res) => {
   }
 });
 
-// Session alias used by vol-forecast-v2.html — live today or historical from KV.
+// Session alias used by vol-forecast-v3.html — live today or historical from KV.
 // Asia range so far today (00:00-06:00 London) per desk instrument, in ATRs, placed against the T7b terciles. Backs the newsletter's daily opening, which
 // leads with an unusually wide Asia. A size reading only: a wide Asia has used part of the day's range, it says nothing about direction.
 let _asiaTodayCache = { at: 0, body: null };
@@ -35376,7 +35376,7 @@ app.get('/api/vol-forecast/intelligence', async (_req, res) => {
   }
 });
 
-// Session-stats aliases used by vol-forecast-v2.html.
+// Session-stats aliases used by vol-forecast-v3.html.
 app.get('/api/vol-forecast/session-stats', (_req, res) => {
   if (isSessionStatsComputing()) {
     return res.status(202).json({ ok: false, status: 'computing', message: 'Session stats computation in progress — poll again in 60s.' });
@@ -49725,6 +49725,7 @@ app.use(async (req, res, next) => {
   try {
     const m = /^\/([\w-]+)(?:\.html)?$/.exec(req.path); if (!m) return next();
     const V = await import('./js/pageVerdicts.js');
+    const to = V.GONE[`${m[1]}.html`]; if (to) return res.redirect(302, `/${to}`);   // a page taken off the site: its old address goes to what replaced it
     _pageStandings ??= V.pageStandings(await fs.promises.readFile(path.join(__dirname, 'js/commandHub.js'), 'utf8'));
     const s = _pageStandings.get(`${m[1]}.html`); if (!s) return next();
     res.set('Cache-Control', 'no-cache').type('html').send(V.withStanding(await fs.promises.readFile(path.join(__dirname, `${m[1]}.html`), 'utf8'), s));

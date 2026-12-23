@@ -3,6 +3,9 @@
 // WHY (2026-12-23): about sixty pages sit in the menu's Null and Retired lists, but opened from a link or a search they looked like live tools. The MENU is the
 // one record of a page's standing (js/commandHub.js, its Null and Retired menus and the bracket in each label), so this reads it from there and nothing is
 // listed twice: move a page in the menu and its line follows. server.js adds the line as the page is served; the files are untouched. Pure.
+/** Pages taken off the site (owner's yes, 2026-12-23) and where their old address goes. The files are in the git history. */
+export const GONE = { 'vol-forecast-v2.html': 'vol-forecast-v3.html', 'indexv2.html': 'desk-terminal.html', 'hedge-signals.html': 'desk-terminal.html', 'hedge-signals-v2.html': 'desk-terminal.html',
+  'hedge-backtest.html': 'desk-terminal.html', 'nq-qmr-backtest.html': 'desk-terminal.html' };
 const esc = s => String(s).replace(/&(?!amp;|lt;|gt;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const WORD = { null: 'no edge found', falsified: 'the idea was shown to be wrong', underpowered: 'too little data to say either way', dropped: 'dropped' };
 

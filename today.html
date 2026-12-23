@@ -1483,7 +1483,7 @@
       ? 'The ' + all.length + ' AI jobs are not all on one model \u2014 see bot-config.html \u2192 AI Models. '
       : 'All ' + all.length + ' AI jobs run on ' + (providers.find(p => p.id === used[0]) || {}).label + '. ')
       + 'Changing it here moves EVERY job, including the per-pair analysis on desk.html and '
-      + 'indexv2.html and the COT read on cot-extremes.html. It is a SERVER setting stored in '
+      + 'the COT read on cot-extremes.html. It is a SERVER setting stored in '
       + 'KV: it applies everywhere, not just this tab, and survives a deploy. Per-job control '
       + 'is on bot-config.html \u2192 AI Models.';
   }

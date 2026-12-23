@@ -4,7 +4,8 @@
 // used, the Letter, the daily brief and the day card print. The CHOSEN line (persistence + implied vol, js/forecastLadderPersist.js) won the site's own
 // pre-registered comparison (Evidence Book forecast-pick and forecast-persistence-fix, forge/FORECAST_PICK_PREREG.md) and is on the Daily Plan, the desk
 // cards' price lines and the Global Read. On 2026-12-23 they differed a lot (S&P 1.91% against 1.28%). The owner approved moving EVERY range to the chosen
-// line ONLY IF its sealed holdout passes (forge/STABILITY_AND_HOLDOUT_PREREG.md, opened once on 2027-01-04). Until then this switch stays OFF.
+// line only if a one-time test on unseen sessions passed; he withdrew that test, unopened, the same day (forge/STABILITY_AND_HOLDOUT_PREREG.md, Amendment H2).
+// The switch stays OFF unless he says otherwise.
 //
 // THE SWITCH is the service flag `chosenRangeLine` (js/serviceFlags.js; env SVC_CHOSEN_RANGE_LINE=1 turns it on, unset or 0 is off).
 //

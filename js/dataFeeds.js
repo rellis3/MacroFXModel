@@ -547,7 +547,7 @@ const HAND_FEEDS = [
     purpose: 'The hourly structural-motif scan and its paper trades — the AnalogML trade log.',
     details: 'motif_trades.json / motif_state.json written hourly; the plan pushed to KV motif_bot_plan.',
     refresh: 'Hourly at :01 on Railway (motif_track_loop.sh).', store: 'R2 analogml/ · KV motif_bot_plan',
-    endpoints: ['/api/analogml/motif-trades', '/api/analogml/motif-state'], consumers: 'today.html and indexv2.html motif chips, bot-config AnalogML tab (the motif_bot executor was deleted 2026-12-05)' },
+    endpoints: ['/api/analogml/motif-trades', '/api/analogml/motif-state'], consumers: 'today.html motif chips, bot-config AnalogML tab (the motif_bot executor was deleted 2026-12-05)' },
 
   // ── Files & research pulls ───────────────────────────────────────────────
   { id: 'calendar_csv', name: 'Calendar archive 2014–2026', provider: 'Vendor export (manual)', category: 'files', kind: 'file',
@@ -563,7 +563,7 @@ const HAND_FEEDS = [
   { id: 'ifo_seed', name: 'German ifo business climate', provider: 'ifo (hand-entered)', category: 'files', kind: 'file',
     purpose: 'The DAX factor’s German sentiment leg.',
     details: 'KV ifo_data (edited in the dashboard’s IFO modal) with ifo.json as a fallback — the file holds SEED values.',
-    refresh: 'Manual, monthly.', store: 'KV ifo_data · ifo.json', files: ['index.html', 'indexv2.html'] },
+    refresh: 'Manual, monthly.', store: 'KV ifo_data · ifo.json', files: ['index.html'] },
   { id: 'research_pulls', name: 'On-demand research pulls', provider: 'FRED · Yahoo · Treasury', category: 'files',
     purpose: 'Series fetched only when a research page runs: global liquidity, net liquidity, the liquidity gate, macro-equity, carry, factor and lead-lag studies.',
     details: 'WALCL/TGA/RRP, NFCI, ISM/INDPRO, per-currency short rates, HY OAS, TLT/GLD/SPY/^GDAXI and others, each cached for a few hours.',

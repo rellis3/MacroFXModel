@@ -1463,7 +1463,7 @@ const SECTIONS = [
     count: () => LINKZ.filter(l => !l.weak && Math.abs(l.z) >= 3.1).length || null },
   { id: 'options', em: '🎲', label: 'Options & vol',
     panels: ['p-book', 'p-vol'],
-    deep: [['oi-dashboard.html', 'OI dashboard'], ['oi-zones.html', 'OI zones'], ['expected-moves.html', 'Expected moves'], ['vol-forecast-v2.html', 'Vol forecast']],
+    deep: [['oi-dashboard.html', 'OI dashboard'], ['oi-zones.html', 'OI zones'], ['expected-moves.html', 'Expected moves'], ['vol-forecast-v3.html', 'Vol forecast']],
     count: () => BOOK?.ok ? (BOOK.stale ? '!' : BOOK.rows.filter(r => r.inside === false).length || null) : null },
   { id: 'learn', em: '🎓', label: 'Learn',
     panels: ['p-replay', 'p-learn'],

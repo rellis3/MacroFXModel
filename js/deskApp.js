@@ -326,7 +326,7 @@ async function openDrill(name) {
   S.drillName = name;
   const box = $('drill'); box.classList.add('open');
   $('drillTitle').textContent = `${name} — today vs forecast`;
-  $('drillLinks').innerHTML = `<a href="today.html" target="_blank">full brief ↗</a> · <a href="vol-forecast-v2.html" target="_blank">forecast v2 ↗</a> · <a href="forecast-path.html" target="_blank">cone ↗</a>`;
+  $('drillLinks').innerHTML = `<a href="today.html" target="_blank">full brief ↗</a> · <a href="vol-forecast-v3.html" target="_blank">forecast ↗</a> · <a href="forecast-path.html" target="_blank">cone ↗</a>`;
   const cEl = $('drillChart');
 
   const b = S.brief?.instruments?.[name];

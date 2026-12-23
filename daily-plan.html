@@ -183,7 +183,7 @@ table.dp .grp { border-left: 1.5px solid var(--border); }
   <b>Lines</b>: the chosen forecast, picked head-to-head over all five daily forecasts (forge/FORECAST_PICK_PREREG.md): the
   Forecast's σ nudged for regime, recent range misses and weekday (Lesson 03 §02, persistence), plus implied vol on the 13
   instruments that have it. Walk-forward 2020–2026: 0.964 of the plain Forecast where IV exists, 0.980 elsewhere; stable under
-  parameter nudges (forge/STABILITY_AND_HOLDOUT_PREREG.md). Holdout sealed until 2027-01-04.<br>
+  parameter nudges (forge/STABILITY_AND_HOLDOUT_PREREG.md).<br>
   <b>Room left</b>: Live Range (forge/INTRADAY_RANGE_PREREG.md). The side study found it behaves mostly as a clock (forge/LIVE_RANGE_CLOCK_BASELINE_PREREG.md)
   and sits ~3 pts too wide at p75 in FX because its grids were fitted on a slightly lower σ (Evidence Book: live-range-sigma-basis). Read it as
   "how much day is left", not as an exhaustion detector.<br>
@@ -333,7 +333,7 @@ async function loadTrack() {
     const icon = { good: '✅', warn: '⚠️', same: '➖', early: '⏳' };
     const V = (d.verdicts ?? []).filter(v => /Chosen|Plain daily|Live Range/.test(v.text));
     $('dpTrack').innerHTML = (V.map(v => `<div>${icon[v.status] ?? '•'} ${esc(v.text)}</div>`).join('') || 'No verdicts yet.')
-      + '<div class="muted" style="margin-top:6px">Verdicts wait for 15 sessions. This is monitoring; the sealed holdout opens once on 2027-01-04.</div>';
+      + '<div class="muted" style="margin-top:6px">Verdicts wait for 15 sessions. This is monitoring, not a test.</div>';
   } catch (e) { $('dpTrack').textContent = `Track record unavailable: ${e.message}`; }
 }
 

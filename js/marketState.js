@@ -385,6 +385,6 @@ export const FEEDS = {
   wire:     [{ href: 'today.html#chain', label: 'The full chain' }, { href: 'yield-coupling.html', label: 'Yield coupling' }],
   book:     [{ href: 'oi-dashboard.html', label: 'OI dashboard' }, { href: 'oi-zones.html', label: 'OI zones' }],
   board:    [{ href: 'rates.html', label: 'Rates' }, { href: 'real-yield.html', label: 'Real yield' }, { href: 'yield-curve.html', label: 'Yield curve' }],
-  range:    [{ href: 'expected-moves.html', label: 'Expected moves' }, { href: 'vol-forecast-v2.html', label: 'Vol forecast' }],
+  range:    [{ href: 'expected-moves.html', label: 'Expected moves' }, { href: 'vol-forecast-v3.html', label: 'Vol forecast' }],
   learn:    [{ href: 'drill.html', label: 'Drill' }, { href: 'evidence.html', label: 'Evidence book' }],
 };

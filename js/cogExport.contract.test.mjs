@@ -18,7 +18,7 @@
  * header parser with one section per paste, so "Both" could never populate. There
  * was a contract test at the time — it only covered the token parser.
  *
- * The builders live inside vol-forecast-v2.html in a plain <script>, not a module.
+ * The builders live inside vol-forecast-v3.html in a plain <script>, not a module.
  * They cannot be imported: converting that tag to type="module" would scope every
  * top-level function and break the inline onclick handlers the page is built on. So
  * this test extracts the real source from the HTML and evaluates it. Fragile to
@@ -28,12 +28,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const HTML = readFileSync(new URL('../vol-forecast-v2.html', import.meta.url), 'utf8');
+const HTML = readFileSync(new URL('../vol-forecast-v3.html', import.meta.url), 'utf8');
 
 // Pull a top-level `function name(...) { ... }` out of the page by brace matching.
 function extractFn(src, name) {
   const start = src.indexOf(`function ${name}(`);
-  assert.notEqual(start, -1, `${name}() not found in vol-forecast-v2.html — renamed?`);
+  assert.notEqual(start, -1, `${name}() not found in vol-forecast-v3.html — renamed?`);
   // Find the body brace, NOT a brace in the parameter list — `buildCogExportText(data,
   // { weekly = false } = {})` destructures, so the first `{` after the name belongs to
   // the params and matching from there closes the "body" far too early.

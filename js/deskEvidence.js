@@ -6953,7 +6953,7 @@ export const DESK_EVIDENCE = [
     instruments: ['AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'AUDUSD', 'CADCHF', 'CADJPY', 'CHFJPY', 'EURAUD', 'EURCAD', 'EURCHF', 'EURGBP', 'EURJPY', 'EURNZD', 'EURUSD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPJPY', 'GBPNZD', 'GBPUSD', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY', 'GOLD', 'NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'],
     claim: 'The chosen persistence forecast is a plateau, not a fitted peak: moving the regime window (125/500), recent-misses window (3/10) and ridge lambda (0.1/10) one at a time keeps it below the refit control and within +/-0.5pp of the base',
     result: 'PLATEAU, registered rule held (run 2026-10-07; 34 instruments, walk-forward folds 0-5, pinball / refit control). Base 0.9800; regime 125 0.9785 (-0.15pp), 500 0.9809 (+0.09pp); misses 3 0.9800, 10 0.9827 (+0.27pp); ridge 0.1 0.9800, 10 0.9800. No interval reported.',
-    use: 'Supports forecast-persistence-fix: its gain does not hinge on the chosen windows or ridge. A robustness check, not a new forecast claim. The sealed holdout (opens 2027-01-04) is the out-of-sample test.',
+    use: 'Supports forecast-persistence-fix: its gain does not hinge on the chosen windows or ridge. A robustness check, not a new forecast claim. The one-time test planned on sessions after 2026-08-21 was withdrawn unopened on 2026-12-23 (owner).',
   },
   {
     id: 'stop-risk-map', domain: 'execution', verdict: 'context', date: '2026-10-06', doc: 'forge/STOP_RISK_PREREG.md', also: ['analysis/output/stop_risk_summary.log', 'stop-risk.json'],

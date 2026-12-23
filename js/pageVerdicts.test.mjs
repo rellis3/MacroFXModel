@@ -1,7 +1,7 @@
 // js/pageVerdicts.test.mjs: the standing line comes from the menu itself. Run: node js/pageVerdicts.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { pageStandings, standingLine, withStanding, notFoundPage } from './pageVerdicts.js';
+import { GONE, pageStandings, standingLine, withStanding, notFoundPage } from './pageVerdicts.js';
 const hub = fs.readFileSync(new URL('./commandHub.js', import.meta.url), 'utf8'), S = pageStandings(hub);
 assert.ok(S.size > 40, `the Null and Retired menus were read (${S.size})`);
 assert.equal(S.get('band-fade.html').standing, 'null'); assert.match(standingLine(S.get('band-fade.html')), /did not pass.*no edge found/);
@@ -11,4 +11,6 @@ for (const [f, s] of S) if (s.successor?.href) assert.ok(fs.existsSync(new URL(`
 // every page that gets the line can carry it
 for (const f of S.keys()) { const u = new URL(`../${f}`, import.meta.url); if (fs.existsSync(u)) assert.match(withStanding(fs.readFileSync(u, 'utf8'), S.get(f)), /data-page-standing/, `${f} has a body tag`); }
 assert.ok(!notFoundPage('/<script>x').includes('<script>'));
+// a page taken off the site is really gone, is not in the menu, and its old address lands on a live page
+for (const [f, to] of Object.entries(GONE)) { assert.ok(!fs.existsSync(new URL(`../${f}`, import.meta.url)), `${f} is gone`); assert.ok(!hub.includes(`href="${f}"`), `${f} is not in the menu`); assert.ok(fs.existsSync(new URL(`../${to}`, import.meta.url)) && !S.has(to), `${f} -> ${to}`); }
 console.log('pageVerdicts.test.mjs: all checks passed');
