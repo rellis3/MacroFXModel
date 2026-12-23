@@ -34,3 +34,10 @@ inside/outside chip, starting with the signal copier. It reads the same band as 
 until `prop-ev` Q5 says whether a switch-off gate beats always-on.
 Sources: [scale-500k](../intake/technical/matfinog/2026-12-20-scale-500k-funded-process.md),
 [algo trading](../intake/technical/matfinog/2026-12-20-reintroduce-algo-trading.md)
+
+### A conditional row on the stats page: opens inside the prior day's first-hour range (2026-12-21, Morad Askar)
+Askar says that when a session opens inside the prior day's initial balance, the break is more likely and larger.
+Corrected 2026-12-22: the break-rate row was already on `market-stats.html` ("…if it opens inside yesterday's IB") and
+shows no lift (NQ 94.9% inside against 96.8% outside). The extension split (`ext*_after_first|inPrev` / `outPrev`) was
+added to `scripts/market-stats/run.py` (prereg A4) and fills at the next refresh. Done as a build; description only.
+Source: [note](../intake/informational/titans-of-tomorrow/2026-12-21-askar-statistical-order-flow-trader.md)

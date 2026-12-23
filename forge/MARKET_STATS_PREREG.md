@@ -128,6 +128,17 @@ gold (/api/spread-profile, entry-hours mean, saved with the outputs), estimates 
 in the market) is shown as an "edge candidate" for a new prereg and a forward test, never as a result. Every other number
 is a description of what happened, for targets, stops and timing.
 
+### A4 — 2026-12-22 — POST-HOC (parent results seen; no outcome of the new rows computed)
+Owner asked for the "opens inside the prior day's IB" row (Morad Askar: the break is then more likely and "explosive").
+The break-rate half was already registered (section 3, statistic 2) and is in the outputs as `touch_either|inPrev` /
+`outPrev`, `touch_both|inPrev` / `outPrev` and `other_after_first|inPrev`. The size half was not. Added to
+`range_block`: `ext1.5x / ext2x / ext3x_after_first|inPrev` and `|outPrev`, the existing extension statistic (days
+opening inside today's range, first break one-sided) split by whether the session opened inside yesterday's range of
+the same kind. Applies to every range that already carries the split (Asia, London IB, cash IB, Globex, RTH IB). Same
+null, labels and bootstrap. Descriptive rows only; nothing is promoted. The rows partition the `|in` extension rows
+(checked on synthetic days). They appear at the next refresh on the machine that holds the M1 caches; the BH family
+per instrument grows by up to 6 rows per range, so q-values of other rows move slightly at that refresh.
+
 ## RESULTS — run 2026-12-12
 
 **CONTEXT.** Full write-up: `analysis/output/market-stats/RESULTS.md`. Mirror passed; random-walk control 0

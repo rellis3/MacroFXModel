@@ -61,3 +61,21 @@ triggers the resting stops below it, and price snaps back if no real selling fol
 57% wins at 1:1) made $149k, against $456k for buy-and-hold. Status: PARTLY ON FILE (`failed-auction-volume`
 UNDERPOWERED, −0.35R net, GC included). Tags: liquidity, gold.
 Source: [note](../intake/technical/matfinog/2026-12-20-gold-turtle-soup-vol-sizing.md)
+
+### A statistical day trader's routine: odds for targets, zones for location, weak sellers for timing (2026-12-21, Morad Askar on Titans of Tomorrow, informational)
+Askar keeps about 25 touch statistics per product (first-hour range, overnight range, prior day) and uses them to pick
+targets, not entries. He acts only at "stalk zones", prices where volume was very heavy or absent before. He enters
+long when sellers hit the bid and price does not fall, so he reads the weakness of the other side, not the strength of
+his own. He exits when the tape stops trying, with a far stop as a backstop. Status: PARTLY ON FILE. His touch rates
+reproduce but match a random walk (`market-stats`, CONTEXT), and his "overnight high then low is 2%" did not reproduce
+(NQ 12 to 31%). The order-book read is untested here (`footprint-absorption` NULL was on bars). Tags: reasoning, order flow.
+Source: [note](../intake/informational/titans-of-tomorrow/2026-12-21-askar-statistical-order-flow-trader.md)
+
+### What scaling out and re-adding does to a position (2026-12-21, Morad Askar on Titans of Tomorrow, informational)
+Askar takes a little under half off at 1R and re-adds on pullbacks, which lowers the break-even price of what is left
+(his "theoretical average"). That is bookkeeping: the day's P&L is the sum of the round trips whichever way it is
+drawn. What it changes is the shape, more small wins and less risk held to the target, which he says is the aim ("my
+job is to manage risk first"). Any gain has to come from timing the pullbacks. His regressive sizing (cut size as the
+day's loss grows) works the same way: it shrinks the loss tail and the recovery together unless losses cluster.
+Status: ON FILE as method lesson #27 (management is not an edge); regressive sizing UNTESTED on our trade logs. Tags: trade management, sizing.
+Source: [note](../intake/informational/titans-of-tomorrow/2026-12-21-askar-statistical-order-flow-trader.md)
