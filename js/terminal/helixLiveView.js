@@ -4,19 +4,22 @@
 // A ROTATING PROGRAMME: a dozen screens (market checks, a candle chart with VWAP, the EMAs and the levels, headlines, level watch, VWAP stretch, the option
 // book, US stocks and sectors, currency strength, the calendar) shown in turn, cut into when something happens. Three pure files do the thinking:
 //   helixLiveCore.js    what changed on the live layer and the wire (forecast lines, data, the risk tape, headlines)
+//   helixLiveProducer.js  how unusual a reading is, several markets as one story, the scorecard, the timeline's dots
 //   helixLiveDesk.js    what changed on the scan (VWAP, levels, option levels, EMA crosses) and on US stocks; and the programme
 //   helixLiveScenes.js  the pictures
+// WHAT HAPPENED TODAY comes from the server's day log (/api/core/live-desk, js/helixLiveRecorder.js), so the timeline under the picture is whole however late you tune in.
 // This file polls, directs and speaks. It reads /api/market-live, /api/desk-news, /api/core/live-scan (+ /chart), /api/oi-today, /api/core/stock-tape,
 // /api/events and /api/earnings-ahead, and ONLY while on air. NO MODEL CALL. It keeps running when another tab is open.
 // DESCRIPTION ONLY, and every technical item carries what the desk's own tests found about it (helixLiveDesk.js RECORD).
 import * as H from './helixLiveCore.js';
 import * as D from './helixLiveDesk.js';
+import * as P from './helixLiveProducer.js';
 import { sceneHtml, drawChart, barsToChart } from './helixLiveScenes.js';
 import { marketName } from './jarvisNames.js';
 
-const LS = 'helixLive:v1', MIN = 60_000, MAX_LOG = 150, REVEAL_MS = 900, CHIPS = 16;
-const FAMS = [['news', 'Headlines'], ['data', 'Data'], ['moves', 'Big moves and forecast lines'], ['vwap', 'VWAP'], ['level', 'Levels'], ['oi', 'Option levels'], ['ema', 'EMA crosses'], ['stocks', 'Stocks']];
-const famOf = it => it.fam ?? ({ news: 'news', release: 'data', follow: 'data' }[it.kind] ?? 'moves');
+const LS = 'helixLive:v1', MIN = 60_000, REVEAL_MS = 900, CHIPS = 16;
+const FAMS = [['story', 'Several markets at once'], ['news', 'Headlines'], ['data', 'Data'], ['moves', 'Big moves and forecast lines'], ['vwap', 'VWAP'], ['level', 'Levels'], ['oi', 'Option levels'], ['ema', 'EMA crosses'], ['stocks', 'Stocks']];
+const famOf = P.famOf;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const sg = (v, d = 2) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}` : '–');
@@ -48,24 +51,26 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
 <div class="hl-top"><span class="hl-ck" id="hl-ck"></span><span class="hl-next" id="hl-next"></span><span class="hl-bug"><b>●</b> H.E.L.I.X. LIVE</span><button type="button" class="hl-fs" id="hl-fs" title="Full screen" aria-label="Full screen">⛶</button></div>
 <div class="hl-mid"><div class="hl-stage" id="hl-stage"><div class="hl-scene" id="hl-scene"></div><div class="hl-chart" id="hl-chart" hidden><div class="hl-ch"><span class="n" id="hl-mn"></span><span class="p" id="hl-mp"></span><span class="v" id="hl-mv"></span><span class="k"><i class="vw"></i>VWAP <i class="ef"></i>20 EMA <i class="es"></i>50 EMA <i class="oi"></i>options</span></div><div class="cvw"><canvas id="hl-cv" aria-label="Today's candles with VWAP, averages and levels"></canvas></div></div></div>
 <div class="hl-side" id="hl-side"></div></div>
-<div class="hl-l3" id="hl-l3"><div class="show"><b id="hl-sh1"></b><span id="hl-sh2"></span></div><div class="bd"><div class="k" id="hl-k"></div><div class="h" id="hl-h"></div><div class="s" id="hl-s"></div><div class="rec" id="hl-rec"></div></div></div>
+<div class="hl-l3" id="hl-l3"><div class="show"><b id="hl-sh1"></b><span id="hl-sh2"></span></div><div class="bd"><div class="k" id="hl-k"></div><div class="h" id="hl-h"></div><div class="s" id="hl-s"></div><div class="un" id="hl-un"></div><div class="rec" id="hl-rec"></div></div></div>
 <div class="hl-cap" id="hl-cap"></div>
 <div class="hl-news"><b>TOP NEWS</b><div class="w"><div class="hl-run1" id="hl-news"></div></div></div>
 <div class="hl-crawl"><div class="hl-run1" id="hl-crawl"></div></div>
 <div class="hl-sting" id="hl-sting"><span id="hl-sting-t"></span></div>
 <div class="hl-off" id="hl-off"><h3>OFF AIR</h3><p>Helix Live works through the markets screen by screen, and cuts in when something happens: headlines, data, forecast lines, VWAP stretches, levels, option strikes, EMA crosses and big stock moves.</p><button type="button" class="hl-air" id="hl-air2"><span class="dot"></span>GO ON AIR</button></div>
 </div>
-<aside class="hl-run"><h3>RUNDOWN</h3><ol id="hl-log"><li class="e">Nothing yet. Breaking items are listed here; click one to see it again.</li></ol></aside>
 </div>
+<div class="hl-tl" id="hl-tl" aria-label="Today so far: every event on a time line"><div class="ses" id="hl-ses"></div><svg id="hl-act" preserveAspectRatio="none" aria-hidden="true"></svg><div class="done" id="hl-done"></div><div class="trk" id="hl-trk"></div><div class="hrs" id="hl-hrs"></div><div class="tip" id="hl-tip" role="tooltip" hidden></div></div>
+<details class="hl-list"><summary id="hl-cnt">Everything today</summary><ol id="hl-log"></ol></details>
 <div class="hl-board" id="hl-board" aria-label="Markets: click one to hold its chart"></div>
 <p class="hl-note">What this is: a rolling description of today. σ and u are each market's own usual distance, so moves compare across markets. VWAP and the volume levels use OANDA tick counts, not traded volume. What it is not: a forecast, a signal or advice. Levels traders watch are shown because they are watched, and each comes with what our own tests found. A headline beside a stock is the latest on file, not the reason it moved. No model is called, so it costs nothing to leave on.</p>`;
   const $ = id => sec.querySelector(`#${id}`);
   $('hl-voice').value = prefs.voice; $('hl-chime').checked = !!prefs.chime; $('hl-readall').checked = !!prefs.readAll;
   for (const c of sec.querySelectorAll('[data-fam]')) c.checked = !prefs.mute.includes(c.dataset.fam);
 
-  const S = { on: false, visible: !sec.hidden, snap: null, scan: null, oi: null, stocks: null, earn: null, news: [], events: [], seenM: {}, seenN: {}, seenD: {}, seenS: {}, firstM: true, firstN: true, queue: [], log: [], alerts: [], focus: null,
+  const S = { on: false, visible: !sec.hidden, snap: null, scan: null, oi: null, stocks: null, earn: null, news: [], events: [], rev: 0, date: null, from: null, day: [], score: [], loaded: false, seen: new Set(), queue: [], focus: null,
     pin: null, pinSeg: null, busy: false, token: 0, startedAt: 0, current: null, seg: null, turns: {}, lastEndAt: 0, timers: [], ctl: null, voice: null, actx: null, err: null, spoken: 0, charts: {}, cutAt: 0, raf: 0, allChips: false, scene: null };
-  const ctx = () => ({ snap: S.snap, scan: S.scan, oi: S.oi, stocks: S.stocks, earn: S.earn, news: S.news, events: S.events, now: now(), focus: S.focus });
+  const ctx = () => ({ snap: S.snap, scan: S.scan, oi: S.oi, stocks: S.stocks, earn: S.earn, news: S.news, events: S.events, score: S.score, pinned: S.pinSeg, now: now(), focus: S.focus });
+  const shown = () => S.day.filter(i => !prefs.mute.includes(famOf(i)));
 
   // ── the picture ──
   const chartData = k => S.charts[k]?.c ?? null;
@@ -76,7 +81,7 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const c = chartData(S.focus), t = now();
     if (!c) { g.clearRect(0, 0, r.width, r.height); g.fillStyle = tc('tx3'); g.font = '13px sans-serif'; g.textAlign = 'center'; g.fillText('Loading the chart…', r.width / 2, r.height / 2); return; }
     const seen = [], lv = D.levelsFor(S.focus, S.scan, S.oi).filter(l => { const dup = seen.some(p => Math.abs(p - l.price) < 0.015 * (S.scan?.markets?.[S.focus]?.adr ?? 0)); if (!dup) seen.push(l.price); return !dup; }).slice(0, 7);
-    drawChart(g, r.width, r.height, c, lv, { tc, time: H.londonTime, ease: 1 - (1 - Math.min(1, (t - S.cutAt) / REVEAL_MS)) ** 3, phase: (t % 1800) / 1800 });
+    drawChart(g, r.width, r.height, c, lv, { tc, time: H.londonTime, mark: S.current?.kind !== 'segment' ? S.current?.at : null, ease: 1 - (1 - Math.min(1, (t - S.cutAt) / REVEAL_MS)) ** 3, phase: (t % 1800) / 1800 });
   }
   function chartHead() {
     const m = S.snap?.markets?.[S.focus], q = S.scan?.markets?.[S.focus], last = m?.last ?? q?.last;
@@ -103,7 +108,7 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
     $('hl-k').textContent = it.kicker ?? ''; const hEl = $('hl-h'); hEl.textContent = '';
     if (safeHref(it.link)) { const n = doc.createElement('a'); n.href = safeHref(it.link); n.target = '_blank'; n.rel = 'noopener'; n.textContent = it.headline ?? ''; hEl.appendChild(n); }   // an http(s) news source only, built as a node
     else hEl.textContent = it.headline ?? '';
-    $('hl-s').textContent = it.sub ?? ''; $('hl-rec').textContent = it.record ?? ''; $('hl-cap').textContent = voiceFor(it) === 'off' ? '' : it.say ?? '';
+    $('hl-s').textContent = [it.also?.length && `also ${it.also.join(', ')}`, it.sub].filter(Boolean).join(' · '); $('hl-un').textContent = it.unusual ?? ''; $('hl-rec').textContent = [it.record, P.recordLine(S.score, it.kind)].filter(Boolean).join(' '); $('hl-cap').textContent = voiceFor(it) === 'off' ? '' : it.say ?? '';
     el.classList.toggle('brk', brk); el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
   }
   /** A crawl whose text changes in place each minute, so it does not jump back to the start. */
@@ -113,14 +118,15 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
     for (const s of el.querySelectorAll('[data-i]')) { const h = parts[+s.dataset.i].h; if (s.dataset.h !== h) { s.dataset.h = h; s.innerHTML = h; } }
   }
   function crawl() { const t = H.ticker(S.snap); if (t.length) runLine($('hl-crawl'), t.map(x => ({ k: x.key, h: `${esc(x.label)} <b class="${cls(x.u ?? x.pct)}">${fin(x.pct) ? `${x.pct > 0 ? '▲' : x.pct < 0 ? '▼' : ''} ${Math.abs(x.pct).toFixed(2)}%` : ''}</b>` })), Math.max(60, t.length * 5)); }
-  function newsLine() {
-    const n = [...S.news].filter(h => h?.title && now() - h.ms < 12 * 60 * MIN).sort((a, b) => b.ms - a.ms).slice(0, 14).map(h => ({ k: H.newsId(h), h: `<em>${esc(H.londonTime(h.ms))}</em>${esc(h.title)}` }));
-    for (const s of (S.stocks?.stocks ?? []).filter(q => q.news?.length).slice(0, 4)) n.push({ k: `s${s.sym}${s.news[0].ms}`, h: `<em>${esc(s.sym)} ${sg(s.pct, 1)}%</em>${esc(s.news[0].title)}` });
-    if (n.length) runLine($('hl-news'), n, Math.max(50, n.reduce((a, x) => a + x.h.length, 0) / 9));
+  function newsLine() {   // tier 1 and 2 for twelve hours, then the rest of the wire (tier 3: company and general stories) for four, marked OTHER; tier 3 never breaks in
+    const t = now(), by = [...S.news].filter(h => h?.title).sort((a, b) => b.ms - a.ms), top = by.filter(h => H.newsTier(h) <= 2 && t - h.ms < 12 * 60 * MIN).slice(0, 14), rest = by.filter(h => H.newsTier(h) === 3 && t - h.ms < 4 * 60 * MIN).slice(0, 8);
+    const n = [...top, ...rest].map(h => { const q = H.newsTier(h); return { k: H.newsId(h), h: `${q === 1 ? '<i class="t1">TOP</i>' : q === 3 ? '<i class="t3">OTHER</i>' : ''}<em>${esc(H.londonTime(h.ms))}</em>${esc(h.title)}` }; });
+    for (const s of (S.stocks?.stocks ?? []).filter(q => q.news?.length).slice(0, 4)) n.push({ k: `s${s.sym}${s.news[0].ms}`, h: `<i class="t3">${esc(s.sym)} ${sg(s.pct, 1)}%</i>${esc(s.news[0].title)}` });
+    if (n.length) runLine($('hl-news'), n, Math.max(50, n.reduce((a, x) => a + x.h.length, 0) / 11)); else $('hl-news').innerHTML = '<span>The wire has nothing for the last few hours, or did not answer.</span>';
   }
   function side() {
     const el = $('hl-side'), rows = H.ticker(S.snap).filter(x => fin(x.u)).sort((a, b) => Math.abs(b.u) - Math.abs(a.u)).slice(0, 5), mx = Math.max(1, ...rows.map(x => Math.abs(x.u))), near = D.watchList(S.scan, S.oi, 4);
-    el.innerHTML = `<div class="hl-pan al"><h4>LIVE ALERTS</h4>${S.alerts.slice(0, 4).map(a => `<p class="${a.fam ?? famOf(a)}"><em>${esc(H.londonTime(a.at))}</em>${esc(a.headline)}</p>`).join('') || '<p class="no">Watching. Nothing has broken in yet.</p>'}</div>
+    el.innerHTML = `<div class="hl-pan al"><h4>LIVE ALERTS</h4>${shown().filter(a => !a.inStory).sort((a, b) => b.at - a.at).slice(0, 4).map(a => `<p class="${a.fam ?? famOf(a)}"><em>${esc(H.londonTime(a.at))}</em>${esc(a.headline)}</p>`).join('') || '<p class="no">Watching. Nothing yet today.</p>'}</div>
 ${rows.length ? `<div class="hl-pan"><h4>FURTHEST FROM THE OPEN</h4>${rows.map(x => `<div class="row${x.key === S.focus && S.scene === 'chart' ? ' on' : ''}"><span class="n">${esc(x.label)}</span><span class="bar"><i class="${x.u >= 0 ? 'up' : 'dn'}" style="width:${Math.round(Math.abs(x.u) / mx * 100)}%"></i></span><span class="v ${x.u >= 0 ? 'up' : 'dn'}">${sg(x.u, 1)}u</span></div>`).join('')}</div>` : ''}
 ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r => `<div class="row"><span class="n">${esc(marketName(r.inst, { short: true }))}</span><span class="l">${esc(r.label)}</span><span class="v">${Math.abs(r.dist * 100).toFixed(0)}%</span></div>`).join('')}</div>` : ''}`;
   }
@@ -131,11 +137,28 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     $('hl-board').innerHTML = show.map(x => `<button type="button" class="hl-chip" data-inst="${esc(x.key)}" aria-pressed="${S.pin === x.key}" title="Hold the chart on ${esc(marketName(x.key))}"><b>${esc(x.label)}</b> <span class="${cls(x.u ?? x.pct)}">${fin(x.u) ? `${sg(x.u)}u` : `${sg(x.pct)}%`}</span></button>`).join('') + (t.length > CHIPS ? `<button type="button" class="hl-chip" data-more="1">${S.allChips ? 'fewer' : `all ${t.length}`}</button>` : '');
     for (const b of sec.querySelectorAll('[data-seg]')) { b.setAttribute('aria-pressed', String(S.pinSeg === b.dataset.seg)); b.classList.toggle('now', S.current?.seg === b.dataset.seg); }
   }
-  function rundown() {
-    const el = $('hl-log'); if (!S.log.length) return;
-    el.innerHTML = S.log.map((it, i) => `<li data-i="${i}" class="${it === S.current ? 'now ' : ''}${(it.pri ?? 0) >= H.PRI.tape ? 'brk ' : ''}${it.earlier ? 'old ' : ''}f-${famOf(it)}"><span class="t">${it.timed === false ? '' : esc(H.londonTime(it.at))}</span><span><div class="k">${esc(it.kicker)}</div><div class="h">${esc(it.headline)}</div></span></li>`).join('');
+  // ── the timeline: the day on one bar, like a video's. Dots are events (close ones share a dot), the hump line is how busy it was, hollow marks are releases still to come ──
+  const after = o => (o ? `In the hour after: a ${o.sz >= 1.5 ? 'much bigger' : o.sz > 1 ? 'bigger' : 'smaller'} move than usual (${o.sz.toFixed(1)}×)${o.cont == null ? '' : o.cont > 0 ? ', and it carried on' : o.cont < 0 ? ', and it turned back' : ''}.` : '');
+  const tl = { dots: [], ahead: [], open: null };
+  function timeline() {
+    const el = $('hl-tl'), w = el.clientWidth; if (!S.from || !w) return; const from = S.from + P.DAY_START_H * 3600e3, to = S.from + P.DAY_END_H * 3600e3, t = now(), X = ms => ((ms - from) / (to - from)) * 100, its = shown();
+    $('hl-ses').innerHTML = [[0, 6, 'Asia'], [7, 12, 'London'], [12, 21, 'New York']].map(([a, b, n]) => `<span style="left:${X(from + a * 3600e3)}%;width:${((b - a) / 22) * 100}%">${n}</span>`).join('');
+    $('hl-hrs').innerHTML = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22].map(h => `<span style="left:${X(from + h * 3600e3)}%">${String(h).padStart(2, '0')}:00</span>`).join('');
+    const a = P.activity(its.filter(i => i.at <= t), { from, to }); $('hl-act').setAttribute('viewBox', `0 0 ${a.length - 1} 1`); $('hl-act').innerHTML = `<path d="M0,1 ${a.map((v, i) => `L${i},${(1 - v * 0.95).toFixed(3)}`).join(' ')} L${a.length - 1},1Z"/>`;
+    $('hl-done').style.width = `${Math.max(0, Math.min(100, X(t)))}%`;
+    tl.dots = P.clusters(its, { from, to, width: w }); tl.ahead = (Array.isArray(S.events) ? S.events : []).filter(e => +e?.ms > t && +e.ms <= to && /high|medium/i.test(e.impact ?? '')).map(e => ({ ms: +e.ms, who: e.country ?? '', name: e.event, high: /high/i.test(e.impact) })); const byMs = new Map(); for (const e of tl.ahead) byMs.set(e.ms, [...(byMs.get(e.ms) ?? []), e]); tl.ahead = [...byMs.values()];
+    $('hl-trk').innerHTML = tl.dots.map((c, i) => `<button type="button" data-d="${i}" class="f-${c.fam}${c.pri >= 80 ? ' big' : c.pri >= 56 ? ' mid' : ''}${c.items.some(q => q.rare) ? ' rare' : ''}${c.items.includes(S.current) ? ' now' : ''}" style="left:${(c.x / w * 100).toFixed(2)}%" aria-label="${esc(`${H.londonTime(c.top.at)} ${c.top.headline}`)}">${c.items.length > 1 ? c.items.length : ''}</button>`).join('') + tl.ahead.map((g, i) => `<button type="button" data-a="${i}" class="ah${g.some(e => e.high) ? ' hi' : ''}" style="left:${X(g[0].ms).toFixed(2)}%" aria-label="${esc(`Due ${H.londonTime(g[0].ms)} ${g[0].who} ${g[0].name}`)}"></button>`).join('');
+    $('hl-cnt').textContent = `Everything today (${its.length})`;
+    $('hl-log').innerHTML = [...its].sort((p, q) => q.at - p.at).map(it => `<li data-id="${esc(it.id)}" class="f-${famOf(it)}"><span class="t">${esc(H.londonTime(it.at))}</span><span><b>${esc(it.headline)}</b>${it.unusual ? ` <em>${esc(it.unusual)}</em>` : ''}${it.o ? ` <small>${esc(after(it.o))}</small>` : ''}</span></li>`).join('');
   }
-  const logItem = it => { S.log.unshift(it); if (S.log.length > MAX_LOG) S.log.length = MAX_LOG; };
+  function tip(btn) {
+    const el = $('hl-tip'); if (!btn) { el.hidden = true; return; }
+    const c = tl.dots[btn.dataset.d], g = tl.ahead[btn.dataset.a], line = q => `<div class="i f-${famOf(q)}"><em>${esc(H.londonTime(q.at))} · ${esc(q.kicker)}</em><b>${esc(q.headline)}</b>${q.sub ? `<span>${esc(q.sub)}</span>` : ''}${q.unusual ? `<span class="un">${esc(q.unusual)}</span>` : ''}${q.o ? `<span>${esc(after(q.o))}</span>` : ''}</div>`;
+    el.innerHTML = c ? [...c.items].sort((a, b) => b.pri - a.pri).slice(0, 4).map(line).join('') + (c.items.length > 4 ? `<p>and ${c.items.length - 4} more, in the list below</p>` : '') + '<p>Click to put it back on screen</p>' : g ? g.slice(0, 5).map(e => `<div class="i"><em>DUE ${esc(H.londonTime(e.ms))}</em><b>${esc(e.who)} ${esc(e.name)}</b></div>`).join('') : '';
+    el.hidden = false; const w = $('hl-tl').clientWidth, x = btn.offsetLeft, tw = el.offsetWidth; el.style.left = `${Math.max(4, Math.min(w - tw - 4, x - tw / 2))}px`;
+  }
+  /** Put a past item back on the screen, for one reading. */
+  function replay(it) { if (!it) return; if (!S.on) goOn(); stopVoice(); $('hl-tip').hidden = true; present(it); }
 
   // ── the sound ──
   function actx() { try { S.actx ??= new (win.AudioContext || win.webkitAudioContext)(); if (S.actx.state === 'suspended') S.actx.resume(); } catch { S.actx = null; } return S.actx; }
@@ -169,8 +192,7 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   // ── the director ──
   function present(it) {
     const seg = it.kind === 'segment', tok = ++S.token; S.current = it; S.busy = true; S.startedAt = now(); S.spoken += 1;
-    if (seg) { S.seg = it.seg; S.turns[it.seg] = (S.turns[it.seg] ?? 0) + 1; } else { if (!S.log.includes(it)) logItem(it); S.alerts = [it, ...S.alerts.filter(a => a !== it)].slice(0, 12); rundown(); }
-    lowerThird(it); showScene(it);
+    if (seg) { S.seg = it.seg; S.turns[it.seg] = (S.turns[it.seg] ?? 0) + 1; } lowerThird(it); showScene(it); timeline();
     if (!seg && (it.pri ?? 0) >= H.PRI.tape) { chime(); sting(it.kind === 'news' ? 'HEADLINE' : it.kind === 'release' ? 'DATA' : it.kicker); }
     say(it.say, () => { if (tok !== S.token) return; S.busy = false; S.lastEndAt = now(); S.ctl = null; }, voiceFor(it));
   }
@@ -195,30 +217,35 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   const status = () => { $('hl-st').textContent = S.err ? S.err : S.on ? `on air · prices ${S.snap?.at ? H.londonTime(Date.parse(S.snap.at)) : '–'} · scan ${S.scan?.at ? H.londonTime(Date.parse(S.scan.at)) : '–'} · ${S.queue.length} waiting` : ''; };
   const push = items => { for (const it of items) if (it && !prefs.mute.includes(famOf(it))) { S.queue.push({ ...it, queuedAt: now() }); if (voiceFor(it) === 'helix') try { S.voice?.prefetch?.(it.say); } catch { /* fetched when it is read */ } } status(); };
   async function pollMarkets() {
-    const j = await getJson('/api/market-live'), t = now();
+    const j = await getJson('/api/market-live');
     if (!j?.ok || !j.markets) { S.err = j?.error ? `Live layer: ${j.error}` : 'The live layer did not answer.'; status(); return; }
-    S.err = null; const r = H.detect(S.firstM ? null : S.snap, j, S.seenM, t), first = S.firstM; S.seenM = r.seen; S.firstM = false; S.snap = j;
-    push(H.rankEvents(r.events).map(e => H.lineFor(e, j)));
-    if (first) { const heard = new Set([...S.queue, ...S.log].map(q => q.headline)); for (const b of H.backlog(j, S.news, t)) if (!heard.has(b.headline)) S.log.push({ ...b, earlier: true, pri: 0 }); if (!S.focus) S.focus = Object.keys(j.markets)[0] ?? null; rundown(); }
+    S.err = null; S.snap = j; if (!S.focus) S.focus = Object.keys(j.markets)[0] ?? null;
     crawl(); board(); side(); nextUp(); if (S.scene === 'chart') { chartHead(); fetchChart(S.focus); }
   }
   async function pollScan() {
     const j = await getJson('/api/core/live-scan'); if (!j?.ok) return;
-    const r = D.detectScan(S.scan, j, S.oi, S.seenD, now()); S.seenD = r.seen; S.scan = j; push(r.events.slice(0, 3).map(D.deskLine)); side();   // at most three a minute: the strongest
+    S.scan = j; side();
+  }
+  /** The day log. The first answer fills the timeline and breaks nothing in; after that, what is new goes on air (at most four a minute, the strongest; an item inside a story is left to the story). */
+  async function pollDay() {
+    const j = await getJson(`/api/core/live-desk?rev=${S.rev}&date=${S.date ?? ''}`); if (!j?.ok) return;
+    const first = !S.loaded || j.date !== S.date; if (j.all) { S.day = []; } const at = new Map(S.day.map((x, i) => [x.id, i])), fresh = [];
+    for (const it of j.items) { if (at.has(it.id)) S.day[at.get(it.id)] = it; else S.day.push(it); if (!S.seen.has(it.id)) { S.seen.add(it.id); if (!first && !it.earlier && !it.inStory && now() - it.at < 8 * MIN) fresh.push(it); } }
+    Object.assign(S, { rev: j.rev, date: j.date, from: j.from, score: j.score ?? [], loaded: true }); if (fresh.length) push(fresh.sort((a, b) => b.pri - a.pri).slice(0, 4)); if (j.items.length || first) { timeline(); side(); }
   }
   async function pollOi() { const j = await getJson('/api/oi-today?reach=0'); if (j?.ok) S.oi = j; }
-  async function pollStocks() { const j = await getJson('/api/core/stock-tape'); if (!j?.ok) return; const r = D.detectStocks(S.stocks, j, S.seenS, now()); S.seenS = r.seen; S.stocks = j; push(r.events.slice(0, 2).map(D.deskLine)); newsLine(); }
-  async function pollEvents() { const j = await getJson('/api/events'); S.events = Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []; nextUp(); }
+  async function pollStocks() { const j = await getJson('/api/core/stock-tape'); if (!j?.ok) return; S.stocks = j; newsLine(); }
+  async function pollEvents() { const j = await getJson('/api/events'); S.events = Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []; nextUp(); timeline(); }
   async function pollEarn() { const j = await getJson('/api/earnings-ahead'); if (j?.ok) S.earn = j; }
   async function pollNews() {
-    const j = await getJson('/api/desk-news?hours=12&tier=2'); if (!j?.ok || !Array.isArray(j.items)) return;
-    const r = H.detectNews(j.items, S.seenN, now(), { first: S.firstN }); S.seenN = r.seen; S.firstN = false; S.news = j.items; push(r.events.map(e => ({ ...H.lineFor(e, S.snap), fam: 'news' }))); newsLine();
+    const j = await getJson('/api/desk-news?hours=12&tier=3'); if (!j?.ok || !Array.isArray(j.items)) return;
+    S.news = j.items; newsLine();
   }
   function goOn() {
     if (S.on) return; S.on = true; actx(); $('hl-air').setAttribute('aria-pressed', 'true'); $('hl-air-t').textContent = 'ON AIR'; $('hl-off').style.display = 'none';
-    Object.assign(S, { firstM: true, firstN: true, scan: null, queue: [], busy: false, lastEndAt: 0, seg: null });
-    pollNews().then(pollMarkets); pollOi().then(pollScan); pollStocks(); pollEvents(); pollEarn();
-    const every = (f, m) => win.setInterval(f, m * MIN); S.timers = [every(pollMarkets, 1), every(pollScan, 1), every(pollNews, 1.5), every(pollStocks, 3), every(pollOi, 10), every(pollEvents, 10), every(pollEarn, 120), every(nextUp, 0.5)]; status();
+    Object.assign(S, { loaded: false, rev: 0, queue: [], busy: false, lastEndAt: 0, seg: null });
+    pollNews().then(pollMarkets); pollOi().then(pollScan).then(pollDay); pollStocks(); pollEvents(); pollEarn();
+    const every = (f, m) => win.setInterval(f, m * MIN); S.timers = [every(pollMarkets, 1), every(pollScan, 1), every(pollDay, 0.5), every(timeline, 1), every(pollNews, 1.5), every(pollStocks, 3), every(pollOi, 10), every(pollEvents, 10), every(pollEarn, 120), every(nextUp, 0.5)]; status();
   }
   function goOff() {
     if (!S.on) return; S.on = false; S.token++; S.timers.forEach(t => win.clearInterval(t)); S.timers = []; stopVoice(); S.busy = false; S.queue = [];
@@ -230,15 +257,18 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   $('hl-voice').addEventListener('change', e => { prefs.voice = e.target.value; save(); stopVoice(); if (prefs.voice === 'browser') try { win.speechSynthesis?.getVoices(); } catch { /* none */ } });
   $('hl-readall').addEventListener('change', e => { prefs.readAll = e.target.checked; save(); });
   $('hl-chime').addEventListener('change', e => { prefs.chime = e.target.checked; save(); });
-  for (const c of sec.querySelectorAll('[data-fam]')) c.addEventListener('change', () => { prefs.mute = FAMS.map(f => f[0]).filter(f => !sec.querySelector(`[data-fam="${f}"]`).checked); save(); });
+  for (const c of sec.querySelectorAll('[data-fam]')) c.addEventListener('change', () => { prefs.mute = FAMS.map(f => f[0]).filter(f => !sec.querySelector(`[data-fam="${f}"]`).checked); save(); timeline(); side(); });
   $('hl-jump').addEventListener('click', e => { const k = e.target.closest('[data-seg]')?.dataset.seg; if (!k) return; S.pin = null; S.pinSeg = S.pinSeg === k ? null : k; cutTo(); });
   $('hl-board').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.more) { S.allChips = !S.allChips; board(); return; } S.pinSeg = null; S.pin = S.pin === b.dataset.inst ? null : b.dataset.inst; cutTo(); });
-  $('hl-log').addEventListener('click', e => { const it = S.log[+(e.target.closest('li[data-i]')?.dataset.i ?? -1)]; if (it) { lowerThird(it); if (it.scene !== 'stocks' && it.focus) showScene({ ...it, scene: 'chart' }); } });
-  for (const b of doc.querySelectorAll('#tabs [data-t]')) b.addEventListener('click', e => { S.visible = (e.currentTarget ?? e.target).dataset.t === 'live'; if (S.visible) win.setTimeout(() => { paint(); rundown(); startLoop(); }, 0); });
-  win.addEventListener('resize', () => paint());
+  $('hl-log').addEventListener('click', e => { const id = e.target.closest('li[data-id]')?.dataset.id; if (id) replay(S.day.find(i => i.id === id)); });
+  for (const k of ['mouseover', 'focusin']) $('hl-trk').addEventListener(k, e => tip(e.target.closest('button')));
+  $('hl-tl').addEventListener('mouseleave', () => tip(null)); $('hl-trk').addEventListener('focusout', () => tip(null));
+  $('hl-trk').addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.d) replay(tl.dots[b.dataset.d]?.top); else tip(b); });
+  for (const b of doc.querySelectorAll('#tabs [data-t]')) b.addEventListener('click', e => { S.visible = (e.currentTarget ?? e.target).dataset.t === 'live'; if (S.visible) win.setTimeout(() => { paint(); timeline(); startLoop(); if (!S.on && !S.loaded) { pollDay(); pollEvents(); } }, 0); });
+  win.addEventListener('resize', () => { paint(); timeline(); }); if (S.visible) { pollDay(); pollEvents(); }
   $('hl-fs').addEventListener('click', () => { const sc = $('hl-screen'); try { if (doc.fullscreenElement) doc.exitFullscreen(); else sc.requestFullscreen?.(); } catch { /* not allowed here */ } });
   doc.addEventListener('fullscreenchange', () => win.setTimeout(paint, 60));
   win.setInterval(tick, 1000); tick();
-  win.deskHelixLive = { on: goOn, off: goOff, show: k => { S.pinSeg = k; cutTo(); }, state: () => ({ on: S.on, seg: S.current?.seg ?? null, kind: S.current?.kind ?? null, scene: S.scene, focus: S.focus, pin: S.pin, pinSeg: S.pinSeg, queued: S.queue.length, logged: S.log.length, spoken: S.spoken, current: S.current?.headline ?? null }) };
+  win.deskHelixLive = { on: goOn, off: goOff, show: k => { S.pinSeg = k; cutTo(); }, state: () => ({ on: S.on, seg: S.current?.seg ?? null, kind: S.current?.kind ?? null, scene: S.scene, focus: S.focus, pin: S.pin, pinSeg: S.pinSeg, queued: S.queue.length, logged: S.day.length, dots: tl.dots.length, spoken: S.spoken, current: S.current?.headline ?? null }) };
   return true;
 }

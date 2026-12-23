@@ -67,8 +67,8 @@ export function detectScan(prev, next, oi, seen = {}, now = 0) {
       const side = m.z > 0 ? 'above' : 'below', a = Math.abs(m.z);
       if (a >= 3) { S[`str|${k}|${side}|2`] = now; fire(`str|${k}|${side}|3`, { kind: 'stretch', fam: 'vwap', pri: 78, inst: k, data: { z: m.z, side, band: 3, vwap: m.vwap } }, 6 * 3600e3); }
       else if (a >= 2) fire(`str|${k}|${side}|2`, { kind: 'stretch', fam: 'vwap', pri: 62, inst: k, data: { z: m.z, side, band: 2, vwap: m.vwap } }, 6 * 3600e3);
-      if (a >= 1) S[`away|${k}`] = Math.max(S[`away|${k}`] ?? 0, a);
-      if (S[`away|${k}`] >= 1 && fin(p?.z) && (Math.sign(p.z) !== Math.sign(m.z) || a < 0.1)) { const was = S[`away|${k}`]; delete S[`away|${k}`]; delete S[`str|${k}|above|2`]; delete S[`str|${k}|below|2`]; delete S[`str|${k}|above|3`]; delete S[`str|${k}|below|3`]; fire(`home|${k}`, { kind: 'home', fam: 'vwap', pri: was >= 2 ? 64 : 46, inst: k, data: { was, vwap: m.vwap } }, 3600e3); }
+      if (S[`away|${k}`] >= 1 && a < 1 && fin(p?.z) && (Math.sign(p.z) !== Math.sign(m.z) || a < 0.1)) { const was = S[`away|${k}`]; delete S[`away|${k}`]; delete S[`str|${k}|above|2`]; delete S[`str|${k}|below|2`]; delete S[`str|${k}|above|3`]; delete S[`str|${k}|below|3`]; fire(`home|${k}`, { kind: 'home', fam: 'vwap', pri: was >= 2 ? 64 : 46, inst: k, data: { was, vwap: m.vwap } }, 3600e3); }
+      if (a >= 1) S[`away|${k}`] = Math.max(S[`away|${k}`] ?? 0, a);   // after the check: a jump straight through VWAP to the far side is a stretch, not a return
     }
     const c = m.ema?.cross; if (c?.at) { const id = `ema|${k}|${c.at}`; if (!(id in S)) { S[id] = now; if (!first && now - c.at < 40 * 60_000) ev.push({ id, at: now, kind: 'ema', fam: 'ema', pri: 48, inst: k, data: { ...c, fast: m.ema.fast, slow: m.ema.slow } }); } }
     const L = levelsFor(k, next, oi); let said = 0;
@@ -112,7 +112,7 @@ export function deskLine(e) {
 // ── the programme ──
 export const BOARDS = { fx: { title: 'Currencies', keys: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD'] }, indices: { title: 'Stock indices', keys: ['NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'] }, cmd: { title: 'Commodities & crypto', keys: ['GOLD', 'SILVER', 'WTI', 'BRENT', 'NATGAS', 'COPPER', 'BTCUSD'] } };
 /** The screens, in running order. `btn` is the label on the button that jumps to it. */
-export const RUN = [['fx', 'Currencies'], ['chart', 'Chart'], ['news', 'Headlines'], ['levels', 'Levels'], ['indices', 'Indices'], ['stocks', 'Stocks'], ['vwap', 'VWAP'], ['strength', 'Strength'], ['oi', 'Options'], ['cmd', 'Commodities'], ['sectors', 'Sectors'], ['calendar', 'Coming up']];
+export const RUN = [['fx', 'Currencies'], ['chart', 'Chart'], ['news', 'Headlines'], ['levels', 'Levels'], ['indices', 'Indices'], ['stocks', 'Stocks'], ['vwap', 'VWAP'], ['strength', 'Strength'], ['oi', 'Options'], ['cmd', 'Commodities'], ['sectors', 'Sectors'], ['calendar', 'Coming up'], ['score', 'Scorecard']];
 const boardRows = (snap, keys) => keys.map(k => [k, mk(snap)[k]]).filter(([, m]) => fin(m?.last) && fin(m?.chgPct)).map(([k, m]) => ({ key: k, label: marketName(k), last: m.last, chg: fin(m.open) ? m.last - m.open : null, pct: m.chgPct, path: (m.path ?? []).filter(fin) }));
 const list = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0] ?? '');
 
@@ -163,14 +163,18 @@ export function segment(id, x) {
     const c = (snap?.ccy ?? []).filter(r => fin(+r?.score)).map(r => ({ ccy: r.ccy, score: +r.score })).sort((a, b) => b.score - a.score); if (c.length < 4) return null;
     return { ...base, kicker: 'CURRENCY STRENGTH', headline: `${c[0].ccy} strongest, ${c.at(-1).ccy} weakest`, sub: snap.tape?.label ? `live risk tape: ${snap.tape.label}` : '', data: { rows: c }, say: `Currency strength since midnight in London: the ${plainCurrency(c[0].ccy)} leads, then the ${plainCurrency(c[1].ccy)}. The ${plainCurrency(c.at(-1).ccy)} is the weakest.` };
   }
-  if (id === 'news') {
-    const n = (x.news ?? []).filter(h => newsTier(h) <= 2 && fin(h?.ms) && now - h.ms <= 12 * 3600e3).sort((a, b) => b.ms - a.ms).slice(0, 12); if (!n.length) return null;
+  if (id === 'news') {   // a thin wire is filled from tier 3
+    const all = (x.news ?? []).filter(h => fin(h?.ms) && now - h.ms <= 12 * 3600e3).sort((a, b) => b.ms - a.ms), main = all.filter(h => newsTier(h) <= 2).slice(0, 12), n = main.length >= 4 ? main : [...main, ...all.filter(h => newsTier(h) === 3).slice(0, 4 - main.length)]; if (!n.length) return null;
     const at = (turn * 4) % n.length, rows = [...n, ...n].slice(at, at + Math.min(4, n.length));
     return { ...base, kicker: 'TOP NEWS', headline: rows[0].title, sub: [rows[0].source, londonTime(rows[0].ms)].filter(Boolean).join(' · '), link: rows[0].link ?? null, data: { rows: rows.map(h => ({ t: londonTime(h.ms), title: h.title, source: h.source ?? '', tier: newsTier(h), keys: (h.touches ?? []).slice(0, 4) })) }, say: `On the wire. ${rows.slice(0, 3).map(h => `${String(h.title).replace(/[.!?]*$/, '')}.`).join(' ')}` };
   }
   if (id === 'calendar') {
     const ev = comingUp(x.events, now, 5), e = (x.earn?.rows ?? []).slice(0, 4); if (!ev.length && !e.length) return null;
     return { ...base, kicker: 'COMING UP', headline: ev.length ? `Next: ${ev[0].who} ${ev[0].name}, ${ev[0].at} London` : `Next to report: ${e[0].name}`, sub: ev.length ? inWords(ev[0].inMin) : `${e[0].date}, ${e[0].when}`, data: { events: ev, earnings: e }, say: `${ev.length ? `Coming up on the calendar: ${list(ev.slice(0, 3).map(q => `${q.who} ${q.name} at ${q.at.replace(':', ' ')}`))}, London time.` : ''}${e.length ? ` Next of the big companies to report: ${list(e.slice(0, 3).map(q => q.name))}.` : ''}`.trim() };
+  }
+  if (id === 'score') {
+    const r = (x.score ?? []).filter(q => q.n), n = Math.max(0, ...r.map(q => q.n)); if (n < 10 && x.pinned !== 'score') return null; const ok = r.filter(q => !q.thin), b = [...ok].sort((p, q) => Math.abs(q.bigger - 50) - Math.abs(p.bigger - 50))[0];
+    return { ...base, kicker: 'THE SCORECARD', headline: b ? `After "${b.label.toLowerCase()}", the next hour was bigger than usual ${b.bigger}% of the time` : 'The scorecard is still filling', sub: b ? `${b.n} alerts over ${b.days} days · a coin toss is 50%` : 'needs 30 alerts on 10 different days before it says anything', record: 'A running count, not a tested result: alerts bunch on busy days, and busy days stay busy.', data: { rows: r }, say: b ? `The scorecard. After ${b.label.toLowerCase()}, the next hour was bigger than usual ${b.bigger} percent of the time, over ${b.n} alerts. A coin toss is fifty.` : 'The scorecard is still filling. It needs thirty alerts on ten different days before it says anything.' };
   }
   return null;
 }

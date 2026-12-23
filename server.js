@@ -39442,7 +39442,7 @@ try {
   });
 } catch (e) { console.warn('[helix] memory routes not mounted:', e.message); }
 // Helix Live's scanner (js/core/liveScan.js, layer 3): the session VWAP and how stretched price is from it, 20/50 EMA state, the prior day's high / low / value area,
-// the Asia range and the prices the last weeks turned at, for fourteen markets. ON REQUEST ONLY (nothing runs unless a Helix Live tab is on air): one pass is
+// the Asia range and the prices the last weeks turned at, for fourteen markets. Run by the day log below and by a page on air: one pass is
 // fourteen small OANDA requests, held a minute for every viewer; the three weeks of history behind it is read once per market per UTC day.
 // GET /api/core/live-scan · /api/core/live-scan/chart?inst=NQ (that market's candles, VWAP, EMAs and levels, from the same pass).
 const _lsHist = new Map(), _lsLive = { at: 0, v: null, bars: {}, inflight: null };
@@ -39476,22 +39476,43 @@ app.get('/api/core/live-scan/chart', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // GET /api/core/stock-tape (js/core/stockTape.js, layer 1): the large US names and sector funds against their previous close, with the latest headlines on the
-// four biggest movers. On request only; held 3 minutes in US hours, 20 minutes outside them; a symbol's headlines are held 20 minutes.
+// four biggest movers. For a page, or the day log below; held 3 minutes in US hours, 20 minutes outside them; a symbol's headlines are held 20 minutes.
 const _stTape = { at: 0, v: null, inflight: null }, _ymd = ms => new Date(ms).toISOString().slice(0, 10);
-app.get('/api/core/stock-tape', async (_req, res) => {
+async function _stockTape(maxAgeMs = null) {
+  if (!_stTape.v || Date.now() - _stTape.at > (maxAgeMs ?? (_stTape.v.open ? 3 : 20) * 60_000)) {
+    _stTape.inflight ??= (async () => {
+      const [ST, { pull }] = await Promise.all([import('./js/core/stockTape.js'), import('./js/core/pull.js')]), t = Date.now(), key = process.env.FINNHUB_KEY;
+      const v = await ST.load({ chart: s => _yahooChart(s, 'interval=5m&range=1d', { timeoutMs: 12_000 }),
+        news: key ? s => pull(`https://finnhub.io/api/v1/company-news?symbol=${encodeURIComponent(s)}&from=${_ymd(t - 2 * 864e5)}&to=${_ymd(t)}&token=${key}`, { as: 'json', timeoutMs: 12_000, label: 'Finnhub company news HTTP', maxAgeMs: 20 * 60_000, cacheTag: 'coNews' }) : null }, t);
+      if (v.ok || !_stTape.v) Object.assign(_stTape, { at: v.ok ? t : t - 19 * 60_000, v });
+    })().finally(() => { _stTape.inflight = null; });
+    await _stTape.inflight;
+  }
+  return _stTape.v?.ok ? _stTape.v : { ok: false, error: 'no stock prices came back' };
+}
+app.get('/api/core/stock-tape', async (_req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await _stockTape()); } catch (e) { res.status(502).json({ ok: false, error: e.message }); } });
+// HELIX LIVE'S LOG OF THE DAY (js/helixLiveRecorder.js, layer 5; service helixLiveLog): what happened, when, how unusual it was for the time of day, several markets
+// moving together told as one story, and an hour later what price did. GET /api/core/live-desk?rev=&date= : the day so far, or only what changed since `rev`.
+// A pass a minute while a page is asking (the last 3 minutes), every other minute when nobody is; stocks every 15 minutes then, in US hours only. No model call.
+const _hlLog = { rec: null, askedAt: 0, n: 0 };
+async function _hlRec() {
+  if (_hlLog.rec) return _hlLog.rec;
+  const [{ createRecorder }, LS, OC] = await Promise.all([import('./js/helixLiveRecorder.js'), import('./js/core/liveScan.js'), import('./js/oiConfluence.js')]);
+  const usHours = () => { const d = new Date(), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return ![0, 6].includes(d.getUTCDay()) && m >= 13 * 60 + 30 && m <= 21 * 60; };
+  _hlLog.rec ??= createRecorder({ now: () => Date.now(), get: k => kv.getStrict(k), put: (k, v) => kv.put(k, v, k.startsWith('helix_live_day_') ? { expirationTtl: 120 * 86400 } : undefined),
+    market: async () => _mlPayload(), news: async () => (await _nwLoad()).wire ?? [], scan: () => _liveScanPass(), bars: k => _lsLive.bars[k] ?? null,
+    usual: (k, sec) => LS.usualHour(_lsHist.get(`${k}|${LS.dayStartOf(Math.floor(Date.now() / 1000))}`), sec),
+    oi: async () => { const [store, q] = await Promise.all([_coreOiRead(kv, { kvSafe: true }), _coreOiStore().catch(() => null)]), bad = q?.quality?.byKey ?? {}; return { pairs: Object.entries(store ?? {}).filter(([k]) => bad[k] !== 'fail').map(([pair, inst]) => ({ pair, levels: OC.oiStoreToLevels(inst) })) }; },
+    stocks: async () => (usHours() ? _stockTape(Date.now() - _hlLog.askedAt < 180_000 ? null : 15 * 60_000) : null) });
+  return _hlLog.rec;
+}
+svcInterval('helixLiveLog', async () => { const watched = Date.now() - _hlLog.askedAt < 180_000; if (!watched && _hlLog.n++ % 2) return; if (!_fxWeekOpen(Date.now()) && !watched) return; await (await _hlRec()).tick(); }, 60_000);
+app.get('/api/core/live-desk', async (req, res) => {
   try {
-    res.set('Cache-Control', 'no-store');
-    if (!_stTape.v || Date.now() - _stTape.at > (_stTape.v.open ? 3 : 20) * 60_000) {
-      _stTape.inflight ??= (async () => {
-        const [ST, { pull }] = await Promise.all([import('./js/core/stockTape.js'), import('./js/core/pull.js')]), t = Date.now(), key = process.env.FINNHUB_KEY;
-        const v = await ST.load({ chart: s => _yahooChart(s, 'interval=5m&range=1d', { timeoutMs: 12_000 }),
-          news: key ? s => pull(`https://finnhub.io/api/v1/company-news?symbol=${encodeURIComponent(s)}&from=${_ymd(t - 2 * 864e5)}&to=${_ymd(t)}&token=${key}`, { as: 'json', timeoutMs: 12_000, label: 'Finnhub company news HTTP', maxAgeMs: 20 * 60_000, cacheTag: 'coNews' }) : null }, t);
-        if (v.ok || !_stTape.v) Object.assign(_stTape, { at: v.ok ? t : t - 19 * 60_000, v });
-      })().finally(() => { _stTape.inflight = null; });
-      await _stTape.inflight;
-    }
-    res.json(_stTape.v?.ok ? _stTape.v : { ok: false, error: 'no stock prices came back' });
-  } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
+    res.set('Cache-Control', 'no-store'); const cold = Date.now() - _hlLog.askedAt > 180_000; _hlLog.askedAt = Date.now();
+    const rec = await _hlRec(); if ((cold || !rec.view().ok) && svcEnabled('helixLiveLog')) await rec.tick();
+    const v = rec.view(Number(req.query.rev) || 0, String(req.query.date ?? '') || null); res.json(v.ok ? v : { ok: false, error: svcEnabled('helixLiveLog') ? 'the day log has not run yet' : 'the day log is switched off (service helixLiveLog)' });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // The Oracle Ledger (js/oracleLedgerRoutes.js, layer 6: a view over hand-kept notes): every dated market call on file (the podcast's Calls to Score table,
 // Crown Watch, the intake notes) with the outcome that was WRITTEN DOWN for it, and Helix's own description scorecard in a separate panel. Read-only,

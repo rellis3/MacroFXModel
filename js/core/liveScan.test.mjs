@@ -20,6 +20,9 @@ assert.ok(m.levels.filter(l => l.kind === 'turn').every(l => (l.label === 'resis
 assert.equal(L.scanMarket(h, today.slice(0, 3), now), null); assert.equal(L.scanMarket(null, today, now), null); assert.equal(L.scanMarket(h, [], now), null);
 // a bar after `now` is never read
 assert.deepEqual(L.scanMarket(h, [...today, { ...today.at(-1), time: now + 300, close: 9 }], now), m);
+// the same clock on earlier days
+assert.equal(h.clock.rng[20].length, 15); assert.ok(h.clock.rng[47][0] >= h.clock.rng[10][0], 'a range only grows'); assert.ok(L.usualHour(h, now) > 0); assert.equal(L.usualHour(null, now), null);
+assert.deepEqual(m.rank.z, { more: 0, n: 15 }, 'no earlier day had been this far from VWAP by now'); assert.ok(L.scanMarket(h, day(D0, 1.1).slice(0, 120), now).rank.rng.more > 0);
 const c = L.chartOf(h, today, now); assert.equal(c.bars.length, 120); assert.equal(c.bars[0].length, 6); assert.ok(c.emaSeries.length > 20); assert.equal(c.bars.at(-1)[5], m.vwap);
 assert.deepEqual(L.closesAt([{ time: 0, close: 1 }, { time: 600, close: 2 }, { time: 900, close: 3 }], 900, 1000), [{ t: 0, c: 2 }], 'an unfinished 15 minutes is not a bar');
 const s = L.shape([{ time: '2026-12-23T00:05:00Z', volume: 5, complete: false, mid: { o: '1', h: '2', l: '0.5', c: '1.5' } }, { time: '2026-12-23T00:00:00Z', volume: 3, complete: true, mid: { o: '1', h: '1', l: '1', c: '1' } }, { time: 'x' }]);

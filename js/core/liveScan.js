@@ -68,6 +68,30 @@ export function turningPrices(bars, adr, { side = 3, within = 0.06, minTests = 3
   close(); return out;
 }
 
+/**
+ * THE SAME CLOCK ON EARLIER DAYS, so a reading can be called unusual or not. For every half hour of the UTC day, one value per prior day:
+ *   rng   the day's range so far, by that time            z   the furthest price had been from VWAP by then (in sigma)
+ *   hr    how far price then moved over the next hour, up or down (absolute)
+ */
+export const SLOT = 1800;
+export function clockBook(days, sigma) {
+  const N = DAY / SLOT, book = { rng: [], z: [], hr: [] }; for (const k of Object.keys(book)) for (let i = 0; i < N; i++) book[k].push([]);
+  for (const d of days) {
+    const { vwap } = computeSessionVwap(d.bars), at = new Map(d.bars.map(b => [b.time - d.dayStart, b.close])); let hi = -Infinity, lo = Infinity, zm = 0, j = 0;
+    for (let i = 0; i < N; i++) {
+      const end = (i + 1) * SLOT; for (; j < d.bars.length && d.bars[j].time - d.dayStart < end; j++) { const b = d.bars[j]; hi = Math.max(hi, b.high); lo = Math.min(lo, b.low); if (sigma > 0) zm = Math.max(zm, Math.abs(b.close - vwap[j]) / sigma); }
+      if (hi > lo) { book.rng[i].push(hi - lo); if (sigma > 0) book.z[i].push(+zm.toFixed(3)); }
+      const a = at.get(i * SLOT), b = at.get(i * SLOT + 3600); if (fin(a) && fin(b)) book.hr[i].push(Math.abs(b - a));
+    }
+  }
+  return book;
+}
+const slotOf = sec => Math.floor((sec % DAY) / SLOT);
+/** { more, n }: on how many of the n earlier days was the value by this time of day at least this large. Null under ten days. */
+const rankIn = (arr, v) => (arr?.length >= 10 && fin(v) ? { more: arr.filter(x => x >= v).length, n: arr.length } : null);
+/** The usual next-hour move from this clock time (median of the prior days), or null. */
+export const usualHour = (hist, atSec) => { const a = hist?.clock?.hr?.[slotOf(atSec)]; return a?.length >= 10 ? median(a) : null; };
+
 /** What the bars BEFORE dayStart say. Null without a full prior day. */
 export function history(bars, dayStart) {
   const before = (bars ?? []).filter(b => b.time < dayStart && !b.forming), days = groupUtcDays(pack(before), MIN_DAY_BARS);
@@ -75,7 +99,8 @@ export function history(bars, dayStart) {
   const last = days.at(-1), r = range(last.bars), va = valueArea(buildHistogram(last.bars));
   const adr = median(days.map(d => { const x = range(d.bars); return x.hi - x.lo; }));
   const rms = days.map(d => sessionRmsFromVwap(d.bars, computeSessionVwap(d.bars).vwap)).filter(v => v > 0);
-  return { dayStart, days: days.length, adr, sigma: rms.length >= MIN_SIGMA_DAYS ? median(rms.slice(-20)) : null, sigmaDays: rms.length,
+  const sigma = rms.length >= MIN_SIGMA_DAYS ? median(rms.slice(-20)) : null;
+  return { dayStart, days: days.length, adr, sigma, sigmaDays: rms.length, clock: clockBook(days, sigma),
     prior: { date: new Date(last.dayStart * 1000).toISOString().slice(0, 10), hi: r.hi, lo: r.lo, close: last.bars.at(-1).close, poc: sig(va?.poc), vah: sig(va?.vah), val: sig(va?.val) },
     turns: turningPrices(before, adr), tail: before.slice(-700).map(b => ({ time: b.time, close: b.close })) };
 }
@@ -100,8 +125,8 @@ export function scanMarket(hist, todayBars, now) {
   if (ar) { add('asiah', 'Asia high', ar.hi); add('asial', 'Asia low', ar.lo); }
   for (const t of hist.turns) add('turn', px < t.price ? 'resistance' : 'support', t.price, { tests: t.tests });
   const levels = L.map(l => ({ ...l, dist: +((l.price - px) / hist.adr).toFixed(4) })).filter(l => Math.abs(l.dist) <= 1.5).sort((a, b) => Math.abs(a.dist) - Math.abs(b.dist)).slice(0, 14);
-  const e = emaState(hist, today, now);
-  return { last: sig(px), at: last.time * 1000, open: sig(today[0].open), hi: sig(r.hi), lo: sig(r.lo), adr: sig(hist.adr), used: +((r.hi - r.lo) / hist.adr).toFixed(3),
+  const e = emaState(hist, today, now), slot = slotOf(now), zNow = hist.sigma > 0 ? Math.abs(px - vw) / hist.sigma : null;
+  return { rank: { rng: rankIn(hist.clock?.rng[slot], r.hi - r.lo), z: rankIn(hist.clock?.z[slot], zNow) }, last: sig(px), at: last.time * 1000, open: sig(today[0].open), hi: sig(r.hi), lo: sig(r.lo), adr: sig(hist.adr), used: +((r.hi - r.lo) / hist.adr).toFixed(3),
     vwap: sig(vw), z: hist.sigma > 0 ? +((px - vw) / hist.sigma).toFixed(2) : null, sigma: sig(hist.sigma), sigmaDays: hist.sigmaDays,
     ema: e?.state ?? null, dev: dev ? { poc: sig(dev.poc), vah: sig(dev.vah), val: sig(dev.val) } : null, levels };
 }
