@@ -101,3 +101,26 @@ Score: value 3, answerable 2, mechanism 1, novelty 2, cost 1. Run after Q1, and 
 
 ## Owner calls
 - Pick none, any or all. Q1 is a cheap re-run and feeds the other two.
+
+### Q4. Does hot short-run core inflation lift breakevens, or yields too? — score 7/15
+
+> When 3-month annualised core CPI runs at least 0.5pp above the 12-month rate, read the next 1 and 3 months of the
+> 10-year breakeven, the real yield and gold, against all other months and a shuffled-date placebo.
+
+| | |
+|---|---|
+| Construct | 3m annualised minus 12m core CPI (CPILFESL, first-release vintages); ΔT10YIE, ΔDFII10, gold log return |
+| Knowable when | the CPI release day; outcomes start the next session |
+| Condition | gap at least +0.5pp; mirror at least −0.5pp |
+| Horizons | 1 / 3 months |
+| Noise threshold | block-shuffled release dates |
+| Benchmark / control / mirror | all months; the mirror gap |
+| Mechanism | if markets under-react to the recent pace, breakevens catch up later (her claim) |
+| Builds on | `which-gold` CONTEXT; `oil-to-breakevens` NULL |
+| Data & power | monthly from 2003, a few dozen separate episodes: large effects only |
+| If yes → | a context line beside the gold card |
+| If no → | stop reading the 3m/12m gap as a breakeven or gold signal |
+| Falsifier | the outcomes sit inside the placebo band |
+
+Source: Marilee Cordova, 2026-12-22 clip. A monthly quick look (2026-12-23, not this test) found breakeven rises mostly
+arrive with nominal yield rises.
