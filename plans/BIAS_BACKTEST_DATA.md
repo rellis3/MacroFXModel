@@ -17,6 +17,8 @@ stood), (2) prices, (3) trading costs including overnight financing, because the
 | Overnight financing, history | `data/costs/financing_daily.parquet` (instrument, date, long_pct, short_pct, source) + `financing_calibration.json` | 75 OANDA instruments incl. all 42 board assets, daily from 2004-01-01; `source='observed'` on captured days, `'model'` before | `python scripts/costs/financing_model.py` |
 | Bid/ask minute history | `data/m1_bidask/<key>_m1.parquet` | 34 held since 2026-10 (2016-10 on), extended to 2026-12; 7 added: silver, platinum, Brent, WTI, natgas, copper, Nikkei (10 years) | `scripts/fetch_m1_oanda.py --price BAM` then `scripts/costs/merge_bidask_tail.py`, quality `scripts/costs/check_bidask.py` |
 
+Bid/ask done 2026-12-23: all 41 run to 2026-12-23. Merge found no gaps. Quality: no crossed bars anywhere; silver has 202 outlier bars; usdjpy 6,298 and usdchf 3,158 zero-spread bars. `check_bidask.py` has no pip size for the 7 new keys, so read their spreads in bps (median / p90): silver 7.6/13.0, platinum 18.5/36.1, Brent 4.6/7.8, WTI 4.7/8.1, natgas 22.1/34.7, copper 4.7/5.9, Nikkei 3.0/5.2.
+
 ### How to use them point-in-time
 
 - **ALFRED:** `released` is the release day. Use a value only in sessions that START after it (a 13:30 London release is not
