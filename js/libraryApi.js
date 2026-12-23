@@ -31,6 +31,8 @@
  */
 import { buildBlocks, plainText, conclusion, abstractOf } from './paperText.js';
 import { cleanBlocks } from './paperStamps.js';
+import { DESK_EVIDENCE } from './deskEvidence.js';
+import { citing, paperStatus } from './core/paperStatus.js';
 import { cardLine } from './library/summary.js';
 import { flatTextToPages } from './paperPages.js';
 import { createMath, resolveLatex, mergeLatexIntoBlocks, validateLatex } from './libraryMath.js';
@@ -109,6 +111,8 @@ export function mergeTagOverride(cur, { add = [], remove = [] } = {}) {
 }
 
 // ── the factory ────────────────────────────────────────────────────────────────────────────────────────────────
+/** "Does it still work?" (js/core/paperStatus.js) from the Evidence Book entries that name the paper. A fault leaves the section out, never the paper. */
+const stillOf = p => { try { return paperStatus(p, citing(p, DESK_EVIDENCE)); } catch { return null; } };
 export function createLibraryApi(deps) {
   const { kv, r2, keys, uploadKey, extractPages, tts, readTodoMd, readFreeSources, lessonFiles, cases } = deps;
   let freeMap = null;   // lazily loaded, fail-safe
@@ -293,7 +297,7 @@ export function createLibraryApi(deps) {
       } catch (e) { log.warn?.(`[library] math ${id}: ${e.message}`); blocks = blocks.map(({ src, ...b }) => b); }
     }
     blocks = await withFigNotes(id, blocks);
-    return reply(200, { ok: true, paper: { ...p, pages: doc?.pages ?? p.pages, theory: theoryOf(p) }, blocks, pageSize: doc?.pageSize ?? {}, pages: doc?.pages ?? p.pages ?? null });
+    return reply(200, { ok: true, paper: { ...p, pages: doc?.pages ?? p.pages, theory: theoryOf(p), still: stillOf(p) }, blocks, pageSize: doc?.pageSize ?? {}, pages: doc?.pages ?? p.pages ?? null });
   };
 
   H.search = async ({ query }) => {

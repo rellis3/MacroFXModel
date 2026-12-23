@@ -357,6 +357,7 @@ async function load() {
     if (!j?.ok || !Array.isArray(j.calls) || !j.tallies) return fail(`The ledger could not be loaded${j?.error ? ` (${j.error})` : ''}. Nothing is shown rather than something made up.`);
     take(j);
     render();
+    if (location.hash === '#overdue') $('overdue').scrollIntoView({ block: 'start' });
   } catch (e) { fail('The ledger could not be reached. Check the connection and reload the page.'); }
 }
 function take(j) { DATA = { ...j, calls: j.calls.map(c => ({ ...c, speakers: Array.isArray(c.speakers) ? c.speakers : [] })), overdue: j.overdue ?? [], sources: j.sources ?? [] }; }
