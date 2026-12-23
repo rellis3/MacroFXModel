@@ -124,6 +124,14 @@ export function inShortHtml(p) {
     (s.evidence ? `<p class="lib-ev ${s.evidence.tone}">${esc(s.evidence.text)}</p>` : '') +
     (s.note ? `<p class="lib-sum-note">${esc(s.note)}</p>` : '') + `</section>`;
 }
+/** HTML for "Does it still work?" from the server's `still` (js/core/paperStatus.js): the claim, what a test of ours that names the paper found, what counts against it, what would settle it. */
+export function stillHtml(p) {
+  const s = p?.still; if (!s) return ''; const row = (k, h) => (h ? `<div class="lib-st-row"><div class="k">${k}</div><div>${h}</div></div>` : '');
+  const tests = s.tests.map(t => `<li><b>${esc(t.says)}:</b> <a href="/evidence.html#ev-${encodeURIComponent(t.id)}" target="_blank" rel="noopener">${esc(t.claim)}</a>${t.result ? `<small>${esc(t.result)}</small>` : ''}</li>`).join('');
+  return `<section class="lib-sum lib-still" aria-labelledby="sumStillH"><div class="lib-kicker" id="sumStillH">Does it still work?</div><p class="lib-ev ${s.tone}">${esc(s.word)}</p><p>${esc(s.text)}</p>` +
+    row('The claim', s.claim ? esc(s.claim) : s.read ? '' : 'The desk has not read this paper yet.') + row('What the authors found', esc(s.effect)) + row('What our test found', tests ? `<ul>${tests}</ul>` : '') +
+    row('What counts against it', s.doubts.length ? `<ul>${s.doubts.map(d => `<li><b>${esc(d.label)}.</b> ${esc(d.text)}${d.from ? ` <a href="/evidence.html#ev-${encodeURIComponent(d.from)}" target="_blank" rel="noopener">our test</a>` : ''}</li>`).join('')}</ul>` : '') + row(s.tests.length ? 'What would change our mind' : 'What would settle it', esc(s.change)) + '</section>';
+}
 /** HTML for the How it could help us card (carries the "Test this idea" button, id caseBtn). */
 export function helpHtml(p) {
   const h = helpUs(p);

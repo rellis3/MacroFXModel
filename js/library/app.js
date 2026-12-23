@@ -486,7 +486,7 @@ async function openPaper(id) {
   st.cur = { paper: p, blocks: d.blocks || [], pageSize: d.pageSize || {} };
   document.title = p.title + ' — Library';
   $('readerHead').innerHTML = headHtml(p);
-  $('readerSummary').innerHTML = SUM.inShortHtml(p) + SUM.helpHtml(p);
+  $('readerSummary').innerHTML = SUM.inShortHtml(p) + SUM.stillHtml(p) + SUM.helpHtml(p);
   $('viewNotes').innerHTML = notesHtml(p);
   if (d.blocks && d.blocks.length) {
     $('blocks').innerHTML = blocksHtml(d.blocks);

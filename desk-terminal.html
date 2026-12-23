@@ -1639,7 +1639,7 @@ function assetCard(n, c, full = false) {
 ${callLinesHtml(c, full)}${globalThis.releaseImpactHtml?.(D.impact?.[n], { full }) ?? ''}
 ${commentaryHtml(c, full)}
 ${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
-<div class="lv" data-lv-asset="${esc(n)}"></div><div class="lv" data-sr-asset="${esc(n)}"></div>${full ? `${c.levels ? '' : noLevels()}<div class="tfp-host" id="achart-tf"></div><div class="achart" id="achart"></div>` : (c.levels ? ladder(c, n) : noLevels()) + (globalThis.newsLatestLine?.(D.news, n, c.rating) ?? '') + planFold(n, c)}
+<div class="lv" data-lv-asset="${esc(n)}"></div><div class="lv" data-sr-asset="${esc(n)}"></div><div data-cof="${esc(n)}"${full ? ' data-cof-full' : ''}></div>${full ? `${c.levels ? '' : noLevels()}<div class="tfp-host" id="achart-tf"></div><div class="achart" id="achart"></div>` : (c.levels ? ladder(c, n) : noLevels()) + (globalThis.newsLatestLine?.(D.news, n, c.rating) ?? '') + planFold(n, c)}
 ${full ? `${deskView(n)}${globalThis.analyseBoxHtml?.(n) ?? ''}${globalThis.whatDrivesHtml?.(n) ?? ''}${planFold(n, c, true)}<p class="muted">The ladder is today's forecast range (p50, p75, p90 each side of the open); with "Levels &amp; trade plan" open it also marks the entry zone (purple) and the invalidation where the plan names them. ${esc(KEPT_NOTE)} The chip beside the call is its evidence grade: a validated rule firing on the call's side, or an untested lean with no measured edge.</p>` : `<div style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted">Read full analysis →</span>${/LONG|SHORT/.test(c.rating ?? '') ? `<button class="btn" type="button" data-analyse="${esc(n)}" style="padding:3px 10px" title="A deep read of this market against its own drivers, on DeepSeek (about a cent)">✦ Analyse</button>` : ''}</div>`}</div>`;
 }
 function deskView(n) {
@@ -2125,6 +2125,7 @@ setInterval(() => { if (!document.hidden) { ANA = null; ASC = null; load(); if (
 <script type="module" src="js/terminal/ratesReadView.js"></script>
 <script type="module" src="js/terminal/liveLayer.js"></script>
 <script type="module" src="js/terminal/sizeReads.js"></script>
+<script type="module" src="js/terminal/callsOnFile.js"></script>
 <script type="module" src="js/terminal/biasRecordView.js"></script>
 <script type="module" src="js/terminal/factorScorecardView.js"></script>
 <script type="module" src="js/terminal/pricedVsDeskView.js"></script>

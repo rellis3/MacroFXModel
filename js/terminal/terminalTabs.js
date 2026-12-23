@@ -150,7 +150,7 @@ function renderToday() {
   const root = el('today'); if (!root) return;
   if (!root.dataset.built) {
     root.dataset.built = '1';
-    root.innerHTML = `<div class="card glow" id="tt-chain">${loading('the chain')}</div>
+    root.innerHTML = `<div data-cof-due></div><div class="card glow" id="tt-chain">${loading('the chain')}</div>
 ${sec('Global Read', 'every engine weighted by its evidence · coincident description, not a forecast')}<div id="tt-gr">${loading('the Global Read')}</div>
 ${sec('Day Read', 'one row per market, verdict first')}<div class="card" id="tt-day">${loading('the Day Read')}</div>
 <div class="tt-grid2" style="margin-top:14px"><div><div class="sec tt-sec" style="margin-top:0"><h2>Desk watch</h2><span class="lbl">conditions checked every 15 min</span></div><div class="card" id="tt-watch">${loading('the watch')}</div></div>

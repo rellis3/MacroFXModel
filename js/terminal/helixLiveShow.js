@@ -43,6 +43,7 @@ export function facts(inst, x, n = 6) {
   add('with', 'MOVING WITH IT', together(inst, x));
   const h = wire(inst, x); if (h) add('wire', 'ON THE WIRE', `${londonTime(h.ms)}: ${stop(h.title)}`, 'news');
   add('then', 'EARLIER TODAY', earlier(inst, x));
+  const c = x.calls?.[inst]?.find(r => !r.late && r.checkBy); if (c) add('call', 'SOMEONE’S CALL', `${c.who}: “${stop(c.call.length > 110 ? `${c.call.slice(0, 110).replace(/\s+\S*$/, '')}…` : c.call)}”${c.checkBy ? `, check by ${c.checkBy.split('-').reverse().join('/')}` : ''}`);
   const L = D.levelsFor(inst, x.scan, x.oi), l = L.find(r => Math.abs(r.dist) <= 0.35); if (l) add('level', 'NEAREST LEVEL', `${cap(D.levelName(l))} at ${fmtPx(l.price)}, ${Math.max(1, Math.round(Math.abs(l.dist) * 100))}% of a usual day away`, 'lvl');
   const w = L.find(r => ['call_wall', 'put_wall'].includes(r.kind) && r !== l); if (w) add('oi', 'IN THE OPTIONS', `${cap(w.label)} at ${fmtPx(w.price)}, ${w.dist > 0 ? 'above' : 'below'} price`, 'lvl');
   if (fin(q?.z) && Math.abs(q.z) >= 1) add('vwap', 'AGAINST VWAP', `${Math.abs(q.z).toFixed(1)}σ ${q.z > 0 ? 'above' : 'below'} the day’s average price`);

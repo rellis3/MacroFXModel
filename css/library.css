@@ -306,3 +306,10 @@ body.lib-listen-open{--listen-h:96px}
 .lib-lb-why{font-size:13px;color:var(--text2);line-height:1.45}
 @media (min-width:520px){.lib-lb-form{grid-template-columns:minmax(0,1fr) auto}}
 .lib-more{display:block;width:100%;margin:14px 0 4px;min-height:44px}
+
+.lib-still{grid-column:1/-1}
+.lib-still .lib-ev{display:inline-block;margin-top:0!important}
+.lib-st-row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 18px;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--border);font-size:14.5px}
+.lib-st-row .k{font-size:13px;color:var(--text3)}
+.lib-still li small{display:block;color:var(--text3);font-size:13px;margin-top:2px}
+@media(max-width:700px){.lib-st-row{grid-template-columns:1fr}}

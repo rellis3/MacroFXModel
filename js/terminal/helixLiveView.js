@@ -17,6 +17,7 @@ import * as D from './helixLiveDesk.js';
 import * as P from './helixLiveProducer.js';
 import * as R from './helixLiveRelease.js';
 import * as W from './helixLiveShow.js';
+import { openByMarket } from '../core/callMarkets.js';
 import { sceneHtml, drawChart, barsToChart } from './helixLiveScenes.js';
 import { marketName } from './jarvisNames.js';
 
@@ -78,7 +79,7 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
 
   const S = { on: false, visible: !sec.hidden, snap: null, scan: null, oi: null, stocks: null, earn: null, news: [], events: [], rev: 0, date: null, from: null, day: [], score: [], loaded: false, seen: new Set(), queue: [], focus: null,
     slot: null, told: [], fl: { beats: [], alerts: [], i: 0, at: 0, inst: null }, brkAt: 0, pinSeg: null, busy: false, token: 0, startedAt: 0, current: null, seg: null, turns: {}, lastEndAt: 0, timers: [], ctl: null, voice: null, actx: null, err: null, spoken: 0, charts: {}, cutAt: 0, raf: 0, n: 0, lock: null, rel: null, relAt: 0, relBusy: false, relSt: { told: null, since: 0 }, relSaid: new Set(), lines: { news: { items: [], i: 0, at: 0, key: '' }, px: { items: [], i: 0, at: 0, key: '' } }, allChips: false, scene: null };
-  const ctx = () => ({ snap: S.snap, scan: S.scan, oi: S.oi, stocks: S.stocks, earn: S.earn, news: S.news, rel: S.rel, events: S.events, score: S.score, day: shown(), told: S.told, pinned: S.pinSeg, now: now(), focus: S.focus });
+  const ctx = () => ({ snap: S.snap, scan: S.scan, oi: S.oi, stocks: S.stocks, earn: S.earn, news: S.news, rel: S.rel, events: S.events, score: S.score, calls: S.calls, day: shown(), told: S.told, pinned: S.pinSeg, now: now(), focus: S.focus });
   const shown = () => S.day.filter(i => !prefs.mute.includes(famOf(i)));
 
   // ── the picture ──
@@ -287,6 +288,7 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   async function pollStocks() { const j = await getJson('/api/core/stock-tape'); if (!j?.ok) return; S.stocks = j; newsLine(); }
   async function pollEvents() { const j = await getJson('/api/events'); S.events = Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []; nextUp(); timeline(); }
   async function pollEarn() { const j = await getJson('/api/earnings-ahead'); if (j?.ok) S.earn = j; }
+  async function pollCalls() { const j = await getJson('/api/core/oracle-ledger'); if (j?.ok) S.calls = openByMarket(j.calls, j.asOf); }   // open calls from the Oracle Ledger (the owner's: refused for anyone else, and then simply absent)
   async function pollNews() {
     const j = await getJson('/api/desk-news?hours=12&tier=3'); if (!j?.ok || !Array.isArray(j.items)) return;
     S.news = j.items; newsLine();
@@ -294,8 +296,8 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   function goOn() {
     if (S.on) return; S.on = true; actx(); $('hl-air').setAttribute('aria-pressed', 'true'); $('hl-air-t').textContent = 'ON AIR'; $('hl-off').style.display = 'none';
     Object.assign(S, { loaded: false, rev: 0, queue: [], busy: false, lastEndAt: 0, seg: null, slot: null, told: [] });
-    pollNews().then(pollMarkets); pollOi().then(pollScan).then(pollDay); pollStocks(); pollEvents().then(() => pollRelease(true)); pollEarn();
-    const every = (f, m) => win.setInterval(f, m * MIN); S.timers = [every(pollMarkets, 1), every(pollScan, 1), every(pollDay, 0.5), every(timeline, 1), every(pollNews, 1.5), every(pollStocks, 3), every(pollOi, 10), every(pollEvents, 10), every(pollEarn, 120), every(nextUp, 0.5)]; status(); awake(); focusMode();
+    pollNews().then(pollMarkets); pollOi().then(pollScan).then(pollDay); pollStocks(); pollEvents().then(() => pollRelease(true)); pollEarn(); pollCalls();
+    const every = (f, m) => win.setInterval(f, m * MIN); S.timers = [every(pollMarkets, 1), every(pollScan, 1), every(pollDay, 0.5), every(timeline, 1), every(pollNews, 1.5), every(pollStocks, 3), every(pollOi, 10), every(pollEvents, 10), every(pollEarn, 120), every(pollCalls, 60), every(nextUp, 0.5)]; status(); awake(); focusMode();
   }
   function goOff() {
     if (!S.on) return; S.on = false; S.token++; S.timers.forEach(t => win.clearInterval(t)); S.timers = []; stopVoice(); S.busy = false; S.queue = [];
