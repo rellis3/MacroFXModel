@@ -233,7 +233,7 @@ export function rangeView(row, flags = {}) {
   flag('vix-term', 'front_calm', flags.frontCalm, 'VIX front calm');
   flag('all-down', 'all_down', flags.allDown, 'all six indices down');
   if (cls === 'index') flag('nq-dw', 'nq_dw', flags.nqDownWeek, 'NAS100 down-week');
-  if (row.sym === 'NQ' && flags.gexShortNq != null) add('gex', flags.gexShortNq ? GEX_SHORT_NQ : GEX_LONG_NQ, flags.gexShortNq ? 'NQ dealers short gamma (ordinary movement)' : 'NQ dealers long gamma (quieter)');
+  if (row.sym === 'NQ' && flags.gexShortNq != null) add('gex', flags.gexShortNq ? GEX_SHORT_NQ : GEX_LONG_NQ, 'the record\'s own options input (nearest main expiry)');
   // The ladder's lines already carry the event multiplier (forecastLadder.buildLadder), so it is not re-applied.
   const p50 = row.lines?.hl_p50, p75 = row.lines?.hl_p75;
   let pAbove75 = null;

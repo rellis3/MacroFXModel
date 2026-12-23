@@ -207,12 +207,12 @@ export const GLOSSARY = [
     not: 'Not a magnet. Treat it as trivia with a number attached.',
   },
   {
-    id: 'oi-regime', term: 'Options regime', aliases: ['PIN', 'ACCELERATE', 'gamma'], section: 'levels', evidence: 'context',
-    definition: 'From the shape of options positioning: whether dealer hedging is likely to dampen moves today (PIN — price stuck near here, drifting back to the middle) or amplify them (ACCELERATE — a break is more likely to run).',
+    id: 'oi-regime', term: 'Options regime', aliases: ['long gamma', 'short gamma', 'gamma'], section: 'levels', evidence: 'context',
+    definition: 'Whether option dealers are estimated long or short gamma at this price, summed over every listed CME expiry and assuming they own the calls and have sold the puts. A position, not a forecast.',
     why: 'It says which kind of day the options market has set up: fade the edges, or respect the break.',
-    scale: 'PIN favours fading; ACCELERATE favours following. It is one input to the direction tag, not the tag itself.',
+    scale: 'Long gamma or short gamma, with the price where the sign changes. Tested on the S&P 500 only, for the size of the day.',
     source: 'Net gamma from the options board. The forward test is DONE for range: 793 Nasdaq days, long-gamma days run about 15% quieter than a volatility-matched baseline, unchanged on event days. It was tested on FX and does not carry there.',
-    not: 'Not a direction. PIN says stuck, ACCELERATE says fast — neither says up or down.',
+    not: 'Not a direction. Neither says up or down, and trading either one tested null.',
   },
   {
     id: 'handles', term: 'Handles', aliases: ['round numbers', '$10 handle'], section: 'levels', evidence: 'null',

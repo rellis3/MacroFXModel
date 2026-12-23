@@ -8,14 +8,20 @@
 //
 // THE ONE SHAPE, per market (data.markets[KEY], KEY as the store keys it: 'EUR/USD', 'XAU/USD', 'NAS100_USD', ...): settlement day (oiAsOf), saved time,
 // spot and futures (basis, price scale), the primary expiry and its days to expiry, max pain, call and put walls (strike and OI), gamma flip, GEX/DEX,
-// the full-book GEX regime, put/call ratio and totals, the implied move, ATM IV, risk reversal and term-structure shape.
+// the gamma state, put/call ratio and totals, the implied move, ATM IV, risk reversal and term-structure shape.
+//
+// THE GAMMA STATE (2026-12-23): data.markets[KEY].gamma is the site's ONE answer to "are dealers estimated long or short gamma here now"
+// (js/gammaState.js: definition, book, price and time it was evaluated at, switch price, evidence). It is the one field this file computes; `regime` is the
+// same answer in the old machine codes (PIN = long, BREAKOUT = short) for readers that still branch on them. fullBookGex stays the stored number.
 // Commodities from oi_store_cmdty are added only where oi_store has no such key (the rule /api/oi-store?cmdty=1 uses).
 //
 // The answer is the standard core envelope (js/core/registry.js). Pure: no fetch, no clock (now passed in). Tested in js/core/oi.test.mjs.
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
+import { gammaStateOf } from '../gammaState.js';
+import { gammaCode, GAMMA_DEFINITION, DEALER_ASSUMPTION } from '../gammaWords.js';
 
-export const DATASET = 'oi', VERSION = 'core-oi-1';
+export const DATASET = 'oi', VERSION = 'core-oi-2';
 export const STORE_KV = 'oi_store', CMDTY_KV = 'oi_store_cmdty';
 export const STALE_H = 4 * 24;   // settlements post each CME business day; past 4 calendar days (a long weekend) a day has been missed
 
@@ -83,8 +89,9 @@ export async function rawDayDates(kv, { archivedDates = null, cmdty = false } = 
   return [...new Set([...k, ...c, ...r])].sort();
 }
 
-/** One market's fields, copied unchanged from the store row. */
-export function marketOf(key, v) {
+/** One market's fields, copied unchanged from the store row; plus `gamma`, the one gamma state (and `regime`, its old code). */
+export function marketOf(key, v, now = Date.now()) {
+  const gamma = gammaStateOf(key, v, { now });
   return {
     key, pair: v.pair ?? key, oiAsOf: v.oiAsOf ?? null, savedAt: fin(v.savedAtMs) ? new Date(v.savedAtMs).toISOString() : null,
     spot: n(v.spot), futures: n(v.futures), basis: n(v.basis), basisAt: n(v.basisAt) ?? n(v.basisAtMs),   // the live ticker re-bases these every few minutes
@@ -92,7 +99,7 @@ export function marketOf(key, v) {
     expiry: v.primaryExpiry?.code ?? null, dte: n(v.dte),
     maxPain: n(v.maxPain), callWall: n(v.callWall), putWall: n(v.putWall), callWallOI: n(v.callWallOI), putWallOI: n(v.putWallOI),
     gammaFlip: n(v.gammaFlip), gexFlip: n(v.gexFlip), gex: n(v.exposures?.gex), dex: n(v.exposures?.dex),
-    fullBookGex: n(v.fullBook?.gex), regime: v.fullBook?.regime ?? null,
+    fullBookGex: n(v.fullBook?.gex), regime: gammaCode(gamma), gamma,
     pcRatio: n(v.pcRatio), totalCallOI: n(v.totalCallOI), totalPutOI: n(v.totalPutOI),
     expectedMove: v.expectedMove ? { move: n(v.expectedMove.move), pct: n(v.expectedMove.pct), upper: n(v.expectedMove.upper), lower: n(v.expectedMove.lower), dte: n(v.expectedMove.dte) } : null,
     atmIV: n(v.ivDynamics?.atmIV), riskReversal: n(v.riskReversal?.rr), termShape: v.ivTermStructure?.shape ?? null,
@@ -116,6 +123,7 @@ export function qualityOf(m, now = Date.now()) {
 
 const LEVELS = ['maxPain', 'callWall', 'putWall', 'callWallOI', 'putWallOI', 'gammaFlip', 'gexFlip', 'gex', 'dex', 'fullBookGex', 'pcRatio', 'expectedMove'];
 
+const whyFail = qi => qi.issues.filter(x => x.status === 'fail').map(x => x.why).join('; ');
 /** The core store from the parsed stores ({store, cmdty} from readStores). */
 export function coreStore({ store, cmdty } = {}, now = Date.now()) {
   const rows = { ...(store ?? {}) };
@@ -124,9 +132,9 @@ export function coreStore({ store, cmdty } = {}, now = Date.now()) {
   const markets = {}, qItems = {};
   for (const [k, v] of Object.entries(rows)) {
     if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
-    const m = marketOf(k, v), qi = qualityOf(m, now);
+    const m = marketOf(k, v, now), qi = qualityOf(m, now);
     qItems[k] = qi;
-    markets[k] = qi.status === 'fail' ? { ...m, ...Object.fromEntries(LEVELS.map(f => [f, null])), withheld: qi.issues.filter(x => x.status === 'fail').map(x => x.why).join('; ') } : m;
+    markets[k] = qi.status === 'fail' ? { ...m, ...Object.fromEntries(LEVELS.map(f => [f, null])), regime: null, withheld: whyFail(qi), gamma: { ...m.gamma, state: null, switchPrice: null, atCapture: null, changedSinceCapture: false, hedge1pct: null, why: `the book failed its check: ${whyFail(qi)}` } } : m;
   }
   const days = Object.values(markets).map(m => m.oiAsOf).filter(Boolean).sort();
   const newest = days.at(-1) ?? null, asOf = newest ? `${newest}T22:00:00.000Z` : null;
@@ -136,8 +144,8 @@ export function coreStore({ store, cmdty } = {}, now = Date.now()) {
   return envelope(DATASET, { quality: Q.summarise(qItems, { now }), ok: Object.keys(markets).length > 0, version: VERSION, builtAt: new Date(now).toISOString(), asOf, stale,
     staleWhy: stale ? (ageH == null ? 'no OI held' : `newest settlement ${newest} is ${Math.round(ageH / 24)} days old`) : null,
     sources: [{ id: STORE_KV, label: 'CME options settlements (OI pipeline, KV oi_store)', asOf, ageH }, ...(fromCmdty.length ? [{ id: CMDTY_KV, label: 'CME commodity options (KV oi_store_cmdty)', asOf: null }] : [])],
-    data: { newest, markets },
-    notes: ['Values copied unchanged from the OI store (the pipeline computes them); this dataset adds one shape and the quality check.',
+    data: { newest, markets, gammaDefinition: GAMMA_DEFINITION, gammaAssumption: DEALER_ASSUMPTION },
+    notes: ['Values copied unchanged from the OI store (the pipeline computes them); this dataset adds one shape, the quality check and the one gamma state (js/gammaState.js).',
       'Walls, max pain and gamma are context: the OI profile lines tested as placebo (project_oi_profile_lines).',
       ...(fromCmdty.length ? [`Commodities from oi_store_cmdty: ${fromCmdty.join(', ')}.`] : []),
       ...(behind.length ? [`Behind the newest settlement: ${behind.join(', ')}.`] : [])] });

@@ -8,10 +8,11 @@
  * Nothing is fetched while the tab or the page is hidden.
  */
 import { OANDA, LINE_STYLE, MINOR_LINES, CHART_LOOK, deriveBook, gexCurve, parseProfileText, profileBars, gammaField, paintBands, paintCurve, paintStrengthBars, candleRows } from '../gammaLiveChart.js';
+import { gammaLine } from '../gammaWords.js';
 import { levelsFromDay, dayFromBars, mergeNearLines } from './kchartCore.js';
 
 const TFS = [['M5', '5m'], ['M15', '15m'], ['M30', '30m'], ['H1', '1h'], ['H4', '4h']];
-const SWITCHES = [['bands', 'Gamma bands', 'The green and red zones behind the candles'], ['lines', 'Option lines', 'Call and put walls, the flips, max pain and the expected move, as OI Lab and the TradingView indicator draw them'],
+const SWITCHES = [['bands', 'Gamma bands', 'Estimated dealer gamma by price: green long, red short'], ['lines', 'Option lines', 'Call and put walls, the flips, max pain and the expected move, as OI Lab and the TradingView indicator draw them'],
   ['vol', 'Forecast lines', 'Today\'s volatility forecast lines: the same ones as the Chart tab, each from the method that has scored best for that line'], ['bars', 'Strength bars', 'Net gamma and option volume at each price, on the left edge']];
 const LS = 'deskGammaLive:v1', POLL_MS = 15_000, PROFILE_MS = 180_000, VOL_MS = 300_000;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -45,7 +46,7 @@ export function gammaLiveHtml() {
 <b id="gl-name" style="font-size:13px"></b><span id="gl-stat" class="mono" style="font-size:12.5px" role="status"></span>
 <span id="gl-tf" class="tt-pills" role="group" aria-label="Bar size" style="margin-left:auto">${TFS.map(([k, t]) => `<button type="button" data-tf="${k}" aria-pressed="false">${t}</button>`).join('')}</span>
 <span id="gl-sw" class="tt-pills" role="group" aria-label="What the chart shows">${SWITCHES.map(([k, t, n]) => `<button type="button" data-sw="${k}" aria-pressed="false" title="${esc(n)}">${t}</button>`).join('')}</span></div>
-<div class="muted" style="font-size:12.5px;margin-bottom:8px"><b style="color:var(--up)">Green</b>: dealers are modelled as trading against the move, which tends to calm it. <b style="color:var(--dn)">Red</b>: they are modelled as trading with it, which tends to speed it up. Brighter means more gamma. The curve on the right is the gamma if price were at each level; where it crosses the middle, calm turns to fast.</div>
+<div class="muted" style="font-size:12.5px;margin-bottom:8px"><b style="color:var(--up)">Green</b>: prices where the open positions are modelled as long gamma for dealers. <b style="color:var(--dn)">Red</b>: short gamma. Brighter means more. The curve on the right is the gamma if price were at each level, nearest expiries. A map by price; the market's one state, from the whole book, is written above the chart.</div>
 <div style="display:flex;gap:10px;align-items:stretch;height:clamp(400px,60vh,600px)">
 <div id="gl-host" style="position:relative;flex:1;min-width:0;background:${CHART_LOOK.bg};border-radius:10px;overflow:hidden"><canvas id="gl-bg" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas><div id="gl-lw" style="position:absolute;inset:0;z-index:1"></div><canvas id="gl-bars" style="position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none"></canvas><div id="gl-msg" role="status" style="position:absolute;inset:0;z-index:3;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;pointer-events:none;color:${CHART_LOOK.options.layout.textColor}"></div></div>
 <canvas id="gl-curve" role="img" aria-label="Dealer gamma if price were at each level" style="width:clamp(64px,15%,210px);height:100%;border-radius:10px;background:${CHART_LOOK.bg}"></canvas></div>
@@ -56,7 +57,7 @@ export function gammaLiveHtml() {
  * Fill the panel for the tab's market. S = the session object the caller keeps (one chart, reused on every market change and tab refresh);
  * store = the /api/oi-store entries; idOf maps a stored key to the terminal's market id.
  */
-export async function mountGammaLive(root, S, { id, store, idOf = k => k, nameOf = x => x, win = globalThis.window, now = () => Date.now() } = {}) {
+export async function mountGammaLive(root, S, { id, store, gamma = null, idOf = k => k, nameOf = x => x, win = globalThis.window, now = () => Date.now() } = {}) {
   const $ = q => root.querySelector(q), host = $('#gl-host'); if (!host) return;
   const doc = root.ownerDocument;
   const shown = () => host.isConnected && host.offsetParent !== null && !doc.hidden;
@@ -64,6 +65,7 @@ export async function mountGammaLive(root, S, { id, store, idOf = k => k, nameOf
   const msg = t => { const m = $('#gl-msg'); if (m) { m.style.display = t ? 'flex' : 'none'; m.textContent = t || ''; } };
   $('#gl-name').textContent = nameOf(id);
   S.prefs ??= readPrefs((() => { try { return win.localStorage.getItem(LS); } catch { return null; } })());
+  S.gamma = gamma;
   const P = S.prefs, save = () => { try { win.localStorage.setItem(LS, JSON.stringify(P)); } catch { /* private window */ } };
   if (!win.LightweightCharts) { msg('The chart library did not load.'); return; }
 
@@ -92,8 +94,8 @@ export async function mountGammaLive(root, S, { id, store, idOf = k => k, nameOf
   };
   const rebuild = () => { const f = gammaField(S.D, S.bars); S.field = f.field; S.peaks = f.peaks; S.rev = (S.rev ?? 0) + 1; };
   const stat = () => {
-    const c = S.rows?.at(-1)?.close, M = S.profile?.meta ?? {}, reg = { PIN: 'calming at this price', BREAKOUT: 'speeding up at this price' }[String(M.regime ?? '').toUpperCase()];
-    $('#gl-stat').textContent = [fin(c) ? c.toFixed(S.dp) : '', M.regime ? `${M.regime}${reg ? ` (${reg})` : ''}` : ''].filter(Boolean).join(' · ');
+    const c = S.rows?.at(-1)?.close, M = S.profile?.meta ?? {};
+    $('#gl-stat').textContent = [fin(c) ? c.toFixed(S.dp) : '', S.gamma ? gammaLine(S.gamma) : ''].filter(Boolean).join(' · ');
     $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; lines and bands from the ${M.book} expiries` : ''}. The price is live.${S.curve?.[0]?.near != null ? ' The curve uses the expiries within 3 days.' : ''}` : '',
       S.profileErr ? 'The full set of option lines did not load, so only the stored ones are shown.' : '', P.vol && S.vol?.note ? S.vol.note : P.vol && S.vol?.lines?.length ? 'Blue dotted lines are today\'s volatility forecast.' : '',
       'In our tests price held at these option lines no more often than at made-up lines beside them: a map of positioning, not a signal.'].filter(Boolean).join(' ');

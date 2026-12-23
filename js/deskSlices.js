@@ -12,6 +12,7 @@
  * Pure. Tested in js/deskSlices.test.mjs. Built from the payload shapes in the 2026-11-03 Railway pack; if a route
  * changes shape, its slice returns what it can find and `slimDefault` covers the rest.
  */
+import { gammaLine, gammaSwitch, gammaMoved, gammaEvidenceOf, GAMMA_DEFINITION, DEALER_ASSUMPTION } from './gammaWords.js';
 
 // Keys that are bulk, not substance, wherever they appear.
 const DROP = new Set(['series', 'history', 'equity', 'perYear', 'diffSegments', 'tableDiffLines', 'log', 'wtiSeries',
@@ -38,6 +39,7 @@ const pick = (o, keys) => { if (!o || typeof o !== 'object') return o ?? null; c
 const mapObj = (o, fn) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k, fn(v, k)]));
 const CB = d => ({ kind: d.kind, meetingDate: d.meetingDate, generatedAt: d.generatedAt, vote: d.vote ?? null, analysis: slimDefault(d.analysis, { maxArray: 6, maxString: 500 }) });
 
+const gammaText = g => [gammaLine(g), gammaSwitch(g), gammaMoved(g)].filter(Boolean).join('; ');
 /** Feed id (instrument feeds use their base, e.g. swing-map) → slice. */
 export const SLICES = {
   // ── global ──
@@ -99,7 +101,9 @@ export const SLICES = {
     all: pick(p.ladder?.all?.oos, ['p50', 'p75', 'p90']), dominant: pick(p.ladder?.dominant?.oos, ['p50', 'p75', 'p90']) })) }),
   // ── options ──
   'swing-map': d => slimDefault(pick(d, ['generatedFor', 'live', 'state', 'barriers', 'pull', 'signals', 'bandDaily', 'expiries']), { maxArray: 5, keep: 'first' }),
-  'oi-today': d => slimDefault(d, { maxArray: 11, maxDepth: 4 }),
+  // the analyst gets the site's one gamma state in words (js/gammaWords.js), never the old codes, and no second state
+  'oi-today': d => slimDefault({ ...d, pairs: (d.pairs ?? []).map(({ regime, recordRegime, gamma, ...p }) => ({ ...p, gammaState: gammaText(gamma) })) }, { maxArray: 11, maxDepth: 4 }),
+  'hedging-summary': d => ({ at: d.at, definition: GAMMA_DEFINITION, assumption: DEALER_ASSUMPTION, markets: (d.markets ?? []).map(m => ({ pair: m.pair, name: m.name, gammaState: gammaText(m.gamma), hedge1pct: m.gamma?.hedge1pct ?? null, evidence: gammaEvidenceOf(m.pair).line })) }),
   // ── levels ──
   'range-calls': d => slimDefault(pick(d, ['summary', 'rows']), { maxArray: 15 }),
   'trade-decision/state': d => slimDefault(pick(d, ['pair', 'mode', 'regime', 'price', 'dayOpen', 'sigmaDaily', 'volPct', 'macro', 'credit', 'oi', 'intraday', 'zones', 'permissions'])),

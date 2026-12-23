@@ -278,6 +278,7 @@ test('lead-lag view: leads, near misses, grid, pair card; same day is not a lead
 });
 
 // ── the Options tab (js/terminal/optionsView.js) ──
+import './loadFail.js';
 import * as OPV from './optionsView.js';
 test('options view: gauges read against own history, lines carry evidence words, dealers, VIX, path, pair card', () => {
   const hist = { markets: { 'EUR/USD': Array.from({ length: 60 }, (_, i) => ({ date: `2026-08-${String(i % 28 + 1).padStart(2, '0')}`, pc: 1 + i / 100, calls: 1000 + i, puts: 1500 + 2 * i })) },
@@ -287,7 +288,7 @@ test('options view: gauges read against own history, lines carry evidence words,
   // review 2026-11-27: the card printed today's ratio beside the reading of an older row; the reading is now of the number printed
   assert.equal(OPV.pcRead(OPV.pcStats(hist.markets['EUR/USD'], 1.0)).word, 'calls much heavier than usual');
   assert.equal(OPV.pcStats(hist.markets['EUR/USD'], 1.0).pct, 0); assert.equal(OPV.pcStats(hist.markets['EUR/USD'], 9).pct, 100);
-  const oi = { ok: true, pairs: [{ pair: 'EUR/USD', spot: 1.1234, pcRatio: 1.59, regime: 'BREAKOUT', dte: 2, callWall: 1.1258, putWall: 1.1233, maxPain: 1.1383,
+  const oi = { ok: true, pairs: [{ pair: 'EUR/USD', spot: 1.1234, pcRatio: 1.59, gamma: { state: 'short', price: 1.1234, switchPrice: 1.13, bookDay: '2026-11-04', capturedAt: 1793861100000, priceAt: 1793870000000 }, dte: 2, callWall: 1.1258, putWall: 1.1233, maxPain: 1.1383,
     levels: [{ price: 1.1383, type: 'max_pain', distPips: 149 }, { price: 1.1258, type: 'call_wall', tier: 'moderate', distPips: 24, touchPct: 41 }, { price: 1.1183, type: 'put_wall', distPips: -51, touchPct: 8 }] }] };
   const pos = OPV.positioningHtml(oi, hist);
   assert.match(pos, /data-pair="EURUSD"/); assert.match(pos, /<b class="dn">1<\/b> lean to puts/); assert.match(pos, /UNTESTED/); assert.match(pos, /no natural 50\/50/);
@@ -295,8 +296,8 @@ test('options view: gauges read against own history, lines carry evidence words,
   const lad = OPV.ladderHtml(oi.pairs[0]);
   assert.match(lad, /Price now/); assert.match(lad, /Max pain/); assert.match(lad, /41%/); assert.match(lad, /NULL/);
   assert.ok(lad.indexOf('Call wall') < lad.indexOf('Price now') && lad.indexOf('Put wall') > lad.indexOf('Price now'), 'above the price, then below');
-  const dl = OPV.dealersHtml({ ok: true, markets: [{ pair: 'NAS100_USD', name: 'Nasdaq 100', state: 'speeds', switchPoint: 29222, switchDistPct: 2.64, flowUp1pct: 9797, flowDown1pct: -13481, lines: ['a', 'b', 'c', 'd', 'expect wide moves'] }] });
-  assert.match(dl, /hedging speeds moves/); assert.match(dl, /data-pair="NQ"/); assert.match(dl, /range only/);
+  const dl = OPV.dealersHtml({ data: { markets: { NAS100_USD: { key: 'NAS100_USD', gamma: { state: 'short', price: 28470, switchPrice: 29222, hedge1pct: { up: 9797, down: -13481 } } } } } });
+  assert.match(dl, /dealers short gamma/); assert.match(dl, /data-pair="NQ"/); assert.match(dl, /sell 13,481/); assert.match(dl, /TOO FEW DATA/); assert.match(lad, /dealers estimated short gamma at 1\.1234/);
   const vx = OPV.vixHtml(hist); assert.match(vx, /VIX 3-month/); assert.match(vx, /backwardation: fear is NOW/);
   const sm = { ok: true, instruments: ['GOLD', 'NQ'], series: Array.from({ length: 70 }, (_, i) => [new Date(Date.UTC(2026, 7, 1) + i * 864e5).toISOString().slice(0, 10), 4000 + i]), livePrice: { price: 4070 },
     expiries: [{ expiry: '2026-11-24', date: '2026-11-24', dte: 21, zones: [{ px: 4200, oi: 12000, call: 9000, put: 3000 }, { px: 3900, oi: 6000, call: 100, put: 5900 }] }],
@@ -324,9 +325,10 @@ test('options view: gauges read against own history, lines carry evidence words,
   assert.equal(OPV.walkOptsFor(sm, 'strike').maxDte, 200, 'the path reads out to the 200-day horizon');
   assert.match(OPV.pairCard('EURUSD', { oi, hist }), /puts per call/); assert.match(OPV.pairCard('NZDUSD', { oi, hist }), /No listed options book/);
   assert.equal(OPV.idOf('XAU/USD'), 'GOLD'); assert.equal(OPV.idOf('SPX500_USD'), 'SPX500');
-  // the short-gamma mechanism is only evidenced on equity indices; on FX it is marked tested null
-  assert.match(OPV.gammaCaveat('EURUSD'), /tested null/); assert.equal(OPV.gammaCaveat('NQ'), ''); assert.match(OPV.gammaCaveat('GOLD'), /untested/);
-  assert.match(OPV.pairCard('EURUSD', { oi, hist, hs: { markets: [{ pair: 'EUR/USD', state: 'speeds', switchPoint: 1.1, switchDistPct: 0.2, lines: [] }] } }), /hedging speeds moves<\/span> \(on FX: tested null/);
+  // one state, positional words, the evidence beside it; a failed read says so
+  const core = { data: { markets: { 'EUR/USD': { key: 'EUR/USD', gamma: oi.pairs[0].gamma } } } }, pcEur = OPV.pairCard('EURUSD', { oi, hist, core });
+  assert.match(pcEur, /Dealers estimated short gamma at 1\.1234/); assert.match(pcEur, /NO EFFECT FOUND/); assert.doesNotMatch(pcEur, /calms|speeds/);
+  assert.match(OPV.pairCard('EURUSD', { oi: { ok: false, error: 'HTTP 500' }, hist, core: null }), /could not load/);
 });
 
 // ── news (js/terminal/newsView.js) ──
@@ -500,12 +502,14 @@ test('calls against puts: a repeated (unsettled) day is dropped, a roll is flagg
     { now: Date.parse('2026-11-27T19:00:00Z'), pair: 'XAU/USD', capture: '2026-11-27' });
   assert.equal(f.code, 'OGF7'); assert.equal(f.dte, 31);
 });
-test('dealer hedging: every market shown, the unread ones with why, advice only where validated', () => {
-  const hs = { ok: true, markets: [{ pair: 'SPX500_USD', name: 'S&P 500', error: 'Cboe _SPX 403' },
-    { pair: 'EUR_USD', name: 'EUR/USD', book: 'cme', asOf: Date.parse('2026-11-27T06:45:00Z'), state: 'speeds', switchPoint: 1.10716, switchDistPct: 1.25, flowUp1pct: 10000, flowDown1pct: -8777, lines: ['a', 'b', 'c', 'd', 'Taking profit at the Daily Plan lines makes sense'] }] };
-  const html = OPV.dealersHtml(hs, { now: Date.parse('2026-11-27T19:45:00Z') });
-  assert.match(html, /S&amp;P 500|S&P 500/); assert.match(html, /Cboe blocks/); assert.match(html, /VALIDATED · range only/); assert.match(html, />NULL</);
-  assert.doesNotMatch(html, /Taking profit/, 'not validated in FX'); assert.match(html, /book read 13h ago|book read 13 hours ago|book read/); assert.match(html, /1 of 2 markets read/);
+test('dealer gamma: every core market shown once, the unread ones with why, the tested statement on the S&P only', () => {
+  const g = (state, extra = {}) => ({ state, price: 100, switchPrice: 99, bookDay: '2026-11-26', capturedAt: Date.parse('2026-11-27T06:45:00Z'), priceAt: Date.parse('2026-11-27T19:40:00Z'), hedge1pct: { up: -10, down: 8 }, ...extra });
+  const core = { data: { markets: { SPX500_USD: { key: 'SPX500_USD', gamma: g('long') }, NAS100_USD: { key: 'NAS100_USD', gamma: g('short', { changedSinceCapture: true, atCapture: 'long' }) }, US30_USD: { key: 'US30_USD', gamma: { state: null, why: 'the captured book has fewer than two expiries' } } } } };
+  const html = OPV.dealersHtml(core);
+  assert.equal((html.match(/data-gamma="(long|short)"/g) ?? []).length, 2); assert.equal((html.match(/wider high-to-low range/g) ?? []).length, 1);
+  assert.match(html, /No gamma read: the captured book has fewer than two expiries/); assert.match(html, /It read long gamma at the capture price/); assert.match(html, /captured 27 Nov 06:45; price read 27 Nov 19:40/); assert.match(html, /2 of 3 markets/);
+  assert.equal((html.match(/not published/g) ?? []).length, 1, 'the dealer assumption is said once'); assert.doesNotMatch(html, /calms|speeds|PIN|BREAKOUT/);
+  assert.match(OPV.dealersHtml({ ok: false, error: 'x' }), /could not load/);
 });
 test('VIX: holidays dropped, ratio on the last date both have', () => {
   const h = { vix: { vix: [{ date: '2026-11-24', value: 26.36 }, { date: '2026-11-25', value: 28.29 }, { date: '2026-11-26', value: 26.8 }], vix3m: [{ date: '2026-11-24', value: 25.47 }, { date: '2026-11-25', value: 26.29 }] } };

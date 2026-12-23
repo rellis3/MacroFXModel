@@ -84,17 +84,17 @@ t('zones: distance tiers, family count, sources; σ filter', () => {
   assert.ok(z.support.length <= 6 && z.resistance.length <= 6);
 });
 t('context: gex prefers near-dated book; cot line', () => {
-  assert.equal(gexContext(inst), 'pos pin');
-  assert.equal(gexContext({ exposures: { gex: -2 } }), 'neg breakout');
+  assert.equal(gexContext(inst), null);
+  assert.equal(gexContext({ gamma: { state: 'short' } }), 'short gamma');
   assert.equal(gexContext({}), null);
   assert.equal(cotContext({ pct: 82, share: 12.34, ageDays: 6 }), '82nd pct leaning long, specs net +12.3% of OI, 6d old');
   assert.equal(cotContext({ pct: 11 }), '11th pct leaning short');
 });
 t('text format: header, pipes, plain decimals, parts', () => {
   const zones = { support: [{ tier: 1, lo: 4111.6, hi: 4111.6, nFamilies: 2, sources: ['forecast median low', 'put wall'], dist: 0.5 }, { tier: 2, lo: 4089.4, hi: 4091.6, nFamilies: 3, sources: ['GEX flip', 'IV-adj median low', 'nPOC 11-04'], dist: 1.1 }], resistance: [] };
-  const b = formatBlock({ name: 'GOLD', aliases: ['XAUUSD', 'GC1!'], spot: 4130.1, sigma: 35.2, basis: 23.3, date: '2026-11-10', digits: 2, gex: 'neg breakout', cot: 'a|b=c', desk: 'LONG', zones });
+  const b = formatBlock({ name: 'GOLD', aliases: ['XAUUSD', 'GC1!'], spot: 4130.1, sigma: 35.2, basis: 23.3, date: '2026-11-10', digits: 2, gex: 'short gamma', cot: 'a|b=c', desk: 'LONG', zones });
   const L = b.split('\n');
-  assert.equal(L[0], 'SRZ|GOLD|XAUUSD,GC1!|spot=4130.10|sigma=35.20|basis=23.30|date=2026-11-10|gex=neg breakout|cot=a b:c|desk=LONG');
+  assert.equal(L[0], 'SRZ|GOLD|XAUUSD,GC1!|spot=4130.10|sigma=35.20|basis=23.30|date=2026-11-10|gex=short gamma|cot=a b:c|desk=LONG');
   assert.equal(L[1], 'S|1|4111.60|4111.60|2|forecast median low + put wall|0.50|-||-|-');
   assert.equal(L[2], 'S|2|4089.40|4091.60|3|GEX flip + IV-adj median low + nPOC 11-04|1.10|-||-|-');
   assert.equal(formatBlock({ name: 'USDJPY', aliases: [], spot: 150, sigma: 1, basis: null, date: 'd', digits: 3, zones }).split('\n')[0].includes('basis=na'), true);
@@ -157,7 +157,7 @@ t('read: 50/50 everywhere except the Profile gamma peak on a PIN day before its 
   assert.equal(zoneRead(plain, fresh, { regime: 'PIN' }).call, '50/50');
   assert.equal(zoneRead(gpZone, fresh, { regime: 'BREAKOUT' }).call, '50/50');
   const r = zoneRead(gpZone, fresh, { regime: 'PIN' });
-  assert.equal(r.call, 'HOLD lean'); assert.equal(r.p, READ_EVIDENCE.gpPin.p); assert.equal(r.grade, 'candidate'); assert.equal(r.gp, true);
+  assert.equal(r.call, 'candidate, being tested forward'); assert.equal(r.p, null); assert.equal(r.grade, 'candidate'); assert.equal(r.gp, true);
   const after = zoneRead(gpZone, { touches: 1, seq: 'H', pending: null, last: { res: 'held', time: 1, from: 'above' } }, { regime: 'PIN', side: 'S' });
   assert.equal(after.call, '50/50'); assert.equal(after.p, READ_EVIDENCE.gpLater.p); assert.match(after.state, /held ×1/);
 });

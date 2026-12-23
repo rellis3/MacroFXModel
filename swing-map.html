@@ -70,7 +70,7 @@
         <label title="Only step to a strike price could plausibly reach by that expiry: inside the 90% range of a random walk at today's volatility, from the previous step and from today. Off = the raw biggest strike, however far."><input type="checkbox" id="walkReach"> within reach</label>
         <select id="walkReachSrc" aria-label="Which volatility sets the reach" title="Realised = the desk's validated forecast sigma, one number for every expiry. Implied = each expiry's own implied vol from last night's CME capture (implied-vol ranges are VALIDATED here, iv-ladder), so a quiet week and a stormy month get different ranges."><option value="realised" selected>reach: realised vol</option><option value="implied">reach: implied vol</option></select>
         <label title="A flat line from the start price: where price sits with no view at all. Any walk has to beat this to be worth reading (carry ignored: under 0.5% a month here)."><input type="checkbox" id="walkNoView"> no-view line</label>
-        <label title="Each expiry's zero-gamma price: dealers' hedging calms moves on one side and adds to them on the other. A boundary, not a target. Context: gamma has a VALIDATED link to range size on ES, none to direction."><input type="checkbox" id="walkGFlip"> gamma flips</label>
+        <label title="Each expiry's zero-gamma price: where that expiry's estimated dealer gamma changes sign. A boundary, not a target."><input type="checkbox" id="walkGFlip"> gamma flips</label>
         <label title="Each expiry's charm/vanna flip: the price where the daily time-decay and vol hedging flows change from buying to selling. Untested; context only."><input type="checkbox" id="walkCFlip"> charm/vanna flips</label>
         <label title="Where each expiry's sensitivity to implied vol sits: its share of all vega and its peak-vega strike. Dealers hedge vega with options, not the underlying, so it is not a target; it says where flow comes from if implied vol moves (through vanna). Untested; context only."><input type="checkbox" id="walkVega"> vega</label></span>
       <span class="mcopt" id="mcOpts">horizon <select id="mcH" aria-label="Horizon in sessions"><option>10</option><option selected>20</option><option>40</option><option>60</option></select>
@@ -365,7 +365,7 @@ function drawChart(m) {
       const vg = $('walkVega').checked ? vegaByExpiry(m) : null;
       for (const e of exs) {
         const x = X(e.expiry);
-        if ($('walkGFlip').checked && e.gamma?.flipPx > 0) tick(x, e.gamma.flipPx, 'var(--amber)', 'bar', `${fmtDay(e.expiry)} gamma flip ${px(e.gamma.flipPx)}: dealers' hedging calms moves on one side of this price and adds to them on the other (book reads ${e.gamma.regime === 'PIN' ? 'long gamma, calming' : e.gamma.regime === 'BREAKOUT' ? 'short gamma, amplifying' : 'neutral'} at price). A boundary, not a target`);
+        if ($('walkGFlip').checked && e.gamma?.flipPx > 0) tick(x, e.gamma.flipPx, 'var(--amber)', 'bar', `${fmtDay(e.expiry)} gamma flip ${px(e.gamma.flipPx)}: where this one expiry's estimated dealer gamma changes sign. A boundary, not a target`);
         if ($('walkCFlip').checked && e.greeks?.charmFlipPx > 0) tick(x, e.greeks.charmFlipPx, 'var(--blue)', 'diamond', `${fmtDay(e.expiry)} charm/vanna flip ${px(e.greeks.charmFlipPx)}: the price where the daily time-decay and vol hedging flows change sign. Untested`);
         const v = vg?.get(e.expiry); if (v?.peakPx > 0) tick(x, v.peakPx, 'var(--violet)', 'ring', `${fmtDay(e.expiry)} peak vega ${px(v.peakPx)}; this expiry holds ${fmt((v.share ?? 0) * 100, 0)}% of all vega. If implied vol moves, the hedging flow (vanna) comes from here. Not a target`);
       } }
@@ -843,7 +843,7 @@ function walkTable(m, w) {
   const vegaCell = ex => (vg ? `<td title="this expiry's share of all expiries' vega (open interest x vega at its implied vol); peak-vega strike in the note">${vg.get(ex)?.share != null ? fmt(vg.get(ex).share * 100, 0) + '%' : ''}</td>` : '');
   const ctx = (ex, dte) => { const e = exOf.get(ex); return [
     imp && ivDaily(m, dte) ? `implied move to here ±${fmt((Math.exp(1.645 * ivDaily(m, dte) * Math.sqrt(Math.max(1, sessionsBetween(A.date, ex)))) - 1) * 100, 1)}% (90%)` : '',
-    $('walkGFlip').checked && e?.gamma?.flipPx > 0 ? `gamma flip ${px(e.gamma.flipPx)} (${e.gamma.regime === 'PIN' ? 'calming at price' : e.gamma.regime === 'BREAKOUT' ? 'amplifying at price' : 'neutral'})` : '',
+    $('walkGFlip').checked && e?.gamma?.flipPx > 0 ? `gamma flip ${px(e.gamma.flipPx)}` : '',
     $('walkCFlip').checked && e?.greeks?.charmFlipPx > 0 ? `charm/vanna flip ${px(e.greeks.charmFlipPx)}` : '',
     vg?.get(ex)?.peakPx > 0 ? `peak vega ${px(vg.get(ex).peakPx)}` : ''].filter(Boolean); };
   // on a phone the note leaves the row (it made the table wider than the screen) and sits on a line of its own under it

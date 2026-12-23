@@ -46,6 +46,7 @@ import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/d
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
 import { readDoc as _coreCblRead } from './js/core/cbLanguage.js';   // the one door to the central-bank reads (raw text, each page its own parse)
 import { readKey as _coreCotRead } from './js/core/cot.js';   // the one door to the COT stores (raw text, each reader its own parse)
+import { gammaCode as _gammaCode } from './js/gammaWords.js';
 import { readStore as _coreOiRead, readKey as _coreOiReadKey, readStoreWhole as _coreOiReadWhole } from './js/core/oi.js';
 import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/macroSeries.js';
 import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef, readDayPlain as _coreVfDay, readSessionPlain as _coreVfSession, readHitRates as _coreVfHit } from './js/core/volForecast.js';
@@ -3352,7 +3353,7 @@ Rules for your response:
    • Para 2: ONLY the 1-2 levels the trade actually hinges on (where you'd enter, where the stop lives, the target) — NOT a catalogue of every wall. Each level stated with WHY it matters, not just the number.
    • Para 3 — THE MACRO BACKDROP (do not shortchange this one): what's actually driving markets right now — pick the 2-3 macro reads the data actually supports (rates/curve direction, credit spreads, risk mood/VIX, the dollar regime, the macro-scorecard growth/inflation read) and explain WHY they're behaving that way, not just their level (e.g. "nominal yields up but real yields down — that's an inflation repricing, not a growth scare, which is a softer headwind for risk assets than a pure rate-rise regime"). Make it genuinely TWO-SIDED: state the bullish case AND the bearish case for this pair from the macro backdrop, then say plainly which one the evidence currently favours and why — this is where the reader learns what would need to change for the OTHER side to win, not just what you currently believe.
    • Para 4: the ONE positioning/technical signal that actually carries evidence (vol-risk-premium / momentum / carry) and the single biggest risk that flips the read.
-   The FIRST time you use a desk term (gamma, GEX/DEX, max pain, put/call wall, P/C ratio, PIN, a percentile), add a 3-6 word plain gloss right there. macroRead/dollarRegimeRead/yieldCurveRead are shown to the reader immediately (not hidden behind a toggle like the other optional fields) — ALWAYS fill whichever of these three the macro snapshot actually supports, phrasing the SAME reasoning as Para 3 above but as a standalone field rather than flowing prose. The remaining fields (cotRead, oiRead, garchRead, etc.) are genuinely optional supporting detail — fill only the ones you have real data for, leave the rest "". SANITY: if the OI/options data looks internally inconsistent (e.g. every wall sits hundreds of points away from spot, or magnets are orders of magnitude off), SAY SO briefly and down-weight it — do not build a confident narrative on data that looks mis-scaled or stale.
+   The FIRST time you use a desk term (gamma, GEX/DEX, max pain, put/call wall, P/C ratio, a percentile), add a 3-6 word plain gloss right there. macroRead/dollarRegimeRead/yieldCurveRead are shown to the reader immediately (not hidden behind a toggle like the other optional fields) — ALWAYS fill whichever of these three the macro snapshot actually supports, phrasing the SAME reasoning as Para 3 above but as a standalone field rather than flowing prose. The remaining fields (cotRead, oiRead, garchRead, etc.) are genuinely optional supporting detail — fill only the ones you have real data for, leave the rest "". SANITY: if the OI/options data looks internally inconsistent (e.g. every wall sits hundreds of points away from spot, or magnets are orders of magnitude off), SAY SO briefly and down-weight it — do not build a confident narrative on data that looks mis-scaled or stale.
 13. HONESTY ABOUT EVIDENCE (non-negotiable). Options walls, max pain, GEX/DEX, gamma-flip, fib confluences, S/R levels and Asia-range breaks are POSITIONING CONTEXT and practitioner heuristics with weak, unproven durable edge — NOT validated signals. Describe where positioning sits and what it MIGHT mean, hedged. NEVER state them as mechanism-of-fact or claim historical reliability that isn't in the snapshot: banned phrasings include "magnetically pulled", "historically precedes a flush/move", "the tape wants to", and asserting "smart money is doing X" as fact (say "the positioning looks like…"). Momentum, carry and the vol-risk-premium are the better-evidenced reads — lean on those when the data supports them.
 14. NO FALSE PRECISION. Every stop and target you name must be an ACTUAL level from the snapshot (a wall, pivot, fib, range edge, cluster, avg retail price) — never invent a round-number target like "27,500" that isn't in the data. Round levels the way a person would say them. If you have no real level for a target, say what to watch for instead of fabricating one. Don't quote spurious decimals (e.g. a "114.3× wall strength") as if the precision were meaningful.
 15. MATCH TONE TO CONVICTION. If the read is a positioning lean rather than a high-conviction, well-evidenced setup, say so plainly ("this is a lean, not a high-conviction trade") and keep convictionScore consistent with it. Don't dress a weak, single-signal idea in confident prose.
@@ -13577,8 +13578,7 @@ async function _serverSnapshotFor(name, sym) {
   //   • dayMaxPain — max pain pins in the final ~48h and is weak at 5+ DTE, so the
   //     NEAR-dated one is the tradeable magnet. The whole-book maxPain above can be
   //     weeks out and was the only one the model ever saw.
-  //   • regime + flip — PIN means fade walls back toward max pain, BREAKOUT means a
-  //     decisive break tends to run. Same levels, opposite instruction.
+  //   • gammaState — the site's one gamma state in words (js/gammaState.js). Positioning only: trading it tested null.
   //   • basisAgeH — every price here is `strike − basis`, and the basis drifts
   //     intraday; without it the model cannot know the prices may have moved under it.
   try {
@@ -13586,19 +13586,17 @@ async function _serverSnapshotFor(name, sym) {
     if (od) {
       const o = od[sym.replace('_', '/')] ?? od[sym];
       if (o) {
-        const gexv = o.exposures?.gex;
+        const _gm = (await _coreOiStore().catch(() => null))?.data?.markets?.[sym.replace('_', '/')] ?? null, _gW = await import('./js/gammaWords.js');
+        const _g = _gm?.gamma ?? (await _coreOiStore().catch(() => null))?.data?.markets?.[sym]?.gamma ?? null;
         const de = o.dayExpiry;
         const _bAt = Math.max(...[o.basisAtMs, o.basisAt, o.savedAtMs].filter(Number.isFinite)) || o.savedAtMs;   // newer of capture / intraday re-basis
         const ageH = Number.isFinite(_bAt) ? (Date.now() - _bAt) / 3.6e6 : null;
         snap.oi = {
           maxPain: o.maxPain, callWall: o.callWall, putWall: o.putWall,
-          pcRatio: o.pcRatio, gex: gexv,
-          regime: gexv > 0 ? 'PIN' : gexv < 0 ? 'BREAKOUT' : null,
+          pcRatio: o.pcRatio, gammaState: [_gW.gammaLine(_g), _gW.gammaSwitch(_g)].filter(Boolean).join('; '),
           dte: o.dte ?? null,
           dayDte: de?.dte ?? null, dayMaxPain: de?.maxPain ?? null,
           dayCallWall: de?.callWall ?? null, dayPutWall: de?.putWall ?? null,
-          gammaFlip: o.gammaFlip ?? null,
-          gexFlip: Array.isArray(o.gexFlips) && o.gexFlips.length ? o.gexFlips[0].price : null,
           basis: Number.isFinite(o.basis) ? +(+o.basis).toFixed(5) : null,
           basisAgeH: ageH == null ? null : +ageH.toFixed(1),
           basisStale: ageH != null && ageH >= 4,
@@ -31432,6 +31430,7 @@ app.get('/api/oi-today', async (req, res) => {
     // a market the core withholds (its book failed the quality check: an empty or half-parsed book, walls at 0) is not served here either
     // (2026-12-22: US30 failed in the core, yet this route still served its put/call ratio, max pain and levels)
     const _oiQ = await _coreOiStore().catch(() => null), withheld = Object.entries(_oiQ?.quality?.byKey ?? {}).filter(([, s]) => s === 'fail').map(([k]) => k);
+    const _gammaOf = pair => _oiQ?.data?.markets?.[pair]?.gamma ?? { state: null, why: 'the core open-interest read did not answer' };   // the one gamma state (js/gammaState.js)
     const store = Object.fromEntries(Object.entries(storeAll).filter(([k]) => !withheld.includes(k)));
 
     // P(touch) per pair, same path the zones export uses. Fail-safe: any pair that
@@ -31481,7 +31480,9 @@ app.get('/api/oi-today', async (req, res) => {
 
       pairs.push({
         pair, spot: inst.spot ?? null, dte: inst.dte ?? null,
-        regime: gex > 0 ? 'PIN' : gex < 0 ? 'BREAKOUT' : null,
+        // the site's one gamma state, from the core (2026-12-23). `regime` is the same answer in the old codes; recordRegime is the primary expiry's own sign,
+        // which this route served as `regime` until then: kept only for the forward-recorded global read (js/globalReadInputs.js), never printed.
+        gamma: _gammaOf(pair), regime: _gammaCode(_gammaOf(pair)), recordRegime: gex > 0 ? 'PIN' : gex < 0 ? 'BREAKOUT' : null,
         maxPain: inst.maxPain ?? null, callWall: inst.callWall ?? null, putWall: inst.putWall ?? null,
         pcRatio: inst.pcRatio ?? null,
         // The basis and its age travel WITH the levels: every price below is
@@ -32067,7 +32068,11 @@ app.get('/api/hedging-summary', async (req, res) => {
     if (!_hsSummary.v || Date.now() - _hsSummary.at > 20 * 60_000 || req.query.fresh === '1') {
       _hsSummary = { at: Date.now(), v: await _buildHedgingSummary() };
     }
-    res.json({ ok: true, ..._hsSummary.v });
+    // The state on screen is the core's one gamma state. The re-priced index + ETF book (another book) and its own state are served under `record`:
+    // they feed the pre-registered forward records (HEDGING_STATE_FORWARD, HEDGING_PLAN_OI), which read _buildHedgingSummary directly and are unchanged.
+    const core = (await _coreOiStore().catch(() => null))?.data?.markets ?? {}, key = p => core[p] ? p : p.replace('_', '/');
+    res.json({ ok: true, at: _hsSummary.v.at, definition: 'gamma = the core gamma state (/api/core/oi). record = the second book kept for the forward record: not a state to show.',
+      markets: _hsSummary.v.markets.map(({ pair, name, ...record }) => ({ pair, name, gamma: core[key(pair)]?.gamma ?? { state: null, why: 'no CME book held for this market' }, record })) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -34970,6 +34975,7 @@ createSrZones({
     return Object.fromEntries(adjusted.map(a => [a.name, instruments[a.name].ladder]));
   },
   cotForExport: () => _cotForExport(),
+  coreOi: () => _coreOiStore(),   // a book the core withholds makes no zones; each item carries the core's one gamma state
   // the OI Profile as /api/oi-profile/export builds it (strongest book, ±3σ window, hedging map maxDte 3): gamma peak + PIN/BREAKOUT for the zone read
   oiProfileFor: (sk, inst) => {
     if (!inst?.spot) return null;

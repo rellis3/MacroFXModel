@@ -218,8 +218,8 @@ export function directionTag(i = {}) {
     modifiers.push({ key: 'oi', label: 'Options positioning', dir: 'flat',
       status: 'forward test collecting',
       detail: i.oiRegime === 'PIN'
-        ? 'PIN — dealers dampen moves; favours fading the edges, not extending'
-        : 'BREAKOUT — dealers amplify; a break is likelier to run' });
+        ? 'dealers estimated long gamma: where they stand, no direction (trading it tested null)'
+        : 'dealers estimated short gamma: where they stand, no direction (trading it tested null)' });
   }
 
   // Count agreement across everything that expressed a direction, so the

@@ -990,7 +990,7 @@ function renderBook() {
         ${known ? `<em class="l">put</em><em class="r">call</em><u style="left:0"></u><u style="right:0"></u>
         <s class="${out ? 'out' : ''}" style="left:calc(${(pos * 100).toFixed(1)}% - 1.5px)"></s>` : ''}
       </span>
-      <span class="rg ${r.regime === 'PIN' ? 'rg-pin' : r.regime === 'BREAKOUT' ? 'rg-brk' : ''}">${esc(r.regime ?? '—')}</span>
+      <span class="rg">${esc({ PIN: 'long gamma', BREAKOUT: 'short gamma' }[r.regime] ?? '—')}</span>
       <span class="fl ${flow > 0 ? 'up' : flow < 0 ? 'dn' : ''}">${flow == null ? '—' : `${flow > 0 ? '+' : ''}${flow.toFixed(0)}%`}</span>
     </button>`;
   }).join('')}</div><div id="bookExp"></div>`;
@@ -1019,11 +1019,11 @@ function renderBookExp() {
       <span>max pain <b>${esc(fmtBookPx(r.maxPain))}</b></span>
       ${r.dte != null ? `<span class="muted">${r.dte} days to the main expiry</span>` : ''}
     </div>
-    <div style="margin-top:7px">A <b>wall</b> is simply the strike carrying the most open contracts above (call) or below (put) the price. <b>Max pain</b> is the strike where the most options expire worthless. <b>${esc(r.regime ?? 'No regime')}</b> is this desk's label for the sign of dealer gamma — positive is said to dampen moves, negative to amplify them.</div>
+    <div style="margin-top:7px">A <b>wall</b> is simply the strike carrying the most open contracts above (call) or below (put) the price. <b>Max pain</b> is the strike where the most options expire worthless. <b>${esc({ PIN: 'long gamma', BREAKOUT: 'short gamma' }[r.regime] ?? 'No gamma read')}</b> is where dealers are estimated to stand, assuming they own the calls and sold the puts.</div>
     <div style="margin-top:6px">${where}</div>
     <div style="margin-top:6px">${flowLine}</div>
     <div class="nm" style="margin-top:7px;border-left:3px solid var(--red);padding-left:9px;font-size:11.5px;color:var(--text2)">
-      <b>What none of this means.</b> These are descriptions of where contracts sit, not forecasts. Max pain was tested properly on this desk on 2026-09-10 and came back <b>null</b> — price does not pin to it into expiry — and the walls have never been tested at all. The PIN/BREAKOUT label is a convention, not a measured effect. Read a wall as a crowded strike; do not trade it as support or resistance.</div>
+      <b>What none of this means.</b> These are descriptions of where contracts sit, not forecasts. Max pain was tested properly on this desk on 2026-09-10 and came back <b>null</b> — price does not pin to it into expiry — and the walls have never been tested at all. The gamma word is an estimate of positions; its one tested effect is on the S&P 500 and is about the size of the day. Read a wall as a crowded strike; do not trade it as support or resistance.</div>
     ${r.key ? `<div class="lnk"><a href="#" onclick="selTile('${esc(r.key)}');return false">${esc(r.label)} on the board ↓</a></div>` : ''}</div>`;
 }
 

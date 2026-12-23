@@ -31,7 +31,7 @@ const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
  */
 // oiProfileFor(storeKey, inst) → { gammaPeak, regime, dayMove } | null: the OI Profile built exactly as /api/oi-profile/export builds it (the build the
 // oi-profile-lines study replayed), so the gamma peak and PIN/BREAKOUT behind the zone read are the tested ones (2026-11-24).
-export function createSrZones({ kv, getForecast, forecastKeyForPair, oandaFor, ivLadders = async () => ({}), cotForExport = async () => null, deskCards = async () => ({ cards: {} }), oiProfileFor = () => null, fetchImpl = fetch, log = console }) {
+export function createSrZones({ kv, getForecast, forecastKeyForPair, oandaFor, ivLadders = async () => ({}), cotForExport = async () => null, deskCards = async () => ({ cards: {} }), coreOi = async () => null, oiProfileFor = () => null, fetchImpl = fetch, log = console }) {
   const barCache = new Map(), itemCache = new Map();
   let ivCache = { at: 0, v: null }, deskCache = { at: 0, v: null }, cotCache = { at: 0, v: null };
 
@@ -48,7 +48,9 @@ export function createSrZones({ kv, getForecast, forecastKeyForPair, oandaFor, i
     const store = parse(await readOiKey(kv, 'oi_store', { kvSafe: true }));   // core read (js/core/oi.js); parse keeps its {} fallback
     const cm = parse(await readOiKey(kv, 'oi_store_cmdty', { kvSafe: true }));
     for (const [k, v] of Object.entries(cm || {})) if (!(k in store)) store[k] = v;
-    return store;
+    const core = await coreOi().catch(() => null), failed = core?.quality?.byKey ?? {};
+    for (const k of Object.keys(store)) if (failed[k] === 'fail') delete store[k];   // a book the core withholds makes no zones (2026-12-23: GBP/USD and US30 were still served)
+    return { store, core: core?.data?.markets ?? {} };
   }
   const fkOf = k => { try { return forecastKeyForPair(k); } catch { return null; } };
 
@@ -131,8 +133,8 @@ export function createSrZones({ kv, getForecast, forecastKeyForPair, oandaFor, i
     const basisAgeH = Number.isFinite(inst.basisAtMs) ? +((Date.now() - inst.basisAtMs) / 3.6e6).toFixed(1) : null;
     return {
       key: k, name, aliases, spot, sigma, basis, basisAgeH, date: today, digits: priceDigits(k, spot),
-      regime: prof?.regime ?? null, gammaPeak: prof?.gammaPeak ?? null, gpSince: fresh ? inst.savedAtMs : null,
-      gex: gexContext(inst), cot: cotContext(fk ? ctx.cot?.[fk] : null), desk: dk?.rating || null,
+      gamma: ctx.core?.[k]?.gamma ?? null, regime: prof?.regime ?? null, gammaPeak: prof?.gammaPeak ?? null, gpSince: fresh ? inst.savedAtMs : null,
+      gex: gexContext(ctx.core?.[k]), cot: cotContext(fk ? ctx.cot?.[fk] : null), desk: dk?.rating || null,
       stretch: stretchContext({ spot, open, sigma, ladder: fc?.ladder, cot: fk ? ctx.cot?.[fk] : null }),
       open, missing, zones, coreZones, profile: { npoc: vp.npoc, hvn: vp.hvn, lvn: vp.lvn, sessions: vp.sessions, binWidth: vp.binWidth, reason: vp.reason || null },
       oiSavedAt: inst.savedAt || null,
@@ -141,11 +143,11 @@ export function createSrZones({ kv, getForecast, forecastKeyForPair, oandaFor, i
 
   async function build(pairQ, { core = false } = {}) {
     const forecast = getForecast();
-    const store = await loadStore();
+    const { store, core: coreMarkets } = await loadStore();
     const keys = resolveKeys(store, pairQ);
     if (keys == null) return { error: 400, msg: 'Give ?pair=gold (or nq, XAU/USD, NAS100_USD, a comma list, or all).' };
     if (!keys.length) return { error: 404, msg: `No OI record for ${pairQ}.` };
-    const ctx = { forecast };
+    const ctx = { forecast, core: coreMarkets };
     ctx.iv = await once(ivCache, async () => { try { return await ivLadders(store); } catch (e) { log.warn?.('[sr-zones] IV ladders:', e.message); return {}; } });
     ctx.cot = await once(cotCache, async () => (await cotForExport().catch(() => null)) || {});
     ctx.desk = await once(deskCache, async () => { try { return await deskCards(); } catch (e) { log.warn?.('[sr-zones] desk:', e.message); return { cards: {} }; } });
@@ -181,7 +183,8 @@ export function createSrZones({ kv, getForecast, forecastKeyForPair, oandaFor, i
         const r = await build(req.query.pair || 'all');
         if (r.error) return res.status(r.error).json({ ok: false, error: r.msg });
         res.json({ ok: true, header: SRZ_HEADER, generated: r.generated, nParts: r.parts.length,
-          items: r.items.map(it => ({ ...it, notes: { support: it.zones.support.map(z => describeSrZone(z, 'S', it.digits)), resistance: it.zones.resistance.map(z => describeSrZone(z, 'R', it.digits)) } })) });
+          // `regime` (the OI Profile's own strongest-expiry sign, an input of the forward test) is served as recordRegime: the state to show is `gamma`
+          items: r.items.map(({ regime, ...it }) => ({ ...it, recordRegime: regime, notes: { support: it.zones.support.map(z => describeSrZone(z, 'S', it.digits)), resistance: it.zones.resistance.map(z => describeSrZone(z, 'R', it.digits)) } })) });
       } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
     });
   }

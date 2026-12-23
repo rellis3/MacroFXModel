@@ -578,13 +578,14 @@ function drawLayers(st) {
   });
   svg.innerHTML = c.length ? o : '';
   $('cotNote').textContent = c.length ? `Report of ${dt(L.positioning.reportDate)} (Tuesday positions, released Friday). Hover a dot for the crowding state.` : 'COT state not loaded.';
-  const oi = L.options?.rows ?? [];
-  $('oiRows').innerHTML = oi.map(r => `<tr><td><b>${esc(r.pair)}</b></td><td><span class="pill ${r.regime === 'BREAKOUT' ? 'bad' : 'ok'}">${esc(r.regime ?? '—')}</span></td>
+  const oi = OI_ROWS = L.options?.rows ?? [];
+  $('oiRows').innerHTML = oi.map(r => `<tr><td><b>${esc(r.pair)}</b></td><td><span class="pill" title="Dealers estimated, assuming they own the calls and sold the puts. Positioning only; tested on the S&P 500 only, for the size of the day.">${esc({ PIN: 'long gamma', BREAKOUT: 'short gamma' }[r.regime] ?? 'no read')}</span></td>
     <td class="num">${r.spot ?? '—'}</td><td class="num">${r.putWall ?? '—'}</td><td class="num">${r.callWall ?? '—'}</td></tr>`).join('') || '<tr><td colspan="5" class="note">No OI capture loaded today.</td></tr>';
   $('oiNote').textContent = oi.length ? `Captured ${esc(oi[0].savedAt ?? '')}${oi.some(r => r.basisStale) ? ' · some futures-to-spot bases are stale' : ''}.` : '';
 }
 
 
+let OI_ROWS = [];
 const EV_BADGE = { theory: ['neu', 'theory'], stands: ['ok', 'tested · stands'], reopened: ['warn', 'tested · reopened'], unverified: ['warn', 'tested · unverified'] };
 function drawPlaybook(st) {
   const pb = st.playbook; if (!pb) { $('playbook').innerHTML = '<div class="note">Not loaded.</div>'; return; }
@@ -742,11 +743,16 @@ function drawAssets(st) {
   const G = A.gamma?.rows ?? [];
   const px = v => v == null ? '—' : Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-GB') : v.toFixed(2);
   $('aGamma').innerHTML = G.length ? '<tr><th>Market</th><th>Spot</th><th>Net gamma ($/1%)</th><th>Regime</th><th>Flip</th><th>Spot vs flip</th><th>Put wall</th><th>Call wall</th></tr>'
-    + G.map(g => `<tr><td><b>${esc(g.sym)}</b> <span class="note">${esc(g.kind)}</span></td><td>${px(g.spot)}</td><td class="sc" style="background:color-mix(in srgb, ${g.netGex >= 0 ? 'var(--bull)' : 'var(--bear)'} 25%, transparent)">${g.netGex == null ? '—' : (g.netGex / 1e9).toFixed(2) + 'bn'}</td><td>${esc(g.regime === 'PIN' ? 'long gamma (dampening)' : g.regime === 'BREAKOUT' ? 'short gamma (amplifying)' : g.regime ?? '—')}</td><td>${px(g.gexFlip)}</td><td>${g.flipDistPct == null ? '—' : (g.flipDistPct > 0 ? '+' : '') + g.flipDistPct + '%'}</td><td>${px(g.putWall)}</td><td>${px(g.callWall)}</td></tr>`).join('')
+    + G.map(g => `<tr><td><b>${esc(g.sym)}</b> <span class="note">${esc(g.kind)}</span></td><td>${px(g.spot)}</td><td class="sc" style="background:color-mix(in srgb, ${g.netGex >= 0 ? 'var(--bull)' : 'var(--bear)'} 25%, transparent)">${g.netGex == null ? '—' : (g.netGex / 1e9).toFixed(2) + 'bn'}</td><td>${esc(coreGamma(g.sym))}</td><td>${px(g.gexFlip)}</td><td>${g.flipDistPct == null ? '—' : (g.flipDistPct > 0 ? '+' : '') + g.flipDistPct + '%'}</td><td>${px(g.putWall)}</td><td>${px(g.callWall)}</td></tr>`).join('')
     : '<tr><td class="note">Cboe chains not loaded.</td></tr>';
   $('aNote').textContent = `${A.note} S&P (SPY) ${A.spy.ret20 > 0 ? '+' : ''}${A.spy.ret20}% over 20 sessions; data to ${A.asOf}. Colour depth = strength of the link (|r|). Gamma: ${A.gamma?.evidence ?? ''}.`;
 }
 
+// the gamma state is the core's (js/gammaState.js, through /api/oi-today): the Cboe chain's own sign is another book and is not shown as a state
+function coreGamma(sym) {
+  const k = /SPX|SPY|ES/i.test(sym) ? 'SPX500_USD' : /NDX|QQQ|NQ/i.test(sym) ? 'NAS100_USD' : /RUT|IWM|RTY/i.test(sym) ? 'US2000_USD' : /DJ|DIA|YM/i.test(sym) ? 'US30_USD' : /GLD|GC/i.test(sym) ? 'XAU/USD' : null;
+  const r = (OI_ROWS ?? []).find(x => x.pair === k); return { PIN: 'long gamma', BREAKOUT: 'short gamma' }[r?.regime] ?? 'no read';
+}
 function drawPlumbing(st) {
   const P = st.plumbing;
   if (!P) { $('plumbRows').innerHTML = '<div class="note">Plumbing series not loaded.</div>'; return; }

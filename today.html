@@ -8311,6 +8311,12 @@ function tapeTagChip(r) {
 // itself is still used by the Outlook engine and the AI snapshot.
 
 // ── OI (manual CME paste, KV oi_store) — walls, max pain, PIN/BREAKOUT ────────
+/** The one gamma state in words (js/gammaWords.js, put on the page by the module near the end); a short form until that has loaded. */
+function gammaTxt(g, name) {
+  if (!g?.state) return 'No gamma read.';
+  const W = window.gammaWords; if (!W) return `Dealers estimated ${g.state} gamma at ${g.price}.`;
+  return [W.gammaLine(g).replace(/^d/, 'D') + '.', W.gammaSwitch(g) ? W.gammaSwitch(g).replace(/^t/, 'T') + '.' : '', W.gammaMoved(g), W.gammaEvidenceOf(name === 'NQ' ? 'NQ' : name).line, W.DEALER_ASSUMPTION, W.gammaTimes(g) + '.'].filter(Boolean).join(' ');
+}
 const OI_FRESH_H = 30;   // hours before pasted OI is treated as stale
 function oiFor(name, sym) {
   if (!oiStore) return null;
@@ -8318,8 +8324,6 @@ function oiFor(name, sym) {
   if (!inst || !inst.savedAtMs) return null;
   const ageH = (Date.now() - inst.savedAtMs) / 3.6e6;
   const gex = inst.exposures?.gex ?? 0;
-  // Positive GEX → dealers long gamma → dampen moves (PIN); negative → amplify (BREAKOUT)
-  const regime = gex > 0 ? 'PIN' : gex < 0 ? 'BREAKOUT' : null;
   // Day-over-day dynamics from the self-collected history (walls firming/fading,
   // positioning building/unwinding). Keyed the same way oi_store is.
   const normK = s => String(s).toLowerCase().replace(/[/_]/g, '');
@@ -8336,9 +8340,11 @@ function oiFor(name, sym) {
     ? (oiToday[lvlKey(name, sym)] ?? oiToday[sym] ?? oiToday[sym.replace('_', '/')]
        ?? Object.values(oiToday).find(x => norm2(x.pair) === norm2(sym)) ?? null)
     : null;
+  // the site's ONE gamma state, from the core through /api/oi-today (js/gammaState.js); null when it has no read. Never recomputed here.
+  const gamma = today?.gamma?.state ? today.gamma : null, regime = gamma ? (gamma.state === 'long' ? 'PIN' : 'BREAKOUT') : null;
   // a level more than 25% from spot is a parse/shift artefact (absent walls stored as 0, then re-based)
   const real = v => (Number.isFinite(v) && v > 0 && !(inst.spot > 0 && Math.abs(v / inst.spot - 1) > 0.25)) ? v : null;
-  return { inst, ageH, stale: ageH > OI_FRESH_H, gex, regime, change, today,
+  return { inst, ageH, stale: ageH > OI_FRESH_H, gex, regime, gamma, change, today,
     maxPain: real(inst.maxPain), callWall: real(inst.callWall), putWall: real(inst.putWall),
     callWallOI: inst.callWallOI, putWallOI: inst.putWallOI, pcRatio: inst.pcRatio };
 }
@@ -8943,7 +8949,7 @@ function _threatChip(r) {
 // Support: the single read that most backs the lean.
 function _supportChip(r) {
   for (const [html, g] of [[r.agr?.chip ?? '', 'c'], [outlookChip(r), 'c'], [moveDecompChip(r), 'c'], [sessionResearchChip(r), 'c'],
-                           [r.oi && !r.oi.stale && r.oi.regime ? `<span class="chip ${r.oi.regime === 'PIN' ? 'range' : 'bear'}" title="${r.oi.regime === 'PIN' ? 'Dealers long gamma (net GEX > 0): tested on the Nasdaq, days run quieter than a vol-matched baseline. A range statement only; fading the walls tested null.' : 'Dealers short gamma (net GEX < 0): tested on the Nasdaq, days move about as much as an ordinary day. Not a breakout call.'}">◎ ${r.oi.regime}</span>` : '', 'c'],
+                           [r.oi && !r.oi.stale && r.oi.regime ? `<span class="chip range" title="${esc0(gammaTxt(r.oi.gamma, r.name))}">◎ dealers ${r.oi.gamma.state} gamma</span>` : '', 'c'],
                            [mveChip(r), 'c'], [commodityChip(r), 'c']]) {
     if (html) return _stampChip(html, g);
   }
@@ -9242,7 +9248,7 @@ function beforeYouTradeHtml(r) {
   // 1 options: where they sit (open interest), not what they pay (no free skew)
   { const o = r.oi; const fx = v => v == null ? '?' : Number(v).toFixed(d.dp ?? 4);
     let t, tag;
-    if (o && !o.stale) { t = `walls ${o.putWall != null ? `${fx(o.putWall)} (puts)` : ''}${o.putWall != null && o.callWall != null ? ' / ' : ''}${o.callWall != null ? `${fx(o.callWall)} (calls)` : ''}, gamma ${o.regime === 'PIN' ? 'long: quieter than usual (range only; wall fades tested null)' : o.regime === 'BREAKOUT' ? 'short: ordinary movement (not a breakout call)' : '—'}${o.pcRatio != null ? `, put/call ${Number(o.pcRatio).toFixed(2)}` : ''}. Skew (what buyers are paying for): <b>no free feed</b>.`; tag = { t: 'where, not what they pay', cls: 'neu' }; }
+    if (o && !o.stale) { t = `walls ${o.putWall != null ? `${fx(o.putWall)} (puts)` : ''}${o.putWall != null && o.callWall != null ? ' / ' : ''}${o.callWall != null ? `${fx(o.callWall)} (calls)` : ''}, dealers estimated ${o.gamma ? `${o.gamma.state} gamma` : '—'}${o.pcRatio != null ? `, put/call ${Number(o.pcRatio).toFixed(2)}` : ''}. Skew (what buyers are paying for): <b>no free feed</b>.`; tag = { t: 'where, not what they pay', cls: 'neu' }; }
     else if (o?.stale) { t = `the options book is stale (${Math.round(o.ageH)}h old) — capture it before leaning on a wall. Skew: no free feed.`; tag = { t: 'stale', cls: 'warn' }; }
     else { t = `no options book for this instrument (CME lists FX majors, gold and the indices). Skew: no free feed.`; tag = { t: 'not covered', cls: 'neu' }; }
     rows.push(line(1, 'Options', t, 'levels', tag)); }
@@ -11037,16 +11043,14 @@ function renderDrawerFlow(r) {
       : `<span class="muted" style="font-size:10px">${o.ageH < 1 ? 'fresh' : Math.round(o.ageH) + 'h old'}</span>`;
     const gex = i.exposures?.gex ?? o.gex, dex = i.exposures?.dex;
     const regimeLine = o.regime
-      ? `<div class="ccy-explain"><b>${o.regime}</b> — ${o.regime === 'PIN'
-          ? 'dealers are long gamma here, which means their hedging DAMPENS moves: price tends to get pulled back toward the middle, so fading the edges is favoured over chasing a break.'
-          : 'dealers are short gamma here, which means their hedging AMPLIFIES moves: a push in either direction is more likely to keep running, so breakouts have more follow-through than usual.'}</div>`
+      ? `<div class="ccy-explain">${esc0(gammaTxt(o.gamma, r.name))}</div>`
       : '';
     const head =
-      _oiKv('Max pain', o.maxPain != null ? fmtN(o.maxPain, dp) : '—', 'The strike where the most option value expires worthless. Acts as a magnet into expiry, not a target.') +
-      _oiKv('Call wall', o.callWall != null ? fmtN(o.callWall, dp) : '—', 'Heaviest call open interest — usually acts as a ceiling.') +
-      _oiKv('Put wall', o.putWall != null ? fmtN(o.putWall, dp) : '—', 'Heaviest put open interest — usually acts as a floor.') +
+      _oiKv('Max pain', o.maxPain != null ? fmtN(o.maxPain, dp) : '—', 'The strike where the most option value expires worthless. Tested here: price is not drawn to it.') +
+      _oiKv('Call wall', o.callWall != null ? fmtN(o.callWall, dp) : '—', 'Heaviest call open interest above the price. In our tests price held at walls no more often than at made-up levels beside them.') +
+      _oiKv('Put wall', o.putWall != null ? fmtN(o.putWall, dp) : '—', 'Heaviest put open interest below the price. In our tests price held at walls no more often than at made-up levels beside them.') +
       _oiKv('Put/call ratio', o.pcRatio != null ? o.pcRatio : '—', 'Resting put OI vs call OI. Above 1 = more downside protection on the book.') +
-      (gex != null ? _oiKv('Gamma (GEX)', `${gex > 0 ? '+' : ''}${Number(gex).toFixed(2)}`, 'Net dealer gamma. Positive dampens moves (PIN), negative amplifies them (BREAKOUT).') : '') +
+      (o.gamma ? _oiKv('Dealer gamma', `${o.gamma.state} gamma`, gammaTxt(o.gamma, r.name)) : '') +
       (dex != null ? _oiKv('Delta (DEX)', `${dex > 0 ? '+' : ''}${Number(dex).toFixed(2)}`, 'Net dealer delta — which way dealers are already leaning, and therefore which way they must hedge.') : '');
     const vf = i.volFlow;
     const flowLine = (vf && vf.volPcRatio != null)
@@ -12201,7 +12205,7 @@ function biasFactors(r, arima) {
   else if (r.ct?.dir) F.push({ k:'Positioning', dir:0, d:`specs ${r.ct.dir} — not crowded` });
   const rl = RISK_LEAN[r.name], gr = globalRisk();
   if (rl != null && rl !== 0 && gr !== 0) F.push({ k:'Risk mood', dir: rl * gr, d:`${gr > 0 ? 'risk-on' : 'risk-off'} backdrop ${rl * gr > 0 ? 'supports' : 'weighs on'} this ${rl > 0 ? 'risk-sensitive' : 'haven'} pair` });
-  if (r.oi && !r.oi.stale && r.oi.regime) F.push({ k:'Options', dir:0, d: r.oi.regime === 'PIN' ? 'long gamma — quieter days (range only, no direction)' : 'short gamma — ordinary movement (range only, no direction)' });
+  if (r.oi && !r.oi.stale && r.oi.regime) F.push({ k:'Options', dir:0, d: `dealers estimated ${r.oi.gamma.state} gamma (where they stand, no direction)` });
   if (arima?.fairValueDev != null && Math.abs(arima.fairValueDev) >= 1 && !(arima.residualRatio > 1.5)) { const dv = arima.fairValueDev; F.push({ k:'Fair value', dir: dv > 0 ? -1 : 1, d:`${Math.abs(dv).toFixed(1)}σ ${dv > 0 ? 'rich — mean-revert bias lower' : 'cheap — mean-revert bias higher'}` }); }
   const ev = nextPairEvent(r.name); if (ev && (ev.impact ?? '').toLowerCase() === 'high' && (ev.ms - Date.now()) < 14 * 3600e3) F.push({ k:'Event risk', dir:0, d:`${ev.event} at ${evtTime(ev)} — the number can override the setup; size down / wait` });
   return F;
@@ -13229,7 +13233,7 @@ function storyOptions(r) {
   if (con && con.read !== 'moderate') bits.push(`<span class="muted">${con.read} (top5 ${con.top5Pct}%)</span>`);
   const cz = (o.inst?.clusters || []).filter(c => c.count >= 2).slice(0, 2);
   if (cz.length) bits.push(`zones ${cz.map(c => `${fmtN(c.low, dp)}-${fmtN(c.high, dp)}`).join(', ')}`);
-  const reg = o.regime ? ` · <b>${o.regime}</b> ${o.regime === 'PIN' ? '(positive GEX — mean-revert)' : '(negative GEX — breakout)'}` : '';
+  const reg = o.gamma ? ` · <b>dealers estimated ${o.gamma.state} gamma</b>` : '';
   const age = o.stale ? ` <span class="chip warn" style="font-size:9px">stale ${Math.round(o.ageH)}h</span>` : ` <span class="muted">${o.ageH < 1 ? 'fresh' : Math.round(o.ageH) + 'h old'}</span>`;
   // Prominent mis-scale/stale banner — a bad paste is flagged, not silently shown.
   const warn = o.inst?.dataWarning
@@ -13920,7 +13924,7 @@ async function loadDrawerStory(r, barsP) {
     recent:  "The last few days of price action — trend days, up/down streaks, and how far it's travelled.",
     driver:  "The big-picture reason this pair is moving — mostly the gap between the two countries' interest rates. 'Widening → tailwind/headwind' tells you which way the fundamentals lean.",
     posn:    "How the big speculators are positioned (weekly CFTC data). Very crowded one way = a warning it could snap back.",
-    options: "What the options market implies — magnet levels (max pain, walls) and whether price is likely to stick here (PIN) or break out.",
+    options: "What the options market implies — where the biggest option positions sit and whether dealers are estimated long or short gamma. Positioning, not a forecast.",
     ai:      "The last full AI analysis you ran for this pair — its overall call and a one-line summary. Run 'Analyse' on the main dashboard to refresh it.",
   };
   const KEY_LABEL = {
@@ -14269,6 +14273,13 @@ setInterval(async () => {           // live session + brief refresh (prices/regi
   } catch (e) {}
 }, 60_000);
 setInterval(() => { jget('/api/vol-forecast?line=site').then(f => { if (f?.instruments) { forecast = f; invalidateRows(); } }).catch(() => {}); }, 5 * 60_000);
+</script>
+<!-- The one gamma state's words (js/gammaWords.js) and the plain-words filter for every text a model wrote (js/deskPlain.js): both pure. -->
+<script type="module">
+  import * as GammaWords from './js/gammaWords.js';
+  import * as DeskPlain from './js/deskPlain.js';
+  window.gammaWords = GammaWords; window.deskPlain = DeskPlain;
+  try { window.render?.(); } catch (e) {}
 </script>
 <!-- Import the shared credit brick (one definition, per LEGO_MODULES.md) and expose
      it to the inline script; re-render once it's available. -->

@@ -55,6 +55,7 @@ import { deriveBook, gammaField } from '../gammaLiveChart.js';
 import { oiRippleBook, oiBookLegs as oiLegsOf } from '../oi.js';
 import { hedgingScenario } from '../hedgingScenario.js';
 import { cmeBookContracts } from '../hedgingBooks.js';
+import './loadFail.js';
 import { terrainHtml, mountTerrain, terrainKeys, terrainStore, bookLegs } from './terrainPanel.js';
 import { smilePanelHtml, mountSmile, SMILE_SYMS } from '../smileChart.js';
 import { mountPathChart } from './pathChart.js';
@@ -131,6 +132,7 @@ const T = {
 // a failed fetch (e.g. while the server restarts) is not kept: the next draw asks again
 const J = url => (T.cache[url] ??= getJson(url).then(r => { if (!r || r.error || r.status === 'error') delete T.cache[url]; return r; }));
 const ok = r => r && r.ok !== false && !r.error;
+const LF = globalThis.loadFail;   // js/terminal/loadFail.js: a failed read says so, with the time
 const ready = () => new Promise(res => { const t0 = Date.now(); const go = () => ((typeof D !== 'undefined' && D.run) || Date.now() - t0 > 30_000 ? res() : setTimeout(go, 150)); go(); });
 const pctTxt = v => (v == null || !Number.isFinite(+v) ? '–' : `${Math.round(+v * 100)}%`);
 const sg = (v, dp = 2) => (v == null || !Number.isFinite(+v) ? '–' : `${+v > 0 ? '+' : ''}${(+v).toFixed(dp)}`);
@@ -499,7 +501,7 @@ const CARD_LOAD = {
   pos: (n, c, legs, mine) => { pairPos(n); },
   ac: (n, c, legs, mine) => { J('/api/autocorrelation').then(d => { const b = mine() && el('tt-p-ac'); if (b) b.innerHTML = ACV.pairCard(d, n); }); },
   ll: (n, c, legs, mine) => { J('/api/lead-lag').then(d => { const b = mine() && el('tt-p-ll'); if (b) b.innerHTML = LLV.pairCard(d, n); }); },
-  opt: (n, c, legs, mine) => { Promise.all([J('/api/oi-today'), J('/api/options-history'), J('/api/hedging-summary')]).then(([oi, hist, hs]) => { const b = mine() && el('tt-p-opt'); if (!b) return; b.innerHTML = OPV.pairCard(n, { oi, hist, hs }); b.querySelector('[data-goto-options]')?.addEventListener('click', e => { e.preventDefault(); document.querySelector('#tabs [data-t="options"]')?.click(); }); }); },
+  opt: (n, c, legs, mine) => { Promise.all([J('/api/oi-today'), J('/api/options-history'), J('/api/core/oi')]).then(([oi, hist, core]) => { const b = mine() && el('tt-p-opt'); if (!b) return; b.innerHTML = OPV.pairCard(n, { oi, hist, core }); b.querySelector('[data-goto-options]')?.addEventListener('click', e => { e.preventDefault(); document.querySelector('#tabs [data-t="options"]')?.click(); }); }); },
   news: (n, c, legs, mine) => { newsFeed().then(() => { const b = mine() && el('tt-p-news'); if (!b) return; drawPairNews(b, n, c); }); },
   carry: (n, c, legs, mine) => { Promise.all([J('/api/carry-vol'), J('/api/options-skew')]).then(([cv, sk]) => mine() && pairCarry(n, cv, sk)); },
   hours: (n, c, legs, mine) => { Promise.all([J('/api/session-heat'), J(`/api/desk-season?inst=${n}`)]).then(([sh, ss]) => mine() && pairHours(n, sh, ss)); },
@@ -872,14 +874,14 @@ async function renderOptions() {
 <div class="card" id="opt-mkt-bar" style="position:sticky;top:0;z-index:5;padding:9px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px"><span class="omb-spot"><b id="opt-spot">–</b><i id="opt-asof">book –</i></span><label class="lbl" for="opt-mkt" style="margin:0">Market</label><select id="opt-mkt" style="background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:4px 6px;font-size:14px;font-weight:600"></select><span class="omb-r">${OG.pillsHtml(OG.DEFAULT_GROUP)}</span><span id="opt-mkt-cov" style="flex-basis:100%;font-size:12px"></span><span class="muted" style="flex-basis:100%;font-size:12px">Every chart on this tab shows this market. A chart that does not cover it says so. Data-source choices (CME, Cboe) and the bar size stay on their own chart.</span></div>
 <p class="muted opt-grp-note" id="opt-grp-note" style="font-size:12px;margin:8px 0 0"></p>
 ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
-<div class="sfc" data-surface="panel.opt.gammalive">${sec('Live gamma chart', 'live price over the zones where option dealers\' hedging calms or speeds up moves')}${gammaLiveHtml()}</div>
-<div class="sfc" data-surface="panel.opt.read">${sec('The read', 'six questions in order: how far, which levels, calms or amplifies, calmer or nervier, is positioning building, which side is dearer')}<div id="opt-read">${loading('the read')}</div></div>
+<div class="sfc" data-surface="panel.opt.gammalive">${sec('Live gamma chart', 'live price over the prices where option dealers are estimated long or short gamma')}${gammaLiveHtml()}</div>
+<div class="sfc" data-surface="panel.opt.read">${sec('The read', 'six questions in order: how far, which levels, long or short gamma, calmer or nervier, is positioning building, which side is dearer')}<div id="opt-read">${loading('the read')}</div></div>
 <div class="sfc" data-surface="panel.opt.lines">${sec('Option lines', 'walls, max pain and gamma lines around the price')}<div id="opt-lad">${loading('option lines')}</div></div>
 <div class="sfc" data-surface="panel.opt.zones">${sec('Zones near price', 'the biggest gamma zones above and below spot (OI Lab 03)')}<div class="card" id="opt-zones">${loading('the zones')}</div></div>
 <div class="sfc" data-surface="panel.opt.ripple">${sec('What each level is made of', 'each band\'s gamma split by how soon it expires (OI Lab 05b)')}<div class="card" id="opt-ripple">${loading('the ripple')}</div></div>
 <div class="sfc" data-surface="panel.opt.srzones">${sec('S/R zones', 'the desk-note ladder of support and resistance zones (OI Lab 05s)')}<div class="card" id="opt-srzones">${loading('the S/R zones')}</div></div>
 <div class="sfc" data-surface="panel.opt.orders">${sec('Level orders (textbook)', 'shadow, not live: the textbook orders on the OI levels (OI Lab 00b)')}<div class="card" id="opt-orders">${loading('the textbook plan')}</div></div>
-<div class="sfc" data-surface="panel.opt.dealers">${sec('Dealer hedging', 'which way the dealers who sold the options must trade as price moves, every market')}<div id="opt-dl">${loading('dealer hedging')}</div></div>
+<div class="sfc" data-surface="panel.opt.dealers">${sec('Dealer gamma', 'the one gamma state per market: dealers estimated long or short gamma, at which price and when')}<div id="opt-dl">${loading('dealer hedging')}</div></div>
 <div class="sfc" data-surface="panel.opt.hedgeflow">${sec('Dealer hedge flow', 'what dealers must trade on the way to each price (OI Lab 05h)')}<div class="card" id="opt-hedgeflow">${loading('the hedge flow')}</div></div>
 <div class="sfc" data-surface="panel.opt.gammaprice">${sec('Gamma by price level', 'net dealer gamma at each price, whole book against the part expiring within three days (OI Lab 05)')}<div class="card" id="opt-gammaprice">${loading('gamma by price')}</div></div>
 <div class="sfc" data-surface="panel.opt.greeks">${sec('Greek layers', 'each Greek by strike, switchable (OI Lab 05d)')}<div class="card" id="opt-greeks">${loading('the Greek layers')}</div></div>
@@ -898,7 +900,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   const goPair = box => box?.querySelectorAll('[data-pair]').forEach(b => (b.onclick = () => openPair(b.dataset.pair)));
   // the read reads the CORE open-interest dataset (layer 1, js/core/oi.js): the same numbers the rest of the tab shows,
   // already flattened and quality-checked, so the six cards and the panels under them cannot drift apart
-  const [oi, hist, hs, sk, tKeys, store, core] = await Promise.all([J('/api/oi-today'), J('/api/options-history'), J('/api/hedging-summary'), J('/api/options-skew'), terrainKeys(J), terrainStore(J), J('/api/core/oi').catch(() => null)]);
+  const [oi, hist, sk, tKeys, store, core] = await Promise.all([J('/api/oi-today'), J('/api/options-history'), J('/api/options-skew'), terrainKeys(J), terrainStore(J), J('/api/core/oi').catch(() => null)]);
   const rows = oi?.pairs ?? [];
   // the stored books' expiries (contract code and open interest per DTE): the lines' expiry dates and the front expiry
   const legsOf = pair => { try { return store?.[pair] ? bookLegs(store[pair]) : []; } catch { return []; } };
@@ -908,7 +910,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   // which panels cover it; each panel maps it to its own key and says when it has no book
   const tIds = tKeys.map(OPV.idOf), lineIds = rows.map(r => OPV.idOf(r.pair));
   const cov = OPV.marketCoverage({ terrain: tIds, smile: SMILE_SYMS.map(OPV.idOf), lines: lineIds, path: OPV.PATH_MARKETS.filter(id => tIds.includes(id)),
-    pc: rows.filter(r => Number.isFinite(r.pcRatio)).map(r => OPV.idOf(r.pair)), dealers: (hs?.markets ?? []).filter(m => m.state).map(m => OPV.idOf(m.pair)),
+    pc: rows.filter(r => Number.isFinite(r.pcRatio)).map(r => OPV.idOf(r.pair)), dealers: Object.values(core?.data?.markets ?? {}).filter(m => m.gamma?.state).map(m => OPV.idOf(m.key)),
     skew: (sk?.rows ?? []).map(r => OPV.SKEW_TO_ID[r.id] ?? OPV.idOf(r.pair)) });
   const allMarkets = OPV.optionMarkets([...cov.keys()]);
   const nameOf = id => OPV.NAME[id] ?? id;
@@ -960,7 +962,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     try { D = sym ? deriveBook(store[sym], true) : null; } catch (e) { console.warn('book', e); }
     try { if (D?.L) peaks = gammaField(D, null).peaks ?? []; } catch (e) { console.warn('peaks', e); }
     try { if (D?.e) ripple = oiRippleBook(D.e); } catch { /* no per-expiry book: the panel says so */ }
-    const none = what => `<div class="card muted">No option book with strikes for ${h(nameOf(id))} today, so ${what} cannot be drawn.</div>`;
+    const none = what => store == null ? LF.html('The stored option books', null, { inline: true }) : `<div class="card muted">No option book with strikes for ${h(nameOf(id))} today, so ${what} cannot be drawn.</div>`;
     // each drawing is built at the width of its own box. A box drawn while its tab is hidden has no width; the drawing
     // then falls back to 760 and the browser stretches it to the panel, text and all (owner, 2026-12-21: "absolutely
     // huge"). watchBox redraws a box once its real width is known, and again whenever that width changes.
@@ -988,7 +990,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     try {
       if (cons?.length && D?.spot > 0 && D?.rm > 0) scen = hedgingScenario(cons, { spot: D.spot, lo: D.spot - 2 * D.rm, hi: D.spot + 2 * D.rm });
     } catch (e) { console.warn('hedging scenario', e); }
-    put('opt-hedgeflow', ODL.hedgeFlowHtml(legs, D, { width: w('opt-hedgeflow'), isIndex: isIdx }) + ODL.volShiftHtml(scen, D, { width: w('opt-hedgeflow') }));
+    put('opt-hedgeflow', ODL.hedgeFlowHtml(legs, D, { width: w('opt-hedgeflow'), isIndex: isIdx, gamma: coreOf(id)?.gamma }) + ODL.volShiftHtml(scen, D, { width: w('opt-hedgeflow') }));
     // the day surface (OI Lab 05g) off the same contracts
     put('opt-intraday', OIN.surfaceDayHtml(cons, D, { width: w('opt-intraday'), isIndex: isIdx }));
     const gp = el('opt-greeks');
@@ -1072,7 +1074,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   const drawOrders = async () => {
     const box = el('opt-orders'); if (!box) return;
     if (!T.oiPlan) T.oiPlan = await J('/api/hedging-plan-oi').catch(e => ({ ok: false, error: e?.message }));
-    box.innerHTML = OOR.ordersHtml(T.oiPlan, { nameOf: pr => OPV.NAME[OPV.idOf(pr)] ?? pr });
+    box.innerHTML = OOR.ordersHtml(T.oiPlan, { nameOf: pr => OPV.NAME[OPV.idOf(pr)] ?? pr, gammaFor: pr => coreOf(OPV.idOf(pr))?.gamma ?? null });
   };
 
   const drawMarket = () => {
@@ -1086,14 +1088,14 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     const rd = el('opt-read');
     if (rd) {
       rd.innerHTML = C ? ORD.readHtml(ORD.readCards(C, { id }), { asOf: C.oiAsOf ?? C.savedAt ?? null })
-        : `<div class="card muted">No core option book for ${h(name)} today, so there is no read. The panels below show whatever each one holds.</div>`;
+        : LF.failed(core) ? LF.html('The read', core) : `<div class="card muted">No core option book for ${h(name)} today, so there is no read. The panels below show whatever each one holds.</div>`;
       rd.querySelectorAll('[data-goto]').forEach(b => (b.onclick = () => {
         const p = root.querySelector(`.sfc[data-surface="${b.dataset.goto}"]`);
         if (p && p.style.display !== 'none') p.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }));
     }
     // the live gamma chart
-    mountGammaLive(root, (T.gammaLive ??= {}), { id, store, idOf: OPV.idOf, nameOf }).catch(e => console.warn('gamma chart', e));
+    mountGammaLive(root, (T.gammaLive ??= {}), { id, store, gamma: coreOf(id)?.gamma ?? null, idOf: OPV.idOf, nameOf }).catch(e => console.warn('gamma chart', e));
     // the OI Lab book panels (zones, expiry, gamma by price, ripple, strike map): all pure functions of the SAME derived
     // book the gamma chart uses, so the two can never disagree about where the levels are
     drawBookPanels(id);
@@ -1115,8 +1117,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     }
     // option lines
     const lad = el('opt-lad'), row = rows.find(r => OPV.idOf(r.pair) === id);
-    const dealer = (hs?.markets ?? []).find(m => OPV.idOf(m.pair) === id && m.state) ?? null;
-    if (lad) lad.innerHTML = row ? (OPV.ladderHtml(row, { legs: legsOf(row.pair), dealer }) || `<div class="card muted">No option lines for ${h(name)}.</div>`) : `<div class="card muted">No CME option lines for ${h(name)} today. Option lines cover ${h(rows.map(r => nameOf(OPV.idOf(r.pair))).join(', ') || 'no market today')}.</div>`;
+    if (lad) lad.innerHTML = LF.failed(oi) ? LF.html('Option lines', oi) : row ? (OPV.ladderHtml(row, { legs: legsOf(row.pair) }) || `<div class="card muted">No option lines for ${h(name)}.</div>`) : `<div class="card muted">No CME option lines for ${h(name)} today. Option lines cover ${h(rows.map(r => nameOf(OPV.idOf(r.pair))).join(', ') || 'no market today')}.</div>`;
     // the path
     if (OPV.PATH_MARKETS.includes(id) && tIds.includes(id)) drawPath(id);
     else { const box = el('opt-path'); if (box) box.innerHTML = `<div class="ch"><span class="lbl">The path · ${h(name)}</span></div><p class="muted" style="margin:0">No path for ${h(name)}: the Swing Map covers ${h(OPV.PATH_MARKETS.map(nameOf).join(', '))}.</p>`; }
@@ -1127,7 +1128,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   const drawTables = () => {
     const g = T.optGroup;
     const pos = el('opt-pos'); if (pos) { pos.innerHTML = OPV.positioningHtml(oi ? { ...oi, pairs: OG.rowsFor(g, oi.pairs ?? [], r => OPV.idOf(r.pair)) } : oi, hist, { fronts }); goPair(pos); }
-    const dl = el('opt-dl'); if (dl) { dl.innerHTML = OPV.dealersHtml(hs ? { ...hs, markets: OG.rowsFor(g, hs.markets ?? [], m => OPV.idOf(m.pair)) } : hs) || '<div class="card muted">No dealer hedging read for these markets.</div>'; goPair(dl); }
+    const dl = el('opt-dl'); if (dl) { dl.innerHTML = OPV.dealersHtml(core?.data?.markets ? { ...core, data: { ...core.data, markets: Object.fromEntries(OG.rowsFor(g, Object.values(core.data.markets), m => OPV.idOf(m.key)).map(m => [m.key, m])) } } : core); goPair(dl); }
   };
   // show the open sub-section's panels (the rest stay in the page, one click away), the pills and the note
   const showGroup = () => {
@@ -1155,7 +1156,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     root.addEventListener('click', e => { const b = e.target.closest?.('[data-optsec]'); if (!b || b.dataset.optsec === T.optSection) return; T.optSection = OSE.pickSection(b.dataset.optsec); try { localStorage.setItem(OSE.LS_KEY, T.optSection); } catch { /* private window */ } T.optRedraw?.(); root.querySelector('#opt-mkt-bar')?.scrollIntoView({ block: 'nearest' }); });
     root.addEventListener('keydown', e => { const b = e.target.closest?.('[data-optsec]'); if (!b || !/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); const ks = OSE.SECTION_KEYS, i = ks.indexOf(b.dataset.optsec); const next = ks[(i + (e.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length]; root.querySelector(`[data-optsec="${next}"]`)?.click(); root.querySelector(`[data-optsec="${next}"]`)?.focus(); });
   }
-  T.optRedraw = () => { showGroup(); drawMarket(); };
+  T.optRedraw = Object.assign(() => { showGroup(); drawMarket(); }, { book: drawBookPanels, ahead: drawAhead });   // a function that also carries the two width redraws watchBox calls (assigning a bare function here dropped them)
   showGroup();
   const vx = el('opt-vix'); if (vx) vx.innerHTML = OPV.vixHtml(hist) || '<div class="card muted">No VIX series.</div>';
   const drawPath = async (inst, anchor = T.optAnchor ?? 'gammaCentre') => {

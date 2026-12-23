@@ -3,7 +3,7 @@
  * structure the data with the desk terminal template").
  *
  * OI Lab v2 already answers six questions in order (oi-dashboard-v2.html, card 06: how far can price go · which levels
- * will be reached · where hedging calms or amplifies · is the market calmer or more nervous · is positioning building ·
+ * will be reached · are dealers long or short gamma · is the market calmer or more nervous · is positioning building ·
  * what changed overnight). The terminal had the panels but not the read. This is that read: six cards, each the answer,
  * each a door to the panel underneath.
  *
@@ -16,8 +16,8 @@
  *                 the honest sentence is 'quieter than a vol-matched baseline'"; short gamma is roughly ordinary
  *                 movement, so "amplifying" and "breakout risk" OVERSTATE it; and "Say nothing from GEX on FX -- it was
  *                 tested there and does not carry". The directional layer beside it (G3 wall magnet) was FALSIFIED at
- *                 48.8% out-of-sample. So: equity indices get a range sentence, FX and commodities get no gamma read at
- *                 all, and no card ever implies mean reversion or a breakout.
+ *                 48.8% out-of-sample. So (2026-12-23): every market shows the one gamma STATE (js/gammaState.js, a position,
+ *                 with its price and times), only the S&P 500 quotes the tested range statement, and no card implies an effect.
  *   oi-profile-lines-s1, oi-profile-gold-history-g1, oi-wall-touch-eur (NULL / not replicated): the option lines are not
  *                 touched or respected more than shifted placebo lines beside them. So the walls card is a map of where
  *                 the book sits, never a probability, and it says so.
@@ -29,6 +29,8 @@
  *
  * Pure: no DOM, no fetch, no storage. Tested in js/terminal/optionsRead.test.mjs.
  */
+
+import { gammaLine, gammaShort, gammaSwitch, gammaMoved, gammaTimes, gammaEvidenceOf, DEALER_ASSUMPTION } from '../gammaWords.js';
 
 const fin = Number.isFinite;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -45,18 +47,14 @@ export const TAGS = {
   underpowered: { label: 'Underpowered', tone: 'gold' },
   null: { label: 'Null vs placebo', tone: 'dn' },
   descriptive: { label: 'Descriptive', tone: 'flat' },
-  na: { label: 'Not carried here', tone: 'flat' },
+  noeffect: { label: 'No effect found', tone: 'flat' },
+  na: { label: 'Untested here', tone: 'flat' },
 };
 
-/**
- * The gamma card's verdict for a market. The effect is an equity-index one: tested on NQ (underpowered) and SPX500
- * (validated), explicitly does NOT carry on FX, and was never run on commodities.
- */
+/** The gamma card's tag for a market, from the one evidence list (js/gammaWords.js). */
 export function gammaVerdict(id) {
-  if (id === 'SPX500') return { tag: 'validated', why: 'gex-range-es: vol-matched range is wider on short-gamma days and quieter on long-gamma ones. Range only, never direction; about +0.15 survives return controls.' };
-  if (id === 'NQ') return { tag: 'underpowered', why: 'gex-range: the NQ relation is present but was banked underpowered (its registered placebo was mis-specified). Range only, never direction.' };
-  if (id === 'US30' || id === 'US2000') return { tag: 'na', why: 'The gamma-range effect was tested on the Nasdaq and the S&P, not on the Dow or the Russell.' };
-  return { tag: 'na', why: 'The gamma-range effect was tested on FX and does not carry there (gex-range). Nothing is claimed from the gamma sign on this market.' };
+  const e = gammaEvidenceOf(id);
+  return { tag: { validated: 'validated', underpowered: 'underpowered', null: 'noeffect' }[e.verdict] ?? 'na', why: `${e.line} ${DEALER_ASSUMPTION}` };
 }
 
 /** One card. value may be null, in which case the card says what is missing instead. */
@@ -95,20 +93,11 @@ export function readCards(e, { id = null } = {}) {
       : `Put wall ${pc(distPc(pw))}, call wall ${pc(distPc(cw))}. ${move == null ? 'No implied move to compare.' : near === 2 ? 'Both inside the implied move.' : near === 1 ? 'One inside the implied move.' : 'Both outside the implied move.'}`,
     'null', 'Our own captures, 3.5 years of Databento gold and 6 years of euro all found these lines no more respected than shifted placebo lines beside them. Where the book sits, not where price will turn.', 'panel.opt.lines');
 
-  // ③ calms or amplifies — a RANGE sentence on the equity indices, nothing at all elsewhere.
-  const gv = gammaVerdict(id);
-  const reg = String(e?.regime ?? '').toUpperCase();
-  const flip = fin(e?.gexFlip) ? e.gexFlip : null;
-  const long = reg === 'PIN' || (fin(e?.gex) && e.gex > 0);
-  const c3 = gv.tag === 'na'
-    ? card(3, 'Calms or amplifies', '–', 'The gamma-range effect is an equity-index one and does not carry here, so nothing is read from the gamma sign on this market.', gv.tag, gv.why, 'panel.opt.gammalive')
-    : card(3, 'Calms or amplifies',
-      reg ? (long ? 'LONG γ' : 'SHORT γ') : null,
-      !reg ? 'No gamma regime in today\'s book.'
-        : long
-          ? `Quieter than a vol-matched baseline is the tested state.${flip == null ? '' : ` Flip ${f(flip)}, ${pc(distPc(flip))}.`}`
-          : `Short gamma has run close to ordinary movement in the tests.${flip == null ? '' : ` Flip ${f(flip)}, ${pc(distPc(flip))}.`}`,
-      gv.tag, gv.why, 'panel.opt.gammalive');
+  // ③ long or short gamma: the core's one state, a position. The tested range sentence is quoted on the S&P 500 only.
+  const gv = gammaVerdict(id), g = e?.gamma ?? null, q = gammaEvidenceOf(id).quote;
+  const c3 = card(3, 'Are dealers long or short gamma', g?.state ? gammaShort(g) : null,
+    !g?.state ? `${gammaLine(g).replace(/^n/, 'N')}.` : `At ${f(g.price)}${gammaSwitch(g) ? `; ${gammaSwitch(g)}` : ''}. ${gammaMoved(g) ? `${gammaMoved(g)} ` : ''}${q ? `${q} ` : ''}${gammaTimes(g)}.`,
+    gv.tag, gv.why, 'panel.opt.dealers');
 
   // ④ calmer or more nervous — at-the-money IV and the shape of the term structure.
   const iv = fin(e?.atmIV) ? e.atmIV : null;

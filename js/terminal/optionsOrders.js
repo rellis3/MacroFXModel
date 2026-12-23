@@ -14,12 +14,14 @@
  * So the panel leads with that, every time, above the orders - not in a footnote. /api/hedging-plan-oi carries the
  * server's own `evidence` line too, and that is printed as it comes rather than paraphrased.
  *
- * The playbook itself: long gamma (PIN) means dealers sell rallies and buy dips, so the walls are treated as edges and
- * each side FADES the nearest wall; short gamma (BREAKOUT) means they chase, so a confirmed break is FOLLOWED. A wall
- * the day cannot plausibly reach is not an order.
+ * The rule itself (js/hedgingPlanOI.js, pre-registered: forge/HEDGING_PLAN_OI_PREREG.md) writes either orders AT the walls or orders
+ * BEYOND them, from its own front-expiry input, which the record keeps unchanged. That input is not the site's gamma state
+ * (js/gammaState.js) and is not shown as one: the panel says which kind of orders the record wrote and prints the one state beside it.
  *
  * Pure: no DOM, no fetch, no storage. Tested in js/terminal/optionsOrders.test.mjs.
  */
+
+import { gammaLine } from '../gammaWords.js';
 
 const fin = Number.isFinite;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,12 +33,10 @@ export const SHADOW_WARNING = 'Shadow, not live, and not a proven edge. These ar
   + 'the walls they sit on were no better than placebo levels beside them in our tests, and the forecast-line version of the same '
   + 'playbook averaged \u22120.03R after costs. Scored forward, side by side with the current plan.';
 
-/** One market's regime, in the playbook's words. */
-export const regimeOf = m => {
+/** Which kind of orders the record wrote for a market (its own pre-registered input; not a gamma state). */
+export const planKind = m => {
   const r = String(m?.regime ?? '').toUpperCase();
-  if (r === 'PIN') return { fade: true, word: 'long gamma \u00b7 FADE', tone: 'up' };
-  if (r === 'BREAKOUT') return { fade: false, word: 'short gamma \u00b7 FOLLOW', tone: 'dn' };
-  return { fade: null, word: 'no regime', tone: 'flat' };
+  return r === 'PIN' ? 'paper orders at the walls' : r === 'BREAKOUT' ? 'paper orders beyond the walls' : 'no paper orders';
 };
 
 /** One pending order as a line. */
@@ -52,20 +52,20 @@ export function orderHtml(o, spot) {
 }
 
 /** ── OI Lab 00b. `plan` is /api/hedging-plan-oi. `nameOf` maps a pair key to a display name. */
-export function ordersHtml(plan, { nameOf = p => p, markets = null } = {}) {
+export function ordersHtml(plan, { nameOf = p => p, markets = null, gammaFor = () => null } = {}) {
   if (!plan?.ok) return `<p class="muted" style="margin:0">The textbook plan is unavailable${plan?.error ? `: ${esc(plan.error)}` : ''}.</p>`;
   const rows = (markets ?? plan.markets ?? []);
   if (!rows.length) return '<p class="muted" style="margin:0">No market has a textbook plan today.</p>';
 
   const row = m => {
-    const R = regimeOf(m);
     const ords = (m.plan?.orders ?? []).map(o => orderHtml(o, m.spot)).join('');
     const skipped = (m.plan?.skipped ?? []).map(s =>
       `<div class="muted oo-skip">no ${s.trigger === 'up' ? 'upper' : 'lower'} order: ${esc(s.reason ?? '')}</div>`).join('');
-    return `<tr><td class="oo-mkt"><b>${esc(nameOf(m.pair))}</b><br><span class="oo-reg oo-${R.tone}">${esc(R.word)}</span></td>`
+    return `<tr><td class="oo-mkt"><b>${esc(nameOf(m.pair))}</b><br><span class="oo-reg oo-flat">${esc(planKind(m))}</span>${gammaFor(m.pair) ? `<br><span class="muted" style="font-size:11px">${esc(gammaLine(gammaFor(m.pair)))}</span>` : ''}</td>`
       + `<td>${ords || '<span class="muted">no order today</span>'}${skipped}</td></tr>`;
   };
   return `<div class="oo-warn">${esc(SHADOW_WARNING)}</div>`
     + `<table class="ob-t oo-t"><tbody>${rows.map(row).join('')}</tbody></table>`
+    + '<p class="ob-note muted">Which kind of orders the record writes comes from its own registered input (the nearest main expiry), kept unchanged while it is scored; the gamma state printed beside it is the site\'s, from the whole book.</p>'
     + (plan.evidence ? `<p class="ob-note muted">${esc(plan.evidence)}</p>` : '');
 }

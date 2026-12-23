@@ -270,7 +270,7 @@ export const DESK_FEEDS = [
   F('options_oi', 'oi-today', 3 * D),
   F('options_oi', 'oi-levels', 3 * D),
   F('options_oi', 'chain-read', 3 * D),
-  F('options_oi', 'hedging-summary', 2 * D),   // §9af: dealer gamma state per market, switch point, walls, hedge flow per 1% move
+  F('options_oi', 'hedging-summary', 2 * D),   // the core's one gamma state per market (js/gammaState.js), its switch price and the hedge after a 1% move
   F('levels_structure', 'levels', 1 * D),
   F('levels_structure', 'asia-today', 1 * D),
   F('levels_structure', 'weekmap', 7 * D),

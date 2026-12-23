@@ -21,6 +21,7 @@
  * Pure: no DOM, no fetch, no storage. Tested in js/terminal/optionsDealers.test.mjs.
  */
 import { GREEKS, greekLayers, hedgeFlow } from '../greekLayers.js';
+import { gammaShort } from '../gammaWords.js';
 
 const fin = Number.isFinite;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -49,7 +50,7 @@ export const cleanLayers = keys => {
 /** The one sentence about what a gamma reading is worth on THIS market. */
 export function gammaCaveat(isIndex) {
   return isIndex
-    ? 'Gamma is the only layer here with a tested link to anything: on the equity indices, long gamma has been quieter than a vol-matched baseline. That is a RANGE statement and carries no direction.'
+    ? 'Gamma is the only layer here with a tested link to anything: the size of the day, on the S&P 500 only. That is a RANGE statement and carries no direction.'
     : 'On this market nothing is claimed from the gamma sign: the range effect was tested on FX and did not carry. Every layer below is a description of the book.';
 }
 
@@ -108,7 +109,7 @@ export function greekLayersHtml(legsBook, D, { keys = DEFAULT_LAYERS, maxDte = I
  * ── OI Lab 05h: the hedge-flow schedule. flow(P) is what dealers must trade on the way to P;
  * positive means they BUY into it, negative means they SELL into it.
  */
-export function hedgeFlowHtml(legsBook, D, { maxDte = Infinity, width = 760, isIndex = false } = {}) {
+export function hedgeFlowHtml(legsBook, D, { maxDte = Infinity, width = 760, isIndex = false, gamma = null } = {}) {
   if (!legsBook?.legs?.length || !D?.spot) return empty('No per-expiry book stored for this market, so the hedge flow cannot be built.');
   const lo = D.spot - 2 * D.rm, hi = D.spot + 2 * D.rm;
   if (!(hi > lo)) return empty('No usable price range in this book.');
@@ -142,12 +143,12 @@ export function hedgeFlowHtml(legsBook, D, { maxDte = Infinity, width = 760, isI
   const tiles = `<div class="od-tiles">`
     + `<div class="od-tile"><div class="s">IF PRICE RISES 1 REF MOVE</div><div class="v" style="color:${up.flow >= 0 ? 'var(--up)' : 'var(--dn)'}">${up.flow >= 0 ? 'BUY' : 'SELL'} ${compact(Math.abs(up.flow))}</div></div>`
     + `<div class="od-tile"><div class="s">IF PRICE FALLS 1 REF MOVE</div><div class="v" style="color:${dn.flow >= 0 ? 'var(--up)' : 'var(--dn)'}">${dn.flow >= 0 ? 'BUY' : 'SELL'} ${compact(Math.abs(dn.flow))}</div></div>`
-    + `<div class="od-tile"><div class="s">AT SPOT, THE FLOW</div><div class="v">${F.spotSlope >= 0 ? 'feeds the move' : 'leans against it'}</div></div>`
+    + `<div class="od-tile"><div class="s">DEALERS, NOW</div><div class="v">${esc(gammaShort(gamma))}</div></div>`
     + `<div class="od-tile"><div class="s">TURNS AT</div><div class="v">${(F.turns ?? []).length ? esc((F.turns).slice(0, 2).map(t => px(t, D.spot)).join(' · ')) : 'none in range'}</div></div>`
     + `</div>`;
   return tiles
     + `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="What dealers must trade on the way to each price">${h}</svg>`
-    + `<p class="ob-note muted">Notional dealers are modelled as having to trade on the way to each price, from the book re-priced there. Purple dashes mark where the flow turns from leaning against moves to feeding them. ${esc(gammaCaveat(isIndex))} <b>The size of this schedule was tested as a predictor of next-day range and came back null</b> (4,501 FX days, no cell passing), so it is context and nothing here is a range expectation.</p>`;
+    + `<p class="ob-note muted">Notional dealers are modelled as having to trade on the way to each price, from the book re-priced there. Purple dashes mark where the direction of that trading changes. ${esc(gammaCaveat(isIndex))} <b>The size of this schedule was tested as a predictor of next-day range and came back null</b> (4,501 FX days, no cell passing), so it is context and nothing here is a range expectation.</p>`;
 }
 
 /**

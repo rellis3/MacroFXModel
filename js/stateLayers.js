@@ -140,8 +140,8 @@ export const EDGE_RULES = [
     } },
   { id: 'nq-down-week', label: 'Nasdaq down ≥1% over 5 sessions → next session wider', applies: 'Nasdaq',
     when: ({ nq5 }) => Number.isFinite(nq5) ? { active: nq5 <= -1, why: `Nasdaq 5-session move ${nq5 > 0 ? '+' : ''}${nq5.toFixed(1)}%` } : null },
-  { id: 'gex-range-es', label: 'Short dealer gamma → wider next session', applies: 'NQ / ES',
-    when: ({ oi }) => { const p = (oi?.pairs ?? []).find(x => /NAS|NQ|SPX|ES/i.test(x.pair)); return p ? { active: p.regime === 'BREAKOUT', why: `${p.pair} gamma regime ${p.regime}` } : null; } },
+  { id: 'gex-range-es', label: 'Short dealer gamma → wider next session', applies: 'S&P 500',
+    when: ({ oi }) => { const p = (oi?.pairs ?? []).find(x => /SPX|\bES\b/i.test(x.pair)); return p?.regime ? { active: p.regime === 'BREAKOUT', why: `${p.pair}: dealers estimated ${p.regime === 'BREAKOUT' ? 'short' : 'long'} gamma` } : null; } },
 ];
 
 export function activeEdges(inputs = {}) {

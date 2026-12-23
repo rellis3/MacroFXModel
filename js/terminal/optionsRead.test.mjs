@@ -6,7 +6,7 @@ import { readCards, readHtml, gammaVerdict, TAGS, px } from './optionsRead.js';
 const BOOK = {
   spot: 27852.3, expectedMove: { move: 477, pct: 1.71, upper: 28451, lower: 27254, dte: 1 },
   callWall: 28225.4, putWall: 27725.3, gexFlip: 26443.5, maxPain: 26805.3, gex: 4.2e9,
-  regime: 'PIN', pcRatio: 0.82, atmIV: 0.311, riskReversal: -1.4, termShape: 'backwardation',
+  gamma: { state: 'long', price: 27852.3, switchPrice: 27600, bookDay: '2026-12-19', capturedAt: 1797835620000, priceAt: 1797842700000 }, pcRatio: 0.82, atmIV: 0.311, riskReversal: -1.4, termShape: 'backwardation',
   totalCallOI: 120000, totalPutOI: 98000, savedAt: '2026-12-18T21:12:47Z',
 };
 
@@ -24,27 +24,16 @@ test('the walls card never carries a probability and is tagged null', () => {
   assert.doesNotMatch(`${walls.value} ${walls.words}`, /\b(hit|chance|probability|odds)\b/i);
 });
 
-test('gamma is a range statement on the indices and silent on FX', () => {
+test('the gamma card is the one state in positional words; only the S&P quotes the tested range result', () => {
   const nq = readCards(BOOK, { id: 'NQ' })[2];
-  assert.equal(nq.tag, 'underpowered');          // gex-range was banked underpowered
-  assert.match(nq.words, /vol-matched baseline/);
-  assert.doesNotMatch(nq.words, /revert|reversion|breakout|fade|bounce/i);
-
+  assert.equal(nq.value, 'long gamma'); assert.equal(nq.tag, 'underpowered');
+  assert.match(nq.words, /sign changes at 27600\.0 \(−0\.91%\)/); assert.match(nq.words, /19 Dec settlement/); assert.doesNotMatch(nq.words, /wider/);
   const es = readCards(BOOK, { id: 'SPX500' })[2];
-  assert.equal(es.tag, 'validated');
-
-  // FX: the effect was tested there and does not carry, so nothing is read from the sign
-  const fx = readCards({ ...BOOK, spot: 1.0612 }, { id: 'EURUSD' })[2];
-  assert.equal(fx.tag, 'na');
-  assert.equal(fx.value, '\u2013');
-  assert.match(fx.words, /does not carry/);
-});
-
-test('short gamma is not called wild', () => {
-  const c = readCards({ ...BOOK, regime: 'BREAKOUT', gex: -3e9 }, { id: 'SPX500' })[2];
-  assert.equal(c.value, 'SHORT \u03b3');
-  assert.match(c.words, /close to ordinary movement/);
-  assert.doesNotMatch(c.words, /wild|amplif|explosive/i);
+  assert.equal(es.tag, 'validated'); assert.match(es.words, /wider high-to-low range/); assert.match(es.words, /not a direction/);
+  const fx = readCards(BOOK, { id: 'EURUSD' })[2];
+  assert.equal(fx.tag, 'noeffect'); assert.equal(fx.value, 'long gamma'); assert.match(fx.why, /no effect was found/);
+  for (const c of [nq, es, fx]) assert.doesNotMatch(`${c.q} ${c.words} ${c.why}`, /\b(calms?|speeds?|amplif\w*|pin|breakout|fade|follow|revert)\b/i);
+  assert.equal(readCards({ ...BOOK, gamma: { state: null, why: 'no price held' } }, { id: 'NQ' })[2].value, null);
 });
 
 test('the risk reversal card refuses a direction read', () => {
@@ -68,11 +57,11 @@ test('an empty book does not throw', () => {
   assert.doesNotThrow(() => readCards(undefined, {}));
 });
 
-test('gammaVerdict covers the four index ids and defaults to not-carried', () => {
+test('gammaVerdict follows the one evidence list', () => {
   assert.equal(gammaVerdict('SPX500').tag, 'validated');
   assert.equal(gammaVerdict('NQ').tag, 'underpowered');
   assert.equal(gammaVerdict('US30').tag, 'na');
-  assert.equal(gammaVerdict('GOLD').tag, 'na');
+  assert.equal(gammaVerdict('GOLD').tag, 'underpowered'); assert.equal(gammaVerdict('EURUSD').tag, 'noeffect');
   assert.equal(gammaVerdict(null).tag, 'na');
 });
 
