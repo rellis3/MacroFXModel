@@ -859,6 +859,9 @@ body{--line2:var(--border);--bg3:var(--s2);--tx:var(--text);--sans:'DM Sans',san
 <h2>Open interest feed</h2>
 <p>Every night a job on the laptop collects option open interest. On: its numbers are the ones the site and bots use. Off: they go to a test copy only, and the site keeps the last ones you pasted by hand.</p>
 <label class="ss-tick"><input type="checkbox" id="oiAutoTargetLive" disabled><span>Use the nightly pull as the live numbers<small id="oiAutoTargetState">checking…</small></span></label>
+<h3>Work the stored numbers out again</h3>
+<p>The nightly run does both of these by itself. Use them when a level looks wrong. Re-price is for the middle of the day: strikes are futures prices, and the gap between futures and spot drifts, which moves every level a little.</p>
+<div class="ss-act"><button class="oi-btn" id="oiRean">Re-analyse the last chain</button><button class="oi-btn" id="oiRebasis">Re-price with today's futures gap</button><span id="oiMsg" class="ss-msg" role="status"></span></div>
 <p style="margin-top:12px">Pasting by hand is only the fallback. That box is still on <a href="index.html">the old front page</a>, under OI.</p>
 </section>
 

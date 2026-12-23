@@ -69,6 +69,14 @@ async function reloadLevels() {
   catch (e) { say('filterMsg', `Not started: ${e.message}`, 'err'); }
 }
 
+// ── Rebuild the open interest levels from the stored chains (was two buttons on the first OI dashboard) ──
+async function oiRerun(live) {
+  const btns = [$('oiRean'), $('oiRebasis')]; btns.forEach(b => { b.disabled = true; }); say('oiMsg', 'Working… this can take a minute.');
+  try { const j = await call('/api/oi/reanalyse' + (live ? '?live=1' : ''), 'POST'); if (!j.ok) throw new Error(j.error || 'failed'); say('oiMsg', `${j.count} markets ${live ? 're-priced' : 're-analysed'}.`, 'ok'); }
+  catch (e) { say('oiMsg', `Not done: ${e.message}`, 'err'); }
+  btns.forEach(b => { b.disabled = false; });
+}
+
 // ── COT report addresses ──
 const COT = { fx: 'cotFx', gold: 'cotGold', equity: 'cotEquity' };
 async function loadCot() {
@@ -93,6 +101,7 @@ document.querySelectorAll('#cfgModal .cfg-section').forEach((sec, i) => {
 $('botSave').onclick = saveBot; $('botTest').onclick = testBot;
 $('filterSave').onclick = saveFilters; $('levelsReload').onclick = reloadLevels;
 $('cotSave').onclick = saveCot;
+$('oiRean').onclick = () => oiRerun(false); $('oiRebasis').onclick = () => oiRerun(true);
 $('oiAutoTargetLive').onchange = e => setOIAutoTarget(e.target.checked, 'set from Site settings');
 Object.assign(window, { saveCaps, resetCaps, vbRebuildNow });   // the moved level form keeps its onclick handlers
 mountFeeds({ open: html => { $('feeds').innerHTML = html; } }).show();
