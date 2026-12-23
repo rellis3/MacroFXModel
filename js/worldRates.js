@@ -120,3 +120,25 @@ export function byIsoNumeric(wr) {
   for (const b of Object.values(wr.banks ?? {})) { if (b.iso) out[b.iso] = b; else if (b.area === 'XM') for (const m of EURO_MEMBERS) out[m] = b; }
   return out;
 }
+
+export const WORLD_RATES_KV = 'world_rates_last_v1';
+/**
+ * Keep the last good answer through a source outage. build() makes a fresh answer (and throws when the source fails); save/load keep it where a restart
+ * cannot lose it. When build() fails, the last good answer is returned marked savedCopy (its own fetchedAt kept) with the error in `warning`, and the
+ * source is tried again after retryMs. With nothing ever saved, build()'s error is thrown. Returns an async () => answer.
+ */
+export function lastGood({ build, load, save, ttlMs = 12 * 3600e3, retryMs = 30 * 60e3, now = Date.now }) {
+  let data = null, due = 0;
+  return async () => {
+    if (data && now() < due) return data;
+    try {
+      data = await build(); due = now() + ttlMs;
+      await Promise.resolve(save(data)).catch(() => {});
+    } catch (e) {
+      data ??= await Promise.resolve(load()).catch(() => null);
+      if (!data) throw e;
+      data = { ...data, savedCopy: true, warning: e.message }; due = now() + retryMs;
+    }
+    return data;
+  };
+}

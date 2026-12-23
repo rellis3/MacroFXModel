@@ -63,6 +63,7 @@ const _CF_EXACT = new Set([
                              // from Railway). Merged over analysis/output/cog_line/cog_line_15m.json by /api/cog-line. Must also be in _worker.js isAllowedKVKey + PERMANENT_KEYS.
   'helix_published_v1',     // H.E.L.I.X. broadcasts: the videos/episodes the laptop published (dedupe by video id, so a retried notify never re-sends) + the day's note counts (js/jarvis/helixBroadcast.js). Also in _worker.js (both lists).
   'jarvis_watch_v1',        // Jarvis server watcher: last chain snapshot + the alert log, so a redeploy never re-alerts old events (js/jarvis/jarvisWatch.js). Also in _worker.js (both lists).
+  'world_rates_last_v1',    // the last good BIS policy-rate answer (js/worldRates.js lastGood): shown when BIS is down. Also in _worker.js (both lists) and js/storeRegistry.js.
   'bank_credit_v1',         // BIS bank-credit snapshot + the date each quarter was FIRST seen (point-in-time release record;
                              // not re-derivable). Must also be in _worker.js PERMANENT_KEYS.
   'morning_brief_intel_v1', // the Intelligence brief (mode=intel): same reason as morning_brief_v1 — it must survive a redeploy and be the same on every device, replaced only when the owner presses Generate. Also in _worker.js (both lists).

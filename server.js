@@ -332,7 +332,7 @@ import * as _RRM from './js/researchRoom.js';   // research rooms: a case shown 
 import * as _RIM from './js/researchImages.js';   // pictures attached to research questions: read once by a vision model, then text
 import { normaliseTrades as _sxNormalise, tearsheet as _sxTearsheet, toolkitCsv as _sxToolkitCsv, terminalCsv as _sxTerminalCsv, liveVsExpected as _sxLiveVsExpected } from './js/systemExports.js';   // §9ac
 import { selectPairs as _psSelect } from './js/pairSelector.js';   // §9ae
-import { WORLD_RATES_URL as _WR_URL, WORLD_RATES_DAILY_URL as _WR_DURL, parseCbpol as _wrParse, parseCbpolDaily as _wrParseD, mergeDaily as _wrMerge, worldRates as _wrBuild, byIsoNumeric as _wrByIso, overlayOfficial as _wrOverlay } from './js/worldRates.js';   // §9af
+import { WORLD_RATES_URL as _WR_URL, WORLD_RATES_DAILY_URL as _WR_DURL, parseCbpol as _wrParse, parseCbpolDaily as _wrParseD, mergeDaily as _wrMerge, worldRates as _wrBuild, byIsoNumeric as _wrByIso, overlayOfficial as _wrOverlay, lastGood as _wrLastGood, WORLD_RATES_KV as _WR_KV } from './js/worldRates.js';   // §9af
 import { EM_PAIRS as _EM_PAIRS, emGauges as _emBuild } from './js/emGauges.js';
 import { yieldBoard as _mbYields, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress, overnightToPolicy as _mbOvernightToPolicy } from './js/marketBoards.js';   // §9ag
 import { fetchBund as _yfBund, fetchJgbBoth as _yfJgb, fetchCanada as _yfCanada, fetchAustralia as _yfAustralia, parseValet as _yfValet } from './js/yieldFeeds.js';
@@ -9121,23 +9121,29 @@ async function _policyRatesSeries() {
   return data;
 }
 // §9af: the world's policy rates (BIS WS_CBPOL, ~39 banks, monthly) for the terminal's map and the rates analyst.
-let _wrCache = { at: 0, data: null };
+// The last good answer is kept in KV (world_rates_last_v1), so a BIS outage after a redeploy still has something to show (js/worldRates.js lastGood).
+const _wrRead = _wrLastGood({
+  build: async () => {
+    const d = new Date(); d.setUTCMonth(d.getUTCMonth() - 16);
+    const monthly = _wrParse(await _osFetch(_WR_URL(d.toISOString().slice(0, 7)), { timeoutMs: 45_000, label: 'BIS HTTP' }));
+    // the daily series (last ~100 days) brings the newest month up to the last published day; a failed daily fetch keeps the monthly answer
+    let daily = null; try { const s = new Date(Date.now() - 100 * 86400e3).toISOString().slice(0, 10); daily = _wrParseD(await _osFetch(_WR_DURL(s), { timeoutMs: 45_000 })); } catch { daily = null; }
+    const mg = daily ? _wrMerge(monthly, daily) : { byArea: monthly, lastDay: {} };
+    const wr = _wrBuild(mg.byArea, { lastDay: mg.lastDay });
+    if (!Object.keys(wr.banks).length) throw new Error('BIS sent no central banks');   // never save an empty answer over a good one
+    return { ok: true, fetchedAt: new Date().toISOString(), ...wr, iso: Object.fromEntries(Object.entries(_wrByIso(wr)).map(([k, b]) => [k, b.area])) };
+  },
+  load: async () => { const raw = await kv.get(_WR_KV); return raw ? JSON.parse(raw) : null; },
+  save: data => kv.put(_WR_KV, JSON.stringify(data)),
+});
 app.get('/api/world-rates', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    if (!_wrCache.data || Date.now() - _wrCache.at > 12 * 3600e3) {
-      const d = new Date(); d.setUTCMonth(d.getUTCMonth() - 16);
-      const monthly = _wrParse(await _osFetch(_WR_URL(d.toISOString().slice(0, 7)), { timeoutMs: 45_000, label: 'BIS HTTP' }));
-      // the daily series (last ~100 days) brings the newest month up to the last published day; a failed daily fetch keeps the monthly answer
-      let daily = null; try { const s = new Date(Date.now() - 100 * 86400e3).toISOString().slice(0, 10); daily = _wrParseD(await _osFetch(_WR_DURL(s), { timeoutMs: 45_000 })); } catch { daily = null; }
-      const mg = daily ? _wrMerge(monthly, daily) : { byArea: monthly, lastDay: {} };
-      const wr = _wrBuild(mg.byArea, { lastDay: mg.lastDay });
-      _wrCache = { at: Date.now(), data: { ok: true, fetchedAt: new Date().toISOString(), ...wr, iso: Object.fromEntries(Object.entries(_wrByIso(wr)).map(([k, b]) => [k, b.area])) } };
-    }
+    const data = await _wrRead();
     // BIS lags decisions (the Fed at 3.875 "on hold" two days after the 9 Dec hike): the desk's eight banks take their own series where newer (js/worldRates.js overlayOfficial)
     const pr = await _policyRatesNow().catch(() => null);
-    res.json(pr?.rates ? _wrOverlay(_wrCache.data, pr.rates) : _wrCache.data);
-  } catch (e) { res.status(_wrCache.data ? 200 : 502).json(_wrCache.data ? { ..._wrCache.data, warning: e.message } : { ok: false, error: e.message }); }
+    res.json(pr?.rates ? _wrOverlay(data, pr.rates) : data);
+  } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
 // §9af: EM gauges (USD/CNH, USD/MXN, USD/ZAR, USD/TRY): read, never traded. OANDA daily closes, cached 2 h.
 let _emCache = { at: 0, data: null };
