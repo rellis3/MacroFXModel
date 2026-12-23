@@ -13,7 +13,8 @@ function fetchStub(fail = false) {
     calls.push(url);
     if (fail) throw new Error('down');
     const j = url.startsWith('/api/desk-bars') ? bars(url.includes('NQ') ? 25000 : 1.1)
-      : url === '/api/vol-clock' ? { ok: true, tiles: [{ sym: 'EURUSD', ratio: 1.3, tag: 'continue', clock: { mode: 'live', used: 0.6 } }] }
+      : url === '/api/vol-clock' ? { ok: true, tiles: [{ sym: 'EURUSD', ratio: 1.3, tag: 'continue', clock: { mode: 'live', used: 0.55 } }] }
+      : url === '/api/core/range-used' ? { ok: true, data: { markets: { EURUSD: { used: 0.6, forecastDate: '2026-12-22', basis: 'hl_p50' } } } }
       : url === '/api/global-read' ? { cards: { EURUSD: { direction: { story: { nLive: 2, pUp: 0.7 } } } } }
       : url === '/api/calendar-ahead' ? { rows: [{ country: 'US', event: 'CPI', impact: 'High', ms: nowMs + 3 * 3600000 }] }
       : { ok: true, lists: [] };
@@ -62,7 +63,8 @@ test('opening the tab draws a row per market with the joined columns (price, cha
   const { doc, f } = await mounted();
   const html = doc.getElementById('mon-t').innerHTML;
   assert.ok(html.includes('data-inst="EURUSD"'), 'the first starter is FX majors');
-  assert.ok(html.includes('1.10000'), 'last price from the bars'); assert.ok(html.includes('60%'), 'range used from the vol clock');
+  assert.ok(html.includes('1.10000'), 'last price from the bars'); assert.ok(html.includes('60%'), 'range used from the core (the one definition)'); assert.ok(!html.includes('55%'), 'the vol clock\'s own live figure is not shown');
+  assert.match(html, /range used 60% of the forecast median day \(high-low\), forecast of 2026-12-22/);
   assert.ok(html.includes('1.30'), 'IV over sigma'); assert.ok(/Long, B\+/.test(html) && !/size 1/.test(html.split('mon-tf')[0]), 'the desk view from the book, with no size in the main table (bias first)'); assert.ok(/no card/.test(html), 'a market with no card says so'); assert.ok(html.includes('CPI'), 'next release');
   assert.ok(f.calls.some(u => u === '/api/vol-clock') && f.calls.some(u => u === '/api/calendar-ahead'));
   assert.match(html, /Direction is context only/, 'the morning read says what it is');

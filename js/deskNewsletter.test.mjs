@@ -80,3 +80,13 @@ t('writer input runs top-down and keeps only the non-flat cards, with sizes afte
 });
 
 console.log(`deskNewsletter: ${n} tests passed`);
+
+await (async () => {   // the writer is given the core facts first, and the desk tone is named as the desk's own ruling (2026-12-22)
+  const { newsletterSections } = await import('./deskNewsletter.js');
+  const run = { head: { book: { headline: 'h', global: { tone: 'risk_on' }, instruments: {}, call: { available: true } } }, debate: {}, analysts: {} };
+  const core = 'CORE FACTS (...)\n- Risk: ... "Core risk state: neutral, score 0.00 on a scale of minus 2 to plus 2 (closes of 21 December)."';
+  const secs = newsletterSections(run, [], core);
+  assert.match(secs[0][0], /^CORE FACTS: the site's own words and numbers\. Where the desk book below uses a different risk word/); assert.equal(secs[0][1], core);
+  assert.match(secs[1][0], /global tone \(the desk's own ruling: commentary, not the core risk state\)/);
+  assert.doesNotMatch(newsletterSections(run, [])[0][0], /^CORE FACTS/, 'no facts given: the sections as before, less the label');
+})();

@@ -41,7 +41,7 @@ You are given this morning's reports from a desk of analysts (positioning, optio
 THE LAW (this is published; UK rules on investment recommendations apply):
 - Describe and explain. Never say which way a market will or should go, never imply a trade. No: buy, sell, long, short, bullish, bearish, upside, downside, likely, should, expect, breakout, fade, squeeze, extension, target, setup, opportunity, entry, stop, "you should", "we would". No "if it breaks X, next is Y".
 - Dealer gamma is positioning, said as where it sits: "dealers are modelled short gamma below 1.0919" (say positive or negative, long or short gamma, never "breakout regime"). Do not say their hedging adds to, damps, pushes or speeds up moves: in the desk's tests gamma showed no range effect in currencies, and on equity indices long gamma only coincided with quieter days, partly because markets were rising.
-- Do not assert a cause the reports do not show tested. Say what moved alongside what, "in the same window", "while", never "pushed", "drove", "is behind", "is repricing", "because of" or "sent". The argument is what stands out and what moved together, not what caused what.
+- Do not assert a cause the reports do not show tested. Say what moved alongside what, "in the same window", "while", never "pushed", "drove", "is behind", "is repricing", "because of" or "sent", and never "X fell on Y" or "X rose after Y" for an event Y (say "X fell; in the same window, Y"). The argument is what stands out and what moved together, not what caused what.
 - Long and short are only ever said with who holds them ("speculators are net short euro", "dealers are long gamma"), never on their own and never as something to do.
 - A level is said with where price sits against it and what is there (an options wall, a gamma flip, a one-year low), never as a place to act.
 - Every number must come from the reports, as written (you may round). No new numbers. Years and clock times are fine.
@@ -62,7 +62,35 @@ Exactly three stories, on three different markets or themes, each adding somethi
 const CCY_NAME = { EUR: 'euro', GBP: 'pound', JPY: 'yen', CHF: 'Swiss franc' };
 const sgn = v => `${v >= 0 ? 'plus' : 'minus'} ${Math.abs(v)}`;
 const nth = n => `${n}${[11, 12, 13].includes(n % 100) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] ?? 'th'}`;
-/** The context rules for today: [{ id, topic, trigger, needs: [[label, RegExp]], note }]. Any input may be missing; its rule is then left out. */
+// ── ONE CREDIT LINE (owner, 2026-12-22: "Helix quotes the core, with the date") ──
+// The 22 Dec run used four labels for credit ("still tight", "wide but improving", "tight and improving", "96th percentile ... reads widening") and two
+// windows (15 bp tighter over five prints, 19 bp wider over 20 sessions) with neither stated. So the core's credit board supplies ONE sentence: the level,
+// its percentile WITH ITS WINDOW, its change WITH ITS WINDOW, the date, and the level the desk calls stress. A Helix text that raises credit quotes it word
+// for word or does not mention credit (missingContext below; js/jarvis/helixConsistency.js checks it in every output). No label word ("tight", "wide",
+// "widening", "improving") is part of it: the board's own state word is left out on purpose, because "widening" is its name for a high percentile even
+// when the spread is narrowing.
+export const HY_ID = 'BAMLH0A0HYM2';
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** '2026-12-21' -> '21 December' (said the same on the page and in the voice); anything else -> ''. */
+export const dayWords = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? '')); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]}` : ''; };
+/** The core credit fact from /api/credit-board: { oas, pct, pctWindow, chg, chgWindow, asOf, stressBp, line }, or null when the board does not hold it. */
+export function creditFact(credit) {
+  const hy = (credit?.rows ?? []).find(r => r.id === HY_ID);
+  if (!Number.isFinite(hy?.oas) || !Number.isFinite(hy?.chg20d) || !Number.isFinite(hy?.pctile1y)) return null;
+  const stressBp = credit.stressFloorBp ?? 450, when = dayWords(hy.asOf), chg = Math.round(hy.chg20d * 10) / 10;
+  const moved = chg === 0 ? 'unchanged over 20 sessions' : `${Math.abs(chg)} basis points ${chg > 0 ? 'wider' : 'tighter'} over 20 sessions`;
+  const line = `US high-yield credit spread${when ? `, as of ${when}` : ''}: ${hy.oas} basis points, the ${nth(Math.round(hy.pctile1y))} percentile of the past year, ${moved}; the desk's stress line is ${stressBp} basis points.`;
+  return { oas: hy.oas, pct: Math.round(hy.pctile1y), pctWindow: 'the past year', chg, chgWindow: '20 sessions', asOf: hy.asOf ?? null, stressBp, line };
+}
+/** Two texts compared as said: case, spacing and punctuation ignored; "basis points" = "bp", "percent" = "%" (the print clean-up writes the short forms). */
+export const sameWords = t => String(t ?? '').toLowerCase().replace(/basis points?/g, 'bp').replace(/\bbps\b/g, 'bp').replace(/\bper ?cent\b/g, '%').replace(/[’‘]/g, "'")
+  .replace(/[^a-z0-9%.']+/g, ' ').replace(/(\d)\s+(bp|%)/g, '$1$2').replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
+/** true when `text` carries `line` word for word (as sameWords compares). */
+export const quotesLine = (text, line) => !!line && sameWords(text).includes(sameWords(line));
+/** What counts as raising credit (shared with the consistency check). */
+export const CREDIT_TRIGGER = /high[- ]yield|credit spreads?|riskier companies|\bjunk\b|corporate (?:bond )?spreads?|\bcredit\b(?: \w+)? (?:widen\w*|tighten\w*|narrow\w*|eas(?:ed|es|ing)|is (?:calm|tight|wide|stressed|quiet)|stress\b)/i;
+/** The context rules for today: [{ id, topic, trigger, needs: [[label, RegExp]], note, line? }]. Any input may be missing; its rule is then left out.
+ *  A rule with `line` SUPPLIES its sentence: a text that raises the topic must carry it word for word (quotesLine). */
 export function storyContext({ funding = null, credit = null, basis = null } = {}) {
   const rules = [];
   const step = id => funding?.plumbing?.steps?.find(x => x.id === id);
@@ -72,12 +100,16 @@ export function storyContext({ funding = null, credit = null, basis = null } = {
     needs: [['which way reserves are going, or whether the Fed is adding', /\b(?:ris(?:e|es|ing|en)|f(?:a|e)ll(?:s|ing|en)?|flat|steady|unchanged|adding|added|drain(?:s|ing|ed)?|grow(?:s|ing|n)?|grew|shr(?:ink|inks|inking|ank|unk)|buying|bought)\b/i],
             ['whether the cash is getting through: overnight repo against the rate the Fed pays on reserves, with its month-end or mid-month label', /\b(?:floor|IORB|rate the Fed pays|month-end|mid-month|tax|settlement|emergency (?:tap|facility|lending)|standing repo)\b/i]],
     note: plumb.join(' ') });
-  const hy = (credit?.rows ?? []).find(r => r.id === 'BAMLH0A0HYM2');
-  if (Number.isFinite(hy?.oas) && Number.isFinite(hy?.chg20d)) rules.push({ id: 'credit', topic: 'high-yield or credit spreads (what riskier companies pay to borrow)',
-    trigger: /high[- ]yield|credit spreads?|riskier companies|\bjunk\b|corporate (?:bond )?spreads?/i,
+  // credit: the rule SUPPLIES the sentence (creditFact above). With no percentile on the board (an older feed) it falls back to the two things that must be
+  // said, as before 2026-12-22.
+  const hy = (credit?.rows ?? []).find(r => r.id === HY_ID), cf = creditFact(credit);
+  if (cf) rules.push({ id: 'credit', topic: 'high-yield or credit spreads (what riskier companies pay to borrow)', trigger: CREDIT_TRIGGER, line: cf.line, fact: cf,
+    needs: [[`the core credit line, word for word: "${cf.line}"`, /$^/]], note: cf.line });
+  else if (Number.isFinite(hy?.oas) && Number.isFinite(hy?.chg20d)) rules.push({ id: 'credit', topic: 'high-yield or credit spreads (what riskier companies pay to borrow)',
+    trigger: CREDIT_TRIGGER,
     needs: [['how much it moved over the last month', /\b(?:widen\w*|narrow\w*|tighten\w*|(?:20|twenty) (?:sessions|trading days|days)|over (?:the last |the past |a )?month|in (?:a|one) month)\b/i],
             [`where it sits against the ${credit.stressFloorBp ?? 450} basis point level the desk calls stress`, new RegExp(`\\b(?:${credit.stressFloorBp ?? 450}|stress(?:ed)?)\\b`, 'i')]],
-    note: `High-yield spread ${hy.oas} basis points, the ${nth(hy.pctile1y)} percentile of the past year, ${sgn(hy.chg20d)} basis points over 20 sessions. The desk calls credit stressed only at or above ${credit.stressFloorBp ?? 450} basis points, or after a 75 basis point jump in 20 sessions, so its credit board reads ${credit.state ?? 'unknown'}.` });
+    note: `High-yield spread ${hy.oas} basis points, ${sgn(hy.chg20d)} basis points over 20 sessions. The desk calls credit stressed only at or above ${credit.stressFloorBp ?? 450} basis points, or after a 75 basis point jump in 20 sessions.` });
   const lv = (funding?.items ?? []).find(i => i.id === 'basisTrade')?.stat;
   if (Number.isFinite(lv?.value) && Number.isFinite(lv?.change)) {
     const grew = (lv.value < 0) === (lv.change < 0);
@@ -102,23 +134,32 @@ export const contextFacts = rules => (rules?.length ? `\n\n## context\n${rules.m
 /** The rules as prompt text. */
 export function contextPrompt(rules) {
   if (!rules?.length) return '';
-  return `\n\nA NUMBER NEVER TRAVELS ALONE. If the thesis or a story mentions one of these topics, that same story (or, for the thesis, the thesis or the story on that topic) must also say the context listed, in plain words, from these figures:\n${rules.map(r => `- ${r.topic}: also say ${r.needs.map(n => n[0]).join('; and ')}. Figures: ${r.note}`).join('\n')}`;
+  const one = r => (r.line ? `- ${r.topic}: EITHER do not mention it at all, OR include this sentence exactly as written, word for word, and add no other description of it (no "tight", "wide", "widening", "improving", "calm" or "stressed" of your own): "${r.line}"`
+    : `- ${r.topic}: also say ${r.needs.map(n => n[0]).join('; and ')}. Figures: ${r.note}`);
+  return `\n\nA NUMBER NEVER TRAVELS ALONE. If the thesis or a story mentions one of these topics, that same story (or, for the thesis, the thesis or the story on that topic) must also say the context listed, in plain words, from these figures:\n${rules.map(one).join('\n')}`;
 }
 /** The rules a text raises without their context: [{ id, topic, missing: [label] }]. */
 export function missingContext(text, rules) {
   const t = String(text ?? ''), out = [];
   for (const r of rules ?? []) {
     if (!r.trigger.test(t)) continue;
-    const missing = r.needs.filter(([, re]) => !re.test(t)).map(([l]) => l);
+    const missing = r.line ? (quotesLine(t, r.line) ? [] : [r.needs[0][0]]) : r.needs.filter(([, re]) => !re.test(t)).map(([l]) => l);
     if (missing.length) out.push({ id: r.id, topic: r.topic, missing });
   }
   return out;
 }
 
-/** The prompt: today's date and the analysts' text (plus today's context rules, if any). */
-export function storyPrompt(run, rules = []) {
-  return `Date: ${run?.date ?? ''} (London). The desk's analyst reports this morning:\n\n${storyFacts(run)}${contextFacts(rules)}${contextPrompt(rules)}\n\nWrite the story as JSON.`;
+/**
+ * The prompt: today's date and the analysts' text (plus today's context rules, if any). core = the CORE FACTS block (js/jarvis/helixConsistency.js factsPrompt:
+ * the risk word, the credit line, the forecast ranges, the rates and each market's evidence grade, which the story quotes and never restates) and releases =
+ * the tier-1 releases of the next 36 hours with the release study's typical move and count (js/releasePlaybook.js releasesAheadPrompt). extraFacts = the same
+ * as fact lines, so the figure check accepts a number quoted from them.
+ */
+export function storyPrompt(run, rules = [], { core = '', releases = '', extraFacts = '' } = {}) {
+  return `Date: ${run?.date ?? ''} (London). The desk's analyst reports this morning:\n\n${storyFacts(run)}${contextFacts(rules)}${extraFacts}${contextPrompt(rules)}${core ? `\n\n${core}` : ''}${releases ? `\n\n${releases}` : ''}\n\nWrite the story as JSON.`;
 }
+/** Lines as a fact section for the figure check ("## core", "## releases ahead"); '' when there are none. */
+export const factSection = (title, lines) => ((lines ?? []).filter(Boolean).length ? `\n\n## ${title}\n${lines.filter(Boolean).map(l => `- ${l}`).join('\n')}` : '');
 
 // ── the check: same discipline as the newsletter's "From the desk" (js/openingCheck.js), applied to every line ──
 function factNumbers(facts) {
@@ -177,9 +218,25 @@ export const storyLineSafe = t => fromDeskIsSafe(maskPositioning(t)) && !COND.te
 // yield spreads to a one-year high") with no test of Fed-to-credit causation, and its gamma line ("dealers are short gamma in euro and sterling, so that repricing moves
 // faster") claimed an FX effect the Evidence Book found absent (gamma-real-iv, gamma-regime-trades-fx null; gex-range underpowered on Nasdaq, about half recent falls).
 const CAUSAL = /\b(?:push(?:ed|es|ing)?|dr(?:ove|ives|iving|iven)|caus(?:ed|es|ing)|(?:is|are|was|were) (?:behind|repricing|moving)|spark(?:ed|s|ing)|trigger(?:ed|s|ing)|forc(?:ed|es|ing)|sen(?:t|ds|ding)|because of|due to|on the back of|in response to|thanks to|led to|leads to)\b/i;
+// THE NEWS WIRE READ OUT AS A CAUSE (the 22 Dec review: "Red Sea shipping attacks pressure crude lower", "softness tied to waiting on US PCE"): an event said to
+// press a price, or a move tied to, blamed on or put down to one.
+const EVENT_CAUSE = /\b(?:pressur(?:e|es|ed|ing) \w+(?: \w+)? (?:lower|higher|down|up)|(?:softness|weakness|strength|gains?|losses|rally|sell-?off|drop|fall|rise|move) (?:is |was |are |were )?(?:tied|linked|pinned|put down|attributed) to|blamed on|as a result of|owing to|in the wake of)\b/i;
+// "<MOVED> ON <EVENT>" AND "<MOVED> AFTER <EVENT>" (the 22 Dec review): the ban above let "Oil has jumped on a Hormuz tanker attack" and "gold fell after
+// the Fed decision" through. A move verb, then in the same clause "on" or "after", then something that is NOT a time, a calendar date, the board or the
+// market's own earlier move ("up 0.5 percent on the day", "rose 3 basis points on a mid-month tax date", "rose after a five-day slide" all stay). "The drop
+// came straight after the print" (the Editor's honest form) has no move verb before "after", so it stays too.
+const MOVE_V = '(?:jump(?:ed|s|ing)?|leap(?:t|ed|s)?|fell|falls?|fallen|falling|rose|rises?|risen|rising|slid|slides?|sliding|slip(?:ped|s|ping)?|drop(?:ped|s|ping)?|climb(?:ed|s|ing)?|surg(?:ed|es|ing|e)|tumbl(?:ed|es|ing|e)|sank|sinks?|sinking|sunk|gain(?:ed|s|ing)?|lost|loses?|losing|rall(?:y|ied|ies|ying)|weaken(?:ed|s|ing)?|strengthen(?:ed|s|ing)?|firm(?:ed|s|ing)|eas(?:ed|es|ing)|spik(?:ed|es|ing|e)|dip(?:ped|s|ping)?|advanc(?:ed|es|ing|e)|retreat(?:ed|s|ing)?|soften(?:ed|s|ing)?|slump(?:ed|s|ing)?|plung(?:ed|es|ing|e)|soar(?:ed|s|ing)?|rebound(?:ed|s|ing)?|recover(?:ed|s|ing)?|declin(?:ed|es|ing|e)|widen(?:ed|s|ing)?|narrow(?:ed|s|ing)|tighten(?:ed|s|ing)?|steepen(?:ed|s|ing)?|flatten(?:ed|s|ing)?|sold off|sells? off|selling off|(?:is|are|was|were|trades?|traded|trading|finished|closed|ended|edged|moved|ticked|drifted|inched|bid) (?:sharply |slightly |modestly |broadly |a little |a touch )?(?:up|down|higher|lower|firmer|weaker|stronger|softer))';
+const ON_OK = '(?:the |a |an |its |their |this |that |each |every |any |all |both |either |one |two |three |four |five |six |seven |eight |nine |ten |\\d+ )?(?:day|days|session|sessions|week|weeks|month|months|year|years|quarter|close|open|opening|calendar|board|screen|clock|tape|wire|record|balance|average|net|paper|own|surveys?|sides?|dates?|occasions?|basis|scale|track|hold|course|air|top|ordinary|usual|typical|normal|quiet|holiday|same|like-for-like|common|closing|rolling|cross-currency|mid-month|month-end|quarter-end|year-end|tax|settlement|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|almost|nearly|everyone|everything|most|peers|rivals|others|(?:us )?dollar|euro|yen|pound|sterling|franc|aussie|kiwi|loonie|greenback|\\d)\\b';
+const AFTER_OK = '(?:the close|the open|the bell|the fix|hours|midnight|noon|\\d|which|that\\b|rising|falling|gaining|losing|climbing|sliding|slipping|dropping|inflation\\b|tax\\b|costs\\b|fees\\b|(?:[\\w\'’-]+ ){0,4}(?:days?|weeks?|sessions?|months?|run|streak|rally|sell-?off|gains?|losses|decline|rise|fall|drop|highs?|lows?|move|bounce|slide|climb|advance)\\b)';
+const MOVED_ON = new RegExp(`\\b${MOVE_V}\\b(?:[^.;:!?]|\\.(?=\\d)){0,70}?\\s(?:(?<!\\b(?:attacks?|strikes?|tariffs?|sanctions?|votes?|decisions?|focus|eyes|bets?|bans?|tax(?:es)?|pressure|data|talks|reports?|comments?|based|depends?|hinges?|rests?|impact|drag|cap|lid|take|views?|line|read|call|leans?|leaning|stance|update|ruling|fire)\\s)on\\s+(?!${ON_OK})|(?<!\\b(?:came|comes|coming|arrived|straight|shortly|soon|minutes|moments|seconds|hours|just|right|immediately)\\s)after\\s+(?!${AFTER_OK}))`, 'i');
+/** true when a line says a market moved ON or AFTER an event (a cause asserted by word order). Exported for the tests and the consistency check. */
+export const movedOnEvent = t => MOVED_ON.test(String(t ?? ''));
 const GAMMA_EFFECT = /\b(?:gamma|hedging|hedgers?)\b[^.;]*\b(?:amplif\w*|damp\w*|adds? to (?:the )?moves?|faster|magnif\w*|exaggerat\w*|cushion\w*|pins?|pinned|holding it in place)\b|\b(?:amplif\w*|damp\w*|magnif\w*)\b[^.;]*\b(?:gamma|hedging)\b/i;
 /** null when a line asserts no untested cause or gamma effect, else what it asserts ('cause' | 'gamma effect'). */
-export const storyLineClaims = t => (CAUSAL.test(String(t ?? '')) ? 'cause' : GAMMA_EFFECT.test(String(t ?? '')) ? 'gamma effect' : null);
+/** true when a line reads the news as the cause of a move: "<moved> on|after <event>", or an event said to press, or be behind, a price. The part of the causal
+ *  check every Helix text gets (js/jarvis/helixConsistency.js); the story also gets the full verb list below. */
+export const eventCause = t => MOVED_ON.test(String(t ?? '')) || EVENT_CAUSE.test(String(t ?? ''));
+export const storyLineClaims = t => (CAUSAL.test(String(t ?? '')) || eventCause(t) ? 'cause' : GAMMA_EFFECT.test(String(t ?? '')) ? 'gamma effect' : null);
 
 /** { ok: true, story } or { ok: false, reason }. obj = the model's parsed JSON, facts = storyFacts(run) (+ contextFacts(rules)), rules = storyContext(...) or []. */
 export function checkStory(obj, facts, rules = [], { extra = [], minStories = 2 } = {}) {

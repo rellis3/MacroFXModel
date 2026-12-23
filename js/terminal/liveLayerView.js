@@ -12,6 +12,7 @@
  */
 import { ordinal } from './ordinal.js';
 import { priceRead } from '../liveLayerCore.js';
+import { load as loadStrength } from './ccyStrengthRead.js';
 import { clockState } from '../marketClock.js';
 import { esc, fin } from './boardViz.js';
 
@@ -81,12 +82,12 @@ function rangeCard(rs) {
   if (!rs?.ok) return `<div class="card"><div class="ch"><span class="lbl">Range used so far</span></div><p class="muted">${esc(rs?.error ?? 'not available')}.</p></div>`;
   const rows = rs.rows.slice(0, 12).map(r => {
     const w = Math.min(100, (r.used / 2) * 100), mid = 50;       // the track is 0 to 200% of the forecast day's median range; the tick is 100%
-    return `<div class="ll-rr" title="${esc(pairName(r.name))}: ${r.hl}% from the London open against a median day of ${r.forecast}%"><b>${esc(pairName(r.name))}</b>
+    return `<div class="ll-rr" title="${esc(pairName(r.name))}: a ${r.hl}% high-low range since 00:00 London against a forecast median day of ${r.forecast}%${r.basis === 'hl_median' ? ' (older median line: no fitted ladder for this market)' : ''}"><b>${esc(pairName(r.name))}</b>
 <div class="ll-rt" aria-hidden="true"><i class="ll-rf ${PSTATE[r.state] ?? ''}" style="width:${w}%"></i><i class="ll-rm" style="left:${mid}%"></i></div><span class="mono" title="pace ${r.pace ?? '–'}: the share used against the share of this market's own day gone (${r.hours} hours)">${Math.round(r.used * 100)}% · ${r.hours}h</span><span class="chip ${PSTATE[r.state] ?? ''}">${r.state}</span></div>`;
   }).join('');
   return `<div class="card"><div class="ch"><span class="lbl">Range used so far</span><span class="r"><span class="chip ${rs.market === 'active' ? 'gold' : ''}">${esc(rs.market ?? 'too early')}</span></span></div>
 ${rows}<p style="margin:8px 0 0">${esc(rs.line)}</p>
-<p class="muted bv-note">Range since London midnight as a share of the forecast day's median range; the tick is 100%. A range grows with the square root of time, so "active" means wider than the forecast day implies for the hours this market has traded (shown beside the share): a market that has traded fewer hours is active at a smaller share. A size reading, not a direction: quiet means small moves so far.</p></div>`;
+<p class="muted bv-note">Range used, the site's one definition (the core): today's high minus low since 00:00 London as a share of the forecast's fitted median daily high-low range${rs.forecastDate ? ` (forecast of ${esc(rs.forecastDate)})` : ''}; the tick is 100%. The same number as the asset cards and the Monitor. A range grows with the square root of time, so "active" means wider than the forecast day implies for the hours this market has traded (shown beside the share): a market that has traded fewer hours is active at a smaller share. A size reading, not a direction: quiet means small moves so far.</p></div>`;
 }
 
 function corrCard(c) {
@@ -158,7 +159,7 @@ function paintPriceRead() {
 async function refresh() {
   if (LL.loading || !LL.getJson) return; LL.loading = true;
   try {
-    const [p, s] = await Promise.all([LL.getJson('/api/live-layer'), LL.getJson('/api/ccy-strength')]);
+    const [p, s] = await Promise.all([LL.getJson('/api/live-layer'), loadStrength(LL.getJson)]);   // strength: the terminal's one read, the core dataset (2026-12-22)
     if (p?.ok) { LL.payload = p; LL.at = Date.now(); }
     if (s?.ok) LL.strength = s;
     applyLive();

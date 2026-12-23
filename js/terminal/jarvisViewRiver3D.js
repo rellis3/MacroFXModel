@@ -404,7 +404,7 @@ function setup(L, H, api) {
         // random walk beside each number (core market-stats). Joined by slot, so a fork the core could not price simply
         // has no extra line rather than a guessed one. How far and whether a further extreme follows; never which way.
         const jf = (d.junction?.forks ?? []).find(x => x.slot === fkP.slot);
-        const jw = !jf ? '' : ['took', 'other'].map(k => (jf[k]?.words ? `\n\n${k === 'took' ? 'THE LINE\u2019S SIDE' : 'THE SIDE IT LEAVES'} \u2014 ${jf[k].used.toFixed(2)}\u00d7 a normal range used, price ${Math.round(jf[k].posFrac * 100)}% of the way up it. ${jf[k].words}` : '')).join('');
+        const jw = !jf ? '' : ['took', 'other'].map(k => (jf[k]?.words ? `\n\n${k === 'took' ? 'THE LINE\u2019S SIDE' : 'THE SIDE IT LEAVES'} \u2014 ${jf[k].used.toFixed(2)}\u00d7 the median range of the last ${d.junction?.adrN ?? ''} sessions (ADR, the base-rate table\u2019s own scale; not the range-used figure, which divides by the forecast median) travelled, price ${Math.round(jf[k].posFrac * 100)}% of the way up it. ${jf[k].words}` : '')).join('');
         panel(`FORK ${S.fly + 1} OF ${m} · ${hhmm(fkP.slot)}`,
           forkWords(fkP, hhmm, v => fmtPrice(v, d.price), d.paths?.length ?? null) + (d.clock ? ' (clock control: the weights are flat, so these are what the kernel WOULD have said.)' : '') + jw,
           [['◂', 'mv:back'], ['▸', 'mv:fwd'], ['LAND', 'mv:land']]);

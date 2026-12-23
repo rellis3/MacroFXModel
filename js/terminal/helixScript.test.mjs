@@ -131,8 +131,8 @@ test('7. the curve says why the close is old', () => {
 
 test('8. range used carries its base rate', () => {
   const t = BUILTIN.rangeused({ rows: BUSY }).text;
-  assert.match(t, /\w+ of 18 markets (?:went further than their typical range|stretched beyond their normal range|covered more ground than a typical day)\. The typical range is the median day, so on an ordinary day about half of them would[.;]/);
-  assert.match(BUILTIN.rangeused({ rows: QUIET }).text, /None of the 18 markets went past its typical range\. The typical range is the median day, so on an ordinary day about half of them would; today was a narrow one\./);
+  assert.match(t, /\w+ of 18 markets (?:went further than their typical range|stretched beyond their normal range|covered more ground than a typical day)\. The forecast figure is the median day, so on an ordinary day about half of them would[.;]/);
+  assert.match(BUILTIN.rangeused({ rows: QUIET }).text, /None of the 18 markets went past its typical range\. The forecast figure is the median day, so on an ordinary day about half of them would; today was a narrow one\./);
 });
 
 test('9. the currency matrix reads the day at night, not a thin last hour', () => {

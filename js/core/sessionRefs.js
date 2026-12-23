@@ -13,7 +13,8 @@
 // Tested in js/core/sessionRefs.test.mjs.
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
-import { refLevels, sessionOf } from '../marketLive.js';
+import { refLevels } from '../marketLive.js';
+import { sessionOf } from './sessions.js';   // the core's own session windows (2026-12-22; they were imported from js/marketLive.js)
 
 export const DATASET = 'session-refs', VERSION = 'core-sr-1';
 // the instruments of the 07:00 digest's Asia read (server.js _DIGEST_INSTR_SYM), the first live reader compared

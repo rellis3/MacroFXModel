@@ -33,14 +33,15 @@ export function styleExamples(issues, n = 3) {
  * LONG / SHORT), with its read, its evidence grade and the desk's commentary. There is no conviction, no size and no plan in it, so the writer
  * cannot quote a direction other than the site's. (A book in the old shape still reads: rating, why, invalidation.)
  */
-export function newsletterSections(run, examples = []) {
+export function newsletterSections(run, examples = [], coreFacts = '') {
   const b = run.head?.book, d = run.debate;
   const cards = Object.fromEntries(Object.entries(b?.instruments ?? {}).filter(([, c]) => c.rating !== 'FLAT' && c.rating !== 'REVIEW')
     .map(([n, c]) => [n, c.call ? { rating: c.rating, read: c.label, evidence: c.grade, evidenceText: c.evidence?.text ?? null, ...(c.stale ? { stale: c.staleWhy ?? true } : {}), deskCommentary: c.explains || null,
       deskAgrees: c.agrees, wouldChange: c.wouldChange || null, timing: c.timing || null }
       : { rating: c.rating, conviction: c.conviction, size: c.size ?? null, sizeBeforeCap: c.sizeBeforeCap ?? null, why: c.why, plan: c.plan ?? null, invalidation: c.invalidation }]));
   return [
-    ['The desk book: headline, global tone, risks, gaps', { headline: b?.headline, global: b?.global, risks: b?.risks, gaps: b?.gaps }],
+    ...(coreFacts ? [["CORE FACTS: the site's own words and numbers. Where the desk book below uses a different risk word, credit description, range, policy rate or 2-year figure, the core's is the one you write; the desk's ruling may be reported only as the desk's commentary beside it (\"the core risk state is neutral; the desk's manager, in commentary, leans the other way\"). Never attach conviction or edge words to a market that is not graded validated rule", coreFacts]] : []),
+    ['The desk book: headline, global tone (the desk\'s own ruling: commentary, not the core risk state), risks, gaps', { headline: b?.headline, global: b?.global, risks: b?.risks, gaps: b?.gaps }],
     ['Global ruling', d?.global?.view ?? '(no ruling today)'],
     ['Currency ruling', d?.currency?.view ?? { currencies: b?.currencies }],
     ...(b?.call ? [["The book: every market the site's bias system is long or short on. rating is THE call (use exactly this direction for the market; never another); read and evidence are its strength and grade (validated rule or untested lean); deskCommentary is the desk's explanation. There are no sizes: leave every idea's size null", cards]]

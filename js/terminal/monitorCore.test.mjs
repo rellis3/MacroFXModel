@@ -68,9 +68,18 @@ const bars = t => ({ bars: [{ time: 0, close: 1.1 }, { time: 86400, close: 1.11 
 test('buildRows joins the sources, shows nothing invented for a market a source does not cover', () => {
   const now = 86400 * 1000 + 5 * 6e4;
   const vc = { tiles: [{ sym: 'EURUSD', ratio: 1.2, tag: 'continue', clock: { mode: 'live', used: 0.73 } }] };
-  const rows = buildRows({ items: ['EURUSD', 'GBPUSD'], bars: { EURUSD: bars(now), GBPUSD: bars(now) }, vc, global: { cards: {} }, events: [], now, closed: false });
-  assert.equal(rows[0].used, 0.73); assert.equal(rows[0].ratio, 1.2); assert.equal(rows[0].tag, 'continue');
+  // RANGE USED is the core's number (/api/core/range-used, 2026-12-22): while the market trades the row reads the core's row, the same number as the cards;
+  // the vol clock's own live figure (0.73 here, another read of it) is never used, so two numbers cannot sit side by side
+  const ru = { markets: { EURUSD: { used: 0.79, forecastDate: '2026-12-22', basis: 'hl_p50' }, GBPUSD: { used: null, why: 'the forecast does not cover this market' } } };
+  const rows = buildRows({ items: ['EURUSD', 'GBPUSD'], bars: { EURUSD: bars(now), GBPUSD: bars(now) }, vc, ru, global: { cards: {} }, events: [], now, closed: false });
+  assert.equal(rows[0].used, 0.79); assert.equal(rows[0].usedMode, 'live'); assert.deepEqual(rows[0].usedOf, { forecastDate: '2026-12-22', basis: 'hl_p50' });
+  assert.equal(rows[0].ratio, 1.2); assert.equal(rows[0].tag, 'continue');
   assert.equal(rows[1].used, null); assert.equal(rows[1].ratio, null); assert.match(rows[1].why.used, /does not cover/);
+  // no core rows: no figure (the vol clock's live number is not a fallback)
+  assert.equal(buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(now) }, vc, now, closed: false })[0].used, null);
+  // shut market: the last finished session from the vol clock (the same definition on that day's forecast), and the core's Friday row is not shown as "today"
+  const shut = buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(now) }, vc: { tiles: [{ sym: 'EURUSD', ratio: 1.2, clock: { mode: 'last', used: 1.12, date: '2026-12-18' } }] }, ru, now, closed: true })[0];
+  assert.equal(shut.used, 1.12); assert.equal(shut.usedMode, 'last'); assert.equal(shut.usedOf.forecastDate, '2026-12-18');
   assert.ok(rows[0].chgPct > 0.9 && rows[0].chgPct < 0.92);
   assert.equal(buildRows({ items: ['NQ'], now: 1 })[0].last, null, 'no bars = no price');
 });

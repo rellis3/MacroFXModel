@@ -110,7 +110,7 @@ async function pool(items, limit, fn) {
  * roles: parsed role files (js/deskRoles.js parseRole), analysts plus one with id head_of_desk.
  * Returns the run record that the server saves and the pages read.
  */
-export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null, prices = null, engines = [], yesterday = null, factors = null, pillars = null, changedFeeds = null, kept = null }) {
+export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null, prices = null, engines = [], yesterday = null, factors = null, pillars = null, changedFeeds = null, kept = null, coreFacts = '' }) {
   if (!pack?.skills) throw new Error('no desk pack to run on');
   // Owner 2026-12-22 (prereg A26): the site's call is the kept bias system's. `kept` is its rows for this morning (js/deskPublic.js keptSnapshot of
   // the /api/core/bias-call store, read in process by the server); null when the store gave nothing, and the Head is then told so.
@@ -247,7 +247,9 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
     // A26: the newsletter is written from the FINAL PUBLIC book (the site's calls with the desk's commentary), and its ideas are then held to
     // those calls by code (js/deskPublic.js ideasOnPublicCall), so whatever it says about a market's direction is the site's call
     const pub = publicBook(headOut.book, kept);
-    const sections = newsletterSections({ head: { ...headOut, book: pub }, debate, analysts: analystsOut }, styleExamples);
+    // coreFacts (owner 2026-12-22): the site's own risk word, credit line, forecast ranges, rates and grades, which the writer quotes (js/jarvis/helixConsistency.js
+    // factsPrompt; the server checks the issue against the same facts before it is archived). The Head's scored book never sees them.
+    const sections = newsletterSections({ head: { ...headOut, book: pub }, debate, analysts: analystsOut }, styleExamples, coreFacts);
     const { system, prompt } = buildStagePrompt({ role: writer, pack, ledger: [], sections });
     const r = await ask({ callModel, parseJson, retryDelayMs, task: TASK[writer.tier], system, prompt, maxTokens: CAPS.writer, label: 'desk:newsletter',
       validate: o => validateNewsletterIssue(o, allInstruments()) });

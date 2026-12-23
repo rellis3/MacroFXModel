@@ -7,10 +7,11 @@
 //                                 the forecast lines, the plan, the day's high and low, yesterday's high / low / close, the week open
 //   ladderHtml(rows, m)           that list drawn as a vertical ladder with the live price in its place
 //   statusStripHtml(o)            one line, pinned at the top while the page scrolls: price, the move, the call, whether the day is against it,
-//                                 the day type, the range used, the next event, the risk tape
+//                                 where price sits in the day's range, the range used (the core's one number), the next event, the core risk word
 //   thenNowHtml(o)                three lines: what the morning said, what has happened since, the nearest levels that would change the read
 //   details(summary, body, open)  the accordion every long section now sits in, with a one-line summary on its heading
 // Pure: no fetch and no DOM. Tested in js/terminal/cardTidy.test.mjs. Theme tokens only.
+import { usedText, USED_TITLE } from '../core/rangeUsed.js';   // range used: the core's one definition and its words (owner 2026-12-22)
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -114,7 +115,8 @@ export function nearestLevels(rows, last) {
 }
 
 // ── the top of the page ──────────────────────────────────────────────────────────────────────────────────────────
-/** One pinned line. o: { card, m, against: [..], dayType, nextEvent (text), tape: { label, since } , planChip (html) } */
+/** One pinned line. o: { card, m, against: [..], nextEvent (text), risk: the core risk state, compact (/api/market-live .risk), tape, planChip (html) }.
+ *  The risk word is the core's (js/core/riskState.js), never the live price tape's composite label (2026-12-22: one risk word on the site). */
 export function statusStripHtml(o) {
   const c = o.card, m = o.m, d = DIRN[c?.rating] ?? 0, parts = [];
   if (m) parts.push(`<b class="mono">${px(m.last)}</b>`, `<b class="${m.nowU > 0.05 ? 'up' : m.nowU < -0.05 ? 'dn' : ''}">${fin(m.nowU) ? `${m.nowU > 0 ? '▲' : m.nowU < 0 ? '▼' : '▬'} ${sg(m.nowU)}u` : `${sg(m.chgPct)}%`}</b>`);
@@ -122,10 +124,10 @@ export function statusStripHtml(o) {
   else if (c?.rating) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(WORD[c.rating] ?? c.rating)}</span>`);
   if (o.against?.length) parts.push(`<span class="chip gold" title="${E(o.against.join('; '))}">⚠ day against the call</span>`);
   if (o.planChip) parts.push(o.planChip);
-  if (m?.dayType) parts.push(`<span class="muted">${E(m.dayType === 'quiet' ? 'quiet so far' : `${m.dayType} so far`)}</span>`);
-  if (fin(m?.spanUsed)) parts.push(`<span class="muted" title="today's range against the forecast's p50-to-p50 span">range ${Math.round(m.spanUsed * 100)}% of the p50 span</span>`);
+  if (m?.where) parts.push(`<span class="muted" title="Where price sits in today's high-low range. A description, not a day type.">${E(m.where)}</span>`);
+  if (fin(m?.rangeUsed)) parts.push(`<span class="muted" data-ru title="${E(USED_TITLE)}">${E(usedText(m))}</span>`);
   if (o.nextEvent) parts.push(`<span class="gold">${E(o.nextEvent)}</span>`);
-  if (o.tape?.label) parts.push(`<span class="${o.tape.label === 'risk-on' ? 'up' : o.tape.label === 'risk-off' ? 'dn' : 'muted'}">${E(o.tape.label)}</span>`);
+  if (o.risk?.direction) parts.push(`<span class="${o.risk.direction === 'risk-on' ? 'up' : o.risk.direction === 'risk-off' ? 'dn' : 'muted'}" title="The core risk state (R ${sg(o.risk.score)} on a -2 to +2 scale), from daily closes; the same word as the header chip and the Overview Regime tile.">risk ${E(o.risk.direction)}</span>`);
   return parts.length ? `<div class="ct-strip">${parts.join('<span class="ct-dot">·</span>')}</div>` : '';
 }
 
@@ -139,9 +141,10 @@ export function thenNowHtml(o) {
   if (m) {
     since.push(fin(m.nowU) ? `${sg(m.nowU)}u from the open` : `${sg(m.chgPct)}% from the open`);
     if (m.touched?.length) since.push(`${m.touched.join(', ')} hit`);
-    if (m.dayType && m.dayType !== 'quiet') since.push(`${m.dayType} so far`);
+    if (m.where) since.push(m.where);
+    if (fin(m.rangeUsed)) since.push(usedText(m, { date: false }));
   }
-  if (o.tape?.label) since.push(`tape ${o.tape.label}${o.tape.since ? ` since ${new Date(o.tape.since).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}` : ''}`);
+  if (o.risk?.direction) since.push(`core risk ${o.risk.direction}${o.tape?.equity && fin(o.tape.equity.u) ? `, equities ${sg(o.tape.equity.u)}u today` : ''}`);
   const nl = nearestLevels(o.rows, m?.last);
   const lvl = r => `${px(r.price)} (${r.labels.join(' · ')}${fin(r.dU) ? `, ${sg(r.dU)}u` : ''})`;
   const plan = planLevels(c);

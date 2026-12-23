@@ -24,9 +24,15 @@ test('regime, stress, strength and the next release read the page data and say n
   const s = F.stressOf({ ok: true, overall: 'watch', tiles: [{ label: 'Credit', level: 'watch', detail: 'HY 320bp' }, { label: 'Flags', level: 'ok' }, { label: 'Funding', level: 'stress' }] });
   assert.deepEqual([s.ok, s.watch, s.stress, s.n], [1, 1, 1, 3]);
   assert.equal(s.worst[0].label, 'Funding');
-  const st = F.strengthOf(['USD', 'JPY', 'CHF'], { ok: true, horizons: { '1D': { available: true, from: 'x', scores: [{ ccy: 'USD', score: 0.7 }, { ccy: 'JPY', score: 2.1 }, { ccy: 'CHF', score: -1.4 }] } } });
+  // the price read is the terminal's one strength read (the core dataset): the headline window is TODAY; 1D only when today has no reading
+  const sc3 = [{ ccy: 'USD', score: 0.7 }, { ccy: 'JPY', score: 2.1 }, { ccy: 'CHF', score: -1.4 }];
+  const st = F.strengthOf(['USD', 'JPY', 'CHF'], { ok: true, horizons: { TODAY: { available: true, from: 'x', scores: sc3, lead: { leader: 'JPY', laggard: 'CHF' }, noise: { floor: 0.2 } }, '1D': { available: true, scores: [{ ccy: 'EUR', score: 1 }, { ccy: 'GBP', score: -1 }] } } });
   assert.deepEqual(st.desk, { top: 'USD', bottom: 'CHF', topTied: ['USD'], bottomTied: ['CHF'] });
-  assert.equal(st.price.top.ccy, 'JPY'); assert.equal(st.price.bottom.ccy, 'CHF'); assert.equal(st.price.window, '1D');
+  assert.equal(st.price.top.ccy, 'JPY'); assert.equal(st.price.bottom.ccy, 'CHF'); assert.equal(st.price.window, 'TODAY'); assert.equal(st.price.pill, 'Today');
+  // a leader inside the window's noise floor is not named
+  const nl = F.strengthOf(null, { ok: true, horizons: { TODAY: { available: true, scores: sc3, lead: { leader: null, laggard: 'CHF' }, noise: { floor: 2 } } } });
+  assert.equal(nl.price.top, null); assert.equal(nl.price.bottom.ccy, 'CHF'); assert.equal(nl.price.text, 'no clear leader; CHF weakest');
+  assert.equal(F.strengthOf(null, { ok: true, horizons: { '1D': { available: true, from: 'x', scores: sc3 } } }).price.window, '1D');
   const st2 = F.strengthOf(['USD', 'CHF'], { ok: true, horizons: { '1D': { available: false }, '4H': { available: true, scores: [{ ccy: 'USD', score: 1 }, { ccy: 'EUR', score: -1 }] } } });
   assert.equal(st2.price.window, '4H');
   assert.equal(F.strengthOf(null, null).desk, null);
@@ -45,7 +51,11 @@ test('the glance block: every part escaped, a missing feed says not available, e
   const tie = F.buildGlance({ run: { ok: true, head: { ok: true, book: {} } }, ranking: ['USD', 'CHF', 'EUR', 'GBP'], biases: { USD: { bias: 2 }, CHF: { bias: 0 }, EUR: { bias: -1 }, GBP: { bias: -1 } }, now: NOW });
   assert.match(F.glanceHtml(tie), /<b class="dn">EUR and GBP<\/b> tie as weakest/, 'a tie is said as a tie (27 Nov: six currencies at -1)');
   assert.equal(F.endsText(F.deskEnds(['USD', 'EUR'], { USD: { bias: 1 }, EUR: { bias: -1 } })), 'USD strongest, EUR weakest');
-  assert.match(h, /World stress<\/span><span class="fl-na">not available/);
+  // REGIME is the core risk state (2026-12-22). With no core read the tile says so and prints NO other risk word in its place; the desk's word is commentary
+  assert.match(h, /Regime<\/span><span class="fl-na">not available<\/span><span class="fl-sub">the core risk state is not available/);
+  assert.match(h, /data-risk-desk>the desk&#39;s word \(commentary\): <b>Risk-on<\/b>|data-risk-desk>the desk's word \(commentary\): <b>Risk-on<\/b>/);
+  assert.doesNotMatch(h, /fl-big[^>]*>Risk-on/, 'the LLM regime word is never the big word');
+  assert.doesNotMatch(h, /fl-lbl">World stress/, 'world stress is a component under the Regime tile, not a second risk word in its own tile');
   assert.match(h, /Most unusual<\/span><span class="fl-na">not available/);
   assert.match(h, /no high-impact release in sight/);
   assert.match(h, /feeds 129\/134/);
@@ -130,4 +140,27 @@ test('flow.css: tokens only, no fixed widths or nowrap, so a card never grows pa
   assert.doesNotMatch(css, /[{;]\s*width:\s*\d{3,}px/);
   assert.doesNotMatch(css, /[{;]\s*min-width:\s*\d{3,}px/);
   assert.match(css, /minmax\(min\(100%/, 'grids use min(100%, N) so they shrink on a phone');
+});
+
+// 2026-12-22 (owner: "I don't want the same site showing contradictory info"): ONE risk lead. The Regime tile reads the core risk state; the stress flags,
+// the world stress tiles and the equity leg sit beneath it as named, dated components; the desk's LLM word is commentary; the header chip prints the same word.
+test('the Regime tile leads with the core risk state, lists its components by name and date, and agrees with the header chip', async () => {
+  const { leadChip, riskLead } = await import('../core/riskLead.js');
+  const risk = { ok: true, direction: 'neutral', score: -0.12, issue: { date: '2026-12-22', issuedAt: '2026-12-22T05:31:00Z', live: false }, closesAsOf: '2026-12-21T23:59:00Z', components: [], alarm: null, stale: false };
+  const flags = { ok: true, level: 'CALM', active: 0, available: 6, flags: [{ label: 'VIX elevated', on: false, asOf: '2026-12-21' }] };
+  const ws = { ok: true, overall: 'watch', tiles: [{ label: 'Credit', level: 'watch', detail: 'wide vs 1 year: HY 376bp' }, { label: 'Risk flags', level: 'ok' }] };
+  const tape = { label: 'mixed', score: 0.11, legs: { equities: -1.15 }, equity: { u: -1.15, word: 'down' } };
+  const run = { ok: true, head: { ok: true, book: { global: { tone: 'risk_on', conviction: 'low' } } }, date: '2026-12-22' };
+  const m = F.buildGlance({ run, ws, risk, flags, tape, now: NOW }), h = F.glanceHtml(m);
+  assert.match(h, /<span class="fl-lbl">Regime<\/span><b class="fl-big fl" data-risk-word="neutral">Neutral<\/b><span class="fl-sub">core risk state · <b>R −0\.12<\/b> · 05:31 issue of 22 Dec, on daily closes to 21 Dec, not live prices<\/span>/);
+  assert.match(h, /data-risk-note>core risk neutral; equities −1\.15u today; world stress at watch</);
+  assert.match(h, /data-risk-comp="flags">daily stress flags \(closes of 21 Dec\): <b class="">calm<\/b>/);
+  assert.match(h, /data-risk-comp="world">world stress tiles \(2 areas\): <b class="gold">watch<\/b>/);
+  assert.match(h, /data-risk-comp="equity">equity leg today: <b class="dn">down<\/b> <span class="fl-dim">−1\.15u since 00:00 London<\/span>/);
+  assert.match(h, /data-risk-desk>the desk's word \(commentary\): <b>Risk-on<\/b>, low conviction/);
+  assert.equal((h.match(/fl-big/g) ?? []).length, 1, 'one big risk word on the block');
+  assert.doesNotMatch(h, /mixed/, 'the tape\'s composite label is not on the tile');
+  // the header chip is built from the same lead: the same word
+  const chip = leadChip(riskLead({ risk, flags, ws, tape }), tape);
+  assert.ok(chip.text.includes(`risk: ${m.risk.key}`)); assert.equal(m.risk.key, 'neutral');
 });
