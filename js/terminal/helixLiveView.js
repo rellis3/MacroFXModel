@@ -6,6 +6,7 @@
 //   helixLiveCore.js    what changed on the live layer and the wire (forecast lines, data, the risk tape, headlines)
 //   helixLiveProducer.js  how unusual a reading is, several markets as one story, the scorecard, the timeline's dots
 //   helixLiveDesk.js    what changed on the scan (VWAP, levels, option levels, EMA crosses) and on US stocks; and the programme
+//   helixLiveRelease.js release mode: the countdown, the number and the moves after it (/api/core/release-mode)
 //   helixLiveScenes.js  the pictures
 // WHAT HAPPENED TODAY comes from the server's day log (/api/core/live-desk, js/helixLiveRecorder.js), so the timeline under the picture is whole however late you tune in.
 // This file polls, directs and speaks. It reads /api/market-live, /api/desk-news, /api/core/live-scan (+ /chart), /api/oi-today, /api/core/stock-tape,
@@ -14,6 +15,7 @@
 import * as H from './helixLiveCore.js';
 import * as D from './helixLiveDesk.js';
 import * as P from './helixLiveProducer.js';
+import * as R from './helixLiveRelease.js';
 import { sceneHtml, drawChart, barsToChart } from './helixLiveScenes.js';
 import { marketName } from './jarvisNames.js';
 
@@ -32,7 +34,7 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
   sec.dataset.mounted = '1';
   const getJson = fetchJson ?? (async url => { try { const r = await win.fetch(url, { credentials: 'same-origin' }); return await r.json(); } catch { return { ok: false, error: 'The server did not answer.' }; } });
   const tc = n => win.themeColor?.(n) || win.getComputedStyle(doc.documentElement).getPropertyValue(`--${n}`).trim();
-  const DEF = { focus: true, pace: 'normal', voice: 'off', readAll: false, chime: true, mute: [] };
+  const DEF = { quiet: false, line: 'flip', focus: true, pace: 'normal', voice: 'off', readAll: false, chime: true, mute: [] };
   const prefs = (() => { try { return { ...DEF, ...(JSON.parse(win.localStorage.getItem(LS) || '{}') || {}) }; } catch { return { ...DEF }; } })();
   if (!Array.isArray(prefs.mute)) prefs.mute = [];
   const save = () => { try { win.localStorage.setItem(LS, JSON.stringify(prefs)); } catch { /* storage blocked */ } };
@@ -43,6 +45,8 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
 <label>Voice <select id="hl-voice"><option value="off">Off</option><option value="browser">Browser voice (free)</option><option value="helix">Helix voice</option></select></label>
 <label title="Off: the voice reads breaking items only. On: it reads every screen too."><input type="checkbox" id="hl-readall"> Read every screen</label>
 <label>Pace <select id="hl-pace"><option value="fast">Fast</option><option value="normal">Normal</option><option value="slow">Slow</option></select></label>
+<label title="The picture stays on Right now and changes only when something happens."><input type="checkbox" id="hl-quiet"> Quiet mode</label>
+<label>News line <select id="hl-line"><option value="flip">One at a time</option><option value="scroll">Scrolling</option></select></label>
 <label title="While you are on air and on this tab, the terminal's own price and headline carousels, the stress strip and the globe step aside. They come back when you go off air or change tab."><input type="checkbox" id="hl-focus"> Hide the terminal's tickers</label>
 <label><input type="checkbox" id="hl-chime"> Chime</label>
 <details class="hl-what"><summary>What breaks in</summary><div>${FAMS.map(([k, l]) => `<label><input type="checkbox" data-fam="${k}"> ${esc(l)}</label>`).join('')}</div></details>
@@ -68,12 +72,12 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
 <div class="hl-board" id="hl-board" aria-label="Markets: click one to hold its chart"></div>
 <p class="hl-note">What this is: a rolling description of today. σ and u are each market's own usual distance, so moves compare across markets. VWAP and the volume levels use OANDA tick counts, not traded volume. What it is not: a forecast, a signal or advice. Levels traders watch are shown because they are watched, and each comes with what our own tests found. A headline beside a stock is the latest on file, not the reason it moved. No model is called, so it costs nothing to leave on.</p>`;
   const $ = id => sec.querySelector(`#${id}`);
-  $('hl-voice').value = prefs.voice; $('hl-chime').checked = !!prefs.chime; $('hl-pace').value = prefs.pace; $('hl-focus').checked = !!prefs.focus; $('hl-readall').checked = !!prefs.readAll;
+  $('hl-voice').value = prefs.voice; $('hl-chime').checked = !!prefs.chime; $('hl-pace').value = prefs.pace; $('hl-focus').checked = !!prefs.focus; $('hl-quiet').checked = !!prefs.quiet; $('hl-line').value = prefs.line; $('hl-readall').checked = !!prefs.readAll;
   for (const c of sec.querySelectorAll('[data-fam]')) c.checked = !prefs.mute.includes(c.dataset.fam);
 
   const S = { on: false, visible: !sec.hidden, snap: null, scan: null, oi: null, stocks: null, earn: null, news: [], events: [], rev: 0, date: null, from: null, day: [], score: [], loaded: false, seen: new Set(), queue: [], focus: null,
-    pin: null, pinSeg: null, busy: false, token: 0, startedAt: 0, current: null, seg: null, turns: {}, lastEndAt: 0, timers: [], ctl: null, voice: null, actx: null, err: null, spoken: 0, charts: {}, cutAt: 0, raf: 0, n: 0, back: null, lock: null, allChips: false, scene: null };
-  const ctx = () => ({ snap: S.snap, scan: S.scan, oi: S.oi, stocks: S.stocks, earn: S.earn, news: S.news, events: S.events, score: S.score, pinned: S.pinSeg, now: now(), focus: S.focus });
+    pin: null, pinSeg: null, busy: false, token: 0, startedAt: 0, current: null, seg: null, turns: {}, lastEndAt: 0, timers: [], ctl: null, voice: null, actx: null, err: null, spoken: 0, charts: {}, cutAt: 0, raf: 0, n: 0, back: null, lock: null, rel: null, relAt: 0, relBusy: false, relSt: { told: null, since: 0 }, relSaid: new Set(), lines: { news: { items: [], i: 0, at: 0, key: '' }, px: { items: [], i: 0, at: 0, key: '' } }, allChips: false, scene: null };
+  const ctx = () => ({ snap: S.snap, scan: S.scan, oi: S.oi, stocks: S.stocks, earn: S.earn, news: S.news, rel: S.rel, events: S.events, score: S.score, pinned: S.pinSeg, now: now(), focus: S.focus });
   const shown = () => S.day.filter(i => !prefs.mute.includes(famOf(i)));
 
   // ── the picture ──
@@ -105,7 +109,7 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
     if (it.focus) { if (S.focus !== it.focus) S.cutAt = now(); S.focus = it.focus; }
     S.scene = sc; ch.hidden = sc !== 'chart'; el.hidden = sc === 'chart';
     if (sc === 'chart') { S.cutAt = now(); fetchChart(S.focus); chartHead(); paint(); startLoop(); } else el.innerHTML = sceneHtml(it);
-    const st = $('hl-stage'); st.dataset.tone = it.seg ?? famOf(it); st.classList.remove('in'); void st.offsetWidth; st.classList.add('in'); side(); board();
+    const st = $('hl-stage'); st.dataset.tone = it.seg ?? famOf(it); st.classList.remove('in'); st.classList.toggle('still', !!it.still); if (!it.still) { void st.offsetWidth; st.classList.add('in'); } side(); board();
   }
   function lowerThird(it) {
     const el = $('hl-l3'), brk = it.kind !== 'segment' && (it.pri ?? 0) >= H.PRI.tape, [a, b] = D.showName(now()); $('hl-sh1').textContent = a; $('hl-sh2').textContent = b;
@@ -117,10 +121,18 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
   }
   /** A crawl whose text changes in place each minute, so it does not jump back to the start. */
   function runLine(el, parts, secs) {
+    const flip = prefs.line !== 'scroll'; el.classList.toggle('flip', flip);
+    if (flip) { const px = el.id === 'hl-crawl', L = S.lines[px ? 'px' : 'news'], w = el.parentElement.clientWidth || 900, per = px ? Math.max(2, Math.floor(w / 150)) : 1, pages = []; for (let i = 0; i < parts.length; i += per) pages.push(parts.slice(i, i + per)); const top = parts[0]?.k; if (!px && L.items.length && top !== L.top) { L.i = 0; L.at = 0; } L.top = top; L.items = pages; flipLine(el, L); return; }
     const key = parts.map(p => p.k).join('|');
     if (el.dataset.k !== key) { el.dataset.k = key; const h = parts.map((p, i) => `<span data-i="${i}">${p.h}</span>`).join(''); el.innerHTML = h + h; el.style.animationDuration = `${secs}s`; return; }
     for (const s of el.querySelectorAll('[data-i]')) { const h = parts[+s.dataset.i].h; if (s.dataset.h !== h) { s.dataset.h = h; s.innerHTML = h; } }
   }
+  /** One headline (or one page of prices) at a time: it holds long enough to read, then the next fades in. A new top headline is shown next. */
+  function flipLine(el, L, step = false) {
+    if (!L.items.length) return; if (step) L.i = (L.i + 1) % L.items.length; if (L.i >= L.items.length) L.i = 0; const h = L.items[L.i].map(p => `<span>${p.h}</span>`).join(''), k = L.items[L.i].map(p => p.k).join('|');
+    if (el.dataset.k !== k) { L.at = now(); el.dataset.k = k; delete el.dataset.h; el.innerHTML = h; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); } else if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+  }
+  function turnLines(t) { if (prefs.line === 'scroll' || $('hl-screen').matches(':hover') && !win.matchMedia?.('(hover:none)').matches) return; for (const [id, k, ms] of [['hl-news', 'news', 7000], ['hl-crawl', 'px', 9000]]) if (S.lines[k].items.length > 1 && t - S.lines[k].at >= ms) flipLine($(id), S.lines[k], true); }
   function crawl() { const t = H.ticker(S.snap); if (t.length) runLine($('hl-crawl'), t.map(x => ({ k: x.key, h: `${esc(x.label)} <b class="${cls(x.u ?? x.pct)}">${fin(x.pct) ? `${x.pct > 0 ? '▲' : x.pct < 0 ? '▼' : ''} ${Math.abs(x.pct).toFixed(2)}%` : ''}</b>` })), Math.max(60, t.length * 5)); }
   function newsLine() {   // tier 1 and 2 for twelve hours, then the rest of the wire (tier 3: company and general stories) for four, marked OTHER; tier 3 never breaks in
     const t = now(), by = [...S.news].filter(h => h?.title).sort((a, b) => b.ms - a.ms), top = by.filter(h => H.newsTier(h) <= 2 && t - h.ms < 12 * 60 * MIN).slice(0, 14), rest = by.filter(h => H.newsTier(h) === 3 && t - h.ms < 4 * 60 * MIN).slice(0, 8);
@@ -162,7 +174,7 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     el.hidden = false; const w = $('hl-tl').clientWidth, x = btn.offsetLeft, tw = el.offsetWidth; el.style.left = `${Math.max(4, Math.min(w - tw - 4, x - tw / 2))}px`;
   }
   /** Put a past item back on the screen, for one reading. */
-  function replay(it) { if (!it) return; if (!S.on) goOn(); stopVoice(); $('hl-tip').hidden = true; present(it); }
+  async function replay(it) { if (!it) return; if (it.kind === 'release') { const j = await getJson(`/api/core/release-mode?ms=${it.at}`), b = j?.ok && !j.none && j.lead?.event && String(it.id).includes(j.lead.event) ? R.relItem(j, 'board', now()) : null; if (b) it = b; } if (!S.on) goOn(); stopVoice(); $('hl-tip').hidden = true; present(it); }
 
   // ── the sound ──
   function actx() { try { S.actx ??= new (win.AudioContext || win.webkitAudioContext)(); if (S.actx.state === 'suspended') S.actx.resume(); } catch { S.actx = null; } return S.actx; }
@@ -180,7 +192,7 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   }
   /** Who reads a line: a programme screen is read by the free browser voice; the Helix voice reads breaking items only unless told to read everything (the server voice has a daily budget). */
   const voiceFor = it => (prefs.voice === 'off' || (it?.kind === 'segment' && !prefs.readAll) ? 'off' : prefs.voice);
-  async function say(text, done, voice = prefs.voice) {
+  async function say(text, done, voice = prefs.voice, hold = 0) {
     let ended = false; const end = () => { if (ended) return; ended = true; win.clearTimeout(guard); done(); };
     const guard = win.setTimeout(end, dwell(text) + 25_000);   // a voice that never reports its end must not stop the channel
     if (voice === 'helix') {
@@ -191,19 +203,33 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
       } catch (e) { S.err = `Helix voice: ${e?.message ?? e}`; }
       if (browserSay(text, end)) return;
     } else if (voice === 'browser' && browserSay(text, end)) return;
-    win.clearTimeout(guard); win.setTimeout(end, dwell(text));   // captions only: hold the item for as long as it takes to read
+    win.clearTimeout(guard); win.setTimeout(end, Math.max(hold, dwell(text)));   // captions only: hold the item for as long as it takes to read
   }
 
   // ── the director ──
   function present(it) {
-    const seg = it.kind === 'segment', tok = ++S.token; S.current = it; S.busy = true; S.startedAt = now(); S.spoken += 1;
-    if (seg) { S.back = it.back ?? null; S.seg = it.seg; S.turns[it.seg] = (S.turns[it.seg] ?? 0) + 1; }
-    $('hl-screen').dataset.seg = seg ? it.seg : 'break'; lowerThird(it); showScene(it); timeline();
+    const seg = it.kind === 'segment', tok = ++S.token; S.current = it; S.busy = true; S.startedAt = now(); S.spoken += 1; S.relSt.since = it.rel === 'num' ? 9 : it.rel ? 0 : S.relSt.since + 1;   // the moves come straight after the number
+    if (seg && !it.mode) { S.back = it.back ?? null; S.seg = it.seg; S.turns[it.seg] = (S.turns[it.seg] ?? 0) + 1; }
+    $('hl-screen').dataset.seg = it.rel ? 'release' : seg ? it.seg : 'break'; lowerThird(it); showScene(it); timeline();
     const bar = $('hl-pg'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = `hl-pg ${dwell(it.say)}ms linear forwards`;
     if (!seg && (it.pri ?? 0) >= H.PRI.tape) { chime(); sting(it.kind === 'news' ? 'HEADLINE' : it.kind === 'release' ? 'DATA' : it.kicker); }
-    say(it.say, () => { if (tok !== S.token) return; S.busy = false; S.lastEndAt = now(); S.ctl = null; }, voiceFor(it));
+    const fin1 = () => { if (tok !== S.token) return; S.busy = false; S.lastEndAt = now(); S.ctl = null; }, until = S.startedAt + (it.hold ?? 0);
+    say(it.say, () => { const left = until - now(); if (left > 300 && tok === S.token) win.setTimeout(fin1, left); else fin1(); }, it.mute ? 'off' : voiceFor(it), it.hold ?? 0);
+  }
+  /** Release mode's screen, when it wants one (helixLiveRelease.js nextRelease). The countdown and the wait hold; everything else is an ordinary reading. */
+  function releaseScreen(t) {
+    const k = R.nextRelease(S.rel, S.relSt, t); if (!k) return null; const it = R.relItem(S.rel, k, t); if (!it) return null;
+    if (k === 'num') { S.relSt.told = R.relKey(S.rel); for (const e of [S.rel.lead, ...S.rel.others]) S.relSaid.add(`rel|${e.ccy}|${e.event}|${S.rel.ms}`); }
+    const left = S.rel.ms - t; return { ...it, mode: true, hold: k === 'pre' && left <= R.HOLD_BEFORE ? left : k === 'wait' ? Math.max(1000, S.rel.ms + R.LATE - t) : k === 'num' ? 12_000 : 0 };
+  }
+  async function pollRelease(force = false) {
+    const t = now(), ms = [...new Set((Array.isArray(S.events) ? S.events : []).filter(e => /high/i.test(e?.impact ?? '')).map(e => +e.ms))]; if (S.relBusy || (!force && t - S.relAt < R.pollEvery(ms, t) - 500)) return;
+    S.relBusy = true; S.relAt = t; const j = await getJson('/api/core/release-mode'); S.relBusy = false; if (!j?.ok) return; S.rel = j.none ? null : j;
+    if (S.on && S.rel?.active && S.rel.lead.actual && S.relSt.told !== R.relKey(S.rel)) { if (now() - S.rel.ms < 15 * MIN) { stopVoice(); const it = releaseScreen(now()); if (it) present(it); } else S.relSt.told = R.relKey(S.rel); }   // the number does not wait its turn; one from before you tuned in is not announced as new
   }
   function programme() {
+    const rs = !S.pin && !S.pinSeg ? releaseScreen(now()) : null; if (rs) return rs;
+    if (prefs.quiet && !S.pin && !S.pinSeg) { const g = D.segment('now', ctx()); if (g) return { ...g, hold: 60_000, mute: true, still: S.current?.seg === 'now' }; }
     if (S.pin) return { ...(D.segment('chart', { ...ctx(), scan: S.scan?.markets?.[S.pin] ? { ...S.scan, markets: { [S.pin]: S.scan.markets[S.pin] } } : null }) ?? { kind: 'segment', seg: 'chart', scene: 'chart', pri: 0, at: now(), kicker: 'ON THE CHART', headline: marketName(S.pin), sub: '', say: marketName(S.pin) }), focus: S.pin };
     if (S.pinSeg) { const p = D.segment(S.pinSeg, { ...ctx(), turn: S.turns[S.pinSeg] ?? 0 }); if (p) return p; }
     if (++S.n % 5 === 0 && S.seg !== 'now') { const g = D.segment('now', ctx()); if (g) return { ...g, back: S.seg }; }   // the glance keeps coming round
@@ -212,18 +238,21 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   function tick() {
     const t = now(), hm = z => new Date(t).toLocaleTimeString('en-GB', { timeZone: z, hour: '2-digit', minute: '2-digit' });
     $('hl-ck').innerHTML = `<b>LON</b>${hm('Europe/London')} <b>NY</b>${hm('America/New_York')} <b>TYO</b>${hm('Asia/Tokyo')}`;
-    if (!S.on) return;
+    const cd = $('hl-cd'); if (cd) { const left = +cd.dataset.ms - t; cd.textContent = left > 99 * MIN ? H.londonTime(+cd.dataset.ms) : R.clock(left); cd.classList.toggle('hot', left < 60_000); }
+    turnLines(t); if (!S.on) return; pollRelease();
+    if (S.rel?.active && !S.pin && !S.pinSeg && R.holding(S.rel, S.relSt, t)) {   // the last two minutes and the wait: nothing else takes the screen (it still lands on the timeline)
+      const k = R.nextRelease(S.rel, S.relSt, t); if (k && (S.current?.rel !== k || !S.busy)) { stopVoice(); const it = releaseScreen(t); if (it) present(it); } return; }
     const { item, rest } = H.nextUp(S.queue, t); S.queue = rest;
     if (item) {
       if (!S.busy) { present(item); return; }
-      if (S.current?.kind === 'segment' && t - S.startedAt > 4000) { stopVoice(); present(item); return; }   // breaking news cuts into a screen, never into another breaking item
+      if (S.current?.kind === 'segment' && t - S.startedAt > (S.current.rel ? 7000 : 4000)) { stopVoice(); present(item); return; }   // breaking news cuts into a screen, never into another breaking item
       S.queue.unshift(item);
     }
     if (S.busy || !S.snap || t - S.lastEndAt < 600) return;
     const p = programme(); if (p) present(p);
   }
   const status = () => { $('hl-st').textContent = S.err ? S.err : S.on ? `on air · prices ${S.snap?.at ? H.londonTime(Date.parse(S.snap.at)) : '–'} · scan ${S.scan?.at ? H.londonTime(Date.parse(S.scan.at)) : '–'} · ${S.queue.length} waiting` : ''; };
-  const push = items => { for (const it of items) if (it && !prefs.mute.includes(famOf(it))) { S.queue.push({ ...it, queuedAt: now() }); if (voiceFor(it) === 'helix') try { S.voice?.prefetch?.(it.say); } catch { /* fetched when it is read */ } } status(); };
+  const push = items => { for (const it of items) if (it && !prefs.mute.includes(famOf(it)) && !S.relSaid.has(it.id)) { S.queue.push({ ...it, queuedAt: now() }); if (voiceFor(it) === 'helix') try { S.voice?.prefetch?.(it.say); } catch { /* fetched when it is read */ } } status(); };
   async function pollMarkets() {
     const j = await getJson('/api/market-live');
     if (!j?.ok || !j.markets) { S.err = j?.error ? `Live layer: ${j.error}` : 'The live layer did not answer.'; status(); return; }
@@ -252,7 +281,7 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   function goOn() {
     if (S.on) return; S.on = true; actx(); $('hl-air').setAttribute('aria-pressed', 'true'); $('hl-air-t').textContent = 'ON AIR'; $('hl-off').style.display = 'none';
     Object.assign(S, { loaded: false, rev: 0, queue: [], busy: false, lastEndAt: 0, seg: null });
-    pollNews().then(pollMarkets); pollOi().then(pollScan).then(pollDay); pollStocks(); pollEvents(); pollEarn();
+    pollNews().then(pollMarkets); pollOi().then(pollScan).then(pollDay); pollStocks(); pollEvents().then(() => pollRelease(true)); pollEarn();
     const every = (f, m) => win.setInterval(f, m * MIN); S.timers = [every(pollMarkets, 1), every(pollScan, 1), every(pollDay, 0.5), every(timeline, 1), every(pollNews, 1.5), every(pollStocks, 3), every(pollOi, 10), every(pollEvents, 10), every(pollEarn, 120), every(nextUp, 0.5)]; status(); awake(); focusMode();
   }
   function goOff() {
@@ -273,6 +302,8 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   $('hl-air').addEventListener('click', () => (S.on ? goOff() : goOn())); $('hl-air2').addEventListener('click', goOn);
   $('hl-voice').addEventListener('change', e => { prefs.voice = e.target.value; save(); stopVoice(); if (prefs.voice === 'browser') try { win.speechSynthesis?.getVoices(); } catch { /* none */ } });
   $('hl-set').addEventListener('click', e => { const on = sec.querySelector('.hl-bar').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', String(on)); });
+  $('hl-quiet').addEventListener('change', e => { prefs.quiet = e.target.checked; save(); cutTo(); });
+  $('hl-line').addEventListener('change', e => { prefs.line = e.target.value; save(); for (const k of ['hl-news', 'hl-crawl']) { $(k).dataset.k = ''; $(k).innerHTML = ''; } newsLine(); crawl(); });
   $('hl-readall').addEventListener('change', e => { prefs.readAll = e.target.checked; save(); });
   $('hl-chime').addEventListener('change', e => { prefs.chime = e.target.checked; save(); });
   for (const c of sec.querySelectorAll('[data-fam]')) c.addEventListener('change', () => { prefs.mute = FAMS.map(f => f[0]).filter(f => !sec.querySelector(`[data-fam="${f}"]`).checked); save(); timeline(); side(); });
