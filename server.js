@@ -39365,6 +39365,58 @@ try {
     svcInterval: fn => svcInterval('helixScore', fn, 10 * 60_000),
   });
 } catch (e) { console.warn('[helix] memory routes not mounted:', e.message); }
+// Helix Live's scanner (js/core/liveScan.js, layer 3): the session VWAP and how stretched price is from it, 20/50 EMA state, the prior day's high / low / value area,
+// the Asia range and the prices the last weeks turned at, for fourteen markets. ON REQUEST ONLY (nothing runs unless a Helix Live tab is on air): one pass is
+// fourteen small OANDA requests, held a minute for every viewer; the three weeks of history behind it is read once per market per UTC day.
+// GET /api/core/live-scan · /api/core/live-scan/chart?inst=NQ (that market's candles, VWAP, EMAs and levels, from the same pass).
+const _lsHist = new Map(), _lsLive = { at: 0, v: null, bars: {}, inflight: null };
+async function _liveScanPass() {
+  if (_lsLive.v && Date.now() - _lsLive.at < 55_000) return _lsLive.v;
+  if (_lsLive.inflight) return _lsLive.inflight;
+  _lsLive.inflight = (async () => {
+    const LS = await import('./js/core/liveScan.js'), now = Math.floor(Date.now() / 1000), d0 = LS.dayStartOf(now), markets = {}, bars = {}, missing = [], q = Object.entries(LS.MARKETS);
+    for (const k of _lsHist.keys()) if (!k.endsWith(`|${d0}`)) _lsHist.delete(k);
+    await Promise.all(Array.from({ length: 4 }, async () => { while (q.length) {
+      const [key, sym] = q.shift();
+      try {
+        const hk = `${key}|${d0}`;
+        if (!_lsHist.has(hk)) { const h = LS.history(LS.shape(await _pxCandles(sym, { granularity: 'M5', count: 5000, price: 'M' }, { timeoutMs: 30_000, label: `OANDA ${sym} M5 history` })), d0); if (!h) { missing.push(key); continue; } _lsHist.set(hk, h); }
+        const b = LS.shape(await _pxCandles(sym, { granularity: 'M5', count: 300, price: 'M' }, { timeoutMs: 15_000, label: `OANDA ${sym} M5` })), m = LS.scanMarket(_lsHist.get(hk), b, now);
+        if (m) { markets[key] = m; bars[key] = b; } else missing.push(key);
+      } catch (e) { missing.push(key); console.warn(`[live-scan] ${key}:`, e.message); }
+    } }));
+    const v = { ok: Object.keys(markets).length > 0, version: LS.VERSION, at: new Date().toISOString(), markets, missing, ...(Object.keys(markets).length ? {} : { error: 'no market has bars for today yet (a weekend, the first half hour, or no feed)' }),
+      note: 'Five-minute OANDA mid bars, tick volume, UTC day. Where price is against levels traders watch; a description, not a forecast or a signal.' };
+    Object.assign(_lsLive, { at: v.ok ? Date.now() : Date.now() - 35_000, v, bars }); return v;
+  })().finally(() => { _lsLive.inflight = null; });
+  return _lsLive.inflight;
+}
+app.get('/api/core/live-scan', async (_req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await _liveScanPass()); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } });
+app.get('/api/core/live-scan/chart', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store'); await _liveScanPass();
+    const LS = await import('./js/core/liveScan.js'), key = String(req.query.inst ?? '').toUpperCase(), now = Math.floor(Date.now() / 1000), h = _lsHist.get(`${key}|${LS.dayStartOf(now)}`), c = h && _lsLive.bars[key] ? LS.chartOf(h, _lsLive.bars[key], now) : null;
+    res.json(c ? { ok: true, inst: key, at: _lsLive.v?.at ?? null, ...c } : { ok: false, inst: key, error: LS.MARKETS[key] ? 'no bars for that market today' : 'not a scanned market' });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// GET /api/core/stock-tape (js/core/stockTape.js, layer 1): the large US names and sector funds against their previous close, with the latest headlines on the
+// four biggest movers. On request only; held 3 minutes in US hours, 20 minutes outside them; a symbol's headlines are held 20 minutes.
+const _stTape = { at: 0, v: null, inflight: null }, _ymd = ms => new Date(ms).toISOString().slice(0, 10);
+app.get('/api/core/stock-tape', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!_stTape.v || Date.now() - _stTape.at > (_stTape.v.open ? 3 : 20) * 60_000) {
+      _stTape.inflight ??= (async () => {
+        const [ST, { pull }] = await Promise.all([import('./js/core/stockTape.js'), import('./js/core/pull.js')]), t = Date.now(), key = process.env.FINNHUB_KEY;
+        const v = await ST.load({ chart: s => _yahooChart(s, 'interval=5m&range=1d', { timeoutMs: 12_000 }),
+          news: key ? s => pull(`https://finnhub.io/api/v1/company-news?symbol=${encodeURIComponent(s)}&from=${_ymd(t - 2 * 864e5)}&to=${_ymd(t)}&token=${key}`, { as: 'json', timeoutMs: 12_000, label: 'Finnhub company news HTTP', maxAgeMs: 20 * 60_000, cacheTag: 'coNews' }) : null }, t);
+        if (v.ok || !_stTape.v) Object.assign(_stTape, { at: v.ok ? t : t - 19 * 60_000, v });
+      })().finally(() => { _stTape.inflight = null; });
+      await _stTape.inflight;
+    }
+    res.json(_stTape.v?.ok ? _stTape.v : { ok: false, error: 'no stock prices came back' });
+  } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
+});
 // The Oracle Ledger (js/oracleLedgerRoutes.js, layer 6: a view over hand-kept notes): every dated market call on file (the podcast's Calls to Score table,
 // Crown Watch, the intake notes) with the outcome that was WRITTEN DOWN for it, and Helix's own description scorecard in a separate panel. Read-only,
 // nothing scored from prices, no model call. Owner only: it carries the Helix scorecard, which /api/helix/scorecard keeps to the owner.

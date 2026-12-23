@@ -1,0 +1,33 @@
+// node js/terminal/helixLiveDesk.test.mjs: Helix Live's desk half: the record quoted on air matches the Evidence Book, events fire once, every line is description only.
+import assert from 'node:assert/strict';
+import { DESK_EVIDENCE, shownVerdict } from '../deskEvidence.js';
+import * as D from './helixLiveDesk.js';
+const BANNED = /\b(buy|sell|long|short|should|must|target|will|likely|bullish|bearish|upside|downside|watch for|look for|next stop|breakout|opportunit(y|ies)|entry)\b/i;
+const by = new Map(DESK_EVIDENCE.map(e => [e.id, e]));
+for (const [k, r] of Object.entries(D.RECORD)) for (const [id, v] of Object.entries(r.ids)) { assert.ok(by.has(id), `${k}: ${id} is not in the Evidence Book`); assert.equal(shownVerdict(by.get(id)).word, v, `${k}: the book's verdict on ${id} has changed, so the line on air must too`); }
+assert.match(by.get('oi-profile-lines-s1').result, /48\.7%.*48\.5%/);
+const T = Date.UTC(2026, 11, 23, 9, 30), MIN = 60e3, m = (last, o = {}) => ({ last, vwap: 100, z: (last - 100) / 1, adr: 10, used: 0.5, sigma: 1, ema: { fast: 1, slow: 1, side: 'above', cross: { at: T - 5 * 3600e3, dir: 'up' } }, levels: [['pdh', 'prior day high', 104], ['poc', 'prior day POC', 101], ['asiah', 'Asia high', 104.2]].map(([kind, label, price]) => ({ key: `${kind}:${price}`, kind, label, price, dist: (price - last) / 10 })), ...o });
+const scan = (o, x) => ({ ok: true, markets: { NQ: m(o, x), EURUSD: m(100.5) } }), oi = { pairs: [{ pair: 'NAS100_USD', spot: 100, pcRatio: 1.2, maxPain: 98, levels: [{ price: 104.1, type: 'call_wall', tier: 'strong' }, { price: 96, type: 'put_wall' }, { price: 98, type: 'max_pain' }] }] };
+const L = D.levelsFor('NQ', scan(100.2), oi); assert.ok(L.some(l => l.fam === 'oi')); assert.deepEqual(L.find(l => l.kind === 'pdh').with.sort(), ['Asia high', 'call wall']); assert.equal(D.levelsFor('ZZ', scan(1), oi).length, 0);
+// first pass silent; then each event once
+let r = D.detectScan(null, scan(102.5), oi, {}, T); assert.deepEqual(r.events, []);
+r = D.detectScan(null, scan(100.2), oi, {}, T); const p1 = scan(100.2), p2 = scan(102.4); let q = D.detectScan(p1, p2, oi, r.seen, T + MIN);
+assert.deepEqual(q.events.map(e => e.kind).sort(), ['stretch', 'through']); assert.deepEqual(D.detectScan(p2, p2, oi, q.seen, T + 2 * MIN).events, []);
+let h = D.detectScan(p2, scan(99.9), oi, q.seen, T + 3 * MIN); assert.ok(h.events.some(e => e.kind === 'home'));
+let nr = D.detectScan(scan(102.9), scan(103.7), oi, q.seen, T + 3 * MIN); assert.ok(nr.events.some(e => e.kind === 'near'));
+const x = D.detectScan(p2, scan(102.4, { ema: { fast: 1, slow: 2, side: 'below', cross: { at: T + 3 * MIN, dir: 'down' } } }), oi, q.seen, T + 4 * MIN); assert.deepEqual(x.events.map(e => e.kind), ['ema']);
+const st = (pct, open = true) => ({ open, stocks: [{ sym: 'NVDA', name: 'Nvidia', pct, idx: ['NDX'], spark: [1, 2], news: [{ ms: T, title: 'Nvidia ships a chip', link: 'https://x.test' }] }, ...['A', 'B', 'C', 'D', 'E'].map((s, i) => ({ sym: s, name: s, pct: i - 2, spark: [] }))], sectors: ['V', 'W', 'X', 'Y', 'Z'].map((s, i) => ({ sym: s, name: s, pct: i - 2 })) });
+const s1 = D.detectStocks(st(1), st(-3.4), {}, T); assert.equal(s1.events.length, 1); assert.deepEqual(D.detectStocks(st(-3.4), st(-3.5), s1.seen, T + MIN).events, []); assert.deepEqual(D.detectStocks(st(1), st(-9, false), {}, T).events, [], 'a closed market is not moving'); assert.deepEqual(D.detectStocks(null, st(-9), {}, T).events, []);
+const lines = [...q.events, ...h.events, ...nr.events, ...x.events, ...s1.events, { id: 's', at: T, kind: 'stretch', fam: 'vwap', pri: 1, inst: 'GOLD', data: { z: -3.1, side: 'below', vwap: 3600 } }].map(D.deskLine);
+for (const l of lines) { const t = `${l.kicker} ${l.headline} ${l.kind === 'stock' ? '' : l.sub} ${l.say} ${l.record ?? ''}`; assert.ok(l.say && l.headline); assert.ok(!/undefined|NaN|null/.test(t), t); assert.ok(!BANNED.test(t), t); if (l.kind !== 'stock') assert.ok(l.record, `${l.kind} carries the desk's record`); }
+assert.match(D.vwapRecord('GOLD', T), /34%/); assert.match(D.vwapRecord('GOLD', Date.UTC(2026, 11, 23, 15)), /New York hours 20%/); assert.equal(D.vwapRecord('NQ', T), D.RECORD.vwap.text);
+// the programme: every screen builds, in order, and an empty desk gives none
+const live = (last, chg, pct) => ({ last, open: last - chg, chgPct: pct, nowU: pct, path: [1, 2, 3] }), keys = Object.values(D.BOARDS).flatMap(b => b.keys);
+const X = { snap: { markets: Object.fromEntries(keys.map((k, i) => [k, live(100 + i, i - 5, (i - 5) / 10)])), ccy: ['EUR', 'USD', 'JPY', 'GBP'].map((c, i) => ({ ccy: c, score: 1 - i })), tape: { label: 'mixed' } }, scan: { markets: { ...scan(102.4).markets, GOLD: m(99) } }, oi, stocks: st(2), news: [{ ms: T - MIN, title: 'A headline', tier: 1, source: 'R', touches: ['USD'] }], events: [{ ms: T + 30 * MIN, country: 'USD', impact: 'High', event: 'CPI' }], earn: { rows: [{ name: 'Nike', date: '2026-12-23', when: 'after the close' }] }, now: T };
+let last = null; const seen = []; for (let i = 0; i < D.RUN.length; i++) { const s = D.nextSegment(last, X, {}); seen.push(s.seg); last = s.seg; const t = `${s.kicker} ${s.headline} ${s.sub} ${s.say} ${s.record ?? ''}`; assert.ok(!/undefined|NaN|null/.test(t), t); if (!['news', 'stocks'].includes(s.seg)) assert.ok(!BANNED.test(t), t); }
+assert.deepEqual(seen, D.RUN.map(r => r[0])); assert.equal(D.nextSegment(null, { now: T }, {}), null);
+const five = Array.from({ length: 5 }, (_, i) => ({ ms: T - i * MIN, title: `h${i}`, tier: 1 })); assert.deepEqual(D.segment('news', { ...X, news: five, turn: 1 }).data.rows.map(r => r.title), ['h4', 'h0', 'h1', 'h2'], 'a page of headlines is always full'); assert.equal(D.segment('news', { ...X, turn: 3 }).data.rows.length, 1);
+assert.match(D.segment('stocks', { ...X, stocks: st(2, false) }).kicker, /LAST SESSION/);
+assert.deepEqual(D.showName(Date.UTC(2026, 11, 23, 14, 0)), ['Wall Street', 'Opens']); assert.equal(D.showName(Date.UTC(2026, 11, 26, 12))[0], 'The Weekend');
+for (const bad of [null, {}, { markets: { NQ: null } }, { markets: { NQ: {} } }]) assert.doesNotThrow(() => { D.detectScan(bad?.markets?.NQ === null ? null : bad, bad?.markets?.NQ === null ? {} : bad ?? {}, null, {}, T); });
+console.log('helix live desk: ok');

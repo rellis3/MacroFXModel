@@ -15,6 +15,7 @@ figure in the analysts' own text. Each output below uses it differently.
 | **Morning video** (07:00) | What is the argument this morning, and what is set up for the day? | Thesis = THE HEADLINE; three stories = THE LEAD; then the scorecard, tone, outlook (calendar and ranges), rates, positioning, vol | the evening's look-back; the desk's long/short |
 | **Evening video** (21:00) | What happened today, and why? | Not used: the day itself (moves, releases, ranges used), then tomorrow | the morning's story re-read |
 | **Release special** | What did this release do, minutes after it? | Not used: the print and the snapshot of the moves after it | the morning's data |
+| **Helix Live** (Desk Terminal tab, on demand) | What is happening right now, market by market? | Not used: the live layer, the wire, the live scan (VWAP, levels, option strikes, EMA crosses) and the US stock tape, on a rotating set of screens; each technical item carries what the desk's own tests found | which way next; a level as something to act on |
 | **Week in review** (Fri) | What did the week do? | Not used: week blocks (`/api/helix/week`) | live intraday feeds |
 | **Week ahead** (Sun) | What is on the calendar and priced for next week? | Not used: `/api/helix/week-ahead` | last week's moves as news |
 | **Weekly podcast** (Sun) | Did the week's stories survive the week? | "The week's argument": each morning's thesis and its "what would show it wrong", argued (HOST against, ANALYST for or concedes) | the videos' panel tour; long/short words |
