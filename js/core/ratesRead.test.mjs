@@ -1,6 +1,6 @@
 // node js/core/ratesRead.test.mjs
 import assert from 'node:assert/strict';
-import { coreStore, legSeries, gapSeries, gapOf, changeStats, snapRow, mergeSnaps, pricingMove, snapChanges, rankMoves, sentenceOf, QUALITY, CCYS, PAIRS, Z_MIN_N, UNUSUAL_Z, SNAP_KV } from './ratesRead.js';
+import { coreStore, legSeries, gapSeries, gapOf, changeStats, snapRow, mergeSnaps, pricingMove, snapChanges, rankMoves, sentenceOf, usCurveOf, pricedBefore, QUALITY, CCYS, PAIRS, Z_MIN_N, UNUSUAL_Z, SNAP_KV } from './ratesRead.js';
 import { checkEnvelope, DATASETS } from './registry.js';
 
 // weekdays ending on `end`, oldest first
@@ -170,6 +170,23 @@ assert.equal(env.data.pairs.NZDUSD.ok, false);
   const e = coreStore({}, now, today);
   assert.deepEqual(checkEnvelope(e), []); assert.equal(e.ok, false); assert.equal(e.stale, true); assert.deepEqual(e.data.moves, []);
   assert.equal(e.data.ccys.USD.y2.level, null); assert.equal(e.data.snapshots.stored, 0);
+}
+// ── the US 10-year and the 2s10s slope, on one date, with the window its rank is measured in ──
+{
+  const days = Array.from({ length: 40 }, (_, i) => new Date(Date.parse('2026-11-10T00:00:00Z') + i * 864e5)).filter(d => ![0, 6].includes(d.getUTCDay())).map(d => d.toISOString().slice(0, 10)).filter(d => d <= today);
+  const us2y = days.map((date, i) => ({ date, value: 4.5 + i * 0.01 })), us10y = days.slice(0, -1).map((date, i) => ({ date, value: 4.8 + i * 0.005 }));
+  const u = usCurveOf({ us2y, us10y }, today), d = days.at(-2), k = days.length - 2;
+  assert.equal(u.y10.date, d); assert.equal(u.s2s10.date, d, 'the slope sits on the newest date BOTH yields hold');
+  assert.ok(Math.abs(u.s2s10.bp - (30 - k * 0.5)) < 0.11); assert.equal(u.s2s10.pct, 0, 'the flattest of the window'); assert.equal(u.s2s10.n, k); assert.equal(u.s2s10.from, days[0]); assert.equal(u.s2s10.inverted, false);
+  assert.ok(Math.abs(u.s2s10.chg.d5.bp + 2.5) < 0.11);
+  assert.deepEqual(usCurveOf({}, today), { y10: null, s2s10: null }); assert.deepEqual(coreStore({}, now, today).data.us, { y10: null, s2s10: null });
+}
+// ── what was priced for one meeting before it was decided (the Helix release special) ──
+{
+  const row = (date, nextDate, nextBp) => ({ date, banks: { USD: { policy: 4.125, nextDate, nextBp, asOf: `${date}T06:30:00Z` } } });
+  const s = [row('2027-01-25', '2027-01-27', 20), row('2027-01-26', '2027-01-27', 22), row('2027-01-27', '2027-03-17', 9)];
+  assert.deepEqual(pricedBefore(s, 'USD', '2027-01-27'), { stepBp: 22, probMove: 0.88, policy: 4.125, date: '2027-01-26', asOf: '2027-01-26T06:30:00Z' }, 'the row written after the decision has rolled on and is not used');
+  assert.equal(pricedBefore(s, 'USD', '2027-01-28'), null); assert.equal(pricedBefore(s, 'EUR', '2027-01-27'), null); assert.equal(pricedBefore([row('2027-01-26', '2027-01-27', -40)], 'USD', '2027-01-27').probMove, 1);
 }
 assert.equal(SNAP_KV, 'core_rates_read_snaps_v1');
 console.log('ratesRead: ok');

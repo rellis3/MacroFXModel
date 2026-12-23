@@ -246,7 +246,7 @@ export function ratePathsScript(model) {
 
 /** FACT CHECK (helixFactCheckCore.js): the Fed's priced path as ratePathsScript speaks it (ZQ; held against the Atlanta Fed tracker by the day's feed check). Cue: the Fed's name. */
 export function ratePathsFacts(model) {
-  const f = (model?.lanes ?? []).find(l => l?.ccy === 'USD' && Number.isFinite(l.totalBp)); return f ? [{ kind: 'fed_path', key: 'USD', value: f.totalBp, cue: 'the Fed', src: model.core ? '/api/core/cb-pricing (core, ZQ meeting path)' : '/api/cb-expectations (ZQ)' }] : [];
+  const f = (model?.lanes ?? []).find(l => l?.ccy === 'USD' && Number.isFinite(l.totalBp)); return f ? [{ kind: 'fed_path', key: 'USD', value: f.totalBp, cue: 'the Fed', src: '/api/core/cb-pricing (core, ZQ meeting path)' }] : [];
 }
 /**
  * The SHOW's camera plan for this view, by progress p (0..1): a short overview, then a low flight down the side of the lane with the most

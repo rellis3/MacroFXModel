@@ -412,14 +412,19 @@ export const WEEK_SCENES = {
   wkrates(w) {
     const r = w.rates; if (!r || (!r.us2y && !r.g10?.length)) return null;
     const t = [], chg = (x, u = 'bp') => (fin(x) ? `${x > 0 ? 'up' : x < 0 ? 'down' : 'unchanged'}${x ? ` ${u === 'bp' ? bpWords(x) : `${Math.abs(x).toFixed(1)} points`}` : ''}` : '');
-    if (r.us2y && r.us10y) t.push(`By ${w.to ? wday(w.to) : 'Friday'}'s close, the US two-year yield stood at ${r.us2y.value.toFixed(2)} percent, ${chg(r.us2y.chgBp)}, and the ten-year at ${r.us10y.value.toFixed(2)}, ${chg(r.us10y.chgBp)}.`);
-    if (r.s2s10 && fin(r.s2s10.chgBp)) t.push(`The two-to-ten curve finished at ${r.s2s10.bp} basis points, ${r.s2s10.chgBp === 0 ? 'unchanged' : `${Math.abs(r.s2s10.chgBp)} ${r.s2s10.chgBp > 0 ? 'steeper' : 'flatter'}`}.`);
-    if (r.hy && fin(r.hy.chgBp)) t.push(`High-yield credit spreads ended at ${r.hy.bp} basis points, ${chg(r.hy.chgBp)}.`);
+    // the core's figures (js/jarvis/helixConsistency.js weekRatesFromCore): each with its own date and its change over five sessions, and the one credit sentence
+    const dw = x => (/^\d{4}-\d{2}-\d{2}/.test(String(x?.date ?? '')) ? ` on ${wday(x.date)}` : ''), over = x => (fin(x?.chgBp) ? `, ${chg(x.chgBp)} over five sessions` : '');
+    if (r.core && r.us2y) t.push(`The US two-year yield was ${r.us2y.value.toFixed(2)} percent${dw(r.us2y)}${over(r.us2y)}${r.us10y ? `, and the ten-year ${r.us10y.value.toFixed(2)} percent${dw(r.us10y)}${over(r.us10y)}` : ''}.`);
+    else if (r.us2y && r.us10y) t.push(`By ${w.to ? wday(w.to) : 'Friday'}'s close, the US two-year yield stood at ${r.us2y.value.toFixed(2)} percent, ${chg(r.us2y.chgBp)}, and the ten-year at ${r.us10y.value.toFixed(2)}, ${chg(r.us10y.chgBp)}.`);
+    if (r.core && r.s2s10) t.push(`The two-to-ten curve was at ${r.s2s10.bp} basis points${dw(r.s2s10)}${fin(r.s2s10.chgBp) && r.s2s10.chgBp ? `, ${Math.abs(r.s2s10.chgBp)} ${r.s2s10.chgBp > 0 ? 'steeper' : 'flatter'} over five sessions` : ''}.`);
+    else if (r.s2s10 && fin(r.s2s10.chgBp)) t.push(`The two-to-ten curve finished at ${r.s2s10.bp} basis points, ${r.s2s10.chgBp === 0 ? 'unchanged' : `${Math.abs(r.s2s10.chgBp)} ${r.s2s10.chgBp > 0 ? 'steeper' : 'flatter'}`}.`);
+    if (r.hy?.line) t.push(r.hy.line);
+    else if (r.hy && fin(r.hy.chgBp)) t.push(`High-yield credit spreads ended at ${r.hy.bp} basis points, ${chg(r.hy.chgBp)}.`);
     if (r.vix && fin(r.vix.start)) t.push(`The VIX went from ${r.vix.start} to ${r.vix.value}${r.curve ? `, and finished ${r.curve.inverted ? 'above its three-month, an inverted curve' : 'below its three-month, the usual upward curve'}` : ''}.`);
     const g = (r.g10 ?? []).filter(x => x.ccy !== 'USD' && fin(x.chgBp)).sort((a, b) => Math.abs(b.chgBp) - Math.abs(a.chgBp))[0];
     if (g && Math.abs(g.chgBp) >= 5) t.push(`Among the other G10 short yields, the largest move was the ${WHERE[g.ccy] ?? g.ccy} ${g.tenor === '5y' ? 'five' : 'two'}-year, ${chg(g.chgBp)}.`);
-    const rows = [r.us2y && ['US 2Y', `${r.us2y.value.toFixed(2)}% · ${r.us2y.chgBp > 0 ? '+' : ''}${r.us2y.chgBp} bp`, tone(r.us2y.chgBp)], r.us10y && ['US 10Y', `${r.us10y.value.toFixed(2)}% · ${r.us10y.chgBp > 0 ? '+' : ''}${r.us10y.chgBp} bp`, tone(r.us10y.chgBp)],
-      r.s2s10 && ['2S10S', `${r.s2s10.bp} bp · ${r.s2s10.chgBp > 0 ? '+' : ''}${r.s2s10.chgBp}`], r.hy && ['HY OAS', `${r.hy.bp} bp · ${r.hy.chgBp > 0 ? '+' : ''}${r.hy.chgBp}`], r.vix && fin(r.vix.start) && ['VIX', `${r.vix.start} → ${r.vix.value}`], r.curve && ['VIX / VIX3M', `${r.curve.vix} / ${r.curve.vix3m} · ${r.curve.inverted ? 'INVERTED' : 'UPWARD'}`]].filter(Boolean);
+    const rows = [r.us2y && ['US 2Y', `${r.us2y.value.toFixed(2)}%${fin(r.us2y.chgBp) ? ` · ${r.us2y.chgBp > 0 ? '+' : ''}${r.us2y.chgBp} bp` : ''}`, tone(r.us2y.chgBp)], r.us10y && ['US 10Y', `${r.us10y.value.toFixed(2)}%${fin(r.us10y.chgBp) ? ` · ${r.us10y.chgBp > 0 ? '+' : ''}${r.us10y.chgBp} bp` : ''}`, tone(r.us10y.chgBp)],
+      r.s2s10 && ['2S10S', `${r.s2s10.bp} bp${fin(r.s2s10.chgBp) ? ` · ${r.s2s10.chgBp > 0 ? '+' : ''}${r.s2s10.chgBp}` : ''}`], r.hy && ['HY OAS', `${r.hy.bp} bp${fin(r.hy.chgBp) ? ` · ${r.hy.chgBp > 0 ? '+' : ''}${r.hy.chgBp}` : ''}`], r.vix && fin(r.vix.start) && ['VIX', `${r.vix.start} → ${r.vix.value}`], r.curve && ['VIX / VIX3M', `${r.curve.vix} / ${r.curve.vix3m} · ${r.curve.inverted ? 'INVERTED' : 'UPWARD'}`]].filter(Boolean);
     const g10 = (r.g10 ?? []).length ? `<section class="bp-box"><h3>G10 SHORT YIELDS · CHANGE ON THE WEEK, BP</h3>${barsHtml(r.g10.map(x => ({ k: x.ccy, v: x.chgBp })), v => `${v > 0 ? '+' : ''}${v}`, '')}</section>` : '';
     const html = `<div class="bp-grid ${g10 ? 'bp-g2' : ''}"><section class="bp-box"><h3>START → END OF THE WEEK</h3>${rowsHtml(rows)}</section>${g10}</div>`;
     return t.length ? SC('wkrates', 'Rates and credit', t.join(' '), panel('wkrates', w.label, 'Rates and credit, start to end', html), r.s2s10 ? { value: `${r.s2s10.bp} bp`, label: '2s10s' } : null) : null;

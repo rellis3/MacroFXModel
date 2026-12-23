@@ -229,6 +229,7 @@ export const FULL_EXCLUDED = [
   { path: 'funding-board', why: 'rebuilt on request from the R2 archive (archive/series/nyfed, ofr, fred, treasury and archive/tables/ust_auctions), already the permanent record' },
   { path: 'vol-terrain', why: 'the daily ranges the VOL view draws, recomputed from OANDA daily bars on request; nothing in it is not in the bars' },
   { path: 'helix/week', why: 'owner-only: the week-in-review block of the Saturday broadcast, assembled from other routes, OANDA bars and the Helix day records in R2; nothing new is stored' },
+  { path: 'helix/core-facts', why: 'the core facts block Helix and the Atlas newsletters quote (js/jarvis/helixConsistency.js coreFacts): a cut of core datasets that are already stored; nothing new' },
   { path: 'helix/week-ahead', why: 'owner-only: the week-ahead block of the Sunday broadcast, assembled from the calendar, pricing, CFTC and VIX routes; nothing new is stored' },
   { path: 'helix/bundle', why: 'owner-only: the morning payload of the broadcast, a trimmed copy of other routes; the Helix record of the day is kept in R2 at helix/days/<date>.json' },
   { path: 'helix/record', why: 'owner-only: the Helix daily record itself, written once per broadcast run to R2 helix/days/<date>.json' },

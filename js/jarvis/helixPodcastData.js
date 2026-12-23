@@ -6,8 +6,8 @@ import * as CB from '../terminal/chainBoard.js';
 import * as TR from '../traderRead.js';
 
 export const PATHS = {
-  news: '/api/desk-news', gpr: '/api/gpr', events: '/api/events', rr: '/api/release-reactions', core: '/api/core/cb-pricing', fed: '/api/fed-path',   // core: the central-bank pricing store (replaced /api/cb-expectations, 2026-12-03)
-  cot: '/api/cot-state', g10: '/api/g10-rates', real: '/api/real-yields', funding: '/api/funding-read?spark=0', credit: '/api/credit-board',   // 2026-12-19: the plumbing read and credit with its stress line
+  news: '/api/desk-news', gpr: '/api/gpr', events: '/api/events', rr: '/api/release-reactions', core: '/api/core/cb-pricing',   // core: the central-bank pricing store (replaced /api/cb-expectations, 2026-12-03)
+  cot: '/api/cot-state', rates: '/api/core/rates-read', risk: '/api/core/risk-state', real: '/api/real-yields', funding: '/api/funding-read?spark=0', credit: '/api/credit-board',   // 2026-12-19: the plumbing read and credit with its stress line
   fred: `/api/fredhistory?keys=${CB.CHAIN_FRED_KEYS}`, intl: '/api/intl-yields', extra: '/api/chain-extra', crack: '/api/crack', live: '/api/chain-live?anchor=session',
 };
 const ok = r => (r && r.ok !== false && !r.error ? r : null);

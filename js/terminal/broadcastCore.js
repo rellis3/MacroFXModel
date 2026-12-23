@@ -208,6 +208,16 @@ export function withCoreRanges(rows, core) {
   if (!core?.rows || !Object.keys(core.rows).length) return rows ?? [];
   return (rows ?? []).map(r => { const c = core.rows[r?.key]; return c ? { ...r, range: c.p50, range75: c.p75 ?? null, rangeSrc: 'hl_p50' } : { ...r, range: null, range75: null, rangeSrc: null }; });
 }
+/**
+ * RANGE USED FROM THE CORE (2026-12-23). core = /api/core/range-used (js/core/rangeUsed.js, the site's one definition: today's high minus low since 00:00 London over the
+ * forecast's median day for that same date). Each row's high-to-low and the median it is divided by become the core's pair, so the morning's "has already used", the
+ * evening's "morning range vs the day" and the day's count all say what the terminal's cards say. A market the core withholds loses its high-to-low (it is then not
+ * counted). No core answer: no market has one, and the scenes that need it are left out.
+ */
+export function withCoreUsed(rows, core) {
+  const M = core?.ok !== false ? core?.data?.markets ?? null : null;
+  return (rows ?? []).map(r => { const c = M?.[r?.key]; return c && fin(c.used) && fin(c.rangePct) && fin(c.medianPct) ? { ...r, hl: c.rangePct, range: c.medianPct, usedCore: c.used } : { ...r, hl: null }; });
+}
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const fcDay = iso => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(iso ?? '')); return m ? `${+m[2]} ${MONTH[+m[1] - 1]}` : ''; };
 export const BUILTIN = {

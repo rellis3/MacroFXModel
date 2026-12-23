@@ -19,6 +19,7 @@ const { esc, fmt } = G;
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const num = x => (x == null || x === '' ? null : (Number.isFinite(+x) ? +x : null));
 const f2 = (v, d = 2) => Number(v).toFixed(d);
+const nth = n => { const v = Math.round(n), m = v % 100; return `${v}${[11, 12, 13].includes(m) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[v % 10] ?? 'th'}`; };
 const signed = (v, d = 2, unit = '') => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}${unit}`;
 
 /** The last two non-null values of a bundle series: { v, prev, date, i, j }. */
@@ -31,20 +32,24 @@ export function lastTwo(bundle, key) {
 const at = (bundle, key, i) => { const x = bundle?.series?.[key]?.[i]; return fin(+x) ? +x : null; };
 
 // ── the backdrop table ──────────────────────────────────────────────────────────────────────────────────────────
-export function backdropTable(bundle, { winds, ws, stress } = {}) {
+export function backdropTable(bundle, { winds, ws, stress, facts = null } = {}) {
   if (!bundle?.series) return null;
+  // THE CORE'S OWN FIGURES for what it holds (2026-12-23): the 10-year, the slope, the credit sentence and the risk word; the bundle keeps the rest (real yield, inflation, VIX, dollar)
+  const F = facts?.rates?.us, c = facts?.credit, md = d => String(d ?? '').slice(5), over = v => (fin(v) ? `${signed(v, 0, 'bp')} over 20 sessions` : '');
   const row = (name, key, { mult = 1, d = 2, unit = '', chgUnit = 'bp', chgMult = 100, measures }) => { const x = lastTwo(bundle, key); if (!x) return null; return { name, now: `${f2(x.v * mult, d)}${unit}`, asOf: x.date.slice(5), chg: x.prev != null ? signed((x.v - x.prev) * chgMult, chgUnit === '%' ? 2 : 0, chgUnit === '%' ? '%' : 'bp') : '', measures }; };
   const rows = [
-    row('US 10-year yield', 'us10y', { unit: '%', measures: 'What the government pays to borrow for ten years.' }),
+    fin(F?.y10) ? { name: 'US 10-year yield', now: `${f2(F.y10, 2)}%`, asOf: md(F.y10Date), chg: over(F.y10C20), measures: 'What the government pays to borrow for ten years.' } : row('US 10-year yield', 'us10y', { unit: '%', measures: 'What the government pays to borrow for ten years.' }),
     row('Real 10-year yield', 'tips', { unit: '%', measures: 'The same, after allowing for inflation.' }),
     row('Inflation expected', 'bei', { unit: '%', measures: 'The gap between the two: what the market expects prices to do.' }),
   ];
   const a = lastTwo(bundle, 'us10y'), b = lastTwo(bundle, 'us2y');
-  if (a && b && a.date === b.date) rows.push({ name: '2s10s curve', now: `${Math.round((a.v - b.v) * 100)}bp`, asOf: a.date.slice(5), chg: a.prev != null && b.prev != null ? signed(((a.v - b.v) - (a.prev - b.prev)) * 100, 0, 'bp') : '', measures: 'Long yields minus short ones. Below zero, an inverted curve, has come before past slowdowns.' });
-  rows.push(row('Junk spread', 'hy', { mult: 100, d: 0, unit: 'bp', chgMult: 100, measures: 'The extra yield investors demand to hold risky company debt.' }), row('VIX', 'vix', { d: 1, chgUnit: 'pt', chgMult: 1, measures: 'The market\'s price for stock-market swings over the next month.' }));
+  if (fin(F?.slope)) rows.push({ name: '2s10s curve', now: `${Math.round(F.slope)}bp`, asOf: md(F.slopeDate), chg: over(F.slopeC20), measures: `Long yields minus short ones${fin(F.slopePct) ? `: the ${nth(F.slopePct)} percentile of the last ${F.slopeN} sessions` : ''}.` });
+  else if (a && b && a.date === b.date) rows.push({ name: '2s10s curve', now: `${Math.round((a.v - b.v) * 100)}bp`, asOf: a.date.slice(5), chg: a.prev != null && b.prev != null ? signed(((a.v - b.v) - (a.prev - b.prev)) * 100, 0, 'bp') : '', measures: 'Long yields minus short ones. Below zero, an inverted curve, has come before past slowdowns.' });
+  rows.push(c ? { name: 'Junk spread', now: `${Math.round(c.oas)}bp`, asOf: md(c.asOf), chg: over(c.chg), measures: c.line } : row('Junk spread', 'hy', { mult: 100, d: 0, unit: 'bp', chgMult: 100, measures: 'The extra yield investors demand to hold risky company debt.' }), row('VIX', 'vix', { d: 1, chgUnit: 'pt', chgMult: 1, measures: 'The market\'s price for stock-market swings over the next month.' }));
   const dx = lastTwo(bundle, 'dxy'); if (dx) rows.push({ name: 'Dollar index', now: f2(dx.v, 1), asOf: dx.date.slice(5), chg: dx.prev ? signed((dx.v / dx.prev - 1) * 100, 2, '%') : '', measures: 'The dollar against a basket of the main currencies.' });
-  if (stress) rows.push({ name: 'Risk tone', now: String(stress).toUpperCase(), asOf: 'live', chg: '', measures: 'The seven stress gauges at a glance: OK, WATCH or STRESS.' });
-  if (winds?.[0]) rows.push({ name: 'Fed hike odds', now: `${Math.round(winds[0].hike)}%`, asOf: 'live', chg: fin(winds[0].hikeAgo?.d1) ? signed(winds[0].hike - winds[0].hikeAgo.d1, 0, 'pt') : '', measures: 'The futures market\'s chance of a rate rise by the next meeting window.' });
+  if (facts?.risk?.word) rows.push({ name: 'Core risk state', now: facts.risk.word.toUpperCase(), asOf: md(facts.risk.closes), chg: '', measures: 'The site\'s one risk word: the VIX, its term structure, credit and the S&P 500\'s month. A description, not a call.' });
+  if (stress) rows.push({ name: 'Stress gauges', now: String(stress).toUpperCase(), asOf: 'live', chg: '', measures: 'The seven stress gauges at a glance: OK, WATCH or STRESS.' });
+  if (winds?.[0]) rows.push({ name: 'Priced for the Fed', now: signed(winds[0].stepBp, 0, 'bp'), asOf: md(winds[0].asOf), chg: '', measures: `What futures price at the ${md(winds[0].ref)} meeting: a ${Math.round(Math.max(winds[0].hike, winds[0].cut))}% chance of a ${winds[0].stepBp < 0 ? 'cut' : 'rise'}. Priced, not a forecast.` });
   const list = rows.filter(Boolean).map(r => ({ ...r, chg: r.chg.replace(/^([+−]?[\d.]+)pt$/, '$1pt') }));
   return list.length >= 4 ? list : null;
 }
@@ -164,7 +169,7 @@ export function sources(d, nowMs) {
 export const TEACH = {
   strength: { what: 'Each currency\'s move against the other seven, in units of a normal move for that window. Rows are currencies, columns are time windows.', why: 'A currency that is firm against everything is being bought for its own reasons; a pair move can hide that.', unc: 'A strong window can reverse; one week is a short record and the windows overlap.' },
   curve: { what: 'The US yield curve at the last close (gold) with its shape one week, one month and three months earlier (violet).', why: 'The slope and level of the curve is the market\'s price for money over time; shifts in it feed most other markets.', unc: 'Official prints are daily; the curve can move a lot between closes.' },
-  fed: { what: 'The odds the futures market gives to a Fed rate rise by each meeting window, with where those odds stood a day, a week and a month ago.', why: 'The dollar and yields react to changes in this path more than to the level of rates.', unc: 'It is what is priced, not what the Fed will do; the odds move with every data print and speech.' },
+  fed: { what: 'The chance futures give to a Fed rate rise at each of the next meetings, taken from how much is priced for that meeting (a full 25 basis points is 100%). This is the site\'s one central-bank pricing, the same as the terminal shows.', why: 'The dollar and yields react to changes in this path more than to the level of rates.', unc: 'It is what is priced, not what the Fed will do; the odds move with every data print and speech.' },
   vol: { what: 'For each market, how much of today\'s forecast median day range has already been used, with the daily-read word and implied vol over the forecast.', why: 'It tells you whether the day is quiet, normal or already stretched, which changes how big a move is still likely.', unc: 'Range tells you how big a day is, not its direction; a used-up range does not say which way the next move goes.' },
   unusual: { what: 'Every series the terminal holds ranked by how extreme it is against its own history (a percentile), not by how big the move is.', why: 'A modest move in a quiet series can matter more than a big one in a noisy series.', unc: 'Short histories make percentiles rough, and 5- and 20-day windows overlap, so they are less independent than a daily one.' },
   range: { what: 'The forecast range of the session from its open: the median, 75th and 90th percentile reach either side, with the price now.', why: 'It sets the scale for the day: a move that is half the median range is ordinary, one past the 90th percentile is rare.', unc: 'The ladders are calibrated on history; a day with an unusual driver can fall outside them.' },

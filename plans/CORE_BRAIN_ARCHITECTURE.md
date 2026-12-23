@@ -697,3 +697,11 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     card (2-year gap for the pair, replacing "Short leg" and "Short-leg gap z"), the currency modal. **Engines left as tested, the fault said on
     their output**: `/api/rate-diff` (`likeForLike: false`, `legs`, `notes`), the bias engine V1 rates driver (`caveat`). Not touched: the macro
     scorecard `rateDiff` dimension, the hedging carry, the state page, the Desk Pack `rates_cb` feed.
+- **2026-12-23: Helix and the newsletters finished on the core (owner: "finish the single analysis across desk and helix").** `rates-read` gained
+  `data.us` (the US 10-year and the 2s10s slope on one date, from `macro-series`, with the rank within the held window) and `pricedBefore` (what was
+  priced for a meeting before it was decided, from its own snapshots). Every Helix writer, the evening edition, the session updates, the market reads,
+  the brief and the Atlas newsletters quote `coreFacts` and are checked against it before they are stored or spoken; table in
+  `plans/HELIX_PROGRAMME_MAP.md`. `/api/helix/core-facts` serves the block to the page that builds the newsletters. Switched off second sources: the
+  live layer's copy of currency strength in the tone scene, `/api/rates-board` and `/api/weekmap` figures, the Letter chart's own percentile, the Fed
+  tracker's odds beside the core path, `/api/oi-store` levels and `hl_median` sizes in the newsletters, an average in u as the evening currency chart.
+  Guard: `js/core/helixQuotesCore.test.mjs`. Not on the core, so still from their own source: other countries' daily 10-years, 2s30s and 10s30s.

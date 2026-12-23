@@ -41,7 +41,7 @@ export function heatStrip(k, S, windows = ['1H', '4H', '1D', '1W'], width = 360)
   const ref = cols.includes('1W') ? '1W' : cols[cols.length - 1];
   const order = [...H[ref].scores].sort((a, b) => b.score - a.score).map(x => x.ccy);
   const lab = 52, cw = (width - lab) / cols.length, rh = 30, top = 38, Ht = top + rh * order.length + 6;
-  const o = [svgOpen(width, Ht, `Currency strength in sigma over ${cols.length} windows`)];
+  const o = [svgOpen(width, Ht, `Currency strength in typical moves over ${cols.length} windows`)];
   cols.forEach((w, j) => {
     const cx = lab + cw * j + cw / 2;
     o.push(T(cx, 14, w, { anchor: 'middle', size: 11, weight: 700, fill: k.tx2, ls: 1 }));
@@ -94,7 +94,7 @@ export function curveChart(k, cur, ghosts = [], width = 360, height = 214, id = 
 export function fedBars(k, winds, width = 360, id = 'fd') {
   if (!winds?.length) return '';
   const rh = 40, legendH = 26, Ht = rh * winds.length + legendH + 6, l = 56, r = 44, bw = width - l - r;
-  const o = [svgOpen(width, Ht, 'Probability of a Fed rate rise priced by each meeting, with the readings 1 day, 1 week and 1 month ago as marks'), `<defs>${glow(id, 2.4, '-10%" y="-80%" width="120%" height="260%')}</defs>`];
+  const o = [svgOpen(width, Ht, 'Probability of a Fed rate rise priced at each meeting'), `<defs>${glow(id, 2.4, '-10%" y="-80%" width="120%" height="260%')}</defs>`];
   // marks, not labels, so they can never collide: a triangle above the bar (1 day ago), a ring on it (1 week), a diamond below it (1 month); a legend names them once
   const mark = (kind, x, y, op) => (kind === 'd1' ? `<polygon points="${f1(x - 5)},${f1(y)} ${f1(x + 5)},${f1(y)} ${f1(x)},${f1(y + 8)}" fill="${k.pur2}" fill-opacity="${op}"/>`
     : kind === 'w1' ? `<circle cx="${f1(x)}" cy="${f1(y)}" r="4.5" fill="none" stroke="${k.pur2}" stroke-width="2" stroke-opacity="${op}"/>`
@@ -112,7 +112,8 @@ export function fedBars(k, winds, width = 360, id = 'fd') {
     }
   });
   const ly = rh * winds.length + 20;
-  [['d1', '1 day ago', 0], ['w1', '1 week ago', 112], ['m1', '1 month ago', 236]].forEach(([key, label, dx]) => { o.push(mark(key, l + dx + 6, ly - 4, 0.9)); o.push(T(l + dx + 18, ly, label, { size: 9, fill: k.tx2 })); });
+  if (!winds.some(w => w.hikeAgo)) o.push(T(l, ly, 'chance of a rise priced at each meeting; a full 25 bp is 100%', { size: 9, fill: k.tx2 }));      // the core's meetings carry no earlier readings
+  else [['d1', '1 day ago', 0], ['w1', '1 week ago', 112], ['m1', '1 month ago', 236]].forEach(([key, label, dx]) => { o.push(mark(key, l + dx + 6, ly - 4, 0.9)); o.push(T(l + dx + 18, ly, label, { size: 9, fill: k.tx2 })); });
   return o.join('') + '</svg>';
 }
 

@@ -22,6 +22,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { KV_KEY, readStore, addItem, addFailure, validatePublished, validateFailed, publishedText, failedText, specialsDue, validateEpisode, podcastRss } from './helixBroadcastCore.js';
 import { DEFAULT_PUBLIC_BASE, episodePage } from './helixPodcastPublic.js';
 import { weekDates, buildDigest, digestText, digestHtml } from './helixDigestCore.js';
+import { factsPrompt, correctFields, correctionNote, consistencyRecord } from './helixConsistency.js';
 import { weeklyPack, WEEKLY_SYSTEM, weeklyPrompt, applyWeekly, WEEKLY_VERSION } from './helixWeeklyEditorCore.js';
 import { byteRange, ARCHIVE_KEY, HIDDEN_KEY, readArchive, readHidden } from './helixMediaCore.js';
 import { cleanForward, R2_FORWARD } from './helixPodcastLookback.js';
@@ -204,12 +205,21 @@ export async function mount(app, deps) {
     const t0 = Date.now(); let rec;
     try {
       const [blk, dg, stories] = await Promise.all([weekOf(week, cookie), weekDigest(week), weekStories(week)]);
-      const pack = weeklyPack(blk, dg, { stories });
+      // QUOTE THE CORE (2026-12-23): the facts block in the pack, and the one consistency check on the fields that survived the guards; never a refusal
+      let facts = blk?.core ?? null; if (!facts && typeof deps.coreFacts === 'function') { try { facts = await deps.coreFacts(); } catch { facts = null; } }
+      const pack = { ...weeklyPack(blk, dg, { stories }), ...(facts ? { core_facts: factsPrompt(facts, { published: true }) } : {}) };
       const reply = await deps.callModel({ task: 'helix-weekly-editor', system: WEEKLY_SYSTEM, prompt: weeklyPrompt(pack), maxTokens: 16000, label: `helix-weekly-editor:${mon}` });
       const out = deps.parseModelJson ? deps.parseModelJson(reply?.text ?? '') : JSON.parse(String(reply?.text ?? '').replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
       if (!out || typeof out !== 'object') throw new Error(`the weekly editor returned no JSON (stop: ${reply?.stop_reason ?? '?'})`);
-      const a = applyWeekly(out, pack);
-      rec = { v: a.v, mon, at: new Date().toISOString(), ms: Date.now() - t0, model: reply?.model ?? null, ok: a.ok, fields: a.fields, dropped: a.dropped, weekBlock: !!blk?.ok, raw: out };
+      const a = applyWeekly(out, pack), c = facts ? correctFields(a.fields, facts, { drop: ['day'] }) : null;
+      if (c?.changed) {
+        const f = c.value; for (const k of ['headline', 'dek', 'people', 'next', 'signoff']) if (f[k] === '') delete f[k];
+        for (const k of ['story', 'puzzle']) if (f[k] && !f[k].text) delete f[k];
+        for (const k of ['layers', 'days']) if (f[k]) f[k] = f[k].filter(x => (k === 'days' ? x.text : x.title && x.happened));
+        a.fields = f; a.ok = a.ok && !!(f.headline && f.story);      // too little left: the issue is printed from the programme's own words, as when the editor fails
+        const note = correctionNote(c, `The Helix weekly editor ${mon}`, 'The weekly issue goes out.'); console.warn(`[helix-weekly] ${note.split('\n')[0]}`); if (typeof deps.consistencyNote === 'function') Promise.resolve(deps.consistencyNote(note)).catch(() => {});
+      }
+      rec = { v: a.v, mon, at: new Date().toISOString(), ms: Date.now() - t0, model: reply?.model ?? null, ok: a.ok, fields: a.fields, dropped: a.dropped, consistency: c ? consistencyRecord(c, new Date().toISOString()) : null, weekBlock: !!blk?.ok, raw: out };
     } catch (err) { rec = { v: WEEKLY_VERSION, mon, at: new Date().toISOString(), ms: Date.now() - t0, ok: false, error: String(err?.message ?? err).slice(0, 300) }; }
     finally { wbusy.delete(mon); }
     const have = await deps.r2.getJSON(WEDIT(mon)).catch(() => null);

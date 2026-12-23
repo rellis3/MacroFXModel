@@ -36,7 +36,9 @@ const RAW = {
   } } },
   fed: { ok: true, asOf: '2026-11-25', currentRange: '375bps - 400bps', windows: [{ ref: '2026-12-16', hike: 96.9, cut: 1.39 }] },
   cot: { ok: true, reportDate: '2026-11-17', instruments: { EURUSD: { crowd: -1, pct: 1 }, GOLD: { crowd: 0 } } },
-  g10: { ok: true, rows: [{ ccy: 'USD', src: 'FRED', short: { value: 4.61, chg20bp: -9, date: '2026-11-25' }, long: { value: 4.85, chg20bp: -14 } }] },
+  // the core rates-read and risk-state (2026-12-23), cut to what the pack reads
+  rates: { ok: true, stale: false, data: { ccys: { USD: { bank: 'Fed', y2: { level: 4.61, date: '2026-11-25', stale: false, chg: { d20: { bp: -9 } } }, policy: { rate: 3.875, asOf: '2026-11-25', source: 'Fed funds target range, midpoint' } } }, us: { y10: { level: 4.85, date: '2026-11-25', stale: false, chg: { d20: { bp: -14 } } }, s2s10: { bp: 24, date: '2026-11-25', pct: 31, n: 85, stale: false, chg: {} } } } },
+  risk: { ok: true, stale: false, data: { direction: 'neutral', score: 0.1, components: { vixLevel: { asOf: '2026-11-25T23:59:00Z' } } } },
   real: { ok: true, rows: [{ id: 'US_REAL_10Y', value: 2.73, chg5dBp: -15, source: 'FRED DFII10', date: '2026-11-25' }] },
   fred: { vix: [{ date: '2026-11-26', value: 26.36 }] },
   extra: { series: { move: [{ date: '2026-11-26', value: 104.2 }] } },
@@ -59,7 +61,7 @@ test('the fact pack: every fact is a spoken sentence with a source, and the date
   assert.equal(p.facts[0].id, 'date'); assert.match(p.facts[0].say, /Friday 27 November/);
   for (const f of p.facts) { assert.ok(f.say.length > 5, f.id); assert.ok(f.src, `${f.id} has a source`); assert.ok(f.seg in CHAPTERS, f.id); }
   const ids = p.facts.map(f => f.id);
-  for (const id of ['chain', 'link', 'agree', 'follow', 'gpr', 'rx-0', 'rx-0-m', 'path-EUR', 'm12-USD', 'fed-window', 'vix', 'us2y', 'real10', 'crowd', 'up-0', 'why-NFP', 'usual-NFP', 'score-all', 'invalid', 'scenarios', 'signoff']) assert.ok(ids.includes(id), `missing ${id}`);
+  for (const id of ['chain', 'link', 'agree', 'follow', 'gpr', 'rx-0', 'rx-0-m', 'path-EUR', 'm12-USD', 'vix', 'us2y', 'risk', 'real10', 'crowd', 'up-0', 'why-NFP', 'usual-NFP', 'score-all', 'invalid', 'scenarios', 'signoff']) assert.ok(ids.includes(id), `missing ${id}`);
   assert.ok(!p.facts.some(f => /buy the dip/i.test(f.say)), 'a headline with a banned word is never in the pack');
   assert.match(p.facts.find(f => f.id === 'path-EUR').say, /about 22 basis points of hiking.*roughly 88 percent/);
   assert.match(p.facts.find(f => f.id === 'usual-NFP').say, /EUR\/USD about 0\.\d+ percent, either way.*base rate, not a prediction/);
@@ -366,9 +368,9 @@ test('flashDesc: what printed and how the lead market moved, from the pack; the 
 test('the podcast hears the plumbing read and credit with its stress line (2026-12-19), both pass the pack lint, none without the reads', async () => {
   const { plumbingSay, creditSay } = await import('./helixPodcastCore.js');
   const funding = { ok: true, plumbing: { asOf: '2026-12-18', steps: [{ id: 'amount', state: 'flat' }, { id: 'fed', state: 'adding' }, { id: 'through', state: 'at the floor', prev: 'firm', changed: true }, { id: 'tap', state: 'used on calendar dates' }, { id: 'offshore', state: 'dear' }] } };
-  const credit = { state: 'widening', stressFloorBp: 450, rows: [{ id: 'BAMLH0A0HYM2', oas: 371, chg20d: 19, pctile5y: 96, pctile5yWindow: { years: 3 }, asOf: '2026-12-17' }] };
+  const credit = { state: 'widening', stressFloorBp: 450, rows: [{ id: 'BAMLH0A0HYM2', oas: 371, chg20d: 19, pctile1y: 97, pctile5y: 96, pctile5yWindow: { years: 3 }, asOf: '2026-12-17' }] };
   assert.match(plumbingSay(funding), /the Fed is adding cash/); assert.match(plumbingSay(funding), /getting cash through went from firm to at the floor/); assert.match(plumbingSay(funding), /not a warning or a forecast/);
-  assert.match(creditSay(credit), /371 basis points, up 19 basis points over 20 days/); assert.match(creditSay(credit), /stress line is 450 basis points, so this is widening, not stress/);
+  assert.equal(creditSay(credit), "US high-yield credit spread, as of 17 December: 371 basis points, the 97th percentile of the past year, 19 basis points wider over 20 sessions; the desk's stress line is 450 basis points.", 'the core sentence, word for word');
   assert.equal(plumbingSay(null), ''); assert.equal(plumbingSay({ ok: false, plumbing: funding.plumbing }), ''); assert.equal(creditSay({ rows: [] }), '');
   const pack = buildFactPack({ kind: 'daily', nowMs: Date.parse('2026-12-18T07:00:00Z'), raw: { funding, credit }, evidence: DESK_EVIDENCE });
   const ids = pack.facts.map(f => f.id);

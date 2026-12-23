@@ -16,6 +16,7 @@ import { buildScenarios } from './core/releaseScenarios.js';
 import { loadBook } from './core/releaseBook.js';
 import { releaseHistory } from './releaseHistory.js';
 import { closuresBetween } from './marketCalendars.js';
+import { weekRatesFromCore } from './jarvis/helixConsistency.js';
 import { buildHelixBundle, cleanRun, mergeDayRecord, watcherSummary, readRollHealth, buildStress, STRESS_IDS, STRESS_MIN_DAYS, terrainRanges, TERRAIN_MARKETS } from './helixBundle.js';
 
 /** A single-slot cache: get() returns the cached value while fresh, else one shared build. A failed build keeps serving the last good value (marked stale) for up to keepMs. */
@@ -153,7 +154,10 @@ export function mountHelixRoutes(app, deps) {
         if (j?.found && Array.isArray(j.rows)) history[`${c.country}|${c.event}`] = j.rows.slice(0, 4).map(x => ({ ms: x.ms, actual: x.actual ?? null, z: x.z ?? null }));
       }
       const cotC = await cotCore(cookie);   // core cot (2026-12-03): the positioning block's numbers
-      return buildWeek({ end: fri, now: t, daily, m15, records: Object.fromEntries(recs.filter(x => x[1])), scores: Object.fromEntries(scores.filter(x => x[1])), events: evList(ev), weekmap: wm, core, cot, cotCore: cotC, vixHist, g10Series, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], printed: feed?.printed?.rows ?? [], history });
+      const wb = buildWeek({ end: fri, now: t, daily, m15, records: Object.fromEntries(recs.filter(x => x[1])), scores: Object.fromEntries(scores.filter(x => x[1])), events: evList(ev), weekmap: wm, core, cot, cotCore: cotC, vixHist, g10Series, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], printed: feed?.printed?.rows ?? [], history });
+      // QUOTE THE CORE (2026-12-23): the week just done says the core's yields, slope and credit sentence, and carries its facts for the words; an older week keeps its own record
+      const facts = deps.coreFacts && lastWeek(londonIso(t))[0] === mon ? await Promise.resolve().then(() => deps.coreFacts()).catch(() => null) : null;
+      return facts && wb?.ok ? { ...wb, rates: weekRatesFromCore(wb.rates, facts), core: facts } : wb;
     });
   }
   app.get('/api/helix/week', ownerOnly, (req, res) => {
@@ -188,6 +192,7 @@ export function mountHelixRoutes(app, deps) {
       // RELEASE SCENARIOS (owner 2026-12-13, js/core/releaseScenarios.js, served at /api/release-scenarios): above / in line / below for each big release, from the
       // surprise store's record and the release study's first half hour; the banks' first-half-hour size on the same ordinary-half-hour scale as the data releases
       if (blk?.ok !== false) {
+        if (deps.coreFacts) blk.core = await Promise.resolve().then(() => deps.coreFacts()).catch(() => null);      // the same facts the daily programmes quote
         let store = null; try { store = surpriseStore ? await surpriseStore() : null; } catch (e) { log.warn?.('[helix] scenarios: surprise store', e.message); }
         const usual = (key, hm) => { const u = usualAt(m15?.[key], hm); return u > 0 ? u : null; };
         const cbSizes = releaseExplain((blk.meetings ?? []).map(x => ({ ...x, cb: false, big: true })), { relRows, usual, cap: 20 });

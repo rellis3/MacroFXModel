@@ -352,7 +352,7 @@ import { parseRegister as _tdParseRegister, opsReport as _tdOps, outline as _tdO
 import { upcoming as _rpUpcoming, playbookText as _rpPlaybookText } from './js/releasePlaybook.js';
 import { searchUrls as _litSearchUrls, PARSERS as _LIT_PARSERS, LIT_SOURCES as _LIT_SOURCES, apiError as _litApiError, dedupe as _litDedupe, titleMatch as _litTitleMatch, isBlockedPage as _litBlocked, arxivHtml as _litArxivHtml, pageMeta as _litPageMeta, htmlToText as _litHtmlToText, cleanPdfText as _litCleanPdf, identifyRef as _litIdentify, lookupUrls as _litLookup, parseOpenAlex as _litParseOpenAlex, parseCrossref as _litParseCrossref, parseArxiv as _litParseArxiv, urlRecord as _litUrlRecord, textRecord as _litTextRecord, libraryIndex as _litLibIndex, libraryText as _litLibText, paperForReader as _litForReader, excerpt as _litExcerpt, validatePaperNotes as _litValidateNotes, noteLine as _litNoteLine, validateDossier as _litValidateDossier, validateQueries as _litValidateQueries, rankPapers as _litRank, readingPlan as _litPlan, findPaper as _litFind, mergePapers as _litMerge, addCitations as _litCite, relevance as _litRelevance, feedRecords as _litFeedRecords, weeklyTopic as _litWeeklyTopic, LENS_INTERESTS as _litInterests, dossierSummary as _litDossierSummary, LIT_API as _LIT_API, hash as _litHash, firstTitleLine as _litTitleLine } from './js/literature.js';
 import { QC as _RL_QC, parseQcTree as _rlParseQcTree, readingListItems as _rlReadingList, manifestItems as _rlManifest, items151 as _rl151Items, record151 as _rlRecord151, qcItems as _rlQcItems, qcRawUrl as _rlQcRaw, qcRecord as _rlQcRecord, matchUpload as _rlMatchUpload, alreadyHeld as _rlAlreadyHeld, dedupeUploads as _rlDedupeUploads, uploadKey as _rlUploadKey, seedQueue as _rlSeedQueue, upsertItem as _rlUpsert, nextItems as _rlNext, markItems as _rlMark, queueSummary as _rlSummary, batchPlan as _rlBatchPlan, searchLocal as _rlSearchLocal, paperFeedRecords as _rlPaperFeedRecords, kindOf as _rlKindOf } from './js/researchLibrary.js';   // §9ai the reading backlog   // §9ah the literature desk
-import { currencyStrength as _evCcy, dayMoves as _evDayMoves, movesText as _evMovesText, renderEvening as _evRender } from './js/newsletterEvening.js';
+import { dayMoves as _evDayMoves, movesText as _evMovesText, renderEvening as _evRender } from './js/newsletterEvening.js';
 import { buildEveningDay as _evDayBuild } from './js/eveningDay.js';   // the evening's look-back pages (owner 2026-11-16)
 import { timelineText as _evTlText } from './js/eveningTimeline.js';
 import { EVENING_V2_ADDENDUM as _EV2_ADD } from './js/eveningPromptV2.js';
@@ -5604,8 +5604,9 @@ async function _dsEvening(run, score, reflection, bars, idx) {
     day = _evDayBuild({ date: run.date, wire: st.wire, events: st.events, scorecards: st.scorecards, bursts: st.bursts, bars, cards, tr, nextEvents: st.nextEvents,
       noteFn: e => { const n = eventNote({ event: e.event, ccy: CCY[String(e.country ?? '').toUpperCase()] }, null, keys); return n?.measured ? n : null; }, now: Date.now() });
   } catch (e) { console.warn('[desk-score] evening look-back pages:', e.message); }
-  let _evCoreLine = null;
-  try { const CS = await import('./js/core/ccyStrength.js'), raw = await kv.get(CS.londonSnapKey(run.date)); _evCoreLine = raw ? CS.londonSnapLine(JSON.parse(raw)) : null; } catch { _evCoreLine = null; }
+  let _evCoreLine = null, _evSnap = null;
+  try { const CS = await import('./js/core/ccyStrength.js'), raw = await kv.get(CS.londonSnapKey(run.date)); _evSnap = raw ? JSON.parse(raw) : null; _evCoreLine = _evSnap ? CS.londonSnapLine(_evSnap) : null; } catch { _evCoreLine = null; }
+  const _evFactsBlock = await _hxBlock(run.date, { published: true });   // quote the core (2026-12-23): the evening writer had only the morning's rulings and its own averages
   const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
   const { system, prompt } = _deskStagePrompt({ role, pack: { date: run.date }, ledger: DESK_EVIDENCE, sections: [
     ...(day?.timeline ? [['THE DAY IN ORDER (rule-built, London time: the story you tell must follow this; a cause only where a headline or print here supports it)', _evTlText(day.timeline)]] : []),
@@ -5614,9 +5615,9 @@ async function _dsEvening(run, score, reflection, bars, idx) {
     ['US rates, the dollar and volatility: today\'s closes and day changes', facts.rates],
     ['When the big moves happened (each market\'s busiest 30 minutes, from the M1 bars)', facts.timing],
     ['The morning\'s timed events, which have now happened', facts.past],
-    ['The currencies today, strongest to weakest (the average move in u across each one\'s pairs; the issue draws this chart)', _evCcy(moves).map(c => `${c.ccy} ${c.v > 0 ? '+' : ''}${c.v} u (${c.n} pairs)`).join(', ')],
-    // CORE BRAIN (2026-12-03): the core currency strength as stored at 21:00 London (the chart above stays in u, beside every market's u tile)
-    ['The core currency strength at 21:00 London, since the London open (σ, the desk terminal\'s own measure; the chart above is u, a different unit)', _evCoreLine ?? '(the core snapshot was not stored for this date)'],
+    ...(_evFactsBlock ? [['The site\'s own words and figures', _evFactsBlock]] : []),
+    // CORE BRAIN: the core currency strength as stored at 21:00 London, the only currency ranking in the issue since 2026-12-23 (the writer and the chart read it; before, an average in u drawn from the pairs)
+    ['The currencies today, strongest to weakest: the core currency strength at 21:00 London, since the London open (the issue draws this chart)', _evCoreLine ?? '(the core snapshot was not stored for this date: do not rank the currencies)'],
     ['Every market, 08:00 to 21:00 London (move, in u, range in u, the morning view)', _evMovesText(moves, cards)],
     ["The morning's global ruling", d.global?.view ? { tone: d.global.view.tone, conviction: d.global.view.conviction, summary: d.global.view.summary } : run.head.book.global],
     ["The morning's currency ranking", d.currency?.view ? { ranking: d.currency.view.ranking, biases: Object.fromEntries(Object.entries(d.currency.view.currencies ?? {}).map(([k, v]) => [k, v.bias])) } : run.head.book.currencies],
@@ -5631,11 +5632,14 @@ async function _dsEvening(run, score, reflection, bars, idx) {
     catch (e) { console.warn('[desk-score] evening writer:', e.message); }
   }
   if (!issue) return null;
-  const { html, text, subject } = _evRender({ date: run.date, issue, score, reflection, movers: _dsMovers(run, score), record: _dsRecord(idx, { seed: _DS_SEED }), moves, cards, day }, { esc: s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') });
+  // THE ONE CONSISTENCY CHECK (as the desk newsletter since 22 Dec): corrected from the core or removed, the owner told; the issue always goes out
+  const evFix = await _hxFix(issue, { date: run.date, what: `Desk evening edition ${run.date}`, tell: true, done: 'The issue was sent.' });
+  issue = { ...evFix.value, subject: evFix.value.subject || 'The day, in the markets', sections: (evFix.value.sections ?? []).filter(s => String(s?.body ?? '').trim()) };
+  const { html, text, subject } = _evRender({ date: run.date, issue, strength: _evSnap, score, reflection, movers: _dsMovers(run, score), record: _dsRecord(idx, { seed: _DS_SEED }), moves, cards, day }, { esc: s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') });
   const issues = await _nlLoad();
   if (issues === null) return null;
   const id = `desk-evening-${run.date}`;
-  const rec = { id, kind: 'desk-evening', date: run.date, subject, savedAt: new Date().toISOString(), snapshot: { date: run.date, kind: 'desk-evening' }, text: text.slice(0, 24000), htmlGz: zlib.gzipSync(Buffer.from(html, 'utf8')).toString('base64'), score: null };
+  const rec = { id, kind: 'desk-evening', date: run.date, subject, savedAt: new Date().toISOString(), snapshot: { date: run.date, kind: 'desk-evening' }, text: text.slice(0, 24000), htmlGz: zlib.gzipSync(Buffer.from(html, 'utf8')).toString('base64'), consistency: evFix.record, score: null };
   const next = [rec, ...issues.filter(x => x.id !== id)].sort((x, y) => y.date.localeCompare(x.date) || x.kind.localeCompare(y.kind)).slice(0, _NL_KEEP);
   await kv.put(_NL_KEY, JSON.stringify({ issues: next }));
   return { id, subject };
@@ -6005,7 +6009,7 @@ async function _duRun(slot, date, release = null) {
   } catch (e) { relSection = `(the release tracker was unavailable: ${e.message})`; }
   const slotLabel = _DU_SLOTS[slot]?.label ?? release?.label ?? updates.slots?.[slot]?.label ?? 'Release update';
   const fresh = await Promise.all(feeds.map(async f => { const r = await _dpFetchFeed({ ...f, timeoutMs: 30_000 }); return `### ${f.id}\n${r.json ? JSON.stringify(_deskSliceFeed(f.id, r.json)).slice(0, 5000) : `GAP: ${r.error ?? `HTTP ${r.httpStatus}`}`}`; }));
-  const d = run.debate ?? {};
+  const d = run.debate ?? {}, duFacts = await _hxBlock(date);   // quote the core (2026-12-23)
   const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
   const { system, prompt } = _deskStagePrompt({ role, pack: { date }, ledger: DESK_EVIDENCE, sections: [
     ['Session', `${slotLabel}, ${new Date(now).toISOString()} (the book was written at ${run.finishedAt})${_duIsRelease(slot) ? '. A RELEASE UPDATE: this slot exists because the release below just printed. Read it first.' : ''}`],
@@ -6014,6 +6018,7 @@ async function _duRun(slot, date, release = null) {
     ["The morning's currency ranking", d.currency?.view ? Object.fromEntries(Object.entries(d.currency.view.currencies ?? {}).map(([k, v]) => [k, v.bias])) : book.currencies],
     ['Every market now (u = the morning p50 distance), with the book as it stands', _duMarketText(market, view)],
     ['Why each card was written', Object.fromEntries(Object.entries(book.instruments).filter(([, c]) => c.rating !== 'FLAT').map(([n, c]) => [n, String(c.why ?? '').slice(0, 200)]))],
+    ...(duFacts ? [['The site\'s own words and figures', duFacts]] : []),
     ['Earlier update today', Object.values(updates.slots ?? {}).map(u => ({ headline: u.headline, changes: u.changes })) ],
     ['Events, risk and liquidity, read now', fresh.join('\n\n')],
     ['Headlines since the book (the news analyst; context, never a signal on its own)', await _nwLoad().then(st => _nwText(_nwPick(st.wire, { sinceMs: Date.parse(run.finishedAt), tier: 2, limit: 25 })) || '(none at tier 1-2)').catch(() => '(the wire was unavailable)')],
@@ -6029,6 +6034,9 @@ async function _duRun(slot, date, release = null) {
     catch (e) { console.warn('[desk-update]', e.message); }
   }
   if (!value) return { ok: false, error: 'the update agent did not return a usable update' };
+  // the same check on what it wrote (the desk's own instructions stay: this is the owner's book; js/deskPublic.js filters what others see)
+  const duFix = await _hxFix(value, { date, what: `Desk update ${date} ${slot}`, skip: ['instruction', 'conviction'], drop: ['inst', 'rating', 'conviction'] });
+  value = { ...duFix.value, headline: duFix.value.headline || `${slotLabel}: ${value.changes.length} change${value.changes.length === 1 ? '' : 's'}`, consistency: duFix.record };
   updates.slots = { ...(updates.slots ?? {}), [slot]: { at: new Date(now).toISOString(), ...(_duIsRelease(slot) ? { kind: 'release', label: slotLabel, releaseMs: +slot.slice(8) } : {}), ...value, model } };
   await kv.put(_DU_KEY(date), JSON.stringify(updates));
   console.log(`[desk-update] ${date} ${slot}: ${value.changes.length} change(s): ${value.headline}`);
@@ -10066,7 +10074,8 @@ app.post('/api/desk-asset-analyse', express.json({ limit: '4kb' }), async (req, 
       const pack = _dpLatest?.date === today ? _dpLatest : await _dpLoad(today).catch(() => null);
       const newsText = await _nwLoad().then(s2 => _nwText(_nwPick(s2.wire, { sinceMs: Date.now() - 24 * 3600e3, tier: 2, limit: 30 }))).catch(() => '');
       const build = audience === 'desk' ? buildAssetPrompt : buildSharedAssetPrompt;
-      const { system, prompt, meta } = build({ name: inst, run, pack, ledger: _DESK_EVIDENCE, newsText, date: today });
+      const { system, prompt: prompt0, meta } = build({ name: inst, run, pack, ledger: _DESK_EVIDENCE, newsText, date: today });
+      const assetCore = await _hxBlock(today, { published: audience !== 'desk' }), prompt = assetCore ? `${prompt0}\n\n${assetCore}` : prompt0;   // quote the core (2026-12-23)
       const check = o => (audience === 'desk' ? validateAnalysis(o) : _validateSharedRead(o));
       let r = await callModel({ task: 'desk-asset', system, prompt, maxTokens: 6_000, label: `desk:asset:${inst}` });
       let v = check(_parseModelJson(r.text ?? _antText(r), 'desk:asset'));
@@ -10075,8 +10084,9 @@ app.post('/api/desk-asset-analyse', express.json({ limit: '4kb' }), async (req, 
         v = check(_parseModelJson(r.text ?? _antText(r), 'desk:asset'));
       }
       if (!v.ok) throw _srHttpError(502, `the model did not return a usable read (${v.errors.join('; ')})`);
+      const aFix = await _hxFix(v.value, { date: today, what: `Market read ${inst} (${audience})`, skip: audience === 'desk' ? ['instruction', 'conviction'] : null });
       const at = new Date().toISOString();
-      const read = { ok: true, inst, date: today, at, analysis: v.value, model: r.model ?? null, provider: r.provider ?? null, audience,
+      const read = { ok: true, inst, date: today, at, consistency: aFix.record, analysis: aFix.value, model: r.model ?? null, provider: r.provider ?? null, audience,
         bookDate: run?.head?.ok ? run.date : null, card: audience === 'desk' && run?.head?.ok ? (run.head.book.instruments?.[inst] ?? null) : null, meta,
         ...(audience === 'shared' ? { stripped: v.stripped ?? 0 } : {}),
         label: audience === 'desk' ? 'context, untested: never changes a card' : 'educational context: not a trade signal' };
@@ -10587,9 +10597,9 @@ async function _hxFacts(date, { book = null } = {}) {
   if (!book && _hxFactsCache.facts && _hxFactsCache.date === date && Date.now() - _hxFactsCache.at < 120_000) return _hxFactsCache.facts;
   const soft = p => Promise.race([Promise.resolve().then(p).catch(() => null), new Promise(r => setTimeout(() => r(null), 25_000))]);
   const [size, nqRates, jobs] = await Promise.all([soft(() => _coreRpStore()), soft(() => _coreNqrStore()), soft(() => _coreLocal('jobs-read?n=1'))]);   // 2026-12-23: what the terminal shows, Helix says
-  const [risk, vf, rates, biasCall, credit] = await Promise.all([soft(() => _coreRiskStore()), soft(() => _coreVfStore()), soft(() => _coreRatesReadStore()), book ? null : soft(() => _coreBiasCallStore()),
+  const [risk, vf, rates, ccy, biasCall, credit] = await Promise.all([soft(() => _coreRiskStore()), soft(() => _coreVfStore()), soft(() => _coreRatesReadStore()), soft(() => _coreCcysStore()), book ? null : soft(() => _coreBiasCallStore()),
     soft(async () => { const r = await _dpFetchFeed({ path: 'credit-board', timeoutMs: 20_000 }); return r.json?.ok === false ? null : r.json; })]);
-  const facts = HC.coreFacts({ date, risk, credit, vf, rates, book, biasCall, size, nqRates, jobs, now: Date.now() });
+  const facts = HC.coreFacts({ date, risk, credit, vf, rates, ccy, book, biasCall, size, nqRates, jobs, now: Date.now() });
   if (!book) _hxFactsCache = { at: Date.now(), date, facts };
   return facts;
 }
@@ -10602,6 +10612,25 @@ async function _hxReleasesAhead(hours = 36) {
     return _rpUpcoming(_calDedupe([...(Array.isArray(ev.json) ? ev.json : ev.json?.events ?? []), ...(ca.json?.rows ?? [])]), rows, Date.now(), { hours });
   } catch (e) { console.warn('[helix] releases ahead:', e.message); return []; }
 }
+// EVERY OTHER WRITER (2026-12-23, "finish the single analysis across desk and helix"): _hxBlock is the core facts block a prompt is given, _hxFix the check on what came
+// back: corrected from the core where it can be, else the sentence is removed; never a refusal, so nothing stops going out. A read of the core that fails leaves the text as
+// written. tell: the owner's Telegram line (a scheduled programme); a read made on a button press is only logged. evening: a forecast already rolled to the next session is not
+// the day being written about, so its ranges are left out.
+async function _hxBlock(date = null, { published = false, book = null } = {}) {
+  try { const HC = await import('./js/jarvis/helixConsistency.js'); return HC.factsPrompt(await _hxFacts(date ?? _dpLondonDate(Date.now()), { book }), { published }); } catch (e) { console.warn('[core facts]', e.message); return ''; }
+}
+async function _hxFix(obj, { date = null, what, done = 'It went out.', skip = null, drop = [], tell = false } = {}) {
+  try {
+    const HC = await import('./js/jarvis/helixConsistency.js'), day = date ?? _dpLondonDate(Date.now()), f0 = await _hxFacts(day), f = f0?.ranges?.date && f0.ranges.date !== day ? { ...f0, ranges: null } : f0;
+    const r = HC.correctFields(obj, f, { skip, drop });
+    if (r.changed) { const note = HC.correctionNote(r, what, done); console.warn(`[core check] ${note.split('\n')[0]}`); if (tell) _hxTell(note).catch(() => {}); }
+    return { value: r.value, record: HC.consistencyRecord(r, new Date().toISOString()) };
+  } catch (e) { console.warn(`[core check] ${what} not checked:`, e.message); return { value: obj, record: { error: e.message } }; }
+}
+// GET /api/helix/core-facts: the same facts for a page that writes an issue in the browser (the Atlas newsletters, js/newsletter*.js), so they quote what Helix quotes.
+app.get('/api/helix/core-facts', async (_req, res) => {
+  try { res.set('Cache-Control', 'no-store'); const date = _dpLondonDate(Date.now()); res.json({ ok: true, date, builtAt: new Date().toISOString(), facts: await _hxFacts(date) }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 const _hxTell = text => (tgOn('helixChecks') && state.tg?.token && state.tg?.chatId ? sendTelegram(state.tg.token, state.tg.chatId, String(text).slice(0, 1800)) : Promise.resolve(false));
 async function _hsBuild(date, { force = false } = {}) {
   // a stored story is final; a stored refusal is tried once more (at most two builds a day; each build is at most two story calls and two claims checks, so a bad day costs at most eight calls; an accepted story adds the listener's two short calls, 2026-12-19)
@@ -10759,9 +10788,11 @@ app.get('/api/helix/release-snapshot', async (req, res) => {
       const spec = _CC_ASSETS[key === 'NQ' ? 'NAS100' : key]; if (!spec) return;
       try { bars[key] = (await fetchIntraday(spec[0], 'M5', { count: 5000, incomplete: true })).map(b => ({ t: b.time, o: b.open, h: b.high, l: b.low, c: b.close })); } catch { /* that market is left out */ }
     }));
-    // what the morning priced for this meeting (the desk pack of the decision day, cb-expectations from the core pricing store): the special says priced against delivered
+    // what was priced for this meeting: the core rates-read's own stored snapshot of the last day before the decision (js/core/ratesRead.js pricedBefore, kept from 2026-12-22);
+    // a decision with no snapshot falls back to that morning's desk pack (cb-expectations, itself from the core pricing store). The special says priced against delivered
     let priced = null;
-    try { const d = _dpLondonDate(k.ms), pack = await _dpLoad(d); priced = _duPricedAt(pack?.skills?.rates_cb?.feeds?.['cb-expectations']?.data ?? null, k.ccy, d); } catch { /* said without it */ }
+    try { priced = (await import('./js/core/ratesRead.js')).pricedBefore(await _rrdSnapsRead(), k.ccy, _dpLondonDate(k.ms)); } catch { priced = null; }
+    if (!priced) { try { const d = _dpLondonDate(k.ms), pack = await _dpLoad(d); priced = _duPricedAt(pack?.skills?.rates_cb?.feeds?.['cb-expectations']?.data ?? null, k.ccy, d); } catch { /* said without it */ } }
     // the prediction markets' odds for the prints at this minute (Kalshi, frozen just before the print): how surprising each was by those odds
     let oddsLine = null;
     try {
@@ -11893,13 +11924,14 @@ app.post('/api/eod-review', express.json({ limit: '256kb' }), async (req, res) =
     // The short ledger is still passed INTO the prompt builder, which weaves it into its
     // own sections; splitting it out would mean rewriting that builder's structure for a
     // smaller prize (~17k tokens, one call a day). Left as it is, deliberately.
-    const prompt = buildEodReviewPrompt(snapshot, _evidenceBrief());
+    const eodCore = await _hxBlock(), prompt = `${buildEodReviewPrompt(snapshot, _evidenceBrief())}${eodCore ? `\n\n${eodCore}` : ''}`;   // quote the core (2026-12-23)
     const ask = async (maxTokens) => {
       const r = await callModel({ task: 'eod-review', maxTokens: maxTokens,
         system: 'You are a former macro trader writing an end-of-day review for one reader who is learning to read markets. The session is finished; you are looking back at it, never forward. You ALWAYS respond with valid complete JSON only -- no markdown, no backticks, no text before or after the JSON object.',
         prompt: prompt });
       const j = r;
-      return { j, review: _parseModelJson(_antText(j), 'eod-review') };
+      const review = _parseModelJson(_antText(j), 'eod-review');
+      return { j, review: review ? (await _hxFix(review, { what: 'End-of-day review' })).value : review };
     };
     let out = await ask(8000);
     if (out.httpError) return res.status(502).json({ error: `Anthropic ${out.httpError}` });
@@ -12861,6 +12893,9 @@ ${chainBlock}
 ${context}`;
     kvKey = _INTEL_BRIEF_KV;
   }
+  // QUOTE THE CORE (2026-12-23): the brief writes the Atlas newsletter's front page, so it is given the same facts as Helix, and its words are checked against them below
+  const coreBlock = await _hxBlock(null, { published: true });
+  if (coreBlock) { finalPrompt += `\n\n${coreBlock}`; intelFacts += `\n${coreBlock}`; }
   const antRes = await callModel({ task: 'brief', maxTokens: 30000, ...(timeoutMs ? { timeoutMs } : {}),
     system: 'You ALWAYS respond with valid complete JSON only — no markdown, no backticks. Ground every claim in the provided data/headlines; never invent events or figures.',
     standing: _evidenceForPrompt(),
@@ -12892,6 +12927,12 @@ ${context}`;
     const { checkFromDesk } = await import('./js/openingCheck.js'), r = checkFromDesk(analysis.fromDesk, intelFacts);
     if (r.ok) analysis.fromDesk = r.fromDesk; else { analysis.fromDeskDropped = r.reason; delete analysis.fromDesk; console.warn(`[intel brief] fromDesk dropped: ${r.reason}`); }
   }
+  {   // after the figure checks above, before it is stored: corrected from the core or the sentence removed; the regime word is the core's own (the model's is kept beside it)
+    const f = await _hxFix(analysis, { what: `Morning brief (${mode})`, skip: mode === 'intel' ? null : ['instruction'], drop: ['key', 'asset', 'pair'] });
+    if (f.value) { analysis = f.value; analysis.consistency = f.record; }
+    const word = (await _hxFacts(_dpLondonDate(Date.now())).catch(() => null))?.risk?.word;
+    if (word) { analysis.regimeModel = analysis.regime ?? null; analysis.regime = word.toUpperCase(); }
+  }
   // Which model actually answered (the router can fall back), so a page can say who wrote this and when the provider changed.
   const payload = { analysis, generatedAt: new Date().toISOString(), headlineCount: headlines.length, session: fc?.session_label ?? null, mode, llm: { provider: antData.provider ?? null, model: antData.model ?? null, label: antData.label ?? null } };
   // Saved, then read back. The old line swallowed a failed write, so a brief could appear once and be gone on the next reload
@@ -12920,6 +12961,12 @@ async function _nlLoad() {
   catch (e) { console.warn('[newsletter] archive unreadable, not touching it:', e.message); return null; }   // null = leave it for a human, never overwrite
 }
 const _nlPublic = i => ({ id: i.id, kind: i.kind, date: i.date, subject: i.subject, savedAt: i.savedAt, snapshot: i.snapshot, score: i.score || null, scored: i.score !== null });
+// what the page's own consistency check did to the issue before it was saved (js/jarvis/helixConsistency.js correctHtml), cut to a few short strings
+function _nlConsistency(c) {
+  if (!c || typeof c !== 'object') return {};
+  const s = v => String(v ?? '').slice(0, 240), rows = (a, f) => (Array.isArray(a) ? a.slice(0, 20).map(f) : []);
+  return { consistency: { found: Number(c.found) || 0, corrected: rows(c.corrected, x => ({ kind: s(x?.kind).slice(0, 20), from: s(x?.from), to: s(x?.to) })), removed: rows(c.removed, x => ({ kind: s(x?.kind).slice(0, 20), sentence: s(x?.sentence) })) } };
+}
 app.post('/api/newsletter/archive', express.json({ limit: '3mb' }), async (req, res) => {
   try {
     const b = req.body ?? {}, snap = b.snapshot ?? {};
@@ -12927,7 +12974,7 @@ app.post('/api/newsletter/archive', express.json({ limit: '3mb' }), async (req, 
     if (snap.kind === 'desk-terminal2' && !_srIsOwner(req)) return res.status(403).json({ ok: false, error: 'Owner only: the terminal edition v2 is kept for the owner login.' });
     const issues = await _nlLoad(); if (issues === null) return res.status(503).json({ ok: false, error: 'the archive could not be read, so nothing was written' });
     const kind = snap.kind === 'weekly' ? 'weekly' : snap.kind === 'desk' ? 'desk' : snap.kind === 'desk-brief' ? 'desk-brief' : snap.kind === 'desk-terminal' ? 'desk-terminal' : snap.kind === 'desk-picto' ? 'desk-picto' : snap.kind === 'desk-terminal2' ? 'desk-terminal2' : 'daily', id = `${kind}-${snap.date}`;   // desk-brief: the short desk format (never scored)   // desk: the desk edition built on Atlas (never scored)
-    const rec = { id, kind, date: snap.date, subject: String(b.subject ?? '').slice(0, 200), savedAt: new Date().toISOString(), snapshot: snap, text: String(b.text ?? '').slice(0, 24000), htmlGz: zlib.gzipSync(Buffer.from(b.html, 'utf8')).toString('base64'), score: null };
+    const rec = { id, kind, date: snap.date, subject: String(b.subject ?? '').slice(0, 200), savedAt: new Date().toISOString(), snapshot: snap, text: String(b.text ?? '').slice(0, 24000), htmlGz: zlib.gzipSync(Buffer.from(b.html, 'utf8')).toString('base64'), ...(_nlConsistency(b.consistency)), score: null };
     const next = [rec, ...issues.filter(x => x.id !== id)].sort((x, y) => y.date.localeCompare(x.date) || x.kind.localeCompare(y.kind)).slice(0, _NL_KEEP);
     await kv.put(_NL_KEY, JSON.stringify({ issues: next }));
     res.json({ ok: true, id, count: next.length });
@@ -24909,10 +24956,10 @@ async function _rrdSnapsRead() {
 async function _coreRatesReadStore() {
   if (_rrdCache.body && Date.now() - _rrdCache.at < 5 * 60_000) return _rrdCache.body;
   const RR = await import('./js/core/ratesRead.js'), now = Date.now();
-  const [yield2y, store, cbPricing, policyRates, snaps] = await Promise.all([_coreY2Store().catch(() => null), _y2Read().catch(() => null), _coreCbpStore().catch(() => null),
-    _policyRatesNow().catch(() => null), _rrdSnapsRead().catch(() => [])]);
+  const [yield2y, store, cbPricing, policyRates, snaps, us2y, us10y] = await Promise.all([_coreY2Store().catch(() => null), _y2Read().catch(() => null), _coreCbpStore().catch(() => null),
+    _policyRatesNow().catch(() => null), _rrdSnapsRead().catch(() => []), _coreMsRead(kv, 'us2y', { kvSafe: true }).catch(() => null), _coreMsRead(kv, 'us10y', { kvSafe: true }).catch(() => null)]);
   const series = Object.fromEntries(Object.entries(store?.byCcy ?? {}).map(([c, v]) => [c, v?.points ?? []]));
-  const body = RR.coreStore({ yield2y, series, cbPricing, policyRates, snaps }, now, _dpLondonDate(now));
+  const body = RR.coreStore({ yield2y, series, cbPricing, policyRates, snaps, macro: { us2y, us10y } }, now, _dpLondonDate(now));
   _rrdCache = { at: now, body };
   return body;
 }
@@ -39337,6 +39384,7 @@ let _helixRoutesApi = null;      // set when the Helix data routes mount (below)
 try {
   _helixRoutesApi = mountHelixRoutes(app, {
     ownerOnly: _ownerOnly, r2GetJSON: _r2GetJSON, r2ListKeys: _r2ListKeys, r2Ok: _r2Ok, archive: _archive,
+    coreFacts: () => _hxFacts(_dpLondonDate(Date.now())),   // the week programmes quote the same core facts as the daily ones (2026-12-23)
     coreCbp: () => _coreCbpStore(),   // core brain (2026-12-03): Helix week's central-bank pricing, in process (js/core/cbPricing.js), not /api/cb-expectations
     coreCot: () => _coreCotStore(),   // core brain (2026-12-03): Helix week positioning (net % of OI + week change, currency terms) from js/core/cot.js, not recomputed from /api/desk-cot-history
     coreY2: () => _y2Read(),          // core brain (2026-12-03): /api/g10-rates and Helix week 2y legs from the core 2y store (KV yield2y_daily_v1), not the archive's

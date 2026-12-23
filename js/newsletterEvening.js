@@ -44,16 +44,14 @@ export function movesText(moves, cards) {
 }
 
 
-const CCY8 = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
-/** Each currency's day, read from its pairs: the mean move in u across every pair it is in, signed for that currency. */
-export function currencyStrength(moves) {
-  const acc = Object.fromEntries(CCY8.map(c => [c, []]));
-  for (const [n, m] of Object.entries(moves ?? {})) {
-    if (n.length !== 6 || m.u == null) continue;
-    const a = n.slice(0, 3), b = n.slice(3);
-    if (acc[a]) acc[a].push(m.u); if (acc[b]) acc[b].push(-m.u);
-  }
-  return CCY8.filter(c => acc[c].length).map(c => ({ ccy: c, v: +(acc[c].reduce((x, y) => x + y, 0) / acc[c].length).toFixed(2), n: acc[c].length })).sort((x, y) => y.v - x.v);
+/**
+ * The currency chart's rows from the CORE's 21:00 London snapshot (js/core/ccyStrength.js londonSnapshot, the window since 08:00 London), strongest first: [{ ccy, v (typical
+ * moves) }]. [] when it was not stored: the chart is then left out. Until 2026-12-23 this was an average in u over the pairs, worked out here: a second answer to the
+ * question the site's own currency board answers.
+ */
+export function strengthRows(snap) {
+  if (!snap?.windows?.london?.available) return [];
+  return (snap.ccys ?? []).filter(r => Number.isFinite(r?.london?.score)).map(r => ({ ccy: r.ccy, v: r.london.score })).sort((x, y) => y.v - x.v);
 }
 
 /** Every market as a coloured tile (green up, red down, stronger colour for a bigger move in u), grouped. */
@@ -71,7 +69,7 @@ const sg = x => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(2)}`;
 
 /**
  * The whole evening issue as a self-contained page. ev: { date, issue (writer: subject, standfirst, sections),
- * score, reflection, movers, record, moves, cards }.
+ * score, reflection, movers, record, moves, cards, strength (the core's 21:00 currency snapshot) }.
  */
 export function renderEvening(ev, H) {
   const { esc } = H, M = { date: new Date(ev.date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) };
@@ -87,8 +85,8 @@ export function renderEvening(ev, H) {
     { name: 'Moves past a typical half-day', value: String(big), sub: 'at least 1 u either way', tone: '' },
     { name: "The book's day score", value: ev.score?.S != null ? `${sg(ev.score.S)} u` : '–', sub: ev.score?.eligible ? 'counts in the test' : 'does not count in the test', tone: ev.score?.S > 0 ? 'up' : ev.score?.S < 0 ? 'dn' : '' },
   ], H);
-  const cs = currencyStrength(moves);
-  const ccyFig = cs.length >= 4 ? barFigure('The currencies today, strongest to weakest (average move in u across their pairs)', cs.map(c => ({ label: c.ccy, v: c.v, note: `${c.n} pairs` })), H, { unit: '', note: '' }) : '';
+  const cs = strengthRows(ev.strength);
+  const ccyFig = cs.length >= 4 ? barFigure('The currencies since the London open, strongest to weakest (typical moves, from the core currency board at 21:00)', cs.map(c => ({ label: c.ccy, v: c.v, note: '' })), H, { unit: '', note: '1.0 is the median move of a typical currency for the part of the day that has passed.' }) : '';
   // the writer's sections (desk/roles/evening_writer.md: six, top-down, 2-5 sentences each): the first two and the
   // currency chart on page 1, the rest on a page that flows, so a full review never overflows the first printed page
   const secHtml = s => `<h3 class="ss" style="margin:14px 0 4px">${esc(s.title)}</h3><p class="evl">${evBadge(LBL[s.label] ?? 'untested')}</p><p>${esc(prose(s.body, { sentences: 6, chars: 900 }))}</p>`;

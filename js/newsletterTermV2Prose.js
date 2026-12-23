@@ -34,7 +34,7 @@ const MOJI = s => String(s ?? '').replace(/â€™/g, '’').replace(/â€“|
 export function clean(t) {
   return MOJI(t).replace(TAIL_RE, MARK).replace(/(?<=[\w)]) \/ (?=[\w(])/g, ' or ')
     .replace(/\s*\((?:[^()]*\b[a-z]+_[a-z_]+\b[^()]*)\)/g, '').replace(/\s*\((?:[a-z0-9]+[-/][a-z0-9/-]+(?:,\s*)?)+\)/gi, '')
-    .replace(/\b[a-z]+(?:_[a-z]+)+\b/g, m => ({ risk_on: 'risk-on', risk_off: 'risk-off' }[m] ?? m.replace(/_/g, ' ')))
+    .replace(/\b[a-z]+(?:_[a-z]+)+\b/g, m => (/^risk_o/.test(m) ? m.replace('_', '-') : m.replace(/_/g, ' ')))
     .replace(/\b(?:credit|liquidity|rates|events|yields|macro|options)[-/](?:board|gate|live|news|cb|curve|economy|oi|stress|quality)(?:\/[a-z]+)?\b/gi, '')
     .replace(/\b[a-z0-9]+(?:-[a-z0-9]+)+(?:\/[a-z]+)?\b/g, m => (FEED_LABEL[m] ? FEED_LABEL[m].toLowerCase() : m)).replace(/\bworld-stress\b/g, 'the world stress board')
     .replace(/\b[a-z]+(?:[A-Z][a-z]*)+\b/g, m => m.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/^netliq/, 'net liquidity').replace(/ z$/, ' z'))
@@ -158,12 +158,13 @@ export function marketBlocks(run, { limit = 10 } = {}) {
 export function analystHeadlines(run, ids = ['rates_cb', 'yields_curve', 'macro_economy', 'credit_funding', 'vol_iv', 'options_oi', 'events_news']) {
   return ids.map(id => ({ id, who: analystLabel(id), text: safeProse(run?.analysts?.[id]?.report?.headline) })).filter(x => x.text);
 }
-/** The ruling: tone, conviction, the headline when it survives the trade filter, and the flip conditions and gaps as clean bullets (each printed once by the caller). */
-export function ruling(run) {
+/** The ruling. tone = THE CORE's risk word (core = the day's core facts, else the run's own stored coreFacts), never the desk's: that is deskTone, commentary, with its conviction.
+ *  The headline when it survives the trade filter, and the flip conditions and gaps as clean bullets (each printed once by the caller). */
+export function ruling(run, core = null) {
   const b = run?.head?.book, g = b?.global, gv = run?.debate?.global?.view; if (!b) return null;
-  const tone = String(g?.tone ?? gv?.tone ?? '').replace(/_/g, '-'), conv = String(gv?.conviction ?? '').toLowerCase();
+  const deskTone = String(g?.tone ?? gv?.tone ?? '').replace(/_/g, '-'), risk = core?.risk ?? run?.coreFacts?.risk ?? null, tone = risk?.word ?? '', conv = String(gv?.conviction ?? '').toLowerCase();
   const flips = [].concat(gv?.flip ?? []).flatMap(bulletsOf).filter(x => !TRADE_RE.test(x)), gaps = [].concat(b.gaps ?? []).flatMap(bulletsOf).filter(x => !TRADE_RE.test(x));
-  return { headline: sentencesUpTo(b.headline, 300) || (tone ? `The desk's ruling is ${tone}${conv ? ` at ${conv} conviction` : ''}.` : ''), tone, conviction: conv, flips: flips.slice(0, 5), gaps: gaps.slice(0, 5), drivers: [].concat(gv?.drivers ?? []).flatMap(bulletsOf).filter(x => !TRADE_RE.test(x)).slice(0, 5) };
+  return { headline: sentencesUpTo(b.headline, 300) || (risk?.line ?? ''), tone, risk, deskTone, conviction: conv, flips: flips.slice(0, 5), gaps: gaps.slice(0, 5), drivers: [].concat(gv?.drivers ?? []).flatMap(bulletsOf).filter(x => !TRADE_RE.test(x)).slice(0, 5) };
 }
 /** The evening review of the last scored day: the headline and what worked or did not, trade-free sentences only. */
 export function reviewProse(reflection) {

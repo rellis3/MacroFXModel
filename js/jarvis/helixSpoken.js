@@ -2,6 +2,7 @@
 // One model call turns a briefing's script into speech (js/jarvis/helixSpokenCore.js has the brief and the checks). Lines the checks refuse get ONE more call; a failed call is never retried (the paid-API rule): it answers { ok: false } and the
 // programme is read as written. The same script asked for again is answered from memory, so a recording that restarts is not paid for twice. The last edit of each part is kept in KV for reading back.
 import { createHash } from 'node:crypto';
+import { contradictions, factsPrompt, issueLine } from './helixConsistency.js';
 import { SPOKEN_SYSTEM, spokenPack, spokenPrompt, repairPrompt, applySpoken } from './helixSpokenCore.js';
 import { londonDate } from '../terminal/mediaCore.js';
 
@@ -22,13 +23,18 @@ export async function mount(app, deps) {
         if (calls.n >= DAY_CAP) return res.json({ ok: false, error: `today's budget (${DAY_CAP} calls) is used` });
         calls.n++;
         inflight.set(id, (async () => {
-          const t0 = Date.now(), r = await deps.callModel({ task: 'helix-spoken', system: SPOKEN_SYSTEM, prompt: spokenPrompt(pack, { part, date: day }), maxTokens: 16000, label: `helix-spoken:${day}-${part}` });
+          // QUOTE THE CORE (2026-12-23): a spoken line that says something the core does not is not used (the line keeps its written words, which were checked); a rewording of the
+          // credit sentence is fine when its figures are the core's. Judged against the written line: what that already says is not this edit's doing.
+          let facts = null; try { facts = typeof deps.coreFacts === 'function' ? await deps.coreFacts() : null; } catch { facts = null; }
+          const clash = (say, src) => { const k = t => contradictions([['line', t]], facts, { looseCredit: true, skip: ['cause'] }), had = new Set(k(src).map(x => x.kind)), x = facts ? k(say).find(y => !had.has(y.kind)) : null; return x ? `contradicts the core: ${issueLine(x)}`.slice(0, 240) : null; };
+          const guard = a => { const bad = a.lines.map(l => ({ id: l.id, say: l.say, why: clash(l.say, items[l.id]?.text ?? '') })).filter(x => x.why); return bad.length ? { ...a, lines: a.lines.filter(l => !bad.some(b => b.id === l.id)), refused: [...a.refused, ...bad] } : a; };
+          const t0 = Date.now(), r = await deps.callModel({ task: 'helix-spoken', system: SPOKEN_SYSTEM, prompt: `${spokenPrompt(pack, { part, date: day })}${facts ? `\n\nThe site's own words and figures, for reference (say a figure only if it is in that line's own text):\n${factsPrompt(facts, { published: true })}` : ''}`, maxTokens: 16000, label: `helix-spoken:${day}-${part}` });
           const parse = x => (deps.parseModelJson ? deps.parseModelJson(x?.text ?? '') : JSON.parse(String(x?.text ?? '').replace(/^[^{]*/, '').replace(/[^}]*$/, '')));
-          const out = parse(r); let a = applySpoken(out, items), repaired = 0;
+          const out = parse(r); let a = guard(applySpoken(out, items)), repaired = 0;
           if (a.refused.length && a.lines.length) {      // the second and last call: only the refused lines, with the reasons; if it fails, those lines stay as written
             try {
               const r2 = parse(await deps.callModel({ task: 'helix-spoken', system: SPOKEN_SYSTEM, prompt: repairPrompt(a, pack), maxTokens: 8000, label: `helix-spoken-repair:${day}-${part}` })), was = a.refused.length;
-              const fixed = new Set(a.refused.map(x => x.id)); a = applySpoken({ lines: [...a.lines, ...(Array.isArray(r2?.lines) ? r2.lines : []).filter(x => fixed.has(Number(x?.id)))] }, items); repaired = Math.max(0, was - a.refused.length);
+              const fixed = new Set(a.refused.map(x => x.id)); a = guard(applySpoken({ lines: [...a.lines, ...(Array.isArray(r2?.lines) ? r2.lines : []).filter(x => fixed.has(Number(x?.id)))] }, items)); repaired = Math.max(0, was - a.refused.length);
             } catch (e) { console.warn('[helix-spoken] repair:', e.message); }
           }
           const rec = { ok: a.lines.length > 0, ...a, repaired, model: r?.model ?? null, ms: Date.now() - t0 };

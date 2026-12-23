@@ -5,7 +5,7 @@ import { ASSETS, EVENING } from './morningTape.fixture.mjs';
 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 const H = { esc: s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') };
-const run = { date: '2026-11-04', newsletter: { ok: true, issue: { subject: 'CAD leads <as> the dollar slips', standfirst: 'Risk-off holds, but the dollar is soft. Second sentence.' } },
+const run = { date: '2026-11-04', coreFacts: { risk: { word: 'risk-off', score: -0.75, closes: '2026-11-03', line: 'Core risk state: risk-off, score minus 0.75 on a scale of minus 2 to plus 2 (closes of 3 November).' } }, newsletter: { ok: true, issue: { subject: 'CAD leads <as> the dollar slips', standfirst: 'Risk-off holds, but the dollar is soft. Second sentence.' } },
   head: { ok: true, book: { headline: 'CAD leads', instruments: {
     EURCAD: { rating: 'STRONG_SHORT', conviction: 'high', size: 1, plan: { invalidation: 'Close above 1.6200' } },
     GBPUSD: { rating: 'SHORT', conviction: 'medium', size: 0.6 }, USDJPY: { rating: 'FLAT', size: 0 } } } },

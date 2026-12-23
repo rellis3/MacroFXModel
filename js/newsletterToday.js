@@ -64,7 +64,8 @@ function headlineOf(hi, nextHigh, weekly, now = Infinity) {
 
 /** The market state in one line: the warning flags and the VIX. */
 function regimeLine(regimeWord, rf) {
-  const w = String(regimeWord ?? '').toLowerCase().replace(/-/g, ' ').trim(), head = w ? `${cap(w)} regime. ` : '';
+  // the core's risk word arrives as "Core risk state: neutral" (js/newsletterCore.js riskWord): printed as it is, never turned into a regime
+  const core = /^core risk state/i.test(String(regimeWord ?? '')), w = core ? String(regimeWord).toLowerCase() : String(regimeWord ?? '').toLowerCase().replace(/-/g, ' ').trim(), head = core ? `${cap(w)}. ` : w ? `${cap(w)} regime. ` : '';
   if (!rf || !Number.isFinite(rf.total)) return head.trim();
   const measured = (rf.flags ?? []).filter(f => f.on !== null && f.on !== undefined).length || rf.total, on = rf.active ?? 0;
   const vix = (rf.flags ?? []).find(f => /^VIX elevated/i.test(f.label ?? '') && Number.isFinite(f.value));
@@ -150,7 +151,7 @@ function dayTake({ assets, changes, hi, now, asia }) {
   const big = bigDayHeadline(assets);
   if (!top.length && !wild.length && !hu.headClause && !puzzle && !big) return null;
   const lead = hi.filter(isDecision).sort((a, b) => decisionRank(a) - decisionRank(b))[0] ?? hi[0];
-  const tail = hu.tail ? `, ${hu.tail}` : !lead ? '' : lead.ms > now ? (isDecision(lead) ? ` as the ${BANK[lead.ccy].replace(/^the /, '')} decision looms` : ` with ${nameOf(lead)} due at ${hhmm(lead.ms)}`) : ` after ${isDecision(lead) ? `the ${BANK[lead.ccy].replace(/^the /, '')} decision` : nameOf(lead)}`;
+  const tail = hu.tail ? `, ${hu.tail}` : !lead ? '' : lead.ms > now ? (isDecision(lead) ? ` as the ${BANK[lead.ccy].replace(/^the /, '')} decision looms` : ` with ${nameOf(lead)} due at ${hhmm(lead.ms)}`) : ` on the day of ${isDecision(lead) ? `the ${BANK[lead.ccy].replace(/^the /, '')} decision` : nameOf(lead)}`;
   let headline, leadFacts = '', asiaNote = '', used = null;
   if (wild.length) {
     const nets = wild.map(x => x.s.netPct), plural = wild.length > 1, whip = wild.every(x => Number.isFinite(x.s.netPct) && Number.isFinite(x.s.rangePct) && Math.abs(x.s.netPct) < 0.35 * x.s.rangePct);

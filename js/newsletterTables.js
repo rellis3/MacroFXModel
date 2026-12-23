@@ -50,7 +50,7 @@ function yieldOf(ccy, intl, us) {
  * The three today tables, as html strings: { globalHtml, countryHtml, pairsHtml }.
  * Inputs: changes, volatility, creditSpreads, fedPath, strengths, cb, surprise, assets (key, label, price, d1, used, implied), asia, events, nowMs, isoDate.
  */
-export function todayTables({ reads, world, intl, changes, creditSpreads, fedPath, strengths, cb, surprise, assets, asia, events, nowMs, isoDate }, esc) {
+export function todayTables({ reads, world, intl, changes, creditSpreads, fedPath, strengths, strengthLine = null, core = null, cb, surprise, assets, asia, events, nowMs, isoDate }, esc) {
   const now = Number.isFinite(nowMs) ? nowMs : Date.now(), ch = k => (changes ?? []).find(c => c.key === k && Number.isFinite(c.last));
   const asOf = c => (c?.lastDate && isoDate && c.lastDate < isoDate ? ` <small>as of ${esc(c.lastDate.slice(5))}</small>` : '');
   const row = (name, val, move, mean) => `<tr><td class="n">${esc(name)}</td><td class="v">${val}</td><td class="m">${move}</td><td class="w">${esc(mean)}</td></tr>`;
@@ -61,20 +61,23 @@ export function todayTables({ reads, world, intl, changes, creditSpreads, fedPat
   if (tp) g.push(row('Real 10-year yield', `${tp.last.toFixed(2)}%${asOf(tp)}`, sg(tp.d1, 0, 'bp'), 'The same, after allowing for inflation.'));
   if (be) g.push(row('Inflation expected', `${be.last.toFixed(2)}%${asOf(be)}`, sg(be.d1, 0, 'bp'), 'The gap between the two: what the market expects prices to do.'));
   if (cv) g.push(row('2s10s curve', `${Math.round(cv.last)}bp${asOf(cv)}`, sg(cv.d1, 0, 'bp'), 'Long yields minus short ones. Below zero has marked slowdowns before.'));
-  if (hy && Number.isFinite(hy.bp)) g.push(row('Junk-bond spread', `${Math.round(hy.bp)}bp`, sg(hy.d1, 0, 'bp'), 'The extra yield lenders ask to hold risky debt. Wider means more nervous.'));
+  // the risk word is the core's, with its date (js/core/riskState.js); this table no longer works one out from AUD/JPY
+  if (core?.risk?.word) g.push(row('Core risk state', core.risk.word, core.risk.closes ? `closes of ${core.risk.closes.slice(5)}` : '', `${core.risk.line ?? ''} Built from the VIX, its term structure, credit and the S&P 500's month. A description, not a call.`.trim()));
+  if (hy && Number.isFinite(hy.bp)) g.push(hy.line ? row('Junk-bond spread', `${Math.round(hy.bp)}bp`, `${sg(hy.d20, 0, 'bp')} over 20 sessions`, hy.line) : row('Junk-bond spread', `${Math.round(hy.bp)}bp`, sg(hy.d1, 0, 'bp'), 'The extra yield lenders ask to hold risky debt.'));
   if (vx) g.push(row('VIX', vx.last.toFixed(1), sg(vx.d1, 1, ' pts'), 'What the market pays for stock-market protection.'));
   if (dx || bk.n >= 4) g.push(row('Dollar', dx ? `${dx.last.toFixed(1)}${asOf(dx)}` : '·', bk.n >= 4 ? `${sg(bk.avg, 2, '%')} on 7 majors` : '', 'Against the seven daily majors, today against yesterday.'));
-  // risk tone: AUD/JPY is the carry gauge (the risk currency against the safe-haven one). Built from the two pairs on the board, which track the cross at 0.995 over six years.
+  // AUD/JPY is the carry gauge: said as the move it is, never as the site's risk word (2026-12-23) (the risk currency against the safe-haven one). Built from the two pairs on the board, which track the cross at 0.995 over six years.
   const au = (assets ?? []).find(r => r?.key === 'AUDUSD'), jp = (assets ?? []).find(r => r?.key === 'USDJPY');
   if (au && jp && Number.isFinite(au.d1) && Number.isFinite(jp.d1)) {
     const aj = au.d1 + jp.d1, nq = (assets ?? []).find(r => r?.key === 'NQ'), side = v => (v > 0 ? 1 : v < 0 ? -1 : 0);
     const votes = [nq && Number.isFinite(nq.d1) ? ['Nasdaq', side(nq.d1)] : null, vx && Number.isFinite(vx.d1) ? ['the VIX', -side(vx.d1)] : null, hy && Number.isFinite(hy.d1) ? ['junk spreads', -side(hy.d1)] : null].filter(v => v && v[1] !== 0);
-    const tone = Math.abs(aj) < 0.15 ? 'flat' : aj > 0 ? 'risk-on' : 'risk-off', agree = votes.filter(v => v[1] === side(aj)).map(v => v[0]), differ = votes.filter(v => v[1] === -side(aj)).map(v => v[0]);
+    const tone = Math.abs(aj) < 0.15 ? 'flat' : aj > 0 ? 'up' : 'down', agree = votes.filter(v => v[1] === side(aj)).map(v => v[0]), differ = votes.filter(v => v[1] === -side(aj)).map(v => v[0]);
     const list = a => (a.length < 2 ? (a[0] ?? '') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
     const verdict = tone === 'flat' ? 'The carry gauge is flat.' : agree.length && !differ.length ? `${list(agree)} read the same way.` : differ.length && !agree.length ? `${list(differ)} read the other way: the currencies disagree with them.` : agree.length ? `${list(agree)} agree; ${list(differ)} ${differ.length > 1 ? 'do' : 'does'} not.` : '';
-    g.push(row('Risk tone, AUD/JPY', tone, sg(aj, 2, '%'), `The risk currency against the safe-haven one; up when investors take risk. ${verdict} Same-day only: over six years it has moved with Nasdaq and against the VIX in both halves of the record, with no next-day lead.`.trim()));
+    g.push(row('Carry gauge, AUD/JPY', tone, sg(aj, 2, '%'), `The risk currency against the safe-haven one; up when investors take risk. ${verdict} Same-day only: over six years it has moved with Nasdaq and against the VIX in both halves of the record, with no next-day lead.`.trim()));
   }
-  if (fedPath && Number.isFinite(fedPath.hike)) g.push(row('Fed hike odds', `${Math.round(fedPath.hike)}%`, Number.isFinite(fedPath.hikeWeekAgo) ? `${sg(fedPath.hike - fedPath.hikeWeekAgo, 0, 'pp')} on the week` : '', `Chance priced for a hike by ${fedPath.ref ?? 'the next meeting'}. Market-implied, as of ${fedPath.asOf ?? 'the last read'}.`));
+  if (fedPath && Number.isFinite(fedPath.stepBp)) g.push(row('Priced for the Fed', `${sg(fedPath.stepBp, 0, 'bp')}`, `${Math.round(Math.max(fedPath.hike, fedPath.cut))}% chance of a ${fedPath.stepBp < 0 ? 'cut' : 'rise'}`, `What futures price for the ${fedPath.ref} meeting, as of ${fedPath.asOf ?? 'the last read'}. Priced, not a forecast.`));
+  else if (fedPath && Number.isFinite(fedPath.hike)) g.push(row('Fed hike odds', `${Math.round(fedPath.hike)}%`, Number.isFinite(fedPath.hikeWeekAgo) ? `${sg(fedPath.hike - fedPath.hikeWeekAgo, 0, 'pp')} on the week` : '', `Chance priced for a hike by ${fedPath.ref ?? 'the next meeting'}. Market-implied, as of ${fedPath.asOf ?? 'the last read'}.`));
   const globalHtml = g.length ? `<table class="t3"><tr><th>Market</th><th>Now</th><th>Today</th><th>What it measures</th></tr>${g.join('')}</table><p class="small3">Today means since yesterday's close. Rates and credit print with a delay, so a row dated earlier says so.</p>` : '';
 
   const cbBy = Object.fromEntries((cb ?? []).map(b => [b.ccy, b])), srBy = Object.fromEntries((surprise ?? []).map(s => [s.ccy, s]));
@@ -90,7 +93,7 @@ export function todayTables({ reads, world, intl, changes, creditSpreads, fedPat
     return `<tr><td class="n">${i + 1}. ${esc(s.ccy)}</td><td class="v">${sg(s.score, 2)}</td><td class="v">${yCell}</td><td class="m">${gap || '·'}</td><td class="m">${esc(bank) || '·'}${data ? `<br><small>${esc(data)}</small>` : ''}</td><td class="w">${nx ? esc(`${String(nx.event).slice(0, 30)} ${hhmm(nx.ms)}`) : ''}</td></tr>`;
   });
   const noFeed = (strengths ?? []).map(s => s.ccy).filter(c => c !== 'USD' && !YIELD_KEY[c]);
-  const countryHtml = rows.length ? `<table class="t3"><tr><th>Currency</th><th>Score</th><th>10-year yield, today</th><th>Gap to the US</th><th>Central bank, data</th><th>Due today</th></tr>${rows.join('')}</table><p class="small3">The score is the desk's scorecard (growth, inflation, rates, trade, confidence) against the other seven. It moves slowly and has no saved yesterday, so it shows the state, not the day's change. The gap is the 10-year yield minus the US one, shown only when both are from the same day.${noFeed.length ? ` There is no daily yield feed for ${noFeed.join(', ')}.` : ''}</p>` : '';
+  const countryHtml = rows.length ? `<table class="t3"><tr><th>Currency</th><th>Score</th><th>10-year yield, today</th><th>Gap to the US</th><th>Central bank, data</th><th>Due today</th></tr>${rows.join('')}</table><p class="small3">${strengthLine ? `${esc(strengthLine)} The score is each currency's move since midnight London against the other seven, in percent (the core currency board).` : "The score is each currency's average one-day move against the others, in percent."} The gap is the 10-year yield minus the US one, shown only when both are from the same day.${noFeed.length ? ` There is no daily yield feed for ${noFeed.join(', ')}.` : ''}</p>` : '';
 
   const rd = r => (reads?.rows ?? []).find(x => x.sym === r.key) ?? null;
   // the move cell (js/morningTape.js): the last full day, close to close, with the overnight since that close and where the price sits in that

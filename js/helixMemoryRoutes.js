@@ -70,7 +70,7 @@ export function mountHelixMemory(app, deps) {
     if (!force) { const have = await r2GetJSON(scoreKey(date)).catch(() => null); if (have && !have.partialDay) return { ok: true, already: true, date }; }      // a score taken early (POST before 22:10) is redone at the close
     const rec = await r2GetJSON(dayKey(date)).catch(() => null); if (!rec) return { ok: true, noRecord: true, date };
     const claims = Object.values(rec.runs ?? {}).flatMap(r => cleanClaims(r?.claims)).filter(c => c.spoken);
-    const close = closeRows(await sessionStatus().catch(() => null), date);
+    const close = closeRows(await sessionStatus().catch(() => null), date, await Promise.resolve(selfJson('/api/core/range-used')).catch(() => null));
     if (!close.ok && !force) return { ok: false, why: close.why, date };
     let events = null;
     if (claims.some(c => c.kind === 'release_vs_expected')) { try { const e = await selfJson('/api/events'); events = Array.isArray(e) ? e : Array.isArray(e?.events) ? e.events : null; } catch (e) { events = null; } }

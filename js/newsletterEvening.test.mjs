@@ -1,6 +1,6 @@
 // Tests for js/newsletterEvening.js and the "Yesterday, reviewed" page.   node js/newsletterEvening.test.mjs
 import assert from 'node:assert/strict';
-import { dayMoves, movesText, renderEvening, currencyStrength, moveGrid } from './newsletterEvening.js';
+import { dayMoves, movesText, renderEvening, strengthRows, moveGrid } from './newsletterEvening.js';
 import { reviewPage } from './newsletterDesk.js';
 import { londonMs, windowFor } from './deskScore.js';
 import { buildEveningDay } from './eveningDay.js';
@@ -44,12 +44,13 @@ t('the evening edition: a whole page with the moves, the writer\'s sections labe
   assert.ok(out.text.includes('WHAT MOVED') && out.text.includes('NOT FINANCIAL ADVICE'));
 });
 
-t('compact evening: currency chart from the pairs, a market grid, no lessons or watch list, no prereg path', () => {
-  const cs = currencyStrength({ USDJPY: { u: 2 }, EURJPY: { u: 1 }, EURUSD: { u: -1 }, GOLD: { u: 1 } });
-  assert.deepEqual(cs.map(c => c.ccy), ['USD', 'EUR', 'JPY']); assert.equal(cs[0].v, 1.5); assert.equal(cs.at(-1).v, -1.5);
+t('compact evening: currency chart from the 21:00 core snapshot, a market grid, no lessons or watch list, no prereg path', () => {
+  const snap = { windows: { london: { available: true } }, ccys: [['EUR', -0.4], ['USD', 1.5], ['JPY', -1.5], ['GBP', 0.4]].map(([ccy, score]) => ({ ccy, london: { score }, today: { score: 9 } })) };
+  assert.deepEqual(strengthRows(snap), [{ ccy: 'USD', v: 1.5 }, { ccy: 'GBP', v: 0.4 }, { ccy: 'EUR', v: -0.4 }, { ccy: 'JPY', v: -1.5 }]); assert.deepEqual(strengthRows(null), []); assert.deepEqual(strengthRows({ ...snap, windows: { london: { available: false } } }), []);
   assert.match(moveGrid({ EURUSD: { u: -1, chg: -0.0012, pct: -0.11 }, USDJPY: { u: 2.44, chg: 0.83, pct: 0.54 } }, { EURUSD: { rating: 'SHORT' } }, H), /EUR\/USD.*short.*−1\.0u.*−12 pips, −0\.11%.*USD\/JPY.*\+83 pips, \+0\.54%/s);
   const issue = { subject: 'S', standfirst: 'One. Two. Three. Four.', sections: [{ title: 'The day', label: 'Observed data', body: 'A. B. C. D. E.' }] };
-  const out = renderEvening({ date: '2026-11-04', issue, score, reflection, movers: null, record, moves: dayMoves(bars, cards, '2026-11-04'), cards }, H);
+  const out = renderEvening({ date: '2026-11-04', issue, score, reflection, movers: null, record, moves: dayMoves(bars, cards, '2026-11-04'), cards, strength: snap }, H);
+  assert.match(out.html, /from the core currency board at 21:00/); assert.doesNotMatch(renderEvening({ date: '2026-11-04', issue, score, reflection, movers: null, record, moves: dayMoves(bars, cards, '2026-11-04'), cards }, H).html, /The currencies since the London open/, 'no snapshot, no chart');
   assert.ok(!out.html.includes('What the desk takes from it') && !out.html.includes('Carried into today') && !out.html.includes('PREREG'));
   assert.ok(!out.html.includes('Four.'), 'the standfirst is capped at two sentences');
 });

@@ -15,7 +15,7 @@
 //
 // AUTH: the owner's session, or the laptop's X-Auth-Token matching KV_WRITE_SECRET or HELIX_PODCAST_SECRET (either may be set; HELIX_PODCAST_SECRET leaves the other laptop
 // pushes open). Never open: the script route can spend money. Description only, like the rest of Helix.
-import { buildFactPack, scriptFor, KINDS, SHOW_KINDS, wordCount, flashDesc, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, TERMS_MISSED_KEY, podEpisodeId, speakable, chaptersOf, factGate } from './helixPodcastCore.js';
+import { buildFactPack, scriptFor, KINDS, SHOW_KINDS, wordCount, flashDesc, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, TERMS_MISSED_KEY, podEpisodeId, speakable, chaptersOf, factGate, CHAPTERS } from './helixPodcastCore.js';
 import * as RW from './helixPodcastRewrite.js';
 import { missingContext } from './helixStoryCore.js';
 import { podcastScript, listenerLine } from './helixListenerCore.js';
@@ -29,6 +29,7 @@ import { cleanForSpeech, cacheKey, capCheck, AudioCache } from './voiceCore.js';
 import { pushOk } from './helixBroadcast.js';
 import { prepareWeekly, forwardItems, cleanForward, historyWanted, R2_FORWARD, RECORD_KEY } from './helixPodcastLookback.js';
 import { SEED_FORWARD } from './helixPodcastSeed.js';
+import { factsPrompt, factLines, correctScript, correctionNote, consistencyRecord } from './helixConsistency.js';
 
 export const POLISH_DAY_CAP = 40;             // the conversation pass: one cheap call per chapter (about 9 for a weekly), counted apart from the script calls
 export const MODEL_DAY_CAP = 12;              // model calls a London day across every kind (a weekly or a show, a preview, two flashes, each with its one retry; 6 -> 12 with the themed shows, 2026-12-12)
@@ -227,12 +228,33 @@ export async function mount(app, deps) {
   const rewriteModel = () => (typeof deps.callModel === 'function' && calls.n + 1 <= MODEL_DAY_CAP ? async args => { calls.n++; return deps.callModel(args); } : null);
   const checkSafely = (p) => p.catch(e => console.warn('[helixPodcast] checks', e?.message));
 
+  // QUOTE THE CORE (2026-12-23): the writer gets the same facts block as every Helix writer, and its figures join the numbers the fact gate allows. The shows that TEACH
+  // (a mechanism, a lesson, a paper, the week on the research board) say nothing about today's markets and use made-up examples ("say the rate is 5 percent"), so they
+  // are given no facts and only checked on record, never edited.
+  const TEACHES = new Set(['howitworks', 'lesson', 'teardown', 'diary']);
+  const coreOf = async kind => { try { return !TEACHES.has(kind) && typeof deps.coreFacts === 'function' ? await deps.coreFacts() : null; } catch { return null; } };
+  const giveCore = (pack, facts) => { if (!facts) return; pack.core = factsPrompt(facts, { published: true }); pack.allow = [...(pack.allow ?? []), ...factLines(facts)]; };
+  // THE ONE CONSISTENCY CHECK over the finished script, before it is returned or stored: a wrong figure is corrected, any other contradicting sentence taken out, and the
+  // owner told in one line. It never stops an episode.
+  async function coreCheck(out, kind, id, facts0 = null) {
+    try {
+      if (!Array.isArray(out?.segments) || !out.segments.length || typeof deps.coreFacts !== 'function') return;
+      const facts = facts0 ?? await deps.coreFacts(), r = correctScript(out.segments, facts, { past: [CHAPTERS.argument, CHAPTERS.lookback] }), rec = { ...consistencyRecord(r, new Date().toISOString()), causes: r.causes, checked: !!facts };
+      if (TEACHES.has(kind)) { out.consistency = { ...rec, corrected: [], removed: [], onRecordOnly: true }; return; }
+      out.consistency = rec;
+      if (!r.changed) return;
+      out.segments = r.segments; out.chapters = chaptersOf(r.segments); out.words = wordCount(r.segments);
+      const note = correctionNote(r, `Helix podcast ${id}`, 'The episode goes out.'); console.warn(`[helixPodcast] ${note.split('\n')[0]}`);
+      if (typeof deps.consistencyNote === 'function') Promise.resolve(deps.consistencyNote(note)).catch(() => {});
+    } catch (e) { out.consistency = { checked: false, error: String(e?.message ?? e).slice(0, 160) }; }
+  }
+
   async function buildShow(kind, useModel) {
     const nowMs = Date.now(), today = day(), r2 = deps.r2?.configured?.() ? deps.r2 : null;
     const state = r2 ? await r2.getJSON(SH.SHOW_STATE_KEY(kind)).catch(() => null) : null;
     const src = await showSource(kind, nowMs, today, state);
     if (src.skip) return { skip: true, reason: src.reason };
-    const pack = src.pack;
+    const pack = src.pack, facts = await coreOf(kind); giveCore(pack, facts);
     const taught = r2 ? (await r2.getJSON(TAUGHT_KEY).catch(() => null))?.terms ?? {} : {};
     { const sp = splitGlossary(pack.glossary, taught, today); pack.glossary = sp.explain; pack.known = sp.known; }
     const d = today; if (calls.date !== d) calls = { date: d, n: 0 };
@@ -247,6 +269,7 @@ export async function mount(app, deps) {
     out.topic = pack.topic; out.episodeTitle = pack.episodeTitle; out.desc = pack.desc;
     if (!out.model?.used) return { refuse: `no model script (${out.model?.reason ?? 'unknown'}); a show is never published from the template`, model: out.model };
     await checkSafely(checkScript(out, kind, podEpisodeId(kind, today), { pack, callModel: useModel ? rewriteModel() : null, startedMs: nowMs }));      // awaited: the one rewrite happens before recording
+    await coreCheck(out, kind, podEpisodeId(kind, today), facts);      // after the rewrite, so what is recorded is what was checked
     if (r2) {
       await r2.putJSON(SH.SHOW_STATE_KEY(kind), SH.markPicked(state, today, src.pick)).catch(e => console.warn('[helixPodcast] show state', e?.message));
       await r2.putJSON(`${TAUGHT_PENDING}${podEpisodeId(kind, today)}.json`, { terms: out.taught.explain, at: new Date().toISOString() }).catch(e => console.warn('[helixPodcast] taught pending', e?.message));
@@ -288,6 +311,7 @@ export async function mount(app, deps) {
     const taught = r2 ? (await r2.getJSON(TAUGHT_KEY).catch(() => null))?.terms ?? {} : {};
     { const sp = splitGlossary(pack.glossary, taught, day()); pack.glossary = sp.explain; pack.known = sp.known; }
     pack.feedErrors = errors;
+    const facts = await coreOf(kind); giveCore(pack, facts);
     const d = day(); if (calls.date !== d) calls = { date: d, n: 0 };
     const allowed = useModel && typeof deps.callModel === 'function' && calls.n + 2 <= MODEL_DAY_CAP;
     // every call is counted BEFORE it is sent (a failed call can still bill)
@@ -313,6 +337,7 @@ export async function mount(app, deps) {
     }
     const chk = checkSafely(checkScript(out, kind, podEpisodeId(kind, day(), release), { stories, pack, callModel: useModel ? rewriteModel() : null, startedMs: nowMs, rewrite: kind !== 'flash' }));
     if (kind !== 'flash') await chk;      // a flash goes out at once and is checked after the fact; the others wait for the one rewrite
+    await coreCheck(out, kind, podEpisodeId(kind, day(), release), facts);      // the last thing before it is returned (no model call)
     return out;
   }
 

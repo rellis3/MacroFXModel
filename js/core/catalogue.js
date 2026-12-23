@@ -298,6 +298,7 @@ export const CATALOGUE = {
   "/api/hedging-summary": 4,
   "/api/helix/calibration": 6,
   "/api/helix/checks/review": 0,
+  "/api/helix/core-facts": 5,
   "/api/helix/diary": 5,
   "/api/helix/diary/search": 5,
   "/api/helix/factcheck/pre": 5,

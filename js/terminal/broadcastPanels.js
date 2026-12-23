@@ -2,10 +2,12 @@
 // about 1 asset, not the market-wide impacts", "bias based on the v2 engine ... then end of day how they progressed, in a candle chart view from morning to night").
 // Each is a show scene (registerShowScene) whose picture is a full-screen broadcast PANEL drawn by the broadcast overlay (jarvisModBroadcast.js O.panel), over a dimmed globe:
 //   tone      MARKET TONE: the CORE's risk state (/api/core/risk-state: the word, the score and the date of its closes; owner 2026-12-22, one true analysis), then,
-//             named as today so far, the live tape's legs (/api/market-live), the six stress flags (/api/risk-flags), geopolitical risk (/api/gpr), the 8-currency ranking
+//             named as today so far, the live tape's legs (/api/market-live), the six stress flags (/api/risk-flags), geopolitical risk (/api/gpr), and the core's own
+//             currency board for today (/api/core/ccy-strength: a strongest or weakest is named only past its noise floor; 2026-12-23)
 //   wire      HEADLINES IN THE WINDOW: the headlines /api/moved-why matched to a market's move by timing, each with the move in the 30 minutes after it. A record of
 //             timing, never a cause (before 2026-12-22 this panel was "What drove it" and read the wire's own text out as the reason)
-//   curve     THE CURVE: Treasury yields now, a week and a month ago, and the slopes against their own history (/api/rates-board)
+//   curve     THE CURVE: the picture is Treasury yields now, a week and a month ago (/api/rates-board, chart history); the 2-year, the 2s10s slope, their changes and the
+//             percentile are the core rates-read's (/api/core/rates-read), each with its date and window (2026-12-23)
 //   biasboard THE DESK'S READING (morning): the desk book's current calls (the morning desk run with the session updates applied, js/terminal/callOfRecord.js), labelled untested
 //   biasday   THE DESK AGAINST THE DAY (evening): each of the desk's called markets' 15-minute candles from 07:00 London, the call, its session updates, and how it went
 // The text builders are pure (tested in broadcastPanels.test.mjs). ONE VOICE (owner, 2026-11-29: "Jarvis should only show the direction of the desk"): the only direction said or drawn
@@ -15,9 +17,10 @@ import { registerShowScene } from './showCore.js';
 import { intradayAsset } from './jarvisSessionCore.js';
 import { marketName, spokenName } from './jarvisNames.js';
 import { closuresOn } from './dayAheadCore.js';
+import { clsOf } from '../core/riskLead.js';
 import { marketsClosed } from './weekProgrammeCore.js';
-import { riskFact, toneSentence, liveColour } from '../jarvis/helixConsistency.js';
-import { storyLineClaims, storyLineSafe } from '../jarvis/helixStoryCore.js';
+import { riskFact, toneSentence, liveColour, strengthFact, ratesFacts } from '../jarvis/helixConsistency.js';
+import { storyLineClaims, storyLineSafe, creditFact, dayWords } from '../jarvis/helixStoryCore.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -45,12 +48,12 @@ const isEvening = ms => +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lo
  * THE RISK WORD IS THE CORE'S (owner 2026-12-22): on 22 Dec the desk book said "risk-on tilt" at 06:51, this scene said "Risk-off, led by gold down and the havens up"
  * at 07:01 from the live tape, and the core read neutral. The tape still informs the scene, named as the session so far in typical moves.
  */
-export function toneData(ml, flags, gpr, core = null) {
+export function toneData(ml, flags, gpr, core = null, board = null) {
   const tape = ml?.tape, risk = riskFact(core); if (!tape?.label && !flags?.flags && !risk?.line) return null;
   const on = (flags?.flags ?? []).filter(f => f?.on).map(f => ({ label: f.label, detail: f.detail ?? '' }));
-  const ccy = (Array.isArray(ml?.ccy) ? ml.ccy : []).filter(c => c?.ccy && fin(c.score)).sort((a, b) => b.score - a.score);
+  const strength = strengthFact(board), ccy = strength?.rows ?? [];      // the core board's today window; the live layer's copy of it is no longer read here
   return { risk, label: risk?.word ?? null, tape: String(tape?.label ?? '').toLowerCase() || null, score: fin(tape?.score) ? tape.score : null, legs: tape?.legs ?? {}, flags: flags?.flags ?? [], flagsOn: on, flagsTotal: flags?.total ?? (flags?.flags ?? []).length,
-    level: flags?.level ?? null, ccy, gpr: fin(gpr?.level) ? { level: gpr.level, z: gpr.z, trend: gpr.trend, asOf: gpr.asOfDate } : null };
+    level: flags?.level ?? null, ccy, strength, gpr: fin(gpr?.level) ? { level: gpr.level, z: gpr.z, trend: gpr.trend, asOf: gpr.asOfDate } : null };
 }
 export function toneText(d) {
   if (!d) return '';
@@ -60,12 +63,12 @@ export function toneText(d) {
   t.push(tone ? `Market tone. ${tone}` : 'Market tone.');
   if (d.flagsTotal && !d.flagsOn.length && liveColour(d.legs)) t.push(`None of the ${numWord(d.flagsTotal)} stress flags is on, so today's moves are prices moving, not stress building.`);
   else if (d.flagsTotal) t.push(d.flagsOn.length ? `${cap1(numWord(d.flagsOn.length))} of ${numWord(d.flagsTotal)} stress flag${d.flagsTotal === 1 ? '' : 's'} ${d.flagsOn.length === 1 ? 'is' : 'are'} on: ${list(d.flagsOn.slice(0, 3).map(f => (/^[A-Z]{2,}/.test(f.label) ? f.label : f.label[0].toLowerCase() + f.label.slice(1))))}.` : `None of the ${numWord(d.flagsTotal)} stress flags is on.`);
-  if (d.ccy.length >= 4) t.push(`The strongest currency today is ${CCY[d.ccy[0].ccy] ?? d.ccy[0].ccy}, the weakest ${CCY[d.ccy[d.ccy.length - 1].ccy] ?? d.ccy[d.ccy.length - 1].ccy}.`);
+  if (d.strength?.line) t.push(d.strength.line);
   return t.join(' ');
 }
 function toneHtml(d) {
   // the big word and the meter are the core's risk state (score -2..+2); the live tape's legs sit beneath, headed TODAY SO FAR
-  const sc = fin(d.risk?.score) ? Math.max(-1, Math.min(1, d.risk.score / 2)) : 0, tone = d.label === 'risk-off' ? 'dn' : d.label === 'risk-on' ? 'up' : 'tx';
+  const sc = fin(d.risk?.score) ? Math.max(-1, Math.min(1, d.risk.score / 2)) : 0, tone = clsOf(d.label).replace('fl', 'tx');
   const mx = Math.max(0.5, ...d.ccy.map(c => Math.abs(c.score)));
   const legs = Object.entries(d.legs ?? {}).filter(([, v]) => fin(v));
   return `<div class="bp-grid ${d.ccy.length ? 'bp-g3' : 'bp-g2'}">
@@ -182,6 +185,14 @@ export function closeAge(asOf, ageDays, now = null) {
   return ` at the latest published close, ${wkday(asOf)}'s${said.length === gap.length ? `, since ${list(said)}` : ''}`;
 }
 export function curveText(rb, now = null) {
+  const U = rb?.core?.us, T = rb?.core?.ccys?.USD;
+  if (rb?.core) {      // the core's figures, each with its own date; the percentile names its window
+    if (!fin(U?.slope)) return '';
+    const mv = (v, a, b) => (fin(v) && Math.abs(v) >= 0.05 ? `, ${v > 0 ? a : b} ${Math.abs(v)}` : ''), t = [`The Treasury curve: the two-to-ten year spread is ${U.slope} basis points on ${dayWords(U.slopeDate)}${mv(U.slopeC5, 'steeper by', 'flatter by')}${fin(U.slopeC5) && Math.abs(U.slopeC5) >= 0.05 ? ' over five sessions' : ''}.`];
+    if (fin(U.slopePct)) t.push(`That is the ${ordinal(U.slopePct)} percentile of the last ${U.slopeN} sessions.`);
+    if (T?.y2 != null) t.push(`The two-year yield is ${T.y2.toFixed(2)} percent on ${dayWords(T.y2Date)}${mv(T.y2C5, 'up', 'down')}${fin(T.y2C5) && Math.abs(T.y2C5) >= 0.05 ? ' basis points over five sessions' : ''}.`);
+    return t.join(' ');
+  }
   const s = (rb?.slopes ?? []).find(x => x.k === '2s10s'), two = (rb?.tenors ?? []).find(x => x.k === '2y'); if (!s || !fin(s.bp)) return '';
   const old = closeAge(s.asOf, s.ageDays, now);
   const t = [`The Treasury curve${old}: the two-to-ten year spread is ${s.bp} basis points`];
@@ -193,6 +204,10 @@ export function curveText(rb, now = null) {
 }
 /** FACT CHECK (helixFactCheckCore.js): the numbers curveText speaks, each with the words that carry it (its cue). */
 export function curveFacts(rb) {
+  if (rb?.core) {
+    const U = rb.core.us, T = rb.core.ccys?.USD, src = '/api/core/rates-read';
+    return [fin(U?.slope) ? { kind: 'us_curve', key: '2s10s', value: U.slope, date: U.slopeDate ?? null, cue: `spread is ${U.slope} basis points`, src } : null, T?.y2 != null ? { kind: 'us_yield', key: '2y', value: T.y2, date: T.y2Date ?? null, cue: `two-year yield is ${T.y2.toFixed(2)} percent`, src } : null].filter(Boolean);
+  }
   const s = (rb?.slopes ?? []).find(x => x.k === '2s10s'), two = (rb?.tenors ?? []).find(x => x.k === '2y'), out = []; if (!s || !fin(s.bp)) return out;
   out.push({ kind: 'us_curve', key: '2s10s', value: s.bp, date: s.asOf ?? null, cue: `spread is ${s.bp} basis points`, src: '/api/rates-board (FRED)' });
   if (two && fin(two.level)) out.push({ kind: 'us_yield', key: '2y', value: two.level, date: two.asOf ?? null, cue: `two-year yield is ${two.level.toFixed(2)} percent`, src: '/api/rates-board (FRED)' });
@@ -202,10 +217,12 @@ const ordinal = n => { const v = Math.round(n), s = ['th', 'st', 'nd', 'rd'], m 
 function curveHtml(rb) {
   return `<div class="bp-grid bp-g2"><section class="bp-box"><h3>US TREASURY CURVE · NOW vs 1 WEEK vs 1 MONTH</h3><canvas class="bp-cv" data-draw="curve" width="1000" height="520"></canvas>
     <div class="bp-key"><span class="k0">NOW ${esc(rb.curve?.now?.date ?? '')}</span><span class="k1">1W ${esc(rb.curve?.w1?.date ?? '')}</span><span class="k2">1M ${esc(rb.curve?.m1?.date ?? '')}</span></div></section>
-  <section class="bp-box"><h3>SLOPES vs THEIR OWN PAST YEAR</h3>${(rb.slopes ?? []).map((s, i) => `<div class="bp-slope" style="--i:${i}"><div><b>${esc(s.label ?? s.k)}</b><small>${fin(s.chg5d) ? `${s.chg5d > 0 ? '+' : ''}${s.chg5d} bp on the week` : ''}</small></div><strong>${fin(s.bp) ? `${s.bp} bp` : '—'}</strong>
-    <div class="bp-pct"><i style="left:${fin(s.pct1y) ? s.pct1y : 50}%"></i></div><em>${fin(s.pct1y) ? `${ordinal(s.pct1y)} pct` : ''}</em></div>`).join('')}
-    ${rb.policy ? `<div class="bp-foot">Fed funds ${rb.policy.effr}% · 2y ${rb.policy.twoYear}% · gap ${rb.policy.gapBp} bp</div>` : ''}</section></div>`;
+  <section class="bp-box"><h3>SLOPES</h3>${curveRows(rb).map((s, i) => `<div class="bp-slope" style="--i:${i}"><div><b>${esc(s.label ?? s.k)}</b><small>${fin(s.chg5d) ? `${s.chg5d > 0 ? '+' : ''}${s.chg5d} bp over five sessions` : ''}</small></div><strong>${fin(s.bp) ? `${s.bp} bp` : '—'}</strong>
+    ${fin(s.pct) ? `<div class="bp-pct"><i style="left:${s.pct}%"></i></div><em>${ordinal(s.pct)} pct of ${s.n} sessions</em>` : '<div></div><em></em>'}</div>`).join('')}
+    ${fin(rb.core?.ccys?.USD?.policy) ? `<div class="bp-foot">Fed policy rate ${rb.core.ccys.USD.policy}% (${esc(rb.core.ccys.USD.policyAsOf ?? '')})${rb.core.ccys.USD.y2 != null ? ` · 2y ${rb.core.ccys.USD.y2}% (${esc(rb.core.ccys.USD.y2Date ?? '')})` : ''}</div>` : ''}</section></div>`;
 }
+// the panel's slope rows: the 2s10s is the core's, with the window its rank is in; the other two slopes are not on the core, so they show the size and no percentile
+const curveRows = rb => (rb.slopes ?? []).map(s => { const U = rb.core?.us; return s.k === '2s10s' && fin(U?.slope) ? { ...s, bp: U.slope, chg5d: U.slopeC5 ?? null, pct: U.slopePct, n: U.slopeN } : { ...s, pct: null }; });
 function drawCurve(cv, rb) {
   const g = cv.getContext('2d'), W = cv.width, H = cv.height, P = { l: 70, r: 30, t: 30, b: 50 };
   const sets = [['now', tc(cv, '--bca'), 3.5, 1], ['w1', tc(cv, '--gold'), 2, 0.85], ['m1', tc(cv, '--tx2'), 2, 0.55]].map(([k, c, w, a]) => ({ c, w, a, pts: (rb.curve?.[k]?.pts ?? []).filter(p => fin(p.v) && fin(p.y)) })).filter(s => s.pts.length >= 2);
@@ -299,7 +316,7 @@ const sevenLondon = nowMs => { const d = londonDate(nowMs); for (const off of [0
 
 registerShowScene({
   id: 'tone', after: 'candles',
-  async prepare(api) { const [ml, fl, gp, core] = await Promise.all([ok(api.jf('/api/market-live')), ok(api.jf('/api/risk-flags')), ok(api.jf('/api/gpr')), ok(api.jf('/api/core/risk-state'))]); return toneData(ml, fl, gp, core); },
+  async prepare(api) { const [ml, fl, gp, core, board] = await Promise.all([ok(api.jf('/api/market-live')), ok(api.jf('/api/risk-flags')), ok(api.jf('/api/gpr')), ok(api.jf('/api/core/risk-state')), ok(api.jf('/api/core/ccy-strength'))]); return toneData(ml, fl, gp, core, board); },
   build(inp, d) { const text = toneText(d); if (!d || !text) return null; return { title: 'Market tone', view: 'globe', cam: { region: 'world' }, text, figure: d.label ? { value: d.label.toUpperCase(), label: `core risk state${d.risk?.closes ? `, closes of ${d.risk.closes}` : ''}` } : null, panel: panel('tone', 'MARKET TONE', 'The core risk state, then today so far: stress flags and currencies', toneHtml(d)) }; },
 });
 registerShowScene({
@@ -309,8 +326,8 @@ registerShowScene({
 });
 registerShowScene({
   id: 'curve', after: 'yields',
-  async prepare(api) { return ok(api.jf('/api/rates-board')); },
-  build(inp, rb) { const text = curveText(rb, +(inp?.now ?? Date.now())); if (!text) return null; const s = rb.slopes.find(x => x.k === '2s10s'); return { title: 'The Treasury curve', view: 'globe', cam: { region: 'world' }, text, figure: { value: `${s.bp} bp`, label: '2s10s' }, facts: curveFacts(rb), panel: panel('curve', 'THE CURVE', 'US Treasury yields and slopes', curveHtml(rb), el => { const cv = el.querySelector('[data-draw="curve"]'); if (cv) drawCurve(cv, rb); }) }; },
+  async prepare(api) { const [rb, rr] = await Promise.all([ok(api.jf('/api/rates-board')), ok(api.jf('/api/core/rates-read'))]), core = ratesFacts(rr); return rb && core?.us ? { ...rb, core } : null; },      // no core answer: no scene (never said from another copy)
+  build(inp, rb) { const text = curveText(rb, +(inp?.now ?? Date.now())); if (!text) return null; const s = { bp: rb.core?.us?.slope ?? rb.slopes.find(x => x.k === '2s10s')?.bp }; return { title: 'The Treasury curve', view: 'globe', cam: { region: 'world' }, text, figure: { value: `${s.bp} bp`, label: '2s10s' }, facts: curveFacts(rb), panel: panel('curve', 'THE CURVE', 'US Treasury yields and slopes', curveHtml(rb), el => { const cv = el.querySelector('[data-draw="curve"]'); if (cv) drawCurve(cv, rb); }) }; },
 });
 registerShowScene({
   id: 'biasboard', after: 'ahead',
@@ -349,13 +366,14 @@ export function stressData(cr, lq, cot) {
   const RANK = { A: 0, trimmed: 1, leaningWith: 2, leaningAgainst: 3, neutral: 9 };
   const pos = Object.entries(cot?.instruments ?? {}).map(([key, x]) => ({ key, label: x.label ?? '', state: x.key ?? 'neutral', pct: x.pct })).filter(x => x.state !== 'neutral').sort((a, b) => (RANK[a.state] ?? 5) - (RANK[b.state] ?? 5));
   if (!credit.length && !liq.length && !pos.length) return null;
-  return { credit, liq, cot: pos, cotDate: cot?.reportDate ?? null };
+  return { credit, creditLine: creditFact(cr)?.line ?? null, liq, cot: pos, cotDate: cot?.reportDate ?? null };
 }
 export function stressText(d) {
   if (!d) return '';
   const t = [], hy = d.credit.find(r => /high yield/i.test(r.label) && /US/.test(r.label)) ?? d.credit[0];
   const top = d.credit.filter(r => r.pct != null && r.pct >= 95).length;
-  if (hy) t.push(`Credit. ${top >= 3 ? `${cap1(numWord(top))} of ${numWord(d.credit.length)} spread measures sit at the top of their one-year range. ` : ''}US high yield is ${hy.oas} basis points${hy.chg ? `, ${hy.chg > 0 ? 'wider' : 'tighter'} by ${Math.abs(hy.chg)} over the month` : ''}.`);
+  if (d.creditLine) t.push(d.creditLine);      // the core's one credit sentence, as everywhere else (2026-12-23)
+  else if (hy) t.push(`Credit. ${top >= 3 ? `${cap1(numWord(top))} of ${numWord(d.credit.length)} spread measures sit at the top of their one-year range. ` : ''}US high yield is ${hy.oas} basis points${hy.chg ? `, ${hy.chg > 0 ? 'wider' : 'tighter'} by ${Math.abs(hy.chg)} over the month` : ''}.`);
   const nl = d.liq.find(x => /net liquidity/i.test(x.label)); if (nl && nl.chg != null) t.push(`Net dollar liquidity is ${nl.chg >= 0 ? 'up' : 'down'} ${Math.abs(nl.chg).toFixed(0)} billion over four weeks.`);
   const crowded = d.cot.filter(x => x.state === 'A'), trimmed = d.cot.filter(x => x.state === 'trimmed');
   if (crowded.length) t.push(`Speculators are crowded, with the trend still running, in ${list(crowded.slice(0, 3).map(x => say(x.key)))}.`);
@@ -365,7 +383,7 @@ export function stressText(d) {
 /** FACT CHECK: the HY OAS figure stressText speaks (single-source: FRED only). */
 export function stressFacts(d) {
   const hy = (d?.credit ?? []).find(r => /high yield/i.test(r.label) && /US/.test(r.label)) ?? d?.credit?.[0];
-  return hy && fin(hy.oas) && /high yield/i.test(hy.label) ? [{ kind: 'hy_oas', key: 'US', value: hy.oas, date: hy.asOf ?? null, cue: `US high yield is ${hy.oas} basis points`, src: '/api/credit-board (FRED)' }] : [];
+  return hy && fin(hy.oas) && /high yield/i.test(hy.label) ? [{ kind: 'hy_oas', key: 'US', value: hy.oas, date: hy.asOf ?? null, cue: d.creditLine ? `${hy.oas} basis points` : `US high yield is ${hy.oas} basis points`, src: '/api/credit-board (FRED)' }] : [];
 }
 function stressHtml(d) {
   const st = p => (p == null ? 'tx' : p >= 90 ? 'dn' : p <= 10 ? 'up' : 'tx');

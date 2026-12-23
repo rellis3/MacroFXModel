@@ -14,7 +14,9 @@ const brief = { instruments: {
   SPX500: { current_price: 7190, stale: false, levels: { hl_med: { pct: 2.0 } } },
   NQ: { current_price: 26160, stale: false, levels: { hl_med: { pct: 2.0 } } },
 } };
-const feeds = { drill, brief, sess: { instruments: {} }, fc: { instruments: {} }, mc: { rows: [] }, asia: { instruments: {} }, events: [] };
+// a normal day is the core's forecast median day range, whatever the brief carries (2026-12-23)
+const facts = { ranges: { rows: { DE30: { p50: 1.32 }, SPX500: { p50: 2.0 }, NQ: { p50: 2.0 } } } };
+const feeds = { drill, brief, facts, used: { DE30: { used: 0.4 } }, mc: { rows: [] }, asia: { instruments: {} }, events: [] };
 
 test('labels match the newsletter: pairs as EUR/USD, indices by name', () => {
   assert.equal(headLabel('EURUSD'), 'EUR/USD'); assert.equal(headLabel('SPX500'), 'S&P 500'); assert.equal(headLabel('DE30'), 'DAX'); assert.equal(headLabel('GOLD'), 'Gold');
@@ -22,9 +24,10 @@ test('labels match the newsletter: pairs as EUR/USD, indices by name', () => {
 });
 
 test('asset rows: yesterday is the last full day even when the bundle has an empty row for today', () => {
-  const a = headlineAssets({ ...feeds, nowMs: NOW }), dax = a.find(r => r.key === 'DE30');
+  const a = headlineAssets({ ...feeds, ranges: facts.ranges.rows, nowMs: NOW }), dax = a.find(r => r.key === 'DE30');
   assert.equal(dax.d1Basis, 'live'); assert.equal(dax.d1AsOf, '2026-11-23'); assert.ok(Math.abs(dax.d1 - (24650 / 25000 - 1) * 100) < 1e-9, 'overnight: live price against Monday close');
-  assert.equal(dax.prevClose, 24200); assert.equal(dax.lastClose, 25000); assert.equal(dax.hlMed, 1.32);
+  assert.equal(dax.prevClose, 24200); assert.equal(dax.lastClose, 25000); assert.equal(dax.hlMed, 1.32); assert.equal(dax.used, 0.4);
+  assert.equal(headlineAssets({ ...feeds, nowMs: NOW }).find(r => r.key === 'DE30').hlMed, null, 'no core range: left out, never the brief\'s');
 });
 
 test("a big day yesterday leads, as in the newsletter, with the market to chart and its size in normal days", () => {

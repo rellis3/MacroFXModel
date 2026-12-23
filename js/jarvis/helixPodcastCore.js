@@ -16,6 +16,8 @@ import { familyOf } from '../releasePlaybook.js';
 import { evidenceWeek, weekSay } from '../evidenceWeek.js';
 import { podcastDropIds } from '../terminal/helixFactCheckCore.js';
 import { EVIDENCE_PLAIN } from '../deskEvidencePlain.js';
+import { creditFact } from './helixStoryCore.js';
+import { ratesFacts, yieldsLine, riskFact } from './helixConsistency.js';      // quote the core (2026-12-23)
 
 export const KINDS = { daily: 'Daily', weekly: 'Weekly', flash: 'Release flash',
   // the themed shows (owner 2026-12-08 picked them; scheduled 2026-12-12): their fact packs are built in js/jarvis/helixPodcastShows.js, not here
@@ -469,12 +471,8 @@ export function plumbingSay(fr) {
   const ch = (pl.steps ?? []).filter(x => x.changed && x.prev).map(x => `${STEP_SAY[x.id] ?? x.id} went from ${x.prev} to ${x.state}`);
   return `In the dollar plumbing under every market, ${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}.${ch.length ? ` What changed this week: ${ch.join('; ')}.` : ''} This describes the pipes; it is not a warning or a forecast.`;
 }
-/** US high yield, said with its context: level, 20-day change, where it sits, and the desk's stress line. '' without the board. */
-export function creditSay(cb) {
-  const hy = (cb?.rows ?? []).find(r => r.id === 'BAMLH0A0HYM2'); if (!hy || !fin(hy.oas)) return '';
-  const floor = fin(cb.stressFloorBp) ? cb.stressFloorBp : null, yrs = hy.pctile5yWindow?.years ?? 5;
-  return `US high-yield credit spreads, the extra yield riskier companies pay over government bonds, are ${bpWords(hy.oas)}${fin(hy.chg20d) ? `, ${upDown(hy.chg20d)} ${bpWords(hy.chg20d)} over 20 days` : ''}${fin(hy.pctile5y) ? `, wider than on ${earNum(hy.pctile5y)} percent of days in the last ${earNum(yrs)} years` : ''}.${floor ? ` The desk's stress line is ${bpWords(floor)}, so this is ${hy.oas >= floor ? 'past it' : `${cb.state ?? 'moving'}, not stress`}.` : ''}`;
-}
+/** US high yield: the core's one credit sentence (js/jarvis/helixStoryCore.js creditFact), the same words as the Letter, the story and the newsletters since 2026-12-23. '' without the board. */
+export const creditSay = cb => creditFact(cb)?.line ?? '';
 
 /**
  * The fact pack. inputs = { raw (helixPodcastData.gatherInputs().raw), tr (traderReadFrom), scorecard (helix/scores/_summary.json or null), evidence (DESK_EVIDENCE),
@@ -613,15 +611,15 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
     }
     if (fin(b.m12?.bp)) push('priced', `m12-${c}`, `Over the next twelve months, ${c === 'USD' ? 'US' : CCY_NAME[c]} rate futures price about ${bpWords(b.m12.bp)} of ${b.m12.bp < 0 ? 'cuts' : 'hikes'} from today's policy rate${fin(b.policy) ? ` of ${rateNum(b.policy)} percent` : ''}.`, `/api/core/cb-pricing (${clip(b.source, 60)})`, b.asOf ?? cbv.asOf ?? null);
   }
-  const fw = raw.fed?.ok ? raw.fed.windows?.[0] : null;
-  if (fw && fin(fw.hike) && fin(fw.cut) && (!flash || release?.ccy === 'USD')) push('priced', 'fed-window', `Options on US short-rate futures put about ${earNum(fw.hike)} percent on the Fed's rate being higher by ${isoDayWords(fw.ref)}, and about ${earNum(fw.cut)} percent on lower, from a current range of ${String(raw.fed.currentRange ?? '').replace(/bps/g, ' basis points').replace(' - ', ' to ')}.`, '/api/fed-path (Atlanta Fed market probability tracker)', raw.fed.asOf ?? null,
-    { kind: 'cb_meeting', ccy: 'USD', date: String(fw.ref).slice(0, 10), probHike: r(fw.hike, 1), probCut: r(fw.cut, 1), policy: fin(banks.USD?.policy) ? +banks.USD.policy : null });
+  // (the Fed tracker's options odds were a second answer to "what is priced for the Fed" in the same chapter: dropped 2026-12-23, the core's path is the one read out)
   const vixS = raw.fred?.vix, vixL = Array.isArray(vixS) ? vixS.at(-1) : null;
   if (vixL && fin(vixL.value) && !flash) push('priced', 'vix', `The VIX, the implied volatility of the S&P 500 over the next month, closed at ${earNum(vixL.value)} on ${isoDayWords(vixL.date)}.`, '/api/fredhistory (VIXCLS)', vixL.date);
   const mv = raw.extra?.series?.move, mvL = Array.isArray(mv) ? mv.at(-1) : null;
   if (mvL && fin(mvL.value) && weekly) push('priced', 'move', `The MOVE index, the same idea for US Treasury bonds, was ${earNum(mvL.value)} on ${isoDayWords(mvL.date)}.`, '/api/chain-extra (MOVE)', mvL.date);
-  const us = (raw.g10?.rows ?? []).find(x => x.ccy === 'USD');
-  if (us?.short && fin(us.short.value) && !flash) push('priced', 'us2y', `The US two-year yield is ${rateNum(us.short.value)} percent${fin(us.short.chg20bp) ? `, ${upDown(us.short.chg20bp)} ${bpWords(us.short.chg20bp)} over 20 days` : ''}; the ten-year is ${rateNum(us.long?.value)} percent${fin(us.long?.chg20bp) ? `, ${upDown(us.long.chg20bp)} ${bpWords(us.long.chg20bp)}` : ''}.`, `/api/g10-rates (${clip(us.src, 50)})`, us.short.date ?? null);
+  // the US yields and the slope: the core rates-read's own figures and dates (js/core/ratesRead.js), not a second copy
+  const rf = ratesFacts(raw.rates); if (rf && !flash) push('priced', 'us2y', yieldsLine(rf), '/api/core/rates-read', rf.ccys?.USD?.y2Date ?? null);
+  // the risk word: the core's, with its score and the closes behind it
+  if (!flash) push('priced', 'risk', riskFact(raw.risk)?.line ?? '', '/api/core/risk-state', riskFact(raw.risk)?.closes ?? null);
   const ry = (raw.real?.rows ?? []).find(x => x.id === 'US_REAL_10Y');
   if (ry && fin(ry.value) && !flash) push('priced', 'real10', `The US ten-year real yield is ${rateNum(ry.value)} percent${fin(ry.chg5dBp) ? `, ${upDown(ry.chg5dBp)} ${bpWords(ry.chg5dBp)} over five sessions` : ''}.`, `/api/real-yields (${clip(ry.source, 30)})`, ry.date ?? null);
   const cot = raw.cot?.ok !== false ? raw.cot : null;
@@ -632,7 +630,7 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
   // A NUMBER NEVER TRAVELS ALONE (2026-12-19): the dollar plumbing as the core reads it (five steps, /api/funding-read `plumbing`) and US high-yield credit with
   // the desk's stress line (/api/credit-board). Before this the podcast heard credit only through the chain's spreads and funding only as SOFR against IORB.
   if (!flash) push('priced', 'plumbing', plumbingSay(raw.funding), '/api/funding-read (the plumbing read, js/fundingRead.js)', raw.funding?.plumbing?.asOf ?? null);
-  if (!flash) push('priced', 'credit', creditSay(raw.credit), '/api/credit-board (US high yield, the 450bp stress line)', raw.credit?.rows?.find(r => r.id === 'BAMLH0A0HYM2')?.asOf ?? null);
+  if (!flash) push('priced', 'credit', creditSay(raw.credit), '/api/credit-board (US high yield, the 450bp stress line)', creditFact(raw.credit)?.asOf ?? null);
 
   // WHAT IS COMING UP (question 6): the calendar, why it matters, the usual first half hour, the tested base rates with grades
   const evs = (Array.isArray(raw.events) ? raw.events : raw.events?.events ?? []).map(e => ({ ...e, ms: fin(+e?.ms) ? +e.ms : Date.parse(String(e?.time ?? '').replace(' ', 'T') + 'Z') }))
@@ -856,6 +854,7 @@ export function dialoguePrompt(pack, violations = null) {
     pack.glossary.length ? 'TEACHING MOMENTS: pick at most 3 glossary terms that matter most to this episode\'s story. For each, the host stops and asks what it means, in their own words, and another presenter answers with the plain meaning and the everyday comparison, then the story carries on. Explain every other term in one plain clause as it comes up, without stopping.' : '',
     // 21 Dec 2026: every term was "known", none was explained, and a new listener was lost on basis points. Known terms still get a few words of reminder, now required.
     pack.known?.length ? `ALREADY EXPLAINED in recent episodes, so no full explanation and no teaching moment, but a new listener may be here: the first time each is used, add a reminder of a few plain words ("the VIX, the fear gauge,", "basis points, hundredths of a percent,"). The terms and what they mean: ${pack.known.map(t => `${t}: ${GLOSSARY[t]?.plain ?? ''}`).join('; ')}.` : '',
+    pack.core ? `${pack.core}\nIn conversation a figure or word above may be put in a presenter's own sentence, but never changed, and never set beside a label of your own.` : '',
     pack.concept ? `Today's idea: ${pack.concept.title}${pack.concept.pattern ? `; the way of thinking: "${pack.concept.pattern.name}"` : ''}.` : '',
     'FACT PACK (every number you may say is in these sentences):', JSON.stringify(facts),
     violations?.length ? `Your previous script failed the fact gate. Fix every one of these and change nothing else: ${JSON.stringify(violations.slice(0, 30))}` : '',

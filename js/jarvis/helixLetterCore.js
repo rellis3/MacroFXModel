@@ -86,14 +86,23 @@ export function expiryBlock(j) {
     ladders: Object.fromEntries(pairs.map(p => [p, { spot: j.spot?.[p] ?? null, strikes: (day?.pairs?.[p]?.strikes ?? []).slice(0, 30) }])) };
 }
 
-/** THE RATES PAGE (from /api/g10-rates): each G10 currency's 2y and 10y yield, their 20-day change in bp, the 10y-2y curve, and the 2y gap to the US 2y with its 30-day spark. */
-export function ratesBlock(j) {
+/** THE RATES PAGE (from /api/g10-rates): each G10 currency's 2y and 10y yield, their 20-day change in bp, the 10y-2y curve, and the 2y gap to the US 2y with its 30-day spark.
+ *  facts (2026-12-23): the 2-year, its 20-session change and the gap are the core rates-read's, as are the US 10-year and the US slope. The other countries' daily 10-year and the
+ *  sparks stay with this route: the core holds those 10-years monthly only. */
+export function ratesBlock(j, facts = null) {
   if (!j?.ok || !Array.isArray(j.rows)) return null;
   const rows = j.rows.filter(x => x && !x.missing && fin(x.short?.value)).map(x => ({
     ccy: x.ccy, y2: r(x.short.value, 3), y10: fin(x.long?.value) ? r(x.long.value, 3) : null, c2: r(x.short.chg20bp, 1), c10: fin(x.long?.chg20bp) ? r(x.long.chg20bp, 1) : null,
     curve: fin(x.long?.value) ? r((x.long.value - x.short.value) * 100, 0) : null, gap2: fin(x.gapShort?.bp) ? r(x.gapShort.bp, 1) : null, gapChg: fin(x.gapShort?.chg20bp) ? r(x.gapShort.chg20bp, 1) : null,
     spark: Array.isArray(x.gapShort?.spark) ? x.gapShort.spark.slice(-30).map(v => r(v, 1)) : [], date: x.short.date ?? null, stale: !!(x.short.stale || x.long?.stale),
   }));
+  const F = facts?.rates; for (const x of F ? rows : []) {
+    const c = F.ccys?.[x.ccy], u = x.ccy === 'USD' ? F.us : null;
+    if (c?.y2 != null) { x.y2 = r(c.y2, 3); x.date = c.y2Date ?? x.date; if (fin(c.y2C20)) x.c2 = r(c.y2C20, 1); x.core = true; }
+    if (c?.gap != null) { x.gap2 = r(c.gap, 1); x.gapDate = c.gapDate ?? null; if (fin(c.gapC20)) x.gapChg = r(c.gapC20, 1); }
+    if (fin(u?.y10)) { x.y10 = r(u.y10, 3); if (fin(u.y10C20)) x.c10 = r(u.y10C20, 1); }
+    x.curve = u && fin(u.slope) ? r(u.slope, 0) : fin(x.y10) ? r((x.y10 - x.y2) * 100, 0) : null;
+  }
   return rows.length ? { asOf: j.asOf ?? null, rows } : null;
 }
 
@@ -172,7 +181,7 @@ export function awardsOf(markets, ranges, rates) {
     if (Math.abs(run.streak) >= 3) out.push({ id: 'streak', award: run.streak > 0 ? 'Still Wired' : 'Still Snoozing', who: run.name, fact: `${Math.abs(run.streak)} days in a row ${run.streak > 0 ? 'wider' : 'narrower'} than its 60-day median`, rule: 'The longest run of days on one side of the market\'s own median range.' });
   }
   const yr = (rates?.rows ?? []).filter(x => fin(x.c2)).sort((a, b) => Math.abs(b.c2) - Math.abs(a.c2))[0];
-  if (yr && Math.abs(yr.c2) >= 5) out.push({ id: 'yield', award: 'Biggest Bond Mood Swing', who: `${yr.ccy} 2-year`, fact: `${yr.c2 > 0 ? 'up' : 'down'} ${Math.abs(yr.c2).toFixed(0)}bp in 20 days, to ${yr.y2.toFixed(2)}%`, rule: 'The largest 20-day change in a G10 2-year yield.' });
+  if (yr && Math.abs(yr.c2) >= 5) out.push({ id: 'yield', award: 'Biggest Bond Mood Swing', who: `${yr.ccy} 2-year`, fact: `${yr.c2 > 0 ? 'up' : 'down'} ${Math.abs(yr.c2).toFixed(0)}bp in 20 sessions, to ${yr.y2.toFixed(2)}%`, rule: 'The largest 20-day change in a G10 2-year yield.' });
   return out;
 }
 
@@ -208,7 +217,7 @@ export function buildWeeklyEdition({ blk, items, ed = null, sat, now = Date.now(
     note: 'Description and education, not advice. Built from the same week data and words as the Helix Week in Review programme.',
   };
   try { e.positioning = positioningBlock(extras.cot); } catch { e.positioning = null; }
-  try { e.charts = chartsBlock(extras.charts); } catch { e.charts = null; }
+  try { e.charts = chartsBlock(extras.charts, extras.facts ?? null); } catch { e.charts = null; }
   if (ed) e.editor = { headline: ed.headline, dek: ed.dek, story: ed.story ? { title: ed.story.title, text: ed.story.text, cards: [] } : undefined,
     three: (ed.layers ?? []).map(l => ({ title: l.title, text: [l.happened, l.reaction].filter(Boolean).join(' '), expected: l.expected || null, told: l.told || null, watch: null, level: null })),
     puzzle: ed.puzzle ?? null, people: ed.people ?? null, next: ed.next ?? null, signoff: ed.signoff ?? null, weekly: true };
@@ -235,7 +244,7 @@ export function buildWeekAheadEdition({ blk, items, sun, now = Date.now(), extra
     note: 'Description and education, not advice, never which way. Built from the same week data and words as the Helix Week Ahead programme.',
   };
   try { e.positioning = positioningBlock(extras.cot); } catch { e.positioning = null; }
-  try { e.charts = chartsBlock(extras.charts); } catch { e.charts = null; }
+  try { e.charts = chartsBlock(extras.charts, extras.facts ?? null); } catch { e.charts = null; }
   try { e.scenarios = scenariosBlock(blk?.scenarios); } catch { e.scenarios = null; }
   // the week's impact strip (2026-12-14): every release with a measured first half hour against an ordinary one (the release book), in time order
   e.impact = (blk?.scenarios?.strip ?? []).filter(x => fin(x.x30)).slice(0, 30).map(x => ({ when: `${String(x.day ?? '').slice(0, 3)} ${x.time ?? ''}`.trim(), ccy: x.ccy ?? null, event: publicText(String(x.event ?? '')).slice(0, 50), x30: r(x.x30, 2), stated: !!x.stated, cb: !!x.cb }));
@@ -308,7 +317,7 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
     // the macro chain as the programme drew it (2026-12-11: the printed chapter was one line where the video has a diagram): counts and the broken links' names
     chain: inp?.chain && fin(inp.chain.holding) ? { holding: inp.chain.holding, broken: fin(inp.chain.broken) ? inp.chain.broken : 0, quiet: fin(inp.chain.quiet) ? inp.chain.quiet : null,
       links: (inp.chain.brokenShort ?? []).map(x => publicText(String(x)).slice(0, 60)).filter(Boolean).slice(0, 12) } : null,
-    rates: ratesBlock(extras.rates), stress: stressBlock(extras.stress), plumbing: plumbingBlock(extras.funding, extras.fundingRead), ranges: rangesBlock(extras.terrain, label),
+    rates: ratesBlock(extras.rates, extras.facts), stress: stressBlock(extras.stress), plumbing: plumbingBlock(extras.funding, extras.fundingRead), ranges: rangesBlock(extras.terrain, label),
     note: 'Description and education, not advice. Built from the same data and words as the Helix programme of the same time.',
   };
   e.awards = awardsOf(e.markets, e.ranges, e.rates);
@@ -316,7 +325,7 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
   try { e.levels = levelsBlock(inp?.rows, extras.vf, extras.oi, extras.sr, e.expiries); } catch { e.levels = null; }
   try { e.positioning = positioningBlock(extras.cot); } catch { e.positioning = null; }
   try { e.options = optionsBlock(extras.oi, e.ranges, label); } catch { e.options = null; }
-  try { e.charts = chartsBlock(extras.charts); } catch { e.charts = null; }
+  try { e.charts = chartsBlock(extras.charts, extras.facts ?? null); } catch { e.charts = null; }
   return e;
 }
 
