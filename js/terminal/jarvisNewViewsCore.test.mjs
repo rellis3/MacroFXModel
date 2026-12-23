@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { flipRows, flipHeadline, flipScale, latestCapture, niceTicks, rangePoints, scatterFrame, rangeHeadline, londonClock, bucketDay, slotScale, placePylons, dayHeadline, SLOTS } from './jarvisNewViewsCore.js';
+import { flipRows, flipHeadline, flipScale, latestCapture, niceTicks, rangePoints, rangePointsCore, scatterFrame, rangeHeadline, londonClock, bucketDay, slotScale, placePylons, dayHeadline, SLOTS } from './jarvisNewViewsCore.js';
 
 const prof = spot => [-3, -2, -1, 0, 1, 2, 3].map(k => ({ strike: spot * (1 + k / 100), callOI: k > 0 ? 100 : 20, putOI: k < 0 ? 100 : 20, netGex: k }));
 const entry = (spot, flip, savedAt = '2026-11-26T22:00:00Z') => ({ spot, gammaFlip: flip, gexProfile: prof(spot), savedAt });
@@ -68,4 +68,10 @@ test('placePylons: positions, rank filter, label lanes never overlap', () => {
 test('dayHeadline', () => {
   const b = { n: 2, date: '2026-11-27', total: -0.4, move: Float64Array.from([0.1, -0.5, NaN]) };
   const h = dayHeadline(b, 'NQ'); assert.equal(h.hero, 'NQ −0.40%'); assert.match(h.sub, /1 quarter-hours up, 1 down/); assert.equal(dayHeadline(null, 'NQ'), null);
+});
+
+test('rangePointsCore: the core\'s range-used rows as points; used is the core\'s number, never recomputed (2026-12-22, one definition)', () => {
+  const p = rangePointsCore({ A: { used: 0.71, medianPct: 0.59, rangePct: 0.418 }, B: { used: 1.4, medianPct: 1, rangePct: 1.4 }, C: { used: null, why: 'no forecast' }, D: { used: 0.5, medianPct: 0, rangePct: 0.2 } });
+  assert.deepEqual(p.map(x => x.key), ['B', 'A']); assert.equal(p[1].used, 0.71); assert.equal(p[1].x, 0.59); assert.equal(p[1].y, 0.418); assert.equal(p[0].p75, null);
+  assert.deepEqual(rangePointsCore(null), []);
 });

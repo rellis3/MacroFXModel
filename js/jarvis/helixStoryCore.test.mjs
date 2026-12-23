@@ -1,7 +1,7 @@
 // node js/jarvis/helixStoryCore.test.mjs: the morning story's facts, check and cards (description only; every figure from the analysts' own text)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { storyContext, contextFacts, missingContext } from './helixStoryCore.js';
+import { storyContext, contextFacts, contextPrompt, missingContext, creditFact, quotesLine, sameWords, dayWords, eventCause, movedOnEvent, factSection } from './helixStoryCore.js';
 import { storyFacts, storyPrompt, checkStory, storyFor, storyHead, storyLead, storyLines, storyLineSafe, storyLineClaims, factUnits, lostFigures, STORY_SYSTEM } from './helixStoryCore.js';
 
 const RUN = { date: '2026-12-07', analysts: {
@@ -124,7 +124,7 @@ const CTX_IN = {
     { id: 'fed', text: "The Fed's Treasury bill holdings +$18bn over 4 weeks ($599bn held)." },
     { id: 'through', text: 'SOFR minus IORB +2bp on 17 Dec (mid-month tax and settlement date).' } ] },
     items: [{ id: 'basisTrade', stat: { value: -820, change: -40 } }] },
-  credit: { state: 'widening', stressFloorBp: 450, rows: [{ id: 'BAMLH0A0HYM2', oas: 376, pctile1y: 100, chg20d: 31 }] },
+  credit: { state: 'widening', stressFloorBp: 450, rows: [{ id: 'BAMLH0A0HYM2', oas: 376, asOf: '2026-12-11', pctile1y: 100, chg20d: 31 }] },
   basis: { state: 'dollars dear', rows: [{ ccy: 'EUR', basis: 3 }, { ccy: 'JPY', basis: -35 }] },
 };
 test('storyContext builds one rule per topic, each with its figures', () => {
@@ -139,10 +139,106 @@ test('missingContext: the 18 Dec line fails, the same line with its context pass
   const r = storyContext(CTX_IN);
   assert.deepEqual(missingContext("The Fed's reverse repo buffer is nearly empty.", r).map(m => m.id), ['funding']);
   assert.equal(missingContext("The reverse repo pot is empty, as it has been all year, but reserves are flat and the Fed is adding through bill buying. Repo traded just above the floor, on mid-month tax dates.", r).length, 0);
-  assert.deepEqual(missingContext('What riskier companies pay to borrow is at its highest in a year.', r)[0].missing.length, 2);
-  assert.equal(missingContext('High-yield spreads widened 31 basis points in a month, still below the 450 the desk calls stress.', r).length, 0);
+  // credit (2026-12-22): the rule supplies the sentence; a line that raises credit carries it word for word or fails, however much context it writes itself
+  assert.deepEqual(missingContext('What riskier companies pay to borrow is at its highest in a year.', r)[0].missing.length, 1);
+  assert.match(missingContext('What riskier companies pay to borrow is at its highest in a year.', r)[0].missing[0], /^the core credit line, word for word: "US high-yield credit spread, as of 11 December: 376 basis points/);
+  assert.equal(missingContext('High-yield spreads widened 31 basis points in a month, still below the 450 the desk calls stress.', r).length, 1, 'its own wording of the same facts is not the core line');
+  assert.equal(missingContext(`Credit, in one line. ${CREDIT_LINE}`, r).length, 0);
+  assert.equal(missingContext('US high-yield credit spread, as of 11 December: 376bp, the 100th percentile of the past year, 31bp wider over 20 sessions; the desk\'s stress line is 450bp.', r).length, 0, 'the print clean-up\'s bp form is the same words');
+  assert.equal(missingContext('Credit widens while risk fear fades.', r).length, 1, 'a bare "credit widens" raises credit too');
   assert.equal(missingContext('Gold sits mid-range.', r).length, 0);
+  // an older board with no percentile: the rule falls back to the two things that must be said
+  const old = storyContext({ credit: { stressFloorBp: 450, rows: [{ id: 'BAMLH0A0HYM2', oas: 376, chg20d: 31 }] } });
+  assert.equal(old[0].line, undefined); assert.equal(missingContext('High-yield spreads widened 31 basis points in a month, still below the 450 the desk calls stress.', old).length, 0);
 });
+const CREDIT_LINE = "US high-yield credit spread, as of 11 December: 376 basis points, the 100th percentile of the past year, 31 basis points wider over 20 sessions; the desk's stress line is 450 basis points.";
+test('ONE CREDIT LINE: level, percentile with its window, change with its window, the date and the stress line; no label word', () => {
+  const f = creditFact(CTX_IN.credit);
+  assert.deepEqual(f, { oas: 376, pct: 100, pctWindow: 'the past year', chg: 31, chgWindow: '20 sessions', asOf: '2026-12-11', stressBp: 450, line: CREDIT_LINE });
+  assert.doesNotMatch(f.line, /widening|tight\b|improving|calm/, 'the board\'s state word is not part of the line');
+  assert.match(creditFact({ rows: [{ id: 'BAMLH0A0HYM2', oas: 365, asOf: '2026-12-18', pctile1y: 96, chg20d: -11 }] }).line, /365 basis points, the 96th percentile of the past year, 11 basis points tighter over 20 sessions; the desk's stress line is 450 basis points\.$/);
+  assert.match(creditFact({ rows: [{ id: 'BAMLH0A0HYM2', oas: 365, pctile1y: 51, chg20d: 0 }] }).line, /^US high-yield credit spread: 365 basis points, the 51st percentile of the past year, unchanged over 20 sessions/);
+  assert.equal(creditFact({ rows: [{ id: 'BAMLH0A0HYM2', oas: 365, chg20d: -11 }] }), null); assert.equal(creditFact(null), null);
+  assert.equal(dayWords('2026-12-01'), '1 December'); assert.equal(dayWords('x'), '');
+  assert.ok(quotesLine(`Before. ${CREDIT_LINE.toUpperCase()} After.`, CREDIT_LINE)); assert.ok(!quotesLine('US high-yield credit spread: 376 basis points.', CREDIT_LINE)); assert.ok(!quotesLine('anything', ''));
+  assert.equal(sameWords('365 Basis Points, the 96th  percentile; 4.5 percent.'), '365bp the 96th percentile 4.5%');
+  // the prompt asks for the sentence as written, and the rule's note is the sentence (so its figures are facts)
+  const r = storyContext(CTX_IN), p = contextPrompt(r);
+  assert.ok(p.includes(`EITHER do not mention it at all, OR include this sentence exactly as written, word for word`)); assert.ok(p.includes(`"${CREDIT_LINE}"`)); assert.ok(contextFacts(r).includes(CREDIT_LINE));
+});
+test('checkStory: a credit story passes only with the core line, and its figures are then facts', () => {
+  const r = storyContext(CTX_IN), facts = storyFacts(RUN) + contextFacts(r);
+  const gold = t => ({ key: 'GOLD', title: t, figure: '', figLabel: '', say: 'Gold is holding inside its range this morning while dealers are modelled long gamma above the flip, and the desk reads the day as quiet so far with nothing new.' });
+  const thesis = { headline: 'A quiet morning across markets', say: 'Markets are quiet this morning. Gold holds its range and currencies drift, with nothing on the calendar to change that before the afternoon data.' };
+  const own = { key: null, title: 'High yield spreads at a one-year high', figure: '', figLabel: '', say: 'US high yield spreads sit at 376 basis points, the highest in a year, up 31 basis points over 20 sessions, which is still below the 450 basis point level the desk calls stress this morning.' };
+  const quoted = { key: null, title: 'What riskier companies pay to borrow', figure: '376bp', figLabel: 'US high-yield spread', say: `${CREDIT_LINE} Equities fell in the same window, and the desk reads the two as moving together rather than one behind the other.` };
+  const a = checkStory({ thesis, stories: [gold('Gold holds'), gold('Gold again'), own] }, facts, r);
+  assert.ok(a.ok); assert.equal(a.story.stories.length, 2); assert.ok(a.dropped.some(d => /missing context on high-yield or credit spreads .*the core credit line, word for word/.test(d)), a.dropped.join(' | '));
+  const b = checkStory({ thesis, stories: [gold('Gold holds'), quoted, gold('Gold again')] }, facts, r);
+  assert.ok(b.ok, b.reason); assert.deepEqual(b.story.stories.map(s => s.title), ['Gold holds', 'What riskier companies pay to borrow', 'Gold again']); assert.deepEqual(b.dropped, []);
+});
+
+// "<MOVED> ON <EVENT>" and "<MOVED> AFTER <EVENT>" (the 22 Dec review). Marked (stored): the sentence as it stands in a stored story, Letter edition, desk
+// newsletter or /api/moved-why headline of 14 to 22 December 2026; the others are written to the same patterns.
+const CAUSE_YES = [
+  'Oil has jumped on a Hormuz tanker attack overnight, and the BoE, ECB and BoJ all decide policy in the next day.',                 // stored: story thesis, 17 Dec (accepted then)
+  'Oil jumps on Hormuz, but risk gauge stays calm',                                                                                    // stored: story title, 17 Dec
+  'WTI jumped more than 3% overnight after Iran said tankers were on fire in Hormuz, a tier-one wire item.',                           // stored: story, 17 Dec
+  'Oil prices jump more than 3% on escalating Middle East attacks',                                                                    // stored: moved-why headline, 22 Dec
+  'Rising Saudi exports and Red Sea shipping attacks pressure crude lower.',                                                           // stored: Letter wire scene, 22 Dec
+  'Gold at three-week low; softness tied to waiting on US PCE inflation data.',                                                        // stored: Letter wire scene, 22 Dec
+  "Oil's 4% rise on the Iranian tanker attacks is the named flip.",                                                                    // stored: desk newsletter, 18 Dec
+  'The dollar is firm, credit spreads are at one-year highs and oil is up 4% on Iranian tanker attacks.',                              // stored: desk newsletter standfirst, 18 Dec
+  'Dollar eases after the Bank of Japan hikes.',                                                                                       // stored: Letter editor, 18 Dec
+  'Oil rose overnight after a tanker attack near Hormuz.',                                                                             // stored: Letter editor, 17 Dec
+  'Hot core US inflation has raised the odds of a Fed rate rise, and the dollar firmed after it.',                                     // stored: Letter editor, 16 Dec
+  'Stocks slide as AI sentiment falters again, Middle East attacks push up oil prices',                                                // stored: moved-why headline, 22 Dec (the old verb list)
+  'Sterling slipped 0.3 percent on weak retail sales.', 'The yen strengthened after a hot Japanese CPI print.', 'Nasdaq is down 1.2 percent on AI worries.', 'The move was blamed on thin liquidity.',
+];
+const CAUSE_NO = [
+  'WTI crude rose 3.33 percent on the session, about 0.9 times its typical daily move over the past year.',                            // the story of last resort's own wording
+  'Printed around then, at 09:14: UKMTO says tanker hit off Iraq on Monday, Iraq says oil tanker struck by projectile.',               // stored: moved-why headline, 22 Dec
+  'SOFR rose 3 basis points on 18 December, a mid-month tax and settlement date.',                                                     // stored: the funding context, 22 Dec
+  'Gold is down 0.86% so far, 0.6 times its usual move.',                                                                              // stored: Letter, 22 Dec
+  'The offshore dollar premium is narrowing on the cross-currency basis the same day.',                                                // stored: story thesis, 18 Dec
+  'The yen quietly gains on almost everyone.',                                                                                         // stored: Letter editor, 22 Dec
+  'The headlines are busy: rising Saudi exports and attacks on Red Sea shipping.',                                                     // stored: Letter editor, 22 Dec
+  'Gold usually likes falling real yields (interest after inflation).',                                                                // stored: Letter editor, 16 Dec
+  'Speculators are net short euro at minus 9.36 percent of open interest, crowded the same way on both surveys.',                      // stored: story, 21 Dec
+  'The US curve itself bear-flattened 9 basis points, two-year up, ten-year down.',                                                    // stored: story, 21 Dec
+  'High yield spreads rose to a one-year high in the same window as the Fed hike.',                                                    // the house wording for coincidence
+  'The two-year yield is 4.81 percent, up 7 basis points on the week.', 'Nasdaq rose after a five-day slide.', 'Gold slipped after rising for three days.', 'The drop came straight after the print.', 'The euro fell 0.3 percent on the day while the yen gained.',
+];
+test('the causal check: "<moved> on <event>" and "<moved> after <event>" are causes; ordinary uses of on and after are not', () => {
+  assert.ok(CAUSE_YES.length >= 12 && CAUSE_NO.length >= 12);
+  for (const s of CAUSE_YES) assert.equal(storyLineClaims(s), 'cause', s);
+  for (const s of CAUSE_NO) assert.equal(storyLineClaims(s), null, s);
+  // the event form alone (what every Helix text is checked for; the story adds the verb list)
+  assert.equal(eventCause('Oil has jumped on a Hormuz tanker attack.'), true); assert.equal(movedOnEvent('Oil has jumped on a Hormuz tanker attack.'), true);
+  assert.equal(eventCause('Normally that kind of unease sends money into gold.'), false); assert.equal(storyLineClaims('Normally that kind of unease sends money into gold.'), 'cause');
+  assert.equal(eventCause('Red Sea shipping attacks pressure crude lower.'), true); assert.equal(movedOnEvent('Red Sea shipping attacks pressure crude lower.'), false);
+  assert.match(STORY_SYSTEM, /never "X fell on Y" or "X rose after Y" for an event Y/);
+});
+test('17 Dec 2026: the story that went out with "Oil has jumped on a Hormuz tanker attack" is now refused', () => {
+  const obj = { thesis: { headline: 'Oil jumps while three central banks decide', say: 'Oil has jumped on a Hormuz tanker attack overnight, and the Bank of England, the ECB and the Bank of Japan all decide policy in the next day, with the dollar steady.' },
+    stories: [GOOD.stories[0], GOOD.stories[1]] };
+  const c = checkStory(obj, FACTS);
+  assert.equal(c.ok, false); assert.match(c.reason, /asserts an untested cause: "Oil has jumped on a Hormuz tanker attack/);
+});
+test('the story prompt carries the core facts and the releases ahead, and their figures become facts', () => {
+  const core = 'CORE FACTS (the site\'s own numbers and words; quote them, never restate them in your own figures or labels):\n- Risk: ... "Core risk state: neutral, score 0.00 on a scale of minus 2 to plus 2 (closes of 21 December)."';
+  const releases = 'TIER-1 RELEASES IN THE NEXT 36 HOURS, ...\n- Core PCE Price Index m/m (USD), due Wednesday 23 December at 13:30 London: over 30 past PCE releases the typical move in the first 30 minutes was Gold 0.21 percent (30 releases).';
+  const extraFacts = factSection('core', ['Core risk state: neutral, score 0.00 on a scale of minus 2 to plus 2 (closes of 21 December).']) + factSection('releases ahead', ['Gold 0.21 percent (30 releases)']);
+  const p = storyPrompt(RUN, [], { core, releases, extraFacts });
+  assert.ok(p.includes(core)); assert.ok(p.includes(releases)); assert.match(p, /## core\n- Core risk state: neutral/); assert.match(p, /Write the story as JSON\.$/);
+  assert.ok(p.indexOf('## releases ahead') < p.indexOf('CORE FACTS'), 'the fact lines sit with the reports, the instructions after');
+  assert.equal(storyPrompt(RUN, []), storyPrompt(RUN, [], {}), 'no extras: the prompt as before'); assert.equal(factSection('core', []), ''); assert.equal(factSection('core', [null, '']), '');
+  // a figure quoted from the release study is accepted by the figure check when its line is in the facts
+  const units = factUnits(storyFacts(RUN) + extraFacts);
+  assert.deepEqual(lostFigures('Gold has typically moved 0.21 percent in the first half hour after the release.', units), []);
+  assert.equal(lostFigures('Gold has typically moved 0.35 percent in the first half hour after the release.', units).length, 1);
+});
+
 test('checkStory drops a story that lacks its context and refuses a bare thesis', () => {
   const r = storyContext(CTX_IN);
   const facts = storyFacts(RUN) + contextFacts(r);

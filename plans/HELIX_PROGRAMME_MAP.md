@@ -38,6 +38,25 @@ figure in the analysts' own text. Each output below uses it differently.
 - Description and explanation only. No long/short on assets, no "if it breaks X, next is Y". Other people's positioning ("speculators are net short", "dealers hold negative gamma") is a fact and may be said with its holder named.
 - Every number from the data; a refused story leaves the programme on its templates.
 
+## Quote the core (owner, 2026-12-22)
+
+"Analysis on Helix and the desk terminal should be the same. Helix is the brain of all my analysis and anywhere it's used it's the same." The rule every
+output keeps: **Helix never calculates its own number or chooses its own word for a quantity the core holds. It quotes the core, with the date.**
+
+| Quantity | The core's answer | How Helix says it |
+|---|---|---|
+| Risk | `/api/core/risk-state`: direction, score, the closes behind it | "Core risk state: neutral, score 0.00 on a scale of minus 2 to plus 2 (closes of 21 December)." Today's session colour is separate and named: "Today so far equities are down 1.2 typical moves." |
+| Credit | `/api/credit-board`: US high-yield spread | One sentence with the level, the percentile and its window, the change and its window, the date and the stress line, word for word, or credit is not mentioned |
+| A day's range | `/api/core/vol-forecast` `hl_p50` (the ladder's median high-to-low) | "The forecast median day range, from the vol forecast for 22 December" |
+| Policy rates, 2-year yields and gaps | `/api/core/rates-read` | The figure as held, with its date |
+| The call on a market | `/api/core/bias-call` | Published outputs never state it; they may not put conviction or edge words on a market whose grade is not "validated rule". The Ask panel (owner only) states it with its grade and top layers |
+| What a release has done | The release reaction study (`js/releasePlaybook.js impactView`, `releasesAheadLines`) | The typical size with its count; under 10 releases, no figure; never a direction |
+| What moved and why | `/api/moved-why` | "Headlines in the window": what printed, when, and the move in the 30 minutes after. A record of timing, never a cause |
+
+`js/jarvis/helixConsistency.js` builds the day's facts (`coreFacts`), gives them to each writer (`factsPrompt`) and checks each text (`contradictions`): the morning
+story (a contradiction is a refusal reason), the Letter's AI Editor (a field that contradicts is dropped), the programme's own scene texts (stored on the edition,
+Telegram when anything is found) and the desk newsletter before it is archived (corrected from the core, then what still contradicts is removed; it is never blocked).
+
 ## Still to build (owner's list, 2026-12-07)
 
 - Levels in Curry's style without direction: the line, its measured hit rate, nothing about what to do there.

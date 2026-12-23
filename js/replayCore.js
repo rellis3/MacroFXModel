@@ -295,7 +295,7 @@ export function coverageRows(meta) {
     note: meta.instrument?.oi ? `${c.oi?.days ?? 0} nightly captures. A level appears when its capture was saved (about 06:45 London the next morning), so the replay shows the previous night's book, as it was then. Before ${c.oi?.from ?? 'the first capture'} nothing is shown. Intraday option levels exist only for the S&P and Nasdaq (a 15-minute Cboe log since 2026-11-01) and are not drawn yet.` : 'This market has no option book in the capture.' });
   rows.push({ layer: 'Forecast lines (median, p75)', status: c.forecast?.from ? 'partial' : 'none', from: c.forecast?.from ?? null, to: c.forecast?.to ?? null,
     note: 'The vol forecast archived for each session, drawn from the session open. The archive holds the median and the 75th percentile, not a 90th.' });
-  rows.push({ layer: 'Currency strength (σ)', status: 'full', from: c.candles?.from ?? null, to: 'now',
+  rows.push({ layer: 'Currency strength (typical moves)', status: 'full', from: c.candles?.from ?? null, to: 'now',
     note: 'Rebuilt from the broker bars of all 28 pairs, as of each 15 minutes, with each pair\'s normal move taken only from the bars before that moment.' });
   rows.push({ layer: 'Desk book (the morning read)', status: c.desk?.days?.length ? 'partial' : 'none', from: c.desk?.from ?? null, to: c.desk?.to ?? null,
     note: 'The morning book of each day, shown from the minute it finished, as a lean (long, short, flat) on this market. The currency bias strip and every later update exist only from the day the snapshot capture began.' });

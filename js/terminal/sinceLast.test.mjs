@@ -33,7 +33,7 @@ const rows = [{ id: '2026-11-16T12:30:00Z|CPI', family: 'CPI', name: 'Core CPI m
 test('compare: every section that moved is described in plain words, nothing that did not move is', () => {
   const printed = C.printedBetween(rows, A.ts, B.ts); assert.equal(printed.length, 1, 'only the printed release between the two points');
   const items = C.compare(A, B, { printed, rows }), has = re => items.some(x => re.test(`${x.title} ${x.detail}`));
-  for (const re of [/World stress went from OK to watch/, /Credit went from watch to stress/, /Dollar funding went from OK to watch/, /VIX level flag turned on/, /VIX rose from 18 to 21.5/, /EUR now leads the last four hours/, /EUR's 4-hour strength, then vs now: \+1\.4σ/, /chance of a move at 2026-12-09 went from 80% to 95%/, /Goldilocks to Reflation/, /Correlation between markets went from normal to high/, /Bank of England: a newer statement \(2026-11-05\)/, /2s10s slope steepened by 6 bp/, /VIX went from 18 to 21.5/, /term premium moved/, /Stressed/, /cb-futures feed went missing/, /US CPI printed at 12:30 UTC/]) assert.ok(has(re), String(re));
+  for (const re of [/World stress went from OK to watch/, /Credit went from watch to stress/, /Dollar funding went from OK to watch/, /VIX level flag turned on/, /VIX rose from 18 to 21.5/, /EUR now leads the last four hours/, /EUR's 4-hour strength, then vs now: \+1\.4×/, /chance of a move at 2026-12-09 went from 80% to 95%/, /Goldilocks to Reflation/, /Correlation between markets went from normal to high/, /Bank of England: a newer statement \(2026-11-05\)/, /2s10s slope steepened by 6 bp/, /VIX went from 18 to 21.5/, /term premium moved/, /Stressed/, /cb-futures feed went missing/, /US CPI printed at 12:30 UTC/]) assert.ok(has(re), String(re));
   assert.ok(!has(/1D.*leads/), 'the 1D leader did not change'); assert.ok(!items.some(x => x.key === 'lag-4H'), 'the 4H laggard did not change');
   const rel = items.find(x => x.kind === 'release'); assert.match(rel.detail, /0\.3 against 0\.2 expected \(\+0\.1\)/); assert.match(rel.detail, /Nasdaq moved −0\.70% in the next 30 minutes \(a typical reaction to this kind of release is 0\.\d\d%\)/);
 });
@@ -109,4 +109,15 @@ test('compare: the Fed path is not compared across the core switch', () => {
   assert.equal(fedItem(C.compare(A, Bc, {})), undefined, 'old pull vs core: not compared');
   const Ac = mk(T0, { fed: { src: 'core', meetings: [['2026-12-09', 20, 80, 0]] } });
   assert.ok(fedItem(C.compare(Ac, Bc, {})), 'both core: compared');
+});
+
+// 2026-12-22: a new leader inside the noise floor is not announced (the order flips on noise), and the unit is typical moves, not sigma
+test('strength: a leader change inside the noise floor is not said; the unit is typical moves', () => {
+  const s0 = { h: { '4H': { lead: 'USD', lag: 'CHF', spread: 2, s: { USD: 1.0, EUR: 0.9, CHF: -1.0 } } } };
+  const tight = { h: { '4H': { lead: 'EUR', lag: 'CHF', spread: 2.1, s: { USD: 1.0, EUR: 1.1, CHF: -1.0 } } } };   // EUR ahead by 0.1: inside the 0.25 floor
+  const clear = { h: { '4H': { lead: 'EUR', lag: 'CHF', spread: 2.6, s: { USD: 1.0, EUR: 1.6, CHF: -1.0 } } } };
+  const cmp = (a, b) => C.compare({ ts: T0, d: { strength: a } }, { ts: T1, d: { strength: b } }, { printed: [], rows: [] });
+  assert.ok(!cmp(s0, tight).some(x => x.key === 'lead-4H'), 'no "now leads" inside the noise floor');
+  const it = cmp(s0, clear).find(x => x.key === 'lead-4H');
+  assert.ok(it); assert.match(it.detail, /spread 2\.6 typical moves/); assert.doesNotMatch(`${it.title} ${it.detail}`, /σ/);
 });

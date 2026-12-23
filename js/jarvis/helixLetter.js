@@ -27,6 +27,7 @@ import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { londonDate } from '../terminal/mediaCore.js';
 import { editorPack, EDITOR_SYSTEM, editorPrompt, applyEditor, readingStats, EDITOR_VERSION } from './helixEditorCore.js';
 import { gradeWatch } from './helixLetterData.js';
+import { contradictions, editionParts, issueLine } from './helixConsistency.js';
 import { pushOk } from './helixBroadcast.js';
 
 const INDEX_KEY = 'helix/letter/index.json', KEEP = 400, LIST_TTL = 60_000, ED_TTL = 10 * 60_000;
@@ -55,7 +56,9 @@ export async function mount(app, deps) {
     // the last issue's watch levels, graded in code against this issue's Levels Map (the Editor is told, and the page prints the result)
     let graded = [];
     try { const pe = prevEntry?.id ? await r2.getJSON(editKey(prevEntry.id)).catch(() => null) : null; graded = gradeWatch(pe?.fields?.three, e.levels).map(g => ({ ...g, from: prevEntry.id })); } catch { graded = []; }
-    const t0 = Date.now(), pack = editorPack({ ...e, graded }, prevEntry);
+    // QUOTE THE CORE (2026-12-22): the day's core facts go into the pack and guard what comes back; none (a read failed) = the Editor runs as before
+    let facts = null; try { facts = typeof deps.coreFacts === 'function' ? await deps.coreFacts(e.date) : null; } catch { facts = null; }
+    const t0 = Date.now(), pack = editorPack({ ...e, graded }, prevEntry, facts);
     let rec;
     try {
       const reply = await deps.callModel({ task: 'helix-letter-editor', system: EDITOR_SYSTEM, prompt: editorPrompt(pack), maxTokens: 16000, label: `helix-letter-editor:${e.id}` });
@@ -63,7 +66,7 @@ export async function mount(app, deps) {
       if (!out || typeof out !== 'object') throw new Error(`the editor returned no JSON (stop: ${reply?.stop_reason ?? '?'})`);
       // A NUMBER NEVER TRAVELS ALONE (2026-12-19): the morning story's context rules drop a field that raises funding, credit, positioning or currencies without its context
       let rules = []; try { rules = typeof deps.contextRules === 'function' ? await deps.contextRules() : []; } catch { rules = []; }
-      const r = applyEditor(out, pack, { rules });
+      const r = applyEditor(out, pack, { rules, facts });
       // THE CLAIMS CHECK (2026-12-19): one call over what survived; a high-severity finding withholds the Editor's words (the edition keeps the programme's own,
       // which came from the checked story). A checker failure does not block: it is stored, as for the story.
       if (r.ok && typeof deps.publishedClaims === 'function') {
@@ -195,6 +198,14 @@ export async function mount(app, deps) {
       const v = validEdition(req.body); if (!v.ok) return res.status(400).json(v);
       if (!r2On()) return res.json({ ok: false, error: 'R2 not configured' });
       const e = { ...req.body, id: v.id };
+      // THE ONE CONSISTENCY CHECK on the programme's own words (the video script and the paper are the same scene texts): stored on the edition and sent to
+      // the owner when it finds anything. It never blocks: the scenes read the core themselves, so a finding here means a scene has drifted and needs a fix.
+      if (DAILY(e) && typeof deps.coreFacts === 'function') {
+        try { const facts = await deps.coreFacts(e.date), found = facts ? contradictions(editionParts({ ...e, editor: null }), facts) : [];
+          e.consistency = { at: new Date().toISOString(), checked: !!facts, found: found.slice(0, 20) };
+          if (found.length && typeof deps.consistencyNote === 'function') Promise.resolve(deps.consistencyNote(`Helix Letter ${v.id} (and its video script): ${found.length} contradiction${found.length === 1 ? '' : 's'} with the core in the programme's own words.\n${found.slice(0, 5).map(x => `- ${issueLine(x)}`).join('\n')}`)).catch(() => {});
+        } catch (err) { e.consistency = { at: new Date().toISOString(), checked: false, error: String(err?.message ?? err).slice(0, 160) }; }
+      }
       await r2.putJSON(`helix/letter/${v.id}.json`, e);
       const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] };
       const editions = [indexEntry(e), ...(idx.editions ?? []).filter(x => x.id !== v.id)].sort(newestFirst).slice(0, KEEP);

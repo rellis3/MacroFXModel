@@ -110,25 +110,34 @@ export function overlayYields({ mvs, official = {} }) {
 // ── how much of the day's range is used ────────────────────────────────────────────────────────────────────────────────────────────────
 export const PACE_QUIET = 0.75, PACE_ACTIVE = 1.25;
 /**
- * session = getSessionStatus(): { instruments: { NAME: { hl (range so far, % of the open), forecast: { hl_median }, bar_count (hours since London midnight) } } }.
- * used = range so far / the forecast day's median range. pace = used / sqrt(share of the day gone): a random walk's range grows with the square root of
- * time, so pace 1.0 = about as wide as the forecast implies for this hour. A size reading only.
+ * RANGE USED IS THE CORE'S ONE NUMBER (js/core/rangeUsed.js, owner 2026-12-22): today's high minus low since 00:00 London over the forecast's fitted
+ * median daily high-low range for the London date. `core` = the core's rows by market ({ NAME: { used, rangePct, medianPct, forecastDate, basis } });
+ * this function never computes range used itself (until 2026-12-22 it divided the session range by the forecaster's older hl_median line, and after
+ * 22:00 London by tomorrow's forecast). Without the core's rows it answers not ok: no fallback to the old definition.
+ * session = getSessionStatus(): only its bar_count (hours since London midnight) is read, for the pace.
+ * pace = used / sqrt(share of the day gone): a random walk's range grows with the square root of time, so pace 1.0 = about as wide as the forecast
+ * implies for this hour. A size reading only.
  */
-export function rangeState(session, { minHours = 2 } = {}) {
+export function rangeState(session, { minHours = 2, core = null } = {}) {
   if (!session?.instruments) return { ok: false, error: 'no session status' };
+  if (!core) return { ok: false, error: 'the core range-used rows are not available (no figure is shown from another definition)' };
   const rows = [];
+  let forecastDate = null;
   for (const [name, s] of Object.entries(session.instruments)) {
-    if (!s || s.error || !fin(s.hl) || !fin(s.forecast?.hl_median) || s.forecast.hl_median <= 0 || !fin(s.bar_count)) continue;
-    const used = s.hl / s.forecast.hl_median, frac = Math.min(1, s.bar_count / 24);
-    if (s.bar_count < minHours) { rows.push({ name, used: r2(used), hours: s.bar_count, pace: null, state: 'early', hl: s.hl, forecast: s.forecast.hl_median }); continue; }
+    const c = core[name];
+    if (!s || s.error || !c || !fin(c.used) || !fin(s.bar_count)) continue;
+    const used = c.used, frac = Math.min(1, s.bar_count / 24);
+    forecastDate ??= c.forecastDate ?? null;
+    if (s.bar_count < minHours) { rows.push({ name, used: r2(used), hours: s.bar_count, pace: null, state: 'early', hl: c.rangePct ?? null, forecast: c.medianPct ?? null, basis: c.basis ?? null }); continue; }
     const pace = used / Math.sqrt(frac);
-    rows.push({ name, used: r2(used), hours: s.bar_count, pace: r2(pace), state: pace >= PACE_ACTIVE ? 'active' : pace <= PACE_QUIET ? 'quiet' : 'normal', hl: s.hl, forecast: s.forecast.hl_median });
+    rows.push({ name, used: r2(used), hours: s.bar_count, pace: r2(pace), state: pace >= PACE_ACTIVE ? 'active' : pace <= PACE_QUIET ? 'quiet' : 'normal', hl: c.rangePct ?? null, forecast: c.medianPct ?? null, basis: c.basis ?? null });
   }
   const judged = rows.filter(r => r.pace != null);
   const n = { active: 0, quiet: 0, normal: 0 }; for (const r of judged) n[r.state]++;
   const market = !judged.length ? null : n.active >= judged.length * 0.5 ? 'active' : n.quiet >= judged.length * 0.5 ? 'quiet' : 'mixed';
   const line = !judged.length ? 'Too early in the London day to judge the range used.' : market === 'active' ? `Most markets are wider than the forecast day implies for this hour (${n.active} of ${judged.length} active).` : market === 'quiet' ? `Most markets are narrower than the forecast day implies for this hour (${n.quiet} of ${judged.length} quiet): small moves so far, not that there is no direction.` : `A mix: ${n.active} active, ${n.normal} normal, ${n.quiet} quiet of ${judged.length}.`;
-  return { ok: rows.length > 0, rows: rows.sort((a, b) => (b.pace ?? -1) - (a.pace ?? -1)), counts: n, market, line, basis: 'range so far from London midnight against the forecast median range, scaled by the share of the day gone (square-root of time)' };
+  return { ok: rows.length > 0, rows: rows.sort((a, b) => (b.pace ?? -1) - (a.pace ?? -1)), counts: n, market, line, forecastDate, source: '/api/core/range-used',
+    basis: "range used = today's high minus low since 00:00 London over the forecast's fitted median daily high-low range (the core's one definition), scaled by the share of the day gone (square-root of time) for the pace" };
 }
 
 // ── correlation regime of the majors, from hourly returns ────────────────────────────────────────────────────────────────────────────────
@@ -172,8 +181,8 @@ export function corrRegime(h1, { win = 120, step = 6, minHistory = 12 } = {}) {
 // ── the price read, beside the analyst's dawn read ──────────────────────────────────────────────────────────────────────────────────────
 export const LEAN = 0.5;
 /**
- * strength = /api/ccy-strength; analyst = { USD: { bias }, ... } (the desk's dawn book: the sign is the lean).
- * The price read per currency is a rule over the 4H and 1D strength in σ: FIRM when both are at least +0.5σ, SOFT when both are at most −0.5σ, MIXED otherwise.
+ * strength = the terminal's one strength read (js/terminal/ccyStrengthRead.js fromCore: the core dataset; the 4H and 1D windows keep the /api/ccy-strength shape); analyst = { USD: { bias }, ... } (the desk's dawn book: the sign is the lean).
+ * The price read per currency is a rule over the 4H and 1D strength in typical moves (×; labelled σ until 2026-12-22, same numbers): FIRM when both are at least +0.5×, SOFT when both are at most −0.5×, MIXED otherwise.
  * It is a description of how the currency has been moving, in prices, and is compared with the dawn read by sign only. Disagreement is flagged in plain words.
  */
 export function priceRead({ strength, analyst }) {
@@ -196,7 +205,7 @@ export function priceRead({ strength, analyst }) {
     rows.push({ ccy, s4h: fin(a) ? r1(a) : null, s1d: fin(b) ? r1(b) : null, read, analyst: fin(bn) ? bn : null, state });
   }
   const dis = rows.filter(r => r.state === 'disagree');
-  const say = c => `${c.ccy}: the dawn read leans ${c.analyst > 0 ? 'firm' : 'soft'}, but in prices it has been ${c.read === 'soft' ? 'soft' : 'firm'} (${[fin(c.s4h) ? `4H ${sgn(c.s4h, 1)}σ` : null, fin(c.s1d) ? `1D ${sgn(c.s1d, 1)}σ` : null].filter(Boolean).join(', ')})`;
+  const say = c => `${c.ccy}: the dawn read leans ${c.analyst > 0 ? 'firm' : 'soft'}, but in prices it has been ${c.read === 'soft' ? 'soft' : 'firm'} (${[fin(c.s4h) ? `4H ${sgn(c.s4h, 1)}×` : null, fin(c.s1d) ? `1D ${sgn(c.s1d, 1)}×` : null].filter(Boolean).join(', ')})`;
   const line = dis.length ? `${dis.length === 1 ? 'One currency' : `${dis.length} currencies`} where the price read disagrees with the dawn read: ${dis.map(say).join('; ')}.` : 'No currency where the price read disagrees with the dawn read.';
-  return { ok: true, rows, disagree: dis.map(r => r.ccy), line, partial, basis: 'FIRM / SOFT when both the 4H and 1D strength are at least 0.5σ the same way; compared with the dawn read by sign only. A description of recent price movement, not a forecast.' };
+  return { ok: true, rows, disagree: dis.map(r => r.ccy), line, partial, basis: 'FIRM / SOFT when both the 4H and 1D strength are at least 0.5× (typical moves; the two rolling windows, not adjusted for time of day) the same way; compared with the dawn read by sign only. A description of recent price movement, not a forecast.' };
 }

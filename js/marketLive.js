@@ -13,6 +13,8 @@
  * What it is not: a forecast or a call. It describes where each market is now against the morning's lines.
  */
 import { unitOf } from './deskScore.js';
+import { sessionOf } from './core/sessions.js';   // the one set of session windows (owner 2026-12-22): the core owns them, this file reads them
+export { sessionOf };
 
 export const PATH_STEP_MS = 5 * 60_000;
 const LINES = ['p50', 'p75', 'p90'];
@@ -27,10 +29,8 @@ export function legs(name) {
   return m && CCYS.includes(m[1]) && CCYS.includes(m[2]) ? [m[1], m[2]] : null;
 }
 
-// The three sessions by London wall hour: Asia 00:00-06:00 (owner 2026-12-04: "Asia is London midnight to 6am"; it was 00:00-07:00),
-// London 07:00-12:00, New York 12:00-21:00; after 21:00 counts as New York. 06:00-07:00 belongs to no session (null: not counted).
-const _hourFmt = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/London' });
-export const sessionOf = ms => { const h = Number(_hourFmt.format(new Date(ms))); return h < 6 ? 'asia' : h < 7 ? null : h < 12 ? 'london' : 'ny'; };
+// The three sessions by London wall hour come from the core (js/core/sessions.js SESSIONS): Asia 00:00-06:00 (owner 2026-12-04), London 07:00-12:00,
+// New York from 12:00. 06:00-07:00 belongs to no session (null: not counted). Until 2026-12-22 the rule was written here and the core imported it.
 function onSession(m, ms, hi, lo) {
   const k = sessionOf(ms); if (!k) return;
   const s = (m.sess ??= {})[k] ??= { hi, lo };
@@ -71,7 +71,7 @@ export function step(state, prices, nowMs) {
 
 /** The view the page draws. cards: the book's instruments (for the lines and the unit); a card may carry `unit` instead of levels when the
  *  book is from an earlier day (its lines do not apply today, but its p50 distance is still a fair yardstick for the move). */
-export function view(state, cards) {
+export function view(state, cards, used = null) {   // used: the core's range-used rows by market (js/core/rangeUsed.js), copied on, never computed here
   const out = {};
   for (const [n, m] of Object.entries(state?.markets ?? {})) {
     const L = cards?.[n]?.levels, u = unitOf(L) ?? (fin(cards?.[n]?.unit) && cards[n].unit > 0 ? cards[n].unit : null), span = m.hi - m.lo;
@@ -83,10 +83,13 @@ export function view(state, cards) {
       pos: span > 0 ? r2((m.last - m.lo) / span) : null,   // 0 = at the day's low, 1 = at its high
       touched,
       sess: Object.fromEntries(Object.entries(m.sess ?? {}).map(([k, x]) => [k, u ? { hiU: r2((x.hi - m.open) / u), loU: r2((x.lo - m.open) / u) } : { hi: x.hi, lo: x.lo }])),
-      dayType: dayType(u ? (m.last - m.open) / u : null, u ? span / u : null, m.last - m.open, span),
+      where: dayPosition(span > 0 ? (m.last - m.lo) / span : null),   // where price sits in the day's range now, in words (a description, not a day type)
       u: u ? +u.toPrecision(6) : null,
-      // how much of the forecast's p50-to-p50 span the day's range has used (1 = the whole span)
-      spanUsed: L && fin(L.up?.p50) && fin(L.down?.p50) && L.up.p50 > L.down.p50 ? r2(span / (L.up.p50 - L.down.p50)) : null,
+      // RANGE USED, the one definition (js/core/rangeUsed.js, owner 2026-12-22): today's high minus low over the forecast's median daily high-low range.
+      // Copied from the core's rows, never computed here. Until 2026-12-22 this was spanUsed = range / (up p50 - down p50), which overstated: the
+      // medians of the up leg and the down leg do not add up to the median of the whole range (EUR/USD read 95% against 79%).
+      rangeUsed: fin(used?.[n]?.used) ? used[n].used : null,
+      rangeUsedOf: used?.[n] ? { forecastDate: used[n].forecastDate ?? null, basis: used[n].basis ?? null, why: used[n].why ?? null } : null,
       ref: cards?.[n]?.ref ?? null,   // yesterday's high / low / close and this week's open (refLevels)
       path: m.path.filter((_, i, a) => i % 3 === 0 || i === a.length - 1).map(p => p[1]),   // 15-minute closes and the latest, for a sparkline
       pathT: m.path.filter((_, i, a) => i % 3 === 0 || i === a.length - 1).map(p => p[0]),   // their bucket times (ms), for the day replay
@@ -112,14 +115,14 @@ export function ccyStrength(markets) {
 }
 
 /**
- * The day's shape so far, the desk day forecaster's rule: a trend day closes at least half its range from the open; a range day does
- * not. Under half a unit of range it is too early to say ('quiet'). moveU/rangeU in u when there is a unit, else the raw move/range.
+ * Where price sits in the day's range, in words: pos 0 = at the day's low, 1 = at its high. PURELY DESCRIPTIVE. Until 2026-12-22 the cards carried a
+ * day-type word ("trend up", "range") that fired when |move from the open| >= half the range, so gold read "trend down" at 42% of its range after a
+ * full bounce, and the banked tests of a day-type call are NULL (Evidence Book day-type-expansion-fx, day-type-expansion-gold): the word is gone.
  */
-export function dayType(moveU, rangeU, move, range) {
-  if (fin(rangeU) && rangeU < 0.5) return 'quiet';
-  const mv = fin(moveU) ? moveU : move, rg = fin(rangeU) ? rangeU : range;
-  if (!fin(mv) || !fin(rg) || rg <= 0) return null;
-  return Math.abs(mv) >= 0.5 * rg ? (mv > 0 ? 'trend up' : 'trend down') : 'range';
+export const NEAR_EDGE = 0.2;
+export function dayPosition(pos) {
+  if (!fin(pos)) return null;
+  return pos <= NEAR_EDGE ? "near the low of the day's range" : pos >= 1 - NEAR_EDGE ? "near the high of the day's range" : 'mid-range';
 }
 
 // ── the live risk tape: built only from live prices (the FRED risk flags are end-of-day, so they are the morning backdrop, not the tape) ──
@@ -129,7 +132,12 @@ const mean = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
  * Three legs, each in u since the open: equities (up = risk-on), the havens JPY and CHF (strong = risk-off, so counted against) and the
  * commodity currencies AUD and NZD (strong = risk-on). The score is the mean of the legs that have data; risk-on above +0.25, risk-off
  * below -0.25, mixed between. Gold is shown, not scored (it trades as a haven and as a dollar hedge). A description of the tape, not a call.
+ * 2026-12-22: the composite is NOT the site's risk word (that is the core risk state, js/core/riskState.js) and it can hide its own largest leg:
+ * a 1.15u equity fall read "mixed" because NZD rose on its own story. So the equity leg is also returned on its own (`equity`: its move in u, a
+ * word by the same +-0.25 band, the indices counted), for every reader to show beside the composite.
  */
+export const TAPE_BAND = 0.25;
+export const legWord = v => (!fin(v) ? null : v > TAPE_BAND ? 'up' : v < -TAPE_BAND ? 'down' : 'flat');
 export function riskTape(markets, ccyRows) {
   const c = Object.fromEntries((ccyRows ?? []).map(r => [r.ccy, r.score]));
   const eqv = RISK_EQUITY.map(n => markets?.[n]?.nowU).filter(fin), hav = ['JPY', 'CHF'].map(k => c[k]).filter(fin), com = ['AUD', 'NZD'].map(k => c[k]).filter(fin);
@@ -137,7 +145,8 @@ export function riskTape(markets, ccyRows) {
   const parts = [legs.equities, fin(legs.havens) ? -legs.havens : null, legs.commodityFx].filter(fin);
   if (!parts.length) return null;
   const score = r2(mean(parts));
-  return { score, label: score > 0.25 ? 'risk-on' : score < -0.25 ? 'risk-off' : 'mixed', legs };
+  return { score, label: score > TAPE_BAND ? 'risk-on' : score < -TAPE_BAND ? 'risk-off' : 'mixed', legs,
+    equity: fin(legs.equities) ? { u: legs.equities, word: legWord(legs.equities), n: eqv.length, of: RISK_EQUITY.length } : null };
 }
 /** Keep the tape's label history: push a change, return how long the current label has held. hist: [{at, label}] (mutated). */
 export function tapeHistory(hist, tape, nowMs) {
@@ -198,10 +207,12 @@ export function nudges(prev, cur, fired) {
     const was = new Set(prev.markets?.[n]?.touched ?? []);
     for (const l of v.touched ?? []) if (!was.has(l) && /p75|p90/.test(l)) add(`line:${n}:${l}`, `${n} reached its ${l} line (${v.nowU > 0 ? '+' : ''}${v.nowU ?? '?'}u from the open)`);
   }
-  const top = r => r?.[0]?.ccy, bot = r => r?.at(-1)?.ccy;
+  // a leader or laggard is named only when its gap to the next currency clears the window's noise floor (js/core/ccyStrength.js todayRows `clear`):
+  // inside it the order flips on noise, and a "new strongest" message would be the noise
+  const top = r => (r?.[0]?.clear === false ? null : r?.[0]?.ccy), bot = r => (r?.at(-1)?.clear === false ? null : r?.at(-1)?.ccy);
   if (top(prev.ccy) && top(cur?.ccy) && top(prev.ccy) !== top(cur.ccy)) add(`top:${top(cur.ccy)}`, `${top(cur.ccy)} is now the strongest currency today (was ${top(prev.ccy)})`);
   if (bot(prev.ccy) && bot(cur?.ccy) && bot(prev.ccy) !== bot(cur.ccy)) add(`bot:${bot(cur.ccy)}`, `${bot(cur.ccy)} is now the weakest currency today (was ${bot(prev.ccy)})`);
-  if (prev.tape?.label && cur?.tape?.label && prev.tape.label !== cur.tape.label) add(`tape:${cur.tape.label}:${Math.floor(Date.now() / 3600e3)}`, `Risk tape turned ${cur.tape.label} (score ${cur.tape.score > 0 ? '+' : ''}${cur.tape.score}u; equities ${cur.tape.legs.equities ?? '–'}, havens ${cur.tape.legs.havens ?? '–'}, AUD/NZD ${cur.tape.legs.commodityFx ?? '–'})`);
+  if (prev.tape?.label && cur?.tape?.label && prev.tape.label !== cur.tape.label) add(`tape:${cur.tape.label}:${Math.floor(Date.now() / 3600e3)}`, `Live price tape (intraday composite, not the core risk state) turned ${cur.tape.label} (score ${cur.tape.score > 0 ? '+' : ''}${cur.tape.score}u; equities ${cur.tape.legs.equities ?? '–'}, havens ${cur.tape.legs.havens ?? '–'}, AUD/NZD ${cur.tape.legs.commodityFx ?? '–'})`);
   return out;
 }
 

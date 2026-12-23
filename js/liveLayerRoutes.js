@@ -12,7 +12,7 @@
  * One in-flight build serves every viewer; the result is cached 75 s while the FX week is open and 10 min while it is shut (no point re-asking a shut market).
  * Nothing is fetched while no tab is open: the route is only called by a visible terminal. Egress: about 3 KB per call.
  *
- *   mountLiveLayer(app, deps)  deps = { fetchCandles, pricing, selfJson, clMarket, clYield, ylOfficial, YL, getSession, isFxOpen, now }
+ *   mountLiveLayer(app, deps)  deps = { fetchCandles, pricing, selfJson, clMarket, clYield, ylOfficial, YL, getSession, isFxOpen, now, rangeUsed (the core range-used data: js/core/rangeUsed.js) }
  */
 import { overlayEm, overlayIndices, overlayYields, rangeState, corrRegime, parsePricing, quotesClosed, pricingList, INDEX_LIVE, YIELD_LIVE } from './liveLayerCore.js';
 
@@ -48,12 +48,13 @@ export function makeLiveLayer(d) {
   async function build() {
     const t = now(), nowS = Math.floor(t / 1000), part = {};
     const safe = async (k, f) => { try { const v = await f(); part[k] = { ok: true }; return v; } catch (e) { part[k] = { ok: false, error: e.message }; return null; } };
-    const [rawPx, em, refs, ylds, session] = await Promise.all([
+    const [rawPx, em, refs, ylds, session, ruCore] = await Promise.all([
       safe('pricing', () => d.pricing(pricingList())),
       safe('em', () => d.selfJson('/api/em-gauges')),
       safe('refs', indexRefs),
       safe('yields', () => yields(nowS)),
       safe('session', () => d.getSession()),
+      safe('rangeUsed', () => (d.rangeUsed ? d.rangeUsed() : null)),   // the core's range-used rows (js/core/rangeUsed.js): the one definition
     ]);
     const px = rawPx ? parsePricing(rawPx) : {};
     const closedByQuotes = quotesClosed(px, t), open = d.isFxOpen ? d.isFxOpen(t) : null;
@@ -64,7 +65,7 @@ export function makeLiveLayer(d) {
       em: rawPx && em ? overlayEm(em, px) : { ok: false, error: part.pricing?.error ?? part.em?.error ?? 'no EM data' },
       indices: rawPx && refs ? overlayIndices({ refs, px }) : { ok: false, error: part.pricing?.error ?? part.refs?.error ?? 'no index data' },
       yields: ylds ?? { ok: false, error: part.yields?.error ?? 'no yields' },
-      state: { range: session ? rangeState(session) : { ok: false, error: part.session?.error ?? 'no session status' }, corr: h1 ? corrRegime(h1) : { ok: false, error: 'the hourly bars are not loaded yet' } },
+      state: { range: session ? { ...rangeState(session, { core: ruCore?.markets ?? null }), check: ruCore?.check ?? null, definition: ruCore?.definition ?? null } : { ok: false, error: part.session?.error ?? 'no session status' }, corr: h1 ? corrRegime(h1) : { ok: false, error: 'the hourly bars are not loaded yet' } },
       label: 'price-based and live; the daily boards stay the reference',
     };
     data.ok = [data.em, data.indices, data.yields, data.state.range, data.state.corr].some(x => x?.ok);

@@ -1,5 +1,6 @@
 /**
- * Currency strength (σ), price-based and live: the pure maths. No fetch, no DOM, no clock except `now` passed in.
+ * Currency strength, price-based and live: the pure maths. THE UNIT IS "TYPICAL MOVES" (2026-12-22): the scores were labelled σ, but the unit below is a
+ * MEDIAN absolute move, about 0.67 of a standard deviation, so "+1.5σ" overstated. The numbers are unchanged; every display now says typical moves (×). No fetch, no DOM, no clock except `now` passed in.
  *
  *   buildStrength({ bars, now })        what /api/ccy-strength serves: for each horizon (1H, 4H, 1D, 1W) eight currency scores in σ
  *   fitStrength(obs)                    the cross-sectional fit (weighted least squares on the currency graph), the same method today.html
@@ -138,7 +139,7 @@ export function buildStrength({ bars, now = Date.now() } = {}) {
       scores: sorted, leader: sorted[0].ccy, laggard: sorted[sorted.length - 1].ccy, spread: r2(sorted[0].score - sorted[sorted.length - 1].score) };
   }
   const ms = clockState(now);
-  return { ok: true, builtAt: new Date(now).toISOString(), asOf: latest ? new Date(latest).toISOString() : null, closed: !!closed, anchored: closed, closeLabel: closed ? (ms.open ? 'the last prices' : ms.closeLabel) : null, horizons, unit: 'σ' };
+  return { ok: true, builtAt: new Date(now).toISOString(), asOf: latest ? new Date(latest).toISOString() : null, closed: !!closed, anchored: closed, closeLabel: closed ? (ms.open ? 'the last prices' : ms.closeLabel) : null, horizons, unit: 'typical moves', unitWas: 'σ' };
 }
 
 const sg = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
@@ -149,7 +150,7 @@ export function describeStrength(payload, hz) {
   if (h.flat) return `The market has not moved over ${hz}: every currency is at zero.`;
   const when = payload.anchored ? ` (the last ${hz} of trading before the close)` : h.sinceClose ? ' (since the Friday close: the window would have started while the market was shut)' : '';
   const lead = h.scores[0], lag = h.scores[h.scores.length - 1];
-  let s = `Strongest vs weakest on ${hz}${when}: ${lead.ccy} vs ${lag.ccy} (${sg(lead.score)}σ and ${sg(lag.score)}σ, a ${h.spread.toFixed(1)}σ spread).`;
+  let s = `Strongest vs weakest on ${hz}${when}: ${lead.ccy} vs ${lag.ccy} (${sg(lead.score)}× and ${sg(lag.score)}×, a ${h.spread.toFixed(1)}× spread, in typical moves).`;
   if (h.concentration != null) s += h.concentration >= 0.4 ? ` One currency is doing most of the moving (${Math.round(h.concentration * 100)}% of the board's strength).` : ' The move is spread across currencies, not one story.';
   return s;
 }
@@ -293,6 +294,6 @@ export function buildAnchored({ bars, now = Date.now() } = {}) {
       pairs: fit.n, unitPct: r2(fit.unit * 100 * 1000) / 1000, concentration: fit.concentration,
       scores: sorted, leader: sorted[0].ccy, laggard: sorted[sorted.length - 1].ccy, spread: r2(sorted[0].score - sorted[sorted.length - 1].score) };
   }
-  return { ok: true, builtAt: new Date(now).toISOString(), asOf: latest ? new Date(latest).toISOString() : null, closed, unit: 'σ',
+  return { ok: true, builtAt: new Date(now).toISOString(), asOf: latest ? new Date(latest).toISOString() : null, closed, unit: 'typical moves', unitWas: 'σ',
     profile: prof ? { basis: 'seasonal', n: prof.n, minSlot: prof.minSlot, pairs: prof.pairs, share: prof.share.map(x => Math.round(x * 10000) / 10000) } : { basis: 'sqrt-time' }, windows };
 }

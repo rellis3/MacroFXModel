@@ -46,9 +46,10 @@ test('speedsHtml: live, set times and daily, each with its time', () => {
 });
 
 import { shapeHtml, ccysOf, againstCall, eventHtml, retailHtml, tapeChip, againstHtml, favsHtml, bookTapeHtml } from './liveLayer.js';
-test('shapeHtml: day type and session ranges', () => {
-  const h = shapeHtml({ dayType: 'trend up', sess: { asia: { loU: -0.1, hiU: 0.2 }, london: { loU: 0.1, hiU: 0.9 } } });
-  assert.match(h, /trend up so far/);
+test('shapeHtml: where price sits in the range (no day-type word) and session ranges, the sessions worded from the core\'s one set', () => {
+  const h = shapeHtml({ where: 'mid-range', sess: { asia: { loU: -0.1, hiU: 0.2 }, london: { loU: 0.1, hiU: 0.9 } } });
+  assert.match(h, /<b>mid-range<\/b>/); assert.doesNotMatch(h, /trend|so far/);
+  assert.match(h, /Asia 00:00-06:00, London 07:00-12:00, New York 12:00-midnight; 06:00-07:00 is in no session/);
   assert.match(h, /Asia −0\.10 to \+0\.20u · London \+0\.10 to \+0\.90u/);
   assert.equal(shapeHtml({}), '');
 });
@@ -72,25 +73,29 @@ test('eventHtml: the next event and the latest print with its reaction', () => {
 });
 test('retailHtml, tapeChip, againstHtml, favsHtml', () => {
   assert.match(retailHtml({ longPct: 79.4, d: -7.2, at: Date.parse('2026-11-23T14:00:00Z') }), /retail long <b>79%<\/b> \(−7\.2pp since 07:00\)/);
-  const c = tapeChip({ label: 'risk-on', score: 0.47, since: '2026-11-23T10:40:00Z', legs: { equities: 0.7, havens: -0.4, commodityFx: 0.3, gold: -0.3 } }, { flags: [{ label: 'VIX elevated', on: true }] });
-  assert.equal(c.text, 'live tape: risk-on since 10:40');
-  assert.equal(c.cls, 'up');
-  assert.match(c.title, /VIX elevated/);
-  assert.equal(tapeChip(null).text, 'tape –');
-  const c2 = tapeChip({ label: 'risk-on', score: 0.4, since: '2026-11-27T18:31:00Z', sinceAtLeast: true, legs: {} });
-  assert.equal(c2.text, 'live tape: risk-on since at least 18:31');
-  assert.match(c2.title, /may have held before that/);
+  // the header chip is the CORE risk word (2026-12-22): the tape's composite label is never the word; the equity leg sits beside it
+  const tape = { label: 'mixed', score: 0.11, legs: { equities: -1.15, havens: -0.06, commodityFx: 0.57, gold: -0.3 }, equity: { u: -1.15, word: 'down', n: 4, of: 4 } };
+  const risk = { direction: 'neutral', score: -0.12, issue: { date: '2026-12-22', issuedAt: '2026-12-22T05:31:00Z', live: false }, closesAsOf: '2026-12-21T23:59:00Z', components: [], alarm: null };
+  const c = tapeChip(tape, { ok: true, level: 'CAUTION', active: 1, available: 6, flags: [{ label: 'VIX elevated', on: true, asOf: '2026-12-21' }] }, risk);
+  assert.equal(c.text, 'risk: neutral R −0.12 · equities −1.15u');
+  assert.equal(c.cls, '');
+  assert.match(c.title, /core risk state/); assert.match(c.title, /Core risk neutral; equities −1\.15u today; stress flags at caution/);
+  assert.match(c.title, /live price tape \(an intraday composite.*not the risk word\) reads mixed/);
+  assert.equal(tapeChip(tape, null, { ...risk, direction: 'risk-off', score: -0.8 }).cls, 'dn');
+  // no core: the chip says so and prints no other word in its place (never the tape's label)
+  assert.equal(tapeChip(tape, null, null).text, 'risk –'); assert.equal(tapeChip(null).text, 'risk –');
+  assert.match(tapeChip(tape, null, null).title, /No other risk word is shown/);
   assert.match(againstHtml([{ n: 'GBPJPY', label: 'GBPJPY short', why: ['x'] }], 41), /1 of 41/);
   assert.match(againstHtml([], 41), /not against any of the 41/);
-  assert.match(favsHtml([{ n: 'GBPJPY', call: 'SHORT', dir: -1, m: { nowU: 0.9, dayType: 'trend up' }, against: ['x'], next: '' }]), /⚠ against/);
+  assert.match(favsHtml([{ n: 'GBPJPY', call: 'SHORT', dir: -1, m: { nowU: 0.9, where: 'mid-range' }, against: ['x'], next: '' }]), /⚠ against/);
   assert.equal(favsHtml([]), '');
 });
 
 import { sigOf, sigDiff, replayAt, replayTimes } from './liveLayer.js';
 test('since you last looked: the signature and its differences in words', () => {
-  const a = sigOf({ touched: ['up p50'], dayType: 'range', nowU: 0.2 }, { rating: 'SHORT' });
-  const b = sigOf({ touched: ['up p50', 'up p75'], dayType: 'trend up', nowU: 1.2 }, { rating: 'SHORT' });
-  assert.deepEqual(sigDiff(a, b), ['up p75 hit', 'day now against the call', 'now trend up']);
+  const a = sigOf({ touched: ['up p50'], where: 'mid-range', nowU: 0.2 }, { rating: 'SHORT' });
+  const b = sigOf({ touched: ['up p50', 'up p75'], where: "near the high of the day's range", nowU: 1.2 }, { rating: 'SHORT' });
+  assert.deepEqual(sigDiff(a, b), ['up p75 hit', 'day now against the call', "now near the high of the day's range"]);
   assert.deepEqual(sigDiff(a, a), []);
   assert.deepEqual(sigDiff(null, a), []);
 });
@@ -114,8 +119,10 @@ test('price tape: indices, gold and majors first; change in % and u', () => {
 
 test('bookTapeHtml: one row per card, range used, the move coloured by the call, the next release', () => {
   const now = Date.parse('2026-11-27T12:00:00Z');
-  const h = bookTapeHtml([{ n: 'NQ', rating: 'SHORT', size: 0.5, m: { nowU: 1.31, spanUsed: 1.04, touched: ['up p50'] }, against: ['the day is +1.31u from the open'], plan: '', next: { country: 'US', event: 'ISM Manufacturing PMI', ms: now + 2 * 864e5 + 3 * 3600e3 } },
-    { n: 'USDCAD', rating: 'LONG', size: 1, m: { nowU: 0.08, spanUsed: 0.74, touched: [] }, against: [], plan: '<span class="chip">⏳ waiting</span>', next: null }], { at: '2026-11-27T12:00:00Z', open: true, now });
+  const h = bookTapeHtml([{ n: 'NQ', rating: 'SHORT', size: 0.5, m: { nowU: 1.31, rangeUsed: 1.04, touched: ['up p50'] }, against: ['the day is +1.31u from the open'], plan: '', next: { country: 'US', event: 'ISM Manufacturing PMI', ms: now + 2 * 864e5 + 3 * 3600e3 } },
+    { n: 'USDCAD', rating: 'LONG', size: 1, m: { nowU: 0.08, rangeUsed: 0.74, touched: [] }, against: [], plan: '<span class="chip">⏳ waiting</span>', next: null }], { at: '2026-11-27T12:00:00Z', open: true, now, ru: { forecast: { date: '2026-11-27' }, check: { text: 'forecast check: median exceeded on 54% of 1,809 market-days (target 50%)' } } });
+  assert.match(h, /range used = today's high minus low as a share of the forecast median day \(high-low\), forecast of 2026-11-27/); assert.match(h, /data-ru-check[^>]*>Forecast check: median exceeded on 54% of 1,809 market-days \(target 50%\)\./);
+  assert.doesNotMatch(h, /p50 range|p50 span/, 'the old definition\'s wording is gone');
   assert.match(h, /The calls against the tape/); assert.match(h, /104%/); assert.match(h, /74%/); assert.match(h, /class="dn"[^>]*>\+1\.31u/, 'a move against a short is red');
   assert.match(h, />against</); assert.match(h, /ISM Manufacturing PMI <span class="muted">in 2d 3h/); assert.match(h, /none in 48h/); assert.match(h, /waiting/);
   assert.equal(bookTapeHtml([]), '');
