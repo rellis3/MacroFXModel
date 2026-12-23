@@ -174,7 +174,7 @@ export function buildRows({ items, bars = {}, vc = null, ru = null, cards = {}, 
     const ev = nextEventFor(inst, events, now, impact);
     return {
       inst, label: instLabel(inst), last: lc.last, chgPct: lc.chgPct,
-      used, usedMode, usedOf: usedMode === 'live' ? { forecastDate: live.forecastDate ?? null, basis: live.basis ?? null } : usedMode === 'last' ? { forecastDate: last.date ?? null, basis: 'hl_p50' } : null, ratio: fin(t?.ratio) ? +t.ratio : null, tag: t?.tag ?? null,
+      used, usedMode, usedOf: usedMode === 'live' ? { forecastDate: live.forecastDate ?? null, basis: live.basis ?? null, ...(live.line ? { line: live.line } : {}) } : usedMode === 'last' ? { forecastDate: last.date ?? null, basis: 'hl_p50' } : null, ratio: fin(t?.ratio) ? +t.ratio : null, tag: t?.tag ?? null,
       call: deskCallOf(cards?.[inst]), dist: planDistance(cards?.[inst], lc.last),
       next: ev ? { ...ev, when: inWords(ev.ms, now) } : null,
       age: ageOf(lc.at ?? b?.asOf, now, closed),

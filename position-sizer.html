@@ -48,7 +48,7 @@ const clsOf = n => { n=n.toUpperCase(); if(/GOLD|XAU|XAG|SILVER|OIL|WTI|BRENT|CO
 
 async function run(){
   el('status').textContent='Loading forecast…'; el('out').innerHTML='';
-  let fc; try { fc = await (await fetch('/api/vol-forecast')).json(); }
+  let fc; try { fc = await (await fetch('/api/vol-forecast?line=site')).json(); }
   catch(e){ el('status').innerHTML='<span class="neg">forecast fetch failed: '+e.message+'</span>'; return; }
   const inst = fc?.instruments || fc?.data?.instruments || {};
   const names = Object.keys(inst);

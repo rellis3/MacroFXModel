@@ -732,7 +732,7 @@ async function loadSlow() {   // 10min cadence — macro context
 
 async function boot() {
   // The board's skeleton depends on the forecast + brief — load those first.
-  [S.forecast, S.brief] = await Promise.all([safe(j('/api/vol-forecast')), safe(j('/api/daily-brief'))]);
+  [S.forecast, S.brief] = await Promise.all([safe(j('/api/vol-forecast?line=site')), safe(j('/api/daily-brief'))]);
   renderBoard();
   await Promise.all([loadFast(), loadMedium(), loadBook(), loadSlow()]);
   loadMacroScores();               // after loadSlow so S.fred is warm
@@ -742,7 +742,7 @@ async function boot() {
   setInterval(loadSlow, 10 * 60e3);
   setInterval(loadMacroScores, 30 * 60e3);
   setInterval(() => { // re-fetch the forecast itself hourly (it changes once a day)
-    safe(j('/api/vol-forecast')).then(f => { if (f && !f.__computing) S.forecast = f; });
+    safe(j('/api/vol-forecast?line=site')).then(f => { if (f && !f.__computing) S.forecast = f; });
     safe(j('/api/daily-brief')).then(b => { if (b?.ok) S.brief = b; });
   }, 60 * 60e3);
   const closeBtn = $('drillClose');

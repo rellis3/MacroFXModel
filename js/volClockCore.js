@@ -77,7 +77,14 @@ export function recordOf(dailyRead) {
   return rows.length ? { rows, design: DESIGN_P75, since: firstDay, updatedAt: dailyRead.updatedAt ?? null } : null;
 }
 
-export function buildVolClock({ dailyRead = null, intel = null, live = null, now = Date.now() } = {}) {
+// THE LINES A TILE DRAWS follow the forecast's own line (js/core/rangeLine.js): when that session's forecast was made with the chosen line, its lines are drawn and
+// named; the tag, its edges and the forward record stay on the export line they were set and are scored on. No stamp (the switch off) = exactly as before.
+const VF_NAME = { SPX: 'SPX500', DOW: 'US30' };
+export function siteLines(sym, date, vf) {
+  const d = vf?.data, i = d?.sessionDate && d.sessionDate === date ? d.instruments?.[sym] ?? d.instruments?.[VF_NAME[sym]] : null, f = i?.range_line?.id === 'chosen' ? i.range_line.flat : null;
+  return f && fin(f.hl_p50) && f.hl_p50 > 0 ? { p50: r2(f.hl_p50), p75: r2(f.hl_p75), p90: r2(f.hl_p90), k75: r2(f.hl_p75 / f.hl_p50), k90: r2(f.hl_p90 / f.hl_p50), line: i.range_line.words } : null;
+}
+export function buildVolClock({ dailyRead = null, intel = null, live = null, vf = null, now = Date.now() } = {}) {
   const sp = latestSetup(dailyRead?.days), scored = lastScored(dailyRead?.days);
   const inst = intel?.instruments ?? {};
   if (!sp && !Object.keys(inst).length) return { ok: false, error: 'neither the Daily Read nor the vol intelligence has been built yet' };
@@ -86,7 +93,7 @@ export function buildVolClock({ dailyRead = null, intel = null, live = null, now
     return {
       sym: r.sym, cls: inst[r.sym]?.assetClass ?? null, iv: r2(r.iv), sigma: r2(r.sigma), ratio: r3(r.ratio), tag: r.tag ?? null, edges: Array.isArray(r.edges) ? r.edges.map(r3) : null,
       ivrv: r2(r.ivrv), ivSource: r.ivSource ?? null, provisional: r.provisional ?? null, event: r.event ?? null, eventMult: r2(r.eventMult),
-      lines: fin(p50) && p50 > 0 ? { p50: r2(p50), p75: r2(L.hl_p75), p90: r2(L.hl_p90), k75: r2(L.hl_p75 / p50), k90: r2(L.hl_p90 / p50) } : null,
+      lines: siteLines(r.sym, sp?.date, vf) ?? (fin(p50) && p50 > 0 ? { p50: r2(p50), p75: r2(L.hl_p75), p90: r2(L.hl_p90), k75: r2(L.hl_p75 / p50), k90: r2(L.hl_p90 / p50) } : null),
       clock: clockFor(r.sym, { live, scored }),
     };
   });

@@ -187,6 +187,7 @@ export const SURFACES = [
   mk('panel.ov.exposure', 'panel', 'Overview: net currency exposure', 'Overview', null, 'the book\'s net exposure by currency'),
   mk('panel.ov.record', 'panel', 'Overview: the desk\'s record', 'Overview', M, 'the desk\'s scored record'),
   mk('panel.ov.week', 'panel', 'Overview: this week', 'Overview', null, 'the weekly strategist\'s view: themes, key dates, what would change the week'),
+  mk('panel.ov.sizesignals', 'panel', 'Overview: bigger-day signals', 'Overview', null, 'one line under the regime (core dataset range-pressure, /api/core/range-pressure): how many of the tested "expect a bigger day" signals are on at the last closes, opening to each one with its evidence grade; size only, never direction'),
   mk('panel.ov.riskstate', 'panel', 'Overview: risk state', 'Overview', null, 'the risk flags: market data'),
   mk('panel.ov.em', 'panel', 'Overview: emerging markets', 'Overview', null, 'EM gauges: market data'),
   mk('panel.ov.ccystrength', 'panel', 'Overview: currency strength (typical moves), price-based and live', 'Overview', null, 'since 2026-11-29 one line (strongest and weakest by price, in typical moves, named only past the noise floor) with the link: the live board itself (bars over 1H, 4H, 1D and 1W) moved to the Currencies tab (panel.ccy.strength); inside More on the day'),

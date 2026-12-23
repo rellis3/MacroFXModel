@@ -10,6 +10,7 @@
 // The answer is the standard core envelope (js/core/registry.js). Pure: no fetch, no clock (now passed in). Tested in js/core/volForecast.test.mjs.
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
+import { viewInstrument, lineTag } from './rangeLine.js';   // which daily range line the forecast was made with (the switch, OFF since it was built 2026-12-23)
 
 export const DATASET = 'vol-forecast', VERSION = 'core-vf-1';
 export const LATEST_KV = 'vol_forecast_latest';
@@ -67,7 +68,11 @@ export function instrumentOf(key, v) {
   // THE FORECAST MEDIAN DAY RANGE (2026-12-22, one true analysis): the fitted ladder's high-to-low quantiles (ladder_flat, js/forecastLadder.js), the object
   // the terminal's cards, the daily read, the trade plan and the session tracker already use. hl_median above is the older band; Helix and the Letter quote
   // hl_p50 from here ("forecast median day range", with sessionDate) so every screen and every text gives one figure. Copied unchanged; null with no ladder.
-  for (const f of LADDER_FIELDS) out[f] = n(v?.ladder_flat?.[f]);
+  // hl_p50 is the line the forecast was MADE with (js/core/rangeLine.js): the export ladder, or the chosen line when the forecast was stamped with it. Unstamped
+  // (the switch off) nothing is added and nothing changes. The FIELDS above stay the forecaster's older bands either way (swing stops and records read them).
+  const seen = viewInstrument(v), tag = lineTag(v);
+  for (const f of LADDER_FIELDS) out[f] = n(seen?.ladder_flat?.[f]);
+  if (tag) out.range_line = { ...tag, ...(seen?.ladder_flat ? { flat: seen.ladder_flat } : {}), madeAt: v.range_line.madeAt ?? null };
   out.drift = v?.drift_read?.text ?? null;
   out.data_source = v?.data_source ?? null;
   return out;

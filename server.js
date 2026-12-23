@@ -75,6 +75,7 @@ import { appendRows as vmAppendRows, readRange as vmReadRange, buildRow as vmBui
          resolveDue as vmResolveDue, scoreRows as vmScoreRows, logKey as vmLogKey } from './js/vumanchuLogger.js';
 import { renderVumanchuMtfPNG, renderVumanchuMtfSVG, vumanchuMtfData, vumanchuMtfCaption, TF_SECONDS as VM_TF_SECONDS, AGREE_MODES as VM_AGREE_MODES } from './js/vumanchuMtf.js';
 import { renderMtfStackPNG, mtfStackData, mtfStackCaption, SERIES_SOURCES as MTF_SERIES_SOURCES, MAX_TFS as MTF_MAX_TFS, MIN_BARS as MTF_STACK_MIN_BARS } from './js/mtfStack.js';
+import { FREEZE_HOUR as _RL_FREEZE, viewForecast as _rlViewForecast, viewInstrument as _rlViewInstrument, lineTag as _rlTag, stampForecast as _rlStampForecast, stampAction as _rlAction, carryStamp as _rlCarry, stampedLadders as _rlStamped } from './js/core/rangeLine.js';   // the range line switch (OFF)
 import { startVolForecastScheduler, forecastState, runVolForecast, getSessionStatus, ensureOhlcCache, ensureLadderOhlcCache, volForecastPastCutoff, INSTRUMENTS as VOL_INSTRUMENTS } from './js/volForecastScheduler.js';
 import { costRatio, medianTimeToTouch, ivPremium, carryToVol } from './js/volStateEngine.js';
 import { yangZhangVolSeries, hv20Series, ewmaVolSeries, computeForecast as _computeForecast } from './js/volForecast.js';
@@ -8987,7 +8988,7 @@ async function _ruForecastDated(date) {
   _ruDated = { date, body, at: Date.now() };
   return body;
 }
-const _ruSlim = ins => Object.fromEntries(Object.entries(ins ?? {}).map(([k, f]) => [k, { hl_median: f?.hl_median ?? null, stale: !!f?.stale, ladder_flat: f?.ladder_flat ? { hl_p50: f.ladder_flat.hl_p50 } : null }]));
+const _ruSlim = ins => Object.fromEntries(Object.entries(ins ?? {}).map(([k, f]) => [k, { hl_median: f?.hl_median ?? null, stale: !!f?.stale, ladder_flat: f?.ladder_flat ? { hl_p50: f.ladder_flat.hl_p50 } : null, ...(f?.range_line ? { range_line: f.range_line } : {}) }]));
 // The forecast check: the fitted median and the forecaster's older hl_median line scored on the same market-days the desk's thesis-vs-reality record
 // holds (realised London-day ranges, js/volCheck.js). Built in the background, one stored day at a time (each read once per boot), refreshed 6-hourly.
 const _ruCheck = { at: 0, body: null, busy: false, days: new Map() };
@@ -9030,6 +9031,7 @@ app.get('/api/market-live', async (req, res) => {
 const _TB_ALLOWED = new Set(['/api/desk-run', '/api/desk-score/record', '/api/desk-update', '/api/desk-quality', '/api/macro-scorecard', '/api/rate-diff', '/api/real-yield',
   '/api/rates', '/api/cot-state', '/api/oanda-book/history', '/api/gpr', '/api/events', '/api/trade-watch', '/api/desk-weekly', '/api/desk-news', '/api/policy-rates',
   '/api/cb-expectations', '/api/desk-dayfc', '/api/pair-select', '/api/market-live', '/api/bias-engine',
+  '/api/core/range-pressure', '/api/core/nq-rates', '/api/core/line-touch',   // js/terminal/sizeReads.js: the bigger-day signals, the Nasdaq's rates line, a line touch in the last hour
   '/api/core/bias-call']);   // the kept bias system's call per desk market: the terminal's call of record (js/terminal/callOfRecord.js, owner 2026-12-22)
 app.get('/api/terminal-bundle', async (req, res) => {
   try {
@@ -9744,6 +9746,9 @@ const _askCoreStores = () => ({
   'bias-call': () => _coreBiasCallStore(), 'catalysts': _coreCatalystsStore, 'macro-outlook': _coreMacroOutlookStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore,
   'event-calendar': _coreEventCalendarStore, 'session-refs': _coreSessionRefsStore,
+  // 2026-12-23: the same reads the terminal shows (js/terminal/sizeReads.js), and the jobs-report read the Macro tab has
+  'range-used': () => _coreRuStore(), 'range-pressure': () => _coreRpStore(), 'nq-rates': () => _coreNqrStore(), 'line-touch': () => _coreLtStore(),
+  'jobs-read': async () => { const j = await _coreLocal('jobs-read?n=2'); if (!j) throw new Error('the jobs read did not answer'); return _coreWrapEngine('jobs-read', j, { envelope: (await import('./js/core/registry.js')).envelope }); },
 });
 // One question through the agent, shared by the Desk Terminal / Helix route (owner cookie) and the phone route (bearer token). `who` picks a
 // specialist (js/deskAskAgent.js SPECIALISTS), else it is read from the question ("ask rates ..."). Returns { status, body }.
@@ -10582,9 +10587,10 @@ async function _hxFacts(date, { book = null } = {}) {
   const HC = await import('./js/jarvis/helixConsistency.js');
   if (!book && _hxFactsCache.facts && _hxFactsCache.date === date && Date.now() - _hxFactsCache.at < 120_000) return _hxFactsCache.facts;
   const soft = p => Promise.race([Promise.resolve().then(p).catch(() => null), new Promise(r => setTimeout(() => r(null), 25_000))]);
+  const [size, nqRates, jobs] = await Promise.all([soft(() => _coreRpStore()), soft(() => _coreNqrStore()), soft(() => _coreLocal('jobs-read?n=1'))]);   // 2026-12-23: what the terminal shows, Helix says
   const [risk, vf, rates, biasCall, credit] = await Promise.all([soft(() => _coreRiskStore()), soft(() => _coreVfStore()), soft(() => _coreRatesReadStore()), book ? null : soft(() => _coreBiasCallStore()),
     soft(async () => { const r = await _dpFetchFeed({ path: 'credit-board', timeoutMs: 20_000 }); return r.json?.ok === false ? null : r.json; })]);
-  const facts = HC.coreFacts({ date, risk, credit, vf, rates, book, biasCall });
+  const facts = HC.coreFacts({ date, risk, credit, vf, rates, book, biasCall, size, nqRates, jobs, now: Date.now() });
   if (!book) _hxFactsCache = { at: Date.now(), date, facts };
   return facts;
 }
@@ -10806,13 +10812,12 @@ async function _ylLeg(name) {
 // daily FRED NASDAQ100 against the 2y and the 10y-2y slope (the 'rates' cache), past-only rolling OLS. Context, not a signal.
 const _NQR_SERIES = { NAS100: 'NASDAQ100', SPX500: 'SP500', US30: 'DJIA' };      // free FRED daily index closes; Russell / FTSE / DAX have no free FRED series
 const _nqrBy = new Map();      // asset -> { at, nq, out }
-app.get('/api/cog-chart/nq-rates', async (req, res) => {
-  try {
-    const W = [60, 120, 250].includes(+req.query.w) ? +req.query.w : 120, keep = Math.min(Math.max(parseInt(req.query.days, 10) || 1000, 100), 6000);
+// the monitor's payload, shared by this route and the core nq-rates dataset (js/core/nqRates.js); an error carries .status
+async function _nqrBuild(asset, W, keep) {
     if (Date.now() - _rates.at > 6 * 3600_000 || !_rates.series) await _refreshRates();
-    const S = _rates.series; if (!S?.us2y?.length || !S?.us10y?.length) return res.status(503).json({ ok: false, error: _rates.error ?? 'FRED 2y/10y not loaded yet' });
-    const asset = String(req.query.asset || 'NAS100'), fid = _NQR_SERIES[asset];
-    if (!fid) return res.status(404).json({ ok: false, error: `no free daily series for ${asset}` });
+    const S = _rates.series; if (!S?.us2y?.length || !S?.us10y?.length) throw Object.assign(new Error(_rates.error ?? 'FRED 2y/10y not loaded yet'), { status: 503 });
+    const fid = _NQR_SERIES[asset];
+    if (!fid) throw Object.assign(new Error(`no free daily series for ${asset}`), { status: 404 });
     let _nqr = _nqrBy.get(asset);
     if (!_nqr || Date.now() - _nqr.at > 6 * 3600_000 || !_nqr.nq) { _nqr = { at: Date.now(), nq: await _fredCsv(fid), out: new Map() }; _nqrBy.set(asset, _nqr); }
     const key = `${W}|${keep}|${_rates.at}`;
@@ -10823,8 +10828,14 @@ app.get('/api/cog-chart/nq-rates', async (req, res) => {
       _nqr.out.set(key, { ok: true, window: W, units: { b2y: '% NQ per +10 bp 2y', bslope: '% NQ per +10 bp steeper 10y-2y', implied20: '%', actual20: '%' }, latest: tail.at(-1), read: _nqrDescribe(rows.at(-1)), rows: tail,
         source: `FRED ${fid}, DGS2, DGS10 (yields ~15:30 ET, US close 16:00 ET)`, note: 'Exploratory context, not a signal: the residual does not persist and the catch-up trade is banked NULL in the Evidence Book.', at: new Date().toISOString() });
     }
-    res.set('Cache-Control', 'public, max-age=900'); res.json(_nqr.out.get(key));
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    return _nqr.out.get(key);
+}
+app.get('/api/cog-chart/nq-rates', async (req, res) => {
+  try {
+    const W = [60, 120, 250].includes(+req.query.w) ? +req.query.w : 120, keep = Math.min(Math.max(parseInt(req.query.days, 10) || 1000, 100), 6000);
+    const body = await _nqrBuild(String(req.query.asset || 'NAS100'), W, keep);
+    res.set('Cache-Control', 'public, max-age=900'); res.json(body);
+  } catch (e) { res.status(e.status ?? 500).json({ ok: false, error: e.message }); }
 });
 app.get('/api/cog-chart/leg', async (req, res) => {
   try {
@@ -23419,6 +23430,19 @@ async function _coreRiskStore() {
 }
 app.get('/api/core/risk-state', _coreStoreRoute(_coreRiskStore));
 app.get('/api/core/range-used', _coreStoreRoute(_coreRuStore));   // range used, the one definition (js/core/rangeUsed.js; the store is built beside the live layer above)
+// ── datasets: BIGGER-DAY SIGNALS, RATES vs NASDAQ, LINE TOUCHES (js/core/rangePressure.js, nqRates.js, lineTouch.js; layer 3; owner 2026-12-23) ──
+// Built from what this server already holds: the market bundle, the chart page's rates monitor and the vol line engine's own payload. No new outside pull.
+async function _coreRpStore() {
+  const RP = await import('./js/core/rangePressure.js');
+  if (Date.now() - _drillBundle.at > 24 * 3600_000) await _refreshDrillBundle();
+  const { DESK_EVIDENCE } = await import('./js/deskEvidence.js'), { auditStatus } = await import('./js/evidenceAudit.js'), ids = Object.values(RP.ROWS).flatMap(r => r.evidence);
+  return RP.coreStore({ bundle: _drillBundle.data, evidence: Object.fromEntries(DESK_EVIDENCE.filter(e => ids.includes(e.id)).map(e => [e.id, { verdict: e.verdict }])), audit: Object.fromEntries(ids.map(id => [id, auditStatus(id)])) }, Date.now());
+}
+async function _coreNqrStore() { return (await import('./js/core/nqRates.js')).coreStore(await _nqrBuild('NAS100', 120, 100).catch(e => { console.warn('[nq-rates]', e.message); return null; }), Date.now()); }
+async function _coreLtStore() { return (await import('./js/core/lineTouch.js')).coreStore(await _coreLocal('vol-line-engine'), Date.now(), { open: _fxWeekOpen(Date.now()) }); }
+app.get('/api/core/range-pressure', _coreStoreRoute(_coreRpStore));
+app.get('/api/core/nq-rates', _coreStoreRoute(_coreNqrStore));
+app.get('/api/core/line-touch', _coreStoreRoute(_coreLtStore));
 // The core's own R (2026-12-06, step 1 of retiring Bias V1). Same raw series and the same arithmetic as the bias engine's gather ('risk' step of
 // _beGather: CBOE VIX / VIX3M, the FRED cache as fallback, HY OAS from the FRED cache; OANDA SPX500_USD daily for the 20-day return) and its riskScore,
 // via js/core/riskState.js riskInputs / computeR. Stored write-once each London weekday at the same 05:30-06:00 issue window (KV core_risk_r_<date>,
@@ -24416,7 +24440,7 @@ app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'session-refs': _coreSessionRefsStore, 'range-used': () => _coreRuStore(), 'laptop-jobs': _coreLaptopJobsStore, 'state-risk': _coreStateRiskStore, 'state-policy': _coreStatePolicyStore, 'state-liquidity': _coreStateLiquidityStore, 'state-catalyst': _coreStateCatalystStore, 'state-vol': _coreStateVolStore, 'market-stats': () => _coreMarketStatsIndex(), 'rates-read': () => _coreRatesReadStore() });
+  'session-refs': _coreSessionRefsStore, 'range-used': () => _coreRuStore(), 'range-pressure': () => _coreRpStore(), 'nq-rates': () => _coreNqrStore(), 'line-touch': () => _coreLtStore(), 'laptop-jobs': _coreLaptopJobsStore, 'state-risk': _coreStateRiskStore, 'state-policy': _coreStatePolicyStore, 'state-liquidity': _coreStateLiquidityStore, 'state-catalyst': _coreStateCatalystStore, 'state-vol': _coreStateVolStore, 'market-stats': () => _coreMarketStatsIndex(), 'rates-read': () => _coreRatesReadStore() });
 // ── THE MORNING, REPLAYED (js/core/morningReplay.js, layer 5: explaining work the desk has already done) ──────────────────
 // morning-replay.html walks one stored morning scene by scene, in the desk's own top-down order. Nothing is re-run and nothing
 // is invented: every scene is a quotation from `desk_run_<date>`, which keeps each analyst's report and what it was handed,
@@ -27742,11 +27766,13 @@ app.get('/api/oanda_stream', async (req, res) => {
 // Response shape:
 //   { ok, session_date, session_label, computed_at,
 //     instruments: { GOLD, EURUSD, NQ }, meta }
-app.get('/api/vol-forecast', (_req, res) => {
+// ?line=site: the same forecast as a page should SHOW it, on the line it was made with (js/core/rangeLine.js). Without it: the stored record as made, which the
+// bots, the integrity checks and the registered shadows read. The two are one and the same object while the range-line switch is off.
+app.get('/api/vol-forecast', (req, res) => {
   if (!forecastState.latest) {
     return res.status(202).json({ ok: false, status: 'computing', message: 'Forecast not yet available — check back in 60s.' });
   }
-  res.json(forecastState.latest);
+  res.json(req.query.line === 'site' ? _rlViewForecast(forecastState.latest, { ladder: true }) : forecastState.latest);
 });
 
 // History — last 5 computed sessions, newest first.
@@ -34095,7 +34121,7 @@ app.get('/api/vol-forecast/ivadj-ladder/json', async (_req, res) => {
 // it but the v3 page's export menu / chart view and the forward scorecard.
 // Implied vol per instrument (annual %), resolved exactly as the IV-adjusted export does (QuikStrike ATM-30 for the
 // USD majors, GVZ for gold, VIX/VXN for the indices): the chosen forecast's IV term on those 13 instruments.
-async function _persistIvByName(ohlc) {
+async function _persistIvByName(ohlc, fc = forecastState.latest) {
   try {
     let oiStore = {};
     try { const p = await _coreOiRead(kv); if (p) oiStore = p; } catch { /* no OI -> FX falls back */ }
@@ -34103,7 +34129,7 @@ async function _persistIvByName(ohlc) {
     const stale = !_ivAdjCboe.v || Date.now() - _ivAdjCboe.at > 6 * 3600_000;
     const cboe = _ivAdjCboe.v ?? await _ivAdjCboeLatest();
     if (_ivAdjCboe.v && stale) _ivAdjCboeLatest().catch(() => {});
-    const { adjusted } = buildIvAdjInstruments(forecastState.latest, ohlc, oiStore, VOL_INSTRUMENTS, Date.now(), cboe);
+    const { adjusted } = buildIvAdjInstruments(fc, ohlc, oiStore, VOL_INSTRUMENTS, Date.now(), cboe);
     return Object.fromEntries(adjusted.filter(a => a.iv > 0).map(a => [a.name, a.iv]));
   } catch (e) { console.warn('[persist-ladder] IV resolve failed:', e.message); return {}; }
 }
@@ -34138,8 +34164,30 @@ app.get('/api/vol-forecast/persist-ladder/export', async (req, res) => {
 // ladder-v2 shadow (forecast + exhaustion, CFD + futures): js/ladderV2ShadowRoutes.js
 mountLadderV2Shadow(app);
 mountFuturesBars(app);
-app.get('/api/vol-forecast/persist-ladder/json', async (_req, res) => {
+// ── THE RANGE LINE SWITCH (js/core/rangeLine.js; service flag chosenRangeLine, OFF since it was built 2026-12-23) ──
+// On: each new forecast is stamped with the chosen line (built above, the same function and inputs /persist-ladder serves), stored with it, and every reader
+// that follows the switch prints it. The line of a session may be remade until 06:00 London (implied vol for the last US close lands overnight), never after.
+// Off: stampLine returns the object it was given. A stored day is never touched either way.
+const _rlFreezeMs = date => _dsLondonMs(date, _RL_FREEZE);
+async function _rlStamp(fc) {
+  const ohlc = await ensureOhlcCache();
+  return _rlStampForecast(fc, buildPersistInstruments(fc, ohlc, VOL_INSTRUMENTS, undefined, await _persistIvByName(ohlc, fc)), { now: Date.now() });
+}
+forecastState.stampLine = async (fc, prev) => {
+  const act = _rlAction({ on: svcEnabled('chosenRangeLine'), forecast: fc, prev, now: Date.now(), freezeMs: _rlFreezeMs(fc.session_date) });
+  return act === 'stamp' ? _rlStamp(fc) : act === 'carry' ? _rlCarry(fc, prev) : fc;
+};
+svcInterval('chosenRangeLine', async () => {   // scheduled only while the switch is on
+  const L = forecastState.latest; if (!L?.session_date || Date.now() >= _rlFreezeMs(L.session_date)) return;
+  const next = await _rlStamp(L);
+  if (next === L || forecastState.latest !== L) return;   // nothing built, or a new forecast landed meanwhile (it stamped itself)
+  forecastState.latest = next; forecastState.history = [next, ...forecastState.history.filter(h => h.session_date !== next.session_date)].slice(0, 5);
+  const json = JSON.stringify(next); await kv.put('vol_forecast_latest', json); await kv.put(`vol_forecast_${next.session_date}`, json);
+}, 30 * 60_000);
+app.get('/api/vol-forecast/persist-ladder/json', async (req, res) => {
   if (!forecastState.latest) return res.status(202).json({ ok: false, error: 'forecast not ready' });
+  // ?line=site: with the switch on, the very line this session was stamped with, so the Daily Plan and the desk cards cannot differ from range used
+  if (req.query.line === 'site') { const st = _rlStamped(forecastState.latest); if (st) return res.json({ ok: true, session_date: forecastState.latest.session_date, instruments: st, adjusted: Object.entries(st).map(([name, l]) => ({ name, adj: l.persist_adjust, form: l.form })), skipped: [], stamped: forecastState.latest.range_line }); }
   try {
     const ohlc = await ensureOhlcCache();
     const { instruments, adjusted, skipped } = buildPersistInstruments(forecastState.latest, ohlc, VOL_INSTRUMENTS, undefined, await _persistIvByName(ohlc));
@@ -36630,8 +36678,9 @@ async function computeDailyBrief() {
 
   const instruments = {};
   for (const { name, sym, ac } of HR_INSTRUMENTS) {
-    const fc = forecast.instruments[name];
-    if (!fc) continue;
+    const raw = forecast.instruments[name];
+    if (!raw) continue;
+    const fc = _rlViewInstrument(raw), rlTag = _rlTag(raw), onChosen = rlTag?.id === 'chosen';   // the line the forecast was made with; no tag = the switch is off
 
     const livePrice   = prices[sym] ?? null;
     // Anchor forecast levels to the London-midnight session open (falls back to
@@ -36666,7 +36715,9 @@ async function computeDailyBrief() {
     // by nothing user-facing. Falls back to them only when no ladder was built,
     // and says so in `source`.
     const lf = fc.ladder_flat ?? null;
-    const ladderSrc = lf ? { source: 'fitted-ladder', estimator: fc.ladder?.estimator ?? null, event_tag: fc.ladder?.event_tag ?? null } : { source: 'legacy-incumbent', estimator: null, event_tag: null };
+    const ladderSrc = lf ? { source: 'fitted-ladder', estimator: fc.ladder?.estimator ?? null, event_tag: fc.ladder?.event_tag ?? null, ...(rlTag ? { line: rlTag } : {}) } : { source: 'legacy-incumbent', estimator: null, event_tag: null };
+    // the hit rates on file are the EXPORT line's (js/hitRateBackfill.js): they are not shown beside the chosen line's levels
+    const hitOf = key => (onChosen ? { hit_note: 'no hit rate on file for the chosen line (the record is the export line\'s)' } : hr?.levels?.[key] ?? {});
     const lvls = {};
     for (const [key, ladderField, pctField, dir] of [
       ['oh_med', 'oh_p50', 'oh_median', +1],
@@ -36680,7 +36731,7 @@ async function computeDailyBrief() {
         price:       anchorOpen ? fmt(anchorOpen * (1 + dir * pct / 100)) : null,
         ...ladderSrc,
         hit_pct:     null, median_utc: null, earliest_utc: null, latest_utc: null,
-        ...(hr?.levels?.[key] ?? {}),
+        ...hitOf(key),
       };
     }
     for (const [key, ladderField, pctField] of [['hl_med', 'hl_p50', 'hl_median'], ['hl_75', 'hl_p75', 'hl_75']]) {
@@ -36693,7 +36744,7 @@ async function computeDailyBrief() {
         range_pts:   rangePts,
         ...ladderSrc,
         hit_pct:     null, median_utc: null, earliest_utc: null, latest_utc: null,
-        ...(hr?.levels?.[key] ?? {}),
+        ...hitOf(key),
       };
     }
 
@@ -47128,7 +47179,7 @@ app.get('/api/hedge-signals/prices', (_req, res) => {
   const fc = forecastState.latest?.instruments;
   if (fc) {
     for (const [name, data] of Object.entries(fc)) {
-      if (data?.hl_median) vol[name] = { hl_median: data.hl_median };
+      if (data?.hl_median) vol[name] = { hl_median: _rlViewInstrument(data).hl_median };
     }
   }
   res.json({ prices, vol });

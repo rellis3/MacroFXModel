@@ -423,7 +423,7 @@ export const capFit = (text, chars, lines) => { const out = []; for (const sn of
 // ── the network part (the only one): the routes the terminal's own boards use ─────────────────────────────────────────
 export const ROUTES = {
   S: '/api/ccy-strength', CV: '/api/replay/curve', VC: '/api/vol-clock', FED: '/api/fed-path', WS: '/api/world-stress', REG: '/api/regime-board', CAL: '/api/calendar-ahead',
-  BUNDLE: '/api/drill-series', ARCH: '/api/newsletter/archive', SCORE: '/api/desk-score', RUN: '/api/desk-run', FC: '/api/vol-forecast', OI: '/api/oi-store', RR: '/api/release-reactions',
+  BUNDLE: '/api/drill-series', ARCH: '/api/newsletter/archive', SCORE: '/api/desk-score', RUN: '/api/desk-run', FC: '/api/vol-forecast?line=site', OI: '/api/oi-store', RR: '/api/release-reactions',
   CRED: '/api/credit-board', FUND: '/api/funding-read?spark=0', GATE: '/api/liquidity-gate/live', BARS5: '/api/desk-bars?inst=NQ&tf=5m&days=2', BARS15: '/api/desk-bars?inst=NQ&tf=15m&days=14',
 };
 /** getJson(url) resolves to parsed JSON or throws; a failed route is null and its story says "not available". Returns { data, failed }. */

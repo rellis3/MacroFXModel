@@ -316,7 +316,7 @@ import { impliedRow, impliedKeyFor } from './js/impliedMove.js';
 import { snapshotOf, diffSnapshots, scoreLine, weekRecord, plainRead } from './js/newsletterRecord.js';
 import { closuresBetween } from './js/marketCalendars.js';
 import { summarize as stateSummary } from './js/stateStrip.js';
-import { rangePressure, pressureWords } from './js/rangePressure.js';
+import { pressureWords } from './js/rangePressure.js';   // the words only: the signals themselves come from the core (/api/core/range-pressure, 2026-12-23)
 import { fearVsNasdaq, fearWords, vixBeta, vixBetaWords, impliedRatioChange, impliedRatioWords } from './js/fearVsNasdaq.js';
 import { optionZone } from './js/optionZone.js';
 import { DESK_EVIDENCE } from './js/deskEvidence.js';
@@ -642,8 +642,8 @@ function nlStrips() {
     creditSpreads: NL_CREDS.map(([k, label]) => { const f = fmtRate(k); return f ? { label, bp: f.v * 100, d1: f.d1, d20: f.d20 } : null; }).filter(Boolean),
   };
 }
-/** The range-pressure gauge from the series already in the market bundle. */
-function rpNow() { const S = D.drill?.series; if (!S) return null; return rangePressure({ vix: S.vix, vix3m: S.vix3m, vix9d: S.vix9d, spx: S.spx, nq: S.nq, dspx: S.dspx }); }
+/** The range-pressure gauge: the core's (js/core/rangePressure.js), the same function on the same bundle this page ran for itself until 2026-12-23. */
+function rpNow() { return D.rpc?.data?.pressure ?? null; }
 function fearNow() { const S = D.drill?.series; return S ? fearVsNasdaq({ vix: S.vix, vvix: S.vvix, nq: S.nq }) : null; }
 /** C.OG's dR/dt (ledger vix-beta-change, research only): how fast the VIX's reaction to the Nasdaq is changing. */
 /** dR/dt of the implied ratio VVIX/VXN (vix-calculus C2, ledger vix-second-derivative, research only). */
@@ -1154,8 +1154,8 @@ function drawPair() {
 }
 
 /* ── boot, in two waves: the market bundle first so the page is useful at once, then the analysis feeds ── */
-const CORE = [['/api/drill-series', 'drill', '75 market series, 5 years'], ['/api/macro-scorecard', 'msc', 'six-factor currency scorecard'], ['/api/risk-flags', 'rf', 'risk flags'], ['/api/cot', 'cot', 'CFTC positioning by pair'],
-  ['/api/daily-brief', 'brief', 'prices, regimes, levels for all instruments'], ['/api/vol-forecast/session', 'sess', 'live session range'], ['/api/vol-forecast', 'fc', 'calibrated range forecast'], ['/api/calendar-feed', 'cal', 'releases printed'], ['/api/chain-extra', 'cx', 'chain chips: EM dollar and EM credit']];
+const CORE = [['/api/drill-series', 'drill', '75 market series, 5 years'], ['/api/core/range-pressure', 'rpc', 'bigger-day signals'], ['/api/macro-scorecard', 'msc', 'six-factor currency scorecard'], ['/api/risk-flags', 'rf', 'risk flags'], ['/api/cot', 'cot', 'CFTC positioning by pair'],
+  ['/api/daily-brief', 'brief', 'prices, regimes, levels for all instruments'], ['/api/vol-forecast/session', 'sess', 'live session range'], ['/api/vol-forecast?line=site', 'fc', 'calibrated range forecast'], ['/api/calendar-feed', 'cal', 'releases printed'], ['/api/chain-extra', 'cx', 'chain chips: EM dollar and EM credit']];
 const EXTRA = [['/api/helix/story', 'hstory', "this morning's desk story (the newsletter's opening when no brief was written today)"], ['/api/hmm-hourly?days=2', 'hmmh', 'hourly volatility state (the header freshness line)'], ['/api/asia-today', 'asia', 'Asia range so far today'], ['/api/fomc/latest', 'plUSD', 'latest Fed read'], ['/api/ecb/latest', 'plEUR', 'latest ECB read'], ['/api/boe/latest', 'plGBP', 'latest Bank of England read'], ['/api/boj/latest', 'plJPY', 'latest Bank of Japan read'], ['/api/rba/latest', 'plAUD', 'latest RBA read'], ['/api/boc/latest', 'plCAD', 'latest Bank of Canada read'], ['/api/snb/latest', 'plCHF', 'latest SNB read'], ['/api/rbnz/latest', 'plNZD', 'latest RBNZ read'], ['/api/beigebook/latest', 'pbb', 'latest Beige Book read'], ['/api/fiscal/events', 'pfis', 'UK Budget, forecasts and US refunding'], ['/api/gdp', 'wgdp', 'growth by economy'], ['/api/cpi', 'wcpi', 'inflation by economy'], ['/api/labor-market', 'wlab', 'jobs and wages by economy'], ['/api/retail-sales', 'wret', 'retail sales by economy'], ['/api/consumer-confidence', 'wconf', 'consumer confidence by economy'], ['/api/trade-balance', 'wtr', 'trade balance by economy'], ['/api/real-yield', 'wry', 'real yields by economy'], ['/api/yield-curve', 'wyc', 'yield curves by economy'], ['/api/intl-yields', 'iy', 'German, UK and Japanese 10-year yields'], ['/api/direction-ledger?scoreTrack=1', 'dlt', 'forward track record of the 1-to-10 evidence score, by band'], ['/api/event-day', 'evd', 'today\'s events against the same events before, and the rate legs'], ['/api/global-read', 'gr', 'five axes, scenarios, per-instrument plans'], ['/api/regime', 'regime', 'macro regime and what each market did in it'], ['/api/macro-changes', 'mc', 'what changed, 1d / 5d / 20d'], ['/api/econ-surprise', 'es', 'consensus surprises by currency'],
   ['/api/cot-extremes', 'ce', 'crowding across 36 contracts'], ['/api/cot-source', 'csrc', 'what the CFTC itself has published'], ['/api/cot-state', 'cs', 'where each market sits on the crowding map'], ['/api/oi-today', 'oi', 'dealer gamma and option walls'], ['/api/oi-levels', 'ivl', 'options-implied day move per market'], ['/api/desk-watch', 'ds', 'watched conditions firing'], ['/api/events', 'events', 'the calendar ahead'], ['/api/fed-path', 'fp', 'market-implied Fed path'],
   ['/api/fomc/calendar', 'fcal', 'FOMC meeting dates'], ['/api/funding-read?spark=0', 'fund', 'funding and leverage read'], ['/api/bank-credit', 'bc', 'BIS cross-border bank credit'], ['/api/drawdown-shadow', 'dds', 'range lines after a 20-day S&P fall (research shadow)'], ['/api/nowcast', 'nc', 'GDPNow and Cleveland nowcasts'], ['/api/fomc/history?n=6', 'hUSD', 'FOMC tone history'], ['/api/ecb/history?n=6', 'hEUR', 'ECB tone history'], ['/api/boe/history?n=6', 'hGBP', 'BoE tone history'],

@@ -125,7 +125,7 @@ export function mountLevelEngine(host, ctx) {
     const args = { sym: state.sym, fc: state.fc, bars: state.b5?.bars ?? [], weekBars: state.b1?.bars ?? [], nowMs: clock.ms, horizon: state.horizon, spx20: state.spx20 };
     const card = Number.isFinite(lvl) ? levelCard({ ...args, level: lvl, level2: Number.isFinite(l2) ? l2 : null }) : { ok: false, error: 'Type a price level, or click one in the ladder below.' };
     const when = `<p class="in-cap le-when">${clock.asof ? `<b>Time machine:</b> as of ${esc(utc(clock.ms))}; prices and the forecast are the saved records from then.` : 'Live.'} Forecast for the session of ${esc(state.sessionDate ?? 'n/a')}.</p>`;
-    out.innerHTML = `${when}${cardHtml(card)}${ladderHtml(ladderLevels(args), state.sym)}${footHtml()}`;
+    out.innerHTML = `${when}${cardHtml(card)}${ladderHtml(ladderLevels(args), state.sym)}${state.pinned ? `<p class="muted" data-le-line>The lines on this card are the older export line${state.sessionDate ? `, forecast of ${esc(state.sessionDate)}` : ''}: its odds were tested on that line. Ranges elsewhere on the terminal are on the chosen line.</p>` : ''}${footHtml()}`;
   }
   const setLevel = (k, v) => { state[k] = v; const el = host.querySelector(k === 'level' ? '#le-level' : '#le-level2'); if (el) el.value = v; };
   const onInput = e => { if (e.target.id === 'le-level') { state.level = e.target.value; compute(); } else if (e.target.id === 'le-level2') { state.level2 = e.target.value; compute(); } };
@@ -146,7 +146,7 @@ export function mountLevelEngine(host, ctx) {
     Promise.all([getJson('/api/vol-forecast'), getJson('/api/drawdown-shadow')]).then(([j, dd]) => {
       if (!alive) return;
       if (!j?.ok || !j.instruments) { host.innerHTML = `<div class="in-empty">${esc(j?.error || 'The volatility forecast is not available.')}</div>`; return; }
-      state.fcs = j.instruments; state.sessionDate = j.session_date ?? null; state.spx20 = Number.isFinite(dd?.spx20) ? dd.spx20 : null;
+      state.fcs = j.instruments; state.sessionDate = j.session_date ?? null; state.pinned = !!j.range_line;   // the site is on the chosen range line: this card is not (its odds were tested on the export ladder) state.spx20 = Number.isFinite(dd?.spx20) ? dd.spx20 : null;
       state.syms = Object.keys(j.instruments).filter(s => j.instruments[s]?.ladder && harSigmaDailyPct(j.instruments[s]) > 0).sort();
       if (!state.sym) { const w = sel(); state.sym = w && state.syms.includes(w) ? w : (state.syms.includes('EURUSD') ? 'EURUSD' : state.syms[0] ?? null); }
       state.fc = state.sym ? j.instruments[state.sym] ?? null : null;

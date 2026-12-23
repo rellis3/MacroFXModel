@@ -362,7 +362,7 @@ registerJarvisModule({
       // THE HEADLINE: the newsletter's one-line story, from the feeds the newsletter reads (broadcastHeadline.js); the bundle carries them trimmed to what the headline reads
       let headline = null;
       try {
-        const F = { drill: '/api/drill-series', brief: '/api/daily-brief', sess: '/api/vol-forecast/session', fc: '/api/vol-forecast', mc: '/api/macro-changes', asia: '/api/asia-today', events: '/api/events' }, feeds = {};
+        const F = { drill: '/api/drill-series', brief: '/api/daily-brief', sess: '/api/vol-forecast/session', fc: '/api/vol-forecast?line=site', mc: '/api/macro-changes', asia: '/api/asia-today', events: '/api/events' }, feeds = {};
         await Promise.all(Object.entries(F).map(async ([k, u]) => { const b = blk(k); if (b != null) { feeds[k] = b?.ok === false ? null : b; return; } try { const j = await api.jf(u); feeds[k] = j?.ok === false ? null : j; } catch (e) { feeds[k] = null; } }));
         headline = buildHeadline(feeds, { nowMs: Date.now(), evening: partOfDay(dateWords(new Date()).hour) === 'evening' });
       } catch (e) { headline = null; }

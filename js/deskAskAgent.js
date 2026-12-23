@@ -40,6 +40,11 @@ export const CORE_DATASETS = {
   'cb-language': 'central-bank language: hawkish/dovish reads of statements and speeches',
   'oi': 'options open interest levels',
   'vol-forecast': 'volatility forecasts and expected daily ranges per instrument',
+  'range-used': 'how much of the forecast median day each market has travelled today (high minus low since 00:00 London over the forecast median day range). path "markets.GOLD"',
+  'range-pressure': 'BIGGER-DAY SIGNALS: how many of the tested "expect a wider day" findings are on at the last daily closes, each with its reading, date and evidence grade. Size only, never direction. path "line" for the count, "rows" for each',
+  'nq-rates': 'how much of the Nasdaq\'s daily moves US rates explain over the last 120 sessions, with its date and a plain regime word (context only; the Nasdaq only, no other index). path "line"',
+  'line-touch': 'markets that touched one of the vol engine\'s lines in the last hour, with the chance that the hour after the touch is a big one beside the usual chance (size only, never which way). path "markets.EURUSD", or "markets" for all',
+  'jobs-read': 'the latest employment report per country (US, GB, CA, AU, NZ) read as one score from -1 weaker to +1 stronger than forecast, with every part: a description of the report, not a forecast of the market. path "countries.US.0.text"',
   'swing-bias': 'the layered currency ranking that feeds the kept call (an INPUT to bias-call, never the call itself)',
   'swing-book': 'the swing book the kept call is built from (the model book\'s multi-day positions; the call on a market is bias-call)',
   'macro-regime': 'the macro regime classification',
@@ -71,11 +76,11 @@ export const SPECIALISTS = {
     lane: 'central banks, rate expectations, yields and curves', words: ['rates', 'rate', 'fed', 'central bank', 'central banks', 'yields', 'bonds', 'mac'] },
   flow: { name: 'Flow', voice: 'bm_lewis', analysts: ['cot_positioning', 'options_oi'], datasets: ['cot', 'oi', 'ccy-strength', 'risk-state'],
     lane: 'positioning: COT, options open interest, crowding and currency strength', words: ['flow', 'flows', 'positioning', 'cot', 'options'] },
-  vol: { name: 'Vol', voice: 'bm_fable', analysts: ['vol_iv', 'levels_structure'], datasets: ['vol-forecast', 'intraday-levels', 'session-refs', 'risk-state', 'oi'],
+  vol: { name: 'Vol', voice: 'bm_fable', analysts: ['vol_iv', 'levels_structure'], datasets: ['vol-forecast', 'range-used', 'range-pressure', 'line-touch', 'intraday-levels', 'session-refs', 'risk-state', 'oi'],
     lane: 'volatility, expected ranges and the levels the desk measures', words: ['vol', 'volatility', 'ranges', 'range', 'levels'] },
-  calendar: { name: 'Calendar', voice: 'bm_george', analysts: ['events_news', 'macro_economy'], datasets: ['event-calendar', 'catalysts', 'surprise-z', 'macro-series', 'econ-levels'],
+  calendar: { name: 'Calendar', voice: 'bm_george', analysts: ['events_news', 'macro_economy'], datasets: ['event-calendar', 'catalysts', 'surprise-z', 'macro-series', 'econ-levels', 'jobs-read'],
     lane: 'the economic calendar, data releases, surprises and the news', words: ['calendar', 'events', 'event', 'data', 'releases', 'earl', 'news'] },
-  markets: { name: 'Markets', voice: 'bm_george', analysts: ['global_market', 'credit_funding'], datasets: ['bias-call', 'risk-state', 'macro-regime', 'ccy-strength', 'catalysts'],
+  markets: { name: 'Markets', voice: 'bm_george', analysts: ['global_market', 'credit_funding'], datasets: ['bias-call', 'risk-state', 'macro-regime', 'ccy-strength', 'catalysts', 'range-pressure', 'nq-rates'],
     lane: 'cross-asset markets: equities, risk appetite, credit and the regime', words: ['markets', 'market', 'mark', 'risk', 'credit'] },
 };
 
@@ -250,6 +255,8 @@ RULES
 - The risk state is the core's (core risk-state): its word, its score and the date of the closes behind it. Today's session colour is said separately, as today so far.
 - A day's expected range is the forecast median day range (core vol-forecast hl_p50) with the forecast's date. Credit is the credit board's level, percentile
   with its window and change with its window. A policy rate or a 2-year figure is core rates-read's, with its date.
+- Whether to expect a bigger day: core range-pressure (how many tested signals are on, with the date of the closes) and, for the hour after a line is touched, core line-touch. Both are size only: never turn one into a direction. How far the day has gone is core range-used. Whether rates are moving the Nasdaq: core nq-rates, context only.
+- A jobs report is read as core jobs-read reads it, mixed parts included: the score describes the report, not the market.
 - What a release has done to a market (release_impact): sizes with their counts; under 10 cases there is no figure; never which way the next print goes.
 - When a lookup failed or came back stale, say so in the answer. (A "Data used" line with every lookup's as-of and stale flag is added by code after you write.)
 - When a finding in the Evidence Book bears on the question, respect its verdict (a null is a null).

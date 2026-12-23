@@ -75,7 +75,9 @@ export function rangeFacts(env) {
   const d = env?.data ?? null; if (!d?.instruments || env.ok === false) return null;
   const rows = {};
   for (const [k, v] of Object.entries(d.instruments)) if (fin(v?.hl_p50) && v.hl_p50 > 0) rows[k] = { p50: v.hl_p50, p75: fin(v.hl_p75) ? v.hl_p75 : null };
-  return { date: d.sessionDate ?? null, stale: !!env.stale, rows };
+  // which line the forecast was made with, only when it was stamped (js/core/rangeLine.js; the switch is off since it was built): the markets left on the older one
+  const st = Object.entries(d.instruments).filter(([k, v]) => rows[k] && v.range_line), older = st.filter(([, v]) => v.range_line.id !== 'chosen').map(([k]) => k);
+  return { date: d.sessionDate ?? null, stale: !!env.stale, rows, ...(st.length ? { line: { id: 'chosen', older } } : {}) };
 }
 
 const POLICY_RANGE = /target range/i;
@@ -109,8 +111,18 @@ export function gradeFactsFromCalls(env) {
  * The day's core facts. Each input is the core's own answer (an envelope, the credit board, the public book); a missing one leaves its fact null and its
  * check is then skipped. Returns { v, date, risk, credit, ranges, rates, grades }.
  */
-export function coreFacts({ date = null, risk = null, credit = null, vf = null, rates = null, book = null, biasCall = null } = {}) {
-  return { v: CONSISTENCY_VERSION, date, risk: riskFact(risk), credit: creditFact(credit), ranges: rangeFacts(vf), rates: ratesFacts(rates), grades: gradeFacts(book) ?? gradeFactsFromCalls(biasCall) };
+export function coreFacts({ date = null, risk = null, credit = null, vf = null, rates = null, book = null, biasCall = null, size = null, nqRates = null, jobs = null, now = null } = {}) {
+  const sz = size?.ok && size.data?.line ? { line: `${size.data.line}. ${size.data.words}`, on: size.data.on, n: size.data.n, stale: !!size.stale } : null;
+  const nq = nqRates?.ok && !nqRates.stale && nqRates.data?.line ? { line: `${nqRates.data.line}.`, sharePct: nqRates.data.sharePct, date: nqRates.data.date } : null, jb = jobsFacts(jobs, now);
+  return { v: CONSISTENCY_VERSION, date, risk: riskFact(risk), credit: creditFact(credit), ranges: rangeFacts(vf), rates: ratesFacts(rates), grades: gradeFacts(book) ?? gradeFactsFromCalls(biasCall),
+    ...(sz ? { size: sz } : {}), ...(nq ? { nqRates: nq } : {}), ...(jb.length ? { jobs: jb } : {}) };
+}
+export const JOBS_DAYS = 3;
+/** The employment reports that printed in the last three days, from /api/jobs-read ({ countries: { US: [{ at, text, score, word, ccy }] } }): [{ ccy, date, line }], newest first. [] without a clock. */
+export function jobsFacts(payload, now = null) {
+  if (!payload?.countries || !fin(now)) return [];
+  return Object.values(payload.countries).map(l => l?.[0]).filter(r => r?.text && now - Date.parse(r.at) >= 0 && now - Date.parse(r.at) <= JOBS_DAYS * 864e5)
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).map(r => ({ ccy: r.ccy ?? r.country, date: String(r.at).slice(0, 10), score: r.score, line: `${sq(r.text)} Printed ${dayWords(r.at)}.` }));
 }
 
 const GRADE_WORD = { V: 'validated rule', U: 'untested lean', '-': 'no view' };
@@ -118,14 +130,15 @@ const GRADE_WORD = { V: 'validated rule', U: 'untested lean', '-': 'no view' };
 export function factLines(facts) {
   if (!facts) return [];
   const R = Object.entries(facts.rates?.ccys ?? {}).map(([k, c]) => `${k}: policy rate ${c.policy ?? 'n/a'} percent${c.policyAsOf ? ` as of ${c.policyAsOf}` : ''}${c.y2 != null ? `; 2-year yield ${c.y2} percent on ${c.y2Date}` : ''}${c.gap != null ? `; 2-year gap to the dollar ${c.gap} basis points on ${c.gapDate}` : ''}.`);
-  return [facts.risk?.line, facts.credit?.line, rangeLine(facts.ranges), ...R].filter(Boolean);
+  return [facts.risk?.line, facts.credit?.line, rangeLine(facts.ranges), ...R, facts.size?.line, facts.nqRates?.line, ...(facts.jobs ?? []).map(j => j.line)].filter(Boolean);
 }
 /** Markets a writer is most likely to name, for the range line in a prompt. */
 export const PROMPT_RANGE_KEYS = ['NQ', 'SPX500', 'GOLD', 'EURUSD', 'USDJPY', 'GBPUSD', 'BRENT', 'WTI', 'BTCUSD', 'DE30'];
 /** The range sentence for a set of markets: "Forecast median day range (the vol forecast for 22 December), high to low: NQ 2.79 percent, ...". '' when none. */
 export function rangeLine(ranges, keys = PROMPT_RANGE_KEYS, name = k => k) {
   const xs = keys.filter(k => ranges?.rows?.[k]).map(k => `${name(k)} ${ranges.rows[k].p50} percent`);
-  return xs.length ? `Forecast median day range${ranges.date ? ` (the vol forecast for ${dayWords(ranges.date)})` : ''}, high to low: ${xs.join(', ')}.` : '';
+  const old = ranges?.line ? keys.filter(k => ranges.rows[k] && ranges.line.older.includes(k)).map(k => name(k)) : [];
+  return xs.length ? `Forecast median day range${ranges.date ? ` (the vol forecast for ${dayWords(ranges.date)}${ranges.line ? ', chosen line' : ''})` : ''}, high to low: ${xs.join(', ')}.${old.length ? ` (${old.join(', ')}: older export line.)` : ''}` : '';
 }
 /**
  * The block a writer (the story, the Letter's Editor, the desk newsletter) is given. The words and figures here are the core's: the writer quotes them or
@@ -140,6 +153,9 @@ export function factsPrompt(facts, { published = true } = {}) {
   const rl = rangeLine(facts.ranges); if (rl) L.push(`- Ranges: a day's expected high-to-low range is the forecast median day range, with its date, and no other figure. ${rl}`);
   const R = Object.entries(facts.rates?.ccys ?? {});
   if (R.length) L.push(`- Rates (core rates-read${facts.rates.stale ? ', flagged stale' : ''}): ${R.map(([k, c]) => `${k}${c.policy != null ? ` policy rate ${c.policy}%${c.policyAsOf ? ` (${c.policyAsOf})` : ''}` : ''}${c.y2 != null ? `, 2-year ${c.y2}%${c.y2Date ? ` (${c.y2Date})` : ''}` : ''}${c.gap != null ? `, 2-year gap to USD ${c.gap} bp${c.gapDate ? ` (${c.gapDate})` : ''}` : ''}`).join('; ')}. A policy rate, a 2-year yield or a 2-year gap is said as written here, with its date, or left out.`);
+  if (facts.size?.line) L.push(`- Bigger-day signals (tested, size only, never which way): "${facts.size.line}"${facts.size.stale ? ' The closes are old: say so or leave it out.' : ''} Say how many are on, with the date of the closes, or leave the topic out; none on is not a forecast of a quiet day.`);
+  if (facts.nqRates?.line) L.push(`- Rates and the Nasdaq (context, never tested as a signal; the Nasdaq only, no other index): "${facts.nqRates.line}" Do not explain a Nasdaq move by rates against this line.`);
+  for (const j of facts.jobs ?? []) L.push(`- Jobs report, ${j.ccy} (printed ${j.date}): "${j.line}" The score runs from -1, weaker than forecast, to +1, stronger: it describes the report as a whole, not what markets do next. If the report is mentioned, say it as this read does, mixed parts included.`);
   const G = Object.entries(facts.grades?.grades ?? {});
   if (G.length) {
     const by = t => G.filter(([, g]) => g === t).map(([k]) => k);

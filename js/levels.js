@@ -1036,7 +1036,7 @@ async function boot() {
       loadCached('fred2', () => fetchAPI('/api/fred'), CACHE_DURATION.FRED,
         d => ['vix', 'us10y', 'hy', 'nfci'].every(k => d?.[k]?.value != null)).catch(() => null),
       fetch('/api/ecbsdw').then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch('/api/vol-forecast').then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch('/api/vol-forecast?line=site').then(r => r.ok ? r.json() : null).catch(() => null),
       fetch('/api/vol-forecast/live').then(r => r.ok ? r.json() : null).catch(() => null),
     ]);
     await Promise.all([loadCaps(), loadHedgeAlerts(), loadCOT(), oiLoadStoreFromKV()]);

@@ -89,7 +89,7 @@ export function view(state, cards, used = null) {   // used: the core's range-us
       // Copied from the core's rows, never computed here. Until 2026-12-22 this was spanUsed = range / (up p50 - down p50), which overstated: the
       // medians of the up leg and the down leg do not add up to the median of the whole range (EUR/USD read 95% against 79%).
       rangeUsed: fin(used?.[n]?.used) ? used[n].used : null,
-      rangeUsedOf: used?.[n] ? { forecastDate: used[n].forecastDate ?? null, basis: used[n].basis ?? null, why: used[n].why ?? null } : null,
+      rangeUsedOf: used?.[n] ? { forecastDate: used[n].forecastDate ?? null, basis: used[n].basis ?? null, why: used[n].why ?? null, ...(used[n].line ? { line: used[n].line } : {}) } : null,
       ref: cards?.[n]?.ref ?? null,   // yesterday's high / low / close and this week's open (refLevels)
       path: m.path.filter((_, i, a) => i % 3 === 0 || i === a.length - 1).map(p => p[1]),   // 15-minute closes and the latest, for a sparkline
       pathT: m.path.filter((_, i, a) => i % 3 === 0 || i === a.length - 1).map(p => p[0]),   // their bucket times (ms), for the day replay

@@ -733,7 +733,7 @@ async function loadAll() {
 
     // GARCH vol forecast — computed once per day server-side, fetch once per session
     if (!S.garchForecast) {
-      fetch('/api/vol-forecast')
+      fetch('/api/vol-forecast?line=site')
         .then(r => r.ok ? r.json() : null)
         .then(data => { if (data?.instruments) { S.garchForecast = data.instruments; renderAllDebounced(); } })
         .catch(() => {});

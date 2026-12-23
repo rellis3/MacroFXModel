@@ -2552,7 +2552,7 @@ async function loadAll(manual) {
     const [b, s, f, a, sr, xl, dc] = await Promise.all([
       jget('/api/daily-brief').catch(e => ({ ok: false, error: e.message })),
       jget('/api/vol-forecast/session').catch(() => null),
-      jget('/api/vol-forecast').catch(() => null),
+      jget('/api/vol-forecast?line=site').catch(() => null),
       jget('/api/analogml/motif-state').catch(() => null),
       jget('/api/session-research/summary').catch(() => null),
       // Cached decade-scale fit; 404 until the first POST /api/exhaustion-ladder/run, and the
@@ -7302,7 +7302,7 @@ function renderGlobalRead() {
     <div class="gr-scroll"><table class="gr-tbl"><tr><th>axis</th><th>reading</th><th>agree</th><th>made of</th></tr>${axes}</table></div>
     <div class="gr-h">Scenarios</div><ul class="gr-list">${scen}</ul>
     <div class="gr-h">Currencies — pairs rolled up (click for the currency)</div>
-    <div class="gr-scroll"><table class="gr-tbl"><tr><th>ccy</th><th title="Mean P(range beyond p75) across its pairs; 25% is normal">range pressure</th><th>state</th></tr>${ccys}</table></div>
+    <div class="gr-scroll"><table class="gr-tbl"><tr><th>ccy</th><th title="Mean P(range beyond p75) across its pairs; 25% is normal">chance past p75</th><th>state</th></tr>${ccys}</table></div>
     <div class="gr-h">Pairs — ranked by clarity: what the evidence says to do (click for the pair)</div>
     <div class="gr-scroll"><table class="gr-tbl"><tr><th>market</th><th>stance</th><th title="P(today's high-low beyond the ladder's p75); 25% is a normal day">beyond p75</th><th title="Expected range vs the plain ladder">range ×</th><th>plan</th></tr>${pairs}</table></div>
     <div class="gr-h">What would change this read</div><ul class="gr-list">${(g.invalidation ?? []).map(x => `<li>${esc0(x)}</li>`).join('')}</ul>
@@ -7373,7 +7373,7 @@ function globalReadCcyHtml(ccy) {
   const f = (l, v) => v == null || v === '' ? '' : `<tr><td>${l}</td><td class="gr-num">${esc0(String(v))}</td></tr>`;
   const legs = x.pairs.map(p => { const k = globalRead.cards[p]; return k ? `<tr class="click" onclick="closeCcyDrawer(); openDrawer('${p}')"><td><b>${esc0(dispName(p))}</b></td><td>${_grStanceChip(k.plan?.stance)}</td><td class="gr-num">${_grPct(k.range?.pAbove75)}</td></tr>` : ''; }).join('');
   return `<div class="dr-sec"><h3 class="help" title="The Global Read rolled up to this currency: range pressure is the mean P(range beyond p75) of its pairs. The readings below are state, shown at weight 0 unless tested.">🧭 Global Read — ${ccy}</h3><div class="dr-sec-body">
-    <div style="font-size:12.5px;margin-bottom:6px">Range pressure <b>${_grPct(x.rangePressure)}</b> (25% normal)${x.notes.length ? ` · ${esc0(x.notes.join(' · '))}` : ''}</div>
+    <div style="font-size:12.5px;margin-bottom:6px">Average chance its pairs run past their 75th-percentile day range <b>${_grPct(x.rangePressure)}</b> (25% normal)${x.notes.length ? ` · ${esc0(x.notes.join(' · '))}` : ''}</div>
     ${legs ? `<table class="gr-tbl"><tr><th>pair</th><th>stance</th><th>beyond p75</th></tr>${legs}</table>` : ''}
     <div class="gr-h">Its own readings (state, weight 0 unless tested)</div>
     <table class="gr-tbl">
@@ -9189,7 +9189,7 @@ function drSpineHtml(r) {
   const line = (L, arrow) => L ? `<b>${esc0(L.lbl)} ${fmtN(L.price, d.dp)}</b> <span class="muted">${arrow} ${Math.round(dist(L.price))}${unit} away${L.hit != null ? ` · reached on ${L.hit}% of days` : ''}${L.when ? `, typically ${L.when}` : ''}</span>` : '<span class="muted">—</span>';
   const above = rungs.filter(L => px != null && L.price > px).sort((a, b) => a.price - b.price)[0];
   const below = rungs.filter(L => px != null && L.price < px).sort((a, b) => b.price - a.price)[0];
-  const srcNote = rungs[0]?.src === 'fitted-ladder' ? `fitted ladder${rungs[0].est ? ' ' + rungs[0].est : ''}` : rungs[0]?.src === 'legacy-incumbent' ? 'legacy bands' : '';
+  const lineTag = d.levels?.oh_med?.line, srcNote = lineTag ? `${lineTag.words}${brief?.session_date ? `, forecast of ${brief.session_date}` : ''}` : rungs[0]?.src === 'fitted-ladder' ? `fitted ladder${rungs[0].est ? ' ' + rungs[0].est : ''}` : rungs[0]?.src === 'legacy-incumbent' ? 'legacy bands' : '';
   out.push(row('above', line(above, '↑'), ''));
   out.push(row('below', line(below, '↓'), srcNote));
   // is it worth trading, and what is coming
@@ -14268,7 +14268,7 @@ setInterval(async () => {           // live session + brief refresh (prices/regi
     renderHeader(); renderSummary(); render();
   } catch (e) {}
 }, 60_000);
-setInterval(() => { jget('/api/vol-forecast').then(f => { if (f?.instruments) { forecast = f; invalidateRows(); } }).catch(() => {}); }, 5 * 60_000);
+setInterval(() => { jget('/api/vol-forecast?line=site').then(f => { if (f?.instruments) { forecast = f; invalidateRows(); } }).catch(() => {}); }, 5 * 60_000);
 </script>
 <!-- Import the shared credit brick (one definition, per LEGO_MODULES.md) and expose
      it to the inline script; re-render once it's available. -->

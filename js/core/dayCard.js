@@ -145,8 +145,10 @@ export function mapAndPlan(x, dec) {
   const r = x.range, dp = dpOf(x.asset, x.cls, anchor), rd = v => (fin(v) ? Number(v.toFixed(dp)) : null);
   if (!fin(anchor) || !r || ![r.oh, r.ol].every(fin)) return { map: null, plan: null, dp, anchor, anchorSrc: src };
   const at = p => anchor * (1 + p / 100);
-  const map = { anchor: rd(anchor), anchorSrc: src, high: rd(at(r.oh)), highStretch: fin(r.oh75) ? rd(at(r.oh75)) : null, low: rd(at(-r.ol)), lowStretch: fin(r.ol75) ? rd(at(-r.ol75)) : null,
-    rangePct: r.h1, rangePct75: r.hl75 ?? null, eventTag: r.eventTag ?? null, volPct: r.volPct ?? null };
+  // the map SHOWN follows the forecast's line (js/core/rangeLine.js); the plan below and the forward map check stay on the export line they are graded on
+  const M = r.line && [r.line.oh, r.line.ol].every(fin) ? r.line : r;
+  const map = { anchor: rd(anchor), anchorSrc: src, high: rd(at(M.oh)), highStretch: fin(M.oh75) ? rd(at(M.oh75)) : null, low: rd(at(-M.ol)), lowStretch: fin(M.ol75) ? rd(at(-M.ol75)) : null,
+    rangePct: r.h1, rangePct75: r.hl75 ?? null, eventTag: r.eventTag ?? null, volPct: r.volPct ?? null, ...(M !== r ? { graded: { high: rd(at(r.oh)), low: rd(at(-r.ol)) } } : {}), ...(r.line ? { line: r.line.words } : {}) };
   const d = dirOf(dec.bias);
   if (!d || ![r.oh75, r.ol75].every(fin)) return { map, plan: null, dp, anchor, anchorSrc: src };
   const fav = d > 0 ? r.oh : r.ol, fav75 = d > 0 ? r.oh75 : r.ol75, adv75 = d > 0 ? r.ol75 : r.oh75;
@@ -161,7 +163,7 @@ export function textOf(c) {
   const f = v => (fin(v) ? v.toFixed(c.dp) : 'n/a'), icon = c.bias === 'LONG' ? '🟢' : c.bias === 'SHORT' ? '🔴' : '⚪';
   const L = [`${icon} ${c.label}: ${c.bias}${c.tier !== 'NO EDGE' ? ` (${c.tier === 'VALIDATED' ? `validated ${c.hold === 20 ? '20' : '5'}-day rule; today sits inside it` : 'tested drift'})` : ' (no tested edge)'}`];
   if (c.plan) L.push(`Entry ${f(c.plan.entry)} (${c.plan.entryWhen})`, `SL ${f(c.plan.stop)} · TP1 ${f(c.plan.t1)} (${c.plan.rT1}R) · TP2 ${f(c.plan.t2)} (${c.plan.rT2}R)`);
-  if (c.map) L.push(`Day map: high ~${f(c.map.high)} (stretch ${f(c.map.highStretch)}) · low ~${f(c.map.low)} (stretch ${f(c.map.lowStretch)}) · range ~${c.map.rangePct}%`);
+  if (c.map) L.push(`Day map: high ~${f(c.map.high)} (stretch ${f(c.map.highStretch)}) · low ~${f(c.map.low)} (stretch ${f(c.map.lowStretch)}) · range ~${c.map.rangePct}%${c.map.line ? ` (${c.map.line}; the plan's levels stay on the older line)` : ''}`);
   L.push(`Confidence: ${c.tier === 'NO EDGE' ? 'none tested (coin flip)' : `${pct(c.prob)} tested`}`);
   for (const x of c.flags) L.push(`⚠ ${x.line}`);
   if (c.rates) L.push(`ℹ ${c.rates.line}`);
@@ -196,7 +198,8 @@ export function gradeCards(snapshots = [], bars = {}, symOf = a => a) {
     const b = (bars[symOf(c.asset)] ?? []).find(k => k.date === s.date), d = dirOf(c.bias);
     const row = { date: s.date, asset: c.asset, label: c.label, bias: c.bias, tier: c.tier, prob: c.prob, status: b ? 'graded' : 'pending' };
     if (b && c.map) {
-      row.reachedHigh = b.h >= c.map.high; row.reachedLow = b.l <= c.map.low;
+      const G = c.map.graded ?? c.map;   // the record stays on the export line across the switch
+      row.reachedHigh = b.h >= G.high; row.reachedLow = b.l <= G.low;
       row.rangePct = r3((b.h - b.l) / c.map.anchor * 100);
     }
     if (b && d) {

@@ -306,7 +306,7 @@ async function refresh() {
     let sp;
     [plain, chosen, sp] = await Promise.all([
       fetch('/api/vol-forecast').then(r => r.json()),
-      fetch('/api/vol-forecast/persist-ladder/json').then(r => r.json()).catch(() => null),
+      fetch('/api/vol-forecast/persist-ladder/json?line=site').then(r => r.json()).catch(() => null),
       fetch('/api/spread-profile').then(r => r.json()).catch(() => null),
     ]);
     spreads = sp?.pairs ?? null;

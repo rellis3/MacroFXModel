@@ -15,6 +15,7 @@ import { priceRead } from '../liveLayerCore.js';
 import { load as loadStrength } from './ccyStrengthRead.js';
 import { clockState } from '../marketClock.js';
 import { esc, fin } from './boardViz.js';
+import { tagWords } from '../core/rangeLine.js';   // which daily range line a figure is on ('' while the switch is off)
 
 const sg = (v, d = 1) => (!fin(v) ? '–' : Number(Math.abs(+v).toFixed(d)) === 0 ? (0).toFixed(d) : `${v > 0 ? '+' : '−'}${Math.abs(+v).toFixed(d)}`);
 const tone = v => (!fin(v) || Number(Math.abs(+v).toFixed(2)) === 0 ? '' : v > 0 ? 'up' : 'dn');
@@ -82,7 +83,7 @@ function rangeCard(rs) {
   if (!rs?.ok) return `<div class="card"><div class="ch"><span class="lbl">Range used so far</span></div><p class="muted">${esc(rs?.error ?? 'not available')}.</p></div>`;
   const rows = rs.rows.slice(0, 12).map(r => {
     const w = Math.min(100, (r.used / 2) * 100), mid = 50;       // the track is 0 to 200% of the forecast day's median range; the tick is 100%
-    return `<div class="ll-rr" title="${esc(pairName(r.name))}: a ${r.hl}% high-low range since 00:00 London against a forecast median day of ${r.forecast}%${r.basis === 'hl_median' ? ' (older median line: no fitted ladder for this market)' : ''}"><b>${esc(pairName(r.name))}</b>
+    return `<div class="ll-rr" title="${esc(pairName(r.name))}: a ${r.hl}% high-low range since 00:00 London against a forecast median day of ${r.forecast}%${r.line ? ` (${esc(tagWords(r.line))})` : ''}${r.basis === 'hl_median' ? ' (older median line: no fitted ladder for this market)' : ''}"><b>${esc(pairName(r.name))}</b>
 <div class="ll-rt" aria-hidden="true"><i class="ll-rf ${PSTATE[r.state] ?? ''}" style="width:${w}%"></i><i class="ll-rm" style="left:${mid}%"></i></div><span class="mono" title="pace ${r.pace ?? '–'}: the share used against the share of this market's own day gone (${r.hours} hours)">${Math.round(r.used * 100)}% · ${r.hours}h</span><span class="chip ${PSTATE[r.state] ?? ''}">${r.state}</span></div>`;
   }).join('');
   return `<div class="card"><div class="ch"><span class="lbl">Range used so far</span><span class="r"><span class="chip ${rs.market === 'active' ? 'gold' : ''}">${esc(rs.market ?? 'too early')}</span></span></div>

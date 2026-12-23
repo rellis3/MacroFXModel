@@ -11,6 +11,8 @@
 //   gradeWatch      the last issue's "what would change the picture" levels checked against this issue's prices (pure code).
 // Pure; tested in js/jarvis/helixLetterData.test.mjs.
 
+import { dayLinesOf } from '../core/rangeLine.js';   // the day's reach on the line the forecast was made with (switch OFF since it was built, 2026-12-23)
+
 const fin = Number.isFinite;
 const r = (v, d = 2) => (fin(v) ? Math.round(v * 10 ** d) / 10 ** d : null);
 
@@ -31,15 +33,15 @@ export function levelsBlock(rows, vf, oi, sr, expiries = null) {
   const V = dataOf(vf)?.instruments ?? {}, O = dataOf(oi)?.markets ?? {}, S = dataOf(sr)?.instruments ?? {}, R = Object.fromEntries((rows ?? []).filter(x => x?.key).map(x => [x.key, x]));
   const out = [];
   for (const m of LEVEL_MARKETS) {
-    const s = S[m.key], v = V[m.key], o = O[m.oi], row = R[m.key];
+    const s = S[m.key], v = V[m.key], o = O[m.oi], row = R[m.key], D = v ? dayLinesOf(v) : null;
     const open = fin(s?.dayOpen) ? s.dayOpen : null; if (!open) continue;
     const at = pct => (fin(pct) ? r(open * (1 + pct / 100), m.dp + 1) : null);
     const price = row && fin(row.oc) ? at(row.oc) : null;
     const L = {
       key: m.key, name: m.name, dp: m.dp, date: s.date ?? null, open: r(open, m.dp + 1), price,
       hi: row && fin(row.oh) ? at(Math.max(row.oh, row.oc ?? 0, 0)) : null, lo: row && fin(row.ol) ? at(-Math.max(row.ol, -(row.oc ?? 0), 0)) : null,
-      reachUp: fin(v?.oh_median) ? at(v.oh_median) : null, reachDn: fin(v?.ol_median) ? at(-v.ol_median) : null,
-      reachUp75: fin(v?.oh_75) ? at(v.oh_75) : null, reachDn75: fin(v?.ol_75) ? at(-v.ol_75) : null, usualRange: fin(v?.hl_p50) ? r(v.hl_p50, 2) : null,   // the forecast median day range (core vol-forecast hl_p50), the one range figure (2026-12-22)
+      reachUp: fin(D?.oh50) ? at(D.oh50) : null, reachDn: fin(D?.ol50) ? at(-D.ol50) : null,
+      reachUp75: fin(D?.oh75) ? at(D.oh75) : null, reachDn75: fin(D?.ol75) ? at(-D.ol75) : null, usualRange: fin(v?.hl_p50) ? r(v.hl_p50, 2) : null,   // the forecast median day range (core vol-forecast hl_p50), the one range figure (2026-12-22)
       pdh: fin(s.prior?.pdh) ? s.prior.pdh : null, pdl: fin(s.prior?.pdl) ? s.prior.pdl : null, pdc: fin(s.prior?.pdc) ? s.prior.pdc : null,
       flip: o && !o.dataWarning && fin(o.gammaFlip) ? r(o.gammaFlip, m.dp + 1) : null, callWall: o && !o.dataWarning && fin(o.callWall) ? r(o.callWall, m.dp + 1) : null,
       putWall: o && !o.dataWarning && fin(o.putWall) ? r(o.putWall, m.dp + 1) : null, oiAsOf: o?.oiAsOf ?? null, expiry: null,

@@ -30,6 +30,7 @@ import { londonMidnightSec } from './volBacktestEngine.js';
 import { pathEfficiency, touchProbability, amihudIlliquidity } from './volStateEngine.js';
 import { resolveCarryDrift } from './carryDrift.js';
 import { RATE_DIFF_UNIVERSE } from './rateDiffEngine.js';
+import { viewInstrument, lineTag } from './core/rangeLine.js';   // which daily range line the forecast was made with (switch OFF since it was built, 2026-12-23)
 import { readIndex as readForecastIndex, readLatestPlain as readForecastLatestPlain, readDayPlain as readForecastDayPlain } from './core/volForecast.js';   // the core read of the forecast archive index
 import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 
@@ -617,7 +618,7 @@ export async function runVolForecast(targetDate) {
     }
   }
 
-  const forecast = {
+  let forecast = {
     ok:            Object.keys(instruments).length > 0,
     session_date:  sessionDate,
     session_label: sessionLabel,
@@ -632,6 +633,12 @@ export async function runVolForecast(targetDate) {
       ...(errors.length ? { errors } : {}),
     },
   };
+
+  // THE RANGE LINE (js/core/rangeLine.js): server.js hands over a stamp function; with the switch off it returns this very object, so nothing changes.
+  if (typeof forecastState.stampLine === 'function') {
+    try { forecast = (await forecastState.stampLine(forecast, forecastState.latest)) ?? forecast; }
+    catch (e) { console.warn('[VOL-FORECAST] range line stamp failed, the export line stands:', e.message); }
+  }
 
   // Persist to KV
   const json = JSON.stringify(forecast);
@@ -840,7 +847,8 @@ export async function getSessionStatus() {
   return _sessionInflight;
 }
 
-async function _buildSessionStatus() {
+// pinned: true = the export line whatever the forecast carries (the evening audit, a stored record scored on that line). Unstamped forecasts give one answer.
+async function _buildSessionStatus({ pinned = false } = {}) {
   const fc          = forecastState.latest;
   const instruments = {};
 
@@ -849,7 +857,8 @@ async function _buildSessionStatus() {
       const bar = await fetchMidnightAnchoredBar(cfg.oandaInstrument);
       const f   = fc.instruments[cfg.name];
       if (!f) return;
-      const sm = computeSessionMetrics(bar, f, bar.bars);
+      const seen = pinned ? f : viewInstrument(f), tag = pinned ? null : lineTag(f);
+      const sm = computeSessionMetrics(bar, seen, bar.bars);
 
       // Additive volatility-STATE fields (js/volStateEngine.js) — derived from
       // `sm`'s own remaining-distance fields and the bars already fetched for
@@ -874,7 +883,7 @@ async function _buildSessionStatus() {
 
       instruments[cfg.name] = {
         ...sm,
-        forecast:    { hl_median: f.hl_median, hl_75: f.hl_75, oc_median: f.oc_median, oc_75: f.oc_75, hl_p50: f.ladder_flat?.hl_p50 ?? null, hl_p75: f.ladder_flat?.hl_p75 ?? null },   // hl_p50: the forecast median day range (core vol-forecast), what Helix quotes
+        forecast:    { hl_median: f.hl_median, hl_75: f.hl_75, oc_median: f.oc_median, oc_75: f.oc_75, hl_p50: seen.ladder_flat?.hl_p50 ?? null, hl_p75: seen.ladder_flat?.hl_p75 ?? null, ...(tag ? { line: tag } : {}) },   // hl_p50: the forecast median day range (core vol-forecast), what Helix quotes
         bar_time:    bar.time,
         anchor_time: bar.anchor_time,
         bar_count:   bar.bar_count,
@@ -895,6 +904,7 @@ async function _buildSessionStatus() {
     instruments,
   };
 
+  if (pinned) return result;   // never cached: the live readers follow the forecast's line
   _sessionCache   = result;
   _sessionCacheAt = Date.now();
   return result;
@@ -942,7 +952,7 @@ async function _sessionRecordFor(sessionDate) {
 async function _auditSession(sessionDate) {
   try {
     const late = _londonDateOf() > sessionDate;
-    const status = late ? await _sessionRecordFor(sessionDate) : await getSessionStatus();
+    const status = late ? await _sessionRecordFor(sessionDate) : forecastState.latest?.range_line && process.env.OANDA_KEY ? await _buildSessionStatus({ pinned: true }) : await getSessionStatus();   // stamped with the chosen line: the record is still kept on the export line
     if (!status?.ok) return;
     const record = { ...status, audited_at: new Date().toISOString() };
     await kv.put(`vol_session_${sessionDate}`, JSON.stringify(record));

@@ -27,7 +27,7 @@ export const BUNDLE_FEEDS = [
   { id: 'drill', url: `/api/drill-series?keys=${HEAD_DRILL_KEYS.join(',')}&tail=60`, trim: null },
   { id: 'brief', url: '/api/daily-brief', trim: j => ({ ...pick(j, ['ok', 'generated_at', 'session_date']), instruments: mapObj(pick(j?.instruments, HEAD_KEYS), v => ({ levels: { hl_med: { pct: v?.levels?.hl_med?.pct ?? null } }, current_price: v?.current_price ?? null, stale: !!v?.stale, prev_day: v?.prev_day ? pick(v.prev_day, ['high', 'low', 'date']) : null })) }) },
   { id: 'sess', url: '/api/vol-forecast/session', trim: j => ({ ...pick(j, ['ok', 'session_date', 'fetched_at', 'fallback']), instruments: mapObj(j?.instruments, v => (v && !v.error ? { hl: v.hl ?? null } : null)) }) },
-  { id: 'fc', url: '/api/vol-forecast', trim: j => ({ ...pick(j, ['ok', 'session_date', 'generated_at', 'fetched_at']), instruments: mapObj(j?.instruments, v => ({ hl_median: v?.hl_median ?? null })) }) },
+  { id: 'fc', url: '/api/vol-forecast?line=site', trim: j => ({ ...pick(j, ['ok', 'session_date', 'generated_at', 'fetched_at']), instruments: mapObj(j?.instruments, v => ({ hl_median: v?.hl_median ?? null })) }) },
   { id: 'mc', url: '/api/macro-changes', trim: null, prime: true },
   { id: 'asia', url: '/api/asia-today', trim: null, prime: true },
   { id: 'events', url: '/api/events', trim: null, prime: true, maxBytes: 60_000 },

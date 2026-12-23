@@ -128,9 +128,9 @@ export function rangeState(session, { minHours = 2, core = null } = {}) {
     if (!s || s.error || !c || !fin(c.used) || !fin(s.bar_count)) continue;
     const used = c.used, frac = Math.min(1, s.bar_count / 24);
     forecastDate ??= c.forecastDate ?? null;
-    if (s.bar_count < minHours) { rows.push({ name, used: r2(used), hours: s.bar_count, pace: null, state: 'early', hl: c.rangePct ?? null, forecast: c.medianPct ?? null, basis: c.basis ?? null }); continue; }
+    if (s.bar_count < minHours) { rows.push({ name, used: r2(used), hours: s.bar_count, pace: null, state: 'early', hl: c.rangePct ?? null, forecast: c.medianPct ?? null, basis: c.basis ?? null, ...(c.line ? { line: c.line } : {}) }); continue; }
     const pace = used / Math.sqrt(frac);
-    rows.push({ name, used: r2(used), hours: s.bar_count, pace: r2(pace), state: pace >= PACE_ACTIVE ? 'active' : pace <= PACE_QUIET ? 'quiet' : 'normal', hl: c.rangePct ?? null, forecast: c.medianPct ?? null, basis: c.basis ?? null });
+    rows.push({ name, used: r2(used), hours: s.bar_count, pace: r2(pace), state: pace >= PACE_ACTIVE ? 'active' : pace <= PACE_QUIET ? 'quiet' : 'normal', hl: c.rangePct ?? null, forecast: c.medianPct ?? null, basis: c.basis ?? null, ...(c.line ? { line: c.line } : {}) });
   }
   const judged = rows.filter(r => r.pace != null);
   const n = { active: 0, quiet: 0, normal: 0 }; for (const r of judged) n[r.state]++;

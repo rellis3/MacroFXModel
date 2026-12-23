@@ -7,6 +7,7 @@
  */
 import { DESK_EVIDENCE } from './deskEvidence.js';
 import { EVIDENCE_AUDIT } from './evidenceAudit.js';
+import { viewInstrument, lineTag } from './core/rangeLine.js';   // which daily range line the forecast was made with (switch OFF since it was built, 2026-12-23)
 
 const num = v => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 const isoOf = v => (v == null ? null : typeof v === 'number' ? new Date(v).toISOString() : String(v));
@@ -91,7 +92,7 @@ export function summariseEconomies({ surprise = null, nowcast = null, fedPath = 
 export function summariseLayers({ volForecast = null, cot = null, oi = null } = {}) {
   const vf = volForecast?.instruments ? volForecast : null;
   const vol = vf ? Object.entries(vf.instruments).map(([sym, i]) => ({
-    sym, volAnnual: num(i.vol_annual), volPct: num(i.vol_pct), hlP50: num(i.ladder_flat?.hl_p50 ?? i.hl_median), hlP75: num(i.ladder_flat?.hl_p75 ?? i.hl_75), stale: !!i.stale,
+    sym, volAnnual: num(i.vol_annual), volPct: num(i.vol_pct), hlP50: num(viewInstrument(i).ladder_flat?.hl_p50 ?? i.hl_median), hlP75: num(viewInstrument(i).ladder_flat?.hl_p75 ?? i.hl_75), ...(lineTag(i) ? { line: lineTag(i) } : {}), stale: !!i.stale,
   })).filter(r => r.volAnnual != null).sort((a, b) => (b.volPct ?? -1) - (a.volPct ?? -1)) : [];
   const positioning = cot?.instruments ? Object.entries(cot.instruments).map(([sym, c]) => ({
     sym, label: c.label ?? null, zone: c.zone ?? null, state: c.state ?? null, pct: num(c.pct), crowd: c.crowd ?? null, move13: num(c.move13),

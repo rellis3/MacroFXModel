@@ -33,6 +33,7 @@
 // (CORE_BRAIN_ARCHITECTURE rule 4: no self-fetch) and hands them in. Tested in js/core/agentDesk.test.mjs.
 
 import { shownVerdict } from '../deskEvidence.js';
+import { dayLinesOf } from './rangeLine.js';   // which daily range line the forecast was made with (switch OFF since it was built, 2026-12-23)
 
 export const VERSION = 'core-agentdesk-1';
 
@@ -307,9 +308,9 @@ function readVol(seat, { volForecast }) {
   if (!h.held) return card(seat, { status: 'blind', headline: 'Not held', held: false, why: h.why });
   const ins = Object.values(vf.instruments ?? {});
   const evented = ins.filter(eventTag);
-  const lines = ins.filter(i => fin(i.hl_median)).sort((a, b) => (b.vol_pct ?? 0) - (a.vol_pct ?? 0)).slice(0, 6).map(i => ({
-    key: i.key, text: `${i.key} ${r2(i.hl_median)}% expected range`,
-    detail: [fin(i.hl_75) ? `p75 ${r2(i.hl_75)}%` : null, fin(i.vol_pct) ? `${Math.round(i.vol_pct)}th percentile of its own vol` : null, eventTag(i) ? `event: ${eventTag(i)} (x${i.ladder.event_mult ?? '–'})` : null].filter(Boolean).join(' · '),
+  const lines = ins.filter(i => fin(dayLinesOf(i).hl50)).sort((a, b) => (b.vol_pct ?? 0) - (a.vol_pct ?? 0)).slice(0, 6).map(i => ({
+    key: i.key, text: `${i.key} ${r2(dayLinesOf(i).hl50)}% expected range`,
+    detail: [fin(dayLinesOf(i).hl75) ? `p75 ${r2(dayLinesOf(i).hl75)}%` : null, fin(i.vol_pct) ? `${Math.round(i.vol_pct)}th percentile of its own vol` : null, eventTag(i) ? `event: ${eventTag(i)} (x${i.ladder.event_mult ?? '–'})` : null].filter(Boolean).join(' · '),
     tone: fin(i.vol_pct) && i.vol_pct >= 80 ? 'strong' : 'plain',
   }));
   return card(seat, {

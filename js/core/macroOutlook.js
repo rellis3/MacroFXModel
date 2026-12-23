@@ -35,6 +35,7 @@
 
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
+import { dayLinesOf } from './rangeLine.js';   // which daily range line the forecast was made with (switch OFF since it was built, 2026-12-23)
 import { auditStatus, auditDate } from '../evidenceAudit.js';
 
 export const DATASET = 'macro-outlook', VERSION = 'core-outlook-2';
@@ -152,8 +153,11 @@ function catalystsFor(ccys, cat) {
 
 // oh/ol (open-to-high and open-to-low from the London-midnight open, median and 75th, % of price) added 2026-12-08 for the day card (js/core/dayCard.js);
 // the existing fields are unchanged
-const rangeOf = (vf, key) => { const x = key ? vf?.data?.instruments?.[key] : null; return x ? { h1: r2(x.hl_median), h5: r2(x.hl_5d), h20: r2(x.hl_20d), volPct: x.vol_pct ?? null, eventTag: x.ladder?.event_tag ?? null,
-  oh: r3(x.oh_median), oh75: r3(x.oh_75), ol: r3(x.ol_median), ol75: r3(x.ol_75), hl75: r3(x.hl_75) } : null; };
+const rangeOf = (vf, key) => { const x = key ? vf?.data?.instruments?.[key] : null; return x ? { h1: r2(dayLinesOf(x).hl50), h5: r2(x.hl_5d), h20: r2(x.hl_20d), volPct: x.vol_pct ?? null, eventTag: x.ladder?.event_tag ?? null,
+  oh: r3(x.oh_median), oh75: r3(x.oh_75), ol: r3(x.ol_median), ol75: r3(x.ol_75), hl75: r3(dayLinesOf(x).hl75),
+  // the chosen line's own reach, only when the forecast was made with it (js/core/rangeLine.js, switch off since it was built): the day card SHOWS this map and
+  // keeps its forward-graded plan and map check on oh / ol above
+  ...(x.range_line ? { line: { id: x.range_line.id, words: x.range_line.words, ...(x.range_line.flat ? { oh: r3(dayLinesOf(x).oh50), oh75: r3(dayLinesOf(x).oh75), ol: r3(dayLinesOf(x).ol50), ol75: r3(dayLinesOf(x).ol75) } : {}), ...(x.range_line.why ? { why: x.range_line.why } : {}) } } : {}) } : null; };
 
 /** The bias-o-meter breakdown: every input behind each layer, so the page can show how each gauge was decided.
  *  layers (FX): the swing-bias slow layers (Structural, Monetary, Policy gap, News) with each input's contribution to the pair score.

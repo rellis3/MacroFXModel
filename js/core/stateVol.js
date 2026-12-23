@@ -16,6 +16,7 @@
 
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
+import { dayLinesOf } from './rangeLine.js';   // which daily range line the forecast was made with (switch OFF since it was built, 2026-12-23)
 import { stateData } from './stateContract.js';
 
 export const DATASET = 'state-vol', VERSION = 'state-vol-1';
@@ -61,7 +62,7 @@ export function coreStore({ volForecast = null, oi = null } = {}, now = Date.now
       o && oAs && [o.callWall, o.putWall, o.maxPain].some(fin) ? { id: 'where', name: 'Where: open interest', held: true, value: fin(o.maxPain) ? o.maxPain : null, unit: 'max pain (price)', state: o.regime ?? null,
         callWall: o.callWall ?? null, putWall: o.putWall ?? null, gammaFlip: o.gammaFlip ?? null, spot: o.spot ?? null, pcRatio: o.pcRatio ?? null, window: W.where, asOf: oAs, source: 'core oi' } : miss('where', 'Where: open interest', noOi),
       fin(v.ladder?.sigma_used_pct ?? v.ladder?.sigma_daily_pct) ? { id: 'howMuch', name: 'How much: the priced width', held: true, value: v.ladder.sigma_used_pct ?? v.ladder.sigma_daily_pct, unit: '% of price, daily sigma', state: null,
-        hlMedian: v.hl_median ?? null, hl75: v.hl_75 ?? null, volAnnual: v.vol_annual ?? null, eventTag: v.ladder?.event_tag ?? null, atmIV: o?.atmIV ?? null, expectedMove: o?.expectedMove ?? null, window: W.howMuch, asOf: fcAsOf, source: 'core vol-forecast (+ core oi for the implied numbers)' }
+        hlMedian: dayLinesOf(v).hl50 ?? null, hl75: dayLinesOf(v).hl75 ?? null, volAnnual: v.vol_annual ?? null, eventTag: v.ladder?.event_tag ?? null, atmIV: o?.atmIV ?? null, expectedMove: o?.expectedMove ?? null, window: W.howMuch, asOf: fcAsOf, source: 'core vol-forecast (+ core oi for the implied numbers)' }
         : miss('howMuch', 'How much: the priced width', 'no forecast sigma for this market'),
       o && oAs && o.termShape != null ? { id: 'when', name: 'When: term structure', held: true, value: fin(o.dte) ? o.dte : null, unit: 'days to expiry', state: null, shape: o.termShape, window: W.when, asOf: oAs, source: 'core oi' } : miss('when', 'When: term structure', o ? 'no term-structure shape held' : noOi),
       fin(v.vol_pct) ? { id: 'richCheap', name: 'Rich or cheap: against its own year', held: true, value: v.vol_pct, unit: 'percentile', state: null, volOfVol: v.vol_vov ?? null, window: W.richCheap, asOf: fcAsOf, source: 'core vol-forecast' } : miss('richCheap', 'Rich or cheap: against its own year', 'no percentile held'),

@@ -17,6 +17,7 @@ import { buildStrengthSeries } from './replayStrength.js';
 import { PAIRS } from './ccyStrengthCore.js';
 import { readKey as readOiKey } from './core/oi.js';                                   // core reads (layer 1), same parse as before
 import { readDayPlain as readVfDay, readIndex as readVfIndex } from './core/volForecast.js';
+import { viewForecast } from './core/rangeLine.js';   // a stored day is replayed on the line its forecast was made with
 
 const HOUR = 3600e3, DAY = 24 * HOUR;
 const iso = ms => new Date(ms).toISOString().slice(0, 19) + 'Z';
@@ -116,7 +117,7 @@ export function mountReplay(app, d) {
       const oi = oiEntries(hist, I.oi, win.start - 7 * DAY, win.end);
       // only the lean (long / short / flat) and the tone, never the headline or any size: the headline can carry a trade sentence
       const dawnOut = dawn?.ok && dawn.head ? { date, finishedAt: dawn.finishedAt ?? null, finishedMs: Date.parse(dawn.finishedAt ?? '') || null, tone: dawn.head.tone ?? null, rating: dawn.head.ratings?.[I.key] ?? null } : null;
-      return { ok: true, inst: I.key, label: I.label, dp: I.dp, date, win, bars: shapeBars(values), oi: { pair: I.oi, ...oi, error: oiError || (I.oi && !hist ? 'the option store could not be read' : null) }, forecast: forecastOf(fcDoc, I.key), dawn: dawnOut,
+      return { ok: true, inst: I.key, label: I.label, dp: I.dp, date, win, bars: shapeBars(values), oi: { pair: I.oi, ...oi, error: oiError || (I.oi && !hist ? 'the option store could not be read' : null) }, forecast: forecastOf(viewForecast(fcDoc), I.key), dawn: dawnOut,
         note: 'Bars are one-minute OANDA mid prices. Option levels are shown from the time their capture was saved. The forecast lines are shown from the session open (or from when the forecast was computed, if later).' };
     });
   }));
