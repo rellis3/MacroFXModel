@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Radio: the session, in sound</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;--card:#161b22;--card2:#1c2330;--card3:#222b38;--border:#30363d;--border2:#3d4654;
+    --text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --bull:#10b981;--amber:#d29922;--blue:#4f7df0;--red:#f85149;--purple:#a78bfa;--slate:#8b97a6;
+    --bull-bg:rgba(16,185,129,.11);--amber-bg:rgba(210,153,34,.11);--blue-bg:rgba(79,125,240,.11);
+    --red-bg:rgba(248,81,73,.11);--purple-bg:rgba(167,139,250,.11);--slate-bg:rgba(139,151,166,.10);
+    --sans:'DM Sans',-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'DM Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+    --r:10px;--rl:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font:400 14px/1.6 var(--sans);padding-bottom:72px;
+    background-image:radial-gradient(900px 480px at 85% -8%,rgba(79,125,240,.07),transparent 62%),radial-gradient(700px 420px at -8% 4%,rgba(167,139,250,.055),transparent 60%);
+    background-attachment:fixed}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  [hidden]{display:none!important}
+
+  .hdr{position:sticky;top:0;z-index:60;background:rgba(13,17,23,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);padding:11px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .hdr h1{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+  .hdr .sub{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:.04em}
+  .hdr .spacer{flex:1}
+  .hbtn{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:7px;
+    padding:6px 13px;font:500 12px var(--sans);cursor:pointer;transition:.14s}
+  .hbtn:hover{color:var(--text);border-color:var(--border2)}
+  .hbtn.on{color:var(--text);background:var(--card3);border-color:var(--slate)}
+  .badge{font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:5px;
+    background:var(--slate-bg);color:var(--text2);border:1px solid var(--border)}
+  .badge.live{background:var(--bull-bg);color:var(--bull);border-color:transparent}
+  .badge.demo{background:var(--amber);color:#2a1d00;border-color:transparent}
+  .badge.song{background:var(--purple-bg);color:var(--purple);border-color:transparent}
+
+  .wrap{max-width:980px;margin:0 auto;padding:26px 20px 0}
+  .kicker{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--purple);margin-bottom:9px}
+  .lede{font-size:26px;font-weight:600;line-height:1.25;letter-spacing:-.018em;margin-bottom:12px}
+  .dek{color:var(--text2);font-size:14.5px;line-height:1.7;margin-bottom:16px;max-width:760px}
+  .dek b{color:var(--text);font-weight:500}
+  .bench{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 15px;border:1px solid var(--border);
+    border-left:3px solid var(--amber);border-radius:var(--r);background:var(--card);font-size:12.5px;color:var(--text2);line-height:1.6;margin-bottom:18px}
+  .bench b{color:var(--text);font-weight:500}
+  .bench.demo{border-left-color:var(--amber);background:var(--amber-bg);color:var(--text)}
+  .bench.err{border-left-color:var(--red)}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:18px}
+  .card-h{padding:14px 22px 0;font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3)}
+  .card-b{padding:12px 22px 18px}
+  .hint{font-size:12px;color:var(--text3);line-height:1.6}
+
+  /* player */
+  .player{display:flex;gap:22px;align-items:center;flex-wrap:wrap;padding:20px 22px}
+  .play{width:96px;height:96px;border-radius:50%;border:2px solid var(--blue);background:var(--blue-bg);color:var(--text);
+    cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 13px var(--sans);transition:.16s;flex:none}
+  .play:hover{background:rgba(79,125,240,.2)}
+  .play svg{width:30px;height:30px;fill:currentColor}
+  .play.on{border-color:var(--bull);background:var(--bull-bg);animation:breathe 3.2s ease-in-out infinite}
+  @keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.28)}50%{box-shadow:0 0 0 14px rgba(16,185,129,0)}}
+  @media(prefers-reduced-motion:reduce){.play.on{animation:none}}
+  .pl-mid{flex:1;min-width:230px}
+  .pl-state{font-size:17px;font-weight:500;letter-spacing:-.01em;margin-bottom:3px}
+  .vol{display:flex;align-items:center;gap:11px;margin-top:12px;max-width:340px}
+  .vol label{font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3);white-space:nowrap}
+  .vol output{font:400 11.5px var(--mono);color:var(--text2);min-width:34px;text-align:right}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
+    background:linear-gradient(90deg,var(--border2) 0%,var(--blue) 100%);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+    background:var(--text);border:3px solid var(--bg);cursor:pointer;box-shadow:0 0 0 1px var(--border2)}
+  input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:var(--text);
+    border:3px solid var(--bg);cursor:pointer;box-shadow:0 0 0 1px var(--border2)}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--border);background:var(--card2)}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .stat{padding:12px 22px;border-right:1px solid var(--border);min-width:0}
+  .stat:last-child{border-right:none}
+  .stat .v{font:500 19px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .l{font:500 9.5px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--text3);margin-top:4px}
+  .stat .s{font-size:11px;color:var(--text3);margin-top:2px;line-height:1.4}
+
+  /* visual */
+  .stage{position:relative;padding:6px 10px 4px}
+  canvas{display:block;width:100%;height:320px}
+  .stage-cap{display:flex;gap:16px;flex-wrap:wrap;padding:0 22px 14px;font-size:11.5px;color:var(--text3)}
+  .key{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+  /* song */
+  .song{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .song input[type=date]{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:7px 10px;font:400 13px var(--mono);color-scheme:dark}
+  .btn{background:var(--text);color:#0d1117;border:1px solid var(--text);border-radius:7px;padding:8px 15px;font:600 12.5px var(--sans);cursor:pointer}
+  .btn:hover{background:#fff}
+  .btn.ghost{background:var(--card3);color:var(--text2);border-color:var(--border)}
+  .btn.ghost:hover{color:var(--text);background:var(--card3)}
+  .bar{height:4px;background:var(--card3);border-radius:3px;margin-top:13px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--purple)}
+  .song-msg{margin-top:9px;font-size:12.5px;color:var(--text2);min-height:20px}
+
+  /* mutes */
+  .mutes{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:8px}
+  .mute{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card2);border:1.5px solid var(--border);
+    border-radius:8px;padding:7px 10px;cursor:pointer;color:var(--text);font:500 12px var(--mono);transition:.14s;text-align:left}
+  .mute:hover{border-color:var(--border2)}
+  .mute .u{color:var(--text2);font-weight:400;font-variant-numeric:tabular-nums}
+  .mute .nm{display:flex;align-items:center;gap:6px}
+  .mute[aria-pressed="true"]{opacity:.45;border-style:dashed}
+  .mute[aria-pressed="true"] .nm{text-decoration:line-through}
+  .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+
+  /* log */
+  .log{max-height:330px;overflow:auto;border-top:1px solid var(--border)}
+  .log-row{display:grid;grid-template-columns:54px 84px 1fr;gap:10px;padding:9px 22px;border-bottom:1px solid var(--border);font-size:13px;align-items:baseline}
+  .log-row:last-child{border-bottom:none}
+  .log-row .t{font:400 11.5px var(--mono);color:var(--text3)}
+  .log-row .k{font:500 9.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text2)}
+  .log-row .k.cross{color:var(--blue)} .log-row .k.line{color:var(--amber)} .log-row .k.tape{color:var(--purple)} .log-row .k.reaction{color:var(--bull)}
+  .log-row .snd{display:block;font-size:11.5px;color:var(--text3)}
+  .log-empty{padding:16px 22px;color:var(--text3);font-size:12.5px}
+
+  /* legend */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--border);vertical-align:top}
+  th{font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+  tr:last-child td{border-bottom:none}
+  td:first-child{white-space:nowrap;color:var(--text);font-weight:500;width:170px}
+  td{color:var(--text2)}
+  @media(max-width:640px){td:first-child{white-space:normal;width:96px}.log-row{grid-template-columns:44px 60px 1fr;padding:9px 14px}}
+  .try{background:none;border:1px solid var(--border);color:var(--text2);border-radius:5px;padding:2px 8px;font:500 10.5px var(--mono);cursor:pointer;white-space:nowrap}
+  .try:hover{color:var(--text);border-color:var(--border2)}
+  .foot{margin-top:22px;font-size:11.5px;color:var(--text3);line-height:1.7}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <h1>Market Radio</h1>
+  <span class="sub">the session, in sound</span>
+  <span class="spacer"></span>
+  <span class="badge" id="badge">loading</span>
+  <button class="hbtn" id="demoBtn" type="button" title="Switch between live data and a made-up demo day">Demo</button>
+</header>
+
+<main class="wrap">
+  <div class="kicker">Listen, don't look</div>
+  <div class="lede">Hear the market change without a screen.</div>
+  <p class="dek">Every market is a soft note. The <b>further above the open</b> it trades, the <b>higher</b> the note. The further below, the lower. A market that has barely moved is almost silent. The pace follows how much of the usual day's range has been used, and a low hum follows the risk tape (whether shares and risk currencies are rising or falling together).</p>
+  <div class="bench" id="what"><span><b>What this is:</b> a description, in sound, of where each market sits against today's open. <b>What it is not:</b> a forecast, a signal or advice. No sound here says what happens next.</span></div>
+  <div class="bench demo" id="demoNote" hidden></div>
+
+  <section class="card">
+    <div class="player">
+      <button class="play" id="play" type="button" aria-pressed="false" aria-label="Play">
+        <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span id="playTxt">Play</span>
+      </button>
+      <div class="pl-mid">
+        <div class="pl-state" id="state">Press Play to start the radio.</div>
+        <div class="hint" id="stateSub">Browsers only allow sound after a click. It starts quietly.</div>
+        <div class="vol">
+          <label for="vol">Volume</label>
+          <input type="range" id="vol" min="0" max="100" step="1" value="30">
+          <output id="volOut" for="vol">30%</output>
+        </div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="sTempo">–</div><div class="l">Tempo</div><div class="s" id="sTempoS">beats a minute</div></div>
+      <div class="stat"><div class="v" id="sUsed">–</div><div class="l">Range used</div><div class="s">of the usual day's span, on average</div></div>
+      <div class="stat"><div class="v" id="sTape">–</div><div class="l">Risk tape</div><div class="s" id="sTapeS">the hum</div></div>
+      <div class="stat"><div class="v" id="sAsOf">–</div><div class="l">As of (London)</div><div class="s" id="sAsOfS">–</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">Where each market is now</div>
+    <div class="stage"><canvas id="cv" width="940" height="320" role="img" aria-label="Each market as a dot. Height is its move since the open in u."></canvas></div>
+    <div class="stage-cap">
+      <span class="key"><i class="dot" style="background:var(--blue)"></i>FX pairs</span>
+      <span class="key"><i class="dot" style="background:var(--purple)"></i>Equity indices</span>
+      <span class="key"><i class="dot" style="background:var(--amber)"></i>Gold and silver</span>
+      <span class="key"><i class="dot" style="background:var(--slate)"></i>Other</span>
+      <span>Height = move since the open in <b style="color:var(--text2);font-weight:500">u</b> (one u is the distance the forecast expects a typical day to reach). Left to right is how they sit in your headphones. A dot rings when its note plays.</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">Song of the day</div>
+    <div class="card-b">
+      <p class="hint" style="margin-bottom:12px">A whole stored day, played back in about 60 seconds. At each 15-minute step you hear the four markets furthest from their open. Days are stored at 21:05 London.</p>
+      <div class="song">
+        <input type="date" id="songDate" aria-label="Day to play">
+        <button class="btn" id="songPlay" type="button">Play the day</button>
+        <button class="btn ghost" id="songStop" type="button" hidden>Stop</button>
+        <span class="num hint" id="songClock"></span>
+      </div>
+      <div class="bar"><i id="songBar"></i></div>
+      <div class="song-msg" id="songMsg"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">Mute a market</div>
+    <div class="card-b">
+      <div class="row-btns">
+        <button class="hbtn" type="button" data-mute="none">All on</button>
+        <button class="hbtn" type="button" data-mute="all">All off</button>
+        <button class="hbtn" type="button" data-mute="fx">FX</button>
+        <button class="hbtn" type="button" data-mute="index">Indices</button>
+        <button class="hbtn" type="button" data-mute="metal">Gold</button>
+      </div>
+      <div class="mutes" id="mutes"><span class="hint">No markets yet.</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h" style="padding-bottom:12px">What you just heard</div>
+    <div class="log" id="log" aria-live="polite"><div class="log-empty">Nothing yet. Changes appear here as they happen, each with the sound it made.</div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">Which sound is which</div>
+    <div class="card-b">
+      <table>
+        <thead><tr><th>Sound</th><th>What it describes</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>A soft single note</td><td>One market, one at a time, left to right. Pitch is its move since the open: half a u is one step of the scale. Louder means further from the open.</td><td><button class="try" data-try="note">hear it</button></td></tr>
+          <tr><td>Pure tone, middle</td><td>An FX pair. Its place between your left and right ear follows its first currency.</td><td><button class="try" data-try="fx">hear it</button></td></tr>
+          <tr><td>Rounder tone, low</td><td>An equity index (Nasdaq, S&amp;P 500, DAX, Dow), a little right of centre.</td><td><button class="try" data-try="index">hear it</button></td></tr>
+          <tr><td>Pure tone, high</td><td>Gold or silver, far right.</td><td><button class="try" data-try="metal">hear it</button></td></tr>
+          <tr><td>The pace</td><td>How much of the usual day's range has been used, averaged over the markets. 50 beats a minute when nothing has moved, up to 90 when the day has used one and a half times its usual span.</td><td></td></tr>
+          <tr><td>The low hum</td><td>The risk tape. Risk-on is a C major chord, risk-off is an A minor chord, mixed is an open fifth on G. It is louder when the tape's score is further from zero.</td><td><button class="try" data-try="drone">hear it</button></td></tr>
+          <tr><td>Bell run, rising</td><td>A market has moved more than 1u, 1.5u or 2u above the open: two, three or four notes.</td><td><button class="try" data-try="up">hear it</button></td></tr>
+          <tr><td>Bell run, falling</td><td>The same, below the open.</td><td><button class="try" data-try="down">hear it</button></td></tr>
+          <tr><td>One high bell, twice</td><td>A market touched one of the morning's forecast lines (p50, p75, p90: the distances the forecast gave a 50%, 25% and 10% chance of reaching).</td><td><button class="try" data-try="line">hear it</button></td></tr>
+          <tr><td>Slow three-note chord</td><td>The risk tape changed label. The hum changes with it.</td><td><button class="try" data-try="tape">hear it</button></td></tr>
+          <tr><td>Two soft low taps</td><td>A new economic release was logged.</td><td><button class="try" data-try="reaction">hear it</button></td></tr>
+        </tbody>
+      </table>
+      <p class="hint" style="margin-top:12px">All notes come from one five-note scale (C, D, E, G, A), so any mix of markets sits together. That is a choice for the ear. A pleasant chord says nothing good about the market, and a low one nothing bad.</p>
+    </div>
+  </section>
+
+  <p class="foot">Data: <span class="num">/api/market-live</span>, read once a minute while playing. Each change sounds once a day. Sound is made in your browser with plain oscillators: no audio files. Mutes and volume are remembered on this device.</p>
+</main>
+
+<script type="module">
+import * as R from './js/marketRadioCore.js';
+
+const $ = id => document.getElementById(id);
+const fin = x => typeof x === 'number' && Number.isFinite(x);
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } } };
+const GCOL = { fx: '#4f7df0', index: '#a78bfa', metal: '#d29922', other: '#8b97a6' };
+const LIVE_MS = 60_000, DEMO_MS = 6_000;
+const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/London' });
+const hhmm = t => { const d = new Date(t); return t != null && !Number.isNaN(d.getTime()) ? timeFmt.format(d) : '–'; };
+const signed = u => (fin(u) ? `${u > 0 ? '+' : ''}${u.toFixed(2)}u` : '–');
+
+const S = {
+  mode: 'loading',            // 'live' | 'demo'
+  demoWhy: '',                // why demo is on ('' = the owner chose it)
+  demoForced: LS.get('mr_demo', false) === true,
+  playing: false,
+  payload: null, prev: null, score: R.score(null),
+  fired: new Set(), firedDate: null,
+  muted: new Set(LS.get('mr_muted', [])),
+  demoTick: 30,
+  pollTimer: null, seqTimer: null, nextBeat: 0, voiceIdx: 0,
+  song: null,                 // { song, t0, nodes, payload, demo }
+  pulses: {},                 // key -> performance.now() of its last note
+  shown: {},                  // key -> the height drawn now (eased)
+};
+const dbg = window.__radio = { notes: 0, voices: 0, droneVoices: 0, events: 0, polls: 0, songNotes: 0,
+  get ctxState() { return A.ctx ? A.ctx.state : 'none'; }, get mode() { return S.mode; }, get playing() { return S.playing; }, poll: () => poll() };
+
+// ── sound: oscillators, a soft envelope, a stereo panner and a quiet echo. Nothing else. ──
+const A = { ctx: null, master: null, bus: null, drone: null, droneKey: '' };
+function audio() {
+  if (A.ctx) return A.ctx;
+  const C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return null;
+  const ctx = A.ctx = new C();
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; comp.connect(ctx.destination);
+  A.master = ctx.createGain(); A.master.gain.value = volGain(); A.master.connect(comp);
+  const soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 3000; soft.Q.value = 0.3; soft.connect(A.master);
+  A.bus = ctx.createGain(); A.bus.connect(soft);
+  // the echo: a delay that feeds itself through a low-pass, so each repeat is darker and quieter
+  const send = ctx.createGain(); send.gain.value = 0.24;
+  const delay = ctx.createDelay(1.5); delay.delayTime.value = 0.43;
+  const damp = ctx.createBiquadFilter(); damp.type = 'lowpass'; damp.frequency.value = 1500;
+  const fb = ctx.createGain(); fb.gain.value = 0.34;
+  A.bus.connect(send); send.connect(delay); delay.connect(damp); damp.connect(fb); fb.connect(delay); damp.connect(soft);
+  return ctx;
+}
+const volGain = () => { const v = Number($('vol').value) / 100; return v * v * 0.9; };   // squared: fine control at the quiet end
+/** One note. level 0..1, when in context seconds. Returns the oscillators so a song can be stopped. */
+function note(midi, level, pan, when, { dur = 1.6, wave = 'sine', attack = 0.07, bell = false } = {}) {
+  const ctx = A.ctx; if (!ctx || !(level > 0)) return [];
+  const t = Math.max(when, ctx.currentTime + 0.01), peak = Math.min(1, level) * (wave === 'triangle' ? 0.2 : 0.24);
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.setTargetAtTime(0, t + attack, dur / 3.2);
+  let out = g;
+  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); out = p; }
+  out.connect(A.bus);
+  const oscs = [], end = t + attack + dur * 2.2;
+  const add = (f, amt, type) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; const og = ctx.createGain(); og.gain.value = amt; o.connect(og); og.connect(g); o.start(t); o.stop(end); oscs.push(o); };
+  add(R.midiToHz(midi), 1, wave);
+  if (bell) add(R.midiToHz(midi) * 2, 0.22, 'sine');
+  oscs[0].onended = () => { try { out.disconnect(); } catch { /* already gone */ } };
+  dbg.notes++;
+  return oscs;
+}
+/** The hum: the risk tape's chord, held, with a slow swell. A change of mood fades the old chord out and the new one in. */
+function setDrone(d, fade = 2.5) {
+  const ctx = A.ctx; if (!ctx) return;
+  const key = d ? `${d.chord.join('.')}|${d.gain}` : '';
+  if (key === A.droneKey) return;
+  const now = ctx.currentTime;
+  if (A.drone) { const old = A.drone; old.g.gain.cancelScheduledValues(now); old.g.gain.setTargetAtTime(0, now, fade / 3); for (const o of old.oscs) o.stop(now + fade * 3); A.drone = null; }
+  A.droneKey = key; dbg.droneVoices = 0;
+  if (!d) return;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, now); g.gain.setTargetAtTime(0.05 * d.gain, now, fade / 2);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; g.connect(lp); lp.connect(A.bus);
+  const oscs = d.chord.map((m, i) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = R.midiToHz(m); o.detune.value = (i - 1) * 3; const og = ctx.createGain(); og.gain.value = i === 0 ? 1 : 0.55; o.connect(og); og.connect(g); o.start(now); return o; });
+  const lfo = ctx.createOscillator(); lfo.frequency.value = 0.06; const lg = ctx.createGain(); lg.gain.value = 0.012 * d.gain; lfo.connect(lg); lg.connect(g.gain); lfo.start(now); oscs.push(lfo);
+  A.drone = { g, oscs }; dbg.droneVoices = d.chord.length;
+}
+const SOUND = {
+  cross: e => `${[0, 'two', 'three', 'four'][crossN(e)] ?? 'two'} bell notes, ${e.dir < 0 ? 'falling' : 'rising'}`,
+  line: () => 'one high bell, twice', tape: () => 'a slow three-note chord, and the hum changes', reaction: () => 'two soft low taps',
+};
+const crossN = e => { const lvl = Number(String(e.key).split(':').pop()); return lvl >= 2 ? 3 : lvl >= 1.5 ? 2 : 1; };
+/** The sound of one event, starting at `when`. */
+function chime(e, when) {
+  if (!A.ctx) return;
+  const mkt = String(e.key).split(':')[1] ?? '', pan = e.kind === 'cross' || e.kind === 'line' ? R.panOf(mkt) : 0;
+  if (e.kind === 'cross') {
+    const n = crossN(e) + 1, dir = e.dir < 0 ? -1 : 1, start = dir > 0 ? 5 : 10;
+    for (let i = 0; i < n; i++) note(R.scaleNote(60, start + dir * i), 0.5, pan, when + i * 0.17, { dur: 1.1, bell: true, attack: 0.02 });
+  } else if (e.kind === 'line') {
+    for (let i = 0; i < 2; i++) note(R.scaleNote(60, 12), 0.34 - i * 0.12, pan, when + i * 0.26, { dur: 1.3, bell: true, attack: 0.02 });
+  } else if (e.kind === 'tape') {
+    const d = R.DRONES[e.dir > 0 ? 'on' : e.dir < 0 ? 'off' : 'mixed'], ch = d.chord.length < 3 ? [...d.chord, d.chord[0] + 12] : d.chord;
+    ch.forEach((m, i) => note(m + 12, 0.45, 0, when + i * 0.42, { dur: 2.4, attack: 0.12 }));
+  } else if (e.kind === 'reaction') {
+    for (let i = 0; i < 2; i++) note(55, 0.42, 0, when + i * 0.2, { dur: 0.5, wave: 'triangle', attack: 0.015 });
+  }
+}
+
+// ── the sequencer: one market a beat, left to right, scheduled a little ahead so a hidden tab's slow timers do not leave gaps ──
+function beat() {
+  const ctx = A.ctx; if (!ctx || !S.playing || S.song) return;
+  if (S.nextBeat < ctx.currentTime) S.nextBeat = ctx.currentTime + 0.08;
+  while (S.nextBeat < ctx.currentTime + 1.6) {
+    const vs = S.score.voices.filter(v => v.gain > 0 && !S.muted.has(v.key));
+    dbg.voices = vs.length;
+    if (vs.length) {
+      const v = vs[S.voiceIdx++ % vs.length], at = S.nextBeat;
+      note(v.midi, v.gain, v.pan, at, { wave: R.GROUPS[v.group].wave, dur: 1.7 });
+      setTimeout(() => { S.pulses[v.key] = performance.now(); }, Math.max(0, (at - ctx.currentTime) * 1000));
+    }
+    S.nextBeat += 60 / S.score.tempoBpm;
+  }
+}
+
+// ── data ──
+async function getLive(date) {
+  let r;
+  try { r = await fetch(`/api/market-live${date ? `?date=${encodeURIComponent(date)}` : ''}`, { credentials: 'same-origin' }); }
+  catch { return { fail: 'the server could not be reached' }; }
+  if (!r.ok) return { fail: `the server answered ${r.status}${r.status === 401 || r.status === 403 ? ' (you may need to log in)' : ''}` };
+  try { return { j: await r.json() }; } catch { return { fail: 'the server sent something that is not data' }; }
+}
+function take(payload, { silent = false } = {}) {
+  const date = payload?.date ?? null;
+  if (date !== S.firedDate) { S.firedDate = date; S.fired = new Set(); S.prev = null; }
+  const evs = silent ? [] : R.events(S.prev, payload, S.fired);
+  S.prev = S.payload = payload;
+  S.score = R.score(payload);
+  if (S.playing && !S.song) {
+    setDrone(S.score.drone);
+    evs.slice(0, 6).forEach((e, i) => chime(e, A.ctx.currentTime + 0.3 + i * 1.1));
+  }
+  for (const e of evs) logLine(e.at, e.kind, e.text, S.playing && !S.song ? (evs.indexOf(e) < 6 ? SOUND[e.kind](e) : 'no sound: too many changes at once') : 'no sound: the radio was not playing');
+  render();
+}
+async function poll() {
+  dbg.polls++;
+  if (S.mode === 'demo' && S.demoForced) return demoStep();
+  const { j, fail } = await getLive();
+  if (j?.ok && j.markets && Object.keys(j.markets).length) {
+    if (S.mode !== 'live') { S.prev = null; S.firedDate = null; }
+    S.mode = 'live'; S.demoWhy = '';
+    return take(j);
+  }
+  const why = fail ?? j?.error ?? 'the live layer has no markets yet';
+  if (S.mode !== 'demo') { S.mode = 'demo'; S.prev = null; S.firedDate = null; S.demoWhy = why; take(R.demoPayload(S.demoTick), { silent: true }); schedule(); return; }
+  S.demoWhy = why;
+  render();
+}
+function demoStep() {
+  if (S.mode !== 'demo') return;
+  S.demoTick++;
+  if (S.demoTick > R.DEMO_STEPS) { S.demoTick = 0; S.prev = null; S.firedDate = null; logLine(null, 'note', 'The demo day starts again from its open.', ''); }
+  take(R.demoPayload(S.demoTick, { date: `demo-${Math.floor(dbg.polls / 1e6)}` }));
+}
+let demoTimer = null, liveTimer = null;
+function schedule() {
+  clearInterval(demoTimer); clearInterval(liveTimer); demoTimer = liveTimer = null;
+  if (!S.playing) return;
+  if (S.mode === 'demo') demoTimer = setInterval(demoStep, DEMO_MS);
+  if (!(S.mode === 'demo' && S.demoForced)) liveTimer = setInterval(async () => { const m = S.mode; await poll(); if (S.mode !== m) schedule(); }, LIVE_MS);
+}
+
+// ── page ──
+function logLine(at, kind, text, sound) {
+  const box = $('log'); box.querySelector('.log-empty')?.remove();
+  const row = document.createElement('div'); row.className = 'log-row';
+  const t = document.createElement('span'); t.className = 't'; t.textContent = at ? hhmm(at) : hhmm(Date.now());
+  const k = document.createElement('span'); k.className = `k ${kind}`; k.textContent = { cross: 'move', line: 'line', tape: 'tape', reaction: 'release', note: 'radio' }[kind] ?? kind;
+  const x = document.createElement('span'); x.textContent = (S.mode === 'demo' && kind !== 'note' ? 'DEMO: ' : '') + text;
+  if (sound) { const s = document.createElement('span'); s.className = 'snd'; s.textContent = `Sound: ${sound}`; x.appendChild(s); }
+  row.append(t, k, x); box.prepend(row);
+  while (box.children.length > 200) box.lastChild.remove();
+  if (kind !== 'note') dbg.events++;
+}
+function render() {
+  const sc = S.score, p = S.payload, demo = S.mode === 'demo';
+  const b = $('badge'); b.className = `badge ${S.song ? 'song' : demo ? 'demo' : S.mode === 'live' ? 'live' : ''}`;
+  b.textContent = S.song ? (S.song.demo ? 'DEMO song' : 'song of the day') : demo ? 'DEMO' : S.mode === 'live' ? 'live' : 'loading';
+  $('demoBtn').classList.toggle('on', demo && S.demoForced); $('demoBtn').textContent = demo && S.demoForced ? 'Demo on: go live' : 'Demo';
+  const dn = $('demoNote'); dn.hidden = !demo;
+  if (demo) dn.innerHTML = `<span><b>DEMO. These are made-up numbers, not the market.</b> ${S.demoForced ? 'You switched the demo on.' : `The live data is not available: ${esc(S.demoWhy)}. The radio tries again every minute while it plays.`} The demo is a seeded random walk that moves one step every ${DEMO_MS / 1000} seconds so you can hear how the sounds work.</span>`;
+  $('sTempo').textContent = sc.voices.length ? `${sc.tempoBpm} bpm` : '–';
+  $('sUsed').textContent = fin(sc.used) ? `${Math.round(sc.used * 100)}%` : '–';
+  $('sTape').textContent = sc.drone.label ?? '–';
+  $('sTapeS').textContent = sc.drone.label ? `the hum: ${R.DRONES[R.tapeKey(sc.drone.label)].text}` : 'no tape reading: a single low note';
+  $('sAsOf').textContent = demo ? 'DEMO' : hhmm(sc.asOf);
+  $('sAsOfS').textContent = demo ? 'made-up day' : p?.stored ? `stored day ${p.date ?? ''}` : p?.date ?? '–';
+  $('state').textContent = S.song ? `Playing the song of ${S.song.demo ? 'a made-up demo day' : S.song.payload.date ?? 'the day'}.` : S.playing ? (demo ? 'Playing the DEMO day.' : 'On air: the live session.') : 'Press Play to start the radio.';
+  $('stateSub').textContent = S.song ? 'The dots and the clock follow the playback. The four figures below still describe the current session, not the song.' : S.playing ? `${sc.voices.filter(v => v.gain > 0 && !S.muted.has(v.key)).length} of ${sc.voices.length} markets sounding. ${demo ? '' : 'New data once a minute.'}` : 'Browsers only allow sound after a click. It starts quietly.';
+  renderMutes();
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function renderMutes() {
+  const box = $('mutes'), vs = S.score.voices;
+  if (!vs.length) { box.innerHTML = '<span class="hint">No markets yet.</span>'; return; }
+  box.replaceChildren(...vs.map(v => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mute'; b.dataset.key = v.key; b.setAttribute('aria-pressed', String(S.muted.has(v.key)));
+    b.title = `${v.key}: ${R.GROUPS[v.group].label}, note ${R.noteName(v.midi)}. Click to ${S.muted.has(v.key) ? 'unmute' : 'mute'}.`;
+    b.innerHTML = `<span class="nm"><i class="dot" style="background:${GCOL[v.group]}"></i>${esc(v.key)}</span><span class="u">${signed(v.moveU)}</span>`;
+    return b;
+  }));
+}
+$('mutes').addEventListener('click', e => {
+  const b = e.target.closest('.mute'); if (!b) return;
+  const k = b.dataset.key; S.muted.has(k) ? S.muted.delete(k) : S.muted.add(k);
+  LS.set('mr_muted', [...S.muted]); render();
+});
+document.querySelectorAll('[data-mute]').forEach(b => b.addEventListener('click', () => {
+  const how = b.dataset.mute, vs = S.score.voices;
+  if (how === 'none') S.muted.clear();
+  else if (how === 'all') vs.forEach(v => S.muted.add(v.key));
+  else { const g = vs.filter(v => v.group === how), allOff = g.length && g.every(v => S.muted.has(v.key)); g.forEach(v => (allOff ? S.muted.delete(v.key) : S.muted.add(v.key))); }
+  LS.set('mr_muted', [...S.muted]); render();
+}));
+
+$('vol').value = String(LS.get('mr_vol', 30));
+const showVol = () => { $('volOut').textContent = `${$('vol').value}%`; };
+showVol();
+$('vol').addEventListener('input', () => { showVol(); LS.set('mr_vol', Number($('vol').value)); if (A.ctx) A.master.gain.setTargetAtTime(volGain(), A.ctx.currentTime, 0.05); });
+
+async function setPlaying(on) {
+  if (on) {
+    const ctx = audio();
+    if (!ctx) { $('state').textContent = 'This browser has no Web Audio, so the radio cannot make sound.'; return; }
+    try { await ctx.resume(); } catch { /* the state check below reports it */ }
+    if (ctx.state !== 'running') { $('state').textContent = 'The browser did not allow sound. Click Play again.'; return; }
+    S.playing = true; S.nextBeat = 0;
+    setDrone(S.score.drone, 3);
+    clearInterval(S.seqTimer); S.seqTimer = setInterval(beat, 200); beat();
+    logLine(null, 'note', `Radio on${S.mode === 'demo' ? ' (DEMO: made-up numbers)' : ''}. ${S.score.voices.length} markets, ${S.score.tempoBpm} beats a minute.`, '');
+    schedule();
+    if (!(S.mode === 'demo' && S.demoForced)) poll().then(schedule);
+  } else {
+    stopSong(true);
+    S.playing = false; clearInterval(S.seqTimer); S.seqTimer = null; schedule();
+    setDrone(null, 1.2);
+    if (A.ctx) setTimeout(() => { if (!S.playing && !S.song) A.ctx.suspend(); }, 4500);   // let the tails ring out, then rest the audio device
+  }
+  const b = $('play'); b.classList.toggle('on', S.playing); b.setAttribute('aria-pressed', String(S.playing)); b.setAttribute('aria-label', S.playing ? 'Pause' : 'Play');
+  $('playTxt').textContent = S.playing ? 'Pause' : 'Play';
+  $('playIcon').innerHTML = S.playing ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+  render();
+}
+$('play').addEventListener('click', () => setPlaying(!S.playing));
+$('demoBtn').addEventListener('click', async () => {
+  S.demoForced = !(S.mode === 'demo' && S.demoForced); LS.set('mr_demo', S.demoForced);
+  S.prev = null; S.firedDate = null;
+  if (S.demoForced) { S.mode = 'demo'; S.demoWhy = ''; take(R.demoPayload(S.demoTick), { silent: true }); }
+  else await poll();
+  schedule();
+});
+
+// ── song of the day ──
+const yesterday = () => new Date(Date.now() - 86400e3).toISOString().slice(0, 10);
+$('songDate').value = yesterday(); $('songDate').max = new Date().toISOString().slice(0, 10);
+function songMsg(text, withDemo = false) {
+  const m = $('songMsg'); m.textContent = text;
+  if (withDemo) { const b = document.createElement('button'); b.className = 'try'; b.style.marginLeft = '10px'; b.textContent = 'play a made-up demo day instead'; b.onclick = () => playSong(R.demoPayload(R.DEMO_STEPS), true); m.appendChild(b); }
+}
+async function startSong() {
+  const ctx = audio(); if (ctx) { try { await ctx.resume(); } catch { /* reported in playSong */ } }
+  if (S.mode === 'demo' && S.demoForced) return playSong(R.demoPayload(R.DEMO_STEPS), true);
+  const date = $('songDate').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return songMsg('Pick a day first.');
+  songMsg(`Fetching ${date} ...`);
+  const { j, fail } = await getLive(date);
+  if (fail) return songMsg(`Could not fetch ${date}: ${fail}.`, true);
+  if (!j?.ok || !j.markets) return songMsg(`${date}: ${j?.error ?? 'no stored record for that day'}.`, true);
+  playSong(j, false);
+}
+function playSong(payload, demo) {
+  const ctx = A.ctx;
+  if (!ctx || ctx.state !== 'running') return songMsg('The browser did not allow sound. Click again.');
+  stopSong(true);
+  const song = R.songOfDay(payload, { muted: [...S.muted] });
+  if (!song.notes.length) return songMsg(`${demo ? 'The demo day' : payload.date ?? 'That day'} has no 15-minute paths to play.`, !demo);
+  clearTimeout(S.suspendT);
+  const t0 = ctx.currentTime + 0.25, nodes = [];
+  for (const n of song.notes) nodes.push(...note(n.midi, n.gain * 0.85, n.pan, t0 + n.t / 1000, { wave: R.GROUPS[n.group].wave, dur: Math.max(0.5, n.durMs / 1000) }));
+  dbg.songNotes = song.notes.length;
+  S.song = { song, t0, nodes, payload, demo, step: -1, label: '' };
+  setDrone(null, 0.8);
+  $('songStop').hidden = false;
+  songMsg(`${demo ? 'DEMO: a made-up day' : `Stored day ${payload.date ?? ''}`}. ${Object.keys(song.steps.at(-1).moves).length} markets, ${song.steps.length} steps of 15 minutes, ${Math.round(song.durationMs / 1000)} seconds.`);
+  logLine(null, 'note', `Song of the day: ${demo ? 'a made-up demo day' : payload.date ?? 'a stored day'}. The dots and the clock follow the playback.`, '');
+  render();
+}
+function stopSong(quiet = false) {
+  const s = S.song; if (!s) return;
+  const now = A.ctx.currentTime;
+  for (const o of s.nodes) { try { o.stop(now + 0.05); } catch { /* already ended */ } }
+  S.song = null; $('songStop').hidden = true; $('songBar').style.width = '0'; $('songClock').textContent = '';
+  if (!quiet) songMsg('Stopped.');
+  if (S.playing) { S.nextBeat = 0; setDrone(S.score.drone, 2); }
+  else { setDrone(null, 1); S.suspendT = setTimeout(() => { if (!S.playing && !S.song) A.ctx.suspend(); }, 4500); }
+  render();
+}
+$('songPlay').addEventListener('click', startSong);
+$('songStop').addEventListener('click', () => stopSong());
+function songFrame() {
+  const s = S.song; if (!s) return null;
+  const pos = (A.ctx.currentTime - s.t0) * 1000, song = s.song;
+  if (pos > song.durationMs + 1800) { stopSong(true); songMsg('The day has finished.'); return null; }
+  const i = Math.max(0, Math.min(song.steps.length - 1, Math.floor(pos / song.stepMs)));
+  if (i !== s.step) {
+    s.step = i; const st = song.steps[i];
+    for (const n of song.notes) if (n.t === st.t) S.pulses[n.key] = performance.now();
+    $('songClock').textContent = st.clock != null ? `${hhmm(st.clock)} London` : `step ${i + 1} of ${song.steps.length}`;
+    // the hum follows the day's own tape history when the stored day has one
+    const hist = Array.isArray(s.payload.tape?.history) ? s.payload.tape.history : [];
+    let label = null; if (st.clock != null) for (const h of hist) if (Date.parse(h.at) <= st.clock) label = h.label;
+    if (label !== s.label) { s.label = label; const d = R.DRONES[R.tapeKey(label)]; setDrone(d ? { chord: d.chord, gain: 0.7 } : null, 1.2); }
+  }
+  $('songBar').style.width = `${Math.max(0, Math.min(100, (pos / song.durationMs) * 100))}%`;
+  return song.steps[i].moves;
+}
+
+// ── the legend's "hear it" buttons ──
+document.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', async () => {
+  const ctx = audio(); if (!ctx) return;
+  clearTimeout(S.suspendT);
+  try { await ctx.resume(); } catch { return; }
+  const t = ctx.currentTime + 0.05, k = b.dataset.try;
+  if (k === 'note') [-2, -1, 0, 1, 2].forEach((u, i) => { const p = R.pitchOf('EURUSD', u); note(p.midi, Math.max(0.25, p.gain), 0, t + i * 0.5, {}); });
+  else if (k === 'fx') ['USDJPY', 'EURUSD', 'GBPUSD', 'AUDUSD'].forEach((m, i) => note(R.pitchOf(m, 0.5).midi, 0.5, R.panOf(m), t + i * 0.5, {}));
+  else if (k === 'index') note(R.pitchOf('NQ', 0.5).midi, 0.6, R.panOf('NQ'), t, { wave: 'triangle' });
+  else if (k === 'metal') note(R.pitchOf('GOLD', 0.5).midi, 0.5, R.panOf('GOLD'), t, {});
+  else if (k === 'drone') { if (!S.playing) { setDrone({ chord: R.DRONES.on.chord, gain: 0.9 }, 0.6); setTimeout(() => { if (!S.playing && !S.song) setDrone(null, 1); }, 2600); } }
+  else if (k === 'up') chime({ kind: 'cross', key: 'cross:EURUSD:above:1.5', dir: 1 }, t);
+  else if (k === 'down') chime({ kind: 'cross', key: 'cross:EURUSD:below:1.5', dir: -1 }, t);
+  else if (k === 'line') chime({ kind: 'line', key: 'line:EURUSD:up p75', dir: 1 }, t);
+  else if (k === 'tape') chime({ kind: 'tape', key: 'tape', dir: 1 }, t);
+  else if (k === 'reaction') chime({ kind: 'reaction', key: 'reaction', dir: 0 }, t);
+  if (!S.playing && !S.song) S.suspendT = setTimeout(() => { if (!S.playing && !S.song) ctx.suspend(); }, 6000);
+}));
+
+// ── the picture: each market a dot on a stem, height = its move in u ──
+const cv = $('cv'), g2 = cv.getContext('2d');
+function draw() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H);
+  const padL = 44, padR = 14, top = 26, bot = H - 42, mid = (top + bot) / 2, yOf = u => mid - (Math.max(-R.U_CLAMP, Math.min(R.U_CLAMP, u)) / R.U_CLAMP) * ((bot - top) / 2);
+  g2.font = '10px "DM Mono", ui-monospace, monospace'; g2.textBaseline = 'middle';
+  for (const u of [-2, -1.5, -1, 0, 1, 1.5, 2]) {
+    g2.strokeStyle = u === 0 ? '#3d4654' : '#262d38'; g2.setLineDash(u === 0 ? [] : [3, 5]); g2.lineWidth = 1;
+    g2.beginPath(); g2.moveTo(padL, Math.round(yOf(u)) + 0.5); g2.lineTo(W - padR, Math.round(yOf(u)) + 0.5); g2.stroke();
+    g2.fillStyle = '#6e7681'; g2.textAlign = 'right'; g2.fillText(u === 0 ? 'open' : `${u > 0 ? '+' : ''}${u}u`, padL - 7, yOf(u));
+  }
+  g2.setLineDash([]);
+  const songMoves = songFrame(), vs = S.score.voices, now = performance.now();
+  if (!vs.length) { g2.fillStyle = '#6e7681'; g2.textAlign = 'center'; g2.fillText('No markets to show yet.', W / 2, mid - 14); requestAnimationFrame(draw); return; }
+  const step = (W - padL - padR) / vs.length, tight = step < 46;
+  vs.forEach((v, i) => {
+    const x = padL + step * (i + 0.5), target = songMoves ? songMoves[v.key] ?? null : v.moveU, muted = S.muted.has(v.key);
+    const cur = S.shown[v.key] ?? 0, want = fin(target) ? target : 0, u = Math.abs(want - cur) < 0.004 ? want : cur + (want - cur) * 0.12;
+    S.shown[v.key] = u;
+    const y = yOf(u), col = GCOL[v.group], age = now - (S.pulses[v.key] ?? -1e9), r = 4.5 + Math.min(1, Math.abs(u) / 2) * 4.5;
+    g2.globalAlpha = muted ? 0.28 : 1;
+    g2.strokeStyle = col; g2.lineWidth = 2; g2.globalAlpha *= 0.45; g2.beginPath(); g2.moveTo(x, mid); g2.lineTo(x, y); g2.stroke(); g2.globalAlpha = muted ? 0.28 : 1;
+    if (age < 1400) { const k = age / 1400; g2.strokeStyle = col; g2.globalAlpha = (1 - k) * 0.7; g2.lineWidth = 1.5; g2.beginPath(); g2.arc(x, y, r + 3 + k * 16, 0, Math.PI * 2); g2.stroke(); g2.globalAlpha = muted ? 0.28 : 1; }
+    g2.beginPath(); g2.arc(x, y, r, 0, Math.PI * 2);
+    if (fin(target)) { g2.fillStyle = col; g2.fill(); } else { g2.strokeStyle = col; g2.lineWidth = 1.5; g2.stroke(); }
+    if (fin(target) && Math.abs(target) > R.U_CLAMP) { g2.fillStyle = col; const d = target > 0 ? -1 : 1; g2.beginPath(); g2.moveTo(x, y + d * (r + 9)); g2.lineTo(x - 4, y + d * (r + 3)); g2.lineTo(x + 4, y + d * (r + 3)); g2.fill(); }
+    g2.fillStyle = '#9da7b3'; g2.textAlign = 'center';
+    if (!tight) g2.fillText(fin(target) ? `${target > 0 ? '+' : ''}${target.toFixed(2)}` : '–', x, u >= 0 ? Math.max(9, y - r - (Math.abs(target) > R.U_CLAMP ? 17 : 9)) : y + r + (Math.abs(target) > R.U_CLAMP ? 17 : 9));
+    g2.fillStyle = muted ? '#6e7681' : '#e6edf3';
+    if (tight) { g2.save(); g2.translate(x, H - 6); g2.rotate(-Math.PI / 3); g2.textAlign = 'left'; g2.fillText(v.key, 0, 0); g2.restore(); }
+    else g2.fillText(v.key, x, H - 16);
+    g2.globalAlpha = 1;
+  });
+  requestAnimationFrame(draw);
+}
+
+// ── start ──
+(async function init() {
+  if (S.demoForced) { S.mode = 'demo'; take(R.demoPayload(S.demoTick), { silent: true }); }
+  else await poll();
+  render();
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

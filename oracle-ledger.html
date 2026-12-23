@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Oracle Ledger: every call on file, and what was written down after</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;--card:#161b22;--card2:#1c2330;--card3:#222b38;--border:#30363d;--border2:#3d4654;
+    --text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --bull:#10b981;--amber:#d29922;--blue:#4f7df0;--red:#f85149;--purple:#a78bfa;--slate:#8b97a6;
+    --bull-bg:rgba(16,185,129,.11);--amber-bg:rgba(210,153,34,.11);--blue-bg:rgba(79,125,240,.11);
+    --red-bg:rgba(248,81,73,.11);--purple-bg:rgba(167,139,250,.11);--slate-bg:rgba(139,151,166,.10);
+    --sans:'DM Sans',-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'DM Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+    --r:10px;--rl:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font:400 14px/1.6 var(--sans);padding-bottom:72px;
+    background-image:radial-gradient(900px 480px at 85% -8%,rgba(210,153,34,.06),transparent 62%),radial-gradient(700px 420px at -8% 4%,rgba(167,139,250,.055),transparent 60%);
+    background-attachment:fixed}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{font:400 12px var(--mono);color:var(--text2);background:var(--card3);padding:1px 5px;border-radius:4px}
+
+  .hdr{position:sticky;top:0;z-index:60;background:rgba(13,17,23,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);padding:11px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .hdr h1{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+  .hdr .sub{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:.04em}
+  .hdr .spacer{flex:1}
+  .hbtn{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:7px;
+    padding:6px 13px;font:500 12px var(--sans);cursor:pointer;transition:.14s}
+  .hbtn:hover{color:var(--text);border-color:var(--border2);text-decoration:none}
+
+  .wrap{max-width:980px;margin:0 auto;padding:26px 20px 0}
+  .kicker{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:9px}
+  .lede{font-size:26px;font-weight:600;line-height:1.25;letter-spacing:-.018em;margin-bottom:12px}
+  .dek{color:var(--text2);font-size:14.5px;line-height:1.7;margin-bottom:16px;max-width:760px}
+  .dek b{color:var(--text);font-weight:500}
+  .bench{padding:12px 15px;border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:var(--r);
+    background:var(--card);font-size:12.5px;color:var(--text2);line-height:1.6}
+  .bench b{color:var(--text);font-weight:500}
+  .msg{padding:16px 18px;border:1px solid var(--border);border-left:3px solid var(--red);border-radius:var(--r);background:var(--card);color:var(--text2);margin-top:18px}
+  .msg.wait{border-left-color:var(--slate)}
+
+  h2{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin:34px 0 5px}
+  .h2sub{font-size:12.5px;color:var(--text3);margin-bottom:12px;max-width:760px}
+
+  /* tiles */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-top:20px}
+  .tile{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+  .tile .l{font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3);display:flex;align-items:center;gap:6px}
+  .tile .v{font:500 25px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:2px}
+  .tile .s{font-size:11px;color:var(--text3);line-height:1.4}
+  .dot{width:8px;height:8px;border-radius:2px;display:inline-block;flex:none}
+  .dot.right{background:var(--bull)}.dot.wrong{background:var(--red)}.dot.other{background:var(--amber)}.dot.open{background:var(--border2)}
+
+  /* scoreboard */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3);text-align:right;padding:11px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;padding-left:18px}
+  th:last-child,td:last-child{padding-right:18px}
+  td{padding:11px 12px;border-bottom:1px solid var(--border);text-align:right;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  td.zero{color:var(--text3)}
+  .who{font-weight:500}
+  .who .tag{font:500 10.5px var(--mono);color:var(--text3);margin-left:7px;letter-spacing:.05em}
+  .who .src{display:block;font:400 11px var(--sans);color:var(--text3)}
+  .mix{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--card3);min-width:120px;gap:1px}
+  .mix i{display:block;height:100%}
+  .mix .right{background:var(--bull)}.mix .wrong{background:var(--red)}.mix .other{background:var(--amber)}.mix .open{background:var(--border2)}
+  .thin{font:400 11.5px var(--sans);color:var(--text3);font-style:italic;white-space:nowrap}
+  .thin .frac{font:400 11px var(--mono);font-style:normal;color:var(--text3);margin-left:5px}
+  .rate{font:500 14px var(--mono)}
+  tr.total td{background:var(--card2);font-weight:500}
+  .foot{padding:10px 18px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text3);background:var(--card2)}
+
+  /* filters */
+  .filters{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+  .frow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .frow .fl{font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3);width:62px;flex:none}
+  .fb{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:999px;padding:4px 12px;font:500 12px var(--sans);cursor:pointer;transition:.14s;display:inline-flex;align-items:center;gap:6px}
+  .fb:hover{color:var(--text);border-color:var(--border2)}
+  .fb[aria-pressed="true"]{color:var(--text);background:var(--card3);border-color:var(--slate)}
+  .fb .c{font:400 10.5px var(--mono);color:var(--text3)}
+  .count{font-size:12px;color:var(--text3);margin-bottom:10px}
+
+  /* call cards */
+  .calls{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:820px){.calls{grid-template-columns:1fr 1fr}}
+  .cc{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--border2);border-radius:var(--r);display:flex;flex-direction:column;min-width:0}
+  .cc.right{border-left-color:var(--bull)}.cc.wrong{border-left-color:var(--red)}.cc.other{border-left-color:var(--amber)}
+  .cc-top{padding:13px 16px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .date{font:500 11.5px var(--mono);color:var(--text2)}
+  .chip{font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:5px;background:var(--slate-bg);color:var(--text2);border:1px solid var(--border)}
+  .st{margin-left:auto;font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:5px}
+  .st.right{background:var(--bull-bg);color:var(--bull)}.st.wrong{background:var(--red-bg);color:var(--red)}
+  .st.other{background:var(--amber-bg);color:var(--amber)}.st.open{background:var(--slate-bg);color:var(--text2)}
+  .cc-who{padding:6px 16px 0;font-size:12px;color:var(--text3)}
+  .cc-who b{color:var(--text2);font-weight:500}
+  .cc-call{flex:1;padding:6px 16px 13px;font-size:15px;font-weight:500;line-height:1.45;letter-spacing:-.005em;word-break:break-word}
+  .cc-grid{border-top:1px solid var(--border);background:var(--card2);padding:10px 16px;display:grid;grid-template-columns:1fr 1fr;gap:9px 16px}
+  .d-lab{font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:2px}
+  .d-val{font-size:12.5px;color:var(--text);line-height:1.5;word-break:break-word}
+  .d-val.none{color:var(--text3)}
+  .d-val .sm{color:var(--text3);font-size:11.5px}
+  .span2{grid-column:1 / -1}
+  .cc-out{border-top:1px solid var(--border);padding:10px 16px 13px;border-radius:0 0 var(--r) 0}
+  .cc-out .d-val{color:var(--text2)}
+  .cc-out .d-val b{color:var(--text);font-weight:600}
+  .empty{padding:22px;text-align:center;color:var(--text3);border:1px dashed var(--border);border-radius:var(--r)}
+
+  /* overdue */
+  .od{display:flex;gap:14px;align-items:flex-start;padding:12px 18px;border-bottom:1px solid var(--border)}
+  .od:last-child{border-bottom:0}
+  .od>div:last-child{min-width:0;flex:1}
+  .od code,.srcs code{word-break:break-all}
+  .od .days{font:500 18px var(--mono);color:var(--amber);min-width:58px;text-align:right;line-height:1.2}
+  .od .days small{display:block;font:400 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+  .od .t{font-size:13.5px;font-weight:500;line-height:1.45}
+  .od .m{font-size:11.5px;color:var(--text3);margin-top:2px}
+
+  /* helix */
+  .helix{border-color:rgba(167,139,250,.35)}
+  .helix-top{padding:14px 18px;border-bottom:1px solid var(--border);background:var(--purple-bg);font-size:12.5px;color:var(--text2);line-height:1.6}
+  .helix-top b{color:var(--text);font-weight:500}
+  .ci{position:relative;height:10px;background:var(--card3);border-radius:5px;min-width:140px}
+  .ci .band{position:absolute;top:2px;height:6px;border-radius:3px;background:rgba(167,139,250,.38)}
+  .ci .pt{position:absolute;top:-1px;width:3px;height:12px;border-radius:2px;background:var(--purple);transform:translateX(-1px)}
+  .ci .half{position:absolute;left:50%;top:-2px;height:14px;width:1px;background:var(--border2)}
+  .rule{font-size:11px;color:var(--text3);display:block;font-weight:400;max-width:360px;line-height:1.4}
+
+  .srcs{font-size:11.5px;color:var(--text3);line-height:1.8}
+  .srcs .err{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>The Oracle Ledger</h1>
+  <span class="sub" id="asof">every call on file</span>
+  <span class="spacer"></span>
+  <a class="hbtn" href="research.html">Research hub</a>
+</div>
+
+<div class="wrap">
+  <div class="kicker">Who said what, and what happened next</div>
+  <div class="lede">Every dated market call we have noted down, with the outcome written beside it.</div>
+  <p class="dek">When a podcast host, a clip or a pasted note makes a call we can check ("X by date Y"), the intake process files it.
+    Later, a person writes what happened. This page reads those hand-kept files and counts them. <b>It scores nothing itself</b>:
+    a call is only "right" or "wrong" when the written outcome starts with that word in bold.</p>
+  <div class="bench" id="note"><b>What this is, and is not.</b> Hand-scored by us from what the speaker later said or what happened. The counts are small, and these are only the calls someone noted down, so this is not a fair sample of anyone's record. It is a record of past calls, not a forecast and not a reason to follow anyone. No Brier score (a score for probability forecasts): the calls carry no probabilities.</div>
+
+  <div id="state" class="msg wait">Reading the ledger…</div>
+  <div id="app" hidden>
+    <div class="tiles" id="tiles"></div>
+
+    <h2>Scoreboard, by speaker</h2>
+    <div class="h2sub">Hit rate is right ÷ (right + wrong). Under 10 scored calls it is not shown as a number, because a handful of calls says very little. A call two people made together counts once for each of them.</div>
+    <div class="card"><div class="scroll"><table id="board"></table></div><div class="foot" id="boardFoot"></div></div>
+
+    <h2>To score: overdue calls</h2>
+    <div class="h2sub">The check-by date has passed and nobody has written an outcome yet. This is a to-do list for us, not a verdict on the speaker.</div>
+    <div class="card" id="overdue"></div>
+
+    <h2>All calls</h2>
+    <div class="h2sub">Newest first. A "~" means the date is approximate. "Other" covers any written outcome that is not a plain right or wrong, such as a changed view or a trade closed early.</div>
+    <div class="filters" id="filters"></div>
+    <div class="count" id="count"></div>
+    <div class="calls" id="calls"></div>
+
+    <h2>Separate: Helix's own record</h2>
+    <div class="h2sub">Kept apart on purpose. It is not in the scoreboard above and never will be.</div>
+    <div class="card helix" id="helix"></div>
+
+    <h2>Files read</h2>
+    <div class="srcs" id="srcs"></div>
+  </div>
+</div>
+
+<script type="module">
+import { STATUSES, SOURCES, THIN_BELOW } from './js/core/oracleLedger.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');   // the hand-written bold labels and file names
+const DASH = '–';
+const STATUS_WORD = { right: 'Right', wrong: 'Wrong', other: 'Other', open: 'Open' };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const niceDate = iso => (/^\d{4}-\d{2}-\d{2}$/.test(iso ?? '') ? `${+iso.slice(8)} ${MONTHS[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}` : null);
+const pct = v => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 100) + '%' : DASH);
+const srcLabel = s => SOURCES[s]?.label ?? s;
+
+let DATA = null;
+const F = { source: 'all', speaker: 'all', status: 'all' };
+
+function tiles(t, overdue) {
+  const tile = (l, v, s, dot) => `<div class="tile"><div class="l">${dot ? `<span class="dot ${dot}"></span>` : ''}${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  $('tiles').innerHTML = tile('Calls on file', t.n, 'noted down so far')
+    + tile('Right', t.right, 'outcome written as right', 'right') + tile('Wrong', t.wrong, 'outcome written as wrong', 'wrong')
+    + tile('Other', t.other, 'changed view, closed early, unclear', 'other') + tile('Open', t.open, 'no outcome written yet', 'open')
+    + tile('Overdue', overdue, 'past check-by, not scored');
+}
+
+function hitCell(r) {
+  if (!r.scored) return `<span class="thin">nothing scored yet</span>`;
+  if (r.thin) return `<span class="thin">too few to say<span class="frac">${r.right} of ${r.scored}</span></span>`;
+  return `<span class="rate">${pct(r.hitRate)}</span> <span class="thin"><span class="frac">${r.right} of ${r.scored}</span></span>`;
+}
+function mix(r) {
+  if (!r.n) return '';
+  const label = STATUSES.map(s => `${r[s]} ${s}`).join(', ');
+  return `<div class="mix" role="img" aria-label="${label}" title="${label}">${STATUSES.map(s => (r[s] ? `<i class="${s}" style="flex:${r[s]}"></i>` : '')).join('')}</div>`;
+}
+function board(T) {
+  const n = (v, cls = '') => `<td class="n ${v ? cls : 'zero'}">${v}</td>`;
+  const row = (r, name, tag, sub, cls = '') => `<tr class="${cls}"><td><span class="who">${esc(name)}${tag ? `<span class="tag">${esc(tag)}</span>` : ''}<span class="src">${esc(sub)}</span></span></td>
+    ${n(r.n)}${n(r.right)}${n(r.wrong)}${n(r.other)}${n(r.open)}<td>${mix(r)}</td><td>${hitCell(r)}</td></tr>`;
+  $('board').innerHTML = `<thead><tr><th>Speaker</th><th>Calls</th><th>Right</th><th>Wrong</th><th>Other</th><th>Open</th><th style="text-align:left">Mix</th><th>Hit rate</th></tr></thead><tbody>`
+    + (T.bySpeaker.length ? T.bySpeaker.map(r => row(r, r.speakerName, r.speakerName !== r.speaker ? r.speaker : '', r.sources.map(srcLabel).join(', '))).join('')
+      : `<tr><td colspan="8" style="text-align:center;color:var(--text3)">No calls on file.</td></tr>`)
+    + (T.bySpeaker.length ? row(T.all, 'All calls', '', 'each call counted once', 'total') : '') + `</tbody>`;
+  const anyRate = T.bySpeaker.some(r => !r.thin);
+  $('boardFoot').innerHTML = `<span class="dot right"></span> right &nbsp; <span class="dot wrong"></span> wrong &nbsp; <span class="dot other"></span> other &nbsp; <span class="dot open"></span> open. `
+    + (anyRate ? '' : `Nobody has ${THIN_BELOW} scored calls yet, so no hit rate is shown as a number. `) + `These rows are not a ranking of skill.`;
+}
+
+function overduePanel(list, undated) {
+  const tail = undated ? `<div class="foot">${undated} more open call${undated === 1 ? ' has' : 's have'} no check-by date we can read (for example "rolling" or "Dec FOMC"), so they cannot go overdue here.</div>` : '';
+  if (!list.length) { $('overdue').innerHTML = `<div class="od"><div class="t" style="font-weight:400;color:var(--text2)">Nothing overdue. Every call with a passed check-by date has an outcome written.</div></div>${tail}`; return; }
+  $('overdue').innerHTML = list.map(c => `<div class="od"><div class="days">${c.daysOverdue}<small>day${c.daysOverdue === 1 ? '' : 's'} late</small></div>
+    <div><div class="t">${md(c.call)}</div><div class="m">${esc(c.speakerName ?? c.speaker ?? DASH)} · called ${c.dateApprox ? '~' : ''}${esc(niceDate(c.date) ?? DASH)} · check by ${esc(c.checkBy ?? DASH)} · write the outcome in <code>${esc(c.file ?? DASH)}</code></div></div></div>`).join('') + tail;
+}
+
+function filters() {
+  const calls = DATA.calls, cnt = (k, v) => calls.filter(c => (k === 'speaker' ? c.speakers.includes(v) : c[k] === v)).length;
+  const btn = (k, v, label, n) => `<button class="fb" data-k="${k}" data-v="${esc(v)}" aria-pressed="${F[k] === v}">${k === 'status' && v !== 'all' ? `<span class="dot ${v}"></span>` : ''}${esc(label)}${n != null ? `<span class="c">${n}</span>` : ''}</button>`;
+  const row = (k, title, opts) => `<div class="frow"><span class="fl">${title}</span>${btn(k, 'all', 'All', calls.length)}${opts.map(o => btn(k, o.v, o.label, cnt(k, o.v))).join('')}</div>`;
+  $('filters').innerHTML = row('source', 'Source', DATA.tallies.bySource.map(s => ({ v: s.source, label: s.label })))
+    + row('speaker', 'Speaker', DATA.tallies.bySpeaker.map(s => ({ v: s.speaker, label: s.speakerName })))
+    + row('status', 'Status', STATUSES.map(s => ({ v: s, label: STATUS_WORD[s] })));
+}
+
+function card(c) {
+  const val = (v, cls = '') => (v ? `<div class="d-val ${cls}">${md(v)}</div>` : `<div class="d-val none">${DASH}</div>`);
+  const stLabel = c.status === 'other' && c.outcomeLabel ? c.outcomeLabel : STATUS_WORD[c.status];
+  const checkExtra = c.checkByDate && c.checkBy !== c.checkByDate ? ` <span class="sm">(read as ${esc(niceDate(c.checkByDate))})</span>` : '';
+  return `<div class="cc ${c.status}">
+    <div class="cc-top"><span class="date">${c.dateApprox ? '~' : ''}${esc(niceDate(c.date) ?? 'no date')}</span><span class="chip">${esc(srcLabel(c.source))}</span><span class="st ${c.status}" title="${esc(STATUS_WORD[c.status])}">${esc(stLabel)}</span></div>
+    <div class="cc-who"><b>${esc(c.speakerName ?? c.speaker ?? 'Not named')}</b>${c.context ? ` · ${esc(c.context)}` : c.sourceDetail ? ` · ${esc(c.sourceDetail)}` : ''}</div>
+    <div class="cc-call">${md(c.call)}</div>
+    <div class="cc-grid">
+      <div><div class="d-lab">Check by</div>${c.checkBy ? `<div class="d-val">${md(c.checkBy)}${checkExtra}</div>` : `<div class="d-val none">${DASH}</div>`}</div>
+      <div><div class="d-lab">Level at call</div>${val(c.levelAtCall)}</div>
+      ${c.how ? `<div class="span2"><div class="d-lab">How it will be scored</div>${val(c.how)}</div>` : ''}
+    </div>
+    <div class="cc-out"><div class="d-lab">Outcome, as written</div>${c.outcomeText && c.status !== 'open' ? val(c.outcomeText) : `<div class="d-val none">${c.status === 'open' ? 'Nothing written yet.' : DASH}</div>`}</div>
+  </div>`;
+}
+function list() {
+  const got = DATA.calls.filter(c => (F.source === 'all' || c.source === F.source) && (F.speaker === 'all' || c.speakers.includes(F.speaker)) && (F.status === 'all' || c.status === F.status));
+  $('count').textContent = `Showing ${got.length} of ${DATA.calls.length} calls.`;
+  $('calls').innerHTML = got.length ? got.map(card).join('') : `<div class="empty span2">No calls match these filters.</div>`;
+}
+
+function helix(h, err) {
+  const top = `<div class="helix-top"><b>What Helix described in the morning, checked against the close.</b> Each morning broadcast makes statements that can be checked, such as "a quiet start". A rule checks each one at the close. These are descriptions of the day, not market calls and not a trading record, so they sit apart from the people above.</div>`;
+  if (!h) { $('helix').innerHTML = top + `<div class="od"><div class="t" style="font-weight:400;color:var(--text2)">${err ? 'Helix\'s scorecard could not be read just now.' : 'No Helix scorecard on file yet.'}</div></div>`; return; }
+  const ci = k => (k.n && k.rate != null ? `<div class="ci" title="95% range ${pct(k.lo)} to ${pct(k.hi)}"><span class="half"></span>${k.lo != null && k.hi != null ? `<span class="band" style="left:${k.lo * 100}%;width:${Math.max(1, (k.hi - k.lo) * 100)}%"></span>` : ''}<span class="pt" style="left:${k.rate * 100}%"></span></div>` : '');
+  const row = (k, cls = '') => `<tr class="${cls}"><td><span class="who">${esc(k.label)}</span>${k.rule ? `<span class="rule">${esc(k.rule)}</span>` : ''}</td>
+    <td class="n ${k.n ? '' : 'zero'}">${k.n}</td><td class="n ${k.hits ? '' : 'zero'}">${k.hits}</td>
+    <td class="n">${k.n ? pct(k.rate) : DASH}${k.n && k.n < THIN_BELOW ? ' <span class="thin">small</span>' : ''}</td><td class="n">${k.n && k.lo != null ? `${pct(k.lo)} to ${pct(k.hi)}` : DASH}</td><td>${ci(k)}</td></tr>`;
+  $('helix').innerHTML = top + `<div class="scroll"><table><thead><tr><th>Kind of statement</th><th>Checked</th><th>Held</th><th>Share held</th><th>95% range</th><th style="text-align:left">0% to 100%</th></tr></thead><tbody>`
+    + h.kinds.map(k => row(k)).join('') + (h.all ? row(h.all, 'total') : '') + `</tbody></table></div>`
+    + `<div class="foot">${h.nDays ?? DASH} day${h.nDays === 1 ? '' : 's'} scored, ${esc(niceDate(h.from) ?? DASH)} to ${esc(niceDate(h.to) ?? DASH)}. The 95% range (a Wilson interval) shows how unsure the share is at this sample size. The thin line marks 50%.</div>`;
+}
+
+function sources(d) {
+  const rows = d.sources.map(s => `<div><code>${esc(s.file)}</code> · ${s.error ? `<span class="err">not read: ${esc(s.error)}</span>` : `${s.parsed} call${s.parsed === 1 ? '' : 's'}`}</div>`);
+  $('srcs').innerHTML = rows.join('') + (d.intakeScanned != null ? `<div>${d.intakeScanned} intake notes scanned. Only notes with a "Calls to score" section are listed.</div>` : '');
+}
+
+function render() {
+  const d = DATA;
+  $('asof').textContent = `as of ${niceDate(d.asOf) ?? DASH}`;
+  tiles(d.tallies.all, d.overdue.length); board(d.tallies); overduePanel(d.overdue, d.undatedOpen ?? 0); filters(); list(); helix(d.helix, d.helixError); sources(d);
+  $('state').hidden = true; $('app').hidden = false;
+}
+$('filters').addEventListener('click', e => { const b = e.target.closest('.fb'); if (!b) return; F[b.dataset.k] = b.dataset.v; filters(); list(); });
+
+function fail(text) { const s = $('state'); s.className = 'msg'; s.hidden = false; s.textContent = text; $('app').hidden = true; }
+async function load() {
+  try {
+    const r = await fetch('/api/core/oracle-ledger', { credentials: 'same-origin' });
+    if (!r.ok) return fail(`The ledger could not be loaded (the server answered ${r.status}). Nothing is shown rather than something made up. Try again in a minute.`);
+    const j = await r.json();
+    if (!j?.ok || !Array.isArray(j.calls) || !j.tallies) return fail(`The ledger could not be loaded${j?.error ? ` (${j.error})` : ''}. Nothing is shown rather than something made up.`);
+    DATA = { ...j, calls: j.calls.map(c => ({ ...c, speakers: Array.isArray(c.speakers) ? c.speakers : [] })), overdue: j.overdue ?? [], sources: j.sources ?? [] };
+    render();
+  } catch (e) { fail('The ledger could not be reached. Check the connection and reload the page.'); }
+}
+load();
+</script>
+</body>
+</html>

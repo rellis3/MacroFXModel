@@ -183,6 +183,7 @@ def range_block(R, S, p, d, bwin, ewin, cps, min_bars, po=None, prev=None, prev_
         R[f"{p}|touch_either|{cond}"] = float(min(tH, tL) < INF)
         R[f"{p}|touch_both|{cond}"] = float(max(tH, tL) < INF)
     tE = min(tH, tL)
+    ext_hits = {}
     for cp in cps:
         if cp > ewin[0]:
             R[f"{p}|either_by_{cp:04d}|all"] = float(tE < INF and me[tE] < cp)
@@ -201,12 +202,17 @@ def range_block(R, S, p, d, bwin, ewin, cps, min_bars, po=None, prev=None, prev_
                 else:
                     hit = le[tL:].min() <= RH - k * W
                 R[f"{p}|ext{k:g}x_after_first|in"] = float(hit)
+                ext_hits[k] = float(hit)
     if prev is not None and prev_px is not None:
         pin = "inPrev" if prev[1] < prev_px < prev[0] else "outPrev"
         R[f"{p}|touch_either|{pin}"] = float(tE < INF)
         R[f"{p}|touch_both|{pin}"] = float(max(tH, tL) < INF)
         if pin == "inPrev" and pos == "in" and tE < INF and tH != tL:
             R[f"{p}|other_after_first|inPrev"] = float(max(tH, tL) < INF)
+        # A4 (2026-12-22): extension after the first break, split by where the session opened against yesterday's
+        # range of the same kind ("opens inside the prior IB, the break is explosive").
+        for k, hit in ext_hits.items():
+            R[f"{p}|ext{k:g}x_after_first|{pin}"] = hit
     return RH, RL
 
 

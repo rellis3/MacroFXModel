@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Challenge Run: a prop-firm challenge, one hidden day at a time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;--card:#161b22;--card2:#1c2330;--card3:#222b38;--border:#30363d;--border2:#3d4654;
+    --text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --bull:#10b981;--amber:#d29922;--blue:#4f7df0;--red:#f85149;--purple:#a78bfa;--slate:#8b97a6;
+    --bull-bg:rgba(16,185,129,.11);--amber-bg:rgba(210,153,34,.11);--blue-bg:rgba(79,125,240,.11);
+    --red-bg:rgba(248,81,73,.11);--purple-bg:rgba(167,139,250,.11);--slate-bg:rgba(139,151,166,.10);
+    --sans:'DM Sans',-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'DM Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+    --r:10px;--rl:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font:400 14px/1.6 var(--sans);padding-bottom:56px;
+    background-image:radial-gradient(900px 480px at 85% -8%,rgba(79,125,240,.07),transparent 62%),radial-gradient(700px 420px at -8% 4%,rgba(167,139,250,.055),transparent 60%);
+    background-attachment:fixed}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .hide{display:none!important}
+
+  .hdr{position:sticky;top:0;z-index:60;background:rgba(13,17,23,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);padding:11px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .hdr h1{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+  .hdr .sub{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:.04em}
+  .hdr .spacer{flex:1}
+  .hbtn{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:7px;
+    padding:6px 13px;font:500 12px var(--sans);cursor:pointer;transition:.14s}
+  .hbtn:hover{color:var(--text);border-color:var(--border2);text-decoration:none}
+
+  .wrap{max-width:780px;margin:0 auto;padding:26px 20px 0}
+  .wide{max-width:1180px}
+  .kicker{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--purple);margin-bottom:9px}
+  .lede{font-size:26px;font-weight:600;line-height:1.25;letter-spacing:-.018em;margin-bottom:12px}
+  .dek{color:var(--text2);font-size:14.5px;line-height:1.7;margin-bottom:16px}
+  .dek b{color:var(--text);font-weight:500}
+  .bench{padding:12px 15px;border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:var(--r);
+    background:var(--card);font-size:12.5px;color:var(--text2);line-height:1.6;margin-bottom:18px}
+  .bench b{color:var(--text);font-weight:500}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:18px}
+  .pad{padding:18px 22px}
+  .lab{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+  .msg{padding:11px 14px;border:1px solid rgba(248,81,73,.4);background:var(--red-bg);border-radius:var(--r);font-size:13px;margin-bottom:14px}
+
+  /* title */
+  .seedrow{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+  input[type=text],input[type=number]{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;
+    padding:9px 11px;font:500 13px var(--mono);outline:none;min-width:0}
+  input:focus{border-color:var(--blue)}
+  .btn{padding:10px 16px;border-radius:var(--r);border:1px solid var(--border);background:var(--card3);color:var(--text2);
+    font:600 13px var(--sans);cursor:pointer;transition:.14s}
+  .btn:hover{color:var(--text);border-color:var(--border2)}
+  .btn.go{background:var(--text);color:#0d1117;border-color:var(--text)}
+  .btn.go:hover{background:#fff}
+  .presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-bottom:13px}
+  .preset{text-align:left;background:var(--card2);border:1.5px solid var(--border);border-radius:var(--r);padding:10px 12px;cursor:pointer;
+    color:var(--text2);font-family:var(--sans);transition:.14s}
+  .preset b{display:block;color:var(--text);font:600 13px var(--sans);margin-bottom:2px}
+  .preset span{font:400 11px var(--mono);color:var(--text3)}
+  .preset[aria-pressed=true]{border-color:var(--purple);background:var(--purple-bg)}
+  .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+  .rgrid label{font:500 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text3);display:block}
+  .rgrid input{width:100%;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font:500 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:0 10px 7px 0;border-bottom:1px solid var(--border)}
+  td{padding:7px 10px 7px 0;border-bottom:1px solid rgba(48,54,61,.5);color:var(--text2);font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:none}
+  td.n{font-family:var(--mono)}
+  .pos{color:var(--bull)}.neg{color:var(--red)}
+  .tag{font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:4px;background:var(--slate-bg);color:var(--text2)}
+  .tag.passed{background:var(--bull-bg);color:var(--bull)}.tag.breached{background:var(--red-bg);color:var(--red)}.tag.out_of_days{background:var(--amber-bg);color:var(--amber)}
+  .empty{color:var(--text3);font-size:12.5px;font-style:italic}
+
+  /* gauges */
+  .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+  @media(max-width:760px){.gauges{grid-template-columns:1fr}}
+  .gauge{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:11px 14px 12px;transition:border-color .3s,box-shadow .3s}
+  .gauge .top{display:flex;align-items:baseline;gap:8px}
+  .gauge .gl{font:700 9.5px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--text3)}
+  .gauge .gv{margin-left:auto;font:500 17px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .gauge .gs{font:400 10.5px var(--mono);color:var(--text3);margin-top:5px}
+  .track{height:9px;border-radius:5px;background:var(--card3);overflow:hidden;margin-top:7px}
+  .track i{display:block;height:100%;width:0;border-radius:5px;background:var(--blue);transition:width .25s linear,background-color .3s}
+  .gauge.t .track i{background:var(--bull)}
+  .gauge.warn{border-color:rgba(210,153,34,.55)}.gauge.warn .track i{background:var(--amber)}.gauge.warn .gv{color:var(--amber)}
+  .gauge.danger{border-color:var(--red);animation:pulse .7s ease-in-out infinite}
+  .gauge.danger .track i{background:var(--red)}.gauge.danger .gv{color:var(--red)}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(248,81,73,0)}50%{box-shadow:0 0 0 4px rgba(248,81,73,.22)}}
+  .vignette{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .5s;
+    box-shadow:inset 0 0 140px 20px rgba(248,81,73,.34)}
+  body.danger .vignette{opacity:1;animation:throb .8s ease-in-out infinite}
+  @keyframes throb{0%,100%{opacity:.55}50%{opacity:1}}
+
+  /* doors */
+  .doors{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:6px 0 16px}
+  @media(max-width:700px){.doors{grid-template-columns:1fr}}
+  .door{position:relative;background:linear-gradient(180deg,var(--card2),var(--card));border:1.5px solid var(--border);border-radius:16px 16px 8px 8px;
+    padding:34px 18px 22px;text-align:center;cursor:pointer;color:var(--text);font-family:var(--sans);transition:transform .18s,border-color .18s,opacity .3s;
+    animation:rise .45s both}
+  .door:nth-child(2){animation-delay:.07s}.door:nth-child(3){animation-delay:.14s}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .door:hover{transform:translateY(-4px);border-color:var(--purple)}
+  .door::before{content:'';position:absolute;inset:9px 9px 0;border:1px solid var(--border);border-bottom:none;border-radius:10px 10px 0 0;pointer-events:none}
+  .door .knob{position:absolute;right:20px;top:54%;width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px rgba(210,153,34,.6)}
+  .door .k{font:400 10px var(--mono);color:var(--text3);border:1px solid var(--border);border-radius:3px;padding:0 5px;display:inline-block;margin-bottom:12px}
+  .door .nm{font-size:22px;font-weight:600;letter-spacing:-.015em}
+  .door .q{font:500 30px var(--mono);color:var(--text3);margin:10px 0 8px;letter-spacing:.1em}
+  .door .sm{font:400 11px var(--mono);color:var(--text3);line-height:1.6}
+  .door.picked{border-color:var(--purple);background:var(--purple-bg)}
+  .door.dim{opacity:.3;pointer-events:none}
+  .door.dead{opacity:.45;border-style:dashed}
+
+  /* play */
+  .play{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:14px;align-items:start}
+  @media(max-width:900px){.play{grid-template-columns:1fr}}
+  .chartbox{position:relative;background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden}
+  .chartbox.shake{animation:shake .5s}
+  @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+  .chead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .chead .inst{font-weight:600;font-size:15px}
+  .chead .hid{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text3);border:1px dashed var(--border2);border-radius:5px;padding:2px 8px}
+  .clock{margin-left:auto;font:500 20px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .clock small{font:400 10px var(--mono);color:var(--text3);margin-left:5px;letter-spacing:.06em}
+  canvas{display:block;width:100%}
+  #cv{height:430px}
+  .curtain{position:absolute;inset:44px 0 46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(13,17,23,.62);backdrop-filter:blur(2px)}
+  .curtain .big{font-size:20px;font-weight:600}
+  .curtain .sm{font-size:12px;color:var(--text2)}
+  .trans{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--border);flex-wrap:wrap}
+  .tb{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:7px;padding:5px 11px;font:500 12px var(--mono);cursor:pointer}
+  .tb:hover{color:var(--text);border-color:var(--border2)}
+  .tb.on{color:var(--text);background:var(--card3);border-color:var(--slate)}
+  .prog{flex:1;min-width:80px;height:4px;background:var(--card3);border-radius:3px;overflow:hidden}
+  .prog i{display:block;height:100%;width:0;background:var(--purple)}
+  kbd{font:400 9.5px var(--mono);color:var(--text3);border:1px solid var(--border);border-radius:3px;padding:0 4px;margin-left:5px}
+
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:14px 15px;margin-bottom:12px}
+  .kv{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--text2);padding:2px 0}
+  .kv b{font:500 13.5px var(--mono);color:var(--text);font-variant-numeric:tabular-nums}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}
+  .chipb{flex:1;background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:7px;padding:6px 0;font:500 12px var(--mono);cursor:pointer;min-width:44px}
+  .chipb[aria-pressed=true]{background:var(--blue-bg);border-color:var(--blue);color:var(--text)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .two label{font:500 9.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text3);display:block}
+  .two input{width:100%;margin-top:4px}
+  .atrisk{border:1px solid var(--border);border-radius:var(--r);background:var(--card2);padding:9px 11px;margin-bottom:11px}
+  .atrisk .big{font:500 19px var(--mono);font-variant-numeric:tabular-nums}
+  .atrisk .sm{font-size:11.5px;color:var(--text3);line-height:1.5}
+  .atrisk.hot{border-color:var(--red);background:var(--red-bg)}
+  .atrisk.hot .sm{color:var(--text2)}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .act{padding:12px 0;border-radius:var(--r);border:1px solid transparent;font:700 14px var(--sans);cursor:pointer;color:#06140f;transition:transform .08s,filter .14s}
+  .act:active{transform:scale(.97)}
+  .act.buy{background:var(--bull)}.act.sell{background:var(--red);color:#2b0806}
+  .act.close{grid-column:1/3;background:var(--card3);color:var(--text);border-color:var(--border2)}
+  .act:disabled{filter:grayscale(.8) brightness(.55);cursor:not-allowed}
+  .act kbd{color:inherit;border-color:currentColor;opacity:.6}
+  .status{font-size:11.5px;color:var(--text3);margin-top:9px;min-height:34px;line-height:1.5}
+  .status.bad{color:var(--red)}.status.ok{color:var(--text2)}
+  .posbox .side{font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+  .posbox .open{font:500 22px var(--mono);font-variant-numeric:tabular-nums;margin:2px 0 6px}
+
+  /* overlays */
+  .ov{position:fixed;inset:0;z-index:80;background:rgba(6,9,13,.78);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+  .sheet{width:100%;max-width:560px;background:var(--card);border:1px solid var(--border2);border-radius:var(--rl);overflow:hidden;animation:pop .32s cubic-bezier(.2,.9,.3,1.2) both}
+  @keyframes pop{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:none}}
+  .sheet .hd{padding:18px 22px 14px;border-bottom:1px solid var(--border)}
+  .reveal{font-size:22px;font-weight:600;letter-spacing:-.015em;animation:flip .6s .15s both}
+  @keyframes flip{from{opacity:0;transform:rotateX(80deg)}to{opacity:1;transform:none}}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+  .stat{background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px}
+  .stat .v{font:500 20px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15}
+  .stat .l{font:500 9.5px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--text3);margin-top:5px}
+  .stat .s{font-size:11px;color:var(--text3);margin-top:3px;line-height:1.4}
+  .foot{display:flex;gap:10px;padding:14px 22px;background:var(--card2);border-top:1px solid var(--border)}
+  .foot .btn{flex:1}
+
+  /* run over */
+  .verdict{border-radius:var(--rl);padding:26px 24px;margin-bottom:18px;border:1px solid var(--border);background:var(--card);position:relative;overflow:hidden}
+  .verdict .stamp{font:700 44px var(--sans);letter-spacing:.04em;line-height:1.05;margin-bottom:8px;animation:stamp .55s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-7deg)}to{opacity:1;transform:none}}
+  .verdict.breached{border-color:var(--red);background:linear-gradient(180deg,rgba(248,81,73,.16),var(--card) 70%)}
+  .verdict.breached .stamp{color:var(--red)}
+  .verdict.passed{border-color:var(--bull);background:linear-gradient(180deg,rgba(16,185,129,.15),var(--card) 70%)}
+  .verdict.passed .stamp{color:var(--bull)}
+  .verdict.out_of_days{border-color:var(--amber)}.verdict.out_of_days .stamp{color:var(--amber)}
+  .verdict .why{font-size:15px;color:var(--text);line-height:1.6}
+  .verdict .why b{font-weight:600}
+  .flash{position:fixed;inset:0;z-index:90;background:var(--red);pointer-events:none;animation:flash .7s forwards}
+  @keyframes flash{from{opacity:.6}to{opacity:0}}
+  #eq{height:190px}
+  footer{max-width:780px;margin:30px auto 0;padding:18px 20px 0;border-top:1px solid var(--border);font-size:11.5px;color:var(--text3);line-height:1.7}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="vignette"></div>
+
+<div class="hdr">
+  <h1>Challenge Run</h1>
+  <span class="sub" id="hdr-sub">a prop-firm challenge, one hidden day at a time</span>
+  <span class="spacer"></span>
+  <button class="hbtn hide" id="btn-quit">Abandon run</button>
+  <a class="hbtn" href="evidence-game.html">Believe It or Bin It</a>
+</div>
+
+<!-- ───────────── TITLE ───────────── -->
+<div id="scr-title">
+  <div class="wrap">
+    <div class="kicker">Risk of ruin, by feel</div>
+    <div class="lede">One account. Real past days. One breach and the run is over.</div>
+    <p class="dek">You get a practice account and a set of challenge rules. Each day you pick one of three doors. Behind each is a <b>real past trading day</b> on the market named on the door. The date stays hidden until the day is done. Trade it as it plays forward, keep inside the daily loss and total loss limits, and reach the profit target.</p>
+    <div class="bench"><b>What this is.</b> This is a game for feeling how the rules bite. Passing it says nothing about having an edge (an edge is a repeatable advantage after costs): the sample is tiny and days can be replayed. The spreads are assumptions and fills are simplified.</div>
+    <div id="title-msg"></div>
+
+    <div class="card"><div class="pad">
+      <div class="lab">Rules (generic, not any firm's real terms)</div>
+      <div class="presets" id="presets"></div>
+      <div class="rgrid" id="rgrid"></div>
+      <p class="dek" style="font-size:12px;margin:12px 0 0;color:var(--text3)">The daily loss is measured from the balance the day starts with, on equity: closed profit and loss plus the open position. Touching a limit counts as a breach. A trading day is a day with at least one fill.</p>
+    </div></div>
+
+    <div class="card"><div class="pad">
+      <div class="lab">Seed (the same seed deals the same doors and days)</div>
+      <div class="seedrow">
+        <input type="text" id="seed" maxlength="40" spellcheck="false" style="flex:1" aria-label="Seed">
+        <button class="btn" id="btn-roll">New seed</button>
+        <button class="btn go" id="btn-start">Start the run</button>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="pad">
+      <div class="lab">Past runs on this device</div>
+      <div id="past"></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ───────────── GAME ───────────── -->
+<div id="scr-game" class="hide">
+  <div class="wrap wide" style="padding-top:16px">
+    <div class="gauges">
+      <div class="gauge t" id="g-target"><div class="top"><span class="gl">To the profit target</span><span class="gv" id="gt-v">–</span></div><div class="track"><i id="gt-f"></i></div><div class="gs" id="gt-s">–</div></div>
+      <div class="gauge" id="g-daily"><div class="top"><span class="gl">Daily loss room left</span><span class="gv" id="gd-v">–</span></div><div class="track"><i id="gd-f"></i></div><div class="gs" id="gd-s">–</div></div>
+      <div class="gauge" id="g-total"><div class="top"><span class="gl">Total loss room left</span><span class="gv" id="gx-v">–</span></div><div class="track"><i id="gx-f"></i></div><div class="gs" id="gx-s">–</div></div>
+    </div>
+
+    <div id="doors-view">
+      <div class="kicker" id="doors-kick">Day 1</div>
+      <div class="lede" style="font-size:21px">Pick a door. You see the market. You do not see the day.</div>
+      <div id="doors-msg"></div>
+      <div class="doors" id="doors"></div>
+      <p class="dek" style="font-size:12.5px;color:var(--text3)">Press 1, 2 or 3. The spread on each door is an assumption: one fixed number per market.</p>
+    </div>
+
+    <div id="play-view" class="hide">
+      <div class="play">
+        <div>
+          <div class="chartbox" id="chartbox">
+            <div class="chead">
+              <span class="inst" id="c-inst">–</span>
+              <span class="hid">date hidden</span>
+              <span class="sub num" id="c-day" style="font-size:11px;color:var(--text3)"></span>
+              <span class="clock"><span id="c-clock">07:00</span><small>LONDON</small></span>
+            </div>
+            <canvas id="cv"></canvas>
+            <div class="curtain" id="curtain">
+              <div class="big">The bell is at 07:00 London</div>
+              <div class="sm">The session runs to 21:00. The grey bars are the hours before the bell, for context.</div>
+              <button class="btn go" id="btn-bell">Ring the bell<kbd style="color:#0d1117;border-color:#0d1117">Space</kbd></button>
+            </div>
+            <div class="trans">
+              <button class="tb" id="btn-pause">Pause<kbd>Space</kbd></button>
+              <span id="speeds"></span>
+              <div class="prog"><i id="prog"></i></div>
+              <button class="tb" id="btn-ff" title="Play the rest of the day quickly. Stops and the rules still apply bar by bar.">Run to the close</button>
+            </div>
+          </div>
+          <p class="dek" style="font-size:11.5px;color:var(--text3);margin-top:9px">Candles are five minutes, built from one-minute mid prices. An order fills at the next minute's open plus half the assumed spread. If a stop and a target sit inside the same minute, the stop is taken.</p>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="kv"><span>Balance</span><b id="p-bal">–</b></div>
+            <div class="kv"><span>Equity</span><b id="p-eq">–</b></div>
+            <div class="kv"><span>Today</span><b id="p-day">–</b></div>
+          </div>
+          <div class="panel posbox hide" id="posbox">
+            <div class="side" id="pos-side">–</div>
+            <div class="open" id="pos-open">–</div>
+            <div class="kv"><span>Entry</span><b id="pos-entry">–</b></div>
+            <div class="kv"><span>Stop</span><b id="pos-stop">–</b></div>
+            <div class="kv"><span>Target</span><b id="pos-tgt">–</b></div>
+            <div class="kv"><span>Size</span><b id="pos-size">–</b></div>
+          </div>
+          <div class="panel">
+            <div class="lab">Risk per trade (share of balance)</div>
+            <div class="chips" id="risks"></div>
+            <div class="two">
+              <div><label for="stop">Stop, <span class="u">pips</span></label><input type="number" id="stop" min="0" step="1"></div>
+              <div><label for="tgt">Target, <span class="u">pips</span> (optional)</label><input type="number" id="tgt" min="0" step="1" placeholder="none"></div>
+            </div>
+            <div class="atrisk" id="atrisk"><div class="big" id="ar-cash">–</div><div class="sm" id="ar-sm">cash at risk if the stop is hit</div></div>
+            <div class="acts">
+              <button class="act buy" id="btn-buy">Buy<kbd>B</kbd></button>
+              <button class="act sell" id="btn-sell">Sell<kbd>S</kbd></button>
+              <button class="act close" id="btn-close">Close<kbd>C</kbd></button>
+            </div>
+            <div class="status" id="status"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────── DAY CARD ───────────── -->
+<div class="ov hide" id="daycard"><div class="sheet">
+  <div class="hd"><div class="kicker" id="dc-kick">Day 1 is done</div><div class="reveal" id="dc-reveal">–</div></div>
+  <div class="pad"><div class="grid" id="dc-grid"></div><div id="dc-trades" style="margin-top:14px"></div></div>
+  <div class="foot"><button class="btn go" id="btn-next">Next day<kbd style="color:#0d1117;border-color:#0d1117">Enter</kbd></button></div>
+</div></div>
+
+<!-- ───────────── RUN OVER ───────────── -->
+<div id="scr-over" class="hide">
+  <div class="wrap wide">
+    <div class="verdict" id="verdict"><div class="stamp" id="v-stamp">–</div><div class="why" id="v-why"></div></div>
+    <div class="bench"><b>Read this before the numbers.</b> This is a game for feeling how the rules bite. Passing it says nothing about having an edge: the sample is tiny and days can be replayed. The spreads are assumptions and fills are simplified.</div>
+    <div class="grid" id="o-grid" style="margin-bottom:18px"></div>
+    <div class="card"><div class="pad"><div class="lab">Equity, trade by trade</div><canvas id="eq"></canvas></div></div>
+    <div class="card"><div class="pad"><div class="lab">The days, revealed</div><div id="o-days"></div></div></div>
+    <div class="card"><div class="pad">
+      <div class="lab">Seed to share</div>
+      <div class="seedrow"><input type="text" id="o-seed" readonly style="flex:1"><button class="btn" id="btn-copy">Copy link</button><button class="btn" id="btn-again">Same seed again</button><button class="btn go" id="btn-new">New run</button></div>
+      <div class="status" id="o-status"></div>
+    </div></div>
+  </div>
+</div>
+
+<footer>
+  Challenge Run plays real one-minute prices from the desk's replay store. It is a teaching game. Nothing here is a forecast, a signal or advice to trade, and nothing here describes a real firm's programme. Rules: generic presets you can edit. Spreads: fixed assumptions. Fills: simplified (see the line under the chart).
+</footer>
+
+<script type="module">
+import * as C from './js/challengeRunCore.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fin = v => v != null && Number.isFinite(+v);
+const money = (v, d = 0) => (fin(v) ? `$${Number(v).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d })}` : '–');
+const signed = (v, d = 0) => (fin(v) ? `${v >= 0 ? '+' : '−'}$${Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d })}` : '–');
+const pct = (v, d = 0) => (fin(v) ? `${(v * 100).toFixed(d)}%` : '–');
+const rTxt = v => (fin(v) ? `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}R` : '–');
+const lHM = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const hm = ms => (fin(ms) ? lHM.format(new Date(ms)) : '–');
+const longDate = d => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '–');
+const px = (inst, p) => (fin(p) ? Number(p).toFixed(C.SPECS[inst].dp) : '–');
+const sizeTxt = (inst, units) => (!fin(units) ? '–' : C.SPECS[inst].unit === 'pips' ? `${(units / 100000).toFixed(2)} lots` : `${units.toFixed(units < 10 ? 2 : 1)} units`);
+
+const STORE = 'challengeRun.v1.runs';
+const DAY_SECONDS = 90;                          // one session at 1x
+const SPEEDS = [{ k: 0.75, l: '¾x' }, { k: 1, l: '1x' }, { k: 2, l: '2x' }, { k: 4, l: '4x' }];
+const FF = 40;
+
+let presetKey = 'standard', rules = C.makeRules('standard');
+let run = null, sched = [], day = null;          // day = { inst, date, context, play, bell, close, t0 }
+let idx = 0, playing = false, speed = 1, ff = false, acc = 0, lastFrame = 0, started = false, busy = false;
+let risk = 1, view = 'title', yView = null, raf = 0;
+
+// ── title ────────────────────────────────────────────────────────────────────────
+const newSeed = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return `CR-${a[0].toString(36).toUpperCase().padStart(6, '0').slice(-6)}`; };
+const RULE_FIELDS = [['targetPct', 'Profit target %'], ['dailyLossPct', 'Max daily loss %'], ['totalLossPct', 'Max total loss %'], ['minDays', 'Min trading days'], ['maxDays', 'Run length, days']];
+
+function readRules() {
+  const edits = {};
+  for (const [k] of RULE_FIELDS) edits[k] = $(`r-${k}`).value;
+  rules = C.makeRules(presetKey, edits);
+  return rules;
+}
+function renderPresets() {
+  $('presets').innerHTML = Object.values(C.RULE_PRESETS).map(p => `<button class="preset" data-k="${p.key}" aria-pressed="${p.key === presetKey}"><b>${esc(p.name)}</b><span>+${p.targetPct}% · day ${p.dailyLossPct}% · total ${p.totalLossPct}% · ${p.minDays} to ${p.maxDays} days</span></button>`).join('');
+  $('presets').querySelectorAll('.preset').forEach(b => b.onclick = () => { presetKey = b.dataset.k; rules = C.makeRules(presetKey); renderPresets(); renderRuleFields(); });
+}
+function renderRuleFields() {
+  $('rgrid').innerHTML = `<div><label>Start balance</label><input type="text" value="${money(rules.startBalance)}" readonly></div>` +
+    RULE_FIELDS.map(([k, l]) => `<div><label for="r-${k}">${l}</label><input type="number" id="r-${k}" value="${rules[k]}" min="${C.RULE_LIMITS[k][0]}" max="${C.RULE_LIMITS[k][1]}" step="${k.endsWith('Days') ? 1 : 0.5}"></div>`).join('');
+}
+function loadPast() { try { const a = JSON.parse(localStorage.getItem(STORE) ?? '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
+function savePast(rec) { try { localStorage.setItem(STORE, JSON.stringify([rec, ...loadPast()].slice(0, 30))); } catch { /* storage is off: the run is simply not kept */ } }
+const STATUS_WORD = { passed: 'Passed', breached: 'Breached', out_of_days: 'Out of days' };
+function renderPast() {
+  const a = loadPast();
+  if (!a.length) { $('past').innerHTML = '<div class="empty">No runs yet. Finished runs are kept in this browser only.</div>'; return; }
+  $('past').innerHTML = `<table><thead><tr><th>Seed</th><th>Rules</th><th>Result</th><th>Days</th><th>Trades</th><th>Profit and loss</th><th></th></tr></thead><tbody>${a.map((r, i) =>
+    `<tr><td class="n">${esc(r.seed)}</td><td>${esc(r.rules)}</td><td><span class="tag ${esc(r.status)}">${esc(STATUS_WORD[r.status] ?? r.status)}</span></td><td class="n">${fin(r.days) ? r.days : '–'}</td><td class="n">${fin(r.trades) ? r.trades : '–'}</td><td class="n ${r.pnlPct >= 0 ? 'pos' : 'neg'}">${fin(r.pnlPct) ? `${r.pnlPct >= 0 ? '+' : '−'}${Math.abs(r.pnlPct).toFixed(2)}%` : '–'}</td><td><a href="#" data-i="${i}">use seed</a></td></tr>`).join('')}</tbody></table>
+    <p class="dek" style="font-size:11.5px;color:var(--text3);margin:10px 0 0">${a.length} run${a.length === 1 ? '' : 's'}. A handful of runs is a small sample: it describes those days, not you.</p>`;
+  $('past').querySelectorAll('a[data-i]').forEach(l => l.onclick = e => { e.preventDefault(); $('seed').value = a[+l.dataset.i].seed; $('seed').focus(); });
+}
+function readHash() {
+  const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  if (h.get('rules') && C.RULE_PRESETS[h.get('rules')]) presetKey = h.get('rules');
+  const edits = {};
+  const r = (h.get('r') ?? '').split(',');
+  if (r.length === RULE_FIELDS.length) RULE_FIELDS.forEach(([k], i) => { edits[k] = r[i]; });
+  rules = C.makeRules(presetKey, edits);
+  return h.get('seed');
+}
+const shareHash = () => `#seed=${encodeURIComponent(run.seed)}&rules=${presetKey}&r=${RULE_FIELDS.map(([k]) => run.rules[k]).join(',')}`;
+
+function show(v) {
+  view = v;
+  $('scr-title').classList.toggle('hide', v !== 'title');
+  $('scr-game').classList.toggle('hide', v !== 'doors' && v !== 'play');
+  $('doors-view').classList.toggle('hide', v !== 'doors');
+  $('play-view').classList.toggle('hide', v !== 'play');
+  $('scr-over').classList.toggle('hide', v !== 'over');
+  $('btn-quit').classList.toggle('hide', v !== 'doors' && v !== 'play');
+  if (v !== 'play') document.body.classList.remove('danger');
+  window.scrollTo(0, 0);
+}
+function toTitle() {
+  cancelAnimationFrame(raf); playing = false; run = null; day = null;
+  $('daycard').classList.add('hide');
+  $('hdr-sub').textContent = 'a prop-firm challenge, one hidden day at a time';
+  renderPresets(); renderRuleFields(); renderPast(); show('title');
+}
+
+function startRun(seedText) {
+  const seed = String(seedText || '').trim() || newSeed();
+  readRules();
+  try { sched = C.schedule(seed, { days: rules.maxDays }); }
+  catch (e) { $('title-msg').innerHTML = `<div class="msg">The run could not be dealt: ${esc(e.message)}</div>`; return; }
+  $('title-msg').innerHTML = '';
+  run = C.newRun(seed, rules);
+  history.replaceState(null, '', shareHash());
+  showDoors();
+}
+
+// ── gauges ───────────────────────────────────────────────────────────────────────
+function renderGauges() {
+  if (!run) return;
+  const g = C.gauges(run), r = run.rules;
+  $('gt-v').textContent = g.target.cash > 0 ? money(g.target.cash) : 'reached';
+  $('gt-f').style.width = `${g.target.share * 100}%`;
+  $('gt-s').textContent = `target ${money(run.targetBalance)} (+${r.targetPct}%) · trading days ${Math.min(g.tradedDays, g.minDays)} of ${g.minDays} needed`;
+  const loss = (id, x, note) => {
+    $(`${id}-v`).textContent = money(x.cash);
+    $(`${id}-f`).style.width = `${x.share * 100}%`;
+    $(`${id}-s`).textContent = note;
+    const box = $(id === 'gd' ? 'g-daily' : 'g-total');
+    box.classList.toggle('danger', x.share < 0.25); box.classList.toggle('warn', x.share >= 0.25 && x.share < 0.5);
+  };
+  loss('gd', g.daily, `run ends at ${money(g.daily.floor)} equity today · ${pct(g.daily.share)} of the ${money(g.daily.limit)} room left`);
+  loss('gx', g.total, `run ends at ${money(g.total.floor)} equity · ${pct(g.total.share)} of the ${money(g.total.limit)} room left`);
+  document.body.classList.toggle('danger', view === 'play' && run.status === 'active' && Math.min(g.daily.share, g.total.share) < 0.25);
+  $('hdr-sub').textContent = `day ${Math.min(run.days.length + 1, r.maxDays)} of ${r.maxDays} · ${r.name} · seed ${run.seed}`;
+}
+
+// ── doors ────────────────────────────────────────────────────────────────────────
+const doorsToday = () => sched.filter(d => d.day === run.days.length);
+function showDoors() {
+  day = null; started = false; busy = false;
+  const n = run.days.length + 1, doors = doorsToday();
+  $('doors-kick').textContent = `Day ${n} of ${run.rules.maxDays}`;
+  $('doors-msg').innerHTML = '';
+  $('doors').innerHTML = doors.map((d, i) => { const s = C.SPECS[d.inst]; return `<button class="door" data-i="${i}"><span class="knob"></span><span class="k">${i + 1}</span><div class="nm">${esc(s.label)}</div><div class="q">? ? ?</div><div class="sm">a hidden day, 07:00 to 21:00 London<br>assumed spread ${(s.spread / s.pip).toFixed(s.unit === 'pips' ? 1 : 2)} ${s.unit}</div></button>`; }).join('');
+  $('doors').querySelectorAll('.door').forEach(b => b.onclick = () => pickDoor(+b.dataset.i));
+  show('doors'); renderGauges();
+}
+async function fetchDay(inst, date) {
+  let res;
+  try { res = await fetch(`/api/replay/day?inst=${encodeURIComponent(inst)}&date=${encodeURIComponent(date)}`, { credentials: 'same-origin' }); }
+  catch { return { error: 'the server could not be reached' }; }
+  let j = null; try { j = await res.json(); } catch { /* not JSON */ }
+  if (!res.ok || !j?.ok) return { error: j?.error ? String(j.error) : `the server answered ${res.status}` };
+  if (!Array.isArray(j.bars) || !fin(j.win?.start)) return { error: 'the day came back without bars' };
+  const cut = C.sessionBars(j.bars, j.win);
+  if (!C.usableDay(cut.play)) return { thin: true };
+  return { inst, date, ...cut };
+}
+async function pickDoor(i) {
+  if (busy || view !== 'doors') return;
+  const doors = doorsToday(), d = doors[i], els = [...$('doors').querySelectorAll('.door')];
+  if (!d || els[i].classList.contains('dead')) return;
+  busy = true;
+  els.forEach((e, k) => e.classList.add(k === i ? 'picked' : 'dim'));
+  els[i].querySelector('.q').textContent = '. . .';
+  let got = null, lastErr = null;
+  for (const date of [d.date, ...d.spares]) {
+    const r = await fetchDay(d.inst, date);
+    if (r.play) { got = r; break; }
+    if (r.error) { lastErr = r.error; break; }             // a server fault: do not hammer it with the spares
+  }
+  busy = false;
+  if (!got) {
+    els.forEach(e => e.classList.remove('picked', 'dim'));
+    els[i].classList.add('dead'); els[i].querySelector('.q').textContent = 'stuck';
+    $('doors-msg').innerHTML = `<div class="msg">That door would not open: ${esc(lastErr ?? 'the days behind it had too few bars (a holiday, or a year the price feed does not reach)')}. Pick another door, or try this one again later.</div>`;
+    if (lastErr) els[i].classList.remove('dead');
+    return;
+  }
+  beginDay(got);
+}
+
+// ── a day ────────────────────────────────────────────────────────────────────────
+function beginDay(d) {
+  day = d; idx = 0; acc = 0; playing = false; ff = false; started = false; yView = null;
+  run = C.startDay(run, { inst: d.inst, date: d.date });
+  const s = C.SPECS[d.inst];
+  $('c-inst').textContent = s.label;
+  $('c-day').textContent = `day ${run.day.n}`;
+  document.querySelectorAll('.u').forEach(e => { e.textContent = s.unit; });
+  $('stop').value = s.defaultStop; $('stop').step = s.unit === 'pips' ? 1 : s.defaultStop >= 20 ? 5 : 0.5; $('tgt').step = $('stop').step; $('tgt').value = '';
+  $('curtain').classList.remove('hide');
+  setStatus('');
+  show('play'); renderAll();
+  cancelAnimationFrame(raf); lastFrame = 0; raf = requestAnimationFrame(frame);
+}
+const lastPrice = () => (idx > 0 ? day.play[idx - 1][4] : day.context.length ? day.context[day.context.length - 1][4] : day.play[0][1]);
+const nowT = () => (idx > 0 ? day.play[idx - 1][0] + 60e3 : day.bell);
+const stopDist = () => { const v = parseFloat($('stop').value); return fin(v) && v > 0 ? v * C.SPECS[day.inst].pip : null; };
+const tgtDist = () => { const v = parseFloat($('tgt').value); return fin(v) && v > 0 ? v * C.SPECS[day.inst].pip : null; };
+function setStatus(t, cls = '') { const e = $('status'); e.textContent = t; e.className = `status ${cls}`; }
+
+function renderPanel() {
+  if (!run || !day) return;
+  const dayStart = run.day?.startBalance ?? run.days[run.days.length - 1]?.startBalance;
+  $('p-bal').textContent = money(run.balance);
+  $('p-eq').textContent = money(run.equity);
+  const dp = run.equity - dayStart;
+  $('p-day').textContent = signed(dp); $('p-day').className = dp >= 0 ? 'pos' : 'neg';
+  const p = run.pos, inst = day.inst;
+  $('posbox').classList.toggle('hide', !p);
+  if (p) {
+    const open = run.equity - run.balance;
+    $('pos-side').textContent = p.side === 'buy' ? 'Long (bought)' : 'Short (sold)'; $('pos-side').className = `side ${p.side === 'buy' ? 'pos' : 'neg'}`;
+    $('pos-open').textContent = `${signed(open)}  ${rTxt(open / p.riskCash)}`; $('pos-open').className = `open ${open >= 0 ? 'pos' : 'neg'}`;
+    $('pos-entry').textContent = px(inst, p.entry); $('pos-stop').textContent = px(inst, p.stop); $('pos-tgt').textContent = p.target == null ? 'none' : px(inst, p.target);
+    $('pos-size').textContent = sizeTxt(inst, p.units);
+  }
+  const sd = stopDist(), pv = sd ? C.riskPreview(run, { riskPct: risk, stopDist: sd, price: lastPrice() }) : null;
+  $('ar-cash').textContent = pv ? money(pv.riskCash) : '–';
+  const hot = pv && fin(pv.ofDailyRoom) && pv.ofDailyRoom >= 1;
+  $('atrisk').classList.toggle('hot', !!hot);
+  $('ar-sm').textContent = !pv ? 'enter a stop distance to see the cash at risk'
+    : pv.tooClose ? 'this stop is inside twice the spread: the order would be refused'
+    : hot ? `at risk if the stop is hit. That is all of today's loss room: one stop would end the run.`
+    : `at risk if the stop is hit · ${sizeTxt(inst, pv.units)} · ${pct(pv.ofDailyRoom)} of today's loss room`;
+  const live = run.status === 'active' && !!run.day;
+  $('btn-buy').disabled = $('btn-sell').disabled = !live || !!p || !!run.pending;
+  $('btn-close').disabled = !live || (!p && !run.pending);
+  $('btn-close').firstChild.textContent = !p && run.pending?.type === 'open' ? 'Cancel order' : 'Close';
+  $('c-clock').textContent = hm(nowT());
+  $('prog').style.width = `${(idx / day.play.length) * 100}%`;
+  $('btn-pause').firstChild.textContent = playing ? 'Pause' : 'Play';
+  document.querySelectorAll('#speeds .tb').forEach(b => b.classList.toggle('on', !ff && +b.dataset.k === speed));
+  $('btn-ff').classList.toggle('on', ff);
+}
+function renderAll() { renderGauges(); renderPanel(); draw(); }
+
+function place(side) {
+  if (!day || !run?.day || run.status !== 'active') return;
+  const sd = stopDist();
+  if (!sd) { setStatus('Enter a stop distance first. Size is worked out from the stop.', 'bad'); return; }
+  run = C.order(run, { type: 'open', side, riskPct: risk, stopDist: sd, targetDist: tgtDist() });
+  if (run.reject) setStatus(`Order refused: ${run.reject}.`, 'bad');
+  else setStatus(`${side === 'buy' ? 'Buy' : 'Sell'} order sent, ${money(run.balance * risk / 100)} at risk. It fills at the next minute's open.${started ? '' : ' Ring the bell to start.'}`, 'ok');
+  renderAll();
+}
+function closeNow() {
+  if (!day || !run?.day || run.status !== 'active') return;
+  const wasPending = !run.pos && run.pending?.type === 'open';
+  run = C.order(run, { type: 'close' });
+  if (run.reject) setStatus(`${run.reject[0].toUpperCase()}${run.reject.slice(1)}.`, 'bad');
+  else setStatus(wasPending ? 'Order cancelled before it filled.' : 'Close sent. It fills at the next minute\'s open.', 'ok');
+  renderAll();
+}
+function togglePlay() {
+  if (view !== 'play' || !day || run.status !== 'active' || !run.day) return;
+  if (!started) { started = true; $('curtain').classList.add('hide'); playing = true; }
+  else playing = !playing;
+  if (!playing) ff = false;
+  renderPanel();
+}
+
+function frame(ts) {
+  raf = requestAnimationFrame(frame);
+  if (view !== 'play' || !day) return;
+  const dt = lastFrame ? Math.min(100, ts - lastFrame) : 0; lastFrame = ts;
+  if (playing && run.status === 'active' && run.day) {
+    acc += dt / 1000 * (day.play.length / DAY_SECONDS) * (ff ? FF : speed);
+    let moved = false;
+    while (acc >= 1 && idx < day.play.length) {
+      acc -= 1;
+      const before = run.trades.length, hadPos = !!run.pos;
+      run = C.step(run, day.play[idx]); idx++; moved = true;
+      if (run.trades.length > before) {
+        const t = run.trades[run.trades.length - 1];
+        setStatus(`Position closed (${t.reason}) at ${px(day.inst, t.exit)}: ${signed(t.pnl)} (${rTxt(t.r)}).`, t.pnl >= 0 ? 'ok' : 'bad');
+        if (ff) { ff = false; }
+      } else if (!hadPos && run.pos) setStatus(`Filled: ${run.pos.side === 'buy' ? 'bought' : 'sold'} ${sizeTxt(day.inst, run.pos.units)} at ${px(day.inst, run.pos.entry)}. Stop ${px(day.inst, run.pos.stop)}.`, 'ok');
+      if (run.status !== 'active') break;
+    }
+    if (run.status === 'active' && idx >= day.play.length) run = C.endDay(run);
+    if (moved) { renderGauges(); renderPanel(); }
+    if (!run.day) { dayOver(); draw(); return; }
+  }
+  draw();
+}
+
+function dayOver() {
+  playing = false; ff = false;
+  document.body.classList.remove('danger');
+  if (run.status === 'breached') {
+    $('chartbox').classList.remove('shake'); void $('chartbox').offsetWidth; $('chartbox').classList.add('shake');
+    const f = document.createElement('div'); f.className = 'flash'; document.body.appendChild(f); setTimeout(() => f.remove(), 750);
+    renderPanel();
+    setTimeout(() => { if (run?.status === 'breached') showOver(); }, 1100);
+    return;
+  }
+  showDayCard();
+}
+
+function showDayCard() {
+  const d = run.days[run.days.length - 1], s = C.SPECS[d.inst], trades = run.trades.filter(t => t.day === d.n);
+  const hi = Math.max(...day.play.map(b => b[2])), lo = Math.min(...day.play.map(b => b[3]));
+  $('dc-kick').textContent = `Day ${d.n} is done. The door opens.`;
+  $('dc-reveal').textContent = `${s.label} · ${longDate(d.date)}`;
+  $('dc-grid').innerHTML = [
+    [signed(d.pnl), 'Day result', `${d.pnl >= 0 ? '+' : '−'}${Math.abs(d.pnl / d.startBalance * 100).toFixed(2)}% of the day's start`, d.pnl > 0 ? 'pos' : d.pnl < 0 ? 'neg' : ''],
+    [String(d.trades), 'Trades', d.traded ? 'counts as a trading day' : 'no fill: not a trading day', ''],
+    [pct(d.lossUsed), 'Daily loss used', 'the worst point, as a share of the limit', d.lossUsed >= 0.75 ? 'neg' : ''],
+    [`${((hi - lo) / s.pip).toFixed(s.unit === 'pips' ? 0 : 1)}`, `Session range, ${s.unit}`, 'high to low, 07:00 to 21:00', ''],
+    [money(d.endBalance), 'Balance now', `target ${money(run.targetBalance)}`, ''],
+  ].map(([v, l, sub, c]) => `<div class="stat"><div class="v ${c}">${esc(v)}</div><div class="l">${esc(l)}</div><div class="s">${esc(sub)}</div></div>`).join('');
+  $('dc-trades').innerHTML = trades.length ? `<table><thead><tr><th>In</th><th>Out</th><th>Side</th><th>Why it closed</th><th>Result</th><th>R</th></tr></thead><tbody>${trades.map(t =>
+    `<tr><td class="n">${hm(t.tIn)}</td><td class="n">${hm(t.tOut)}</td><td>${t.side === 'buy' ? 'long' : 'short'}</td><td>${esc(t.reason)}</td><td class="n ${t.pnl >= 0 ? 'pos' : 'neg'}">${signed(t.pnl)}</td><td class="n">${rTxt(t.r)}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty">You sat this day out. That is allowed, but it does not count towards the minimum trading days.</div>';
+  $('btn-next').firstChild.textContent = run.status === 'active' ? 'Next day' : 'See the result';
+  $('daycard').classList.remove('hide');
+  $('btn-next').focus();
+}
+function nextFromCard() {
+  if ($('daycard').classList.contains('hide')) return;
+  $('daycard').classList.add('hide');
+  if (run.status === 'active') showDoors(); else showOver();
+}
+
+// ── run over ─────────────────────────────────────────────────────────────────────
+function showOver() {
+  cancelAnimationFrame(raf);
+  const m = C.summary(run), b = run.breach, r = run.rules;
+  savePast({ seed: run.seed, rules: r.name, preset: presetKey, status: run.status, days: m.days, trades: m.trades, pnlPct: m.pnlPct, breach: b?.rule ?? null, at: Date.now() });
+  $('verdict').className = `verdict ${run.status}`;
+  $('v-stamp').textContent = run.status === 'passed' ? 'PASSED' : run.status === 'breached' ? 'BREACHED' : 'OUT OF DAYS';
+  $('v-why').innerHTML = run.status === 'breached'
+    ? `<b>${esc(b.label)}.</b> Day ${b.day}, ${hm(b.t)} London, on ${esc(C.SPECS[b.inst].label)}. That day was <b>${esc(longDate(b.date))}</b>. Equity touched ${money(b.equity)} against a limit of ${money(b.limit)}. ${b.rule === 'daily' ? `The day began at ${money(run.days[run.days.length - 1].startBalance)}, and ${r.dailyLossPct}% of that was all the room there was.` : `The account began at ${money(run.startBalance)}, and ${r.totalLossPct}% of that was all the room there was.`} The run ended there, with the position closed at that price.`
+    : run.status === 'passed'
+      ? `The balance reached ${money(run.balance)} against a target of ${money(run.targetBalance)}, on trading day ${m.tradedDays} (at least ${r.minDays} were needed), with no rule broken.`
+      : `The ${r.maxDays} days ran out with the balance at ${money(run.balance)}. The target was ${money(run.targetBalance)}. No rule was broken.`;
+  const tiny = `${m.trades} trade${m.trades === 1 ? '' : 's'} is a small sample`;
+  $('o-grid').innerHTML = [
+    [`${m.pnlPct >= 0 ? '+' : '−'}${Math.abs(m.pnlPct).toFixed(2)}%`, 'Profit and loss', `${money(m.startBalance)} to ${money(m.endBalance)}`, m.pnl >= 0 ? 'pos' : 'neg'],
+    [String(m.trades), 'Trades', `${m.days} day${m.days === 1 ? '' : 's'} played, ${m.tradedDays} traded`, ''],
+    [pct(m.winRate), 'Win rate', m.trades ? `${m.wins} of ${m.trades}. ${tiny}` : 'no trades', ''],
+    [rTxt(m.avgWinR), 'Average win', 'R is the cash risked on that trade', ''],
+    [rTxt(m.avgLossR), 'Average loss', 'a gap through the stop loses more than 1R', ''],
+    [pct(m.largestDailyLossUsed), 'Largest daily loss used', fin(m.largestDailyLossDay) ? `day ${m.largestDailyLossDay}, as a share of that day's limit` : 'no day finished', m.largestDailyLossUsed >= 1 ? 'neg' : ''],
+    [pct(m.totalLossUsed), 'Total loss used', 'the deepest point, as a share of the limit', m.totalLossUsed >= 1 ? 'neg' : ''],
+  ].map(([v, l, sub, c]) => `<div class="stat"><div class="v ${c}">${esc(v)}</div><div class="l">${esc(l)}</div><div class="s">${esc(sub)}</div></div>`).join('');
+  $('o-days').innerHTML = run.days.length ? `<table><thead><tr><th>Day</th><th>Market</th><th>The date it was</th><th>Trades</th><th>Result</th><th>Daily loss used</th></tr></thead><tbody>${run.days.map(d =>
+    `<tr><td class="n">${d.n}</td><td>${esc(C.SPECS[d.inst].label)}</td><td>${esc(longDate(d.date))}</td><td class="n">${d.trades}</td><td class="n ${d.pnl >= 0 ? 'pos' : 'neg'}">${signed(d.pnl)}</td><td class="n">${pct(d.lossUsed)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No day was finished.</div>';
+  $('o-seed').value = run.seed; $('o-status').textContent = '';
+  $('daycard').classList.add('hide');
+  show('over');
+  $('hdr-sub').textContent = `${r.name} · seed ${run.seed}`;
+  drawEquity(m);
+}
+
+// ── canvases ─────────────────────────────────────────────────────────────────────
+function fit(cv) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = { bull: css('--bull'), red: css('--red'), blue: css('--blue'), amber: css('--amber'), text: css('--text'), t2: css('--text2'), t3: css('--text3'), border: css('--border'), purple: css('--purple') };
+const TF = 5 * 60e3;
+
+function draw() {
+  if (view !== 'play' || !day) return;
+  const { g, w, h } = fit($('cv'));
+  const L = 8, R = 70, T = 14, B = 24, pw = w - L - R, ph = h - T - B;
+  // ONLY bars the game clock has reached: the context, then play[0 .. idx)
+  const seen = day.context.concat(day.play.slice(0, idx));
+  const t0 = day.context.length ? day.context[0][0] : day.bell, t1 = day.close;
+  const x = t => L + (t - t0) / (t1 - t0) * pw;
+  const candles = [];
+  for (const b of seen) {
+    const k = Math.floor(b[0] / TF) * TF, a = candles[candles.length - 1];
+    if (a && a.t === k) { a.h = Math.max(a.h, b[2]); a.l = Math.min(a.l, b[3]); a.c = b[4]; } else candles.push({ t: k, o: b[1], h: b[2], l: b[3], c: b[4], pre: b[0] < day.bell });
+  }
+  const inst = day.inst, p = run.pos, last = lastPrice();
+  let lo = Infinity, hi = -Infinity;
+  for (const c of candles) { if (c.l < lo) lo = c.l; if (c.h > hi) hi = c.h; }
+  if (!candles.length) { lo = hi = last; }
+  const sd = stopDist();
+  for (const v of [p?.stop, p?.target, p?.entry, !p && sd ? last - sd : null, !p && sd ? last + sd : null]) if (fin(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const pad = Math.max((hi - lo) * 0.08, C.SPECS[inst].spread * 2); lo -= pad; hi += pad;
+  if (!yView) yView = { lo, hi }; else { yView.lo += (lo - yView.lo) * 0.18; yView.hi += (hi - yView.hi) * 0.18; }
+  const y = v => T + (yView.hi - v) / (yView.hi - yView.lo) * ph;
+
+  g.font = '10px "DM Mono", monospace'; g.textBaseline = 'middle';
+  // the hours before the bell
+  g.fillStyle = 'rgba(139,151,166,.045)'; g.fillRect(L, T, Math.max(0, x(day.bell) - L), ph);
+  // grid
+  g.strokeStyle = 'rgba(48,54,61,.6)'; g.lineWidth = 1; g.fillStyle = COL.t3;
+  for (let i = 0; i <= 4; i++) { const v = yView.lo + (yView.hi - yView.lo) * i / 4, yy = Math.round(y(v)) + 0.5; g.beginPath(); g.moveTo(L, yy); g.lineTo(L + pw, yy); g.stroke(); g.textAlign = 'left'; g.fillText(px(inst, v), L + pw + 6, yy); }
+  g.textAlign = 'center';
+  for (let t = Math.ceil(t0 / (2 * 3600e3)) * 2 * 3600e3; t <= t1; t += 2 * 3600e3) { const xx = Math.round(x(t)) + 0.5; g.beginPath(); g.moveTo(xx, T + ph); g.lineTo(xx, T + ph + 4); g.stroke(); g.fillText(hm(t), xx, T + ph + 13); }
+  // the bell
+  const xb = Math.round(x(day.bell)) + 0.5;
+  g.strokeStyle = COL.purple; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(xb, T); g.lineTo(xb, T + ph); g.stroke(); g.setLineDash([]);
+  g.fillStyle = COL.purple; g.textAlign = 'left'; g.fillText('bell', xb + 5, T + 7);
+  if (day.context.length) { g.fillStyle = COL.t3; g.textAlign = 'right'; g.fillText('before the bell: context only', xb - 6, T + 7); }
+  // candles
+  const cw = Math.max(1, pw / ((t1 - t0) / TF) * 0.68);
+  for (const c of candles) {
+    const up = c.c >= c.o, xx = x(c.t + TF / 2);
+    g.globalAlpha = c.pre ? 0.38 : 1;
+    g.strokeStyle = g.fillStyle = c.pre ? COL.t2 : up ? COL.bull : COL.red;
+    g.beginPath(); g.moveTo(Math.round(xx) + 0.5, y(c.h)); g.lineTo(Math.round(xx) + 0.5, y(c.l)); g.stroke();
+    const y0 = y(Math.max(c.o, c.c)), y1 = y(Math.min(c.o, c.c)); g.fillRect(xx - cw / 2, y0, cw, Math.max(1, y1 - y0));
+  }
+  g.globalAlpha = 1;
+  const line = (v, col, label, dash = [5, 4]) => {
+    const yy = Math.round(y(v)) + 0.5; if (yy < T - 2 || yy > T + ph + 2) return;
+    g.strokeStyle = col; g.setLineDash(dash); g.beginPath(); g.moveTo(L, yy); g.lineTo(L + pw, yy); g.stroke(); g.setLineDash([]);
+    g.fillStyle = col; g.fillRect(L + pw + 1, yy - 8, R - 2, 16); g.fillStyle = '#0d1117'; g.textAlign = 'left'; g.fillText(label, L + pw + 5, yy);
+  };
+  // trades of today
+  for (const t of run.trades.filter(tr => tr.day === (run.day?.n ?? run.days.length))) {
+    g.strokeStyle = t.pnl >= 0 ? COL.bull : COL.red; g.lineWidth = 1.5; g.setLineDash([2, 3]);
+    g.beginPath(); g.moveTo(x(t.tIn), y(t.entry)); g.lineTo(x(t.tOut), y(t.exit)); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+    g.fillStyle = COL.text; g.beginPath(); g.arc(x(t.tIn), y(t.entry), 3, 0, 7); g.fill();
+    g.fillStyle = t.pnl >= 0 ? COL.bull : COL.red; g.beginPath(); g.arc(x(t.tOut), y(t.exit), 3.5, 0, 7); g.fill();
+  }
+  if (p) {
+    g.fillStyle = 'rgba(248,81,73,.07)'; g.fillRect(x(p.t), Math.min(y(p.entry), y(p.stop)), L + pw - x(p.t), Math.abs(y(p.stop) - y(p.entry)));
+    if (p.target != null) { g.fillStyle = 'rgba(16,185,129,.07)'; g.fillRect(x(p.t), Math.min(y(p.entry), y(p.target)), L + pw - x(p.t), Math.abs(y(p.target) - y(p.entry))); }
+    line(p.stop, COL.red, 'stop'); if (p.target != null) line(p.target, COL.bull, 'target'); line(p.entry, COL.blue, p.side === 'buy' ? 'long' : 'short', [2, 3]);
+    g.fillStyle = COL.text; g.beginPath(); g.arc(x(p.t), y(p.entry), 3, 0, 7); g.fill();
+  } else if (sd && run.status === 'active') {
+    g.globalAlpha = 0.5;
+    for (const v of [last - sd, last + sd]) { const yy = Math.round(y(v)) + 0.5; g.strokeStyle = COL.t3; g.setLineDash([1, 5]); g.beginPath(); g.moveTo(L, yy); g.lineTo(L + pw, yy); g.stroke(); g.setLineDash([]); }
+    g.globalAlpha = 1;
+  }
+  // now
+  const xn = Math.min(L + pw, x(nowT())), yl = Math.round(y(last)) + 0.5;
+  g.strokeStyle = 'rgba(230,237,243,.25)'; g.beginPath(); g.moveTo(Math.round(xn) + 0.5, T); g.lineTo(Math.round(xn) + 0.5, T + ph); g.stroke();
+  g.fillStyle = COL.text; g.fillRect(L + pw + 1, yl - 8, R - 2, 16); g.fillStyle = '#0d1117'; g.textAlign = 'left'; g.fillText(px(inst, last), L + pw + 5, yl);
+}
+
+function drawEquity(m) {
+  const { g, w, h } = fit($('eq'));
+  const L = 8, R = 78, T = 12, B = 14, pw = w - L - R, ph = h - T - B, pts = m.path;
+  const tgt = run.targetBalance, floor = run.totalFloor;
+  const lo = Math.min(floor, ...pts.map(p => p.equity)), hi = Math.max(tgt, ...pts.map(p => p.equity)), pad = (hi - lo) * 0.08;
+  const y = v => T + (hi + pad - v) / (hi - lo + 2 * pad) * ph, x = i => L + (pts.length > 1 ? i / (pts.length - 1) : 0) * pw;
+  g.font = '10px "DM Mono", monospace'; g.textBaseline = 'middle'; g.textAlign = 'left';
+  const ref = (v, col, label) => { const yy = Math.round(y(v)) + 0.5; g.strokeStyle = col; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(L, yy); g.lineTo(L + pw, yy); g.stroke(); g.setLineDash([]); g.fillStyle = col; g.fillText(label, L + pw + 6, yy); };
+  ref(tgt, COL.bull, 'target'); ref(run.startBalance, COL.t3, 'start'); ref(floor, COL.red, 'total limit');
+  g.strokeStyle = COL.text; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
+  pts.forEach((p, i) => (i ? g.lineTo(x(i), y(p.equity)) : g.moveTo(x(i), y(p.equity)))); g.stroke(); g.lineWidth = 1;
+  const e = pts[pts.length - 1]; g.fillStyle = run.status === 'breached' ? COL.red : run.status === 'passed' ? COL.bull : COL.amber; g.beginPath(); g.arc(x(pts.length - 1), y(e.equity), 4.5, 0, 7); g.fill();
+}
+
+// ── wiring ───────────────────────────────────────────────────────────────────────
+$('risks').innerHTML = C.RISK_CHOICES.map(r => `<button class="chipb" data-r="${r}" aria-pressed="${r === risk}">${r}%</button>`).join('');
+$('risks').querySelectorAll('.chipb').forEach(b => b.onclick = () => { risk = +b.dataset.r; $('risks').querySelectorAll('.chipb').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.r === risk))); renderPanel(); });
+$('speeds').innerHTML = SPEEDS.map(s => `<button class="tb" data-k="${s.k}" title="${Math.round(DAY_SECONDS / s.k)} seconds a day">${s.l}</button>`).join(' ');
+$('speeds').querySelectorAll('.tb').forEach(b => b.onclick = () => { speed = +b.dataset.k; ff = false; renderPanel(); });
+$('btn-ff').onclick = () => { if (!started) togglePlay(); ff = !ff; if (ff) playing = true; renderPanel(); };
+$('btn-pause').onclick = togglePlay; $('btn-bell').onclick = togglePlay;
+$('btn-buy').onclick = () => place('buy'); $('btn-sell').onclick = () => place('sell'); $('btn-close').onclick = closeNow;
+$('stop').oninput = renderPanel; $('tgt').oninput = renderPanel;
+$('btn-next').onclick = nextFromCard;
+$('btn-roll').onclick = () => { $('seed').value = newSeed(); };
+$('btn-start').onclick = () => startRun($('seed').value);
+$('seed').onkeydown = e => { if (e.key === 'Enter') startRun($('seed').value); };
+$('btn-quit').onclick = () => { if (confirm('Abandon this run? It will not be saved.')) { history.replaceState(null, '', location.pathname); rules = C.makeRules(presetKey); toTitle(); $('seed').value = newSeed(); } };
+$('btn-new').onclick = () => { history.replaceState(null, '', location.pathname); rules = C.makeRules(presetKey); toTitle(); $('seed').value = newSeed(); };
+$('btn-again').onclick = () => { const s = run.seed, r = run.rules; toTitle(); $('seed').value = s; rules = r; renderRuleFields(); startRun(s); };
+$('btn-copy').onclick = async () => {
+  const url = `${location.origin}${location.pathname}${shareHash()}`;
+  try { await navigator.clipboard.writeText(url); $('o-status').textContent = 'Link copied. It deals the same doors and days under the same rules.'; }
+  catch { $('o-status').textContent = url; }
+};
+window.addEventListener('resize', () => { if (view === 'play') draw(); if (view === 'over' && run) drawEquity(C.summary(run)); });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !e.target.readOnly;
+  if (!$('daycard').classList.contains('hide')) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextFromCard(); } return; }
+  if (typing) return;
+  const k = e.key.toLowerCase();
+  if (view === 'doors' && ['1', '2', '3'].includes(k)) { pickDoor(+k - 1); return; }
+  if (view !== 'play') return;
+  if (k === ' ') { e.preventDefault(); togglePlay(); }
+  else if (k === 'b') place('buy');
+  else if (k === 's') place('sell');
+  else if (k === 'c') closeNow();
+});
+
+const hashSeed = readHash();
+toTitle();
+$('seed').value = hashSeed || newSeed();
+</script>
+</body>
+</html>

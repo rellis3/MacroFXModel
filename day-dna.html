@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day DNA: every trading day as a small creature</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;--card:#161b22;--card2:#1c2330;--card3:#222b38;--border:#30363d;--border2:#3d4654;
+    --text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --bull:#10b981;--amber:#d29922;--blue:#4f7df0;--red:#f85149;--purple:#a78bfa;--slate:#8b97a6;
+    --amber-bg:rgba(210,153,34,.11);--purple-bg:rgba(167,139,250,.11);
+    --sans:'DM Sans',-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'DM Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+    --r:10px;--rl:14px;--cell:44px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font:400 14px/1.6 var(--sans);padding-bottom:72px;
+    background-image:radial-gradient(900px 480px at 85% -8%,rgba(79,125,240,.07),transparent 62%),radial-gradient(700px 420px at -8% 4%,rgba(167,139,250,.055),transparent 60%);
+    background-attachment:fixed}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  .hdr{position:sticky;top:0;z-index:60;background:rgba(13,17,23,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);padding:11px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .hdr h1{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+  .hdr .sub{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:.04em}
+  .hdr .spacer{flex:1}
+  .hbtn,.hsel{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:7px;
+    padding:6px 13px;font:500 12px var(--sans);cursor:pointer;transition:.14s}
+  .hbtn:hover,.hsel:hover{color:var(--text);border-color:var(--border2)}
+  .hsel{color:var(--text);padding-right:8px}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:26px 20px 0}
+  .kicker{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--purple);margin-bottom:9px}
+  .lede{font-size:26px;font-weight:600;line-height:1.25;letter-spacing:-.018em;margin-bottom:12px}
+  .dek{color:var(--text2);font-size:14.5px;line-height:1.7;margin-bottom:16px;max-width:720px}
+  .bench{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 15px;border:1px solid var(--border);
+    border-left:3px solid var(--amber);border-radius:var(--r);background:var(--card);font-size:12.5px;color:var(--text2);line-height:1.6}
+  .bench b{color:var(--text);font-weight:500}
+
+  /* legend strip */
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:18px 0 8px}
+  .lg{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:8px 8px 9px;text-align:center}
+  .lg .pair{display:flex;justify-content:center;align-items:flex-end;gap:2px;height:50px}
+  .lg .t{font:700 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text);margin-top:3px}
+  .lg .d{font-size:10.5px;color:var(--text3);line-height:1.35;margin-top:2px}
+
+  /* the wall */
+  .status{padding:26px 0;color:var(--text2);font-size:13.5px}
+  .status.err{color:var(--red)}
+  .wall-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+  .wall-head h2{font-size:18px;font-weight:600;letter-spacing:-.01em}
+  .wall-head .meta{font:400 11.5px var(--mono);color:var(--text3)}
+  .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--cell)*5 + 26px),1fr));gap:12px}
+  .month{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:10px 12px 12px;break-inside:avoid}
+  .month h3{font:700 10px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--text2);margin-bottom:4px}
+  .dow,.week{display:grid;grid-template-columns:repeat(5,var(--cell));justify-content:center}
+  .dow span{font:400 9px var(--mono);color:var(--text3);text-align:center}
+  .cell{width:var(--cell);height:var(--cell);display:block;border:0;background:none;padding:0;cursor:pointer;border-radius:8px;transition:transform .12s,background .12s}
+  .cell svg{width:100%;height:100%;display:block}
+  .cell:hover,.cell:focus-visible{background:var(--card3);transform:scale(1.35);outline:none;position:relative;z-index:2}
+  .cell.sel{background:var(--purple-bg);box-shadow:0 0 0 1.5px var(--purple)}
+  .cell.twin{background:var(--amber-bg);box-shadow:0 0 0 1.5px var(--amber)}
+  .cell.forming{opacity:.55}
+  .gapcell{width:var(--cell);height:var(--cell)}
+
+  /* tooltip */
+  .tip{position:fixed;z-index:80;pointer-events:none;background:var(--card3);border:1px solid var(--border2);border-radius:9px;
+    padding:9px 11px;font-size:11.5px;line-height:1.55;box-shadow:0 8px 26px rgba(0,0,0,.5);min-width:190px;display:none}
+  .tip .dt{font:500 12px var(--sans);color:var(--text);margin-bottom:3px}
+  .tip .row{display:flex;justify-content:space-between;gap:14px;color:var(--text2)}
+  .tip .row b{font:400 11.5px var(--mono);color:var(--text)}
+
+  /* detail */
+  .scrim{position:fixed;inset:0;z-index:90;background:rgba(5,8,12,.72);display:none;align-items:flex-start;justify-content:center;padding:5vh 14px;overflow:auto}
+  .scrim.on{display:flex}
+  .detail{background:var(--card);border:1px solid var(--border2);border-radius:var(--rl);max-width:820px;width:100%;overflow:hidden}
+  .d-top{display:flex;gap:20px;padding:20px 22px;flex-wrap:wrap;align-items:center}
+  .d-big{width:210px;height:210px;flex:none;background:var(--card2);border:1px solid var(--border);border-radius:var(--rl)}
+  .d-big svg{width:100%;height:100%}
+  .d-info{flex:1;min-width:230px}
+  .d-info h2{font-size:20px;font-weight:600;letter-spacing:-.01em}
+  .d-info .mk{font:400 11.5px var(--mono);color:var(--text3);margin-bottom:10px}
+  .ohlc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .ohlc>div{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px 9px}
+  .ohlc .l{font:500 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+  .ohlc .v{font:400 13px var(--mono);color:var(--text)}
+  .d-close{margin-left:auto;align-self:flex-start}
+  table.ft{width:100%;border-collapse:collapse;border-top:1px solid var(--border);background:var(--card2)}
+  .ft th,.ft td{text-align:left;padding:7px 12px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:top}
+  .ft th{font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+  .ft td:first-child{font-weight:500;white-space:nowrap;padding-left:22px}
+  .ft th:first-child{padding-left:22px}
+  .ft td.v{font-family:var(--mono);white-space:nowrap;color:var(--text)}
+  .ft td.w{color:var(--text2)}
+  .twins{padding:16px 22px 20px}
+  .twins h3{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:3px}
+  .twins p{font-size:12px;color:var(--text2);margin-bottom:10px}
+  .tw-row{display:flex;gap:10px;flex-wrap:wrap}
+  .tw{background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:6px 8px 8px;cursor:pointer;text-align:center;color:var(--text2);font:400 10.5px var(--mono);transition:.14s}
+  .tw:hover{border-color:var(--amber);color:var(--text)}
+  .tw svg{display:block;width:76px;height:76px}
+
+  footer{max-width:1080px;margin:30px auto 0;padding:18px 20px 0;border-top:1px solid var(--border);font-size:12px;color:var(--text3);line-height:1.7}
+  .print-title{display:none}
+
+  @media (prefers-reduced-motion:reduce){.cell{transition:none}}
+  @media (max-width:560px){:root{--cell:32px}.lede{font-size:21px}.d-big{width:150px;height:150px}}
+
+  /* the wall as an A3 poster */
+  @page{size:A3 portrait;margin:12mm}
+  @media print{
+    :root{--bg:#fff;--card:#fff;--card2:#fff;--card3:#fff;--border:#d0d7de;--text:#111;--text2:#333;--text3:#666;--cell:11.5mm}
+    body{background:#fff;padding:0;font-size:10pt}
+    .hdr,.tip,.scrim,.dek,.kicker,.lede,.status,footer .links{display:none!important}
+    .wrap{max-width:none;padding:0}
+    .print-title{display:block;font:700 26pt var(--sans);letter-spacing:-.02em;margin-bottom:1mm}
+    .print-title small{display:block;font:400 10pt var(--mono);color:#555;letter-spacing:.04em;margin-top:1mm}
+    .bench{border-left-width:1px;padding:2mm 3mm;font-size:8.5pt;margin-top:3mm}
+    .legend{grid-template-columns:repeat(8,1fr);gap:2mm;margin:4mm 0}
+    .lg{padding:1.5mm}
+    .wall-head{display:none}
+    .wall{grid-template-columns:repeat(4,1fr);gap:4mm}
+    .month{border-radius:3mm;padding:2.5mm 2mm 3mm}
+    .cell.sel,.cell.twin{background:none;box-shadow:none}
+    .cell.forming{opacity:1}
+    footer{border:0;margin-top:4mm;padding:0;font-size:8pt}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <h1>Day DNA</h1>
+  <span class="sub">one creature per trading day</span>
+  <span class="spacer"></span>
+  <select class="hsel" id="market" aria-label="Market"></select>
+  <button class="hbtn" id="print" type="button">Print as a poster</button>
+</header>
+
+<main class="wrap">
+  <div class="print-title" id="printTitle"></div>
+  <div class="kicker">Decoration</div>
+  <div class="lede">Every trading day, drawn as a small creature.</div>
+  <p class="dek">Each creature is built from one day's open, high, low and close. A wide day makes a big body, a strong close makes a smile, long wicks grow ears and feet. Hover or tap for the day's numbers. Click for a big one and its look-alikes.</p>
+  <div class="bench"><span><b>What this is:</b> decoration made from daily prices. <b>What it is not:</b> it predicts nothing, and no creature says anything about the day after it.</span></div>
+
+  <div class="legend" id="legend" aria-label="What each feature means"></div>
+
+  <div class="wall-head"><h2 id="wallTitle"></h2><span class="meta" id="wallMeta"></span></div>
+  <div class="status" id="status" role="status">Loading daily prices…</div>
+  <div class="wall" id="wall"></div>
+</main>
+
+<div class="tip" id="tip"></div>
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-label="One day in detail"><div class="detail" id="detail"></div></div>
+
+<footer>
+  Drawn from daily candles (London midnight to midnight, mid prices) served by this site's own price route. Weekend stub bars are left out. The body size compares the day's range with the median range of the 20 trading days before it. A creature with fewer than 5 days of history behind it is drawn at a neutral size.
+  <span class="links"><br><a href="/">Home</a></span>
+</footer>
+
+<script type="module">
+import * as D from './js/dayDnaCore.js';
+
+const MARKETS = [
+  ['EUR_USD', 'EUR/USD'], ['GBP_USD', 'GBP/USD'], ['USD_JPY', 'USD/JPY'], ['AUD_USD', 'AUD/USD'], ['USD_CAD', 'USD/CAD'],
+  ['USD_CHF', 'USD/CHF'], ['NZD_USD', 'NZD/USD'], ['EUR_GBP', 'EUR/GBP'], ['EUR_JPY', 'EUR/JPY'], ['GBP_JPY', 'GBP/JPY'],
+  ['XAU_USD', 'Gold'], ['XAG_USD', 'Silver'], ['NAS100_USD', 'Nasdaq 100'], ['SPX500_USD', 'S&P 500'], ['WTICO_USD', 'WTI crude oil'],
+];
+const MONTHS_SHOWN = 14, LEAD_IN_DAYS = 40;   // the lead-in gives the first shown days a 20-day median
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const iso = d => d.toISOString().slice(0, 10);
+const londonToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/London' });
+const niceDate = date => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const dash = '–';
+
+let state = { symbol: 'EUR_USD', all: [], shown: [], byDate: new Map(), selected: null, req: 0 };
+
+function px(v) {
+  if (!Number.isFinite(v)) return dash;
+  const a = Math.abs(v);
+  return v.toFixed(a >= 1000 ? 1 : a >= 20 ? 3 : 5);
+}
+const pct = v => (Number.isFinite(v) ? `${Math.round(v * 100)}%` : dash);
+const times = v => (Number.isFinite(v) ? `${v.toFixed(2)}x` : dash);
+const signed = v => (Number.isFinite(v) ? `${+v.toFixed(2) > 0 ? '+' : ''}${(+v.toFixed(2) || 0).toFixed(2)}x` : dash);
+
+// ── legend strip: example creatures, each pair differing in one feature only ──
+function legend() {
+  const base = { size: 0.45, dir: 1, strength: 0.6, mood: 0.6, top: 0.15, bottom: 0.15, spiky: false, sleepy: false, tail: 0 };
+  const items = [
+    ['Size', 'range against the usual', { size: 0.05 }, { size: 1 }],
+    ['Colour', 'up day or down day', { dir: 1, strength: 0.8 }, { dir: -1, strength: 0.8 }],
+    ['Depth', 'how much of the day was body', { strength: 0.05 }, { strength: 1 }],
+    ['Mouth', 'close near the low or the high', { mood: 0.02 }, { mood: 0.98 }],
+    ['Ears', 'upper wick', { top: 0 }, { top: 0.7, strength: 0.2 }],
+    ['Feet', 'lower wick', { bottom: 0 }, { bottom: 0.7, strength: 0.2 }],
+    ['Spikes / nightcap', 'over 2x, or under half, the usual range', { size: 1, spiky: true }, { size: 0, sleepy: true }],
+    ['Tail', 'gap from the prior close', { tail: 0.9 }, { tail: -0.9 }],
+  ];
+  $('legend').innerHTML = items.map(([t, d, a, b]) =>
+    `<div class="lg"><div class="pair">${D.glyph({ ...base, ...a }, { px: 46 })}${D.glyph({ ...base, ...b }, { px: 46 })}</div><div class="t">${esc(t)}</div><div class="d">${esc(d)}</div></div>`).join('');
+}
+
+// ── data ──
+async function load(symbol) {
+  const req = ++state.req, label = MARKETS.find(m => m[0] === symbol)?.[1] ?? symbol;
+  state = { ...state, symbol, all: [], shown: [], byDate: new Map(), selected: null };
+  $('wall').innerHTML = ''; $('wallTitle').textContent = label; $('wallMeta').textContent = '';
+  setStatus(`Loading daily prices for ${label}…`);
+  const now = new Date(), start = new Date(now); start.setUTCMonth(start.getUTCMonth() - MONTHS_SHOWN); start.setUTCDate(1);
+  const from = new Date(start); from.setUTCDate(from.getUTCDate() - LEAD_IN_DAYS);
+  let body;
+  try {
+    const r = await fetch(`/api/ohlc-range?symbol=${encodeURIComponent(symbol)}&granularity=D&from=${iso(from)}&to=${iso(now)}`, { credentials: 'same-origin' });
+    if (req !== state.req) return;
+    if (!r.ok) {
+      let why = ''; try { why = (await r.json())?.error ?? ''; } catch { /* not JSON */ }
+      return setStatus(`Could not load daily prices for ${label} (HTTP ${r.status}${why ? `: ${why}` : ''}). Nothing is drawn.`, true);
+    }
+    body = await r.json();
+  } catch (e) {
+    if (req !== state.req) return;
+    return setStatus(`Could not reach the price route (${e.message}). Nothing is drawn.`, true);
+  }
+  if (req !== state.req) return;
+  const all = D.build(D.toDays(body?.values));
+  const shown = all.filter(d => d.date >= iso(start));
+  if (!shown.length) return setStatus(`The price route returned no daily bars for ${label} in this window. Nothing is drawn.`, true);
+  state.all = all; state.shown = shown; state.byDate = new Map(all.map(d => [d.date, d]));
+  state.formingDate = shown.at(-1).date === londonToday() ? shown.at(-1).date : null;
+  setStatus('');
+  const spiky = shown.filter(d => d.traits.spiky).length, sleepy = shown.filter(d => d.traits.sleepy).length;
+  $('wallMeta').textContent = `${shown.length} trading days · ${shown[0].date} to ${shown.at(-1).date} · ${spiky} spiky · ${sleepy} sleepy`;
+  $('printTitle').innerHTML = `Day DNA: ${esc(label)}<small>${shown.length} trading days, ${esc(shown[0].date)} to ${esc(shown.at(-1).date)}. One creature per day.</small>`;
+  renderWall();
+}
+function setStatus(msg, err = false) { const s = $('status'); s.textContent = msg; s.className = `status${err ? ' err' : ''}`; s.style.display = msg ? '' : 'none'; }
+
+function renderWall() {
+  const months = D.wall(state.shown);
+  $('wall').innerHTML = months.map(m => `<section class="month"><h3>${esc(m.label)}</h3><div class="dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span></div>${
+    m.weeks.map(w => `<div class="week">${w.cells.map(c => (c
+      ? `<button type="button" class="cell${c.date === state.formingDate ? ' forming' : ''}" data-date="${c.date}" aria-label="${esc(niceDate(c.date))}">${D.glyph(c.traits, { px: 44 })}</button>`
+      : '<span class="gapcell"></span>')).join('')}</div>`).join('')}</section>`).join('');
+}
+
+// ── tooltip ──
+function tipHtml(d) {
+  const t = d.traits;
+  const row = (k, v) => `<div class="row"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="dt">${esc(niceDate(d.date))}${d.date === state.formingDate ? ' (still forming)' : ''}</div>`
+    + row('Open', px(d.open)) + row('High', px(d.high)) + row('Low', px(d.low)) + row('Close', px(d.close))
+    + row('Range vs 20-day median', times(t.ratio)) + row('Body share of range', pct(t.strength))
+    + row('Close position in range', pct(t.mood)) + row('Upper / lower wick', `${pct(t.top)} / ${pct(t.bottom)}`)
+    + row('Gap vs median range', signed(t.gap));
+}
+const tip = $('tip');
+function showTip(el) {
+  const d = state.byDate.get(el.dataset.date); if (!d) return;
+  tip.innerHTML = tipHtml(d); tip.style.display = 'block';
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = r.left + r.width / 2 - w / 2, y = r.top - h - 12;
+  if (y < 56) y = r.bottom + 12;
+  tip.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, x))}px`; tip.style.top = `${y}px`;
+}
+const hideTip = () => { tip.style.display = 'none'; };
+$('wall').addEventListener('pointerover', e => { const c = e.target.closest('.cell'); if (c) showTip(c); });
+$('wall').addEventListener('pointerout', e => { if (e.target.closest('.cell')) hideTip(); });
+$('wall').addEventListener('focusin', e => { const c = e.target.closest('.cell'); if (c) showTip(c); });
+$('wall').addEventListener('focusout', hideTip);
+window.addEventListener('scroll', hideTip, { passive: true });
+
+// ── detail ──
+function valueOf(key, d) {
+  const t = d.traits;
+  switch (key) {
+    case 'size': return t.ratio === null ? `${dash} (no 20-day history)` : `${times(t.ratio)} the median`;
+    case 'dir': return t.dir > 0 ? 'Up day' : t.dir < 0 ? 'Down day' : 'Flat';
+    case 'strength': return pct(t.strength);
+    case 'mood': return `${pct(t.mood)} of the way up`;
+    case 'top': return pct(t.top);
+    case 'bottom': return pct(t.bottom);
+    case 'spiky': return t.ratio === null ? dash : t.spiky ? 'Yes' : 'No';
+    case 'sleepy': return t.ratio === null ? dash : t.sleepy ? 'Yes' : 'No';
+    case 'tail': return t.gap === null ? dash : signed(t.gap);
+    default: return dash;
+  }
+}
+function openDetail(date) {
+  const d = state.byDate.get(date); if (!d) return;
+  hideTip();
+  state.selected = date;
+  const label = MARKETS.find(m => m[0] === state.symbol)?.[1] ?? state.symbol;
+  const tw = D.twins(d, state.shown, 5);
+  $('detail').innerHTML = `
+    <div class="d-top">
+      <div class="d-big">${D.glyph(d.traits, { px: 210, title: `${label}, ${niceDate(d.date)}` })}</div>
+      <div class="d-info">
+        <h2>${esc(niceDate(d.date))}</h2>
+        <div class="mk">${esc(label)} · daily candle${d.date === state.formingDate ? ' · still forming, so this creature can change' : ''}</div>
+        <div class="ohlc"><div><div class="l">Open</div><div class="v">${px(d.open)}</div></div><div><div class="l">High</div><div class="v">${px(d.high)}</div></div><div><div class="l">Low</div><div class="v">${px(d.low)}</div></div><div><div class="l">Close</div><div class="v">${px(d.close)}</div></div></div>
+      </div>
+      <button class="hbtn d-close" id="closeDetail" type="button">Close</button>
+    </div>
+    <table class="ft"><thead><tr><th>Feature</th><th>This day</th><th>Drawn from</th></tr></thead><tbody>${
+      D.FEATURES.map(f => `<tr><td>${esc(f.feature)}</td><td class="v">${esc(valueOf(f.key, d))}</td><td class="w">${esc(f.from)}</td></tr>`).join('')}</tbody></table>
+    <div class="twins"><h3>Five look-alikes</h3><p>These days drew the most similar creatures in this wall. They look alike. Nothing more is claimed.</p>
+      <div class="tw-row">${tw.length ? tw.map(x => `<button type="button" class="tw" data-date="${x.day.date}">${D.glyph(x.day.traits, { px: 76 })}${esc(x.day.date)}</button>`).join('') : `<span class="mk">${dash}</span>`}</div></div>`;
+  $('scrim').classList.add('on');
+  document.querySelectorAll('.cell.sel,.cell.twin').forEach(c => c.classList.remove('sel', 'twin'));
+  document.querySelector(`.cell[data-date="${date}"]`)?.classList.add('sel');
+  for (const x of tw) document.querySelector(`.cell[data-date="${x.day.date}"]`)?.classList.add('twin');
+  $('closeDetail').focus();
+}
+const closeDetail = () => $('scrim').classList.remove('on');
+$('wall').addEventListener('click', e => { const c = e.target.closest('.cell'); if (c) openDetail(c.dataset.date); });
+$('scrim').addEventListener('click', e => {
+  if (e.target === $('scrim') || e.target.closest('#closeDetail')) return closeDetail();
+  const t = e.target.closest('.tw'); if (t) openDetail(t.dataset.date);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+// ── controls ──
+const sel = $('market');
+sel.innerHTML = MARKETS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
+const want = new URLSearchParams(location.search).get('symbol');
+if (want && MARKETS.some(m => m[0] === want)) sel.value = want;
+sel.addEventListener('change', () => load(sel.value));
+$('print').addEventListener('click', () => window.print());
+
+legend();
+load(sel.value);
+</script>
+</body>
+</html>
