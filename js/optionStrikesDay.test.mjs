@@ -25,5 +25,9 @@ ok(l.contracts.length === 1 && l.expiry === '2026-12-23' && l.t.length === 4, 't
 const roll = [{ ...S[0], und: { 20261222: { fut: 'ESZ6', px: 7240 }, 20261223: { fut: 'ESZ6', px: 7240 }, 20261224: { fut: 'ESH7', px: 7300 } }, rows: [row(L, 5, 10, 0.1, 0.002), row('ES261224C07300000', 5, 10, 0.1, 0.002)] }];
 const r = strikesDay(roll, { root: 'ES', date: D, book: 'later' });
 ok(r.expiries.length === 1 && r.fut === 'ESZ6' && r.px[0] === 7240, 'expiries on another contract month are left out');
-ok(strikesDay(S, { root: 'EUR', date: D }) === null && strikesDay([], { root: 'ES', date: D }) === null, 'the euro and an empty day give nothing');
+const E = [{ t: `${D}T14:00:00Z`, spot: 1.074, und: und('6EH7', 1.074), rows: [row('EUR261222C00001072', 5, 5, 0.07, 30), row('EUR261223C00001072', 5, 10, 0.07, 30), row('EUR261223P00001078', 5, 10, 0.07, 0)] }];
+const e = strikesDay(E, { root: 'EUR', date: D, book: 'later' });
+ok(JSON.stringify(e.contracts.map(x => x.K)) === '[1.0725,1.0775]' && e.contracts.every(x => x.g[0] > 0), 'euro strikes are on their true grid');
+ok(Math.abs(e.contracts[0].g[0] - 30 * 1.074 ** 2 * 0.01 * 125000) < 1, 'euro dollar gamma of one contract');
+ok(strikesDay(E, { root: 'EUR', date: D }) === null && strikesDay([], { root: 'ES', date: D }) === null, "the euro's same-day options and an empty day give nothing");
 console.log(`optionStrikesDay: ${n} checks OK`);

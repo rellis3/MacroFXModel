@@ -35,12 +35,20 @@ export function etTsMs(ts) {
   return guess;
 }
 
+/**
+ * Strikes finer than the id's three decimals. The euro future's options (root EUR, scripts/ibkr-fop-capture) sit on a 0.0025 grid, so 1.1625 is
+ * stored as 1162 and 1.1675 as 1168. Each stored label belongs to exactly one grid strike, so reading it back to the grid loses nothing
+ * (checked 2026-12-23 on every euro snapshot from 12-10: only thousandths ending 0, 2, 3, 5, 7 or 8 occur).
+ */
+const GRID_MILLI = { EUR: 2.5 };
+
 /** Parse an OCC option id. Returns { root, exp:'YYYY-MM-DD', expMs, cp, K } or null. */
 export function parseOcc(id) {
   const m = String(id || '').match(OCC);
   if (!m) return null;
   const y = 2000 + +m[2], mo = +m[3], da = +m[4];
-  return { root: m[1], exp: `${y}-${m[3]}-${m[4]}`, expMs: Date.UTC(y, mo - 1, da), cp: m[5], K: +m[6] / 1000 };
+  const step = GRID_MILLI[m[1]], milli = step ? Math.round(+m[6] / step) * step : +m[6];
+  return { root: m[1], exp: `${y}-${m[3]}-${m[4]}`, expMs: Date.UTC(y, mo - 1, da), cp: m[5], K: milli / 1000 };
 }
 
 /**

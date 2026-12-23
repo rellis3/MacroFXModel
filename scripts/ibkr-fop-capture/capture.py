@@ -16,6 +16,8 @@ What it does on each run:
 
 Snapshot rows use the Cboe intraday log's columns (js/cboeIntraday.js INTRADAY_FIELDS), with an OCC-style id
 (ROOT YYMMDD C/P strike*1000 in 8 digits, ROOT = GC / NQ / ES / RTY / SI / EUR, the euro's 6E stored as EUR), so the server reuses volumeBetween / flowByStrike unchanged.
+The euro's strikes sit on a 0.0025 grid, finer than the id's three decimals (1.1625 is stored as 1162): readers put them back on the grid (parseOcc in
+js/cboeIntraday.js), which is exact. A euro strike off that grid would be misread, so it is skipped and logged.
 last_ms is 0: the delayed feed does not give the last trade's time. Two option classes expiring the same day are merged per strike
 (volume and open interest summed).
 
@@ -131,6 +133,11 @@ def contracts_for(ib, root, sym, cls, exch, months):
                     continue
                 seen.add((ch.tradingClass, exp))
                 ks = sorted((k for k in ch.strikes if abs(k / p - 1) <= WINDOW), key=lambda k: abs(k - p))[:MAX_STRIKES]
+                if root == 'EUR':
+                    off = [k for k in ks if abs(k * 400 - round(k * 400)) > 1e-6]
+                    if off:
+                        log(root, exp, 'strikes off the 0.0025 grid skipped:', off)
+                        ks = [k for k in ks if k not in off]
                 if not ks:
                     continue
                 und.setdefault(exp, {'fut': f.localSymbol, 'px': p})

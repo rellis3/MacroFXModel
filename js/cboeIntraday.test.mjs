@@ -35,6 +35,7 @@ ok('volume between snapshots: rises only, new contracts from zero, sorted', d.le
 ok('a drop in cumulative volume is never negative flow', !d.some(x => x.dVol <= 0 || x.cp === 'P'));
 const f = flowByStrike(d, 7005);
 ok('flow by strike splits calls and puts and weights by gamma', f.length === 2 && f[0].callVol === 30 && f[0].putVol === 0 && f[0].callGex > f[1].callGex / 3);
+ok('euro strikes read back to the 0.0025 grid', [['1162', 1.1625], ['1168', 1.1675], ['1165', 1.165], ['1170', 1.17], ['1092', 1.0925]].every(([r, k]) => parseOcc(`EUR261230C0000${r}`)?.K === k) && parseOcc('ES261230C00001162')?.K === 1.162);
 ok('OCC parser', parseOcc('SPXW261030C07000000')?.K === 7000 && parseOcc('SPXW261030C07000000')?.cp === 'C' && parseOcc('junk') === null);
 
 // last_trade_time is US Eastern: EDT in October (UTC-4), EST in January (UTC-5)

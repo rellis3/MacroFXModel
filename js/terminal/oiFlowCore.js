@@ -8,7 +8,12 @@
 // trade opened a position, so sizes are the most the book could be. Neither part says who bought or sold, or where price goes next (untested).
 import { wallSec } from './oiReplayCore.js';
 
-export const ROOTS = { SPX500_USD: 'ES', NAS100_USD: 'NQ', US2000_USD: 'RTY', 'XAU/USD': 'GC', 'XAG/USD': 'SI' };
+export const ROOTS = { SPX500_USD: 'ES', NAS100_USD: 'NQ', US2000_USD: 'RTY', 'XAU/USD': 'GC', 'XAG/USD': 'SI', 'EUR/USD': 'EUR' };
+export const LATER_ONLY = new Set(['EUR/USD']);   // same-day euro options: the feed's gamma is too noisy to split
+/** The book actually shown for a market: the chosen one, or later expiries where same-day is not served. */
+export const bookFor = (pair, book) => (LATER_ONLY.has(pair) ? 'later' : book);
+/** A strike or a future's price in its own decimals. */
+export const fmtStrike = k => (+k).toLocaleString('en-GB', Math.abs(k) < 10 ? { minimumFractionDigits: 4, maximumFractionDigits: 5 } : { maximumFractionDigits: 2 });
 export const FIRST_DAY = '2026-12-10';
 export const BOOKS = [['today', 'Expiring today', 'Options that expire on the day shown'], ['later', 'Later expiries', 'The next expiries after today, on the same futures month']];
 export const BASES = [['0', 'First capture', 'Change since the first capture of the day'], ['120', '2 h', 'Change over the last two hours'], ['60', '1 h', 'Change over the last hour']];

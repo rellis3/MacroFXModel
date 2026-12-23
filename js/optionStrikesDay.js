@@ -12,13 +12,15 @@
  *  - the feed's gamma is used when it is there; otherwise Black-76 from the contract's last implied vol, that snapshot's future and the time left.
  *  - today's expiry ends at its real cut (index 16:00, metals 13:30 New York); snapshots after it are not used.
  *  - strikes belong to one future: later expiries on another contract month than the nearest one are left out (they sit on a different price).
- *  - the euro is not served: its strikes are stored to 3 decimals, so 1.0925 reads 1.092.
+ *  - the euro is served for later expiries only: on its expiry day the feed's gamma is too noisy (half to double a recalculated one) to split a change.
+ *    Its strikes are read back to their 0.0025 grid by parseOcc.
  */
 import { parseOcc, etTsMs } from './cboeIntraday.js';
 
 export const STRIKE_ROOTS = {
   ES: { mult: 50, cut: '16:00:00' }, NQ: { mult: 20, cut: '16:00:00' }, RTY: { mult: 50, cut: '16:00:00' },
   GC: { mult: 100, cut: '13:30:00' }, SI: { mult: 5000, cut: '13:30:00' },
+  EUR: { mult: 125000, cut: '10:00:00', laterOnly: true },
 };
 const YEAR_MS = 365 * 864e5;
 const sig = v => (v > 0 ? +v.toPrecision(5) : 0);
@@ -38,7 +40,7 @@ export const expiryMs = (root, exp) => etTsMs(`${exp}T${STRIKE_ROOTS[root].cut}`
  * `from` is the first snapshot that holds the contract; n and g are null before it.
  */
 export function strikesDay(snaps, { root, date, book = 'today' } = {}) {
-  if (!STRIKE_ROOTS[root]) return null;
+  if (!STRIKE_ROOTS[root] || (book === 'today' && STRIKE_ROOTS[root].laterOnly)) return null;
   const { mult } = STRIKE_ROOTS[root], cutMs = book === 'today' ? expiryMs(root, date) : Infinity;
   const xs = (snaps || []).map(s => ({ ...s, ms: Date.parse(s.t) })).filter(s => Number.isFinite(s.ms) && s.ms < cutMs && s.rows?.length).sort((a, b) => a.ms - b.ms);
   if (!xs.length) return null;

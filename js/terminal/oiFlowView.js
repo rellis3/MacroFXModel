@@ -17,15 +17,15 @@ export function attachOiFlow({ host, win = window, store = null, getJson, view }
   let dead = false, drawn = '', pick = null, pickFor = '', busy = '', ro = null, width = 0, timer = null;
   const seg = (id, opts, cur, label) => `<span class="or-seg" data-flow="${id}" role="group" aria-label="${esc(label)}">${opts.map(([v, lab, title]) => `<button type="button" data-v="${v}" aria-pressed="${cur === v}" title="${esc(title)}">${esc(lab)}</button>`).join('')}</span>`;
   const today = () => new Date(F.withClock({ t: [Date.now()] }).s[0] * 1000).toISOString().slice(0, 10);
-  const fmtK = k => (+k).toLocaleString('en-GB', { maximumFractionDigits: 2 });
-  const keyOf = v => `${F.ROOTS[v.pair]}|${v.date}|${cfg.book}`;
+  const fmtK = F.fmtStrike, bookOf = v => F.bookFor(v.pair, cfg.book);
+  const keyOf = v => `${F.ROOTS[v.pair]}|${v.date}|${bookOf(v)}`;
 
   async function fetchDay(v, force = false) {
     const k = keyOf(v); if (busy === k || (cache.has(k) && !force)) return;
     busy = k;
     let rec;
     try {
-      const j = await getJson(`/api/fop-intraday?sym=${F.ROOTS[v.pair]}&date=${v.date}&view=strikes&book=${cfg.book}`);
+      const j = await getJson(`/api/fop-intraday?sym=${F.ROOTS[v.pair]}&date=${v.date}&view=strikes&book=${bookOf(v)}`);
       rec = j?.ok ? { day: j.day ? F.withClock(j.day) : null } : { error: j?.error || 'the captures did not load' };
     } catch (e) { rec = { error: e.message }; }
     if (busy === k) busy = '';
@@ -89,13 +89,13 @@ ${holesSvg(d.s.slice(0, i + 1), X, top, bot)}${ticks(s0, s1, pathW).map(t => `<t
 
   function body(v) {
     if (!v.pair || !v.date) return '<p class="muted or-note">No day loaded yet.</p>';
-    if (!F.ROOTS[v.pair]) return '<p class="muted or-note">No intraday option captures for this market. They cover the S&amp;P 500, Nasdaq 100, Russell 2000, gold and silver.</p>';
+    if (!F.ROOTS[v.pair]) return '<p class="muted or-note">No intraday option captures for this market. They cover the S&amp;P 500, Nasdaq 100, Russell 2000, gold, silver and the euro.</p>';
     if (v.date < F.FIRST_DAY) return `<p class="muted or-note">${v.blind ? 'No intraday option captures for this day.' : 'No intraday option captures for this day: they start on 10 December 2026.'}</p>`;
     const rec = cache.get(keyOf(v));
     if (!rec) return '<p class="muted or-note">Loading the captures…</p>';
     if (rec.error) return `<p class="or-warn">The captures did not load: ${esc(rec.error)}. <button type="button" class="btn" data-flow-retry="1">Try again</button></p>`;
     const d = rec.day;
-    if (!d) return `<p class="muted or-note">Nothing was captured for this ${cfg.book === 'today' ? "day's expiring options" : 'book on this day'}. The captures only run while the laptop and the IBKR Gateway are on.</p>`;
+    if (!d) return `<p class="muted or-note">Nothing was captured for this ${bookOf(v) === 'today' ? "day's expiring options" : 'book on this day'}. The captures only run while the laptop and the IBKR Gateway are on.</p>`;
     const i = F.indexAt(d.s, v.T);
     if (i < 0) return `<p class="muted or-note">The first capture of this day landed at ${hhmm(d.s[0])} London. Nothing is shown before it.</p>`;
     const b = F.baseIndex(d.s, i, +cfg.base), rows = F.strikes(d, b, i);
@@ -110,7 +110,7 @@ ${holesSvg(d.s.slice(0, i + 1), X, top, bot)}${ticks(s0, s1, pathW).map(t => `<t
     if (hs.length) warn.push(`Not recorded: ${hs.map(g => `${hhmm(g.a)} to ${hhmm(g.b)}`).join(', ')} (shaded).`);
     const last = F.balance(d, i).at(-1), mv = F.movers(rows, 8);
     const cell = x => `<td class="num">${F.signed(x)}</td>`;
-    return `<div class="of-meta muted">Capture ${hhmm(d.s[i])} London${isToday ? ' (latest)' : ''} · prices in it are 10 to 15 minutes older · ${i + 1} capture${i ? 's' : ''} so far${v.blind ? '' : cfg.book === 'today' ? '' : ` · ${d.expiries.length} expiries, ${esc(d.expiries[0].slice(5))} to ${esc(d.expiries.at(-1).slice(5))}`} · future ${fmtK(d.px[i])}</div>
+    return `<div class="of-meta muted">Capture ${hhmm(d.s[i])} London${isToday ? ' (latest)' : ''} · prices in it are 10 to 15 minutes older · ${i + 1} capture${i ? 's' : ''} so far${v.blind ? '' : bookOf(v) === 'today' ? '' : ` · ${d.expiries.length} expiries, ${esc(d.expiries[0].slice(5))} to ${esc(d.expiries.at(-1).slice(5))}`} · future ${fmtK(d.px[i])}</div>
 ${warn.map(w => `<div class="or-warn">${esc(w)}</div>`).join('')}
 <div class="of-svg">${mainSvg(d, i, rows, W, v.blind)}</div>
 <p class="or-note"><b class="of-swatch"></b>Bright part: new trading since ${hhmm(d.s[b])}. Pale part: what was already there, resized by price. ${esc(F.readOf(rows, fmtK))}</p>
@@ -124,7 +124,7 @@ ${warn.map(w => `<div class="or-warn">${esc(w)}</div>`).join('')}
   function paint() {
     if (dead) return;
     const v = view(), sc = host.querySelector('.of-tblwrap')?.scrollLeft ?? 0;
-    host.innerHTML = `<div class="of-head"><button type="button" class="of-title" data-flow-open="1" aria-expanded="${cfg.open}"><span aria-hidden="true">${cfg.open ? '▾' : '▸'}</span> Strikes through the day</button>${cfg.open ? seg('book', F.BOOKS, cfg.book, 'Which expiries') + seg('base', F.BASES, cfg.base, 'Measure the change from') : ''}</div>${cfg.open ? body(v) : ''}`;
+    host.innerHTML = `<div class="of-head"><button type="button" class="of-title" data-flow-open="1" aria-expanded="${cfg.open}"><span aria-hidden="true">${cfg.open ? '▾' : '▸'}</span> Strikes through the day</button>${cfg.open ? (F.LATER_ONLY.has(v.pair) ? '<span class="muted" title="On the day they expire, the feed is too noisy to split price from trading">Later expiries only</span>' : seg('book', F.BOOKS, cfg.book, 'Which expiries')) + seg('base', F.BASES, cfg.base, 'Measure the change from') : ''}</div>${cfg.open ? body(v) : ''}`;
     const w = host.querySelector('.of-tblwrap'); if (w) w.scrollLeft = sc;
   }
   function onClick(e) {
