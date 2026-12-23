@@ -3718,7 +3718,6 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
-     "js/terminal/broadcastPanels.js",
      "js/terminal/newsChannelView.js",
      "js/terminal/newsSearchCore.js",
      "js/terminal/newsSearchView.js",
@@ -4701,6 +4700,7 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/broadcastPanels.js",
      "js/terminal/decisionCardView.js",
      "js/terminal/ecoGridView.js",
      "js/terminal/eventMovesView.js",
@@ -5832,5 +5832,5 @@ export const DERIVED = {
  "unclassified": [],
  "rootPageCount": 287,
  "packFeeds": 120,
- "generatedAt": "2026-12-22"
+ "generatedAt": "2026-12-23"
 };
