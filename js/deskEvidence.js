@@ -23,6 +23,20 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'swing-retrace-map-fib', domain: 'price', verdict: 'null', date: '2026-12-23', doc: 'forge/SWING_RETRACE_MAP_PREREG.md', also: ['analysis/output/swing-retrace-map/RESULTS.md'],
+    claim: 'Pullbacks inside a swing high/low turn at, or bounce from, the fib depths (23.6, 38.2, 50, 61.8, 78.6, 88.6) more than at the depths a few points either side',
+    result: 'Null, pre-registered, 6 of 6 cells. 11 markets, M15 closes, 2018 to 2026-08-21, swings of at least 1 / 2 / 4 daily sigma (120,474 / 66,118 / 34,602 pullbacks). Turns at fibs over turns expected from the neighbouring depths: 0.98 [0.96, 1.01], 1.01 [0.96, 1.05], 1.04 [0.95, 1.12] against bars of 1.06 / 1.16 / 1.21. Bounce 10 points back before 10 deeper, fib minus neighbours: +0.01pp [-0.17, +0.19], -0.07pp [-0.42, +0.27], +0.21pp [-0.51, +0.93] against 2pp. Same as sign-flipped returns; planted fib effects are detected (not established at 78.6 and 88.6 on real paths). Closes only: wick reactions untested.',
+    use: 'Do not score a fib retracement depth as a confluence. How deep the pullback already is matters; whether that depth is a fib number does not. Says nothing about wicks through a level or swings under 1 sigma.',
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'GOLD', 'SILVER', 'NQ', 'SPX500', 'DE30'],
+  },
+  {
+    id: 'swing-retrace-map-state', domain: 'price', verdict: 'null', date: '2026-12-23', doc: 'forge/SWING_RETRACE_MAP_PREREG.md', also: ['analysis/output/swing-retrace-map/RESULTS.md'],
+    claim: 'At a given retracement depth, the state of the move (leg size and speed, pullback time, last-hour momentum, 20-day trend, vol, session) improves the odds of a new extreme before a full retrace over depth alone',
+    result: 'Null at 1 and 2 sigma swings: Brier skill over depth plus drift +0.32% [0.14, 0.51] (chance control +0.18%) and +0.11% [-0.27, +0.49], bar 1%, trained before 2023 and scored 2023 to 2026-08. 4 sigma swings UNDERPOWERED: -0.51% [-1.39, +0.38], MDE 1.6%. State by state against sign-flipped returns, 1 of 27 survives BH: up legs resume more than down legs (+3.1pp, 1 sigma swings), possibly market drift. First uncorrected pass showed 5; 4 were an artefact of 15-minute closes overshooting the exits (audit, Amendment A1). Depth map: at 40% back, a new extreme comes first 54 to 58% of the time, within 1pp of chance.',
+    use: 'A retracement gauge may show depth and the plain odds as context. Do not say momentum, speed, time or trend into the level changes those odds, and do not present the odds as a signal: they match random direction.',
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'GOLD', 'SILVER', 'NQ', 'SPX500', 'DE30'],
+  },
+  {
     id: 'expiry-cut-pin', domain: 'positioning', verdict: 'null', date: '2026-12-22', doc: 'forge/EXPIRY_CUT_PIN_PREREG.md', also: ['analysis/output/expiry-cut-pin/RESULTS.md'], instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'GOLD', 'NQ', 'SPX500', 'US2000'],
     claim: 'In the last two hours before a CME option expires, price moves toward the biggest expiring strike and ends near it more often than near the mirror price the same distance away',
     result: 'NULL on both, thin on the first. Drift toward the strike +0.010 day-moves [-0.027, +0.047] against a 0.05 bar; ending within 0.1 day-move +0.7 points [-1.5, +2.8] against 5. 1,180 expiries, ten markets, true expiry times (FX 10:00, gold 13:30, index quarterlies 09:30, weeklies 16:00 New York): Databento monthlies 2020-10 to 2026-08 plus own weekly and daily captures to 2026-12-15. No different from the day before (+0.014 [-0.032, +0.060]); bigger strikes do not pull more; leaving out payroll Fridays -0.001. Independent audit found roll-offset and expiry-date faults in the own captures; corrected numbers quoted, verdicts unchanged.',
@@ -7062,6 +7076,8 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'swing-retrace-map-fib': { n: '103 to 104 calendar months (120,474 / 66,118 / 34,602 pullbacks)', note: 'MDE 0.05 / 0.09 / 0.16 on the turn ratio vs bars +0.06 / +0.16 / +0.21; 0.3 / 0.6 / 1.3pp on the bounce vs 2pp' },
+  'swing-retrace-map-state': { n: '44 scored calendar months (68,260 / 22,260 / 6,658 decision rows)', note: 'MDE 0.34% / 0.70% skill vs 1% bar; 4 sigma cell 1.6%, underpowered by design' },
   'expiry-cut-pin': { n: '1,180 market-expiries on about 215 dates (dates resampled whole)', note: 'MDE 0.059 day-moves vs bar 0.05, but the interval tops out at 0.047; C2 MDE 3.4 points vs bar 5' },
   'near-atm-oi-range': { n: '2,747 market-days on 682 dates (date-clustered)', note: 'MDE 0.081 log range; interval inside +-0.10, the 16% SPY effect is ruled out' },
   'near-atm-oi-range-own': { n: '744 market-days on 71 dates (date-clustered)', note: 'MDE 0.17 log range: underpowered by design, even for a 16% effect' },

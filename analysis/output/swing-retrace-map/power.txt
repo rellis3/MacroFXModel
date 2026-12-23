@@ -1,0 +1,27 @@
+theta 1.0 episodes 130491.18
+  turn ratio             mean +0.9915 sd 0.0134
+  planted 2%             mean +1.0657 sd 0.0141
+  planted 5%             mean +1.1660 sd 0.0141
+  bounce gap             mean -0.0002 sd 0.0009
+  skill vs geom          mean +0.0012 sd 0.0014
+  skill vs geom+drift    mean +0.0018 sd 0.0009
+  resume-(1-d)           mean +0.0025 sd 0.0020
+  per-fib ratio sd [0.02  0.03  0.039 0.047 0.047 0.068]  gap sd [0.0017 0.0016 0.0019 0.0021 0.0025 0.0026] bounce lvl [0.354 0.35  0.348 0.347 0.344 0.344]
+theta 2.0 episodes 71248.06
+  turn ratio             mean +0.9884 sd 0.0240
+  planted 2%             mean +1.1508 sd 0.0253
+  planted 5%             mean +1.3742 sd 0.0297
+  bounce gap             mean -0.0002 sd 0.0017
+  skill vs geom          mean -0.0026 sd 0.0034
+  skill vs geom+drift    mean -0.0007 sd 0.0020
+  resume-(1-d)           mean -0.0002 sd 0.0033
+  per-fib ratio sd [0.032 0.049 0.061 0.083 0.089 0.092]  gap sd [0.0033 0.0039 0.004  0.0046 0.0046 0.0052] bounce lvl [0.389 0.384 0.384 0.382 0.38  0.381]
+theta 4.0 episodes 36715.2
+  turn ratio             mean +0.9833 sd 0.0443
+  planted 2%             mean +1.2200 sd 0.0511
+  planted 5%             mean +1.5625 sd 0.0634
+  bounce gap             mean -0.0005 sd 0.0037
+  skill vs geom          mean -0.0098 sd 0.0089
+  skill vs geom+drift    mean -0.0040 sd 0.0045
+  resume-(1-d)           mean -0.0002 sd 0.0056
+  per-fib ratio sd [0.051 0.1   0.109 0.126 0.19  0.191]  gap sd [0.0056 0.0069 0.0073 0.009  0.0091 0.0099] bounce lvl [0.424 0.421 0.422 0.419 0.417 0.42 ]

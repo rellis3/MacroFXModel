@@ -4,21 +4,21 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-22.
+Generated 2026-12-23.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **876** |
+| claims tested (validated + null + underpowered) | **878** |
 | validated | 216 |
-| null | 368 |
+| null | 370 |
 | underpowered | 292 |
 | context (base rates, descriptions: not counted as tests) | 128 |
 | pre-registrations with no banked verdict (below) | 30 |
 
-**What the count says (Lesson 02 §05).** If none of the 876 claims were real, tests at the usual 5% size would still pass
-about **43.8** of them by luck. 216 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 878 claims were real, tests at the usual 5% size would still pass
+about **43.9** of them by luck. 216 passed, so most passes are unlikely to be luck alone, but
 **roughly 44 of the 216 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -1031,6 +1031,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-22 | gex-sign-vs-size | positioning | underpowered | forge/GEX_SIGN_VS_SIZE_PREREG.md |
 | 2026-12-22 | near-atm-oi-range | positioning | null | forge/NEAR_ATM_OI_RANGE_PREREG.md |
 | 2026-12-22 | near-atm-oi-range-own | positioning | underpowered | forge/NEAR_ATM_OI_RANGE_PREREG.md |
+| 2026-12-23 | swing-retrace-map-fib | price | null | forge/SWING_RETRACE_MAP_PREREG.md |
+| 2026-12-23 | swing-retrace-map-state | price | null | forge/SWING_RETRACE_MAP_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 

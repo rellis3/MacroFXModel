@@ -97,6 +97,17 @@ extensions. Fibs stacked with other levels. Cause.
 - **Underpowered** → re-run on the 1-minute bid/ask store on the laptop (34 markets).
 - The descriptive map (how deep, how long) may be shown as context whatever the verdicts.
 
+## Amendments
+
+### A1 — 2026-12-23 — POST-HOC (results seen)
+Found by the bug audit and by `state_null.py`. The nine scored cells are unchanged; everything here only demotes or describes.
+- The 27 state cells were tested against zero, but "resumed minus (1 − depth)" is not zero under random direction: M15 closes overshoot the
+  exits. They are now centred on 40 sign-flip draws with the larger SD (`state_vs_chance.json`). Survivors fall from 5 to 1.
+- The depth map is shown beside the sign-flip rate instead of 1 − depth (`map_vs_chance.json`).
+- `score.py` first printed `null` for Q3 at θ4; §5 calls that cell underpowered by design, so the code now returns `underpowered`.
+- Disclosure: depth is measured in log price, not linear. The audit's linear re-run of Q1 and Q2 moved no cell near its bar.
+- Disclosure: 56 of about 120,000 Q3 training rows (θ1 and θ2) resolve just after the split because of weekend gaps; removing them moves skill by < 0.002pp.
+
 ## RESULTS
 
 Written to `analysis/output/swing-retrace-map/RESULTS.md`.
