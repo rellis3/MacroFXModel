@@ -68,7 +68,7 @@ test('the owner\'s list: exactly these are hidden, each for its reason', () => {
     // side. Hidden as a trade instruction, and it is a shadow besides: the walls it sits on did not beat placebo levels.
     trade: ['panel.opt.orders', 'tab.read', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ccy.expressions', 'panel.asset.plan', 'panel.asset.size', 'panel.corr.hedges'],
     cost: ['widget.ask', 'nav.research', 'nav.research-tab'],
-    internal: ['tab.infomap', 'tab.media', 'nav.deskoffice', 'nav.deskrun', 'nav.access', 'widget.dqchip', 'panel.ov.alerts'],
+    internal: ['tab.infomap', 'tab.media', 'nav.deskoffice', 'nav.deskrun', 'nav.access', 'nav.assetbias-tab', 'widget.dqchip', 'panel.ov.alerts'],
     pnl: ['panel.ov.record', 'panel.ana.track', 'panel.ana.fall', 'panel.ana.days', 'panel.charts.ranking', 'panel.changed.thesis', 'panel.changed.paper'],
     preview: ['tab.deep', 'widget.layouteditor', 'widget.morningwalk', 'widget.panelguides', 'widget.globe3d', 'widget.cmdline', 'widget.linked', 'panel.cal.drills', 'widget.export', 'panel.news.saved', 'tab.monitor', 'tab.workspace', 'tab.kchart', 'tab.oireplay', 'tab.river', 'tab.live', 'widget.alerts', 'tab.insight', 'widget.replayviz', 'widget.asof', 'widget.ghostwalk', 'widget.jarvis', 'widget.oitime', 'panel.ov.glance', 'panel.flow.promos', 'panel.pair.driveshort', 'widget.density', 'widget.eventreplay', 'panel.changed.since', 'panel.risk.strip', 'widget.oidrill', 'widget.smile', 'panel.insight.bis', 'panel.insight.reach', 'widget.ov.sections',
       'panel.insight.spreads', 'panel.insight.roc', 'panel.insight.evidence'],

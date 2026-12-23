@@ -72,6 +72,7 @@ export const SURFACES = [
   mk('tab.media', 'tab', 'Media (H.E.L.I.X. videos, podcast and the Helix Letter)', 'Tabs', I, 'every H.E.L.I.X. video by day (played in place) and the podcast with a player; the videos are unlisted and the feed is private, so it is the owner\'s own: GET /api/helix/media is owner only and stays refused for the desk login even if this is switched on'),
   // ── navigation links out to other pages (locked hidden: they would bounce a desk login to the main login) ──
   mk('nav.research-tab', 'nav', 'Research link (tab bar)', 'Links', C, 'research.html: expensive paid model work'),
+  mk('nav.assetbias-tab', 'nav', 'Asset Bias link (tab bar)', 'Links', I, 'asset-bias.html (owner 2026-12-23): the layers behind the call on each card, the intraday reads and the record; a page outside the desk zone'),
   mk('nav.research', 'nav', 'Research (top bar)', 'Links', C, 'research.html: expensive paid model work'),
   mk('nav.deskoffice', 'nav', 'Desk Office (top bar)', 'Links', I, 'desk-office.html: the desk\'s admin and ops'),
   mk('nav.deskrun', 'nav', 'Desk Run (top bar)', 'Links', I, 'desk-run.html: runs the desk (paid model calls)'),
