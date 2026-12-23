@@ -2,7 +2,7 @@
 //   node --test js/terminal/optionsOrders.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ordersHtml, orderHtml, regimeOf, SHADOW_WARNING } from './optionsOrders.js';
+import { ordersHtml, orderHtml, planKind, SHADOW_WARNING } from './optionsOrders.js';
 import { SURFACES } from './tabRegistry.js';
 
 const PLAN = {
@@ -51,13 +51,11 @@ test('an order carries entry, stop, target and R:R', () => {
   assert.equal(orderHtml(null, 1), '');
 });
 
-test('regimes map to the playbook words', () => {
-  assert.equal(regimeOf({ regime: 'PIN' }).fade, true);
-  assert.match(regimeOf({ regime: 'PIN' }).word, /FADE/);
-  assert.equal(regimeOf({ regime: 'BREAKOUT' }).fade, false);
-  assert.match(regimeOf({ regime: 'BREAKOUT' }).word, /FOLLOW/);
-  assert.equal(regimeOf({}).fade, null);
-  assert.equal(regimeOf(null).fade, null);
+test('the record\'s own input is never shown as a gamma state; the one state is printed beside it', () => {
+  assert.equal(planKind({ regime: 'PIN' }), 'paper orders at the walls'); assert.equal(planKind({ regime: 'BREAKOUT' }), 'paper orders beyond the walls'); assert.equal(planKind(null), 'no paper orders');
+  const h = ordersHtml(PLAN, { gammaFor: p => (p === 'NAS100_USD' ? { state: 'short', price: 27852.3 } : null) });
+  assert.match(h, /dealers estimated short gamma at 27852\.3/); assert.equal((h.match(/(long|short) gamma/g) ?? []).length, 1);
+  assert.doesNotMatch(h, /FADE|FOLLOW|PIN|BREAKOUT/);
 });
 
 test('a market with no order says so, and a skipped side says why', () => {

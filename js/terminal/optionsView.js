@@ -6,8 +6,8 @@
  *                 where today sits in that market's own past, not the raw number.
  *   Levels        the option lines (walls, max pain, gamma flip, clusters) against the price, with the 4-hour chance of
  *                 a touch, each kind carrying its Evidence Book verdict so a NULL line reads as one.
- *   Dealers       which way dealers' hedging pushes (/api/hedging-summary) and the one effect that has held: the size
- *                 of the day, not its direction.
+ *   Dealers       the one gamma state per market (/api/core/oi data.markets[].gamma, js/gammaState.js), its switch price and the
+ *                 hedge after a 1% move; the one tested effect (S&P 500, size of the day) is quoted on the S&P only.
  *   Path          the third dimension: where open interest sits by expiry and strike (/api/swing-map), drawn ahead of
  *                 the price.
  *   VIX           the VIX and the 3-month VIX: the term structure says whether fear is now or later.
@@ -21,6 +21,7 @@ import { PATH_HORIZON_DAYS, sourceChoices, sourceAsOf, normaliseSource } from '.
 import * as PZ from './pathZoom.js';
 import { ownerLink } from './links.js';
 import { dailyChip } from './timeframePills.js';
+import { gammaLine, gammaShort, gammaSwitch, gammaTimes, gammaMoved, gammaEvidenceOf, DEALER_ASSUMPTION, GAMMA_DEFINITION } from '../gammaWords.js';
 
 import { tileChip, ageChip } from './dataAge.js';
 import { bookExpiry, isExpired, dteOf, londonDate, productOf, usMarketHoliday, cmeCodeExpiry } from '../optionExpiry.js';
@@ -77,10 +78,11 @@ export const EVIDENCE = {
   hvl: { word: 'NULL', line: 'A gamma line: trading it lost money (gamma-regime-trades).' },
   oi_volume: { word: 'UNTESTED', line: 'Heavy strikes: shown as context.' },
   oi_cluster: { word: 'UNTESTED', line: 'Clusters of open interest: shown as context.' },
-  dealers: { word: 'VALIDATED · range only', line: 'Dealer gamma says how far a day travels, not which way: validated on the S&P (gex-range-es), weaker on the Nasdaq (gex-range), not in FX.' },
   zones: { word: 'NULL', line: 'Price did not walk towards the big strikes or the OI centre (swing-walk-strike, swing-walk-oi-centre).' },
 };
-const EVC = { NULL: 'dn', UNTESTED: '', VALIDATED: 'up', 'VALIDATED · range only': 'up', UNDERPOWERED: 'gold' };
+const EVC = { NULL: 'dn', UNTESTED: '', UNDERPOWERED: 'gold' };
+/** The evidence chip of the gamma state on one market (js/gammaWords.js): only the S&P's is a tested effect. */
+export const gammaChip = id => { const e = gammaEvidenceOf(id); return `<span class="chip ${e.verdict === 'validated' ? 'up' : e.verdict === 'underpowered' ? 'gold' : ''}" title="${esc(e.line)}" style="font-size:9px">${esc(e.word)}</span>`; };
 export const evChip = k => { const e = EVIDENCE[k] ?? EVIDENCE.oi_cluster; return `<span class="chip ${EVC[e.word] ?? ''}" title="${esc(e.line)}" style="font-size:9px">${esc(e.word)}</span>`; };
 const LTYPE = { max_pain: 'Max pain', call_wall: 'Call wall', put_wall: 'Put wall', gamma_flip: 'Gamma flip', gex_flip: 'GEX flip', hvl: 'High-vol line', oi_volume: 'Heavy strike', oi_cluster: 'OI cluster' };
 const LCOL = { call_wall: 'var(--up)', put_wall: 'var(--dn)', max_pain: 'var(--gold)', gamma_flip: 'var(--pur3)', gex_flip: 'var(--pur3)', hvl: 'var(--pur3)', oi_volume: 'var(--blue)', oi_cluster: 'var(--blue)' };
@@ -158,12 +160,12 @@ export function gaugeCard(row, hist, { click = true, front = null } = {}) {
 <div class="mono" style="font-size:18px">${fin(row.pcRatio) ? (+row.pcRatio).toFixed(2) : '–'} <span class="muted" style="font-size:11px">puts per call</span></div>
 <div class="${rd.cls}" style="font-size:12px;margin:2px 0"${st?.roll ? ` title="total open interest went from ${big(st.roll.from)} to ${big(st.roll.to)} on ${esc(dm(st.roll.date))}: an expiry rolled off, so today's ratio is a different book from most of its history"` : ''}>${esc(rd.word)}${st?.pct != null ? ` <span class="muted">(${ordinal(st.pct)} pct${st.roll ? `, roll ${esc(dm(st.roll.date))}` : ''})</span>` : ''}</div>
 <div>${spark(st?.spark)}</div>
-<div class="muted mono" style="font-size:11px">${dayTxt}${row.regime ? ` · <span class="${row.regime === 'PIN' ? 'up' : 'gold'}">${row.regime === 'PIN' ? 'dealers calm' : 'dealers speed up'}</span>` : ''}${fin(fr?.dte) ? ` · <span title="${fr.code ? `${esc(fr.code)}: the nearest expiry still trading that holds at least a tenth of the open interest` : 'the expiry the book was read from'}">front ${fr.dte}d</span>` : ''}</div></div>`;
+<div class="muted mono" style="font-size:11px">${dayTxt}${row.gamma?.state ? ` · <span title="${esc(`${gammaLine(row.gamma)}. ${gammaTimes(row.gamma)}`)}">dealers ${gammaShort(row.gamma)}</span>` : ''}${fin(fr?.dte) ? ` · <span title="${fr.code ? `${esc(fr.code)}: the nearest expiry still trading that holds at least a tenth of the open interest` : 'the expiry the book was read from'}">front ${fr.dte}d</span>` : ''}</div></div>`;
 }
 
 /** Positioning: every market's gauge. */
 export function positioningHtml(oi, hist, { fronts = {} } = {}) {
-  if (!oi?.ok) return `<div class="card muted">${esc(oi?.error ?? 'No open-interest book loaded yet.')}</div>`;
+  if (!oi?.ok) return globalThis.loadFail?.html('Put/call positioning', oi) ?? `<div class="card muted">Put/call positioning: could not load.</div>`;
   const rows = (oi.pairs ?? []).filter(p => fin(p.pcRatio));
   const pcs = rows.map(r => pcStats(hist?.markets?.[r.pair])).filter(Boolean), ok = pcs.filter(s => s.pct != null && !s.roll);
   const puts = ok.filter(s => s.pct >= 65).length, calls = ok.filter(s => s.pct <= 35).length, rolled = pcs.filter(s => s.roll).length, rep = pcs.find(s => s.repeat);
@@ -222,9 +224,9 @@ export function lineRows(row, { now = Date.now(), legs = [] } = {}) {
   return { rows: all, gone: goneExp.size, goneDates: [...goneExp].sort(), unit, switches };
 }
 const dteTxt = d => (d === 0 ? 'today' : `${d}d`);
-/** The levels ladder for one market: lines above and below the price, nearest first. opts: { now, legs, dealer } (dealer:
- *  that market's /api/hedging-summary row, so its switch point is named beside the gamma lines). */
-export function ladderHtml(row, { now = Date.now(), legs = [], dealer = null } = {}) {
+/** The levels ladder for one market: lines above and below the price, nearest first. opts: { now, legs }. The gamma state is the
+ *  row's own `gamma` (the core's one state). */
+export function ladderHtml(row, { now = Date.now(), legs = [] } = {}) {
   if (!row) return '';
   const id = idOf(row.pair), R = lineRows(row, { now, legs });
   const above = R.rows.filter(g => g.above).sort((a, b) => a.price - b.price).slice(0, 5).reverse(), below = R.rows.filter(g => !g.above).sort((a, b) => b.price - a.price).slice(0, 5);
@@ -236,27 +238,14 @@ export function ladderHtml(row, { now = Date.now(), legs = [], dealer = null } =
     const expTitle = [...new Set(g.items.map(i => (i.exp ? `${dm(i.exp)}${i.code ? ` (${i.code})` : ''}` : null)).filter(Boolean))].join(', ');
     const chips = [...new Map(types.map(t => [(EVIDENCE[t] ?? EVIDENCE.oi_cluster).word, t])).values()];   // one chip per verdict word
     return `<tr><td>${g.items.map(lab).join('<br>')}</td><td class="n mono muted"${expTitle ? ` title="expires ${esc(expTitle)}"` : ''}>${dtes.length ? dtes.map(dteTxt).join(', ') : '–'}</td><td class="n mono">${px(g.price)}</td><td class="n mono ${g.above ? 'up' : 'dn'}">${dist(g.dist)}</td><td class="n mono">${fin(g.touch) ? `${g.touch}%` : '–'}</td><td>${chips.map(evChip).join(' ')}</td></tr>`; };
-  // where hedging changes side: every such level, named by the expiry it is read from, so three "switch" numbers read as three sources
-  // one line per source: each expiry's gamma flip, the nearest crossing of the summed gamma (with how many more there are), the dealer model's switch point
-  const sw = R.switches.slice().sort((a, b) => Math.abs(a.dist ?? 0) - Math.abs(b.dist ?? 0)), gex = sw.filter(i => i.type === 'gex_flip');
-  const swTxt = [...sw.filter(i => i.type === 'gamma_flip').map(i => `gamma flip ${px(i.price)} (the ${i.exp ? esc(dm(i.exp)) : 'primary'} expiry's own regime boundary)`),
-    ...(gex.length ? [`GEX flip ${px(gex[0].price)} (where the summed gamma crosses zero${gex.length > 1 ? `; the nearest of ${gex.length} crossings` : ''})`] : []),
-    ...(fin(dealer?.switchPoint) ? [`dealer switch point ${px(dealer.switchPoint)} (the Dealer hedging panel: the whole listed book re-priced across price)`] : [])];
+  // the gamma lines in the table are single-expiry or summed-profile lines; the one state changes sign at one price, said once
+  const swTxt = row.gamma?.state ? `<b>Gamma state:</b> ${esc(gammaLine(row.gamma))}${gammaSwitch(row.gamma) ? `; ${esc(gammaSwitch(row.gamma))}` : ''}. ${esc(gammaMoved(row.gamma))} ${esc(gammaTimes(row.gamma))}.${R.switches.length ? ' The gamma lines in the table come from single expiries: they are lines on the map, not a second state.' : ''}` : row.gamma?.why ? `<b>Gamma state:</b> ${esc(gammaLine(row.gamma))}.` : '';
   const gone = R.gone ? ` ${R.gone === 1 ? 'One expiry' : `${R.gone} expiries`} (${R.goneDates.map(dm).join(', ')}) stopped trading today, so ${R.gone === 1 ? 'its lines are' : 'their lines are'} left out.` : '';
-  return `<div class="card"><div class="ch"><span class="lbl">${esc(NAME[id] ?? row.pair)} · option lines</span><span class="r muted">${row.savedAt ? `book ${esc(row.savedAt)} ${tileChip('oi-store', { asOf: row.savedAtMs ?? ukStampMs(row.savedAt) })}` : ''}</span></div><div class="scroll"><table><thead><tr><th>Line</th><th class="n" title="days to the expiry the line comes from, counted from today's date (hover for the date): two lines of one kind are two expiries">Expiry</th><th class="n">Price</th><th class="n">${R.unit === '$' ? '$ away' : R.unit === 'pts' ? 'Points' : 'Pips'}</th><th class="n" title="chance of a touch within 4 hours (calibrated Monte Carlo)">Touch 4h</th><th>Evidence</th></tr></thead><tbody>${above.map(tr).join('')}<tr style="background:var(--bg3)"><td><b>Price now</b></td><td></td><td class="n mono"><b>${fin(row.spot) ? px(row.spot) : '–'}</b></td><td colspan="3" class="muted" style="font-size:11px">${row.regime === 'PIN' ? 'dealers long gamma: hedging calms moves' : row.regime === 'BREAKOUT' ? 'dealers short gamma: hedging speeds moves' : ''}</td></tr>${below.map(tr).join('')}</tbody></table></div>
-${swTxt.length > 1 ? `<p class="tt-note" style="margin-bottom:0"><b>Where hedging changes side</b>, by source: ${swTxt.join(' · ')}. They differ because each reads a different part of the book.</p>` : ''}
+  return `<div class="card"><div class="ch"><span class="lbl">${esc(NAME[id] ?? row.pair)} · option lines</span><span class="r muted">${row.savedAt ? `book ${esc(row.savedAt)} ${tileChip('oi-store', { asOf: row.savedAtMs ?? ukStampMs(row.savedAt) })}` : ''}</span></div><div class="scroll"><table><thead><tr><th>Line</th><th class="n" title="days to the expiry the line comes from, counted from today's date (hover for the date): two lines of one kind are two expiries">Expiry</th><th class="n">Price</th><th class="n">${R.unit === '$' ? '$ away' : R.unit === 'pts' ? 'Points' : 'Pips'}</th><th class="n" title="chance of a touch within 4 hours (calibrated Monte Carlo)">Touch 4h</th><th>Evidence</th></tr></thead><tbody>${above.map(tr).join('')}<tr style="background:var(--bg3)"><td><b>Price now</b></td><td></td><td class="n mono"><b>${fin(row.spot) ? px(row.spot) : '–'}</b></td><td colspan="3" class="muted" style="font-size:11px">${row.gamma?.state ? `dealers estimated ${gammaShort(row.gamma)}` : ''}</td></tr>${below.map(tr).join('')}</tbody></table></div>
+${swTxt ? `<p class="tt-note" style="margin-bottom:0">${swTxt}</p>` : ''}
 <p class="tt-note">The five nearest prices each side; lines at one price share a row. Every kind carries the Evidence Book's word: walls and max pain tested NULL (they behave like ordinary levels), so read them as where open interest sits, not where price must go. A call wall below the price (or a put wall above it) is open interest already in the money, marked ITM: not resistance or support.${gone}${row.basisStale ? ' The futures-to-spot basis is over 4 hours old, so lines can be a few pips off.' : ''}</p></div>`;
 }
 
-/** What the Evidence Book says about dealer gamma and the day's range, by market (Evidence Book: gex-range-es, gex-range, the FX cross-match). */
-export const DEALER_EVIDENCE = {
-  SPX500: { word: 'VALIDATED · range only', line: 'On the S&P, short-gamma days have been wider and long-gamma days quieter than a vol-matched baseline. Range only, no direction.' },
-  NQ: { word: 'UNDERPOWERED', line: 'On the Nasdaq the same range effect is weaker and too uncertain to call.' },
-  fx: { word: 'NULL', line: 'In FX the range effect was weak and not significant (+0.04): most currency hedging is over the counter, outside this book.' },
-  other: { word: 'UNTESTED', line: 'Not tested on this market: read the state as context only.' },
-};
-const dealerEv = id => DEALER_EVIDENCE[id] ?? (productOf(id) === 'fx' && !/US30|US2000|GOLD/.test(id) ? DEALER_EVIDENCE.fx : DEALER_EVIDENCE.other);
-const dealerChip = id => { const e = dealerEv(id); return `<span class="chip ${EVC[e.word] ?? ''}" title="${esc(e.line)}" style="font-size:9px">${esc(e.word)}</span>`; };
 /** The IV smile's source chip (js/smileChart.js mountSmile `sourceHtml`): the delayed Cboe chain, or the laptop's IBKR pull with its age
  *  (amber past 2 days, red past 5: LAPTOP_TILES 'index-smile'), from /api/cboe-contracts `source` / `asOfMs` / `ageH`. */
 export function smileSourceHtml(j, { now = Date.now() } = {}) {
@@ -264,26 +253,23 @@ export function smileSourceHtml(j, { now = Date.now() } = {}) {
   if (j.source === 'ibkr') return `<span class="chip" title="${esc(`Cboe did not serve its chain (${j.cboeError ?? 'error'}); this is the owner's own IBKR pull, pushed from the laptop by scripts/ibkr/refresh_index_smile.py`)}">IBKR</span> ${tileChip('index-smile', { asOf: j.asOfMs, ageH: j.ageH, now, source: 'laptop IBKR pull (scripts/ibkr/refresh_index_smile.py)' })}`;
   return `<span class="chip" title="Cboe's free delayed quotes (about 15 minutes behind)">Cboe</span> ${ageChip({ asOf: j.asOfMs, ageH: j.ageH, now, what: 'chain quoted', warnH: 30, badH: 96, source: 'delayed Cboe chain' })}`;
 }
-/** A route error in plain words. */
-const whyNoRead = e => (/Cboe .*403/.test(String(e)) ? 'no read: the Cboe options chain this market is built from was refused today (Cboe blocks the server\'s request), so there is no book to re-price'
-  : /^No .* option chain right now/.test(String(e)) ? `no read: ${String(e).replace(/^No /, 'no ')}`
-  : /too thin/i.test(String(e)) ? `no read: ${String(e).replace(/^CME book too thin/i, 'the CME book is too thin')}` : `no read: ${String(e ?? 'no book')}`);
-/** Dealer hedging cards: every market the route covers, the ones it could not read included (with why), each with its own
- *  Evidence Book word; the "what it means" advice only where the effect is validated, and each card's age. */
-export function dealersHtml(hs, { now = Date.now() } = {}) {
-  if (!hs?.ok) return '';
-  const ms = hs.markets ?? [];
-  const card = m => { const id = idOf(m.pair), ev = dealerEv(id), name = esc(m.name ?? NAME[id] ?? m.pair);
-    if (!m.state) return `<div class="card" data-pair="${esc(id)}" style="opacity:.75"><div class="ch"><span class="lbl">${name}</span><span class="r">${dealerChip(id)}</span></div><div class="muted" style="font-size:12px">${esc(whyNoRead(m.error))}.</div></div>`;
-    const up = Math.abs(m.flowUp1pct ?? 0), dn = Math.abs(m.flowDown1pct ?? 0), validated = /^VALIDATED/.test(ev.word);
-    return `<div class="card tt-click" data-pair="${esc(id)}"><div class="ch"><span class="lbl">${name}</span><span class="r" style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><span class="chip ${m.state === 'calms' ? 'up' : 'gold'}">${m.state === 'calms' ? 'hedging calms moves' : 'hedging speeds moves'}</span>${dealerChip(id)}</span></div>
-<div class="mono" style="font-size:12px">switch point ${pxf(m.switchPoint)} · ${sg(m.switchDistPct, 2)}% away</div>
-<div style="display:flex;gap:6px;align-items:center;margin:6px 0;font-size:11px"><span class="muted" style="width:46px">fall 1%</span><div style="flex:1;height:8px;background:var(--bg3);border-radius:4px;position:relative"><i style="position:absolute;right:50%;top:0;bottom:0;width:${(dn / Math.max(up, dn, 1) * 50).toFixed(0)}%;background:var(--dn);border-radius:4px"></i><i style="position:absolute;left:50%;top:0;bottom:0;width:${(up / Math.max(up, dn, 1) * 50).toFixed(0)}%;background:var(--up);border-radius:4px"></i></div><span class="muted" style="width:46px;text-align:right">rise 1%</span></div>
-<div style="font-size:12px">${validated ? esc(m.lines?.[4] ?? m.lines?.[0] ?? '') : `<span class="muted">${esc(ev.line)}</span>`}</div>
-<div style="margin-top:4px">${fin(m.asOf) ? ageChip({ asOf: m.asOf, now, what: 'book read', warnH: 30, badH: 72, source: m.book === 'cme' ? 'nightly CME capture' : m.bookSource === 'ibkr' ? 'laptop IBKR pull of the option chain (Cboe refused)' : 'delayed Cboe chain' }) : ''}</div></div>`; };
-  const nRead = ms.filter(m => m.state).length;
-  return `<div class="opt-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">${ms.map(card).join('')}</div>
-<p class="tt-note">${nRead} of ${ms.length} markets read today. Bars: how much dealers must sell after a 1% fall against buy after a 1% rise (model upper limits; the comparison is what counts). Each card carries its own Evidence Book word: the range effect is validated on the S&amp;P only, so the "what it means" advice is shown there and nowhere else. ${evChip('dealers')}</p>`;
+/** The gamma cards: every market of the core open-interest dataset (/api/core/oi), its one state, where the sign changes, both times, the hedge after a
+ *  1% move under the stated assumption, and what our tests say about it. A market with no read says why. coreOi = the core answer. */
+export function dealersHtml(coreOi) {
+  const mk = coreOi?.data?.markets; if (!mk) return globalThis.loadFail?.html('Dealer gamma', coreOi) ?? '<div class="card muted">Dealer gamma: could not load.</div>';
+  const rows = Object.values(mk).filter(m => m?.gamma).map(m => ({ id: idOf(m.key), m, g: m.gamma })).sort((a, b) => ((ORDER.indexOf(a.id) + 1) || 99) - ((ORDER.indexOf(b.id) + 1) || 99));
+  const card = ({ id, m, g }) => { const ev = gammaEvidenceOf(id), name = esc(NAME[id] ?? m.key), head = chip => `<div class="ch"><span class="lbl">${name}</span><span class="r" style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${chip}${gammaChip(id)}</span></div>`;
+    if (!g.state) return `<div class="card" data-pair="${esc(id)}" data-gamma="none" style="opacity:.75">${head('')}<div class="muted" style="font-size:12px">${esc(gammaLine(g).replace(/^n/, 'N'))}.</div></div>`;
+    const up = g.hedge1pct?.up ?? 0, dn = g.hedge1pct?.down ?? 0, top = Math.max(Math.abs(up), Math.abs(dn), 1);
+    const bar = (label, v) => `<div style="display:flex;gap:6px;align-items:center;margin:3px 0;font-size:11px"><span class="muted" style="width:50px">${label}</span><div style="flex:1;height:8px;background:var(--bg3);border-radius:4px;position:relative"><i style="position:absolute;${v < 0 ? 'right:50%' : 'left:50%'};top:0;bottom:0;width:${(Math.abs(v) / top * 50).toFixed(0)}%;background:${v < 0 ? 'var(--dn)' : 'var(--up)'};border-radius:4px"></i></div><span class="mono" style="width:104px;text-align:right">${v < 0 ? 'sell' : 'buy'} ${big(Math.abs(v))}</span></div>`;
+    return `<div class="card tt-click" data-pair="${esc(id)}" data-gamma="${esc(g.state)}">${head(`<span class="chip">dealers ${gammaShort(g)}</span>`)}
+<div class="mono" style="font-size:12px">at ${esc(gammaLine(g).replace(/^.* at /, ''))} · ${esc(gammaSwitch(g) || 'no sign change within 25% of price')}</div>
+${bar('fall 1%', dn)}${bar('rise 1%', up)}
+<div style="font-size:12px">${g.changedSinceCapture ? `<b>${esc(gammaMoved(g))}</b> ` : ''}${ev.quote ? `${esc(ev.quote)} ` : ''}<span class="muted">${esc(ev.line)}</span></div>
+<div class="muted" style="font-size:11px;margin-top:4px">${esc(gammaTimes(g))}</div></div>`; };
+  const n = rows.filter(r => r.g.state).length;
+  return `<div class="card" style="margin-bottom:10px"><p style="margin:0;font-size:13px">${esc(GAMMA_DEFINITION)} ${esc(DEALER_ASSUMPTION)}</p></div><div class="opt-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px">${rows.map(card).join('')}</div>
+<p class="tt-note">${n} of ${rows.length} markets have a read. Bars: the futures contracts dealers would buy or sell to stay hedged after a 1% move, if the assumption above holds (an upper limit; the comparison is what counts). The one tested effect is on the S&amp;P 500 and is about the size of the day, so it is printed there only. A second book, the cash-index options with their ETF, is kept for a forward record that is still being scored and is not shown as a state.</p>`;
 }
 
 /** VIX and its term structure. */
@@ -454,7 +440,7 @@ export function renderWalk(m, tr = PZ.IDENTITY, { hideSmall = false, hl = null }
   for (const e of exs) {
     if (!inT(dayN(e.expiry))) continue;
     const x = X(dayN(e.expiry));
-    if (o?.gFlip && inY(e.gamma?.flipPx)) { const y = Y(e.gamma.flipPx); ctx += `<line x1="${f1(x - 9)}" x2="${f1(x + 9)}" y1="${f1(y)}" y2="${f1(y)}" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round"><title>${esc(dm(e.expiry))} gamma flip ${pxs(e.gamma.flipPx)}: hedging calms moves on one side and adds to them on the other. A boundary, not a target</title></line>`; }
+    if (o?.gFlip && inY(e.gamma?.flipPx)) { const y = Y(e.gamma.flipPx); ctx += `<line x1="${f1(x - 9)}" x2="${f1(x + 9)}" y1="${f1(y)}" y2="${f1(y)}" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round"><title>${esc(dm(e.expiry))} gamma line ${pxs(e.gamma.flipPx)}: where this one expiry's estimated dealer gamma changes sign. A boundary, not a target</title></line>`; }
     if (o?.cFlip && inY(e.greeks?.charmFlipPx)) { const y = Y(e.greeks.charmFlipPx); ctx += `<path d="M${f1(x)} ${f1(y - 5)} L${f1(x + 5)} ${f1(y)} L${f1(x)} ${f1(y + 5)} L${f1(x - 5)} ${f1(y)} Z" fill="var(--blue)" opacity=".85"><title>${esc(dm(e.expiry))} charm/vanna flip ${pxs(e.greeks.charmFlipPx)}: where the daily time-decay and vol hedging flows change sign. Untested</title></path>`; }
     if (o?.volOv && inY(e.volCentre?.px)) { const y = Y(e.volCentre.px); ctx += `<g class="opt-walk-vol" opacity=".45"><line x1="${f1(x - 8)}" x2="${f1(x + 8)}" y1="${f1(y)}" y2="${f1(y)}" stroke="var(--tx2)" stroke-width="1.5" stroke-dasharray="2 2"/><text x="${f1(x - 10)}" y="${f1(y + 3)}" font-size="8" text-anchor="end" fill="var(--tx2)">v</text><title>${esc(e.sourceLabel ?? '')} ${esc(dm(e.expiry))}: today's volume centre ${pxs(e.volCentre.px)} (${big(e.volCentre.volume)} contracts traded). Descriptive, untested</title></g>`; }
     const v = vg?.get(e.expiry); if (inY(v?.peakPx)) ctx += `<circle cx="${f1(x)}" cy="${f1(Y(v.peakPx))}" r="5" fill="none" stroke="var(--pur2)" stroke-width="1.6"><title>${esc(dm(e.expiry))} peak vega ${pxs(v.peakPx)}; ${Math.round((v.share ?? 0) * 100)}% of all vega. Where hedging flow comes from if implied vol moves. Not a target</title></circle>`;
@@ -499,7 +485,7 @@ export function walkTable(sm, walk, anchor = 'gammaCentre', o = WALK_OPTS_DEFAUL
   const vg = o?.vega ? vegaByExpiry(sm) : null, imp = !!o?.reach && useImplied(sm, o);
   const extra = p => { const e = exOf.get(p.expiry); return [
     imp && ivDaily(sm, p.dte) ? `implied move to here ±${((Math.exp(1.645 * ivDaily(sm, p.dte) * Math.sqrt(Math.max(1, Math.round((dayN(p.expiry) - dayN(A.date)) * 5 / 7)))) - 1) * 100).toFixed(1)}% (90%)` : '',
-    o?.gFlip && fin(e?.gamma?.flipPx) ? `gamma flip ${pxs(e.gamma.flipPx)} (${e.gamma.regime === 'PIN' ? 'calming at price' : e.gamma.regime === 'BREAKOUT' ? 'amplifying at price' : 'neutral'}${e.gamma.regime === 'PIN' || e.gamma.regime === 'BREAKOUT' ? gammaCaveat(sm?.inst) : ''})` : '',
+    o?.gFlip && fin(e?.gamma?.flipPx) ? `this expiry's own gamma line ${pxs(e.gamma.flipPx)}` : '',
     o?.cFlip && fin(e?.greeks?.charmFlipPx) ? `charm/vanna flip ${pxs(e.greeks.charmFlipPx)}` : '',
     o?.volOv && fin(e?.volCentre?.px) ? `today's volume centre ${pxs(e.volCentre.px)} (${big(e.volCentre.volume)} traded; descriptive, untested)` : '',
     e?.source === 'combined' && e.parts ? `merged: ${e.parts.cme.code ?? 'CME'} + ${e.parts.cboe.code ?? 'Cboe'}, ${Math.round(100 * e.parts.cboe.notional / Math.max(1, e.parts.cme.notional + e.parts.cboe.notional))}% of the notional from Cboe` : '',
@@ -544,7 +530,7 @@ export function pathHtml(sm, inst, { walk = null, anchor = 'gammaCentre', width 
     ['reach', 'within reach', 'Only step to a level price could plausibly reach by that expiry: inside the 90% range of a random walk'],
     ['implied', 'reach from implied vol', `Use each expiry's own implied vol from last night's CME capture for the range and the shading (implied-vol ranges are VALIDATED here)${sm.ivTerm?.points?.length ? '' : '. No implied vol in the last capture: realised is used'}`],
     ['noView', 'no-view line', 'A flat line from the start price: the baseline a walk has to beat'],
-    ['gFlip', 'gamma flips', 'Each expiry\'s zero-gamma price: a boundary between calmer and wilder moves, not a target'],
+    ['gFlip', 'gamma flips', 'Each expiry\'s own zero-gamma price: where that expiry\'s estimated dealer gamma changes sign, not a target'],
     ['cFlip', 'charm/vanna flips', 'Where each expiry\'s daily hedging flows change sign. Untested'],
     ['vega', 'vega', 'Each expiry\'s share of all vega and its peak-vega strike: where flow comes from if implied vol moves. Not a target'],
     ...(src !== 'cme' ? [['volOv', 'today\'s volume', 'Cboe sources only: per expiry, where today\'s traded volume concentrates (the volume-weighted strike), drawn faintly. Descriptive, untested']] : [])]
@@ -555,18 +541,15 @@ ${walkTable(sm, walk, anchor, o)}
 <p class="tt-note"><b>How each dot is worked out (${esc(WALK_ANCHORS[anchor])}):</b> ${esc(WALK_HOW[anchor] ?? '')}. The line starts at ${A.live ? 'the live price' : 'the last close'} and steps to each expiry in date order; a small book (under 10% of live open interest) is hollow and dashed. <span class="chip ${word === 'UNDERPOWERED' ? 'gold' : 'dn'}" style="font-size:9px">${esc(word)}</span> Tested on 6 FX majors, NQ and ES, 2020-10 to 2026-08: ${word === 'UNDERPOWERED' ? 'the gamma centre\'s pull on price is too uncertain to call (UNDERPOWERED)' : 'price did not walk to these levels (NULL)'}. Read it as where the book leans, not where price must go. More expiries fill the picture; they do not make the pull a tested signal.${o?.volOv && src !== 'cme' ? ' Faint ┄v marks: today\'s volume centre per Cboe expiry (descriptive, untested).' : ''}${o?.gFlip || o?.cFlip || o?.vega || o?.noView ? ` On the chart: ${[o.noView ? 'dashed line = no view' : '', o.gFlip ? 'gold bar = gamma flip' : '', o.cFlip ? 'blue diamond = charm/vanna flip' : '', o.vega ? 'violet ring = peak-vega strike' : ''].filter(Boolean).join(' · ')}; context only, untested as targets.` : ''} ${ownerLink(`swing-map.html?inst=${encodeURIComponent(inst)}`, 'Full Swing Map', { suffix: ' →', hide: true })}</p>`;
 }
 
-// The gamma-regime mechanism (short gamma: hedging speeds moves) has evidence only on equity indices (gex-range-es: range only, partly explained by
-// returns); every banked FX gamma test is null (gamma-regime-trades-fx, level-local-gamma-fx). So on FX the wording is marked untested (validation 2026-12-12).
-const GAMMA_EQ = new Set(['NQ', 'SPX500', 'ES', 'US30', 'US2000']);
-export const gammaCaveat = id => (GAMMA_EQ.has(String(id ?? '').toUpperCase()) ? '' : /^[A-Z]{6}$/.test(String(id ?? '').toUpperCase()) && !/^X(AU|AG|PT)/.test(String(id).toUpperCase()) ? ' (on FX: tested null, gamma-regime-trades-fx; describes the book, not the next move)' : ' (untested on this market)');
 /** The Pair tab's options card for one market. */
-export function pairCard(inst, { oi, hist, hs } = {}) {
-  const id = String(inst ?? '').toUpperCase(), row = (oi?.pairs ?? []).find(p => idOf(p.pair) === id), dm = (hs?.markets ?? []).find(m => idOf(m.pair) === id);
+export function pairCard(inst, { oi, hist, core } = {}) {
+  const id = String(inst ?? '').toUpperCase(), row = (oi?.pairs ?? []).find(p => idOf(p.pair) === id), cm = Object.values(core?.data?.markets ?? {}).find(m => idOf(m.key) === id), g = cm?.gamma ?? row?.gamma ?? null;
   const hd = '<div class="ch"><span class="lbl">Options · positioning and lines</span></div>';
-  if (!row && !dm) return `${hd}<div class="muted">No listed options book for this market in the CME open-interest feed.</div>`;
+  if (!row && !cm && globalThis.loadFail && (globalThis.loadFail.failed(oi) || (core !== undefined && globalThis.loadFail.failed(core)))) return `${hd}${globalThis.loadFail.html('Options book', oi, { inline: true })}`;
+  if (!row && !cm) return `${hd}<div class="muted">No listed options book for this market in the CME open-interest feed.</div>`;
   const st = row ? pcStats(hist?.markets?.[row.pair], row.pcRatio) : null, rd = pcRead(st);
   return `${hd}${row ? `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${gaugeSvg(row.pcRatio, { w: 130, pct: st?.pct })}<div><div class="mono" style="font-size:18px">${fin(row.pcRatio) ? (+row.pcRatio).toFixed(2) : '–'} <span class="muted" style="font-size:11px">puts per call</span></div><div class="${rd.cls}">${esc(rd.word)}${st?.pct != null ? ` (${ordinal(st.pct)} pct)` : ''}</div>${evChip('pc')}</div></div>` : ''}
-${dm ? `<p style="margin:8px 0 0"><span class="chip ${dm.state === 'calms' ? 'up' : 'gold'}">${dm.state === 'calms' ? 'hedging calms moves' : 'hedging speeds moves'}</span>${esc(gammaCaveat(id))} switch point ${pxf(dm.switchPoint)} (${sg(dm.switchDistPct, 2)}%). ${esc(dm.lines?.[4] ?? '')}</p>` : ''}
+${g ? `<p style="margin:8px 0 0">${esc(gammaLine(g).replace(/^[dn]/, c => c.toUpperCase()))}${gammaSwitch(g) ? `; ${esc(gammaSwitch(g))}` : ''}. ${gammaChip(id)} ${esc(gammaMoved(g))} <span class="muted" style="font-size:12px">${g.state ? `${esc(gammaEvidenceOf(id).quote ?? gammaEvidenceOf(id).line)} ${esc(DEALER_ASSUMPTION)} ${esc(gammaTimes(g))}.` : ''}</span></p>` : ''}
 ${row ? `<div class="mono" style="font-size:12px;margin-top:6px">call wall ${fin(row.callWall) ? (+row.callWall).toPrecision(6) : '–'} · put wall ${fin(row.putWall) ? (+row.putWall).toPrecision(6) : '–'} · max pain ${fin(row.maxPain) ? (+row.maxPain).toPrecision(6) : '–'} ${evChip('call_wall')}</div>` : ''}
 <p class="tt-note">More on the <a href="#" data-goto-options="1">Options tab</a>.</p>`;
 }

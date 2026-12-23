@@ -13,16 +13,18 @@ const row = (o = {}) => ({ pair: 'EUR/USD', spot: 1.08, futures: 1.0804, basis: 
 const c = OI.coreStore({ store: { 'EUR/USD': row() } }, now);
 assert.deepEqual(checkEnvelope(c), []);
 const m = c.data.markets['EUR/USD'];
-assert.equal(m.maxPain, 1.12); assert.equal(m.callWall, 1.09); assert.equal(m.gex, -1); assert.equal(m.regime, 'BREAKOUT'); assert.equal(m.atmIV, 7); assert.equal(m.expiry, 'EUUZ6');
+assert.equal(m.maxPain, 1.12); assert.equal(m.callWall, 1.09); assert.equal(m.gex, -1); assert.equal(m.atmIV, 7); assert.equal(m.expiry, 'EUUZ6');
 assert.equal(c.quality.status, 'pass'); assert.equal(c.stale, false);
 
+// the one gamma state sits on every market; without a strike book it says so, and the stored full-book label is not passed off as it
+assert.equal(m.gamma.state, null); assert.match(m.gamma.why, /no strike/); assert.equal(m.regime, null); assert.equal(m.fullBookGex, -3); assert.ok(c.data.gammaDefinition && c.data.gammaAssumption);
 // commodities only where the main store has no key
 const c2 = OI.coreStore({ store: { 'EUR/USD': row() }, cmdty: { 'EUR/USD': row({ maxPain: 9 }), BCO_USD: row({ pair: 'BCO_USD', spot: 90, basis: -2, maxPain: 92, callWall: 95, putWall: 88, gammaFlip: 91 }) } }, now);
 assert.equal(c2.data.markets['EUR/USD'].maxPain, 1.12); assert.ok(c2.data.markets.BCO_USD);
 
 // an empty book is withheld (fail), a scale fault on max pain is withheld, a far wall only warns
 const bad = OI.coreStore({ store: { A: row({ totalCallOI: 0, totalPutOI: 0 }), B: row({ maxPain: 108 }), C: row({ callWall: 1.40 }) } }, now);
-assert.equal(bad.data.markets.A.maxPain, null); assert.ok(bad.data.markets.A.withheld);
+assert.equal(bad.data.markets.A.maxPain, null); assert.ok(bad.data.markets.A.withheld); assert.equal(bad.data.markets.A.gamma.state, null); assert.match(bad.data.markets.A.gamma.why, /failed its check/);
 assert.equal(bad.data.markets.B.maxPain, null);
 assert.equal(bad.data.markets.C.callWall, 1.40);
 assert.equal(bad.quality.items?.C?.status ?? 'warn', 'warn');

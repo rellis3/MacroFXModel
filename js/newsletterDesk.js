@@ -13,6 +13,7 @@
  * byte-identical without it. Tested in js/newsletterDesk.test.mjs. Design: plans/DESK_ANALYST_PIPELINE.md §9h.
  */
 import { barFigure, flatTable, guide, tileRow, evBadge } from './newsletterMag.js';
+import { clsOf } from './core/riskLead.js';
 import { DESK_UNIVERSE } from './deskPack.js';
 
 const T = { bg: '#0b1220', grid: '#1c2a40', zero: '#5b7090', txt: '#8aa0bd', hi: '#e6eefb', up: '#19d3a0', down: '#ff5d73', amber: '#ffb020', cyan: '#4cc9f0' };
@@ -20,7 +21,7 @@ const VIEW = { STRONG_LONG: ['Strong long', 1.5], LONG: ['Long', 1], FLAT: ['Fla
 const NAME = { GOLD: 'Gold', SILVER: 'Silver', COPPER: 'Copper', PLATINUM: 'Platinum', PALLADIUM: 'Palladium', WTI: 'WTI crude', BRENT: 'Brent crude', NATGAS: 'Natural gas',
   SOYBEAN: 'Soybeans', WHEAT: 'Wheat', CORN: 'Corn', SUGAR: 'Sugar', NQ: 'Nasdaq', SPX500: 'S&P 500', US30: 'Dow', US2000: 'Russell 2000', DE30: 'DAX', UK100: 'FTSE 100', BTCUSD: 'Bitcoin' };
 export const instName = k => NAME[k] ?? (/^[A-Z]{6}$/.test(k) ? `${k.slice(0, 3)}/${k.slice(3)}` : k);
-const TONE = { risk_on: 'risk-on', risk_off: 'risk-off', mixed: 'mixed' };
+const toneName = t => String(t ?? 'mixed').replace('_', '-');      // the desk's own ruling, spelled as the run stored it; the site's risk word is the core's (coreRisk below)
 // ONE RISK WORD (owner 2026-12-22): the risk state on these pages is the CORE's (the run's coreFacts.risk, stored when the run was made: js/jarvis/helixConsistency.js
 // riskFact over /api/core/risk-state). The desk's own ruling is still shown, named as the desk's commentary. A run from before that date has no coreFacts and
 // prints the desk's ruling as the desk's ruling, never as the state of the market.
@@ -104,8 +105,8 @@ export function deskPages(run, H, { flag = () => '' } = {}) {
   const caseCol = (who, st) => { const c = st?.view?.cases?.GLOBAL; return c ? `<div class="box"><h4>${esc(who)} · ${esc(c.strength)} strength</h4><p>${esc(prose(c.argument, { sentences: 2, chars: 380 }))}</p>${st.view.rebuttal ? `<p><b>Against the other side.</b> ${esc(prose(st.view.rebuttal, { sentences: 1, chars: 260 }))}</p>` : ''}</div>` : ''; };
   const reading = (nl?.sections ?? []).filter(s => !/could not see|break the day|global backdrop/i.test(s.title)).slice(0, 2)
     .map(s => `<h3 class="ss" style="margin:12px 0 4px">${esc(s.title)}</h3><p class="evl">${evBadge(Object.entries({ observed: 'Observed data', model: 'Model output', tested: 'Tested association', context: 'Context, not a signal', hyp: 'Hypothesis', untested: 'Untested interpretation' }).find(([, v]) => v === s.label)?.[0] ?? 'untested')}</p><p>${esc(prose(s.body, { sentences: 5, chars: 800 }))}</p>`).join('');
-  pages.push({ section: "The desk's view", html: `<div class="kick">Desk exhibit D1 · the global ruling</div><h2 class="sh">${coreRisk(run) ? esc(coreRisk(run).line.replace(/\.$/, '').replace(/\. That read is flagged stale$/, ' (flagged stale)')) : `The desk's ruling: ${esc(TONE[g?.tone ?? b.global?.tone] ?? 'mixed')}`}</h2>
-<p class="evl">${note(`The desk's own ruling, as commentary: ${esc(TONE[g?.tone ?? b.global?.tone] ?? 'mixed')}. It is the analyst pipeline's untested reading${coreRisk(run) ? ', not the core risk state above' : ''}.`)}</p>
+  pages.push({ section: "The desk's view", html: `<div class="kick">Desk exhibit D1 · the global ruling</div><h2 class="sh">${coreRisk(run) ? esc(coreRisk(run).line.replace(/\.$/, '').replace(/\. That read is flagged stale$/, ' (flagged stale)')) : `The desk's ruling: ${esc(toneName(g?.tone ?? b.global?.tone))}`}</h2>
+<p class="evl">${note(`The desk's own ruling, as commentary: ${esc(toneName(g?.tone ?? b.global?.tone))}. It is the analyst pipeline's untested reading${coreRisk(run) ? ', not the core risk state above' : ''}.`)}</p>
 <p class="evl">${evBadge('model')}${evBadge('untested')}${note("The analyst pipeline's reading: eleven analysts, a risk-on against risk-off debate, then a ruling. Not a tested signal.")}</p>
 <p class="lead" style="font-size:16px;line-height:1.6">${esc(prose(g?.summary ?? b.global?.summary ?? '', { sentences: 3, chars: 560 }))}</p>
 ${guide({ looking: 'Two advocates argued the day from the same analyst reports, one for risk-on and one for risk-off, then answered each other. A manager ruled on which case was stronger.', matters: 'The global ruling is the frame for everything below it: each currency is read inside it, and each market from its currencies.', tells: (g?.drivers ?? []).slice(0, 3).map(x => prose(x, { sentences: 1, chars: 160 })).join(' · ') || 'See the ruling above.', unsure: (g?.flip ?? []).length ? `The ruling flips if: ${(g.flip ?? []).slice(0, 3).map(x => prose(x, { sentences: 1, chars: 140 }).replace(/\.$/, '')).join('; ')}.` : '' }, H)}
@@ -118,7 +119,7 @@ ${reading ? `<div class="kick" style="margin-top:14px">The desk's reading</div>$
     const fig = barFigure('Desk bias by currency, −2 to +2', order.map(c => ({ label: c, v: cv.currencies[c]?.bias ?? 0, note: cv.currencies[c]?.conviction ? `${cv.currencies[c].conviction}` : '' })), H, { unit: '', note: 'The Currency Manager\'s ruling after the strengthen and weaken advocates argued each currency. Green: the desk leans stronger; red: weaker.' });
     const arg = (who, c) => esc(prose(d.currency?.debate?.[who]?.view?.cases?.[c]?.argument ?? '', { sentences: 1, chars: 170 }));
     const rows = order.map(c => { const v = cv.currencies[c] ?? {}; return [`${flag(c)} <b>${esc(c)}</b>`, `<b class="${v.bias > 0 ? 'up' : v.bias < 0 ? 'dn' : ''}">${v.bias > 0 ? '+' : ''}${v.bias ?? '·'}</b>`, `${esc(prose(v.why ?? '', { sentences: 1, chars: 340 }))}<small style="display:block;color:#5b6b82;margin-top:3px"><b style="color:#0b7a55">For:</b> ${arg('ccy_strengthen', c)} <b style="color:#b4232f">Against:</b> ${arg('ccy_weaken', c)}</small>`]; });
-    pages.push({ section: 'The currencies, ranked', html: `<div class="kick">Desk exhibit D2 · each currency inside the global ruling</div><h2 class="sh">Strongest to weakest: ${order.map(esc).join(' › ')}</h2>
+    pages.push({ section: 'The currencies, ranked', html: `<div class="kick">Desk exhibit D2 · each currency inside the global ruling</div><h2 class="sh">The desk's ranking, first to last: ${order.map(esc).join(' › ')}</h2>
 <p class="evl">${evBadge('untested')}${note('A strengthen and a weaken advocate argued every currency; the manager ruled on each. A bias is the desk\'s lean, not a forecast.')}</p>
 ${fig}${flatTable(['Currency', 'Bias', 'The ruling, and the strongest case each way'], rows, ['l', 'l', 'l'])}` });
   }
@@ -204,12 +205,12 @@ export function deskBrief(run, H, { flag = () => '' } = {}) {
     .concat(live.sort((x, y) => Math.abs((VIEW[y[1].rating]?.[1] ?? 0) * wt(y[1])) - Math.abs((VIEW[x[1].rating]?.[1] ?? 0) * wt(x[1]))))
     .filter((x, i, arr) => cards[x[0]] && arr.findIndex(y => y[0] === x[0]) === i).slice(0, 6);
   const tiles = tileRow([
-    coreRisk(run) ? { name: 'Core risk state', value: coreRisk(run).word, sub: coreRisk(run).closes ? `closes of ${coreRisk(run).closes}` : '', tone: coreRisk(run).word === 'risk-off' ? 'dn' : coreRisk(run).word === 'risk-on' ? 'up' : '' }
-      : { name: "The desk's ruling", value: TONE[g?.tone ?? b.global?.tone] ?? 'mixed', sub: 'desk commentary, untested', tone: /off/.test(g?.tone ?? b.global?.tone ?? '') ? 'dn' : /on/.test(g?.tone ?? '') ? 'up' : '' },
+    coreRisk(run) ? { name: 'Core risk state', value: coreRisk(run).word, sub: coreRisk(run).closes ? `closes of ${coreRisk(run).closes}` : '', tone: clsOf(coreRisk(run).word).replace('fl', '') }
+      : { name: "The desk's ruling", value: toneName(g?.tone ?? b.global?.tone), sub: 'desk commentary, untested', tone: /off/.test(g?.tone ?? b.global?.tone ?? '') ? 'dn' : /on/.test(g?.tone ?? '') ? 'up' : '' },
     { name: 'Strongest currency', value: order[0] ?? '·', sub: order[0] ? `bias ${cv.currencies[order[0]]?.bias > 0 ? '+' : ''}${cv.currencies[order[0]]?.bias}` : '', tone: 'up' },
     { name: 'Weakest currency', value: order.at(-1) ?? '·', sub: order.length ? `bias ${cv.currencies[order.at(-1)]?.bias}` : '', tone: 'dn' },
   ], H);
-  const fig = cv ? barFigure('The currencies, strongest to weakest', order.map(c => ({ label: c, v: cv.currencies[c]?.bias ?? 0, note: cv.currencies[c]?.conviction ?? '' })), H, { unit: '', note: 'The desk\'s bias on each currency, −2 to +2, after a strengthen and a weaken advocate argued it.' }) : '';
+  const fig = cv ? barFigure('The desk\'s currency ranking, first to last', order.map(c => ({ label: c, v: cv.currencies[c]?.bias ?? 0, note: cv.currencies[c]?.conviction ?? '' })), H, { unit: '', note: 'The desk\'s bias on each currency, −2 to +2, after a strengthen and a weaken advocate argued it.' }) : '';
   const rows = ideas.map(([n, c]) => [`<b>${esc(instName(n))}</b>`, chip(c.rating), sizeCell({ ...c, call: cards[n]?.call, grade: cards[n]?.grade }, cards[n]?.sizeBeforeCap), esc(prose(c.plan?.zone ?? '', { sentences: 1, chars: 110 })), esc(prose(c.plan?.invalidation ?? c.invalidation ?? '', { sentences: 1, chars: 100 }))]);
   const ladders = ideas.slice(0, 4).map(([n, c]) => ladderSvg(n, { ...cards[n], rating: c.rating, size: c.size }, H)).filter(Boolean);
   const ccyLine = order.map(c => `${flag(c)}<b>${esc(c)}</b> ${esc(prose(cv.currencies[c]?.why ?? '', { sentences: 1, chars: 150 }))}`);

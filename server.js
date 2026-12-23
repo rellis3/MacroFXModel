@@ -46,6 +46,7 @@ import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/d
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
 import { readDoc as _coreCblRead } from './js/core/cbLanguage.js';   // the one door to the central-bank reads (raw text, each page its own parse)
 import { readKey as _coreCotRead } from './js/core/cot.js';   // the one door to the COT stores (raw text, each reader its own parse)
+import { gammaCode as _gammaCode } from './js/gammaWords.js';
 import { readStore as _coreOiRead, readKey as _coreOiReadKey, readStoreWhole as _coreOiReadWhole } from './js/core/oi.js';
 import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/macroSeries.js';
 import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef, readDayPlain as _coreVfDay, readSessionPlain as _coreVfSession, readHitRates as _coreVfHit } from './js/core/volForecast.js';
@@ -315,7 +316,7 @@ import { paperDay as _dppDay, cardsAsTheDayWent as _dppAsTheDayWent, runningTota
 import { assess as _dqAssess, afterRun as _dqAfterRun } from './js/deskDataQuality.js';
 import { attribution as _atAttribution, attributionRecord as _atRecord } from './js/deskAttribution.js';
 import { bookRisk as _rkBookRisk } from './js/deskRisk.js';
-import { isoWeek as _wkIso, weekBooks as _wkBooks, weekCalendar as _wkCalendar, validateWeekly as _wkValidate, weeklyNote as _wkNote } from './js/weeklyDesk.js';   // agent 19
+import { publicWeekly as _wkPublic, isoWeek as _wkIso, weekBooks as _wkBooks, weekCalendar as _wkCalendar, validateWeekly as _wkValidate, weeklyNote as _wkNote } from './js/weeklyDesk.js';   // agent 19
 import { DAY_MARKETS as _DF_MARKETS, realisedShape as _dfRealised, validateDayForecast as _dfValidate, scoreDayForecast as _dfScore, dayForecastRecord as _dfRecord } from './js/dayForecast.js';   // Phase 3's day-forecast writer
 import { policyRates as _prRates, spreadsToUsd as _prSpreads, overlayDecisions as _prOverlay, decisionRows as _prDecisionRowsOf, qualityOf as _prQuality } from './js/policyRates.js';   // each central bank's policy rate, from its own series
 import { expectations as _cbExpect } from './js/cbExpectations.js';   // what the futures price for each bank
@@ -352,7 +353,7 @@ import { parseRegister as _tdParseRegister, opsReport as _tdOps, outline as _tdO
 import { upcoming as _rpUpcoming, playbookText as _rpPlaybookText } from './js/releasePlaybook.js';
 import { searchUrls as _litSearchUrls, PARSERS as _LIT_PARSERS, LIT_SOURCES as _LIT_SOURCES, apiError as _litApiError, dedupe as _litDedupe, titleMatch as _litTitleMatch, isBlockedPage as _litBlocked, arxivHtml as _litArxivHtml, pageMeta as _litPageMeta, htmlToText as _litHtmlToText, cleanPdfText as _litCleanPdf, identifyRef as _litIdentify, lookupUrls as _litLookup, parseOpenAlex as _litParseOpenAlex, parseCrossref as _litParseCrossref, parseArxiv as _litParseArxiv, urlRecord as _litUrlRecord, textRecord as _litTextRecord, libraryIndex as _litLibIndex, libraryText as _litLibText, paperForReader as _litForReader, excerpt as _litExcerpt, validatePaperNotes as _litValidateNotes, noteLine as _litNoteLine, validateDossier as _litValidateDossier, validateQueries as _litValidateQueries, rankPapers as _litRank, readingPlan as _litPlan, findPaper as _litFind, mergePapers as _litMerge, addCitations as _litCite, relevance as _litRelevance, feedRecords as _litFeedRecords, weeklyTopic as _litWeeklyTopic, LENS_INTERESTS as _litInterests, dossierSummary as _litDossierSummary, LIT_API as _LIT_API, hash as _litHash, firstTitleLine as _litTitleLine } from './js/literature.js';
 import { QC as _RL_QC, parseQcTree as _rlParseQcTree, readingListItems as _rlReadingList, manifestItems as _rlManifest, items151 as _rl151Items, record151 as _rlRecord151, qcItems as _rlQcItems, qcRawUrl as _rlQcRaw, qcRecord as _rlQcRecord, matchUpload as _rlMatchUpload, alreadyHeld as _rlAlreadyHeld, dedupeUploads as _rlDedupeUploads, uploadKey as _rlUploadKey, seedQueue as _rlSeedQueue, upsertItem as _rlUpsert, nextItems as _rlNext, markItems as _rlMark, queueSummary as _rlSummary, batchPlan as _rlBatchPlan, searchLocal as _rlSearchLocal, paperFeedRecords as _rlPaperFeedRecords, kindOf as _rlKindOf } from './js/researchLibrary.js';   // §9ai the reading backlog   // §9ah the literature desk
-import { currencyStrength as _evCcy, dayMoves as _evDayMoves, movesText as _evMovesText, renderEvening as _evRender } from './js/newsletterEvening.js';
+import { dayMoves as _evDayMoves, movesText as _evMovesText, renderEvening as _evRender } from './js/newsletterEvening.js';
 import { buildEveningDay as _evDayBuild } from './js/eveningDay.js';   // the evening's look-back pages (owner 2026-11-16)
 import { timelineText as _evTlText } from './js/eveningTimeline.js';
 import { EVENING_V2_ADDENDUM as _EV2_ADD } from './js/eveningPromptV2.js';
@@ -3352,7 +3353,7 @@ Rules for your response:
    • Para 2: ONLY the 1-2 levels the trade actually hinges on (where you'd enter, where the stop lives, the target) — NOT a catalogue of every wall. Each level stated with WHY it matters, not just the number.
    • Para 3 — THE MACRO BACKDROP (do not shortchange this one): what's actually driving markets right now — pick the 2-3 macro reads the data actually supports (rates/curve direction, credit spreads, risk mood/VIX, the dollar regime, the macro-scorecard growth/inflation read) and explain WHY they're behaving that way, not just their level (e.g. "nominal yields up but real yields down — that's an inflation repricing, not a growth scare, which is a softer headwind for risk assets than a pure rate-rise regime"). Make it genuinely TWO-SIDED: state the bullish case AND the bearish case for this pair from the macro backdrop, then say plainly which one the evidence currently favours and why — this is where the reader learns what would need to change for the OTHER side to win, not just what you currently believe.
    • Para 4: the ONE positioning/technical signal that actually carries evidence (vol-risk-premium / momentum / carry) and the single biggest risk that flips the read.
-   The FIRST time you use a desk term (gamma, GEX/DEX, max pain, put/call wall, P/C ratio, PIN, a percentile), add a 3-6 word plain gloss right there. macroRead/dollarRegimeRead/yieldCurveRead are shown to the reader immediately (not hidden behind a toggle like the other optional fields) — ALWAYS fill whichever of these three the macro snapshot actually supports, phrasing the SAME reasoning as Para 3 above but as a standalone field rather than flowing prose. The remaining fields (cotRead, oiRead, garchRead, etc.) are genuinely optional supporting detail — fill only the ones you have real data for, leave the rest "". SANITY: if the OI/options data looks internally inconsistent (e.g. every wall sits hundreds of points away from spot, or magnets are orders of magnitude off), SAY SO briefly and down-weight it — do not build a confident narrative on data that looks mis-scaled or stale.
+   The FIRST time you use a desk term (gamma, GEX/DEX, max pain, put/call wall, P/C ratio, a percentile), add a 3-6 word plain gloss right there. macroRead/dollarRegimeRead/yieldCurveRead are shown to the reader immediately (not hidden behind a toggle like the other optional fields) — ALWAYS fill whichever of these three the macro snapshot actually supports, phrasing the SAME reasoning as Para 3 above but as a standalone field rather than flowing prose. The remaining fields (cotRead, oiRead, garchRead, etc.) are genuinely optional supporting detail — fill only the ones you have real data for, leave the rest "". SANITY: if the OI/options data looks internally inconsistent (e.g. every wall sits hundreds of points away from spot, or magnets are orders of magnitude off), SAY SO briefly and down-weight it — do not build a confident narrative on data that looks mis-scaled or stale.
 13. HONESTY ABOUT EVIDENCE (non-negotiable). Options walls, max pain, GEX/DEX, gamma-flip, fib confluences, S/R levels and Asia-range breaks are POSITIONING CONTEXT and practitioner heuristics with weak, unproven durable edge — NOT validated signals. Describe where positioning sits and what it MIGHT mean, hedged. NEVER state them as mechanism-of-fact or claim historical reliability that isn't in the snapshot: banned phrasings include "magnetically pulled", "historically precedes a flush/move", "the tape wants to", and asserting "smart money is doing X" as fact (say "the positioning looks like…"). Momentum, carry and the vol-risk-premium are the better-evidenced reads — lean on those when the data supports them.
 14. NO FALSE PRECISION. Every stop and target you name must be an ACTUAL level from the snapshot (a wall, pivot, fib, range edge, cluster, avg retail price) — never invent a round-number target like "27,500" that isn't in the data. Round levels the way a person would say them. If you have no real level for a target, say what to watch for instead of fabricating one. Don't quote spurious decimals (e.g. a "114.3× wall strength") as if the precision were meaningful.
 15. MATCH TONE TO CONVICTION. If the read is a positioning lean rather than a high-conviction, well-evidenced setup, say so plainly ("this is a lean, not a high-conviction trade") and keep convictionScore consistent with it. Don't dress a weak, single-signal idea in confident prose.
@@ -5604,8 +5605,9 @@ async function _dsEvening(run, score, reflection, bars, idx) {
     day = _evDayBuild({ date: run.date, wire: st.wire, events: st.events, scorecards: st.scorecards, bursts: st.bursts, bars, cards, tr, nextEvents: st.nextEvents,
       noteFn: e => { const n = eventNote({ event: e.event, ccy: CCY[String(e.country ?? '').toUpperCase()] }, null, keys); return n?.measured ? n : null; }, now: Date.now() });
   } catch (e) { console.warn('[desk-score] evening look-back pages:', e.message); }
-  let _evCoreLine = null;
-  try { const CS = await import('./js/core/ccyStrength.js'), raw = await kv.get(CS.londonSnapKey(run.date)); _evCoreLine = raw ? CS.londonSnapLine(JSON.parse(raw)) : null; } catch { _evCoreLine = null; }
+  let _evCoreLine = null, _evSnap = null;
+  try { const CS = await import('./js/core/ccyStrength.js'), raw = await kv.get(CS.londonSnapKey(run.date)); _evSnap = raw ? JSON.parse(raw) : null; _evCoreLine = _evSnap ? CS.londonSnapLine(_evSnap) : null; } catch { _evCoreLine = null; }
+  const _evFactsBlock = await _hxBlock(run.date, { published: true });   // quote the core (2026-12-23): the evening writer had only the morning's rulings and its own averages
   const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
   const { system, prompt } = _deskStagePrompt({ role, pack: { date: run.date }, ledger: DESK_EVIDENCE, sections: [
     ...(day?.timeline ? [['THE DAY IN ORDER (rule-built, London time: the story you tell must follow this; a cause only where a headline or print here supports it)', _evTlText(day.timeline)]] : []),
@@ -5614,9 +5616,9 @@ async function _dsEvening(run, score, reflection, bars, idx) {
     ['US rates, the dollar and volatility: today\'s closes and day changes', facts.rates],
     ['When the big moves happened (each market\'s busiest 30 minutes, from the M1 bars)', facts.timing],
     ['The morning\'s timed events, which have now happened', facts.past],
-    ['The currencies today, strongest to weakest (the average move in u across each one\'s pairs; the issue draws this chart)', _evCcy(moves).map(c => `${c.ccy} ${c.v > 0 ? '+' : ''}${c.v} u (${c.n} pairs)`).join(', ')],
-    // CORE BRAIN (2026-12-03): the core currency strength as stored at 21:00 London (the chart above stays in u, beside every market's u tile)
-    ['The core currency strength at 21:00 London, since the London open (σ, the desk terminal\'s own measure; the chart above is u, a different unit)', _evCoreLine ?? '(the core snapshot was not stored for this date)'],
+    ...(_evFactsBlock ? [['The site\'s own words and figures', _evFactsBlock]] : []),
+    // CORE BRAIN: the core currency strength as stored at 21:00 London, the only currency ranking in the issue since 2026-12-23 (the writer and the chart read it; before, an average in u drawn from the pairs)
+    ['The currencies today, strongest to weakest: the core currency strength at 21:00 London, since the London open (the issue draws this chart)', _evCoreLine ?? '(the core snapshot was not stored for this date: do not rank the currencies)'],
     ['Every market, 08:00 to 21:00 London (move, in u, range in u, the morning view)', _evMovesText(moves, cards)],
     ["The morning's global ruling", d.global?.view ? { tone: d.global.view.tone, conviction: d.global.view.conviction, summary: d.global.view.summary } : run.head.book.global],
     ["The morning's currency ranking", d.currency?.view ? { ranking: d.currency.view.ranking, biases: Object.fromEntries(Object.entries(d.currency.view.currencies ?? {}).map(([k, v]) => [k, v.bias])) } : run.head.book.currencies],
@@ -5631,11 +5633,14 @@ async function _dsEvening(run, score, reflection, bars, idx) {
     catch (e) { console.warn('[desk-score] evening writer:', e.message); }
   }
   if (!issue) return null;
-  const { html, text, subject } = _evRender({ date: run.date, issue, score, reflection, movers: _dsMovers(run, score), record: _dsRecord(idx, { seed: _DS_SEED }), moves, cards, day }, { esc: s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') });
+  // THE ONE CONSISTENCY CHECK (as the desk newsletter since 22 Dec): corrected from the core or removed, the owner told; the issue always goes out
+  const evFix = await _hxFix(issue, { date: run.date, what: `Desk evening edition ${run.date}`, tell: true, done: 'The issue was sent.' });
+  issue = { ...evFix.value, subject: evFix.value.subject || 'The day, in the markets', sections: (evFix.value.sections ?? []).filter(s => String(s?.body ?? '').trim()) };
+  const { html, text, subject } = _evRender({ date: run.date, issue, strength: _evSnap, score, reflection, movers: _dsMovers(run, score), record: _dsRecord(idx, { seed: _DS_SEED }), moves, cards, day }, { esc: s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') });
   const issues = await _nlLoad();
   if (issues === null) return null;
   const id = `desk-evening-${run.date}`;
-  const rec = { id, kind: 'desk-evening', date: run.date, subject, savedAt: new Date().toISOString(), snapshot: { date: run.date, kind: 'desk-evening' }, text: text.slice(0, 24000), htmlGz: zlib.gzipSync(Buffer.from(html, 'utf8')).toString('base64'), score: null };
+  const rec = { id, kind: 'desk-evening', date: run.date, subject, savedAt: new Date().toISOString(), snapshot: { date: run.date, kind: 'desk-evening' }, text: text.slice(0, 24000), htmlGz: zlib.gzipSync(Buffer.from(html, 'utf8')).toString('base64'), consistency: evFix.record, score: null };
   const next = [rec, ...issues.filter(x => x.id !== id)].sort((x, y) => y.date.localeCompare(x.date) || x.kind.localeCompare(y.kind)).slice(0, _NL_KEEP);
   await kv.put(_NL_KEY, JSON.stringify({ issues: next }));
   return { id, subject };
@@ -6005,7 +6010,7 @@ async function _duRun(slot, date, release = null) {
   } catch (e) { relSection = `(the release tracker was unavailable: ${e.message})`; }
   const slotLabel = _DU_SLOTS[slot]?.label ?? release?.label ?? updates.slots?.[slot]?.label ?? 'Release update';
   const fresh = await Promise.all(feeds.map(async f => { const r = await _dpFetchFeed({ ...f, timeoutMs: 30_000 }); return `### ${f.id}\n${r.json ? JSON.stringify(_deskSliceFeed(f.id, r.json)).slice(0, 5000) : `GAP: ${r.error ?? `HTTP ${r.httpStatus}`}`}`; }));
-  const d = run.debate ?? {};
+  const d = run.debate ?? {}, duFacts = await _hxBlock(date);   // quote the core (2026-12-23)
   const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
   const { system, prompt } = _deskStagePrompt({ role, pack: { date }, ledger: DESK_EVIDENCE, sections: [
     ['Session', `${slotLabel}, ${new Date(now).toISOString()} (the book was written at ${run.finishedAt})${_duIsRelease(slot) ? '. A RELEASE UPDATE: this slot exists because the release below just printed. Read it first.' : ''}`],
@@ -6014,6 +6019,7 @@ async function _duRun(slot, date, release = null) {
     ["The morning's currency ranking", d.currency?.view ? Object.fromEntries(Object.entries(d.currency.view.currencies ?? {}).map(([k, v]) => [k, v.bias])) : book.currencies],
     ['Every market now (u = the morning p50 distance), with the book as it stands', _duMarketText(market, view)],
     ['Why each card was written', Object.fromEntries(Object.entries(book.instruments).filter(([, c]) => c.rating !== 'FLAT').map(([n, c]) => [n, String(c.why ?? '').slice(0, 200)]))],
+    ...(duFacts ? [['The site\'s own words and figures', duFacts]] : []),
     ['Earlier update today', Object.values(updates.slots ?? {}).map(u => ({ headline: u.headline, changes: u.changes })) ],
     ['Events, risk and liquidity, read now', fresh.join('\n\n')],
     ['Headlines since the book (the news analyst; context, never a signal on its own)', await _nwLoad().then(st => _nwText(_nwPick(st.wire, { sinceMs: Date.parse(run.finishedAt), tier: 2, limit: 25 })) || '(none at tier 1-2)').catch(() => '(the wire was unavailable)')],
@@ -6029,6 +6035,9 @@ async function _duRun(slot, date, release = null) {
     catch (e) { console.warn('[desk-update]', e.message); }
   }
   if (!value) return { ok: false, error: 'the update agent did not return a usable update' };
+  // the same check on what it wrote (the desk's own instructions stay: this is the owner's book; js/deskPublic.js filters what others see)
+  const duFix = await _hxFix(value, { date, what: `Desk update ${date} ${slot}`, skip: ['instruction', 'conviction', ...(_duIsRelease(slot) ? ['policy-rate'] : [])], drop: ['inst', 'rating', 'conviction'] });
+  value = { ...duFix.value, headline: duFix.value.headline || `${slotLabel}: ${value.changes.length} change${value.changes.length === 1 ? '' : 's'}`, consistency: duFix.record };
   updates.slots = { ...(updates.slots ?? {}), [slot]: { at: new Date(now).toISOString(), ...(_duIsRelease(slot) ? { kind: 'release', label: slotLabel, releaseMs: +slot.slice(8) } : {}), ...value, model } };
   await kv.put(_DU_KEY(date), JSON.stringify(updates));
   console.log(`[desk-update] ${date} ${slot}: ${value.changes.length} change(s): ${value.headline}`);
@@ -8358,7 +8367,8 @@ async function _wkRun() {
   if (!role || !_aiAnyKey()) return { ok: false, error: 'no weekly_strategist role or model key' };
   const now = Date.now(), today = _dpLondonDate(now), weekFor = _wkIso(_dpLondonDate(now + 864e5));
   const idx = (await _drLoadIndex()).filter(r => r.headOk).slice(-7);
-  const runs = (await Promise.all(idx.map(r => _drLoad(r.date).catch(() => null)))).filter(Boolean);
+  // the PUBLIC book of each day (js/deskPublic.js): the site's calls with the desk's commentary, not the desk's own hidden sides (2026-12-23)
+  const runs = (await Promise.all(idx.map(r => _drLoad(r.date).then(_drPublic).catch(() => null)))).filter(Boolean);
   const scores = (await _dsLoadIndex().catch(() => [])).slice(-10);
   const refl = (await Promise.all(scores.slice(-5).map(async r => { const x = await kv.get(_DS_REFLECT_KEY(r.date)).catch(() => null); return x ? { date: r.date, ...JSON.parse(x) } : null; }))).filter(Boolean);
   let cal = [], releases = [];
@@ -8370,7 +8380,7 @@ async function _wkRun() {
   } catch (e) { console.warn('[desk-weekly] calendar:', e.message); }
   const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
   const { system, prompt } = _deskStagePrompt({ role, pack: { date: today }, ledger: DESK_EVIDENCE, sections: [
-    ["Last week's morning books, with each day's score where it was scored", _wkBooks(runs, scores)],
+    ["Last week's morning books as the site showed them (calls = the site's one call per market with its evidence grade; explain them, never replace them), with each day's score where it was scored", _wkBooks(runs, scores)],
     ['The last evening reviews', refl.map(r => ({ date: r.date, headline: r.headline, lessons: (r.lessons ?? []).map(l => l.lesson) }))],
     [`The week's high-impact releases (${weekFor})`, cal.join('\n') || '(the calendar feed had none)'],
     ["The desk's history of the releases that have one", releases.map(r => `${r.event} ${r.at}\n${_rpPlaybookText(r.playbook)}`).join('\n\n') || '(none with a history)'],
@@ -8384,7 +8394,7 @@ async function _wkRun() {
   const rec = { ok: true, week: weekFor, writtenOn: today, writtenAt: new Date().toISOString(), model, label: 'the week\'s context for the daily desk, not a card', basedOn: runs.map(r => r.date), view };
   await kv.put(_WK_KEY, JSON.stringify(rec));
   await kv.put(`desk_weekly_${weekFor}`, JSON.stringify(rec)).catch(() => {});
-  if (tgOn('deskWeekly') && state.tg?.token && state.tg?.chatId) await sendTelegram(state.tg.token, state.tg.chatId, _wkNote(rec));
+  if (tgOn('deskWeekly') && state.tg?.token && state.tg?.chatId) await sendTelegram(state.tg.token, state.tg.chatId, _wkNote(_wkPublic(rec)));
   return rec;
 }
 function _wkStart() {
@@ -8395,7 +8405,7 @@ function _wkStart() {
 }
 // GET /api/desk-weekly: the latest week view (also the Desk Pack feed desk-weekly). POST /api/desk-weekly/run: write it now.
 app.get('/api/desk-weekly', async (_req, res) => {
-  try { res.set('Cache-Control', 'no-store'); const raw = await kv.get(_WK_KEY).catch(() => null); res.json(raw ? { ...JSON.parse(raw), job: _wkJob } : { ok: false, error: 'no week view yet: the strategist writes on Sunday afternoons, or run it now', job: _wkJob }); }
+  try { res.set('Cache-Control', 'no-store'); const raw = await kv.get(_WK_KEY).catch(() => null); res.json(raw ? { ..._wkPublic(JSON.parse(raw)), job: _wkJob } : { ok: false, error: 'no week view yet: the strategist writes on Sunday afternoons, or run it now', job: _wkJob }); }
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.post('/api/desk-weekly/run', (_req, res) => {
@@ -8522,6 +8532,7 @@ async function _nwTick() {
       try {
         const { system, prompt } = _deskStagePrompt({ role, pack: { date: _dpLondonDate(now) }, ledger: [], sections: [
           ['The headlines (numbered)', toRead.map((h, i) => `${i}. [${h.sources.join(', ')} ${new Date(h.ms).toISOString().slice(11, 16)}Z] ${h.title}${h.summary ? ` — ${h.summary.slice(0, 160)}` : ''} (touches ${h.touches.join(' ') || 'none'}; ${h.topic})`).join('\n')],
+          ['The word for the mood', 'Never write risk-on or risk-off in "why": the site has one risk word and it is not yours to set. Name the markets the headline touches instead.'],
           ["Today's live cards", Object.keys(sized).length ? Object.entries(sized).map(([n, c]) => `${n} ${c}`).join(', ') : '(no book today)'],
         ] });
         const r = await callModel({ task: 'desk-news', system, prompt, maxTokens: 3_000, timeoutMs: 120_000 });
@@ -9032,6 +9043,7 @@ const _TB_ALLOWED = new Set(['/api/desk-run', '/api/desk-score/record', '/api/de
   '/api/rates', '/api/cot-state', '/api/oanda-book/history', '/api/gpr', '/api/events', '/api/trade-watch', '/api/desk-weekly', '/api/desk-news', '/api/policy-rates',
   '/api/cb-expectations', '/api/desk-dayfc', '/api/pair-select', '/api/market-live', '/api/bias-engine',
   '/api/core/range-pressure', '/api/core/nq-rates', '/api/core/line-touch',   // js/terminal/sizeReads.js: the bigger-day signals, the Nasdaq's rates line, a line touch in the last hour
+  '/api/core/event-calendar',   // the one calendar (2026-12-23)
   '/api/core/bias-call']);   // the kept bias system's call per desk market: the terminal's call of record (js/terminal/callOfRecord.js, owner 2026-12-22)
 app.get('/api/terminal-bundle', async (req, res) => {
   try {
@@ -10066,7 +10078,8 @@ app.post('/api/desk-asset-analyse', express.json({ limit: '4kb' }), async (req, 
       const pack = _dpLatest?.date === today ? _dpLatest : await _dpLoad(today).catch(() => null);
       const newsText = await _nwLoad().then(s2 => _nwText(_nwPick(s2.wire, { sinceMs: Date.now() - 24 * 3600e3, tier: 2, limit: 30 }))).catch(() => '');
       const build = audience === 'desk' ? buildAssetPrompt : buildSharedAssetPrompt;
-      const { system, prompt, meta } = build({ name: inst, run, pack, ledger: _DESK_EVIDENCE, newsText, date: today });
+      const { system, prompt: prompt0, meta } = build({ name: inst, run, pack, ledger: _DESK_EVIDENCE, newsText, date: today });
+      const assetCore = await _hxBlock(today, { published: audience !== 'desk' }), prompt = assetCore ? `${prompt0}\n\n${assetCore}` : prompt0;   // quote the core (2026-12-23)
       const check = o => (audience === 'desk' ? validateAnalysis(o) : _validateSharedRead(o));
       let r = await callModel({ task: 'desk-asset', system, prompt, maxTokens: 6_000, label: `desk:asset:${inst}` });
       let v = check(_parseModelJson(r.text ?? _antText(r), 'desk:asset'));
@@ -10075,8 +10088,9 @@ app.post('/api/desk-asset-analyse', express.json({ limit: '4kb' }), async (req, 
         v = check(_parseModelJson(r.text ?? _antText(r), 'desk:asset'));
       }
       if (!v.ok) throw _srHttpError(502, `the model did not return a usable read (${v.errors.join('; ')})`);
+      const aFix = await _hxFix(v.value, { date: today, what: `Market read ${inst} (${audience})`, skip: audience === 'desk' ? ['instruction', 'conviction'] : null });
       const at = new Date().toISOString();
-      const read = { ok: true, inst, date: today, at, analysis: v.value, model: r.model ?? null, provider: r.provider ?? null, audience,
+      const read = { ok: true, inst, date: today, at, consistency: aFix.record, analysis: aFix.value, model: r.model ?? null, provider: r.provider ?? null, audience,
         bookDate: run?.head?.ok ? run.date : null, card: audience === 'desk' && run?.head?.ok ? (run.head.book.instruments?.[inst] ?? null) : null, meta,
         ...(audience === 'shared' ? { stripped: v.stripped ?? 0 } : {}),
         label: audience === 'desk' ? 'context, untested: never changes a card' : 'educational context: not a trade signal' };
@@ -10587,9 +10601,9 @@ async function _hxFacts(date, { book = null } = {}) {
   if (!book && _hxFactsCache.facts && _hxFactsCache.date === date && Date.now() - _hxFactsCache.at < 120_000) return _hxFactsCache.facts;
   const soft = p => Promise.race([Promise.resolve().then(p).catch(() => null), new Promise(r => setTimeout(() => r(null), 25_000))]);
   const [size, nqRates, jobs] = await Promise.all([soft(() => _coreRpStore()), soft(() => _coreNqrStore()), soft(() => _coreLocal('jobs-read?n=1'))]);   // 2026-12-23: what the terminal shows, Helix says
-  const [risk, vf, rates, biasCall, credit] = await Promise.all([soft(() => _coreRiskStore()), soft(() => _coreVfStore()), soft(() => _coreRatesReadStore()), book ? null : soft(() => _coreBiasCallStore()),
+  const [risk, vf, rates, ccy, biasCall, credit] = await Promise.all([soft(() => _coreRiskStore()), soft(() => _coreVfStore()), soft(() => _coreRatesReadStore()), soft(() => _coreCcysStore()), book ? null : soft(() => _coreBiasCallStore()),
     soft(async () => { const r = await _dpFetchFeed({ path: 'credit-board', timeoutMs: 20_000 }); return r.json?.ok === false ? null : r.json; })]);
-  const facts = HC.coreFacts({ date, risk, credit, vf, rates, book, biasCall, size, nqRates, jobs, now: Date.now() });
+  const facts = HC.coreFacts({ date, risk, credit, vf, rates, ccy, book, biasCall, size, nqRates, jobs, now: Date.now() });
   if (!book) _hxFactsCache = { at: Date.now(), date, facts };
   return facts;
 }
@@ -10602,6 +10616,25 @@ async function _hxReleasesAhead(hours = 36) {
     return _rpUpcoming(_calDedupe([...(Array.isArray(ev.json) ? ev.json : ev.json?.events ?? []), ...(ca.json?.rows ?? [])]), rows, Date.now(), { hours });
   } catch (e) { console.warn('[helix] releases ahead:', e.message); return []; }
 }
+// EVERY OTHER WRITER (2026-12-23, "finish the single analysis across desk and helix"): _hxBlock is the core facts block a prompt is given, _hxFix the check on what came
+// back: corrected from the core where it can be, else the sentence is removed; never a refusal, so nothing stops going out. A read of the core that fails leaves the text as
+// written. tell: the owner's Telegram line (a scheduled programme); a read made on a button press is only logged. evening: a forecast already rolled to the next session is not
+// the day being written about, so its ranges are left out.
+async function _hxBlock(date = null, { published = false, book = null } = {}) {
+  try { const HC = await import('./js/jarvis/helixConsistency.js'); return HC.factsPrompt(await _hxFacts(date ?? _dpLondonDate(Date.now()), { book }), { published }); } catch (e) { console.warn('[core facts]', e.message); return ''; }
+}
+async function _hxFix(obj, { date = null, what, done = 'It went out.', skip = null, drop = [], tell = false } = {}) {
+  try {
+    const HC = await import('./js/jarvis/helixConsistency.js'), day = date ?? _dpLondonDate(Date.now()), f0 = await _hxFacts(day), f = f0?.ranges?.date && f0.ranges.date !== day ? { ...f0, ranges: null } : f0;
+    const r = HC.correctFields(obj, f, { skip, drop });
+    if (r.changed) { const note = HC.correctionNote(r, what, done); console.warn(`[core check] ${note.split('\n')[0]}`); if (tell) _hxTell(note).catch(() => {}); }
+    return { value: r.value, record: HC.consistencyRecord(r, new Date().toISOString()) };
+  } catch (e) { console.warn(`[core check] ${what} not checked:`, e.message); return { value: obj, record: { error: e.message } }; }
+}
+// GET /api/helix/core-facts: the same facts for a page that writes an issue in the browser (the Atlas newsletters, js/newsletter*.js), so they quote what Helix quotes.
+app.get('/api/helix/core-facts', async (_req, res) => {
+  try { res.set('Cache-Control', 'no-store'); const date = _dpLondonDate(Date.now()); res.json({ ok: true, date, builtAt: new Date().toISOString(), facts: await _hxFacts(date) }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 const _hxTell = text => (tgOn('helixChecks') && state.tg?.token && state.tg?.chatId ? sendTelegram(state.tg.token, state.tg.chatId, String(text).slice(0, 1800)) : Promise.resolve(false));
 async function _hsBuild(date, { force = false } = {}) {
   // a stored story is final; a stored refusal is tried once more (at most two builds a day; each build is at most two story calls and two claims checks, so a bad day costs at most eight calls; an accepted story adds the listener's two short calls, 2026-12-19)
@@ -10759,9 +10792,11 @@ app.get('/api/helix/release-snapshot', async (req, res) => {
       const spec = _CC_ASSETS[key === 'NQ' ? 'NAS100' : key]; if (!spec) return;
       try { bars[key] = (await fetchIntraday(spec[0], 'M5', { count: 5000, incomplete: true })).map(b => ({ t: b.time, o: b.open, h: b.high, l: b.low, c: b.close })); } catch { /* that market is left out */ }
     }));
-    // what the morning priced for this meeting (the desk pack of the decision day, cb-expectations from the core pricing store): the special says priced against delivered
+    // what was priced for this meeting: the core rates-read's own stored snapshot of the last day before the decision (js/core/ratesRead.js pricedBefore, kept from 2026-12-22);
+    // a decision with no snapshot falls back to that morning's desk pack (cb-expectations, itself from the core pricing store). The special says priced against delivered
     let priced = null;
-    try { const d = _dpLondonDate(k.ms), pack = await _dpLoad(d); priced = _duPricedAt(pack?.skills?.rates_cb?.feeds?.['cb-expectations']?.data ?? null, k.ccy, d); } catch { /* said without it */ }
+    try { priced = (await import('./js/core/ratesRead.js')).pricedBefore(await _rrdSnapsRead(), k.ccy, _dpLondonDate(k.ms)); } catch { priced = null; }
+    if (!priced) { try { const d = _dpLondonDate(k.ms), pack = await _dpLoad(d); priced = _duPricedAt(pack?.skills?.rates_cb?.feeds?.['cb-expectations']?.data ?? null, k.ccy, d); } catch { /* said without it */ } }
     // the prediction markets' odds for the prints at this minute (Kalshi, frozen just before the print): how surprising each was by those odds
     let oddsLine = null;
     try {
@@ -11812,7 +11847,7 @@ Respond with one valid JSON object, no markdown:
     const r = await callModel({ task: 'oi-explain', maxTokens: 1500,
       system: 'You explain options-market positioning charts to a trader who is learning. You ALWAYS respond with valid complete JSON only -- no markdown, no backticks, no text before or after the JSON object.',
       prompt });
-    const explain = _parseModelJson(_antText(r), 'oi-explain');
+    const explain0 = _parseModelJson(_antText(r), 'oi-explain'), explain = explain0 ? (await _hxFix(explain0, { what: 'Options panel explainer' })).value : explain0;   // no gamma effect outside the S&P 500, no second figure
     if (!explain) return res.status(502).json({ error: 'model did not return parseable JSON, press it again' });
     if (_oixCache.size > 300) _oixCache.clear();
     _oixCache.set(ck, { at: Date.now(), data: explain });
@@ -11893,13 +11928,14 @@ app.post('/api/eod-review', express.json({ limit: '256kb' }), async (req, res) =
     // The short ledger is still passed INTO the prompt builder, which weaves it into its
     // own sections; splitting it out would mean rewriting that builder's structure for a
     // smaller prize (~17k tokens, one call a day). Left as it is, deliberately.
-    const prompt = buildEodReviewPrompt(snapshot, _evidenceBrief());
+    const eodCore = await _hxBlock(), prompt = `${buildEodReviewPrompt(snapshot, _evidenceBrief())}${eodCore ? `\n\n${eodCore}` : ''}`;   // quote the core (2026-12-23)
     const ask = async (maxTokens) => {
       const r = await callModel({ task: 'eod-review', maxTokens: maxTokens,
         system: 'You are a former macro trader writing an end-of-day review for one reader who is learning to read markets. The session is finished; you are looking back at it, never forward. You ALWAYS respond with valid complete JSON only -- no markdown, no backticks, no text before or after the JSON object.',
         prompt: prompt });
       const j = r;
-      return { j, review: _parseModelJson(_antText(j), 'eod-review') };
+      const review = _parseModelJson(_antText(j), 'eod-review');
+      return { j, review: review ? (await _hxFix(review, { what: 'End-of-day review' })).value : review };
     };
     let out = await ask(8000);
     if (out.httpError) return res.status(502).json({ error: `Anthropic ${out.httpError}` });
@@ -11969,7 +12005,7 @@ app.post('/api/chain-read', async (req, res) => {
       const ck = `${String(snapshot.asOf ?? '').slice(0, 13)}${win === 20 ? '' : `|w${win}`}`;   // the 20-day key stays as it was, so a warmed read still matches
       let headlines = [];
       try { headlines = await _fetchYahooHeadlines(); } catch { /* prompt tolerates absence */ }
-      const prompt = buildChainReadPrompt(snapshot, headlines);
+      const chainCore = await _hxBlock(), prompt = `${buildChainReadPrompt(snapshot, headlines)}${chainCore ? `\n\n${chainCore}` : ''}`;   // quote the core (2026-12-23)
       const antRes = await callModel({ task: 'chain', maxTokens: 4000,
       // THE LEDGER AS STANDING CONTENT. ~34k tokens, identical on every call of this task,
       // and it used to sit in the MIDDLE of a prompt whose opening paragraphs are today's
@@ -11982,7 +12018,7 @@ app.post('/api/chain-read', async (req, res) => {
         prompt: prompt });
       const j = antRes;
       const txt = _antText(j);
-      const read = _parseModelJson(txt, 'chain-read');
+      const read0 = _parseModelJson(txt, 'chain-read'), read = read0 ? (await _hxFix(read0, { what: 'Chain read' })).value : read0;
       if (!read) throw _srHttpError(502, `model did not return parseable JSON${j.stop_reason === 'max_tokens' ? ' (response truncated at the token cap)' : ''} -- press re-read once more`);
       const out = { read, generatedAt: new Date().toISOString(), headlineCount: headlines.length, snapshotKey: ck, window: win, generatedBy: owner ? 'owner' : 'viewer' };
       _chainReadCaches[win] = { at: Date.now(), data: out, key: ck };
@@ -11998,7 +12034,7 @@ app.post('/api/currency-analysis', _ownerOnly, async (req, res) => {
   try {
     const { ccy, snapshot, mode } = req.body ?? {};
     if (!ccy || !snapshot) return res.status(400).json({ error: 'Missing ccy or snapshot' });
-    const prompt = buildCurrencyPrompt(ccy, snapshot, mode === 'desk' ? 'desk' : 'teach');
+    const ccyCore = await _hxBlock(), prompt = `${buildCurrencyPrompt(ccy, snapshot, mode === 'desk' ? 'desk' : 'teach')}${ccyCore ? `\n\n${ccyCore}` : ''}`;   // quote the core (2026-12-23); the owner's tool, so its trade wording stays
     const antRes = await callModel({ task: 'currency', maxTokens: 16000,
       system: 'You are a professional FX macro strategist. You ALWAYS respond with valid complete JSON only — no markdown, no backticks, no text before or after the JSON object. JSON must be fully closed.',
       prompt: prompt });
@@ -12006,7 +12042,7 @@ app.post('/api/currency-analysis', _ownerOnly, async (req, res) => {
     const txt = _antText(j);
     const analysis = _parseModelJson(txt, 'currency-analysis');
     if (!analysis) return res.status(502).json({ error: 'model did not return parseable JSON' });
-    res.json({ ok: true, ccy, analysis, generatedAt: new Date().toISOString() });
+    res.json({ ok: true, ccy, analysis: (await _hxFix(analysis, { what: `Currency analysis ${ccy}`, skip: ['instruction', 'conviction'] })).value, generatedAt: new Date().toISOString() });
   } catch (e) { res.status(e.status ?? 500).json({ error: e.message }); }
 });
 
@@ -12023,7 +12059,7 @@ app.post('/api/analysis', _ownerOnly, async (req, res) => {
     // caller (index.html + today.html) without duplicating client assembly.
     try { await _injectServerContext(pair, s); } catch { /* prompt tolerates absence */ }
 
-    const prompt = buildAnalysisPrompt(pair, s);
+    const pairCore = await _hxBlock(), prompt = `${buildAnalysisPrompt(pair, s)}${pairCore ? `\n\n${pairCore}` : ''}`;   // quote the core (2026-12-23)
 
     const antRes = await callModel({ task: 'pair', maxTokens: 16000,
       system: 'You are a professional FX/futures desk analyst. You ALWAYS respond with valid complete JSON only — no markdown, no backticks, no text before or after the JSON object. Keep each string value to 1-2 sentences max. Arrays max 3 items. JSON must be fully closed.',
@@ -12049,6 +12085,7 @@ app.post('/api/analysis', _ownerOnly, async (req, res) => {
       return res.status(502).json({ error: `JSON parse failed (stop=${antData.stop_reason}): ${clean.slice(0, 300)}` });
     }
 
+    parsed = (await _hxFix(parsed, { what: `Pair analysis ${pair}`, skip: ['instruction', 'conviction'] })).value;
     res.json({ ok: true, analysis: parsed, generatedAt: new Date().toISOString() });
   } catch (e) {
     console.error('[analysis]', e.message);
@@ -12861,6 +12898,9 @@ ${chainBlock}
 ${context}`;
     kvKey = _INTEL_BRIEF_KV;
   }
+  // QUOTE THE CORE (2026-12-23): the brief writes the Atlas newsletter's front page, so it is given the same facts as Helix, and its words are checked against them below
+  const coreBlock = await _hxBlock(null, { published: true });
+  if (coreBlock) { finalPrompt += `\n\n${coreBlock}`; intelFacts += `\n${coreBlock}`; }
   const antRes = await callModel({ task: 'brief', maxTokens: 30000, ...(timeoutMs ? { timeoutMs } : {}),
     system: 'You ALWAYS respond with valid complete JSON only — no markdown, no backticks. Ground every claim in the provided data/headlines; never invent events or figures.',
     standing: _evidenceForPrompt(),
@@ -12892,6 +12932,12 @@ ${context}`;
     const { checkFromDesk } = await import('./js/openingCheck.js'), r = checkFromDesk(analysis.fromDesk, intelFacts);
     if (r.ok) analysis.fromDesk = r.fromDesk; else { analysis.fromDeskDropped = r.reason; delete analysis.fromDesk; console.warn(`[intel brief] fromDesk dropped: ${r.reason}`); }
   }
+  {   // after the figure checks above, before it is stored: corrected from the core or the sentence removed; the regime word is the core's own (the model's is kept beside it)
+    const f = await _hxFix(analysis, { what: `Morning brief (${mode})`, skip: mode === 'intel' ? null : ['instruction'], drop: ['key', 'asset', 'pair'] });
+    if (f.value) { analysis = f.value; analysis.consistency = f.record; }
+    const word = (await _hxFacts(_dpLondonDate(Date.now())).catch(() => null))?.risk?.word;
+    if (word) { analysis.regimeModel = analysis.regime ?? null; analysis.regime = word.toUpperCase(); }
+  }
   // Which model actually answered (the router can fall back), so a page can say who wrote this and when the provider changed.
   const payload = { analysis, generatedAt: new Date().toISOString(), headlineCount: headlines.length, session: fc?.session_label ?? null, mode, llm: { provider: antData.provider ?? null, model: antData.model ?? null, label: antData.label ?? null } };
   // Saved, then read back. The old line swallowed a failed write, so a brief could appear once and be gone on the next reload
@@ -12920,6 +12966,12 @@ async function _nlLoad() {
   catch (e) { console.warn('[newsletter] archive unreadable, not touching it:', e.message); return null; }   // null = leave it for a human, never overwrite
 }
 const _nlPublic = i => ({ id: i.id, kind: i.kind, date: i.date, subject: i.subject, savedAt: i.savedAt, snapshot: i.snapshot, score: i.score || null, scored: i.score !== null });
+// what the page's own consistency check did to the issue before it was saved (js/jarvis/helixConsistency.js correctHtml), cut to a few short strings
+function _nlConsistency(c) {
+  if (!c || typeof c !== 'object') return {};
+  const s = v => String(v ?? '').slice(0, 240), rows = (a, f) => (Array.isArray(a) ? a.slice(0, 20).map(f) : []);
+  return { consistency: { found: Number(c.found) || 0, corrected: rows(c.corrected, x => ({ kind: s(x?.kind).slice(0, 20), from: s(x?.from), to: s(x?.to) })), removed: rows(c.removed, x => ({ kind: s(x?.kind).slice(0, 20), sentence: s(x?.sentence) })) } };
+}
 app.post('/api/newsletter/archive', express.json({ limit: '3mb' }), async (req, res) => {
   try {
     const b = req.body ?? {}, snap = b.snapshot ?? {};
@@ -12927,7 +12979,7 @@ app.post('/api/newsletter/archive', express.json({ limit: '3mb' }), async (req, 
     if (snap.kind === 'desk-terminal2' && !_srIsOwner(req)) return res.status(403).json({ ok: false, error: 'Owner only: the terminal edition v2 is kept for the owner login.' });
     const issues = await _nlLoad(); if (issues === null) return res.status(503).json({ ok: false, error: 'the archive could not be read, so nothing was written' });
     const kind = snap.kind === 'weekly' ? 'weekly' : snap.kind === 'desk' ? 'desk' : snap.kind === 'desk-brief' ? 'desk-brief' : snap.kind === 'desk-terminal' ? 'desk-terminal' : snap.kind === 'desk-picto' ? 'desk-picto' : snap.kind === 'desk-terminal2' ? 'desk-terminal2' : 'daily', id = `${kind}-${snap.date}`;   // desk-brief: the short desk format (never scored)   // desk: the desk edition built on Atlas (never scored)
-    const rec = { id, kind, date: snap.date, subject: String(b.subject ?? '').slice(0, 200), savedAt: new Date().toISOString(), snapshot: snap, text: String(b.text ?? '').slice(0, 24000), htmlGz: zlib.gzipSync(Buffer.from(b.html, 'utf8')).toString('base64'), score: null };
+    const rec = { id, kind, date: snap.date, subject: String(b.subject ?? '').slice(0, 200), savedAt: new Date().toISOString(), snapshot: snap, text: String(b.text ?? '').slice(0, 24000), htmlGz: zlib.gzipSync(Buffer.from(b.html, 'utf8')).toString('base64'), ...(_nlConsistency(b.consistency)), score: null };
     const next = [rec, ...issues.filter(x => x.id !== id)].sort((x, y) => y.date.localeCompare(x.date) || x.kind.localeCompare(y.kind)).slice(0, _NL_KEEP);
     await kv.put(_NL_KEY, JSON.stringify({ issues: next }));
     res.json({ ok: true, id, count: next.length });
@@ -13204,7 +13256,10 @@ app.get('/api/events', async (_req, res) => {
     // ForexFactory lists only the current week: from Thursday nothing ahead showed anywhere (the Calendar tab, the Overview's next release, the
     // Trader's read). The rated forward rows past ForexFactory's last event are appended, marked source 'nasdaq' (review 2026-11-27).
     let ahead = []; try { const last = Math.max(0, ...r.events.map(e => Number(e.ms) || 0)); ahead = (await _calAheadRows()).rows.filter(e => e.ms > last); } catch (e) { console.warn('[events] ahead:', e.message); }
-    res.json([...r.events, ...ahead]);
+    // the printed actuals (and a consensus or previous the file lacks) come from the one calendar (core event-calendar): 2026-12-23, 0 of 51 rows had an actual here
+    let by = new Map(); try { by = new Map(((await _coreEventCalendarStore())?.data?.rows ?? []).map(x => [x.key, x])); } catch (e) { console.warn('[events] core calendar:', e.message); }
+    const fill = e => { const m = by.get(`${String(e.country ?? '').toUpperCase()}|${String(e.event ?? '').trim().toLowerCase()}|${Math.round(Number(e.ms) / 60_000)}`); return m ? { ...e, estimate: e.estimate ?? m.estimate, prev: e.prev ?? m.prev, actual: e.actual ?? m.actual } : e; };
+    res.json([...r.events, ...ahead].map(fill));
   } catch (e) { res.json({ ok: false, reason: e.message, events: [] }); }
 });
 
@@ -13358,7 +13413,7 @@ Respond with ONLY valid JSON, no markdown:
   const antData = antRes;
   if (antData.stop_reason === 'max_tokens') throw new Error('response truncated — try again');
   const clean = (_antText(antData)).replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
-  const analysis = JSON.parse(clean);
+  const analysis = (await _hxFix(JSON.parse(clean), { what: 'Positioning analysis', skip: ['instruction', 'conviction'] })).value;   // the core's words for risk, credit and rates (2026-12-23)
   const payload = { analysis, generatedAt: new Date().toISOString(), reportDate, marketCount: ranked.length, extremeCount: ext.length };
   await kv.put(_COT_ANALYSIS_KV, JSON.stringify(payload)).catch(() => {});
   return payload;
@@ -13528,8 +13583,7 @@ async function _serverSnapshotFor(name, sym) {
   //   • dayMaxPain — max pain pins in the final ~48h and is weak at 5+ DTE, so the
   //     NEAR-dated one is the tradeable magnet. The whole-book maxPain above can be
   //     weeks out and was the only one the model ever saw.
-  //   • regime + flip — PIN means fade walls back toward max pain, BREAKOUT means a
-  //     decisive break tends to run. Same levels, opposite instruction.
+  //   • gammaState — the site's one gamma state in words (js/gammaState.js). Positioning only: trading it tested null.
   //   • basisAgeH — every price here is `strike − basis`, and the basis drifts
   //     intraday; without it the model cannot know the prices may have moved under it.
   try {
@@ -13537,19 +13591,17 @@ async function _serverSnapshotFor(name, sym) {
     if (od) {
       const o = od[sym.replace('_', '/')] ?? od[sym];
       if (o) {
-        const gexv = o.exposures?.gex;
+        const _gm = (await _coreOiStore().catch(() => null))?.data?.markets?.[sym.replace('_', '/')] ?? null, _gW = await import('./js/gammaWords.js');
+        const _g = _gm?.gamma ?? (await _coreOiStore().catch(() => null))?.data?.markets?.[sym]?.gamma ?? null;
         const de = o.dayExpiry;
         const _bAt = Math.max(...[o.basisAtMs, o.basisAt, o.savedAtMs].filter(Number.isFinite)) || o.savedAtMs;   // newer of capture / intraday re-basis
         const ageH = Number.isFinite(_bAt) ? (Date.now() - _bAt) / 3.6e6 : null;
         snap.oi = {
           maxPain: o.maxPain, callWall: o.callWall, putWall: o.putWall,
-          pcRatio: o.pcRatio, gex: gexv,
-          regime: gexv > 0 ? 'PIN' : gexv < 0 ? 'BREAKOUT' : null,
+          pcRatio: o.pcRatio, gammaState: [_gW.gammaLine(_g), _gW.gammaSwitch(_g)].filter(Boolean).join('; '),
           dte: o.dte ?? null,
           dayDte: de?.dte ?? null, dayMaxPain: de?.maxPain ?? null,
           dayCallWall: de?.callWall ?? null, dayPutWall: de?.putWall ?? null,
-          gammaFlip: o.gammaFlip ?? null,
-          gexFlip: Array.isArray(o.gexFlips) && o.gexFlips.length ? o.gexFlips[0].price : null,
           basis: Number.isFinite(o.basis) ? +(+o.basis).toFixed(5) : null,
           basisAgeH: ageH == null ? null : +ageH.toFixed(1),
           basisStale: ageH != null && ageH >= 4,
@@ -13639,10 +13691,10 @@ async function _buildPairAnalysis(name, sym) {
   const snapshot = await _serverSnapshotFor(name, sym);
   const antRes = await callModel({ task: 'pair', maxTokens: 16000,
     system: 'You ALWAYS respond with valid complete JSON only — no markdown, no backticks. Keep each string value to 1-2 sentences. Arrays max 3 items.',
-    prompt: buildAnalysisPrompt(_aiPairName(name, sym), snapshot) });
+    prompt: `${buildAnalysisPrompt(_aiPairName(name, sym), snapshot)}\n\n${await _hxBlock()}` });   // quote the core (2026-12-23)
   const antData = antRes;
   const clean = (_antText(antData)).replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
-  const analysis = JSON.parse(clean);
+  const analysis = (await _hxFix(JSON.parse(clean), { what: `Pair analysis ${name}`, skip: ['instruction', 'conviction'] })).value;
   await kv.put(_aiKvKey(name, sym), JSON.stringify({ data: { analysis, generatedAt: new Date().toISOString(), pair: name }, timestamp: Date.now() })).catch(() => {});
 }
 async function _runAutoBrief(reason = 'schedule') {
@@ -24400,7 +24452,22 @@ async function _coreLaptopJobsStore() {
 }
 app.get('/api/core/laptop-jobs', _coreStoreRoute(_coreLaptopJobsStore));
 // ── dataset: this week's economic calendar (js/core/eventCalendar.js over fetchWeekEvents, the shared 30-minute cache; no extra pull). Shadow. ──
-async function _coreEventCalendarStore() { const EC = await import('./js/core/eventCalendar.js'); return EC.coreStore(await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), Date.now()); }
+// THE ONE CALENDAR (2026-12-23): data.rows adds to the week the printed actuals (the eco grid's merge of the store and the live reader), the forward lists,
+// every central-bank meeting, the Treasury's note and bond auctions, the fiscal dates and the expected dates. 5-minute memo; a failed extra leaves the week.
+let _coreEcMemo = { at: 0, body: null, p: null };
+async function _coreEventCalendarStore() {
+  if (_coreEcMemo.body && Date.now() - _coreEcMemo.at < 5 * 60_000) return _coreEcMemo.body;
+  return _coreEcMemo.p ??= (async () => {
+    const EC = await import('./js/core/eventCalendar.js'), now = Date.now(), soft = (what, f) => Promise.resolve().then(f).catch(e => { console.warn('[core event-calendar]', what, e.message); return null; });
+    const [res, eco, history, auctions, FE, RI, BC, book] = await Promise.all([_fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), soft('releases', () => _wbEcoGet(EC.BACK_DAYS, EC.AHEAD_DAYS, { far: true })), soft('store', () => _readSurpriseStore()),
+      soft('auctions', () => _treasuryAuctionRows()), soft('fiscal', () => import('./js/fiscalEvents.js')),
+      import('./js/releaseImpact.js'), import('./js/core/biasCall.js'), soft('release book', () => import('./js/core/releaseBook.js').then(m => m.loadBook()))]);
+    const body = EC.coreStore(res, now, { eco: eco?.rows ?? res?.events ?? [], history: history ?? [], meetings: _cah.cbDecisions({ from: now, to: now + 120 * 864e5 }), auctions: auctions ?? [], fiscal: FE?.FISCAL_EVENTS ?? [],
+      impactOf: rows => RI.impactByMarket(book, rows, BC.DESK_MARKETS, now), releaseImpactOf: rows => RI.impactByRelease(book, rows, now) });
+    _coreEcMemo = { at: Date.now(), body, p: null };
+    return body;
+  })().catch(e => { _coreEcMemo.p = null; throw e; });
+}
 _coreCompareFns['event-calendar'] = async () => {
   const EC = await import('./js/core/eventCalendar.js');
   const [core, feed] = await Promise.all([_coreEventCalendarStore(), _coreLocal('calendar-feed')]);
@@ -24909,10 +24976,10 @@ async function _rrdSnapsRead() {
 async function _coreRatesReadStore() {
   if (_rrdCache.body && Date.now() - _rrdCache.at < 5 * 60_000) return _rrdCache.body;
   const RR = await import('./js/core/ratesRead.js'), now = Date.now();
-  const [yield2y, store, cbPricing, policyRates, snaps] = await Promise.all([_coreY2Store().catch(() => null), _y2Read().catch(() => null), _coreCbpStore().catch(() => null),
-    _policyRatesNow().catch(() => null), _rrdSnapsRead().catch(() => [])]);
+  const [yield2y, store, cbPricing, policyRates, snaps, us2y, us10y] = await Promise.all([_coreY2Store().catch(() => null), _y2Read().catch(() => null), _coreCbpStore().catch(() => null),
+    _policyRatesNow().catch(() => null), _rrdSnapsRead().catch(() => []), _coreMsRead(kv, 'us2y', { kvSafe: true }).catch(() => null), _coreMsRead(kv, 'us10y', { kvSafe: true }).catch(() => null)]);
   const series = Object.fromEntries(Object.entries(store?.byCcy ?? {}).map(([c, v]) => [c, v?.points ?? []]));
-  const body = RR.coreStore({ yield2y, series, cbPricing, policyRates, snaps }, now, _dpLondonDate(now));
+  const body = RR.coreStore({ yield2y, series, cbPricing, policyRates, snaps, macro: { us2y, us10y } }, now, _dpLondonDate(now));
   _rrdCache = { at: now, body };
   return body;
 }
@@ -31383,6 +31450,7 @@ app.get('/api/oi-today', async (req, res) => {
     // a market the core withholds (its book failed the quality check: an empty or half-parsed book, walls at 0) is not served here either
     // (2026-12-22: US30 failed in the core, yet this route still served its put/call ratio, max pain and levels)
     const _oiQ = await _coreOiStore().catch(() => null), withheld = Object.entries(_oiQ?.quality?.byKey ?? {}).filter(([, s]) => s === 'fail').map(([k]) => k);
+    const _gammaOf = pair => _oiQ?.data?.markets?.[pair]?.gamma ?? { state: null, why: 'the core open-interest read did not answer' };   // the one gamma state (js/gammaState.js)
     const store = Object.fromEntries(Object.entries(storeAll).filter(([k]) => !withheld.includes(k)));
 
     // P(touch) per pair, same path the zones export uses. Fail-safe: any pair that
@@ -31432,7 +31500,9 @@ app.get('/api/oi-today', async (req, res) => {
 
       pairs.push({
         pair, spot: inst.spot ?? null, dte: inst.dte ?? null,
-        regime: gex > 0 ? 'PIN' : gex < 0 ? 'BREAKOUT' : null,
+        // the site's one gamma state, from the core (2026-12-23). `regime` is the same answer in the old codes; recordRegime is the primary expiry's own sign,
+        // which this route served as `regime` until then: kept only for the forward-recorded global read (js/globalReadInputs.js), never printed.
+        gamma: _gammaOf(pair), regime: _gammaCode(_gammaOf(pair)), recordRegime: gex > 0 ? 'PIN' : gex < 0 ? 'BREAKOUT' : null,
         maxPain: inst.maxPain ?? null, callWall: inst.callWall ?? null, putWall: inst.putWall ?? null,
         pcRatio: inst.pcRatio ?? null,
         // The basis and its age travel WITH the levels: every price below is
@@ -32018,7 +32088,11 @@ app.get('/api/hedging-summary', async (req, res) => {
     if (!_hsSummary.v || Date.now() - _hsSummary.at > 20 * 60_000 || req.query.fresh === '1') {
       _hsSummary = { at: Date.now(), v: await _buildHedgingSummary() };
     }
-    res.json({ ok: true, ..._hsSummary.v });
+    // The state on screen is the core's one gamma state. The re-priced index + ETF book (another book) and its own state are served under `record`:
+    // they feed the pre-registered forward records (HEDGING_STATE_FORWARD, HEDGING_PLAN_OI), which read _buildHedgingSummary directly and are unchanged.
+    const core = (await _coreOiStore().catch(() => null))?.data?.markets ?? {}, key = p => core[p] ? p : p.replace('_', '/');
+    res.json({ ok: true, at: _hsSummary.v.at, definition: 'gamma = the core gamma state (/api/core/oi). record = the second book kept for the forward record: not a state to show.',
+      markets: _hsSummary.v.markets.map(({ pair, name, ...record }) => ({ pair, name, gamma: core[key(pair)]?.gamma ?? { state: null, why: 'no CME book held for this market' }, record })) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -34921,6 +34995,7 @@ createSrZones({
     return Object.fromEntries(adjusted.map(a => [a.name, instruments[a.name].ladder]));
   },
   cotForExport: () => _cotForExport(),
+  coreOi: () => _coreOiStore(),   // a book the core withholds makes no zones; each item carries the core's one gamma state
   // the OI Profile as /api/oi-profile/export builds it (strongest book, ±3σ window, hedging map maxDte 3): gamma peak + PIN/BREAKOUT for the zone read
   oiProfileFor: (sk, inst) => {
     if (!inst?.spot) return null;
@@ -39337,6 +39412,7 @@ let _helixRoutesApi = null;      // set when the Helix data routes mount (below)
 try {
   _helixRoutesApi = mountHelixRoutes(app, {
     ownerOnly: _ownerOnly, r2GetJSON: _r2GetJSON, r2ListKeys: _r2ListKeys, r2Ok: _r2Ok, archive: _archive,
+    coreFacts: () => _hxFacts(_dpLondonDate(Date.now())),   // the week programmes quote the same core facts as the daily ones (2026-12-23)
     coreCbp: () => _coreCbpStore(),   // core brain (2026-12-03): Helix week's central-bank pricing, in process (js/core/cbPricing.js), not /api/cb-expectations
     coreCot: () => _coreCotStore(),   // core brain (2026-12-03): Helix week positioning (net % of OI + week change, currency terms) from js/core/cot.js, not recomputed from /api/desk-cot-history
     coreY2: () => _y2Read(),          // core brain (2026-12-03): /api/g10-rates and Helix week 2y legs from the core 2y store (KV yield2y_daily_v1), not the archive's
@@ -41325,6 +41401,28 @@ async function _calAheadRows() {
   if (rows.length || !_calAhead.rows) _calAhead = { at: Date.now(), rows, days, gaps: gaps.length ? gaps : null };   // never replace a good list with an empty one from a failed fetch
   return _calAhead;
 }
+// THE FAR LIST (2026-12-23, for the core calendar only): Nasdaq's lists reach about three weeks; days 10 to 24 are read once in 12 hours, in the background, so no
+// page waits for fifteen more pulls. The event gate, the desk pack and /api/calendar-ahead keep their own ten days.
+let _calFar = { at: 0, rows: [], busy: false };
+function _calFarRows() {
+  if (!_calFar.busy && Date.now() - _calFar.at > 12 * 3600e3) {
+    _calFar.busy = true;
+    (async () => {
+      const H = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, nas = []; let bad = 0;
+      for (let k = 10; k <= 24; k++) {
+        const d = new Date(Date.now() + k * 864e5); if ([0, 6].includes(d.getUTCDay())) continue;
+        const day = d.toISOString().slice(0, 10);
+        try { nas.push(..._calParseNasdaq(await _calNasdaq(day, { headers: H }), day, { fetchMs: Date.now() })); } catch (e) { bad++; if (bad > 3) break; }
+        await new Promise(r => setTimeout(r, 300));
+      }
+      const index = _cah.impactIndex(await _readSurpriseStore(), { since: _cah.FF_NAMES_SINCE });
+      const rows = _cah.forwardEvents(nas, index, { now: Date.now(), after: Date.now() + 9 * 864e5 });
+      _calFar = { at: rows.length ? Date.now() : Date.now() - 11 * 3600e3, rows: rows.length ? rows : _calFar.rows, busy: false };
+      if (rows.length) { _wbEcoCache.clear(); _coreEcMemo.at = 0; }
+    })().catch(e => { console.warn('[calendar far]', e.message); _calFar = { ..._calFar, at: Date.now() - 11 * 3600e3, busy: false }; });
+  }
+  return _calFar.rows;
+}
 /** One copy of each release when /api/events (which now carries the forward rows) is merged with /api/calendar-ahead. */
 const _calDedupe = list => { const seen = new Set(); return (list ?? []).filter(e => { const k = `${e?.country}|${String(e?.event ?? '').toLowerCase()}|${Number(e?.ms ?? Date.parse(e?.time))}`; return !seen.has(k) && seen.add(k); }); };
 app.get('/api/calendar-ahead', async (_req, res) => {
@@ -41482,13 +41580,17 @@ app.get('/api/earnings-reported', async (_req, res) => {
     res.json({ ...v, note: 'EPS (and revenue where given) against the consensus for companies above $150bn plus the nine the Nasdaq leans on, last 40 hours. Sources: Finnhub (same day), api.nasdaq.com (up to a day late). Not guidance or the price reaction.' });
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
+async function _treasuryAuctionRows() {
+  const c = _calExtras.auct;
+  if (!c.rows || Date.now() - c.at > _CAL_TTL) {
+    const { parseAuctions } = await import('./js/marketCalendars.js');
+    c.rows = parseAuctions(await _usFetch(_usUrls.tdUpcoming, { as: 'json', headers: { 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, label: 'TreasuryDirect' })); c.at = Date.now();
+  }
+  return c.rows;
+}
 app.get('/api/treasury-auctions', async (_req, res) => {
   try {
-    const c = _calExtras.auct;
-    if (!c.rows || Date.now() - c.at > _CAL_TTL) {
-      const { parseAuctions } = await import('./js/marketCalendars.js');
-      c.rows = parseAuctions(await _usFetch(_usUrls.tdUpcoming, { as: 'json', headers: { 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, label: 'TreasuryDirect' })); c.at = Date.now();
-    }
+    const c = _calExtras.auct; await _treasuryAuctionRows();
     res.set('Cache-Control', 'public, max-age=1800');
     res.json({ ok: true, at: new Date(c.at).toISOString(), rows: c.rows, note: 'TreasuryDirect upcoming auctions, dated by the competitive bidding close. A schedule, not a forecast.' });
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
@@ -42218,29 +42320,31 @@ app.get('/api/fx-factors', async (_req, res) => {
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
 // The grid's window is the week +- a few days (?back=0..10, ?ahead=0..14 days). Five minutes in memory: an actual appears minutes after the print.
-let _wbEcoCache = { at: 0, key: '', data: null };
+const _wbEcoCache = new Map();   // window -> { at, data }
 /** The /api/eco-grid payload for a window (cached five minutes); /api/moved-why reads its rows (held-back rows marked) the same way. */
-async function _wbEcoGet(back = 4, ahead = 8) {
-  const key = `${back}|${ahead}`;
-  if (_wbEcoCache.data && _wbEcoCache.key === key && Date.now() - _wbEcoCache.at < 5 * 60_000) return _wbEcoCache.data;
+async function _wbEcoGet(back = 4, ahead = 8, { far = false } = {}) {
+  const key = `${back}|${ahead}|${far}`, hit = _wbEcoCache.get(key);
+  if (hit && Date.now() - hit.at < 5 * 60_000) return hit.data;
   const asOf = {}, errors = {};
   const [week, aheadRows, store, log] = await Promise.all([
     _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }).then(r => { asOf.calendar = { at: new Date().toISOString(), label: `this week's calendar (${r.source ?? 'ForexFactory'})` }; return r.events ?? []; }).catch(e => { errors.calendar = e.message; return []; }),
-    _calAheadRows().then(r => { asOf.ahead = { at: r.at ? new Date(r.at).toISOString() : null, label: 'rated rows past the week (Nasdaq)' }; return r.rows ?? []; }).catch(e => { errors.ahead = e.message; return []; }),
+    _calAheadRows().then(r => { asOf.ahead = { at: r.at ? new Date(r.at).toISOString() : null, label: 'rated rows past the week (Nasdaq)' }; return [...(r.rows ?? []), ...(far ? _calFarRows() : [])]; }).catch(e => { errors.ahead = e.message; return []; }),
     (async () => { if (!_relHistCache.rows || Date.now() - _relHistCache.at > 10 * 60_000) _relHistCache = { at: Date.now(), rows: await _readSurpriseStore() }; asOf.store = { at: new Date(_relHistCache.at).toISOString(), label: `the surprise store (${_relHistCache.rows.length} printed releases)` }; return _relHistCache.rows; })().catch(e => { errors.store = e.message; return []; }),
     _lsrEnsureLog().then(() => { asOf.reader = { at: _lsr0.lastRun ?? null, label: 'the live surprise reader (held-back rows)' }; return _lsr0.log ?? []; }).catch(e => { errors.reader = e.message; return []; }),
   ]);
   const data = { ..._wbEco({ week, ahead: aheadRows, store, log }, { now: Date.now(), back, ahead, asOf }), errors };
-  // CORE BRAIN SIDE BY SIDE (2026-12-03): each printed row also carries the core's point-in-time z (zCore: js/core/surpriseZ.js zPit, robust, signed by
-  // economic strength, earlier prints only) beside the grid's own z, which is unchanged. Additive: nothing reads zCore to make a call; the two are shown
-  // together until the owner chooses one scale. A print the core withheld or does not hold has no zCore.
+  // ONE SURPRISE SCALE (2026-12-23): the z every calendar shows is the core's point-in-time z (js/core/surpriseZ.js zPit: robust, signed by economic strength,
+  // earlier prints only). Until then the grid printed its own beside it. A print the core withheld or does not hold yet has no z, and says so.
   try {
     const SZ = await import('./js/core/surpriseZ.js'), c = await _coreSzStore(), by = new Map();
     for (const p of c?.data?.releases ?? []) if (Number.isFinite(p.zPit)) by.set(SZ.printKey(p.country, p.event, p.ms), p);
-    for (const r of data.rows ?? []) { const p = r?.ms != null ? by.get(SZ.printKey(r.country, r.event, r.ms)) : null; if (p) { r.zCore = p.zPit; r.zCoreN = p.zPitN ?? null; } }
-    data.zCoreNote = 'zCore: the core point-in-time z (robust scale, signed by economic strength: + = stronger, so unemployment above consensus is negative), shown beside the grid z, which is unchanged';
-  } catch (e) { errors.core = e.message; }
-  _wbEcoCache = { at: Date.now(), key, data };
+    for (const r of data.rows ?? []) { const p = r?.ms != null ? by.get(SZ.printKey(r.country, r.event, r.ms)) : null; if (!r.actual) continue;
+      const z = p && !r.held ? p.zPit : null, a = Math.abs(z ?? 0);
+      Object.assign(r, { z, zN: z == null ? null : p.zPitN ?? null, size: z == null ? null : a >= 2 ? 'large' : a >= 1 ? 'clear' : a >= 0.5 ? 'small' : 'in line', noZ: z == null && r.surprise != null ? 'the core surprise index holds no z for this print yet' : null }); }
+    data.zNote = 'z: the core point-in-time surprise z (robust scale, against earlier prints of the same release only; + = stronger economy, so unemployment above consensus is negative)';
+  } catch (e) { errors.core = e.message; for (const r of data.rows ?? []) { r.z = null; r.size = null; } }   // no core, no z: never a second scale
+  if (_wbEcoCache.size > 6) _wbEcoCache.clear();
+  _wbEcoCache.set(key, { at: Date.now(), data });
   return data;
 }
 app.get('/api/eco-grid', async (req, res) => {

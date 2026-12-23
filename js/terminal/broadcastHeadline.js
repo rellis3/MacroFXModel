@@ -4,6 +4,7 @@
 // (/api/drill-series daily closes, /api/daily-brief, /api/vol-forecast and /session, /api/macro-changes, /api/asia-today, /api/events), so the two say the same thing.
 // No model call: the newsletter's own templates over numbers. In the EVENING the day just traded is the "last full day", so the headline is about today.
 // Pure. Tested in js/terminal/broadcastHeadline.test.mjs. DESCRIPTION ONLY: observed figures and the schedule, never a direction call.
+import { coreChanges } from '../newsletterCore.js';
 import { todayOpening, bigDayHeadline } from '../newsletterToday.js';
 import { closeMove } from '../closeBasis.js';
 import { changesRows, aheadEvents } from '../atlasPosition.js';
@@ -30,13 +31,14 @@ function lastTwo(drill, key, today) {
 
 /**
  * The newsletter's asset rows from the raw feeds: [{ key, label, d1, d1Basis, d1AsOf, prevClose, lastClose, spark, yHigh, yLow, yDate, price, hlMed, used }].
+ * ranges = the core facts' ranges.rows ({ KEY: { p50 } }), used = the core range-used markets ({ KEY: { used } }).
  * evening: the day just traded counts as the last full day (d1 = today's move so far, dated today), so bigDayHeadline names today, not yesterday.
  */
-export function headlineAssets({ drill, brief, sess, fc, nowMs = Date.now(), evening = false } = {}) {
+export function headlineAssets({ drill, brief, ranges = null, used: usedBy = null, nowMs = Date.now(), evening = false } = {}) {
   const out = [];
   for (const k of HEAD_KEYS) {
-    const bi = brief?.instruments?.[k], si = sess?.instruments?.[k], fi = fc?.instruments?.[k];
-    const hlMed = bi?.levels?.hl_med?.pct ?? fi?.hl_median ?? null, used = si?.hl != null && hlMed ? si.hl / hlMed : null, price = fin(bi?.current_price) ? bi.current_price : null;
+    // a normal day is the core's forecast median day range and the share used is the core's range used (2026-12-23); without them the size is left out
+    const bi = brief?.instruments?.[k], hlMed = ranges?.[k]?.p50 ?? null, used = usedBy?.[k]?.used ?? null, price = fin(bi?.current_price) ? bi.current_price : null;
     const t = SERIES[k] ? lastTwo(drill, SERIES[k], londonDate(nowMs)) : null;
     const cm = t ? closeMove({ last: t.last, prev: t.prev, lastDate: t.date, latestDate: t.latest, live: price, liveStale: !!bi?.stale, nowMs }) : null;
     const pd = bi?.prev_day, row = { key: k, label: headLabel(k), d1: cm?.d1 ?? null, d1Basis: cm?.basis ?? 'none', d1AsOf: cm?.asOf ?? null, d1From: cm?.basis === 'bars' ? t?.prevDate ?? null : null, prevClose: cm?.basis === 'live' && fin(t?.prev) ? t.prev : null,
@@ -86,11 +88,11 @@ export function headlineCard(op, assets = []) {
   return { kicker, headline: head, figure, tone: sign > 0 ? 'up' : sign < 0 ? 'dn' : 'tx', key: hit?.key ?? null, keys: named.map(a => a.key), day: bigLead ? bigRow.day.date ?? null : null, means, say: `The headline: ${sayHead(spoken)}.`, facts };
 }
 
-/** Everything in one call: the opening (the newsletter's todayOpening) and its card. feeds = { drill, brief, sess, fc, mc, asia, events }. */
+/** Everything in one call: the opening (the newsletter's todayOpening) and its card. feeds = { drill, brief, mc, asia, events, facts (the core facts: ranges, US yields), used }. */
 export function buildHeadline(feeds = {}, { nowMs = Date.now(), evening = false } = {}) {
-  const assets = headlineAssets({ ...feeds, nowMs, evening });
+  const assets = headlineAssets({ ...feeds, ranges: feeds.facts?.ranges?.rows ?? null, nowMs, evening });
   // tonight only today's figures count: a yield move that last printed days ago is not the evening's story (the macro rows print a day or more late)
-  const changes = changesRows(feeds.mc).filter(c => !evening || c.lastDate === londonDate(nowMs));
+  const changes = coreChanges(changesRows(feeds.mc), feeds.facts ?? null).filter(c => !evening || c.lastDate === londonDate(nowMs));
   const op = todayOpening({ events: headlineEvents(feeds.events, nowMs), nowMs, assets, changes, asia: evening ? null : feeds.asia?.instruments ?? null });
   return headlineCard(op, assets);
 }

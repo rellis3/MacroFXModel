@@ -208,6 +208,16 @@ export function withCoreRanges(rows, core) {
   if (!core?.rows || !Object.keys(core.rows).length) return rows ?? [];
   return (rows ?? []).map(r => { const c = core.rows[r?.key]; return c ? { ...r, range: c.p50, range75: c.p75 ?? null, rangeSrc: 'hl_p50' } : { ...r, range: null, range75: null, rangeSrc: null }; });
 }
+/**
+ * RANGE USED FROM THE CORE (2026-12-23). core = /api/core/range-used (js/core/rangeUsed.js, the site's one definition: today's high minus low since 00:00 London over the
+ * forecast's median day for that same date). Each row's high-to-low and the median it is divided by become the core's pair, so the morning's "has already used", the
+ * evening's "morning range vs the day" and the day's count all say what the terminal's cards say. A market the core withholds loses its high-to-low (it is then not
+ * counted). No core answer: no market has one, and the scenes that need it are left out.
+ */
+export function withCoreUsed(rows, core) {
+  const M = core?.ok !== false ? core?.data?.markets ?? null : null;
+  return (rows ?? []).map(r => { const c = M?.[r?.key]; return c && fin(c.used) && fin(c.rangePct) && fin(c.medianPct) ? { ...r, hl: c.rangePct, range: c.medianPct, usedCore: c.used } : { ...r, hl: null }; });
+}
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const fcDay = iso => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(iso ?? '')); return m ? `${+m[2]} ${MONTH[+m[1] - 1]}` : ''; };
 export const BUILTIN = {
@@ -378,7 +388,7 @@ export const GUIDE_TEXT = {
   curve: 'The curve panel: Treasury yields now, a week ago and a month ago, and the main slopes, two to ten and two to thirty years, ranked against their own past year.',
   fxgrid: "The currency matrix: the eight majors, strongest first along both edges. Each green column is how far the row currency has out-run the column currency, in units of a usual move; the red mirror below is the same gap seen from the other side.",
   ccy: "Currencies as an orrery: each major is a sphere on its own ring, and the pairs that moved most today are gold tubes strung between them.",
-  stress: "Stress and positioning: credit spreads against their past year, the dollar liquidity in the system, from the Fed's balance sheet to bank reserves, and where speculators sit in the futures market, crowded or stretched.",
+  stress: "Stress and positioning: what companies pay to borrow over the government, the dollar liquidity in the system, from the Fed's balance sheet to bank reserves, and where speculators sit in the futures market, crowded or stretched.",
   skew: 'Options skew: the twenty-five delta risk reversal for each futures market, which side, calls or puts, traders are paying more for. Negative in stocks means paying up for downside protection.',
   net: 'The correlation network: each market is a node, and markets that have moved together over the last sixty trading days are pulled close, those that moved opposite pushed apart. Green links moved together, red moved opposite, and node size is the day’s move against its usual. In the briefs it is used to show which markets are really one trade, and which usual partners split.',
   vol: "The volatility landscape: each ridge is how stretched a day's range was against that market's own normal, over the last sixty sessions, newest at the front. Indices, majors, crosses, metals and energy are grouped left to right. One is a normal day; three or more is capped.",
@@ -431,7 +441,7 @@ export const LOOK_TEXT = {
   shockrel: "Every earlier release of this kind is stacked like the pages of a book, and today's is lit up.",
   shockfan: 'The markets are fanned around the release minute, in the order each one got going.',
   relsnap1: "On the chart, this market's five-minute candles around the release.",
-  stress: 'On the stress panel: credit spreads against their past year, then the dollar liquidity in the system, then where speculators sit.',
+  stress: 'On the stress panel: what companies pay to borrow, then the dollar cash in the system, then where speculators sit.',
   gterrain: 'A wall that stays put is a ridge running front to back, and spot snakes across it.',
 };
 // TO WATCH TODAY (owner 2026-12-12, Grok on the morning briefing: "a clearer 'watch these two things today'"): before the morning sign-off, the day's biggest releases with their

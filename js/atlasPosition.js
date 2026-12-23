@@ -121,7 +121,7 @@ export function gammaRows(oi) {
     const pctTo = x => (spot && x ? Math.round((x / spot - 1) * 10000) / 100 : null);
     let where = null;
     if (spot && cw && pw) where = spot > cw ? 'above the call wall' : spot < pw ? 'below the put wall' : Math.abs(spot - cw) < Math.abs(spot - pw) ? 'between the walls, nearer the call wall' : 'between the walls, nearer the put wall';
-    return { pair: p.pair, spot, regime: p.regime ?? null, dte: p.dte ?? null, callWall: cw, putWall: pw, maxPain: mp, toCall: pctTo(cw), toPut: pctTo(pw), toMaxPain: pctTo(mp), pc: num(p.pcRatio) == null ? null : r2(p.pcRatio), where, stale: !!p.basisStale };
+    return { pair: p.pair, spot, regime: p.regime ?? null, gamma: p.gamma ?? null, dte: p.dte ?? null, callWall: cw, putWall: pw, maxPain: mp, toCall: pctTo(cw), toPut: pctTo(pw), toMaxPain: pctTo(mp), pc: num(p.pcRatio) == null ? null : r2(p.pcRatio), where, stale: !!p.basisStale };
   });
 }
 export function gammaFor(oi, instrument) { const k = OI_PAIR_FOR[instrument]; return k ? gammaRows(oi).find(r => r.pair === k) ?? null : null; }

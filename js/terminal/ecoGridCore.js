@@ -30,7 +30,7 @@ export function indexStore(store = []) {
 function fromEvent(e, source) {
   const ms = Number(e.ms ?? Date.parse(String(e.time ?? '').replace(' ', 'T') + 'Z'));
   return { key: releaseKey({ ...e, ms }), ms, country: String(e.country ?? '').toUpperCase(), event: String(e.event ?? '').trim(), impact: normImpact(e.impact),
-    estimate: val(e.estimate ?? e.forecast), prev: val(e.prev ?? e.previous), actual: val(e.actual), revision: e.revision ?? null, source };
+    estimate: val(e.estimate ?? e.forecast), prev: val(e.prev ?? e.previous), actual: val(e.actual), revision: e.revision ?? null, source: e.source ?? source, ...(e.ratedAs ? { ratedAs: e.ratedAs } : {}), ...(e.timeTentative ? { timeTentative: true } : {}) };
 }
 
 /**
@@ -74,7 +74,7 @@ export function buildEcoRows({ week = [], ahead = [], store = [], log = [], from
       numberless, surprise: ok ? s.diff : null, surpriseText: ok ? s.diffText : held ? (s?.diffText ?? l?.surprise?.diffText ?? null) : null, unit: s?.unit ?? null,
       z: ok ? s.z : null, zN: ok ? s.n : null, size: ok ? s.size : null, noZ: ok && s.z == null ? (s.n < 6 ? `only ${s.n} past prints with a consensus (6 needed)` : 'no spread') : null,
       held, heldBy, heldWhy: why, noSurprise: !numberless && r.actual && !s?.ok && !held ? (s?.why ?? null) : null,
-      source: r.source, actualFrom: r.actualFrom ?? (r.actual ? r.source : null),
+      ...(r.ratedAs ? { ratedAs: r.ratedAs } : {}), ...(r.timeTentative ? { timeTentative: true } : {}), source: r.source, actualFrom: r.actualFrom ?? (r.actual ? r.source : null),
     });
   }
   return out.sort((a, b) => a.ms - b.ms || IMPACTS.indexOf(a.impact) - IMPACTS.indexOf(b.impact) || a.country.localeCompare(b.country));

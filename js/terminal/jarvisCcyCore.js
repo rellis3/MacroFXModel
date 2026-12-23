@@ -35,7 +35,7 @@ export function fromCore(core, vol) {
   const n = Number.isFinite(Number(w.pairs)) ? Math.round((Number(w.pairs) * 2) / CCYS.length) : null;
   const list = CCYS.map(c => ({ ccy: c, s: num(core.data.ccys?.[c]?.today?.score), n })).filter(r => r.s != null).sort((x, y) => y.s - x.s);
   if (list.length < CCYS.length) return null;
-  return { list, pairs: pairMoves(vol), minPairs: n, source: 'core today (since 00:00 London)' };
+  return { list, pairs: pairMoves(vol), minPairs: n, lead: w.lead ?? null, source: 'core today (since 00:00 London)' };
 }
 
 /** OLD WAY (compare only). vol = /api/vol-forecast/live `instruments`. Returns { list: [{ ccy, s, n }] strongest first, pairs: [{ key, base, quote, ratio }] biggest first, minPairs } or null when too little data. */
@@ -85,11 +85,12 @@ export function ccyScript(R) {
   const spoke = spokenName;
   const dirWord = p?.ratio >= 0 ? 'up' : 'down';
   // no leader is named when the currencies are flat (Helix review 0.9): under FLAT usual moves a "strongest" is noise
-  const up = dirOf(hi.s) === 'up', dn = dirOf(lo.s) === 'dn';
+  // and with the core's own answer only the end it names (its gap past the window's noise floor) is said (2026-12-23)
+  const up = dirOf(hi.s) === 'up' && (!R.lead || R.lead.leader === hi.ccy), dn = dirOf(lo.s) === 'dn' && (!R.lead || R.lead.laggard === lo.ccy);
   const lead = up && dn ? `${cap(CCY_NAMES[hi.ccy])} is the strongest of the eight majors so far today, and ${CCY_NAMES[lo.ccy]} the weakest.`
     : up ? `${cap(CCY_NAMES[hi.ccy])} is the strongest of the eight majors so far today; none of them is clearly weaker than the rest.`
     : dn ? `${cap(CCY_NAMES[lo.ccy])} is the weakest of the eight majors so far today; none of them is clearly stronger than the rest.`
-    : 'There is no clear leader among the eight majors so far today: every one is close to flat.';
+    : R.lead ? 'There is no clear leader among the eight majors so far today: the gaps at both ends are inside ordinary noise.' : 'There is no clear leader among the eight majors so far today: every one is close to flat.';
   const how = R.source ? 'Each currency is scored by one fit across all twenty-eight pairs since midnight London, in normal moves for the time of day.' : 'Each currency is scored as the average of its pair moves against their usual size.';
   return `${lead} ${how}${p ? ` The biggest single pair move is ${spoke(p.key)}, ${dirWord} ${Math.abs(p.ratio).toFixed(1)} times its usual move.` : ''} This describes the day so far; it is not a forecast.`;
 }

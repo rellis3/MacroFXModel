@@ -64,15 +64,17 @@ export function collectClaims(P, part = 'morning') {
  * The close snapshot from the vol forecaster's live session (/api/vol-forecast/live, i.e. getSessionStatus()): per market { oc, hl, range (hl_median), noise (oc_median), ratio = oc / noise }.
  * { ok, sessionDate, rows } or { ok: false, why } when the session is not today's (a stale or fallback session would score the wrong day).
  */
-export function closeRows(status, date) {
+export function closeRows(status, date, core = null) {
   const inst = status?.instruments; if (!inst || typeof inst !== 'object') return { ok: false, why: 'no live session' };
   if (date && status.session_date && status.session_date !== date) return { ok: false, why: `the live session is ${status.session_date}, not ${date}` };
   const rows = {};
   for (const [k, v] of Object.entries(inst)) {
     if (!KEY_RE.test(k)) continue;
-    const oc = numOr(v?.oc), hl = numOr(v?.hl), range = numOr(v?.forecast?.hl_p50) ?? numOr(v?.forecast?.hl_median), noise = numOr(v?.forecast?.oc_median);   // hl_p50: the figure the ranges scene says (2026-12-22)
+    const oc = numOr(v?.oc), hl = numOr(v?.hl), range = numOr(v?.forecast?.hl_p50), noise = numOr(v?.forecast?.oc_median);   // hl_p50: the figure the ranges scene says (2026-12-22); never the older hl_median band (2026-12-23)
     if (oc == null && hl == null) continue;
-    rows[k] = { oc: r3(oc), hl: r3(hl), range: r3(range), noise: r3(noise), ratio: oc != null && noise > 0 ? r3(oc / noise) : null };
+    // the day's range and its median: the core range-used's pair for this date, the one the programme said (js/core/rangeUsed.js); the live session's when the core has rolled on
+    const c = core?.ok !== false && core?.data?.date === date && core?.data?.forecast?.date === date ? core.data.markets?.[k] : null, own = c && fin(c.rangePct) && fin(c.medianPct);
+    rows[k] = { oc: r3(oc), hl: r3(own ? c.rangePct : hl), range: r3(own ? c.medianPct : range), noise: r3(noise), ratio: oc != null && noise > 0 ? r3(oc / noise) : null };
   }
   return Object.keys(rows).length ? { ok: true, sessionDate: status.session_date ?? date ?? null, rows } : { ok: false, why: 'no market in the live session' };
 }

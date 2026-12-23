@@ -24,3 +24,13 @@ t('validation: clamps biases, rebuilds a partial ranking, needs themes and the c
 });
 t('Sunday note', () => { const m = weeklyNote({ week: '2026-W46', view: validateWeekly(good).value }); assert.match(m, /2026-W46/); assert.match(m, /JPY▲/); assert.match(m, /Wed 13:30 US CPI/); });
 console.log(`weeklyDesk: ${n} tests passed`);
+// the public view: plain words only, the stored record untouched; the books carry the site's calls
+{
+  const { publicWeekly, weekBooks } = await import('./weeklyDesk.js'); const a = await import('node:assert/strict');
+  const view = { headline: 'The desk holds a small LONG in NQ. Core PCE leads a thin week.', lastWeek: 'x_y_z moved.', themes: [{ title: 'Rates', body: 'A beat would open the long. The curve is flat.' }, { title: 'Out', body: 'Go long.' }], currencies: { USD: { bias: 1, why: 'Avoid adding here. The 2-year gap widened.' } },
+    ranking: ['USD'], week: [{ when: 'Wed', event: 'US Core PCE', why: 'It sets the tone.' }], scenarios: [{ if: 'PCE beats', then: 'kill the short' }], watch: ['Stand aside.'] }, rec = { ok: true, view }, before = JSON.stringify(rec), p = publicWeekly(rec);
+  a.equal(p.view.headline, 'Core PCE leads a thin week.'); a.equal(p.view.themes.length, 1); a.equal(p.view.themes[0].body, 'The curve is flat.'); a.equal(p.view.currencies.USD.why, 'The 2-year gap widened.');
+  a.deepEqual(p.view.scenarios, []); a.deepEqual(p.view.watch, []); a.equal(p.view.week.length, 1); a.equal(JSON.stringify(rec), before); a.equal(publicWeekly(null), null);
+  const b = weekBooks([{ date: '2026-12-22', head: { ok: true, book: { headline: 'h', instruments: { GOLD: { call: 'SHORT', grade: 'untested lean', rating: 'LONG' }, NQ: { call: 'FLAT' } } } } }], []);
+  a.deepEqual(b[0].calls, { GOLD: 'SHORT (untested lean)' });
+}

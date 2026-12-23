@@ -12,8 +12,8 @@ import { registerJarvisModule, viewsOf } from './jarvisModules.js';
 import { SHOW_HOOKS } from './showCore.js';
 import { glWarm } from './jarvisGL.js';
 import { helixLogo, voiceWeave } from './helixLogo.js';
-import { planBroadcast, wantedSceneIds, subtitleChunks, chunkAt, itemSeconds, durText, tickerText, dateWords, partOfDay, todShare, withCoreRanges } from './broadcastCore.js';
-import { rangeFacts } from '../jarvis/helixConsistency.js';
+import { planBroadcast, wantedSceneIds, subtitleChunks, chunkAt, itemSeconds, durText, tickerText, dateWords, partOfDay, todShare, withCoreRanges, withCoreUsed } from './broadcastCore.js';
+import { rangeFacts, correctPlan } from '../jarvis/helixConsistency.js';
 import { hourProfile } from './dayAheadCore.js';
 import { boardSummary, topMovers } from './jarvisCandles.js';
 import { enterScene, sceneMotion, makeRecorder, voiceButton, voiceWord } from './jarvisModShow.js';
@@ -353,7 +353,11 @@ registerJarvisModule({
       const cd = await api.candles({ air: true, force }).catch(() => null); if (cd) cd.hold = true;      // the on-air board (no desk calls), held so the screen counts what the voice counts
       // ONE RANGE FIGURE (owner 2026-12-22): every range the programme says is the core vol-forecast's forecast median day range (hl_p50), with the forecast's date
       let coreRanges = null; try { coreRanges = rangeFacts(await api.jf('/api/core/vol-forecast', { timeoutMs: 20_000 })); } catch (e) { coreRanges = null; }
-      const rows = withCoreRanges(cd?.rows ?? [], coreRanges);
+      // and how much of it is used is the core range-used's (2026-12-23), the figure on the terminal's cards
+      let coreUsed = null; try { coreUsed = await api.jf('/api/core/range-used', { timeoutMs: 20_000 }); } catch (e) { coreUsed = null; }
+      const rows = withCoreUsed(withCoreRanges(cd?.rows ?? [], coreRanges), coreUsed);
+      // THE CORE FACTS every Helix writer quotes: the plan's words are checked against them just before they are spoken and printed (correctPlan below)
+      let facts = null; try { const j = await api.jf('/api/helix/core-facts', { timeoutMs: 40_000, ...(force ? { cache: 'no-store' } : {}) }); facts = j?.ok ? j.facts : null; } catch (e) { facts = null; }
       let events = null; const mb = blk('morning');
       if (mb?.ok && Array.isArray(mb.events)) events = mb.events;
       else { try { const m = await api.jf('/api/jarvis/morning'); if (m?.ok && Array.isArray(m.events)) events = m.events; } catch (e) { /* the digest is optional */ } }
@@ -362,8 +366,9 @@ registerJarvisModule({
       // THE HEADLINE: the newsletter's one-line story, from the feeds the newsletter reads (broadcastHeadline.js); the bundle carries them trimmed to what the headline reads
       let headline = null;
       try {
-        const F = { drill: '/api/drill-series', brief: '/api/daily-brief', sess: '/api/vol-forecast/session', fc: '/api/vol-forecast?line=site', mc: '/api/macro-changes', asia: '/api/asia-today', events: '/api/events' }, feeds = {};
+        const F = { drill: '/api/drill-series', brief: '/api/daily-brief', mc: '/api/macro-changes', asia: '/api/asia-today', events: '/api/events' }, feeds = {};
         await Promise.all(Object.entries(F).map(async ([k, u]) => { const b = blk(k); if (b != null) { feeds[k] = b?.ok === false ? null : b; return; } try { const j = await api.jf(u); feeds[k] = j?.ok === false ? null : j; } catch (e) { feeds[k] = null; } }));
+        feeds.facts = facts; feeds.used = coreUsed?.data?.markets ?? null;      // a normal day, the share used and the US yields are the core's; credit is never worded by the headline's template
         headline = buildHeadline(feeds, { nowMs: Date.now(), evening: partOfDay(dateWords(new Date()).hour) === 'evening' });
       } catch (e) { headline = null; }
       // THE STORY (owner, 2026-12-07; js/jarvis/helixStoryCore.js): the MORNING briefing opens on the desk run's argument, told as a thesis and three stories, description only.
@@ -392,7 +397,7 @@ registerJarvisModule({
       if (prog.programme === 'weekahead') { try { weekAhead = await api.jf('/api/helix/week-ahead', { timeoutMs: 90_000, ...(force ? { cache: 'no-store' } : {}) }); } catch (e) { weekAhead = null; } }
       // the week ahead carries LAST week's Editor words forward (the week in a line, the question it left, the calendar hook): the Monday a week before this one
       if (prog.programme === 'weekahead' && weekAhead?.ok && weekAhead.from) { try { const mon = new Date(Date.parse(`${weekAhead.from}T12:00:00Z`) - 7 * 864e5).toISOString().slice(0, 10), e = await api.jf(`/api/helix/weekly-editor?week=${mon}`, { timeoutMs: 8000, cache: 'no-store' }); if (e?.ok && e.fields?.headline) weekAhead = { ...weekAhead, editor: e.fields }; } catch (e) { /* the template alone */ } }
-      cache = { at: Date.now(), prog: prog.programme, inp: { now: new Date(), week, weekAhead, closed: marketsClosed(Date.now()), rows, rangeDate: coreRanges?.date ?? null, movers: topMovers(rows, 6), board: rows.length ? boardSummary(rows) : null, chain, events, extra, headline, story, scorecard, helix, degraded, bundleAsOf: hb?.builtAt ?? null, todShare: tod, factcheck, confidence } };
+      cache = { at: Date.now(), prog: prog.programme, inp: { now: new Date(), week, weekAhead, closed: marketsClosed(Date.now()), rows, rangeDate: coreRanges?.date ?? null, movers: topMovers(rows, 6), board: rows.length ? boardSummary(rows) : null, chain, events, extra, headline, story, scorecard, helix, degraded, bundleAsOf: hb?.builtAt ?? null, todShare: tod, factcheck, confidence, facts } };
       // HELIX MEMORY (day on day): the last stored day before today, with its scored close; at most one line from it is said (helixDeltas.js). Optional: no record, no line.
       try { const today = londonToday(Date.now()); if (prevDay?.for !== today) { const j = await api.jf(`/api/helix/diary?before=${today}`, { timeoutMs: 8000 }); prevDay = { for: today, day: j?.ok ? j : null }; } cache.inp.dayDelta = dayDelta(cache.inp, prevDay.day, today); } catch (e) { cache.inp.dayDelta = null; }
       // THE HELIX DAILY RECORD (3.7; not for the week programmes, which are not a day): when the programme is about to play, what it was given and what it will say goes to R2 (helix/days/<date>.json). Fire and forget.
@@ -406,11 +411,11 @@ registerJarvisModule({
           // plus the data pages (2026-12-11): G10 yields, bond vol and the dollar, the US money-market gauges, and every market's daily range book
           // and the professional pages (2026-12-11, js/jarvis/helixLetterData.js), all from the core: levels, positioning, options, the chart of the day's series;
           // and the five-step plumbing read (2026-12-19, /api/funding-read `plumbing`), printed above the gauges so a stock number never travels alone
-          const [odds, expiries, rates, stress, funding, terrain, vf, oi, sr, cot, charts, fundingRead] = await Promise.all(['/api/event-odds', lpart === 'evening' ? `/api/fx-expiries?date=${nextDay}` : '/api/fx-expiries',
+          const facts = cache.inp.facts, [odds, expiries, rates, stress, funding, terrain, vf, oi, sr, cot, charts, fundingRead] = await Promise.all(['/api/event-odds', lpart === 'evening' ? `/api/fx-expiries?date=${nextDay}` : '/api/fx-expiries',
             '/api/g10-rates', '/api/helix/stress', '/api/funding-board', '/api/vol-terrain', '/api/core/vol-forecast', '/api/core/oi', '/api/core/session-refs', '/api/core/cot',
             '/api/core/macro-series/points?keys=hy,ig,us2y,us10y,tips,bei,tp10,vix,dxy,sofr', '/api/funding-read?spark=0'].map(u => api.jf(u, { timeoutMs: 45_000 }).catch(() => null)));
           const dOf = ms => (Number.isFinite(ms) ? new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }) : null);
-          const ed = buildEdition({ inp: cache.inp, items: plan(cache.inp, 'full')?.items ?? [], part: lpart, date: day, label: k => plainMarket(k), dateOf: dOf, extras: { odds, expiries, rates, stress, funding, terrain, vf, oi, sr, cot, charts, fundingRead } });
+          const ed = buildEdition({ inp: cache.inp, items: plan(cache.inp, 'full')?.items ?? [], part: lpart, date: day, label: k => plainMarket(k), dateOf: dOf, extras: { odds, expiries, rates, stress, funding, terrain, vf, oi, sr, cot, charts, fundingRead, facts } });
           await api.jf('/api/helix/letter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ed), timeoutMs: 30_000 });
         })().catch(() => { /* the paper never touches the broadcast */ });
       }
@@ -419,7 +424,7 @@ registerJarvisModule({
     let spokenOn = false;                           // the recorder's morning and evening briefings: the script is turned into speech before it is voiced (js/jarvis/helixSpokenCore.js)
     let shortSec;                                   // the short cut's budget (seconds at normal speed); the recorder may ask for more (undefined = the planner's default)
     let prog = { programme: 'briefing', pod: null, release: null };      // the laptop's extra programmes (weekly recap, release special); the panel always plays the briefing
-    const plan = (inp, mode) => withFilm(planBroadcast({ ...inp, now: new Date(), mode }, { hooks: SHOW_HOOKS, have: new Set([...CORE_VIEWS, ...viewsOf().map(v => v.id)]), mode, rate: +q('rate').value || 1, budgetSec: shortSec, ...prog }));
+    const plan = (inp, mode) => correctPlan(withFilm(planBroadcast({ ...inp, now: new Date(), mode }, { hooks: SHOW_HOOKS, have: new Set([...CORE_VIEWS, ...viewsOf().map(v => v.id)]), mode, rate: +q('rate').value || 1, budgetSec: shortSec, ...prog })), inp?.facts ?? null, { skip: prog.programme === 'special' ? ['policy-rate'] : null });      // a decision special says the rate that has just printed: newer than the core's
     async function rundown() {
       const box = q('rundown'); if (!box) return;
       try {

@@ -73,7 +73,7 @@ export function chosenWords(d) {
   // the 1-day bias engine's call is not named (2026-12-22, one bias on the site); the line is still chosen by the stored layers, which the forward test (prereg Q7) scores
   const parts = (ch.lean?.layers ?? []).filter(l => l.h !== 1).map(l => /LONG|SHORT/.test(l.view) && l.prob !== 0.5 ? `${hName[l.h] ?? `${l.h}-day`} ${l.view.replace('LEAN ', 'leans ').toLowerCase()} (right ${pctS(l.prob)} when tested)` : null).filter(Boolean);
   const lean = Math.abs(ch.pUp - 0.5) < 0.005 ? 'The layers add no tested lean today, so the line is chosen for its shape alone: when the day moves and how far, not which way.'
-    : `The layers lean ${ch.pUp > 0.5 ? 'up' : 'down'}: ${pctS(ch.pUp)} of the rest of today closes ${ch.pUp > 0.5 ? 'higher' : 'lower'} once they are laid on${parts.length ? ` (${parts.join('; ')})` : ''}. That is the size of the evidence, so the tilt is small.`;
+    : `The tested layers tilt the cloud very slightly: ${pctS(Math.max(ch.pUp, 1 - ch.pUp))} of its paths end on the heavier side against 50% with none${parts.length ? `, from ${parts.map(p => p.replace(/ (?:leans )?(?:long|short)\b/i, '')).join('; ')}` : ''}. The site's call for the market is the bias system's, not this tilt.`;
   const end = ch.pts.at(-1);
   return `The gold line is one real past London session (${ch.date}${ch.mirror ? ', mirrored' : ''}), the most typical of all the paths once the layers have leaned them; it ends at ${fmtPrice(end, d.price)}. ${lean} Being scored every evening against a flat line and the untilted cloud (prereg Q7).`;
 }

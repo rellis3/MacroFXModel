@@ -37,10 +37,10 @@ test('zones: three each side, spot row between, strongest first going out', () =
   assert.ok(h.indexOf('27725') < h.indexOf('27450'));
 });
 
-test('zones: pins and speeds up are the only verbs, never a direction or a hit rate', () => {
+test('zones: long gamma and short gamma are the only words, never a direction or a hit rate', () => {
   const h = zonesHtml(book(), PEAKS);
-  assert.match(h, /pins/);
-  assert.match(h, /speeds up/);
+  assert.match(h, /long gamma/);
+  assert.match(h, /short gamma/);
   assert.match(h, /no more often than at made-up levels/);
   assert.doesNotMatch(h, /\b\d+% (chance|hit|of the time)\b/i);
   // the trade verbs are checked on the TABLE only: the note deliberately contains "hold" and "break" to deny them
@@ -79,8 +79,8 @@ test('gamma by price: one row per bucket, spot/flip/max-pain tagged, no NaN', ()
   assert.match(h, /<svg/);
   assert.match(h, /spot<\/text>/);
   assert.doesNotMatch(h, /NaN|undefined|Infinity/);
-  assert.match(h, /pins/);
-  assert.match(h, /speeds up/);
+  assert.match(h, /long gamma/);
+  assert.match(h, /short gamma/);
 });
 
 test('ripple: without a per-expiry book it says so rather than drawing nothing', () => {

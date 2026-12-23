@@ -78,9 +78,10 @@ test('the evening issue: six sections, two and the currency chart on page 1, the
   const long = 'One. Two. Three. Four. Five.';
   const titles = ['The day', 'Rates and the dollar', 'Currencies', 'Stocks, commodities and crypto', 'What stood out', 'Into tomorrow'];
   const issue = { subject: 'Hot CPI lifts the dollar', standfirst: 'A dollar day. The call held.', sections: titles.map((title, i) => ({ title, label: i < 4 ? 'Observed data' : i === 4 ? 'Untested interpretation' : 'Context, not a signal', body: long })) };
-  const { html } = renderEvening({ date: D, issue, score: null, reflection: null, movers: null, record: null, moves: dayMoves(B, cards, D), cards }, { esc: s => String(s ?? '') });
+  const { html } = renderEvening({ date: D, issue, score: null, reflection: null, movers: null, record: null, moves: dayMoves(B, cards, D), cards,
+    strength: { windows: { london: { available: true } }, ccys: ['USD', 'EUR', 'GBP', 'JPY'].map((ccy, i) => ({ ccy, london: { score: 1 - i * 0.6 } })) } }, { esc: s => String(s ?? '') });
   const p1 = html.slice(0, html.indexOf('Across markets')), p2 = html.slice(html.indexOf('Across markets'));
-  assert.ok(p1.includes('Rates and the dollar') && p1.includes('THE CURRENCIES TODAY') && !p1.includes('>Currencies<'));
+  assert.ok(p1.includes('Rates and the dollar') && p1.includes('THE CURRENCIES SINCE THE LONDON OPEN') && !p1.includes('>Currencies<'));
   assert.ok(p2.includes('>Currencies<') && p2.includes('Into tomorrow'));
   assert.ok(html.includes('Five.'), 'a section keeps up to six sentences');
 });

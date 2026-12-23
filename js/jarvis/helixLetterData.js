@@ -24,6 +24,8 @@ export const LEVEL_MARKETS = [
 ];
 const dataOf = j => j?.data ?? j ?? null;
 
+/** The price where the site's one gamma read switches sign (core oi, js/gammaState.js: every expiry), not the front expiry's own flip. */
+const switchOf = o => (o?.gamma ? o.gamma.switchPrice : o?.gammaFlip);
 /**
  * THE LEVELS MAP. rows = the broadcast's board rows ({ key, oc, oh, ol } in % of the session open), vf / oi / sr = the core envelopes (vol-forecast, oi,
  * session-refs), expiries = the edition's expiry block. Each market: { key, name, dp, open, price, hi, lo, reachUp, reachDn, reachUp75, reachDn75, pdh, pdl, pdc,
@@ -43,7 +45,7 @@ export function levelsBlock(rows, vf, oi, sr, expiries = null) {
       reachUp: fin(D?.oh50) ? at(D.oh50) : null, reachDn: fin(D?.ol50) ? at(-D.ol50) : null,
       reachUp75: fin(D?.oh75) ? at(D.oh75) : null, reachDn75: fin(D?.ol75) ? at(-D.ol75) : null, usualRange: fin(v?.hl_p50) ? r(v.hl_p50, 2) : null,   // the forecast median day range (core vol-forecast hl_p50), the one range figure (2026-12-22)
       pdh: fin(s.prior?.pdh) ? s.prior.pdh : null, pdl: fin(s.prior?.pdl) ? s.prior.pdl : null, pdc: fin(s.prior?.pdc) ? s.prior.pdc : null,
-      flip: o && !o.dataWarning && fin(o.gammaFlip) ? r(o.gammaFlip, m.dp + 1) : null, callWall: o && !o.dataWarning && fin(o.callWall) ? r(o.callWall, m.dp + 1) : null,
+      flip: o && !o.dataWarning && fin(switchOf(o)) ? r(switchOf(o), m.dp + 1) : null, callWall: o && !o.dataWarning && fin(o.callWall) ? r(o.callWall, m.dp + 1) : null,
       putWall: o && !o.dataWarning && fin(o.putWall) ? r(o.putWall, m.dp + 1) : null, oiAsOf: o?.oiAsOf ?? null, expiry: null,
     };
     const ex = (expiries?.list ?? []).filter(x => x.pair === m.key).sort((a, b) => b.n - a.n)[0]; if (ex) L.expiry = { k: ex.k, n: ex.n, cap: !!ex.cap };
@@ -121,14 +123,30 @@ export const CHART_SERIES = {
   sofr: { name: 'SOFR', unit: '%', what: 'the overnight rate banks pay to borrow against Treasuries' },
 };
 
+/**
+ * THE CORE'S ANSWER ON EACH CHART (2026-12-23). The line drawn is the core macro series' own 90 readings; what is SAID about it (the level, the change, the percentile and the
+ * window it is measured in) is the core's where the core holds that quantity, so the page cannot say "higher than 88% of the last 90 readings" of a spread the site calls the
+ * 93rd percentile of the past year. facts = helixConsistency coreFacts. Returns { line (the sentence to print), last, lastDate, pct, window } or null (no core answer: the page
+ * then states the window, "the last 90 readings").
+ */
+export function coreOnChart(key, facts) {
+  const c = facts?.credit, U = facts?.rates?.ccys?.USD, u = facts?.rates?.us, day = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? '')); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]}` : ''; };
+  const y = (name, v, date, c20) => ({ line: `${name} is ${v} percent on ${day(date)}${fin(c20) ? `, ${c20 >= 0 ? 'up' : 'down'} ${Math.abs(r(c20, 1))} basis points over 20 sessions` : ''}.`, last: v, lastDate: date, pct: null, window: null });
+  if (key === 'hy' && c?.line) return { line: c.line, last: r(c.oas / 100, 3), lastDate: c.asOf, pct: c.pct, window: c.pctWindow };
+  if (key === 'us2y' && U?.y2 != null) return y('The US 2-year yield', U.y2, U.y2Date, U.y2C20);
+  if (key === 'us10y' && fin(u?.y10)) return y('The US 10-year yield', u.y10, u.y10Date, u.y10C20);
+  return null;
+}
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** chartsBlock(j): { series: { key: { key, name, unit, what, points: [[date, value]], last, min, max, rank (0-100 within the window), chg20 } }, pick } from /api/core/macro-series/points. */
-export function chartsBlock(j) {
+export function chartsBlock(j, facts = null) {
   const S = j?.series ?? {}, out = {};
   for (const [key, meta] of Object.entries(CHART_SERIES)) {
     const s = S[key]; const pts = (s?.points ?? []).filter(p => Array.isArray(p) && fin(p[1])).slice(-90); if (pts.length < 20) continue;
     const vals = pts.map(p => p[1]), last = vals.at(-1), min = Math.min(...vals), max = Math.max(...vals);
     out[key] = { key, ...meta, points: pts.map(p => [p[0], r(p[1], 3)]), last: r(last, 3), lastDate: pts.at(-1)[0], min: r(min, 3), max: r(max, 3),
-      rank: Math.round(100 * vals.slice(0, -1).filter(v => v < last).length / Math.max(1, vals.length - 1)), chg20: vals.length > 20 ? r(last - vals.at(-21), 3) : null };
+      rank: Math.round(100 * vals.slice(0, -1).filter(v => v < last).length / Math.max(1, vals.length - 1)), chg20: vals.length > 20 ? r(last - vals.at(-21), 3) : null, window: `the last ${vals.length} readings` };
+    const co = coreOnChart(key, facts); if (co) out[key].core = co;
   }
   const keys = Object.keys(out); if (!keys.length) return null;
   // the pure-code default: the series furthest toward the edge of its own window (the Editor may pick another)

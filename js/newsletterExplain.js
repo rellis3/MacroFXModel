@@ -192,11 +192,11 @@ export function fearNote(vo, credit, riskFlags) {
   };
 }
 
-export function currencyNote(strengths, cb) {
+export function currencyNote(strengths, cb, coreLine = null) {      // coreLine: the core's own sentence on who leads today (nobody inside its noise floor), used instead of naming the ends here
   const S = [...(strengths ?? [])].sort((a, b) => b.score - a.score); if (S.length < 3) return null;
   const rank = S.findIndex(s => s.ccy === 'USD') + 1, hawk = (cb ?? []).filter(c => /hawk/i.test(c.regime ?? '')).length, tot = (cb ?? []).filter(c => c.regime).length;
   return {
-    look: `${S[0].ccy} is strongest today (${pct(S[0].score, 2)}) and ${S.at(-1).ccy} weakest (${pct(S.at(-1).score, 2)}).${rank ? ` The dollar ranks ${rank} of ${S.length}.` : ''}`,
+    look: coreLine ? `${coreLine}${rank ? ` The dollar ranks ${rank} of ${S.length}.` : ''}` : `${S[0].ccy} is strongest today (${pct(S[0].score, 2)}) and ${S.at(-1).ccy} weakest (${pct(S.at(-1).score, 2)}).${rank ? ` The dollar ranks ${rank} of ${S.length}.` : ''}`,
     matters: 'In a rush to safety the dollar, the yen and the Swiss franc usually lead. A currency league table shows whether that is happening on the day, using daily prices.',
     tells: `${rank > 2 && rank <= S.length - 2 ? 'The dollar is mid-table, which does not look like a rush into dollars, and that is why the dollar claim in the story is unconfirmed. ' : rank === 1 ? 'The dollar leads, which supports a safety bid. ' : ''}${tot ? `${cap(word(hawk))} of ${word(tot)} central-bank statements read hawkish, leaning toward higher rates, even as bond yields fall. The bond market is not following central-bank language.` : ''}`.trim(),
   };

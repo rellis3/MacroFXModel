@@ -59,15 +59,24 @@ export const dayWord = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(
 export const bpText = v => `${v > 0 ? '+' : v < 0 ? '-' : ''}${Math.abs(Math.round(v))}bp`;
 
 /** FACT CHECK (helixFactCheckCore.js): the numbers yieldsScript speaks, each with its cue: the 10-year level (Yahoo ^TNX is its second source) and the 2s10s slope. */
-export function yieldsFacts(st) {
+export function yieldsFacts(st0) {
+  const st = coreStats(st0), from = st0?.core ? '/api/core/rates-read' : '/api/chapters (FRED)';
   if (!st || !num(st.y10)) return [];
-  const out = [{ kind: 'us_yield', key: '10y', value: Math.round(st.y10 * 100) / 100, date: st.asOf ?? null, cue: `ten year yield is ${st.y10.toFixed(2)} percent`, src: '/api/chapters (FRED)' }];
-  if (num(st.s) != null) out.push({ kind: 'us_curve', key: '2s10s', value: st.s, date: st.asOf ?? null, cue: 'The two to ten year slope is', src: '/api/chapters (FRED)' });
+  const out = [{ kind: 'us_yield', key: '10y', value: Math.round(st.y10 * 100) / 100, date: st.asOf ?? null, cue: `ten year yield is ${st.y10.toFixed(2)} percent`, src: from }];
+  if (num(st.s) != null) out.push({ kind: 'us_curve', key: '2s10s', value: st.s, date: st.asOf ?? null, cue: 'The two to ten year slope is', src: from });
   return out;
 }
+/**
+ * The readout with the core's answers in it (st.core = ratesFacts of /api/core/rates-read): the slope, the 10-year, their 20-session changes and their date are the core's;
+ * the landscape's own window and how many of its sessions were inverted stay the chart's (/api/chapters, history the core does not serve). Unchanged without st.core.
+ */
+export function coreStats(st) {
+  const u = st?.core?.us; if (!u || num(u.slope) == null || num(u.y10) == null) return st;
+  return { ...st, s: u.slope, y10: u.y10, inverted: u.slope < 0, flat: Math.abs(u.slope) < 10, asOf: u.y10Date ?? st.asOf, ...(num(u.slopeC20) != null && num(u.y10C20) != null ? { ds: u.slopeC20, d10: u.y10C20, sessions: 20 } : {}) };
+}
 /** The spoken script: the 2s10s slope and whether it is inverted, how it moved over the last 20 sessions, the 10 year level. */
-export function yieldsScript(st) {
-  if (!st) return null; const abs = Math.abs(Math.round(st.s));
+export function yieldsScript(st0) {
+  if (!st0) return null; const st = coreStats(st0), abs = Math.abs(Math.round(st.s));
   const shape = st.flat ? `about flat, ${abs} basis points` : st.inverted ? `inverted, ${abs} basis points below zero` : `normal, ${abs} basis points above zero`;
   const move = Math.abs(st.ds) < 2 ? 'barely changed' : st.ds > 0 ? `steepened by ${Math.round(st.ds)} basis points` : `flattened by ${Math.round(-st.ds)} basis points`;
   const ten = Math.abs(st.d10) < 2 ? 'little changed' : `${st.d10 > 0 ? 'up' : 'down'} ${Math.round(Math.abs(st.d10))} basis points`;

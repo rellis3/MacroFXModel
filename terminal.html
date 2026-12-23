@@ -517,13 +517,13 @@ function renderVol() {
 function renderBook() {
   if (!BOOKD?.ok) { $('book').innerHTML = '<div class="mut">Options book not captured.</div>'; return; }
   const warn = BOOKD.stale ? `<div class="mut" style="color:var(--warn);margin-bottom:6px">Book is ${Math.round(BOOKD.ageH ?? 0)}h old — captured once a day, and this one has not rolled.</div>` : '';
-  $('book').innerHTML = warn + `<table class="t"><thead><tr><th>Market</th><th>Spot</th><th>Put wall</th><th>Call wall</th><th>Max pain</th><th style="text-align:left;padding-left:10px">Regime</th></tr></thead><tbody>
+  $('book').innerHTML = warn + `<table class="t"><thead><tr><th>Market</th><th>Spot</th><th>Put wall</th><th>Call wall</th><th>Max pain</th><th style="text-align:left;padding-left:10px">Dealers</th></tr></thead><tbody>
     ${BOOKD.rows.map(r => `<tr><td class="k">${esc(r.label)}</td>
       <td class="num">${esc(fmtBookPx(r.spot))}</td>
       <td class="num ${r.inside === false && r.putWall != null && r.spot < r.putWall ? 'dn' : 'fl'}">${esc(fmtBookPx(r.putWall))}</td>
       <td class="num ${r.inside === false && r.callWall != null && r.spot > r.callWall ? 'up' : 'fl'}">${esc(fmtBookPx(r.callWall))}</td>
       <td class="num fl">${esc(fmtBookPx(r.maxPain))}</td>
-      <td style="text-align:left;padding-left:10px"><span class="tg ${r.regime === 'PIN' ? 'g' : r.regime === 'BREAKOUT' ? 'w' : ''}">${esc(r.regime ?? '—')}</span></td></tr>`).join('')}
+      <td style="text-align:left;padding-left:10px"><span class="tg" title="Dealers estimated, assuming they own the calls and sold the puts">${esc({ PIN: 'long gamma', BREAKOUT: 'short gamma' }[r.regime] ?? '—')}</span></td></tr>`).join('')}
   </tbody></table><div class="mut" style="margin-top:7px">Descriptive only. Max pain was tested here on 2026-09-10 and came back null; the walls have never been tested.</div>`;
 }
 

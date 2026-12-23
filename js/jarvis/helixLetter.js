@@ -27,7 +27,7 @@ import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { londonDate } from '../terminal/mediaCore.js';
 import { editorPack, EDITOR_SYSTEM, editorPrompt, applyEditor, readingStats, EDITOR_VERSION } from './helixEditorCore.js';
 import { gradeWatch } from './helixLetterData.js';
-import { contradictions, editionParts, issueLine } from './helixConsistency.js';
+import { correctFields, correctionNote, consistencyRecord } from './helixConsistency.js';
 import { pushOk } from './helixBroadcast.js';
 
 const INDEX_KEY = 'helix/letter/index.json', KEEP = 400, LIST_TTL = 60_000, ED_TTL = 10 * 60_000;
@@ -46,6 +46,23 @@ export async function mount(app, deps) {
   const today = () => londonDate(Date.now());
   const readMode = async () => { try { const v = kv?.get ? await kv.get(EDITOR_KV) : null; const m = (typeof v === 'string' ? JSON.parse(v) : v)?.mode; return MODES.has(m) ? m : 'live'; } catch { return 'live'; } };      // owner 2026-12-11: "switch it on" (live unless the switch says otherwise)
 
+  // THE ONE CONSISTENCY CHECK ON EVERY ISSUE BEFORE IT IS STORED (daily since 2026-12-22 as a report; since 2026-12-23 all five kinds, and corrected): a figure the core
+  // holds is put right, any other contradicting sentence is replaced by the core's or taken out, and the owner gets one line. An issue is never held back. e is changed in
+  // place; the words the programme spoke are the same scene texts, so a finding also means a scene has drifted and needs a fix. An error leaves the issue as it was.
+  async function coreCheck(e, what, facts0 = null, skip = null) {
+    try {
+      const facts = facts0 ?? (typeof deps.coreFacts === 'function' ? await deps.coreFacts(e.date) : null);
+      if (!facts) { e.consistency = { at: new Date().toISOString(), checked: false }; return; }
+      const r = correctFields({ standfirst: e.standfirst, lead: e.lead, sections: e.sections, story: e.story }, facts, { skip, drop: ['id', 'view', 'figure', 'figLabel', 'name'] });
+      e.consistency = { checked: true, ...consistencyRecord(r, new Date().toISOString()) };
+      if (!r.changed) return;
+      const v = r.value, some = a => (Array.isArray(a) ? a.filter(t => String(t ?? '').trim()) : a);
+      const sections = (v.sections ?? []).map(s => ({ ...s, items: (s.items ?? []).filter(i => String(i?.text ?? '').trim()) })).filter(s => s.items.length);
+      e.standfirst = some(v.standfirst); e.lead = some(v.lead); if (sections.length) e.sections = sections;      // never an issue with no sections: then they stay as written
+      if (v.story) e.story = { ...v.story, stories: (v.story.stories ?? []).filter(x => x.title && x.text) };
+      if (typeof deps.consistencyNote === 'function') Promise.resolve(deps.consistencyNote(correctionNote(r, what, 'The issue was published.'))).catch(() => {});
+    } catch (err) { e.consistency = { at: new Date().toISOString(), checked: false, error: String(err?.message ?? err).slice(0, 160) }; }
+  }
   // THE EDITOR: one call for one edition; never throws (a failure is stored as { ok: false, error } so the compare view says why)
   async function runEditor(e, prevEntry) {
     if (typeof deps.callModel !== 'function') return { ok: false, error: 'no model on this server' };
@@ -110,7 +127,8 @@ export async function mount(app, deps) {
     let plan = null; try { plan = planWeek('weekly', blk, { have: () => true, hour: 9, short: false, date: null, look: false }); } catch (err) { plan = null; }      // look:false: the video's "on screen" lines stay out of print
     const items = (plan?.items ?? []).map(it => (typeof it?.text === 'string' ? { ...it, text: capStarts(it.text) } : it));
     const [cot, charts] = await Promise.all([deps.selfJson?.('/api/core/cot').catch(() => null), deps.selfJson?.('/api/core/macro-series/points?keys=hy,ig,us2y,us10y,tips,bei,tp10,vix,dxy,sofr').catch(() => null)]);
-    const e = buildWeeklyEdition({ blk, items, ed, sat, label: k => { try { return plainMarket(k) || k; } catch { return k; } }, extras: { cot, charts } });
+    const e = buildWeeklyEdition({ blk, items, ed, sat, label: k => { try { return plainMarket(k) || k; } catch { return k; } }, extras: { cot, charts, facts: blk.core ?? null } });
+    if (blk.core) await coreCheck(e, `Helix Letter, the week ${sat} (and its video script)`, blk.core);      // an older week carries no facts of its own and is left as it was
     const v = validEdition(e); if (!v.ok) return v;
     const old = await r2.getJSON(`helix/letter/${v.id}.json`).catch(() => null);
     if (old?.builtAt) e.builtAt = old.builtAt;      // a rebuild keeps its first time (the video hold counts from it)
@@ -134,7 +152,8 @@ export async function mount(app, deps) {
     let plan = null; try { plan = planWeek('weekahead', blk, { have: () => true, hour: 18, short: false, date: null, look: false }); } catch (err) { plan = null; }
     const items = (plan?.items ?? []).map(it => (typeof it?.text === 'string' ? { ...it, text: capStarts(it.text) } : it));
     const [cot, charts] = await Promise.all([deps.selfJson?.('/api/core/cot').catch(() => null), deps.selfJson?.('/api/core/macro-series/points?keys=hy,ig,us2y,us10y,tips,bei,tp10,vix,dxy,sofr').catch(() => null)]);
-    const e = buildWeekAheadEdition({ blk, items, sun: day, extras: { cot, charts } });
+    const e = buildWeekAheadEdition({ blk, items, sun: day, extras: { cot, charts, facts: blk.core ?? null } });
+    await coreCheck(e, `Helix Letter, the week ahead ${day} (and its video script)`, blk.core ?? null);
     const v = validEdition(e); if (!v.ok) return v;
     const old = await r2.getJSON(`helix/letter/${v.id}.json`).catch(() => null);
     if (!e.calendar.length && old?.calendar?.length) { console.warn(`[helix-letter] week-ahead issue ${v.id}: this build had no calendar; the stored issue (${old.calendar.length} releases) is kept`); return { ok: false, error: 'no calendar in this build; the stored issue is kept' }; }
@@ -169,6 +188,7 @@ export async function mount(app, deps) {
     }
     const e = buildSpecialEdition({ snap, sc, caveat: SC_CAVEAT, releaseKey, video, title });
     if (!e) return { ok: false, error: 'no special issue (release key?)' };
+    await coreCheck(e, `Helix Letter, release special ${e.id}`, null, ['policy-rate']);      // the decision that has just printed is newer than the core's policy rate
     const v = validEdition(e); if (!v.ok) return v;
     await r2.putJSON(`helix/letter/${v.id}.json`, e);
     const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] };
@@ -198,14 +218,8 @@ export async function mount(app, deps) {
       const v = validEdition(req.body); if (!v.ok) return res.status(400).json(v);
       if (!r2On()) return res.json({ ok: false, error: 'R2 not configured' });
       const e = { ...req.body, id: v.id };
-      // THE ONE CONSISTENCY CHECK on the programme's own words (the video script and the paper are the same scene texts): stored on the edition and sent to
-      // the owner when it finds anything. It never blocks: the scenes read the core themselves, so a finding here means a scene has drifted and needs a fix.
-      if (DAILY(e) && typeof deps.coreFacts === 'function') {
-        try { const facts = await deps.coreFacts(e.date), found = facts ? contradictions(editionParts({ ...e, editor: null }), facts) : [];
-          e.consistency = { at: new Date().toISOString(), checked: !!facts, found: found.slice(0, 20) };
-          if (found.length && typeof deps.consistencyNote === 'function') Promise.resolve(deps.consistencyNote(`Helix Letter ${v.id} (and its video script): ${found.length} contradiction${found.length === 1 ? '' : 's'} with the core in the programme's own words.\n${found.slice(0, 5).map(x => `- ${issueLine(x)}`).join('\n')}`)).catch(() => {});
-        } catch (err) { e.consistency = { at: new Date().toISOString(), checked: false, error: String(err?.message ?? err).slice(0, 160) }; }
-      }
+      // the one consistency check on the programme's own words (the video script and the paper are the same scene texts)
+      if (DAILY(e)) await coreCheck(e, `Helix Letter ${v.id} (and its video script)`);
       await r2.putJSON(`helix/letter/${v.id}.json`, e);
       const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] };
       const editions = [indexEntry(e), ...(idx.editions ?? []).filter(x => x.id !== v.id)].sort(newestFirst).slice(0, KEEP);

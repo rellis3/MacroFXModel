@@ -42,9 +42,9 @@ console.log('[latestAndPrevious]');
 
 console.log('[calendar sanity]');
 {
-  ok('8 meetings for 2026', ECB_MEETINGS.length === 8, ECB_MEETINGS.length);
+  for (const y of ['2026', '2027']) ok(`8 meetings for ${y}`, ECB_MEETINGS.filter(m => m.date.startsWith(y)).length === 8);
   ok('dates strictly increasing', ECB_MEETINGS.every((m, i) => i === 0 || m.date > ECB_MEETINGS[i - 1].date));
-  ok('4 projections meetings (Mar/Jun/Sep/Dec)', ECB_MEETINGS.filter(m => m.projections).length === 4);
+  for (const y of ['2026', '2027']) ok(`4 projections meetings in ${y} (Mar/Jun/Sep/Dec)`, ECB_MEETINGS.filter(m => m.projections && m.date.startsWith(y)).map(m => m.date.slice(5, 7)).join() === '03,06,09,12');
 }
 
 if (failures) { console.error(`\n${failures} FAILURE(S)`); process.exit(1); }

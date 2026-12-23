@@ -59,3 +59,8 @@ test('a drawn row matches its event by time, country and name', () => {
   const sig = rowSignature(e); assert.deepEqual(sig, { time: '13:30', country: 'US', event: 'Core CPI MoM' });
   assert.ok(sameRow(sig, { time: '13:30', country: 'US', event: 'Core CPI MoM' })); assert.ok(!sameRow(sig, { time: '14:30', country: 'US', event: 'Core CPI MoM' }));
 });
+test('a scorecard reads an actual that landed later from the one calendar', async () => {
+  const { scorecardLines } = await import('./calendarDrillsCore.js'), card = { country: 'GB', ms: 5, prints: [{ event: 'Official Bank Rate', actual: null, estimate: '4.25%' }] };
+  assert.match(scorecardLines(card).head, /not on the feed yet/);
+  assert.match(scorecardLines(card, { rowOf: (c, e, ms) => (c === 'GB' && ms === 5 ? { actual: '4.00%', estimate: '4.25%' } : null) }).head, /Official Bank Rate: 4\.00%, lower than the 4\.25% expected/);
+});

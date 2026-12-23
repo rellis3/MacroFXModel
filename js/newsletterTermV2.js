@@ -23,6 +23,8 @@ import { auditStatus } from './evidenceAudit.js';
 import { renderPosterV2 } from './newsletterTermV2Poster.js';
 import * as M from './newsletterTermV2More.js';
 import { wrapLines } from './newsletterTermV2Wrap.js';
+import { fedWindows, strengthFeed } from './newsletterCore.js';
+import { correctHtml, consistencyRecord } from './jarvis/helixConsistency.js';
 
 const { esc, fmt, CSS_PAL, HEX_PAL, LIGHT_PAL, MONO, SANS } = G;
 const { clean, fit, safeProse, sentencesUpTo, Dedupe } = P;
@@ -81,7 +83,8 @@ export function shortReason(t, max = 96) {
  * Returns { date, asOf, headline, standfirst, stories: [...], takeaways: [...], poster: {...}, words }. A story with `na` is a "not available" note, never blank.
  */
 export function buildModel(data, nowMs = Date.now()) {
-  const d = data ?? {}, S = d.S, run = d.RUN?.ok ? d.RUN : null, asOfMs = Date.parse(S?.horizons?.['1H']?.to ?? '') || nowMs, asOf = `${hhmm(asOfMs)} UTC`;
+  // THE CORE'S ANSWERS (2026-12-23, js/newsletterCore.js): the facts block every Helix writer quotes, the core currency board and the core central-bank pricing
+  const d = data ?? {}, S = strengthFeed(d.S), facts = d.CORE?.facts ?? null, run = d.RUN?.ok ? d.RUN : null, asOfMs = Date.parse(S?.horizons?.['1H']?.to ?? '') || nowMs, asOf = `${hhmm(asOfMs)} UTC`;
   const stories = [], dd = new Dedupe(), add = s => { stories.push(s); return s; }, na = (id, beat, title, why) => add({ id, beat, title, na: why });
   const para = t => { const x = dd.take(t); return x || ''; };
   const standDone = (() => { const di0 = P.deskIssue(run); return di0?.standfirst ? para(di0.standfirst) : ''; })();
@@ -89,7 +92,7 @@ export function buildModel(data, nowMs = Date.now()) {
   const tiles = (d.VC?.tiles ?? []).filter(t => t?.clock && fin(t.clock.used)), busy = tiles.length ? tiles.reduce((a, b) => (b.clock.used > a.clock.used ? b : a)) : null;
   const frames = d.CV?.frames ?? [], cur = frames.at(-1), at = i => frames[Math.max(0, frames.length - 1 - i)];
   const ghosts = frames.length > 5 ? [{ frame: at(5), label: '1w' }, { frame: at(21), label: '1m' }, { frame: at(60), label: '3m' }].filter(g => g.frame && g.frame !== cur) : [];
-  const q = d.REG?.quadrant, di = P.deskIssue(run), cc = run ? P.currencyCases(run) : null, rul = run ? P.ruling(run) : null;
+  const q = d.REG?.quadrant, di = P.deskIssue(run), cc = run ? P.currencyCases(run) : null, rul = run ? P.ruling(run, facts) : null;
   const bundle = d.BUNDLE?.series ? d.BUNDLE : null, rank = bundle ? rankBundle(bundle) : null, ws = d.WS?.tiles ?? [];
 
   // ───────────────────────────── shared pieces used by several stories ─────────────────────────────
@@ -101,12 +104,12 @@ export function buildModel(data, nowMs = Date.now()) {
     calRows.push({ ms: r.ms, time: hhmm(r.ms), uk: lonHm(r.ms), hours: (r.ms - nowMs) / 3600e3, ccy: r.country, name: clean(r.event), text: `estimate ${r.estimate ?? 'n/a'}, previous ${r.prev ?? 'n/a'}`, drill: sim ? `In past prints the 30-minute move has typically been ${sim.medSpike} times an ordinary half-hour (${sim.events} prints); next-day direction was close to a coin flip.` : '' });
     if (calRows.length >= 6) break;
   }
-  const winds = (d.FED?.windows ?? []).slice(0, 4);
+  const winds = fedWindows(d.FED);      // what futures price at each of the next four meetings: the core's own path (until 2026-12-23 the Atlanta Fed tracker's odds, a second answer to one question)
   const teach = (key, tells) => ({ what: M.TEACH[key].what, why: M.TEACH[key].why, tells, unc: M.TEACH[key].unc });
   const FLIP_RE = /^(what would flip|the (?:named )?flip|the ruling flips)/i;
 
   // ───────────────────────────── AT A GLANCE ─────────────────────────────
-  const strip = M.mastheadStrip(bundle, d.FC), eve = (d.ARCH?.issues ?? []).find(i => i.kind === 'desk-evening' && String(i.date) < ukDate(nowMs));
+  const p50 = facts?.ranges?.rows ?? null, strip = M.mastheadStrip(bundle, p50 ? { instruments: Object.fromEntries(Object.entries(p50).map(([k, v]) => [k, { hl_median: v.p50 }])) } : null), eve = (d.ARCH?.issues ?? []).find(i => i.kind === 'desk-evening' && String(i.date) < ukDate(nowMs));
   if (strip) add({ id: 'strip', beat: 'At a glance', title: 'The key markets at the last close', strip: strip.map(r => ({ ...r, pctText: fmt(r.pct, 2) + '%', multText: r.mult.toFixed(1) + '×' })), paras: [eve?.subject ? para(`Yesterday in one line, from the evening edition: ${clean(eve.subject).replace(/^evening:\s*/i, '')}.`) : '', para(M.biggestLine(strip))].filter(Boolean),
     how: '× is the move divided by the market\'s forecast median day range (high to low), so 1× is a typical whole day.', chips: [ev('calendar-range-profile', 'Range size')].filter(Boolean), asOf: `closes to ${strip[0].date}` });
   if (calRows.length) add({ id: 'clock', beat: 'At a glance', title: 'On the clock (UK time)', rows: calRows.slice(0, 5).map(r => ({ time: r.uk, ccy: r.ccy, name: r.name, text: '', drill: '' })), how: 'High-impact releases in the next day and a half, in UK time. What each has done to markets before is under Coming up, later in the issue.', chips: [ev('surprise-size', 'Surprise size')].filter(Boolean), asOf });
@@ -142,7 +145,7 @@ export function buildModel(data, nowMs = Date.now()) {
     if (ps.length || ws.length) add({ id: 'backdrop', beat: 'Today', title: 'The backdrop', paras: ps, lights: ws.length ? ws.map(t => ({ label: t.label, level: t.level, detail: clean(t.detail) })) : null, how: 'The lights are OK, WATCH or STRESS for each gauge, with its own number.', asOf });
     else na('backdrop', 'Today', 'The backdrop', 'the desk run and the stress board were not available');
   }
-  const bt = M.backdropTable(bundle, { winds, ws, stress: d.WS?.overall });
+  const bt = M.backdropTable(bundle, { winds, ws, stress: d.WS?.overall, facts });
   if (bt) add({ id: 'backdrop-table', beat: 'Today', title: 'The backdrop: rates, credit, fear and the dollar', table: { head: ['Market', 'Now', 'As of', 'Last move', 'What it measures'], rows: bt.map(r => [r.name, r.now, r.asOf, r.chg || '–', r.measures]) }, teach: teach('backdrop', `Ten readings give the day's common language. The ${bt[0].name.toLowerCase()} is ${bt[0].now} (${bt[0].chg || 'no change'}) and the ${bt.find(r => /junk/i.test(r.name))?.name.toLowerCase() ?? 'credit spread'} reads ${bt.find(r => /junk/i.test(r.name))?.now ?? 'n/a'}.`), chips: [], asOf: `closes to ${bundle?.to ?? ''}` });
   const ym = M.yieldsMadeOf(bundle);
   if (ym) add({ id: 'yields', beat: 'Today', title: 'What the move in yields is made of', svg: M.yieldBar(CSS_PAL, ym), teach: teach('yields', `The 10-year yield ${ym.d10 >= 0 ? 'rose' : 'fell'} ${Math.abs(Math.round(ym.d10))}bp between ${ym.from} and ${ym.to}: the real yield ${M.signed(ym.dReal, 0, 'bp')} (${ym.shareReal}% of the move) and expected inflation ${M.signed(ym.dBei, 0, 'bp')} (${ym.shareBei}%). ${ym.textbook}`), asOf: `shared dates ${ym.from} to ${ym.to}` });
@@ -152,7 +155,8 @@ export function buildModel(data, nowMs = Date.now()) {
   const heat = G.heatStrip(CSS_PAL, S);
   if (heat) {
     const lead = order[0], lag = order.at(-1), h4 = S.horizons['4H'], cur2 = di?.byTitle('currenc'), dv = M.deskVsPrice(S, run);
-    const tells = `Over a week ${lead} is the strongest currency (${fmt(sc1w[lead])} typical moves) and ${lag} the weakest (${fmt(sc1w[lag])}). ${h4?.available ? `Over the last four hours ${h4.leader} leads and ${h4.laggard} trails. ` : ''}${Object.values(S.horizons).some(h => h.sinceClose) ? 'A window marked "since close" starts at the Friday close because the market was shut at its start.' : ''}`;
+    const w1n = S.horizons['1W'], ends = (w, when) => (w.leader && w.laggard ? `${when} ${w.leader} leads and ${w.laggard} trails. ` : w.leader ? `${when} ${w.leader} leads, with no clear weakest. ` : w.laggard ? `${when} there is no clear leader; ${w.laggard} trails. ` : `${when} there is no clear leader: the gaps at both ends are inside ordinary noise. `);
+    const tells = `${facts?.strength?.line ? `${facts.strength.line} ` : ''}${ends(w1n, 'Over a week')}${h4?.available ? ends(h4, 'Over the last four hours') : ''}${Object.values(S.horizons).some(h => h.sinceClose) ? 'A window marked "since close" starts at the Friday close because the market was shut at its start.' : ''}`;
     add({ id: 'strength', beat: 'Today', title: 'Which currencies are firm: what price says', svg: heat, teach: teach('strength', para(tells)), asOf });
     if (dv?.ok) add({ id: 'deskvs', beat: 'Today', title: 'Desk read against what price did', paras: [para(`These are two different things. The desk read is the analysts' morning view of each currency (-2 weak to +2 firm). The price read is what the candles did: firm when both the 4-hour and 1-day strength are at least +0.5 typical moves (a typical move is the median move for the window, about 0.67 of a standard deviation), weak when both are at most −0.5. ${dv.line}`)].filter(Boolean),
       table: { head: ['Currency', 'Desk read', '4H price (typical moves)', '1D price (typical moves)', 'Price read', 'Desk and price'], rows: dv.rows.map(r => [r.ccy, r.bias == null ? 'none' : `${r.bias > 0 ? '+' : ''}${r.bias}`, M.signed(r.s4h, 1), M.signed(r.s1d, 1), r.read, r.state]) }, how: 'Where they disagree it is flagged in words; neither is a signal, and a disagreement says one view is early or late, not which is right.', chips: [{ label: 'Desk direction reads', verdict: 'CONTEXT, NOT A SIGNAL' }], asOf: `run ${run?.date ?? ''}` });
@@ -165,9 +169,9 @@ export function buildModel(data, nowMs = Date.now()) {
 
   // rates: two exhibits side by side
   const rcb = P.analystHeadlines(run, ['rates_cb', 'yields_curve']).map(x => para(x.text)).filter(Boolean), cv = cur ? G.curveChart(CSS_PAL, cur, ghosts) : '', fedSvg = G.fedBars(CSS_PAL, winds);
-  if (cv) add({ id: 'curve', beat: 'Today', half: true, title: 'The US curve against its own past shape', svg: cv, teach: teach('curve', [para(`The 2s10s slope is ${cur.data.s2s10 ?? 'n/a'}bp${ghosts[1]?.frame?.data?.s2s10 != null ? `, against ${ghosts[1].frame.data.s2s10}bp a month ago` : ''}; official prints, last close ${cur.t}.`), ...rcb.slice(0, 1)].filter(Boolean).join(' ')), asOf: `last close ${cur.t}` });
+  if (cv) add({ id: 'curve', beat: 'Today', half: true, title: 'The US curve against its own past shape', svg: cv, teach: teach('curve', [para(`The 2s10s slope is ${fin(facts?.rates?.us?.slope) ? `${facts.rates.us.slope}bp on ${facts.rates.us.slopeDate}${fin(facts.rates.us.slopeC20) ? `, ${facts.rates.us.slopeC20 > 0 ? 'steeper' : 'flatter'} by ${Math.abs(facts.rates.us.slopeC20)}bp over 20 sessions` : ''}` : 'not available from the core today'}; the picture is the official prints to ${cur.t}.`), ...rcb.slice(0, 1)].filter(Boolean).join(' ')), asOf: `last close ${cur.t}` });
   else na('curve', 'Today', 'The US curve against its own past shape', 'the curve history was not available');
-  if (fedSvg) add({ id: 'fed', beat: 'Today', half: true, title: 'What the Fed futures price', svg: fedSvg, teach: teach('fed', [para(`The market prices ${Math.round(winds[0].hike)}% for a rise by ${new Date(`${winds[0].ref}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}${winds[1] ? ` and ${Math.round(winds[1].hike)}% by ${new Date(`${winds[1].ref}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}` : ''}.`), ...rcb.slice(1, 2)].filter(Boolean).join(' ')), chips: [{ label: 'Rate path', verdict: 'PRICED, NOT FORECAST' }], asOf });
+  if (fedSvg) add({ id: 'fed', beat: 'Today', half: true, title: 'What the Fed futures price', svg: fedSvg, teach: teach('fed', [para(`${pricedAt(winds[0], 'Futures price')}${winds[1] ? `, and ${pricedAt(winds[1], '')}` : ''}${winds[0].asOf ? ` (as of ${winds[0].asOf})` : ''}.`), ...rcb.slice(1, 2)].filter(Boolean).join(' ')), chips: [{ label: 'Rate path', verdict: 'PRICED, NOT FORECAST' }], asOf });
   else na('fed', 'Today', 'What the Fed futures price', 'the Fed path was not available');
 
   const dl = G.dialsGrid(CSS_PAL, tiles), vh = P.analystHeadlines(run, ['vol_iv']).map(x => para(x.text)).filter(Boolean);
@@ -204,12 +208,12 @@ export function buildModel(data, nowMs = Date.now()) {
     add({ id: 'range', beat: 'What could happen', title: 'Nasdaq: the range a day like this usually covers', svg: G.rangeBand(CSS_PAL, { price, open, up: lad.oh, down: lad.ol, high: hi, low: lo }), reach: shown.length ? shown.map(r => ({ k: r.k, upLevel: r.up.level, upP: r.up.p, downLevel: r.down.level, downP: r.down.p })) : null,
       teach: teach('range', [para(`From the open, the median Nasdaq session reaches ${lad.oh.p50}% up and ${lad.ol.p50}% down; one session in four reaches ${lad.oh.p75}% up or ${lad.ol.p75}% down, and one in ten reaches ${lad.oh.p90}% up or ${lad.ol.p90}% down. Today the price is ${price.toLocaleString('en-GB', { maximumFractionDigits: 1 })} against an open of ${open.toLocaleString('en-GB', { maximumFractionDigits: 1 })}.`), one && fin(one.up.p) ? para(`Measured in the day's own σ, a move to ${Math.round(one.up.level).toLocaleString('en-GB')} (one σ up) has about a ${Math.round(one.up.p * 100)}% chance of being touched before the day ends, and a move to ${Math.round(one.down.level).toLocaleString('en-GB')} (one σ down) about ${Math.round((one.down.p ?? 0) * 100)}%.`) : ''].filter(Boolean).join(' ')), chips: [ev('calendar-range-profile', 'Range'), ev('band-reach-from-here', 'Level reach')].filter(Boolean), asOf: `price ${asOf}` });
   } else na('range', 'What could happen', 'Nasdaq: the range a day like this usually covers', 'the forecast or the price bars were not available');
-  const paths = sessionPaths(d.BARS15?.bars, fc?.hl_median, nowMs);
+  const paths = sessionPaths(d.BARS15?.bars, facts?.ranges?.rows?.NQ?.p50 ?? null, nowMs);
   if (paths.past.length >= 3) add({ id: 'ghosts', beat: 'What could happen', half: true, title: 'Nasdaq: how the last sessions unfolded', paras: [para(`Each faint line is one of the last ${paths.past.length} London days, from its open, in units of today's forecast median range, so they lie on top of each other. ${paths.today ? `Today so far is ${fmt(paths.today.pts.at(-1)[1], 2)} of a median range from the open.` : 'Today has not started yet.'} The spread of the ghosts shows how different days can be from the same start; they show how big days have been, not which way the next one goes.`)].filter(Boolean), svg: G.ghostPaths(CSS_PAL, paths.past, paths.today), how: 'Faint violet lines are past sessions; gold is today.', asOf: `${paths.past[0].label} to ${paths.past.at(-1).label}` });
-  const oiE = d.OI?.data?.NAS100_USD ?? d.OI?.NAS100_USD;
-  if (oiE && fin(price)) {
-    const unit = oiE.refMove?.move ?? null, lv = [['call wall', oiE.callWall], ['gamma flip', oiE.gexFlip], ['max pain', oiE.maxPain], ['put wall', oiE.putWall], ['snapshot spot', oiE.spot]].filter(x => fin(x[1])).map(([label, p]) => ({ label, price: p }));
-    add({ id: 'levels', beat: 'What could happen', half: true, title: 'Nasdaq: option levels against the price', paras: [para(`The open-interest capture puts the call wall at ${Math.round(oiE.callWall).toLocaleString('en-GB')}, the put wall at ${Math.round(oiE.putWall).toLocaleString('en-GB')} and the gamma flip at ${Math.round(oiE.gexFlip).toLocaleString('en-GB')}. Price is ${fmt((oiE.callWall - price) / (unit || 1), 1)}σ below the call wall and ${fmt((price - oiE.putWall) / (unit || 1), 1)}σ above the put wall. Tests on this desk found these levels describe where price is, not where it will go.`)].filter(Boolean), svg: G.levelLadder(CSS_PAL, lv, price, unit), how: 'Dashed lines are option levels; gold is the price now; the note is the distance in σ.', chips: [ev('gex-range', 'Option levels')].filter(Boolean), asOf: `capture ${oiE.savedAt ?? 'saved'}` });
+  const oiRaw = d.OI?.data?.markets?.NAS100_USD ?? null, oiE = oiRaw?.gamma ? { ...oiRaw, gammaFlip: oiRaw.gamma.switchPrice } : oiRaw;   // the flip is the one gamma read's switch price (js/gammaState.js)      // the core's option positions (js/core/oi.js), the flip and walls the Letter and the terminal print
+  if (oiE && !oiE.dataWarning && fin(price) && [oiE.callWall, oiE.putWall, oiE.gammaFlip].every(fin)) {
+    const unit = null, off = (w, name) => `${Math.abs((price / w - 1) * 100).toFixed(1)}% ${price < w ? 'below' : 'above'} the ${name}`, lv = [['call wall', oiE.callWall], ['gamma flip', oiE.gammaFlip], ['max pain', oiE.maxPain], ['put wall', oiE.putWall], ['snapshot spot', oiE.spot]].filter(x => fin(x[1])).map(([label, p]) => ({ label, price: p }));
+    add({ id: 'levels', beat: 'What could happen', half: true, title: 'Nasdaq: option levels against the price', paras: [para(`The open-interest capture puts the call wall at ${Math.round(oiE.callWall).toLocaleString('en-GB')}, the put wall at ${Math.round(oiE.putWall).toLocaleString('en-GB')} and the gamma flip at ${Math.round(oiE.gammaFlip).toLocaleString('en-GB')}. Price is ${off(oiE.callWall, 'call wall')} and ${off(oiE.putWall, 'put wall')}. Tests on this desk found these levels describe where price is, not where it will go.`)].filter(Boolean), svg: G.levelLadder(CSS_PAL, lv, price, unit), how: 'Dashed lines are option levels; gold is the price now.', chips: [ev('gex-range', 'Option levels')].filter(Boolean), asOf: `capture ${oiE.savedAt ?? 'saved'}` });
   }
 
   // ───────────────────────────── BACK PAGE ─────────────────────────────
@@ -220,9 +224,9 @@ export function buildModel(data, nowMs = Date.now()) {
   // ───────────────────────────── assemble ─────────────────────────────
   const lead = order[0], lag = order.at(-1), headline = di?.subject || (lead ? `${lead} leads the week, ${lag} trails` : 'The terminal today');
   const stand2 = standDone || stories.find(s => s.id === 'strength')?.paras?.[0] || '';
-  const push = run && lead ? { [lead]: P.ccyPhrase(run, lead, 'firm'), [lag]: P.ccyPhrase(run, lag, 'weak') } : {}, takeaways = buildTakeaways({ push, sc, rank, q, ws, lead, lag, sc1w, cc, cur, ghosts, winds, lad, price, one: null, calRows, tiles, busy, fc, bars5, nowMs, asOf });
+  const push = run && lead ? { [lead]: P.ccyPhrase(run, lead, 'firm'), [lag]: P.ccyPhrase(run, lag, 'weak') } : {}, takeaways = buildTakeaways({ push, sc, rank, q, ws, lead, lag, sc1w, cc, cur, ghosts, winds, lad, price, one: null, calRows, tiles, busy, fc, bars5, nowMs, asOf, facts });
   const model = { date: longDate(asOfMs), asOf, asOfMs, headline, standfirst: stand2, stories, takeaways, stress: d.WS?.overall ?? null, regime: q ? String(q.name).toUpperCase() : null,
-    poster: { S, sc1w, sc4h, order, cur, ghosts, winds, tiles, lights: ws, q, asOf, date: longDate(asOfMs), takeaways, ...posterFacts({ d, run, rul, sc, rank, order, sc1w, sc4h, calRows, winds, ws, headline, nowMs }) } };
+    poster: { S, sc1w, sc4h, order, cur, ghosts, winds, tiles, lights: ws, q, asOf, date: longDate(asOfMs), takeaways, ...posterFacts({ d, core: facts, run, rul, sc, rank, order, sc1w, sc4h, calRows, winds, ws, headline, nowMs }) } };
   model.words = proseWords(model);
   return model;
 }
@@ -236,14 +240,16 @@ export function shortClause(t, max = 66) {
   const y = c > max * 0.55 ? cut.slice(0, c) : cut.replace(/\s+\S*$/, '');
   return y.replace(/[,;:\s]+$/, '').replace(/\b(a|an|the|of|to|in|on|at|by|with|and|or|into|against|than)$/i, '').trim();
 }
+/** "Futures price +22bp at the 27 Jan meeting (an 88% chance of a rise)" from one of the core's meetings. */
+const pricedAt = (w, lead) => `${lead ? `${lead} ` : ''}${fmt(w.stepBp, 0)}bp at the ${new Date(`${w.ref}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })} meeting (${Math.max(w.hike, w.cut)}% for a ${w.stepBp < 0 ? 'cut' : 'rise'})`;
 const RISK_LABEL = { USD: 'Dollar', RISK: 'Risk-on', CARRY: 'Carry', COMMOD: 'Commodities', RATES: 'Rates' };
 const lonHm = ms => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London', hour12: false });
 /** The facts the poster draws, from the same routes and the same desk run as the written issue (nothing invented; a missing source leaves its field null). */
-function posterFacts({ d, run, rul, sc, rank, order, sc1w, sc4h, calRows, winds, ws, headline, nowMs }) {
+function posterFacts({ d, core, run, rul, sc, rank, order, sc1w, sc4h, calRows, winds, ws, headline, nowMs }) {
   const tone = rul?.tone || null, verdict = evidenceChip('credit-leads-equities', 'x')?.verdict ?? null;
   const rf = ws.find(t => /risk flags/i.test(t.label)), cr = d.CRED?.rows ?? [], ccc = cr.find(r => r.id === 'BAMLH0A3HYC'), ig = cr.find(r => r.id === 'BAMLC0A0CM');
   const lvl = (x, hi, mid) => (x >= hi ? 'stress' : x >= mid ? 'watch' : 'ok');
-  const foundation = ccc ? { level: lvl(ccc.pctile5y, 95, 80), word: ccc.pctile5y >= 95 ? 'Credit stress' : ccc.pctile5y >= 80 ? 'Credit strained' : 'Credit sound' } : null;
+  const foundation = ccc ? { level: lvl(ccc.pctile5y, 95, 80), word: core?.credit ? `HY ${Math.round(core.credit.oas)} bp` : `CCC ${Math.round(ccc.oas)} bp` } : null;      // the figure, not a word of our own for it
   const surface = rf ? { level: rf.level, word: rf.level === 'ok' ? 'Calm' : rf.level === 'watch' ? 'Edgy' : 'Stressed' } : null;
   // Liquidity reading: information only since 2026-12-12 (owner). No BLOCKED / OPEN verdict and no stress level from it.
   const g0 = d.GATE?.instruments ? Object.values(d.GATE.instruments)[0] : null, NLW = { rising: 'ADDING', falling: 'DRAINING', flat: 'NORMAL PACE' };
@@ -256,8 +262,8 @@ function posterFacts({ d, run, rul, sc, rank, order, sc1w, sc4h, calRows, winds,
   const ladder = order.map(c => ({ ccy: c, w1: sc1w[c], w4: sc4h?.[c] ?? null, word: sc1w[c] >= 1 ? 'Firm' : sc1w[c] <= -1 ? 'Weak' : 'Neutral' }));
   const seen = new Set(), events = []; for (const r of calRows) { const kk = r.time + '|' + r.ccy; if (seen.has(kk)) continue; seen.add(kk); events.push({ name: r.name, ccy: r.ccy, time: lonHm(r.ms) }); if (events.length >= 3) break; }
   const br = run?.debate?.bookRisk?.summary, risk = br?.factors?.length ? { enb: br.effectiveBets ?? null, factors: br.factors.filter(f => f.share >= 0.03).sort((a, b) => b.share - a.share).map(f => ({ label: RISK_LABEL[f.key] ?? f.key, share: f.share })) } : null;
-  const w0 = winds?.[0], fedLine = w0 ? `Fed futures price ${Math.round(w0.hike)}% for a rise by ${new Date(w0.ref + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}.` : null;
-  const caution = !tone ? 'The desk run was not available, so there is no ruling to show.' : /off/.test(tone) ? `Means caution, not a directional equity call${verdict === 'NULL' ? `: credit stress has not led equities in the desk's tests` : ''}.` : /on/.test(tone) ? 'The desk reads conditions as supportive of risk. That is context, not a tested signal.' : 'The desk has no strong lean today.';
+  const w0 = winds?.[0], fedLine = w0 ? `Fed on ${new Date(`${w0.ref}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}: ${fmt(w0.stepBp, 0)}bp priced, ${Math.max(w0.hike, w0.cut)}% for a ${w0.stepBp < 0 ? 'cut' : 'rise'}.` : null;
+  const caution = !tone ? 'The core risk state is not available today.' : `The core risk state${rul?.risk?.closes ? `, closes of ${rul.risk.closes}` : ''}: a description of risk appetite, not a call.`;
   const where = sc ? (sc.S > sc.placebo?.p95 ? 'above the random-coin band' : 'inside the random-coin band') : null;
   return { headline, tone, conviction: rul?.conviction || null, caution, surface, foundation, credit, gate, funding, ladder, events, fedLine, risk, S: sc?.S ?? null, p95: sc?.placebo?.p95 ?? null,
     review: sc ? { scored: sc.live ? `${sc.scored} of ${sc.live}` : `${sc.scored}`, race: sc.race?.resolved ? `${sc.race.leanFirst} of ${sc.race.resolved}` : null, band: where } : null,
@@ -270,7 +276,7 @@ function buildTakeaways(x) {
   if (x.sc && fin(x.sc.S) && x.sc.placebo) t.push({ id: 'yesterday', tag: 'YESTERDAY', head: `The morning read scored ${f(x.sc.S, 2)}, ${x.sc.S > x.sc.placebo.p95 ? 'above' : 'inside'} what a random coin produces`, cap: x.rank?.rows?.length ? `Rarest move: ${x.rank.rows.filter(r => !r.stale && r.moves?.[1]).sort((a, b) => b.moves[1].pct - a.moves[1].pct)[0]?.label ?? ''}.` : 'One day is a thin sample.', vis: { type: 'score', S: x.sc.S, mean: x.sc.placebo.mean, sd: x.sc.placebo.sd, p95: x.sc.placebo.p95 } });
   if (x.q || x.ws?.length) { const bad = (x.ws ?? []).filter(l => l.level !== 'ok').length; t.push({ id: 'setup', tag: 'TODAY', head: `${x.q ? String(x.q.name).toUpperCase() + ' regime' : 'Regime not available'}, ${bad} of ${(x.ws ?? []).length} stress gauges off OK`, cap: x.q ? `Growth ${x.q.growth}, inflation ${x.q.inflation}.` : '', vis: { type: 'lights', lights: x.ws ?? [] } }); }
   if (x.lead && x.lag) { const r = c => x.push?.[c], w = c => x.push?.[c]; t.push({ id: 'ccy', tag: 'CURRENCIES', head: `${x.lead} firmest, ${x.lag} weakest over a week`, cap: [r(x.lead), w(x.lag)].filter(Boolean).join(' '), vis: { type: 'duo', items: [{ label: x.lead, v: x.sc1w[x.lead] }, { label: x.lag, v: x.sc1w[x.lag] }] } }); }
-  if (x.cur) t.push({ id: 'rates', tag: 'RATES', head: x.winds?.[0] ? `The Fed futures price ${Math.round(x.winds[0].hike)}% for a rise by ${new Date(`${x.winds[0].ref}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}` : 'The US curve against its past', cap: `2s10s at ${x.cur.data.s2s10 ?? 'n/a'}bp. Priced, not forecast.`, vis: { type: 'curve' } });
+  if (x.cur) t.push({ id: 'rates', tag: 'RATES', head: x.winds?.[0] ? pricedAt(x.winds[0], 'Futures price') : 'The US curve against its past', cap: `${fin(x.facts?.rates?.us?.slope) ? `2s10s at ${x.facts.rates.us.slope}bp. ` : ''}Priced, not forecast.`, vis: { type: 'curve' } });
   if (x.lad && fin(x.price)) t.push({ id: 'could', tag: 'WHAT COULD HAPPEN', head: `A day like this usually covers about ${x.lad.oh.p50}% up and ${x.lad.ol.p50}% down on Nasdaq`, cap: `One session in ten goes ${x.lad.oh.p90}% up or ${x.lad.ol.p90}% down from the open.`, vis: { type: 'range' } });
   if (x.calRows?.length) { const r = x.calRows[0]; t.push({ id: 'risk', tag: 'THE EVENT', head: `${r.name} (${r.ccy}) at ${r.time} UTC`, cap: r.drill.replace(/\.$/, '').replace(/^In past prints t/, 'T'), vis: { type: 'events', items: uniqEvents(x.calRows) } }); }
   else if (x.busy) t.push({ id: 'risk', tag: 'THE RANGE', head: `${x.busy.sym} has used ${Math.round(x.busy.clock.used * 100)}% of its median range`, cap: 'Dials past the second tick mean a day bigger than nine in ten.', vis: { type: 'dial', tile: x.busy } });
@@ -388,7 +394,7 @@ function storyHtml(s) {
   if (s.sources) text += `<div class="src">${s.sources.map(x => `<span class="ld" style="background:var(--${x.dot === 'green' ? 'up' : x.dot === 'amber' ? 'gold' : 'tx3'})"></span><span>${esc(x.label)} <span class="mute">via ${esc(x.via)}</span></span><span>${esc(x.asOf)}</span>`).join('')}</div>`;
   let extra = '';
   if (s.h2h) extra += `<div class="h2h">${s.h2h.map(h => `<div><b>${esc(h.x)} against ${esc(h.y)}</b>${esc(h.strength)}<br>Desk read: ${esc(h.x)} ${h.bx == null ? 'n/a' : (h.bx > 0 ? '+' : '') + h.bx}, ${esc(h.y)} ${h.by == null ? 'n/a' : (h.by > 0 ? '+' : '') + h.by}.</div>`).join('')}</div>`;
-  if (s.ccys) extra += '<div class="cg">' + s.ccys.map(c => `<div class="ccy"><div class="nm">${esc(c.ccy)}${G.biasBar(CSS_PAL, c.bias)}<span>desk ${c.bias > 0 ? '+' : ''}${c.bias}${c.conviction ? ` · ${esc(c.conviction)} conviction` : ''} · price 1W ${esc(fmt(c.w1))}×${fin(c.h4) ? ` · 4H ${esc(fmt(c.h4))}×` : ''}</span></div>${c.ruling ? `<p class="ruling">${esc(c.ruling)}</p>` : ''}${stancePair(esc(c.up), esc(c.dn), 'Argued: it could strengthen', 'Argued: it could weaken', 'No separate case was made for either side.')}</div>`).join('') + '</div>';
+  if (s.ccys) extra += '<div class="cg">' + s.ccys.map(c => `<div class="ccy"><div class="nm">${esc(c.ccy)}${G.biasBar(CSS_PAL, c.bias)}<span>desk ${c.bias > 0 ? '+' : ''}${c.bias} · price 1W ${esc(fmt(c.w1))}×${fin(c.h4) ? ` · 4H ${esc(fmt(c.h4))}×` : ''}</span></div>${c.ruling ? `<p class="ruling">${esc(c.ruling)}</p>` : ''}${stancePair(esc(c.up), esc(c.dn), 'Argued: it could strengthen', 'Argued: it could weaken', 'No separate case was made for either side.')}</div>`).join('') + '</div>';
   if (s.markets) extra += '<div class="cg">' + s.markets.map(m => `<div class="mkt"><div class="nm">${esc(m.name)}<span class="chip ${m.net > 0 ? 'up' : m.net < 0 ? 'dn' : ''}">${esc(m.stance)}${m.strength !== 'none' ? ` · ${esc(m.strength)}` : ''}</span></div><div class="sum">${esc(m.summary)}</div>${stancePair(m.rise.map(p => `<span class="who">${esc(p.who)}</span><br>${esc(p.text)}`).join('<br>'), m.fall.map(p => `<span class="who">${esc(p.who)}</span><br>${esc(p.text)}`).join('<br>'), 'Reasons it could rise', 'Reasons it could fall', 'No analyst made a case either way.')}${m.note ? `<p class="mute">The desk's note: ${esc(m.note)}</p>` : ''}</div>`).join('') + '</div>';
   if (s.rangeGroups) extra += '<div class="rgt">' + s.rangeGroups.map(g => `<div class="rg2">${esc(g.label)}</div><p class="rline">${esc(g.line)}</p><table class="tb"><thead><tr><th>Market</th><th>Open</th><th>Up p50 · p75 · p90</th><th>Down p50 · p75 · p90</th><th>Range lines</th></tr></thead><tbody>${g.rows.map(r => `<tr><td>${esc(r.name)}${r.tag ? ` <span class="mute">${esc(r.tag)}</span>` : ''}</td><td class="n">${esc(M.px(r.lv.open))}</td><td class="n">${[r.lv.up.p50, r.lv.up.p75, r.lv.up.p90].map(v => esc(M.px(v))).join(' · ')}</td><td class="n">${[r.lv.down.p50, r.lv.down.p75, r.lv.down.p90].map(v => esc(M.px(v))).join(' · ')}</td><td>${M.rangeLine(CSS_PAL, r.lv)}</td></tr>`).join('')}</tbody></table>`).join('') + '</div>';
   const exh = figHtml && s.teach && !s.half;
@@ -422,8 +428,8 @@ export const capFit = (text, chars, lines) => { const out = []; for (const sn of
 
 // ── the network part (the only one): the routes the terminal's own boards use ─────────────────────────────────────────
 export const ROUTES = {
-  S: '/api/ccy-strength', CV: '/api/replay/curve', VC: '/api/vol-clock', FED: '/api/fed-path', WS: '/api/world-stress', REG: '/api/regime-board', CAL: '/api/calendar-ahead',
-  BUNDLE: '/api/drill-series', ARCH: '/api/newsletter/archive', SCORE: '/api/desk-score', RUN: '/api/desk-run', FC: '/api/vol-forecast?line=site', OI: '/api/oi-store', RR: '/api/release-reactions',
+  CORE: '/api/helix/core-facts', S: '/api/core/ccy-strength', CV: '/api/replay/curve', VC: '/api/vol-clock', FED: '/api/core/cb-pricing', WS: '/api/world-stress', REG: '/api/regime-board', CAL: '/api/calendar-ahead',
+  BUNDLE: '/api/drill-series', ARCH: '/api/newsletter/archive', SCORE: '/api/desk-score', RUN: '/api/desk-run', FC: '/api/vol-forecast?line=site', OI: '/api/core/oi', RR: '/api/release-reactions',
   CRED: '/api/credit-board', FUND: '/api/funding-read?spark=0', GATE: '/api/liquidity-gate/live', BARS5: '/api/desk-bars?inst=NQ&tf=5m&days=2', BARS15: '/api/desk-bars?inst=NQ&tf=15m&days=14',
 };
 /** getJson(url) resolves to parsed JSON or throws; a failed route is null and its story says "not available". Returns { data, failed }. */
@@ -435,5 +441,7 @@ export async function fetchTerminalData(getJson) {
 /** For Atlas: the model, the page (dark and light) and the poster SVG. */
 export function composeTerminalV2(data, nowMs = Date.now()) {
   const model = buildModel(data, nowMs), poster = renderPoster(model);
-  return { model, subject: `The Chain // Terminal ${new Date(model.asOfMs).toISOString().slice(0, 10)}`, html: renderIssue(model, { theme: 'dark', posterSvg: poster }), htmlLight: renderIssue(model, { theme: 'light', posterSvg: renderPoster(model, { palette: LIGHT_PAL }) }), posterSvg: poster, words: model.words };
+  // the finished pages checked against the same core facts before they are read or saved: corrected or the sentence removed, never blocked
+  const facts = data?.CORE?.facts ?? null, dark = correctHtml(renderIssue(model, { theme: 'dark', posterSvg: poster }), facts), light = correctHtml(renderIssue(model, { theme: 'light', posterSvg: renderPoster(model, { palette: LIGHT_PAL }) }), facts);
+  return { model, consistency: consistencyRecord(dark, new Date(nowMs).toISOString()), subject: `The Chain // Terminal ${new Date(model.asOfMs).toISOString().slice(0, 10)}`, html: dark.html, htmlLight: light.html, posterSvg: poster, words: model.words };
 }

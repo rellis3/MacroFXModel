@@ -68,7 +68,8 @@ export function assembleGlobalReadInput(D = {}, { now = Date.now(), skip = [] } 
     nqDownWeek: !!st('nq-down-week')?.firing,
     // ONE definition of NQ gamma (owner decision 2026-10-16): the sign of net dealer GEX, as the OI bot and the
     // card use (oi.js regime: PIN = long gamma, BREAKOUT = short). spot-vs-flip disagreed with it on one screen.
-    gexShortNq: nqOi?.regime === 'BREAKOUT' ? true : nqOi?.regime === 'PIN' ? false : null,
+    // 2026-12-23: the site's gamma state is the core's (nqOi.gamma). This record was started on the primary expiry's sign, so it keeps that input unchanged.
+    gexShortNq: (r => (r === 'BREAKOUT' ? true : r === 'PIN' ? false : null))(nqOi?.recordRegime ?? nqOi?.regime),
   };
 
   // ── global state observations ─────────────────────────────────────────────
@@ -153,7 +154,7 @@ export function assembleGlobalReadInput(D = {}, { now = Date.now(), skip = [] } 
     add('cb-tone', relCcy(Object.fromEntries(Object.entries(cb).map(([c, v]) => [c, v.score])), bq, 0.5), { note: 'hawk − dove, last statements' });
     add('cot', -relCcy(cot, bq, 2), { note: 'spec positioning, read contrarian' });
     const oi = (D['oi-today']?.pairs ?? []).find(p => p.pair === SLASH(pair));
-    add('oi-walls', oi?.maxPain && oi?.spot ? sgn(oi.maxPain - oi.spot) : 0, { note: oi ? `max pain ${oi.maxPain.toPrecision(6)} (${oi.regime})` : '—' });
+    add('oi-walls', oi?.maxPain && oi?.spot ? sgn(oi.maxPain - oi.spot) : 0, { note: oi ? `max pain ${oi.maxPain.toPrecision(6)}` : '—' });
     // story-only reads (REGISTRY tier 'untested', weight 0 in the tested arm): the chain and the tape so far
     const clip1 = v => Math.max(-1, Math.min(1, v));
     if (mc.us10y?.deltas?.['20'] != null) add('us-yields', usdSide * clip1(mc.us10y.deltas['20'] / 25), { note: `US 10Y ${mc.us10y.deltas['20'] > 0 ? '+' : ''}${mc.us10y.deltas['20']}bp over 20d` });

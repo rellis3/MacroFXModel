@@ -14,11 +14,13 @@
  *     levels, and a confluent ladder line sitting on a gamma level did not react more
  *     (oi_research_book/GEX_LADDER_CONFLUENCE_RESULTS.md). More sources in a zone is not more likely to hold.
  *   - the READ column is 50/50 by default, because across about 13,000 touches there was no edge. The star is one
- *     narrow CANDIDATE still on forward test (an OI Profile gamma peak on a PIN day, first touch), and it is labelled
- *     as a candidate wherever it appears. It is not a signal and nothing reads it to trade.
+ *     narrow CANDIDATE being tested forward (the OI Profile's largest gamma strike before its first touch). It is labelled so
+ *     and carries no percentage: the in-sample rate was the best of about 150 cells, not a probability. Nothing reads it to trade.
  *
  * Pure: no DOM, no fetch, no storage. Tested in js/terminal/optionsLevels.test.mjs.
  */
+
+import { gammaLine } from '../gammaWords.js';
 
 const fin = Number.isFinite;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -26,7 +28,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 /** The sentence the panel always ends on: what the tier and the family count are worth. */
 export const ZONES_NOTE = 'Tier is distance from spot only, and nearer zones being reached more often is the tested part. '
   + 'Sources agreeing is descriptive: the walls and ladder lines are each null against placebo levels, and a ladder line sitting on a gamma level did not react more. '
-  + 'The read is 50/50 because across about 13,000 touches there was no edge; a star is one narrow candidate still on forward test.';
+  + 'The read is 50/50 because across about 13,000 touches there was no edge; a star marks one narrow candidate being tested forward, with no result yet.';
 
 /** One zone's price range, at the instrument's own digits. A zone can be a single price. */
 export function rangeOf(z, digits = 2, offset = 0) {
@@ -35,24 +37,23 @@ export function rangeOf(z, digits = 2, offset = 0) {
   return Math.abs(z.hi - z.lo) < 1e-12 ? f(z.lo) : `${f(z.lo)}–${f(z.hi)}`;
 }
 
-/** The read cell: 50/50 unless the narrow candidate fires, and then it is marked a candidate. */
+/** The read cell: 50/50 unless the narrow candidate fires, and then it says it is being tested, never a rate. */
 export function readCell(z) {
   const r = z?.read;
   if (!r) return '<td class="muted">–</td>';
-  const star = r.call === 'HOLD lean';
-  const pct = fin(r.p) ? `${Math.round(r.p * 100)}%` : '';
-  const label = star ? `&#9733; hold lean ${pct} (candidate)` : '50/50';
+  const star = r.grade === 'candidate' || /^candidate/.test(r.call ?? '');
+  const label = star ? '&#9733; candidate, being tested forward' : '50/50';
   return `<td class="${star ? 'ol-cand' : 'muted'}" title="${esc(r.why ?? '')}">${label}${r.state ? ` · ${esc(r.state)}` : ''}</td>`;
 }
 
 /** Context line: the day's state around the ladder. */
 export function contextLine(it, f) {
   return [
-    it?.gex ? `GEX ${it.gex}` : null,
+    it?.gamma ? gammaLine(it.gamma) : null,
     it?.cot ? `COT ${it.cot}` : null,
-    it?.desk ? `desk ${it.desk}` : null,
+    it?.desk ? `site call ${it.desk}` : null,
     it?.stretch?.text ? `stretch: ${it.stretch.text}` : null,
-    it?.regime ? `OI Profile ${it.regime} day${it.gammaPeak != null ? `, gamma peak ${f(it.gammaPeak)}` : ''}` : null,
+    it?.gammaPeak != null ? `largest gamma strike ${f(it.gammaPeak)}` : null,
     it?.basis != null ? `futures basis ${it.basis >= 0 ? '+' : ''}${f(it.basis)}${it.basisAgeH != null ? ` (${it.basisAgeH}h old)` : ''}` : 'no futures basis',
     it?.missing?.length ? `empty sources: ${it.missing.join(', ')}` : null,
   ].filter(Boolean).join(' · ');

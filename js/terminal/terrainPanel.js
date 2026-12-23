@@ -10,6 +10,7 @@ import { ownerLink, ownerOnly } from './links.js';
 import { oiBookLegs } from '../oi.js';
 import { bookExpiry, isExpired, dteOf, londonDate } from '../optionExpiry.js';
 import { captureDateOf } from './optionsView.js';
+import './loadFail.js';
 
 const NAMES = { 'XAU/USD': 'Gold', NAS100_USD: 'Nasdaq (NQ)', SPX500_USD: 'S&P 500 (ES)', US2000_USD: 'Russell (RTY)', US30_USD: 'Dow (YM)', 'EUR/USD': 'EURUSD', 'GBP/USD': 'GBPUSD',
   'USD/JPY': 'USDJPY', 'AUD/USD': 'AUDUSD', 'USD/CAD': 'USDCAD', 'USD/CHF': 'USDCHF', 'XAG/USD': 'Silver', 'XCU/USD': 'Copper', WTICO_USD: 'WTI', BCO_USD: 'Brent', NATGAS_USD: 'Nat gas' };
@@ -32,7 +33,9 @@ let STORE = null, STORE_AT = 0, TIP = null;
 const SMILE = {};
 async function loadStore(J) {
   if (STORE && Date.now() - STORE_AT < 180_000) return STORE;
-  const j = await (await fetch('/api/oi-store?cmdty=1', { cache: 'no-store' })).json(); STORE = j?.data ?? j ?? {}; STORE_AT = Date.now(); return STORE;
+  const r = await fetch('/api/oi-store?cmdty=1', { cache: 'no-store' }), j = await r.json().catch(() => null);
+  if (!r.ok || !j || j.ok === false || j.error) throw new Error(j?.error ?? `HTTP ${r.status}`);   // a failed read is a failure, not an empty book (2026-12-23)
+  STORE = j.data ?? j; STORE_AT = Date.now(); return STORE;
 }
 async function loadSmile(sym, redraw) {
   const hit = SMILE[sym]; if (hit && (hit.state === 'loading' || Date.now() - hit.at < 300_000)) return hit;
@@ -46,7 +49,8 @@ const showTip = (ev, html) => { TIP ??= Object.assign(document.createElement('di
 const hideTip = () => { if (TIP) TIP.style.display = 'none'; };
 
 /** The stored entries themselves (cached with the terrain), for the option lines' expiry codes and the front expiry. */
-export async function terrainStore(J) { return loadStore(J).catch(() => ({})); }
+/* null = the read failed (the caller says so); {} = it answered with no book */
+export async function terrainStore(J) { return loadStore(J).catch(e => { console.warn('oi store', e); return null; }); }
 /** One stored book's expiries as [{ dte, code, oi, expiry }], with the date each expires (js/optionExpiry.js). */
 export function bookLegs(e) {
   let b = null; try { b = oiBookLegs(e); } catch { /* no per-expiry book */ }
@@ -77,7 +81,7 @@ export async function terrainKeys(J) {
 export async function mountTerrain(root, J, state = {}, { idOf = k => k, nameOf = id => id } = {}) {
   const cv = root.querySelector('#tr-cv'), leg = root.querySelector('#tr-leg'), exp = root.querySelector('#tr-exp'), nm = root.querySelector('#tr-name');
   if (!cv) return;
-  const store = await loadStore(J);
+  let store; try { store = await loadStore(J); } catch (e) { cv.style.display = 'none'; leg.innerHTML = globalThis.loadFail.html('Options terrain', e, { inline: true }); if (nm) nm.textContent = nameOf(state.id); return; }
   const keys = Object.keys(store).filter(k => store[k] && store[k].spot > 0);
   const sym = keys.find(k => idOf(k) === state.id) ?? null;
   if (nm) nm.textContent = nameOf(state.id);

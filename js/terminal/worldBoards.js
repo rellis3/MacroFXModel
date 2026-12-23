@@ -1,7 +1,7 @@
 // js/terminal/worldBoards.js: mounts the three market-data boards of the 2026-11-29 gap review.
 //   World tab (Markets group)   the world monitor (WEI / WB style, /api/world-monitor), the FX performance table and the currency-vs-currency
 //                               matrix (FXIP / FXC style, /api/fx-performance). Section #world in desk-terminal.html.
-//   Calendar tab, on top        the economic calendar grid (ECO style, /api/eco-grid) in #cal-eco, a sibling above the Calendar section; with it the event
+//   Calendar tab, on top        the economic calendar grid (ECO style, /api/core/event-calendar) in #cal-eco, a sibling above the Calendar section; with it the event
 //                               implied moves (/api/event-moves, js/terminal/eventMovesCore.js): a column on the grid's upcoming high-impact rows and a small
 //                               panel under the grid (#cal-evmoves, made here). Surface panel.cal.eventmoves.
 //   What moved and why          /api/moved-why (js/terminal/movedWhyCore.js): the top 5 on Today (#ov-movedwhy, under "The desk's views", "show all" opens the
@@ -10,7 +10,8 @@
 // (js/terminal/tabRegistry.js: panel.world.monitor, panel.world.fxperf, panel.world.fxmatrix, panel.cal.ecogrid).
 import { worldMonitorHtml } from './worldMonitorView.js';
 import { mountFxPerf } from './fxPerfView.js';
-import { mountEcoGrid } from './ecoGridView.js';
+import './loadFail.js';
+import { mountEcoGrid, fromCore } from './ecoGridView.js';
 import { movedWhyHtml, wireMovedWhy } from './movedWhyView.js';
 import { panelHtml as eventMovesHtml, cellMap as eventMovesCells } from './eventMovesView.js';
 import { buildDecisionCards } from './decisionCardCore.js';
@@ -63,9 +64,9 @@ export function mountEco() {
   if (!document.getElementById('dc-css')) { const st = document.createElement('style'); st.id = 'dc-css'; st.textContent = DECISION_CSS; document.head.appendChild(st); }
   const load = async () => {
     const dOn = on('panel.cal.decisions');
-    const [d, m, cat, rx] = await Promise.all([getJson('/api/eco-grid'), on('panel.cal.eventmoves') || dOn ? getJson('/api/event-moves') : null,
+    const [d, m, cat, rx] = await Promise.all([getJson('/api/core/event-calendar'), on('panel.cal.eventmoves') || dOn ? getJson('/api/event-moves') : null,
       dOn ? getJson('/api/core/catalysts') : null, dOn ? getJson('/api/release-reactions?n=40') : null]);
-    g.set(d);
+    g.set(fromCore(d));
     if (m?.ok && on('panel.cal.eventmoves')) { g.setMoves(eventMovesCells(m)); em.innerHTML = eventMovesHtml(m); } else em.innerHTML = '';   // a missing route draws nothing
     dc.innerHTML = dOn && cat?.ok ? decisionHtml(buildDecisionCards({ catalysts: cat, moves: m?.ok ? m : null, reactions: rx?.ok ? rx : null, now: Date.now() })) : '';
   };

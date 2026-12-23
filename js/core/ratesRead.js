@@ -17,6 +17,9 @@
 //   pricing  the next meeting, the change priced for it and for 12 months ahead, and how each moved since the previous stored snapshot
 //   stale    true with a reason when the 2y print or the common date is more than FRESH_MAX_BD business days old. A stale number is shown WITH ITS DATE,
 //            never dropped and never presented as current; nothing is forward-filled.
+// data.us: the US 10-year yield and the 2-year to 10-year slope, from the core macro series (js/core/macroSeries.js: the H.15 closes, last 90 observations): each
+//          with its date, its 1 / 5 / 20-observation change and, for the slope, its rank within the held window (n stated). The slope is the two yields on ONE date
+//          both hold. The 10-year legs of the other currencies are held on the core monthly only (macro-series, curve), so they are not here (2026-12-23).
 // data.pairs[PAIR]: the same like-for-like 2y gap for each of the 28 crosses (base minus quote, on a date both hold).
 // data.moves: the three largest 1-day moves by |z| across the 2y gaps (and the US 2y itself) and the priced paths, one plain sentence each.
 // DESCRIPTION ONLY: no number here says which way a market should go (the 2y yield-spread sleeve is a tested null for direction on this desk).
@@ -114,6 +117,20 @@ export function gapOf(a, b, today, names = ['a', 'b']) {
     chg: allChanges(g.map(p => ({ date: p.date, v: p.bp }))), n: g.length, ...st };
 }
 
+/**
+ * The US 10-year yield and the 2s10s slope from the core macro series' own points ({ us2y, us10y }: [{ date, value }], js/core/macroSeries.js readSeries).
+ * { y10 { level, date, chg, stale }, s2s10 { bp, date, chg, pct, n, from, inverted, stale } }; each part null when it cannot be read. pct = the share of the
+ * EARLIER held observations at or below today's slope (n of them, from `from`): a rank within that window and no longer one, so a reader states the window.
+ */
+export function usCurveOf({ us2y = null, us10y = null } = {}, today) {
+  const a = legSeries(us10y, null, today), b = legSeries(us2y, null, today), l = a.at(-1) ?? null;
+  const y10 = l ? { level: r4(l.value), date: l.date, chg: allChanges(a.map(p => ({ date: p.date, v: p.value * 100 }))), n: a.length, ...staleOf(l.date, today, 'the US 10-year close') } : null;
+  const g = gapSeries(a, b), s = g.at(-1) ?? null, past = g.slice(0, -1);
+  const s2s10 = s ? { bp: r1(s.bp), date: s.date, chg: allChanges(g.map(p => ({ date: p.date, v: p.bp }))), n: past.length, from: g[0].date,
+    pct: past.length >= Z_MIN_N ? Math.round(100 * past.filter(p => p.bp <= s.bp + 1e-9).length / past.length) : null, inverted: s.bp < 0, ...staleOf(s.date, today, 'the newest date both US yields hold') } : null;
+  return { y10, s2s10 };
+}
+
 // ── the cb-pricing snapshots (the day's repricing) ────────────────────────────────────────────────────────────────────────────────────────────
 
 /** One day's snapshot row from the cb-pricing core envelope: only what the comparison reads (a few hundred bytes). */
@@ -132,6 +149,15 @@ export function mergeSnaps(list, row, keep = SNAP_KEEP) {
   const cur = (list ?? []).filter(x => x && isDate(x.date)), old = cur.find(x => x.date === row.date);
   if (old && snapSame(old, row)) return { list: cur, changed: false };
   return { list: [...cur.filter(x => x.date !== row.date), row].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-keep), changed: true };
+}
+
+/**
+ * What was priced for ONE meeting, as last stored before it was decided: the newest snapshot row on or before the meeting's date whose NEXT meeting is that date (once a
+ * decision is out the next meeting rolls, so a later row never matches). { stepBp, probMove (|step| / 25, at most 1), policy, date (the snapshot's), asOf } or null.
+ */
+export function pricedBefore(snaps, ccy, meetingDate) {
+  const s = (snaps ?? []).filter(x => x && isDate(x.date) && x.date <= meetingDate && x.banks?.[ccy]?.nextDate === meetingDate).at(-1), b = s?.banks?.[ccy];
+  return b && fin(b.nextBp) ? { stepBp: b.nextBp, probMove: Math.min(1, Math.round(Math.abs(b.nextBp) / 25 * 100) / 100), policy: b.policy ?? null, date: s.date, asOf: b.asOf ?? null } : null;
 }
 
 /** The stored day-on-day changes of one bank's priced figure (field 'nextBp' with the same next meeting on both days, or 'm12Bp'), newest last, days before `before`. */
@@ -227,9 +253,9 @@ export function rankMoves(ccys, today, top = 3) {
 /**
  * inputs: { yield2y (the yield-2y core envelope), series ({ CCY: [{ date, value }] }: the 2y store's points, read through js/core/yield2y.js readStore),
  * cbPricing (the cb-pricing core envelope), policyRates (the /api/policy-rates body: rates[CCY] { rate, asOf, source }, warnings[]), snaps (the stored
- * snapshot rows) }. today = the London date (YYYY-MM-DD).
+ * snapshot rows), macro ({ us2y, us10y }: the core macro series' points) }. today = the London date (YYYY-MM-DD).
  */
-export function coreStore({ yield2y = null, series = null, cbPricing = null, policyRates = null, snaps = [] } = {}, now = Date.now(), today = new Date(now).toISOString().slice(0, 10)) {
+export function coreStore({ yield2y = null, series = null, cbPricing = null, policyRates = null, snaps = [], macro = null } = {}, now = Date.now(), today = new Date(now).toISOString().slice(0, 10)) {
   const rows = yield2y?.data?.ccys ?? {}, banks = cbPricing?.data?.banks ?? {}, legs = {}, ccys = {}, qItems = {};
   for (const c of CCYS) legs[c] = legSeries(series?.[c], rows[c]?.estimate?.estimated ? rows[c].estimate.points : null, today);
   const curSnap = snapRow(cbPricing, today, now), polWarn = c => (policyRates?.warnings ?? []).filter(w => w?.ccy === c).map(w => w.why).join('; ') || null;
@@ -277,12 +303,13 @@ export function coreStore({ yield2y = null, series = null, cbPricing = null, pol
     { id: 'yield-2y', label: 'core dataset yield-2y (each issuer\'s official daily 2-year yield)', asOf: yield2y?.asOf ?? null, ageH: ageH(yield2y?.asOf) },
     { id: 'cb-pricing', label: 'core dataset cb-pricing (the priced path per bank)', asOf: cbPricing?.asOf ?? null, ageH: ageH(cbPricing?.asOf) },
     { id: 'policy-rates', label: '/api/policy-rates (each bank\'s own series, a decision print laid over a lagging one)', asOf: policyRates?.fetchedAt ?? null, ageH: ageH(policyRates?.fetchedAt) },
+    { id: 'macro-series', label: 'core dataset macro-series (US 2-year and 10-year closes, for data.us)', asOf: (macro?.us10y ?? []).at(-1)?.date ?? null, ageH: ageH((macro?.us10y ?? []).at(-1)?.date) },
     { id: SNAP_KV, label: `stored daily cb-pricing snapshots (${(snaps ?? []).length} days${firstSnap ? `, from ${firstSnap.date}` : ''})`, asOf: prevSnap?.savedAt ?? null, ageH: ageH(prevSnap?.savedAt) },
   ];
   return envelope(DATASET, { quality: Q.summarise(qItems, { now }), ok: held.length > 0 || Object.keys(banks).length > 0, version: VERSION, builtAt: new Date(now).toISOString(),
     asOf: times.length ? new Date(Math.max(...times)).toISOString() : null, stale: staleC.length > 0,
     staleWhy: staleC.length ? staleC.map(c => `${c}: ${ccys[c].staleWhy}`).join(' | ') : null, sources,
-    data: { today, ccys, pairs, moves: ranked.moves, unranked: ranked.unranked, movesNote: ranked.note,
+    data: { today, ccys, us: usCurveOf(macro ?? {}, today), pairs, moves: ranked.moves, unranked: ranked.unranked, movesNote: ranked.note,
       snapshots: { stored: (snaps ?? []).length, first: firstSnap?.date ?? null, previous: prevSnap?.date ?? null, kv: SNAP_KV },
       rules: { freshMaxBd: FRESH_MAX_BD, zWindow: Z_WINDOW, zMinN: Z_MIN_N, unusualZ: UNUSUAL_Z, horizons: HORIZONS, snapMaxAgeD: SNAP_MAX_AGE_D } },
     notes: ['2y gap = that currency\'s 2-year government yield minus the US 2-year, in basis points, both read on the SAME date (the date is on the row). Nothing is carried forward: a stale leg keeps its own date and is flagged.',

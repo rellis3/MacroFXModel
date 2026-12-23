@@ -123,7 +123,7 @@ export function paintBands(bg, { series: S, w, h, plotW, field, peaks, on = true
   oc.globalCompositeOperation = 'destination-in'; const gr = oc.createLinearGradient(0, 0, plotW, 0); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); oc.fillStyle = gr; oc.fillRect(0, 0, plotW, h);
   c.drawImage(off, 0, 0, plotW, h);
   c.font = `600 11px ${MONO}`; c.textAlign = labelX == null ? 'right' : 'left'; const lx = labelX ?? plotW - 10;
-  peaks.slice(0, 6).forEach(f => { const y = S.priceToCoordinate(f.P); if (y == null || y < 14 || y > h - 14) return; const t = (f.v >= 0 ? 'PIN ZONE ' : 'SPEEDS UP ') + fmt(f.P); c.lineWidth = 4; c.strokeStyle = 'rgba(6,8,12,.92)'; c.strokeText(t, lx, y + 4); c.fillStyle = f.v >= 0 ? 'rgb(120,230,164)' : 'rgb(255,140,138)'; c.fillText(t, lx, y + 4); });
+  peaks.slice(0, 6).forEach(f => { const y = S.priceToCoordinate(f.P); if (y == null || y < 14 || y > h - 14) return; const t = (f.v >= 0 ? 'LONG GAMMA ' : 'SHORT GAMMA ') + fmt(f.P); c.lineWidth = 4; c.strokeStyle = 'rgba(6,8,12,.92)'; c.strokeText(t, lx, y + 4); c.fillStyle = f.v >= 0 ? 'rgb(120,230,164)' : 'rgb(255,140,138)'; c.fillText(t, lx, y + 4); });
 }
 
 /** The curve on the right: dealer gamma if price were at each level, on the candles' own price scale. */

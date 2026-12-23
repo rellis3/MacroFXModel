@@ -53,10 +53,9 @@ tr.counts td{font-weight:700}
 <div class="mute" id="meta">Loading…</div>
 
 <div class="card warn" style="margin-top:12px">
- <b>Shadow, graded forward.</b> Each market gets one card at London midnight. A direction is called only on tested evidence:
- <b>(1)</b> a validated multi-day macro rule (53.1% out of sample (FX, 2005-15); weaker since), or <b>(2)</b> the tested drift (six indices and gold are LONG: up on 53-54% of London days
- 2016-26; no price-timing rule beat it). Everything else is shown in the weighting but doesn't set the bias (the 1-day engine's lean is no longer shown, 2026-12-22):
- those markets read <b>STAND ASIDE</b> on direction. The day map comes from the validated range forecast. The stop/target plan is untested, so the scoreboard below is its test.
+ <b>Each card leads with the site's one call</b> (the bias system) and its evidence grade. Below it is the day card's own <b>paper plan</b>, written at London midnight and scored forward:
+ it is a record, not a second call. A plan is written only where <b>(1)</b> a validated multi-day macro rule fires (53.1% out of sample (FX, 2005-15); weaker since), or <b>(2)</b> the tested drift applies
+ (six indices and gold closed up on 53-54% of London days 2016-26; no price-timing rule beat it). The other markets have a day map and no plan. The day map comes from the validated range forecast; the stop and target are untested, so the scoreboard is their test.
 </div>
 
 <div class="card" id="headline" style="font-size:15px"></div>
@@ -66,21 +65,25 @@ tr.counts td{font-weight:700}
 <div class="bar" id="filters"></div>
 <div class="grid" id="cards"></div>
 
-<h2>Scoreboard</h2>
+<h2>Scoreboard of the paper plans</h2>
 <div class="card" id="record"><span class="mute">Loading…</span></div>
 <div class="scroll card" id="rows" style="display:none"></div>
 
 <p class="mute">Source: <code>/api/core/day-card</code>, built only on <code>/api/core/macro-outlook</code> (validated rules, the vol-forecast range lines,
 catalysts and COT). A past day: add <code>?date=YYYY-MM-DD</code> to this page's address (rebuilt from that night's stored outlook).</p>
 </main>
+<script src="js/terminal/callOfRecord.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const pct = p => (p == null ? '–' : `${Math.round(p * 1000) / 10}%`);
 const date = new URLSearchParams(location.search).get('date');
-let DATA = null, FILTER = 'dir';
-const FILTERS = [['dir', 'Directional', c => c.bias !== 'STAND ASIDE'], ['all', 'All', () => true], ['fx', 'FX', c => c.cls === 'FX'], ['idx', 'Indices', c => c.cls === 'IDX'],
-  ['cmd', 'Metals & energy', c => c.cls === 'METAL' || c.cls === 'ENERGY'], ['aside', 'Stand aside', c => c.bias === 'STAND ASIDE']];
+let DATA = null, FILTER = 'all', CALLS = null;   // CALLS: /api/core/bias-call, the site's one call per market (2026-12-23); the card's own side is its paper plan
+const DESK = { XAUUSD: 'GOLD', XAGUSD: 'SILVER', XPTUSD: 'PLATINUM', NAS100: 'NQ', US500: 'SPX500', DE40: 'DE30' };
+function siteCall(asset) { const C = globalThis.callOfRecord, rows = C.callRows(CALLS), k = DESK[asset] ?? asset; return C.publicCard(k, rows?.[k] ?? null, null, !!rows); }
+const isCall = c => ['LONG', 'SHORT'].includes(siteCall(c.asset).call);
+const FILTERS = [['all', 'All', () => true], ['call', 'With a call', isCall], ['dir', 'With a paper plan', c => c.bias !== 'STAND ASIDE'], ['fx', 'FX', c => c.cls === 'FX'], ['idx', 'Indices', c => c.cls === 'IDX'],
+  ['cmd', 'Metals & energy', c => c.cls === 'METAL' || c.cls === 'ENERGY'], ['aside', 'No paper plan', c => c.bias === 'STAND ASIDE']];
 
 function mapSvg(c) {
   const m = c.map; if (!m) return '<div class="mute">No range forecast for this market: no day map.</div>';
@@ -98,24 +101,30 @@ function mapSvg(c) {
 }
 // The stored card still carries the 1-day engine's rows and its lean in the basis sentence (js/core/dayCard.js keeps the record whole); neither is drawn
 // (2026-12-22, one bias on the site). Older stored cards have no row id, so those rows are also matched by name.
+// the stored flag lines end in an instruction ("size down or wait until it is out"): the fact is shown, the instruction is not
+const noTell = s => String(s ?? '').replace(/[:,]\s*(?:size down|wait|stand aside|avoid)\b[\s\S]*$/i, '');
 const no1dBasis = s => String(s ?? '').replace(/; the 1-day engine leans [\s\S]*?, shown only/, '');
 const no1dLine = s => String(s ?? '').replace(/; 1-day [A-Z ]+(?: \([^)]*\))?(?:, range about ([\d.]+%))?\./, (m, r) => (r ? `; day range about ${r}.` : '.'));
 function weightTable(c) {
   const v = n => `<span class="vote ${n > 0 ? 'p' : n < 0 ? 'm' : 'z'}">${n > 0 ? '▲' : n < 0 ? '▼' : '·'}</span>`;
-  return `<div class="scroll"><table><tr><th>Input</th><th>Vote</th><th class="n">Value</th><th>Counts</th><th>Evidence</th></tr>
-    ${c.weighting.filter(w => !/^day(:|$)/.test(w.id ?? '') && !/^1-day engine/.test(w.name ?? '')).map(w => `<tr class="${w.counts ? 'counts' : ''}"><td>${esc(w.name)}</td><td>${v(w.vote)}</td><td class="n">${esc(w.value)}</td><td>${w.counts ? '✔ sets the bias' : 'shown'}</td><td class="mute">${esc(w.evidence)}</td></tr>`).join('')}</table></div>`;
+  return `<div class="scroll"><table><tr><th>Input</th><th>Vote</th><th class="n">Value</th><th>Sets the plan</th><th>Evidence</th></tr>
+    ${c.weighting.filter(w => !/^day(:|$)/.test(w.id ?? '') && !/^1-day engine/.test(w.name ?? '')).map(w => `<tr class="${w.counts ? 'counts' : ''}"><td>${esc(w.name)}</td><td>${v(w.vote)}</td><td class="n">${esc(w.value)}</td><td>${w.counts ? '✔ yes' : 'shown'}</td><td class="mute">${esc(w.evidence)}</td></tr>`).join('')}</table></div>`;
 }
 function card(c) {
   const b = c.bias === 'STAND ASIDE' ? 'STAND' : c.bias, t = c.tier.split(' ')[0];
-  return `<div class="dc ${b}"><div class="top"><span class="nm">${esc(c.label)}</span><span class="bias ${b}">${esc(c.bias)}</span>
-    <span class="tier ${t}">${esc(c.tier)}</span><span class="mute">${c.tier === 'NO EDGE' ? 'no tested edge' : `${pct(c.prob)} tested`}</span></div>
-    <div class="post"><button onclick="navigator.clipboard.writeText(this.parentNode.dataset.t).then(()=>{this.textContent='copied'})">copy</button>${esc(c.text)}</div>
+  const s = siteCall(c.asset), sb = s.call === 'LONG' || s.call === 'SHORT' ? s.call : 'STAND', word = s.call === 'UNAVAILABLE' ? 'call unavailable' : s.call;
+  const paper = `<div class="mute" style="margin:8px 0 4px;border-top:1px solid var(--line);padding-top:8px"><b>Paper plan, being scored</b> · this card's own rule, not the site's call</div>`;
+  return `<div class="dc ${sb}"><div class="top"><span class="nm">${esc(c.label)}</span><span class="mute">The call</span><span class="bias ${sb}" data-site-call="${esc(s.call)}">${esc(word)}</span>
+    <span class="tier">${esc(sb === 'STAND' ? 'no side' : s.grade)}</span></div>
+    ${s.callWhy && s.call !== 'UNAVAILABLE' ? `<div class="mute">${esc(s.callWhy)}</div>` : ''}
+    ${c.bias === 'STAND ASIDE' ? `${paper}<div class="mute">No plan today: ${c.tier === 'NO EDGE' ? 'no tested rule fires' : esc(c.tier)}.</div><div class="post" hidden></div>` : `${paper}<div class="mute"><span class="tier ${t}">${esc(c.tier)}</span> ${c.tier === 'NO EDGE' ? '' : `${pct(c.prob)} tested`}</div>
+    <details><summary>The plan as written at midnight</summary><div class="post"><button onclick="navigator.clipboard.writeText(this.parentNode.dataset.t).then(()=>{this.textContent='copied'})">copy</button>${esc(c.text)}</div></details>`}
     <div class="lv" id="lv-${esc(c.asset)}" style="display:none"></div>
     <div class="odds" id="st-${esc(c.asset)}" style="display:none"></div>
-    ${c.flags.map(f => `<div class="flag">⚠ ${esc(f.line)}</div>`).join('')}
+    ${c.flags.map(f => `<div class="flag">⚠ ${esc(noTell(f.line))}</div>`).join('')}
     ${c.rates ? `<div class="flag" style="border-color:var(--accent,#6aa0ff)" title="${esc(c.rates.study)}">ℹ ${esc(c.rates.line)}</div>` : ''}
     <div class="map">${mapSvg(c)}</div>
-    <details><summary>Why: the weighting</summary><p style="margin:6px 0">${esc(no1dBasis(c.basis))}</p>${weightTable(c)}</details>
+    <details><summary>Why the paper plan: the weighting</summary><p style="margin:6px 0">${esc(no1dBasis(c.basis))}</p>${weightTable(c)}</details>
     ${c.plan ? `<details><summary>Plan details</summary><p style="margin:6px 0">Entry ${esc(c.plan.entry)} at ${esc(c.plan.entryWhen)}; stop ${esc(c.plan.stop)} (${c.plan.stopPct}% away, beyond the 75th-percentile adverse move);
       TP1 ${esc(c.plan.t1)} (${c.plan.rT1}R, the median favourable move), TP2 ${esc(c.plan.t2)} (${c.plan.rT2}R, the 75th); ${esc(c.plan.exit)}. ${esc(c.plan.note)}.</p></details>` : ''}
     ${c.summary ? `<details><summary>Macro outlook line</summary><p style="margin:6px 0">${esc(no1dLine(c.summary))}</p></details>` : ''}</div>`;
@@ -151,7 +160,7 @@ function paintLive() {
   for (const r of LIVE.rows) {
     const el = document.getElementById(`lv-${r.asset}`), l = r.live; if (!el || !l) continue;
     const d = r.bias === 'LONG' ? 1 : r.bias === 'SHORT' ? -1 : 0, f = v => Number(v).toFixed(r.dp);
-    const way = d ? `<b class="${l.rightNow ? 'up' : 'dn'}">${l.rightNow ? '▲ going our way' : '▼ against us'} ${sp(l.dirMovePct)}</b>` : `<b>${sp(l.movePct)}</b> <span class="mute">(no call)</span>`;
+    const way = d ? `<b class="${l.rightNow ? 'up' : 'dn'}">${l.rightNow ? 'with the paper plan' : 'against the paper plan'} ${sp(l.dirMovePct)}</b>` : `<b>${sp(l.movePct)}</b> <span class="mute">(no paper plan)</span>`;
     const hit = l.first === 'TP1' ? `<span class="hit" style="color:var(--long)">TP1 hit ${hm(l.tp1At)}</span>` : l.first ? `<span class="hit" style="color:var(--short)">${l.first === 'STOP' ? 'stop hit' : 'stop and TP1 in the same 5 min'} ${hm(l.stopAt)}</span>` : '';
     el.style.display = '';
     el.innerHTML = `${spark(l.path, d)}<span>00:00 ${f(l.entry)} → now ${f(l.last)} <span class="mute">(${hm(l.at)})</span></span>${way}
@@ -165,18 +174,26 @@ function loadLive() {
     LIVE = r; const s = r.summary, t = s.byTier;
     $('live').style.display = '';
     $('live').innerHTML = `<div class="mute" style="margin-bottom:4px">Live since 00:00 London, from the ${r.stamped ? 'price stamped at midnight' : 'last daily close (not stamped yet)'} · updated ${hm(r.at)} · every minute</div>
-      <div class="lsum"><span><b>${s.rightNow}</b> of ${s.calls} calls going our way</span><span>validated ${t.VALIDATED.rightNow}/${t.VALIDATED.calls} · drift ${t.DRIFT.rightNow}/${t.DRIFT.calls}</span>
+      <div class="lsum"><span><b>${s.rightNow}</b> of ${s.calls} paper plans ahead</span><span>validated ${t.VALIDATED.rightNow}/${t.VALIDATED.calls} · drift ${t.DRIFT.rightNow}/${t.DRIFT.calls}</span>
       <span>TP1 hit <b>${s.tp1}</b> · stop hit <b>${s.stop}</b></span><span>mean ${s.meanRNow ?? '–'}R so far</span></div>
       ${Object.keys(r.errors ?? {}).length ? `<div class="mute">No live bars for: ${esc(Object.keys(r.errors).join(', '))}</div>` : ''}`;
     paintLive();
   }).catch(e => { $('live').style.display = ''; $('live').innerHTML = `<span class="mute">Live trace not available: ${esc(e.message)}</span>`; });
 }
 loadLive(); setInterval(loadLive, 60_000);
+// the headline is the site's calls; the day card's own count is its paper record
+function headline() {
+  const C = globalThis.callOfRecord, rows = C.callRows(CALLS);
+  if (!DATA) return;
+  const by = w => DATA.cards.filter(c => siteCall(c.asset).call === w).map(c => `${c.label} (${siteCall(c.asset).grade})`), L = by('LONG'), S = by('SHORT'), plans = DATA.cards.filter(c => c.bias !== 'STAND ASIDE').length;
+  $('headline').innerHTML = (rows ? `<b>The site's calls:</b> ${L.length ? `long ${esc(L.join(', '))}` : 'no long'}; ${S.length ? `short ${esc(S.join(', '))}` : 'no short'}; the other ${DATA.cards.length - L.length - S.length} flat or no view.` : '<b>The site\'s calls could not load.</b>') + `<div class="mute" style="margin-top:4px">Below each call: the day card's own paper plan where its rule fires (${plans} today), scored forward. It is a record, not a second call.</div>`;
+}
+fetch('/api/core/bias-call', { cache: 'no-store' }).then(r => r.json()).catch(e => ({ ok: false, error: e.message })).then(j => { CALLS = j; if (DATA) { headline(); render(); } });
 fetch(date ? `/api/core/day-card?date=${encodeURIComponent(date)}` : '/api/core/day-card', { cache: 'no-store' }).then(r => r.json()).then(env => {
   if (!env.ok || !env.data) throw new Error(env.error ?? env.staleWhy ?? 'not available');
   DATA = env.data;
   $('meta').textContent = `For the London day ${DATA.today}${date ? ' (stored midnight issue)' : ''} · built ${new Date(env.builtAt).toLocaleString('en-GB', { timeZone: 'Europe/London' })} London · ${env.version}`;
-  $('headline').textContent = DATA.headline;
+  headline();
   render();
 }).catch(e => { $('meta').textContent = `Not available: ${e.message}`; });
 
@@ -185,14 +202,14 @@ fetch('/api/core/day-card/record', { cache: 'no-store' }).then(r => r.json()).th
   const t = r.byTier, row = (l, x) => `<tr><td>${l}</td><td class="n">${x.graded}</td><td class="n">${pct(x.hitRate)}</td><td class="n">${pct(x.expected)}</td><td class="n">${x.plans}</td><td class="n">${x.meanR ?? '–'}</td>
     <td class="n">${x.outcomes.TP1} / ${x.outcomes.STOP + x.outcomes['BOTH (order unknown: counted as stop)']} / ${x.outcomes.CLOSE}</td></tr>`;
   $('record').innerHTML = `<div class="mute" style="margin-bottom:6px">${r.snapshots} midnight issue${r.snapshots === 1 ? '' : 's'} since ${esc(r.from ?? 'n/a')}, each card graded on its own London day (00:00 to 00:00).
-    Hit = closed the called way from the 00:00 entry. R: TP1 = its R, stop = -1R, both touched inside the day = counted as the stop (order unknown from daily bars), else R at the close.</div>
+    Hit = closed the planned way from the 00:00 entry. R: TP1 = its R, stop = -1R, both touched inside the day = counted as the stop (order unknown from daily bars), else R at the close.</div>
     <div class="scroll"><table><tr><th>Tier</th><th class="n">Graded</th><th class="n">Hit</th><th class="n">Expected</th><th class="n">Plans</th><th class="n">Mean R</th><th class="n">TP1 / stop / close</th></tr>
-    ${row('All directional', t.all)}${row('Validated rule', t.VALIDATED)}${row('Tested drift', t.DRIFT)}</table></div>
+    ${row('All paper plans', t.all)}${row('Validated rule', t.VALIDATED)}${row('Tested drift', t.DRIFT)}</table></div>
     <p class="mute" style="margin:8px 0 0">Day map check over ${t.map.mapDays} market-days: reached the typical high ${pct(t.map.mapHigh)}, the typical low ${pct(t.map.mapLow)} (about 50% each if the map is calibrated).</p>`;
   const g = r.rows.filter(x => x.status === 'graded' && x.bias !== 'STAND ASIDE').slice(0, 80);
   if (g.length) {
     $('rows').style.display = '';
-    $('rows').innerHTML = `<table><tr><th>Day</th><th>Market</th><th>Bias</th><th>Tier</th><th class="n">Move %</th><th>Outcome</th><th class="n">R</th></tr>${g.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.label)}</td>
+    $('rows').innerHTML = `<table><tr><th>Day</th><th>Market</th><th>Paper plan</th><th>Tier</th><th class="n">Move %</th><th>Outcome</th><th class="n">R</th></tr>${g.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.label)}</td>
       <td class="bias ${esc(x.bias)}">${esc(x.bias)}</td><td>${esc(x.tier)}</td><td class="n">${x.retPct ?? '–'}</td><td>${esc(x.outcome ?? '')}</td><td class="n">${x.r ?? '–'}</td></tr>`).join('')}</table>`;
   }
 }).catch(e => { $('record').innerHTML = `<span class="mute">Scoreboard not available yet: ${esc(e.message)}</span>`; });

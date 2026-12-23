@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { riskFact, liveColour, toneSentence, rangeFacts, ratesFacts, gradeFacts, gradeFactsFromCalls, coreFacts, factsPrompt, factLines, rangeLine, contradictions, correctText, correctIssue, issueParts,
-  storyParts, editorParts, editionParts, refusalReason, issueLine, marketsIn, currenciesIn, sentencesOf, agrees, CONVICTION_RX } from './helixConsistency.js';
+  storyParts, editorParts, editionParts, refusalReason, issueLine, marketsIn, currenciesIn, sentencesOf, agrees, CONVICTION_RX, strengthFact, yieldsLine, correctFields, correctionNote, correctScript, correctPlan, correctHtml, weekRatesFromCore } from './helixConsistency.js';
 
 // ── the core's answers on the morning of 22 December 2026, cut to what the facts read ──
 const RISK = { ok: true, stale: false, asOf: '2026-12-22T00:00:00.000Z', data: { direction: 'neutral', score: 0, issue: { date: '2026-12-22' }, alarm: { level: 'CALM' },
@@ -207,4 +207,77 @@ test('the parts of an edition and of the Editor\'s fields are all read', () => {
     editor: { headline: 'Calm', dek: 'The mood is risk-off.', three: [{ title: 'T', text: 'Credit spreads are tight.', watch: '' }], story: { title: 'S', text: 'Fine.', cards: [] }, chapters: { tone: { title: 'Risk-off, but nothing is straining', text: 'Fine.' } }, word: { term: 'x', text: 'Fine.' } } };
   assert.deepEqual(contradictions(editionParts(e), F).map(x => x.where), ['standfirst 2', 'scene tone/tone', 'editor headline', 'editor three 1', 'editor chapter tone']);
   assert.equal(editorParts(e.editor).length, 5); assert.deepEqual(sentencesOf('One. Two? Three'), ['One.', 'Two?', 'Three']);
+});
+
+// ── version 2 (2026-12-23): strength, the 10-year and the slope, gamma, internal names, instructions; parts, fields, scripts, HTML, the plan ──
+const CCYS = (leader, laggard, stale = false) => ({ ok: true, stale, data: { windows: { today: { available: true, to: '2026-12-23T09:15:46Z', lead: { leader, laggard } } }, ccys: Object.fromEntries([['USD', 0.66], ['GBP', 0.6], ['EUR', 0.1], ['JPY', -0.4], ['NZD', -1.6]].map(([c, score]) => [c, { ccy: c, today: { score, pct: score / 10 } }])) } });
+const RATES2 = { ...RATES, data: { ...RATES.data, us: { y10: { level: 5.02, date: '2026-12-21', stale: false, chg: { d5: { bp: 16 }, d20: { bp: 10 } } }, s2s10: { bp: 16, date: '2026-12-21', pct: 5, n: 85, stale: false, chg: { d5: { bp: 2 }, d20: { bp: -13 } } } } } };
+const F2 = coreFacts({ date: '2026-12-23', risk: RISK, credit: CREDIT, vf: VF, rates: RATES2, ccy: CCYS('USD', 'NZD'), book: BOOK }), FNONE = coreFacts({ date: '2026-12-23', risk: RISK, credit: CREDIT, vf: VF, rates: RATES2, ccy: CCYS(null, null), book: BOOK });
+const k2 = (t, f = F2, o) => kinds(contradictions(t, f, o));
+
+test('strength: the core board\'s named ends, nobody inside its noise floor; other windows and other quantities are not checked', () => {
+  assert.equal(F2.strength.line, 'Currency strength since midnight London (at 09:15): the strongest is the US dollar and the weakest the New Zealand dollar.'); assert.match(FNONE.strength.line, /no clear leader and no clear weakest/); assert.equal(strengthFact(null), null);
+  assert.deepEqual(k2('The pound is the strongest currency today.'), ['strength']); assert.deepEqual(k2('Sterling leads the majors.'), ['strength']); assert.deepEqual(k2('The weakest currency today is the yen.'), ['strength']);
+  assert.deepEqual(k2('The dollar is the strongest currency today.'), []); assert.deepEqual(k2('The dollar is the strongest currency today.', FNONE), ['strength'], 'the core names nobody'); assert.deepEqual(k2(F2.strength.line), []);
+  for (const t of ['Over the week the pound is the strongest currency.', 'The desk bias has sterling as the strongest.', 'The euro is the weakest on rate gaps.', 'The pound was the firmest yesterday.', 'The dollar is up against the yen.']) assert.deepEqual(k2(t), [], t);
+  assert.equal(correctText('The pound is the strongest currency today. Oil was flat.', F2).text, `${F2.strength.line} Oil was flat.`);
+});
+test('the US 10-year and the 2s10s slope are the core\'s; other countries, real yields, dated records and changes are left alone', () => {
+  assert.deepEqual(k2('The US 10-year yield is 4.88 percent.'), ['yield-10y']); assert.deepEqual(k2('The 10-year yield is at 5.02%.'), []); assert.deepEqual(k2('The ten-year yield sits at about 5.0 percent.'), []);
+  assert.deepEqual(k2('The 2s10s curve is at 24bp.'), ['curve']); assert.deepEqual(k2('The two-to-ten year spread is 16 basis points, steeper by 2.'), []); assert.deepEqual(k2('The 2s10s is flatter by 9 basis points.'), []);
+  for (const t of ['The German 10-year yield is 3.30 percent.', 'The US 10-year real yield is 2.41 percent.', 'The US 10-year yield was at 4.84 percent on 15 December.', 'On Tuesday the US 10-year yield stood at 4.84 percent.', 'The US 10-year yield is up from 4.84 percent a week ago.', 'The VIX 2s10s is at 40bp.', 'The US 10-year yield rose by 0.16 percent.']) assert.deepEqual(k2(t), [], t);
+  assert.equal(correctText('The US 10-year yield is 4.88 percent and the 2s10s curve is at 24bp.', F2).text, 'The US 10-year yield is 5.02 percent and the 2s10s curve is at 16bp.');
+  assert.deepEqual(k2('The two-year yield was 4.67 percent on 15 December.'), [], 'a figure with its own date is a record, not a contradiction'); assert.deepEqual(k2('The US two-year yield is 4.67 percent.'), ['yield-2y']);
+  assert.match(yieldsLine(F2.rates), /^The US 2-year yield is 4\.81 percent on 18 December; the 10-year is 5\.02 percent on 21 December, up 10 basis points over 20 sessions; the 2-year to 10-year slope is 16 basis points on 21 December, the 5th percentile of the last 85 sessions\.$/);
+});
+test('gamma: where positions sit is a fact, what hedging does to price is removed outside the S&P 500 (sentences that went out in December)', () => {
+  for (const t of ["Dealers are modelled long gamma, which means their hedging tends to damp moves.", 'Below that line, dealers\' hedging adds to moves rather than damping them.', 'Dealer gamma suppresses the range in EURUSD.', 'Dealers are short gamma in euro and sterling, so that repricing moves faster through currencies than the calendar alone would suggest.']) assert.deepEqual(k2(t), ['gamma'], t);
+  for (const t of ['Dealers are modelled short gamma below 1.0919.', 'In currencies the desk tested the gamma regime and it said nothing about the size of the day.', "On the S&P 500, dealers' hedging damps moves.", "Below the flip, their hedging can add to moves, but the desk's tests found such days moved about as much as usual."]) assert.deepEqual(k2(t), [], t);
+});
+test('internal names become plain words, an instruction goes; the disclaimer and the size key are neither', () => {
+  const r = correctText('EUR is weak on the 2-year gap (rates_cb, yields_curve). No chase before 13:30 PCE. It is not investment advice, a recommendation, or an offer or solicitation to buy or sell any instrument.', F2);
+  assert.equal(r.text, 'EUR is weak on the 2-year gap. It is not investment advice, a recommendation, or an offer or solicitation to buy or sell any instrument.'); assert.deepEqual([r.corrected[0].kind, r.removed[0].kind], ['internal-name', 'instruction']);
+  for (const t of ['The real-yield move was small and the fair-value gap is wide.', 'Size: 1 is a normal position, 0 stands aside.', 'It was a year-on-year (high-for-longer) story.']) assert.deepEqual(k2(t), [], t);
+});
+test('false positives found on the stored outputs: time after a release, a market after "on", the two sides named together, a condition', () => {
+  for (const t of ['It was up 0.04% after half an hour.', 'The pound fell 0.2% in the half hour after the inflation figure.', 'Dollar-yen rose 0.24%, after a round trip from its low to its high.', 'The following week has run wider on US indices.', 'UK retail sales show a fall of 0.3%, after a 0.7% rise last time.',
+    'One advocate for risk-on and one for risk-off, then a ruling.', 'A risk-off turn with the VIX above 25 would change the read.']) assert.deepEqual(k2(t), [], t);
+  assert.deepEqual(k2('Oil jumped on a Hormuz tanker attack.'), ['cause']); assert.deepEqual(k2('The mood is a risk-off turn into the close.'), ['risk-word']);
+});
+test('fields: a model\'s JSON is corrected in place, titles by the word, bodies by the sentence, codes untouched', () => {
+  const o = { headline: 'Risk-on tilt into the CPI print', inst: 'GOLD', key: 'one two three four risk-on', sections: [{ title: 'Rates', body: 'The US two-year yield is 4.67 percent. Gold rose 0.4%.' }], n: 3 }, r = correctFields(o, F2, { drop: ['key'] });
+  assert.equal(r.value.headline, 'Core risk state neutral into the CPI print'); assert.equal(r.value.sections[0].body, 'The US two-year yield is 4.81 percent. Gold rose 0.4%.'); assert.equal(r.value.key, o.key); assert.equal(r.value.n, 3); assert.equal(o.headline, 'Risk-on tilt into the CPI print', 'the writer\'s copy is kept');
+  assert.match(correctionNote(r, 'Desk evening edition 2026-12-23', 'The issue was sent.'), /^Desk evening edition 2026-12-23: the consistency check found 2 contradictions with the core; 2 corrected from the core, 0 sentences removed\. The issue was sent\./); assert.equal(correctionNote({ found: [] }, 'x'), '');
+  assert.deepEqual(correctFields(o, null).value, o); assert.deepEqual(correctFields(null, F2).value, null);
+});
+test('a podcast script: figures corrected in the line, other contradictions taken out, a rewording of credit with the core\'s figures kept, earlier days left alone', () => {
+  const S = [{ speaker: 'SOPHIE', chapter: 'What is priced', text: 'So the mood is risk-on, right? What are yields doing?' }, { speaker: 'TOM', chapter: 'What is priced', text: 'The US two-year yield is 4.67 percent.' }, { speaker: 'HANNAH', chapter: 'What is priced', text: 'High-yield credit spreads are at 365 basis points, wider than on 96 percent of days, though they are 11 basis points tighter over 20 sessions.' },
+    { speaker: 'TOM', chapter: 'What is priced', text: 'High-yield credit spreads are blowing out.' }, { speaker: 'GRAHAM', chapter: "The week's argument", text: 'On Monday the story had the US 10-year yield at 4.70 percent and called it risk-off.' }, { speaker: 'TOM', chapter: 'The story', text: 'Oil rose after the tanker headline.' }];
+  const r = correctScript(S, F2, { past: ["The week's argument"] });
+  assert.deepEqual(r.segments.map(s => s.text), ['What are yields doing?', 'The US two-year yield is 4.81 percent.', S[2].text, S[4].text, S[5].text]); assert.deepEqual(r.remaining, []); assert.equal(r.causes, 1, 'counted, not cut'); assert.equal(correctScript(S, null).segments.length, 6);
+});
+test('the programme\'s plan: a drifted scene is corrected before it is spoken, an emptied scene is dropped, the sign-off always stays', () => {
+  const P = { items: [{ kind: 'open', text: 'Good morning.' }, { kind: 'scene', scene: { id: 'curve' }, text: 'The two-to-ten year spread is 29 basis points.' }, { kind: 'scene', scene: { id: 'x' }, text: "Dealers' hedging damps moves in gold." }, { kind: 'bumper', text: '' }, { kind: 'close', text: 'That is the briefing.' }] };
+  const r = correctPlan(P, F2); assert.deepEqual(r.items.map(x => x.kind), ['open', 'scene', 'bumper', 'close']); assert.equal(r.items[1].text, 'The two-to-ten year spread is 16 basis points.'); assert.equal(r.consistency.found, 2); assert.equal(correctPlan({ items: [] }, null).consistency, undefined);
+});
+test('the week programmes\' rates block carries the core\'s figures and the one credit sentence; what the core does not serve is kept', () => {
+  const w = weekRatesFromCore({ us2y: { value: 4.7, chgBp: 1 }, hy: { bp: 371, chgBp: 9 }, vix: { value: 17 }, g10: [1] }, F2);
+  assert.deepEqual([w.us2y.value, w.us10y.value, w.us10y.chgBp, w.s2s10.bp, w.hy.line, w.hy.chgBp, w.vix.value, w.core], [4.81, 5.02, 16, 16, CREDIT_LINE, null, 17, true]); const same = { us2y: 1 }; assert.equal(weekRatesFromCore(same, null), same);
+});
+test('false positives found by building the 23 December newsletters: a list of moves in normal days, a dated older decision, the grade key, the desk\'s own ruling, the disclaimer of an edge', () => {
+  for (const t of ["Tuesday's full day: Nasdaq +1.0% (0.4× a normal day), gold −0.5% (0.2×). × = the move divided by the market's forecast median day range.", 'The Fed raised to 3.875% on 28 Oct and has moved since.', 'A validated rule means it fires on that side; an untested lean means no measured edge.', 'None on a validated rule.', 'No factor or pillar carries a measured edge.',
+    "The desk's own ruling, as commentary: risk-on.", 'In risk-off markets the yen usually firms.', "The risk-off advocate's case is weakest on credit.", 'Low-conviction short with an exhaust tag.', "The desk's ranking, first to last: USD, GBP, JPY."]) assert.deepEqual(k2(t), [], t);
+  assert.deepEqual(k2('The Fed held its policy rate at 3.875 percent this month.'), ['policy-rate']);
+  assert.deepEqual(correctHtml('<td>Junk spread 365bp</td><td>Credit spreads (HY) -11bp over 20 sessions and the VIX at 17</td><p>A credit widening is usually how stress starts.</p>', F2).found, [], 'on a page of figures the core\'s own figures are not a contradiction');
+});
+test('an earlier reading of the core\'s strength sentence carries its time and is not a contradiction of a later one', () => {
+  assert.deepEqual(k2(coreFacts({ ccy: CCYS('GBP', 'JPY') }).strength.line), []); assert.deepEqual(k2(FNONE.strength.line), []);
+});
+test('a typical WEEK is not the day\'s forecast range', () => {
+  assert.deepEqual(k2('A typical week on the Nasdaq covers about 5.1 percent from high to low, a usual range over 26 weeks.'), []); assert.deepEqual(k2('The typical day range on the Nasdaq this week is about 5.1 percent.'), ['range']);
+});
+test('false positives found on the December Letters: the alarm flags by name, the ECB refinancing rate, a move against a range, a just-printed rate in a special', () => {
+  for (const t of ['Two of six stress flags are on: VIX elevated and credit widening fast.', 'The ECB set its policy rate at 2.9%, exactly as forecast.', "Gold fell 1.5% to 3618.1, below the bottom of its typical day's range.", 'On the stress panel: what companies pay to borrow, then the dollar cash in the system, then where speculators sit.']) assert.deepEqual(k2(t), [], t);
+  assert.deepEqual(k2('The Fed set its policy rate at 4.375%.'), ['policy-rate']); assert.deepEqual(k2('The Fed set its policy rate at 4.375%.', F2, { skip: ['policy-rate'] }), []);
+  assert.equal(correctPlan({ items: [{ kind: 'scene', text: 'The Fed set its policy rate at 4.375%.' }] }, F2, { skip: ['policy-rate'] }).items[0].text, 'The Fed set its policy rate at 4.375%.');
 });

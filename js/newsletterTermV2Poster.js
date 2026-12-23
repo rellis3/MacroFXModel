@@ -82,8 +82,8 @@ export function renderPosterV2(model, { palette = G.HEX_PAL, setups = null } = {
   const bY = 196, bH = 214, bad = p.foundation && p.foundation.level !== 'ok', calm = p.surface && p.surface.level === 'ok', tint = bad ? '#ff5d78' : k.pur;
   o.push(panel(k, 40, bY, 1000, bH, tint));
   o.push(label(k, 66, bY + 36, 'BIG PICTURE'));
-  o.push(G.T(66, bY + 92, String(p.tone ?? 'NO RULING').toUpperCase(), { size: 54, weight: 800, fill: p.tone && /off/i.test(p.tone) ? '#ff5d78' : p.tone && /on/i.test(p.tone) ? k.up : k.gold, font: SANS }));
-  if (p.conviction) o.push(G.T(68, bY + 124, `${String(p.conviction).toUpperCase()} CONVICTION`, { size: 20, weight: 800, fill: k.tx, font: SANS, ls: 2 }));
+  o.push(G.T(66, bY + 92, String(p.tone || 'NOT AVAILABLE').toUpperCase(), { size: 54, weight: 800, fill: p.tone && /off/i.test(p.tone) ? '#ff5d78' : p.tone && /on/i.test(p.tone) ? k.up : k.gold, font: SANS }));
+  if (p.tone) o.push(G.T(68, bY + 124, 'CORE RISK STATE', { size: 20, weight: 800, fill: k.tx, font: SANS, ls: 2 }));
   o.push(`<rect x="66" y="${bY + 138}" width="5" height="62" rx="2" fill="${k.gold}"/>`);
   put(p.caution ?? '', 86, bY + 158, { chars: 38, lines: 3, size: 18, fill: k.tx, font: SANS, lh: 23 });
   if (bad && calm) {
@@ -117,7 +117,7 @@ export function renderPosterV2(model, { palette = G.HEX_PAL, setups = null } = {
     o.push(G.T(lx + 18, y + 24, String(i + 1), { size: 14, fill: k.tx3 })); o.push(flagDisc(r.ccy, lx + 62, y + 18, 15, `l${i}`)); o.push(G.T(lx + 90, y + 24, r.ccy, { size: 19, weight: 800, fill: k.tx }));
     const bx = lx + 160, bw = 170, mid = bx + bw / 2, v = Math.max(-1, Math.min(1, (r.w1 ?? 0) / 4));
     o.push(`<rect x="${bx}" y="${y + 9}" width="${bw}" height="16" rx="8" fill="${k.bg3}"/><rect x="${v >= 0 ? mid : mid + v * bw / 2}" y="${y + 9}" width="${Math.max(3, Math.abs(v) * bw / 2)}" height="16" rx="8" fill="${v >= 0 ? k.up : '#ff5d78'}" fill-opacity=".9"/><line x1="${mid}" x2="${mid}" y1="${y + 6}" y2="${y + 28}" stroke="${k.tx3}"/>`);
-    o.push(G.T(lx + 350, y + 24, fin(r.w1) ? `${fmt(r.w1)}σ` : 'n/a', { size: 16, weight: 800, fill: col })); o.push(G.T(lx + lw - 18, y + 24, r.word, { anchor: 'end', size: 14, fill: col }));
+    o.push(G.T(lx + 350, y + 24, fin(r.w1) ? `${fmt(r.w1)}×` : 'n/a', { size: 16, weight: 800, fill: col })); o.push(G.T(lx + lw - 18, y + 24, r.word, { anchor: 'end', size: 14, fill: col }));
   });
   const cy = ly + 14 + 8 * rh + 6; o.push(`<rect x="${lx + 16}" y="${cy}" width="200" height="34" rx="17" fill="${k.up}" fill-opacity=".14" stroke="${k.up}"/>${G.T(lx + 116, cy + 23, `${lad[0]?.ccy ?? ''} STRONGEST`, { anchor: 'middle', size: 14, weight: 800, fill: k.up })}<rect x="${lx + 240}" y="${cy}" width="${lw - 256}" height="34" rx="17" fill="#ff5d78" fill-opacity=".14" stroke="#ff5d78"/>${G.T(lx + 240 + (lw - 256) / 2, cy + 23, `${lad.at(-1)?.ccy ?? ''} WEAKEST`, { anchor: 'middle', size: 14, weight: 800, fill: '#ff5d78' })}`);
   const ladBottom = ly + rh * 8 + 70;

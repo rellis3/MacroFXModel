@@ -111,9 +111,9 @@ svg text{font-family:var(--mono)}
       <span class="tgl"><span class="pill" data-tf="M5">5m</span><span class="pill on" data-tf="M15">15m</span><span class="pill" data-tf="M30">30m</span><span class="pill" data-tf="H1">1h</span><span class="pill" data-tf="H4">4h</span></span></h2>
     <div class="sub"><b>How to read it:</b> a live TradingView chart (updates every 10 s, scroll and zoom as normal). The glowing bands behind the candles are zones of dealer gamma. <b style="color:rgb(70,184,122)">Green</b> = dealers lean against moves, so price tends to stall and pin. <b style="color:rgb(232,97,95)">Red</b> = dealers push with the move, so price tends to speed up through it. Brighter = more gamma; the biggest zones are named. The curve on the right is this page's own <b>gamma if price were at that level</b> — where it crosses zero is the flip (the legend under the chart says which book).</div>
     <div id="lwLive" class="minis" style="margin:6px 0 8px"></div>
-    <div class="tgl" style="margin:0 0 8px"><span class="pill on" data-bgon="1" title="Show or hide the green/red gamma colour behind the candles (PIN ZONE / SPEEDS UP shading)">gamma colour</span><span class="pill" data-fut="1">futures prices</span><span class="pill on" data-gsrc="1" title="Where the colour bands come from. Profile book: the same gamma-by-price the OI Profile indicator draws its lines from, so colour, lines and indicator agree. Page calc: this page's own near-expiry or whole-book sum (follows the Near / Whole book toggle at the top).">colour: Profile book</span><span class="pill on" data-plv="on" title="Draw the OI Profile indicator's own levels on this chart (the same export you paste into TradingView)">OI Profile lines</span><span class="pill" data-plv="books" title="Add the lines of every expiry book, not only the strongest one (the 'All lines' export)">every expiry book</span><span class="pill" data-plv="minor" title="Also draw gamma peak, vanna flip, charm flip and volume lines (the indicator hides these by default)">minor levels</span><span class="pill on" data-bar="gex" title="Net gamma at each price, drawn beside the candles and locked to the price scale (green = dealers long, red = short)">gamma bars</span><span class="pill on" data-bar="vol" title="Volume at each price (the Profile's volume bars)">volume bars</span><span class="pill" data-bar="chg" title="Change in open interest at each price since the last snapshot (teal built, amber run down)">OI change bars</span><span class="pill" data-bar="van" title="Vanna at each price">vanna bars</span><span class="pill" data-bar="vega" title="Gross vega at each price (whole book, calls plus puts, all expiries): where the book is most sensitive to a vol move. A picture of the book; no link to any outcome has been tested.">vega bars</span><span class="pill on" data-bar="stack" title="Highlight prices where two or more bar lanes are at least half strength (descriptive, not a signal)">stacked bands</span><span class="pill" data-plv="cboe" title="Dashed lines from Cboe's delayed index-options book (NQ, SPX, RUT, US30), re-built every 5 minutes">Cboe live levels</span></div>
+    <div class="tgl" style="margin:0 0 8px"><span class="pill on" data-bgon="1" title="Show or hide the green/red gamma colour behind the candles (estimated dealer gamma by price)">gamma colour</span><span class="pill" data-fut="1">futures prices</span><span class="pill on" data-gsrc="1" title="Where the colour bands come from. Profile book: the same gamma-by-price the OI Profile indicator draws its lines from, so colour, lines and indicator agree. Page calc: this page's own near-expiry or whole-book sum (follows the Near / Whole book toggle at the top).">colour: Profile book</span><span class="pill on" data-plv="on" title="Draw the OI Profile indicator's own levels on this chart (the same export you paste into TradingView)">OI Profile lines</span><span class="pill" data-plv="books" title="Add the lines of every expiry book, not only the strongest one (the 'All lines' export)">every expiry book</span><span class="pill" data-plv="minor" title="Also draw gamma peak, vanna flip, charm flip and volume lines (the indicator hides these by default)">minor levels</span><span class="pill on" data-bar="gex" title="Net gamma at each price, drawn beside the candles and locked to the price scale (green = dealers long, red = short)">gamma bars</span><span class="pill on" data-bar="vol" title="Volume at each price (the Profile's volume bars)">volume bars</span><span class="pill" data-bar="chg" title="Change in open interest at each price since the last snapshot (teal built, amber run down)">OI change bars</span><span class="pill" data-bar="van" title="Vanna at each price">vanna bars</span><span class="pill" data-bar="vega" title="Gross vega at each price (whole book, calls plus puts, all expiries): where the book is most sensitive to a vol move. A picture of the book; no link to any outcome has been tested.">vega bars</span><span class="pill on" data-bar="stack" title="Highlight prices where two or more bar lanes are at least half strength (descriptive, not a signal)">stacked bands</span><span class="pill" data-plv="cboe" title="Dashed lines from Cboe's delayed index-options book (NQ, SPX, RUT, US30), re-built every 5 minutes">Cboe live levels</span></div>
     <div class="lwrow"><div id="lw"><div id="lwMsg" style="position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;pointer-events:none;color:#a8b1bd;font-size:14px;background:rgba(8,11,16,.55)"></div><canvas id="bg"></canvas><canvas id="barsCv"></canvas></div><canvas id="curve"></canvas></div>
-    <div class="legend"><span><i style="background:rgb(var(--long))"></i>long gamma — pins</span><span><i style="background:rgb(var(--short))"></i>short gamma — speeds up</span><span><i style="background:var(--vio)"></i>GEX flip</span><span><i style="background:#d9c04a"></i>max pain</span></div>
+    <div class="legend"><span><i style="background:rgb(var(--long))"></i>long gamma at that price</span><span><i style="background:rgb(var(--short))"></i>short gamma at that price</span><span><i style="background:var(--vio)"></i>GEX flip</span><span><i style="background:#d9c04a"></i>max pain</span></div>
     <div id="lwSrc" class="legend" style="margin-top:6px"></div>
     <div id="lwMoves" class="legend" style="display:none;margin-top:6px"></div>
   </div>
@@ -241,7 +241,7 @@ svg text{font-family:var(--mono)}
     <div id="srzBody" style="font-size:13px"></div>
   </div>
 
-  <h2 class="sech"><em>06</em> The brief — six questions, in order <span>how far can price go · which levels will be reached · where hedging calms or amplifies · is the market calmer or more nervous · is positioning building · what changed overnight</span></h2>
+  <h2 class="sech"><em>06</em> The brief — six questions, in order <span>how far can price go · which levels will be reached · are dealers long or short gamma · is the market calmer or more nervous · is positioning building · what changed overnight</span></h2>
   <div id="brief"></div>
 
   <details class="card xp"><summary>Experiments — strike × expiry heat <span style="color:var(--tx3)">(denser, optional)</span></summary>
@@ -329,7 +329,7 @@ function lwInit(){
   host.addEventListener('mousemove', ev => { if (!CUR) return; const r = host.getBoundingClientRect(); const p = series.coordinateToPrice(ev.clientY - r.top); if (p == null) return hideTip();
     const near = FIELD.length ? FIELD.reduce((b, f) => Math.abs(f.P - p) < Math.abs(b.P - p) ? f : b) : null;
     let g = ''; if (CURVE) { const c = CURVE.reduce((b, c) => Math.abs(c.P - p) < Math.abs(b.P - p) ? c : b); const v = NEAR && c.near != null ? c.near : c.all; g = `<br>${NEAR && c.near != null ? 'near-expiry' : 'whole-book'} curve at this price: <b>${v >= 0 ? 'LONG gamma — dealers fade moves' : 'SHORT gamma — dealers chase moves'}</b>`; }
-    showTip(ev, `<b>${px(futDisp(p))}</b>${futOn() ? ' <span style="opacity:.7">futures</span>' : ''} · ${((p / CUR.spot - 1) * 100).toFixed(2)}% from OI spot${near ? `<br>zone here: ${near.v >= 0 ? 'long-gamma (pin)' : 'short-gamma (speeds up)'}` : ''}${g}${barsAt(p)}`); });
+    showTip(ev, `<b>${px(futDisp(p))}</b>${futOn() ? ' <span style="opacity:.7">futures</span>' : ''} · ${((p / CUR.spot - 1) * 100).toFixed(2)}% from OI spot${near ? `<br>zone here: ${near.v >= 0 ? 'long gamma' : 'short gamma'}` : ''}${g}${barsAt(p)}`); });
   host.addEventListener('mouseleave', hideTip);
   // keep the backdrop + curve glued to the price scale (also catches autoscale changes when a new candle arrives)
   let _warned = false;
@@ -765,7 +765,7 @@ function zonesPanel(){
   const ks = D.L.strikes, sg = D.rm * 0.05, mx = Math.max(...PEAKS.map(f => Math.abs(f.v)));
   const src = P => { let best = null, bv = 0; D.ser.forEach(s => { let t = 0; ks.forEach((k, i) => { if (Math.abs(k - P) <= sg * 2) t += Math.abs(s.net[i] || 0); }); if (t > bv) { bv = t; best = s; } }); return best ? (best.rest ? 'later' : best.dte + ' DTE') : '—'; };
   const above = PEAKS.filter(f => f.P > D.spot).sort((a, b) => a.P - b.P).slice(0, 3), below = PEAKS.filter(f => f.P <= D.spot).sort((a, b) => b.P - a.P).slice(0, 3);
-  const row = f => `<tr><td>${px(f.P)}</td><td>${((f.P / D.spot - 1) * 100).toFixed(2)}%</td><td style="color:rgb(${f.v >= 0 ? LONG : SHORT})">${f.v >= 0 ? 'PIN zone' : 'SPEEDS UP'}</td><td><span class="bar" style="width:${Math.max(6, Math.abs(f.v) / mx * 70)}px;background:rgb(${f.v >= 0 ? LONG : SHORT})"></span></td><td>${src(f.P)}</td></tr>`;
+  const row = f => `<tr><td>${px(f.P)}</td><td>${((f.P / D.spot - 1) * 100).toFixed(2)}%</td><td style="color:rgb(${f.v >= 0 ? LONG : SHORT})">${f.v >= 0 ? 'long gamma' : 'short gamma'}</td><td><span class="bar" style="width:${Math.max(6, Math.abs(f.v) / mx * 70)}px;background:rgb(${f.v >= 0 ? LONG : SHORT})"></span></td><td>${src(f.P)}</td></tr>`;
   el.innerHTML = `<table class="zt"><tr><th>level</th><th>from spot</th><th>what it does</th><th>strength</th><th>mostly from</th></tr>`
     + above.reverse().map(row).join('') + `<tr class="spotrow"><td colspan="5">▶ OI spot ${px(D.spot)}</td></tr>` + below.map(row).join('') + `</table>`;
 }
@@ -776,7 +776,7 @@ function timeBar(){
 }
 
 // ── 04 gamma by price level: a plain diverging bar chart ────────────────────────────────────────────────────────────
-// One row per price bucket. Wide faint bar = the WHOLE book's net gamma in that bucket (right/green = pins, left/red = speeds up).
+// One row per price bucket. Wide faint bar = the WHOLE book's net gamma in that bucket (right/green = long gamma, left/red = short gamma).
 // Slim bright bar = the part of it that expires within 3 days. Replaces the expiry map and the gamma mountains.
 function drawBars(){
   const D = CUR, svg = $('#bars'); if (!D || !D.L) { svg.innerHTML = ''; return; }
@@ -787,11 +787,11 @@ function drawBars(){
   const m = pctl(tot.map(Math.abs).concat(nr.map(Math.abs)), 0.95) || 1;
   const W = 1000, rowH = 20, T = 34, L = 150, R = 30, H = T + NB * rowH + 14, zx = L + (W - L - R) / 2, half = (W - L - R) / 2 * 0.96;
   const bx = v => Math.max(-1, Math.min(1, v / m)) * half;
-  let h = `<text x="${zx - half / 2}" y="18" text-anchor="middle" fill="rgb(${SHORT})" font-size="12">◄ speeds price up</text><text x="${zx + half / 2}" y="18" text-anchor="middle" fill="rgb(${LONG})" font-size="12">pins / slows price ►</text>`;
+  let h = `<text x="${zx - half / 2}" y="18" text-anchor="middle" fill="rgb(${SHORT})" font-size="12">◄ short gamma</text><text x="${zx + half / 2}" y="18" text-anchor="middle" fill="rgb(${LONG})" font-size="12">long gamma ►</text>`;
   h += `<line x1="${zx}" x2="${zx}" y1="${T - 6}" y2="${H - 10}" stroke="rgba(255,255,255,.3)"/>`;
   for (let r = 0; r < NB; r++) { const b = NB - 1 - r, y = T + r * rowH, p0 = lo + b * bw, p1 = p0 + bw, mid = (p0 + p1) / 2;
     const hasSpot = D.spot >= p0 && D.spot < p1, hasFlip = Number.isFinite(D.flip) && D.flip >= p0 && D.flip < p1, hasMP = Number.isFinite(D.mp) && D.mp >= p0 && D.mp < p1;
-    const t = esc(`<b>${px(p0)} – ${px(p1)}</b><br>whole book: ${tot[b] >= 0 ? 'pins' : 'speeds up'} (${(Math.abs(tot[b]) / D.total * 100).toFixed(1)}% of book)<br>expiring within 3 days: ${nr[b] === 0 ? 'none' : (nr[b] >= 0 ? 'pins' : 'speeds up') + ' (' + (Math.abs(nr[b]) / D.total * 100).toFixed(1) + '%)'}`);
+    const t = esc(`<b>${px(p0)} – ${px(p1)}</b><br>whole book: ${tot[b] >= 0 ? 'long gamma' : 'short gamma'} (${(Math.abs(tot[b]) / D.total * 100).toFixed(1)}% of book)<br>expiring within 3 days: ${nr[b] === 0 ? 'none' : (nr[b] >= 0 ? 'long gamma' : 'short gamma') + ' (' + (Math.abs(nr[b]) / D.total * 100).toFixed(1) + '%)'}`);
     h += `<g data-t="${t}"><rect x="0" y="${y}" width="${W}" height="${rowH}" fill="${hasSpot ? 'rgba(240,176,74,.09)' : 'transparent'}"/>`
       + `<text x="${L - 10}" y="${y + rowH * .66}" text-anchor="end" fill="${hasSpot ? '#f0b04a' : '#a8b1bd'}" font-size="12" font-weight="${hasSpot ? 700 : 400}">${px(mid)}</text>`
       + `<rect x="${tot[b] >= 0 ? zx : zx + bx(tot[b])}" y="${y + 3}" width="${Math.abs(bx(tot[b]))}" height="${rowH - 6}" rx="3" fill="rgba(${tot[b] >= 0 ? LONG : SHORT},.32)" stroke="rgba(${tot[b] >= 0 ? LONG : SHORT},.7)"/>`
@@ -830,7 +830,7 @@ function drawRipple(){
     if (inBand(dayCw, p0, p1)) tag.push('<tspan fill="#a8b1bd">◆ day-book call wall</tspan>');
     if (inBand(dayPw, p0, p1)) tag.push('<tspan fill="#a8b1bd">◆ day-book put wall</tspan>');
     const mix = parts.length && tot[b] ? parts.map(k => `${RIPPLE_LBL[k]} ${(bands[b].abs[k] / tot[b] * 100).toFixed(0)}%`).join(' · ') : 'no gamma';
-    h += `<g data-t="${esc(`<b>${px(p0)} – ${px(p1)}</b><br>${mix}<br>net: ${bands[b].net >= 0 ? 'pins' : 'speeds up'}`)}"><rect x="0" y="${y}" width="${W}" height="${rowH}" fill="${hasSpot ? 'rgba(240,176,74,.09)' : 'transparent'}"/>`
+    h += `<g data-t="${esc(`<b>${px(p0)} – ${px(p1)}</b><br>${mix}<br>net: ${bands[b].net >= 0 ? 'long gamma' : 'short gamma'}`)}"><rect x="0" y="${y}" width="${W}" height="${rowH}" fill="${hasSpot ? 'rgba(240,176,74,.09)' : 'transparent'}"/>`
       + `<text x="${L - 10}" y="${y + rowH * .66}" text-anchor="end" fill="${hasSpot ? '#f0b04a' : '#a8b1bd'}" font-size="12" font-weight="${hasSpot ? 700 : 400}">${px(mid)}</text>${seg}`
       + `<text x="${Math.max(x, L) + 8}" y="${y + rowH * .66}" fill="#a8b1bd" font-size="11.5">${tag.join('  ')}</text></g>`; }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
@@ -1449,8 +1449,8 @@ function planHtml(x){
   if (!x.plan) return `<div class="sub" style="margin:8px 0 0">Today's plan: not available (${esc(x.error || 'no plan')}).</div>`;
   const p = x.plan, f = v => Number(v).toLocaleString('en-GB', { maximumFractionDigits: v < 10 ? 5 : v < 1000 ? 3 : 1 });
   const head = p.mode === 'follow'
-    ? `<b>Today's plan: FOLLOW breaks</b> (hedging speeds moves at the open)`
-    : `<b>Today's plan: FADE the edges</b> (hedging calms moves at the open)`;
+    ? `<b>Paper plan, being scored:</b> orders beyond the edges`
+    : `<b>Paper plan, being scored:</b> orders at the edges`;
   const rows = p.orders.map(o => `<tr><td style="color:${o.side === 'buy' ? `rgb(${LONG})` : `rgb(${SHORT})`};font-weight:600">${o.side.toUpperCase()} ${o.type}</td><td>${f(o.entry)}</td><td>${f(o.stop)}</td><td>${f(o.target)}</td><td>${f(o.riskPts)}</td><td>${o.rr ? o.rr.toFixed(2) : '—'}</td></tr>`).join('');
   return `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">
     <div style="font-size:12.5px">${head}</div>
@@ -1490,42 +1490,35 @@ async function drawPlanOI(){
     const nameOf = pair => NAMES[pair] || NAMES[pair.replace('_', '/')] || pair;
     const pctOf = (a, b) => (Math.abs(a / b - 1) * 100).toFixed(2) + '%';
     const rows = O.markets.map(m => {
-      const pl = m.plan, fade = m.regime === 'PIN', col = fade ? `rgb(${LONG})` : `rgb(${SHORT})`;
+      const pl = m.plan, fade = m.regime === 'PIN';   // the record's own registered input, not the gamma state
       const ords = (pl?.orders ?? []).map(o => `<div style="margin:2px 0"><b style="color:${o.side === 'buy' ? `rgb(${LONG})` : `rgb(${SHORT})`}">${o.side.toUpperCase()} ${o.type}</b> at ${esc(o.level)} <b>${hpFmt(o.entry)}</b> <span style="color:var(--tx3)">(${pctOf(o.entry, m.spot)} from spot, ${o.distSigma.toFixed(1)}σ)</span> · stop ${hpFmt(o.stop)} (${pctOf(o.stop, o.entry)}) · target ${esc(o.targetName)} ${hpFmt(o.target)} · R:R ${o.rr.toFixed(1)}</div>`).join('');
       const skipped = (pl?.skipped ?? []).map(s => `<div style="color:var(--tx3);font-size:12px">no ${s.trigger === 'up' ? 'upper' : 'lower'} order: ${esc(s.reason)}</div>`).join('');
       const c = cur[m.pair]?.plan, oc = cur[m.pair]?.open;
       const old = c && oc ? `<div style="color:var(--tx3);font-size:12px;margin-top:3px">current plan (forecast lines): entries ${c.orders.map(o => pctOf(o.entry, oc)).join(' and ')} from the open, stops ${c.orders.map(o => pctOf(o.stop, o.entry)).join(' and ')} beyond</div>` : '';
-      return `<tr><td style="white-space:nowrap;vertical-align:top"><b>${esc(nameOf(m.pair))}</b><br><span style="color:${col};font-size:12px">${fade ? 'long gamma · FADE' : 'short gamma · FOLLOW'}</span></td><td style="vertical-align:top;font-size:12.5px">${ords || '<span style="color:var(--tx3)">no order today</span>'}${skipped}${old}</td></tr>`;
+      return `<tr><td style="white-space:nowrap;vertical-align:top"><b>${esc(nameOf(m.pair))}</b><br><span style="font-size:12px;color:var(--tx3)">${fade ? 'paper orders at the walls' : 'paper orders beyond the walls'}</span></td><td style="vertical-align:top;font-size:12.5px">${ords || '<span style="color:var(--tx3)">no order today</span>'}${skipped}${old}</td></tr>`;
     }).join('');
     body.innerHTML = `<table style="width:100%;border-collapse:collapse"><tbody>${rows}</tbody></table>`;
     $('#hpoNote').innerHTML = esc(O.evidence);
   } catch (err) { body.innerHTML = `<div class="sub">Could not load the textbook plan: ${esc(err.message)}</div>`; }
 }
 async function drawPlain(){
-  const body = $('#plainBody');
+  const body = $('#plainBody'), GWM = await import('./js/gammaWords.js');
   body.innerHTML = '<div class="sub">Loading last night\'s options books…</div>';
   try {
     const [j, P] = await Promise.all([fetch('/api/hedging-summary').then(r => r.json()), fetch('/api/hedging-plan').then(r => r.json()).catch(() => null)]);
     if (!j.ok) throw new Error(j.error || 'unavailable');
     const plans = Object.fromEntries((P?.markets ?? []).map(x => [x.pair, x]));
-    const asOf = j.markets.find(m => m.asOf)?.asOf;
+    const asOf = j.markets.find(m => m.gamma?.capturedAt)?.gamma.capturedAt;
     $('#plainAsOf').textContent = asOf ? `· options book as of ${new Date(asOf).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}` : '';
     const groupHead = (t, sub) => `<div style="grid-column:1/-1;margin:6px 0 -4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx2)">${t} <span style="text-transform:none;letter-spacing:0;color:var(--tx3)">${sub}</span></div>`;
-    const ordered = [...j.markets.filter(m => m.book !== 'cme'), ...j.markets.filter(m => m.book === 'cme')];
-    let shownCme = false;
-    body.innerHTML = groupHead('Indices &amp; gold', '· full Cboe book (index options + ETF)') + ordered.map(m => {
-      const head = (m.book === 'cme' && !shownCme) ? (shownCme = true, groupHead('FX &amp; Dow', '· CME listed options only: a rough read, most FX hedging is over the counter')) : '';
-      return head + cardHtml(m);
-    }).join('') + `<div class="sub" style="grid-column:1/-1;margin:0">${esc(j.markets.find(m => m.lines)?.lines.at(-1) || '')}</div>`;
+    body.innerHTML = groupHead('Every market', '· one definition: every CME-listed expiry, at the last price held') + j.markets.map(cardHtml).join('') + `<div class="sub" style="grid-column:1/-1;margin:0">${esc(GWM.DEALER_ASSUMPTION)}</div>`;
     function cardHtml(m) {
-      if (m.error) return `<div class="mini"><div class="k">${esc(m.name)}</div><div class="n">unavailable: ${esc(m.error)}</div></div>`;
-      const calm = m.state === 'calms', col = calm ? `rgb(${LONG})` : `rgb(${SHORT})`;
-      const badge = `<span style="color:${col};font-weight:600">${calm ? '● Hedging CALMS moves' : '● Hedging SPEEDS UP moves'}</span>`;
-      const sw = m.switchPoint != null ? `switch point ${m.switchPoint.toLocaleString('en-GB', { maximumFractionDigits: 5 })} (${m.switchDistPct >= 0 ? '+' : ''}${m.switchDistPct}% from now)` : 'no switch point within ±5%';
+      const g = m.gamma; if (!g?.state) return `<div class="mini"><div class="k">${esc(m.name)}</div><div class="n">${esc(GWM.gammaLine(g))}</div></div>`;
+      const col = g.state === 'long' ? `rgb(${LONG})` : `rgb(${SHORT})`, h = g.hedge1pct, tr = v => `${v < 0 ? 'sell' : 'buy'} ${Math.abs(v).toLocaleString('en-GB')}`;
       return `<div style="border:1px solid var(--line);border-left:3px solid ${col};border-radius:10px;padding:10px 14px">
-        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:14px">${esc(m.name)}</b>${badge}</div>
-        <div class="sub" style="margin:2px 0 6px">now ${Number(m.cfdNow).toLocaleString('en-GB')} · ${esc(sw)} · ${esc(m.sources.join(' + '))}</div>
-        <ul style="margin:0;padding-left:18px;color:var(--tx2);font-size:12.5px;line-height:1.55">${m.lines.slice(0, -1).map(l => `<li>${esc(l)}</li>`).join('')}</ul>${planHtml(plans[m.pair])}</div>`;
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:14px">${esc(m.name)}</b><span style="color:${col};font-weight:600">dealers ${esc(GWM.gammaShort(g))}</span></div>
+        <div class="sub" style="margin:2px 0 6px">${esc(GWM.gammaLine(g))}${GWM.gammaSwitch(g) ? `; ${esc(GWM.gammaSwitch(g))}` : ''}</div>
+        <ul style="margin:0;padding-left:18px;color:var(--tx2);font-size:12.5px;line-height:1.55"><li>To stay hedged after a 1% rise they would ${tr(h.up)} futures contracts; after a 1% fall, ${tr(h.down)}.</li><li>${esc(GWM.gammaEvidenceOf(g && m.pair).line)}</li><li>${esc(GWM.gammaTimes(g))}. ${esc(GWM.gammaMoved(g))}</li></ul>${planHtml(plans[m.pair])}</div>`;
     }
   } catch (err) { body.innerHTML = `<div class="sub">Could not load the summary: ${esc(err.message)}</div>`; return; }
   try {
@@ -1535,15 +1528,15 @@ async function drawPlain(){
   } catch (_) { /* the record line is optional */ }
 }
 
+let GAMMA = {};
+fetch('/api/core/oi').then(r => r.json()).then(j => { GAMMA = Object.fromEntries(Object.entries(j?.data?.markets ?? {}).map(([k, m]) => [k, m.gamma])); try { stats(); } catch { /* drawn with the first book */ } }).catch(() => { /* the card says no read */ });
 function stats(){
   const D = CUR; if (!D) { $('#stats').innerHTML = ''; return; }
   const e = D.e, g = D.dEx ? D.dEx.exposures.gex : e.exposures?.gex;
-  const pm = PLV.loadedFor === SYM && PLV.meta && PLV.meta.regime ? String(PLV.meta.regime).toUpperCase() : '';
-  const reg = pm ? [pm, pm === 'PIN' ? `rgb(${LONG})` : `rgb(${SHORT})`] : g == null ? ['—', 'var(--tx3)'] : g > 0 ? ['PIN', `rgb(${LONG})`] : ['BREAKOUT', `rgb(${SHORT})`];
-  const pg = e.exposures?.gex, prim = pg == null ? '' : pg > 0 ? 'PIN' : 'BREAKOUT';
+  const cg = GAMMA[SYM] ?? null;   // the site's one gamma state (/api/core/oi, js/gammaState.js)
   const items = [
     ['Spot', px(D.spot), (e.savedAt || '').split(',')[0] ? 'OI saved ' + e.savedAt : ''],
-    [pm ? 'Regime (OI Profile)' : 'Regime (traded book)', `<span style="color:${reg[1]}">${reg[0]}</span>`, pm ? esc(PLV.meta.book || '') + ' book · same as the lines' : D.dEx ? `${Math.round(D.dEx.dte)} DTE day book${prim && prim !== reg[0] ? ' · primary says ' + prim : ''}` : 'single book'],
+    ['Dealers estimated', esc(cg?.state ? cg.state + ' gamma' : 'no read'), cg?.state ? esc(`at ${px(cg.price)}, whole CME book${cg.switchPrice ? `; sign changes at ${px(cg.switchPrice)}` : ''}`) : esc(cg?.why ?? '')],
     ['Near-dated gamma', D.L ? D.nearShare.toFixed(0) + '%' : '—', 'of the book sits ≤3 DTE'],
     ['GEX flip', px(D.flip), Number.isFinite(D.flip) ? ((D.flip / D.spot - 1) * 100).toFixed(2) + '% from spot' : ''],
     ['Max pain', px(D.mp), Number.isFinite(D.mp) ? ((D.mp / D.spot - 1) * 100).toFixed(2) + '% from spot' : ''],
@@ -1636,16 +1629,16 @@ async function drawSrz(){
   const rngF = z => it.basis == null ? '—' : one(z) ? f(z.lo + it.basis) : f(z.lo + it.basis) + '–' + f(z.hi + it.basis);
   const row = (z, side) => `<tr style="border-top:1px solid var(--line2)"><td style="padding:4px 6px;color:${side === 'S' ? 'rgb(70,184,122)' : 'rgb(232,97,95)'};font-weight:600;white-space:nowrap">${side === 'S' ? 'Support' : 'Resistance'} T${z.tier}</td><td style="padding:4px 6px;font-family:var(--mono);white-space:nowrap">${rng(z)}</td><td style="padding:4px 6px;font-family:var(--mono);color:var(--tx3);white-space:nowrap">${rngF(z)}</td><td style="padding:4px 6px">${z.dist.toFixed(2)}σ</td><td style="padding:4px 6px;white-space:nowrap">${z.nFamilies} · ${esc(z.families.join(', '))}</td><td style="padding:4px 6px;color:var(--tx2)">${esc(z.sources.join(' + '))}</td>${rdCell(z)}</tr>`;
   // live read (2026-11-24): what the zone has done since the London open + what our data says about the next touch (js/srZones.js zoneRead)
-  const rdCell = z => { const r = z.read; if (!r) return '<td></td>'; const star = r.call === 'HOLD lean';
-    return `<td style="padding:4px 6px;white-space:nowrap;${star ? 'color:var(--amber,#e0b050);font-weight:600' : 'color:var(--tx2)'}" title="${esc(r.why)}">${star ? '★ HOLD lean ' + Math.round(r.p * 100) + '% (candidate)' : '50/50'} · ${esc(r.state)}</td>`; };
+  const rdCell = z => { const r = z.read; if (!r) return '<td></td>'; const star = r.grade === 'candidate';
+    return `<td style="padding:4px 6px;white-space:nowrap;${star ? 'color:var(--amber,#e0b050);font-weight:600' : 'color:var(--tx2)'}" title="${esc(r.why)}">${star ? '★ candidate, being tested forward' : '50/50'} · ${esc(r.state)}</td>`; };
   const res = [...it.zones.resistance].reverse().map(z => row(z, 'R')).join('');
   const sup = it.zones.support.map(z => row(z, 'S')).join('');
   const spotRow = `<tr><td colspan="7" style="padding:6px;text-align:center;color:var(--tx3);border-top:1px dashed var(--line2)">spot ${f(it.spot)} · one day's σ ${f(it.sigma)} · ${esc(it.date)}</td></tr>`;
-  const ctx = [it.gex ? 'GEX ' + it.gex : null, it.cot ? 'COT ' + it.cot : null, it.desk ? 'desk ' + it.desk : null, it.stretch?.text ? 'overbought/oversold: ' + it.stretch.text : null,
+  const ctx = [it.gamma?.state ? 'dealers estimated ' + it.gamma.state + ' gamma' : null, it.cot ? 'COT ' + it.cot : null, it.desk ? 'desk ' + it.desk : null, it.stretch?.text ? 'overbought/oversold: ' + it.stretch.text : null,
     it.basis != null ? 'futures basis ' + (it.basis >= 0 ? '+' : '') + f(it.basis) + (it.basisAgeH != null ? ' (' + it.basisAgeH + 'h old)' : '') : 'no futures basis (inverted or unit-scaled book)',
-    it.regime ? 'OI Profile ' + it.regime + ' day' + (it.gammaPeak ? ', gamma peak ' + f(it.gammaPeak) : '') : null,
+    it.gammaPeak ? 'largest gamma strike ' + f(it.gammaPeak) : null,
     it.missing?.length ? 'empty sources: ' + it.missing.join(', ') : null].filter(Boolean);
-  body.innerHTML = `<div class="legend" style="margin:0 0 8px">${esc(ctx.join(' · '))}</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="color:var(--tx3);text-align:left"><th style="padding:4px 6px">Zone</th><th style="padding:4px 6px">CFD spot</th><th style="padding:4px 6px">Futures</th><th style="padding:4px 6px">Distance</th><th style="padding:4px 6px">Families</th><th style="padding:4px 6px">Sources</th><th style="padding:4px 6px" title="State since the London open (0.25σ arm/race, as in the oi-profile-lines study) and the hold/break evidence for the next touch. 50/50 = no edge in 13k touches; ★ = OI Profile gamma peak on a PIN day, first touch (candidate, forward test).">Read today</th></tr></thead><tbody>${res || '<tr><td colspan="7" style="padding:4px 6px;color:var(--tx3)">no resistance zone within 2.5σ</td></tr>'}${spotRow}${sup || '<tr><td colspan="7" style="padding:4px 6px;color:var(--tx3)">no support zone within 2.5σ</td></tr>'}</tbody></table></div>`;
+  body.innerHTML = `<div class="legend" style="margin:0 0 8px">${esc(ctx.join(' · '))}</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="color:var(--tx3);text-align:left"><th style="padding:4px 6px">Zone</th><th style="padding:4px 6px">CFD spot</th><th style="padding:4px 6px">Futures</th><th style="padding:4px 6px">Distance</th><th style="padding:4px 6px">Families</th><th style="padding:4px 6px">Sources</th><th style="padding:4px 6px" title="State since the London open (0.25σ arm/race, as in the oi-profile-lines study) and the hold/break evidence for the next touch. 50/50 = no edge in 13k touches; ★ = the largest gamma strike before its first touch: a candidate being tested forward, no result yet.">Read today</th></tr></thead><tbody>${res || '<tr><td colspan="7" style="padding:4px 6px;color:var(--tx3)">no resistance zone within 2.5σ</td></tr>'}${spotRow}${sup || '<tr><td colspan="7" style="padding:4px 6px;color:var(--tx3)">no support zone within 2.5σ</td></tr>'}</tbody></table></div>`;
 }
 $('#mNear').onclick = () => { NEAR = true; $('#mNear').classList.add('on'); $('#mAll').classList.remove('on'); refresh(); };
 $('#mAll').onclick = () => { NEAR = false; $('#mAll').classList.add('on'); $('#mNear').classList.remove('on'); refresh(); };

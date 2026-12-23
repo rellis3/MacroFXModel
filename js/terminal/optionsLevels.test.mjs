@@ -7,11 +7,11 @@ import { srZonesHtml, rangeOf, readCell, contextLine, ZONES_NOTE } from './optio
 const Z = (tier, lo, hi, dist, families, sources, read = null) => ({ tier, lo, hi, dist, nFamilies: families.length, families, sources, read });
 const ITEM = {
   spot: 27852.3, sigma: 310, date: '2026-12-20', digits: 1, basis: 12.5, basisAgeH: 3,
-  gex: 'long', cot: 'net long', desk: 'flat', regime: 'PIN', gammaPeak: 28125, missing: ['profile'],
+  gamma: { state: 'long', price: 27852.3 }, cot: 'net long', desk: 'flat', gammaPeak: 28125, missing: ['profile'],
   zones: {
     resistance: [
       Z(1, 27900, 27920, 0.22, ['oi', 'gamma'], ['call wall', 'gamma flip']),
-      Z(2, 28120, 28130, 0.87, ['oi'], ['max pain'], { call: 'HOLD lean', p: 0.58, why: 'gamma peak on a PIN day, first touch', state: 'untouched' }),
+      Z(2, 28120, 28130, 0.87, ['oi'], ['max pain'], { call: 'candidate, being tested forward', p: null, grade: 'candidate', why: 'w', state: 'untouched' }),
     ],
     support: [
       Z(1, 27725, 27725, 0.41, ['oi', 'forecast'], ['put wall', 'p50 low'], { call: '50/50', p: 0.5, why: 'no edge in the touch study', state: 'armed' }),
@@ -42,9 +42,8 @@ test('the read is 50/50 unless the candidate fires, and the candidate says it is
   assert.match(plain, /50\/50/);
   assert.doesNotMatch(plain, /candidate|hold lean/i);
 
-  const star = readCell({ read: { call: 'HOLD lean', p: 0.58, why: 'w', state: 'untouched' } });
-  assert.match(star, /hold lean 58%/);
-  assert.match(star, /\(candidate\)/, 'the star must be marked a candidate');
+  const star = readCell({ read: { call: 'candidate, being tested forward', p: null, grade: 'candidate', why: 'w', state: 'untouched' } });
+  assert.match(star, /candidate, being tested forward/); assert.doesNotMatch(star, /%|hold lean/i);
   assert.match(star, /ol-cand/);
 
   assert.match(readCell({}), /–/);
@@ -67,7 +66,7 @@ test('futures column reads as unavailable when there is no basis', () => {
 
 test('context line keeps only what is present', () => {
   const f = v => String(v);
-  assert.match(contextLine(ITEM, f), /GEX long/);
+  assert.match(contextLine(ITEM, f), /dealers estimated long gamma at 27852\.3/); assert.doesNotMatch(contextLine(ITEM, f), /PIN|BREAKOUT/);
   assert.match(contextLine(ITEM, f), /empty sources: profile/);
   const bare = contextLine({ basis: null }, f);
   assert.equal(bare, 'no futures basis');

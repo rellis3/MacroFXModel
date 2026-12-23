@@ -15,8 +15,8 @@
  *
  * WHAT THESE MAY SAY. All five are pictures of positioning. The gamma-range effect is an equity-index RANGE statement
  * (gex-range-es validated, gex-range underpowered) and does not carry on FX, and the option lines came back null against
- * shifted placebo lines, so no panel here says a level will hold, break or attract price. "Pins" and "speeds up" describe
- * the modelled hedging, never a forecast.
+ * shifted placebo lines, so no panel here says a level will hold, break or attract price. "Long gamma" and "short gamma"
+ * per price band describe the modelled book at that strike, never a forecast and never the market's state (js/gammaState.js).
  *
  * Input `D` is js/gammaLiveChart.js deriveBook(entry): { e, L {strikes, series}, ser, spot, rm, use, nearUse, idx, total,
  * share, nearShare, flip, mp, cw, pw }. `peaks` is gammaField(D, bars).peaks. Both already computed by the gamma panel.
@@ -61,7 +61,7 @@ export function zonesHtml(D, peaks = [], { n = 3 } = {}) {
   const row = f => {
     const up = f.v >= 0, col = up ? 'var(--up)' : 'var(--dn)';
     return `<tr><td>${px(f.P, D.spot)}</td><td>${((f.P / D.spot - 1) * 100).toFixed(2)}%</td>`
-      + `<td style="color:${col}">${up ? 'pins' : 'speeds up'}</td>`
+      + `<td style="color:${col}">${up ? 'long gamma' : 'short gamma'}</td>`
       + `<td><span style="display:inline-block;height:6px;border-radius:3px;background:${col};width:${Math.max(6, Math.round(Math.abs(f.v) / mx * 70))}px"></span></td>`
       + `<td class="muted">${esc(sourceAt(D, f.P))}</td></tr>`;
   };
@@ -105,8 +105,8 @@ export function gammaPriceHtml(D, { width = 760 } = {}) {
   const rowH = 19, T = 30, L = 118, R = 108, H = T + B.nb * rowH + 12;
   const W = Math.max(520, width), zx = L + (W - L - R) / 2, half = (W - L - R) / 2 * 0.96;
   const bx = v => Math.max(-1, Math.min(1, v / m)) * half;
-  let h = `<text x="${(zx - half / 2).toFixed(0)}" y="16" text-anchor="middle" fill="var(--dn)" font-size="11">&#9668; speeds up</text>`
-    + `<text x="${(zx + half / 2).toFixed(0)}" y="16" text-anchor="middle" fill="var(--up)" font-size="11">pins &#9658;</text>`
+  let h = `<text x="${(zx - half / 2).toFixed(0)}" y="16" text-anchor="middle" fill="var(--dn)" font-size="11">&#9668; short gamma</text>`
+    + `<text x="${(zx + half / 2).toFixed(0)}" y="16" text-anchor="middle" fill="var(--up)" font-size="11">long gamma &#9658;</text>`
     + `<line x1="${zx}" x2="${zx}" y1="${T - 6}" y2="${H - 10}" stroke="var(--line2)"/>`;
   for (let r = 0; r < B.nb; r++) {
     const b = B.nb - 1 - r, y = T + r * rowH, p0 = B.lo + b * B.bw, p1 = p0 + B.bw, mid = (p0 + p1) / 2;
@@ -114,7 +114,7 @@ export function gammaPriceHtml(D, { width = 760 } = {}) {
     const hasFlip = fin(D.flip) && D.flip >= p0 && D.flip < p1;
     const hasMP = fin(D.mp) && D.mp >= p0 && D.mp < p1;
     const tcol = B.tot[b] >= 0 ? 'var(--up)' : 'var(--dn)', ncol = B.near[b] >= 0 ? 'var(--up)' : 'var(--dn)';
-    const tip = `${px(p0, D.spot)} to ${px(p1, D.spot)} · whole book ${B.tot[b] >= 0 ? 'pins' : 'speeds up'} (${(Math.abs(B.tot[b]) / (D.total || 1) * 100).toFixed(1)}% of book) · within 3 days ${B.near[b] === 0 ? 'none' : (Math.abs(B.near[b]) / (D.total || 1) * 100).toFixed(1) + '%'}`;
+    const tip = `${px(p0, D.spot)} to ${px(p1, D.spot)} · whole book ${B.tot[b] >= 0 ? 'long gamma' : 'short gamma'} (${(Math.abs(B.tot[b]) / (D.total || 1) * 100).toFixed(1)}% of book) · within 3 days ${B.near[b] === 0 ? 'none' : (Math.abs(B.near[b]) / (D.total || 1) * 100).toFixed(1) + '%'}`;
     const tag = hasSpot ? `<text x="${W - 6}" y="${y + rowH * 0.7}" text-anchor="end" fill="var(--gold)" font-size="10.5">spot</text>`
       : hasFlip ? `<text x="${W - 6}" y="${y + rowH * 0.7}" text-anchor="end" fill="var(--pur2)" font-size="10.5">GEX flip</text>`
         : hasMP ? `<text x="${W - 6}" y="${y + rowH * 0.7}" text-anchor="end" fill="var(--gold)" font-size="10.5">max pain</text>` : '';
@@ -199,9 +199,9 @@ export function heatHtml(D, { width = 900, maxStrikes = 28 } = {}) {
     cols.forEach((s, j) => {
       const v = cell(s, x.i), share = v / (D.total || 1) * 100, net = s.net[x.i] || 0;
       h += `<rect x="${L + j * cw + 1}" y="${y + 1}" width="${cw - 2}" height="${rowH - 2}" rx="2" fill="${net >= 0 ? 'var(--up)' : 'var(--dn)'}" opacity="${(0.06 + 0.74 * (v / mx)).toFixed(3)}">`
-        + `<title>${esc(`${px(x.k, D.spot)} · ${s.rest ? 'later' : s.dte + 'd'} · ${share.toFixed(2)}% of the book's gamma, ${net >= 0 ? 'pins' : 'speeds up'}`)}</title></rect>`;
+        + `<title>${esc(`${px(x.k, D.spot)} · ${s.rest ? 'later' : s.dte + 'd'} · ${share.toFixed(2)}% of the book's gamma, ${net >= 0 ? 'long gamma' : 'short gamma'}`)}</title></rect>`;
     });
   });
   return `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Strike against expiry, by share of the book's gamma">${h}</svg>`
-    + `<p class="ob-note muted">Every cell is one strike in one expiry, shaded by its share of the book's gamma; green pins, red speeds up. Strikes within two reference moves of spot. ${DESCRIPTIVE_NOTE}</p>`;
+    + `<p class="ob-note muted">Every cell is one strike in one expiry, shaded by its share of the book's gamma; green is long gamma at that strike, red short. Strikes within two reference moves of spot. ${DESCRIPTIVE_NOTE}</p>`;
 }

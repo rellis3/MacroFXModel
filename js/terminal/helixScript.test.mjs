@@ -137,7 +137,7 @@ test('8. range used carries its base rate', () => {
 
 test('9. the currency matrix reads the day at night, not a thin last hour', () => {
   const mo = holoModel(FX);
-  assert.equal(scriptWindow(mo), '1H'); assert.equal(scriptWindow(mo, { evening: true }), '1D');
+  assert.equal(scriptWindow(mo), '1H'); assert.equal(scriptWindow(mo, { evening: true }), '1D'); assert.equal(scriptWindow({ ...mo, windows: [...mo.windows, { key: 'TODAY', available: true }] }, { evening: true }), 'TODAY', 'the evening reads the core\'s today when it is there');
   assert.match(fxgridScript(mo, { evening: true }), /^Over the day, /); assert.match(fxgridScript(mo), /^Over the last hour, /);
   assert.match(fxgridScript(holoModel({ ...FX, closed: true })), /^Over the day, into the close, /);
 });

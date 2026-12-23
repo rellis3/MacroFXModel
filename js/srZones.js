@@ -20,7 +20,7 @@ import { nakedLevels } from './nakedLevels.js';
 import { oiLevelList } from './oiConf.js';
 import { cardPlan } from './tradeWatch.js';
 
-export const SRZ_HEADER = 'Tier = distance from spot (nearer is reached more often). touch = calibrated P(price trades there within 4h), a reach estimate, not a reaction. Sources agreeing is descriptive, not shown to predict a reaction. Read: 50/50 for every zone (13k touches: lines held as often as fake lines) except the OI Profile gamma peak on a PIN day, first touch (HOLD lean, candidate).';
+export const SRZ_HEADER = 'Tier = distance from spot (nearer is reached more often). touch = calibrated P(price trades there within 4h), a reach estimate, not a reaction. Sources agreeing is descriptive, not shown to predict a reaction. Read: 50/50 for every zone (13k touches: lines held as often as fake lines). A zone marked gp is a candidate being tested forward, with no result yet.';
 export const SRZ_DEFAULTS = { radius: 0.05, maxSpan: 0.1, maxTiers: 6, maxSigma: 2.5, binFrac: 0.02, npocLookback: 15, compositeN: 5, hvnMult: 1.3, lvnMult: 0.5, maxHvn: 3, maxLvn: 3, minSessionBars: 36 };
 export const FAMILY_ORDER = ['oi', 'gamma', 'forecast', 'iv', 'desk', 'profile'];
 // The IV-adjusted ladder is the forecast ladder re-scaled by implied vol: one source, so it counts once with the forecast ladder (2026-11-11 review:
@@ -204,11 +204,9 @@ export function buildSrZones({ spot, sigma, legs = [], opts = {} }) {
 
 // ── Context ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** Gamma regime from the sign of net dealer GEX: the near-dated ("day") book when present, as the OI levels export does. */
+/** The core's one gamma state (js/gammaState.js) in two words; null = no read. */
 export function gexContext(inst) {
-  const gd = inst?.dayExpiry?.exposures?.gex, gp = inst?.exposures?.gex;
-  const g = Number.isFinite(gd) && gd !== 0 ? gd : gp;
-  if (!Number.isFinite(g) || g === 0) return null;
-  return g > 0 ? 'pos pin' : 'neg breakout';
+  return inst?.gamma?.state ? `${inst.gamma.state} gamma` : null;
 }
 const ord = n => { const s = n % 100; return `${n}${s >= 11 && s <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')}`; };
 /** COT one-liner from the C+Z export's COT view ({pct, share, reportDate, ageDays}). Positioning only, never a level. */
@@ -264,7 +262,7 @@ export const partsText = parts => parts.map((p, i) => `=====PART ${i + 1}/${part
 /** Human-readable desk note for one item: "Support T2 4089.4–4091.6 · 3 families — GEX flip + IV-adj median low + nPOC 11-04". */
 export function describeSrZone(z, side, dp = 2) {
   const f = v => (+v).toFixed(dp), rng = Math.abs(z.hi - z.lo) < 1e-12 ? f(z.lo) : `${f(z.lo)}–${f(z.hi)}`;
-  const rd = z.read ? ` · ${z.read.call}${z.read.call === '50/50' ? '' : ` ${Math.round(z.read.p * 100)}% (${z.read.grade})`} · ${z.read.state}` : '';
+  const rd = z.read ? ` · ${z.read.call} · ${z.read.state}` : '';
   return `${side === 'S' || side === 'support' ? 'Support' : 'Resistance'} T${z.tier} ${rng} · ${z.nFamilies} famil${z.nFamilies === 1 ? 'y' : 'ies'}${z.touch ? ` · touch ${z.touch}` : ''}${rd} — ${z.sources.join(' + ')}`;
 }
 
@@ -275,9 +273,11 @@ export function describeSrZone(z, side, dp = 2) {
 // gamma peak on a PIN day, FIRST touch: 70% vs 49% (n 74, 45 dates, both halves, 1 survivor of ~150 cells: a candidate, scored forward in
 // forge/OI_GAMMA_PEAK_PIN_PREREG.md). So every zone reads 50/50 unless it holds that gamma peak on a PIN day and is untouched today.
 export const READ_K = 0.25;   // arm / race distance in one day's σ: the study's definition
+export const CANDIDATE_CALL = 'candidate, being tested forward';
 export const READ_EVIDENCE = {
   base: { p: 0.49, grade: 'no edge', why: 'lines held 48.7% vs 48.5% for fake lines nearby (oi-profile-lines, NULL); no market-state model beat 50/50 out of sample' },
-  gpPin: { p: 0.70, lo: 0.62, grade: 'candidate', why: 'gamma peak on a PIN day, first touch: held 70% vs 49% at fake lines (n 74, 45 dates); one survivor of ~150 cells, forward test running' },
+  // no number: the in-sample rate is the best of about 150 cells, so it is not a probability. It stays in the prereg and in RESULTS.md.
+  gpPin: { p: null, grade: 'candidate', why: 'the OI Profile\'s largest gamma strike before its first touch: picked out of about 150 cells in one sample, now being tested forward (oi-gamma-peak-pin). No result yet.' },
   gpLater: { p: 0.45, grade: 'no edge', why: 'gamma peak after its first touch held 46% / 43% (touch 2 / 3+), no better than fake lines: the lead is first-touch only' },
 };
 
@@ -327,7 +327,7 @@ export function bookFresh(savedAtMs, today) {
 }
 
 /**
- * The read for one zone: { call: 'HOLD lean'|'50/50', p, grade, why, state (plain words), flipped }.
+ * The read for one zone: { call: CANDIDATE_CALL|'50/50', p (null for the candidate), grade, why, state (plain words), flipped }.
  * st = zoneTouchState(...) since the London open (the state shown); regime = 'PIN'|'BREAKOUT'|null from the OI Profile; side = 'S'|'R' (where the
  * zone sits now); fresh = bookFresh(...); bookTouches = touches since the OI capture (the study's "first touch"; defaults to st.touches).
  */
@@ -335,7 +335,7 @@ export function zoneRead(z, st, { regime = null, side = null, hhmm = t => '', fr
   const gp = hasGammaPeak(z) && regime === 'PIN' && fresh;
   const bt = Number.isFinite(bookTouches) ? bookTouches : st.touches;
   const ev = gp ? (bt === 0 ? READ_EVIDENCE.gpPin : READ_EVIDENCE.gpLater) : READ_EVIDENCE.base;
-  const call = ev === READ_EVIDENCE.gpPin ? 'HOLD lean' : '50/50';
+  const call = ev === READ_EVIDENCE.gpPin ? CANDIDATE_CALL : '50/50';
   const held = (st.seq.match(/H/g) || []).length, broke = (st.seq.match(/B/g) || []).length;
   // a zone that was support and broke now sits above price (and the reverse): the zone lists already split on spot, this names the change
   const wasSide = st.last?.from === 'above' ? 'S' : st.last?.from === 'below' ? 'R' : null;

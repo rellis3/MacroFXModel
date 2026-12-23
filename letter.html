@@ -572,8 +572,8 @@ function buildPages(e) {
   // THE CHART OF THE DAY (Authers / The Daily Shot): one series, one point
   if (cod) {
     const ed = e.edited ? e.editor?.chart : null, useEd = ed && ed.key === cod.key;
-    const title = (useEd && ed.title) || `${cod.name}: ${cod.rank >= 95 ? 'at the top of its range' : cod.rank <= 5 ? 'at the bottom of its range' : 'where it sits'}`;
-    const cap = (useEd && ed.caption) || `${cod.name} (${cod.what}) is ${cod.last}${cod.unit === '%' ? '%' : ''}, higher than ${cod.rank}% of the last ${cod.points.length} readings${fin(cod.chg20) ? `, ${cod.chg20 >= 0 ? 'up' : 'down'} ${Math.abs(cod.chg20).toFixed(2)} over 20` : ''}.`;
+    const title = (useEd && ed.title) || `${cod.name}: ${cod.core ? 'where it sits' : cod.rank >= 95 ? 'at the top of its range' : cod.rank <= 5 ? 'at the bottom of its range' : 'where it sits'}`;
+    const cap = (useEd && ed.caption) || cod.core?.line || `${cod.name} (${cod.what}) is ${cod.last}${cod.unit === '%' ? '%' : ''}, higher than ${cod.rank}% of the last ${cod.points.length} readings${fin(cod.chg20) ? `, ${cod.chg20 >= 0 ? 'up' : 'down'} ${Math.abs(cod.chg20).toFixed(2)} over 20 readings` : ''}.`;
     let h = `<div class="sheet">${head('Chart of the Day', title, esc(cod.what.charAt(0).toUpperCase() + cod.what.slice(1)) + '.')}<div class="card cod grow">${codChart(cod)}<p class="cap">${esc(cap)}</p></div>`;
     h += `<p class="small">Source: FRED, last ${cod.points.length} observations to ${esc(fmtDay(cod.lastDate))}. Hover the line for each reading.${useEd && ed.caption ? ' Caption by the Helix editor (AI).' : ''}</p>`;
     add('cod', 'Chart of the Day', h + fol('cod') + '</div>');

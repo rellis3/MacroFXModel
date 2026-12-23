@@ -7,6 +7,8 @@
  * Pure: inputs are passed in (the server loads the runs, scores and calendar). One model call (role
  * desk/roles/weekly_strategist.md, schema weekly_view). Tested in js/weeklyDesk.test.mjs.
  */
+import { plainField } from './deskPlain.js';
+
 const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
 
 /** ISO week label of a London date. */
@@ -23,6 +25,8 @@ export function weekBooks(runs, scores) {
     const b = r.head.book, cv = r.debate?.currency?.view, s = S[r.date];
     return { date: r.date, tone: b.global?.tone ?? null, conviction: r.debate?.global?.view?.conviction ?? null, ranking: cv?.ranking ?? null,
       biases: cv?.currencies ? Object.fromEntries(Object.entries(cv.currencies).map(([k, v]) => [k, v.bias])) : null, headline: b.headline ?? null,
+      // the site's calls that day, from the PUBLIC book the server passes in (js/deskPublic.js): the desk's own hidden sides are not given to the strategist (2026-12-23)
+      calls: Object.fromEntries(Object.entries(b.instruments ?? {}).filter(([, c]) => c?.call === 'LONG' || c?.call === 'SHORT').map(([n, c]) => [n, `${c.call} (${c.grade ?? 'no grade'})`])),
       score: s ? { S: s.S, counts: !!s.eligible, placeboP95: s.placebo?.p95 ?? null } : null };
   });
 }
@@ -56,6 +60,16 @@ export function validateWeekly(obj) {
   };
   if (!value.themes.length) return { ok: false, errors: ['no themes'] };
   return { ok: true, value };
+}
+
+/** The week view as a reader sees it: every sentence through the plain-words filter (js/deskPlain.js): internal names, the desk's own side and instructions go. The
+ *  stored record is unchanged. A field with nothing left is dropped; the currency numbers stay and are labelled commentary by the page. */
+export function publicWeekly(rec) {
+  const v = rec?.view; if (!v) return rec;
+  const p = (t, max = 60) => plainField(t, { max }), keep = (xs, f, ok) => (xs ?? []).map(f).filter(ok);
+  return { ...rec, label: 'desk commentary on the week, untested: it sets no call', view: { ...v, headline: p(v.headline, 40) || 'The week ahead', lastWeek: p(v.lastWeek, 90),
+    themes: keep(v.themes, t => ({ title: p(t.title, 20), body: p(t.body, 90) }), t => t.title && t.body), currencies: Object.fromEntries(Object.entries(v.currencies ?? {}).map(([c, x]) => [c, { ...x, why: p(x.why, 50) }])),
+    week: keep(v.week, w => ({ ...w, why: p(w.why, 45) }), w => w.event), scenarios: keep(v.scenarios, x => ({ if: p(x.if, 40), then: p(x.then, 45) }), x => x.if && x.then), watch: keep(v.watch, w => p(w, 30), Boolean) } };
 }
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

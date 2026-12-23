@@ -27,7 +27,7 @@ export function scorecardsCardHtml(cards, { owner = false } = {}) {
   const rs = recentScorecards(cards, 6);
   if (!rs.length) return '<div class="ch"><span class="lbl">Recent releases</span></div><p class="muted">No release scorecard yet: one is written 30 to 60 minutes after each high-impact print.</p>';
   return `<div class="ch"><span class="lbl">Recent releases</span><span class="r muted">how big each market moved in the 30 minutes after, against a normal half-hour: size, not direction</span></div>${rs.map(c => {
-    const l = scorecardLines(c, { owner });
+    const l = scorecardLines(c, { owner, rowOf: globalThis.deskCalRow });
     return `<div class="cd-sc"><div class="cd-h">${esc(l.head)}</div>${l.lines.map(x => `<div class="cd-l">${esc(x)}</div>`).join('') || '<div class="cd-l muted">no market reaction measured</div>'}${l.call ? `<div class="cd-l muted">${esc(l.call)}</div>` : ''}</div>`;
   }).join('')}`;
 }

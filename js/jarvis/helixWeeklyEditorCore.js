@@ -67,6 +67,7 @@ HARD RULES (a pure-code checker deletes any sentence that breaks them):
 5. NEVER SAY NEWS CAUSED A MOVE: timing is not proof. Write "came straight after", "the market took it as", "coincided with".
 6. Plain English, British spelling, short sentences; explain any trader term the first time in a few words. No exclamation marks, no emojis.
 7. Never comment on the data itself (missing rows, feeds, tallies); leave out what is missing.
+8. QUOTE THE CORE: core_facts holds the site's own words and figures. A risk word, credit, a yield, the curve, a policy rate, what is priced or today's strongest currency is said as core_facts says it, with its date, or left out; never your own label for it.
 
 OUTPUT: JSON only, exactly this shape:
 {

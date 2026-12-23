@@ -20,8 +20,8 @@ const ENGINES = {
     owner: ['js/core/stateRisk.js', 'js/core/riskState.js'],   // riskState.js is the definition the engine wraps
     // readers that still decide or print the word themselves, as of 2026-12-21 (spec section 6 moves them; delete a row when its file moves)
     legacy: ['desk-terminal.html', 'js/crossAssetCore.js', 'js/emGauges.js', 'js/endOfDayBrief.js', 'js/fx-daily-tone.js', 'js/globalReadCore.js', 'js/globalReadInputs.js',
-      'js/marketLive.js', 'js/newsletterDesk.js', 'js/newsletterTables.js', 'js/newsletterTermV2Prose.js', 'js/stateEngine.js', 'js/statePlaybook.js', 'js/surfaceLabCore.js', 'js/surfaceLabRoutes.js',
-      'js/terminal/broadcastPanels.js', 'js/terminal/cardTidy.js', 'js/terminal/liveLayer.js', 'js/terminal/terminalTabs.js', 'state.html', 'today.html'],
+      'js/marketLive.js', 'js/stateEngine.js', 'js/statePlaybook.js', 'js/surfaceLabCore.js', 'js/surfaceLabRoutes.js',
+      'js/terminal/cardTidy.js', 'js/terminal/liveLayer.js', 'js/terminal/terminalTabs.js', 'state.html', 'today.html'],
   },
 };
 

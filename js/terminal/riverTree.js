@@ -152,7 +152,7 @@ export function explainWords(e, chosen = false) {
   if (!e) return '';
   const pct = v => `${Math.round(v * 100)}%`;
   const head = `${e.date}${e.mirror ? ' (mirrored)' : ''}`;
-  if (chosen) return `${head} is THE LINE: the most typical of all the futures once the layers lean them. Its weight is ${e.weight.toExponential(1)} — closest match: ${e.best.label} (${pct(e.best.v)}).`;
+  if (chosen) return `${head} is THE LINE: the most typical of all the futures once the tested layers are laid on. Its weight is ${e.weight.toExponential(1)} — closest match: ${e.best.label} (${pct(e.best.v)}).`;
   const w = e.worst;
   return `${head} carries weight ${e.weight.toExponential(1)}. What held it back most: ${w.label} — ${w.detail} (${pct(w.v)} of full weight). Closest match: ${e.best.label} (${pct(e.best.v)}).`;
 }

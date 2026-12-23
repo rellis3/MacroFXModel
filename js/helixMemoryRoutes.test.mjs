@@ -22,7 +22,7 @@ function setup({ nowIso = '2026-11-27T22:15:00Z', owner = () => true } = {}) {
     ownerOnly: ownerGate(owner), now: () => t, log: { log() {}, warn() {} },
     r2GetJSON: async k => (store.has(k) ? JSON.parse(JSON.stringify(store.get(k))) : null), r2PutJSON: async (k, v) => { store.set(k, JSON.parse(JSON.stringify(v))); return true; },
     r2ListKeys: async p => [...store.keys()].filter(k => k.startsWith(p)),
-    sessionStatus: async () => { sessCalls++; return { session_date: new Date(t).toISOString().slice(0, 10), instruments: { GOLD: { oc: 1.9, hl: 2.4, forecast: { hl_median: 1.6, oc_median: 0.8 } } } }; },
+    sessionStatus: async () => { sessCalls++; return { session_date: new Date(t).toISOString().slice(0, 10), instruments: { GOLD: { oc: 1.9, hl: 2.4, forecast: { hl_p50: 1.6, oc_median: 0.8 } } } }; },
     selfJson: async p => (p === '/api/events' ? [{ ms: Date.parse('2026-11-27T13:30:00Z'), country: 'US', event: 'Unemployment Claims', actual: '1.2M', estimate: '950K' }] : null),
     svcInterval: fn => { intervalFn = fn; return 1; },
   });

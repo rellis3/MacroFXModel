@@ -71,8 +71,8 @@ ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
 <div class="mute" id="meta">Loading…</div>
 
 <div class="card warn" style="margin-top:12px">
- <b>Shadow, graded forward.</b> A direction appears only when a <span class="ev V">V</span> validated rule fires, at the horizon it was tested at, and its
- probability is that rule's out-of-sample hit rate (the FX 2y-gap shock, 53.1%). Since 2026-12-12 (core-outlook-2) the commodity rules (dollar to metals, US 2y to energy) are shadow only: their held-out test was reopened, so they set no direction and quote no probability. Unproven leans read 50%.
+ <b>Shadow, graded forward.</b> The market's direction is the site's one call (the bias system). The rules here are inputs to it: one counts as firing only when it is a <span class="ev V">V</span> validated rule, at the horizon it was tested at, and its
+ probability is that rule's out-of-sample hit rate (the FX 2y-gap shock, 53.1%). Since 2026-12-12 (core-outlook-2) the commodity rules (dollar to metals, US 2y to energy) are shadow only: their held-out test was reopened, so they set no direction and quote no probability. Untested inputs read 50%.
  The 1-day bias engine's call for every market is no longer shown here (2026-12-22: one bias on the site; it is still issued and graded at midnight). The day's expected range stays.
  The environment and catalysts explain the backdrop and set size; they don't vote on direction.
 </div>
@@ -91,21 +91,35 @@ Tap "how it was decided" under any dial for the inputs behind it.</div>
 <h2>2 · What could change the view</h2>
 <div class="card" id="cats"><span class="mute">Loading…</span></div>
 
-<h2>3 · Markets: 20-day and 5-day</h2>
+<h2>3 · Markets: the call, and the 20-day and 5-day rules behind it</h2>
 <div class="bar" id="filters"></div>
 <div id="mkts"></div>
 
 <h2>4 · Scoreboard</h2>
 <div class="card" id="record"><span class="mute">Loading…</span></div>
-<h3 style="margin:14px 0 4px">Call trace: from the midnight price</h3>
-<div class="mute">Each call from its 00:00 London price: the line is the move in the called direction (above the dashed zero = going our way), the shaded band its best and worst point, the end dot today. The vertical line is the end of the tested hold.</div>
+<h3 style="margin:14px 0 4px">The record: each past issue from its midnight price</h3>
+<div class="mute">These are this page's own past issues, graded forward: a record, not today's calls. Each from its 00:00 London price: the line is the move in the issued direction (above the dashed zero = ahead), the shaded band its best and worst point, the end dot today. The vertical line is the end of the tested hold.</div>
 <div class="bar" id="tfilt"></div>
 <div id="trace"></div>
 
 <p class="mute">Sources: <code>/api/core/macro-outlook</code> (this page), built on <code>/api/core/macro-regime</code>, <code>/api/core/catalysts</code>,
 <code>/api/core/swing-book</code>, COT and the vol forecast. Stored midnight issues: add <code>?date=YYYY-MM-DD</code> to this page's address.</p>
 </main>
+<script src="js/terminal/callOfRecord.js"></script>
 <script>
+// THE ONE CALL (2026-12-23): /api/core/bias-call. Each horizon here is an INPUT, said as with or against that call, never as a second long or short.
+let CALLS = null;
+const DESK = { XAUUSD: 'GOLD', XAGUSD: 'SILVER', XPTUSD: 'PLATINUM', NAS100: 'NQ', US500: 'SPX500', DE40: 'DE30' };
+function siteCall(asset) { const C = globalThis.callOfRecord, rows = C.callRows(CALLS), k = DESK[asset] ?? asset; return C.publicCard(k, rows?.[k] ?? null, null, !!rows); }
+function callChip(asset) { const s = siteCall(asset), side = s.call === 'LONG' || s.call === 'SHORT'; return `<span class="mute">The call</span> <b class="${side ? `v-${s.call}` : 'v-NEUTRAL'}" data-site-call="${s.call}">${s.call === 'UNAVAILABLE' ? 'call unavailable' : s.call}</b>${side ? ` <span class="mute">${s.grade}</span>` : ''}`; }
+const sideOf = v => (/LONG|BULL/.test(v ?? '') ? 1 : /SHORT|BEAR/.test(v ?? '') ? -1 : 0);
+/** One horizon in words: a validated rule firing or an untested input, with or against the call. */
+function hzWord(h, asset) {
+  if (!h || h.view === 'NO DATA') return 'no data'; const d = sideOf(h.view); if (!d) return 'nothing firing';
+  const c = siteCall(asset).call, cd = c === 'LONG' ? 1 : c === 'SHORT' ? -1 : 0;
+  return `${h.evidence === 'V' ? 'validated rule firing' : 'untested input'}, ${cd ? (cd === d ? 'with the call' : 'against the call') : 'not enough for a call'}`;
+}
+const plainHz = s => String(s ?? '').replace(/\b(?:LEAN )?(?:LONG|SHORT)\b/g, 'an untested input').replace(/\bNEUTRAL\b/g, 'nothing firing');
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const pct = p => (p == null ? '' : `${Math.round(p * 1000) / 10}%`);
@@ -142,31 +156,31 @@ function meterCard({ title, cap, kind, v, opts, valText, word, how }) {
     <div class="val">${esc(valText ?? (v == null ? 'n/a' : (v >= 0 ? '+' : '') + v))}</div><div class="word">${esc(word ?? '')}</div>
     ${how ? `<details class="how"><summary>how it was decided</summary>${how}</details>` : ''}</div>`;
 }
-const lean = (v, band = 0.2, pos = 'BULLISH', neg = 'BEARISH') => (v == null ? 'no data' : v >= band ? pos : v <= -band ? neg : 'NEUTRAL');
+const lean = (v, band = 0.2, pos = 'points up', neg = 'points down') => (v == null ? 'no data' : v >= band ? pos : v <= -band ? neg : 'even');
 const EVW = { V: 'validated: votes in full past its threshold', U: 'unproven: small vote', H: 'held, never tested: small vote', X: 'tested, no edge: shown only', S: 'shadow: held-out test reopened, shown only', I: 'in-sample only: shown only' };
 function renderMeter(a) {
   const d = window.D, b = a.breakdown ?? {}, env = d.environment, out = [];
   // the verdict dials: signed edge = direction x (probability - 50%)
   const edge = h => { const dir = /LONG/.test(h.view) ? 1 : /SHORT/.test(h.view) ? -1 : 0; return dir && h.evidence === 'V' ? Math.round(dir * (h.prob - 0.5) * 1000) / 10 : 0; };
   const verdict = ['h20', 'h5'].map(k => { const h = a.horizons[k];
-    return meterCard({ title: `${k.slice(1)}-day verdict`, cap: h.evidence === 'V' ? 'validated rule fired' : 'no validated rule: 50%', kind: 'verdict',
+    return meterCard({ title: `${k.slice(1)}-day rule`, cap: h.evidence === 'V' ? 'validated rule fired' : 'no validated rule: 50%', kind: 'verdict',
       v: edge(h), opts: { lo: -10, hi: 10, zones: [{ from: -10, to: -1, c: C.short }, { from: -1, to: 1, c: C.mid }, { from: 1, to: 10, c: C.long }], ends: ['40%', '60%'] },
-      valText: `${h.view}${h.evidence === 'V' ? ` · ${pct(h.prob)}` : ''}`, word: h.evidence === 'V' ? `edge ${edge(h) >= 0 ? '+' : ''}${edge(h)} pts over a coin flip` : 'needle stays at 50%', how: `<div>${esc(h.basis)}</div>` }); }).join('');
-  out.push(`<div class="sub2">The verdict</div><div class="meters">${verdict}</div>`);
+      valText: h.evidence === 'V' ? `rule firing · ${pct(h.prob)}` : hzWord(h, a.asset).split(',')[0], word: `${hzWord(h, a.asset)} · ` + ( h.evidence === 'V' ? `edge ${edge(h) >= 0 ? '+' : ''}${edge(h)} pts over a coin flip` : 'needle stays at 50%'), how: `<div>${esc(plainHz(h.basis))}</div>` }); }).join('');
+  out.push(`<div class="sub2">The two horizons: inputs, not calls</div><div class="meters">${verdict}</div>`);
   // direction layers
   const dirCards = [];
   for (const l of b.layers ?? []) dirCards.push(meterCard({ title: `${l.name} layer`, cap: `${l.clock} · prior weight ${l.weight} · ${l.role}`, kind: 'shown', v: l.score, opts: { lo: -1, hi: 1, zones: [{ from: -1, to: -0.1, c: C.short }, { from: -0.1, to: 0.1, c: C.mid }, { from: 0.1, to: 1, c: C.long }], ends: [a.ccys[1] ?? '', a.ccys[0] ?? ''] },
-    word: `${lean(l.score, 0.1)} for ${a.label} (unproven)`, how: bars(l.items.map(i => ({ label: i.label, ev: i.evidence, v: i.contrib, tip: i.what })), 0.5) }));
-  if (b.layers?.length) dirCards.push(meterCard({ title: 'Slow layers combined', cap: 'monthly → daily · feeds the 20-day lean', kind: 'shown', v: b.pairScore, opts: { lo: -2, hi: 2, ticks: [-0.2, 0.2], ends: [a.ccys[1], a.ccys[0]] },
-    word: `${b.pairRead ?? lean(b.pairScore)} · a lean at |0.2|, 50% (carry NULL at 10-20 days)`, how: bars((b.layers ?? []).map(l => ({ label: l.name, v: l.score })), 1) }));
+    word: `input ${lean(l.score, 0.1)} for ${a.label} (unproven, no vote)`, how: bars(l.items.map(i => ({ label: i.label, ev: i.evidence, v: i.contrib, tip: i.what })), 0.5) }));
+  if (b.layers?.length) dirCards.push(meterCard({ title: 'Slow layers combined', cap: 'monthly → daily · feeds the 20-day input', kind: 'shown', v: b.pairScore, opts: { lo: -2, hi: 2, ticks: [-0.2, 0.2], ends: [a.ccys[1], a.ccys[0]] },
+    word: `inputs together: ${lean(b.pairScore)} · 50% (carry tested null at 10 to 20 days)`, how: bars((b.layers ?? []).map(l => ({ label: l.name, v: l.score })), 1) }));
   for (const i of (b.inputs ?? []).filter(i => i.key !== 'slow')) {
     const th = i.threshold, votes = i.evidence === 'V' || i.evidence === 'U' || i.evidence === 'H';
     dirCards.push(meterCard({ title: i.label, cap: `${i.clock ?? ''} · ${EVW[i.evidence] ?? i.evidence}${i.hold ? ` · hold ${i.hold}` : ''}`, kind: i.evidence === 'V' ? 'votes' : 'shown', v: i.z,
       opts: { lo: -3, hi: 3, ticks: th ? [-th, th] : [], zones: th ? [{ from: -3, to: -th, c: C.short }, { from: -th, to: th, c: C.mid }, { from: th, to: 3, c: C.long }] : [{ from: -3, to: -0.5, c: C.short }, { from: -0.5, to: 0.5, c: C.mid }, { from: 0.5, to: 3, c: C.long }], ends: ['-3σ', '+3σ'] },
-      valText: i.z == null ? 'n/a' : `z ${i.z >= 0 ? '+' : ''}${i.z}`, word: i.firing ? `FIRED · pushes ${i.push >= 0 ? 'LONG' : 'SHORT'} (${i.side} the move)` : i.evidence === 'X' ? 'shown only' : th ? `quiet: fires past ±${th}` : `small vote ${i.push >= 0 ? '+' : ''}${i.push ?? 0}`,
+      valText: i.z == null ? 'n/a' : `z ${i.z >= 0 ? '+' : ''}${i.z}`, word: i.firing ? `FIRED · an input ${i.push >= 0 ? 'up' : 'down'} (${i.side} the move)` : i.evidence === 'X' ? 'shown only' : th ? `quiet: fires past ±${th}` : `small vote ${i.push >= 0 ? '+' : ''}${i.push ?? 0}`,
       how: `<div>Reads ${i.side === 'against' ? 'AGAINST' : 'WITH'} the move: z ${i.z ?? 'n/a'} → vote ${i.push ?? 0}${votes ? '' : ' (no vote)'}.${i.note ? ` ${esc(i.note)}` : ''}</div>` }));
   }
-  out.push(`<div class="sub2">Direction layers</div><div class="meters">${dirCards.join('') || '<div class="mute">No inputs held for this market.</div>'}</div>`);
+  out.push(`<div class="sub2">What the layers read</div><div class="meters">${dirCards.join('') || '<div class="mute">No inputs held for this market.</div>'}</div>`);
   // context: environment, positioning, event risk, range
   const ctxCards = [];
   if (env) ctxCards.push(meterCard({ title: 'Environment', cap: 'seven pillars · context, no vote', kind: 'shown', v: env.composite?.score, opts: { lo: -2, hi: 2, ticks: [-0.5, 0.5], zones: [{ from: -2, to: -0.5, c: C.short }, { from: -0.5, to: 0.5, c: C.mid }, { from: 0.5, to: 2, c: C.long }], ends: ['tight', 'easy'] },
@@ -181,7 +195,7 @@ function renderMeter(a) {
   if (a.range) ctxCards.push(meterCard({ title: 'Volatility regime', cap: 'forecast vol percentile · validated range forecast', kind: 'votes', v: a.range.volPct, opts: { lo: 0, hi: 100, zones: [{ from: 0, to: 33, c: C.mid }, { from: 33, to: 66, c: C.low }, { from: 66, to: 100, c: C.amber }], ends: ['calm', 'wild'] },
     valText: a.range.volPct == null ? 'n/a' : `${a.range.volPct}th pct`, word: `day ≈ ${a.range.h1}% · 5d ${a.range.h5}% · 20d ${a.range.h20}%` }));
   out.push(`<div class="sub2">Context: what sizes it and what could move it</div><div class="meters">${ctxCards.join('')}</div>`);
-  $('meter').innerHTML = `<div class="card"><b style="font-size:17px">${esc(a.label)}</b> <span class="al ${esc(a.alignment.state)}">${esc(a.alignment.state)}</span><div class="mute">${esc(no1d(a.summary))}</div></div>${out.join('')}`;
+  $('meter').innerHTML = `<div class="card"><b style="font-size:17px">${esc(a.label)}</b> ${callChip(a.asset)}<div class="mute">${esc(plainHz(no1d(a.summary)))}</div></div>${out.join('')}`;
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#meter .needle').forEach(n => { n.style.transform = `rotate(${n.dataset.rot}deg)`; })));
 }
 function renderPicker(d) {
@@ -208,21 +222,21 @@ function renderCats(c) {
     + (rows ? `<div class="scroll"><table><tr><th>Bank</th><th>Date</th><th>Priced</th><th>What would surprise</th></tr>${rows}</table></div>` : '')
     + `<div class="mute" style="margin-top:6px">Data releases are known to ${esc(c.calendarTo ?? 'n/a')} (the week's calendar); beyond that only central-bank meetings are listed.</div>`;
 }
-function hzCell(label, h) {
-  const p = h.evidence === 'V' ? ` · ${pct(h.prob)}` : h.view === 'NO DATA' ? '' : ' · 50%';
-  return `<div><span class="mute">${label}</span><b class="${vcls(h.view)}">${esc(h.view)}${p}</b></div>`;
+function hzCell(label, h, asset) {
+  const p = h.evidence === 'V' ? ` · ${pct(h.prob)}` : '';
+  return `<div><span class="mute">${label}</span><b class="v-NEUTRAL">${esc(hzWord(h, asset))}${p}</b></div>`;
 }
 function renderMkt(a) {
   const H = a.horizons, cat = a.catalysts ?? {}, list = x => [...(x?.meetings ?? []).map(m => `${m.bank} ${m.date.slice(5)}: ${m.priced}; ${m.surprise}`), ...(x?.events ?? []).map(e => `${e.ccy} ${e.event} ${e.date.slice(5)}${e.read ? ` (${e.read})` : ''}`)];
   const ctx = (a.context ?? []).map(c => `<tr><td><b>${esc(c.ccy)}</b></td><td>${esc(c.quadrant ?? 'n/a')}</td><td class="n">${c.surprise ?? ''}</td><td class="n">${c.priced12mBp ?? ''}</td><td class="n">${c.repriced1wBp ?? ''}</td><td class="n">${c.fci?.index ?? ''}</td></tr>`).join('');
   return `<div class="card mkt" onclick="toggle(this)">
-    <div class="top"><span class="nm">${esc(a.label)}</span><span class="al ${esc(a.alignment.state)}">${esc(a.alignment.state)}</span>
+    <div class="top"><span class="nm">${esc(a.label)}</span>${callChip(a.asset)}
       <span class="mute">${a.range?.h1 != null ? `day range ≈ ${a.range.h1}% · 5d ${a.range.h5}% · 20d ${a.range.h20}%` : ''}</span></div>
-    <div class="hz">${hzCell('20-day', H.h20)}${hzCell('5-day', H.h5)}</div>
-    <div class="mute">${esc(no1d(a.summary))}</div>
+    <div class="hz">${hzCell('20-day rule', H.h20, a.asset)}${hzCell('5-day rule', H.h5, a.asset)}</div>
+    <div class="mute">${esc(plainHz(no1d(a.summary)))}</div>
     <div class="detail">
-      <p><b>Why each horizon</b></p><ul>${['h20', 'h5'].map(k => `<li><b>${k.slice(1)}-day:</b> ${esc(H[k].basis)}</li>`).join('')}</ul>
-      <p><b>Alignment:</b> ${esc(no1d(a.alignment.line))}</p>
+      <p><b>Why each horizon</b></p><ul>${['h20', 'h5'].map(k => `<li><b>${k.slice(1)}-day:</b> ${esc(plainHz(H[k].basis))}</li>`).join('')}</ul>
+      <p><b>Do the inputs agree:</b> ${esc(plainHz(no1d(a.alignment.line)))}</p>
       <p><b>Could change it</b></p><ul>${(list(cat.h20).length ? list(cat.h20) : ['nothing scheduled for its currencies in 20 sessions']).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <p><b>Positioning (COT):</b> ${esc(a.positioning?.line)}</p>
       ${a.risk?.stopPct != null ? `<p><b>Risk:</b> a 2.5σ stop is ${a.risk.stopPct}% away (daily σ ${a.risk.sigmaDailyPct}%).</p>` : ''}
@@ -231,16 +245,17 @@ function renderMkt(a) {
 }
 function renderMkts(d) {
   const all = Object.values(d.assets ?? {}), valid = x => x.horizons.h20.evidence === 'V' || x.horizons.h5.evidence === 'V';
-  const groups = { views: ['Validated calls', all.filter(valid)], leans: ['Unproven leans', all.filter(x => !valid(x) && ['h20', 'h5'].some(h => x.horizons[h].view !== 'NEUTRAL'))], all: ['All markets', all] };
+  const groups = { views: ['Validated rule firing', all.filter(valid)], leans: ['Untested input', all.filter(x => !valid(x) && ['h20', 'h5'].some(h => x.horizons[h].view !== 'NEUTRAL'))], all: ['All markets', all] };
   $('filters').innerHTML = Object.entries(groups).map(([k, [l, xs]]) => `<button class="${k === FILTER ? 'on' : ''}" onclick="FILTER='${k}';renderMkts(window.D)">${l} (${xs.length})</button>`).join('');
   const xs = groups[FILTER][1].sort((x, y) => Math.max(y.horizons.h20.prob, y.horizons.h5.prob) - Math.max(x.horizons.h20.prob, x.horizons.h5.prob));
   $('mkts').innerHTML = xs.length ? xs.map(renderMkt).join('') : '<div class="card mute">Nothing in this group tonight.</div>';
 }
-fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.json() : r.json().then(j => Promise.reject(new Error(j.error ?? 'HTTP ' + r.status))))).then(env => {
+const callsP = fetch('/api/core/bias-call', { cache: 'no-store' }).then(r => r.json()).catch(e => ({ ok: false, error: e.message }));
+fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.json() : r.json().then(j => Promise.reject(new Error(j.error ?? 'HTTP ' + r.status))))).then(async env => {
   const d = env.data; window.D = d;
   $('meta').textContent = `${date ? `Stored midnight issue for ${date}` : `Live read for ${d.today}`} · built ${new Date(env.builtAt).toLocaleString('en-GB', { timeZone: 'Europe/London' })} London · quality ${env.quality?.status ?? 'n/a'}${env.staleWhy ? ` · ${env.staleWhy}` : ''}`;
-  $('headline').textContent = no1d(d.headline);
-  renderPicker(d); renderEnv(d.environment); renderCats(d.catalysts); renderMkts(d);
+  $('headline').textContent = no1d(d.headline).replace(/(\d+) unproven leans \(50%\)/, '$1 untested inputs (50%)').replace('with a validated call', 'with a validated rule firing');
+  CALLS = await callsP; renderPicker(d); renderEnv(d.environment); renderCats(d.catalysts); renderMkts(d);
 }).catch(e => { $('meta').textContent = `Could not load ${url}: ${e.message}`; });
 let REC = null, TFILT = 'V';
 const fpx = v => (v == null ? '–' : v < 10 ? v.toFixed(5) : v < 200 ? v.toFixed(3) : v.toFixed(2));

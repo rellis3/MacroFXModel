@@ -48,7 +48,7 @@ t('desk pages: four pages in order, the house parts, the views labelled, no sour
   assert.ok(html.includes("The desk's ruling: risk-off</h2>")); assert.ok(html.includes("The desk's own ruling, as commentary: risk-off.")); assert.ok(!html.includes('The desk rules '));
   const cored = deskPages({ ...run, coreFacts: { risk: { word: 'neutral', score: 0, closes: '2026-12-21', line: 'Core risk state: neutral, score 0.00 on a scale of minus 2 to plus 2 (closes of 21 December).' } } }, H, { flag: c => `[${c}]` }).map(p => p.html).join('');
   assert.ok(cored.includes('Core risk state: neutral, score 0.00 on a scale of minus 2 to plus 2 (closes of 21 December)</h2>')); assert.ok(cored.includes("The desk's own ruling, as commentary: risk-off. It is the analyst pipeline's untested reading, not the core risk state above."));
-  assert.ok(html.includes('Strongest to weakest: USD › JPY'));
+  assert.ok(html.includes('The desk\'s ranking, first to last: USD › JPY'));
   assert.ok(html.includes('DESK BIAS BY CURRENCY') && html.includes('NET EXPOSURE BY CURRENCY AFTER THE CAP OF 4'), 'dark bar figures');
   assert.ok(html.includes('was 0.85') && html.includes('AUD/JPY') && html.includes('Strong short'));
   assert.ok(html.includes('<b style="color:#b4232f">veto</b>'));
@@ -81,7 +81,7 @@ t('groupPages: one page per asset group with a card row per market and a ladder 
 
 t('deskBrief: the ruling, the currencies, the clearest ideas and what could break the day, in one read', () => {
   const html = deskBrief(run, H);
-  assert.ok(html.includes('The desk brief') && html.includes('risk-off') && html.includes('THE CURRENCIES, STRONGEST TO WEAKEST'));
+  assert.ok(html.includes('The desk brief') && html.includes('risk-off') && html.includes('CURRENCY RANKING, FIRST TO LAST'));
   assert.ok(html.includes('The clearest ideas') && html.includes('AUD/JPY') && html.includes('What could break the day') && html.includes('What the desk could not see'));
   assert.ok(!/events_news|credit_funding/.test(html));
   assert.equal(deskBrief({ head: { ok: false } }, H), '');

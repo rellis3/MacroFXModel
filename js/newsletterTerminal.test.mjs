@@ -5,7 +5,8 @@ import { composeTerminal, assetScore, ccyScore, grade, ring, dial, clean } from 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 const H = { esc: s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') };
 const L = { open: 157.92, up: { p50: 158.25, p75: 158.55, p90: 158.88 }, down: { p50: 157.57, p75: 157.27, p90: 156.89 } };
-const run = { date: '2026-11-03', head: { ok: true, book: { headline: 'Yen strength <today>', global: { tone: 'risk_off' }, risks: ['US elections at 15:16 (events_news).'],
+const RISK = { word: 'risk-off', score: -0.75, closes: '2026-11-02', line: 'Core risk state: risk-off, score minus 0.75 on a scale of minus 2 to plus 2 (closes of 2 November).' };
+const run = { date: '2026-11-03', coreFacts: { risk: RISK }, head: { ok: true, book: { headline: 'Yen strength <today>', global: { tone: 'risk_off' }, risks: ['US elections at 15:16 (events_news).'],
   instruments: { USDJPY: { rating: 'SHORT', conviction: 'high', size: 1.02, why: 'JPY is the strongest (rates_cb).', plan: { zone: 'Sell rallies into 158.27-158.55', invalidation: 'Close above 158.92' }, levels: L }, AUDJPY: { rating: 'STRONG_SHORT', conviction: 'high', size: 0.51, why: 'AUD weakest.' }, UK100: { rating: 'FLAT', conviction: 'low', size: 0 } } } },
   debate: { global: { view: { tone: 'risk_off', conviction: 'medium', summary: 'Credit stress (credit_funding).', drivers: ['Liquidity gate BLOCKED'] } }, currency: { view: { ranking: ['JPY', 'USD', 'CHF', 'CAD', 'GBP', 'NZD', 'EUR', 'AUD'], currencies: { JPY: { bias: 2, why: 'BoJ hiked.' }, AUD: { bias: -2, why: 'RBA.' } } } } } };
 
@@ -26,7 +27,10 @@ t('the issue: every page, escaped, no internal ids, self-contained, a text versi
   assert.ok(!/<script|https?:\/\/(?!www\.w3)/.test(out.html.replace(/xmlns="[^"]+"/g, '')), 'no scripts or external fetches');
   assert.match(out.text, /PLAYBOOKS/); assert.match(out.subject, /^Terminal: /);
   assert.ok(out.html.includes('A conviction') && !/\d\.\d\/10\b|on \/10/.test(out.html), 'the grade says what it grades, and no score is on /10');
-  assert.ok(out.html.includes('global ruling conviction') && out.html.includes('card conviction'), 'each conviction names its layer');
+  assert.ok(out.html.includes("the desk's own ruling, commentary: risk-off, conviction medium") && out.html.includes('card conviction'), 'each conviction names its layer');
+  // the big word is the core's: the desk's risk-off ruling under a neutral core reads NEUTRAL, with the ruling as commentary (2026-12-23)
+  { const n = composeTerminal({ run: { ...run, coreFacts: { risk: { ...RISK, word: 'neutral', score: 0, line: 'Core risk state: neutral, score 0.00 on a scale of minus 2 to plus 2 (closes of 2 November).' } } } }, { esc: s => String(s ?? '') });
+    assert.match(n.html, />NEUTRAL<\/div>/); assert.doesNotMatch(n.html, />RISK-OFF<\/div>/); assert.ok(n.text.includes('Core risk state: neutral')); assert.ok(composeTerminal({ run: { ...run, coreFacts: null } }, { esc: s => String(s ?? '') }).html.includes('NOT AVAILABLE'), 'no core answer: no risk word'); }
   assert.ok(out.html.includes('▲ +5.0 · strongly bullish') && out.html.includes('▼ −5.0 · strongly bearish'), 'strongest and weakest carry the direction');
   assert.equal(composeTerminal({ run: {} }, H), null);
 });

@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import * as N from './newsletterTermV2.js';
 import * as P from './newsletterTermV2Prose.js';
 import * as G from './newsletterTermV2Svg.js';
+import { fedWindows, strengthFeed } from './newsletterCore.js';
 
 const NOW = Date.parse('2026-11-16T11:00:00Z');
 const CCY = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
@@ -19,9 +20,15 @@ const fx = () => {
   const bars = (days, step) => { const out = []; let p = 27000; for (let d = days; d >= 0; d--) for (let m = 0; m < 24 * 60; m += step) { const t = Date.UTC(2026, 10, 16 - d, 0, m) / 1000; p += Math.sin(t / 5000) * 6; out.push({ time: t, open: p, high: p + 5, low: p - 5, close: p + 1 }); } return out.filter(b => b.time * 1000 <= NOW); };
   const analyst = (ccy, inst) => ({ ok: true, layer: 'currency', report: { headline: 'The front end is pricing a hawkish path.', points: [{ claim: 'The Fed held and futures price a December rise at 98%, a clear support for the dollar. Heavy supply is a headwind.', evidence: 'fed-path', impact: { [ccy]: 2, [inst]: -1 } }, { claim: 'Positioning looks stretched on the short side, a mild support for the market.', evidence: 'cot', impact: { [inst]: 1, [ccy]: 1 } }, { claim: 'Credit spreads are widening at the tail, which weighs on risk appetite and equities.', evidence: 'credit-board', impact: { RISK: -2, NQ: -2 } }] } });
   return {
-    S: { ok: true, horizons: { '1H': hz('1H', scores(-.3)), '4H': hz('4H', scores(-.5)), '1D': hz('1D', scores(.1)), '1W': hz('1W', scores()) } },
+    // the core currency board (/api/core/ccy-strength): a leader is named only past the noise floor (none over four hours here)
+    S: { ok: true, asOf: '2026-11-16T11:00:00Z', data: { windows: Object.fromEntries([['h1', 1], ['h4', 0], ['d1', 1], ['w1', 1]].map(([k, clear]) => [k, { available: true, from: '2026-11-09T11:00:00Z', to: '2026-11-16T11:00:00Z', lead: clear ? { leader: 'USD', laggard: 'CHF' } : { leader: null, laggard: null } }])),
+      ccys: Object.fromEntries(CCY.map((c, i) => [c, { ccy: c, ...Object.fromEntries([['h1', -.3], ['h4', -.5], ['d1', .1], ['w1', 0]].map(([k, sh]) => [k, { score: scores(sh)[i].score, rank: i + 1 }])) }])) } },
+    CORE: { ok: true, facts: { v: 2, risk: { word: 'neutral', score: 0, closes: '2026-11-13', line: 'Core risk state: neutral, score 0.00 on a scale of minus 2 to plus 2 (closes of 13 November).' },
+      credit: { oas: 325, pct: 88, chg: 12, asOf: '2026-11-13', stressBp: 450, line: "US high-yield credit spread, as of 13 November: 325 basis points, the 88th percentile of the past year, 12 basis points wider over 20 sessions; the desk's stress line is 450 basis points." },
+      ranges: { date: '2026-11-16', rows: Object.fromEntries(['NQ', 'SPX500', 'US2000', 'DE30', 'UK100', 'GOLD', 'BTCUSD', 'WTI', 'EURUSD', 'GBPUSD', 'USDJPY', 'USDCAD', 'AUDUSD', 'USDCHF'].map(k => [k, { p50: 1.1, p75: 1.5 }])) },
+      rates: { ccys: { USD: { policy: 3.875, y2: 4.4, y2Date: '2026-11-13' } }, us: { y10: 4.72, y10Date: '2026-11-13', y10C20: 9, slope: 32, slopeDate: '2026-11-13', slopeC20: -6, slopePct: 40, slopeN: 88 } }, grades: null } },
     CV: { ok: true, frames }, VC: { tiles: ['NQ', 'GOLD', 'EURUSD', 'GBPUSD', 'USDJPY', 'WTI'].map((s, i) => ({ sym: s, tag: ['fair', 'continue', 'exhaust'][i % 3], ratio: 1.1, clock: { used: 0.4 + i * 0.15, hours: 11 }, lines: { k75: 1.4, k90: 1.9 } })) },
-    FED: { windows: [{ ref: '2026-12-16', hike: 98, hikeAgo: { d1: 96, w1: 90, m1: 40 } }, { ref: '2027-03-17', hike: 93, hikeAgo: { d1: 90, w1: 80, m1: 30 } }] },
+    FED: { ok: true, data: { banks: { USD: { status: 'priced', source: { asOf: '2026-11-16T06:30:00Z' }, meetings: [{ date: '2026-12-16', stepBp: 24.5, cumBp: 24.5, prob: 0.98 }, { date: '2027-01-27', stepBp: 5, cumBp: 29.5, prob: 0.2 }] } } } },      // the core central-bank pricing (/api/core/cb-pricing)
     WS: { overall: 'watch', tiles: ['Risk flags', 'Credit', 'Dollar funding', 'EM carry', 'Fed liquidity', 'Term premium', 'Global rate cycle'].map((l, i) => ({ label: l, level: ['ok', 'watch', 'stress'][i % 3], detail: `${l} reading ${i}` })) },
     REG: { quadrant: { name: 'Reflation', growth: 'up', inflation: 'up', why: 'Growth and inflation are both running above trend on the lenses that agree.' }, overall: { met: 4, of: 8 } },
     CAL: { rows: [{ impact: 'High', ms: NOW + 3 * 3600e3, time: '2026-11-16 14:00:00', event: 'CPI', country: 'US', estimate: '0.3%', prev: '0.2%' }, { impact: 'High', ms: NOW + 5 * 3600e3, time: '2026-11-16 16:00:00', event: 'Nonfarm Payrolls', country: 'US', estimate: '150K', prev: '140K' }] },
@@ -37,7 +44,7 @@ const fx = () => {
       analysts: Object.fromEntries([['rates_cb', 'USD', 'EURUSD'], ['yields_curve', 'USD', 'EURUSD'], ['credit_funding', 'USD', 'GOLD'], ['vol_iv', 'USD', 'NQ']].map(([id, c, i]) => [id, analyst(c, i)])), dataQuality: { gaps: [] },
     },
     FC: { session_date: '2026-11-16', computed_at: '2026-11-13T23:54:00Z', instruments: { NQ: { hl_median: 1.6, ladder: { sigma_daily_pct: 1.8, oh: { p50: 1.38, p75: 2.4, p90: 3.43 }, ol: { p50: 1.24, p75: 2.4, p90: 3.97 } } }, ...Object.fromEntries(['SPX500', 'US2000', 'DE30', 'UK100', 'GOLD', 'BTCUSD', 'WTI', 'EURUSD', 'GBPUSD', 'USDJPY', 'USDCAD', 'AUDUSD', 'USDCHF'].map(k => [k, { hl_median: 1.1 }])) } },
-    OI: { data: { NAS100_USD: { spot: 27739, refMove: { move: 867 }, maxPain: 28785, gexFlip: 28108, callWall: 29335, putWall: 25935, savedAt: '16/11/2026, 06:47' } } },
+    OI: { ok: true, data: { markets: { NAS100_USD: { spot: 27739, maxPain: 28785, gammaFlip: 28108, callWall: 29335, putWall: 25935, savedAt: '2026-11-16T06:47:00Z', dataWarning: null } } } },
     CRED: { rows: [{ id: 'BAMLH0A3HYC', label: 'US CCC', oas: 1314, chg20d: 32, pctile5y: 98, pctile1y: 95 }, { id: 'BAMLC0A0CM', label: 'US investment grade', oas: 89, chg20d: 5, pctile5y: 63, pctile1y: 92 }] },
     FUND: { items: [{ id: 'rrp', stat: { value: 0.325, pctile: 9, change: 0.2 } }, { id: 'reserves', stat: { value: 2960.6, pctile: 70, change: -61.5 } }, { id: 'basisTrade', stat: { value: -764.6, pctile: 11, change: -67 } }] },
     GATE: { instruments: Object.fromEntries(['NAS100_USD', 'SPX500_USD', 'US30_USD', 'US2000_USD', 'DE30_USD', 'UK100_GBP'].map(k => [k, { netliq: 'flat', netliqZ: 0.004, creditZ: -1.47, curveZ: -1.69, reading: 'net liquidity changing at a normal pace' }])) },
@@ -100,7 +107,7 @@ test('print: A4 portrait, @page, colour printing kept, the poster is page 1, pag
 });
 test('the poster explains the issue: headline, big picture, three warning lights, strength ladder, events, review, triggers; every number matches the issue; no text is clipped', async () => {
   const PO = await import('./newsletterTermV2Poster.js'), m = model(), { svg, placed } = PO.renderPosterV2(m), txt = svg.replace(/<[^>]+>/g, ' ');
-  assert.match(svg, /viewBox="0 0 1080 1500"/); assert.match(txt, /RISK-OFF/); assert.match(txt, /MEDIUM CONVICTION/); assert.match(txt, /THREE WARNING LIGHTS/); assert.match(txt, /CURRENCY STRENGTH LADDER/); assert.match(txt, /TODAY'S EVENTS/); assert.match(txt, /YESTERDAY'S REVIEW/); assert.match(txt, /WHAT COULD CHANGE THE VIEW/); assert.match(txt, /RISK CONCENTRATION/);
+  assert.match(svg, /viewBox="0 0 1080 1500"/); assert.match(txt, /NEUTRAL/); assert.match(txt, /CORE RISK STATE/); assert.doesNotMatch(txt, /RISK-OFF|CREDIT STRESS\b.*FOUNDATION|MEDIUM CONVICTION/, 'the big word is the core\'s, not the desk ruling'); assert.match(txt, /HY 325 BP/); assert.match(txt, /THREE WARNING LIGHTS/); assert.match(txt, /CURRENCY STRENGTH LADDER/); assert.match(txt, /TODAY'S EVENTS/); assert.match(txt, /YESTERDAY'S REVIEW/); assert.match(txt, /WHAT COULD CHANGE THE VIEW/); assert.match(txt, /RISK CONCENTRATION/);
   assert.match(txt, /1,314 bp/); assert.match(txt, /98th percentile of five years/); assert.match(txt, /NORMAL PACE/); assert.doesNotMatch(txt, /BLOCKED/); assert.match(txt, /information only/); assert.match(txt, /\$765bn/); assert.match(txt, /3\.21 effective bets/); assert.match(txt, /\+0\.32u/); assert.match(txt, /HISTORICAL REVIEW, NOT PROOF OF EDGE/);
   assert.ok(m.poster.headline === m.headline && txt.includes('Credit cracks at the tail'), 'the poster headline is the issue headline');
   assert.ok(placed.length > 20 && !placed.some(l => l.overflow), 'no wrapped block overflows its lines: ' + JSON.stringify(placed.find(l => l.overflow)));
@@ -130,7 +137,7 @@ test('the figures are rule-built from the data: a changed input changes the sent
 test('the charts: each draws from its data, returns "" with nothing to draw, and every label stays inside its drawing', () => {
   const d = fx();
   assert.equal(G.heatStrip(G.CSS_PAL, null), ''); assert.equal(G.curveChart(G.CSS_PAL, null), ''); assert.equal(G.fedBars(G.CSS_PAL, []), ''); assert.equal(G.dialsGrid(G.CSS_PAL, []), ''); assert.equal(G.rankedBars(G.CSS_PAL, []), ''); assert.equal(G.ghostPaths(G.CSS_PAL, [], null), '');
-  const heat = G.heatStrip(G.CSS_PAL, d.S); assert.equal((heat.match(/<rect/g) ?? []).length, 32, '8 currencies x 4 windows');
+  const heat = G.heatStrip(G.CSS_PAL, strengthFeed(d.S)); assert.equal((heat.match(/<rect/g) ?? []).length, 32, '8 currencies x 4 windows');
   assert.match(G.dialsGrid(G.CSS_PAL, d.VC.tiles), /filter="url\(#dl\)"/); assert.match(G.curveChart(G.CSS_PAL, d.CV.frames.at(-1), [{ frame: d.CV.frames[10], label: '1w' }]), /stroke-dasharray/);
   const lad = G.levelLadder(G.CSS_PAL, [{ label: 'call wall', price: 29000 }, { label: 'put wall', price: 26000 }], 27700, 800); assert.match(lad, /price now/);
   assert.ok(G.textWidth('call wall', 9.5) < 108, 'level labels fit the label column');
@@ -178,9 +185,9 @@ test('the added teaching content: 4-box strips on the key exhibits, the backdrop
   assert.ok(by('question')?.question.question.length > 10, 'question of the day'); assert.ok(by('sources').sources.length >= 10 && by('sources').sources.every(s => ['green', 'amber', 'grey'].includes(s.dot)), 'sources with a data-age dot');
 });
 test('no two pieces of text in one chart overlap (bounding boxes), for every chart in the issue and the poster', async () => {
-  const PO = await import('./newsletterTermV2Poster.js'), m = model(), svgs = [...m.stories.filter(s => s.svg).map(s => [s.id, s.svg]), ['fed marks', G.fedBars(G.CSS_PAL, fx().FED.windows)], ['poster', PO.posterSvg(m)]];
+  const PO = await import('./newsletterTermV2Poster.js'), m = model(), svgs = [...m.stories.filter(s => s.svg).map(s => [s.id, s.svg]), ['fed marks', G.fedBars(G.CSS_PAL, fedWindows(fx().FED))], ['poster', PO.posterSvg(m)]];
   for (const [name, svg] of svgs) { const b = svgTextBoxes(svg); for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) { const ox = Math.min(b[i].r, b[j].r) - Math.max(b[i].l, b[j].l), oy = Math.min(b[i].b, b[j].b) - Math.max(b[i].tp, b[j].tp); assert.ok(!(ox > 3 && oy > 3), `${name}: "${b[i].t}" overlaps "${b[j].t}"`); } }
-  const fed = G.fedBars(G.CSS_PAL, fx().FED.windows); assert.ok(!/>1d<|>1w<|>1m<|1m1d/.test(fed), 'the Fed ticks are marks with a legend, not per-tick labels'); assert.match(fed, /1 day ago/); assert.match(fed, /1 month ago/);
+  const fed = G.fedBars(G.CSS_PAL, fedWindows(fx().FED)); assert.match(fed, /98%/); assert.match(fed, /chance of a rise priced at each meeting/); assert.doesNotMatch(fed, /1 day ago/, 'the core meetings carry no earlier readings');
 });
 test('layout: full-bleed page, content flows (no whole-section page breaks), headings stay with their first card, small exhibits sit in pairs, two-column cards', () => {
   const html = N.renderIssue(model());

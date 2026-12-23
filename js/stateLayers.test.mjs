@@ -80,7 +80,7 @@ test('edges: every rule cites a real Evidence Book entry that the audit graded',
 });
 
 test('edges: evaluated from the stress shadow; fragile ones are research only; missing inputs say so', () => {
-  const e = Object.fromEntries(activeEdges({ stress: STRESS, nq5: -1.6, oi: { pairs: [{ pair: 'NAS100', regime: 'BREAKOUT' }] } }).map(x => [x.id, x]));
+  const e = Object.fromEntries(activeEdges({ stress: STRESS, nq5: -1.6, oi: { pairs: [{ pair: 'SPX500_USD', regime: 'BREAKOUT' }] } }).map(x => [x.id, x]));
   assert.equal(e['forecast-miss-shock-fx'].active, true);
   assert.equal(e['forecast-miss-shock-fx'].standing, 'edge');
   assert.equal(e['forecast-miss-month-end-fx'].active, true);

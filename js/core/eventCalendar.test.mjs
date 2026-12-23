@@ -42,4 +42,28 @@ assert.equal(EC.compare(c, { ...feed, ahead: [] }, now).summary.differ, 1);
   assert.equal(out.trackerActuals, 1);
   assert.equal(withTrackerActuals(res, []), res);
 }
+// ── data.rows: the one calendar (2026-12-23) ──
+{
+  const at = x => Date.parse(x), now = at('2026-12-23T09:00:00Z');
+  const week = [{ country: 'US', event: 'CB Consumer Confidence', impact: 'high', ms: at('2026-12-22T15:00:00Z'), estimate: '101.6', prev: '103.0', actual: null }, { country: 'CA', event: 'GDP m/m', impact: 'high', ms: at('2026-12-23T13:30:00Z'), estimate: '0.1%', prev: '0.2%', actual: null },
+    { country: 'US', event: 'Core PCE Price Index m/m', impact: 'high', ms: at('2026-12-23T13:30:00Z'), estimate: '0.2%', prev: '0.3%', actual: null }, { country: 'US', event: 'Bank Holiday', impact: 'holiday', ms: at('2026-12-25T13:00:00Z') }];
+  const eco = week.slice(0, 3).map((x, i) => ({ ...x, source: 'forexfactory', ...(i ? { status: 'upcoming' } : { actual: '92.2', actualFrom: 'store', status: 'released', surprise: -9.4, surpriseText: '-9.4', z: -2.08, zN: 130, size: 'large', revision: { was: '104.0', now: '103.0' } }) }));
+  // UK inflation: the Wednesday nearest the 18th, seven prints; US payrolls published by the forward list, so not also expected
+  const uk = ['2026-06-17', '2026-07-22', '2026-08-19', '2026-09-16', '2026-10-21', '2026-11-18', '2026-12-16'].map(d => ({ country: 'GB', event: 'CPI y/y', impact: 'high', ms: at(d + 'T07:00:00Z'), actual: '3.1%' }));
+  const nfp = ['2026-07-02', '2026-08-07', '2026-09-04', '2026-10-02', '2026-11-06', '2026-12-04'].map(d => ({ country: 'US', event: 'Non-Farm Employment Change', impact: 'high', ms: at(d + 'T13:30:00Z'), actual: '1' }));
+  eco.push({ country: 'US', event: 'Nonfarm Payrolls', ratedAs: 'Non-Farm Employment Change', impact: 'high', ms: at('2027-01-08T13:30:00Z'), source: 'nasdaq', status: 'upcoming' });
+  const env = EC.coreStore({ ok: true, source: 'forexfactory', events: week }, now, { eco, history: [...uk, ...nfp], meetings: [{ cc: 'JP', name: 'BOJ Policy Rate', ms: at('2027-01-22T03:00:00Z'), tentative: true }],
+    auctions: [{ date: '2026-12-28', ms: null, type: 'Bill', term: '13-Week' }, { date: '2026-12-28', ms: null, type: 'Note', term: '2-Year', reopening: false }], fiscal: [{ country: 'US', title: 'Quarterly Refunding, Feb 2027', ms: at('2027-02-03T13:30:00Z') }] });
+  assert.deepEqual(checkEnvelope(env), []);
+  const R = env.data.rows, by = n => R.filter(r => r.event === n);
+  assert.equal(env.data.events.length, 4); assert.equal(env.data.events[0].actual, '92.2', 'the week rows carry the same actual'); assert.equal(week[0].actual, null, 'input untouched');
+  const cc = by('CB Consumer Confidence')[0]; assert.equal(cc.actual, '92.2'); assert.equal(cc.z, -2.08); assert.equal(cc.london, 'Tue 22 Dec 15:00'); assert.equal(cc.certainty, 'confirmed'); assert.deepEqual(cc.revision, { was: '104.0', now: '103.0' }); assert.match(cc.sourceLabel, /ForexFactory/);
+  assert.equal(env.data.next.event, 'Core PCE Price Index m/m', 'a tie goes to the release that moves more of the desk'); assert.equal(R.findIndex(r => r.event === 'Core PCE Price Index m/m') < R.findIndex(r => r.event === 'GDP m/m'), true);
+  const cpi = by('CPI y/y'); assert.equal(cpi.length, 1); assert.equal(cpi[0].certainty, 'expected'); assert.equal(cpi[0].at.slice(0, 10), '2027-01-20'); assert.ok(cpi[0].marginDays >= 1); assert.match(cpi[0].note, /^Expected about this day \(give or take/); assert.equal(cpi[0].prev, '3.1%'); assert.equal(cpi[0].actual, null);
+  assert.equal(R.filter(r => /payrolls|non-farm/i.test(r.event)).length, 1, 'a published date replaces the expected one');
+  assert.equal(by('BOJ Policy Rate')[0].kind, 'decision'); assert.equal(by('BOJ Policy Rate')[0].timeTentative, true);
+  assert.equal(R.filter(r => r.kind === 'auction').length, 1, 'bills are left out'); assert.equal(R.filter(r => r.kind === 'fiscal').length, 1); assert.equal(R.filter(r => r.kind === 'holiday').length, 1);
+  assert.equal(new Set(R.map(r => r.key)).size, R.length, 'each release once'); assert.equal(env.data.coverage.countries.GB.expected, 1); assert.equal(env.data.coverage.countries.US.confirmedTo, '2027-01-08'); assert.equal(env.data.coverage.withActual, 1);
+  assert.deepEqual(env.data.impact, {});
+}
 console.log('core event-calendar: ok');

@@ -50,6 +50,11 @@ output keeps: **Helix never calculates its own number or chooses its own word fo
 | Credit | `/api/credit-board`: US high-yield spread | One sentence with the level, the percentile and its window, the change and its window, the date and the stress line, word for word, or credit is not mentioned |
 | A day's range | `/api/core/vol-forecast` `hl_p50` (the ladder's median high-to-low) | "The forecast median day range, from the vol forecast for 22 December" |
 | Policy rates, 2-year yields and gaps | `/api/core/rates-read` | The figure as held, with its date |
+| US 10-year, the 2s10s slope | `/api/core/rates-read` `data.us` (from the core macro series) | The figure with its date; the slope's percentile with its window ("the 5th percentile of the last 85 sessions"). The other countries' daily 10-years are not on the core and are said from their own source |
+| What is priced | `/api/core/cb-pricing` | Basis points for a named meeting, with the date of the futures; one path, never a second set of odds beside it |
+| The strongest and weakest currency today | `/api/core/ccy-strength`, the window since midnight London | Named only when the core names them; inside its noise floor, "no clear leader". Another window (a week, four hours, since 08:00) is named as that window |
+| How much of the day's range is used | `/api/core/range-used` | The same figure as the terminal's cards |
+| Dealer gamma | `/api/core/oi` | Where positions sit. Never what hedging does to price: tested null outside the S&P 500 |
 | The call on a market | `/api/core/bias-call` | Published outputs never state it; they may not put conviction or edge words on a market whose grade is not "validated rule". The Ask panel (owner only) states it with its grade and top layers |
 | What a release has done | The release reaction study (`js/releasePlaybook.js impactView`, `releasesAheadLines`) | The typical size with its count; under 10 releases, no figure; never a direction |
 | What moved and why | `/api/moved-why` | "Headlines in the window": what printed, when, and the move in the 30 minutes after. A record of timing, never a cause |
@@ -57,6 +62,24 @@ output keeps: **Helix never calculates its own number or chooses its own word fo
 `js/jarvis/helixConsistency.js` builds the day's facts (`coreFacts`), gives them to each writer (`factsPrompt`) and checks each text (`contradictions`): the morning
 story (a contradiction is a refusal reason), the Letter's AI Editor (a field that contradicts is dropped), the programme's own scene texts (stored on the edition,
 Telegram when anything is found) and the desk newsletter before it is archived (corrected from the core, then what still contradicts is removed; it is never blocked).
+
+### Every output, from 2026-12-23
+
+The facts block goes into every writer's prompt and the check runs on every finished text. A figure is corrected in place; a wrong risk, credit or strength sentence takes the
+core's; anything else that contradicts is taken out. Nothing is ever held back. The owner gets one Telegram line (`helixChecks`) for a scheduled programme that was changed.
+
+| Output | Facts in the prompt | Check on the finished text |
+|---|---|---|
+| Videos (morning, evening, special, both week programmes) | scenes read the core | `correctPlan`, in the planner, just before the words are spoken |
+| The spoken edit | yes | a line that contradicts the core keeps its written words (`js/jarvis/helixSpoken.js`) |
+| The Letter, all five kinds | the Editors: yes | `coreCheck` before the issue is stored (`js/jarvis/helixLetter.js`) |
+| Weekly editor | yes | `correctFields` on the surviving fields |
+| Podcasts: daily, weekly, flash, profile, preview | yes | `correctScript`: a figure corrected, another contradicting sentence taken out of the line; causes counted, not cut |
+| Podcasts: how it works, lesson, teardown, diary | no (they teach, with made-up examples) | on record only |
+| Desk evening edition, session updates, market reads, morning brief, end-of-day review | yes | `_hxFix` in `server.js` |
+| Atlas newsletters: daily, weekly, magazine, brief, terminal (both), pictograph | the brief: yes | `applyCore` puts the core's answers in before the issue is built, `guardIssue` checks the finished page (`js/newsletterCore.js`, facts from `GET /api/helix/core-facts`) |
+
+`js/core/helixQuotesCore.test.mjs` fails when a Helix or newsletter module reads a second route for a quantity in the table above; its short allow-list is chart history, each use with its reason.
 
 ## Still to build (owner's list, 2026-12-07)
 

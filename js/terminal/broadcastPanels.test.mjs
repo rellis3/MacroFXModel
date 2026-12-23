@@ -1,17 +1,22 @@
 // Tests for js/terminal/broadcastPanels.js: the wide broadcast's market-wide panels (tone, wire, curve, bias board, bias against the day).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toneData, toneText, wireItems, wireText, curveText, biasText, biasDay, biasDayText, windowItems, windowText, headlineClaims } from './broadcastPanels.js';
+import { toneData, toneText, wireItems, wireText, curveText, curveFacts, stressData, stressText, stressFacts, biasText, biasDay, biasDayText, windowItems, windowText, headlineClaims } from './broadcastPanels.js';
 
 // the core's risk-state envelope (js/core/riskState.js), cut to what the tone scene reads
 const CORE_RISK = (direction, score) => ({ ok: true, stale: false, data: { direction, score, issue: { date: '2026-12-22' }, components: { vixLevel: { asOf: '2026-12-21T23:59:00.000Z' }, spxTrend: { asOf: '2026-12-22T00:00:00.000Z' } }, alarm: { level: 'CALM' } } });
+// the core currency board (js/core/ccyStrength.js): the today window, its named ends (null inside the noise floor)
+const BOARD = (leader, laggard) => ({ ok: true, stale: false, data: { windows: { today: { available: true, to: '2026-12-22T06:55:00.000Z', lead: { leader, laggard } } }, ccys: { USD: { today: { score: -1.07 } }, CHF: { today: { score: 1.79 } }, EUR: { today: { score: 0.1 } }, AUD: { today: { score: -0.9 } } } } });
 test('market tone: the core risk state with its date, then today so far, the flags that are on, strongest and weakest currency', () => {
-  const ml = { tape: { label: 'risk-off', score: -0.27, legs: { havens: 0.62 } }, ccy: [{ ccy: 'USD', score: -1.07 }, { ccy: 'CHF', score: 1.79 }, { ccy: 'EUR', score: 0.1 }, { ccy: 'AUD', score: -0.9 }] };
+  const ml = { tape: { label: 'risk-off', score: -0.27, legs: { havens: 0.62 } }, ccy: [{ ccy: 'JPY', score: 9 }] };      // the live layer's copy is not read here any more
   const fl = { total: 6, flags: [{ label: 'VIX elevated', on: true, detail: 'VIX 26.4' }, { label: 'Credit wide', on: false }] };
-  const d = toneData(ml, fl, { level: 143.6, z: -0.38, trend: 'falling', asOfDate: '2026-11-23' }, CORE_RISK('risk-off', -0.75));
+  const d = toneData(ml, fl, { level: 143.6, z: -0.38, trend: 'falling', asOfDate: '2026-11-23' }, CORE_RISK('risk-off', -0.75), BOARD('CHF', 'USD'));
   assert.equal(d.ccy[0].ccy, 'CHF');
   assert.equal(d.label, 'risk-off', 'the label is the core word'); assert.equal(d.tape, 'risk-off', 'the live tape keeps its own label, for the panel only');
-  assert.equal(toneText(d), 'Market tone. Core risk state: risk-off, score minus 0.75 on a scale of minus 2 to plus 2 (closes of 21 December). Today so far the haven currencies are up 0.6 typical moves, measured since the open. One of six stress flags is on: VIX elevated. The strongest currency today is the Swiss franc, the weakest the US dollar.');
+  assert.equal(toneText(d), 'Market tone. Core risk state: risk-off, score minus 0.75 on a scale of minus 2 to plus 2 (closes of 21 December). Today so far the haven currencies are up 0.6 typical moves, measured since the open. One of six stress flags is on: VIX elevated. Currency strength since midnight London (at 06:55): the strongest is the Swiss franc and the weakest the US dollar.');
+  // inside the core's noise floor nobody is named (2026-12-23)
+  assert.match(toneText(toneData(ml, fl, null, CORE_RISK('risk-off', -0.75), BOARD(null, null))), /no clear leader and no clear weakest/);
+  assert.match(toneText(toneData(ml, fl, null, CORE_RISK('risk-off', -0.75), BOARD('CHF', null))), /the strongest is the Swiss franc, with no clear weakest/);
   assert.equal(toneData(null, null, null), null);
 });
 
@@ -33,6 +38,16 @@ test('the curve: spread, weekly change, percentile and the 2-year; an old print 
   const rb = { tenors: [{ k: '2y', level: 4.63, chg5d: -17 }], slopes: [{ k: '2s10s', bp: 29, asOf: '2026-11-23', ageDays: 2, chg5d: 2, pct1y: 8 }] };
   assert.equal(curveText(rb), "The Treasury curve at the latest published close, Monday's: the two-to-ten year spread is 29 basis points, steeper by 2 over the week. That is the 8th percentile of the past year. The two-year yield is 4.63 percent, down 17 basis points on the week.");
   assert.equal(curveText({}), '');
+});
+test('the curve with the core\'s answer: its figures, its dates and the window its percentile is in, whatever the chart feed says; the credit line in the stress scene', () => {
+  const core = { us: { slope: 16, slopeDate: '2026-12-21', slopeC5: 2, slopePct: 5, slopeN: 85 }, ccys: { USD: { y2: 4.85, y2Date: '2026-12-22', y2C5: 18 } } };
+  const rb = { core, tenors: [{ k: '2y', level: 4.63, chg5d: -17 }], slopes: [{ k: '2s10s', bp: 29, asOf: '2026-11-23', chg5d: 2, pct1y: 8 }] };
+  assert.equal(curveText(rb), 'The Treasury curve: the two-to-ten year spread is 16 basis points on 21 December, steeper by 2 over five sessions. That is the 5th percentile of the last 85 sessions. The two-year yield is 4.85 percent on 22 December, up 18 basis points over five sessions.');
+  assert.deepEqual(curveFacts(rb).map(f => [f.key, f.value, f.date, curveText(rb).includes(f.cue)]), [['2s10s', 16, '2026-12-21', true], ['2y', 4.85, '2026-12-22', true]]);
+  assert.equal(curveText({ ...rb, core: { us: null } }), '', 'no core slope: nothing is said from the chart feed');
+  const hy = { rows: [{ id: 'BAMLH0A0HYM2', label: 'US high yield', oas: 357, asOf: '2026-12-21', chg20d: -6, pctile1y: 93 }], stressFloorBp: 450 }, d = stressData(hy, null, null);
+  assert.equal(stressText(d), "US high-yield credit spread, as of 21 December: 357 basis points, the 93rd percentile of the past year, 6 basis points tighter over 20 sessions; the desk's stress line is 450 basis points.");
+  assert.ok(stressText(d).includes(stressFacts(d)[0].cue));
 });
 
 test('the desk\'s reading: only the desk is said; the bias engine is not read or named (2026-12-22, one bias)', async () => {

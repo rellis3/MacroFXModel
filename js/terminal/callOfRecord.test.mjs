@@ -158,3 +158,10 @@ test('the deep read (shared) is one evidence row against the current card, not a
     assert.match(own, /<span class="chip gold">disagrees with the card<\/span>/);
   } finally { delete globalThis.deskCallOf; }
 });
+test('commentary written for a call that has since changed never names the earlier side', () => {
+  const row = { call: 'FLAT', label: 'LEAN BEARISH', evidence: { tag: 'U' } }, desk = { call: 'SHORT', commentary: true, explains: 'The site calls SHORT with a BEARISH read. The 2-year gap narrowed 5 basis points.', agrees: true, agreeWhy: 'Rates back the short.', wouldChange: 'A close above 2 would kill it.', timing: 'Core PCE is at 13:30 London.' };
+  const c = R.publicCard('EURNZD', row, desk, true), h = R.commentaryHtml(c, { full: true });
+  assert.equal(c.explains, 'The 2-year gap narrowed 5 basis points.'); assert.equal(c.agrees, null); assert.equal(c.wouldChange, ''); assert.equal(c.timing, 'Core PCE is at 13:30 London.'); assert.match(h, /has changed since this morning/); assert.doesNotMatch(h, /SHORT|BEARISH/);
+  const same = R.publicCard('EURNZD', { ...row, call: 'SHORT' }, desk, true); assert.match(same.explains, /calls SHORT/); assert.equal(same.callMoved, false);
+  assert.match(R.commentaryHtml(R.publicCard('X', row, { call: 'SHORT', commentary: true, explains: 'SHORT it is.' }, true)), /has changed since/);
+});
