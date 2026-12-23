@@ -637,7 +637,7 @@
   <span class="sess" id="stamp">—</span>
   <span class="spacer"></span>
   <a class="hbtn" href="today.html">← Today</a>
-  <a class="hbtn" href="terminal.html">📈 Terminal</a>
+  <a class="hbtn" href="desk-terminal.html">📈 Desk terminal</a>
   <a class="hbtn" href="drill.html">🎯 Drill</a>
   <a class="hbtn" href="regime.html">Regime</a>
   <a class="hbtn" href="rates.html">Rates</a>
@@ -1447,7 +1447,7 @@ const SECTIONS = [
     count: () => glance(SCORED, LINKZ).rare || null },
   { id: 'diary', em: '🗓️', label: 'The diary',
     panels: ['p-diary'],
-    deep: [['event-response.html', 'Event Response Book'], ['econ-surprise.html', 'Surprise store'], ['terminal.html', 'Terminal']],
+    deep: [['event-response.html', 'Event Response Book'], ['econ-surprise.html', 'Surprise store'], ['desk-terminal.html', 'Desk terminal']],
     count: () => (CAL?.ahead ?? []).filter(g => g.imminent).reduce((a, g) => a + g.n, 0) || null },
   { id: 'rates', em: '🏛️', label: 'Rates & credit',
     panels: ['p-rates'],
@@ -1463,7 +1463,7 @@ const SECTIONS = [
     count: () => LINKZ.filter(l => !l.weak && Math.abs(l.z) >= 3.1).length || null },
   { id: 'options', em: '🎲', label: 'Options & vol',
     panels: ['p-book', 'p-vol'],
-    deep: [['oi-dashboard.html', 'OI dashboard'], ['oi-zones.html', 'OI zones'], ['expected-moves.html', 'Expected moves'], ['vol-forecast-v3.html', 'Vol forecast']],
+    deep: [['oi-dashboard-v2.html', 'OI Lab'], ['oi-zones.html', 'OI zones'], ['expected-moves.html', 'Expected moves'], ['vol-forecast-v3.html', 'Vol forecast']],
     count: () => BOOK?.ok ? (BOOK.stale ? '!' : BOOK.rows.filter(r => r.inside === false).length || null) : null },
   { id: 'learn', em: '🎓', label: 'Learn',
     panels: ['p-replay', 'p-learn'],

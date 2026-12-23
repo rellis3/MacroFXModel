@@ -144,7 +144,7 @@ Not included: backtests, bots, systems, shadows, research pages and the per-asse
 
 | Family | Status | Tab | Use | Pages | Tested | Visual idea |
 | --- | --- | --- | --- | --- | --- | --- |
-| OI Lab | DRAWN | options | FEEDS | oi-dashboard-v2.html, oi-all-lines.html, oi-replay.html, oi-level-lab.html, oi-dashboard.html | gex-range: underpowered; hedge-flow: null; oi-max-pain: null; gamma-real-iv: null | Add "when the gamma expires" and per-level make-up as drills on the Options tab |
+| OI Lab | DRAWN | options | FEEDS | oi-dashboard-v2.html, oi-all-lines.html, oi-replay.html, oi-level-lab.html | gex-range: underpowered; hedge-flow: null; oi-max-pain: null; gamma-real-iv: null | Add "when the gamma expires" and per-level make-up as drills on the Options tab |
 | Options skew and IV term | DRAWN | options | FEEDS |  | skew-fade: null; iv-forecast: validated | already drawn |
 | Option walls in expected moves | DRAWN | macro | CONTEXT | oi-dashboard-v2.html | wall-placebo: null | distance rails with call wall, put wall and flip markers |
 
@@ -155,7 +155,7 @@ Not included: backtests, bots, systems, shadows, research pages and the per-asse
 | Market View | DRAWN | insight | FEEDS | market-view.html | mv-vixterm-range: underpowered; mv-creditstack-range: context | already drawn: every series ranked by percentile against its own history, on the Insight tab (preview); sector landing and options book still on the page |
 | Spreads and ratios | DRAWN | insight | FEEDS |  | breadth-narrowing: null; dr-copper: null; curve-inversion: null; credit-leads-equities: null; vix-inversion: validated; mv-extreme-forward: null; mv-dislocation-forward: underpowered; funding-stress: null; repo-stress-range: context; stock-bond-flip: context; relationship-map: underpowered; rates-spread-asset-lead: null | already drawn: a percentile ladder with glowing markers, a hero line with percentile bands and ghosts, a wall of small multiples and an X-versus-Y scatter that plays through time |
 | Momentum and rate of change | DRAWN | insight | FEEDS |  | roc-stall-50d-top20: underpowered; roc-stall-50d-top60: null; roc-stall-50d-topvol: null; roc-stall-50d-bottom20: underpowered; roc-accel-down-20: underpowered; roc-accel-down-vol: underpowered; live-range-features: null; vix-second-derivative: underpowered | already drawn: a percentile ladder with a ghost tick for where each series stood 50 sessions ago, a hero chart with the stall episodes shaded |
-| Original terminal | DRAWN | insight | FEEDS | terminal.html | none | already drawn: cross-asset matrix and sector rotation on the Insight tab (preview) |
+| Original terminal | DRAWN | insight | FEEDS | market-view.html | none | already drawn: cross-asset matrix and sector rotation on the Insight tab (preview) |
 | Currency strength, price-based | DRAWN | overview | FEEDS |  | none | diverging bars that slide on update, a ghost of the last refresh, glow on leader and laggard |
 | World monitor and FX performance | DRAWN | world | FEEDS |  | none | already drawn |
 | Commodity currency coupling | DRAWN | macro | CONTEXT |  | none | three half-dials with the usual band and a year of coupling |

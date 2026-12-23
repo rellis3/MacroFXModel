@@ -1214,7 +1214,7 @@ async function _sendFXAlert(pair, model, headline, title) {
     : null
 
   const biasEmoji = model.regimeBias === 'BULLISH' ? '↑' : model.regimeBias === 'BEARISH' ? '↓' : '↔'
-  const pairLink  = `<a href="${window.location.origin}?pair=${pair.replace('/', '')}">Open ${pair} →</a>`
+  const pairLink  = `<a href="${window.location.origin}/desk-terminal.html#pair=${pair.replace(/[^A-Za-z0-9]/g, '')}">Open ${pair} →</a>`
 
   const sigLine = model.regimeConfidence.signals.length
     ? `Signals: ${model.regimeConfidence.signals.slice(0, 3).join(' · ')}`
@@ -1330,7 +1330,7 @@ export async function checkFXDailyToneAlerts() {
 
 async function _sendFXToneAlert(pair, model, prevLabel) {
   const prevLine = prevLabel ? `${prevLabel} → ` : ''
-  const pairLink = `<a href="${window.location.origin}?pair=${pair.replace('/', '')}">Open ${pair} →</a>`
+  const pairLink = `<a href="${window.location.origin}/desk-terminal.html#pair=${pair.replace(/[^A-Za-z0-9]/g, '')}">Open ${pair} →</a>`
 
   // _buildToneBlock[0] is the section header — skip it for standalone alerts
   // _buildToneBlock[1] is the plain regime line — replace with the transition-aware version
@@ -1397,7 +1397,7 @@ export async function sendAllMacroSnapshotsNow(onProgress) {
     const macro = computeFXMacroModel(pair)
     const tone  = computeFXDailyTone(pair)
 
-    const pairLink   = `<a href="${window.location.origin}?pair=${pair.replace('/', '')}">Open ${pair} →</a>`
+    const pairLink   = `<a href="${window.location.origin}/desk-terminal.html#pair=${pair.replace(/[^A-Za-z0-9]/g, '')}">Open ${pair} →</a>`
     const structBlock = _buildStructuralBlock(pair, macro)
     const toneBlock   = _buildToneBlock(pair, tone)
     const synthesis   = _synthesisSentence(pair, macro, tone)

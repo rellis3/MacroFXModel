@@ -519,7 +519,7 @@ export const SERVICES = [
     feeds: '/api/spread-profile. The motif strategy has a 20-pip stop, which makes its 2.0p spread gate the biggest lever in its pair universe, and the gate rests on an estimate table -- this is the measurement that table gets replaced with.' },
   { id: 'oiBot', where: 'server', label: 'OI gamma bot support (zones, basis, history, calibration)',
     cadence: '5 jobs: 10 min ×2, 15 min, 30 min, 6h', cost: 'med', lean: false, on: true,
-    feeds: 'oi-dashboard.html, oi_bot zones//basis KV' },
+    feeds: 'oi-dashboard-v2.html, oi_bot zones//basis KV' },
   { id: 'rangeLineConfluence', where: 'server', label: 'Range-line daily confluence build',
     cadence: '60s clock, fires once/day at 06:00 London', cost: 'low', lean: false, on: true,
     feeds: 'range_line_bot confluence gate' },

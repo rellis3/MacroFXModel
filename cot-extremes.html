@@ -279,8 +279,8 @@ svg{display:block;width:100%;height:auto;overflow:visible}
       <button class="btn" id="reload">Reload</button>
       <button class="btn" id="freshBtn" title="Re-fetch from the CFTC, bypassing the 7-day cache. Needed once to populate the 200-week series.">Refresh CFTC</button>
       <button class="btn" id="factorBtn" title="Pull FULL CFTC history (2006→) for the 8 factor-test contracts, OI-normalised and publication-lagged, for the pre-registered positioning-factor test. Separate from the display cache above — this one is not capped at 156 weeks. Takes ~1 minute.">⏬ Factor history</button>
-      <a class="btn" href="oi-dashboard.html">&#9670; OI Analytics</a>
-      <a class="btn" href="index.html">Dashboard</a>
+      <a class="btn" href="oi-dashboard-v2.html">&#9670; OI Lab</a>
+      <a class="btn" href="/">Dashboard</a>
     </div>
   </div>
   <div id="stale"></div>
@@ -1333,7 +1333,7 @@ function confluence(big){
 }
 
 // ── COT vs options positioning: two separate datasets, read side by side ────
-// oi-dashboard.html's data (/api/oi-store) is dealer OPTIONS open interest / gamma —
+// OI Lab's data (/api/oi-store) is dealer OPTIONS open interest / gamma —
 // a different market from the futures positioning COT tracks, populated by a manual
 // CME chain paste per pair, so its age matters. Deliberately NOT blended into one
 // verdict — same lesson as Pair Lab: two independent facts shown together, judged by
@@ -1390,7 +1390,7 @@ function oiCrossCheck(big){
       spot: e.spot, ageH: e.savedAtMs ? (Date.now() - e.savedAtMs) / 36e5 : null };
   }).filter(Boolean);
 
-  if (!rows.length) return '<div class="empty">No options positioning saved yet — paste a CME chain on the <a href="oi-dashboard.html">OI Analytics</a> page first.</div>';
+  if (!rows.length) return '<div class="empty">No options positioning stored yet. The nightly pull fills it.</div>';
 
   // The boilerplate — what a put wall IS, what a call wall IS — used to be repeated
   // verbatim inside every pair's paragraph, twelve times down the page. It is the same
@@ -1486,7 +1486,7 @@ function oiCrossCheck(big){
   const nStale = rows.filter(r => r.ageH != null && r.ageH > 36).length;
   return kicker + '<div class="xc-grid">'+cards+'</div>'
     + '<div class="note"><b>'+rows.length+'</b> pair'+(rows.length===1?'':'s')+' with a saved chain. '
-    + 'Options data is only as fresh as the last paste on the <a href="oi-dashboard.html">OI Analytics</a> page'
+    + 'Options data is only as fresh as the last nightly pull, shown on <a href="oi-dashboard-v2.html">OI Lab</a>'
     + (nStale ? ' — <b>'+nStale+'</b> of these '+(nStale===1?'is':'are')+' over 36 hours old, stale enough that the wall levels may already have moved.' : ', and all of these are recent.')
     + ' COT percentiles are the same 90th/10th crowding thresholds used everywhere else on this page.</div>';
 }

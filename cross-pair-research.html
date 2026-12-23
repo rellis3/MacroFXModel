@@ -43,7 +43,7 @@
   <header>
     <h1>Cross-Pair Research</h1>
     <span class="sub" id="computedAt">the trend spotter — analysis across all pairs, not a strategy</span>
-    <nav class="nav"><a href="index.html">← Dashboard</a><a href="vol-research-book.html">Research book</a><a href="vol-forecast.html" title="Calibrated / recalibrated export lives here">🎯 Recalibrated forecaster</a></nav>
+    <nav class="nav"><a href="/">← Dashboard</a><a href="vol-research-book.html">Research book</a><a href="vol-forecast-v3.html" title="Calibrated / recalibrated export lives here">🎯 Recalibrated forecaster</a></nav>
   </header>
   <div class="status" id="status">Loading…</div>
 
@@ -210,8 +210,8 @@ function render(cp){
   const rn = el('recalNote');
   if (cp.recal && Object.keys(cp.recal).length){ rn.style.display='';
     const cls = Object.entries(cp.recal).map(([c,o])=>`${c}: exceed-med ${fmt(o.exceedMedianBefore,0)}% → <span class="pos">${fmt(o.exceedMedianAfter,0)}%</span>`).join(' · ');
-    rn.innerHTML = `⚠️ Calibration/skill above are measured on the <strong>reference (un-recalibrated) forecaster</strong> — that's why bands read wide. The walk-forward recalibration closes it: ${cls}. See the <a href="vol-research-book.html#cRecal">Recalibration chapter</a> and the <a href="vol-forecast.html">🎯 calibrated export</a>.`;
-  } else { rn.style.display=''; rn.innerHTML = `⚠️ Calibration/skill are measured on the <strong>reference (un-recalibrated) forecaster</strong> (<code>volForecast.js</code>). The recalibrated constants live in the bot engine + the <a href="vol-forecast.html">🎯 calibrated export</a>.`; }
+    rn.innerHTML = `⚠️ Calibration/skill above are measured on the <strong>reference (un-recalibrated) forecaster</strong> — that's why bands read wide. The walk-forward recalibration closes it: ${cls}. See the <a href="vol-research-book.html#cRecal">Recalibration chapter</a> and the <a href="vol-forecast-v3.html">🎯 calibrated export</a>.`;
+  } else { rn.style.display=''; rn.innerHTML = `⚠️ Calibration/skill are measured on the <strong>reference (un-recalibrated) forecaster</strong> (<code>volForecast.js</code>). The recalibrated constants live in the bot engine + the <a href="vol-forecast-v3.html">🎯 calibrated export</a>.`; }
 
   // Base calc A/B.
   const bc = cp.bandCalc;

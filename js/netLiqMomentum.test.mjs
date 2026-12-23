@@ -73,7 +73,7 @@ ok('missing z reads not available', describeLiquidity({}).netliq === null && /no
 ok('threshold option', describeLiquidity({ netliqZ: 0.3 }, { threshold: 0.5 }).netliq === 'flat');
 ok('live route serves no gate verdicts', !/gate1|gate2Pass|composite:|'BLOCKED'/.test(live) && /_describeLiquidity\(zs/.test(live) && /role: _LIQ_READING_ROLE/.test(live));
 // No reader acts on the old verdict any more.
-for (const f of ['js/globalReadInputs.js', 'js/globalReadCore.js', 'js/newsletterTermV2.js', 'js/deskApp.js', 'bot-config.html']) {
+for (const f of ['js/globalReadInputs.js', 'js/globalReadCore.js', 'js/newsletterTermV2.js', 'bot-config.html']) {
   let src = fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   if (f === 'bot-config.html') src = src.slice(src.indexOf('function _lgOiOverlay'), src.indexOf('window.lgLoadLive'));   // the liquidity tab only (other bots have their own gate1)
   ok(`${f} does not act on the gate verdict`, !/composite === 'BLOCKED'|liquidityBlocked \?|\.gate1\b|gate2Pass/.test(src));

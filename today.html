@@ -1409,7 +1409,7 @@
   // "Morning brief is on a cheaper model" is useful here, "Document summary is" is not.
   const TODAY_TASKS = ['brief', 'chain', 'eod-review', 'pair', 'currency', 'explain'];
   // ...but the switch itself moves EVERY job. Moving only the six read as a trap: the
-  // per-pair analysis behind a card here is the SAME job as the one on desk.html and
+  // per-pair analysis behind a card here is the SAME job as the one on
   // indexv2.html, and the COT read on cot-extremes.html is a seventh nobody would think
   // to go and set separately. "The model this page is set to" has to mean the model, or
   // it is a setting that quietly leaves four jobs behind.
@@ -1482,7 +1482,7 @@
     sel.title = (mixed
       ? 'The ' + all.length + ' AI jobs are not all on one model \u2014 see bot-config.html \u2192 AI Models. '
       : 'All ' + all.length + ' AI jobs run on ' + (providers.find(p => p.id === used[0]) || {}).label + '. ')
-      + 'Changing it here moves EVERY job, including the per-pair analysis on desk.html and '
+      + 'Changing it here moves EVERY job, including the per-pair analysis on '
       + 'the COT read on cot-extremes.html. It is a SERVER setting stored in '
       + 'KV: it applies everywhere, not just this tab, and survives a deploy. Per-job control '
       + 'is on bot-config.html \u2192 AI Models.';
@@ -1569,7 +1569,7 @@
   <button class="hbtn" onclick="openApiMap()" title="API map — every backend endpoint, what it does, who calls it">🔌 API Map</button>
   <button class="hbtn" onclick="openDataMap()" title="Data map — every data feed, what it is for, where it is used, when it last updated">🗄 Data Map</button>
   <button class="hbtn" id="themeToggleBtn" onclick="toggleTheme()">☀️ Light</button>
-  <a class="hbtn" href="index.html">Dashboard</a>
+  <a class="hbtn" href="/">Dashboard</a>
 </div>
 
 <div class="wrap">
@@ -1866,7 +1866,7 @@ WHAT IT IS NOT. Not direction — every sentence it produces is about range. Not
     </h3>
     <div class="dr-sec-body"><div id="drAllReads"></div></div>
   </div>
-<div class="dr-pending" id="drFlowPending" style="display:none"><b>No flow data for this instrument</b><p>Neither an options board nor a CFTC contract is wired for it.</p><p class="dr-pending-links"><a href="oi-dashboard.html" target="_blank">OI dashboard &rarr;</a> &middot; <a href="cot-extremes.html" target="_blank">COT extremes &rarr;</a></p></div>
+<div class="dr-pending" id="drFlowPending" style="display:none"><b>No flow data for this instrument</b><p>Neither an options board nor a CFTC contract is wired for it.</p><p class="dr-pending-links"><a href="oi-dashboard-v2.html" target="_blank">OI Lab &rarr;</a> &middot; <a href="cot-extremes.html" target="_blank">COT extremes &rarr;</a></p></div>
   </div>
   <div class="dr-pane" id="drPane-why" role="tabpanel" aria-labelledby="drTab-why" hidden>
   <div class="dr-sec" id="drRegimeSec" data-seckey="regimepair" style="display:none">
@@ -9815,10 +9815,7 @@ function booksCardHtml() {
       if (M) { const x = M.buildMatrix(window.deskEvidenceBrick?.DESK_EVIDENCE ?? [], []).stats;
         st = `<b>${x.validated}</b> tested · <b>${x.nulls}</b> null · ${x.blank} never asked`; }
     } catch { /* the row still links */ }
-    row('market-view.html', '🌐', 'Market View', st ?? 'what moves what, and what that is worth', 'who the tape is organised around, every X-against-Y this desk has asked, and what actually moved');
-    // the same engines with the teaching stripped out -- a monitoring surface for
-    // when you already know what a real yield is and just want the board's state
-    row('terminal.html', '📈', 'Terminal', 'the whole board at density, no explanation', 'risk gauges, cross-asset matrix, momentum shapes, positioning and event risk on one screen'); })();
+    row('market-view.html', '🌐', 'Market View', st ?? 'what moves what, and what that is worth', 'who the tape is organised around, every X-against-Y this desk has asked, and what actually moved'); })();
   // stocks, bonds and credit -- the equity side of the capital structure, read against
   // the two markets Lesson 6 says to check it with: is the bond hedge working (SPY/TLT
   // 20d correlation from /api/risk-flags) and does credit agree with the equity tape
@@ -9889,7 +9886,7 @@ function booksCardHtml() {
     row('exhaustion-surface.html', '🧱', 'Exhaustion research', 'why fade vs continue is decided before the open', 'the line-calibration surface: lines too tight on rich-option days, too wide on cheap ones');
   })();
   // positioning and walls
-  row('oi-dashboard.html', '◆', 'Open interest', 'dealer walls, gamma, the hold calendar per instrument', 'where the options market has drawn its lines');
+  row('oi-dashboard-v2.html', '◆', 'Open interest', 'dealer walls, gamma, the hold calendar per instrument', 'where the options market has drawn its lines');
   row('oi-dashboard-v2.html', '◆', 'OI Lab (v2)', 'live gamma terrain, strongest-DTE profile, dealer hedging map, exports', 'the same book drawn as pictures; Levels / Tiers / Profile exports for TradingView');
   row('swing-map.html', '🗺', 'Swing Map', 'the swing, the weekly/monthly ranges and the option pull of every expiry, per instrument', 'the multi-week picture: each part tagged validated, exploratory or untested');
   row('cot-extremes.html', '🎯', 'COT extremes', 'crowded positioning by currency', 'descriptive — tested here, no directional record');

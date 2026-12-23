@@ -50,14 +50,6 @@ ok('corn level 4.99 + basis 0.0075 → 499.75 cents', Math.abs(oiFuturesTermsPri
 ok('silver futures terms = price + basis', Math.abs(oiFuturesTermsPrice(61.4, { pair: 'XAG/USD', basis: 0.105 }) - 61.505) < 1e-9);
 
 console.log('[copies of the table stay in step]');
-const page = readFileSync(new URL('../oi-dashboard.html', import.meta.url), 'utf8');
-const block = page.slice(page.indexOf('const CMDTY = {'), page.indexOf('};', page.indexOf('const CMDTY = {')));
-for (const [k, v] of Object.entries(OI_PRODUCT_SPEC)) {
-  const at = block.indexOf(`'${k}':[`);
-  const m = at < 0 ? null : block.slice(at).match(/^'[^']+':\['[A-Z]+',(\d+),([\d.]+),'([A-Z_]+)'\]/);
-  ok(`oi-dashboard.html CMDTY ${k} matches (dp ${v.dp}, pip ${v.pip}, ${v.oanda})`,
-    !!m && +m[1] === v.dp && +m[2] === v.pip && m[3] === v.oanda, m ? m[0] : 'missing');
-}
 const pine = readFileSync(new URL('../pine/Confluence Zones Indicator.pine', import.meta.url), 'utf8');
 for (const v of Object.values(OI_PRODUCT_SPEC)) {
   ok(`indicator knows block name ${v.tv}`, pine.includes(`str.contains(rowUp, "${v.tv}")`) && pine.includes(`r := "${v.tv}"`));

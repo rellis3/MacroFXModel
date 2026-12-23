@@ -26207,7 +26207,7 @@ app.get('/api/wider-market', async (_req, res) => {
 });
 
 // `?slim=1` serves only the 13 series the drill generators actually read, rounded to
-// 3dp. The full bundle carries 71 because market-view.html and terminal.html need the
+// 3dp. The full bundle carries 71 because market-view.html needs the
 // board; a page that only asks questions was shipping 58 series it never opens.
 //
 // Measured 2026-09-27: 236KB gzipped down to 42KB, an 82% cut on the wire. That is the
@@ -47399,7 +47399,7 @@ app.get('/api/r2/list', async (req, res) => {
 });
 
 // Live prices + vol forecast ATR estimates. Named for the retired hedge signals but kept: it is a generic price feed
-// (terminal.html live monitor, today.html proximity watch, bot-config.html hedge sizing).
+// (today.html proximity watch, bot-config.html hedge sizing).
 app.get('/api/hedge-signals/prices', (_req, res) => {
   const prices = {};
   for (const [sym, v] of Object.entries(state.prices)) {
@@ -47436,7 +47436,7 @@ app.get('/api/hedge-signals/prices', (_req, res) => {
 // clean `retired` body instead of a 404/500 (HedgeBot sees no signals, so it opens
 // nothing and closes any legs it still holds as DISMISSED). Writes answer 410.
 // Kept, because they are independent of the signals:
-//   /api/hedge-signals/prices  a generic live-price feed (terminal.html, today.html, bot-config.html)
+//   /api/hedge-signals/prices  a generic live-price feed (today.html, bot-config.html)
 //   /api/hedge-alerts + hedge_alerts_cache  the correlation summary from runCorrHistoryRefresh
 //   /api/hedge-audit           advisory hedge suggestions logged when positions open (bot-config.html,
 //                              position_hedge_bot.py), chosen from hedge_alerts_cache correlations
@@ -49744,6 +49744,7 @@ let _pageStandings = null;
 app.use(async (req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
   try {
+    if (req.path === '/') return res.redirect(302, (await import('./js/pageVerdicts.js')).homeOf(req.query.pair));   // the site opens on the desk terminal; the old front page is /index.html
     const m = /^\/([\w-]+)(?:\.html)?$/.exec(req.path); if (!m) return next();
     const V = await import('./js/pageVerdicts.js');
     const to = V.GONE[`${m[1]}.html`]; if (to) return res.redirect(302, `/${to}`);   // a page taken off the site: its old address goes to what replaced it

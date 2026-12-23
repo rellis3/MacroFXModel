@@ -16,7 +16,6 @@ const pages = fs.readdirSync(root).filter(f => f.endsWith('.html'));
 const linked = f => hub.includes(`data-href="${f}"`);
 
 const ORPHANS = new Set([
-  'index.html',          // the site root itself
   'desk-reference.html', // 2026-12-06 owner: the Reference shelf is reached only from Access (desk-admin.html), kept off every menu on purpose
   // 2026-11-15: every other orphan was given a tab in the nav restructure (plans/NAV_REVIEW_2026-11-15.md).
 ]);

@@ -383,7 +383,7 @@ export const FEEDS = {
   scan:     [{ href: 'market-sense.html', label: 'What has been tested' }, { href: 'evidence.html', label: 'Evidence book' }],
   impact:   [{ href: 'today.html', label: "Today's desk" }, { href: 'weekmap.html', label: 'Week map' }],
   wire:     [{ href: 'today.html#chain', label: 'The full chain' }, { href: 'yield-coupling.html', label: 'Yield coupling' }],
-  book:     [{ href: 'oi-dashboard.html', label: 'OI dashboard' }, { href: 'oi-zones.html', label: 'OI zones' }],
+  book:     [{ href: 'oi-dashboard-v2.html', label: 'OI Lab' }, { href: 'oi-zones.html', label: 'OI zones' }],
   board:    [{ href: 'rates.html', label: 'Rates' }, { href: 'real-yield.html', label: 'Real yield' }, { href: 'yield-curve.html', label: 'Yield curve' }],
   range:    [{ href: 'expected-moves.html', label: 'Expected moves' }, { href: 'vol-forecast-v3.html', label: 'Vol forecast' }],
   learn:    [{ href: 'drill.html', label: 'Drill' }, { href: 'evidence.html', label: 'Evidence book' }],

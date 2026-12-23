@@ -5,7 +5,10 @@
 // listed twice: move a page in the menu and its line follows. server.js adds the line as the page is served; the files are untouched. Pure.
 /** Pages taken off the site (owner's yes, 2026-12-23) and where their old address goes. The files are in the git history. */
 export const GONE = { 'vol-forecast-v2.html': 'vol-forecast-v3.html', 'indexv2.html': 'desk-terminal.html', 'hedge-signals.html': 'desk-terminal.html', 'hedge-signals-v2.html': 'desk-terminal.html',
-  'hedge-backtest.html': 'desk-terminal.html', 'nq-qmr-backtest.html': 'desk-terminal.html' };
+  'hedge-backtest.html': 'desk-terminal.html', 'nq-qmr-backtest.html': 'desk-terminal.html',
+  'vol-forecast.html': 'vol-forecast-v3.html', 'desk.html': 'desk-terminal.html', 'terminal.html': 'desk-terminal.html', 'oi-dashboard.html': 'oi-dashboard-v2.html' };
+/** Where the bare address goes (owner's yes, 2026-12-23): the desk terminal; an old Telegram link's ?pair=EURUSD opens that market. The old front page is /index.html. */
+export function homeOf(pair) { const p = String(pair ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); return `/desk-terminal.html${p && p.length <= 12 ? `#pair=${p}` : ''}`; }
 const esc = s => String(s).replace(/&(?!amp;|lt;|gt;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const WORD = { null: 'no edge found', falsified: 'the idea was shown to be wrong', underpowered: 'too little data to say either way', dropped: 'dropped' };
 
