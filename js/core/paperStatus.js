@@ -34,5 +34,5 @@ export function paperStatus(paper, cited = []) {
   if (str(n.costs).toLowerCase() === 'no') doubts.push({ label: 'Costs left out', text: 'The result does not take off trading costs.', from: null });
   const cav = (Array.isArray(n.caveats) ? n.caveats : [n.caveats]).map(str).filter(Boolean).slice(0, 2); for (const t of cav) doubts.push({ label: 'A limit of the paper', text: cut(t, 260), from: null });
   return { id, ...STATUS[id], claim: str(n.claim), effect: str(n.effect), read: !!str(n.claim), tests: q.related.map(r => ({ id: r.id, word: r.word, says: WORD[r.word] ?? r.word, claim: cut(r.claim, 200), result: cut(sentences(r.result)[0] ?? '', 240) })),
-    change: str(n.testHere) || (q.related.length ? 'A longer or larger test than ours, with costs, that comes out clearly one way.' : 'A like-for-like test of this paper on our own data, with costs. Nobody has run one here.'), planned: !!str(n.testHere) };
+    doubts: doubts.slice(0, 5), change: str(n.testHere) || (q.related.length ? 'A longer or larger test than ours, with costs, that comes out clearly one way.' : 'A like-for-like test of this paper on our own data, with costs. Nobody has run one here.'), planned: !!str(n.testHere) };
 }
