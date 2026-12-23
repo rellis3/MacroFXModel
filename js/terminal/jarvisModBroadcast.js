@@ -424,7 +424,7 @@ registerJarvisModule({
     let spokenOn = false;                           // the recorder's morning and evening briefings: the script is turned into speech before it is voiced (js/jarvis/helixSpokenCore.js)
     let shortSec;                                   // the short cut's budget (seconds at normal speed); the recorder may ask for more (undefined = the planner's default)
     let prog = { programme: 'briefing', pod: null, release: null };      // the laptop's extra programmes (weekly recap, release special); the panel always plays the briefing
-    const plan = (inp, mode) => correctPlan(withFilm(planBroadcast({ ...inp, now: new Date(), mode }, { hooks: SHOW_HOOKS, have: new Set([...CORE_VIEWS, ...viewsOf().map(v => v.id)]), mode, rate: +q('rate').value || 1, budgetSec: shortSec, ...prog })), inp?.facts ?? null);
+    const plan = (inp, mode) => correctPlan(withFilm(planBroadcast({ ...inp, now: new Date(), mode }, { hooks: SHOW_HOOKS, have: new Set([...CORE_VIEWS, ...viewsOf().map(v => v.id)]), mode, rate: +q('rate').value || 1, budgetSec: shortSec, ...prog })), inp?.facts ?? null, { skip: prog.programme === 'special' ? ['policy-rate'] : null });      // a decision special says the rate that has just printed: newer than the core's
     async function rundown() {
       const box = q('rundown'); if (!box) return;
       try {

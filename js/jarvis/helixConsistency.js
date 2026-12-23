@@ -283,6 +283,7 @@ function creditAgrees(s0, c) {
 function creditIssues(s, facts, st) {
   if (!facts.credit || !CREDIT_TRIGGER.test(s) || quotesLine(s, facts.credit.line)) return [];
   if (st.looseCredit && creditAgrees(s, facts.credit)) return [];
+  if (/\b(?:stress|warning) flags?\b/i.test(s) && !/\b(?:bp|basis points?|percentile)\b/i.test(s)) return [];      // the core's own alarm flags, read out by name ("credit widening fast")
   // once the line is in the text, another sentence may refer to credit ("that spread"), but not describe or measure it again
   if (st.creditQuoted && !CREDIT_LABEL.test(s)) return [];
   return [{ kind: 'credit', found: 'credit described without the core line', core: facts.credit.line, fix: 'credit-line' }];
@@ -298,7 +299,8 @@ const PCT = '(\\d+(?:\\.\\d+)?)\\s*(?:%|percent)';
 // a list of moves sized in normal days ("Bitcoin +6.8% (1.4x a normal day)") is the record of a day, even when it explains the unit as the forecast median
 const MOVES_LIST = /(?:×|\bx\b|\btimes)\s*(?:a|its|the)?\s*(?:normal|usual|typical|ordinary) day|\bfull day:/i;
 function rangeIssues(s, facts) {
-  const R = facts.ranges?.rows; if (!R || MOVES_LIST.test(s) || !RANGE_WORD.test(s) || !FORECAST_CUE.test(s) || (REALISED_CUE.test(s) && !STRONG_CUE.test(s))) return [];
+  // a week's or a month's usual range is another quantity ("a typical week on the Nasdaq is 5.1 percent high to low")
+  const R = facts.ranges?.rows; if (!R || MOVES_LIST.test(s) || (/\b(?:weeks?|weekly|months?|monthly)\b/i.test(s) && !/\b(?:day range|median day|daily|today)\b/i.test(s)) || !RANGE_WORD.test(s) || !FORECAST_CUE.test(s) || (REALISED_CUE.test(s) && !STRONG_CUE.test(s))) return [];
   const out = [], big = /\b(?:one day in four|1 in 4|big[- ]day|75th|a quarter of days)\b/i.test(s);
   // which way round the sentence is written: "Nasdaq about 2.9%, gold about 2.9%" or "2.9% for the Nasdaq, 2.2% for the S&P" (two or more of the second form)
   const numberFirst = Object.values(RANGE_ALIAS).filter(a => new RegExp(`${PCT}\\s+(?:on|for)\\s+(?:the\\s+)?(?:${a})\\b`, 'i').test(s)).length >= 2;
@@ -308,7 +310,8 @@ function rangeIssues(s, facts) {
     const after = new RegExp(`\\b(?:${alias})\\b(?:'s)?[^.;%\\d]{0,40}?${PCT}(?!\\s+of\\b)`, 'i').exec(s), before = new RegExp(`${PCT}\\s+(?:on|for)\\s+(?:the\\s+)?(?:${alias})\\b`, 'i').exec(s);
     for (const [m, isBefore] of (numberFirst ? [[before, true]] : [[after, false], ...(big ? [[before, true]] : [])])) {
       if (!m) continue;
-      if (/[+−▲▼-]\s*$/.test(s.slice(0, m.index + m[0].lastIndexOf(m[1])))) continue;      // a signed figure is a move, not a range
+      const upTo = m[0].slice(0, m[0].lastIndexOf(m[1]));
+      if (/[+−▲▼-]\s*$/.test(upTo) || (!isBefore && /\b(?:fell|falls?|rose|rises?|gain(?:ed|s)?|lost|dropp?(?:ed|s)?|climb(?:ed|s)?|slid|slides?|jump(?:ed|s)?|moved|up|down|higher|lower)\b/i.test(upTo))) continue;      // a signed figure, or one after a move verb, is a move, not a range
       const raw = m[1], want = isBefore && big && !numberFirst ? row.p75 : row.p50, alt = big ? row.p75 : null;
       if (!fin(want) || agrees(raw, want) || (alt != null && agrees(raw, alt))) continue;
       out.push({ kind: 'range', market: k, found: `${raw}%`, core: `${want}% (forecast median day range${isBefore && big ? ', one day in four' : ''}${facts.ranges.date ? `, forecast for ${facts.ranges.date}` : ''})`, fix: 'number', raw, to: fmt(want, Math.max(1, dpOf(raw))), at: m.index + m[0].lastIndexOf(raw) });
@@ -344,6 +347,7 @@ function ratesIssues(s, facts) {
     const ccy = nearest(BANK_RX, s, m.index + 1) ?? nearest(BANK_RX, s, m.index + m[0].length); if (!ccy || !C[ccy] || C[ccy].policy == null) continue;
     const raw = m[1], v = Number(raw), c = C[ccy], seg = s.slice(Math.max(0, m.index - 40), m.index + m[0].length + 25);
     if (v > 15 || ODDS.test(seg) || Math.abs(v - c.policy) > 3 || olderDate(m[0] + s.slice(m.index + m[0].length, m.index + m[0].length + 24), c.policyAsOf)) continue;
+    if (ccy === 'EUR' && agrees(raw, c.policy + 0.15)) continue;      // the calendar prints the ECB's refinancing rate, the deposit rate plus its 15 bp corridor (js/policyRates.js)
     if (agrees(raw, c.policy) || (c.band && (agrees(raw, c.policy - c.band) || agrees(raw, c.policy + c.band)))) continue;
     push('policy-rate', ccy, raw, c.policy, m.index + m[0].lastIndexOf(raw), c.policyAsOf);
   }
@@ -387,7 +391,7 @@ function ratesIssues(s, facts) {
 
 // THE STRONGEST AND WEAKEST CURRENCY TODAY are the core board's named ends or nobody. A claim about another window (the week, the month, four hours), a scorecard or the
 // desk's own ranking is another quantity and is not checked. One end named wrongly takes the core sentence.
-const OTHER_WINDOW = /\b(?:week|weekly|month|monthly|year|hours?|hourly|since the (?:London )?open|yesterday|overnight|session of|1W|4H|scorecards?|desk(?:'s)? (?:read|bias|view|ranking)|bias|positioning|speculators?|yield|rate|carry|data|growth|inflation)\b/i;
+const OTHER_WINDOW = /\b(?:week|weekly|month|monthly|year|hours?|hourly|since the (?:London )?open|yesterday|overnight|session of|1W|4H|scorecards?|desk(?:'s)? (?:read|bias|view|ranking)|bias|positioning|speculators?|yield|rate|carry|data|growth|inflation|over the last day|into the close)\b/i;
 const CCY_ANY = '(?:the )?(?:US dollar|dollar|greenback|euro|yen|pound|sterling|Swiss franc|franc|Australian dollar|Aussie|New Zealand dollar|kiwi|Canadian dollar|loonie|USD|EUR|JPY|GBP|CHF|AUD|NZD|CAD)';
 const STRONG_RX = [[new RegExp(`\\b(${CCY_ANY})\\b (?:is|was|remains|sits as|stands as|as) (?:today's |the day's |the )?(?:clear(?:ly)? )?(?:strongest|firmest|best[- ]performing|top)\\b`, 'i'), 1], [new RegExp(`\\b(?:strongest|firmest)(?: (?:G10 |major )?(?:currency|major))?(?: (?:today|so far|on the board))*(?:,| is| was|:)+ (${CCY_ANY})\\b`, 'i'), 1],
   [new RegExp(`\\b(${CCY_ANY})\\b (?:leads?|tops?|is leading|is top of) (?:the )?(?:G10|majors|currenc(?:y|ies)|board|pack|field|G8)\\b`, 'i'), 1],
@@ -562,9 +566,9 @@ export function weekRatesFromCore(rates, facts) {
  * corrected from the day's core facts. The scenes read the core themselves, so this normally changes nothing; it is the last word when one has drifted. A scene or lead
  * left with nothing to say is dropped; the opening, the chapter cards and the sign-off always stay. P is changed in place and returned; P.consistency is the record.
  */
-export function correctPlan(P, facts) {
+export function correctPlan(P, facts, { skip = null } = {}) {
   if (!facts || !Array.isArray(P?.items)) return P;
-  const ix = P.items.map((x, i) => i).filter(i => typeof P.items[i]?.text === 'string' && P.items[i].text), r = correctParts(ix.map(i => [`${P.items[i].kind} ${P.items[i].scene?.id ?? P.items[i].title ?? ''}`.trim(), P.items[i].text]), facts);
+  const ix = P.items.map((x, i) => i).filter(i => typeof P.items[i]?.text === 'string' && P.items[i].text), r = correctParts(ix.map(i => [`${P.items[i].kind} ${P.items[i].scene?.id ?? P.items[i].title ?? ''}`.trim(), P.items[i].text]), facts, { skip });
   P.consistency = consistencyRecord(r);
   if (!r.changed) return P;
   ix.forEach((i, k) => { P.items[i] = { ...P.items[i], text: r.texts[k] }; });

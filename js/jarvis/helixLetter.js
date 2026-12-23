@@ -49,11 +49,11 @@ export async function mount(app, deps) {
   // THE ONE CONSISTENCY CHECK ON EVERY ISSUE BEFORE IT IS STORED (daily since 2026-12-22 as a report; since 2026-12-23 all five kinds, and corrected): a figure the core
   // holds is put right, any other contradicting sentence is replaced by the core's or taken out, and the owner gets one line. An issue is never held back. e is changed in
   // place; the words the programme spoke are the same scene texts, so a finding also means a scene has drifted and needs a fix. An error leaves the issue as it was.
-  async function coreCheck(e, what, facts0 = null) {
+  async function coreCheck(e, what, facts0 = null, skip = null) {
     try {
       const facts = facts0 ?? (typeof deps.coreFacts === 'function' ? await deps.coreFacts(e.date) : null);
       if (!facts) { e.consistency = { at: new Date().toISOString(), checked: false }; return; }
-      const r = correctFields({ standfirst: e.standfirst, lead: e.lead, sections: e.sections, story: e.story }, facts, { drop: ['id', 'view', 'figure', 'figLabel', 'name'] });
+      const r = correctFields({ standfirst: e.standfirst, lead: e.lead, sections: e.sections, story: e.story }, facts, { skip, drop: ['id', 'view', 'figure', 'figLabel', 'name'] });
       e.consistency = { checked: true, ...consistencyRecord(r, new Date().toISOString()) };
       if (!r.changed) return;
       const v = r.value, some = a => (Array.isArray(a) ? a.filter(t => String(t ?? '').trim()) : a);
@@ -188,7 +188,7 @@ export async function mount(app, deps) {
     }
     const e = buildSpecialEdition({ snap, sc, caveat: SC_CAVEAT, releaseKey, video, title });
     if (!e) return { ok: false, error: 'no special issue (release key?)' };
-    await coreCheck(e, `Helix Letter, release special ${e.id}`);
+    await coreCheck(e, `Helix Letter, release special ${e.id}`, null, ['policy-rate']);      // the decision that has just printed is newer than the core's policy rate
     const v = validEdition(e); if (!v.ok) return v;
     await r2.putJSON(`helix/letter/${v.id}.json`, e);
     const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] };

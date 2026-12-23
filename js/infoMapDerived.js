@@ -1227,7 +1227,6 @@ export const DERIVED = {
      "atlas.html"
     ],
     "newsletter": [
-     "js/newsletterTermV2.js",
      "js/newsletterTermV2Svg.js"
     ]
    },
@@ -4646,7 +4645,6 @@ export const DERIVED = {
     "today": [],
     "atlas": [],
     "newsletter": [
-     "js/newsletterTermV2.js",
      "js/newsletterTermV2Svg.js"
     ]
    },
@@ -5229,9 +5227,7 @@ export const DERIVED = {
      "today.html"
     ],
     "atlas": [],
-    "newsletter": [
-     "js/newsletterTermV2.js"
-    ]
+    "newsletter": []
    },
    "evidence": [
     {

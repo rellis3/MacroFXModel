@@ -6035,7 +6035,7 @@ async function _duRun(slot, date, release = null) {
   }
   if (!value) return { ok: false, error: 'the update agent did not return a usable update' };
   // the same check on what it wrote (the desk's own instructions stay: this is the owner's book; js/deskPublic.js filters what others see)
-  const duFix = await _hxFix(value, { date, what: `Desk update ${date} ${slot}`, skip: ['instruction', 'conviction'], drop: ['inst', 'rating', 'conviction'] });
+  const duFix = await _hxFix(value, { date, what: `Desk update ${date} ${slot}`, skip: ['instruction', 'conviction', ...(_duIsRelease(slot) ? ['policy-rate'] : [])], drop: ['inst', 'rating', 'conviction'] });
   value = { ...duFix.value, headline: duFix.value.headline || `${slotLabel}: ${value.changes.length} change${value.changes.length === 1 ? '' : 's'}`, consistency: duFix.record };
   updates.slots = { ...(updates.slots ?? {}), [slot]: { at: new Date(now).toISOString(), ...(_duIsRelease(slot) ? { kind: 'release', label: slotLabel, releaseMs: +slot.slice(8) } : {}), ...value, model } };
   await kv.put(_DU_KEY(date), JSON.stringify(updates));

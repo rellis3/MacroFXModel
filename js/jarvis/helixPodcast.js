@@ -239,7 +239,7 @@ export async function mount(app, deps) {
   async function coreCheck(out, kind, id, facts0 = null) {
     try {
       if (!Array.isArray(out?.segments) || !out.segments.length || typeof deps.coreFacts !== 'function') return;
-      const facts = facts0 ?? await deps.coreFacts(), r = correctScript(out.segments, facts, { past: [CHAPTERS.argument, CHAPTERS.lookback] }), rec = { ...consistencyRecord(r, new Date().toISOString()), causes: r.causes, checked: !!facts };
+      const facts = facts0 ?? await deps.coreFacts(), r = correctScript(out.segments, facts, { past: [CHAPTERS.argument, CHAPTERS.lookback], skip: kind === 'flash' ? ['policy-rate'] : [] }), rec = { ...consistencyRecord(r, new Date().toISOString()), causes: r.causes, checked: !!facts };
       if (TEACHES.has(kind)) { out.consistency = { ...rec, corrected: [], removed: [], onRecordOnly: true }; return; }
       out.consistency = rec;
       if (!r.changed) return;

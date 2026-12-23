@@ -273,3 +273,11 @@ test('false positives found by building the 23 December newsletters: a list of m
 test('an earlier reading of the core\'s strength sentence carries its time and is not a contradiction of a later one', () => {
   assert.deepEqual(k2(coreFacts({ ccy: CCYS('GBP', 'JPY') }).strength.line), []); assert.deepEqual(k2(FNONE.strength.line), []);
 });
+test('a typical WEEK is not the day\'s forecast range', () => {
+  assert.deepEqual(k2('A typical week on the Nasdaq covers about 5.1 percent from high to low, a usual range over 26 weeks.'), []); assert.deepEqual(k2('The typical day range on the Nasdaq this week is about 5.1 percent.'), ['range']);
+});
+test('false positives found on the December Letters: the alarm flags by name, the ECB refinancing rate, a move against a range, a just-printed rate in a special', () => {
+  for (const t of ['Two of six stress flags are on: VIX elevated and credit widening fast.', 'The ECB set its policy rate at 2.9%, exactly as forecast.', "Gold fell 1.5% to 3618.1, below the bottom of its typical day's range.", 'On the stress panel: what companies pay to borrow, then the dollar cash in the system, then where speculators sit.']) assert.deepEqual(k2(t), [], t);
+  assert.deepEqual(k2('The Fed set its policy rate at 4.375%.'), ['policy-rate']); assert.deepEqual(k2('The Fed set its policy rate at 4.375%.', F2, { skip: ['policy-rate'] }), []);
+  assert.equal(correctPlan({ items: [{ kind: 'scene', text: 'The Fed set its policy rate at 4.375%.' }] }, F2, { skip: ['policy-rate'] }).items[0].text, 'The Fed set its policy rate at 4.375%.');
+});
