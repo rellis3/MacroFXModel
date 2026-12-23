@@ -120,7 +120,7 @@ function fakeModel({ badFirst = [], alwaysBad = [], headBad = false } = {}) {
       if (headBad) return { text: '{"headline": "x", "instruments": {}}', usage: { in: 10, out: 5 } };
       const book = { headline: 'Risk-off', global: { tone: 'risk_off', summary: 's' },
         currencies: Object.fromEntries(DESK_CCYS.map(c => [c, { bias: 0, why: 'w' }])),
-        instruments: Object.fromEntries(allInstruments().map(i => [i, { rating: 'LONG', conviction: 'medium', why: 'w', invalidation: 'i' }])), risks: [], gaps: [] };
+        instruments: Object.fromEntries(allInstruments().map(i => [i, { rating: 'LONG', conviction: 'medium', why: 'w', invalidation: 'i', explains: 'e' }])), risks: [], gaps: [] };
       return { text: JSON.stringify(book), usage: { in: 100, out: 50 } };
     }
     const role = roles.find(r => system.startsWith(r.body)), id = role.id;
