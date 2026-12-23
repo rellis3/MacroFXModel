@@ -112,13 +112,25 @@ export function deskLine(e) {
 // ── the programme ──
 export const BOARDS = { fx: { title: 'Currencies', keys: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD'] }, indices: { title: 'Stock indices', keys: ['NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'] }, cmd: { title: 'Commodities & crypto', keys: ['GOLD', 'SILVER', 'WTI', 'BRENT', 'NATGAS', 'COPPER', 'BTCUSD'] } };
 /** The screens, in running order. `btn` is the label on the button that jumps to it. */
-export const RUN = [['fx', 'Currencies'], ['chart', 'Chart'], ['news', 'Headlines'], ['levels', 'Levels'], ['indices', 'Indices'], ['stocks', 'Stocks'], ['vwap', 'VWAP'], ['strength', 'Strength'], ['oi', 'Options'], ['cmd', 'Commodities'], ['sectors', 'Sectors'], ['calendar', 'Coming up'], ['score', 'Scorecard']];
+export const RUN = [['now', 'Right now'], ['fx', 'Currencies'], ['chart', 'Chart'], ['news', 'Headlines'], ['levels', 'Levels'], ['indices', 'Indices'], ['stocks', 'Stocks'], ['vwap', 'VWAP'], ['strength', 'Strength'], ['oi', 'Options'], ['cmd', 'Commodities'], ['sectors', 'Sectors'], ['calendar', 'Coming up'], ['score', 'Scorecard']];
 const boardRows = (snap, keys) => keys.map(k => [k, mk(snap)[k]]).filter(([, m]) => fin(m?.last) && fin(m?.chgPct)).map(([k, m]) => ({ key: k, label: marketName(k), last: m.last, chg: fin(m.open) ? m.last - m.open : null, pct: m.chgPct, path: (m.path ?? []).filter(fin) }));
 const list = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0] ?? '');
 
 /** One screen as an item { scene, kicker, headline, sub, say, focus, data }, or null when there is nothing to show. x = { snap, scan, oi, stocks, earn, news, events, now, turn, focus }. */
 export function segment(id, x) {
   const { snap, scan, oi, stocks, now = 0, turn = 0 } = x, base = { id: `seg|${id}|${now}`, kind: 'segment', seg: id, scene: id, pri: 0, at: now, focus: null };
+  if (id === 'now') {   // the whole desk in one glance: comes round every fifth screen
+    const T = [], tile = (seg, label, big, small, dir = 0) => T.push({ seg, label, big, small, dir }), M = Object.entries(mk(snap)).filter(([, m]) => fin(m?.nowU)).sort((a, b) => Math.abs(b[1].nowU) - Math.abs(a[1].nowU))[0], Z = Object.entries(mk(scan)).filter(([, m]) => fin(m?.z)).sort((a, b) => Math.abs(b[1].z) - Math.abs(a[1].z))[0], c = (snap?.ccy ?? []).filter(r => fin(+r?.score)).sort((a, b) => b.score - a.score), l = watchList(scan, oi, 1)[0], q = [...(stocks?.stocks ?? [])].sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct))[0], ev = comingUp(x.events, now, 1)[0], h = (x.news ?? []).filter(n => newsTier(n) <= 2 && fin(n?.ms) && now - n.ms <= 12 * 3600e3).sort((a, b) => b.ms - a.ms)[0];
+    if (M) tile('chart', 'Biggest move today', marketName(M[0]), `${sg(M[1].chgPct)}% · ${sg(M[1].nowU, 1)}u`, Math.sign(M[1].nowU));
+    if (c.length >= 4) tile('strength', 'Strongest and weakest', `${c[0].ccy} over ${c.at(-1).ccy}`, `${sg(+c[0].score, 1)} / ${sg(+c.at(-1).score, 1)}`);
+    if (Z) tile('vwap', 'Furthest from VWAP', marketName(Z[0]), `${sg(Z[1].z, 1)}σ`, Math.sign(Z[1].z));
+    if (l) tile('levels', 'Closest to a level', marketName(l.inst), `${l.label} ${px(l.inst, l.price)}`);
+    if (q) tile('stocks', stocks.open ? 'Biggest US stock move' : 'Biggest US stock move, last session', q.name, `${sg(q.pct, 1)}%`, Math.sign(q.pct));
+    if (ev) tile('calendar', `Next: ${ev.at} London`, `${ev.who} ${ev.name}`, inWords(ev.inMin));
+    if (T.length < 3) return null;
+    return { ...base, kicker: 'RIGHT NOW', headline: M ? `${marketName(M[0])} is the biggest mover, ${sg(M[1].chgPct)}% since midnight` : 'The desk at a glance', sub: h ? `latest: ${h.title}` : '', data: { tiles: T, news: h ? { t: londonTime(h.ms), title: h.title } : null },
+      say: capStarts(`Right now. ${M ? `${cap(spokenName(M[0]))} is the biggest mover, ${spk(M[1].chgPct, 2)} percent since midnight.` : ''}${c.length >= 4 ? ` The ${plainCurrency(c[0].ccy)} is strongest and the ${plainCurrency(c.at(-1).ccy)} weakest.` : ''}${Z ? ` ${cap(spokenName(Z[0]))} is furthest from its volume weighted average price.` : ''}`) };
+  }
   if (BOARDS[id]) {
     const rows = boardRows(snap, BOARDS[id].keys); if (rows.length < 2) return null;
     const s = [...rows].sort((a, b) => b.pct - a.pct), hi = s[0], lo = s.at(-1);
@@ -178,10 +190,10 @@ export function segment(id, x) {
   }
   return null;
 }
-/** The next screen after `last` that has something to show. turns = { id: times shown }. */
-export function nextSegment(last, x, turns = {}) {
-  const ids = RUN.map(r => r[0]), i = ids.indexOf(last);
-  for (let n = 1; n <= ids.length; n++) { const id = ids[(i + n + ids.length) % ids.length], s = segment(id, { ...x, turn: turns[id] ?? 0 }); if (s) return s; }
+/** The next screen after `last` that has something to show (step -1: the one before). turns = { id: times shown }. */
+export function nextSegment(last, x, turns = {}, step = 1) {
+  const ids = RUN.map(r => r[0]), i = Math.max(ids.indexOf(last), step < 0 ? 0 : -1);
+  for (let n = 1; n <= ids.length; n++) { const id = ids[(i + step * n + 2 * ids.length) % ids.length], s = segment(id, { ...x, turn: turns[id] ?? 0 }); if (s) return s; }
   return null;
 }
 /** The name of the show, by the London clock. */
