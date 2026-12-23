@@ -14,12 +14,14 @@ test("the desk's own side, another side, instructions and stale or disproved cla
     ['The desk holds a small LONG because the ruling is risk-on.', 'own side'], ['The desk is FLAT because the leg is mild.', 'own side'],
     ['The index longs are not line-break trades.', 'own side'], ['A clear short side the NEUTRAL read does not take.', 'own side'],
     ['A close below 27180 kills the long.', 'instruction'], ['London session; avoid adding into the print.', 'instruction'], ['The move is used, so stand aside.', 'instruction'],
-    ['Nasdaq is a PIN with max pain 27342.', 'stale or disproved'], ['The chain is 43 days stale.', 'stale or disproved'], ['No layer reaches the threshold for a LONG.', 'another side']])
+    ['A Tokyo CPI beat would push JPY to +1 and open the long.', 'instruction'], ['A break of 1.07 opens the short.', 'instruction'], ['That would trigger a fresh long.', 'instruction'], ['Go long above 3650.', 'instruction'],
+    ['A weak print would close the short.', 'instruction'], ['A beat lifts CAD to +1.', 'own side'],
+    ['Nasdaq is a PIN with max pain 27342.', 'stale or disproved'], ['The chain is 43 days stale.', 'stale or disproved'], ['Negative gamma = wider ranges.', 'stale or disproved'], ['No layer reaches the threshold for a LONG.', 'another side']])
     assert.equal(blocked(s, 'FLAT'), why, s);
 });
 test('ordinary market sentences pass', () => {
   for (const s of ["The site's SHORT call rests on an untested lean.", 'Speculators are net short the euro by 9.4 percent of open interest.', 'Core PCE prints at 13:30 London; big surprises have widened gold\'s first 30 minutes by about 9 percent.',
-    'A close above 1.0679 would show the fall has stopped.', 'The 2-year gap moved 27.6 basis points in the dollar\'s favour over 20 days.', 'Short-dated volatility is low.'])
+    'A close above 1.0679 would show the fall has stopped.', 'Speculators hold shorts in the euro and covered some last week.', 'London opens short of news.', 'The curve is flat and long-dated yields fell to -1.2 percent.', 'The 2-year gap moved 27.6 basis points in the dollar\'s favour over 20 days.', 'Short-dated volatility is low.'])
     assert.equal(blocked(s, 'SHORT'), null, s);
 });
 test('a field keeps whole sentences up to its limit, and one risk word', () => {

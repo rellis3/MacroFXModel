@@ -316,7 +316,7 @@ import { paperDay as _dppDay, cardsAsTheDayWent as _dppAsTheDayWent, runningTota
 import { assess as _dqAssess, afterRun as _dqAfterRun } from './js/deskDataQuality.js';
 import { attribution as _atAttribution, attributionRecord as _atRecord } from './js/deskAttribution.js';
 import { bookRisk as _rkBookRisk } from './js/deskRisk.js';
-import { isoWeek as _wkIso, weekBooks as _wkBooks, weekCalendar as _wkCalendar, validateWeekly as _wkValidate, weeklyNote as _wkNote } from './js/weeklyDesk.js';   // agent 19
+import { publicWeekly as _wkPublic, isoWeek as _wkIso, weekBooks as _wkBooks, weekCalendar as _wkCalendar, validateWeekly as _wkValidate, weeklyNote as _wkNote } from './js/weeklyDesk.js';   // agent 19
 import { DAY_MARKETS as _DF_MARKETS, realisedShape as _dfRealised, validateDayForecast as _dfValidate, scoreDayForecast as _dfScore, dayForecastRecord as _dfRecord } from './js/dayForecast.js';   // Phase 3's day-forecast writer
 import { policyRates as _prRates, spreadsToUsd as _prSpreads, overlayDecisions as _prOverlay, decisionRows as _prDecisionRowsOf, qualityOf as _prQuality } from './js/policyRates.js';   // each central bank's policy rate, from its own series
 import { expectations as _cbExpect } from './js/cbExpectations.js';   // what the futures price for each bank
@@ -8367,7 +8367,8 @@ async function _wkRun() {
   if (!role || !_aiAnyKey()) return { ok: false, error: 'no weekly_strategist role or model key' };
   const now = Date.now(), today = _dpLondonDate(now), weekFor = _wkIso(_dpLondonDate(now + 864e5));
   const idx = (await _drLoadIndex()).filter(r => r.headOk).slice(-7);
-  const runs = (await Promise.all(idx.map(r => _drLoad(r.date).catch(() => null)))).filter(Boolean);
+  // the PUBLIC book of each day (js/deskPublic.js): the site's calls with the desk's commentary, not the desk's own hidden sides (2026-12-23)
+  const runs = (await Promise.all(idx.map(r => _drLoad(r.date).then(_drPublic).catch(() => null)))).filter(Boolean);
   const scores = (await _dsLoadIndex().catch(() => [])).slice(-10);
   const refl = (await Promise.all(scores.slice(-5).map(async r => { const x = await kv.get(_DS_REFLECT_KEY(r.date)).catch(() => null); return x ? { date: r.date, ...JSON.parse(x) } : null; }))).filter(Boolean);
   let cal = [], releases = [];
@@ -8379,7 +8380,7 @@ async function _wkRun() {
   } catch (e) { console.warn('[desk-weekly] calendar:', e.message); }
   const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
   const { system, prompt } = _deskStagePrompt({ role, pack: { date: today }, ledger: DESK_EVIDENCE, sections: [
-    ["Last week's morning books, with each day's score where it was scored", _wkBooks(runs, scores)],
+    ["Last week's morning books as the site showed them (calls = the site's one call per market with its evidence grade; explain them, never replace them), with each day's score where it was scored", _wkBooks(runs, scores)],
     ['The last evening reviews', refl.map(r => ({ date: r.date, headline: r.headline, lessons: (r.lessons ?? []).map(l => l.lesson) }))],
     [`The week's high-impact releases (${weekFor})`, cal.join('\n') || '(the calendar feed had none)'],
     ["The desk's history of the releases that have one", releases.map(r => `${r.event} ${r.at}\n${_rpPlaybookText(r.playbook)}`).join('\n\n') || '(none with a history)'],
@@ -8393,7 +8394,7 @@ async function _wkRun() {
   const rec = { ok: true, week: weekFor, writtenOn: today, writtenAt: new Date().toISOString(), model, label: 'the week\'s context for the daily desk, not a card', basedOn: runs.map(r => r.date), view };
   await kv.put(_WK_KEY, JSON.stringify(rec));
   await kv.put(`desk_weekly_${weekFor}`, JSON.stringify(rec)).catch(() => {});
-  if (tgOn('deskWeekly') && state.tg?.token && state.tg?.chatId) await sendTelegram(state.tg.token, state.tg.chatId, _wkNote(rec));
+  if (tgOn('deskWeekly') && state.tg?.token && state.tg?.chatId) await sendTelegram(state.tg.token, state.tg.chatId, _wkNote(_wkPublic(rec)));
   return rec;
 }
 function _wkStart() {
@@ -8404,7 +8405,7 @@ function _wkStart() {
 }
 // GET /api/desk-weekly: the latest week view (also the Desk Pack feed desk-weekly). POST /api/desk-weekly/run: write it now.
 app.get('/api/desk-weekly', async (_req, res) => {
-  try { res.set('Cache-Control', 'no-store'); const raw = await kv.get(_WK_KEY).catch(() => null); res.json(raw ? { ...JSON.parse(raw), job: _wkJob } : { ok: false, error: 'no week view yet: the strategist writes on Sunday afternoons, or run it now', job: _wkJob }); }
+  try { res.set('Cache-Control', 'no-store'); const raw = await kv.get(_WK_KEY).catch(() => null); res.json(raw ? { ..._wkPublic(JSON.parse(raw)), job: _wkJob } : { ok: false, error: 'no week view yet: the strategist writes on Sunday afternoons, or run it now', job: _wkJob }); }
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.post('/api/desk-weekly/run', (_req, res) => {

@@ -81,10 +81,16 @@
    * for the market (commentary and today's forecast lines) or null. `rating` is the call in the old words (LONG / SHORT, FLAT for a flat call
    * and for NO VIEW, REVIEW when unavailable) so every older reader of card.rating shows the kept call. Never a conviction, a size or a plan.
    */
+  // the call is live, the commentary is this morning's: when the call has changed since (d.call = the call it was written for), its sentences about that call are
+  // left out, so a card never reads NEUTRAL above "The site calls SHORT" (2026-12-23: five cards did)
+  var ABOUT_A_CALL = /\b(?:LONG|SHORT|FLAT|BULLISH|BEARISH|NO VIEW)\b|\b(?:site|bias system)(?:'s)?\b[^.;]{0,30}\bcalls?\b|\bthe (?:\w+ )?(?:call|lean|bias|side)\b|\b(?:bull(?:ish)?|bear(?:ish)?|long|short|directional) (?:leg|lean|side|case|view|read|session|bias)\b|\b(?:confirm|invalidate|kill|remove)s?\b/i;
+  function stillStands(t) { return str(t).split(/(?<=[.!?])\s+(?=[A-Z"'(])/).filter(function (s) { return s && !ABOUT_A_CALL.test(s); }).join(' '); }
   function publicCard(market, row, desk, have) {
     var d = desk || {}, tag = row && row.evidence && has(GRADE, row.evidence.tag) ? row.evidence.tag : '-';
     var call = !have ? 'UNAVAILABLE' : row && has(CALL_WORD, row.call) ? row.call : 'NO VIEW';
-    var explains = str(d.explains) || (d.commentary === undefined ? str(d.why) : '');
+    var moved = !!(have && row && has(CALL_WORD, d.call) && d.call !== 'UNAVAILABLE' && d.call !== call);
+    if (moved) d = { call: d.call, explains: stillStands(d.explains || d.why), agreeWhy: '', wouldChange: '', timing: stillStands(d.timing), levels: d.levels };
+    var explains = str(d.explains) || (d.commentary === undefined && !moved ? str(d.why) : '');
     var out = {
       rating: call === 'LONG' || call === 'SHORT' ? call : call === 'UNAVAILABLE' ? 'REVIEW' : 'FLAT',
       call: call, label: !have ? UNAVAILABLE : (row && row.label) || call, bias: row ? row.bias || null : null, strength: row ? row.strength || null : null,
@@ -93,7 +99,7 @@
       topLayers: have && row && Array.isArray(row.topLayers) ? row.topLayers.slice(0, 3) : [], changed: !!(have && row && row.changed),
       stale: !!(have && row && row.stale), staleWhy: have && row ? row.staleWhy || null : null,
       callWhy: !have ? 'the bias system did not answer (/api/core/bias-call)' : row ? row.why || row.callWhy || null : 'not a market the bias system answers for',
-      source: 'bias system', commentary: !!(explains || str(d.agreeWhy) || str(d.wouldChange) || str(d.timing)),
+      source: 'bias system', commentary: !!(explains || str(d.agreeWhy) || str(d.wouldChange) || str(d.timing)), callMoved: moved,
       why: explains, explains: explains, agrees: have && typeof d.agrees === 'boolean' ? d.agrees : null, /* "agrees" is about the call: with no call there is nothing to agree with */ agreeWhy: str(d.agreeWhy), wouldChange: str(d.wouldChange) || str(d.invalidation), timing: str(d.timing),
       invalidation: str(d.wouldChange) || str(d.invalidation)
     };
@@ -174,10 +180,11 @@
     opts = opts || {};
     if (!card) return '';
     var head = '<span class="lbl" title="Written by the desk run (a language model reading the desk\'s feeds) to explain the call above. It does not set the call, and it is untested.">Desk commentary</span>';
-    if (!card.commentary) return '<div class="cor-com" data-commentary="none" style="margin:6px 0 2px;font-size:12.5px">' + head + ' <span class="muted">' + NO_COMMENTARY + '</span></div>';
+    var since = card.callMoved ? ' <span class="muted" data-call-moved="true">The call has changed since this morning\'s commentary, so what it said about the earlier call is left out.</span>' : '';
+    if (!card.commentary) return '<div class="cor-com" data-commentary="none" style="margin:6px 0 2px;font-size:12.5px">' + head + (since || ' <span class="muted">' + NO_COMMENTARY + '</span>') + '</div>';
     var ag = card.agrees === true ? '<span class="chip" data-agrees="true" title="' + esc(card.agreeWhy) + '">evidence for</span>' : card.agrees === false ? '<span class="chip gold" data-agrees="false" title="' + esc(card.agreeWhy) + '">evidence against</span>' : '';
     var ex = opts.full ? card.explains : firstSentence(card.explains);
-    return '<div class="cor-com" data-commentary="yes" style="margin:6px 0 2px;font-size:12.5px;line-height:1.5">' + head + ' ' + ag +
+    return '<div class="cor-com" data-commentary="yes" style="margin:6px 0 2px;font-size:12.5px;line-height:1.5">' + head + ' ' + ag + since +
       (ex ? '<div class="cor-ex">' + esc(ex) + '</div>' : '') +
       (card.agreeWhy && (opts.full || card.agrees === false) ? '<div class="muted"><b>' + (card.agrees === false ? 'Strongest evidence against' : 'Strongest evidence for') + ':</b> ' + esc(card.agreeWhy) + '</div>' : '') +
       (card.wouldChange ? '<div class="muted"><b>What would change it:</b> ' + esc(card.wouldChange) + '</div>' : '') +

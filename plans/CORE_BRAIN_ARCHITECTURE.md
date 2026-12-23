@@ -705,3 +705,15 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
   live layer's copy of currency strength in the tone scene, `/api/rates-board` and `/api/weekmap` figures, the Letter chart's own percentile, the Fed
   tracker's odds beside the core path, `/api/oi-store` levels and `hl_median` sizes in the newsletters, an average in u as the evening currency chart.
   Guard: `js/core/helixQuotesCore.test.mjs`. Not on the core, so still from their own source: other countries' daily 10-years, 2s30s and 10s30s.
+- **2026-12-23: single analysis across desk and Helix, desk side.** Four quantities that had several answers now have one:
+  - **Gamma state** (`js/gammaState.js`, in `/api/core/oi` `data.markets[KEY].gamma`): the sign of net dealer gamma over every CME-listed expiry
+    still trading, at the last price held, with the book day, both times, the switch price and the evidence. Chosen because the only validated
+    result about the sign (`gex-range-es`, S&P 500, size of the day) was measured on the CME book across expiries. `/api/oi-today`,
+    `/api/hedging-summary` and `/api/sr-zones` carry it; words in `js/gammaWords.js` (positions only, the tested statement on the S&P only).
+    The stored `fullBook` has its sign reversed on USD/JPY, USD/CAD and USD/CHF (`js/oi.js` builds it before the calls and puts are turned):
+    the core state is right, the stored field is left as it is. Kept on their own inputs: the hedging-state and hedging-plan-oi forward records,
+    the global read's Nasdaq input (`recordRegime`), the gamma-peak test (`recordRegime` on S/R zones), the OI bot planners.
+  - **Calendar** (`/api/core/event-calendar` `data.rows`): a week back, five weeks ahead, each date confirmed or expected
+    (`js/releaseCadence.js`), actuals from the printed-release store, the core surprise z only. `data.events` keeps the week, same rows.
+  - **Release impact** (`data.impact`, `data.releaseImpact`, `js/releaseImpact.js`): the next tier-1 release per market within 48 hours, sized by the release book.
+  - **The call**: today.html, day-card.html and macro-outlook.html read `/api/core/bias-call`; other directions are inputs, commentary or a named paper record.

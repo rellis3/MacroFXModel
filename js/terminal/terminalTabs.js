@@ -58,7 +58,7 @@ import { cmeBookContracts } from '../hedgingBooks.js';
 import './loadFail.js';
 import { plainField } from '../deskPlain.js';
 globalThis.deskPlainField = plainField;   // the page script's own rows of model text (Releases ahead) go through the same plain-words filter
-import { impactLineHtml } from '../releaseImpact.js';
+import { impactLineHtml } from '../releaseImpactView.js';
 globalThis.releaseImpactHtml = impactLineHtml;   // the asset cards are drawn by the page script
 import { terrainHtml, mountTerrain, terrainKeys, terrainStore, bookLegs } from './terrainPanel.js';
 import { smilePanelHtml, mountSmile, SMILE_SYMS } from '../smileChart.js';

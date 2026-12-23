@@ -77,8 +77,9 @@ export function earningsByDay(rows, { now = Date.now(), perDay = 6, days = 7 } =
  * One card (from /api/release-calls scorecards) as plain lines, never HTML (the view escapes). owner=false drops the owner's private call.
  * { head, lines:[...], call? }
  */
-export function scorecardLines(card, { owner = false } = {}) {
-  const prints = (card?.prints ?? []).map(p => `${p.event}: ${p.actual != null ? `${p.actual}, ${surpriseWord(p.actual, p.estimate)}` : isAnnouncement(p) ? 'an announcement, no headline number to score' : 'not on the feed yet'}`);
+export function scorecardLines(card, { owner = false, rowOf = null } = {}) {
+  // the card is written 30 to 60 minutes after the print and never again, so an actual that landed later is read from the one calendar (rowOf(country, event, ms))
+  const prints = (card?.prints ?? []).map(p => { const r = rowOf?.(card.country, p.event, card.ms); return r ? { ...p, actual: r.actual ?? p.actual, estimate: r.estimate ?? p.estimate } : p; }).map(p => `${p.event}: ${p.actual != null ? `${p.actual}, ${surpriseWord(p.actual, p.estimate)}` : isAnnouncement(p) ? 'an announcement, no headline number to score' : 'not on the feed yet'}`);
   const lines = (card?.reactions ?? []).filter(Boolean).map(r => {
     const amt = r.unit === '$' ? `$${Math.abs(r.move)}` : `${Math.abs(r.move)} ${r.unit}`;
     const bk = r.book ? ` (the book: ${r.book.spike}× on ${r.book.n} prints)` : '';

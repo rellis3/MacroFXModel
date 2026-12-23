@@ -2119,6 +2119,7 @@ function pairImpactLine(e, name) {
 
 // State
 let brief = null;        // /api/daily-brief
+let _briefDraw = null;   // redraws the morning brief (it can land before the calls)
 let biasEnv = null;      // /api/core/bias-call: THE site's one call per market (the kept bias system), read live (2026-12-23)
 let deskCall = null;     // /api/desk-run?summary=1: the morning desk call, the one lean the cards show (plans/ONE_DESK_BIAS.md)
 let session = null;      // /api/vol-forecast/session (live range used, bias)
@@ -2564,7 +2565,7 @@ async function loadAll(manual) {
       jget('/api/core/bias-call').catch(e => ({ ok: false, error: e?.message })),
     ]);
     brief = b; session = s; forecast = f;
-    deskCall = dc?.ok ? dc : null; biasEnv = bcE;
+    deskCall = dc?.ok ? dc : null; biasEnv = bcE; try { _briefDraw?.(); } catch { /* the brief draws itself when it lands */ }   // the brief names each market's call: redrawn once the calls are in
     invalidateRows();
     exhLadder = xl?.ok ? xl : null;
     analogml = a?.ok ? Object.fromEntries((a.pairs ?? []).map(p => [p.pair, p])) : null;
@@ -14070,7 +14071,7 @@ function briefModeToggle() {
 async function loadMorningBrief() {
   const m = briefMode();
   const r = await jget(`/api/morning-brief${m === 'intel' ? '?mode=intel' : ''}`).catch(() => null);
-  if (m === 'intel') renderIntelBrief(r); else renderMorningBrief(r);
+  _briefDraw = () => (m === 'intel' ? renderIntelBrief(r) : renderMorningBrief(r)); _briefDraw();
 }
 function renderIntelBrief(r) {
   const el = $('mbrief');
@@ -14206,7 +14207,7 @@ async function generateMorningBrief() {
     const m = briefMode();
     const r = await fetch(`/api/morning-brief${m === 'intel' ? '?mode=intel' : ''}`, { method: 'POST' }).then(x => x.json());
     if (!r.ok) throw new Error(r.error || 'failed');
-    if (m === 'intel') renderIntelBrief(r); else renderMorningBrief(r);
+    _briefDraw = () => (m === 'intel' ? renderIntelBrief(r) : renderMorningBrief(r)); _briefDraw();
   } catch (e) {
     if (btn) { btn.disabled = false; btn.textContent = '↻ Generate'; }
     const n = document.createElement('div'); n.className = 'mb-foot'; n.style.color = 'var(--bear)';

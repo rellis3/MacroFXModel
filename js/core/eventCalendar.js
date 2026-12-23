@@ -199,7 +199,7 @@ export function buildRows({ eco = [], week = [], meetings = [], history = [], au
   for (const m of meetings) if (!near(m.cc, m.name, m.ms)) put({ country: m.cc, event: m.name, impact: 'high', kind: 'decision', ms: m.ms, source: 'cb-calendar', timeTentative: !!m.tentative });   // meetings run past the five weeks: all the desk holds
   for (const r of expectedRows(history, [...out.values()], { now })) put(r);
   for (const a of auctions) { const ms = fin(a.ms) ? a.ms : Date.parse(a.date + 'T18:00:00Z'); if (a.type === 'Bill' || !(ms <= to)) continue;
-    put({ country: 'US', event: a.term + ' Treasury ' + String(a.type).toLowerCase() + ' auction' + (a.reopening ? ' (reopening)' : ''), impact: 'low', kind: 'auction', ms, source: 'treasury', timeTentative: !fin(a.ms), note: a.amountB ? '$' + a.amountB + 'bn' : null }); }
+    put({ country: 'US', event: a.term + ' Treasury ' + String(a.type).toLowerCase().replace('tips', 'TIPS') + ' auction' + (a.reopening ? ' (reopening)' : ''), impact: 'low', kind: 'auction', ms, source: 'treasury', timeTentative: !fin(a.ms), note: a.amountB ? '$' + a.amountB + 'bn' : null }); }
   for (const f of fiscal) if (Number(f.ms) >= from && Number(f.ms) <= to + 60 * 864e5) put({ country: f.country, event: f.title, impact: 'high', kind: 'fiscal', ms: Number(f.ms), source: 'fiscal' });
   return [...out.values()].sort(byImportance);
 }

@@ -44,13 +44,20 @@ const DESK_VIEW = /\bdesk(?:'s)?\b[^.;]{0,30}\b(?:sees?|reads? it|concurs?|agree
 const SIDE_NOUN = /\b(?:clear|small|modest|the|a) (?:long|short) (?:side|read|zone|leg|case|entry)\b/i;
 const TELLS = /\b(?:avoid (?:adding|chasing|entering)|(?:no|don'?t|do not|never) (?:add|chase|adding|chasing|enter)\b|stand(?:s|ing)? aside|kills? the (?:long|short)|(?:confirm|flip)s? the (?:long|short)|add(?:ing)? into|stay (?:small|out|flat)|take profits?|(?:cut|trim|reduce) (?:the )?(?:size|position)|size (?:down|up)|(?:buy|sell) (?:the|on|into|a|any)|enter (?:long|short)|wait for (?:a|the) (?:entry|pullback)|no entry|tradeable|not (?:line-break )?trades?)\b/i;
 
-/** Data the text itself calls stale, and the dealer-pin reading (tested null on this site: gamma-regime-trades, max pain) told as an effect. */
-const STALE_OR_NULL = /\b\d{2,} days? (?:stale|old)\b|\b(?:PIN|BREAKOUT)\b|\bmax pain\b|\bcaps? rather than break/;
+/** Opening, closing or triggering a position, in any of the ways it slipped through (2026-12-23: "would push JPY to +1 and open the long"). Speculators' positions
+ *  ("speculators hold shorts in the euro") are a fact and pass: the closing verbs need "the", and nobody else's name in front. */
+const OPENS = /\b(?:(?:re)?open|enter|initiate|establish|put on|scale into|trigger|activate|unlock|green-?light|justif(?:y|ies)|earn)(?:s|es|ed|ing)?\s+(?:(?:a|an|the|any|another|new|fresh|small|full|its|our|that|this)\s+)*(?:long|short)s?\b(?!-|\s+of\b)|\b(?:close|cover|exit|take|ride|press|hold|keep|run|flip)(?:s|es|d|ed|ing)?\s+(?:the|our|its|this|that)\s+(?:long|short)s?\b(?!-)|\bgo(?:es|ing)?\s+(?:long|short)\b(?!-)/i;
+/** The desk's own currency score ("JPY to +1"): its hidden side, never a fact about the market. */
+const DESK_SCORE = /\b(?:USD|EUR|GBP|JPY|AUD|NZD|CAD|CHF)\b[^.;,]{0,20}\b(?:to|at|from)\s*[+−-]\s?[12]\b(?!%|\.\d)/;
+/** Data the text itself calls stale, and the dealer-pin reading (tested null on this site: gamma-regime-trades, max pain) told as an effect. A gamma state of its own goes
+ *  too: the site has one per market, the core's (js/gammaState.js), and commentary is written hours before it. */
+const STALE_OR_NULL = /\b\d{2,} days? (?:stale|old)\b|\b(?:PIN|BREAKOUT)\b|\bmax pain\b|\b(?:positive|negative|long|short) gamma\b|\bcaps? rather than break/;
 
 /** Why a sentence may not be shown under `call`, or null. */
 export function blocked(sentence, call = null) {
   const s = String(sentence ?? '');
-  if (OWN_SIDE.test(s) || SIDE_NOUN.test(s) || DESK_VIEW.test(s)) return 'own side';
+  if (OPENS.test(s)) return 'instruction';
+  if (OWN_SIDE.test(s) || SIDE_NOUN.test(s) || DESK_VIEW.test(s) || DESK_SCORE.test(s)) return 'own side';
   if (TELLS.test(s)) return 'instruction';
   if (STALE_OR_NULL.test(s)) return 'stale or disproved';
   const sides = s.match(/\b(?:STRONG_)?(?:LONG|SHORT)\b/g) ?? [];

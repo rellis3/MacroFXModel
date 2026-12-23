@@ -2,7 +2,7 @@
 //
 // WHY (2026-12-23): the site holds a tested study of what each release has done to each market (the release book, js/core/releaseBook.js: Evidence Book
 // release-book, 329 releases x 34 markets, 2016 to 2025), and no market card said any of it. The core event calendar now carries one entry per desk market
-// (data.impact, js/core/eventCalendar.js), drawn on the asset cards, the Pair page and "Releases ahead", so the three say the same thing.
+// (data.impact, js/core/eventCalendar.js), drawn (js/releaseImpactView.js) on the asset cards, the Pair page and "Releases ahead", so the three say the same thing.
 //
 // WHAT IT SAYS. Size first: the usual first 30 minutes against an ordinary 30 minutes for the same market, and the number of releases behind it. Under
 // MIN_N releases it says there is too little history and gives no figure. A direction is quoted only where the book itself states one for that market
@@ -62,12 +62,4 @@ export function impactByRelease(B, rows, now, { hours = 96 } = {}) {
     out[r.key] = impactOf(B, r, best);
   }
   return out;
-}
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-/** The one line on a card. x = data.impact[MARKET]; full = the direction the study states, too. '' when nothing tier 1 is due. */
-export function impactLineHtml(x, { full = false } = {}) {
-  if (!x) return '';
-  return '<div class="rel-impact" data-release-impact="' + esc(x.key) + '" style="margin:6px 0 2px;font-size:12.5px;line-height:1.5"><span class="lbl" title="The next tier-1 release within 48 hours that matters for this market, and what past ones did to it (the release study). History with its count, not a forecast.">Next release</span> <b>'
-    + esc(x.country + ' ' + x.event) + '</b> ' + esc(x.london) + ' London' + (x.estimate ? ', consensus ' + esc(x.estimate) : ', no consensus yet') + (x.also?.length ? ' <span class="muted">(same time: ' + esc(x.also.slice(0, 2).join(', ')) + (x.also.length > 2 ? ' and ' + (x.also.length - 2) + ' more' : '') + ')</span>' : '')
-    + '<div class="muted">' + esc(x.size) + '.' + (full && x.direction?.length ? ' ' + esc(x.direction.join(' ')) + ' ' + esc(x.caveat) : '') + '</div></div>';
 }
