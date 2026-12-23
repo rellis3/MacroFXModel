@@ -162,7 +162,7 @@ await t('runDesk: the Head does not run when fewer than half the analysts succee
   const run = await runDesk({ pack, roles, ledger: DESK_EVIDENCE, callModel: fakeModel({ alwaysBad: ids.slice(0, 7) }).fn, parseJson, now: clock, mode: 'quick' });
   assert.equal(run.head.ok, false); assert.ok(run.head.skipped);
   const run2 = await runDesk({ pack, roles, ledger: DESK_EVIDENCE, callModel: fakeModel({ headBad: true }).fn, parseJson, now: clock, mode: 'quick' });
-  assert.equal(run2.head.ok, false); assert.equal(run2.head.attempts.length, 2);
+  assert.equal(run2.head.ok, false); assert.ok(run2.head.attempts.length > 2);   // the own book twice, then the commentary batches
 });
 
 await t('runDesk: a provider error fails that skill without retrying it', async () => {
@@ -222,7 +222,7 @@ await t('runDesk full mode: analysts, global debate + ruling, currency debate + 
   assert.equal(d.risk.risk_conservative.view.adjustments.length, 1, 'unknown target dropped');
   assert.ok(run.head.ok);
   const analysts = roles.filter(r => r.output === 'analyst_report').length;
-  assert.equal(run.calls, analysts + 4 + 1 + 4 + 1 + Object.keys(DESK_UNIVERSE).length + 3 + 1 + 1 + 1 + 1, 'plus the red team, the newsletter writer and the single-prompt control');
+  assert.equal(run.calls, analysts + 4 + 1 + 4 + 1 + Object.keys(DESK_UNIVERSE).length + 3 + 1 + 1 + 1 + 1 + Math.ceil(allInstruments().length / COMMENTARY_BATCH), 'plus the commentary batches, the red team, the newsletter writer and the single-prompt control');
   assert.equal(run.debate.redTeam.view.challenges.length, 1, 'unknown target dropped'); assert.equal(run.debate.redTeam.view.challenges[0].kind, 'crowding');
   assert.ok(run.control.ok && run.control.book.instruments.GOLD, 'the control wrote its own book'); assert.match(run.rolesHash, /^[0-9a-f]{12}$/);
   assert.ok(run.newsletter.ok); assert.equal(run.newsletter.issue.ideas[0].instrument, 'AUDJPY');
@@ -242,7 +242,7 @@ await t('runDesk full mode: the book factor risk (§9ak) reaches the three risk 
   assert.equal(seen.length, 1); assert.ok(Object.values(seen[0]).every(c => c.size === 1));
   const withMarker = prompts.filter(p => p.prompt.includes('FACTOR-RISK-MARKER'));
   const ids = withMarker.map(p => roles.find(r => p.system.startsWith(r.body))?.id ?? (p.system.includes('You are the Head of Desk') ? 'head' : '?'));
-  assert.deepEqual(ids.sort(), ['head_of_desk', 'risk_aggressive', 'risk_conservative', 'risk_neutral']);
+  assert.deepEqual([...new Set(ids)].sort(), ['head_of_desk', 'risk_aggressive', 'risk_conservative', 'risk_neutral']);
   assert.equal(run.debate.bookRisk.summary.effectiveBets, 1.4);
   const broken = await runDesk({ pack, roles, ledger: DESK_EVIDENCE, callModel: fakeModel().fn, parseJson, now: clock, bookRisk: async () => { throw new Error('OANDA down'); } });
   assert.ok(broken.head.ok); assert.match(broken.debate.bookRisk.text, /failed today: OANDA down/);
@@ -379,7 +379,7 @@ await t('runDesk: a run cut off mid-way (server restart) picks up from its check
   // A changed prompt (other data, other role text) misses the store and is asked afresh.
   const m3 = fakeModel();
   await runDesk({ pack, roles, ledger: [], callModel: m3.fn, parseJson, now: clock, checkpoint, retryDelayMs: 1, mode: 'quick' });
-  assert.equal(m3.calls.length, roles.filter(r => r.output === 'analyst_report').length + 1);
+  assert.equal(m3.calls.length, roles.filter(r => r.output === 'analyst_report').length + 1 + Math.ceil(allInstruments().length / COMMENTARY_BATCH));
 });
 
 await t('the economist briefs each release ahead from its playbook, one call, after the book; none without releases', async () => {
@@ -396,9 +396,9 @@ await t('analyst scorecard (prereg A10): the two managers and the Head read it o
   const title = '## Analyst track record (scorecard)';
   const on = seen(fakeModel()), tr = { asOf: '2026-11-03', days: 1, global: 'G-RECORD', currency: 'C-RECORD', head: 'H-RECORD' };
   const run = await runDesk({ pack, roles, ledger: DESK_EVIDENCE, callModel: on.fn, parseJson, now: clock, retryDelayMs: 1, trackRecord: tr });
-  const who = txt => on.prompts.filter(p => p.prompt.includes(txt)).map(p => roles.find(r => p.system.startsWith(r.body))?.id ?? 'head_of_desk');
+  const who = txt => [...new Set(on.prompts.filter(p => p.prompt.includes(txt)).map(p => roles.find(r => p.system.startsWith(r.body))?.id ?? 'head_of_desk'))];   // the Head is asked in parts: count it once
   assert.deepEqual(who('G-RECORD'), ['global_manager']); assert.deepEqual(who('C-RECORD'), ['currency_manager']); assert.deepEqual(who('H-RECORD'), ['head_of_desk']);
-  assert.ok(on.prompts.filter(p => p.prompt.includes(title)).length === 3);
+  assert.equal(who(title).length, 3);
   assert.deepEqual(run.trackRecord, { asOf: '2026-11-03', days: 1, read: ['global_manager', 'currency_manager', 'head_of_desk'] });
   const off = seen(fakeModel()), run2 = await runDesk({ pack, roles, ledger: DESK_EVIDENCE, callModel: off.fn, parseJson, now: clock, retryDelayMs: 1 });
   assert.equal(off.prompts.filter(p => p.prompt.includes(title)).length, 0); assert.equal('trackRecord' in run2, false);
