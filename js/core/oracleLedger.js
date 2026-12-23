@@ -24,6 +24,7 @@ export const SOURCES = {
   podcast: { label: 'Podcast', file: 'education/podcast_transcripts/PODCAST_INSIGHTS.md' },
   crown: { label: 'Crown Watch', file: 'MD files/CROWN_WATCH.md' },
   intake: { label: 'Intake notes', file: 'education/intake' },
+  own: { label: 'Logged here', file: null },                       // calls the owner logs on the page itself (js/core/oracleRecords.js)
 };
 export const HONESTY_NOTE = 'Hand-scored by us from what the speaker later said or what happened. The counts are small, and these are only the calls someone noted down, so this is not a fair sample of anyone\'s record. No Brier score: the calls carry no probabilities.';
 

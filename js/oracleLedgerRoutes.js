@@ -11,6 +11,7 @@
  *   mountOracleLedger(app, deps)   deps = { readText(relPath) -> Promise<string|null>, listFiles(relDir) -> Promise<string[]> (recursive, repo-relative .md paths),
  *                                           helixSummary() -> Promise<object|null>, today() -> 'YYYY-MM-DD', now?() -> ms }
  */
+import { applyMarks, ownCalls, cogFromLog, records } from './core/oracleRecords.js';
 import { SOURCES, HONESTY_NOTE, parsePodcastInsights, parseCrownWatch, parseIntakeNote, hasCallsSection, buildLedger, helixPanel } from './core/oracleLedger.js';
 
 export const ORACLE_LEDGER_PATH = '/api/core/oracle-ledger';
@@ -40,8 +41,13 @@ export async function buildOracleLedger(d) {
   }
   let helix = null, helixError = null;
   try { helix = helixPanel(await d.helixSummary?.()); } catch (e) { helixError = String(e?.message ?? e); }
-  const L = buildLedger(calls, { today });
-  return { ok: true, asOf: today || null, sources, intakeScanned: scanned, calls: L.calls, tallies: L.tallies, overdue: L.overdue, undatedOpen: L.undatedOpen, helix, helixError, note: HONESTY_NOTE };
+  // the records the desk already scores by rule (C.OG's trades, the owner's release calls and guesses, the forecaster) and what the owner wrote on the page
+  let x = {}, storeError = null; try { x = (await d.extras?.()) ?? {}; } catch (e) { storeError = String(e?.message ?? e); }
+  const fwd = await Promise.resolve(d.readText('cog-replication/FORWARD_LOG.md')).catch(() => null);
+  const rec = records({ ...x, cog: Array.isArray(x.cogLog) ? cogFromLog(x.cogLog, fwd ?? '') : null });
+  if (!x.store) storeError = storeError ?? (d.extras ? 'the calls logged on this page could not be read' : null);
+  const L = buildLedger([...applyMarks(calls, x.store?.marks), ...applyMarks(ownCalls(x.store?.calls), x.store?.marks)], { today });
+  return { ok: true, asOf: today || null, sources, intakeScanned: scanned, calls: L.calls, tallies: L.tallies, overdue: L.overdue, undatedOpen: L.undatedOpen, records: rec.rows, recordsMissing: rec.missing, storeError, helix, helixError, note: HONESTY_NOTE };
 }
 
 export function mountOracleLedger(app, d) {

@@ -39533,7 +39533,19 @@ try {
     listFiles: rel => _olWalk(rel).catch(() => []),
     helixSummary: () => (_r2Ok() ? _r2GetJSON('helix/scores/_summary.json').catch(() => null) : null),
     today: () => _dpLondonDate(Date.now()),
+    // the records the desk already keeps, each read from its own store; one that cannot be read is named on the page, never shown as empty
+    extras: async () => {
+      const soft = p => p.catch(e => { console.warn('[oracle-ledger]', e.message); return null; });
+      const [cogLog, snap, game, fcard, store] = await Promise.all([soft(_cogLoadLog()), soft(_loadSnapStore()),
+        soft((async () => { const { EG, base } = await _egDeck(), raw = await kv.getStrict(_EG_KV); return EG.tally(raw ? JSON.parse(raw).calls ?? [] : [], { base }); })()),
+        soft((async () => { const raw = await kv.getStrict(_FCARD_KEY); return raw ? summariseScorecard(JSON.parse(raw)) : null; })()), soft(_olRead())]);
+      return { cogLog, release: snap ? (snap.days ?? []).flatMap(q => Object.values(q.calls ?? {}).map(c => ({ ...c, day: q.day }))) : null, game, fcard, store };
+    },
   };
+  const { KV_KEY: _olKv, applyOp: _olApply } = await import('./js/core/oracleRecords.js');
+  // getStrict: a failed read throws, so a write can never replace the stored calls with an empty list
+  async function _olRead() { const raw = await kv.getStrict(_olKv); return raw ? JSON.parse(raw) : { v: 1, calls: [], marks: {} }; }
+  let _olQueue = Promise.resolve();
   let _olHit = null;   // ten minutes: the notes change with a deploy, the Helix summary once an evening
   app.get('/api/core/oracle-ledger', _ownerOnly, async (_req, res) => {
     try {
@@ -39542,6 +39554,15 @@ try {
       if (!_olHit || _olHit.key !== key || Date.now() - _olHit.at > 10 * 60_000) _olHit = { key, at: Date.now(), v: await _buildOracleLedger(_olDeps) };
       res.json(_olHit.v);
     } catch (e) { if (!res.headersSent) res.status(500).json({ ok: false, error: e.message }); }
+  });
+  // POST { op: 'add', call, checkBy, speaker?, level? } | { op: 'mark', id, status, note? } | { op: 'unmark' | 'remove', id }: one write at a time, then the ledger afresh
+  app.post('/api/core/oracle-ledger', _ownerOnly, (req, res) => {
+    _olQueue = _olQueue.then(async () => {
+      const doc = await _olRead(), now = await _buildOracleLedger(_olDeps), known = new Set(now.calls.filter(c => c.status === 'open' || c.marked).map(c => c.id));
+      const r = _olApply(doc, req.body ?? {}, { today: _olDeps.today(), now: new Date().toISOString(), known });
+      if (!r.ok) return res.status(400).json(r);
+      await kv.put(_olKv, JSON.stringify(r.doc)); _olHit = null; res.json(await _buildOracleLedger(_olDeps));
+    }).catch(e => { if (!res.headersSent) res.status(500).json({ ok: false, error: `not saved: ${e.message}` }); });
   });
 } catch (e) { console.warn('[oracle-ledger] route not mounted:', e.message); }
 // OI over time (js/oiTimeRoutes.js): read-only, daily candles + the option-OI history; no model call, nothing is written.

@@ -127,6 +127,23 @@
   .od .t{font-size:13.5px;font-weight:500;line-height:1.45}
   .od .m{font-size:11.5px;color:var(--text3);margin-top:2px}
 
+  /* records kept by rule */
+  .recs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
+  .rc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;display:grid;gap:10px;align-content:start;min-width:0}
+  .rc h3{margin:0;font-size:16px;font-weight:600}.rc .w{font-size:12.5px;color:var(--text2);margin-top:2px}
+  .rc .big{font:600 28px/1.1 var(--mono)}.rc .big small{font:400 12.5px var(--sans,inherit);color:var(--text2);margin-left:8px}
+  .rc p{margin:0;font-size:12px;line-height:1.55;color:var(--text3)}
+  .bar{position:relative;height:12px;background:var(--card3);border-radius:6px}.bar i{position:absolute;top:3px;height:6px;border-radius:3px;background:var(--border2)}
+  .bar b{position:absolute;top:0;width:4px;height:12px;border-radius:2px;background:var(--text);transform:translateX(-2px)}.bar u{position:absolute;top:-4px;height:20px;width:2px;background:var(--amber)}
+  .rc .ln{font-size:12.5px;color:var(--text2)}.rc .ln em{font-style:normal;color:var(--amber)}
+  .rc details{font-size:12.5px}.rc summary{cursor:pointer;color:var(--text2)}.rc table{width:100%;margin-top:6px}
+  .act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.act input{flex:1 1 180px}
+  .act input,.logf input{min-width:0;background:var(--card2);border:1px solid var(--border2);border-radius:6px;color:var(--text);font:inherit;font-size:13px;padding:8px 10px}
+  .act button,.logf button{border:1px solid var(--border2);background:var(--card3);color:var(--text);border-radius:6px;font:500 12.5px inherit;padding:8px 13px;cursor:pointer}
+  .logf{padding:16px 18px;display:grid;gap:10px;grid-template-columns:2fr 1fr 1fr 1fr auto;align-items:end}.logf label{display:grid;gap:4px;font-size:11.5px;color:var(--text3);min-width:0}
+  @media(max-width:900px){.logf{grid-template-columns:1fr 1fr}.logf label:first-child,.logf button{grid-column:1/-1}}
+  .say{padding:0 18px 14px;font-size:12.5px;color:var(--text2)}.say:empty{display:none}.say.bad{color:var(--red)}
+
   /* helix */
   .helix{border-color:rgba(167,139,250,.35)}
   .helix-top{padding:14px 18px;border-bottom:1px solid var(--border);background:var(--purple-bg);font-size:12.5px;color:var(--text2);line-height:1.6}
@@ -153,20 +170,33 @@
   <div class="kicker">Who said what, and what happened next</div>
   <div class="lede">Every dated market call we have noted down, with the outcome written beside it.</div>
   <p class="dek">When a podcast host, a clip or a pasted note makes a call we can check ("X by date Y"), the intake process files it.
-    Later, a person writes what happened. This page reads those hand-kept files and counts them. <b>It scores nothing itself</b>:
-    a call is only "right" or "wrong" when the written outcome starts with that word in bold.</p>
+    Later, a person writes what happened. This page reads those hand-kept files and counts them. <b>It scores no speaker itself</b>:
+    a call is only "right" or "wrong" when the written outcome starts with that word in bold, or you mark it here.</p>
   <div class="bench" id="note"><b>What this is, and is not.</b> Hand-scored by us from what the speaker later said or what happened. The counts are small, and these are only the calls someone noted down, so this is not a fair sample of anyone's record. It is a record of past calls, not a forecast and not a reason to follow anyone. No Brier score (a score for probability forecasts): the calls carry no probabilities.</div>
 
   <div id="state" class="msg wait">Reading the ledger…</div>
   <div id="app" hidden>
     <div class="tiles" id="tiles"></div>
 
+    <h2>Records kept by rule</h2>
+    <div class="h2sub">C.OG, you and your forecaster. Each is a different kind of call, so each is measured against its own yardstick (the amber line) and they are never added up or ranked against each other.</div>
+    <div class="recs" id="recs"></div>
+
+    <h2>Log a call</h2>
+    <div class="h2sub">Yours or anyone's. It is stamped with today's date, can be taken back only today, and waits below until the check-by date.</div>
+    <div class="card"><form class="logf" id="logf">
+      <label>The call<input name="call" maxlength="400" required placeholder="Gold closes above 3,700 before the check-by date"></label>
+      <label>Check by<input name="checkBy" type="date" required></label>
+      <label>Level now<input name="level" maxlength="120" placeholder="optional"></label>
+      <label>Whose call<input name="speaker" maxlength="60" placeholder="You"></label>
+      <button type="submit">Log it</button></form><div class="say" id="say" role="status"></div></div>
+
     <h2>Scoreboard, by speaker</h2>
     <div class="h2sub">Hit rate is right ÷ (right + wrong). Under 10 scored calls it is not shown as a number, because a handful of calls says very little. A call two people made together counts once for each of them.</div>
     <div class="card"><div class="scroll"><table id="board"></table></div><div class="foot" id="boardFoot"></div></div>
 
     <h2>To score: overdue calls</h2>
-    <div class="h2sub">The check-by date has passed and nobody has written an outcome yet. This is a to-do list for us, not a verdict on the speaker.</div>
+    <div class="h2sub">The check-by date has passed and nobody has written an outcome yet. Mark each one, with a line on what happened. This is a to-do list for us, not a verdict on the speaker.</div>
     <div class="card" id="overdue"></div>
 
     <h2>All calls</h2>
@@ -198,6 +228,30 @@ const pct = v => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 1
 const srcLabel = s => SOURCES[s]?.label ?? s;
 
 let DATA = null;
+function recs(rows, missing) {
+  const card = r => { const has = r.n && r.rate != null, x = v => Math.max(0, Math.min(100, v * 100)), u = `${r.n} ${r.n === 1 ? r.unit.replace(/s$/, '') : r.unit}`;
+    return `<div class="rc" data-rec="${esc(r.id)}"><div><h3>${esc(r.who)}</h3><div class="w">${esc(r.what)}</div></div>
+      <div class="big">${!has ? DASH : r.k != null && r.thin ? `${r.k} of ${r.n}` : pct(r.rate)}<small>${!has ? 'nothing scored yet' : r.k != null && r.thin ? r.unit : r.k != null ? `${r.k} of ${u}` : `over ${u}`}</small></div>
+      ${has && r.bench != null ? `<div class="bar" role="img" aria-label="${pct(r.rate)} against ${pct(r.bench)}">${r.lo != null ? `<i style="left:${x(r.lo)}%;width:${x(r.hi - r.lo)}%"></i>` : ''}<b style="left:${x(r.rate)}%"></b><u style="left:${x(r.bench)}%"></u></div>` : ''}
+      <div class="ln">${r.bench != null ? `Yardstick: <em>${pct(r.bench)}</em>, ${esc(r.benchLabel)}.` : ''}${has && r.lo != null ? ` The true rate could be anywhere from ${pct(r.lo)} to ${pct(r.hi)}.` : ''}${r.thin ? ` <b>Too few to judge</b> (needs ${r.min}).` : ''}</div>
+      ${r.avg != null ? `<div class="ln">Average after costs, over the ${r.avgN} replayed on prices: ${r.avg > 0 ? '+' : ''}${r.avg.toFixed(2)}% of the account each.</div>` : ''}${r.model ? `<div class="ln">The desk’s model on the same releases: ${r.model.k} of ${r.model.n}.</div>` : ''}${r.open ? `<div class="ln">${r.open} still waiting for a result.</div>` : ''}
+      ${r.trades?.length ? `<details><summary>His ${r.trades.length} dated trade${r.trades.length === 1 ? '' : 's'}</summary><table>${r.trades.map(t => `<tr><td>${esc(niceDate(t.date) ?? t.date)}</td><td>${t.dir === 'LONG' ? 'Long' : 'Short'}</td><td class="n">${t.ret != null ? `${t.ret > 0 ? '+' : ''}${t.ret.toFixed(2)}%` : t.written === 'loss' ? 'lost' : 'open'}</td><td>${t.exit === 'STOP' ? 'stopped out' : t.exit ? 'closed' : ''}${t.from === 'notes' ? ' (from our notes)' : t.assumed && t.exit !== 'STOP' ? ' (close time assumed)' : ''}</td></tr>`).join('')}</table></details>` : ''}
+      <p>${esc(r.note)}${r.link ? ` <a href="${esc(r.link)}">Open it</a>` : ''}</p></div>`; };
+  $('recs').innerHTML = rows.map(card).join('') + (missing.length ? `<div class="rc"><p>Could not be read just now: ${missing.map(esc).join(', ')}.</p></div>` : '');
+}
+const actions = c => `<form class="act" data-id="${esc(c.id)}"><input name="note" maxlength="400" aria-label="What happened" placeholder="What happened, in a line"><button value="right">Right</button><button value="wrong">Wrong</button><button value="other">Other</button></form>`;
+async function send(body, done) {
+  const say = $('say'); say.className = 'say'; say.textContent = 'Saving…';
+  try { const r = await fetch('/api/core/oracle-ledger', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error ?? `the server answered ${r.status}`); take(j); render(); say.textContent = done; return true;
+  } catch (e) { say.className = 'say bad'; say.textContent = `Not saved: ${e.message}.`; say.scrollIntoView({ block: 'nearest' }); return false; }
+}
+document.addEventListener('submit', async e => {
+  const f = e.target; e.preventDefault();
+  if (f.id === 'logf') { if (await send({ op: 'add', ...Object.fromEntries(new FormData(f)) }, 'Logged. It will ask to be scored after its check-by date.')) f.reset(); }
+  else if (f.dataset.id && e.submitter?.value) await send({ op: 'mark', id: f.dataset.id, status: e.submitter.value, note: f.elements.note.value }, `Marked ${e.submitter.value}.`);
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-op]'); if (b) send({ op: b.dataset.op, id: b.dataset.id }, b.dataset.op === 'remove' ? 'Taken back.' : 'Mark removed: it is open again.'); });
 const F = { source: 'all', speaker: 'all', status: 'all' };
 
 function tiles(t, overdue) {
@@ -235,7 +289,7 @@ function overduePanel(list, undated) {
   const tail = undated ? `<div class="foot">${undated} more open call${undated === 1 ? ' has' : 's have'} no check-by date we can read (for example "rolling" or "Dec FOMC"), so they cannot go overdue here.</div>` : '';
   if (!list.length) { $('overdue').innerHTML = `<div class="od"><div class="t" style="font-weight:400;color:var(--text2)">Nothing overdue. Every call with a passed check-by date has an outcome written.</div></div>${tail}`; return; }
   $('overdue').innerHTML = list.map(c => `<div class="od"><div class="days">${c.daysOverdue}<small>day${c.daysOverdue === 1 ? '' : 's'} late</small></div>
-    <div><div class="t">${md(c.call)}</div><div class="m">${esc(c.speakerName ?? c.speaker ?? DASH)} · called ${c.dateApprox ? '~' : ''}${esc(niceDate(c.date) ?? DASH)} · check by ${esc(c.checkBy ?? DASH)} · write the outcome in <code>${esc(c.file ?? DASH)}</code></div></div></div>`).join('') + tail;
+    <div><div class="t">${md(c.call)}</div><div class="m">${esc(c.speakerName ?? c.speaker ?? DASH)} · called ${c.dateApprox ? '~' : ''}${esc(niceDate(c.date) ?? DASH)} · check by ${esc(c.checkBy ?? DASH)} · ${c.file ? `from <code>${esc(c.file)}</code>` : 'logged on this page'}</div>${actions(c)}</div></div>`).join('') + tail;
 }
 
 function filters() {
@@ -260,7 +314,7 @@ function card(c) {
       <div><div class="d-lab">Level at call</div>${val(c.levelAtCall)}</div>
       ${c.how ? `<div class="span2"><div class="d-lab">How it will be scored</div>${val(c.how)}</div>` : ''}
     </div>
-    <div class="cc-out"><div class="d-lab">Outcome, as written</div>${c.outcomeText && c.status !== 'open' ? val(c.outcomeText) : `<div class="d-val none">${c.status === 'open' ? 'Nothing written yet.' : DASH}</div>`}</div>
+    <div class="cc-out"><div class="d-lab">Outcome, as written${c.marked ? ' · <button class="fb" data-op="unmark" data-id="' + esc(c.id) + '">undo my mark</button>' : c.own && c.status === 'open' && c.date === DATA.asOf ? ' · <button class="fb" data-op="remove" data-id="' + esc(c.id) + '">take it back</button>' : ''}</div>${c.outcomeText && c.status !== 'open' ? val(c.outcomeText) : `<div class="d-val none">${c.status === 'open' ? 'Nothing written yet.' : DASH}</div>`}</div>
   </div>`;
 }
 function list() {
@@ -289,7 +343,7 @@ function sources(d) {
 function render() {
   const d = DATA;
   $('asof').textContent = `as of ${niceDate(d.asOf) ?? DASH}`;
-  tiles(d.tallies.all, d.overdue.length); board(d.tallies); overduePanel(d.overdue, d.undatedOpen ?? 0); filters(); list(); helix(d.helix, d.helixError); sources(d);
+  recs(d.records ?? [], [...(d.recordsMissing ?? []), ...(d.storeError ? ['calls logged on this page'] : [])]); tiles(d.tallies.all, d.overdue.length); board(d.tallies); overduePanel(d.overdue, d.undatedOpen ?? 0); filters(); list(); helix(d.helix, d.helixError); sources(d);
   $('state').hidden = true; $('app').hidden = false;
 }
 $('filters').addEventListener('click', e => { const b = e.target.closest('.fb'); if (!b) return; F[b.dataset.k] = b.dataset.v; filters(); list(); });
@@ -301,10 +355,11 @@ async function load() {
     if (!r.ok) return fail(`The ledger could not be loaded (the server answered ${r.status}). Nothing is shown rather than something made up. Try again in a minute.`);
     const j = await r.json();
     if (!j?.ok || !Array.isArray(j.calls) || !j.tallies) return fail(`The ledger could not be loaded${j?.error ? ` (${j.error})` : ''}. Nothing is shown rather than something made up.`);
-    DATA = { ...j, calls: j.calls.map(c => ({ ...c, speakers: Array.isArray(c.speakers) ? c.speakers : [] })), overdue: j.overdue ?? [], sources: j.sources ?? [] };
+    take(j);
     render();
   } catch (e) { fail('The ledger could not be reached. Check the connection and reload the page.'); }
 }
+function take(j) { DATA = { ...j, calls: j.calls.map(c => ({ ...c, speakers: Array.isArray(c.speakers) ? c.speakers : [] })), overdue: j.overdue ?? [], sources: j.sources ?? [] }; }
 load();
 </script>
 </body>

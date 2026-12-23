@@ -73,11 +73,13 @@ export function detectScan(prev, next, oi, seen = {}, now = 0) {
     }
     const c = m.ema?.cross; if (c?.at) { const id = `ema|${k}|${c.at}`; if (!(id in S)) { S[id] = now; if (!first && now - c.at < 40 * 60_000) ev.push({ id, at: now, kind: 'ema', fam: 'ema', pri: 48, inst: k, data: { ...c, fast: m.ema.fast, slow: m.ema.slow } }); } }
     const L = levelsFor(k, next, oi); let said = 0;
+    // an option level's price moves a little each time its futures basis is refreshed: within 5% of a usual day it is the same level, not a new one to announce
+    const same = (w, l) => { if (l.fam !== 'oi') return l.key; const pre = `${w}|${k}|${l.kind}:`; const id = Object.keys(S).find(q => q.startsWith(pre) && Math.abs(+q.slice(pre.length) - l.price) <= 0.05 * m.adr); return id ? id.slice(`${w}|${k}|`.length) : l.key; };
     for (const l of L) {
       const w = weight(l); if (w < 3) continue;
       const crossed = fin(p?.last) && Math.sign(p.last - l.price) !== Math.sign(m.last - l.price) && p.last !== l.price;
-      if (crossed && !said) { said++; fire(`thru|${k}|${l.key}`, { kind: 'through', fam: l.fam, pri: 50 + Math.min(12, w * 2), inst: k, data: { l, dir: m.last > l.price ? 'above' : 'below' } }); S[`near|${k}|${l.key}`] = now; }
-      else if (!crossed && Math.abs(l.dist) <= NEAR && !said) { said++; fire(`near|${k}|${l.key}`, { kind: 'near', fam: l.fam, pri: 40 + Math.min(12, w * 2), inst: k, data: { l } }); }
+      if (crossed && !said) { said++; fire(`thru|${k}|${same('thru', l)}`, { kind: 'through', fam: l.fam, pri: 50 + Math.min(12, w * 2), inst: k, data: { l, dir: m.last > l.price ? 'above' : 'below' } }); S[`near|${k}|${same('near', l)}`] = now; }
+      else if (!crossed && Math.abs(l.dist) <= NEAR && !said) { said++; fire(`near|${k}|${same('near', l)}`, { kind: 'near', fam: l.fam, pri: 40 + Math.min(12, w * 2), inst: k, data: { l } }); }
     }
   }
   return { events: ev.sort((a, b) => b.pri - a.pri), seen: S };
@@ -190,12 +192,6 @@ export function segment(id, x) {
     const r = (x.score ?? []).filter(q => q.n), n = Math.max(0, ...r.map(q => q.n)); if (n < 10 && x.pinned !== 'score') return null; const ok = r.filter(q => !q.thin), b = [...ok].sort((p, q) => Math.abs(q.bigger - 50) - Math.abs(p.bigger - 50))[0];
     return { ...base, kicker: 'THE SCORECARD', headline: b ? `After "${b.label.toLowerCase()}", the next hour was bigger than usual ${b.bigger}% of the time` : 'The scorecard is still filling', sub: b ? `${b.n} alerts over ${b.days} days · a coin toss is 50%` : 'needs 30 alerts on 10 different days before it says anything', record: 'A running count, not a tested result: alerts bunch on busy days, and busy days stay busy.', data: { rows: r }, say: b ? `The scorecard. After ${b.label.toLowerCase()}, the next hour was bigger than usual ${b.bigger} percent of the time, over ${b.n} alerts. A coin toss is fifty.` : 'The scorecard is still filling. It needs thirty alerts on ten different days before it says anything.' };
   }
-  return null;
-}
-/** The next screen after `last` that has something to show (step -1: the one before). turns = { id: times shown }. */
-export function nextSegment(last, x, turns = {}, step = 1) {
-  const ids = RUN.map(r => r[0]), i = Math.max(ids.indexOf(last), step < 0 ? 0 : -1);
-  for (let n = 1; n <= ids.length; n++) { const id = ids[(i + step * n + 2 * ids.length) % ids.length], s = segment(id, { ...x, turn: turns[id] ?? 0 }); if (s) return s; }
   return null;
 }
 /** The name of the show, by the London clock. */
