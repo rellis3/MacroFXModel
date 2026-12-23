@@ -2,13 +2,14 @@
 
 Roman Paolucci (QG). Grown one item at a time by `learn-intake` (technical lane). One line per idea, with the notes it
 came from in brackets (slug without the date); a repeat adds a citation, not a line. Repetition shows what he actually
-believes. 33 items as of 2026-11-12; the full lecture list is in [LIBRARY.md](LIBRARY.md), the ledger in `education/intake/INDEX.md`.
+believes. 33 items as of 2026-11-12, plus later items including the 8-hour course compilation (`full-course-8h`, repeats add no weight); the full lecture list is in [LIBRARY.md](LIBRARY.md), the ledger in `education/intake/INDEX.md`.
 
 **Read with care:** his notebooks often break his own rules (OOS tuned on OOS, circular checks, planted crises,
 overlapping windows, in-sample portfolio weights). This playbook records what he teaches; the notes' "What the code
 actually does" sections record where the code falls short. Both are useful.
 
 ## Framing
+- **Positioning and survival, not prediction: act on a positive expectation many times without reaching ruin.** [full-course-8h]
 - **Name the job first**: pricing (risk-neutral), filtering a state, describing, or forecasting. "Pricing and forecasting are two different ball games." A forecast is a conditional expectation that holds "if status quo continues"; name the break the series can't see. [model-tier-list, path-signatures, volatility-is-rough, time-series-analysis, abm-gbm-masterclass, brownian-motion, options-crash-course, bs-iv-surface-trading, options-chains]
 - **Where does the P&L come from?** Forecasting skill, a structural mispricing (can be crowded out), or a risk premium (insurance). Market-making P&L = spread edge + hedging quality. [shorts-how-hedge-funds-trade, quant-vs-discretionary, volatility-risk-premium, deep-hedging]
 - **Ask what each piece contributes**: split E[P&L] = P(win)·E[win] + P(loss)·E[loss] by regime; an edge is the conditioning under which those parts stay stable. [law-of-total-expectation]
@@ -24,6 +25,7 @@ actually does" sections record where the code falls short. Both are useful.
 - **Engineering: think end to end first; never hard-code strikes/expiries** (rebuild from spot each run). [live-vol-surface-ibkr]
 
 ## Models
+- **Fair value is a discounted risk-neutral expectation; quote a spread round it and hedge.** (No adverse selection in his account.) [full-course-8h]
 - **Linear regression and its family** is S tier; experts end up back at it. [model-tier-list, shorts-model-tier-list, shorts-fama-macbeth]
 - **Fama-MacBeth**: each period regress next-period return on today's characteristic, average the slopes, test against their time-series spread; every premium test is a joint test with the pricing model. [fama-macbeth-regressions, shorts-fama-macbeth]
 - **Named states as a Markov chain first; an HMM only if it beats them out of sample** ("business likes explainability"). HMMs C tier: unstable states. [hidden-markov-models, markov-chains, model-tier-list]
@@ -67,7 +69,7 @@ actually does" sections record where the code falls short. Both are useful.
 ## Costs
 - **"Transaction costs will eat you alive"**; a mid-price backtest is a "rude awakening"; more legs, wider spread. Named often, rarely modelled. [fama-macbeth-regressions, quant-vs-discretionary, options-chains, vol-dashboard-ibkr, volatility-risk-premium]
 - **Insurance bleed is "the dragon slayer's fee"**: pay a fair price. Short vol without a tail hedge: 31% drawdown. [volatility-drag, volatility-risk-premium]
-- **Discrete hedging: lower mean, higher variance**; continuous = infinite costs. [deep-hedging]
+- **Discrete hedging: lower mean, higher variance**; continuous = infinite costs. Checked 2026-12-23: the lower mean is costs only; without them the mean is zero and only variance changes. [deep-hedging, full-course-8h]
 - **Model risk is charged as a spread.** [path-signatures]
 - **Computational cost matters** (Markovian lifting). [volatility-is-rough, markovian-lifting]
 - **IBKR data limits**: ~100 market-data lines; delayed data arrives on tick types 80–83. [live-vol-surface-ibkr]

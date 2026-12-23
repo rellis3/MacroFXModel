@@ -33,6 +33,9 @@ simulations; the questions are his, the evidence must be ours.
 | If no → | haircut the blend's drawdown benefit; size for stress correlation |
 | Falsifier | stress correlation (vol-adjusted) inside the calm CI |
 
+Added 2026-12-23 (QG full course): also read the share of variance in the first principal component across the books, calm
+vs stress, as a readout of how many independent bets there are (not a pass rule; check loading stability, #3).
+
 ### Q2. How big is the rebalancing (diversification) return in the book? — score 8/15
 
 > The book already rebalances daily to equal risk (`forge/PORTFOLIO_BOOK_PREREG.md`), so the premium is already inside
@@ -42,6 +45,9 @@ Known-answer step first (#1): diversification return ≈ ½(Σwᵢσᵢ² − σ
 measured number must match it. Noise: block bootstrap · benchmark: no-rebalance blend · mechanism: volatility pumping
 needs low or negative correlation plus rebalancing (QG's 0% + −2.5% legs → positive growth) · if small → stop expecting
 near-zero legs to add anything by being combined. Also report each sleeve's marginal effect on book CAGR at fixed book vol (#22).
+
+Second known-answer case (2026-12-23): two independent legs with zero mean *return* must show zero expected gain from
+rebalancing; growth appears only when the legs have a positive mean return.
 
 ### Q3. A priced convexity sleeve — score 8/15
 
@@ -87,6 +93,7 @@ needs the owner to keep the log; months before any power. Source: QG quant vs di
 
 Not a direction or reversion test (the spread-reversion record is weak: `hedge-residual-mr` NULL). It's a hedging-mechanics
 question: what "neutral" is still worth a month later. Source: Crown 2026-11-15 relative-value clip (owner: "take it further").
+Also QG full course (2026-12-23): sizes on a beta ratio, then assumes dollar-neutral is beta-neutral for Coke/Pepsi.
 
 ### Q6. Is trailing correlation the wrong price for the stress state? — score 9/15
 

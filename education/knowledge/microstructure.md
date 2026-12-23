@@ -79,3 +79,11 @@ job is to manage risk first"). Any gain has to come from timing the pullbacks. H
 day's loss grows) works the same way: it shrinks the loss tail and the recovery together unless losses cluster.
 Status: ON FILE as method lesson #27 (management is not an edge); regressive sizing UNTESTED on our trade logs. Tags: trade management, sizing.
 Source: [note](../intake/informational/titans-of-tomorrow/2026-12-21-askar-statistical-order-flow-trader.md)
+
+### What a quoted spread earns, and what it leaves out (2026-12-23, Quant Guild, technical, reasoning)
+A market maker takes the expectation as the mid and quotes round it: with random buyers and sellers the expected profit
+is half the spread per trade, wider means fewer fills, and hedging costs and hedging error eat into it. The account leaves
+out **adverse selection** (the added point is ours): a counterparty who knows more trades only when the quote is wrong, which
+is a large part of why spreads widen. Compare MatFinOg's ex-market-maker view: desks also earn from inventory left by client flow.
+Status: UNTESTED (textbook mechanism). Tags: mechanism, market making.
+Source: [note](../intake/technical/quant-guild/2026-12-23-full-course-8h.md)
