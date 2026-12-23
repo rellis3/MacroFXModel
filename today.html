@@ -5901,7 +5901,7 @@ function outlookBiasListHtml(rs, key) {
   const row = (label, colorVar, arr) => arr.length
     ? `<div style="margin:0 0 6px"><b style="color:var(${colorVar})">${label} (${arr.length}):</b> <span style="font-size:12px">${arr.map(pill).join(', ')}</span></div>`
     : '';
-  return `<div style="font-size:12.5px;line-height:1.6;margin-bottom:8px">${row('Bullish', '--bull', bull)}${row('Bearish', '--bear', bear)}</div>`;
+  return `<div style="font-size:12.5px;line-height:1.6;margin-bottom:8px">${row('Inputs point up', '--text2', bull)}${row('Inputs point down', '--text2', bear)}<div class="muted" style="font-size:11px">Context inputs at this horizon, untested. The site's call for each market is on its card.</div></div>`;
 }
 // ── Timeline: twenty sessions back, twenty ahead ─────────────────────────────
 // Five columns -- -20d · -5d · today · +5d · +20d -- built from what the page
@@ -6003,7 +6003,7 @@ function _tlTopBias(rs, hz) {
   const list = rs.map(r => ({ r, o: pairOutlook(r, hz) })).filter(x => x.o?.bias && x.o.bias !== 'NEUTRAL' && !x.o.noRead && Number.isFinite(x.o.confidence));
   const top = dir => list.filter(x => x.o.bias === dir).sort((a, b) => b.o.confidence - a.o.confidence).slice(0, 3).map(x => `${dispName(x.r.name)}${x.o.confidence >= 70 ? ' (' + x.o.confidence + '%)' : ''}`).join(', ');
   const up = top('BULLISH'), dn = top('BEARISH'); if (!up && !dn) return '';
-  return `<div class="tl-l help" title="The outlook engine's composite, by confidence. Context, not a validated signal."><span class="k">strongest reads</span>${up ? `up on ${esc0(up)}` : ''}${up && dn ? '; ' : ''}${dn ? `down on ${esc0(dn)}` : ''}</div>`;
+  return `<div class="tl-l help" title="The outlook engine's composite, by confidence. Context, not a validated signal."><span class="k">context inputs, not calls</span>${up ? `up on ${esc0(up)}` : ''}${up && dn ? '; ' : ''}${dn ? `down on ${esc0(dn)}` : ''}</div>`;
 }
 // The third number. Consensus is the street; the nowcast is a Fed model's live
 // estimate. Tested here (N1/N2): the gap does not carry the surprise sign, so
@@ -6133,7 +6133,7 @@ async function renderDrawerTimeline(r) {
   const band20 = r.fc?.ladder_monthly?.oh?.p50 != null ? (r.fc.ladder_monthly.oh.p50 + r.fc.ladder_monthly.ol.p50) / 2 : null;
   const moveWord = (x, days) => { if (!x) return ''; const a = Math.abs(x.pct); const rel = band20 ? a / (band20 * (days === 5 ? 0.5 : 1)) : null; const size = rel == null ? '' : rel >= 1.3 ? 'a big move for it' : rel >= 0.6 ? 'an ordinary move' : 'a small move'; return `${dispName(r.name)} ${x.pct >= 0 ? 'rose' : 'fell'} <span class="${x.pct >= 0 ? 'up' : 'dn'}">${a.toFixed(2)}%</span>${size ? `, ${size}` : ''} <span class="muted" style="font-size:10px;font-weight:400">${fmtN(x.from, d.dp)} → ${fmtN(x.to, d.dp)}</span>`; };
   const leanWord = dir?.direction === 'up' || dir?.direction === 'down' ? `The call: ${dir.rating.replace('_', ' ')}${dir.grade ? ` (${dir.grade})` : ''}` : dir ? `The call: ${dir.rating === 'NO VIEW' ? 'no view' : 'FLAT'}` : 'No call yet today';
-  const biasWord = o => !o?.bias || o.noRead ? 'No read' : o.bias === 'NEUTRAL' ? 'No lean either way' : `${o.bias === 'BULLISH' ? 'Leans up' : 'Leans down'}${o.confidence != null ? `, agreement ${o.confidence}/100` : ''}`;
+  const biasWord = o => !o?.bias || o.noRead ? 'No read' : o.bias === 'NEUTRAL' ? 'Context inputs are even' : `Context inputs point ${o.bias === 'BULLISH' ? 'up' : 'down'} (not a call)${o.confidence != null ? `, agreement ${o.confidence}/100` : ''}`;
   const chainMine = (deskWatch?.log ?? []).filter(f => f.id.startsWith('chain-') && f.event === 'started').slice(0, 3).map(f => `<div class="tl-l"><span class="k">${f.at.slice(5, 10)}</span>${esc0(f.label)}</div>`).join('');
   box.innerHTML = _tlChart(closes, r.fc, d.dp) + `<div class="tl">
     ${col('', 'three weeks ago → last week', d20 ? moveWord(d20, 20) : '', _tlReleases(5, 21, ccys, 3, r.name).map(_tlRelLine).join('') + chainMine + led(5, 21))}
@@ -7351,7 +7351,7 @@ function renderDayRead() {
     const sc = r => { const x = r.score; if (!x) return '<span class="muted">no score</span>'; const mid = x.band === 'No direction', bg = mid ? 'var(--neu-bg)' : x.band === 'Bullish' ? 'var(--bull-bg)' : 'var(--bear-bg)', col = mid ? 'var(--text2)' : x.band === 'Bullish' ? 'var(--bull)' : 'var(--bear)';
       return `<span class="chip" style="background:${bg};color:${col};font-weight:700" title="${esc0(`${x.band}${x.strength ? ', ' + x.strength.toLowerCase() : ''}. ${x.live ? x.live + ' tested input live' : 'No tested input live'}; moves the market's own base rate ${(x.shift * 100).toFixed(1)} points, ${x.u.toFixed(2)} of the smallest shift one day of history can detect.`)}">${x.score}</span> <small>${esc0(S.scoreChip(x).replace(/^\d+ /, ''))}</small>`; };
     const ctx = R.rows.filter(r => r.score?.context?.length).map(r => `<div><b>${esc0(dispName(r.sym))}</b>: ${r.score.context.map(c => `${esc0(c.label)} ${c.side === 'up' ? 'up' : 'down'} <small>(${esc0(c.tier)})</small>`).join(' · ')}</div>`).join('');
-    return `<details class="dy-dir" style="margin-top:8px"><summary class="dy-sub" style="cursor:pointer">Evidence score notes · ${R.live ? `${R.live} of ${R.rows.length} markets have a tested input live` : 'no tested input is live'}; the score itself sits on each market card below</summary>
+    return `<details class="dy-dir" style="margin-top:8px"><summary class="dy-sub" style="cursor:pointer">Global read notes · ${R.live ? `${R.live} of ${R.rows.length} markets have a tested input live` : 'no tested input is live'}; each market's call is on its card</summary>
       <div class="dy-sub">${esc0(S ? `${S.scoreScaleNote()} ${S.scoreCaveat()} ${S.trackLine(_dsTrack)}` : '')}</div>
       ${ctx ? `<details style="margin-top:4px"><summary class="dy-sub" style="cursor:pointer">Context read: inputs read but given no weight (describes, not shown to predict; never moves the score)</summary><div class="dy-sub">${ctx}</div></details>` : ''}
       <div class="dy-sub">${esc0(B.directionNote(R))}</div></details>`; })();
@@ -8166,12 +8166,11 @@ function renderDrawerOutlook(r) {
   const bulletList = (drivers) => `<ul style="margin:0;padding-left:18px">${drivers.map(d => `<li style="margin-bottom:4px">${d.teach ?? d.detail}</li>`).join('')}</ul>`;
   const col = (o) => {
     if (!o?.bias) return `<div style="flex:1;min-width:260px"><h4 style="margin:0 0 6px">${o?.horizonLabel ?? ''}</h4><div class="muted">Not enough data for a read.</div></div>`;
-    const cls = o.bias === 'BULLISH' ? 'bull' : o.bias === 'BEARISH' ? 'bear' : 'neu';
     const p = window.outlookBrick ? window.outlookBrick.describeOutlookNarrativeParts(o) : null;
     if (!p) return `<div style="flex:1;min-width:260px"><h4 style="margin:0 0 6px">${o.horizonLabel}</h4><div class="muted">Not enough data for a read.</div></div>`;
     return `<div style="flex:1;min-width:260px">
       <h4 style="margin:0 0 6px">${o.horizonLabel}</h4>
-      <span class="chip ${o.noRead ? 'neu' : cls}" style="font-size:13px;padding:5px 10px" title="${o.noRead ? esc0(`No read: ${o.noReadWhy}. The confidence scale bottoms out at 5%, so a reading there is the clamp, not a measurement.`) : ''}">${o.noRead ? 'NO READ' : `${o.bias} · ${o.confidence}/100 agreement`}</span>
+      <span class="chip neu" style="font-size:13px;padding:5px 10px" title="${o.noRead ? esc0(`No read: ${o.noReadWhy}. The confidence scale bottoms out at 5%, so a reading there is the clamp, not a measurement.`) : ''}">${o.noRead ? 'NO READ' : `${o.bias === 'BULLISH' ? 'inputs point up' : o.bias === 'BEARISH' ? 'inputs point down' : 'inputs even'} · ${o.confidence}/100 agreement`}</span>
       <div style="margin-top:6px;font-size:12.5px;line-height:1.5;color:var(--text2)">${p.headline}</div>
       ${sec('▲', 'POINTING UP', 'var(--bull)', p.upDrivers.length ? bulletList(p.upDrivers) : null)}
       ${sec('▼', 'POINTING DOWN', 'var(--bear)', p.downDrivers.length ? bulletList(p.downDrivers) : null)}
@@ -8199,13 +8198,12 @@ function outlookChip(r) {
   if (outlookHorizon === 'daily') return '';
   const o = pairOutlook(r, outlookHorizon);
   if (!o || !o.bias) return '';
-  const cls = o.bias === 'BULLISH' ? 'bull' : o.bias === 'BEARISH' ? 'bear' : 'neu';
   const driverTxt = o.drivers.map(d => `${d.label} (${d.status}): ${d.detail}`).join(' | ');
   const evTxt = o.eventRisk.highCount ? ` ${o.eventRisk.highCount} high-impact event(s) inside this window — could overturn the read.` : '';
   // A bias at the confidence floor with nothing agreeing is not worth a chip on a
   // 25-card grid — it reads as a signal at a glance and is the opposite of one.
   if (o.noRead) return '';
-  return `<span class="chip ${cls}" title="${o.horizonLabel} Outlook — CONTEXT composite, not a validated predictive signal (the yield-spread leg, when present, is the one exception — see its own tag below). ${driverTxt}.${evTxt}">🔭 ${o.horizonLabel} ${o.bias.toLowerCase()} · ${o.confidence}/100</span>`;
+  return `<span class="chip neu" title="${o.horizonLabel} Outlook — CONTEXT composite, not the site's call, not a validated predictive signal (the yield-spread leg, when present, is the one exception — see its own tag below). ${driverTxt}.${evTxt}">🔭 ${o.horizonLabel} inputs ${o.bias === 'BULLISH' ? 'point up' : o.bias === 'BEARISH' ? 'point down' : 'even'} · ${o.confidence}/100</span>`;
 }
 // ── Direction tag ────────────────────────────────────────────────────────────
 // The plain question the cards never answered at a glance: is price aiming up
@@ -9409,8 +9407,6 @@ function scorecardHtml(rs) {
   const row = r => {
     const d = r.d;
     const score = pairSignal(r);
-    const biasLbl = score == null ? 'NEUTRAL' : score > 0.12 ? 'BULLISH' : score < -0.12 ? 'BEARISH' : 'NEUTRAL';
-    const biasCls = biasLbl === 'BULLISH' ? 'bull' : biasLbl === 'BEARISH' ? 'bear' : 'neu';
     const icon = d.ac === 'commodity' ? '🥇' : d.ac === 'index' ? '📈' : (SC_CCY_FLAG[PAIR_CCY[r.name]?.[0]] ?? '💱');
 
     const drivers = [];
@@ -9428,26 +9424,23 @@ function scorecardHtml(rs) {
     const ohMed = d.levels?.oh_med?.price, olMed = d.levels?.ol_med?.price;
     const oh75 = d.levels?.oh_75?.price, ol75 = d.levels?.ol_75?.price;
     const levelTxt = (olMed != null && ohMed != null) ? `${fmtN(olMed, d.dp)} / ${fmtN(ohMed, d.dp)}` : '–';
-    let levelNote = '';
-    if (biasLbl === 'BEARISH' && olMed != null) levelNote = `Below ${fmtN(olMed, d.dp)}${ol75 != null ? ` targets ${fmtN(ol75, d.dp)}` : ''}`;
-    else if (biasLbl === 'BULLISH' && ohMed != null) levelNote = `Above ${fmtN(ohMed, d.dp)}${oh75 != null ? ` targets ${fmtN(oh75, d.dp)}` : ''}`;
-    else if (olMed != null && ohMed != null) levelNote = `Range bound ${fmtN(olMed, d.dp)}–${fmtN(ohMed, d.dp)}`;
+    const levelNote = olMed != null && ohMed != null ? `a typical day's low and high${ol75 != null && oh75 != null ? `; a big day: ${fmtN(ol75, d.dp)} / ${fmtN(oh75, d.dp)}` : ''}` : '';
 
     const comp = pairSignalComposite(r);
 
     return `<tr class="trow" onclick="openDrawer('${r.name}')">
       <td><div class="sc-inst"><span class="sc-ic">${icon}</span><div><div class="sc-name">${dispName(r.name)}</div><div class="sc-sub">${esc0(d.sym ?? '')}</div></div></div></td>
-      <td><span class="sc-pill ${biasCls}">${biasLbl}</span></td>
-      <td><span class="sc-score ${biasCls}">${score != null ? (score >= 0 ? '+' : '') + score.toFixed(2) : '–'}</span></td>
+      <td>${siteCallChip(r.name)}</td>
+      <td><span class="sc-score neu">${score != null ? (score >= 0 ? '+' : '') + score.toFixed(2) : '–'}</span></td>
       <td><span class="sc-drivers">${esc0(driverTxt)}</span></td>
       <td>${comp && comp.total >= 2 ? scDots(comp.agree, comp.total) : '<span class="muted">–</span>'}</td>
       <td><div class="sc-level">${levelTxt}</div>${levelNote ? `<div class="sc-level-note">${esc0(levelNote)}</div>` : ''}</td>
     </tr>`;
   };
   return `<table>
-    <thead><tr><th>Instrument</th><th>Bias</th><th>Score</th><th>Key Drivers</th><th>Conviction</th><th>Level To Watch</th></tr></thead>
+    <thead><tr><th>Instrument</th><th>The call</th><th>Today's flow</th><th>Key Drivers</th><th>Signals alike</th><th>Typical day</th></tr></thead>
     <tbody>${rs.map(row).join('')}</tbody></table>
-    <div class="muted" style="padding:8px 9px 4px">Scores: -1.00 (strong bearish) to +1.00 (strong bullish) — today's session flow. Conviction dots: how many of this dashboard's own signals (technical/positioning/fundamentals/carry) agree in direction, not a backtested win rate.</div>`;
+    <div class="muted" style="padding:8px 9px 4px">The call is the site's one bias system, with its evidence grade. Today's flow, -1.00 to +1.00, is what price has done this session: a description, not a call. The dots count how many of this page's own reads (technical, positioning, fundamentals, carry) point the same way as each other; they do not set the call.</div>`;
 }
 
 // ── Sidebar (Phase 2c) — Market Tone gauge, Key Takeaways, Today At A Glance,

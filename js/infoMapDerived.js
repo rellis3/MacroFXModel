@@ -583,7 +583,7 @@ export const DERIVED = {
     {
      "file": "state.html",
      "exists": true,
-     "lastModified": "2026-12-12",
+     "lastModified": "2026-12-23",
      "hub": [
       "live"
      ]
@@ -741,7 +741,7 @@ export const DERIVED = {
     {
      "file": "state.html",
      "exists": true,
-     "lastModified": "2026-12-12",
+     "lastModified": "2026-12-23",
      "hub": [
       "live"
      ]
@@ -1657,7 +1657,7 @@ export const DERIVED = {
     {
      "file": "market-view.html",
      "exists": true,
-     "lastModified": "2026-12-12",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -3271,7 +3271,7 @@ export const DERIVED = {
     {
      "file": "market-view.html",
      "exists": true,
-     "lastModified": "2026-12-12",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -3346,7 +3346,6 @@ export const DERIVED = {
      "js/terminal/jarvisViewDayAhead.js",
      "js/terminal/kchartEvents.js",
      "js/terminal/kchartView.js",
-     "js/terminal/monitorView.js",
      "js/terminal/morningWalkCore.js",
      "js/terminal/movedWhyCore.js",
      "js/terminal/newsView.js",
@@ -3530,7 +3529,6 @@ export const DERIVED = {
      "js/terminal/releasesBoardView.js",
      "js/terminal/tabGroupsCore.js",
      "js/terminal/tabRegistry.js",
-     "js/terminal/terminalTabs.js",
      "js/terminal/traderReadView.js"
     ],
     "today": [
@@ -3965,7 +3963,7 @@ export const DERIVED = {
     {
      "file": "oi-dashboard-v2.html",
      "exists": true,
-     "lastModified": "2026-12-17",
+     "lastModified": "2026-12-23",
      "hub": [
       "live"
      ]
@@ -4187,7 +4185,7 @@ export const DERIVED = {
     {
      "file": "market-view.html",
      "exists": true,
-     "lastModified": "2026-12-12",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -4513,7 +4511,7 @@ export const DERIVED = {
     {
      "file": "terminal.html",
      "exists": true,
-     "lastModified": "2026-09-24",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -4574,6 +4572,7 @@ export const DERIVED = {
      "js/terminal/jarvisViewReactor.js",
      "js/terminal/kchartView.js",
      "js/terminal/links.js",
+     "js/terminal/loadFail.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/mapLayers.js",
      "js/terminal/matrixCore.js",
@@ -5168,7 +5167,7 @@ export const DERIVED = {
     {
      "file": "oi-dashboard-v2.html",
      "exists": true,
-     "lastModified": "2026-12-17",
+     "lastModified": "2026-12-23",
      "hub": [
       "live"
      ]
