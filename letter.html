@@ -257,6 +257,11 @@ html.still .boot div{opacity:1}
 .graded{margin-top:12px;font:12px/1.6 var(--mono);color:var(--ink2)}.graded b{color:var(--ink)}.graded .y{color:var(--ok)}.graded .n{color:var(--dn)}
 .disc1{text-align:center;font:10.5px var(--mono);color:var(--ink3);margin-top:2px;letter-spacing:.04em}
 .disc{margin-top:24px;border:1px solid var(--rule);background:var(--card);padding:14px 18px;font:13px/1.55 var(--serif);color:var(--ink2)}.disc>b{font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}.disc ol{margin:8px 0;padding-left:20px}.disc li{margin:0 0 6px}.disc li b{color:var(--ink)}.disc p{margin:6px 0 0;font-size:12px}
+.lvname .sep{display:none}.unus{margin-top:12px;border-left:3px solid var(--accent);padding:4px 12px;font:13.5px/1.6 var(--serif);color:var(--ink2)}.unus>b{display:block;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}.unus i{font-style:normal;color:var(--ink);font-weight:600}
+.since{margin-top:14px;border:1px solid var(--rule);background:var(--card);padding:12px 16px}.since>b{font:700 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.since>div{display:grid;grid-template-columns:1fr 1.3fr;gap:4px 18px;padding:7px 0 0;margin-top:7px;border-top:1px solid var(--rule);font:14px/1.5 var(--serif)}.since span{color:var(--ink2)}.since p{margin:0}
+/* the phone (2026-12-23): nothing runs off the side, and a chart gets the full width under its name */
+@media (max-width:899px){.covgrid,.storygrid,.watchgrid,.ratesgrid,.diarygrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.lvrow{grid-template-columns:minmax(0,1fr);gap:2px}.lvname{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}.lvname span br{display:none}.lvname .sep{display:inline}.posrow,.optrow{grid-template-columns:minmax(0,1fr);gap:1px;padding:8px 0}.posrow svg,.optrow svg{display:block;height:auto}.since>div{grid-template-columns:minmax(0,1fr)}.nod span{overflow-wrap:anywhere}.lines li div{min-width:0}.lines li{min-width:0}.covR,.covL{min-width:0}.covR .lines li em{white-space:normal}.ranks{display:flex;flex-wrap:wrap;gap:6px;border:0}.rcol{display:contents}.chip{font-size:12px;padding:6px 9px}.raxis{display:none}.raxis2 span:nth-child(2){display:none}}
 /* still: the reader turned motion off, or asked the system for less */
 html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -343,6 +348,8 @@ const fmtDay = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { wee
 const sizeOf = (n, ccy) => { const sym = { EUR: '€', USD: '$', GBP: '£', AUD: 'A$', NZD: 'NZ$', CAD: 'C$', CHF: 'CHF ', JPY: '¥' }[ccy] ?? ''; return n >= 1e9 ? `${sym}${(n / 1e9).toFixed(1)}bn` : `${sym}${Math.round(n / 1e6)}m`; };
 const pairName = p => `${p.slice(0, 3)}/${p.slice(3)}`;
 const dpOf = p => (/JPY$/.test(p) ? 2 : 4);
+/** How unusual: the markets whose day stands out against the same time of day on recent days (helixLetterLead.js unusualRows). */
+const unusual = e => (e.unusual?.length ? `<div class="unus"><b>How unusual is it?</b>${e.unusual.slice(0, 3).map(u => `<div><i>${esc(u.name)}:</i> ${esc(u.text.charAt(0).toLowerCase() + u.text.slice(1))}.</div>`).join('')}</div>` : '');
 const nodOf = e => { const m = (e.markets ?? [])[0]; return m && fin(m.x) ? { v: `${Math.abs(m.x).toFixed(1)}×`, m } : null; };
 const surprise = t => (!t || !fin(t.p) ? '' : t.p >= 0.3 ? 'as expected' : t.p >= 0.1 ? 'a mild surprise' : 'a surprise');
 
@@ -423,8 +430,9 @@ const pinDiagram = () => `<svg viewBox="0 0 560 190" role="img" aria-label="How 
 const fmtP = (v, dp) => (fin(v) ? v.toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp }) : '');
 /** One Levels Map strip: the typical day (tested forecast) as a band, the day so far as a bar, the price as a diamond, yesterday's levels and the options levels as ticks.
  *  Levels off the scale are arrows at the edge with their value. */
+const NARROW = () => innerWidth < 760;      // a phone draws its charts at phone width, so the words in them stay readable
 function levelStrip(m) {
-  const W = 620, H = 58, padX = 8, y = 30, dp = m.dp;
+  const W = NARROW() ? 330 : 620, H = 58, padX = 8, y = 30, dp = m.dp;
   const core = [m.reachDn75, m.reachUp75, m.reachDn, m.reachUp, m.lo, m.hi, m.price, m.open, m.pdc].filter(fin);
   let lo = Math.min(...core), hi = Math.max(...core); const pad = (hi - lo) * 0.18 || hi * 0.002; lo -= pad; hi += pad;
   const x = v => padX + (v - lo) / (hi - lo) * (W - 2 * padX), inR = v => v >= lo && v <= hi;
@@ -466,7 +474,7 @@ function pctTrack(v, extreme) {
 }
 /** Implied over realised on a log-ish scale 0.5x to 2x, the 'fair' band (0.8-1.25) shaded. */
 function ratioBar(rt) {
-  const W = 600, lo = Math.log(0.5), hi = Math.log(2), x = v => 6 + (Math.log(Math.min(2, Math.max(0.5, v))) - lo) / (hi - lo) * (W - 12);
+  const W = NARROW() ? 330 : 600, lo = Math.log(0.5), hi = Math.log(2), x = v => 6 + (Math.log(Math.min(2, Math.max(0.5, v))) - lo) / (hi - lo) * (W - 12);
   return `<svg viewBox="0 0 ${W} 22"><rect x="${x(0.8)}" y="5" width="${x(1.25) - x(0.8)}" height="12" fill="var(--ink3)" opacity=".18"/><line x1="${x(1)}" x2="${x(1)}" y1="2" y2="20" stroke="var(--ink3)"/><line x1="${x(1)}" x2="${x(rt)}" y1="11" y2="11" stroke="${rt >= 1 ? 'var(--up)' : 'var(--dn)'}" stroke-width="6" stroke-linecap="round"><title>${rt.toFixed(2)}× realised</title></line></svg>`;
 }
 
@@ -493,7 +501,7 @@ const AIBY = 'Written by the Helix editor (AI) from the desk’s data. Every num
 function buildPages(e) {
   const P = [], add = (key, label, html, fit = true) => P.push({ key, label, html, fit });
   const nod = nodOf(e), md = e.markets ?? [], ex = e.expiries, exWhen = ex?.when === 'next' ? "Tomorrow's" : "Today's";
-  const headline = e.story?.headline || e.lead?.[0] || e.standfirst?.[1] || e.standfirst?.[0] || '';
+  const headline = e.story?.headline || e.leadMove?.headline || e.lead?.[0] || e.standfirst?.[1] || e.standfirst?.[0] || '';
   const vid = e.video && YT.test(e.video.id ?? '') ? e.video : null;
   // the page plan first: the cover and the contents list it
   const plan = [];
@@ -539,17 +547,19 @@ function buildPages(e) {
   const issueNo = (() => { const i = INDEX.findIndex(x => x.id === e.id); return i >= 0 ? INDEX.length - i : 1; })();
   const coverLines = plan.filter(p => !/^ch\d/.test(p[0]) || p[0] === 'ch0').filter(p => p[0] !== 'data').slice(0, 7).map(p => `<li data-go="${pageNo(p[0])}"><span>p.${pageNo(p[0])}</span><div><b>${esc(p[1])}</b><em>${esc(p[2])}</em></div></li>`).join('');
   add('cover', 'Cover', `<div class="sheet cov"><header class="mast"><div class="tiny"><span>No. ${issueNo}</span><span>${e.part === 'weekly' ? 'Weekly' : e.part === 'weekahead' ? 'Week ahead' : e.part === 'special' ? 'Release special' : esc(partWord(e))} edition · ${esc(fmtDate(e.date))}</span><span>Description, not advice</span></div><h1>The Helix Letter</h1></header>
-    <div class="covgrid grow"><div class="covL"><div class="headline">${esc(headline)}</div>${skyline(md)}${mood(md)}</div>
+    <div class="covgrid grow"><div class="covL"><div class="headline">${esc(headline)}</div>${e.leadMove?.line && !e.edited ? `<p class="small">${esc(e.leadMove.line)}</p>` : ''}${skyline(md)}${mood(md)}${ed3 ? '' : unusual(e)}</div>
     <aside class="covR">${nod ? `<div class="nod"><div class="kick">Number of the day</div><b class="cnt" data-n="${Math.abs(nod.m.x)}" data-dp="1" data-s="×">${esc(nod.v)}</b><span>${esc(nod.m.name)} ${nod.m.oc < 0 ? 'fell' : 'rose'} ${Math.abs(nod.m.oc).toFixed(2)}%: the biggest move against its own usual day of the ${md.length} markets.</span></div>` : ''}<ul class="lines">${coverLines}</ul>${vid || e.clip ? `<div class="watchbadge" data-go="${pageNo('watch')}"><i></i>Watch the programme</div>` : ''}</aside></div></div>`);
 
   // THE THREE THINGS (the Editor): Gartman's numbered list, Curry's 'what would change the picture', the follow-up on the last question and a word of the day
   if (ed3) {
     let h = `<div class="sheet">${head(WK ? 'The Week in Three' : 'The Three Things', ed3.headline || 'The three things', ed3.dek ? esc(ed3.dek) : '')}<div class="three grow">`;
     h += ed3.three.map((t, i) => `<div class="card"><div class="num">${i + 1}</div><h3>${esc(t.title)}</h3>${t.expected ? `<p class="small watch"><b>Expected:</b> ${esc(t.expected)}</p>` : ''}<p>${esc(t.text)}</p>${t.told ? `<p class="small watch"><b>The story told:</b> ${esc(t.told)}</p>` : ''}${t.watch ? `<p class="small watch"><b>What would change the picture:</b> ${esc(t.watch)}</p>` : ''}</div>`).join('') + '</div>';
+    if (ed3.since?.items?.length) h += `<div class="since"><b>What we said to watch ${esc(ed3.since.said ?? 'last time')}, and what happened</b>${ed3.since.items.map(x => `<div><span>${esc(x.said)}</span><p>${esc(x.happened)}</p></div>`).join('')}</div>`;
     const notes = [ed3.followUp ? `<div class="note"><b>Last time we asked</b> (${esc(ed3.followUp.asked ?? '')}): ${esc(ed3.followUp.question)}<br>${esc(ed3.followUp.answer)}</div>` : '', ed3.word ? `<div class="note"><b>Word of the day: ${esc(ed3.word.term)}.</b> ${esc(ed3.word.text)}</div>` : ''].filter(Boolean);
     if (notes.length) h += `<div class="${notes.length > 1 ? 'grid2' : ''}" style="margin-top:14px">${notes.join('')}</div>`;      // one note runs full width (no empty box)
     const gr = e.editor?.graded ?? [];
-    if (gr.length) h += `<div class="graded"><b>Last issue's levels, checked:</b> ${gr.map(g => `${esc(g.name)} ${g.side} ${fmtP(g.price, g.dp ?? 2)}: <span class="${g.met ? 'y' : 'n'}">${g.met ? 'yes' : 'no'}</span>, now ${fmtP(g.now, g.dp ?? 2)}`).join(' · ')}</div>`;
+    if (gr.length) h += `<div class="graded"><b>Levels to watch from the last issue:</b> ${gr.map(g => `${esc(g.name)} ${g.side} ${fmtP(g.price, g.dp ?? 2)}: <span class="${g.met ? 'y' : ''}">${g.met ? 'reached' : 'not reached'}</span>, now ${fmtP(g.now, g.dp ?? 2)}`).join(' · ')}</div>`;
+    h += unusual(e);
     h += `<p class="aiby">${AIBY}</p>`;
     add('three', WK ? 'The Week in Three' : 'The Three Things', h + fol('three') + '</div>');
   }
@@ -610,7 +620,7 @@ function buildPages(e) {
   // THE LEVELS MAP (MacNeil Curry): each headline market against today's levels. The typical day is the desk's tested range forecast; the options levels are positioning
   if (lv.length) {
     let h = `<div class="sheet">${head('The Levels Map', 'Where everything sits', 'Six markets against the levels that matter today. The amber band is a typical day measured from the open; the bar is the day so far; the diamond is the price.')}<div class="card grow">`;
-    h += lv.map(m => `<div class="lvrow"><div class="lvname"><b>${esc(m.name)}</b><span>${fin(m.price) ? `${esc(m.where ?? '')}` : 'no price yet'}${m.flipSide ? `<br>${m.flipSide} the gamma flip` : ''}</span></div>${levelStrip(m)}</div>`).join('');
+    h += lv.map(m => `<div class="lvrow"><div class="lvname"><b>${esc(m.name)}</b><span>${fin(m.price) ? `${esc(m.where ?? '')}` : 'no price yet'}${m.flipSide ? `<br><i class="sep"> · </i>${m.flipSide} the gamma flip` : ''}</span></div>${levelStrip(m)}</div>`).join('');
     h += `</div><div class="lvkey"><span><i style="background:var(--accent);opacity:.35"></i>typical day (half of days reach it)</span><span><i style="background:var(--accent);opacity:.15"></i>a big day (1 in 4 goes further)</span><span><i style="background:var(--ink2);height:4px"></i>today so far</span><span><i style="background:var(--ink3);height:2px"></i>yesterday's high, low, close (dashed)</span><span><i style="background:var(--up);height:2px"></i>options: walls, gamma flip (dashed)</span><span><i style="background:var(--gold);height:2px"></i>biggest expiry</span></div>`;
     h += `<p class="small">The typical-day band is the desk's range forecast, tested against years of days. The options levels show where open interest sits${e.levels.oiAsOf ? ` (as of ${esc(fmtDay(e.levels.oiAsOf))})` : ''}: in the desk's tests they did not act as turning points, so read them as a map of positioning, not as support or resistance. Hover any mark for its value.</p>`;
     add('levels', 'The Levels Map', h + fol('levels') + '</div>');
@@ -802,11 +812,11 @@ function chapterPic(s, e) {
 }
 /** The biggest movers as bars on one axis (× a usual day); blue rose, orange fell. ranges: one-sided bars labelled by their own text. */
 function moversPic(rows, ranges = false) {
-  const W = 640, rowH = 26, padL = 150, padR = 120, H = rows.length * rowH + 8, mx = Math.max(1.5, ...rows.map(r => Math.abs(r.x ?? 0))), sc = (W - padL - padR) / mx;
+  const W = NARROW() ? 330 : 640, rowH = 26, padL = NARROW() ? 152 : 150, padR = NARROW() ? 88 : 120, H = rows.length * rowH + 8, mx = Math.max(1.5, ...rows.map(r => Math.abs(r.x ?? 0))), sc = (W - padL - padR) / mx;
   let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ranges ? 'The widest last days' : 'The biggest movers today, against their usual day'}">`;
   rows.forEach((r, i) => {
     const y = 4 + i * rowH, w = Math.abs(r.x ?? 0) * sc, col = ranges ? 'var(--accent)' : (r.x ?? 0) >= 0 ? 'var(--up)' : 'var(--dn)';
-    g += `<text x="${padL - 10}" y="${y + 15}" text-anchor="end">${esc(r.name)}</text><rect x="${padL}" y="${y + 4}" width="${Math.max(2, w).toFixed(1)}" height="${rowH - 10}" rx="3" fill="${col}" style="--d:${i * 60}ms" class="growx"/>`;
+    g += `<text x="${padL - 10}" y="${y + 15}" text-anchor="end">${esc(NARROW() ? r.name.replace(' / ', '/') : r.name)}</text><rect x="${padL}" y="${y + 4}" width="${Math.max(2, w).toFixed(1)}" height="${rowH - 10}" rx="3" fill="${col}" style="--d:${i * 60}ms" class="growx"/>`;
     g += `<text x="${padL + w + 8}" y="${y + 15}">${ranges ? esc(r.label) : `${fin(r.oc) ? sgn(r.oc) + '%' : ''} <tspan class="mu">${Math.abs(r.x).toFixed(1)}×</tspan>`}</text>`;
   });
   const pic = `${g}</svg>`;
@@ -881,7 +891,7 @@ function boot(e, no) {
   if (e.rates?.rows?.length) L.push(`&gt; ${dots(`reading ${e.rates.rows.length} bond curves`)} OK`);
   if (e.expiries?.list?.length) L.push(`&gt; ${dots('counting option expiries')} OK`);
   if (e.awards?.length) L.push(`&gt; ${dots('polishing the trophies')} OK`);
-  L.push(`&gt; ready. press → to turn the page<span class="amb">▌</span>`);
+  L.push(`&gt; ready. ${matchMedia('(pointer:coarse)').matches ? 'swipe' : 'press →'} to turn the page<span class="amb">▌</span>`);
   return `<div class="boot" aria-label="What this edition loaded">${L.map((l, i) => `<div style="--d:${300 + i * 260}ms">${l}</div>`).join('')}</div>`;
 }
 

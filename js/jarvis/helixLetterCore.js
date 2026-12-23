@@ -8,6 +8,7 @@
 import { printClean } from './helixEditorCore.js';
 import { plainNicknames } from '../terminal/jarvisNames.js';
 import { storyFor } from './helixStories.js';
+import { leadOf, unusualRows } from './helixLetterLead.js';
 import { levelsBlock, positioningBlock, optionsBlock, chartsBlock } from './helixLetterData.js';
 
 export const LETTER_VERSION = 1;
@@ -323,6 +324,7 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
     note: 'Description and education, not advice. Built from the same data and words as the Helix programme of the same time.',
   };
   e.awards = awardsOf(e.markets, e.ranges, e.rates);
+  e.leadMove = leadOf(e.markets, part === 'morning' ? 'so far' : 'today'); e.unusual = unusualRows(extras.scan, label);      // one lead for every page; how unusual by this time of day
   // the professional pages (2026-12-11, js/jarvis/helixLetterData.js): each from a core dataset, each optional
   try { e.levels = levelsBlock(inp?.rows, extras.vf, extras.oi, extras.sr, e.expiries); } catch { e.levels = null; }
   try { e.positioning = positioningBlock(extras.cot); } catch { e.positioning = null; }
@@ -354,7 +356,7 @@ export const editionId = e => (e?.part === 'special' ? String(e.id) : `${e?.date
 export function specialId(releaseKey) { const m = /^(\d{4}-\d{2}-\d{2})\|([A-Z]{3})\|(\d{2}):(\d{2})$/.exec(String(releaseKey ?? '')); return m ? `${m[1]}-special-${m[3]}${m[4]}-${m[2].toLowerCase()}` : null; }
 export const editionKey = id => String(id ?? '').replace(/-special-(\d{4})-[a-z]{3}$/, '-0.$1').replace(/-morning$/, '-0').replace(/-evening$/, '-1').replace(/-weekly$/, '-2').replace(/-weekahead$/, '-3');      // the weekly (dated its Saturday) after everything that day
 export const newestFirst = (a, b) => (editionKey(a.id) < editionKey(b.id) ? 1 : -1);
-export const indexEntry = e => ({ id: editionId(e), date: e.date, part: e.part, title: e.title, headline: (e.story?.headline || e.standfirst?.[1] || e.standfirst?.[0] || '').slice(0, 220), builtAt: e.builtAt, sections: e.sections.length, markets: e.markets?.length ?? 0,
+export const indexEntry = e => ({ id: editionId(e), date: e.date, part: e.part, title: e.title, headline: (e.story?.headline || e.leadMove?.headline || e.standfirst?.[1] || e.standfirst?.[0] || '').slice(0, 220), builtAt: e.builtAt, sections: e.sections.length, markets: e.markets?.length ?? 0,
   question: e.story?.question ? String(e.story.question).slice(0, 220) : null, top: e.markets?.[0] ? { name: e.markets[0].name, oc: e.markets[0].oc, x: e.markets[0].x } : null });
 
 /**

@@ -27,6 +27,7 @@ import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { londonDate } from '../terminal/mediaCore.js';
 import { editorPack, EDITOR_SYSTEM, editorPrompt, editPass, readingStats, EDITOR_VERSION } from './helixEditorCore.js';
 import { gradeWatch } from './helixLetterData.js';
+import { sinceLast } from './helixLetterLead.js';
 import { correctFields, correctionNote, consistencyRecord } from './helixConsistency.js';
 import { pushOk } from './helixBroadcast.js';
 
@@ -71,11 +72,11 @@ export async function mount(app, deps) {
     if (calls.n >= EDITOR_DAY_CAP) return { ok: false, error: `the editor's budget for today (${EDITOR_DAY_CAP} calls) is used` };
     calls.n++; running.add(e.id);
     // the last issue's watch levels, graded in code against this issue's Levels Map (the Editor is told, and the page prints the result)
-    let graded = [];
-    try { const pe = prevEntry?.id ? await r2.getJSON(editKey(prevEntry.id)).catch(() => null) : null; graded = gradeWatch(pe?.fields?.three, e.levels).map(g => ({ ...g, from: prevEntry.id })); } catch { graded = []; }
+    let graded = [], since = null;
+    try { const pe = prevEntry?.id ? await r2.getJSON(editKey(prevEntry.id)).catch(() => null) : null; since = sinceLast(pe?.fields, prevEntry, e); graded = gradeWatch(pe?.fields?.three, e.levels).map(g => ({ ...g, from: prevEntry.id })); } catch { graded = []; }
     // QUOTE THE CORE (2026-12-22): the day's core facts go into the pack and guard what comes back; none (a read failed) = the Editor runs as before
     let facts = null; try { facts = typeof deps.coreFacts === 'function' ? await deps.coreFacts(e.date) : null; } catch { facts = null; }
-    const t0 = Date.now(), pack = editorPack({ ...e, graded }, prevEntry, facts);
+    const t0 = Date.now(), pack = editorPack({ ...e, graded, since }, prevEntry, facts);
     let rec;
     try {
       // A NUMBER NEVER TRAVELS ALONE (2026-12-19): the morning story's context rules drop a field that raises funding, credit, positioning or currencies without its context
@@ -91,7 +92,7 @@ export async function mount(app, deps) {
       const check = typeof deps.publishedClaims !== 'function' ? null : f => {
         const parts = [['headline', [f.headline, f.dek].filter(Boolean).join('. ')], ...(f.three ?? []).map((x, i) => [`three things ${i + 1}: ${x.title}`, `${x.text} ${x.watch ?? ''}`]),
           ['the story', f.story ? `${f.story.text} ${(f.story.cards ?? []).map(c => `${c.title}: ${c.text}`).join(' ')}` : ''], ...Object.entries(f.chapters ?? {}).map(([id, c]) => [`chapter ${id}`, c.text]),
-          ['follow-up', f.followUp?.answer ?? ''], ['word of the day', f.word?.text ?? '']];
+          ['follow-up', f.followUp?.answer ?? ''], ['word of the day', f.word?.text ?? ''], ['since the last issue', (f.since?.items ?? []).map(x => `${x.said} ${x.happened}`).join(' ')]];
         return deps.publishedClaims({ date: e.date, what: 'the Helix Letter\'s AI Editor text (headline, three things, story, chapters)', parts, rules, label: `helix-letter-claims:${e.id}` }).catch(err => ({ error: String(err?.message ?? err).slice(0, 200) }));
       };
       const p = await editPass({ pack, rules, facts, write, check }), r = p.r;
