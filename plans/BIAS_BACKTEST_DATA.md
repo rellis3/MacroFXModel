@@ -70,6 +70,17 @@ CH (SNB spot 1988-2025-07, then interpolated), US (FRED). 2y yield shock and dol
 | NZD 2-year | RBNZ blocks our pulls (owner: leave blank) | none | - |
 | Euro / yen positioning beyond COT | not held | Japan MoF weekly portfolio flows, JPX trading by investor type (step 2) | - |
 
-## Step 2 (not started)
+## Step 2 (2026-12-23)
 
-MoF weekly flows, JPX investor-type trading, ifo components, IBKR TONA and SARON futures (record forward).
+Owner go on 2026-12-23. Still data only: no backtest.
+
+| Data | File (gitignored) | Coverage | Script | Point-in-time use |
+|---|---|---|---|---|
+| Japan MoF weekly portfolio flows | `data/pit_macro/jp/mof_weekly.csv` | 1,145 weeks, 2005-01 to now, no gaps | `scripts/backtest_data/fetch_japan_flows.py --only mof` | `released` = week end (Saturday) + 5 days, the Thursday 08:50 JST release. MoF publishes no weekly vintages: the file is the latest figures |
+| JPX trading by investor type (Tokyo & Nagoya, value) | `data/pit_macro/jp/jpx_weekly.csv` | 570 weeks, 2016-01 to now | same script, `--only jpx` | `released` = week end + 6 days (JPX: 4th business day, 15:30 JST) |
+| EU business and consumer surveys (the ifo stand-in) | `data/pit_macro/eu_surveys/latest.csv`, `first_print.csv`, `revisions.json` | monthly 1985-01 to now, DE EA EU FR IT ES NL UK and others: industry, services, retail, construction, consumer, ESI, employment expectations | `scripts/backtest_data/fetch_eu_surveys.py` | `known_by` = 1st of the next month. Vintages only from 2023-06 (42 stored); before that the latest values are used |
+
+Notes:
+- JPX changed its weekly file on 2026-09-14 (`stock_1_w_*.xlsx`): one wide sheet, each investor split into cash and margin and foreigners into institutions and individuals. The parser adds the parts back to the old totals, and the series runs on across the switch without a step. Its trust banks and insurers columns exist only in the new layout.
+- ifo itself could not be pulled: ifo.de answers scripted downloads with a bot-check page. The Commission survey covers the same sectors for Germany. Its revisions are small: German ESI moves a median 0.5 points between first print and now (p90 1.2) against a standard deviation of 9.8; industry 0.2 points, services 0.4.
+- IBKR TONA and SARON futures: not added. IB Gateway was listening on 4002 but its API never finished the handshake on 2026-12-23 (three tries). When it answers: find the contract symbols (`reqContractDetails` / `reqMatchingSymbols`), add the roots to `scripts/ibkr/contracts.py` as phase-2 strips, and the existing 30-minute job records them forward. IBKR serves only about 2 years back, so this is a forward record, not history.
