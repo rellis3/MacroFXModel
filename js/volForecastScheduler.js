@@ -612,7 +612,8 @@ export async function runVolForecast(targetDate) {
       // (daily-brief consumers skip instruments that aren't in this object).
       const prev = _lastGoodForecastFor(cfg.name);
       if (prev) {
-        instruments[cfg.name] = { ...prev.f, stale: true, carried_from: prev.date };
+        const { range_line: _line, ...held } = prev.f;   // an earlier session's range line does not come with it (js/core/rangeLine.js stamps, or carries, this session's own)
+        instruments[cfg.name] = { ...held, stale: true, carried_from: prev.date };
         console.warn(`[VOL-FORECAST] ${cfg.name} carrying forward forecast from ${prev.date}`);
       }
     }

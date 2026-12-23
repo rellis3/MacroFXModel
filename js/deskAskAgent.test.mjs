@@ -588,3 +588,13 @@ test('the evaluation set: the four new cases and the dry run through the real lo
   assert.match(g('call-gold', 'Bottom line: gold is SHORT, an untested lean.', { noTail: true }), /a "Data used" line written by code/);
   assert.equal(bodyOf('Bottom line: x.\n\nWarning: y\nData used: z.'), 'Bottom line: x.');
 });
+
+// 2026-12-23 (owner: "wire in the others now"): what the terminal shows, the Ask agent can read
+test('the bigger-day signals, the Nasdaq rates line, the line touches and range used are offered; a jobs question looks the jobs read up', async () => {
+  const { prefetchPlan } = await import('./deskAskAgent.js');
+  for (const k of ['range-pressure', 'nq-rates', 'line-touch', 'range-used']) assert.ok(CORE_DATASETS[k], k);
+  assert.match(CORE_DATASETS['range-pressure'], /never direction/); assert.match(CORE_DATASETS['line-touch'], /never which way/); assert.match(CORE_DATASETS['nq-rates'], /Nasdaq only/);
+  assert.ok(prefetchPlan('How did the US jobs report land?', 'release', ['core', 'engine', 'release_impact']).some(c => c.tool === 'engine' && c.args.key === 'jobs-read' && c.args.path === 'countries.US.0'));
+  assert.ok(prefetchPlan('What did the UK jobs report say?', 'release', ['engine']).some(c => c.args.path === 'countries.GB.0'));
+  assert.ok(!prefetchPlan('What does CPI do to gold?', 'release', ['core', 'engine', 'release_impact']).some(c => c.tool === 'engine'));
+});

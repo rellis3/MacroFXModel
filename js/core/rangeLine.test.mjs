@@ -70,6 +70,12 @@ const stored = RU.coreStore({ date: '2026-12-22', live, latest: fc, dated: { ...
 assert.equal(RL.stampForecast(fc, { instruments: {}, adjusted: [], skipped: [] }), fc, 'nothing built: not stamped, the next try may succeed');
 assert.equal(RL.stampForecast({ ...fc, instruments: { NQ: { ...fc.instruments.NQ, stale: true }, WTI: fc.instruments.WTI } }, built, { now: NOW }).range_line, undefined, 'a carried-over market is not given a new line');
 
+// a remake that has lost its implied vol keeps the earlier line; another session's never does
+const noIv = { ...built, instruments: { NQ: { ladder: { ...chosen, form: 'persist', hl: lad(2.43) } } } };
+assert.equal(RL.stampForecast(fc, noIv, { now: NOW, prev: on }).instruments.NQ.range_line.ladder.hl.p50, 1.96); assert.equal(RL.stampForecast(fc, noIv, { now: NOW }).instruments.NQ.range_line.ladder.hl.p50, 2.43);
+assert.equal(RL.stampForecast(fc, noIv, { now: NOW, prev: { ...on, session_date: '2026-12-22' } }).instruments.NQ.range_line.ladder.hl.p50, 2.43);
+assert.match(RL.lineTag(RL.stampForecast(fc, noIv, { now: NOW }).instruments.NQ).words, /no implied vol/);
+
 // ── every file that reads the export ladder says whether it follows the switch or is pinned
 const lists = new Set([...Object.keys(RL.FOLLOWS), ...Object.keys(RL.PINNED), 'js/core/rangeLine.js', 'js/core/registry.js', 'js/deskEvidence.js']), missing = [];
 const files = [...fs.readdirSync(root).filter(f => /\.html$|^server\.js$|^_worker\.js$/.test(f)), ...(function walk(d) { return fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(`${d}/${e.name}`) : /\.js$/.test(e.name) ? [`${d}/${e.name}`] : [])); })('js')];

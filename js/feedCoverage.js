@@ -41,7 +41,7 @@ export const FEEDS = [
     source: 'Cboe daily index files, MOVE from ICE', grade: 'institutional', newsletter: 'both',
     how: 'n.volatility from nlStrips prints the Fear gauges table in the Commodities, fear and credit section, and VIX is also a tile in The numbers.',
     verdict: 'vix-inversion', trap: 'Cboe files can answer 403 to non-browser clients, and a stale last row reads as a calm market.' },
-  { id: 'range-pressure-gauge', label: 'Range pressure gauge: validated bigger-day signals', endpoint: null, module: 'js/rangePressure.js', kind: 'volatility',
+  { id: 'range-pressure-gauge', label: 'Range pressure gauge: validated bigger-day signals', endpoint: '/api/core/range-pressure', module: 'js/core/rangePressure.js', kind: 'volatility',
     source: 'own model on Cboe VIX family and index prices', grade: 'own-model', newsletter: 'both',
     how: 'n.rangePressure prints the section Is today set up for a bigger day than usual, with each ledger signal on or off.',
     verdict: 'vol-curve-front', trap: 'Zero signals on means no validated reason for a wider day, not a quiet day.' },

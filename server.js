@@ -9746,9 +9746,8 @@ const _askCoreStores = () => ({
   'bias-call': () => _coreBiasCallStore(), 'catalysts': _coreCatalystsStore, 'macro-outlook': _coreMacroOutlookStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore,
   'event-calendar': _coreEventCalendarStore, 'session-refs': _coreSessionRefsStore,
-  // 2026-12-23: the same reads the terminal shows (js/terminal/sizeReads.js), and the jobs-report read the Macro tab has
+  // 2026-12-23: the same reads the terminal shows (js/terminal/sizeReads.js). The jobs-report read is the engine tool's (jobs-read)
   'range-used': () => _coreRuStore(), 'range-pressure': () => _coreRpStore(), 'nq-rates': () => _coreNqrStore(), 'line-touch': () => _coreLtStore(),
-  'jobs-read': async () => { const j = await _coreLocal('jobs-read?n=2'); if (!j) throw new Error('the jobs read did not answer'); return _coreWrapEngine('jobs-read', j, { envelope: (await import('./js/core/registry.js')).envelope }); },
 });
 // One question through the agent, shared by the Desk Terminal / Helix route (owner cookie) and the phone route (bearer token). `who` picks a
 // specialist (js/deskAskAgent.js SPECIALISTS), else it is read from the question ("ask rates ..."). Returns { status, body }.
@@ -34171,19 +34170,21 @@ mountFuturesBars(app);
 const _rlFreezeMs = date => _dsLondonMs(date, _RL_FREEZE);
 async function _rlStamp(fc) {
   const ohlc = await ensureOhlcCache();
-  return _rlStampForecast(fc, buildPersistInstruments(fc, ohlc, VOL_INSTRUMENTS, undefined, await _persistIvByName(ohlc, fc)), { now: Date.now() });
+  return _rlStampForecast(fc, buildPersistInstruments(fc, ohlc, VOL_INSTRUMENTS, undefined, await _persistIvByName(ohlc, fc)), { now: Date.now(), prev: forecastState.latest });
 }
 forecastState.stampLine = async (fc, prev) => {
   const act = _rlAction({ on: svcEnabled('chosenRangeLine'), forecast: fc, prev, now: Date.now(), freezeMs: _rlFreezeMs(fc.session_date) });
   return act === 'stamp' ? _rlStamp(fc) : act === 'carry' ? _rlCarry(fc, prev) : fc;
 };
-svcInterval('chosenRangeLine', async () => {   // scheduled only while the switch is on
+async function _rlTick() {   // scheduled only while the switch is on
   const L = forecastState.latest; if (!L?.session_date || Date.now() >= _rlFreezeMs(L.session_date)) return;
   const next = await _rlStamp(L);
   if (next === L || forecastState.latest !== L) return;   // nothing built, or a new forecast landed meanwhile (it stamped itself)
   forecastState.latest = next; forecastState.history = [next, ...forecastState.history.filter(h => h.session_date !== next.session_date)].slice(0, 5);
   const json = JSON.stringify(next); await kv.put('vol_forecast_latest', json); await kv.put(`vol_forecast_${next.session_date}`, json);
-}, 30 * 60_000);
+}
+svcInterval('chosenRangeLine', () => _rlTick().catch(e => console.warn('[range line]', e.message)), 30 * 60_000);
+svcTimeout('chosenRangeLine', () => _rlTick().catch(e => console.warn('[range line]', e.message)), 2 * 60_000);   // after a restart (the switch was just turned on): the coming session, if its line is not fixed yet
 app.get('/api/vol-forecast/persist-ladder/json', async (req, res) => {
   if (!forecastState.latest) return res.status(202).json({ ok: false, error: 'forecast not ready' });
   // ?line=site: with the switch on, the very line this session was stamped with, so the Daily Plan and the desk cards cannot differ from range used

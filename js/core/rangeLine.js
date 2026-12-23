@@ -67,13 +67,17 @@ export function stampedLadders(fc) {
 
 /**
  * Stamp a forecast with the chosen line. built: js/forecastLadderPersist.js buildPersistInstruments() on this forecast ({ instruments, adjusted, skipped }).
+ * A market whose implied vol was held on the earlier stamp and is missing now (a feed that timed out) keeps the earlier line: a remake may improve a line, never strip it.
  * Returns a NEW forecast; every existing field of every market is untouched. A market carried over stale from an earlier session is left on the export line.
  */
-export function stampForecast(fc, built, { now = Date.now() } = {}) {
+export function stampForecast(fc, built, { now = Date.now(), prev = null } = {}) {   // prev: this session's earlier stamp, when the line is being remade
   if (!fc?.instruments || !built) return fc;
   const at = new Date(now).toISOString(), on = new Set((built.adjusted ?? []).map(a => a.name)), why = Object.fromEntries((built.skipped ?? []).map(s => [s.name, s.reason])), instruments = {};
   let n = 0;
+  const held = prev?.session_date === fc.session_date ? prev?.instruments ?? {} : {};
   for (const [k, f] of Object.entries(fc.instruments)) {
+    const was = held[k]?.range_line, lost = was?.id === 'chosen' && was.form === 'persist+iv' && built.instruments?.[k]?.ladder?.form !== 'persist+iv' && !f?.stale;
+    if (lost) { n++; instruments[k] = { ...f, range_line: was }; continue; }
     const lad = on.has(k) && !f?.stale ? built.instruments?.[k]?.ladder : null;
     if (usable(lad)) { n++; instruments[k] = { ...f, range_line: { id: 'chosen', form: lad.form ?? null, madeAt: at, ladder: lad } }; }
     else instruments[k] = { ...f, range_line: { id: 'export', why: f?.stale ? 'carried over from an earlier session' : /no persistence params/.test(why[k] ?? '') || !why[k] ? NOT_COVERED : `the chosen line could not be built (${why[k]})`, madeAt: at } };
@@ -107,7 +111,7 @@ export function carryStamp(fc, prev) {
 /** What a small payload carries about the line (no ladder): null when the forecast was made with the switch off, so nothing is added to it. */
 export function lineTag(fc) {
   const l = lineOf(fc); if (!l.stamped) return null;
-  return { id: l.id, words: LINE_WORDS[l.id], ...(l.form ? { form: l.form } : {}), ...(l.why ? { why: l.why } : {}) };
+  return { id: l.id, words: l.form === 'persist' ? 'the chosen line: persistence, no implied vol' : LINE_WORDS[l.id], ...(l.form ? { form: l.form } : {}), ...(l.why ? { why: l.why } : {}) };
 }
 /** One market of the CORE vol-forecast dataset (js/core/volForecast.js instrumentOf): the day's lines a screen should print. On the chosen line they come from its
  *  own fit; otherwise the fields that market always printed (hl_median, oh_median ...), unchanged. A stamped market the chosen line does not cover: the export ladder's own figures. */
@@ -121,7 +125,7 @@ export function dayLinesOf(i) {
 export function tagWords(tag, { short = false } = {}) {
   if (!tag) return '';
   if (short) return tag.id === 'chosen' ? 'chosen line' : 'older line';
-  return tag.id === 'chosen' ? `on ${LINE_WORDS.chosen}` : `on ${LINE_WORDS.export}: ${tag.why ?? NOT_COVERED}`;
+  return tag.id === 'chosen' ? `on ${tag.words ?? LINE_WORDS.chosen}` : `on ${LINE_WORDS.export}: ${tag.why ?? NOT_COVERED}`;
 }
 
 /**

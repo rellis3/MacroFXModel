@@ -44,7 +44,6 @@ export const CORE_DATASETS = {
   'range-pressure': 'BIGGER-DAY SIGNALS: how many of the tested "expect a wider day" findings are on at the last daily closes, each with its reading, date and evidence grade. Size only, never direction. path "line" for the count, "rows" for each',
   'nq-rates': 'how much of the Nasdaq\'s daily moves US rates explain over the last 120 sessions, with its date and a plain regime word (context only; the Nasdaq only, no other index). path "line"',
   'line-touch': 'markets that touched one of the vol engine\'s lines in the last hour, with the chance that the hour after the touch is a big one beside the usual chance (size only, never which way). path "markets.EURUSD", or "markets" for all',
-  'jobs-read': 'the latest employment report per country (US, GB, CA, AU, NZ) read as one score from -1 weaker to +1 stronger than forecast, with every part: a description of the report, not a forecast of the market. path "countries.US.0.text"',
   'swing-bias': 'the layered currency ranking that feeds the kept call (an INPUT to bias-call, never the call itself)',
   'swing-book': 'the swing book the kept call is built from (the model book\'s multi-day positions; the call on a market is bias-call)',
   'macro-regime': 'the macro regime classification',
@@ -78,7 +77,7 @@ export const SPECIALISTS = {
     lane: 'positioning: COT, options open interest, crowding and currency strength', words: ['flow', 'flows', 'positioning', 'cot', 'options'] },
   vol: { name: 'Vol', voice: 'bm_fable', analysts: ['vol_iv', 'levels_structure'], datasets: ['vol-forecast', 'range-used', 'range-pressure', 'line-touch', 'intraday-levels', 'session-refs', 'risk-state', 'oi'],
     lane: 'volatility, expected ranges and the levels the desk measures', words: ['vol', 'volatility', 'ranges', 'range', 'levels'] },
-  calendar: { name: 'Calendar', voice: 'bm_george', analysts: ['events_news', 'macro_economy'], datasets: ['event-calendar', 'catalysts', 'surprise-z', 'macro-series', 'econ-levels', 'jobs-read'],
+  calendar: { name: 'Calendar', voice: 'bm_george', analysts: ['events_news', 'macro_economy'], datasets: ['event-calendar', 'catalysts', 'surprise-z', 'macro-series', 'econ-levels'],
     lane: 'the economic calendar, data releases, surprises and the news', words: ['calendar', 'events', 'event', 'data', 'releases', 'earl', 'news'] },
   markets: { name: 'Markets', voice: 'bm_george', analysts: ['global_market', 'credit_funding'], datasets: ['bias-call', 'risk-state', 'macro-regime', 'ccy-strength', 'catalysts', 'range-pressure', 'nq-rates'],
     lane: 'cross-asset markets: equities, risk appetite, credit and the regime', words: ['markets', 'market', 'mark', 'risk', 'credit'] },
@@ -256,7 +255,7 @@ RULES
 - A day's expected range is the forecast median day range (core vol-forecast hl_p50) with the forecast's date. Credit is the credit board's level, percentile
   with its window and change with its window. A policy rate or a 2-year figure is core rates-read's, with its date.
 - Whether to expect a bigger day: core range-pressure (how many tested signals are on, with the date of the closes) and, for the hour after a line is touched, core line-touch. Both are size only: never turn one into a direction. How far the day has gone is core range-used. Whether rates are moving the Nasdaq: core nq-rates, context only.
-- A jobs report is read as core jobs-read reads it, mixed parts included: the score describes the report, not the market.
+- A jobs report (US, GB, CA, AU, NZ) is read as the jobs-read engine reads it (engine jobs-read, path "countries.US.0.text"), mixed parts included: the score, from -1 weaker to +1 stronger than forecast, describes the report, not what the market does next.
 - What a release has done to a market (release_impact): sizes with their counts; under 10 cases there is no figure; never which way the next print goes.
 - When a lookup failed or came back stale, say so in the answer. (A "Data used" line with every lookup's as-of and stale flag is added by code after you write.)
 - When a finding in the Evidence Book bears on the question, respect its verdict (a null is a null).
@@ -301,6 +300,9 @@ export function normaliseCalls(j) {
 /** Sources as short strings, whatever the model sent (strings, or { tool, args } objects). */
 const sourceList = a => (Array.isArray(a) ? a : a ? [a] : []).slice(0, 12).map(x => (typeof x === 'string' ? x : x && typeof x === 'object' ? [x.tool ?? x.name ?? x.source ?? '', x.args ? JSON.stringify(x.args) : x.dataset ?? x.id ?? ''].filter(Boolean).join(' ') : String(x)));
 
+// a question about an employment report gets the jobs read (one score for the whole report, its parts shown) beside the reaction study
+const JOBS_Q = /\b(?:jobs?|payrolls?|nfp|non-?farm|unemployment|employment report|labou?r market)\b/i;
+const JOBS_CC = [[/\b(?:UK|British|Britain|sterling|GBP|claimant)\b/i, 'GB'], [/\b(?:Canad\w*|CAD)\b/i, 'CA'], [/\b(?:Australia\w*|Aussie|AUD)\b/i, 'AU'], [/\b(?:New Zealand|Kiwi|NZD)\b/i, 'NZ']];
 /**
  * SPEED: the lookups the question obviously needs, made before the first model call, in parallel, so a round trip is saved (DeepSeek answers
  * at a few dozen tokens a second; every round is a full call). Only tools on offer; at most MAX_CALLS_PER_STEP + 1.
@@ -312,7 +314,7 @@ export function prefetchPlan(q, kind, names = []) {
   const mk = first ? bookKey(first) : null;
   if (kind === 'catch-up') return [];
   if (kind === 'call' || kind === 'advice') { add('core', { dataset: 'bias-call', path: mk ? `calls.${mk}` : 'summary' }); if (first && kind === 'advice') add('core', { dataset: 'vol-forecast', path: `instruments.${mk}` }); return plan; }
-  if (kind === 'release') { add('release_impact', { release: String(q).slice(0, 160), ...(first ? { market: word || first } : {}) }); add('core', { dataset: 'event-calendar' }); return plan; }
+  if (kind === 'release') { add('release_impact', { release: String(q).slice(0, 160), ...(first ? { market: word || first } : {}) }); add('core', { dataset: 'event-calendar' }); if (JOBS_Q.test(q)) add('engine', { key: 'jobs-read', path: `countries.${JOBS_CC.find(([rx]) => rx.test(q))?.[1] ?? 'US'}.0` }); return plan; }
   if (kind === 'my-book') { add('positions', {}); return plan; }
   if (kind === 'priced') { add('core', { dataset: 'cb-pricing' }); add('core', { dataset: 'event-calendar' }); return plan; }
   if (kind === 'concept') { add('library', { query: String(q).slice(0, 120) }); return plan; }
