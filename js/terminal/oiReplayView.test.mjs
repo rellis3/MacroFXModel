@@ -35,6 +35,10 @@ ok(code.includes('{ hidden, T: clockT() }'), 'the day strip shows nothing of a d
 const flow = read('js/terminal/oiFlowView.js');
 ok(code.includes('T: clockT(), replay: replay(), blind })') && flow.includes('F.indexAt(d.s, v.T)') && (code.match(/flow\?\.sync\(\)/g) || []).length >= 4, 'the strike captures are read up to the replay clock only');
 ok(flow.includes('This is not a signal') && flow.includes('does not say who started the trade') && flow.includes("Future${blind ? '' :"), 'the panel says what it cannot show, and hides the contract month on a blind day');
+// the dock: both panels have a place to live and a way back, and the chart is told when its room changes
+const dk = read('js/terminal/oiDock.js');
+ok(['ticket', 'day'].every(p => code.includes(`data-pane="${p}"`) && code.includes(`data-rail="${p}"`)) && code.includes("phase === 'before'"), 'the day and the ticket are dockable panels, each with a rail button');
+ok(!/fetch|\/api\//.test(dk) && code.includes('reveal(date)'), 'the dock talks to nothing; picking a day brings it into view');
 // theme
 ok(!/#[0-9a-fA-F]{3,8}\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'the stylesheet uses theme tokens only');
 ok(code.includes("'themechange'") && !/var\(--\$\{/.test(code), 'canvas colours are read from the theme and repainted on a theme change');

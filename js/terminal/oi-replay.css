@@ -27,9 +27,12 @@
 .or-rng input[type="range"] { width: 110px; accent-color: var(--pur); }
 .or-num { width: 64px; background: var(--bg1); color: var(--tx); border: 1px solid var(--line2); border-radius: 6px; padding: 3px 6px; font: 600 11px var(--mono); }
 
-.or-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 12px; align-items: start; }
+.or-grid { --or-dock-w: 420px; display: grid; grid-template-columns: minmax(0, 1fr) 12px var(--or-dock-w) 30px; align-items: start; }
+.or-grid.nodock { grid-template-columns: minmax(0, 1fr) 12px 0 30px; }
+/* the tab uses the whole window, not the page's 1440px column (owner 2026-12-23: a bigger chart) */
+@media (min-width: 1101px) { #oireplay { width: calc(100vw - 56px); margin-left: calc(50% - 50vw + 28px); } }
 .or-main { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.or-wrap { position: relative; height: min(66vh, 640px); min-height: 380px; background: var(--bg1); border: 1px solid var(--line2); border-radius: 12px; overflow: hidden; }
+.or-wrap { position: relative; isolation: isolate; height: clamp(440px, calc(100vh - 210px), 1200px); background: var(--bg1); border: 1px solid var(--line2); border-radius: 12px; overflow: hidden; }
 .or-chart { position: absolute; inset: 0; z-index: 0; }
 .or-ov { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .or-chips { position: absolute; left: 10px; top: 38px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 3; max-width: 70%; }
@@ -59,8 +62,29 @@
 .or-bg-up { background: var(--up); } .or-bg-dn { background: var(--dn); } .or-bg-flat { background: var(--flat); } .or-bg-tx { background: var(--pur3); } .or-bg-none { background: var(--line3); }
 .or-none { margin: 0; align-self: center; }
 
-.or-right { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.or-side { background: var(--bg2); border: 1px solid var(--line2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; max-height: calc(min(66vh, 640px) + 130px); overflow: auto; }
+/* the dock (js/terminal/oiDock.js): panels beside the chart, a drag handle for their width, a rail to open and close them */
+.or-right { display: flex; flex-direction: column; gap: 10px; min-width: 0; position: sticky; top: 64px; max-height: calc(100vh - 80px); }
+.or-size { align-self: stretch; cursor: col-resize; touch-action: none; position: relative; }
+.or-size::after { content: ''; position: absolute; left: 5px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: transparent; }
+.or-size:hover::after, .or-size:focus-visible::after { background: var(--pur2); } .or-size:focus-visible { outline: none; }
+.nodock .or-size { visibility: hidden; }
+.or-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg2); border: 1px solid var(--line2); border-radius: 12px; overflow: hidden; }
+.or-pane[hidden] { display: none; }
+.or-right:has(.or-pane.float) { z-index: 32; }   /* sticky makes its own layer, so the layer itself is lifted over the page */
+.or-pane[data-pane="ticket"] { flex: 0 0 auto; max-height: calc((100vh - 80px) * .6); } .or-pane[data-pane="day"] { flex: 0 1 auto; min-height: 220px; }
+.or-pane > .or-prac, .or-pane > .or-side { border: 0; border-radius: 0; max-height: none; flex: 1 1 auto; min-height: 0; overflow: auto; }
+.or-ph { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 5px 6px 5px 14px; border-bottom: 1px solid var(--line); }
+.or-pb { display: inline-flex; gap: 2px; }
+.or-pb button { background: none; border: 0; border-radius: 6px; width: 26px; height: 22px; color: var(--tx3); font: 600 14px var(--sans); cursor: pointer; }
+.or-pb button:hover { background: var(--bg3); color: var(--tx); }
+.or-pane.float { position: fixed; z-index: 32; max-height: none; resize: both; box-shadow: 0 24px 60px rgba(0,0,0,.5); border-color: var(--line3); }
+.or-pane.float .or-ph { cursor: move; touch-action: none; user-select: none; background: var(--bg3); }
+.or-prac > .or-h:first-child .or-k, .or-side > .or-h:first-child .or-k { display: none; }   /* the panel's own title bar names it */
+.or-rail { position: sticky; top: 64px; display: flex; flex-direction: column; gap: 6px; padding-left: 6px; }
+.or-rail button { writing-mode: vertical-rl; background: var(--bg2); border: 1px solid var(--line2); border-radius: 8px; padding: 12px 3px; color: var(--tx3); font: 600 11px var(--mono); cursor: pointer; }
+.or-rail button:hover { color: var(--tx); }
+.or-rail button[aria-pressed="true"] { background: rgba(var(--purrgb), .18); color: var(--pur2); }
+.or-side { background: var(--bg2); border: 1px solid var(--line2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow: auto; }
 .or-side > * { flex: 0 0 auto; }
 .or-side > .or-seg { align-self: flex-start; }
 .or-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
@@ -74,7 +98,7 @@
 .or-warn { font-size: 11.5px; color: var(--gold); }
 .or-tblwrap { max-height: 250px; overflow: auto; }
 .or-tblwrap .or-tbl { table-layout: fixed; }
-.or-c-px { width: 76px; } .or-c-aw { width: 48px; } .or-c-rx { width: 100px; }
+.or-c-px { width: 76px; } .or-c-aw { width: 48px; } .or-c-rx { width: 116px; }
 .or-tbl { width: 100%; border-collapse: collapse; font: 500 11.5px var(--mono); }
 .or-tbl th { text-align: left; font-weight: 600; font-size: 10.5px; color: var(--tx3); padding: 4px 6px 4px 0; border-bottom: 1px solid var(--line2); white-space: nowrap; position: sticky; top: 0; background: var(--bg2); }
 .or-tbl td { padding: 4px 6px 4px 0; border-bottom: 1px solid var(--line); color: var(--tx); white-space: nowrap; }
@@ -139,13 +163,17 @@
 .or-ctx p { margin: 2px 10px 4px; font-size: 11px; line-height: 1.4; }
 .op-mh { padding: 4px 10px 6px; font: 700 12px var(--mono); color: var(--gold); }
 .op-mh .muted { font-weight: 500; font-size: 11px; }
-@media (max-width: 1100px) { .or-grid { grid-template-columns: minmax(0, 1fr); } .or-side { max-height: none; } }
+@media (max-width: 1100px) {
+  .or-grid, .or-grid.nodock { grid-template-columns: minmax(0, 1fr); gap: 12px; } .or-size, [data-dock="float"] { display: none; }
+  .or-right { position: static; max-height: none; } .or-pane[data-pane] { max-height: none; }
+  .or-rail { position: static; flex-direction: row; order: -1; padding: 0; justify-content: flex-end; } .or-rail button { writing-mode: horizontal-tb; padding: 4px 12px; }
+}
 @media (max-width: 720px) { .or-wrap { height: 58vh; min-height: 320px; } .or-sep { display: none; } .or-status { margin-left: 0; text-align: left; flex-basis: 100%; } .or-chips { max-width: 92%; } }
 /* the tab's own scrollers follow the theme (owner's screenshot, 2026-12-21: white bars in the levels table and the capture-days strip) */
-.or-days, .or-side, .or-tblwrap, .or-pop, .op-tbl, .op-hist > div { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
-.or-days::-webkit-scrollbar, .or-side::-webkit-scrollbar, .or-tblwrap::-webkit-scrollbar, .or-pop::-webkit-scrollbar { width: 8px; height: 8px; }
-.or-days::-webkit-scrollbar-thumb, .or-side::-webkit-scrollbar-thumb, .or-tblwrap::-webkit-scrollbar-thumb, .or-pop::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
-.or-days::-webkit-scrollbar-track, .or-side::-webkit-scrollbar-track, .or-tblwrap::-webkit-scrollbar-track, .or-pop::-webkit-scrollbar-track { background: transparent; }
+.or-days, .or-side, .or-prac, .or-tblwrap, .or-pop, .op-tbl, .op-hist > div { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+.or-days::-webkit-scrollbar, .or-side::-webkit-scrollbar, .or-prac::-webkit-scrollbar, .or-tblwrap::-webkit-scrollbar, .or-pop::-webkit-scrollbar { width: 8px; height: 8px; }
+.or-days::-webkit-scrollbar-thumb, .or-side::-webkit-scrollbar-thumb, .or-prac::-webkit-scrollbar-thumb, .or-tblwrap::-webkit-scrollbar-thumb, .or-pop::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
+.or-days::-webkit-scrollbar-track, .or-side::-webkit-scrollbar-track, .or-prac::-webkit-scrollbar-track, .or-tblwrap::-webkit-scrollbar-track, .or-pop::-webkit-scrollbar-track { background: transparent; }
 .or-dates { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; font-size: 11px; }
 .or-dates input { background: var(--bg2); color: var(--tx); border: 1px solid var(--line2); border-radius: 8px; padding: 5px 6px; font: 600 11px var(--mono); }
 .or-dates .btn { padding: 5px 10px; }
