@@ -31,14 +31,15 @@ export const agrees = (raw, core) => fin(core) && Math.abs(Math.abs(Number(raw))
 const fmt = (v, dp) => Math.abs(v).toFixed(dp);
 
 // ───────────────────────── the day's core facts ─────────────────────────
-export const RISK_WORDS = ['risk-on', 'risk-off', 'neutral'];
+// The word is the core's own (its `direction`; the state-risk engine's `state` is the same word by construction: js/core/stateRisk.js). It is printed, never
+// decided here: js/core/stateWords.test.mjs fails any file but the engine that writes a risk state word itself.
 /**
  * The core's risk answer from the /api/core/risk-state envelope: { word, score, closes (the date of the newest close behind it), issued, stale, staleWhy, line }.
  * word is null when the core withholds its direction (a failed quality check): Helix then says no risk word at all. null when there is no envelope.
  */
 export function riskFact(env) {
   const d = env?.data; if (!d || typeof d !== 'object' || env.ok === false) return null;
-  const word = RISK_WORDS.includes(d.direction) ? d.direction : null, score = fin(num(d.score)) ? num(d.score) : null;
+  const said = d.direction ?? d.state, word = typeof said === 'string' && /^[a-z][a-z-]{2,20}$/.test(said) ? said : null, score = fin(num(d.score)) ? num(d.score) : null;
   // the date of the closes behind it: the VIX close when held (a US cash close), else the newest driver's (00:00 UTC is the end of the day before)
   const ts = Object.values(d.components ?? {}).map(c => Date.parse(c?.asOf ?? '')).filter(fin), vx = Date.parse(d.components?.vixLevel?.asOf ?? '');
   const closes = fin(vx) ? new Date(vx - 60_000).toISOString().slice(0, 10) : ts.length ? new Date(Math.max(...ts) - 60_000).toISOString().slice(0, 10) : null;
