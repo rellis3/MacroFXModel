@@ -32,16 +32,18 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
   sec.dataset.mounted = '1';
   const getJson = fetchJson ?? (async url => { try { const r = await win.fetch(url, { credentials: 'same-origin' }); return await r.json(); } catch { return { ok: false, error: 'The server did not answer.' }; } });
   const tc = n => win.themeColor?.(n) || win.getComputedStyle(doc.documentElement).getPropertyValue(`--${n}`).trim();
-  const DEF = { pace: 'normal', voice: 'off', readAll: false, chime: true, mute: [] };
+  const DEF = { focus: true, pace: 'normal', voice: 'off', readAll: false, chime: true, mute: [] };
   const prefs = (() => { try { return { ...DEF, ...(JSON.parse(win.localStorage.getItem(LS) || '{}') || {}) }; } catch { return { ...DEF }; } })();
   if (!Array.isArray(prefs.mute)) prefs.mute = [];
   const save = () => { try { win.localStorage.setItem(LS, JSON.stringify(prefs)); } catch { /* storage blocked */ } };
 
   sec.innerHTML = `<div class="hl-bar">
 <button type="button" class="hl-air" id="hl-air" aria-pressed="false" title="Start or stop the channel. On air, it keeps running while you use other tabs."><span class="dot"></span><span id="hl-air-t">GO ON AIR</span></button>
+<button type="button" class="hl-set" id="hl-set" aria-expanded="false">⚙ Settings</button>
 <label>Voice <select id="hl-voice"><option value="off">Off</option><option value="browser">Browser voice (free)</option><option value="helix">Helix voice</option></select></label>
 <label title="Off: the voice reads breaking items only. On: it reads every screen too."><input type="checkbox" id="hl-readall"> Read every screen</label>
 <label>Pace <select id="hl-pace"><option value="fast">Fast</option><option value="normal">Normal</option><option value="slow">Slow</option></select></label>
+<label title="While you are on air and on this tab, the terminal's own price and headline carousels, the stress strip and the globe step aside. They come back when you go off air or change tab."><input type="checkbox" id="hl-focus"> Hide the terminal's tickers</label>
 <label><input type="checkbox" id="hl-chime"> Chime</label>
 <details class="hl-what"><summary>What breaks in</summary><div>${FAMS.map(([k, l]) => `<label><input type="checkbox" data-fam="${k}"> ${esc(l)}</label>`).join('')}</div></details>
 <span class="hl-st" id="hl-st" role="status" aria-live="polite"></span></div>
@@ -66,7 +68,7 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
 <div class="hl-board" id="hl-board" aria-label="Markets: click one to hold its chart"></div>
 <p class="hl-note">What this is: a rolling description of today. σ and u are each market's own usual distance, so moves compare across markets. VWAP and the volume levels use OANDA tick counts, not traded volume. What it is not: a forecast, a signal or advice. Levels traders watch are shown because they are watched, and each comes with what our own tests found. A headline beside a stock is the latest on file, not the reason it moved. No model is called, so it costs nothing to leave on.</p>`;
   const $ = id => sec.querySelector(`#${id}`);
-  $('hl-voice').value = prefs.voice; $('hl-chime').checked = !!prefs.chime; $('hl-pace').value = prefs.pace; $('hl-readall').checked = !!prefs.readAll;
+  $('hl-voice').value = prefs.voice; $('hl-chime').checked = !!prefs.chime; $('hl-pace').value = prefs.pace; $('hl-focus').checked = !!prefs.focus; $('hl-readall').checked = !!prefs.readAll;
   for (const c of sec.querySelectorAll('[data-fam]')) c.checked = !prefs.mute.includes(c.dataset.fam);
 
   const S = { on: false, visible: !sec.hidden, snap: null, scan: null, oi: null, stocks: null, earn: null, news: [], events: [], rev: 0, date: null, from: null, day: [], score: [], loaded: false, seen: new Set(), queue: [], focus: null,
@@ -251,23 +253,26 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     if (S.on) return; S.on = true; actx(); $('hl-air').setAttribute('aria-pressed', 'true'); $('hl-air-t').textContent = 'ON AIR'; $('hl-off').style.display = 'none';
     Object.assign(S, { loaded: false, rev: 0, queue: [], busy: false, lastEndAt: 0, seg: null });
     pollNews().then(pollMarkets); pollOi().then(pollScan).then(pollDay); pollStocks(); pollEvents(); pollEarn();
-    const every = (f, m) => win.setInterval(f, m * MIN); S.timers = [every(pollMarkets, 1), every(pollScan, 1), every(pollDay, 0.5), every(timeline, 1), every(pollNews, 1.5), every(pollStocks, 3), every(pollOi, 10), every(pollEvents, 10), every(pollEarn, 120), every(nextUp, 0.5)]; status(); awake();
+    const every = (f, m) => win.setInterval(f, m * MIN); S.timers = [every(pollMarkets, 1), every(pollScan, 1), every(pollDay, 0.5), every(timeline, 1), every(pollNews, 1.5), every(pollStocks, 3), every(pollOi, 10), every(pollEvents, 10), every(pollEarn, 120), every(nextUp, 0.5)]; status(); awake(); focusMode();
   }
   function goOff() {
     if (!S.on) return; S.on = false; S.token++; S.timers.forEach(t => win.clearInterval(t)); S.timers = []; stopVoice(); S.busy = false; S.queue = [];
-    $('hl-air').setAttribute('aria-pressed', 'false'); $('hl-air-t').textContent = 'GO ON AIR'; $('hl-off').style.display = ''; status(); awake();
+    $('hl-air').setAttribute('aria-pressed', 'false'); $('hl-air-t').textContent = 'GO ON AIR'; $('hl-off').style.display = ''; status(); awake(); focusMode();
   }
   /** Swipe or arrow keys: the screen after this one (1) or before it (-1). */
   const step = d => { if (!S.on || !S.snap) return; S.pin = null; S.pinSeg = null; stopVoice(); const p = D.nextSegment(S.seg === 'now' && S.back ? S.back : S.seg, ctx(), S.turns, d); if (p) present(p); };
   /** Full screen: the browser's own where it has one, else (an iPhone) the same layout pinned over the page. The timeline comes with it. */
   const full = $('hl-full'), setMax = on => { full.classList.toggle('hl-max', on); $('hl-fs').textContent = on ? '✕' : '⛶'; win.setTimeout(() => { paint(); timeline(); }, 60); };
   async function toggleFull() { if (full.classList.contains('hl-max')) { if (doc.fullscreenElement) await doc.exitFullscreen().catch(() => {}); setMax(false); return; } setMax(true); try { await full.requestFullscreen?.(); } catch { /* the pinned layout stands in */ } }
+  /** FOCUS (C.OG through the owner, 2026-12-23: the carousels draw the eye away in the smaller view): on air and on this tab, the page around the picture goes quiet. */
+  function focusMode() { const el = doc.documentElement, on = !!(prefs.focus && S.on && S.visible); if (el.classList.contains('hl-live') === on) return; el.classList.toggle('hl-live', on); win.dispatchEvent(new win.Event('resize')); }   // resize: the header's height changed and sticky parts measure it
   /** Keep the phone awake while the channel is on air and in view. */
   async function awake() { try { if (S.on && doc.visibilityState === 'visible') { if (!S.lock) { S.lock = await win.navigator.wakeLock?.request('screen') ?? null; S.lock?.addEventListener?.('release', () => { S.lock = null; }); } } else { const l = S.lock; S.lock = null; await l?.release(); } } catch { S.lock = null; } }
   const cutTo = () => { if (!S.on || !S.snap) { board(); return; } stopVoice(); const p = programme(); if (p) present(p); };
 
   $('hl-air').addEventListener('click', () => (S.on ? goOff() : goOn())); $('hl-air2').addEventListener('click', goOn);
   $('hl-voice').addEventListener('change', e => { prefs.voice = e.target.value; save(); stopVoice(); if (prefs.voice === 'browser') try { win.speechSynthesis?.getVoices(); } catch { /* none */ } });
+  $('hl-set').addEventListener('click', e => { const on = sec.querySelector('.hl-bar').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', String(on)); });
   $('hl-readall').addEventListener('change', e => { prefs.readAll = e.target.checked; save(); });
   $('hl-chime').addEventListener('change', e => { prefs.chime = e.target.checked; save(); });
   for (const c of sec.querySelectorAll('[data-fam]')) c.addEventListener('change', () => { prefs.mute = FAMS.map(f => f[0]).filter(f => !sec.querySelector(`[data-fam="${f}"]`).checked); save(); timeline(); side(); });
@@ -277,10 +282,10 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   for (const k of ['mouseover', 'focusin']) $('hl-trk').addEventListener(k, e => tip(e.target.closest('button')));
   $('hl-tl').addEventListener('mouseleave', () => tip(null)); $('hl-trk').addEventListener('focusout', () => tip(null));
   $('hl-trk').addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.d) replay(tl.dots[b.dataset.d]?.top); else tip(b); });
-  for (const b of doc.querySelectorAll('#tabs [data-t]')) b.addEventListener('click', e => { S.visible = (e.currentTarget ?? e.target).dataset.t === 'live'; if (S.visible) win.setTimeout(() => { paint(); timeline(); startLoop(); if (!S.on && !S.loaded) { pollDay(); pollEvents(); } }, 0); });
+  for (const b of doc.querySelectorAll('#tabs [data-t]')) b.addEventListener('click', e => { S.visible = (e.currentTarget ?? e.target).dataset.t === 'live'; focusMode(); if (S.visible) win.setTimeout(() => { paint(); timeline(); startLoop(); if (!S.on && !S.loaded) { pollDay(); pollEvents(); } }, 0); });
   win.addEventListener('resize', () => { paint(); timeline(); }); if (S.visible) { pollDay(); pollEvents(); }
   $('hl-fs').addEventListener('click', toggleFull); doc.addEventListener('fullscreenchange', () => { if (!doc.fullscreenElement) setMax(false); });
-  doc.addEventListener('visibilitychange', awake); $('hl-pace').addEventListener('change', e => { prefs.pace = e.target.value; save(); });
+  doc.addEventListener('visibilitychange', awake); $('hl-focus').addEventListener('change', e => { prefs.focus = e.target.checked; save(); focusMode(); }); $('hl-pace').addEventListener('change', e => { prefs.pace = e.target.value; save(); });
   let sx = null; const stg = $('hl-stage'); stg.addEventListener('touchstart', e => { const t = e.touches[0]; sx = [t.clientX, t.clientY]; }, { passive: true });
   stg.addEventListener('touchend', e => { if (!sx) return; const t = e.changedTouches[0], dx = t.clientX - sx[0], dy = t.clientY - sx[1]; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(dy)) step(dx < 0 ? 1 : -1); }, { passive: true });
   $('hl-scene').addEventListener('click', e => { const k = e.target.closest('[data-seg]')?.dataset.seg; if (k) { S.pin = null; S.pinSeg = k; cutTo(); S.pinSeg = null; board(); } });

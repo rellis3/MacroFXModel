@@ -14,4 +14,5 @@ const bars = Array.from({ length: 30 }, (_, i) => [i * 300, 1 + i / 100, 1.02 + 
 S.drawChart(g, 900, 400, { bars, emaSeries: [[0, 1, 1.01], [900, 1.02, 1.01]], sigma: 0.05, open: 1 }, [{ label: 'prior day high', price: 1.2, fam: 'level' }, { label: 'call wall', price: 1.21, fam: 'oi' }], { tc: () => '1,2,3', time: () => '09:00' });
 assert.ok(calls.some(c => c[0] === 'fillText' && /VWAP/.test(c[1]))); assert.ok(calls.every(c => c.slice(1).every(v => typeof v !== 'number' || Number.isFinite(v))), 'no NaN reaches the canvas');
 assert.doesNotThrow(() => S.drawChart(g, 300, 200, null, [], { tc: () => '', time: () => '' }));
+const vh = S.sceneHtml({ scene: 'vwap', data: { rows: [2, 1.5, 1, 0.5, 0.2, 0.1, -0.3, -2.4].map((z, i) => ({ label: `m${i}`, z })) } }); assert.equal((vh.match(/ min"/g) ?? []).length, 2); assert.ok(!/min"[^>]*><b>m7/.test(vh), 'the most stretched market is never left out');
 console.log('helix live scenes: ok');
