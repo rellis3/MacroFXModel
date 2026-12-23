@@ -13815,6 +13815,19 @@ Respond with ONLY valid JSON, no markdown:
 // raw text is left alone, so re-running (poll or manual) is always cheap and
 // safe. Not-yet-published (404) is silent and just retried next tick; every
 // other failure is logged so a dead feed is visible, not swallowed.
+// TEXT SAVED BUT NEVER ANALYSED (2026-12-23). Every poller below skipped a document once its text was stored, so one failed model call lost the read for
+// good: the BoC 9 Dec, RBA 8 Dec, SNB 10 Dec statements and the 25 Nov Beige Book all sat unread. The Fed poller got its own retry on 9 Dec; this is the
+// same rule for the rest. At most 3 tries per document per server run and one new try per document every 2 hours, so a failing document cannot spend.
+const _cbTries = new Map();
+async function _cbRetryAnalysis(key, build, log, label) {
+  if (!_aiAnyKey()) return;
+  const t = _cbTries.get(key) ?? { n: 0, at: 0 };
+  if (t.n >= 3 || Date.now() - t.at < 2 * 3600_000) return;
+  let have; try { have = await _coreCblRead(kv, key); } catch { return; }   // a failed read is not "missing": never pay on a storage error
+  if (have) return;
+  _cbTries.set(key, { n: t.n + 1, at: Date.now() });
+  try { await build(); log.push(`${label} ✓ analysed (retry)`); } catch (e) { log.push(`${label} analysis ✗ ${e.message}`); }
+}
 async function _fomcAutoCheck(reason = 'schedule') {
   const pending = fomcPendingAsOf(Date.now(), 120);
   const log = [];
@@ -14460,7 +14473,7 @@ async function _ecbAutoCheck(reason = 'schedule') {
     const fetcher = ECB_FETCHERS[rel.kind];
     if (!fetcher) continue;
     const already = await _ecbGetRaw(rel.kind, rel.meetingDate);
-    if (already) continue;
+    if (already) { await _cbRetryAnalysis(`ecb_analysis_${rel.kind}_${rel.meetingDate}`, () => _buildEcbAnalysis(rel.kind, rel.meetingDate), log, `${rel.kind} ${rel.meetingDate}`); continue; }
     try {
       const r = await fetcher(rel.meetingDate);
       if (!r.ok) { if (!r.notYetPublished) log.push(`${rel.kind} ${rel.meetingDate} ✗ ${r.error || r.status}`); continue; }
@@ -14653,7 +14666,7 @@ async function _boeAutoCheck(reason = 'schedule') {
   const log = [];
   for (const rel of pending) {
     const already = await _boeGetRaw(rel.kind, rel.meetingDate);
-    if (already) continue;
+    if (already) { await _cbRetryAnalysis(`boe_analysis_${rel.kind}_${rel.meetingDate}`, () => _buildBoeAnalysis(rel.kind, rel.meetingDate), log, `${rel.kind} ${rel.meetingDate}`); continue; }
     try {
       const r = await BOE_FETCHERS[rel.kind](rel.meetingDate);
       if (!r.ok) { if (!r.notYetPublished) log.push(`${rel.kind} ${rel.meetingDate} ✗ ${r.error || r.status}`); continue; }
@@ -14822,7 +14835,7 @@ async function _bojAutoCheck(reason = 'schedule') {
   const log = [];
   for (const rel of pending) {
     const already = await _bojGetRaw(rel.kind, rel.meetingDate);
-    if (already) continue;
+    if (already) { await _cbRetryAnalysis(`boj_analysis_${rel.kind}_${rel.meetingDate}`, () => _buildBojAnalysis(rel.kind, rel.meetingDate), log, `${rel.kind} ${rel.meetingDate}`); continue; }
     try {
       const r = await BOJ_FETCHERS[rel.kind](rel.meetingDate);
       if (!r.ok) { if (!r.notYetPublished) log.push(`${rel.kind} ${rel.meetingDate} ✗ ${r.error || r.status}`); continue; }
@@ -15140,7 +15153,7 @@ Respond with ONLY valid JSON, no markdown:
     await repairLatest().catch(e => log.push(`latest repair ✗ ${e.message}`));
     for (const rel of pending) {
       const already = await getRaw(rel.kind, rel.meetingDate);
-      if (already) continue;
+      if (already) { await _cbRetryAnalysis(`${key}_analysis_${rel.kind}_${rel.meetingDate}`, () => buildAnalysis(rel.kind, rel.meetingDate), log, `${rel.kind} ${rel.meetingDate}`); continue; }
       try {
         const r = await cfg.fetchers[rel.kind](rel.meetingDate);
         if (!r.ok) { if (!r.notYetPublished) log.push(`${rel.kind} ${rel.meetingDate} ✗ ${r.error || r.status}`); continue; }
@@ -15466,7 +15479,7 @@ async function _beigeBookAutoCheck(reason = 'schedule') {
   const log = [];
   for (const rel of pending) {
     const already = await _beigeBookGetRaw(rel.meetingDate);
-    if (already) continue;
+    if (already) { await _cbRetryAnalysis(`beigebook_analysis_${rel.meetingDate}`, () => _buildBeigeBookAnalysis(rel.meetingDate), log, rel.meetingDate); continue; }
     try {
       const r = await fetchBeigeBook(rel.meetingDate);
       if (!r.ok) { if (!r.notYetPublished) log.push(`${rel.meetingDate} ✗ ${r.error || r.status}`); continue; }
