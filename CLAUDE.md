@@ -7,7 +7,9 @@ deploys on 2026-11-29, and these restarts were the main cause of the 2 to 4 GB m
 
 - Commit as often as you like. Push to `main` once, when the piece of work is finished, not after each small step.
 - A series (lessons, classes, pages, research results): commit each one, then push once at the end of the batch.
-- Don't push between 00:00 and 00:45 London (the overnight rebuild window).
+- Don't push between 00:00 and 01:15 London (the overnight rebuild window). The reference-engine rebuild starts at 00:30 and ran to 01:09 on
+  2026-12-23; a push at 00:46 restarted the server mid-rebuild, the job resumed on every boot, and the server restarted four times in 20 minutes.
+  Check the log says `[reference-engine-rebuild] nightly tick complete` (`railway logs -n 300`) before an early-hours push.
 - Exception: if something on the live site is broken, push the fix straight away, at any hour.
 - Cloud sessions work on their session branch and open a draft PR instead of pushing to `main`. Merging the PR is the deploy,
   so the same rule applies to merges: one merge per finished piece of work, not one per step.
