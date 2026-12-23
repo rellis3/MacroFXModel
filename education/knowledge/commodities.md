@@ -21,3 +21,11 @@ equity strategy (in-sample 2017–23, one run on 2024–26) has no public truth 
 here. The EIA-surprise → WTI/USDCAD range question waits on whether our calendar carries the EIA consensus. Tags:
 oil, EIA, alt data.
 Source: [note](../intake/technical/matfinog/2026-12-20-cushing-satellite-midstream.md)
+
+### Gold's two levers, and why higher breakevens rarely mean lower real rates (2026-12-23, Marilee Cordova, informational)
+Gold pays nothing, so a stronger dollar and a higher real yield (10-year yield minus breakeven inflation) weigh on it,
+even with inflation high. She argues breakevens could rise and pull the real yield down. That needs the nominal yield to
+hold still: in months where breakevens rose 10 bp or more (2003 to Nov 2026, our quick look), the nominal yield rose in 85%
+and the median real-yield change was only −3 bp.
+Status: PARTLY ON FILE (`which-gold` CONTEXT: neither lever explains 45% of windows). The history check is exploratory. Tags: mechanism, gold.
+Source: [note](../intake/informational/marilee-cordova/2026-12-23-gold-dollar-real-rates-core-momentum.md)
