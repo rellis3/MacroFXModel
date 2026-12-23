@@ -21,17 +21,19 @@ const ONS = { releases: [['UK Labour Market: January 2027', true], ['Labour mark
 assert.equal(OC.rowsOf(src('ons'), OC.onsEvents(ONS), now).length, 3);
 assert.deepEqual(iso(OC.rowsOf(src('statcan'), OC.statcanEvents([{ date: '2027-01-08 00:00:01', title: 'Labour Force Survey' }]), now)), ['Employment Change 2027-01-08T13:30', 'Unemployment Rate 2027-01-08T13:30']);
 assert.deepEqual(iso(OC.rowsOf(src('bea'), OC.beaEvents({ 'Gross Domestic Product': { release_dates: ['2027-01-28T13:30:00+00:00'] } }), now)), ['Advance GDP q/q 2027-01-28T13:30']);
-assert.equal(OC.rowsOf(src('fred-releases'), OC.fredEvents({ release_dates: [{ date: '2027-01-08' }] }, 'Employment Situation'), now)[0].event, 'Non-Farm Employment Change');
+{ const us = iso(OC.rowsOf(src('us-omb'), OC.usEvents(), now)); assert.ok(us.includes('Non-Farm Employment Change 2027-01-08T13:30')); assert.ok(us.includes('CPI m/m 2027-01-13T13:30')); assert.ok(us.includes('PPI m/m 2027-01-14T13:30')); assert.ok(us.includes('Retail Sales m/m 2027-01-15T13:30'));
+  for (const by of Object.values(OC.US_YEARS)) for (const [k, d] of Object.entries(by)) assert.equal(d.length, 12, k);
+  for (const e of OC.usEvents()) assert.ok(![0, 6].includes(new Date(e.date + 'T12:00:00Z').getUTCDay()), `${e.title} ${e.date} is a weekday`); }
 // a page that is not the schedule is an error, never an empty schedule; a failed source keeps its last good rows
 for (const f of [() => OC.icsEvents('<html>'), () => OC.absEvents('<html>'), () => OC.onsEvents({}), () => OC.jpGdp('<p>'), () => OC.jpTable('<p>', { 1: 'x' })]) assert.throws(f);
-const held = { abs: { at: 1, rows: [{ country: 'AU', event: 'CPI y/y', ms: now + 9e8 }], error: null } }, by = await OC.refresh({ now, held, get: async () => { throw new Error('down'); }, fred: async () => { throw new Error('down'); } });
+const held = { abs: { at: 1, rows: [{ country: 'AU', event: 'CPI y/y', ms: now + 9e8 }], error: null } }, by = await OC.refresh({ now, held, get: async () => { throw new Error('down'); } });
 assert.equal(by.abs.rows.length, 1); assert.equal(by.abs.error, 'down'); assert.equal(by.ons.rows.length, 0);
 // the store is read and written through the server's own kv (get / put); a save that fails still returns the dates
 {
   const saved = {}, kv = { get: async k => saved[k] ?? null, put: async (k, v) => { saved[k] = v; } }, get = async u => (/statcan/.test(u) ? [{ date: '2027-01-08 00:00:01', title: 'Labour Force Survey' }] : Promise.reject(new Error('down')));
-  OC._reset(); const a = await OC.officialCalendar({ kv, now, get, fred: async () => { throw new Error('down'); } }); assert.equal(a.rows.length, 2); assert.ok(saved[OC.KV_KEY]);
-  OC._reset(); const b = await OC.officialCalendar({ kv, now, get: async () => { throw new Error('down'); }, fred: async () => { throw new Error('down'); } }); assert.equal(b.rows.length, 2, 'after a restart the held dates are served at once');
-  OC._reset(); const c = await OC.officialCalendar({ kv: { get: async () => null, put: async () => { throw new Error('KV 500'); } }, now, get, fred: async () => { throw new Error('down'); } }); assert.equal(c.rows.length, 2);
+  OC._reset(); const a = await OC.officialCalendar({ kv, now, get }); const ca = r => r.rows.filter(x => x.country === 'CA').length; assert.equal(ca(a), 2); assert.ok(saved[OC.KV_KEY]);
+  OC._reset(); const b = await OC.officialCalendar({ kv, now, get: async () => { throw new Error('down'); } }); assert.equal(ca(b), 2, 'after a restart the held dates are served at once');
+  OC._reset(); const c = await OC.officialCalendar({ kv: { get: async () => null, put: async () => { throw new Error('KV 500'); } }, now, get }); assert.equal(ca(c), 2);
   OC._reset();
 }
 assert.ok(['www.stats.govt.nz', 'www.stat.go.jp', 'www.esri.cao.go.jp', 'api.beta.ons.gov.uk', 'apps.bea.gov'].every(h => HOSTS.includes(h)));

@@ -9,7 +9,6 @@
 // and the same release on ForexFactory's list are one release. Impact is only the default: the calendar uses the rating the release last carried.
 // A source that fails keeps its last good rows (KV official_calendar_v1) with the error beside them. Tested in js/core/officialCalendar.test.mjs.
 import { statFetch, URLS } from './officialStats.js';
-import { fredFetch } from './fred.js';
 import { fromWall, wall } from '../releaseCadence.js';
 
 export const KV_KEY = 'official_calendar_v1', REFRESH_MS = 12 * 36e5, RETRY_MS = 60 * 60e3, AHEAD_DAYS = 60;
@@ -33,7 +32,6 @@ export const onsEvents = j => { if (!Array.isArray(j?.releases)) throw new Error
   return j.releases.map(r => r.description ?? {}).filter(d => d.finalised && !d.cancelled && !/time series/i.test(d.title)).map(d => ({ title: ent(d.title), ms: Date.parse(d.release_date) })); };
 export const statcanEvents = j => { if (!Array.isArray(j)) throw new Error('not the StatCan schedule'); return j.map(r => ({ title: ent(r.title), date: String(r.date).slice(0, 10) })); };
 export const beaEvents = j => Object.entries(j ?? {}).flatMap(([title, v]) => (v?.release_dates ?? []).map(d => ({ title, ms: Date.parse(d) })));
-export const fredEvents = (j, title) => { if (!Array.isArray(j?.release_dates)) throw new Error('not a FRED release list'); return j.release_dates.map(r => ({ title, date: r.date })); };
 /** Statistics Bureau of Japan's schedule tables: cells in reading order; a date without a year takes it from the last date read in that column. */
 export function jpTable(html, cols) {
   const rows = [...String(html).matchAll(/<tr[\s\S]*?<\/tr>/gi)].map(r => [...r[0].matchAll(/<t[dh][\s\S]*?<\/t[dh]>/gi)].map(c => ent(c[0]))), out = [], prev = {};
@@ -55,7 +53,13 @@ export function jpGdp(html) {
 // ── the sources ─────────────────────────────────────────────────────────────
 const months = now => [0, 1, 2].map(k => { const d = new Date(now), x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + k, 1)); return x.toISOString().slice(0, 7).replace('-', ''); });
 const all = async (urls, as, parse, get) => (await Promise.all(urls.map(u => get(u, { as, timeoutMs: 45_000 })))).flatMap(parse);
-const FRED = { 50: 'Employment Situation', 10: 'US CPI', 46: 'US PPI', 9: 'US Retail Sales' };
+// US jobs, prices and retail: the government's own schedule for the whole year (Office of Management and Budget, "Schedule of Release Dates for Principal Federal
+// Economic Indicators for 2027", https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf, read 2026-12-23). It is a PDF once a year, so the days are
+// kept here, January to December; the Bureau of Labor Statistics refuses automated readers and the St. Louis Fed holds no dates past the current month. When the
+// year is out this source reports an error on the calendar: add the next year's row.
+export const US_YEARS = { 2027: { 'Employment Situation': [8, 5, 5, 2, 7, 4, 2, 6, 3, 8, 5, 3], 'US CPI': [13, 11, 10, 13, 12, 10, 14, 11, 14, 14, 10, 10], 'US PPI': [14, 12, 12, 14, 13, 11, 15, 10, 10, 15, 12, 15],
+  'US Retail Sales': [15, 17, 16, 16, 14, 16, 16, 16, 16, 15, 16, 15], 'Employment Cost Index': [29, null, null, 30, null, null, 30, null, null, 29, null, null] } };
+export const usEvents = () => Object.entries(US_YEARS).flatMap(([y, by]) => Object.entries(by).flatMap(([title, days]) => days.flatMap((d, i) => (d ? [{ title, date: `${y}-${String(i + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}` }] : []))));
 const gdpUS = ms => ['Final GDP q/q', 'Advance GDP q/q', 'Prelim GDP q/q'][wall(ms, 'US').m % 3];
 // map entries: [title pattern, [event name, impact]...]; at = the office's usual time when its list gives only the day
 export const SOURCES = [
@@ -75,9 +79,8 @@ export const SOURCES = [
     map: [[/^Labour Force Survey$/, ['Employment Change', 'high'], ['Unemployment Rate', 'high']], [/^Consumer Price Index$/, ['CPI m/m', 'high'], ['Median CPI y/y', 'high'], ['Trimmed CPI y/y', 'high']], [/^Gross domestic product by industry$/, ['GDP m/m', 'high']], [/^Retail trade$/, ['Retail Sales m/m', 'high']]] },
   { id: 'bea', country: 'US', label: 'US Bureau of Economic Analysis schedule', read: (get) => all([URLS.beaSchedule], 'json', beaEvents, get),
     map: [[/^Gross Domestic Product$/, [gdpUS, 'high']], [/^Personal Income and Outlays$/, ['Core PCE Price Index m/m', 'high']]] },
-  { id: 'fred-releases', country: 'US', label: 'US release schedule as the St. Louis Fed publishes it', at: [8, 30],
-    read: async (_get, now, { fred }) => (await Promise.all(Object.entries(FRED).map(async ([id, title]) => fredEvents(await fred(id, now), title)))).flat(),
-    map: [[/^Employment Situation$/, ['Non-Farm Employment Change', 'high'], ['Unemployment Rate', 'high'], ['Average Hourly Earnings m/m', 'high']], [/^US CPI$/, ['CPI m/m', 'high'], ['CPI y/y', 'high'], ['Core CPI m/m', 'high']], [/^US PPI$/, ['PPI m/m', 'high'], ['Core PPI m/m', 'high']], [/^US Retail Sales$/, ['Retail Sales m/m', 'high'], ['Core Retail Sales m/m', 'high']]] },
+  { id: 'us-omb', country: 'US', label: 'US government release schedule (Office of Management and Budget)', at: [8, 30], read: async () => usEvents(),
+    map: [[/^Employment Situation$/, ['Non-Farm Employment Change', 'high'], ['Unemployment Rate', 'high'], ['Average Hourly Earnings m/m', 'high']], [/^US CPI$/, ['CPI m/m', 'high'], ['CPI y/y', 'high'], ['Core CPI m/m', 'high']], [/^US PPI$/, ['PPI m/m', 'high'], ['Core PPI m/m', 'high']], [/^US Retail Sales$/, ['Retail Sales m/m', 'high'], ['Core Retail Sales m/m', 'high']], [/^Employment Cost Index$/, ['Employment Cost Index q/q', 'medium']]] },
 ];
 
 /** A source's parsed events as calendar rows, from now to `days` ahead. An event with neither a time nor a usual time is dropped rather than guessed. */
@@ -99,14 +102,11 @@ export const SWISS_PAST = [...['2024-09-03', '2024-10-03', '2024-11-01', '2024-1
 
 // ── the reader: last good rows at once, a refresh behind them ───────────────
 const _mem = { loaded: false, bySource: {}, tried: 0, p: null };
-const fredDates = key => async (id, now) => { if (!key) throw new Error('no FRED key');
-  const r = await fredFetch(`https://api.stlouisfed.org/fred/release/dates?release_id=${id}&file_type=json&include_release_dates_with_no_data=true&sort_order=desc&limit=40&realtime_start=${new Date(now).toISOString().slice(0, 10)}&realtime_end=9999-12-31&api_key=${key}`, { signal: AbortSignal.timeout(30_000) });
-  if (!r.ok) throw new Error(`FRED release ${id} HTTP ${r.status}`); return r.json(); };
 
-export async function refresh({ kv = null, now = Date.now(), get = statFetch, fred = fredDates(globalThis.process?.env?.FRED_KEY), held = {} } = {}) {
+export async function refresh({ kv = null, now = Date.now(), get = statFetch, held = {} } = {}) {
   const by = { ...held };
   await Promise.all(SOURCES.map(async s => {
-    try { const rows = rowsOf(s, await s.read(get, now, { fred }), now, 130); if (!rows.length) throw new Error('no release found in the schedule'); by[s.id] = { at: now, rows, error: null }; }   // held 130 days so a failure does not empty it
+    try { const rows = rowsOf(s, await s.read(get, now), now, 130); if (!rows.length) throw new Error('no release found in the schedule'); by[s.id] = { at: now, rows, error: null }; }   // held 130 days so a failure does not empty it
     catch (e) { by[s.id] = { at: held[s.id]?.at ?? null, rows: held[s.id]?.rows ?? [], error: String(e?.message ?? e).slice(0, 160) }; }
   }));
   if (kv) try { await kv.put(KV_KEY, JSON.stringify({ savedAt: now, bySource: by })); } catch (e) { console.warn('[official calendar] save:', e.message); }   // a failed save never costs the dates

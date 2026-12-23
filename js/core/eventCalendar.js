@@ -148,12 +148,13 @@ const sameAs = r => r.country + '|' + [...new Set(nameWords(r.ratedAs ?? r.event
 export function expectedRows(history = [], have = [], { now, days = AHEAD_DAYS } = {}) {
   const by = new Map();
   for (const r of history ?? []) {
-    if (!COUNTRIES.includes(String(r?.country).toUpperCase()) || !fin(Number(r.ms)) || NO_NUMBER.test(r.event) || KIND_CB.test(String(r.event).trim()) || /^nasdaq/i.test(String(r.src ?? ''))) continue;
+    if (!COUNTRIES.includes(String(r?.country).toUpperCase()) || !fin(Number(r.ms)) || NO_NUMBER.test(r.event) || KIND_CB.test(String(r.event).trim())) continue;
     const k = String(r.country).toUpperCase() + '|' + lc(r.event); (by.get(k) ?? by.set(k, []).get(k)).push(r);
   }
   const listed = new Map(); for (const r of have) { const k = sameAs(r); (listed.get(k) ?? listed.set(k, []).get(k)).push(r.ms); }
   const out = [], seen = new Set();
   for (const rows of by.values()) {
+    if (rows.every(r => /^nasdaq/i.test(String(r.src ?? '')))) continue;   // a name only Nasdaq uses is a second copy; its dates still count for a release ForexFactory names too (Swiss CPI, 2026-12-23)
     const last = rows.reduce((a, b) => (Number(b.ms) > Number(a.ms) ? b : a)); if (lc(last.impact) !== 'high' && !(isHeadline(last) && lc(last.impact) !== 'low')) continue;
     const country = String(last.country).toUpperCase(), ms = rows.map(r => Number(r.ms)).filter(t => t <= now);
     for (const k of [1, 2]) {

@@ -3980,7 +3980,7 @@ export const DERIVED = {
     {
      "file": "oi-replay.html",
      "exists": true,
-     "lastModified": "2026-12-08",
+     "lastModified": "2026-12-23",
      "hub": [
       "live"
      ]
@@ -3996,7 +3996,7 @@ export const DERIVED = {
     {
      "file": "oi-dashboard.html",
      "exists": true,
-     "lastModified": "2026-12-06",
+     "lastModified": "2026-12-23",
      "hub": [
       "vol"
      ]
