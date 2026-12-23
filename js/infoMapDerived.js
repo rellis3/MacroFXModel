@@ -789,7 +789,7 @@ export const DERIVED = {
     {
      "file": "fomc-sentiment.html",
      "exists": true,
-     "lastModified": "2026-12-09",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -860,7 +860,7 @@ export const DERIVED = {
     {
      "file": "ecb-sentiment.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -868,7 +868,7 @@ export const DERIVED = {
     {
      "file": "boe-sentiment.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -876,7 +876,7 @@ export const DERIVED = {
     {
      "file": "boj-sentiment.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -948,7 +948,7 @@ export const DERIVED = {
     {
      "file": "rba-sentiment.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -956,7 +956,7 @@ export const DERIVED = {
     {
      "file": "boc-sentiment.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -964,7 +964,7 @@ export const DERIVED = {
     {
      "file": "snb-sentiment.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -1036,7 +1036,7 @@ export const DERIVED = {
     {
      "file": "rbnz-sentiment.html",
      "exists": true,
-     "lastModified": "2026-11-07",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -1100,7 +1100,7 @@ export const DERIVED = {
     {
      "file": "beige-book.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -1453,7 +1453,7 @@ export const DERIVED = {
     {
      "file": "yield-curve.html",
      "exists": true,
-     "lastModified": "2026-12-12",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -1760,7 +1760,7 @@ export const DERIVED = {
     {
      "file": "real-yield.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -2299,7 +2299,7 @@ export const DERIVED = {
     {
      "file": "global-liquidity.html",
      "exists": true,
-     "lastModified": "2026-12-12",
+     "lastModified": "2026-12-23",
      "hub": [
       "retired"
      ]
@@ -3050,7 +3050,7 @@ export const DERIVED = {
     {
      "file": "cot-extremes.html",
      "exists": true,
-     "lastModified": "2026-12-12",
+     "lastModified": "2026-12-23",
      "hub": [
       "macro"
      ]
@@ -3863,7 +3863,7 @@ export const DERIVED = {
     {
      "file": "correlations.html",
      "exists": true,
-     "lastModified": "2026-11-15",
+     "lastModified": "2026-12-23",
      "hub": [
       "retired"
      ]
@@ -3921,7 +3921,7 @@ export const DERIVED = {
     {
      "file": "levels.html",
      "exists": true,
-     "lastModified": "2026-06-25",
+     "lastModified": "2026-12-23",
      "hub": [
       "vol"
      ]

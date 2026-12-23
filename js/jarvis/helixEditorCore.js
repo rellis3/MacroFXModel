@@ -13,8 +13,8 @@
 //   - no trade words (buy, sell, go long, target, stop, entry ...): such a sentence is dropped,
 //   - word budgets per field; a field that ends empty falls back to the edition's own text (the page reads e.editor field by field).
 // Pure; tested in js/jarvis/helixEditorCore.test.mjs. The server half (one call, the switch, the store) is in js/jarvis/helixLetter.js.
-import { missingContext } from './helixStoryCore.js';      // the story's context rules, reused (2026-12-19)
-import { contradictions, factsPrompt, issueLine } from './helixConsistency.js';      // the one consistency check (2026-12-22)
+import { missingContext, quotesLine } from './helixStoryCore.js';      // the story's context rules, reused (2026-12-19)
+import { contradictions, factsPrompt, issueLine, sentenceIssues } from './helixConsistency.js';      // the one consistency check (2026-12-22)
 
 export const EDITOR_VERSION = 5;      // 5: quote the core (core_facts in the pack, the consistency guard; 2026-12-22). 4: the human-not-hype brief and guards (2026-12-12)
 // earlier: 2: the evening story (no desk story) is written too; 3: previous issue by morning/evening order (v2 runs took the wrong one)
@@ -191,7 +191,7 @@ export function applyEditor(out, pack, { rules = [], facts = null } = {}) {
   const so = g(out?.signoff, BUDGET.signoff, 'signoff'); if (so && !numbersIn(so).length) f.signoff = so;
   contextGuard(f, rules, dropped);
   consistencyGuard(f, facts, dropped);
-  return { v: EDITOR_VERSION, fields: f, dropped: dropped.slice(0, 40), ok: !!(f.headline && (f.three?.length ?? 0) >= 2) };
+  return { v: EDITOR_VERSION, fields: f, dropped: dropped.slice(0, 40), ok: editOk(f) };
 }
 
 /**
@@ -211,18 +211,72 @@ export function contextGuard(f, rules, dropped) {
 }
 
 /**
- * QUOTE THE CORE (2026-12-22, js/jarvis/helixConsistency.js): a field that contradicts the day's core facts (a risk word that is not the core's, credit without
- * the core sentence, a range or rate figure that is not the core's, conviction words on a market not graded validated rule, a move said to happen ON or AFTER
- * an event) is dropped whole, like a field that loses its context: the page then prints the programme's own words for it. Mutates f; pushes to dropped.
+ * QUOTE THE CORE (2026-12-22, js/jarvis/helixConsistency.js): a SENTENCE that contradicts the day's core facts (a risk word that is not the core's, credit without the core
+ * sentence, a range or rate figure that is not the core's, conviction words on a market not graded validated rule, a move said to happen ON or AFTER an event) is taken out,
+ * or its figure put right; a title or the headline goes whole. Until 2026-12-23 the whole field went, and the headline fell with its dek: one bad sentence in the dek cost the
+ * paper its entire edit, and the plain version was printed without anyone being told. Mutates f; pushes to dropped.
  */
 export function consistencyGuard(f, facts, dropped) {
   if (!facts) return;
-  const bad = t => contradictions([['field', t]], facts), note = (where, t, xs) => dropped.push({ s: clip(t, 160), why: `contradicts the core: ${xs.slice(0, 2).map(x => issueLine({ ...x, where })).join(' | ').slice(0, 300)}`, where });
-  { const t = [f.headline, f.dek].filter(Boolean).join('. '), xs = t ? bad(t) : []; if (xs.length) { note('headline', t, xs); delete f.headline; delete f.dek; } }
-  if (f.three) f.three = f.three.filter((x, i) => { const t = [x.title, x.text, x.watch].filter(Boolean).join('. '), xs = bad(t); if (xs.length) note(`three${i}`, t, xs); return !xs.length; });
-  if (f.story) { const t = [f.story.title, f.story.text, ...(f.story.cards ?? []).map(c => `${c.title}. ${c.text}`)].filter(Boolean).join(' '), xs = bad(t); if (xs.length) { note('story', t, xs); delete f.story; } }
-  if (f.chapters) for (const [id, c] of Object.entries(f.chapters)) { const t = `${c.title ?? ''}. ${c.text}`, xs = bad(t); if (xs.length) { note(`ch:${id}`, t, xs); delete f.chapters[id]; } }
-  for (const k of ['followUp', 'word', 'chart']) { const t = f[k]?.answer ?? f[k]?.text ?? f[k]?.caption ?? '', xs = t ? bad(t) : []; if (xs.length) { note(k, t, xs); delete f[k]; } }
+  const title = (t, where) => { const xs = t ? contradictions([['field', t]], facts) : []; if (!xs.length) return t; dropped.push({ s: clip(t, 160), why: `contradicts the core: ${issueLine({ ...xs[0], where })}`.slice(0, 330), where }); return ''; };
+  const body = (t, where) => {
+    if (!t) return t;
+    const st = { creditQuoted: !!facts.credit && quotesLine(t, facts.credit.line) }, all = sentences(t), keep = all.filter(x => { const xs = sentenceIssues(x, facts, st); if (xs.length) dropped.push({ s: clip(x, 160), why: `contradicts the core: ${issueLine({ ...xs[0], sentence: x, where })}`.slice(0, 330), where }); return !xs.length; });
+    return keep.length === all.length ? t : words(keep.join(' ')) * 2 < words(t) ? '' : keep.join(' ');      // more than half gone: what is left is not a paragraph, the page keeps the programme's own words
+  };
+  if (f.headline) { f.headline = title(f.headline, 'headline'); if (!f.headline) delete f.headline; }
+  if (f.dek) { f.dek = body(f.dek, 'dek'); if (!f.dek) delete f.dek; }
+  if (f.three) f.three = f.three.map((x, i) => ({ ...x, title: title(x.title, `three${i}.title`), text: body(x.text, `three${i}.text`), watch: body(x.watch, `three${i}.watch`) })).filter(x => x.title && x.text);
+  if (f.story) { f.story.title = title(f.story.title, 'story.title') || null; f.story.text = body(f.story.text, 'story'); const n = f.story.cards?.length ?? 0, cs = (f.story.cards ?? []).map((c, i) => ({ title: title(c.title, `story.card${i}.title`), text: body(c.text, `story.card${i}`) })); f.story.cards = cs.length === n && cs.every(c => c.text) ? cs : []; if (!f.story.text) delete f.story; }
+  if (f.chapters) for (const [id, c] of Object.entries(f.chapters)) { const had = c.title, text0 = c.text; c.title = title(c.title, `ch:${id}.title`) || null; c.text = body(c.text, `ch:${id}`); if (!c.text || (had && !c.title && c.text !== text0)) delete f.chapters[id]; }
+  for (const [k, p] of [['followUp', 'answer'], ['word', 'text'], ['chart', 'caption']]) if (f[k]?.[p]) { f[k][p] = body(f[k][p], k); if (!f[k][p]) delete f[k]; }
+}
+
+export const editOk = f => !!(f?.headline && (f.three?.length ?? 0) >= 2);
+const norm = t => String(t ?? '').toLowerCase().replace(/[^a-z0-9%.]+/g, ' ').trim();
+/**
+ * What the claims check found HIGH is taken out of the fields, sentence by sentence (a title or headline goes whole). Returns a new { fields, removed, ok }: ok is false when a
+ * quote could not be found in the text (it cannot then be shown to be gone) or when too little is left.
+ */
+export function salvageClaims(fields, high) {
+  const f = JSON.parse(JSON.stringify(fields ?? {})), removed = []; let missing = 0;
+  for (const x of high ?? []) {
+    const q = norm(x.quote); let hit = false; if (!q) { missing++; continue; }
+    const has = t => { const n = norm(t); return !!n && (n.includes(q) || (q.includes(n) && n.split(' ').length >= 4)); };
+    const title = t => { if (t && has(t)) { hit = true; removed.push(t); return ''; } return t; };
+    const body = t => { if (!t) return t; const ss = sentences(t), keep = ss.filter(s => !has(s)); if (keep.length < ss.length) { hit = true; ss.filter(has).forEach(s => removed.push(s)); return keep.join(' '); } if (has(t)) { hit = true; removed.push(t); return ''; } return t; };
+    f.headline = title(f.headline); f.dek = body(f.dek);
+    f.three = (f.three ?? []).map(y => ({ ...y, title: title(y.title), text: body(y.text), watch: body(y.watch) })).filter(y => y.title && y.text);
+    if (f.story) { f.story.title = title(f.story.title) || null; f.story.text = body(f.story.text); const cs = (f.story.cards ?? []).map(c => ({ title: title(c.title), text: body(c.text) })); f.story.cards = cs.every(c => c.text) ? cs : []; if (!f.story.text) delete f.story; }
+    for (const [id, c] of Object.entries(f.chapters ?? {})) { c.title = title(c.title) || null; c.text = body(c.text); if (!c.text) delete f.chapters[id]; }
+    for (const [k, p] of [['followUp', 'answer'], ['word', 'text'], ['chart', 'caption']]) if (f[k]?.[p]) { f[k][p] = body(f[k][p]); if (!f[k][p]) delete f[k]; }
+    if (!hit) missing++;
+  }
+  if (!f.headline) delete f.headline; if (!f.dek) delete f.dek;
+  return { fields: f, removed, ok: !missing && editOk(f) };
+}
+/** The one rewrite's prompt: the same data, then exactly what was wrong with the first reply. */
+export function repairPrompt(pack, reasons) {
+  return `${editorPrompt(pack)}\n\nYour first reply was held back by the checks. Write the whole JSON object again with these put right, and change nothing else about how you work. Every sentence below broke a rule: leave the claim out or say only what the data says.\n${reasons.slice(0, 12).map(x => `- ${x}`).join('\n')}`;
+}
+/**
+ * THE EDITOR'S WHOLE PASS (2026-12-23): write, check, ONE rewrite told what was wrong, then the better of the two with the offending sentences taken out. The evening of 23
+ * December printed the plain version because a held-back edit was simply dropped. write(prompt) -> { out, model }; check(fields) -> claims record or null.
+ * An error from the model is thrown (never retried here: the paid-API rule) unless a first reply is already in hand. Returns { r, out, model, claims, withheld, attempts, repaired }.
+ */
+export async function editPass({ pack, rules = [], facts = null, write, check = null }) {
+  const one = async prompt => {
+    const { out, model } = await write(prompt), r = applyEditor(out, pack, { rules, facts });
+    const claims = check && r.ok ? await check(r.fields) : null, high = (claims?.items ?? []).filter(x => x.severity === 'high');
+    return { out, model, r, claims, high, good: r.ok && !high.length };
+  };
+  const why = a => [...a.high.map(x => `${x.problem ?? 'claim'}: "${clip(x.quote, 200)}"${x.why ? ` (${clip(x.why, 160)})` : ''}`), ...a.r.dropped.map(d => `[${d.where}] ${d.why}: "${clip(d.s, 160)}"`)];
+  const a = await one(editorPrompt(pack)); if (a.good) return { ...a, withheld: null, attempts: 1, repaired: null };
+  const first = why(a); let b = null, err = null;
+  try { b = await one(repairPrompt(pack, first.length ? first : ['the headline or the three things were missing'])); } catch (e) { err = String(e?.message ?? e).slice(0, 200); }
+  if (b?.good) return { ...b, withheld: null, attempts: 2, repaired: 'rewritten' };
+  for (const c of [b, a]) { if (!c) continue; const s = salvageClaims(c.r.fields, c.high); if (s.ok) return { ...c, r: { ...c.r, ok: true, fields: s.fields, dropped: [...c.r.dropped, ...s.removed.map(t => ({ s: clip(t, 160), why: 'claims check', where: 'claims' }))] }, withheld: null, attempts: b ? 2 : 1, repaired: 'sentences taken out' }; }
+  const last = b ?? a; return { ...last, r: { ...last.r, ok: false }, withheld: [...new Set(why(last))].slice(0, 4).join(' | ') || (err ? `the rewrite failed: ${err}` : 'no headline, or fewer than two of the three things'), attempts: b ? 2 : 1, repaired: null };
 }
 
 /** Quick reading stats for the compare view: words, average sentence length. */

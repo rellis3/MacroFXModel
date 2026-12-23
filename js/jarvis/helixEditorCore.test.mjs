@@ -136,11 +136,28 @@ await (async () => {
   assert.equal(r.ok, true); assert.equal(r.fields.three.length, 2, 'the "rose on a tanker attack" item is dropped');
   assert.deepEqual(Object.keys(r.fields.chapters), ['ahead'], 'the risk-off chapter is dropped; the page prints the programme\'s own tone scene for it');
   assert.equal(r.fields.word, undefined, 'credit described without the core sentence');
-  assert.deepEqual(r.dropped.filter(d => /^contradicts the core/.test(d.why)).map(d => d.where).sort(), ['ch:tone', 'three2', 'word']);
+  assert.deepEqual(r.dropped.filter(d => /^contradicts the core/.test(d.why)).map(d => d.where).sort(), ['ch:tone', 'ch:tone.title', 'three2.text', 'word']);
   assert.match(r.dropped.find(d => d.where === 'ch:tone').why, /risk-word in ch:tone: ".*" \(says risk-off, the core says neutral\)/);
   // without facts the same reply passes through as before
   const plain = apply0(out, pack0(e, null), {});
   assert.equal(plain.fields.three.length, 3); assert.deepEqual(Object.keys(plain.fields.chapters).sort(), ['ahead', 'tone']);
-  const f = { headline: 'Risk-off again', dek: 'x' }; const d = []; consistencyGuard(f, facts, d); assert.deepEqual(f, {}); assert.equal(d.length, 1);
+  const f = { headline: 'Risk-off again', dek: 'x' }; const d = []; consistencyGuard(f, facts, d); assert.deepEqual(f, { dek: 'x' }, 'the headline goes, the dek stands on its own'); assert.equal(d.length, 1);
   consistencyGuard(f, null, d); assert.equal(d.length, 1);
 })();
+
+// ── THE WHOLE PASS (2026-12-23): one rewrite told what was wrong, then the offending sentences taken out, never a silent plain paper ──
+await (async () => {
+  const { editPass, salvageClaims, editorPack: P } = await import('./helixEditorCore.js');
+  const pack = P({ date: '2026-12-23', part: 'evening', sections: [], markets: [] }), item = t => ({ title: t, text: `${t} did something today. It was an ordinary day for it.`, watch: 'Watch it.' });
+  const good = { headline: 'Shares climb as oil slips', dek: 'A calm close.', three: [item('Shares'), item('Oil'), item('Gold')] };
+  const high = q => ({ items: [{ severity: 'high', problem: 'unsupported', quote: q, why: 'not in the data' }] }), clean = { items: [] };
+  const run = async (replies, checks) => { const prompts = []; let i = 0, c = 0; const p = await editPass({ pack, write: async x => { prompts.push(x); const r = replies[i++]; if (r instanceof Error) throw r; return { out: r, model: 'm' }; }, check: checks ? async () => checks[c++] : null }); return { p, prompts, calls: i, checks: c }; };
+  let x = await run([good], [clean]); assert.equal(x.p.r.ok, true); assert.equal(x.calls, 1); assert.equal(x.p.repaired, null);
+  x = await run([good, good], [high('Oil did something today.'), clean]); assert.equal(x.p.r.ok, true); assert.equal(x.p.repaired, 'rewritten'); assert.match(x.prompts[1], /held back by the checks[\s\S]*unsupported: "Oil did something today\."/);
+  x = await run([good, good], [high('Oil did something today.'), high('Oil did something today.')]); assert.equal(x.p.r.ok, true); assert.equal(x.p.repaired, 'sentences taken out'); assert.doesNotMatch(JSON.stringify(x.p.r.fields), /Oil did something/); assert.equal(x.calls, 2, 'never a third call');
+  x = await run([{ dek: 'x' }, { ...good, headline: '' }], [clean]); assert.equal(x.p.r.ok, false); assert.ok(x.p.withheld.length > 5, 'the reason is always given'); assert.equal(x.checks, 0, 'no paid check on an edit that already failed');
+  x = await run([good, new Error('502')], [high('Oil did something today.')]); assert.equal(x.p.r.ok, true, 'a failed rewrite falls back to the first reply with the sentence out');
+  await assert.rejects(run([new Error('down')], [clean]), /down/, 'the first call failing is not retried');
+  assert.equal(salvageClaims(good, [{ quote: 'words that are nowhere in it' }]).ok, false, 'a claim that cannot be found cannot be shown to be gone');
+})();
+console.log('helixEditorCore edit pass: ok');

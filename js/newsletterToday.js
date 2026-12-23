@@ -40,6 +40,16 @@ function windowEvents(events, nowMs, weekly) {
 // a speech is named as one, never clipped mid-title ("ECB President-Designate…" led the 7 Dec 2026 Helix video and was called a release), and never leads over a data release
 const isSpeech = e => /\bspeaks?\b|\bspeech|testif|\bremarks\b|\bhearing\b/i.test(e?.event ?? '') && !isDecision(e);
 const nameOf = e => (isDecision(e) ? cap(BANK[e.ccy]) : isSpeech(e) ? `${String(BANK[e.ccy] ?? e.ccy ?? '').replace(/^the /, '')} speech`.trim() : clip(e.event, 30));
+// A RELEASE NAMED FOR A READER (2026-12-23: "FTSE 100 moves higher 1.1% on the day of GDP m/m" led the Letter and the video): whose it is, without the calendar's m/m code
+const WHOSE = { USD: 'US', EUR: 'euro-area', GBP: 'UK', JPY: 'Japanese', AUD: 'Australian', NZD: 'New Zealand', CAD: 'Canadian', CHF: 'Swiss' };
+export const releaseName = e => { const t = clip(String(e?.event ?? '').replace(/\s*\b(?:m\/m|q\/q|y\/y|3m\/y)(?=\s|$)/gi, ''), 34); return /^(?:US|UK|German|French|Italian|Spanish|Euro\w*|Japan\w*|Tokyo|Canad\w*|Austral\w*|Swiss|New Zealand|Chinese|China)\b/i.test(t) || !WHOSE[e?.ccy] ? t : `${WHOSE[e.ccy]} ${t}`; };
+/** What had landed by now, said once at the end of the headline: the bank's decision, else the most-followed release of the day (US first), else a speech. */
+function pastTail(hi, now) {
+  const past = hi.filter(e => e.ms <= now), i = e => { const k = BANK_ORDER.indexOf(e.ccy); return k < 0 ? 99 : k; };
+  const d = past.filter(isDecision).sort((a, b) => decisionRank(a) - decisionRank(b))[0]; if (d) return ` on the day of the ${BANK[d.ccy].replace(/^the /, '')} decision`;
+  const r = past.filter(e => !isSpeech(e)).sort((a, b) => i(a) - i(b) || a.ms - b.ms)[0]; if (r) return ` on the day ${releaseName(r)} came out`;
+  return past[0] ? ` on the day of the ${nameOf(past[0])}` : '';
+}
 /** The short name used inside a list: the bank without its article, other events as the calendar names them. */
 const listName = e => (isDecision(e) ? BANK[e.ccy].replace(/^the /, '') : clip(e.event, 30));
 const at = (e, weekly) => (weekly ? `on ${wday(e.ms)}` : `at ${hhmm(e.ms)}`);
@@ -151,7 +161,7 @@ function dayTake({ assets, changes, hi, now, asia }) {
   const big = bigDayHeadline(assets);
   if (!top.length && !wild.length && !hu.headClause && !puzzle && !big) return null;
   const lead = hi.filter(isDecision).sort((a, b) => decisionRank(a) - decisionRank(b))[0] ?? hi[0];
-  const tail = hu.tail ? `, ${hu.tail}` : !lead ? '' : lead.ms > now ? (isDecision(lead) ? ` as the ${BANK[lead.ccy].replace(/^the /, '')} decision looms` : ` with ${nameOf(lead)} due at ${hhmm(lead.ms)}`) : ` on the day of ${isDecision(lead) ? `the ${BANK[lead.ccy].replace(/^the /, '')} decision` : nameOf(lead)}`;
+  const tail = hu.tail ? `, ${hu.tail}` : !lead ? '' : lead.ms > now ? (isDecision(lead) ? ` as the ${BANK[lead.ccy].replace(/^the /, '')} decision looms` : ` with ${isSpeech(lead) ? nameOf(lead) : releaseName(lead)} due at ${hhmm(lead.ms)}`) : pastTail(hi, now);
   let headline, leadFacts = '', asiaNote = '', used = null;
   if (wild.length) {
     const nets = wild.map(x => x.s.netPct), plural = wild.length > 1, whip = wild.every(x => Number.isFinite(x.s.netPct) && Number.isFinite(x.s.rangePct) && Math.abs(x.s.netPct) < 0.35 * x.s.rangePct);

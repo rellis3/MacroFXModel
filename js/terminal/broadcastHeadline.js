@@ -101,10 +101,10 @@ export function buildHeadline(feeds = {}, { nowMs = Date.now(), evening = false 
 // The newsletter sizes its verb against the median high-to-low range; the broadcast says every move against its USUAL MOVE (open to close), so its headline verb follows the same
 // yardstick the voice uses a sentence later. The newsletter itself is unchanged.
 const NL_VERBS = 'edges higher|edges lower|climbs|slips|jumps|slides|surges|tumbles';
-/** The verb for a move of `ratio` times its usual move: under 0.8 edges / drifts, 0.8 to 1.5 moves, 1.5 to 2.5 jumps / drops, over 2.5 surges / slumps. */
+/** The verb for a move of `ratio` times its usual move: under 0.8 edges / drifts, 0.8 to 1.5 rises / falls, 1.5 to 2.5 jumps / drops, over 2.5 surges / slumps. */
 export function sizeVerb(ratio) {
   const a = Math.abs(ratio), up = ratio >= 0;
-  return a < 0.8 ? (up ? 'edges higher' : 'drifts lower') : a < 1.5 ? (up ? 'moves higher' : 'moves lower') : a < 2.5 ? (up ? 'jumps' : 'drops') : (up ? 'surges' : 'slumps');
+  return a < 0.8 ? (up ? 'edges higher' : 'drifts lower') : a < 1.5 ? (up ? 'rises' : 'falls') : a < 2.5 ? (up ? 'jumps' : 'drops') : (up ? 'surges' : 'slumps');
 }
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 /**

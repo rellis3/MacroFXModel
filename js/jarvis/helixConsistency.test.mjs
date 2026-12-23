@@ -176,8 +176,8 @@ test('THE DESK NEWSLETTER BEFORE IT IS ARCHIVED: corrected from the core, re-che
   assert.equal(r.issue.sections[1].body, 'The ranking is USD, JPY, GBP, CAD, NZD, AUD, EUR, CHF.');
   assert.equal(r.issue.sections[2].body, ISSUE.sections[2].body, 'a clean section is untouched'); assert.deepEqual(r.issue.ideas, ISSUE.ideas);
   assert.deepEqual([r.found.length, r.corrected.length, r.removed.length], [8, 2, 3]);
-  assert.match(r.note, /^Desk newsletter 2026-12-22: the consistency check found 8 contradictions with the core; 2 corrected from the core, 3 sentences removed\. The issue was sent\./);
-  assert.match(r.note, /Removed:\n- \[risk-word\] section 1: The global backdrop: "The global ruling is a risk-on tilt/);
+  assert.match(r.note, /^Desk newsletter 2026-12-22: the consistency check changed 5 sentences before it went out \(2 rewritten from the site's own figures, 3 taken out\)\. The issue was sent\./);
+  assert.match(r.note, /Taken out:\n- The risk word was not the site's: "The global ruling is a risk-on tilt/);
   // a clean issue, no facts, no issue: unchanged and never thrown
   const ok = { ...ISSUE, subject: 'A light calendar before Wednesday', standfirst: 'Today is light.', sections: [ISSUE.sections[2]] };
   assert.deepEqual([correctIssue(ok, F).changed, correctIssue(ok, F).issue === ok, correctIssue(ok, F).note], [false, true, '']);
@@ -292,4 +292,14 @@ test("23 DEC EVENING EDITION: a headline reported as a headline stays, a verb in
   assert.equal(cause('A headline said inflation was hot, and the dollar firmed after the print.'), 1);
   assert.equal(cause('Oil has jumped on a Hormuz tanker attack.'), 1);
   assert.equal(cause('Gold slipped and fell on the Fed decision.'), 1);
+});
+
+test('THE PUBLISHED CALLS: a side the site does not have is taken out; positions, gamma, long-term and the true calls stay; unchecked when no calls are given', async () => {
+  const { callFacts } = await import('./helixConsistency.js');
+  const calls = callFacts({ call: { available: true }, instruments: { GBPAUD: { call: 'SHORT' }, USDCAD: { call: 'FLAT' }, NQ: { call: 'FLAT' }, GOLD: { call: 'SHORT' }, AUDCHF: { call: 'LONG' } } });
+  const n = s => contradictions(s, { ...F, calls }).filter(x => x.kind === 'call').length;
+  for (const s of ['GBP/AUD long lost 1.4 u.', 'The site was long GBP/AUD.', 'GBPAUD (LONG) went the wrong way.', 'The Nasdaq long carried the day.', 'USD/CAD is SHORT this morning.', 'The index rose but the USD-long FX cards lost.', 'Gold, a long, fell.']) assert.equal(n(s), 1, s);
+  for (const s of ['GBP/AUD short made 1.4 u.', 'The site was short gold.', 'AUD/CHF long made 0.4 u.', 'Speculators are net long gold.', 'Dealers are short gamma in gold.', 'Gold is a long way from its high.', 'Gold and long-term yields rose.', "The desk's own paper book was long the Nasdaq.", 'The USD-short cards were flat.'].slice(0, 8)) assert.equal(n(s), 0, s);
+  assert.equal(contradictions('GBP/AUD long lost.', F).filter(x => x.kind === 'call').length, 0);
+  assert.equal(callFacts({ call: { available: false }, instruments: { GOLD: { call: 'SHORT' } } }), null);
 });

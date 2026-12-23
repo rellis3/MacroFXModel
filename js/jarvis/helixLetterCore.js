@@ -116,10 +116,12 @@ export function stressBlock(j) {
 }
 
 /** THE PLUMBING PAGE (from /api/funding-board): the US money-market gauges, value, change and over how many days, where the value sits in its year (pct250), and the spark. */
+// the gauges in a reader's words; the page explains each under its name
+const GAUGE_NAME = { sofr_p99_iorb: 'The dearest overnight loans, against the rate the Fed pays', sofr_iorb: 'Typical overnight loans, against the rate the Fed pays', sofr_tgcr: 'The gap between two overnight loan rates' };
 export function plumbingBlock(j, fr = null) {
   const read = plumbingReadBlock(fr);
   const out = (j?.items ?? []).filter(x => x && fin(x.value)).map(x => ({
-    id: x.id, label: String(x.label ?? x.id).slice(0, 90), unit: x.unit ?? '', value: r(x.value, 1), chg: fin(x.chg) ? r(x.chg, 1) : fin(x.chg5) ? r(x.chg5, 1) : null, over: fin(x.chgOver) ? x.chgOver : fin(x.chg5) ? 5 : null,
+    id: x.id, label: String(GAUGE_NAME[x.id] ?? x.label ?? x.id).slice(0, 90), unit: x.unit ?? '', value: r(x.value, 1), chg: fin(x.chg) ? r(x.chg, 1) : fin(x.chg5) ? r(x.chg5, 1) : null, over: fin(x.chgOver) ? x.chgOver : fin(x.chg5) ? 5 : null,
     pct: fin(x.pct250) ? Math.round(x.pct250) : null, spark: Array.isArray(x.spark) ? x.spark.slice(-30).map(v => r(v, 1)) : [], date: x.date ?? null, stale: !!x.stale,
   }));
   return out.length || read ? { asOf: j?.asOf ?? null, items: out, read } : null;

@@ -220,7 +220,7 @@ function plumbingSteps(series, asOf, basis) {
     const onCal = above.filter(p => fundingCalendar(p.date)).length, ordinary3 = last10.filter(p => p.value >= 3 && !fundingCalendar(p.date));
     const a60 = mean(sp.slice(-60).map(p => p.value)), p60 = sp.length >= 120 ? mean(sp.slice(-120, -60).map(p => p.value)) : null, cal = fundingCalendar(l.date);
     const state = ordinary3.length >= 2 ? 'tight' : ordinary3.length === 1 ? 'firm' : above.length ? 'at the floor' : 'flowing';
-    out.through = { state, asOf: l.date, text: `SOFR minus IORB ${sg(l.value)}bp on ${dm(l.date)}${cal ? ` (${cal})` : ''}. Last 10 sessions: above the floor on ${above.length}, ${onCal} of them month-end or mid-month dates; 3bp or more above on an ordinary day: ${ordinary3.length}.`
+    out.through = { state, asOf: l.date, text: `Overnight borrowing (SOFR) less the rate the Fed pays banks (IORB): ${sg(l.value)}bp on ${dm(l.date)}${cal ? ` (${cal})` : ''}. Last 10 sessions: above the floor on ${above.length}, ${onCal} of them month-end or mid-month dates; 3bp or more above on an ordinary day: ${ordinary3.length}.`
       + (p60 != null ? ` Average ${sg(a60, 1)}bp over the last 60 sessions against ${sg(p60, 1)}bp in the 60 before.` : '') };
   }
 

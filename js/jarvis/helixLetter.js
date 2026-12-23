@@ -25,7 +25,7 @@ import { plainMarket, capStarts } from '../terminal/jarvisNames.js';
 import { ARCHIVE_KEY, HIDDEN_KEY, readArchive, readHidden, publishedVideos, mergeVideos } from './helixMediaCore.js';
 import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { londonDate } from '../terminal/mediaCore.js';
-import { editorPack, EDITOR_SYSTEM, editorPrompt, applyEditor, readingStats, EDITOR_VERSION } from './helixEditorCore.js';
+import { editorPack, EDITOR_SYSTEM, editorPrompt, editPass, readingStats, EDITOR_VERSION } from './helixEditorCore.js';
 import { gradeWatch } from './helixLetterData.js';
 import { correctFields, correctionNote, consistencyRecord } from './helixConsistency.js';
 import { pushOk } from './helixBroadcast.js';
@@ -64,7 +64,7 @@ export async function mount(app, deps) {
     } catch (err) { e.consistency = { at: new Date().toISOString(), checked: false, error: String(err?.message ?? err).slice(0, 160) }; }
   }
   // THE EDITOR: one call for one edition; never throws (a failure is stored as { ok: false, error } so the compare view says why)
-  async function runEditor(e, prevEntry) {
+  async function runEditor(e, prevEntry, { tries = 0 } = {}) {
     if (typeof deps.callModel !== 'function') return { ok: false, error: 'no model on this server' };
     if (running.has(e.id)) return { ok: false, error: 'already running for this edition' };
     if (calls.day !== today()) { calls.day = today(); calls.n = 0; }
@@ -78,26 +78,30 @@ export async function mount(app, deps) {
     const t0 = Date.now(), pack = editorPack({ ...e, graded }, prevEntry, facts);
     let rec;
     try {
-      const reply = await deps.callModel({ task: 'helix-letter-editor', system: EDITOR_SYSTEM, prompt: editorPrompt(pack), maxTokens: 16000, label: `helix-letter-editor:${e.id}` });
-      const out = deps.parseModelJson ? deps.parseModelJson(reply?.text ?? '') : JSON.parse(String(reply?.text ?? '').replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
-      if (!out || typeof out !== 'object') throw new Error(`the editor returned no JSON (stop: ${reply?.stop_reason ?? '?'})`);
       // A NUMBER NEVER TRAVELS ALONE (2026-12-19): the morning story's context rules drop a field that raises funding, credit, positioning or currencies without its context
       let rules = []; try { rules = typeof deps.contextRules === 'function' ? await deps.contextRules() : []; } catch { rules = []; }
-      const r = applyEditor(out, pack, { rules, facts });
-      // THE CLAIMS CHECK (2026-12-19): one call over what survived; a high-severity finding withholds the Editor's words (the edition keeps the programme's own,
-      // which came from the checked story). A checker failure does not block: it is stored, as for the story.
-      if (r.ok && typeof deps.publishedClaims === 'function') {
-        const f = r.fields, parts = [['headline', [f.headline, f.dek].filter(Boolean).join('. ')], ...(f.three ?? []).map((x, i) => [`three things ${i + 1}: ${x.title}`, `${x.text} ${x.watch ?? ''}`]),
+      const write = async prompt => {
+        const reply = await deps.callModel({ task: 'helix-letter-editor', system: EDITOR_SYSTEM, prompt, maxTokens: 16000, label: `helix-letter-editor:${e.id}` });
+        const out = deps.parseModelJson ? deps.parseModelJson(reply?.text ?? '') : JSON.parse(String(reply?.text ?? '').replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
+        if (!out || typeof out !== 'object') throw new Error(`the editor returned no JSON (stop: ${reply?.stop_reason ?? '?'})`);
+        return { out, model: reply?.model ?? null };
+      };
+      // THE CLAIMS CHECK (2026-12-19): one call over what survived; a high-severity finding is rewritten once, else taken out (editPass, 2026-12-23). A checker failure does not
+      // block: it is stored, as for the story.
+      const check = typeof deps.publishedClaims !== 'function' ? null : f => {
+        const parts = [['headline', [f.headline, f.dek].filter(Boolean).join('. ')], ...(f.three ?? []).map((x, i) => [`three things ${i + 1}: ${x.title}`, `${x.text} ${x.watch ?? ''}`]),
           ['the story', f.story ? `${f.story.text} ${(f.story.cards ?? []).map(c => `${c.title}: ${c.text}`).join(' ')}` : ''], ...Object.entries(f.chapters ?? {}).map(([id, c]) => [`chapter ${id}`, c.text]),
           ['follow-up', f.followUp?.answer ?? ''], ['word of the day', f.word?.text ?? '']];
-        r.claims = await deps.publishedClaims({ date: e.date, what: 'the Helix Letter\'s AI Editor text (headline, three things, story, chapters)', parts, rules, label: `helix-letter-claims:${e.id}` }).catch(err => ({ error: String(err?.message ?? err).slice(0, 200) }));
-        const high = (r.claims?.items ?? []).filter(x => x.severity === 'high');
-        if (high.length) { r.ok = false; r.withheld = `claims check: ${high.slice(0, 3).map(x => `${x.problem} "${String(x.quote ?? '').slice(0, 100)}"`).join(' | ')}`; }
-      }
+        return deps.publishedClaims({ date: e.date, what: 'the Helix Letter\'s AI Editor text (headline, three things, story, chapters)', parts, rules, label: `helix-letter-claims:${e.id}` }).catch(err => ({ error: String(err?.message ?? err).slice(0, 200) }));
+      };
+      const p = await editPass({ pack, rules, facts, write, check }), r = p.r;
       if (graded.length) r.fields.graded = graded;
-      rec = { v: r.v, id: e.id, at: new Date().toISOString(), ms: Date.now() - t0, model: reply?.model ?? null, ok: r.ok, fields: r.fields, dropped: r.dropped, stats: readingStats(r.fields), raw: out, claims: r.claims ?? null, withheld: r.withheld ?? null, context: rules.map(x => ({ id: x.id, topic: x.topic })) };
+      rec = { v: r.v, id: e.id, at: new Date().toISOString(), ms: Date.now() - t0, model: p.model, ok: r.ok, fields: r.fields, dropped: r.dropped, stats: readingStats(r.fields), raw: p.out, claims: p.claims ?? null, withheld: p.withheld, attempts: p.attempts, repaired: p.repaired, context: rules.map(x => ({ id: x.id, topic: x.topic })) };
     } catch (err) { rec = { v: 1, id: e.id, at: new Date().toISOString(), ms: Date.now() - t0, ok: false, error: String(err?.message ?? err).slice(0, 300) }; }
     finally { running.delete(e.id); }
+    rec.tries = tries + 1;
+    // NEVER SILENT (2026-12-23): the paper went out in its plain version that evening and nobody was told
+    if (!rec.ok && typeof deps.consistencyNote === 'function') Promise.resolve(deps.consistencyNote(`Helix Letter ${e.id}: published in its plain version. The AI Editor's words were not used${rec.error ? ` because the call failed: ${rec.error}` : `, even after a rewrite. What the checks held back: ${rec.withheld}`}`.slice(0, 1200))).catch(() => {});
     try { await r2.putJSON(editKey(e.id), rec); } catch (err) { rec.storeError = err.message; }
     eds.delete(e.id);
     return rec;
@@ -108,9 +112,10 @@ export async function mount(app, deps) {
       if (!r2On() || (await readMode()) === 'off') return;
       const idx = await r2.getJSON(INDEX_KEY).catch(() => null);
       for (const top of (idx?.editions ?? []).filter(DAILY).sort(newestFirst).slice(0, 2)) {      // the newest two: a morning and an evening
-        const have = await r2.getJSON(editKey(top.id)).catch(() => null); if (have?.ok && (have.v ?? 1) >= EDITOR_VERSION) continue;      // an older brief's edit is written again once
+        const have = await r2.getJSON(editKey(top.id)).catch(() => null); if (have?.ok && (have.v ?? 1) >= EDITOR_VERSION) continue; if (have && !have.ok && (have.tries ?? 0) >= 2) continue;      // tried twice (up to four model calls): a restart does not pay again
+             // an older brief's edit is written again once
         const e = await r2.getJSON(`helix/letter/${top.id}.json`).catch(() => null); if (!e) continue;
-        const rec = await runEditor({ ...e, id: top.id }, await prevOf(top.id));
+        const rec = await runEditor({ ...e, id: top.id }, await prevOf(top.id), { tries: have?.tries ?? 0 });
         if (!rec.ok && have?.ok) { await r2.putJSON(editKey(top.id), have).catch(() => {}); eds.delete(top.id); }      // a failed rewrite keeps the good edit
         console.log(`[helix-letter] editor catch-up ${top.id}: ${rec.ok ? 'ok' : rec.error ?? rec.withheld ?? 'too little survived the checks'}${rec.dropped?.length ? `, ${rec.dropped.length} sentences dropped: ${rec.dropped.slice(0, 5).map(d => `[${d.where}] ${d.why}: "${String(d.s ?? '').slice(0, 140)}"`).join(' | ')}` : ''}`);
       }

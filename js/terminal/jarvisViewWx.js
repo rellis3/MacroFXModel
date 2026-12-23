@@ -10,6 +10,7 @@
 // Click a panel for a card listing its members and their moves. Drag/zoom orbit the camera. SHOW: the camera starts close on the stormiest panel, sweeps along to the warmest, then pulls back
 // to the whole board. Reduced motion freezes the weather (no flashes). Data: the CANDLES board feed (api.candles(): /api/vol-forecast/live; the weather reads only the candles, never a direction).
 // DESCRIPTION OF TODAY SO FAR, never an outlook: the key says so.
+import { strengthFact } from '../jarvis/helixConsistency.js';
 import { registerJarvisModule } from './jarvisModules.js';
 import { registerShowScene, QUICK_IDS } from './showCore.js';
 import { glView, orbitPos, ease } from './jarvisGL.js';
@@ -248,9 +249,9 @@ function build(L, H, api) {
 QUICK_IDS.add('wx');
 registerShowScene({
   id: 'wx', after: 'candles',
-  prepare: api => api.candles(),
+  prepare: async api => { const [c, s] = await Promise.all([api.candles(), typeof api.jf === 'function' ? api.jf('/api/core/ccy-strength').catch(() => null) : null]); return c ? { ...c, strength: strengthFact(s) } : c; },
   build: (inp, data) => {
-    if (!data?.ok || !data.rows?.length) return null; const wx = compute(data), text = wxScript(wx?.groups, wx?.ccys); if (!text) return null;
+    if (!data?.ok || !data.rows?.length) return null; const wx = compute(data), text = wxScript(wx?.groups, wx?.ccys, data.strength ?? null); if (!text) return null;
     return { title: 'Market weather', view: 'wx', text,
       enter: api => { S.cd = data; S.sel = null; Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); },
       motion: (api, p) => { S.showP = clamp(p, 0, 1); S.showAt = Date.now(); } };

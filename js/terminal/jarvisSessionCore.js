@@ -83,7 +83,8 @@ export const DAY_MOVE_KEYS = ['NQ', 'GOLD', 'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUS
 export function dayMoveScript(key, st) {
   if (!st) return null;
   const nm = spoken(key), dir = st.movePct >= 0 ? 'up' : 'down';
-  return `The move of the day: ${nm}. It opened at ${said(st.open)}, traded between ${said(st.lo)} and ${said(st.hi)}, and stands at ${said(st.last)} this evening. `
+  // which markets it was chosen from is said: "the move of the day" was the pound's ordinary 0.3% on a day oil fell 3.4% (23 Dec)
+  return `Among the Nasdaq, gold and the main dollar pairs, the biggest move for its size was in ${nm}. It opened at ${said(st.open)}, traded between ${said(st.lo)} and ${said(st.hi)}, and stands at ${said(st.last)} this evening. `
     + `All told, it ${voice(key, st.open, st.last, 'daymove').move(dir, st.times, pctWord(st.movePct))} on the day${st.times != null ? `, ${timesWord(st.times)} its usual move` : ''}.`;
 }
 
