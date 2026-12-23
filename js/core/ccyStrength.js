@@ -52,7 +52,38 @@ export const QUALITY = [
 ];
 export const TRI_WARN_BP = 30, TRI_FAIL_BP = 100;
 
-export const DATASET = 'ccy-strength', VERSION = 'core-ccys-3';   // 2: the session-anchored windows fxday and london (2026-12-02); 3: today = since 00:00 London (owner 2026-12-03)
+export const DATASET = 'ccy-strength', VERSION = 'core-ccys-4';   // 2: the session-anchored windows fxday and london (2026-12-02); 3: today = since 00:00 London (owner 2026-12-03); 4: the unit named for what it is, a noise floor under every leader / laggard, each window says whether it is adjusted for the time of day (2026-12-22; no score changed)
+// THE UNIT (2026-12-22, owner: one answer per quantity, its definition on screen). The scores were labelled "σ", but the engine's unit is each pair's MEDIAN
+// absolute move (js/ccyStrengthCore.js normalMoves), not a standard deviation: for a normal distribution the median absolute move is about 0.67 of one, so
+// "+1.5σ" overstated (it is about +1.0 standard deviations). The numbers are unchanged; the unit is now called what it is, everywhere it is quoted.
+export const UNIT = { name: 'typical moves', one: 'typical move', short: '\u00d7', was: '\u03c3', changed: '2026-12-22', sdRatio: 0.67,
+  definition: '1.0 = the median absolute move of a typical currency over the window (for the windows that start at an open: over the share of a normal day that has passed). A median, not a standard deviation: about 0.67 of one, so +1.5 typical moves is roughly +1.0 standard deviations.',
+  notice: 'Unit renamed 2026-12-22: these scores were labelled \u03c3 (sigma); they are typical moves (median absolute moves). The numbers did not change.' };
+// THE NOISE FLOOR (2026-12-22): the 1-hour board's leader flipped twice in 30 seconds. A leader or laggard is NAMED only when its gap to the next currency is
+// larger than the window's noise floor; inside it the board says there is no clear leader. The floor is measured, not chosen: the gap between two currencies'
+// scores is that pair's move in the window's unit, so the floor is the typical (median) 5-minute move of a pair, from the feed's own 5-minute bars, in that
+// unit. Without the bars (a caller that passes only the built payload) it is the stated constant NOISE_FALLBACK.
+export const NOISE_FALLBACK = 0.25;
+/** The typical 5-minute move of a pair, in % (the median across pairs of each pair's median |5-minute log move|), from the feed's bars; null when too thin. */
+export function m5Noise(bars) {
+  const meds = [];
+  for (const p of PAIRS) {
+    const m5 = bars?.[p]?.m5 ?? [], v = [];
+    for (let i = 1; i < m5.length; i++) if (m5[i].t - m5[i - 1].t === MIN5 && m5[i].c > 0 && m5[i - 1].c > 0) v.push(Math.abs(Math.log(m5[i].c / m5[i - 1].c)));
+    if (v.length >= 20) { v.sort((a, b) => a - b); meds.push(v[Math.floor(v.length / 2)]); }
+  }
+  if (meds.length < 12) return null;
+  meds.sort((a, b) => a - b);
+  return { pct: meds[Math.floor(meds.length / 2)] * 100, pairs: meds.length };
+}
+/** The named ends of one window: scores [{ ccy, score }], floor in the window's unit -> { leader, laggard (null inside the floor), gapTop, gapBottom }. */
+export function clearEnds(scores, floor) {
+  const s = [...(scores ?? [])].filter(x => fin(num(x?.score))).sort((a, b) => b.score - a.score);
+  if (s.length < 3 || !fin(floor)) return { leader: null, laggard: null, gapTop: null, gapBottom: null };
+  const gapTop = r2(s[0].score - s[1].score), gapBottom = r2(s.at(-2).score - s.at(-1).score);
+  return { leader: gapTop > floor ? s[0].ccy : null, laggard: gapBottom > floor ? s.at(-1).ccy : null, gapTop, gapBottom };
+}
+const noiseOf = (nf, unitPct) => (nf && fin(unitPct) && unitPct > 0 ? { floor: Math.max(0.01, r2(nf.pct / unitPct)), basis: 'm5-bars', m5Pct: Math.round(nf.pct * 1e5) / 1e5, pairs: nf.pairs } : { floor: NOISE_FALLBACK, basis: 'constant' });
 export const STALE_MIN = 90;          // while the FX week is open the five-minute bars refresh every ~50 s; older than 90 minutes the feed itself calls the board stale
 export const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
 export const WINDOWS = { h1: '1H', h4: '4H', d1: '1D', w1: '1W' };   // core key -> A's horizon key
@@ -77,12 +108,15 @@ export function coreStore(strength, now = Date.now(), { bars = null, anchored = 
   const qb = bars ? barsQuality(bars, now) : { items: {}, failed: [] }, qItems = { ...qb.items };
   if (qb.failed.length) bars = Object.fromEntries(Object.entries(bars).filter(([p]) => !qb.failed.includes(p)));
   const windows = {}, ccys = Object.fromEntries(CCYS.map(c => [c, { ccy: c }]));
+  const nf = bars ? m5Noise(bars) : null;
   for (const [k, key] of Object.entries(WINDOWS)) {
     const h = hz[key];
     if (!ok || !h?.available) { windows[k] = { key, available: false, reason: h?.reason ?? (ok ? 'no data for this window' : strength?.error ?? 'no strength feed') }; for (const c of CCYS) ccys[c][k] = null; continue; }
     const unitPct = fin(num(h.unitPct)) ? num(h.unitPct) : null;
     windows[k] = { key, available: true, from: h.from ?? null, to: h.to ?? null, pairs: h.pairs ?? null, unitPct, flat: !!h.flat, sinceClose: !!h.sinceClose,
-      leader: h.leader ?? null, laggard: h.laggard ?? null, spread: h.spread ?? null, concentration: h.concentration ?? null };
+      leader: h.leader ?? null, laggard: h.laggard ?? null, spread: h.spread ?? null, concentration: h.concentration ?? null,
+      adjusted: false, adjustedNote: 'not adjusted for time of day: the unit is the pair\'s typical move over any ' + key + ', whatever the hour',
+      noise: noiseOf(nf, unitPct), lead: clearEnds(h.scores, noiseOf(nf, unitPct).floor) };
     const by = Object.fromEntries((h.scores ?? []).map(s => [s.ccy, s]));
     for (const c of CCYS) {
       const s = by[c], sc = num(s?.score);
@@ -107,7 +141,9 @@ export function coreStore(strength, now = Date.now(), { bars = null, anchored = 
     if (!h?.available) { windows[k] = { key, available: false, reason: h?.reason ?? (anc ? anc.error ?? 'no data for this window' : 'the feed\'s bars were not passed in') }; for (const c of CCYS) ccys[c][k] = null; continue; }
     const unitPct = fin(num(h.unitPct)) ? num(h.unitPct) : null;
     windows[k] = { key, available: true, label: h.label ?? null, anchor: h.anchor ?? null, from: h.from ?? null, to: h.to ?? null, elapsedH: h.elapsedH ?? null, varShare: h.varShare ?? null,
-      unitBasis: h.unitBasis ?? null, pairs: h.pairs ?? null, unitPct, flat: !!h.flat, sinceClose: !!h.sinceClose, leader: h.leader ?? null, laggard: h.laggard ?? null, spread: h.spread ?? null, concentration: h.concentration ?? null };
+      unitBasis: h.unitBasis ?? null, pairs: h.pairs ?? null, unitPct, flat: !!h.flat, sinceClose: !!h.sinceClose, leader: h.leader ?? null, laggard: h.laggard ?? null, spread: h.spread ?? null, concentration: h.concentration ?? null,
+      adjusted: h.unitBasis === 'seasonal', adjustedNote: h.unitBasis === 'seasonal' ? 'adjusted for time of day: the unit is the typical move for the share of a normal day that has passed' : 'scaled by the square root of the time elapsed (the hourly bars were too thin for the time-of-day profile)',
+      noise: noiseOf(nf, unitPct), lead: clearEnds(h.scores, noiseOf(nf, unitPct).floor) };
     const by = Object.fromEntries((h.scores ?? []).map(s => [s.ccy, s]));
     for (const c of CCYS) { const s = by[c], sc = num(s?.score); ccys[c][k] = fin(sc) ? { score: r2(sc), rank: fin(num(s.rank)) ? num(s.rank) : null, pct: unitPct != null ? r3(sc * unitPct) : null } : null; }
     const sum = CCYS.reduce((a, c) => a + (ccys[c][k]?.score ?? 0), 0), n = CCYS.filter(c => ccys[c][k]).length;
@@ -122,10 +158,11 @@ export function coreStore(strength, now = Date.now(), { bars = null, anchored = 
   return envelope(DATASET, { quality: Q.summarise(qItems, { now }), ok, version: VERSION, builtAt: new Date(now).toISOString(), asOf: fin(asOfMs) ? new Date(asOfMs).toISOString() : null, stale,
     staleWhy: stale ? (ageMin == null ? 'the strength feed has no bar time' : `the newest five-minute bar is ${Math.round(ageMin)} minutes old while the FX week is open`) : null,
     sources: [{ id: '/api/ccy-strength', label: 'OANDA 28 pairs: M5 (50 s), H1 600 bars and D 260 bars (15 min) — js/ccyStrengthCore.js', asOf: fin(asOfMs) ? new Date(asOfMs).toISOString() : null, ageH: ageMin == null ? null : Math.round(ageMin / 6) / 10 }],
-    data: { unit: 'σ', main: MAIN, windows, ccys, profile: anc?.ok ? anc.profile ?? null : null, closed: !!strength?.closed, anchored: !!strength?.anchored, closeLabel: strength?.closeLabel ?? null },
-    notes: ['Built on /api/ccy-strength (js/ccyStrengthCore.js), maths unchanged. score in σ: a typical currency\'s normal move over the window; scores sum to zero across the eight.',
+    data: { unit: UNIT.name, unitShort: UNIT.short, unitWas: UNIT.was, unitChanged: UNIT.changed, unitDefinition: UNIT.definition, unitNotice: UNIT.notice, headline: TODAY, main: MAIN, windows, ccys, profile: anc?.ok ? anc.profile ?? null : null, closed: !!strength?.closed, anchored: !!strength?.anchored, closeLabel: strength?.closeLabel ?? null },
+    notes: ['Built on /api/ccy-strength (js/ccyStrengthCore.js), maths unchanged. score in typical moves (labelled σ until 2026-12-22): ' + UNIT.definition + ' Scores sum to zero across the eight.',
+      'The headline window is today (since 00:00 London, adjusted for time of day). A leader or laggard is named (windows[k].lead) only when its gap to the next currency exceeds the window\'s noise floor (windows[k].noise: the typical 5-minute move of a pair in the window\'s unit, from the feed\'s own 5-minute bars; 0.25 when the bars are not passed in). 1H, 4H, 1D and 1W are rolling windows and are NOT adjusted for time of day.',
       'pct = score × the window\'s unitPct: roughly the log % move against the basket (approximate: the fit is weighted).',
-      'fxday (since 17:00 New York), london (since 08:00 London) and today (since 00:00 London): the same fit on the feed\'s bars from the open; σ = the pair\'s 1D normal move × √(the share of a normal FX day\'s variance since the open, from a 24-hour seasonality profile of the hourly bars).',
+      'fxday (since 17:00 New York), london (since 08:00 London) and today (since 00:00 London): the same fit on the feed\'s bars from the open; the unit = the pair\'s 1D typical move × √(the share of a normal FX day\'s variance since the open, from a 24-hour seasonality profile of the hourly bars).',
       ...(strength?.closed ? [`The FX week is shut or the bars stopped: every window ends at ${strength?.closeLabel ?? 'the last prices'}.`] : []),
       'Ordering and size only: a description of what prices did, not a call.'] });
 }
@@ -189,7 +226,9 @@ export function todayRows(core, k = TODAY) {
   if (!core?.ok || !w?.available) return [];
   const pairs = fin(num(w.pairs)) ? Math.round((num(w.pairs) * 2) / CCYS.length) : null;
   return CCYS.map(c => ({ ccy: c, score: core.data.ccys?.[c]?.[k]?.score, rank: core.data.ccys?.[c]?.[k]?.rank }))
-    .filter(r => fin(num(r.score))).sort((a, b) => b.score - a.score).map((r, i) => ({ ccy: r.ccy, score: r.score, rank: fin(num(r.rank)) ? r.rank : i + 1, pairs }));
+    .filter(r => fin(num(r.score))).sort((a, b) => b.score - a.score).map((r, i, a) => ({ ccy: r.ccy, score: r.score, rank: fin(num(r.rank)) ? r.rank : i + 1, pairs,
+      // `clear` on the two ends only: false when the gap to the next currency is inside the window's noise floor (the end is then not named as leader / laggard)
+      ...(i === 0 && w.lead ? { clear: w.lead.leader === r.ccy } : i === a.length - 1 && w.lead ? { clear: w.lead.laggard === r.ccy } : {}) }));
 }
 
 /**
@@ -211,11 +250,11 @@ export function londonSnapshot(core, { date, now = Date.now() } = {}) {
   return { version: LONDON_SNAP.version, date, storedAt: new Date(now).toISOString(), coreVersion: core?.version ?? null, coreBuiltAt: core?.builtAt ?? null, unit: core?.data?.unit ?? null,
     windows, ccys, missing: Object.entries(windows).filter(([, w]) => !w.available).map(([k]) => k) };
 }
-/** The evening writer's line from a stored snapshot: "CHF +2.10σ, ... (core, since 08:00 London, at 21:00)". null when none. */
+/** The evening writer's line from a stored snapshot: "CHF +2.10, ... typical moves (core, since 08:00 London, at 21:00)". null when none. */
 export function londonSnapLine(snap) {
   if (!snap?.ccys?.length || !snap.windows?.london?.available) return null;
   const sg = v => `${v > 0 ? '+' : ''}${(+v).toFixed(2)}`;
-  return `${snap.ccys.filter(r => r.london).map(r => `${r.ccy} ${sg(r.london.score)}σ`).join(', ')} (core currency strength, ${snap.windows.london.label ?? 'since 08:00 London'}, stored ${String(snap.storedAt).slice(11, 16)} UTC; σ = the move against the basket in units of a normal day's spread so far, not u)`;
+  return `${snap.ccys.filter(r => r.london).map(r => `${r.ccy} ${sg(r.london.score)}`).join(', ')} typical moves (core currency strength, ${snap.windows.london.label ?? 'since 08:00 London'}, stored ${String(snap.storedAt).slice(11, 16)} UTC; 1.0 = a typical currency's median absolute move for the day so far, about 0.67 of a standard deviation; not u)`;
 }
 
 /**

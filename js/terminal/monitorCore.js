@@ -53,9 +53,9 @@ export const COLUMNS = [
   { id: 'inst', label: 'Market', help: 'Click a row to select it: the Pair page, chart and Replay follow when linked selection is on.', align: 'l' },
   { id: 'last', label: 'Last', help: 'The latest price from the terminal\'s own OANDA bars (mid).', align: 'r' },
   { id: 'chg', label: '24h', help: 'Change against the close 24 hours before the latest bar. While a market is shut it is the last day of trading.', align: 'r' },
-  { id: 'used', label: 'Range used', help: 'How much of the forecast day\'s median range has been used so far (100% = the median). While a market is shut: the last finished session. Only for markets the forecast covers.', align: 'r' },
+  { id: 'used', label: 'Range used', help: 'The site\'s one definition (the core, /api/core/range-used): today\'s high minus low since 00:00 London, divided by the forecast\'s fitted median daily high-low range for that market and day (100% = the forecast median day). The same number as the asset cards. While a market is shut: the last finished session. Only for markets the forecast covers.', align: 'r' },
   { id: 'iv', label: 'IV / σ', help: 'The options-implied daily sigma divided by the forecast sigma. Above the band: options price more movement than the lines assume; below: less. How much, not which way. Only the markets with an implied-vol number.', align: 'r' },
-  { id: 'call', label: 'Desk view', help: 'The desk book\'s card for this market as it stands (the morning card with any London open, New York open or evening update applied): its direction and conviction (the size is under Levels & trade plan). A dash when the book has no card for it. Direction is context only (null in the Evidence Book), never a signal.', align: 'l' },
+  { id: 'call', label: 'The call', help: 'The site\'s one call for this market: the kept bias system (swing book and asset bias), with its evidence grade (validated rule, or untested lean with no measured edge). A dash when there is no card for it. Direction is context only (null in the Evidence Book), never a signal.', align: 'l' },
   { id: 'entry', trade: true, label: 'To entry', help: 'How far price is from the card\'s entry zone, in u (the day\'s usual move from the open: half the p50 range). "in zone" when price is inside it. Only markets with a sized card.', align: 'r' },
   { id: 'inval', trade: true, label: 'To invalid', help: 'How much room price has before the card\'s invalidation level, in u. "through" when price is already past it. Only markets with a sized card.', align: 'r' },
   { id: 'next', label: 'Next release', help: 'The next release for either currency of the pair (US for indices, metals and energy), at the importance picked beside the monitor: headline releases only (rate decisions, CPI, jobs, GDP, ISM/PMI, retail sales), every high-impact one, or high and medium.', align: 'l' },
@@ -133,6 +133,12 @@ const SIGN = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };
 const WORD = { STRONG_LONG: 'Strong long', LONG: 'Long', SHORT: 'Short', STRONG_SHORT: 'Strong short', FLAT: 'Flat' };
 /** The desk book's call for a market: { word, grade, size, sign } from its card ({ rating, conviction, size }), or null when the book has no card. */
 export function deskCallOf(card) {
+  // a card from the kept bias system (js/terminal/callOfRecord.js publicCards, owner 2026-12-22): the call and its evidence grade; no conviction, no size
+  if (card?.call) {
+    const sign = card.call === 'LONG' ? 1 : card.call === 'SHORT' ? -1 : 0;
+    return { word: { LONG: 'Long', SHORT: 'Short', FLAT: 'Flat', 'NO VIEW': 'No view', UNAVAILABLE: 'Call unavailable' }[card.call] ?? 'No view', grade: null, evidence: sign ? card.grade ?? null : null, size: null, sign,
+      rank: sign ? (card.tag === 'V' ? 10 : 1) + Math.abs(card.score ?? 0) : 0 };
+  }
   if (!card?.rating) return null;
   const sign = SIGN[card.rating] ?? 0, size = fin(card.size) ? +card.size : null;
   return { word: WORD[card.rating] ?? String(card.rating).replace(/_/g, ' ').toLowerCase(), grade: card.conviction ? String(card.conviction) : null, size: sign ? size : null, sign };
@@ -152,22 +158,27 @@ export function planDistance(card, last) {
 }
 
 /**
- * One row per market. in: { items, bars: { INST: { bars, asOf } }, vc: /api/vol-clock, cards: the desk book's cards (rating, conviction, size, planCheck), events: [...], now, closed, impact }
+ * One row per market. in: { items, bars: { INST: { bars, asOf } }, vc: /api/vol-clock (IV / sigma, and the last finished session's range while shut),
+ * ru: the core range-used data (/api/core/range-used .data: range used so far today, the one definition; js/core/rangeUsed.js), cards: the desk book's cards (rating, conviction, size, planCheck), events: [...], now, closed, impact }
  * Missing pieces are null, never invented: a market the forecast does not cover shows a dash with the reason in `why`.
  */
-export function buildRows({ items, bars = {}, vc = null, cards = {}, events = [], now = Date.now(), closed = false, impact = 'high' } = {}) {
+export function buildRows({ items, bars = {}, vc = null, ru = null, cards = {}, events = [], now = Date.now(), closed = false, impact = 'high' } = {}) {
   const tiles = new Map((vc?.tiles ?? []).map(t => [t.sym, t]));
   return (items ?? []).map(inst => {
     const b = bars[inst], lc = lastAndChange(b?.bars), t = tiles.get(inst);
-    const used = t?.clock && fin(t.clock.used) ? +t.clock.used : null;
+    // RANGE USED: the core's row for the market while it trades (the same number the cards print); while it is shut, the vol clock's last finished
+    // session (the same definition on that day's forecast). The vol clock's own live figure is not read here: one source per state.
+    const live = !closed ? ru?.markets?.[inst] : null, last = t?.clock?.mode === 'last' && fin(t.clock.used) ? t.clock : null;
+    const used = live && fin(live.used) ? +live.used : last ? +last.used : null;
+    const usedMode = live && fin(live.used) ? 'live' : last ? 'last' : null;
     const ev = nextEventFor(inst, events, now, impact);
     return {
       inst, label: instLabel(inst), last: lc.last, chgPct: lc.chgPct,
-      used, usedMode: t?.clock?.mode ?? null, ratio: fin(t?.ratio) ? +t.ratio : null, tag: t?.tag ?? null,
+      used, usedMode, usedOf: usedMode === 'live' ? { forecastDate: live.forecastDate ?? null, basis: live.basis ?? null } : usedMode === 'last' ? { forecastDate: last.date ?? null, basis: 'hl_p50' } : null, ratio: fin(t?.ratio) ? +t.ratio : null, tag: t?.tag ?? null,
       call: deskCallOf(cards?.[inst]), dist: planDistance(cards?.[inst], lc.last),
       next: ev ? { ...ev, when: inWords(ev.ms, now) } : null,
       age: ageOf(lc.at ?? b?.asOf, now, closed),
-      why: { used: t ? null : 'the forecast does not cover this market', iv: t && !fin(t.ratio) ? 'no implied-vol number for this market' : t ? null : 'no implied-vol number for this market' },
+      why: { used: used != null ? null : live?.why ?? (ru?.markets || t ? 'no range reading for this market yet' : 'the forecast does not cover this market'), iv: t && !fin(t.ratio) ? 'no implied-vol number for this market' : t ? null : 'no implied-vol number for this market' },
     };
   });
 }
@@ -176,7 +187,7 @@ export function buildRows({ items, bars = {}, vc = null, cards = {}, events = []
 export function sortRows(rows, col, dir = 1) {
   const key = {
     inst: r => r.inst, last: r => r.last, chg: r => r.chgPct, used: r => r.used, iv: r => r.ratio,
-    call: r => (r.call ? r.call.sign * (r.call.size ?? 0.01) : null), entry: r => r.dist?.entry?.u ?? null, inval: r => r.dist?.invalid ?? null,
+    call: r => (r.call ? r.call.sign * (r.call.rank ?? r.call.size ?? 0.01) : null), entry: r => r.dist?.entry?.u ?? null, inval: r => r.dist?.invalid ?? null,
     next: r => r.next?.ms ?? null, age: r => r.age?.min ?? null,
   }[col];
   if (!key) return rows.slice();
@@ -189,7 +200,7 @@ export function sortRows(rows, col, dir = 1) {
 }
 
 // the view in words, never a size (owner 2026-11-29, bias first): "Long, medium conviction". The size is the trade layer: sizeText, shown under Levels & trade plan.
-export const callText = c => `${c.word}${c.grade && c.sign ? `, ${c.grade}${/^[a-z]/.test(c.grade) ? ' conviction' : ''}` : ''}`;
+export const callText = c => (c.evidence ? `${c.word} (${c.evidence})` : `${c.word}${c.grade && c.sign ? `, ${c.grade}${/^[a-z]/.test(c.grade) ? ' conviction' : ''}` : ''}`);
 export const sizeText = c => (c?.size != null ? String(c.size) : '');
 /** The columns of the main table: the trade columns (to entry, to invalid) sit in the Levels & trade plan fold under it instead. */
 export const VIEW_COLUMNS = COLUMNS.filter(c => !c.trade);

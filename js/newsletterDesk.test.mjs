@@ -44,7 +44,10 @@ t('desk pages: four pages in order, the house parts, the views labelled, no sour
   const pages = deskPages(run, H, { flag: c => `[${c}]` });
   assert.deepEqual(pages.map(p => p.section), ["The desk's view", 'The currencies, ranked', 'Where the desk leans', 'The risk desk']);
   const html = pages.map(p => p.html).join('');
-  assert.ok(html.includes('The desk rules risk-off, medium conviction'));
+  // ONE RISK WORD (2026-12-22): with no core facts stored on the run the heading names the ruling as the desk's own; with them it is the core's risk state
+  assert.ok(html.includes("The desk's ruling: risk-off</h2>")); assert.ok(html.includes("The desk's own ruling, as commentary: risk-off.")); assert.ok(!html.includes('The desk rules '));
+  const cored = deskPages({ ...run, coreFacts: { risk: { word: 'neutral', score: 0, closes: '2026-12-21', line: 'Core risk state: neutral, score 0.00 on a scale of minus 2 to plus 2 (closes of 21 December).' } } }, H, { flag: c => `[${c}]` }).map(p => p.html).join('');
+  assert.ok(cored.includes('Core risk state: neutral, score 0.00 on a scale of minus 2 to plus 2 (closes of 21 December)</h2>')); assert.ok(cored.includes("The desk's own ruling, as commentary: risk-off. It is the analyst pipeline's untested reading, not the core risk state above."));
   assert.ok(html.includes('Strongest to weakest: USD › JPY'));
   assert.ok(html.includes('DESK BIAS BY CURRENCY') && html.includes('NET EXPOSURE BY CURRENCY AFTER THE CAP OF 4'), 'dark bar figures');
   assert.ok(html.includes('was 0.85') && html.includes('AUD/JPY') && html.includes('Strong short'));

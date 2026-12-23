@@ -1,0 +1,52 @@
+{
+  "id": "gex-sign-vs-size",
+  "at": "2026-12-22T23:15:13.225Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "underpowered",
+  "notes": [
+    "bar not found (no pass bar in results.json or the prereg §5/§6; UNDERPOWERED cannot be checked against a bar)"
+  ],
+  "inputs": {
+    "prereg": "forge/GEX_SIGN_VS_SIZE_PREREG.md",
+    "preregRegistered": "2026-12-22",
+    "preregFirstCommit": {
+      "sha": "562bc419",
+      "date": "2026-12-22T22:31:39Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/gex-sign-vs-size/results.json",
+    "resultsMd": "analysis/output/gex-sign-vs-size/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-22T22:35:35.509137+00:00",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "underpowered",
+    "verdictSource": "results.json verdict",
+    "seed": 20261222,
+    "B": 4000,
+    "blocks": 14,
+    "bar": null,
+    "barSource": null,
+    "gateN": null,
+    "registeredMde": null,
+    "registeredMdeProse": "MDE is about 0.2",
+    "controls": [
+      "placebo_mean",
+      "placebo_sd",
+      "placebo"
+    ],
+    "splits": [
+      "halves"
+    ],
+    "latestScoredDate": null,
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

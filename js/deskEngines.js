@@ -1,24 +1,22 @@
 /**
- * The desk's own rule engines as one compact section for the Head (owner 2026-11-29, single voice). The bias engine (a rule-based checklist
- * per currency) and the Bias process (rules plus an AI review, per market) used to run beside the desk run, each with its own call on the
- * site, and the Head never read them. They are now inputs: the Head reads their calls and says why where it differs, and the site shows them
- * as agree / disagree under the book's call. Pure. Tested in js/deskEngines.test.mjs.
+ * The desk's own rule engines as compact sections for the Head.
+ *
+ * Owner 2026-12-22 (prereg A26): the site keeps ONE bias system (swing book -> asset bias, /api/core/bias-call), and the Head is given that
+ * system's call for every market (js/deskPublic.js keptSections, added by js/deskRun.js). The bias engine (V1, a rule-based checklist per
+ * currency) and the Bias process (rules plus an AI review, per market) are NO LONGER direction inputs: from 2026-11-29 (A19) to 2026-12-22 the
+ * Head read both and reconciled with them; neither is passed now, whatever the caller hands in, so a second direction cannot reach the prompt
+ * by this route. What remains here is the FX factor scorecard (A21), which is descriptive and anchors the currency biases (A24).
+ * Pure. Tested in js/deskEngines.test.mjs.
  */
 const fin = Number.isFinite;
 const sg = v => (fin(v) ? `${v > 0 ? '+' : ''}${(+v).toFixed(2)}` : '?');
 
-/** be: /api/bias-engine; bp: /api/desk-bias-process. Returns [[title, content], ...] for buildStagePrompt sections (empty when neither loaded). */
-export function engineSections(be, bp, fxf = null) {
+/**
+ * _be, _bp: the bias engine and Bias process payloads older callers passed; ignored since 2026-12-22 (see above). fxf: /api/fx-factors.
+ * Returns [[title, content], ...] for buildStagePrompt sections (empty when the scorecard is not loaded).
+ */
+export function engineSections(_be, _bp, fxf = null) {
   const out = [];
-  if (be?.currencies && typeof be.currencies === 'object') {
-    const ccy = Object.fromEntries(Object.entries(be.currencies).map(([c, v]) => [c, `${v?.dir ?? '?'} ${sg(v?.score)}${(v?.drivers ?? []).length ? `; top: ${[...v.drivers].sort((a, b) => Math.abs(b.contrib ?? 0) - Math.abs(a.contrib ?? 0)).slice(0, 2).map(d => `${d.label} ${sg(d.contrib)}`).join(', ')}` : ''}`]));
-    out.push(['Bias engine, per currency (rule-based checklist; its back-test at 1, 5 and 20 days is underpowered, so no direction skill is proven: an input to weigh, not a verdict)', { asOf: be.asOf ?? be.date ?? null, currencies: ccy }]);
-  }
-  if (bp?.markets && typeof bp.markets === 'object') {
-    const mk = {};
-    for (const [n, m] of Object.entries(bp.markets)) { const c = m?.call ?? m?.system; if (c?.dir) mk[n] = `${c.dir}${fin(c.conviction) ? ` c${c.conviction}` : ''}${c.by ? ` (${c.by})` : ''}`; }
-    if (Object.keys(mk).length) out.push(['Bias process, per market (rules plus an AI review of structure, macro, positioning and events; no forward record yet)', { date: bp.date ?? null, markets: mk }]);
-  }
   // prereg A21: the FX factor scorecard (/api/fx-factors, js/terminal/factorScorecardCore.js): per currency the composite and each factor's z
   if (Array.isArray(fxf?.rows) && fxf.rows.length) {
     const cur = {};

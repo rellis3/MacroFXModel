@@ -10,6 +10,7 @@
 import { SURFACES, buildGlance, glanceHtml, promosFor, promoHtml, slimDrivers, slimHtml, DENSITY_KEY, normaliseDensity, nextDensity } from './flowCore.js';
 import { rankBundle, expectedByChance } from './unusualCore.js';
 import { getBundle } from './insightData.js';
+import { load as loadStrength } from './ccyStrengthRead.js';   // the terminal's one strength read: the core dataset (2026-12-22)
 import { cardDrivers } from './cardExplain.js';
 import { analystLabel, stance, summaryLine } from './humanDrivers.js';
 
@@ -55,7 +56,7 @@ export function mountFlow({ doc = document, win = window } = {}) {
   });
 
   // ── F7 at a glance ──
-  let glanceBusy = false, glanceTries = 0;
+  let glanceBusy = false, glanceTries = 0, G = null;   // G: the last glance drawn ({ host, input, extra }), repainted in place when the live layer reads
   async function drawGlance() {
     const sec = doc.getElementById('overview');
     if (!sec || glanceBusy || sec.querySelector('.fl-glance')) return;
@@ -63,13 +64,19 @@ export function mountFlow({ doc = document, win = window } = {}) {
     try {
       const { D: d, E: ev } = page();
       const host = doc.createElement('div'); host.className = 'fl-host'; host.setAttribute('data-surface', SURFACES.glance);
-      const input = { run: d?.run ?? null, ws: ev?.['world-stress'] ?? null, ranking: d?.ranking ?? null, biases: d?.ccy ?? null, events: d?.ev ?? null, dqText: doc.getElementById('dqchip')?.textContent ?? '' };
+      // the risk lead reads the core risk state: it travels on /api/market-live (.risk, the live layer's last read) with the price tape; the flags are the page's own feed
+      const liveRisk = () => { const L = win.liveLayer?.payload?.() ?? null; return { risk: L?.risk ?? null, tape: L?.tape ?? null, flags: page().E?.['risk-flags'] ?? null }; };
+      const input = { run: d?.run ?? null, ws: ev?.['world-stress'] ?? null, ranking: d?.ranking ?? null, biases: d?.ccy ?? null, events: d?.ev ?? null, dqText: doc.getElementById('dqchip')?.textContent ?? '', ...liveRisk() };
       host.innerHTML = glanceHtml(buildGlance(input));   // first paint with what the page already holds
+      G = { host, input, extra: {}, liveRisk };
       sec.insertBefore(host, sec.firstChild);
       // then the two feeds the page does not hold: the price read of strength and the unusual ranking (both cached for minutes by their own routes)
-      const [strength, bundle] = await Promise.all([getJson('/api/ccy-strength'), getBundle({ fetchJson: getJson })]);
+      const [strength, bundle, riskEnv] = await Promise.all([loadStrength(getJson), getBundle({ fetchJson: getJson }), input.risk ? null : getJson('/api/core/risk-state')]);
+      if (!input.risk && riskEnv?.data) input.risk = riskEnv;   // the live layer had not read yet: the core route itself (the same store)
+      Object.assign(input, Object.fromEntries(Object.entries(liveRisk()).filter(([, v]) => v)));
       let rank = null, expected = null;
       if (bundle?.ok) { try { rank = rankBundle(bundle); expected = expectedByChance(rank.rows); } catch { /* leave it out */ } }
+      G.extra = { strength, rank, expected };
       if (host.isConnected) host.innerHTML = glanceHtml(buildGlance({ ...input, ws: page().E?.['world-stress'] ?? input.ws, strength, rank, expected }));
       // the world-stress feed can land after both paints (the tile then read "not available" beside a red STRESS strip, review 2026-11-27):
       // look again a few times and repaint once it is there
@@ -84,6 +91,15 @@ export function mountFlow({ doc = document, win = window } = {}) {
       if (!sec.querySelector('.fl-glance') && sec.children.length > 2 && glanceTries < 6) win.setTimeout(drawGlance, 60); else if (sec.querySelector('.fl-glance')) glanceTries = 0;
     }
   }
+
+  // the Regime tile follows the live layer: when a new /api/market-live read lands (every minute) the block is repainted in place from it, so the tile and
+  // the header chip always print the same core word and the same equity leg (one source: the payload's .risk and .tape)
+  win.addEventListener?.('marketlive', () => {
+    if (!G?.host?.isConnected || glanceBusy) return;
+    const now = Object.fromEntries(Object.entries(G.liveRisk()).filter(([, v]) => v));
+    Object.assign(G.input, now);
+    try { G.host.innerHTML = glanceHtml(buildGlance({ ...G.input, ws: page().E?.['world-stress'] ?? G.input.ws, ...G.extra })); } catch (e) { win.console?.warn?.('flow glance', e); }
+  });
 
   // ── F8 / F10 promoted links ──
   const promoRow = (host, items) => { const d = doc.createElement('div'); d.className = 'fl-promos'; d.setAttribute('data-surface', SURFACES.promos); d.setAttribute('data-host', host); d.innerHTML = items.map(promoHtml).join(''); return d; };

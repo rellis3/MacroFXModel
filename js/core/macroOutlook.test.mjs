@@ -94,4 +94,19 @@ assert.equal(bd.inputs.find(i => i.key === 'gapShock5').firing, true);
   assert.deepEqual(Object.keys(e2.data.evidence), ['gapShock5']); assert.ok(e2.data.shadowRules.dxy20 && e2.data.shadowRules.us2y63);
   assert.doesNotMatch(JSON.stringify(e2.data.assets.XAUUSD.horizons), /0\.552/);
   assert.equal(O.gradeRecord([{ date: '2026-12-07', data: e2.data }], {}, a => a).rows.filter(r => r.asset === 'XAUUSD' && r.horizon === 'h20').length, 0, 'no graded 20-day gold call'); }
+// swing book core-swingbook-5 (stale gate): a validated vote the book did not cast sets no direction and quotes no probability; the horizon says so,
+// and the swing book's stale flag rides on the outlook's envelope. v1 (frozen) reads neither.
+{ const gated = fx({ call: 'FLAT', confidence: null, inputs: [{ key: 'slow', evidence: 'U', slowScore: 0.05 },
+    { key: 'gapShock5', label: '2y yield-gap shock, 5 days', evidence: 'V', z: 1.65, firing: false, suppressed: true, staleDays: 4, asOf: '2026-12-16', hold: 3 }] });
+  const g = O.horizonsOf(gated);
+  assert.equal(g.h5.view, 'NEUTRAL'); assert.equal(g.h5.evidence, null); assert.equal(g.h5.prob, 0.5);
+  assert.deepEqual(g.h5.suppressed, [{ key: 'gapShock5', label: '2y yield-gap shock, 5 days', z: 1.65, asOf: '2026-12-16', staleDays: 4 }]);
+  assert.match(g.h5.basis, /no validated 5-day input fires; validated rule not cast: 2y yield-gap shock, 5 days past its tested threshold \(z 1.65\) on data 4 business days old/);
+  assert.equal(g.h20.suppressed, undefined); assert.equal(O.horizonsOf(fx()).h5.suppressed, undefined);
+  assert.equal(O.horizonsOf(gated, null, { version: 'core-outlook-1' }).h5.suppressed, undefined);
+  const sb = { asOf: '2026-12-22T00:05:00.000Z', stale: true, staleWhy: '1 validated vote not cast on old yield data (USDJPY)', data: { today: '2026-12-22', assets: { USDJPY: gated } } };
+  const e = O.coreStore({ swingBook: sb }, { now: Date.parse('2026-12-22T00:06:00Z'), today: '2026-12-22' });
+  assert.deepEqual(checkEnvelope(e), []); assert.equal(e.stale, true); assert.match(e.staleWhy, /swing book: 1 validated vote not cast on old yield data \(USDJPY\)/);
+  assert.deepEqual(e.data.views.filter(v => v.asset === 'USDJPY' && v.h5 !== 'NEUTRAL'), []);
+  assert.doesNotMatch(O.coreStore({ swingBook: sb }, { now: Date.parse('2026-12-22T00:06:00Z'), today: '2026-12-22', version: 'core-outlook-1' }).staleWhy, /swing book/); }
 console.log('macroOutlook: ok');

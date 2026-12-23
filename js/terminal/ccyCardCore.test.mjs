@@ -1,7 +1,7 @@
 // node --test js/terminal/ccyCardCore.test.mjs: the Currencies card's wording and fit rules (review 2026-11-27).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { plainRuling, pairFit, engineSplit } from './ccyCardCore.js';
+import { plainRuling, pairFit } from './ccyCardCore.js';
 
 test('plainRuling: bracketed source lists go, ids in sentences become words, ordinary brackets stay', () => {
   assert.equal(plainRuling('Fed priced to hike (72.5% by 2027-12) and global-read 0.82 (currency ruling, fed-path, policy-rates).'),
@@ -25,10 +25,4 @@ test('pairFit: judged on the pair, so a cross reads the same under both currenci
   assert.deepEqual(pairFit('EURUSD', 1, of), { state: 'against', gap: -3 });
   assert.deepEqual(pairFit('NZDUSD', -1, of), { state: 'none', gap: null }, 'no ruling on one leg');
 });
-test('engineSplit: the engine on the other side from the book (neutral counts as a side)', () => {
-  assert.equal(engineSplit(-1, { dir: 'BULLISH' }), true);
-  assert.equal(engineSplit(-1, { dir: 'BEARISH' }), false);
-  assert.equal(engineSplit(0, { dir: 'NEUTRAL' }), false);
-  assert.equal(engineSplit(2, { dir: 'NEUTRAL' }), true);
-  assert.equal(engineSplit(null, { dir: 'BULLISH' }), false); assert.equal(engineSplit(1, null), false);
-});
+

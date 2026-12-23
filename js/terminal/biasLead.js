@@ -9,8 +9,9 @@
  * is one state for the whole page: opening one opens them all, and the page draws the trade marks on its ladders and charts only while
  * it is open (the html element carries the class tf-open; a 'tradefold' event tells the charts and the live layer to redraw).
  *
- * The call itself is callOfRecord's (js/terminal/callOfRecord.js): the book's current card, session updates applied. This module only
- * words it; it never makes a call of its own.
+ * The call itself is callOfRecord's (js/terminal/callOfRecord.js): since 2026-12-22 the kept bias system's call for the market (the desk
+ * run's own rating, conviction, size and plan are off the screens; its text is the commentary under the call). This module only words
+ * it; it never makes a call of its own.
  *
  * A CLASSIC script (no import / export), loaded in <head> of desk-terminal.html after callOfRecord.js, so the page script and the ES
  * modules can all use globalThis.biasLead. Pure apart from install() (DOM) and the storage read / write (try/catch). Tested in
@@ -46,6 +47,13 @@
   function strengthText(card, opts) {
     opts = opts || {};
     if (!card || !card.rating) return 'no view';
+    // a card from the kept bias system (callOfRecord.publicCards, owner 2026-12-22): the call, its read and its evidence grade; never a conviction
+    if (card.call) {
+      if (card.call === 'UNAVAILABLE') return 'call unavailable';
+      if (card.call === 'NO VIEW') return 'no view';
+      var cw = dirWord(card.call, opts.viewer), lab = card.label && card.label !== card.call ? String(card.label).toLowerCase() : '';
+      return cw + (lab && !opts.viewer ? ', ' + lab : '') + (card.grade && card.call !== 'FLAT' ? ' (' + card.grade + ')' : '');
+    }
     var w = dirWord(card.rating, opts.viewer), d = dirOf(card.rating), cv = convText(card.conviction);
     return d ? w + (cv ? ', ' + cv : '') : w;
   }

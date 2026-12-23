@@ -12,8 +12,15 @@
 // published values, with their dates; never filled in) and carries the error. Nothing here invents a value.
 //
 // Sources (checked from the dev sandbox 2026-11-16; the server's network may differ, the per-currency status says):
-//   USD  FRED DGS2 (H.15 2-year Treasury constant maturity), via the server's FRED helper; fredgraph.csv without a key
-//   EUR  ECB yield curve YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y (euro-area AAA spot, 2y), csvdata
+//   USD  US Treasury daily par yield curve, the '2 Yr' column (home.treasury.gov, one CSV per year), published the same evening
+//        (the 2026-12-21 row was stamped 20:48 UTC that day). It IS FRED DGS2 (H.15 takes the 2-year constant maturity from this
+//        file): 83 of 83 common dates to 2026-12-18 were equal to the last decimal. FRED publishes it a day later, so until
+//        2026-12-22 the store held the US close two sessions back at London midnight. FRED DGS2 is now the fallback (and fills any
+//        date the Treasury file lacks); each build says which one served (`via`).
+//   EUR  ECB yield curve YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y (euro-area AAA spot, 2y), csvdata. Published about noon CET the NEXT
+//        day, and the API is erratic (the same 48 KB took 0.2 s, 12 s, 29 s and 62 s on 2026-12-22; the 30 s limit timed out that
+//        evening): 90 s and one retry now; a failure still keeps the last good points.
+//        The unpublished day is ESTIMATED, never spliced: see PROXIES (the Bundesbank's same-day 2y Bund term-structure point).
 //   GBP  Bank of England fitted nominal gilt curve (GLC), the 2-year point of the spot curve ('4. spot curve', the 2 years column),
 //        from latest-yield-curve-data.zip ('GLC Nominal daily data current month.xlsx', ~190 KB, fetched with If-Modified-Since so
 //        it is downloaded once per publication; the Bank publishes each business day's curve by about noon the next business
@@ -31,6 +38,23 @@
 //   AUD  RBA F2 (FCMYGBAG2D, Australian Government 2 year bond, interpolated)
 //   NZD  none. The RBNZ B2 file (hb2-daily.xlsx) was the source, but rbnz.govt.nz answers every automated request with its
 //        firewall page (403), so it never arrived; the pull was removed 2026-12-06 (owner). NZD is missing with that reason.
+//
+// CHECKED 2026-12-22 19:45-19:50 UTC for a same-day or same-evening official source (none of these has one; said in the core's quality):
+//   GBP  BoE GLC: next working day about noon (the zip was last modified Fri 2026-12-18 11:45 UTC and still held 12-17 on Tue 12-22).
+//        The DMO's daily gilt reference prices sit behind a bot wall (a captcha page for 3 of 4 automated requests): not used.
+//   JPY  MoF posted 12-21 at 08:30 Tokyo the next morning (Last-Modified Mon 2026-12-21 23:30:13 UTC on the file holding 12-21). If
+//        that hour is fixed in Tokyo time (one observation), it is 23:30 London in winter and 00:30 London in summer time, which
+//        is after the 00:05 issue: in summer JPY would be one session short at the issue.
+//   CAD  Bank of Canada Valet held 12-21 at 19:45 UTC on 12-22 (14:45 in Ottawa, before that day's close). The hour it posts a
+//        day's close was not established here; the late slot takes it if it is posted by 23:40 London.
+//   AUD  RBA F2: the file changes about weekly (Last-Modified Fri 2026-12-18 02:45 UTC, data to 12-16). The ASX lists 3y and 10y
+//        bond futures only, no 2y. No free daily official 2y found.
+//   CHF  SNB rendoeid is published monthly (PublishingDate 2026-12-01 14:30, data to 11-30); the daily spot cubes rendoblid and
+//        rendopar stopped at 2025-07-31. No free daily official 2y found.
+//   NZD  RBNZ blocks automated access (403); no other official daily 2y.
+//
+// BUILD SLOTS (London): 05:30 and 18:30 on weekdays, and 23:40 Sunday to Friday (BUILD_SLOTS, latestDueSlot). The late slot is what
+// puts the previous session's US close, and in winter Tokyo's, in the store before the swing book's 00:05 issue.
 // Pure parsers are exported for tests (js/yield2y.test.mjs).
 
 export const YIELD2Y_KV = 'yield2y_daily_v1';
@@ -41,6 +65,7 @@ export const KEEP_POINTS = 90;
 export const BOE_GLC_ZIP_URL = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip';
 export const BOE_GLC_ARCHIVE_URL = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/glcnominalddata.zip';
 import { statFetch, jgbHistory } from './core/officialStats.js';
+import { usFetch, URLS as US_URLS } from './core/usOfficial.js';   // the one door to the US official sources (core layer 0): the Treasury's par yield curve
 import { fredFetch } from './core/fred.js';   // the one door to FRED (core layer 0): same request, same Response   // the one door to the official statistics sources (core layer 0)
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
@@ -54,7 +79,7 @@ const lines = t => String(t ?? '').replace(/^﻿/, '').split(/\r?\n/);
 
 // `series` identifies what the points are: stored points are only ever carried forward under the same series.
 export const SOURCES = {
-  USD: { source: 'FRED DGS2', series: 'FRED:DGS2', tenor: '2y', url: 'https://api.stlouisfed.org/fred/series/observations?series_id=DGS2' },
+  USD: { source: 'US Treasury daily par yield curve, 2y (the series FRED publishes a day later as DGS2)', series: 'FRED:DGS2', tenor: '2y', url: 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve' },
   EUR: { source: 'ECB YC SR_2Y (euro-area AAA)', series: 'ECB:YC.SR_2Y', tenor: '2y', url: 'https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y?format=csvdata' },
   GBP: { source: 'BoE GLC nominal spot curve, 2y (fitted gilt curve)', series: 'BOE:GLC_NOMINAL_SPOT_2Y', tenor: '2y', url: BOE_GLC_ZIP_URL },
   JPY: { source: 'Japan MoF JGB 2Y', series: 'MOF:JGBCME_2Y', tenor: '2y', url: 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv' },
@@ -62,6 +87,17 @@ export const SOURCES = {
   CAD: { source: 'BoC Valet BD.CDN.2YR.DQ.YLD', series: 'BOC:BD.CDN.2YR.DQ.YLD', tenor: '2y', url: 'https://www.bankofcanada.ca/valet/observations/BD.CDN.2YR.DQ.YLD/json' },
   AUD: { source: 'RBA F2 FCMYGBAG2D', series: 'RBA:FCMYGBAG2D', tenor: '2y', url: 'https://www.rba.gov.au/statistics/tables/csv/f2-data.csv' },
   NZD: { source: 'none (RBNZ blocks automated access)', series: 'RBNZ:B2_2Y', tenor: '2y', url: null },
+};
+/**
+ * Same-day series used ONLY to estimate an official series' unpublished days from their day-on-day CHANGE (never as a level: a
+ * different object sits at a different level; the 2y Bund point ran 4.5 bp above the euro AAA curve on average, -6 to +10 bp, over
+ * 2026-08-20 to 12-21). The points are stored beside the official ones (byCcy[CCY].proxy), never mixed into them.
+ *   EUR  Bundesbank term structure of listed Federal securities (Svensson), residual maturity 2 years, daily, 2 decimals. The value
+ *        for day D is posted on D itself (2026-12-22's at 13:57 that day), so it is a midday read and the ECB's is the close: on 87
+ *        daily changes to 2026-12-21 the official change = 0.64 x the Bund change, R2 0.40. An estimate, shown with its fit.
+ */
+export const PROXIES = {
+  EUR: { source: 'Bundesbank 2y Bund term-structure point (BBSIS, Svensson, daily)', series: 'BBK:BBSIS.ZST.R02XX', url: 'https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R02XX.R.A.A._Z._Z.A?format=csv&lang=en' },
 };
 /** The series a stored entry holds: its `series`, or for entries written before 2026-12-03 (no `series`), read from the label (GBP was IUDSNPY, the 5y). */
 export const storedSeries = (ccy, e) => e?.series ?? (ccy === 'GBP' && /IUDSNPY/.test(String(e?.source ?? '')) ? 'BOE:IUDSNPY' : SOURCES[ccy]?.series ?? null);
@@ -73,6 +109,22 @@ export function parseEcbCsv(text) {
   const h = csvSplit(ls[0]), it = h.indexOf('TIME_PERIOD'), iv = h.indexOf('OBS_VALUE');
   if (it < 0 || iv < 0) throw new Error('ECB: no TIME_PERIOD / OBS_VALUE header');
   return sortDedupe(ls.slice(1).map(l => { const c = csvSplit(l); return { date: c[it], value: num(c[iv]) }; }));
+}
+/** US Treasury daily par yield curve CSV: a 'Date,"1 Mo",...,"2 Yr",...' header, then '12/21/2026,4.31,...' (month/day/year, newest first). */
+export function parseTreasuryCsv(text, col = '2 Yr') {
+  const ls = lines(text).filter(Boolean); if (!ls.length) return [];
+  const h = csvSplit(ls[0]), ix = h.indexOf(col);
+  if (h[0] !== 'Date' || ix < 0) throw new Error(`Treasury: no Date / ${col} header`);
+  return sortDedupe(ls.slice(1).map(l => {
+    const c = csvSplit(l), m = String(c[0] ?? '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    return m ? { date: `${m[3]}-${p2(m[1])}-${p2(m[2])}`, value: num(c[ix]) } : null;
+  }).filter(Boolean));
+}
+/** Bundesbank time-series CSV: metadata rows, then '2026-12-22,3.06,' per day; '.' = no value (weekends, holidays). */
+export function parseBundesbankCsv(text) {
+  const rows = lines(text).map(l => csvSplit(l)).filter(c => isoOk(c[0]));
+  if (!rows.length) throw new Error('Bundesbank: no dated rows');
+  return sortDedupe(rows.map(c => ({ date: c[0], value: c[1] === '.' ? null : num(c[1]) })));
 }
 /** BoE IADB CSV ("DATE,IUDSNPY" then "02 Jan 2025,4.75"). */
 export function parseIadbCsv(text) {
@@ -244,6 +296,66 @@ const getStat = (fetchImpl, url, { ua = BROWSER_UA, accept, ms = 30_000, as = 't
   label: (s, _u, body) => `HTTP ${s}${/Website unavailable|access to the Reserve Bank/i.test(body) ? ' (RBNZ firewall block page)' : ''}` });
 
 /**
+ * US 2y: the Treasury's own daily par yield curve first (posted the same evening), FRED DGS2 as the fallback and for any date the
+ * Treasury files lack (the same series, a day later). Returns { points, via: 'treasury' | 'treasury+fred' | 'fred', treasuryError, fredError }.
+ * Throws only when both fail.
+ */
+export async function fetchUsd2y({ fetchImpl = fetch, fredObs = null, now = Date.now(), days = 120 } = {}) {
+  const from = ymd(now - days * 864e5), y0 = Number(from.slice(0, 4)), y1 = Number(ymd(now).slice(0, 4));
+  const err = e => String(e?.message ?? e).slice(0, 140);
+  let ust = null, treasuryError = null, fr = null, fredError = null;
+  try {
+    const years = y0 === y1 ? [y1] : [y0, y1], get = y => () => getUs(fetchImpl, US_URLS.treasuryParCurve(y), { accept: 'text/csv' });
+    ust = sortDedupe((await Promise.all(years.map(y => get(y)().catch(get(y))))).flatMap(t => parseTreasuryCsv(t))).filter(p => p.date >= from);
+    if (!ust.length) throw new Error('no 2 Yr rows in the window');
+  } catch (e) { ust = null; treasuryError = err(e); }
+  const fresh = ust && (now - Date.parse(`${ust.at(-1).date}T00:00:00Z`)) / 864e5 <= 5;
+  if (!ust || !fresh || ust.length < 60) {   // FRED only when the Treasury pull failed, is days behind, or is short of the window
+    try {
+      if (fredObs) fr = sortDedupe([...(await fredObs('DGS2', from))].map(([date, value]) => ({ date, value })));
+      else { const u = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=${from}`, get = () => getText(fetchImpl === fetch ? fredFetch : fetchImpl, u, { ua: 'MacroFXDashboard/1.0' });
+        fr = parseFredGraphCsv(await (await get().catch(get)).text()); }   // one retry: fredgraph drops connections now and then
+    } catch (e) { fr = null; fredError = err(e); }
+  }
+  if (!ust && !fr) throw new Error(`Treasury: ${treasuryError}; FRED: ${fredError}`);
+  return { points: sortDedupe([...(fr ?? []), ...(ust ?? [])]), via: ust && fr ? 'treasury+fred' : ust ? 'treasury' : 'fred', treasuryError, fredError };   // the Treasury's value wins a shared date
+}
+/** A PROXIES series since ~`days` calendar days ago (for the change-based estimate only). */
+export async function fetchProxy2y(ccy, { fetchImpl = fetch, now = Date.now(), days = 120 } = {}) {
+  const from = ymd(now - days * 864e5);
+  if (ccy === 'EUR') { const get = () => getStat(fetchImpl, `${PROXIES.EUR.url}&startPeriod=${from}`, { accept: 'text/csv', ms: 45_000 }); return parseBundesbankCsv(await get().catch(get)); }
+  throw new Error(`no proxy series for ${ccy}`);
+}
+/**
+ * A proxy yield series as the daily "bars" the swing book's nowcastY2 reads (js/core/swingBook.js: it fits the official yield's daily
+ * change on the proxy's daily log price change and applies the fitted change to the unpublished days). c = exp(-yield / 100), so one
+ * log-price step = minus one hundredth of the yield step and the fit is the plain regression of official change on proxy change.
+ */
+export const proxyBars = points => sortDedupe((points ?? []).map(p => ({ date: String(p?.date ?? ''), value: Number(p?.value) }))).map(p => ({ date: p.date, c: Math.exp(-p.value / 100), complete: true }));
+
+/**
+ * The build slots, London time: 05:30 (before the 07:00 issue), 18:30 (the European prints) and 23:40 (the US close of that evening,
+ * posted about 20:50 UTC, and in winter Tokyo's 08:30 posting of the day before) on weekdays; on Sunday the late slot only, so Monday's 00:05
+ * issue has what was posted over the weekend. Saturday has none.
+ */
+export const BUILD_SLOTS = [[5, 30], [18, 30], [23, 40]];
+const dowOf = date => new Date(`${date}T12:00:00Z`).getUTCDay();
+export const slotsOn = date => { const d = dowOf(date); return d === 6 ? [] : d === 0 ? [BUILD_SLOTS[2]] : BUILD_SLOTS; };
+/**
+ * The newest build slot at or before `now` (ms), looking at today's and yesterday's London dates, or null. `londonDate(ms)` -> 'YYYY-MM-DD'
+ * and `londonMs(date, h, m)` -> ms are the server's London-clock helpers. A store built before this time owes a build (server.js _y2Tick):
+ * after midnight the previous evening's late slot is still owed, so a missed 23:40 is caught up before the 00:05 issue reads the store.
+ */
+export function latestDueSlot(now, londonDate, londonMs) {
+  const today = londonDate(now), yday = new Date(Date.parse(`${today}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
+  const due = [yday, today].flatMap(d => slotsOn(d).map(([h, m]) => londonMs(d, h, m))).filter(t => Number.isFinite(t) && t <= now);
+  return due.length ? Math.max(...due) : null;
+}
+
+const getUs = (fetchImpl, url, { accept, ms = 45_000 } = {}) => usFetch(url, { as: 'text', timeoutMs: ms, headers: { 'User-Agent': BROWSER_UA, ...(accept ? { Accept: accept } : {}) },
+  fetchImpl: fetchImpl === fetch ? undefined : fetchImpl, label: s => `HTTP ${s}` });
+
+/**
  * One currency's daily 2y closes since ~`days` calendar days ago. `fredObs(id, fromIso)` -> Map(date -> value) is the
  * server's FRED helper (fetchFredObservations with FRED_KEY); without it, FRED's public fredgraph.csv is used.
  * `loadXlsx()` -> the xlsx module (NZD only).
@@ -251,12 +363,11 @@ const getStat = (fetchImpl, url, { ua = BROWSER_UA, accept, ms = 30_000, as = 't
 export async function fetchYield2y(ccy, { fetchImpl = fetch, fredObs = null, loadXlsx = () => import('xlsx'), now = Date.now(), days = 120 } = {}) {
   const from = ymd(now - days * 864e5);
   switch (ccy) {
-    case 'USD': {
-      if (fredObs) return sortDedupe([...(await fredObs('DGS2', from))].map(([date, value]) => ({ date, value })));
-      const u = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=${from}`, get = () => getText(fetchImpl === fetch ? fredFetch : fetchImpl, u, { ua: 'MacroFXDashboard/1.0' });
-      return parseFredGraphCsv(await (await get().catch(get)).text());   // one retry: fredgraph drops connections now and then
+    case 'USD': return (await fetchUsd2y({ fetchImpl, fredObs, now, days })).points;
+    case 'EUR': {   // 90 s and one retry: the ECB API took 0.2 to 62 s for this file on 2026-12-22 and the old 30 s limit timed out that evening
+      const get = () => getStat(fetchImpl, `${SOURCES.EUR.url}&startPeriod=${from}`, { accept: 'text/csv', ms: 90_000 });
+      return parseEcbCsv(await get().catch(get));
     }
-    case 'EUR': return parseEcbCsv(await getStat(fetchImpl, `${SOURCES.EUR.url}&startPeriod=${from}`, { accept: 'text/csv' }));
     // GBP: the BoE fitted nominal spot curve at 2y (history from 2025-01 at most: the archive's 2025-to-present workbook)
     case 'GBP': return (await fetchUk2y({ fetchImpl, loadXlsx, now, from })).points.filter(p => p.date >= from);
     case 'JPY': {
@@ -283,11 +394,25 @@ export async function buildYield2yPayload(prev, opts = {}) {
   const now = opts.now ?? Date.now(), byCcy = {};
   await Promise.all(YIELD2Y_CCYS.map(async c => {
     const raw = prev?.byCcy?.[c], old = storedSeries(c, raw) === SOURCES[c].series ? raw : null;   // another series' points are never carried forward
-    const meta = { source: SOURCES[c].source + (c === 'USD' && !opts.fredObs ? ' (fredgraph.csv)' : ''), series: SOURCES[c].series, tenor: SOURCES[c].tenor, url: SOURCES[c].url, fetchedAt: new Date(now).toISOString() };
+    const meta = { source: SOURCES[c].source, series: SOURCES[c].series, tenor: SOURCES[c].tenor, url: SOURCES[c].url, fetchedAt: new Date(now).toISOString() };
     let extra = {};
+    // the same-day series for the change-based estimate (PROXIES): fetched beside the official one, kept on a failure, never mixed into `points`
+    const proxyP = PROXIES[c] ? (async () => {
+      const pm = { source: PROXIES[c].source, series: PROXIES[c].series, url: PROXIES[c].url, fetchedAt: meta.fetchedAt }, po = raw?.proxy?.series === PROXIES[c].series ? raw.proxy : null;
+      try {
+        const pts = (await fetchProxy2y(c, { ...opts, now })).filter(p => p.date <= ymd(now)).slice(-KEEP_POINTS - 10);
+        if (!pts.length) throw new Error('no observations in the window');
+        return { ok: true, ...pm, points: pts, last: pts.at(-1), lastOkAt: pm.fetchedAt, error: null };
+      } catch (e) { const err = String(e?.message ?? e).slice(0, 300); return po?.points?.length ? { ...po, ...pm, ok: false, error: err } : { ok: false, ...pm, points: [], last: null, lastOkAt: null, error: err }; }
+    })() : null;
     try {
       let got;
-      if (c === 'GBP') {
+      if (c === 'USD') {
+        const u = await fetchUsd2y({ ...opts, now });
+        got = u.points;
+        extra = { via: u.via, ...(u.via === 'fred' ? { source: `FRED DGS2${opts.fredObs ? '' : ' (fredgraph.csv)'}: the Treasury file failed (${u.treasuryError}), so the newest print can be a day behind` } : {}),
+          ...(u.treasuryError ? { treasuryError: u.treasuryError } : {}), ...(u.fredError ? { fredError: u.fredError } : {}) };
+      } else if (c === 'GBP') {
         const u = await fetchUk2y({ ...opts, now, from: ymd(now - (opts.days ?? 120) * 864e5), prev: old });
         got = u.points;
         extra = { zipLastModified: u.zipLastModified, notModified: u.notModified, archiveTriedOn: u.archive?.triedOn ?? old?.archiveTriedOn ?? null, archive: u.archive ?? old?.archive ?? null };
@@ -299,6 +424,7 @@ export async function buildYield2yPayload(prev, opts = {}) {
       const err = String(e?.message ?? e).slice(0, 300);
       byCcy[c] = old?.points?.length ? { ...old, ...meta, ok: false, error: err } : { ok: false, ...meta, points: [], last: null, lastOkAt: null, error: err, ...(raw && !old ? { replaced: storedSeries(c, raw) } : {}) };
     }
+    if (proxyP) byCcy[c].proxy = await proxyP;
   }));
   return { version: 1, generatedAt: new Date(now).toISOString(), byCcy };
 }

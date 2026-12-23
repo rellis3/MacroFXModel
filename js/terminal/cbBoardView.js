@@ -76,7 +76,7 @@ export function tileHtml(b, beige = null) {
   }
   const r = b.read;
   const stale = r.ageDays != null && r.ageDays > 120;
-  return `<div class="card" data-cb="${esc(b.id)}">${head(`${stance(r) ? `<span class="chip ${REGIME(stance(r))}" title="tone ${esc(sg(r.score))}: hawkish from +0.50, dovish from -0.50, neutral between (the bias engine's rule)">${esc(regimeWord(stance(r)))}</span>` : ''}<span class="chip" title="the meeting this read is from">${esc(dshort(r.date))}</span>${stale ? '<span class="chip gold" title="over four months old">old</span>' : ''}`)}
+  return `<div class="card" data-cb="${esc(b.id)}">${head(`${stance(r) ? `<span class="chip ${REGIME(stance(r))}" title="tone ${esc(sg(r.score))}: hawkish from +0.50, dovish from -0.50, neutral between (one rule for every bank)">${esc(regimeWord(stance(r)))}</span>` : ''}<span class="chip" title="the meeting this read is from">${esc(dshort(r.date))}</span>${stale ? '<span class="chip gold" title="over four months old">old</span>' : ''}`)}
 <div class="score"><b>${esc(sg(r.score))}</b><small>tone, ${b.id === 'beige' ? 'Beige Book' : 'last statement'} · ${changeHtml(b.change) || 'no earlier read to compare'}</small></div>
 <div style="margin:6px 0 2px">${toneBar(r.score)}</div>
 ${r.headline ? `<p style="margin:8px 0 0;font-size:13px">${esc(r.headline)}</p>` : ''}

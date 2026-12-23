@@ -78,3 +78,32 @@ console.log('cbPricing core: ok');
   await assert2.rejects(readZq(kvOf('{bad')));
   console.log('cbPricing readZq: ok');
 }
+
+// policy-base (2026-12-22): a first-meeting step over 35bp against a policy rate dated before the bank's latest decision FAILS (the bank is withheld)
+{
+  const { coreStore: cs, policyBase, STALE_BASE_STEP_BP } = await import('./cbPricing.js');
+  const A = (await import('node:assert/strict')).default, at = Date.parse('2026-12-22T12:00:00Z');
+  const src = { label: 'TONA', asOf: '2026-12-22T06:30:00Z', ageH: 5, laptop: true };
+  const bank = (over = {}) => ({ ccy: 'JPY', bank: 'BoJ', policy: 1.25, policyAsOf: '2026-12-15', lastMeeting: '2026-12-18', status: 'priced', source: src,
+    meetings: [{ date: '2027-01-22', stepBp: 40.2, cumBp: 40.2, prob: 1.61 }, { date: '2027-03-19', stepBp: 10, cumBp: 50.2, prob: 0.4 }], ...over });
+  A.equal(STALE_BASE_STEP_BP, 35);
+  // the fault of 2026-12-22: BoJ 1.25 dated 12-15, the decision on 12-18, +40.2bp "priced for the next meeting"
+  const bad = cs({ ok: true, banks: [bank()] }, at);
+  A.equal(bad.quality.status, 'fail'); A.equal(bad.data.banks.JPY.status, 'withheld'); A.equal(bad.data.banks.JPY.next, null); A.equal(bad.data.banks.JPY.m12, null);
+  A.match(bad.data.banks.JPY.withheld, /40\.2bp priced for 2027-01-22 against a policy rate of 1\.25% dated 2026-12-15, before the BoJ decision of 2026-12-18/);
+  A.ok(bad.quality.issues.some(i => i.key === 'JPY' && i.id === 'policy-base' && i.status === 'fail'));
+  // priced from the corrected policy rate (1.50 from the decision print, dated the decision day): the same strip reads +15.2bp and passes
+  const good = cs({ ok: true, banks: [bank({ policy: 1.5, policyAsOf: '2026-12-18', meetings: [{ date: '2027-01-22', stepBp: 15.2, cumBp: 15.2, prob: 0.61 }, { date: '2027-03-19', stepBp: 10, cumBp: 25.2, prob: 0.4 }] })] }, at);
+  A.equal(good.data.banks.JPY.status, 'priced'); A.equal(good.data.banks.JPY.next.stepBp, 15.2); A.equal(good.data.banks.JPY.policyAsOf, '2026-12-18'); A.equal(good.data.banks.JPY.lastDecision, '2026-12-18');
+  A.ok(!good.quality.issues.some(i => i.id === 'policy-base'));
+  // an old policy date with a small first step is harmless (a hold): pass. A big step against a policy rate as new as the decision: pass (the 75bp step warn still applies)
+  A.equal(policyBase({ ...bank(), meetings: [{ date: '2027-01-22', stepBp: 12 }] }).status, 'pass');
+  A.equal(policyBase({ ...bank(), meetings: [{ date: '2027-01-22', stepBp: -35 }] }).status, 'pass', 'at the limit');
+  A.equal(policyBase({ ...bank(), policyAsOf: '2026-12-18', lastDecision: '2026-12-18' }).status, 'pass');
+  A.equal(policyBase({ ...bank(), lastDecision: '2026-12-18', policyAsOf: '2026-12-15', meetings: [{ date: '2027-01-22', stepBp: -48 }] }).status, 'fail', 'cuts too');
+  // the publisher dated after the decision but a decision print disagrees with it (the ECB on 2026-12-22 without the overlay): fail, naming both
+  const ecb = cs({ ok: true, policyWarnings: { EUR: 'the decision print (2.75%) and the publisher series (2.5% as of 2026-12-22) disagree by 25 bp; the publisher value is kept' },
+    banks: [bank({ ccy: 'EUR', bank: 'ECB', policy: 2.5, policyAsOf: '2026-12-22', lastMeeting: '2026-12-17', meetings: [{ date: '2027-02-04', stepBp: 58.9, cumBp: 58.9, prob: 2.36 }] })] }, at);
+  A.equal(ecb.data.banks.EUR.status, 'withheld'); A.match(ecb.data.banks.EUR.withheld, /58\.9bp priced for 2027-02-04 against a policy rate of 2\.5% that a decision print disagrees with/);
+  console.log('cbPricing policy-base: ok');
+}

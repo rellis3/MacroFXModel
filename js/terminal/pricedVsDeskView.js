@@ -46,7 +46,7 @@ export function panelHtml(p, { flag = {} } = {}) {
   if (!usable(p)) return '';
   const n = p.rows.filter(r => r.week?.flag === 'unmoved').length;
   const sub = [`desk run ${E(p.deskDate ?? '–')}`, p.prevDate ? `bias compared with ${E(p.prevDate)}` : 'no earlier run held', p.pricingOk ? 'pricing /api/cb-pricing' : 'no pricing payload'].join(' · ');
-  return `<div class="card pvd-card" data-surface="panel.ccy.pricedvsdesk" style="margin-bottom:14px"><div class="ch"><span class="lbl">What's priced vs what the desk thinks</span><span class="r muted">${sub}</span></div>
+  return `<div class="card pvd-card" data-surface="panel.ccy.pricedvsdesk" style="margin-bottom:14px"><div class="ch"><span class="lbl" title="The desk side here is the desk run's currency read (-2..+2): desk commentary, untested, and not the call on any pair. A pair's call is its card, from the kept bias system.">What's priced vs what the desk thinks · the desk side is commentary, untested</span><span class="r muted">${sub}</span></div>
 ${n ? `<p style="margin:4px 0 2px;font-size:12px"><span class="chip gold">${n} repriced, desk unmoved</span> <span class="muted">the 12-month pricing moved 10bp or more in a week and the desk's bias did not</span></p>` : ''}
 ${p.rows.map(r => rowHtml(r, flag, p.deskDate)).join('')}
 <p class="muted" style="font-size:11px;margin:6px 0 0">${E(p.method)}</p></div>`;

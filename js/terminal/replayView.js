@@ -9,7 +9,6 @@
  */
 import * as R from '../replayCore.js';
 import { esc, fin } from './boardViz.js';
-import { replayHtml as beReplayHtml } from './biasEngineView.js';
 import { usMarketHoliday } from '../optionExpiry.js';
 
 const HOUR = 3600e3, MIN = 60e3;
@@ -87,9 +86,8 @@ export function mount(root) {
 <div class="rp-mini"><canvas id="rp-mm" aria-hidden="true"></canvas><input class="rp-scrub" id="rp-scrub" type="range" aria-label="Replay clock" step="60000"></div>
 <p class="rp-note" id="rp-note"></p></div>
 <div class="rp-side">
-<div class="card"><h3>Currency strength (σ) <span class="r" id="rp-hz" role="group" aria-label="Strength window">${R.HORIZONS.map(h => `<button type="button" class="chip" data-hz="${h}" aria-pressed="false" style="cursor:pointer">${h}</button>`).join('')}</span></h3><div id="rp-st"></div></div>
+<div class="card"><h3>Currency strength (typical moves, ×) <span class="r" id="rp-hz" role="group" aria-label="Strength window">${R.HORIZONS.map(h => `<button type="button" class="chip" data-hz="${h}" aria-pressed="false" style="cursor:pointer">${h}</button>`).join('')}</span></h3><div id="rp-st"></div></div>
 <div class="card rp-desk"><h3>The desk's book then</h3><div id="rp-desk"></div></div>
-<div class="sfc" data-surface="panel.replay.engine"><div class="card" id="rp-be-card" hidden><h3>The bias engine that morning</h3><div id="rp-be"></div></div></div>
 <div class="card"><h3>Levels known now</h3><div class="rp-lv" id="rp-lv"></div></div>
 <div class="card"><h3>Touches so far <span class="r" id="rp-tn"></span></h3><div class="rp-log" id="rp-log"></div></div>
 </div></div>
@@ -103,12 +101,11 @@ export function mount(root) {
   async function load(inst, date, ts) {
     const tok = ++S.token; stop();
     Object.assign(S, { inst, date, ts: ts ?? R.londonWall(date, 7, 0), loading: true, error: null, day: null, m1: [], agg: {}, lctx: null, touches: [], strength: null, snaps: [], pulses: [], shown: 0 });
-    $('rp-inst').value = inst; $('rp-date').value = date; setMsg('Loading the session…', true); beDraw(null); sideDraw(); paint();
+    $('rp-inst').value = inst; $('rp-date').value = date; setMsg('Loading the session…', true); sideDraw(); paint();
     // the notable days are this market's: cleared now and filled as soon as they arrive, whether or not the day itself loads
     // (they used to be drawn only after a successful day load, so a failed or slow one left the last market's list showing)
     if (S.notable?.inst !== inst) { S.notable = null; const nb = $('rp-nb'); if (nb) nb.innerHTML = '<option value="">loading…</option>'; }
     // the engine's stored issue for that day (never back-issued: a day without one, or today's unstored live read, shows nothing); apart from the bars
-    J(`/api/bias-engine?date=${date}&market=${inst}`).then(r => { if (tok === S.token) beDraw(r && !r.live && r.market ? r : null); }).catch(() => { if (tok === S.token) beDraw(null); });
     try {
       const metaP = J(`/api/replay/meta?inst=${inst}`).catch(() => null), nbP = J(`/api/replay/notable?inst=${inst}`).catch(() => null);
       nbP.then(n => { if (S.inst === inst) { S.notable = n ? { ...n, inst } : null; notableDraw(); } });
@@ -130,11 +127,6 @@ export function mount(root) {
       J(`/api/replay/strength?date=${date}`).then(s => { if (tok === S.token) { S.strength = s; sideDraw(); paint(); } }).catch(e => { if (tok === S.token) { S.strength = { error: e.message }; sideDraw(); } });
       J(`/api/desk-snapshots?from=${win.start}&to=${Math.min(win.end, Date.now())}&fields=desk&step=5&max=400`).then(r => { if (tok === S.token) { S.snaps = r.points ?? []; sideDraw(); } }).catch(() => { /* none stored then: the panel says so */ });
     } catch (e) { if (tok !== S.token) return; S.loading = false; S.error = e.message; setMsg(`The session did not load: ${e.message}`); sideDraw(); paint(); }
-  }
-  function beDraw(r) {
-    const card = $('rp-be-card'), box = $('rp-be'); if (!card || !box) return;
-    let html = ''; try { html = r ? beReplayHtml(r.market, r) : ''; } catch (e) { console.warn('bias engine replay', e); }
-    box.innerHTML = html; card.hidden = !html;
   }
   function setMsg(t, loading = false) { els.msg.textContent = t; els.msg.style.display = t ? '' : 'none'; els.msg.classList.toggle('rp-load', !!loading); }
 
@@ -285,7 +277,7 @@ export function mount(root) {
     const max = Math.max(1.5, ...rk.map(r => Math.abs(r.score))) * 1.08;
     rk.forEach((r, i) => { const el = stRows[r.ccy]; if (!el) return; el.style.transform = `translateY(${i * 26}px)`; el.style.transition = noMotion ? 'none' : 'transform .35s ease';
       const b = el.querySelector('.rp-st-b'), pos = 50 + r.score / max * 50; b.style.left = `${Math.min(pos, 50)}%`; b.style.width = `${Math.abs(pos - 50)}%`; b.className = `rp-st-b ${r.score > 0.05 ? 'pos' : r.score < -0.05 ? 'neg' : ''}`;
-      const v = el.querySelector('.rp-st-v'); v.textContent = `${sgn(r.score)}σ`; v.className = `rp-st-v mono ${r.score > 0.05 ? 'up' : r.score < -0.05 ? 'dn' : ''}`; });
+      const v = el.querySelector('.rp-st-v'); v.textContent = `${sgn(r.score)}×`; v.className = `rp-st-v mono ${r.score > 0.05 ? 'up' : r.score < -0.05 ? 'dn' : ''}`; });
     $('rp-st-s').textContent = `rebuilt for ${R.londonHM(M.strength.t)} London${M.strength.closed ? ' · market closed, windows end at the last price' : ''}. Price-based: it is not the desk's analyst read.`;
   }
   function deskDraw(M) {

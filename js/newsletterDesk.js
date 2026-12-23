@@ -21,7 +21,16 @@ const NAME = { GOLD: 'Gold', SILVER: 'Silver', COPPER: 'Copper', PLATINUM: 'Plat
   SOYBEAN: 'Soybeans', WHEAT: 'Wheat', CORN: 'Corn', SUGAR: 'Sugar', NQ: 'Nasdaq', SPX500: 'S&P 500', US30: 'Dow', US2000: 'Russell 2000', DE30: 'DAX', UK100: 'FTSE 100', BTCUSD: 'Bitcoin' };
 export const instName = k => NAME[k] ?? (/^[A-Z]{6}$/.test(k) ? `${k.slice(0, 3)}/${k.slice(3)}` : k);
 const TONE = { risk_on: 'risk-on', risk_off: 'risk-off', mixed: 'mixed' };
+// ONE RISK WORD (owner 2026-12-22): the risk state on these pages is the CORE's (the run's coreFacts.risk, stored when the run was made: js/jarvis/helixConsistency.js
+// riskFact over /api/core/risk-state). The desk's own ruling is still shown, named as the desk's commentary. A run from before that date has no coreFacts and
+// prints the desk's ruling as the desk's ruling, never as the state of the market.
+const coreRisk = run => (run?.coreFacts?.risk?.word ? run.coreFacts.risk : null);
 const chip = v => `<b style="font-family:var(--mono,monospace);font-size:11px;padding:1px 6px;border-radius:3px;white-space:nowrap;${(VIEW[v]?.[1] ?? 0) > 0 ? 'background:#e6f7f0;color:#0b7a55' : (VIEW[v]?.[1] ?? 0) < 0 ? 'background:#fde9eb;color:#b4232f' : 'background:#eef2f8;color:#5b6b82'}">${VIEW[v]?.[0] ?? v}</b>`;
+// A public book (js/deskPublic.js, prereg A26: the card's call is the site's bias system's) has no size: the cell then carries the call's evidence grade,
+// and the ideas are ordered validated first, then by the system's score.
+const isPub = b => !!b?.call;
+const sizeCell = (c, was) => (c?.call ? `<span style="font-size:11.5px">${String(c.grade ?? 'no view').replace(/[&<>]/g, '')}</span>` : sizeBar(c?.size, was));
+const wt = c => (c?.call ? (c.evidence?.tag === 'V' ? 100 : 0) + Math.abs(c.score ?? 0) + 0.001 : (c?.size ?? 1));
 const sizeBar = (s, was) => { const w = Math.round(Math.max(0, Math.min(1.5, s ?? 0)) / 1.5 * 70); return `<span style="display:inline-block;width:72px;height:7px;background:#e6ecf5;border-radius:4px;vertical-align:middle;position:relative"><i style="position:absolute;left:0;top:0;bottom:0;width:${w}px;background:#2f6bff;border-radius:4px"></i></span> <b style="font-size:11.5px">${s ?? '–'}</b>${was != null ? `<small style="color:#5b6b82"> was ${was}</small>` : ''}`; };
 /**
  * Model prose made fit to print: the source tags the analysts are told to cite ("(credit_funding: liquidity-gate/live)",
@@ -95,7 +104,8 @@ export function deskPages(run, H, { flag = () => '' } = {}) {
   const caseCol = (who, st) => { const c = st?.view?.cases?.GLOBAL; return c ? `<div class="box"><h4>${esc(who)} · ${esc(c.strength)} strength</h4><p>${esc(prose(c.argument, { sentences: 2, chars: 380 }))}</p>${st.view.rebuttal ? `<p><b>Against the other side.</b> ${esc(prose(st.view.rebuttal, { sentences: 1, chars: 260 }))}</p>` : ''}</div>` : ''; };
   const reading = (nl?.sections ?? []).filter(s => !/could not see|break the day|global backdrop/i.test(s.title)).slice(0, 2)
     .map(s => `<h3 class="ss" style="margin:12px 0 4px">${esc(s.title)}</h3><p class="evl">${evBadge(Object.entries({ observed: 'Observed data', model: 'Model output', tested: 'Tested association', context: 'Context, not a signal', hyp: 'Hypothesis', untested: 'Untested interpretation' }).find(([, v]) => v === s.label)?.[0] ?? 'untested')}</p><p>${esc(prose(s.body, { sentences: 5, chars: 800 }))}</p>`).join('');
-  pages.push({ section: "The desk's view", html: `<div class="kick">Desk exhibit D1 · the global ruling</div><h2 class="sh">The desk rules ${esc(TONE[g?.tone ?? b.global?.tone] ?? 'mixed')}${g?.conviction ? `, ${esc(g.conviction)} conviction` : ''}</h2>
+  pages.push({ section: "The desk's view", html: `<div class="kick">Desk exhibit D1 · the global ruling</div><h2 class="sh">${coreRisk(run) ? esc(coreRisk(run).line.replace(/\.$/, '').replace(/\. That read is flagged stale$/, ' (flagged stale)')) : `The desk's ruling: ${esc(TONE[g?.tone ?? b.global?.tone] ?? 'mixed')}`}</h2>
+<p class="evl">${note(`The desk's own ruling, as commentary: ${esc(TONE[g?.tone ?? b.global?.tone] ?? 'mixed')}. It is the analyst pipeline's untested reading${coreRisk(run) ? ', not the core risk state above' : ''}.`)}</p>
 <p class="evl">${evBadge('model')}${evBadge('untested')}${note("The analyst pipeline's reading: eleven analysts, a risk-on against risk-off debate, then a ruling. Not a tested signal.")}</p>
 <p class="lead" style="font-size:16px;line-height:1.6">${esc(prose(g?.summary ?? b.global?.summary ?? '', { sentences: 3, chars: 560 }))}</p>
 ${guide({ looking: 'Two advocates argued the day from the same analyst reports, one for risk-on and one for risk-off, then answered each other. A manager ruled on which case was stronger.', matters: 'The global ruling is the frame for everything below it: each currency is read inside it, and each market from its currencies.', tells: (g?.drivers ?? []).slice(0, 3).map(x => prose(x, { sentences: 1, chars: 160 })).join(' · ') || 'See the ruling above.', unsure: (g?.flip ?? []).length ? `The ruling flips if: ${(g.flip ?? []).slice(0, 3).map(x => prose(x, { sentences: 1, chars: 140 }).replace(/\.$/, '')).join('; ')}.` : '' }, H)}
@@ -119,18 +129,18 @@ ${fig}${flatTable(['Currency', 'Bias', 'The ruling, and the strongest case each 
   const tiles = tileRow([
     { name: 'Long or strong long', value: String(count('LONG') + count('STRONG_LONG')), sub: `of ${all.length} markets`, tone: 'up' },
     { name: 'Short or strong short', value: String(count('SHORT') + count('STRONG_SHORT')), sub: `of ${all.length} markets`, tone: 'dn' },
-    { name: 'Flat or under review', value: String(count('FLAT') + count('REVIEW')), sub: 'no lean, or no readable rating', tone: '' },
+    { name: isPub(b) ? 'Flat or no view' : 'Flat or under review', value: String(count('FLAT') + count('REVIEW')), sub: isPub(b) ? 'no call from the bias system' : 'no lean, or no readable rating', tone: '' },
   ], H);
   const expFig = exp ? barFigure(`Net exposure by currency after the cap of ${exp.cap}`, Object.keys(exp.after).map(c => ({ label: c, v: exp.after[c], note: exp.before[c] !== exp.after[c] ? `was ${exp.before[c]}` : '' })), H, { unit: '', note: 'Each card\'s size, signed, added to the currencies it touches: a pair is long its base and short its quote, commodities and crypto count against the dollar, indices are left out. Over the cap, the cards building it were scaled down.' }) : '';
   const ideas = (nl?.ideas?.length ? nl.ideas.map(i => [i.instrument, { ...cards[i.instrument], rating: i.view, size: i.size ?? cards[i.instrument]?.size, plan: { zone: i.level, invalidation: i.invalidation }, why: i.why }]) : [])
-    .concat(live.sort((x, y) => Math.abs((VIEW[y[1].rating]?.[1] ?? 0) * (y[1].size ?? 1)) - Math.abs((VIEW[x[1].rating]?.[1] ?? 0) * (x[1].size ?? 1))))
+    .concat(live.sort((x, y) => Math.abs((VIEW[y[1].rating]?.[1] ?? 0) * wt(y[1])) - Math.abs((VIEW[x[1].rating]?.[1] ?? 0) * wt(x[1]))))
     .filter((x, i, arr) => arr.findIndex(y => y[0] === x[0]) === i).slice(0, 8);
-  const ideaRows = ideas.map(([n, c]) => [`<b>${esc(instName(n))}</b>`, chip(c.rating), sizeBar(c.size, cards[n]?.sizeBeforeCap), esc(prose(c.plan?.zone ?? '', { sentences: 1, chars: 120 })), esc(prose(c.plan?.invalidation ?? c.invalidation ?? '', { sentences: 1, chars: 110 }))]);
+  const ideaRows = ideas.map(([n, c]) => [`<b>${esc(instName(n))}</b>`, chip(c.rating), sizeCell({ ...c, call: cards[n]?.call, grade: cards[n]?.grade }, cards[n]?.sizeBeforeCap), esc(prose(c.plan?.zone ?? '', { sentences: 1, chars: 120 })), esc(prose(c.plan?.invalidation ?? c.invalidation ?? '', { sentences: 1, chars: 110 }))]);
   const ladders = ideas.slice(0, 4).map(([n, c]) => ladderSvg(n, { ...cards[n], rating: c.rating, size: c.size }, H)).filter(Boolean);
   pages.push({ section: 'Where the desk leans', html: `<div class="kick">Desk exhibit D3 · the book</div><h2 class="sh">Where the desk leans today</h2>
-<p class="evl">${evBadge('untested')}${note('The Head of Desk\'s book after the asset desks and the risk desk; sizes after the per-currency cap. 1 is a normal position, 0 stands aside.')}</p>
+<p class="evl">${evBadge('untested')}${note(isPub(b) ? 'Each view is the call of the site\'s one bias system (swing book and asset bias), with its evidence grade: a validated rule, or an untested lean with no measured edge. The desk\'s text explains the call; it does not set it.' : 'The Head of Desk\'s book after the asset desks and the risk desk; sizes after the per-currency cap. 1 is a normal position, 0 stands aside.')}</p>
 ${tiles}${expFig}
-<h3 class="ss" style="margin:12px 0 6px">The clearest ideas</h3>${ideaRows.length ? flatTable(['Market', 'View', 'Size', 'Where', 'Wrong if'], ideaRows, ['l', 'l', 'l', 'l', 'l']) : '<p>The desk is flat everywhere today.</p>'}
+<h3 class="ss" style="margin:12px 0 6px">The clearest ideas</h3>${ideaRows.length ? flatTable(['Market', 'View', isPub(b) ? 'Evidence' : 'Size', isPub(b) ? 'Level' : 'Where', isPub(b) ? 'What would change it' : 'Wrong if'], ideaRows, ['l', 'l', 'l', 'l', 'l']) : '<p>The desk is flat everywhere today.</p>'}
 ${ladders.length ? `<figure class="lad"><div class="ldg">${ladders.map(x => `<div>${x}</div>`).join('')}</div><figcaption>${evBadge('model')}<b>Today's forecast lines in price.</b> The open in white; the p50, p75 and p90 lines either side are the desk's own volatility forecast, the size of a typical day and of one in four and one in ten days. The shaded side is the way the desk leans. A line is a size, not a target.</figcaption></figure>` : ''}` });
 
   // ── D4: the risk desk and what the desk could not see ──
@@ -171,15 +181,15 @@ export function groupPages(run, H) {
     if (!names.length) return null;
     const reads = keys.map(k => assets[k]?.view?.summary).filter(Boolean).map(t => `<p>${esc(prose(t, { sentences: 3, chars: 520 }))}</p>`).join('');
     const rows = names.map(n => { const c = cards[n], pl = c.plan ?? {};
-      return [`<b>${esc(instName(n))}</b>`, `${chip(c.rating)}<small style="display:block;color:#5b6b82;margin-top:2px">${esc(c.conviction ?? '')}</small>`, sizeBar(c.size, c.sizeBeforeCap),
+      return [`<b>${esc(instName(n))}</b>`, `${chip(c.rating)}<small style="display:block;color:#5b6b82;margin-top:2px">${esc(c.conviction ?? '')}</small>`, sizeCell(c, c.sizeBeforeCap),
         `${esc(prose(c.why ?? '', { sentences: 2, chars: 300 }))}${pl.zone ? `<small style="display:block;color:#3a4756;margin-top:3px"><b>Plan:</b> ${esc(prose(pl.zone, { sentences: 1, chars: 140 }))}${pl.timing ? ` · ${esc(prose(pl.timing, { sentences: 1, chars: 60 }))}` : ''}</small>` : ''}`,
         esc(prose(pl.invalidation ?? c.invalidation ?? '', { sentences: 1, chars: 130 }))]; });
     const live = names.filter(n => (VIEW[cards[n].rating]?.[1] ?? 0) !== 0 && cards[n].levels);
     const ladders = live.map(n => ladderSvg(n, cards[n], H)).filter(Boolean);
     const longs = names.filter(n => (VIEW[cards[n].rating]?.[1] ?? 0) > 0).length, shorts = names.filter(n => (VIEW[cards[n].rating]?.[1] ?? 0) < 0).length;
     return { section: label, html: `<div class="kick">The asset desks · ${esc(label.toLowerCase())}</div><h2 class="sh">${esc(label)}: ${shorts} short, ${longs} long, ${names.length - shorts - longs} flat</h2>
-<p class="evl">${evBadge('untested')}<span style="font:11px var(--sans,system-ui);color:#5b6b82">The asset desk rated each market from its currency legs, today's session and its own data; the Head of Desk set the final view and size, after the per-currency cap.</span></p>
-${reads}${flatTable(['Market', 'View', 'Size', 'Why, and the plan', 'Wrong if'], rows, ['l', 'l', 'l', 'l', 'l'])}
+<p class="evl">${evBadge('untested')}<span style="font:11px var(--sans,system-ui);color:#5b6b82">${isPub(b) ? 'Each view is the call of the site\'s one bias system, with its evidence grade; the desk\'s commentary explains it.' : 'The asset desk rated each market from its currency legs, today\'s session and its own data; the Head of Desk set the final view and size, after the per-currency cap.'}</span></p>
+${reads}${flatTable(['Market', 'View', isPub(b) ? 'Evidence' : 'Size', isPub(b) ? 'Desk commentary' : 'Why, and the plan', isPub(b) ? 'What would change it' : 'Wrong if'], rows, ['l', 'l', 'l', 'l', 'l'])}
 ${ladders.length ? `<figure class="lad"><div class="ldg">${ladders.map(x => `<div>${x}</div>`).join('')}</div><figcaption>${evBadge('model')}<b>Today's forecast lines in price.</b> The open in white; the p50, p75 and p90 lines either side are the volatility forecast. The shaded side is the way the desk leans. A line is a size, not a target.</figcaption></figure>` : ''}` };
   }).filter(Boolean);
 }
@@ -191,15 +201,16 @@ export function deskBrief(run, H, { flag = () => '' } = {}) {
   const order = cv ? (cv.ranking?.length === 8 ? cv.ranking : Object.keys(cv.currencies)) : [];
   const live = Object.entries(cards).filter(([, c]) => (VIEW[c.rating]?.[1] ?? 0) !== 0);
   const ideas = (nl?.ideas ?? []).map(i => [i.instrument, { ...cards[i.instrument], rating: i.view, size: i.size ?? cards[i.instrument]?.size, plan: { zone: i.level, invalidation: i.invalidation } }])
-    .concat(live.sort((x, y) => Math.abs((VIEW[y[1].rating]?.[1] ?? 0) * (y[1].size ?? 1)) - Math.abs((VIEW[x[1].rating]?.[1] ?? 0) * (x[1].size ?? 1))))
+    .concat(live.sort((x, y) => Math.abs((VIEW[y[1].rating]?.[1] ?? 0) * wt(y[1])) - Math.abs((VIEW[x[1].rating]?.[1] ?? 0) * wt(x[1]))))
     .filter((x, i, arr) => cards[x[0]] && arr.findIndex(y => y[0] === x[0]) === i).slice(0, 6);
   const tiles = tileRow([
-    { name: 'Global tone', value: TONE[g?.tone ?? b.global?.tone] ?? 'mixed', sub: g?.conviction ? `${g.conviction} conviction` : '', tone: /off/.test(g?.tone ?? b.global?.tone ?? '') ? 'dn' : /on/.test(g?.tone ?? '') ? 'up' : '' },
+    coreRisk(run) ? { name: 'Core risk state', value: coreRisk(run).word, sub: coreRisk(run).closes ? `closes of ${coreRisk(run).closes}` : '', tone: coreRisk(run).word === 'risk-off' ? 'dn' : coreRisk(run).word === 'risk-on' ? 'up' : '' }
+      : { name: "The desk's ruling", value: TONE[g?.tone ?? b.global?.tone] ?? 'mixed', sub: 'desk commentary, untested', tone: /off/.test(g?.tone ?? b.global?.tone ?? '') ? 'dn' : /on/.test(g?.tone ?? '') ? 'up' : '' },
     { name: 'Strongest currency', value: order[0] ?? '·', sub: order[0] ? `bias ${cv.currencies[order[0]]?.bias > 0 ? '+' : ''}${cv.currencies[order[0]]?.bias}` : '', tone: 'up' },
     { name: 'Weakest currency', value: order.at(-1) ?? '·', sub: order.length ? `bias ${cv.currencies[order.at(-1)]?.bias}` : '', tone: 'dn' },
   ], H);
   const fig = cv ? barFigure('The currencies, strongest to weakest', order.map(c => ({ label: c, v: cv.currencies[c]?.bias ?? 0, note: cv.currencies[c]?.conviction ?? '' })), H, { unit: '', note: 'The desk\'s bias on each currency, −2 to +2, after a strengthen and a weaken advocate argued it.' }) : '';
-  const rows = ideas.map(([n, c]) => [`<b>${esc(instName(n))}</b>`, chip(c.rating), sizeBar(c.size, cards[n]?.sizeBeforeCap), esc(prose(c.plan?.zone ?? '', { sentences: 1, chars: 110 })), esc(prose(c.plan?.invalidation ?? c.invalidation ?? '', { sentences: 1, chars: 100 }))]);
+  const rows = ideas.map(([n, c]) => [`<b>${esc(instName(n))}</b>`, chip(c.rating), sizeCell({ ...c, call: cards[n]?.call, grade: cards[n]?.grade }, cards[n]?.sizeBeforeCap), esc(prose(c.plan?.zone ?? '', { sentences: 1, chars: 110 })), esc(prose(c.plan?.invalidation ?? c.invalidation ?? '', { sentences: 1, chars: 100 }))]);
   const ladders = ideas.slice(0, 4).map(([n, c]) => ladderSvg(n, { ...cards[n], rating: c.rating, size: c.size }, H)).filter(Boolean);
   const ccyLine = order.map(c => `${flag(c)}<b>${esc(c)}</b> ${esc(prose(cv.currencies[c]?.why ?? '', { sentences: 1, chars: 150 }))}`);
   return `<div class="kick">The desk brief · the day in one read</div><h2 class="sh">${esc(prose(String(b.headline ?? nl?.subject ?? '').split(/:\s/)[0], { sentences: 1, chars: 120 }))}</h2>
@@ -208,7 +219,7 @@ ${tiles}
 <h3 class="ss">The global ruling</h3><p>${esc(prose(g?.summary ?? b.global?.summary ?? '', { sentences: 3, chars: 520 }))}</p>
 ${(g?.flip ?? []).length ? `<p class="small3"><b>It flips if:</b> ${esc((g.flip ?? []).slice(0, 2).map(x => prose(x, { sentences: 1, chars: 130 }).replace(/\.$/, '')).join('; '))}.</p>` : ''}
 ${fig}${ccyLine.length ? `<div class="small3" style="columns:2;column-gap:18px;margin:4px 0 10px">${ccyLine.map(x => `<p style="margin:0 0 5px;font-size:11.5px;break-inside:avoid">${x}</p>`).join('')}</div>` : ''}
-<h3 class="ss">The clearest ideas</h3>${rows.length ? flatTable(['Market', 'View', 'Size', 'Where', 'Wrong if'], rows, ['l', 'l', 'l', 'l', 'l']) : '<p>The desk is flat everywhere today.</p>'}
+<h3 class="ss">The clearest ideas</h3>${rows.length ? flatTable(['Market', 'View', isPub(b) ? 'Evidence' : 'Size', isPub(b) ? 'Level' : 'Where', isPub(b) ? 'What would change it' : 'Wrong if'], rows, ['l', 'l', 'l', 'l', 'l']) : '<p>The desk is flat everywhere today.</p>'}
 ${ladders.length ? `<figure class="lad"><div class="ldg">${ladders.map(x => `<div>${x}</div>`).join('')}</div><figcaption>${evBadge('model')}<b>Forecast lines in price.</b> Open in white, p50/p75/p90 either side; shaded the way the desk leans. A line is a size, not a target.</figcaption></figure>` : ''}
 ${(b.risks ?? []).length ? `<h3 class="ss">What could break the day</h3><ul class="lst">${b.risks.slice(0, 4).map(x => `<li>${esc(prose(x, { sentences: 1, chars: 220 }))}</li>`).join('')}</ul>` : ''}
 ${(b.gaps ?? []).length ? `<div class="box warn"><h4>What the desk could not see</h4><ul class="lst" style="margin:0">${b.gaps.slice(0, 3).map(x => `<li>${esc(prose(x, { sentences: 1, chars: 200 }))}</li>`).join('')}</ul></div>` : ''}

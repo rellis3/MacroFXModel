@@ -135,7 +135,7 @@ export function readCards(e, { id = null } = {}) {
   const c6 = card(6, 'Which side is dearer',
     rr == null ? null : `${rr > 0 ? '+' : ''}${rr.toFixed(2)}`,
     rr == null ? 'No risk reversal in today\'s book.'
-      : `${rr > 0 ? 'Calls' : 'Puts'} are the dearer side. Skew information only — it has been tested as a direction lean and ruled out.`,
+      : `${rr > 0 ? 'Puts' : 'Calls'} are the dearer side (put vol minus call vol, about 3% either side of spot). Skew information only — it has been tested as a direction lean and ruled out.`,
     'underpowered', 'positioning-flow-rr: a next-day direction gain from the FX risk reversal is ruled out. "RR stays vol / skew information, not a direction lean."', 'panel.opt.skew');
 
   return [c1, c2, c3, c4, c5, c6];

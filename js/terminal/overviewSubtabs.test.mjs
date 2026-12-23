@@ -46,7 +46,7 @@ test('visibleSubs: a section with every block off is not offered', () => {
   assert.deepEqual(visibleSubs(() => true), SUB_IDS);
   assert.deepEqual(visibleSubs(() => false), []);
   // a desk login: the trade/pnl/internal blocks are off, so The desk keeps only book intelligence
-  const desk = visibleSubs(id => !['panel.ov.record', 'panel.ov.bestpairs', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.alerts'].includes(id));
+  const desk = visibleSubs(id => !['panel.ov.record', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.alerts'].includes(id));
   assert.ok(desk.includes('desk'));
   // narrowing to blocks that are on the page
   assert.ok(!visibleSubs(() => true, id => !['panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn'].includes(id)).includes('news'));
@@ -96,7 +96,7 @@ test('the map is pinned: in no section, named once; the section lists do not car
   assert.deepEqual(OV_PINNED, ['panel.ov.hero']);
   assert.ok(!ALL_BLOCKS.includes('panel.ov.hero'));
   assert.equal(surfaceById('panel.ov.hero')?.hidden ?? null, null, 'it keeps its own surface id and Access switch, shown by default');
-  assert.deepEqual(OV_SUBS.find(s => s.id === 'today').blocks, ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire']);
+  assert.deepEqual(OV_SUBS.find(s => s.id === 'today').blocks, ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.ratesnight', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire']);
 });
 test('the glance block and the flag-history card are Today-only: named, and hidden on the other four sections by css', async () => {
   assert.deepEqual(TODAY_ONLY_EXTRAS, ['.fl-host', '.rfs-compact']);

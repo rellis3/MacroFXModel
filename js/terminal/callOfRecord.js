@@ -1,10 +1,16 @@
 /* js/terminal/callOfRecord.js: the ONE call per market on the Desk Terminal, and the one way every other engine is shown against it.
  *
- * Owner, 2026-11-29: "Single voice across the entire site is the most important thing." The terminal's call for a market is the desk
- * book's card for it: the morning desk run's card, with the session updates (08:05 London open, 14:35 New York open) applied on top.
- * That is the live view the trade watcher already uses (server.js _duLiveView, js/deskUpdate.js liveView). Every other engine that has
- * a direction (the bias engine, its hourly tilt, the bias process, the Global Read's story lean) is an INPUT: it is shown under the call
- * as one evidence row, "bias engine: disagrees (JPY +0.71)", never with a headline, a ring or a colour of its own.
+ * Owner, 2026-12-22: the site keeps ONE bias system, the core chain swing book -> asset bias, served per desk market at
+ * /api/core/bias-call (js/core/biasCall.js). THE CALL OF RECORD IS THAT ROW'S CALL: LONG, SHORT, FLAT or NO VIEW, with its read
+ * ("LEAN BULLISH"), its evidence grade (V = a validated rule is firing on the call's side, U = untested inputs only, - = no view), the
+ * layers pushing it hardest, what changed and whether its data is stale. The desk run no longer issues a call: its text is shown under
+ * the call as "desk commentary" (what is behind the call, whether the desk agrees, what would change it, today's timing), and its own
+ * rating, conviction, size and plan are not on any screen (js/deskPublic.js; they remain the desk's scored paper record on the server).
+ * Until 2026-12-22 the call was the desk book's card with the session updates applied; on that day it contradicted the kept system on
+ * 8 of 39 markets. publicCards() below is the switch: every card the page holds is built from the bias-call row, so a reader of
+ * `card.rating` anywhere on the terminal shows the kept call. A market the kept system does not cover reads NO VIEW with the reason; a
+ * stale row says so; when /api/core/bias-call fails every card reads "call unavailable", never the desk's rating.
+ * Any other engine with a direction is still an INPUT, shown under the call as one evidence row, never with a headline of its own.
  *
  * A CLASSIC script (no import / export), loaded in <head> of desk-terminal.html before the page script, so the page's first paint can use
  * it; ES modules and node tests load it with a side-effect import and read globalThis.callOfRecord. Pure: no DOM, no fetch, no clock.
@@ -36,12 +42,15 @@
   }
 
   /**
+   * NOT USED FOR THE CALL since 2026-12-22 (the call is the kept bias system's, publicCards below): the session updates change the desk's own
+   * paper side, which is not on the screens. Kept for the readers of the desk's paper record.
    * The current card: the morning card with the session updates applied (later slots win). The morning card is never edited; the
    * result is a copy carrying `update` ({ slot, label, at, was, wasSize, why }) when a session update changed the rating or the size.
    * live = one market's entry of the live view ({ rating, size, from, was, why }); slots = /api/desk-update slots (for the time).
    */
   function currentCard(book, live, slots) {
     if (!book) return null;
+    if (book.call) return book;   // a card whose call is the kept bias system's is never changed by the desk's session updates
     if (!live || !live.from || live.from === 'book' || !live.rating) return book;
     var size = has(live, 'size') && live.size != null ? live.size : book.size;
     if (live.rating === book.rating && size === book.size) return book;
@@ -56,25 +65,156 @@
     return out;
   }
 
+  // ── the kept bias system's call (owner 2026-12-22) ──
+  var GRADE = { V: 'validated rule', U: 'untested lean', '-': 'no view' };
+  var UNAVAILABLE = 'call unavailable', NO_COMMENTARY = 'no commentary today';
+  var CALL_WORD = { LONG: 'long', SHORT: 'short', FLAT: 'flat', 'NO VIEW': 'no view', UNAVAILABLE: UNAVAILABLE };
+  var str = function (v) { return typeof v === 'string' ? v : ''; };
+  /** The rows of a /api/core/bias-call answer ({ MARKET: row }), or null when the answer failed or holds no calls (the call is then unavailable). */
+  function callRows(env) {
+    var calls = env && env.ok !== false && env.data && env.data.calls;
+    return calls && typeof calls === 'object' && Object.keys(calls).length ? calls : null;
+  }
   /**
-   * The call of record for one market: { market, rating, dir, conviction, size, since, source: 'book' | 'session update', why, was }.
-   * card = a current card (currentCard), or the page's own when omitted (globalThis.deskCardOf). null when the book has no card.
+   * One card as the terminal holds it: the kept system's call with the desk's commentary beneath. row = the market's bias-call row (null: the
+   * system has no row for it, NO VIEW); rows held at all = `have` (false: the feed failed, "call unavailable"). desk = the desk run's public card
+   * for the market (commentary and today's forecast lines) or null. `rating` is the call in the old words (LONG / SHORT, FLAT for a flat call
+   * and for NO VIEW, REVIEW when unavailable) so every older reader of card.rating shows the kept call. Never a conviction, a size or a plan.
+   */
+  function publicCard(market, row, desk, have) {
+    var d = desk || {}, tag = row && row.evidence && has(GRADE, row.evidence.tag) ? row.evidence.tag : '-';
+    var call = !have ? 'UNAVAILABLE' : row && has(CALL_WORD, row.call) ? row.call : 'NO VIEW';
+    var explains = str(d.explains) || (d.commentary === undefined ? str(d.why) : '');
+    var out = {
+      rating: call === 'LONG' || call === 'SHORT' ? call : call === 'UNAVAILABLE' ? 'REVIEW' : 'FLAT',
+      call: call, label: !have ? UNAVAILABLE : (row && row.label) || call, bias: row ? row.bias || null : null, strength: row ? row.strength || null : null,
+      score: have && row && fin(row.score) ? row.score : null, tag: have ? tag : null, grade: have ? GRADE[tag] : null,
+      evidence: have ? { tag: tag, text: (row && row.evidence && row.evidence.text) || 'No view.' } : null,
+      topLayers: have && row && Array.isArray(row.topLayers) ? row.topLayers.slice(0, 3) : [], changed: !!(have && row && row.changed),
+      stale: !!(have && row && row.stale), staleWhy: have && row ? row.staleWhy || null : null,
+      callWhy: !have ? 'the bias system did not answer (/api/core/bias-call)' : row ? row.why || row.callWhy || null : 'not a market the bias system answers for',
+      source: 'bias system', commentary: !!(explains || str(d.agreeWhy) || str(d.wouldChange) || str(d.timing)),
+      why: explains, explains: explains, agrees: have && typeof d.agrees === 'boolean' ? d.agrees : null, /* "agrees" is about the call: with no call there is nothing to agree with */ agreeWhy: str(d.agreeWhy), wouldChange: str(d.wouldChange) || str(d.invalidation), timing: str(d.timing),
+      invalidation: str(d.wouldChange) || str(d.invalidation)
+    };
+    if (d.levels) out.levels = d.levels;
+    return out;
+  }
+  /**
+   * Every card the terminal shows: { MARKET: publicCard }. env = the /api/core/bias-call answer (or null / a failed answer); desk = the desk run's
+   * public instruments ({ MARKET: card }, may be empty: with no desk run the cards are the kept calls with "no commentary today").
+   * Markets: every one the kept system lists, plus any the desk book has.
+   */
+  function publicCards(desk, env) {
+    var rows = callRows(env), out = {}, n;
+    for (n in (rows || {})) if (has(rows, n)) out[n] = publicCard(n, rows[n], desk ? desk[n] : null, true);
+    for (n in (desk || {})) if (has(desk, n) && !has(out, n)) out[n] = publicCard(n, null, desk[n], !!rows);
+    return out;
+  }
+  /** Rank order: markets with a validated rule firing first, then untested leans, then no view (flat, no view, unavailable); inside each, the larger |score| first. */
+  function rankOf(c) { return !c || (c.call !== 'LONG' && c.call !== 'SHORT') ? 2 : (c.tag || (c.evidence && c.evidence.tag)) === 'V' ? 0 : 1; }
+  function rankCards(cards) {
+    return Object.keys(cards || {}).map(function (n) { return [n, cards[n]]; }).sort(function (a, b) {
+      return (rankOf(a[1]) - rankOf(b[1])) || (Math.abs(b[1].score || 0) - Math.abs(a[1].score || 0)) || (a[0] < b[0] ? -1 : 1);
+    });
+  }
+  /** The leans, counted: { long: { n, validated, untested, names[] }, short: { ... }, flat, noView, unavailable }. */
+  function tallyCalls(cards) {
+    var o = { long: { n: 0, validated: 0, untested: 0, names: [] }, short: { n: 0, validated: 0, untested: 0, names: [] }, flat: 0, noView: 0, unavailable: 0 };
+    rankCards(cards).forEach(function (e) { var c = e[1], s = c.call === 'LONG' ? o.long : c.call === 'SHORT' ? o.short : null;
+      if (!s) { if (c.call === 'FLAT') o.flat++; else if (c.call === 'UNAVAILABLE') o.unavailable++; else o.noView++; return; }
+      s.n++; s.names.push(e[0]); if (c.tag === 'V') s.validated++; else s.untested++; });
+    return o;
+  }
+  /** "3 validated, 9 untested" for one side of tallyCalls. */
+  function tallyWord(s) { return s && s.n ? s.validated + ' validated, ' + s.untested + ' untested' : 'none'; }
+  /** The evidence grade as a chip, visible without hovering: "validated rule" / "untested lean" / "no view" (the full sentence in the title). */
+  function gradeChip(card) {
+    if (!card) return '';
+    if (card.call === 'UNAVAILABLE') return '<span class="chip ev-grade ev-unavailable" data-grade="unavailable" title="' + esc(card.callWhy || UNAVAILABLE) + '">' + UNAVAILABLE + '</span>';
+    var tag = card.tag || '-', dirn = card.call === 'LONG' || card.call === 'SHORT';
+    var word = dirn ? GRADE[tag === '-' ? 'U' : tag] : GRADE['-'];
+    return '<span class="chip ev-grade' + (dirn && tag === 'V' ? ' gold' : '') + '" data-grade="' + (dirn ? tag : '-') + '" title="' + esc(((card.evidence && card.evidence.text) || '') + (card.callWhy && !dirn ? ' ' + card.callWhy : '')) + '">' + word + '</span>';
+  }
+  /** The call as a chip: "▲ LONG" / "▼ SHORT" / "● FLAT" / "NO VIEW" / "call unavailable", coloured only for a side. */
+  function callChip(card) {
+    if (!card) return '';
+    var c = card.call, d = c === 'LONG' ? 1 : c === 'SHORT' ? -1 : 0;
+    return '<span class="chip ' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') + '" data-call="' + esc(c) + '" title="' + esc('The site\'s call: the kept bias system (swing book and asset bias). ' + (card.label && card.label !== c ? 'Read: ' + card.label + '. ' : '') + (card.callWhy || '')) + '">' + (d > 0 ? '▲ ' : d < 0 ? '▼ ' : c === 'FLAT' ? '● ' : '') + esc(c === 'UNAVAILABLE' ? UNAVAILABLE : c) + '</span>';
+  }
+  /** "Rates and policy +0.21 · Dollar −0.08": the layers pushing the call hardest. */
+  function layersText(card) {
+    return (card && card.topLayers || []).map(function (l) { return l.name + ' ' + (fin(l.contribution) ? (l.contribution > 0 ? '+' : '−') + Math.abs(l.contribution) : ''); }).join(' · ');
+  }
+  /** The lines under the call, in words: the read and grade, the layers, what changed, stale. For a card face and for the expanded card. */
+  function callLines(card) {
+    if (!card) return [];
+    if (card.call === 'UNAVAILABLE') return [{ k: 'call', text: UNAVAILABLE + ': ' + (card.callWhy || '') }];
+    var L = [];
+    if (card.call === 'NO VIEW') L.push({ k: 'call', text: 'No view: ' + (card.callWhy || 'the bias system has nothing to say here') });
+    else L.push({ k: 'call', text: (card.label || card.call) + (card.callWhy ? ': ' + card.callWhy : '') });
+    if (card.evidence && card.evidence.text && card.call !== 'NO VIEW') L.push({ k: 'evidence', text: card.evidence.text });
+    if (card.topLayers && card.topLayers.length) L.push({ k: 'layers', text: 'Top layers: ' + layersText(card) });
+    if (card.changed) L.push({ k: 'changed', text: 'Changed: the bias system\'s read of this market changed in the last few sessions.' });
+    if (card.stale) L.push({ k: 'stale', text: 'Stale: ' + (card.staleWhy || 'old data') });
+    return L;
+  }
+
+  /** The lines under the call as HTML: small muted rows; the evidence, changed and stale rows are always in the page text (no hover needed). */
+  function callLinesHtml(card, opts) {
+    opts = opts || {};
+    var L = callLines(card);
+    return L.length ? '<div class="cor-lines">' + L.map(function (l) { return '<div class="muted cor-' + l.k + '" style="font-size:12px;line-height:1.45' + (l.k === 'stale' || l.k === 'changed' ? ';color:var(--gold)' : '') + '">' + esc(l.text) + '</div>'; }).join('') + '</div>' : '';
+  }
+  /**
+   * The desk's text under the call, labelled "Desk commentary": what is behind the call, whether the desk agrees, what would change it, today's
+   * timing. opts.full = every sentence (the expanded card); otherwise the first sentence of the explanation. A card with none says so.
+   */
+  function commentaryHtml(card, opts) {
+    opts = opts || {};
+    if (!card) return '';
+    var head = '<span class="lbl" title="Written by the desk run (a language model reading the desk\'s feeds) to explain the call above. It does not set the call, and it is untested.">Desk commentary</span>';
+    if (!card.commentary) return '<div class="cor-com" data-commentary="none" style="margin:6px 0 2px;font-size:12.5px">' + head + ' <span class="muted">' + NO_COMMENTARY + '</span></div>';
+    var ag = card.agrees === true ? '<span class="chip" data-agrees="true" title="' + esc(card.agreeWhy) + '">desk agrees</span>' : card.agrees === false ? '<span class="chip gold" data-agrees="false" title="' + esc(card.agreeWhy) + '">desk disagrees</span>' : '';
+    var ex = opts.full ? card.explains : firstSentence(card.explains);
+    return '<div class="cor-com" data-commentary="yes" style="margin:6px 0 2px;font-size:12.5px;line-height:1.5">' + head + ' ' + ag +
+      (ex ? '<div class="cor-ex">' + esc(ex) + '</div>' : '') +
+      (card.agreeWhy && (opts.full || card.agrees === false) ? '<div class="muted"><b>' + (card.agrees === false ? 'Why the desk disagrees' : 'Why the desk agrees') + ':</b> ' + esc(card.agreeWhy) + '</div>' : '') +
+      (card.wouldChange ? '<div class="muted"><b>What would change it:</b> ' + esc(card.wouldChange) + '</div>' : '') +
+      (card.timing ? '<div class="muted"><b>Timing:</b> ' + esc(card.timing) + '</div>' : '') + '</div>';
+  }
+
+  /**
+   * The call of record for one market, from the kept bias system:
+   *   { market, call LONG|SHORT|FLAT|NO VIEW|UNAVAILABLE, rating (the call in the old words), dir (+1 / 0 / -1; null for NO VIEW and unavailable),
+   *     label, grade, tag, evidence, score, topLayers, changed, stale, staleWhy, why (the system's own one-line reason), source 'bias system',
+   *     unavailable, commentary { explains, agrees, agreeWhy, wouldChange, timing } | null }.
+   * card = a card from publicCards, or the page's own when omitted (globalThis.deskCardOf). null when the page holds no card for the market.
+   * There is no conviction and no size: those were the desk run's own and are not shown.
    */
   function callOf(market, card) {
     var c = card !== undefined ? card : (typeof g.deskCardOf === 'function' ? g.deskCardOf(market) : null);
-    if (!c || !c.rating) return null;
-    var u = c.update || null;
-    return { market: market, rating: c.rating, dir: dirOfRating(c.rating), conviction: c.conviction == null ? null : c.conviction, size: c.size == null ? null : c.size,
-      since: u ? u.at || u.label : (typeof g.deskBookAt === 'function' ? g.deskBookAt() : null), source: u ? 'session update' : 'book', why: u && u.why ? u.why : (c.why || ''), was: u ? u.was : null, label: u ? u.label : 'morning book' };
+    // a card with no `call` is not from the kept bias system (it is a desk-run card of the old shape): it is NOT a call of record, so null, never its rating
+    if (!c || !c.call) return null;
+    var dir = c.call === 'LONG' ? 1 : c.call === 'SHORT' ? -1 : c.call === 'FLAT' ? 0 : null;
+    return { market: market, call: c.call, rating: c.rating, dir: dir, label: c.label, grade: c.grade || null, tag: c.tag || (c.evidence && c.evidence.tag) || null, evidence: c.evidence || null, score: fin(c.score) ? c.score : null, topLayers: c.topLayers || [],
+      changed: !!c.changed, stale: !!c.stale, staleWhy: c.staleWhy || null, why: c.callWhy || '', source: 'bias system', unavailable: c.call === 'UNAVAILABLE',
+      conviction: null, size: null, since: null, was: null,
+      commentary: c.commentary ? { explains: c.explains, agrees: c.agrees, agreeWhy: c.agreeWhy, wouldChange: c.wouldChange, timing: c.timing } : null };
   }
-  /** The book's call on a currency: { dir, bias } from the Currency Manager's bias (−2..+2); null when there is none. */
-  function callOfCcy(bias) { return fin(bias) ? { dir: bias > 0 ? 1 : bias < 0 ? -1 : 0, bias: bias, source: 'book' } : null; }
+  /**
+   * The desk's read of a currency: { dir, bias } from the desk run's currency bias (−2..+2); null when there is none. Since 2026-12-22 this is
+   * DESK COMMENTARY, untested: it is not the call on any pair (a pair's call is its bias-call row), and the screens label it so.
+   */
+  function callOfCcy(bias) { return fin(bias) ? { dir: bias > 0 ? 1 : bias < 0 ? -1 : 0, bias: bias, source: 'desk commentary' } : null; }
 
   var SIDE = { 1: 'long', '-1': 'short', 0: 'flat' };
-  /** "long 0.4", "short", "flat": the call in words. */
+  /** "long", "short", "flat", "no view", "call unavailable": the call in words (never a size). */
   function callWord(call) {
-    if (!call || call.dir == null) return 'no card';
-    return call.dir === 0 ? 'flat' : SIDE[call.dir] + (fin(call.size) && call.size > 0 ? ' ' + call.size : '');
+    if (!call) return 'no card';
+    if (call.call && has(CALL_WORD, call.call)) return CALL_WORD[call.call];
+    if (call.dir == null) return 'no card';
+    return call.dir === 0 ? 'flat' : SIDE[call.dir];
   }
 
   /**
@@ -111,7 +251,7 @@
     opts = opts || {};
     var call = opts.call || null, rel = evDir == null ? 'no read' : relation(call ? call.dir : null, evDir);
     var txt = evidenceText(label, evDir, detail, opts);
-    var t = (opts.title ? opts.title + ' ' : '') + 'Evidence, not a call: the market\'s call is the desk book\'s' + (call && call.source === 'session update' ? ' (as updated at the ' + (call.label || 'session update') + ')' : '') + '.';
+    var t = (opts.title ? opts.title + ' ' : '') + 'Evidence, not a call: the market\'s call is the kept bias system\'s.';
     return '<span class="chip ev-row ev-' + rel.replace(' ', '-') + (rel === 'disagrees' ? ' gold' : '') + '" data-ev="' + esc(rel) + '" title="' + esc(t) + '">' + esc(txt) + '</span>';
   }
   /** Count the relations over [[bookDir, evDir], ...]: { agrees, disagrees, aside, leans, noRead, total (with a read and a book side) }. */
@@ -136,6 +276,8 @@
     return 'updated ' + (t ? t : 'at the ' + call.label) + (call.was ? ', was ' + String(call.was).replace('_', ' ').toLowerCase() : '');
   }
 
-  g.callOfRecord = { DIR: DIR, dirOf: dirOf, dirOfRating: dirOfRating, currentCard: currentCard, currentCards: currentCards, callOf: callOf, callOfCcy: callOfCcy, callWord: callWord,
+  g.callOfRecord = { DIR: DIR, GRADE: GRADE, UNAVAILABLE: UNAVAILABLE, NO_COMMENTARY: NO_COMMENTARY, dirOf: dirOf, dirOfRating: dirOfRating, currentCard: currentCard, currentCards: currentCards,
+    callRows: callRows, publicCard: publicCard, publicCards: publicCards, rankCards: rankCards, tallyCalls: tallyCalls, tallyWord: tallyWord, gradeChip: gradeChip, callChip: callChip, layersText: layersText, callLines: callLines, callLinesHtml: callLinesHtml, commentaryHtml: commentaryHtml,
+    callOf: callOf, callOfCcy: callOfCcy, callWord: callWord,
     relation: relation, evidenceText: evidenceText, evidenceRow: evidenceRow, tally: tally, tallyText: tallyText, sinceText: sinceText, firstSentence: firstSentence };
 })();

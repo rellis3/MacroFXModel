@@ -24,7 +24,7 @@ export const GUIDES = {
     lesson: L('central-bank-policy'), lessonName: 'Central bank policy' },
   'panel.ov.dayshape': { so: 'This is how far each market usually travels in a day like this one, so it sizes the day; it does not point it.',
     lesson: L('garch-volatility'), lessonName: 'Volatility clusters (GARCH)', evidence: ['forecast-pick', 'line-touch-reach'] },
-  'panel.asset.volclock': { so: 'Range used is how much of a usual day is already spent, so a market near the top of the list has less of a usual day left; one whose options imply more than the forecast is being priced for a bigger day than its recent past.',
+  'panel.asset.volclock': { so: 'Range used is how much of the forecast median day (high-low) a market has travelled since 00:00 London, so a market near the top of the list has had the bigger day so far; by itself that says little about the rest of the day (tested: it adds almost nothing beyond the time of day); one whose options imply more than the forecast is being priced for a bigger day than its recent past.',
     lesson: L('variance-risk-premium'), lessonName: 'Implied against realised volatility', evidence: ['iv-forecast', 'first-hour-fraction'] },
   'panel.ov.priceread': { so: 'Where the morning read and the price of the last hours agree, the two tell one story; where they disagree, one of them is out of date, so that currency is the one to check.',
     lesson: L('reading-macro-research'), lessonName: 'Reading macro research' },

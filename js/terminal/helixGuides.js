@@ -11,12 +11,12 @@ export const HELIX_GUIDES = [
       'Height is today\'s open-to-now move divided by the market\'s usual open-to-close move. One faint guide step is one usual move; it is capped at 3.',
       'Green rising above the floor is up; red hanging below it is down; grey is under half a usual move.',
       'The wick is the session high and low so far, in the same units.',
-      'The blue chevron is the bias engine\'s lean (up, down, or a dot for neutral). Blue so it is never read as what has happened.',
+      'The blue chevron is the desk\'s own call from its book (long, short, or a dot for flat). Blue so it is never read as what has happened.',
       'Only the loudest movers carry a name and throw sparks.'
     ],
     unusual: 'A candle at or near the 3-usual-move cap, or a whole street leaning one way.',
-    notTell: 'It describes today so far. The chevron is not a forecast: the bias engine\'s back-test found no proven direction skill.',
-    evidence: ['bias-engine-backtest-5d', 'bias-engine-backtest-sameday'],
+    notTell: 'It describes today so far. The chevron is the desk\'s written call, not a forecast.',
+    evidence: [],
     lesson: null
   },
   {
@@ -371,13 +371,13 @@ export const HELIX_GUIDES = [
     id: 'fxgrid', kind: 'view', title: 'FX MATRIX',
     shows: 'An 8 by 8 grid of the major currencies, rows and columns sorted strongest first, showing how far each row currency has out-run each column currency over the chosen window.',
     read: [
-      'Column height = the gap in sigma (units of a usual move), on one linear scale for every window. A gap past 5 sigma is drawn at the cap with a gold top and a "capped" tag.',
+      'Column height = the gap in typical moves (a median move for the window, about 0.67 of a standard deviation; labelled sigma until 2026-12-22), on one linear scale for every window. A gap past 5 typical moves is drawn at the cap with a gold top and a "capped" tag.',
       'A bright green column rising above the glass = the row currency out-ran the column one. The same gap seen from the other side hangs below as a dim red mirror, so nothing is counted twice.',
-      'The plates round the edge are the currencies (rows on the left, columns at the front), labelled with rank and sigma score; plate colour = the sign of the score.',
+      'The plates round the edge are the currencies (rows on the left, columns at the front), labelled with rank and score in typical moves; plate colour = the sign of the score.',
       'The gold beam marks the biggest gap on the grid: strongest over weakest.',
       'The 1H / 4H / 1D / 1W buttons morph the grid to that window.'
     ],
-    unusual: 'Tall columns gather in one corner (strongest row against weakest column). A gap at the 5 sigma cap is a very large move for that window.',
+    unusual: 'Tall columns gather in one corner (strongest row against weakest column). A gap at the cap of 5 typical moves is a very large move for that window.',
     notTell: 'What has already happened over each window. It is not a signal, a forecast or a trade, and a big gap says nothing about whether it widens or closes.',
     evidence: [],
     lesson: null,

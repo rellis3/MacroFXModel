@@ -20,6 +20,6 @@ test('group lookups and visibility under access rules', () => {
   assert.equal(groupOf('today'), 'chain');       // the tab called today is the Chain
   assert.equal(groupOf('nope'), null);
   assert.deepEqual(pillsFor('markets', new Set(['deep', 'kchart', 'river'])), ['assets', 'world', 'pair', 'monitor']);
-  assert.ok(!visibleGroups(new Set(['bprocess', 'workspace', 'infomap', 'media'])).some(g => g.id === 'tools'));
+  assert.ok(!visibleGroups(new Set(['workspace', 'infomap', 'media'])).some(g => g.id === 'tools'));
   assert.ok(visibleGroups().length === GROUPS.length);
 });

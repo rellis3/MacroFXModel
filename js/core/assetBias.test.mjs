@@ -1,10 +1,12 @@
 // node js/core/assetBias.test.mjs
 import assert from 'node:assert/strict';
-import { coreStore, biasOf, layerOf, layersFor, priceState, biasHistory, economiesFor, LAYERS, RULES, intradayRead, gradeRecord, SLOTS, slotKey, RULES_INTRADAY, eventCcysFor } from './assetBias.js';
+import { VERSION, VERSIONS, VALIDATED_RULES, evidenceOf, coreStore, biasOf, layerOf, layersFor, priceState, biasHistory, economiesFor, LAYERS, RULES, intradayRead, gradeRecord, SLOTS, slotKey, RULES_INTRADAY, eventCcysFor } from './assetBias.js';
 import * as SB from './swingBook.js';
 import * as SWB from './swingBias.js';
 import * as CR from './countryRegime.js';
 import { checkEnvelope } from './registry.js';
+import { RULE_EVIDENCE } from './macroOutlook.js';
+import { DESK_EVIDENCE } from '../deskEvidence.js';
 
 const now = Date.parse('2026-12-18T00:10:00Z'), today = '2026-12-18';
 // deterministic pseudo-random walk
@@ -204,4 +206,55 @@ assert.deepEqual(eventCcysFor({ asset: 'US500', cls: 'IDX' }), ['USD']); assert.
   assert.equal(g.flips.n, 1); assert.equal(g.flips.shadowRight, 1); assert.equal(g.flips.midnightRight, 0); assert.equal(g.flips.recent[0].moveToClosePct, 1.02);
   assert.match(g.verdict, /too few days to judge/);
   assert.equal(gradeRecord([]).days, 0); assert.equal(gradeRecord([]).horizons.close.hitRate, null); }
+
+// ── core-ab-2: the evidence grade on the label (owner 2026-12-22) ──
+assert.equal(VERSION, 'core-ab-2'); assert.deepEqual(VERSIONS, ['core-ab-1', 'core-ab-2']); assert.equal(e.version, 'core-ab-2'); assert.equal(e.data.swingBookVersion, SB.VERSION);
+// the wording of a validated rule is its Evidence Book entry's, and the same hit rate the macro outlook quotes: no number is made here
+{ const r = VALIDATED_RULES.gapShock5, ev = DESK_EVIDENCE.find(x => x.id === r.evidenceId);
+  assert.ok(ev, `Evidence Book entry ${r.evidenceId}`); assert.equal(ev.verdict, 'validated');
+  assert.ok(ev.result.includes(`hit ${r.hitText}`), 'the hit rate is the entry\'s'); assert.match(ev.claim, /2005-2015/); assert.match(ev.result, /failed Holm/); assert.match(ev.use, /never present it as a trade signal/);
+  assert.equal(r.hit, RULE_EVIDENCE.gapShock5.hit); assert.equal(r.hitText, `${Math.round(r.hit * 1000) / 10}%`);
+  // every validated input the live swing book can emit has its wording here (a new validated rule cannot ship without one)
+  for (const a of Object.values(swingBook.data.assets)) for (const i of a.inputs) if (i.evidence === 'V') assert.ok(VALIDATED_RULES[i.key], `no evidence wording for validated input ${i.key}`); }
+// the grade, case by case
+{ const L = ins => [{ inputs: ins }], v = (push, x = {}) => ({ key: 'gapShock5', label: '2y yield-gap shock, 5 days', evidence: 'V', firing: push !== 0, push, ...x }), u = push => ({ key: 'mom21', evidence: 'U', firing: false, push });
+  const V = evidenceOf(biasOf(1.2), L([v(1), u(0.2)]));
+  assert.equal(V.tag, 'V'); assert.equal(V.text, 'Validated rule firing: 2y yield-gap shock, 53.1% out of sample (FX 2005-15; later years not confirmed). Not a trade signal.'); assert.deepEqual(V.validated, ['gapShock5']);
+  assert.equal(evidenceOf(biasOf(-1.2), L([v(-1)])).tag, 'V');
+  const U = evidenceOf(biasOf(0.4), L([u(0.25), u(0.15)])); assert.equal(U.tag, 'U'); assert.equal(U.text, 'Lean from untested inputs only: no measured edge.');
+  // a validated rule firing AGAINST the bias (outvoted) is not a V label
+  const ag = evidenceOf(biasOf(-0.2), L([v(1), u(-0.25)])); assert.equal(ag.tag, 'U'); assert.match(ag.text, /^Lean from untested inputs only: no measured edge\. A validated rule \(2y yield-gap shock\) is firing the other way\.$/); assert.deepEqual(ag.against, ['gapShock5']);
+  assert.deepEqual(evidenceOf(biasOf(0.05), L([u(0.05)])), { tag: '-', text: 'No view.', validated: [], against: [], suppressed: [] });
+  assert.equal(evidenceOf(biasOf(NaN), L([])).text, 'No view: no recent price data.'); assert.equal(evidenceOf({ bias: 'NO DATA' }, []).tag, '-');
+  // a validated vote the swing book did not cast on old data never makes a V label, and the sentence says so
+  const sup = evidenceOf(biasOf(0.4), L([v(0, { suppressed: true, staleDays: 4 }), u(0.25), u(0.15)]));
+  assert.equal(sup.tag, 'U'); assert.equal(sup.text, 'Lean from untested inputs only: no measured edge. 2y yield-gap shock not counted: yield data 4 business days old.'); assert.deepEqual(sup.suppressed, [{ key: 'gapShock5', staleDays: 4 }]);
+  assert.equal(evidenceOf(biasOf(0), L([v(0, { suppressed: true, staleDays: 2 })])).text, 'No view. 2y yield-gap shock not counted: yield data 2 business days old.'); }
+// every market carries the grade; it agrees with its bias and its inputs; the summary counts add up
+for (const x of Object.values(A)) {
+  assert.ok(['V', 'U', '-'].includes(x.evidence.tag), x.asset); assert.ok(x.evidence.text.length > 5 && /\.$/.test(x.evidence.text), x.asset);
+  assert.equal(x.evidence.tag === '-', x.bias === 'NEUTRAL' || x.bias === 'NO DATA', x.asset);
+  const d = x.bias === 'BULLISH' ? 1 : x.bias === 'BEARISH' ? -1 : 0, fired = x.layers.flatMap(l => l.inputs).filter(i => i.evidence === 'V' && i.firing && Math.sign(i.push) === d);
+  assert.equal(x.evidence.tag === 'V', d !== 0 && fired.length > 0, x.asset);
+  if (x.cls !== 'FX') assert.notEqual(x.evidence.tag, 'V', `${x.asset}: only FX has a voting validated rule`);
+  assert.equal(e.data.ranking.find(r => r.asset === x.asset).evidence, x.evidence.tag);
+}
+{ const s = e.data.summary; assert.equal(s.markets, SB.ASSETS.length); assert.equal(s.validated + s.untested + s.noView, s.markets);
+  assert.equal(s.noView, e.data.counts.neutral + e.data.counts.noData); assert.deepEqual(s.suppressed, []); assert.match(e.notes.join(' '), /Evidence grade: V = a validated rule is firing/); }
+// end to end on the real swing book: a USD 2y shock makes USD/JPY a V label; the same shock on a USD series two business days old does not
+{ const ramp = { ...y2, USD: y2.USD.map((p, i) => ({ ...p, value: 3 + (i >= D.length - 5 ? 0.25 * (i - D.length + 6) : 0) })), JPY: y2.JPY.map(p => ({ ...p, value: 1 })) };
+  const mk = yy => { const sb = SB.coreStore({ swingBias, y2: yy, bars, series, prev: null, cot: null, surprise: null, events: [] }, { now, today });
+    return { sb, ab: coreStore({ swingBook: sb, swingBias, countryRegime, bars, history: [] }, { now, today }) }; };
+  const fresh = mk(ramp), fj = fresh.ab.data.assets.USDJPY;
+  assert.equal(fresh.sb.data.assets.USDJPY.inputs.find(i => i.key === 'gapShock5').firing, true);
+  assert.equal(fj.bias, 'BULLISH'); assert.equal(fj.evidence.tag, 'V'); assert.match(fj.evidence.text, /^Validated rule firing: 2y yield-gap shock, 53\.1% out of sample/); assert.ok(fresh.ab.data.summary.validated >= 1);
+  assert.equal(fj.call.side, fresh.sb.data.assets.USDJPY.call);
+  const old = mk({ ...ramp, USD: ramp.USD.slice(0, -1) }), oj = old.ab.data.assets.USDJPY, oi = oj.layers.flatMap(l => l.inputs).find(i => i.key === 'gapShock5');
+  assert.equal(oi.firing, false); assert.equal(oi.suppressed, true); assert.equal(oi.staleDays, 2); assert.equal(oi.push, 0); assert.ok(Math.abs(oi.z) >= 1.5);
+  assert.notEqual(oj.evidence.tag, 'V'); assert.match(oj.evidence.text, /2y yield-gap shock not counted: yield data 2 business days old\.$/);
+  assert.ok(old.ab.data.summary.suppressed.includes('USDJPY')); assert.equal(old.ab.data.summary.validated, old.ab.data.ranking.filter(r => r.evidence === 'V').length);
+  assert.equal(old.ab.stale, true); assert.match(old.ab.staleWhy, /swing book: .*validated vote.* not cast on old yield data/); assert.equal(old.ab.quality.counts.fail, 0);
+  assert.deepEqual(checkEnvelope(old.ab), []);
+  // the intraday read names the swing book version of its midnight snapshot
+  assert.equal(intradayRead({ snap: old.sb.data, live: {}, date: today, slot: '0600', now, midnightMs: Date.parse(`${today}T00:00:00Z`) }).swingBookVersion, SB.VERSION); }
 console.log(`assetBias: ok (${e.data.counts.bullish} bullish, ${e.data.counts.bearish} bearish, ${e.data.counts.neutral} neutral)`);

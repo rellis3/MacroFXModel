@@ -41,10 +41,11 @@ export function selectPairs({ currencies = {}, cards = {}, spreads = {}, rates =
     const gap = vb - vq, dir = gap > 0 ? 1 : gap < 0 ? -1 : 0, card = cards[p], u = uOf(card), sp = spreads[p.toLowerCase()];
     const cost = Number.isFinite(sp) && u ? (sp * pipOf(p)) / u : null;
     const rb = rates[b]?.rate, rq = rates[q]?.rate, carry = Number.isFinite(rb) && Number.isFinite(rq) && dir ? dir * (rb - rq) : null;
-    const cardDir = DIR[card?.rating] && card?.size > 0 ? DIR[card.rating] : 0, agrees = cardDir && dir ? cardDir === dir : null;
+    // a public card (js/deskPublic.js, prereg A26) is the site's call and has no size; an old-shape card counts only when sized
+    const cardDir = DIR[card?.rating] && (card?.call || card?.size > 0) ? DIR[card.rating] : 0, agrees = cardDir && dir ? cardDir === dir : null;
     const score = Math.abs(gap) - 2 * Math.min(cost ?? 0.15, 0.5) + Math.max(-0.25, Math.min(0.25, 0.05 * (carry ?? 0))) + (agrees === true ? 0.25 : agrees === false ? -0.25 : 0);
     rows.push({ pair: p, base: b, quote: q, direction: dir > 0 ? 'Long' : dir < 0 ? 'Short' : 'None', gap: r2(gap), u: u ? +u.toPrecision(4) : null, spreadPips: Number.isFinite(sp) ? sp : null,
-      costShare: r3(cost), carry: r2(carry), card: card ? { rating: card.rating, size: card.size } : null, cardAgrees: agrees, usdFree: b !== 'USD' && q !== 'USD', score: r3(score), traded: !!card });
+      costShare: r3(cost), carry: r2(carry), card: card ? (card.call ? { rating: card.rating, call: card.call, grade: card.grade ?? null } : { rating: card.rating, size: card.size }) : null, cardAgrees: agrees, usdFree: b !== 'USD' && q !== 'USD', score: r3(score), traded: !!card });
   }
   rows.sort((a, b) => b.score - a.score);
   const used = {}, picks = [];
@@ -58,7 +59,7 @@ export function selectPairs({ currencies = {}, cards = {}, spreads = {}, rates =
   const ranked = CCYS.filter(c => v(c) != null).sort((a, b) => v(b) - v(a));
   const best = ranked.length >= 2 ? rows.find(r => (r.base === ranked[0] && r.quote === ranked.at(-1)) || (r.base === ranked.at(-1) && r.quote === ranked[0])) ?? null : null;
   const matrix = Object.fromEntries(CCYS.map(b => [b, Object.fromEntries(CCYS.map(q => [q, v(b) != null && v(q) != null && b !== q ? r2(v(b) - v(q)) : null]))]));
-  return { picks, strongestWeakest: best, ranked, matrix, rows, label: 'how the currency view is best expressed; a description of the book, not a new forecast' };
+  return { picks, strongestWeakest: best, ranked, matrix, rows, label: "how the desk's currency read (desk commentary, untested) would be expressed pair by pair; not a call: the site's call on each pair is its card (the bias system's), shown beside it" };
 }
 
 function whyOf(r, currencies) {

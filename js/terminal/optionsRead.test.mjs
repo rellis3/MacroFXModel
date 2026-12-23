@@ -50,7 +50,7 @@ test('short gamma is not called wild', () => {
 test('the risk reversal card refuses a direction read', () => {
   const rr = readCards(BOOK, { id: 'NQ' })[5];
   assert.equal(rr.tag, 'underpowered');
-  assert.match(rr.words, /Puts are the dearer side/);
+  assert.match(rr.words, /Calls are the dearer side/);   // the stored figure is put vol minus call vol (js/ivMetrics.js): the fixture's -1.4 means calls are dearer
   assert.match(rr.words, /ruled out/);
   assert.doesNotMatch(rr.words, /\b(buy|sell|long|short) /i);
 });

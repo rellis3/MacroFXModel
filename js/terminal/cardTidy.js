@@ -1,16 +1,17 @@
 // js/terminal/cardTidy.js: the tidy full view of a market (owner 2026-11-24: "tidy the asset card and pair detail up"; the Pair page and the
 // Assets pop-up). The full view used to read as four screens of text: the data pack's field names quoted back, the levels as one run-on
-// paragraph, the same levels four times over and the macro tilt's two tables at full length. This module holds the pieces that replace that:
+// paragraph, the same levels four times over and two engine tables at full length. This module holds the pieces that replace that:
 //   tidyText(s)                   the data pack's field names and raw timestamps rewritten in words (the deep read, the desk's line)
 //   planLevels(card)              the plan's entry zone, invalidation and first target as prices (js/tradeWatch.js's rule, any size)
 //   mergedLevels(card, m)         every level once, sorted by price and labelled in words, with its distance from price in u:
 //                                 the forecast lines, the plan, the day's high and low, yesterday's high / low / close, the week open
 //   ladderHtml(rows, m)           that list drawn as a vertical ladder with the live price in its place
 //   statusStripHtml(o)            one line, pinned at the top while the page scrolls: price, the move, the call, whether the day is against it,
-//                                 the day type, the range used, the next event, the risk tape
+//                                 where price sits in the day's range, the range used (the core's one number), the next event, the core risk word
 //   thenNowHtml(o)                three lines: what the morning said, what has happened since, the nearest levels that would change the read
 //   details(summary, body, open)  the accordion every long section now sits in, with a one-line summary on its heading
 // Pure: no fetch and no DOM. Tested in js/terminal/cardTidy.test.mjs. Theme tokens only.
+import { usedText, USED_TITLE } from '../core/rangeUsed.js';   // range used: the core's one definition and its words (owner 2026-12-22)
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -18,6 +19,8 @@ const sg = (v, d = 2) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.ab
 const px = v => (fin(v) ? v.toFixed(v >= 1000 ? 1 : v >= 100 ? 2 : v >= 10 ? 3 : 5) : '–');
 const DIRN = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };
 const WORD = { STRONG_LONG: 'strong long', LONG: 'long', SHORT: 'short', STRONG_SHORT: 'strong short', FLAT: 'flat' };
+// a card from the kept bias system (js/terminal/callOfRecord.js publicCards, owner 2026-12-22): the call in words
+const CALLW = { LONG: 'long', SHORT: 'short', FLAT: 'flat', 'NO VIEW': 'no view', UNAVAILABLE: 'call unavailable' };
 
 // ── words for the data pack's own names ──────────────────────────────────────────────────────────────────────────
 const TERMS = [
@@ -112,22 +115,24 @@ export function nearestLevels(rows, last) {
 }
 
 // ── the top of the page ──────────────────────────────────────────────────────────────────────────────────────────
-/** One pinned line. o: { card, m, against: [..], dayType, nextEvent (text), tape: { label, since } , planChip (html) } */
+/** One pinned line. o: { card, m, against: [..], nextEvent (text), risk: the core risk state, compact (/api/market-live .risk), tape, planChip (html) }.
+ *  The risk word is the core's (js/core/riskState.js), never the live price tape's composite label (2026-12-22: one risk word on the site). */
 export function statusStripHtml(o) {
   const c = o.card, m = o.m, d = DIRN[c?.rating] ?? 0, parts = [];
   if (m) parts.push(`<b class="mono">${px(m.last)}</b>`, `<b class="${m.nowU > 0.05 ? 'up' : m.nowU < -0.05 ? 'dn' : ''}">${fin(m.nowU) ? `${m.nowU > 0 ? '▲' : m.nowU < 0 ? '▼' : '▬'} ${sg(m.nowU)}u` : `${sg(m.chgPct)}%`}</b>`);
-  if (c?.rating) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(WORD[c.rating] ?? c.rating)}</span>`);
+  if (c?.call) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" title="${E(`The site's call: the kept bias system. ${c.callWhy ?? ''}`)}">${E(CALLW[c.call] ?? 'no view')}</span>${c.grade && d ? `<span class="chip${c.tag === 'V' ? ' gold' : ''}" title="${E(c.evidence?.text ?? '')}">${E(c.grade)}</span>` : ''}`);
+  else if (c?.rating) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(WORD[c.rating] ?? c.rating)}</span>`);
   if (o.against?.length) parts.push(`<span class="chip gold" title="${E(o.against.join('; '))}">⚠ day against the call</span>`);
   if (o.planChip) parts.push(o.planChip);
-  if (m?.dayType) parts.push(`<span class="muted">${E(m.dayType === 'quiet' ? 'quiet so far' : `${m.dayType} so far`)}</span>`);
-  if (fin(m?.spanUsed)) parts.push(`<span class="muted" title="today's range against the forecast's p50-to-p50 span">range ${Math.round(m.spanUsed * 100)}% of the p50 span</span>`);
+  if (m?.where) parts.push(`<span class="muted" title="Where price sits in today's high-low range. A description, not a day type.">${E(m.where)}</span>`);
+  if (fin(m?.rangeUsed)) parts.push(`<span class="muted" data-ru title="${E(USED_TITLE)}">${E(usedText(m))}</span>`);
   if (o.nextEvent) parts.push(`<span class="gold">${E(o.nextEvent)}</span>`);
-  if (o.tape?.label) parts.push(`<span class="${o.tape.label === 'risk-on' ? 'up' : o.tape.label === 'risk-off' ? 'dn' : 'muted'}">${E(o.tape.label)}</span>`);
+  if (o.risk?.direction) parts.push(`<span class="${o.risk.direction === 'risk-on' ? 'up' : o.risk.direction === 'risk-off' ? 'dn' : 'muted'}" title="The core risk state (R ${sg(o.risk.score)} on a -2 to +2 scale), from daily closes; the same word as the header chip and the Overview Regime tile.">risk ${E(o.risk.direction)}</span>`);
   return parts.length ? `<div class="ct-strip">${parts.join('<span class="ct-dot">·</span>')}</div>` : '';
 }
 
 const firstSentence = s => { const t = String(s ?? '').trim(); const i = t.search(/[.!?](\s|$)/); return i > 0 ? t.slice(0, i + 1) : t; };
-/** Then and now. o: { card, m, against, tilt: { now, at, turned }, tape, rows, change (html: what would change the view, js/terminal/biasLead.js) }.
+/** Then and now. o: { card, m, against, tape, rows, change (html: what would change the view, js/terminal/biasLead.js) }.
  *  Bias first (owner 2026-11-29): the call is worded as direction and conviction, never a size; "Plan out" shows only when the card passed in still carries its plan. */
 export function thenNowHtml(o) {
   const c = o.card, m = o.m;
@@ -136,10 +141,10 @@ export function thenNowHtml(o) {
   if (m) {
     since.push(fin(m.nowU) ? `${sg(m.nowU)}u from the open` : `${sg(m.chgPct)}% from the open`);
     if (m.touched?.length) since.push(`${m.touched.join(', ')} hit`);
-    if (m.dayType && m.dayType !== 'quiet') since.push(`${m.dayType} so far`);
+    if (m.where) since.push(m.where);
+    if (fin(m.rangeUsed)) since.push(usedText(m, { date: false }));
   }
-  if (o.tape?.label) since.push(`tape ${o.tape.label}${o.tape.since ? ` since ${new Date(o.tape.since).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}` : ''}`);
-  if (o.tilt?.turned) since.push(`hourly tilt (bias engine, an input) turned ${o.tilt.turned}`);
+  if (o.risk?.direction) since.push(`core risk ${o.risk.direction}${o.tape?.equity && fin(o.tape.equity.u) ? `, equities ${sg(o.tape.equity.u)}u today` : ''}`);
   const nl = nearestLevels(o.rows, m?.last);
   const lvl = r => `${px(r.price)} (${r.labels.join(' · ')}${fin(r.dU) ? `, ${sg(r.dU)}u` : ''})`;
   const plan = planLevels(c);
@@ -147,6 +152,13 @@ export function thenNowHtml(o) {
   const row = (k, v, cls = '') => `<div class="ct-tn-row"><span class="lbl">${k}</span><span class="${cls}">${v}</span></div>`;
   // c is the current card (book + session updates, js/terminal/callOfRecord.js): a changed card shows the morning as written, then the call now
   const u = c?.update;
+  // the kept bias system's card: the call with its read and evidence grade, then the desk's text as commentary; no conviction, no size, no plan
+  if (c?.call) return `<div class="ct-tn">${row('The call', `<b>${E(CALLW[c.call] ?? 'no view')}</b>${c.label && c.label !== c.call && c.call !== 'UNAVAILABLE' ? `, ${E(String(c.label).toLowerCase())}` : ''}${c.grade && DIRN[c.rating] ? ` (${E(c.grade)})` : ''}${c.callWhy ? `: ${E(tidyText(firstSentence(c.callWhy)))}` : ''}${c.stale ? ` <span class="gold">stale: ${E(c.staleWhy ?? 'old data')}</span>` : ''}`)}
+${row('Desk commentary', c.commentary ? `${E(tidyText(firstSentence(c.explains)))}${c.agrees === false ? ' <span class="gold">(the desk disagrees)</span>' : ''}` : '<span class="muted">no commentary today</span>')}
+${c.wouldChange ? row('Would change it', E(tidyText(firstSentence(c.wouldChange)))) : ''}
+${o.change ? `<div class="ct-tn-chg">${o.change}</div>` : ''}
+${m ? row('Since', E(since.join(' · ')), o.against?.length ? 'gold' : '') : ''}
+${change.length ? row('Next levels', E(change.join(' · '))) : ''}</div>`;
   return `<div class="ct-tn">${c ? row('Morning', `<b>${E(WORD[u ? u.was : c.rating] ?? (u ? u.was : c.rating) ?? 'no call')}</b>${c.conviction ? `, ${E(c.conviction)} conviction` : ''}: ${E(tidyText(firstSentence(c.why)))}`) : row('Morning', '<span class="muted">no desk card for this market today</span>')}
 ${u ? row('Call now', `<b>${E(WORD[c.rating] ?? c.rating)}</b>${c.conviction && DIRN[c.rating] ? `, ${E(c.conviction)} conviction` : ''} <span class="muted">(${E(u.label ?? 'session update')}): ${E(tidyText(firstSentence(u.why)))}</span>`, 'gold') : ''}
 ${o.change ? `<div class="ct-tn-chg">${o.change}</div>` : ''}

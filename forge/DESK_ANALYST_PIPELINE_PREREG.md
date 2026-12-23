@@ -470,6 +470,60 @@ so the registered rule stands: the window closes on **2027-12-31**, and H1 is ex
 registered MDE (0.05 u bar; MDE at 120 days 0.141 u, N_req 950 eligible days, about 270 reachable). No verdict yet:
 recording and scoring continue unchanged until then, and H1 is judged only on the registered rule. H2-H5 unchanged.
 
+### A26 — 2026-12-22 — INTERIM RECORD OPEN (31 counted days) — the site shows one bias system; the desk run explains its call; the scored object is unchanged
+
+Owner decision, 2026-12-22: the site keeps ONE bias system, the core chain swing book -> asset bias (`/api/core/bias-call`).
+Until today the Desk Terminal's cards showed this pipeline's own rating, conviction and size. On 2026-12-22 that rating
+disagreed with the kept system on 8 of 39 markets, and four index cards were held SHORT by the A20 rule while their
+"why" argued long. Disclosure: the interim record (`/api/desk-score/record`, labelled "interim, not judged") was open
+when this was written, as it has been since A3. Nothing in this amendment was chosen from it.
+
+**What changes (the screen and the prompt):**
+
+- **The call shown.** Every screen, and every text written from the book (the newsletter's desk pages, the economist's
+  brief, the morning note, the Ask agent's book), reads the PUBLIC book (`js/deskPublic.js`): each market's call is the
+  kept system's (LONG, SHORT, FLAT or NO VIEW, with its read, its evidence grade, its top layers, what changed and a
+  stale flag). This pipeline's own rating, conviction, size and plan are not on any screen. `GET /api/desk-run` serves
+  the public run; `?own=1` serves the stored run.
+- **The Head's prompt.** The Head is given the kept system's call for every market and writes, per market: `explains`
+  (what is behind the call), `agrees` and `agreeWhy`, `wouldChange`, `timing`, and `dissent`, which is its OWN side on
+  the five-step scale with a conviction and a size (`desk/roles/head_of_desk.md`, schema `head_explain`). The bias
+  engine (V1) and the Bias process, which the Head read as direction inputs from A19, are no longer passed
+  (`js/deskEngines.js`). The FX factor scorecard (A21) and the pillars (A25) are passed as before.
+- **The newsletter's ideas** are held to the public call by code (`ideasOnPublicCall`): an idea is kept only where the
+  kept call is long or short, with that view and no size.
+
+**What does NOT change (the scored object and every rule applied to it):**
+
+- The stored run's `head.book` is the Head's OWN book in the shape it has always had: per market `rating`,
+  `conviction`, `size`, `plan`, with the same code steps in the same order: the factor anchor (A21/A24), the pillar
+  anchor (A25), the stability hold (A20/A24), the G10 pair cards derived from the currency biases (A24), the built
+  plans (A19), the plan check (A18) and the exposure cap. `dissent` is validated into those same fields
+  (`js/deskSchemas.js validateHeadBook`); a reply in the old shape validates to exactly the card it always made.
+- H1-H5, the gate, eligibility (§3, the earliest eligible run of the day, kept apart in KV), the window, the unit, the
+  shuffle placebo, the single-prompt control (its role file and its schema `head_book` are untouched and it never sees
+  the kept calls), `scoreDay`, the scoreboard and the record all read `run.head.book` exactly as before. No scoring
+  code was edited. The trade watcher, the paper trades and the session updates read the same cards and continue as the
+  desk's own paper record.
+- A Head reply with no readable own side for more than half the markets fails as it always did (no book, no counted
+  day). The only addition is that its commentary is kept, so the screens still have text under the kept call.
+- Proof, in the test suite (`js/deskPublic.test.mjs`, "PROOF: the scored object is unchanged"): the same desk side
+  written in the explain shape and in the old shape goes through `runDesk` to the same stored cards on every field the
+  record reads, and `scoreDay` returns the same row on the same bars.
+
+**What this does to the reading of the test (said plainly):**
+
+- From 2026-12-22 the object scored is the Head's dissent: a side written by a Head that has been shown the kept
+  system's call. Before, the Head saw the bias engine and the Bias process instead. That is a change of the desk "as
+  operated" on a dated day, like A19, A21, A24 and A25 before it. As §3 says, the desk is scored as operated and results
+  are also read by version: `rolesHash` changes on this date, and the run stores the kept rows it was shown
+  (`run.head.kept`), so a reader can split the record at 2026-12-22 and can measure how often the dissent equals the
+  kept call.
+- If the dissent comes to copy the kept call, H1 would in effect be scoring the kept system's direction with this
+  desk's sizes. That would be a fact about the test, to be reported with the split above, not a result to claim.
+- This amendment makes no claim about the direction skill of the kept system or of this desk. H1 is still expected to
+  close UNDERPOWERED on 2027-12-31 (A3, A3a).
+
 ---
 
 ## RESULTS — not run

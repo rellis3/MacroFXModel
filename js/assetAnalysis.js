@@ -155,7 +155,7 @@ ${ANALYSIS_SCHEMA}`;
 
   const sections = [
     ['Driver checklist for this market', drivers.map((d, i) => `${i + 1}. ${d}`).join('\n')],
-    ['The morning card (Head of Desk)', card ? cut(card, 3000) : '(no card for this market today: the morning run is missing or failed)'],
+    [card?.call ? "The site's call for this market (the kept bias system: call, read, evidence grade) with the desk's commentary beneath; this is 'the card'" : 'The morning card (Head of Desk)', card ? cut(card, 3000) : '(no card for this market today: the morning run is missing or failed)'],
     ['The asset desk\'s view', deskView ? cut(deskView, 2500) : '(none)'],
     ['Global ruling', globalView ? cut(globalView, 4000) : '(none)'],
     [`Currency rulings for the legs (${legs.join(', ')})`, cut({ legs: legViews, ranking }, 3000)],
@@ -201,7 +201,7 @@ export function buildSharedAssetPrompt({ name, run = null, pack = null, ledger =
   const drivers = DRIVERS[g] ?? FX_DRIVERS;
   const book = run?.head?.ok ? run.head.book : null;
   const card = book?.instruments?.[name] ?? null;
-  const biasOnly = x => (x ? { rating: x.rating, conviction: x.conviction, why: scrubText(x.why, 600) } : null);
+  const biasOnly = x => (x ? (x.call ? { rating: x.rating, read: x.label, evidence: x.grade, why: scrubText(x.why, 600) } : { rating: x.rating, conviction: x.conviction, why: scrubText(x.why, 600) }) : null);
   const deskView = biasOnly(run?.debate?.assets?.[g]?.view?.instruments?.[name] ?? null);
   const ccyViews = run?.debate?.currency?.view?.currencies ?? null;
   const legViews = Object.fromEntries(legs.map(c => [c, book?.currencies?.[c] ?? ccyViews?.[c] ?? null]));

@@ -1,0 +1,61 @@
+{
+  "id": "near-atm-oi-range",
+  "at": "2026-12-22T23:15:15.770Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "bar not found (no pass bar in results.json or the prereg §5/§6; UNDERPOWERED cannot be checked against a bar)",
+    "prereg Data row runs to 2026-12-11, after the lockbox cut 2026-08-21; results.json carries no scored end date to check"
+  ],
+  "inputs": {
+    "prereg": "forge/NEAR_ATM_OI_RANGE_PREREG.md",
+    "preregRegistered": "2026-12-22",
+    "preregFirstCommit": {
+      "sha": "562bc419",
+      "date": "2026-12-22T22:31:39Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/near-atm-oi-range/results.json",
+    "resultsMd": "analysis/output/near-atm-oi-range/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-22T22:36:01.115080+00:00",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null",
+    "verdictSource": "results.json verdict",
+    "seed": 20261222,
+    "B": 2000,
+    "blocks": 4,
+    "bar": null,
+    "barSource": null,
+    "gateN": null,
+    "registeredMde": 0.067,
+    "registeredMdeProse": null,
+    "controls": [
+      "placebo_mean",
+      "placebo_sd",
+      "placebo"
+    ],
+    "splits": [
+      "halves",
+      "h1|noiv|same day|sh07",
+      "h1|noiv|same day|sh845",
+      "h1|noiv|next day|sh07",
+      "h1|noiv|next day|sh845",
+      "h1|iv|same day|sh07",
+      "h1|iv|same day|sh845",
+      "h1|iv|next day|sh07",
+      "h1|iv|next day|sh845"
+    ],
+    "latestScoredDate": null,
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

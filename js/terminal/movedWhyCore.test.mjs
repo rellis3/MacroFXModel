@@ -137,10 +137,12 @@ test('yield moves and the rates line: spread for a pair, "the same way" when rat
 
 test('deskLine: the call of record against the move, evidence wording', () => {
   const mover = { label: 'EUR/USD', move: -1 };
-  assert.equal(deskLine(callOf('EURUSD', { rating: 'SHORT', size: 0.5 }), mover).text, 'the desk is short EUR/USD: the move went its way');
-  assert.equal(deskLine(callOf('EURUSD', { rating: 'LONG' }), mover).rel, 'against');
-  assert.match(deskLine(callOf('EURUSD', { rating: 'LONG', update: { label: 'London open update', at: null } }), mover).text, /\(London open update\): the move went against it/);
-  assert.equal(deskLine(callOf('EURUSD', { rating: 'FLAT' }), mover).rel, 'flat');
+  // the call of record is the kept bias system's (owner 2026-12-22): cards carry `call`; a desk card of the old shape is not a call
+  assert.equal(deskLine(callOf('EURUSD', { rating: 'SHORT', call: 'SHORT', label: 'SHORT' }), mover).text, 'the call is short EUR/USD: the move went its way');
+  assert.equal(deskLine(callOf('EURUSD', { rating: 'LONG', call: 'LONG' }), mover).rel, 'against');
+  assert.match(deskLine(callOf('EURUSD', { rating: 'LONG', call: 'LONG', label: 'LEAN BULLISH', grade: 'untested lean' }), mover).text, /\(lean bullish, untested lean\): the move went against it/);
+  assert.equal(deskLine(callOf('EURUSD', { rating: 'FLAT', call: 'FLAT' }), mover).rel, 'flat');
+  assert.equal(deskLine(callOf('EURUSD', { rating: 'SHORT', size: 0.5 }), mover), null, 'a desk-run card of the old shape gives no line');
   assert.equal(deskLine(callOf('EURUSD', null), mover), null);
 });
 
@@ -169,12 +171,12 @@ test('buildMovedWhy: ranks by |z|, attaches causes, says "no matched cause" hone
 test('movedWhyHtml: top 5 with "show all", the desk line, escapes text, and an honest empty state', () => {
   const movers = Array.from({ length: 8 }, (_, i) => ({ id: i ? `X${i}` : 'EURUSD', label: i ? `X${i}` : 'EUR/USD', group: 'fx', unit: 'pct', move: -1 + i * 0.1, z: -3 + i * 0.2, intraday: false, causes: i ? [] : [{ kind: 'release', time: '13:30', timing: 'at the move', text: 'USD Core CPI <b>0.5%</b>' }], noCause: !!i, rates: i ? null : { text: 'rates moved too: US 2y +10.0 bp', with: true } }));
   const p = { ok: true, session: { mode: 'last', date: END, why: 'the last full day' }, movers, ranked: 40, heldBack: 1, skipped: [] };
-  const html = movedWhyHtml(p, { max: 5, callOf: m => (m === 'EURUSD' ? callOf(m, { rating: 'SHORT' }) : null) });
+  const html = movedWhyHtml(p, { max: 5, callOf: m => (m === 'EURUSD' ? callOf(m, { rating: 'SHORT', call: 'SHORT' }) : null) });
   const visible = html.split('<div class="mw-more" hidden>')[0];
   assert.equal((visible.match(/class="mw-row"/g) ?? []).length, 5);
   assert.equal((html.match(/class="mw-row"/g) ?? []).length, 8, 'the rest are in the folded block');
   assert.match(html, /data-mw-all/); assert.match(html, /Show all 8/);
-  assert.match(html, /the desk is short EUR\/USD: the move went its way/);
+  assert.match(html, /the call is short EUR\/USD: the move went its way/);
   assert.match(html, /&lt;b&gt;0\.5%&lt;\/b&gt;/); assert.ok(!html.includes('<b>0.5%</b>'));
   assert.match(html, /no matched cause/);
   assert.match(html, /1 held-back release not used/);
@@ -251,4 +253,17 @@ test('buildMovedWhy marks each mover unusual or not and counts them', () => {
   assert.equal(eur.unusual, true); assert.equal(gbp.unusual, Math.abs(gbp.z) >= 1);
   assert.equal(out.unusual, out.movers.filter(m => m.unusual).length);
   assert.equal(eur.noReaction, false); assert.match(out.note, /no reaction/);
+});
+
+test('an index is not given a currency-led or other-asset headline as its cause, and a cause never comes after the move', async () => {
+  const { causeFits, rankCauses } = await import('./movedWhyCore.js');
+  const nq = { group: 'index', ccys: ['USD'], news: [/nasdaq|tech stocks/i, /\bUS\b|Fed|inflation/i], unit: '%' };
+  assert.equal(causeFits({ kind: 'news', title: 'Euro remains subdued as traders await US inflation data' }, nq), false);
+  assert.equal(causeFits({ kind: 'news', title: 'Gold remains under pressure as US yields rise' }, nq), false);
+  assert.equal(causeFits({ kind: 'news', title: 'Nasdaq slides as chip stocks sell off' }, nq), true);
+  assert.equal(causeFits({ kind: 'news', title: 'Fed officials signal another hike' }, nq), true);
+  const peak = { from: 1_000_000, to: 1_000_000 + 3600_000 }, pts = [[peak.from, 100], [peak.to, 99], [peak.to + 3600_000, 99]];
+  const late = { kind: 'cb', ccy: 'USD', ms: peak.to + 20 * 60_000, timed: true, text: 'late print', weight: 0.5 };
+  const [r] = rankCauses([late], { ...nq, news: [] }, { pts, peak, dir: -1, dayMove: -1 });
+  assert.notEqual(r.timing, 'at the move');
 });

@@ -19,7 +19,7 @@ test('one row per currency, every factor column, composite then the desk bias LA
   const h = tableHtml(P, { USD: 1, EUR: -1, JPY: 0 });
   for (const c of G10) assert.match(h, new RegExp(`<th scope="row" class="fxf-ccy">${c}</th>`));
   const heads = [...h.matchAll(/<th(?: [^>]*)?>([A-Z][^<]*)<small>/g)].map(m => m[1]);
-  assert.deepEqual(heads, [...FACTORS.map(f => f.label), 'Composite', 'Desk bias']);
+  assert.deepEqual(heads, [...FACTORS.map(f => f.label), 'Composite', 'Desk read']);
   assert.match(h, /descriptive/);
 });
 
@@ -28,7 +28,7 @@ test('the chip: agrees / disagrees with the factors, gold only when it disagrees
   const h = tableHtml(P, { USD: 1, JPY: 1, AUD: -2, EUR: null, NZD: 0 }), row = c => h.split('<tr>').find(r => r.includes(`>${c}</th>`));
   assert.match(row('USD'), /chip ev-row ev-agrees" data-ev="agrees"/);
   assert.match(row('JPY'), /chip ev-row ev-disagrees gold" data-ev="disagrees"/);
-  assert.match(row('AUD'), /data-ev="stands aside"/); assert.match(row('AUD'), /strong short/);
+  assert.match(row('AUD'), /data-ev="stands aside"/); assert.match(row('AUD'), /strongly bearish/);
   assert.match(row('NZD'), /data-ev="leans"/);
   assert.match(row('EUR'), /data-ev="no read"/); assert.match(row('EUR'), /no call/);
   assert.doesNotMatch(row('USD'), /gold/);

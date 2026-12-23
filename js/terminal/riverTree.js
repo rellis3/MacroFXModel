@@ -127,7 +127,7 @@ export function explainPath(day, today, kernel) {
     parts.push({ id: 'volmom', label: 'volatility momentum', v: g(Math.log(today.volmom / day.volmom), K.bw_volmom),
       detail: `${day.volmom.toFixed(2)} vs today ${today.volmom.toFixed(2)}` });
   if (fin(day.range) && fin(today.range))
-    parts.push({ id: 'range', label: 'range used so far', v: g(today.range - day.range, K.bw_range),
+    parts.push({ id: 'range', label: 'range travelled so far (in σ, the cloud\'s own kernel scale; not the range-used figure)', v: g(today.range - day.range, K.bw_range),
       detail: `${day.range.toFixed(2)}σ vs today ${today.range.toFixed(2)}σ` });
   if (fin(day.rv) && fin(today.rv))
     parts.push({ id: 'rv', label: 'realised vol so far', v: g(Math.log((today.rv + K.rv_eps) / (day.rv + K.rv_eps)), K.bw_rv),

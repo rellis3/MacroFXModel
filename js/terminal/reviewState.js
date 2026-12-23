@@ -13,6 +13,13 @@ const MIN_WHY = 25;   // characters: a real sentence, not a stub
 /** { state: 'unreviewed' | 'neutral' | 'call', reason: string } for one desk card (head.book.instruments[n]). */
 export function reviewState(c) {
   if (!c || typeof c !== 'object') return { state: 'unreviewed', reason: 'The desk run has no card for this market today.' };
+  // a card from the kept bias system (js/terminal/callOfRecord.js publicCards, owner 2026-12-22): a side is a call, FLAT is the system saying no trade
+  // (a call in its own right), NO VIEW and "call unavailable" are no view at all and say why
+  if (c.call) {
+    if (c.call === 'LONG' || c.call === 'SHORT') return { state: 'call', reason: '' };
+    if (c.call === 'FLAT') return { state: 'neutral', reason: '' };
+    return { state: 'unreviewed', reason: c.call === 'UNAVAILABLE' ? `Call unavailable: ${c.callWhy ?? 'the bias system did not answer'}.` : `No view: ${c.callWhy ?? 'the bias system has nothing to say on this market'}.` };
+  }
   if (!Object.prototype.hasOwnProperty.call(DIR, c.rating)) return { state: 'unreviewed', reason: 'The card carries no rating.' };
   if (DIR[c.rating] !== 0) return { state: 'call', reason: '' };
   const why = String(c.why ?? '').trim(), hasConv = CONVICTIONS.includes(String(c.conviction ?? '').toLowerCase());
@@ -26,6 +33,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<':
 /** The chip for a card: the direction as before for a call, "Neutral · reviewed" (with its reason) or a dashed "Not reviewed". `word` = the rating word the page already uses. */
 export function stateChip(c, word) {
   const r = reviewState(c);
+  if (c?.call && r.state === 'unreviewed') return `<span class="chip" style="border-style:dashed;opacity:.8" title="${esc(r.reason)}">${c.call === 'UNAVAILABLE' ? 'call unavailable' : 'NO VIEW'}</span>`;
+  if (c?.call && r.state === 'neutral') return `<span class="chip" title="The bias system's call is FLAT: no trade on this market tonight. ${esc(c.callWhy ?? '')}">● FLAT</span>`;
   if (r.state === 'unreviewed') return `<span class="chip" style="border-style:dashed;opacity:.8" title="${esc(r.reason)}">◌ Not reviewed</span>`;
   if (r.state === 'neutral') return `<span class="chip" title="Reviewed: the desk looked at this market and has no lean. The thesis is on the card.">● Neutral · reviewed</span>`;
   return null;   // a call: the caller draws the arrow chip as it always did
@@ -34,5 +43,5 @@ export function stateChip(c, word) {
 /** The text under the heading for an unreviewed card (replaces a bare grey thesis). '' for a reviewed card. */
 export function unreviewedNote(c) {
   const r = reviewState(c);
-  return r.state === 'unreviewed' ? `<div class="muted" style="font-size:12.5px;margin:6px 0">${esc(r.reason)} Nothing here is a view on the market.</div>` : '';
+  return r.state === 'unreviewed' ? `<div class="muted" style="font-size:12.5px;margin:6px 0">${esc(r.reason)}${c?.call ? '' : ' Nothing here is a view on the market.'}</div>` : '';
 }

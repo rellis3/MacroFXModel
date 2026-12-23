@@ -188,3 +188,60 @@ def test_noise_note_records_only_high_windows():
     assert vv.noise_note([[0.0, 0.01, 0.9, 0.02, 5], [1.0, 0.01, 0.9, 0.31, 6], [2.0, 0.0, 0.9, 0.16, 9]]) == {'windows': 2, 'top': [[1.0, 0.31], [2.0, 0.16]]}
     assert vv.noise_note([[0.0, 0.01, 0.9]]) == {'windows': 0, 'top': []}        # older rows without the noise score
 
+
+
+# ── the 21 Dec episode: a scream shipped because the take that replaced a transcript failure was never scanned ──
+
+def test_a_burst_joins_the_single_revoice_call_and_the_budget_holds(tmp_path, monkeypatch):
+    run, calls = _fake_modal([[GOOD_A, GOOD_B], [GOOD_B]])
+    monkeypatch.setattr(vv, '_modal', run)
+    # every word is right; chapter B merely screams
+    monkeypatch.setattr(vv.PA, 'note', lambda clips: {'bursts': {1: [[23.5, 5.3]]}, 'drift': [], 'parts': [1]})
+    monkeypatch.setattr(vv.PA, 'bursts', lambda p: [] if 'redo' in str(p) else [[23.5, 5.3]])
+    said = []
+    clips, segs = vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: said.append(' '.join(str(x) for x in a)))
+    assert len(calls['voice']) == 2, 'a burst must ride the re-voice call that already exists'
+    assert clips[1].parent.name == 'vv_redo', 'the quieter take should have been kept'
+    assert any('burst check' in s for s in said)
+    assert any('kept the new take' in s for s in said)
+
+
+def test_a_transcript_revoice_scans_the_take_that_replaces_it(tmp_path, monkeypatch):
+    """THE 21 DEC HOLE: the words were fixed, and nothing looked at the audio that came back."""
+    run, calls = _fake_modal([[GOOD_A, BAD_B], [GOOD_B]])
+    monkeypatch.setattr(vv, '_modal', run)
+    monkeypatch.setattr(vv.PA, 'note', lambda clips: {'bursts': {}, 'drift': [], 'parts': []})
+    seen = []
+
+    def _bursts(p):
+        seen.append(str(p))
+        return [[23.5, 5.3]] if 'redo' in str(p) else []
+    monkeypatch.setattr(vv.PA, 'bursts', _bursts)
+    said = []
+    vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: said.append(' '.join(str(x) for x in a)))
+    assert any('redo' in s for s in seen), 'the replacement take was never scanned'
+    assert any('still has 1 burst' in s for s in said), f'the burst in the replacement take was not reported: {said}'
+    assert len(calls['voice']) == 2
+
+
+def test_drift_is_recorded_but_never_revoiced(tmp_path, monkeypatch):
+    run, calls = _fake_modal([[GOOD_A, GOOD_B]])
+    monkeypatch.setattr(vv, '_modal', run)
+    monkeypatch.setattr(vv.PA, 'note', lambda clips: {'bursts': {}, 'drift': [[1, 'low', 0.3, 0.959]], 'parts': []})
+    said = []
+    vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: said.append(' '.join(str(x) for x in a)))
+    assert len(calls['voice']) == 1, 'drift must not spend a paid voicing call'
+    assert any('voice drift (recorded, not acted on)' in s for s in said)
+
+
+def test_a_broken_local_check_never_stops_an_episode(tmp_path, monkeypatch):
+    run, calls = _fake_modal([[GOOD_A, GOOD_B]])
+    monkeypatch.setattr(vv, '_modal', run)
+
+    def boom(clips):
+        raise OSError('no numpy today')
+    monkeypatch.setattr(vv.PA, 'note', boom)
+    said = []
+    clips, segs = vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: said.append(' '.join(str(x) for x in a)))
+    assert len(clips) == 2 and len(calls['voice']) == 1
+    assert any('could not run' in s for s in said)

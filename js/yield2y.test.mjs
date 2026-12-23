@@ -79,4 +79,95 @@ await ok('y2Series: the store points, older same-series history only before them
   assert.deepEqual(y2Series(null, 'USD', { older }), []);
   assert.deepEqual(y2Series(store, 'USD').length, 2);
 });
+
+// ── 2026-12-22: the same-evening US source, the EUR same-day proxy, the change-based estimate and the build slots ──────────────────
+const { parseTreasuryCsv, parseBundesbankCsv, fetchUsd2y, fetchProxy2y, proxyBars, latestDueSlot, slotsOn, BUILD_SLOTS, PROXIES } = await import('./yield2y.js');
+const fs = await import('node:fs');
+const fixture = name => fs.readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+const resp = (status, body) => ({ status, ok: status === 200, headers: { get: () => null }, text: async () => body });
+const bizDays = (end, k) => { const out = []; for (let t = Date.parse(`${end}T00:00:00Z`); out.length < k; t -= 864e5) { const d = new Date(t).getUTCDay(); if (d !== 0 && d !== 6) out.unshift(new Date(t).toISOString().slice(0, 10)); } return out; };
+const ustCsv = (dates, f = i => 4 + i / 100) => 'Date,"1 Mo","2 Yr","3 Yr"\n' + dates.map((d, i) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}/${d.slice(0, 4)},4.3,${f(i).toFixed(2)},4.9`).reverse().join('\n') + '\n';
+
+await ok('US Treasury par yield curve CSV (real rows fetched 2026-12-22 19:43 UTC): the 2 Yr column, month/day/year dates, newest first', () => {
+  const pts = parseTreasuryCsv(fixture('y2_treasury_par_curve_2026-12-22.csv'));
+  assert.equal(pts.length, 5); assert.deepEqual(pts.at(-1), { date: '2026-12-21', value: 4.86 }); assert.deepEqual(pts.at(-2), { date: '2026-12-18', value: 4.81 });
+  assert.ok(pts.every((p, i) => i === 0 || p.date > pts[i - 1].date));
+  assert.throws(() => parseTreasuryCsv('Date,"1 Mo"\n12/21/2026,4.31\n'), /no Date \/ 2 Yr header/);
+  assert.deepEqual(parseTreasuryCsv(''), []);
+});
+await ok('Bundesbank BBSIS CSV (real file fetched 2026-12-22 19:52 UTC): dated rows only, "." days (weekends) skipped', () => {
+  const pts = parseBundesbankCsv(fixture('y2_bundesbank_bbsis_2y_2026-12-22.csv'));
+  assert.equal(pts.length, 9); assert.deepEqual(pts[0], { date: '2026-12-10', value: 3.03 }); assert.deepEqual(pts.at(-1), { date: '2026-12-22', value: 3.06 });
+  assert.ok(!pts.some(p => ['2026-12-12', '2026-12-13', '2026-12-19', '2026-12-20'].includes(p.date)));
+  assert.throws(() => parseBundesbankCsv('unit,Prozent,\n'), /no dated rows/);
+});
+await ok('US 2y: the Treasury file alone when it is current; FRED only as the fallback or the filler; both failing throws', async () => {
+  const now = Date.parse('2026-12-22T23:40:00Z'), days70 = bizDays('2026-12-22', 70);
+  let fredCalls = 0; const fredObs = async () => { fredCalls++; return new Map([['2026-12-18', 9.99], ['2026-12-17', 4.5]]); };
+  const a = await fetchUsd2y({ fetchImpl: async u => { assert.match(u, /home\.treasury\.gov.*daily-treasury-rates\.csv\/2026\//); return resp(200, ustCsv(days70)); }, fredObs, now });
+  assert.equal(a.via, 'treasury'); assert.equal(fredCalls, 0); assert.equal(a.points.at(-1).date, '2026-12-22'); assert.equal(a.points.length, 70);
+  const b = await fetchUsd2y({ fetchImpl: async () => resp(503, ''), fredObs, now });
+  assert.equal(b.via, 'fred'); assert.match(b.treasuryError, /503/); assert.equal(b.points.at(-1).date, '2026-12-18');
+  const c = await fetchUsd2y({ fetchImpl: async () => resp(200, ustCsv(bizDays('2026-12-18', 70))), fredObs: async () => new Map([['2026-12-18', 9.99], ['2026-12-21', 4.7]]), now: Date.parse('2026-12-29T06:00:00Z') });
+  assert.equal(c.via, 'treasury+fred'); assert.equal(c.points.at(-1).date, '2026-12-21');                  // Treasury 11 days behind: FRED fills the newer date
+  assert.equal(c.points.find(p => p.date === '2026-12-18').value, 4.69);                                   // and the Treasury's own value wins a shared date
+  await assert.rejects(fetchUsd2y({ fetchImpl: async () => resp(500, ''), fredObs: async () => { throw new Error('FRED 429'); }, now }), /Treasury: .*500.*FRED: FRED 429/);
+  const jan = []; await fetchUsd2y({ fetchImpl: async u => { jan.push(u.match(/csv\/(\d{4})\//)[1]); return resp(200, ustCsv(bizDays('2027-01-12', 5))); }, fredObs, now: Date.parse('2027-01-12T23:40:00Z') });
+  assert.deepEqual(jan.sort(), ['2026', '2027']);                                                             // the window spans two yearly files in January
+});
+await ok('payload: USD says which source served; the EUR proxy is stored beside the official points, kept on a failure, never mixed in', async () => {
+  const now = Date.parse('2026-12-22T23:40:00Z'), ecb = 'TIME_PERIOD,OBS_VALUE\n2026-12-18,2.9694\n2026-12-21,2.9809\n';
+  const net = buba => async u => { if (/treasury\.gov/.test(u)) return resp(200, ustCsv(bizDays('2026-12-22', 70))); if (/ecb\.europa/.test(u)) return resp(200, ecb);
+    if (/bundesbank/.test(u)) { assert.match(u, /startPeriod=2026-08-2[45]/); return buba ? resp(200, fixture('y2_bundesbank_bbsis_2y_2026-12-22.csv')) : resp(504, ''); } return resp(404, ''); };
+  const p = await buildYield2yPayload(null, { fetchImpl: net(true), fredObs: async () => { throw new Error('not needed'); }, loadXlsx: async () => { throw new Error('x'); }, now });
+  assert.equal(p.byCcy.USD.ok, true); assert.equal(p.byCcy.USD.via, 'treasury'); assert.match(p.byCcy.USD.source, /Treasury/); assert.equal(p.byCcy.USD.last.date, '2026-12-22');
+  assert.equal(p.byCcy.EUR.last.date, '2026-12-21'); assert.equal(p.byCcy.EUR.points.length, 2);           // official only: the ECB's two prints
+  assert.equal(p.byCcy.EUR.proxy.ok, true); assert.equal(p.byCcy.EUR.proxy.series, PROXIES.EUR.series); assert.deepEqual(p.byCcy.EUR.proxy.last, { date: '2026-12-22', value: 3.06 });
+  assert.equal(p.byCcy.USD.proxy, undefined);
+  const q = await buildYield2yPayload(p, { fetchImpl: net(false), fredObs: async () => { throw new Error('not needed'); }, loadXlsx: async () => { throw new Error('x'); }, now: now + 864e5 });
+  assert.equal(q.byCcy.EUR.proxy.ok, false); assert.match(q.byCcy.EUR.proxy.error, /504/); assert.equal(q.byCcy.EUR.proxy.points.length, 9); assert.equal(q.byCcy.EUR.ok, true);
+  const r = await buildYield2yPayload(p, { fetchImpl: async u => (/treasury\.gov/.test(u) ? resp(500, '') : net(true)(u)), fredObs: async () => new Map([['2026-12-21', 4.86]]), loadXlsx: async () => { throw new Error('x'); }, now });
+  assert.equal(r.byCcy.USD.via, 'fred'); assert.match(r.byCcy.USD.source, /^FRED DGS2: the Treasury file failed/); assert.equal(r.byCcy.USD.last.date, '2026-12-21');
+});
+await ok('change-based estimate: the proxy as bars gives the swing book\'s nowcastY2 the fitted change on the last official level, flagged, never the proxy level', async () => {
+  const { nowcastY2 } = await import('./core/swingBook.js');
+  const days = bizDays('2026-12-22', 81), bund = days.map((date, i) => ({ date, value: 3 + 0.05 * Math.sin(i * 1.7) + 0.03 * Math.cos(i * 0.6) }));
+  const official = bund.slice(0, -1).map((p, i) => ({ date: p.date, value: 2.9 + 0.5 * (p.value - bund[0].value) }));   // official change = half the proxy change; a different level; a day behind
+  const bars = proxyBars(bund);
+  assert.equal(bars.length, 81); assert.ok(bars.every(b => b.c > 0 && b.c < 1 && b.complete === true)); assert.ok(bars[1].c !== bars[0].c);
+  const n = nowcastY2(official, bars, '2026-12-23');
+  assert.equal(n.est.length, 1); assert.equal(n.est[0].date, '2026-12-22'); assert.equal(n.est[0].est, true); assert.ok(n.r2 >= 0.99); assert.ok(Math.abs(-n.beta / 100 - 0.5) < 0.01);
+  const want = official.at(-1).value + 0.5 * (bund.at(-1).value - bund.at(-2).value);
+  assert.ok(Math.abs(n.est[0].value - want) < 2e-4, `${n.est[0].value} vs ${want}`);
+  assert.ok(Math.abs(n.est[0].value - bund.at(-1).value) > 0.05);                                           // not the proxy's level
+  assert.equal(nowcastY2(official, bars, '2026-12-22').est.length, 0);                                       // at that midnight the proxy day is not in yet: nothing estimated
+  assert.match(nowcastY2(official, proxyBars(bund.slice(0, 30)), '2026-12-23').why, /only \d+ overlapping days|no bar after/);
+});
+await ok('build slots (London): 05:30, 18:30, 23:40 on weekdays, 23:40 on Sunday, none on Saturday; a slot missed over midnight is still owed', () => {
+  const lDate = ms => new Date(ms).toISOString().slice(0, 10), lMs = (d, h, m = 0) => Date.parse(`${d}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00Z`);   // winter: London = UTC
+  const due = iso => { const t = latestDueSlot(Date.parse(iso), lDate, lMs); return t == null ? null : new Date(t).toISOString().slice(0, 16); };
+  assert.deepEqual(BUILD_SLOTS, [[5, 30], [18, 30], [23, 40]]);
+  assert.deepEqual(slotsOn('2026-12-22'), BUILD_SLOTS); assert.deepEqual(slotsOn('2026-12-26'), []); assert.deepEqual(slotsOn('2026-12-27'), [[23, 40]]);
+  assert.equal(due('2026-12-22T05:29:00Z'), '2026-12-21T23:40');   // Tuesday before the morning slot: Monday's late build is the one owed
+  assert.equal(due('2026-12-22T05:30:00Z'), '2026-12-22T05:30');
+  assert.equal(due('2026-12-22T23:39:00Z'), '2026-12-22T18:30');
+  assert.equal(due('2026-12-22T23:40:00Z'), '2026-12-22T23:40');   // after Tokyo's 23:30 UTC posting and the US close, before the 00:05 issue
+  assert.equal(due('2026-12-23T00:05:00Z'), '2026-12-22T23:40');   // the swing book's issue time: last night's late build must be in
+  assert.equal(due('2026-12-26T12:00:00Z'), '2026-12-25T23:40');   // Saturday: Friday's late build, nothing new
+  assert.equal(due('2026-12-27T12:00:00Z'), null);                 // Sunday daytime: nothing owed
+  assert.equal(due('2026-12-27T23:45:00Z'), '2026-12-27T23:40');   // Sunday late: for Monday's issue
+  assert.equal(due('2026-12-28T00:05:00Z'), '2026-12-27T23:40');
+  const bst = latestDueSlot(Date.parse('2026-07-07T22:45:00Z'), () => '2026-07-07', (d, h, m) => Date.parse(`${d}T${String(h - 1).padStart(2, '0')}:${m}:00Z`));   // summer: 23:40 London = 22:40 UTC
+  assert.equal(new Date(bst).toISOString().slice(0, 16), '2026-07-07T22:40');
+});
+await ok('server wiring: the tick builds on the slot rule, the swing book\'s midnight issue catches up a missed late build before it reads the store, and passes the proxy as bars', () => {
+  const src = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  const tick = src.slice(src.indexOf('async function _y2Tick()'), src.indexOf("svcInterval('yield2y'"));
+  assert.match(tick, /_y2DueSlot\(Date\.now\(\), _dpLondonDate, _bsLondonMs\)/); assert.match(tick, /Date\.parse\(cur\.generatedAt\) >= due\) return/);
+  assert.match(src, /svcInterval\('yield2y', \(\) => _y2Tick\(\)/);                                           // the registered service, no new timer
+  const mid = src.slice(src.indexOf('async function _swingBookMidnightTick()'), src.indexOf("svcInterval('swingBookMidnight'"));
+  assert.ok(mid.indexOf('_y2Tick()') > 0 && mid.indexOf('_y2Tick()') < mid.indexOf('_sbBuild(date, now)'), 'the y2 catch-up runs before the issue is built');
+  const hist = src.slice(src.indexOf('async function _sbHistory()'), src.indexOf('async function _sbBuild('));
+  assert.match(hist, /bars\[sym\] = Y2\.proxyBars\(px\.points\)/); assert.match(hist, /filter\(s => s === sym\)\.length !== 1/);   // only a slot one currency alone uses
+});
 console.log(`yield2y: ${n} tests passed`);

@@ -94,10 +94,7 @@
 .tt-read .row b{color:var(--tx)}
 .tt-stories{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 /* day read */
-.tt-day{display:grid;grid-template-columns:minmax(84px,1fr) minmax(150px,1.6fr) 74px minmax(0,2fr);gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
-.tt-day .why{display:flex;gap:4px;flex-wrap:wrap}
-.tt-day .why span{font:10.5px var(--mono);padding:2px 6px;border-radius:5px;background:var(--bg3);border:1px solid var(--line)}
-@media (max-width:560px){.tt-day{grid-template-columns:minmax(70px,1fr) minmax(120px,1.6fr) 64px}.tt-day .why{grid-column:1/-1}}
+.tt-day{display:grid;grid-template-columns:minmax(84px,1fr) 110px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 /* timeline */
 .tt-tl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .tt-tl .col{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;min-width:0}
@@ -287,6 +284,11 @@
 .cs-tag{font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle}
 .cs-pills{margin:0 8px 0 0;display:inline-flex}
 .cs-asof{font-size:11.5px;color:var(--tx3)}
+/* the one strength board (2026-12-22): the headline line (who leads, by the noise-floor rule) and the first-week unit notice */
+.cs-head{margin:8px 0 2px;font-size:15px;font-weight:600}
+.cs-head:empty{display:none}
+.cs-leadline.muted{font-weight:500}
+.cs-notice{margin:8px 0 2px;font-size:12px;color:var(--tx2);line-height:1.45}
 .cs-board{position:relative;margin-top:6px}
 .cs-row{position:absolute;left:0;right:0;height:36px;display:grid;grid-template-columns:22px 74px minmax(120px,1fr) 62px minmax(0,auto);gap:10px;align-items:center;transition:top .7s cubic-bezier(.3,.7,.2,1)}
 .cs-n{color:var(--tx3);font-size:11px;text-align:right}
@@ -466,3 +468,14 @@ html[data-market="closed"] [data-mktboard],html[data-market="closed"] #tt-chain 
 .od-shift{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .od-shift .lbl{display:block;margin-bottom:8px}
 .od-ztab{max-width:420px;margin-top:10px}
+
+/* ── Through the day (optionsIntraday.js) and the textbook level orders (optionsOrders.js, hidden under `trade`). ── */
+.oo-warn{border:1px solid rgba(var(--dnrgb),.4);background:rgba(var(--dnrgb),.08);border-radius:9px;
+  padding:10px 12px;margin:0 0 14px;font-size:12.5px;line-height:1.55;color:var(--tx2)}
+.oo-t td{vertical-align:top;padding:8px}
+.oo-mkt{white-space:nowrap}
+.oo-reg{font:600 10.5px var(--mono);letter-spacing:.06em}
+.oo-up{color:var(--up)} .oo-dn{color:var(--dn)} .oo-flat{color:var(--tx3)}
+.oo-ord{margin:3px 0;font-size:12.5px;line-height:1.5}
+.oo-buy{color:var(--up)} .oo-sell{color:var(--dn)}
+.oo-skip{font-size:11.5px;margin-top:3px}

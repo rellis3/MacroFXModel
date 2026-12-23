@@ -4,21 +4,21 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-20.
+Generated 2026-12-22.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **872** |
+| claims tested (validated + null + underpowered) | **876** |
 | validated | 216 |
-| null | 366 |
-| underpowered | 290 |
+| null | 368 |
+| underpowered | 292 |
 | context (base rates, descriptions: not counted as tests) | 128 |
-| pre-registrations with no banked verdict (below) | 29 |
+| pre-registrations with no banked verdict (below) | 30 |
 
-**What the count says (Lesson 02 §05).** If none of the 872 claims were real, tests at the usual 5% size would still pass
-about **43.6** of them by luck. 216 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 876 claims were real, tests at the usual 5% size would still pass
+about **43.8** of them by luck. 216 passed, so most passes are unlikely to be luck alone, but
 **roughly 44 of the 216 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -1027,6 +1027,10 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-20 | clock-line-trade-pick | execution | underpowered | forge/CLOCK_LINE_TRADE_PREREG.md |
 | 2026-12-20 | noise-area-nq-oot | execution | null | forge/NOISE_AREA_NQ_OOT_PREREG.md |
 | 2026-12-20 | validation-noise-area-nq | price | context | forge/VALIDATION_NOISE_AREA_NQ_PREREG.md |
+| 2026-12-22 | expiry-cut-pin | positioning | null | forge/EXPIRY_CUT_PIN_PREREG.md |
+| 2026-12-22 | gex-sign-vs-size | positioning | underpowered | forge/GEX_SIGN_VS_SIZE_PREREG.md |
+| 2026-12-22 | near-atm-oi-range | positioning | null | forge/NEAR_ATM_OI_RANGE_PREREG.md |
+| 2026-12-22 | near-atm-oi-range-own | positioning | underpowered | forge/NEAR_ATM_OI_RANGE_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -1047,6 +1051,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/LINE_SYSTEM_PORTFOLIO_SCAN_PREREG.md`: line-system-portfolio-scan: on which futures does Jordan's 8-line system make money, and does a portfolio pick
 - `forge/MARKET_STATS_LIVE_ODDS_CALIBRATION_PREREG.md`: Market stats: are the live odds calibrated? (forward)
 - `forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md`: Market stats: the prior-day break rules, forward (NQ, US2000, DE30)
+- `forge/NOISE_AREA_FORWARD_PREREG.md`: noise-area-forward — forward paper record of noise-area momentum V3 on the NAS100 CFD at the live quoted sprea
 - `forge/OI_GAMMA_PEAK_PIN_PREREG.md`: oi-gamma-peak-pin — On sessions after 2026-11-23, does the OI Profile's gamma peak, on a PIN day, hold on its 
 - `forge/RELEASE_BOOK_FORWARD_PREREG.md`: release-book-forward — do the release book's stated directions hold on prints it never saw?
 - `forge/RESIDUAL_FX8_CARRY_FORWARD_PREREG.md`: residual-fx8-carry-forward — does the carry guard add to the FX8 residual book on new data?

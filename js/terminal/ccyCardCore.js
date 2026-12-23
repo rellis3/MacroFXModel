@@ -6,7 +6,6 @@
 //   dollar (DTWEXBGS, ~120) is labelled "DXY" by the pack's older feeds; a "DXY" above 110 is that index and is named so (the ICE DXY is ~100).
 // pairFit(pair, rating, biasOf): whether a card fits the book's currency biases, judged on the PAIR (base bias minus quote bias), so a cross reads
 //   the same under both of its currencies. GBPJPY short with GBP −1 and JPY −1 has no bias gap: it neither fits nor fights the biases.
-// engineSplit(bias, m): the Currency Manager's bias (−2..+2) and the bias engine's read on different sides, for the card's "engine disagrees".
 
 import { DESK_FEEDS } from '../deskPack.js';
 
@@ -49,11 +48,4 @@ export function pairFit(pair, dir, biasOf) {
   if (!fin(b) || !fin(q) || !dir) return { state: 'none', gap: null };
   const gap = Number(b) - Number(q);
   return { state: gap === 0 ? 'even' : Math.sign(gap) === Math.sign(dir) ? 'fits' : 'against', gap };
-}
-
-/** True when the bias engine reads the other side from the book's bias (neutral counts as a side); false when either has no read. */
-export function engineSplit(bias, m) {
-  if (!fin(bias) || !m?.dir) return false;
-  const e = m.dir === 'BULLISH' ? 1 : m.dir === 'BEARISH' ? -1 : 0;
-  return e !== Math.sign(Number(bias));
 }

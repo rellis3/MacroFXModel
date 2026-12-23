@@ -321,23 +321,17 @@
   .dy-hook{font-size:14px;line-height:1.4;font-weight:600;color:var(--text);margin:2px 0 4px}
   .dy-sub{font-size:11px;color:var(--text3)}
   .dy-list{display:flex;flex-direction:column;margin-top:8px;border-top:1px solid var(--border)}
-  .dy-row{display:grid;grid-template-columns:78px 112px 82px minmax(120px,1fr) 44px minmax(0,auto);align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border);cursor:pointer}
+  .dy-row{display:grid;grid-template-columns:78px 82px minmax(120px,1fr) 44px;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border);cursor:pointer}
   .dy-row:hover{background:var(--card2)}
   .dy-nm{font-weight:700;font-size:13px}
-  .dy-big{font-size:14px;font-weight:800;white-space:nowrap}
-  .dy-big.up{color:var(--bull)} .dy-big.dn{color:var(--bear)} .dy-big.fl{color:var(--text3);font-weight:700}
-  .dy-big small{font-size:10.5px;font-weight:600;opacity:.8;margin-left:4px}
   .dy-day{font-size:10.5px;font-weight:700;text-align:center;padding:1px 6px;border-radius:9px;border:1px solid var(--border);color:var(--text3)}
   .dy-day.wide{color:var(--amber,#f59e0b);border-color:currentColor} .dy-day.cap{color:var(--blue,#60a5fa);border-color:currentColor}
   .dy-row .rmap{margin:0;height:12px} .dy-row .rmap .rt span{display:none}
   .dy-used{font-size:11px;color:var(--text2);text-align:right;font-variant-numeric:tabular-nums}
   .dy-used.hot{color:var(--amber,#f59e0b);font-weight:700}
-  .dy-why{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
-  .dy-why span{font-size:10.5px;padding:1px 6px;border-radius:4px;background:var(--card2);border:1px solid var(--border);color:var(--text2);white-space:nowrap}
-  .dy-why span.u{color:var(--bull)} .dy-why span.d{color:var(--bear)}
   .dy-head{cursor:default!important;padding:3px 4px!important;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
   .dy-head:hover{background:none!important}
-  @media(max-width:760px){ .dy-head{display:none} .dy-row{grid-template-columns:70px 1fr 74px;grid-template-areas:"n v d" "m m u" "w w w"} .dy-row>.dy-nm{grid-area:n} .dy-row>.dy-vb{grid-area:v} .dy-row>.dy-day{grid-area:d} .dy-row>.rmap{grid-area:m} .dy-row>.dy-used{grid-area:u} .dy-row>.dy-why{grid-area:w;justify-content:flex-start} }
+  @media(max-width:760px){ .dy-head{display:none} .dy-row{grid-template-columns:70px 1fr 74px;grid-template-areas:"n . d" "m m u"} .dy-row>.dy-nm{grid-area:n} .dy-row>.dy-day{grid-area:d} .dy-row>.rmap{grid-area:m} .dy-row>.dy-used{grid-area:u} }
   /* Views: the page shows one group of panels at a time; "All" is the old long page */
   .vhide{display:none!important}
   .vtabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding:2px 0;position:sticky;top:calc(var(--hdr-h,60px) + 6px);z-index:30;background:var(--bg)}
@@ -425,7 +419,6 @@
   .ai-btn{background:var(--blue);color:#fff;border:none;border-radius:6px;padding:3px 10px;font-size:10.5px;font-weight:600;cursor:pointer;text-transform:none;letter-spacing:0;margin-left:4px}
   .ai-btn:disabled{opacity:.55;cursor:default}
   .ai-toggle{float:right;font-size:10px;font-weight:600;color:var(--blue);cursor:pointer;text-transform:none;letter-spacing:0}
-  .ai-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
   .ai-head{font-style:italic;color:var(--text);font-size:13px;line-height:1.5;border-left:3px solid var(--amber);
            padding:2px 0 2px 12px;margin-bottom:12px}
   .ai-brief{font-size:13.5px;line-height:1.65;color:var(--text)}
@@ -1381,10 +1374,6 @@
   .gr-tbl tr.click{cursor:pointer}
   .gr-tbl tr.click:hover td{background:var(--card2)}
   .gr-num{font-variant-numeric:tabular-nums;white-space:nowrap}
-  .gr-ag{display:inline-block;min-width:18px;text-align:center;font-size:11px;font-weight:700}
-  .gr-ag.up{color:var(--bull)}
-  .gr-ag.dn{color:var(--bear)}
-  .gr-ag.w0{opacity:.35}
   .gr-list{margin:2px 0 0 16px;padding:0;font-size:12px}
   .gr-list li{margin:3px 0}
   .gr-scroll{overflow-x:auto}
@@ -6139,7 +6128,7 @@ async function renderDrawerTimeline(r) {
   // how big a move was, against this pair's own 20-day band
   const band20 = r.fc?.ladder_monthly?.oh?.p50 != null ? (r.fc.ladder_monthly.oh.p50 + r.fc.ladder_monthly.ol.p50) / 2 : null;
   const moveWord = (x, days) => { if (!x) return ''; const a = Math.abs(x.pct); const rel = band20 ? a / (band20 * (days === 5 ? 0.5 : 1)) : null; const size = rel == null ? '' : rel >= 1.3 ? 'a big move for it' : rel >= 0.6 ? 'an ordinary move' : 'a small move'; return `${dispName(r.name)} ${x.pct >= 0 ? 'rose' : 'fell'} <span class="${x.pct >= 0 ? 'up' : 'dn'}">${a.toFixed(2)}%</span>${size ? `, ${size}` : ''} <span class="muted" style="font-size:10px;font-weight:400">${fmtN(x.from, d.dp)} → ${fmtN(x.to, d.dp)}</span>`; };
-  const leanWord = dir?.direction === 'up' || dir?.direction === 'down' ? `Desk call ${dir.rating.replace('_', ' ')}` : dir ? 'Desk call FLAT' : 'No desk call yet today';
+  const leanWord = dir?.direction === 'up' || dir?.direction === 'down' ? `The call: ${dir.rating.replace('_', ' ')}${dir.grade ? ` (${dir.grade})` : ''}` : dir ? `The call: ${dir.rating === 'NO VIEW' ? 'no view' : 'FLAT'}` : 'No call yet today';
   const biasWord = o => !o?.bias || o.noRead ? 'No read' : o.bias === 'NEUTRAL' ? 'No lean either way' : `${o.bias === 'BULLISH' ? 'Leans up' : 'Leans down'}${o.confidence != null ? `, agreement ${o.confidence}/100` : ''}`;
   const chainMine = (deskWatch?.log ?? []).filter(f => f.id.startsWith('chain-') && f.event === 'started').slice(0, 3).map(f => `<div class="tl-l"><span class="k">${f.at.slice(5, 10)}</span>${esc0(f.label)}</div>`).join('');
   box.innerHTML = _tlChart(closes, r.fc, d.dp) + `<div class="tl">
@@ -7270,31 +7259,18 @@ function renderDeskWatch() {
 // ── 🧭 Global Read: every engine on this page, combined by its evidence ──────
 // Server-side synthesis (js/globalReadCore.js via /api/global-read, every 15 min).
 // Each input is weighted by P(real | evidence tier) × predictive value × n_eff
-// shrink × freshness; direction is combined with a family correlation matrix
-// (never a vote count); range comes from the combined-range joint fit. Shown at
+// shrink × freshness; range comes from the combined-range joint fit. 2026-12-22 (owner: one bias
+// on the site): its direction reads (tested P(up), the story lean, the signal-agreement table) are
+// no longer drawn here; the route still computes and scores them. Shown at
 // the page's three levels: global (state + scenarios), currency, pair. Design and
 // the pre-registered forward test: MD files/GLOBAL_DECISION_ENGINE.md.
 let globalRead = null;
 async function loadGlobalRead() {
-  await _drLoadRecord();
   _dsLoadTrack();
   try { const r = await jget('/api/global-read'); if (r?.ok) { globalRead = r; renderGlobalRead(); renderDayRead(); render(); } } catch { /* panel stays hidden */ }
 }
 const _grPct = x => x == null ? '—' : `${Math.round(x * 100)}%`;
 const _grStanceChip = (s, extra = '') => s ? `<span class="chip ${s === 'FOLLOW BREAKS' ? 'warn' : s === 'TAKE PROFIT AT LINES' ? 'range' : 'neu'}"${extra}>${esc0(s)}</span>` : '';
-function _grDirChip(d) {
-  if (!d || !d.nLive || Math.abs(d.pUp - 0.5) < 0.04) return `<span class="chip dim" title="${esc0(d?.label ?? 'no tested directional input is active')}">no tested direction</span>`;
-  const up = d.pUp > 0.5;
-  return `<span class="chip ${up ? 'bull' : 'bear'}" title="${esc0(d.label)}">${up ? '▲' : '▼'} ${Math.round(Math.max(d.pUp, 1 - d.pUp) * 100)}%</span>`;
-}
-// The story arm (D2): every read that points a way, nominal weight, family-aware. Shadow only -- scored
-// forward next to the evidence-weighted arm; it never feeds the tested direction, the range or a bot.
-function _grStoryChip(d) {
-  const st = d?.story; if (!st || !st.nLive || Math.abs(st.pUp - 0.5) < 0.02) return '';
-  const up = st.pUp > 0.5;
-  return `<span class="chip dim" style="border-style:dashed" title="${esc0(`Story lean (shadow): ${st.label}. Every read that points a way gets a small equal weight, with reads from the same family counted as roughly one voice. NOT validated: it is being scored forward as D2 against the evidence-weighted arm. See /api/global-read/record.`)}">story ${up ? '▲' : '▼'} ${Math.round(Math.max(st.pUp, 1 - st.pUp) * 100)}%</span>`;
-}
-const _grAg = x => `<span class="gr-ag ${x.s > 0 ? 'up' : x.s < 0 ? 'dn' : ''} ${x.e > 0 ? '' : 'w0'}">${x.s > 0 ? '▲' : x.s < 0 ? '▼' : '0'}</span>`;
 const _GR_AXES = { risk: ['Risk appetite', 'risk-on', 'risk-off'], usd: ['Dollar', 'stronger', 'weaker'], rates: ['Rates', 'tightening', 'easing'], vol: ['Volatility', 'elevated', 'compressed'], credit: ['Credit', 'stress', 'easing'] };
 function renderGlobalRead() {
   const el = $('globalRead'); if (!el) return;
@@ -7307,17 +7283,11 @@ function renderGlobalRead() {
     return `<tr><td><b>${name}</b></td><td class="gr-num">${a.score > 0 ? '+' : ''}${a.score} · ${word}</td><td class="gr-num">${a.agree}</td><td class="muted">${esc0(a.inputs.map(i => i.text).join(' · '))}${a.context?.length ? `<br><i>context, not scored: ${esc0(a.context.map(i => i.text).join(' · '))}</i>` : ''}</td></tr>`;
   }).join('');
   const scen = (g.scenarios ?? []).map(s => `<li><b>${esc0(s.name)}</b> — ${s.p != null ? `<b>${_grPct(s.p)}</b>` : 'probability not measured'} <span class="muted">(${esc0(s.pWhy)})</span><br>${esc0(s.text)}</li>`).join('');
-  const ccys = Object.values(g.currencies ?? {}).map(x => `<tr class="click" onclick="openCcyDrawer('${x.ccy}')"><td><b>${x.ccy}</b></td><td class="gr-num">${_grPct(x.rangePressure)}</td><td>${esc0(x.directionView)}</td><td class="muted">${esc0(x.notes.join(' · '))}</td></tr>`).join('');
+  const ccys = Object.values(g.currencies ?? {}).map(x => `<tr class="click" onclick="openCcyDrawer('${x.ccy}')"><td><b>${x.ccy}</b></td><td class="gr-num">${_grPct(x.rangePressure)}</td><td class="muted">${esc0(x.notes.join(' · '))}</td></tr>`).join('');
   const pairs = (g.ranked ?? []).map(rk => {
     const k = g.cards[rk.sym];
-    return `<tr class="click" onclick="openDrawer('${rk.sym}')"><td><b>${esc0(dispName(rk.sym))}</b></td><td>${_grStanceChip(k.plan?.stance)}</td><td class="gr-num">${_grPct(k.range?.pAbove75)}</td><td class="gr-num">${k.range?.mult != null ? `×${k.range.mult}` : '—'}</td><td>${_grDirChip(k.direction)}</td><td class="muted gr-plan" style="font-size:11.5px">${esc0(k.plan?.lines ?? '')}</td></tr>`;
+    return `<tr class="click" onclick="openDrawer('${rk.sym}')"><td><b>${esc0(dispName(rk.sym))}</b></td><td>${_grStanceChip(k.plan?.stance)}</td><td class="gr-num">${_grPct(k.range?.pAbove75)}</td><td class="gr-num">${k.range?.mult != null ? `×${k.range.mult}` : '—'}</td><td class="muted gr-plan" style="font-size:11.5px">${esc0(k.plan?.lines ?? '')}</td></tr>`;
   }).join('');
-  const fams = [];
-  for (const k of Object.values(g.cards)) for (const x of (k.direction?.shown ?? [])) if (!fams.find(f => f.id === x.id)) fams.push({ id: x.id, label: x.label, tier: x.tier });
-  const agRows = Object.values(g.cards).filter(k => k.direction?.shown?.length).map(k => `<tr><td><b>${esc0(dispName(k.sym))}</b></td>${fams.map(f => {
-    const x = k.direction.shown.find(y => y.id === f.id);
-    return x ? `<td title="${esc0(`${x.label}: ${x.note ?? ''} · weight ${x.e}`)}">${_grAg(x)}</td>` : '<td class="muted">·</td>';
-  }).join('')}</tr>`).join('');
   const dq = g.dataQuality ?? {};
   const probs = [...(dq.issues ?? []).map(i => `${esc0(i.problem)}${i.where ? ` <span class="muted">(${esc0(i.where)})</span>` : ''}`), ...(dq.feeds ?? []).map(f => `feed ${esc0(f.id)}: ${esc0(f.state)}`)];
   el.style.display = 'block';
@@ -7326,18 +7296,15 @@ function renderGlobalRead() {
     <div style="font-size:13.5px;line-height:1.45;margin:2px 0 6px"><b>${esc0(g.headline)}</b></div>
     <div class="gr-grid">
       ${tile('Range conviction', c.range ?? 0, 'how far today sits from a normal day', 'Mean distance of P(range beyond p75) from the 25% design rate across markets, × the evidence tier (0.8) × data quality. From the combined-range joint fit (test pinball 0.90 indices, 0.94 FX + gold).')}
-      ${tile('Direction conviction', c.direction ?? 0, 'only tested inputs count', 'Largest |P(up) − 50%| across markets, × data quality. Only the 2Y yield-spread sleeve and the post-FOMC drift carry weight; every other directional read is shown below at weight 0 because it tested null.')}
       ${tile('Data quality', c.dataQuality ?? 0, `${probs.length} problem${probs.length === 1 ? '' : 's'} flagged`, 'Starts at 100: dead or stale feeds −5, lagging −2, each failed cross-check or missing route −4. Scales both convictions.')}
     </div>
     <div class="gr-h">Global — the state (coincident description, not a forecast)</div>
     <div class="gr-scroll"><table class="gr-tbl"><tr><th>axis</th><th>reading</th><th>agree</th><th>made of</th></tr>${axes}</table></div>
     <div class="gr-h">Scenarios</div><ul class="gr-list">${scen}</ul>
     <div class="gr-h">Currencies — pairs rolled up (click for the currency)</div>
-    <div class="gr-scroll"><table class="gr-tbl"><tr><th>ccy</th><th title="Mean P(range beyond p75) across its pairs; 25% is normal">range pressure</th><th>direction</th><th>state</th></tr>${ccys}</table></div>
+    <div class="gr-scroll"><table class="gr-tbl"><tr><th>ccy</th><th title="Mean P(range beyond p75) across its pairs; 25% is normal">range pressure</th><th>state</th></tr>${ccys}</table></div>
     <div class="gr-h">Pairs — ranked by clarity: what the evidence says to do (click for the pair)</div>
-    <div class="gr-scroll"><table class="gr-tbl"><tr><th>market</th><th>stance</th><th title="P(today's high-low beyond the ladder's p75); 25% is a normal day">beyond p75</th><th title="Expected range vs the plain ladder">range ×</th><th>direction</th><th>plan</th></tr>${pairs}</table></div>
-    <div class="gr-h">Signal agreement — every directional input; faded where its evidence gives it no weight (hover a cell for the reading)</div>
-    <div class="gr-scroll"><table class="gr-tbl" style="font-size:11px"><tr><th>pair</th>${fams.map(f => `<th title="evidence: ${esc0(f.tier ?? '')}">${esc0(f.label)}</th>`).join('')}</tr>${agRows}</table></div>
+    <div class="gr-scroll"><table class="gr-tbl"><tr><th>market</th><th>stance</th><th title="P(today's high-low beyond the ladder's p75); 25% is a normal day">beyond p75</th><th title="Expected range vs the plain ladder">range ×</th><th>plan</th></tr>${pairs}</table></div>
     <div class="gr-h">What would change this read</div><ul class="gr-list">${(g.invalidation ?? []).map(x => `<li>${esc0(x)}</li>`).join('')}</ul>
     <details style="margin-top:8px"><summary class="gr-h" style="display:inline;cursor:pointer">Data problems (${probs.length})</summary><ul class="gr-list">${probs.map(p => `<li>${p}</li>`).join('')}</ul></details>
     <details style="margin-top:4px"><summary class="gr-h" style="display:inline;cursor:pointer">Context — read, not weighted (${(g.context ?? []).length})</summary><ul class="gr-list">${(g.context ?? []).map(x => `<li>${esc0(x)}</li>`).join('')}</ul></details>
@@ -7345,22 +7312,11 @@ function renderGlobalRead() {
 }
 
 // ── Day Read: the compact version. One tile per market; verdict first. ─────────
-// RANGE side = tested (the fitted ladder + joint multipliers, Global Read). LEAN side = the
-// story arm (every direction read, nominal weight, family-aware): a SHADOW, scored forward as D2.
+// RANGE side only = tested (the fitted ladder + joint multipliers, Global Read). The story lean (D2, a shadow) is
+// still scored by the server but no longer drawn (2026-12-22, one bias on the site).
 // Intraday state (range used, the session so far, the next lines) is read live from the card's own row.
-const _DR_SHORT = { 'macro-state': 'Macro', 'price-state': 'Trend', events: 'Events', positioning: 'Positioning', rates: 'Yields', 'rates-rv': 'Spreads', risk: 'Credit/risk', intraday: 'Today so far', 'vol-surface': 'Vol curve' };
-function _drWhy(story) {
-  // the reads collapse into at most three family chips, strongest first, with the net sign per family
-  const fam = {};
-  for (const x of (story?.reads ?? [])) { const f = (fam[x.family] ??= { s: 0, notes: [] }); f.s += x.contrib ?? x.s * 0.05; f.notes.push(`${x.label}: ${x.note ?? ''}`); }
-  const tot = Object.values(fam).reduce((a, f) => a + Math.abs(f.s), 0) || 1;
-  return Object.entries(fam).filter(([, f]) => Math.abs(f.s) / tot >= 0.12).sort((a, b) => Math.abs(b[1].s) - Math.abs(a[1].s)).slice(0, 3)
-    .map(([k, f]) => `<span class="${f.s > 0 ? 'u' : 'd'}" title="${esc0(f.notes.join(' · '))}">${f.s > 0 ? '▲' : '▼'} ${_DR_SHORT[k] ?? k}</span>`).join('');
-}
 function _drTile(r, k) {
-  const d = r.d, st = k.direction?.story;
-  const pUp = st?.nLive ? st.pUp : 0.5, edge = Math.abs(pUp - 0.5);
-  const lean = edge < 0.02 ? { cls: 'fl', word: 'Two-way', sub: '' } : { cls: pUp > 0.5 ? 'up' : 'dn', word: pUp > 0.5 ? '▲ Up' : '▼ Down', sub: `<small>${Math.round(Math.max(pUp, 1 - pUp) * 100)}%</small>` };
+  const d = r.d;
   const p75 = k.range?.pAbove75;
   const day = p75 == null ? null : p75 >= 0.32 ? { t: 'Wide', c: 'wide' } : p75 <= 0.18 ? { t: 'Capped', c: 'cap' } : { t: 'Normal', c: '' };
   const px = d.current_price, open = d.session_open, chg = open > 0 && px != null ? (px / open - 1) * 100 : null;
@@ -7373,15 +7329,11 @@ function _drTile(r, k) {
   const tip = `${dispName(r.name)} ${px != null ? fmtN(px, d.dp) : ''}${chg != null ? `, ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}% from the open` : ''}. Next line up: ${nx(up1)}. Next line down: ${nx(dn1)}. Click for the full card.`;
   return `<div class="dy-row" onclick="openDrawer('${r.name}')" title="${esc0(tip)}">
     <span class="dy-nm">${esc0(dispName(r.name))}</span>
-    <span class="dy-big dy-vb ${lean.cls}" title="${esc0(st?.label ?? '')}">${lean.word}${lean.sub}</span>
     ${day ? `<span class="dy-day ${day.c}" title="P(high-low beyond the ladder's p75) = ${_grPct(p75)}; 25% is a normal day. Tested.">${day.t}</span>` : '<span></span>'}
     ${rangeMapHtml(r, { bare: true })}
     <span class="dy-used${used != null && used >= 100 ? ' hot' : ''}" title="share of the expected day's range already used">${used != null ? used + '%' : ''}</span>
-    <span class="dy-why">${_drWhy(st) || ''}</span>
   </div>`;
 }
-let _drRecord = null;
-async function _drLoadRecord() { try { const r = await jget('/api/global-read/record'); if (r?.ok !== false) _drRecord = r; } catch (e) { /* the footer says it is starting */ } }
 let _dsTrack = null;
 async function _dsLoadTrack() { try { const r = await jget('/api/direction-ledger?scoreTrack=1'); if (r?.ok) { _dsTrack = r; renderDayRead(); render(); } } catch (e) { /* the line says starting */ } }
 function renderDayRead() {
@@ -7390,10 +7342,8 @@ function renderDayRead() {
   const tiles = (g.ranked ?? []).map(rk => { const r = allRows().find(x => x.name === rk.sym); const k = g.cards[rk.sym]; return r && k ? _drTile(r, k) : ''; }).join('');
   if (!tiles) { el.style.display = 'none'; return; }
   const ch = g.meta?.chain, doms = (ch?.stories ?? []).filter(x => x.status === 'dominant').map(x => x.name);
-  const rec = _drRecord?.summary?.D2;
-  const recTxt = rec?.n ? `story record: ${rec.hits}/${rec.n} right (${Math.round(100 * rec.hitRate)}%) over ${_drRecord.summary.sessions} sessions` : `story record: starting (${_drRecord?.summary?.sessions ?? 0} sessions scored; needs 30)`;
   el.style.display = 'block';
-  // tested direction against each market's own base rate (js/directionRead.js): the counterpart of the story lean above, which is not validated
+  // tested direction against each market's own base rate (js/directionRead.js): the direction-score brick's notes
   const dirBlock = (() => { const B = window.directionReadBrick, S = window.directionScoreBrick, R0 = B ? B.directionReads(g) : null, R = R0 && S ? S.withScores(R0, g) : R0; if (!R) return '';
     const sc = r => { const x = r.score; if (!x) return '<span class="muted">no score</span>'; const mid = x.band === 'No direction', bg = mid ? 'var(--neu-bg)' : x.band === 'Bullish' ? 'var(--bull-bg)' : 'var(--bear-bg)', col = mid ? 'var(--text2)' : x.band === 'Bullish' ? 'var(--bull)' : 'var(--bear)';
       return `<span class="chip" style="background:${bg};color:${col};font-weight:700" title="${esc0(`${x.band}${x.strength ? ', ' + x.strength.toLowerCase() : ''}. ${x.live ? x.live + ' tested input live' : 'No tested input live'}; moves the market's own base rate ${(x.shift * 100).toFixed(1)} points, ${x.u.toFixed(2)} of the smallest shift one day of history can detect.`)}">${x.score}</span> <small>${esc0(S.scoreChip(x).replace(/^\d+ /, ''))}</small>`; };
@@ -7406,25 +7356,25 @@ function renderDayRead() {
     ${secBody('dayRead', `
     <div class="dy-hook"><span>${esc0(ch?.hook ?? g.headline ?? '')}</span></div>
     ${doms.length ? `<div class="dy-sub">The live stories: ${doms.map(esc0).join(' · ')}</div>` : ''}
-    <div class="dy-list"><div class="dy-row dy-head"><span>market</span><span>story lean</span><span>day size</span><span>range today</span><span style="text-align:right">used</span><span style="text-align:right">because</span></div>${tiles}</div>
+    <div class="dy-list"><div class="dy-row dy-head"><span>market</span><span>day size</span><span>range today</span><span style="text-align:right">used</span></div>${tiles}</div>
     ${dirBlock}
-    <div class="dy-sub" style="margin-top:8px"><b>Day size</b> (wide / normal / capped) is tested. <b>Up / down</b> is a story lean, not validated: every read that points a way, family-weighted, scored each morning. ${esc0(recTxt)}${_drRecord?.summary?.D3?.n ? `; 10:00 re-read: ${_drRecord.summary.D3.hits}/${_drRecord.summary.D3.n} right on the move left` : ''}. Full detail is in Global Read below.</div>`)}`;
+    <div class="dy-sub" style="margin-top:8px"><b>Day size</b> (wide / normal / capped) is tested. Full detail is in Global Read below.</div>`)}`;
 }
 // pair card: one tier row
 function _globalTier(r) {
   const k = globalRead?.cards?.[r.name]; if (!k) return '';
   const p = k.range?.pAbove75;
-  return `<div class="tier"><span class="lbl">read</span>${_grStanceChip(k.plan?.stance, ` title="${esc0(`${k.plan?.lines ?? ''} ${k.plan?.direction ?? ''}`)}"`)}${p != null ? `<span class="chip dim" title="Global Read: P(today's high-low beyond the ladder's p75). 25% is a normal day.">p75+ ${_grPct(p)}</span>` : ''}${_grDirChip(k.direction)}${_grStoryChip(k.direction)}</div>`;
+  return `<div class="tier"><span class="lbl">read</span>${_grStanceChip(k.plan?.stance, ` title="${esc0(k.plan?.lines ?? '')}"`)}${p != null ? `<span class="chip dim" title="Global Read: P(today's high-low beyond the ladder's p75). 25% is a normal day.">p75+ ${_grPct(p)}</span>` : ''}</div>`;
 }
 // currency drawer: its pairs and its own readings
 function globalReadCcyHtml(ccy) {
   const x = globalRead?.currencies?.[ccy]; if (!x) return '';
   const s = x.state ?? {};
   const f = (l, v) => v == null || v === '' ? '' : `<tr><td>${l}</td><td class="gr-num">${esc0(String(v))}</td></tr>`;
-  const legs = x.pairs.map(p => { const k = globalRead.cards[p]; return k ? `<tr class="click" onclick="closeCcyDrawer(); openDrawer('${p}')"><td><b>${esc0(dispName(p))}</b></td><td>${_grStanceChip(k.plan?.stance)}</td><td class="gr-num">${_grPct(k.range?.pAbove75)}</td><td>${_grDirChip(k.direction)}</td></tr>` : ''; }).join('');
-  return `<div class="dr-sec"><h3 class="help" title="The Global Read rolled up to this currency: range pressure is the mean P(range beyond p75) of its pairs; direction maps the pairs' tested P(up) into currency space, so it is never stronger than the tested pair inputs. The readings below are state, shown at weight 0 unless tested.">🧭 Global Read — ${ccy}</h3><div class="dr-sec-body">
-    <div style="font-size:12.5px;margin-bottom:6px">Range pressure <b>${_grPct(x.rangePressure)}</b> (25% normal) · direction: <b>${esc0(x.directionView)}</b>${x.notes.length ? ` · ${esc0(x.notes.join(' · '))}` : ''}</div>
-    ${legs ? `<table class="gr-tbl"><tr><th>pair</th><th>stance</th><th>beyond p75</th><th>direction</th></tr>${legs}</table>` : ''}
+  const legs = x.pairs.map(p => { const k = globalRead.cards[p]; return k ? `<tr class="click" onclick="closeCcyDrawer(); openDrawer('${p}')"><td><b>${esc0(dispName(p))}</b></td><td>${_grStanceChip(k.plan?.stance)}</td><td class="gr-num">${_grPct(k.range?.pAbove75)}</td></tr>` : ''; }).join('');
+  return `<div class="dr-sec"><h3 class="help" title="The Global Read rolled up to this currency: range pressure is the mean P(range beyond p75) of its pairs. The readings below are state, shown at weight 0 unless tested.">🧭 Global Read — ${ccy}</h3><div class="dr-sec-body">
+    <div style="font-size:12.5px;margin-bottom:6px">Range pressure <b>${_grPct(x.rangePressure)}</b> (25% normal)${x.notes.length ? ` · ${esc0(x.notes.join(' · '))}` : ''}</div>
+    ${legs ? `<table class="gr-tbl"><tr><th>pair</th><th>stance</th><th>beyond p75</th></tr>${legs}</table>` : ''}
     <div class="gr-h">Its own readings (state, weight 0 unless tested)</div>
     <table class="gr-tbl">
     ${f('20-day move', s.move20Pct != null ? `${s.move20Pct > 0 ? '+' : ''}${s.move20Pct}%` : null)}
@@ -7438,17 +7388,15 @@ function globalReadCcyHtml(ccy) {
     </table>
   </div></div>`;
 }
-// pair drawer: the plan, the range drivers, every direction input with its weight
+// pair drawer: the plan and the range drivers
 function renderDrawerGlobal(r) {
   const sec = $('drGlobalSec'), el = $('drGlobal'); const k = globalRead?.cards?.[r.name];
   if (!sec || !el || !k) { if (sec) sec.style.display = 'none'; return; }
   sec.style.display = '';
   $('drGlobalStance').textContent = k.plan?.stance ?? '';
   const drv = (k.range?.drivers ?? []).map(d => `${esc0(d.why)} ×${d.mult}`).join(' · ') || 'no conditioner active';
-  const ins = (k.direction?.shown ?? []).map(x => `<tr><td>${esc0(x.label)}</td><td>${_grAg(x)}</td><td class="gr-num">${x.e}</td><td class="muted">${esc0(x.tierLabel ?? x.tier ?? '')}</td><td class="muted">${esc0(x.note ?? '')}</td></tr>`).join('');
-  el.innerHTML = `<div style="font-size:12.5px;line-height:1.5"><b>${esc0(k.plan?.lines ?? '')}</b><br>${esc0(k.plan?.direction ?? '')}</div>
-    <div class="gr-h">Range</div><div style="font-size:12px">P(beyond p75) <b>${_grPct(k.range?.pAbove75)}</b> · expected high-low ×${k.range?.mult ?? '—'} the ladder (${k.range?.expectedHl ?? '—'}% vs ${k.range?.hlP50 ?? '—'}%) · ${drv}</div>
-    ${ins ? `<div class="gr-h">Direction inputs — tested P(up) ${_grPct(k.direction.pUp)}${k.direction.story?.nLive ? ` · story (shadow, unvalidated) P(up) ${_grPct(k.direction.story.pUp)} from ${k.direction.story.nLive} reads` : ''}</div><div class="gr-scroll"><table class="gr-tbl" style="font-size:11.5px"><tr><th>input</th><th>says</th><th>weight</th><th>evidence</th><th>reading</th></tr>${ins}</table></div>` : ''}`;
+  el.innerHTML = `<div style="font-size:12.5px;line-height:1.5"><b>${esc0(k.plan?.lines ?? '')}</b></div>
+    <div class="gr-h">Range</div><div style="font-size:12px">P(beyond p75) <b>${_grPct(k.range?.pAbove75)}</b> · expected high-low ×${k.range?.mult ?? '—'} the ladder (${k.range?.expectedHl ?? '—'}% vs ${k.range?.hlP50 ?? '—'}%) · ${drv}</div>`;
 }
 function renderMacro() {
   const el = $('macro');
@@ -8294,21 +8242,24 @@ function directionFor(r) {
 // it ran at about 42% at the next close. Shape matches directionFor for the callers.
 const _DESK_DIR = { STRONG_LONG: 'up', LONG: 'up', SHORT: 'down', STRONG_SHORT: 'down', FLAT: 'flat', NEUTRAL: 'flat' };
 function _londonToday() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date()); }
+// Owner 2026-12-22 (one bias system): /api/desk-run?summary=1 is the summary of the desk run's PUBLIC book (js/deskPublic.js), so the rating here is
+// the kept bias system's call for the market (swing book and asset bias), with its read and evidence grade in head.calls. The desk run's own rating
+// is not served. REVIEW = the call is unavailable for this run: no lean is shown.
 function deskCallFor(r) {
-  const rt = deskCall?.head?.ratings?.[r.name];
-  if (!rt || deskCall.date !== _londonToday()) return null;
-  const direction = _DESK_DIR[rt] ?? 'flat';
-  return { direction, rating: rt, strength: /STRONG/.test(rt) ? 'strong' : 'normal', agree: null, total: null, desk: true,
-           why: `Desk call ${rt.replace('_', ' ')} (morning desk run ${deskCall.date}, issued ${String(deskCall.finishedAt ?? '').slice(11, 16)} UTC)` };
+  const rt = deskCall?.head?.ratings?.[r.name], k = deskCall?.head?.calls?.[r.name] ?? null;
+  if (!rt || rt === 'REVIEW' || deskCall.date !== _londonToday()) return null;
+  const direction = _DESK_DIR[rt] ?? 'flat', word = k?.call ?? rt;
+  return { direction, rating: word, strength: 'normal', agree: null, total: null, desk: true, grade: (word === 'LONG' || word === 'SHORT') ? (k?.grade ?? null) : null, label: k?.label ?? null, stale: !!k?.stale,
+           why: `The call: ${word}${k?.label && k.label !== word ? ` (${k.label})` : ''}${(word === 'LONG' || word === 'SHORT') && k?.grade ? `, ${k.grade}` : ''}${k?.stale ? ', on stale data' : ''}. The site's one bias system (swing book and asset bias), as stored with this morning's desk run (${deskCall.date}, ${String(deskCall.finishedAt ?? '').slice(11, 16)} UTC)` };
 }
 function directionChip(r) {
   const c = deskCallFor(r);
-  if (!deskCall || deskCall.date !== _londonToday()) return `<span class="chip neu" title="The desk run issues the day's call about 07:50 London; until then there is no lean on the cards.">desk call pending</span>`;
+  if (!deskCall || deskCall.date !== _londonToday()) return `<span class="chip neu" title="The bias system's call for the day is shown here once this morning's desk run has stored it (about 07:00 London); until then there is no lean on the cards.">call pending</span>`;
   if (!c) return '';
-  const face = { up: '▲ LONG', down: '▼ SHORT', flat: '— FLAT' }[c.direction];
+  const face = { up: '▲ LONG', down: '▼ SHORT', flat: c.rating === 'NO VIEW' ? 'NO VIEW' : '— FLAT' }[c.direction];
   const cls = c.direction === 'up' ? 'bull' : c.direction === 'down' ? 'bear' : 'neu';
-  const tip = [`${c.why}.`, '', `Desk view: ${deskCall.head?.headline ?? ''}`, '', 'The one lean for the day: it does not change intraday. Scored every evening on the Desk Score record (interim, few days so far). The old tape-based direction tag is in All reads.'].join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  return `<span class="chip ${cls} dir-tag ${c.strength === 'strong' ? 'dir-strong' : ''}" title="${tip}">Desk ${face}</span>`;
+  const tip = [`${c.why}.`, '', `Desk commentary: ${deskCall.head?.headline ?? ''}`, '', 'The one lean for the day: the kept bias system\'s call. "validated rule" = a validated rule is firing on its side; "untested lean" = untested inputs only, no measured edge. The old tape-based direction tag is in All reads.'].join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  return `<span class="chip ${cls} dir-tag" title="${tip}">${face}${c.grade ? ` · ${c.grade}` : ''}</span>`;
 }
 // The old direction tag: kept for All reads and its own forward ledger, not the card face.
 function tapeTagChip(r) {
@@ -12233,9 +12184,7 @@ function globalRisk() {
   return s > 0.4 ? 1 : s < -0.4 ? -1 : 0;
 }
 function thesisFor(r) {
-  const ai = aiCache[lvlKey(r.name, r.d.sym).replace('/', '')];
-  if (ai?.overallBias) { if (/LONG|BULL/i.test(ai.overallBias)) return { dir:1, label:'LONG', src:'AI call' }; if (/SHORT|BEAR/i.test(ai.overallBias)) return { dir:-1, label:'SHORT', src:'AI call' }; }
-  const g = r.d.regime;
+  const g = r.d.regime;   // 2026-12-22 (one bias on the site): the model-written overallBias no longer sets the idea
   if (g?.label === 'TREND' && g.trend_dir) { const _d = _trendDir(g.trend_dir); return { dir: _d === 'up' ? 1 : -1, label: _d === 'up' ? 'LONG' : 'SHORT', src:'HTF trend' }; }
   const bd = r.s?.bias_detail ?? '';
   const _td = _biasDir(bd);
@@ -13333,11 +13282,9 @@ async function storyAI(r) {
     aiCache[symKey] = a;
   }
   if (!a) return null;
-  const bias = a.overallBias ? `<b>${a.overallBias}</b>` : '';
-  const conv = a.convictionScore != null ? ` (conviction ${Math.round(a.convictionScore)}/10)` : a.conviction ? ` (${a.conviction})` : '';
   const firstLine = (a.tldr ?? '').split('\n').map(s => s.trim()).filter(Boolean)[0] ?? '';
   const age = a.generatedAt ? ` <span class="muted">— Analyse run ${new Date(a.generatedAt).toLocaleString()}</span>` : '';
-  return `${bias}${conv}${firstLine ? ` — ${firstLine.replace(/</g, '&lt;')}` : ''}${age}`;
+  return `${firstLine ? firstLine.replace(/</g, '&lt;') : ''}${age}`;   // the model's LONG/SHORT word and its conviction are not shown (2026-12-22, one bias on the site)
 }
 
 // Full per-pair AI analysis — the rich object we already generate (macro / yield /
@@ -13378,9 +13325,6 @@ async function loadDrawerAnalysis(r) {
     sec.style.display = 'block'; return;
   }
   const esc = s => (s ?? '').toString().replace(/</g, '&lt;');
-  const biasCls = /LONG|BULL/i.test(a.overallBias ?? '') ? 'range' : /SHORT|BEAR/i.test(a.overallBias ?? '') ? 'bear' : 'neu';
-  const bias = a.overallBias ? `<span class="chip ${biasCls}">${esc(a.overallBias)}</span>` : '';
-  const conv = a.convictionScore != null ? `<span class="muted">AI conviction ${Math.round(a.convictionScore)}/10</span>` : (a.conviction ? `<span class="muted">${esc(a.conviction)}</span>` : '');
   const head = a.headline ? `<div class="ai-head">“${esc(a.headline)}”</div>` : '';
   const macroReads = MACRO_READS.filter(([k]) => a[k] && String(a[k]).trim())
     .map(([k, ic, lbl]) => `<div class="ai-read"><div class="ai-rk"><span>${ic}</span>${lbl}</div><div class="ai-rv">${esc(a[k])}</div></div>`).join('');
@@ -13433,7 +13377,7 @@ async function loadDrawerAnalysis(r) {
   const outlookCards = hzCard(a.weeklyOutlook, a.weeklyOutlookGeneratedAt, '5-Day outlook') + hzCard(a.monthlyOutlook, a.monthlyOutlookGeneratedAt, '20-Day outlook');
   const macroBlock = macroReads ? `<div class="ai-macro">${macroReads}</div>` : '';
   const detail = `${reads}${framework}${dodont}${risks}${levels}`;
-  box.innerHTML = `<div class="ai-top">${bias}${conv}</div>${head}${brief}${macroBlock}${tradeCard}${outlookCards}` +
+  box.innerHTML = `${head}${brief}${macroBlock}${tradeCard}${outlookCards}` +
     (detail ? `<div class="ai-body" style="display:none;margin-top:10px">${detail}</div>` : '') + age;
   const body = box.querySelector('.ai-body');
   if (body) {

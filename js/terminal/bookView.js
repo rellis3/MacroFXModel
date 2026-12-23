@@ -28,10 +28,15 @@ export const EQUITY = 'EQUITY';
 export const LINE_LABEL = { EQUITY: 'Equity indices' };
 const isFx = n => FX.has(groupOf(n));
 
-/** The live cards (a direction and a size above 0), largest first. */
+/**
+ * The live cards, largest first. A card from the kept bias system (js/terminal/callOfRecord.js publicCards, owner 2026-12-22) has no size: every
+ * long or short call counts as ONE unit (signedUnits below), validated rules first, then by the system's score. A card of the old shape: a
+ * direction and a size above 0, by size.
+ */
 export function liveCards(cards) {
-  return Object.entries(cards ?? {}).filter(([, c]) => DIRN[c?.rating] && Number(c.size) > 0)
-    .sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
+  const pubRank = c => (c.tag === 'V' ? 10 : 0) + Math.abs(c.score ?? 0);
+  return Object.entries(cards ?? {}).filter(([, c]) => DIRN[c?.rating] && (c.call ? true : Number(c.size) > 0))
+    .sort((a, b) => (a[1].call || b[1].call ? pubRank(b[1]) - pubRank(a[1]) : b[1].size - a[1].size) || a[0].localeCompare(b[0]));
 }
 
 /** Signed size in the exposure engine's units (one LONG at size 1 = +1; STRONG = 1.5). */
@@ -63,15 +68,15 @@ export function exposureRows(cards) {
  *   gross:        the card's full engine units on every leg it has exposure on (exposureLegs; indices on EQUITY).
  */
 export function flowLegs(name, card, view = 'construction') {
-  const d = DIRN[card?.rating] ?? 0;
-  if (!d || !(card.size > 0)) return [];
+  const d = DIRN[card?.rating] ?? 0, size = card?.call ? 1 : card?.size;   // a kept-system card has no size: one unit per call
+  if (!d || !(size > 0)) return [];
   if (view === 'gross') {
     const u = Math.abs(signedUnits(card)), legs = exposureLegs(name);
     if (!legs.length) return groupOf(name) === 'indices' ? [{ leg: EQUITY, side: d, w: u }] : [];
     return legs.map(([leg, sign]) => ({ leg, side: d * sign, w: u }));
   }
   const legs = instrumentLegs(name) ?? ['USD'];
-  return legs.map((leg, i) => ({ leg, side: isFx(name) ? (i === 0 ? d : -d) : groupOf(name) === 'indices' ? 0 : -d, w: card.size / legs.length }));
+  return legs.map((leg, i) => ({ leg, side: isFx(name) ? (i === 0 ? d : -d) : groupOf(name) === 'indices' ? 0 : -d, w: size / legs.length }));
 }
 
 /** What the currencies' biases imply for a pair: +1 long, −1 short, 0 no view (equal biases, or no ruling on either leg). */
@@ -213,7 +218,7 @@ export function flowSvg(cards, view, { tone = '', ranking = [], ccyView = {}, se
   const cardNodes = live.map(([n, c]) => { const d = DIRN[c.rating], ag = check?.[n]?.status === 'against';
     return `<g class="bf-card${touches(n) ? '' : ' bf-dim'}" data-inst="${esc(n)}" tabindex="0" role="button" aria-label="${esc(`${n}: open the card`)}" style="cursor:pointer"><rect x="${colX[2]}" y="${ky[n].y}" width="${bw}" height="${ky[n].h}" rx="3" fill="${d > 0 ? UP : DN}"/><text x="${colX[2] + bw + 8}" y="${ky[n].y + ky[n].h / 2 + 4}" fill="${TX}" font-family="JetBrains Mono" font-size="11.5">${esc(n)} <tspan fill="${TX3}">${d > 0 ? '▲' : '▼'} ${esc(c.size)}</tspan>${ag ? `<tspan fill="${GOLD}"> · ${narrow ? 'vs view' : 'against view'}</tspan>` : ''}</text></g>`; }).join('');
   return `<svg class="bf-svg" viewBox="0 0 ${Wd} ${Math.ceil(H)}" width="100%" role="img" aria-label="how the book was built: ${esc(view)} view">${left}${right}
-${narrow ? `<text x="4" y="${top - 14}" fill="${toneCol}" font-family="JetBrains Mono" font-size="12" font-weight="700">${esc(String(tone || 'no ruling').replace('_', '-').toUpperCase())} → CURRENCIES → CARDS</text>` : `<rect x="${colX[0]}" y="${top}" width="${bw}" height="${total * scale}" rx="4" fill="${toneCol}"/><text x="${colX[0]}" y="${top - 12}" fill="${TX}" font-family="JetBrains Mono" font-size="12" font-weight="700">${esc(String(tone || 'no ruling').replace('_', '-').toUpperCase())}</text>`}
+${narrow ? `<text x="4" y="${top - 14}" fill="${toneCol}" font-family="JetBrains Mono" font-size="12" font-weight="700">DESK'S WORD: ${esc(String(tone || 'no ruling').replace('_', '-').toUpperCase())} → CURRENCIES → CARDS</text>` : `<rect x="${colX[0]}" y="${top}" width="${bw}" height="${total * scale}" rx="4" fill="${toneCol}"/><text x="${colX[0]}" y="${top - 12}" fill="${TX}" font-family="JetBrains Mono" font-size="12" font-weight="700"><title>The desk run's own regime word (an LLM ruling, commentary). The site's risk word is the core risk state: the Regime tile on the Overview and the header chip.</title>DESK'S WORD: ${esc(String(tone || 'no ruling').replace('_', '-').toUpperCase())}</text>`}
 ${ccyNodes}${cardNodes}</svg>`;
 }
 
@@ -241,12 +246,12 @@ export function currencyPanelHtml(x, { flags = [], days = null } = {}) {
   const lab = x.ccy === EQUITY ? 'Equity indices' : x.ccy;
   const roleChip = r => `<span class="chip ${r.role === 'adds' ? 'gold' : ''}" title="${r.role === 'adds' ? 'same side as the net: adds to it' : r.role === 'offsets' ? 'the other side: offsets the net' : ''}">${r.role}</span>`;
   const viewChip = r => (r.view === 'against' ? '<span class="chip gold" title="the card\'s direction is the opposite of what its two currencies\' biases imply">against view</span>' : r.view === 'agrees' ? '<span class="chip" title="the card\'s direction is what its two currencies\' biases imply">fits view</span>' : '');
-  const list = (rows, word) => (rows.length ? `<table class="bf-tbl"><thead><tr><th>${word}</th><th class="n">units</th><th></th><th></th></tr></thead><tbody>${rows.map(r => `<tr class="tt-click" data-inst="${esc(r.name)}" tabindex="0"><td class="mono"><b>${esc(r.name)}</b> <span class="muted">${esc(String(r.rating).replace('_', ' ').toLowerCase())} ${esc(r.size)}</span></td><td class="n mono ${r.contrib > 0 ? 'up' : 'dn'}">${f1(r.contrib)}</td><td>${roleChip(r)}</td><td>${viewChip(r)}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">No card is ${word.replace(/^[A-Z]/, c => c.toLowerCase())}.</p>`);
+  const list = (rows, word) => (rows.length ? `<table class="bf-tbl"><thead><tr><th>${word}</th><th class="n">units</th><th></th><th></th></tr></thead><tbody>${rows.map(r => `<tr class="tt-click" data-inst="${esc(r.name)}" tabindex="0"><td class="mono"><b>${esc(r.name)}</b> <span class="muted">${esc(String(r.rating).replace('_', ' ').toLowerCase())}${r.size == null ? '' : ` ${esc(r.size)}`}</span></td><td class="n mono ${r.contrib > 0 ? 'up' : 'dn'}">${f1(r.contrib)}</td><td>${roleChip(r)}</td><td>${viewChip(r)}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">No card is ${word.replace(/^[A-Z]/, c => c.toLowerCase())}.</p>`);
   const biasTxt = x.ccy === EQUITY ? 'The Currency Manager does not rule on equities.' : x.bias == null ? 'No ruling on this currency (traded, not debated).' : `${x.bias > 0 ? '+' : ''}${x.bias} (${x.bias >= 2 ? 'strongly bullish' : x.bias > 0 ? 'bullish' : x.bias <= -2 ? 'strongly bearish' : x.bias < 0 ? 'bearish' : 'neutral'})${x.conviction ? `, ${esc(x.conviction)} conviction` : ''}`;
   const myFlags = flags.filter(f => f.ccy === x.ccy);
   return `<div class="bf-panel"><div class="ch"><span class="lbl">${esc(lab)} in today's book</span><span class="r muted">net ${f1(x.net)} · gross ${x.gross} units</span><button class="btn bf-clear" type="button">Show all</button></div>
 <div class="tt-kv"><b>Bias</b><span>${biasTxt}</span>${x.why ? `<b>Reason</b><span>${esc(x.why)}</span>` : ''}</div>
 ${myFlags.map(f => `<div class="bf-flag"><span class="chip gold">concentration</span> ${esc(flagText(f, { days }))}</div>`).join('')}
 <div class="tt-grid2" style="margin-top:8px"><div>${list(x.long, `Long ${lab}`)}</div><div>${list(x.short, `Short ${lab}`)}</div></div>
-<p class="tt-note">Units: one LONG card at size 1 = +1 (STRONG = 1.5), as the exposure cap counts them. "Adds" = on the same side as the net, "offsets" = the other side. Tap a card for its analysis.${x.ccy !== EQUITY ? ' <a href="#" class="bf-ccy-more" data-ccymodal="' + esc(x.ccy) + '">The full currency page →</a>' : ''}</p></div>`;
+<p class="tt-note">Units: one long or short call = one unit (the bias system gives a call, not a size), so a line is a count of the calls leaning on a currency, not a position. "Adds" = on the same side as the net, "offsets" = the other side. Tap a card for its analysis.${x.ccy !== EQUITY ? ' <a href="#" class="bf-ccy-more" data-ccymodal="' + esc(x.ccy) + '">The full currency page →</a>' : ''}</p></div>`;
 }

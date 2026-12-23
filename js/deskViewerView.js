@@ -63,7 +63,7 @@ const onFn = on => (typeof on === 'function' ? on : () => false);
 // Trade-level KEYS, removed wherever they appear. `plan` and `invalidation` come back when the owner switches panel.asset.plan on.
 const TRADE_KEYS = new Set(['entry', 'entries', 'stop', 'stops', 'stopLoss', 'stop_loss', 'takeProfit', 'take_profit', 'tp', 'target', 'targets', 'riskReward', 'risk_reward', 'rr',
   'ideas', 'adjustments', 'veto']);
-const PLAN_KEYS = new Set(['plan', 'invalidation']);
+const PLAN_KEYS = new Set(['plan', 'invalidation', 'wouldChange']);   // wouldChange: the public card's "what would change the call" (js/deskPublic.js), which may carry a level, as invalidation did
 const INTERNAL_KEYS = new Set(['tokens', 'roles', 'cost', 'costs', 'stack', 'job', 'mode']);
 // Imperative trade sentences that carry a LEVEL. Narrower than TRADE_RES above on purpose: "go long the dollar" is a lean, "buy at 1.0850" is an instruction.
 const LEVEL_RES = [
@@ -203,7 +203,8 @@ function dropKeys(v, names, depth = 0) {
  * trade-sizing record, so it is removed everywhere (the live card's size row is its own switch); the trade-level keys and sentences go as in the morning book,
  * and the FULL snapshot loses the feeds that carry trade levels or the owner's record (OWNER_ONLY_FEEDS) unless the owner switched that surface on.
  */
-const SNAPSHOT_FEED_SURFACE = { 'trade-watch': ['panel.ov.tradewatch'], 'pair-select': ['panel.ov.bestpairs'], 'desk-alerts': ['panel.ov.alerts'],
+const SNAPSHOT_FEED_SURFACE = { 'trade-watch': ['panel.ov.tradewatch'], 'pair-select': [],   // its panel (Overview: best pairs) was removed 2026-12-22, so no switch opens it for the desk login
+  'desk-alerts': ['panel.ov.alerts'],
   'desk-score/record': ['panel.ov.record', 'panel.ana.track', 'panel.ana.fall', 'panel.ana.days'], 'desk-quality': ['widget.dqchip'] };
 export function sanitizeSnapshot(body, on) {
   if (!body || typeof body !== 'object') return body;
@@ -222,10 +223,9 @@ export function sanitizeSnapshot(body, on) {
 }
 
 /** The routes whose JSON a viewer receives with the trade-level fields removed: (body, on) => body. Wired in server.js (a res.json wrapper). */
-/** The bias engine (/api/bias-engine) for the desk login: every `flip` line ("what would flip it", which reads as an invalidation line) is removed unless the
- *  owner switched panel.asset.beflip on. The rest is directional analysis and is kept whole. */
-export function sanitizeBiasEngine(body, on) {
-  if (onFn(on)('panel.asset.beflip')) return body;
+/** The bias engine (/api/bias-engine) for the desk login: every `flip` line ("what would flip it", which reads as an invalidation line) is removed, always
+ *  (the switch that opened it, panel.asset.beflip, went with the engine's displays on 2026-12-22). The rest is kept whole. */
+export function sanitizeBiasEngine(body) {
   const walk = (v, depth = 0) => {
     if (Array.isArray(v)) return v.map(x => walk(x, depth + 1));
     if (!v || typeof v !== 'object' || depth > 8) return v;
@@ -236,11 +236,10 @@ export function sanitizeBiasEngine(body, on) {
   return walk(body);
 }
 /** The Desk Bias Process (/api/desk-bias-process) for the desk login: the invalidation levels (call.invalidation, system.invalidation, the card's
- *  invalidation object and the AI's allowed levels) read as stop lines, so they are removed unless the owner switched panel.bp.invalid on; the
+ *  invalidation object and the AI's allowed levels) read as stop lines, so they are always removed (the switch that opened them, panel.bp.invalid, went with the Bias process tab on 2026-12-22); the
  *  cleanest-expression lists ("how to trade the view") are never sent to the desk login (the terminal does not draw them). The rest is kept. */
-export function sanitizeBiasProcess(body, on) {
-  const inv = onFn(on)('panel.bp.invalid');
-  const drop = new Set(['cleanest', 'expression', ...(inv ? [] : ['invalidation', 'allowedInvalidations'])]);
+export function sanitizeBiasProcess(body) {
+  const drop = new Set(['cleanest', 'expression', 'invalidation', 'allowedInvalidations']);
   const walk = (v, depth = 0) => {
     if (Array.isArray(v)) return v.map(x => walk(x, depth + 1));
     if (!v || typeof v !== 'object' || depth > 8) return v;
@@ -251,9 +250,9 @@ export function sanitizeBiasProcess(body, on) {
   return walk(body);
 }
 export const VIEWER_SANITISERS = {
-  '/api/desk-bias-process': sanitizeBiasProcess,    // invalidation levels are a 'trade' surface (panel.bp.invalid)
+  '/api/desk-bias-process': sanitizeBiasProcess,    // invalidation levels and expression lists are never sent to the desk login
   '/api/desk-bias-process/rechecks': sanitizeBiasProcess,   // the rechecks carry the same invalidation keys (each track's current call)
-  '/api/bias-engine': sanitizeBiasEngine,           // the engine's flip lines are a 'trade' surface (panel.asset.beflip)
+  '/api/bias-engine': sanitizeBiasEngine,           // the engine's flip lines are never sent to the desk login
   '/api/desk-run': sanitizeRun,
   '/api/desk-run/index': body => sanitizeRunIndex(body),
   '/api/desk-update': sanitizeUpdate,

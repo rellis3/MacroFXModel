@@ -23,7 +23,8 @@ function cell(z, title) {
   const a = Math.min(1, Math.abs(z) / 2.5) * 0.55;
   return `<td class="fxf-c ${z > 0 ? 'up' : z < 0 ? 'dn' : ''}" style="--a:${a.toFixed(2)}" title="${E(title)}">${sg(z)}</td>`;
 }
-const BIAS_WORD = { 2: 'strong long', 1: 'long', 0: 'flat', '-1': 'short', '-2': 'strong short' };
+// the desk's currency read in bias words (it is desk commentary, untested, and never the call on a pair: owner 2026-12-22, one bias system)
+const BIAS_WORD = { 2: 'strongly bullish', 1: 'bullish', 0: 'neutral', '-1': 'bearish', '-2': 'strongly bearish' };
 
 /**
  * The board as HTML. payload = /api/fx-factors; bias = { CCY: number (−2..+2) } from the Head's book (the page's D.ccy[c].bias); '' when
@@ -32,7 +33,7 @@ const BIAS_WORD = { 2: 'strong long', 1: 'long', 0: 'flat', '-1': 'short', '-2':
 export function tableHtml(payload, bias = {}) {
   if (!usable(payload)) return '';
   const cols = payload.columns;
-  const head = `<tr><th class="fxf-ccy">Ccy</th>${cols.map(c => `<th title="${E(`${c.def}\nz against: ${c.zVs}. Coverage ${c.coverage}/${c.of ?? 8}${c.missing?.length ? ` (none for ${c.missing.join(', ')})` : ''}. As of ${c.asOfFrom ?? '–'}${c.asOfTo && c.asOfTo !== c.asOfFrom ? ` to ${c.asOfTo}` : ''}.${c.inComposite ? (c.orient < 0 ? ' In the composite contrarian (sign turned).' : ' In the composite.') : ' Not in the composite.'}`)}">${E(c.label)}<small>${E(c.zVs)}</small>${evTag(c.evidence)}</th>`).join('')}<th class="fxf-comp" title="${E('Equal-weight mean of the available composite factors (oriented: positioning contrarian; risk beta left out). n/of = how many it rests on, of the composite factors that apply to the currency: 7 for AUD, NZD and CAD (terms of trade), 6 for the rest.')}">Composite<small>n/of</small>${evTag(payload.compositeEvidence)}</th><th class="fxf-bias" title="The desk's current bias on the currency (the Head's book), and whether the composite agrees. The factors are an input, never the call.">Desk bias<small>vs factors</small></th></tr>`;
+  const head = `<tr><th class="fxf-ccy">Ccy</th>${cols.map(c => `<th title="${E(`${c.def}\nz against: ${c.zVs}. Coverage ${c.coverage}/${c.of ?? 8}${c.missing?.length ? ` (none for ${c.missing.join(', ')})` : ''}. As of ${c.asOfFrom ?? '–'}${c.asOfTo && c.asOfTo !== c.asOfFrom ? ` to ${c.asOfTo}` : ''}.${c.inComposite ? (c.orient < 0 ? ' In the composite contrarian (sign turned).' : ' In the composite.') : ' Not in the composite.'}`)}">${E(c.label)}<small>${E(c.zVs)}</small>${evTag(c.evidence)}</th>`).join('')}<th class="fxf-comp" title="${E('Equal-weight mean of the available composite factors (oriented: positioning contrarian; risk beta left out). n/of = how many it rests on, of the composite factors that apply to the currency: 7 for AUD, NZD and CAD (terms of trade), 6 for the rest.')}">Composite<small>n/of</small>${evTag(payload.compositeEvidence)}</th><th class="fxf-bias" title="The desk run's read of the currency (desk commentary, untested; not the call on any pair), and whether the composite agrees. The factors are an input, never the call.">Desk read<small>commentary · vs factors</small></th></tr>`;
   const rows = payload.rows.map(r => {
     const comp = r.composite ?? {}, b = fin(bias?.[r.ccy]) ? bias[r.ccy] : null, rel = factorRelation(comp.z, b);
     const cells = cols.map(c => { const f = r.factors?.[c.key] ?? {}; if (c.appliesTo && !c.appliesTo.includes(r.ccy)) return `<td class="fxf-c fxf-na fxf-nap" title="${E(`${r.ccy} ${c.label}: ${f.detail || 'does not apply'}`)}">–</td>`; return cell(f.z, `${r.ccy} ${c.label}: ${f.detail || 'no input'}${f.asOf ? ` (as of ${f.asOf})` : ''}${fin(f.z) ? `. z ${sg(f.z)} vs ${c.zVs}.` : ''}`); }).join('');

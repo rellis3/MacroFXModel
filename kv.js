@@ -649,6 +649,10 @@ function isCfKey(key) {
   // core_state_<engine>_<date> and core_state_<engine>_index: the state engines' daily write-once records (js/core/stateContract.js recordKey / indexKey,
   // server.js _coreStateTick; plans/STATE_ENGINES_SPEC.md section 5). The only history of each state as known that evening: must survive redeploys.
   if (key.startsWith('core_state_')) return true;
+  // core_rates_read_snaps_v1 (js/core/ratesRead.js: one small row a London day of the priced path per bank, the only history of the day's repricing; server.js
+  // _rrdSnapTick) and core_rates_read_decisions_v1 (the latest rate-decision print per bank, laid over a lagging publisher series: server.js _prDecisionRows).
+  // Both must survive redeploys: a reset loses the repricing history and puts a pre-decision policy rate back on the screens.
+  if (key.startsWith('core_rates_read_')) return true;
   return _CF_EXACT.has(key) || key.startsWith('journal_') || key.startsWith('ai_');
 }
 

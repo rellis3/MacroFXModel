@@ -2289,6 +2289,16 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
         const mktNm = r => (r.market_and_exchange_names ?? r.contract_market_name ?? '').trim();
         const _dateF = detectDate(disaggRows[0] ?? tffRows[0] ?? null);
 
+        // The row about four weeks before the newest, found BY DATE, not by counting rows: the CFTC sometimes publishes two reports a few days apart
+        // (14 and 16 Dec 2026), and row 4 was then only about three weeks back, so one week was counted twice in every "4-week change".
+        // Returns the first row at least 25 days older than the newest; with no usable dates it falls back to row 4.
+        function idx4w(sorted) {
+          if (!_dateF) return 4;
+          const t0 = Date.parse(String(sorted[0]?.[_dateF] ?? '').split('T')[0]);
+          if (!Number.isFinite(t0)) return 4;
+          for (let k = 1; k < sorted.length; k++) { const t = Date.parse(String(sorted[k]?.[_dateF] ?? '').split('T')[0]); if (Number.isFinite(t) && t0 - t >= 25 * 864e5) return k; }
+          return sorted.length;   // not enough history: the lookups below read undefined and give null
+        }
         function sortByDate(recs) {
           if (!_dateF) return recs;
           return [...recs].sort((a, b) => (b[_dateF] ?? '').toString().localeCompare((a[_dateF] ?? '').toString()));
@@ -2301,6 +2311,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
             if (!recs?.length) continue;
             const sorted = sortByDate(recs);
             const cur = sorted[0];
+            const i4 = idx4w(sorted);
             const mmL  = r => pi(r.m_money_positions_long_all  ?? r.m_money_positions_long  ?? r.managed_money_long_all  ?? r.mm_long);
             const mmS  = r => pi(r.m_money_positions_short_all ?? r.m_money_positions_short ?? r.managed_money_short_all ?? r.mm_short);
             const pmL  = r => pi(r.prod_merc_positions_long_all ?? r.prod_merc_positions_long ?? r.producer_long_all ?? r.prod_long);
@@ -2345,7 +2356,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
               // since last month. Null for the first four weeks of an instrument's history,
               // and null on any cached payload written before this field existed (the 7-day
               // cache is not version-bumped for an additive field) — the UI renders "—".
-              specShareChg4w: (specShare[0] != null && specShare[4] != null) ? +((specShare[0] - specShare[4]) * 100).toFixed(3) : null,
+              specShareChg4w: (specShare[0] != null && specShare[i4] != null) ? +((specShare[0] - specShare[i4]) * 100).toFixed(3) : null,
               grossRatio: mmS(cur) > 0 ? +(mmL(cur) / mmS(cur)).toFixed(2) : null,
               openInterest: oiSer[0], oiPct: eh ? pctRank(h(oiSer), oiSer[0]) : null,
               weeklyChg: pi(cur.change_in_m_money_long_all ?? cur.chg_mm_long) - pi(cur.change_in_m_money_short_all ?? cur.chg_mm_short),
@@ -2374,6 +2385,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
             if (!recs?.length) continue;
             const sorted = sortByDate(recs);
             const cur = sorted[0];
+            const i4 = idx4w(sorted);
             const levL = r => pi(r.lev_money_positions_long_all  ?? r.lev_money_positions_long  ?? r.leveraged_funds_long_all  ?? r.lev_long);
             const levS = r => pi(r.lev_money_positions_short_all ?? r.lev_money_positions_short ?? r.leveraged_funds_short_all ?? r.lev_short);
             const amL  = r => pi(r.asset_mgr_positions_long_all  ?? r.asset_mgr_positions_long  ?? r.asset_manager_long_all    ?? r.asset_long);
@@ -2431,12 +2443,12 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
               amSharePct: (eh && amShare[0] != null) ? pctRank(clean(h(amShare)), amShare[0]) : null,
               dlSharePct: (eh && dlShare[0] != null) ? pctRank(clean(h(dlShare)), dlShare[0]) : null,
               amShareZ:   (eh && amShare[0] != null) ? zScore(clean(h(amShare)), amShare[0]) : null,
-              amShareChg4w: (amShare[0] != null && amShare[4] != null) ? +((amShare[0] - amShare[4]) * 100).toFixed(3) : null,
+              amShareChg4w: (amShare[0] != null && amShare[i4] != null) ? +((amShare[0] - amShare[i4]) * 100).toFixed(3) : null,
               // "The two sides are pulling apart" needs its own number, because it is exactly
               // what a single collapsed column can never show. Positive = fast money and real
               // money moved FURTHER apart over the last month.
-              splitChg4w: (specShare[0] != null && specShare[4] != null && amShare[0] != null && amShare[4] != null)
-                ? +(((specShare[0] - amShare[0]) - (specShare[4] - amShare[4])) * 100).toFixed(3) : null,
+              splitChg4w: (specShare[0] != null && specShare[i4] != null && amShare[0] != null && amShare[i4] != null)
+                ? +(((specShare[0] - amShare[0]) - (specShare[i4] - amShare[i4])) * 100).toFixed(3) : null,
               // OI-normalised. `*Share` is the signed fraction of OI (as %), `*SharePct`
               // its percentile over the same window, `specShareZ` the z of that share.
               specShare: specShare[0] != null ? +(specShare[0] * 100).toFixed(2) : null,
@@ -2454,7 +2466,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
               // since last month. Null for the first four weeks of an instrument's history,
               // and null on any cached payload written before this field existed (the 7-day
               // cache is not version-bumped for an additive field) — the UI renders "—".
-              specShareChg4w: (specShare[0] != null && specShare[4] != null) ? +((specShare[0] - specShare[4]) * 100).toFixed(3) : null,
+              specShareChg4w: (specShare[0] != null && specShare[i4] != null) ? +((specShare[0] - specShare[i4]) * 100).toFixed(3) : null,
               grossRatio: levS(cur) > 0 ? +(levL(cur) / levS(cur)).toFixed(2) : null,
               openInterest: oiSer[0], oiPct: eh ? pctRank(h(oiSer), oiSer[0]) : null,
               // Flipped the same way as specNet above: JPY/CAD/CHF's CME contract is long the

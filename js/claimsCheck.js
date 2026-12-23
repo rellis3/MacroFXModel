@@ -132,7 +132,7 @@ export function claimsSections(run, numbers, evidence) {
   return [
     ['What the desk published (each part labelled)', publishedText(run).map(([w, t]) => `### ${w}\n${t}`).join('\n\n')],
     ['Numbers in it that were not found in the desk\'s material (found by a script; rounding allowed)', numbers.unsourced.length ? numbers.unsourced.map(u => `- ${u.raw} (${u.where}): "${u.sentence}"`).join('\n') : '(none: every number was found)'],
-    ["The desk's book", { headline: run?.head?.book?.headline, global: run?.head?.book?.global, currencies: run?.head?.book?.currencies, risks: run?.head?.book?.risks, cards: Object.fromEntries(Object.entries(run?.head?.book?.instruments ?? {}).map(([n, c]) => [n, { rating: c.rating, conviction: c.conviction, size: c.size }])) }],
+    ["The desk's book", { headline: run?.head?.book?.headline, global: run?.head?.book?.global, currencies: run?.head?.book?.currencies, risks: run?.head?.book?.risks, cards: Object.fromEntries(Object.entries(run?.head?.book?.instruments ?? {}).map(([n, c]) => [n, c.call ? { rating: c.rating, call: c.call, read: c.label, evidence: c.grade } : { rating: c.rating, conviction: c.conviction, size: c.size }])) }],
     ["The analysts' reports", Object.fromEntries(Object.entries(run?.analysts ?? {}).filter(([, a]) => a.ok).map(([id, a]) => [id, { headline: a.report.headline, points: (a.report.points ?? []).map(p => p.claim) }]))],
     ['Ideas the Evidence Book tested and found null or underpowered', nulls || '(none)'],
   ];

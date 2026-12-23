@@ -76,11 +76,15 @@ export function compare(a, b, ctx = {}) {
   if (A.strength?.h && B.strength?.h) {
     for (const w of ['4H', '1D']) {
       const x = A.strength.h[w], y = B.strength.h[w]; if (!x?.s || !y?.s) continue;
-      if (x.lead && y.lead && x.lead !== y.lead) push('strength', `lead-${w}`, 4, `${y.lead} now leads ${WINDOW[w]}`, `${x.lead} did before; ${y.lag} is last (spread ${y.spread ?? '–'}σ)`);
-      if (x.lag && y.lag && x.lag !== y.lag) push('strength', `lag-${w}`, 3, `${y.lag} is now the weakest over ${WINDOW[w]}`, `it was ${x.lag}`);
+      // a new leader or laggard is said only when its gap to the next currency clears the noise floor (2026-12-22): inside it the order flips on noise. A
+      // stored snapshot holds no 5-minute bars to measure the floor, so it is the core's stated constant (js/core/ccyStrength.js NOISE_FALLBACK, 0.25).
+      const ord = Object.entries(y.s).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1]), FLOOR = 0.25;
+      const topClear = ord.length < 2 || ord[0][1] - ord[1][1] > FLOOR, botClear = ord.length < 2 || ord.at(-2)[1] - ord.at(-1)[1] > FLOOR;
+      if (x.lead && y.lead && x.lead !== y.lead && topClear) push('strength', `lead-${w}`, 4, `${y.lead} now leads ${WINDOW[w]}`, `${x.lead} did before; ${y.lag} is last (spread ${y.spread ?? '–'} typical moves)`);
+      if (x.lag && y.lag && x.lag !== y.lag && botClear) push('strength', `lag-${w}`, 3, `${y.lag} is now the weakest over ${WINDOW[w]}`, `it was ${x.lag}`);
       // the score is a rolling window's strength read twice (then and now), not a move over that window (review 2026-11-27: "NZD moved +3.8σ over
       // the last four hours" compared the 4H score at 06:42 with the 4H score now)
-      for (const c of Object.keys(y.s)) { const d = (y.s[c] ?? NaN) - (x.s[c] ?? NaN); if (fin(d) && Math.abs(d) >= 1.2) push('strength', `${w}-${c}`, 2 + Math.abs(d), `${c}'s ${SPAN[w] ?? w} strength, then vs now: ${sg(d)}σ`, `${sg(x.s[c])}σ then, ${sg(y.s[c])}σ now (against the other seven)`); }
+      for (const c of Object.keys(y.s)) { const d = (y.s[c] ?? NaN) - (x.s[c] ?? NaN); if (fin(d) && Math.abs(d) >= 1.2) push('strength', `${w}-${c}`, 2 + Math.abs(d), `${c}'s ${SPAN[w] ?? w} strength, then vs now: ${sg(d)}×`, `${sg(x.s[c])}× then, ${sg(y.s[c])}× now (typical moves against the other seven; labelled σ until 2026-12-22, same numbers)`); }
     }
   }
   // the Fed path's next meeting

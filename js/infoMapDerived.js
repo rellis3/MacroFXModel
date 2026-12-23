@@ -698,7 +698,6 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
-     "js/terminal/deskBiasProcessView.js",
      "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/moreBoards.js",
@@ -769,7 +768,9 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/macroSubtabs.js",
+     "js/terminal/moneyGlobeFlows.js",
      "js/terminal/moreBoards.js",
      "js/terminal/regimeBoardView.js"
     ],
@@ -1302,6 +1303,7 @@ export const DERIVED = {
      "js/terminal/pricedVsDeskCore.js",
      "js/terminal/pricedVsDeskView.js",
      "js/terminal/ratePathsCore.js",
+     "js/terminal/ratesReadView.js",
      "js/terminal/tabRegistry.js",
      "js/terminal/terminalTabs.js"
     ],
@@ -1545,7 +1547,6 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/analogueView.js",
      "js/terminal/askChat.js",
-     "js/terminal/biasEngineView.js",
      "js/terminal/broadcastCore.js",
      "js/terminal/broadcastPanels.js",
      "js/terminal/cotHoloCore.js",
@@ -2046,7 +2047,9 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/dataAge.js",
+     "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/macroSubtabs.js",
+     "js/terminal/moneyGlobeFlows.js",
      "js/terminal/spreadsLibrary.js"
     ],
     "today": [],
@@ -2422,7 +2425,8 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/broadcastPanels.js",
      "js/terminal/flagsView.js",
-     "js/terminal/liveLayer.js"
+     "js/terminal/flowView.js",
+     "js/terminal/panelGuidesCore.js"
     ],
     "today": [
      "today.html"
@@ -2455,6 +2459,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/flowView.js",
+     "js/terminal/liveLayer.js",
      "js/terminal/terminalTabs.js",
      "js/terminal/whatChanged.js"
     ],
@@ -3338,10 +3343,13 @@ export const DERIVED = {
      "js/terminal/eventMovesView.js",
      "js/terminal/jarvisModBroadcast.js",
      "js/terminal/jarvisViewDayAhead.js",
+     "js/terminal/kchartEvents.js",
+     "js/terminal/kchartView.js",
      "js/terminal/monitorView.js",
      "js/terminal/morningWalkCore.js",
      "js/terminal/movedWhyCore.js",
      "js/terminal/newsView.js",
+     "js/terminal/panelGuidesCore.js",
      "js/terminal/tabGroupsCore.js",
      "js/terminal/tabRegistry.js",
      "js/terminal/terminalTabs.js",
@@ -3512,7 +3520,10 @@ export const DERIVED = {
      "js/terminal/dayAheadCore.js",
      "js/terminal/jarvisModBroadcast.js",
      "js/terminal/jarvisViewDayAhead.js",
+     "js/terminal/kchartEvents.js",
+     "js/terminal/kchartView.js",
      "js/terminal/morningWalkCore.js",
+     "js/terminal/panelGuidesCore.js",
      "js/terminal/releasesBoardView.js",
      "js/terminal/tabGroupsCore.js",
      "js/terminal/tabRegistry.js",
@@ -3707,7 +3718,6 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
-     "js/terminal/broadcastPanels.js",
      "js/terminal/newsChannelView.js",
      "js/terminal/newsSearchCore.js",
      "js/terminal/newsSearchView.js",
@@ -4550,7 +4560,6 @@ export const DERIVED = {
      "js/terminal/callOfRecord.js",
      "js/terminal/chainBoard.js",
      "js/terminal/commandCore.js",
-     "js/terminal/deskBiasProcessView.js",
      "js/terminal/goldCore.js",
      "js/terminal/helixFactCheckCore.js",
      "js/terminal/insightData.js",
@@ -4622,13 +4631,10 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/asofClock.js",
+     "js/terminal/ccyStrengthRead.js",
      "js/terminal/ccyStrengthView.js",
-     "js/terminal/flowView.js",
-     "js/terminal/fxHoloCore.js",
-     "js/terminal/fxMatrixCore.js",
      "js/terminal/fxMatrixView.js",
      "js/terminal/jarvisViewFxMatrix.js",
-     "js/terminal/liveLayerView.js",
      "js/terminal/moreBoards.js"
     ],
     "today": [],
@@ -4694,6 +4700,7 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/broadcastPanels.js",
      "js/terminal/decisionCardView.js",
      "js/terminal/ecoGridView.js",
      "js/terminal/eventMovesView.js",
@@ -4701,6 +4708,7 @@ export const DERIVED = {
      "js/terminal/fxPerfView.js",
      "js/terminal/movedWhyCore.js",
      "js/terminal/movedWhyView.js",
+     "js/terminal/ratesReadView.js",
      "js/terminal/worldBoards.js",
      "js/terminal/worldMonitorCore.js",
      "js/terminal/worldMonitorView.js"
@@ -5392,6 +5400,8 @@ export const DERIVED = {
      "js/terminal/ghostWalk.js",
      "js/terminal/jarvisFilmCore.js",
      "js/terminal/kchartCore.js",
+     "js/terminal/kchartEvents.js",
+     "js/terminal/kchartView.js",
      "js/terminal/linkedSelection.js",
      "js/terminal/oiDrill.js",
      "js/terminal/oiTime.js",
@@ -5822,5 +5832,5 @@ export const DERIVED = {
  "unclassified": [],
  "rootPageCount": 287,
  "packFeeds": 120,
- "generatedAt": "2026-12-21"
+ "generatedAt": "2026-12-23"
 };

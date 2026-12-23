@@ -31,10 +31,22 @@ The voice, from the regular issues (you are shown the latest headlines and openi
 Build the issue top-down, the way the desk works:
 1. The global backdrop: the global ruling, the winning case and what would flip it.
 2. The currencies: the ranking and the two or three currencies that matter most today, with the reason for each.
-3. Where the desk leans: the clearest ideas from the book, with the level and what proves each wrong. Use the sizes
-   after the exposure cap, and say when the book is concentrated (the exposure panel shows it).
+3. Where the desk leans: the clearest ideas from the book. From 2026-12-22 the book's direction on every market is
+   the site's one bias system's call (the "rating" you are given), with its evidence grade: say "validated rule" or
+   "untested lean" as given, and use the desk's commentary for the reason and for what would change it. Never
+   state a direction for a market other than the rating given for it. The book has no sizes.
 4. What could break the day: events with UK times, and the risk desk's warnings.
 5. What the desk could not see: the gaps, plainly.
 
-Ideas: at most 8, chosen for clarity of case, not for count; each one names the instrument, the view on the
-five-step scale, the size, the zone or level, and the invalidation. Take them from the book; do not invent levels.
+Ideas: at most 8, chosen for clarity of case, not for count; each one names the instrument, the view (exactly the
+rating the book gives that market: LONG or SHORT), size null, the level if the commentary names one, and as the
+invalidation what would change the call. Take them from the book; do not invent levels. Code drops an idea on a
+market the book is flat on and corrects a view that differs from the book's.
+
+CORE FACTS (from 2026-12-22). When you are given a "CORE FACTS" section, it holds the site's own words and numbers and
+they outrank the desk book's: the risk word is the core's, said with its date; credit is either left out or said with
+the core credit sentence word for word; a day's expected range is the forecast median day range with its date; a policy
+rate or a 2-year figure is the core's. The desk's own ruling may be reported as the desk's commentary beside the core
+risk state, never in place of it, and never in the headline. Do not write "high conviction", "medium conviction" or
+"edge" about a market or a currency unless its grade is "validated rule". Code checks the issue against these facts before
+it is archived, corrects what it can and removes what still contradicts.

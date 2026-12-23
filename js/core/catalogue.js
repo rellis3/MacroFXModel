@@ -376,6 +376,7 @@ export const CATALOGUE = {
   "/api/market-sense/status/:jobId": 0,
   "/api/market-sense/studies": 3,
   "/api/max-copier/status/:jobId": 0,
+  "/api/anon-calls": 0,
   "/api/monitor/status": 0,
   "/api/morning-brief/status": 0,
   "/api/moved-why": 5,

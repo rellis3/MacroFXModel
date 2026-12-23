@@ -81,3 +81,65 @@ console.log('yield2y core: ok');
   assert2.equal(await readStore({ get: async () => null }), null);
   console.log('yield2y readStore: ok');
 }
+
+// core-y2-2 (2026-12-22): honest staleness (more than 2 business days = fail, withheld, the source named) and the change-based estimate
+{
+  const { coreStore: cs, estimateOf, FRESH_MAX_BD, QUALITY, VERSION } = await import('./yield2y.js');
+  const { nowcastY2, businessDaysOld } = await import('./swingBook.js');
+  const { proxyBars } = await import('../yield2y.js');
+  assert.equal(FRESH_MAX_BD, 2); assert.equal(VERSION, 'core-y2-2'); assert.ok(QUALITY.some(q => q.id === 'fresh' && q.fail));
+  const biz = (end, k) => { const out = []; for (let t = Date.parse(`${end}T00:00:00Z`); out.length < k; t -= 864e5) { const d = new Date(t).getUTCDay(); if (d !== 0 && d !== 6) out.unshift(new Date(t).toISOString().slice(0, 10)); } return out; };
+  const flat = (end, v = 3) => biz(end, 30).map((date, i) => ({ date, value: v + (i % 4) * 0.01 }));
+  // the threshold, on Tuesday 2026-12-22 evening: Monday's print = 1 business day, Friday's = 2 (the most a next-day publisher shows), Thursday's = 3
+  const t = Date.parse('2026-12-22T19:45:00Z');
+  const th = cs({ generatedAt: '2026-12-22T18:31:00Z', byCcy: {
+    USD: { ok: true, source: 'US Treasury', points: flat('2026-12-21') }, EUR: { ok: true, source: 'ECB', points: flat('2026-12-18') },
+    GBP: { ok: true, source: 'BoE GLC nominal spot curve, 2y', points: flat('2026-12-17') },
+    CHF: { ok: false, error: 'HTTP 500', source: 'SNB rendoeid', points: flat('2026-11-30') } } }, t);
+  assert.equal(th.data.ccys.USD.ok, true); assert.equal(th.quality.byKey.USD, 'pass');
+  assert.equal(th.data.ccys.EUR.ok, true); assert.equal(th.data.ccys.EUR.level, flat('2026-12-18').at(-1).value);   // 2 business days: held
+  assert.equal(th.data.ccys.GBP.ok, false); assert.equal(th.data.ccys.GBP.level, null); assert.equal(th.data.ccys.GBP.chg5dBp, null); assert.equal(th.quality.byKey.GBP, 'fail');
+  assert.match(th.data.ccys.GBP.withheld, /newest official print \(2026-12-17\) is 3 business days old, limit 2: BoE GLC nominal spot curve, 2y has published nothing newer/);
+  assert.equal(th.data.ccys.GBP.date, '2026-12-17');                                                         // the date of the print it would not show stays visible
+  assert.match(th.data.ccys.CHF.withheld, /16 business days old, limit 2: SNB rendoeid has published nothing newer, and the last fetch failed \(HTTP 500\)/);
+  assert.ok(th.quality.issues.some(x => x.key === 'CHF' && x.id === 'fresh' && x.status === 'fail'));
+  assert.equal(th.stale, true); assert.match(th.staleWhy, /withheld: GBP 2026-12-17 \(5d\), CHF 2026-11-30/);
+  assert.ok(th.notes.some(n => /^GBP: withheld \(GBP 2y: the newest official print/.test(n)));
+  assert.deepEqual(checkEnvelope(th), []);
+  // weekends never count: Friday's print on Sunday and on Monday morning; Tuesday morning it is 2 (held), Wednesday 3 (withheld)
+  const fri = { generatedAt: '2026-12-18T23:41:00Z', byCcy: { USD: { ok: true, source: 'US Treasury', points: flat('2026-12-18') } } };
+  for (const [at, bd, ok] of [['2026-12-20T12:00:00Z', 0, true], ['2026-12-21T06:00:00Z', 1, true], ['2026-12-22T06:00:00Z', 2, true], ['2026-12-23T06:00:00Z', 3, false]]) {
+    assert.equal(businessDaysOld('2026-12-18', at.slice(0, 10)), bd); assert.equal(cs(fri, Date.parse(at)).data.ccys.USD.ok, ok, at); }
+
+  // the estimate: the official series a day behind, a same-day proxy at another level moving twice as far
+  const days = biz('2026-12-22', 81), bund = days.map((date, i) => ({ date, value: 3.05 + 0.05 * Math.sin(i * 1.7) + 0.03 * Math.cos(i * 0.6) }));
+  const ecb = bund.slice(0, -1).map(p => ({ date: p.date, value: Math.round((2.95 + 0.5 * (p.value - bund[0].value)) * 1e6) / 1e6 }));
+  const proxy = { ok: true, source: 'Bundesbank 2y Bund term-structure point', series: 'BBK:BBSIS.ZST.R02XX', url: 'u', points: bund, last: bund.at(-1) };
+  const st = { generatedAt: '2026-12-22T18:31:00Z', byCcy: { EUR: { ok: true, source: 'ECB YC SR_2Y (euro-area AAA)', points: ecb, proxy }, USD: { ok: true, source: 'US Treasury', points: flat('2026-12-21') } } };
+  const e = cs(st, t), eur = e.data.ccys.EUR;
+  assert.deepEqual(checkEnvelope(e), []);
+  assert.equal(eur.ok, true); assert.equal(eur.date, '2026-12-21'); assert.equal(eur.level, ecb.at(-1).value);   // level and date stay the official print
+  assert.equal(eur.estimate.estimated, true); assert.equal(eur.estimate.date, '2026-12-22'); assert.equal(eur.estimate.fromDate, '2026-12-21'); assert.equal(eur.estimate.fromLevel, ecb.at(-1).value);
+  assert.deepEqual(eur.estimate.points.map(p => [p.date, p.estimated, p.source]), [['2026-12-22', true, proxy.source]]);
+  assert.equal(eur.estimate.source, proxy.source); assert.equal(eur.estimate.series, 'BBK:BBSIS.ZST.R02XX'); assert.ok(Math.abs(eur.estimate.slope - 0.5) < 0.01); assert.ok(eur.estimate.r2 >= 0.99);
+  const want = ecb.at(-1).value + 0.5 * (bund.at(-1).value - bund.at(-2).value);
+  assert.ok(Math.abs(eur.estimate.level - want) < 2e-4); assert.ok(Math.abs(eur.estimate.level - bund.at(-1).value) > 0.05);   // the change, never the proxy's level
+  assert.equal(eur.estimate.chgBp, Math.round((eur.estimate.level - ecb.at(-1).value) * 1000) / 10);
+  assert.deepEqual(eur.newest, { date: '2026-12-22', estimated: true }); assert.deepEqual(e.data.ccys.USD.newest, { date: '2026-12-21', estimated: false }); assert.equal(e.data.ccys.USD.estimate, null);
+  assert.match(eur.estimate.note, /^2y for EUR estimated from Bundesbank 2y Bund term-structure point change on 2026-12-22: /);
+  assert.ok(e.notes.some(n => n.startsWith('2y for EUR estimated from Bundesbank')));
+  assert.ok(e.sources.some(s => s.id === 'yield2y_daily_v1:EUR:proxy' && /estimate/.test(s.label) && s.asOf === '2026-12-22T00:00:00.000Z'));
+  // one number: the swing book's own read of the same store at the next midnight
+  const book = nowcastY2(ecb, proxyBars(bund), '2026-12-23');
+  assert.equal(Math.round(book.est.at(-1).value * 1e4) / 1e4, eur.estimate.level); assert.equal(book.est.at(-1).est, true);
+  // nothing to estimate once the official print is in; a short overlap or a dead proxy gives a reason, never a number
+  const caught = estimateOf('EUR', [...ecb, { date: '2026-12-22', value: 2.97 }], proxy, t);
+  assert.equal(caught.estimated, false); assert.deepEqual(caught.points, []); assert.match(caught.why, /as new as the proxy \(2026-12-22\)/);
+  assert.match(estimateOf('EUR', ecb, { ...proxy, points: bund.slice(-20) }, t).why, /only \d+ overlapping days/);
+  assert.match(estimateOf('EUR', ecb, { ...proxy, points: bund.slice(0, 70) }, t).why, /no bar after 2026-12-07/);
+  assert.equal(estimateOf('EUR', ecb, null, t), null); assert.equal(estimateOf('EUR', ecb, { points: [] }, t), null);
+  // a proxy never rescues a stale official series from the fresh check: judged on the official print
+  const old = cs({ generatedAt: '2026-12-22T18:31:00Z', byCcy: { EUR: { ok: true, source: 'ECB YC SR_2Y (euro-area AAA)', points: ecb.slice(0, -2), proxy } } }, t).data.ccys.EUR;
+  assert.equal(old.ok, false); assert.match(old.withheld, /3 business days old/); assert.equal(old.estimate.estimated, true); assert.equal(old.estimate.points.length, 3);
+  console.log('yield2y fresh + estimate: ok');
+}

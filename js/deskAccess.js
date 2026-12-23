@@ -60,16 +60,14 @@ export const VIEWER_SURFACE_ROUTES = [
   ['/api/thesis-reality', ['panel.charts.ranking', 'panel.changed.thesis']],
   ['/api/desk-paper', ['panel.changed.paper']],
   ['/api/trade-watch', ['panel.ov.tradewatch']],   // strip.zone retired 2026-11-24: the tape no longer carries the watcher's notes
-  ['/api/pair-select', ['panel.ov.bestpairs']],
   ['/api/desk-quality', ['widget.dqchip']],
   ['/api/desk-alerts', ['panel.ov.alerts']],
   ['/api/desk-news-searches', ['panel.news.saved']],   // the News tab's saved searches (preview feature, read only for the desk login)
   ['/api/desk-monitors', ['tab.monitor']],   // the Monitor tab's saved market lists (preview feature, read only for the desk login; the owner always has it)
   ['/api/desk-workspaces', ['tab.workspace']],   // the Workspace tab's saved layouts (preview feature; the owner always has it)
+  // 2026-12-22 (owner: one bias on the site): /api/pair-select and /api/desk-bias-process* backed panels that were removed from the terminal, so no switch
+  // opens them for the desk login any more; they stay denied by their prefixes above (the routes still run for the owner and the forward records).
   ['/api/desk-alert-rules', ['widget.alerts']],  // the list of alert rules, read only: only the owner may change them (js/deskAlertRules.js)
-  ['/api/desk-bias-process', ['tab.bprocess']],   // the Bias process cards (preview: a direction read with no forward record yet); the invalidation keys are removed unless panel.bp.invalid is on (js/deskViewerView.js)
-  ['/api/desk-bias-process/rechecks', ['tab.bprocess']],   // the day's intraday rechecks of the cards (same surface as the cards; invalidation keys removed by js/deskViewerView.js)
-  ['/api/desk-bias-process/h2h', ['panel.bp.h2h', 'panel.bp.review']],   // its head to head and weekly review: the scored record (pnl). The LONGEST matching prefix decides, so the tab switch alone does not open this
 ];
 
 /** POSTs that back a SWITCHABLE preview surface: refused for the desk login unless the owner switched one of the listed surfaces on. The route itself checks again. */

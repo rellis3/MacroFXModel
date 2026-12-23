@@ -194,9 +194,11 @@ export function composePicto({ run, base = {}, stress = null, map = null } = {},
   const pEv = evs.length ? `<div class="ev">${calendar(74)}<ul class="ck">${evs.map(e => `<li>${tick}<span><b class="tm">${ukDay(e.ms) === today ? '' : esc(dayOf(e.ms)) + ' '}${esc(hhmm(e.ms))}</b> ${esc(e.country ?? '')} ${esc(short(e.event, 30))}</span></li>`).join('')}</ul></div>` : '';
 
   // the desk's view: the largest live cards
-  const live = Object.entries(b.instruments ?? {}).filter(([, c]) => DIR[c.rating] && c.size > 0), wt = c => c.size * (CONV[c.conviction] ?? 0.8) * Math.abs(DIR[c.rating]);
+  // a PUBLIC book (js/deskPublic.js, owner 2026-12-22): the calls are the site's one bias system's, with an evidence grade and no size
+  const pub = !!b.call;
+  const live = Object.entries(b.instruments ?? {}).filter(([, c]) => DIR[c.rating] && (pub ? true : c.size > 0)), wt = c => (pub ? (c.tag === 'V' ? 100 : 0) + Math.abs(c.score ?? 0) + 0.001 : c.size * (CONV[c.conviction] ?? 0.8) * Math.abs(DIR[c.rating]));
   const top = live.sort((x, y) => wt(y[1]) - wt(x[1])).slice(0, 4);
-  const pView = top.length ? `<ul class="ck vw">${top.map(([n, c]) => { const d = DIR[c.rating] > 0, gr = grade(c), inv = c.plan?.invalidation ?? c.invalidation; return `<li>${tick}<span><b class="${d ? 'up' : 'dn'}">${d ? 'Long' : 'Short'} ${esc(instName(n))}</b>${gr ? ` (${gr} conviction)` : ''}${inv ? ` <span class="mut">· wrong ${esc(short(String(inv).replace(/^\s*(?:a\s+)?(?:daily\s+|hourly\s+)?close\s+/i, ''), 22))}</span>` : ''}</span></li>`; }).join('')}</ul>` : '';
+  const pView = top.length ? `<ul class="ck vw">${top.map(([n, c]) => { const d = DIR[c.rating] > 0, gr = grade(c), inv = c.plan?.invalidation ?? c.invalidation; return `<li>${tick}<span><b class="${d ? 'up' : 'dn'}">${d ? 'Long' : 'Short'} ${esc(instName(n))}</b>${pub ? ` (${esc(c.grade ?? 'untested lean')})` : gr ? ` (${gr} conviction)` : ''}${inv ? ` <span class="mut">· wrong ${esc(short(String(inv).replace(/^\s*(?:a\s+)?(?:daily\s+|hourly\s+)?close\s+/i, ''), 22))}</span>` : ''}</span></li>`; }).join('')}</ul>` : '';
 
   // the bottom line: the opening's first sentence, else the ruling's summary
   const bottom = short(nl?.standfirst ?? g.summary ?? '', 170);

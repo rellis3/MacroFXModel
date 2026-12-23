@@ -18,8 +18,8 @@ ${BLOCK('panel.ov.book')}${BLOCK('panel.ov.playbooks')}${BLOCK('panel.ov.movedwh
 <div class="grid g2" id="g-top">${BLOCK('panel.ov.regime')}${BLOCK('panel.ov.releases')}</div>
 <div class="sec" id="h-news"><h2>News and events</h2></div>${BLOCK('panel.ov.wire')}
 <div class="ov-more" id="ovmore"><button type="button" class="ov-more-btn" data-ovmore>More on the day</button><div class="ov-more-body" id="ovmorebody">${BLOCK('panel.ov.hero', '<div class="card hero"><div class="hhead"><span class="lbl">The desk\'s world · 2026-11-16</span><h2>USD strongest, NZD weakest</h2></div></div>')}${BLOCK('panel.ov.booktape')}${BLOCK('panel.ov.bookintel', '<div id="bkintel">book intel</div>')}
-<div class="grid g2" id="g-col">${BLOCK('panel.ov.strength')}${BLOCK('panel.ov.engine')}${BLOCK('panel.ov.exposure')}${BLOCK('panel.ov.record')}</div>
-${BLOCK('panel.ov.week')}${BLOCK('panel.ov.bestpairs')}<div id="xo">${BLOCK('panel.ov.riskstate')}${BLOCK('panel.ov.em')}${BLOCK('panel.ov.alerts')}${BLOCK('panel.ov.ccystrength')}${BLOCK('panel.ov.priceread')}</div>${BLOCK('panel.ov.dayshape')}
+<div class="grid g2" id="g-col">${BLOCK('panel.ov.strength')}${BLOCK('panel.ov.exposure')}${BLOCK('panel.ov.record')}</div>
+${BLOCK('panel.ov.week')}<div id="xo">${BLOCK('panel.ov.riskstate')}${BLOCK('panel.ov.em')}${BLOCK('panel.ov.alerts')}${BLOCK('panel.ov.ccystrength')}${BLOCK('panel.ov.priceread')}</div>${BLOCK('panel.ov.dayshape')}
 ${BLOCK('panel.ov.tradewatch')}${BLOCK('panel.ov.riskwarn')}</div></div>`;
 
 function setup({ isOn = () => true, hash = '', saved = null, hero = null, phone = false } = {}) {
@@ -115,7 +115,7 @@ test('the map starts folded on every section and device until the owner opens it
 test('choosing a section shows its blocks only, remembers it, and puts it in the address', () => {
   const { sec, win, store, open, doc } = setup();
   doc.fire('click', sec.querySelector('[data-ovsub="currencies"]'));
-  assert.deepEqual(open().filter(id => id !== 'panel.ov.hero').sort(), ['panel.ov.ccystrength', 'panel.ov.engine', 'panel.ov.exposure', 'panel.ov.priceread', 'panel.ov.strength'].sort());
+  assert.deepEqual(open().filter(id => id !== 'panel.ov.hero').sort(), ['panel.ov.ccystrength', 'panel.ov.exposure', 'panel.ov.priceread', 'panel.ov.strength'].sort());
   assert.equal(store.getItem(LS_KEY), 'currencies');
   assert.equal(win.location.hash, '#overview/currencies');
   assert.equal(pressed(sec, 'currencies'), 'true');
@@ -147,7 +147,7 @@ test('the remembered section opens on the next visit; a #overview/ address wins 
 });
 
 test('a section whose blocks are all off for the session is not offered; with one section left there is no pill row, no fold bar and nothing is hidden', () => {
-  const deskOff = new Set(['panel.ov.record', 'panel.ov.bestpairs', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.alerts']);   // what a desk login does not get
+  const deskOff = new Set(['panel.ov.record', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.alerts']);   // what a desk login does not get
   const a = setup({ isOn: id => !deskOff.has(id) });
   assert.equal(a.sec.querySelectorAll('[data-ovsub]').length, 5, 'The desk keeps book intelligence, so it is still offered');
   const keep = new Set(['panel.ov.book', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire', 'panel.ov.hero']);

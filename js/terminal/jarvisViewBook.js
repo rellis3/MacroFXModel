@@ -181,10 +181,10 @@ function overlay(ctx, g, api, H, camera, recs) {
   ctx.textAlign = 'left'; ctx.globalAlpha = fade; ctx.fillStyle = C.blue; ctx.font = `600 ${cp ? 13 : 15}px ui-monospace,monospace`;
   ctx.fillText("THE DESK'S BOOK", 16, ty);
   ctx.font = '11px ui-monospace,monospace'; ctx.fillStyle = C.tx2;
-  ctx.fillText(`${cp ? 'desk calls' : "the desk's own written calls"}${B.date ? `, ${B.date}` : ''}${B.date && B.date !== todayLondon() ? (cp ? ' (latest run)' : ' (the latest run, not today)') : ''}`, 16, ty + 16);
+  ctx.fillText(`${B.pub ? (cp ? 'bias system calls' : "the bias system's calls (the site's one call per market)") : cp ? 'desk calls' : "the desk's own written calls"}${B.date ? `, ${B.date}` : ''}${B.date && B.date !== todayLondon() ? (cp ? ' (latest run)' : ' (the latest run, not today)') : ''}`, 16, ty + 16);
   let x = 16; const y2 = ty + 32;
   for (const [txt, c] of [[`${s.long} long`, C.up], [`${s.short} short`, C.dn], [`${s.neutral} neutral`, C.tx], [`${s.unreviewed + s.unknown} ${B.partial ? 'flat' : 'not reviewed'}`, C.tx2]]) { ctx.fillStyle = c; ctx.fillText(txt, x, y2); x += ctx.measureText(txt).width + 14; }
-  if (!B.partial && s.topConv && !cp) { ctx.fillStyle = C.tx; ctx.fillText(`highest conviction: ${s.topConv} (${s.top.slice(0, 4).map(k => marketName(k, { short: true })).join(', ')}${s.top.length > 4 ? ' ...' : ''})`, 16, y2 + 16); }
+  if (!B.partial && s.topConv && !cp) { ctx.fillStyle = C.tx; ctx.fillText(`${B.pub ? (s.topConv === 'high' ? 'validated rule firing' : 'untested leans only') : `highest conviction: ${s.topConv}`} (${s.top.slice(0, 4).map(k => marketName(k, { short: true })).join(', ')}${s.top.length > 4 ? ' ...' : ''})`, 16, y2 + 16); }
   const moved = B.rows.filter(r => r.move != null).length; ctx.fillStyle = C.tx2; ctx.fillText(moved ? `today's move read for ${moved} of ${B.rows.length} markets` : "no read of today's move yet (no bars since the open)", 16, y2 + (B.partial || !s.topConv || cp ? 16 : 32));
   // the card
   if (sel) card(ctx, g, sel);
@@ -201,10 +201,11 @@ function card(ctx, g, sel) {
   ctx.globalAlpha = fade * 0.82; ctx.fillStyle = 'rgba(0,0,0,0.82)'; ctx.fillRect(x - 8, y - 18, w + 8, h);
   ctx.globalAlpha = fade * 0.7; ctx.strokeStyle = tone(C, sel); ctx.lineWidth = 1; ctx.strokeRect(x - 7.5, y - 17.5, w + 7, h - 1);
   ctx.textAlign = 'left'; ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.font = `600 ${cp ? 11 : 12}px ui-monospace,monospace`;
-  ctx.fillText(`${marketName(sel.key, cp ? { short: true } : undefined)} · the desk's call: `, x, y); const lw = ctx.measureText(`${marketName(sel.key, cp ? { short: true } : undefined)} · the desk's call: `).width;
+  const callLbl = sel.grade !== undefined ? 'the call: ' : "the desk's call: ";
+  ctx.fillText(`${marketName(sel.key, cp ? { short: true } : undefined)} · ${callLbl}`, x, y); const lw = ctx.measureText(`${marketName(sel.key, cp ? { short: true } : undefined)} · ${callLbl}`).width;
   ctx.fillStyle = tone(C, sel); ctx.fillText(`${word(sel)}${sel.strong ? ' (strong)' : ''}`, x + lw, y);
   ctx.fillStyle = C.tx2; ctx.font = '11px ui-monospace,monospace';
-  ctx.fillText(`conviction ${convWord({ conviction: sel.conv }) ?? 'n/a'}${sel.size != null ? ` · size ${sel.size}` : ''}${sel.updated ? ` · updated in session, was ${String(sel.was ?? '').replace('_', ' ').toLowerCase()}` : ''} · today ${sel.move == null ? 'no read' : `${sel.move >= 0 ? '+' : ''}${sel.move.toFixed(1)}x usual move`}`, x, y + 16);
+  ctx.fillText(`${sel.grade !== undefined ? `evidence: ${sel.grade ?? (sel.noView ? 'no view' : 'flat')}${sel.label ? ` · ${String(sel.label).toLowerCase()}` : ''}` : `conviction ${convWord({ conviction: sel.conv }) ?? 'n/a'}`}${sel.size != null ? ` · size ${sel.size}` : ''}${sel.updated ? ` · updated in session, was ${String(sel.was ?? '').replace('_', ' ').toLowerCase()}` : ''} · today ${sel.move == null ? 'no read' : `${sel.move >= 0 ? '+' : ''}${sel.move.toFixed(1)}x usual move`}`, x, y + 16);
   lines.forEach((s, i) => ctx.fillText(s, x, y + 36 + i * 14));
   ctx.textAlign = 'right'; ctx.fillStyle = C.tx2; ctx.fillText('close ×', x + w - 6, y); g.hit('bk:clear', x + w - 26, y - 4);
 }
@@ -214,16 +215,16 @@ function key(ctx, g, B) {
   const y = H - (cp ? 128 : 104); backdrop(ctx, g, 0, y - 18, g.W, cp ? 80 : 76);
   if (cp) {
     ctx.fillStyle = C.up; ctx.fillText('▲ long rises', 16, y); ctx.fillStyle = C.dn; ctx.fillText('▼ short hangs', 112, y); ctx.fillStyle = C.tx2; ctx.fillText('· plinth = flat', 216, y);
-    ctx.fillText(B.partial ? 'width: conviction not in this feed' : 'width + rings = conviction (low/med/high)', 16, y + 15);
+    ctx.fillText(B.pub ? 'wide + 3 rings = validated rule · narrow = untested lean' : B.partial ? 'width: conviction not in this feed' : 'width + rings = conviction (low/med/high)', 16, y + 15);
     ctx.fillStyle = C.cy; ctx.fillText("cyan bar = today's move vs usual (the only scale)", 16, y + 30);
-    ctx.fillStyle = C.gold; ctx.fillText("The desk's own calls: a description, not a forecast.", 16, y + 45);
+    ctx.fillStyle = C.gold; ctx.fillText(B.pub ? "The bias system's calls: a description, not a forecast." : "The desk's own calls: a description, not a forecast.", 16, y + 45);
     return;
   }
   ctx.fillStyle = C.up; ctx.fillText('▲ green rises = long', 16, y); ctx.fillStyle = C.dn; ctx.fillText('▼ red hangs = short', 178, y); ctx.fillStyle = C.tx2;
   ctx.fillText('· low plinth = flat: solid "Neutral - reviewed", dashed "Not reviewed" · click a tower for the card · drag to orbit', 334, y);
-  ctx.fillText(B.partial ? 'every call is one height (direction only) · conviction is not in the summary feed, so towers are hollow and say n/a' : 'every call is one height (direction only) · conviction = tower width, brightness and rings at its foot (1 low, 2 medium, 3 high)', 16, y + 16);
+  ctx.fillText(B.pub ? 'every call is one height (direction only) · evidence = tower width and rings at its foot: wide with 3 rings = a validated rule firing, narrow with 1 = an untested lean (no measured edge)' : B.partial ? 'every call is one height (direction only) · conviction is not in the summary feed, so towers are hollow and say n/a' : 'every call is one height (direction only) · conviction = tower width, brightness and rings at its foot (1 low, 2 medium, 3 high)', 16, y + 16);
   ctx.fillStyle = C.cy; ctx.fillText("cyan bar = what the market did today, open to close against its usual move (notch = 1x usual, gold cap = clipped at 3x). No shared scale: only the cyan bar is measured.", 16, y + 32);
-  ctx.fillStyle = C.gold; ctx.fillText("The desk's own written calls, not a forecast. The bias engine is not drawn here: only the desk's direction.", 16, y + 48);
+  ctx.fillStyle = C.gold; ctx.fillText(B.pub ? "The site's one bias system's calls (swing book and asset bias), not a forecast. The desk run's own rating is not drawn." : "The desk's own written calls, not a forecast. The bias engine is not drawn here: only the desk's direction.", 16, y + 48);
 }
 
 const hologram = glView({
@@ -251,10 +252,10 @@ registerJarvisModule({
       if (!B) { pane.innerHTML = "<h3>THE DESK'S BOOK</h3><p>No desk book for today yet.</p>"; return; }
       const s = B.sum, order = { long: 0, short: 1, neutral: 2, unreviewed: 3, unknown: 3 }, rows = [...B.rows].sort((a, b) => order[a.state] - order[b.state] || b.h - a.h || a.key.localeCompare(b.key));
       const calls = rows.filter(r => r.call !== 0);
-      pane.innerHTML = `<h3>THE DESK'S BOOK${B.date ? ` · ${esc(B.date)}` : ''}</h3><p>The desk's own written calls, not a forecast and not the bias engine. ${s.calls} calls (${s.long} long, ${s.short} short); ${s.neutral} reviewed and neutral; ${s.unreviewed + s.unknown} ${B.partial ? 'flat' : 'not reviewed'}.</p>
-<p class="jv-sub">Every call's tower is the same height (it only shows long or short); conviction is its width and the rings at its foot. The thin cyan bar beside it is today's measured move against its usual move, the only height that measures anything.</p>
+      pane.innerHTML = `<h3>${B.pub ? 'THE CALLS' : "THE DESK'S BOOK"}${B.date ? ` · ${esc(B.date)}` : ''}</h3><p>${B.pub ? "The site's one bias system's call per market (swing book and asset bias), not a forecast." : "The desk's own written calls, not a forecast and not the bias engine."} ${s.calls} calls (${s.long} long, ${s.short} short); ${s.neutral} ${B.pub ? 'flat' : 'reviewed and neutral'}; ${s.unreviewed + s.unknown} ${B.pub ? 'no view' : B.partial ? 'flat' : 'not reviewed'}.</p>
+<p class="jv-sub">Every call's tower is the same height (it only shows long or short); ${B.pub ? 'its evidence grade (validated rule, or untested lean)' : 'conviction'} is its width and the rings at its foot. The thin cyan bar beside it is today's measured move against its usual move, the only height that measures anything.</p>
 <div class="jv-row"><button type="button" data-b="go">SHOW THE TOWERS</button></div>
-<table class="jv-tab"><thead><tr><th>market</th><th>the desk's call</th><th>conviction</th></tr></thead><tbody>${calls.map(r => `<tr><td>${esc(marketName(r.key))}</td><td>${esc(word(r))}${r.strong ? ' (strong)' : ''}</td><td>${esc(r.conv ?? 'n/a')}</td></tr>`).join('') || '<tr><td colspan="3">No long or short calls today.</td></tr>'}</tbody></table>`;
+<table class="jv-tab"><thead><tr><th>market</th><th>${B.pub ? 'the call' : "the desk's call"}</th><th>${B.pub ? 'evidence' : 'conviction'}</th></tr></thead><tbody>${calls.map(r => `<tr><td>${esc(marketName(r.key))}</td><td>${esc(word(r))}${r.strong ? ' (strong)' : ''}</td><td>${esc(B.pub ? r.grade ?? 'n/a' : r.conv ?? 'n/a')}</td></tr>`).join('') || '<tr><td colspan="3">No long or short calls today.</td></tr>'}</tbody></table>`;
       pane.querySelector('[data-b="go"]').onclick = () => api.setView('book');
     });
   },

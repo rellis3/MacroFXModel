@@ -30,7 +30,10 @@ export const QUALITY = [
   { id: 'step', what: 'each meeting step is a size a central bank moves by', warn: 'over 75bp', fail: 'over 500bp (units fault)' },
   { id: 'cum', what: 'the cumulative path stays inside what is priced in practice', warn: 'over 300bp', fail: 'over 1000bp (units fault)' },
   { id: 'week', what: 'the 12-month week change', warn: 'over 75bp in a week (possible in a shock: check)' },
+  { id: 'policy-base', what: 'the policy rate the path is measured against is at least as new as the bank\'s latest decision date (checked when the first meeting\'s step is over 35bp)',
+    fail: 'a first-meeting step over 35bp against a policy rate dated before the latest decision (or one a decision print disagrees with): the "priced" figure includes a move already made, or one being decided today' },
 ];
+export const STALE_BASE_STEP_BP = 35;   // 2026-12-22: the ECB read +58.9bp "priced for the next meeting" five days after it moved 25bp, against a 2.50 the publisher had not changed; the 75bp step warn let it pass
 
 export const DATASET = 'cb-pricing', VERSION = 'core-cbp-1';
 export const FUTURES_KV = 'cb_rate_futures_v1';
@@ -73,7 +76,8 @@ export function coreStore(pricing, now = Date.now()) {
     const meetings = (b.meetings ?? []).map(m => ({ date: m.date, rate: m.rate ?? null, stepBp: r1(num(m.stepBp)), cumBp: r1(num(m.cumBp)), prob: fin(num(m.prob)) ? num(m.prob) : null, w1Bp: r1(num(m.w1Bp)), sinceBp: r1(num(m.sinceBp)) }));
     const priced = b.status === 'priced' && meetings.length > 0, n0 = meetings[0];
     const bank = {
-      ccy: b.ccy, bank: b.bank, policy: b.policy ?? null, status: priced ? 'priced' : 'calendar-only',
+      ccy: b.ccy, bank: b.bank, policy: b.policy ?? null, policyAsOf: b.policyAsOf ?? null, lastDecision: b.lastMeeting ?? null,
+      ...(pricing?.policyWarnings?.[b.ccy] ? { policyWarning: pricing.policyWarnings[b.ccy] } : {}), status: priced ? 'priced' : 'calendar-only',
       source: b.source ? { label: b.source.label ?? null, asOf: b.source.asOf ?? null, ageH: fin(num(b.source.ageH)) ? num(b.source.ageH) : null, laptop: !!b.source.laptop } : null,
       next: priced ? { date: n0.date, stepBp: n0.stepBp, prob: n0.prob, cumBp: n0.cumBp } : (b.calendar?.[0] ? { date: b.calendar[0].date, stepBp: null, prob: null, cumBp: null } : null),
       m3: priced ? priceBy(meetings, HORIZONS.m3, now) : null,
@@ -116,5 +120,22 @@ export function qualityOf(bank, now) {
     steps.length ? Q.inRange('step', Math.max(...steps), { soft: [0, 75], hard: [0, 500], unit: 'bp' }) : null,
     cums.length ? Q.inRange('cum', Math.max(...cums), { soft: [0, 300], hard: [0, 1000], unit: 'bp' }) : null,
     fin(bank.m12?.w1Bp) ? Q.inRange('week', Math.abs(bank.m12.w1Bp), { soft: [0, 75], unit: 'bp' }) : null,
+    policyBase(bank),
   ]);
+}
+
+/**
+ * `policy-base`: the fault of 2026-12-22. The path is "bp against today's policy rate", so a policy rate from before the bank's latest decision turns
+ * a move already made into a move "priced for the next meeting". Judged only when the first meeting's step is over STALE_BASE_STEP_BP (a hold decision
+ * leaves an old date harmless). Fails when the policy rate's date is before the latest decision date (js/terminal/cbPricingCore.js lastMeeting: the
+ * calendar's last decision day up to today, so on a decision day before the announcement it fails too: the first step then holds today's decision),
+ * or when a decision print disagrees with the publisher rate the path was measured against (js/policyRates.js overlayDecisions warnings).
+ */
+export function policyBase(bank) {
+  const step = Math.abs(num(bank?.meetings?.[0]?.stepBp));
+  if (!fin(step) || step <= STALE_BASE_STEP_BP) return Q.res('policy-base', 'pass');
+  const a = bank.policyAsOf ? String(bank.policyAsOf).slice(0, 10) : null, d = bank.lastDecision ? String(bank.lastDecision).slice(0, 10) : null;
+  if (bank.policyWarning) return Q.res('policy-base', 'fail', `${r1(num(bank.meetings[0].stepBp))}bp priced for ${bank.meetings[0].date} against a policy rate of ${bank.policy}% that a decision print disagrees with (${bank.policyWarning})`);
+  if (a && d && a < d) return Q.res('policy-base', 'fail', `${r1(num(bank.meetings[0].stepBp))}bp priced for ${bank.meetings[0].date} against a policy rate of ${bank.policy}% dated ${a}, before the ${bank.bank} decision of ${d}: the figure includes that decision's move, not only what is priced for the next meeting`);
+  return Q.res('policy-base', 'pass');
 }

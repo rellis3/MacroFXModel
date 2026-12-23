@@ -48,6 +48,8 @@ import * as ODL from './optionsDealers.js';
 import * as OLV from './optionsLevels.js';
 import * as OEX from './optionsExport.js';
 import * as OAH from './optionsAhead.js';
+import * as OIN from './optionsIntraday.js';
+import * as OOR from './optionsOrders.js';
 import { gammaLiveHtml, mountGammaLive } from './gammaLivePanel.js';
 import { deriveBook, gammaField } from '../gammaLiveChart.js';
 import { oiRippleBook, oiBookLegs as oiLegsOf } from '../oi.js';
@@ -90,7 +92,6 @@ import { cellHtml as macroCellHtml } from './macroEngines.js';
 import { FAMILIES as MACRO_FAMILIES } from './macroEnginesCore.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { installReplayLink } from './replayLink.js';
-import * as BEV from './biasEngineView.js';
 import * as MMV from './macroModelsView.js';
 import { plumbingChainHtml, PLUMBING_CSS } from './plumbingView.js';   // Macro > Credit: the five-step plumbing read (2026-12-18)   // Macro tab: terms of trade, financial conditions, the Taylor rule (2026-11-29)
 
@@ -335,14 +336,8 @@ function onTodayClick(ev) {
 // ── Global Read (today.html "Global Read — full detail, every engine weighted by its evidence") ──
 const AXES = { risk: ['Risk appetite', 'risk-on', 'risk-off'], usd: ['Dollar', 'stronger', 'weaker'], rates: ['Rates', 'tightening', 'easing'], vol: ['Volatility', 'elevated', 'compressed'], credit: ['Credit', 'stress', 'easing'] };
 const stanceChip = s0 => { const s = s0 === 'NO READ' ? 'NO RANGE READ' : s0; const t = String(s ?? ''); return `<span class="chip ${/fade/i.test(t) ? 'pur' : /follow|break/i.test(t) ? 'gold' : ''}" title="${h(t)}">${h(t || '—')}</span>`; };
-// the Global Read's lean as evidence under the book's call (js/terminal/callOfRecord.js): "the book long 0.3 · Global Read: disagrees (down 53%)"
-const grLean = (sym, dir, detail, title = '') => { const k = globalThis.deskCallOf?.(sym) ?? null, R = globalThis.callOfRecord;
-  return `<span class="gr-ev">${k ? `<b class="mono ${k.dir > 0 ? 'up' : k.dir < 0 ? 'dn' : ''}" title="the book's call">${h(R.callWord(k))}</b> ` : ''}${R.evidenceRow('Global Read', dir, detail, { call: k, title: `${title} The Global Read is range and structure context.`.trim() })}</span>`; };
-// a currency row: the book's bias (the Currency Manager), then the Global Read's "stronger / weaker" lean as evidence against it
-const ccyLean = x => { const b = D?.ccy?.[x.ccy]?.bias, R = globalThis.callOfRecord, k = R.callOfCcy(Number.isFinite(+b) && b !== null ? +b : null), p = x.pStronger;
-  const dir = !Number.isFinite(p) || Math.abs(p - 0.5) < 0.04 ? (Number.isFinite(p) ? 0 : null) : p > 0.5 ? 1 : -1;
-  return `<span class="gr-ev">${k ? `<b class="mono ${k.dir > 0 ? 'up' : k.dir < 0 ? 'dn' : ''}" title="the book's bias for ${h(x.ccy)}">book ${k.bias > 0 ? '+' : k.bias < 0 ? '−' : ''}${Math.abs(k.bias)}</b> ` : ''}${R.evidenceRow('Global Read', dir, x.directionView ?? '', { call: k, up: 'stronger', down: 'weaker' })}</span>`; };
-const dirChip = (d, sym) => (!d || d.pUp == null ? '<span class="chip">no tested lean</span>' : grLean(sym, Math.abs(d.pUp - 0.5) < 0.02 ? 0 : d.pUp > 0.5 ? 1 : -1, Math.abs(d.pUp - 0.5) < 0.02 ? 'two-way' : `${d.pUp > 0.5 ? 'up' : 'down'} ${Math.round(Math.max(d.pUp, 1 - d.pUp) * 100)}%`, d.label ?? ''));
+// 2026-12-22 (owner: one bias on the site): the Global Read's direction reads (tested P(up), the story lean, the currency stronger/weaker lean) are not drawn;
+// the read is shown for range and structure only. /api/global-read still computes and scores them.
 function drawGR(g) {
   const box = el('tt-gr'); if (!box) return;
   if (!g?.cards) { box.innerHTML = `<div class="card muted">${h(g?.error ?? 'The Global Read is not available.')}</div>`; return; }
@@ -360,42 +355,35 @@ function drawGR(g) {
   const axes = Object.entries(g.axes ?? {}).map(([k, a]) => { const [name, pos, neg] = AXES[k] ?? [k, '+', '−']; const wd = Math.abs(a.score) < 0.15 ? 'neutral' : a.score > 0 ? pos : neg;
     return `<tr><td><b>${h(name)}</b></td><td class="n" style="color:${Math.abs(a.score) < 0.15 ? 'var(--tx2)' : 'var(--pur2)'}">${sg(a.score)} · ${h(wd)}</td><td class="n">${h(a.agree ?? '')}</td><td class="muted" style="font-size:12px">${h((a.inputs ?? []).map(i => i.text).join(' · '))}</td></tr>`; }).join('');
   const ccys = Object.values(g.currencies ?? {}).map(x => { const s = x.state ?? {};
-    return `<tr class="tt-click" data-ccy2="${h(x.ccy)}" tabindex="0"><td><b>${FLAG[x.ccy] ?? ''} ${h(x.ccy)}</b></td><td class="n">${pctTxt(x.rangePressure)}</td><td>${ccyLean(x)}</td><td class="n ${dirCls(s.move20Pct)}">${s.move20Pct != null ? `${sg(s.move20Pct)}%` : '–'}</td><td class="n">${s.cb ? `${h(s.cb.regime)} ${s.cb.score}` : '–'}</td><td class="n">${s.cot ? `${ordinal(s.cot.pct ?? s.cot.specPct)}` : '–'}</td><td class="n">${s.realYield != null ? `${s.realYield}%` : '–'}</td><td class="n">${sg(s.spreadZ)}</td><td class="muted" style="font-size:12px">${h((x.notes ?? []).join(' · '))}</td></tr>`; }).join('');
+    return `<tr class="tt-click" data-ccy2="${h(x.ccy)}" tabindex="0"><td><b>${FLAG[x.ccy] ?? ''} ${h(x.ccy)}</b></td><td class="n">${pctTxt(x.rangePressure)}</td><td class="n ${dirCls(s.move20Pct)}">${s.move20Pct != null ? `${sg(s.move20Pct)}%` : '–'}</td><td class="n">${s.cb ? `${h(s.cb.regime)} ${s.cb.score}` : '–'}</td><td class="n">${s.cot ? `${ordinal(s.cot.pct ?? s.cot.specPct)}` : '–'}</td><td class="n">${s.realYield != null ? `${s.realYield}%` : '–'}</td><td class="n">${sg(s.spreadZ)}</td><td class="muted" style="font-size:12px">${h((x.notes ?? []).join(' · '))}</td></tr>`; }).join('');
   const pairs = (g.ranked ?? []).map(rk => { const k = g.cards[rk.sym]; if (!k) return '';
-    return `<tr class="tt-click" data-pair="${h(rk.sym)}" tabindex="0"><td><b>${h(nice(rk.sym))}</b></td><td>${stanceChip(k.plan?.stance)}</td><td class="n"${isLinesDefault(k.range) ? ' title="The chosen lines already carry implied vol and nothing is added on top: 25% is how the p75 line is drawn, not a reading"' : ''}>${pctTxt(k.range?.pAbove75)}${isLinesDefault(k.range) ? ' <span class="muted">by def.</span>' : ''}</td><td class="n">${k.range?.mult != null ? `×${k.range.mult}` : '—'}</td><td>${dirChip(k.direction, rk.sym)}</td><td class="muted" style="font-size:12px;min-width:220px">${h(isLinesDefault(k.range) ? String(k.plan?.lines ?? '').replace(/^Normal day \(beyond p75 25%\)\./, 'The size is in the lines (they already carry implied vol); beyond p75 is 25% by construction, not a call.') : (k.plan?.lines ?? ''))}</td></tr>`; }).join('');
+    return `<tr class="tt-click" data-pair="${h(rk.sym)}" tabindex="0"><td><b>${h(nice(rk.sym))}</b></td><td>${stanceChip(k.plan?.stance)}</td><td class="n"${isLinesDefault(k.range) ? ' title="The chosen lines already carry implied vol and nothing is added on top: 25% is how the p75 line is drawn, not a reading"' : ''}>${pctTxt(k.range?.pAbove75)}${isLinesDefault(k.range) ? ' <span class="muted">by def.</span>' : ''}</td><td class="n">${k.range?.mult != null ? `×${k.range.mult}` : '—'}</td><td class="muted" style="font-size:12px;min-width:220px">${h(isLinesDefault(k.range) ? String(k.plan?.lines ?? '').replace(/^Normal day \(beyond p75 25%\)\./, 'The size is in the lines (they already carry implied vol); beyond p75 is 25% by construction, not a call.') : (k.plan?.lines ?? ''))}</td></tr>`; }).join('');
   box.innerHTML = `<div class="card glow"><div class="synth" style="font-style:normal;margin-top:0"><b>${h(g.headline)}</b>${g.meta?.asOf ? ` <span class="muted">· ${h(hm(Date.parse(g.meta.asOf)))} London · <a href="/api/global-read/record" target="_blank" rel="noopener">forward record →</a></span>` : ''}</div>
-<div class="tt-tiles">${rangeTile}${tile('Direction conviction', c.direction, 'only tested inputs count')}${tile('Data quality', c.dataQuality, `${probs.length} problem${probs.length === 1 ? '' : 's'} flagged`)}</div>
+<div class="tt-tiles">${rangeTile}${tile('Data quality', c.dataQuality, `${probs.length} problem${probs.length === 1 ? '' : 's'} flagged`)}</div>
 <div class="lbl" style="margin-top:12px">Global — the state</div><div class="scroll"><table><thead><tr><th>Axis</th><th>Reading</th><th>Agree</th><th>Made of</th></tr></thead><tbody>${axes}</tbody></table></div>
 ${(g.scenarios ?? []).length ? `<div class="lbl" style="margin-top:14px">Scenarios</div>${g.scenarios.map(scen).join('')}` : ''}
-<div class="lbl" style="margin-top:14px">Currencies — pairs rolled up · tap for the currency card</div><div class="scroll"><table style="min-width:760px"><thead><tr><th>Ccy</th><th class="n">Range pressure</th><th>Direction</th><th class="n">20d</th><th class="n">CB</th><th class="n">COT</th><th class="n">Real 10Y</th><th class="n">2Y spread z</th><th>State</th></tr></thead><tbody>${ccys}</tbody></table></div>
-<div class="lbl" style="margin-top:14px">Pairs — ranked by clarity · tap for the pair page</div><div class="scroll"><table style="min-width:680px"><thead><tr><th>Market</th><th>Stance</th><th class="n" title="P(today's high-low beyond the ladder's p75); 25% is a normal day">Beyond p75</th><th class="n">Range ×</th><th title="the book's call, then the Global Read's tested lean as evidence against it">Book · Global Read lean</th><th>Plan</th></tr></thead><tbody>${pairs}</tbody></table></div>
+<div class="lbl" style="margin-top:14px">Currencies — pairs rolled up · tap for the currency card</div><div class="scroll"><table style="min-width:760px"><thead><tr><th>Ccy</th><th class="n">Range pressure</th><th class="n">20d</th><th class="n">CB</th><th class="n">COT</th><th class="n">Real 10Y</th><th class="n">2Y spread z</th><th>State</th></tr></thead><tbody>${ccys}</tbody></table></div>
+<div class="lbl" style="margin-top:14px">Pairs — ranked by clarity · tap for the pair page</div><div class="scroll"><table style="min-width:680px"><thead><tr><th>Market</th><th>Stance</th><th class="n" title="P(today's high-low beyond the ladder's p75); 25% is a normal day">Beyond p75</th><th class="n">Range ×</th><th>Plan</th></tr></thead><tbody>${pairs}</tbody></table></div>
 ${(g.invalidation ?? []).length ? `<div class="lbl" style="margin-top:14px">What would change this read</div>${g.invalidation.map(x => `<div class="tt-row">${h(x)}</div>`).join('')}` : ''}
 <details><summary>Data problems (${probs.length})</summary>${probs.map(p => `<div class="tt-row muted">${h(p)}</div>`).join('')}</details>
 <details><summary>Context — read, not weighted (${(g.context ?? []).length})</summary>${(g.context ?? []).map(x => `<div class="tt-row muted">${h(x)}</div>`).join('')}</details>
 <p class="tt-note">Weight = P(real | evidence tier) × predictive value × sample-size shrink × freshness. A null is read and shown, never dropped; it carries no weight. Day-level continuation against reversal is a banked coin flip, so the read names the range regime and leaves continuation to the intraday rules.</p></div>`;
 }
-const FAM = { 'macro-state': 'Macro', 'price-state': 'Trend', events: 'Events', positioning: 'Positioning', rates: 'Yields', 'rates-rv': 'Spreads', risk: 'Credit/risk', intraday: 'Today so far', 'vol-surface': 'Vol curve' };
 function drawDay(g) {
   const box = el('tt-day'); if (!box) return;
   if (!g?.cards) { box.innerHTML = '<div class="muted">No Global Read, so no Day Read.</div>'; return; }
   // the chain read's hook and stories lead the Day Read only while the read is fresh: an 18-day-old "growth scare" is not today's thesis
   const ch0 = g.meta?.chain, chStale = ch0?.ageMin != null && ch0.ageMin > CHAIN_READ_STALE_MIN(20), ch = chStale ? null : ch0, doms = (ch?.stories ?? []).filter(x => x.status === 'dominant').map(x => x.name);
   const rows = (g.ranked ?? []).map(rk => { const k = g.cards[rk.sym]; if (!k) return '';
-    const st = k.direction?.story, pUp = st?.nLive ? st.pUp : 0.5, edge = Math.abs(pUp - 0.5);
-    // the book's call leads; the story lean is evidence against it, never an up/down call of its own (owner 2026-11-29, one voice)
-    const lean = grLean(rk.sym, edge < 0.02 ? 0 : pUp > 0.5 ? 1 : -1, edge < 0.02 ? 'two-way' : `${pUp > 0.5 ? 'up' : 'down'} ${Math.round(Math.max(pUp, 1 - pUp) * 100)}%`, st?.label ?? '');
-    // no range row: say so (a story lean can still show, which is why NZD read "Down" while the pairs table said no read);
+    // no range row: say so;
     // the chosen lines with nothing on top: the size is in the lines, the 25% is by construction
-    const p75 = k.range?.pAbove75, day = p75 == null ? '<span class="chip" title="No IV÷σ row for this market today, so no day-size read. The lean beside it is the story lean only.">no range read</span>'
+    const p75 = k.range?.pAbove75, day = p75 == null ? '<span class="chip" title="No IV÷σ row for this market today, so no day-size read.">no range read</span>'
       : isLinesDefault(k.range) ? '<span class="chip" title="The chosen lines already carry implied vol and nothing is added on top, so P(beyond p75) is 25% by construction: the day\'s size is in the lines themselves (Pair tab).">In the lines</span>'
         : p75 >= 0.32 ? '<span class="chip gold">Wide</span>' : p75 <= 0.18 ? '<span class="chip pur">Capped</span>' : '<span class="chip">Normal</span>';
-    const fam = {}; for (const x of st?.reads ?? []) { const f = (fam[x.family] ??= { s: 0, notes: [] }); f.s += x.contrib ?? x.s * 0.05; f.notes.push(`${x.label}: ${x.note ?? ''}`); }
-    const tot = Object.values(fam).reduce((a, f) => a + Math.abs(f.s), 0) || 1;
-    const why = Object.entries(fam).filter(([, f]) => Math.abs(f.s) / tot >= 0.12).sort((a, b) => Math.abs(b[1].s) - Math.abs(a[1].s)).slice(0, 3).map(([k2, f]) => `<span class="${f.s > 0 ? 'up' : 'dn'}" title="${h(f.notes.join(' · '))}">${f.s > 0 ? '▲' : '▼'} ${h(FAM[k2] ?? k2)}</span>`).join('');
-    return `<div class="tt-day tt-click" data-pair="${h(rk.sym)}" tabindex="0"><b>${h(nice(rk.sym))}</b>${lean}${day || '<span></span>'}<span class="why">${why}</span></div>`; }).join('');
+    return `<div class="tt-day tt-click" data-pair="${h(rk.sym)}" tabindex="0"><b>${h(nice(rk.sym))}</b>${day || '<span></span>'}</div>`; }).join('');
   box.innerHTML = `${ch?.hook ? `<div class="thesis" style="margin-top:0">“${h(ch.hook)}”</div>` : `<div class="thesis" style="margin-top:0">${h(g.headline ?? '')}</div>`}${doms.length ? `<div class="muted">The live stories: ${doms.map(h).join(' · ')}</div>` : chStale ? `<div class="muted">The last chain read was written ${Math.round(ch0.ageMin / 1440)} days ago, so its stories are not shown as today's.</div>` : ''}
-<div class="tt-day" style="font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)"><span>Market</span><span title="the book's call, then the Global Read's story lean as evidence against it">Book · story lean</span><span>Day size</span><span>Because</span></div>${rows}
-<p class="tt-note"><b>Day size</b> (wide / normal / capped, from P(range beyond p75)) is tested. <b>Up / down</b> is the story lean: every read that points a way, family-weighted, scored forward as a shadow; it is not validated.</p>`;
+<div class="tt-day" style="font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)"><span>Market</span><span>Day size</span></div>${rows}
+<p class="tt-note"><b>Day size</b> (wide / normal / capped, from P(range beyond p75)) is tested.</p>`;
 }
 function drawWatch(w) {
   const box = el('tt-watch'); if (!box) return;
@@ -444,7 +432,7 @@ function drawTimeline() {
   const evIn = (a, b) => { const seen = new Set(); return ahead.filter(e => e.ms > now + a * dd && e.ms <= now + b * dd).sort((x, y) => x.ms - y.ms).filter(e => { const k = `${e.country}|${e.event}|${Math.round(e.ms / 36e5)}`; return !seen.has(k) && seen.add(k); }); };
   const evLines = L => (L.length ? L.slice(0, 5).map(e => `<div><span class="mono">${h(dayName(e.ms))}</span> ${h(e.country)} ${h(e.event)}</div>`).join('') + (L.length > 5 ? `<div class="muted">+${L.length - 5} more</div>` : '') : '<div class="muted">No high-impact release on the calendar yet.</div>');
   const chainNowN = (w?.states ?? []).filter(t => t.id.startsWith('chain-') && t.firing), firing = (w?.states ?? []).filter(t => t.firing && !t.id.startsWith('chain-'));
-  const book = Object.entries(D.cards ?? {}).filter(([, c]) => (DIR[c.rating] ?? 0) !== 0).sort((a, b) => (b[1].size ?? 0) - (a[1].size ?? 0)).slice(0, 4);
+  const book = (globalThis.callOfRecord?.rankCards(D.cards ?? {}) ?? []).filter(([, c]) => (DIR[c.rating] ?? 0) !== 0).slice(0, 4);   // the kept bias system's strongest calls: validated first, then by its score
   box.innerHTML = `<div class="tt-tl">
 <div class="col"><h4>Three weeks ago → last week</h4><div class="muted" style="font-size:11px">20 to 5 sessions ago (${h(md(from20))} → ${h(md(cut))})</div><div class="lead">${h(rates(v20) + dollar(v20))}.</div>${logLines(5, 21)}</div>
 <div class="col"><h4>This week</h4><div class="muted" style="font-size:11px">the last 5 sessions (${h(md(cut))} → ${h(md(last))})</div><div class="lead">${h(rates(v5) + dollar(v5) + fear(v5))}.</div>${logLines(0, 5)}</div>
@@ -474,8 +462,8 @@ function drawWeek(ca, es) {
 const CHAIN_NODE_OF = { EURUSD: 'eurusd', GBPUSD: 'gbpusd', USDJPY: 'usdjpy', AUDUSD: 'audusd', USDCAD: 'usdcad', GOLD: 'gold', NQ: 'nq', SPX500: 'spx', BTCUSD: 'btc', COPPER: 'copper', WTI: 'oil' };
 function pairList() {
   const s = new Set([...Object.keys(D.cards ?? {})]);
-  // the bias engine reads every cross of the eight and its assets: those markets get a page too, even with no desk card
-  for (const k of Object.keys(D.be?.markets ?? {})) if (groupOf(k) !== 'other') s.add(k);
+  // every cross of the eight and the other markets the server reads get a page too, even with no desk card (names only: desk-terminal.html load(), D.pairNames)
+  for (const k of D.pairNames ?? []) if (groupOf(k) !== 'other') s.add(k);
   return [...s].sort((a, b) => (groupOf(a) === groupOf(b) ? a.localeCompare(b) : Object.keys(UNIVERSE).indexOf(groupOf(a)) - Object.keys(UNIVERSE).indexOf(groupOf(b))));
 }
 // A market the user picks adds a history entry, so Back returns to the previous market or to the tab it was opened from (js/terminal/pairHistory.js).
@@ -547,6 +535,7 @@ const deepLinksHtml = n => `<div class="card" style="margin-top:14px"><div class
 const tradeOpen = () => !!globalThis.biasLead?.isOpen() && (globalThis.deskSurfaceOn?.('panel.asset.plan') ?? true);
 const noPlan = c => (c ? { ...c, plan: null, invalidation: null } : c);
 function pairPlanFold(n, c) {
+  if (c?.call) return '';   // a card from the kept bias system has no plan and no size (owner 2026-12-22): nothing is folded under it
   const body = `<div class="sfc" data-surface="panel.asset.plan"><div style="margin:2px 0 6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span data-twchip="${h(n)}">${globalThis.twChip?.(n) ?? ''}</span><button type="button" class="chip" id="tt-p-tv" style="cursor:pointer" title="Copy a TradingView (Pine) script that draws this card's lines, entry zone, invalidation and first target for today">TradingView</button></div><div class="pb">${globalThis.deskPlanNote?.(c) ?? ''}${c.plan?.zone ? `<div class="en"><b>Entry</b><span>${h(c.plan.zone)}</span></div>` : ''}${c.levels?.up ? `<div class="tg"><b>Lines</b><span class="mono">up ${c.levels.up.p50} / ${c.levels.up.p75} / ${c.levels.up.p90} · down ${c.levels.down.p50} / ${c.levels.down.p75} / ${c.levels.down.p90}</span></div>` : ''}<div class="iv"><b>Invalid</b><span>${h(c.plan?.invalidation ?? c.invalidation ?? '–')}</span></div>${c.plan?.timing ? `<div><b>Timing</b><span>${h(c.plan.timing)}</span></div>` : ''}</div></div>`
     + `<div class="sfc" data-surface="panel.asset.size"><div class="muted" style="margin-top:8px;font-size:12px">size ${c.size ?? '–'}${c.sizeBeforeCap && c.sizeBeforeCap !== c.size ? ` (from ${c.sizeBeforeCap}, capped by ${h((c.cappedBy ?? []).join(', '))})` : ''}</div></div>`;
   return globalThis.biasLead?.foldHtml(body, { hint: 'the plan as written: entry, invalidation, timing, size and its live state' }) ?? body;
@@ -557,15 +546,16 @@ async function renderPair() {
   const list = pairList();
   if (!T.pair || !list.includes(T.pair)) T.pair = (location.hash.match(/pair=([A-Z0-9]+)/i)?.[1] ?? '').toUpperCase() || Object.entries(D.cards ?? {}).sort((a, b) => (b[1].size ?? 0) - (a[1].size ?? 0))[0]?.[0] || 'EURUSD';
   const n = T.pair, c = D.cards?.[n], legs = PV.legsOf(n), deep = deepOn();
-  const V = globalThis.deskIsViewer?.(), strength = x => (V ? Math.abs(assetScore(x) ?? 0) : (x.size ?? 0));   // the desk login has no sizes: order by the strength of the view
-  const top = Object.entries(D.cards ?? {}).filter(([, x]) => (DIR[x.rating] ?? 0) !== 0 && (V || x.size > 0)).sort((a, b) => strength(b[1]) - strength(a[1])).slice(0, 8);
+  // the picker's shortcuts: the kept bias system's strongest calls (validated rules first, then by its score); there is no size to order by
+  const top = (globalThis.callOfRecord?.rankCards(D.cards ?? {}) ?? []).filter(([, x]) => (DIR[x.rating] ?? 0) !== 0).slice(0, 8);
   T.pairChart?.destroy?.(); T.pairChart = null;
   root.innerHTML = `${pickHtml(list, n, top)}${favEnabled() ? FAVV.toolsHtml(FAV) : ''}
 <div data-lv-pstrip="${h(n)}"></div>
 <div class="card glow"><div class="ch"><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}<span class="r">${c ? gradeChip(c) : ''}</span></div>
 <h2 style="margin:0 0 8px;font:700 24px var(--sans)">${h(nice(n))}</h2><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
-${c ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${rateChip(c.rating)}${globalThis.deskUpdChip?.(n) ?? ''}${scoreBar(assetScore(c), '240px', assetWordV(c))}<span class="sfc" data-surface="panel.asset.enginefallback">${globalThis.deskBeFallback?.(n) ?? ''}</span></div>
-<div data-lv-thennow="${h(n)}">${CT.thenNowHtml({ card: tradeOpen() ? c : noPlan(c), m: null, rows: [], change: globalThis.deskViewChangeHtml?.(c) ?? '' })}</div><div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}<span title="the card's own conviction, not the global ruling's or a currency's">card conviction ${h(c.conviction ?? '–')}</span></div>` : '<div class="muted">The desk has no card for this market today.</div>'}
+${c ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="lbl" title="The market's one call: the kept bias system (swing book and asset bias). The desk run explains it; it does not set it.">The call</span>${rateChipC(c)}${readHtml(c)}${globalThis.deskUpdChip?.(n) ?? ''}${keptScoreHtml(c)}</div>
+${callLinesHtml(c, true)}${commentaryHtml(c, true)}
+<div data-lv-thennow="${h(n)}">${CT.thenNowHtml({ card: tradeOpen() ? c : noPlan(c), m: null, rows: [], change: '' })}</div>${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}` : '<div class="muted">There is no card for this market today.</div>'}
 <div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full></div>
 ${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderHtml(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}
@@ -573,7 +563,6 @@ ${c ? `${CT.details('The desk\'s full reasoning', `<p style="margin:0">${h(CT.ti
 <p class="tt-note">Chart: candles in the size you pick (5m to 4h; the choice is remembered) and today's forecast lines (open, up and down p50 / p75 / p90); with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them.</p></div>
 ${AAV.boxHtml(n)}${CT.details(`The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk</span>`, globalThis.deskViewHtml?.(n) ?? '')}
 <div class="sfc" data-surface="panel.pair.surprises"><div class="card" id="tt-p-sp" style="margin-top:14px" hidden></div></div>
-<div class="sfc" data-surface="panel.pair.engine"><div class="card" id="tt-p-be" style="margin-top:14px" hidden></div></div>
 ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_ORDER)}</div>`}`;
   const wirePick = () => {
     root.querySelector('#tt-sel').onchange = e => openPair(e.target.value);
@@ -608,12 +597,6 @@ ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${dee
     const b = mine() && el('tt-p-sp'); if (!b || !r?.ok || !legs) return;
     const html = pairStripHtml(r.log, Date.now(), legs);
     if (html && !/No high-impact print/.test(html)) { b.innerHTML = `<div class="ch"><span class="lbl">Surprises since the last close</span><span class="r muted">${legs.filter(Boolean).join(' / ')} · high-impact prints only</span></div>${html}`; b.hidden = false; }
-  }).catch(() => {});
-  // the bias engine for this market (any cross of the eight, a currency or an asset); fetched fresh, not cached for the page's life. No read: the card stays hidden.
-  getJson(`/api/bias-engine?market=${encodeURIComponent(n)}`).then(r => {
-    const b = mine() && el('tt-p-be'); if (!b || !r?.ok || !r.market) return;
-    // evidence under the book's call, not a pair score of its own
-    try { b.innerHTML = BEV.pairCardHtml(r.market, { ...r, call: globalThis.deskCallOf?.(n) ?? null }); b.hidden = false; } catch (e) { console.warn('bias engine pair', e); }
   }).catch(() => {});
 }
 async function pairChart(n, c) {
@@ -695,11 +678,10 @@ function pairGR(n, g) {
   const k = g?.cards?.[n];
   if (!k) { box.innerHTML = `<div class="lbl">Global Read · the pair drill</div><p class="muted">The Global Read covers ${h(Object.keys(g?.cards ?? {}).join(', ') || 'no markets')} today, not ${h(n)}.</p>`; return; }
   const drv = (k.range?.drivers ?? []).map(d => `${h(d.why)} ×${d.mult}`).join(' · ') || 'no conditioner active';
-  const ins = (k.direction?.shown ?? []).map(x => `<tr><td>${h(x.label)}</td><td class="${x.s > 0 ? 'up' : x.s < 0 ? 'dn' : 'fl'}" style="opacity:${x.e > 0 ? 1 : 0.45}">${x.s > 0 ? '▲' : x.s < 0 ? '▼' : '0'}</td><td class="n">${x.e}</td><td class="muted" style="font-size:11.5px">${h(x.tierLabel ?? x.tier ?? '')}</td><td class="muted" style="font-size:11.5px">${h(x.note ?? '')}</td></tr>`).join('');
-  box.innerHTML = `<div class="ch"><span class="lbl">Global Read · the pair drill</span><span class="r">${stanceChip(k.plan?.stance)}</span></div><div style="margin:4px 0">${dirChip(k.direction, n)}</div>
-<div style="font-size:13px"><b>${h(k.plan?.lines ?? '')}</b><br>${h(k.plan?.direction ?? '')}</div>
-<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Beyond p75</div><div class="v">${pctTxt(k.range?.pAbove75)}</div><div class="s">25% is a normal day</div></div><div class="tt-tile"><div class="lbl">Range ×</div><div class="v">${k.range?.mult ?? '—'}</div><div class="s">${k.range?.expectedHl ?? '—'}% vs ${k.range?.hlP50 ?? '—'}%</div></div><div class="tt-tile"><div class="lbl">Tested P(up)</div><div class="v">${pctTxt(k.direction?.pUp)}</div><div class="s">${k.direction?.story?.nLive ? `story ${pctTxt(k.direction.story.pUp)} (shadow)` : 'no story lean'}</div></div></div>
-<div class="muted">${drv}</div>${ins ? `<div class="scroll" style="margin-top:8px"><table style="min-width:520px"><thead><tr><th>Input</th><th>Says</th><th class="n">Weight</th><th>Evidence</th><th>Reading</th></tr></thead><tbody>${ins}</tbody></table></div>` : ''}
+  box.innerHTML = `<div class="ch"><span class="lbl">Global Read · the pair drill</span><span class="r">${stanceChip(k.plan?.stance)}</span></div>
+<div style="font-size:13px"><b>${h(k.plan?.lines ?? '')}</b></div>
+<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Beyond p75</div><div class="v">${pctTxt(k.range?.pAbove75)}</div><div class="s">25% is a normal day</div></div><div class="tt-tile"><div class="lbl">Range ×</div><div class="v">${k.range?.mult ?? '—'}</div><div class="s">${k.range?.expectedHl ?? '—'}% vs ${k.range?.hlP50 ?? '—'}%</div></div></div>
+<div class="muted">${drv}</div>
 <p class="tt-note">${h(k.behaviour?.label ?? '')}${k.behaviour?.why ? ` — ${h(k.behaviour.why)}` : ''}</p>`;
 }
 function pairRates(n, g) {
@@ -709,11 +691,16 @@ function pairRates(n, g) {
   const gap = PV.rateGap(n, { rd: D.rd, ry: D.ry, policy: D.pr?.rates }), [a, b] = legs, ca = g?.currencies?.[a]?.state, cb = g?.currencies?.[b]?.state;
   // the page's bundle can carry a rate-diff answer from before the server had built it ("No rate differential data yet"): ask once more
   if (!D.rd?.ok && !T.rdRetry) { T.rdRetry = true; J('/api/rate-diff').then(r => { if (r?.ok) { D.rd = r; if (T.pair === n) pairRates(n, g); } }); }
+  // 2026-12-22: the "Short leg" and "Short-leg gap z" rows (the rate-diff engine's monthly short rates: a US 2-YEAR against overnight or 3-month rates elsewhere)
+  // are replaced on this card by the like-for-like 2-year gap for the pair, on a date both legs hold, with its 1/5/20-day change (core dataset rates-read,
+  // js/terminal/ratesReadView.js). /api/rate-diff itself and the engines that read it are unchanged.
+  const RRV = globalThis.ratesRead;
+  if (RRV && !RRV.data() && !T.rrRetry) { T.rrRetry = true; RRV.get().then(() => { if (T.pair === n) pairRates(n, g); }); }
   // a blank says why (review 2026-11-27: REAL 10Y, 10Y and USD 2Y z showed "–"): the feed did not load, or it has no row for a leg
   const miss = (m, k, word) => { if (!m?.ok) return 'not loaded'; const L = [a, b].filter(x => m.byCcy?.[x]?.[k] == null); return L.length ? `no ${L.join('/')} ${word}` : '–'; };
   const row = (l, v, unit = 'pp', title = '', why = '–') => `<b title="${h(title)}">${l}</b><span class="mono ${dirCls(v)}">${v == null ? `<span class="muted" style="font-family:var(--sans)">${h(why)}</span>` : `${sg(v)}${unit}`}</span>`;
   box.innerHTML = `<div class="lbl">Rates · ${a} minus ${b}</div>
-<div class="tt-kv" style="margin-top:8px">${row('Policy', gap.policy, 'pp', 'policy rates from each bank (/api/policy-rates)')}${row('Short leg', gap.short, 'pp', 'the rate-diff engine\'s short rates, monthly averages: US 2-year Treasury (GS2), UK Bank Rate, call money or 3-month interbank elsewhere (/api/rate-diff). Not a like-for-like 3-month gap.', miss(D.rd, 'latestRate', 'short rate'))}${row('Short-leg gap z', gap.shortZ, '', 'z of each leg against its own history, base minus quote', miss(D.rd, 'z', 'short rate'))}${row('10Y − CPI', gap.real, 'pp', '10Y yield minus CPI y/y, monthly (/api/real-yield): backward-looking, not the TIPS / index-linked real yield', miss(D.ry, 'latestReal', '10Y minus CPI in the feed (it covers USD, EUR and CHF)'))}${row('10Y', gap.y10, 'pp', '10-year government yield (/api/real-yield)', miss(D.ry, 'latestY10', '10Y in the feed'))}${ca?.spreadZ != null || cb?.spreadZ != null ? `<b title="each leg's 2Y spread against USD, as a z-score (Global Read)">2Y spread z vs USD</b><span class="mono">${a} ${a === 'USD' ? 'is the base' : sg(ca?.spreadZ)} · ${b} ${b === 'USD' ? 'is the base' : sg(cb?.spreadZ)}</span>` : ''}</div>
+<div class="tt-kv" style="margin-top:8px">${row('Policy', gap.policy, 'pp', 'policy rates from each bank (/api/policy-rates)')}${RRV?.pairRowsHtml?.(RRV.data(), a, b) ?? '<b>2-year gap</b><span class="muted">not loaded</span>'}${row('10Y − CPI', gap.real, 'pp', '10Y yield minus CPI y/y, monthly (/api/real-yield): backward-looking, not the TIPS / index-linked real yield', miss(D.ry, 'latestReal', '10Y minus CPI in the feed (it covers USD, EUR and CHF)'))}${row('10Y', gap.y10, 'pp', '10-year government yield (/api/real-yield)', miss(D.ry, 'latestY10', '10Y in the feed'))}${ca?.spreadZ != null || cb?.spreadZ != null ? `<b title="each leg's 2Y spread against USD, as a z-score (Global Read)">2Y spread z vs USD</b><span class="mono">${a} ${a === 'USD' ? 'is the base' : sg(ca?.spreadZ)} · ${b} ${b === 'USD' ? 'is the base' : sg(cb?.spreadZ)}</span>` : ''}</div>
 <div class="tt-kv" style="margin-top:10px">${[a, b].map(x => `<b>${x}</b><span>${pol(x) ? `policy ${pct(pol(x).rate)}` : ''}${D.sc?.cbSentiment?.[x] ? ` · ${h(D.sc.cbSentiment[x].regime.toLowerCase())} (${D.sc.cbSentiment[x].score})` : ''}${D.ry?.byCcy?.[x]?.latestReal != null ? ` · real ${D.ry.byCcy[x].latestReal}%` : ''}</span>`).join('')}</div>
 <p class="tt-note">The 2Y yield-spread sleeve is a tested null for direction on this desk; the gap is context.</p>`;
 }
@@ -854,7 +841,7 @@ async function drawThesisReality(box, date = null) {
   const tick = (v, at) => (v == null ? '<span class="muted">–</span>' : v ? `<span class="gold" title="${at ? h(hm(at)) + ' London' : ''}">✓${at ? ` ${h(hm(at))}` : ''}</span>` : '<span class="muted">no</span>');
   const cardRow = c => `<tr class="tt-click" data-pair="${h(c.inst)}" tabindex="0"><td class="mono"><b>${h(c.inst)}</b></td><td class="${c.dir > 0 ? 'up' : 'dn'}">${c.dir > 0 ? '▲' : '▼'} ${h(String(c.rating).replace('_', ' ').toLowerCase())}</td><td class="mono">${h(c.grade ? `${c.grade}` : '–')}</td><td class="n mono">${c.size}</td><td class="n mono ${dirCls(c.R)}">${c.R == null ? '–' : sg(c.R)}</td><td class="n mono ${dirCls(c.sizeR)}">${c.sizeR == null ? '–' : sg(c.sizeR, 3)}</td><td>${vchip(c.verdict)}</td><td title="${h(c.invalidation.text ?? '')}${c.invalidation.level != null ? ` · level ${c.invalidation.level}` : ' · no level parsed'}">${c.invalidation.level == null ? '<span class="muted">–</span>' : tick(c.invalidation.touched, c.invalidation.at)}</td><td>${tick(c.p50.reached, c.p50.at)}</td><td>${tick(c.p75.reached, c.p75.at)}</td></tr>`;
   const dates = (r.dates ?? []).slice().reverse();
-  box.innerHTML = `<div class="ch"><span class="lbl">Morning thesis vs evening reality</span><span class="r">${dates.length > 1 ? `<select id="tt-tr-date" aria-label="day">${dates.map(x => `<option ${x === d.date ? 'selected' : ''}>${h(x)}</option>`).join('')}</select>` : `<span class="chip">${h(d.date)}</span>`}</span></div>
+  box.innerHTML = `<div class="ch"><span class="lbl" title="The forward record of the desk run's OWN paper book (its dissent: its own rating and size per market). It is recorded and scored, and it is not the site's call: the cards show the kept bias system's call.">Morning thesis vs evening reality · the desk's paper record, not the site's call</span><span class="r">${dates.length > 1 ? `<select id="tt-tr-date" aria-label="day">${dates.map(x => `<option ${x === d.date ? 'selected' : ''}>${h(x)}</option>`).join('')}</select>` : `<span class="chip">${h(d.date)}</span>`}</span></div>
 ${gapHtml}<div class="muted" style="font-size:12px">${h(d.label)}. Book written ${h(lt2(d.bookAt))} London; ${d.counts ? 'a counted day' : 'not a counted day'}; day score ${d.dayScore == null ? '–' : sg(d.dayScore) + ' u'}. ${h(d.window)}.</div>
 <div class="tt-grid2" style="margin-top:10px">
 <div><div class="lbl">The regime call</div><div class="tt-row"><b>${h(String(d.regime.tone ?? '–').replace('_', '-'))}</b><span class="muted">global ruling conviction ${h(d.regime.conviction ?? '–')}</span>${vchip(d.regime.verdict)}<span class="w">risk basket ${d.regime.realised == null ? '–' : sg(d.regime.realised) + ' u'} (${d.regime.basket} markets)</span></div>
@@ -863,7 +850,7 @@ ${gapHtml}<div class="muted" style="font-size:12px">${h(d.label)}. Book written 
 <div class="tt-row"><b>${h(cs.weakest?.ccy ?? '–')}</b><span class="muted">called weakest · realised #${cs.weakest?.realisedRank ?? '–'} of ${cs.weakest?.of ?? '–'}, ${cs.weakest?.realised == null ? '–' : sg(cs.weakest.realised) + ' u'}</span>${vchip(cs.weakest?.verdict)}</div>
 <div class="muted" style="font-size:12px">Rank correlation, morning order against realised: <b class="mono">${cs.rankCorr == null ? '–' : sg(cs.rankCorr)}</b> (1 = the same order, −1 = reversed).</div></div>
 <div class="scroll"><table><thead><tr><th>Ccy</th><th class="n">Bias</th><th class="n">#am</th><th class="n">Move u</th><th class="n">#pm</th><th></th></tr></thead><tbody>${(cs.perCcy ?? []).slice().sort((a, b) => ((cs.ranking ?? []).indexOf(a.ccy) + 99) % 99 - ((cs.ranking ?? []).indexOf(b.ccy) + 99) % 99).map(ccyRow).join('')}</tbody></table></div></div>
-<div class="lbl" style="margin-top:12px">Every sized card · ${sm.right ?? 0} right, ${sm.wrong ?? 0} wrong${sm.push ? `, ${sm.push} push` : ''}${sm.noData ? `, ${sm.noData} no data` : ''} · size-weighted R ${sm.sizeWeightedR == null ? '–' : sg(sm.sizeWeightedR)} · invalidation touched ${sm.invalidTouched ?? 0}/${sm.withPath ?? 0}, p50 reached ${sm.p50Reached ?? 0}/${sm.withPath ?? 0}</div>
+<div class="lbl" style="margin-top:12px">Every sized card of the desk's own paper book · ${sm.right ?? 0} right, ${sm.wrong ?? 0} wrong${sm.push ? `, ${sm.push} push` : ''}${sm.noData ? `, ${sm.noData} no data` : ''} · size-weighted R ${sm.sizeWeightedR == null ? '–' : sg(sm.sizeWeightedR)} · invalidation touched ${sm.invalidTouched ?? 0}/${sm.withPath ?? 0}, p50 reached ${sm.p50Reached ?? 0}/${sm.withPath ?? 0}</div>
 <div class="scroll"><table style="min-width:640px"><thead><tr><th>Market</th><th>View</th><th>Grade</th><th class="n">Size</th><th class="n">R (u)</th><th class="n">Size×R</th><th></th><th>Invalid hit</th><th>p50</th><th>p75</th></tr></thead><tbody>${(d.cards ?? []).map(cardRow).join('') || '<tr><td colspan="10" class="muted">No sized card.</td></tr>'}</tbody></table></div>
 ${d.range?.n ? `<div class="lbl" style="margin-top:12px">The range forecast · ${d.range.n} markets</div><div class="muted" style="font-size:12px">London-day high-to-low over the forecast p50 on <b>${pctS(d.range.over50)}</b> of markets (calibrated ≈ 50%), over p75 on <b>${pctS(d.range.over75)}</b> (≈ 25%); median realised / p50 ${d.range.medianRatio ?? '–'}. Widest: ${d.range.rows.slice(0, 4).map(x => `${h(x.inst)} ${x.ratio}×`).join(', ')}; quietest: ${d.range.rows.slice(-3).map(x => `${h(x.inst)} ${x.ratio}×`).join(', ')}.</div>` : '<div class="muted" style="margin-top:10px;font-size:12px">No archived range forecast for this day.</div>'}
 ${d.events?.length ? `<div class="lbl" style="margin-top:12px">Releases the economist named</div>${d.events.map(e => `<div class="tt-row"><b>${h(e.country)} ${h(e.event)}</b><span class="w">${h(lt2(e.at))} · est ${h(e.estimate ?? '–')} · actual ${h(e.actual ?? 'not stored')}${e.surprise ? ` · ${e.surprise > 0 ? 'above' : 'below'}` : ''}</span></div>`).join('')}` : ''}
@@ -891,6 +878,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
 <div class="sfc" data-surface="panel.opt.zones">${sec('Zones near price', 'the biggest gamma zones above and below spot (OI Lab 03)')}<div class="card" id="opt-zones">${loading('the zones')}</div></div>
 <div class="sfc" data-surface="panel.opt.ripple">${sec('What each level is made of', 'each band\'s gamma split by how soon it expires (OI Lab 05b)')}<div class="card" id="opt-ripple">${loading('the ripple')}</div></div>
 <div class="sfc" data-surface="panel.opt.srzones">${sec('S/R zones', 'the desk-note ladder of support and resistance zones (OI Lab 05s)')}<div class="card" id="opt-srzones">${loading('the S/R zones')}</div></div>
+<div class="sfc" data-surface="panel.opt.orders">${sec('Level orders (textbook)', 'shadow, not live: the textbook orders on the OI levels (OI Lab 00b)')}<div class="card" id="opt-orders">${loading('the textbook plan')}</div></div>
 <div class="sfc" data-surface="panel.opt.dealers">${sec('Dealer hedging', 'which way the dealers who sold the options must trade as price moves, every market')}<div id="opt-dl">${loading('dealer hedging')}</div></div>
 <div class="sfc" data-surface="panel.opt.hedgeflow">${sec('Dealer hedge flow', 'what dealers must trade on the way to each price (OI Lab 05h)')}<div class="card" id="opt-hedgeflow">${loading('the hedge flow')}</div></div>
 <div class="sfc" data-surface="panel.opt.gammaprice">${sec('Gamma by price level', 'net dealer gamma at each price, whole book against the part expiring within three days (OI Lab 05)')}<div class="card" id="opt-gammaprice">${loading('gamma by price')}</div></div>
@@ -904,6 +892,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
 <div class="sfc" data-surface="panel.opt.path">${sec('The path', 'open interest by expiry and strike, ahead of the price')}<div class="card" id="opt-path">${loading('the path')}</div></div>
 <div class="sfc" data-surface="panel.opt.ahead">${sec('The day ahead', 'where the simulated paths put price next, with the levels on top (OI Lab 02)')}<div class="card" id="opt-ahead">${loading('the day ahead')}</div></div>
 <div class="sfc" data-surface="panel.opt.expiry">${sec('When the gamma expires', 'how much of the book\'s gamma leaves at each expiry (OI Lab 04)')}<div class="card" id="opt-expiry">${loading('the expiry split')}</div></div>
+<div class="sfc" data-surface="panel.opt.intraday">${sec('Through the day', 'gamma and the hedge the clock alone forces, stepped forward (OI Lab 05g)')}<div class="card" id="opt-intraday">${loading('the day surface')}</div></div>
 <div class="sfc" data-surface="panel.opt.export">${sec('Exports', 'the TradingView pastes (OI Lab\'s header buttons, as one panel)')}<div class="card" id="opt-export"></div></div>`;
   }
   const goPair = box => box?.querySelectorAll('[data-pair]').forEach(b => (b.onclick = () => openPair(b.dataset.pair)));
@@ -989,12 +978,19 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     T.optLayers = ODL.cleanLayers(T.optLayers);
     put('opt-greeks', ODL.pickerHtml(T.optLayers) + ODL.greekLayersHtml(legs, D, { keys: T.optLayers, width: w('opt-greeks'), isIndex: isIdx }));
     // the hedge-flow panel also carries OI Lab 05c: the same book re-priced at several implied-vol shifts
+    // cmeBookContracts returns { contracts, spot, ... }, NOT an array: the first cut of this tested `cons?.length` and
+    // passed `cons` itself, so hedgingScenario's Array.isArray guard refused it and the vol-shift view (OI Lab 05c)
+    // silently drew nothing from the day it shipped. One parse of the book, reused by the vol shift and the day surface.
+    let cmeBook = null;
+    try { cmeBook = sym && D?.e ? cmeBookContracts(sym, D.e) : null; } catch (e) { console.warn('cme book', e); }
+    const cons = cmeBook?.contracts ?? null;
     let scen = null;
     try {
-      const cons = sym && D?.e ? cmeBookContracts(sym, D.e) : null;
       if (cons?.length && D?.spot > 0 && D?.rm > 0) scen = hedgingScenario(cons, { spot: D.spot, lo: D.spot - 2 * D.rm, hi: D.spot + 2 * D.rm });
     } catch (e) { console.warn('hedging scenario', e); }
     put('opt-hedgeflow', ODL.hedgeFlowHtml(legs, D, { width: w('opt-hedgeflow'), isIndex: isIdx }) + ODL.volShiftHtml(scen, D, { width: w('opt-hedgeflow') }));
+    // the day surface (OI Lab 05g) off the same contracts
+    put('opt-intraday', OIN.surfaceDayHtml(cons, D, { width: w('opt-intraday'), isIndex: isIdx }));
     const gp = el('opt-greeks');
     gp?.querySelectorAll('[data-glayer]').forEach(b => (b.onclick = () => {
       const k = b.dataset.glayer, on = new Set(ODL.cleanLayers(T.optLayers));
@@ -1071,6 +1067,14 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   };
 
   T.optRedraw = { book: drawBookPanels, ahead: drawAhead };
+  // ── the textbook level orders (OI Lab 00b). Hidden under the `trade` reason. Every market comes in one call, so it
+  //    is fetched once for the tab rather than again on each market change.
+  const drawOrders = async () => {
+    const box = el('opt-orders'); if (!box) return;
+    if (!T.oiPlan) T.oiPlan = await J('/api/hedging-plan-oi').catch(e => ({ ok: false, error: e?.message }));
+    box.innerHTML = OOR.ordersHtml(T.oiPlan, { nameOf: pr => OPV.NAME[OPV.idOf(pr)] ?? pr });
+  };
+
   const drawMarket = () => {
     const id = T.optMkt, name = nameOf(id);
     const cv = el('opt-mkt-cov'); if (cv) cv.textContent = OPV.coverageLine(id, cov);
@@ -1095,6 +1099,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     drawBookPanels(id);
     drawSrZones(id).catch(e => console.warn('sr zones', e));
     drawAhead(id).catch(e => console.warn('day ahead', e));
+    drawOrders().catch(e => console.warn('level orders', e));
     drawExports();
     // the terrain
     (T.terrain ??= {}).id = id;
@@ -1196,11 +1201,11 @@ function newsPrinted() {
   NS.printedAt = Date.now();
   getJson('/api/calendar-feed').then(c => { NS.printed = c?.printed?.rows ?? null; if (T.tab === 'news') drawNews(); globalThis.repaintWireCard?.(); }).catch(() => {});
 }
-// the stance ("supports / against your card") is worked out against the CURRENT cards (book + session updates), not the server's morning copy
+// the stance ("supports / against your card") is worked out against the cards on the page: the kept bias system's calls (js/terminal/callOfRecord.js)
 const newsTidyAll = items => { const bk = liveBook(); return NV.dedupeNews((items ?? []).map(x => NV.tidyHeadline(x, Object.keys(D?.cards ?? {}).length ? bk : null))); };
-const liveBook = () => Object.fromEntries(Object.entries(D?.cards ?? {}).filter(([, x]) => (DIR[x.rating] ?? 0) !== 0 && x.size > 0).map(([k, x]) => [k, x.rating]));
+const liveBook = () => Object.fromEntries(Object.entries(D?.cards ?? {}).filter(([, x]) => (DIR[x.rating] ?? 0) !== 0 && (x.call || x.size > 0)).map(([k, x]) => [k, x.rating]));   // the kept system's long and short calls (no size)
 function drawPairNews(box, n, c) {
-  const live = c && (DIR[c.rating] ?? 0) !== 0 && c.size > 0 ? c.rating : null;
+  const live = c && (DIR[c.rating] ?? 0) !== 0 && (c.call || c.size > 0) ? c.rating : null;
   box.innerHTML = NS.items ? NV.pairCard(NS.items, n, { rating: live, now: Date.now(), name: nice(n) }) : `<div class="ch"><span class="lbl">Latest news for ${h(nice(n))}</span></div><p class="muted">The news wire is not available right now${NS.err ? ` (${h(NS.err)})` : ''}.</p>`;
   box.querySelector('[data-news-more]')?.addEventListener('click', e => { e.preventDefault(); openNews({ market: n }); });
 }
@@ -1265,8 +1270,6 @@ const RENDER = { today: renderToday, pair: renderPair, deep: renderDeep, changed
   infomap: () => import('./infoMapView.js').then(V => { const r = el('infomap'); if (!r.dataset.built) { r.dataset.built = '1'; V.mount(r); } }).catch(e => { el('infomap').innerHTML = `<div class="card"><p class="muted">The Info map did not load: ${h(e.message)}</p></div>`; }),
   // the Replay tab (the time machine): pick a London session and play it forward; the view loads on first use (js/terminal/replayView.js)
   replay: () => import('./replayView.js').then(V => V.mount(el('replay'))).catch(e => { el('replay').innerHTML = `<div class="card"><p class="muted">The Replay tab did not load: ${h(e.message)}</p></div>`; }),
-  // the Bias process (plans/DESK_BIAS_PROCESS_SPEC.md "Desk Terminal"): cards, head to head, weekly review, the owner's FundaBias log (js/terminal/deskBiasProcessView.js)
-  bprocess: () => import('./deskBiasProcessView.js').then(V => V.mount(el('bprocess'), { getJson, book: () => D?.cards ?? null })).catch(e => { el('bprocess').innerHTML = `<div class="card"><p class="muted">The Bias process tab did not load: ${h(e.message)}</p></div>`; }),
   // the Media tab (owner only): every H.E.L.I.X. video by day and the podcast player (js/terminal/mediaView.js, GET /api/helix/media); mounted once, kept while you switch tabs
   media: () => { const r = el('media'); if (r.dataset.built) { r.__mxWake?.(); return; } r.dataset.built = '1'; import('./mediaView.js').then(V => V.mount(r, { variant: 'desk' })).catch(e => { r.dataset.built = ''; r.innerHTML = `<div class="card"><p class="muted">The Media tab did not load: ${h(e.message)}</p></div>`; }); },
   corr: () => import('./corrView.js').then(V => V.render(el('corr'), { getJson, book: () => D })).catch(e => { el('corr').innerHTML = `<div class="card"><p class="muted">Correlations &amp; hedges did not load: ${h(e.message)}</p></div>`; }) };
@@ -1317,8 +1320,6 @@ globalThis.macroSubs = MacroSubs;
 globalThis.cbSummary = CbSummary;
 globalThis.cbPricing = CbPricing;   // Macro > Rates & central banks: meeting-by-meeting pricing, all eight banks (/api/cb-pricing)
 globalThis.riskFlagRetired = flagRetired;                       // a risk light retired from the boards (js/riskFlagStripCore.js): the Overview risk card leaves it out                                // Macro > Rates & central banks: the summary row per bank
-globalThis.bev2Mount = el => import('./biasEngineV2View.js').then(V => V.mount(el, { getJson })).catch(e => { el.innerHTML = `<p class="muted">The V2 shadow panel did not load: ${h(e.message)}</p>`; });   // owner-only Bias Engine V2 shadow (panel.macro.bev2)
-globalThis.biasEngineView = BEV;                                   // the bias engine on the Assets, Currencies, Overview and Macro cards (desk-terminal.html beOf / beOverview)
 globalThis.paperBoardById = (surface, E) => paperBoardById(surface, E);                // the paper-ideas boards (js/terminal/paperBoardsView.js): FOMC day, path gap, JGB, inflation, auctions, coverage, connectedness ...
 globalThis.volClockHtml = VCV.boardHtml;                           // the Assets tab's vol clock board (js/terminal/volClockView.js)
 globalThis.volClockMount = VCV.mount;

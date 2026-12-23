@@ -6,7 +6,7 @@
 // Description only: macro-as-signal is a banked null; the strip says what printed, not what a currency will do. Tokens only (macro-strip.css).
 import { FAMILIES, isStopped } from './macroEnginesCore.js';
 import { stackHtml, scorecardHtml } from './scorecardView.js';
-import { plainRuling, pairFit, engineSplit } from './ccyCardCore.js';
+import { plainRuling, pairFit } from './ccyCardCore.js';
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => Number.isFinite(v);
@@ -80,5 +80,5 @@ export function open(ccy, famKey) {
   globalThis.openMacroBoard?.('panel.macro.engines');
 }
 
-globalThis.ccyMacro = { stripHtml, miniHtml, rowParts, ribbonSvg, scorecardHtml, plainRuling, pairFit, engineSplit };   // the Currencies card's wording and fit rules ride along (js/terminal/ccyCardCore.js)
+globalThis.ccyMacro = { stripHtml, miniHtml, rowParts, ribbonSvg, scorecardHtml, plainRuling, pairFit };   // the Currencies card's wording and fit rules ride along (js/terminal/ccyCardCore.js)
 globalThis.ttMacroOpen = open;

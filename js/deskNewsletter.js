@@ -27,17 +27,25 @@ export function styleExamples(issues, n = 3) {
   }).filter(e => e.opening);
 }
 
-/** The writer's input, top-down: the book, the rulings, the risk desk, then the style examples. */
-export function newsletterSections(run, examples = []) {
+/**
+ * The writer's input, top-down: the book, the rulings, the risk desk, then the style examples.
+ * run.head.book is the PUBLIC book (js/deskPublic.js publicBook; prereg A26): each card's `rating` is the site's call (the kept bias system's
+ * LONG / SHORT), with its read, its evidence grade and the desk's commentary. There is no conviction, no size and no plan in it, so the writer
+ * cannot quote a direction other than the site's. (A book in the old shape still reads: rating, why, invalidation.)
+ */
+export function newsletterSections(run, examples = [], coreFacts = '') {
   const b = run.head?.book, d = run.debate;
   const cards = Object.fromEntries(Object.entries(b?.instruments ?? {}).filter(([, c]) => c.rating !== 'FLAT' && c.rating !== 'REVIEW')
-    .map(([n, c]) => [n, { rating: c.rating, conviction: c.conviction, size: c.size ?? null, sizeBeforeCap: c.sizeBeforeCap ?? null, why: c.why, plan: c.plan ?? null, invalidation: c.invalidation }]));
+    .map(([n, c]) => [n, c.call ? { rating: c.rating, read: c.label, evidence: c.grade, evidenceText: c.evidence?.text ?? null, ...(c.stale ? { stale: c.staleWhy ?? true } : {}), deskCommentary: c.explains || null,
+      deskAgrees: c.agrees, wouldChange: c.wouldChange || null, timing: c.timing || null }
+      : { rating: c.rating, conviction: c.conviction, size: c.size ?? null, sizeBeforeCap: c.sizeBeforeCap ?? null, why: c.why, plan: c.plan ?? null, invalidation: c.invalidation }]));
   return [
-    ['The desk book: headline, global tone, risks, gaps', { headline: b?.headline, global: b?.global, risks: b?.risks, gaps: b?.gaps }],
+    ...(coreFacts ? [["CORE FACTS: the site's own words and numbers. Where the desk book below uses a different risk word, credit description, range, policy rate or 2-year figure, the core's is the one you write; the desk's ruling may be reported only as the desk's commentary beside it (\"the core risk state is neutral; the desk's manager, in commentary, leans the other way\"). Never attach conviction or edge words to a market that is not graded validated rule", coreFacts]] : []),
+    ['The desk book: headline, global tone (the desk\'s own ruling: commentary, not the core risk state), risks, gaps', { headline: b?.headline, global: b?.global, risks: b?.risks, gaps: b?.gaps }],
     ['Global ruling', d?.global?.view ?? '(no ruling today)'],
     ['Currency ruling', d?.currency?.view ?? { currencies: b?.currencies }],
-    ['The book: every instrument the desk is not flat on (sizes are after the exposure cap)', cards],
-    ['Net exposure by currency (after the cap)', b?.exposure ?? '(not computed)'],
+    ...(b?.call ? [["The book: every market the site's bias system is long or short on. rating is THE call (use exactly this direction for the market; never another); read and evidence are its strength and grade (validated rule or untested lean); deskCommentary is the desk's explanation. There are no sizes: leave every idea's size null", cards]]
+      : [['The book: every instrument the desk is not flat on (sizes are after the exposure cap)', cards], ['Net exposure by currency (after the cap)', b?.exposure ?? '(not computed)']]),
     ['Risk desk', Object.fromEntries(Object.entries(d?.risk ?? {}).map(([k, v]) => [k, v.view ? { headline: v.view.headline, warnings: v.view.warnings } : 'failed']))],
     ['Events and news analyst', run.analysts?.events_news?.report ?? '(no events report today)'],
     ['Style examples: the latest regular issues (match this voice)', examples.length ? examples : '(none in the archive)'],
@@ -48,10 +56,12 @@ export function newsletterSections(run, examples = []) {
 export function renderDeskNewsletter(issue, { date, runFinishedAt, packHealth } = {}) {
   const day = date ? new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
   const sec = issue.sections.map(s => `<section><div class="lab">${esc(s.label)}</div><h2>${esc(s.title)}</h2><p>${esc(s.body)}</p></section>`).join('');
+  // an issue written from the public book (prereg A26) has no sizes: the Size column and its note are then left out
+  const sized = issue.ideas.some(i => i.size != null);
   const ideas = issue.ideas.length ? `<section><div class="lab">Untested interpretation</div><h2>The desk's ideas</h2>
-    <table><thead><tr><th>Market</th><th>View</th><th>Size</th><th>Level</th><th>Wrong if</th></tr></thead><tbody>
-    ${issue.ideas.map(i => `<tr><td class="m">${esc(i.instrument)}</td><td class="v ${esc(i.view)}">${esc(VIEW_TXT[i.view])}</td><td>${i.size ?? '–'}</td><td>${esc(i.level)}<small>${esc(i.why)}</small></td><td>${esc(i.invalidation)}</td></tr>`).join('')}
-    </tbody></table><p class="fine">Size: 1 is a normal position, 0 stands aside; sizes are after the desk's per-currency exposure cap.</p></section>` : '';
+    <table><thead><tr><th>Market</th><th>View</th>${sized ? '<th>Size</th>' : ''}<th>Level</th><th>Wrong if</th></tr></thead><tbody>
+    ${issue.ideas.map(i => `<tr><td class="m">${esc(i.instrument)}</td><td class="v ${esc(i.view)}">${esc(VIEW_TXT[i.view])}</td>${sized ? `<td>${i.size ?? '–'}</td>` : ''}<td>${esc(i.level)}<small>${esc(i.why)}</small></td><td>${esc(i.invalidation)}</td></tr>`).join('')}
+    </tbody></table><p class="fine">${sized ? "Size: 1 is a normal position, 0 stands aside; sizes are after the desk's per-currency exposure cap." : "Each view is the site's bias system's call for that market; the desk's text explains it."}</p></section>` : '';
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(issue.subject)}</title>
 <style>
 body{margin:0;background:#f4f6fb;color:#0b1220;font:15px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -85,7 +95,7 @@ ${sec}${ideas}
 <div class="foot">This is the desk edition: the analyst pipeline's untested read, published beside the regular issue for comparison. It is context, not a tested signal, and it is not scored until its pre-registration is in place (plans/DESK_ANALYST_PIPELINE.md).</div>
 </div></body></html>`;
   const text = [issue.subject, '', issue.standfirst, '', ...issue.sections.flatMap(s => [`${s.title} [${s.label}]`, s.body, '']),
-    ...(issue.ideas.length ? ["The desk's ideas [Untested interpretation]", ...issue.ideas.map(i => `- ${i.instrument}: ${VIEW_TXT[i.view]}, size ${i.size ?? '-'}; ${i.level}; wrong if ${i.invalidation}`), ''] : []),
+    ...(issue.ideas.length ? ["The desk's ideas [Untested interpretation]", ...issue.ideas.map(i => `- ${i.instrument}: ${VIEW_TXT[i.view]}${sized ? `, size ${i.size ?? '-'}` : ''}; ${i.level}; wrong if ${i.invalidation}`), ''] : []),
     'Desk edition: the analyst pipeline\'s untested read, beside the regular issue.'].join('\n');
   return { html, text };
 }

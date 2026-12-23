@@ -46,11 +46,19 @@ test('ladderHtml puts the price row between the levels around it', () => {
 });
 
 test('status strip, then and now, details', () => {
-  const s = statusStripHtml({ card, m, against: ['the day is +0.90u from the open'], nextEvent: '⏱ GBP PMI in 42m', tape: { label: 'risk-on' } });
-  assert.match(s, /208\.64/); assert.match(s, /▲ \+0\.90u/); assert.match(s, /day against the call/); assert.match(s, /trend up so far/); assert.match(s, /range 50% of the p50 span/); assert.match(s, /risk-on/);
-  const t = thenNowHtml({ card, m, against: ['x'], tilt: { turned: 'bullish at 13:00' }, tape: { label: 'risk-on' }, rows: mergedLevels(card, m) });
+  // 2026-12-22 (one answer per quantity): the strip prints the core's range used (the one definition, in its own words), where price sits in the range
+  // (no day-type word) and the CORE risk word; the live price tape's own label ("mixed") is never the risk word
+  const mm = { ...m, where: "near the high of the day's range", rangeUsed: 0.79, rangeUsedOf: { forecastDate: '2026-12-22', basis: 'hl_p50' } };
+  const risk = { direction: 'neutral', score: -0.12 }, tape = { label: 'mixed', equity: { u: -1.15, word: 'down' } };
+  const s = statusStripHtml({ card, m: mm, against: ['the day is +0.90u from the open'], nextEvent: '⏱ GBP PMI in 42m', tape, risk });
+  assert.match(s, /208\.64/); assert.match(s, /▲ \+0\.90u/); assert.match(s, /day against the call/); assert.match(s, /near the high of the day&#39;s range/);
+  assert.match(s, /range used 79% of the forecast median day \(high-low\), forecast of 22 Dec/); assert.match(s, />risk neutral</);
+  assert.doesNotMatch(s, /trend up|p50 span|mixed/, 'no day-type word, no p50-span figure, no tape label as the risk word');
+  assert.doesNotMatch(statusStripHtml({ card, m, tape: { label: 'risk-on' } }), /risk-on|range used/, 'without the core there is no risk word and no figure from another definition');
+  const t = thenNowHtml({ card, m: mm, against: ['x'], tape, risk, rows: mergedLevels(card, m) });
   assert.match(t, /<b>short<\/b>, low conviction: GBP 0 vs JPY \+1 risk-off haven\./);
-  assert.match(t, /\+0\.90u from the open · up p50 hit · trend up so far · tape risk-on · hourly tilt \(bias engine, an input\) turned bullish at 13:00/);
+  assert.match(t, /\+0\.90u from the open · up p50 hit · near the high of the day&#39;s range · range used 79% of the forecast median day \(high-low\) · core risk neutral, equities −1\.15u today/);
+  assert.doesNotMatch(t, /tilt/, 'the bias engine\'s hourly tilt is off the screens (2026-12-22)');
   assert.doesNotMatch(t, /Call now/, 'an unchanged card has no "call now" row');
   // a card a session update changed: the morning as written, then the call now (owner 2026-11-29: the current card is the call)
   const u = thenNowHtml({ card: { ...card, rating: 'FLAT', size: 0, update: { label: 'London open update', was: 'SHORT', why: 'New fact contradicts the short. More.' } }, m: null, rows: [] });

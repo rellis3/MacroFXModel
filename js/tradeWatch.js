@@ -125,5 +125,6 @@ export function message(ev, card, { date } = {}) {
     'invalid-at-issue': `Price was ${px} at the book's publication, already through ${fmt(ev.level, ev.price)}, the level the plan named against the ${side}. The plan was off before it started; the watcher does not follow it today.`,
   }[ev.kind];
   const warn = ev.planIssues?.length ? `\n⚠️ This card's plan levels do not fit together (${esc(ev.planIssues.join('; '))}): read this as a level being reached, not as the plan working.` : '';
-  return `${head}\n${body}${warn}\n<i>Desk book ${esc(date ?? '')} · context, not an order</i>`;
+  // the watcher follows the desk run's OWN paper plans (owner 2026-12-22: the site's call is the kept bias system's; this record continues and says what it is)
+  return `${head}\n${body}${warn}\n<i>Desk book ${esc(date ?? '')} · the desk's own paper record, not the site's call · context, not an order</i>`;
 }

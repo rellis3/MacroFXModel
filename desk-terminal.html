@@ -256,35 +256,9 @@ html[data-role="owner"] .disclaimer{display:none}
 .sfc{display:contents}   /* a surface wrapper: invisible to layout; access.js hides the switched-off ones (js/terminal/tabRegistry.js) */
 .nolink{color:var(--tx3);cursor:default}
 [data-empty]{display:none!important}   /* access.js sweepEmpty: a card whose values are all blank for this session (its data is withheld) */
-/* the bias engine on the cards (js/terminal/biasEngineView.js): theme tokens only */
-.be-key{margin:8px 0 2px}
-.be-key ul{margin:4px 0 0;padding:0;list-style:none}
-.be-key li{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line);font-size:12.5px}
-.be-key li b{font-weight:600;color:var(--tx);white-space:nowrap}
-.be-key li .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
-.be-foot{font-size:11px;margin:6px 0 0}
-.be-why{font-size:13px;color:var(--tx2);margin:6px 0 10px}
-.be-table td,.be-table th{padding:5px 6px;vertical-align:top}
-.be-table tfoot td{border-top:1px solid var(--line2)}
-.be-miss{margin:6px 0;font-size:12px}
-.be-miss ul{margin:4px 0;padding-left:18px}
-.be-flip{border-left:3px solid var(--line2);background:var(--bg3);border-radius:0 8px 8px 0;padding:8px 12px;margin:10px 0}
-.be-flip p{margin:4px 0 0;font-size:13px}
 /* one voice (js/terminal/callOfRecord.js): an engine shown as evidence under the book's call, one plain line that wraps */
 .chip.ev-row{white-space:normal;max-width:100%;font-size:11.5px;line-height:1.35;text-align:left}
 .gr-ev{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
-.be-evl{font-size:11px}.be-evl.gold{color:var(--gold)}.sbox.be-ev > span{display:block}
-.be-ring{display:inline-flex;flex-direction:column;align-items:center;gap:0;margin-left:4px}
-.be-ring small{font:600 9px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
-.be-rank .sbox{position:relative}
-.be-rank .be-rk{position:absolute;top:6px;right:8px;font-size:10px}
-.be-legs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
-.be-leg{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.be-grid td{min-width:58px}
-.be-grid th{white-space:nowrap}
-.be-w .be-wr{display:grid;grid-template-columns:92px 1fr 40px;gap:8px;align-items:center;margin:4px 0;font-size:12px}
-.be-gaps{margin:0;padding-left:18px;font-size:12.5px}
-.be-gaps li{margin:3px 0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
@@ -339,7 +313,6 @@ html[data-role="owner"] .disclaimer{display:none}
       <button role="tab" aria-selected="false" data-t="charts" data-surface="tab.charts">Book &amp; history</button>
       <button role="tab" aria-selected="false" data-t="corr" data-surface="tab.corr">Correlations &amp; hedges</button>
       <button role="tab" aria-selected="false" data-t="insight" data-surface="tab.insight" title="Boards that read the data we hold in a new way: what is unusual right now (preview)">Insight</button>
-      <button role="tab" aria-selected="false" data-t="bprocess" data-surface="tab.bprocess" title="The Desk Bias Process: one card per market, the head to head and the weekly review (preview)">Bias process</button>
     </div>
     <div class="tabgrp" role="presentation" data-grp="charts">
       <button role="tab" aria-selected="false" data-t="kchart" data-surface="tab.kchart" title="TradingView candle chart with the day's forecast lines (preview)">Chart</button>
@@ -380,7 +353,6 @@ html[data-role="owner"] .disclaimer{display:none}
   <section id="oireplay" hidden data-surface="tab.oireplay"></section>
   <section id="river" hidden data-surface="tab.river"></section>
   <section id="insight" hidden data-surface="tab.insight"></section>
-  <section id="bprocess" hidden data-surface="tab.bprocess"></section>
   <section id="options" hidden data-surface="tab.options"></section>
   <section id="news" hidden data-surface="tab.news"></section>
   <section id="corr" hidden data-surface="tab.corr"></section>
@@ -456,18 +428,36 @@ const gradeLabel = c => { const g = grade(c); return g ? `${g} conviction` : nul
 const fmtBias = b => (b == null || !Number.isFinite(b) ? '–' : b > 0 ? `▲ +${b}` : b < 0 ? `▼ −${Math.abs(b)}` : '● 0');
 const BIAS_NOTE = 'The currency read runs −2 to +2, the book\'s own scale: + bullish, − bearish, 0 no view, – no data.';
 const ccyBiasText = bias => { const b = numOrNull(bias); return b == null ? 'no data' : `${fmtBias(b)} · ${ccyWord(b)}`; };
-// the grade chip says what it grades: the card's conviction, not a hit rate or a direction
-const gradeChip = c => { const g = gradeLabel(c); return g ? `<span class="grade" title="The card's conviction grade (A+ = strong view at high conviction). Not a hit rate and not a direction.">${g}</span>` : ''; };
+// THE CALL OF RECORD IS THE KEPT BIAS SYSTEM'S (owner 2026-12-22; js/terminal/callOfRecord.js publicCards). Every card on this page is built from the
+// market's /api/core/bias-call row; the desk run's text is the commentary beneath it. The desk's own rating, its conviction, its size, the invented
+// score (2.5 × direction × conviction) and the "A+ conviction" grades are not drawn anywhere: assetScore / grade / gradeLabel above are kept only
+// because js/scoreDisplay.test.mjs holds this block to the module.
+// the chip beside a call says what stands behind it: "validated rule" / "untested lean" / "no view" (visible without hovering; the sentence in the title)
+const gradeChip = c => globalThis.callOfRecord?.gradeChip(c) ?? '';
+// the bias system's own score for the market (the swing book's evidence-weighted score), shown as it is; never rescaled to ±5
+const keptScore = c => (c && Number.isFinite(c.score) ? c.score : null);
+const KEPT_NOTE = "The bias system's own score for this market (the swing book's evidence-weighted score: about 0.15 is a lean, 0.35 firm, 1.0 strong). The sign is the direction. Not a hit rate and not a size.";
+const fmtKept = s => (s == null ? '–' : `${s > 0 ? '+' : s < 0 ? '−' : ''}${Math.abs(s).toFixed(2)}`);
+const keptScoreHtml = c => (keptScore(c) == null ? '' : `<span class="mono ${dirCls(keptScore(c))}" title="${esc(KEPT_NOTE)}" style="font-size:12.5px">score ${fmtKept(keptScore(c))}</span>`);
+const CALL_V = { LONG: 'bullish', SHORT: 'bearish', FLAT: 'neutral', 'NO VIEW': 'no view', UNAVAILABLE: 'call unavailable' }, CALL_O = { LONG: 'long', SHORT: 'short', FLAT: 'flat', 'NO VIEW': 'no view', UNAVAILABLE: 'call unavailable' };
+const callWordC = c => (c?.call ? (globalThis.deskIsViewer?.() ? CALL_V : CALL_O)[c.call] ?? 'no view' : 'no card');
+// the read beside the call ("LEAN BULLISH"), and the lines under it (the reason, the evidence sentence, the top layers, changed, stale)
+const readHtml = c => (c?.label && c.label !== c.call && c.call !== 'UNAVAILABLE' && !(globalThis.deskIsViewer?.() && String(c.label).toLowerCase() === CALL_V[c.call]) ?   // a desk-login viewer's chip already says BULLISH / BEARISH: do not print the read twice
+  `<span class="muted" style="font-size:12px;letter-spacing:.03em">${esc(c.label)}</span>` : '');
+const callLinesHtml = (c, full = false) => globalThis.callOfRecord?.callLinesHtml(c, { full }) ?? '';
+const commentaryHtml = (c, full = false) => globalThis.callOfRecord?.commentaryHtml(c, { full }) ?? '';
 const px = v => (Number.isFinite(+v) ? (+v).toFixed(+v >= 1000 ? 1 : +v >= 100 ? 2 : +v >= 10 ? 3 : 5) : '–');
 const dirCls = v => (v > 0 ? 'up' : v < 0 ? 'dn' : 'fl');
 // the desk login reads a rating as a BIAS (bullish / bearish), never as a position ("long" / "short"): the lens in js/terminal/tabRegistry.js
 const VBIAS = { STRONG_LONG: 'strongly bullish', LONG: 'bullish', FLAT: 'neutral', NEUTRAL: 'neutral', SHORT: 'bearish', STRONG_SHORT: 'strongly bearish' };
 const ratingWord = r => (globalThis.deskIsViewer?.() ? (VBIAS[r] ?? 'no view') : String(r ?? 'FLAT').replace('_', ' '));
-const assetWordV = c => (globalThis.deskIsViewer?.() ? (VBIAS[c?.rating] ?? 'no data') : assetWord(c));
+const assetWordV = c => (c?.call ? callWordC(c) : globalThis.deskIsViewer?.() ? (VBIAS[c?.rating] ?? 'no data') : assetWord(c));
 const sh = f => { try { return f(); } catch (e) { console.warn(f.name, e); return ''; } };   // a panel that cannot draw (its data is the owner's) draws nothing
 const rateChip = r => { const d = DIR[r] ?? 0; return `<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲' : d < 0 ? '▼' : '●'} ${esc(ratingWord(r))}</span>`; };
 
-const rateChipC = c => globalThis.ttStateChip?.(c) ?? rateChip(c?.rating);   // a flat card is 'Neutral - reviewed' or a dashed 'Not reviewed' (js/terminal/reviewState.js), never one grey chip for both
+// the call chip of a card: the kept system's call ("▲ LONG", "● FLAT", "NO VIEW", "call unavailable"); the desk login reads a side as a bias (bullish / bearish)
+const rateChipC = c => { if (!c?.call) return rateChip(c?.rating); const d = c.call === 'LONG' ? 1 : c.call === 'SHORT' ? -1 : 0, w = globalThis.deskIsViewer?.() ? CALL_V[c.call] : (c.call === 'UNAVAILABLE' ? 'call unavailable' : c.call);
+  return `<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" data-call="${esc(c.call)}" title="${esc(`The site's call: the kept bias system (swing book and asset bias). ${c.callWhy ?? ''}`)}">${d > 0 ? '▲ ' : d < 0 ? '▼ ' : c.call === 'FLAT' ? '● ' : ''}${esc(w)}</span>`; };
 const biasChip = b => (numOrNull(b) == null ? `<span class="chip" title="no currency ruling for this currency">No ruling</span>` : `<span class="chip ${b > 0 ? 'up' : b < 0 ? 'dn' : ''}">${b >= 2 ? 'Strong bullish' : b > 0 ? 'Bullish' : b <= -2 ? 'Strong bearish' : b < 0 ? 'Bearish' : 'Neutral'}</span>`);
 const scoreBar = (s, w = '100%', word = null) => { const fr = s == null ? 0 : Math.min(1, Math.abs(s) / 5) * 50; return `<div class="score" style="width:${w}" title="${esc(SCALE_NOTE)}"><b class="${s == null ? 'fl' : dirCls(s)}">${fmtScore(s)}</b><small>${s == null ? 'no data' : esc(word ?? 'of ±5')}</small><div class="bar dv"><i style="margin-left:${s != null && s < 0 ? 50 - fr : 50}%;width:${fr}%;background:${s > 0.2 ? 'var(--up)' : s < -0.2 ? 'var(--dn)' : 'var(--flat)'}"></i></div></div>`; };
 // percentiles as ordinals ("41st", not "41th"): the same rule as js/terminal/ordinal.js
@@ -490,7 +480,7 @@ const viewText = c => BL()?.strengthText(c, { viewer: !!globalThis.deskIsViewer?
 // held / changed (the stability rule, js/deskStability.js) and the card's invalidation read as what would change the view
 const viewChange = c => { const B = BL(); if (!B || !c) return ''; const rows = B.changeRows(c, { viewer: !!globalThis.deskIsViewer?.() }).filter(r => r.k !== 'change' || plansOk()); return B.changeHtml(rows); };
 globalThis.deskViewChangeHtml = viewChange; globalThis.deskViewText = viewText; globalThis.deskPlanFold = (n, c, full) => planFold(n, c, full);
-const viewLine = c => `<div class="bl-view"><span class="lbl">Desk view</span><b class="${dirCls(DIR[c?.rating] ?? 0)}">${esc(viewText(c))}</b></div>`;
+const viewLine = c => `<div class="bl-view"><span class="lbl" title="The site's one call for this market: the kept bias system (swing book and asset bias)">The call</span><b class="${dirCls(DIR[c?.rating] ?? 0)}">${esc(viewText(c))}</b></div>`;
 // the trade layer of one card, as it was on the card face (planNote, entry, target, plan invalidation, timing, size, the plan check, the watcher's chip)
 function planBody(n, c, full = false) {
   if (!c) return '';
@@ -500,7 +490,8 @@ function planBody(n, c, full = false) {
   const size = `<div class="sfc" data-surface="panel.asset.size"><div class="muted" style="margin-top:8px;font-size:12px">size ${c.size ?? '–'}${c.sizeBeforeCap && c.sizeBeforeCap !== c.size ? ` (from ${c.sizeBeforeCap})` : ''}${c.cappedBy?.length ? ` · cut by the ${esc(c.cappedBy.join('/'))} cap` : ''}</div></div>`;
   return plan + size;
 }
-const planFold = (n, c, full = false) => tfold(planBody(n, c, full), full ? 'entry, plan invalidation, target, timing, size and the live plan state' : 'entry, target, invalidation, size');
+// a card from the kept bias system has no plan and no size (those were the desk run's own side, now off the screens): nothing is folded under it
+const planFold = (n, c, full = false) => (c?.call ? '' : tfold(planBody(n, c, full), full ? 'entry, plan invalidation, target, timing, size and the live plan state' : 'entry, target, invalidation, size'));
 // Cut at a word, with an ellipsis, never mid-word (review 2026-11-27: "vol_iv contin", "near/fa").
 const clipText = (t, n) => { const s = String(t ?? '').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '').replace(/[,;:(\s]+$/, '') + '…'; };
 // The first full sentence of a reason. It ends only at . ! ? (never at ';': the cards' reasons put the case AFTER a ';', so cutting there
@@ -522,7 +513,7 @@ const polTxt = c => { const p = pol(c); if (!p) return '–'; return Number.isFi
 // a statement's stance word: ONE threshold rule on its tone score for every bank and panel, the bias engine's (js/biasEngine.js TH.stance, and
 // js/terminal/cbBoardCore.js stanceOf, which the server now uses too). The statement reader's own word did not follow its score.
 const stanceWord = sc => (sc == null || !Number.isFinite(+sc) ? null : +sc >= 0.5 ? 'HAWKISH' : +sc <= -0.5 ? 'DOVISH' : 'NEUTRAL');
-const stanceTip = s => `tone ${(+s.score > 0 ? '+' : '') + (+s.score).toFixed(2)} from the ${s.meetingDate ?? ''} statement: hawkish from +0.50, dovish from -0.50, neutral between (the bias engine's rule)`;
+const stanceTip = s => `tone ${(+s.score > 0 ? '+' : '') + (+s.score).toFixed(2)} from the ${s.meetingDate ?? ''} statement: hawkish from +0.50, dovish from -0.50, neutral between (one rule for every bank)`;
 const pct = v => `${(+v).toFixed(2).replace(/\.?0+$/, '') || '0'}%`;
 
 // ── GRAPHICS: the world map, gauges, rings, sparklines, charts ──
@@ -860,14 +851,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 
 // ── data ──
 async function load() {
-  // the bias engine (GET /api/bias-engine: today's stored issue, else a live read). Asked for with the others but not waited on, since a live read can take
-  // a few seconds to gather; the cards that show it are drawn again when it lands. No answer, or not ok: nothing of the engine is drawn (fail soft).
-  getJson('/api/bias-engine').then(be => { D.be = be?.ok && be.currencies ? be : null; beArrived(); }).catch(() => {});
-  const [run, rec, upd, dq, sc, rd, ry, rates, cot, book, gpr, ev, tw, wk, news, pr, cbx, dfc, ps] = await getMany([
-    '/api/desk-run', '/api/desk-score/record', '/api/desk-update', '/api/desk-quality',
+  // /api/bias-engine is read ONLY for its list of market names (the Pair tab's picker offers every cross of the eight, card or no card: terminalTabs.js pairList).
+  // The engine's direction and strength are off the screens (owner 2026-12-22: one bias on the site). Not waited on; no answer = the picker lists the book's cards.
+  getJson('/api/bias-engine').then(be => { D.pairNames = be?.ok && be.markets ? Object.keys(be.markets) : []; }).catch(() => {});
+  const [run, bc, rec, upd, dq, sc, rd, ry, rates, cot, book, gpr, ev, tw, wk, news, pr, cbx, dfc] = await getMany([
+    '/api/desk-run', '/api/core/bias-call', '/api/desk-score/record', '/api/desk-update', '/api/desk-quality',
     '/api/macro-scorecard', '/api/rate-diff', '/api/real-yield', '/api/rates',
-    '/api/cot-state', '/api/oanda-book/history', '/api/gpr', '/api/events', '/api/trade-watch', '/api/desk-weekly', '/api/desk-news?hours=24&tier=2', '/api/policy-rates', '/api/cb-expectations', '/api/desk-dayfc', '/api/pair-select']);
-  D = { run, rec, upd, dq, sc, rd, ry, rates, cot, book, gpr, tw, wk, pr, cbx, dfc, ps, be: D.be, news: news?.ok ? news.items : [], ev: Array.isArray(ev) ? ev : (ev?.events ?? []) };
+    '/api/cot-state', '/api/oanda-book/history', '/api/gpr', '/api/events', '/api/trade-watch', '/api/desk-weekly', '/api/desk-news?hours=24&tier=2', '/api/policy-rates', '/api/cb-expectations', '/api/desk-dayfc']);
+  D = { run, bc, rec, upd, dq, sc, rd, ry, rates, cot, book, gpr, tw, wk, pr, cbx, dfc, pairNames: D.pairNames, news: news?.ok ? news.items : [], ev: Array.isArray(ev) ? ev : (ev?.events ?? []) };
   for (const v of Object.values(D.sc?.cbSentiment ?? {})) if (v && Number.isFinite(+v.score)) { v.aiRegime ??= v.regime; v.regime = stanceWord(v.score); }   // every stance chip on the page reads this
   // the futures table read against the same policy rate as the rest of the page (the Fed's midpoint): a server still measuring fed funds futures against
   // the upper bound is re-read here from each rung's own rate, so "priced vs today" is not 12.5bp too dovish
@@ -877,7 +868,7 @@ async function load() {
     Object.assign(b, { policy: p.rate, rungs: (b.rungs ?? []).map(fix), m3: fix(b.m3), m6: fix(b.m6), m12: fix(b.m12) });
   }
   const ok = run?.ok && run.head?.ok;
-  D.book = ok ? run.head.book.instruments : {};   // the morning book as written (the record; never edited)
+  D.book = ok ? run.head.book.instruments : {};   // the desk run's PUBLIC cards (/api/desk-run serves js/deskPublic.js publicRun): the desk's commentary and today's forecast lines per market; never the desk's own rating
   // single voice: the Head's book is the currency call (it carries the stability hold, prereg A20); the Currency Manager's ruling only adds
   // its detail (conviction, drivers, what would flip it) where the two agree on the bias
   D.ccy = ok ? Object.fromEntries([...new Set([...Object.keys(run.head.book.currencies ?? {}), ...Object.keys(run.debate?.currency?.view?.currencies ?? {})])].map(k => {
@@ -886,11 +877,13 @@ async function load() {
     return [k, { ...(cm && cm.bias === hb.bias ? cm : {}), bias: hb.bias, why: hb.why ?? cm?.why, ...(hb.held ? { held: hb.held } : {}), ...(hb.changedBecause ? { changedBecause: hb.changedBecause } : {}), ...(cm && cm.bias !== hb.bias ? { managerBias: cm.bias } : {}) }];
   })) : {};
   D.ranking = ok ? (run.debate?.currency?.view?.ranking ?? CCYS) : CCYS;
-  // the session updates applied on top of the morning book (the live view, /api/desk-update `live`: { INST: { rating, size, from, was, why } }).
-  // D.cards is the CURRENT card per market (book + session updates, js/terminal/callOfRecord.js): the one call every tab shows. Before
-  // 2026-11-29 this read upd.live.instruments, a key the route never sends, so no session update ever reached the page.
-  D.live = upd?.live?.instruments ?? upd?.live ?? null;
-  D.cards = globalThis.callOfRecord?.currentCards(D.book, D.live, upd?.slots) ?? D.book;
+  // D.cards is THE card per market, the one call every tab shows: the kept bias system's row for the market (/api/core/bias-call) with the desk's
+  // commentary beneath (js/terminal/callOfRecord.js publicCards). A market the system does not cover reads NO VIEW; if the feed failed every
+  // card reads "call unavailable". The session updates (/api/desk-update) change the desk's own paper side, which is not on the screens, so
+  // they are no longer applied to the call (D.live stays null).
+  D.live = null;
+  D.cards = globalThis.callOfRecord?.publicCards(D.book, bc) ?? {};
+  D.calls = globalThis.callOfRecord?.tallyCalls(D.cards) ?? null;
   header(); ticker(); overview(); currencies(); assets(); macro(); positioning(); calendar();
   loadEnrich();
 }
@@ -933,14 +926,16 @@ function riskFlagsHtml(rf) {
   const chips = on.map(f => `<span class="chip dn" title="${esc(`ON: ${f.detail ?? ''}`)}"><b>ON</b> · ${esc(f.label)}${f.value != null ? ` · ${esc(flagValue(f))}` : ''}</span>`).join(' ');
   const quiet = l => l.map(f => `<span title="${esc(f.detail ?? '')}">${esc(f.label)}${f.value != null ? ` (${esc(flagValue(f))})` : ''}</span>`).join(' · ');
   const line = (head, l) => (l.length ? `<p class="muted rf-quiet" style="font-size:12px;margin:6px 0 0"><b>${head}:</b> ${quiet(l)}</p>` : '');
-  return `${chips ? `<div class="drv">${chips}</div>` : ''}${line(on.length ? 'Off' : `All ${off.length} flags read are off`, off)}${line('Not read', nr)}`;
+  // these are daily closes, not the live session: say which close (2026-12-22: "CALM" from the previous close stood undated through a 2% Nasdaq fall)
+  const ds = [...new Set(fl.map(f => f.asOf).filter(Boolean))].sort(), asOf = ds.length ? `<p class="muted" style="font-size:12px;margin:6px 0 0"><b>Closes as of ${esc(ds[0])}${ds.at(-1) !== ds[0] ? ` to ${esc(ds.at(-1))}` : ''}.</b> Today's session is not in this read; the header tape is the live one.</p>` : '';
+  return `${chips ? `<div class="drv">${chips}</div>` : ''}${line(on.length ? 'Off' : `All ${off.length} flags read are off`, off)}${line('Not read', nr)}${asOf}`;
 }
 function enrichOverview() {
   const el = $('xo'); if (!el) return;
   const rf = E['risk-flags'], em = E['em-gauges'];
   const LV = { CALM: 'up', CAUTION: 'gold', RISK_OFF: 'dn' }, EL = { calm: 'up', 'risk-on': 'up', watch: 'gold', stress: 'dn' };
   el.innerHTML = `<div class="grid g2" style="margin-top:14px">
-${rf?.ok ? `<div class="sfc" data-surface="panel.ov.riskstate"><div class="card"><div class="ch"><span class="lbl">Risk state</span><span class="r"><span class="chip ${LV[rf.level] ?? ''}">${esc(String(rf.level).replace('_', ' ').toLowerCase())}</span> <span class="muted">${rf.active}/${rf.available} flags on</span></span></div>
+${rf?.ok ? `<div class="sfc" data-surface="panel.ov.riskstate"><div class="card"><div class="ch"><span class="lbl" title="One-sided alarms on daily closes: the alarm tier of the core risk state. Calm means no alarm, not risk-on. The site's risk word is the core risk state (the Regime tile and the header chip).">Daily stress flags${(() => { const d = (rf.flags ?? []).map(f => f.asOf).filter(Boolean).sort().at(-1); return d ? ` (closes of ${esc(new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: LONDON }))})` : ''; })()} · a component of the risk read</span><span class="r"><span class="chip ${LV[rf.level] ?? ''}">${esc(String(rf.level).replace('_', ' ').toLowerCase())}</span> <span class="muted">${rf.active}/${rf.available} flags on</span></span></div>
 ${riskFlagsHtml(rf)}${(rf.flags ?? []).map(f => globalThis.riskFlagRetired?.(f.key)).filter(Boolean).map(t => `<p class="muted" style="font-size:11.5px;margin:6px 0 0">${esc(t)}</p>`).join('')}${rf.note ? `<p class="muted" style="font-size:12px">${esc(rf.note)}</p>` : ''}</div></div>` : ''}
 ${em?.ok ? `<div class="sfc" data-surface="panel.ov.em"><div class="card"><div class="ch"><span class="lbl">Emerging markets · read, not traded</span>${em.stress ? `<span class="r"><span class="chip ${EL[em.stress.level] ?? ''}">${esc(em.stress.level)}</span> <span class="muted mono">z ${sgn(em.stress.z)}</span></span>` : ''}</div>
 ${em.stress ? `<p style="margin:2px 0 8px">${esc(cap1(em.stress.read))} <span class="muted" style="font-size:12px">(${esc(em.stress.horizon ?? '5-day move, daily closes')}${em.stress.asOf ? ` to ${esc(em.stress.asOf)}` : ''}; the last column is today, live)</span>.</p>` : ''}<div class="scroll"><table><tbody>${Object.values(em.pairs).filter(p => p.ok).map(p => `<tr title="${esc(p.role)}"><td class="mono"><b>${esc(p.label)}</b></td><td>${spk(p.spark)}</td><td class="n mono ${p.chg5d > 0 ? 'dn' : 'up'}">${sgn(p.chg5d)}% 5d</td><td class="n mono">z ${sgn(p.z5)}</td>${globalThis.liveEmCell?.(p.id) ?? ''}</tr>`).join('')}</tbody></table></div><p class="muted" style="font-size:12px">USD/EM up (red) = the EM currency weaker. MXN and ZAR are the carry gauges; CNH leads AUD and NZD.</p></div></div>` : ''}
@@ -955,7 +950,7 @@ function stressStrip() {
   const C = { ok: 'up', watch: 'gold', stress: 'dn' }, O = { calm: 'up', watch: 'gold', stress: 'dn' };
   const nRed = w.tiles.filter(t => t.level === 'stress').length, nAmb = w.tiles.filter(t => t.level === 'watch').length;
   let open = false; try { open = localStorage.getItem('deskStressOpen') === '1'; } catch { /* private window: folded */ }
-  el.innerHTML = `<details class="card ws-acc" style="margin:0 0 12px;padding:10px 14px"${open ? ' open' : ''}><summary><span class="lbl" style="margin-right:4px">World stress</span><span class="chip ${O[w.overall] ?? ''}" style="font-weight:700">${esc(w.overall ?? '–')}</span><span class="muted" style="font-size:12px">${w.tiles.length} areas: ${nRed} red · ${nAmb} amber · ${w.tiles.length - nRed - nAmb} green</span></summary><div class="ws-body">${w.tiles.map(t => `<span class="chip ${C[t.level] ?? ''}" title="${esc(t.detail)}">${esc(t.label)}${t.detail ? ` <span class="muted" style="font-weight:400">${esc(t.detail)}</span>` : ''}</span>`).join('')}</div></details>`;
+  el.innerHTML = `<details class="card ws-acc" style="margin:0 0 12px;padding:10px 14px"${open ? ' open' : ''}><summary title="A component of the risk read, not the risk word: the core risk state leads (the Regime tile and the header chip). Each tile prints the number that set its colour."><span class="lbl" style="margin-right:4px">World stress tiles</span><span class="chip ${O[w.overall] ?? ''}" style="font-weight:700">${esc(w.overall ?? '–')}</span><span class="muted" style="font-size:12px">a component of the risk read · ${w.tiles.length} areas: ${nRed} red · ${nAmb} amber · ${w.tiles.length - nRed - nAmb} green</span></summary><div class="ws-body">${w.tiles.map(t => `<span class="chip ${C[t.level] ?? ''}" title="${esc(t.detail)}">${esc(t.label)}${t.detail ? ` <span class="muted" style="font-weight:400">${esc(t.detail)}</span>` : ''}</span>`).join('')}</div></details>`;
   el.querySelector('details').addEventListener('toggle', e => { try { localStorage.setItem('deskStressOpen', e.target.open ? '1' : '0'); } catch { /* fine */ } });
 }
 // §9ag boards on the Macro tab: global yields, credit, liquidity, term premium, cross-currency basis.
@@ -969,10 +964,10 @@ function boardBlocks() {
   B.globalyields = gy?.ok ? `<div class="sec"><h2>Global yields</h2><span class="lbl">2-year (UK 5-year) and 10-year government yields · the 2y gap to the US is a core FX driver · daily from each issuer</span></div>
 <div class="card scroll"><div class="filters" role="group" aria-label="Global yields: columns" style="margin-bottom:8px">${[['all', 'All'], ['l', 'Levels'], ['c', '20-day changes'], ['g', 'Gap to US']].map(([k, t]) => `<button aria-pressed="${GYV === k}" data-gyv="${k}" onclick="setGyView('${k}')">${t}</button>`).join('')}</div><table class="gyt" data-gy="${GYV}"><thead><tr><th>Country</th><th class="n gy-l">2y</th><th class="n gy-l">10y</th><th class="n gy-l">10y−2y</th><th class="n gy-c">2y, 20d</th><th class="n gy-c">10y, 20d</th><th class="n gy-g">2y gap to US</th><th class="n gy-g">Gap, 20d</th><th class="gy-g">Gap, 60d</th><th class="n gy-g">Currency vs USD, 20d</th><th class="n gy-g">Gap ↔ FX</th></tr></thead><tbody>${gy.rows.map(r => `<tr title="${esc(r.note ?? '')}"><td><b>${esc(r.short)}</b> <span class="muted">${esc(r.ccy)}</span>${r.note ? ' <span class="muted">*</span>' : ''}</td><td class="n mono gy-l">${r.y2 != null ? r.y2.toFixed(2) + '%' : '–'}</td><td class="n mono gy-l">${r.y10 != null ? r.y10.toFixed(2) + '%' : '–'}</td><td class="n mono gy-l">${bp(r.slope)}</td><td class="n mono gy-c" style="background:${heat(r.chg2y20d)}">${bp(r.chg2y20d)}</td><td class="n mono gy-c" style="background:${heat(r.chg10y20d)}">${bp(r.chg10y20d)}</td><td class="n mono gy-g">${r.gapToUs == null ? '–' : bp(r.gapToUs)}</td><td class="n mono gy-g ${r.gapChg20d > 0 ? 'up' : r.gapChg20d < 0 ? 'dn' : ''}">${r.gapChg20d == null ? '–' : bp(r.gapChg20d)}</td><td class="gy-g">${spk(r.sparkGap, 90, 22)}</td><td class="n mono gy-g ${r.fxChg20d > 0 ? 'up' : r.fxChg20d < 0 ? 'dn' : ''}">${r.fxChg20d == null ? '–' : sgn(r.fxChg20d) + '%'}</td><td class="n mono gy-g">${r.gapFxCorr == null ? '–' : sgn(r.gapFxCorr)}</td></tr>`).join('')}</tbody></table>
 <p class="muted" style="font-size:12px">A widening 2y gap in a currency's favour (green) usually lifts it against the dollar; "gap ↔ FX" is how closely the gap and the currency have moved together day to day over 60 days (1 = in lockstep). 20d = the last 20 prints of each issuer's own series (about four weeks; a market holiday moves it a day), so the US row can differ by a few bp from the Treasury curve card, whose 20d is 28 calendar days. * The BoE publishes no clean 2-year gilt series, so the UK row uses the 5-year.${Object.keys(gy.errors ?? {}).length ? ` Missing: ${Object.keys(gy.errors).map(esc).join(', ')}.` : ''}</p></div>` : '';
-  B.creditspreads = cb?.ok ? `<div class="card"><div class="ch"><span class="lbl">Credit spreads</span><span class="r">${cb.state ? `<span class="chip ${CS[cb.state] ?? ''}" title="${esc(cb.stateWhy ?? cb.stateBasis ?? '')}">${esc(cb.state)}</span>` : ''}</span></div><table><thead><tr><th>Index</th><th class="n">Spread</th><th class="n">20d</th><th class="n">1y pct</th><th class="n" title="percentile over the history FRED serves for these series">${(() => { const y = cb.rows.find(r => r.pctile5yWindow?.years != null)?.pctile5yWindow?.years; return y != null && y < 4.9 ? `${y}y pct` : '5y pct'; })()}</th><th></th></tr></thead><tbody>${cb.rows.filter(r => r.oas != null).map(r => `<tr><td>${esc(r.label)}</td><td class="n mono">${r.oas}bp</td><td class="n mono" style="background:${heat(r.chg20d, 60)}">${bp(r.chg20d)}</td><td class="n mono">${r.pctile1y ?? '–'}</td><td class="n mono">${r.pctile5y ?? '–'}</td><td>${spk(r.spark, 90, 22, r.chg20d > 0 ? 'var(--dn)' : 'var(--up)')}</td></tr>`).join('')}</tbody></table><p class="muted" style="font-size:12px">Option-adjusted spreads over government bonds. Widening (red) = investors demanding more to lend to companies. Often read as risk-off for AUD, NZD, CAD and equities and supportive of JPY and CHF: untested here (no Evidence Book entry tests that direction).${cb.stateBasis ? ` State: ${esc(cb.stateBasis)}.` : ''}</p></div>` : '';
+  B.creditspreads = cb?.ok ? `<div class="card"><div class="ch"><span class="lbl">Credit spreads</span><span class="r">${cb.state ? `<span class="chip ${CS[cb.state] ?? ''}" title="${esc([cb.stateWhy, cb.stateBasis].filter(Boolean).join('. '))}">${esc(cb.stateName ?? cb.state)}</span>${cb.stateWhy && cb.state !== 'normal' ? ` <span class="muted" style="font-size:11.5px">${esc(cb.stateWhy)}</span>` : ''}` : ''}</span></div><table><thead><tr><th>Index</th><th class="n">Spread</th><th class="n">20d</th><th class="n">1y pct</th><th class="n" title="percentile over the history FRED serves for these series">${(() => { const y = cb.rows.find(r => r.pctile5yWindow?.years != null)?.pctile5yWindow?.years; return y != null && y < 4.9 ? `${y}y pct` : '5y pct'; })()}</th><th></th></tr></thead><tbody>${cb.rows.filter(r => r.oas != null).map(r => `<tr><td>${esc(r.label)}</td><td class="n mono">${r.oas}bp</td><td class="n mono" style="background:${heat(r.chg20d, 60)}">${bp(r.chg20d)}</td><td class="n mono">${r.pctile1y ?? '–'}</td><td class="n mono">${r.pctile5y ?? '–'}</td><td>${spk(r.spark, 90, 22, r.chg20d > 0 ? 'var(--dn)' : 'var(--up)')}</td></tr>`).join('')}</tbody></table><p class="muted" style="font-size:12px">Option-adjusted spreads over government bonds. Widening (red) = investors demanding more to lend to companies. Often read as risk-off for AUD, NZD, CAD and equities and supportive of JPY and CHF: untested here (no Evidence Book entry tests that direction).${cb.stateBasis ? ` State: ${esc(cb.stateBasis)}.` : ''}</p></div>` : '';
   B.fedliq = lb?.ok ? `<div class="card"><div class="ch"><span class="lbl">Fed liquidity</span><span class="r">${lb.state ? `<span class="chip ${LS[lb.state] ?? ''}">${esc(lb.state)}</span>` : ''}</span></div><table><thead><tr><th></th><th class="n">$bn</th><th class="n">4 weeks</th><th class="n">13 weeks</th><th></th></tr></thead><tbody>${lb.items.map(i => `<tr><td>${esc(i.label)}</td><td class="n mono">${i.value != null ? Math.round(i.value).toLocaleString('en-GB') : '–'}</td><td class="n mono ${i.chg4w > 0 ? 'up' : i.chg4w < 0 ? 'dn' : ''}">${i.chg4w != null ? sgn(i.chg4w, 0) : '–'}</td><td class="n mono">${i.chg13w != null ? sgn(i.chg13w, 0) : '–'}</td><td>${spk(i.spark, 90, 22)}</td></tr>`).join('')}</tbody></table><p class="muted" style="font-size:12px">Net liquidity = the Fed's balance sheet minus the Treasury's cash and reverse repo. Falling net liquidity has tended to weigh on risk assets and support the dollar.</p></div>` : '';
   B.termprem = tp?.ok ? `<div class="card"><div class="ch"><span class="lbl">US 10-year term premium</span><span class="r muted">${esc(tp.asOf)}</span></div><div class="grid g4"><div><span class="lbl">Term premium</span><div class="mono" style="font-size:20px">${tp.value}%</div></div><div><span class="lbl">20 days</span><div class="mono" style="font-size:20px">${bp(tp.chg20d)}</div></div><div><span class="lbl">Expected rates part</span><div class="mono" style="font-size:20px">${tp.expectations ?? '–'}%</div></div><div><span class="lbl">5y percentile</span><div class="mono" style="font-size:20px">${tp.pctile5y ?? '–'}</div></div></div>${spk(tp.spark, 300, 40)}<p class="muted" style="font-size:12px">${esc(tp.label)}. A rising term premium lifts long yields without a hawkish Fed: fiscal or supply worries rather than rate expectations.</p></div>` : '';
-  B.xccy = `<div class="card"><div class="ch"><span class="lbl">Cross-currency basis</span><span class="r">${xb?.state ? `<span class="chip ${BS[xb.state] ?? ''}">${esc(xb.state)}</span>` : ''}${globalThis.dataAge?.tileChip('xccy-basis', { ageH: xb?.ageH, asOf: xb?.asOf }) ?? ''}</span></div>${xb?.ok ? `<table><thead><tr><th></th><th class="n">Basis</th><th class="n">5 days</th><th>Contract</th><th></th></tr></thead><tbody>${xb.rows.map(r => `<tr><td><b>${esc(r.ccy)}</b>/USD <span class="muted" style="font-size:11px">${esc(r.rate)}</span></td><td class="n mono ${r.basis < -30 ? 'dn' : ''}">${r.basis != null ? sgn(r.basis, 1) + 'bp' : '–'}</td><td class="n mono">${r.chg5d != null ? sgn(r.chg5d, 1) : '–'}</td><td class="mono muted">${esc(r.contract ?? '')}${r.t ? ` · ${r.t}d` : ''}</td><td>${spk(r.spark, 90, 22)}</td></tr>`).join('')}</tbody></table><p class="muted" style="font-size:12px">${esc(xb.label)}. Below −30bp dollars are dear offshore; JPY usually carries the widest premium.</p>` : `<p class="muted">${esc(xb?.error ?? 'not available')}</p>`}</div>`;
+  B.xccy = `<div class="card"><div class="ch"><span class="lbl">Cross-currency basis</span><span class="r">${xb?.state ? `<span class="chip ${BS[xb.state] ?? ''}" title="${esc(xb.stateWhy ?? '')}">${esc(xb.state)}</span>${xb.stateWhy && xb.state !== 'normal' ? ` <span class="muted" style="font-size:11.5px">${esc(xb.worstCcy ?? '')} ${esc(xb.worst ?? '')}bp</span>` : ''}` : ''}${globalThis.dataAge?.tileChip('xccy-basis', { ageH: xb?.ageH, asOf: xb?.asOf }) ?? ''}</span></div>${xb?.ok ? `<table><thead><tr><th></th><th class="n">Basis</th><th class="n">5 days</th><th>Contract</th><th></th></tr></thead><tbody>${xb.rows.map(r => `<tr><td><b>${esc(r.ccy)}</b>/USD <span class="muted" style="font-size:11px">${esc(r.rate)}</span></td><td class="n mono ${r.basis < -30 ? 'dn' : ''}">${r.basis != null ? sgn(r.basis, 1) + 'bp' : '–'}</td><td class="n mono">${r.chg5d != null ? sgn(r.chg5d, 1) : '–'}</td><td class="mono muted">${esc(r.contract ?? '')}${r.t ? ` · ${r.t}d` : ''}</td><td>${spk(r.spark, 90, 22)}</td></tr>`).join('')}</tbody></table><p class="muted" style="font-size:12px">${esc(xb.label)}. Below −30bp dollars are dear offshore; JPY usually carries the widest premium.</p>` : `<p class="muted">${esc(xb?.error ?? 'not available')}</p>`}</div>`;
   // empty (no futures pull yet): hidden from the desk login; the owner sees one line with the operator note instead of an empty card
   if (!xb?.ok) B.xccy = globalThis.ownerOnly?.(`<div class="card"><div class="ch"><span class="lbl">Cross-currency basis</span><span class="r muted">owner only · empty</span></div><p class="muted" style="font-size:12px">${esc(xb?.error ?? 'not available')}</p></div>`) ?? '';
   return B;
@@ -1132,10 +1127,9 @@ function mxSection(sub) {
   // Rates & central banks (2026-11-29 declutter): one summary row per bank first, then every board folded under its title (closed by default, remembered per viewer)
   const fo = mxFoldsOpen(), fd = (id, title, h) => globalThis.macroSubs?.foldHtml?.(id, title, h, fo) ?? h;
   if (sub === 'policy') return sf('panel.macro.cbsummary', mxBankSummary()) + sf('panel.macro.cbpricing', fd('cbpricing', 'Meeting by meeting, all eight banks: implied rate and the chance of a 25bp move (WIRP style)', globalThis.cbPricing?.panelHtml?.(E['cb-pricing'], { call: c => COR()?.callOfCcy(numOrNull(D.ccy?.[c]?.bias)) ?? null, flag: FLAG, now: Date.now() }) ?? '')) + `<p class="muted mx-fold-note">Every board below is folded: tap a title to open it (the page remembers which you keep open).</p>` + sf('panel.macro.taylor', fd('taylor', MM()?.taylorSummary?.(E['taylor-board']) ?? 'Taylor rule (a rule of thumb)', MM()?.taylor?.(E['taylor-board']) ?? '')) + sf('panel.macro.cbcards', fd('cbcards', 'Central banks: the eight cards (policy rate, stance, real yield)', mxCards())) + sf('panel.macro.cbboard', fd('cbboard', 'Central-bank statements board (tone, vote, next meeting)', globalThis.cbBoardHtml?.(E['cb-board'], { cbx: coreCbp() }) ?? '')) + sf('panel.macro.cbfutures', fd('cbfutures', 'What the futures price (3, 6 and 12 months, meeting by meeting)', cbExpectCard())) + sf('panel.macro.ratediff', fd('ratediff', 'Policy-rate differential (every pair)', mxRateDiff())) + sf('panel.macro.pathdiff', fd('pathdiff', 'The priced policy path, pair by pair', paper('panel.macro.pathdiff'))) + sf('panel.macro.ratesboard', fd('ratesboard', 'Rates and policy board', globalThis.ratesBoardHtml?.(E['rates-board'], fp, E['global-yields'], coreCbp()) ?? '')) + sf('panel.macro.fedyields', fd('fedyields', 'The Fed path against the yields', mxUnwrap('panel.macro.fedyields', globalThis.fedYieldsHtml?.(fp, E['rates-board'], E['term-premium'], coreCbp()) ?? ''))) + sf('panel.macro.boepath', fd('boepath', 'The Bank of England priced path', globalThis.boePathHtml?.(E['cb-path/boe']) ?? '')) + sf('panel.macro.ratecycle', fd('ratecycle', "The world's rate cycle", mxRateCycle())) + sf('panel.macro.fomcstrip', fd('fomcstrip', 'FOMC day, the two windows', paper('panel.macro.fomcstrip'))) + sf('panel.macro.speakers', fd('speakers', 'Central-bank speakers this week', speakersHtml())) + sf('panel.macro.speechdrift', fd('speechdrift', 'Speech drift', speechDriftHtml())) + mxNote();
-  if (sub === 'rates') return sf('panel.macro.legchart', globalThis.ttLegChartHtml?.() ?? '') + more('curve-board') + sf('panel.macro.globalyields', BB.globalyields) + sf('panel.macro.realyields', globalThis.realYieldsHtml?.(E['real-yields']) ?? '') + grid(sf('panel.macro.termprem', BB.termprem)) + sf('panel.macro.jgb', paper('panel.macro.jgb')) + sf('panel.macro.inflation', paper('panel.macro.inflation')) + sf('panel.macro.fiscalauct', paper('panel.macro.fiscalauct'));
+  if (sub === 'rates') return sf('panel.macro.ratesnight', `<div data-rr-host="panel.macro.ratesnight" style="margin-bottom:14px">${globalThis.ratesRead?.inner?.('panel.macro.ratesnight') ?? ''}</div>`) + sf('panel.macro.legchart', globalThis.ttLegChartHtml?.() ?? '') + more('curve-board') + sf('panel.macro.globalyields', BB.globalyields) + sf('panel.macro.realyields', globalThis.realYieldsHtml?.(E['real-yields']) ?? '') + grid(sf('panel.macro.termprem', BB.termprem)) + sf('panel.macro.jgb', paper('panel.macro.jgb')) + sf('panel.macro.inflation', paper('panel.macro.inflation')) + sf('panel.macro.fiscalauct', paper('panel.macro.fiscalauct'));
   if (sub === 'economy') return sf('panel.macro.engines', globalThis.ttMacroBoardHtml?.(E['macro-engines-board']) ?? '') + sf('panel.macro.scorecard', mxScorecard()) + grid(sf('panel.macro.cli', DB.cli) + sf('panel.macro.nowcasts', OB.nowcasts)) + more('releases-board');
   if (sub === 'credit') return (E['funding-read'] !== undefined ? sf('panel.macro.plumbing', globalThis.plumbingChainHtml?.(E['funding-read']?.ok ? E['funding-read'].plumbing : null) ?? '') : '') + more('credit-liquidity') + sf('panel.macro.fci', MM()?.fci?.(E['fci-board']) ?? '') + grid(sf('panel.macro.creditspreads', BB.creditspreads) + sf('panel.macro.fedliq', BB.fedliq) + sf('panel.macro.xccy', BB.xccy) + sf('panel.macro.plumbing', OB.plumbing) + sf('panel.macro.bankcredit', OB.bankcredit));
-  if (sub === 'engine') return sf('panel.macro.biasengine', beTry(() => BEV()?.macroSectionHtml(beRec(), { desk: D.ccy })) || `<div class="card muted">${D.be === null ? 'The bias engine has no read right now.' : 'Loading the bias engine…'}</div>`) + sf('panel.macro.bev2', '<div class="card" id="bev2host"></div>');
   if (sub === 'markets') return sf('panel.macro.analogues', globalThis.ttAnalogueHtml?.() ?? '') + more('regime-board') + more('vol-board') + more('live-layer') + sf('panel.macro.fairvalue', DB.fairvalue) + sf('panel.macro.fxfv', DB.fxfv) + grid(sf('panel.macro.carry', DB.carry) + sf('panel.macro.commodfx', DB.commodfx) + sf('panel.macro.copper', DB.copper)) + sf('panel.macro.tot', MM()?.tot?.(E['tot-board']) ?? '') + sf('panel.macro.gpr', mxGpr()) + sf('panel.macro.rangecoverage', mxFold('Research: did the range lines hold? (60-session audit)', paper('panel.macro.rangecoverage'))) + sf('panel.macro.connected', paper('panel.macro.connected')) + sf('panel.macro.coupling', paper('panel.macro.coupling')) + sf('panel.macro.uncertainty', paper('panel.macro.uncertainty')) + sf('panel.macro.skewhist', mxFold('Research: the SKEW index and the 2022 break', paper('panel.macro.skewhist'))) + sf('panel.macro.trendbasket', mxFold('Research: the trend basket and its record', paper('panel.macro.trendbasket'))) + sf('panel.macro.walls', paper('panel.macro.walls'));
   return '';
 }
@@ -1152,7 +1146,6 @@ function paintMacro() {
   pills.querySelectorAll('[data-msub]').forEach(b => { b.onclick = () => setMacroSub(b.dataset.msub); b.onkeydown = ev => { const d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0; if (d) { ev.preventDefault(); setMacroSub(m.stepSub(MSUB, d, visible), { focus: true }); } }; });
   wire($('macro'));
   try { globalThis.ttAnalogueMount?.($('macro')); globalThis.ttLegChartMount?.($('macro')); } catch (e) { console.warn('legchart', e); }
-  try { if (MSUB === 'engine' && $('bev2host')) globalThis.bev2Mount?.($('bev2host')); } catch (e) { console.warn('bias engine v2', e); }   // the owner-only V2 shadow panel (js/terminal/biasEngineV2View.js)
   if (had && MSUB) ensureMacroFeeds(MSUB);
 }
 // the feeds only one section reads load the first time it opens (and refresh while it is the section on screen, every five minutes): not on page load
@@ -1211,8 +1204,10 @@ function header() {
   if (!r?.ok || !r.head?.ok) { $('bookchip').className = 'chip dn'; $('bookchip').textContent = 'no book today'; }
   else {
     const t = new Date(r.finishedAt).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' });
-    $('bookchip').className = 'chip pur'; $('bookchip').textContent = `book ${r.date} · ${t}`;
-    $('bookchip').title = `${r.mode ? `${r.mode} run, ` : ''}finished ${t} London`;
+    // an old book must not look like today's (2026-12-22: the chip was the same purple whatever the date): on a weekday, a book from another day is red
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: LONDON }), wd = new Date().toLocaleDateString('en-GB', { timeZone: LONDON, weekday: 'short' }), old = r.date !== today && !/Sat|Sun/.test(wd);
+    $('bookchip').className = old ? 'chip dn' : 'chip pur'; $('bookchip').textContent = old ? `book ${r.date} · NOT TODAY'S` : `book ${r.date} · ${t}`;
+    $('bookchip').title = `${old ? 'No desk run has finished today: this is the last stored book. ' : ''}${r.mode ? `${r.mode} run, ` : ''}finished ${t} London`;
     // what has printed since the book was written, and whether an update has re-read it (owner 2026-12-10: the morning's write-ups went stale silently)
     const bookMs = Date.parse(r.finishedAt), now = Date.now(), sc = $('sincechip');
     const since = (D.ev ?? []).filter(e => e.impact === 'high' && +e.ms > bookMs && +e.ms <= now).sort((a, b) => a.ms - b.ms);
@@ -1223,7 +1218,9 @@ function header() {
       sc.title = `High-impact releases since the book was written at ${t}. The views, analysts and Releases ahead are the morning's; the session and release updates re-read what printed.\n` + since.map(e => `${lt(+e.ms)} ${e.country ?? ''} ${e.event}${e.actual != null && e.actual !== '' ? `: ${e.actual}` : ''}${+e.ms > reread ? ' (not yet re-read)' : ''}`).join('\n');
     } else if (sc) sc.hidden = true;
   }
-  const q = D.dq; if (q?.ok) { $('dqchip').className = `chip ${q.decision === 'hold' ? 'dn' : q.decision === 'run-with-gaps' ? 'gold' : 'up'}`; $('dqchip').textContent = `data ${q.health?.usable ?? q.health?.ok ?? '?'}/${q.health?.total ?? '?'}`; }
+  const q = D.dq; globalThis.__dq = q;   // the chip's colour is the worst of the pack, the core's live health and the laptop jobs (js/terminal/dataChip.js)
+  if (globalThis.paintDataChip) globalThis.paintDataChip();
+  else if (q?.ok) { $('dqchip').className = `chip ${q.decision === 'hold' ? 'dn' : q.decision === 'run-with-gaps' ? 'gold' : 'up'}`; $('dqchip').textContent = `data ${q.health?.usable ?? q.health?.ok ?? '?'}/${q.health?.total ?? '?'}`; }
   else { $('dqchip').textContent = 'data –'; }
 }
 
@@ -1240,9 +1237,9 @@ const ltd = ms => new Date(ms).toLocaleString('en-GB', { timeZone: LONDON, weekd
 function ticker() {
   const items = [];
   for (const h of D.news.filter(h => (h.read?.tier ?? h.tier) === 1).slice(0, 8)) items.push(`<span data-surface="strip.news"><b>📰 ${new Date(h.ms).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })}</b> ${esc(h.title)}${impactTxt(h)}</span>`);
-  const g = D.run?.head?.book?.global; if (g) items.push(`<span data-surface="strip.regime"><b>MORNING REGIME</b> ${esc(String(g.tone).replace('_', '-').toUpperCase())}</span>`);
+  const g = D.run?.head?.book?.global; if (g) items.push(`<span data-surface="strip.regime" title="The desk run's own regime word (an LLM ruling, commentary). The site's risk word is the core risk state: the header chip and the Regime tile."><b>DESK'S WORD</b> ${esc(String(g.tone).replace('_', '-').toLowerCase())} <span class="muted">(commentary)</span></span>`);
   for (const e of upcoming(36).filter(e => /high/i.test(e.impact)).slice(0, 10)) items.push(`<span data-surface="strip.events"><b>${esc(e.country)}</b> ${esc(e.event)} · ${lt(e.ms)}${e.estimate ? ` · est ${esc(e.estimate)}` : ''}</span>`);
-  for (const s of Object.values(D.upd?.slots ?? {}).sort((a, b) => Date.parse(a?.at ?? '') - Date.parse(b?.at ?? ''))) if (s?.view?.headline) items.push(`<span data-surface="strip.update"><b>${s.kind === 'release' && s.label ? esc(s.label.toUpperCase()) : 'UPDATE'}</b> ${esc(s.view.headline)}</span>`);   // a release update names its release (2026-12-10)
+  for (const s of Object.values(D.upd?.slots ?? {}).sort((a, b) => Date.parse(a?.at ?? '') - Date.parse(b?.at ?? ''))) if (s?.view?.headline) items.push(`<span data-surface="strip.update"><b>${s.kind === 'release' && s.label ? esc(s.label.toUpperCase()) : 'DESK NOTE'}</b> ${esc(s.view.headline)}</span>`);   // a release update names its release (2026-12-10)
   if (D.gpr?.ok) items.push(`<span data-surface="strip.gpr"><b>GEOPOLITICAL RISK</b> ${D.gpr.level} · z ${f(D.gpr.z, 1)} · ${esc(D.gpr.trend)}</span>`);
   const html = items.join('') || '<span>No headlines.</span>';
   $('tk').innerHTML = html + html;   // twice, so the scroll loops
@@ -1253,15 +1250,17 @@ function regimeCard() {
   const v = D.run?.debate?.global?.view ?? D.run?.head?.book?.global;
   if (!v) return `<div class="card"><p class="muted">No global ruling today.</p></div>`;
   const on = /on/.test(v.tone), off = /off/.test(v.tone);
-  const live = Object.entries(D.cards).filter(([, c]) => DIR[c.rating] && c.size > 0);
-  const top = s => live.filter(([, c]) => Math.sign(DIR[c.rating]) === s).sort((a, b) => b[1].size * (CONV[b[1].conviction] ?? .8) - a[1].size * (CONV[a[1].conviction] ?? .8)).slice(0, 5);
-  const li = ([n, c]) => `<li><b class="mono" style="min-width:74px">${esc(n)}</b><span class="muted">${esc(clipText(firstSentence(c.why), 160))}</span></li>`;
+  // the leans: the kept bias system's long and short calls, validated rules first, then by the system's own score (js/terminal/callOfRecord.js rankCards)
+  const live = (globalThis.callOfRecord?.rankCards(D.cards) ?? []).filter(([, c]) => c.call === 'LONG' || c.call === 'SHORT');
+  const top = s => live.filter(([, c]) => Math.sign(DIR[c.rating]) === s).slice(0, 5);
+  const T = D.calls, cnt = s => (s?.n ? ` <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0" title="Of the ${s.n} markets on this side: how many have a validated rule firing on the call's side, and how many rest on untested inputs only (no measured edge)">${s.n} · ${esc(globalThis.callOfRecord.tallyWord(s))}</span>` : '');
+  const li = ([n, c]) => `<li><b class="mono" style="min-width:74px">${esc(n)}</b>${gradeChip(c)} <span class="muted">${esc(clipText(c.label && c.label !== c.call ? `${c.label}: ${c.callWhy ?? ''}` : (c.callWhy ?? ''), 150))}</span></li>`;
   const V = globalThis.deskIsViewer?.();   // the desk login reads the same lists as a lean (bullish / bearish), never as an instruction (buy / sell)
-  return `<div class="card"><div class="ch"><span class="lbl">Market regime</span><span class="r"><span class="chip gold" title="The Global Manager's conviction in the risk-on / risk-off ruling. Each card carries its own conviction, and each currency its own.">global ruling conviction ${esc(v.conviction ?? '–')}</span></span></div>
-<div class="regime"><div>${regimeGauge(v.tone, v.conviction)}</div><div style="flex:1;min-width:180px"><span class="big ${on ? 'up' : off ? 'dn' : 'fl'}">${esc(String(v.tone ?? '').replace('_', '-').toUpperCase())}</span><div class="muted">the morning call${D.run?.finishedAt ? ` (${new Date(D.run.finishedAt).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })} London)` : ''}, fixed for the day: the live tape is the header chip. Environment, ruled by the Global Manager over the risk-on and risk-off cases</div></div></div>
+  return `<div class="card"><div class="ch"><span class="lbl" title="The desk run's own regime word: an LLM ruling, untested. The site's risk word is the core risk state: the Regime tile at the top of this page and the header chip.">The desk's regime word · desk commentary</span><span class="r"><span class="chip gold" title="The Global Manager's conviction in the risk-on / risk-off ruling. Each card carries its own conviction, and each currency its own.">global ruling conviction ${esc(v.conviction ?? '–')}</span></span></div>
+<div class="regime"><div>${regimeGauge(v.tone, v.conviction)}</div><div style="flex:1;min-width:180px"><span class="big ${on ? 'up' : off ? 'dn' : 'fl'}">${esc(String(v.tone ?? '').replace('_', '-').toUpperCase())}</span><div class="muted">the morning call${D.run?.finishedAt ? ` (${new Date(D.run.finishedAt).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })} London)` : ''}, fixed for the day. The desk's own word (commentary), not the site's risk word: that is the core risk state, in the Regime tile above and the header chip. Environment, ruled by the Global Manager over the risk-on and risk-off cases</div></div></div>
 <div class="synth">${esc(v.summary)}</div>
 ${v.drivers?.length ? `<div class="drv">${v.drivers.slice(0, 5).map(d => `<span title="${esc(d)}">${esc(clipText(plainDriver(d), 90))}</span>`).join('')}</div>` : ''}
-<div class="sfc" data-surface="panel.ov.regime-lists"><div class="lists"><div><span class="lbl up">${V ? 'Bullish lean' : 'Buy'}</span><ul>${top(1).map(li).join('') || `<li class="muted">${V ? 'No bullish lean.' : 'No longs.'}</li>`}</ul></div><div><span class="lbl dn">${V ? 'Bearish lean' : 'Sell'}</span><ul>${top(-1).map(li).join('') || `<li class="muted">${V ? 'No bearish lean.' : 'No shorts.'}</li>`}</ul></div></div></div>
+<div class="sfc" data-surface="panel.ov.regime-lists"><div class="lists"><div><span class="lbl up">${V ? 'Leans bullish' : 'Leans long'}${cnt(T?.long)}</span><ul>${top(1).map(li).join('') || `<li class="muted">${D.calls?.unavailable ? 'Call unavailable.' : V ? 'No bullish lean.' : 'No long lean.'}</li>`}</ul></div><div><span class="lbl dn">${V ? 'Leans bearish' : 'Leans short'}${cnt(T?.short)}</span><ul>${top(-1).map(li).join('') || `<li class="muted">${D.calls?.unavailable ? 'Call unavailable.' : V ? 'No bearish lean.' : 'No short lean.'}</li>`}</ul></div></div></div>
 ${v.flip?.length ? `<details><summary>What would flip it</summary><ul>${v.flip.map(x => `<li class="muted">${esc(x)}</li>`).join('')}</ul></details>` : ''}</div>`;
 }
 // since 2026-11-29 (declutter) one line with the link: the desk's ranking is the Currencies tab's cards (in this order), the price read is its strength board
@@ -1272,9 +1271,9 @@ function strengthStrip() {
 // one of the desk's strongest views (was "Playbooks", owner 2026-11-29): the view, its strength, why, the legs and what would change it lead;
 // the plan (entry, target, invalidation, timing, size, the watcher's state) sits in the "Levels & trade plan" fold under it
 function playbookCard(n, c) {
-  return `<div class="card click${/^(invalid|issue)$/.test(twState(n)?.k ?? '') ? ' tw-dead' : ''}" tabindex="0" data-inst="${esc(n)}"><div class="ch"><h3>${esc(nice(n))}</h3>${rateChipC(c)}${globalThis.deskUpdChip?.(n) ?? ''}<span class="r">${gradeChip(c)}</span></div>
-<div style="display:flex;gap:12px;align-items:center"><div style="text-align:center">${ring(assetScore(c), 54, assetWordV(c))}<div class="muted" style="font-size:10.5px">${esc(assetWordV(c))}</div></div><div style="flex:1;min-width:0">${viewLine(c)}<div class="muted">${esc(firstSentence(c.update?.why || c.why))}</div></div></div>
-${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}${viewChange(c)}
+  return `<div class="card click${/^(invalid|issue)$/.test(twState(n)?.k ?? '') ? ' tw-dead' : ''}" tabindex="0" data-inst="${esc(n)}"><div class="ch"><h3>${esc(nice(n))}</h3>${rateChipC(c)}${readHtml(c)}${globalThis.deskUpdChip?.(n) ?? ''}<span class="r">${gradeChip(c)}</span></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="text-align:center">${ring(keptScore(c), 54, assetWordV(c), 1)}<div class="muted" style="font-size:10.5px" title="${esc(KEPT_NOTE)}">${esc(assetWordV(c))}</div></div><div style="flex:1;min-width:0">${viewLine(c)}${callLinesHtml(c)}</div></div>
+${commentaryHtml(c)}${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
 <div class="spk" data-spk="${esc(n)}"></div>
 ${planFold(n, c)}</div>`;
 }
@@ -1282,16 +1281,20 @@ function recordCard() {
   const r = D.rec?.record;
   if (!r) return '';
   return `<div class="card"><div class="ch"><span class="lbl">The desk's record</span><span class="r" style="min-width:0"><span class="chip" style="white-space:normal">${esc(String(r.label ?? 'running').replace(/\s*\((?:[\w-]+\/)+[\w.-]+\.md\)/g, ' under the pre-registration'))}</span></span></div>
-<div class="grid g4" style="gap:10px">${[['Counted days', r.eligibleDays, ''], ['Mean day', r.S?.mean == null ? '–' : f(r.S.mean) + ' u', dirCls(r.S?.mean)], ['vs single analyst', f(r.vsControl?.mean), dirCls(r.vsControl?.mean)], ['Lean side first', r.race?.leanFirstShare == null ? '–' : Math.round(r.race.leanFirstShare * 100) + '%', '']].map(([k, v, c]) => `<div><span class="lbl">${k}</span><div class="mono ${c}" style="font-size:20px;font-weight:700">${v}</div></div>`).join('')}</div>
-<p class="muted">Judged at 120+ counted days under the pre-registration. Until then a running number, nothing tuned to it. Grades ("A+ conviction") are the book's own conviction, not a tested hit rate; scores run −5..+5, signed by direction.</p></div>`;
+<div class="grid g4" style="gap:10px">${[['Counted days', r.eligibleDays, ''], ['Mean day', r.S?.mean == null ? '–' : f(r.S.mean) + ' u' + (r.S.ci ? `<span class="muted" style="display:block;font-size:11px;font-weight:400" title="The range the true daily average plausibly sits in, and what chance alone gave (placebo). A range that spans zero means no measured skill yet.">likely ${f(r.S.ci.lo)} to ${f(r.S.ci.hi)}${r.placebo?.meanOfDayMeans != null ? ` · chance ${f(r.placebo.meanOfDayMeans)}` : ''}</span>` : ''), r.S?.ci && r.S.ci.lo <= 0 && r.S.ci.hi >= 0 ? '' : dirCls(r.S?.mean)], ['vs single analyst', f(r.vsControl?.mean), dirCls(r.vsControl?.mean)], ['Lean side first', r.race?.leanFirstShare == null ? '–' : Math.round(r.race.leanFirstShare * 100) + '%<span class="muted" style="display:block;font-size:11px;font-weight:400">a coin gives 50%</span>', '']].map(([k, v, c]) => `<div><span class="lbl">${k}</span><div class="mono ${c}" style="font-size:20px;font-weight:700">${v}</div></div>`).join('')}</div>
+<p class="muted">Judged at 120+ counted days under the pre-registration. Until then a running number, nothing tuned to it. This is the record of the desk run's OWN paper side (its dissent), which is no longer shown on the cards: the cards carry the kept bias system's call.</p></div>`;
 }
 function releasesCard() {
   // the economist's briefs are written once, by the morning desk run; a brief whose release has printed is dropped, and with none left the live calendar shows
   // (10 Dec 2026: after a missed run the card still listed yesterday's FOMC as "ahead")
   const e = D.run?.economist, rel = e?.releases ?? [], now = Date.now();
   const live = (e?.view?.briefs ?? []).map((b, i) => ({ b, r: rel[i] })).filter(x => !(x.r && Date.parse(x.r.at) < now));
-  const list = live.length ? live.map(({ b, r }) => { const m = r?.playbook ? Object.values(r.playbook.markets)[0] : null;
-    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="ch" style="margin:0 0 4px"><span class="chip gold">tier 1</span><b>${esc(b.event)}</b><span class="r mono muted">${r ? lt(Date.parse(r.at)) : ''}</span></div><div class="muted">${esc(b.sizeAndSpeed)}</div>${m ? `<div class="mono" style="font-size:12px;margin-top:4px">${esc(m.label)}: typical ${m.abs30}${m.unit} at 30 min, ${m.abs240}${m.unit} at 4 h <span class="muted">(n ${m.n})</span></div>` : ''}${b.watch ? `<div style="margin-top:4px"><span class="lbl" style="color:var(--gold)">Watch</span> ${esc(b.watch)}</div>` : ''}</div>`; }).join('')
+  const relMarket = r => { const M = r?.playbook?.markets; if (!M) return null;   // the market the print belongs to (US: S&P, then Nasdaq, EUR/USD, gold), never just the first key (it showed the Nikkei under US Core PCE)
+    const c = String(r.country ?? '').toUpperCase(), ccy = ({ US: 'usd', EU: 'eur', EZ: 'eur', DE: 'eur', UK: 'gbp', GB: 'gbp', JP: 'jpy', CA: 'cad', AU: 'aud', NZ: 'nzd', CH: 'chf' })[c] ?? c.toLowerCase();
+    const pref = ccy === 'usd' ? ['es', 'spx', 'nq', 'eurusd', 'gold'] : ccy === 'jpy' ? ['usdjpy', 'nikkei'] : Object.keys(M).filter(k => ccy && k.includes(ccy));
+    const k = pref.find(k => M[k]) ?? Object.keys(M)[0]; return M[k] ?? null; };
+  const list = live.length ? live.map(({ b, r }) => { const m = relMarket(r);
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="ch" style="margin:0 0 4px"><span class="chip gold">tier 1</span><b>${esc(b.event)}</b><span class="r mono muted">${r ? lt(Date.parse(r.at)) : ''}</span></div><div class="muted">${esc(b.sizeAndSpeed)}</div>${m ? `<div class="mono" style="font-size:12px;margin-top:4px">${esc(m.label)}: typical ${m.abs30}${m.unit} at 30 min, ${m.abs240}${m.unit} at 4 h <span class="muted">(n ${m.n}${m.n < 10 ? ': too few to lean on' : ''})</span></div>` : ''}${b.watch ? `<div style="margin-top:4px"><span class="lbl" style="color:var(--gold)">Watch</span> ${esc(b.watch)}</div>` : ''}</div>`; }).join('')
     : upcoming(36).filter(e => /high/i.test(e.impact)).slice(0, 6).map(e => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(e.country)} ${esc(e.event)}</b> <span class="mono muted">${lt(e.ms)}</span></div>`).join('') || `<p class="muted">Nothing high-impact in the next 36 hours.${(n => (n ? ` Next: <b>${esc(n.country)} ${esc(n.event)}</b>, ${ltd(n.ms ?? Date.parse(n.time))}.` : ''))(upcoming(24 * 14).find(x => /high/i.test(x.impact)))}</p>`;
   return `<div class="card"><div class="ch"><span class="lbl">Releases ahead</span><span class="r muted">${live.length ? `the economist, from the desk's release history${D.run?.date ? ` · desk run ${esc(D.run.date)}` : ''}` : 'the live calendar (the desk run\'s briefs have all printed)'}</span></div>${list}</div>`;
 }
@@ -1312,22 +1315,6 @@ ${v.lastWeek ? `<details><summary>Last week</summary><p class="muted">${esc(v.la
 }
 
 // Phase 3's day forecast: the shape of today for the main markets, and in the evening whether each call held
-// §9ae: how the currency view is best expressed (/api/pair-select): the picks, and the 8×8 grid of bias gaps.
-function bestPairs() {
-  const p = D.ps; if (!p?.ok || !p.picks?.length) return '';
-  const C = ['EUR', 'GBP', 'AUD', 'NZD', 'USD', 'CAD', 'CHF', 'JPY'], mx = Math.max(0.01, ...C.flatMap(a => C.map(b => Math.abs(p.matrix[a]?.[b] ?? 0))));
-  const bg = v => (v == null ? 'transparent' : v > 0 ? `rgba(var(--uprgb),${(0.1 + 0.6 * v / mx).toFixed(2)})` : v < 0 ? `rgba(var(--dnrgb),${(0.1 + 0.6 * -v / mx).toFixed(2)})` : 'transparent');
-  const sw = p.strongestWeakest;
-  // the weakest is often a tie (2026-11-27: EUR, AUD, NZD, CAD and JPY all 2.75 below USD); naming the last one in sort order as "the" weakest
-  // put a pair in the headline that the table below does not even list, so a tie is said as a tie
-  const top = p.ranked?.[0], row = p.matrix?.[top] ?? {}, gapMax = Math.max(...Object.values(row).filter(Number.isFinite)), tied = Object.keys(row).filter(k => row[k] === gapMax);
-  return `<div class="card" style="margin-top:14px"><div class="hhead"><span class="lbl">Best expression · how today's currency view is best traded</span></div>
-${sw ? (tied.length > 1 ? `<p style="margin:4px 0 10px"><b>${esc(top)}</b> strongest; ${esc(tied.join(', ').replace(/, ([^,]*)$/, ' and $1'))} tie as weakest (gap ${esc(String(gapMax))}), so there is no single cleanest pair: the picks below spread the view across them.</p>` : `<p style="margin:4px 0 10px">Cleanest expression of the view: <b class="mono">${esc(sw.pair)}</b> ${esc(sw.direction.toLowerCase())} (${esc(top)} strongest, ${esc(p.ranked.at(-1))} weakest)${sw.usdFree ? ' · no dollar leg' : ''}.</p>`) : ''}
-<div class="grid g2"><div class="scroll" style="min-width:0"><table class="tbl"><thead><tr><th>Pair</th><th>Side</th><th class="n">Gap</th><th class="n">Spread / move</th><th class="n">Carry</th><th>Book</th></tr></thead><tbody>${p.picks.map(r => `<tr title="${esc(r.why)}"><td class="mono"><b>${esc(r.pair)}</b>${r.usdFree ? ' <span class="chip gold" style="font-size:10px">cross</span>' : ''}</td><td class="${r.direction === 'Long' ? 'up' : 'dn'}">${esc(r.direction)}</td><td class="n mono">${r.gap > 0 ? '+' : ''}${r.gap}</td><td class="n mono">${r.costShare != null ? Math.round(r.costShare * 100) + '%' : '–'}</td><td class="n mono ${r.carry > 0 ? 'up' : r.carry < 0 ? 'dn' : ''}">${r.carry != null ? (r.carry > 0 ? '+' : '') + r.carry + '%' : '–'}</td><td>${r.card ? `<span class="chip ${r.cardAgrees ? 'up' : r.cardAgrees === false ? 'dn' : ''}">${esc(String(r.card.rating).replace('_', ' ').toLowerCase())}</span>` : '<span class="muted">not traded</span>'}</td></tr>`).join('')}</tbody></table>
-<p class="muted" style="font-size:12px">At most two picks share a currency, so three yen crosses never count as three ideas. Hover a row for the reasoning. ${esc(p.label)}.</p></div>
-<div class="scroll" style="min-width:0"><table class="tbl" style="font-size:12px"><thead><tr><th></th>${C.map(c => `<th class="n">${c}</th>`).join('')}</tr></thead><tbody>${C.map(a => `<tr><td class="mono"><b>${a}</b></td>${C.map(b => `<td class="n mono" style="background:${bg(p.matrix[a]?.[b])}">${a === b ? '' : p.matrix[a]?.[b] ?? '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>
-<p class="muted" style="font-size:12px">Row minus column: the conviction-weighted bias gap. Green = buy the row currency against the column.</p></div></div></div>`;
-}
 function dayShape() {
   const d = D.dfc; if (!d) return '';
   // no forecast for the day: the block stays folded to one line that says why (review 2026-11-27: the slot sat empty with no reason)
@@ -1360,7 +1347,7 @@ function watchBoard() {
   const bar = r => { const p = r.p, ends = [p.invalid, p.target, ...(p.zone ?? []), r.px].filter(Number.isFinite); if (ends.length < 2) return ''; const lo = Math.min(...ends), hi = Math.max(...ends), x = v => ((v - lo) / (hi - lo || 1)) * 100;
     return `<div style="position:relative;height:16px;background:var(--bg3);border-radius:5px${bad(r.n) ? ';opacity:.45;outline:1px dashed var(--dn);outline-offset:1px' : ''}">${p.zone ? `<i style="position:absolute;top:2px;bottom:2px;left:${x(Math.min(...p.zone))}%;width:${Math.max(1.5, x(Math.max(...p.zone)) - x(Math.min(...p.zone)))}%;background:var(--purbg);border:1px solid rgba(var(--purrgb),.6);border-radius:3px"></i>` : ''}${Number.isFinite(p.invalid) ? `<i style="position:absolute;top:0;bottom:0;left:${x(p.invalid)}%;width:2px;background:var(--dn)"></i>` : ''}${Number.isFinite(p.target) ? `<i style="position:absolute;top:0;bottom:0;left:${x(p.target)}%;width:2px;background:var(--gold)"></i>` : ''}${Number.isFinite(r.px) ? `<i style="position:absolute;top:-3px;left:calc(${x(r.px)}% - 5px);width:10px;height:22px;border-radius:4px;background:var(--tx);box-shadow:0 0 10px rgba(var(--txrgb),.6)"></i>` : ''}</div>`; };
   return `<div class="card"><div class="ch"><span class="lbl">Trade watch</span><span class="r muted">live price (white) against the zone (purple), first target (gold) and invalidation (red) · ${t.live ? 'watching' : 'not running now'}</span></div>
-<div class="scroll" style="max-height:560px;overflow-y:auto"><table><tbody>${rows.map(r => `<tr><td class="n" style="width:80px"><a href="#" data-inst="${esc(r.n)}" style="color:var(--tx);text-decoration:none">${esc(r.n)}</a></td><td style="width:90px">${rateChip(D.cards[r.n]?.rating)}</td><td style="min-width:160px">${bar(r)}${bad(r.n) ? `<div style="color:var(--dn);font-size:11px;margin-top:3px">plan levels inconsistent: ${esc(bad(r.n).join('; '))}</div>` : ''}</td><td class="n" style="width:80px">${px(r.px)}</td><td style="width:120px"><span class="chip ${r.s[1]}">${r.s[2]}</span></td></tr>`).join('')}</tbody></table></div>
+<div class="scroll" style="max-height:560px;overflow-y:auto"><table><tbody>${rows.map(r => `<tr><td class="n" style="width:80px"><a href="#" data-inst="${esc(r.n)}" style="color:var(--tx);text-decoration:none">${esc(r.n)}</a></td><td style="width:90px">${rateChipC(D.cards[r.n])}</td><td style="min-width:160px">${bar(r)}${bad(r.n) ? `<div style="color:var(--dn);font-size:11px;margin-top:3px">plan levels inconsistent: ${esc(bad(r.n).join('; '))}</div>` : ''}</td><td class="n" style="width:80px">${px(r.px)}</td><td style="width:120px"><span class="chip ${r.s[1]}">${r.s[2]}</span></td></tr>`).join('')}</tbody></table></div>
 ${(t.events ?? []).length ? `<div class="drv">${t.events.slice(-8).reverse().map(e => `<span title="${esc(twWhenWhy(e))}">${esc(twWhen(e))} ${esc(e.inst)} ${esc(TW_KIND[e.kind] ?? e.kind)}${e.afterRestart ? ' <span class="muted">(first check after a restart; may have happened earlier)</span>' : ''}</span>`).join('')}</div>` : ''}
 <p class="muted">Telegram sends each event once (⚙ Alerts → "Desk trade watcher" to mute); a state found already true on the first check after a restart is shown as "seen" and not sent. "Invalid at issue": price was already through the invalidation when the book came out. Context, never an order.</p></div>`;
 }
@@ -1424,16 +1411,15 @@ function mountHero() {
 function overviewNoBook() {
   const viewer = globalThis.deskAccessState?.role === 'viewer';
   if (HLAYER === 'bias') HLAYER = 'rates';
-  $('overview').innerHTML = `${viewer ? '' : `<div class="card"><p>No desk book yet today.</p><p class="muted">${/POST \/api\//.test(D.run?.error ?? '') ? '' : esc(D.run?.error ?? '') + ' '}The book is written at 06:55 London on weekdays when the Desk Run service is on, or from the Desk Run page. The market boards below do not need it.</p></div>`}<div class="sfc" data-surface="panel.ov.hero">${heroCard('The world', 'Policy, markets, economy, credit and value', false)}</div><div class="sfc" data-surface="panel.ov.engine"><div id="beov" style="margin-bottom:14px"></div></div><div id="xo"></div><div class="sfc" data-surface="panel.ov.dayshape">${dayShape()}</div><div class="sec"><h2>News</h2></div><div class="sfc" data-surface="panel.ov.wire">${wireCard(D.news)}</div>`;
+  $('overview').innerHTML = `${viewer ? '' : `<div class="card"><p>No desk book yet today.</p><p class="muted">${/POST \/api\//.test(D.run?.error ?? '') ? '' : esc(D.run?.error ?? '') + ' '}The book is written at 06:55 London on weekdays when the Desk Run service is on, or from the Desk Run page. The market boards below do not need it.</p></div>`}<div class="sfc" data-surface="panel.ov.hero">${heroCard('The world', 'Policy, markets, economy, credit and value', false)}</div><div id="xo"></div><div class="sfc" data-surface="panel.ov.dayshape">${dayShape()}</div><div class="sec"><h2>News</h2></div><div class="sfc" data-surface="panel.ov.wire">${wireCard(D.news)}</div>`;
   wire($('overview'));
   mountHero();
-  beOverview();
 }
 // "More on the day" (2026-11-29 declutter): the Overview blocks below the top five, folded, closed by default and remembered per viewer. It is a plain button
 // and a body (not a <details>), so with the Overview sections on the wrapper can turn display: contents and every block takes part in the sections as before.
 const OV_MORE_LS = 'deskOverviewMore:v1';
 const ovMoreIsOpen = () => { try { return localStorage.getItem(OV_MORE_LS) === 'open'; } catch { return false; } };
-const ovMoreOpen = () => `<div class="ov-more${ovMoreIsOpen() ? ' open' : ''}" id="ovmore"><button type="button" class="ov-more-btn" data-ovmore aria-expanded="${ovMoreIsOpen()}" aria-controls="ovmorebody"><span class="lbl">More on the day</span><span class="muted ov-more-what">the map, book against the tape, book intelligence, currency strength, the bias engine, exposure, this week, risk state, EM, the day's shape, risk warnings</span><span class="ov-more-chev" aria-hidden="true"></span></button><div class="ov-more-body" id="ovmorebody">`;
+const ovMoreOpen = () => `<div class="ov-more${ovMoreIsOpen() ? ' open' : ''}" id="ovmore"><button type="button" class="ov-more-btn" data-ovmore aria-expanded="${ovMoreIsOpen()}" aria-controls="ovmorebody"><span class="lbl">More on the day</span><span class="muted ov-more-what">the map, book against the tape, book intelligence, currency strength, exposure, this week, daily stress flags, EM, the day's shape, risk warnings</span><span class="ov-more-chev" aria-hidden="true"></span></button><div class="ov-more-body" id="ovmorebody">`;
 function ovMoreWire() {
   const box = $('ovmore'), b = box?.querySelector('[data-ovmore]'); if (!b) return;
   b.onclick = () => {
@@ -1447,24 +1433,24 @@ function ovMoreWire() {
 globalThis.openOverviewMore = (sel = null) => { const box = $('ovmore'); if (!box) return false; if (!box.classList.contains('open')) box.querySelector('[data-ovmore]')?.click(); const t = sel ? box.querySelector(sel) : box; (t?.firstElementChild ?? t)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); return true; };
 function overview() {
   if (!D.run?.ok) { overviewNoBook(); return; }
-  // the six strongest VIEWS (direction strength × conviction; size only breaks a tie): a view with no trade today (size 0) is still a view
-  const strength = c => Math.abs(DIR[c.rating] ?? 0) * (CONV[c.conviction] ?? .8);
-  const live = Object.entries(D.cards).filter(([, c]) => DIR[c.rating]).sort((a, b) => strength(b[1]) - strength(a[1]) || (+b[1].size || 0) - (+a[1].size || 0)).slice(0, 6);
+  // the six strongest CALLS of the kept bias system: validated rules first, then untested leans, each by the system's own score
+  const live = (globalThis.callOfRecord?.rankCards(D.cards) ?? []).filter(([, c]) => c.call === 'LONG' || c.call === 'SHORT').slice(0, 6);
   const stab = BL()?.stabilityText(D.run.head.book.stability) ?? '';
   // ORDER (2026-11-29 declutter, bias first kept): the book headline, the desk's views, the regime (the At a glance block with world stress sits above them, js/terminal/flowView.js),
   // the next releases and the wire on top; every other block, in its old order, below the collapsed "More on the day" (ovMore*, remembered per viewer).
   // With the Overview sections on (owner preview) the fold is transparent (overview-sections.css) and the pills choose the blocks as before.
   $('overview').innerHTML = `<div data-lv-favs></div><div data-lv-speeds></div>
 <div class="sfc" data-surface="panel.ov.book">${D.run.head.book.headline ? `<div class="card" style="margin-bottom:14px"><span class="lbl">Today's book</span><div class="thesis" style="font-size:16px">${esc(D.run.head.book.headline)}</div>${stab ? `<div class="muted" style="font-size:12px;margin-top:6px" title="The stability rule (prereg A20): a view that changes side must name the input that changed; without one, yesterday's direction stands">${esc(stab)}</div>` : ''}</div>` : ''}</div>
-<div class="sfc" data-surface="panel.ov.playbooks"><div class="sec"><h2>The desk's views</h2><span class="lbl">the six strongest calls: direction, conviction, why and what would change it · levels folded under each · tap for the full analysis</span></div><div class="grid g3" style="margin-bottom:14px">${live.map(([n, c]) => playbookCard(n, c)).join('')}</div></div>
+<div class="sfc" data-surface="panel.ov.playbooks"><div class="sec"><h2>The strongest calls</h2><span class="lbl">the bias system's six strongest calls, validated rules first: the call, its evidence, the layers behind it, then the desk's commentary · tap for the full analysis</span></div><div class="grid g3" style="margin-bottom:14px">${live.map(([n, c]) => playbookCard(n, c)).join('') || `<div class="card muted">${D.calls?.unavailable ? 'Call unavailable: the bias system did not answer.' : 'The bias system has no long or short call today.'}</div>`}</div></div>
+<div class="sfc" data-surface="panel.ov.ratesnight"><div data-rr-host="panel.ov.ratesnight" style="margin-bottom:14px">${globalThis.ratesRead?.inner?.('panel.ov.ratesnight') ?? ''}</div></div>
 <div class="sfc" data-surface="panel.ov.movedwhy"><div id="ov-movedwhy" style="margin-bottom:14px"></div></div>
 <div class="grid g2"><div class="sfc" data-surface="panel.ov.regime">${regimeCard()}</div><div class="sfc" data-surface="panel.ov.releases">${releasesCard()}</div></div>
 <div class="sec"><h2>News and events</h2></div><div class="sfc" data-surface="panel.ov.wire">${wireCard(D.news)}</div>
 ${ovMoreOpen()}<div class="sfc" data-surface="panel.ov.hero">${heroCard(`The desk's world · ${esc(D.run.date)}`, esc(rankEnds().text), true)}</div>
 <div class="sfc" data-surface="panel.ov.booktape"><div data-lv-booktape></div></div><div data-lv-against></div>
 <div class="sfc" data-surface="panel.ov.bookintel"><div id="bkintel" style="margin-bottom:14px"></div></div>
-<div class="grid g2"><div class="sfc" data-surface="panel.ov.strength">${strengthStrip()}</div><div class="sfc" data-surface="panel.ov.engine"><div id="beov"></div></div><div class="sfc" data-surface="panel.ov.exposure">${sh(exposureChart)}</div><div class="sfc" data-surface="panel.ov.record">${sh(recordCard)}</div></div>
-<div class="sfc" data-surface="panel.ov.week">${sh(weekSection)}</div><div class="sfc" data-surface="panel.ov.bestpairs">${sh(bestPairs)}</div><div id="xo"></div><div class="sfc" data-surface="panel.ov.dayshape">${dayShape()}</div>
+<div class="grid g2"><div class="sfc" data-surface="panel.ov.strength">${strengthStrip()}</div><div class="sfc" data-surface="panel.ov.exposure">${sh(exposureChart)}</div><div class="sfc" data-surface="panel.ov.record">${sh(recordCard)}</div></div>
+<div class="sfc" data-surface="panel.ov.week">${sh(weekSection)}</div><div id="xo"></div><div class="sfc" data-surface="panel.ov.dayshape">${dayShape()}</div>
 <div class="sfc" data-surface="panel.ov.tradewatch">${tfold(sh(watchBoard), 'trade watch: the book\'s plans against live prices, every 2 minutes')}</div>
 <div class="sfc" data-surface="panel.ov.riskwarn"><div class="card"><div class="ch"><span class="lbl">Risk desk warnings</span></div><ul style="margin:0;padding-left:18px">${(D.run.head.book.risks ?? []).map(r => `<li style="margin:6px 0">${esc(r)}</li>`).join('') || '<li class="muted">None.</li>'}</ul></div></div>
 </div></div>`;
@@ -1473,49 +1459,23 @@ ${ovMoreOpen()}<div class="sfc" data-surface="panel.ov.hero">${heroCard(`The des
   globalThis.movedWhyFill?.();   // js/terminal/worldBoards.js: What moved and why, from its last fetch
   if (globalThis.deskSurfaceOn('panel.ov.bookintel')) sh(() => globalThis.drawBookIntel?.($('bkintel')));   // js/terminal/bookPanels.js
   mountHero();
-  beOverview();
   $('overview').querySelectorAll('.spk').forEach(el => sparkline(el, el.dataset.spk, D.cards[el.dataset.spk]));
 }
 
-// ── the BIAS ENGINE on the cards (js/biasEngine.js via /api/bias-engine, drawn by js/terminal/biasEngineView.js). Every piece is a registered surface
-// (panel.ov.engine, panel.ccy.engine, panel.asset.engine, panel.macro.biasengine; the flip line is panel.asset.beflip, a 'trade' surface). No engine data, or
-// the module not loaded yet: each draws nothing. A rule-based macro checklist scored forward on the bias scoreboard; not a trade signal. ──
-const BEV = () => globalThis.biasEngineView ?? null;
-const beRec = () => (D.be?.currencies ? D.be : null);
-const beOf = n => { const V = BEV(), r = beRec(); if (!V || !r) return null; try { return V.marketView(r, n); } catch { return null; } };
-// the one call per market (js/terminal/callOfRecord.js): the current card, book + session updates. Every engine is drawn as evidence under it.
+// 2026-12-22 (owner: one bias on the site): the bias engine's direction, strength, evidence rows and driver tables were taken off every card, pop-up and tab.
+// The engine still runs and is scored on the server; nothing of it is drawn here.
+// the one call per market (js/terminal/callOfRecord.js): the kept bias system's row for it (owner 2026-12-22).
 const COR = () => globalThis.callOfRecord;
 const callOf = n => COR()?.callOf(n, D.cards?.[n] ?? null) ?? null;
 globalThis.deskCallOf = callOf;
-globalThis.deskBeFallback = n => { try { const m = beOf(n), V = BEV(); return m && V ? V.fallbackChip(m, callOf(n)) : ''; } catch { return ''; } };      // the same flat-book evidence line for the Pair header
-const beTry = fn => { try { return fn() ?? ''; } catch (e) { console.warn('bias engine', e); return ''; } };
-function beOverview() {
-  // the book's currencies first, the engine as evidence against them (agrees / disagrees on N of 8); not a ranking of the engine's own
-  const box = $('beov'), V = BEV(), r = beRec(); if (!box) return;
-  box.innerHTML = V && r ? beTry(() => V.evidenceStripHtml(r, { deskRanking: D.run?.ok ? D.ranking : null, ccy: D.run?.ok ? D.ccy : {}, agree: D.run?.ok ? V.agreement(r, { cards: D.cards, ccy: D.ccy }) : null, flag: FLAG, word: ccyWord })) : '';
-  wire(box);
-}
 // the ruling as a trader reads it: feed ids and bracketed source lists out (js/terminal/ccyCardCore.js plainRuling)
 const plainR = t => { try { return globalThis.ccyMacro?.plainRuling?.(t) ?? t; } catch { return t; } };
-// the Currencies card's flags: the bias engine's coverage is thin, or the bank has no statement read (whether the engine agrees with the book is
-// the evidence row, beCcyEvidence, since 2026-11-29: one wording on every tab)
+// the Currencies card's flag: the bank has no statement read
 function ccyFlags(c) {
-  const m = beRec()?.currencies?.[c], out = [];
-  if (m && Number.isFinite(m.coverage) && m.coverage < 0.6) out.push(`<span class="chip gold" title="share of the bias engine's inputs that had data for ${c} today">engine coverage ${Math.round(m.coverage * 100)}%</span>`);
+  const out = [];
   if (BANKSHORT[c] && CCYS.includes(c) && !D.sc?.cbSentiment?.[c]) out.push(`<span class="chip gold" title="no scored statement from the ${BANKSHORT[c]} is in the desk's feeds, so the ruling has no central-bank tone read for ${c}">no ${BANKSHORT[c]} statement read</span>`);
   return out.join('');
 }
-// the engine under the book's currency call: one evidence row ("bias engine: disagrees (Bearish 7/10, −1.40)"), not a second ring beside the book's
-function beCcyEvidence(c) {
-  const V = BEV(), m = beRec()?.currencies?.[c]; if (!V || !m) return '';
-  return V.evidenceHtml(m, COR()?.callOfCcy(numOrNull(D.ccy[c]?.bias)) ?? null, { ccy: true });
-}
-// the engine has landed (or the module that draws it has): draw again only what shows it
-function beArrived() {
-  if (!BEV() || !D.run) return;
-  try { currencies(); assets(); beOverview(); if (MSUB === 'engine' && !$('macro').hidden) paintMacro(); } catch (e) { console.warn('bias engine', e); }
-}
-addEventListener('terminalmodule', () => { if (D.be) beArrived(); });
 // the wire card was drawn before the module's tidied read existed (globalThis.newsTidyAll): draw it again once
 globalThis.repaintWireCard = () => { try { if (!D?.news) return; document.querySelectorAll('[data-surface="panel.ov.wire"]').forEach(x => { x.innerHTML = wireCard(D.news); wire(x); }); } catch (e) { console.warn('wire card', e); } };
 addEventListener('terminalmodule', () => globalThis.repaintWireCard());
@@ -1534,9 +1494,9 @@ function bestExpressions(c) {
   // judged on the PAIR: base bias minus quote bias against the card's side, so GBPJPY reads the same under GBP and under JPY (js/terminal/ccyCardCore.js pairFit)
   const fit = (n, d) => globalThis.ccyMacro?.pairFit?.(n, d, k => numOrNull(D.ccy[k]?.bias)) ?? { state: 'none', gap: null };
   const RANK = { fits: 2, even: 1, none: 1, against: 0 };
-  return Object.entries(D.cards).filter(([n, x]) => n.length === 6 && n.includes(c) && DIR[x.rating] && x.size > 0)
+  return Object.entries(D.cards).filter(([n, x]) => n.length === 6 && n.includes(c) && DIR[x.rating])
     .map(([n, x]) => { const f = fit(n, Math.sign(DIR[x.rating])); return { n, x, fit: f.state, agrees: f.state === 'fits', gap: f.gap }; })
-    .sort((a, b2) => (RANK[b2.fit] - RANK[a.fit]) || (Math.abs(b2.gap ?? 0) - Math.abs(a.gap ?? 0)) || (b2.x.size - a.x.size)).slice(0, 4);
+    .sort((a, b2) => (RANK[b2.fit] - RANK[a.fit]) || (Math.abs(b2.gap ?? 0) - Math.abs(a.gap ?? 0)) || (Math.abs(b2.x.score ?? 0) - Math.abs(a.x.score ?? 0))).slice(0, 4);
 }
 function realRows(c) {
   // USD: the daily 10y (DGS10) and the TIPS 10y real yield (DFII10) from /api/rates; "10y − CPI" is the daily 10y minus the last monthly CPI y/y.
@@ -1547,12 +1507,16 @@ function realRows(c) {
   return [['10y', ry.latestY10, `monthly, ${ry.latestDate ?? ''}`], ['CPI', cpi, `y/y, ${ry.latestDate ?? ''}`], ['10y − CPI', ry.latestReal, '10y minus CPI y/y, monthly']];
 }
 function rateBars(c) {
-  const rd = D.rd?.byCcy?.[c];
-  const items = [['Policy', pol(c)?.rate, pol(c)?.asOf ?? ''], ['Short leg', rd?.latestRate, rd?.latestDate ? `the rate-diff engine's short leg, monthly average, ${rd.latestDate}: US 2-year Treasury (GS2), UK Bank Rate, call money or 3-month interbank elsewhere. Not a 3-month rate for every bank.` : ''], ...realRows(c)].filter(([, v]) => Number.isFinite(v));
+  // 2026-12-22: the "Short leg" bar (the rate-diff engine's monthly short rate: a US 2-YEAR against overnight or 3-month rates elsewhere) is gone from the
+  // screen. In its place the currency's own 2-year print (shown as a bar only when it is fresh) and, under the bars, the like-for-like 2-year gap to USD with
+  // its date and its 1/5/20-day change, both from the core dataset rates-read (js/terminal/ratesReadView.js; /api/core/rates-read).
+  const RR = globalThis.ratesRead, rr = RR?.data?.()?.data?.ccys?.[c];
+  if (RR && !RR.data() && !rateBars.asked) { rateBars.asked = true; RR.get(); }
+  const items = [['Policy', pol(c)?.rate, pol(c)?.asOf ?? ''], ['2y yield', rr?.y2 && !rr.y2.stale ? rr.y2.level : null, rr?.y2?.date ? `the official 2-year print of ${rr.y2.date} (${rr.y2.source ?? 'the issuer'})` : ''], ...realRows(c)].filter(([, v]) => Number.isFinite(v));
   if (!items.length) return '';
-  const m = Math.max(1, ...items.map(([, v]) => Math.abs(v)));
+  const m = Math.max(1, ...items.map(([, v]) => Math.abs(v))), gapLine = RR?.ccyGapHtml?.(RR.data(), c) ?? '';
   const noReal = !['USD', 'EUR', 'CHF'].includes(c) ? `<div class="muted" style="font-size:11px;margin-top:2px">Real yield: no series for ${esc(c)} (the real-yield engine covers USD, EUR and CHF).</div>` : '';
-  return `<div style="flex:1;min-width:220px">${items.map(([l, v, note]) => `<div style="display:grid;grid-template-columns:72px 1fr 56px;gap:8px;align-items:center;margin:4px 0" title="${esc(note ?? '')}"><span class="lbl">${l}</span><div style="position:relative;height:10px;background:var(--bg3);border-radius:4px"><i style="position:absolute;top:0;bottom:0;left:${v >= 0 ? 0 : 0}%;width:${Math.abs(v) / m * 100}%;border-radius:4px;background:${l === '10y − CPI' || l === 'TIPS real' ? (v >= 0 ? 'var(--up)' : 'var(--dn)') : 'linear-gradient(90deg,var(--pur),var(--gold))'}"></i></div><span class="mono" style="font-size:12px">${v.toFixed(2)}%</span></div>`).join('')}${noReal}</div>`;
+  return `<div style="flex:1;min-width:220px">${items.map(([l, v, note]) => `<div style="display:grid;grid-template-columns:72px 1fr 56px;gap:8px;align-items:center;margin:4px 0" title="${esc(note ?? '')}"><span class="lbl">${l}</span><div style="position:relative;height:10px;background:var(--bg3);border-radius:4px"><i style="position:absolute;top:0;bottom:0;left:${v >= 0 ? 0 : 0}%;width:${Math.abs(v) / m * 100}%;border-radius:4px;background:${l === '10y − CPI' || l === 'TIPS real' ? (v >= 0 ? 'var(--up)' : 'var(--dn)') : 'linear-gradient(90deg,var(--pur),var(--gold))'}"></i></div><span class="mono" style="font-size:12px">${v.toFixed(2)}%</span></div>`).join('')}${gapLine}${noReal}</div>`;
 }
 // what would change a currency's bias: held / changed side (the stability rule on the head book's currency, js/deskStability.js), then the
 // Currency Manager's own "what would flip it" (the modal only: the card face keeps to the first two)
@@ -1560,7 +1524,7 @@ const ccyChange = (c, face = false) => { const B = BL(); if (!B) return ''; cons
 function ccyModal(c) {
   const v = D.ccy[c] ?? {}, s = numOrNull(v.bias), cb = D.sc?.cbSentiment?.[c], rate = D.rd?.byCcy?.[c], real = D.ry?.byCcy?.[c], exp = D.run?.head?.book?.exposure;
   const drv = ccyDrivers(c), best = bestExpressions(c);
-  openModal(`<div class="ch"><span style="font-size:28px">${FLAG[c] ?? ''}</span><div><h3 style="font-size:20px">${c}</h3><span class="muted">${BANK[c] ?? ''}</span></div>${biasChip(v.bias)}${ccyFlags(c)}<button class="x" aria-label="Close">✕</button></div>
+  openModal(`<div class="ch"><span style="font-size:28px">${FLAG[c] ?? ''}</span><div><h3 style="font-size:20px">${c}</h3><span class="muted">${BANK[c] ?? ''}</span></div>${biasChip(v.bias)}<span class="chip" title="The desk run's read of this currency (−2..+2). Commentary, untested: it is not the call on any pair; a pair's call is its card, from the kept bias system.">desk commentary, untested</span>${ccyFlags(c)}<button class="x" aria-label="Close">✕</button></div>
 <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div style="text-align:center">${ring(s, 84, ccyWord(v.bias), 2)}<div class="muted" style="font-size:11px">${s == null ? 'no ruling' : `${esc(ccyWord(v.bias))} · ${s > 0 ? '+' : s < 0 ? '−' : ''}${Math.abs(s)} of ±2`}</div></div>${rateBars(c)}</div>
 <div class="synth">${esc(plainR(v.why) || (['NOK', 'SEK'].includes(c) ? 'Traded, not debated: the desk reads NOK and SEK pairs from the EUR or USD view, the central bank, oil (NOK) and the risk tone.' : 'No ruling.'))}</div>
 ${ccyChange(c)}<div data-brec-ccy="${c}"></div>
@@ -1569,18 +1533,17 @@ ${globalThis.cbToneStrip?.(E['cb-board'], c) ?? ''}
 ${globalThis.ccyMacro?.stripHtml(c, E?.['macro-engines-board'], D.sc) ?? ''}
 <div class="sec" style="margin-top:14px"><h2>Key drivers</h2><span class="lbl">from today's analyst reports</span></div>
 ${drv.length ? drv.map(d => `<div style="display:flex;gap:10px;padding:8px 10px;margin:6px 0;border-radius:8px;background:var(--bg3);border-left:3px solid ${d.v > 0 ? 'var(--up)' : 'var(--dn)'}"><span class="mono" style="font-size:10.5px;white-space:nowrap;color:${d.v > 0 ? 'var(--up)' : 'var(--dn)'}">[${d.tier} ${d.sign}${d.type}]</span><span style="font-size:13px">${esc(plainR(d.claim))}</span></div>`).join('') : '<p class="muted">No analyst point scored this currency today.</p>'}
-${sf('panel.ccy.engine', beTry(() => { const V = BEV(), m = beRec()?.currencies?.[c]; return V && m ? V.fullBlockHtml(m, { title: `Bias engine against the book · ${c}`, call: COR()?.callOfCcy(numOrNull(v.bias)) ?? null, ccy: true, rec: D.be }) : ''; }))}
-<div class="sfc" data-surface="panel.ccy.expressions"><div class="sec"><h2>Best expressions</h2><span class="lbl">the book's cards on this currency</span></div>
-${best.length ? `<div class="grid g2">${best.map(e => `<div class="card click" tabindex="0" data-inst="${esc(e.n)}" style="padding:10px 12px"><div class="ch" style="margin:0"><b class="mono">${esc(nice(e.n))}</b>${rateChip(e.x.rating)}<span class="r">${e.fit === 'fits' ? '<span class="chip gold" title="the card\'s side agrees with the gap between the two currencies\' biases">fits the biases</span>' : e.fit === 'against' ? '<span class="chip" title="the card\'s side runs against the gap between the two currencies\' biases">against the biases</span>' : e.fit === 'even' ? '<span class="chip" title="both currencies carry the same bias, so the book\'s biases do not pick a side in this pair">no bias gap</span>' : ''}</span></div><span class="muted">${e.gap != null ? `bias gap ${e.gap > 0 ? '+' : e.gap < 0 ? '−' : ''}${Math.abs(e.gap)} (${esc(e.n.slice(0, 3))} minus ${esc(e.n.slice(3))}) · ` : ''}${esc(viewText(e.x))}</span></div>`).join('')}</div>` : '<p class="muted">No live card on this currency.</p>'}</div>
+<div class="sfc" data-surface="panel.ccy.expressions"><div class="sec"><h2>Pairs on this currency</h2><span class="lbl">the bias system's calls on its pairs, beside the desk's currency read (desk commentary, untested)</span></div>
+${best.length ? `<div class="grid g2">${best.map(e => `<div class="card click" tabindex="0" data-inst="${esc(e.n)}" style="padding:10px 12px"><div class="ch" style="margin:0"><b class="mono">${esc(nice(e.n))}</b>${rateChipC(e.x)}${gradeChip(e.x)}<span class="r">${e.fit === 'fits' ? '<span class="chip gold" title="the card\'s side agrees with the gap between the two currencies\' biases">fits the biases</span>' : e.fit === 'against' ? '<span class="chip" title="the card\'s side runs against the gap between the two currencies\' biases">against the biases</span>' : e.fit === 'even' ? '<span class="chip" title="both currencies carry the same bias, so the book\'s biases do not pick a side in this pair">no bias gap</span>' : ''}</span></div><span class="muted">${e.gap != null ? `bias gap ${e.gap > 0 ? '+' : e.gap < 0 ? '−' : ''}${Math.abs(e.gap)} (${esc(e.n.slice(0, 3))} minus ${esc(e.n.slice(3))}) · ` : ''}${esc(viewText(e.x))}</span></div>`).join('')}</div>` : '<p class="muted">No live card on this currency.</p>'}</div>
 ${(() => { const hs = D.news.filter(h => (h.touches ?? []).includes(c) || h.read?.impact?.[c]).slice(0, 5); return hs.length ? `<div class="sec"><h2>On the wire</h2><span class="lbl">the last 24 h</span></div>${hs.map(h => `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="mono muted" style="font-size:11px">${new Date(h.ms).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })}</span> ${esc(h.title)} ${h.read?.impact?.[c] ? `<span class="chip ${h.read.impact[c] > 0 ? 'up' : 'dn'}">${c} ${h.read.impact[c] > 0 ? '▲' : '▼'}</span>` : ''}</div>`).join('')}` : ''; })()}
-<p class="muted">Score: the Currency Manager's bias as it is, −2..+2 (the sign is the direction, 0 = neutral, – = no ruling); the bias engine is shown only as evidence against it (agrees, disagrees or stands aside, on the same −2..+2 scale). Drivers are the analysts' scored points, not tested signals.</p>`);
+<p class="muted">Score: the desk run's currency read as it is, −2..+2 (the sign is the direction, 0 = neutral, – = no ruling). It is desk commentary, untested, and it is not the call on any pair: a pair's call is its card, from the kept bias system. Drivers are the analysts' scored points, not tested signals.</p>`);
   wire($('modal'));
   globalThis.biasRecordFill?.($('modal'));
 }
-// the ONE currency strength board (2026-11-29 declutter: it was drawn on the Overview twice, Analytics, Insight and here): price-based σ over 1H, 4H, 1D and 1W, live
-// (js/terminal/ccyStrengthView.js), the move since the London open (the live layer's strip) and who has out-run whom (js/terminal/fxMatrixView.js). The Overview and
+// the ONE currency strength board (2026-11-29 declutter; 2026-12-22 one read): the core dataset's today window, with 1H, 4H, 1D and 1W as a switch on the same board
+// (js/terminal/ccyStrengthView.js over js/terminal/ccyStrengthRead.js), and who has out-run whom on the same numbers (js/terminal/fxMatrixView.js). The live strip that sat above it is gone. The Overview and
 // Insight keep one line each with a link here (openCcyStrength).
-const ccyStrengthBoard = () => `<div class="sfc" data-surface="panel.ccy.strength"><div class="sec" id="ccy-strength" style="margin-top:0"><h2>Currency strength</h2><span class="lbl">the one board: what price did, in units of each window's normal move (σ), live · ordering and size only · the desk's own bias is on the cards below</span></div><div data-lv-strip></div><div id="csx" class="cs-root"></div><div class="card" id="csxm" style="margin:14px 0"></div></div>`;
+const ccyStrengthBoard = () => `<div class="sfc" data-surface="panel.ccy.strength"><div class="sec" id="ccy-strength" style="margin-top:0"><h2>Currency strength</h2><span class="lbl">the one board: what price did today, in typical moves, live · one read (the core dataset) · ordering and size only · the desk's own bias is on the cards below</span></div><div id="csx" class="cs-root"></div><div class="card" id="csxm" style="margin:14px 0"></div></div>`;
 globalThis.openCcyStrength = () => {
   const t = document.querySelector('#tabs [data-t="ccy"]'); if (!t) return false;
   if (t.getAttribute('aria-selected') !== 'true') t.click();
@@ -1589,8 +1552,8 @@ globalThis.openCcyStrength = () => {
 };
 document.addEventListener('click', ev => { const b = ev.target.closest?.('[data-open-strength]'); if (b && !b.closest('#insight')) { ev.preventDefault(); globalThis.openCcyStrength(); } });
 function currencies() {
-  $('ccy').innerHTML = `${ccyStrengthBoard()}<div data-brec-all></div><div data-fxf></div><div data-pvd-all></div><div class="card hero" style="margin-bottom:14px"><div class="hhead"><span class="lbl">Currency bias by country</span></div><div class="map" id="ccymap"></div></div><div class="grid g4">${D.ranking.map(c => { const v = D.ccy[c] ?? {}, cb = D.sc?.cbSentiment?.[c];
-    return `<div class="card click" tabindex="0" data-ccy="${c}"><div class="ch"><span style="font-size:22px">${FLAG[c] ?? ''}</span><h3>${c}</h3>${biasChip(v.bias)}<span class="r">${ring(numOrNull(v.bias), 52, `book ${ccyWord(v.bias)}`, 2)}</span></div><div data-brec-ccy="${c}"></div><div data-pvd-ccy="${c}"></div><div class="muted" style="margin-top:4px">${esc(firstSentence(plainR(v.why)))}</div>${ccyChange(c, true)}${sf('panel.ccy.engine', beTry(() => beCcyEvidence(c)))}${sh(() => ccyFlags(c)) ? `<div class="drv" style="margin-top:4px">${sh(() => ccyFlags(c))}</div>` : ''}<div class="lv" data-lv-ccy="${c}"></div>${globalThis.ccyMacro?.miniHtml(c, D.sc) ?? ''}<div class="drv">${cb ? `<span>${BANKSHORT[c]} ${esc(cb.regime.toLowerCase())}</span>` : ''}${pol(c) ? `<span>policy ${pct(pol(c).rate)}</span>` : ''}</div></div>`; }).join('')}</div>`;
+  $('ccy').innerHTML = `${ccyStrengthBoard()}<div data-brec-all></div><div data-fxf></div><div data-pvd-all></div><div class="card hero" style="margin-bottom:14px"><div class="hhead"><span class="lbl" title="The desk run's read of each currency (−2..+2). Desk commentary, untested: it is not the call on any pair. A pair's call is its card, from the kept bias system.">The desk's currency read by country · desk commentary, untested</span></div><div class="map" id="ccymap"></div></div><div class="grid g4">${D.ranking.map(c => { const v = D.ccy[c] ?? {}, cb = D.sc?.cbSentiment?.[c];
+    return `<div class="card click" tabindex="0" data-ccy="${c}"><div class="ch"><span style="font-size:22px">${FLAG[c] ?? ''}</span><h3>${c}</h3>${biasChip(v.bias)}<span class="r">${ring(numOrNull(v.bias), 52, `book ${ccyWord(v.bias)}`, 2)}</span></div><div class="muted" style="font-size:10.5px;letter-spacing:.03em" title="The desk run's read of this currency. It is commentary and untested; it does not set the call on any pair.">desk commentary, untested</div><div data-brec-ccy="${c}"></div><div data-pvd-ccy="${c}"></div><div class="muted" style="margin-top:4px">${esc(firstSentence(plainR(v.why)))}</div>${ccyChange(c, true)}${sh(() => ccyFlags(c)) ? `<div class="drv" style="margin-top:4px">${sh(() => ccyFlags(c))}</div>` : ''}<div class="lv" data-lv-ccy="${c}"></div>${globalThis.ccyMacro?.miniHtml(c, D.sc) ?? ''}<div class="drv">${cb ? `<span>${BANKSHORT[c]} ${esc(cb.regime.toLowerCase())}</span>` : ''}${pol(c) ? `<span>policy ${pct(pol(c).rate)}</span>` : ''}</div></div>`; }).join('')}</div>`;
   wire($('ccy'));
   globalThis.biasRecordFill?.($('ccy'));   // the bias's own record (js/terminal/biasRecordView.js): nothing when the route is missing
   globalThis.fxFactorsFill?.($('ccy'), D.ccy);   // the G10 factor scorecard (js/terminal/factorScorecardView.js, /api/fx-factors): nothing when the route is missing
@@ -1602,7 +1565,7 @@ function currencies() {
 
 // ── ASSETS ──
 // when each slow part of the page was written, for the live layer's "what is live and what is not" line (js/terminal/liveLayer.js speedsHtml)
-globalThis.deskBookAt = () => D.run?.finishedAt ?? null; globalThis.deskCardOf = n => D.cards?.[n] ?? null; globalThis.deskCardsAll = () => D.cards ?? {}; globalThis.deskEvents = () => D.ev ?? []; globalThis.deskRiskFlags = () => E?.['risk-flags'] ?? null;
+globalThis.deskBookAt = () => D.run?.finishedAt ?? null; globalThis.deskCardOf = n => D.cards?.[n] ?? null; globalThis.deskCardsAll = () => D.cards ?? {}; globalThis.deskEvents = () => D.ev ?? []; globalThis.deskRiskFlags = () => E?.['risk-flags'] ?? null; globalThis.deskWorldStress = () => E?.['world-stress'] ?? null;
 globalThis.deskAsOf = () => ({ book: D.run?.finishedAt ?? null, upd: Object.fromEntries(Object.entries(D.upd?.slots ?? {}).map(([k, v]) => [k, v?.at ?? null])), cot: D.cot?.reportDate ?? null });
 let assetFilter = 'all';
 // the order of the cards: the desk call's strength (the morning view) or the biggest move today (the live view, re-sorted as reads land)
@@ -1659,31 +1622,31 @@ function applyTw() {
 }
 // a session update on the card, as one chip beside the call: "updated 08:07, was short" (London time; callOfRecord.sinceText), the update in its title
 const lonHm = iso => { const t = Date.parse(iso ?? ''); return Number.isFinite(t) ? new Date(t).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' }) : ''; };
-const updChip = n => { const k = callOf(n); return k?.source === 'session update' ? `<span class="chip gold" title="${esc(`The call as it stands now: the morning card was ${ratingWord(k.was)}${D.book?.[n]?.size != null ? ` ${D.book[n].size}` : ''}; the ${k.label} changed it. ${k.why ?? ''}`)}">${esc(COR().sinceText(k, lonHm))}</span>` : ''; };
+// beside the call: "changed" when the bias system's read of the market changed in the last few sessions, "stale" when its data is old (both in words, no hover needed)
+const updChip = n => { const k = callOf(n); return k ? `${k.changed ? '<span class="chip gold" title="The bias system\'s read of this market changed in the last few sessions (its bias, its price trend or volatility state, or a break alarm)">changed</span>' : ''}${k.stale ? `<span class="chip gold" title="${esc(k.staleWhy ?? 'old data')}">stale</span>` : ''}` : ''; };
 globalThis.deskUpdChip = updChip;
 function assetCard(n, c, full = false) {
-  const s = assetScore(c), be = beOf(n);
   return `<div class="${full ? '' : 'card click'}" ${full ? '' : `tabindex="0" data-inst="${esc(n)}"`}><div class="ch"><span class="chip">${esc(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${esc(n)}</span><span class="r">${full ? '' : (globalThis.assetFav?.starHtml(n, nice(n)) ?? '')}${gradeChip(c)}${full ? '<button class="x" aria-label="Close">✕</button>' : ''}</span></div>
 <h3 style="margin:0 0 8px;font-size:${full ? 22 : 17}px">Analysis of ${esc(nice(n))}</h3>
-<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="lbl" title="The market's one call: the desk book's card, as the session updates (London and New York opens) left it. The bar beside it is the same call as a score (direction × the card's conviction), not a second view. Every other engine is shown as evidence under it.">Desk call</span>${rateChipC(c)}${updChip(n)}${scoreBar(s, '220px', assetWordV(c))}${sf('panel.asset.enginefallback', beTry(() => (be ? BEV().fallbackChip(be, callOf(n)) : '')))}</div>
-${globalThis.ttUnreviewedNote?.(c) || (c.update?.why ? `<div class="thesis" title="${esc(`${c.update.why} (the morning card: ${c.why ?? ''})`)}">“${esc(firstSentence(c.update.why))}”</div>` : `<div class="thesis" title="${esc(c.why)}">“${esc(firstSentence(c.why))}”</div>`)}
-<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}<span title="The card's own conviction (the Head's), not the global ruling's or a currency's">card conviction ${esc(c.conviction ?? '–')}</span></div>
-${viewChange(c)}
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="lbl" title="The market's one call: the kept bias system (swing book and asset bias, /api/core/bias-call). The desk run explains it below; it does not set it.">The call</span>${rateChipC(c)}${readHtml(c)}${updChip(n)}${keptScoreHtml(c)}</div>
+${callLinesHtml(c, full)}
+${commentaryHtml(c, full)}
+${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
 <div class="lv" data-lv-asset="${esc(n)}"></div>${full ? `${c.levels ? '' : noLevels()}<div class="tfp-host" id="achart-tf"></div><div class="achart" id="achart"></div>` : (c.levels ? ladder(c, n) : noLevels()) + (globalThis.newsLatestLine?.(D.news, n, c.rating) ?? '') + planFold(n, c)}
-${full ? `<p>${esc(c.why)}</p>
-${sf('panel.asset.engine', beTry(() => (be ? BEV().fullBlockHtml(be, { title: `Bias engine against the book · ${nice(n)} (back-test found no direction skill)`, call: callOf(n), rec: D.be }) : '')))}${deskView(n)}${globalThis.analyseBoxHtml?.(n) ?? ''}${globalThis.whatDrivesHtml?.(n) ?? ''}${planFold(n, c, true)}<p class="muted">The ladder is today's forecast range (p50, p75, p90 each side of the open); with "Levels &amp; trade plan" open it also marks the entry zone (purple) and the invalidation where the plan names them. ${SCALE_NOTE} The grade is the card's conviction, not a hit rate.</p>` : `<div style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted">Read full analysis →</span>${/LONG|SHORT/.test(c.rating ?? '') && (c.size > 0 || globalThis.deskIsViewer?.()) ? `<button class="btn" type="button" data-analyse="${esc(n)}" style="padding:3px 10px" title="A deep read of this market against its own drivers, on DeepSeek (about a cent)">✦ Analyse</button>` : ''}</div>`}</div>`;
+${full ? `${deskView(n)}${globalThis.analyseBoxHtml?.(n) ?? ''}${globalThis.whatDrivesHtml?.(n) ?? ''}${planFold(n, c, true)}<p class="muted">The ladder is today's forecast range (p50, p75, p90 each side of the open); with "Levels &amp; trade plan" open it also marks the entry zone (purple) and the invalidation where the plan names them. ${esc(KEPT_NOTE)} The chip beside the call is its evidence grade: a validated rule firing on the call's side, or an untested lean with no measured edge.</p>` : `<div style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted">Read full analysis →</span>${/LONG|SHORT/.test(c.rating ?? '') ? `<button class="btn" type="button" data-analyse="${esc(n)}" style="padding:3px 10px" title="A deep read of this market against its own drivers, on DeepSeek (about a cent)">✦ Analyse</button>` : ''}</div>`}</div>`;
 }
 function deskView(n) {
   const g = groupOf(n), a = D.run?.debate?.assets?.[g]?.view?.instruments?.[n];
-  return a ? `<div class="sec"><h2>The ${esc(GROUPS[g])} desk said</h2></div><p>${rateChip(a.rating)} <span class="muted">desk conviction ${esc(a.conviction ?? '–')}</span></p><p class="muted">${esc(a.why ?? '')}</p>` : '';
+  // the asset desk's own text, as commentary: its rating and conviction are the desk run's own side and are not drawn (owner 2026-12-22)
+  return a?.why ? `<div class="sec"><h2>The ${esc(GROUPS[g])} desk's notes</h2><span class="lbl">desk commentary, untested · written before the call above was explained; it does not set the call</span></div><p class="muted">${esc(a.why)}</p>` : '';
 }
 function assets() {
   const AF = globalThis.assetFav;   // favourites (js/terminal/assetFavourites.js): absent until the module has loaded
   const inGroup = Object.entries(D.cards).filter(([n]) => assetFilter === 'all' || groupOf(n) === assetFilter);
   const entries = AF ? AF.filter(inGroup, D.cards) : inGroup;
   const keepOpen = $('assets').querySelector('.fav-tools')?.open;
-  $('assets').innerHTML = `<div data-cs-sum></div><div data-lv-speeds></div><div class="filters">${[['all', 'All'], ...Object.entries(GROUPS)].map(([k, l]) => `<button aria-pressed="${k === assetFilter}" data-g="${k}">${l}</button>`).join('')}${AF?.pillHtml(D.cards) ?? ''}<span class="lgl" style="margin-left:8px">Sort</span>${[['desk', 'Desk call'], ['move', 'Moving today']].map(([k, l]) => `<button aria-pressed="${k === assetSort}" data-asort="${k}" title="${k === 'move' ? 'Biggest move since the open first (in u), re-sorted as live prices land' : 'Strongest desk call first (the morning view)'}">${l}</button>`).join('')}</div>${AF?.toolsHtml() ?? ''}
-<div class="grid g3">${entries.sort((a, b) => (assetSort === 'move' ? moveKey(b[0]) - moveKey(a[0]) : 0) || Math.abs(assetScore(b[1]) ?? -1) - Math.abs(assetScore(a[1]) ?? -1)).map(([n, c]) => assetCard(n, c)).join('') || (AF?.on(D.cards) ? AF.emptyHtml(GROUPS[assetFilter]) : '<div class="card muted">No cards.</div>')}</div>`;
+  $('assets').innerHTML = `<div data-cs-sum></div><div data-lv-speeds></div><div class="filters">${[['all', 'All'], ...Object.entries(GROUPS)].map(([k, l]) => `<button aria-pressed="${k === assetFilter}" data-g="${k}">${l}</button>`).join('')}${AF?.pillHtml(D.cards) ?? ''}<span class="lgl" style="margin-left:8px">Sort</span>${[['desk', 'The call'], ['move', 'Moving today']].map(([k, l]) => `<button aria-pressed="${k === assetSort}" data-asort="${k}" title="${k === 'move' ? 'Biggest move since the open first (in u), re-sorted as live prices land' : 'Validated rules first, then untested leans, then no view; inside each, the larger bias-system score first'}">${l}</button>`).join('')}</div>${AF?.toolsHtml() ?? ''}
+<div class="grid g3">${(rk => entries.sort((a, b) => (assetSort === 'move' ? moveKey(b[0]) - moveKey(a[0]) : 0) || (rk[a[0]] ?? 999) - (rk[b[0]] ?? 999)))(Object.fromEntries((globalThis.callOfRecord?.rankCards(D.cards) ?? []).map(([k], i) => [k, i]))).map(([n, c]) => assetCard(n, c)).join('') || (AF?.on(D.cards) ? AF.emptyHtml(GROUPS[assetFilter]) : '<div class="card muted">No cards.</div>')}</div>`;
   $('assets').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { assetFilter = b.dataset.g; assets(); });
   $('assets').querySelectorAll('[data-asort]').forEach(b => b.onclick = () => { assetSort = b.dataset.asort; try { localStorage.setItem('deskAssetSort', assetSort); } catch { /* fine */ } assets(); });
   wire($('assets'));
@@ -1729,7 +1692,7 @@ function mxRateCycle() {
   const wr = E['world-rates'], banks = wr?.ok ? Object.values(wr.banks).filter(b => !b.stale) : [];
   return wr?.ok ? `<div class="sec"><h2>The world's rate cycle</h2><span class="lbl">${banks.length} central banks · ${wr.summary.hiking} hiking, ${wr.summary.cutting} cutting, ${wr.summary.onHold} on hold · BIS, monthly, to ${esc(wr.asOf)} · the map, the biggest 12-month moves and who is hiking or cutting now are a layer on the Overview map</span> <button class="btn" onclick="goMapLayer('rates')">Open the rate cycle on the map</button></div>` : '';
 }
-const mxNote = () => `<p class="muted">Policy rates come from each bank's own series, with their dates (hover for the source); the short leg is the rate-diff engine's monthly short rate (US 2-year Treasury, UK Bank Rate, call money or 3-month interbank elsewhere), not a 3-month rate for every bank.</p>`;
+const mxNote = () => `<p class="muted">Policy rates come from each bank's own series, with their dates (hover for the source); the like-for-like 2-year gap to USD (2y against 2y, on a date both legs hold) is the Rates overnight panel on the Overview and under Curve &amp; yields.</p>`;
 // the section the page is on, and where each section was scrolled to
 let MSUB = null, MX_DIRTY = true; const MX_SCROLL = {}, MX_AT = {};
 const mxSubs = () => globalThis.macroSubs;
@@ -1939,7 +1902,8 @@ ${rows.map((r, k) => (k % every === 0 ? `<text x="${50 + k * cw + (cw - 2) / 2}"
 }
 const strengthStripFor = r => `<div class="drv">${CCYS.map(c => `<span class="${dirCls(r.biases[c])}">${c} ${r.biases[c] == null ? '–' : `${r.biases[c] > 0 ? '+' : ''}${r.biases[c]}`}</span>`).join('')}</div>`;
 function trackChart(el, h) {
-  const rows = (h?.rows ?? []).filter(r => r.score && Number.isFinite(r.score.S));
+  // counted days only: the line is the record the test judges (2026-12-22: it summed 4 uncounted days too, +6.20u drawn against +3.50u counted)
+  const scored = (h?.rows ?? []).filter(r => r.score && Number.isFinite(r.score.S)), rows = scored.some(r => r.score.counts) ? scored.filter(r => r.score.counts) : scored;
   if (!rows.length) { el.innerHTML = '<p class="muted">No scored day yet: each day is scored after 21:10 London, and the record is judged at 120 counted days. The chart fills in from the first.</p>'; return; }
   if (rows.length < 5) {   // one to four days make a dot, not a chart: show the days themselves until there is a line to draw
     el.innerHTML = `<div style="display:grid;gap:10px;grid-template-columns:repeat(${rows.length},minmax(0,1fr));margin:6px 0 10px">${rows.map(r => `<div style="background:var(--bg3);border-radius:10px;padding:10px 12px"><span class="lbl">${esc(r.date)}</span><b class="mono ${dirCls(r.score.S)}" style="display:block;font-size:24px;margin:4px 0">${f(r.score.S)} u</b><i class="muted" style="font-style:normal">${r.score.counts ? 'counts in the test' : 'not counted'}${Number.isFinite(r.score.control) ? ` · control ${f(r.score.control)}` : ''}</i></div>`).join('')}</div>
@@ -2145,6 +2109,7 @@ setInterval(() => { if (!document.hidden) { ANA = null; ASC = null; load(); if (
 <script type="module" src="js/terminal/dataAge.js"></script>
 <script type="module" src="js/terminal/ccyMacroStrip.js"></script>
 <script type="module" src="js/terminal/worldBoards.js"></script>
+<script type="module" src="js/terminal/ratesReadView.js"></script>
 <script type="module" src="js/terminal/liveLayer.js"></script>
 <script type="module" src="js/terminal/biasRecordView.js"></script>
 <script type="module" src="js/terminal/factorScorecardView.js"></script>
@@ -2159,5 +2124,6 @@ setInterval(() => { if (!document.hidden) { ANA = null; ASC = null; load(); if (
 <script type="module" src="js/terminal/terminalFeel.js"></script>
 <script type="module" src="js/terminal/phoneHeader.js"></script>
 <script type="module" src="js/terminal/askChat.js"></script>
+<script type="module" src="js/terminal/dataChip.js"></script>
 </body>
 </html>

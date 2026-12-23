@@ -1,0 +1,409 @@
+{
+ "id": "near-atm-oi-range",
+ "seed": 20261222,
+ "B": 2000,
+ "prereg": "forge/NEAR_ATM_OI_RANGE_PREREG.md",
+ "ranAt": "2026-12-22T22:36:01.115080+00:00",
+ "cells": [
+  {
+   "name": "own full session, IV in the benchmark",
+   "n": 744,
+   "dates": 71,
+   "est": 0.08263471789458962,
+   "lo": -0.03661761729781876,
+   "hi": 0.201887053086998,
+   "se": 0.060843028159392035,
+   "mde": 0.17036047884629768,
+   "p": 0.17441213380708098,
+   "halves": [
+    0.03727735047146326,
+    0.07670815294127221
+   ],
+   "placebo_mean": -0.002226681203438725,
+   "placebo_sd": 0.060843028159392035,
+   "pctile": 0.93,
+   "p_holm": 0.34882426761416196,
+   "gate": {
+    "size": true,
+    "holm": false,
+    "placebo": false,
+    "halves": true
+   },
+   "verdict": "underpowered"
+  },
+  {
+   "name": "hist full session, IV in the benchmark",
+   "n": 2747,
+   "dates": 682,
+   "est": -0.009298380192551699,
+   "lo": -0.06610622935512218,
+   "hi": 0.04750946897001879,
+   "se": 0.028983596511515556,
+   "mde": 0.08115407023224355,
+   "p": 0.7483503906640465,
+   "halves": [
+    0.03473302228593683,
+    -0.07334545279849394
+   ],
+   "placebo_mean": 0.014272179796076477,
+   "placebo_sd": 0.02313686418551828,
+   "pctile": 0.155,
+   "p_holm": 0.7483503906640465,
+   "gate": {
+    "size": false,
+    "holm": false,
+    "placebo": false,
+    "halves": false
+   },
+   "verdict": "null"
+  }
+ ],
+ "descriptive": {
+  "own": {
+   "full|noiv|same day|sh07": [
+    0.0817,
+    0.056,
+    744
+   ],
+   "full|noiv|same day|sh845": [
+    -0.0791,
+    0.0617,
+    744
+   ],
+   "full|noiv|next day|sh07": [
+    0.0623,
+    0.0714,
+    736
+   ],
+   "full|noiv|next day|sh845": [
+    -0.0608,
+    0.0798,
+    736
+   ],
+   "full|iv|same day|sh07": [
+    0.0826,
+    0.0572,
+    744
+   ],
+   "full|iv|same day|sh845": [
+    -0.0493,
+    0.0597,
+    744
+   ],
+   "full|iv|next day|sh07": [
+    0.0633,
+    0.0745,
+    736
+   ],
+   "full|iv|next day|sh845": [
+    -0.0234,
+    0.0745,
+    736
+   ],
+   "h1|noiv|same day|sh07": [
+    -0.0056,
+    0.0419,
+    744
+   ],
+   "h1|noiv|same day|sh845": [
+    -0.0808,
+    0.0569,
+    744
+   ],
+   "h1|noiv|next day|sh07": [
+    -0.0305,
+    0.0656,
+    744
+   ],
+   "h1|noiv|next day|sh845": [
+    -0.1432,
+    0.0619,
+    744
+   ],
+   "h1|iv|same day|sh07": [
+    -0.0049,
+    0.048,
+    744
+   ],
+   "h1|iv|same day|sh845": [
+    -0.0546,
+    0.0536,
+    744
+   ],
+   "h1|iv|next day|sh07": [
+    -0.0298,
+    0.0656,
+    744
+   ],
+   "h1|iv|next day|sh845": [
+    -0.1195,
+    0.0601,
+    744
+   ],
+   "am|noiv|same day|sh07": [
+    0.0111,
+    0.0399,
+    744
+   ],
+   "am|noiv|same day|sh845": [
+    -0.0016,
+    0.0688,
+    744
+   ],
+   "am|noiv|next day|sh07": [
+    0.0009,
+    0.0594,
+    744
+   ],
+   "am|noiv|next day|sh845": [
+    -0.042,
+    0.064,
+    744
+   ],
+   "am|iv|same day|sh07": [
+    0.0113,
+    0.0423,
+    744
+   ],
+   "am|iv|same day|sh845": [
+    -0.0065,
+    0.0738,
+    744
+   ],
+   "am|iv|next day|sh07": [
+    0.0006,
+    0.0586,
+    744
+   ],
+   "am|iv|next day|sh845": [
+    -0.0357,
+    0.0624,
+    744
+   ],
+   "by_group": {
+    "FX": [
+     0.113,
+     0.1018,
+     424
+    ],
+    "GOLD": [
+     -0.0936,
+     0.1927,
+     71
+    ],
+    "IDX": [
+     0.0527,
+     0.0953,
+     249
+    ]
+   },
+   "mean_y_by_third": {
+    "low": -0.0096,
+    "mid": 0.0027,
+    "high": 0.0514
+   }
+  },
+  "hist": {
+   "full|noiv|same day|sh07": [
+    -0.0768,
+    0.028,
+    2747
+   ],
+   "full|noiv|same day|sh845": [
+    -0.0384,
+    0.0334,
+    2747
+   ],
+   "full|noiv|next day|sh07": [
+    -0.0976,
+    0.0348,
+    2730
+   ],
+   "full|noiv|next day|sh845": [
+    -0.027,
+    0.0342,
+    2730
+   ],
+   "full|iv|same day|sh07": [
+    -0.0093,
+    0.0291,
+    2747
+   ],
+   "full|iv|same day|sh845": [
+    0.0248,
+    0.0323,
+    2747
+   ],
+   "full|iv|next day|sh07": [
+    -0.0316,
+    0.0337,
+    2730
+   ],
+   "full|iv|next day|sh845": [
+    0.0392,
+    0.0341,
+    2730
+   ],
+   "h1|noiv|same day|sh07": [
+    -0.0599,
+    0.027,
+    2747
+   ],
+   "h1|noiv|same day|sh845": [
+    -0.0385,
+    0.0299,
+    2747
+   ],
+   "h1|noiv|next day|sh07": [
+    -0.1002,
+    0.0326,
+    2746
+   ],
+   "h1|noiv|next day|sh845": [
+    -0.0531,
+    0.033,
+    2746
+   ],
+   "h1|iv|same day|sh07": [
+    0.0037,
+    0.0259,
+    2747
+   ],
+   "h1|iv|same day|sh845": [
+    0.0181,
+    0.0304,
+    2747
+   ],
+   "h1|iv|next day|sh07": [
+    -0.0168,
+    0.0304,
+    2746
+   ],
+   "h1|iv|next day|sh845": [
+    0.0237,
+    0.0322,
+    2746
+   ],
+   "am|noiv|same day|sh07": [
+    -0.0745,
+    0.0319,
+    2747
+   ],
+   "am|noiv|same day|sh845": [
+    -0.0127,
+    0.0294,
+    2747
+   ],
+   "am|noiv|next day|sh07": [
+    -0.069,
+    0.0356,
+    2747
+   ],
+   "am|noiv|next day|sh845": [
+    -0.0139,
+    0.0345,
+    2747
+   ],
+   "am|iv|same day|sh07": [
+    -0.0157,
+    0.0322,
+    2747
+   ],
+   "am|iv|same day|sh845": [
+    0.0454,
+    0.0283,
+    2747
+   ],
+   "am|iv|next day|sh07": [
+    0.0033,
+    0.0358,
+    2747
+   ],
+   "am|iv|next day|sh845": [
+    0.0547,
+    0.0318,
+    2747
+   ],
+   "by_group": {
+    "FX": [
+     -0.0237,
+     0.0304,
+     2326
+    ],
+    "GOLD": [
+     -0.0585,
+     0.1311,
+     207
+    ],
+    "IDX": [
+     0.2028,
+     0.1349,
+     214
+    ]
+   },
+   "mean_y_by_third": {
+    "low": 0.0884,
+    "mid": 0.0364,
+    "high": 0.0338
+   }
+  }
+ },
+ "verdict": "null",
+ "preregCommit": "562bc4190",
+ "branch": "main",
+ "correction": "cells are after audit faults F1 (strike offsets around rolls) and F2 (expiry dates from contract codes); as_registered_cells is the run before the audit",
+ "as_registered_cells": [
+  {
+   "name": "own full session, IV in the benchmark",
+   "n": 744,
+   "dates": 71,
+   "est": 0.08577228396243039,
+   "lo": -0.036930857897085376,
+   "hi": 0.20847542582194617,
+   "se": 0.0626036438058754,
+   "mde": 0.1752902026564511,
+   "p": 0.17066051602749388,
+   "halves": [
+    0.017293494581316838,
+    0.10011993558788279
+   ],
+   "placebo_mean": 0.00007853700193220042,
+   "placebo_sd": 0.0626036438058754,
+   "pctile": 0.91,
+   "p_holm": 0.34132103205498776,
+   "gate": {
+    "size": true,
+    "holm": false,
+    "placebo": false,
+    "halves": true
+   },
+   "verdict": "underpowered"
+  },
+  {
+   "name": "hist full session, IV in the benchmark",
+   "n": 2747,
+   "dates": 682,
+   "est": -0.009298380192551699,
+   "lo": -0.06610622935512218,
+   "hi": 0.04750946897001879,
+   "se": 0.028983596511515556,
+   "mde": 0.08115407023224355,
+   "p": 0.7483503906640465,
+   "halves": [
+    0.03473302228593683,
+    -0.07334545279849394
+   ],
+   "placebo_mean": 0.014272179796076477,
+   "placebo_sd": 0.02313686418551828,
+   "pctile": 0.155,
+   "p_holm": 0.7483503906640465,
+   "gate": {
+    "size": false,
+    "holm": false,
+    "placebo": false,
+    "halves": false
+   },
+   "verdict": "null"
+  }
+ ]
+}

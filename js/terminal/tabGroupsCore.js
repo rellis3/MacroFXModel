@@ -10,7 +10,7 @@ export const GROUPS = [
   { id: 'chain', label: 'Chain & read', tabs: ['today', 'read'] },
   { id: 'rels', label: 'Correlations', tabs: ['corr', 'insight'] },
   { id: 'record', label: 'Time & record', tabs: ['replay', 'oireplay', 'charts', 'ana'] },   // oireplay (2026-12-20): the OI Replay tab sits beside the Replay it is a sibling of, as in the page's own tab strip
-  { id: 'tools', label: 'Tools', tabs: ['bprocess', 'workspace', 'infomap', 'media'] },
+  { id: 'tools', label: 'Tools', tabs: ['workspace', 'infomap', 'media'] },
 ];
 
 /** The group id a tab belongs to, or null. */
