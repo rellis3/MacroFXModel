@@ -61,6 +61,12 @@ export function calendarRows(events) {
   })).filter(e => e.event);
 }
 
+/** One London day's releases from the /api/events feed ([{ ms, country, event, impact, estimate, prev, actual }] or { events }), high and medium impact, in time order, as calendar
+ *  rows. The evening needs two of these: tomorrow for its diary, and today with the numbers that printed (until 2026-12-23 its "Tomorrow's Diary" listed TODAY's releases). */
+export function dayReleases(feed, date, dateOf) {
+  const hm = ms => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
+  return calendarRows((Array.isArray(feed) ? feed : feed?.events ?? []).filter(x => fin(+x?.ms) && /high|medium/i.test(x.impact ?? '') && dateOf(+x.ms) === date).sort((a, b) => a.ms - b.ms).map(x => ({ ...x, time: hm(+x.ms), impact: String(x.impact).toLowerCase(), previous: x.previous ?? x.prev })));
+}
 /** The odds block (from /api/event-odds): one row per liquid release of the day, the spoken line and the bars' numbers. */
 export function oddsRows(j, date, dateOf) {
   return (j?.events ?? []).filter(e => e?.odds?.liquid && dateOf(e.ms) === date).map(e => ({
@@ -323,6 +329,7 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
     rates: ratesBlock(extras.rates, extras.facts), stress: stressBlock(extras.stress), plumbing: plumbingBlock(extras.funding, extras.fundingRead), ranges: rangesBlock(extras.terrain, label),
     note: 'Description and education, not advice. Built from the same data and words as the Helix programme of the same time.',
   };
+  if (part === 'evening' && extras.events) { const next = weekdayStep(date, 1); e.calendar = dayReleases(extras.events, next, dateOf); e.calendarDay = next; e.released = dayReleases(extras.events, date, dateOf); }
   e.awards = awardsOf(e.markets, e.ranges, e.rates);
   e.leadMove = leadOf(e.markets, part === 'morning' ? 'so far' : 'today'); e.unusual = unusualRows(extras.scan, label);      // one lead for every page; how unusual by this time of day
   // the professional pages (2026-12-11, js/jarvis/helixLetterData.js): each from a core dataset, each optional

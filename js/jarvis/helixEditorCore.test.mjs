@@ -118,6 +118,8 @@ console.log('helixEditorCore: ok');
   const a = E.applyEditor(base, P); assert.equal(a.fields.three[0].level, null); assert.ok(!/1\.0827/.test(a.fields.three[0].watch), 'a euro level is not a kiwi story'); assert.equal(a.fields.since.said, 'this morning'); assert.equal(a.fields.since.items.length, 1); assert.equal(P.how_unusual[0].market, 'Gold'); assert.ok(Array.isArray(P.moves_grouped));
   assert.equal(E.applyEditor({ ...base, headline: 'Gold explodes higher' }, P).ok, false, 'no headline: the rewrite is asked for, nothing unchecked is published');
   const c = E.salvageClaims(E.applyEditor({ ...base, headline: 'Oil leads' }, P).fields, [{ quote: 'Oil leads' }, { quote: 'It came in as expected.' }]); assert.equal(c.ok, true); assert.equal(c.fields.headline, 'Kiwi slips'); assert.equal(c.fields.since, undefined, 'the follow-up is covered by the claims check too');
+  const st = { title: 'Gold', text: 'Gold rose. Oil fell. Little else moved.', against: 'One market, not many. A quiet close in silver would show it.', cards: [] }, ag = E.applyEditor({ ...base, headline: 'Gold leads the day', story: st }, P); assert.equal(ag.fields.story.against, st.against, 'the case against is kept'); assert.equal(E.applyEditor({ ...base, story: { ...st, against: 'Time to buy gold.' } }, P).fields.story.against, null, 'and guarded like the rest');
+  const sv = E.salvageClaims(ag.fields, [{ quote: 'One market, not many.' }]); assert.equal(sv.ok, true); assert.ok(!/One market/.test(sv.fields.story.against ?? '')); assert.match(E.EDITOR_SYSTEM, /15\. THE CASE AGAINST/);
   assert.deepEqual(E.readingStats({ dek: 'Up 3.2%.', three: [{ text: 'Up 3.2%.' }], story: { text: 'Up 3.2%.' } }).repeated, ['3.2']); }
 console.log('helixEditorCore context guard: ok');
 

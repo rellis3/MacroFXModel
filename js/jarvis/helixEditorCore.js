@@ -17,7 +17,7 @@ import { missingContext, quotesLine } from './helixStoryCore.js';      // the st
 import { leadOf, moveGroups } from './helixLetterLead.js';
 import { contradictions, factsPrompt, issueLine, sentenceIssues } from './helixConsistency.js';      // the one consistency check (2026-12-22)
 
-export const EDITOR_VERSION = 6;      // 6: one lead, say it once, the level belongs to its item, the last issue followed up (2026-12-23). 5: quote the core (core_facts in the pack, the consistency guard; 2026-12-22). 4: the human-not-hype brief and guards (2026-12-12)
+export const EDITOR_VERSION = 7;      // 7: the case against, in every issue (2026-12-23). 6: one lead, say it once, the level belongs to its item, the last issue followed up (2026-12-23). 5: quote the core (core_facts in the pack, the consistency guard; 2026-12-22). 4: the human-not-hype brief and guards (2026-12-12)
 // earlier: 2: the evening story (no desk story) is written too; 3: previous issue by morning/evening order (v2 runs took the wrong one)
 const fin = Number.isFinite;
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -92,6 +92,7 @@ export function editorPack(e, prev = null, facts = null) {
     chain: e.chain ?? null,
     scorecard: (e.scorecard ?? []).map(o => ({ release: `${o.country} ${o.event}`, printed: o.actual, consensus: o.consensus, chance_of_a_print_this_far_out: o.tail?.p ?? null })),
     odds_ahead: (e.odds ?? []).map(o => ({ release: `${o.country} ${o.event}`, middle: o.middle, range80: o.range80, consensus: o.consensus })),
+    calendar_is_for: e.calendarDay ?? e.date, released_today: (e.released ?? []).slice(0, 12).map(c => ({ time: c.time, where: c.country, release: c.event, impact: c.impact, expected: c.forecast, previous: c.previous, actual: c.actual })),
     calendar: (e.calendar ?? []).slice(0, 15).map(c => ({ time: c.time, where: c.country, release: c.event, impact: c.impact, expected: c.forecast, previous: c.previous, actual: c.actual })),
     expiries: e.expiries ? { when: e.expiries.when, biggest: (e.expiries.list ?? []).slice(0, 5).map(x => ({ pair: x.pair, strike: x.k, size: x.n, pips_from_price: x.pips, side: x.side })) } : null,
     range_book: e.ranges ? { day: e.ranges.date, widest: e.ranges.rows.slice(0, 5).map(x => ({ market: x.name, range_pct: x.range, x_median: x.x, rank_of_60: x.rank, run: x.streak })), narrowest: e.ranges.rows.slice(-3).map(x => ({ market: x.name, range_pct: x.range, x_median: x.x, rank_of_60: x.rank })) } : null,
@@ -146,6 +147,7 @@ HARD RULES (a pure-code checker deletes any sentence that breaks them):
 12. HOW UNUSUAL: when how_unusual has a line for a market you write about, use it: it tells a reader more than the percentage does.
 13. A LEVEL IS SOMETHING TO WATCH, NOT A FORECAST: say a level was "reached" or "not reached". Never "missed", "failed", "not met" or "asked for".
 14. THE LEVEL BELONGS TO ITS ITEM: a watch line and its level are about the market that item is about. If that market has no level in the data, give the release, time or figure that would change the picture and set level to null.
+15. THE CASE AGAINST: argue with yourself, as a good letter does. story.against gives a real rival reading of the same facts (a thin market, a move that was already under way, one market rather than many, positions being closed), not a disclaimer, and names the observable fact that would settle it. Say nothing about which way a market goes next.
 
 OUTPUT: JSON only, no prose around it, exactly this shape:
 {
@@ -155,7 +157,7 @@ OUTPUT: JSON only, no prose around it, exactly this shape:
  "followUp": { "question": "the previous question, shortened", "answer": "at most 60 words: what today's data says about it, or that it is still open" } or null when there is no previous question,
  "since": [ { "said": "at most 25 words: what the last issue said to watch", "happened": "at most 35 words: what this issue's data shows about it, or that it is still to come" } ],   // one per last_issue item you can answer from the data, at most 3; [] when last_issue is null
  "word": { "term": "one term from today's paper", "text": "at most 50 words: what it means, with today's real number" },
- "story": { "title": "at most 10 words", "text": "at most 180 words: the day's main thread for a reader, rewritten from the desk's story; when story is null (the evening), the day's thread told from the movers, chain, chapters and calendar", "cards": [ { "title": "at most 8 words", "text": "at most 70 words" } ] },   // always written. cards: one per story.stories item, same order, rewritten for a non-trader; [] when story is null
+ "story": { "title": "at most 10 words", "text": "at most 180 words: the day's main thread for a reader, rewritten from the desk's story; when story is null (the evening), the day's thread told from the movers, chain, chapters and calendar", "against": "at most 45 words: the strongest reason this story may be the wrong one, from the data given, and the one thing in the data ahead that would show it", "cards": [ { "title": "at most 8 words", "text": "at most 70 words" } ] },   // always written. cards: one per story.stories item, same order, rewritten for a non-trader; [] when story is null
  "chapters": [ { "id": "the chapter id given", "title": "at most 10 words", "text": "at most 130 words: the chapter rewritten for reading" } ],   // one per chapter given, same ids
  "chart": { "key": "one key from charts", "title": "at most 10 words", "caption": "at most 40 words: what the line shows and why it matters today" },   // the Chart of the Day: the series that best supports today's main point
  "signoff": "one short dry closing line, no numbers"
@@ -167,7 +169,7 @@ export function editorPrompt(pack) {
   return `Today's data for The Helix Letter (${pack.edition.part} edition, ${pack.edition.date}). Write the Letter's words from this and nothing else.\n\n${JSON.stringify(pack)}\n\nReturn the JSON object only.`;
 }
 
-const BUDGET = { headline: 14, dek: 65, title: 12, three: 72, watch: 35, follow: 70, word: 60, story: 200, card: 80, chapter: 150, said: 32, happened: 45, signoff: 25, caption: 48 };
+const BUDGET = { headline: 14, dek: 65, title: 12, three: 72, watch: 35, follow: 70, word: 60, story: 200, against: 55, card: 80, chapter: 150, said: 32, happened: 45, signoff: 25, caption: 48 };
 const fit = (s, n) => { const w = String(s ?? '').trim().split(/\s+/); return w.length <= n ? w.join(' ') : w.slice(0, n).join(' ').replace(/[,;:]$/, '') + '…'; };
 
 /**
@@ -197,7 +199,7 @@ export function applyEditor(out, pack, { rules = [], facts = null } = {}) {
   if (out?.story) {      // with no desk story (the evening) the Editor tells the day's thread from the rest of the pack, no cards
     const t = g(out.story.text, BUDGET.story, 'story');
     const n = pack.story?.stories?.length ?? 0, cards = (Array.isArray(out.story.cards) ? out.story.cards : []).slice(0, n).map((c, i) => ({ title: g(c?.title, BUDGET.title, `story.card${i}.title`), text: g(c?.text, BUDGET.card, `story.card${i}`) }));
-    if (t) f.story = { title: g(out.story.title, BUDGET.title, 'story.title') || null, text: t, cards: cards.length === n ? cards : [] };      // the cards only as a full set, matched by order
+    if (t) f.story = { title: g(out.story.title, BUDGET.title, 'story.title') || null, text: t, against: g(out.story.against, BUDGET.against, 'story.against') || null, cards: cards.length === n ? cards : [] };      // the cards only as a full set, matched by order
   }
   const ids = new Set((pack.chapters ?? []).map(c => c.id));
   const ch = (Array.isArray(out?.chapters) ? out.chapters : []).filter(c => ids.has(c?.id)).map(c => ({ id: c.id, title: g(c.title, BUDGET.title, `ch:${c.id}.title`), text: g(c.text, BUDGET.chapter, `ch:${c.id}`) })).filter(c => c.text);
@@ -226,7 +228,7 @@ export function contextGuard(f, rules, dropped) {
   const note = (where, t, m) => dropped.push({ s: clip(t, 160), why: why(m), where });
   { const t = [f.headline, f.dek].filter(Boolean).join('. '), m = miss(t); if (m.length) { note('headline', t, m); delete f.dek; if (f.headline && miss(f.headline).length) delete f.headline; } }
   if (f.three) f.three = f.three.filter((x, i) => { const t = [x.title, x.text, x.watch].filter(Boolean).join('. '), m = miss(t); if (m.length) note(`three${i}`, t, m); return !m.length; });
-  if (f.story) { const t = [f.story.title, f.story.text, ...(f.story.cards ?? []).map(c => `${c.title}. ${c.text}`)].filter(Boolean).join(' '), m = miss(t); if (m.length) { note('story', t, m); delete f.story; } }
+  if (f.story) { const t = [f.story.title, f.story.text, f.story.against, ...(f.story.cards ?? []).map(c => `${c.title}. ${c.text}`)].filter(Boolean).join(' '), m = miss(t); if (m.length) { note('story', t, m); delete f.story; } }
   if (f.chapters) for (const [id, c] of Object.entries(f.chapters)) { const t = `${c.title ?? ''}. ${c.text}`, m = miss(t); if (m.length) { note(`ch:${id}`, t, m); delete f.chapters[id]; } }
   for (const k of ['followUp', 'word', 'chart']) { const t = f[k]?.answer ?? f[k]?.text ?? f[k]?.caption ?? '', m = t ? miss(t) : []; if (m.length) { note(k, t, m); delete f[k]; } }
   if (f.since) keepSince(f, x => { const t = `${x.said} ${x.happened}`, m = miss(t); if (m.length) note('since', t, m); return !m.length; });
@@ -250,7 +252,7 @@ export function consistencyGuard(f, facts, dropped) {
   if (f.headline) { f.headline = title(f.headline, 'headline'); if (!f.headline) delete f.headline; }
   if (f.dek) { f.dek = body(f.dek, 'dek'); if (!f.dek) delete f.dek; }
   if (f.three) f.three = f.three.map((x, i) => ({ ...x, title: title(x.title, `three${i}.title`), text: body(x.text, `three${i}.text`), watch: body(x.watch, `three${i}.watch`) })).filter(x => x.title && x.text);
-  if (f.story) { f.story.title = title(f.story.title, 'story.title') || null; f.story.text = body(f.story.text, 'story'); const n = f.story.cards?.length ?? 0, cs = (f.story.cards ?? []).map((c, i) => ({ title: title(c.title, `story.card${i}.title`), text: body(c.text, `story.card${i}`) })); f.story.cards = cs.length === n && cs.every(c => c.text) ? cs : []; if (!f.story.text) delete f.story; }
+  if (f.story) { f.story.title = title(f.story.title, 'story.title') || null; f.story.text = body(f.story.text, 'story'); f.story.against = body(f.story.against, 'story.against') || null; const n = f.story.cards?.length ?? 0, cs = (f.story.cards ?? []).map((c, i) => ({ title: title(c.title, `story.card${i}.title`), text: body(c.text, `story.card${i}`) })); f.story.cards = cs.length === n && cs.every(c => c.text) ? cs : []; if (!f.story.text) delete f.story; }
   if (f.chapters) for (const [id, c] of Object.entries(f.chapters)) { const had = c.title, text0 = c.text; c.title = title(c.title, `ch:${id}.title`) || null; c.text = body(c.text, `ch:${id}`); if (!c.text || (had && !c.title && c.text !== text0)) delete f.chapters[id]; }
   for (const [k, p] of [['followUp', 'answer'], ['word', 'text'], ['chart', 'caption']]) if (f[k]?.[p]) { f[k][p] = body(f[k][p], k); if (!f[k][p]) delete f[k]; }
   if (f.since) keepSince(f, x => body(x.said, 'since') === x.said && body(x.happened, 'since') === x.happened);
@@ -271,7 +273,7 @@ export function salvageClaims(fields, high) {
     const body = t => { if (!t) return t; const ss = sentences(t), keep = ss.filter(s => !has(s)); if (keep.length < ss.length) { hit = true; ss.filter(has).forEach(s => removed.push(s)); return keep.join(' '); } if (has(t)) { hit = true; removed.push(t); return ''; } return t; };
     f.headline = title(f.headline); f.dek = body(f.dek);
     f.three = (f.three ?? []).map(y => ({ ...y, title: title(y.title), text: body(y.text), watch: body(y.watch) })).filter(y => y.title && y.text);
-    if (f.story) { f.story.title = title(f.story.title) || null; f.story.text = body(f.story.text); const cs = (f.story.cards ?? []).map(c => ({ title: title(c.title), text: body(c.text) })); f.story.cards = cs.every(c => c.text) ? cs : []; if (!f.story.text) delete f.story; }
+    if (f.story) { f.story.title = title(f.story.title) || null; f.story.text = body(f.story.text); f.story.against = body(f.story.against) || null; const cs = (f.story.cards ?? []).map(c => ({ title: title(c.title), text: body(c.text) })); f.story.cards = cs.every(c => c.text) ? cs : []; if (!f.story.text) delete f.story; }
     for (const [id, c] of Object.entries(f.chapters ?? {})) { c.title = title(c.title) || null; c.text = body(c.text); if (!c.text) delete f.chapters[id]; }
     for (const [k, p] of [['followUp', 'answer'], ['word', 'text'], ['chart', 'caption']]) if (f[k]?.[p]) { f[k][p] = body(f[k][p]); if (!f[k][p]) delete f[k]; }
     if (f.since) keepSince(f, y => { const t = `${y.said} ${y.happened}`; if (!has(t) && !has(y.happened) && !has(y.said)) return true; hit = true; removed.push(t); return false; });

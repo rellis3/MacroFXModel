@@ -257,6 +257,13 @@ html.still .boot div{opacity:1}
 .graded{margin-top:12px;font:12px/1.6 var(--mono);color:var(--ink2)}.graded b{color:var(--ink)}.graded .y{color:var(--ok)}.graded .n{color:var(--dn)}
 .disc1{text-align:center;font:10.5px var(--mono);color:var(--ink3);margin-top:2px;letter-spacing:.04em}
 .disc{margin-top:24px;border:1px solid var(--rule);background:var(--card);padding:14px 18px;font:13px/1.55 var(--serif);color:var(--ink2)}.disc>b{font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}.disc ol{margin:8px 0;padding-left:20px}.disc li{margin:0 0 6px}.disc li b{color:var(--ink)}.disc p{margin:6px 0 0;font-size:12px}
+.covL .watchbadge{margin:4px 0 14px;justify-content:flex-start;padding:12px 14px;border-color:var(--accent);max-width:420px}.wat{color:var(--accent);text-decoration:none;letter-spacing:.04em;text-transform:none;margin-left:8px}
+/* a bound page: the words, then the graphs that go with them, side by side on a wide screen */
+.part{min-width:0}.parts.after{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}.parts .part+.part{margin-top:26px}.parts.after h2.ttl,.parts .part+.part h2.ttl{font-size:21px;margin-bottom:4px}.parts.after .dek,.parts .part+.part .dek{font-size:13.5px;margin-bottom:8px}
+@media (min-width:1100px){.sheet.wide{max-width:1320px}.parts.n2,.parts.n3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}.parts.n2.b-story{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.parts.b-back{display:block}.parts.n2 .part+.part,.parts.n3 .part+.part{margin-top:0}.page.fit .parts.n2 h2.ttl{font-size:22px;margin-bottom:4px}.page.fit .parts.n2 .dek{font-size:13.5px;margin-bottom:8px}.page.fit .parts.n2.b-story .part:first-child h2.ttl{font-size:clamp(24px,2.6vw,34px)}
+  .bind.sidetext{display:grid;grid-template-columns:minmax(230px,.62fr) minmax(0,2fr);gap:30px;align-items:start}.bind.sidetext .body3{column-count:1;margin-top:8px;padding-top:10px}.bind.sidetext .ttl{font-size:25px}.bind.sidetext .parts.after{margin-top:0;padding-top:0;border-top:0}.bind.sidetext .item p{font-size:15.5px;line-height:1.55}
+  .parts.n2 .lvrow{grid-template-columns:minmax(0,1fr);gap:0;padding:5px 0}.parts.n2 .lvname{display:flex;gap:0 12px;align-items:baseline}.parts.n2 .lvname br{display:none}.parts.n2 .lvname .sep{display:inline}.parts.n2 .lvsvg{max-height:64px}.parts.n2 .lvname span{font-size:11px}
+  .parts.n2 .storygrid{grid-template-columns:minmax(0,1fr)}.parts.n2 .tiles{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}.page.fit .parts.n2 .tile{min-height:46px}.parts.n2 .posrow,.parts.n2 .optrow{grid-template-columns:118px minmax(0,1fr) 168px;font-size:11px}.parts.n2 .cards4{grid-template-columns:repeat(2,minmax(0,1fr))}.parts.n2 .diarygrid{grid-template-columns:minmax(0,1fr)}.page.fit .parts.n2 .ranks{min-height:0}.body3.w2{column-count:2}.parts.n2 .ranks{display:flex;flex-wrap:wrap;gap:6px;border:0}.parts.n2 .rcol{display:contents}.parts.n2 .chip{font-size:11.5px;padding:6px 9px}.parts.n2 .raxis,.parts.n2 .raxis2 span:nth-child(2){display:none}.bind.sidetext .posrow,.bind.sidetext .optrow{grid-template-columns:104px minmax(0,1fr) minmax(0,1.25fr)}}
 .lvname .sep{display:none}.unus{margin-top:12px;border-left:3px solid var(--accent);padding:4px 12px;font:13.5px/1.6 var(--serif);color:var(--ink2)}.unus>b{display:block;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}.unus i{font-style:normal;color:var(--ink);font-weight:600}
 .since{margin-top:14px;border:1px solid var(--rule);background:var(--card);padding:12px 16px}.since>b{font:700 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.since>div{display:grid;grid-template-columns:1fr 1.3fr;gap:4px 18px;padding:7px 0 0;margin-top:7px;border-top:1px solid var(--rule);font:14px/1.5 var(--serif)}.since span{color:var(--ink2)}.since p{margin:0}
 /* the phone (2026-12-23): nothing runs off the side, and a chart gets the full width under its name */
@@ -431,8 +438,9 @@ const fmtP = (v, dp) => (fin(v) ? v.toLocaleString('en-GB', { minimumFractionDig
 /** One Levels Map strip: the typical day (tested forecast) as a band, the day so far as a bar, the price as a diamond, yesterday's levels and the options levels as ticks.
  *  Levels off the scale are arrows at the edge with their value. */
 const NARROW = () => innerWidth < 760;      // a phone draws its charts at phone width, so the words in them stay readable
+const HALF = () => NARROW() || innerWidth >= 1100;      // two graphs share a wide page, so each is drawn for half of it
 function levelStrip(m) {
-  const W = NARROW() ? 330 : 620, H = 58, padX = 8, y = 30, dp = m.dp;
+  const W = HALF() ? 330 : 620, H = 58, padX = 8, y = 30, dp = m.dp;
   const core = [m.reachDn75, m.reachUp75, m.reachDn, m.reachUp, m.lo, m.hi, m.price, m.open, m.pdc].filter(fin);
   let lo = Math.min(...core), hi = Math.max(...core); const pad = (hi - lo) * 0.18 || hi * 0.002; lo -= pad; hi += pad;
   const x = v => padX + (v - lo) / (hi - lo) * (W - 2 * padX), inR = v => v >= lo && v <= hi;
@@ -469,12 +477,12 @@ function codChart(c) {
 }
 /** A 0-100 track with a dot (positioning percentile), the crowded ends shaded. */
 function pctTrack(v, extreme) {
-  const W = 600, x = q => 6 + q / 100 * (W - 12);
+  const W = HALF() ? 220 : 600, x = q => 6 + q / 100 * (W - 12);
   return `<svg viewBox="0 0 ${W} 22"><rect x="${x(0)}" y="8" width="${x(10) - x(0)}" height="6" fill="var(--dn)" opacity=".25"/><rect x="${x(90)}" y="8" width="${x(100) - x(90)}" height="6" fill="var(--up)" opacity=".25"/><line x1="${x(0)}" x2="${x(100)}" y1="11" y2="11" stroke="var(--rule)" stroke-width="2"/><line x1="${x(50)}" x2="${x(50)}" y1="5" y2="17" stroke="var(--ink3)"/><circle cx="${x(v)}" cy="11" r="6" fill="${extreme ? 'var(--accent)' : 'var(--ink2)'}" stroke="var(--paper)" stroke-width="2"><title>${v}th percentile of three years</title></circle></svg>`;
 }
 /** Implied over realised on a log-ish scale 0.5x to 2x, the 'fair' band (0.8-1.25) shaded. */
 function ratioBar(rt) {
-  const W = NARROW() ? 330 : 600, lo = Math.log(0.5), hi = Math.log(2), x = v => 6 + (Math.log(Math.min(2, Math.max(0.5, v))) - lo) / (hi - lo) * (W - 12);
+  const W = HALF() ? 330 : 600, lo = Math.log(0.5), hi = Math.log(2), x = v => 6 + (Math.log(Math.min(2, Math.max(0.5, v))) - lo) / (hi - lo) * (W - 12);
   return `<svg viewBox="0 0 ${W} 22"><rect x="${x(0.8)}" y="5" width="${x(1.25) - x(0.8)}" height="12" fill="var(--ink3)" opacity=".18"/><line x1="${x(1)}" x2="${x(1)}" y1="2" y2="20" stroke="var(--ink3)"/><line x1="${x(1)}" x2="${x(rt)}" y1="11" y2="11" stroke="${rt >= 1 ? 'var(--up)' : 'var(--dn)'}" stroke-width="6" stroke-linecap="round"><title>${rt.toFixed(2)}× realised</title></line></svg>`;
 }
 
@@ -486,6 +494,7 @@ function withEditor(e) {
   const ed = e?.editor; if (!ed || SHOW_ORIGINAL) return e;
   const x = { ...e, story: e.story ? { ...e.story } : (ed.headline ? {} : null), edited: true };
   if (ed.headline) x.story.headline = ed.headline;
+  if (ed.story?.against) x.story.against = ed.story.against;
   if (ed.story?.text) {
     const ss = ed.story.text.split(/(?<=[.!?])\s+/), paras = [];
     for (let i = 0; i < ss.length; i += 3) paras.push(ss.slice(i, i + 3).join(' '));
@@ -499,7 +508,9 @@ const AIBY = 'Written by the Helix editor (AI) from the desk’s data. Every num
 
 // ---------- the pages ----------
 function buildPages(e) {
-  const P = [], add = (key, label, html, fit = true) => P.push({ key, label, html, fit });
+  // THE BOOK (owner 2026-12-23: "pages for a single graph with no real purpose seem silly", and nothing taken out): every block below is a PART; BOOK at the end binds the parts
+  // into pages by subject, each graph beside the words that use it, the programme's video first after the cover.
+  const P = [], parts = new Map(), add = (key, label, html, fit = true) => parts.set(key, { key, label, html: html.replace(/^<div class="sheet[^"]*">/, '').replace(/<\/div>\s*$/, ''), fit });
   const nod = nodOf(e), md = e.markets ?? [], ex = e.expiries, exWhen = ex?.when === 'next' ? "Tomorrow's" : "Today's";
   const headline = e.story?.headline || e.leadMove?.headline || e.lead?.[0] || e.standfirst?.[1] || e.standfirst?.[0] || '';
   const vid = e.video && YT.test(e.video.id ?? '') ? e.video : null;
@@ -526,29 +537,26 @@ function buildPages(e) {
   if (scC.length) plan.push(['scencb', 'The Central Banks', `${scC.length} decision${scC.length > 1 ? 's' : ''}: how often each bank has matched the forecast`]);
   if (ps.length) plan.push(['positioning', 'Positioning', `Where the speculators sit, ${ps.filter(x => x.extreme).length} at an extreme`]);
   if (e.awards?.length) plan.push(['awards', 'The Desk Awards', `${e.awards.length} prizes, nobody asked to accept`]);
-  const secs = (e.sections ?? []).filter(s => s.items?.length), groups = [];
-  const hasPic = s => (s.id === 'chain' && e.chain) || (s.id === 'markets' && md.length >= 4);      // a page with a picture holds less text
-  for (const s of secs) { const len = s.items.reduce((a, i) => a + (i.text?.length ?? 0), 0), g = groups[groups.length - 1], cap = g && (g.pic || hasPic(s)) ? 900 : 1500; if (g && g.len + len < cap && g.secs.length < 3) { g.secs.push(s); g.len += len; g.pic ||= hasPic(s); } else groups.push({ secs: [s], len, pic: hasPic(s) }); }
-  groups.forEach((g, i) => plan.push([`ch${i}`, g.secs.map(s => s.name).join(' · '), g.secs.map(s => s.items[0]?.title).filter(Boolean).join(', ')]));
+  const secs = (e.sections ?? []).filter(s => s.items?.length);
   const rt = e.rates?.rows ?? [], st = e.stress ?? [], pipe = e.plumbing?.items ?? [], pread = e.plumbing?.read?.steps?.length ? e.plumbing.read : null;
   if (rt.length || st.length) plan.push(['rates', 'Bonds and the Dollar', `${rt.length} government curves, bond volatility and the dollar`]);
   if (pipe.length || pread) plan.push(['pipe', 'The Plumbing', pread ? 'Is the cash reaching where it is needed? Five steps, then the gauges' : 'The money markets under everything']);
-  const diaryName = e.part === 'evening' ? "Tomorrow's Diary" : e.part === 'weekahead' ? "The Week's Diary" : e.part === 'special' ? 'The Prints' : 'The Day Ahead';
-  const smallDiary = (e.calendar?.length ?? 0) <= 4 && !(e.odds?.length) && ex?.list?.length;
+  const diaryName = e.part === 'evening' ? "Tomorrow's Diary" : e.part === 'weekahead' ? "The Week's Diary" : e.part === 'weekly' ? 'Next Week' : e.part === 'special' ? 'The Prints' : 'The Day Ahead';
+  const smallDiary = false;      // the diary has its own page, with what is due and the scorecard
   if ((e.calendar?.length || e.odds?.length) && !smallDiary) plan.push(['diary', diaryName, e.odds?.length ? `${e.calendar?.length ?? 0} releases, ${e.odds.length} priced by the prediction markets` : `${e.calendar?.length ?? 0} releases on the clock`]);
   if (ex?.list?.length) plan.push(['expiries', `${exWhen} Expiries`, `${sizeOf(ex.list[0].n, ex.list[0].pair.slice(0, 3))} at ${ex.list[0].k.toFixed(dpOf(ex.list[0].pair))} in ${pairName(ex.list[0].pair)}, and where the rest sit`]);
   plan.push(['data', 'The Data Room', 'Every table in full, for the number-curious']);
   plan.push(['back', 'The Back Page', 'The open questions, the quiz and past issues']);
-  const pageNo = key => plan.findIndex(p => p[0] === key) + 2;
-  const fol = key => folio(pageNo(key));
-  const head = (label, title, dek) => `${run(e, label)}<div class="hd"><h2 class="ttl">${esc(title)}</h2>${dek ? `<p class="dek">${dek}</p>` : ''}</div>`;
+  const fol = () => '';      // the page number is the page's, not the part's
+  const head = (label, title, dek) => `<div class="hd"><h2 class="ttl">${esc(title)}</h2>${dek ? `<p class="dek">${dek}</p>` : ''}</div>`;
 
   // COVER: one screen. Left: the headline and every market as one bar; right: the number of the day and what is inside.
   const issueNo = (() => { const i = INDEX.findIndex(x => x.id === e.id); return i >= 0 ? INDEX.length - i : 1; })();
-  const coverLines = plan.filter(p => !/^ch\d/.test(p[0]) || p[0] === 'ch0').filter(p => p[0] !== 'data').slice(0, 7).map(p => `<li data-go="${pageNo(p[0])}"><span>p.${pageNo(p[0])}</span><div><b>${esc(p[1])}</b><em>${esc(p[2])}</em></div></li>`).join('');
-  add('cover', 'Cover', `<div class="sheet cov"><header class="mast"><div class="tiny"><span>No. ${issueNo}</span><span>${e.part === 'weekly' ? 'Weekly' : e.part === 'weekahead' ? 'Week ahead' : e.part === 'special' ? 'Release special' : esc(partWord(e))} edition · ${esc(fmtDate(e.date))}</span><span>Description, not advice</span></div><h1>The Helix Letter</h1></header>
-    <div class="covgrid grow"><div class="covL"><div class="headline">${esc(headline)}</div>${e.leadMove?.line && !e.edited ? `<p class="small">${esc(e.leadMove.line)}</p>` : ''}${skyline(md)}${mood(md)}${ed3 ? '' : unusual(e)}</div>
-    <aside class="covR">${nod ? `<div class="nod"><div class="kick">Number of the day</div><b class="cnt" data-n="${Math.abs(nod.m.x)}" data-dp="1" data-s="×">${esc(nod.v)}</b><span>${esc(nod.m.name)} ${nod.m.oc < 0 ? 'fell' : 'rose'} ${Math.abs(nod.m.oc).toFixed(2)}%: the biggest move against its own usual day of the ${md.length} markets.</span></div>` : ''}<ul class="lines">${coverLines}</ul>${vid || e.clip ? `<div class="watchbadge" data-go="${pageNo('watch')}"><i></i>Watch the programme</div>` : ''}</aside></div></div>`);
+  const cover = book => { const at = k => book.findIndex(b => b.keys.includes(k)) + 2, watch = vid || e.clip ? `<div class="watchbadge" data-go="${at('watch')}"><i></i>Watch the programme${fin(vid?.seconds) ? ` · ${Math.max(1, Math.round(vid.seconds / 60))} min` : ''}</div>` : '';
+  const coverLines = book.filter(b => !['watch', 'data', 'back'].includes(b.id)).slice(0, 8).map(b => `<li data-go="${book.indexOf(b) + 2}"><span>p.${book.indexOf(b) + 2}</span><div><b>${esc(b.label)}</b><em>${esc(b.dek)}</em></div></li>`).join('');
+  return `<div class="sheet cov"><header class="mast"><div class="tiny"><span>No. ${issueNo}</span><span>${e.part === 'weekly' ? 'Weekly' : e.part === 'weekahead' ? 'Week ahead' : e.part === 'special' ? 'Release special' : esc(partWord(e))} edition · ${esc(fmtDate(e.date))}</span><span>Description, not advice</span></div><h1>The Helix Letter</h1></header>
+    <div class="covgrid grow"><div class="covL"><div class="headline">${esc(headline)}</div>${watch}${e.leadMove?.line && !e.edited ? `<p class="small">${esc(e.leadMove.line)}</p>` : ''}${skyline(md)}${mood(md)}${ed3 ? '' : unusual(e)}</div>
+    <aside class="covR">${nod ? `<div class="nod"><div class="kick">Number of the day</div><b class="cnt" data-n="${Math.abs(nod.m.x)}" data-dp="1" data-s="×">${esc(nod.v)}</b><span>${esc(nod.m.name)} ${nod.m.oc < 0 ? 'fell' : 'rose'} ${Math.abs(nod.m.oc).toFixed(2)}%: the biggest move against its own usual day of the ${md.length} markets.</span></div>` : ''}<ul class="lines">${coverLines}</ul></aside></div></div>`; };
 
   // THE THREE THINGS (the Editor): Gartman's numbered list, Curry's 'what would change the picture', the follow-up on the last question and a word of the day
   if (ed3) {
@@ -568,7 +576,7 @@ function buildPages(e) {
   if (storyOn) {
     const s0 = e.story;
     let h = `<div class="sheet">${head('The Story', s0?.title || s0?.headline || 'The day in one thought', s0?.say ? esc(s0.say) : '')}<div class="storygrid grow"><div class="body one">${(e.lead ?? []).map((t, i) => `<p class="${i === 0 ? 'drop' : ''}">${esc(t)}</p>`).join('')}`;
-    if (s0?.against) h += `<div class="note"><b>What would show this is the wrong explanation:</b> ${esc(s0.against)}</div>`;
+    if (s0?.against) h += `<div class="note"><b>The case against:</b> ${esc(s0.against)}</div>`;
     if (s0?.question) h += `<div class="note"><b>The open question:</b> ${esc(s0.question)}</div>`;
     const ew = e.edited && e.editor?.weekly ? e.editor : null;
     if (ew?.puzzle) h += `<div class="note"><b>The puzzle${ew.puzzle.title ? `: ${esc(ew.puzzle.title)}` : ''}.</b> ${esc(ew.puzzle.text)}</div>`;
@@ -609,9 +617,10 @@ function buildPages(e) {
 
   // EVERY MARKET: a board of tiles, one per market, coloured by the size of its day against usual
   if (md.length) {
-    const up = md.filter(m => m.x > 0).length, dn = md.filter(m => m.x < 0).length, big = md.filter(m => Math.abs(m.x) >= 2).length;
+    const B = e.board?.n && fin(e.board.up) && fin(e.board.dn) ? e.board : null;      // the programme's own count, the one the words beside it quote: a move under its noise is 'little changed'
+    const up = B ? B.up : md.filter(m => m.x > 0).length, dn = B ? B.dn : md.filter(m => m.x < 0).length, big = md.filter(m => Math.abs(m.x) >= 2).length;
     let h = `<div class="sheet">${head('Every Market', 'The whole board', `Each market against its own usual day, so a sleepy currency and a wild index sit on one scale. Hover a tile for its numbers.`)}`;
-    h += `<div class="stats"><div><b class="cnt u" data-n="${up}">${up}</b><span>up</span></div><div><b class="cnt d" data-n="${dn}">${dn}</b><span>down</span></div><div><b class="cnt" data-n="${big}">${big}</b><span>moved 2× a usual day or more</span></div></div>`;
+    h += `<div class="stats"><div><b class="cnt u" data-n="${up}">${up}</b><span>up</span></div><div><b class="cnt d" data-n="${dn}">${dn}</b><span>down</span></div>${B && fin(B.quiet) ? `<div><b class="cnt" data-n="${B.quiet}">${B.quiet}</b><span>little changed</span></div>` : ''}<div><b class="cnt" data-n="${big}">${big}</b><span>moved 2× a usual day or more</span></div></div>`;
     h += `<div class="tiles grow">${md.slice().sort((a, c) => (c.x ?? 0) - (a.x ?? 0)).map((m, i) => tile(m, i)).join('')}</div>`;
     h += `<div class="legend">${[['<0.5×', 0], ['0.5–1×', 1], ['1–2×', 2], ['2–3×', 3], ['3×+', 4]].map(([t, l]) => `<span><i class="sw" style="background:${tileBg(1, l)}"></i><i class="sw" style="background:${tileBg(-1, l)}"></i>${t}</span>`).join('')}<span>blue rose · orange fell</span></div>`;
     add('markets', 'Every Market', h + fol('markets') + '</div>');
@@ -715,18 +724,6 @@ function buildPages(e) {
     add('awards', 'The Desk Awards', h + fol('awards') + '</div>');
   }
 
-  // THE CHAPTERS: the programme's own chapters, written out
-  groups.forEach((g, gi) => {
-    // one flow of three columns for the whole page (each chapter's name heads its part), and the page's picture across the top when one of its chapters has one
-    const s0 = g.secs[0], pic = g.secs.map(s => chapterPic(s, e)).find(Boolean) ?? '';
-    let h = `<div class="sheet">${run(e, g.secs.map(s => s.name).join(' · '))}<div class="kick">${esc(s0.name)}</div><h2 class="ttl">${esc(s0.items[0]?.title || s0.name)}</h2>${pic}<div class="body body3">`;
-    g.secs.forEach((s, si) => {
-      if (si) h += `<div class="kick secname">${esc(s.name)}</div>`;
-      h += s.items.map((it, ii) => `<div class="item">${it.figure ? `<div class="pull"><b>${esc(it.figure.value)}</b><span>${esc(it.figure.label)}</span></div>` : ''}${(si || ii) && it.title ? `<h3>${esc(it.title)}</h3>` : ''}<p class="${si === 0 && ii === 0 ? 'drop' : ''}">${esc(it.text)}</p></div>`).join('');
-    });
-    add(`ch${gi}`, g.secs.map(s => s.name).join(' · '), h + '</div>' + fol(`ch${gi}`) + '</div>');
-  });
-
   // BONDS AND THE DOLLAR: each curve as a dumbbell (2y to 10y) with its 20-day 2y change; MOVE and the dollar index beside
   if (rt.length || st.length) {
     const what = { MOVE: 'MOVE · the bond market’s fear gauge (movement priced into Treasuries)', DXY: 'DXY · the dollar against six majors' };
@@ -756,10 +753,14 @@ function buildPages(e) {
   // THE DIARY: the main releases on the clock, and the prediction markets' odds beside them (the full calendar is in the Data Room)
   if ((e.calendar?.length || e.odds?.length) && !smallDiary) {
     const cal = e.calendar ?? [], key = cal.filter(c => c.impact === 'high'), show = (key.length >= 4 ? key : cal).slice(0, 12);
-    let h = `<div class="sheet">${head(diaryName, 'On the clock', `${cal.length} release${cal.length === 1 ? '' : 's'}${key.length ? `, ${key.length} of them high impact` : ''}. ${cal.length > show.length ? 'The full list is in the Data Room.' : ''}`)}<div class="diarygrid grow">`;
+    let h = `<div class="sheet">${head(diaryName, e.part === 'evening' && !e.calendarDay ? 'What came out today' : 'On the clock', `${cal.length} release${cal.length === 1 ? '' : 's'}${key.length ? `, ${key.length} of them high impact` : ''}. ${cal.length > show.length ? 'The full list is in the Data Room.' : ''}`)}<div class="diarygrid grow">`;
     h += `<div>${show.length ? `<table><thead><tr><th>UK time</th><th>Where</th><th>Release</th><th class="n">Expected</th><th class="n">Previous</th></tr></thead><tbody>${show.map(c => `<tr><td>${esc(c.time)}</td><td>${esc(c.country)}</td><td>${c.impact === 'high' ? `<b>${esc(c.event)}</b>` : esc(c.event)}</td><td class="n">${esc(c.forecast ?? '')}</td><td class="n">${esc(c.previous ?? '')}</td></tr>`).join('')}</tbody></table>` : ''}</div>`;
     h += `<div class="stack">${(e.odds ?? []).slice(0, 2).map(o => `<div class="card"><div class="kick">What the prediction markets price</div><h3>${esc(o.country)} ${esc(o.event)}</h3>${oddsChart(o)}</div>`).join('')}</div></div>`;
     add('diary', diaryName, h + fol('diary') + '</div>');
+  }
+  if (e.released?.length) {
+    const rel = e.released.filter(c => c.impact === 'high').length >= 3 ? e.released.filter(c => c.impact === 'high') : e.released;
+    add('released', 'What came out', `<div class="sheet">${head('What came out', 'What came out today', '')}<table><thead><tr><th>UK time</th><th>Where</th><th>Release</th><th class="n">Expected</th><th class="n">Actual</th></tr></thead><tbody>${rel.slice(0, 12).map(c => `<tr><td>${esc(c.time)}</td><td>${esc(c.country)}</td><td>${c.impact === 'high' ? `<b>${esc(c.event)}</b>` : esc(c.event)}</td><td class="n">${esc(c.forecast ?? '')}</td><td class="n"><b>${esc(c.actual ?? '–')}</b></td></tr>`).join('')}</tbody></table></div>`);
   }
 
   // EXPIRIES
@@ -800,7 +801,24 @@ function buildPages(e) {
   if (e.edited && e.editor?.signoff) h += `<p class="signoff">${esc(e.editor.signoff)}</p>`;
   h += `<div class="joke">${esc(JOKES[(issueNo - 1) % JOKES.length])}</div>`;
   add('back', 'The Back Page', h + fol('back') + '</div>', false);
-  P.quiz = qs; P.plan = plan; P.issueNo = issueNo;
+  // BINDING. [id, page name, words (chapter ids) first, then the graphs that go beside them]. A part or page with nothing in it is left out; nothing that was printed before is.
+  const day = e.part === 'evening' ? 'The Day' : WK ? 'The Week' : e.part === 'special' ? 'The Release' : 'The Morning', deks = Object.fromEntries(plan.map(p => [p[0], p[2]]));
+  const BOOK = [['watch', 'Watch', [], ['watch']], ['three', WK ? 'The Week in Three' : 'The Three Things', [], ['three']], ['story', 'The Story', [], ['story', 'cod']],
+    ['day', day, ['tone', 'day', 'ahead', 'releases', 'wkheat', 'wkreleases', 'wkcb', 'print', 'reaction', 'history'], []], ['markets', 'The Markets', ['markets', 'wkcandles'], ['markets', 'ranges']],
+    ['links', 'Currencies and Links', ['ccy', 'cross', 'chain', 'wkchain', 'macro'], []], ['rest'], ['scen', 'Above or Below', [], ['scen']], ['scencb', 'The Central Banks', [], ['scencb']],
+    ['levels', 'Levels and Expiries', [], ['levels', 'expiries']], ['positioning', 'Positioning and Options', ['pos', 'stress', 'vol', 'wkcot'], ['positioning', 'options']],
+    ['rates', 'Rates and the Dollar', ['rates', 'curve', 'wkrates'], ['rates']], ['pipe', 'The Plumbing', [], ['pipe']], ['diary', diaryName, ['next', 'wknext'], ['diary', 'released', 'score']], ['data', 'The Data Room', [], ['data']], ['back', 'The Back Page', [], ['awards', 'back']]];
+  const known = new Set(BOOK.flatMap(b => b[2] ?? [])), other = secs.filter(s => !known.has(s.id)), rest = []; for (const s of other) { const len = s.items.reduce((a, i) => a + i.text.length, 0), g = rest.at(-1); if (g && g.len + len < 1500 && g.s.length < 3) { g.s.push(s); g.len += len; } else rest.push({ s: [s], len }); }
+  const watchAt = s => { const c = vid && (e.chapters ?? []).find(c => fin(c.t) && String(c.title).toLowerCase() === s.name.toLowerCase()); return c ? ` <a class="wat" href="https://youtu.be/${vid.id}?t=${Math.max(0, Math.round(c.t))}" target="_blank" rel="noopener">▶ watch this part</a>` : ''; };
+  const book = BOOK.flatMap(b => (b[0] === 'rest' ? rest.map((g, i) => ({ id: `rest${i}`, label: g.s.map(s => s.name).join(' · '), words: g.s, keys: [] })) : [{ id: b[0], label: b[1], words: secs.filter(s => b[2].includes(s.id)).sort((x, y) => b[2].indexOf(x.id) - b[2].indexOf(y.id)), keys: b[3].filter(k => parts.has(k)) }])).filter(b => b.words.length || b.keys.length);
+  for (const b of book) b.dek = (b.id === 'three' || b.id === 'watch' ? deks[b.id] : b.words.length ? b.words[0].items[0]?.title : b.id === 'story' ? e.story?.title : deks[b.keys[0]]) || deks[b.keys[0]] || b.label;
+  P.push({ key: 'cover', label: 'Cover', html: cover(book), fit: true });
+  book.forEach((b, n) => {
+    const w = b.words, pic = w.map(s => (s.id === 'chain' ? chapterPic(s, e) : '')).find(Boolean) ?? '', g = b.keys.map(k => `<div class="part p-${k}">${parts.get(k).html}</div>`).join('');
+    const text = w.length ? `<div class="kick">${esc(w[0].name)}${watchAt(w[0])}</div><h2 class="ttl">${esc(w[0].items[0]?.title || w[0].name)}</h2><div class="body body3 w${w.length}">${w.map((s, si) => `${si ? `<div class="kick secname">${esc(s.name)}${watchAt(s)}</div>` : ''}${s.items.map((it, ii) => `<div class="item">${it.figure ? `<div class="pull"><b>${esc(it.figure.value)}</b><span>${esc(it.figure.label)}</span></div>` : ''}${(si || ii) && it.title ? `<h3>${esc(it.title)}</h3>` : ''}<p class="${si === 0 && ii === 0 ? 'drop' : ''}">${esc(it.text)}</p></div>`).join('')}`).join('')}</div>` : '';
+    P.push({ key: b.id, label: b.label, fit: b.keys.every(k => parts.get(k).fit), html: `<div class="sheet bound${b.keys.length > 1 || (w.length && b.keys.length) ? ' wide' : ''}">${run(e, b.label)}<div class="bind${w.length === 1 && g ? ' sidetext' : ''}"><div>${text}${pic}</div>${g ? `<div class="parts n${b.keys.length}${w.length ? ' after' : ''} b-${b.id}">${g}</div>` : ''}</div>${folio(n + 2)}</div>` });
+  });
+  P.quiz = qs; P.plan = book.map(b => [b.id, b.label, b.dek]); P.issueNo = issueNo;
   return P;
 }
 
@@ -949,8 +967,8 @@ const WIDE = matchMedia('(min-width: 900px) and (min-height: 620px)');
 function fitPages() {
   document.querySelectorAll('.page.fit .sheet').forEach(sh => {
     sh.style.zoom = ''; if (!WIDE.matches) return;
-    const pg = sh.parentElement;
-    for (let k = 0; k < 3; k++) { const over = pg.scrollHeight / pg.clientHeight; if (over <= 1.005) break; sh.style.zoom = String(Math.max(0.7, (+sh.style.zoom || 1) / over * 0.995)); if (+sh.style.zoom <= 0.7) break; }
+    const pg = sh.parentElement, floor = sh.classList.contains('wide') ? 0.86 : 0.7;      // a page of words and graphs stays readable and scrolls a little rather than shrink
+    for (let k = 0; k < 3; k++) { const over = pg.scrollHeight / pg.clientHeight; if (over <= 1.005) break; sh.style.zoom = String(Math.max(floor, (+sh.style.zoom || 1) / over * 0.995)); if (+sh.style.zoom <= floor) break; }
   });
 }
 let fitT = null; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitPages, 150); });
