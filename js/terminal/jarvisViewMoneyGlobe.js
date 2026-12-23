@@ -515,7 +515,7 @@ export async function setupMoneyGlobe(L, H, api) {
     if (lay === 'rates') {
       if (!rm?.ok) return { title: 'MONEY GLOBE · RATES', lines: [['BIS policy rates: not available', 'tx2']] };
       const s = rm.summary;
-      return { title: `MONEY GLOBE · RATES · ${rm.asOf ?? ''}`, lines: [[`${s.n} central banks (BIS, monthly)`], [`▼ ${s.cutting} cut over 3 months`, 'dn'], [`▲ ${s.hiking} hiked`, 'up'], [`• ${s.hold} unchanged${s.stale ? ` · ${s.stale} stale` : ''}`, 'tx2']] };
+      return { title: `MONEY GLOBE · RATES · ${rm.asOf ?? ''}`, lines: [[`${s.n} central banks (BIS, monthly)`], [`▼ ${s.cutting} cut over 3 months`, 'dn'], [`▲ ${s.hiking} hiked`, 'up'], [`• ${s.hold} unchanged${s.stale ? ` · ${s.stale} stale` : ''}`, 'tx2'], ...(rm.savedOn ? [[`BIS is down: copy saved ${rm.savedOn}`, 'gold']] : [])] };
     }
     if (lay === 'credit') {
       if (!cm?.ok) return { title: 'MONEY GLOBE · BANK CREDIT', lines: [['BIS bank statistics: not available', 'tx2']] };

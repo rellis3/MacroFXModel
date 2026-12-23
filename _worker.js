@@ -137,6 +137,7 @@ function isAllowedKVKey(key) {
     'newsletter_archive_v1',
     'funding_read_v1',
     'bank_credit_v1',
+    'world_rates_last_v1',
     'jarvis_watch_v1',
     'helix_published_v1',
     'mpt_store_v1',
@@ -1232,6 +1233,7 @@ export default {
             'funding_read_v1',
             // bank_credit_v1: BIS bank-credit snapshot + the date each quarter was first seen (point-in-time; written by Railway).
             'bank_credit_v1',
+            'world_rates_last_v1',
             'jarvis_watch_v1',
             // helix_published_v1: the H.E.L.I.X. videos the laptop published (js/jarvis/helixBroadcast.js); its dedupe must survive a redeploy.
             'helix_published_v1',

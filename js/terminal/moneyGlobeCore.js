@@ -103,7 +103,7 @@ export function ratesModel(j) {
   const summary = { n: live.length, hiking: live.filter(b => b.tone === 'up').length, cutting: live.filter(b => b.tone === 'dn').length, stale: banks.length - live.length };
   summary.hold = summary.n - summary.hiking - summary.cutting;
   const capped = banks.filter(b => b.capped).map(b => b.area);
-  return { ok: true, asOfDay: j.asOfDay ?? null, asOf: j.asOf ?? banks.map(b => b.asOf).filter(Boolean).sort().at(-1) ?? null, banks, by, summary, capped, euro: by.XM ?? null, source: j.source ?? 'BIS central bank policy rates (WS_CBPOL), monthly' };
+  return { ok: true, savedOn: j.savedCopy ? String(j.fetchedAt ?? '').slice(0, 10) : null, asOfDay: j.asOfDay ?? null, asOf: j.asOf ?? banks.map(b => b.asOf).filter(Boolean).sort().at(-1) ?? null, banks, by, summary, capped, euro: by.XM ?? null, source: j.source ?? 'BIS central bank policy rates (WS_CBPOL), monthly' };
 }
 /** Which pillars carry a label: the G10, plus the biggest 3-month movers outside it (n), plus the selection. Order = priority. */
 export function rateLabels(m, { compact = false, sel = null } = {}) {

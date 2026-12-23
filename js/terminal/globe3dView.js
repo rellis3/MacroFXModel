@@ -40,7 +40,7 @@ export function mountGlobe3d({ doc = document, win = window } = {}) {
   const box = doc.getElementById('g3d'), stage = doc.getElementById('g3d-stage'), cv = stage.querySelector('canvas.g3d-2d'), ctx = cv.getContext('2d'), msgEl = doc.getElementById('g3d-msg');
   const say = t => { msgEl.textContent = t || ''; };
   const tok = (n, d) => win.getComputedStyle(doc.documentElement).getPropertyValue(`--${n}`).trim() || d;
-  const getJson = async u => { const r = await win.fetch(u, { credentials: 'same-origin' }); if (!r.ok) throw new Error(`The server answered ${r.status}.`); return r.json(); };
+  const getJson = async u => { const r = await win.fetch(u, { credentials: 'same-origin' }); if (r.ok) return r.json(); const j = await r.json().catch(() => null); if (j?.ok === false && j.error) return j; throw new Error(`The server answered ${r.status}`); };
   const st = { yaw: 0.35, pitch: -0.45, zoom: 1, sel: null, drag: null, spin: false, pan: null };
   const api = { ID: 'g3d-stage', st, win, doc, jf: getJson, blip() { /* the terminal is silent */ }, setView() { /* one view only */ } };
   let H = null, pipe = null, building = null, raf = 0, last = 0, t0 = 0, C = themePalette(tok), cAt = 0, hits = [], failed = false, seen = true;

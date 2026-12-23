@@ -1,7 +1,7 @@
 // Tests for js/worldRates.js.   node js/worldRates.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseCbpol, parseCbpolDaily, mergeDaily, worldRates, byIsoNumeric, AREAS, EURO_MEMBERS, overlayOfficial } from './worldRates.js';
+import { parseCbpol, parseCbpolDaily, mergeDaily, worldRates, byIsoNumeric, AREAS, EURO_MEMBERS, overlayOfficial , lastGood } from './worldRates.js';
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 const csv = readFileSync(new URL('../tests/fixtures/world_rates/cbpol_sample.csv', import.meta.url), 'utf8');
 t('parses the real BIS CSV (quoted fields with commas)', () => {
@@ -40,4 +40,17 @@ t('overlayOfficial: a newer own-series rate replaces the lagging BIS one (the Fe
   assert.equal(o.summary.hiking, 2); assert.equal(o.overlaid, 1); assert.equal(wr.banks.US.rate, 3.875, 'input not mutated');
   assert.equal(overlayOfficial(wr, {}), wr);
 });
+{
+  let clock = 0, fail = true, saved = null, calls = 0;
+  const make = () => lastGood({ now: () => clock, ttlMs: 100, retryMs: 10, load: async () => saved, save: async d => { saved = d; },
+    build: async () => { calls++; if (fail) throw new Error('BIS HTTP 503'); return { ok: true, fetchedAt: `t${clock}` }; } });
+  let read = make();
+  await assert.rejects(read(), /503/, 'nothing ever saved: the error is thrown');
+  fail = false; assert.deepEqual(await read(), { ok: true, fetchedAt: 't0' }); assert.deepEqual(saved, { ok: true, fetchedAt: 't0' });
+  fail = true; clock = 200; read = make();                                   // a restart during an outage
+  const old = await read(); assert.equal(old.savedCopy, true); assert.equal(old.fetchedAt, 't0'); assert.equal(old.warning, 'BIS HTTP 503');
+  const c = calls; clock = 205; await read(); assert.equal(calls, c, 'not retried before retryMs');
+  fail = false; clock = 211; const fresh = await read(); assert.equal(fresh.savedCopy, undefined); assert.equal(fresh.fetchedAt, 't211');
+  n++;
+}
 console.log(`worldRates: ${n} tests passed`);
