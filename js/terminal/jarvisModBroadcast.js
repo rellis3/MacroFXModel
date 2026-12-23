@@ -12,7 +12,8 @@ import { registerJarvisModule, viewsOf } from './jarvisModules.js';
 import { SHOW_HOOKS } from './showCore.js';
 import { glWarm } from './jarvisGL.js';
 import { helixLogo, voiceWeave } from './helixLogo.js';
-import { planBroadcast, wantedSceneIds, subtitleChunks, chunkAt, itemSeconds, durText, tickerText, dateWords, partOfDay, todShare } from './broadcastCore.js';
+import { planBroadcast, wantedSceneIds, subtitleChunks, chunkAt, itemSeconds, durText, tickerText, dateWords, partOfDay, todShare, withCoreRanges } from './broadcastCore.js';
+import { rangeFacts } from '../jarvis/helixConsistency.js';
 import { hourProfile } from './dayAheadCore.js';
 import { boardSummary, topMovers } from './jarvisCandles.js';
 import { enterScene, sceneMotion, makeRecorder, voiceButton, voiceWord } from './jarvisModShow.js';
@@ -349,7 +350,10 @@ registerJarvisModule({
       let hb = null; try { hb = await api.jf('/api/helix/bundle', force ? { cache: 'no-store', timeoutMs: 40_000 } : { timeoutMs: 40_000 }); } catch (e) { hb = null; } if (!hb?.blocks) hb = null;
       const blk = id => { const b = hb?.blocks?.[id]; return b && !b.degraded && b.data != null ? b.data : null; };
       for (const b of Object.values(hb?.blocks ?? {})) if (b?.prime && b.data != null && !b.degraded) api.jf.prime?.(b.prime, b.data);
-      const cd = await api.candles({ air: true, force }).catch(() => null), rows = cd?.rows ?? []; if (cd) cd.hold = true;      // the on-air board (no desk calls), held so the screen counts what the voice counts
+      const cd = await api.candles({ air: true, force }).catch(() => null); if (cd) cd.hold = true;      // the on-air board (no desk calls), held so the screen counts what the voice counts
+      // ONE RANGE FIGURE (owner 2026-12-22): every range the programme says is the core vol-forecast's forecast median day range (hl_p50), with the forecast's date
+      let coreRanges = null; try { coreRanges = rangeFacts(await api.jf('/api/core/vol-forecast', { timeoutMs: 20_000 })); } catch (e) { coreRanges = null; }
+      const rows = withCoreRanges(cd?.rows ?? [], coreRanges);
       let events = null; const mb = blk('morning');
       if (mb?.ok && Array.isArray(mb.events)) events = mb.events;
       else { try { const m = await api.jf('/api/jarvis/morning'); if (m?.ok && Array.isArray(m.events)) events = m.events; } catch (e) { /* the digest is optional */ } }
@@ -388,7 +392,7 @@ registerJarvisModule({
       if (prog.programme === 'weekahead') { try { weekAhead = await api.jf('/api/helix/week-ahead', { timeoutMs: 90_000, ...(force ? { cache: 'no-store' } : {}) }); } catch (e) { weekAhead = null; } }
       // the week ahead carries LAST week's Editor words forward (the week in a line, the question it left, the calendar hook): the Monday a week before this one
       if (prog.programme === 'weekahead' && weekAhead?.ok && weekAhead.from) { try { const mon = new Date(Date.parse(`${weekAhead.from}T12:00:00Z`) - 7 * 864e5).toISOString().slice(0, 10), e = await api.jf(`/api/helix/weekly-editor?week=${mon}`, { timeoutMs: 8000, cache: 'no-store' }); if (e?.ok && e.fields?.headline) weekAhead = { ...weekAhead, editor: e.fields }; } catch (e) { /* the template alone */ } }
-      cache = { at: Date.now(), prog: prog.programme, inp: { now: new Date(), week, weekAhead, closed: marketsClosed(Date.now()), rows, movers: topMovers(rows, 6), board: rows.length ? boardSummary(rows) : null, chain, events, extra, headline, story, scorecard, helix, degraded, bundleAsOf: hb?.builtAt ?? null, todShare: tod, factcheck, confidence } };
+      cache = { at: Date.now(), prog: prog.programme, inp: { now: new Date(), week, weekAhead, closed: marketsClosed(Date.now()), rows, rangeDate: coreRanges?.date ?? null, movers: topMovers(rows, 6), board: rows.length ? boardSummary(rows) : null, chain, events, extra, headline, story, scorecard, helix, degraded, bundleAsOf: hb?.builtAt ?? null, todShare: tod, factcheck, confidence } };
       // HELIX MEMORY (day on day): the last stored day before today, with its scored close; at most one line from it is said (helixDeltas.js). Optional: no record, no line.
       try { const today = londonToday(Date.now()); if (prevDay?.for !== today) { const j = await api.jf(`/api/helix/diary?before=${today}`, { timeoutMs: 8000 }); prevDay = { for: today, day: j?.ok ? j : null }; } cache.inp.dayDelta = dayDelta(cache.inp, prevDay.day, today); } catch (e) { cache.inp.dayDelta = null; }
       // THE HELIX DAILY RECORD (3.7; not for the week programmes, which are not a day): when the programme is about to play, what it was given and what it will say goes to R2 (helix/days/<date>.json). Fire and forget.

@@ -39,7 +39,7 @@ export function levelsBlock(rows, vf, oi, sr, expiries = null) {
       key: m.key, name: m.name, dp: m.dp, date: s.date ?? null, open: r(open, m.dp + 1), price,
       hi: row && fin(row.oh) ? at(Math.max(row.oh, row.oc ?? 0, 0)) : null, lo: row && fin(row.ol) ? at(-Math.max(row.ol, -(row.oc ?? 0), 0)) : null,
       reachUp: fin(v?.oh_median) ? at(v.oh_median) : null, reachDn: fin(v?.ol_median) ? at(-v.ol_median) : null,
-      reachUp75: fin(v?.oh_75) ? at(v.oh_75) : null, reachDn75: fin(v?.ol_75) ? at(-v.ol_75) : null, usualRange: fin(v?.hl_median) ? r(v.hl_median, 2) : null,
+      reachUp75: fin(v?.oh_75) ? at(v.oh_75) : null, reachDn75: fin(v?.ol_75) ? at(-v.ol_75) : null, usualRange: fin(v?.hl_p50) ? r(v.hl_p50, 2) : null,   // the forecast median day range (core vol-forecast hl_p50), the one range figure (2026-12-22)
       pdh: fin(s.prior?.pdh) ? s.prior.pdh : null, pdl: fin(s.prior?.pdl) ? s.prior.pdl : null, pdc: fin(s.prior?.pdc) ? s.prior.pdc : null,
       flip: o && !o.dataWarning && fin(o.gammaFlip) ? r(o.gammaFlip, m.dp + 1) : null, callWall: o && !o.dataWarning && fin(o.callWall) ? r(o.callWall, m.dp + 1) : null,
       putWall: o && !o.dataWarning && fin(o.putWall) ? r(o.putWall, m.dp + 1) : null, oiAsOf: o?.oiAsOf ?? null, expiry: null,

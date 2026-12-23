@@ -56,12 +56,18 @@ export async function readHitRates(kv, { kvSafe = false, jsonSafe = false } = {}
 export const FIELDS = ['vol_annual', 'vol_pct', 'vol_vov', 'hl_median', 'hl_75', 'oc_median', 'oc_75', 'oh_median', 'oh_75', 'ol_median', 'ol_75',
   'hl_5d', 'hl_5d_75', 'hl_20d', 'hl_20d_75', 'news_mult', 'drift_d'];
 
+export const LADDER_FIELDS = ['hl_p50', 'hl_p75', 'hl_p90'];
+
 /** One instrument's shared fields, copied unchanged. */
 export function instrumentOf(key, v) {
   const out = { key };
   for (const f of FIELDS) out[f] = n(v?.[f]);
   out.ladder = v?.ladder ? { sigma_daily_pct: n(v.ladder.sigma_daily_pct), sigma_used_pct: n(v.ladder.sigma_used_pct), event_tag: v.ladder.event_tag ?? null,
     event_mult: n(v.ladder.event_mult), params_source: v.ladder.params_source ?? null } : null;
+  // THE FORECAST MEDIAN DAY RANGE (2026-12-22, one true analysis): the fitted ladder's high-to-low quantiles (ladder_flat, js/forecastLadder.js), the object
+  // the terminal's cards, the daily read, the trade plan and the session tracker already use. hl_median above is the older band; Helix and the Letter quote
+  // hl_p50 from here ("forecast median day range", with sessionDate) so every screen and every text gives one figure. Copied unchanged; null with no ladder.
+  for (const f of LADDER_FIELDS) out[f] = n(v?.ladder_flat?.[f]);
   out.drift = v?.drift_read?.text ?? null;
   out.data_source = v?.data_source ?? null;
   return out;
@@ -71,7 +77,8 @@ export function qualityOf(m, sessionDate, now = Date.now()) {
   const ordered = [['hl_median', 'hl_75'], ['oc_median', 'oc_75'], ['oh_median', 'oh_75'], ['ol_median', 'ol_75']]
     .every(([a, b]) => m[a] == null || m[b] == null || m[a] <= m[b] + 1e-9)
     && ['oh_median', 'ol_median'].every(f => m[f] == null || m.hl_median == null || m[f] <= m.hl_median + 1e-9)
-    && ['hl_median', 'oc_median', 'oh_median', 'ol_median'].every(f => m[f] == null || m[f] > 0);
+    && ['hl_median', 'oc_median', 'oh_median', 'ol_median'].every(f => m[f] == null || m[f] > 0)
+    && (m.hl_p50 == null || (m.hl_p50 > 0 && (m.hl_p75 == null || m.hl_p50 <= m.hl_p75 + 1e-9) && (m.hl_p90 == null || m.hl_p75 == null || m.hl_p75 <= m.hl_p90 + 1e-9)));
   return Q.item([
     sessionDate ? Q.onSchedule('schedule', { last: `${sessionDate}T06:00:00Z`, cadenceDays: 1, market: true, label: `${m.key} vol forecast` }, now) : Q.res('schedule', 'warn', 'no session date held'),
     Q.inRange('vol', m.vol_annual, { soft: [1, 150], hard: [1e-9, 300], unit: '%' }),
@@ -80,7 +87,7 @@ export function qualityOf(m, sessionDate, now = Date.now()) {
   ]);
 }
 
-const LEVELS = ['vol_annual', 'vol_pct', 'hl_median', 'hl_75', 'oc_median', 'oc_75', 'oh_median', 'oh_75', 'ol_median', 'ol_75', 'hl_5d', 'hl_5d_75', 'hl_20d', 'hl_20d_75'];
+const LEVELS = [...LADDER_FIELDS, 'vol_annual', 'vol_pct', 'hl_median', 'hl_75', 'oc_median', 'oc_75', 'oh_median', 'oh_75', 'ol_median', 'ol_75', 'hl_5d', 'hl_5d_75', 'hl_20d', 'hl_20d_75'];
 
 /** The core store from the parsed latest forecast. */
 export function coreStore(fc, now = Date.now()) {
@@ -102,5 +109,6 @@ export function coreStore(fc, now = Date.now()) {
     sources: [{ id: LATEST_KV, label: 'Daily vol forecast (js/volForecastScheduler.js, KV vol_forecast_latest)', asOf, ageH }],
     data: { sessionDate, sessionLabel: fc?.session_label ?? null, computedAt, instruments },
     notes: ['Values copied unchanged from the forecaster; this dataset adds one shape and the quality check. Range lines in % of price.',
+      'hl_p50 / hl_p75 / hl_p90: the fitted ladder\'s median, 75th and 90th percentile day range (high to low). hl_p50 is THE forecast median day range every screen and every Helix text quotes, with sessionDate.',
       'The full record per instrument (ladders, HAR variants, cones) stays on /api/vol-forecast.'] });
 }
