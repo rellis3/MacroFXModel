@@ -35,6 +35,7 @@ export function gammaStateOf(key, e, { now = Date.now(), price = null, priceAt =
     const b = oiBookLegs({ ...e, pair: e.pair || key }), cap = at.capturedAt ? londonDate(at.capturedAt) : null, today = londonDate(now);
     const all = b?.legs ?? [];
     const legs = all.flatMap(l => { const x = cap && fin(l.dte) ? bookExpiry(cap, l.dte, l.code) : null; return !x ? [l] : isExpired(x, key, now, l.code) ? [] : [{ ...l, dte: Math.max(0, dteOf(today, x)) }]; });
+    at.bookOI = legs.reduce((a, l) => ({ calls: a.calls + l.calls.reduce((s, x) => s + (x > 0 ? x : 0), 0), puts: a.puts + l.puts.reduce((s, x) => s + (x > 0 ? x : 0), 0), expiries: a.expiries + 1 }), { calls: 0, puts: 0, expiries: 0 });   // the whole book, both sides
     if (legs.length < 2) return none(all.length < 2 ? 'the captured book has fewer than two expiries' : 'the captured expiries have stopped trading', at);
     const f = fullBookGex(legs, at.price, { mult: b.mult, flatSigma: b.flat });
     if (!f || !f.gex) return none('the book holds no gamma at this price', at);

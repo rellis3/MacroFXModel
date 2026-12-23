@@ -1231,7 +1231,7 @@ function renderContFade(sym, r) {
     ...(winnerSide.top_factors || []).slice(0, 3),
     r.regime ? `regime ${r.regime} · trend-day T ${r.T}` : null,
     r.htf_trend ? `HTF trend ${r.htf_trend}` : null,
-    r.oi ? `gamma regime ${r.oi.side === 'positive' ? 'long (pinning)' : r.oi.side === 'negative' ? 'short (amplifying)' : r.oi.side}${r.oi.near ? ' — near flip' : ''}` : null].filter(Boolean);
+    r.oi ? `gamma regime ${r.oi.side === 'positive' ? 'long' : r.oi.side === 'negative' ? 'short' : r.oi.side}${r.oi.near ? ' — near flip' : ''}` : null].filter(Boolean);
 
   // USD-trend gate (FIT_FINDINGS.md Result 5): the one candidate that earned a
   // real directional call from the fit — a filter, not a probability nudge, so

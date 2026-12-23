@@ -305,6 +305,7 @@ const CMDTY = {
   'NATGAS_USD':['NATGAS',3,0.001,'NATGAS_USD'], 'SOYBN_USD':['SOYBEANS',4,0.01,'SOYBN_USD'],
   'CORN_USD':['CORN',4,0.01,'CORN_USD'], 'WHEAT_USD':['WHEAT',4,0.01,'WHEAT_USD'],
 };
+let CORE_GAMMA = {};   // market -> the one gamma state (/api/core/oi)
 let STORE = {}, SYM = null, SPOTADJ = true, SORT = 'strength', PANELS = {};
 
 const nm  = k => CMDTY[k]?.[0] || FRIENDLY[k] || k;
@@ -331,8 +332,8 @@ const HELP = {
   callwall:['Call wall','The strike with the most call options above price — a <b>ceiling other people have already sold into</b>.','<b>The theory:</b> as price rises toward it the dealers who sold those calls must buy to stay hedged, and at the strike that buying stops, so rallies should stall there. <b>The data does not support it as a trading level</b> — see below.','<b>Tested, and it does not hold as a wall effect</b> (oi_research_book/WALL_PLACEBO_PREREG.md, 7 instruments, 6yr CME data): touches of the call wall turn back ~62% of the time within 15min, but the neighbouring strikes and arbitrary prices do exactly the same (15-min break rate 38.0% wall vs 38.7% neighbours vs 36.5% arbitrary). That stall is how any touched level behaves. Wall size did not predict outcome either. Treat it as a location, not an edge.'],
   putwall:['Put wall','The strike with the most put options below price — a <b>floor other people have already bought protection at</b>.','<b>The theory:</b> as price falls toward it dealers must sell to stay hedged, and at the strike that selling stops, so falls should stall there. <b>The data does not support it as a trading level</b> — see below.','<b>Tested, and it does not hold as a wall effect</b> (oi_research_book/WALL_PLACEBO_PREREG.md, 7 instruments): touches of the put wall turn back ~60% of the time within 15min, but neighbouring strikes and arbitrary prices do the same (15-min break rate 40.1% wall vs 38.1% neighbours vs 38.3% arbitrary — the wall breaks slightly MORE). Wall size did not predict outcome either. Treat it as a location, not an edge.'],
   maxpain:['Max pain','The price where the most options expire worthless, so the people who sold them make the most money.','Price tends to <b>drift toward it as expiry approaches</b>, and the pull is only real in the last day or two — more than about five days out, ignore it. Even close in, only trade it if the pin is <b>near enough to reach today</b>. A magnet three days of movement away is not a target.','<b>Tested</b> on 6yr EUR/USD CME data: the naive "price drifts to the biggest strike" read (p=0.0002) evaporated once compared to a matched control strike starting the same distance from spot (p=0.17) — most likely a distance-matching artifact, not real magnetism. The "last day or two" framing above is this page\'s working assumption, not a confirmed effect on this data.'],
-  gflip:['Gamma flip','A rougher cousin of the GEX flip: where the per-strike call-minus-put gamma changes sign. It is NOT the dealer zero-gamma level — measured on 616 archived days its side agreed with the net-GEX regime only 71% of the time, against 98% for the GEX flip. Use the GEX flip for the calm-versus-jumpy border.','Above it moves get damped and ranges hold. Below it moves get amplified and trends run. When the two flips disagree, trust the GEX flip.','<b>Tested</b> on 6yr EUR/USD CME data: no significant volatility difference above vs below this level was found, at daily or intraday resolution. Same caveat as the GEX flip below.'],
-  gexflip:['GEX flip','The price where dealers switch from <b>calming</b> the market to <b>stirring it up</b>.','Above it, fade extremes. Below it, follow breaks. If price is sitting close to it the regime is fragile and can switch on you intraday, so trade smaller until price picks a side. Where this and the gamma flip disagree, trust this one.','<b>Tested</b> on 6yr EUR/USD CME data (oi_research_book/, using a comparable realized-vol-based proxy — no real IV field exists to compute true dealer gamma): next-day and intraday realized volatility showed no significant difference above vs below this level (p=0.45–0.93 across 4 separate tests). The damped/amplified framing above is this page\'s working theory, not a measured effect on this data — treat it as context, not confirmation.'],
+  gflip:['Gamma flip','A rougher cousin of the GEX flip: where the per-strike call-minus-put gamma changes sign. On 616 archived days its side agreed with the net-GEX sign 71% of the time, against 98% for the GEX flip.','It marks where the estimate changes sign, nothing more. When the two flips disagree, use the GEX flip.','<b>Tested</b> on 6yr EUR/USD CME data: no significant volatility difference above vs below this level, at daily or intraday resolution.'],
+  gexflip:['GEX flip','The price where the estimate of dealer gamma changes sign: long gamma on one side, short on the other. It assumes dealers own the calls and have sold the puts, which nobody publishes.','Context for where positioning sits. Trading the sign tested null, so it is not a rule to fade or follow. On the S&P 500 only, short-gamma days had a wider range the next day (size, not direction).','<b>Tested</b> on 6yr EUR/USD CME data (oi_research_book/): next-day and intraday realized volatility showed no significant difference above vs below this level (p=0.45–0.93 across 4 separate tests).'],
   charm:['Charm flip','Where <b>time-decay</b> driven hedging reverses. Charm is how delta changes as time passes.','This is the mechanism that pins price to big strikes into expiry. Negligible until the last day or two, then it dominates.'],
   vanna:['Vanna flip','Where <b>volatility-driven</b> hedging reverses. Vanna is how delta changes when implied vol moves.','Dormant until IV moves. Classic use: after an event IV collapses, and if dealers are positioned right that forces buying with no news at all.'],
   expmove:['Expected move','The range the options market itself expects price to stay inside by expiry.','Use it as a reality check on take-profits. A target outside this band is one the option market is pricing as unlikely — if your TP sits there, you are betting against their own pricing.'],
@@ -663,7 +664,7 @@ function chartToolbar(){
   const toggles=LINE_TYPES.map(t=>`<label class="ltog ${LINES_ON[t.k]?'on':''}" data-lk="${t.k}">
     <span class="sw" style="background:${LINES_ON[t.k]?t.col:'transparent'};border-color:${t.col}"></span>${t.label}</label>`).join('');
   const cone=`<label class="ltog ${CONE_ON?'on':''}" id="coneTog"><span class="sw" style="background:${CONE_ON?'#54a8de':'transparent'};border-color:#54a8de"></span>Vol cone</label>`;
-  const bnds=`<label class="ltog ${BANDS_ON?'on':''}" id="bandTog" title="Shade the chart by LOCAL gamma regime — PIN (green, ranges hold) vs BREAKOUT (red, breaks run) — resolved by price zone from the zero-gamma crossings, not one net-GEX tint."><span class="sw" style="background:${BANDS_ON?'#46b87a':'transparent'};border-color:#46b87a"></span>Regime bands</label>`;
+  const bnds=`<label class="ltog ${BANDS_ON?'on':''}" id="bandTog" title="Shade the chart by LOCAL gamma regime — long gamma (green) or short gamma (red), estimated for the main expiry — resolved by price zone from the zero-gamma crossings, not one net-GEX tint."><span class="sw" style="background:${BANDS_ON?'#46b87a':'transparent'};border-color:#46b87a"></span>Gamma bands</label>`;
   return `<div class="ctl"><div class="tfs">${tf}<span id="pxAge" class="pxage"></span></div><div class="ltogs">${toggles}${cone}${bnds}</div></div>`;
 }
 
@@ -836,6 +837,7 @@ async function load(){
   // /api/oi-store = the KV oi_store with each gexProfile self-healed (rebuilt from the
   // stored raw paste if the localStorage quota-trim shed it), so the strike ladder
   // and gamma-flip never come up blank for a trimmed pair. Falls back to the raw KV key.
+  fetch('/api/core/oi',{cache:'no-store'}).then(x=>x.json()).then(j=>{ CORE_GAMMA=Object.fromEntries(Object.entries(j?.data?.markets||{}).map(([k,m])=>[k,m.gamma])); if(STORE&&STORE[SYM]&&typeof render==='function') render(); }).catch(()=>{});
   let r = await fetch('/api/oi-store?cmdty=1',{cache:'no-store'});   // cmdty=1: + oi_store_cmdty
   if(!r.ok) r = await fetch('/api/core/raw?key=oi_store&who=oi-dashboard',{cache:'no-store'});
   if(!r.ok) throw new Error('KV '+r.status);
@@ -1182,7 +1184,7 @@ function chartLadder(e,big){
   const R=ladderRows(e,LADMODE);
   const leg=(R&&R.legend||[]).map(([c,t,v])=>`<span class="lleg"><i style="background:${c}"></i>${t}<b>${v}</b></span>`).join('');
   const notes={
-    gex:'Each colour is one expiry\'s net dealer gamma; right of zero = call-dominated (dealers lean against moves), left = put-dominated (they chase). The nearest expiries carry the most gamma per contract, so a short bar in the far-month colour can matter less than it looks. Green tint = PIN zone, red tint = BREAKOUT zone.',
+    gex:'Each colour is one expiry\'s net dealer gamma; right of zero = call-dominated, left = put-dominated. The nearest expiries carry the most gamma per contract, so a short bar in the far-month colour can matter less than it looks. Green tint = long-gamma prices, red tint = short-gamma prices, for the main expiry.',
     cp:'Call gamma right, put gamma left, every expiry summed. Where both are big the strike is contested; where one side dominates, that side\'s hedging sets the behaviour.',
     dex:'Delta exposure: how much of the underlying the option book is long (right) or short (left) per strike, by expiry. It is the hedge already on — big bars are where hedges get unwound if price moves through, or as the options expire.',
     charm:'Charm: how much the hedge changes <b>per day from time passing alone</b>, price and vol unchanged. On this page\'s convention (dealers long calls, short puts): a bar to the <b>right</b> means dealers must <b>sell</b> as the day passes, to the <b>left</b> they must <b>buy</b>. Tiny weeks out, dominant in the last 1–2 days — so watch the 0–1 DTE colours, not the far month. Amber dashes = charm flip.',
@@ -1254,7 +1256,7 @@ function cboeCompare(e,c,cb){
   const L=c.levels||{}, cg=_nearGammaWalls(e.gexLadder), b=Number.isFinite(e.basis)?e.basis:null;
   const f=v=>Number.isFinite(v)?fx(v,SYM):'—', fut=v=>(Number.isFinite(v)&&b!=null)?fx(v+b,SYM):'—';
   const gap=(a,v)=>(Number.isFinite(a)&&Number.isFinite(v))?`<span class="muted"> ${(v-a)>=0?'+':''}${(v-a).toFixed(dp(SYM)>2?4:1)}</span>`:'';
-  const cmeReg=e.exposures?.gex>0?'PIN':e.exposures?.gex<0?'BREAKOUT':'—';
+  const cmeReg=e.exposures?.gex>0?'long gamma':e.exposures?.gex<0?'short gamma':'—';
   const row=(k,a,v,hint)=>`<tr><td>${k}${hint?`<span class="muted" style="font-size:11px"> ${hint}</span>`:''}</td><td>${f(a)}</td><td>${f(v)}${gap(a,v)}</td><td class="muted">${fut(v)}</td></tr>`;
   return `<div class="lcmp"><table><thead><tr><th>Level</th><th>CME ${cb.fut} opts</th><th>Cboe ${cb.label} opts</th><th>Cboe in ${cb.fut} terms</th></tr></thead><tbody>`
     + row('GEX call wall',cg.c,L.callWallGamma,'0–2 DTE')
@@ -1452,7 +1454,7 @@ function flowPanel(e){
   const g=e.greeksFlow, rr=e.riskReversal, iv=e.ivDynamics, vf=e.volFlow, cn=e.concentration;
   const row=(k,hk,v,n)=>`<tr><td class="muted">${k}${h(hk)}</td><td>${v}</td><td class="muted" style="text-align:left">${n||''}</td></tr>`;
   return `<table><tbody>`
-    + row('Net GEX','netgex', e.exposures?fOI(e.exposures.gex):'—', e.exposures?.gex>0?'dealers damp moves &middot; fade extremes':'dealers amplify &middot; don&rsquo;t fade breaks')
+    + row('Net GEX','netgex', e.exposures?fOI(e.exposures.gex):'—', 'main expiry only; the whole-book state is in the read at the top')
     + row('Net DEX','netdex', e.exposures?fOI(e.exposures.dex):'—','')
     + row('P/C ratio','pc', Number.isFinite(e.pcRatio)?e.pcRatio.toFixed(2):'—', e.pcRatio>1.3?'heavy hedging':e.pcRatio<0.7?'call-heavy':'balanced')
     + row('OI skew','skew', e.skew?e.skew.score:'—', esc(e.skew?.read||''))
@@ -1470,16 +1472,16 @@ function flowPanel(e){
 function fullBookPanel(e){
   const fb=e.fullBook;
   if(!fb) return '<div class="empty">Full-book GEX needs a multi-expiry matrix.<br>Paste the full strike-by-expiry heatmap to populate this.</div>';
-  const isPin=fb.gex>0, col=c=>c?'var(--ok)':'var(--call)';
+  const isPin=(e.cpSwapped?-fb.gex:fb.gex)>0, col=c=>c?'var(--ok)':'var(--call)';
   const single=e.exposures?.gex, singlePin=single>0;
   const agree=(!Number.isFinite(single))?null:(isPin===singlePin);
   const rows=(fb.byExpiry||[]).slice(0,6), mx=Math.max(...rows.map(r=>Math.abs(r.gex)),1);
   const r=(k,v,n)=>`<tr><td class="muted">${k}</td><td>${v}</td><td class="muted" style="text-align:left">${n||''}</td></tr>`;
   return `<table><tbody>`
-    + r('Full-book regime',`<b style="color:${col(isPin)}">${fb.regime}</b>`,`${fb.nExpiries} expiries · ${fb.volSource==='atm-iv'?'per-expiry ATM IV':'flat vol'}`)
-    + r('Full-book GEX',fOI(fb.gex),isPin?'dealers damp moves &middot; fade extremes':'dealers amplify &middot; don&rsquo;t fade breaks')
+    + r('Whole-book gamma',`<b style="color:${col(isPin)}">${isPin?'long':'short'}</b>`,`${fb.nExpiries} expiries · ${fb.volSource==='atm-iv'?'per-expiry ATM IV':'flat vol'}`)
+    + r('Full-book GEX',fOI(fb.gex),'at the capture price')
     + r('Gamma flip',fb.flip?fx(show(fb.flip,e),SYM):'—','whole-book zero-gamma')
-    + r('vs single-expiry',`<b style="color:${col(singlePin)}">${!Number.isFinite(single)?'—':(singlePin?'PIN':'BREAKOUT')}</b>`,
+    + r('vs single-expiry',`<b style="color:${col(singlePin)}">${!Number.isFinite(single)?'—':(singlePin?'long':'short')}</b>`,
         agree==null?'':(agree?'agree':'⚠ DISAGREE — other expiries pull against the traded column'))
     + `</tbody></table>`
     + `<div class="note" style="margin:8px 0 4px">Which expiry drives the book</div><table><tbody>`
@@ -1611,7 +1613,8 @@ function todaysRead(e){
   const dist = function(v){ return (Number.isFinite(v)&&Number.isFinite(S)) ? ((v-S)/pip(SYM)) : NaN; };
   const dtxt = function(v){ const d=dist(v); return Number.isFinite(d)?((d>=0?'+':'')+d.toFixed(0)+'p'):''; };
   const age = ageOf(e);
-  const pin = gex>0, brk = gex<0;
+  // the site's one gamma state (js/gammaState.js, /api/core/oi): the main expiry's sign alone disagreed with it on the same screen
+  const G = CORE_GAMMA[SYM]||null, pin = G?.state==='long', brk = G?.state==='short';
 
   // One day's plausible move, 1 sigma. Front ATM IV is the market's own answer; fall back
   // to scaling the reference move down from its own horizon. Everything below is measured
@@ -1649,13 +1652,10 @@ function todaysRead(e){
         return '<b>'+fx(show(r.strike,e),SYM)+'</b> ('+dtxt(r.strike)
           + ((Number.isFinite(x) && x>1) ? ', '+x.toFixed(1)+'x today' : '')+')'; }).join(' · ')
     : 'none resolvable';
-  const verdict = (gex==null) ? 'No net GEX stored, so the regime is unknown.'
-    : pin  ? 'Dealers are <b>damping</b> moves. Ranges tend to hold, and fading extremes into the levels below is the behaviour that fits.'
-    : brk  ? 'Dealers are <b>amplifying</b> moves. Breaks tend to run, so do not fade them — the levels below are launchpads, not brick walls.'
-           : 'Net GEX is flat. No clear damping or amplifying regime today.';
-  const regTxt = (gex==null) ? 'REGIME UNKNOWN' : pin ? 'PIN — moves get damped'
-    : brk ? 'BREAKOUT — moves get amplified' : 'NEUTRAL';
-  const regCol = (gex==null) ? 'var(--tx3)' : pin ? 'var(--ok)' : brk ? 'var(--call)' : 'var(--tx2)';
+  const verdict = (pin||brk) ? 'Dealers are estimated <b>'+G.state+' gamma</b> across every CME-listed expiry. This is positioning, not a trade rule: trading the sign tested null.'+(Number.isFinite(G.switchPrice)?' The sign changes at <b>'+fx(show(G.switchPrice,e),SYM)+'</b>.':'')
+    : 'No gamma reading'+(G?.why?': '+G.why:'')+'.';
+  const regTxt = pin ? 'LONG GAMMA (estimated)' : brk ? 'SHORT GAMMA (estimated)' : 'NO GAMMA READING';
+  const regCol = pin ? 'var(--ok)' : brk ? 'var(--call)' : 'var(--tx3)';
 
   let top = '<div class="rd-top">'
     + '<div class="rd-reg" style="color:'+regCol+'">'+regTxt+'</div>'
@@ -1665,9 +1665,8 @@ function todaysRead(e){
       + ' to <b>'+fx(show(S+dayMove,e),SYM)+'</b> — about '+Math.round(dayMove/pip(SYM))+'p either side of spot,'
       + ' from the front-month implied vol. Anything outside that band is background, not a target for today.</div>';
   }
-  top += '<div class="rd-say">The levels that actually matter today, ranked by <b>dealer gamma</b> rather than'
-      + ' raw open interest, from '+(gl.src||'—')+': '+glTxt+'.'
-      + ' That is where hedging is concentrated, so that is where price is most likely to react.'
+  top += '<div class="rd-say">The reachable strikes with the most estimated <b>dealer gamma</b> today, from '+(gl.src||'—')+': '+glTxt+'.'
+      + ' That is where estimated hedging is concentrated. Tested as levels, they did not beat nearby prices.'
       + (glCut>0 ? ' ('+glCut+' more carry gamma but sit too far out to reach today.)' : '')+'</div>';
   if(age && age.h>30) top += '<div class="rd-say" style="color:var(--warn)">⚠ This chain was pasted '+age.txt
     + ' ago. Open interest updates once a day — re-paste before trading these levels.</div>';
@@ -1695,7 +1694,7 @@ function todaysRead(e){
         : far ? 'That is a long way from price — big open interest out there is mostly abandoned paper, not a level for today. '
            : '')
       + (isGamma
-          ? 'It is also one of the top gamma strikes, so the crowd and the hedging agree: this is a real level.'
+          ? 'It is also one of the top gamma strikes, so open interest and gamma sit in the same place.'
           : 'But the hedging is concentrated elsewhere ('
             + (gl.rows.length ? gl.rows.map(function(r){ return fx(show(r.strike,e),SYM); }).join(' · ') : 'see above')
             + '). Where dealers must hedge beats where the contracts are parked — trust those.')));
@@ -1708,13 +1707,13 @@ function todaysRead(e){
   const nearFlip = (Number.isFinite(flip) && rm) ? Math.abs(flip-S) < 0.5*rm : false;
   sub.push(_rd(gex==null?'off':nearFlip?'warn':'ok','Strike ladder — GEX',
     gex==null ? 'No GEX stored'
-      : (pin?'Positive':brk?'Negative':'Flat')+' — flip at <b>'+lvl(flip)+'</b> ('+dtxt(flip)+')',
+      : 'Main expiry '+(gex>0?'positive':gex<0?'negative':'flat')+' — flip at <b>'+lvl(flip)+'</b> ('+dtxt(flip)+')',
     !Number.isFinite(flip) ? 'No crossing found in range.'
-      : nearFlip ? 'Price is sitting on the boundary, so the regime can flip either way today. Treat the read above as provisional and size smaller.'
-      : (S>flip ? 'Price is above the flip, on the damping side. ' : 'Price is below the flip, on the amplifying side. ')
+      : nearFlip ? 'Price is sitting on the boundary, so the main expiry’s sign can change on a small move.'
+      : (S>flip ? 'Price is above the flip. ' : 'Price is below the flip. ')
         + (Number.isFinite(xday(flip))
-            ? (xday(flip)>2 ? 'The crossing is '+xday(flip).toFixed(1)+'x a normal day away, so the regime above is solid — it will not flip on you intraday.'
-                            : 'The crossing is only '+xday(flip).toFixed(1)+'x a normal day away, so a decent move could flip the regime today.')
+            ? (xday(flip)>2 ? 'The crossing is '+xday(flip).toFixed(1)+'x a normal day away, so the sign is unlikely to change today.'
+                            : 'The crossing is only '+xday(flip).toFixed(1)+'x a normal day away, so a decent move could change the sign today.')
             : '')));
 
   // ── IV smile ───────────────────────────────────────────────────────────────
@@ -1751,8 +1750,8 @@ function todaysRead(e){
   sub.push(_rd((Number.isFinite(cw)||Number.isFinite(pw))?'ok':'off','Call / put walls',
     boxed ? 'Boxed between <b>'+lvl(pw)+'</b> and <b>'+lvl(cw)+'</b>'
           : 'Resistance '+lvl(cw)+' · support '+lvl(pw),
-    (boxed ? 'Price is inside the range these two defend. In a PIN regime that range tends to hold; in BREAKOUT expect one side to give.'
-           : 'Price is outside the wall pair, so the nearer one is behind it and no longer defending this side.')
+    (boxed ? 'Price is between the two. Tested: walls turned price back no more often than neighbouring strikes did.'
+           : 'Price is outside the wall pair, so the nearer one is behind it.')
     + ((dayDte!=null && dayDte<=2)
         ? ' <b>Careful:</b> at ' + dayDte + ' DTE these tables rank by raw open interest, which points at strikes with almost no gamma left. Trust the gamma-ranked levels at the top instead.'
         : '')));

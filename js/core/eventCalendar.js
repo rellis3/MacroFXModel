@@ -56,7 +56,8 @@ export function coreStore(res, now = Date.now(), more = null) {   // more.impact
   return envelope(DATASET, { quality: Q.summarise({ week: qi }, { now }), ok: ev.length > 0 || !!res?.ok, version: VERSION, builtAt: new Date(now).toISOString(),
     asOf: ms.length ? new Date(Math.min(...ms)).toISOString() : null, stale,
     staleWhy: stale ? (!ev.length ? (res?.ok ? 'a quiet week: no rows' : `no rows (${res?.error ?? 'pull failed'})`) : 'the newest row is over 8 days old') : null,
-    sources: [{ id: 'fetchWeekEvents', label: `js/econCalendar.js fetchWeekEvents (${res?.source ?? 'none'}; ForexFactory this week; Nasdaq rated with ForexFactory impacts, then Finnhub, as fallbacks; 30-minute cache shared by every reader)`, ok: !!res?.ok, error: res?.error ?? null }],
+    sources: [{ id: 'fetchWeekEvents', label: `js/econCalendar.js fetchWeekEvents (${res?.source ?? 'none'}; ForexFactory this week; Nasdaq rated with ForexFactory impacts, then Finnhub, as fallbacks; 30-minute cache shared by every reader)`, ok: !!res?.ok, error: res?.error ?? null },
+      ...(more?.officialSources ?? []).map(s => ({ id: s.id, label: s.label, ok: s.rows > 0 && !s.error, error: s.error, asOf: s.at ? new Date(s.at).toISOString() : null }))],
     data: { source: res?.source ?? null, n: ev.length, released, byImpact, nextHigh, events: ev, rows, next: nextOf(rows, now), coverage: coverageOf(rows, now), impact: more?.impactOf?.(rows) ?? {}, releaseImpact: more?.releaseImpactOf?.(rows) ?? {} },
     notes: ['rows: the one calendar every screen shows (a week back, five weeks ahead; confirmed or expected; z = the core point-in-time surprise z, + = stronger economy). events: this week only, for the readers that need the week.', 'The second ForexFactory pull (server.js _refreshCalFeed) is the compare.'] });
 }
@@ -120,7 +121,7 @@ export const COUNTRIES = ['US', 'EU', 'GB', 'JP', 'CA', 'AU', 'NZ', 'CH'];
 export const CCY = { US: 'USD', EU: 'EUR', GB: 'GBP', JP: 'JPY', CA: 'CAD', AU: 'AUD', NZ: 'NZD', CH: 'CHF', CN: 'CNY' };
 export const BACK_DAYS = 7, AHEAD_DAYS = 35;
 export const SOURCE_LABEL = { forexfactory: 'ForexFactory week file', nasdaq: 'Nasdaq forward list, rated as ForexFactory rates the same release', store: 'the desk\'s store of printed releases',
-  'cb-calendar': 'the central bank\'s own meeting schedule', cadence: 'worked out from the release\'s own past dates', treasury: 'US TreasuryDirect', fiscal: 'the government\'s fiscal calendar' };
+  'cb-calendar': 'the central bank\'s own meeting schedule', official: 'the statistics office\'s own release schedule', cadence: 'worked out from the release\'s own past dates', treasury: 'US TreasuryDirect', fiscal: 'the government\'s fiscal calendar' };
 const KIND_CB = /^(federal funds rate|main refinancing rate|official bank rate|boj policy rate|overnight rate|cash rate|official cash rate|snb policy rate)$/i;
 const lc = s => String(s ?? '').trim().toLowerCase();
 const WHEN = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -166,6 +167,20 @@ export function expectedRows(history = [], have = [], { now, days = AHEAD_DAYS }
   return out;
 }
 
+/** A release's family: rows of one country and family within two days are the same release whatever each list calls it ("CPI" / "CPI Flash Estimate y/y"). */
+export const familyOf = r => { const e = String(r.event ?? ''); return /tokyo/i.test(e) ? 'tokyo' : /french|german|spanish|italian|\bboj core\b/i.test(e) ? 'other|' + lc(e) : /(core|trimm|median|common).*(cpi|pce|ppi|retail)/i.test(e) ? 'core|' + (/pce/i.test(e) ? 'pce' : /ppi/i.test(e) ? 'ppi' : /retail/i.test(e) ? 'retail' : lc(e.match(/trimm|median|common/i)?.[0] ?? 'cpi'))
+  : /\bcpi\b/i.test(e) ? 'cpi' : /unemployment (rate|claims)/i.test(e) ? lc(e.match(/unemployment (rate|claims)/i)[0]) : /non-?farm|employment change/i.test(e) && !/adp|weekly/i.test(e) ? 'jobs' : /\bgdp\b/i.test(e) && !/price|deflator|now/i.test(e) ? 'gdp|' + (/m\/m/i.test(e) ? 'm' : 'q') : sameAs(r).split('|')[1]; };
+/** The offices' own dates that no list carries yet, with the rating and the last print the release already has in the store. */
+export function officialRows(official = [], have = [], history = []) {
+  const last = new Map(); for (const h of history ?? []) { const k = String(h.country).toUpperCase() + '|' + lc(h.event); if (fin(Number(h.ms)) && !(Number(last.get(k)?.ms) >= Number(h.ms))) last.set(k, h); }
+  const used = new Set();
+  return [...official].sort((a, b) => a.ms - b.ms).flatMap(o => {
+    const fam = familyOf(o); if (have.some(r => r.country === o.country && r.kind === 'release' && Math.abs(r.ms - o.ms) < 48 * 36e5 && familyOf(r) === fam)) return [];
+    const k = o.country + '|' + lc(o.event), h = last.get(k), first = !used.has(k) && !have.some(r => r.country === o.country && lc(r.event) === lc(o.event) && r.ms < o.ms && !text(r.actual)); used.add(k);
+    return [{ ...o, impact: lc(h?.impact) || o.impact, estimate: null, actual: null, prev: first && !NO_NUMBER.test(o.event) ? text(h?.actual) : null }];
+  });
+}
+
 const KEEP = new Set(['estimate', 'actual', 'prev', 'impact', 'ccy']);
 const text = v => (v == null || String(v).trim() === '' ? null : String(v).trim());
 /** One row of data.rows from any source's row. */
@@ -175,7 +190,7 @@ export function calRow(r, now) {
     estimate: text(r.estimate), actual: text(r.actual), prev: text(r.prev), revision: r.revision ?? null,
     status: r.status ?? (text(r.actual) ? 'released' : ms <= now ? 'past' : 'upcoming'), numberless: !!r.numberless || NO_NUMBER.test(String(r.event ?? '')),
     surprise: r.surprise ?? null, surpriseText: r.surpriseText ?? null, unit: r.unit ?? null, z: fin(r.z) ? r.z : null, zN: r.zN ?? null, size: r.size ?? null, noZ: r.noZ ?? null, noSurprise: r.noSurprise ?? null,
-    held: !!r.held, heldWhy: r.heldWhy ?? null, source: r.source ?? 'forexfactory', sourceLabel: SOURCE_LABEL[r.source ?? 'forexfactory'] ?? r.source, actualFrom: r.actualFrom ?? null,
+    held: !!r.held, heldWhy: r.heldWhy ?? null, source: r.source ?? 'forexfactory', sourceLabel: r.sourceName ?? SOURCE_LABEL[r.source ?? 'forexfactory'] ?? r.source, actualFrom: r.actualFrom ?? null,
     certainty: r.certainty ?? 'confirmed', marginDays: r.marginDays ?? null, timeTentative: !!r.timeTentative, note: r.note ?? null };
   if (r.ratedAs) o.ratedAs = r.ratedAs;
   o.time = o.at.replace('T', ' ').slice(0, 19);   // the shape the /api/events readers know
@@ -190,14 +205,17 @@ export function calRow(r, now) {
  * data.rows. eco = the merged release rows (js/terminal/ecoGridCore.js buildEcoRows: the week, the forward lists, the store's prints, the held-back marks, z on
  * the core's scale); week = the week's rows (for its holidays); meetings = every bank decision ahead; auctions / fiscal = supply and budget dates.
  */
-export function buildRows({ eco = [], week = [], meetings = [], history = [], auctions = [], fiscal = [] } = {}, now) {
+export function buildRows({ eco = [], week = [], meetings = [], history = [], auctions = [], fiscal = [], official = [] } = {}, now) {
   const from = now - BACK_DAYS * 864e5, to = now + AHEAD_DAYS * 864e5, out = new Map();
   const put = r => { const c = calRow(r, now); if (!(c.ms >= from) || !c.event || out.has(c.key)) return; out.set(c.key, c); };
   for (const r of eco) if (Number(r.ms) <= to) put(r);
   for (const r of week) if (/holiday/i.test(r.impact ?? '')) put(r);
   const near = (c, name, ms) => [...out.values()].some(r => r.country === c && lc(r.event) === lc(name) && Math.abs(r.ms - ms) < 18 * 36e5) || [...out.values()].some(r => r.country === c && r.kind === 'release' && /interest rate|rate decision/i.test(r.event) && Math.abs(r.ms - ms) < 18 * 36e5);
   for (const m of meetings) if (!near(m.cc, m.name, m.ms)) put({ country: m.cc, event: m.name, impact: 'high', kind: 'decision', ms: m.ms, source: 'cb-calendar', timeTentative: !!m.tentative });   // meetings run past the five weeks: all the desk holds
-  for (const r of expectedRows(history, [...out.values()], { now })) put(r);
+  for (const r of officialRows(official, [...out.values()], history)) put(r);
+  // an estimate gives way to any published date for the same release (its family), whatever that list calls it
+  const pub = [...out.values()].filter(r => r.kind === 'release' && r.ms > now).map(r => ({ c: r.country, ms: r.ms, f: familyOf(r) }));
+  for (const r of expectedRows(history, [...out.values()], { now })) { const f = familyOf(r), gap = (r.cadence === 'monthly' ? 14 : 40) * 864e5; if (!pub.some(x => x.c === r.country && x.f === f && Math.abs(x.ms - r.ms) < gap)) put(r); }
   for (const a of auctions) { const ms = fin(a.ms) ? a.ms : Date.parse(a.date + 'T18:00:00Z'); if (a.type === 'Bill' || !(ms <= to)) continue;
     put({ country: 'US', event: a.term + ' Treasury ' + String(a.type).toLowerCase().replace('tips', 'TIPS') + ' auction' + (a.reopening ? ' (reopening)' : ''), impact: 'low', kind: 'auction', ms, source: 'treasury', timeTentative: !fin(a.ms), note: a.amountB ? '$' + a.amountB + 'bn' : null }); }
   for (const f of fiscal) if (Number(f.ms) >= from && Number(f.ms) <= to + 60 * 864e5) put({ country: f.country, event: f.title, impact: 'high', kind: 'fiscal', ms: Number(f.ms), source: 'fiscal' });

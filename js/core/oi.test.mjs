@@ -44,3 +44,12 @@ assert.equal(await OI.readKey(fake({ oi_history: new Error('down') }), 'oi_histo
 await assert.rejects(OI.readKey(fake({ oi_history: new Error('down') }), 'oi_history'));
 await assert.rejects(OI.readKey(fake({ oi_store_cmdty: '{bad' }), 'oi_store_cmdty', { kvSafe: true }));
 console.log('core oi: ok');
+// a lopsided front expiry does not withhold a whole book with both sides (GBP/USD, 2026-12-22); a book of a few dozen contracts is withheld as thin (the Dow)
+{
+  const { qualityOf, marketOf, coreStore } = await import('./oi.js');
+  const m = (o, bookOI) => ({ key: 'X', oiAsOf: '2026-12-22', spot: 1.27, callWall: 1.28, putWall: 1.26, maxPain: 1.27, totalCallOI: 792, totalPutOI: 35842, pcRatio: 45.26, gamma: { bookOI }, ...o }), now = Date.parse('2026-12-23T12:00:00Z');
+  if (qualityOf(m({}, { calls: 20430, puts: 71125 }), now).status !== 'warn') throw new Error('a real lopsided expiry must warn, not fail');
+  if (qualityOf(m({}, { calls: 100, puts: 71125 }), now).status !== 'fail') throw new Error('one side missing from the whole book must fail');
+  const thin = qualityOf(m({ callWall: 0, putWall: 0, pcRatio: 0.2 }, { calls: 40, puts: 0 }), now);
+  if (thin.status !== 'fail' || !/only 40 contracts/.test(JSON.stringify(thin.issues))) throw new Error('a thin book must say so');
+}

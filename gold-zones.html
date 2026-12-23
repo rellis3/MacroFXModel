@@ -1218,7 +1218,7 @@ function _updateStatusBar() {
   if (_bot === 'oi') {
     const reg = d?.regime || 'NEUTRAL';
     const bEl = document.getElementById('gzBiasBadge');
-    bEl.textContent = `Regime ${reg}`;
+    bEl.textContent = reg === 'PIN' ? 'Bot: long-gamma plan' : reg === 'BREAKOUT' ? 'Bot: short-gamma plan' : 'Bot: no gamma plan';
     bEl.className   = `gz-badge ${reg === 'PIN' ? 'bull' : reg === 'BREAKOUT' ? 'bear' : 'neutral'}`;
     document.getElementById('gzSessionBadge').textContent = d?.maxPain != null ? `Max pain ${_fmt(d.maxPain)}` : 'Max pain —';
     document.getElementById('gzBotStateBadge').textContent = `Bot: ${st?.state || (st?.paper_mode === false ? 'LIVE' : 'paper')}`;
@@ -1262,10 +1262,10 @@ function _updateStats() {
 
   if (_bot === 'oi') {
     const reg = d?.regime || 'NEUTRAL';
-    document.getElementById('gsBias').textContent = reg;
+    document.getElementById('gsBias').textContent = reg === 'PIN' ? 'Long gamma' : reg === 'BREAKOUT' ? 'Short gamma' : 'No read';
     document.getElementById('gsBias').style.color = reg === 'PIN' ? 'var(--green)' : reg === 'BREAKOUT' ? 'var(--red)' : 'var(--text)';
-    document.getElementById('gsBiasConf').textContent = reg === 'PIN' ? 'long gamma · fade walls'
-      : reg === 'BREAKOUT' ? 'short gamma · follow breaks' : 'flat gamma';
+    document.getElementById('gsBiasConf').textContent = reg === 'PIN' ? 'the bot reads long gamma: its plan fades the walls'
+      : reg === 'BREAKOUT' ? 'the bot reads short gamma: its plan follows breaks' : 'the bot reads no gamma sign';
     const px = _currentPrice || d?.spot;
     document.getElementById('gsVwap').textContent = d?.maxPain != null ? _fmt(d.maxPain) : '—';
     document.getElementById('gsPoc').textContent  = (d?.maxPain != null && px) ? `${px > d.maxPain ? '▲ +' : '▼ '}${_pips(px - d.maxPain).toFixed(0)}p vs pin` : 'max pain';

@@ -31,7 +31,8 @@ export const QUALITY = [
   { id: 'book', what: 'the book holds open interest (calls + puts > 0)', fail: 'empty: no OI parsed' },
   { id: 'walls', what: 'call and put walls within 25% of spot', warn: 'beyond 25%', fail: 'beyond 60% (a price-scale or contract fault)' },
   { id: 'max-pain', what: 'max pain within 25% of spot', warn: 'beyond 25%', fail: 'beyond 60% (a price-scale or contract fault)' },
-  { id: 'pc', what: 'the put/call ratio is 0-10', warn: '10 to 20', fail: 'above 20 (one side of the book did not parse: GBP/USD read 46 on 2026-12-22 with 777 calls against 35,771 puts) or negative' },
+  { id: 'thin', what: 'the whole listed book holds at least 500 contracts', fail: 'fewer: too few options trade for walls or gamma to mean anything (the Dow, 61 on 2026-12-22)' },
+  { id: 'pc', what: 'the put/call ratio is 0-10', warn: '10 to 20, or beyond on the front expiry alone while the whole book has both sides (a real lopsided expiry: GBP/USD 792 calls against 35,842 puts in one weekly, 2026-12-22)', fail: 'above 20 on the whole book too (one side did not parse) or negative' },
   { id: 'basis', what: 'the store’s futures basis within 10% of spot (commodity carry between contract months is real)', warn: 'beyond 10% (a roll or a stale leg)' },
   { id: 'warning', what: 'the pipeline raised no data warning', warn: 'it did (shown as written)' },
 ];
@@ -108,18 +109,24 @@ export function marketOf(key, v, now = Date.now()) {
 }
 
 export function qualityOf(m, now = Date.now()) {
-  const wall = Math.max(dist(m.callWall, m.spot) ?? 0, dist(m.putWall, m.spot) ?? 0);
+  const wall = Math.max(dist(m.callWall || null, m.spot) ?? 0, dist(m.putWall || null, m.spot) ?? 0);   // 0 = no wall found, not a wall at zero
   const basisPct = fin(m.basis) && fin(m.spot) && m.spot > 0 ? Math.abs(m.basis / m.spot) * 100 : null;   // the store's own basis (pair terms; inverted futures already turned)
   return Q.item([
     m.oiAsOf ? Q.onSchedule('schedule', { last: `${m.oiAsOf}T22:00:00Z`, cadenceDays: 1, market: true, label: `${m.key} OI` }, now) : Q.res('schedule', 'warn', 'no settlement day held'),
     Q.rule('book', (m.totalCallOI ?? 0) + (m.totalPutOI ?? 0) > 0, 'fail', 'no open interest parsed'),
+    m.gamma?.bookOI ? Q.rule('thin', m.gamma.bookOI.calls + m.gamma.bookOI.puts >= MIN_BOOK, 'fail', `only ${m.gamma.bookOI.calls + m.gamma.bookOI.puts} contracts are open across every listed expiry: too few for a reading`) : null,
     fin(m.callWall) || fin(m.putWall) ? Q.inRange('walls', wall, { soft: [0, 25], hard: [0, 60], unit: '% from spot' }) : null,
     Q.inRange('max-pain', dist(m.maxPain, m.spot), { soft: [0, 25], hard: [0, 60], unit: '% from spot' }),
-    Q.inRange('pc', m.pcRatio, { soft: [0, 10], hard: [0, 20] }),
+    lopsided(m) ? Q.res('pc', 'warn', `the front expiry holds ${m.totalPutOI} puts against ${m.totalCallOI} calls; the whole book is ${bookPc(m).toFixed(2)} puts per call`) : Q.inRange('pc', m.pcRatio, { soft: [0, 10], hard: [0, 20] }),
     basisPct == null ? null : Q.rule('basis', basisPct <= 10, 'warn', `futures basis ${basisPct.toFixed(2)}% of spot`),
     Q.rule('warning', !m.dataWarning, 'warn', String(m.dataWarning ?? '').slice(0, 200)),
   ]);
 }
+
+export const MIN_BOOK = 500;
+/** Put/call over the whole book, null when it was not read. */
+export const bookPc = m => { const b = m.gamma?.bookOI; return b && b.calls > 0 ? b.puts / b.calls : null; };
+const lopsided = m => fin(m.pcRatio) && m.pcRatio > 20 && fin(bookPc(m)) && bookPc(m) <= 10;
 
 const LEVELS = ['maxPain', 'callWall', 'putWall', 'callWallOI', 'putWallOI', 'gammaFlip', 'gexFlip', 'gex', 'dex', 'fullBookGex', 'pcRatio', 'expectedMove'];
 
@@ -134,7 +141,7 @@ export function coreStore({ store, cmdty } = {}, now = Date.now()) {
     if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
     const m = marketOf(k, v, now), qi = qualityOf(m, now);
     qItems[k] = qi;
-    markets[k] = qi.status === 'fail' ? { ...m, ...Object.fromEntries(LEVELS.map(f => [f, null])), regime: null, withheld: whyFail(qi), gamma: { ...m.gamma, state: null, switchPrice: null, atCapture: null, changedSinceCapture: false, hedge1pct: null, why: `the book failed its check: ${whyFail(qi)}` } } : m;
+    markets[k] = qi.status === 'fail' ? { ...m, ...Object.fromEntries(LEVELS.map(f => [f, null])), regime: null, withheld: whyFail(qi), gamma: { ...m.gamma, state: null, switchPrice: null, atCapture: null, changedSinceCapture: false, hedge1pct: null, why: /^only \d+ contracts/.test(whyFail(qi)) ? whyFail(qi) : `the book failed its check: ${whyFail(qi)}` } } : { ...m, pcRatio: lopsided(m) ? null : m.pcRatio, pcBook: fin(bookPc(m)) ? +bookPc(m).toFixed(3) : null };   // one lopsided weekly is not the market's put/call
   }
   const days = Object.values(markets).map(m => m.oiAsOf).filter(Boolean).sort();
   const newest = days.at(-1) ?? null, asOf = newest ? `${newest}T22:00:00.000Z` : null;

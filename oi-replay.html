@@ -162,7 +162,7 @@ function renderCfg() {
     <span class="chip" data-all="1">all</span><span class="chip" data-all="0">none</span>`;
   const g = cfg.regime, r = cfg.retest;
   $('cfgAn').innerHTML = `<span class="k">Analysis</span>
-    <span class="box"><span class="chip main ${g.on ? 'on' : ''}" data-opt="regime.on" title="Shade each day above / below the chosen flip from the capture; the neutral band is ± this many day-moves around it">Gamma regime</span>
+    <span class="box"><span class="chip main ${g.on ? 'on' : ''}" data-opt="regime.on" title="A replay of the book you choose, not today's gamma state (that is on the desk). Shade each day above / below the chosen flip from the capture; the neutral band is ± this many day-moves around it">Gamma regime</span>
       ${seg('regime.flip', [['gamma', 'γ flip'], ['gex', 'GEX flip']], g.flip)} ${seg('regime.book', [['main', 'main'], ['day', 'day'], ['range', 'DTE range']], g.book)}
       <span class="small">band ±</span>${numIn('regime.band', g.band, 0.05, 'neutral band, × the one-day move')}<span class="small">dm</span></span>
     <span class="box"><span class="chip main ${r.on ? 'on' : ''}" data-opt="retest.on" title="The bot's flip break-and-retest, replayed on 1m bars from the capture: a 1m close through the flip, back to the line, a 1m close away -> enter at the next bar's open">Flip retest</span>

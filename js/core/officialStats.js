@@ -19,7 +19,9 @@ export const HOSTS = ['www.mof.go.jp', 'api.statistiken.bundesbank.de', 'www.ban
   'www.stat-search.boj.or.jp', 'www.ons.gov.uk', 'www150.statcan.gc.ca', 'ec.europa.eu', 'sdmx.oecd.org', 'stats.bis.org', 'api.imf.org',
   'obr.uk', 'www.gov.uk',
   // 2026-12-23: the Australian Bureau of Statistics' release pages and workbooks (js/core/nationalStats.js)
-  'www.abs.gov.au'];
+  'www.abs.gov.au',
+  // 2026-12-23: the offices' release schedules (js/core/officialCalendar.js)
+  'www.stats.govt.nz', 'www.stat.go.jp', 'www.esri.cao.go.jp', 'api.beta.ons.gov.uk', 'apps.bea.gov'];
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MOF = 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/';
@@ -55,6 +57,16 @@ export const URLS = {
   valetGroup: id => `https://www.bankofcanada.ca/valet/groups/${id}/json`,
   /** The latest release page of an ABS statistic, topic e.g. 'economy/finance/monthly-household-spending-indicator'; it links that release's workbooks. */
   absRelease: topic => `https://www.abs.gov.au/statistics/${topic}/latest-release`,
+  /** The offices' own release schedules (js/core/officialCalendar.js). ABS month 'YYYYMM'. */
+  absCalendar: month => `https://www.abs.gov.au/release-calendar/future-releases-calendar/${month}`,
+  statsNzCalendar: 'https://www.stats.govt.nz/release-calendar/calendar-export',
+  eurostatCalendar: 'https://ec.europa.eu/eurostat/o/calendars/eventsIcal?theme=0&category=0',
+  jpCpiSchedule: 'https://www.stat.go.jp/english/data/cpi/1582.html',
+  jpLabourSchedule: 'https://www.stat.go.jp/english/data/roudou/1543.html',
+  jpGdpSchedule: 'https://www.esri.cao.go.jp/en/sna/kouhyou/kouhyou_top.html',
+  onsCalendar: query => `https://api.beta.ons.gov.uk/v1/search/releases?limit=100&release-type=type-upcoming&query=${encodeURIComponent(query)}`,
+  statcanSchedule: 'https://www150.statcan.gc.ca/n1/dai-quo/ssi/homepage/schedule-key_indicators-eng.json',
+  beaSchedule: 'https://apps.bea.gov/API/signup/release_dates.json',
   /** ONS time series JSON, e.g. ('economy/inflationandpriceindices', 'd7g7', 'mm23'). */
   ons: (path, id, dataset) => `https://www.ons.gov.uk/${path}/timeseries/${id}/${dataset}/data`,
   /** StatCan WDS vector query (asked by POST with a JSON body). */

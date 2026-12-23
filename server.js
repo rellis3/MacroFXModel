@@ -24459,10 +24459,12 @@ async function _coreEventCalendarStore() {
   if (_coreEcMemo.body && Date.now() - _coreEcMemo.at < 5 * 60_000) return _coreEcMemo.body;
   return _coreEcMemo.p ??= (async () => {
     const EC = await import('./js/core/eventCalendar.js'), now = Date.now(), soft = (what, f) => Promise.resolve().then(f).catch(e => { console.warn('[core event-calendar]', what, e.message); return null; });
-    const [res, eco, history, auctions, FE, RI, BC, book] = await Promise.all([_fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), soft('releases', () => _wbEcoGet(EC.BACK_DAYS, EC.AHEAD_DAYS, { far: true })), soft('store', () => _readSurpriseStore()),
+    const [res, eco, stored, auctions, FE, RI, BC, book, OC] = await Promise.all([_fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), soft('releases', () => _wbEcoGet(EC.BACK_DAYS, EC.AHEAD_DAYS, { far: true })), soft('store', () => _readSurpriseStore()),
       soft('auctions', () => _treasuryAuctionRows()), soft('fiscal', () => import('./js/fiscalEvents.js')),
-      import('./js/releaseImpact.js'), import('./js/core/biasCall.js'), soft('release book', () => import('./js/core/releaseBook.js').then(m => m.loadBook()))]);
-    const body = EC.coreStore(res, now, { eco: eco?.rows ?? res?.events ?? [], history: history ?? [], meetings: _cah.cbDecisions({ from: now, to: now + 120 * 864e5 }), auctions: auctions ?? [], fiscal: FE?.FISCAL_EVENTS ?? [],
+      import('./js/releaseImpact.js'), import('./js/core/biasCall.js'), soft('release book', () => import('./js/core/releaseBook.js').then(m => m.loadBook())),
+      soft('official dates', () => import('./js/core/officialCalendar.js').then(async m => ({ ...await m.officialCalendar({ kv }), past: m.SWISS_PAST })))]);
+    const history = [...(OC?.past ?? []), ...(stored ?? [])];
+    const body = EC.coreStore(res, now, { eco: eco?.rows ?? res?.events ?? [], history, meetings: _cah.cbDecisions({ from: now, to: now + 120 * 864e5 }), auctions: auctions ?? [], fiscal: FE?.FISCAL_EVENTS ?? [], official: OC?.rows ?? [], officialSources: OC?.sources ?? [],
       impactOf: rows => RI.impactByMarket(book, rows, BC.DESK_MARKETS, now), releaseImpactOf: rows => RI.impactByRelease(book, rows, now) });
     _coreEcMemo = { at: Date.now(), body, p: null };
     return body;
@@ -49664,9 +49666,8 @@ app.get('/theory-lab/capstone-board.json', async (req, res) => {
   })();
   let gamma = null;
   try {
-    const o = await _cogOiFor('NAS100_USD');
-    const g = o?.exposures?.gex;
-    if (Number.isFinite(g) && g !== 0 && Number.isFinite(o.savedAtMs)) gamma = { date: new Date(o.savedAtMs).toISOString().slice(0, 10), sign: g > 0 ? 'long' : 'short' };
+    const { gammaStateOf } = await import('./js/gammaState.js'), g = gammaStateOf('NAS100_USD', await _cogOiFor('NAS100_USD'));   // the site's one gamma state (2026-12-23; the main expiry alone before)
+    if (g.state && Number.isFinite(g.capturedAt)) gamma = { date: new Date(g.capturedAt).toISOString().slice(0, 10), sign: g.state };
   } catch { /* no options book: the page leaves the gamma line blank */ }
   res.set('Cache-Control', 'no-cache').json({
     vol: { vix: pt(bs('vix')), vix9d: pt(bs('vix9d')), vix3m: pt(bs('vix3m')), skew: pt(bs('skew')), spx: pt(bs('spx'), 1), rv20, nqGamma: gamma },
@@ -49683,6 +49684,19 @@ app.get('/theory-lab/capstone-board.json', async (req, res) => {
   });
 });
 
+// A page in the menu's Null or Retired list says so at the top (js/pageVerdicts.js reads the menu itself, 2026-12-23).
+let _pageStandings = null;
+app.use(async (req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  try {
+    const m = /^\/([\w-]+)(?:\.html)?$/.exec(req.path); if (!m) return next();
+    const V = await import('./js/pageVerdicts.js');
+    _pageStandings ??= V.pageStandings(await fs.promises.readFile(path.join(__dirname, 'js/commandHub.js'), 'utf8'));
+    const s = _pageStandings.get(`${m[1]}.html`); if (!s) return next();
+    res.set('Cache-Control', 'no-cache').type('html').send(V.withStanding(await fs.promises.readFile(path.join(__dirname, `${m[1]}.html`), 'utf8'), s));
+  } catch { next(); }
+});
+
 // Dashboard static assets — served from project root.
 // journal.html and backtest.html are served as-is; index.html is the fallback.
 app.use(express.static(__dirname, {
@@ -49697,8 +49711,8 @@ app.use(express.static(__dirname, {
   },
 }));
 
-// SPA fallback — catches clean URLs not matched by express.static
-app.get('*', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+// An address that is no page says so (2026-12-23). Before, every mistyped address answered 200 with the old front page.
+app.get('*', async (req, res) => { const { notFoundPage } = await import('./js/pageVerdicts.js'); res.status(404).type('html').send(notFoundPage(req.path)); });
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
 
