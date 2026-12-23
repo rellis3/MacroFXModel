@@ -16,7 +16,7 @@ export const PLAIN = {
   rates_cb: 'the rates read', yields_curve: 'the yields read', events_news: 'the events read', macro_economy: 'the economy read', cot_positioning: 'the positioning read', evidence_memory: 'past tests',
   ol_rem: 'range left below', oh_rem: 'range left above', ol_vs_med: 'move down against its usual', oh_vs_med: 'move up against its usual', hl_vs_med: 'range against its usual',
   hl_median: 'usual daily range', hl_p50: 'usual daily range', hl_75: 'big-day range', hl_p75: 'big-day range', hl_5d: 'usual 5-day range', vol_annual: 'yearly volatility', vol_pct: 'volatility rank',
-  cone_5d: '5-day volatility rank', cone_21d: '21-day volatility rank', risk_on: 'risk-on', risk_off: 'risk-off', expectP75: 'chance of a big day', hlP50: 'usual daily range',
+  cone_5d: '5-day volatility rank', cone_21d: '21-day volatility rank', expectP75: 'chance of a big day', hlP50: 'usual daily range',
 };
 const escRx = s => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const FEED_KEYS = Object.keys(FEED_LABEL).filter(k => /[/-]/.test(k)).sort((a, b) => b.length - a.length);
@@ -30,7 +30,7 @@ export function plainNames(text) {
   s = s.replace(/\s*[[(]([^\][()]*)[\])]/g, (m, inner) => (inner.trim() && isCite(inner) ? '' : m));
   s = s.replace(/\b([a-z]+(?:_[a-z0-9]+)+)\/[a-z][a-z-]+(?:\/[a-z][a-z-]+)?\b/g, (m, a) => (a in PLAIN ? a : m));   // "rates_cb/policy-rates": the analyst is enough
   s = s.replace(FEED_RX, m => FEED_LABEL[m]);
-  s = s.replace(/\b[a-z]+(?:_[a-z0-9]+)+\b|\bexpectP75\b|\bhlP50\b/g, m => PLAIN[m] ?? m.replace(/_/g, ' '));
+  s = s.replace(/\b[a-z]+(?:_[a-z0-9]+)+\b|\bexpectP75\b|\bhlP50\b/g, m => PLAIN[m] ?? (/^risk_o/.test(m) ? m.replace('_', '-') : m.replace(/_/g, ' ')));
   s = s.replace(/\bp50\b/g, 'median').replace(/\bp75\b/g, 'big-day').replace(/\bp90\b/g, 'extreme');
   s = s.replace(/\bat\/below\b/g, 'at or below').replace(/, grade U\b|\(grade U[^)]*\)/g, '').replace(/^[a-z]/, m => m.toUpperCase());
   return s.replace(/\bthe the\b/gi, 'the').replace(/\s+([.,;:])/g, '$1').replace(/\s{2,}/g, ' ').trim();

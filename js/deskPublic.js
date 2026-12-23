@@ -121,14 +121,15 @@ export function publicCard(own, row, extra = null) {
  */
 export function publicBook(book, snap, { commentary = null, core = null } = {}) {
   // core = the run's stored core facts (run.coreFacts): the public tone and the first lines of the summary are the core's, never the desk's own ruling
-  const risk = core?.risk?.word ?? null, TONE = { 'risk-on': 'risk_on', 'risk-off': 'risk_off', neutral: 'mixed' };
+  const risk = core?.risk?.word ?? null;
+  const coreTone = risk ? (risk === 'neutral' ? 'mixed' : risk.replace('-', '_')) : null;   // the core's own word in the book's old spelling
   const b = book ?? {}, own = b.instruments ?? {}, calls = snap?.calls ?? {};
   const names = [...new Set([...Object.keys(own), ...Object.keys(calls)])];
   const instruments = Object.fromEntries(names.map(n => [n, publicCard(own[n] ?? null, snap ? calls[n] ?? { call: 'NO VIEW', label: 'NO VIEW', why: 'not a market the bias system answers for' } : null, commentary?.[n] ?? null)]));
   const cards = Object.values(instruments), n = t => cards.filter(c => c.evidence?.tag === t && (c.call === 'LONG' || c.call === 'SHORT')).length;
   return {
     headline: plainField(b.headline, { max: 40, risk }) || (snap ? `${n('V') + n('U') ? `${n('V') + n('U')} of ${cards.length} markets carry a call` : 'No market carries a call'} this morning; ${n('V') ? `${n('V')} on a validated rule` : 'none on a validated rule'}.` : ''),
-    global: { ...(b.global ?? {}), tone: (risk && TONE[risk]) ?? b.global?.tone ?? 'mixed', toneFrom: risk ? 'core risk state' : 'desk',
+    global: { ...(b.global ?? {}), tone: coreTone ?? b.global?.tone ?? 'mixed', toneFrom: risk ? 'core risk state' : 'desk',
       summary: risk ? [core.risk.line, core.credit?.line].filter(Boolean).join(' ') : plainField(b.global?.summary, { max: 90 }) },
     currencies: Object.fromEntries(Object.entries(b.currencies ?? {}).map(([c, v]) => [c, { ...v, why: plainField(v?.why, { max: 45, risk }), label: 'desk commentary, untested' }])),
     currenciesLabel: 'The desk\'s currency read: desk commentary, untested. It is not the call on any pair.',
