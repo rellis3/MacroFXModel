@@ -39,3 +39,34 @@ programme.
 ## Output
 
 `analysis/output/holdout/STABILITY.md`, `analysis/output/holdout/SEAL.md`; script `scripts/forecast_history/stability.py`.
+
+## Amendment H1 (2026-12-23): what counts as a pass, written before the holdout is opened
+
+The plan above lists three things to compute and no pass mark for the first two. The owner decided on 2026-12-23 that every range on the site moves to the
+chosen line (service flag `chosenRangeLine`, js/core/rangeLine.js) **only if this test passes**, so the mark is fixed here. It is the rule the same forecast
+already had to meet in forge/FORECAST_FIX_PREREG.md, not a new one.
+
+**Compared:** the chosen line (frozen files above) against the plain export line the site draws today (`ladder_flat`), on the same instrument-days after
+2026-08-21, every instrument that has both. Pinball loss over HL, OH and OL at p50 / p75 / p90, each day weighted equally; interval from resampling whole days in
+blocks of 5 sessions (2,000 draws).
+
+**PASS needs all four:**
+1. the pooled ratio chosen / plain has its whole 95% interval below 1;
+2. the largest |HL p75 exceedance - 25%| across quiet / normal / busy (terciles of the plain sigma against its own trailing 250-session median, cut points from
+   data before 2026-08-22) is smaller for the chosen line than for the plain line;
+3. the point ratio is at most 1.005 in every class (FX majors, FX crosses, gold, indices);
+4. the single-bar stop-crossing rate at each class's minimum stop is at most 5%.
+
+**Otherwise:** any of 2-4 failing, or a point ratio at or above 1, is a FAIL: the switch stays off. A point ratio below 1 whose interval includes 1, with 2-4
+met, is UNDERPOWERED: the switch stays off and the owner is told so in those words. No re-run with other settings.
+
+**Not covered:** WTI and Brent. The chosen line has no fit for them and the OVX layer was validated on ladder-v2 only (cboe-vol-range-ovx-*), so they stay as they
+are whatever this test says.
+
+**What has already been seen of this period (so the test is not a clean first look):** the live forward scorecard (/api/forecast-scorecard, 27 sessions from
+2026-11-16) shows the chosen line about 6% better on pinball with its p90 lines passed somewhat too often; and on 2026-12-23 the HAR shadow's 64 sessions were
+read by regime, which concerns the plain line's calibration, not the chosen line's. Both were read before this rule was written. The rule is copied from
+2026-10-06 and was not adjusted to them. Those 27 sessions are reported separately, and the verdict is also given with them left out.
+
+**Before 2027-01-04:** a script with the frozen parameters only (no fitting) is committed and tested on data up to 2026-08-21. `scripts/forecast_history/
+forecast_fix.py` and `forecast_pick.py` must not be run on later data: they refit.
