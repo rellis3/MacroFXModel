@@ -10624,8 +10624,12 @@ async function _hsBuild(date, { force = false } = {}) {
         const c = checkStory(_parseModelJson(r.text ?? _antText(r), 'helix-story'), facts, rules, { extra: pool, minStories: i === 2 ? 1 : 2 });
         if (!c.ok) { reasons.push(c.reason); if (c.kept?.length) pool = c.kept; continue; }
         // THE ONE CONSISTENCY CHECK (js/jarvis/helixConsistency.js): a contradiction with the core is a refusal reason; the stories it did not touch are kept for the next draft
-        const clash = core ? HC.contradictions(HC.storyParts(c.story), core, { strictCause: true }) : [];
-        consistency = { at: new Date().toISOString(), checked: !!core, found: clash.slice(0, 12) };
+        const found = core ? HC.contradictions(HC.storyParts(c.story), core, { strictCause: true }) : [];
+        // the two optional lines (what would show it wrong, the open question) are left off when they contradict, as checkStory does for an unsafe one; a
+        // contradiction in the thesis or a story refuses the draft
+        const clash = found.filter(x => x.where !== 'against' && x.where !== 'question');
+        for (const x of found) if (x.where === 'against' || x.where === 'question') c.story[x.where] = null;
+        consistency = { at: new Date().toISOString(), checked: !!core, found: found.slice(0, 12) };
         if (clash.length) { reasons.push(HC.refusalReason(clash)); pool = c.story.stories.filter((s, k) => !clash.some(x => x.where.startsWith(`story ${k + 1}`))); continue; }
         if (pool.length || i === 2) how = 'model, salvaged across drafts';
         // the claims checker reads the story before it is recorded (one call); a high-severity finding refuses the draft with its fix, a checker failure does not

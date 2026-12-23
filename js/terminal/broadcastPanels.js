@@ -93,7 +93,7 @@ const cleanHead = t => String(t ?? '').replace(/\s*\([^)]*tier \d\)\s*$/, '').re
  * skipped counts what was held back and why ({ noReact, against, cause, unsafe }), shown on the panel's foot.
  */
 export function windowItems(mw, n = 3) {
-  const out = [], skipped = { noReact: 0, against: 0, cause: 0, unsafe: 0 };
+  const out = [], skipped = { noReact: 0, against: 0, cause: 0, unsafe: 0 }, said = new Set();      // a headline is read once (WTI and Brent are often matched to the same one)
   for (const m of (mw?.movers ?? [])) {
     if (!m?.label || !fin(+m.move) || m.group === 'yield') continue;
     let hit = null;
@@ -103,6 +103,8 @@ export function windowItems(mw, n = 3) {
       if (c.against) { skipped.against++; continue; }
       const text = cleanHead(c.text), why = headlineClaims(text);
       if (why) { skipped[why]++; continue; }
+      if (said.has(text.toLowerCase())) continue;
+      said.add(text.toLowerCase());
       hit = { key: m.id, label: m.label, move: +m.move, unit: m.unit === 'bp' ? 'bp' : 'pct', z: fin(+m.z) ? +m.z : null, time: c.time, timing: c.timing ?? '', text, source: (/\(([^,()]+)(?:, tier \d)?\)\s*$/.exec(String(c.text)) ?? [])[1] ?? '', react: fin(+c.react) ? +c.react : null, kind: c.kind ?? 'news' };
       break;
     }
