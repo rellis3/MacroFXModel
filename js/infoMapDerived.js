@@ -5725,7 +5725,7 @@ export const DERIVED = {
     {
      "file": "atlas.html",
      "exists": true,
-     "lastModified": "2026-12-07",
+     "lastModified": "2026-12-23",
      "hub": [
       "live"
      ]
