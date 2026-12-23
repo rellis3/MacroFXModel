@@ -51,7 +51,7 @@ const OPENS = /\b(?:(?:re)?open|enter|initiate|establish|put on|scale into|trigg
 const DESK_SCORE = /\b(?:USD|EUR|GBP|JPY|AUD|NZD|CAD|CHF)\b[^.;,]{0,20}\b(?:to|at|from)\s*[+−-]\s?[12]\b(?!%|\.\d)/;
 /** Data the text itself calls stale, and the dealer-pin reading (tested null on this site: gamma-regime-trades, max pain) told as an effect. A gamma state of its own goes
  *  too: the site has one per market, the core's (js/gammaState.js), and commentary is written hours before it. */
-const STALE_OR_NULL = /\b\d{2,} days? (?:stale|old)\b|\b(?:PIN|BREAKOUT)\b|\bmax pain\b|\b(?:positive|negative|long|short) gamma\b|\bcaps? rather than break/;
+const STALE_OR_NULL = /\b\d{2,} days? (?:stale|old)\b|\b(?:PIN|BREAKOUT)\b|\bmax pain\b|\b(?:[Pp]ositive|[Nn]egative|[Ll]ong|[Ss]hort) gamma\b|\bcaps? rather than break/;
 
 /** Why a sentence may not be shown under `call`, or null. */
 export function blocked(sentence, call = null) {
