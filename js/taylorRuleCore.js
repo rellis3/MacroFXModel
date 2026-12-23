@@ -82,7 +82,7 @@ export function inputsFromStores({ cpiStore = null, labourStore = null, policy =
     const c = cpiStore?.byCcy?.[ccy], h = c?.dims?.headlineLevel;
     if (fin(h?.latestYoy)) cpi[ccy] = { value: h.latestYoy, date: h.latestDate ?? null, measure: c.source ?? (ccy === 'USD' ? 'BLS CPI-U y/y (FRED CPIAUCSL)' : ccy === 'EUR' ? 'Eurostat HICP y/y, euro area (FRED)' : ccy === 'CHF' ? 'Eurostat HICP y/y, Switzerland (FRED)' : 'CPI y/y') };
     const u = labourStore?.byCcy?.[ccy]?.dims?.unemploymentTrend;
-    if (fin(u?.latestLevel)) unemp[ccy] = { value: u.latestLevel, date: u.latestDate ?? null, measure: ccy === 'EUR' ? 'Germany, harmonised (OECD via FRED)' : ccy === 'USD' ? 'BLS U-3 (FRED UNRATE)' : 'harmonised unemployment rate (OECD via FRED)' };
+    if (fin(u?.latestLevel)) unemp[ccy] = { value: u.latestLevel, date: u.latestDate ?? null, measure: u.source ?? (ccy === 'EUR' ? 'Germany, harmonised (OECD via FRED)' : ccy === 'USD' ? 'BLS U-3 (FRED UNRATE)' : 'harmonised unemployment rate (OECD via FRED)') };
     const m = cbx?.banks?.[ccy]?.m12;
     if (market && fin(m?.rate)) market[ccy] = { rate: m.rate, month: m.month ?? null, source: cbx.banks[ccy].source ?? null, asOf: cbx.asOf ?? null };
   }

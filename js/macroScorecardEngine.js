@@ -28,6 +28,14 @@
 // — a currency without a scored latest meeting scores on its remaining dimensions, same
 // "average whatever's available" pattern every per-engine composite here
 // already uses for partial coverage.
+//
+// INPUT-SOURCE CHANGE, 2026-12-23 (owner: the release pages current for every country). Several inputs moved from FRED's late or stopped copies to the
+// statistics offices and the OECD's own service (js/core/nationalStats.js names each, with its largest difference from the series it replaces), and producer
+// prices now exist for EUR, GBP, JPY, CAD, CHF and AUD, consumer confidence for CAD, retail sales for CAD and AUD, CPI for NZD. No factor, weight, budget or
+// formula in this file changed. Added beside the scores: `release` (the period each input describes, its age, whether it is behind) and `behind`;
+// neither is read by the composite. A history row (macro_scorecard history) from this date on is scored on the new inputs.
+import { releaseAge } from './releaseAge.js';
+
 export const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD'];
 
 // ── Staleness gate ──────────────────────────────────────────────────────────
@@ -65,6 +73,8 @@ export const MAX_AGE_DAYS = {
   rateDiff: 130,           // monthly
 };
 export const DEFAULT_MAX_AGE_DAYS = 120;
+/** The cadence a dimension is read at when its engine does not say (only for the visible age, never for the staleness gate). */
+export const DIM_CADENCE = { gdp: 'quarterly', cbSentiment: 'meeting' };
 
 // Budgets by CADENCE, which override the per-dimension ones above whenever the
 // engine tells us how often its series actually publishes.
@@ -200,7 +210,17 @@ export function readDim(key, v, now = Date.now()) {
   return {
     score, asOf: v.asOf, ageDays, maxAgeDays, cadence: v.cadence ?? null,
     stale: ageDays > maxAgeDays,
+    parts: v.parts ?? null,
   };
+}
+
+/** How many releases behind one dimension is (js/releaseAge.js), or null without a date. Information only: `stale` still decides what is scored.
+ *  A dimension built from several series (labour) names the parts that are behind in `partsBehind` and is itself behind when one of them is. */
+export function releaseOf(key, d, now = Date.now()) {
+  const cadence = d.cadence ?? DIM_CADENCE[key] ?? 'monthly', a = d.score == null ? null : releaseAge(d.asOf, cadence, now); if (!a) return null;
+  const partsBehind = Object.entries(d.parts ?? {}).map(([part, p]) => ({ part, ...(releaseAge(p.asOf, p.cadence ?? cadence, now) ?? {}) })).filter(p => p.behind)
+    .map(({ part, asOf, period, missed }) => ({ part, asOf, period, missed }));
+  return { ...a, behind: a.behind || partsBehind.length > 0, ...(partsBehind.length ? { partsBehind } : {}) };
 }
 
 // One currency's composite: `dims` = plain object of {dimKey: score|null},
@@ -217,7 +237,8 @@ export function scorecardForCcy(ccy, dims = {}, now = Date.now()) {
   const used = read.filter(([, d]) => d.score != null && !d.stale);
   const composite = used.length
     ? round2(used.reduce((s, [, d]) => s + d.score, 0) / used.length) : null;
-  const flat = {}, asOf = {}, ageDays = {};
+  const flat = {}, asOf = {}, ageDays = {}, release = {};
+  for (const [k, d] of read) { const a = releaseOf(k, d, now); if (a) release[k] = a; }
   for (const [k, d] of read) { flat[k] = d.score; asOf[k] = d.asOf; ageDays[k] = d.ageDays; }
   // Factor roll-up is now the PRIMARY read; `composite` below is derived from it
   // rather than from a flat mean over dimensions, so rates no longer gets triple
@@ -235,6 +256,8 @@ export function scorecardForCcy(ccy, dims = {}, now = Date.now()) {
     dominant: dominantFactor(factors),
     coverage: used.map(([k]) => k),
     dims: flat, asOf, ageDays,
+    // the visible age of every input: { period 'Jul 2026', cadence, ageDays, missed, behind }; behind = more than two releases late
+    release, behind: Object.keys(release).filter(k => release[k].behind),
     stale: read.filter(([, d]) => d.stale)
       .map(([k, d]) => ({ dim: k, asOf: d.asOf, ageDays: d.ageDays, maxAgeDays: d.maxAgeDays, score: d.score })),
   };
@@ -254,7 +277,9 @@ export function buildScorecard(byCcyDims = {}, now = Date.now()) {
   for (const r of rows) for (const st of r.stale) {
     (staleDims[st.dim] ||= []).push({ ccy: r.ccy, asOf: st.asOf, ageDays: st.ageDays });
   }
-  return { ranked, uncovered, staleDims, staleCount: rows.reduce((n, r) => n + r.stale.length, 0) };
+  const behindDims = {};
+  for (const r of rows) for (const k of r.behind) (behindDims[k] ||= []).push({ ccy: r.ccy, ...r.release[k] });
+  return { ranked, uncovered, staleDims, staleCount: rows.reduce((n, r) => n + r.stale.length, 0), behindDims, behindCount: rows.reduce((n, r) => n + r.behind.length, 0) };
 }
 
 /**

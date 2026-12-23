@@ -89,14 +89,14 @@ const zToScore = z => (z == null ? null : round2(clip(z / 2.5)));
 // "latest" reading; the underlying z-score math still runs on the raw value.
 const round2 = v => (v == null ? null : +v.toFixed(2));
 
-export function gdpScore(obsMap) {
+export function gdpScore(obsMap, meta = null) {
   const series = toSeries(obsMap);
   const latest = series.at(-1);
   const prev = series.at(-2);
   if (series.length < 8) return { latestGrowth: round2(latest?.value), latestDate: latest?.date ?? null, z: null, score: null, recessionFlag: false };
   const z = latestZScore(series.map(p => p.value));
   const recessionFlag = latest?.value < 0 && prev?.value < 0;
-  return { latestGrowth: round2(latest?.value), latestDate: latest?.date ?? null, z, score: zToScore(z), recessionFlag };
+  return { latestGrowth: round2(latest?.value), latestDate: latest?.date ?? null, z, score: zToScore(z), recessionFlag, ...(meta?.source ? { source: meta.source } : {}) };
 }
 
 // Fetch the one configured series for one currency. Never throws — a
@@ -114,7 +114,9 @@ export function qoqFromLevel(levelMap) {
   return out;
 }
 
-export async function fetchGdpData(ccy, fredKey, fromDate = '1995-01-01') {
+export async function fetchGdpData(ccy, fredKey, fromDate = '1995-01-01', { nat } = {}) {
+  // 2026-12-23: NZD from the OECD's own service, a quarter ahead of FRED's copy (js/core/nationalStats.js); FRED is used when that read fails
+  if (nat?.growth?.obs) { const n = nat.growth; return { data: n.obs, meta: n.meta, availability: [{ series: n.meta.series, n: n.obs.size, national: true, ...(n.error ? { error: n.error, fetchedAt: n.fetchedAt } : {}) }] }; }
   const seriesId = GDP_UNIVERSE[ccy];
   if (!seriesId) throw new Error(`No GDP series configured for ${ccy}`);
   try {

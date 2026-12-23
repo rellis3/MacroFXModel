@@ -53,6 +53,12 @@ test('readings: each arrow compares a reading with its own anchor, with a word b
   assert.equal(eur.find(x => x.key === 'growth').arrow, 'down'); assert.match(eur.find(x => x.key === 'growth').value, /recession flag on/); assert.equal(eur.find(x => x.key === 'prices').word, 'near target');
   assert.ok(gbp.every(x => x.arrow === null), 'no feed, no arrow');
 });
+test('economiesHtml: every reading shows its period, and one more than two releases late says so in the text', () => {
+  const w = worldEconomies({ retail: { byCcy: { USD: { dims: { headline: { latestYoy: 2.5, latestDate: '2026-07-01', cadence: 'monthly' } } }, NZD: { dims: { headline: { latestYoy: 3.4, latestDate: '2026-07-01', cadence: 'quarterly' } } }, AUD: { dims: { headline: { latestYoy: 6, latestDate: '2026-10-01', cadence: 'monthly', differs: 'dollar turnover' } } } } },
+    labor: { byCcy: { CAD: { dims: { unemploymentTrend: { latestLevel: 6.4, latestDate: '2026-11-01', cadence: 'monthly' }, wageGrowth: { latestYoyPct: -1.9, latestDate: '2026-06-01', cadence: 'monthly' } } } } } });
+  const h = economiesHtml(w, '2026-12-23');
+  assert.match(h, /in-age behind"[^>]*>Jul 2026, behind</); assert.match(h, /in-age"[^>]*>Q3 2026</); assert.match(h, />Nov 2026<\/span> <span class="in-chip in-age behind"[^>]*>wages Jun 2026, behind</); assert.match(h, /in dollars, prices included/);
+});
 test('economiesHtml: eight tiles, arrows with words, the bank stance and inverted curve chips, a no-feed line, levels-not-trends wording, no hard-coded colours, escaped', () => {
   const h = economiesHtml(world(), '2026-11-15');
   assert.equal((h.match(/class="in-gcard"/g) ?? []).length, 8); assert.match(h, /▲/); assert.match(h, /▼/); assert.match(h, /no feed/); assert.match(h, /bank: hawkish/); assert.match(h, /curve inverted/);

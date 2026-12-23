@@ -40,12 +40,12 @@ export function worldEconomies({ cpi, gdp, labor, retail, conf, trade, real, cur
       ccy,
       growth: g && num(g.latestGrowth) !== null ? { v: g.latestGrowth, date: g.latestDate, z: num(g.z), recession: !!g.recessionFlag } : null,
       inflation: c.headlineLevel || c.coreLevel
-        ? { head: num(c.headlineLevel?.latestYoy), core: num(c.coreLevel?.latestYoy), target: num(c.headlineLevel?.target ?? c.coreLevel?.target), date: c.headlineLevel?.latestDate ?? c.coreLevel?.latestDate }
+        ? { head: num(c.headlineLevel?.latestYoy), core: num(c.coreLevel?.latestYoy), target: num(c.headlineLevel?.target ?? c.coreLevel?.target), date: c.headlineLevel?.latestDate ?? c.coreLevel?.latestDate, cadence: c.headlineLevel?.cadence ?? by(cpi)[ccy]?.cadence ?? null }
         : null,
       jobs: l.unemploymentTrend || l.wageGrowth
-        ? { unemp: num(l.unemploymentTrend?.latestLevel), unempDate: l.unemploymentTrend?.latestDate, wage: num(l.wageGrowth?.latestYoyPct), wageDate: l.wageGrowth?.latestDate, payroll: num(l.payrollGrowth?.latestChange) }
+        ? { unemp: num(l.unemploymentTrend?.latestLevel), unempDate: l.unemploymentTrend?.latestDate, unempCadence: l.unemploymentTrend?.cadence ?? null, wage: num(l.wageGrowth?.latestYoyPct), wageDate: l.wageGrowth?.latestDate, wageCadence: l.wageGrowth?.cadence ?? null, payroll: num(l.payrollGrowth?.latestChange) }
         : null,
-      spending: r.headline && num(r.headline.latestYoy) !== null ? { v: r.headline.latestYoy, date: r.headline.latestDate } : null,
+      spending: r.headline && num(r.headline.latestYoy) !== null ? { v: r.headline.latestYoy, date: r.headline.latestDate, cadence: r.headline.cadence ?? by(retail)[ccy]?.cadence ?? null, differs: r.headline.differs ?? null } : null,
       confidence: cf && num(cf.latestValue) !== null ? { v: cf.latestValue, z: num(cf.z), date: cf.latestDate } : null,
       trade: t && num(t.latestValue) !== null ? { v: t.latestValue, surplus: !!t.surplus, date: t.latestDate } : null,
       real: ry && num(ry.latestReal) !== null ? { v: ry.latestReal, date: ry.latestDate } : null,

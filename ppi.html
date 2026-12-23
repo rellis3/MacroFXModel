@@ -87,9 +87,9 @@
 
 <div class="wrap">
   <div class="card">
-    <h2>USD pipeline pressure read</h2>
+    <h2>Pipeline pressure read</h2>
     <div id="body" class="empty">Loading…</div>
-    <div class="note">USD-only, deliberately: PPIFIS (BLS's headline PPI print) and PPIFES (core, ex food &amp; energy) are real, live, monthly index levels on FRED. Every non-US OECD PPI series checked was confirmed real but frozen — no new observations since roughly December 2022 — even though the national statistical offices themselves are still publishing PPI live through 2026. Building the other 7 currencies against those stale IDs would silently present 3+-year-old data as current, so this stays USD-only until a live source is found. PPI leads CPI: it captures pipeline/input cost pressure before it passes through to consumer prices, so a PPI acceleration with CPI still calm is an early-warning signal. "Trend" z-scores the latest YoY print against its own trailing history. Refresh policy: polls every 20 minutes while a new print is overdue (more than ~40 days since the last observation) and every 6 hours otherwise, stopping as soon as the observation date advances — a fixed once-a-day schedule used to fire in the early hours and therefore miss the 08:30 ET release entirely, showing the previous month all day. Source is FRED (needs FRED_KEY on the server); note the date on the print itself, not the "checked" time, is what tells you how current this is.</div>
+    <div class="note">USD is the BLS final-demand index, with core (ex food &amp; energy). EUR (Germany), GBP, JPY, CAD, CHF and AUD are each country's own headline producer price index from its statistics office, so what they cover differs: the label on each card says which. AUD is quarterly at the source. NZD has no free source that is current. PPI leads CPI: it captures pipeline/input cost pressure before it passes through to consumer prices, so a PPI acceleration with CPI still calm is an early-warning signal. "Trend" z-scores the latest YoY print against its own trailing history. Refresh policy: polls every 20 minutes while a new print is overdue (more than ~40 days since the last observation) and every 6 hours otherwise, stopping as soon as the observation date advances — a fixed once-a-day schedule used to fire in the early hours and therefore miss the 08:30 ET release entirely, showing the previous month all day. The US print comes from FRED, the others from the offices named on their cards; note the date on the print itself, not the "checked" time, is what tells you how current this is.</div>
   </div>
 </div>
 
@@ -97,6 +97,10 @@
 const $ = id => document.getElementById(id);
 const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function jget(url, opts) { const r = await fetch(url, opts); return r.json(); }
+// The period each print describes, as a visible chip ("Jul 2026", or "Jul 2026, behind" when more than two later releases should be out): js/releaseAge.js,
+// the same rule the server uses. The module loads after this script, so the cards are drawn again once it is in.
+const ageChip = (date, cadence) => (date ? (window.ageChipHtml ? window.ageChipHtml(date, cadence) : esc(date)) : '—');
+const srcNote = d => (d?.source ? `<div class="coverage-note src-note" style="font-size:11px;opacity:.75;margin-top:6px">${esc(d.source)}${d.differs ? `. Not the same measure as the others: ${esc(d.differs)}` : ''}</div>` : '');
 
 function strengthChip(score) {
   if (score == null) return '<span class="chip na">no data</span>';
@@ -115,12 +119,12 @@ function renderCcy(ccy, r) {
   const g = h?.latestYoy;
   const gCls = g == null ? 'na' : (g >= 0 ? 'pos' : 'neg');
   const core = r?.dims?.core;
-  return `<div class="ccard usd">
+  return `<div class="ccard ${ccy === 'USD' ? 'usd' : ''}">
     <div class="ctitle"><span class="ccy">${ccy}</span>${strengthChip(r?.pressure)}</div>
     <div class="growth-val ${gCls}">${g != null ? `${g > 0 ? '+' : ''}${g}%` : '—'}</div>
-    <div class="growth-lbl">Headline PPI YoY · ${esc(h?.latestDate || '—')}</div>
+    <div class="growth-lbl">Headline PPI YoY · ${ageChip(h?.latestDate, h?.cadence)}</div>${srcNote(h)}
     ${gauge(h?.score)}
-    ${core ? `<div class="subdim">Core (ex food &amp; energy): <b>${core.latestYoy != null ? `${core.latestYoy > 0 ? '+' : ''}${core.latestYoy}%` : '—'}</b> YoY · ${esc(core.latestDate || '—')}</div>` : ''}
+    ${core ? `<div class="subdim">Core (ex food &amp; energy): <b>${core.latestYoy != null ? `${core.latestYoy > 0 ? '+' : ''}${core.latestYoy}%` : '—'}</b> YoY · ${ageChip(core.latestDate, core.cadence)}</div>` : ''}
   </div>`;
 }
 
@@ -135,7 +139,8 @@ async function load() {
   // being told the opposite of the truth, so the DATA age leads and the fetch time
   // follows. PPI is monthly and lands mid-month for the prior month, so a print older
   // than ~40 days means the next one is due or already out and we have not got it.
-  const obs = r?.byCcy?.USD?.headline?.latestDate ?? null;
+  // The header speaks for the US print; every other card carries its own date chip.
+  const obs = r?.byCcy?.USD?.dims?.headline?.latestDate ?? null;
   const obsMs = obs ? Date.parse(obs + 'T00:00:00Z') : NaN;
   const ageDays = Number.isFinite(obsMs) ? Math.floor((Date.now() - obsMs) / 864e5) : null;
   // 62 days = a full print missing. PPI for month M publishes mid-M+1, so a gap of
@@ -151,7 +156,10 @@ async function load() {
     : overdue
       ? `The newest PPI observation on FRED is for ${obs}, ${ageDays} days ago — that is a full release behind. PPI is monthly and publishes mid-month for the PRIOR month, so a gap this size means a print has landed that we do not have. The server polls every 20 minutes once a new one is plausibly due, and stops as soon as the observation date advances. "Checked" is only when we last asked FRED — it is not how current the number is.`
       : `Newest PPI observation is for ${obs}, ${ageDays} days ago — normal for a monthly series. "Checked" is when we last asked FRED, not how current the number is.`;
-  $('body').innerHTML = r.byCcy?.USD ? `<div class="grid">${renderCcy('USD', r.byCcy.USD)}</div>` : `<div class="empty">No USD data yet — click Refresh.</div>`;
+  window.__drawCards = () => {
+    $('body').innerHTML = `<div class="grid">${['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF'].filter(c => r.byCcy?.[c]).map(c => renderCcy(c, r.byCcy[c])).join('')}</div>`;
+  };
+  window.__drawCards();
 }
 
 async function refreshNow() {
@@ -173,6 +181,11 @@ async function refreshNow() {
 }
 
 load();
+</script>
+<script type="module">
+  import { ageChipHtml } from './js/releaseAge.js';
+  window.ageChipHtml = ageChipHtml;
+  try { window.__drawCards?.(); } catch (e) {}
 </script>
 </body>
 </html>

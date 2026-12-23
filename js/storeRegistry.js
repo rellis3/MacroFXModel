@@ -136,6 +136,7 @@ export const STORES = {
   hmm5m_trained_params: R('5-minute HMM trained params', 14, { market: false }),
   hmm5m_macro_context: R('5-minute HMM macro context', 1),
   trade_balance_v1: R('Trade balance engine', 35, { market: false }),
+  national_stats_v1: R('Statistics-office series behind the release engines (last good copies)', 2, { market: false }),
   consumer_confidence_v1: R('Consumer confidence engine', 35, { market: false }),
   nq_qmr_validation: R('NQ QMR validation', 30, { market: false }),
   gold_perf_snapshot: R('Gold performance snapshot', 7, { market: false }),

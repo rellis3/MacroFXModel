@@ -194,6 +194,7 @@ import { validateResidualReversion as _validateResidualReversion } from './js/re
 import { backtestBasket as _trendBacktestBasket, robustness as _trendRobustness, isOosSplit as _trendIsOos, DEFAULTS as _TREND_DEFAULTS, buildPortfolioReturns as _trendBuildPortfolio, portfolioReturnsByDate as _trendReturnsByDate } from './js/trendFollowEngine.js';
 import { blendStreams as _blendStreams } from './js/streamBlend.js';
 import { runGauntlet as _runStrategyGauntlet, GAUNTLET_SPECS as _GAUNTLET_SPECS, SIGNALS as _LAB_SIGNALS } from './js/strategyLabEngine.js';
+import { createNationalStats, nationalCcys } from './js/core/nationalStats.js';
 import { fetchLaborData, laborMarketScore, LABOR_UNIVERSE, UNEMPLOYMENT_UNIT_LABEL } from './js/laborMarketEngine.js';
 import { fetchCpiData, cpiScore, CPI_UNIVERSE, LIVE_CPI, liveCpiSeries } from './js/cpiEngine.js';
 import { fetchGdpData, gdpScore, GDP_UNIVERSE } from './js/gdpEngine.js';
@@ -15611,6 +15612,9 @@ app.post('/api/beigebook/clear-stale', _beigeBookClearStale);
 // get unemployment-trend-only coverage (see that file's header for why).
 // Monthly-cadence data — refreshed once/day is more than enough, matching
 // the auto-brief's day-gate pattern rather than FOMC's 30-min poll.
+// The statistics offices' and the OECD's own series, ahead of FRED's late or stopped copies (js/core/nationalStats.js, 2026-12-23): one reader for the
+// seven engines below, keeping the last good copy of each series in KV national_stats_v1. A series it cannot read falls back to the FRED one.
+const _natStats = createNationalStats({ kv });
 const _LABOR_MARKET_KV = 'labor_market_v1';
 async function _buildLaborMarketScores() {
   const fredKey = process.env.FRED_KEY;
@@ -15618,8 +15622,8 @@ async function _buildLaborMarketScores() {
   const byCcy = {}, availability = {};
   await Promise.all(Object.keys(LABOR_UNIVERSE).map(async ccy => {
     try {
-      const { data, availability: avail } = await fetchLaborData(ccy, fredKey);
-      byCcy[ccy] = laborMarketScore(data, LABOR_UNIVERSE[ccy]);
+      const { data, availability: avail, universe } = await fetchLaborData(ccy, fredKey, undefined, { nat: await _natStats('labor', ccy) });
+      byCcy[ccy] = laborMarketScore(data, universe);
       availability[ccy] = avail;
     } catch (e) {
       availability[ccy] = [{ error: e.message }];
@@ -15682,10 +15686,10 @@ async function _buildCpiScores() {
   let stored = []; try { stored = await _readSurpriseStore(); } catch (e) { console.warn('[cpi] surprise store:', e.message); }
   await Promise.all(Object.keys(CPI_UNIVERSE).map(async ccy => {
     try {
-      const { data, availability: avail } = await fetchCpiData(ccy, fredKey);
-      const live = CPI_UNIVERSE[ccy].discontinued && LIVE_CPI[ccy] ? liveCpiSeries(stored, ccy) : null;
+      const { data, availability: avail, universe } = await fetchCpiData(ccy, fredKey, undefined, { nat: await _natStats('cpi', ccy) });
+      const live = universe.discontinued && LIVE_CPI[ccy] ? liveCpiSeries(stored, ccy) : null;
       if (live) { data.headline = live; avail.push({ factor: 'headline', series: LIVE_CPI[ccy].measure, n: live.size }); }
-      byCcy[ccy] = cpiScore(data, live ? { ...CPI_UNIVERSE[ccy], headline: { isIndex: false, quarterly: !!LIVE_CPI[ccy].quarterly }, live: LIVE_CPI[ccy] } : CPI_UNIVERSE[ccy]);
+      byCcy[ccy] = cpiScore(data, live ? { ...CPI_UNIVERSE[ccy], headline: { isIndex: false, quarterly: !!LIVE_CPI[ccy].quarterly }, live: LIVE_CPI[ccy] } : universe);
       availability[ccy] = avail;
     } catch (e) {
       availability[ccy] = [{ error: e.message }];
@@ -15741,8 +15745,8 @@ async function _buildGdpScores() {
   const byCcy = {}, availability = {};
   await Promise.all(Object.keys(GDP_UNIVERSE).map(async ccy => {
     try {
-      const { data, availability: avail } = await fetchGdpData(ccy, fredKey);
-      byCcy[ccy] = gdpScore(data);
+      const { data, availability: avail, meta } = await fetchGdpData(ccy, fredKey, undefined, { nat: await _natStats('gdp', ccy) });
+      byCcy[ccy] = gdpScore(data, meta);
       availability[ccy] = avail;
     } catch (e) {
       availability[ccy] = [{ error: e.message }];
@@ -15798,8 +15802,8 @@ async function _buildIsmScores() {
   const byCcy = {}, availability = {};
   await Promise.all(Object.keys(ISM_UNIVERSE).map(async ccy => {
     try {
-      const { data, availability: avail } = await fetchIsmData(ccy, fredKey);
-      byCcy[ccy] = ismScore(ccy, data);
+      const { data, availability: avail, universe } = await fetchIsmData(ccy, fredKey, undefined, { nat: await _natStats('ism', ccy) });
+      byCcy[ccy] = ismScore(ccy, data, universe);
       availability[ccy] = avail;
     } catch (e) {
       availability[ccy] = [{ error: e.message }];
@@ -15937,8 +15941,8 @@ async function _buildRetailSalesScores() {
   const byCcy = {}, availability = {};
   await Promise.all(Object.keys(RETAIL_SALES_UNIVERSE).map(async ccy => {
     try {
-      const { data, availability: avail } = await fetchRetailSalesData(ccy, fredKey);
-      byCcy[ccy] = retailSalesCompositeScore(data, RETAIL_SALES_UNIVERSE[ccy]);
+      const { data, availability: avail, universe } = await fetchRetailSalesData(ccy, fredKey, undefined, { nat: await _natStats('retail', ccy) });
+      byCcy[ccy] = retailSalesCompositeScore(data, universe);
       availability[ccy] = avail;
     } catch (e) {
       availability[ccy] = [{ error: e.message }];
@@ -16219,19 +16223,19 @@ svcInterval('econPollers', () => { if (process.env.FRED_KEY) _rateDiffPoller.tic
 setTimeout(() => { if (process.env.FRED_KEY) _rateDiffPoller.tick().catch(() => {}); }, 116 * 1000);
 
 // ── PPI / Pipeline Inflation Engine (see js/ppiEngine.js) ──────────────────
-// USD-only, deliberately — the non-US OECD PPI family on FRED was
-// confirmed frozen since ~Dec 2022 during research; see that file's header
-// for the full verify-before-build reasoning. Same daily-gate refresh
-// pattern as every other engine here, just over a 1-currency universe.
+// USD from FRED; EUR, GBP, JPY, CAD, CHF and AUD from their statistics offices since
+// 2026-12-23 (js/core/nationalStats.js): the OECD PPI family on FRED has been frozen
+// since ~Dec 2022. NZD has no free current source. Same refresh pattern as every
+// other engine here.
 const _PPI_KV = 'ppi_v1';
 async function _buildPpiScores() {
   const fredKey = process.env.FRED_KEY;
   if (!fredKey) throw new Error('FRED_KEY not configured');
   const byCcy = {}, availability = {};
-  await Promise.all(Object.keys(PPI_UNIVERSE).map(async ccy => {
+  await Promise.all([...new Set([...Object.keys(PPI_UNIVERSE), ...nationalCcys('ppi')])].map(async ccy => {
     try {
-      const { data, availability: avail } = await fetchPpiData(ccy, fredKey);
-      byCcy[ccy] = ppiCompositeScore(data, PPI_UNIVERSE[ccy]);
+      const { data, availability: avail, universe } = await fetchPpiData(ccy, fredKey, undefined, { nat: await _natStats('ppi', ccy) });
+      byCcy[ccy] = ppiCompositeScore(data, universe);
       availability[ccy] = avail;
     } catch (e) {
       availability[ccy] = [{ error: e.message }];
@@ -16376,10 +16380,10 @@ async function _buildConsumerConfidenceScores() {
   const fredKey = process.env.FRED_KEY;
   if (!fredKey) throw new Error('FRED_KEY not configured');
   const byCcy = {}, availability = {};
-  await Promise.all(Object.keys(CONFIDENCE_UNIVERSE).map(async ccy => {
+  await Promise.all([...new Set([...Object.keys(CONFIDENCE_UNIVERSE), ...nationalCcys('confidence')])].map(async ccy => {
     try {
-      const { data, availability: avail } = await fetchConsumerConfidenceData(ccy, fredKey);
-      byCcy[ccy] = consumerConfidenceCompositeScore(ccy, data);
+      const { data, availability: avail, meta } = await fetchConsumerConfidenceData(ccy, fredKey, undefined, { nat: await _natStats('confidence', ccy) });
+      byCcy[ccy] = consumerConfidenceCompositeScore(ccy, data, meta);
       availability[ccy] = avail;
     } catch (e) {
       availability[ccy] = [{ error: e.message }];
@@ -16496,7 +16500,9 @@ function _newestDataDate(node, depth = 0) {
 // this pass-through the engines' new cadence field would never reach readDim and the
 // budgets would silently stay cadence-blind.
 const _dim = (score, node) =>
-  (score == null ? null : { score, asOf: _newestDataDate(node), cadence: node?.cadence ?? null });
+  (score == null ? null : { score, asOf: _newestDataDate(node), cadence: node?.cadence ?? null,
+    // the date of each series behind a dimension that has several, for the visible age only (js/macroScorecardEngine.js releaseOf)
+    ...(node?.dims && Object.keys(node.dims).length > 1 ? { parts: Object.fromEntries(Object.entries(node.dims).filter(([, d]) => d?.latestDate).map(([k, d]) => [k, { asOf: d.latestDate, cadence: d.cadence ?? null }])) } : {}) });
 
 async function _buildMacroScorecard() {
   const [cpiRaw, gdpRaw, ismRaw, laborRaw, retailRaw, tradeRaw, realYieldRaw, ppiRaw, yieldCurveRaw, confidenceRaw, rateDiffRaw, cbSentiment] = await Promise.all([
@@ -16539,7 +16545,7 @@ async function _buildMacroScorecard() {
       yieldCurve: _dim(yieldCurve[ccy]?.score ?? null, yieldCurve[ccy]),
       consumerConfidence: _dim(confidence[ccy]?.confidence ?? null, confidence[ccy]),
       rateDiff: _dim(rateDiff[ccy]?.score ?? null, rateDiff[ccy]),
-      ...(ccy === 'USD' ? { ppi: _dim(ppi[ccy]?.pressure ?? null, ppi[ccy]) } : {}),
+      ...(ppi[ccy] ? { ppi: _dim(ppi[ccy].pressure ?? null, ppi[ccy]) } : {}),
     };
   }
   // staleDims/staleCount are the board-wide roll-up of dimensions excluded for
@@ -16558,7 +16564,7 @@ async function _buildMacroScorecard() {
     }
   }
 
-  const { ranked, uncovered, staleDims, staleCount } = buildMacroScorecard(byCcyDims);
+  const { ranked, uncovered, staleDims, staleCount, behindDims, behindCount } = buildMacroScorecard(byCcyDims);
   const pair = macroTopBottomPair(ranked);
   // The board one factor at a time. `composite` says who is strong; `board.driver`
   // says WHAT is separating them, which is the read every downstream consumer
@@ -16566,7 +16572,7 @@ async function _buildMacroScorecard() {
   // otherwise each have to recompute from `ranked[].factors` in its own way.
   const board = macroFactorBoard(ranked);
   return {
-    ranked, uncovered, staleDims, staleCount, pair, cbSentiment,
+    ranked, uncovered, staleDims, staleCount, behindDims, behindCount, pair, cbSentiment,
     factors: board.factors, driver: board.driver, discontinued,
     generatedAt: new Date().toISOString(),
   };

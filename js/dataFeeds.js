@@ -159,9 +159,10 @@ const HAND_FEEDS = [
   // ── Macro & releases ─────────────────────────────────────────────────────
   { id: 'econ_engines', name: 'Currency fundamentals (econ engines)', provider: 'FRED + national stats', category: 'macro',
     purpose: 'Per-currency labour, CPI, GDP, ISM, retail sales, trade, real yields, rate differentials, PPI, curve, confidence — the macro scorecard.',
-    details: '12 engines (js/*Engine.js), each with its own series set per currency.',
+    details: '12 engines (js/*Engine.js), each with its own series set per currency. Since 2026-12-23 the series FRED carries late or no longer carries come from the source: OECD (business and consumer confidence, retail volumes, AUD jobs, NZ CPI and GDP), ONS, BoJ (Tankan, producer prices), StatCan and Eurostat (producer prices), the ABS release workbooks (retail turnover, producer prices) and the Bank of Canada consumer survey (js/core/nationalStats.js).',
     refresh: 'Release poller every 10 min; each engine only refetches when its latest print is older than its due window (35 days monthly, 100 GDP). KV persists.',
-    store: 'KV labor_market_v1, cpi_v1, gdp_v1, ism_v1, retail_sales_v1, trade_balance_v1, real_yield_v1, rate_diff_v1, ppi_v1, yield_curve_v1, consumer_confidence_v1, credit_quality_v1',
+    store: 'KV labor_market_v1, cpi_v1, gdp_v1, ism_v1, retail_sales_v1, trade_balance_v1, real_yield_v1, rate_diff_v1, ppi_v1, yield_curve_v1, consumer_confidence_v1, credit_quality_v1; national_stats_v1 (last good copy of each national series)',
+    hosts: ['sdmx.oecd.org', 'www.ons.gov.uk', 'www150.statcan.gc.ca', 'ec.europa.eu', 'www.stat-search.boj.or.jp', 'www.bankofcanada.ca', 'www.abs.gov.au'],
     endpoints: ['/api/labor-market', '/api/cpi', '/api/gdp', '/api/ism', '/api/retail-sales', '/api/trade-balance', '/api/real-yield', '/api/rate-diff', '/api/ppi', '/api/yield-curve', '/api/consumer-confidence', '/api/credit-quality', '/api/macro-scorecard'],
     kvStamp: { key: 'cpi_v1', cadenceDays: 35, market: false } },
   { id: 'nowcast', name: 'Nowcasts (Cleveland Fed + GDPNow)', provider: 'Cleveland Fed · Atlanta Fed (via FRED)', category: 'macro',

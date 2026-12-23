@@ -29,8 +29,13 @@
 // Series verified via web search (this sandbox can't reach
 // api.stlouisfed.org directly, same constraint as every other fetch module
 // here) — re-verify the first time this actually runs against FRED.
+//
+// INPUT SOURCES, 2026-12-23: every non-USD currency is read from the OECD's own service (monthly volume index; NZ is quarterly at source) and AUD from
+// the ABS (dollar turnover). RETAIL_SALES_UNIVERSE below is what is used when that read fails.
+// The series, their labels and how far each differs from the one it replaces: js/core/nationalStats.js. No formula, weight or threshold here changed.
 import { fetchFredObservations } from './zscoreSpreadEngine.js';
 import { yoyPct } from './cpiEngine.js';
+import { mergeNational, tagDim } from './core/nationalStats.js';
 
 export const RETAIL_SALES_UNIVERSE = {
   USD: { headline: { series: 'RSAFS', isIndex: true }, exAutos: { series: 'RSFSXMV', isIndex: true } },
@@ -114,8 +119,8 @@ export function retailSalesCompositeScore(data = {}, universe = {}) {
     return { dims: {}, spending: null, coverage: [], cadence: null, discontinued: universe.discontinued };
   }
   const dims = {};
-  if (data.headline) dims.headline = retailSalesScore(data.headline, universe.headline);
-  if (data.exAutos) dims.exAutos = retailSalesScore(data.exAutos, universe.exAutos);
+  if (data.headline) dims.headline = tagDim(retailSalesScore(data.headline, universe.headline), universe.headline);
+  if (data.exAutos) dims.exAutos = tagDim(retailSalesScore(data.exAutos, universe.exAutos), universe.exAutos);
   return { dims, spending: dims.headline?.score ?? null, coverage: Object.keys(dims),
     // Cadence travels with the score so the scorecard can age it correctly: the
     // 7 non-US series are QUARTERLY, and judging them against a monthly budget
@@ -126,13 +131,13 @@ export function retailSalesCompositeScore(data = {}, universe = {}) {
 // Fetch every configured series for one currency. Never throws on a single
 // missing/failed series, same availability-reporting pattern as every
 // other engine here.
-export async function fetchRetailSalesData(ccy, fredKey, fromDate = '2000-01-01') {
-  const cfg = RETAIL_SALES_UNIVERSE[ccy];
-  if (!cfg) throw new Error(`No retail sales series configured for ${ccy}`);
+export async function fetchRetailSalesData(ccy, fredKey, fromDate = '2000-01-01', { nat } = {}) {
+  const base = RETAIL_SALES_UNIVERSE[ccy];
+  if (!base) throw new Error(`No retail sales series configured for ${ccy}`);
   // Nothing to fetch for a discontinued currency, and asking anyway would spend a
   // FRED call re-downloading a print from 2022. Same treatment as js/cpiEngine.js.
-  if (cfg.discontinued) return { data: {}, availability: [{ discontinued: cfg.discontinued }] };
-  const data = {}, availability = [];
+  const { cfg, data, universe, availability } = mergeNational(base, nat);
+  if (universe.discontinued) return { data: {}, availability: [{ discontinued: universe.discontinued }, ...availability], universe };
   await Promise.all(Object.entries(cfg).map(async ([factor, meta]) => {
     try {
       const obs = await fetchFredObservations(meta.series, fromDate, fredKey);
@@ -142,5 +147,5 @@ export async function fetchRetailSalesData(ccy, fredKey, fromDate = '2000-01-01'
       availability.push({ factor, series: meta.series, n: 0, error: e.message });
     }
   }));
-  return { data, availability };
+  return { data, availability, universe };
 }

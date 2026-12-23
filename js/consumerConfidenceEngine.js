@@ -42,7 +42,12 @@
 // survey statistic," regardless of whether the underlying number is
 // centered on zero or on ~85-100 — the z-score only cares about deviation
 // from the series' OWN mean, not the absolute scale.
+//
+// INPUT SOURCES, 2026-12-23: every non-USD currency is read from the OECD's own service, ahead of FRED's copy of the same series, and CAD from the Bank
+// of Canada's consumer survey (its own indicator, not the OECD measure: the label says so). CONFIDENCE_UNIVERSE below is what is used when that fails.
+// The series, their labels and how far each differs from the one it replaces: js/core/nationalStats.js. No formula, weight or threshold here changed.
 import { fetchFredObservations } from './zscoreSpreadEngine.js';
+import { tagDim } from './core/nationalStats.js';
 
 export const CONFIDENCE_UNIVERSE = {
   USD: 'UMCSENT',
@@ -60,7 +65,7 @@ export const CONFIDENCE_UNIVERSE = {
 // than ismEngine.js's QUARTERLY_CONFIDENCE (JPY/CAD/AUD/NZD for business
 // confidence); do not copy that set here, the two surveys have different
 // per-country cadences.
-const QUARTERLY_CCY = new Set(['CHF', 'NZD']);
+const QUARTERLY_CCY = new Set(['CHF', 'NZD', 'CAD']);   // CAD: the Bank of Canada survey, quarterly
 
 export function toSeries(obsMap) {
   if (!obsMap) return [];
@@ -101,18 +106,20 @@ export function confidenceScore(obsMap, quarterly = false) {
 // Composite read for one currency — a single dimension (no core/headline
 // split the way CPI has), so the composite IS the confidence score
 // directly.
-export function consumerConfidenceCompositeScore(ccy, obsMap) {
+export function consumerConfidenceCompositeScore(ccy, obsMap, meta = null) {
   if (!obsMap) return { confidence: null, coverage: [] };
   const r = confidenceScore(obsMap, QUARTERLY_CCY.has(ccy));
-  return { ...r, confidence: r.score, coverage: ['confidence'],
+  return { ...tagDim(r, meta), confidence: r.score, coverage: ['confidence'],
     cadence: QUARTERLY_CCY.has(ccy) ? 'quarterly' : 'monthly' };
 }
 
 // Fetch the one configured series for one currency. Never throws — a
 // failed fetch just reports via availability, same pattern as every other
 // engine here.
-export async function fetchConsumerConfidenceData(ccy, fredKey, fromDate = '2000-01-01') {
-  const seriesId = CONFIDENCE_UNIVERSE[ccy];
+export async function fetchConsumerConfidenceData(ccy, fredKey, fromDate = '2000-01-01', { nat } = {}) {
+  const seriesId = CONFIDENCE_UNIVERSE[ccy], n = nat?.confidence;
+  if (n?.obs) return { data: n.obs, meta: n.meta, availability: [{ series: n.meta.series, n: n.obs.size, national: true, ...(n.error ? { error: n.error, fetchedAt: n.fetchedAt } : {}) }] };
+  if (!seriesId && n?.error) return { data: null, availability: [{ series: null, n: 0, national: true, error: n.error }] };
   if (!seriesId) throw new Error(`No consumer confidence series configured for ${ccy}`);
   try {
     const obs = await fetchFredObservations(seriesId, fromDate, fredKey);

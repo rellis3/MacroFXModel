@@ -22,6 +22,10 @@
 // THERE IS NO RISK PILLAR: risk appetite is not one of A's six pillars (it lives in the bias engine's risk score; layer 1 'risk-state').
 //
 // The answer is the standard core envelope (js/core/registry.js ENVELOPE); the currencies sit in data.currencies, the board in data.board.
+// INPUT-SOURCE CHANGE, 2026-12-23: the scorecard's inputs for several currencies moved from FRED's late or stopped copies to the statistics offices
+// (js/core/nationalStats.js; the note at the top of js/macroScorecardEngine.js). The maths here and there is unchanged, so VERSION stays; readers that
+// keep a record (swing-bias, swing-book) should treat this date as a change in the DATA behind the pillars. dimRelease and behind show each input's age.
+//
 // Pure: no fetch, no clock (now is passed in). Tested in js/core/fundamentalCore.test.mjs.
 
 import { envelope } from './registry.js';
@@ -78,7 +82,7 @@ export function coreStore(sc, now = Date.now()) {
   for (const ccy of CCYS) {
     const r = rows[ccy], cb = sc?.cbSentiment?.[ccy] ?? null;
     if (!r) { currencies[ccy] = { ccy, composite: null, dimMeanComposite: null, rank: null, dir: null, uncovered: true, factorsScored: 0, factorsTotal: PILLARS.length, dominant: null,
-      pillars: Object.fromEntries(PILLARS.map(p => [p, null])), dataMomentum: null, cbSentiment: cb ? { score: cb.score, meetingDate: cb.meetingDate, regime: cb.regime ?? null, inComposite: false } : null, dims: {}, dimAsOf: {}, stale: [], asOf: null, ageDays: null }; continue; }
+      pillars: Object.fromEntries(PILLARS.map(p => [p, null])), dataMomentum: null, cbSentiment: cb ? { score: cb.score, meetingDate: cb.meetingDate, regime: cb.regime ?? null, inComposite: false } : null, dims: {}, dimAsOf: {}, dimRelease: {}, behind: [], stale: [], asOf: null, ageDays: null }; continue; }
     const pillars = {};
     for (const p of PILLARS) {
       const f = r.factors?.[p];
@@ -96,7 +100,7 @@ export function coreStore(sc, now = Date.now()) {
       // the bias engine's "data momentum" read: the mean of the growth, inflation, labour and demand pillars (rates and external left out), null below 2
       dataMomentum: (() => { const xs = ['growth', 'inflation', 'labour', 'demand'].map(p => pillars[p]?.score).filter(fin); return xs.length >= 2 ? r2(xs.reduce((s, x) => s + x, 0) / xs.length) : null; })(),
       cbSentiment: cb ? { score: cb.score, meetingDate: cb.meetingDate, regime: cb.regime ?? null, inComposite: false } : null,
-      dims: r.dims ?? {}, dimAsOf: r.asOf ?? {}, stale: r.stale ?? [],
+      dims: r.dims ?? {}, dimAsOf: r.asOf ?? {}, dimRelease: r.release ?? {}, behind: r.behind ?? [], stale: r.stale ?? [],
       asOf, ageDays: asOf ? Math.floor((now - Date.parse(`${asOf}T00:00:00Z`)) / DAY) : null,
     };
   }
@@ -128,7 +132,7 @@ export function coreStore(sc, now = Date.now()) {
     pair: sc?.pair ?? null,
     driver: d ? { key: d.key, label: d.label, spread: d.spread, high: d.high, low: d.low } : null,
     pillarSpread: Object.fromEntries(PILLARS.map(p => [p, sc?.factors?.[p]?.spread ?? null])),
-    uncovered, staleCount: sc?.staleCount ?? 0, staleDims: sc?.staleDims ?? {}, discontinued: sc?.discontinued ?? {},
+    uncovered, staleCount: sc?.staleCount ?? 0, staleDims: sc?.staleDims ?? {}, behindCount: sc?.behindCount ?? 0, behindDims: sc?.behindDims ?? {}, discontinued: sc?.discontinued ?? {},
     generatedAt: sc?.generatedAt ?? null,
   };
   const thin = Object.values(currencies).filter(c => fin(c.factorsScored) && c.factorsScored < 3).map(c => `${c.ccy} ${c.factorsScored}/6`);
@@ -143,6 +147,7 @@ export function coreStore(sc, now = Date.now()) {
       'Central-bank text sentiment (cbSentiment) is shown but never enters the composite (banked null, MD files/CB_SENTIMENT_PRICE_TEST.md).',
       'Pillar asOf = the newest observation date behind it (a period date, e.g. 2026-10-01 for an October print), not when it was fetched.',
       'DESCRIPTIVE, NOT A FORECAST: the repo has banked macro-as-signal null several times; the composite explains, it does not predict.',
+      ...(Object.keys(sc?.behindDims ?? {}).length ? [`Behind (more than two releases late, still counted until the staleness budget drops it): ${Object.entries(sc.behindDims).flatMap(([d, xs]) => xs.map(x => `${x.ccy} ${d} ${x.period}`)).join(', ')}.`] : []),
       ...(thin.length ? [`Thin reads (fewer than 3 of 6 pillars): ${thin.join(', ')}.`] : []),
       ...Object.entries(sc?.discontinued ?? {}).flatMap(([dim, byC]) => Object.entries(byC).map(([c, v]) => `${c} ${dim}: source discontinued since ${v.since} (${v.reason ?? ''}).`)),
     ],

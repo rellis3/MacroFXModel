@@ -476,6 +476,7 @@ const _CF_EXACT = new Set([
   'consumer_confidence_v1', 'credit_quality_v1', 'gpr_v1',
   'ff_week_last_good_v1',     // the last good ForexFactory week (js/core/calendarSources.js): served after a restart while ForexFactory refuses (2026-12-09);
                               // on the file store a restart would lose it, which is the very case it is for
+  'national_stats_v1',        // the last good copy of each statistics-office series (js/core/nationalStats.js): a redeploy during an outage must not lose it
   'rate_diff_v1',             // the scorecard's rates factor (server.js _buildRateDiffScores). Missed in the 2026-08-08 list: it lived on the file store, so
                               // every redeploy dropped the rates factor from the scorecard, fundamental-core and the bias inputs until the
                               // poller's 116 s boot tick rebuilt it (found 2026-12-04 by the core brain before/after diff).

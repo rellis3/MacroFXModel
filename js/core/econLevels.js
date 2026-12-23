@@ -7,9 +7,13 @@
 // the Taylor board, the state page, the world-economies board and each engine's routes. This file is the data layer's one read of them (readEngine,
 // plain JSON exactly as the readers parse it) and one level shape with the quant check in front. The engines are not touched; values copied unchanged.
 //
+// 2026-12-23: many of the engines' inputs now come from the statistics offices (js/core/nationalStats.js). Each level carries `release` (the period in words,
+// its age, and `behind` when more than two later releases should be out: js/releaseAge.js) and, for those inputs, `source` and what `differs`.
+//
 // The answer is the standard core envelope (js/core/registry.js). Pure: no fetch, no clock (now passed in). Tested in js/core/econLevels.test.mjs.
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
+import { releaseAge } from '../releaseAge.js';
 
 export const DATASET = 'econ-levels', VERSION = 'core-el-1';
 // every per-engine store the scorecard reads (the last four are not release levels but share the one read)
@@ -65,7 +69,8 @@ export async function readAll(kv) {
 /** One level for one currency, copied unchanged from the engine store (null when the engine has no such node). */
 export function levelOf(L, ccyNode, cadence) {
   const n = L.node(ccyNode); if (!n || !(L.val in n)) return null;
-  return { value: fin(n[L.val]) ? n[L.val] : null, date: n.latestDate ?? null, unit: L.unit, cadence: cadence ?? L.cadence ?? ccyNode?.cadence ?? 'monthly' };   // GDP and wages: quarterly in most countries (the engine node does not always say)
+  return { value: fin(n[L.val]) ? n[L.val] : null, date: n.latestDate ?? null, unit: L.unit, cadence: cadence ?? n.cadence ?? L.cadence ?? ccyNode?.cadence ?? 'monthly',   // the series' own cadence first; GDP and wages: quarterly in most countries
+    ...(n.source ? { source: n.source } : {}), ...(n.differs ? { differs: n.differs } : {}) };
 }
 
 export function qualityOf(L, ccy, lv, now = Date.now()) {
@@ -85,6 +90,7 @@ export function coreStore({ stores = {}, errors = {} } = {}, now = Date.now()) {
     for (const L of LEVELS) {
       const node = stores[L.eng]?.byCcy?.[ccy]; if (!node) continue;
       const lv = levelOf(L, node); if (!lv) continue;
+      lv.release = releaseAge(lv.date, lv.cadence, now);
       const qi = qualityOf(L, ccy, lv, now); qItems[`${ccy}.${L.id}`] = qi;
       row[L.id] = qi.status === 'fail' ? { ...lv, value: null, withheld: qi.issues.filter(x => x.status === 'fail').map(x => x.why).join('; ') } : lv;
     }
@@ -98,7 +104,7 @@ export function coreStore({ stores = {}, errors = {} } = {}, now = Date.now()) {
   return envelope(DATASET, { quality: Q.summarise(qItems, { now }), ok: Object.keys(ccys).length > 0, version: VERSION, builtAt: new Date(now).toISOString(), asOf, stale,
     staleWhy: stale ? (ageH == null ? 'no level held' : `newest print ${newest} is ${Math.round(ageH / 24)} days old`) : null,
     sources: Object.entries(built).map(([e, b]) => ({ id: ENGINE_KV[e], label: `${e} engine store (server.js _build*Scores)`, builtAt: b })),
-    data: { newest, ccys, levels: LEVELS.map(l => ({ id: l.id, engine: l.eng, unit: l.unit })) },
+    data: { newest, behind: Object.entries(ccys).flatMap(([c, r]) => Object.entries(r).filter(([, l]) => l.release?.behind).map(([id, l]) => ({ ccy: c, level: id, period: l.release.period, missed: l.release.missed }))), ccys, levels: LEVELS.map(l => ({ id: l.id, engine: l.eng, unit: l.unit })) },
     notes: ['Values copied unchanged from the release engines’ stores; this dataset adds one level shape and the quality check. date = the print’s period (YYYY-MM-01) or its calendar release day.',
       ...(missing.length ? [`Not read: ${missing.join(', ')}.`] : [])] });
 }

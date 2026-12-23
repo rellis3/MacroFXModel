@@ -31,8 +31,13 @@
 // scores consumer spending (no fixed target the way CPI has ~2%, since
 // there's no widely-quoted PPI target) — is pipeline pressure building or
 // easing relative to this economy's own recent norm.
+//
+// INPUT SOURCES, 2026-12-23: EUR (Germany), GBP, JPY, CAD, CHF and AUD now have a producer-price read from their own statistics offices, which
+// removes the reason this engine was USD-only. PPI_UNIVERSE stays the FRED list (USD). NZD: nothing free is current.
+// The series, their labels and how far each differs from the one it replaces: js/core/nationalStats.js. No formula, weight or threshold here changed.
 import { fetchFredObservations } from './zscoreSpreadEngine.js';
 import { yoyPct } from './cpiEngine.js';
+import { mergeNational, tagDim } from './core/nationalStats.js';
 
 export const PPI_UNIVERSE = {
   USD: { headline: { series: 'PPIFIS', isIndex: true }, core: { series: 'PPIFES', isIndex: true } },
@@ -80,7 +85,7 @@ function toYoySeries(obsMap, meta) {
 export function ppiScore(obsMap, meta) {
   const series = toYoySeries(obsMap, meta);
   const yoys = series.map(p => p.yoy);
-  const z = latestZScore(yoys);
+  const z = latestZScore(yoys, meta?.quarterly ? 12 : 24);   // quarterly (AUD): the 12-print window every other engine here uses
   const latest = series.at(-1);
   return { latestYoy: latest?.yoy ?? null, latestDate: latest?.date ?? null, z, score: zToScore(z) };
 }
@@ -90,18 +95,18 @@ export function ppiScore(obsMap, meta) {
 // "report it, don't blend it" treatment CPI gives its core dimension.
 export function ppiCompositeScore(data = {}, universe = {}) {
   const dims = {};
-  if (data.headline) dims.headline = ppiScore(data.headline, universe.headline);
-  if (data.core) dims.core = ppiScore(data.core, universe.core);
-  return { dims, pressure: dims.headline?.score ?? null, coverage: Object.keys(dims) };
+  if (data.headline) dims.headline = tagDim(ppiScore(data.headline, universe.headline), universe.headline);
+  if (data.core) dims.core = tagDim(ppiScore(data.core, universe.core), universe.core);
+  return { dims, pressure: dims.headline?.score ?? null, coverage: Object.keys(dims),
+    cadence: universe.headline?.quarterly ? 'quarterly' : 'monthly' };
 }
 
 // Fetch every configured series for one currency. Never throws on a single
 // missing/failed series, same availability-reporting pattern as every
 // other engine here.
-export async function fetchPpiData(ccy, fredKey, fromDate = '2000-01-01') {
-  const cfg = PPI_UNIVERSE[ccy];
-  if (!cfg) throw new Error(`No PPI series configured for ${ccy}`);
-  const data = {}, availability = [];
+export async function fetchPpiData(ccy, fredKey, fromDate = '2000-01-01', { nat } = {}) {
+  if (!PPI_UNIVERSE[ccy] && !nat) throw new Error(`No PPI series configured for ${ccy}`);
+  const { cfg, data, universe, availability } = mergeNational(PPI_UNIVERSE[ccy] ?? {}, nat);
   await Promise.all(Object.entries(cfg).map(async ([factor, meta]) => {
     try {
       const obs = await fetchFredObservations(meta.series, fromDate, fredKey);
@@ -111,5 +116,5 @@ export async function fetchPpiData(ccy, fredKey, fromDate = '2000-01-01') {
       availability.push({ factor, series: meta.series, n: 0, error: e.message });
     }
   }));
-  return { data, availability };
+  return { data, availability, universe };
 }

@@ -93,7 +93,7 @@
   <div class="card">
     <h2>Per-currency business activity read</h2>
     <div id="body" class="empty">Loading…</div>
-    <div class="note"><b>Not ISM/PMI data</b> — the actual ISM Manufacturing/Services PMI was pulled from FRED by ISM itself in 2016 and isn't available through any free API. USD instead uses three real, confirmed proxies: Industrial Production (YoY% trend), and the Philadelphia Fed / Empire State regional manufacturing surveys (diffusion-style indices, already centered near zero — positive means expansion). The other 7 currencies show a "Business Confidence" dimension from the OECD's Business Tendency Survey instead — a real, free, updating series, but explicitly NOT a PMI equivalent (different survey design, different scale, unsynchronized release calendar) — don't read it as "the UK's ISM," it isn't one. All dimensions are z-scored against their own trailing history. Refreshes automatically once/day; source is FRED (needs FRED_KEY on the server).</div>
+    <div class="note"><b>Not ISM/PMI data</b> — the actual ISM Manufacturing/Services PMI was pulled from FRED by ISM itself in 2016 and isn't available through any free API. USD instead uses three real, confirmed proxies: Industrial Production (YoY% trend), and the Philadelphia Fed / Empire State regional manufacturing surveys (diffusion-style indices, already centered near zero — positive means expansion). The other 7 currencies show a "Business Confidence" dimension from the OECD's Business Tendency Survey instead — a real, free, updating series, but explicitly NOT a PMI equivalent (different survey design, different scale, unsynchronized release calendar) — don't read it as "the UK's ISM," it isn't one. All dimensions are z-scored against their own trailing history. Refreshes automatically once/day; JPY comes from the Bank of Japan, AUD, CAD and NZD from the OECD's own service, the rest from FRED.</div>
   </div>
 </div>
 
@@ -101,6 +101,10 @@
 const $ = id => document.getElementById(id);
 const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function jget(url, opts) { const r = await fetch(url, opts); return r.json(); }
+// The period each print describes, as a visible chip ("Jul 2026", or "Jul 2026, behind" when more than two later releases should be out): js/releaseAge.js,
+// the same rule the server uses. The module loads after this script, so the cards are drawn again once it is in.
+const ageChip = (date, cadence) => (date ? (window.ageChipHtml ? window.ageChipHtml(date, cadence) : esc(date)) : '—');
+const srcNote = d => (d?.source ? `<div class="coverage-note src-note" style="font-size:11px;opacity:.75;margin-top:6px">${esc(d.source)}${d.differs ? `. Not the same measure as the others: ${esc(d.differs)}` : ''}</div>` : '');
 
 const DIM_LABELS = { industrialProduction: 'Industrial production', philFed: 'Philly Fed survey', empireState: 'Empire State survey', businessConfidence: 'Business confidence' };
 const USD_ORDER = ['industrialProduction', 'philFed', 'empireState'];
@@ -118,8 +122,8 @@ function gauge(score) {
 }
 function dimDetail(key, d) {
   if (!d) return '';
-  if (key === 'industrialProduction') return d.latestYoy != null ? `${d.latestYoy > 0 ? '+' : ''}${d.latestYoy}% y/y · ${esc(d.latestDate || '')}` : '';
-  if (key === 'philFed' || key === 'empireState' || key === 'businessConfidence') return d.latestValue != null ? `${d.latestValue > 0 ? '+' : ''}${d.latestValue} (${d.expanding ? 'expansion' : 'contraction'} territory) · ${esc(d.latestDate || '')}` : '';
+  if (key === 'industrialProduction') return d.latestYoy != null ? `${d.latestYoy > 0 ? '+' : ''}${d.latestYoy}% y/y · ${ageChip(d.latestDate, d.cadence)}` : '';
+  if (key === 'philFed' || key === 'empireState' || key === 'businessConfidence') return d.latestValue != null ? `${d.latestValue > 0 ? '+' : ''}${d.latestValue} (${d.expanding ? 'expansion' : 'contraction'} territory) · ${ageChip(d.latestDate, d.cadence)}` : '';
   return '';
 }
 function dimRow(key, d) {
@@ -132,12 +136,14 @@ function dimRow(key, d) {
 }
 
 function renderCcy(ccy, r, isUsd) {
-  const dims = r?.dims || {};
+  // a print stored before 2026-12-23 does not say its own cadence: read it at the currency's
+  const dims = Object.fromEntries(Object.entries(r?.dims || {}).map(([k, d]) => [k, d && { cadence: r.cadence, ...d }]));
   const order = isUsd ? USD_ORDER : ['businessConfidence'];
   return `<div class="ccard ${isUsd ? 'usd' : ''}">
     <div class="ctitle"><span class="ccy">${ccy}</span>${activityChip(r?.activity)}</div>
     ${gauge(r?.activity)}
     ${order.map(k => dimRow(k, dims[k])).join('')}
+    ${srcNote(dims.businessConfidence)}
     ${!isUsd ? '<div class="coverage-note">Business confidence, not PMI — see note below</div>' : ''}
   </div>`;
 }
@@ -175,7 +181,10 @@ async function load() {
   };
   window.__restamp();
   const order = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD'];
-  $('body').innerHTML = `<div class="grid">${order.filter(c => r.byCcy?.[c]).map(c => renderCcy(c, r.byCcy[c], c === 'USD')).join('')}</div>`;
+  window.__drawCards = () => {
+    $('body').innerHTML = `<div class="grid">${order.filter(c => r.byCcy?.[c]).map(c => renderCcy(c, r.byCcy[c], c === 'USD')).join('')}</div>`;
+  };
+  window.__drawCards();
 }
 
 async function refreshNow() {
@@ -207,6 +216,11 @@ load();
   window.dataAgeStamp = DataAgeStamp;
   // Re-stamp if the page already rendered before this module finished loading.
   try { window.__restamp?.(); } catch (e) {}
+</script>
+<script type="module">
+  import { ageChipHtml } from './js/releaseAge.js';
+  window.ageChipHtml = ageChipHtml;
+  try { window.__drawCards?.(); } catch (e) {}
 </script>
 </body>
 </html>

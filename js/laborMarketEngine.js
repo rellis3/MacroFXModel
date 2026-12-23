@@ -48,8 +48,13 @@
 // Stats NZ LCI/QES were all searched for specifically and NOT found as a
 // live FRED series — several broader OECD families exist but stopped
 // updating around 2023, so they're excluded rather than shipped stale).
+//
+// INPUT SOURCES, 2026-12-23: GBP (unemployment, activity rate, manufacturing earnings) is read from the ONS and AUD (unemployment, participation) from
+// the OECD's own service, ahead of FRED's copies. The GBP activity rate is now the ONS monthly figure (it was quarterly). LABOR_UNIVERSE is the fallback.
+// The series, their labels and how far each differs from the one it replaces: js/core/nationalStats.js. No formula, weight or threshold here changed.
 import { fetchFredObservations, fetchFredInitialRelease } from './zscoreSpreadEngine.js';
 import { yoyPct } from './cpiEngine.js';
+import { mergeNational, tagDim } from './core/nationalStats.js';
 import { ECON_UNIVERSE } from './econTrendEngine.js';
 
 export const LABOR_UNIVERSE = Object.fromEntries(
@@ -394,9 +399,9 @@ export function revisionScore(currentObsMap, initialObsMap) {
 export function laborMarketScore(data = {}, universe = {}) {
   const dims = {};
   if (data.payrolls) dims.payrollGrowth = payrollScore(data.payrolls);
-  if (data.wages) dims.wageGrowth = wageScore(data.wages, universe.wages);
-  if (data.unemployment) dims.unemploymentTrend = unemploymentTrendScore(data.unemployment, universe.unemployment);
-  if (data.participation) dims.participationTrend = participationTrendScore(data.participation, universe.participation);
+  if (data.wages) dims.wageGrowth = tagDim(wageScore(data.wages, universe.wages), universe.wages);
+  if (data.unemployment) dims.unemploymentTrend = tagDim(unemploymentTrendScore(data.unemployment, universe.unemployment), universe.unemployment);
+  if (data.participation) dims.participationTrend = tagDim(participationTrendScore(data.participation, universe.participation), universe.participation);
   if (data.quitsRate) dims.quitsConfidence = quitsScore(data.quitsRate);
   if (data.jobOpenings) dims.jobOpenings = jobOpeningsScore(data.jobOpenings);
   if (data.sectors) dims.breadth = breadthScore(data.sectors);
@@ -433,10 +438,9 @@ export function laborMarketScore(data = {}, universe = {}) {
 // `unemployment` configured is expected, not an error; a sector series
 // failing just narrows breadth coverage) — availability is reported
 // alongside the data so a caller can tell partial coverage from a dead feed.
-export async function fetchLaborData(ccy, fredKey, fromDate = '2000-01-01') {
-  const cfg = LABOR_UNIVERSE[ccy];
-  if (!cfg) throw new Error(`No labor-market series configured for ${ccy}`);
-  const data = {}, availability = [];
+export async function fetchLaborData(ccy, fredKey, fromDate = '2000-01-01', { nat } = {}) {
+  if (!LABOR_UNIVERSE[ccy]) throw new Error(`No labor-market series configured for ${ccy}`);
+  const { cfg, data, universe, availability } = mergeNational(LABOR_UNIVERSE[ccy], nat);
   await Promise.all(Object.entries(cfg).map(async ([factor, meta]) => {
     try {
       const obs = await fetchFredObservations(meta.series, fromDate, fredKey);
@@ -468,5 +472,5 @@ export async function fetchLaborData(ccy, fredKey, fromDate = '2000-01-01') {
     }
   }
 
-  return { data, availability };
+  return { data, availability, universe };
 }

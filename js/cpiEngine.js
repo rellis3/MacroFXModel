@@ -38,6 +38,7 @@
 // EUR uses Germany throughout (headline + core), consistent with
 // ECON_UNIVERSE's existing EUR-via-Germany convention for rate/y10/unemp.
 import { fetchFredObservations } from './zscoreSpreadEngine.js';
+import { mergeNational, tagDim } from './core/nationalStats.js';
 
 // ── The OECD CPI catalogue on FRED is dead (verified 2026-09-10) ────────────
 //
@@ -155,6 +156,9 @@ export function liveCpiSeries(rows = [], ccy) {
 // per-currency tuning.
 const INFLATION_TARGET = 2.0;
 
+// INPUT SOURCE, 2026-12-23: NZD is read from the OECD's own service (Stats NZ CPI y/y, quarterly, identical to the stopped FRED series on all common
+// dates; js/core/nationalStats.js). CPI_UNIVERSE keeps the FRED list, with NZD's stopped series named, for when that read fails.
+
 // ── Pure stats helpers (identical shape to laborMarketEngine.js's) ─────────
 
 export function toSeries(obsMap) {
@@ -263,9 +267,9 @@ export function cpiScore(data = {}, universe = {}) {
     };
   }
   const dims = {};
-  if (data.headline) dims.headlineLevel = levelVsTargetScore(data.headline, universe.headline);
-  if (data.headline) dims.headlineTrend = trendScore(data.headline, universe.headline);
-  if (data.core) dims.coreLevel = levelVsTargetScore(data.core, universe.core, INFLATION_TARGET, 3.0);
+  if (data.headline) dims.headlineLevel = tagDim(levelVsTargetScore(data.headline, universe.headline), universe.headline);
+  if (data.headline) dims.headlineTrend = tagDim(trendScore(data.headline, universe.headline), universe.headline);
+  if (data.core) dims.coreLevel = tagDim(levelVsTargetScore(data.core, universe.core, INFLATION_TARGET, 3.0), universe.core);
 
   const pressureInputs = [dims.headlineLevel?.score, dims.headlineTrend?.score].filter(s => s != null);
   const pressure = pressureInputs.length ? +(pressureInputs.reduce((s, v) => s + v, 0) / pressureInputs.length).toFixed(2) : null;
@@ -274,22 +278,22 @@ export function cpiScore(data = {}, universe = {}) {
     // AUD and NZD headline CPI is quarterly at source (ABS / Stats NZ).
     cadence: universe.headline?.quarterly ? 'quarterly' : 'monthly',
     // a currency read from the calendar's prints says so, and which FRED series it replaces
-    ...(universe.live ? { source: universe.live.measure, replaces: universe.discontinued ?? null } : {}) };
+    ...(universe.live ? { source: universe.live.measure, replaces: universe.discontinued ?? null }
+      : universe.headline?.source ? { source: universe.headline.source, replaces: universe.headline.replaces ?? null } : {}) };
 }
 
 // Fetch every configured series for one currency. Never throws on a single
 // missing/failed series — availability is reported alongside so a caller
 // can tell "GBP has no core coverage by design" from "a fetch broke".
-export async function fetchCpiData(ccy, fredKey, fromDate = '2000-01-01') {
-  const cfg = CPI_UNIVERSE[ccy];
-  if (!cfg) throw new Error(`No CPI series configured for ${ccy}`);
+export async function fetchCpiData(ccy, fredKey, fromDate = '2000-01-01', { nat } = {}) {
+  if (!CPI_UNIVERSE[ccy]) throw new Error(`No CPI series configured for ${ccy}`);
   // Nothing to fetch for a discontinued currency -- and requesting the dead series
   // anyway would spend one of this project's scarce FRED calls to re-download a
   // print from 2021 (synchronised FRED bursts already get 403-throttled here).
-  if (cfg.discontinued) {
-    return { data: {}, availability: [{ discontinued: cfg.discontinued }] };
+  const { cfg, data, universe, availability } = mergeNational(CPI_UNIVERSE[ccy], nat);
+  if (universe.discontinued) {
+    return { data: {}, availability: [{ discontinued: universe.discontinued }, ...availability], universe };
   }
-  const data = {}, availability = [];
   await Promise.all(Object.entries(cfg).map(async ([factor, meta]) => {
     try {
       const obs = await fetchFredObservations(meta.series, fromDate, fredKey);
@@ -299,5 +303,5 @@ export async function fetchCpiData(ccy, fredKey, fromDate = '2000-01-01') {
       availability.push({ factor, series: meta.series, n: 0, error: e.message });
     }
   }));
-  return { data, availability };
+  return { data, availability, universe };
 }

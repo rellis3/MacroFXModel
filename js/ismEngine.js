@@ -36,8 +36,13 @@
 // Series verified via web search (this sandbox can't reach
 // api.stlouisfed.org directly, same constraint as every other fetch
 // module here) — re-verify the first time this actually runs against FRED.
+//
+// INPUT SOURCES, 2026-12-23: JPY is read from the Bank of Japan (Tankan) and AUD, CAD, NZD from the OECD's own service, ahead of FRED's copy of the
+// same series. ISM_UNIVERSE below is what is used when that read fails. GBP stays on FRED: the OECD's service no longer carries the UK survey.
+// The series, their labels and how far each differs from the one it replaces: js/core/nationalStats.js. No formula, weight or threshold here changed.
 import { fetchFredObservations } from './zscoreSpreadEngine.js';
 import { yoyPct } from './cpiEngine.js';
+import { mergeNational, tagDim } from './core/nationalStats.js';
 
 export const ISM_UNIVERSE = {
   USD: { industrialProduction: 'INDPRO', philFed: 'GACDFSA066MSFRBPHI', empireState: 'GACDISA066MSFRBNY' },
@@ -121,7 +126,7 @@ const QUARTERLY_CONFIDENCE = new Set(['JPY', 'CAD', 'AUD', 'NZD']);
 // every other currency's composite IS its single businessConfidence score
 // directly (no averaging needed, and no cross-contamination with USD's
 // differently-sourced/differently-scaled dimensions).
-export function ismScore(ccy, data = {}) {
+export function ismScore(ccy, data = {}, universe = {}) {
   const dims = {};
   if (ccy === 'USD') {
     if (data.industrialProduction) dims.industrialProduction = industrialProductionScore(data.industrialProduction);
@@ -131,7 +136,8 @@ export function ismScore(ccy, data = {}) {
     const activity = inputs.length ? +(inputs.reduce((s, v) => s + v, 0) / inputs.length).toFixed(2) : null;
     return { dims, activity, coverage: Object.keys(dims), cadence: 'monthly' };
   }
-  if (data.businessConfidence) dims.businessConfidence = businessConfidenceScore(data.businessConfidence, QUARTERLY_CONFIDENCE.has(ccy));
+  if (data.businessConfidence) dims.businessConfidence = tagDim(businessConfidenceScore(data.businessConfidence, QUARTERLY_CONFIDENCE.has(ccy)),
+    { quarterly: QUARTERLY_CONFIDENCE.has(ccy), ...(typeof universe.businessConfidence === 'object' ? universe.businessConfidence : {}) });
   return { dims, activity: dims.businessConfidence?.score ?? null, coverage: Object.keys(dims),
     cadence: QUARTERLY_CONFIDENCE.has(ccy) ? 'quarterly' : 'monthly' };
 }
@@ -139,10 +145,9 @@ export function ismScore(ccy, data = {}) {
 // Fetch every configured series for one currency. Never throws on a
 // single missing/failed series, same availability-reporting pattern as
 // every other engine here.
-export async function fetchIsmData(ccy, fredKey, fromDate = '2000-01-01') {
-  const cfg = ISM_UNIVERSE[ccy];
-  if (!cfg) throw new Error(`No business-activity series configured for ${ccy}`);
-  const data = {}, availability = [];
+export async function fetchIsmData(ccy, fredKey, fromDate = '2000-01-01', { nat } = {}) {
+  if (!ISM_UNIVERSE[ccy]) throw new Error(`No business-activity series configured for ${ccy}`);
+  const { cfg, data, universe, availability } = mergeNational(ISM_UNIVERSE[ccy], nat);
   await Promise.all(Object.entries(cfg).map(async ([factor, seriesId]) => {
     try {
       const obs = await fetchFredObservations(seriesId, fromDate, fredKey);
@@ -152,5 +157,5 @@ export async function fetchIsmData(ccy, fredKey, fromDate = '2000-01-01') {
       availability.push({ factor, series: seriesId, n: 0, error: e.message });
     }
   }));
-  return { data, availability };
+  return { data, availability, universe };
 }

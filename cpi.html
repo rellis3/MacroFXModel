@@ -93,7 +93,7 @@
   <div class="card">
     <h2>Per-currency inflation read</h2>
     <div id="body" class="empty">Loading…</div>
-    <div class="note">Numeric composition, not an AI text read: "Level vs. target" is the current headline YoY% print against the ~2% target every central bank in this universe (Fed/ECB/BoE/RBA/BoC/SNB/RBNZ) targets — positive = running hot (hawkish pressure), negative = running cold (dovish pressure). "Trend" z-scores the current YoY print against its own trailing history, which catches disinflation-from-a-high-base as an improving signal even while the level itself still reads hot (e.g. 9%→6% YoY is still well above target but clearly decelerating). "Core" (ex food & energy) is reported standalone, not blended into the pressure composite — it answers a related but distinct question (is the underlying/persistent pressure hot) rather than adding to the headline read. Core is confirmed for USD/EUR/CHF/CAD/AUD only; GBP/NZD get headline-only coverage until a verified core series ID exists — see the note on each card. AUD/NZD are quarterly at the source (ABS/Stats NZ), not a data gap. Refreshes automatically once/day; source is FRED (needs FRED_KEY on the server).</div>
+    <div class="note">Numeric composition, not an AI text read: "Level vs. target" is the current headline YoY% print against the ~2% target every central bank in this universe (Fed/ECB/BoE/RBA/BoC/SNB/RBNZ) targets — positive = running hot (hawkish pressure), negative = running cold (dovish pressure). "Trend" z-scores the current YoY print against its own trailing history, which catches disinflation-from-a-high-base as an improving signal even while the level itself still reads hot (e.g. 9%→6% YoY is still well above target but clearly decelerating). "Core" (ex food & energy) is reported standalone, not blended into the pressure composite — it answers a related but distinct question (is the underlying/persistent pressure hot) rather than adding to the headline read. Core is confirmed for USD/EUR/CHF/CAD/AUD only; GBP/NZD get headline-only coverage until a verified core series ID exists — see the note on each card. NZD is quarterly at the source (Stats NZ), not a data gap. Refreshes automatically once/day; USD, EUR and CHF come from FRED, GBP, JPY, AUD and CAD from the calendar's prints and NZD from the OECD.</div>
   </div>
 </div>
 
@@ -101,10 +101,14 @@
 const $ = id => document.getElementById(id);
 const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function jget(url, opts) { const r = await fetch(url, opts); return r.json(); }
+// The period each print describes, as a visible chip ("Jul 2026", or "Jul 2026, behind" when more than two later releases should be out): js/releaseAge.js,
+// the same rule the server uses. The module loads after this script, so the cards are drawn again once it is in.
+const ageChip = (date, cadence) => (date ? (window.ageChipHtml ? window.ageChipHtml(date, cadence) : esc(date)) : '—');
+const srcNote = d => (d?.source ? `<div class="coverage-note src-note" style="font-size:11px;opacity:.75;margin-top:6px">${esc(d.source)}${d.differs ? `. Not the same measure as the others: ${esc(d.differs)}` : ''}</div>` : '');
 
 const DIM_LABELS = { headlineLevel: 'Level vs. target', headlineTrend: 'Trend', coreLevel: 'Core vs. target' };
 const DIM_ORDER = ['headlineLevel', 'headlineTrend', 'coreLevel'];
-const QUARTERLY = new Set(['AUD', 'NZD']);
+const QUARTERLY = new Set(['NZD']);
 const NO_CORE = new Set(['GBP', 'NZD']);
 
 function pressureChip(score) {
@@ -120,8 +124,8 @@ function gauge(score) {
 }
 function dimDetail(key, d) {
   if (!d) return '';
-  if (key === 'headlineLevel' || key === 'coreLevel') return d.latestYoy != null ? `${d.latestYoy > 0 ? '+' : ''}${d.latestYoy}% y/y vs ${d.target}% target · ${esc(d.latestDate || '')}` : '';
-  if (key === 'headlineTrend') return d.latestYoy != null ? `${d.latestYoy > 0 ? '+' : ''}${d.latestYoy}% y/y (z=${d.z ?? '—'} vs own history) · ${esc(d.latestDate || '')}` : '';
+  if (key === 'headlineLevel' || key === 'coreLevel') return d.latestYoy != null ? `${d.latestYoy > 0 ? '+' : ''}${d.latestYoy}% y/y vs ${d.target}% target · ${ageChip(d.latestDate, d.cadence)}` : '';
+  if (key === 'headlineTrend') return d.latestYoy != null ? `${d.latestYoy > 0 ? '+' : ''}${d.latestYoy}% y/y (z=${d.z ?? '—'} vs own history) · ${ageChip(d.latestDate, d.cadence)}` : '';
   return '';
 }
 function dimRow(key, d) {
@@ -134,11 +138,13 @@ function dimRow(key, d) {
 }
 
 function renderCcy(ccy, r, isUsd) {
-  const dims = r?.dims || {};
+  // a print stored before 2026-12-23 does not say its own cadence: read it at the currency's
+  const dims = Object.fromEntries(Object.entries(r?.dims || {}).map(([k, d]) => [k, d && { cadence: r.cadence, ...d }]));
   return `<div class="ccard ${isUsd ? 'usd' : ''}">
     <div class="ctitle"><span class="ccy">${ccy}</span>${pressureChip(r?.pressure)}</div>
     ${gauge(r?.pressure)}
     ${DIM_ORDER.map(k => dimRow(k, dims[k])).join('')}
+    ${srcNote(dims.headlineLevel)}
     <div class="coverage-note">${QUARTERLY.has(ccy) ? 'Quarterly cadence (source data, not a gap)' : ''}${QUARTERLY.has(ccy) && NO_CORE.has(ccy) ? ' · ' : ''}${NO_CORE.has(ccy) ? 'Headline-only — no verified core CPI series yet' : ''}</div>
   </div>`;
 }
@@ -176,7 +182,10 @@ async function load() {
   };
   window.__restamp();
   const order = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD'];
-  $('body').innerHTML = `<div class="grid">${order.filter(c => r.byCcy?.[c]).map(c => renderCcy(c, r.byCcy[c], c === 'USD')).join('')}</div>`;
+  window.__drawCards = () => {
+    $('body').innerHTML = `<div class="grid">${order.filter(c => r.byCcy?.[c]).map(c => renderCcy(c, r.byCcy[c], c === 'USD')).join('')}</div>`;
+  };
+  window.__drawCards();
 }
 
 async function refreshNow() {
@@ -208,6 +217,11 @@ load();
   window.dataAgeStamp = DataAgeStamp;
   // Re-stamp if the page already rendered before this module finished loading.
   try { window.__restamp?.(); } catch (e) {}
+</script>
+<script type="module">
+  import { ageChipHtml } from './js/releaseAge.js';
+  window.ageChipHtml = ageChipHtml;
+  try { window.__drawCards?.(); } catch (e) {}
 </script>
 </body>
 </html>

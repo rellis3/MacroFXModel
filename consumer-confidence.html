@@ -85,7 +85,7 @@
   <div class="card">
     <h2>Per-currency household sentiment read</h2>
     <div id="body" class="empty">Loading…</div>
-    <div class="note">Household/consumer sentiment, per currency — the demand-side mirror of the Business Activity dimension (businesses vs. consumers can read differently, and that divergence is itself informative). USD uses the University of Michigan Consumer Sentiment index; EUR/GBP/JPY/AUD/CHF/NZD use the OECD Consumer Confidence Indicator. CAD is not covered — no live series exists at the source (discontinued). "Trend" z-scores the latest reading against the currency's own trailing history — is this currency's household sentiment unusually upbeat or downbeat relative to its own recent norm, not an absolute cross-currency comparison (the underlying series use different scales). Refreshes automatically once/day; source is FRED (needs FRED_KEY on the server).</div>
+    <div class="note">Household/consumer sentiment, per currency — the demand-side mirror of the Business Activity dimension (businesses vs. consumers can read differently, and that divergence is itself informative). USD uses the University of Michigan Consumer Sentiment index; EUR/GBP/JPY/AUD/CHF/NZD use the OECD Consumer Confidence Indicator. CAD uses the Bank of Canada's quarterly consumer survey indicator, a different measure (its OECD series stopped in 2017). "Trend" z-scores the latest reading against the currency's own trailing history — is this currency's household sentiment unusually upbeat or downbeat relative to its own recent norm, not an absolute cross-currency comparison (the underlying series use different scales). Refreshes automatically once/day; USD comes from FRED, CAD from the Bank of Canada, the rest from the OECD's own service.</div>
   </div>
 </div>
 
@@ -93,6 +93,10 @@
 const $ = id => document.getElementById(id);
 const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function jget(url, opts) { const r = await fetch(url, opts); return r.json(); }
+// The period each print describes, as a visible chip ("Jul 2026", or "Jul 2026, behind" when more than two later releases should be out): js/releaseAge.js,
+// the same rule the server uses. The module loads after this script, so the cards are drawn again once it is in.
+const ageChip = (date, cadence) => (date ? (window.ageChipHtml ? window.ageChipHtml(date, cadence) : esc(date)) : '—');
+const srcNote = d => (d?.source ? `<div class="coverage-note src-note" style="font-size:11px;opacity:.75;margin-top:6px">${esc(d.source)}${d.differs ? `. Not the same measure as the others: ${esc(d.differs)}` : ''}</div>` : '');
 
 function strengthChip(r) {
   if (r?.score == null) return '<span class="chip na">no data</span>';
@@ -112,7 +116,7 @@ function renderCcy(ccy, r, isUsd) {
   return `<div class="ccard ${isUsd ? 'usd' : ''}">
     <div class="ctitle"><span class="ccy">${ccy}</span>${strengthChip(r)}</div>
     <div class="growth-val ${vCls}">${v != null ? v : '—'}</div>
-    <div class="growth-lbl">latest reading · ${esc(r?.latestDate || '—')}</div>
+    <div class="growth-lbl">latest reading · ${ageChip(r?.latestDate, r?.cadence)}</div>${srcNote(r)}
     ${gauge(r?.score)}
   </div>`;
 }
@@ -150,7 +154,10 @@ async function load() {
   };
   window.__restamp();
   const order = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CHF', 'NZD'];
-  $('body').innerHTML = `<div class="grid">${order.filter(c => r.byCcy?.[c]).map(c => renderCcy(c, r.byCcy[c], c === 'USD')).join('')}</div>`;
+  window.__drawCards = () => {
+    $('body').innerHTML = `<div class="grid">${order.filter(c => r.byCcy?.[c]).map(c => renderCcy(c, r.byCcy[c], c === 'USD')).join('')}</div>`;
+  };
+  window.__drawCards();
 }
 
 async function refreshNow() {
@@ -182,6 +189,11 @@ load();
   window.dataAgeStamp = DataAgeStamp;
   // Re-stamp if the page already rendered before this module finished loading.
   try { window.__restamp?.(); } catch (e) {}
+</script>
+<script type="module">
+  import { ageChipHtml } from './js/releaseAge.js';
+  window.ageChipHtml = ageChipHtml;
+  try { window.__drawCards?.(); } catch (e) {}
 </script>
 </body>
 </html>

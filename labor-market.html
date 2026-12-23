@@ -128,6 +128,10 @@
 const $ = id => document.getElementById(id);
 const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function jget(url, opts) { const r = await fetch(url, opts); return r.json(); }
+// The period each print describes, as a visible chip ("Jul 2026", or "Jul 2026, behind" when more than two later releases should be out): js/releaseAge.js,
+// the same rule the server uses. The module loads after this script, so the cards are drawn again once it is in.
+const ageChip = (date, cadence) => (date ? (window.ageChipHtml ? window.ageChipHtml(date, cadence) : esc(date)) : '—');
+const srcNote = d => (d?.source ? `<div class="coverage-note src-note" style="font-size:11px;opacity:.75;margin-top:6px">${esc(d.source)}${d.differs ? `. Not the same measure as the others: ${esc(d.differs)}` : ''}</div>` : '');
 
 const DIM_LABELS = { payrollGrowth: 'Payroll growth', wageGrowth: 'Wage growth', unemploymentTrend: 'Unemployment', participationTrend: 'Participation', breadth: 'Hiring breadth', revisionSurprise: 'Revision surprise', quitsConfidence: 'Quits rate (confidence)', jobOpenings: 'Job openings' };
 const USD_ORDER = ['payrollGrowth', 'breadth', 'jobOpenings', 'quitsConfidence', 'wageGrowth', 'unemploymentTrend', 'participationTrend', 'revisionSurprise'];
@@ -149,17 +153,17 @@ function gauge(score) {
 }
 function dimDetail(key, d, unemploymentUnit) {
   if (!d) return '';
-  if (key === 'payrollGrowth') return d.latestChange != null ? `${d.latestChange > 0 ? '+' : ''}${d.latestChange}k · ${esc(d.latestDate || '')}` : '';
-  if (key === 'wageGrowth') return d.latestYoyPct != null ? `${d.latestYoyPct}% y/y · ${esc(d.latestDate || '')}` : '';
+  if (key === 'payrollGrowth') return d.latestChange != null ? `${d.latestChange > 0 ? '+' : ''}${d.latestChange}k · ${ageChip(d.latestDate, d.cadence)}` : '';
+  if (key === 'wageGrowth') return d.latestYoyPct != null ? `${d.latestYoyPct}% y/y · ${ageChip(d.latestDate, d.cadence)}` : '';
   // Unit varies by currency — most report a % rate, but CHF's series (SECO
   // registered unemployment) is a level in thousands, not a rate; the server
   // sends the right label per currency so this never mislabels it.
-  if (key === 'unemploymentTrend') return d.latestLevel != null ? `${d.latestLevel} ${esc(unemploymentUnit || '%')} · ${esc(d.latestDate || '')}` : '';
-  if (key === 'participationTrend') return d.latestLevel != null ? `${d.latestLevel}% · ${esc(d.latestDate || '')}` : '';
+  if (key === 'unemploymentTrend') return d.latestLevel != null ? `${d.latestLevel} ${esc(unemploymentUnit || '%')} · ${ageChip(d.latestDate, d.cadence)}` : '';
+  if (key === 'participationTrend') return d.latestLevel != null ? `${d.latestLevel}% · ${ageChip(d.latestDate, d.cadence)}` : '';
   if (key === 'breadth') return d.diffusion != null ? `${d.diffusion}% of sectors adding jobs · top: ${esc(d.topContributor?.name || '')} (${d.topContributor?.chg > 0 ? '+' : ''}${d.topContributor?.chg}k, ${d.concentration}% of net change)` : '';
-  if (key === 'revisionSurprise') return d.latestRevision != null ? `prior month revised ${d.latestRevision > 0 ? '+' : ''}${d.latestRevision}k vs first reported · ${esc(d.latestDate || '')}` : '';
-  if (key === 'quitsConfidence') return d.latestRate != null ? `${d.latestRate}% quits rate · ${esc(d.latestDate || '')}` : '';
-  if (key === 'jobOpenings') return d.latestRate != null ? `${d.latestRate}% openings rate · ${esc(d.latestDate || '')}` : '';
+  if (key === 'revisionSurprise') return d.latestRevision != null ? `prior month revised ${d.latestRevision > 0 ? '+' : ''}${d.latestRevision}k vs first reported · ${ageChip(d.latestDate, d.cadence)}` : '';
+  if (key === 'quitsConfidence') return d.latestRate != null ? `${d.latestRate}% quits rate · ${ageChip(d.latestDate, d.cadence)}` : '';
+  if (key === 'jobOpenings') return d.latestRate != null ? `${d.latestRate}% openings rate · ${ageChip(d.latestDate, d.cadence)}` : '';
   return '';
 }
 function dimRow(key, d, unemploymentUnit) {
@@ -172,17 +176,19 @@ function dimRow(key, d, unemploymentUnit) {
 }
 
 function renderCcy(ccy, r, isUsd, unemploymentUnit) {
-  const dims = r?.dims || {};
+  // a print stored before 2026-12-23 does not say its own cadence: read it at the currency's
+  const dims = Object.fromEntries(Object.entries(r?.dims || {}).map(([k, d]) => [k, d && { cadence: r.cadence, ...d }]));
   const hasWageDepth = WAGE_PARTICIPATION_CCY.has(ccy);
   const order = isUsd ? USD_ORDER : NON_USD_ORDER;
   let coverageNote;
   if (isUsd) coverageNote = '';
-  else if (hasWageDepth) coverageNote = 'Wage growth is manufacturing-sector earnings (OECD), not the whole-economy headline number — no free whole-economy wage series was confirmed for this currency.';
-  else coverageNote = `Unemployment-trend-only coverage${ccy === 'CHF' ? ' — SECO registered unemployment, the print FX desks actually watch, not the OECD-harmonized rate; no confirmed wage series exists for CHF' : ''}`;
+  else if (hasWageDepth) coverageNote = 'Wage growth is manufacturing-sector earnings, not the whole-economy headline number — no free whole-economy wage series was confirmed for this currency.';
+  else coverageNote = `Unemployment-trend-only coverage${ccy === 'CHF' ? ' — the OECD-harmonized rate, quarterly; no confirmed wage series exists for CHF' : ''}`;
   return `<div class="ccard ${isUsd ? 'usd' : ''}">
     <div class="ctitle"><span class="ccy">${ccy}</span>${strengthChip(r?.strength)}</div>
     ${gauge(r?.strength)}
     ${order.map(k => dimRow(k, dims[k], unemploymentUnit)).join('')}
+    ${srcNote(dims.unemploymentTrend)}
     ${r?.flag ? `<div class="trapflag">⚠ ${esc(r.flag)}</div>` : ''}
     ${coverageNote ? `<div class="coverage-note">${coverageNote}</div>` : ''}
   </div>`;
@@ -196,7 +202,10 @@ async function load() {
   }
   $('lastCheck').textContent = `Generated ${new Date(r.generatedAt).toLocaleString()}`;
   const order = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD'];
-  $('body').innerHTML = `<div class="grid">${order.filter(c => r.byCcy?.[c]).map(c => renderCcy(c, r.byCcy[c], c === 'USD', r.unemploymentUnits?.[c])).join('')}</div>`;
+  window.__drawCards = () => {
+    $('body').innerHTML = `<div class="grid">${order.filter(c => r.byCcy?.[c]).map(c => renderCcy(c, r.byCcy[c], c === 'USD', r.unemploymentUnits?.[c])).join('')}</div>`;
+  };
+  window.__drawCards();
 }
 
 const JOBS_ORDER = ['US', 'GB', 'CA', 'AU', 'NZ'];
@@ -270,6 +279,11 @@ async function refreshNow() {
 
 load();
 loadJobs();
+</script>
+<script type="module">
+  import { ageChipHtml } from './js/releaseAge.js';
+  window.ageChipHtml = ageChipHtml;
+  try { window.__drawCards?.(); } catch (e) {}
 </script>
 </body>
 </html>

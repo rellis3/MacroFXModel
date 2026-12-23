@@ -17,7 +17,9 @@ export const HOSTS = ['www.mof.go.jp', 'api.statistiken.bundesbank.de', 'www.ban
   'www.rba.gov.au', 'data-api.ecb.europa.eu', 'data.snb.ch', 'www.rbnz.govt.nz', 'api.riksbank.se', 'data.norges-bank.no',
   // batch 3: BoJ, the statistics offices (ONS, StatCan, Eurostat), the OECD, BIS and IMF, and the UK fiscal documents (OBR, gov.uk)
   'www.stat-search.boj.or.jp', 'www.ons.gov.uk', 'www150.statcan.gc.ca', 'ec.europa.eu', 'sdmx.oecd.org', 'stats.bis.org', 'api.imf.org',
-  'obr.uk', 'www.gov.uk'];
+  'obr.uk', 'www.gov.uk',
+  // 2026-12-23: the Australian Bureau of Statistics' release pages and workbooks (js/core/nationalStats.js)
+  'www.abs.gov.au'];
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MOF = 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/';
@@ -47,6 +49,12 @@ export const URLS = {
   norges: (tenor, from) => `https://data.norges-bank.no/api/data/GOVT_GENERIC_RATES/B.${tenor}.GBON?format=csv&startPeriod=${from}`,
   /** BoJ time-series data API, database FM01 (call rates); code e.g. 'STRDCLUCON', from 'YYYYMM'. */
   bojFm01: (code, from) => `https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=FM01&code=${code}&startDate=${from}`,
+  /** BoJ time-series data API, any database, e.g. ('CO', <Tankan code>) or ('PR01', <producer price code>). */
+  boj: (db, code, from) => `https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=${db}&code=${code}&startDate=${from}`,
+  /** Bank of Canada Valet: the series of one group (a survey, a chart). */
+  valetGroup: id => `https://www.bankofcanada.ca/valet/groups/${id}/json`,
+  /** The latest release page of an ABS statistic, topic e.g. 'economy/finance/monthly-household-spending-indicator'; it links that release's workbooks. */
+  absRelease: topic => `https://www.abs.gov.au/statistics/${topic}/latest-release`,
   /** ONS time series JSON, e.g. ('economy/inflationandpriceindices', 'd7g7', 'mm23'). */
   ons: (path, id, dataset) => `https://www.ons.gov.uk/${path}/timeseries/${id}/${dataset}/data`,
   /** StatCan WDS vector query (asked by POST with a JSON body). */
@@ -76,6 +84,8 @@ export function boeDate(from) {
 export function statFetch(url, { headers = { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, ...opts } = {}) {
   const host = hostOf(url);
   if (!HOSTS.includes(host)) return Promise.reject(new Error(`officialStats: ${host || url} is not an official statistics source`));
+  // the OECD answers HTTP 500 to Node's own 'Accept-Language: *' (seen 2026-12-23, and the cause of the 502 on /api/leading-indicators): name a language
+  if (host === 'sdmx.oecd.org') headers = { 'Accept-Language': 'en', ...headers };
   return pull(url, { headers, ...opts });
 }
 

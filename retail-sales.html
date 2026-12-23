@@ -89,7 +89,7 @@
   <div class="card">
     <h2>Per-currency consumer spending read</h2>
     <div id="body" class="empty">Loading…</div>
-    <div class="note">Numeric composition, not an AI text read: USD scores real $-level retail sales (headline includes autos, ex-autos reported alongside as a secondary check on how much of the headline move is auto sales), YoY% computed and z-scored against its own trailing history. The other 7 currencies deliberately use ONE uniform OECD series (total retail trade volume, pre-computed YoY% growth, quarterly) rather than mixing a monthly-but-ex-autos-only series for some countries with a quarterly-only series for others (Australia's volume measure is genuinely quarterly at the source, and New Zealand's monthly series was discontinued in 2012) — one family, one cadence, genuinely comparable across all 7. "Strengthening/Weakening" reads the latest print against this economy's own recent norm. Refreshes automatically once/day; source is FRED (needs FRED_KEY on the server).</div>
+    <div class="note">Numeric composition, not an AI text read: USD scores real $-level retail sales (headline includes autos, ex-autos reported alongside as a secondary check on how much of the headline move is auto sales), YoY% computed and z-scored against its own trailing history. EUR (Germany), GBP, JPY, CAD and CHF use the monthly volume index the national office gives the OECD, as year-on-year growth; NZD uses the same index, quarterly at the source. AUD uses the ABS retail turnover series, which is in dollars, so price rises are in it (the ABS stopped its volume survey in 2025). USD is in dollars too. "Strengthening/Weakening" reads the latest print against this economy's own recent norm. Refreshes automatically once/day; USD comes from FRED, AUD from the ABS, the rest from the OECD's own service.</div>
   </div>
 </div>
 
@@ -97,6 +97,10 @@
 const $ = id => document.getElementById(id);
 const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function jget(url, opts) { const r = await fetch(url, opts); return r.json(); }
+// The period each print describes, as a visible chip ("Jul 2026", or "Jul 2026, behind" when more than two later releases should be out): js/releaseAge.js,
+// the same rule the server uses. The module loads after this script, so the cards are drawn again once it is in.
+const ageChip = (date, cadence) => (date ? (window.ageChipHtml ? window.ageChipHtml(date, cadence) : esc(date)) : '—');
+const srcNote = d => (d?.source ? `<div class="coverage-note src-note" style="font-size:11px;opacity:.75;margin-top:6px">${esc(d.source)}${d.differs ? `. Not the same measure as the others: ${esc(d.differs)}` : ''}</div>` : '');
 
 function strengthChip(score) {
   if (score == null) return '<span class="chip na">no data</span>';
@@ -118,9 +122,9 @@ function renderCcy(ccy, r, isUsd) {
   return `<div class="ccard ${isUsd ? 'usd' : ''}">
     <div class="ctitle"><span class="ccy">${ccy}</span>${strengthChip(r?.spending)}</div>
     <div class="growth-val ${gCls}">${g != null ? `${g > 0 ? '+' : ''}${g}%` : '—'}</div>
-    <div class="growth-lbl">YoY${isUsd ? '' : ' (quarterly)'} · ${esc(h?.latestDate || '—')}</div>
+    <div class="growth-lbl">YoY${(h?.cadence ?? r?.cadence) === 'quarterly' ? ' (quarterly)' : ''} · ${ageChip(h?.latestDate, h?.cadence ?? r?.cadence)}</div>${r?.discontinued ? `<div class="growth-lbl">source stopped ${esc(r.discontinued.since)}</div>` : ''}${srcNote(h)}
     ${gauge(h?.score)}
-    ${ex ? `<div class="subdim">Ex-autos: <b>${ex.latestYoy != null ? `${ex.latestYoy > 0 ? '+' : ''}${ex.latestYoy}%` : '—'}</b> YoY · ${esc(ex.latestDate || '—')}</div>` : ''}
+    ${ex ? `<div class="subdim">Ex-autos: <b>${ex.latestYoy != null ? `${ex.latestYoy > 0 ? '+' : ''}${ex.latestYoy}%` : '—'}</b> YoY · ${ageChip(ex.latestDate, ex.cadence)}</div>` : ''}
   </div>`;
 }
 
@@ -157,7 +161,10 @@ async function load() {
   };
   window.__restamp();
   const order = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD'];
-  $('body').innerHTML = `<div class="grid">${order.filter(c => r.byCcy?.[c]).map(c => renderCcy(c, r.byCcy[c], c === 'USD')).join('')}</div>`;
+  window.__drawCards = () => {
+    $('body').innerHTML = `<div class="grid">${order.filter(c => r.byCcy?.[c]).map(c => renderCcy(c, r.byCcy[c], c === 'USD')).join('')}</div>`;
+  };
+  window.__drawCards();
 }
 
 async function refreshNow() {
@@ -189,6 +196,11 @@ load();
   window.dataAgeStamp = DataAgeStamp;
   // Re-stamp if the page already rendered before this module finished loading.
   try { window.__restamp?.(); } catch (e) {}
+</script>
+<script type="module">
+  import { ageChipHtml } from './js/releaseAge.js';
+  window.ageChipHtml = ageChipHtml;
+  try { window.__drawCards?.(); } catch (e) {}
 </script>
 </body>
 </html>
