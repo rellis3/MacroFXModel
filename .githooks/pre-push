@@ -6,11 +6,12 @@
 # SCORE-DISPLAY mirror in desk-terminal.html, js/commandHub.js shortcuts, the service registry). These are fast,
 # data-free checks, so they run here, before main is red, instead of 10 minutes later in CI.
 #
-# Runs only for pushes to refs/heads/main, against the working tree (normally the commit being pushed).
-# Skip once with:  git push --no-verify  (or SKIP_GUARD=1 git push). Never to get past a red guard (see CLAUDE.md).
+# Two guards, both only for pushes to refs/heads/main:
+#   1. the overnight rebuild window (00:00-01:15 London)  -- override: LIVE_FIX=1 git push
+#   2. the guard tests below, against the working tree     -- override: SKIP_GUARD=1 / --no-verify
+# They have separate overrides on purpose: a broken live site is a real reason to push at 00:30, and that push
+# should still run the tests. Never use either to get past a red guard (see CLAUDE.md).
 # Enable in a clone: git config core.hooksPath .githooks   (shared by every worktree of that clone)
-
-[ -n "$SKIP_GUARD" ] && exit 0
 
 to_main=0
 while read -r _lref _lsha rref _rsha; do
@@ -20,6 +21,19 @@ done
 
 root=$(git rev-parse --show-toplevel) || exit 0
 cd "$root" || exit 0
+
+# 1. Overnight rebuild window (2026-12-23). Every push restarts the live server and the reference-engine rebuild
+# starts at 00:30 London; pushes at 00:49/01:09/01:21 that morning restarted it four times in 20 minutes and made
+# the day's two worst memory readings. scripts/push_window.mjs prints the reason and the LIVE_FIX escape hatch.
+# Only a push that is itself a deploy counts. .claude/settings.json runs this hook with a forced refs/heads/main
+# so the guard TESTS also run on a session branch (merging its PR is the deploy), and passes the real target in
+# PUSH_BRANCH so this window check is not fired by a harmless branch push at 00:30.
+if [ "${PUSH_BRANCH:-main}" = "main" ] && [ -z "$LIVE_FIX" ] && command -v node >/dev/null 2>&1 && [ -f scripts/push_window.mjs ]; then
+  node scripts/push_window.mjs || exit 1
+fi
+
+# 2. Guard tests.
+[ -n "$SKIP_GUARD" ] && exit 0
 command -v node >/dev/null 2>&1 || { echo "[pre-push] node not found; guard tests skipped"; exit 0; }
 
 # Named guards, plus (2026-11-27) every tracked test that scans the repo (walks directories, lists files, or reads

@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "c=$(jq -r '.tool_input.command // empty' 2>/dev/null); case \"$c\" in *\"git push\"*) ;; *) exit 0 ;; esac; cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 0; [ -f .githooks/pre-push ] || exit 0; echo \"x 0 refs/heads/main 0\" | sh .githooks/pre-push >&2 || exit 2",
+            "command": "c=$(jq -r '.tool_input.command // empty' 2>/dev/null); case \"$c\" in *\"git push\"*) ;; *) exit 0 ;; esac; cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 0; [ -f .githooks/pre-push ] || exit 0; PUSH_BRANCH=$(git symbolic-ref --short -q HEAD || echo main); case \"$c\" in *main*) PUSH_BRANCH=main ;; esac; export PUSH_BRANCH; echo \"x 0 refs/heads/main 0\" | sh .githooks/pre-push >&2 || exit 2",
             "timeout": 240,
             "statusMessage": "Running guard tests before push..."
           }

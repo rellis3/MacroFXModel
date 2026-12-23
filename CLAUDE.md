@@ -5,12 +5,19 @@
 Every push to `main` restarts the live server. Each restart reloads data, which costs memory and money: there were 161
 deploys on 2026-11-29, and these restarts were the main cause of the 2 to 4 GB memory spikes.
 
+Measured again on 2026-12-23 (41 deploys, the most in 10 days): **26 of the 27 memory readings at or above 3 GB fell within 8 minutes of a
+deploy, and outside those windows the server never passed 2.31 GB.** A boot reloads ~15.3M M1 bars plus the level-atlas R2 snapshots — about
+6 minutes of raised memory per restart. It is not a leak, and 4.5 GB against a 24 GB limit is not dangerous: the risk is a restart mid-job.
+
 - Commit as often as you like. Push to `main` once, when the piece of work is finished, not after each small step.
 - A series (lessons, classes, pages, research results): commit each one, then push once at the end of the batch.
 - Don't push between 00:00 and 01:15 London (the overnight rebuild window). The reference-engine rebuild starts at 00:30 and ran to 01:09 on
   2026-12-23; a push at 00:46 restarted the server mid-rebuild, the job resumed on every boot, and the server restarted four times in 20 minutes.
   Check the log says `[reference-engine-rebuild] nightly tick complete` (`railway logs -n 300`) before an early-hours push.
-- Exception: if something on the live site is broken, push the fix straight away, at any hour.
+  **This is a guard now, not just a rule**: `.githooks/pre-push` runs `scripts/push_window.mjs` and stops a push to `main` inside the window.
+  It is scoped to `main` (a session-branch push at 00:30 is not a deploy, so it is not blocked) and defaults to blocking if the target is unknown.
+- Exception: if something on the live site is broken, push the fix straight away, at any hour — `LIVE_FIX=1 git push`. That is the window's own
+  override and it still runs the guard tests. `SKIP_GUARD` and `--no-verify` do **not** get past the window.
 - Cloud sessions work on their session branch and open a draft PR instead of pushing to `main`. Merging the PR is the deploy,
   so the same rule applies to merges: one merge per finished piece of work, not one per step.
 
