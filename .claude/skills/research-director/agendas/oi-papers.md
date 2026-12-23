@@ -119,6 +119,9 @@ only. Nothing here is evidence about gold or FX options.
 - **Adams intraday.** Next-10-minute volatility against net gamma needs intraday option data; the 15-minute IBKR
   capture (gold, NQ, ES) starts 2026-12-10. Too few days. Note what the paper implies meanwhile: same-day flow added
   little to hedging need, which argues against rushing the intraday capture into the levels.
+- **Short-lived reversal on high positive gamma days** (added 2026-12-23, from a Jesse Rogers video citing an unnamed study on Cboe
+  market-maker data). After an ES drop, is the next 30 minutes a bounce when the full index book is long gamma, and gone by 60? Needs
+  the same full book as Baltussen above, so the same wait. Find the paper first. [note](../../../../education/intake/informational/jesse-rogers/2026-12-23-gex-trading-becomes-easy.md)
 - **Barbon and Buraschi.** Single stocks and an illiquidity interaction; only the abstract was read. No card.
 
 ## Not reopened

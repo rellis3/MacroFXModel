@@ -87,3 +87,12 @@ out **adverse selection** (the added point is ours): a counterparty who knows mo
 is a large part of why spreads widen. Compare MatFinOg's ex-market-maker view: desks also earn from inventory left by client flow.
 Status: UNTESTED (textbook mechanism). Tags: mechanism, market making.
 Source: [note](../intake/technical/quant-guild/2026-12-23-full-course-8h.md)
+
+### The popular GEX playbook, part by part (2026-12-23, Jesse Rogers, informational)
+The playbook: net gamma positive means dealers hedge against the move (fade the walls, take profit early); negative means they hedge
+with it (follow the breaks, expect a bigger day). On our record only the size part has support: NQ and ES days ran wider after
+short-gamma readings, but implied vol already carries about two-thirds to three-quarters of that. Fade-or-follow by gamma sign, walls
+holding better than other prices, bigger strikes reacting more, round-number rejection and expiry pinning all came back null.
+Limit: our book is CME futures options, about 5% of Nasdaq dealer gamma, so the full index book is not ruled out.
+Status: ON FILE (`gex-range-es`, `gex-range-iv`, `gamma-regime-trades`, `oi-profile-lines-s2`, `oi-strike-cross-section-hist-q1`). Tags: mechanism, options, gamma.
+Source: [note](../intake/informational/jesse-rogers/2026-12-23-gex-trading-becomes-easy.md)

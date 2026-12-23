@@ -11,6 +11,7 @@ Add a row the first time a new creator turns up (ask the owner which lane).
 | Marilee Cordova | informational | `marilee-cordova` | `education/intake/informational/marilee-cordova/` (2 notes; LOG.md at 5) |
 | Aleks Rosme | informational | `aleks-rosme` | none yet |
 | Darius FX (short-form video; order-flow educator, sells an "orderflow bootcamp") | informational (provisional: owner may reassign) | `darius-fx` | none yet (notes live in `education/intake/informational/darius-fx/`) |
+| Jesse Rogers, Casper Trading (`@officialjesserogers`; futures order-flow and GEX educator, sells a mentorship) | informational (provisional: owner may reassign) | `jesse-rogers` | none yet (notes live in `education/intake/informational/jesse-rogers/`) |
 | The Macro Trading Floor (Brent Donnelly, Alfonso Peccarelli) | informational | `macro-trading-floor` | `education/podcast_transcripts/` |
 | Pasted explainer pages (unattributed HTML or docs the owner pastes in a session, often AI-assisted) | informational | `pasted-explainers` | none |
 | Titans of Tomorrow (guest Jordi Visser: ex-Morgan Stanley MD, ex-president of a USD 4bn hedge fund) | informational | `titans-of-tomorrow` | `education/podcast_transcripts/PODCAST_INSIGHTS.md` (T-series), `HOW_THEY_THINK.md` |
