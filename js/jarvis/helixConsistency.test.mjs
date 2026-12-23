@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { riskFact, liveColour, toneSentence, rangeFacts, ratesFacts, gradeFacts, gradeFactsFromCalls, coreFacts, factsPrompt, factLines, rangeLine, contradictions, correctText, correctIssue, issueParts,
-  storyParts, editorParts, editionParts, refusalReason, issueLine, marketsIn, currenciesIn, sentencesOf, agrees, CONVICTION_RX, strengthFact, yieldsLine, correctFields, correctionNote, correctScript, correctPlan, weekRatesFromCore } from './helixConsistency.js';
+  storyParts, editorParts, editionParts, refusalReason, issueLine, marketsIn, currenciesIn, sentencesOf, agrees, CONVICTION_RX, strengthFact, yieldsLine, correctFields, correctionNote, correctScript, correctPlan, correctHtml, weekRatesFromCore } from './helixConsistency.js';
 
 // ── the core's answers on the morning of 22 December 2026, cut to what the facts read ──
 const RISK = { ok: true, stale: false, asOf: '2026-12-22T00:00:00.000Z', data: { direction: 'neutral', score: 0, issue: { date: '2026-12-22' }, alarm: { level: 'CALM' },
@@ -263,4 +263,13 @@ test('the programme\'s plan: a drifted scene is corrected before it is spoken, a
 test('the week programmes\' rates block carries the core\'s figures and the one credit sentence; what the core does not serve is kept', () => {
   const w = weekRatesFromCore({ us2y: { value: 4.7, chgBp: 1 }, hy: { bp: 371, chgBp: 9 }, vix: { value: 17 }, g10: [1] }, F2);
   assert.deepEqual([w.us2y.value, w.us10y.value, w.us10y.chgBp, w.s2s10.bp, w.hy.line, w.hy.chgBp, w.vix.value, w.core], [4.81, 5.02, 16, 16, CREDIT_LINE, null, 17, true]); const same = { us2y: 1 }; assert.equal(weekRatesFromCore(same, null), same);
+});
+test('false positives found by building the 23 December newsletters: a list of moves in normal days, a dated older decision, the grade key, the desk\'s own ruling, the disclaimer of an edge', () => {
+  for (const t of ["Tuesday's full day: Nasdaq +1.0% (0.4× a normal day), gold −0.5% (0.2×). × = the move divided by the market's forecast median day range.", 'The Fed raised to 3.875% on 28 Oct and has moved since.', 'A validated rule means it fires on that side; an untested lean means no measured edge.', 'None on a validated rule.', 'No factor or pillar carries a measured edge.',
+    "The desk's own ruling, as commentary: risk-on.", 'In risk-off markets the yen usually firms.', "The risk-off advocate's case is weakest on credit.", 'Low-conviction short with an exhaust tag.', "The desk's ranking, first to last: USD, GBP, JPY."]) assert.deepEqual(k2(t), [], t);
+  assert.deepEqual(k2('The Fed held its policy rate at 3.875 percent this month.'), ['policy-rate']);
+  assert.deepEqual(correctHtml('<td>Junk spread 365bp</td><td>Credit spreads (HY) -11bp over 20 sessions and the VIX at 17</td><p>A credit widening is usually how stress starts.</p>', F2).found, [], 'on a page of figures the core\'s own figures are not a contradiction');
+});
+test('an earlier reading of the core\'s strength sentence carries its time and is not a contradiction of a later one', () => {
+  assert.deepEqual(k2(coreFacts({ ccy: CCYS('GBP', 'JPY') }).strength.line), []); assert.deepEqual(k2(FNONE.strength.line), []);
 });

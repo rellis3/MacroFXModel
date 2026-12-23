@@ -185,7 +185,7 @@ export function composePicto({ run, base = {}, stress = null, map = null } = {},
   // currencies: the ranking with each bias, a pen line where bullish turns bearish
   const rows = ranking.filter(c => ccy[c]); let sepDone = false;
   const pCcy = rows.length ? `<div class="cc">${rows.map((c, i) => { const v = Number(ccy[c]?.bias) || 0; const sep = !sepDone && v <= 0 && i > 0 ? (sepDone = true, '<span class="sep"></span>') : ''; if (v <= 0) sepDone = true;
-    return `${sep}<span>${esc(c)}</span>${miniArrow(v)}<span>${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}${i === 0 ? ' <em>(strongest)</em>' : i === rows.length - 1 ? ' <em>(weakest)</em>' : ''}</span>`; }).join('')}</div>` : '';
+    return `${sep}<span>${esc(c)}</span>${miniArrow(v)}<span>${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}${i === 0 ? ' <em>(desk\'s first)</em>' : i === rows.length - 1 ? ' <em>(desk\'s last)</em>' : ''}</span>`; }).join('')}</div>` : '';
 
   const pMap = map?.countries?.length ? `<div class="bx plain"><div class="mapc">${mapSketch(map, ccy, ranking)}${strongWeak(ranking, ccy)}</div></div>` : '';
 

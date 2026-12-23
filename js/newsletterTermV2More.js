@@ -157,10 +157,10 @@ const parseUk = s => { const m = /^(\d{2})\/(\d{2})\/(\d{4}),\s*(\d{2}):(\d{2})/
 export function sources(d, nowMs) {
   const t = s => { const ms = typeof s === 'number' ? s : Date.parse(String(s ?? '')); return Number.isFinite(ms) ? ms : null; };
   const list = [
-    ['Currency strength', 'live bars', t(d.S?.horizons?.['1H']?.to), 6], ['US curve history', 'official prints', t(d.CV?.frames?.at(-1)?.t), 100], ['Vol clock', 'live bars and forecast', t(d.VC?.builtAt ?? d.VC?.asOf), 6],
-    ['Fed futures odds', 'laptop pull, nightly', t(d.FED?.asOf ?? d.FED?.builtAt ?? d.FED?.fetchedAt), 40], ['Stress lights', 'live feeds', t(d.WS?.builtAt ?? d.WS?.asOf ?? d.WS?.fetchedAt), 6], ['Calendar', 'vendors', t(d.CAL?.fetchedAt ?? d.CAL?.builtAt), 30],
+    ['Currency strength', 'the core board, live bars', t(d.S?.data?.windows?.h1?.to), 6], ['US curve history', 'official prints', t(d.CV?.frames?.at(-1)?.t), 100], ['Vol clock', 'live bars and forecast', t(d.VC?.builtAt ?? d.VC?.asOf), 6],
+    ['Central-bank pricing', 'the core, rate futures', t(d.FED?.data?.banks?.USD?.source?.asOf ?? d.FED?.asOf), 72], ['Stress lights', 'live feeds', t(d.WS?.builtAt ?? d.WS?.asOf ?? d.WS?.fetchedAt), 6], ['Calendar', 'vendors', t(d.CAL?.fetchedAt ?? d.CAL?.builtAt), 30],
     ['Daily market bundle', 'completed closes', t(d.BUNDLE?.to), 100], ['Credit spreads', 'FRED daily', t(d.CRED?.rows?.[0]?.asOf), 100], ['Funding and liquidity', 'Fed and Treasury', t(d.FUND?.builtAt), 30], ['Liquidity gate', 'daily model', t(d.GATE?.asOf), 100],
-    ['Option levels', 'open-interest capture', parseUk(d.OI?.data?.NAS100_USD?.savedAt), 30], ['Vol forecast', 'calibrated model', t(d.FC?.computed_at), 100], ['Desk run', 'the analysts and managers', t(d.RUN?.finishedAt), 30], ['Yesterday\'s score', 'scored after the close', t(d.SCORE?.score?.runFinishedAt ?? d.SCORE?.score?.date), 100],
+    ['Option levels', 'open-interest capture', t(d.OI?.data?.markets?.NAS100_USD?.savedAt), 30], ['Vol forecast', 'calibrated model', t(d.FC?.computed_at), 100], ['Desk run', 'the analysts and managers', t(d.RUN?.finishedAt), 30], ['Yesterday\'s score', 'scored after the close', t(d.SCORE?.score?.runFinishedAt ?? d.SCORE?.score?.date), 100],
   ];
   return list.map(([label, via, ms, maxH]) => { if (ms == null) return { label, via, asOf: 'not available', ageH: null, dot: 'grey' }; const ageH = (nowMs - ms) / 3600e3; return { label, via, asOf: new Date(ms).toISOString().slice(0, 16).replace('T', ' ') + ' UTC', ageH: Math.round(ageH), dot: ageH <= maxH ? 'green' : 'amber' }; });
 }

@@ -243,19 +243,21 @@ const nearest = (list, s, at) => { let best = null, pos = -1; for (const [c, re]
 // ───────────────────────── the checks, one sentence at a time ─────────────────────────
 const RISK_RX = /\brisk[-_ ]?(on|off)\b/gi;
 // not a statement of the market's state: the other side's case, a factor, a kind of currency, a scenario
-const RISK_NOUN = /^[-\s]*(?:factor|case|facts|side|argument|counter\w*|camp|scenario|bets?|bucket|basket|exposure|trades?|currenc\w+|assets?|legs?|share|flags?|barometers?|days?|episodes?|ranking|(?:is |at |of )?[-+−]?\d)/i;
+const RISK_NOUN = /^[-\s]*(?:factor|case|facts|side|argument|counter\w*|camp|scenario|bets?|bucket|basket|exposure|trades?|currenc\w+|assets?|legs?|share|flags?|barometers?|days?|episodes?|ranking|advocates?|voice|(?:is |at |of )?[-+−]?\d)/i;
 const RISK_NEG = /\b(?:not|no|never|neither|nor|without|rather than|instead of|isn't|is not|wasn't|nothing)\s+(?:\w+\s+){0,3}$/i;
 // the two sides set against each other ("a risk-on against risk-off debate", "one for risk-on and one for risk-off"): a contrast, not a state
 const RISK_BOTH = /\brisk[-_ ]on\b.{0,30}\b(?:against|or|and|versus|vs\.?|to|nor)\b.{0,30}\brisk[-_ ]off\b|\brisk[-_ ]off\b.{0,30}\b(?:against|or|and|versus|vs\.?|to|nor)\b.{0,30}\brisk[-_ ]on\b/i;
-const RISK_IF = /\b(?:would|if|could|were to|removes?|until|unless)\b/i;
+const RISK_IF = /\b(?:would|if|could|were to|removes?|until|unless|flips?)\b/i;
+// the desk's own ruling, printed as commentary beside the core's word, and what a risk-off market is like in general, are not statements of today's state
+const RISK_OWN = /\bdesk's own ruling, (?:as )?commentary\b/i, RISK_GENERAL = /\bin\s+(?:a\s+)?risk[-_ ]o(?:n|ff)\s+(?:the|markets?|conditions?|phases?|times?|regimes?|mode)\b/i;
 function riskIssues(s, facts) {
-  if (!facts.risk || quotesLine(s, facts.risk.line) || RISK_BOTH.test(s)) return [];
+  if (!facts.risk || quotesLine(s, facts.risk.line) || RISK_BOTH.test(s) || RISK_OWN.test(s) || RISK_GENERAL.test(s)) return [];
   const out = [];
   for (const m of s.matchAll(RISK_RX)) {
     const word = `risk-${m[1].toLowerCase()}`;
     if (word === facts.risk.word) continue;
     if (RISK_NOUN.test(s.slice(m.index + m[0].length)) || RISK_NEG.test(s.slice(0, m.index))) continue;
-    if (RISK_IF.test(s) && /^\s+(?:turn|shift|swing|signal|break|move|day)\b/i.test(s.slice(m.index + m[0].length))) continue;      // "a risk-off turn would change the read": a condition, not the state
+    if (RISK_IF.test(s) && /^\s+(?:turn|shift|swing|signal|break|move|day|reaction)\b/i.test(s.slice(m.index + m[0].length))) continue;      // "a risk-off turn would change the read": a condition, not the state
     out.push({ kind: 'risk-word', found: word, core: facts.risk.word ?? 'withheld', fix: 'risk-line' }); break;
   }
   return out;
@@ -265,8 +267,11 @@ const CREDIT_LABEL = /\b(?:tight(?:er|ening|ened)?|wide(?:r|ning|ned)?|widening|
  * SPOKEN DIALOGUE (looseCredit): two presenters talking cannot read the core sentence out word for word, so a rewording is allowed when every figure in it is the core's
  * (level, percentile, change, its 20 sessions, the stress line) and no word says the opposite of the core (a spread "wider" when it narrowed; "tight" above its median).
  */
-function creditAgrees(s, c) {
-  const own = [c.oas, c.oas / 100, c.pct, Math.abs(c.chg), 20, c.stressBp, 1], ns = [...s.replace(/\b\d+[- ](?:year|month)\b/gi, ' ').matchAll(/\d+(?:\.\d+)?/g)].map(m => m[0]);
+function creditAgrees(s0, c) {
+  // only the clause about credit is judged ("credit spreads -6bp, the VIX -9.6"), and a sentence that explains what credit does, with no figure, states nothing about today
+  const s = s0.split(/[,;]| and /).filter(x => CREDIT_TRIGGER.test(x)).join(' ; ') || s0;
+  if (!/\d/.test(s) && /\b(?:how|usually|when|measures?|what)\b/i.test(s0)) return true;
+  const own = [c.oas, c.oas / 100, c.pct, Math.abs(c.chg), 20, c.stressBp, 1], ns = [...s.replace(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}\b|\b\d+[- ](?:year|month)\b/gi, ' ').matchAll(/\d+(?:\.\d+)?/g)].map(m => m[0]);
   // the macro chain's link ("high-yield credit spreads up 5 basis points over the week") is a change over its own stated window, another quantity than the 20-session one
   if (/\b(?:over the (?:last |past )?(?:week|session|day)|since the last close)\b/i.test(s) && !/\bpercentile\b/i.test(s)) return true;
   if (ns.some(n => !own.some(v => agrees(n, v)))) return false;
@@ -290,8 +295,10 @@ const FORECAST_CUE = /\b(?:typical|forecast|expected|usual|median|vol model|rang
 // a range that HAPPENED (the Range Book's "2.14%, 1.04 times its median") is not the forecast: skipped unless the sentence also names the forecast
 const REALISED_CUE = /\b(?:yesterday(?:'s)?|travelled|traded|so far|last (?:session|week|night)|realised|this week|times its)\b/i, STRONG_CUE = /\b(?:typical|forecast|expected|usual|vol model|range model)\b/i;
 const PCT = '(\\d+(?:\\.\\d+)?)\\s*(?:%|percent)';
+// a list of moves sized in normal days ("Bitcoin +6.8% (1.4x a normal day)") is the record of a day, even when it explains the unit as the forecast median
+const MOVES_LIST = /(?:×|\bx\b|\btimes)\s*(?:a|its|the)?\s*(?:normal|usual|typical|ordinary) day|\bfull day:/i;
 function rangeIssues(s, facts) {
-  const R = facts.ranges?.rows; if (!R || !RANGE_WORD.test(s) || !FORECAST_CUE.test(s) || (REALISED_CUE.test(s) && !STRONG_CUE.test(s))) return [];
+  const R = facts.ranges?.rows; if (!R || MOVES_LIST.test(s) || !RANGE_WORD.test(s) || !FORECAST_CUE.test(s) || (REALISED_CUE.test(s) && !STRONG_CUE.test(s))) return [];
   const out = [], big = /\b(?:one day in four|1 in 4|big[- ]day|75th|a quarter of days)\b/i.test(s);
   // which way round the sentence is written: "Nasdaq about 2.9%, gold about 2.9%" or "2.9% for the Nasdaq, 2.2% for the S&P" (two or more of the second form)
   const numberFirst = Object.values(RANGE_ALIAS).filter(a => new RegExp(`${PCT}\\s+(?:on|for)\\s+(?:the\\s+)?(?:${a})\\b`, 'i').test(s)).length >= 2;
@@ -301,6 +308,7 @@ function rangeIssues(s, facts) {
     const after = new RegExp(`\\b(?:${alias})\\b(?:'s)?[^.;%\\d]{0,40}?${PCT}(?!\\s+of\\b)`, 'i').exec(s), before = new RegExp(`${PCT}\\s+(?:on|for)\\s+(?:the\\s+)?(?:${alias})\\b`, 'i').exec(s);
     for (const [m, isBefore] of (numberFirst ? [[before, true]] : [[after, false], ...(big ? [[before, true]] : [])])) {
       if (!m) continue;
+      if (/[+−▲▼-]\s*$/.test(s.slice(0, m.index + m[0].lastIndexOf(m[1])))) continue;      // a signed figure is a move, not a range
       const raw = m[1], want = isBefore && big && !numberFirst ? row.p75 : row.p50, alt = big ? row.p75 : null;
       if (!fin(want) || agrees(raw, want) || (alt != null && agrees(raw, alt))) continue;
       out.push({ kind: 'range', market: k, found: `${raw}%`, core: `${want}% (forecast median day range${isBefore && big ? ', one day in four' : ''}${facts.ranges.date ? `, forecast for ${facts.ranges.date}` : ''})`, fix: 'number', raw, to: fmt(want, Math.max(1, dpOf(raw))), at: m.index + m[0].lastIndexOf(raw) });
@@ -311,6 +319,12 @@ function rangeIssues(s, facts) {
 
 // a figure given with its own, different date ("the 2-year was 4.81% on 18 December") is a dated record, not a contradiction of the newer one the core holds
 const DATED = /\b(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b|\b\d{4}-(\d{2})-(\d{2})\b/gi, MON3 = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** true when every calendar date in the sentence is more than `days` before the core's own date ("the BoC raised to 2.5% on 28 Oct"): an older decision, said with its date. */
+function olderDate(s, coreDate, days = 10) {
+  const c = Date.parse(`${String(coreDate ?? '').slice(0, 10)}T12:00:00Z`); if (!fin(c)) return false;
+  const y = new Date(c).getUTCFullYear(), ds = [...s.matchAll(DATED)].map(m => { const mm = m[3] ? +m[3] : MON3.indexOf(m[2].slice(0, 3).toLowerCase()) + 1, dd = +(m[3] ? m[4] : m[1]); let t = Date.UTC(y, mm - 1, dd, 12); if (t - c > 183 * 864e5) t = Date.UTC(y - 1, mm - 1, dd, 12); return t; });
+  return ds.length > 0 && ds.every(t => c - t > days * 864e5);
+}
 const PAST_CUE = /\b(?:a (?:week|month|year) ago|(?:last|previous) (?:week|month|year)|was then|back in|started (?:the week|at)|(?:up|down|rose|fell|climbed|slipped) from)\b/i;
 const WDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], WDAY_RX = /\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/gi;
 function otherDate(s, coreDate) {
@@ -329,7 +343,7 @@ function ratesIssues(s, facts) {
   for (const m of s.matchAll(POL)) {
     const ccy = nearest(BANK_RX, s, m.index + 1) ?? nearest(BANK_RX, s, m.index + m[0].length); if (!ccy || !C[ccy] || C[ccy].policy == null) continue;
     const raw = m[1], v = Number(raw), c = C[ccy], seg = s.slice(Math.max(0, m.index - 40), m.index + m[0].length + 25);
-    if (v > 15 || ODDS.test(seg) || Math.abs(v - c.policy) > 3) continue;
+    if (v > 15 || ODDS.test(seg) || Math.abs(v - c.policy) > 3 || olderDate(m[0] + s.slice(m.index + m[0].length, m.index + m[0].length + 24), c.policyAsOf)) continue;
     if (agrees(raw, c.policy) || (c.band && (agrees(raw, c.policy - c.band) || agrees(raw, c.policy + c.band)))) continue;
     push('policy-rate', ccy, raw, c.policy, m.index + m[0].lastIndexOf(raw), c.policyAsOf);
   }
@@ -377,9 +391,10 @@ const OTHER_WINDOW = /\b(?:week|weekly|month|monthly|year|hours?|hourly|since th
 const CCY_ANY = '(?:the )?(?:US dollar|dollar|greenback|euro|yen|pound|sterling|Swiss franc|franc|Australian dollar|Aussie|New Zealand dollar|kiwi|Canadian dollar|loonie|USD|EUR|JPY|GBP|CHF|AUD|NZD|CAD)';
 const STRONG_RX = [[new RegExp(`\\b(${CCY_ANY})\\b (?:is|was|remains|sits as|stands as|as) (?:today's |the day's |the )?(?:clear(?:ly)? )?(?:strongest|firmest|best[- ]performing|top)\\b`, 'i'), 1], [new RegExp(`\\b(?:strongest|firmest)(?: (?:G10 |major )?(?:currency|major))?(?: (?:today|so far|on the board))*(?:,| is| was|:)+ (${CCY_ANY})\\b`, 'i'), 1],
   [new RegExp(`\\b(${CCY_ANY})\\b (?:leads?|tops?|is leading|is top of) (?:the )?(?:G10|majors|currenc(?:y|ies)|board|pack|field|G8)\\b`, 'i'), 1],
-  [new RegExp(`\\b(${CCY_ANY})\\b (?:is|was|remains|as) (?:today's |the day's |the )?(?:clear(?:ly)? )?(?:weakest|softest|worst[- ]performing)\\b`, 'i'), -1], [new RegExp(`\\b(?:weakest|softest)(?: (?:G10 |major )?(?:currency|major))?(?: (?:today|so far|on the board))*(?:,| is| was|:)* (${CCY_ANY})\\b`, 'i'), -1]];
+  [new RegExp(`\\b(${CCY_ANY})\\b (?:is|was|remains|as) (?:today's |the day's |the )?(?:clear(?:ly)? )?(?:weakest|softest|worst[- ]performing)\\b`, 'i'), -1], [new RegExp(`\\b(?:weakest|softest)(?: (?:G10 |major )?(?:currency|major))?(?: (?:today|so far|on the board))*(?:,| is| was|:)+ (${CCY_ANY})\\b`, 'i'), -1], [new RegExp(`, (?:and )?the weakest (${CCY_ANY})\\b`, 'i'), -1]];
 function strengthIssues(s, facts) {
-  const F = facts.strength; if (!F || F.stale || OTHER_WINDOW.test(s) || quotesLine(s, F.line)) return [];
+  // the core's own sentence carries the time it was read: an earlier reading of it is dated, not wrong (the board moves through the day)
+  const F = facts.strength; if (!F || F.stale || OTHER_WINDOW.test(s) || quotesLine(s, F.line) || /\bcurrency strength since midnight London \(at \d\d:\d\d\)/i.test(s)) return [];
   for (const [re, side] of STRONG_RX) {
     const m = re.exec(s), c = m ? currenciesIn(m[1])[0] : null; if (!c) continue;
     const want = side > 0 ? F.leader : F.laggard; if (c === want) continue;
@@ -417,7 +432,9 @@ export const CONVICTION_RX = /\b(?:high(?:est)?[- ]conviction|strong(?:est)?[- ]
 function convictionIssues(s, facts) {
   const G = facts.grades?.grades; if (!G) return [];
   const m = CONVICTION_RX.exec(s); if (!m) return [];
-  if (/\b(?:no|not|without|lacks?|never|isn't|is not|nothing like)\s+(?:a\s+|an\s+|any\s+)?$/i.test(s.slice(0, m.index))) return [];      // "no measured edge" is the grade's own wording
+  const pre = s.slice(0, m.index);
+  if (/\b(?:no|not|none|neither|nor|without|lacks?|never|isn't|is not|nothing like)\b[^.;:]{0,60}$/i.test(pre) || /\blow[- ]$/i.test(pre)) return [];      // "no measured edge" is the grade's own wording
+  if (/\buntested lean\b/i.test(s)) return [];      // the key to the grades ("a validated rule, or an untested lean with no measured edge")
   // "validated rule" said of a market graded V is the book's own wording
   const named = marketsIn(s, Object.keys(G));
   if (named.length ? named.some(k => G[k] === 'V') : facts.grades.anyValidated) return [];
@@ -574,7 +591,7 @@ const unesc = s => s.replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, m => ENT[m]), esc
  * byte of the page is unchanged. cause is not checked here: these pages quote other people's headlines with their source, and the desk's own prose is checked as text
  * (correctIssue) before the page is made. Runs under four words (labels, table cells with a figure) are left alone. Returns { html, found, corrected, removed, remaining, changed }.
  */
-export function correctHtml(html, facts, { skip = ['cause'] } = {}) {
+export function correctHtml(html, facts, { skip = ['cause'], looseCredit = true } = {}) {
   const src = String(html ?? ''); if (!facts || !src) return { html: src, found: [], corrected: [], removed: [], remaining: [], changed: false };
   const toks = src.split(/(<!--[\s\S]*?-->|<(?:style|script|svg|title)\b[\s\S]*?<\/(?:style|script|svg|title)>|<[^>]+>)/i), runs = []; let cur = null;
   toks.forEach((t, i) => {
@@ -584,7 +601,7 @@ export function correctHtml(html, facts, { skip = ['cause'] } = {}) {
     if (!cur) runs.push(cur = { from: i, to: i, text: '' });
     cur.to = i; if (t[0] !== '<') cur.text += (/[\w.%)]$/.test(cur.text) && toks[i - 1]?.[0] === '<' && /^\w/.test(t) ? ' ' : '') + unesc(t);
   });
-  const use = runs.filter(r => sq(r.text).split(' ').length >= 4), r = correctParts(use.map((x, i) => [`text ${i + 1}`, x.text]), facts, { skip });
+  const use = runs.filter(r => sq(r.text).split(' ').length >= 4), r = correctParts(use.map((x, i) => [`text ${i + 1}`, x.text]), facts, { skip, looseCredit });
   if (!r.changed) return { html: src, ...r };
   use.forEach((x, i) => { if (r.texts[i] === x.text) return; toks[x.from] = escH(r.texts[i]); for (let k = x.from + 1; k <= x.to; k++) toks[k] = ''; });
   const { texts, ...rest } = r;

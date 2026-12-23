@@ -18,7 +18,7 @@ const stress = { overall: 'watch', tiles: [{ label: 'Credit', level: 'stress', d
 t('one page with every panel, from the data only', () => {
   const out = composePicto({ run, base, stress }, H), h = out.html;
   assert.ok(h.startsWith('<!doctype html>') && h.includes('THE CHAIN – DESK BRIEF') && h.includes('Wed, 4 Nov 2026'));
-  for (const x of ['Market moves', 'Key signals', 'The big picture', 'Currencies', 'Upcoming events', 'The desk\'s view', 'Bottom line', 'RISK-OFF', 'Gold', '+2.31%', '−1.52%', 'CAD leads &lt;as&gt; the dollar slips', 'Short EUR/CAD', 'A+', 'wrong above 1.6200', 'Liquidity gate BLOCKED', 'STRESS', 'HY 343bp', 'Risk-off holds, but the dollar is soft', 'Fri 13:30', '(strongest)', '(weakest)'])
+  for (const x of ['Market moves', 'Key signals', 'The big picture', 'Currencies', 'Upcoming events', 'The desk\'s view', 'Bottom line', 'RISK-OFF', 'Gold', '+2.31%', '−1.52%', 'CAD leads &lt;as&gt; the dollar slips', 'Short EUR/CAD', 'A+', 'wrong above 1.6200', 'Liquidity gate BLOCKED', 'STRESS', 'HY 343bp', 'Risk-off holds, but the dollar is soft', 'Fri 13:30', "(desk's first)", "(desk's last)"])
     assert.ok(h.includes(x), x);
   assert.ok(!h.includes('Minor') && !h.includes('USD/JPY'), 'low-impact events and flat cards are left out');
   assert.ok(!/credit_funding/.test(h), 'no analyst ids');

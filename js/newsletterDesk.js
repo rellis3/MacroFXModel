@@ -119,7 +119,7 @@ ${reading ? `<div class="kick" style="margin-top:14px">The desk's reading</div>$
     const fig = barFigure('Desk bias by currency, −2 to +2', order.map(c => ({ label: c, v: cv.currencies[c]?.bias ?? 0, note: cv.currencies[c]?.conviction ? `${cv.currencies[c].conviction}` : '' })), H, { unit: '', note: 'The Currency Manager\'s ruling after the strengthen and weaken advocates argued each currency. Green: the desk leans stronger; red: weaker.' });
     const arg = (who, c) => esc(prose(d.currency?.debate?.[who]?.view?.cases?.[c]?.argument ?? '', { sentences: 1, chars: 170 }));
     const rows = order.map(c => { const v = cv.currencies[c] ?? {}; return [`${flag(c)} <b>${esc(c)}</b>`, `<b class="${v.bias > 0 ? 'up' : v.bias < 0 ? 'dn' : ''}">${v.bias > 0 ? '+' : ''}${v.bias ?? '·'}</b>`, `${esc(prose(v.why ?? '', { sentences: 1, chars: 340 }))}<small style="display:block;color:#5b6b82;margin-top:3px"><b style="color:#0b7a55">For:</b> ${arg('ccy_strengthen', c)} <b style="color:#b4232f">Against:</b> ${arg('ccy_weaken', c)}</small>`]; });
-    pages.push({ section: 'The currencies, ranked', html: `<div class="kick">Desk exhibit D2 · each currency inside the global ruling</div><h2 class="sh">Strongest to weakest: ${order.map(esc).join(' › ')}</h2>
+    pages.push({ section: 'The currencies, ranked', html: `<div class="kick">Desk exhibit D2 · each currency inside the global ruling</div><h2 class="sh">The desk's ranking, first to last: ${order.map(esc).join(' › ')}</h2>
 <p class="evl">${evBadge('untested')}${note('A strengthen and a weaken advocate argued every currency; the manager ruled on each. A bias is the desk\'s lean, not a forecast.')}</p>
 ${fig}${flatTable(['Currency', 'Bias', 'The ruling, and the strongest case each way'], rows, ['l', 'l', 'l'])}` });
   }
@@ -210,7 +210,7 @@ export function deskBrief(run, H, { flag = () => '' } = {}) {
     { name: 'Strongest currency', value: order[0] ?? '·', sub: order[0] ? `bias ${cv.currencies[order[0]]?.bias > 0 ? '+' : ''}${cv.currencies[order[0]]?.bias}` : '', tone: 'up' },
     { name: 'Weakest currency', value: order.at(-1) ?? '·', sub: order.length ? `bias ${cv.currencies[order.at(-1)]?.bias}` : '', tone: 'dn' },
   ], H);
-  const fig = cv ? barFigure('The currencies, strongest to weakest', order.map(c => ({ label: c, v: cv.currencies[c]?.bias ?? 0, note: cv.currencies[c]?.conviction ?? '' })), H, { unit: '', note: 'The desk\'s bias on each currency, −2 to +2, after a strengthen and a weaken advocate argued it.' }) : '';
+  const fig = cv ? barFigure('The desk\'s currency ranking, first to last', order.map(c => ({ label: c, v: cv.currencies[c]?.bias ?? 0, note: cv.currencies[c]?.conviction ?? '' })), H, { unit: '', note: 'The desk\'s bias on each currency, −2 to +2, after a strengthen and a weaken advocate argued it.' }) : '';
   const rows = ideas.map(([n, c]) => [`<b>${esc(instName(n))}</b>`, chip(c.rating), sizeCell({ ...c, call: cards[n]?.call, grade: cards[n]?.grade }, cards[n]?.sizeBeforeCap), esc(prose(c.plan?.zone ?? '', { sentences: 1, chars: 110 })), esc(prose(c.plan?.invalidation ?? c.invalidation ?? '', { sentences: 1, chars: 100 }))]);
   const ladders = ideas.slice(0, 4).map(([n, c]) => ladderSvg(n, { ...cards[n], rating: c.rating, size: c.size }, H)).filter(Boolean);
   const ccyLine = order.map(c => `${flag(c)}<b>${esc(c)}</b> ${esc(prose(cv.currencies[c]?.why ?? '', { sentences: 1, chars: 150 }))}`);
