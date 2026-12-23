@@ -247,7 +247,7 @@ test('false positives found on the stored outputs: time after a release, a marke
 test('fields: a model\'s JSON is corrected in place, titles by the word, bodies by the sentence, codes untouched', () => {
   const o = { headline: 'Risk-on tilt into the CPI print', inst: 'GOLD', key: 'one two three four risk-on', sections: [{ title: 'Rates', body: 'The US two-year yield is 4.67 percent. Gold rose 0.4%.' }], n: 3 }, r = correctFields(o, F2, { drop: ['key'] });
   assert.equal(r.value.headline, 'Core risk state neutral into the CPI print'); assert.equal(r.value.sections[0].body, 'The US two-year yield is 4.81 percent. Gold rose 0.4%.'); assert.equal(r.value.key, o.key); assert.equal(r.value.n, 3); assert.equal(o.headline, 'Risk-on tilt into the CPI print', 'the writer\'s copy is kept');
-  assert.match(correctionNote(r, 'Desk evening edition 2026-12-23', 'The issue was sent.'), /^Desk evening edition 2026-12-23: the consistency check found 2 contradictions with the core; 2 corrected from the core, 0 sentences removed\. The issue was sent\./); assert.equal(correctionNote({ found: [] }, 'x'), '');
+  assert.match(correctionNote(r, 'Desk evening edition 2026-12-23', 'The issue was sent.'), /^Desk evening edition 2026-12-23: the consistency check changed 2 sentences before it went out \(2 rewritten from the site's own figures, 0 taken out\)\. The issue was sent\./); assert.equal(correctionNote({ found: [] }, 'x'), '');
   assert.deepEqual(correctFields(o, null).value, o); assert.deepEqual(correctFields(null, F2).value, null);
 });
 test('a podcast script: figures corrected in the line, other contradictions taken out, a rewording of credit with the core\'s figures kept, earlier days left alone', () => {
@@ -280,4 +280,16 @@ test('false positives found on the December Letters: the alarm flags by name, th
   for (const t of ['Two of six stress flags are on: VIX elevated and credit widening fast.', 'The ECB set its policy rate at 2.9%, exactly as forecast.', "Gold fell 1.5% to 3618.1, below the bottom of its typical day's range.", 'On the stress panel: what companies pay to borrow, then the dollar cash in the system, then where speculators sit.']) assert.deepEqual(k2(t), [], t);
   assert.deepEqual(k2('The Fed set its policy rate at 4.375%.'), ['policy-rate']); assert.deepEqual(k2('The Fed set its policy rate at 4.375%.', F2, { skip: ['policy-rate'] }), []);
   assert.equal(correctPlan({ items: [{ kind: 'scene', text: 'The Fed set its policy rate at 4.375%.' }] }, F2, { skip: ['policy-rate'] }).items[0].text, 'The Fed set its policy rate at 4.375%.');
+});
+
+test("23 DEC EVENING EDITION: a headline reported as a headline stays, a verb in one clause does not reach the next, and our own cause is still caught", () => {
+  const cause = s => contradictions(s, F).filter(x => x.kind === 'cause').length;
+  // the two sentences the check cut that night
+  assert.equal(cause('The wire then turned hawkish anyway: a 14:39 headline said the dollar firmed after hotter-than-expected inflation data, and equities rose.'), 0);
+  assert.equal(cause('The unresolved item is the dollar: the index rose but the USD-long FX cards lost, and the 2-year yield-gap freshness on several pairs is stale.'), 0);
+  // still caught: the same claim in our own voice, beside a headline, and across "and"
+  assert.equal(cause('The dollar firmed after hotter-than-expected inflation data.'), 1);
+  assert.equal(cause('A headline said inflation was hot, and the dollar firmed after the print.'), 1);
+  assert.equal(cause('Oil has jumped on a Hormuz tanker attack.'), 1);
+  assert.equal(cause('Gold slipped and fell on the Fed decision.'), 1);
 });

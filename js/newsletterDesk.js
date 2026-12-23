@@ -15,6 +15,7 @@
 import { barFigure, flatTable, guide, tileRow, evBadge } from './newsletterMag.js';
 import { clsOf } from './core/riskLead.js';
 import { DESK_UNIVERSE } from './deskPack.js';
+import { siteCallLine } from './siteCallScore.js';
 
 const T = { bg: '#0b1220', grid: '#1c2a40', zero: '#5b7090', txt: '#8aa0bd', hi: '#e6eefb', up: '#19d3a0', down: '#ff5d73', amber: '#ffb020', cyan: '#4cc9f0' };
 const VIEW = { STRONG_LONG: ['Strong long', 1.5], LONG: ['Long', 1], FLAT: ['Flat', 0], SHORT: ['Short', -1], STRONG_SHORT: ['Strong short', -1.5], REVIEW: ['Review', 0] };
@@ -232,8 +233,25 @@ ${(b.gaps ?? []).length ? `<div class="box warn"><h4>What the desk could not see
 // what the desk takes from it. Read from /api/desk-score and /api/desk-score/record; the running record is interim.
 
 const sgn2 = x => (Number.isFinite(x) ? `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(2)}` : '–');
+/** The PUBLISHED calls against the day (js/siteCallScore.js), for the evening edition and the next morning's issue. */
+export function siteCallsPage(x, H, { title = 'Yesterday, reviewed' } = {}) {
+  const { esc } = H, day = new Date(x.date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const rnd = x.S != null && x.placebo?.p95 != null ? (x.S > x.placebo.p95 ? 'better than 95% of random calls' : 'inside the range random calls score') : '';
+  const list = a => (a ?? []).map(m => `${esc(instName(m.inst))} ${sgn2(m.R)} u${cardMove(m.inst, x.cards?.[m.inst]) ? ` (${esc(cardMove(m.inst, x.cards[m.inst]))})` : ''}`).join(', ');
+  const best = (x.movers?.best ?? []).filter(m => m.R > 0), worst = x.movers?.worst ?? [];
+  const rows = Object.entries(x.cards ?? {}).filter(([, c]) => !c.missing).map(([n, c]) => ({ label: instName(n), v: c.R, note: `${c.dir > 0 ? 'long' : 'short'}${cardMove(n, c) ? ` · mkt ${cardMove(n, c)}` : ''}` })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 14).sort((a, b) => b.v - a.v);
+  return { section: title, html: `<div class="kick">${esc(title)} · ${esc(day)}</div><h2 class="sh">${x.scored ? `${x.right} of ${x.scored} calls finished on their side` : 'No call to mark'}</h2>
+<p class="evl">${evBadge('observed')}${evBadge('model')}<span style="font:11px var(--sans,system-ui);color:#5b6b82">The calls the site published that morning, from its one bias system, against the day.${x.late ? ' They were written after 08:00 London and are marked from 08:00.' : ''} One day is a small sample, not proof of an edge.</span></p>
+${x.scored ? tileRow([
+    { name: 'Average per call', value: `${sgn2(x.S)} u`, sub: rnd || 'every call weighted the same', tone: x.S > 0 ? 'up' : x.S < 0 ? 'dn' : '' },
+    { name: 'On a validated rule', value: `${x.validated} of ${x.live}`, sub: `${x.untested} untested lean${x.untested === 1 ? '' : 's'}`, tone: '' },
+    { name: 'First forecast line', value: x.race?.resolved ? `${x.race.leanFirst} of ${x.race.resolved}` : '–', sub: 'reached on the call\'s side first', tone: '' },
+  ], H) : `<p>${esc(siteCallLine(x))}</p>`}${rows.length ? barFigure('Each published call against the day', rows, H, { unit: '', note: 'Each bar is the move from 08:00 to 21:00 London in the day\'s own forecast unit (u, a typical half-day move), signed by the call. Green went the call\'s way; red went against it.' }) : ''}
+${best.length || worst.length ? `<p class="small3"><b>Went the call's way:</b> ${list(best) || '–'} · <b>Went against it:</b> ${list(worst) || '–'}</p>` : ''}` };
+}
 /** review: { score, reflection, movers, record } (the API's shapes). Returns { section, html } or null. */
 export function reviewPage(review, H, { title = 'Yesterday, reviewed', compact = false } = {}) {
+  if (review?.score?.site) return siteCallsPage(review.score.site, H, { title });      // a day scored since 2026-12-23: the calls the site published, never the desk's own paper book
   const sc = review?.score; if (!sc || sc.S == null && !sc.scored) return null;
   const { esc } = H, ref = review.reflection, mv = review.movers, rec = review.record;
   const day = new Date(sc.date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });

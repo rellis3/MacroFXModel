@@ -10,6 +10,7 @@
  *
  * Pure. Tested in js/newsletterTerminal.test.mjs.
  */
+import { siteCallLine } from './siteCallScore.js';
 import { DISCLAIMER } from './newsletter.js';
 import { instName, prose, cardMove } from './newsletterDesk.js';
 import { DESK_UNIVERSE } from './deskPack.js';
@@ -205,7 +206,12 @@ ${fans ? `<div class="lbl" style="margin-top:14px">Releases ahead</div><h2>How m
 
   // 7 · yesterday, reviewed, with what the desk learned
   const sc = review?.score, lessons = review?.reflection?.view?.lessons ?? review?.reflection?.lessons ?? [];
-  const p7 = sc?.S != null ? (() => { const cs = Object.entries(sc.cards ?? {}).filter(([, c]) => !c.missing && c.size > 0).map(([n, c]) => ({ label: instName(n), v: +(c.size * c.R).toFixed(2), note: `${c.dir > 0 ? 'long' : 'short'} ${c.R > 0 ? '+' : ''}${c.R.toFixed(2)}u${cardMove(n, c) ? ` · mkt ${cardMove(n, c)}` : ''}` })).sort((a, c) => Math.abs(c.v) - Math.abs(a.v)).slice(0, 10).sort((a, c) => c.v - a.v);
+  // a day scored since 2026-12-23 shows the calls the site published (js/siteCallScore.js), never the desk's own paper book or its review
+  const site7 = sc?.site ?? null;
+  const p7 = site7 ? (() => { const cs = Object.entries(site7.cards ?? {}).filter(([, c]) => !c.missing).map(([n, c]) => ({ label: instName(n), v: +c.R.toFixed(2), note: `${c.dir > 0 ? 'long' : 'short'}${cardMove(n, c) ? ` · mkt ${cardMove(n, c)}` : ''}` })).sort((a, c) => Math.abs(c.v) - Math.abs(a.v)).slice(0, 12).sort((a, c) => c.v - a.v);
+    return `<div class="pg">${mh('Yesterday')}<div class="lbl">Yesterday, reviewed · ${esc(site7.date)}</div><h2>${site7.scored ? `${site7.right} of ${site7.scored} published calls finished on their side` : 'No call to mark'}</h2><p>${esc(siteCallLine(site7))}</p>
+${cs.length ? hbars(cs, { title: 'Each published call against the day (move in u, signed by the call)' }) : ''}<p class="mut">08:00 to 21:00 London; 1 u is a typical half-day move. One day is a small sample, not proof of an edge.</p></div>`; })()
+    : sc?.S != null ? (() => { const cs = Object.entries(sc.cards ?? {}).filter(([, c]) => !c.missing && c.size > 0).map(([n, c]) => ({ label: instName(n), v: +(c.size * c.R).toFixed(2), note: `${c.dir > 0 ? 'long' : 'short'} ${c.R > 0 ? '+' : ''}${c.R.toFixed(2)}u${cardMove(n, c) ? ` · mkt ${cardMove(n, c)}` : ''}` })).sort((a, c) => Math.abs(c.v) - Math.abs(a.v)).slice(0, 10).sort((a, c) => c.v - a.v);
     const inside = sc.placebo?.p95 != null ? (sc.S > sc.placebo.p95 ? 'better than 95% of random books' : 'inside the range a random book scores') : '';
     return `<div class="pg">${mh('Yesterday')}<div class="lbl">Yesterday, reviewed · ${esc(sc.date)}</div><h2>The book ${sc.S >= 0 ? 'made' : 'lost'} ${Math.abs(sc.S).toFixed(2)} u${inside ? `: ${inside}` : ''}</h2>
 <div class="tiles"><div class="tile"><span class="lbl">Day score</span><b style="color:${sgnCol(sc.S)}">${sc.S > 0 ? '+' : ''}${sc.S.toFixed(2)} u</b><i>${sc.eligible ? 'counts in the test' : 'not counted in the test'}</i></div><div class="tile"><span class="lbl">Cards scored</span><b>${sc.scored}/${sc.live}</b><i>08:00-21:00 London</i></div><div class="tile"><span class="lbl">Lean side first</span><b>${sc.race?.resolved ? `${sc.race.leanFirst}/${sc.race.resolved}` : '–'}</b><i>reached the p50 line first</i></div></div>

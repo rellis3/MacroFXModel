@@ -16,7 +16,7 @@ t('day moves: percent always, u and range in u only where the book had levels', 
   const m = dayMoves(bars, cards, '2026-11-04');
   assert.equal(m.EURUSD.pct, -1); assert.equal(m.EURUSD.u, -1); assert.equal(m.GOLD.u, 1.5); assert.equal(m.GOLD.rangeU, 1.9);
   assert.equal(m.NQ.u, null); assert.equal(m.NQ.pct, 0.3);
-  assert.match(movesText(m, cards), /FX majors: EURUSD -1% \(-1 u, range 1\.4 u\) · book: SHORT/);
+  assert.match(movesText(m, cards), /FX majors: EURUSD -1% \(-1 u, range 1\.4 u\) · site's call: SHORT/);
   assert.match(movesText(m, cards), /Metals: GOLD \+1\.5%/);
 });
 

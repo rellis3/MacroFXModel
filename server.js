@@ -353,6 +353,7 @@ import { parseRegister as _tdParseRegister, opsReport as _tdOps, outline as _tdO
 import { upcoming as _rpUpcoming, playbookText as _rpPlaybookText } from './js/releasePlaybook.js';
 import { searchUrls as _litSearchUrls, PARSERS as _LIT_PARSERS, LIT_SOURCES as _LIT_SOURCES, apiError as _litApiError, dedupe as _litDedupe, titleMatch as _litTitleMatch, isBlockedPage as _litBlocked, arxivHtml as _litArxivHtml, pageMeta as _litPageMeta, htmlToText as _litHtmlToText, cleanPdfText as _litCleanPdf, identifyRef as _litIdentify, lookupUrls as _litLookup, parseOpenAlex as _litParseOpenAlex, parseCrossref as _litParseCrossref, parseArxiv as _litParseArxiv, urlRecord as _litUrlRecord, textRecord as _litTextRecord, libraryIndex as _litLibIndex, libraryText as _litLibText, paperForReader as _litForReader, excerpt as _litExcerpt, validatePaperNotes as _litValidateNotes, noteLine as _litNoteLine, validateDossier as _litValidateDossier, validateQueries as _litValidateQueries, rankPapers as _litRank, readingPlan as _litPlan, findPaper as _litFind, mergePapers as _litMerge, addCitations as _litCite, relevance as _litRelevance, feedRecords as _litFeedRecords, weeklyTopic as _litWeeklyTopic, LENS_INTERESTS as _litInterests, dossierSummary as _litDossierSummary, LIT_API as _LIT_API, hash as _litHash, firstTitleLine as _litTitleLine } from './js/literature.js';
 import { QC as _RL_QC, parseQcTree as _rlParseQcTree, readingListItems as _rlReadingList, manifestItems as _rlManifest, items151 as _rl151Items, record151 as _rlRecord151, qcItems as _rlQcItems, qcRawUrl as _rlQcRaw, qcRecord as _rlQcRecord, matchUpload as _rlMatchUpload, alreadyHeld as _rlAlreadyHeld, dedupeUploads as _rlDedupeUploads, uploadKey as _rlUploadKey, seedQueue as _rlSeedQueue, upsertItem as _rlUpsert, nextItems as _rlNext, markItems as _rlMark, queueSummary as _rlSummary, batchPlan as _rlBatchPlan, searchLocal as _rlSearchLocal, paperFeedRecords as _rlPaperFeedRecords, kindOf as _rlKindOf } from './js/researchLibrary.js';   // §9ai the reading backlog   // §9ah the literature desk
+import { siteCallScore as _siteCallScore, siteCallLine as _siteCallLine, equalCards as _siteEqualCards } from './js/siteCallScore.js';   // the PUBLISHED calls against the day, what a reader is shown (2026-12-23)
 import { dayMoves as _evDayMoves, movesText as _evMovesText, renderEvening as _evRender } from './js/newsletterEvening.js';
 import { buildEveningDay as _evDayBuild } from './js/eveningDay.js';   // the evening's look-back pages (owner 2026-11-16)
 import { timelineText as _evTlText } from './js/eveningTimeline.js';
@@ -5592,10 +5593,11 @@ async function _evFacts(run, bars, moves) {
 }
 // The evening edition (js/newsletterEvening.js, desk/roles/evening_writer.md): the day's moves, the morning's rulings,
 // the score and the review, written up and saved to the newsletter archive as kind "desk-evening" (never scored).
+// 2026-12-23: it reviews the PUBLISHED book (js/deskPublic.js), not the Head's own paper book: that night's issue had labelled GBP/AUD "long" on a day the site said SHORT.
 async function _dsEvening(run, score, reflection, bars, idx) {
   const role = _deskLoadRoles().find(r => r.id === 'evening_writer');
   if (!role || !_aiAnyKey()) return null;
-  const cards = run.head.book.instruments ?? {}, moves = _evDayMoves(bars, cards, run.date), d = run.debate ?? {};
+  const pub = await _drPublic(run), pubBook = pub.head.book, site = score.site ?? null, cards = _siteEqualCards(pub), moves = _evDayMoves(bars, cards, run.date), d = run.debate ?? {};
   const facts = await _evFacts(run, bars, moves);
   // the look-back pages: the day in order, how it unfolded, the morning against the day, tomorrow. Rule-built from stored data, no model call; a failure leaves them out and the issue prints as before.
   let day = null;
@@ -5620,11 +5622,11 @@ async function _dsEvening(run, score, reflection, bars, idx) {
     // CORE BRAIN: the core currency strength as stored at 21:00 London, the only currency ranking in the issue since 2026-12-23 (the writer and the chart read it; before, an average in u drawn from the pairs)
     ['The currencies today, strongest to weakest: the core currency strength at 21:00 London, since the London open (the issue draws this chart)', _evCoreLine ?? '(the core snapshot was not stored for this date: do not rank the currencies)'],
     ['Every market, 08:00 to 21:00 London (move, in u, range in u, the morning view)', _evMovesText(moves, cards)],
-    ["The morning's global ruling", d.global?.view ? { tone: d.global.view.tone, conviction: d.global.view.conviction, summary: d.global.view.summary } : run.head.book.global],
-    ["The morning's currency ranking", d.currency?.view ? { ranking: d.currency.view.ranking, biases: Object.fromEntries(Object.entries(d.currency.view.currencies ?? {}).map(([k, v]) => [k, v.bias])) } : run.head.book.currencies],
-    ["The morning's risks and events", { risks: run.head.book.risks ?? [], gaps: run.head.book.gaps ?? [] }],
-    ["The book's score", { dayScore: score.S, placebo: score.placebo, singleAnalyst: score.control?.unweighted ?? null, counts: score.eligible }],
-    ['The evening review', reflection ?? '(no review today)'],
+    ["The morning's published risk word (the core risk state: the only one the site showed)", { tone: pubBook.global?.tone, summary: pubBook.global?.summary }],
+    ["The desk's own currency commentary this morning (untested; not a call on any pair: if you use it, call it the desk's commentary)", d.currency?.view ? { ranking: d.currency.view.ranking, biases: Object.fromEntries(Object.entries(d.currency.view.currencies ?? {}).map(([k, v]) => [k, v.bias])) } : run.head.book.currencies],
+    ["The morning's risks and events", { risks: pubBook.risks ?? [], gaps: pubBook.gaps ?? [] }],
+    ["The site's published calls against the day (this is \"the book\" and \"the morning's call\" in your brief: there is no other. A market not listed here had no call, so nothing was right or wrong about it)",
+      site ? { line: _siteCallLine(site), calls: Object.fromEntries(Object.entries(site.cards ?? {}).map(([n, c]) => [n, { call: c.dir > 0 ? 'LONG' : 'SHORT', result: c.missing ? `not marked: ${c.missing}` : `${c.R > 0 ? '+' : ''}${c.R} u` }])) } : '(the calls could not be marked today: say nothing about how they did)'],
   ] });
   const systemV = system + _EV2_ADD;   // the v2 brief is always on (no env flag, owner 2026-11-17)
   let issue = null;
@@ -5636,7 +5638,7 @@ async function _dsEvening(run, score, reflection, bars, idx) {
   // THE ONE CONSISTENCY CHECK (as the desk newsletter since 22 Dec): corrected from the core or removed, the owner told; the issue always goes out
   const evFix = await _hxFix(issue, { date: run.date, what: `Desk evening edition ${run.date}`, tell: true, done: 'The issue was sent.' });
   issue = { ...evFix.value, subject: evFix.value.subject || 'The day, in the markets', sections: (evFix.value.sections ?? []).filter(s => String(s?.body ?? '').trim()) };
-  const { html, text, subject } = _evRender({ date: run.date, issue, strength: _evSnap, score, reflection, movers: _dsMovers(run, score), record: _dsRecord(idx, { seed: _DS_SEED }), moves, cards, day }, { esc: s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') });
+  const { html, text, subject } = _evRender({ date: run.date, issue, strength: _evSnap, score, reflection, movers: _dsMovers(run, score), record: _dsRecord(idx, { seed: _DS_SEED }), moves, cards, day, risk: pubBook.global?.toneFrom === 'core risk state' ? { tone: pubBook.global.tone, summary: pubBook.global.summary } : null }, { esc: s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') });
   const issues = await _nlLoad();
   if (issues === null) return null;
   const id = `desk-evening-${run.date}`;
@@ -5651,6 +5653,8 @@ async function _dsScore(date, { reflect = true } = {}) {
   const insts = new Set([...Object.keys(run.head.book.instruments ?? {}), ...Object.keys(run.control?.book?.instruments ?? {})]);
   const bars = await _dsBars(insts, date);
   const score = { ..._dsScoreDay(run, bars, { seed: _DS_SEED }), savedAt: new Date().toISOString() };
+  // the site's PUBLISHED calls on the same bars (descriptive): what the evening edition and "Yesterday, reviewed" show a reader; the score above stays the desk's own book, for its test
+  try { score.site = _siteCallScore(await _drPublic(run), bars, { seed: _DS_SEED }); } catch (e) { console.warn('[desk-score] published calls:', e.message); }
   // Phase 5: the session updates, scored on their own (descriptive; the book above is scored as written)
   const updates = await _duLoad(date);
   if (Object.keys(updates.slots ?? {}).length) score.updates = _duScoreUpdates(run, updates, bars, date);
@@ -5661,7 +5665,7 @@ async function _dsScore(date, { reflect = true } = {}) {
   // The analyst scorecard, from the same bars (descriptive; prereg amendment A10)
   try { await _ascScoreDate(date, bars); } catch (e) { console.warn('[desk-score] analyst scorecard:', e.message); }
   await kv.put(_DS_SCORE_KEY(date), JSON.stringify(score));
-  const { cards, ...row } = score;
+  const { cards, site: _site, ...row } = score;
   const idx = (await _dsLoadIndex()).filter(r => r.date !== date); idx.push(row); idx.sort((a, b) => a.date.localeCompare(b.date));
   await kv.put(_DS_INDEX_KV, JSON.stringify(idx.slice(-800)));
   // the morning thesis laid against the day, from the same bars (descriptive; prereg amendment A15)
@@ -6015,7 +6019,7 @@ async function _duRun(slot, date, release = null) {
   const { system, prompt } = _deskStagePrompt({ role, pack: { date }, ledger: DESK_EVIDENCE, sections: [
     ['Session', `${slotLabel}, ${new Date(now).toISOString()} (the book was written at ${run.finishedAt})${_duIsRelease(slot) ? '. A RELEASE UPDATE: this slot exists because the release below just printed. Read it first.' : ''}`],
     ['Releases since the last update (the live release tracker: print against consensus, its size against the series\' own past, what the morning priced, the first 30 minutes against their usual)', relSection],
-    ["The morning's global ruling", d.global?.view ? { tone: d.global.view.tone, conviction: d.global.view.conviction, summary: d.global.view.summary, flip: d.global.view.flip } : book.global],
+    ["The morning's published risk word (the core risk state; the desk's own ruling is commentary and was not published as the tone)", await _drPublic(run).then(p => ({ tone: p.head.book.global?.tone, summary: p.head.book.global?.summary })).catch(() => book.global)],
     ["The morning's currency ranking", d.currency?.view ? Object.fromEntries(Object.entries(d.currency.view.currencies ?? {}).map(([k, v]) => [k, v.bias])) : book.currencies],
     ['Every market now (u = the morning p50 distance), with the book as it stands', _duMarketText(market, view)],
     ['Why each card was written', Object.fromEntries(Object.entries(book.instruments).filter(([, c]) => c.rating !== 'FLAT').map(([n, c]) => [n, String(c.why ?? '').slice(0, 200)]))],

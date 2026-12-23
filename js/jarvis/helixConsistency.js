@@ -23,7 +23,7 @@
 // correct() applies the deterministic corrections (the core's risk sentence, credit sentence, range figure, rate figure) and removes what cannot be
 // corrected. The story build treats a contradiction as a refusal reason; the desk newsletter is corrected and still sent (it is never blocked).
 // Pure: no fetch, no clock. Browser-safe (the broadcast's tone and ranges scenes import riskFact and rangeFacts). Tested in helixConsistency.test.mjs.
-import { storyLineClaims, eventCause, creditFact, quotesLine, CREDIT_TRIGGER, dayWords, GAMMA_EFFECT } from './helixStoryCore.js';
+import { storyLineClaims, eventCause, maskHeadlines, creditFact, quotesLine, CREDIT_TRIGGER, dayWords, GAMMA_EFFECT } from './helixStoryCore.js';
 import { plainNames, blocked } from '../deskPlain.js';
 import { FEED_LABEL } from '../feedLabels.js';
 
@@ -445,7 +445,7 @@ function convictionIssues(s, facts) {
   const worst = named.length ? named.slice(0, 4).map(k => `${k} is ${GRADE_WORD[G[k]] ?? 'ungraded'}`).join(', ') : 'no market is graded validated rule today';
   return [{ kind: 'conviction', found: m[0], core: worst, fix: null }];
 }
-const causeIssues = (s, strict) => ((strict ? storyLineClaims(s) === 'cause' : eventCause(s)) ? [{ kind: 'cause', found: 'a move said to be caused by an event', core: 'timing is not a tested cause: say what moved and what printed in the same window', fix: null }] : []);
+const causeIssues = (s, strict) => ((strict ? storyLineClaims(s) === 'cause' : eventCause(maskHeadlines(s))) ? [{ kind: 'cause', found: 'a move said to be caused by an event', core: 'timing is not a tested cause: say what moved and what printed in the same window', fix: null }] : []);
 
 /** Every contradiction in one sentence. st carries what the whole text has already said (the credit line quoted). */
 export function sentenceIssues(s, facts, st = {}) {
@@ -578,11 +578,15 @@ export function correctPlan(P, facts, { skip = null } = {}) {
 /** The owner's line for a corrected programme ('' when nothing was found). what = "Helix podcast 2026-12-27 weekly"; done = what happened to it. */
 export function correctionNote(r, what, done = 'It went out.') {
   if (!r?.found?.length) return '';
-  const cut = (s, n) => sq(s).slice(0, n);
-  return (`${what}: the consistency check found ${r.found.length} contradiction${r.found.length === 1 ? '' : 's'} with the core; ${r.corrected.length} corrected from the core, ${r.removed.length} sentence${r.removed.length === 1 ? '' : 's'} removed${r.remaining.length ? `, ${r.remaining.length} STILL THERE` : ''}. ${done}`
-    + (r.corrected.length ? `\nCorrected:\n${r.corrected.slice(0, 4).map(c => `- [${c.kind}] ${c.where}: "${cut(c.from, 90)}" -> "${cut(c.to, 90)}"`).join('\n')}` : '')
-    + (r.removed.length ? `\nRemoved:\n${r.removed.slice(0, 6).map(c => `- [${c.kind}] ${c.where}: "${cut(c.sentence, 120)}"`).join('\n')}` : '')).slice(0, 1800);
+  const cut = (t, n) => (sq(t).length > n ? `${sq(t).slice(0, n - 1).replace(/\s+\S*$/, '')}…` : sq(t)), n = r.corrected.length + r.removed.length, why = k => NOTE_WORDS[k] ?? k;
+  return (`${what}: the consistency check changed ${n} sentence${n === 1 ? '' : 's'} before it went out (${r.corrected.length} rewritten from the site's own figures, ${r.removed.length} taken out)${r.remaining.length ? `; ${r.remaining.length} STILL DISAGREE${r.remaining.length === 1 ? 'S' : ''} WITH THE SITE` : ''}. ${done}`
+    + (r.corrected.length ? `\n\nRewritten:\n${r.corrected.slice(0, 4).map(c => `- ${why(c.kind)}. Was: "${cut(c.from, 130)}" Now: "${cut(c.to, 110)}"`).join('\n')}` : '')
+    + (r.removed.length ? `\n\nTaken out:\n${r.removed.slice(0, 5).map(c => `- ${why(c.kind)}: "${cut(c.sentence, 200)}"`).join('\n')}` : '')).slice(0, 1800);
 }
+/** Each kind of contradiction in the owner's words (the Telegram note). */
+const NOTE_WORDS = { 'risk-word': "The risk word was not the site's", credit: "Credit was described without the site's figure", range: "A forecast range was not the site's", 'policy-rate': 'A policy rate was wrong', 'yield-2y': 'A 2-year yield was wrong', 'gap-2y': 'A 2-year yield gap was wrong',
+  'yield-10y': 'A 10-year yield was wrong', curve: 'A yield curve figure was wrong', strength: "The currency order was not the site's", gamma: 'It claimed an options effect that is not tested', conviction: 'It sounded surer than the evidence', 'internal-name': 'It used an internal name', instruction: 'It read like advice',
+  cause: 'It said an event caused a move, which is not tested' };
 /** What is kept on a record: the counts by kind and what changed. */
 export const consistencyRecord = (r, now = null) => ({ v: CONSISTENCY_VERSION, at: now, found: r.found.length, kinds: r.found.reduce((a, x) => (a[x.kind] = (a[x.kind] ?? 0) + 1, a), {}), corrected: r.corrected.slice(0, 20), removed: r.removed.slice(0, 20), remaining: r.remaining.slice(0, 10) });
 

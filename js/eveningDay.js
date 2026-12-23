@@ -11,6 +11,7 @@
  *
  * Pure. Tested in js/eveningDay.test.mjs.
  */
+import { toneDir } from './thesisReality.js';
 import { londonMs, windowFor, unitOf, cardDir } from './deskScore.js';
 import { londonHM, buildTimeline } from './eveningTimeline.js';
 import { instName } from './newsletterDesk.js';
@@ -124,11 +125,30 @@ const CCY_OF = { US: 'USD', EU: 'EUR', GB: 'GBP', JP: 'JPY', AU: 'AUD', NZ: 'NZD
 const ORD = ['strongest', 'second strongest'];
 
 /**
+ * The same page from what the site PUBLISHED (2026-12-23): the core risk word, the bias system's calls (js/siteCallScore.js) and the desk's currency commentary, said to be that.
+ * The day's currency order is the core currency board's (strength, js/newsletterEvening.js strengthRows), the one the issue's chart draws.
+ */
+function publishedVsDay(tr, x, esc, risk, strength) {
+  const said = [], did = [], rg = tr?.regime ?? {}, cu = tr?.currencies ?? {}, tone = risk?.tone ? String(risk.tone).replace('_', '-') : null, dir = toneDir(tone);
+  if (tone) said.push(`<p><b>The risk word.</b> ${esc(tone === 'mixed' ? 'Neutral' : tone.charAt(0).toUpperCase() + tone.slice(1))}, from the core risk state.</p>`);
+  if (tone && rg.realised != null) did.push(`<p><b>Risk:</b> the ${rg.basket ?? ''}-market risk basket moved ${sg(rg.realised, 2)} u. ${dir ? `The word leaned ${dir > 0 ? 'up' : 'down'}, and the basket ${Math.sign(rg.realised) === dir ? 'agreed' : 'did not'}.` : 'A neutral word takes no side, so there is nothing to mark.'}</p>`);
+  said.push(`<p><b>The calls.</b> ${x.live ? `${x.live} markets carried one: ${x.validated} on a validated rule, ${x.untested} on an untested lean.` : 'No market carried one.'}</p>`);
+  if (x.scored) did.push(`<p><b>The calls:</b> ${x.right} of ${x.scored} finished on their side; the average was ${sg(x.S, 2)} u${x.placebo?.p95 != null ? `, ${x.S > x.placebo.p95 ? 'above' : 'inside'} the range random calls score (95th percentile ${sg(x.placebo.p95, 2)} u)` : ''}.</p>`);
+  if (cu.ranking?.length && strength.length >= 4) {
+    const order = strength.map(r => r.ccy), at = c => order.indexOf(c) + 1, top = cu.ranking[0], low = cu.ranking.at(-1);
+    said.push(`<p><b>The desk's currency commentary, untested.</b> Strongest to weakest: ${esc(cu.ranking.join(', '))}.</p>`);
+    did.push(`<p><b>The currencies:</b> the core board's order at 21:00 was ${esc(order.join(', '))}.${at(top) && at(low) ? ` ${esc(top)}, placed first, finished ${at(top)} of ${order.length}; ${esc(low)}, placed last, finished ${at(low)}.` : ''}</p>`);
+  }
+  return `<div class="evd-mv"><div class="evd-mv-c"><h4>This morning the site said</h4>${said.join('')}</div><div class="evd-mv-c"><h4>What the day did</h4>${did.join('')}</div></div><p class="evd-note">Historical review, not proof of an edge: one day is a small sample.</p>`;
+}
+
+/**
  * "This morning the desk said" beside "what the day did", from the thesis-vs-reality record (js/thesisReality.js).
  * tr: that record's day object; score: the day's score (S, placebo.p95). Right/wrong is the record's own verdict per call.
  */
-export function morningVsDay(tr, score, H = { esc: ESC }) {
+export function morningVsDay(tr, score, H = { esc: ESC }, { risk = null, strength = [] } = {}) {
   const esc = H.esc ?? ESC;
+  if (score?.site) return publishedVsDay(tr, score.site, esc, risk, strength);
   if (!tr?.regime && !tr?.currencies) return '';
   const rg = tr.regime ?? {}, cu = tr.currencies ?? {}, cards = tr.cards ?? [];
   const tone = String(rg.tone ?? '').replace('_', '-'), said = [], did = [];
