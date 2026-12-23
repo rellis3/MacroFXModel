@@ -26,6 +26,14 @@ assert.equal(OC.rowsOf(src('fred-releases'), OC.fredEvents({ release_dates: [{ d
 for (const f of [() => OC.icsEvents('<html>'), () => OC.absEvents('<html>'), () => OC.onsEvents({}), () => OC.jpGdp('<p>'), () => OC.jpTable('<p>', { 1: 'x' })]) assert.throws(f);
 const held = { abs: { at: 1, rows: [{ country: 'AU', event: 'CPI y/y', ms: now + 9e8 }], error: null } }, by = await OC.refresh({ now, held, get: async () => { throw new Error('down'); }, fred: async () => { throw new Error('down'); } });
 assert.equal(by.abs.rows.length, 1); assert.equal(by.abs.error, 'down'); assert.equal(by.ons.rows.length, 0);
+// the store is read and written through the server's own kv (get / put); a save that fails still returns the dates
+{
+  const saved = {}, kv = { get: async k => saved[k] ?? null, put: async (k, v) => { saved[k] = v; } }, get = async u => (/statcan/.test(u) ? [{ date: '2027-01-08 00:00:01', title: 'Labour Force Survey' }] : Promise.reject(new Error('down')));
+  OC._reset(); const a = await OC.officialCalendar({ kv, now, get, fred: async () => { throw new Error('down'); } }); assert.equal(a.rows.length, 2); assert.ok(saved[OC.KV_KEY]);
+  OC._reset(); const b = await OC.officialCalendar({ kv, now, get: async () => { throw new Error('down'); }, fred: async () => { throw new Error('down'); } }); assert.equal(b.rows.length, 2, 'after a restart the held dates are served at once');
+  OC._reset(); const c = await OC.officialCalendar({ kv: { get: async () => null, put: async () => { throw new Error('KV 500'); } }, now, get, fred: async () => { throw new Error('down'); } }); assert.equal(c.rows.length, 2);
+  OC._reset();
+}
 assert.ok(['www.stats.govt.nz', 'www.stat.go.jp', 'www.esri.cao.go.jp', 'api.beta.ons.gov.uk', 'apps.bea.gov'].every(h => HOSTS.includes(h)));
 
 // in the calendar: a list's own row wins; an estimate gives way to the published date; the release's own rating and last print are used

@@ -109,7 +109,7 @@ export async function refresh({ kv = null, now = Date.now(), get = statFetch, fr
     try { const rows = rowsOf(s, await s.read(get, now, { fred }), now, 130); if (!rows.length) throw new Error('no release found in the schedule'); by[s.id] = { at: now, rows, error: null }; }   // held 130 days so a failure does not empty it
     catch (e) { by[s.id] = { at: held[s.id]?.at ?? null, rows: held[s.id]?.rows ?? [], error: String(e?.message ?? e).slice(0, 160) }; }
   }));
-  if (kv) await kv.set(KV_KEY, JSON.stringify({ savedAt: now, bySource: by })).catch(e => console.warn('[official calendar] save:', e.message));
+  if (kv) try { await kv.put(KV_KEY, JSON.stringify({ savedAt: now, bySource: by })); } catch (e) { console.warn('[official calendar] save:', e.message); }   // a failed save never costs the dates
   return by;
 }
 /** { rows, sources }: what is held now. The first call with nothing held waits for the schedules; later ones never wait. */
