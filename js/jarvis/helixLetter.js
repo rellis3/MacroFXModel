@@ -112,7 +112,7 @@ export async function mount(app, deps) {
         const e = await r2.getJSON(`helix/letter/${top.id}.json`).catch(() => null); if (!e) continue;
         const rec = await runEditor({ ...e, id: top.id }, await prevOf(top.id));
         if (!rec.ok && have?.ok) { await r2.putJSON(editKey(top.id), have).catch(() => {}); eds.delete(top.id); }      // a failed rewrite keeps the good edit
-        console.log(`[helix-letter] editor catch-up ${top.id}: ${rec.ok ? 'ok' : rec.error ?? 'too little survived the checks'}${rec.dropped?.length ? `, ${rec.dropped.length} sentences dropped` : ''}`);
+        console.log(`[helix-letter] editor catch-up ${top.id}: ${rec.ok ? 'ok' : rec.error ?? rec.withheld ?? 'too little survived the checks'}${rec.dropped?.length ? `, ${rec.dropped.length} sentences dropped: ${rec.dropped.slice(0, 5).map(d => `[${d.where}] ${d.why}: "${String(d.s ?? '').slice(0, 140)}"`).join(' | ')}` : ''}`);
       }
     } catch (err) { console.warn('[helix-letter] editor catch-up failed:', err.message); }
   }, 90_000).unref?.();
