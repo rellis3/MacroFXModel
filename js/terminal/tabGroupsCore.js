@@ -6,7 +6,7 @@ export const GROUPS = [
   { id: 'ccy', label: 'Currencies', tabs: ['ccy'] },
   { id: 'macro', label: 'Macro', tabs: ['macro'] },
   { id: 'opts', label: 'Options & positioning', tabs: ['options', 'pos'] },
-  { id: 'events', label: 'Events', tabs: ['cal', 'news'] },
+  { id: 'events', label: 'Events', tabs: ['cal', 'news', 'live'] },
   { id: 'chain', label: 'Chain & read', tabs: ['today', 'read'] },
   { id: 'rels', label: 'Correlations', tabs: ['corr', 'insight'] },
   { id: 'record', label: 'Time & record', tabs: ['replay', 'oireplay', 'charts', 'ana'] },   // oireplay (2026-12-20): the OI Replay tab sits beside the Replay it is a sibling of, as in the page's own tab strip

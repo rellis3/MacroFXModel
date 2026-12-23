@@ -147,6 +147,13 @@ export const FAMILIES = [
 // Root html pages that are not in a family and not a backtest/bot/system page (pages.csv category c, d, e, f or g is excluded
 // automatically). Each needs a reason; js/infoMap.test.mjs fails when a page is in neither place.
 export const EXCLUDED_PAGES = {
+  'evidence-galaxy.html': 'education: the Evidence Galaxy, every banked Evidence Book entry as a star in a 3D map (js/evidenceGalaxyCore.js over js/deskEvidence.js): a view of the book, no feed of its own',
+  'courtroom.html': 'education: the Courtroom, a banked study read out as a trial and paper inquests (js/core/courtroom.js over js/deskEvidence.js; /api/library/papers for the Papers tab): every line verbatim from the book, no model call, no feed of its own',
+  'oracle-ledger.html': 'the Oracle Ledger: every dated call on file (podcast Calls to Score, Crown Watch, intake notes) with its hand-written outcome (js/core/oracleLedger.js, /api/core/oracle-ledger): a view over hand-kept notes, not an information feed',
+  'market-radio.html': 'Market Radio: the live layer as sound (js/marketRadioCore.js over /api/market-live, which the Info map already counts): a view, no feed of its own',
+  'challenge-run.html': 'game: Challenge Run, a generic prop-challenge played on real past sessions (js/challengeRunCore.js over /api/replay/day): a teaching game, not an information feed',
+  'day-dna.html': 'decoration: Day DNA, each trading day drawn as a creature from its daily bar (js/dayDnaCore.js over /api/ohlc-range): predicts nothing, no feed of its own',
+  'who-moves-first.html': 'view: the lead-lag grid (/api/lead-lag, already counted) drawn as a web of markets (js/whoMovesFirstCore.js): adds no statistics, no feed of its own',
   'agent-desk.html': 'the Agent Desk: ten named seats over layers 1-4 (js/core/agentDesk.js, /api/core/agent-desk) \u2014 who on this desk is saying what, on what authority, and the banked Evidence Book study behind each; a view that originates no number of its own, so no feed of its own',
   'ema9-vwap-backtest.html': "research view: the EMA9 x session-VWAP trade book, both banked arms (ema9-vwap-cross-3m-oot NULL and ema9-vwap-20bar UNDERPOWERED/NULL) as a six-market portfolio with the standard stats battery and CSV exports; reads analysis/output/ema9-vwap-backtest/book.json, not an information feed",
   'yield-trigonometry-paper.html': 'research paper: trigonometry on yields (yield-trigonometry-explore + bull-steepener-fx), static write-up, not a feed',
