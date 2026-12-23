@@ -8,6 +8,7 @@
 // book with the verdict quoted here, so a changed verdict fails the build instead of going stale on air.
 // DESCRIPTION ONLY: where price is and what just happened. No line says a level holds, breaks or is worth trading. Pure: no DOM, no fetch, no clock.
 import { spokenName, marketName, capStarts, plainCurrency } from './jarvisNames.js';
+import { relItem } from './helixLiveRelease.js';
 import { fmtPx, londonTime, comingUp, inWords, newsTier } from './helixLiveCore.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -112,7 +113,7 @@ export function deskLine(e) {
 // ── the programme ──
 export const BOARDS = { fx: { title: 'Currencies', keys: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD'] }, indices: { title: 'Stock indices', keys: ['NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'] }, cmd: { title: 'Commodities & crypto', keys: ['GOLD', 'SILVER', 'WTI', 'BRENT', 'NATGAS', 'COPPER', 'BTCUSD'] } };
 /** The screens, in running order. `btn` is the label on the button that jumps to it. */
-export const RUN = [['now', 'Right now'], ['fx', 'Currencies'], ['chart', 'Chart'], ['news', 'Headlines'], ['levels', 'Levels'], ['indices', 'Indices'], ['stocks', 'Stocks'], ['vwap', 'VWAP'], ['strength', 'Strength'], ['oi', 'Options'], ['cmd', 'Commodities'], ['sectors', 'Sectors'], ['calendar', 'Coming up'], ['score', 'Scorecard']];
+export const RUN = [['now', 'Right now'], ['fx', 'Currencies'], ['chart', 'Chart'], ['news', 'Headlines'], ['levels', 'Levels'], ['indices', 'Indices'], ['stocks', 'Stocks'], ['vwap', 'VWAP'], ['strength', 'Strength'], ['oi', 'Options'], ['cmd', 'Commodities'], ['sectors', 'Sectors'], ['calendar', 'Coming up'], ['release', 'Release'], ['score', 'Scorecard']];
 const boardRows = (snap, keys) => keys.map(k => [k, mk(snap)[k]]).filter(([, m]) => fin(m?.last) && fin(m?.chgPct)).map(([k, m]) => ({ key: k, label: marketName(k), last: m.last, chg: fin(m.open) ? m.last - m.open : null, pct: m.chgPct, path: (m.path ?? []).filter(fin) }));
 const list = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0] ?? '');
 
@@ -184,6 +185,7 @@ export function segment(id, x) {
     const ev = comingUp(x.events, now, 5), e = (x.earn?.rows ?? []).slice(0, 4); if (!ev.length && !e.length) return null;
     return { ...base, kicker: 'COMING UP', headline: ev.length ? `Next: ${ev[0].who} ${ev[0].name}, ${ev[0].at} London` : `Next to report: ${e[0].name}`, sub: ev.length ? inWords(ev[0].inMin) : `${e[0].date}, ${e[0].when}`, data: { events: ev, earnings: e }, say: `${ev.length ? `Coming up on the calendar: ${list(ev.slice(0, 3).map(q => `${q.who} ${q.name} at ${q.at.replace(':', ' ')}`))}, London time.` : ''}${e.length ? ` Next of the big companies to report: ${list(e.slice(0, 3).map(q => q.name))}.` : ''}`.trim() };
   }
+  if (id === 'release') { const v = x.rel; if (!v?.lead || (x.pinned !== 'release' && (v.active || v.ms - now > 10 * 3600e3 || v.ms < now))) return null; return relItem(v, v.ms > now ? 'pre' : 'board', now); }   // the next big one, today; release mode itself takes over ten minutes before
   if (id === 'score') {
     const r = (x.score ?? []).filter(q => q.n), n = Math.max(0, ...r.map(q => q.n)); if (n < 10 && x.pinned !== 'score') return null; const ok = r.filter(q => !q.thin), b = [...ok].sort((p, q) => Math.abs(q.bigger - 50) - Math.abs(p.bigger - 50))[0];
     return { ...base, kicker: 'THE SCORECARD', headline: b ? `After "${b.label.toLowerCase()}", the next hour was bigger than usual ${b.bigger}% of the time` : 'The scorecard is still filling', sub: b ? `${b.n} alerts over ${b.days} days · a coin toss is 50%` : 'needs 30 alerts on 10 different days before it says anything', record: 'A running count, not a tested result: alerts bunch on busy days, and busy days stay busy.', data: { rows: r }, say: b ? `The scorecard. After ${b.label.toLowerCase()}, the next hour was bigger than usual ${b.bigger} percent of the time, over ${b.n} alerts. A coin toss is fifty.` : 'The scorecard is still filling. It needs thirty alerts on ten different days before it says anything.' };

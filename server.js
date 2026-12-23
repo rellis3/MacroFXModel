@@ -41885,7 +41885,35 @@ async function _lsrTick() {
   _lsr0.lastRun = { at: new Date(now).toISOString(), due: due.length, read: fresh.length, error: _lsr0.lastErr ?? null, bls: _bls0.day ? { asksToday: _bls0.n, month: _bls0.rep?.month ?? null, error: _bls0.err } : undefined };
   return { ok: true, due: due.length, read: fresh.length };
 }
-svcInterval('surpriseReader', () => _lsrTick().catch(e => { _lsr0.lastRun = { at: new Date().toISOString(), error: e.message }; console.warn('[surprise-reader]', e.message); }), 60_000);
+// one reader at a time: the minute timer and Release mode (below) share a pass, so a print is never read or sent twice
+const _lsrOnce = () => (_lsr0.pass ??= _lsrTick().finally(() => { _lsr0.pass = null; _lsr0.passAt = Date.now(); }));
+svcInterval('surpriseReader', () => _lsrOnce().catch(e => { _lsr0.lastRun = { at: new Date().toISOString(), error: e.message }; console.warn('[surprise-reader]', e.message); }), 60_000);
+// GET /api/core/release-mode (js/core/releaseMode.js, layer 3): the big release that is minutes away, just out, or next (Helix Live's Release mode); ?ms= an earlier one
+// this week. While a page watches a release whose number is not in yet, the reader above is asked every 20 seconds for the first ten minutes instead of every 60 (each
+// feed keeps its own cache and daily cap). Reactions: minute bars round the print, held 12 s while it is live; the usual move from three weeks of 5-minute bars, once.
+const _rm = { hist: new Map(), m1: new Map() };
+app.get('/api/core/release-mode', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const [RM, RB, RH, feed] = await Promise.all([import('./js/core/releaseMode.js'), import('./js/core/releaseBook.js'), import('./js/releaseHistory.js'), _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY })]);
+    const now = Date.now(), group = RM.pickGroup(RM.groupsOf(feed.events ?? []), now, Number(req.query.ms) || null); if (!group) return res.json({ ok: true, active: false, none: true });
+    const book = await RB.loadBook(), lead = RM.leadOf(group, book), out = now - group.ms; await _lsrEnsureLog();
+    const seen = () => (_lsr0.log ?? []).some(r => Math.abs(+r.ms - group.ms) < 120_000 && r.event === lead.event && r.actual != null);
+    if (out >= 0 && out < 600_000 && !seen() && svcEnabled('surpriseReader') && now - (_lsr0.passAt ?? 0) > 20_000) await Promise.race([_lsrOnce().catch(() => {}), new Promise(r => setTimeout(r, 6000))]);
+    const rx = {}; if (out >= 0 && process.env.OANDA_KEY) {
+      for (const m of [_rm.hist, _rm.m1]) for (const k of m.keys()) if (!k.endsWith(`|${group.ms}`) && m.size > 24) m.delete(k);
+      await Promise.all(RM.marketsFor(lead.ccy).map(async k => { const sym = _dsOanda[k], id = `${k}|${group.ms}`; if (!sym) return; try {
+        const sh = cs => cs.map(c => ({ time: Math.floor(Date.parse(c.time) / 1000), close: +c.mid?.c })).filter(b => b.close > 0);
+        if (!_rm.hist.has(id)) _rm.hist.set(id, sh(await _pxCandles(sym, { granularity: 'M5', price: 'M', to: new Date(group.ms).toISOString(), count: 5000 }, { timeoutMs: 20_000, label: `OANDA ${sym} M5` })));
+        const c = _rm.m1.get(id), done = out > RM.AFTER + 120_000; if (!c || (!c.done && now - c.at > 12_000)) _rm.m1.set(id, { at: now, done, bars: sh(await _pxCandles(sym, { granularity: 'M1', price: 'M', from: new Date(group.ms - 900_000).toISOString(), to: new Date(Math.min(now, group.ms + RM.AFTER + 120_000)).toISOString() }, { timeoutMs: 10_000, label: `OANDA ${sym} M1` })) });
+        rx[k] = RM.reaction(_rm.m1.get(id).bars, _rm.hist.get(id), group.ms, now);
+      } catch (e) { console.warn(`[release-mode] ${k}:`, e.message); } }));
+    }
+    let odds = null; try { const o = await _eventOdds.oddsFor({ country: lead.country, event: lead.event, ms: group.ms, estimate: lead.estimate }); if (o?.odds?.liquid) odds = _eoDeskText(o.odds); } catch { /* no market on this release */ }
+    const store = await _lsrStore().catch(() => []);
+    res.json(RM.buildView({ group, book, log: _lsr0.log ?? [], history: e => RH.releaseHistory(store, { country: e.country, event: e.event, n: 8, now }), rx, odds, now }));
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // GET /api/release-surprises?n=30: the last high-impact prints read live, with the surprise and the playbook
 app.get('/api/release-surprises', async (req, res) => {
   try {
