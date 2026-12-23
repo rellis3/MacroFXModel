@@ -10,6 +10,9 @@ What it does on each run:
   - exits at once outside 07:00-21:30 London on weekdays, or if the Gateway is closed (exit 2), changing nothing
   - per market: the next two futures, their option chains, the nearest MAX_EXPIRIES expiries within MAX_DAYS calendar days (weeklies included),
     the strikes within WINDOW of that future's price (at most MAX_STRIKES per expiry, nearest first), calls and puts
+  - gives up on a Gateway request after LOOKUP_LIMIT seconds and on the whole round after ROUND_LIMIT
+  - exits 0 only if every market was saved: 2 = Gateway closed, 3 = one or more markets failed (the rest are saved and uploaded), 4 = round limit hit.
+    `railway run` may turn these into 1; any non-zero shows the job as failed (js/core/laptopJobs.js), and the log says which
   - streams delayed quotes in batches of BATCH lines (the paper account's limit is about 100), WAIT seconds each
   - writes one snapshot per market to %LOCALAPPDATA%/MacroFX/fop_intraday/<ROOT>/<date>/<hhmmss>.json, then uploads every
     snapshot not yet in R2 to fop_intraday/<ROOT>/<date>/<hhmmss>.json (so a run without R2 is caught up by the next one)
@@ -23,7 +26,7 @@ last_ms is 0: the delayed feed does not give the last trade's time. Two option c
 
 Runs hidden from Task Scheduler (run_capture.bat through scripts/run_hidden.vbs) at below-normal priority. Analysis only: no bot reads it.
 """
-import asyncio, base64, gzip, json, math, os, sys, time
+import asyncio, base64, gzip, json, math, os, sys, threading, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -54,6 +57,8 @@ MAX_EXPIRIES = 8      # nearest expiries per market (gold and NQ list one almost
 MAX_STRIKES = 40
 BATCH = 90
 WAIT = 7
+LOOKUP_LIMIT = 45     # seconds for one Gateway request; normal is under 5. Without it ib_insync waits forever (2026-12-23: one unanswered lookup lost 16:15-19:45)
+ROUND_LIMIT = 13 * 60 # seconds for the whole round, so it is always gone before the next one starts. Snapshots already saved are uploaded by the next round
 PREFIX = 'fop_intraday/'
 LOCAL = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'MacroFX' / 'fop_intraday'
 R2_ENDPOINT = os.environ.get('R2_ENDPOINT') or 'https://3e867110ae519cd24afc877c72e5026e.r2.cloudflarestorage.com'
@@ -210,7 +215,15 @@ def upload_pending():
     log(f'R2: {n} snapshot(s) uploaded')
 
 
+def give_up():
+    log(f'ROUND LIMIT: still running after {ROUND_LIMIT / 60:.0f} min, stopped so the next round can start')
+    os._exit(4)
+
+
 def main():
+    guard = threading.Timer(ROUND_LIMIT, give_up)
+    guard.daemon = True
+    guard.start()
     now = datetime.now(timezone.utc)
     force = '--force' in sys.argv
     if not force and not in_window(now):
@@ -223,7 +236,9 @@ def main():
     except Exception as e:
         log('Gateway not reachable:', e)
         return 2
+    ib.RequestTimeout = LOOKUP_LIMIT
     ib.reqMarketDataType(3)
+    failed = []
     try:
         for root, sym, cls, exch, months in MARKETS:
             t0 = time.time()
@@ -231,10 +246,12 @@ def main():
                 picks, und = contracts_for(ib, root, sym, cls, exch, months)
                 rows = quote_all(ib, root, picks) if picks else []
             except Exception as e:
-                log(root, 'failed:', e)
+                log(root, 'failed:', f'no answer from the Gateway in {LOOKUP_LIMIT}s' if isinstance(e, asyncio.TimeoutError) else e or repr(e))
+                failed.append(root)
                 continue
             if not rows:
                 log(root, 'no rows')
+                failed.append(root)
                 continue
             t = datetime.now(timezone.utc)
             front = und[min(und)]
@@ -249,6 +266,9 @@ def main():
     finally:
         ib.disconnect()
     upload_pending()
+    if failed:
+        log('FAILED markets this round:', ', '.join(failed))
+        return 3
     return 0
 
 
