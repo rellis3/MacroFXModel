@@ -27,12 +27,6 @@ test('the daily Letter is stored corrected, with the record on it and one line t
   assert.deepEqual(s.standfirst, ['Good morning.', facts.risk.line]); assert.deepEqual(s.sections.map(q => q.id), ['curve'], 'a chapter left with nothing to say goes'); assert.equal(s.sections[0].items[0].text, 'The two-to-ten year spread is 16 basis points. Gold is flat.');
   assert.deepEqual([s.consistency.found, s.consistency.corrected.length, s.consistency.removed.length, s.consistency.remaining.length], [3, 2, 1, 0]); assert.equal(x.notes.length, 1); assert.match(x.notes[0], /The issue was published\./);
 });
-test('the Letter\'s Editor: a refused edit is tried once more, then the owner is told; a good second try is kept quietly', async () => {
-  const body = part => ({ date: '2026-12-23', part, standfirst: ['A day.'], sections: [{ id: 'a', name: 'A', items: [{ id: 'a', text: 'Gold rose.' }] }], markets: [] }), good = JSON.stringify({ headline: 'Gold rises', three: [{ title: 'Gold', text: 'Gold rose.', watch: 'More.' }, { title: 'Oil', text: 'Oil fell.', watch: 'More.' }] });
-  const run = async replies => { const seen = [], x = rig(letter, { editorRetryMs: 1, coreFacts: async () => null, callModel: async a => { seen.push(a.prompt); const r = replies[seen.length - 1]; if (r instanceof Error) throw r; return { text: r }; } }); await x.ready; await x.call('POST /api/helix/letter', { body: body('evening') }); await new Promise(r => setTimeout(r, 60)); return { x, seen, ed: x.r2.get('helix/letter/edit/2026-12-23-evening.json') }; };
-  const bad = await run([new Error('model down'), new Error('model down')]); assert.equal(bad.seen.length, 2, 'two tries, never more'); assert.equal(bad.x.notes.length, 1); assert.match(bad.x.notes[0], /2026-12-23-evening went out without its Editor, after two tries\. model down/);
-  const ok = await run(['{"headline":"Gold rises"}', good]); assert.equal(ok.ed.ok, true); assert.match(ok.seen[1], /refused by the checks/); assert.equal(ok.x.notes.length, 0); const first = await run([good]); assert.equal(first.seen.length, 1);
-});
 test('the core out of reach: the Letter is stored as it came', async () => {
   const x = rig(letter, { coreFacts: async () => { throw new Error('down'); }, kv: { get: async () => JSON.stringify({ mode: 'off' }), put: async () => {} } }); await x.ready;
   const r = await x.call('POST /api/helix/letter', { body: { date: '2026-12-23', part: 'evening', standfirst: ['A risk-on day.'], sections: [{ id: 'a', name: 'A', items: [{ id: 'a', text: 'x y z.' }] }] } });

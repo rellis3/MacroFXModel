@@ -280,9 +280,9 @@ export function netBriefParts(net, moves, when = 'today') {
   s.push({ act: 'intro', ids: g?.ids ?? [], text: g ? `What moved together ${day}. The move was in ${g.name.toLowerCase()}${g.dir ? `, ${g.dir === 'up' ? 'higher' : 'lower'} as a group` : ''}, at ${xWord(g.mean)} their usual size on average.` : `What moved together ${day}. Nothing moved much: no group ran at its usual size.` });
   // a break must be two sigma out of line on the pair's own spread, said with how many chance alone gives (Helix review wave 1.3)
   const Zs = splitsZ(net, moves), sp = Zs.list[0];
-  const base = Zs.tested >= 5 ? ` Of ${Zs.tested} tight pairs, ${numW(Zs.out)} ${Zs.out === 1 ? 'is' : 'are'} two sigma or more out of line ${day}; chance alone gives ${chanceWords(Zs.expected)}.` : '';
-  if (sp) s.push({ act: 'split', ids: [sp.a, sp.b], text: `The break: ${spokenName(sp.a)} and ${spokenName(sp.b)} normally move ${sp.r > 0 ? 'together' : 'opposite'}, at ${f2(sp.r)}, but ${day} ${Math.sign(sp.ma) === Math.sign(sp.mb) ? `both ${sp.ma > 0 ? 'rose' : 'fell'}` : `${dirWord(sp.a, sp.ma)} while ${dirWord(sp.b, sp.mb)}`}, ${Math.abs(sp.z).toFixed(1)} sigma out of line. For the day, the pair has moved against its usual relationship.${base}` });
-  else s.push({ act: 'split', ids: [], text: `${Day}'s moves kept to their usual pattern: no tight pair split by two sigma or more.${base}` });
+  const base = Zs.tested >= 5 ? ` Of ${Zs.tested} closely linked pairs, ${numW(Zs.out)} ${Zs.out === 1 ? 'is' : 'are'} more than twice ${Zs.out === 1 ? 'its' : 'their'} normal gap apart ${day}; chance alone gives ${chanceWords(Zs.expected)}.` : '';
+  if (sp) s.push({ act: 'split', ids: [sp.a, sp.b], text: `The break: ${spokenName(sp.a)} and ${spokenName(sp.b)} normally move ${sp.r > 0 ? 'together' : 'opposite'}, at ${f2(sp.r)}, but ${day} ${Math.sign(sp.ma) === Math.sign(sp.mb) ? `both ${sp.ma > 0 ? 'rose' : 'fell'}` : `${dirWord(sp.a, sp.ma)} while ${dirWord(sp.b, sp.mb)}`}, a gap ${Math.abs(sp.z).toFixed(1)} times its normal size. For the day, the pair has moved against its usual relationship.${base}` });
+  else s.push({ act: 'split', ids: [], text: `${Day}'s moves kept to their usual pattern: no closely linked pair came apart by an unusual amount.${base}` });
   const ot = oneTrade(net);
   if (ot) {
     const w = ot.mem.filter(x => x.r > 0).map(x => spokenName(x.k)), ag = ot.mem.filter(x => x.r < 0).map(x => spokenName(x.k));

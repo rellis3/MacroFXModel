@@ -102,7 +102,7 @@ test('the move of the day: chosen from the Nasdaq, gold and the dollar majors on
   const inst = { BTCUSD: { oc: 9, forecast: { oc_median: 1 } }, GOLD: { oc: 1.8, forecast: { oc_median: 0.6 } }, NQ: { oc: -0.5, forecast: { oc_median: 1 } } };
   assert.equal(pickMarket(null, inst, DAY_MOVE_KEYS), 'GOLD');
   const t = dayMoveScript('GOLD', { open: 2650, lo: 2641, hi: 2702, last: 2698, movePct: 1.8, times: 3 });
-  assert.match(t, /^The move of the day: gold\. It opened at 2650, traded between 2641 and 2702, and stands at 2698 this evening\. All told, it jumped 1\.8 percent on the day, about 3 times its usual move\.$/);
+  assert.match(t, /^Among the Nasdaq, gold and the main dollar pairs, the biggest move for its size was in gold\. It opened at 2650, traded between 2641 and 2702, and stands at 2698 this evening\. All told, it jumped 1\.8 percent on the day, about 3 times its usual move\.$/);
 });
 
 test('num: K/M/B/% units kept, so 1.2M is above 950K (Helix review 0.5)', async () => {

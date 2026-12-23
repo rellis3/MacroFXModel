@@ -53,8 +53,8 @@ test('1. the opener says the market and the move, never "<number>, the <label>"'
 });
 
 test('2. the headline verb follows the move against its usual move; a big day is never kicked as a quiet one', () => {
-  assert.deepEqual([0.5, 1.0, 2.0, 3.0].map(sizeVerb), ['edges higher', 'moves higher', 'jumps', 'surges']);
-  assert.deepEqual([-0.5, -1.0, -2.0, -3.0].map(sizeVerb), ['drifts lower', 'moves lower', 'drops', 'slumps']);
+  assert.deepEqual([0.5, 1.0, 2.0, 3.0].map(sizeVerb), ['edges higher', 'rises', 'jumps', 'surges']);
+  assert.deepEqual([-0.5, -1.0, -2.0, -3.0].map(sizeVerb), ['drifts lower', 'falls', 'drops', 'slumps']);
   const h = tuneHeadline(HEAD, { rows: BUSY });
   assert.equal(h.headline, 'Gold jumps 2.4%'); assert.equal(h.say, 'The headline: Gold jumps 2.4%.');
   assert.equal(h.kicker, 'BIG MOVES · FRIDAY 27 NOVEMBER');
@@ -63,7 +63,7 @@ test('2. the headline verb follows the move against its usual move; a big day is
   const wide = tuneHeadline(HEAD, { rows: QUIET.map(r => ({ ...r, hl: r.range * 1.2 })) });
   assert.equal(wide.kicker, 'WIDE RANGES · FRIDAY 27 NOVEMBER', 'two in five markets past their range');
   assert.equal(tuneHeadline({ ...HEAD, headline: 'EUR/USD slips 0.6% and Gold edges higher 2.4%', keys: ['EURUSD', 'GOLD'], say: 'The headline: the euro against the dollar slips 0.6% and Gold edges higher 2.4%.' }, { rows: [row('EURUSD', -0.6, -1.2), row('GOLD', 2.4, 2.0)] }).say,
-    'The headline: the euro against the dollar moves lower 0.6% and Gold jumps 2.4%.');
+    'The headline: the euro against the dollar falls 0.6% and Gold jumps 2.4%.');
   assert.equal(tuneHeadline(null), null);
 });
 

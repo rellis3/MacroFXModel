@@ -23,7 +23,7 @@
 // correct() applies the deterministic corrections (the core's risk sentence, credit sentence, range figure, rate figure) and removes what cannot be
 // corrected. The story build treats a contradiction as a refusal reason; the desk newsletter is corrected and still sent (it is never blocked).
 // Pure: no fetch, no clock. Browser-safe (the broadcast's tone and ranges scenes import riskFact and rangeFacts). Tested in helixConsistency.test.mjs.
-import { storyLineClaims, eventCause, maskHeadlines, creditFact, quotesLine, CREDIT_TRIGGER, dayWords, GAMMA_EFFECT } from './helixStoryCore.js';
+import { storyLineClaims, eventCause, maskHeadlines, maskPositioning, creditFact, quotesLine, CREDIT_TRIGGER, dayWords, GAMMA_EFFECT } from './helixStoryCore.js';
 import { plainNames, blocked } from '../deskPlain.js';
 import { FEED_LABEL } from '../feedLabels.js';
 
@@ -445,11 +445,29 @@ function convictionIssues(s, facts) {
   const worst = named.length ? named.slice(0, 4).map(k => `${k} is ${GRADE_WORD[G[k]] ?? 'ungraded'}`).join(', ') : 'no market is graded validated rule today';
   return [{ kind: 'conviction', found: m[0], core: worst, fix: null }];
 }
+// THE PUBLISHED CALLS (2026-12-23: the evening edition reviewed the desk's paper book, "GBP/AUD long" on a day the site said SHORT). facts.calls = { MARKET: 'LONG' | 'SHORT' | 'FLAT' |
+// 'NO VIEW' } of the public book, set only for a text that may state a call (the desk's own issues). A side given to a market that is not the site's is taken out. Other people's
+// positions (maskPositioning), gamma, "long-term" and a sentence that says it is about the desk's own book are not calls.
+const CALL_NAME = { ...Object.fromEntries(Object.entries(MARKET_RX).filter(([k]) => !['WTI', 'BRENT'].includes(k)).map(([k, r]) => [k, r.source])), WTI: '\\b(?:WTI|US crude)\\b', BRENT: '\\bbrent\\b' };
+const SIDE = '(?:strong[ _])?(long|short)\\b(?![- ]?(?:of\\b|by\\b|term|dated|end\\b|gamma|interest|cover|squeeze|rate|run|haul|lived|way|time|ago|before|after|enough))';
+const callRx = new Map(), rxOf = k => { if (!callRx.has(k)) { const n = `(?:${CALL_NAME[k] ?? (/^[A-Z]{6}$/.test(k) ? `\\b${k.slice(0, 3)}\\s?/?\\s?${k.slice(3)}\\b` : `\\b${k}\\b`)})`; callRx.set(k, [new RegExp(`${n}(?:'s)?\\s*(?:\\(|:|·|,)?\\s*(?:(?:card|call|lean|view)s?\\s*)?(?:(?:is|was|stays|stayed|remains|as|at|carried|had)\\s+)?(?:a\\s+|an\\s+|the\\s+)?${SIDE}`, 'i'), new RegExp(`\\b(long|short)\\s+(?:(?:card|call|lean|view|idea|position)s?\\s+)?(?:(?:on|in|for)\\s+)?(?:the\\s+)?${n}`, 'i')]); } return callRx.get(k); };
+const NOT_A_CALL = /\b(?:paper book|desk's own|would (?:be|have)|if\b)/i, LEG_CARDS = /\b(USD|EUR|GBP|JPY|CHF|AUD|NZD|CAD|dollar|euro|sterling|yen|franc)[- ](long|short)(?:\s+(?:FX|pair|currency))*\s+(?:cards?|calls?|leans?|book)\b/i;
+function callIssues(s0, facts) {
+  const C = facts.calls; if (!C || NOT_A_CALL.test(s0) || !/\b(?:long|short)\b/i.test(s0)) return [];
+  const s = maskPositioning(s0);
+  for (const [k, call] of Object.entries(C)) for (const re of rxOf(k)) { const m = s.match(re); if (m && m[1].toUpperCase() !== call) return [{ kind: 'call', found: `${k} ${m[1].toLowerCase()}`, core: `${k} ${call}`, fix: null }]; }
+  const L = s.match(LEG_CARDS);
+  if (L) { const c = currenciesIn(L[1])[0] ?? L[1].toUpperCase(), want = L[2].toLowerCase() === 'long' ? 1 : -1;
+    if (!Object.entries(C).some(([k, v]) => /^[A-Z]{6}$/.test(k) && (v === 'LONG' || v === 'SHORT') && (k.startsWith(c) ? 1 : k.endsWith(c) ? -1 : 0) * (v === 'LONG' ? 1 : -1) === want)) return [{ kind: 'call', found: L[0], core: `no published call is ${L[2].toLowerCase()} ${c}`, fix: null }]; }
+  return [];
+}
+/** The published calls of a public book as facts.calls. */
+export const callFacts = book => (book?.call?.available ? Object.fromEntries(Object.entries(book.instruments ?? {}).filter(([, c]) => ['LONG', 'SHORT', 'FLAT', 'NO VIEW'].includes(c?.call)).map(([k, c]) => [k, c.call])) : null);
 const causeIssues = (s, strict) => ((strict ? storyLineClaims(s) === 'cause' : eventCause(maskHeadlines(s))) ? [{ kind: 'cause', found: 'a move said to be caused by an event', core: 'timing is not a tested cause: say what moved and what printed in the same window', fix: null }] : []);
 
 /** Every contradiction in one sentence. st carries what the whole text has already said (the credit line quoted). */
 export function sentenceIssues(s, facts, st = {}) {
-  return [...riskIssues(s, facts), ...creditIssues(s, facts, st), ...rangeIssues(s, facts), ...ratesIssues(s, facts), ...strengthIssues(s, facts), ...gammaIssues(s), ...convictionIssues(s, facts), ...readerIssues(s), ...causeIssues(s, !!st.strictCause)].filter(x => !st.skip?.includes(x.kind));
+  return [...riskIssues(s, facts), ...creditIssues(s, facts, st), ...rangeIssues(s, facts), ...ratesIssues(s, facts), ...strengthIssues(s, facts), ...gammaIssues(s), ...convictionIssues(s, facts), ...callIssues(s, facts), ...readerIssues(s), ...causeIssues(s, !!st.strictCause)].filter(x => !st.skip?.includes(x.kind));
 }
 
 /**
@@ -586,7 +604,7 @@ export function correctionNote(r, what, done = 'It went out.') {
 /** Each kind of contradiction in the owner's words (the Telegram note). */
 const NOTE_WORDS = { 'risk-word': "The risk word was not the site's", credit: "Credit was described without the site's figure", range: "A forecast range was not the site's", 'policy-rate': 'A policy rate was wrong', 'yield-2y': 'A 2-year yield was wrong', 'gap-2y': 'A 2-year yield gap was wrong',
   'yield-10y': 'A 10-year yield was wrong', curve: 'A yield curve figure was wrong', strength: "The currency order was not the site's", gamma: 'It claimed an options effect that is not tested', conviction: 'It sounded surer than the evidence', 'internal-name': 'It used an internal name', instruction: 'It read like advice',
-  cause: 'It said an event caused a move, which is not tested' };
+  cause: 'It said an event caused a move, which is not tested', call: "It gave a market a side the site's call does not have" };
 /** What is kept on a record: the counts by kind and what changed. */
 export const consistencyRecord = (r, now = null) => ({ v: CONSISTENCY_VERSION, at: now, found: r.found.length, kinds: r.found.reduce((a, x) => (a[x.kind] = (a[x.kind] ?? 0) + 1, a), {}), corrected: r.corrected.slice(0, 20), removed: r.removed.slice(0, 20), remaining: r.remaining.slice(0, 10) });
 
@@ -641,9 +659,7 @@ export function correctIssue(issue, facts, { date = null, what = 'Desk newslette
   const ideas = (issue.ideas ?? []).map(i => ({ ...i, why: fix(`idea ${i.instrument}`, i.why) }));
   const next = { ...issue, subject: subject.replace(/\.$/, ''), standfirst: standfirst || (facts.risk?.line ?? ''), sections: titled, ideas };
   const remaining = contradictions(issueParts(next), facts);
-  const note = `${what}${date ? ` ${date}` : ''}: the consistency check found ${found.length} contradiction${found.length === 1 ? '' : 's'} with the core; ${corrected.length} corrected from the core, ${removed.length} sentence${removed.length === 1 ? '' : 's'} removed${remaining.length ? `, ${remaining.length} STILL THERE` : ''}. The issue was sent.`
-    + (corrected.length ? `\nCorrected:\n${corrected.slice(0, 4).map(c => `- [${c.kind}] ${c.where}: "${sq(c.from).slice(0, 90)}" -> "${sq(c.to).slice(0, 90)}"`).join('\n')}` : '')
-    + (removed.length ? `\nRemoved:\n${removed.slice(0, 6).map(c => `- [${c.kind}] ${c.where}: "${sq(c.sentence).slice(0, 120)}"`).join('\n')}` : '');
+  const note = correctionNote({ found, corrected, removed, remaining }, `${what}${date ? ` ${date}` : ''}`, 'The issue was sent.');
   return { issue: next, found, corrected, removed, remaining, changed: true, note: note.slice(0, 1800) };
 }
 

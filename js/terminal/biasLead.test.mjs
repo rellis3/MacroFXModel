@@ -46,7 +46,7 @@ test('the fold: closed by default, remembered once opened, nothing when there is
 
 test('the page loads it before its own script, and the trade marks are hidden while the fold is shut', () => {
   const html = fs.readFileSync(new URL('../../desk-terminal.html', import.meta.url), 'utf8');
-  assert.ok(html.indexOf('js/terminal/biasLead.js') > 0 && html.indexOf('js/terminal/biasLead.js') < html.indexOf('<script>\n'), 'in <head>, before the page script');
+  assert.ok(html.indexOf('js/terminal/biasLead.js') > 0 && html.indexOf('js/terminal/biasLead.js') < html.search(/<script>\r?\n/), 'in <head>, before the page script');
   assert.match(load().CSS, /html:not\(\.tf-open\) \.tf-trade/);
   // the Playbooks panel became the desk's views (2026-11-29) and then the kept bias system's strongest calls (2026-12-22); the old size wording is gone from its cards
   assert.match(html, /<h2>The strongest calls<\/h2>/); assert.doesNotMatch(html, /<h2>Playbooks<\/h2>/); assert.doesNotMatch(html, /<h2>The desk's views<\/h2>/);

@@ -5231,7 +5231,7 @@ async function _deskRun(trigger, job, mode = 'full') {
   run.coreFacts = hxFacts;
   if (run.newsletter?.ok && hxFacts) {
     try {
-      const HC = await import('./js/jarvis/helixConsistency.js'), r = HC.correctIssue(run.newsletter.issue, hxFacts, { date: run.date });
+      const HC = await import('./js/jarvis/helixConsistency.js'), r = HC.correctIssue(run.newsletter.issue, { ...hxFacts, calls: HC.callFacts((await _drPublic(run))?.head?.book) }, { date: run.date });      // and no side the site's calls do not have (2026-12-23)
       run.newsletter.consistency = { v: HC.CONSISTENCY_VERSION, at: new Date().toISOString(), found: r.found.length, kinds: r.found.reduce((a, x) => (a[x.kind] = (a[x.kind] ?? 0) + 1, a), {}), corrected: r.corrected, removed: r.removed, remaining: r.remaining };
       if (r.changed) {
         run.newsletter.issueAsWritten = run.newsletter.issue; run.newsletter.issue = r.issue;
@@ -5636,7 +5636,7 @@ async function _dsEvening(run, score, reflection, bars, idx) {
   }
   if (!issue) return null;
   // THE ONE CONSISTENCY CHECK (as the desk newsletter since 22 Dec): corrected from the core or removed, the owner told; the issue always goes out
-  const evFix = await _hxFix(issue, { date: run.date, what: `Desk evening edition ${run.date}`, tell: true, done: 'The issue was sent.' });
+  const evFix = await _hxFix(issue, { date: run.date, what: `Desk evening edition ${run.date}`, tell: true, done: 'The issue was sent.', calls: (await import('./js/jarvis/helixConsistency.js')).callFacts(pubBook) });
   issue = { ...evFix.value, subject: evFix.value.subject || 'The day, in the markets', sections: (evFix.value.sections ?? []).filter(s => String(s?.body ?? '').trim()) };
   const { html, text, subject } = _evRender({ date: run.date, issue, strength: _evSnap, score, reflection, movers: _dsMovers(run, score), record: _dsRecord(idx, { seed: _DS_SEED }), moves, cards, day, risk: pubBook.global?.toneFrom === 'core risk state' ? { tone: pubBook.global.tone, summary: pubBook.global.summary } : null }, { esc: s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') });
   const issues = await _nlLoad();
@@ -9809,8 +9809,10 @@ async function _askScoredDaysRead(n) {
   return Promise.all(idx.map(async r => {
     const [run, sc, rf] = await Promise.all([_drLoad(r.date).catch(() => null), kv.get(_DS_SCORE_KEY(r.date)).catch(() => null), kv.get(_DS_REFLECT_KEY(r.date)).catch(() => null)]);
     const p = x => { try { return x ? JSON.parse(x) : null; } catch { return null; } };
-    const cards = run?.head?.ok ? Object.fromEntries(Object.entries(run.head.book.instruments ?? {}).map(([k, c]) => [k, { rating: c.rating, conviction: c.conviction, why: c.why }])) : {};
-    return { date: r.date, cards, score: p(sc) ?? r, reflection: p(rf) };
+    // since prereg A26 the calls are the site's published ones, with their own marks (js/siteCallScore.js), never the desk's paper book or its review (2026-12-23); a day before the marks existed has the calls only
+    const kept = !!run?.head?.kept, pub = kept ? await _drPublic(run) : run, s0 = p(sc), site = s0?.site ?? null;
+    const cards = pub?.head?.ok ? Object.fromEntries(Object.entries(pub.head.book.instruments ?? {}).map(([k, c]) => [k, { rating: c.call ?? c.rating, conviction: kept ? null : c.conviction, why: c.why }])) : {};
+    return kept ? { date: r.date, cards, score: site ? { ...site, eligible: false } : null, reflection: null } : { date: r.date, cards, score: s0 ?? r, reflection: p(rf) };
   }));
 }
 // A market name as the book's cards spell it: an OANDA name (XAU_USD) maps back through the desk's instrument list (GOLD); else as given.
@@ -10149,7 +10151,7 @@ app.get('/api/desk-history', async (req, res) => {
     for (const r of idx) {
       const run = await _dsRunFor(r.date).catch(() => null); if (!run?.head?.ok) continue;
       const cv = run.debate?.currency?.view, s = scores[r.date];
-      rows.push({ date: r.date, tone: run.head.book.global?.tone ?? null, conviction: run.debate?.global?.view?.conviction ?? null, ranking: cv?.ranking ?? null,
+      rows.push({ date: r.date, tone: (await _drPublic(run)).head.book.global?.tone ?? null, conviction: run.head?.kept ? null : run.debate?.global?.view?.conviction ?? null, ranking: cv?.ranking ?? null,      // the published risk word
         biases: cv?.currencies ? Object.fromEntries(Object.entries(cv.currencies).map(([k, v]) => [k, v.bias])) : Object.fromEntries(Object.entries(run.head.book.currencies ?? {}).map(([k, v]) => [k, v.bias])),
         score: s ? { S: s.S, counts: !!s.eligible, p95: s.placebo?.p95 ?? null, control: s.control?.unweighted ?? null, drift: s.drift ?? null } : null });
     }
@@ -10633,10 +10635,10 @@ async function _hxReleasesAhead(hours = 36) {
 async function _hxBlock(date = null, { published = false, book = null } = {}) {
   try { const HC = await import('./js/jarvis/helixConsistency.js'); return HC.factsPrompt(await _hxFacts(date ?? _dpLondonDate(Date.now()), { book }), { published }); } catch (e) { console.warn('[core facts]', e.message); return ''; }
 }
-async function _hxFix(obj, { date = null, what, done = 'It went out.', skip = null, drop = [], tell = false } = {}) {
+async function _hxFix(obj, { date = null, what, done = 'It went out.', skip = null, drop = [], tell = false, calls = null } = {}) {
   try {
     const HC = await import('./js/jarvis/helixConsistency.js'), day = date ?? _dpLondonDate(Date.now()), f0 = await _hxFacts(day), f = f0?.ranges?.date && f0.ranges.date !== day ? { ...f0, ranges: null } : f0;
-    const r = HC.correctFields(obj, f, { skip, drop });
+    const r = HC.correctFields(obj, f && calls ? { ...f, calls } : f, { skip, drop });
     if (r.changed) { const note = HC.correctionNote(r, what, done); console.warn(`[core check] ${note.split('\n')[0]}`); if (tell) _hxTell(note).catch(() => {}); }
     return { value: r.value, record: HC.consistencyRecord(r, new Date().toISOString()) };
   } catch (e) { console.warn(`[core check] ${what} not checked:`, e.message); return { value: obj, record: { error: e.message } }; }
