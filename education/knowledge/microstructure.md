@@ -61,3 +61,11 @@ triggers the resting stops below it, and price snaps back if no real selling fol
 57% wins at 1:1) made $149k, against $456k for buy-and-hold. Status: PARTLY ON FILE (`failed-auction-volume`
 UNDERPOWERED, −0.35R net, GC included). Tags: liquidity, gold.
 Source: [note](../intake/technical/matfinog/2026-12-20-gold-turtle-soup-vol-sizing.md)
+
+### What a quoted spread earns, and what it leaves out (2026-12-23, Quant Guild, technical, reasoning)
+A market maker takes the expectation as the mid and quotes round it: with random buyers and sellers the expected profit
+is half the spread per trade, wider means fewer fills, and hedging costs and hedging error eat into it. The account leaves
+out **adverse selection** (the added point is ours): a counterparty who knows more trades only when the quote is wrong, which
+is a large part of why spreads widen. Compare MatFinOg's ex-market-maker view: desks also earn from inventory left by client flow.
+Status: UNTESTED (textbook mechanism). Tags: mechanism, market making.
+Source: [note](../intake/technical/quant-guild/2026-12-23-full-course-8h.md)

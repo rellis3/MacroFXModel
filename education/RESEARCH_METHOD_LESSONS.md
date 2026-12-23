@@ -99,6 +99,8 @@ against our code; where his code shows the failure mode, the note says so. That 
 | Drift as the baseline for a two-sided level rule; ~180 sweep cells stacked in sample | Crosses of placebo lines plus the mirror; prereg and BH | MatFinOg gamma exposure, MBO whale prints |
 | Vol / equal-risk sizing as a return tool | Risk tool only: `vol-target` (steadier risk), `vol-managed-mm` (no Sharpe gain) | MatFinOg gold turtle soup, improve FaberVaale ORB |
 | A hand-picked 20-name surviving universe with no market benchmark; a losing leg dropped after seeing it | Survivorship and beta; compare to the market, not zero | MatFinOg PEAD |
+| Rebalancing two zero-expectation strategies "generates equity" (Shannon's demon) | Not for zero mean return: simulated mean wealth 1.006 (true 1). Rebalancing removes volatility drag and needs a positive mean return to show growth; check which mean a claim uses | QG full course (8h) |
+| Unrelated-by-mechanism assets need no back test to prove the diversification | Mechanism sets the prior (#7); stale or smoothed marks and a shared rates driver can still correlate them, so measure it | QG full course (8h) |
 
 ## For the owner's own learning (not research rules)
 

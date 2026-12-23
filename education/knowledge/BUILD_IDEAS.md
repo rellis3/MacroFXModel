@@ -34,3 +34,4 @@ inside/outside chip, starting with the signal copier. It reads the same band as 
 until `prop-ev` Q5 says whether a switch-off gate beats always-on.
 Sources: [scale-500k](../intake/technical/matfinog/2026-12-20-scale-500k-funded-process.md),
 [algo trading](../intake/technical/matfinog/2026-12-20-reintroduce-algo-trading.md)
+- 2026-12-23 Quant Guild (our idea from his demo): beside any expectancy on a forward record or tool, show how many trades are needed to tell it from zero (from the per-trade sd), and how many there are. [note](../intake/technical/quant-guild/2026-12-23-full-course-8h.md)
