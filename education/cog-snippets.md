@@ -818,3 +818,33 @@ his lines are null (`cog-knowledge/references/verdicts.md`: fade at his line, se
 whether his systems are the same rules is unknown until the promised lectures. Nothing new on how the lines are
 built. He also recommends simple over compounded returns and percent over R. Full note:
 `education/intake/cog/2026-12-20-platform-forecast-terminal-walkthrough.md`.
+
+## 21. "Essentially a three ledger accounting system" (Market Movers group, 2026-12-23)
+
+**Context.** Jordan (CT) joked that C.OG could forget about his personal portfolio "for another year or so". C.OG answered that it is ready.
+Transcribed from the owner's screenshot; the start of the thread and Jordan's 16:11 reply are cut off.
+
+> **C.OG (16:07):** It's actually ready now
+>
+> The dev side for the executor and ledger and just all of that side is what took the longest
+>
+> Literally months
+>
+> **C.OG (16:09):** What I run is essentially a three ledger accounting system
+>
+> The executor holds a ledger, the broker itself hold one, and then the system engine produces an expected ledger
+>
+> Those 3 should reconcile +/- a small error term for slight costing differences
+>
+> but getting that structure in place is a lot of work and really intricate type of work
+>
+> Plus all of the system to monitor signal decay and expected distributions etc
+
+### Reading (ours)
+Three independent records of the same trades: what the rules said, what our code sent, what the broker did. Which pair disagrees says where the
+fault is. Decay monitoring asks the same question over time: are live results still inside the range the test expected? This is control and
+protection, not a source of return, and he makes no performance claim here.
+
+### How it maps to this repo
+Parked as an approach at the owner's request: `plans/PORTFOLIO_PROTECTION_PARKED.md` (when to start, what each disagreement means, build order,
+what exists). Nearest existing piece: the Signal Copier's daily reconciliation (`js/signalCopierRecon.js`). Nothing to test.

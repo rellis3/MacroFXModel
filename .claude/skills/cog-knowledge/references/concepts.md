@@ -85,3 +85,5 @@ Asked to choose from an MAE stop table, C.OG answered "none of the above". He pi
 look-back horizon (2 weeks to 12 months). The stop-distance sweep for this is **not built yet**.
 
 - **Dealer hedging map** (2026-10-18): C.OG's ES strike chart (OI by strike, zero gamma, IV-shift fans, hedging line). Ours: `oi-dashboard-v2.html` 05c, `js/hedgingScenario.js` (re-prices the whole book per price × IV shift; hedge = futures dealers must trade to stay flat). Mechanics, not a validated signal; see `education/cog-snippets.md` §2.
+- **Three-ledger accounting** (2026-12-23): C.OG's live setup. Expected (system engine), executor and broker ledgers must reconcile within a small
+  costing error, plus signal-decay and expected-distribution monitoring. Snippet 21; our parked approach: `plans/PORTFOLIO_PROTECTION_PARKED.md`.
