@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+// node scripts/vwap-return-ten-markets/selftest.mjs : the registered checks on synthetic prices (prereg §7a), before any market is scored.
+import assert from 'node:assert/strict';
+import { fixedSigmaWalk } from '../../js/vwapFixedSigmaEngine.js';
+import * as C from './core.mjs';
+/** Minute bars from six ten-second steps, with a busy and a quiet part of the day and a shorter Friday. pull > 0 draws price back to the day's running mean. */
+export function synth({ seed, days, pull = 0, uneven = true }) {
+  const r = C.rng(seed), g = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()), T = [], O = [], H = [], L = [], X = [], V = []; let p = 100;
+  for (let d = 0, day = 17000; d < days; day++) { const w = new Date(day * 864e5).getUTCDay(); if (w === 0 || w === 6) continue; d++; let sum = 0, cnt = 0; const N = w === 5 ? 1260 : 1440;
+    for (let m = 0; m < N; m++) { const hr = m / 60, vol = 0.00004 * (uneven ? (hr >= 13 && hr < 16 ? 2.4 : hr < 6 ? 0.6 : 1.1) : 1), o = p; let h = p, l = p; for (let s = 0; s < 6; s++) { const mu = cnt ? sum / cnt : p; p *= Math.exp(vol * g() - pull * Math.log(p / mu)); h = Math.max(h, p); l = Math.min(l, p); } T.push(day * 86400 + m * 60); O.push(o); H.push(h); L.push(l); X.push(p); const v = Math.round(100 * vol / 0.00004); V.push(v); sum += p; cnt++; } }
+  return { n: T.length, times: T, opens: O, highs: H, lows: L, closes: X, volumes: V };
+}
+const pc = v => `${(v * 100).toFixed(1)}`, row = (n, m) => console.log(`${n.padEnd(22)} n ${m.n}  dropped ${m.dropped}  real ${pc(m.rate)}%  control ${pc(m.control)}% (sd ${pc(m.controlSd)})  excess ${pc(m.q1.value)} [${pc(m.q1.lo)}, ${pc(m.q1.hi)}]  NY gap vs control ${pc(m.q2.value)} [${pc(m.q2.lo)}, ${pc(m.q2.hi)}]`);
+{ const s = synth({ seed: 3, days: 120 }), a = fixedSigmaWalk(s, { instrument: 'TEST', liteContext: true, bands: [2, 3] }).touches.filter(t => t.ordinal === 1), b = C.touchesOf(s).touches, key = (t, k, sd, m) => `${t}|${k}|${sd}|${m == null ? '-' : Math.round(m)}`;
+  const A = a.map(t => key(t.epoch, t.band, t.side === 'up' ? 1 : -1, t.minsToVwap)).sort(), D = b.map(t => key(t.t, t.k, t.side, t.back == null ? null : t.back / 60)).sort(); assert.ok(A.length > 80, `only ${A.length} touches`); assert.deepEqual(D, A); console.log(`same engine: ${A.length} touches and return times identical`); }
+{ const s = synth({ seed: 4, days: 5 }), f = C.flipped(s, C.rng(1)); for (let i = 1; i < s.n; i++) { assert.ok(f.highs[i] >= Math.max(f.opens[i], f.closes[i]) - 1e-9 && f.lows[i] <= Math.min(f.opens[i], f.closes[i]) + 1e-9); assert.ok(Math.abs(Math.abs(Math.log(f.closes[i] / f.closes[i - 1])) - Math.abs(Math.log(s.closes[i] / s.closes[i - 1]))) < 1e-9); } console.log('control keeps the size of every move'); }
+const D = +(process.argv[2] ?? 700), o = { copies: 8, reps: 400 }; const none = [11, 12, 13].map(seed => C.measure(synth({ seed, days: D }), o)); none.forEach((m, i) => row(`nothing there ${i + 1}`, m)); const pulled = C.measure(synth({ seed: 21, days: D, pull: 0.0006 }), o); row('a real pull', pulled);
+assert.ok(none.filter(m => m.q1.lo <= 0 && m.q1.hi >= 0).length >= 2, 'finds something in nothing'); assert.ok(Math.abs(none.reduce((s, m) => s + m.q1.value, 0) / 3) < 0.03); assert.ok(pulled.q1.lo > 0.05, 'misses a real pull');
+assert.deepEqual(C.holm([0.01, 0.04, 0.03]).map(v => +v.toFixed(3)), [0.03, 0.06, 0.06]); assert.equal(C.judge({ a: { ...pulled, controlSd: 0.021 } }).markets.a.q1.word, 'underpowered', 'a control too noisy to compare with gives no pass'); const J = C.judge({ a: { ...pulled, controlSd: 0.01 }, b: { ...none[0], controlSd: 0.01 } }); assert.equal(J.markets.a.q1.word, 'passes'); assert.notEqual(J.markets.b.q1.word, 'passes'); console.log('verdict rule reads the gates; b =', J.markets.b.q1.word, '\nself test: ok');
