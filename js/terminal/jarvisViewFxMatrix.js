@@ -15,7 +15,6 @@
 import { registerJarvisModule } from './jarvisModules.js';
 import { registerShowScene } from './showCore.js';
 import { glView, orbitPos, ease } from './jarvisGL.js';
-import { fromCore } from './ccyStrengthRead.js';   // the terminal's one strength read: the core dataset (2026-12-22)
 import { holoModel, windowState, heightOf, blendInto, ccyCard, placeLabels, fxgridScript, defaultWindow, shortestWindow, scriptWindow, sg, KEYS, CAP_SIGMA } from './fxHoloCore.js';
 
 const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'], N = 8, CELL = 0.46, COLW = 0.25, EDGE = 4.75 * CELL, MORPH = 1.3;
@@ -25,11 +24,11 @@ for (const c of CCYS) { S.from.idx[c] = S.disp.idx[c] = CCYS.indexOf(c); S.from.
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 const slot = i => (i - (N - 1) / 2) * CELL;
 
-/** Read the core currency strength (/api/core/ccy-strength through js/terminal/ccyStrengthRead.js; kept two minutes; the feed is live). A failed read leaves the view saying so in words. */
+/** Read /api/ccy-strength (kept two minutes; the feed is live). A failed read leaves the view saying so in words. */
 export async function loadFx(api, force) {
   if (S.busy) return S.busy; if (S.model && !force && Date.now() - S.at < 120000) return S.model;
   S.busy = (async () => {
-    let j = null, err = null; try { j = fromCore(await api.jf('/api/core/ccy-strength')); } catch (e) { err = String(e?.message ?? e); }   // the terminal's one strength read: the core dataset (2026-12-22)
+    let j = null, err = null; try { j = await api.jf('/api/ccy-strength'); } catch (e) { err = String(e?.message ?? e); }
     const m = holoModel(j); S.at = Date.now(); S.busy = null;
     if (!m.ok) { S.err = err ? `The currency strength feed is not available right now (${err}).` : `Currency strength is not available: ${m.error}.`; if (!S.model) return null; return S.model; }
     S.err = null; S.model = m; S.payload = j;
@@ -168,7 +167,7 @@ function build(L, H, api) {
       const pri = (S.sel === c ? 100 : 0) + (i === 0 || i === N - 1 ? 20 : 10 - Math.min(i, N - 1 - i));
       const colr = miss ? C.tx2 : s >= 0.05 ? C.up : s <= -0.05 ? C.dn : C.tx;
       const r = H.toScreen([p.rx - 0.24, 0, p.rz], camera);
-      if (r.vis) { const txt = miss ? `${c} n/a` : `#${rank ?? '?'} ${c} ${sg(s)}${cp ? '' : '×'}`, w = ctx.measureText(txt).width; add(txt, Math.max(4, r.x - w - 6), r.y - f / 2 - 2, w, pri + 1, colr, c, 'row'); g.hit('fx:c:' + c, r.x + 12, r.y); }
+      if (r.vis) { const txt = miss ? `${c} n/a` : `#${rank ?? '?'} ${c} ${sg(s)}${cp ? '' : 'σ'}`, w = ctx.measureText(txt).width; add(txt, Math.max(4, r.x - w - 6), r.y - f / 2 - 2, w, pri + 1, colr, c, 'row'); g.hit('fx:c:' + c, r.x + 12, r.y); }
       const q = H.toScreen([p.cx, 0, p.cz + 0.2], camera);
       if (q.vis) { const txt = c, w = ctx.measureText(txt).width; add(txt, q.x - w / 2, q.y + 4, w, pri - 0.5, colr, c, 'col'); if (!cp) g.hit('fx:c:' + c, q.x, q.y - 8); }
     }
@@ -176,14 +175,14 @@ function build(L, H, api) {
     const big = ws.biggest;
     if (big && S.mt >= 1) {
       const bt = H.toScreen(beamTop, camera);
-      if (bt.vis) { const txt = `BIGGEST GAP  ${big.a} over ${big.b}  ${sg(big.v)}×`, w = ctx.measureText(txt).width; add(txt, clampN(bt.x - w / 2, 4, W - w - 4), bt.y - f - 10, w, 90, C.gold, null, 'beam'); }
+      if (bt.vis) { const txt = `BIGGEST GAP  ${big.a} over ${big.b}  ${sg(big.v)}σ`, w = ctx.measureText(txt).width; add(txt, clampN(bt.x - w / 2, 4, W - w - 4), bt.y - f - 10, w, 90, C.gold, null, 'beam'); }
     }
     if (S.sel && S.mt >= 1 && !cp) for (const cl of cells) {
       if (cl.a !== S.sel || ws.missing.includes(cl.b)) continue; const p = H.toScreen([cl.x, cl.h + (cl.h >= 0 ? 0.06 : -0.06), cl.z], camera); if (!p.vis) continue;
       ctx.font = `${f - 1}px ui-monospace,monospace`; const txt = `${sg(cl.v)}${cl.capped ? ' capped' : ''}`, w = ctx.measureText(txt).width; ctx.font = `600 ${f}px ui-monospace,monospace`;
       add(txt, p.x - w / 2, cl.h >= 0 ? p.y - f - 4 : p.y + 2, w, 50, cl.v >= 0 ? C.up : C.dn, null, 'val');
     }
-    for (const cl of cells) if (cl.capped && cl.v > 0 && !S.sel) { const p = H.toScreen([cl.x, cl.h + 0.05, cl.z], camera); if (p.vis) { ctx.font = `${f - 1}px ui-monospace,monospace`; const txt = `capped >${CAP_SIGMA}×`, w = ctx.measureText(txt).width; add(txt, p.x - w / 2, p.y - f - 4, w, 40, C.gold, null, 'val'); } }
+    for (const cl of cells) if (cl.capped && cl.v > 0 && !S.sel) { const p = H.toScreen([cl.x, cl.h + 0.05, cl.z], camera); if (p.vis) { ctx.font = `${f - 1}px ui-monospace,monospace`; const txt = `capped >${CAP_SIGMA}σ`, w = ctx.measureText(txt).width; add(txt, p.x - w / 2, p.y - f - 4, w, 40, C.gold, null, 'val'); } }
     items.length = n; placeLabels(items, { W, H: Hh, tries: 2 });
     for (const it of items) {
       if (!it.show || it.kind === 'block') continue; const dim = S.sel && it.key && it.key !== S.sel && it.kind !== 'beam';
@@ -226,7 +225,7 @@ function build(L, H, api) {
     const when = M.closed ? `market shut · to ${M.closeLabel ?? 'the last prices'}` : M.asOf ? `as of ${String(M.asOf).slice(11, 16)} UTC` : '';
     ctx.font = `600 ${cp ? 12 : 14}px ui-monospace,monospace`; ctx.globalAlpha = fade; ctx.fillStyle = C.blue; ctx.fillText(`FX MATRIX · ${ws.key} · ${when}`, x, y);
     ctx.font = `${cp ? 11 : 12}px ui-monospace,monospace`; ctx.fillStyle = C.tx2; ctx.globalAlpha = fade * 0.92;
-    const lines = cp ? ['rows and columns: strongest first', 'green rises: row out-ran column', 'red mirror below: the same gap reversed'] : ['rows (left) and columns (front): the eight currencies, strongest first', 'bright green column rises where the row out-ran the column', 'dim red mirror below the glass: the same gap seen from the other side', ws.unitPct != null ? `1× (one typical move) ≈ ${Number(ws.unitPct).toPrecision(2)}% over ${ws.key}` : ''];
+    const lines = cp ? ['rows and columns: strongest first', 'green rises: row out-ran column', 'red mirror below: the same gap reversed'] : ['rows (left) and columns (front): the eight currencies, strongest first', 'bright green column rises where the row out-ran the column', 'dim red mirror below the glass: the same gap seen from the other side', ws.unitPct != null ? `1σ ≈ ${Number(ws.unitPct).toPrecision(2)}% of a usual move over ${ws.key}` : ''];
     lines.forEach((l, i) => l && ctx.fillText(l, x, y + 17 + i * 15));
     if (ws.flat) { ctx.fillStyle = C.gold; ctx.fillText(`The market has barely moved over ${ws.key}: the grid lies flat.`, x, y + 17 + lines.length * 15 + 4); }
   }
@@ -234,9 +233,9 @@ function build(L, H, api) {
   function card(ctx, g, M) {
     if (!S.sel) return; const k = ccyCard(M, S.key, S.sel); if (!k) return;
     const { W, H: Hh, C, fade } = g, cp = g.compact, bw = cp ? W - 28 : 330, x = cp ? 14 : W - bw - 22, y = cp ? Hh - 244 : 172, lh = cp ? 15 : 16, f = cp ? 11 : 12;
-    const pairs = a => (a.length ? a.map(o => `${o.ccy} ${sg(o.v)}×`).join(' · ') : 'none');
+    const pairs = a => (a.length ? a.map(o => `${o.ccy} ${sg(o.v)}σ`).join(' · ') : 'none');
     const rows = [
-      [C.tx, `#${k.rank ?? '?'} of ${k.of} over ${k.key} · score ${sg(k.score)}×`],
+      [C.tx, `#${k.rank ?? '?'} of ${k.of} over ${k.key} · score ${sg(k.score)}σ`],
       [C.up, `out-ran most: ${pairs(k.outran)}`],
       [C.dn, `lagged most: ${pairs(k.lagged)}`],
       [C.tx2, k.wordText ? `lately: ${k.wordText}` : 'lately: needs both short and long windows'],

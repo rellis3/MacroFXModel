@@ -113,34 +113,3 @@ console.log('helixEditorCore: ok');
   const g = { headline: 'Calm day', three: [] }; contextGuard(g, [], []); assert.equal(g.headline, 'Calm day');      // no rules, nothing touched
 }
 console.log('helixEditorCore context guard: ok');
-
-// ── QUOTE THE CORE (2026-12-22): the core facts in the pack, and the consistency guard on the Editor's fields ──
-await (async () => {
-  const { coreFacts } = await import('./helixConsistency.js');
-  const { editorPack: pack0, applyEditor: apply0, consistencyGuard, EDITOR_SYSTEM: SYS, EDITOR_VERSION: V } = await import('./helixEditorCore.js');
-  const facts = coreFacts({ date: '2026-12-22',
-    risk: { ok: true, stale: false, data: { direction: 'neutral', score: 0, issue: { date: '2026-12-22' }, components: { vixLevel: { asOf: '2026-12-21T23:59:00.000Z' } } } },
-    credit: { stressFloorBp: 450, rows: [{ id: 'BAMLH0A0HYM2', oas: 365, asOf: '2026-12-18', chg20d: -11, pctile1y: 96 }] },
-    vf: { ok: true, data: { sessionDate: '2026-12-22', instruments: { NQ: { hl_p50: 2.6, hl_p75: 3.49 }, GOLD: { hl_p50: 2.03, hl_p75: 2.68 } } } },
-    book: { call: { available: true }, instruments: { NQ: { tag: 'U' }, GOLD: { tag: 'U' } } } });
-  const e = { date: '2026-12-22', part: 'morning', sections: [{ id: 'tone', name: 'Market Tone', items: [{ title: 'Market tone', text: 'x' }] }, { id: 'ahead', name: 'The Outlook', items: [{ title: 'Ranges', text: 'Nasdaq about 2.6 percent, gold about 2.0 percent.' }] }], markets: [] };
-  const pack = pack0(e, null, facts);
-  assert.match(pack.core_facts, /^CORE FACTS/); assert.ok(pack.core_facts.includes('Core risk state: neutral')); assert.equal(pack0(e, null).core_facts, undefined, 'no facts, no block: the pack as before');
-  assert.match(SYS, /8\. QUOTE THE CORE: core_facts holds the site's own words and figures/); assert.ok(V >= 5);
-  const out = { headline: 'A hushed Asian morning: the yen firms, gold slips', dek: 'No stress gauges are flashing.',
-    three: [{ title: 'The yen firms', text: 'The yen is the strongest currency today and sterling the weakest.', watch: 'Watch the yen.' }, { title: 'Gold slips', text: 'Gold has slipped to a three-week low.', watch: 'Watch gold.' }, { title: 'Oil', text: 'Oil rose overnight on a tanker attack near Hormuz.', watch: 'Watch oil.' }],
-    chapters: [{ id: 'tone', title: 'Risk-off, but nothing is straining', text: 'The mood is risk-off. Gold is down and the safe-haven currencies are up.' },
-      { id: 'ahead', title: "Today's ranges", text: 'The forecast median day range is about 2.6 for the Nasdaq and 2.0 for gold.' }],
-    story: { title: 'Calm on the surface', text: 'It is Christmas week, and the board shows it.', cards: [] }, word: { term: 'spread', text: 'Credit spreads are still tight this week.' }, signoff: 'More tomorrow.' };
-  const r = apply0(out, pack, { facts });
-  assert.equal(r.ok, true); assert.equal(r.fields.three.length, 2, 'the "rose on a tanker attack" item is dropped');
-  assert.deepEqual(Object.keys(r.fields.chapters), ['ahead'], 'the risk-off chapter is dropped; the page prints the programme\'s own tone scene for it');
-  assert.equal(r.fields.word, undefined, 'credit described without the core sentence');
-  assert.deepEqual(r.dropped.filter(d => /^contradicts the core/.test(d.why)).map(d => d.where).sort(), ['ch:tone', 'three2', 'word']);
-  assert.match(r.dropped.find(d => d.where === 'ch:tone').why, /risk-word in ch:tone: ".*" \(says risk-off, the core says neutral\)/);
-  // without facts the same reply passes through as before
-  const plain = apply0(out, pack0(e, null), {});
-  assert.equal(plain.fields.three.length, 3); assert.deepEqual(Object.keys(plain.fields.chapters).sort(), ['ahead', 'tone']);
-  const f = { headline: 'Risk-off again', dek: 'x' }; const d = []; consistencyGuard(f, facts, d); assert.deepEqual(f, {}); assert.equal(d.length, 1);
-  consistencyGuard(f, null, d); assert.equal(d.length, 1);
-})();

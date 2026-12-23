@@ -12,12 +12,6 @@ button.fl-tile:hover { border-color: var(--pur2); }
 button.fl-tile:focus-visible { outline: 2px solid var(--pur2); outline-offset: 2px; }
 .fl-lbl { font: 600 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
 .fl-big { font: 700 20px var(--sans); line-height: 1.15; }
-/* the Regime tile (2026-12-22): the core risk word leads, its components sit beneath it, each named and dated; wider than the other tiles */
-.fl-tile.fl-wide { flex: 2.4 1 300px; }
-.fl-comp { padding-left: 9px; border-left: 2px solid var(--line2); }
-.fl-comp b { font-weight: 600; } .fl-comp b.gold { color: var(--gold); }
-.fl-dim { color: var(--tx3); }
-.fl-warn { color: var(--gold); font-weight: 600; }
 .fl-med { font: 600 14px var(--sans); line-height: 1.3; overflow-wrap: anywhere; }
 .fl-sub { font-size: 12px; line-height: 1.4; color: var(--tx2); overflow-wrap: anywhere; }
 .fl-na { font-size: 12.5px; color: var(--tx3); }

@@ -1,10 +1,8 @@
 // js/terminal/broadcastPanels.js: the WIDE broadcast's market-wide panels (owner, 25 Nov 2026: "the full brief wider in a professional setting", "my worry is always the data is
 // about 1 asset, not the market-wide impacts", "bias based on the v2 engine ... then end of day how they progressed, in a candle chart view from morning to night").
 // Each is a show scene (registerShowScene) whose picture is a full-screen broadcast PANEL drawn by the broadcast overlay (jarvisModBroadcast.js O.panel), over a dimmed globe:
-//   tone      MARKET TONE: the CORE's risk state (/api/core/risk-state: the word, the score and the date of its closes; owner 2026-12-22, one true analysis), then,
-//             named as today so far, the live tape's legs (/api/market-live), the six stress flags (/api/risk-flags), geopolitical risk (/api/gpr), the 8-currency ranking
-//   wire      HEADLINES IN THE WINDOW: the headlines /api/moved-why matched to a market's move by timing, each with the move in the 30 minutes after it. A record of
-//             timing, never a cause (before 2026-12-22 this panel was "What drove it" and read the wire's own text out as the reason)
+//   tone      MARKET TONE: the live risk tape (/api/market-live), the six stress flags (/api/risk-flags), geopolitical risk (/api/gpr), the 8-currency ranking
+//   wire      WHAT DROVE IT: the desk's headline wire (/api/desk-news?pack=1), each headline with the markets it touched
 //   curve     THE CURVE: Treasury yields now, a week and a month ago, and the slopes against their own history (/api/rates-board)
 //   biasboard THE DESK'S READING (morning): the desk book's current calls (the morning desk run with the session updates applied, js/terminal/callOfRecord.js), labelled untested
 //   biasday   THE DESK AGAINST THE DAY (evening): each of the desk's called markets' 15-minute candles from 07:00 London, the call, its session updates, and how it went
@@ -16,8 +14,6 @@ import { intradayAsset } from './jarvisSessionCore.js';
 import { marketName, spokenName } from './jarvisNames.js';
 import { closuresOn } from './dayAheadCore.js';
 import { marketsClosed } from './weekProgrammeCore.js';
-import { riskFact, toneSentence, liveColour } from '../jarvis/helixConsistency.js';
-import { storyLineClaims, storyLineSafe } from '../jarvis/helixStoryCore.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -39,39 +35,34 @@ const closedNow = () => { try { return marketsClosed(Date.now()); } catch (e) { 
 const isEvening = ms => +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false }).format(new Date(ms)) >= 18;
 
 // ───────────────────────── MARKET TONE ─────────────────────────
-/**
- * { risk (the core's: word, score, closes, line), label (= the core's word, or null), tape (the live tape's own label, shown on the panel as "today so far", never said
- * as the tone), score, legs, flagsOn: [{label, detail}], flagsTotal, ccy: [{ccy, score}], gpr } from the feeds, or null. core = the /api/core/risk-state envelope.
- * THE RISK WORD IS THE CORE'S (owner 2026-12-22): on 22 Dec the desk book said "risk-on tilt" at 06:51, this scene said "Risk-off, led by gold down and the havens up"
- * at 07:01 from the live tape, and the core read neutral. The tape still informs the scene, named as the session so far in typical moves.
- */
-export function toneData(ml, flags, gpr, core = null) {
-  const tape = ml?.tape, risk = riskFact(core); if (!tape?.label && !flags?.flags && !risk?.line) return null;
+/** { label, score, flagsOn: [{label, detail}], flagsTotal, ccy: [{ccy, score}], gpr } from the three feeds, or null. */
+export function toneData(ml, flags, gpr) {
+  const tape = ml?.tape; if (!tape?.label && !flags?.flags) return null;
   const on = (flags?.flags ?? []).filter(f => f?.on).map(f => ({ label: f.label, detail: f.detail ?? '' }));
   const ccy = (Array.isArray(ml?.ccy) ? ml.ccy : []).filter(c => c?.ccy && fin(c.score)).sort((a, b) => b.score - a.score);
-  return { risk, label: risk?.word ?? null, tape: String(tape?.label ?? '').toLowerCase() || null, score: fin(tape?.score) ? tape.score : null, legs: tape?.legs ?? {}, flags: flags?.flags ?? [], flagsOn: on, flagsTotal: flags?.total ?? (flags?.flags ?? []).length,
+  return { label: String(tape?.label ?? '').toLowerCase() || null, score: fin(tape?.score) ? tape.score : null, legs: tape?.legs ?? {}, flags: flags?.flags ?? [], flagsOn: on, flagsTotal: flags?.total ?? (flags?.flags ?? []).length,
     level: flags?.level ?? null, ccy, gpr: fin(gpr?.level) ? { level: gpr.level, z: gpr.z, trend: gpr.trend, asOf: gpr.asOfDate } : null };
 }
 export function toneText(d) {
   if (!d) return '';
   const t = [];
-  // the word, the score and the date are the core's (js/jarvis/helixConsistency.js toneSentence); the live tape follows, named as today so far in typical moves
-  const tone = toneSentence(d.risk, d.legs);
-  t.push(tone ? `Market tone. ${tone}` : 'Market tone.');
-  if (d.flagsTotal && !d.flagsOn.length && liveColour(d.legs)) t.push(`None of the ${numWord(d.flagsTotal)} stress flags is on, so today's moves are prices moving, not stress building.`);
+  // the tone says what the price tape is made of, and a tape with no stress flag on is said as price, not stress (7 Dec 2026: "risk-off" then "none of the six stress flags is on")
+  const LEG = { equities: 'equities', havens: 'the havens', commodityFx: 'the commodity currencies', gold: 'gold' };
+  const legs = Object.entries(d.legs ?? {}).filter(([k, v]) => LEG[k] && fin(v) && Math.abs(v) >= 0.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2);
+  const led = (d.label === 'risk-off' || d.label === 'risk-on') && legs.length ? `, led by ${list(legs.map(([k, v]) => `${LEG[k]} ${v > 0 ? 'up' : 'down'}`))}` : '';
+  t.push(d.label ? `Market tone: ${d.label === 'mixed' ? 'mixed, no clear risk direction' : d.label}${led}.` : 'Market tone.');
+  if (d.flagsTotal && !d.flagsOn.length && (d.label === 'risk-off' || d.label === 'risk-on')) t.push(`None of the ${numWord(d.flagsTotal)} stress flags is on, so this is prices moving, not stress building.`);
   else if (d.flagsTotal) t.push(d.flagsOn.length ? `${cap1(numWord(d.flagsOn.length))} of ${numWord(d.flagsTotal)} stress flag${d.flagsTotal === 1 ? '' : 's'} ${d.flagsOn.length === 1 ? 'is' : 'are'} on: ${list(d.flagsOn.slice(0, 3).map(f => (/^[A-Z]{2,}/.test(f.label) ? f.label : f.label[0].toLowerCase() + f.label.slice(1))))}.` : `None of the ${numWord(d.flagsTotal)} stress flags is on.`);
   if (d.ccy.length >= 4) t.push(`The strongest currency today is ${CCY[d.ccy[0].ccy] ?? d.ccy[0].ccy}, the weakest ${CCY[d.ccy[d.ccy.length - 1].ccy] ?? d.ccy[d.ccy.length - 1].ccy}.`);
   return t.join(' ');
 }
 function toneHtml(d) {
-  // the big word and the meter are the core's risk state (score -2..+2); the live tape's legs sit beneath, headed TODAY SO FAR
-  const sc = fin(d.risk?.score) ? Math.max(-1, Math.min(1, d.risk.score / 2)) : 0, tone = d.label === 'risk-off' ? 'dn' : d.label === 'risk-on' ? 'up' : 'tx';
+  const sc = fin(d.score) ? Math.max(-1, Math.min(1, d.score)) : 0, tone = d.label === 'risk-off' ? 'dn' : d.label === 'risk-on' ? 'up' : 'tx';
   const mx = Math.max(0.5, ...d.ccy.map(c => Math.abs(c.score)));
   const legs = Object.entries(d.legs ?? {}).filter(([, v]) => fin(v));
   return `<div class="bp-grid ${d.ccy.length ? 'bp-g3' : 'bp-g2'}">
-  <section class="bp-box bp-gauge"><h3>CORE RISK STATE${d.risk?.closes ? ` · CLOSES OF ${esc(d.risk.closes)}` : ''}</h3><div class="bp-big bp-${tone}">${esc((d.label ?? 'NOT AVAILABLE').toUpperCase())}</div>
+  <section class="bp-box bp-gauge"><h3>RISK TAPE</h3><div class="bp-big bp-${tone}">${esc((d.label ?? '—').toUpperCase())}</div>
     <div class="bp-meter"><i style="left:${((sc + 1) / 2 * 100).toFixed(1)}%"></i><span>RISK-OFF</span><span>RISK-ON</span></div>
-    <div class="bp-foot">TODAY SO FAR · typical moves since the open</div>
     <div class="bp-legs">${legs.map(([k, v], i) => `<div class="bp-row" style="--i:${i}"><span>${esc(k.replace(/([A-Z])/g, ' $1').toUpperCase())}</span><b class="bp-${v > 0.05 ? 'up' : v < -0.05 ? 'dn' : 'tx'}">${v > 0 ? '+' : ''}${v.toFixed(2)}</b></div>`).join('')}</div></section>
   <section class="bp-box"><h3>STRESS FLAGS · ${d.flagsOn.length} OF ${d.flagsTotal} ON</h3>${d.flags.map((f, i) => `<div class="bp-flag ${f.on ? 'on' : ''}" style="--i:${i}"><i></i><div><b>${esc(f.label)}</b><small>${esc(f.detail ?? (f.on ? 'on' : 'off'))}</small></div></div>`).join('')}
     ${d.gpr ? `<div class="bp-foot">Geopolitical risk ${d.gpr.level.toFixed(0)} · z ${fin(d.gpr.z) ? d.gpr.z.toFixed(2) : '—'} · ${esc(d.gpr.trend ?? '')} · as of ${esc(d.gpr.asOf ?? '')}</div>` : ''}</section>
@@ -79,58 +70,7 @@ function toneHtml(d) {
 </div>`;
 }
 
-// ───────────────────────── HEADLINES IN THE WINDOW (was: WHAT DROVE IT) ─────────────────────────
-// CAUSES (the 22 Dec review): this panel read the news wire out as the reason ("Red Sea shipping attacks pressure crude lower ... softness tied to waiting on US
-// PCE") with no check. It now reads /api/moved-why (js/terminal/movedWhyCore.js): for each of the session's largest moves, the headline or release matched to it BY
-// TIMING, with the market's move in the 30 minutes after. An item the market did not react to (noReact) or moved against (against) is skipped, a headline that itself
-// asserts a cause is skipped (the story's causal check, plus the wire's own verbs), and what is said is the record: what printed, when, and what the market did next.
-const HEADLINE_CAUSE = /\b(?:weigh(?:s|ed|ing)? on|buoy(?:s|ed|ing)?|lift(?:s|ed|ing)?|boost(?:s|ed|ing)?|fuel(?:s|led|ed|ling|ing)?|hit by|hammered by|rattled by|spooked by|supports?|underpins?|as (?:[\w'’-]+ ){1,4}(?:fears?|worries|concerns|hopes|bets|jitters|optimism)\b)/i;
-/** null when a headline may be read out as a record of timing, else why not ('cause' | 'unsafe'). */
-export const headlineClaims = t => (storyLineClaims(t) || HEADLINE_CAUSE.test(String(t ?? '')) ? 'cause' : !storyLineSafe(t) ? 'unsafe' : null);
-const cleanHead = t => String(t ?? '').replace(/\s*\([^)]*tier \d\)\s*$/, '').replace(/\s+-\s+(?:Reuters|Bloomberg|FXStreet|CNBC|WSJ|FT|MarketWatch)\s*$/i, '').replace(/\s+/g, ' ').trim();
-/**
- * The matched items from /api/moved-why: one per mover (its first usable cause), largest move first. [{ key, label, move, unit, z, time, timing, text, source, react, kind }].
- * skipped counts what was held back and why ({ noReact, against, cause, unsafe }), shown on the panel's foot.
- */
-export function windowItems(mw, n = 3) {
-  const out = [], skipped = { noReact: 0, against: 0, cause: 0, unsafe: 0 }, said = new Set();      // a headline is read once (WTI and Brent are often matched to the same one)
-  for (const m of (mw?.movers ?? [])) {
-    if (!m?.label || !fin(+m.move) || m.group === 'yield') continue;
-    let hit = null;
-    for (const c of (m.causes ?? [])) {
-      if (!c?.text || !c.time) continue;
-      if (c.noReact) { skipped.noReact++; continue; }
-      if (c.against) { skipped.against++; continue; }
-      const text = cleanHead(c.text), why = headlineClaims(text);
-      if (why) { skipped[why]++; continue; }
-      if (said.has(text.toLowerCase())) continue;
-      said.add(text.toLowerCase());
-      hit = { key: m.id, label: m.label, move: +m.move, unit: m.unit === 'bp' ? 'bp' : 'pct', z: fin(+m.z) ? +m.z : null, time: c.time, timing: c.timing ?? '', text, source: (/\(([^,()]+)(?:, tier \d)?\)\s*$/.exec(String(c.text)) ?? [])[1] ?? '', react: fin(+c.react) ? +c.react : null, kind: c.kind ?? 'news' };
-      break;
-    }
-    if (hit) out.push(hit);
-    if (out.length >= n) break;
-  }
-  return { items: out, skipped, at: mw?.at ?? null };
-}
-const moveSay = (v, unit) => `${Math.abs(v) >= 1 || unit === 'bp' ? Math.abs(v).toFixed(1).replace(/\.0$/, '') : String(+Math.abs(v).toFixed(2))} ${unit === 'bp' ? 'basis points' : 'percent'}`;
-/** The spoken record: what printed, when, and what the market did in the half hour after. No cause is asserted. */
-export function windowText(w) {
-  const items = w?.items ?? []; if (!items.length) return '';
-  const lines = items.map(x => {
-    const after = x.react != null && Math.abs(x.react) >= 0.005 ? ` In the 30 minutes after, ${x.label} moved ${x.react > 0 ? 'up' : 'down'} ${moveSay(x.react, x.unit)}.` : '';
-    return `At ${x.time} London, the wire carried: ${x.text.replace(/[.!?]?$/, '.')}${after} On the session ${x.label} is ${x.move > 0 ? 'up' : 'down'} ${moveSay(x.move, x.unit)}.`;
-  });
-  return `Headlines in the window. These are what printed around the session's largest moves, a record of timing, not a tested cause. ${lines.join(' ')}`;
-}
-function windowHtml(w) {
-  const sk = w.skipped ?? {}, held = (sk.noReact ?? 0) + (sk.against ?? 0) + (sk.cause ?? 0) + (sk.unsafe ?? 0);
-  return `<div class="bp-wire">${w.items.map((x, i) => `<article class="bp-news" style="--i:${i}"><div class="bp-nt"><b>${esc(x.time)}</b><span>${esc(x.source)}</span><em>${esc(String(x.timing).toUpperCase())}</em></div>
-    <h4>${esc(x.text)}</h4><div class="bp-chips"><span class="bp-${x.move > 0 ? 'up' : 'dn'}">${esc(x.label)} ${x.move > 0 ? '+' : '−'}${esc(moveSay(x.move, x.unit).replace(' percent', '%').replace(' basis points', ' bp'))} on the session</span>${x.react != null ? `<span class="bp-${x.react > 0 ? 'up' : 'dn'}">${x.react > 0 ? '+' : '−'}${esc(moveSay(x.react, x.unit).replace(' percent', '%').replace(' basis points', ' bp'))} in the 30 min after</span>` : ''}</div></article>`).join('')}</div>
-  <div class="bp-foot">Matched to each move by timing only: a record of what printed in the window, not a tested cause.${held ? ` ${held} matched item${held === 1 ? ' was' : 's were'} left out (no reaction, a move the other way, or a headline that asserts a cause).` : ''}</div>`;
-}
-
-// ── the old wire panel's builders (kept for the terminal's own use and their tests; no programme reads the wire as a cause any more) ──
+// ───────────────────────── WHAT DROVE IT ─────────────────────────
 /** The top headlines: tier 1-2, the newest first within tier, from `sinceMs`. [{ t, source, title, why, impact: [[name, dir]] }] */
 export function wireItems(news, sinceMs, n = 4) {
   const items = (Array.isArray(news?.items) ? news.items : []).filter(x => x?.title && (x.tier ?? 9) <= 2 && Date.parse(x.t) >= sinceMs);
@@ -299,13 +239,13 @@ const sevenLondon = nowMs => { const d = londonDate(nowMs); for (const off of [0
 
 registerShowScene({
   id: 'tone', after: 'candles',
-  async prepare(api) { const [ml, fl, gp, core] = await Promise.all([ok(api.jf('/api/market-live')), ok(api.jf('/api/risk-flags')), ok(api.jf('/api/gpr')), ok(api.jf('/api/core/risk-state'))]); return toneData(ml, fl, gp, core); },
-  build(inp, d) { const text = toneText(d); if (!d || !text) return null; return { title: 'Market tone', view: 'globe', cam: { region: 'world' }, text, figure: d.label ? { value: d.label.toUpperCase(), label: `core risk state${d.risk?.closes ? `, closes of ${d.risk.closes}` : ''}` } : null, panel: panel('tone', 'MARKET TONE', 'The core risk state, then today so far: stress flags and currencies', toneHtml(d)) }; },
+  async prepare(api) { const [ml, fl, gp] = await Promise.all([ok(api.jf('/api/market-live')), ok(api.jf('/api/risk-flags')), ok(api.jf('/api/gpr'))]); return toneData(ml, fl, gp); },
+  build(inp, d) { const text = toneText(d); if (!d || !text) return null; return { title: 'Market tone', view: 'globe', cam: { region: 'world' }, text, figure: d.label ? { value: d.label.toUpperCase(), label: 'risk tape' } : null, panel: panel('tone', 'MARKET TONE', 'Risk, stress and currencies, across the whole market', toneHtml(d)) }; },
 });
 registerShowScene({
   id: 'wire', after: 'tone',
-  async prepare(api) { return windowItems(await ok(api.jf('/api/moved-why'))); },
-  build(inp, w) { const text = windowText(w); if (!text) return null; return { title: 'Headlines in the window', view: 'globe', cam: { region: 'world' }, text, panel: panel('wire', 'HEADLINES IN THE WINDOW', "What printed around the session's largest moves: timing, not a tested cause", windowHtml(w)) }; },
+  async prepare(api) { const now = Date.now(), n = await ok(api.jf('/api/desk-news?pack=1')); return wireItems(n, isEvening(now) ? sevenLondon(now) - 3600e3 : now - 18 * 3600e3); },
+  build(inp, items) { const text = wireText(items ?? [], inp?.rows ?? []); if (!text) return null; return { title: 'What drove it', view: 'globe', cam: { region: 'world' }, text, panel: panel('wire', 'WHAT DROVE IT', 'The news wire, and the markets each story touched', wireHtml(items)) }; },
 });
 registerShowScene({
   id: 'curve', after: 'yields',
@@ -414,7 +354,7 @@ export function deskViewText(dr) {
 function deskViewHtml(dr) {
   const b = dr.head.book, tone = String(b.global?.tone ?? '').replace('_', '-');
   const cc = Object.entries(b.currencies ?? {}).filter(([, v]) => fin(v?.bias)).sort((a, b2) => b2[1].bias - a[1].bias);
-  return `<div class="bp-grid bp-g2"><section class="bp-box"><h3>THE DESK'S BOOK · ITS OWN RULING, AS COMMENTARY: ${esc(tone.toUpperCase())}</h3><div class="bp-deskh">${esc(b.headline)}</div>
+  return `<div class="bp-grid bp-g2"><section class="bp-box"><h3>THE DESK'S BOOK · ${esc(tone.toUpperCase())}</h3><div class="bp-deskh">${esc(b.headline)}</div>
     ${(b.risks ?? []).slice(0, 2).map((r, i) => `<p class="bp-risk" style="--i:${i}">${esc(String(r).slice(0, 220))}</p>`).join('')}</section>
   <section class="bp-box"><h3>THE DESK'S CURRENCY READ · −2 TO +2 · COMMENTARY, UNTESTED</h3>${cc.map(([k, v], i) => `<div class="bp-bar" style="--i:${i}"><span>${esc(k)}</span><div class="bp-track"><i class="${v.bias >= 0 ? 'up' : 'dn'}" style="${v.bias >= 0 ? 'left:50%' : `left:${50 - Math.abs(v.bias) * 25}%`};width:${Math.abs(v.bias) * 25}%"></i></div><b class="bp-${v.bias > 0 ? 'up' : v.bias < 0 ? 'dn' : 'tx'}">${v.bias > 0 ? '+' : ''}${v.bias}</b></div><small class="bp-why">${esc(String(v.why ?? '').slice(0, 120))}</small>`).join('')}</section></div>
   <div class="bp-foot">Desk run ${dr.finishedAt ? `finished ${londonHM(Date.parse(dr.finishedAt))} London` : ''} · ${esc(dr.label ?? 'context, untested')} · not advice</div>`;
@@ -422,7 +362,7 @@ function deskViewHtml(dr) {
 registerShowScene({
   id: 'deskview', after: 'ahead',
   async prepare(api) { return deskToday(await ok(api.jf('/api/desk-run'))); },
-  build(inp, dr) { const text = deskViewText(dr); if (!text) return null; return { title: "The desk's view", view: 'globe', cam: { region: 'world' }, text, figure: null, panel: panel('deskview', "THE DESK'S VIEW", "This morning's desk run: the book, the currency views, the risks", deskViewHtml(dr)) }; },
+  build(inp, dr) { const text = deskViewText(dr); if (!text) return null; return { title: "The desk's view", view: 'globe', cam: { region: 'world' }, text, figure: { value: String(dr.head.book.global?.tone ?? '').replace('_', '-').toUpperCase(), label: 'desk tone' }, panel: panel('deskview', "THE DESK'S VIEW", "This morning's desk run: the book, the currency views, the risks", deskViewHtml(dr)) }; },
 });
 
 // ───────────────────────── OPTIONS SKEW (/api/options-skew: the laptop's IBKR futures-options pull, 06:30 and 17:30) ─────────────────────────

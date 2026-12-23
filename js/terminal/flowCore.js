@@ -8,9 +8,6 @@
 //   the slim "What drives this" on the Pair page, and the comfortable / dense setting
 // Context only: nothing here is a trade signal and no number is invented; a missing feed shows as "not available".
 
-import { riskLead } from '../core/riskLead.js';                     // the one risk lead: the core risk state, its components beneath it (2026-12-22)
-import { endsOf, fmt as fmtStrength, firstAvailable, HEADLINE, UNIT, windowOf } from './ccyStrengthRead.js';   // the one strength read: the core dataset
-
 export const SURFACES = {
   glance: 'panel.ov.glance',
   promos: 'panel.flow.promos',
@@ -38,8 +35,7 @@ export function countdown(ms, now = Date.now()) {
   return `${Math.round(h / 24)}d`;
 }
 
-/** THE DESK'S WORD (commentary, an LLM ruling): tone word, conviction, and one line, from the Global Manager's ruling (run.debate.global.view or
- *  run.head.book.global). Since 2026-12-22 it is NOT the Regime tile's word: the tile reads the core risk state (riskOf below) and carries this as the desk's word. */
+/** The regime: tone word, conviction, and one line, from the Global Manager's ruling (run.debate.global.view or run.head.book.global). */
 export function regimeOf(run) {
   const v = run?.debate?.global?.view ?? run?.head?.book?.global ?? null;
   if (!v) return null;
@@ -79,28 +75,16 @@ export function endsText(e) {
   const t = e.topTied.length > 1 ? `${e.top} tie as strongest` : `${e.top} strongest`, w = e.bottomTied.length > 1 ? `${e.bottom} tie as weakest` : `${e.bottom} weakest`;
   return e.topTied.length > 1 || e.bottomTied.length > 1 ? `${t}; ${w}` : `${t}, ${w}`;
 }
-/** The desk's own ranking (strongest first) and the price read's ends on the headline window (today; else 1D, 4H, 1W, 1H), by the board's own noise-floor
- *  rule: { desk:{top,bottom,...}, price:{ window, pill, words, top|null, bottom|null, text, floor, flat } }. strength = js/terminal/ccyStrengthRead.js fromCore(...). */
-export const STRENGTH_ORDER = [HEADLINE, '1D', '4H', '1W', '1H'];
+/** The desk's own ranking (strongest first) and the price read's top and bottom (the 1D window, else 4H): { desk:{top,bottom,...}, price:{top,bottom,window,from} }. */
 export function strengthOf(ranking, strength, biases = null) {
   const out = { desk: null, price: null };
   out.desk = deskEnds(ranking, biases);
-  const hz = strength?.ok ? firstAvailable(strength, STRENGTH_ORDER) : null;
+  const hz = strength?.ok ? (strength.horizons?.['1D']?.available ? '1D' : strength.horizons?.['4H']?.available ? '4H' : null) : null;
   if (hz) {
-    const h0 = strength.horizons[hz], rows = (h0.scores ?? []).filter(s => CCYS.includes(s.ccy) && fin(s.score)).sort((a, b) => b.score - a.score);
-    if (rows.length >= 2) {
-      // a payload without the core's lead block (an older shape) names its two ends as they stand; the core's answer always carries it
-      const h = { ...h0, scores: rows, lead: h0.lead ?? { leader: rows[0].ccy, laggard: rows.at(-1).ccy } }, e = endsOf(h);
-      out.price = { window: hz, pill: windowOf(hz)?.pill ?? hz, words: windowOf(hz)?.words ?? hz, top: e.leader ? { ccy: e.leader.ccy, score: e.leader.score } : null, bottom: e.laggard ? { ccy: e.laggard.ccy, score: e.laggard.score } : null,
-        text: e.text, floor: h0.noise?.floor ?? null, flat: !!h0.flat, from: h0.from ?? null };
-    }
+    const rows = (strength.horizons[hz].scores ?? []).filter(s => CCYS.includes(s.ccy) && fin(s.score)).sort((a, b) => b.score - a.score);
+    if (rows.length >= 2) out.price = { window: hz, top: { ccy: rows[0].ccy, score: rows[0].score }, bottom: { ccy: rows.at(-1).ccy, score: rows.at(-1).score }, from: strength.horizons[hz].from ?? null };
   }
   return out;
-}
-/** The Regime tile's lead: the core risk state with its components (js/core/riskLead.js), and the desk's word beside it as commentary. */
-export function riskOf({ risk = null, flags = null, ws = null, tape = null, run = null } = {}) {
-  const d = run ? regimeOf(run) : null;
-  return riskLead({ risk, flags, ws, tape, deskWord: d?.word ? { word: d.word, conviction: d.conviction } : null });
 }
 
 /** The next high-impact release from the page's events (each { ms|time, event, country, impact }): { event, country, ms, in } or null. */
@@ -126,11 +110,10 @@ export function freshness(run, dqText = '', now = Date.now()) {
 }
 
 /** The whole model from what the page holds. Every part is null when its feed is missing (the view then says "not available"). */
-export function buildGlance({ run = null, ws = null, ranking = null, biases = null, strength = null, rank = null, expected = null, events = null, dqText = '', now = Date.now(), risk = null, flags = null, tape = null } = {}) {
+export function buildGlance({ run = null, ws = null, ranking = null, biases = null, strength = null, rank = null, expected = null, events = null, dqText = '', now = Date.now() } = {}) {
   const ok = !!(run?.ok && run.head?.ok !== false);
   return {
-    regime: ok ? regimeOf(run) : null,                                  // the desk's word (commentary)
-    risk: riskOf({ risk, flags, ws, tape, run: ok ? run : null }),      // the lead: the core risk state and its components
+    regime: ok ? regimeOf(run) : null,
     ruling: ok ? (run?.head?.book?.headline ? String(run.head.book.headline) : null) : null,
     stress: stressOf(ws),
     strength: strengthOf(ok ? ranking : null, strength, biases),
@@ -147,20 +130,16 @@ const na = '<span class="fl-na">not available</span>';
 /** The glance block's HTML (every string escaped). Tiles with a data-go open the board that holds the detail. */
 export function glanceHtml(m) {
   const t = [];
-  // REGIME: the core risk state leads (word, R, the issue and closes behind it); its components sit beneath it, each named for what it is and dated;
-  // the desk's own word is carried as commentary. One risk word on the page: the header chip prints the same one (js/terminal/liveLayer.js tapeChip).
-  const L = m.risk;
-  if (L?.ok) {
-    const comp = c => `<span class="fl-sub fl-comp" data-risk-comp="${esc(c.id)}">${esc(c.name)}: <b class="${c.level === 'stress' ? 'dn' : c.level === 'watch' ? 'gold' : c.id === 'equity' ? (c.word === 'up' ? 'up' : c.word === 'down' ? 'dn' : '') : ''}">${esc(c.word)}</b>${c.detail ? ` <span class="fl-dim">${esc(c.id === 'equity' ? c.detail.split(',')[0] : c.detail.split(';')[0])}</span>` : ''}</span>`;
-    t.push(tile('Regime', `<b class="fl-big ${L.cls}" data-risk-word="${esc(L.key)}">${esc(L.word)}</b><span class="fl-sub">core risk state · <b>${esc(L.scoreText)}</b> · ${esc(L.inputs)}</span>${L.note ? `<span class="fl-sub fl-warn" data-risk-note>${esc(L.note)}</span>` : ''}${L.stale ? `<span class="fl-sub fl-warn">stale: ${esc(L.staleWhy ?? '')}</span>` : ''}${L.components.map(comp).join('')}${L.desk ? `<span class="fl-sub fl-comp" data-risk-desk>the desk's word (commentary): <b>${esc(L.desk.word)}</b>${L.desk.conviction ? `, ${esc(L.desk.conviction)} conviction` : ''}</span>` : ''}`,
-      { go: 'ov.regime', cls: 'fl-wide', title: `The site's one risk word: the core risk state (${L.scale}). Beneath it, its components, each by its own rule and date: the daily stress flags, the world stress tiles, the equity leg of the live price tape. The desk's regime word is commentary.` }));
-  } else t.push(tile('Regime', `${na}<span class="fl-sub">${esc(L?.missing ?? 'the core risk state is not available')}</span>${m.regime ? `<span class="fl-sub fl-comp" data-risk-desk>the desk's word (commentary): <b>${esc(m.regime.word)}</b></span>` : ''}`, { go: 'ov.regime', title: 'The core risk state is not available; no other risk word is shown in its place' }));
+  t.push(tile('Regime', m.regime ? `<b class="fl-big ${m.regime.cls}">${esc(m.regime.word)}</b>${m.regime.conviction ? `<span class="fl-sub">${esc(m.regime.conviction)} conviction</span>` : ''}` : na, { go: 'ov.regime', title: "The Global Manager's risk-on / risk-off ruling" }));
+  if (m.stress) {
+    const lights = `<span class="fl-lights" aria-label="${m.stress.stress} stress, ${m.stress.watch} watch, ${m.stress.ok} ok">${'<i class="dn"></i>'.repeat(m.stress.stress)}${'<i class="gold"></i>'.repeat(m.stress.watch)}${'<i class="up"></i>'.repeat(m.stress.ok)}</span>`;
+    t.push(tile('World stress', `<b class="fl-big ${m.stress.overall === 'stress' ? 'dn' : m.stress.overall === 'watch' ? 'gold' : 'up'}">${esc(cap(m.stress.overall))}</b>${lights}<span class="fl-sub">${m.stress.worst.length ? esc(m.stress.worst.map(w => w.label).join(' · ')) : 'all lights green'}</span>`, { go: 'insight.flags', title: 'The six stress lights with what the tests found for each' }));
+  } else t.push(tile('World stress', na));
   const s = m.strength;
   if (s?.price || s?.desk) {
-    const end = (x, word) => (x ? `<b class="${word === 'strongest' ? 'up' : 'dn'}">${esc(x.ccy)}</b> ${esc(fmtStrength(x.score))}` : `no clear ${word === 'strongest' ? 'leader' : 'laggard'}`);
-    const price = s.price ? `<span class="fl-sub">price (${esc(s.price.pill)}): ${s.price.flat ? 'no currency has moved' : `${end(s.price.top, 'strongest')} · ${end(s.price.bottom, 'weakest')}`}</span>` : '';
+    const price = s.price ? `<span class="fl-sub">price (${esc(s.price.window)}): <b class="up">${esc(s.price.top.ccy)}</b> ${s.price.top.score >= 0 ? '+' : ''}${s.price.top.score.toFixed(1)}σ · <b class="dn">${esc(s.price.bottom.ccy)}</b> ${s.price.bottom.score >= 0 ? '+' : ''}${s.price.bottom.score.toFixed(1)}σ</span>` : '';
     const desk = s.desk ? `<span class="fl-sub">desk read: ${s.desk.bottomTied?.length === 0 ? esc(endsText(s.desk)) : `<b class="up">${esc(s.desk.top)}</b> ${s.desk.topTied?.length > 1 ? 'tie as strongest' : 'strongest'} · <b class="dn">${esc(s.desk.bottom)}</b> ${s.desk.bottomTied?.length > 1 ? 'tie as weakest' : 'weakest'}`}</span>` : '';
-    t.push(tile('Currency strength', `${price}${desk}`, { go: 'ccy.strength', title: `Two different measures: what price did (the core dataset, ${s.price?.words ?? 'today'}, in ${UNIT.name}: ${UNIT.short}; a leader is named only past the noise floor) and what the desk rules. Open the currency strength board for all eight` }));
+    t.push(tile('Currency strength', `${price}${desk}`, { go: 'ccy.strength', title: 'Two different measures: what price did (σ) and what the desk rules. Open the currency strength board for all eight' }));
   } else t.push(tile('Currency strength', na));
   t.push(tile('Most unusual', m.unusual ? `<b class="fl-med">${esc(m.unusual.label)}</b><span class="fl-sub">${esc(m.unusual.text)}</span>${m.unusual.count != null && m.unusual.expected != null ? `<span class="fl-sub">${esc(m.unusual.count)} readings hot, about ${esc(Math.round(m.unusual.expected))} by chance</span>` : ''}` : na, { go: 'insight.unusual', title: 'Ranked against its own history, not by size' }));
   t.push(tile('Next release', m.next ? `<b class="fl-med">${esc(m.next.country)} ${esc(m.next.event)}</b><span class="fl-sub">in ${esc(m.next.in)}</span>` : '<span class="fl-sub">no high-impact release in sight</span>', { go: 'tab.cal', title: 'The calendar, with what each release did before' }));

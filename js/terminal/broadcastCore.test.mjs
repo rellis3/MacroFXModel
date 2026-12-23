@@ -1,6 +1,6 @@
 // js/terminal/broadcastCore.test.mjs: the MORNING BROADCAST's pure half (script, lead, segment plan, ticker, subtitles). Run: node js/terminal/broadcastCore.test.mjs
 import test from 'node:test';
-import { watchLine, withCoreRanges } from './broadcastCore.js';
+import { watchLine } from './broadcastCore.js';
 import assert from 'node:assert/strict';
 import { planBroadcast, pickLead, leadLines, keyFigure, tickerItems, tickerText, subtitleChunks, chunkAt, trimWords, timesWords, timesFig, pctWords, pctFig, dateWords, normEvent, clean,
   itemSeconds, durText, SEGMENTS, wantedSceneIds, BUILTIN, SIGNOFF_TEXT, QUICK_WORDS, partOfDay, speakFig, dedupeBody, LEAD_OPENERS, SHORT_BUDGET_SEC, LOOK_TEXT } from './broadcastCore.js';
@@ -276,23 +276,13 @@ test('SHORT (YouTube Short): shorter lead, and long programmes drop the least es
   assert.ok(small.segments.some(s => s.id === 'chain'));
 });
 
-test('THE OUTLOOK: today\'s forecast median day ranges (sizes, not direction) join the calendar even in the quick cut; first only in the morning', () => {
-  // the older band (hl_median) is twice-ish the ladder figure here on purpose: the scene must say hl_p50, the object the terminal's cards use (owner 2026-12-22)
-  const v = { NQ: { oc: -0.3, oh: 0.2, ol: 0.5, hl: 0.7, forecast: { oc_median: 0.6, hl_median: 2.9, hl_75: 3.6, hl_p50: 1.4, hl_p75: 1.9 } }, GOLD: { oc: 0.4, oh: 0.6, ol: 0.1, hl: 0.7, forecast: { oc_median: 0.5, hl_median: 2.9, hl_75: 3.6, hl_p50: 1.2, hl_p75: 1.6 } },
-    EURUSD: { oc: 0.05, oh: 0.1, ol: 0.1, hl: 0.2, forecast: { oc_median: 0.28, hl_median: 0.6, hl_75: 0.75, hl_p50: 0.59, hl_p75: 0.73 } } };
-  const rows = candleRows(v, {}), r = BUILTIN.ranges({ rows, rangeDate: '2026-11-20' });
-  assert.deepEqual(rows.map(x => [x.key, x.range, x.range75, x.rangeSrc]).sort((a, b) => b[1] - a[1]), [['NQ', 1.4, 1.9, 'hl_p50'], ['GOLD', 1.2, 1.6, 'hl_p50'], ['EURUSD', 0.59, 0.73, 'hl_p50']]);
-  assert.equal(r.text, "The forecast median day range, from the vol forecast for 20 November, high to low: Nasdaq about 1.4 percent, gold about 1.2 percent and the euro against the dollar about 0.59 percent. Gold has already used 58 percent of it. Half of all days run bigger than the median; one day in four runs past 1.9 percent on Nasdaq. Those are sizes, not direction.");
-  assert.equal(r.figure.label, 'Nasdaq forecast median day range');
+test('THE OUTLOOK: today\'s typical ranges (sizes, not direction) join the calendar even in the quick cut; first only in the morning', () => {
+  const v = { NQ: { oc: -0.3, oh: 0.2, ol: 0.5, hl: 0.7, forecast: { oc_median: 0.6, hl_median: 1.4, hl_75: 1.9 } }, GOLD: { oc: 0.4, oh: 0.6, ol: 0.1, hl: 0.7, forecast: { oc_median: 0.5, hl_median: 1.2, hl_75: 1.6 } },
+    EURUSD: { oc: 0.05, oh: 0.1, ol: 0.1, hl: 0.2, forecast: { oc_median: 0.28, hl_median: 0.59, hl_75: 0.73 } } };
+  const rows = candleRows(v, {}), r = BUILTIN.ranges({ rows });
+  assert.equal(r.text, "The vol model's typical range for today, high to low: Nasdaq about 1.4 percent, gold about 1.2 percent and the euro against the dollar about 0.59 percent. Gold has already used 58 percent of it. Half of all days run bigger than the typical range; one day in four runs past 1.9 percent on Nasdaq. Those are sizes, not direction.");
   // Helix review 0.3: the median is not the one-in-four line; without a p75 only the half-the-days fact is said
-  assert.match(BUILTIN.ranges({ rows: rows.map(x => ({ ...x, range75: null })) }).text, /Half of all days run bigger than the median\. Those are sizes/);
-  // a feed with no ladder figure: the row keeps the older band for the board's own use, marked, and the ranges scene does not name it
-  const old = candleRows({ NQ: { oc: 0.1, oh: 0.2, ol: 0.1, hl: 0.3, forecast: { oc_median: 0.6, hl_median: 2.9, hl_75: 3.6 } }, GOLD: { oc: 0.1, oh: 0.2, ol: 0.1, hl: 0.3, forecast: { oc_median: 0.5, hl_median: 2.9, hl_75: 3.6 } } }, {});
-  assert.ok(old.every(x => x.rangeSrc === 'hl_median')); assert.equal(BUILTIN.ranges({ rows: old }), null, 'never the older band as the forecast median day range');
-  // the core's figures win on the board rows (js/jarvis/helixConsistency.js rangeFacts over /api/core/vol-forecast)
-  const cored = withCoreRanges(old, { date: '2026-11-20', rows: { NQ: { p50: 1.45, p75: 1.95 } } });
-  assert.deepEqual(cored.map(x => [x.key, x.range, x.range75, x.rangeSrc]).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)), [['NQ', 1.45, 1.95, 'hl_p50'], ['GOLD', null, null, null]]);
-  assert.equal(withCoreRanges(old, null), old, 'no core answer: the rows as they came');
+  assert.match(BUILTIN.ranges({ rows: rows.map(x => ({ ...x, range75: null })) }).text, /Half of all days run bigger than the typical range\. Those are sizes/);
   assert.deepEqual(r.figure, { value: '1.4%', label: `${r.figure.label}` }); assert.equal(r.view, 'vol');
   assert.equal(BUILTIN.ranges({ rows: rows.slice(0, 1) }), null, 'one market is not an outlook');
   const P = planBroadcast({ ...inp, rows, movers: topMovers(rows, 6), board: boardSummary(rows) }, { hooks: HOOKS, have: new Set(['ahead', 'vol']), mode: 'quick' });
@@ -304,7 +294,7 @@ test('THE OUTLOOK: today\'s forecast median day ranges (sizes, not direction) jo
   assert.ok(!eve.segments.some(x => x.id === 'ahead'), 'no outlook in the evening');
   assert.equal(eve.segments[0].id, 'day'); assert.deepEqual(eve.segments[0].scenes, ['rangeused']);
   const used = eve.items.find(x => x.scene?.id === 'rangeused');
-  assert.match(used.text, /^The day, looking back\. This morning's forecast median day ranges, against the day\. (Gold|Nasdaq): [\d.]+ percent forecast, [\d.]+ percent travelled\./, used.text);
+  assert.match(used.text, /^The day, looking back\. This morning's typical ranges, against the day\. (Gold|Nasdaq): [\d.]+ percent expected, [\d.]+ percent travelled\./, used.text);
   assert.equal(planBroadcast({ ...inp, now: new Date('2026-11-20T09:00:00Z'), rows }, { hooks: HOOKS, have: new Set(['ahead', 'vol']), mode: 'quick' }).segments.some(x => x.id === 'day'), false, 'the evening segments stay out of the morning');
   for (const x of P.items) assert.doesNotMatch(x.text, FORECASTY, x.text);
 });

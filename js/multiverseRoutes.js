@@ -219,7 +219,7 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
       if (!stt) return null;
       const odds = MS.junctionOdds(table, { frame: 'L', minute: slot * M.SLOT_MIN, used: stt.range / unit, posFrac: stt.posFrac, unit });
       return { nPaths: stt.n, hi: +stt.hi.toPrecision(8), lo: +stt.lo.toPrecision(8), px: +stt.px.toPrecision(8),
-        used: +(stt.range / unit).toFixed(3), posFrac: +stt.posFrac.toFixed(3), odds, words: odds ? MS.junctionWords(odds, { minN, adrN: d.adrN ?? null }) : '' };
+        used: +(stt.range / unit).toFixed(3), posFrac: +stt.posFrac.toFixed(3), odds, words: odds ? MS.junctionWords(odds, { minN }) : '' };
     };
     const out = forks.map(f => ({ slot: f.slot, sessionSlot: absOf(f.slot), minute: absOf(f.slot) * M.SLOT_MIN,
       took: one(f.tookIdx, f.slot), other: one(f.otherIdx, f.slot) }))

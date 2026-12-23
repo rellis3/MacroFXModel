@@ -6,7 +6,7 @@ import { netLiquidityBn } from './netLiquidity.js';
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 const days = (k, f, start = Date.parse('2026-01-01')) => Array.from({ length: k }, (_, i) => ({ date: new Date(start + i * 864e5).toISOString().slice(0, 10), value: f(i) }));
 t('cross-currency basis matches the study\'s own rows (scripts/xccy-basis/build.py)', () => {
-  const lines = readFileSync(new URL('../analysis/output/xccy-basis/basis_daily.csv', import.meta.url), 'utf8').trim().split(/\r?\n/)   /* \r?: a CRLF checkout left '\r' on the last column's name ('pair'), so every row read pair undefined */, h = lines[0].split(','), ix = k => h.indexOf(k);
+  const lines = readFileSync(new URL('../analysis/output/xccy-basis/basis_daily.csv', import.meta.url), 'utf8').trim().split('\n'), h = lines[0].split(','), ix = k => h.indexOf(k);
   let checked = 0;
   for (const l of lines.slice(1, 4000).filter((_, i) => i % 97 === 0)) {
     const c = l.split(','), pair = c[ix('pair')], b = +c[ix('basis_live')]; if (!Number.isFinite(b)) continue;

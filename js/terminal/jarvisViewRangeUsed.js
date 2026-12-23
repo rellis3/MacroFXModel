@@ -2,27 +2,23 @@
 // (median, % of price); up = the high-low range traded so far today (% of price). One shared scale on both axes, so the diagonal is "has traded its whole usual day": points above it have
 // already gone further than a usual day, points below have room left in the usual sense. A second, dashed line marks a 75th-percentile day where the forecaster gives one (its median slope).
 // Points above the diagonal are drawn as filled diamonds, below as hollow circles: "past its usual range" never rests on colour alone. The loudest carry their names.
-// Data: /api/core/range-used (the core's one range-used number, js/core/rangeUsed.js) while the market trades; /api/vol-forecast/live for the weekend's last complete session, labelled AS OF. Maths: jarvisNewViewsCore.js (tested).
+// Data: /api/vol-forecast/live (api.jf falls back to the last complete session at weekends, labelled AS OF). Maths: jarvisNewViewsCore.js (tested).
 // DESCRIPTION ONLY: how much of a usual day has been traded, never a forecast of what is left.
 import { registerJarvisModule } from './jarvisModules.js';
 import { marketName } from './jarvisNames.js';
-import { rangePoints, rangePointsCore, scatterFrame, rangeHeadline } from './jarvisNewViewsCore.js';
+import { rangePoints, scatterFrame, rangeHeadline } from './jarvisNewViewsCore.js';
 
 const S = { pts: null, frame: null, label: null, at: 0, busy: null, err: false, p75: null };
 const F10 = '10px ui-monospace,monospace', F11 = '11px ui-monospace,monospace', F13 = '600 13px ui-monospace,monospace';
-const KEY = 'across = the fitted median high-low range of the forecast for today (% of price) · up = range traded so far · diagonal = a whole usual day traded · ◆ filled = past it, ○ hollow = inside it · a description, not a forecast';
+const KEY = 'across = usual high-low range for today (forecaster median, % of price) · up = range traded so far · diagonal = a whole usual day traded · ◆ filled = past it, ○ hollow = inside it · a description, not a forecast';
 const KEY_PH = 'across = usual range · up = traded so far · ◆ past the diagonal, ○ inside · not a forecast';
 
 export async function loadRange(api, force = false) {
   if (S.busy) return S.busy; if (S.pts && !force && Date.now() - S.at < 60_000) return S.pts;
   S.busy = (async () => {
-    // RANGE USED is the core's one number (/api/core/range-used, 2026-12-22): while the market trades the points are the core's rows, so this view and the
-    // asset cards cannot disagree. At the weekend the vol feed's last complete session is drawn as before, labelled (its line is the forecaster's older median).
-    let j = null, ru = null; try { [j, ru] = await Promise.all([api.jf('/api/vol-forecast/live'), api.jf('/api/core/range-used').catch(() => null)]); } catch (e) { j = null; }
-    const core = !j?.fallback ? rangePointsCore(ru?.data?.markets) : [];
-    if (core.length >= 3) { S.pts = core; S.frame = scatterFrame(S.pts); S.label = null; S.err = false; S.p75 = null; }
-    else if (j?.instruments && j.fallback) {
-      S.pts = rangePoints(j.instruments); S.frame = scatterFrame(S.pts); S.label = `${j.session_label ?? 'LAST SESSION'} · older median line`; S.err = false;
+    let j = null; try { j = await api.jf('/api/vol-forecast/live'); } catch (e) { j = null; }
+    if (j?.instruments) {
+      S.pts = rangePoints(j.instruments); S.frame = scatterFrame(S.pts); S.label = j.fallback ? (j.session_label ?? 'LAST SESSION') : null; S.err = false;
       const r = S.pts.filter(p => p.p75 > 0).map(p => p.p75 / p.x).sort((a, b) => a - b); S.p75 = r.length ? r[r.length >> 1] : null;
     } else S.err = !S.pts;
     S.at = Date.now(); S.busy = null; return S.pts;

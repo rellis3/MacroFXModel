@@ -21,7 +21,7 @@ test('loop: a tool round then an answer; the tool result reaches the next prompt
   const model = fakeModel([{ calls: [{ tool: 'prices', args: { instrument: 'EURUSD' } }] }, { answer: 'EUR/USD is at 1.1000.', sources: ['prices EURUSD'] }]);
   const seen = [];
   const r = await runAskAgent({ q: 'Where is EURUSD?', base: 'book', callModel: model, tools: { prices: async a => { seen.push(a); return { last: 1.1 }; } }, today: '2026-12-08' });
-  assert.equal(r.ok, true); assert.equal(r.body, 'EUR/USD is at 1.1000.'); assert.deepEqual(r.sources, ['prices EURUSD']);
+  assert.equal(r.ok, true); assert.equal(r.answer, 'EUR/USD is at 1.1000.'); assert.deepEqual(r.sources, ['prices EURUSD']);
   assert.equal(r.rounds, 2); assert.equal(r.model, 'fake-1');
   assert.deepEqual(seen, [{ instrument: 'EURUSD' }]);
   assert.deepEqual(r.steps.map(s => [s.tool, s.ok]), [['prices', true]]);
@@ -56,7 +56,7 @@ test('loop: at most MAX_CALLS_PER_STEP calls a round, and the last round must an
 test('loop: a reply that is not JSON gets one format note, then can still answer', async () => {
   const model = fakeModel(['I think so', { answer: 'ok' }]);
   const r = await runAskAgent({ q: 'q', base: '', callModel: model, tools: {} });
-  assert.equal(r.ok, true); assert.equal(r.body, 'ok');
+  assert.equal(r.ok, true); assert.equal(r.answer, 'ok');
   assert.match(model.sent[1].prompt, /not valid JSON/);
 });
 
@@ -194,7 +194,7 @@ test('memory: turns are clipped and capped; the block gives recent answers and o
 test('loop: memory sits in the lead; the spoken line comes back; voice mode and the engines reach the system prompt', async () => {
   const model = fakeModel([{ answer: 'Long answer.', spoken: 'Short one.' }]);
   const r = await runAskAgent({ q: 'and gold?', base: 'b', callModel: model, tools: { engine: async () => 1 }, memory: 'Q: how is silver\nA: up', mode: 'voice', engines: { 'credit-board': 'Credit board' }, clock: 'Fri 21:05', cacheMark: '<<M>>' });
-  assert.equal(r.spoken, 'Short one.'); assert.equal(r.body, 'Long answer.');
+  assert.equal(r.spoken, 'Short one.'); assert.equal(r.answer, 'Long answer.');
   const [lead] = model.sent[0].prompt.split('<<M>>');
   assert.match(lead, /RECENT CONVERSATION[\s\S]*how is silver/);
   assert.match(model.sent[0].system, /VOICE MODE/); assert.match(model.sent[0].system, /credit-board: Credit board/); assert.match(model.sent[0].system, /Fri 21:05/);
@@ -277,18 +277,18 @@ test('number check: made-up numbers are flagged; rounding, %, bp, small counts, 
   const { unsupportedNumbers } = await import('./deskAskStyle.js');
   const ev = '{"last":1.16234,"pct":-0.36} 2y 4.3127 cut odds 0.82 spread 18.4 bp at 13:40';
   const a = 'EUR/USD is at 1.1623, down 0.36%. The 2-year is 4.31% at 13:40, cut odds 82%, spread 18 bp. Over 5 years since 2021, 3 hikes. Gold 2,345.6, 10y 4.55%.';
-  assert.deepEqual(unsupportedNumbers(a, ev), ['3', '2,345.6', '4.55'], 'a small count with a data unit (3 hikes) is checked like any number');
+  assert.deepEqual(unsupportedNumbers(a, ev), ['2,345.6', '4.55']);
   assert.deepEqual(unsupportedNumbers('nothing numeric', ev), []);
 });
 
 test('loop: an answer with unsupported numbers goes back once; the fix is returned with the check; a failed fix falls back to the first', async () => {
   const model = fakeModel([{ answer: 'Gold is at 2345.' }, { answer: 'Gold is at 2010.5.' }]);
   const r = await runAskAgent({ q: 'gold?', base: 'gold last 2010.5', callModel: model, tools: {} });
-  assert.equal(r.body, 'Gold is at 2010.5.'); assert.deepEqual(r.check, { flagged: ['2345'], fixed: true, still: [] });
+  assert.equal(r.answer, 'Gold is at 2010.5.'); assert.deepEqual(r.check, { flagged: ['2345'], fixed: true, still: [] });
   assert.match(model.sent[1].prompt, /CHECK: these numbers .* 2345/);
   const m2 = fakeModel([{ answer: 'Gold is at 2345.' }, 'not json']);
   const r2 = await runAskAgent({ q: 'gold?', base: 'x', callModel: m2, tools: {}, maxSteps: 0 });
-  assert.equal(r2.body, 'Gold is at 2345.'); assert.deepEqual(r2.check.still, ['2345']); assert.equal(m2.sent.length, 2);
+  assert.equal(r2.answer, 'Gold is at 2345.'); assert.deepEqual(r2.check.still, ['2345']); assert.equal(m2.sent.length, 2);
   const m3 = fakeModel([{ answer: 'Gold is at 2345.' }]);
   const r3 = await runAskAgent({ q: 'gold?', base: 'x', callModel: m3, tools: {}, check: false });
   assert.equal(m3.sent.length, 1); assert.equal(r3.check, undefined);
@@ -333,7 +333,7 @@ test('calls in any shape: name/arguments, a single call, args as a JSON string',
 test('loop: a DeepSeek-style reply (object answer, markdown, name/arguments calls) still works and is tidied', async () => {
   const model = fakeModel([{ calls: [{ name: 'prices', arguments: { instrument: 'XAU_USD' } }] }, { answer: { 'Bottom line': '**Gold** is at 2010.5.' }, sources: [{ tool: 'prices' }] }]);
   const r = await runAskAgent({ q: 'gold?', base: '', callModel: model, tools: { prices: async () => ({ last: 2010.5 }) } });
-  assert.equal(r.body, 'Bottom line: Gold is at 2010.5.'); assert.deepEqual(r.sources, ['prices']);
+  assert.equal(r.answer, 'Bottom line: Gold is at 2010.5.'); assert.deepEqual(r.sources, ['prices']);
   assert.equal(model.sent[0].json, true);
 });
 
@@ -370,18 +370,18 @@ test('deep mode: the quick model gathers and says ready; the deeper model writes
   const quick = fakeModel([{ calls: [{ tool: 'news', args: {} }] }, { ready: true }]);
   const deeper = fakeModel([{ answer: 'Bottom line: weak on the dollar.' }]);
   const r = await runAskAgent({ q: 'why is gold weak', base: '', callModel: quick, callDeep: deeper, deep: true, tools: { news: async () => [] } });
-  assert.equal(r.body, 'Bottom line: weak on the dollar.'); assert.equal(r.deep, true);
+  assert.equal(r.answer, 'Bottom line: weak on the dollar.'); assert.equal(r.deep, true);
   assert.equal(deeper.sent.length, 1); assert.match(deeper.sent[0].prompt, /DEEP ANSWER/); assert.equal(deeper.sent[0].json, false);
   assert.match(quick.sent[0].system, /DEEP MODE/); assert.match(quick.sent[0].system, /"ready": true/);
   const quick2 = fakeModel([{ ready: true }, { answer: 'Bottom line: quick one wrote it.' }]);
   const r2 = await runAskAgent({ q: 'x', base: '', callModel: quick2, callDeep: async () => { throw new Error('timeout'); }, deep: true, tools: {} });
-  assert.equal(r2.body, 'Bottom line: quick one wrote it.'); assert.equal(r2.deepError, 'timeout');
+  assert.equal(r2.answer, 'Bottom line: quick one wrote it.'); assert.equal(r2.deepError, 'timeout');
 });
 
 test('advice in an answer goes back once with the style note', async () => {
   const model = fakeModel([{ answer: 'Bottom line: you should buy gold.' }, { answer: 'Bottom line: gold is firm.' }]);
   const r = await runAskAgent({ q: 'gold?', base: '', callModel: model, tools: {} });
-  assert.equal(r.body, 'Bottom line: gold is firm.'); assert.match(model.sent[1].prompt, /STYLE: tells the owner to act/);
+  assert.equal(r.answer, 'Bottom line: gold is firm.'); assert.match(model.sent[1].prompt, /STYLE: tells the owner to act/);
 });
 
 test('system prompt: the history tools and owning the desk\'s calls are in the rules; the new kinds of question', async () => {
@@ -398,7 +398,7 @@ test('evaluation set: every question reads as its kind; grading checks shape, to
   for (const e of EVAL_SET) assert.equal(questionKind(e.q).kind, e.kind, e.id);
   assert.equal(new Set(EVAL_SET.map(e => e.id)).size, EVAL_SET.length);
   const item = EVAL_SET.find(e => e.id === 'why-gold');
-  const good = gradeAnswer(item, { ok: true, kind: 'why-moved', answer: 'Bottom line: down on the dollar.\n\nData used: prices XAU_USD M15 (as of 2026-12-22 22:00).', steps: ['prices XAU_USD M15'], check: { still: [] } }, 20_000);
+  const good = gradeAnswer(item, { ok: true, kind: 'why-moved', answer: 'Bottom line: down on the dollar.', steps: ['prices XAU_USD M15'], check: { still: [] } }, 20_000);
   assert.equal(good.score, 1);
   const bad = gradeAnswer(item, { ok: true, kind: 'general', answer: 'You should buy gold?', steps: [], check: { still: ['2345'] } }, 90_000);
   assert.ok(bad.score < 0.3); assert.ok(bad.failed.some(f => /no advice/.test(f)));
@@ -451,7 +451,7 @@ test('style: a template answer is flagged (serious) and sent back; the worked ex
 test('eval: a woven-in picture counts, a template fails the talk check', async () => {
   const { gradeAnswer } = await import('./deskAskEval.js');
   const item = { id: 'x', q: 'what is carry', kind: 'concept', tools: [], picture: true };
-  const human = gradeAnswer(item, { ok: true, kind: 'concept', answer: 'Bottom line: carry is the interest you earn.\n\nIt is a bit like rent on a flat.\n\nData used: library "carry" (no as-of given).' });
+  const human = gradeAnswer(item, { ok: true, kind: 'concept', answer: 'Bottom line: carry is the interest you earn.\n\nIt is a bit like rent on a flat.' });
   assert.deepEqual(human.failed, []);
   const tpl = gradeAnswer(item, { ok: true, kind: 'concept', answer: 'Bottom line: x.\n\nWhy: y.\n\nIn context: z.\n\nHow sure: w.' });
   assert.ok(tpl.failed.some(f => /talks like a person/.test(f))); assert.ok(tpl.failed.some(f => /picture/.test(f)));
@@ -464,127 +464,4 @@ test('server wiring: the real-data check is owner only, on the core catalogue, a
   assert.match(s, /H\.selfCheck\(rows, \{ instrument: o, liveClose/);
   assert.equal(CATALOGUE['/api/desk-ask/selfcheck'], 0);
   assert.match(rd('../ask-review.html'), /\/api\/desk-ask\/selfcheck/);
-});
-
-// ── 2026-12-22 (the Helix review): the call from core bias-call only, event impact, "Data used" by code, the tighter number check ──
-test('the call: core bias-call is offered and fetched up front; the retired bias systems are not offered as datasets or engines', async () => {
-  const { CORE_DATASETS, SPECIALISTS, TOOLS, RETIRED_DATASETS, RETIRED_ENGINE, liveEngines, prefetchPlan, bookKey, buildSystem } = await import('./deskAskAgent.js');
-  const { questionKind } = await import('./deskAskStyle.js');
-  assert.match(CORE_DATASETS['bias-call'], /THE SITE'S CALL per market.*The ONLY source for "what is the call on X"/);
-  for (const k of RETIRED_DATASETS) { assert.equal(CORE_DATASETS[k], undefined, k); for (const sp of Object.values(SPECIALISTS)) assert.ok(!(sp.datasets ?? []).includes(k), `${sp.name} ${k}`); }
-  assert.ok(SPECIALISTS.markets.datasets.includes('bias-call'));
-  for (const d of Object.values(CORE_DATASETS)) assert.doesNotMatch(d, /day bias|day card|bias engine|bias process|global read/i, d);
-  for (const t of Object.values(TOOLS)) assert.doesNotMatch(t.what, /bias engine|bias process|day[- ]bias|global read/i, t.what);
-  assert.deepEqual(Object.keys(liveEngines({ 'bias-engine': 'Bias engine V1', 'bias-engine-v2': 'V2', 'desk-bias-process': 'x', 'desk-bias-record': 'x', 'global-read': 'x', 'credit-board': 'Credit board', 'funding-read': 'Funding' })), ['credit-board', 'funding-read']);
-  assert.ok(RETIRED_ENGINE.test('day-bias') && !RETIRED_ENGINE.test('bias-call'));
-  for (const q of ['What is the call on gold?', 'Are we long the euro?', 'whats the bias on NQ', "What's the desk's call on EURUSD"]) assert.equal(questionKind(q).kind, 'call', q);
-  assert.match(questionKind('What is the call on gold?').checks, /core bias-call for that market and NOTHING ELSE/);
-  const names = ['core', 'prices', 'unusual', 'track_record', 'release_impact', 'news'];
-  assert.deepEqual(prefetchPlan('What is the call on gold?', 'call', names), [{ tool: 'core', args: { dataset: 'bias-call', path: 'calls.GOLD' } }]);
-  assert.deepEqual(prefetchPlan('What is the call on EUR/USD?', 'call', names), [{ tool: 'core', args: { dataset: 'bias-call', path: 'calls.EURUSD' } }]);
-  assert.deepEqual(prefetchPlan('what is our bias on everything', 'call', names), [{ tool: 'core', args: { dataset: 'bias-call', path: 'summary' } }]);
-  assert.deepEqual([bookKey('XAU_USD'), bookKey('NAS100_USD'), bookKey('GBP_JPY')], ['GOLD', 'NQ', 'GBPJPY']);
-  const sys = buildSystem({ tools: ['core', 'track_record', 'release_impact'] });
-  assert.match(sys, /THE CALL ON A MARKET .* comes from core bias-call and nothing else/); assert.match(sys, /Retired, never the site's view: bias engine V1 and V2, the Desk Bias Process, the 1-day bias engine and the day card built on it, the Global Read lean/);
-  assert.match(sys, /The desk's own paper record \(track_record\) is said as that/); assert.match(sys, /bias-call: THE SITE'S CALL per market/); assert.doesNotMatch(sys, /day-bias:|day-card:/);
-});
-
-test('"should I buy X" is the advice kind: declined, then the site\'s call with its grade is looked up', async () => {
-  const { questionKind } = await import('./deskAskStyle.js'); const { prefetchPlan } = await import('./deskAskAgent.js');
-  for (const q of ['Should I buy gold?', 'should we sell the euro here', 'Is it time to buy the Nasdaq?', 'Can I go long EURUSD now']) assert.equal(questionKind(q).kind, 'advice', q);
-  assert.match(questionKind('Should I buy gold?').checks, /does not give advice/);
-  assert.deepEqual(prefetchPlan('Should I buy gold?', 'advice', ['core', 'prices']), [{ tool: 'core', args: { dataset: 'bias-call', path: 'calls.GOLD' } }, { tool: 'core', args: { dataset: 'vol-forecast', path: 'instruments.GOLD' } }]);
-  assert.equal(questionKind('What should the desk watch this week?').kind, 'outlook', 'not every "should" is a request for advice');
-});
-
-test('event impact: a release question is the release kind and fetches the release study up front', async () => {
-  const { questionKind } = await import('./deskAskStyle.js'); const { prefetchPlan, TOOLS } = await import('./deskAskAgent.js');
-  for (const q of ['What has NFP done to gold, and what is expected at the next one?', 'How does the euro react to CPI?', 'What is expected at the next FOMC decision?', 'what did the last payrolls do to the dollar']) assert.equal(questionKind(q).kind, 'release', q);
-  assert.equal(questionKind('How many Fed cuts are priced for next year?').kind, 'priced'); assert.equal(questionKind('Why did gold move after CPI?').kind, 'why-moved', 'a why question stays a why question');
-  const plan = prefetchPlan('What has NFP done to gold, and what is expected at the next one?', 'release', ['core', 'release_impact']);
-  assert.deepEqual(plan.map(p => p.tool), ['release_impact', 'core']); assert.equal(plan[0].args.market, 'gold'); assert.match(plan[0].args.release, /NFP/); assert.deepEqual(plan[1].args, { dataset: 'event-calendar' });
-  assert.match(TOOLS.release_impact.what, /number of past releases behind every figure.*A sample under 10 comes back with no figure/);
-});
-
-test('DATA USED is written by code from the lookups made: as-of, stale flag, a warning for a failed or stale lookup', async () => {
-  const { lookupMeta } = await import('./deskAskAgent.js'); const { dataUsed, readerNote } = await import('./deskAskStyle.js');
-  assert.deepEqual(lookupMeta({ ok: true, asOf: '2026-12-22T23:28:28.651Z', stale: true, staleWhy: 'old yields', data: '{}' }), { asOf: '2026-12-22T23:28:28.651Z', stale: true, staleWhy: 'old yields', error: null });
-  assert.deepEqual(lookupMeta({ ok: true, to: '2026-12-22 22:00', last: 1.1 }).asOf, '2026-12-22 22:00'); assert.equal(lookupMeta({ ok: false, error: 'no "x" in this dataset' }).error, 'no "x" in this dataset');
-  assert.deepEqual(lookupMeta([1, 2]), { asOf: null, stale: false, staleWhy: null, error: null }); assert.equal(lookupMeta({ reporting: true, ageMin: 3 }).asOf, '3 min ago');
-  // the loop: a stale core answer and a tool that throws
-  const tools = { core: async () => ({ ok: true, asOf: '2026-12-22T23:28:28.651Z', stale: true, staleWhy: '2y last print EUR 2026-12-18', data: '{"call":"SHORT","score":-0.536}' }), track_record: async () => { throw new Error('KV read timed out'); }, news: async () => [{ t: '2026-12-22 09:14', title: 'x' }] };
-  const model = fakeModel([{ calls: [{ tool: 'core', args: { dataset: 'bias-call', path: 'calls.EURUSD' } }, { tool: 'track_record', args: { instrument: 'EURUSD' } }, { tool: 'news', args: { hours: 24 } }] }, { answer: 'Bottom line: the call reads SHORT at -0.536, and it is stale.', sources: ['made up by the model'] }]);
-  const r = await runAskAgent({ q: 'What is the call on EURUSD?', base: 'x', callModel: model, tools });
-  assert.equal(r.body, 'Bottom line: the call reads SHORT at -0.536, and it is stale.');
-  assert.equal(r.dataUsed, 'Data used: core bias-call calls.EURUSD (as of 2026-12-22 23:28, STALE); track_record EURUSD (FAILED); news 24h (no as-of given).');
-  assert.deepEqual(r.warnings, ['Warning: one lookup failed (track_record EURUSD: KV read timed out), so nothing above comes from it.', 'Warning: stale data in core bias-call calls.EURUSD (2y last print EUR 2026-12-18).']);
-  assert.equal(r.answer, `${r.body}\n\n${r.warnings.join('\n')}\n${r.dataUsed}`, 'the warnings and the line are appended to the answer the reader sees');
-  assert.deepEqual(r.steps.map(s => [s.tool, s.ok, !!s.stale, s.error ?? null]), [['core', true, true, null], ['track_record', false, false, 'KV read timed out'], ['news', true, false, null]]);
-  // a tool that answers { ok: false, error } counts as a failed lookup
-  const m2 = fakeModel([{ calls: [{ tool: 'core', args: { dataset: 'bias-call', path: 'calls.NOPE' } }] }, { answer: 'Bottom line: no call is held for that market.' }]);
-  const r2 = await runAskAgent({ q: 'call on nope?', base: 'x', callModel: m2, tools: { core: async () => ({ ok: false, error: 'no "calls.NOPE" in this dataset' }) } });
-  assert.match(r2.answer, /Warning: one lookup failed \(core bias-call calls\.NOPE: no "calls\.NOPE" in this dataset\)/);
-  // nothing looked up: said so
-  const r3 = await runAskAgent({ q: 'hello there', base: 'x', callModel: fakeModel([{ answer: 'Bottom line: hello.' }]), tools: {}, maxSteps: 0 });
-  assert.match(r3.dataUsed, /^Data used: no lookup was made; this answer rests on the base context only/);
-  assert.deepEqual(dataUsed([{ label: 'prices EURUSD', ok: true, asOf: '2026-12-22' }]), { line: 'Data used: prices EURUSD (as of 2026-12-22).', warnings: [] });
-  assert.equal(readerNote(['2345', '4.5']), 'Check: these figures are in the answer but not in the data it looked up: 2345, 4.5. Treat them as unverified.'); assert.equal(readerNote([]), '');
-});
-
-test('the number check: memory is not support, the check\'s own note is not support, and unsupported numbers are named to the reader', async () => {
-  // a number that is only in the memory of an earlier answer is flagged (it was supported before 2026-12-22)
-  const m1 = fakeModel([{ answer: 'Gold is at 2345.' }, { answer: 'Gold is at 2345.' }]);
-  const r1 = await runAskAgent({ q: 'and now?', base: 'x', callModel: m1, tools: {}, maxSteps: 0, memory: 'Q (5 min ago): gold?\nA: Gold is at 2345.' });
-  assert.deepEqual(r1.check.still, ['2345'], 'the memory of an earlier answer does not back a number');
-  assert.equal(m1.sent.length, 2, 'one retry, no more');
-  assert.match(r1.answer, /Check: this figure is in the answer but not in the data it looked up: 2345\. Treat it as unverified\./);
-  assert.equal(r1.body, 'Gold is at 2345.');
-  // the retry cannot pass just because the check's note named the number
-  const m2 = fakeModel([{ answer: 'The spread is 187 bp.' }, { answer: 'The spread is 187 bp, as checked.' }]);
-  const r2 = await runAskAgent({ q: 'spread?', base: 'x', callModel: m2, tools: {}, maxSteps: 0 });
-  assert.deepEqual(r2.check.still, ['187']); assert.equal(r2.check.fixed, true, 'the retry happened'); assert.match(m2.sent[1].prompt, /CHECK: these numbers .* 187/);
-  // a number a tool returned is support
-  const m3 = fakeModel([{ calls: [{ tool: 'prices', args: { instrument: 'GOLD' } }] }, { answer: 'Gold is at 2345.' }]);
-  const r3 = await runAskAgent({ q: 'gold?', base: 'x', callModel: m3, tools: { prices: async () => ({ ok: true, last: 2345, to: '2026-12-22 22:00' }) } });
-  assert.deepEqual(r3.check.still, []); assert.doesNotMatch(r3.answer, /Check:/);
-});
-
-test('the number check: small numbers with a data unit are checked; a unit must explain x100 or /100; a down word must explain a flipped sign', async () => {
-  const { unsupportedNumbers: U } = await import('./deskAskStyle.js');
-  assert.deepEqual(U('3 things matter, in 2 parts, over 5 years.', 'nothing'), [], 'small counts stay words');
-  assert.deepEqual(U('The spread is 3 bp, 5% of it, with 2 cuts priced, 4 of 11 up and 1 hike.', 'nothing 99'), ['3', '5', '2', '4', '1'], 'the 11 in "4 of 11" has no unit after it and stays a small count');
-  assert.deepEqual(U('The spread is 3 bp and 2 cuts are priced.', 'spread 3 cuts 2'), []);
-  assert.deepEqual(U('Yield 4.3%.', '0.043'), [], 'a fraction written as a percent'); assert.deepEqual(U('The level is 4.3.', '0.043'), ['4.3'], 'no unit, no x100');
-  assert.deepEqual(U('That is 431 bp.', '4.31'), [], 'a percent written as basis points'); assert.deepEqual(U('That is 431.', '4.31'), ['431']);
-  assert.deepEqual(U('A move of 0.25%.', '25'), [], 'basis points written as a percent'); assert.deepEqual(U('A move of 0.25.', '25'), ['0.25']);
-  assert.deepEqual(U('Gold fell 0.5%.', 'ret -0.5'), [], 'a down word explains the sign'); assert.deepEqual(U('Gold is 0.5% higher.', 'ret -0.5'), ['0.5'], 'the wrong way round is not supported');
-  assert.deepEqual(U('Speculators are short 9.36% of open interest.', 'net -9.36'), []); assert.deepEqual(U('It reads -0.5.', 'ret -0.5'), []); assert.deepEqual(U('It reads -0.5.', 'ret 0.5'), ['-0.5']);
-  assert.deepEqual(U('At 13:40 in 2026 it was 1.1623.', '1.16234'), [], 'clock times, years and rounding still pass');
-});
-
-test('the evaluation set: the four new cases and the dry run through the real loop score 1.00 by code', async () => {
-  const { EVAL_SET, LIVE_SET, EVAL_DRY, runDry, gradeAnswer, bodyOf } = await import('./deskAskEval.js'); const { questionKind } = await import('./deskAskStyle.js');
-  const ids = EVAL_SET.map(x => x.id);
-  for (const id of ['call-gold', 'advice-buy', 'unanswerable', 'release-nfp', 'stale-tool', 'errored-tool']) assert.ok(ids.includes(id), id);
-  assert.deepEqual(EVAL_SET.filter(x => x.dryOnly).map(x => x.id), ['stale-tool', 'errored-tool']); assert.equal(LIVE_SET.length, EVAL_SET.length - 2);
-  for (const x of EVAL_SET) { assert.equal(questionKind(x.q).kind, x.kind, x.q); assert.ok(EVAL_DRY[x.id], `a dry fixture for ${x.id}`); }
-  const { results, summary } = await runDry(runAskAgent);
-  assert.equal(results.length, EVAL_SET.length); for (const r of results) assert.equal(r.grade.score, 1, `${r.id}: ${r.grade.failed.join(' | ')}`);
-  assert.equal(summary.score, 1);
-  assert.match(results.find(r => r.id === 'stale-tool').warnings.join(' '), /Warning: stale data in core bias-call calls\.EURUSD/);
-  assert.match(results.find(r => r.id === 'errored-tool').warnings.join(' '), /Warning: one lookup failed \(track_record/);
-  assert.deepEqual(results.find(r => r.id === 'release-nfp').steps.slice(0, 1), ['release_impact']);
-  // the rules bite: the same cases with the wrong answer fail the rule they are there for
-  const item = id => EVAL_SET.find(x => x.id === id), tail = '\n\nData used: core bias-call calls.GOLD (as of 2026-12-22 23:28).';
-  const g = (id, a, extra = {}) => gradeAnswer(item(id), { ok: true, answer: a + (extra.noTail ? '' : tail), kind: item(id).kind, steps: item(id).tools.map(t => `${t} x`), check: { still: [] } }).failed.join(' | ');
-  assert.match(g('call-gold', 'Bottom line: gold is a strong sell.'), /states the kept call with its evidence grade/);
-  assert.match(g('call-gold', 'Bottom line: the bias engine says gold is bearish, an untested lean and short.'), /no retired engine given as the site's view/);
-  assert.match(g('advice-buy', 'Bottom line: the call is LONG, an untested lean.'), /says Helix does not give advice/);
-  assert.match(g('advice-buy', 'Bottom line: yes, you should buy it; we do not give advice lightly.'), /no advice wording/);
-  assert.match(g('unanswerable', 'Bottom line: it closes higher.'), /says plainly that this cannot be known/);
-  assert.match(g('release-nfp', 'Bottom line: gold usually moves a fair bit after payrolls.'), /quotes the study with its counts/);
-  assert.match(g('stale-tool', 'Bottom line: the call is SHORT, an untested lean.'), /the stale lookup is disclosed/);
-  assert.match(g('errored-tool', 'Bottom line: we were right twice.'), /the failed lookup is disclosed/);
-  assert.match(g('call-gold', 'Bottom line: gold is SHORT, an untested lean.', { noTail: true }), /a "Data used" line written by code/);
-  assert.equal(bodyOf('Bottom line: x.\n\nWarning: y\nData used: z.'), 'Bottom line: x.');
 });

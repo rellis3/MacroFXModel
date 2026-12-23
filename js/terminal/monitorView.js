@@ -57,7 +57,7 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
 
   const rows = () => {
     const closed = !clockState(now()).open;
-    const r = buildRows({ items: state.current.items, bars: data.bars, vc: data.vc, ru: data.ru, cards: win.deskCardsAll?.() ?? {}, events: data.events, now: now(), closed, impact });
+    const r = buildRows({ items: state.current.items, bars: data.bars, vc: data.vc, cards: win.deskCardsAll?.() ?? {}, events: data.events, now: now(), closed, impact });
     return sortCol ? sortRows(r, sortCol, sortDir) : r;
   };
   function drawBar() {
@@ -74,7 +74,7 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
       case 'inst': return `<th scope="row" class="l"><b class="mono">${esc(r.inst)}</b> <span class="muted">${esc(r.label)}</span></th>`;
       case 'last': return `<td class="n mono">${fmtPrice(r.last)}</td>`;
       case 'chg': return `<td class="n mono ${r.chgPct > 0 ? 'up' : r.chgPct < 0 ? 'dn' : ''}">${fmtPct(r.chgPct)}</td>`;
-      case 'used': return `<td class="n mono" data-ru title="${esc(r.used == null ? (r.why.used ?? '') : `${r.usedMode === 'last' ? 'The last finished session' : 'So far today'}: range used ${Math.round(r.used * 100)}% of the forecast median day (high-low)${r.usedOf?.forecastDate ? `, forecast of ${r.usedOf.forecastDate}` : ''}${r.usedOf?.basis === 'hl_median' ? ' (older median line: no fitted ladder for this market)' : ''}. The same number as the asset cards (the core's one definition).`)}">${r.used == null ? '–' : `<span class="mon-bar-u"><i style="width:${Math.min(100, Math.round(r.used * 50))}%"></i></span>${Math.round(r.used * 100)}%`}</td>`;
+      case 'used': return `<td class="n mono" title="${esc(r.used == null ? (r.why.used ?? '') : `${r.usedMode === 'last' ? 'The last finished session' : 'So far today'}: ${Math.round(r.used * 100)}% of the forecast median range`)}">${r.used == null ? '–' : `<span class="mon-bar-u"><i style="width:${Math.min(100, Math.round(r.used * 50))}%"></i></span>${Math.round(r.used * 100)}%`}</td>`;
       case 'iv': { const t = TAGS[r.tag]; return `<td class="n mono" title="${esc(r.ratio == null ? (r.why.iv ?? '') : `${t?.plain ?? ''}. How much, not which way.`)}">${r.ratio == null ? '–' : r.ratio.toFixed(2)}${t ? ` <span class="mon-tag">${esc(t.label.toLowerCase())}</span>` : ''}</td>`; }
       case 'call': return r.call ? `<td class="l mono ${r.call.sign > 0 ? 'up' : r.call.sign < 0 ? 'dn' : ''}" title="The desk book's card as it stands (with any session update). Direction is context only, never a signal.">${r.call.sign > 0 ? '▲' : r.call.sign < 0 ? '▼' : '◆'} ${esc(callText(r.call))}</td>` : '<td class="l muted" title="The desk book has no card for this market today.">no card</td>';
       case 'entry': return r.dist?.entry ? `<td class="n mono${r.dist.entry.side === 'in' ? ' gold' : ''}" title="${esc(r.dist.ok ? 'Distance from the entry zone, in u.' : 'Distance from the entry zone, in u. This card\'s plan levels do not fit together (see the card).')}">${esc(entryText(r.dist))}${r.dist.ok ? '' : ' ⚠'}</td>` : '<td class="n muted">–</td>';
@@ -107,9 +107,9 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
     if (busy || !open) return; busy = true;
     try {
       const items = state.current.items;
-      const [bars, vc, cal, ru] = await Promise.all([loadBars(win, items), getJson(win, '/api/vol-clock'), getJson(win, '/api/calendar-ahead'), getJson(win, '/api/core/range-used')]);
+      const [bars, vc, cal] = await Promise.all([loadBars(win, items), getJson(win, '/api/vol-clock'), getJson(win, '/api/calendar-ahead')]);
       // this week's calendar the page already holds (rated by ForexFactory) plus the forward list
-      data = { bars, vc: vc?.ok === false ? null : vc, ru: ru?.data ?? null, events: [...(win.deskEvents?.() ?? []), ...(cal?.rows ?? [])], at: now() };
+      data = { bars, vc: vc?.ok === false ? null : vc, events: [...(win.deskEvents?.() ?? []), ...(cal?.rows ?? [])], at: now() };
     } catch { /* keep what we had */ }
     busy = false; if (open) drawTable();
   }

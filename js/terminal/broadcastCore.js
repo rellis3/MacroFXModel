@@ -197,49 +197,36 @@ export function leadLines(lead, when = 'this morning', form = 0) {
 }
 
 // ── built-in scenes (the HUD's own views: candles, skyline, globe) ──
-/** Markets the RANGES scene names, in order of preference (the first four present with a forecast median day range). */
+/** Markets the RANGES scene names, in order of preference (the first four present with a typical range). */
 export const RANGE_KEYS = ['NQ', 'SPX500', 'GOLD', 'EURUSD', 'USDJPY', 'GBPUSD', 'BRENT', 'WTI', 'BTCUSD', 'DE30'];
-/**
- * THE BOARD'S RANGES FROM THE CORE (owner 2026-12-22, one true analysis). rows = the board rows; core = rangeFacts(/api/core/vol-forecast) from
- * js/jarvis/helixConsistency.js: { date, rows: { KEY: { p50, p75 } } }. Each row's range and range75 become the core's hl_p50 and hl_p75; a market the core holds no
- * ladder figure for loses its range (it is then left out of the ranges scenes: never filled from another forecast). No core answer: the rows as they came.
- */
-export function withCoreRanges(rows, core) {
-  if (!core?.rows || !Object.keys(core.rows).length) return rows ?? [];
-  return (rows ?? []).map(r => { const c = core.rows[r?.key]; return c ? { ...r, range: c.p50, range75: c.p75 ?? null, rangeSrc: 'hl_p50' } : { ...r, range: null, range75: null, rangeSrc: null }; });
-}
-const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const fcDay = iso => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(iso ?? '')); return m ? `${+m[2]} ${MONTH[+m[1] - 1]}` : ''; };
 export const BUILTIN = {
   // the vol model's typical high-to-low range for today (its median day), per headline market, and how much of it the day has already used. Sizes, never direction.
   ranges(inp) {
-    // the figure is the forecast median day range (hl_p50) and nothing else: a row still on the older band (rangeSrc 'hl_median') is not named
-    const rows = (inp.rows ?? []).filter(r => r && fin(r.range) && r.range > 0 && r.rangeSrc !== 'hl_median'), pick = RANGE_KEYS.map(k => rows.find(r => r.key === k)).filter(Boolean).slice(0, 4);
+    const rows = (inp.rows ?? []).filter(r => r && fin(r.range) && r.range > 0), pick = RANGE_KEYS.map(k => rows.find(r => r.key === k)).filter(Boolean).slice(0, 4);
     if (pick.length < 2) return null;
-    const when = fcDay(inp.rangeDate);
-    const t = [`The forecast median day range${when ? `, from the vol forecast for ${when}` : ''}, high to low: ${list(pick.map(r => `${spokenName(r.key)} about ${pctWords(r.range)}`))}.`];
+    const t = [`The vol model's typical range for today, high to low: ${list(pick.map(r => `${spokenName(r.key)} about ${pctWords(r.range)}`))}.`];
     const used = pick.filter(r => fin(r.hl) && r.hl > 0).map(r => ({ r, u: r.hl / r.range })).sort((a, b) => b.u - a.u)[0];
     const claims = used && used.u >= 0.25 ? [{ kind: 'range_used', key: used.r.key, used: used.u, hl: used.r.hl, range: used.r.range, cue: 'has already used' }] : [];
-    if (used && used.u >= 0.25) t.push(`${cap1(spokenName(used.r.key))} has already used ${used.u >= 1 ? 'all' : `${Math.round(used.u * 100)} percent`} of its${used.u >= 1 ? ' forecast median range, and more' : ''}.`.replace(/of its\.$/, 'of it.'));
-    // it is the MEDIAN day, so half of all days run bigger (Helix review 0.3); "one day in four" belongs to the 75th percentile figure (hl_p75), said with it
+    if (used && used.u >= 0.25) t.push(`${cap1(spokenName(used.r.key))} has already used ${used.u >= 1 ? 'all' : `${Math.round(used.u * 100)} percent`} of its${used.u >= 1 ? ' typical range, and more' : ''}.`.replace(/of its\.$/, 'of it.'));
+    // the typical range is the MEDIAN day, so half of all days run bigger (Helix review 0.3); "one day in four" belongs to the p75 figure, said with it
     const p75 = pick.find(r => fin(r.range75) && r.range75 > r.range);
-    if (p75) t.push(`Half of all days run bigger than the median; one day in four runs past ${pctWords(p75.range75)} on ${spokenName(p75.key)}. Those are sizes, not direction.`);
-    else t.push('Half of all days run bigger than the median. Those are sizes, not direction.');
-    return { title: "Today's ranges", view: 'vol', cam: null, text: t.join(' '), claims, figure: { value: `${pick[0].range >= 1 ? pick[0].range.toFixed(1) : String(+pick[0].range.toFixed(2))}%`, label: `${marketName(pick[0].key, { short: true })} forecast median day range` } };
+    if (p75) t.push(`Half of all days run bigger than the typical range; one day in four runs past ${pctWords(p75.range75)} on ${spokenName(p75.key)}. Those are sizes, not direction.`);
+    else t.push('Half of all days run bigger than the typical range. Those are sizes, not direction.');
+    return { title: "Today's ranges", view: 'vol', cam: null, text: t.join(' '), claims, figure: { value: `${pick[0].range >= 1 ? pick[0].range.toFixed(1) : String(+pick[0].range.toFixed(2))}%`, label: `${marketName(pick[0].key, { short: true })} typical range` } };
   },
   // EVENING: how much of its typical high-to-low range each headline market actually used today (the morning's ranges scene, told looking back). Sizes, never direction.
   rangeused(inp) {
-    const rows = (inp.rows ?? []).filter(r => r && fin(r.range) && r.range > 0 && r.rangeSrc !== 'hl_median' && fin(r.hl) && r.hl > 0), pick = RANGE_KEYS.map(k => rows.find(r => r.key === k)).filter(Boolean).slice(0, 6);
+    const rows = (inp.rows ?? []).filter(r => r && fin(r.range) && r.range > 0 && fin(r.hl) && r.hl > 0), pick = RANGE_KEYS.map(k => rows.find(r => r.key === k)).filter(Boolean).slice(0, 6);
     if (pick.length < 2) return null;
     const u = pick.map(r => ({ r, u: r.hl / r.range })).sort((a, b) => b.u - a.u), top = u.slice(0, 2), over = rows.filter(r => r.hl > r.range).length;
     // the morning's number checked against the day (owner, 24 Nov 2026): what the vol model's typical range said this morning, and what the market travelled
     const pc = v => pctWords(v);
-    const t = [`This morning's forecast median day ranges, against the day.`, ...top.map(x => `${cap1(spokenName(x.r.key))}: ${pc(x.r.range)} forecast, ${pc(x.r.hl)} travelled.`)];
+    const t = [`This morning's typical ranges, against the day.`, ...top.map(x => `${cap1(spokenName(x.r.key))}: ${pc(x.r.range)} expected, ${pc(x.r.hl)} travelled.`)];
     const v = voice(dayKey(inp), 'rangeused');
     t.push(over ? `${cap1(numWord(over))} of ${rows.length} markets ${v.range(true, over !== 1)}.` : `None of the ${rows.length} markets went past its typical range.`);
     // the base rate (Helix 27 Nov 2026): the typical range is the median day, so on an ordinary day about half the board runs past it
     const share = over / rows.length;
-    t.push(`The forecast figure is the median day, so on an ordinary day about half of them would${share >= 0.65 ? '; today was a wide one' : share <= 0.35 ? '; today was a narrow one' : ''}.`);
+    t.push(`The typical range is the median day, so on an ordinary day about half of them would${share >= 0.65 ? '; today was a wide one' : share <= 0.35 ? '; today was a narrow one' : ''}.`);
     return { title: 'Morning range vs the day', view: 'vol', cam: null, text: t.join(' '), figure: { value: `${Math.round(top[0].u * 100)}%`, label: `${marketName(top[0].r.key, { short: true })} of the morning's range` } };
   },
   // the board's counts are in the Markets segue; the body names the movers, skipping any the lead has already covered (inp.leadKeys)
@@ -362,8 +349,8 @@ export const wantedSceneIds = () => [...new Set([...SEGMENTS, ...SPECIAL_SEGMENT
 // ───────── THE VISUAL GUIDE (owner, 26 Nov 2026): one reference video that explains every picture, so the briefs can be all analysis ─────────
 /** What each picture shows and how to read it, spoken in the guide video (a scene's own guide text, when it has one, is used instead). */
 export const GUIDE_TEXT = {
-  tone: "Market tone opens each brief: the desk's core risk state, with the date of the closes it was built from, then today so far in typical moves, the risk flags and the geopolitical risk index, and the currencies ranked strongest to weakest.",
-  wire: "Headlines in the window: what the news wire carried around the session's largest moves, with the time it printed and what the market did in the half hour after. It is a record of timing, never a cause.",
+  tone: 'Market tone opens each brief: the tape of how far each market has moved against its usual day, the risk flags and the geopolitical risk index, and the currencies ranked strongest to weakest.',
+  wire: 'The news wire: the top stories since the last brief, each with chips showing the markets it touched and which way, green for up and red for down.',
   deskview: "The desk's view: the headline from the morning desk run, where eleven analysts and a head of desk read the data, with its view on each currency from strongly against to strongly for, and the risks it is watching. It is untested and scored every night.",
   biasboard: "The desk's board: the desk run's reading this morning, market by market, positive or negative, grouped by asset class, with the main reason behind each. It is the desk's own reading, untested.",
   candles: "The market board: every desk market's candle for the session so far, standing on a trading floor. Height is the move against that market's usual day, so a tall candle is a big day for that market, whatever its price.",
@@ -419,7 +406,7 @@ export const LOOK_TEXT = {
   gpillar: 'Calls glow to the right and puts to the left; the gold ring is the gamma flip.',
   cot: 'Each row is how stretched speculators are against their own history.',
   dayahead: "On the clock, each mark is one of today's releases, in London time.",
-  ranges: "Each band is today's forecast median day range, from the vol forecast.",
+  ranges: "Each band is today's expected range, from the desk's range forecast.",
   rangeused: 'Each bar is how much of its usual day a market has already covered.',
   curve: "Today's Treasury curve, against a week and a month ago.",
   skew: 'Below zero in stocks means traders are paying more for protection against falls.',

@@ -27,7 +27,6 @@ export const TRANSCRIPT_CHARS = 40000;  // the whole transcript sent back, at mo
 
 /** The core datasets the agent may read (js/core/registry.js; served at /api/core/<id>). One line each, so the model can choose. */
 export const CORE_DATASETS = {
-  'bias-call': 'THE SITE\'S CALL per market, from the ONE kept bias system (swing book -> asset bias): the call (LONG, SHORT, FLAT or NO VIEW), its evidence grade (V = a validated rule is firing, U = untested lean, no measured edge), the top layers behind it, whether it changed and whether it is stale. The ONLY source for "what is the call on X". path "calls.GOLD" for one market, "summary" for the counts',
   'rates-read': 'what rates did overnight: each currency\'s 2-year yield and its like-for-like gap to USD on a common date (1/5/20-day change with a z), the policy rate with its date, the priced path and how it moved since the previous close, stale rows flagged, and the three largest moves as dated sentences (description only, no direction)',
   'cb-pricing': 'central-bank pricing: what the market prices for each G10 bank\'s next meetings',
   'yield-2y': '2-year government yields per currency and their changes',
@@ -40,11 +39,13 @@ export const CORE_DATASETS = {
   'cb-language': 'central-bank language: hawkish/dovish reads of statements and speeches',
   'oi': 'options open interest levels',
   'vol-forecast': 'volatility forecasts and expected daily ranges per instrument',
-  'swing-bias': 'the layered currency ranking that feeds the kept call (an INPUT to bias-call, never the call itself)',
-  'swing-book': 'the swing book the kept call is built from (the model book\'s multi-day positions; the call on a market is bias-call)',
+  'swing-bias': 'the swing bias per instrument',
+  'swing-book': 'the swing book (multi-day positions on the model book)',
   'macro-regime': 'the macro regime classification',
   'catalysts': 'upcoming catalysts per currency',
-  'macro-outlook': 'the macro regime and catalysts per economy over 20 and 5 days (context; never the call on a market)',
+  'day-bias': 'the day bias per instrument',
+  'macro-outlook': 'the macro outlook per economy',
+  'day-card': 'the day card: today\'s summary per instrument',
   'macro-series': 'held macro series (CPI, jobs, GDP, PMIs ...) with latest values',
   'econ-levels': 'economic data levels per country',
   'intraday-levels': 'intraday reference levels per instrument',
@@ -57,14 +58,6 @@ export const CORE_DATASETS = {
  * headlines in the base context, desk_report limited to them), the core datasets it may read, and a voice (Kokoro id; js/terminal/jarvisVoiceClient.js).
  * Prices, news, evidence, register and web stay open to all. 'helix' is everyone: every analyst, every dataset.
  */
-/**
- * RETIRED AS THE SITE'S VIEW (owner 2026-12-22, one bias system): bias engine V1 and V2, the Desk Bias Process, the 1-day bias engine (day-bias, and the day
- * card built on it) and the Global Read lean. They are not offered to the Ask agent as datasets or engines, so it cannot present one as the call.
- */
-export const RETIRED_DATASETS = ['day-bias', 'day-card'];
-export const RETIRED_ENGINE = /^(?:bias-engine|desk-bias|global-read|day-bias|day-card|best-expression)/;
-/** The platform engines the agent may read: the list given, less the retired bias systems. */
-export const liveEngines = map => Object.fromEntries(Object.entries(map ?? {}).filter(([k]) => !RETIRED_ENGINE.test(k)));
 export const SPECIALISTS = {
   helix: { name: 'Helix', voice: null, analysts: null, datasets: null, lane: 'the whole desk' },
   rates: { name: 'Rates', voice: 'bm_daniel', analysts: ['rates_cb', 'yields_curve'], datasets: ['rates-read', 'cb-pricing', 'yield-2y', 'curve', 'cb-language', 'macro-outlook', 'fundamental-core'],
@@ -75,7 +68,7 @@ export const SPECIALISTS = {
     lane: 'volatility, expected ranges and the levels the desk measures', words: ['vol', 'volatility', 'ranges', 'range', 'levels'] },
   calendar: { name: 'Calendar', voice: 'bm_george', analysts: ['events_news', 'macro_economy'], datasets: ['event-calendar', 'catalysts', 'surprise-z', 'macro-series', 'econ-levels'],
     lane: 'the economic calendar, data releases, surprises and the news', words: ['calendar', 'events', 'event', 'data', 'releases', 'earl', 'news'] },
-  markets: { name: 'Markets', voice: 'bm_george', analysts: ['global_market', 'credit_funding'], datasets: ['bias-call', 'risk-state', 'macro-regime', 'ccy-strength', 'catalysts'],
+  markets: { name: 'Markets', voice: 'bm_george', analysts: ['global_market', 'credit_funding'], datasets: ['risk-state', 'macro-regime', 'ccy-strength', 'day-card', 'day-bias', 'swing-bias', 'catalysts'],
     lane: 'cross-asset markets: equities, risk appetite, credit and the regime', words: ['markets', 'market', 'mark', 'risk', 'credit'] },
 };
 
@@ -111,14 +104,13 @@ export const TOOLS = {
   core: { args: '{ "dataset": one of the core datasets, "path": optional dotted path into its data, e.g. "USD" or "rows.0" }', what: 'read a core dataset (the same numbers the desk and pages use)' },
   prices: { args: '{ "instrument": e.g. "EURUSD", "GOLD", "NQ", "SPX500", "USDJPY", "granularity": "M5" | "M15" | "H1" | "H4" | "D" | "W" (default "D"), "count": 2-200 (default 30) }', what: 'live OANDA candles for one market, summarised: last price, change, range, recent closes' },
   news: { args: '{ "hours": 1-72 (default 24), "query": optional words to filter headlines by }', what: 'the desk\'s news wire: headlines with the news analyst\'s tier and impact' },
-  desk_report: { args: '{ "analyst": an analyst id from the base context }', what: 'one morning analyst\'s full report (claims, evidence, impact): the analyst\'s commentary, never the site\'s call on a market (that is core bias-call)' },
+  desk_report: { args: '{ "analyst": an analyst id from the base context }', what: 'one morning analyst\'s full report (claims, evidence, impact)' },
   evidence: { args: '{ "query": words }', what: 'search the Evidence Book: tested findings with their verdicts (null, supported, underpowered ...)' },
   register: { args: '{ "query": words }', what: 'search the research register: studies claimed, in flight, banked or dropped' },
   engine: { args: '{ "key": one of the platform engines listed below, "path": optional dotted path into its answer }', what: 'read one of the platform\'s other engines (boards, studies, bots\' status, scorecards): the same answer its page shows' },
   library: { args: '{ "query": words }', what: 'search what the desk has learned: lesson notes from videos and courses, the quant playbook, method lessons and build ideas' },
-  positions: { args: '{}', what: 'the live book as the signal copier last reported it (read only): open positions, pending orders, balance, today\'s closed trades. These are trades that are open, not the site\'s call on a market' },
-  since_last: { args: '{}', what: 'what changed since the owner last asked "what\'s changed": the book\'s calls (the kept bias system\'s), key prices, new headlines, the core risk state' },
-  release_impact: { args: '{ "release": e.g. "NFP", "CPI", "PCE", "FOMC", "ECB", "BoE", "BoJ", "retail sales", "UK jobs", "market": optional, e.g. "gold", "EURUSD", "Nasdaq", "US 2y" }', what: 'the release reaction study (about 300 releases since 2024): for that release family, how far each market usually moved 30 minutes and 4 hours after it, with the number of past releases behind every figure, the move after hot and after cold prints, how often surprises were priced in, and when the next one is due. A sample under 10 comes back with no figure. History with its count, never a forecast of direction' },
+  positions: { args: '{}', what: 'the live book as the signal copier last reported it (read only): open positions, pending orders, balance, today\'s closed trades' },
+  since_last: { args: '{}', what: 'what changed since the owner last asked "what\'s changed": book ratings, key prices, new headlines, the risk state' },
   unusual: { args: '{ "instrument": as for prices (also bond futures-style CFDs USB10Y_USD, USB02Y_USD, DE10YB_EUR: these are PRICES, so price up = yield down) }', what: 'how unusual today is for one market against about ten years of its own daily history: the move in typical days and its percentile, when a move this big last happened, the range, where it sits in its 20/60/250-day range, the streak' },
   history: { args: '{ "instrument": as for prices, "condition": "move" | "streak" | "high" | "low", "z": optional move size in typical days, "sign": optional "up" | "down", "n": optional streak length, "days": optional N for a new N-day high or low }', what: 'the last times this happened in that market (defaults: like today) and what followed 1, 5 and 20 days later, beside ordinary days (the benchmark) with a noise flag: history, not a tested rule' },
   session_odds: { args: '{ "instrument": e.g. "NQ", "GOLD", "EURUSD", "DE30" (34 markets: FX majors and crosses, gold, NQ, SPX500, US30, US2000, DE30, UK100) }', what: 'today\'s session ranges for one market (Asia, London and New York opening hours, yesterday, Globex, the cash open) with which sides are taken and when, and how often each side still gets taken from here, 2016-26, beside the random walk' },
@@ -126,7 +118,7 @@ export const TOOLS = {
   web: { args: '{ "query": a web search query }', what: 'search the web and get a short factual summary with source links (for anything off the platform)' },
 };
 
-import { ANSWER_SHAPE, EXAMPLE, questionKind, unsupportedNumbers, checkNote, answerFromParts, tidyAnswer, styleIssues, styleNote, dataUsed, readerNote } from './deskAskStyle.js';
+import { ANSWER_SHAPE, EXAMPLE, questionKind, unsupportedNumbers, checkNote, answerFromParts, tidyAnswer, styleIssues, styleNote } from './deskAskStyle.js';
 import { instrumentsIn } from './deskAskHistory.js';
 
 const fin = Number.isFinite;
@@ -240,18 +232,7 @@ ${ds}${eng}
 RULES
 - Every number in the answer must come from a tool result or the base context. Never invent or recall a price, yield or figure.
 - Prefer the platform's own data (core, prices, news, desk_report, evidence, register). Use web only for what the platform does not hold, and name the site.
-- Description and explanation only: no advice to buy or sell, no entries, stops or targets, no "if it breaks X, next is Y". Other people's positioning may be stated with its holder named. The call on a market is the site's one bias system's (core bias-call; the book's "call" is the same, with its evidence grade: validated rule or untested lean); quote it as that, and the desk's text as the desk's commentary on it.
-- THE CALL ON A MARKET ("what is the call on X", "are we long X", "the bias on X") comes from core bias-call and nothing else. Say the kept call, its evidence
-  grade in words (validated rule, or untested lean with no measured edge), its top layers, its as-of, and that it is stale when it says so. Never describe a
-  market as high conviction or as having an edge when its grade is untested lean.
-- The desk's own paper record (track_record) is said as that: "the desk's own paper record", never as the site's call. An old desk rating is history.
-- Retired, never the site's view: bias engine V1 and V2, the Desk Bias Process, the 1-day bias engine and the day card built on it, the Global Read lean. If
-  one turns up in a report or a note, say it is retired.
-- The risk state is the core's (core risk-state): its word, its score and the date of the closes behind it. Today's session colour is said separately, as today so far.
-- A day's expected range is the forecast median day range (core vol-forecast hl_p50) with the forecast's date. Credit is the credit board's level, percentile
-  with its window and change with its window. A policy rate or a 2-year figure is core rates-read's, with its date.
-- What a release has done to a market (release_impact): sizes with their counts; under 10 cases there is no figure; never which way the next print goes.
-- When a lookup failed or came back stale, say so in the answer. (A "Data used" line with every lookup's as-of and stale flag is added by code after you write.)
+- Description and explanation only: no advice to buy or sell, no entries, stops or targets, no "if it breaks X, next is Y". Other people's positioning may be stated with its holder named. The call on a market is the site's one bias system's (the book's "call", with its evidence grade: validated rule or untested lean); quote it as that, and the desk's text as the desk's commentary on it.
 - When a finding in the Evidence Book bears on the question, respect its verdict (a null is a null).
 - If the data does not answer the question, say so plainly and say what would.
 ${voice}
@@ -261,8 +242,8 @@ ${voice}
   with its benchmark (ordinary days) and its noise flag, never as a prediction; under 20 cases is an anecdote. A tested Evidence Book verdict outranks it.
 - Session ranges and odds from here (session_odds): base rates from the same state, always with the random walk beside them. When the two
   are within a few points, say the level behaves like ordinary volatility. History, never a prediction, an entry or a target.
-- The desk's own paper calls (track_record): when the question touches a market the desk rated lately, say what the desk's paper record said and how it went,
-  plainly, wrong calls included ("the desk's paper record leaned long gold on Tuesday; it fell, because ..."), labelled as the desk's own record.
+- The desk's own calls (track_record): when the question touches a market the desk rated lately, say what it said and how it went, plainly,
+  wrong calls included ("we leaned long gold on Tuesday; it fell, because ...").
 - Some results may already be there before your first reply (looked up up front): use them, do not ask for them again.
 - You have at most ${maxSteps} rounds of tool calls, ${MAX_CALLS_PER_STEP} calls a round. Do not repeat a call already made. Ask for everything a round needs at once.${deep ? `
 - DEEP MODE: the owner asked for a thorough answer. Look things up from both sides (what supports the obvious reading and what argues against
@@ -302,10 +283,7 @@ export function prefetchPlan(q, kind, names = []) {
   const has = t => names.includes(t), inst = instrumentsIn(q), first = inst[0], plan = [];
   const add = (tool, args) => { if (has(tool)) plan.push({ tool, args }); };
   const word = { XAU_USD: 'gold', WTICO_USD: 'oil', NAS100_USD: 'nasdaq', SPX500_USD: 's&p', USB10Y_USD: 'treasury' }[first] ?? (first ? first.replace('_', '') : '');
-  const mk = first ? bookKey(first) : null;
   if (kind === 'catch-up') return [];
-  if (kind === 'call' || kind === 'advice') { add('core', { dataset: 'bias-call', path: mk ? `calls.${mk}` : 'summary' }); if (first && kind === 'advice') add('core', { dataset: 'vol-forecast', path: `instruments.${mk}` }); return plan; }
-  if (kind === 'release') { add('release_impact', { release: String(q).slice(0, 160), ...(first ? { market: word || first } : {}) }); add('core', { dataset: 'event-calendar' }); return plan; }
   if (kind === 'my-book') { add('positions', {}); return plan; }
   if (kind === 'priced') { add('core', { dataset: 'cb-pricing' }); add('core', { dataset: 'event-calendar' }); return plan; }
   if (kind === 'concept') { add('library', { query: String(q).slice(0, 120) }); return plan; }
@@ -318,10 +296,6 @@ export function prefetchPlan(q, kind, names = []) {
   add('prices', { instrument: first, granularity: 'D', count: 30 }); add('unusual', { instrument: first });
   return plan;
 }
-
-/** An OANDA name as the book and core bias-call spell the market ("XAU_USD" -> "GOLD", "EUR_USD" -> "EURUSD"). */
-const BOOK_KEY = { XAU_USD: 'GOLD', XAG_USD: 'SILVER', WTICO_USD: 'WTI', BCO_USD: 'BRENT', NAS100_USD: 'NQ', SPX500_USD: 'SPX500', US30_USD: 'US30', US2000_USD: 'US2000', DE30_EUR: 'DE30', UK100_GBP: 'UK100', XCU_USD: 'COPPER', XPT_USD: 'PLATINUM', XPD_USD: 'PALLADIUM', NATGAS_USD: 'NATGAS', BTC_USD: 'BTCUSD' };
-export const bookKey = oanda => BOOK_KEY[oanda] ?? String(oanda ?? '').replace('_', '');
 
 /** Round budgets per mode: voice is short (the owner may be driving), deep gathers more and writes once with the deeper model. */
 export const MODES = {
@@ -369,33 +343,19 @@ export async function runAskAgent({ q, base, callModel, tools, today = '', maxSt
     const results = await Promise.all(calls.map(async c => {
       const tool = String(c?.tool ?? ''), args = c?.args && typeof c.args === 'object' ? c.args : {};
       const key = `${tool}:${JSON.stringify(args)}`, s = now();
-      if (!names.includes(tool)) return { tool, args, ok: false, text: `unknown tool "${tool}". Tools: ${names.join(', ')}`, ms: 0, meta: { error: 'unknown tool' } };
-      if (seen.has(key)) return { tool, args, ok: false, text: 'already called with these args: use the result above', ms: 0, meta: { error: 'already called with these args' } };
+      if (!names.includes(tool)) return { tool, args, ok: false, text: `unknown tool "${tool}". Tools: ${names.join(', ')}`, ms: 0 };
+      if (seen.has(key)) return { tool, args, ok: false, text: 'already called with these args: use the result above', ms: 0 };
       seen.add(key);
-      // each lookup's own as-of and stale flag are kept (lookupMeta), and a result that says { ok: false, error } counts as a failed lookup: the
-      // "Data used" line is written from these, not from what the model says it used
-      try { const v = await tools[tool](args), meta = lookupMeta(v); return { tool, args, ok: !meta.error, text: asText(v), ms: now() - s, meta }; }
-      catch (e) { const error = clip(e?.message ?? e, 300); return { tool, args, ok: false, text: `error: ${error}`, ms: now() - s, meta: { error } }; }
+      try { return { tool, args, ok: true, text: asText(await tools[tool](args)), ms: now() - s }; }
+      catch (e) { return { tool, args, ok: false, text: `error: ${clip(e?.message ?? e, 300)}`, ms: now() - s }; }
     }));
     timing.toolMs += now() - ts;
-    for (const x of results) {
-      obs.push({ tool: x.tool, args: x.args, text: x.text, pre, real: !!x.meta });
-      steps.push({ tool: x.tool, args: x.args, ok: x.ok, ms: x.ms, ...(pre ? { pre: true } : {}), ...(x.meta?.asOf ? { asOf: x.meta.asOf } : {}), ...(x.meta?.stale ? { stale: true, staleWhy: x.meta.staleWhy ?? null } : {}), ...(x.meta?.error ? { error: x.meta.error } : {}) });
-    }
+    for (const x of results) { obs.push({ tool: x.tool, args: x.args, text: x.text, pre }); steps.push({ tool: x.tool, args: x.args, ok: x.ok, ms: x.ms, ...(pre ? { pre: true } : {}) }); }
   };
   if (prefetch && maxSteps > 0) { const plan = prefetchPlan(q, kind.kind, names).slice(0, MAX_CALLS_PER_STEP + 1); if (plan.length) { await runCalls(plan, true); timing.prefetched = plan.length; } }
-  // THE EVIDENCE A NUMBER MAY REST ON: the question, the base context and what the tools returned. NOT the memory of earlier answers (a number looked up an
-  // hour ago is not a number looked up now) and not the check's own note (which names the flagged numbers, so it used to make them pass on the retry).
-  const evidence = () => `${q}\n${base}\n${obs.filter(o => o.real).map(o => o.text).join('\n')}`;
-  // DATA USED, by code: every real lookup with its as-of and stale flag; a warning for each that failed or came back stale; the unsupported numbers named
-  const closing = out => {
-    const du = dataUsed(steps.filter(s => s.error !== 'already called with these args' && s.error !== 'unknown tool').map(s => ({ label: stepLabel({ ...s, ok: true }), ok: s.ok, asOf: s.asOf ?? null, stale: !!s.stale, staleWhy: s.staleWhy ?? null, error: s.error ?? null })));
-    const still = out.check?.still ?? [], note = readerNote(still);
-    const tail = [...du.warnings, ...(note ? [note] : []), du.line].join('\n');
-    return { ...out, body: out.answer, answer: `${out.answer}\n\n${tail}`, dataUsed: du.line, warnings: [...du.warnings, ...(note ? [note] : [])] };
-  };
+  const evidence = () => `${q}\n${base}\n${memory}\n${obs.map(o => o.text).join('\n')}`;
   const late = () => now() - t0 > budgetMs * 0.6;
-  const done = (out, extra = {}) => ({ ...closing(out), ...extra, timing: { ...timing, totalMs: now() - t0 } });
+  const done = (out, extra = {}) => ({ ...out, ...extra, timing: { ...timing, totalMs: now() - t0 } });
   /** A reply with an answer -> the finished answer, or null to go round again (the check). */
   const finish = (j, round) => {
     const text = tidyAnswer(answerFromParts(j.answer));
@@ -447,13 +407,6 @@ export async function runAskAgent({ q, base, callModel, tools, today = '', maxSt
   }
   if (first) return done(fallback(limit));
   return { ok: false, error: 'the model did not return an answer', steps, model, rounds: limit, timing: { ...timing, totalMs: now() - t0 } };
-}
-
-/** A lookup's own as-of, stale flag and error, read from what the tool returned (a core view, a bar summary, a study): { asOf, stale, staleWhy, error }. */
-export function lookupMeta(v) {
-  if (!v || typeof v !== 'object' || Array.isArray(v)) return { asOf: null, stale: false, staleWhy: null, error: null };
-  const asOf = v.asOf ?? v.to ?? v.at ?? v.builtAt ?? v.date ?? (Number.isFinite(v.ageMin) ? `${v.ageMin} min ago` : null);
-  return { asOf: asOf == null ? null : String(asOf), stale: v.stale === true, staleWhy: v.staleWhy ?? null, error: v.ok === false && v.error ? String(v.error).slice(0, 300) : null };
 }
 
 /** The deep write's instruction (the deeper model sees everything gathered and writes once). */

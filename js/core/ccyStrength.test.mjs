@@ -55,7 +55,7 @@ console.log('ccyStrength core: anchored ok');
 
 // core-ccys-3: the today window (since 00:00 London, owner 2026-12-03); the since-the-open readers are checked on today; the reader mappers
 import { todayRows, deskOcFromCore, VERSION, ANCHORED } from './ccyStrength.js';
-assert.equal(VERSION, 'core-ccys-4'); assert.equal(ANCHORED.today, 'TODAY');
+assert.equal(VERSION, 'core-ccys-3'); assert.equal(ANCHORED.today, 'TODAY');
 const tdy = [['GBP', 1.1], ['AUD', 0.8], ['CAD', 0.3], ['USD', 0.1], ['NZD', -0.1], ['JPY', -0.4], ['CHF', -0.7], ['EUR', -1.1]];
 const anchoredT = { ...anchored, windows: { ...anchored.windows, TODAY: { available: true, label: 'since 00:00 London (today)', anchor: '2026-12-02T00:00:00.000Z', from: '2026-12-02T00:00:00.000Z', to: '2026-12-02T14:00:00.000Z', elapsedH: 14, varShare: 0.74, unitBasis: 'seasonal', pairs: 28, unitPct: 0.11, scores: sc(tdy), leader: 'GBP', laggard: 'EUR', spread: 2.2 } } };
 const coreT = coreStore(strength, now, { anchored: anchoredT });
@@ -66,9 +66,7 @@ assert.deepEqual(coreT.data.ccys.AUD.fxday, coreA.data.ccys.AUD.fxday, 'fxday un
 assert.equal(coreA.data.windows.today.available, false, 'a payload without TODAY says so');
 // the live layer's rows (market-live .ccy): same shape as before, σ, strongest first; 28 pairs -> 7 per currency
 const tr = todayRows(coreT);
-// core-ccys-4: the two ends carry `clear` (the gap to the next currency against the window's noise floor; no bars here, so the stated 0.25 constant)
-assert.deepEqual(tr[0], { ccy: 'GBP', score: 1.1, rank: 1, pairs: 7, clear: true }); assert.equal(tr.at(-1).ccy, 'EUR'); assert.equal(tr.at(-1).clear, true); assert.equal(tr.length, 8);
-assert.deepEqual(tr[1], { ccy: 'AUD', score: 0.8, rank: 2, pairs: 7 }, 'the middle rows are unchanged');
+assert.deepEqual(tr[0], { ccy: 'GBP', score: 1.1, rank: 1, pairs: 7 }); assert.equal(tr.at(-1).ccy, 'EUR'); assert.equal(tr.length, 8);
 assert.deepEqual(tr.map(r => r.rank), [1, 2, 3, 4, 5, 6, 7, 8]);
 assert.deepEqual(todayRows(coreA), [], 'no today window: empty (no fallback)'); assert.deepEqual(todayRows(dead), []); assert.deepEqual(todayRows(null), []);
 // the desk card's rows: { cur, avg (%), n }
@@ -88,44 +86,9 @@ console.log('ccyStrength core: today ok');
   assert.deepEqual(s.ccys.slice(0, 3).map(r => r.ccy), ['CHF', 'USD', 'AUD']);
   assert.deepEqual(s.missing, ['today']);
   assert.equal(s.windows.london.leader, 'CHF');
-  assert.match(londonSnapLine(s), /^CHF \+2\.10, USD \+0\.20, AUD -1\.90 typical moves \(core currency strength, since 08:00 London/);   // the unit named for what it is (2026-12-22); numbers unchanged
+  assert.match(londonSnapLine(s), /^CHF \+2\.10σ, USD \+0\.20σ, AUD -1\.90σ \(core currency strength, since 08:00 London/);
   assert.equal(londonSnapLine(null), null);
   console.log('ccyStrength core: london snapshot ok');
-}
-
-// core-ccys-4 (2026-12-22): the unit named for what it is, a noise floor under every named leader, each window says whether it is adjusted for time of day
-{
-  const { UNIT, NOISE_FALLBACK, m5Noise, clearEnds, coreStore: cs, todayRows: trows } = await import('./ccyStrength.js');
-  const { PAIRS } = await import('../ccyStrengthCore.js');
-  assert.equal(coreT.data.unit, 'typical moves'); assert.equal(coreT.data.unitWas, 'σ'); assert.equal(coreT.data.unitChanged, '2026-12-22'); assert.equal(coreT.data.headline, 'today');
-  assert.match(UNIT.definition, /median absolute move/); assert.match(UNIT.definition, /0\.67/);
-  assert.deepEqual(coreT.data.ccys.GBP.today, { score: 1.1, rank: 1, pct: 0.121 }, 'no score changed with the unit\'s name');
-  // rolling windows say they are NOT adjusted for time of day; the anchored ones (seasonal unit) say they are
-  assert.equal(coreT.data.windows.d1.adjusted, false); assert.match(coreT.data.windows.d1.adjustedNote, /not adjusted for time of day/);
-  assert.equal(coreT.data.windows.today.adjusted, true);
-  // no bars passed in: the floor is the stated constant, and says so
-  assert.deepEqual(coreT.data.windows.today.noise, { floor: NOISE_FALLBACK, basis: 'constant' });
-  assert.deepEqual(coreT.data.windows.today.lead, { leader: 'GBP', laggard: 'EUR', gapTop: 0.3, gapBottom: 0.4 });
-  // clearEnds: named only past the floor
-  const sc8 = [['A', 1.0], ['B', 0.9], ['C', 0.2], ['D', 0], ['E', -0.1], ['F', -0.3], ['G', -0.6], ['H', -1.1]].map(([ccy, score]) => ({ ccy, score }));
-  assert.deepEqual(clearEnds(sc8, 0.25), { leader: null, laggard: 'H', gapTop: 0.1, gapBottom: 0.5 }, 'A leads B by 0.1, inside a 0.25 floor: no clear leader');
-  assert.deepEqual(clearEnds(sc8, 0.05), { leader: 'A', laggard: 'H', gapTop: 0.1, gapBottom: 0.5 });
-  assert.deepEqual(clearEnds(sc8, 0.6), { leader: null, laggard: null, gapTop: 0.1, gapBottom: 0.5 });
-  assert.deepEqual(clearEnds([], 0.25), { leader: null, laggard: null, gapTop: null, gapBottom: null });
-  // m5Noise: the median across pairs of each pair's median |5-minute log move|, in %; too few pairs or bars -> null
-  const t0 = Date.parse('2026-12-02T10:00:00Z'), mk = step => Array.from({ length: 60 }, (_, i) => ({ t: t0 + i * 300e3, c: 1 + (i % 2 ? step : 0) }));
-  const bars = Object.fromEntries(PAIRS.map((p, k) => [p, { m5: mk(k < 14 ? 0.0002 : 0.0004) }]));
-  const nf = m5Noise(bars); assert.equal(nf.pairs, 28); assert.ok(nf.pct > 0.019 && nf.pct < 0.041, String(nf.pct));
-  assert.equal(m5Noise({ [PAIRS[0]]: { m5: mk(0.0002) } }), null); assert.equal(m5Noise(null), null);
-  // with the bars, the floor is measured: the typical 5-minute move of a pair in the window's unit (unitPct), so a short window has a bigger floor
-  const quiet = cs(strength, now, { anchored: anchoredT, bars });
-  const f1 = quiet.data.windows.h4.noise, fw = quiet.data.windows.w1.noise;
-  assert.equal(f1.basis, 'm5-bars'); assert.ok(f1.floor > fw.floor, `${f1.floor} > ${fw.floor}`);
-  assert.equal(f1.floor, Math.max(0.01, Math.round((nf.pct / quiet.data.windows.h4.unitPct) * 100) / 100));
-  // todayRows: an end inside the floor is flagged not clear (the live layer then does not nudge "new strongest")
-  const tight = { ok: true, data: { windows: { today: { available: true, pairs: 28, lead: { leader: null, laggard: 'EUR' } } }, ccys: Object.fromEntries(tdy.map(([c, s], i) => [c, { today: { score: s, rank: i + 1 } }])) } };
-  assert.equal(trows(tight)[0].clear, false); assert.equal(trows(tight).at(-1).clear, true);
-  console.log('ccyStrength core: unit, noise floor and adjustment ok');
 }
 
 // the quant check (js/core/quality.js): a bad tick in one cross fails its triangles and is dropped; a stuck quote warns; consistent bars pass

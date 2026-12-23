@@ -14,9 +14,8 @@
 //   - word budgets per field; a field that ends empty falls back to the edition's own text (the page reads e.editor field by field).
 // Pure; tested in js/jarvis/helixEditorCore.test.mjs. The server half (one call, the switch, the store) is in js/jarvis/helixLetter.js.
 import { missingContext } from './helixStoryCore.js';      // the story's context rules, reused (2026-12-19)
-import { contradictions, factsPrompt, issueLine } from './helixConsistency.js';      // the one consistency check (2026-12-22)
 
-export const EDITOR_VERSION = 5;      // 5: quote the core (core_facts in the pack, the consistency guard; 2026-12-22). 4: the human-not-hype brief and guards (2026-12-12)
+export const EDITOR_VERSION = 4;      // 4: the human-not-hype brief and guards (2026-12-12)
 // earlier: 2: the evening story (no desk story) is written too; 3: previous issue by morning/evening order (v2 runs took the wrong one)
 const fin = Number.isFinite;
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -70,12 +69,10 @@ export function guardText(text, allowed) {
  * The pack the Editor reads: the edition's own numbers and words, trimmed to what a writer needs (about 6-9k tokens). prev = the previous edition's index entry
  * (for the follow-up on its open question), or null.
  */
-export function editorPack(e, prev = null, facts = null) {
+export function editorPack(e, prev = null) {
   const md = e.markets ?? [];
   return {
     edition: { date: e.date, part: e.part },
-    // THE CORE FACTS (owner 2026-12-22): the site's own risk word, credit sentence, forecast ranges, rates and evidence grades; the Editor quotes them (rule 8)
-    ...(facts ? { core_facts: factsPrompt(facts, { published: true }) } : {}),
     programmeHeadline: e.story?.headline || e.standfirst?.[1] || e.standfirst?.[0] || null,
     story: e.story ? { headline: e.story.headline, say: e.story.say, against: e.story.against, question: e.story.question, stories: e.story.stories } : null,
     lead: e.lead ?? [],
@@ -134,7 +131,6 @@ HARD RULES (a pure-code checker deletes any sentence that breaks them):
 4. PLAIN ENGLISH: short sentences. Explain any term a non-trader would not know the first time it appears, in a few words (e.g. "basis point (a hundredth of a percentage point)"). Write tickers the way people say them: WTI crude, the S&P 500, euro-dollar (EUR/USD).
 5. HONEST: if the market picture is muddled, say so in a line. Do not oversell. But never comment on the data itself (what the desk did not say, missing lists, tallies that differ, its notes): if something is missing, leave it out.
 6. British spelling. No exclamation marks. No emojis.
-8. QUOTE THE CORE: core_facts holds the site's own words and figures. The risk word is the core's and no other (never call the mood risk-on or risk-off unless core_facts does; today's moves are "today so far", not a risk word). Credit is either left out or carried by the core credit sentence word for word, with no description of your own. A day's expected range is the forecast median day range from core_facts, with its date. A policy rate or 2-year figure is the one in core_facts. Never write "high-conviction", "a clear edge" or the like about a market that is not graded validated rule, and never state the call on a market. Never write that a market moved ON or AFTER a piece of news ("oil rose on a tanker attack"): say what moved, and what printed in the same window.
 7. A NUMBER NEVER TRAVELS ALONE: never write a stock number (a cushion near zero, reserves at a low) without what is flowing beside it. For the money markets, read the gauges through plumbing_read: say whether the Fed is adding and whether the cash is getting through, and say a step changed only when it says changed. A level above the floor on a month-end or mid-month date is the calendar, not a warning.
 
 OUTPUT: JSON only, no prose around it, exactly this shape:
@@ -163,7 +159,7 @@ const fit = (s, n) => { const w = String(s ?? '').trim().split(/\s+/); return w.
  * The Editor's reply through the guards. out = the parsed JSON. Returns { v, fields, dropped, ok }: fields holds only what survived (a missing field = the page
  * keeps the edition's own text); ok = the core of the edit survived (a headline and at least two of the three).
  */
-export function applyEditor(out, pack, { rules = [], facts = null } = {}) {
+export function applyEditor(out, pack, { rules = [] } = {}) {
   const allowed = allowedNumbers(pack), dropped = [], g = (t, n, where) => { const r = guardText(t, allowed); r.dropped.forEach(d => dropped.push({ ...d, where })); return r.text ? fit(r.text, n) : ''; };
   const f = {};
   const head = g(out?.headline, BUDGET.headline, 'headline'); if (head) f.headline = head.replace(/[.]$/, '');
@@ -190,7 +186,6 @@ export function applyEditor(out, pack, { rules = [], facts = null } = {}) {
   if (out?.chart && (pack.charts ?? []).some(c => c.key === out.chart.key)) { const cap = g(out.chart.caption, BUDGET.caption, 'chart.caption'); f.chart = { key: out.chart.key, title: g(out.chart.title, BUDGET.title, 'chart.title') || null, caption: cap || null }; }
   const so = g(out?.signoff, BUDGET.signoff, 'signoff'); if (so && !numbersIn(so).length) f.signoff = so;
   contextGuard(f, rules, dropped);
-  consistencyGuard(f, facts, dropped);
   return { v: EDITOR_VERSION, fields: f, dropped: dropped.slice(0, 40), ok: !!(f.headline && (f.three?.length ?? 0) >= 2) };
 }
 
@@ -208,21 +203,6 @@ export function contextGuard(f, rules, dropped) {
   if (f.story) { const t = [f.story.title, f.story.text, ...(f.story.cards ?? []).map(c => `${c.title}. ${c.text}`)].filter(Boolean).join(' '), m = miss(t); if (m.length) { note('story', t, m); delete f.story; } }
   if (f.chapters) for (const [id, c] of Object.entries(f.chapters)) { const t = `${c.title ?? ''}. ${c.text}`, m = miss(t); if (m.length) { note(`ch:${id}`, t, m); delete f.chapters[id]; } }
   for (const k of ['followUp', 'word', 'chart']) { const t = f[k]?.answer ?? f[k]?.text ?? f[k]?.caption ?? '', m = t ? miss(t) : []; if (m.length) { note(k, t, m); delete f[k]; } }
-}
-
-/**
- * QUOTE THE CORE (2026-12-22, js/jarvis/helixConsistency.js): a field that contradicts the day's core facts (a risk word that is not the core's, credit without
- * the core sentence, a range or rate figure that is not the core's, conviction words on a market not graded validated rule, a move said to happen ON or AFTER
- * an event) is dropped whole, like a field that loses its context: the page then prints the programme's own words for it. Mutates f; pushes to dropped.
- */
-export function consistencyGuard(f, facts, dropped) {
-  if (!facts) return;
-  const bad = t => contradictions([['field', t]], facts), note = (where, t, xs) => dropped.push({ s: clip(t, 160), why: `contradicts the core: ${xs.slice(0, 2).map(x => issueLine({ ...x, where })).join(' | ').slice(0, 300)}`, where });
-  { const t = [f.headline, f.dek].filter(Boolean).join('. '), xs = t ? bad(t) : []; if (xs.length) { note('headline', t, xs); delete f.headline; delete f.dek; } }
-  if (f.three) f.three = f.three.filter((x, i) => { const t = [x.title, x.text, x.watch].filter(Boolean).join('. '), xs = bad(t); if (xs.length) note(`three${i}`, t, xs); return !xs.length; });
-  if (f.story) { const t = [f.story.title, f.story.text, ...(f.story.cards ?? []).map(c => `${c.title}. ${c.text}`)].filter(Boolean).join(' '), xs = bad(t); if (xs.length) { note('story', t, xs); delete f.story; } }
-  if (f.chapters) for (const [id, c] of Object.entries(f.chapters)) { const t = `${c.title ?? ''}. ${c.text}`, xs = bad(t); if (xs.length) { note(`ch:${id}`, t, xs); delete f.chapters[id]; } }
-  for (const k of ['followUp', 'word', 'chart']) { const t = f[k]?.answer ?? f[k]?.text ?? f[k]?.caption ?? '', xs = t ? bad(t) : []; if (xs.length) { note(k, t, xs); delete f[k]; } }
 }
 
 /** Quick reading stats for the compare view: words, average sentence length. */
@@ -243,7 +223,7 @@ export function printClean(t) {
     [/\b(\d+(?:\.\d+)?) percent\b/g, '$1%'], [/\b(\d+(?:\.\d+)?) basis points\b/g, '$1bp'], [/\bten o'clock New York time\b/g, '10:00 New York']];
   for (const [a, b] of R) s = s.replace(a, b);
   // the spoken lead-ins that announce a chapter ("Starting with the markets.", "The bigger picture.", "What drove it, from the news wire.")
-  s = s.replace(/^(Starting with [^.]{0,40}\.|The bigger picture\.|Volatility\.|Rates\.|Positioning, and where the options sit\.|Market tone[:.])\s*/i, '');
-  s = s.replace(/^What drove it, from the news wire\.\s*/i, '').replace(/^Headlines in the window\.\s*/i, '');
+  s = s.replace(/^(Starting with [^.]{0,40}\.|The bigger picture\.|Volatility\.|Rates\.|Positioning, and where the options sit\.|Market tone:)\s*/i, '');
+  s = s.replace(/^What drove it, from the news wire\.\s*/i, '');
   return s.charAt(0).toUpperCase() + s.slice(1);
 }

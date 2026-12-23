@@ -1,17 +1,14 @@
 // Tests for js/terminal/broadcastPanels.js: the wide broadcast's market-wide panels (tone, wire, curve, bias board, bias against the day).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toneData, toneText, wireItems, wireText, curveText, biasText, biasDay, biasDayText, windowItems, windowText, headlineClaims } from './broadcastPanels.js';
+import { toneData, toneText, wireItems, wireText, curveText, biasText, biasDay, biasDayText } from './broadcastPanels.js';
 
-// the core's risk-state envelope (js/core/riskState.js), cut to what the tone scene reads
-const CORE_RISK = (direction, score) => ({ ok: true, stale: false, data: { direction, score, issue: { date: '2026-12-22' }, components: { vixLevel: { asOf: '2026-12-21T23:59:00.000Z' }, spxTrend: { asOf: '2026-12-22T00:00:00.000Z' } }, alarm: { level: 'CALM' } } });
-test('market tone: the core risk state with its date, then today so far, the flags that are on, strongest and weakest currency', () => {
+test('market tone: the tape, the flags that are on, strongest and weakest currency', () => {
   const ml = { tape: { label: 'risk-off', score: -0.27, legs: { havens: 0.62 } }, ccy: [{ ccy: 'USD', score: -1.07 }, { ccy: 'CHF', score: 1.79 }, { ccy: 'EUR', score: 0.1 }, { ccy: 'AUD', score: -0.9 }] };
   const fl = { total: 6, flags: [{ label: 'VIX elevated', on: true, detail: 'VIX 26.4' }, { label: 'Credit wide', on: false }] };
-  const d = toneData(ml, fl, { level: 143.6, z: -0.38, trend: 'falling', asOfDate: '2026-11-23' }, CORE_RISK('risk-off', -0.75));
+  const d = toneData(ml, fl, { level: 143.6, z: -0.38, trend: 'falling', asOfDate: '2026-11-23' });
   assert.equal(d.ccy[0].ccy, 'CHF');
-  assert.equal(d.label, 'risk-off', 'the label is the core word'); assert.equal(d.tape, 'risk-off', 'the live tape keeps its own label, for the panel only');
-  assert.equal(toneText(d), 'Market tone. Core risk state: risk-off, score minus 0.75 on a scale of minus 2 to plus 2 (closes of 21 December). Today so far the haven currencies are up 0.6 typical moves, measured since the open. One of six stress flags is on: VIX elevated. The strongest currency today is the Swiss franc, the weakest the US dollar.');
+  assert.equal(toneText(d), 'Market tone: risk-off, led by the havens up. One of six stress flags is on: VIX elevated. The strongest currency today is the Swiss franc, the weakest the US dollar.');
   assert.equal(toneData(null, null, null), null);
 });
 
@@ -92,48 +89,8 @@ test('the bias against the day: from 07:00, judged against a quarter of the usua
 });
 
 test('market tone with no stress flag on is said as prices moving, not stress (7 Dec 2026)', () => {
-  const t = toneText(toneData({ tape: { score: -0.57, label: 'risk-off', legs: { equities: -1.9, havens: 0.02, commodityFx: 0.21, gold: -0.81 } }, ccy: [] }, { flags: [{ label: 'VIX elevated', on: false }], total: 6 }, null, CORE_RISK('neutral', 0)));
-  assert.equal(t, "Market tone. Core risk state: neutral, score 0.00 on a scale of minus 2 to plus 2 (closes of 21 December). Today so far equities are down 1.9 typical moves and gold is down 0.8 typical moves, measured since the open. None of the six stress flags is on, so today's moves are prices moving, not stress building.");
-});
-
-test('22 Dec 2026: a risk-off live tape never becomes the tone; the word is the core\'s, and with no core answer no risk word is said', () => {
-  const ml = { tape: { score: -0.4, label: 'risk-off', legs: { equities: -0.2, havens: 0.7, commodityFx: -0.1, gold: -0.6 } }, ccy: [] }, fl = { flags: [{ label: 'VIX elevated', on: false }], total: 6 };
-  const d = toneData(ml, fl, null, CORE_RISK('neutral', 0)), t = toneText(d);
-  assert.doesNotMatch(t, /risk-off|risk-on|led by/i, t);
-  assert.match(t, /^Market tone\. Core risk state: neutral, .*\(closes of 21 December\)\. Today so far the haven currencies are up 0\.7 typical moves and gold is down 0\.6 typical moves/);
-  const none = toneText(toneData(ml, fl, null, null));
-  assert.doesNotMatch(none, /risk-off|risk-on|neutral/i, none);
-  assert.match(none, /The core risk state is not available\. Today so far/);
-  // a withheld core direction (a failed quality check) says no word either
-  assert.doesNotMatch(toneText(toneData(ml, fl, null, CORE_RISK(null, null))), /risk-off|risk-on|neutral/i);
-});
-
-// /api/moved-why's movers, cut to what the panel reads (the 22 Dec session)
-const MW = { at: '2026-12-22T23:25:00Z', movers: [
-  { id: 'WTI', label: 'WTI crude', group: 'energy', unit: 'pct', move: 3.331, z: 0.95, causes: [
-    { kind: 'news', time: '01:05', timing: 'earlier in the session', text: 'WTI holds losses near $81.50 despite Middle East shipping attacks (FXStreet, tier 2)', react: -0.237, noReact: true, against: false },
-    { kind: 'news', time: '13:38', timing: 'later in the session', text: 'Oil prices jump more than 3% on escalating Middle East attacks - Reuters (Finnhub/Reuters, tier 1)', react: 0.544, noReact: false, against: false },
-    { kind: 'news', time: '09:14', timing: 'earlier in the session', text: 'UKMTO says tanker hit off Iraq on Monday, Iraq says oil tanker struck by projectile - Reuters (Finnhub/Reuters, tier 1)', react: 0.364, noReact: false, against: false }] },
-  { id: 'GOLD', label: 'Gold', group: 'metal', unit: 'pct', move: -0.86, z: -0.6, causes: [
-    { kind: 'news', time: '06:10', timing: 'earlier in the session', text: 'Gold at three-week low; softness tied to waiting on US PCE inflation data (FXStreet, tier 2)', react: -0.1, noReact: false, against: false },
-    { kind: 'news', time: '07:30', timing: 'at the move', text: 'Gold rallies as dollar eases (FXStreet, tier 2)', react: 0.2, noReact: false, against: true }] },
-  { id: 'US10Y', label: 'US 10-year', group: 'yield', unit: 'bp', move: 4, causes: [{ kind: 'news', time: '14:00', text: 'Treasury auction result (Reuters, tier 1)', react: 1 }] }] };
-test('HEADLINES IN THE WINDOW: fed from moved-why, the no-reaction and against items skipped, a headline that asserts a cause skipped, timing said, no cause', () => {
-  const w = windowItems(MW);
-  assert.deepEqual(w.items.map(x => [x.key, x.time]), [['WTI', '09:14']], 'the no-reaction item and the "jump on attacks" headline are skipped; gold has nothing left');
-  assert.deepEqual(w.skipped, { noReact: 1, against: 1, cause: 2, unsafe: 0 });
-  const t = windowText(w);
-  assert.match(t, /^Headlines in the window\. These are what printed around the session's largest moves, a record of timing, not a tested cause\./);
-  assert.match(t, /At 09:14 London, the wire carried: UKMTO says tanker hit off Iraq on Monday, Iraq says oil tanker struck by projectile\. In the 30 minutes after, WTI crude moved up 0\.36 percent\. On the session WTI crude is up 3\.3 percent\./);
-  assert.doesNotMatch(t, /What drove it|pressure|tied to|jump more than/i);
-  assert.equal(windowText(windowItems({ movers: [] })), ''); assert.equal(windowText(windowItems(null)), '');
-  // the panel's own filter: the story's causal check plus the wire's verbs
-  for (const h of ['Rising Saudi exports and Red Sea shipping attacks pressure crude lower', 'Gold at three-week low; softness tied to waiting on US PCE inflation data', 'Wider Japanese trade deficit from energy costs weighs on the yen', 'BOJ hike drives yen rebound; dollar slips from 21-month high', 'Stocks slide as AI sentiment falters again, Middle East attacks push up oil prices', 'Hot CPI lifts the dollar']) assert.equal(headlineClaims(h), 'cause', h);
-  for (const h of ['UKMTO says tanker hit off Iraq on Monday', 'Japanese core CPI indicators released', 'Fed holds rates at 4.125 percent', 'ECB publishes account of December meeting']) assert.equal(headlineClaims(h), null, h);
-});
-test('market tone (old signature): the flags that are on, strongest and weakest currency, still read without a tape', () => {
-  const d = toneData(null, { total: 6, flags: [{ label: 'VIX elevated', on: true }] }, null, null);
-  assert.equal(toneText(d), 'Market tone. One of six stress flags is on: VIX elevated.');
+  const t = toneText(toneData({ tape: { score: -0.57, label: 'risk-off', legs: { equities: -1.9, havens: 0.02, commodityFx: 0.21, gold: -0.81 } }, ccy: [] }, { flags: [{ label: 'VIX elevated', on: false }], total: 6 }, null));
+  assert.equal(t, 'Market tone: risk-off, led by equities down and gold down. None of the six stress flags is on, so this is prices moving, not stress building.');
 });
 
 test('the news wire says the measured move of the market each story touched, once per market (7 Dec 2026)', () => {

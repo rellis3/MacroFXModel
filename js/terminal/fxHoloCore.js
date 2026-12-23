@@ -1,5 +1,5 @@
-// js/terminal/fxHoloCore.js: the pure maths behind Jarvis's FX MATRIX hologram (js/terminal/jarvisViewFxMatrix.js). Reads the terminal's ONE strength read (js/terminal/ccyStrengthRead.js
-// fromCore: the core dataset; eight currencies, today plus 1H / 4H / 1D / 1W, scores in typical moves that sum to zero, rank 1 = strongest) through fxMatrixCore's strengthTable, and builds
+// js/terminal/fxHoloCore.js: the pure maths behind Jarvis's FX MATRIX hologram (js/terminal/jarvisViewFxMatrix.js). Reads the payload of /api/ccy-strength (js/ccyStrengthCore.js:
+// eight currencies, four windows 1H / 4H / 1D / 1W, scores in sigma that sum to zero, rank 1 = strongest) through fxMatrixCore's strengthTable, and builds
 //   holoModel(payload)        the windows that have data, each currency's score / rank per window and its "stronger / weaker lately" word
 //   windowState(model, key)   one window: the currencies in strength order (grid order), their scores, and the biggest pair gap (strongest over weakest)
 //   heightOf(v)               a cell's column height: linear in sigma (one shared scale for every window, so a morph compares like with like), capped and MARKED as capped
@@ -14,7 +14,7 @@ const fin = v => v != null && v !== '' && Number.isFinite(+v);
 export const PER_SIGMA = 0.36;          // world units of column height per 1 sigma
 export const CAP_SIGMA = 5;             // a gap beyond this is drawn at the cap and marked as capped
 export const SPOKEN = { USD: 'the dollar', EUR: 'the euro', GBP: 'sterling', JPY: 'the yen', CHF: 'the Swiss franc', CAD: 'the Canadian dollar', AUD: 'the Australian dollar', NZD: 'the New Zealand dollar' };
-export const OVER = { TODAY: 'so far today', '1H': 'over the last hour', '4H': 'over the last four hours', '1D': 'over the last day', '1W': 'over the last week' };
+export const OVER = { '1H': 'over the last hour', '4H': 'over the last four hours', '1D': 'over the last day', '1W': 'over the last week' };
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 /** Signed sigma for display: "+1.2" / "-0.4" / "0.0"; "n/a" for a missing value. */
 export const sg = v => (!fin(v) ? 'n/a' : Math.abs(v) < 0.05 ? '0.0' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`);
@@ -29,16 +29,15 @@ export function holoModel(payload) {
     for (const row of t.rows) { const cell = row.cells[c.key]; if (cell && fin(cell.score)) { s[row.ccy] = +cell.score; r[row.ccy] = fin(cell.rank) ? +cell.rank : null; n++; } }
     const available = !!c.available && n >= 2;
     score[c.key] = s; rank[c.key] = r;
-    // leader / laggard: named only past the window's noise floor (js/core/ccyStrength.js lead); null = no clear leader / laggard
-    return { key: c.key, available, flat: !!c.flat, reason: available ? null : (c.reason ?? 'no data for this window'), unitPct: fin(c.unitPct) ? +c.unitPct : null, from: c.from ?? null, to: c.to ?? null, leader: c.leader ?? null, laggard: c.laggard ?? null };
+    return { key: c.key, available, flat: !!c.flat, reason: available ? null : (c.reason ?? 'no data for this window'), unitPct: fin(c.unitPct) ? +c.unitPct : null, from: c.from ?? null, to: c.to ?? null };
   });
   const turning = Object.fromEntries(t.rows.map(r => [r.ccy, r.turning ?? null]));
   const ccys = t.rows.map(r => r.ccy);
   return { ok: true, ccys, windows, score, rank, turning, asOf: t.asOf, closed: t.closed, closeLabel: t.closeLabel, anyAvailable: windows.some(w => w.available) };
 }
 
-/** The window the view opens on: today when it has data (the terminal board's headline window), else 1D, else the first window that does; null when none. */
-export const defaultWindow = m => (!m?.ok ? null : m.windows.find(w => w.key === 'TODAY' && w.available)?.key ?? m.windows.find(w => w.key === '1D' && w.available)?.key ?? m.windows.find(w => w.available)?.key ?? null);
+/** The window the view opens on: 1D when it has data (as the terminal board does), else the first window that does; null when none. */
+export const defaultWindow = m => (!m?.ok ? null : m.windows.find(w => w.key === '1D' && w.available)?.key ?? m.windows.find(w => w.available)?.key ?? null);
 /** The shortest window with data that actually moved (the SHOW scene's window); falls back to the shortest with data. */
 export const shortestWindow = m => (!m?.ok ? null : m.windows.find(w => w.available && !w.flat)?.key ?? m.windows.find(w => w.available)?.key ?? null);
 
@@ -56,7 +55,7 @@ export function windowState(m, key) {
   const has = order.filter(c => fin(sc[c]));
   const hi = has[0], lo = has[has.length - 1], gap = hi && lo && hi !== lo ? sc[hi] - sc[lo] : 0;
   const rank = Object.fromEntries(order.map((c, i) => [c, m.rank[key]?.[c] ?? (fin(sc[c]) ? i + 1 : null)]));
-  return { key, order, idx, score, rank, missing: ccys.filter(c => !fin(sc[c])), biggest: gap > 0.05 ? { a: hi, b: lo, v: gap } : null, flat: w.flat || gap <= 0.05, unitPct: w.unitPct, from: w.from, to: w.to, leader: w.leader ?? null, laggard: w.laggard ?? null };
+  return { key, order, idx, score, rank, missing: ccys.filter(c => !fin(sc[c])), biggest: gap > 0.05 ? { a: hi, b: lo, v: gap } : null, flat: w.flat || gap <= 0.05, unitPct: w.unitPct, from: w.from, to: w.to };
 }
 
 /** Column height for a gap of v sigma: linear, sign kept, capped at CAP_SIGMA and flagged so the view can mark it. NaN -> 0. */
@@ -110,7 +109,7 @@ export function placeLabels(items, { tries = 2, pad = 2, W = Infinity, H = Infin
  * hour (Helix evening 27 Nov 2026, a US half day), so the line reads the day when it has data. opts = { evening }.
  */
 export const scriptWindow = (m, { evening = false } = {}) => ((evening || m?.closed) && m?.windows?.some(w => w.key === '1D' && w.available) ? '1D' : shortestWindow(m));
-const OVER_CLOSED = { TODAY: 'over the day, into the close', '1H': 'in the last hour before the close', '4H': 'over the last four hours into the close', '1D': 'over the day, into the close', '1W': 'over the week, into the close' };
+const OVER_CLOSED = { '1H': 'in the last hour before the close', '4H': 'over the last four hours into the close', '1D': 'over the day, into the close', '1W': 'over the week, into the close' };
 /** The SHOW line: 2-3 plain sentences over the window scriptWindow picks. null when there is nothing to say. No forecast words. */
 export function fxgridScript(m, opts = {}) {
   const key = scriptWindow(m, opts), ws = windowState(m, key); if (!ws) return null;
@@ -118,13 +117,8 @@ export function fxgridScript(m, opts = {}) {
   if (ws.flat || !ws.biggest) return `${cap1(over)}, the eight major currencies have barely moved against each other, so the matrix lies flat. This describes what has happened, not a forecast.`;
   const { a, b, v } = ws.biggest, name = c => SPOKEN[c] ?? c;
   const second = ws.order.filter(c => !ws.missing.includes(c))[1];
-  // a leader or laggard is NAMED only past the window's noise floor (the board's own rule); inside it the line says there is no clear one
-  const lead = ws.leader === a, lag = ws.laggard === b;
-  let s = lead && lag ? `${cap1(over)}, ${name(a)} is the strongest of the eight major currencies and ${name(b)} the weakest.`
-    : lead ? `${cap1(over)}, ${name(a)} is the strongest of the eight major currencies; none is clearly the weakest.`
-    : lag ? `${cap1(over)}, no currency is clearly the strongest of the eight; ${name(b)} is the weakest.`
-    : `${cap1(over)}, no currency is clearly the strongest or the weakest of the eight: the top and the bottom of the board sit inside its noise.`;
-  s += ` The widest gap on the grid is ${name(a)} against ${name(b)}, about ${v.toFixed(1)} typical moves.`;
-  if (lead && second && second !== b) s += ` ${cap1(name(second))} is next strongest.`;
+  let s = `${cap1(over)}, ${name(a)} is the strongest of the eight major currencies and ${name(b)} the weakest.`;
+  s += ` That is the biggest gap on the grid: ${name(a)} has out-run ${name(b)} by about ${v.toFixed(1)} times a usual move.`;
+  if (second && second !== b) s += ` ${cap1(name(second))} is next strongest.`;
   return `${s} This describes what has happened, not a forecast.`;
 }

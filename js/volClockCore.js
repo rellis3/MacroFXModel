@@ -10,7 +10,7 @@
  *     Above the tag's upper edge the options price more movement than the forecast lines assume ("lines likely too tight"), below the lower edge
  *     less ("likely too wide"). It exists for the nine markets the Daily Read tags (js/dailyRead*, /api/daily-read).
  *   - The vol clock: how much of the forecast day's median range the session has used, against how much of the day has gone (the live layer's
- *     range state, which since 2026-12-22 is the core's one range-used number: today's high minus low over the fitted median, js/core/rangeUsed.js). While the FX week is shut it is the last completed session's range against that day's forecast median.
+ *     range state). While the FX week is shut it is the last completed session's range against that day's forecast median.
  * The ranking table adds every market the vol intelligence covers (realised-vol percentile, vol of vol, the IV term shape, IV minus realised).
  *
  * Evidence Book wording kept: iv-forecast (VALIDATED: implied vol forecasts the coming range better than realised-vol models), iv-ladder
@@ -101,8 +101,6 @@ export function buildVolClock({ dailyRead = null, intel = null, live = null, now
     setup: sp ? { date: sp.date, at: sp.setup.at ?? null, forecastAt: sp.setup.forecastAt ?? null } : null,
     lastSession: scored ? { date: scored.date } : null,
     tiles, rank, record: recordOf(dailyRead),
-    // range used is the core's one number (js/core/rangeUsed.js): its definition, the forecast's date and the forecast check travel with the board
-    rangeUsed: live?.state?.range ? { definition: live.state.range.definition ?? null, forecastDate: live.state.range.forecastDate ?? null, check: live.state.range.check ?? null, source: live.state.range.source ?? null } : null,
     noIv: rank.filter(x => x.ratio == null).length, counts: { tagged: tiles.length, total: rank.length },
     intelAt: intel?.computed_at ?? null, dailyReadAt: dailyRead?.updatedAt ?? null,
   };

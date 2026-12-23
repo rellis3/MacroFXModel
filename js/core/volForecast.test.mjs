@@ -65,15 +65,3 @@ assert.equal((await VF.readLatest(fake(JSON.stringify({ data: fc() })))).session
   assert.equal((await VF.readHitRates(k)).computed_at, 'y');
 }
 console.log('core vol-forecast: ok');
-
-await (async () => {
-  const { coreStore, instrumentOf, LADDER_FIELDS, FIELDS } = await import('./volForecast.js');
-  assert.deepEqual(LADDER_FIELDS, ['hl_p50', 'hl_p75', 'hl_p90']); assert.ok(FIELDS.includes('hl_median'), 'the older band stays for the readers that use it');
-  const inst = { vol_annual: 30.1, vol_pct: 94, hl_median: 2.88, hl_75: 3.56, oc_median: 1.4, oc_75: 2.35, oh_median: 1.4, oh_75: 2.35, ol_median: 1.4, ol_75: 2.35, ladder_flat: { hl_p50: 2.6, hl_p75: 3.49, hl_p90: 4.6, oh_p50: 1.16 } };
-  assert.deepEqual([instrumentOf('NQ', inst).hl_p50, instrumentOf('NQ', inst).hl_p75, instrumentOf('NQ', inst).hl_p90, instrumentOf('NQ', inst).hl_median], [2.6, 3.49, 4.6, 2.88]);
-  assert.deepEqual([instrumentOf('X', { hl_median: 1 }).hl_p50, instrumentOf('X', { hl_median: 1, ladder_flat: null }).hl_p75], [null, null]);
-  const now = Date.parse('2026-12-22T07:00:00Z'), env = coreStore({ session_date: '2026-12-22', computed_at: '2026-12-21T22:05:00Z', instruments: { NQ: inst, BAD: { ...inst, ladder_flat: { hl_p50: 3, hl_p75: 2 } } } }, now);
-  assert.equal(env.data.instruments.NQ.hl_p50, 2.6); assert.equal(env.data.sessionDate, '2026-12-22');
-  assert.equal(env.data.instruments.BAD.hl_p50, null, 'a ladder out of order is withheld like any other range line'); assert.match(env.data.instruments.BAD.withheld, /range lines out of order/);
-  assert.ok(env.notes.some(n => /hl_p50 is THE forecast median day range/.test(n)));
-})();

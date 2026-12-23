@@ -181,17 +181,13 @@ export function junctionOdds(table, { frame = 'L', minute, used, posFrac, unit =
     n: v[0], newHigh: { p: v[1], rw: v[4] }, newLow: { p: v[2], rw: v[5] }, extADR: v[3], extPx: fin(unit) ? v[3] * unit : null };
 }
 
-/** Plain words for a junction base rate. Both sides, both random walks, the sample size, and a caveat when it is thin.
- *  The scale is named for what it is (2026-12-22): the day's range over the median of the last sessions' ranges (ADR: up to 20 sessions, about 13 on the bars held), the scale this pre-registered
- *  table is cut on. It is NOT the site's range-used figure (js/core/rangeUsed.js: range over the forecast's fitted median day) and is not changed to it:
- *  the calibration record (prereg market-stats-live-odds-calibration) scores these cells as they are. */
-export function junctionWords(j, { minN = 30, adrN = null } = {}) {
-  const adr = `the median range of the last ${fin(adrN) ? `${adrN} ` : ''}sessions (ADR)`;
+/** Plain words for a junction base rate. Both sides, both random walks, the sample size, and a caveat when it is thin. */
+export function junctionWords(j, { minN = 30 } = {}) {
   if (!j) return '';
   const d = (a, b) => Math.round((a - b) * 100);
   const say = (lab, o) => `${lab} ${P0(o.p)} (random walk ${P0(o.rw)}, ${d(o.p, o.rw) >= 0 ? '+' : ''}${d(o.p, o.rw)}pp)`;
-  const head = `On the ${j.n} past days that stood here at ${j.fromLabel} — ${j.bucket}\u00d7 ${adr} travelled, price in the ${j.pos === 'mid' ? 'middle' : `${j.pos} third`} of it — what followed: ${say('a new high', j.newHigh)}, ${say('a new low', j.newLow)}.`;
-  const ext = fin(j.extADR) ? ` The typical push beyond the day's extreme was ${j.extADR.toFixed(2)}\u00d7 that ADR.` : '';
+  const head = `On the ${j.n} past days that stood here at ${j.fromLabel} — ${j.bucket}\u00d7 a normal range used, price in the ${j.pos === 'mid' ? 'middle' : `${j.pos} third`} of it — what followed: ${say('a new high', j.newHigh)}, ${say('a new low', j.newLow)}.`;
+  const ext = fin(j.extADR) ? ` The typical push beyond the day's extreme was ${j.extADR.toFixed(2)}\u00d7 a normal range.` : '';
   const thin = j.n < minN ? ` Only ${j.n} days: too few to lean on.` : '';
   return `${head}${ext}${thin} How far, not which way: both sides are shown because the cloud is symmetric by construction.`;
 }

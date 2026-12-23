@@ -18,8 +18,6 @@ function deps(over = {}) {
     ylOfficial: async () => [{ date: '2026-11-11', value: 4.05 }],
     YL: new Proxy({}, { get: () => ({ daily: { src: 'fred', id: 'X' } }) }),
     getSession: async () => { calls.session++; return { instruments: { EURUSD: { hl: 0.5, forecast: { hl_median: 0.6 }, bar_count: 12 } } }; },
-    // range used is the core's number (js/core/rangeUsed.js, 2026-12-22): the live layer is handed the core's data and never computes it
-    rangeUsed: async () => ({ definition: 'range used = high minus low over the fitted median day', check: { fitted: { share: 0.54, n: 1809 }, text: 'forecast check: median exceeded on 54% of 1,809 market-days (target 50%)' }, markets: { EURUSD: { used: 0.79, rangePct: 0.5, medianPct: 0.63, forecastDate: '2026-11-12', basis: 'hl_p50' } } }),
     strengthState: () => null,
     ...over } };
 }
@@ -32,8 +30,6 @@ test('a build assembles every part; one call to pricing and the bond functions; 
   assert.ok(a.indices.rows.NQ); assert.equal(a.indices.rows.NQ.ref, 100, 'the reference is the last COMPLETE daily bar, not the one in progress');
   assert.equal(a.yields.rows.length, 5);
   assert.equal(a.state.range.rows[0].name, 'EURUSD');
-  assert.equal(a.state.range.rows[0].used, 0.79, 'the core\'s number, not the session\'s hl / hl_median (0.83)'); assert.equal(a.state.range.source, '/api/core/range-used');
-  assert.match(a.state.range.check.text, /forecast check/); assert.match(a.state.range.definition, /fitted median/);
   assert.equal(a.state.corr.ok, false, 'no hourly bars yet: said, not faked');
   await L.get(); await L.get();
   assert.equal(calls.pricing, 1, 'viewers share one build');
@@ -94,11 +90,4 @@ test('mountLiveLayer registers GET /api/live-layer with no-store', async () => {
   const { d } = deps(); mountLiveLayer(app, d);
   let body, hdr = {}; await routes['/api/live-layer']({}, { set: (k, v) => { hdr[k] = v; }, json: b => { body = b; }, status: () => ({ json: b => { body = b; } }) });
   assert.equal(body.ok, true); assert.equal(hdr['Cache-Control'], 'no-store');
-});
-
-test('range used: no core rows means no figure (never the session\'s own hl / hl_median)', async () => {
-  const { d } = deps({ rangeUsed: async () => null }); const a = await makeLiveLayer(d).get();
-  assert.equal(a.state.range.ok, false); assert.match(a.state.range.error, /core range-used/);
-  const { d: d2 } = deps({ rangeUsed: async () => { throw new Error('core down'); } }); const b = await makeLiveLayer(d2).get();
-  assert.equal(b.state.range.ok, false); assert.equal(b.ok, true, 'the rest of the layer still builds');
 });

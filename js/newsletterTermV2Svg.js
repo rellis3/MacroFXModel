@@ -244,7 +244,7 @@ export function wheel(k, S, cx, cy, filterId) {
     o.push(`<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}" stroke="${col}" stroke-width="22" stroke-linecap="round" stroke-opacity=".9" filter="url(#${filterId})"/>`);
     if (fin(v4)) { const l4 = r0 + (rmax - 70 - r0) * Math.min(Math.abs(v4) / 2.5, 1), [x2, y2] = polar(cx, cy, l4, a); o.push(`<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${k.tx}" stroke-width="5" stroke-linecap="round" stroke-opacity=".85"/>`); }
     const [lx, ly] = polar(cx, cy, rmax + 44, a);
-    o.push(T(lx, ly + 6, c, { anchor: 'middle', size: 26, weight: 800, fill: k.tx }), T(lx, ly + 26, `${fmt(v1)}×`, { anchor: 'middle', size: 15, fill: col }));
+    o.push(T(lx, ly + 6, c, { anchor: 'middle', size: 26, weight: 800, fill: k.tx }), T(lx, ly + 26, `${fmt(v1)}σ`, { anchor: 'middle', size: 15, fill: col }));
   });
   return o.join('');
 }

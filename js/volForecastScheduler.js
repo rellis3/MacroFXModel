@@ -874,7 +874,7 @@ async function _buildSessionStatus() {
 
       instruments[cfg.name] = {
         ...sm,
-        forecast:    { hl_median: f.hl_median, hl_75: f.hl_75, oc_median: f.oc_median, oc_75: f.oc_75, hl_p50: f.ladder_flat?.hl_p50 ?? null, hl_p75: f.ladder_flat?.hl_p75 ?? null },   // hl_p50: the forecast median day range (core vol-forecast), what Helix quotes
+        forecast:    { hl_median: f.hl_median, hl_75: f.hl_75, oc_median: f.oc_median, oc_75: f.oc_75 },
         bar_time:    bar.time,
         anchor_time: bar.anchor_time,
         bar_count:   bar.bar_count,
@@ -930,7 +930,7 @@ async function _sessionRecordFor(sessionDate) {
       const bar = await fetchMidnightAnchoredBar(cfg.oandaInstrument, window);
       instruments[cfg.name] = {
         ...computeSessionMetrics(bar, f, bar.bars),
-        forecast:    { hl_median: f.hl_median, hl_75: f.hl_75, oc_median: f.oc_median, oc_75: f.oc_75, hl_p50: f.ladder_flat?.hl_p50 ?? null, hl_p75: f.ladder_flat?.hl_p75 ?? null },   // hl_p50: the forecast median day range (core vol-forecast), what Helix quotes
+        forecast:    { hl_median: f.hl_median, hl_75: f.hl_75, oc_median: f.oc_median, oc_75: f.oc_75 },
         bar_time: bar.time, anchor_time: bar.anchor_time, bar_count: bar.bar_count, complete: bar.complete,
       };
     } catch (err) { instruments[cfg.name] = { error: err.message }; }

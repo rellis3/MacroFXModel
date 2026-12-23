@@ -21,10 +21,6 @@ const NAME = { GOLD: 'Gold', SILVER: 'Silver', COPPER: 'Copper', PLATINUM: 'Plat
   SOYBEAN: 'Soybeans', WHEAT: 'Wheat', CORN: 'Corn', SUGAR: 'Sugar', NQ: 'Nasdaq', SPX500: 'S&P 500', US30: 'Dow', US2000: 'Russell 2000', DE30: 'DAX', UK100: 'FTSE 100', BTCUSD: 'Bitcoin' };
 export const instName = k => NAME[k] ?? (/^[A-Z]{6}$/.test(k) ? `${k.slice(0, 3)}/${k.slice(3)}` : k);
 const TONE = { risk_on: 'risk-on', risk_off: 'risk-off', mixed: 'mixed' };
-// ONE RISK WORD (owner 2026-12-22): the risk state on these pages is the CORE's (the run's coreFacts.risk, stored when the run was made: js/jarvis/helixConsistency.js
-// riskFact over /api/core/risk-state). The desk's own ruling is still shown, named as the desk's commentary. A run from before that date has no coreFacts and
-// prints the desk's ruling as the desk's ruling, never as the state of the market.
-const coreRisk = run => (run?.coreFacts?.risk?.word ? run.coreFacts.risk : null);
 const chip = v => `<b style="font-family:var(--mono,monospace);font-size:11px;padding:1px 6px;border-radius:3px;white-space:nowrap;${(VIEW[v]?.[1] ?? 0) > 0 ? 'background:#e6f7f0;color:#0b7a55' : (VIEW[v]?.[1] ?? 0) < 0 ? 'background:#fde9eb;color:#b4232f' : 'background:#eef2f8;color:#5b6b82'}">${VIEW[v]?.[0] ?? v}</b>`;
 // A public book (js/deskPublic.js, prereg A26: the card's call is the site's bias system's) has no size: the cell then carries the call's evidence grade,
 // and the ideas are ordered validated first, then by the system's score.
@@ -104,8 +100,7 @@ export function deskPages(run, H, { flag = () => '' } = {}) {
   const caseCol = (who, st) => { const c = st?.view?.cases?.GLOBAL; return c ? `<div class="box"><h4>${esc(who)} · ${esc(c.strength)} strength</h4><p>${esc(prose(c.argument, { sentences: 2, chars: 380 }))}</p>${st.view.rebuttal ? `<p><b>Against the other side.</b> ${esc(prose(st.view.rebuttal, { sentences: 1, chars: 260 }))}</p>` : ''}</div>` : ''; };
   const reading = (nl?.sections ?? []).filter(s => !/could not see|break the day|global backdrop/i.test(s.title)).slice(0, 2)
     .map(s => `<h3 class="ss" style="margin:12px 0 4px">${esc(s.title)}</h3><p class="evl">${evBadge(Object.entries({ observed: 'Observed data', model: 'Model output', tested: 'Tested association', context: 'Context, not a signal', hyp: 'Hypothesis', untested: 'Untested interpretation' }).find(([, v]) => v === s.label)?.[0] ?? 'untested')}</p><p>${esc(prose(s.body, { sentences: 5, chars: 800 }))}</p>`).join('');
-  pages.push({ section: "The desk's view", html: `<div class="kick">Desk exhibit D1 · the global ruling</div><h2 class="sh">${coreRisk(run) ? esc(coreRisk(run).line.replace(/\.$/, '').replace(/\. That read is flagged stale$/, ' (flagged stale)')) : `The desk's ruling: ${esc(TONE[g?.tone ?? b.global?.tone] ?? 'mixed')}`}</h2>
-<p class="evl">${note(`The desk's own ruling, as commentary: ${esc(TONE[g?.tone ?? b.global?.tone] ?? 'mixed')}. It is the analyst pipeline's untested reading${coreRisk(run) ? ', not the core risk state above' : ''}.`)}</p>
+  pages.push({ section: "The desk's view", html: `<div class="kick">Desk exhibit D1 · the global ruling</div><h2 class="sh">The desk rules ${esc(TONE[g?.tone ?? b.global?.tone] ?? 'mixed')}${g?.conviction ? `, ${esc(g.conviction)} conviction` : ''}</h2>
 <p class="evl">${evBadge('model')}${evBadge('untested')}${note("The analyst pipeline's reading: eleven analysts, a risk-on against risk-off debate, then a ruling. Not a tested signal.")}</p>
 <p class="lead" style="font-size:16px;line-height:1.6">${esc(prose(g?.summary ?? b.global?.summary ?? '', { sentences: 3, chars: 560 }))}</p>
 ${guide({ looking: 'Two advocates argued the day from the same analyst reports, one for risk-on and one for risk-off, then answered each other. A manager ruled on which case was stronger.', matters: 'The global ruling is the frame for everything below it: each currency is read inside it, and each market from its currencies.', tells: (g?.drivers ?? []).slice(0, 3).map(x => prose(x, { sentences: 1, chars: 160 })).join(' · ') || 'See the ruling above.', unsure: (g?.flip ?? []).length ? `The ruling flips if: ${(g.flip ?? []).slice(0, 3).map(x => prose(x, { sentences: 1, chars: 140 }).replace(/\.$/, '')).join('; ')}.` : '' }, H)}
@@ -204,8 +199,7 @@ export function deskBrief(run, H, { flag = () => '' } = {}) {
     .concat(live.sort((x, y) => Math.abs((VIEW[y[1].rating]?.[1] ?? 0) * wt(y[1])) - Math.abs((VIEW[x[1].rating]?.[1] ?? 0) * wt(x[1]))))
     .filter((x, i, arr) => cards[x[0]] && arr.findIndex(y => y[0] === x[0]) === i).slice(0, 6);
   const tiles = tileRow([
-    coreRisk(run) ? { name: 'Core risk state', value: coreRisk(run).word, sub: coreRisk(run).closes ? `closes of ${coreRisk(run).closes}` : '', tone: coreRisk(run).word === 'risk-off' ? 'dn' : coreRisk(run).word === 'risk-on' ? 'up' : '' }
-      : { name: "The desk's ruling", value: TONE[g?.tone ?? b.global?.tone] ?? 'mixed', sub: 'desk commentary, untested', tone: /off/.test(g?.tone ?? b.global?.tone ?? '') ? 'dn' : /on/.test(g?.tone ?? '') ? 'up' : '' },
+    { name: 'Global tone', value: TONE[g?.tone ?? b.global?.tone] ?? 'mixed', sub: g?.conviction ? `${g.conviction} conviction` : '', tone: /off/.test(g?.tone ?? b.global?.tone ?? '') ? 'dn' : /on/.test(g?.tone ?? '') ? 'up' : '' },
     { name: 'Strongest currency', value: order[0] ?? '·', sub: order[0] ? `bias ${cv.currencies[order[0]]?.bias > 0 ? '+' : ''}${cv.currencies[order[0]]?.bias}` : '', tone: 'up' },
     { name: 'Weakest currency', value: order.at(-1) ?? '·', sub: order.length ? `bias ${cv.currencies[order.at(-1)]?.bias}` : '', tone: 'dn' },
   ], H);

@@ -70,7 +70,7 @@ export function closeRows(status, date) {
   const rows = {};
   for (const [k, v] of Object.entries(inst)) {
     if (!KEY_RE.test(k)) continue;
-    const oc = numOr(v?.oc), hl = numOr(v?.hl), range = numOr(v?.forecast?.hl_p50) ?? numOr(v?.forecast?.hl_median), noise = numOr(v?.forecast?.oc_median);   // hl_p50: the figure the ranges scene says (2026-12-22)
+    const oc = numOr(v?.oc), hl = numOr(v?.hl), range = numOr(v?.forecast?.hl_median), noise = numOr(v?.forecast?.oc_median);
     if (oc == null && hl == null) continue;
     rows[k] = { oc: r3(oc), hl: r3(hl), range: r3(range), noise: r3(noise), ratio: oc != null && noise > 0 ? r3(oc / noise) : null };
   }

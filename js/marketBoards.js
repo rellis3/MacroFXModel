@@ -103,8 +103,6 @@ export function windowOf(s, n) {
 // "stress" needs an absolute floor as well as a high 1-year percentile (validation 2026-12-12: HY 376bp after a calm year read "stress" on percentile alone,
 // beside today.html calling the same spread contained). Floor = the HY level creditCore's gate treats as stressed (js/creditCore.js stressBps 450).
 export const CREDIT_STRESS_FLOOR_BP = 450;
-/** 1st, 2nd, 3rd, 93rd, 11th ... (a percentile on screen read "93th"). */
-export const ordinal = n => { const v = Math.round(Number(n)), t = v % 100; return `${v}${t >= 11 && t <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][v % 10] ?? 'th'}`; };
 export function creditBoard(series) {
   const rows = CREDIT_SERIES.map(c => { const s = series[c.id] ?? [], l = last(s);
     return { ...c, oas: l ? Math.round(l.value * 100) : null, asOf: l?.date ?? null, chg20d: l && ago(s, 20) != null ? Math.round((l.value - ago(s, 20)) * 100) : null,
@@ -113,19 +111,9 @@ export function creditBoard(series) {
   const fast = hy?.chg20d >= 75, highPct = hy?.pctile1y >= 90, aboveFloor = hy?.oas >= CREDIT_STRESS_FLOOR_BP;
   // a top-decile year below the floor is 'widening' (the watch level), not 'stress'; the thresholds themselves are unchanged
   const state = !hy?.oas ? null : fast || (highPct && aboveFloor) ? 'stress' : highPct || hy.chg20d >= 30 || hy.pctile1y >= 75 ? 'widening' : hy.pctile1y <= 15 ? 'tight' : 'normal';
-  // WHAT TRIPPED IT, and a name that says so (2026-12-22): the key 'widening' covers two different things, a spread that is RISING (20-day change of 30bp
-  // or more) and a spread that is HIGH against its year (75th percentile or above) while it may be falling. The second was shown as "widening" beside a
-  // 20-day change that was tightening. The key is unchanged (readers switch on it); stateName names the level case by level, and stateWhy always carries
-  // the number that set the state.
-  const byMove = hy?.chg20d >= 30, sg20 = v => `${v >= 0 ? '+' : ''}${v}bp`;
-  const ord = n => ordinal(n);
-  const stateName = state === 'widening' ? (byMove ? 'widening' : 'wide vs 1 year') : state === 'tight' ? 'tight vs 1 year' : state;
-  const stateWhy = !hy?.oas ? null : fast ? `HY +${hy.chg20d}bp in 20 days (75bp or more)` : highPct ? `HY at the ${ord(hy.pctile1y)} percentile of the past year, ${aboveFloor ? 'at or above' : `below the ${CREDIT_STRESS_FLOOR_BP}bp floor, so not called stress`} (${hy.oas}bp)`
-    : state === 'widening' && byMove ? `HY ${sg20(hy.chg20d)} in 20 days (30bp or more)`
-    : state === 'widening' ? `HY at the ${ord(hy.pctile1y)} percentile of the past year (${hy.oas}bp; 75th or above), while the 20-day change is ${hy.chg20d != null ? sg20(hy.chg20d) : 'n/a'}`
-    : state === 'tight' ? `HY at the ${ord(hy.pctile1y)} percentile of the past year (${hy.oas}bp; 15th or below)` : null;
+  const stateWhy = !hy?.oas ? null : fast ? `HY +${hy.chg20d}bp in 20 days (75bp or more)` : highPct ? `HY at the ${hy.pctile1y}th percentile of the past year, ${aboveFloor ? 'at or above' : `below the ${CREDIT_STRESS_FLOOR_BP}bp floor, so not called stress`} (${hy.oas}bp)` : null;
   const yrs = hy?.pctile5yWindow?.years;
-  return { rows, state, stateName, stateWhy, stressFloorBp: CREDIT_STRESS_FLOOR_BP, stateBasis: `stress = HY up 75bp or more in 20 days, or HY in the top decile of its past year AND at or above ${CREDIT_STRESS_FLOOR_BP}bp; widening = up 30bp, or above the 75th percentile of the past year`,
+  return { rows, state, stateWhy, stressFloorBp: CREDIT_STRESS_FLOOR_BP, stateBasis: `stress = HY up 75bp or more in 20 days, or HY in the top decile of its past year AND at or above ${CREDIT_STRESS_FLOOR_BP}bp; widening = up 30bp, or above the 75th percentile of the past year`,
     label: `ICE BofA option-adjusted spreads via FRED; bp; 1y percentile = where today sits in the last year; long percentile (pctile5y) = over the history FRED serves, which is ${yrs != null ? `${yrs} years (from ${hy.pctile5yWindow.from})` : 'shorter than 5 years'}, not 5 years` };
 }
 
@@ -176,9 +164,7 @@ export function basisBoard(pull, rates, history = {}) {
   const jpy = rows.find(r => r.ccy === 'JPY')?.basis, eur = rows.find(r => r.ccy === 'EUR')?.basis;
   const worst = Math.min(...rows.map(r => r.basis).filter(Number.isFinite));
   const state = !Number.isFinite(worst) ? null : worst <= -60 ? 'dollar squeeze' : worst <= -30 ? 'dollars dear' : 'normal';
-  // the state is set by the MOST NEGATIVE of the four, which may be GBP or CHF: it is named, so a reader of the state always sees the number behind it
-  const worstCcy = Number.isFinite(worst) ? rows.find(r => r.basis === worst)?.ccy ?? null : null;
-  return { asOf: pull?.asOf ?? null, rows, state, eur, jpy, worst: Number.isFinite(worst) ? worst : null, worstCcy, stateWhy: Number.isFinite(worst) ? `the most negative basis is ${worstCcy} ${worst}bp (dollars dear at -30bp or below, dollar squeeze at -60bp or below)` : null, label: 'bp; negative = dollars are expensive offshore; front CME FX future with at least 25 days to delivery vs spot, overnight rates held flat' };
+  return { asOf: pull?.asOf ?? null, rows, state, eur, jpy, label: 'bp; negative = dollars are expensive offshore; front CME FX future with at least 25 days to delivery vs spot, overnight rates held flat' };
 }
 
 // ── 5. Term premium ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -200,20 +186,9 @@ export function worldStress(i = {}) {
   const tiles = [];
   const add = (id, label, level, detail) => { if (level) tiles.push({ id, label, level, detail }); };
   if (i.risk?.level) add('risk', 'Risk flags', i.risk.level === 'RISK_OFF' ? 'stress' : i.risk.level === 'CAUTION' ? 'watch' : 'ok', `${i.risk.active ?? 0} of ${i.risk.available ?? 0} flags on`);
-  // every tile prints the number that set its colour (2026-12-22): credit went amber on a 1-year percentile while its text showed only a 20-day change
-  // that was tightening; the basis went amber on a currency its text did not show
-  if (i.credit?.state) { const lvl = i.credit.state === 'stress' ? 'stress' : i.credit.state === 'widening' ? 'watch' : 'ok';
-    add('credit', 'Credit', lvl, (() => { const h = i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2'); if (!h) return '';
-      const base = `HY ${h.oas}bp (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)`, pc = h.pctile1y != null ? `${ordinal(h.pctile1y)} percentile of 1 year` : null;
-      const byLevel = lvl !== 'ok' && !(h.chg20d >= (lvl === 'stress' ? 75 : 30));   // the colour came from the level against the year, not from the 20-day move
-      return byLevel && pc ? `${i.credit.stateName ?? i.credit.state}: HY ${h.oas}bp at the ${pc} (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)` : lvl !== 'ok' ? `${i.credit.stateName ?? i.credit.state}: ${base}` : base; })()); }
+  if (i.credit?.state) add('credit', 'Credit', i.credit.state === 'stress' ? 'stress' : i.credit.state === 'widening' ? 'watch' : 'ok', (() => { const h = i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2'); return h ? `HY ${h.oas}bp (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)` : ''; })());
   if (i.funding?.items) { const fl = i.funding.flags?.length ?? 0; add('funding', 'Dollar funding', fl >= 2 ? 'stress' : fl === 1 ? 'watch' : 'ok', fl ? `${fl} plumbing flag${fl > 1 ? 's' : ''}` : 'plumbing quiet'); }
-  if (i.basis?.state) { const lvl = i.basis.state === 'dollar squeeze' ? 'stress' : i.basis.state === 'dollars dear' ? 'watch' : 'ok', b = i.basis;
-    const shown = [b.eur != null ? `EUR ${b.eur}bp` : '', b.jpy != null ? `JPY ${b.jpy}bp` : ''].filter(Boolean);
-    // the state comes from the most negative of EUR, GBP, JPY and CHF: when that is not one of the two printed, print it and say it set the colour
-    const wc = b.worstCcy ?? (Array.isArray(b.rows) ? [...b.rows].filter(r => Number.isFinite(r.basis)).sort((x, y) => x.basis - y.basis)[0]?.ccy : null), wv = b.worst ?? b.rows?.find(r => r.ccy === wc)?.basis;
-    if (lvl !== 'ok' && wc && Number.isFinite(wv)) { if (wc === 'EUR' || wc === 'JPY') shown[wc === 'EUR' ? 0 : shown.length - 1] += ' (sets the colour)'; else shown.push(`${wc} ${wv}bp (sets the colour)`); }
-    add('basis', 'Cross-currency basis', lvl, `${lvl !== 'ok' ? `${b.state}: ` : ''}${shown.join(', ')}`); }
+  if (i.basis?.state) add('basis', 'Cross-currency basis', i.basis.state === 'dollar squeeze' ? 'stress' : i.basis.state === 'dollars dear' ? 'watch' : 'ok', [i.basis.eur != null ? `EUR ${i.basis.eur}bp` : '', i.basis.jpy != null ? `JPY ${i.basis.jpy}bp` : ''].filter(Boolean).join(', '));
   if (i.em?.stress) add('em', 'EM carry', i.em.stress.level === 'stress' ? 'stress' : i.em.stress.level === 'watch' ? 'watch' : 'ok', `z ${i.em.stress.z}`);
   if (i.liquidity?.state) add('liquidity', 'Fed liquidity', i.liquidity.state === 'draining' ? 'watch' : 'ok', i.liquidity.items?.[0]?.chg4w != null ? `net ${i.liquidity.items[0].chg4w >= 0 ? '+' : ''}${i.liquidity.items[0].chg4w}bn in 4w` : '');
   if (i.termPremium?.chg20d != null) add('tp', 'Term premium', i.termPremium.chg20d >= 25 ? 'watch' : 'ok', `${i.termPremium.value}% (${i.termPremium.chg20d >= 0 ? '+' : ''}${i.termPremium.chg20d}bp in 20d)`);

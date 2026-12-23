@@ -46,9 +46,7 @@ export function candleRows(vol = {}, desk = {}) {
     const c = desk?.[k] ?? null, call = c ? c.dir : null, ratio = oc / noise;
     out.push({ key: k, oc, oh, ol, noise, body: clip(ratio), hi: clip(Math.max(oh, oc, 0) / noise), lo: clip(Math.min(-ol, oc, 0) / noise), ratio, tone: Math.abs(ratio) < 0.5 ? 'quiet' : ratio > 0 ? 'up' : 'dn',
       call, haveCall: c != null && call != null, rating: c?.rating ?? null, size: c?.size ?? null, conviction: c?.conviction ?? null, grade: c?.grade ?? null, callSrc: c?.source ?? null, since: c?.since ?? null, was: c?.was ?? null, why: c?.why ?? '',
-      // ONE RANGE FIGURE (owner 2026-12-22): the forecast median day range is the ladder's hl_p50 (core vol-forecast), the object the terminal's cards use. The older
-      // band (hl_median) is used only when the feed carries no ladder figure, and is then marked so the ranges scene leaves the market out.
-      hl: num(v.hl), range: num(v.forecast?.hl_p50) ?? num(v.forecast?.hl_median), range75: num(v.forecast?.hl_p50) != null ? num(v.forecast?.hl_p75) : num(v.forecast?.hl_75), rangeSrc: num(v.forecast?.hl_p50) != null ? 'hl_p50' : 'hl_median' });
+      hl: num(v.hl), range: num(v.forecast?.hl_median), range75: num(v.forecast?.hl_75) });
   }
   return out;
 }

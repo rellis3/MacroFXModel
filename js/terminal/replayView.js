@@ -86,7 +86,7 @@ export function mount(root) {
 <div class="rp-mini"><canvas id="rp-mm" aria-hidden="true"></canvas><input class="rp-scrub" id="rp-scrub" type="range" aria-label="Replay clock" step="60000"></div>
 <p class="rp-note" id="rp-note"></p></div>
 <div class="rp-side">
-<div class="card"><h3>Currency strength (typical moves, ×) <span class="r" id="rp-hz" role="group" aria-label="Strength window">${R.HORIZONS.map(h => `<button type="button" class="chip" data-hz="${h}" aria-pressed="false" style="cursor:pointer">${h}</button>`).join('')}</span></h3><div id="rp-st"></div></div>
+<div class="card"><h3>Currency strength (σ) <span class="r" id="rp-hz" role="group" aria-label="Strength window">${R.HORIZONS.map(h => `<button type="button" class="chip" data-hz="${h}" aria-pressed="false" style="cursor:pointer">${h}</button>`).join('')}</span></h3><div id="rp-st"></div></div>
 <div class="card rp-desk"><h3>The desk's book then</h3><div id="rp-desk"></div></div>
 <div class="card"><h3>Levels known now</h3><div class="rp-lv" id="rp-lv"></div></div>
 <div class="card"><h3>Touches so far <span class="r" id="rp-tn"></span></h3><div class="rp-log" id="rp-log"></div></div>
@@ -277,7 +277,7 @@ export function mount(root) {
     const max = Math.max(1.5, ...rk.map(r => Math.abs(r.score))) * 1.08;
     rk.forEach((r, i) => { const el = stRows[r.ccy]; if (!el) return; el.style.transform = `translateY(${i * 26}px)`; el.style.transition = noMotion ? 'none' : 'transform .35s ease';
       const b = el.querySelector('.rp-st-b'), pos = 50 + r.score / max * 50; b.style.left = `${Math.min(pos, 50)}%`; b.style.width = `${Math.abs(pos - 50)}%`; b.className = `rp-st-b ${r.score > 0.05 ? 'pos' : r.score < -0.05 ? 'neg' : ''}`;
-      const v = el.querySelector('.rp-st-v'); v.textContent = `${sgn(r.score)}×`; v.className = `rp-st-v mono ${r.score > 0.05 ? 'up' : r.score < -0.05 ? 'dn' : ''}`; });
+      const v = el.querySelector('.rp-st-v'); v.textContent = `${sgn(r.score)}σ`; v.className = `rp-st-v mono ${r.score > 0.05 ? 'up' : r.score < -0.05 ? 'dn' : ''}`; });
     $('rp-st-s').textContent = `rebuilt for ${R.londonHM(M.strength.t)} London${M.strength.closed ? ' · market closed, windows end at the last price' : ''}. Price-based: it is not the desk's analyst read.`;
   }
   function deskDraw(M) {

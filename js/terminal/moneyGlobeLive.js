@@ -67,8 +67,8 @@ export function openCentres(ms) {
 export const CCY_HOME = { USD: 'US', EUR: 'XM', GBP: 'GB', JPY: 'JP', AUD: 'AU', NZD: 'NZ', CAD: 'CA', CHF: 'CH' };
 export const QUIET = 0.25;      // under a quarter of a normal move the currency is "flat": a faint grey dot, no colour
 /**
- * The eight currencies as glows at their homes. core = the /api/core/ccy-strength envelope ({ data: { ccys: { USD: { today: { score } } } } }), score in typical moves (×; labelled sigma until 2026-12-22: a
- * median move for the time of day). Returns [{ ccy, code, lat, lon, score, tone: 'up'|'dn'|'flat', size (0..1) }], strongest first; [] when the feed has no today window.
+ * The eight currencies as glows at their homes. core = the /api/core/ccy-strength envelope ({ data: { ccys: { USD: { today: { score } } } } }), score in sigma (a
+ * normal move for the time of day). Returns [{ ccy, code, lat, lon, score, tone: 'up'|'dn'|'flat', size (0..1) }], strongest first; [] when the feed has no today window.
  */
 export function strengthSpots(core) {
   const ccys = core?.data?.ccys ?? core?.ccys ?? null, out = [];
@@ -76,22 +76,17 @@ export function strengthSpots(core) {
     const s = ccys?.[ccy]?.today?.score, p = PLACES[code]; if (!fin(s) || !p) continue;
     out.push({ ccy, code, lat: p[0], lon: p[1], score: +(+s).toFixed(2), tone: Math.abs(s) < QUIET ? 'flat' : s > 0 ? 'up' : 'dn', size: Math.min(1, Math.abs(s) / 2) });
   }
-  out.sort((a, b) => b.score - a.score);
-  // the core's noise-floor rule (js/core/ccyStrength.js windows.today.lead): an end inside the floor is not named as strongest / weakest
-  const lead = core?.data?.windows?.today?.lead ?? null;
-  if (lead && out.length) { out[0].clear = lead.leader === out[0].ccy; out[out.length - 1].clear = lead.laggard === out[out.length - 1].ccy; }
-  return out;
+  return out.sort((a, b) => b.score - a.score);
 }
-const sig = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}×`;
+const sig = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}σ`;
 /** The live line under the globe: which centres are open, and the strongest and weakest currency by price today. Says so plainly when the strength feed has nothing. */
 export function liveLine(centres, spots) {
   const open = (centres ?? []).filter(c => c.open).map(c => c.name);
   const a = `● open now: ${open.length ? open.join(', ') : 'none of the four centres'}`;
   if (!spots?.length) return `${a}  ·  today's currency strength: not available`;
   const top = spots[0], bot = spots[spots.length - 1];
-  if (spots.every(s => s.tone === 'flat')) return `${a}  ·  every currency is inside a quarter of a typical move today`;
-  const one = (s, word) => (s.clear === false ? `no clear ${word === 'strongest' ? 'leader' : 'laggard'}` : `${word} ${s.ccy} ${sig(s.score)}`);
-  return `${a}  ·  by price since 00:00 London: ${one(top, 'strongest')}, ${one(bot, 'weakest')}`;
+  if (spots.every(s => s.tone === 'flat')) return `${a}  ·  every currency is inside a quarter of a normal move today`;
+  return `${a}  ·  by price since 00:00 London: strongest ${top.ccy} ${sig(top.score)}, weakest ${bot.ccy} ${sig(bot.score)}`;
 }
 
 // ── flow ──

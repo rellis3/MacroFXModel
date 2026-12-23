@@ -69,15 +69,11 @@ test('overlayYields: implied beside official, slopes, Bund gap, shape in words',
   assert.equal(overlayYields({ mvs: {} }).ok, false);
 });
 
-// range used is the core's number (js/core/rangeUsed.js, 2026-12-22): the session gives the hours, the core rows give `used`
 const session = (rows) => ({ instruments: Object.fromEntries(Object.entries(rows).map(([k, [hl, med, bars]]) => [k, { hl, forecast: { hl_median: med }, bar_count: bars }])) });
-const coreOf = (rows) => Object.fromEntries(Object.entries(rows).map(([k, [hl, med]]) => [k, { used: Math.round((hl / med) * 100) / 100, rangePct: hl, medianPct: med, forecastDate: '2026-12-22', basis: 'hl_p50' }]));
-const rs = rows => rangeState(session(rows), { core: coreOf(rows) });
-test('rangeState: the core\'s range used, pace against the square root of the day gone; early hours not judged; errors skipped', () => {
-  const rows = { EURUSD: [0.60, 0.60, 12], GBPUSD: [0.15, 0.60, 12], USDJPY: [0.45, 0.60, 12], AUDUSD: [0.2, 0.5, 1] };
-  const s = session(rows);
+test('rangeState: pace against the square root of the day gone; early hours not judged; errors skipped', () => {
+  const s = session({ EURUSD: [0.60, 0.60, 12], GBPUSD: [0.15, 0.60, 12], USDJPY: [0.45, 0.60, 12], AUDUSD: [0.2, 0.5, 1] });
   s.instruments.NZDUSD = { error: 'No bars since midnight' };
-  const o = rangeState(s, { core: coreOf(rows) }), by = Object.fromEntries(o.rows.map(r => [r.name, r]));
+  const o = rangeState(s), by = Object.fromEntries(o.rows.map(r => [r.name, r]));
   assert.equal(by.EURUSD.state, 'active');          // used 1.0 over half the day: pace 1.41
   assert.equal(by.GBPUSD.state, 'quiet');           // used 0.25: pace 0.35
   assert.equal(by.USDJPY.state, 'normal');          // used 0.75: pace 1.06
@@ -87,17 +83,10 @@ test('rangeState: the core\'s range used, pace against the square root of the da
   assert.equal(o.counts.active, 1); assert.equal(o.counts.quiet, 1);
   assert.equal(o.market, 'mixed');
   assert.match(o.line, /A mix/);
-  assert.equal(o.forecastDate, '2026-12-22'); assert.equal(o.source, '/api/core/range-used');
-  assert.equal(rs({ EURUSD: [0.2, 0.6, 1] }).market, null);
-  assert.match(rs({ EURUSD: [0.2, 0.6, 1] }).line, /Too early/);
+  assert.equal(rangeState(session({ EURUSD: [0.2, 0.6, 1] })).market, null);
+  assert.match(rangeState(session({ EURUSD: [0.2, 0.6, 1] })).line, /Too early/);
   assert.equal(rangeState(null).ok, false);
-  // ONE definition: the session's own hl / hl_median is never used. The core's number wins, and without the core there is no figure at all
-  const other = rangeState(session({ EURUSD: [0.60, 0.60, 12] }), { core: { EURUSD: { used: 0.79, rangePct: 0.5, medianPct: 0.64 } } });
-  assert.equal(other.rows[0].used, 0.79);
-  assert.equal(rangeState(session({ EURUSD: [0.60, 0.60, 12] })).ok, false);
-  assert.match(rangeState(session({ EURUSD: [0.60, 0.60, 12] })).error, /core range-used/);
-  assert.equal(rangeState(session({ EURUSD: [0.60, 0.60, 12] }), { core: {} }).ok, false);   // a market the core has no figure for is left out
-  const quiet = rs({ A: [0.1, 0.6, 12], B: [0.2, 0.6, 12], C: [0.9, 0.6, 12] });
+  const quiet = rangeState(session({ A: [0.1, 0.6, 12], B: [0.2, 0.6, 12], C: [0.9, 0.6, 12] }));
   assert.equal(quiet.market, 'quiet'); assert.match(quiet.line, /not that there is no direction/);
 });
 
@@ -142,7 +131,7 @@ test('priceRead: firm / soft / mixed from 4H and 1D, compared with the dawn read
   // one window missing: say which and why, and read from the other alone
   const only4 = priceRead({ strength: { ...s, horizons: { '4H': s.horizons['4H'], '1D': { available: false, reason: 'only 0 of 28 pairs had prices and a normal move for 1D' } } }, analyst: { USD: { bias: 2 }, EUR: { bias: 1 } } });
   assert.equal(only4.ok, true); assert.match(only4.partial, /1D window is missing \(only 0 of 28 pairs/); assert.match(only4.partial, /4H window alone/);
-  const u = only4.rows.find(r => r.ccy === 'USD'); assert.equal(u.s1d, null); assert.equal(u.read, 'soft'); assert.equal(u.state, 'disagree'); assert.match(only4.line, /USD: the dawn read leans firm, but in prices it has been soft \(4H −0\.8×\)/);
+  const u = only4.rows.find(r => r.ccy === 'USD'); assert.equal(u.s1d, null); assert.equal(u.read, 'soft'); assert.equal(u.state, 'disagree'); assert.match(only4.line, /USD: the dawn read leans firm, but in prices it has been soft \(4H −0\.8σ\)/);
   const only1 = priceRead({ strength: { ...s, horizons: { '1D': s.horizons['1D'], '4H': { available: false, reason: 'no hourly prices yet' } } }, analyst: {} });
   assert.equal(only1.ok, true); assert.match(only1.partial, /4H window is missing \(no hourly prices yet\).*1D window alone/);
   assert.equal(priceRead({ strength: s }).partial, null, 'both windows: no note');

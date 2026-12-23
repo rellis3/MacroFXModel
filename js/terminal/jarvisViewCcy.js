@@ -220,7 +220,7 @@ function build(L, H, api) {
     const { C, fade } = g, q = geo(g), cp = g.compact; ctx.textAlign = 'left';
     ctx.globalAlpha = fade; ctx.fillStyle = C.gold; ctx.font = `600 ${cp ? 12 : 14}px ui-monospace,monospace`; ctx.fillText(/^LAST SESSION/.test(S.label) ? 'CURRENCIES · the eight majors, last session' : 'CURRENCIES · the eight majors, so far today', q.hx, q.hy);
     ctx.globalAlpha = fade * 0.85; ctx.fillStyle = C.tx2; ctx.font = `${cp ? 10 : 11}px ui-monospace,monospace`;
-    ctx.fillText(`${S.label && !cp ? S.label + ' · ' : ''}strength = typical moves since 00:00 London, one fit across 28 pairs`, q.hx, q.hy + (cp ? 14 : 17));
+    ctx.fillText(`${S.label && !cp ? S.label + ' · ' : ''}strength = σ since 00:00 London, one fit across 28 pairs`, q.hx, q.hy + (cp ? 14 : 17));
   }
   /** The ranked strength readout: eight signed bars from a centre line, one fixed scale (the biggest |strength| on the list). */
   function bars(ctx, g, R, sel) {

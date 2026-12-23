@@ -62,17 +62,6 @@ export function rangePoints(inst, keys = null) {
   return out.sort((a, b) => b.used - a.used);
 }
 
-/** The same points from THE CORE'S range-used rows (/api/core/range-used .data.markets; js/core/rangeUsed.js, 2026-12-22): x = the forecast's fitted median
- *  daily high-low range (%), y = today's high minus low (%), used = the core's own number (never recomputed here, so this view and the cards agree). */
-export function rangePointsCore(markets, keys = null) {
-  const out = [];
-  for (const k of keys ?? Object.keys(markets ?? {})) {
-    const v = markets?.[k]; if (!v || !fin(v.used) || !(v.medianPct > 0) || !fin(v.rangePct)) continue;
-    out.push({ key: k, x: v.medianPct, y: v.rangePct, used: v.used, p75: null });
-  }
-  return out.sort((a, b) => b.used - a.used);
-}
-
 /** The scatter's frame: one shared scale on both axes (so the diagonal is "used all of it"), a little headroom, and the ticks. */
 export function scatterFrame(points) {
   const mx = Math.max(0.05, ...(points ?? []).flatMap(p => [p.x, p.y])) * 1.08;

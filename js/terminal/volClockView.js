@@ -97,12 +97,6 @@ ${fin(r.expect) ? `<path d="M${x(r.expect).toFixed(1)},${y - 7}l4,7l-4,7l-4,-7z"
 }
 
 /** The whole board. vc = /api/vol-clock. */
-/** The definition of range used and the forecast check, once, under the dials (the core's wording: js/core/rangeUsed.js). */
-export function rangeUsedNote(vc) {
-  const r = vc?.rangeUsed; if (!r?.definition && !r?.check?.text) return '';
-  const fd = r.forecastDate ? ` Forecast of ${esc(r.forecastDate)}.` : '';
-  return `<p class="muted bv-note" data-ru-note><b>Range used</b>, the one definition on this site: ${esc(r.definition ?? '')}.${vc.closed ? ' While the market is shut each dial shows the last finished session against that day\'s forecast median.' : fd}${r.check?.text ? ` <span data-ru-check>${esc(r.check.text[0].toUpperCase() + r.check.text.slice(1))}.</span>` : ''}</p>`;
-}
 export function boardHtml(vc) {
   const head = `<div class="sec"><h2>Implied vol against the forecast</h2><span class="lbl">what the options price for the day against what the forecast lines assume, and how much of the day's range the session has used · size, never direction</span></div>`;
   if (vc == null) return `<div class="sfc" data-surface="panel.asset.volclock">${head}<div class="card muted">Reading the vol surface…</div></div>`;
@@ -119,7 +113,6 @@ export function boardHtml(vc) {
 ${say ? `<div class="card vc-say"><p>${esc(say)}</p></div>` : ''}
 <div class="vc-bar"><span class="lbl">Vol clock</span>${stateChip}<span class="muted">arc = range used against the forecast median (marks: median, p75, p90) · ring = hours of the London day gone · centre = IV ÷ σ</span></div>
 <div class="vc-grid">${vc.tiles.map(tileHtml).join('')}</div>
-${rangeUsedNote(vc)}
 ${rankHtml(vc)}${recordCard(vc)}
 <div class="bv-stamp vc-stamp"><span class="lbl">Evidence Book</span>${ev}<span class="muted">Implied vol has told us how big a move to expect; none of it has been shown to say which way, so a high or low reading is not a signal to buy or sell.</span></div></div>`;
 }
