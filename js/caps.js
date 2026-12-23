@@ -1,6 +1,6 @@
 import { S } from './state.js';
 import { CAP_DEFAULTS, KALMAN5M_DEFAULTS } from './config.js';
-import { migrateCapsConfig } from './goldPipMigration.js';
+import { normaliseCaps } from './capsConfig.js';
 
 export async function loadCaps() {
   try {
@@ -8,7 +8,7 @@ export async function loadCaps() {
     if (!res.ok) throw new Error('caps ' + res.status);
     // Gold's confluence threshold is stored in pips; rescale once if it was
     // written against the old 0.1 pip. See js/goldPipMigration.js.
-    S._caps = migrateCapsConfig(await res.json());
+    S._caps = normaliseCaps(await res.json());
   } catch(e) {
     console.warn('Caps load failed, using defaults:', e.message);
     S._caps = CAP_DEFAULTS;
@@ -30,7 +30,7 @@ export async function openCfgModal() {
   try {
     const res = await fetch('/api/config/caps');
     if (res.ok) {
-      S._caps = migrateCapsConfig(await res.json());
+      S._caps = normaliseCaps(await res.json());
       populateCfgForm(S._caps);
       const kvStatus = document.getElementById('cfgKVStatus');
       if (S._caps.updatedAt) {
@@ -50,11 +50,6 @@ export async function openCfgModal() {
     document.getElementById('cfgKVStatus').innerHTML = `<div class="cfg-kv-warn">⚠ Could not reach /api/config/caps — worker may not be deployed</div>`;
     populateCfgForm(CAP_DEFAULTS);
   }
-}
-
-export function closeCfgModal() {
-  document.getElementById('cfgOverlay').classList.remove('open');
-  document.getElementById('cfgSaveStatus').textContent = '';
 }
 
 function populateCfgForm(caps) {

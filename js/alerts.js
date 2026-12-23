@@ -125,8 +125,7 @@ export function loadAlertCfg() {
     if (raw) {
       // A config saved before gold's pip was corrected (0.1 → 1.0) carries a
       // proxPips value 10× too large under the new basis. Rescale it once and
-      // write the stamped version straight back, so the KV copy the server
-      // reads is migrated too rather than drifting from this device's copy.
+      // keep the stamped version in this browser.
       const stored = JSON.parse(raw);
       const migrated = migrateAlertConfig(stored);
       if (migrated !== stored) saveAlertCfg({ ...DEFAULT_CFG, ...migrated });
@@ -136,14 +135,19 @@ export function loadAlertCfg() {
   return { ...DEFAULT_CFG };
 }
 
-export function saveAlertCfg(cfg) {
+/** This browser's copy, for this page's own engine. The server's copy (KV ai_alert_cfg) is edited on site-settings.html only: until
+ * 2026-12-23 this function also overwrote it, so an old browser could put back switches turned off elsewhere. */
+function saveAlertCfg(cfg) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch(e) {}
-  // Sync to KV so the cron worker can read alert preferences server-side
-  fetch('/api/kv/set', {
-    method:  'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ key: 'ai_alert_cfg', data: cfg, timestamp: Date.now() }),
-  }).catch(() => {});
+}
+
+/** Take the server's settings into this browser. A failed read keeps the last copy. */
+export async function syncAlertCfgFromServer() {
+  try {
+    const j = await (await fetch('/api/kv/get?key=ai_alert_cfg', { cache: 'no-store' })).json();
+    if (j?.data && typeof j.data === 'object') saveAlertCfg({ ...j.data, pipBasis: 'canonical' });
+  } catch (e) { console.warn('[alerts] settings not refreshed:', e.message); }
+  return loadAlertCfg();
 }
 
 function loadCooldowns() {
@@ -558,245 +562,17 @@ async function sendTelegramAlert(sym, entry, currentPrice, distPips, digits, app
   }
 }
 
-// ── Config modal ──────────────────────────────────────────────────────────────
+// ── Alert tools box (Push to Bot, Snapshot All); the settings are on site-settings.html ──
+export function openAlertModal()  { document.getElementById('alertModalOverlay')?.classList.add('open'); }
+export function closeAlertModal() { document.getElementById('alertModalOverlay')?.classList.remove('open'); }
 
-export function openAlertModal() {
-  const overlay = document.getElementById('alertModalOverlay');
-  if (!overlay) return;
-
-  const cfg = loadAlertCfg();
-
-  document.getElementById('alertEnabled').checked         = cfg.enabled;
-  document.getElementById('alertBrowserEnabled').checked  = cfg.browserEnabled !== false;
-  document.getElementById('alertServerEnabled').checked   = cfg.serverEnabled  !== false;
-  document.getElementById('alertMinGrade').value = cfg.minGrade ?? 'B';
-  document.getElementById('alertCooldown').value       = cfg.cooldownMin;
-  if (document.getElementById('alertFlipCandles')) document.getElementById('alertFlipCandles').value = cfg.flipCandles ?? 3;
-  document.getElementById('alertProxDefault').value    = cfg.proxPips?.default ?? 5;
-  document.getElementById('alertProxGold').value       = cfg.proxPips?.['XAU/USD'] ?? 0.8;
-  document.getElementById('alertProxNas').value        = cfg.proxPips?.['NAS100_USD'] ?? 30;
-  document.getElementById('alertOnlyAligned').checked    = cfg.onlyAligned;
-  if (document.getElementById('alertRegimeChange'))    document.getElementById('alertRegimeChange').checked    = cfg.regimeChangeAlerts !== false;
-  if (document.getElementById('alertSuppressBlocked')) document.getElementById('alertSuppressBlocked').checked  = cfg.suppressBlocked ?? false;
-  if (document.getElementById('alertVuManChu'))        document.getElementById('alertVuManChu').value           = cfg.vuManChu ?? 'info';
-  if (document.getElementById('alertMacroContext'))    document.getElementById('alertMacroContext').checked     = cfg.macroContextAlerts !== false;
-  if (document.getElementById('alertDailyTone'))       document.getElementById('alertDailyTone').checked        = cfg.dailyToneAlerts !== false;
-  document.getElementById('alertPairs').value          = (cfg.pairs ?? []).join(', ');
-
-  // Active days checkboxes
-  const activeDays = cfg.activeDays ?? [1, 2, 3, 4, 5];
-  [0, 1, 2, 3, 4, 5, 6].forEach(d => {
-    const el = document.getElementById('alertDay' + d);
-    if (el) el.checked = activeDays.includes(d);
-  });
-
-  // Telegram master switches — one row per SENDER, built from the server's
-  // registry so a newly added sender appears here without a client change.
-  renderTgMasterRows(cfg.tgMaster ?? {});
-  loadTgAll();
-
-  // Load saved bot status
-  loadBotStatus();
-
-  overlay.classList.add('open');
-}
-
-// ── The master kill switch: ALL Telegram messages (server KV tg_master_all, js/telegramGuard.js) ──
-// Saved on click, not with the modal's Save button: it is the one switch that must take effect at once.
-let _tgAllOn = null;
-function drawTgAll(on, note = '') {
-  _tgAllOn = on;
-  const cb = document.getElementById('tgAllToggle'), st = document.getElementById('tgAllState'), box = document.getElementById('tgAllBox');
-  if (cb) { cb.checked = on !== false; cb.disabled = on == null; }
-  if (st) st.textContent = on == null ? (note || 'checking…') : on ? 'ON' : 'OFF: nothing is sent';
-  if (st) st.style.color = on === false ? 'var(--red)' : on ? 'var(--green)' : 'var(--text3)';
-  if (box) box.style.borderColor = on === false ? 'var(--red)' : 'var(--border)';
-  const badge = document.getElementById('tgMutedBadge');
-  if (badge) badge.style.display = on === false ? '' : 'none';
-}
+/** The header's "Telegram muted" badge: shown only when the server says the master switch is off. */
 export async function loadTgAll() {
+  const badge = document.getElementById('tgMutedBadge');
   try {
     const j = await (await fetch('/api/telegram/master', { cache: 'no-store' })).json();
-    if (!j?.ok) throw new Error(j?.error || 'no answer');
-    drawTgAll(j.on !== false);
-  } catch (e) { drawTgAll(null, `could not read (${e.message})`); }
-  return _tgAllOn;
-}
-export async function setTgAll(on) {
-  const st = document.getElementById('tgAllState');
-  if (st) st.textContent = 'saving…';
-  try {
-    const j = await (await fetch('/api/telegram/master', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on: !!on }) })).json();
-    if (!j?.ok) throw new Error(j?.error || 'save failed');
-    drawTgAll(j.on !== false);
-  } catch (e) {
-    drawTgAll(_tgAllOn);   // put the box back to what the server holds
-    if (st) { st.textContent = `not saved (${e.message})`; st.style.color = 'var(--red)'; }
-  }
-}
-
-// Build the per-sender switch rows. Fetch failure leaves whatever is already in
-// the container plus a note — better than an empty box that reads as "nothing to
-// switch off" when the real problem is the request died.
-async function renderTgMasterRows(saved) {
-  const host = document.getElementById('alertTgMasterRows');
-  if (!host) return;
-  host.innerHTML = '<div style="font-size:11px;color:var(--text3)">Loading senders…</div>';
-  let senders;
-  try {
-    const r = await fetch('/api/telegram/senders');
-    const j = await r.json();
-    senders = j?.senders;
-    if (!Array.isArray(senders) || !senders.length) throw new Error('empty sender list');
-  } catch (e) {
-    host.innerHTML = `<div style="font-size:11px;color:var(--red)">⚠ Could not load sender list (${e.message}) — existing switches are unchanged.</div>`;
-    return;
-  }
-  host.innerHTML = senders.map(s => `
-    <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;padding:3px 0">
-      <input type="checkbox" class="tg-master-cb" data-sender="${s.key}"
-             style="width:14px;height:14px;cursor:pointer"${(typeof s.switch === 'boolean' ? s.switch : saved[s.key] !== false) ? ' checked' : ''}>
-      <span>${s.label}</span>
-    </label>`).join('');
-}
-
-// Collect the switch rows. Only OFF senders are persisted — an absent key reads
-// as ON server-side, so the saved config stays small and a sender added later
-// defaults to on rather than inheriting a stale false.
-function collectTgMaster() {
-  const out = {};
-  document.querySelectorAll('.tg-master-cb').forEach(cb => {
-    if (!cb.checked) out[cb.dataset.sender] = false;
-  });
-  return out;
-}
-
-export function closeAlertModal() {
-  document.getElementById('alertModalOverlay')?.classList.remove('open');
-}
-
-export function saveAlertModal() {
-  const cfg = {
-    enabled:        document.getElementById('alertEnabled').checked,
-    browserEnabled: document.getElementById('alertBrowserEnabled').checked,
-    serverEnabled:  document.getElementById('alertServerEnabled').checked,
-    minGrade:    document.getElementById('alertMinGrade').value || 'B',
-    cooldownMin: parseInt(document.getElementById('alertCooldown').value) || 60,
-    onlyAligned:         document.getElementById('alertOnlyAligned').checked,
-    regimeChangeAlerts:  document.getElementById('alertRegimeChange')?.checked !== false,
-    suppressBlocked:     document.getElementById('alertSuppressBlocked')?.checked ?? false,
-    vuManChu:            document.getElementById('alertVuManChu')?.value ?? 'info',
-    macroContextAlerts:  document.getElementById('alertMacroContext')?.checked !== false,
-    dailyToneAlerts:     document.getElementById('alertDailyTone')?.checked !== false,
-    flipCandles: parseInt(document.getElementById('alertFlipCandles')?.value) || 3,
-    proxPips: {
-      default:        parseFloat(document.getElementById('alertProxDefault').value) || 5,
-      'XAU/USD':      parseFloat(document.getElementById('alertProxGold').value)   || 8,
-      'NAS100_USD':   parseFloat(document.getElementById('alertProxNas').value)    || 30,
-    },
-    pairs: document.getElementById('alertPairs').value
-      .split(',').map(s => s.trim()).filter(Boolean),
-    activeDays: [0, 1, 2, 3, 4, 5, 6].filter(d => document.getElementById('alertDay' + d)?.checked),
-    // If the sender rows never rendered (fetch failed), collectTgMaster() would
-    // return {} and silently switch every muted sender back ON. Keep the saved
-    // value in that case — a save of the OTHER fields must not un-mute anything.
-    tgMaster: document.querySelector('.tg-master-cb')
-      ? collectTgMaster()
-      : (loadAlertCfg().tgMaster ?? {}),
-  };
-  saveAlertCfg(cfg);
-
-  const statusEl = document.getElementById('alertModalStatus');
-  if (statusEl) {
-    statusEl.textContent = '✓ Alert config saved';
-    statusEl.className = 'alert-modal-status ok';
-    setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 2000);
-  }
-}
-
-export async function saveTelegramCreds() {
-  const token  = document.getElementById('alertBotToken')?.value?.trim() || '';
-  const chatId = document.getElementById('alertChatId')?.value?.trim()  || '';
-  const statusEl = document.getElementById('alertModalStatus');
-
-  if (!token || !chatId) {
-    if (statusEl) { statusEl.textContent = '⚠ Bot token and chat ID are both required'; statusEl.className = 'alert-modal-status err'; }
-    return;
-  }
-
-  if (statusEl) { statusEl.textContent = 'Saving…'; statusEl.className = 'alert-modal-status'; }
-
-  try {
-    const res = await fetch('/api/telegram/config', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, chatId }),
-    });
-    const j = await res.json();
-    if (!j.ok) throw new Error(j.error || 'Save failed');
-    if (statusEl) { statusEl.textContent = '✓ Telegram credentials saved'; statusEl.className = 'alert-modal-status ok'; }
-  } catch(e) {
-    if (statusEl) { statusEl.textContent = '⚠ ' + e.message; statusEl.className = 'alert-modal-status err'; }
-  }
-}
-
-export async function sendTestAlert() {
-  const statusEl = document.getElementById('alertModalStatus');
-  const cfg = loadAlertCfg();
-  if (!cfg.enabled || cfg.browserEnabled === false) {
-    if (statusEl) { statusEl.textContent = '— Browser alerts are off — nothing sent'; statusEl.className = 'alert-modal-status'; }
-    return;
-  }
-  if (statusEl) { statusEl.textContent = 'Sending browser test…'; statusEl.className = 'alert-modal-status'; }
-  try {
-    const res = await fetch('/api/telegram', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: '✅ <b>Regime Dashboard (browser)</b> — browser alerts connected!', parseMode: 'HTML' }),
-    });
-    const j = await res.json();
-    if (!j.ok) throw new Error(j.error || 'Send failed');
-    if (statusEl) { statusEl.textContent = '✓ Browser test sent — check Telegram'; statusEl.className = 'alert-modal-status ok'; }
-  } catch(e) {
-    if (statusEl) { statusEl.textContent = '⚠ ' + e.message; statusEl.className = 'alert-modal-status err'; }
-  }
-}
-
-export async function sendTestServerAlert() {
-  const statusEl = document.getElementById('alertModalStatus');
-  const cfg = loadAlertCfg();
-  if (!cfg.enabled || cfg.serverEnabled === false) {
-    if (statusEl) { statusEl.textContent = '— Server alerts are off — nothing sent'; statusEl.className = 'alert-modal-status'; }
-    return;
-  }
-  if (statusEl) { statusEl.textContent = 'Sending server test…'; statusEl.className = 'alert-modal-status'; }
-  try {
-    const res = await fetch('/api/telegram/test-server', { method: 'POST' });
-    const j = await res.json();
-    if (!j.ok) throw new Error(j.error || 'Send failed');
-    if (statusEl) { statusEl.textContent = '✓ Server test sent — check Telegram'; statusEl.className = 'alert-modal-status ok'; }
-  } catch(e) {
-    if (statusEl) { statusEl.textContent = '⚠ ' + e.message; statusEl.className = 'alert-modal-status err'; }
-  }
-}
-
-async function loadBotStatus() {
-  const statusEl = document.getElementById('alertBotStatus');
-  if (!statusEl) return;
-  try {
-    const res = await fetch('/api/telegram/config');
-    const j   = await res.json();
-    if (j.configured) {
-      statusEl.textContent = `✓ Bot configured · Chat ID: ${j.chatId}`;
-      statusEl.className   = 'alert-bot-status ok';
-    } else {
-      statusEl.textContent = '⚠ Not configured — enter token and chat ID below';
-      statusEl.className   = 'alert-bot-status warn';
-    }
-  } catch(e) {
-    statusEl.textContent = '— Could not check bot status';
-    statusEl.className   = 'alert-bot-status';
-  }
+    if (badge && j?.ok) badge.style.display = j.on === false ? '' : 'none';
+  } catch (e) { console.warn('[alerts] master switch not read:', e.message); }
 }
 
 // ── Force KV sync ─────────────────────────────────────────────────────────────
@@ -923,43 +699,6 @@ export async function checkGoldMacroAlerts() {
 
   // Store current model as previous for next check
   _prevGoldModel = { regime: model.regime, regimeLabel: model.regimeLabel, signal: model.signal, strength: model.strength };
-
-  // Always sync gold model to KV so the bot can read it
-  syncGoldModelToKV(model);
-}
-
-// Sync gold model result to KV for the Python bot
-function syncGoldModelToKV(model) {
-  const payload = {
-    regime:           model.regime,
-    regimeLabel:      model.regimeLabel,
-    regimeBias:       model.regimeBias,
-    signal:           model.signal,
-    strength:         model.strength,
-    goldScore:        model.goldScore,
-    t1Score:          model.t1Score,
-    confidence:       model.regimeConfidence.confidence,
-    sizeMult:         model.regimeConfidence.sizeMult,
-    isTransitioning:  model.regimeConfidence.isTransitioning,
-    transitionScore:  model.regimeConfidence.transitionScore,
-    transitionSignals: model.regimeConfidence.signals,
-    tips:             model.tips,
-    tipsMom:          model.tipsMom,
-    bei:              model.bei,
-    beiMom:           model.beiMom,
-    dxyMom:           model.dxyMom,
-    vix:              model.vix,
-    fedPricingSignal: model.fedPricingSignal,
-    beiDecompDriver:  model.beiDecomp?.dominantDriver,
-    arimaStability:   model.arimaStability ?? null,
-    computedAt:       model.computedAt,
-  };
-
-  fetch('/api/kv/set', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ key: 'ai_goldmodel', data: payload, timestamp: Date.now() }),
-  }).catch(() => {});
 }
 
 // ── Gold Alert Message Formatters ──────────────────────────────────────────────
@@ -1064,17 +803,6 @@ async function _sendGoldAlert(model, headline, title, extraLine) {
   } catch(e) {
     console.warn('Gold macro alert error:', e.message);
   }
-}
-
-// Push current gold model to KV on demand (e.g., after user updates FRED data)
-export async function syncGoldModelNow() {
-  const volRegime = (() => { try { return calculateVolRegime(); } catch(e) { return null; } })();
-  const model = computeGoldMacroModel(volRegime);
-  if (model) {
-    syncGoldModelToKV(model);
-    S.goldModel = model;
-  }
-  return model;
 }
 
 // ── FX Macro Regime Alerts ─────────────────────────────────────────────────────
@@ -1635,7 +1363,7 @@ async function _sendFXToneAlert(pair, model, prevLabel) {
 }
 
 // ── Send all macro snapshots now (bypasses cooldowns) ─────────────────────────
-// Called from the Alerts modal "Snapshot All" button. Loops every watched pair,
+// Called from the Alert tools box "Snapshot All" button. Loops every watched pair,
 // ensures daily OHLC is loaded, then fires one rich combined message per pair.
 // Rate-limited at ~500ms between sends.
 export async function sendAllMacroSnapshotsNow(onProgress) {

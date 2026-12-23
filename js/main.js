@@ -6,20 +6,20 @@ import { calculateStructuralFibs } from './structural-fibs.js';
 import { filterConfluences, enhanceConfluences, mergeCrossSources } from './confluences.js';
 import { calculateTierScores } from './macro.js';
 import { calculateVolRegime, calculatePivots } from './vol.js';
-import { loadCaps, openCfgModal, closeCfgModal, saveCaps, resetCaps, vbRebuildNow } from './caps.js';
+import { loadCaps } from './caps.js';
 import { oiLoadStoreFromKV, openOIModal, closeOIModal, processOIData, removeOIInstrument, calcOISpot, updateOIBasis, autoEstimateBasis, setOIAutoTarget, loadOIAutoTarget } from './oi.js';
 import { setCompassMode, toggleCompassFX, toggleCompassDiv, loadAndRenderCompass } from './compass.js';
 import { fvGapToPips, runSignalEngine, runEntryScanner, renderSignalAndEntries, detectCandlePatterns, openRangeBiasModal, closeRangeBiasModal, saveRangeBiasModal } from './signal.js';
 import { renderARMAAndTransition } from './arma.js';
 import { renderAll } from './render.js';
 import { triggerAIAnalysis, copyAIAnalysis, copyAITldr, analyseAllPairs } from './ai.js';
-import { loadCOT, openCOTModal, closeCOTModal, saveCOTUrlFromModal, refreshCOT } from './cot.js';
+import { loadCOT } from './cot.js';
 import { detectSession, computeSessionOpens, computeDailyOpens } from './session.js';
 import { loadEventData } from './events.js';
 import { computeDollarRegime, computeUSDStrength } from './macro.js';
 import { exportWatchlistCSV } from './watchlist.js';
-import { loadTgAll, setTgAll } from './alerts.js';
-import { checkAndSendAlerts, invalidateAlertCache, openAlertModal, closeAlertModal, saveAlertModal, saveTelegramCreds, sendTestAlert, sendTestServerAlert, loadAlertCfg, forceKVSync, checkGoldMacroAlerts, checkFXMacroAlerts, checkFXDailyToneAlerts, syncGoldModelNow, sendAllMacroSnapshotsNow } from './alerts.js';
+import { loadTgAll, syncAlertCfgFromServer } from './alerts.js';
+import { checkAndSendAlerts, invalidateAlertCache, openAlertModal, closeAlertModal, loadAlertCfg, forceKVSync, checkGoldMacroAlerts, checkFXMacroAlerts, checkFXDailyToneAlerts, sendAllMacroSnapshotsNow } from './alerts.js';
 import { runParticleFilter } from './particleFilter.js';
 
 // ── Debounced renderAll ───────────────────────────────────────────────────────
@@ -53,11 +53,6 @@ window.autoEstimateBasis      = autoEstimateBasis;
 // Async like processOIData — wrap so a network failure logs instead of vanishing.
 window.setOIAutoTarget        = (live) => setOIAutoTarget(live).catch(e => console.error('[OI] auto-target save failed:', e));
 window.loadOIAutoTarget       = () => loadOIAutoTarget().catch(e => console.error('[OI] auto-target read failed:', e));
-window.openCfgModal           = openCfgModal;
-window.closeCfgModal          = closeCfgModal;
-window.saveCaps               = saveCaps;
-window.vbRebuildNow           = vbRebuildNow;
-window.resetCaps              = resetCaps;
 window.setCompassMode         = setCompassMode;
 window.toggleCompassFX        = toggleCompassFX;
 window.toggleCompassDiv       = toggleCompassDiv;
@@ -70,20 +65,11 @@ window.triggerAIAnalysis      = triggerAIAnalysis;
 window.copyAIAnalysis         = copyAIAnalysis;
 window.copyAITldr             = copyAITldr;
 window.analyseAllPairs        = analyseAllPairs;
-window.openCOTModal           = openCOTModal;
-window.closeCOTModal          = closeCOTModal;
-window.saveCOTUrlFromModal    = saveCOTUrlFromModal;
-window.refreshCOT             = refreshCOT;
 window.openRangeBiasModal     = openRangeBiasModal;
 window.closeRangeBiasModal    = closeRangeBiasModal;
 window.saveRangeBiasModal     = saveRangeBiasModal;
 window.openAlertModal         = openAlertModal;
 window.closeAlertModal        = closeAlertModal;
-window.saveAlertModal         = saveAlertModal;
-window.saveTelegramCreds      = saveTelegramCreds;
-window.sendTestAlert          = sendTestAlert;
-window.sendTestServerAlert    = sendTestServerAlert;
-window.setTgAll               = setTgAll;
 loadTgAll();   // the header's "Telegram muted" badge
 window._forceKVSync           = async function() {
   const btn = document.getElementById('alertPushBtn');
@@ -93,26 +79,6 @@ window._forceKVSync           = async function() {
   const result = await forceKVSync();
   if (btn) { btn.disabled = false; btn.textContent = '📤 Push to Bot'; }
   if (lbl) lbl.textContent = result.ok ? '✓ Pushed to Railway bot' : `✗ ${result.error ?? 'failed'}`;
-};
-
-window._reloadLevels = async function() {
-  const btn = document.getElementById('alertReloadBtn');
-  const lbl = document.getElementById('alertReloadStatus');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Loading…'; }
-  if (lbl) lbl.textContent = '';
-  try {
-    const r = await fetch('/api/levels/reload', { method: 'POST' });
-    const j = await r.json();
-    if (j.ok) {
-      if (lbl) lbl.textContent = `✓ ${j.message ?? 'Refresh started'}`;
-    } else {
-      if (lbl) lbl.textContent = `✗ ${j.message ?? j.error ?? 'failed'}`;
-    }
-  } catch (e) {
-    if (lbl) lbl.textContent = `✗ ${e.message}`;
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '🔄 Refresh Data'; }
-  }
 };
 
 window._snapshotAllPairs = async function() {
@@ -766,16 +732,13 @@ async function loadAll() {
 
     renderAll();
 
-    // Gold macro model — compute after FRED data is available.
-    // Stores result in S.goldModel and pushes to KV for the bot.
-    // Also checks macro-level Telegram alerts (regime changes, uncertainty spikes).
+    // Gold macro model: the stored reading (KV ai_goldmodel) is written by the server (goldModelStore), not by this page.
+    // This checks macro-level Telegram alerts (regime changes, uncertainty spikes).
     if (S.fredData) {
       // Pre-populate vol regime scratch slot so gold T1 can use GARCH output
       if (S.currentPair.isGold) {
         try { S._goldVolRegime = calculateVolRegime(); } catch(_) {}
       }
-      // Non-blocking: sync gold model to KV and check macro alerts
-      syncGoldModelNow().catch(() => {});
       checkGoldMacroAlerts().catch(() => {});
       checkFXMacroAlerts().catch(() => {});
     }
@@ -1275,7 +1238,7 @@ async function init() {
   renderPairTabs();
   await loadAll();
   startLiveStream();           // Fix 23: live SSE stream; falls back silently if Oanda unavailable
-  updateAlertBtn();
+  syncAlertCfgFromServer().then(() => { updateAlertBtn(); startBackgroundStreams(); });   // the server's settings, not this browser's old copy
   setInterval(() => refreshQuote(), 5 * 60 * 1000);       // polling fallback / 5m candle refresh
   setInterval(() => loadSpreadData().catch(() => {}), 60 * 1000);         // live spread, every 60s
   setInterval(() => loadSentimentData().catch(() => {}), 30 * 60 * 1000); // sentiment, every 30m

@@ -121,7 +121,7 @@ ${A ? `<p class="muted" style="margin:2px 0;font-size:12px">${A.sessions} scored
 ${A ? alarmsHtml(A.alarms) : ''}
 ${A ? rollingRowHtml(daily, `Rolling 20-session ${QNAME[q]} exceedance: plain grey, chosen ★ gold, IV-adjusted purple. Dashed = target.`) : ''}
 ${focus?.regime ? `<details><summary class="muted">${esc(focus.label)} by regime and event day (since start)</summary>${splitTableHtml('Regime', focus.regime, q)}${splitTableHtml('Event', focus.event, q)}</details>` : ''}
-<p style="margin:6px 0;font-size:12.5px"><label><input type="checkbox" id="fa-tg"${d.telegram?.optIn ? ' checked' : ''}> Telegram drift messages</label> <span class="muted">${d.telegram?.muted ? '(muted in ⚙ Alerts)' : '(off by default)'}</span></p>
+<p style="margin:6px 0;font-size:12.5px"><label><input type="checkbox" id="fa-tg"${d.telegram?.optIn ? ' checked' : ''}> Telegram drift messages</label> <span class="muted">${d.telegram?.muted ? '(muted in Site settings)' : '(off by default)'}</span></p>
 <h3 style="font-size:14px;margin:14px 0 4px">Re-test a line set over history</h3>
 <div id="fa-bt"></div><div id="fa-bt-out"></div><div id="fa-bt-list"></div>`;
 }

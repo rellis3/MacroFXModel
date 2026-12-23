@@ -34,7 +34,7 @@ import { fredFetch } from './js/core/fred.js';   // the one door to FRED (core l
 import { gradeEntry } from './js/trade-grade.js';
 import { detectConfluencesCore, mergeCrossSessionConfs } from './js/confluence-core.js';
 import { pipSize as regPipSize, priceDigits as regPriceDigits } from './js/instrumentRegistry.js';
-import { migrateCapsConfig } from './js/goldPipMigration.js';
+import { normaliseCaps } from './js/capsConfig.js';
 // Range-bias features now live in a shared brick so the Asia-range backtest can
 // grade levels the same way this engine does. Bit-identical to the old local
 // copies (proven in js/rangeBiasCore.test.mjs).
@@ -92,7 +92,7 @@ async function loadCaps() {
   try {
     const raw = await kv.get('caps');
     // Rescales gold's pip-denominated threshold once, if it predates the pip fix.
-    if (raw) return migrateCapsConfig(JSON.parse(raw));
+    if (raw) return normaliseCaps(JSON.parse(raw));
   } catch {}
   return null;
 }

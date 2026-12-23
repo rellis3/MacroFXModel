@@ -1,7 +1,7 @@
 // The "Telegram feeds" panel on the Desk Terminal (owner request 2026-11-30): one on/off per message type the macrodash bot sends
 // (live layer, desk watch, surprises, trade watcher ...) plus the master switch for all of them. Opened from the News tab button and
 // the TELEGRAM command. The server keeps the switches (GET/POST /api/telegram/senders, /api/telegram/master; ai_alert_cfg.tgMaster and
-// tg_master_all in KV), the same ones the ⚙ Alerts box on the dashboard sets. A switch can only silence a sender, never start one.
+// tg_master_all in KV), also shown on site-settings.html, which mounts this same panel. A switch can only silence a sender, never start one.
 // Pure render helpers + a small mount, tested in telegramSwitchView.test.mjs.
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

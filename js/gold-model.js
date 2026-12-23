@@ -440,8 +440,9 @@ function calcZScore(arr, window = 60) {
 // ── Main Gold Model ────────────────────────────────────────────────────────────
 // Call after FRED data loads. Result stored in S.goldModel.
 // volRegime: optional output from calculateVolRegime() — used for confidence assessment.
-export function computeGoldMacroModel(volRegime, history, arimaStability = null) {
-  const f = S.fredData;
+// fred: the FRED dashboard { tips: { value, prev }, ... }; the page passes nothing and its loaded copy is used, the server passes the core's.
+export function computeGoldMacroModel(volRegime, history, arimaStability = null, fred = S.fredData) {
+  const f = fred;
   if (!f) return null;
   const hist = history ?? S.goldHistory ?? null;
 
@@ -637,6 +638,35 @@ export function computeGoldMacroModel(volRegime, history, arimaStability = null)
     tipsZScore, beiZScore, dxyZScore, vixZScore,
 
     computedAt: Date.now(),
+  };
+}
+
+// The gold reading as it is stored (KV 'ai_goldmodel', read by the gold bots). Written by server.js only (goldModelStore, hourly); until
+// 2026-12-23 the old front page wrote it, so it was as old as the last time someone had that page open.
+export function goldModelPayload(model) {
+  return {
+    regime:           model.regime,
+    regimeLabel:      model.regimeLabel,
+    regimeBias:       model.regimeBias,
+    signal:           model.signal,
+    strength:         model.strength,
+    goldScore:        model.goldScore,
+    t1Score:          model.t1Score,
+    confidence:       model.regimeConfidence.confidence,
+    sizeMult:         model.regimeConfidence.sizeMult,
+    isTransitioning:  model.regimeConfidence.isTransitioning,
+    transitionScore:  model.regimeConfidence.transitionScore,
+    transitionSignals: model.regimeConfidence.signals,
+    tips:             model.tips,
+    tipsMom:          model.tipsMom,
+    bei:              model.bei,
+    beiMom:           model.beiMom,
+    dxyMom:           model.dxyMom,
+    vix:              model.vix,
+    fedPricingSignal: model.fedPricingSignal,
+    beiDecompDriver:  model.beiDecomp?.dominantDriver,
+    arimaStability:   model.arimaStability ?? null,
+    computedAt:       model.computedAt,
   };
 }
 

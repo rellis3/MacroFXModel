@@ -2291,7 +2291,7 @@ export const DERIVED = {
     {
      "file": "liquidity-pulse.html",
      "exists": true,
-     "lastModified": "2026-10-26",
+     "lastModified": "2026-12-23",
      "hub": [
       "retired"
      ]
@@ -2518,7 +2518,7 @@ export const DERIVED = {
     {
      "file": "vol-forecast-v3.html",
      "exists": true,
-     "lastModified": "2026-12-12",
+     "lastModified": "2026-12-23",
      "hub": [
       "live"
      ]
@@ -2526,7 +2526,7 @@ export const DERIVED = {
     {
      "file": "volatility-intelligence.html",
      "exists": true,
-     "lastModified": "2026-09-13",
+     "lastModified": "2026-12-23",
      "hub": [
       "vol"
      ]
@@ -5830,7 +5830,7 @@ export const DERIVED = {
   }
  },
  "unclassified": [],
- "rootPageCount": 288,
+ "rootPageCount": 289,
  "packFeeds": 120,
  "generatedAt": "2026-12-23"
 };

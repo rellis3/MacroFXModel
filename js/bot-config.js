@@ -5357,7 +5357,7 @@ function _renderScRisk(st) {
     tile('Max open used', `${used} / ${max}`, 'positions + resting orders', used >= max ? '#f59e0b' : 'var(--text)'),
     tile('Risk / signal', st.risk_pct != null ? `${st.risk_pct}%` : '—', 'entry → his stop'),
     tile('Retrying', st.retrying ?? 0, 'broker rejects waiting to retry', st.retrying ? '#f59e0b' : 'var(--text)'),
-    tile('Telegram master', st.tg_master_on === false ? 'OFF' : 'on', '⚙ Alerts modal switch', st.tg_master_on === false ? '#f59e0b' : 'var(--text)'),
+    tile('Telegram master', st.tg_master_on === false ? 'OFF' : 'on', 'switch on Site settings', st.tg_master_on === false ? '#f59e0b' : 'var(--text)'),
   ].join('');
 }
 function _renderScPositions(st) {

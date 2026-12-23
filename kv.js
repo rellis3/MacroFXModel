@@ -52,7 +52,7 @@ const KV_FILE   = path.join(DATA_DIR, 'kv.json');
 const _CF_EXACT = new Set([
   'tg_config', 'ai_alert_cfg',
   'news_channel_v1',        // the shared news channel's OWN bot token + channel (js/newsChannel.js; Desk Terminal News tab). Owner-set: must survive redeploys. Also in _worker.js (both lists) and js/storeRegistry.js.
-  'tg_master_all',          // the master kill switch for every Telegram message (js/telegramGuard.js; ⚙ Alerts). Owner-set: a reset would un-mute. Also in _worker.js (both lists).
+  'tg_master_all',          // the master kill switch for every Telegram message (js/telegramGuard.js; Site settings). Owner-set: a reset would un-mute. Also in _worker.js (both lists).
   'desk_bias_process_index', // the Desk Bias Process's issue index (one row per stored day; js/deskBiasProcess.js, plans/DESK_BIAS_PROCESS_SPEC.md). The dated issues desk_bias_process_<date> are kept by the prefix rule in isCfKey. Also in _worker.js (both lists) and js/storeRegistry.js.
   'fundabias_log_index',    // the FundaBias log's index of logged dates (POST /api/fundabias-log; the day rows fundabias_log_<date> are kept by the prefix rule in isCfKey). Also in _worker.js (both lists) and js/storeRegistry.js.
   'bias_engine_v2_index',   // Bias Engine V2 shadow's record index (js/biasEngineV2.js); its dated records and snapshots bias_engine_v2_<date> / _snap_<date> fall under the bias_engine_ prefix
@@ -226,7 +226,7 @@ const _CF_EXACT = new Set([
                             // its AGE - a task that silently stopped firing sends no failure,
                             // so the only evidence is a last-seen stamp that stops advancing.
   'oi_auto_target',         // WHERE the nightly sweep writes: the shadow, or the real
-                            // oi_store the bots read. Set from the OI modal so the feed can
+                            // oi_store the bots read. Set on site-settings.html so the feed can
                             // be switched back to manual from a phone, without access to the
                             // machine running the scraper — the whole point is that the
                             // rollback does not depend on being at the PC.

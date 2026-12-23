@@ -4,7 +4,7 @@
  * Two layers, both can only SILENCE:
  *   master     one flag for everything, stored in KV `tg_master_all` as { on, at }. Missing or unreadable = ON,
  *              so a fresh deploy or a KV hiccup never mutes the owner by accident; only an explicit on:false mutes.
- *   per sender ai_alert_cfg.tgMaster[sender] (the ⚙ Alerts modal rows). Missing = ON, only false mutes.
+ *   per sender ai_alert_cfg.tgMaster[sender] (the switches on site-settings.html). Missing = ON, only false mutes.
  *
  * A message goes out only when the master is on AND its sender's switch is on. A send with no sender name (a test
  * message, the newsletter) answers to the master alone.
@@ -44,7 +44,7 @@ export function isTelegramUrl(input) {
 export const WORKER_TG_ROUTES = ['/api/telegram', '/api/regime-v2/tg-test', '/api/regime-v7/tg-test'];
 export const isWorkerTgRoute = (method, path) => String(method).toUpperCase() === 'POST' && WORKER_TG_ROUTES.includes(String(path ?? '').replace(/\/+$/, ''));
 
-export const MUTED_TEXT = 'All Telegram messages are off (⚙ Alerts → All Telegram messages). Nothing was sent.';
+export const MUTED_TEXT = 'All Telegram messages are off (Site settings → All Telegram messages). Nothing was sent.';
 
 /**
  * One sender's switch flipped, as the map to store: only OFF senders are kept (missing = on), so a sender added later

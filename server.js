@@ -2073,7 +2073,7 @@ async function buildBetaEstimates() {
 }
 
 // ── Telegram master switches ─────────────────────────────────────────────────
-// One on/off per Telegram SENDER, set in index.html's ⚙ Alerts modal and stored
+// One on/off per Telegram SENDER, set on site-settings.html and stored
 // in ai_alert_cfg.tgMaster (reloaded with the rest of the config every 60 s).
 //
 // This is an override that sits ON TOP of each sender's own config, never under
@@ -2128,7 +2128,7 @@ function tgOn(sender) {
 }
 
 // ── The master kill switch: ALL Telegram messages ────────────────────────────
-// One flag above every sender (KV tg_master_all, js/telegramGuard.js; ⚙ Alerts → "All Telegram messages"). Off =
+// One flag above every sender (KV tg_master_all, js/telegramGuard.js; Site settings → "All Telegram messages"). Off =
 // nothing reaches Telegram from this process: tgOn() answers false for every sender, sendTelegram /
 // sendTelegramPhoto refuse, and, as a backstop for every other path (levelsV2Engine.js, the newsletter, the
 // in-process _worker.js test routes), any fetch to api.telegram.org is answered locally without leaving the box.
@@ -3547,7 +3547,7 @@ app.get('/api/levels', (_req, res) => {
 });
 
 // Manual levels reload — pull latest KV data into memory immediately
-// Sender registry + live switch state for the ⚙ Alerts modal. Served from
+// Sender registry + live switch state for site-settings.html. Served from
 // TG_SENDERS so the client never hardcodes the list — a sender added there shows
 // up as a new row on the next page load rather than being invisibly unmanaged.
 app.get('/api/telegram/senders', (_req, res) => {
@@ -3561,7 +3561,7 @@ app.get('/api/telegram/senders', (_req, res) => {
 });
 
 // POST /api/telegram/senders { key, on } → flip ONE sender's switch (the Desk Terminal's Telegram feeds panel). Owner only. Merged into
-// ai_alert_cfg.tgMaster in KV (the same store the ⚙ Alerts modal writes) and applied at once, not at the next 60 s reload.
+// ai_alert_cfg.tgMaster in KV (the same store site-settings.html writes) and applied at once, not at the next 60 s reload.
 var _tgSwitchLocal = null;    // { at, tgMaster }: the last terminal switch write, authoritative until KV shows a copy at least as new
 var _tgSwitchChain = Promise.resolve();   // switch writes one at a time, so quick clicks never overwrite each other
 app.post('/api/telegram/senders', async (req, res) => {
@@ -50525,6 +50525,18 @@ async function _corrRestoreAtBoot() {
 svcTimeout('corrHistory', () => _corrRestoreAtBoot().catch(e => console.warn('[CORR] restore', e.message)).then(() => runCorrHistoryRefresh()).catch(e => console.error('[CORR]', e.message)), 60_000);
 svcInterval('corrHistory', () => runCorrHistoryRefresh().catch(e => console.error('[CORR]', e.message)), CORR_CHECK_MS);   // rebuilds when ~6 h old
 
+// The gold macro reading (KV ai_goldmodel): js/gold-model.js on the core's FRED dashboard. No price-volatility input, so that part of its
+// confidence check is left out; the page used to pass whichever pair tab was open.
+async function runGoldModelStore() {
+  const dash = await _coreMsDash(kv), fred = dash?.d ?? dash;
+  const GM = await import('./js/gold-model.js');
+  const model = fred?.tips?.value != null ? GM.computeGoldMacroModel(null, null, null, fred) : null;
+  if (!model) { console.warn('[gold-model] no FRED dashboard yet; the stored reading is left as it was'); return; }
+  await kv.put('ai_goldmodel', JSON.stringify({ data: GM.goldModelPayload(model), timestamp: Date.now() }));
+}
+svcTimeout('goldModelStore', () => runGoldModelStore().catch(e => console.error('[gold-model]', e.message)), 100_000);
+svcInterval('goldModelStore', () => runGoldModelStore().catch(e => console.error('[gold-model]', e.message)), 60 * 60_000);
+
 // Beta estimation — runs every 2 hours; first run 90s after startup (after corr fetch begins)
 svcTimeout('betaEstimates', () => buildBetaEstimates().catch(e => console.error('[BETA]', e.message)), 90_000);
 svcInterval('betaEstimates', () => buildBetaEstimates().catch(e => console.error('[BETA]', e.message)), BETA_INTERVAL_MS);
@@ -51127,7 +51139,7 @@ app.listen(PORT, () => {
   const fredKey = process.env.FRED_KEY   ? '✓' : '✗ missing — T1/T2/T4/T6 will show Data unavailable';
   const finnhub = process.env.FINNHUB_KEY ? '✓' : '✗ missing — news multiplier / event risk disabled';
   const cfKv    = process.env.CF_ACCOUNT_ID ? '✓ CF REST API' : '✗ file only (set CF_ACCOUNT_ID + CF_API_TOKEN)';
-  const alerts  = state.cfg?.enabled ? 'ON' : 'OFF (enable in Alerts modal)';
+  const alerts  = state.cfg?.enabled ? 'ON' : 'OFF (turn on in Site settings)';
   console.log(`MacroFX Server   http://localhost:${PORT}`);
   console.log(`Monitoring       every ${MONITOR_MS} ms | ${DEFAULT_PAIRS.length} pairs | alerts ${alerts}`);
   console.log(`Level refresh    every ${REFRESH_LEVELS_MS / 60_000} min`);

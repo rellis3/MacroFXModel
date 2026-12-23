@@ -15,6 +15,7 @@ import { cbFetch } from './js/core/cbDocs.js';
 import { webFetch } from './js/core/web.js';
 const _web = group => (url, init) => webFetch(url, init, { group });
 import { cotCacheIsStale } from './js/cotFreshness.js';
+import { viewCaps, mergeCaps } from './js/capsConfig.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -1018,24 +1019,7 @@ export default {
         try {
           if (!env.FX_SCORES) return json(DEFAULTS);
           const stored = await env.FX_SCORES.get('caps');
-          if (!stored) return json(DEFAULTS);
-          const parsed = JSON.parse(stored);
-          // Merge with defaults so new fields added in future are always present
-          return json({
-            fx:     { ...DEFAULTS.fx,     ...(parsed.fx     || {}) },
-            gold:   { ...DEFAULTS.gold,   ...(parsed.gold   || {}) },
-            nas100: { ...DEFAULTS.nas100, ...(parsed.nas100 || {}) },
-            confluencePriceMode:    parsed.confluencePriceMode    ?? DEFAULTS.confluencePriceMode,
-            clusterMerge:           parsed.clusterMerge           ?? DEFAULTS.clusterMerge,
-            slMaxAtrMult:           parsed.slMaxAtrMult           ?? DEFAULTS.slMaxAtrMult,
-            // Yield-spread Z-score conviction (additive scoring field in levels.js) —
-            // requires ENABLE_ZSCORE_CONVICTION env var ALSO set on the server as a
-            // deployment-level master gate; this KV flag is the day-to-day on/off.
-            enableZscoreConviction: parsed.enableZscoreConviction ?? DEFAULTS.enableZscoreConviction,
-            volBookRebuild:         parsed.volBookRebuild === true,
-            levelEngineBotEnabled:  parsed.levelEngineBotEnabled === true,
-            updatedAt: parsed.updatedAt || null,
-          });
+          return json(viewCaps(stored ? JSON.parse(stored) : null, DEFAULTS));   // js/capsConfig.js
         } catch(e) {
           return json(DEFAULTS);
         }
@@ -1047,30 +1031,10 @@ export default {
         if (!env.FX_SCORES) return err('FX_SCORES KV namespace not bound. Add it in Cloudflare Pages -> Settings -> Functions -> KV namespace bindings, variable name: FX_SCORES', 503);
         try {
           const body = await request.json();
-          if (!body.fx || !body.gold || !body.nas100) return err('Missing fx, gold or nas100 config', 400);
-
-          // Validate all values are positive numbers
-          const allVals = [...Object.values(body.fx), ...Object.values(body.gold), ...Object.values(body.nas100)];
-          if (allVals.some(v => typeof v !== 'number' || v <= 0)) {
-            return err('All cap values must be positive numbers', 400);
-          }
-
-          const payload = {
-            fx:        body.fx,
-            gold:      body.gold,
-            nas100:    body.nas100,
-            // Global confluence-mode settings — previously read from the form but
-            // silently dropped here, so they never actually persisted. Fixed alongside
-            // adding enableZscoreConviction since it lives in the same form section.
-            confluencePriceMode:    ['midpoint', 'lowest', 'highest'].includes(body.confluencePriceMode) ? body.confluencePriceMode : 'midpoint',
-            clusterMerge:           body.clusterMerge !== false,
-            slMaxAtrMult:           typeof body.slMaxAtrMult === 'number' && body.slMaxAtrMult > 0 ? body.slMaxAtrMult : 0.5,
-            enableZscoreConviction: body.enableZscoreConviction === true,
-            volBookRebuild:         body.volBookRebuild === true,   // volatility-bot nightly rebuild toggle
-            levelEngineBotEnabled:  body.levelEngineBotEnabled === true,   // NQ level-touch alert bot toggle
-            updatedAt: new Date().toISOString(),
-          };
-
+          // Merged over what is stored, so nothing the form does not send is lost (js/capsConfig.js).
+          const storedCaps = await env.FX_SCORES.get('caps');
+          const { caps: payload, error } = mergeCaps(storedCaps ? JSON.parse(storedCaps) : null, body);
+          if (error) return err(error, 400);
           await env.FX_SCORES.put('caps', JSON.stringify(payload));
           return json({ ok: true, saved: payload });
         } catch(e) {
@@ -2041,7 +2005,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
         }
 
         if (!urls.fx && !urls.gold && !urls.equity) {
-          return json({ ok: false, reason: 'No COT URLs configured — set them via the COT toolbar button' });
+          return json({ ok: false, reason: 'No COT URLs configured — set them on Site settings (site-settings.html#cot)' });
         }
 
         const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; MacroRangeDashboard)', cache: 'no-store' };

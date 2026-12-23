@@ -147,6 +147,7 @@ export const FAMILIES = [
 // Root html pages that are not in a family and not a backtest/bot/system page (pages.csv category c, d, e, f or g is excluded
 // automatically). Each needs a reason; js/infoMap.test.mjs fails when a page is in neither place.
 export const EXCLUDED_PAGES = {
+  'site-settings.html': 'settings: Telegram switches, level alert filters, level settings, the open interest feed switch and COT addresses (moved off index.html 2026-12-23): a control page, no feed of its own',
   'evidence-galaxy.html': 'education: the Evidence Galaxy, every banked Evidence Book entry as a star in a 3D map (js/evidenceGalaxyCore.js over js/deskEvidence.js): a view of the book, no feed of its own',
   'courtroom.html': 'education: the Courtroom, a banked study read out as a trial and paper inquests (js/core/courtroom.js over js/deskEvidence.js; /api/library/papers for the Papers tab): every line verbatim from the book, no model call, no feed of its own',
   'oracle-ledger.html': 'the Oracle Ledger: every dated call on file (podcast Calls to Score, Crown Watch, intake notes) with its hand-written outcome (js/core/oracleLedger.js, /api/core/oracle-ledger): a view over hand-kept notes, not an information feed',

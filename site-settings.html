@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Site settings</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/index.css">
+<style>
+/* the feed switches come from the terminal (js/terminal/telegramSwitchView.js) and use its colour names */
+body{--line2:var(--border);--bg3:var(--s2);--tx:var(--text);--sans:'DM Sans',sans-serif;--up:var(--green);--dn:var(--red)}
+.ss{max-width:880px;margin:0 auto;padding:0 16px 60px}
+.ss h1{font-size:22px;margin:18px 0 4px} .ss h2{font-size:16px;margin-bottom:4px} .ss h3{font-size:13px;margin:18px 0 8px}
+.ss p{font-size:13px;color:var(--text2);margin-bottom:10px;max-width:70ch}
+.ss section{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-top:16px;scroll-margin-top:70px}
+.ss-nav{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px} .ss a{color:var(--blue)}
+.ss-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ss-f label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:4px} .ss-f small,.ss-tick small{display:block;font-size:11.5px;color:var(--text2);font-weight:400;margin-top:2px}
+.ss input:not([type=checkbox]),.ss select{width:100%;font-size:13px}
+.ss-tick{display:flex;gap:9px;align-items:flex-start;font-size:13px;cursor:pointer} .ss input[type=checkbox]{width:17px;height:17px;margin-top:2px;flex:none}
+.ss-day{display:inline-flex;gap:6px;align-items:center;font-size:13px;margin-right:12px;cursor:pointer}
+.ss-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px} .ss-msg{font-size:12.5px;color:var(--text2)} .ss-msg.ok{color:var(--green)} .ss-msg.err{color:var(--red)}
+.ss button:disabled{opacity:.45;cursor:default}
+#feeds .ch{display:none} #feeds .muted{color:var(--text2)} #feeds .chip{font-size:11px;padding:1px 7px;border:1px solid var(--border);border-radius:8px} #feeds .chip.up{color:var(--green)} #feeds .chip.dn{color:var(--red)}
+#feeds #tgs-list{max-height:380px;overflow-y:auto}
+#filterNotes:not(:empty){background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--amber);border-radius:7px;padding:8px 12px;font-size:12.5px}
+/* the level form was a pop-up on the old front page; here it is part of the page */
+#cfgOverlay{position:static;display:block;background:none;padding:0;z-index:auto}
+#cfgModal{max-width:none;max-height:none;overflow:visible;box-shadow:none;border:0} #cfgModal .cfg-modal-hd{position:static;padding:0 0 12px} #cfgModal .cfg-modal-title{font-size:16px} #cfgModal .cfg-modal-sub{font-size:13px;color:var(--text2)}
+.ss-fold{border-bottom:1px solid var(--border)} .ss-fold summary{cursor:pointer;padding:11px 0} .ss-fold summary .cfg-section-title{display:inline-flex;margin:0;padding:0;border:0;font-size:12px;vertical-align:middle}
+#cfgModal .cfg-body{padding:16px 0} #cfgModal .cfg-hint{font-size:11.5px;color:var(--text2)} #cfgModal .cfg-label{font-size:12px} #cfgModal .cfg-footer{background:none;padding:14px 0 0;border-radius:0}
+@media(max-width:560px){.cfg-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="dark">
+<div id="commandHub"></div>
+<script src="js/commandHub.js"></script>
+<main class="ss">
+<h1>Site settings</h1>
+<p>Settings the whole site shares. They are read from the server each time this page opens, so every device shows the same values.</p>
+<nav class="ss-nav"><a href="#telegram">Telegram</a><a href="#filters">Level alerts</a><a href="#levels">Level settings</a><a href="#oi">Open interest feed</a><a href="#cot">COT reports</a><a href="#elsewhere">Settings kept elsewhere</a></nav>
+
+<section id="telegram">
+<h2>Telegram</h2>
+<div id="feeds"><p>Loading the message switches…</p></div>
+<h3>Bot</h3>
+<p id="botState" class="ss-msg">Checking…</p>
+<div class="ss-grid">
+<div class="ss-f"><label for="botToken">Bot token</label><input class="oi-input" type="password" id="botToken" autocomplete="off"><small>From @BotFather. It is never shown again after saving.</small></div>
+<div class="ss-f"><label for="botChat">Chat ID</label><input class="oi-input" type="text" id="botChat" autocomplete="off"><small>@userinfobot tells you yours.</small></div>
+</div>
+<div class="ss-act"><button class="oi-btn oi-btn-primary" id="botSave">Save bot</button><button class="oi-btn" id="botTest">Send a test message</button><span id="botMsg" class="ss-msg" role="status"></span></div>
+</section>
+
+<section id="filters">
+<h2>Level alerts</h2>
+<p>When price nears a level, these decide whether you get a message. They only matter while the level message is switched on in the Telegram list above.</p>
+<p id="filterNotes"></p>
+<div class="ss-grid">
+<label class="ss-tick"><input type="checkbox" id="f_enabled"><span>Level alerts on</span></label><label class="ss-tick"><input type="checkbox" id="f_serverEnabled"><span>Sent by the server<small>Day and night, with no page open</small></span></label><label class="ss-tick"><input type="checkbox" id="f_browserEnabled"><span>Sent by the old front page<small>Only while that page is open</small></span></label>
+<label class="ss-tick"><input type="checkbox" id="f_onlyAligned"><span>Only when the signal agrees<small>Skips levels against the current lean</small></span></label><label class="ss-tick"><input type="checkbox" id="f_suppressBlocked"><span>Skip blocked directions<small>They still show in the suppressed log</small></span></label><label class="ss-tick"><input type="checkbox" id="f_regimeChangeAlerts"><span>Market regime changes<small>Trend to range and back</small></span></label>
+<label class="ss-tick"><input type="checkbox" id="f_macroContextAlerts"><span>Macro regime shifts<small>From the FRED data, weekly or monthly</small></span></label><label class="ss-tick"><input type="checkbox" id="f_dailyToneAlerts"><span>Daily tone shifts<small>From the daily bars</small></span></label>
+</div>
+<h3>What counts</h3>
+<div class="ss-grid">
+<div class="ss-f"><label for="f_minGrade">Lowest grade to send</label><select class="oi-input" id="f_minGrade"><option>A+</option><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+<div class="ss-f"><label for="f_cooldownMin">Wait before repeating a level (minutes)</label><input class="oi-input" type="number" id="f_cooldownMin" min="5" max="480" step="5"></div>
+<div class="ss-f"><label for="f_flipCandles">Closes beyond a level to call it broken</label><input class="oi-input" type="number" id="f_flipCandles" min="1" max="20"></div>
+<div class="ss-f"><label for="f_vuManChu">Momentum check (VuManChu)</label><select class="oi-input" id="f_vuManChu"><option value="off">Off</option><option value="info">Show it in the message</option><option value="filter">Let it change the grade</option></select></div>
+<div class="ss-f"><label for="f_proxFx">FX: how close (pips)</label><input class="oi-input" type="number" id="f_proxFx" min="0.5" step="0.5"></div>
+<div class="ss-f"><label for="f_proxGold">Gold: how close (dollars)</label><input class="oi-input" type="number" id="f_proxGold" min="0.1" step="0.1"></div>
+<div class="ss-f"><label for="f_proxNas">Nasdaq: how close (points)</label><input class="oi-input" type="number" id="f_proxNas" min="1" step="1"></div>
+<div class="ss-f"><label for="f_pairs">Markets to watch</label><input class="oi-input" type="text" id="f_pairs" placeholder="EUR/USD, XAU/USD, NAS100_USD"><small>Blank means all of them.</small></div>
+</div>
+<h3>Days (UTC)</h3>
+<div><label class="ss-day"><input type="checkbox" data-day="1"> Mon</label><label class="ss-day"><input type="checkbox" data-day="2"> Tue</label><label class="ss-day"><input type="checkbox" data-day="3"> Wed</label><label class="ss-day"><input type="checkbox" data-day="4"> Thu</label><label class="ss-day"><input type="checkbox" data-day="5"> Fri</label><label class="ss-day"><input type="checkbox" data-day="6"> Sat</label><label class="ss-day"><input type="checkbox" data-day="0"> Sun</label></div>
+<div class="ss-act"><button class="oi-btn oi-btn-primary" id="filterSave" disabled>Save level alerts</button><button class="oi-btn" id="levelsReload">Reload the server's levels now</button><span id="filterMsg" class="ss-msg" role="status"></span></div>
+</section>
+
+<section id="levels">
+<div class="cfg-overlay" id="cfgOverlay">
+  <div class="cfg-modal" id="cfgModal">
+    <div class="cfg-modal-hd">
+      <div>
+        <div class="cfg-modal-title">Level settings</div>
+        <div class="cfg-modal-sub">How close two levels must be to count as one, how far away levels are still shown, and two background jobs. Kept on the server.</div>
+      </div>
+    </div>
+    <div class="cfg-body">
+      <div id="cfgKVStatus"></div>
+
+      <div class="cfg-section">
+        <div class="cfg-section-title">
+          Confluence Mode <span class="cfg-section-badge">Global — all instruments · dashboard · backtest · alerts</span>
+        </div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Price selection</span><span class="cfg-label-type">mode</span></div>
+            <select class="cfg-input" id="conf_priceMode">
+              <option value="midpoint">Midpoint (dashboard default)</option>
+              <option value="lowest">Lowest (Pine Script default)</option>
+              <option value="highest">Highest</option>
+            </select>
+            <div class="cfg-hint">Where to draw a confluence line when two Fibs overlap. Midpoint = average of the two prices. Lowest/Highest matches the Pine Script indicator.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Cluster merge</span><span class="cfg-label-type">mode</span></div>
+            <select class="cfg-input" id="conf_clusterMerge">
+              <option value="true">On — collapse nearby pairs into one level (dashboard default)</option>
+              <option value="false">Off — one line per qualifying pair (Pine Script mode)</option>
+            </select>
+            <div class="cfg-hint">On: nearby Fib pairs within the merge radius are averaged into a single level. Off: every qualifying pair gets its own line, matching the Pine Script indicator exactly.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Max SL ATR multiplier</span><span class="cfg-label-type">× daily ATR</span></div>
+            <input class="cfg-input" id="conf_slMaxAtrMult" type="number" min="0.1" max="3" step="0.05">
+            <div class="cfg-hint">Caps the structural stop loss at this multiple of the daily ATR. The SL is placed just beyond the nearest adverse confluence level — this prevents runaway stops when levels are far apart. Default 0.5 (half the daily range). Lower = tighter max, higher = allows wider stops.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Zone window</span><span class="cfg-label-type">× daily ATR</span></div>
+            <input class="cfg-input" id="conf_zoneWindowAtrMult" type="number" min="1" max="20" step="0.5">
+            <div class="cfg-hint">Only show levels within this many × daily ATR of the current price. Default 4 (e.g. 4 × 50p = 200p for EUR/USD). Increase to see more distant extension levels; decrease to keep the list tight around price.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Max levels shown</span><span class="cfg-label-type">count</span></div>
+            <input class="cfg-input" id="conf_maxZones" type="number" min="5" max="30" step="1">
+            <div class="cfg-hint">Maximum number of confluence levels displayed per pair. Levels are sorted nearest-to-price first, so raising this shows more distant levels rather than removing close ones. Default 14.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Yield-spread Z-score conviction</span><span class="cfg-label-type">experimental</span></div>
+            <select class="cfg-input" id="conf_enableZscoreConviction">
+              <option value="false">Off (default)</option>
+              <option value="true">On — adds zSpread/zConvictionMult/signalScoreZAdjusted fields</option>
+            </select>
+            <div class="cfg-hint">Additive only — never changes signalScore/grade, so Telegram alerts and bot/main.py's Telegram-mode trading are unaffected either way. Also requires the server's ENABLE_ZSCORE_CONVICTION env var to be set (deployment-level master gate) — this switch alone won't enable it on a server where that env var is unset.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">NQ level-touch alerts</span><span class="cfg-label-type">live bot</span></div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:6px 0">
+              <input type="checkbox" id="conf_levelEngineBotEnabled" style="width:16px;height:16px;cursor:pointer">
+              Enabled
+            </label>
+            <div class="cfg-hint">levelEngine/live_watch.py — Telegram-alerts live on the two NQ level-touch patterns with the strongest (not yet fully statistically confirmed) backtested edge: close_dn_med touched early in the day, and close_up_75 touched on a fast spike. Then logs the actual outcome (continuation/reversion/no react) so the alert log itself becomes real forward evidence. No orders are placed. Off by default.</div>
+          </div>
+        </div>
+        <div class="cfg-mode-note">
+          <strong>To match the Pine Script indicator exactly:</strong> set <code>Price selection → Lowest</code> and <code>Cluster merge → Off</code>, then save. All consumers — dashboard, backtest, and Telegram alerts — update immediately.<br><br>
+          <strong>Default (Midpoint + On)</strong> keeps the current dashboard behaviour: nearby Fib pairs are averaged into one level, which gives fewer, smoother lines. Switch to Pine Script mode when you want the dashboard grey lines to sit at the same price as the orange indicator lines on your chart.
+        </div>
+      </div>
+
+      <div class="cfg-section">
+        <div class="cfg-section-title">
+          Volatility Bot <span class="cfg-section-badge">per-line forecast book · auto-rebuild</span>
+        </div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Rebuild book nightly</span><span class="cfg-label-type">auto</span></div>
+            <select class="cfg-input" id="vol_rebuildNightly">
+              <option value="false">Off (default)</option>
+              <option value="true">On — rebuild every night</option>
+            </select>
+            <div class="cfg-hint">When on, the server rebuilds the per-line book each night (22:35 UTC; override with VOL_BOOK_REBUILD_UTC_HOUR/MIN): top the M1 history up to now → re-measure on midnight-London sessions → rebuild the book (locked simple config) → refresh the plan. Needs OANDA_KEY on the server. Saved with the rest of this config (the Save button below).</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Rebuild now</span><span class="cfg-label-type">on-demand</span></div>
+            <button type="button" class="cfg-save-btn" id="vbRebuildNowBtn" onclick="vbRebuildNow()" style="width:100%">↻ Rebuild book now</button>
+            <div class="cfg-hint" id="vbRebuildNowStatus">Runs the same chain immediately (independent of the nightly toggle). Heavy — a few minutes; watch the server logs for <code>[book-rebuild]</code>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-section">
+        <div class="cfg-section-title">
+          FX Pairs <span class="cfg-section-badge">EUR/USD · GBP/USD · USD/JPY · AUD/USD</span>
+        </div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Confluence pips</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="fx_confluencePips" step="0.5" min="0.5" max="20" placeholder="2">
+            <div class="cfg-hint">Max pip distance between today's and yesterday's Fib for a confluence to exist. Wider = more levels.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Cluster merge factor</span><span class="cfg-label-type">0–1</span></div>
+            <input class="cfg-input" type="number" id="fx_mergeFactor" step="0.05" min="0.10" max="0.80" placeholder="0.30">
+            <div class="cfg-hint">Fraction of confluence pips used to merge nearby levels into one. Higher = fewer, broader clusters.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Asia min pips (daily Fib)</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="fx_asiaMinPips" step="1" min="5" max="100" placeholder="15">
+            <div class="cfg-hint">Min Asia session range (pips) before daily Fib retracements are matched against confluences. Below this Asia is too compressed.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib lookback (days)</span><span class="cfg-label-type">days</span></div>
+            <input class="cfg-input" type="number" id="fx_structuralLookbackDays" step="1" min="5" max="90" placeholder="30">
+            <div class="cfg-hint">How many days of 30m bars to search for the structural range high/low and swing pivots. Default 30.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib pivot N</span><span class="cfg-label-type">bars</span></div>
+            <input class="cfg-input" type="number" id="fx_structuralPivotN" step="1" min="2" max="20" placeholder="5">
+            <div class="cfg-hint">A bar is a swing high/low if its extreme dominates N bars on each side. Higher N = only major pivots. Default 5.</div>
+          </div>
+        </div>
+        <div class="cfg-divider" style="margin:8px 0 10px"></div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="fx_oiAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.12">
+            <div class="cfg-hint">Fraction of ATR as proximity zone. Higher = wider OI wall catch radius.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall pip cap</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="fx_oiPipCap" step="1" min="1" max="100" placeholder="10">
+            <div class="cfg-hint">Hard maximum pips regardless of ATR. Whichever of fraction/cap is smaller wins.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="fx_pivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot pip cap</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="fx_pivPipCap" step="1" min="1" max="100" placeholder="8">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="fx_rngAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.08">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary pip cap</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="fx_rngPipCap" step="1" min="1" max="100" placeholder="6">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="fx_gexAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.15">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip pip cap</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="fx_gexPipCap" step="1" min="1" max="100" placeholder="12">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="fx_enhPivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+            <div class="cfg-hint">Used in Fib confluence star rating (enhanceConfluences).</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone pip cap</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="fx_enhPivPipCap" step="1" min="1" max="100" placeholder="8">
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-divider"></div>
+
+      <div class="cfg-section">
+        <div class="cfg-section-title">
+          Gold <span class="cfg-section-badge">XAU/USD — wider pip values</span>
+        </div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Confluence pips</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="gold_confluencePips" step="10" min="10" max="500" placeholder="200">
+            <div class="cfg-hint">Gold pips ($0.10 each). Default 200 = $20 max distance. Lower = fewer but tighter confluences.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Cluster merge factor</span><span class="cfg-label-type">0–1</span></div>
+            <input class="cfg-input" type="number" id="gold_mergeFactor" step="0.05" min="0.10" max="0.80" placeholder="0.30">
+            <div class="cfg-hint">Default 0.30 = $6 merge radius at 200 pip threshold. Increase to collapse more nearby levels.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Asia min pips (daily Fib)</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="gold_asiaMinPips" step="10" min="50" max="500" placeholder="150">
+            <div class="cfg-hint">Gold pips ($0.10 each). Default 150 = $15 min Asia range before daily Fib matching is enabled.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib lookback (days)</span><span class="cfg-label-type">days</span></div>
+            <input class="cfg-input" type="number" id="gold_structuralLookbackDays" step="1" min="5" max="90" placeholder="30">
+            <div class="cfg-hint">Days of 30m bars for structural range/swing sweep. Default 30.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib pivot N</span><span class="cfg-label-type">bars</span></div>
+            <input class="cfg-input" type="number" id="gold_structuralPivotN" step="1" min="2" max="20" placeholder="5">
+            <div class="cfg-hint">N-bar dominance required to qualify as a swing pivot. Higher N = fewer, larger pivots. Default 5.</div>
+          </div>
+        </div>
+        <div class="cfg-divider" style="margin:8px 0 10px"></div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="gold_oiAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.12">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall pip cap</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="gold_oiPipCap" step="1" min="1" max="200" placeholder="8">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="gold_pivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot pip cap</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="gold_pivPipCap" step="1" min="1" max="200" placeholder="6">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="gold_rngAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.08">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary pip cap</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="gold_rngPipCap" step="1" min="1" max="200" placeholder="5">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="gold_gexAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.15">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip pip cap</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="gold_gexPipCap" step="1" min="1" max="200" placeholder="10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="gold_enhPivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone pip cap</span><span class="cfg-label-type">pips</span></div>
+            <input class="cfg-input" type="number" id="gold_enhPivPipCap" step="1" min="1" max="200" placeholder="8">
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-divider"></div>
+
+      <div class="cfg-section">
+        <div class="cfg-section-title">
+          NAS100 <span class="cfg-section-badge">NAS100_USD — points, not pips</span>
+        </div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Confluence points</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="nas100_confluencePips" step="10" min="10" max="500" placeholder="100">
+            <div class="cfg-hint">Points distance for two Fibs to cluster. Default 100 = ~0.5% at 20000.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Cluster merge factor</span><span class="cfg-label-type">0–1</span></div>
+            <input class="cfg-input" type="number" id="nas100_mergeFactor" step="0.05" min="0.10" max="0.80" placeholder="0.30">
+            <div class="cfg-hint">Default 0.30 = 30-point merge radius at 100-point threshold.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Overnight min points</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="nas100_asiaMinPips" step="5" min="10" max="300" placeholder="50">
+            <div class="cfg-hint">Min overnight range in points before Fib matching is enabled. Default 50.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib lookback (days)</span><span class="cfg-label-type">days</span></div>
+            <input class="cfg-input" type="number" id="nas100_structuralLookbackDays" step="1" min="5" max="90" placeholder="30">
+            <div class="cfg-hint">Days of 30m bars for structural sweep. Default 30.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib pivot N</span><span class="cfg-label-type">bars</span></div>
+            <input class="cfg-input" type="number" id="nas100_structuralPivotN" step="1" min="2" max="20" placeholder="5">
+            <div class="cfg-hint">N-bar dominance for swing pivot. Default 5.</div>
+          </div>
+        </div>
+        <div class="cfg-divider" style="margin:8px 0 10px"></div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="nas100_oiAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.12">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="nas100_oiPipCap" step="10" min="10" max="1000" placeholder="200">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="nas100_pivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="nas100_pivPipCap" step="10" min="10" max="1000" placeholder="150">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="nas100_rngAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.08">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="nas100_rngPipCap" step="10" min="10" max="1000" placeholder="100">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="nas100_gexAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.15">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="nas100_gexPipCap" step="10" min="10" max="1000" placeholder="250">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="nas100_enhPivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="nas100_enhPivPipCap" step="10" min="10" max="1000" placeholder="150">
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-divider"></div>
+
+      <!-- SPX500 -->
+      <div class="cfg-section">
+        <div class="cfg-section-title">
+          SPX500 <span class="cfg-section-badge">SPX500_USD — points, not pips</span>
+        </div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Confluence points</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="spx500_confluencePips" step="5" min="5" max="200" placeholder="25">
+            <div class="cfg-hint">Points distance for two Fibs to cluster. Default 25 = ~0.5% at 5000.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Cluster merge factor</span><span class="cfg-label-type">0–1</span></div>
+            <input class="cfg-input" type="number" id="spx500_mergeFactor" step="0.05" min="0.10" max="0.80" placeholder="0.30">
+            <div class="cfg-hint">Default 0.30 = 7.5-point merge radius at 25-point threshold.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Overnight min points</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="spx500_asiaMinPips" step="5" min="5" max="200" placeholder="15">
+            <div class="cfg-hint">Min overnight range in points before Fib matching is enabled. Default 15.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib lookback (days)</span><span class="cfg-label-type">days</span></div>
+            <input class="cfg-input" type="number" id="spx500_structuralLookbackDays" step="1" min="5" max="90" placeholder="30">
+            <div class="cfg-hint">Days of 30m bars for structural sweep. Default 30.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib pivot N</span><span class="cfg-label-type">bars</span></div>
+            <input class="cfg-input" type="number" id="spx500_structuralPivotN" step="1" min="2" max="20" placeholder="5">
+            <div class="cfg-hint">N-bar dominance for swing pivot. Default 5.</div>
+          </div>
+        </div>
+        <div class="cfg-divider" style="margin:8px 0 10px"></div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="spx500_oiAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.12">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="spx500_oiPipCap" step="5" min="5" max="500" placeholder="50">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="spx500_pivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="spx500_pivPipCap" step="5" min="5" max="500" placeholder="40">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="spx500_rngAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.08">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="spx500_rngPipCap" step="5" min="5" max="500" placeholder="25">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="spx500_gexAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.15">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="spx500_gexPipCap" step="5" min="5" max="500" placeholder="60">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="spx500_enhPivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="spx500_enhPivPipCap" step="5" min="5" max="500" placeholder="40">
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-divider"></div>
+
+      <!-- DAX -->
+      <div class="cfg-section">
+        <div class="cfg-section-title">
+          DAX <span class="cfg-section-badge">DE30_USD — points, not pips</span>
+        </div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Confluence points</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="de30_confluencePips" step="5" min="5" max="500" placeholder="80">
+            <div class="cfg-hint">Points distance for two Fibs to cluster. Default 80 = ~0.45% at 18000.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Cluster merge factor</span><span class="cfg-label-type">0–1</span></div>
+            <input class="cfg-input" type="number" id="de30_mergeFactor" step="0.05" min="0.10" max="0.80" placeholder="0.30">
+            <div class="cfg-hint">Default 0.30 = 24-point merge radius at 80-point threshold.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Overnight min points</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="de30_asiaMinPips" step="5" min="5" max="300" placeholder="40">
+            <div class="cfg-hint">Min overnight range in points before Fib matching is enabled. Default 40.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib lookback (days)</span><span class="cfg-label-type">days</span></div>
+            <input class="cfg-input" type="number" id="de30_structuralLookbackDays" step="1" min="5" max="90" placeholder="30">
+            <div class="cfg-hint">Days of 30m bars for structural sweep. Default 30.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib pivot N</span><span class="cfg-label-type">bars</span></div>
+            <input class="cfg-input" type="number" id="de30_structuralPivotN" step="1" min="2" max="20" placeholder="5">
+            <div class="cfg-hint">N-bar dominance for swing pivot. Default 5.</div>
+          </div>
+        </div>
+        <div class="cfg-divider" style="margin:8px 0 10px"></div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="de30_oiAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.12">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="de30_oiPipCap" step="10" min="10" max="1000" placeholder="150">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="de30_pivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="de30_pivPipCap" step="10" min="10" max="1000" placeholder="120">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="de30_rngAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.08">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="de30_rngPipCap" step="10" min="10" max="1000" placeholder="80">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="de30_gexAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.15">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="de30_gexPipCap" step="10" min="10" max="1000" placeholder="200">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="de30_enhPivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="de30_enhPivPipCap" step="10" min="10" max="1000" placeholder="120">
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-divider"></div>
+
+      <!-- FTSE100 -->
+      <div class="cfg-section">
+        <div class="cfg-section-title">
+          FTSE100 <span class="cfg-section-badge">UK100_GBP — points, not pips</span>
+        </div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Confluence points</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="uk100_confluencePips" step="5" min="5" max="300" placeholder="40">
+            <div class="cfg-hint">Points distance for two Fibs to cluster. Default 40 = ~0.5% at 8000.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Cluster merge factor</span><span class="cfg-label-type">0–1</span></div>
+            <input class="cfg-input" type="number" id="uk100_mergeFactor" step="0.05" min="0.10" max="0.80" placeholder="0.30">
+            <div class="cfg-hint">Default 0.30 = 12-point merge radius at 40-point threshold. Raise to 0.50 to reduce confluence count.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Overnight min points</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="uk100_asiaMinPips" step="5" min="5" max="200" placeholder="25">
+            <div class="cfg-hint">Min overnight range in points before Fib matching is enabled. Default 25.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib lookback (days)</span><span class="cfg-label-type">days</span></div>
+            <input class="cfg-input" type="number" id="uk100_structuralLookbackDays" step="1" min="5" max="90" placeholder="30">
+            <div class="cfg-hint">Days of 30m bars for structural sweep. Default 30.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib pivot N</span><span class="cfg-label-type">bars</span></div>
+            <input class="cfg-input" type="number" id="uk100_structuralPivotN" step="1" min="2" max="20" placeholder="5">
+            <div class="cfg-hint">N-bar dominance for swing pivot. Default 5.</div>
+          </div>
+        </div>
+        <div class="cfg-divider" style="margin:8px 0 10px"></div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="uk100_oiAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.12">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="uk100_oiPipCap" step="5" min="5" max="500" placeholder="80">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="uk100_pivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="uk100_pivPipCap" step="5" min="5" max="500" placeholder="60">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="uk100_rngAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.08">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="uk100_rngPipCap" step="5" min="5" max="500" placeholder="40">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="uk100_gexAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.15">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="uk100_gexPipCap" step="5" min="5" max="500" placeholder="100">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="uk100_enhPivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="uk100_enhPivPipCap" step="5" min="5" max="500" placeholder="60">
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-divider"></div>
+
+      <!-- DOW30 -->
+      <div class="cfg-section">
+        <div class="cfg-section-title">
+          DOW30 <span class="cfg-section-badge">US30_USD — points, not pips</span>
+        </div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Confluence points</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us30_confluencePips" step="5" min="5" max="500" placeholder="60">
+            <div class="cfg-hint">Points distance for two Fibs to cluster. Default 60 = ~0.15% at 40000.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Cluster merge factor</span><span class="cfg-label-type">0–1</span></div>
+            <input class="cfg-input" type="number" id="us30_mergeFactor" step="0.05" min="0.10" max="0.80" placeholder="0.30">
+            <div class="cfg-hint">Default 0.30 = 18-point merge radius at 60-point threshold.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Overnight min points</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us30_asiaMinPips" step="5" min="5" max="300" placeholder="30">
+            <div class="cfg-hint">Min overnight range in points before Fib matching is enabled. Default 30.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib lookback (days)</span><span class="cfg-label-type">days</span></div>
+            <input class="cfg-input" type="number" id="us30_structuralLookbackDays" step="1" min="5" max="90" placeholder="30">
+            <div class="cfg-hint">Days of 30m bars for structural sweep. Default 30.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib pivot N</span><span class="cfg-label-type">bars</span></div>
+            <input class="cfg-input" type="number" id="us30_structuralPivotN" step="1" min="2" max="20" placeholder="5">
+            <div class="cfg-hint">N-bar dominance for swing pivot. Default 5.</div>
+          </div>
+        </div>
+        <div class="cfg-divider" style="margin:8px 0 10px"></div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="us30_oiAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.12">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us30_oiPipCap" step="10" min="10" max="1000" placeholder="100">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="us30_pivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us30_pivPipCap" step="10" min="10" max="1000" placeholder="80">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="us30_rngAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.08">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us30_rngPipCap" step="10" min="10" max="1000" placeholder="60">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="us30_gexAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.15">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us30_gexPipCap" step="10" min="10" max="1000" placeholder="120">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="us30_enhPivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us30_enhPivPipCap" step="10" min="10" max="1000" placeholder="80">
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-divider"></div>
+
+      <!-- RUSSELL 2000 -->
+      <div class="cfg-section">
+        <div class="cfg-section-title">
+          Russell 2000 <span class="cfg-section-badge">US2000_USD — points, not pips</span>
+        </div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Confluence points</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us2000_confluencePips" step="1" min="1" max="100" placeholder="15">
+            <div class="cfg-hint">Points distance for two Fibs to cluster. Default 15 = ~0.75% at 2000.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Cluster merge factor</span><span class="cfg-label-type">0–1</span></div>
+            <input class="cfg-input" type="number" id="us2000_mergeFactor" step="0.05" min="0.10" max="0.80" placeholder="0.30">
+            <div class="cfg-hint">Default 0.30 = 4.5-point merge radius at 15-point threshold.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Overnight min points</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us2000_asiaMinPips" step="1" min="1" max="100" placeholder="10">
+            <div class="cfg-hint">Min overnight range in points before Fib matching is enabled. Default 10.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib lookback (days)</span><span class="cfg-label-type">days</span></div>
+            <input class="cfg-input" type="number" id="us2000_structuralLookbackDays" step="1" min="5" max="90" placeholder="30">
+            <div class="cfg-hint">Days of 30m bars for structural sweep. Default 30.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Structural Fib pivot N</span><span class="cfg-label-type">bars</span></div>
+            <input class="cfg-input" type="number" id="us2000_structuralPivotN" step="1" min="2" max="20" placeholder="5">
+            <div class="cfg-hint">N-bar dominance for swing pivot. Default 5.</div>
+          </div>
+        </div>
+        <div class="cfg-divider" style="margin:8px 0 10px"></div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="us2000_oiAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.12">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">OI Wall pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us2000_oiPipCap" step="1" min="1" max="200" placeholder="30">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="us2000_pivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Pivot pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us2000_pivPipCap" step="1" min="1" max="200" placeholder="25">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="us2000_rngAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.08">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Range boundary pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us2000_rngPipCap" step="1" min="1" max="200" placeholder="15">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="us2000_gexAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.15">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Gamma flip pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us2000_gexPipCap" step="1" min="1" max="200" placeholder="35">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone ATR fraction</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="us2000_enhPivAtrFrac" step="0.01" min="0.01" max="1" placeholder="0.10">
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Fib pivot zone pt cap</span><span class="cfg-label-type">pts</span></div>
+            <input class="cfg-input" type="number" id="us2000_enhPivPipCap" step="1" min="1" max="200" placeholder="25">
+          </div>
+        </div>
+      </div>
+
+      <!-- 5M Z-SCORE REGIME BIAS (T8) -->
+      <div class="cfg-section">
+        <div class="cfg-section-title">
+          5m Kalman Filter Bias <span class="cfg-section-badge">T8 · Intraday</span>
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.6">
+          Adds a short-term mean-reversion tilt to the macro score using a Kalman filter on 5m closes.
+          The filter tracks a <strong>time-weighted fair-value estimate</strong>; deviation from that estimate (in σ units)
+          triggers the score. Lower Q → smoother tracking. Higher R → filter is trusted more than raw price.
+          When <strong>normDev &lt; −threshold</strong> the long score is added. When <strong>normDev &gt; +threshold</strong> the short score is subtracted.
+        </div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Lookback bars</span><span class="cfg-label-type">5m bars</span></div>
+            <input class="cfg-input" type="number" id="kalman5m_lookback" step="1" min="10" max="300" placeholder="40">
+            <div class="cfg-hint">Closed 5m bars fed into the filter. 40 bars ≈ 3h20m. More bars = longer memory, slower to adapt.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Process noise Q</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="kalman5m_processNoise" step="0.001" min="0.001" max="1" placeholder="0.01">
+            <div class="cfg-hint">Q as fraction of price variance. Lower = filter evolves slowly (smooth). Higher = filter tracks price more aggressively.</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Observation noise R</span><span class="cfg-label-type">fraction</span></div>
+            <input class="cfg-input" type="number" id="kalman5m_observNoise" step="0.01" min="0.01" max="2" placeholder="0.10">
+            <div class="cfg-hint">R as fraction of price variance. Higher = trust the filtered state more than each observation (smoother).</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Threshold (σ)</span><span class="cfg-label-type">deviation</span></div>
+            <input class="cfg-input" type="number" id="kalman5m_threshold" step="0.1" min="0.1" max="5" placeholder="1.5">
+            <div class="cfg-hint">Normalised deviation that triggers a score. 1.5σ = more selective than z-score (Kalman is smoother so use higher value).</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Long score weight</span><span class="cfg-label-type">score pts</span></div>
+            <input class="cfg-input" type="number" id="kalman5m_longScore" step="1" min="1" max="3" placeholder="1">
+            <div class="cfg-hint">Score added to the macro total when normDev &lt; −threshold (price below Kalman → long bias).</div>
+          </div>
+          <div class="cfg-field">
+            <div class="cfg-label"><span class="cfg-label-main">Short score weight</span><span class="cfg-label-type">score pts</span></div>
+            <input class="cfg-input" type="number" id="kalman5m_shortScore" step="1" min="1" max="3" placeholder="1">
+            <div class="cfg-hint">Score subtracted from the macro total when normDev &gt; +threshold (price above Kalman → short bias).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cfg-footer">
+      <button class="cfg-save-btn" onclick="saveCaps()" id="cfgSaveBtn">Save level settings</button>
+      <button class="cfg-reset-btn" onclick="resetCaps()">Reset to defaults</button>
+      <span class="cfg-status" id="cfgSaveStatus"></span>
+      <span class="cfg-updated" id="cfgUpdatedAt"></span>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="oi">
+<h2>Open interest feed</h2>
+<p>Every night a job on the laptop collects option open interest. On: its numbers are the ones the site and bots use. Off: they go to a test copy only, and the site keeps the last ones you pasted by hand.</p>
+<label class="ss-tick"><input type="checkbox" id="oiAutoTargetLive" disabled><span>Use the nightly pull as the live numbers<small id="oiAutoTargetState">checking…</small></span></label>
+<p style="margin-top:12px">Pasting by hand is only the fallback. That box is still on <a href="index.html">the old front page</a>, under OI.</p>
+</section>
+
+<section id="cot">
+<h2>COT reports</h2>
+<p>Where the weekly positioning reports are read from. These are the CFTC's permanent "current report" addresses, so they should not need changing each week.</p>
+<div class="ss-f"><label for="cotFx">Currencies and share indices (Financial Futures report)</label><input class="cot-url-input" type="url" id="cotFx"></div>
+<div class="ss-f" style="margin-top:12px"><label for="cotGold">Gold (Disaggregated report)</label><input class="cot-url-input" type="url" id="cotGold"></div>
+<div class="ss-f" style="margin-top:12px"><label for="cotEquity">Share indices, only if different from the first</label><input class="cot-url-input" type="url" id="cotEquity"></div>
+<div class="ss-act"><button class="oi-btn oi-btn-primary" id="cotSave" disabled>Save addresses</button><span id="cotMsg" class="ss-msg" role="status"></span></div>
+</section>
+
+<section id="elsewhere">
+<h2>Settings kept elsewhere</h2>
+<p><a href="bot-config.html">Bot Config</a> holds each bot's own settings, the background jobs, the AI models and the spending limit. <a href="desk-terminal.html">The desk terminal</a> keeps its own layout and alert rules.</p>
+</section>
+</main>
+<script type="module" src="js/siteSettings.js"></script>
+</body>
+</html>

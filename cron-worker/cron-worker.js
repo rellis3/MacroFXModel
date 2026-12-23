@@ -187,7 +187,7 @@ export default {
 
     // Load Telegram credentials
     const tgRaw = await env.FX_SCORES.get('tg_config').catch(() => null);
-    if (!tgRaw) { note('SKIP: tg_config not in KV — save Bot Token + Chat ID in Alerts modal'); await _saveLog(env, runAt, log, alerts); return; }
+    if (!tgRaw) { note('SKIP: tg_config not in KV — save the bot token and chat ID on Site settings'); await _saveLog(env, runAt, log, alerts); return; }
     const tg = JSON.parse(tgRaw);
     if (!tg?.token || !tg?.chatId) { note('SKIP: tg_config missing token or chatId'); await _saveLog(env, runAt, log, alerts); return; }
     note('Telegram config OK — chatId ' + tg.chatId);
@@ -201,7 +201,7 @@ export default {
     note('Alert config: enabled=' + cfg.enabled + ', minGrade=' + cfg.minGrade + ', cooldown=' + cfg.cooldownMin + 'min');
 
     if (!cfg.enabled) {
-      note('SKIP: alerts disabled in config — toggle Enabled in the Alerts modal');
+      note('SKIP: alerts disabled in config — turn level alerts on in Site settings');
       await _saveLog(env, runAt, log, alerts);
       return;
     }

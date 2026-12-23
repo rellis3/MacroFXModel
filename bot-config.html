@@ -533,6 +533,7 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--green); cu
   </div>
 
   <!-- Tab navigation -->
+  <p style="font-size:12px;color:var(--text2);margin:0 0 8px">Telegram switches, level alerts, level settings, the open interest feed and COT addresses are on <a href="site-settings.html" style="color:var(--blue)">Site settings</a>.</p>
   <div class="tab-nav">
     <button class="tab-btn tg" data-tab="original" onclick="switchTab('original')">Telegram Bot</button>
     <button class="tab-btn bt" data-tab="backtest" onclick="switchTab('backtest')">Backtest Bot</button>
@@ -6465,7 +6466,7 @@ python YieldSpreadBot/yield_spread_bot.py --live --url &lt;dashboard-url&gt;</pr
         + (d.cap > 0 ? ' of a <b>' + money(d.cap) + '</b> cap (' + esc(d.capSource) + '). At the cap, Anthropic calls are refused until 00:00 UTC.' : '. No cap set.')
         + '<br><span class="muted">Telegram alert: ' + (d.alert.gbp > 0 ? 'every £' + d.alert.gbp + ' a day' : 'off')
         + (d.alert.gbp > 0 && !d.alert.telegram ? ' — Telegram is not set up, so nothing will be sent' : '')
-        + (d.alert.gbp > 0 && d.alert.muted ? ' — muted in ⚙ Alerts (Model spend)' : '')
+        + (d.alert.gbp > 0 && d.alert.muted ? ' — muted on Site settings (Model spend)' : '')
         + '. £1 = $' + fx.toFixed(4) + (d.fx && d.fx.live ? ' (live)' : ' (fallback rate)') + '.</span></div>';
       if (!d.days.length) { $('aiSpend').innerHTML = head + '<span class="muted">No calls recorded yet.</span>'; return; }
       const blocks = d.days.map((day, i) => {
