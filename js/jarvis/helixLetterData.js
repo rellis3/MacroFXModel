@@ -24,6 +24,8 @@ export const LEVEL_MARKETS = [
 ];
 const dataOf = j => j?.data ?? j ?? null;
 
+/** The price where the site's one gamma read switches sign (core oi, js/gammaState.js: every expiry), not the front expiry's own flip. */
+const switchOf = o => (o?.gamma ? o.gamma.switchPrice : o?.gammaFlip);
 /**
  * THE LEVELS MAP. rows = the broadcast's board rows ({ key, oc, oh, ol } in % of the session open), vf / oi / sr = the core envelopes (vol-forecast, oi,
  * session-refs), expiries = the edition's expiry block. Each market: { key, name, dp, open, price, hi, lo, reachUp, reachDn, reachUp75, reachDn75, pdh, pdl, pdc,
@@ -43,7 +45,7 @@ export function levelsBlock(rows, vf, oi, sr, expiries = null) {
       reachUp: fin(D?.oh50) ? at(D.oh50) : null, reachDn: fin(D?.ol50) ? at(-D.ol50) : null,
       reachUp75: fin(D?.oh75) ? at(D.oh75) : null, reachDn75: fin(D?.ol75) ? at(-D.ol75) : null, usualRange: fin(v?.hl_p50) ? r(v.hl_p50, 2) : null,   // the forecast median day range (core vol-forecast hl_p50), the one range figure (2026-12-22)
       pdh: fin(s.prior?.pdh) ? s.prior.pdh : null, pdl: fin(s.prior?.pdl) ? s.prior.pdl : null, pdc: fin(s.prior?.pdc) ? s.prior.pdc : null,
-      flip: o && !o.dataWarning && fin(o.gammaFlip) ? r(o.gammaFlip, m.dp + 1) : null, callWall: o && !o.dataWarning && fin(o.callWall) ? r(o.callWall, m.dp + 1) : null,
+      flip: o && !o.dataWarning && fin(switchOf(o)) ? r(switchOf(o), m.dp + 1) : null, callWall: o && !o.dataWarning && fin(o.callWall) ? r(o.callWall, m.dp + 1) : null,
       putWall: o && !o.dataWarning && fin(o.putWall) ? r(o.putWall, m.dp + 1) : null, oiAsOf: o?.oiAsOf ?? null, expiry: null,
     };
     const ex = (expiries?.list ?? []).filter(x => x.pair === m.key).sort((a, b) => b.n - a.n)[0]; if (ex) L.expiry = { k: ex.k, n: ex.n, cap: !!ex.cap };
