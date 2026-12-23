@@ -154,7 +154,7 @@ export function thenNowHtml(o) {
   const u = c?.update;
   // the kept bias system's card: the call with its read and evidence grade, then the desk's text as commentary; no conviction, no size, no plan
   if (c?.call) return `<div class="ct-tn">${row('The call', `<b>${E(CALLW[c.call] ?? 'no view')}</b>${c.label && c.label !== c.call && c.call !== 'UNAVAILABLE' ? `, ${E(String(c.label).toLowerCase())}` : ''}${c.grade && DIRN[c.rating] ? ` (${E(c.grade)})` : ''}${c.callWhy ? `: ${E(tidyText(firstSentence(c.callWhy)))}` : ''}${c.stale ? ` <span class="gold">stale: ${E(c.staleWhy ?? 'old data')}</span>` : ''}`)}
-${row('Desk commentary', c.commentary ? `${E(tidyText(firstSentence(c.explains)))}${c.agrees === false ? ' <span class="gold">(the desk disagrees)</span>' : ''}` : '<span class="muted">no commentary today</span>')}
+${row('Desk commentary', c.commentary ? `${E(tidyText(firstSentence(c.explains)))}${c.agrees === false ? ' <span class="gold">(there is evidence against)</span>' : ''}` : '<span class="muted">no commentary today</span>')}
 ${c.wouldChange ? row('Would change it', E(tidyText(firstSentence(c.wouldChange)))) : ''}
 ${o.change ? `<div class="ct-tn-chg">${o.change}</div>` : ''}
 ${m ? row('Since', E(since.join(' · ')), o.against?.length ? 'gold' : '') : ''}

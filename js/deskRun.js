@@ -109,7 +109,14 @@ async function pool(items, limit, fn) {
 /** Markets of commentary per call: ten at 2-3 sentences each is about 3,000 tokens, well inside the smallest model limit (8,192 a reply). */
 export const COMMENTARY_BATCH = 10;
 const PART1 = 'THIS CALL IS PART 1 OF 2: the desk\'s own book only. Write headline, global, currencies, risks, gaps, redTeamAnswers and, for EVERY instrument, its "dissent" alone. Do NOT write explains, agrees, agreeWhy, wouldChange or timing: they are asked for separately. The whole reply must stay under 6,000 tokens.';
-const part2 = names => `THIS CALL IS PART 2 OF 2: the commentary only, and only for these ${names.length} markets: ${names.join(', ')}. For each write explains, agrees, agreeWhy, wouldChange and timing. The desk's own side is settled above; do not repeat it as the call. Write no other field and no other market.`;
+const part2 = names => `THIS CALL IS PART 2 OF 2: the commentary only, and only for these ${names.length} markets: ${names.join(', ')}. For each write explains, agrees, agreeWhy, wouldChange and timing. The desk's own side is settled above; do not repeat it as the call. Write no other field and no other market.
+WRITE FOR A READER WHO IS NOT A TRADER. Rules, each checked by code (a sentence that breaks one is deleted):
+- "explains" is at most 50 words in two short sentences; every other field is one sentence of at most 25 words.
+- Plain words only: no feed or field names (never levels_structure, vol_iv, ol_rem, rates_cb), no bracketed sources, no p50 or p75. Say "the usual daily range", "positioning data", "the ECB statement of 17 December".
+- Never state the desk's own side, book, position or size, and never name a side other than the site's call.
+- Never tell the reader what to do: no "avoid adding", "stand aside", "kills the long", "no chase". Say what a print or level would show, not what to trade.
+- "agreeWhy" is the single strongest piece of evidence for the call (agrees true) or against it (agrees false), stated as a fact with its number.
+- "timing" names the event and its London time, and how such prints have moved ranges if that is known; or null.`;
 /**
  * The Head of Desk asked in parts (2026-12-23). Part 1: the desk's own book, the scored object, short enough to fit. Part 2: the commentary under the site's
  * calls, COMMENTARY_BATCH markets a call. A batch that fails leaves only its own markets without commentary; it never costs the book. If part 1 fails the

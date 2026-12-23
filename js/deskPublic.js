@@ -27,7 +27,8 @@
  * Pure: no fetch, no clock. Tested in js/deskPublic.test.mjs.
  */
 
-export const PUBLIC_VERSION = 'desk-public-1';
+import { plainField, fallbackWhy } from './deskPlain.js';
+export const PUBLIC_VERSION = 'desk-public-2';   // 2 (2026-12-23): the text is made plain as the public book is built (js/deskPlain.js); the stored run keeps the desk's own words
 /** The evidence grade in words, the same on every screen. */
 export const GRADE_WORD = { V: 'validated rule', U: 'untested lean', '-': 'no view' };
 export const NO_COMMENTARY = 'no commentary today';
@@ -95,8 +96,10 @@ export function commentaryOf(own) {
  * REVIEW (the "unreadable" rating) when the call is unavailable. Never the Head's rating.
  */
 export function publicCard(own, row, extra = null) {
-  const k = row ? keptRow(row) : null, c = commentaryOf(own) ?? (extra ? commentaryOf(extra) : null);
-  const call = k ? k.call : 'UNAVAILABLE';
+  const k = row ? keptRow(row) : null, c0 = commentaryOf(own) ?? (extra ? commentaryOf(extra) : null);
+  const call = k ? k.call : 'UNAVAILABLE', side = k ? call : null;
+  // what a reader sees: plain names, no sentence on the desk's own side, no instruction, a word limit; with nothing left to show, the code's own sentence
+  const c = c0 ? { ...c0, explains: plainField(c0.explains, { call: side, max: 60 }) || fallbackWhy(k), agreeWhy: plainField(c0.agreeWhy, { call: side, max: 35 }), wouldChange: plainField(c0.wouldChange, { call: side, max: 35 }), timing: plainField(c0.timing, { call: side, max: 30 }) } : null;
   const ownDir = own && own.rating in DIR ? DIR[own.rating] : null, callDir = call === 'LONG' ? 1 : call === 'SHORT' ? -1 : call === 'FLAT' ? 0 : null;
   // an old-shape card never said whether it agrees: read it from its own side against the call (a fact about two directions, not a new opinion)
   const agrees = c ? (c.agrees != null ? c.agrees : (c.shape === 'old' && ownDir != null && callDir != null ? ownDir === callDir : null)) : null;
@@ -116,16 +119,21 @@ export function publicCard(own, row, extra = null) {
  * as commentary; the desk's own exposure, stability record and voice record (all about its own side) are left out.
  * opts.commentary: { MARKET: { explains, ... } } salvaged from a reply that failed (used where the book has no card).
  */
-export function publicBook(book, snap, { commentary = null } = {}) {
+export function publicBook(book, snap, { commentary = null, core = null } = {}) {
+  // core = the run's stored core facts (run.coreFacts): the public tone and the first lines of the summary are the core's, never the desk's own ruling
+  const risk = core?.risk?.word ?? null, TONE = { 'risk-on': 'risk_on', 'risk-off': 'risk_off', neutral: 'mixed' };
   const b = book ?? {}, own = b.instruments ?? {}, calls = snap?.calls ?? {};
   const names = [...new Set([...Object.keys(own), ...Object.keys(calls)])];
   const instruments = Object.fromEntries(names.map(n => [n, publicCard(own[n] ?? null, snap ? calls[n] ?? { call: 'NO VIEW', label: 'NO VIEW', why: 'not a market the bias system answers for' } : null, commentary?.[n] ?? null)]));
   const cards = Object.values(instruments), n = t => cards.filter(c => c.evidence?.tag === t && (c.call === 'LONG' || c.call === 'SHORT')).length;
   return {
-    headline: b.headline ?? '', global: b.global ?? { tone: 'mixed', summary: '' },
-    currencies: Object.fromEntries(Object.entries(b.currencies ?? {}).map(([c, v]) => [c, { ...v, label: 'desk commentary, untested' }])),
+    headline: plainField(b.headline, { max: 40, risk }) || (snap ? `${n('V') + n('U') ? `${n('V') + n('U')} of ${cards.length} markets carry a call` : 'No market carries a call'} this morning; ${n('V') ? `${n('V')} on a validated rule` : 'none on a validated rule'}.` : ''),
+    global: { ...(b.global ?? {}), tone: (risk && TONE[risk]) ?? b.global?.tone ?? 'mixed', toneFrom: risk ? 'core risk state' : 'desk',
+      summary: risk ? [core.risk.line, core.credit?.line].filter(Boolean).join(' ') : plainField(b.global?.summary, { max: 90 }) },
+    currencies: Object.fromEntries(Object.entries(b.currencies ?? {}).map(([c, v]) => [c, { ...v, why: plainField(v?.why, { max: 45, risk }), label: 'desk commentary, untested' }])),
     currenciesLabel: 'The desk\'s currency read: desk commentary, untested. It is not the call on any pair.',
-    instruments, risks: b.risks ?? [], gaps: b.gaps ?? [], ...(b.redTeamAnswers?.length ? { redTeamAnswers: b.redTeamAnswers } : {}),
+    // the answers to the red team are about the desk's own side: not served
+    instruments, risks: (b.risks ?? []).map(r => plainField(r, { max: 45, risk })).filter(Boolean), gaps: (b.gaps ?? []).map(g => plainField(g, { max: 35 })).filter(Boolean),
     call: { source: 'bias system', dataset: 'bias-call', asOf: snap?.asOf ?? null, version: snap?.version ?? null, available: !!snap, stale: !!snap?.stale, staleWhy: snap?.staleWhy ?? null,
       long: cards.filter(c => c.call === 'LONG').length, short: cards.filter(c => c.call === 'SHORT').length, flat: cards.filter(c => c.call === 'FLAT').length,
       noView: cards.filter(c => c.call === 'NO VIEW').length, validated: n('V'), untested: n('U'), withCommentary: cards.filter(c => c.commentary).length },
@@ -144,19 +152,19 @@ export function publicRun(run, { kept = null, today = null } = {}) {
   const snap = run.head?.kept ?? (kept && today && run.date === today ? kept : null);
   const { kept: _k, commentary: salvage, ...headRest } = run.head ?? {};
   let head;
-  if (run.head?.ok) head = { ...headRest, ownOk: true, book: publicBook(run.head.book, snap) };
+  if (run.head?.ok) head = { ...headRest, ownOk: true, book: publicBook(run.head.book, snap, { core: run.coreFacts ?? null }) };
   else if (snap) {
     const s = salvage ?? {};
     head = { ...headRest, ok: true, ownOk: false, fallback: true,
       book: publicBook({ headline: s.headline || `No desk commentary today: the desk's own run did not finish${run.head?.errors?.[0] ? ` (${String(run.head.errors[0]).slice(0, 160)})` : ''}. The calls below are the bias system's.`,
-        global: s.global ?? { tone: 'mixed', summary: '' }, currencies: s.currencies ?? {}, instruments: {}, risks: s.risks ?? [], gaps: s.gaps ?? [] }, snap, { commentary: s.instruments ?? null }) };
+        global: s.global ?? { tone: 'mixed', summary: '' }, currencies: s.currencies ?? {}, instruments: {}, risks: s.risks ?? [], gaps: s.gaps ?? [] }, snap, { commentary: s.instruments ?? null, core: run.coreFacts ?? null }) };
   } else head = { ...headRest, ownOk: false };
   // an issue written before A26 (or from a run with no kept rows) carried the desk's own views: its ideas are held to the public call here too
   const nl = run.newsletter?.ok && run.newsletter.issue && head.book?.call ? { ...run.newsletter, issue: { ...run.newsletter.issue, ideas: ideasOnPublicCall(run.newsletter.issue.ideas, head.book).ideas } } : run.newsletter;
   // the asset desks' own ratings and convictions (the working behind the Head's own side) and the single-prompt control's cards (scored on the
   // server, prereg H2) are not served: the asset desks' notes stay as text, the control keeps only whether it ran
   const debate = run.debate?.assets ? { ...run.debate, assets: Object.fromEntries(Object.entries(run.debate.assets).map(([g, a]) => [g, a?.view?.instruments
-    ? { ...a, view: { ...a.view, instruments: Object.fromEntries(Object.entries(a.view.instruments).map(([n, c]) => [n, { why: str(c?.why, 900), ...(c?.missing ? { missing: true } : {}) }])) } } : a])) } : run.debate;
+    ? { ...a, view: { ...a.view, instruments: Object.fromEntries(Object.entries(a.view.instruments).map(([n, c]) => [n, { why: plainField(str(c?.why, 900), { call: head.book?.instruments?.[n]?.call ?? null, max: 45 }), ...(c?.missing ? { missing: true } : {}) }])) } } : a])) } : run.debate;
   const control = run.control ? { ok: !!run.control.ok, errors: run.control.errors ?? [], served: false } : run.control;
   return { ...run, head, ...(run.debate !== undefined ? { debate } : {}), ...(run.control !== undefined ? { control } : {}), ...(run.newsletter !== undefined ? { newsletter: nl } : {}), publicVersion: PUBLIC_VERSION };
 }

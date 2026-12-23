@@ -99,7 +99,8 @@ export function strengthOf(ranking, strength, biases = null) {
 }
 /** The Regime tile's lead: the core risk state with its components (js/core/riskLead.js), and the desk's word beside it as commentary. */
 export function riskOf({ risk = null, flags = null, ws = null, tape = null, run = null } = {}) {
-  const d = run ? regimeOf(run) : null;
+  // a run whose public tone is already the core's (js/deskPublic.js, 2026-12-23) has no second word to show; only an older run still carries the desk's own
+  const d = run && run.head?.book?.global?.toneFrom !== 'core risk state' ? regimeOf(run) : null;
   return riskLead({ risk, flags, ws, tape, deskWord: d?.word ? { word: d.word, conviction: d.conviction } : null });
 }
 

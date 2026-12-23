@@ -107,9 +107,9 @@ test('the grade chip is words on the card (no hover needed), and the lines under
 
 test('desk commentary: labelled, with agree / disagree, what would change it and timing; "no commentary today" when there is none', () => {
   const C = R.publicCards(DESK, ENV), full = R.commentaryHtml(C.EURUSD, { full: true }), face = R.commentaryHtml(C.EURUSD);
-  assert.match(full, />Desk commentary<\/span>/); assert.match(full, /desk disagrees/); assert.match(full, /More detail follows\./); assert.match(full, /What would change it:<\/b> US CPI above/); assert.match(full, /Timing:<\/b> US CPI 13:30/);
+  assert.match(full, />Desk commentary<\/span>/); assert.match(full, /evidence against/); assert.match(full, /More detail follows\./); assert.match(full, /What would change it:<\/b> US CPI above/); assert.match(full, /Timing:<\/b> US CPI 13:30/);
   assert.match(face, /in the euro&#39;s favour on rates_cb\.|in the euro's favour on rates_cb\./); assert.doesNotMatch(face, /More detail follows/);
-  assert.match(face, /Why the desk disagrees:<\/b> cot_positioning/, 'a disagreement is said on the card face');
+  assert.match(face, /Strongest evidence against:<\/b> cot_positioning/, 'evidence against the call is said on the card face');
   assert.match(R.commentaryHtml(C.GOLD), /data-commentary="none"[^>]*>.*no commentary today/);
   assert.equal(R.commentaryHtml(null), '');
 });

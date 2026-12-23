@@ -2,6 +2,7 @@
 // run can degrade, and the proof that the scored object is unchanged (prereg A26).
 //   node --test js/deskPublic.test.mjs
 import test from 'node:test';
+import { plainNames } from './deskPlain.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -97,7 +98,7 @@ test('publicCard: the call is the kept row; rating is that call in the old words
   const own = validateHeadBook(base(NEW)).value.instruments;
   const c = publicCard({ ...own.GOLD, levels: { open: 2000 } }, KEPT.calls.GOLD);
   assert.equal(c.call, 'SHORT'); assert.equal(c.rating, 'SHORT', "the desk's own STRONG_LONG is not on the card"); assert.equal(c.label, 'LEAN BEARISH'); assert.equal(c.grade, 'untested lean'); assert.equal(c.tag, 'U');
-  assert.equal(c.agrees, false); assert.equal(c.commentary, true); assert.equal(c.why, NEW.GOLD.explains); assert.equal(c.invalidation, c.wouldChange); assert.deepEqual(c.levels, { open: 2000 });
+  assert.equal(c.agrees, false); assert.equal(c.commentary, true); assert.equal(c.why, plainNames(NEW.GOLD.explains)); assert.match(c.why, /the rates read/); assert.equal(c.invalidation, c.wouldChange); assert.deepEqual(c.levels, { open: 2000 });
   for (const k of ['conviction', 'size', 'plan', 'dissent', 'modelRating', 'held', 'sizeBeforeCap']) assert.ok(!(k in c), k);
   assert.doesNotMatch(JSON.stringify(c), /STRONG_LONG/);
   // uncovered: NO VIEW with the reason (rating FLAT); stale says so; validated carries the rule's sentence
@@ -127,7 +128,7 @@ test('publicBook: every market of the book and of the kept system; counts by gra
   assert.equal(b.call.available, true); assert.deepEqual([b.call.long, b.call.short, b.call.validated, b.call.untested, b.call.noView], [1, 2, 1, 2, 1]); assert.equal(b.call.withCommentary, ALL.length);
   assert.equal(b.currencies.USD.label, 'desk commentary, untested'); assert.match(b.currenciesLabel, /not the call on any pair/);
   for (const k of ['exposure', 'stability', 'voice']) assert.ok(!(k in b), k);
-  assert.equal(b.headline, 'h'); assert.deepEqual(b.risks, ['r']);
+  assert.equal(b.headline, 'H'); assert.deepEqual(b.risks, ['R']);
   const none = publicBook(own, null); assert.equal(none.call.available, false); assert.ok(Object.values(none.instruments).every(c => c.call === 'UNAVAILABLE' && c.rating === 'REVIEW'));
 });
 
@@ -160,7 +161,7 @@ test('runDesk: the Head is given the kept calls, the stored book stays its OWN, 
   // the public run: every call is the kept system's, set by code
   const pub = publicRun(run), P = pub.head.book.instruments;
   for (const n of ALL) { assert.equal(P[n].call, KEPT.calls[n].call, n); assert.equal(P[n].rating, P[n].call === 'NO VIEW' ? 'FLAT' : P[n].call, n); }
-  assert.equal(P.GOLD.call, 'SHORT'); assert.equal(P.EURUSD.call, 'LONG'); assert.equal(P.EURUSD.grade, 'validated rule'); assert.equal(P.GOLD.explains, NEW.GOLD.explains);
+  assert.equal(P.GOLD.call, 'SHORT'); assert.equal(P.EURUSD.call, 'LONG'); assert.equal(P.EURUSD.grade, 'validated rule'); assert.equal(P.GOLD.explains, plainNames(NEW.GOLD.explains));
   assert.doesNotMatch(JSON.stringify(pub.head), /STRONG_LONG|"conviction":"high"|"size":0\.5|"dissent"|"kept"/, "nothing of the desk's own side is in the public run's head");
   assert.equal(pub.publicVersion, PUBLIC_VERSION); assert.equal(pub.head.ownOk, true);
   assert.equal(runSummary(pub).head.ratings.GOLD, 'SHORT'); assert.equal(runSummary(pub).publicVersion, PUBLIC_VERSION);
@@ -204,7 +205,7 @@ test('degradation 5: the kept calls could not be read at run time: the Head is t
   assert.ok(run.head.ok); assert.ok(!('kept' in run.head)); assert.match(m.seen[0].prompt, /The site's calls could not be read this morning/); assert.doesNotMatch(m.seen[0].prompt, /## The site's call for each market/);
   const today = publicRun(run, { kept: KEPT, today: run.date }); assert.equal(today.head.book.instruments.GOLD.call, 'SHORT', 'the live kept calls stand in for a run of today');
   const later = publicRun(run, { kept: KEPT, today: '2026-12-23' }); assert.equal(later.head.book.instruments.GOLD.call, 'UNAVAILABLE', "another day's call is never borrowed");
-  const none = publicRun(run); assert.equal(none.head.book.instruments.GOLD.rating, 'REVIEW'); assert.equal(none.head.book.instruments.GOLD.explains, NEW.GOLD.explains, 'the commentary is still shown');
+  const none = publicRun(run); assert.equal(none.head.book.instruments.GOLD.rating, 'REVIEW'); assert.equal(none.head.book.instruments.GOLD.explains, plainNames(NEW.GOLD.explains), 'the commentary is still shown');
   assert.doesNotMatch(JSON.stringify(none.head), /STRONG_LONG/);
   // a failed Head AND no kept rows: nothing to show, said as it is (ok false), never the desk's rating
   const bad = await go('nope', { kept: null }); assert.equal(publicRun(bad.run).head.ok, false);
@@ -291,4 +292,14 @@ test('the Head in parts (2026-12-23): one failed commentary batch costs only its
   const last = r.book.instruments[names.at(-1)];
   assert.equal(last.explains, `Why ${names.at(-1)}.`); assert.equal(last.rating, 'LONG'); assert.equal(last.plan.timing, '13:30');
   assert.match(r.notes.join(' '), /no commentary for 10 of/);
+});
+
+test('the public tone and summary are the core risk state (2026-12-23), and the stored run keeps the desk\'s own words', () => {
+  const run = { ok: true, date: '2026-12-23', coreFacts: { risk: { word: 'neutral', line: 'Core risk state: neutral.' }, credit: { line: 'High yield at 357 basis points.' } },
+    head: { ok: true, book: { ...book({ GOLD: { rating: 'LONG', conviction: 'low', why: 'w', explains: 'The desk holds a small LONG. Gold sits near its usual daily range.', agreeWhy: 'The desk is LONG on vol_iv.' } }), headline: 'Risk-on wins today.' }, kept: { asOf: null, calls: { GOLD: { call: 'FLAT', label: 'NEUTRAL', evidence: { tag: '-', text: 'No view.' }, topLayers: [] } } } } };
+  const before = JSON.stringify(run), pub = publicRun(run).head.book;
+  assert.equal(pub.global.tone, 'mixed'); assert.equal(pub.global.toneFrom, 'core risk state'); assert.equal(pub.global.summary, 'Core risk state: neutral. High yield at 357 basis points.');
+  assert.doesNotMatch(pub.headline, /risk-on/i); assert.ok(pub.headline);
+  assert.equal(pub.instruments.GOLD.explains, 'Gold sits near its usual daily range.'); assert.equal(pub.instruments.GOLD.agreeWhy, '');
+  assert.equal(JSON.stringify(run), before, 'the stored run is untouched');
 });
