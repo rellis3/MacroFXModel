@@ -1,6 +1,6 @@
 // node js/core/assetBias.test.mjs
 import assert from 'node:assert/strict';
-import { VERSION, VERSIONS, VALIDATED_RULES, evidenceOf, coreStore, biasOf, layerOf, layersFor, priceState, biasHistory, economiesFor, LAYERS, RULES, intradayRead, gradeRecord, SLOTS, slotKey, RULES_INTRADAY, eventCcysFor } from './assetBias.js';
+import { VERSION, VERSIONS, VALIDATED_RULES, evidenceOf, coreStore, biasOf, layerOf, layersFor, priceState, biasHistory, economiesFor, LAYERS, RULES, intradayRead, gradeRecord, gradeVersus, deskDirOf, SLOTS, slotKey, RULES_INTRADAY, eventCcysFor } from './assetBias.js';
 import * as SB from './swingBook.js';
 import * as SWB from './swingBias.js';
 import * as CR from './countryRegime.js';
@@ -206,6 +206,33 @@ assert.deepEqual(eventCcysFor({ asset: 'US500', cls: 'IDX' }), ['USD']); assert.
   assert.equal(g.flips.n, 1); assert.equal(g.flips.shadowRight, 1); assert.equal(g.flips.midnightRight, 0); assert.equal(g.flips.recent[0].moveToClosePct, 1.02);
   assert.match(g.verdict, /too few days to judge/);
   assert.equal(gradeRecord([]).days, 0); assert.equal(gradeRecord([]).horizons.close.hitRate, null); }
+
+// ── asset bias vs the desk's own call, on the same window (owner 2026-12-23)
+{ const rd = (at, rows) => ({ at, rows }), row = (bias, px) => ({ cls: 'FX', bias, ref: 100, px, sigmaPct: 1 });
+  const days = [
+    // desk finished 07:50 UTC: the 06:00 read is before it, so both start at the 08:00 read.
+    // From 08:00 to the close: A up, B down, C down. Asset: A bull hit, B bull miss, C bear hit. Desk: A long hit, B short hit, C long miss.
+    { date: '2026-12-21', desk: { at: Date.parse('2026-12-21T07:50:00Z'), calls: { A: 1, B: -1, C: 1, N: 0 } },
+      reads: { '0600': rd('2026-12-21T06:01:00Z', { A: row('BULLISH', 90), B: row('BULLISH', 90), C: row('BEARISH', 90), N: row('BULLISH', 90) }),
+        '0800': rd('2026-12-21T08:01:00Z', { A: row('BULLISH', 100), B: row('BULLISH', 100), C: row('BEARISH', 100), N: row('NEUTRAL', 100) }),
+        '1430': rd('2026-12-21T14:31:00Z', { A: row('BULLISH', 101), B: row('BULLISH', 99), C: row('BEARISH', 99), N: row('NEUTRAL', 100) }) },
+      close: { A: 102, B: 98, C: 99, N: 100 } },
+    { date: '2026-12-22', desk: null, reads: { '0800': rd('2026-12-22T08:01:00Z', { A: row('BULLISH', 100) }) }, close: { A: 101 } },   // no desk run
+    { date: '2026-12-23', desk: { at: Date.parse('2026-12-23T22:00:00Z'), calls: { A: 1 } }, reads: { '0800': rd('2026-12-23T08:01:00Z', { A: row('BULLISH', 100) }) }, close: { A: 101 } },   // published after every read
+  ];
+  const v = gradeVersus(days);
+  assert.equal(v.days, 1); assert.deepEqual(v.skipped, { noDesk: 1, noRead: 1 }); assert.deepEqual(v.starts, { '0800': 1 });
+  assert.equal(v.horizons['0800'].asset.calls, 0, 'the starting read is not a horizon');
+  const c = v.horizons.close;
+  assert.equal(c.asset.calls, 3); assert.equal(c.asset.hits, 2); assert.equal(c.desk.calls, 3); assert.equal(c.desk.hits, 2);
+  // N: neutral on asset bias at 08:00 and flat on the desk, and it did not move: in neither count
+  assert.equal(c.asset.benchmark, +(2 / 3 * 1 / 3 + 1 / 3 * 2 / 3).toFixed(3));   // asset: 2 of 3 bullish, 1 of 3 up
+  assert.equal(c.desk.benchmark, +(2 / 3 * 1 / 3 + 1 / 3 * 2 / 3).toFixed(3));    // desk: 2 of 3 long, same rows
+  // they disagree on B (bull vs short) and C (bear vs long): B fell (desk right), C fell (asset right)
+  assert.deepEqual(v.disagree.close, { n: 2, assetRight: 0.5, deskRight: 0.5 });
+  assert.equal(v.horizons['1430'].asset.hits, 2); assert.equal(v.horizons['1430'].desk.hits, 2);
+  assert.equal(deskDirOf('STRONG_SHORT'), -1); assert.equal(deskDirOf('flat'), 0); assert.equal(deskDirOf('maybe'), null); assert.equal(deskDirOf(null), null);
+  assert.equal(gradeVersus([]).days, 0); assert.match(v.verdict, /too few days/); }
 
 // ── core-ab-2: the evidence grade on the label (owner 2026-12-22) ──
 assert.equal(VERSION, 'core-ab-2'); assert.deepEqual(VERSIONS, ['core-ab-1', 'core-ab-2']); assert.equal(e.version, 'core-ab-2'); assert.equal(e.data.swingBookVersion, SB.VERSION);

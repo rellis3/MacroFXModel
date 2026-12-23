@@ -15,6 +15,7 @@ const ALLOWED = {
   _deskRun: 'yesterday\'s own book, for the desk\'s own continuity',
   _dsScore: 'scores the paper book (prereg); the published calls are scored beside it through _drPublic', _ascScoreDate: 'scores the analysts', _trBuildDay: 'the thesis record of the paper book',
   _dppBuildDay: 'paper trades', _duRun: 'session updates of the paper book; its global line is _drPublic', _bkrBook: 'factor exposure of the paper book', _dfRun: 'the scored day forecast\'s fixed input',
+  _abDeskCalls: 'scores the paper book against asset bias on the same window (gradeVersus); only totals are served, no day\'s side',
   _twTick: 'the trade watcher\'s alerts on the paper plan', _mlBook: 'forecast lines only, no side', _askScoredDaysRead: 'through _drPublic for every day the site had its own calls', _swCompute: 'the paper book held as swings', _hsBuild: 'the analysts\' reports; the calls come from _drPublic', _pvdRunWeekBefore: 'the desk\'s currency lean against what is priced, said to be the desk\'s',
   'GET /api/desk-bias-record': 'the desk\'s own currency leans, scored', 'GET /api/desk-run': 'serves _drPublic; the stored run only to the owner with ?own=1', 'GET /api/desk-score': 'the paper book\'s score page',
   'POST /api/analyst-scorecard/backfill': 'scores the analysts', 'GET /api/desk-risk': 'risk of the paper book, labelled', 'GET /api/desk-journal': 'the owner\'s trades against the paper book', 'GET /api/desk-history': 'the tone is _drPublic\'s; the rest is the desk\'s currency leans and score',

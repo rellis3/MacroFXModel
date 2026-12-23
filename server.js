@@ -24160,7 +24160,23 @@ app.get('/api/core/asset-bias/intraday', async (req, res) => {
 // snapshot's last close for that day), and each shadow flip against the move from its read to the close. Cached 30 minutes; reads are write-once, so
 // each one is held in a compact form after its first read.
 const _abRevMemo = new Map(); let _abRecC = { at: 0, body: null };
-const _abCompact = r => ({ date: r.date, slot: r.slot, rows: Object.fromEntries(Object.entries(r.rows ?? {}).map(([a, x]) => [a, { cls: x.cls, bias: x.bias, ref: x.ref, px: x.px, sigmaPct: x.sigmaPct,
+// _abDeskMemo: date -> the desk run's own morning calls on asset-bias keys ({ at, calls } or null), for the same-window comparison (gradeVersus).
+// Past runs do not change, so each is unzipped once.
+const _abDeskMemo = new Map();
+async function _abDeskCalls(d, AB) {
+  if (_abDeskMemo.has(d)) return _abDeskMemo.get(d);
+  const [BC, DP] = await Promise.all([import('./js/core/biasCall.js'), import('./js/deskPublic.js')]);
+  const run = await _drLoad(d), own = DP.ownCards(run), at = Date.parse(run?.finishedAt ?? '');
+  let out = null;
+  if (Number.isFinite(at) && Object.keys(own).length) {
+    const calls = {};
+    for (const [name, c] of Object.entries(own)) { const key = BC.assetKeyOf(name), dir = AB.deskDirOf(c?.rating); if (key && dir != null) calls[key] = dir; }
+    out = { at, calls };
+  }
+  _abDeskMemo.set(d, out);
+  return out;
+}
+const _abCompact = r => ({ date: r.date, slot: r.slot, at: r.at, rows: Object.fromEntries(Object.entries(r.rows ?? {}).map(([a, x]) => [a, { cls: x.cls, bias: x.bias, ref: x.ref, px: x.px, sigmaPct: x.sigmaPct,
   shadow: x.shadow ? { bias: x.shadow.bias, flipped: x.shadow.flipped } : null }])) });
 app.get('/api/core/asset-bias/record', async (_req, res) => {
   try {
@@ -24180,9 +24196,11 @@ app.get('/api/core/asset-bias/record', async (_req, res) => {
       const later = snaps.filter(s => s.date > d), close = {};
       for (const s of later) for (const [a, v] of Object.entries(s.assets ?? {})) if (close[a] == null && v?.ld === d && v?.c != null) close[a] = v.c;
       for (const [a, x] of Object.entries(reads['2100']?.rows ?? {})) if (close[a] == null && x.px != null) close[a] = x.px;   // fallback: the 21:00 read
-      days.push({ date: d, reads, close });
+      days.push({ date: d, reads, close, desk: await _abDeskCalls(d, AB).catch(() => null) });
     }
-    const body = { ok: true, builtAt: new Date().toISOString(), firstDate: dates[0] ?? null, lastDate: dates.at(-1) ?? null, ...AB.gradeRecord(days),
+    // versusDesk (owner 2026-12-23): asset bias and the desk run's own call graded from the same read (the first after the run finished). Totals
+    // only: the desk's own side for a day is not served.
+    const body = { ok: true, builtAt: new Date().toISOString(), firstDate: dates[0] ?? null, lastDate: dates.at(-1) ?? null, ...AB.gradeRecord(days), versusDesk: AB.gradeVersus(days),
       notes: ['Shadow record. Hit = the move since midnight went the way of the midnight bias; neutral markets are left out.',
         'Benchmark = what a caller with the same long/short mix would hit on the same rows that day, so a day when everything rose does not count as skill. Excess and its interval are taken across days: markets on one day move together.',
         `Day close = the close of that London day's bar (the next midnight snapshot); the 21:00 read where it is missing. Under ${AB.RULES_INTRADAY.minDaysToJudge} days this is a running count, not a result.`] };

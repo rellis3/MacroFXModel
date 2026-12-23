@@ -107,6 +107,12 @@ details{font-size:13px;margin-top:6px}details summary{cursor:pointer;color:var(-
  The benchmark is what a caller with the same mix of bullish and bearish calls would hit on the same markets that day, so a day when everything rose doesn't count as skill.</div>
 <div class="card scroll" id="record"><span class="mute">Loading…</span></div>
 
+<h2>Asset bias against the desk's own call, on the same window</h2>
+<div class="mute">The desk run still makes its own call each morning (about 07:50 London). It isn't shown on any screen: the cards show the asset bias. Here both are graded from the
+ same price, the first read after the desk run finished (usually 08:00), to 14:30, 21:00 and the day close, on the same markets. Each is measured against what its own mix of
+ bullish and bearish calls would hit on those markets that day. "Opposite calls" counts only the markets where the two pointed opposite ways. Totals only; no day's desk call is shown.</div>
+<div class="card scroll" id="versus"><span class="mute">Loading…</span></div>
+
 <details class="card"><summary>How to read this, and what it is built on</summary><div id="notes" style="margin-top:8px"></div></details>
 </main>
 <script>
@@ -217,7 +223,21 @@ async function record() {
       <table><thead><tr><th>Horizon</th><th style="text-align:right">Days</th><th style="text-align:right">Calls</th><th style="text-align:right">Hit</th><th style="text-align:right">Benchmark</th><th style="text-align:right">Excess</th><th style="text-align:right">95% interval (by day)</th><th style="text-align:right">Avg move with bias</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="kv" style="margin-top:8px"><b>Shadow flips:</b> ${f.n ? `${f.n} times a re-read disagreed with the midnight bias. From that read to the close the re-read was right ${pc(f.shadowRight)} of ${f.shadowCalls}, the midnight bias ${pc(f.midnightRight)} of ${f.midnightCalls}.` : 'none recorded yet.'}</div>`
       + (j.days ? '' : '<div class="mute">No graded day yet: the first one is graded the morning after its first read.</div>');
-  } catch (e) { $('#record').innerHTML = `<span class="mute">Record not available: ${esc(e.message)}</span>`; }
+    versus(j.versusDesk);
+  } catch (e) { $('#versus').innerHTML = '<span class="mute">Not available.</span>'; $('#record').innerHTML = `<span class="mute">Record not available: ${esc(e.message)}</span>`; }
+}
+function versus(v) {
+  if (!v) { $('#versus').innerHTML = '<span class="mute">Not available.</span>'; return; }
+  const pc = x => (x == null ? '–' : `${Math.round(x * 100)}%`), pp = x => (x == null ? '–' : `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x * 1000) / 10)} pts`);
+  const ci = c => (c?.excessCi?.[0] == null ? '–' : `${pp(c.excessCi[0])} to ${pp(c.excessCi[1])}`);
+  const lab = { '0800': '08:00', '1430': '14:30', '2100': '21:00', close: 'day close' };
+  const hs = ['0800', '1430', '2100', 'close'].filter(h => (v.horizons?.[h]?.asset?.calls ?? 0) + (v.horizons?.[h]?.desk?.calls ?? 0) > 0);
+  const row = (h, who, c, first) => `<tr><td>${first ? `Start → ${lab[h]}` : ''}</td><td>${who}</td><td class="n">${c.days ?? 0}</td><td class="n">${c.calls ?? 0}</td><td class="n"><b>${pc(c.hitRate)}</b></td><td class="n">${pc(c.benchmark)}</td><td class="n"><b>${pp(c.excess)}</b></td><td class="n">${ci(c)}</td>${first ? `<td class="n" rowspan="2">${v.disagree?.[h]?.n ? `${v.disagree[h].n}: asset bias right ${pc(v.disagree[h].assetRight)}, desk ${pc(v.disagree[h].deskRight)}` : '–'}</td>` : ''}</tr>`;
+  const body = hs.map(h => row(h, 'Asset bias', v.horizons[h].asset, true) + row(h, 'Desk call', v.horizons[h].desk, false)).join('');
+  const sk = v.skipped ?? {}, skip = (sk.noDesk || sk.noRead) ? ` · left out: ${sk.noDesk ?? 0} day(s) with no desk run, ${sk.noRead ?? 0} with no read after it` : '';
+  $('#versus').innerHTML = `<div class="kv"><b>${esc(v.verdict ?? '')}</b>${skip}</div>`
+    + (hs.length ? `<table><thead><tr><th>Window</th><th>Call</th><th style="text-align:right">Days</th><th style="text-align:right">Calls</th><th style="text-align:right">Hit</th><th style="text-align:right">Benchmark</th><th style="text-align:right">Excess</th><th style="text-align:right">95% interval (by day)</th><th style="text-align:right">Opposite calls</th></tr></thead><tbody>${body}</tbody></table>`
+      : '<div class="mute">No graded day yet: a day is graded the morning after, once it has a desk run and a read after it.</div>');
 }
 const EV = { V: 'validated out of sample', U: 'unproven / underpowered', H: 'held, not tested', X: 'tested: no edge (shown only)', S: 'shadow: no vote', I: 'in-sample only: no vote', N: 'not tested yet' };
 /** The score over the stored snapshots, with the lean band shaded and each point's bias in its title. */

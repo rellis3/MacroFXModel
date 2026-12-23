@@ -457,3 +457,61 @@ export function gradeRecord(days = []) {
   return { days: nDays, horizons: out, flips: { n: flips.length, shadowRight: fn ? r3(fk / fn) : null, shadowCalls: fn, midnightRight: mn ? r3(mk / mn) : null, midnightCalls: mn, recent: flips.slice(-40) },
     verdict: nDays < RULES_INTRADAY.minDaysToJudge ? `too few days to judge (${nDays} of the ${RULES_INTRADAY.minDaysToJudge} set before the first read); read it as a running count, not a result` : 'enough days for a first look: judge on the excess interval, not the hit rate' };
 }
+
+// ── Asset bias vs the desk's own call, on the same window (owner 2026-12-23: "track the desk bias for the same call time frame to see which is more
+// situated vs daily price action"). The desk run's own rating (the Head's paper side, hidden from every screen since 2026-12-22, js/deskPublic.js) is
+// published about 07:50 London, after midnight, so it cannot be graded from midnight. Both are therefore graded from the SAME starting read: the first
+// read stored at or after the desk run finished (normally 08:00). From that read's price to each later read and to the day close, each system is
+// scored on its own calls against its own same-mix benchmark (as gradeRecord), and on the markets where the two point opposite ways, who was right.
+// Asset bias here is still the MIDNIGHT bias (it is not re-read at 08:00). Only totals leave this function: no day's desk side is shown, so the
+// desk's paper record stays off the screens.
+const DESK_DIR = { STRONG_LONG: 1, LONG: 1, FLAT: 0, NEUTRAL: 0, SHORT: -1, STRONG_SHORT: -1 };
+/** A desk rating as +1 / 0 / -1, or null when it is not a rating. */
+export const deskDirOf = r => (r != null && Object.prototype.hasOwnProperty.call(DESK_DIR, String(r).toUpperCase()) ? DESK_DIR[String(r).toUpperCase()] : null);
+/**
+ * Grade asset bias against the desk's own call (pure). days = [{ date, reads: { HHMM: { at, rows } }, close: { ASSET: px },
+ * desk: { at: ms the run finished, calls: { ASSET: +1 | 0 | -1 } } | null }]. Returns { days, skipped, horizons: { HHMM | 'close': { asset, desk } },
+ * disagree: { HHMM | 'close': { n, assetRight, deskRight } }, verdict }; each system cell has the fields of a gradeRecord horizon (without byClass).
+ */
+export function gradeVersus(days = []) {
+  const keys = SLOTS.map(slotKey), horizons = [...keys, 'close'], cells = {}, dis = {}, skipped = { noDesk: 0, noRead: 0 }, starts = {}; let used = 0;
+  const cell = () => ({ k: 0, n: 0, sumSig: 0, nSig: 0, perDay: [] });
+  for (const h of horizons) { cells[h] = { asset: cell(), desk: cell() }; dis[h] = { n: 0, a: 0, d: 0 }; }
+  for (const d of days) {
+    const at = num(d.desk?.at);
+    if (!d.desk?.calls || !fin(at)) { skipped.noDesk++; continue; }
+    const start = keys.find(h => d.reads?.[h] && Date.parse(d.reads[h].at) >= at);
+    if (!start) { skipped.noRead++; continue; }
+    used++; starts[start] = (starts[start] ?? 0) + 1;
+    const base = d.reads[start].rows ?? {};
+    for (const h of horizons.slice(horizons.indexOf(start) + 1)) {
+      const day = { asset: { k: 0, n: 0, up: 0, nL: 0 }, desk: { k: 0, n: 0, up: 0, nL: 0 } };
+      for (const [a, r] of Object.entries(base)) {
+        const p0 = num(r.px), p1 = h === 'close' ? num(d.close?.[a]) : num(d.reads?.[h]?.rows?.[a]?.px);
+        if (!fin(p0) || !fin(p1) || p0 <= 0 || p1 === p0) continue;
+        const m = p1 / p0 - 1, sigma = num(r.sigmaPct);
+        const dirs = { asset: dirOf(r.bias), desk: num(d.desk.calls[a]) };
+        for (const s of ['asset', 'desk']) {
+          const dir = dirs[s]; if (!fin(dir) || !dir) continue;
+          const x = day[s], c = cells[h][s]; x.n++; x.k += Math.sign(m) === dir; x.up += m > 0; x.nL += dir > 0;
+          if (fin(sigma) && sigma > 0) { c.sumSig += dir * m * 100 / sigma; c.nSig++; }
+        }
+        if (dirs.asset && fin(dirs.desk) && dirs.desk && dirs.asset !== dirs.desk) { const q = dis[h]; q.n++; q.a += Math.sign(m) === dirs.asset; q.d += Math.sign(m) === dirs.desk; }
+      }
+      for (const s of ['asset', 'desk']) {
+        const x = day[s]; if (!x.n) continue;
+        const u = x.up / x.n, pL = x.nL / x.n, c = cells[h][s];
+        c.perDay.push({ hit: x.k / x.n, b0: pL * u + (1 - pL) * (1 - u), n: x.n }); c.k += x.k; c.n += x.n;
+      }
+    }
+  }
+  const sum = c => {
+    const ex = c.perDay.map(x => x.hit - x.b0), mEx = ex.length ? ex.reduce((s, x) => s + x, 0) / ex.length : NaN, sEx = ex.length > 1 ? sd(ex) / Math.sqrt(ex.length) : NaN;
+    const w = c.perDay.reduce((s, x) => s + x.n, 0), b0 = w ? c.perDay.reduce((s, x) => s + x.b0 * x.n, 0) / w : NaN;
+    return { days: c.perDay.length, calls: c.n, hits: c.k, hitRate: c.n ? r3(c.k / c.n) : null, hitCi: wilson(c.k, c.n), benchmark: r3(b0), excess: r3(mEx),
+      excessCi: fin(sEx) ? [r3(mEx - 1.96 * sEx), r3(mEx + 1.96 * sEx)] : [null, null], meanWithSigma: c.nSig ? r3(c.sumSig / c.nSig) : null };
+  };
+  return { days: used, skipped, starts, horizons: Object.fromEntries(horizons.map(h => [h, { asset: sum(cells[h].asset), desk: sum(cells[h].desk) }])),
+    disagree: Object.fromEntries(horizons.map(h => [h, { n: dis[h].n, assetRight: dis[h].n ? r3(dis[h].a / dis[h].n) : null, deskRight: dis[h].n ? r3(dis[h].d / dis[h].n) : null }])),
+    verdict: used < RULES_INTRADAY.minDaysToJudge ? `too few days to judge (${used} of ${RULES_INTRADAY.minDaysToJudge}); a running count, not a result` : 'enough days for a first look: judge on the excess intervals, not the hit rates' };
+}
