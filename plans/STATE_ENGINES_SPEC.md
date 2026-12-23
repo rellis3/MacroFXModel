@@ -1,6 +1,6 @@
 # State engines on the core: spec
 
-*2026-12-19. Status: phase 0 started 2026-12-21 (the contract and the `state-risk` pilot, in shadow); everything else is still a proposal. Follows `plans/CORE_BRAIN_ARCHITECTURE.md` (the layers and rules) and
+*2026-12-19. Status: phases 0 and 1 built 2026-12-21 in shadow (the contract, `state-risk`, and the consolidation engines `state-policy`, `state-liquidity`, `state-catalyst`, `state-vol`); everything else is still a proposal. Follows `plans/CORE_BRAIN_ARCHITECTURE.md` (the layers and rules) and
 `cog/state-checklist.html` (the eleven states, drawn from the 13-lesson course in `education/QUANT_MACRO_COURSE_2026.md`).
 Owner's ask: take us from where we are to a build where every system that uses this data reads the core's outputs.*
 

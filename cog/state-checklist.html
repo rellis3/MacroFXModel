@@ -168,7 +168,7 @@ table.sc-t td{color:var(--text2)}
       <tr><td>"Credit typically leads equity at turning points" (Lessons 1, 5, 10, 11)</td><td><strong>NULL</strong> — <code>credit-leads-equities</code>, 2026-10-19, 22 years of Moody's spreads, 1 to 20 sessions, direction and vol. They move in the same window, neither first. Five live surfaces were asserting the lead and were corrected; <code>js/liveClaimGuard.test.mjs</code> now fails CI if any page drifts back.</td></tr>
       <tr><td>"MOVE leads VIX", bond vol precedes equity vol (Lessons 10, 11)</td><td><strong>NULL</strong> — <code>move-leads-vix</code>, 2026-12-17. 0 of 12 cells pass; lag-0 Spearman +0.241. They move together. Three cells cleared a confidence interval with the wrong sign and all three collapsed once the equity index's own level-z was held.</td></tr>
       <tr><td>Curve-shape signals (Lesson 5's four moves)</td><td>The taxonomy exists as <code>js/curveBoardCore.js</code> <code>shapeMove()</code>. The predictive readings are not adopted: <code>bull-steepener-fx</code> is banked <strong>underpowered</strong>, with "curve regime stays description only".</td></tr>
-      <tr><td>Net liquidity to risk assets (Lesson 11)</td><td>Banked <strong>underpowered</strong> (<code>net-liquidity-tailwind-spx</code> and <code>-nq</code>); <code>macro-confluence-direction</code> null. The course agrees with us here: "a condition, not a signal".</td></tr>
+      <tr><td>Net liquidity to risk assets (Lesson 11)</td><td>Banked <strong>underpowered</strong> (<code>net-liquidity-tailwind-spx</code> and <code>-nq</code>); <code>macro-confluence-direction</code> also underpowered. The course agrees with us here: "a condition, not a signal".</td></tr>
       <tr><td><code>DTWEXBGS</code> mislabelled "DXY" (the course's own warning)</td><td><strong>Caught a real bug here.</strong> <code>js/signal.js</code> banded the dollar at 100/105, which are DXY levels, on a broad-index input sitting at 125. The sub-100 branch was last reachable in 2014. Fixed 2026-12-17.</td></tr>
     </tbody>
   </table>
@@ -342,7 +342,7 @@ const PARTS = [
           out: 'a level and a direction, with its publication lag',
           where: 'built: js/netLiquidity.js, js/stateLiquidity.js, /api/liquidity-board.',
           note: 'We are ahead of the course here: our version also carries the millions-against-billions units trap and the five-day publication lag, neither of which the course mentions.' },
-        warn: 'Tested here and bounded. <code>net-liquidity-tailwind-spx</code> and <code>-nq</code> are banked <strong>underpowered</strong>; <code>macro-confluence-direction</code> is <strong>null</strong>. The course says the same thing in its own words: "The relationship is not mechanical. It is a condition, not a signal." Build the state, never a direction off it.' },
+        warn: 'Tested here and bounded. <code>net-liquidity-tailwind-spx</code> and <code>-nq</code> are banked <strong>underpowered</strong>; <code>macro-confluence-direction</code> is also <strong>underpowered</strong>. The course says the same thing in its own words: "The relationship is not mechanical. It is a condition, not a signal." Build the state, never a direction off it.' },
       { t: 'Policy divergence is the FX driver', st: 'built',
         pts: [
           'What moves a currency is the gap between two central banks, and how that gap compares with what was expected.',
@@ -720,7 +720,7 @@ const PARTS = [
         ],
         eng: { name: 'net-liquidity (see Lesson 3)', state: 'as lesson 3', reads: '', out: '',
           where: 'built, and bounded by our own verdicts.', note: '' },
-        warn: 'Banked <strong>underpowered</strong> here (<code>net-liquidity-tailwind-spx</code>, <code>-nq</code>) and <code>macro-confluence-direction</code> is <strong>null</strong>. The course and the repo agree: a condition, not a signal.' },
+        warn: 'Banked <strong>underpowered</strong> here (<code>net-liquidity-tailwind-spx</code>, <code>-nq</code>) and <code>macro-confluence-direction</code> is also <strong>underpowered</strong>. The course and the repo agree: a condition, not a signal.' },
       { t: 'Four families of systematic model', st: 'gap',
         pts: [
           'Mean reversion: prices oscillate around a central tendency. Signal Z = (Price − MA)/σ with entry at |Z| above 2; RSI below 30 or above 70; Bollinger; pairs on a cointegrated spread. Best in range-bound, low-vol markets with no strong catalyst.',
