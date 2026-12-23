@@ -5,6 +5,8 @@
 // should...); 3. no internal label (ids, file names, V3/E1/H3, p75); 4. faithful to the claim, never its result. Drafted 2026-12-21 from each claim and checked by code.
 // Banking a new entry? Add its line here (scripts/bank_result.mjs entries without one fall back to the cleaned claim). Editing a claim? Check its line still fits.
 export const EVIDENCE_PLAIN = {
+  "swing-retrace-map-fib": "when price pulls back inside a swing, it turns or bounces at the well-known Fibonacci depths more often than at the depths just beside them",
+  "swing-retrace-map-state": "once price has pulled back a given share of a swing, how the move got there, its speed, timing, momentum, trend and volatility, improves the odds of a new extreme beyond knowing the depth alone",
   "expiry-cut-pin": "in the last two hours before an option expires, price is pulled toward the strike with the most expiring contracts",
   "near-atm-oi-range": "days when an unusually large pile of options near the current price is about to expire are bigger or smaller than usual, beyond what option prices already imply",
   "near-atm-oi-range-own": "days when a large pile of options is about to expire are bigger or smaller than usual, tested on the desk’s own daily records with weekly and daily contracts included",

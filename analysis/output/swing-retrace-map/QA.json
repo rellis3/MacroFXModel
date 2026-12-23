@@ -1,0 +1,49 @@
+{
+  "id": "swing-retrace-map",
+  "at": "2026-12-23T21:16:40.036Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [],
+  "inputs": {
+    "prereg": "forge/SWING_RETRACE_MAP_PREREG.md",
+    "preregRegistered": "2026-12-23",
+    "preregFirstCommit": {
+      "sha": "c22a89ae",
+      "date": "2026-12-23T21:03:27+00:00",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/swing-retrace-map/results.json",
+    "resultsMd": "analysis/output/swing-retrace-map/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-23T21:15:24+00:00",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null",
+    "verdictSource": "results.json verdict",
+    "seed": 20261223,
+    "B": 2000,
+    "blocks": 99,
+    "bar": 0.06,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.05,
+    "registeredMdeProse": "MDE = 3.6",
+    "controls": [],
+    "splits": [
+      "halves"
+    ],
+    "latestScoredDate": {
+      "key": "dataEnd",
+      "date": "2026-08-21"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}
