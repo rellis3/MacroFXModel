@@ -37,11 +37,13 @@ if not exist "..\..\analysis\output\stir_1m_deep\CME_SR3Z6.parquet" %R2RUN% "%PY
 "%PY%" refresh_leg_bars.py --days auto --push %* >> "%LOGFILE%" 2>&1
 set RC=%ERRORLEVEL%
 REM  Send the new bars to R2, the store the server syncs the chart legs from. Never fails the refresh.
-REM  Run from the repo root: `railway run` only finds its project there (from this folder it said "No linked project found" on every run, so nothing
-REM  reached R2 from early November to 23 Dec 2026). The upload's own result is logged; it still never fails the refresh.
+REM  Run from the repo root spelled with a capital drive letter: railway links a folder by its exact spelling, and Task Scheduler starts this file from
+REM  c:\ while the project is linked as C:\ ("No linked project found" on every run, so nothing reached R2 until 23 Dec 2026).
+for %%I in ("%~dp0..\..") do set ROOTDIR=%%~fI
+if "%ROOTDIR:~0,1%"=="c" set ROOTDIR=C%ROOTDIR:~1%
 set LOGABS=%~dp0%LOGFILE%
 if %RC% EQU 0 (
-  pushd "%~dp0..\.."
+  pushd "%ROOTDIR%"
   %R2RUN% ".venv\Scripts\python.exe" scripts\rates_line\legs_r2.py push >> "%LOGABS%" 2>&1
   if errorlevel 1 (echo R2 UPLOAD: FAILED >> "%LOGABS%") else (echo R2 UPLOAD: OK >> "%LOGABS%")
   popd
