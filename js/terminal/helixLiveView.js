@@ -16,6 +16,7 @@ import * as H from './helixLiveCore.js';
 import * as D from './helixLiveDesk.js';
 import * as P from './helixLiveProducer.js';
 import * as R from './helixLiveRelease.js';
+import * as W from './helixLiveShow.js';
 import { sceneHtml, drawChart, barsToChart } from './helixLiveScenes.js';
 import { marketName } from './jarvisNames.js';
 
@@ -42,7 +43,7 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
   sec.innerHTML = `<div class="hl-bar">
 <button type="button" class="hl-air" id="hl-air" aria-pressed="false" title="Start or stop the channel. On air, it keeps running while you use other tabs."><span class="dot"></span><span id="hl-air-t">GO ON AIR</span></button>
 <button type="button" class="hl-set" id="hl-set" aria-expanded="false">⚙ Settings</button>
-<label>Voice <select id="hl-voice"><option value="off">Off</option><option value="browser">Browser voice (free)</option><option value="helix">Helix voice</option></select></label>
+<label class="keep">Voice <select id="hl-voice"><option value="off">Off</option><option value="browser">Browser voice (free)</option><option value="helix">Helix voice</option></select></label>
 <label title="Off: the voice reads breaking items only. On: it reads every screen too."><input type="checkbox" id="hl-readall"> Read every screen</label>
 <label>Pace <select id="hl-pace"><option value="fast">Fast</option><option value="normal">Normal</option><option value="slow">Slow</option></select></label>
 <label title="The picture stays on Right now and changes only when something happens."><input type="checkbox" id="hl-quiet"> Quiet mode</label>
@@ -51,12 +52,12 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
 <label><input type="checkbox" id="hl-chime"> Chime</label>
 <details class="hl-what"><summary>What breaks in</summary><div>${FAMS.map(([k, l]) => `<label><input type="checkbox" data-fam="${k}"> ${esc(l)}</label>`).join('')}</div></details>
 <span class="hl-st" id="hl-st" role="status" aria-live="polite"></span></div>
-<div class="hl-jump" id="hl-jump" aria-label="Screens: click one to hold it, click again to go on">${D.RUN.map(([k, l]) => `<button type="button" data-seg="${k}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>
+<div class="hl-jump" id="hl-jump" aria-label="Play one screen now"><span>Play now, then carry on:</span>${[['story', 'Top story'], ...D.RUN].map(([k, l]) => `<button type="button" data-seg="${k}">${esc(l)}</button>`).join('')}</div>
 <div class="hl-full" id="hl-full"><div class="hl-grid">
 <div class="hl-screen" id="hl-screen">
 <div class="hl-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="hl-top"><span class="hl-ck" id="hl-ck"></span><span class="hl-next" id="hl-next"></span><span class="hl-bug"><b>●</b> H.E.L.I.X. LIVE</span><button type="button" class="hl-fs" id="hl-fs" title="Full screen" aria-label="Full screen">⛶</button></div>
-<div class="hl-mid"><div class="hl-stage" id="hl-stage"><div class="hl-scene" id="hl-scene"></div><div class="hl-chart" id="hl-chart" hidden><div class="hl-ch"><span class="n" id="hl-mn"></span><span class="p" id="hl-mp"></span><span class="v" id="hl-mv"></span><span class="k"><i class="vw"></i>VWAP <i class="ef"></i>20 EMA <i class="es"></i>50 EMA <i class="oi"></i>options</span></div><div class="cvw"><canvas id="hl-cv" aria-label="Today's candles with VWAP, averages and levels"></canvas></div></div></div>
+<div class="hl-mid"><div class="hl-stage" id="hl-stage"><div class="hl-scene" id="hl-scene"></div><div class="hl-chart" id="hl-chart" hidden><div class="hl-ch"><span class="n" id="hl-mn"></span><span class="p" id="hl-mp"></span><span class="v" id="hl-mv"></span><span class="k"><i class="vw"></i>VWAP <i class="ef"></i>20 EMA <i class="es"></i>50 EMA <i class="oi"></i>options</span></div><div class="cvw"><canvas id="hl-cv" aria-label="Today's candles with VWAP, averages and levels"></canvas></div></div><div class="hl-fl none" id="hl-fl" aria-live="off"></div></div>
 <div class="hl-side" id="hl-side"></div></div>
 <div class="hl-pg" aria-hidden="true"><i id="hl-pg"></i></div>
 <div class="hl-l3" id="hl-l3"><div class="show"><b id="hl-sh1"></b><span id="hl-sh2"></span></div><div class="bd"><div class="k" id="hl-k"></div><div class="h" id="hl-h"></div><div class="s" id="hl-s"></div><div class="un" id="hl-un"></div><div class="rec" id="hl-rec"></div></div></div>
@@ -64,20 +65,20 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
 <div class="hl-news"><b>TOP NEWS</b><div class="w"><div class="hl-run1" id="hl-news"></div></div></div>
 <div class="hl-crawl"><div class="hl-run1" id="hl-crawl"></div></div>
 <div class="hl-sting" id="hl-sting"><span id="hl-sting-t"></span></div>
-<div class="hl-off" id="hl-off"><h3>OFF AIR</h3><p>Helix Live works through the markets screen by screen, and cuts in when something happens: headlines, data, forecast lines, VWAP stretches, levels, option strikes, EMA crosses and big stock moves.</p><button type="button" class="hl-air" id="hl-air2"><span class="dot"></span>GO ON AIR</button></div>
+<div class="hl-off" id="hl-off"><h3>OFF AIR</h3><p>Helix Live tells the stories of the day market by market, with the facts flashing up as it goes, and cuts in when something happens: headlines, data, forecast lines, VWAP stretches, levels, option strikes, EMA crosses and big stock moves.</p><button type="button" class="hl-air" id="hl-air2"><span class="dot"></span>GO ON AIR</button></div>
 </div>
 </div>
 <div class="hl-tl" id="hl-tl" aria-label="Today so far: every event on a time line"><div class="ses" id="hl-ses"></div><svg id="hl-act" preserveAspectRatio="none" aria-hidden="true"></svg><div class="done" id="hl-done"></div><div class="trk" id="hl-trk"></div><div class="hrs" id="hl-hrs"></div><div class="tip" id="hl-tip" role="tooltip" hidden></div></div></div>
 <details class="hl-list"><summary id="hl-cnt">Everything today</summary><ol id="hl-log"></ol></details>
-<div class="hl-board" id="hl-board" aria-label="Markets: click one to hold its chart"></div>
+<div class="hl-board" id="hl-board" aria-label="Markets: click one to play its story"></div>
 <p class="hl-note">What this is: a rolling description of today. σ and u are each market's own usual distance, so moves compare across markets. VWAP and the volume levels use OANDA tick counts, not traded volume. What it is not: a forecast, a signal or advice. Levels traders watch are shown because they are watched, and each comes with what our own tests found. A headline beside a stock is the latest on file, not the reason it moved. No model is called, so it costs nothing to leave on.</p>`;
   const $ = id => sec.querySelector(`#${id}`);
   $('hl-voice').value = prefs.voice; $('hl-chime').checked = !!prefs.chime; $('hl-pace').value = prefs.pace; $('hl-focus').checked = !!prefs.focus; $('hl-quiet').checked = !!prefs.quiet; $('hl-line').value = prefs.line; $('hl-readall').checked = !!prefs.readAll;
   for (const c of sec.querySelectorAll('[data-fam]')) c.checked = !prefs.mute.includes(c.dataset.fam);
 
   const S = { on: false, visible: !sec.hidden, snap: null, scan: null, oi: null, stocks: null, earn: null, news: [], events: [], rev: 0, date: null, from: null, day: [], score: [], loaded: false, seen: new Set(), queue: [], focus: null,
-    pin: null, pinSeg: null, busy: false, token: 0, startedAt: 0, current: null, seg: null, turns: {}, lastEndAt: 0, timers: [], ctl: null, voice: null, actx: null, err: null, spoken: 0, charts: {}, cutAt: 0, raf: 0, n: 0, back: null, lock: null, rel: null, relAt: 0, relBusy: false, relSt: { told: null, since: 0 }, relSaid: new Set(), lines: { news: { items: [], i: 0, at: 0, key: '' }, px: { items: [], i: 0, at: 0, key: '' } }, allChips: false, scene: null };
-  const ctx = () => ({ snap: S.snap, scan: S.scan, oi: S.oi, stocks: S.stocks, earn: S.earn, news: S.news, rel: S.rel, events: S.events, score: S.score, pinned: S.pinSeg, now: now(), focus: S.focus });
+    slot: null, told: [], fl: { beats: [], alerts: [], i: 0, at: 0, inst: null }, brkAt: 0, pinSeg: null, busy: false, token: 0, startedAt: 0, current: null, seg: null, turns: {}, lastEndAt: 0, timers: [], ctl: null, voice: null, actx: null, err: null, spoken: 0, charts: {}, cutAt: 0, raf: 0, n: 0, lock: null, rel: null, relAt: 0, relBusy: false, relSt: { told: null, since: 0 }, relSaid: new Set(), lines: { news: { items: [], i: 0, at: 0, key: '' }, px: { items: [], i: 0, at: 0, key: '' } }, allChips: false, scene: null };
+  const ctx = () => ({ snap: S.snap, scan: S.scan, oi: S.oi, stocks: S.stocks, earn: S.earn, news: S.news, rel: S.rel, events: S.events, score: S.score, day: shown(), told: S.told, pinned: S.pinSeg, now: now(), focus: S.focus });
   const shown = () => S.day.filter(i => !prefs.mute.includes(famOf(i)));
 
   // ── the picture ──
@@ -144,14 +145,21 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
     const el = $('hl-side'), rows = H.ticker(S.snap).filter(x => fin(x.u)).sort((a, b) => Math.abs(b.u) - Math.abs(a.u)).slice(0, 5), mx = Math.max(1, ...rows.map(x => Math.abs(x.u))), near = D.watchList(S.scan, S.oi, 4);
     el.innerHTML = `<div class="hl-pan al"><h4>LIVE ALERTS</h4>${shown().filter(a => !a.inStory).sort((a, b) => b.at - a.at).slice(0, 4).map(a => `<p class="${a.fam ?? famOf(a)}"><em>${esc(H.londonTime(a.at))}</em>${esc(a.headline)}</p>`).join('') || '<p class="no">Watching. Nothing yet today.</p>'}</div>
 ${rows.length ? `<div class="hl-pan"><h4>FURTHEST FROM THE OPEN</h4>${rows.map(x => `<div class="row${x.key === S.focus && S.scene === 'chart' ? ' on' : ''}"><span class="n">${esc(x.label)}</span><span class="bar"><i class="${x.u >= 0 ? 'up' : 'dn'}" style="width:${Math.round(Math.abs(x.u) / mx * 100)}%"></i></span><span class="v ${x.u >= 0 ? 'up' : 'dn'}">${sg(x.u, 1)}u</span></div>`).join('')}</div>` : ''}
-${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r => `<div class="row"><span class="n">${esc(marketName(r.inst, { short: true }))}</span><span class="l">${esc(r.label)}</span><span class="v">${Math.abs(r.dist * 100).toFixed(0)}%</span></div>`).join('')}</div>` : ''}`;
+${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r => `<div class="row"><span class="n">${esc(marketName(r.inst, { short: true }))}</span><span class="l">${esc(r.label.replace('prior day', 'yest.'))}</span><span class="v">${Math.abs(r.dist * 100).toFixed(0)}%</span></div>`).join('')}</div>` : ''}`;
+  }
+  /** The strip under the picture: small alerts first, then the facts about whatever is on screen, one at a time. */
+  const FLASH_MS = 3300;
+  function flash(t) {
+    const F = S.fl, el = $('hl-fl'); if (F.at && t - F.at < FLASH_MS) return; while (F.alerts.length && t - F.alerts[0].at > 6 * MIN) F.alerts.shift();
+    const al = F.alerts.shift(), b = al ? { al: true, label: `ALERT ${H.londonTime(al.at)}`, text: al.headline, tone: famOf(al) } : F.beats.length ? F.beats[F.i++ % F.beats.length] : null; F.at = t; el.classList.toggle('none', !b); if (!b) { el.innerHTML = ''; return; } if (!al && F.beats.length === 1 && el.dataset.k === b.text) return;
+    el.dataset.k = b.text; el.innerHTML = `<b class="${b.al ? 'al' : b.tone || ''}">${esc(b.label)}</b><span>${b.who ? `<em>${esc(b.who)}</em>` : ''}${esc(b.text)}</span>${!al && F.beats.length > 1 ? `<i aria-hidden="true">${F.beats.map((_, i) => `<u class="${i === (F.i - 1) % F.beats.length ? 'on' : ''}"></u>`).join('')}</i>` : ''}`; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
   }
   function nextUp() { const up = H.comingUp(S.events, now(), 1)[0]; $('hl-next').innerHTML = up ? `<b>NEXT</b>${esc(up.at)} ${esc(up.who)} ${esc(up.name)} <span>${esc(H.inWords(up.inMin))}</span>` : ''; }
   function sting(text) { const el = $('hl-sting'); $('hl-sting-t').textContent = text; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
   function board() {
     const t = H.ticker(S.snap).sort((a, b) => Math.abs(b.u ?? 0) - Math.abs(a.u ?? 0)), show = S.allChips ? t : t.slice(0, CHIPS);
-    $('hl-board').innerHTML = show.map(x => `<button type="button" class="hl-chip" data-inst="${esc(x.key)}" aria-pressed="${S.pin === x.key}" title="Hold the chart on ${esc(marketName(x.key))}"><b>${esc(x.label)}</b> <span class="${cls(x.u ?? x.pct)}">${fin(x.u) ? `${sg(x.u)}u` : `${sg(x.pct)}%`}</span></button>`).join('') + (t.length > CHIPS ? `<button type="button" class="hl-chip" data-more="1">${S.allChips ? 'fewer' : `all ${t.length}`}</button>` : '');
-    for (const b of sec.querySelectorAll('#hl-jump [data-seg]')) { b.setAttribute('aria-pressed', String(S.pinSeg === b.dataset.seg)); b.classList.toggle('now', S.current?.seg === b.dataset.seg); }
+    $('hl-board').innerHTML = show.map(x => `<button type="button" class="hl-chip" data-inst="${esc(x.key)}" title="Play the story on ${esc(marketName(x.key))}, then carry on"><b>${esc(x.label)}</b> <span class="${cls(x.u ?? x.pct)}">${fin(x.u) ? `${sg(x.u)}u` : `${sg(x.pct)}%`}</span></button>`).join('') + (t.length > CHIPS ? `<button type="button" class="hl-chip" data-more="1">${S.allChips ? 'fewer' : `all ${t.length}`}</button>` : '');
+    for (const b of sec.querySelectorAll('#hl-jump [data-seg]')) b.classList.toggle('now', S.current?.seg === b.dataset.seg);
   }
   // ── the timeline: the day on one bar, like a video's. Dots are events (close ones share a dot), the hump line is how busy it was, hollow marks are releases still to come ──
   const after = o => (o ? `In the hour after: a ${o.sz >= 1.5 ? 'much bigger' : o.sz > 1 ? 'bigger' : 'smaller'} move than usual (${o.sz.toFixed(1)}×)${o.cont == null ? '' : o.cont > 0 ? ', and it carried on' : o.cont < 0 ? ', and it turned back' : ''}.` : '');
@@ -174,7 +182,7 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     el.hidden = false; const w = $('hl-tl').clientWidth, x = btn.offsetLeft, tw = el.offsetWidth; el.style.left = `${Math.max(4, Math.min(w - tw - 4, x - tw / 2))}px`;
   }
   /** Put a past item back on the screen, for one reading. */
-  async function replay(it) { if (!it) return; if (it.kind === 'release') { const j = await getJson(`/api/core/release-mode?ms=${it.at}`), b = j?.ok && !j.none && j.lead?.event && String(it.id).includes(j.lead.event) ? R.relItem(j, 'board', now()) : null; if (b) it = b; } if (!S.on) goOn(); stopVoice(); $('hl-tip').hidden = true; present(it); }
+  async function replay(it) { if (!it) return; if (it.kind === 'release') { const j = await getJson(`/api/core/release-mode?ms=${it.at}`), b = j?.ok && !j.none && j.lead?.event && String(it.id).includes(j.lead.event) ? R.relItem(j, 'board', now()) : null; if (b) it = b; } if (!S.on) goOn(); stopVoice(); $('hl-tip').hidden = true; present({ ...it, replayed: true }); }
 
   // ── the sound ──
   function actx() { try { S.actx ??= new (win.AudioContext || win.webkitAudioContext)(); if (S.actx.state === 'suspended') S.actx.resume(); } catch { S.actx = null; } return S.actx; }
@@ -209,7 +217,8 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   // ── the director ──
   function present(it) {
     const seg = it.kind === 'segment', tok = ++S.token; S.current = it; S.busy = true; S.startedAt = now(); S.spoken += 1; S.relSt.since = it.rel === 'num' ? 9 : it.rel ? 0 : S.relSt.since + 1;   // the moves come straight after the number
-    if (seg && !it.mode) { S.back = it.back ?? null; S.seg = it.seg; S.turns[it.seg] = (S.turns[it.seg] ?? 0) + 1; }
+    if (seg && !it.mode) { S.seg = it.seg; S.turns[it.seg] = (S.turns[it.seg] ?? 0) + 1; if (it.slot != null) S.slot = it.slot; if (it.story) S.told = [...S.told, it.story].slice(-6); } if (!seg && !it.replayed) S.brkAt = now();
+    S.fl.beats = W.beatsFor(it, ctx()); S.fl.i = 0; S.fl.at = 0; flash(now());
     $('hl-screen').dataset.seg = it.rel ? 'release' : seg ? it.seg : 'break'; lowerThird(it); showScene(it); timeline();
     const bar = $('hl-pg'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = `hl-pg ${dwell(it.say)}ms linear forwards`;
     if (!seg && (it.pri ?? 0) >= H.PRI.tape) { chime(); sting(it.kind === 'news' ? 'HEADLINE' : it.kind === 'release' ? 'DATA' : it.kicker); }
@@ -228,22 +237,26 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     if (S.on && S.rel?.active && S.rel.lead.actual && S.relSt.told !== R.relKey(S.rel)) { if (now() - S.rel.ms < 15 * MIN) { stopVoice(); const it = releaseScreen(now()); if (it) present(it); } else S.relSt.told = R.relKey(S.rel); }   // the number does not wait its turn; one from before you tuned in is not announced as new
   }
   function programme() {
-    const rs = !S.pin && !S.pinSeg ? releaseScreen(now()) : null; if (rs) return rs;
-    if (prefs.quiet && !S.pin && !S.pinSeg) { const g = D.segment('now', ctx()); if (g) return { ...g, hold: 60_000, mute: true, still: S.current?.seg === 'now' }; }
-    if (S.pin) return { ...(D.segment('chart', { ...ctx(), scan: S.scan?.markets?.[S.pin] ? { ...S.scan, markets: { [S.pin]: S.scan.markets[S.pin] } } : null }) ?? { kind: 'segment', seg: 'chart', scene: 'chart', pri: 0, at: now(), kicker: 'ON THE CHART', headline: marketName(S.pin), sub: '', say: marketName(S.pin) }), focus: S.pin };
-    if (S.pinSeg) { const p = D.segment(S.pinSeg, { ...ctx(), turn: S.turns[S.pinSeg] ?? 0 }); if (p) return p; }
-    if (++S.n % 5 === 0 && S.seg !== 'now') { const g = D.segment('now', ctx()); if (g) return { ...g, back: S.seg }; }   // the glance keeps coming round
-    return D.nextSegment(S.seg === 'now' && S.back ? S.back : S.seg, ctx(), S.turns);
+    const rs = releaseScreen(now()); if (rs) return rs;
+    if (prefs.quiet) { const g = D.segment('now', ctx()); if (g) return { ...g, hold: 60_000, mute: true, still: S.current?.seg === 'now' }; }
+    return W.next(S.slot, ctx(), S.turns);
+  }
+  /** One screen (or one market's story) on request: it plays once and the show goes on from where it was. Nothing is ever held. */
+  function play(seg, inst = null) {
+    if (!S.on) goOn(); if (!S.snap) { S.ask = [seg, inst]; return; } S.ask = null; S.pinSeg = seg; const c = ctx();
+    const it = inst ? W.storyOf(inst, c, { kicker: 'ON REQUEST' }) ?? { kind: 'segment', seg: 'story', scene: 'chart', pri: 0, at: now(), focus: inst, kicker: 'ON THE CHART', headline: marketName(inst), sub: '', say: marketName(inst) } : W.segment(seg, { ...c, turn: S.turns[seg] ?? 0 });
+    S.pinSeg = null; if (it) { stopVoice(); present(it); }
   }
   function tick() {
     const t = now(), hm = z => new Date(t).toLocaleTimeString('en-GB', { timeZone: z, hour: '2-digit', minute: '2-digit' });
     $('hl-ck').innerHTML = `<b>LON</b>${hm('Europe/London')} <b>NY</b>${hm('America/New_York')} <b>TYO</b>${hm('Asia/Tokyo')}`;
     const cd = $('hl-cd'); if (cd) { const left = +cd.dataset.ms - t; cd.textContent = left > 99 * MIN ? H.londonTime(+cd.dataset.ms) : R.clock(left); cd.classList.toggle('hot', left < 60_000); }
-    turnLines(t); if (!S.on) return; pollRelease();
-    if (S.rel?.active && !S.pin && !S.pinSeg && R.holding(S.rel, S.relSt, t)) {   // the last two minutes and the wait: nothing else takes the screen (it still lands on the timeline)
+    turnLines(t); if (!S.on) return; flash(t); pollRelease();
+    if (S.rel?.active && R.holding(S.rel, S.relSt, t)) {   // the last two minutes and the wait: nothing else takes the screen (it still lands on the timeline)
       const k = R.nextRelease(S.rel, S.relSt, t); if (k && (S.current?.rel !== k || !S.busy)) { stopVoice(); const it = releaseScreen(t); if (it) present(it); } return; }
     const { item, rest } = H.nextUp(S.queue, t); S.queue = rest;
     if (item) {
+      if (!W.cutsIn(item, t - S.brkAt)) { S.fl.alerts.push(item); if (S.fl.alerts.length > 4) S.fl.alerts.shift(); return; }   // a small one flashes up under the picture and the screen stays
       if (!S.busy) { present(item); return; }
       if (S.current?.kind === 'segment' && t - S.startedAt > (S.current.rel ? 7000 : 4000)) { stopVoice(); present(item); return; }   // breaking news cuts into a screen, never into another breaking item
       S.queue.unshift(item);
@@ -257,7 +270,7 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     const j = await getJson('/api/market-live');
     if (!j?.ok || !j.markets) { S.err = j?.error ? `Live layer: ${j.error}` : 'The live layer did not answer.'; status(); return; }
     S.err = null; S.snap = j; if (!S.focus) S.focus = Object.keys(j.markets)[0] ?? null;
-    crawl(); board(); side(); nextUp(); if (S.scene === 'chart') { chartHead(); fetchChart(S.focus); }
+    crawl(); board(); side(); nextUp(); if (S.scene === 'chart') { chartHead(); fetchChart(S.focus); } if (S.ask) play(...S.ask);
   }
   async function pollScan() {
     const j = await getJson('/api/core/live-scan'); if (!j?.ok) return;
@@ -280,7 +293,7 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   }
   function goOn() {
     if (S.on) return; S.on = true; actx(); $('hl-air').setAttribute('aria-pressed', 'true'); $('hl-air-t').textContent = 'ON AIR'; $('hl-off').style.display = 'none';
-    Object.assign(S, { loaded: false, rev: 0, queue: [], busy: false, lastEndAt: 0, seg: null });
+    Object.assign(S, { loaded: false, rev: 0, queue: [], busy: false, lastEndAt: 0, seg: null, slot: null, told: [] });
     pollNews().then(pollMarkets); pollOi().then(pollScan).then(pollDay); pollStocks(); pollEvents().then(() => pollRelease(true)); pollEarn();
     const every = (f, m) => win.setInterval(f, m * MIN); S.timers = [every(pollMarkets, 1), every(pollScan, 1), every(pollDay, 0.5), every(timeline, 1), every(pollNews, 1.5), every(pollStocks, 3), every(pollOi, 10), every(pollEvents, 10), every(pollEarn, 120), every(nextUp, 0.5)]; status(); awake(); focusMode();
   }
@@ -289,15 +302,15 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     $('hl-air').setAttribute('aria-pressed', 'false'); $('hl-air-t').textContent = 'GO ON AIR'; $('hl-off').style.display = ''; status(); awake(); focusMode();
   }
   /** Swipe or arrow keys: the screen after this one (1) or before it (-1). */
-  const step = d => { if (!S.on || !S.snap) return; S.pin = null; S.pinSeg = null; stopVoice(); const p = D.nextSegment(S.seg === 'now' && S.back ? S.back : S.seg, ctx(), S.turns, d); if (p) present(p); };
+  const step = d => { if (!S.on || !S.snap) return; stopVoice(); const p = W.next(S.slot, ctx(), S.turns, d); if (p) present(p); };
   /** Full screen: the browser's own where it has one, else (an iPhone) the same layout pinned over the page. The timeline comes with it. */
-  const full = $('hl-full'), setMax = on => { full.classList.toggle('hl-max', on); $('hl-fs').textContent = on ? '✕' : '⛶'; win.setTimeout(() => { paint(); timeline(); }, 60); };
+  const full = $('hl-full'), setMax = on => { full.classList.toggle('hl-max', on); $('hl-fs').textContent = on ? '✕' : '⛶'; win.setTimeout(() => { paint(); timeline(); $('hl-crawl').dataset.k = ''; crawl(); }, 60); };
   async function toggleFull() { if (full.classList.contains('hl-max')) { if (doc.fullscreenElement) await doc.exitFullscreen().catch(() => {}); setMax(false); return; } setMax(true); try { await full.requestFullscreen?.(); } catch { /* the pinned layout stands in */ } }
   /** FOCUS (C.OG through the owner, 2026-12-23: the carousels draw the eye away in the smaller view): on air and on this tab, the page around the picture goes quiet. */
   function focusMode() { const el = doc.documentElement, on = !!(prefs.focus && S.on && S.visible); if (el.classList.contains('hl-live') === on) return; el.classList.toggle('hl-live', on); win.dispatchEvent(new win.Event('resize')); }   // resize: the header's height changed and sticky parts measure it
   /** Keep the phone awake while the channel is on air and in view. */
   async function awake() { try { if (S.on && doc.visibilityState === 'visible') { if (!S.lock) { S.lock = await win.navigator.wakeLock?.request('screen') ?? null; S.lock?.addEventListener?.('release', () => { S.lock = null; }); } } else { const l = S.lock; S.lock = null; await l?.release(); } } catch { S.lock = null; } }
-  const cutTo = () => { if (!S.on || !S.snap) { board(); return; } stopVoice(); const p = programme(); if (p) present(p); };
+  const cutTo = () => { if (!S.on || !S.snap) return; stopVoice(); const p = programme(); if (p) present(p); };
 
   $('hl-air').addEventListener('click', () => (S.on ? goOff() : goOn())); $('hl-air2').addEventListener('click', goOn);
   $('hl-voice').addEventListener('change', e => { prefs.voice = e.target.value; save(); stopVoice(); if (prefs.voice === 'browser') try { win.speechSynthesis?.getVoices(); } catch { /* none */ } });
@@ -307,8 +320,8 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   $('hl-readall').addEventListener('change', e => { prefs.readAll = e.target.checked; save(); });
   $('hl-chime').addEventListener('change', e => { prefs.chime = e.target.checked; save(); });
   for (const c of sec.querySelectorAll('[data-fam]')) c.addEventListener('change', () => { prefs.mute = FAMS.map(f => f[0]).filter(f => !sec.querySelector(`[data-fam="${f}"]`).checked); save(); timeline(); side(); });
-  $('hl-jump').addEventListener('click', e => { const k = e.target.closest('[data-seg]')?.dataset.seg; if (!k) return; S.pin = null; S.pinSeg = S.pinSeg === k ? null : k; cutTo(); });
-  $('hl-board').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.more) { S.allChips = !S.allChips; board(); return; } S.pinSeg = null; S.pin = S.pin === b.dataset.inst ? null : b.dataset.inst; cutTo(); });
+  $('hl-jump').addEventListener('click', e => { const k = e.target.closest('[data-seg]')?.dataset.seg; if (k) play(k); });
+  $('hl-board').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.more) { S.allChips = !S.allChips; board(); return; } play('story', b.dataset.inst); });
   $('hl-log').addEventListener('click', e => { const id = e.target.closest('li[data-id]')?.dataset.id; if (id) replay(S.day.find(i => i.id === id)); });
   for (const k of ['mouseover', 'focusin']) $('hl-trk').addEventListener(k, e => tip(e.target.closest('button')));
   $('hl-tl').addEventListener('mouseleave', () => tip(null)); $('hl-trk').addEventListener('focusout', () => tip(null));
@@ -319,9 +332,9 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   doc.addEventListener('visibilitychange', awake); $('hl-focus').addEventListener('change', e => { prefs.focus = e.target.checked; save(); focusMode(); }); $('hl-pace').addEventListener('change', e => { prefs.pace = e.target.value; save(); });
   let sx = null; const stg = $('hl-stage'); stg.addEventListener('touchstart', e => { const t = e.touches[0]; sx = [t.clientX, t.clientY]; }, { passive: true });
   stg.addEventListener('touchend', e => { if (!sx) return; const t = e.changedTouches[0], dx = t.clientX - sx[0], dy = t.clientY - sx[1]; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(dy)) step(dx < 0 ? 1 : -1); }, { passive: true });
-  $('hl-scene').addEventListener('click', e => { const k = e.target.closest('[data-seg]')?.dataset.seg; if (k) { S.pin = null; S.pinSeg = k; cutTo(); S.pinSeg = null; board(); } });
+  $('hl-scene').addEventListener('click', e => { const k = e.target.closest('[data-seg]')?.dataset.seg; if (k) play(k); });
   doc.addEventListener('keydown', e => { if (!full.classList.contains('hl-max')) return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'Escape') setMax(false); });
   win.setInterval(tick, 1000); tick();
-  win.deskHelixLive = { on: goOn, off: goOff, show: k => { S.pinSeg = k; cutTo(); }, state: () => ({ on: S.on, seg: S.current?.seg ?? null, kind: S.current?.kind ?? null, scene: S.scene, focus: S.focus, pin: S.pin, pinSeg: S.pinSeg, queued: S.queue.length, logged: S.day.length, dots: tl.dots.length, spoken: S.spoken, current: S.current?.headline ?? null }) };
+  win.deskHelixLive = { on: goOn, off: goOff, show: k => play(k), state: () => ({ on: S.on, seg: S.current?.seg ?? null, kind: S.current?.kind ?? null, scene: S.scene, focus: S.focus, slot: S.slot, story: S.current?.story ?? null, beats: S.fl.beats.length, queued: S.queue.length, logged: S.day.length, dots: tl.dots.length, spoken: S.spoken, current: S.current?.headline ?? null }) };
   return true;
 }
