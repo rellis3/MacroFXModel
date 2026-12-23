@@ -366,7 +366,7 @@ export const DATASETS = {
   'event-calendar': {
     layer: 1, status: 'adopted', name: 'Economic calendar (this week)', since: '2026-12-04',
     module: 'js/core/eventCalendar.js', routes: { core: '/api/core/event-calendar', compare: '/api/core/compare/event-calendar' },
-    shape: 'data: { source, n, released, byImpact, nextHigh[], events[{ country, event, impact, time, ms, estimate, prev, actual }] }',
+    shape: 'data: { source, n, released, byImpact, nextHigh[], events[{ country, event, impact, time, ms, estimate, prev, actual }] (this week), rows[{ key, ms, london, country, ccy, event, kind release|decision|auction|fiscal|holiday, tier 1-3, impact, estimate, actual, prev, revision, status, surprise, surpriseText, z (core zPit), zN, size, held, source, sourceLabel, certainty confirmed|expected, marginDays, note }] (THE one calendar, a week back to five weeks ahead, 2026-12-23), next, coverage, impact[MARKET] (the next tier-1 release within 48 h that matters for it and what past ones did to it: js/releaseImpact.js over the release book) }',
     builtOn: 'js/econCalendar.js fetchWeekEvents (ForexFactory this week, Finnhub fallback, 30-minute cache shared by ~20 readers); values copied unchanged',
     oldWays: ['a second ForexFactory pull on its own clock and parser: server.js _refreshCalFeed (js/calendarFeed.js parseForexFactory) behind /api/calendar-feed, the macro engines board and news outcomes'],
     readers: [],

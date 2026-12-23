@@ -29,7 +29,7 @@ const sg = (v, dp = 2) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.a
 const name = id => esc(M.labelOf(id));
 const DIR = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };
 
-const H = { target: null, side: 1, inv: false, carry: null, today: null, todayErr: null, todayAsked: false, view: '' };
+const H = { target: null, side: 1, inv: false, carry: null, today: null, todayErr: null, todayAsked: false, view: '', carryFail: null };
 
 /** Today's live book cards (rated long or short) as [{ id, side, size }], biggest first. */
 export function bookCards(D) {
@@ -44,7 +44,7 @@ export function carryOf(id, side, cv) {
 }
 /** The FX leg(s) of `id` with no policy rate in /api/carry-vol (CNH, ZAR: the desk reads eight central banks). */
 export const carryMissing = (id, cv) => (cv?.rates && /^[A-Z]{6}$/.test(id) ? [id.slice(0, 3), id.slice(3)].filter(c => !fin(cv.rates[c])) : []);
-const carryTxt = (c, id, cv) => (fin(c) ? `<span class="${c >= 0 ? 'ct-earn' : 'ct-pay'}" title="policy-rate gap, per year, before costs">${c >= 0 ? 'earns' : 'pays'} ${Math.abs(c).toFixed(2)}%/yr</span>`
+const carryTxt = (c, id, cv) => (H.carryFail && /^[A-Z]{6}$/.test(id) ? `<span class="muted" data-load-failed="carry">${esc(H.carryFail)}</span>` : fin(c) ? `<span class="${c >= 0 ? 'ct-earn' : 'ct-pay'}" title="policy-rate gap, per year, before costs">${c >= 0 ? 'earns' : 'pays'} ${Math.abs(c).toFixed(2)}%/yr</span>`
   : carryMissing(id, cv).length ? `<span class="muted" title="no policy rate for ${esc(carryMissing(id, cv).join(', '))} in the carry feed">carry: no ${esc(carryMissing(id, cv).join('/'))} rate</span>` : '');
 
 /** One ranked row: the candidate, its side, a -1..1 track with the p10-p90 band and today's correlation. */
@@ -148,7 +148,7 @@ export function after(box, S, { getJson, redraw } = {}) {
     }).catch(e => { H.todayErr = `The session panel did not load: ${e?.message ?? e}`; if (box.isConnected) redraw?.(); });
     load(true);
   }
-  if (!H.carry && !H.carryAsked) { H.carryAsked = true; getJson('/api/carry-vol').then(cv => { if (cv?.ok) { H.carry = cv; if (box.isConnected) redraw?.(); } }); }
+  if (!H.carry && !H.carryAsked) { H.carryAsked = true; getJson('/api/carry-vol').then(cv => { if (cv?.ok) { H.carry = cv; H.carryFail = null; } else H.carryFail = globalThis.loadFail?.text('carry') ?? 'carry: could not load'; if (box.isConnected) redraw?.(); }).catch(() => { H.carryFail = globalThis.loadFail?.text('carry') ?? 'carry: could not load'; if (box.isConnected) redraw?.(); }); }
 }
 export function onClick(_e, t, redraw) {
   const ds = t.dataset;

@@ -9042,6 +9042,7 @@ const _TB_ALLOWED = new Set(['/api/desk-run', '/api/desk-score/record', '/api/de
   '/api/rates', '/api/cot-state', '/api/oanda-book/history', '/api/gpr', '/api/events', '/api/trade-watch', '/api/desk-weekly', '/api/desk-news', '/api/policy-rates',
   '/api/cb-expectations', '/api/desk-dayfc', '/api/pair-select', '/api/market-live', '/api/bias-engine',
   '/api/core/range-pressure', '/api/core/nq-rates', '/api/core/line-touch',   // js/terminal/sizeReads.js: the bigger-day signals, the Nasdaq's rates line, a line touch in the last hour
+  '/api/core/event-calendar',   // the one calendar (2026-12-23)
   '/api/core/bias-call']);   // the kept bias system's call per desk market: the terminal's call of record (js/terminal/callOfRecord.js, owner 2026-12-22)
 app.get('/api/terminal-bundle', async (req, res) => {
   try {
@@ -13254,7 +13255,10 @@ app.get('/api/events', async (_req, res) => {
     // ForexFactory lists only the current week: from Thursday nothing ahead showed anywhere (the Calendar tab, the Overview's next release, the
     // Trader's read). The rated forward rows past ForexFactory's last event are appended, marked source 'nasdaq' (review 2026-11-27).
     let ahead = []; try { const last = Math.max(0, ...r.events.map(e => Number(e.ms) || 0)); ahead = (await _calAheadRows()).rows.filter(e => e.ms > last); } catch (e) { console.warn('[events] ahead:', e.message); }
-    res.json([...r.events, ...ahead]);
+    // the printed actuals (and a consensus or previous the file lacks) come from the one calendar (core event-calendar): 2026-12-23, 0 of 51 rows had an actual here
+    let by = new Map(); try { by = new Map(((await _coreEventCalendarStore())?.data?.rows ?? []).map(x => [x.key, x])); } catch (e) { console.warn('[events] core calendar:', e.message); }
+    const fill = e => { const m = by.get(`${String(e.country ?? '').toUpperCase()}|${String(e.event ?? '').trim().toLowerCase()}|${Math.round(Number(e.ms) / 60_000)}`); return m ? { ...e, estimate: e.estimate ?? m.estimate, prev: e.prev ?? m.prev, actual: e.actual ?? m.actual } : e; };
+    res.json([...r.events, ...ahead].map(fill));
   } catch (e) { res.json({ ok: false, reason: e.message, events: [] }); }
 });
 
@@ -24447,7 +24451,22 @@ async function _coreLaptopJobsStore() {
 }
 app.get('/api/core/laptop-jobs', _coreStoreRoute(_coreLaptopJobsStore));
 // ── dataset: this week's economic calendar (js/core/eventCalendar.js over fetchWeekEvents, the shared 30-minute cache; no extra pull). Shadow. ──
-async function _coreEventCalendarStore() { const EC = await import('./js/core/eventCalendar.js'); return EC.coreStore(await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), Date.now()); }
+// THE ONE CALENDAR (2026-12-23): data.rows adds to the week the printed actuals (the eco grid's merge of the store and the live reader), the forward lists,
+// every central-bank meeting, the Treasury's note and bond auctions, the fiscal dates and the expected dates. 5-minute memo; a failed extra leaves the week.
+let _coreEcMemo = { at: 0, body: null, p: null };
+async function _coreEventCalendarStore() {
+  if (_coreEcMemo.body && Date.now() - _coreEcMemo.at < 5 * 60_000) return _coreEcMemo.body;
+  return _coreEcMemo.p ??= (async () => {
+    const EC = await import('./js/core/eventCalendar.js'), now = Date.now(), soft = (what, f) => Promise.resolve().then(f).catch(e => { console.warn('[core event-calendar]', what, e.message); return null; });
+    const [res, eco, history, auctions, FE, RI, BC, book] = await Promise.all([_fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), soft('releases', () => _wbEcoGet(EC.BACK_DAYS, EC.AHEAD_DAYS, { far: true })), soft('store', () => _readSurpriseStore()),
+      soft('auctions', () => _treasuryAuctionRows()), soft('fiscal', () => import('./js/fiscalEvents.js')),
+      import('./js/releaseImpact.js'), import('./js/core/biasCall.js'), soft('release book', () => import('./js/core/releaseBook.js').then(m => m.loadBook()))]);
+    const body = EC.coreStore(res, now, { eco: eco?.rows ?? res?.events ?? [], history: history ?? [], meetings: _cah.cbDecisions({ from: now, to: now + 120 * 864e5 }), auctions: auctions ?? [], fiscal: FE?.FISCAL_EVENTS ?? [],
+      impactOf: rows => RI.impactByMarket(book, rows, BC.DESK_MARKETS, now), releaseImpactOf: rows => RI.impactByRelease(book, rows, now) });
+    _coreEcMemo = { at: Date.now(), body, p: null };
+    return body;
+  })().catch(e => { _coreEcMemo.p = null; throw e; });
+}
 _coreCompareFns['event-calendar'] = async () => {
   const EC = await import('./js/core/eventCalendar.js');
   const [core, feed] = await Promise.all([_coreEventCalendarStore(), _coreLocal('calendar-feed')]);
@@ -41329,6 +41348,28 @@ async function _calAheadRows() {
   if (rows.length || !_calAhead.rows) _calAhead = { at: Date.now(), rows, days, gaps: gaps.length ? gaps : null };   // never replace a good list with an empty one from a failed fetch
   return _calAhead;
 }
+// THE FAR LIST (2026-12-23, for the core calendar only): Nasdaq's lists reach about three weeks; days 10 to 24 are read once in 12 hours, in the background, so no
+// page waits for fifteen more pulls. The event gate, the desk pack and /api/calendar-ahead keep their own ten days.
+let _calFar = { at: 0, rows: [], busy: false };
+function _calFarRows() {
+  if (!_calFar.busy && Date.now() - _calFar.at > 12 * 3600e3) {
+    _calFar.busy = true;
+    (async () => {
+      const H = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, nas = []; let bad = 0;
+      for (let k = 10; k <= 24; k++) {
+        const d = new Date(Date.now() + k * 864e5); if ([0, 6].includes(d.getUTCDay())) continue;
+        const day = d.toISOString().slice(0, 10);
+        try { nas.push(..._calParseNasdaq(await _calNasdaq(day, { headers: H }), day, { fetchMs: Date.now() })); } catch (e) { bad++; if (bad > 3) break; }
+        await new Promise(r => setTimeout(r, 300));
+      }
+      const index = _cah.impactIndex(await _readSurpriseStore(), { since: _cah.FF_NAMES_SINCE });
+      const rows = _cah.forwardEvents(nas, index, { now: Date.now(), after: Date.now() + 9 * 864e5 });
+      _calFar = { at: rows.length ? Date.now() : Date.now() - 11 * 3600e3, rows: rows.length ? rows : _calFar.rows, busy: false };
+      if (rows.length) { _wbEcoCache.clear(); _coreEcMemo.at = 0; }
+    })().catch(e => { console.warn('[calendar far]', e.message); _calFar = { ..._calFar, at: Date.now() - 11 * 3600e3, busy: false }; });
+  }
+  return _calFar.rows;
+}
 /** One copy of each release when /api/events (which now carries the forward rows) is merged with /api/calendar-ahead. */
 const _calDedupe = list => { const seen = new Set(); return (list ?? []).filter(e => { const k = `${e?.country}|${String(e?.event ?? '').toLowerCase()}|${Number(e?.ms ?? Date.parse(e?.time))}`; return !seen.has(k) && seen.add(k); }); };
 app.get('/api/calendar-ahead', async (_req, res) => {
@@ -41486,13 +41527,17 @@ app.get('/api/earnings-reported', async (_req, res) => {
     res.json({ ...v, note: 'EPS (and revenue where given) against the consensus for companies above $150bn plus the nine the Nasdaq leans on, last 40 hours. Sources: Finnhub (same day), api.nasdaq.com (up to a day late). Not guidance or the price reaction.' });
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
+async function _treasuryAuctionRows() {
+  const c = _calExtras.auct;
+  if (!c.rows || Date.now() - c.at > _CAL_TTL) {
+    const { parseAuctions } = await import('./js/marketCalendars.js');
+    c.rows = parseAuctions(await _usFetch(_usUrls.tdUpcoming, { as: 'json', headers: { 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, label: 'TreasuryDirect' })); c.at = Date.now();
+  }
+  return c.rows;
+}
 app.get('/api/treasury-auctions', async (_req, res) => {
   try {
-    const c = _calExtras.auct;
-    if (!c.rows || Date.now() - c.at > _CAL_TTL) {
-      const { parseAuctions } = await import('./js/marketCalendars.js');
-      c.rows = parseAuctions(await _usFetch(_usUrls.tdUpcoming, { as: 'json', headers: { 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, label: 'TreasuryDirect' })); c.at = Date.now();
-    }
+    const c = _calExtras.auct; await _treasuryAuctionRows();
     res.set('Cache-Control', 'public, max-age=1800');
     res.json({ ok: true, at: new Date(c.at).toISOString(), rows: c.rows, note: 'TreasuryDirect upcoming auctions, dated by the competitive bidding close. A schedule, not a forecast.' });
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
@@ -42222,29 +42267,31 @@ app.get('/api/fx-factors', async (_req, res) => {
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
 // The grid's window is the week +- a few days (?back=0..10, ?ahead=0..14 days). Five minutes in memory: an actual appears minutes after the print.
-let _wbEcoCache = { at: 0, key: '', data: null };
+const _wbEcoCache = new Map();   // window -> { at, data }
 /** The /api/eco-grid payload for a window (cached five minutes); /api/moved-why reads its rows (held-back rows marked) the same way. */
-async function _wbEcoGet(back = 4, ahead = 8) {
-  const key = `${back}|${ahead}`;
-  if (_wbEcoCache.data && _wbEcoCache.key === key && Date.now() - _wbEcoCache.at < 5 * 60_000) return _wbEcoCache.data;
+async function _wbEcoGet(back = 4, ahead = 8, { far = false } = {}) {
+  const key = `${back}|${ahead}|${far}`, hit = _wbEcoCache.get(key);
+  if (hit && Date.now() - hit.at < 5 * 60_000) return hit.data;
   const asOf = {}, errors = {};
   const [week, aheadRows, store, log] = await Promise.all([
     _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }).then(r => { asOf.calendar = { at: new Date().toISOString(), label: `this week's calendar (${r.source ?? 'ForexFactory'})` }; return r.events ?? []; }).catch(e => { errors.calendar = e.message; return []; }),
-    _calAheadRows().then(r => { asOf.ahead = { at: r.at ? new Date(r.at).toISOString() : null, label: 'rated rows past the week (Nasdaq)' }; return r.rows ?? []; }).catch(e => { errors.ahead = e.message; return []; }),
+    _calAheadRows().then(r => { asOf.ahead = { at: r.at ? new Date(r.at).toISOString() : null, label: 'rated rows past the week (Nasdaq)' }; return [...(r.rows ?? []), ...(far ? _calFarRows() : [])]; }).catch(e => { errors.ahead = e.message; return []; }),
     (async () => { if (!_relHistCache.rows || Date.now() - _relHistCache.at > 10 * 60_000) _relHistCache = { at: Date.now(), rows: await _readSurpriseStore() }; asOf.store = { at: new Date(_relHistCache.at).toISOString(), label: `the surprise store (${_relHistCache.rows.length} printed releases)` }; return _relHistCache.rows; })().catch(e => { errors.store = e.message; return []; }),
     _lsrEnsureLog().then(() => { asOf.reader = { at: _lsr0.lastRun ?? null, label: 'the live surprise reader (held-back rows)' }; return _lsr0.log ?? []; }).catch(e => { errors.reader = e.message; return []; }),
   ]);
   const data = { ..._wbEco({ week, ahead: aheadRows, store, log }, { now: Date.now(), back, ahead, asOf }), errors };
-  // CORE BRAIN SIDE BY SIDE (2026-12-03): each printed row also carries the core's point-in-time z (zCore: js/core/surpriseZ.js zPit, robust, signed by
-  // economic strength, earlier prints only) beside the grid's own z, which is unchanged. Additive: nothing reads zCore to make a call; the two are shown
-  // together until the owner chooses one scale. A print the core withheld or does not hold has no zCore.
+  // ONE SURPRISE SCALE (2026-12-23): the z every calendar shows is the core's point-in-time z (js/core/surpriseZ.js zPit: robust, signed by economic strength,
+  // earlier prints only). Until then the grid printed its own beside it. A print the core withheld or does not hold yet has no z, and says so.
   try {
     const SZ = await import('./js/core/surpriseZ.js'), c = await _coreSzStore(), by = new Map();
     for (const p of c?.data?.releases ?? []) if (Number.isFinite(p.zPit)) by.set(SZ.printKey(p.country, p.event, p.ms), p);
-    for (const r of data.rows ?? []) { const p = r?.ms != null ? by.get(SZ.printKey(r.country, r.event, r.ms)) : null; if (p) { r.zCore = p.zPit; r.zCoreN = p.zPitN ?? null; } }
-    data.zCoreNote = 'zCore: the core point-in-time z (robust scale, signed by economic strength: + = stronger, so unemployment above consensus is negative), shown beside the grid z, which is unchanged';
-  } catch (e) { errors.core = e.message; }
-  _wbEcoCache = { at: Date.now(), key, data };
+    for (const r of data.rows ?? []) { const p = r?.ms != null ? by.get(SZ.printKey(r.country, r.event, r.ms)) : null; if (!r.actual) continue;
+      const z = p && !r.held ? p.zPit : null, a = Math.abs(z ?? 0);
+      Object.assign(r, { z, zN: z == null ? null : p.zPitN ?? null, size: z == null ? null : a >= 2 ? 'large' : a >= 1 ? 'clear' : a >= 0.5 ? 'small' : 'in line', noZ: z == null && r.surprise != null ? 'the core surprise index holds no z for this print yet' : null }); }
+    data.zNote = 'z: the core point-in-time surprise z (robust scale, against earlier prints of the same release only; + = stronger economy, so unemployment above consensus is negative)';
+  } catch (e) { errors.core = e.message; for (const r of data.rows ?? []) { r.z = null; r.size = null; } }   // no core, no z: never a second scale
+  if (_wbEcoCache.size > 6) _wbEcoCache.clear();
+  _wbEcoCache.set(key, { at: Date.now(), data });
   return data;
 }
 app.get('/api/eco-grid', async (req, res) => {

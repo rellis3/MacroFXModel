@@ -5,9 +5,9 @@
 // equivalent) publish 5+ weeks after the meeting on a date that is NOT
 // derivable the way the Fed's fixed +21-days minutes date is — see
 // accountsWindow() below. 2026 dates verified against the ECB's own
-// published calendar; 2027 dates are known to exist (ECB publishes ~2yr
-// ahead) but weren't confirmed from this environment — top up annually,
-// same maintenance note as js/fomcCalendar.js.
+// published calendar; 2027 dates read from the ECB's calendar page on
+// 2026-12-23 (ecb.europa.eu/press/calendars/mgcgc, "Day 2, followed by press
+// conference") — top up annually, same maintenance note as js/fomcCalendar.js.
 export const ECB_MEETINGS = [
   { date: '2026-02-05' },
   { date: '2026-03-19', projections: true }, // ECB's own name for the FOMC-SEP equivalent: new staff macroeconomic projections (Mar/Jun/Sep/Dec)
@@ -17,6 +17,14 @@ export const ECB_MEETINGS = [
   { date: '2026-09-10', projections: true },
   { date: '2026-10-29' },
   { date: '2026-12-17', projections: true },
+  { date: '2027-02-04' },
+  { date: '2027-03-18', projections: true },
+  { date: '2027-04-29' },
+  { date: '2027-06-10', projections: true },
+  { date: '2027-07-22' },
+  { date: '2027-09-09', projections: true },
+  { date: '2027-10-28' },
+  { date: '2027-12-16', projections: true },
 ];
 
 const DAY_MS = 86_400_000;

@@ -56,6 +56,10 @@ import { oiRippleBook, oiBookLegs as oiLegsOf } from '../oi.js';
 import { hedgingScenario } from '../hedgingScenario.js';
 import { cmeBookContracts } from '../hedgingBooks.js';
 import './loadFail.js';
+import { plainField } from '../deskPlain.js';
+globalThis.deskPlainField = plainField;   // the page script's own rows of model text (Releases ahead) go through the same plain-words filter
+import { impactLineHtml } from '../releaseImpact.js';
+globalThis.releaseImpactHtml = impactLineHtml;   // the asset cards are drawn by the page script
 import { terrainHtml, mountTerrain, terrainKeys, terrainStore, bookLegs } from './terrainPanel.js';
 import { smilePanelHtml, mountSmile, SMILE_SYMS } from '../smileChart.js';
 import { mountPathChart } from './pathChart.js';
@@ -163,7 +167,7 @@ ${ownerOnly(`<p class="tt-note">Brought over from ${ownerLink('today.html', 'tod
     J('/api/chain-stats').then(cs => { T.chain.stats = cs; drawChain(); });   // context, not a signal: per-link correlation, lead/lag, divergence
     J('/api/desk-watch').then(w => { drawWatch(w); drawTimeline(); drawChain(); });
     J('/api/macro-regime-fx').then(drawPrec);
-    Promise.all([J('/api/calendar-ahead'), J('/api/econ-surprise'), ready()]).then(([ca, es]) => drawWeek(ca, es));
+    Promise.all([J('/api/econ-surprise'), ready()]).then(([es]) => drawWeek(es));
     ready().then(drawTimeline);
   }
   if (T.chain.win === 'live') startLive();
@@ -429,8 +433,8 @@ function drawTimeline() {
   const logIn = (a, b) => (w?.log ?? []).filter(e => { const t = Date.parse(e.at); return e.event === 'started' && t <= now - a * dd && t > now - b * dd; });
   const logLines = (a, b) => { const L = logIn(a, b), seen = new Set(), u = L.filter(e => !seen.has(e.id) && seen.add(e.id)); return u.length ? `<div><span class="lbl">watch</span> ${u.slice(0, 4).map(e => h(String(e.label).replace(/^Chain link broken: /, 'broke: ').replace(/^Setup watch · /, ''))).join(' · ')}${u.length > 4 ? ` +${u.length - 4}` : ''}</div>` : ''; };
   const G10 = new Set(['US', 'EU', 'DE', 'GB', 'JP', 'CH', 'AU', 'CA', 'NZ']);
-  // /api/events carries the rated forward rows too (review 2026-11-27): one copy of each release
-  const ahead = CB.weekAheadRows(D.ev ?? [], (T.cache['/api/calendar-ahead'] && T._calAhead) || [], { now, days: 28, countries: G10 }).rows;
+  // D.ev is the one calendar (core event-calendar): a week back to four weeks ahead, one copy of each release
+  const ahead = CB.weekAheadRows(D.ev ?? [], [], { now, days: 28, countries: G10 }).rows;
   const evIn = (a, b) => { const seen = new Set(); return ahead.filter(e => e.ms > now + a * dd && e.ms <= now + b * dd).sort((x, y) => x.ms - y.ms).filter(e => { const k = `${e.country}|${e.event}|${Math.round(e.ms / 36e5)}`; return !seen.has(k) && seen.add(k); }); };
   const evLines = L => (L.length ? L.slice(0, 5).map(e => `<div><span class="mono">${h(dayName(e.ms))}</span> ${h(e.country)} ${h(e.event)}</div>`).join('') + (L.length > 5 ? `<div class="muted">+${L.length - 5} more</div>` : '') : '<div class="muted">No high-impact release on the calendar yet.</div>');
   const chainNowN = (w?.states ?? []).filter(t => t.id.startsWith('chain-') && t.firing), firing = (w?.states ?? []).filter(t => t.firing && !t.id.startsWith('chain-'));
@@ -443,14 +447,13 @@ function drawTimeline() {
 <div class="col ahead"><h4>The month after</h4>${evLines(evIn(7, 28))}<div class="muted" style="margin-top:6px">Tested here: quiet stretches stay quiet and wild ones stay wild, more often than not.</div></div></div>
 <p class="tt-note">The left is measured (moves, watch fires); the right is the calendar. Nothing here predicts direction.</p>`;
 }
-function drawWeek(ca, es) {
+function drawWeek(es) {
   const box = el('tt-week'); if (!box) return;
-  T._calAhead = ca?.rows ?? [];
   const now = Date.now(), today = new Date().toISOString().slice(0, 10), hist = es?.series ?? {}, C = new Set(['US', 'EU', 'DE', 'GB', 'JP', 'CH', 'AU', 'CA', 'NZ', 'CN']);
   // one copy per release; a forward row counts only with ForexFactory's own rating (chainBoard.weekAheadRows)
-  const wk = CB.weekAheadRows(D.ev ?? [], T._calAhead, { now, days: 7, countries: C });
+  const wk = CB.weekAheadRows(D.ev ?? [], [], { now, days: 7, countries: C });
   const rows = wk.rows.filter(e => new Date(e.ms).toISOString().slice(0, 10) !== today);
-  const droppedNote = wk.dropped ? ` ${wk.dropped} forward row${wk.dropped === 1 ? '' : 's'} from the Nasdaq list ${wk.dropped === 1 ? 'is' : 'are'} left out: ForexFactory does not rate ${wk.dropped === 1 ? 'it' : 'them'}, and a guessed rating is not shown.` : '';
+  const droppedNote = '';
   if (!rows.length) { box.innerHTML = `<div class="muted">No high-impact release left this week.${h(droppedNote)}</div>`; drawTimeline(); return; }
   const byDay = {}; for (const e of rows) (byDay[dayName(e.ms)] ??= []).push(e);
   const past = e => { const p = hist[`${String(e.country).toUpperCase()}|${String(e.event).trim().toLowerCase()}`] ?? []; if (!p.length) return '<span class="muted" style="font-size:11px">no history stored</span>';
@@ -556,7 +559,7 @@ async function renderPair() {
 <div class="card glow"><div class="ch"><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}<span class="r">${c ? gradeChip(c) : ''}</span></div>
 <h2 style="margin:0 0 8px;font:700 24px var(--sans)">${h(nice(n))}</h2><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
 ${c ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="lbl" title="The market's one call: the kept bias system (swing book and asset bias). The desk run explains it; it does not set it.">The call</span>${rateChipC(c)}${readHtml(c)}${globalThis.deskUpdChip?.(n) ?? ''}${keptScoreHtml(c)}</div>
-${callLinesHtml(c, true)}${commentaryHtml(c, true)}
+${callLinesHtml(c, true)}${impactLineHtml(D.impact?.[n], { full: true })}${commentaryHtml(c, true)}
 <div data-lv-thennow="${h(n)}">${CT.thenNowHtml({ card: tradeOpen() ? c : noPlan(c), m: null, rows: [], change: '' })}</div>${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}` : '<div class="muted">There is no card for this market today.</div>'}
 <div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full></div><div class="lv" data-sr-asset="${h(n)}"></div>

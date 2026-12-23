@@ -1,5 +1,5 @@
-// js/terminal/ecoGridView.js: the economic calendar grid (ECO style) at the top of the Calendar tab, from /api/eco-grid (js/terminal/ecoGridCore.js on
-// the server). One filterable table: time (London), country, event, impact, consensus, actual, previous, revision, surprise and its z. Filters: country,
+// js/terminal/ecoGridView.js: the economic calendar grid (ECO style) at the top of the Calendar tab, from the one calendar
+// (/api/core/event-calendar data.rows, js/core/eventCalendar.js). One filterable table: time (London), country, event, impact, consensus, actual, previous, revision, surprise and its z. Filters: country,
 // impact, released / upcoming. A held-back row keeps its numbers, is greyed and says why; it is never scored. The surprise is drawn in a neutral colour
 // (above / below consensus is not a call on the currency). Clicking a row opens the release drill (calendarDrillsView.js) when that preview is on.
 import { filterEco, IMPACTS } from './ecoGridCore.js';
@@ -17,13 +17,12 @@ const zTxt = z => (fin(z) ? `${z > 0 ? '+' : z < 0 ? '−' : ''}${Math.abs(z).to
 export function rowHtml(r, { drill = false, moves = null } = {}) {
   const rev = r.revision ? `<span title="the previous print as first reported, and as this release now gives it">${esc(r.revision.was)} → ${esc(r.revision.now)}</span>` : '';
   const sur = r.held ? `<span class="chip" title="${esc(r.heldWhy)}">held back</span>${r.surpriseText ? ` <span class="muted mono">${esc(r.surpriseText)}</span>` : ''}`
-    : r.surpriseText ? `<b class="mono eco-s">${esc(r.surpriseText)}</b>` : r.noSurprise ? `<span class="muted" title="${esc(r.noSurprise)}">–</span>` : '';
-  const z0 = r.held ? '' : fin(r.z) ? `<span class="mono eco-z${Math.abs(r.z) >= 2 ? ' eco-zbig' : ''}" title="against ${r.zN} past surprises of this release">${zTxt(r.z)}</span>` : r.noZ ? `<span class="muted" title="${esc(r.noZ)}">n/a</span>` : '';
-  // the core's point-in-time z beside it (2026-12-03, side by side until one scale is chosen): robust, signed by economic strength
-  const z = z0 + (!r.held && fin(r.zCore) ? ` <span class="mono muted" style="font-size:11px" title="Core z: robust scale, signed by economic strength (+ = stronger economy), against ${r.zCoreN ?? 'its'} earlier prints only. The z beside it is the grid's own and is unchanged.">c${zTxt(r.zCore)}</span>` : '');
-  const st = r.status === 'awaiting' ? ' <span class="chip" title="the time has passed and no feed carries the actual yet">awaiting</span>' : '';
+    : r.surpriseText && r.actual ? `<b class="mono eco-s">${esc(r.surpriseText)}</b>` : r.noSurprise ? `<span class="muted" title="${esc(r.noSurprise)}">–</span>` : '';
+  const z0 = r.held ? '' : fin(r.z) ? `<span class="mono eco-z${Math.abs(r.z) >= 2 ? ' eco-zbig' : ''}" title="The core surprise z, against ${r.zN} earlier surprises of this release; + = a stronger economy than expected">${zTxt(r.z)}</span>` : r.noZ ? `<span class="muted" title="${esc(r.noZ)}">n/a</span>` : '';
+  const z = z0;
+  const st = r.status === 'awaiting' ? ' <span class="chip" title="the time has passed and no feed carries the actual yet">awaiting</span>' : r.certainty === 'expected' ? ` <span class="chip" title="${esc(r.note)}">expected, ±${esc(r.marginDays)}d</span>` : r.timeTentative ? ` <span class="chip" title="${esc(r.note)}">time not set</span>` : '';
   return `<tr class="eco-r${r.held ? ' eco-held' : ''}${r.status === 'upcoming' ? ' eco-up' : ''}${drill ? ' eco-click' : ''}" data-key="${esc(r.key)}"${drill ? ' tabindex="0" title="Open the release drill"' : ''}>
-<td class="n">${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev">${esc(r.event)}${st}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>
+<td class="n" title="${esc(r.sourceLabel ?? r.source ?? '')}">${r.certainty === 'expected' ? '~' : ''}${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev">${esc(r.event)}${st}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>
 <td class="n">${esc(r.estimate ?? '')}</td><td class="n"><b>${esc(r.actual ?? '')}</b></td><td class="n muted">${esc(r.prev ?? '')}</td><td class="n muted">${rev}</td><td class="n">${sur}</td><td class="n">${z}</td>${moves ? movesTd(r, moves) : ''}</tr>`;
 }
 
@@ -37,7 +36,7 @@ export function gridHtml(rows, { drill = false, moves = null } = {}) {
     if (d !== day) { day = d; out.push(`<tr class="eco-day"><th colspan="${moves ? 11 : 10}" scope="rowgroup">${esc(d)}</th></tr>`); }
     out.push(rowHtml(r, { drill, moves }));
   }
-  return `<div class="scroll fxp-box eco-box"><table class="eco-t"><thead><tr><th class="n">London</th><th>Ctry</th><th>Event</th><th>Impact</th><th class="n">Cons.</th><th class="n">Actual</th><th class="n">Prev.</th><th class="n">Revised</th><th class="n" title="actual minus consensus, in the release's own units">Surprise</th><th class="n" title="the surprise over the spread of this release's past surprises">z</th>${moves ? '<th title="upcoming high-impact rows: the options-implied 1-day move against the median and 80th percentile of the session move after past releases (n), /api/event-moves">Implied vs past move</th>' : ''}</tr></thead><tbody>${out.join('')}</tbody></table></div>`;
+  return `<div class="scroll fxp-box eco-box"><table class="eco-t"><thead><tr><th class="n">London</th><th>Ctry</th><th>Event</th><th>Impact</th><th class="n">Cons.</th><th class="n">Actual</th><th class="n">Prev.</th><th class="n">Revised</th><th class="n" title="actual minus consensus, in the release's own units">Surprise</th><th class="n" title="the core surprise z: the surprise against the spread of this release's earlier surprises; + = a stronger economy than expected">z</th>${moves ? '<th title="upcoming high-impact rows: the options-implied 1-day move against the median and 80th percentile of the session move after past releases (n), /api/event-moves">Implied vs past move</th>' : ''}</tr></thead><tbody>${out.join('')}</tbody></table></div>`;
 }
 
 export function filtersHtml(data, f) {
@@ -48,11 +47,20 @@ export function filtersHtml(data, f) {
 <div class="filters" role="group" aria-label="Country">${btn('data-eco-ctry', '*', 'Any country', !f.countries.size)}${cs.map(c => btn('data-eco-ctry', c, c, f.countries.has(c))).join('')}</div>`;
 }
 
+/** The one calendar (the core envelope) as this card reads it: { ok, rows, countries, counts, note }. A failed answer keeps its error. */
+export function fromCore(env) {
+  const rows = env?.data?.rows; if (!Array.isArray(rows)) return { ok: false, error: env?.error ?? 'no calendar' };
+  const R = rows.filter(r => r.kind !== 'holiday').map(r => ({ ...r, impact: r.impact ?? 'low' })), c = env.data.coverage ?? {}, far = Object.entries(c.countries ?? {}).filter(([, x]) => x.confirmedTo).map(([k, x]) => `${k} to ${x.confirmedTo.slice(8)}/${x.confirmedTo.slice(5, 7)}`).join(', ');
+  return { ok: R.length > 0, rows: R, countries: [...new Set(R.map(r => r.country))].sort(), at: env.builtAt, asOfText: env.builtAt ? timeLondon(Date.parse(env.builtAt)) : null,
+    counts: { released: R.filter(r => r.status === 'released').length, upcoming: R.filter(r => r.status === 'upcoming').length, held: R.filter(r => r.held).length, expected: R.filter(r => r.certainty === 'expected').length },
+    note: `One calendar for the whole site: ${c.from ?? ''} to ${c.to ?? ''}. Published top releases reach ${far || 'this week only'}; a row marked expected has its date worked out from its own past dates. Surprise = actual minus consensus; z is the core surprise z (+ = a stronger economy than expected). A row held back is shown but not scored. Description, not a forecast.` };
+}
+
 export function cardHtml(data, f, { drill = false, moves = null } = {}) {
-  if (!data?.ok) return `<div class="card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span></div><p class="muted">${esc(data?.error ?? 'The calendar grid is not available yet.')}</p></div>`;
+  if (!data?.ok) return `<div class="card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span></div>${globalThis.loadFail?.html('The calendar', data, { inline: true }) ?? '<p class="muted">The calendar could not load.</p>'}</div>`;
   const rows = filterEco(data.rows, f), c = data.counts ?? {};
   const src = Object.entries(data.sources ?? {}).map(([k, v]) => `<span class="chip" title="${esc(v?.label ?? k)}">${esc(k)} ${esc(v?.at ? new Date(v.at).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' }) : v?.asOf ?? '–')}</span>`).join(' ');
-  return `<div class="card eco-card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span><span class="r muted">${c.released ?? 0} released · ${c.upcoming ?? 0} upcoming${c.held ? ` · ${c.held} held back` : ''} · times London</span></div>
+  return `<div class="card eco-card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span><span class="r muted">${c.released ?? 0} released · ${c.upcoming ?? 0} upcoming${c.expected ? ` · ${c.expected} expected dates` : ''}${c.held ? ` · ${c.held} held back` : ''} · times London${data.asOfText ? ` · read ${esc(data.asOfText)}` : ''}</span></div>
 ${filtersHtml(data, f)}${gridHtml(rows, { drill, moves })}
 <p class="muted fxp-foot">${esc(data.note ?? '')} <span class="eco-src">${src}</span></p></div>`;
 }

@@ -1378,6 +1378,7 @@
   .gr-list li{margin:3px 0}
   .gr-scroll{overflow-x:auto}
 </style>
+<script src="js/terminal/callOfRecord.js"></script>
 </head>
 <body>
 <script>try{if(localStorage.getItem('macrofx_theme')==='light')document.body.classList.add('light');}catch(e){}</script>
@@ -2118,12 +2119,13 @@ function pairImpactLine(e, name) {
 
 // State
 let brief = null;        // /api/daily-brief
+let biasEnv = null;      // /api/core/bias-call: THE site's one call per market (the kept bias system), read live (2026-12-23)
 let deskCall = null;     // /api/desk-run?summary=1: the morning desk call, the one lean the cards show (plans/ONE_DESK_BIAS.md)
 let session = null;      // /api/vol-forecast/session (live range used, bias)
 let forecast = null;     // /api/vol-forecast (oc/vov extras)
 let analogml = null;     // /api/analogml/motif-state — live N-touches-of-a-level structural motif diagnostic per pair (research, not a validated signal — see AnalogML/README.md). Replaces the retired k-NN shape-match diagnostic (banked null 2026-08-12).
 let sessionResearch = null; // /api/session-research/summary — 10-year Asia/London/overlap/NY session-handoff, day-flow, walk-forward-model, and impulse-reversal research per pair (validated with a circular-shift null + pooled FDR correction; research context, NOT a live signal — see SessionResearch/README.md).
-let events = null;       // /api/events — today's economic calendar (zoom 0)
+let events = null;       // /api/core/event-calendar rows (confirmed dates): the one calendar (zoom 0)
 let fred = null;         // /api/fred — VIX/HY/DXY risk state (zoom 0)
 let sessionStats = null; // /api/session-stats — typical Asia/London/NY ranges (story)
 let fredHist = null;     // /api/fredhistory — rate-spread driver series (story, lazy)
@@ -2141,7 +2143,7 @@ let oiToday = null;      // /api/oi-today — EVERY OI level with its readings (
                          // a level and not enough to say anything about it.
 let hedgeAlerts = null;  // /api/hedge-alerts — last rolling corr + betas (dollar/rates/risk)
 let ism = null;          // /api/ism — growth-surprise proxy per currency (js/ismEngine.js: real composite for USD only; the other 7 are an OECD business-confidence proxy, explicitly NOT official PMI — see that file's header)
-let calAhead = null;     // /api/calendar-ahead — Nasdaq forward lists past ForexFactory's this-week file (week-ahead panel)
+let calAhead = null;     // unused since 2026-12-23: `events` is the core calendar, which already runs five weeks ahead
 let gpr = null;          // /api/gpr — Geopolitical Risk Index (Caldara & Iacoviello), global/currency-agnostic backdrop read; the one series here NOT on FRED (js/gprEngine.js)
 let eventDay = null;     // /api/event-day — today's release / decision / Budget against the same events before (Release Reaction) + the rate legs (js/eventDayContext.js); sizes only
 let bankCredit = null;   // /api/bank-credit — BIS cross-border bank credit regime (js/bankCredit.js); quarterly, context only (bank-credit-dollar-*)
@@ -2549,7 +2551,7 @@ async function jget(url) {
 
 async function loadAll(manual) {
   try {
-    const [b, s, f, a, sr, xl, dc] = await Promise.all([
+    const [b, s, f, a, sr, xl, dc, bcE] = await Promise.all([
       jget('/api/daily-brief').catch(e => ({ ok: false, error: e.message })),
       jget('/api/vol-forecast/session').catch(() => null),
       jget('/api/vol-forecast?line=site').catch(() => null),
@@ -2559,9 +2561,10 @@ async function loadAll(manual) {
       // turn-zone strip simply doesn't render until then rather than blocking the page.
       jget('/api/exhaustion-ladder').catch(() => null),
       jget('/api/desk-run?summary=1').catch(() => null),
+      jget('/api/core/bias-call').catch(e => ({ ok: false, error: e?.message })),
     ]);
     brief = b; session = s; forecast = f;
-    deskCall = dc?.ok ? dc : null;
+    deskCall = dc?.ok ? dc : null; biasEnv = bcE;
     invalidateRows();
     exhLadder = xl?.ok ? xl : null;
     analogml = a?.ok ? Object.fromEntries((a.pairs ?? []).map(p => [p.pair, p])) : null;
@@ -2581,7 +2584,7 @@ const GATE_COUNTRIES = new Set(['US', 'EU', 'DE', 'GB', 'JP', 'CH', 'AU', 'CA', 
 
 async function loadGate() {
   const [ev, fr, ss, ct, oi, oiT, wk, ha, rf, cv, oh, mc, msc, cq, ysp, fomcH, ecbH, boeH, bojH, rbnzH, rbaH, bocH, snbH, gef, vi] = await Promise.all([
-    jget('/api/events').catch(() => null),
+    jget('/api/core/event-calendar').then(j => (j?.data?.rows ? j.data.rows.filter(e => e.certainty !== 'expected') : jget('/api/events'))).catch(() => jget('/api/events').catch(() => null)),   // the one calendar
     jget('/api/fred').catch(() => null),
     jget('/api/session-stats').catch(() => null),
     jget('/api/cot-extremes').catch(() => null),
@@ -2683,7 +2686,7 @@ async function loadGate() {
   setInterval(() => loadCorrStatus().catch(() => {}), 15 * 60_000);
   setTimeout(() => loadNewsOutcomes().catch(() => {}), 6000);      // what the day's releases actually did
   setInterval(() => loadNewsOutcomes().catch(() => {}), 10 * 60_000);
-  jget('/api/calendar-ahead').then(r => { if (r?.ok) { calAhead = r.rows ?? []; render(); } }).catch(() => {});   // week ahead past FF's week
+  calAhead = [];   // the core calendar above already runs five weeks ahead: no second list
   jget('/api/gpr').then(r => { gpr = r?.ok ? r : { down: true, error: r?.error ?? 'no data' }; render(); }).catch(e => { gpr = { down: true, error: e.message }; render(); });   // geopolitical risk line; a dead feed says so
   jget('/api/event-day').then(r => { eventDay = r?.ok ? r : { down: true, error: r?.error ?? 'no data' }; render(); }).catch(e => { eventDay = { down: true, error: e.message }; render(); });   // event-day context + rate legs
   jget('/api/bank-credit').then(r => { bankCredit = r?.ok ? r : { down: true, error: r?.error ?? 'no data' }; render(); }).catch(e => { bankCredit = { down: true, error: e.message }; render(); });   // BIS bank-credit regime line (quarterly)
@@ -6677,21 +6680,20 @@ async function analyseCurrency(ccy) {
 }
 function ccyAnalysisHtml(a, at) {
   if (!a) return '';
-  const cls = a.bias === 'STRONG' ? 'bull' : a.bias === 'WEAK' ? 'bear' : 'neu';
-  const row = (label, v) => v ? `<div class="ccy-explain" style="margin-top:7px"><b>${label}:</b> ${esc0(v)}</div>` : '';
+  const row = (label, v0) => { const v = commentary(v0, null, 60); return v ? `<div class="ccy-explain" style="margin-top:7px"><b>${label}:</b> ${esc0(v)}</div>` : ''; };
   // "STRONG · conviction 5/10" read as a contradiction until you knew STRONG was the
   // lean's strength and 5/10 the confidence it holds. Say both, and why.
-  return `<div style="margin-bottom:6px"><span class="chip ${cls}" title="The lean: how strong this currency reads today.">lean ${esc0(a.bias ?? '—')}</span>${a.conviction != null ? ` <span class="chip ${a.conviction >= 7 ? 'bull' : a.conviction <= 3 ? 'bear' : 'neu'}" title="Confidence that the lean holds, 0-10.${a.convictionWhy ? ' ' + esc0(a.convictionWhy) : ''}">confidence ${a.conviction}/10</span>` : ''}${a.convictionWhy ? ` <span class="dim-age">${esc0(a.convictionWhy)}</span>` : ''}`
+  return `<div style="margin-bottom:6px"><span class="chip neu" title="Written by a language model from this page's data: commentary on the currency, untested. It is not a call; a pair's call is the bias system's, on its card.">commentary: reads the currency as ${esc0(String(a.bias ?? 'unclear').toLowerCase())}</span>${a.conviction != null ? ` <span class="chip neu" title="The model's own confidence in its text, 0-10, untested.${a.convictionWhy ? ' ' + esc0(a.convictionWhy) : ''}">confidence ${a.conviction}/10</span>` : ''}${a.convictionWhy ? ` <span class="dim-age">${esc0(a.convictionWhy)}</span>` : ''}`
     + `${at ? ` <span class="dim-age">${new Date(at).toLocaleTimeString()}</span>` : ''}</div>`
-    + (a.headline ? `<div style="font-size:13px;line-height:1.55;margin-bottom:6px">${esc0(a.headline)}</div>` : '')
+    + (commentary(a.headline, null, 40) ? `<div style="font-size:13px;line-height:1.55;margin-bottom:6px">${esc0(commentary(a.headline, null, 40))}</div>` : '')
     + row('What happened', a.whatHappened)
     + row('What the market expects', a.whatMarketExpects)
     + row('Fundamentals', a.fundamentals)
     + (a.chain && !/^not measured/i.test(a.chain) ? row('The chain, walked forward', a.chain) : '')
-    + row('Cleanest way to express it', a.cleanestExpression)
+    + row('Where it shows most', a.cleanestExpression)
     + row('Main risk', a.risks)
     + row('What would change this', a.whatWouldChangeIt)
-    + (a.brief ? `<div class="story" style="margin-top:9px">${a.brief.split(/\n\n+/).map(x => `<p>${esc0(x)}</p>`).join('')}</div>` : '');
+    + (a.brief ? `<div class="story" style="margin-top:9px">${a.brief.split(/\n\n+/).map(x => commentary(x, null, 90)).filter(Boolean).map(x => `<p>${esc0(x)}</p>`).join('')}</div>` : '');
 }
 
 // ── Country card: shown at the top of the currency drawer, above everything that was already there ──
@@ -7227,7 +7229,7 @@ function renderRegimeLine() {
     ${tilt.length ? ` In this backdrop since 2007: ${esc0(tilt.join(', '))}; the rest no tilt.` : ' No market carries a tilt in this backdrop on our data.'}
     ${widest ? ` Ranges run ${widest.r >= 1.1 ? 'wider' : widest.r <= 0.9 ? 'narrower' : 'about normal'} here.` : ''}
     ${n.watchFor ? ` The usual next move is <b>${esc0(W[n.watchFor.to].toLowerCase())}</b>; its tell is ${esc0(n.watchFor.tells)}.` : ''}
-    ${(() => { const tl = transitionReadNow(); if (!tl) return ''; const sh = tl.shape ? ` Curve over 20 sessions: ${esc0(tl.shape)}${tl.curveBp != null ? ` (2s10s ${tl.curveBp >= 0 ? '+' : ''}${tl.curveBp}bp)` : ''}.` : ''; return tl.lean ? `${sh} <span title="Lesson 6's regime-transition table read from 20-session moves in the curve, breakevens, credit, VIX and oil/copper. Two of three tells needed. Describes where the daily tells point; the monthly label above stays the regime. Untested on this desk.">Daily tells lean <b>→ ${esc0(W[tl.lean].toLowerCase())}</b> (${esc0(tl.tells.join(', '))}).</span>` : `${sh} Daily tells: no clear lean.`; })()}
+    ${(() => { const tl = transitionReadNow(); if (!tl) return ''; const sh = tl.shape ? ` Curve over 20 sessions: ${esc0(tl.shape)}${tl.curveBp != null ? ` (2s10s ${tl.curveBp >= 0 ? '+' : ''}${tl.curveBp}bp)` : ''}.` : ''; return tl.lean ? `${sh} <span title="Lesson 6's regime-transition table read from 20-session moves in the curve, breakevens, credit, VIX and oil/copper. Two of three tells needed. Describes where the daily tells point; the monthly label above stays the regime. Untested on this desk.">The daily tells look most like the change to <b>${esc0(W[tl.lean].toLowerCase())}</b>, a description of the backdrop and not a direction for any market (${esc0(tl.tells.join(', '))}).</span>` : `${sh} The daily tells do not match any one change of regime.`; })()}
     <a href="regime.html" target="_blank" style="margin-left:6px;font-size:11px">the table →</a></div>`;
 }
 function renderDeskWatch() {
@@ -8240,33 +8242,38 @@ function directionFor(r) {
 // issued. The old direction tag (directionFor) still runs and is still scored on its own
 // ledger (ledgerCallFor, the morning snapshot), but it no longer sets the card's lean:
 // it ran at about 42% at the next close. Shape matches directionFor for the callers.
-const _DESK_DIR = { STRONG_LONG: 'up', LONG: 'up', SHORT: 'down', STRONG_SHORT: 'down', FLAT: 'flat', NEUTRAL: 'flat' };
+// THE ONE CALL (2026-12-23): read straight from the core (/api/core/bias-call through js/terminal/callOfRecord.js, the same card the Desk Terminal shows), not from
+// the copy stored with the morning's run, so the two pages cannot differ and the call does not wait for a run.
+const _SITE_NAME = { XAUUSD: 'GOLD', XAGUSD: 'SILVER', NAS100: 'NQ', US500: 'SPX500', DE40: 'DE30', SOYBEANS: 'SOYBEAN' };
+function siteCall(name) {
+  const C = window.callOfRecord; if (!C || !biasEnv) return null;
+  const rows = C.callRows(biasEnv), n = String(name ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''), k = _SITE_NAME[n] ?? n;
+  return C.publicCard(k, rows?.[k] ?? null, null, !!rows);
+}
+/** "▲ LONG · untested lean": the call and its grade as one chip, on every place of this page that names a direction for a market. */
+function siteCallChip(name) {
+  const c = siteCall(name); if (!c) return '<span class="chip neu">call loading</span>';
+  const d = c.call === 'LONG' ? 1 : c.call === 'SHORT' ? -1 : 0, tip = [...window.callOfRecord.callLines(c).map(l => l.text), 'The site\'s one call per market: the kept bias system (swing book and asset bias). "validated rule" = a validated rule is firing on its side; "untested lean" = untested inputs only, no measured edge.'].join(' ');
+  return `<span class="chip ${d > 0 ? 'bull' : d < 0 ? 'bear' : 'neu'} dir-tag" data-site-call="${esc0(c.call)}" title="${esc0(tip).replace(/"/g, '&quot;')}">${d > 0 ? '▲ ' : d < 0 ? '▼ ' : c.call === 'FLAT' ? '— ' : ''}${esc0(c.call === 'UNAVAILABLE' ? 'call unavailable' : c.call)}${d ? ` · ${esc0(c.grade)}` : ''}${c.stale ? ' · stale' : ''}</span>`;
+}
+/** Text a model wrote, as commentary: plain words, no side of its own, no instruction (js/deskPlain.js). '' when nothing may be shown or the filter has not loaded. */
+const commentary = (text, name = null, max = 60) => { const c = name ? siteCall(name) : null; return window.deskPlain ? window.deskPlain.plainField(text, { call: c && /^(LONG|SHORT|FLAT)$/.test(c.call) ? c.call : null, max }) : ''; };
 function _londonToday() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date()); }
 // Owner 2026-12-22 (one bias system): /api/desk-run?summary=1 is the summary of the desk run's PUBLIC book (js/deskPublic.js), so the rating here is
 // the kept bias system's call for the market (swing book and asset bias), with its read and evidence grade in head.calls. The desk run's own rating
 // is not served. REVIEW = the call is unavailable for this run: no lean is shown.
 function deskCallFor(r) {
-  const rt = deskCall?.head?.ratings?.[r.name], k = deskCall?.head?.calls?.[r.name] ?? null;
-  if (!rt || rt === 'REVIEW' || deskCall.date !== _londonToday()) return null;
-  const direction = _DESK_DIR[rt] ?? 'flat', word = k?.call ?? rt;
-  return { direction, rating: word, strength: 'normal', agree: null, total: null, desk: true, grade: (word === 'LONG' || word === 'SHORT') ? (k?.grade ?? null) : null, label: k?.label ?? null, stale: !!k?.stale,
-           why: `The call: ${word}${k?.label && k.label !== word ? ` (${k.label})` : ''}${(word === 'LONG' || word === 'SHORT') && k?.grade ? `, ${k.grade}` : ''}${k?.stale ? ', on stale data' : ''}. The site's one bias system (swing book and asset bias), as stored with this morning's desk run (${deskCall.date}, ${String(deskCall.finishedAt ?? '').slice(11, 16)} UTC)` };
+  const c = siteCall(r.name); if (!c || c.call === 'UNAVAILABLE') return null;
+  return { direction: c.call === 'LONG' ? 'up' : c.call === 'SHORT' ? 'down' : 'flat', rating: c.call, strength: 'normal', agree: null, total: null, desk: true, grade: c.call === 'LONG' || c.call === 'SHORT' ? c.grade : null, label: c.label, stale: c.stale,
+    why: `The call: ${c.call}${c.label && c.label !== c.call ? ` (${c.label})` : ''}` };
 }
-function directionChip(r) {
-  const c = deskCallFor(r);
-  if (!deskCall || deskCall.date !== _londonToday()) return `<span class="chip neu" title="The bias system's call for the day is shown here once this morning's desk run has stored it (about 07:00 London); until then there is no lean on the cards.">call pending</span>`;
-  if (!c) return '';
-  const face = { up: '▲ LONG', down: '▼ SHORT', flat: c.rating === 'NO VIEW' ? 'NO VIEW' : '— FLAT' }[c.direction];
-  const cls = c.direction === 'up' ? 'bull' : c.direction === 'down' ? 'bear' : 'neu';
-  const tip = [`${c.why}.`, '', `Desk commentary: ${deskCall.head?.headline ?? ''}`, '', 'The one lean for the day: the kept bias system\'s call. "validated rule" = a validated rule is firing on its side; "untested lean" = untested inputs only, no measured edge. The old tape-based direction tag is in All reads.'].join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  return `<span class="chip ${cls} dir-tag" title="${tip}">${face}${c.grade ? ` · ${c.grade}` : ''}</span>`;
-}
+function directionChip(r) { return siteCallChip(r.name); }
 // The old direction tag: kept for All reads and its own forward ledger, not the card face.
 function tapeTagChip(r) {
   const t = directionFor(r);
   if (!t || t.direction === 'flat') return '';
-  const face = { up: '▲ BULL', down: '▼ BEAR', mixed: '◆ MIXED' }[t.direction];
-  const cls  = t.direction === 'up' ? 'bull' : t.direction === 'down' ? 'bear' : 'warn';
+  const face = { up: 'has been rising', down: 'has been falling', mixed: 'mixed' }[t.direction];
+  const cls  = 'neu';   // what price has done, not a call: no bull or bear word and no colour (the call is the chip beside it)
   const line = x => `${x.dir === 'up' ? '↑' : x.dir === 'down' ? '↓' : '·'} ${x.label}: ${x.detail}`;
   // The composite used to sit next to this as its own chip with its own
   // agreement fraction. It is not a second opinion: it is an average of the SAME
@@ -8299,7 +8306,7 @@ function tapeTagChip(r) {
   // rather than a genuine disagreement. The word carries it; the tooltip has
   // the detail.
   const count = t.direction === 'mixed' ? '' : (t.total ? ` ${t.agree}/${t.total}` : '');
-  return `<span class="chip ${cls}" title="${attr}">tape tag ${face}${count}${t.strength === 'lean' ? ' ·' : ''}</span>`;
+  return `<span class="chip ${cls}" title="${attr}">price ${face}${count}${t.strength === 'lean' ? ' ·' : ''}</span>`;
 }
 
 // The ⚖ composite chip used to sit on the card face beside the direction tag, each
@@ -8563,9 +8570,10 @@ function biasLine(r) {
   if (!r.s) return `<span class="muted">no live session data</span>`;
   const b = r.s.bias_detail ?? r.s.bias ?? '';
   const arrow = _biasDir(b) === 'up' ? '▲ ' : _biasDir(b) === 'down' ? '▼ ' : '';
-  const biasT = `Which way price is leaning so far today, and how clean the move is. '${b}'${r.s.shape ? ` — ${r.s.shape}` : ''}.`;
+  const said = String(b).replace(/bullish/gi, 'rising').replace(/bearish/gi, 'falling');
+  const biasT = `What price has done so far today, and how clean the move is. Not a call. '${said}'${r.s.shape ? ` — ${r.s.shape}` : ''}.`;
   const dirT = `How one-directional today's move has been. Higher % = a clean, one-way move; lower % = choppy, back-and-forth.`;
-  return `<b class="help" title="${biasT}">${arrow}${b}</b>${r.s.shape ? ` · ${r.s.shape}` : ''}${r.s.dir != null ? ` · <span class="help" title="${dirT}">directionality ${Math.round(r.s.dir)}%</span>` : ''}`;
+  return `<b class="help" title="${biasT}">${arrow}${esc0(said)}</b>${r.s.shape ? ` · ${r.s.shape}` : ''}${r.s.dir != null ? ` · <span class="help" title="${dirT}">directionality ${Math.round(r.s.dir)}%</span>` : ''}`;
 }
 
 function meterHtml(r) {
@@ -9185,7 +9193,7 @@ function drSpineHtml(r) {
   const usedPct = r.used != null ? Math.round(100 * r.used) : null;
   const rangePts = d.levels?.hl_med?.range_pts;
   const usedTxt = usedPct != null ? `<b class="${usedPct >= 100 ? 'amb' : ''}">${usedPct}% of the expected range used</b>${rangePts ? ` (${rangePts}${unit})` : ''}` : '';
-  out.push(row('idea', `${th && th.dir !== 0 ? `<b class="${th.dir > 0 ? 'up' : 'dn'}">${esc0(th.label)}</b> <span class="muted">from ${esc0(th.src)}</span>` : '<b>no clear bias</b>'}${usedTxt ? ` · ${usedTxt}` : ''}`,
+  out.push(row('call', `<b class="${th.dir > 0 ? 'up' : th.dir < 0 ? 'dn' : ''}">${esc0(th.label)}</b> <span class="muted">${esc0(th.src)}</span>`+`${usedTxt ? ` · ${usedTxt}` : ''}`,
     d.vol_pct != null ? `vol P${Math.round(d.vol_pct)} of a year` : ''));
   // the two nearest ladder lines, one each way
   const rungs = [['oh_75', 'OH 75'], ['oh_med', 'OH med'], ['ol_med', 'OL med'], ['ol_75', 'OL 75']]
@@ -9321,13 +9329,10 @@ function renderDrawerFactor(r) {
 }
 
 // Evidence score on the card (js/directionScore.js). No new maths: marketScore() from the Global Read card for the same symbol.
-function dsCardHtml(name) {
-  const S = window.directionScoreBrick, x = S && globalRead?.cards?.[name] ? S.marketScore(name, globalRead.cards[name]) : null;
-  if (!S || !globalRead?.cards?.[name]) return '';
-  if (!x) return `<div class="ds-row"><span class="muted" title="No frozen base rate for this market, so no evidence score">no score</span></div>`;
-  const mid = x.band === 'No direction', col = mid ? 'var(--text2)' : x.band === 'Bullish' ? 'var(--bull)' : 'var(--bear)', bg = mid ? 'var(--neu-bg)' : x.band === 'Bullish' ? 'var(--bull-bg)' : 'var(--bear-bg)';
-  const tip = esc0(`Evidence score ${x.score} of 10: ${x.band}${x.strength ? ', ' + x.strength.toLowerCase() : ''}. Base rate of a higher close ${(x.base * 100).toFixed(1)}%; ${x.live ? x.live + ' tested input live' : 'no tested input live'}, moving it ${(x.shift * 100).toFixed(1)} points, ${x.u.toFixed(2)} of the smallest shift one day of history can detect. 1 to 3 bearish, 4 to 7 no direction, 8 to 10 bullish. Describes the evidence, not what the market does next.`);
-  return `<div class="ds-row" title="${tip}" onclick="event.stopPropagation()"><span class="ds-chip" style="background:${bg};color:${col}">${x.score}</span><span class="ds-bar"><i class="b1"></i><i class="b2"></i><i class="b3"></i><span class="ds-mk" style="left:${(x.score - 0.5) * 10}%"></span></span><small>${esc0(mid ? 'no direction' : (x.strength + ' ' + x.band).toLowerCase())}</small></div>`;
+function dsCardHtml(name) {   // 2026-12-23: this row was a second direction score (js/directionScore.js, still computed for its record); it now says what is behind the one call
+  const c = siteCall(name), C = window.callOfRecord; if (!c || !C || c.call === 'UNAVAILABLE' || c.call === 'NO VIEW') return '';
+  const layers = C.layersText(c), sc = Number.isFinite(c.score) ? c.score : null, w = sc == null ? 0 : Math.min(50, Math.abs(sc) * 50);
+  return `<div class="ds-row" title="The bias system's score for this market, from −1 to +1, and the layers pushing it hardest. ${esc0(c.evidence?.text ?? '').replace(/"/g, '&quot;')}" onclick="event.stopPropagation()"><span class="ds-chip" style="background:var(--neu-bg);color:var(--text2)">${sc == null ? '–' : (sc > 0 ? '+' : sc < 0 ? '−' : '') + Math.abs(sc).toFixed(2)}</span><span class="ds-bar"><i class="b2" style="width:100%"></i><span class="ds-mk" style="left:${sc == null ? 50 : 50 + Math.sign(sc) * w}%"></span></span><small>${layers ? esc0(layers) : 'no layer is pushing it'}</small></div>`;
 }
 
 function cardHtml(r) {
@@ -9945,7 +9950,7 @@ function renderDrawerEod(r) {
     line('since ' + esc0(amTxt), p.moveUp ? 'hit' : 'miss',
       `${esc0(dispName(r.name))} ${p.moveUp ? 'is up' : 'is down'} <b class="r">${(p.move > 0 ? '+' : '') + p.move.toFixed(p.dp)} ${esc0(p.unit)}</b> (${p.movedPct > 0 ? '+' : ''}${p.movedPct}%), ${fmtN(p.open, d.dp)} → ${fmtN(p.now, d.dp)}`) +
     line('range', '', usedTxt + fromTxt) +
-    line('the call', vcls, p.leanRight === null
+    line('the old tape tag', vcls, p.leanRight === null
       ? 'no direction was published for this pair today — the absence of a call, not a miss'
       : `leaning <b>${esc0(p.lean)}</b>${p.agree ? ` (${esc0(p.agree)} reads agreed)` : ''} — <b class="r">${esc0(p.verdict)}</b>`) +
     levelLine('falsifier', p.wrongAt, 'wrong') +
@@ -10017,7 +10022,7 @@ function renderEodBrief(r, inp, amTxt) {
 
   const bt = b.boardTrade
     ? `<div class="eb-bt ${b.boardTrade.right ? 'ok' : 'no'}">
-        <span class="k">Trade of the day</span>
+        <span class="k">The model's idea this morning, scored (not the site's call)</span>
         <b>${esc0(b.boardTrade.direction)} ${esc0(dispName(b.boardTrade.pair))}</b>
         ${b.boardTrade.right ? '✓ went the right way' : '✗ went the wrong way'} —
         ${(b.boardTrade.move > 0 ? '+' : '') + b.boardTrade.move.toFixed(b.boardTrade.dp)} ${esc0(b.boardTrade.unit)}
@@ -10721,7 +10726,7 @@ function render() {
   } else {
     $('grid').style.display = 'grid';
     $('grid').innerHTML = rs.map(cardHtml).join('') || '<div class="muted">No instruments match this filter.</div>';
-    { const n = $('dsCardNote'), S = window.directionScoreBrick; if (n) { const on = !!(S && globalRead?.cards); n.style.display = on ? '' : 'none'; if (on) n.textContent = `Evidence score on each card: ${S.scoreScaleNote()} ${S.trackLine(_dsTrack)}`; } }
+    { const n = $('dsCardNote'), S = window.directionScoreBrick; if (n) { const on = !!window.callOfRecord?.callRows(biasEnv); n.style.display = on ? '' : 'none'; if (on) n.textContent = 'On each card: the site\'s one call with its evidence grade, then the bias system\'s score (−1 to +1) and the layers pushing it hardest. A shadow record: not a trade signal.'; } }
   }
   try { reattachFocus(); mountFocusButtons(); } catch (e) {}
   // last, so the rail is built from the panels this pass actually left on screen
@@ -12187,14 +12192,9 @@ function globalRisk() {
   if (vix != null) { if (vix < 15) s += 0.5; else if (vix > 22) s -= 0.5; }
   return s > 0.4 ? 1 : s < -0.4 ? -1 : 0;
 }
-function thesisFor(r) {
-  const g = r.d.regime;   // 2026-12-22 (one bias on the site): the model-written overallBias no longer sets the idea
-  if (g?.label === 'TREND' && g.trend_dir) { const _d = _trendDir(g.trend_dir); return { dir: _d === 'up' ? 1 : -1, label: _d === 'up' ? 'LONG' : 'SHORT', src:'HTF trend' }; }
-  const bd = r.s?.bias_detail ?? '';
-  const _td = _biasDir(bd);
-  if (_td === 'up')   return { dir:1,  label:'LONG (lean)',  src:'today’s tape' };
-  if (_td === 'down') return { dir:-1, label:'SHORT (lean)', src:'today’s tape' };
-  return { dir:0, label:'NO CLEAR BIAS', src:'—' };
+function thesisFor(r) {   // 2026-12-23: the idea IS the site's call; the trend and today's tape are evidence for or against it (biasFactors), never a direction of their own
+  const c = siteCall(r.name), d = c?.call === 'LONG' ? 1 : c?.call === 'SHORT' ? -1 : 0;
+  return { dir: d, label: !c || c.call === 'UNAVAILABLE' ? 'call unavailable' : c.call, src: c?.grade && d ? `the bias system · ${c.grade}` : 'the bias system', why: c?.callWhy ?? null };
 }
 function biasFactors(r, arima) {
   const F = [], g = r.d.regime;
@@ -12299,10 +12299,7 @@ function _atlasRow(m) {
 }
 function _verdictChip(m) {
   if (!m || m.lean === 'neutral') return { cls: 'neu', label: '🪙 Toss-up' };
-  const arrow = m.lean === 'continuation' ? '↗' : '↘';
-  const word = m.lean === 'continuation' ? 'continuing' : 'reversing';
-  const margin = m.supports.length - m.challenges.length;
-  return { cls: m.lean === 'continuation' ? 'range' : 'bear', label: `${arrow} ${margin > 1 ? 'Strong lean' : 'Leans'} ${word}` };
+  return { cls: 'neu', label: `at this line, past days more often ${m.lean === 'continuation' ? 'went on through' : 'turned back'}` };   // what happened at the line, not a direction for the market
 }
 function _atlasMatchBody(m, t, opts = {}) {
   const right = opts.skipRightNow ? '' : _rightNowPanel(t, opts.rightNowHeading);
@@ -12394,11 +12391,9 @@ function _atlasHeadline(candidates) {
   if (!best || best.margin <= 0) {
     return `<div class="th-top">💡 <b>No clear edge right now</b> <span class="muted">— every level below reads as a coin flip, not a call.</span></div>`;
   }
-  const leanCls = best.match.lean === 'continuation' ? 'range' : 'bear';
-  const leanLbl = best.match.lean === 'continuation' ? 'continuing' : 'reversing';
-  const arrow = best.match.lean === 'continuation' ? '↗' : '↘';
-  const strength = best.margin > 1 ? 'strong lean' : 'leans, but mixed';
-  return `<div class="th-top">💡 <b>Clearest read:</b> ${esc0(best.label)} <span class="chip ${leanCls}">${arrow} ${leanLbl}</span> `
+  const leanLbl = best.match.lean === 'continuation' ? 'past days more often went on through' : 'past days more often turned back';
+  const strength = best.margin > 1 ? 'most readings agree' : 'readings are mixed';
+  return `<div class="th-top">💡 <b>Clearest read:</b> ${esc0(best.label)} <span class="chip neu">${leanLbl}</span> `
     + `<span class="muted">(${strength} — ${best.match.base.out}% continued / ${best.match.base.back}% reversed, historically)</span></div>`;
 }
 // Polled every 5s while the drawer's open (see _startAtlasPolling) — the
@@ -12725,17 +12720,16 @@ async function loadDrawerThesis(r) {
     else if (th.dir !== 0 && f.dir === -th.dir) challenges.push(f);
     else context.push(f);
   }
-  const thCls = th.dir > 0 ? 'range' : th.dir < 0 ? 'bear' : 'neu';
   const row = (f, cls) => `<div class="th-row ${cls}"><span class="th-k">${f.k}</span><span class="th-d">${f.d}</span></div>`;
   const net = th.dir === 0
-    ? 'No clear directional bias yet — the signals below are mixed; wait for one side to win.'
-    : supports.length > challenges.length + 1 ? `<b>Well supported</b> — the evidence mostly backs the ${th.label} idea.`
-    : challenges.length > supports.length ? `<b>Fighting the evidence</b> — more argues against the ${th.label} than for it; be cautious or wait.`
-    : `<b>Mixed</b> — the ${th.label} idea has real support but real pushback too; needs a trigger.`;
+    ? `${th.why ? esc0(th.why) + '. ' : ''}With no side called, the reads below are context.`
+    : supports.length > challenges.length + 1 ? `Most of these reads point the same way as the call. They are context: none of them sets it.`
+    : challenges.length > supports.length ? `More of these reads point against the call than with it. They are context: none of them sets it.`
+    : `These reads are split on the call. They are context: none of them sets it.`;
   box.innerHTML =
-    `<div class="th-top">Thesis: <span class="chip ${thCls}">${th.label}</span> <span class="muted">from ${th.src}</span></div>` +
-    (supports.length ? `<div class="th-grp"><div class="th-h pos">✓ Supports</div>${supports.map(f => row(f, 'pos')).join('')}</div>` : '') +
-    (challenges.length ? `<div class="th-grp"><div class="th-h neg">✗ Challenges</div>${challenges.map(f => row(f, 'neg')).join('')}</div>` : '') +
+    `<div class="th-top">The call: ${siteCallChip(r.name)}${th.why ? ` <span class="muted">${esc0(th.why)}</span>` : ''}</div>` +
+    (supports.length ? `<div class="th-grp"><div class="th-h pos">✓ Point the same way</div>${supports.map(f => row(f, 'pos')).join('')}</div>` : '') +
+    (challenges.length ? `<div class="th-grp"><div class="th-h neg">✗ Point the other way</div>${challenges.map(f => row(f, 'neg')).join('')}</div>` : '') +
     (context.length ? `<div class="th-grp"><div class="th-h ctx">• Context</div>${context.map(f => row(f, 'ctx')).join('')}</div>` : '') +
     `<div class="th-net">${net}</div>`;
   sec.style.display = 'block';
@@ -13286,7 +13280,7 @@ async function storyAI(r) {
     aiCache[symKey] = a;
   }
   if (!a) return null;
-  const firstLine = (a.tldr ?? '').split('\n').map(s => s.trim()).filter(Boolean)[0] ?? '';
+  const firstLine = commentary((a.tldr ?? '').split('\n').map(s => s.trim()).filter(Boolean)[0] ?? '', r.name, 40);
   const age = a.generatedAt ? ` <span class="muted">— Analyse run ${new Date(a.generatedAt).toLocaleString()}</span>` : '';
   return `${firstLine ? firstLine.replace(/</g, '&lt;') : ''}${age}`;   // the model's LONG/SHORT word and its conviction are not shown (2026-12-22, one bias on the site)
 }
@@ -13329,54 +13323,34 @@ async function loadDrawerAnalysis(r) {
     sec.style.display = 'block'; return;
   }
   const esc = s => (s ?? '').toString().replace(/</g, '&lt;');
-  const head = a.headline ? `<div class="ai-head">“${esc(a.headline)}”</div>` : '';
-  const macroReads = MACRO_READS.filter(([k]) => a[k] && String(a[k]).trim())
-    .map(([k, ic, lbl]) => `<div class="ai-read"><div class="ai-rk"><span>${ic}</span>${lbl}</div><div class="ai-rv">${esc(a[k])}</div></div>`).join('');
-  const reads = AI_READS.filter(([k]) => a[k] && String(a[k]).trim())
-    .map(([k, ic, lbl]) => `<div class="ai-read"><div class="ai-rk"><span>${ic}</span>${lbl}</div><div class="ai-rv">${esc(a[k])}</div></div>`).join('');
-  const chips = (arr, cls) => (arr ?? []).filter(Boolean).map(x => `<span class="ai-do ${cls}">${esc(x)}</span>`).join('');
-  const framework = a.tradingFramework ? `<div class="ai-read"><div class="ai-rk"><span>🧭</span>How to trade it</div><div class="ai-rv">${esc(a.tradingFramework)}</div></div>` : '';
-  const dodont = (a.goodToDoNow?.length || a.avoidNow?.length)
-    ? `<div class="ai-dodont">${a.goodToDoNow?.length ? `<div><div class="ai-dl pos">✓ Works now</div>${chips(a.goodToDoNow, 'pos')}</div>` : ''}${a.avoidNow?.length ? `<div><div class="ai-dl neg">✗ Avoid now</div>${chips(a.avoidNow, 'neg')}</div>` : ''}</div>` : '';
-  const risks = a.riskWarnings?.length ? `<div class="ai-read"><div class="ai-rk"><span>🚨</span>Risk warnings</div><div class="ai-rv">${a.riskWarnings.filter(Boolean).map(esc).join(' · ')}</div></div>` : '';
+  const headT = commentary(a.headline, r.name, 40).replace(/</g, '&lt;');
+  const head = `<div class="ai-trade-hd" style="margin-bottom:6px"><span class="muted" style="font-size:10.5px">The call</span>${siteCallChip(r.name)}<span class="muted" style="font-size:10.5px">below: commentary written by a language model, untested; it does not set the call</span></div>${headT ? `<div class="ai-head">${headT}</div>` : ''}`;
+  // every text field is the model's, shown as commentary under the site's call: plain words, no side of its own, no instruction (js/deskPlain.js)
+  const say = (t, max = 60) => esc(commentary(t, r.name, max)), readOf = ([k, ic, lbl]) => { const t = say(a[k]); return t ? `<div class="ai-read"><div class="ai-rk"><span>${ic}</span>${lbl}</div><div class="ai-rv">${t}</div></div>` : ''; };
+  const macroReads = MACRO_READS.map(readOf).join('');
+  const reads = AI_READS.map(readOf).join('');
+  const framework = say(a.tradingFramework) ? `<div class="ai-read"><div class="ai-rk"><span>🧭</span>What it is watching</div><div class="ai-rv">${say(a.tradingFramework)}</div></div>` : '';
+  const dodont = '';   // "Works now" / "Avoid now" were instructions from a model: not shown (2026-12-23)
+  const risks = a.riskWarnings?.length ? `<div class="ai-read"><div class="ai-rk"><span>🚨</span>Risk warnings</div><div class="ai-rv">${a.riskWarnings.filter(Boolean).map(x => say(x, 40)).filter(Boolean).join(' · ')}</div></div>` : '';
   const levels = a.keyLevels?.length ? `<div class="ai-read"><div class="ai-rk"><span>📍</span>Key levels</div><div class="ai-rv">${a.keyLevels.filter(l => l && l.price).map(l => `<b>${esc(l.price)}</b> ${esc(l.type)}${l.significance ? ` — ${esc(l.significance)}` : ''}`).join(' · ')}</div></div>` : '';
   const age = a.generatedAt ? `<div class="muted" style="font-size:10px;margin-top:9px">Generated ${new Date(a.generatedAt).toLocaleString()} · AI opinion, not a backtested signal.</div>` : '';
   // The flowing "brief" is the PRIMARY read (newspaper style); the field-by-field
   // reads are optional detail, hidden behind a toggle so the story reads first.
-  const brief = a.brief ? `<div class="ai-brief">${esc(a.brief).split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean).map(p => `<p>${p}</p>`).join('')}</div>` : '';
-  // Trade of the Day — the closing structured ask (server.js buildAnalysisPrompt
-  // rule 18). Shown at the same "always visible" level as the brief, not buried
-  // behind the detail toggle, since this is the one field meant to be actionable
-  // at a glance — but every path through it still carries the same "AI opinion,
-  // not backtested" framing as the rest of the section.
-  const tod = a.tradeOfDay;
-  let tradeCard = '';
-  if (tod && /^(LONG|SHORT)$/i.test(tod.direction ?? '') && tod.entry) {
-    const dirCls = /LONG/i.test(tod.direction) ? 'bull' : 'bear';
-    tradeCard = `<div class="ai-trade">
-      <div class="ai-trade-hd"><span class="chip ${dirCls}">${esc(tod.direction).toUpperCase()}</span><span class="muted" style="font-size:10.5px">Trade of the day · an idea, not a call${tod.confidence ? ` · ${esc(tod.confidence)} confidence` : ''}</span></div>
-      <div class="ai-trade-kv">
-        <div><div class="k">Entry</div><div class="v">${esc(tod.entry)}</div></div>
-        <div><div class="k">Stop</div><div class="v">${esc(tod.stopLoss) || '—'}</div></div>
-        <div><div class="k">Target</div><div class="v">${esc(tod.takeProfit) || '—'}</div></div>
-        <div><div class="k">R:R</div><div class="v">${esc(tod.riskReward) || '—'}</div></div>
-      </div>
-      ${tod.rationale ? `<div class="ai-trade-rationale">${esc(tod.rationale)}</div>` : ''}
-    </div>`;
-  } else if (tod && tod.rationale) {
-    tradeCard = `<div class="ai-trade"><div class="ai-trade-hd"><span class="chip neu">NO TRADE</span><span class="muted" style="font-size:10.5px">Trade of the day · a hard blocker fired</span></div><div class="ai-trade-rationale">${esc(tod.rationale)}</div></div>`;
-  }
+  const brief = a.brief ? `<div class="ai-brief">${String(a.brief).split(/\n\s*\n|\n/).map(p => say(p, 90)).filter(Boolean).map(p => `<p>${p}</p>`).join('')}</div>` : '';
+  // The model's own "trade of the day" carried a side, an entry, a stop and a target of its own (2026-12-23: a second direction beside the call). Its reasoning stays,
+  // as commentary; its side and levels are not shown. The stored analysis is unchanged.
+  const todT = say(a.tradeOfDay?.rationale, 60);
+  const tradeCard = todT ? `<div class="ai-trade"><div class="ai-trade-hd"><span class="muted" style="font-size:10.5px">The model's reasoning today · commentary</span></div><div class="ai-trade-rationale">${todT}</div></div>` : '';
   // Weekly/monthly outlook — the AI's narration of js/outlookEngine.js's own
   // computed bias, NOT a re-derived call (buildAnalysisPrompt rule 19). Each
   // shows its OWN "as of" timestamp, separate from the daily read's — these
   // refresh on a slower cadence (~1d / ~5d) since the underlying drivers move
   // slower, per analysePair()'s splice logic. A visibly older stamp here than
   // on the daily read above is expected, not stale data being hidden.
-  const hzCard = (o, genAt, label) => {
-    if (!o?.bias) return '';
-    const cls = /BULL/i.test(o.bias) ? 'bull' : /BEAR/i.test(o.bias) ? 'bear' : 'neu';
+  const hzCard = (o, genAt, label) => {   // the outlook's reasoning; its own bullish / bearish word is not shown beside the call
+    const t = say(o?.rationale, 60); if (!t) return '';
     const stamp = genAt ? `<span class="muted" style="font-size:9.5px">as of ${new Date(genAt).toLocaleDateString()}</span>` : '';
-    return `<div class="ai-trade"><div class="ai-trade-hd"><span class="chip ${cls}">${esc(o.bias)}</span><span class="muted" style="font-size:10.5px">${label}${o.confidence ? ` · ${esc(o.confidence)} confidence` : ''}</span>${stamp}</div>${o.rationale ? `<div class="ai-trade-rationale">${esc(o.rationale)}</div>` : ''}</div>`;
+    return `<div class="ai-trade"><div class="ai-trade-hd"><span class="muted" style="font-size:10.5px">${label} · commentary</span>${stamp}</div><div class="ai-trade-rationale">${t}</div></div>`;
   };
   const outlookCards = hzCard(a.weeklyOutlook, a.weeklyOutlookGeneratedAt, '5-Day outlook') + hzCard(a.monthlyOutlook, a.monthlyOutlookGeneratedAt, '20-Day outlook');
   const macroBlock = macroReads ? `<div class="ai-macro">${macroReads}</div>` : '';
@@ -14176,19 +14150,12 @@ function renderMorningBrief(r) {
     ? `<div class="mb-stale">⚠ This brief was written ${ageTxt}${sameDay ? '' : ', on a previous day'} — the numbers in it are from then. Hit <b>Generate</b> for a current read before acting on anything below.</div>`
     : '';
   const regChip = /RISK-ON/i.test(a.regime) ? 'range' : /RISK-OFF/i.test(a.regime) ? 'bear' : 'neu';
-  const aCls = l => /BULL/i.test(l) ? 'up' : /BEAR/i.test(l) ? 'dn' : 'nu';
-  const cell = (lbl, v) => v ? `<div class="mb-cell"><div class="mb-cl">${lbl}</div><div class="mb-cv">${esc(v)}</div></div>` : '';
+  // the brief's text is commentary: plain words, no side, no instruction; a market's direction is the site's call (the stored brief is unchanged: a bot reads it)
+  const cell = (lbl, v0) => { const v = commentary(v0, null, 80); return v ? `<div class="mb-cell"><div class="mb-cl">${lbl}</div><div class="mb-cv">${esc(v)}</div></div>` : ''; };
   const btod = a.boardTradeOfDay;
   let boardTrade = '';
-  if (btod && /^(LONG|SHORT)$/i.test(btod.direction ?? '') && btod.pair) {
-    const dirCls = /LONG/i.test(btod.direction) ? 'bull' : 'bear';
-    boardTrade = `<div class="ai-trade" style="margin-top:0;margin-bottom:12px">
-      <div class="ai-trade-hd"><span class="chip ${dirCls}">${esc(btod.pair)} ${esc(btod.direction).toUpperCase()}</span><span class="muted" style="font-size:10.5px">AI's idea of the day — untested: built on the macro composite, a banked null for direction${btod.confidence ? ` · it rates itself ${esc(btod.confidence).toLowerCase()}` : ''}</span></div>
-      ${btod.rationale ? `<div class="ai-trade-rationale">${esc(btod.rationale)}</div>` : ''}
-    </div>`;
-  } else if (btod && btod.rationale) {
-    boardTrade = `<div class="ai-trade" style="margin-top:0;margin-bottom:12px"><div class="ai-trade-hd"><span class="chip neu">NO STANDOUT PAIR</span><span class="muted" style="font-size:10.5px">Board trade of the day</span></div><div class="ai-trade-rationale">${esc(btod.rationale)}</div></div>`;
-  }
+  const btT = commentary(btod?.rationale, btod?.pair, 60);
+  if (btT) boardTrade = `<div class="ai-trade" style="margin-top:0;margin-bottom:12px"><div class="ai-trade-hd">${btod.pair ? `<b>${esc(btod.pair)}</b>${siteCallChip(btod.pair)}` : ''}<span class="muted" style="font-size:10.5px">the market the brief looks at hardest today · commentary</span></div><div class="ai-trade-rationale">${esc(btT)}</div></div>`;
   // Meter row — only genuinely real numbers here, no fabricated conviction/edge scores:
   // headline count (grounding depth) and the AI's own stated board-trade confidence (categorical, real).
   const meters = [];
@@ -14211,24 +14178,24 @@ function renderMorningBrief(r) {
       // than after it, and why the rest of the brief is explicitly optional depth.
       (Array.isArray(a.verdict) && a.verdict.length
         ? `<div class="mb-verdict">${a.verdict.slice(0, 3).map((v, i) =>
-            `<div class="mb-v"><span class="mb-vk">${['Regime', 'What changed', 'Watch'][i] ?? ''}</span><span class="mb-vv">${esc(v)}</span></div>`).join('')}</div>`
+            `<div class="mb-v"><span class="mb-vk">${['Regime', 'What changed', 'Watch'][i] ?? ''}</span><span class="mb-vv">${esc(commentary(v, null, 50) || '–')}</span></div>`).join('')}</div>`
         : '') +
-      (a.headline ? `<div class="mb-head">${esc(a.headline)}</div>` : '') +
-      (a.theme ? `<div class="mb-theme">${esc(a.theme)}</div>` : '') +
+      (commentary(a.headline, null, 40) ? `<div class="mb-head">${esc(commentary(a.headline, null, 40))}</div>` : '') +
+      (commentary(a.theme, null, 80) ? `<div class="mb-theme">${esc(commentary(a.theme, null, 80))}</div>` : '') +
       meterRow +
       `<div class="mb-grid">${cell('The dollar', a.dollar)}${cell('Rates & curve', a.rates)}${cell('Risk mood', a.risk)}${cell('The FX complex', a.complex)}</div>` +
-      (a.byAsset?.length ? `<div class="mb-assets">${a.byAsset.map(x => `<span class="mb-a ${aCls(x.lean)}"><b>${esc(x.asset)} ${esc(x.lean)}</b> <span class="mb-an">${esc(x.note)}</span></span>`).join('')}</div>` : '') +
+      (a.byAsset?.length ? `<div class="mb-assets">${a.byAsset.map(x => `<span class="mb-a nu"><b>${esc(x.asset)}</b> <span class="mb-an">${esc(commentary(x.note, null, 40))}</span></span>`).join('')}</div>` : '') +
       // Eighteen one-line reads flowing as inline spans is a paragraph pretending to be
       // a list. As rows with a fixed lean column it becomes scannable — you can find
       // the bearish ones without reading the prose.
-      (a.pairsOutlook?.length ? `<div class="mb-cl" style="margin-bottom:5px">Instrument-by-instrument read</div>
-        <div class="mb-tbl">${a.pairsOutlook.map(x => `<div class="mb-tr ${aCls(x.lean)}">
+      (a.pairsOutlook?.length ? `<div class="mb-cl" style="margin-bottom:5px">Each market: the site's call, then the brief's commentary</div>
+        <div class="mb-tbl">${a.pairsOutlook.map(x => `<div class="mb-tr nu">
           <span class="mb-tp">${esc(x.pair)}</span>
-          <span class="mb-tl">${esc(x.lean)}</span>
-          <span class="mb-tn">${esc(x.note)}</span>
+          <span class="mb-tl">${siteCallChip(x.pair)}</span>
+          <span class="mb-tn">${esc(commentary(x.note, x.pair, 40))}</span>
         </div>`).join('')}</div>` : '') +
       boardTrade +
-      (a.watch?.length ? `<div class="mb-watch"><b>Watch:</b> ${a.watch.map(esc).join(' · ')}</div>` : '') +
+      (a.watch?.length ? `<div class="mb-watch"><b>Watch:</b> ${a.watch.map(x => esc(commentary(x, null, 30))).filter(Boolean).join(' · ')}</div>` : '') +
       `<div class="mb-foot">${r.generatedAt ? `Generated ${new Date(r.generatedAt).toLocaleString()} · ` : ''}${r.headlineCount != null ? `${r.headlineCount} live headlines · ` : ''}AI grounded in macro data + Yahoo headlines — not a backtested signal.</div>`
     );
   el.style.display = 'block';

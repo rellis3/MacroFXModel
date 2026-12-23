@@ -16,7 +16,7 @@ function fetchStub(fail = false) {
       : url === '/api/vol-clock' ? { ok: true, tiles: [{ sym: 'EURUSD', ratio: 1.3, tag: 'continue', clock: { mode: 'live', used: 0.55 } }] }
       : url === '/api/core/range-used' ? { ok: true, data: { markets: { EURUSD: { used: 0.6, forecastDate: '2026-12-22', basis: 'hl_p50' } } } }
       : url === '/api/global-read' ? { cards: { EURUSD: { direction: { story: { nLive: 2, pUp: 0.7 } } } } }
-      : url === '/api/calendar-ahead' ? { rows: [{ country: 'US', event: 'CPI', impact: 'High', ms: nowMs + 3 * 3600000 }] }
+      : url === '/api/core/event-calendar' ? { data: { rows: [{ country: 'US', event: 'CPI', impact: 'High', ms: nowMs + 3 * 3600000 }] } }
       : { ok: true, lists: [] };
     return { ok: true, status: 200, json: async () => j };
   };
@@ -66,7 +66,7 @@ test('opening the tab draws a row per market with the joined columns (price, cha
   assert.ok(html.includes('1.10000'), 'last price from the bars'); assert.ok(html.includes('60%'), 'range used from the core (the one definition)'); assert.ok(!html.includes('55%'), 'the vol clock\'s own live figure is not shown');
   assert.match(html, /range used 60% of the forecast median day \(high-low\), forecast of 2026-12-22/);
   assert.ok(html.includes('1.30'), 'IV over sigma'); assert.ok(/Long, B\+/.test(html) && !/size 1/.test(html.split('mon-tf')[0]), 'the desk view from the book, with no size in the main table (bias first)'); assert.ok(/no card/.test(html), 'a market with no card says so'); assert.ok(html.includes('CPI'), 'next release');
-  assert.ok(f.calls.some(u => u === '/api/vol-clock') && f.calls.some(u => u === '/api/calendar-ahead'));
+  assert.ok(f.calls.some(u => u === '/api/vol-clock') && f.calls.some(u => u === '/api/core/event-calendar'));
   assert.match(html, /Direction is context only/, 'the morning read says what it is');
 });
 test('every source failing leaves a table of dashes, never a crash', async () => {

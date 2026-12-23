@@ -108,9 +108,9 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
     if (busy || !open) return; busy = true;
     try {
       const items = state.current.items;
-      const [bars, vc, cal, ru] = await Promise.all([loadBars(win, items), getJson(win, '/api/vol-clock'), getJson(win, '/api/calendar-ahead'), getJson(win, '/api/core/range-used')]);
-      // this week's calendar the page already holds (rated by ForexFactory) plus the forward list
-      data = { bars, vc: vc?.ok === false ? null : vc, ru: ru?.data ?? null, events: [...(win.deskEvents?.() ?? []), ...(cal?.rows ?? [])], at: now() };
+      const [bars, vc, cal, ru] = await Promise.all([loadBars(win, items), getJson(win, '/api/vol-clock'), getJson(win, '/api/core/event-calendar'), getJson(win, '/api/core/range-used')]);
+      // the one calendar (core event-calendar); the page's own copy when this read failed
+      data = { bars, vc: vc?.ok === false ? null : vc, ru: ru?.data ?? null, events: (cal?.data?.rows ?? win.deskEvents?.() ?? []).filter(e => e.certainty !== 'expected'), at: now() };
     } catch { /* keep what we had */ }
     busy = false; if (open) drawTable();
   }
