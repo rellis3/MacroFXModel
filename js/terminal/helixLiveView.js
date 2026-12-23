@@ -32,7 +32,7 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
   sec.dataset.mounted = '1';
   const getJson = fetchJson ?? (async url => { try { const r = await win.fetch(url, { credentials: 'same-origin' }); return await r.json(); } catch { return { ok: false, error: 'The server did not answer.' }; } });
   const tc = n => win.themeColor?.(n) || win.getComputedStyle(doc.documentElement).getPropertyValue(`--${n}`).trim();
-  const DEF = { voice: 'off', readAll: false, chime: true, mute: [] };
+  const DEF = { pace: 'normal', voice: 'off', readAll: false, chime: true, mute: [] };
   const prefs = (() => { try { return { ...DEF, ...(JSON.parse(win.localStorage.getItem(LS) || '{}') || {}) }; } catch { return { ...DEF }; } })();
   if (!Array.isArray(prefs.mute)) prefs.mute = [];
   const save = () => { try { win.localStorage.setItem(LS, JSON.stringify(prefs)); } catch { /* storage blocked */ } };
@@ -41,16 +41,18 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
 <button type="button" class="hl-air" id="hl-air" aria-pressed="false" title="Start or stop the channel. On air, it keeps running while you use other tabs."><span class="dot"></span><span id="hl-air-t">GO ON AIR</span></button>
 <label>Voice <select id="hl-voice"><option value="off">Off</option><option value="browser">Browser voice (free)</option><option value="helix">Helix voice</option></select></label>
 <label title="Off: the voice reads breaking items only. On: it reads every screen too."><input type="checkbox" id="hl-readall"> Read every screen</label>
+<label>Pace <select id="hl-pace"><option value="fast">Fast</option><option value="normal">Normal</option><option value="slow">Slow</option></select></label>
 <label><input type="checkbox" id="hl-chime"> Chime</label>
 <details class="hl-what"><summary>What breaks in</summary><div>${FAMS.map(([k, l]) => `<label><input type="checkbox" data-fam="${k}"> ${esc(l)}</label>`).join('')}</div></details>
 <span class="hl-st" id="hl-st" role="status" aria-live="polite"></span></div>
 <div class="hl-jump" id="hl-jump" aria-label="Screens: click one to hold it, click again to go on">${D.RUN.map(([k, l]) => `<button type="button" data-seg="${k}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>
-<div class="hl-grid">
+<div class="hl-full" id="hl-full"><div class="hl-grid">
 <div class="hl-screen" id="hl-screen">
 <div class="hl-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="hl-top"><span class="hl-ck" id="hl-ck"></span><span class="hl-next" id="hl-next"></span><span class="hl-bug"><b>●</b> H.E.L.I.X. LIVE</span><button type="button" class="hl-fs" id="hl-fs" title="Full screen" aria-label="Full screen">⛶</button></div>
 <div class="hl-mid"><div class="hl-stage" id="hl-stage"><div class="hl-scene" id="hl-scene"></div><div class="hl-chart" id="hl-chart" hidden><div class="hl-ch"><span class="n" id="hl-mn"></span><span class="p" id="hl-mp"></span><span class="v" id="hl-mv"></span><span class="k"><i class="vw"></i>VWAP <i class="ef"></i>20 EMA <i class="es"></i>50 EMA <i class="oi"></i>options</span></div><div class="cvw"><canvas id="hl-cv" aria-label="Today's candles with VWAP, averages and levels"></canvas></div></div></div>
 <div class="hl-side" id="hl-side"></div></div>
+<div class="hl-pg" aria-hidden="true"><i id="hl-pg"></i></div>
 <div class="hl-l3" id="hl-l3"><div class="show"><b id="hl-sh1"></b><span id="hl-sh2"></span></div><div class="bd"><div class="k" id="hl-k"></div><div class="h" id="hl-h"></div><div class="s" id="hl-s"></div><div class="un" id="hl-un"></div><div class="rec" id="hl-rec"></div></div></div>
 <div class="hl-cap" id="hl-cap"></div>
 <div class="hl-news"><b>TOP NEWS</b><div class="w"><div class="hl-run1" id="hl-news"></div></div></div>
@@ -59,16 +61,16 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
 <div class="hl-off" id="hl-off"><h3>OFF AIR</h3><p>Helix Live works through the markets screen by screen, and cuts in when something happens: headlines, data, forecast lines, VWAP stretches, levels, option strikes, EMA crosses and big stock moves.</p><button type="button" class="hl-air" id="hl-air2"><span class="dot"></span>GO ON AIR</button></div>
 </div>
 </div>
-<div class="hl-tl" id="hl-tl" aria-label="Today so far: every event on a time line"><div class="ses" id="hl-ses"></div><svg id="hl-act" preserveAspectRatio="none" aria-hidden="true"></svg><div class="done" id="hl-done"></div><div class="trk" id="hl-trk"></div><div class="hrs" id="hl-hrs"></div><div class="tip" id="hl-tip" role="tooltip" hidden></div></div>
+<div class="hl-tl" id="hl-tl" aria-label="Today so far: every event on a time line"><div class="ses" id="hl-ses"></div><svg id="hl-act" preserveAspectRatio="none" aria-hidden="true"></svg><div class="done" id="hl-done"></div><div class="trk" id="hl-trk"></div><div class="hrs" id="hl-hrs"></div><div class="tip" id="hl-tip" role="tooltip" hidden></div></div></div>
 <details class="hl-list"><summary id="hl-cnt">Everything today</summary><ol id="hl-log"></ol></details>
 <div class="hl-board" id="hl-board" aria-label="Markets: click one to hold its chart"></div>
 <p class="hl-note">What this is: a rolling description of today. σ and u are each market's own usual distance, so moves compare across markets. VWAP and the volume levels use OANDA tick counts, not traded volume. What it is not: a forecast, a signal or advice. Levels traders watch are shown because they are watched, and each comes with what our own tests found. A headline beside a stock is the latest on file, not the reason it moved. No model is called, so it costs nothing to leave on.</p>`;
   const $ = id => sec.querySelector(`#${id}`);
-  $('hl-voice').value = prefs.voice; $('hl-chime').checked = !!prefs.chime; $('hl-readall').checked = !!prefs.readAll;
+  $('hl-voice').value = prefs.voice; $('hl-chime').checked = !!prefs.chime; $('hl-pace').value = prefs.pace; $('hl-readall').checked = !!prefs.readAll;
   for (const c of sec.querySelectorAll('[data-fam]')) c.checked = !prefs.mute.includes(c.dataset.fam);
 
   const S = { on: false, visible: !sec.hidden, snap: null, scan: null, oi: null, stocks: null, earn: null, news: [], events: [], rev: 0, date: null, from: null, day: [], score: [], loaded: false, seen: new Set(), queue: [], focus: null,
-    pin: null, pinSeg: null, busy: false, token: 0, startedAt: 0, current: null, seg: null, turns: {}, lastEndAt: 0, timers: [], ctl: null, voice: null, actx: null, err: null, spoken: 0, charts: {}, cutAt: 0, raf: 0, allChips: false, scene: null };
+    pin: null, pinSeg: null, busy: false, token: 0, startedAt: 0, current: null, seg: null, turns: {}, lastEndAt: 0, timers: [], ctl: null, voice: null, actx: null, err: null, spoken: 0, charts: {}, cutAt: 0, raf: 0, n: 0, back: null, lock: null, allChips: false, scene: null };
   const ctx = () => ({ snap: S.snap, scan: S.scan, oi: S.oi, stocks: S.stocks, earn: S.earn, news: S.news, events: S.events, score: S.score, pinned: S.pinSeg, now: now(), focus: S.focus });
   const shown = () => S.day.filter(i => !prefs.mute.includes(famOf(i)));
 
@@ -135,7 +137,7 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   function board() {
     const t = H.ticker(S.snap).sort((a, b) => Math.abs(b.u ?? 0) - Math.abs(a.u ?? 0)), show = S.allChips ? t : t.slice(0, CHIPS);
     $('hl-board').innerHTML = show.map(x => `<button type="button" class="hl-chip" data-inst="${esc(x.key)}" aria-pressed="${S.pin === x.key}" title="Hold the chart on ${esc(marketName(x.key))}"><b>${esc(x.label)}</b> <span class="${cls(x.u ?? x.pct)}">${fin(x.u) ? `${sg(x.u)}u` : `${sg(x.pct)}%`}</span></button>`).join('') + (t.length > CHIPS ? `<button type="button" class="hl-chip" data-more="1">${S.allChips ? 'fewer' : `all ${t.length}`}</button>` : '');
-    for (const b of sec.querySelectorAll('[data-seg]')) { b.setAttribute('aria-pressed', String(S.pinSeg === b.dataset.seg)); b.classList.toggle('now', S.current?.seg === b.dataset.seg); }
+    for (const b of sec.querySelectorAll('#hl-jump [data-seg]')) { b.setAttribute('aria-pressed', String(S.pinSeg === b.dataset.seg)); b.classList.toggle('now', S.current?.seg === b.dataset.seg); }
   }
   // ── the timeline: the day on one bar, like a video's. Dots are events (close ones share a dot), the hump line is how busy it was, hollow marks are releases still to come ──
   const after = o => (o ? `In the hour after: a ${o.sz >= 1.5 ? 'much bigger' : o.sz > 1 ? 'bigger' : 'smaller'} move than usual (${o.sz.toFixed(1)}×)${o.cont == null ? '' : o.cont > 0 ? ', and it carried on' : o.cont < 0 ? ', and it turned back' : ''}.` : '');
@@ -166,7 +168,8 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     if (!prefs.chime) return; const a = actx(); if (!a) return;
     [[880, 0], [1174.7, 0.16]].forEach(([f, t]) => { const o = a.createOscillator(), gn = a.createGain(); o.type = 'sine'; o.frequency.value = f; gn.gain.setValueAtTime(0, a.currentTime + t); gn.gain.linearRampToValueAtTime(0.07, a.currentTime + t + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t + 0.5); o.connect(gn).connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.55); });
   }
-  const dwell = text => Math.max(9000, Math.min(16_000, String(text ?? '').split(/\s+/).length * 330));
+  const PACE = { fast: [4500, 7500, 170], normal: [6500, 11_000, 240], slow: [9000, 16_000, 330] };   // least ms, most ms, ms a word
+  const dwell = text => { const [lo, hi, w] = PACE[prefs.pace] ?? PACE.normal; return Math.max(lo, Math.min(hi, String(text ?? '').split(/\s+/).length * w)); };
   function stopVoice() { try { S.ctl?.stop?.(); } catch { /* idle */ } S.ctl = null; try { win.speechSynthesis?.cancel(); } catch { /* none */ } }
   function browserSay(text, done) {
     const ss = win.speechSynthesis; if (!ss || !win.SpeechSynthesisUtterance) return false;
@@ -192,14 +195,17 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   // ── the director ──
   function present(it) {
     const seg = it.kind === 'segment', tok = ++S.token; S.current = it; S.busy = true; S.startedAt = now(); S.spoken += 1;
-    if (seg) { S.seg = it.seg; S.turns[it.seg] = (S.turns[it.seg] ?? 0) + 1; } lowerThird(it); showScene(it); timeline();
+    if (seg) { S.back = it.back ?? null; S.seg = it.seg; S.turns[it.seg] = (S.turns[it.seg] ?? 0) + 1; }
+    $('hl-screen').dataset.seg = seg ? it.seg : 'break'; lowerThird(it); showScene(it); timeline();
+    const bar = $('hl-pg'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = `hl-pg ${dwell(it.say)}ms linear forwards`;
     if (!seg && (it.pri ?? 0) >= H.PRI.tape) { chime(); sting(it.kind === 'news' ? 'HEADLINE' : it.kind === 'release' ? 'DATA' : it.kicker); }
     say(it.say, () => { if (tok !== S.token) return; S.busy = false; S.lastEndAt = now(); S.ctl = null; }, voiceFor(it));
   }
   function programme() {
     if (S.pin) return { ...(D.segment('chart', { ...ctx(), scan: S.scan?.markets?.[S.pin] ? { ...S.scan, markets: { [S.pin]: S.scan.markets[S.pin] } } : null }) ?? { kind: 'segment', seg: 'chart', scene: 'chart', pri: 0, at: now(), kicker: 'ON THE CHART', headline: marketName(S.pin), sub: '', say: marketName(S.pin) }), focus: S.pin };
     if (S.pinSeg) { const p = D.segment(S.pinSeg, { ...ctx(), turn: S.turns[S.pinSeg] ?? 0 }); if (p) return p; }
-    return D.nextSegment(S.seg, ctx(), S.turns);
+    if (++S.n % 5 === 0 && S.seg !== 'now') { const g = D.segment('now', ctx()); if (g) return { ...g, back: S.seg }; }   // the glance keeps coming round
+    return D.nextSegment(S.seg === 'now' && S.back ? S.back : S.seg, ctx(), S.turns);
   }
   function tick() {
     const t = now(), hm = z => new Date(t).toLocaleTimeString('en-GB', { timeZone: z, hour: '2-digit', minute: '2-digit' });
@@ -245,12 +251,19 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     if (S.on) return; S.on = true; actx(); $('hl-air').setAttribute('aria-pressed', 'true'); $('hl-air-t').textContent = 'ON AIR'; $('hl-off').style.display = 'none';
     Object.assign(S, { loaded: false, rev: 0, queue: [], busy: false, lastEndAt: 0, seg: null });
     pollNews().then(pollMarkets); pollOi().then(pollScan).then(pollDay); pollStocks(); pollEvents(); pollEarn();
-    const every = (f, m) => win.setInterval(f, m * MIN); S.timers = [every(pollMarkets, 1), every(pollScan, 1), every(pollDay, 0.5), every(timeline, 1), every(pollNews, 1.5), every(pollStocks, 3), every(pollOi, 10), every(pollEvents, 10), every(pollEarn, 120), every(nextUp, 0.5)]; status();
+    const every = (f, m) => win.setInterval(f, m * MIN); S.timers = [every(pollMarkets, 1), every(pollScan, 1), every(pollDay, 0.5), every(timeline, 1), every(pollNews, 1.5), every(pollStocks, 3), every(pollOi, 10), every(pollEvents, 10), every(pollEarn, 120), every(nextUp, 0.5)]; status(); awake();
   }
   function goOff() {
     if (!S.on) return; S.on = false; S.token++; S.timers.forEach(t => win.clearInterval(t)); S.timers = []; stopVoice(); S.busy = false; S.queue = [];
-    $('hl-air').setAttribute('aria-pressed', 'false'); $('hl-air-t').textContent = 'GO ON AIR'; $('hl-off').style.display = ''; status();
+    $('hl-air').setAttribute('aria-pressed', 'false'); $('hl-air-t').textContent = 'GO ON AIR'; $('hl-off').style.display = ''; status(); awake();
   }
+  /** Swipe or arrow keys: the screen after this one (1) or before it (-1). */
+  const step = d => { if (!S.on || !S.snap) return; S.pin = null; S.pinSeg = null; stopVoice(); const p = D.nextSegment(S.seg === 'now' && S.back ? S.back : S.seg, ctx(), S.turns, d); if (p) present(p); };
+  /** Full screen: the browser's own where it has one, else (an iPhone) the same layout pinned over the page. The timeline comes with it. */
+  const full = $('hl-full'), setMax = on => { full.classList.toggle('hl-max', on); $('hl-fs').textContent = on ? '✕' : '⛶'; win.setTimeout(() => { paint(); timeline(); }, 60); };
+  async function toggleFull() { if (full.classList.contains('hl-max')) { if (doc.fullscreenElement) await doc.exitFullscreen().catch(() => {}); setMax(false); return; } setMax(true); try { await full.requestFullscreen?.(); } catch { /* the pinned layout stands in */ } }
+  /** Keep the phone awake while the channel is on air and in view. */
+  async function awake() { try { if (S.on && doc.visibilityState === 'visible') { if (!S.lock) { S.lock = await win.navigator.wakeLock?.request('screen') ?? null; S.lock?.addEventListener?.('release', () => { S.lock = null; }); } } else { const l = S.lock; S.lock = null; await l?.release(); } } catch { S.lock = null; } }
   const cutTo = () => { if (!S.on || !S.snap) { board(); return; } stopVoice(); const p = programme(); if (p) present(p); };
 
   $('hl-air').addEventListener('click', () => (S.on ? goOff() : goOn())); $('hl-air2').addEventListener('click', goOn);
@@ -266,8 +279,12 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   $('hl-trk').addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.d) replay(tl.dots[b.dataset.d]?.top); else tip(b); });
   for (const b of doc.querySelectorAll('#tabs [data-t]')) b.addEventListener('click', e => { S.visible = (e.currentTarget ?? e.target).dataset.t === 'live'; if (S.visible) win.setTimeout(() => { paint(); timeline(); startLoop(); if (!S.on && !S.loaded) { pollDay(); pollEvents(); } }, 0); });
   win.addEventListener('resize', () => { paint(); timeline(); }); if (S.visible) { pollDay(); pollEvents(); }
-  $('hl-fs').addEventListener('click', () => { const sc = $('hl-screen'); try { if (doc.fullscreenElement) doc.exitFullscreen(); else sc.requestFullscreen?.(); } catch { /* not allowed here */ } });
-  doc.addEventListener('fullscreenchange', () => win.setTimeout(paint, 60));
+  $('hl-fs').addEventListener('click', toggleFull); doc.addEventListener('fullscreenchange', () => { if (!doc.fullscreenElement) setMax(false); });
+  doc.addEventListener('visibilitychange', awake); $('hl-pace').addEventListener('change', e => { prefs.pace = e.target.value; save(); });
+  let sx = null; const stg = $('hl-stage'); stg.addEventListener('touchstart', e => { const t = e.touches[0]; sx = [t.clientX, t.clientY]; }, { passive: true });
+  stg.addEventListener('touchend', e => { if (!sx) return; const t = e.changedTouches[0], dx = t.clientX - sx[0], dy = t.clientY - sx[1]; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(dy)) step(dx < 0 ? 1 : -1); }, { passive: true });
+  $('hl-scene').addEventListener('click', e => { const k = e.target.closest('[data-seg]')?.dataset.seg; if (k) { S.pin = null; S.pinSeg = k; cutTo(); S.pinSeg = null; board(); } });
+  doc.addEventListener('keydown', e => { if (!full.classList.contains('hl-max')) return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'Escape') setMax(false); });
   win.setInterval(tick, 1000); tick();
   win.deskHelixLive = { on: goOn, off: goOff, show: k => { S.pinSeg = k; cutTo(); }, state: () => ({ on: S.on, seg: S.current?.seg ?? null, kind: S.current?.kind ?? null, scene: S.scene, focus: S.focus, pin: S.pin, pinSeg: S.pinSeg, queued: S.queue.length, logged: S.day.length, dots: tl.dots.length, spoken: S.spoken, current: S.current?.headline ?? null }) };
   return true;
