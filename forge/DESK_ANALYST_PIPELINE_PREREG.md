@@ -529,3 +529,6 @@ when this was written, as it has been since A3. Nothing in this amendment was ch
 ## RESULTS — not run
 
 *Nothing above this line changes after the run.*
+
+### A27 (2026-12-23): the Head is asked in parts
+The first run on the A26 prompt (2026-12-23 06:46) was cut off twice: the Head's model writes at most 8,192 tokens a reply and 51 markets of commentary plus the desk's own side do not fit. From this date the Head is asked first for its own book alone (headline, currencies, every dissent, risks, gaps: the scored object, same fields and rules), then for the commentary in batches of ten markets, with its own sides given. The scoring, eligibility and stored shape are unchanged. A commentary batch that fails costs only its own markets. `rolesHash` does not change (the role file is the same); the record can be split at this date. No outcome of 2026-12-23 was looked at before the change.

@@ -182,7 +182,7 @@ test('degradation 2: the commentary fields are missing: the run does not fail; t
 test('degradation 3: the Head fails twice (no dissent): no own book and no scored day, as before, but the public book is the kept calls with the commentary it did write', async () => {
   const noDissent = book(Object.fromEntries(ALL.map(m => [m, { explains: `Why ${m}.`, agrees: true, wouldChange: 'CPI.' }])));
   const { run, m } = await go(noDissent);
-  assert.equal(run.head.ok, false); assert.equal(m.seen.length, 2, 'one retry, told what was wrong'); assert.match(m.seen[1].prompt, /give "dissent"/);
+  assert.equal(run.head.ok, false); assert.ok(m.seen.length > 2, 'the own book is asked twice, then the commentary in batches'); assert.match(m.seen[1].prompt, /give "dissent"/);
   assert.equal(run.head.book, null); assert.equal(eligible({ ...run, mode: 'full' }).ok, false, 'a failed Head is not a scored day');
   const pub = publicRun(run);
   assert.equal(pub.head.ok, true); assert.equal(pub.head.fallback, true); assert.equal(pub.head.ownOk, false);
@@ -271,4 +271,24 @@ test('PROOF: the scored object is unchanged. The same desk side written in the e
   assert.deepEqual(liveView(B.head.book, {}), liveView(A.head.book, {}));
   // and adding the kept rows and the public view changes nothing in the stored run
   const before = JSON.stringify(B); publicRun(B, { kept: KEPT, today: B.date }); assert.equal(JSON.stringify(B), before);
+});
+
+test('the Head in parts (2026-12-23): one failed commentary batch costs only its own markets, never the book', async () => {
+  const { headInParts, COMMENTARY_BATCH } = await import('./deskRun.js');
+  const names = ALL, asked = [];
+  const build = (output, extra, tail) => ({ system: output, prompt: tail });
+  const ask = async ({ system, prompt, validate }) => {
+    asked.push(system);
+    if (system === 'head_own') { const v = validate({ headline: 'h', global: { tone: 'mixed', summary: 's' }, currencies: {}, instruments: Object.fromEntries(names.map(n => [n, { dissent: { rating: 'LONG', conviction: 'low', size: 0.5, why: 'short' } }])), risks: [], gaps: [] }); return { ok: v.ok, value: v.value, notes: v.notes, attempts: [{}] }; }
+    if (prompt.includes(names[0] + ',')) return { ok: false, errors: ['cut off'], attempts: [{}, {}] };
+    const mine = names.filter(n => new RegExp(`\\b${n}\\b`).test(prompt));
+    const v = validate({ instruments: Object.fromEntries(mine.map(n => [n, { explains: `Why ${n}.`, agrees: false, wouldChange: 'CPI above 3%.', timing: '13:30' }])) });
+    return { ok: v.ok, value: v.value, attempts: [{}] };
+  };
+  const r = await headInParts({ ask, call: {}, names, build });
+  assert.equal(r.ok, true); assert.equal(asked.length, 1 + Math.ceil(names.length / COMMENTARY_BATCH));
+  assert.equal(r.book.instruments[names[0]].rating, 'LONG'); assert.equal(r.book.instruments[names[0]].explains, undefined);
+  const last = r.book.instruments[names.at(-1)];
+  assert.equal(last.explains, `Why ${names.at(-1)}.`); assert.equal(last.rating, 'LONG'); assert.equal(last.plan.timing, '13:30');
+  assert.match(r.notes.join(' '), /no commentary for 10 of/);
 });

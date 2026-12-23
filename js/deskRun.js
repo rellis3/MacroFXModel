@@ -18,7 +18,7 @@
  * Design: plans/DESK_ANALYST_PIPELINE.md (Layers 1 and 3, Phase 1; §9i restarts).
  */
 import { buildAnalystPrompt, buildHeadPrompt, buildStagePrompt, reportsText, groupData, universeText, sliceText } from './deskRoles.js';
-import { validateAnalystReport, validateHeadBook, validateDebateCase, validateGlobalView, validateCurrencyViews, validateAssetViews, validateRiskCase } from './deskSchemas.js';
+import { validateAnalystReport, validateHeadBook, validateHeadCommentary, validateDebateCase, validateGlobalView, validateCurrencyViews, validateAssetViews, validateRiskCase } from './deskSchemas.js';
 import { allInstruments, DESK_UNIVERSE, DESK_CCYS, instrumentLegs } from './deskPack.js';
 import { capExposure, netExposure } from './deskExposure.js';
 import { newsletterSections } from './deskNewsletter.js';
@@ -106,6 +106,43 @@ async function pool(items, limit, fn) {
   return out;
 }
 
+/** Markets of commentary per call: ten at 2-3 sentences each is about 3,000 tokens, well inside the smallest model limit (8,192 a reply). */
+export const COMMENTARY_BATCH = 10;
+const PART1 = 'THIS CALL IS PART 1 OF 2: the desk\'s own book only. Write headline, global, currencies, risks, gaps, redTeamAnswers and, for EVERY instrument, its "dissent" alone. Do NOT write explains, agrees, agreeWhy, wouldChange or timing: they are asked for separately. The whole reply must stay under 6,000 tokens.';
+const part2 = names => `THIS CALL IS PART 2 OF 2: the commentary only, and only for these ${names.length} markets: ${names.join(', ')}. For each write explains, agrees, agreeWhy, wouldChange and timing. The desk's own side is settled above; do not repeat it as the call. Write no other field and no other market.`;
+/**
+ * The Head of Desk asked in parts (2026-12-23). Part 1: the desk's own book, the scored object, short enough to fit. Part 2: the commentary under the site's
+ * calls, COMMENTARY_BATCH markets a call. A batch that fails leaves only its own markets without commentary; it never costs the book. If part 1 fails the
+ * commentary is still written and handed back in `commentary`, which the screens show under the site's calls (js/deskPublic.js).
+ * build(output, extraSections, tail) -> { system, prompt }.
+ */
+export async function headInParts({ ask, call, names, build, onProgress = () => {} }) {
+  const p1 = build('head_own', [], PART1);
+  const own = await ask({ ...call, system: p1.system, prompt: p1.prompt, maxTokens: CAPS.head, label: 'desk:head', validate: o => validateHeadBook(o, names) });
+  const side = own.ok ? Object.fromEntries(names.map(n => [n, own.value.instruments[n]?.rating ?? null])) : null;
+  const batches = []; for (let i = 0; i < names.length; i += COMMENTARY_BATCH) batches.push(names.slice(i, i + COMMENTARY_BATCH));
+  onProgress({ stage: 'head commentary', label: 'the commentary' });
+  const res = await pool(batches, 3, async b => {
+    const extra = side ? [["The desk's own side (settled, private)", Object.fromEntries(b.map(n => [n, side[n]]))]] : [];
+    const p = build('head_commentary', extra, part2(b));
+    return ask({ ...call, system: p.system, prompt: p.prompt, maxTokens: CAPS.head, label: 'desk:head_commentary', validate: o => validateHeadCommentary(o, b) });
+  });
+  const com = Object.assign({}, ...res.map(r => r.value ?? r.salvage ?? {})), without = names.filter(n => !com[n]);
+  const attempts = [...(own.attempts ?? []), ...res.flatMap(r => r.attempts ?? [])];
+  const notes = [...(own.notes ?? []), ...(without.length ? [`no commentary for ${without.length} of ${names.length}: ${without.slice(0, 12).join(', ')}`] : [])];
+  if (own.ok) {
+    for (const [n, c] of Object.entries(com)) {
+      const card = own.value.instruments[n]; if (!card) continue;
+      Object.assign(card, c);
+      if (!card.invalidation && c.wouldChange) card.invalidation = c.wouldChange.slice(0, 300);
+      if (!card.plan && c.timing && card.size > 0) card.plan = { zone: '', invalidation: '', timing: c.timing.slice(0, 200) };   // as validateHeadBook does for a one-call reply
+    }
+    return { ok: true, book: own.value, notes, errors: [], attempts };
+  }
+  const s = own.salvage ?? {}, any = own.salvage || Object.keys(com).length;
+  return { ok: false, book: null, notes, errors: own.errors ?? [], attempts, ...(any ? { commentary: { ...s, instruments: { ...(s.instruments ?? {}), ...com } } } : {}) };
+}
+
 /**
  * roles: parsed role files (js/deskRoles.js parseRole), analysts plus one with id head_of_desk.
  * Returns the run record that the server saves and the pages read.
@@ -178,17 +215,13 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
       ['Analyst track record (scorecard)', trackRecord?.head ?? null],   // js/analystScorecard.js; only when service analystScorecardFeedback is on (prereg A10)
     ];
     const missing = [...failed, ...debate.failed];
-    const { system, prompt } = buildStagePrompt({ role: head, pack, ledger: [], sections,
-      tail: `${missing.length ? `Stages that failed today (treat their areas as unseen): ${missing.join(', ')}.\n` : ''}${KEPT_TAIL}Write an entry for every one of the ${allInstruments().length} instruments, each with its dissent (the desk's own side, with a size where the asset desks and the risk desk support one).${debate.redTeam?.view?.challenges?.length ? ' Answer each red-team challenge in "redTeamAnswers": [{ "id": 1, "answer": "what you did and why", "changed": true }]; you cannot change the site\'s call: where a challenge holds, change the commentary or the dissent, and set "changed" true.' : ''}` });
-    const r = await ask({ callModel, parseJson, retryDelayMs, task: TASK[head.tier], system, prompt, maxTokens: CAPS.head, label: 'desk:head',
-      validate: o => validateHeadBook(o, allInstruments()) });
-    headOut = { ok: r.ok, book: r.value ?? null, notes: r.notes ?? [], errors: r.errors ?? [], attempts: r.attempts, ...(!r.ok && r.salvage ? { commentary: r.salvage } : {}) };
+    const headTail = `${missing.length ? `Stages that failed today (treat their areas as unseen): ${missing.join(', ')}.\n` : ''}${KEPT_TAIL}Write an entry for every one of the ${allInstruments().length} instruments, each with its dissent (the desk's own side, with a size where the asset desks and the risk desk support one).${debate.redTeam?.view?.challenges?.length ? ' Answer each red-team challenge in "redTeamAnswers": [{ "id": 1, "answer": "what you did and why", "changed": true }]; you cannot change the site\'s call: where a challenge holds, change the commentary or the dissent, and set "changed" true.' : ''}`;
+    headOut = await headInParts({ ask, call: { callModel, parseJson, retryDelayMs, task: TASK[head.tier] }, names: allInstruments(), onProgress,
+      build: (output, extra, tail) => buildStagePrompt({ role: { ...head, output }, pack, ledger: [], sections: [...sections, ...extra], tail: `${headTail}\n\n${tail}` }) });
   } else {
     const reports = Object.fromEntries(good.map(r => [r.id, { skill: r.id, layer: r.layer, report: r.report }]));
-    const { system, prompt } = buildHeadPrompt({ role: head, pack, reports, failed, engines: [...keptSecs, ...(engines ?? []), ...ydaySections], tail: KEPT_TAIL });
-    const r = await ask({ callModel, parseJson, retryDelayMs, task: TASK[head.tier], system, prompt, maxTokens: CAPS.head, label: 'desk:head',
-      validate: o => validateHeadBook(o, allInstruments()) });
-    headOut = { ok: r.ok, book: r.value ?? null, notes: r.notes ?? [], errors: r.errors ?? [], attempts: r.attempts, ...(!r.ok && r.salvage ? { commentary: r.salvage } : {}) };
+    headOut = await headInParts({ ask, call: { callModel, parseJson, retryDelayMs, task: TASK[head.tier] }, names: allInstruments(), onProgress,
+      build: (output, extra, tail) => buildHeadPrompt({ role: { ...head, output }, pack, reports, failed, engines: [...keptSecs, ...(engines ?? []), ...ydaySections, ...extra], tail: `${KEPT_TAIL}\n\n${tail}` }) });
   }
   // A26: the kept rows this book was written against are stored with it, whether or not the Head succeeded, so the public book
   // (js/deskPublic.js publicRun) always has a call to show. headOut.book stays the Head's OWN book (the scored object) from here on.

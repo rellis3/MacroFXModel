@@ -10621,7 +10621,7 @@ async function _hsBuild(date, { force = false } = {}) {
     // story was refused twice on 21 and 22 Dec and the Letter led on filler)
     for (let i = 0; i < 3 && !out; i++) {
       try {
-        const r = await callModel({ task: 'helix-story', system: STORY_SYSTEM, prompt: storyPrompt(run, rules, promptExtra) + (reasons.length ? `\n\nYour last draft was refused (${reasons.at(-1)}). Write the whole JSON object again (thesis, three stories, against, question), fixing that.` : ''), maxTokens: 6000, label: 'helix-story' });
+        const r = await callModel({ task: 'helix-story', system: STORY_SYSTEM, prompt: storyPrompt(run, rules, promptExtra) + (reasons.length ? `\n\nYour last draft was refused (${reasons.at(-1)}). Write the whole JSON object again (thesis, three stories, against, question), fixing that.` : ''), maxTokens: 16_000, label: 'helix-story' });   // 6,000 cut the reply off mid-JSON (the model's thinking counts against it): that was the unexplained "no thesis" of 21-23 Dec
         model = r.model ?? null; draft = String(r.text ?? _antText(r) ?? '').slice(0, 8000);
         const c = checkStory(_parseModelJson(r.text ?? _antText(r), 'helix-story'), facts, rules, { extra: pool, minStories: i === 2 ? 1 : 2 });
         if (!c.ok) { reasons.push(c.reason); if (c.kept?.length) pool = c.kept; continue; }

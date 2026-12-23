@@ -82,6 +82,16 @@ function commentaryFields(v) {
   return out;
 }
 
+/** One batch of the Head's commentary (part 2): { instruments{NAME{explains, agrees, agreeWhy, wouldChange, timing}} } for `names`. Under half the batch
+ *  readable fails it (one retry); what was readable is still handed back in `salvage`. */
+export function validateHeadCommentary(obj, names) {
+  const src = obj?.instruments && typeof obj.instruments === 'object' ? obj.instruments : obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+  const out = {}, notes = [];
+  for (const n of names) { const c = commentaryFields(src[n] ?? src[n.replace(/^([A-Z]{3})([A-Z]{3})$/, '$1/$2')]); if (c.explains) out[n] = c; else notes.push(`${n}: no commentary`); }
+  const got = Object.keys(out).length;
+  return got * 2 >= names.length && got ? { ok: true, value: out, notes } : { ok: false, errors: [`commentary for only ${got} of ${names.length} markets: write "explains" for every one of ${names.join(', ')}`], ...(got ? { salvage: out } : {}) };
+}
+
 /**
  * The Head of Desk's book. TWO reply shapes validate into the same stored card (owner 2026-12-22, prereg A26):
  *   - the explain shape (SCHEMA_PROMPTS.head_explain): instruments{NAME{explains, agrees, agreeWhy, wouldChange, timing,
@@ -400,6 +410,19 @@ impact values: integers from -2 (strongly negative for it) to +2 (strongly posit
 currency bias: integer -2..+2. Every instrument must have a card. size: 0 (stand aside) to 1.5, 1 = normal; include size and plan only when the risk desk and asset desks gave you the material.`,
   // the Head of Desk from 2026-12-22 (prereg A26): the site's call is the kept bias system's and is GIVEN in the prompt; the Head explains it.
   // head_book above stays the single-prompt control's shape. validateHeadBook reads both.
+  // The Head is asked in PARTS (2026-12-23): its model writes at most 8,192 tokens a reply, and 51 markets of commentary plus the desk's own side never fitted
+  // (the first explain-shape run was cut off twice: no book, no newsletter). Part 1 = the desk's own book, short; part 2 = the commentary, a batch at a time.
+  head_own: `{
+  "headline": "one sentence, matching the site's calls",
+  "global": { "tone": "risk_on|risk_off|mixed", "summary": "2-3 sentences" },
+  "currencies": { "USD": { "bias": -2..2, "why": "one or two sentences", "changedBecause": "feed id and number, only when the side changed" }, "EUR": {...}, "GBP": {...}, "JPY": {...}, "CHF": {...}, "CAD": {...}, "AUD": {...}, "NZD": {...} },
+  "instruments": { "NAME": { "dissent": { "rating": "STRONG_LONG|LONG|FLAT|SHORT|STRONG_SHORT", "conviction": "low|medium|high", "size": 0..1.5, "why": "at most 12 words", "changedBecause": "only when the side changed" } } },
+  "risks": ["up to 6, one sentence each"], "gaps": ["up to 6, one sentence each"],
+  "redTeamAnswers": [{ "id": 1, "answer": "one sentence", "changed": false }]
+}`,
+  head_commentary: `{
+  "instruments": { "NAME": { "explains": "2 or 3 short sentences", "agrees": true|false|null, "agreeWhy": "one sentence naming one feed and its number", "wouldChange": "one sentence, checkable, with the number", "timing": "one sentence or null" } }
+}`,
   head_explain: `{
   "headline": "one sentence for the day, consistent with the site's calls you were given",
   "global": { "tone": "risk_on | risk_off | mixed", "summary": "2-4 sentences" },

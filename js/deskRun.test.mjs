@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseRole, selectEvidence, sliceText, buildAnalystPrompt, buildHeadPrompt, feedBlock, shareBudget, priceLadder, scandiContext, groupData, SCANDI_DIGITS, roleKeywords, evidenceBlock, evidenceStatus, EVIDENCE_BUDGET } from './deskRoles.js';
-import { SHORTER, runDesk, runSummary, CAPS } from './deskRun.js';
+import { SHORTER, runDesk, runSummary, CAPS, COMMENTARY_BATCH } from './deskRun.js';
 import { keptSnapshot } from './deskPublic.js';
 import { DESK_SKILLS, expandFeeds, buildDeskPack, allInstruments, DESK_CCYS, DESK_UNIVERSE } from './deskPack.js';
 import { DESK_EVIDENCE } from './deskEvidence.js';
@@ -141,7 +141,9 @@ await t('runDesk: full morning, every analyst then the Head, usage summed, label
   assert.ok(run.head.ok); assert.equal(run.head.book.instruments.GOLD.rating, 'LONG');
   assert.equal(m.calls.filter(c => c === 'desk-analyst').length, analysts);
   assert.equal(m.calls.at(-1), 'desk-head');
-  assert.equal(run.usage.in, analysts * 10 + 100);
+  const headCalls = 1 + Math.ceil(allInstruments().length / COMMENTARY_BATCH);   // the own book, then the commentary in batches (2026-12-23)
+  assert.equal(m.calls.filter(c => c === 'desk-head').length, headCalls);
+  assert.equal(run.usage.in, analysts * 10 + 100 * headCalls);
   assert.equal(run.label, 'context, untested');
   assert.equal(runSummary(run).head.ratings.NQ, 'LONG');
 });
