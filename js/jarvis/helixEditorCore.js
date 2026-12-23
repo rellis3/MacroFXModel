@@ -14,9 +14,11 @@
 //   - word budgets per field; a field that ends empty falls back to the edition's own text (the page reads e.editor field by field).
 // Pure; tested in js/jarvis/helixEditorCore.test.mjs. The server half (one call, the switch, the store) is in js/jarvis/helixLetter.js.
 import { missingContext } from './helixStoryCore.js';      // the story's context rules, reused (2026-12-19)
+import { leadOf, moveGroups } from './helixLetterLead.js';
 import { contradictions, factsPrompt, issueLine } from './helixConsistency.js';      // the one consistency check (2026-12-22)
 
-export const EDITOR_VERSION = 5;      // 5: quote the core (core_facts in the pack, the consistency guard; 2026-12-22). 4: the human-not-hype brief and guards (2026-12-12)
+export const EDITOR_VERSION = 6;      // 6: one lead, say it once, the level belongs to its item, follow-up on the last issue; a failed part is dropped, not the whole edit (2026-12-23)
+//      // 5: quote the core (core_facts in the pack, the consistency guard; 2026-12-22). 4: the human-not-hype brief and guards (2026-12-12)
 // earlier: 2: the evening story (no desk story) is written too; 3: previous issue by morning/evening order (v2 runs took the wrong one)
 const fin = Number.isFinite;
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -82,6 +84,9 @@ export function editorPack(e, prev = null, facts = null) {
     // the programme's own count (up / down / barely moving), so the Editor and the spoken text agree (run 0 read two tallies as a contradiction); the sign split only as a fallback
     board: e.board?.n ? { markets: e.board.n, up: e.board.up, down: e.board.dn, barely_moving: e.board.quiet, over_twice_a_usual_day: md.filter(m => Math.abs(m.x) > 2).length }
       : { markets: md.length, up: md.filter(m => m.x > 0).length, down: md.filter(m => m.x < 0).length, over_twice_a_usual_day: md.filter(m => Math.abs(m.x) > 2).length },
+    // ONE LEAD, ONE MOVE TOLD ONCE (2026-12-23, helixLetterLead.js): markets moving together as one entry, biggest first; the first is the day's lead move
+    lead_move: leadOf(md)?.line ?? null, moves_grouped: moveGroups(md).map(g => ({ what: g.who, direction: g.up ? 'up' : 'down', one_move_across: g.markets.map(m => ({ market: m.name, pct_today: m.oc, x_usual_day: m.x })) })),
+    how_unusual: (e.unusual ?? []).map(u => ({ market: u.name, says: u.text })), last_issue: e.since ?? null,
     movers: md.slice(0, 12).map(m => ({ market: m.name, pct_today: m.oc, x_usual_day: m.x, usual_day_pct: m.usual })),
     quietest: md.slice().sort((a, b) => Math.abs(a.x) - Math.abs(b.x)).slice(0, 3).map(m => ({ market: m.name, pct_today: m.oc, x_usual_day: m.x })),
     chapters: (e.sections ?? []).map(s => ({ id: s.id, name: s.name, scenes: s.items.map(i => ({ title: i.title, spoken_text: i.text, figure: i.figure })) })),
@@ -104,7 +109,7 @@ export function editorPack(e, prev = null, facts = null) {
     positioning: e.positioning ? { report: e.positioning.reportDate, rows: e.positioning.rows.slice(0, 8).map(x => ({ market: x.name, percentile_of_3y: x.pct, net_share_of_oi_pct: x.net, week_change_pp: x.week, extreme: x.extreme })) } : null,
     options: (e.options?.rows ?? []).map(x => ({ market: x.name, implied_vol: x.iv, realised_vol_20d: x.rv, ratio: x.ratio, reads: x.label })),
     charts: e.charts ? Object.values(e.charts.series).map(c => (c.core ? { key: c.key, name: c.name, say: c.core.line, low_of_window: c.min, high_of_window: c.max, window: c.window ?? `the last ${c.points.length} readings`, from: c.points[0]?.[0] } : { key: c.key, name: c.name, last: c.last, window: c.window ?? `the last ${c.points.length} readings`, low_of_window: c.min, high_of_window: c.max, rank_in_window_pct: c.rank, change_20_obs: c.chg20, from: c.points[0]?.[0] })) : [],
-    last_watch: Array.isArray(e.graded) && e.graded.length ? e.graded.map(g => ({ market: g.name, level: g.price, needed: g.side, now: g.now, condition_met_now: g.met })) : null,
+    last_watch: Array.isArray(e.graded) && e.graded.length ? e.graded.map(g => ({ market: g.name, level: g.price, side: g.side, now: g.now, reached: g.met })) : null,
   };
 }
 
@@ -137,26 +142,34 @@ HARD RULES (a pure-code checker deletes any sentence that breaks them):
 8. QUOTE THE CORE: core_facts holds the site's own words and figures. The risk word is the core's and no other (never call the mood risk-on or risk-off unless core_facts does; today's moves are "today so far", not a risk word). Credit is either left out or carried by the core credit sentence word for word, with no description of your own. A day's expected range is the forecast median day range from core_facts, with its date. A policy rate or 2-year figure is the one in core_facts. Never write "high-conviction", "a clear edge" or the like about a market that is not graded validated rule, and never state the call on a market. Never write that a market moved ON or AFTER a piece of news ("oil rose on a tanker attack"): say what moved, and what printed in the same window.
 7. A NUMBER NEVER TRAVELS ALONE: never write a stock number (a cushion near zero, reserves at a low) without what is flowing beside it. For the money markets, read the gauges through plumbing_read: say whether the Fed is adding and whether the cash is getting through, and say a step changed only when it says changed. A level above the floor on a month-end or mid-month date is the calendar, not a warning.
 
+9. ONE LEAD: the headline and the first of the three come from lead_move or from the day's biggest release, whichever mattered more; when a release came in as expected and moved little, the lead is lead_move. The headline, dek, first item and story all lead with the same thing.
+10. ONE MOVE, ONE STORY: moves_grouped lists markets that moved together. Tell each as one move ("the New Zealand dollar fell against four currencies"), never as separate stories.
+11. SAY IT ONCE: a figure is given in full in one place. The three carry the main figures; the dek hints without repeating them; the story explains how the pieces fit and adds what the three left out; a chapter does not retell a move already told, it adds its own part.
+12. HOW UNUSUAL: when how_unusual has a line for a market you write about, use it: it tells a reader more than the percentage does.
+13. A LEVEL IS SOMETHING TO WATCH, NOT A FORECAST: say a level was "reached" or "not reached". Never "missed", "failed", "not met" or "asked for".
+14. THE LEVEL BELONGS TO ITS ITEM: a watch line and its level are about the market that item is about. If that market has no level in the data, give the release, time or figure that would change the picture and set level to null.
+
 OUTPUT: JSON only, no prose around it, exactly this shape:
 {
  "headline": "the front-page headline, at most 12 words",
  "dek": "two or three sentences under the headline, at most 55 words",
  "three": [ { "title": "at most 10 words", "text": "at most 60 words: what happened, why it matters, in plain English", "watch": "one sentence: the number or level that would change the picture", "level": { "market": "a market key from levels", "price": a price from the data, "side": "above" or "below" } or null } ],   // exactly 3, ranked by importance; give "level" whenever the watch line is a price in one of the levels markets (the next issue checks it)
  "followUp": { "question": "the previous question, shortened", "answer": "at most 60 words: what today's data says about it, or that it is still open" } or null when there is no previous question,
+ "since": [ { "said": "at most 25 words: what the last issue said to watch", "happened": "at most 35 words: what this issue's data shows about it, or that it is still to come" } ],   // one per last_issue item you can answer from the data, at most 3; [] when last_issue is null
  "word": { "term": "one term from today's paper", "text": "at most 50 words: what it means, with today's real number" },
  "story": { "title": "at most 10 words", "text": "at most 180 words: the day's main thread for a reader, rewritten from the desk's story; when story is null (the evening), the day's thread told from the movers, chain, chapters and calendar", "cards": [ { "title": "at most 8 words", "text": "at most 70 words" } ] },   // always written. cards: one per story.stories item, same order, rewritten for a non-trader; [] when story is null
  "chapters": [ { "id": "the chapter id given", "title": "at most 10 words", "text": "at most 130 words: the chapter rewritten for reading" } ],   // one per chapter given, same ids
  "chart": { "key": "one key from charts", "title": "at most 10 words", "caption": "at most 40 words: what the line shows and why it matters today" },   // the Chart of the Day: the series that best supports today's main point
  "signoff": "one short dry closing line, no numbers"
 }
-When last_watch is given, mention in followUp or a Three Things item how last issue's levels fared (condition met or not), plainly. The levels map's options levels (gamma flip, walls) describe where options sit; never call them support or resistance.`;
+When last_watch is given, the page prints it; do not repeat it in the three. The levels map's options levels (gamma flip, walls) describe where options sit; never call them support or resistance.`;
 
 /** The prompt: the pack, and the shape reminder. */
-export function editorPrompt(pack) {
-  return `Today's data for The Helix Letter (${pack.edition.part} edition, ${pack.edition.date}). Write the Letter's words from this and nothing else.\n\n${JSON.stringify(pack)}\n\nReturn the JSON object only.`;
+export function editorPrompt(pack, refused = null) {
+  return `Today's data for The Helix Letter (${pack.edition.part} edition, ${pack.edition.date}). Write the Letter's words from this and nothing else.\n\n${JSON.stringify(pack)}\n\n${refused ? `A first version was refused by the checks (${refused}). Write it again without that.\n\n` : ''}Return the JSON object only.`;
 }
 
-const BUDGET = { headline: 14, dek: 65, title: 12, three: 72, watch: 35, follow: 70, word: 60, story: 200, card: 80, chapter: 150, signoff: 25, caption: 48 };
+const BUDGET = { headline: 14, dek: 65, title: 12, three: 72, watch: 35, follow: 70, word: 60, story: 200, card: 80, chapter: 150, said: 32, happened: 45, signoff: 25, caption: 48 };
 const fit = (s, n) => { const w = String(s ?? '').trim().split(/\s+/); return w.length <= n ? w.join(' ') : w.slice(0, n).join(' ').replace(/[,;:]$/, '') + '…'; };
 
 /**
@@ -175,9 +188,13 @@ export function applyEditor(out, pack, { rules = [], facts = null } = {}) {
     if (mk.has(l.market) && (l.side === 'above' || l.side === 'below') && fin(+l.price) && numberOk(String(+l.price), allowed)) return { market: l.market, price: +l.price, side: l.side };
     dropped.push({ s: clip(JSON.stringify(l), 160), why: 'watch level not in the levels map or the data', where: `three${i}.level` }); return null;
   };
-  const three = (Array.isArray(out?.three) ? out.three : []).slice(0, 3).map((x, i) => ({ title: g(x?.title, BUDGET.title, `three${i}.title`), text: g(x?.text, BUDGET.three, `three${i}.text`), watch: g(x?.watch, BUDGET.watch, `three${i}.watch`), level: levelOf(x?.level, i) })).filter(x => x.title && x.text);
+  const three = (Array.isArray(out?.three) ? out.three : []).slice(0, 3).map((x, i) => ({ title: g(x?.title, BUDGET.title, `three${i}.title`), text: g(x?.text, BUDGET.three, `three${i}.text`), watch: g(x?.watch, BUDGET.watch, `three${i}.watch`), level: levelOf(x?.level, i) })).filter(x => x.title && x.text).map((x, i) => {
+    if (!x.level || aboutMarket(x.level.market, `${x.title} ${x.text}`)) return x;      // the kiwi item of 23 December told readers to watch the euro
+    dropped.push({ s: clip(x.watch, 160), why: `the level is for ${x.level.market}, which the item is not about`, where: `three${i}.level` }); return { ...x, level: null, watch: aboutMarket(x.level.market, x.watch) ? '' : x.watch };
+  });
   if (three.length) f.three = three;
   if (out?.followUp && pack.previous_question) { const a = g(out.followUp.answer, BUDGET.follow, 'followUp'); if (a) f.followUp = { question: clip(pack.previous_question.question, 220), asked: pack.previous_question.asked, answer: a }; }
+  if (pack.last_issue) { const s = (Array.isArray(out?.since) ? out.since : []).slice(0, 3).map((x, i) => ({ said: g(x?.said, BUDGET.said, `since${i}`), happened: g(x?.happened, BUDGET.happened, `since${i}`) })).filter(x => x.said && x.happened); if (s.length) f.since = { said: pack.last_issue.said, items: s }; }
   if (out?.word?.term) { const t = g(out.word.text, BUDGET.word, 'word'); if (t) f.word = { term: clip(out.word.term, 40), text: t }; }
   if (out?.story) {      // with no desk story (the evening) the Editor tells the day's thread from the rest of the pack, no cards
     const t = g(out.story.text, BUDGET.story, 'story');
@@ -191,7 +208,29 @@ export function applyEditor(out, pack, { rules = [], facts = null } = {}) {
   const so = g(out?.signoff, BUDGET.signoff, 'signoff'); if (so && !numbersIn(so).length) f.signoff = so;
   contextGuard(f, rules, dropped);
   consistencyGuard(f, facts, dropped);
+  headlineFallback(f, dropped);
   return { v: EDITOR_VERSION, fields: f, dropped: dropped.slice(0, 40), ok: !!(f.headline && (f.three?.length ?? 0) >= 2) };
+}
+
+/** Is this text about that levels market? */
+const ABOUT = { NQ: /nasdaq/i, SPX500: /S&P/i, GOLD: /\bgold\b/i, EURUSD: /\beuro\b(?!pe)|EUR/i, GBPUSD: /sterling|\bpound\b|GBP/i, USDJPY: /\byen\b|JPY/i };
+export const aboutMarket = (key, text) => (ABOUT[key] ?? new RegExp(String(key).replace(/[^\w]/g, ''), 'i')).test(String(text ?? ''));
+/** One refused front line must not cost the reader the whole edit (the evening of 23 December went out unedited): the first of the three, already checked, becomes the headline. */
+export function headlineFallback(f, dropped = []) { if (!f.headline && (f.three?.length ?? 0) >= 2) { f.headline = f.three[0].title.replace(/[.]$/, ''); dropped.push({ s: clip(f.headline, 160), why: 'the headline was refused: the first of the three stands in', where: 'headline' }); } }
+/** The claims check's high findings taken out part by part. Returns false when a finding cannot be placed (then nothing is published, as before) or too little is left. */
+export function dropClaimed(f, high, dropped = []) {
+  const norm = t => String(t ?? '').toLowerCase().replace(/[^a-z0-9%.]+/g, ' ').trim(), has = (t, q) => { const a = norm(t), b = norm(q); return b.length >= 12 && (a.includes(b) || a.includes(b.slice(0, 60))); };
+  for (const x of high ?? []) {
+    let hit = false; const why = `claims check: ${x.problem}`, out = (where, s) => { hit = true; dropped.push({ s: clip(s, 160), why, where }); };
+    if (has(f.headline, x.quote)) { out('headline', f.headline); delete f.headline; } if (has(f.dek, x.quote)) { out('dek', f.dek); delete f.dek; } if (has([f.headline, f.dek].join('. '), x.quote)) { out('headline', f.headline); delete f.headline; delete f.dek; }
+    if (f.three) f.three = f.three.filter((t, i) => { const bad = has(`${t.title}. ${t.text} ${t.watch ?? ''}`, x.quote); if (bad) out(`three${i}`, t.text); return !bad; });
+    if (f.story && has([f.story.title, f.story.text, ...(f.story.cards ?? []).map(c => `${c.title}: ${c.text}`)].join(' '), x.quote)) { out('story', f.story.text); delete f.story; }
+    for (const [id, c] of Object.entries(f.chapters ?? {})) if (has(`${c.title ?? ''}. ${c.text}`, x.quote)) { out(`ch:${id}`, c.text); delete f.chapters[id]; }
+    if (has(f.followUp?.answer, x.quote)) { out('followUp', f.followUp.answer); delete f.followUp; } if (has(f.word?.text, x.quote)) { out('word', f.word.text); delete f.word; }
+    if (f.since) { f.since.items = f.since.items.filter(s => { const bad = has(`${s.said} ${s.happened}`, x.quote); if (bad) out('since', s.happened); return !bad; }); if (!f.since.items.length) delete f.since; }
+    if (!hit) return false;
+  }
+  headlineFallback(f, dropped); return !!(f.headline && (f.three?.length ?? 0) >= 2);
 }
 
 /**
@@ -203,11 +242,12 @@ export function contextGuard(f, rules, dropped) {
   if (!rules?.length) return;
   const miss = t => missingContext(t, rules), why = m => `missing context: ${m.map(x => `${x.topic} needs ${x.missing.join(', ')}`).join('; ')}`;
   const note = (where, t, m) => dropped.push({ s: clip(t, 160), why: why(m), where });
-  { const t = [f.headline, f.dek].filter(Boolean).join('. '), m = miss(t); if (m.length) { note('headline', t, m); delete f.headline; delete f.dek; } }
+  { const t = [f.headline, f.dek].filter(Boolean).join('. '), m = miss(t); if (m.length) { note('headline', t, m); delete f.dek; if (f.headline && miss(f.headline).length) delete f.headline; } }
   if (f.three) f.three = f.three.filter((x, i) => { const t = [x.title, x.text, x.watch].filter(Boolean).join('. '), m = miss(t); if (m.length) note(`three${i}`, t, m); return !m.length; });
   if (f.story) { const t = [f.story.title, f.story.text, ...(f.story.cards ?? []).map(c => `${c.title}. ${c.text}`)].filter(Boolean).join(' '), m = miss(t); if (m.length) { note('story', t, m); delete f.story; } }
   if (f.chapters) for (const [id, c] of Object.entries(f.chapters)) { const t = `${c.title ?? ''}. ${c.text}`, m = miss(t); if (m.length) { note(`ch:${id}`, t, m); delete f.chapters[id]; } }
   for (const k of ['followUp', 'word', 'chart']) { const t = f[k]?.answer ?? f[k]?.text ?? f[k]?.caption ?? '', m = t ? miss(t) : []; if (m.length) { note(k, t, m); delete f[k]; } }
+  if (f.since) { f.since.items = f.since.items.filter(x => { const t = `${x.said} ${x.happened}`, m = miss(t); if (m.length) note('since', t, m); return !m.length; }); if (!f.since.items.length) delete f.since; }
 }
 
 /**
@@ -218,18 +258,19 @@ export function contextGuard(f, rules, dropped) {
 export function consistencyGuard(f, facts, dropped) {
   if (!facts) return;
   const bad = t => contradictions([['field', t]], facts), note = (where, t, xs) => dropped.push({ s: clip(t, 160), why: `contradicts the core: ${xs.slice(0, 2).map(x => issueLine({ ...x, where })).join(' | ').slice(0, 300)}`, where });
-  { const t = [f.headline, f.dek].filter(Boolean).join('. '), xs = t ? bad(t) : []; if (xs.length) { note('headline', t, xs); delete f.headline; delete f.dek; } }
+  { const t = [f.headline, f.dek].filter(Boolean).join('. '), xs = t ? bad(t) : []; if (xs.length) { note('headline', t, xs); delete f.dek; if (f.headline && bad(f.headline).length) delete f.headline; } }
   if (f.three) f.three = f.three.filter((x, i) => { const t = [x.title, x.text, x.watch].filter(Boolean).join('. '), xs = bad(t); if (xs.length) note(`three${i}`, t, xs); return !xs.length; });
   if (f.story) { const t = [f.story.title, f.story.text, ...(f.story.cards ?? []).map(c => `${c.title}. ${c.text}`)].filter(Boolean).join(' '), xs = bad(t); if (xs.length) { note('story', t, xs); delete f.story; } }
   if (f.chapters) for (const [id, c] of Object.entries(f.chapters)) { const t = `${c.title ?? ''}. ${c.text}`, xs = bad(t); if (xs.length) { note(`ch:${id}`, t, xs); delete f.chapters[id]; } }
   for (const k of ['followUp', 'word', 'chart']) { const t = f[k]?.answer ?? f[k]?.text ?? f[k]?.caption ?? '', xs = t ? bad(t) : []; if (xs.length) { note(k, t, xs); delete f[k]; } }
+  if (f.since) { f.since.items = f.since.items.filter(x => { const t = `${x.said} ${x.happened}`, xs = bad(t); if (xs.length) note('since', t, xs); return !xs.length; }); if (!f.since.items.length) delete f.since; }
 }
 
 /** Quick reading stats for the compare view: words, average sentence length. */
 export function readingStats(fields) {
   const txt = [fields?.dek, ...(fields?.three ?? []).map(x => x.text), fields?.story?.text, ...Object.values(fields?.chapters ?? {}).map(c => c.text)].filter(Boolean).join(' ');
-  const ss = sentences(txt);
-  return { words: words(txt), sentences: ss.length, avgSentence: ss.length ? Math.round(words(txt) / ss.length * 10) / 10 : null };
+  const ss = sentences(txt), where = {}; for (const [k, t] of [['dek', fields?.dek], ['three', (fields?.three ?? []).map(x => x.text).join(' ')], ['story', fields?.story?.text], ['chapters', Object.values(fields?.chapters ?? {}).map(c => c.text).join(' ')]]) for (const x of new Set(numbersIn(t).filter(v => v.includes('.')))) (where[x] ??= []).push(k);
+  return { words: words(txt), sentences: ss.length, avgSentence: ss.length ? Math.round(words(txt) / ss.length * 10) / 10 : null, repeated: Object.entries(where).filter(([, w]) => w.length >= 3).map(([n]) => n) };
 }
 
 /**

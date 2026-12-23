@@ -84,7 +84,7 @@ assert.deepEqual(editorPack({ ...e, board: { up: 5, dn: 8, quiet: 37, n: 50 } })
 const e3 = { ...e, levels: { markets: [{ key: 'EURUSD', name: 'Euro-dollar', price: 1.0777, flip: 1.0827 }] }, charts: { series: { hy: { key: 'hy', name: 'HY', last: 3.65, min: 3, max: 3.65, rank: 100, chg20: 0.35, points: [['2026-10-01', 3]] } }, pick: 'hy' } };
 const p3 = editorPack(e3, null);
 const r3 = applyEditor({ headline: 'H', three: [
-  { title: 'A', text: 'Gold rose 2.6%.', watch: 'Back above 1.0827.', level: { market: 'EURUSD', price: 1.0827, side: 'above' } },
+  { title: 'A', text: 'Gold rose 2.6% while the euro slipped.', watch: 'The euro back above 1.0827.', level: { market: 'EURUSD', price: 1.0827, side: 'above' } },
   { title: 'B', text: 'Gold rose 2.6%.', watch: 'x', level: { market: 'EURUSD', price: 1.2, side: 'above' } },
   { title: 'C', text: 'Gold rose 2.6%.', watch: 'x', level: { market: 'GOLD', price: 2.6, side: 'above' } }],
   chart: { key: 'hy', title: 'Credit', caption: 'The spread is at 3.65%, the top of its window.' } }, p3);
@@ -112,6 +112,13 @@ console.log('helixEditorCore: ok');
   assert.ok(dropped.every(d => /^missing context: funding needs whether the Fed is adding/.test(d.why)), JSON.stringify(dropped));
   const g = { headline: 'Calm day', three: [] }; contextGuard(g, [], []); assert.equal(g.headline, 'Calm day');      // no rules, nothing touched
 }
+// 2026-12-23: the level belongs to its item; a refused headline or a claimed part costs only itself; the last issue is followed up; a move across markets is one entry
+{ const E = await import('./helixEditorCore.js'), P = E.editorPack({ ...e3, since: { from: '2026-12-23-morning', said: 'this morning', items: [{ title: 'A', watch: 'Core PCE at 13:30' }] }, unusual: [{ name: 'Gold', text: 'The widest range by this time of day in 20 trading days' }] });
+  const item = (title, text, watch, level = null) => ({ title, text, watch, level }), base = { headline: 'Gold leads', dek: 'Quiet elsewhere.', three: [item('Kiwi slips', 'The New Zealand dollar fell.', 'Euro-dollar below 1.0827.', { market: 'EURUSD', price: 1.0827, side: 'below' }), item('Gold', 'Gold rose.', 'The next release.'), item('Oil', 'Oil fell.', 'Stocks data.')], since: [{ said: 'Watch core PCE at 13:30', happened: 'It came in as expected.' }] };
+  const a = E.applyEditor(base, P); assert.equal(a.fields.three[0].level, null); assert.ok(!/1\.0827/.test(a.fields.three[0].watch), 'a euro level is not a kiwi story'); assert.equal(a.fields.since.said, 'this morning'); assert.equal(a.fields.since.items.length, 1); assert.equal(P.how_unusual[0].market, 'Gold'); assert.ok(Array.isArray(P.moves_grouped));
+  const b = E.applyEditor({ ...base, headline: 'Gold explodes higher' }, P); assert.equal(b.ok, true, 'one refused headline does not lose the edit'); assert.equal(b.fields.headline, 'Kiwi slips');
+  const c = E.applyEditor(base, P), d = []; assert.equal(E.dropClaimed(c.fields, [{ quote: 'Oil fell. Stocks data', problem: 'overstated' }], d), true); assert.equal(c.fields.three.length, 2); assert.equal(d.length, 1); assert.equal(E.dropClaimed(E.applyEditor(base, P).fields, [{ quote: 'a sentence that is nowhere in it', problem: 'other' }]), false, 'a finding that cannot be placed still withholds everything');
+  assert.match(E.editorPrompt(P, 'headline: hype word'), /first version was refused by the checks \(headline: hype word\)/); assert.ok(!/refused/.test(E.editorPrompt(P))); assert.deepEqual(E.readingStats({ dek: 'Up 3.2%.', three: [{ text: 'Up 3.2%.' }], story: { text: 'Up 3.2%.' } }).repeated, ['3.2']); }
 console.log('helixEditorCore context guard: ok');
 
 // ── QUOTE THE CORE (2026-12-22): the core facts in the pack, and the consistency guard on the Editor's fields ──

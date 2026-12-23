@@ -25,8 +25,9 @@ import { plainMarket, capStarts } from '../terminal/jarvisNames.js';
 import { ARCHIVE_KEY, HIDDEN_KEY, readArchive, readHidden, publishedVideos, mergeVideos } from './helixMediaCore.js';
 import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { londonDate } from '../terminal/mediaCore.js';
-import { editorPack, EDITOR_SYSTEM, editorPrompt, applyEditor, readingStats, EDITOR_VERSION } from './helixEditorCore.js';
+import { editorPack, EDITOR_SYSTEM, editorPrompt, applyEditor, dropClaimed, readingStats, EDITOR_VERSION } from './helixEditorCore.js';
 import { gradeWatch } from './helixLetterData.js';
+import { sinceLast } from './helixLetterLead.js';
 import { correctFields, correctionNote, consistencyRecord } from './helixConsistency.js';
 import { pushOk } from './helixBroadcast.js';
 
@@ -71,14 +72,14 @@ export async function mount(app, deps) {
     if (calls.n >= EDITOR_DAY_CAP) return { ok: false, error: `the editor's budget for today (${EDITOR_DAY_CAP} calls) is used` };
     calls.n++; running.add(e.id);
     // the last issue's watch levels, graded in code against this issue's Levels Map (the Editor is told, and the page prints the result)
-    let graded = [];
-    try { const pe = prevEntry?.id ? await r2.getJSON(editKey(prevEntry.id)).catch(() => null) : null; graded = gradeWatch(pe?.fields?.three, e.levels).map(g => ({ ...g, from: prevEntry.id })); } catch { graded = []; }
+    let graded = [], since = null;
+    try { const pe = prevEntry?.id ? await r2.getJSON(editKey(prevEntry.id)).catch(() => null) : null; since = sinceLast(pe?.fields, prevEntry, e); graded = gradeWatch(pe?.fields?.three, e.levels).map(g => ({ ...g, from: prevEntry.id })); } catch { graded = []; }
     // QUOTE THE CORE (2026-12-22): the day's core facts go into the pack and guard what comes back; none (a read failed) = the Editor runs as before
     let facts = null; try { facts = typeof deps.coreFacts === 'function' ? await deps.coreFacts(e.date) : null; } catch { facts = null; }
-    const t0 = Date.now(), pack = editorPack({ ...e, graded }, prevEntry, facts);
+    const t0 = Date.now(), pack = editorPack({ ...e, graded, since }, prevEntry, facts);
     let rec;
     try {
-      const reply = await deps.callModel({ task: 'helix-letter-editor', system: EDITOR_SYSTEM, prompt: editorPrompt(pack), maxTokens: 16000, label: `helix-letter-editor:${e.id}` });
+      const reply = await deps.callModel({ task: 'helix-letter-editor', system: EDITOR_SYSTEM, prompt: editorPrompt(pack, e.refused ?? null), maxTokens: 16000, label: `helix-letter-editor:${e.id}` });
       const out = deps.parseModelJson ? deps.parseModelJson(reply?.text ?? '') : JSON.parse(String(reply?.text ?? '').replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
       if (!out || typeof out !== 'object') throw new Error(`the editor returned no JSON (stop: ${reply?.stop_reason ?? '?'})`);
       // A NUMBER NEVER TRAVELS ALONE (2026-12-19): the morning story's context rules drop a field that raises funding, credit, positioning or currencies without its context
@@ -89,10 +90,10 @@ export async function mount(app, deps) {
       if (r.ok && typeof deps.publishedClaims === 'function') {
         const f = r.fields, parts = [['headline', [f.headline, f.dek].filter(Boolean).join('. ')], ...(f.three ?? []).map((x, i) => [`three things ${i + 1}: ${x.title}`, `${x.text} ${x.watch ?? ''}`]),
           ['the story', f.story ? `${f.story.text} ${(f.story.cards ?? []).map(c => `${c.title}: ${c.text}`).join(' ')}` : ''], ...Object.entries(f.chapters ?? {}).map(([id, c]) => [`chapter ${id}`, c.text]),
-          ['follow-up', f.followUp?.answer ?? ''], ['word of the day', f.word?.text ?? '']];
+          ['follow-up', f.followUp?.answer ?? ''], ['word of the day', f.word?.text ?? ''], ['since the last issue', (f.since?.items ?? []).map(x => `${x.said} ${x.happened}`).join(' ')]];
         r.claims = await deps.publishedClaims({ date: e.date, what: 'the Helix Letter\'s AI Editor text (headline, three things, story, chapters)', parts, rules, label: `helix-letter-claims:${e.id}` }).catch(err => ({ error: String(err?.message ?? err).slice(0, 200) }));
         const high = (r.claims?.items ?? []).filter(x => x.severity === 'high');
-        if (high.length) { r.ok = false; r.withheld = `claims check: ${high.slice(0, 3).map(x => `${x.problem} "${String(x.quote ?? '').slice(0, 100)}"`).join(' | ')}`; }
+        if (high.length && !dropClaimed(r.fields, high, r.dropped)) { r.ok = false; r.withheld = `claims check: ${high.slice(0, 3).map(x => `${x.problem} "${String(x.quote ?? '').slice(0, 100)}"`).join(' | ')}`; }
       }
       if (graded.length) r.fields.graded = graded;
       rec = { v: r.v, id: e.id, at: new Date().toISOString(), ms: Date.now() - t0, model: reply?.model ?? null, ok: r.ok, fields: r.fields, dropped: r.dropped, stats: readingStats(r.fields), raw: out, claims: r.claims ?? null, withheld: r.withheld ?? null, context: rules.map(x => ({ id: x.id, topic: x.topic })) };
@@ -101,6 +102,18 @@ export async function mount(app, deps) {
     try { await r2.putJSON(editKey(e.id), rec); } catch (err) { rec.storeError = err.message; }
     eds.delete(e.id);
     return rec;
+  }
+  // ONE MORE TRY, THEN TELL THE OWNER (owner 2026-12-23: the evening issue went out unedited and nobody knew). An exception he agreed to the one-try rule for paid models: a single
+  // second call, ten minutes on, inside the same daily cap; the first refusal is told to the Editor. Still nothing: one Telegram line with the reason.
+  const RETRY_MS = deps.editorRetryMs ?? 10 * 60_000;
+  const reasonOf = rec => rec?.withheld ?? rec?.error ?? (rec?.dropped?.length ? `too little survived the checks: ${rec.dropped.slice(0, 3).map(d => `${d.where}: ${d.why}`).join('; ')}` : 'nothing usable came back');
+  async function editWithRetry(e, prev) {
+    const first = await runEditor(e, prev); if (first.ok) return first;
+    await new Promise(r => { const t = setTimeout(r, RETRY_MS); t.unref?.(); });
+    const have = await r2.getJSON(editKey(e.id)).catch(() => null); if (have?.ok) return have;      // written in the meantime (by hand, or the start-up catch-up)
+    const second = await runEditor({ ...e, refused: String(reasonOf(first)).slice(0, 500) }, prev);
+    if (!second.ok && typeof deps.consistencyNote === 'function') await Promise.resolve(deps.consistencyNote(`The Helix Letter ${e.id} went out without its Editor, after two tries. ${String(reasonOf(second)).slice(0, 400)}`)).catch(() => {});
+    return second;
   }
   // CATCH-UP: shortly after start-up, the newest edition gets its edit if it has none (or one from an older brief) (a deploy or a failed call between the POST and the editor). One call at most.
   setTimeout(async () => {
@@ -226,7 +239,7 @@ export async function mount(app, deps) {
       await r2.putJSON(INDEX_KEY, { v: 1, updatedAt: new Date().toISOString(), editions });
       list = null; eds.delete(v.id);
       const mode = await readMode();
-      if (mode !== 'off' && r2On() && DAILY(e)) { const prev = editions.filter(x => DAILY(x) && editionKey(x.id) < editionKey(v.id))[0] ?? null; runEditor(e, prev).catch(() => {}); }   // after the reply: the broadcast does not wait for the editor
+      if (mode !== 'off' && r2On() && DAILY(e)) { const prev = editions.filter(x => DAILY(x) && editionKey(x.id) < editionKey(v.id))[0] ?? null; editWithRetry({ ...e, id: v.id }, prev).catch(() => {}); }   // after the reply: the broadcast does not wait for the editor
       res.json({ ok: true, id: v.id, editions: editions.length, editor: mode });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
