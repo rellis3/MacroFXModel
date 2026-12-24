@@ -5,6 +5,7 @@ Read only on the study: no statistic is recomputed and no verdict depends on thi
 import sys, json; sys.path.insert(0, __file__.replace('\\', '/').rsplit('/', 1)[0]); from lib import *
 import psutil; psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
 DST = OUT/'pulls'
+NEST = {0.5: (.25, .35, .5, 1, 2, 4), 1.0: (.35, .5, 1, 2, 4), 2.0: (.5, 1, 2, 4), 4.0: (1, 2, 4)}      # the swing sizes marked together on each chart (corrected function)
 VIEW = {0.5: (1, 1), 1.0: (5, 5), 2.0: (15, 16), 4.0: (60, 75)}      # swing size -> (minutes per candle drawn, trading days in a stretch)
 
 @njit(cache=True)
@@ -57,6 +58,9 @@ def one(sym):
     o, h, l, c = a['o'], a['h'], a['l'], a['c']
     wall = pd.to_datetime(a['t'], unit='s', utc=True).tz_convert('Europe/London').tz_localize(None).to_numpy().astype('datetime64[s]').astype(np.int64)   # London clock
     dec = 3 if 'JPY' in sym else 5 if sym in FX else 2 if sym == 'GOLD' else 1; k10 = 10**dec
+    piv = {}
+    for z in (.25, .35, .5, 1, 2, 4):
+        q = episodes(o, h, l, c, sig, float(z), LEVS, DEC, 101.0, 200000, True); assert not q[7]; piv[z] = {(int(i), int(k)): float(x) for i, x, k in zip(q[4], q[5], q[6])}; del q
     for ti, th in enumerate(THETAS):
         cap = 400000
         while True:
@@ -92,7 +96,12 @@ def one(sym):
                 P.append([int(D), int(wall[s]), round(float(A[q]), dec + 1), int(wall[b[q]]), round(float(B[q]), dec + 1), int(wall[conf]), int(wall[e]) if closed else 0, int(res[q]) if closed else -1,
                           round(float(mx[q]), 1), int(wall[deep[q]]) if deep[q] < hi else 0, round(float(thr[q]), dec + 1), tch, *fault(h, l, wall, s, int(b[q]), D, A[q], B[q], dec)])
             z = np.flatnonzero((pi >= lo) & (pi < hi))
-            S.append({'name': name, 'bars': bars, 't0': int(T[0]), 'pulls': P, 'swings': [[int(wall[pi[q]]), round(float(pp[q]), dec + 1), int(pk[q])] for q in z]})
+            nest = {}
+            for zz in NEST[th]:
+                for (i, k_), x in piv[zz].items():
+                    if lo <= i < hi: nest[(i, k_)] = (x, zz)            # a point keeps the largest size it counts at
+            nest = [[int(wall[i]), round(x, dec + 1), k_, zz] for (i, k_), (x, zz) in sorted(nest.items())]
+            S.append({'name': name, 'nest': nest, 'bars': bars, 't0': int(T[0]), 'pulls': P, 'swings': [[int(wall[pi[q]]), round(float(pp[q]), dec + 1), int(pk[q])] for q in z]})
         DST.mkdir(parents=True, exist_ok=True)
         json.dump({'sym': sym, 'size': th, 'mins': mins, 'dec': dec, 'sets': S}, open(DST/f'{sym}_{th:g}.json', 'w'), separators=(',', ':'))
     return out

@@ -25,7 +25,7 @@
   .card h2{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
   .row{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-variant-numeric:tabular-nums}.row span:first-child{color:var(--text2)}.row span:last-child{text-align:right}
   .ok{color:var(--good)}.no{color:var(--bad)}.am{color:var(--warn)}.note{color:var(--text3);font-size:12px;margin-top:5px}
-  .mk{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.mk button[aria-pressed=true]{background:var(--blue-bg);border-color:var(--blue)}
+  .mk{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.mk button[aria-pressed=true],#add[aria-pressed=true]{background:var(--blue-bg);border-color:var(--blue)}
   @media(max-width:950px){.main{grid-template-columns:1fr}#box{height:56vh}}
 </style>
 </head>
@@ -36,6 +36,7 @@
   <select id="size" aria-label="Swing size"><option value="0.5">Small swings (half a day's move)</option><option value="1" selected>Normal swings (one day's move)</option><option value="2">Large swings (two days' move)</option><option value="4">Biggest swings (four days' move)</option></select>
   <select id="set" aria-label="Stretch"><option value="0">Newest stretch</option><option value="1">Random stretch</option></select>
   <label><input type="checkbox" id="last"> Final pull of each swing only</label>
+  <label><input type="checkbox" id="nest" checked> Mark swings of every size</label>
   <span class="sp"></span>
   <button id="miss">Show a known miss</button>
   <button id="rand">Random pull</button>
@@ -47,7 +48,7 @@
       <button id="prev">◀ Previous</button><button id="go">▶ Play</button><button id="next">Next ▶</button>
       <input type="range" id="scrub" min="0" value="0" aria-label="Move through the pull">
       <select id="speed" aria-label="Speed"><option value="6">Slow</option><option value="16" selected>Normal</option><option value="50">Fast</option></select>
-      <button id="full">Show all</button><span id="count" class="note"></span>
+      <button id="full">Skip to the end</button><button id="wide">Whole stretch</button><span id="count" class="note"></span>
     </div>
     <div class="note">Keys: ← → previous and next · space play · 1 right · 2 wrong · 3 unsure. Times are London. Each candle keeps the true high and low of its minutes, so a candle can reach past B when price beat B later in that same candle.</div>
   </div>
@@ -55,8 +56,10 @@
     <div class="card"><h2>This pull</h2><div id="facts"></div></div>
     <div class="card"><h2>Did it pick the right high and low?</h2>
       <div class="mk"><button data-m="right">✓ Right</button><button data-m="wrong">✗ Wrong</button><button data-m="unsure">? Unsure</button></div>
+      <button id="add" aria-pressed="false" style="margin-top:6px;width:100%">Mark a swing it missed: click the chart</button>
       <div id="tally" class="note"></div><div style="margin-top:6px;display:flex;gap:6px"><button id="copy">Copy my marks</button><button id="clear">Clear</button></div>
       <div class="note">Saved in this browser only. Copy them to Claude to have the wrong ones looked at.</div></div>
+    <div class="card" id="sizes"><h2>Swings on this chart</h2><div id="szrows"></div><div class="note">A point is labelled with the largest size it counts at. 1 = one normal day's move.</div></div>
     <div class="card"><h2>Checked on every pull in the study</h2><div id="chk"></div></div>
   </div>
 </div>
@@ -64,6 +67,7 @@
 const $ = id => document.getElementById(id), DIR = 'analysis/output/swing-retrace-m1/pulls/';
 const FIBS = [23.6, 38.2, 50, 61.8, 78.6, 88.6], COL = {0: '#9da7b3', 23.6: '#f0883e', 38.2: '#e3b341', 50: '#10b981', 61.8: '#39c5cf', 78.6: '#6b93ff', 88.6: '#b392f0', 100: '#9da7b3'};
 let IX, D, S, bars, times, list = [], at = 0, cur = 0, range = [0, 1], timer = null, missAt = -1, tok = 0;
+const SZ = {0.25: '#7d8590', 0.35: '#b392f0', 0.5: '#39c5cf', 1: '#e3b341', 2: '#f0883e', 4: '#f85149'}, SR = {0.25: 2.5, 0.35: 3.5, 0.5: 4.5, 1: 6, 2: 7.5, 4: 9};
 const cache = {};
 let marks = {}; try { marks = JSON.parse(localStorage.getItem('swingPullMarks') || '{}'); } catch { /* storage blocked: marks last for this visit */ }
 const chart = LightweightCharts.createChart($('chart'), {autoSize: true, layout: {background: {color: '#0d1117'}, textColor: '#9da7b3'}, grid: {vertLines: {color: 'rgba(240,246,252,.05)'}, horzLines: {color: 'rgba(240,246,252,.05)'}},
@@ -130,6 +134,7 @@ function paint() {
   const xa = X(p.tA), xb = X(p.tB), ya = Y(p.A), yb = Y(p.B), k = [xa, xb, ya, yb, cur, at, S === null, $('box').clientWidth].join(); if (k === key) return; key = k;
   if (xa == null || ya == null) { $('ov').innerHTML = ''; return; }
   const now = cur >= range[1] ? Infinity : times[cur], hasB = now >= times[idx(p.tB)], W = $('box').clientWidth - 70; let h = '';
+  if ($('nest').checked && now === Infinity) for (const [t, v, k, z] of S.nest) { const x = X(t), y = Y(v); if (x == null || y == null || x < 0 || x > W) continue; h += `<circle cx="${x}" cy="${y}" r="${SR[z]}" fill="none" stroke="${SZ[z]}" stroke-width="2"/><text x="${x}" y="${y + (k > 0 ? -10 : 18)}" text-anchor="middle" fill="${SZ[z]}">${z}</text>`; }
   const dot = (x, y, t, c, up) => `<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="#0d1117" stroke-width="2"/><text x="${x}" y="${y + (up ? -11 : 19)}" text-anchor="middle" fill="${c}">${t}</text>`;
   if (hasB) {
     const xe = Math.min(W, Math.max(X(p.tE || times[times.length - 1]) + 20, xb + 90));
@@ -142,11 +147,13 @@ function paint() {
     h += dot(xb, yb, 'B', '#6b93ff', p.d > 0);
     if (p.bad) { const x = X(p.tX), y = Y(p.X); h += `<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#f85149" stroke-width="2.5"/><text x="${x}" y="${y + ((p.which === 'end') === (p.d > 0) ? -16 : 24)}" text-anchor="middle" fill="#f85149">true ${(p.which === 'end') === (p.d > 0) ? 'high' : 'low'}</text>`; }
   }
+  for (const k of Object.keys(marks)) if (k.startsWith(miss0())) { const [, , , , t, , pr] = k.split(' '), x = X(+t), y = Y(+pr); if (x != null && now >= +t) h += `<rect x="${x - 9}" y="${y - 9}" width="18" height="18" fill="none" stroke="#f85149" stroke-width="2.5"/>`; }
   h += dot(xa, ya, 'A', '#6b93ff', p.d < 0); $('ov').innerHTML = h;
 }
 chart.timeScale().subscribeVisibleLogicalRangeChange(() => { key = ''; paint(); });
 const mk = p => `${D.sym} ${D.size} ${S.name} ${p.tA} ${p.tB}`;
 function facts(p) {
+  const cn = {}; for (const q of S.nest) cn[q[3]] = (cn[q[3]] || 0) + 1; $('szrows').innerHTML = Object.keys(cn).map(Number).sort((a, b) => b - a).map(z => `<div class="row"><span style="color:${SZ[z]}">○ ${z} of a day's move${z === D.size ? ' (this fib)' : ''}</span><span>${cn[z]}</span></div>`).join('');
   const L = Math.abs(p.B - p.A), r = (a, b, c = '') => `<div class="row"><span>${a}</span><span class="${c}">${b}</span></div>`, u = p.d > 0;
   $('facts').innerHTML = r('Direction', u ? 'Up move, pulling back down' : 'Down move, pulling back up') + r(`A: swing ${u ? 'low' : 'high'}`, `${px(p.A)}<br>${when(p.tA)}`) + r(`B: swing ${u ? 'high' : 'low'}`, `${px(p.B)}<br>${when(p.tB)}`)
     + r('Size of the move', px(L)) + r('Needed to count as a swing', px(p.thr)) + r('Deepest wick', p.tD || p.tE ? p.deep + '%' : 'still open')
@@ -156,7 +163,20 @@ function facts(p) {
     + (p.last ? '' : '<div class="note">Not the final pull of this swing: price later went past B and a new fib was drawn from the same A.</div>');
   const m = marks[mk(p)]; document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); tally();
 }
-function tally() { const v = Object.values(marks), n = x => v.filter(y => y === x).length; $('tally').textContent = v.length ? `Marked ${v.length}: ${n('right')} right, ${n('wrong')} wrong, ${n('unsure')} unsure` : 'Nothing marked yet.'; }
+function tally() { const v = Object.values(marks), n = x => v.filter(y => y === x).length; $('tally').textContent = v.length ? `Marked ${v.length}: ${n('right')} right, ${n('wrong')} wrong, ${n('unsure')} unsure, ${n('missed')} missed swings added` : 'Nothing marked yet.'; }
+const miss0 = () => `missed ${D.sym} ${D.size} ${S.name} `;
+function addMissed(q) {                                    // snaps to the nearest high or low within a few candles of the click; clicking a mark again removes it
+  if (!adding || !q.point || !list.length) return; const i0 = Math.round(chart.timeScale().coordinateToLogical(q.point.x)), v = candles.coordinateToPrice(q.point.y); let best = null;
+  const near = Object.keys(marks).filter(k => k.startsWith(miss0())).find(k => { const [, , , , t, , pr] = k.split(' '), x = chart.timeScale().timeToCoordinate(times[idx(+t)]), y = candles.priceToCoordinate(+pr); return x != null && Math.hypot(x - q.point.x, y - q.point.y) < 14; });
+  if (near) delete marks[near];
+  else {
+    for (let i = Math.max(0, i0 - 8); i <= Math.min(cur >= range[1] ? bars.length - 1 : cur, i0 + 8); i++) for (const [k, pr] of [['H', bars[i].high], ['L', bars[i].low]]) { const e = Math.abs(pr - v); if (!best || e < best.e) best = {e, i, k, pr}; }
+    if (!best) return; const w = bars.slice(Math.max(0, best.i - 8), best.i + 9), hi = best.k === 'H', pr = hi ? Math.max(...w.map(b => b.high)) : Math.min(...w.map(b => b.low)), at_ = w.find(b => (hi ? b.high : b.low) === pr);
+    marks[`${miss0()}${at_.time} ${best.k} ${pr}`] = 'missed';
+  }
+  save(); tally(); key = ''; paint();
+}
+let adding = false;
 const save = () => { try { localStorage.setItem('swingPullMarks', JSON.stringify(marks)); } catch { /* storage blocked */ } };
 function mark(m) { if (!list.length) return; marks[mk(list[at])] = m; save(); show(at + 1); }
 function stop() { clearInterval(timer); timer = null; $('go').textContent = '▶ Play'; }
@@ -166,13 +186,17 @@ function play() {
 }
 const pick = () => load($('sym').value, $('size').value, +$('set').value);
 $('sym').onchange = $('size').onchange = $('set').onchange = pick; $('last').onchange = () => filter(list[at]?.k);
-$('prev').onclick = () => show(at - 1); $('next').onclick = () => show(at + 1); $('go').onclick = play; $('full').onclick = () => { stop(); draw(range[1]); };
+chart.subscribeClick(addMissed);
+$('add').onclick = () => { adding = !adding; $('add').setAttribute('aria-pressed', adding); };
+$('nest').onchange = () => { key = ''; paint(); };
+$('prev').onclick = () => show(at - 1); $('next').onclick = () => show(at + 1); $('go').onclick = play; $('wide').onclick = () => { if (!list.length) return; stop(); let lo = Infinity, hi = -Infinity; for (const b of bars) { lo = Math.min(lo, b.low); hi = Math.max(hi, b.high); } const m = (hi - lo)*.05; yr = [lo - m, hi + m]; draw(range[1]); chart.timeScale().fitContent(); };
+$('full').onclick = () => { stop(); draw(range[1]); };
 $('scrub').oninput = e => { stop(); draw(+e.target.value); };
 $('miss').onclick = () => { if (!IX?.known_faults.length) return; missAt = (missAt + 1) % IX.known_faults.length; const [s, z, i, k] = IX.known_faults[missAt]; $('last').checked = false; load(s, z, i, k); };
 $('rand').onclick = async () => { if (!IX) return; const r = a => a[Math.floor(Math.random()*a.length)]; await load(r(IX.markets), $('size').value, Math.random() < .5 ? 0 : 1); if (list.length) show(Math.floor(Math.random()*list.length)); };
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => mark(b.dataset.m));
 $('copy').onclick = async () => { const t = Object.entries(marks).map(([k, v]) => `${k} ${v}`).join('\n'); try { await navigator.clipboard.writeText(t); $('tally').textContent = 'Copied.'; } catch { prompt('Copy these:', t); } };
-$('clear').onclick = () => { if (confirm('Clear all your marks?')) { marks = {}; save(); facts(list[at]); } };
+$('clear').onclick = () => { if (confirm('Clear all your marks?')) { marks = {}; save(); if (list.length) facts(list[at]); key = ''; } };
 document.addEventListener('keydown', e => { if (/SELECT|INPUT/.test(e.target.tagName) && e.target.type !== 'checkbox') return; const f = {ArrowLeft: () => show(at - 1), ArrowRight: () => show(at + 1), ' ': play, 1: () => mark('right'), 2: () => mark('wrong'), 3: () => mark('unsure')}[e.key]; if (f && list.length) { e.preventDefault(); f(); } });
 (async () => {
   try { IX = await fetch(DIR + 'index.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); } catch (e) { $('say').textContent = 'Could not load the pull list: ' + e.message; return; }
