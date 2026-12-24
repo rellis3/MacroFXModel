@@ -26,7 +26,7 @@ import { ARCHIVE_KEY, HIDDEN_KEY, readArchive, readHidden, publishedVideos, merg
 import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { londonDate } from '../terminal/mediaCore.js';
 import { editorPack, EDITOR_SYSTEM, editorPrompt, editPass, readingStats, EDITOR_VERSION } from './helixEditorCore.js';
-import { gradeWatch } from './helixLetterData.js';
+import { gradeWatch, freshCharts } from './helixLetterData.js';
 import { sinceLast } from './helixLetterLead.js';
 import { correctFields, correctionNote, consistencyRecord } from './helixConsistency.js';
 import { pushOk } from './helixBroadcast.js';
@@ -111,7 +111,11 @@ export async function mount(app, deps) {
   setTimeout(async () => {
     try {
       if (!r2On() || (await readMode()) === 'off') return;
-      const idx = await r2.getJSON(INDEX_KEY).catch(() => null);
+      const idx = await r2.getJSON(INDEX_KEY).catch(() => null), held = await deps.selfJson?.('/api/core/macro-series/points?keys=hy,ig,us2y,us10y,tips,bei,tp10,vix,dxy,sofr').catch(() => null);
+      for (const top of (idx?.editions ?? []).filter(DAILY).sort(newestFirst).slice(0, 2)) {      // their charts first: a close that came in after the issue was built joins the line its caption speaks of
+        const e = await r2.getJSON(`helix/letter/${top.id}.json`).catch(() => null), charts = e?.charts ? freshCharts(e.charts, held, e.date) : null;
+        if (charts && charts !== e.charts) { await r2.putJSON(`helix/letter/${top.id}.json`, { ...e, charts }); eds.delete(top.id); console.log(`[helix-letter] ${top.id}: newer closes added to its charts`); }
+      }
       for (const top of (idx?.editions ?? []).filter(DAILY).sort(newestFirst).slice(0, 2)) {      // the newest two: a morning and an evening
         const have = await r2.getJSON(editKey(top.id)).catch(() => null); if (have?.ok && (have.v ?? 1) >= EDITOR_VERSION) continue; if (have && !have.ok && (have.tries ?? 0) >= 2) continue;      // tried twice (up to four model calls): a restart does not pay again
              // an older brief's edit is written again once

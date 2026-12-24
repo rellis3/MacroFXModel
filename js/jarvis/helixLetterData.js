@@ -155,6 +155,22 @@ export function chartsBlock(j, facts = null) {
 }
 
 /**
+ * A stored edition's charts carried on to the closes that were already out when its Editor wrote (24 December 2026: the caption said the VIX closed at 15.7 on the 23rd and the
+ * line beside it stopped at 17.35 on the 22nd). Only closes dated before the edition's own day, and only where the held series still agrees on the line's last reading.
+ * Returns the new charts block, or the one given when there is nothing to add.
+ */
+export function freshCharts(charts, j, date) {
+  const series = { ...(charts?.series ?? {}) }; let added = false;
+  for (const [key, c] of Object.entries(series)) {
+    const pts = (j?.series?.[key]?.points ?? []).filter(p => Array.isArray(p) && fin(p[1])), same = pts.find(p => p[0] === c.lastDate);
+    const add = same && r(same[1], 3) === c.last ? pts.filter(p => p[0] > c.lastDate && p[0] < date) : []; if (!add.length) continue;
+    const next = chartsBlock({ series: { [key]: { points: [...c.points, ...add] } } })?.series?.[key]; if (!next) continue;
+    series[key] = { ...next, ...(c.core ? { core: c.core } : {}) }; added = true;
+  }
+  return added ? { ...charts, series } : charts;
+}
+
+/**
  * The last issue's watch levels graded against this issue: prevThree = the previous edit's three ([{ level: { market, price, side } }]), levels = this edition's
  * levelsBlock. Each: { market, name, price, side, now, met (true = the condition holds now), title }.
  */

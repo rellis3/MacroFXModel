@@ -317,7 +317,7 @@ const sevenLondon = nowMs => { const d = londonDate(nowMs); for (const off of [0
 registerShowScene({
   id: 'tone', after: 'candles',
   async prepare(api) { const [ml, fl, gp, core, board] = await Promise.all([ok(api.jf('/api/market-live')), ok(api.jf('/api/risk-flags')), ok(api.jf('/api/gpr')), ok(api.jf('/api/core/risk-state')), ok(api.jf('/api/core/ccy-strength'))]); return toneData(ml, fl, gp, core, board); },
-  build(inp, d) { const text = toneText(d); if (!d || !text) return null; return { title: 'Market tone', view: 'globe', cam: { region: 'world' }, text, figure: d.label ? { value: d.label.toUpperCase(), label: `core risk state${d.risk?.closes ? `, closes of ${d.risk.closes}` : ''}` } : null, panel: panel('tone', 'MARKET TONE', 'The core risk state, then today so far: stress flags and currencies', toneHtml(d)) }; },
+  build(inp, d) { const text = toneText(d); if (!d || !text) return null; return { title: 'Market tone', view: 'globe', cam: { region: 'world' }, text, figure: d.label ? { value: d.label.toUpperCase(), label: `core risk state${d.risk?.closes ? `, closes of ${dayWords(d.risk.closes)}` : ''}` } : null, panel: panel('tone', 'MARKET TONE', 'The core risk state, then today so far: stress flags and currencies', toneHtml(d)) }; },
 });
 registerShowScene({
   id: 'wire', after: 'tone',

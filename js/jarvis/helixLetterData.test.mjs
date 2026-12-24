@@ -1,6 +1,6 @@
 // node js/jarvis/helixLetterData.test.mjs
 import assert from 'node:assert/strict';
-import { levelsBlock, positioningBlock, optionsBlock, chartsBlock, gradeWatch, parkinson } from './helixLetterData.js';
+import { levelsBlock, positioningBlock, optionsBlock, chartsBlock, freshCharts, gradeWatch, parkinson } from './helixLetterData.js';
 
 // THE LEVELS MAP: prices from the open and the % moves; options levels only without a data warning
 const sr = { data: { instruments: { EURUSD: { date: '2026-12-11', dayOpen: 1.1, prior: { pdh: 1.105, pdl: 1.095, pdc: 1.099 } }, NQ: { date: '2026-12-11', dayOpen: 20000, prior: {} } } } };
@@ -36,5 +36,13 @@ assert.equal(chartsBlock({ series: {} }), null);
 // THE WATCH LEVELS, graded
 const g = gradeWatch([{ level: { market: 'EURUSD', price: 1.1, side: 'above' } }, { level: { market: 'EURUSD', price: 1.1, side: 'sideways' } }, { level: { market: 'XXX', price: 1, side: 'above' } }, {}], L);
 assert.equal(g.length, 1); assert.equal(g[0].met, true); assert.equal(g[0].now, 1.1011);
+
+// A STORED ISSUE'S CHART: the close that was out before its day joins the line; the day's own close, or a series that no longer agrees, does not
+{
+  const pts = Array.from({ length: 30 }, (_, i) => [`2026-11-${String(i + 1).padStart(2, '0')}`, 16 + (i % 3)]), old = chartsBlock({ series: { vix: { points: pts } } }), last = pts.at(-1);
+  const f = freshCharts(old, { series: { vix: { points: [last, ['2026-12-23', 15.68], ['2026-12-24', 14]] } } }, '2026-12-24');
+  assert.equal(f.series.vix.last, 15.68); assert.equal(f.series.vix.lastDate, '2026-12-23'); assert.equal(f.series.vix.min, 15.68); assert.equal(f.series.vix.points.length, 31); assert.equal(f.pick, old.pick);
+  assert.equal(freshCharts(old, { series: { vix: { points: [[last[0], 99], ['2026-12-23', 15.68]] } } }, '2026-12-24'), old); assert.equal(freshCharts(old, null, '2026-12-24'), old);
+}
 
 console.log('helixLetterData: ok');
