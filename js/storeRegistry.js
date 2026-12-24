@@ -95,6 +95,7 @@ export const STORES = {
   thesis_reality_v1: L('Morning thesis vs evening reality: the book\'s claims laid against the day (written after the evening score on days with a desk run)', 5),
   cb_speech_log_v1: L('Central-bank speech log: each speech scored on the statement scale (js/cbSpeeches.js)', 7, { market: false }),
   release_surprise_log_v1: L('Live surprise reader: high-impact prints, their surprise and playbook (js/surpriseReader.js)', 7),
+  published_check_v1: S('The check after publishing: the last Letter page and same-number checks, and which faults were already told (js/core/publishedCheck.js)', 1, { market: false }),
   desk_alerts_v1: S('Desk alerts: state per watched board, carry/vol history and the alert log (js/deskAlerts.js)', 1, { market: false }),
   desk_news_record_v1: L('News wire reaction record: each read tier-1/2 headline\'s +5 / +30 min move against its read, and the breaking-alert dedupe (js/newsImpact.js; description, not a signal)', 3),
   release_reaction_log_v1: L('Release reactions: each live high-impact print\'s actual +30 min / +4 h move against what history expects (js/releaseReaction.js)', 7),

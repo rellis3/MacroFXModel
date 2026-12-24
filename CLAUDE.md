@@ -72,6 +72,15 @@ every push after yours fails as well.
 
 The full suite is `node scripts/run_tests.mjs` (what CI runs). Files listed in `tests/KNOWN_FAILING.json` don't fail the job.
 
+## After a push that touches Helix, the Letter or a shared number
+
+Green tests and a 200 are not "checked". On 2026-12-24 a session said it was happy, and the Letter's VIX chart still contradicted its own caption.
+
+- Run `node scripts/check_live.mjs`. It waits until your commit is the one running, then runs the site's own check: the newest Letter as its reader sees it, and the
+  VIX, credit and US yields on every route that serves them. Say "checked" only when it prints CLEAN, and say what it does not cover (layout, video, podcasts).
+- The server runs the same check every 10 minutes and sends the owner a Telegram line for a fault (`js/core/publishedCheck.js`). A new kind of fault found by hand is added there.
+- A new route that serves one of those numbers from its own copy is added to `_pcRun` in `server.js`.
+
 ## Laptop: run long research scripts at below-normal priority
 
 The laptop also records the H.E.L.I.X. broadcasts (07:00, 21:00, Sunday 18:00, release specials). On 2 Dec 2026, eight research
