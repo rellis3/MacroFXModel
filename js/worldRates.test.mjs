@@ -1,7 +1,7 @@
 // Tests for js/worldRates.js.   node js/worldRates.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseCbpol, parseCbpolDaily, mergeDaily, worldRates, byIsoNumeric, AREAS, EURO_MEMBERS, overlayOfficial , lastGood } from './worldRates.js';
+import { parseCbpol, parseCbpolDaily, mergeDaily, worldRates, byIsoNumeric, AREAS, EURO_MEMBERS, overlayOfficial , lastGood, parseCbpolBulk, bisSeries } from './worldRates.js';
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 const csv = readFileSync(new URL('../tests/fixtures/world_rates/cbpol_sample.csv', import.meta.url), 'utf8');
 t('parses the real BIS CSV (quoted fields with commas)', () => {
@@ -51,6 +51,16 @@ t('overlayOfficial: a newer own-series rate replaces the lagging BIS one (the Fe
   const old = await read(); assert.equal(old.savedCopy, true); assert.equal(old.fetchedAt, 't0'); assert.equal(old.warning, 'BIS HTTP 503');
   const c = calls; clock = 205; await read(); assert.equal(calls, c, 'not retried before retryMs');
   fail = false; clock = 211; const fresh = await read(); assert.equal(fresh.savedCopy, undefined); assert.equal(fresh.fetchedAt, 't211');
+  n++;
+}
+{
+  const csv = '\uFEFF"FREQ","REF_AREA","TITLE","2026-11","2026-12-18","2026-12-21"\n"M","US","a, b","3.875","",""\n"D","US","a","","3.875","4.125"\n"D","XX","a","","NaN",""\n';
+  const b = parseCbpolBulk(csv, { monthStart: '2025-08', dayStart: '2026-09-15' });
+  assert.deepEqual(b, { monthly: { US: [{ period: '2026-11', rate: 3.875 }] }, daily: { US: [{ period: '2026-12-18', rate: 3.875 }, { period: '2026-12-21', rate: 4.125 }] } });
+  const down = async () => { throw new Error('BIS HTTP 503'); };
+  const r = await bisSeries({ getText: down, getBulkCsv: async () => csv, now: Date.parse('2026-12-24') });
+  assert.equal(r.viaBulk, true); assert.equal(r.lastDay.US, '2026-12-21'); assert.deepEqual(r.byArea.US.at(-1), { period: '2026-12', rate: 4.125 });
+  await assert.rejects(bisSeries({ getText: down, getBulkCsv: async () => { throw new Error('HTTP 404'); } }), /503; BIS bulk file: HTTP 404/);
   n++;
 }
 console.log(`worldRates: ${n} tests passed`);

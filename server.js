@@ -276,6 +276,7 @@ import { chart as _yahooChart } from './js/core/yahoo.js';   // the one Yahoo ch
 import { ffWeek as _calFF, nasdaqEconomic as _calNasdaq, nasdaqEarnings as _calNasdaqEarn, nasdaqEarningsSurprise as _calNasdaqSurprise, finnhubEconomic as _calFinnhub, finnhubEarnings as _calFinnhubEarn, setFfStore as _calSetFfStore } from './js/core/calendarSources.js';   // the one door to the calendars (core layer 0)
 _calSetFfStore({ get: k => kv.get(k), put: (k, v) => kv.put(k, v) });   // the last good ForexFactory week survives a restart (KV ff_week_last_good_v1, 2026-12-09)
 _ecSetImpactRows(() => _readSurpriseStore());   // when ForexFactory refuses, Nasdaq's week is rated with ForexFactory's own impacts from the store's rows (2026-12-12)
+import * as _CC from './js/creditCycle.js';
 import { statFetch as _osFetch, URLS as _osUrls } from './js/core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 import { pubFetch as _pfFetch, URLS as _pfUrls } from './js/core/publisherFiles.js';   // the one door to the issuers' and researchers' files (core layer 0)
 import { buildFlowChain as _buildFlowChain } from './js/flowChainSources.js';
@@ -333,7 +334,7 @@ import * as _RRM from './js/researchRoom.js';   // research rooms: a case shown 
 import * as _RIM from './js/researchImages.js';   // pictures attached to research questions: read once by a vision model, then text
 import { normaliseTrades as _sxNormalise, tearsheet as _sxTearsheet, toolkitCsv as _sxToolkitCsv, terminalCsv as _sxTerminalCsv, liveVsExpected as _sxLiveVsExpected } from './js/systemExports.js';   // §9ac
 import { selectPairs as _psSelect } from './js/pairSelector.js';   // §9ae
-import { WORLD_RATES_URL as _WR_URL, WORLD_RATES_DAILY_URL as _WR_DURL, parseCbpol as _wrParse, parseCbpolDaily as _wrParseD, mergeDaily as _wrMerge, worldRates as _wrBuild, byIsoNumeric as _wrByIso, overlayOfficial as _wrOverlay, lastGood as _wrLastGood, WORLD_RATES_KV as _WR_KV } from './js/worldRates.js';   // §9af
+import { worldRates as _wrBuild, byIsoNumeric as _wrByIso, overlayOfficial as _wrOverlay, lastGood as _wrLastGood, bisSeries as _wrSeries, WORLD_RATES_BULK_URL as _WR_BULK, WORLD_RATES_KV as _WR_KV } from './js/worldRates.js';   // §9af
 import { EM_PAIRS as _EM_PAIRS, emGauges as _emBuild } from './js/emGauges.js';
 import { yieldBoard as _mbYields, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress, overnightToPolicy as _mbOvernightToPolicy } from './js/marketBoards.js';   // §9ag
 import { fetchBund as _yfBund, fetchJgbBoth as _yfJgb, fetchCanada as _yfCanada, fetchAustralia as _yfAustralia, parseValet as _yfValet } from './js/yieldFeeds.js';
@@ -9144,14 +9145,15 @@ async function _policyRatesSeries() {
 // The last good answer is kept in KV (world_rates_last_v1), so a BIS outage after a redeploy still has something to show (js/worldRates.js lastGood).
 const _wrRead = _wrLastGood({
   build: async () => {
-    const d = new Date(); d.setUTCMonth(d.getUTCMonth() - 16);
-    const monthly = _wrParse(await _osFetch(_WR_URL(d.toISOString().slice(0, 7)), { timeoutMs: 45_000, label: 'BIS HTTP' }));
-    // the daily series (last ~100 days) brings the newest month up to the last published day; a failed daily fetch keeps the monthly answer
-    let daily = null; try { const s = new Date(Date.now() - 100 * 86400e3).toISOString().slice(0, 10); daily = _wrParseD(await _osFetch(_WR_DURL(s), { timeoutMs: 45_000 })); } catch { daily = null; }
-    const mg = daily ? _wrMerge(monthly, daily) : { byArea: monthly, lastDay: {} };
+    // the API first; BIS's bulk file (another BIS server) when the API is down (js/worldRates.js bisSeries)
+    const mg = await _wrSeries({
+      getText: u => _osFetch(u, { timeoutMs: 45_000, label: 'BIS HTTP' }),
+      getBulkCsv: async () => _zipReadEntry(await _osFetch(_WR_BULK, { as: 'buffer', timeoutMs: 45_000, label: 'HTTP' }), /\.csv$/i).data.toString('utf8'),
+    });
     const wr = _wrBuild(mg.byArea, { lastDay: mg.lastDay });
     if (!Object.keys(wr.banks).length) throw new Error('BIS sent no central banks');   // never save an empty answer over a good one
-    return { ok: true, fetchedAt: new Date().toISOString(), ...wr, iso: Object.fromEntries(Object.entries(_wrByIso(wr)).map(([k, b]) => [k, b.area])) };
+    return { ok: true, fetchedAt: new Date().toISOString(), ...wr, ...(mg.viaBulk ? { viaBulk: true, source: `${wr.source} (BIS bulk file: the API was down)` } : {}),
+      iso: Object.fromEntries(Object.entries(_wrByIso(wr)).map(([k, b]) => [k, b.area])) };
   },
   load: async () => { const raw = await kv.get(_WR_KV); return raw ? JSON.parse(raw) : null; },
   save: data => kv.put(_WR_KV, JSON.stringify(data)),
@@ -9406,6 +9408,14 @@ app.post('/api/research-pod/quick-test', async (req, res) => {
     } finally { _qtRunning = null; }
   } catch (e) { res.status(502).json({ ok: false, error: e.message, spec }); }
 });
+// The credit cycle: BIS credit gaps and debt service ratios (js/creditCycle.js). Quarterly; named so the macro regime reads it in process.
+const _ccBuild = async () => {
+  const get = async url => _zipReadEntry(await _osFetch(url, { as: 'buffer', timeoutMs: 45_000, label: 'BIS HTTP' }), /\.csv$/i).data.toString('utf8');
+  const [gap, dsr] = await Promise.all([get(_CC.CREDIT_GAP_URL), get(_CC.DSR_URL)]);
+  const b = _CC.creditCycle({ gap: _CC.parseGap(gap), dsr: _CC.parseDsr(dsr) });
+  return { ok: b.rows.length > 0, fetchedAt: new Date().toISOString(), source: 'BIS credit-to-GDP gaps and debt service ratios (private non-financial sector, quarterly)', ...b };
+};
+_mbRoute('/api/credit-cycle', 'creditcycle', 24, _ccBuild);
 _mbRoute('/api/leading-indicators', 'cli', 24, async () => {
   const start = new Date(Date.now() - 3 * 365.25 * 864e5).toISOString().slice(0, 7);
   const csv = await _gbText(_osUrls.oecd('OECD.SDD.STES,DSD_STES@DF_CLI,4.1/USA+EA20+GBR+JPN+AUS+NZL+CAN+CHE+CHN+DEU+IND+BRA+MEX+KOR.M.LI...AA...H', `startPeriod=${start}&dimensionAtObservation=AllDimensions&format=csvfilewithlabels`), 90_000);
@@ -23933,11 +23943,11 @@ async function _coreMacroRegimeStore() {
   if (_mrC.body && Date.now() - _mrC.at < 10 * 60_000) return _mrC.body;
   const MR = await import('./js/core/macroRegime.js'), safe = (k, p) => p.catch(e => { console.warn(`[macro-regime] ${k}:`, e.message); return null; });
   if (Date.now() - _macroRegime.at > 24 * 3600_000) await _refreshRegime().catch(e => console.warn('[macro-regime] regime:', e.message));
-  const [fci, credit, liquidity, fr, flags, surprise, cbPricing, riskState, bc] = await Promise.all([
+  const [fci, credit, liquidity, fr, flags, surprise, cbPricing, riskState, bc, creditCycle] = await Promise.all([
     safe('fci', _mbCached('fciboard', 6, _fciBoardBuild)), safe('credit', _mbCached('credit', 6, _mbCreditBuild)), safe('liquidity', _mbCached('liquidity', 6, _mbLiquidityBuild)),
-    safe('funding', _frRead()), safe('risk flags', computeRiskFlags()), safe('surprise', _coreSzStore()), safe('cb-pricing', _coreCbpStore()), safe('risk-state', _coreRiskStore()), safe('bank credit', _bcRead())]);
+    safe('funding', _frRead()), safe('risk flags', computeRiskFlags()), safe('surprise', _coreSzStore()), safe('cb-pricing', _coreCbpStore()), safe('risk-state', _coreRiskStore()), safe('bank credit', _bcRead()), safe('credit cycle', _mbCached('creditcycle', 24, _ccBuild))]);
   const regime = { now: _macroRegime.now ?? _regimeTable()?.now ?? null, currencies: _macroRegime.currencies ?? null };
-  const body = MR.coreStore({ fci, credit, liquidity, funding: fr?.read ?? null, flags, regime, surprise, cbPricing, riskState, bankCredit: bc?.snap ?? null }, Date.now());
+  const body = MR.coreStore({ fci, credit, liquidity, funding: fr?.read ?? null, flags, regime, surprise, cbPricing, riskState, bankCredit: bc?.snap ?? null, creditCycle }, Date.now());
   _mrC = { at: Date.now(), body };
   return body;
 }

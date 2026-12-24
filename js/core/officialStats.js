@@ -16,7 +16,7 @@ import { pull, hostOf } from './pull.js';
 export const HOSTS = ['www.mof.go.jp', 'api.statistiken.bundesbank.de', 'www.bankofengland.co.uk', 'www.bankofcanada.ca',
   'www.rba.gov.au', 'data-api.ecb.europa.eu', 'data.snb.ch', 'www.rbnz.govt.nz', 'api.riksbank.se', 'data.norges-bank.no',
   // batch 3: BoJ, the statistics offices (ONS, StatCan, Eurostat), the OECD, BIS and IMF, and the UK fiscal documents (OBR, gov.uk)
-  'www.stat-search.boj.or.jp', 'www.ons.gov.uk', 'www150.statcan.gc.ca', 'ec.europa.eu', 'sdmx.oecd.org', 'stats.bis.org', 'api.imf.org',
+  'www.stat-search.boj.or.jp', 'www.ons.gov.uk', 'www150.statcan.gc.ca', 'ec.europa.eu', 'sdmx.oecd.org', 'stats.bis.org', 'data.bis.org', 'api.imf.org',
   'obr.uk', 'www.gov.uk',
   // 2026-12-23: the Australian Bureau of Statistics' release pages and workbooks (js/core/nationalStats.js)
   'www.abs.gov.au',

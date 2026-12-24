@@ -25,6 +25,7 @@ export const ENGINES = {
   'tic-holders': E('/api/tic-holders', 1, 'US Treasury holders by country (TIC major foreign holders: latest month and the change over twelve; holdings by custody location, not flows)', 24 * 80, false),
   'em-gauges': E('/api/em-gauges', 1, 'EM carry gauges', 48),
   'credit-board': E('/api/credit-board', 1, 'Credit board (HY, IG, CCC spreads)', 48),
+  'credit-cycle': E('/api/credit-cycle', 1, 'Credit cycle (BIS credit gaps and debt service ratios)', 24 * 290, false),
   'liquidity-board': E('/api/liquidity-board', 1, 'Liquidity board', 168, false),
   'econ-surprise': E('/api/econ-surprise', 1, 'Economic surprise index', 72),
   'calendar-feed': E('/api/calendar-feed', 1, 'Calendar with actuals', 24, false),

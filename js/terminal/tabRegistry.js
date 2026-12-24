@@ -300,6 +300,7 @@ export const SURFACES = [
   mk('panel.macro.nowcasts', 'panel', 'Macro: nowcasts', 'Macro', null, 'Cleveland Fed CPI and PCE nowcasts and the Atlanta Fed GDPNow'),
   mk('panel.macro.cli', 'panel', 'Macro: leading indicators (OECD)', 'Macro', null, 'the OECD composite leading indicator, its 3-month change and cycle phase by economy'),
   mk('panel.macro.creditspreads', 'panel', 'Macro: credit spreads', 'Macro', null, 'IG, BBB, HY, CCC, euro HY and EM spreads with 20-day change and percentiles'),
+  mk('panel.macro.creditcycle', 'panel', 'Macro: credit cycle (BIS)', 'Macro', null, 'private credit against its long-run trend and the share of income going on debt payments, by economy'),
   mk('panel.macro.fedliq', 'panel', 'Macro: Fed liquidity', 'Macro', null, 'reserves, reverse repo and the Treasury account, with 4 and 13-week changes'),
   mk('panel.macro.plumbing', 'panel', 'Macro: dollar plumbing', 'Macro', null, 'the dollar funding rows with their state, 20-day change and percentile'),
   mk('panel.macro.xccy', 'panel', 'Macro: cross-currency basis', 'Macro', null, 'how dear dollars are to borrow through the FX swap market, per currency'),

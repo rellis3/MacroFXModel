@@ -263,6 +263,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `tic-holders` | 1 | US Treasury holders by country (TIC, monthly; holdings by custody location, not flows): the Money Globe's "Who funds America" mode | /api/tic-holders |
 | `em-gauges` | 1 | EM carry gauges | /api/em-gauges |
 | `credit-board` | 1 | Credit board (HY, IG, CCC spreads) | /api/credit-board |
+| `credit-cycle` | 1 | Credit cycle (BIS credit gaps and debt service ratios) | /api/credit-cycle |
 | `liquidity-board` | 1 | Liquidity board | /api/liquidity-board |
 | `econ-surprise` | 1 | Economic surprise index | /api/econ-surprise |
 | `calendar-feed` | 1 | Calendar with actuals | /api/calendar-feed |

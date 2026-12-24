@@ -27,8 +27,7 @@ export const AREAS = {
 };
 export const EURO_MEMBERS = ['040', '056', '191', '196', '233', '246', '250', '276', '300', '372', '380', '428', '440', '442', '470', '528', '620', '703', '705', '724'];
 
-/** BIS SDMX CSV (quoted fields with commas) → { AREA: [{ period, rate }] } sorted by period. */
-export function parseCbpol(text, re = /^\d{4}-\d{2}$/) {
+function csvRows(text) {
   const rows = [], s = String(text ?? '');
   let i = 0, field = '', row = [], q = false;
   for (; i < s.length; i++) {
@@ -39,6 +38,11 @@ export function parseCbpol(text, re = /^\d{4}-\d{2}$/) {
     else field += c;
   }
   if (field || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+/** BIS SDMX CSV (quoted fields with commas) → { AREA: [{ period, rate }] } sorted by period. */
+export function parseCbpol(text, re = /^\d{4}-\d{2}$/) {
+  const rows = csvRows(text);
   const head = rows[0] ?? [], A = head.indexOf('REF_AREA'), T = head.indexOf('TIME_PERIOD'), V = head.indexOf('OBS_VALUE');
   if (A < 0 || T < 0 || V < 0) throw new Error('BIS CBPOL CSV: unexpected header');
   const out = {};
@@ -132,7 +136,7 @@ export function lastGood({ build, load, save, ttlMs = 12 * 3600e3, retryMs = 30 
   return async () => {
     if (data && now() < due) return data;
     try {
-      data = await build(); due = now() + ttlMs;
+      data = await build(); due = now() + (data.viaBulk ? retryMs : ttlMs);
       await Promise.resolve(save(data)).catch(() => {});
     } catch (e) {
       data ??= await Promise.resolve(load()).catch(() => null);
@@ -141,4 +145,39 @@ export function lastGood({ build, load, save, ttlMs = 12 * 3600e3, retryMs = 30 
     }
     return data;
   };
+}
+
+/** The same dataset as BIS's bulk file, one row per series and one column per month or day: the backup when the API is down. */
+export const WORLD_RATES_BULK_URL = 'https://data.bis.org/static/bulk/WS_CBPOL_csv_col.zip';
+/** Bulk CSV -> { monthly, daily }, each in parseCbpol's shape, from monthStart ('YYYY-MM') and dayStart ('YYYY-MM-DD'). */
+export function parseCbpolBulk(text, { monthStart, dayStart }) {
+  const rows = csvRows(String(text ?? '').replace(/^\uFEFF/, '')), head = rows[0] ?? [], F = head.indexOf('FREQ'), A = head.indexOf('REF_AREA');
+  const cols = (re, start) => head.map((h, i) => [h, i]).filter(([h]) => re.test(h) && h >= start);
+  const want = { M: ['monthly', cols(/^\d{4}-\d{2}$/, monthStart)], D: ['daily', cols(/^\d{4}-\d{2}-\d{2}$/, dayStart)] };
+  if (F < 0 || A < 0 || !want.M[1].length) throw new Error('BIS CBPOL bulk CSV: unexpected header');
+  const out = { monthly: {}, daily: {} };
+  for (const r of rows.slice(1)) {
+    const [key, c] = want[r[F]] ?? []; if (!key || !r[A]) continue;
+    const series = c.map(([period, i]) => ({ period, rate: parseFloat(r[i]) })).filter(x => Number.isFinite(x.rate)).sort((a, b) => a.period.localeCompare(b.period));
+    if (series.length) out[key][r[A]] = series;
+  }
+  return out;
+}
+
+/**
+ * The monthly and daily series, from the API, or from the bulk file when the API's monthly pull fails (a failed daily pull alone keeps the monthly answer).
+ * getText(url) and getBulkCsv() are the caller's downloads. Returns { byArea, lastDay, viaBulk }. When both fail, the error names both.
+ */
+export async function bisSeries({ getText, getBulkCsv, now = Date.now() }) {
+  const d = new Date(now); d.setUTCMonth(d.getUTCMonth() - 16);
+  const monthStart = d.toISOString().slice(0, 7), dayStart = new Date(now - 100 * 86400e3).toISOString().slice(0, 10);
+  let monthly, daily = null, viaBulk = false;
+  try {
+    monthly = parseCbpol(await getText(WORLD_RATES_URL(monthStart)));
+    try { daily = parseCbpolDaily(await getText(WORLD_RATES_DAILY_URL(dayStart))); } catch { daily = null; }
+  } catch (apiErr) {
+    try { ({ monthly, daily } = parseCbpolBulk(await getBulkCsv(), { monthStart, dayStart })); viaBulk = true; }
+    catch (e) { throw new Error(`${apiErr.message}; BIS bulk file: ${e.message}`); }
+  }
+  return { ...(daily ? mergeDaily(monthly, daily) : { byArea: monthly, lastDay: {} }), viaBulk };
 }

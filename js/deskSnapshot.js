@@ -184,7 +184,7 @@ export const FULL_FEEDS = [
   'desk-score/record', 'desk-update', 'desk-quality', 'macro-scorecard', 'rate-diff', 'real-yield', 'cot-state', 'oanda-book/history', 'gpr', 'events', 'trade-watch', 'desk-weekly',
   'policy-rates', 'cb-expectations', 'desk-dayfc', 'pair-select',
   'risk-flags', 'em-gauges', 'world-rates', 'fed-path', 'funding-read?spark=0', 'nowcast', 'bank-credit', 'wider-market', 'chain-extra', 'hedging-summary', 'cot-extremes', 'global-yields',
-  'credit-board', 'liquidity-board', 'term-premium', 'xccy-basis', 'world-stress',
+  'credit-board', 'credit-cycle', 'liquidity-board', 'term-premium', 'xccy-basis', 'world-stress',
   'fair-value', 'leading-indicators', 'commodity-fx', 'carry-vol', 'copper-gold', 'session-heat', 'options-skew', 'speech-drift', 'desk-alerts', 'release-surprises', 'jobs-read',
   'cb-board', 'macro-engines-board', 'rates-board', 'credit-liquidity', 'curve-board', 'regime-board', 'releases-board', 'vol-board', 'vol-clock', 'ccy-strength', 'desk-watch',
   'taylor-board', 'fci-board',   // the Taylor rule per bank (about 6 KB; its CPI, unemployment and futures inputs change under it) and the financial conditions index (about 10 KB)
