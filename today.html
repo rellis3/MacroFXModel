@@ -3936,7 +3936,7 @@ function chainVals(win = 20) {
     return merged;
   }
   const out = {};
-  const fredSrc = { bei: 'bei', us2y: 'us2y', us10y: 'us10y', us30y: 'us30y', real: 'tips', dxy: 'dxy', vix: 'vix', hy: 'hy' };
+  const fredSrc = { bei: 'bei', us2y: 'us2y', us10y: 'us10y', us30y: 'us30y', tp10: 'tp10', real: 'tips', dxy: 'dxy', vix: 'vix', hy: 'hy' };
   for (const [node, key] of Object.entries(fredSrc)) {
     const pts = fredHist?.[key];
     out[node] = Array.isArray(pts) && pts.length ? B.nodeDelta(pts, B.CHAIN_NODES[node], win) : null;
@@ -3971,7 +3971,7 @@ function chainVals(win = 20) {
   try { const pts = crackData?.series; out.crack = Array.isArray(pts) && pts.length ? B.nodeDelta(pts, B.CHAIN_NODES.crack, win) : null; } catch { out.crack = null; }
   return out;
 }
-// The 10Y's 20-day move split by the ACM model into term premium (what holding
+// The 10Y's 20-day move split by the Kim-Wright model into term premium (what holding
 // duration pays: supply, deficits, uncertainty) and the expected Fed path. A
 // reading on the card, not a claim: the split is the model's, by construction.
 function termPremiumSplit(win = 20) {
@@ -4230,7 +4230,7 @@ const CHAIN_POS_FALLBACK = {   // only used if the macroChain module fails to lo
   us2y: [5, 3],   // the front end: its one link runs up-left to the 30Y between the S&P and Nasdaq chips; the crack took its old slot beside oil
 };
 // Short edge labels that fit the gap between boxes; the full name is in the hover.
-const CHAIN_EDGE_LABEL = { 'oil-bei': 'oil→infl.', 'bei-us10y': 'infl.→10Y', 'us10y-real': 'nom→real', 'us2y-us30y': 'front→long', 'real-dxy': 'real→$', 'dxy-audusd': '$→AUD', 'real-gold': 'real→gold', 'dxy-gold': '$→gold', 'dxy-usdjpy': '$→yen', 'real-nq': 'real→growth', 'real-spx': 'real→broad', 'oil-usdcad': 'oil→CAD', 'copper-audusd': 'Cu→AUD', 'vix-usdjpy': 'fear→yen', 'vix-hy': 'fear→HY', 'dxy-btc': '$→BTC', 'funding-dxy': 'fund→$', 'funding-vix': 'fund→fear', 'giltgap-gbpusd': 'gilts→£', 'bundgap-eurusd': 'bunds→€', 'jgbgap-usdjpy': 'JGBs→yen', 'crack-bei': 'crack→infl.', 'hy-nq': 'HY→growth', 'hy-spx': 'HY→broad', 'smh-nq': 'chips→Nasdaq', 'oil-xle': 'oil→energy', 'us10y-xlre': '10Y→property', 'move-vix': 'bond fear→VIX', 'hy-ccc': 'HY→CCC', 'ccc-nq': 'CCC→growth', 'dxy-emdollar': '$→EM FX', 'emdollar-copper': 'EM→Cu', 'emoas-hy': 'EM credit→HY' };
+const CHAIN_EDGE_LABEL = { 'oil-bei': 'oil→infl.', 'bei-us10y': 'infl.→10Y', 'us10y-real': 'nom→real', 'us2y-us30y': 'front→long', 'us2y-dxy': '2Y→$', 'tp10-us10y': 'premium→10Y', 'real-dxy': 'real→$', 'dxy-audusd': '$→AUD', 'real-gold': 'real→gold', 'dxy-gold': '$→gold', 'dxy-usdjpy': '$→yen', 'real-nq': 'real→growth', 'real-spx': 'real→broad', 'oil-usdcad': 'oil→CAD', 'copper-audusd': 'Cu→AUD', 'vix-usdjpy': 'fear→yen', 'vix-hy': 'fear→HY', 'dxy-btc': '$→BTC', 'funding-dxy': 'fund→$', 'funding-vix': 'fund→fear', 'giltgap-gbpusd': 'gilts→£', 'bundgap-eurusd': 'bunds→€', 'jgbgap-usdjpy': 'JGBs→yen', 'crack-bei': 'crack→infl.', 'hy-nq': 'HY→growth', 'hy-spx': 'HY→broad', 'smh-nq': 'chips→Nasdaq', 'oil-xle': 'oil→energy', 'us10y-xlre': '10Y→property', 'move-vix': 'bond fear→VIX', 'hy-ccc': 'HY→CCC', 'ccc-nq': 'CCC→growth', 'dxy-emdollar': '$→EM FX', 'emdollar-copper': 'EM→Cu', 'emoas-hy': 'EM credit→HY' };
 let _chainNodeSel = null, _chainLinkSel = null, _chainQuiet = true;   // quiet links stay drawn (they are the wiring); the legend can hide them. With the re-laid chips they no longer tangle
 function toggleChainQuiet(ev) { ev?.stopPropagation?.(); _chainQuiet = !_chainQuiet; render(); }
 function selectChainNode(key, ev) { ev?.stopPropagation?.(); _chainLinkSel = null; _chainNodeSel = _chainNodeSel === key ? null : key; render(); }
@@ -4240,7 +4240,7 @@ function chainGraphHtml(links) {
   // The domino board: chips with an icon ring, curved links that flow in the
   // direction of cause -> effect when the link is holding, pulse amber when it is
   // broken, and sit as a still dotted grey when an end is inside its noise floor.
-  const PX = 232, PY = 98, BW = 156, BH = 46, OX = 14, OY = 12, R = 14; const ROWS = Math.max(...Object.values(POS).map(p => p[1])) + 1; const W = OX * 2 + PX * 5 + BW, H = OY * 2 + PY * (ROWS - 1) + BH;
+  const PX = 232, PY = 98, BW = 156, BH = 46, OX = 14, OY = 28, R = 14; const ROWS = Math.max(...Object.values(POS).map(p => p[1])) + 1; const W = OX * 2 + PX * 5 + BW, H = OY + 12 + PY * (ROWS - 1) + BH;
   const cx = k => OX + POS[k][0] * PX + BW / 2, cy = k => OY + POS[k][1] * PY + BH / 2;
   const ends = {}; for (const l of links) { if (l.a?.key) ends[l.a.key] = l.a; if (l.b?.key) ends[l.b.key] = l.b; }
   const vcls = { holding: 'hold', broken: 'broke', quiet: 'quiet', unmeasured: 'none', notlive: 'none' };
@@ -4250,12 +4250,14 @@ function chainGraphHtml(links) {
   const showEdge = l => _chainQuiet || l.verdict === 'holding' || l.verdict === 'broken' || l.id === _chainLinkSel || (_chainNodeSel && (l.a?.key === _chainNodeSel || l.b?.key === _chainNodeSel));
   const edges = links.filter(l => POS[l.a?.key] && POS[l.b?.key] && showEdge(l)).map(l => {
     const x0 = cx(l.a.key), y0 = cy(l.a.key), x1 = cx(l.b.key), y1 = cy(l.b.key);
-    const [sx, sy] = clip(x0, y0, x1, y1), [ex, ey] = clip(x1, y1, x0, y0);
+    // a link along the top row with a chip between its ends goes over that chip, so it never reads as two links
+    const over = POS[l.a.key][1] === 0 && POS[l.b.key][1] === 0 && Object.values(POS).some(p => p[1] === 0 && (p[0] - POS[l.a.key][0]) * (p[0] - POS[l.b.key][0]) < 0), top = OY - 15;
+    const [sx, sy] = over ? [x0, OY] : clip(x0, y0, x1, y1), [ex, ey] = over ? [x1, OY] : clip(x1, y1, x0, y0);
     // straight-on links get a gentle curve; diagonals stay straight so a link can
     // never bulge into a chip it does not touch and read as passing through it
     const straightOn = Math.abs(ex - sx) < 2 || Math.abs(ey - sy) < 2; const horiz = Math.abs(ex - sx) >= Math.abs(ey - sy); const h = horiz ? Math.max(30, Math.abs(ex - sx) * 0.4) : 0, v = horiz ? 0 : Math.max(24, Math.abs(ey - sy) * 0.4);
-    const d = straightOn ? `M${sx.toFixed(1)},${sy.toFixed(1)} C${(sx + (horiz ? h * Math.sign(ex - sx) : 0)).toFixed(1)},${(sy + (horiz ? 0 : v * Math.sign(ey - sy))).toFixed(1)} ${(ex - (horiz ? h * Math.sign(ex - sx) : 0)).toFixed(1)},${(ey - (horiz ? 0 : v * Math.sign(ey - sy))).toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}` : `M${sx.toFixed(1)},${sy.toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)}`;
-    const mx = (sx + ex) / 2, my = (sy + ey) / 2; const lbl = CHAIN_EDGE_LABEL[l.id] ?? l.short.replace(/\s*→\s*/g, '→'); const lw = lbl.length * 6.3 + 12;
+    const d = over ? `M${sx.toFixed(1)},${sy} Q${sx.toFixed(1)},${top} ${(sx + 24 * Math.sign(ex - sx)).toFixed(1)},${top} L${(ex - 24 * Math.sign(ex - sx)).toFixed(1)},${top} Q${ex.toFixed(1)},${top} ${ex.toFixed(1)},${ey}` : straightOn ? `M${sx.toFixed(1)},${sy.toFixed(1)} C${(sx + (horiz ? h * Math.sign(ex - sx) : 0)).toFixed(1)},${(sy + (horiz ? 0 : v * Math.sign(ey - sy))).toFixed(1)} ${(ex - (horiz ? h * Math.sign(ex - sx) : 0)).toFixed(1)},${(ey - (horiz ? 0 : v * Math.sign(ey - sy))).toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}` : `M${sx.toFixed(1)},${sy.toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)}`;
+    const mx = (sx + ex) / 2, my = over ? top : (sy + ey) / 2; const lbl = CHAIN_EDGE_LABEL[l.id] ?? l.short.replace(/\s*→\s*/g, '→'); const lw = lbl.length * 6.3 + 12;
     const lean = B.leanOf ? B.leanOf(l) : null; const leanCls = lean ? ` lean ${lean}` : '';
     const title = `${l.textbook}. Today: ${l.verdict}${l.punch ? ' — ' + l.punch : ''}${lean ? ` — leaning ${lean === 'with' ? 'the textbook way' : 'against the textbook'}, inside the noise, not judged` : ''}`;
     return `<g class="ge-g ${vcls[l.verdict]}${leanCls}${_chainLinkSel === l.id ? ' sel' : ''}" onclick="selectChainLink('${l.id}', event)"><title>${esc0(title)} — tap for why</title><path class="ge-halo" d="${d}"/><path class="ge ${vcls[l.verdict]}${leanCls}" d="${d}" marker-end="url(#chain-arrow-${vcls[l.verdict]})"/><rect class="glb" x="${(mx - lw / 2).toFixed(1)}" y="${(my - 8).toFixed(1)}" width="${lw.toFixed(1)}" height="16" rx="8"/><text class="gl ${vcls[l.verdict]}" x="${mx.toFixed(1)}" y="${(my + 3.5).toFixed(1)}" text-anchor="middle">${esc0(lbl)}</text></g>`;
@@ -4285,6 +4287,7 @@ function chainGraphHtml(links) {
     const arr = d => d === 'up' ? '↑' : '↓';
     const status = l.verdict === 'holding' ? `<b style="color:var(--bull)">Holding today.</b> ${esc0(l.a.label)} ${esc0(l.a.text)} ${arr(l.a.dir)} and ${esc0(l.b.label)} ${esc0(l.b.text)} ${arr(l.b.dir)} — ${esc0(l.read ?? '')}`
       : l.verdict === 'broken' ? `<b style="color:var(--amber)">Broken today.</b> ${esc0(l.a.label)} ${esc0(l.a.text)} ${arr(l.a.dir)} but ${esc0(l.b.label)} ${esc0(l.b.text)} ${arr(l.b.dir)}, the wrong way round. ${esc0(l.read ?? '')}`
+      : l.background && l.verdict === 'quiet' ? `<b>Background, not judged.</b> ${esc0(l.read ?? '')}`
       : l.verdict === 'quiet' ? `<b>Quiet today — not judged.</b> ${esc0((l.punch ?? l.read ?? '').replace(/\.?$/, '.'))} A link is only judged when both ends have moved past their noise floors (${esc0(l.a.floorText ?? '')} for ${esc0(A.label)}, ${esc0(l.b.floorText ?? '')} for ${esc0(Bn.label)}); below that a move is noise and the textbook has nothing to answer for.`
       : l.verdict === 'notlive' ? `<b>Not live — not judged.</b> ${esc0(l.read ?? '')}`
       : `<b>No data</b> on one end today.`;
@@ -4307,7 +4310,7 @@ function chainGraphHtml(links) {
     const wg = _chainNodeSel === 'gold' ? whichGold() : null;
     const goldSplit = wg ? `<div style="margin-top:5px"><b>Which gold is trading:</b> <b>${esc0(wg.kind)}</b> — ${esc0(wg.why)}. Four golds (rates, dollar, reserve, fear), one at a time; over 2010–2026 rates gold ${GOLD_SHARES.rates}% of windows, dollar ${GOLD_SHARES.dollar}%, both ${GOLD_SHARES.both}%, neither ${GOLD_SHARES.neither}%.${wg.fear ? ` <b>Fear flag:</b> VIX +${wg.fear.dv} in five sessions with gold ${wg.fear.dg >= 0 ? '+' : ''}${wg.fear.dg}% — tested on 63 spikes (re-run 2026-11-28): no fear bid shown, none ruled out (too small to tell). Look for the rates or dollar leg.` : ' Fear gold, tested: no fear bid shown after a VIX spike, none ruled out (too small to tell).'} <a href="MD files/FOUR_GOLDS.md" target="_blank">FOUR_GOLDS.md</a></div>` : '';
     const bp = v => `${v > 0 ? '+' : ''}${Math.round(v)}bp`;
-    const split = tps ? `<div style="margin-top:5px"><b>Why it moved</b> (the ACM model, not a claim): of the 10-year\u2019s ${bp(tps.fitted)} ${_chainOver(win)}, <b>${bp(tps.tp)}</b> is term premium \u2014 what investors demand for holding duration: supply, deficits, uncertainty \u2014 and <b>${bp(tps.path)}</b> is the expected Fed path. ${Math.abs(tps.tp) > Math.abs(tps.path) ? 'A term-premium move is a supply or credibility story, not a growth story.' : 'A path move is the market re-pricing the Fed: growth and inflation, not supply.'}${_chainNodeSel === 'us30y' ? ' The 30-year has no published split; the 10-year\u2019s is the nearest reading.' : ''} <span class="muted">term premium now ${tps.level != null ? tps.level.toFixed(2) + '%' : '\u2014'} \u00b7 <a href="rates.html" target="_blank">rates.html</a></span></div>` : '';
+    const split = tps ? `<div style="margin-top:5px"><b>Why it moved</b> (the Kim-Wright model, not a claim): of the 10-year\u2019s ${bp(tps.fitted)} ${_chainOver(win)}, <b>${bp(tps.tp)}</b> is term premium \u2014 what investors demand for holding duration: supply, deficits, uncertainty \u2014 and <b>${bp(tps.path)}</b> is the expected Fed path. ${Math.abs(tps.tp) > Math.abs(tps.path) ? 'A term-premium move is a supply or credibility story, not a growth story.' : 'A path move is the market re-pricing the Fed: growth and inflation, not supply.'}${_chainNodeSel === 'us30y' ? ' The 30-year has no published split; the 10-year\u2019s is the nearest reading.' : ''} <span class="muted">term premium now ${tps.level != null ? tps.level.toFixed(2) + '%' : '\u2014'} \u00b7 <a href="rates.html" target="_blank">rates.html</a></span></div>` : '';
     return `<div class="chain-node-card"><span class="x" onclick="selectChainNode(null, event)">close ✕</span><b>${esc0(n.label)}</b>${e?.delta != null ? ` · ${esc0(e.text)} ${_chainOver(win)}${e.basis && e.basis !== 'live' && win === 'live' ? ` (${esc0(e.basis)})` : ''}${e.moved ? '' : ' (inside its noise floor, so quiet)'}` : ''}<br>${esc0(n.what)}${split}${goldSplit}${ways}${from}<div style="margin-top:5px">${today || 'No link on the board touches this today.'}</div><div class="muted" style="font-size:10.5px;margin-top:4px">Tap a link name for the textbook, the why and today\u2019s verdict.</div></div>`;
   })() : '';
   const defs = `<defs>${['hold', 'broke', 'quiet', 'none'].map(c => `<marker id="chain-arrow-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 Z" class="gah ${c}"/></marker>`).join('')}</defs>`;
@@ -4328,6 +4331,7 @@ const CHAIN_ICON = {
   bei: '<path d="M12 3a2 2 0 0 0-2 2v9.5a4 4 0 1 0 4 0V5a2 2 0 0 0-2-2z M12 8v8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/>',
   us2y: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   us10y: '<path d="M3 18 9 11l4 3 8-9 M15 5h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  tp10: '<path d="M4 20h16 M7 20v-7h4v7 M13 20V5h4v15 M9 10V4 M7 6l2-2 2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
   us30y: '<path d="M4 20h16 M5 9h14 M12 3 4 8h16z M7 9v11 M12 9v11 M17 9v11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
   real: '<path d="M12 3v18 M5 8h14 M5 8l-3 6a3 3 0 0 0 6 0z M19 8l-3 6a3 3 0 0 0 6 0z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
   dxy: '<path d="M12 3v18 M16 7.5a4 4 0 0 0-4-2.5H11a3 3 0 0 0 0 6h2a3 3 0 0 1 0 6h-1.5a4 4 0 0 1-3.5-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',

@@ -229,10 +229,11 @@ export function buildChainStats({ series = {}, links = [], nodes = {}, o = STATS
     out[l.id] = { ...linkStats(series[l.from], series[l.to], { label: A.label, unit: A.unit }, { label: B.label, unit: B.unit }, l.sign, o), short: l.short ?? l.id, from: l.from, to: l.to, sign: l.sign, fromUnit: A.unit, toUnit: B.unit };
   }
   const ok = Object.entries(out).filter(([, s]) => s.ok);
-  const breaking = ok.filter(([, s]) => s.trend === 'breaking down' || s.trend === 'weakening')
+  const bg = new Set(links.filter(l => l.background).map(l => l.id));   // background links keep their statistics but never make a list or an alert
+  const breaking = ok.filter(([id]) => !bg.has(id)).filter(([, s]) => s.trend === 'breaking down' || s.trend === 'weakening')
     .sort((a, b) => (a[1].trend === 'breaking down' ? 0 : 1) - (b[1].trend === 'breaking down' ? 0 : 1) || (a[1].trendDelta ?? 0) - (b[1].trendDelta ?? 0))
     .map(([id, s]) => ({ id, short: s.short, trend: s.trend, corr60: s.corr[60]?.now, then60: s.corr[60]?.then, avg60: s.corr[60]?.avg2y, delta: s.trendDelta }));
-  const divergences = ok.filter(([, s]) => fin(s.z) && Math.abs(s.z) >= o.zLine).sort((a, b) => Math.abs(b[1].z) - Math.abs(a[1].z))
+  const divergences = ok.filter(([id]) => !bg.has(id)).filter(([, s]) => fin(s.z) && Math.abs(s.z) >= o.zLine).sort((a, b) => Math.abs(b[1].z) - Math.abs(a[1].z))
     .map(([id, s]) => ({ id, short: s.short, z: s.z, win: s.zWin, line: s.line, alert: Math.abs(s.z) >= o.zAlert, fromDate: s.divergence?.[s.zWin]?.fromDate ?? null, toDate: s.divergence?.[s.zWin]?.toDate ?? null }));
   return { links: out, breaking, divergences, missing };
 }

@@ -59,8 +59,8 @@ console.log('[evaluateChain — verdicts]');
   ok('real→dxy broken, mechanism for the FROM direction (up)', by['real-dxy'].verdict === 'broken' && /risk-premium/.test(by['real-dxy'].read));
   ok('real→gold broken with the credibility sentence', by['real-gold'].verdict === 'broken' && /no counterparty/.test(by['real-gold'].read));
   ok('dxy→gold holding (opposite signs, sign −1)', by['dxy-gold'].verdict === 'holding');
-  ok('vix links quiet when VIX is inside its floor', by['vix-usdjpy'].verdict === 'quiet' && by['vix-hy'].verdict === 'quiet' && /Fear gauge/.test(by['vix-usdjpy'].read));
-  ok('quiet read names the still end', /has not moved/.test(by['vix-usdjpy'].read));
+  ok('vix links quiet when VIX is inside its floor', by['vix-usdjpy'].verdict === 'quiet' && by['vix-hy'].verdict === 'quiet' && /moved past its noise floor/.test(by['vix-hy'].read));
+  ok('quiet read names the still end', /^Fear gauge \(VIX\) has not moved/.test(evaluateChain({ vix: v(1), hy: v(40) }).find(l => l.id === 'vix-hy').read));
   ok('ends carry formatted text and asOf', by['oil-bei'].a.text === '+8.0%' && by['oil-bei'].b.text === '+12bp' && by['oil-bei'].a.asOf === '2026-09-10');
   ok('floor text is ± the floor', by['oil-bei'].a.floorText === '±3.0%');
   ok('expected direction of the TO end follows the sign', by['oil-bei'].expected === 'up' && by['real-gold'].expected === 'down' && by['dxy-gold'].expected === 'up');
@@ -131,7 +131,17 @@ console.log('[chainForPrompt]');
 // ── the seven chips added 2026-10-23 ──
 {
   const v = delta => ({ delta, last: 1 }), byId = (links, id) => links.find(l => l.id === id);
-  ok('31 chips and 33 links, every link joins two known chips', Object.keys(CHAIN_NODES).length === 31 && CHAIN_LINKS.length === 33 && CHAIN_LINKS.every(l => CHAIN_NODES[l.from] && CHAIN_NODES[l.to]));
+  // the three pairs that do not move together often enough to judge (owner 2026-12-24): drawn, never counted, never offered to a writer as held or broken
+  {
+    const ls = evaluateChain({ vix: v(8), usdjpy: v(-4), funding: v(12), dxy: v(-2), hy: v(40) }), bg = ['vix-usdjpy', 'funding-dxy', 'funding-vix'].map(id => byId(ls, id));
+    ok('background links are never held or broken, however far both ends moved', bg.every(l => l.verdict === 'quiet' && l.background && /never counted/.test(l.read) && leanOf(l) === null));
+    const n = summariseChain(ls), txt = chainForPrompt(ls);
+    ok('they are out of the counts and the headline, and the prompt says not judged', n.judged === ls.filter(l => !l.background && ['holding', 'broken'].includes(l.verdict)).length && n.holding === 2 && n.broken === 0 && (txt.match(/BACKGROUND, NOT JUDGED/g) ?? []).length === 3, JSON.stringify(n));
+    ok('no other link is background', CHAIN_LINKS.filter(l => l.background).length === 3);
+    const r = evaluateChain({ us2y: v(20), dxy: v(1.2), tp10: v(-12), us10y: v(15) });
+    ok('Fed path to the dollar holds when both rise; a falling term premium with a rising 10-year is the broken case and says so', byId(r, 'us2y-dxy').verdict === 'holding' && byId(r, 'tp10-us10y').verdict === 'broken' && /expected Fed path/.test(byId(r, 'tp10-us10y').read));
+  }
+  ok('32 chips and 35 links, every link joins two known chips', Object.keys(CHAIN_NODES).length === 32 && CHAIN_LINKS.length === 35 && CHAIN_LINKS.every(l => CHAIN_NODES[l.from] && CHAIN_NODES[l.to]));
   ok('every new chip has a plain-language label, a unit, a floor and an explanation', ['smh', 'xle', 'xlre', 'move', 'ccc', 'emdollar', 'emoas'].every(k => CHAIN_NODES[k] && CHAIN_NODES[k].label.length > 5 && ['pct', 'bp', 'pt'].includes(CHAIN_NODES[k].unit) && CHAIN_NODES[k].floor > 0 && CHAIN_NODES[k].what.length > 40));
   const up = evaluateChain({ smh: v(-9.9), nq: v(-2.2), oil: v(4.4), xle: v(8.7), us10y: v(-17), xlre: v(3.4), hy: v(21), ccc: v(148), dxy: v(0.9), emdollar: v(1.1) });
   ok('chips and the Nasdaq falling together is HOLDING, as the chain should show on a chip-led day', byId(up, 'smh-nq').verdict === 'holding');

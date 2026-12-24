@@ -4746,7 +4746,7 @@ async function _watchInputs() {
   const fredP = await _coreMsDash(kv, { kvSafe: true });
   const fred = fredP ? (fredP?.d ?? fredP) : {};
   const hist = {};
-  await Promise.all(['vix', 'vix3m', 'us2y', 'us10y', 'us30y', 'tips', 'bei', 'hy', 'dxy'].map(async k => { try { const v = await _coreMsRead(kv, k); if (v) hist[k] = v; } catch { /* skipped */ } }));
+  await Promise.all(['vix', 'vix3m', 'us2y', 'us10y', 'us30y', 'tips', 'bei', 'hy', 'dxy', 'tp10'].map(async k => { try { const v = await _coreMsRead(kv, k); if (v) hist[k] = v; } catch { /* skipped */ } }));
   const series = {};
   for (const [k, sym] of Object.entries(_WATCH_SERIES)) {
     try { const bars = await _btFetchD1(sym, 60); series[k] = bars.sort((a, b) => a.date < b.date ? -1 : 1).map(b => ({ date: b.date, value: b.close, high: b.high, low: b.low })); }
@@ -4755,7 +4755,7 @@ async function _watchInputs() {
   }
   // the chain, server-side: same brick as the page
   const vals = {};
-  const fredSrc = { bei: 'bei', us2y: 'us2y', us10y: 'us10y', us30y: 'us30y', real: 'tips', dxy: 'dxy', vix: 'vix', hy: 'hy' };
+  const fredSrc = { bei: 'bei', us2y: 'us2y', us10y: 'us10y', us30y: 'us30y', tp10: 'tp10', real: 'tips', dxy: 'dxy', vix: 'vix', hy: 'hy' };
   for (const [node, key] of Object.entries(fredSrc)) vals[node] = hist[key] ? _chainNodeDelta(hist[key], _CHAIN_NODES[node]) : null;
   for (const node of ['oil', 'gold', 'copper', 'audusd', 'usdcad', 'usdjpy', 'btc', 'nq', 'spx']) vals[node] = series[node] ? _chainNodeDelta(series[node], _CHAIN_NODES[node]) : null;
   // The four nodes the page builds itself and this used to leave null, so six chain links could never fire here:
@@ -42351,7 +42351,7 @@ async function _csSeries() {
   }
   const fred = async id => (await _fredCsv(id)).filter(p => p.date >= since);
   try { const [sofr, iorb, ioer] = await Promise.all(['SOFR', 'IORB', 'IOER'].map(id => fred(id).catch(() => []))); series.funding = _csFunding({ sofr, iorb, ioer }); sources.funding = 'FRED SOFR - IORB/IOER'; } catch (e) { errors.funding = e.message; }
-  for (const [node, id] of [['emdollar', 'DTWEXEMEGS'], ['emoas', 'BAMLEMCBPIOAS']]) { try { series[node] = await fred(id); sources[node] = `FRED ${id}`; } catch (e) { errors[node] = e.message; } }
+  for (const [node, id] of [['emdollar', 'DTWEXEMEGS'], ['emoas', 'BAMLEMCBPIOAS'], ['tp10', 'THREEFYTP10']]) { try { series[node] = await fred(id); sources[node] = `FRED ${id}`; } catch (e) { errors[node] = e.message; } }
   try { const [wti, gasoline, heatingOil] = await Promise.all(['DCOILWTICO', 'DGASNYH', 'DHOILNYH'].map(fred)); series.crack = _crackHistory({ wti, gasoline, heatingOil }).map(r => ({ date: r.date, value: r.crack })); sources.crack = 'FRED EIA spot'; } catch (e) { errors.crack = e.message; }
   try {
     if (!_intlYields.series) await _refreshIntlYields();

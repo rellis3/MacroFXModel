@@ -12,7 +12,7 @@ const VALS = { real: v(9), nq: v(8.4), spx: v(6.3), dxy: v(1.2), gold: v(-3), em
 const links = evaluateChain(VALS, undefined, undefined, 5), sum = summariseChain(links, 5);
 
 test('both layouts hold every chip once, with no crossing link and none under another chip', () => {
-  for (const [L, cols, rows] of [[CHAIN_LAYOUT_TALL, 4, 9], [CHAIN_LAYOUT_PAGE, 6, 6]]) {
+  for (const [L, cols, rows] of [[CHAIN_LAYOUT_TALL, 4, 10], [CHAIN_LAYOUT_PAGE, 6, 6]]) {
   assert.deepEqual(Object.keys(L).sort(), Object.keys(CHAIN_NODES).sort());
   const slots = Object.values(L); assert.equal(new Set(slots.map(String)).size, slots.length); assert.ok(slots.every(([c, r]) => c >= 0 && c < cols && r >= 0 && r < rows));
   const s = layoutScore(L, CHAIN_LINKS.map(l => l.id.split('-'))); assert.equal(s.cross, 0); assert.equal(s.hidden, 0);
@@ -37,6 +37,7 @@ test('a break is said in plain words, with both moves and the usual pattern', ()
 test('counts over several sessions are never called today\'s', () => {
   const o = overWords(5);
   assert.equal(chainPeriod('Today 22 links are holding, 3 are broken.', o), 'Over the last five sessions, 22 links are holding, 3 are broken.');
+  assert.equal(chainPeriod('Tonight 20 links are holding, 3 are broken and 10 are too quiet to judge.', o), 'Over the last five sessions, 20 links are holding, 3 are broken and 10 are too quiet to judge.');
   assert.equal(chainPeriod('Most links are holding today.', o), 'Most links are holding over the last five sessions.');
   assert.equal(chainPeriod('Gold is up today.', o), 'Gold is up today.'); assert.equal(chainPeriod('Today 22 links hold.', overWords(1)), 'Today 22 links hold.'); assert.equal(chainPeriod('Today 22 links hold.', null), 'Today 22 links hold.');
 });

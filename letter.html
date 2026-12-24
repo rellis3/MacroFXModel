@@ -874,7 +874,7 @@ function chainMapSvg(m, tall) {
 function chainMapPic(c) {
   const m = c.map, br = m.breaks ?? [];
   return `<div class="card chpic cmcard"><div class="kick">The chain: what moves what, over ${esc(m.over)}</div><div class="chainkey"><span><b class="cnt" data-n="${c.holding}">${c.holding}</b> held</span><span><b class="cnt d" data-n="${c.broken}">${c.broken}</b> broke</span>${fin(c.quiet) ? `<span><b class="cmk-n">${c.quiet}</b> not judged</span>` : ''}</div>
-    ${chainMapSvg(m, false)}${chainMapSvg(m, true)}<p class="small mu cmkey"><span><i></i>held: both moved the usual way round</span><span><i class="cmk-b"></i>broke: both moved, the wrong way round</span><span><i class="cmk-q"></i>not judged: one side barely moved</span></p>
+    ${chainMapSvg(m, false)}${chainMapSvg(m, true)}<p class="small mu cmkey"><span><i></i>held: both moved the usual way round</span><span><i class="cmk-b"></i>broke: both moved, the wrong way round</span><span><i class="cmk-q"></i>not judged: one side barely moved, or the pair is only shown for background</span></p>
     ${br.length ? `<h3>Where it broke</h3><ul class="cmbr">${br.map(x => `<li><b>${esc(x.t)}</b> ${esc(x.text)}</li>`).join('')}</ul>` : ''}<p class="small mu">Arrows run from the usual cause to the usual effect. A break over a few sessions can be noise: it says the usual link did not show, not what comes next.</p></div>`;
 }
 

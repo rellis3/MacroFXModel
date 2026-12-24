@@ -48,7 +48,7 @@ export function optimise({ seed = Number(process.env.SEED ?? 7), restarts = Numb
     let cur = score(pos).cost, T = 12;
     for (let i = 0; i < steps; i++) {
       T = 12 * (1 - i / steps) + 0.05;
-      const a = keys[Math.floor(rand() * keys.length)], b = keys[Math.floor(rand() * keys.length)]; if (a === b) continue;
+      const a = keys[Math.floor(rand() * keys.length)], b = keys[Math.floor(rand() * keys.length)]; if (a === b || PIN.has(a) || PIN.has(b)) continue;   // a pinned chip never moves
       [pos[a], pos[b]] = [pos[b], pos[a]]; const c2 = score(pos).cost;
       if (c2 <= cur || rand() < Math.exp((cur - c2) / T)) cur = c2; else [pos[a], pos[b]] = [pos[b], pos[a]];
     }

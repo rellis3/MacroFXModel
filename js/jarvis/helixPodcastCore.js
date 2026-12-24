@@ -104,7 +104,7 @@ export function sayMove(text) {
 
 // what a chain node is called out loud (js/macroChain.js CHAIN_NODES keys); anything else: its label without the bracket
 export const SAY_LABEL = {
-  oil: 'oil', bei: 'inflation expectations', us2y: 'the US two-year yield', us10y: 'the US ten-year yield', us30y: 'the US thirty-year yield', real: 'the US real yield',
+  oil: 'oil', bei: 'inflation expectations', us2y: 'the US two-year yield', us10y: 'the US ten-year yield', us30y: 'the US thirty-year yield', tp10: 'the extra pay for holding ten-year debt', real: 'the US real yield',
   dxy: 'the dollar index', audusd: 'the Australian dollar', gold: 'gold', usdjpy: 'dollar-yen', nq: 'the Nasdaq', spx: 'the S&P 500', vix: 'the VIX', hy: 'high-yield credit spreads',
   copper: 'copper', usdcad: 'dollar-Canada', btc: 'bitcoin', eurusd: 'euro-dollar', gbpusd: 'sterling', funding: 'dollar funding costs', smh: 'chip stocks', xle: 'energy stocks',
   xlre: 'property stocks', move: 'bond-market volatility', ccc: 'the riskiest credit', emdollar: 'emerging-market currencies', emoas: 'emerging-market credit', crack: 'refining margins',

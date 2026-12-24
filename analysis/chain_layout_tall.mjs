@@ -2,12 +2,12 @@
 //   node analysis/chain_layout_tall.mjs            -> prints the best found for CHAIN_LAYOUT_TALL (or CHAIN_LAYOUT_PAGE) in js/macroChain.js
 import { CHAIN_LINKS, CHAIN_NODES } from '../js/macroChain.js';
 import { layoutScore } from '../js/chainLayout.js';
-const COLS = Number(process.env.COLS ?? 4), ROWS = Number(process.env.ROWS ?? 9), keys = Object.keys(CHAIN_NODES), links = CHAIN_LINKS.map(l => l.id.split('-'));
+const COLS = Number(process.env.COLS ?? 4), ROWS = Number(process.env.ROWS ?? 10), keys = Object.keys(CHAIN_NODES), links = CHAIN_LINKS.map(l => l.id.split('-'));
 const cost = pos => { const s = layoutScore(pos, links); return 10 * s.cross + 8 * s.hidden + 0.6 * s.len; };
 const rng = seed => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 let best = null;
 for (let rs = 0; rs < Number(process.env.RESTARTS ?? 12); rs++) {
-  const r = rng(700 + rs), cells = Array.from({ length: COLS * ROWS }, (_, i) => keys[i] ?? null);
+  const r = rng(Number(process.env.SEED ?? 700) + rs), cells = Array.from({ length: COLS * ROWS }, (_, i) => keys[i] ?? null);
   for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
   const posOf = () => Object.fromEntries(cells.map((k, i) => [k, [i % COLS, Math.floor(i / COLS)]]).filter(([k]) => k));
   let cur = cost(posOf()); const N = Number(process.env.STEPS ?? 25000);

@@ -24,7 +24,7 @@ export const YAHOO_FALLBACK = {
 };
 
 /** FRED short keys → chain node (today.html fredSrc). */
-export const FRED_NODES = { bei: 'bei', us2y: 'us2y', us10y: 'us10y', us30y: 'us30y', real: 'tips', dxy: 'dxy', vix: 'vix', hy: 'hy' };
+export const FRED_NODES = { bei: 'bei', us2y: 'us2y', us10y: 'us10y', us30y: 'us30y', tp10: 'tp10', real: 'tips', dxy: 'dxy', vix: 'vix', hy: 'hy' };
 export const FRED_KEYS = ['us10y', 'us2y', 'us30y', 'tips', 'bei', 'vix', 'vix3m', 'dxy', 'hy', 'ig', 'sofr', 'iorb', 'ioer', 'tp10', 'fy10'];
 
 const num = v => (v == null || v === '' ? null : Number(v));

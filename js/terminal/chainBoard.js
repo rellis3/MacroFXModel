@@ -63,7 +63,7 @@ export function chainVals(inputs = {}, win = 20) {
   }
   const { fred = {}, ohlc = {}, intl = {}, extra = {}, crack = null } = inputs, out = {};
   const d = (pts, node) => (Array.isArray(pts) && pts.length ? nodeDelta(pts, CHAIN_NODES[node], win) : null);
-  for (const [node, key] of Object.entries({ bei: 'bei', us2y: 'us2y', us10y: 'us10y', us30y: 'us30y', real: 'tips', dxy: 'dxy', vix: 'vix', hy: 'hy' })) out[node] = d(fred[key], node);
+  for (const [node, key] of Object.entries({ bei: 'bei', us2y: 'us2y', us10y: 'us10y', us30y: 'us30y', tp10: 'tp10', real: 'tips', dxy: 'dxy', vix: 'vix', hy: 'hy' })) out[node] = d(fred[key], node);
   for (const node of Object.keys(CHAIN_OHLC)) out[node] = d(ohlc[node], node);
   const fs = fundingSpread(fred); out.funding = fs.length ? d(fs, 'funding') : null;
   for (const [node, key] of [['giltgap', 'gb10y'], ['bundgap', 'de10y'], ['jgbgap', 'jp10y']]) { const g = gapSeries(intl?.[key], fred.us10y); out[node] = g.length ? d(g, node) : null; }
@@ -75,7 +75,7 @@ export function chainVals(inputs = {}, win = 20) {
 /** The evaluated chain for one window. */
 export function chainLinks(inputs, win = 20) { return evaluateChain(chainVals(inputs, win), undefined, undefined, win); }
 
-/** The 10Y's move split by the ACM model into term premium and the expected path (bp). */
+/** The 10Y's move split by the Kim-Wright model into term premium and the expected path (bp). */
 export function termPremiumSplit(fred, win = 20) {
   const tp = fred?.tp10, fy = fred?.fy10; if (!Array.isArray(tp) || !tp.length || !Array.isArray(fy) || !fy.length || win === 'live') return null;
   const stub = { unit: 'bp', floor: 0, dp: 0 }, a = nodeDelta(tp, stub, win), b = nodeDelta(fy, stub, win); if (!a || !b) return null;
@@ -88,7 +88,7 @@ export const winWord = w => (w === 'live' ? (isLiveFrozen() ? 'last session' : '
 export const overWord = w => (w === 'live' ? (isLiveFrozen() ? 'over the last session' : 'since the last close') : w === 1 ? 'over 1 day' : `over ${w} sessions`);
 
 /** Short pill labels that fit between the chips (today.html's, so both pages name a link the same). */
-export const EDGE_LABEL = { 'oil-bei': 'oil→infl.', 'bei-us10y': 'infl.→10Y', 'us10y-real': 'nom→real', 'us2y-us30y': 'front→long', 'real-dxy': 'real→$', 'dxy-audusd': '$→AUD', 'real-gold': 'real→gold', 'dxy-gold': '$→gold', 'dxy-usdjpy': '$→yen', 'real-nq': 'real→growth', 'real-spx': 'real→broad', 'oil-usdcad': 'oil→CAD', 'copper-audusd': 'Cu→AUD', 'vix-usdjpy': 'fear→yen', 'vix-hy': 'fear→HY', 'dxy-btc': '$→BTC', 'funding-dxy': 'fund→$', 'funding-vix': 'fund→fear', 'giltgap-gbpusd': 'gilts→£', 'bundgap-eurusd': 'bunds→€', 'jgbgap-usdjpy': 'JGBs→yen', 'crack-bei': 'crack→infl.', 'hy-nq': 'HY→growth', 'hy-spx': 'HY→broad', 'smh-nq': 'chips→Nasdaq', 'oil-xle': 'oil→energy', 'us10y-xlre': '10Y→property', 'move-vix': 'bond fear→VIX', 'hy-ccc': 'HY→CCC', 'ccc-nq': 'CCC→growth', 'dxy-emdollar': '$→EM FX', 'emdollar-copper': 'EM→Cu', 'emoas-hy': 'EM credit→HY' };
+export const EDGE_LABEL = { 'oil-bei': 'oil→infl.', 'bei-us10y': 'infl.→10Y', 'us10y-real': 'nom→real', 'us2y-us30y': 'front→long', 'us2y-dxy': '2Y→$', 'tp10-us10y': 'premium→10Y', 'real-dxy': 'real→$', 'dxy-audusd': '$→AUD', 'real-gold': 'real→gold', 'dxy-gold': '$→gold', 'dxy-usdjpy': '$→yen', 'real-nq': 'real→growth', 'real-spx': 'real→broad', 'oil-usdcad': 'oil→CAD', 'copper-audusd': 'Cu→AUD', 'vix-usdjpy': 'fear→yen', 'vix-hy': 'fear→HY', 'dxy-btc': '$→BTC', 'funding-dxy': 'fund→$', 'funding-vix': 'fund→fear', 'giltgap-gbpusd': 'gilts→£', 'bundgap-eurusd': 'bunds→€', 'jgbgap-usdjpy': 'JGBs→yen', 'crack-bei': 'crack→infl.', 'hy-nq': 'HY→growth', 'hy-spx': 'HY→broad', 'smh-nq': 'chips→Nasdaq', 'oil-xle': 'oil→energy', 'us10y-xlre': '10Y→property', 'move-vix': 'bond fear→VIX', 'hy-ccc': 'HY→CCC', 'ccc-nq': 'CCC→growth', 'dxy-emdollar': '$→EM FX', 'emdollar-copper': 'EM→Cu', 'emoas-hy': 'EM credit→HY' };
 
 /** One-line pictograms on a 24-unit box (the same marks as today.html, single weight, currentColor). */
 export const CHAIN_ICON = {
@@ -103,6 +103,7 @@ export const CHAIN_ICON = {
   bei: '<path d="M12 3a2 2 0 0 0-2 2v9.5a4 4 0 1 0 4 0V5a2 2 0 0 0-2-2z M12 8v8"/>',
   us2y: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
   us10y: '<path d="M3 18 9 11l4 3 8-9 M15 5h6v6"/>',
+  tp10: '<path d="M4 20h16 M7 20v-7h4v7 M13 20V5h4v15 M9 10V4 M7 6l2-2 2 2"/>',
   us30y: '<path d="M4 20h16 M5 9h14 M12 3 4 8h16z M7 9v11 M12 9v11 M17 9v11"/>',
   real: '<path d="M12 3v18 M5 8h14 M5 8l-3 6a3 3 0 0 0 6 0z M19 8l-3 6a3 3 0 0 0 6 0z"/>',
   dxy: '<path d="M12 3v18 M16 7.5a4 4 0 0 0-4-2.5H11a3 3 0 0 0 0 6h2a3 3 0 0 1 0 6h-1.5a4 4 0 0 1-3.5-2"/>',
@@ -129,7 +130,7 @@ export const CHAIN_ICON = {
 export const VCLS = { holding: 'hold', broken: 'broke', quiet: 'quiet', unmeasured: 'none', notlive: 'none', assumed: 'none' };
 export const VWORD = { holding: 'holding', broken: 'broken', quiet: 'quiet', unmeasured: 'no data', notlive: 'not live', assumed: 'assumed, not judged' };
 /** The verdict word for a link; a live real-yield verdict judged on the 10Y stand-in says it is approximate. */
-export const vword = l => `${VWORD[l?.verdict] ?? l?.verdict ?? ''}${l?.approx ? ' (approx.)' : ''}`;
+export const vword = l => l?.background && l.verdict === 'quiet' ? 'background' : `${VWORD[l?.verdict] ?? l?.verdict ?? ''}${l?.approx ? ' (approx.)' : ''}`;
 
 /**
  * Chips whose number rises when the thing named on the chip FALLS. The EM chip is the Fed's dollar index against EM
@@ -150,8 +151,8 @@ export const shortLabel = n => n.label.replace(/ \(.*\)$/, '').replace('Inflatio
  */
 export function chainSvg(links, { win = 20, nodeSel = null, linkSel = null, showQuiet = true } = {}) {
   if (!links?.length) return '';
-  const POS = CHAIN_LAYOUT, PX = 232, PY = 98, BW = 156, BH = 46, OX = 14, OY = 12, R = 14;
-  const ROWS = Math.max(...Object.values(POS).map(p => p[1])) + 1, W = OX * 2 + PX * 5 + BW, H = OY * 2 + PY * (ROWS - 1) + BH;
+  const POS = CHAIN_LAYOUT, PX = 232, PY = 98, BW = 156, BH = 46, OX = 14, OY = 28, R = 14;
+  const ROWS = Math.max(...Object.values(POS).map(p => p[1])) + 1, W = OX * 2 + PX * 5 + BW, H = OY + 12 + PY * (ROWS - 1) + BH;
   const cx = k => OX + POS[k][0] * PX + BW / 2, cy = k => OY + POS[k][1] * PY + BH / 2;
   // a chip shows its node's OWN latest move (a0/b0); a link's a/b may be re-measured to a common end date for the verdict
   const ends = {}; for (const l of links) { const A = l.a0 ?? l.a, B = l.b0 ?? l.b; if (A?.key) ends[A.key] = A; if (B?.key) ends[B.key] = B; }
@@ -159,13 +160,16 @@ export function chainSvg(links, { win = 20, nodeSel = null, linkSel = null, show
   const clip = (x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, tx = dx ? (BW / 2) / Math.abs(dx) : Infinity, ty = dy ? (BH / 2) / Math.abs(dy) : Infinity, t = Math.min(tx, ty); return [x0 + dx * t, y0 + dy * t]; };
   const show = l => showQuiet || l.verdict === 'holding' || l.verdict === 'broken' || l.id === linkSel || (nodeSel && (l.a?.key === nodeSel || l.b?.key === nodeSel));
   const edges = links.filter(l => POS[l.a?.key] && POS[l.b?.key] && show(l)).map(l => {
-    const [sx, sy] = clip(cx(l.a.key), cy(l.a.key), cx(l.b.key), cy(l.b.key)), [ex, ey] = clip(cx(l.b.key), cy(l.b.key), cx(l.a.key), cy(l.a.key));
+    // a link along the top row with a chip between its ends goes over that chip, so it never reads as two links
+    const over = POS[l.a.key][1] === 0 && POS[l.b.key][1] === 0 && Object.values(POS).some(p => p[1] === 0 && (p[0] - POS[l.a.key][0]) * (p[0] - POS[l.b.key][0]) < 0), top = OY - 15;
+    const [sx, sy] = over ? [cx(l.a.key), OY] : clip(cx(l.a.key), cy(l.a.key), cx(l.b.key), cy(l.b.key)), [ex, ey] = over ? [cx(l.b.key), OY] : clip(cx(l.b.key), cy(l.b.key), cx(l.a.key), cy(l.a.key));
     const straightOn = Math.abs(ex - sx) < 2 || Math.abs(ey - sy) < 2, horiz = Math.abs(ex - sx) >= Math.abs(ey - sy);
     const h = horiz ? Math.max(30, Math.abs(ex - sx) * 0.4) : 0, v = horiz ? 0 : Math.max(24, Math.abs(ey - sy) * 0.4);
-    const d = straightOn
+    const d = over ? `M${sx.toFixed(1)},${sy} Q${sx.toFixed(1)},${top} ${(sx + 24 * Math.sign(ex - sx)).toFixed(1)},${top} L${(ex - 24 * Math.sign(ex - sx)).toFixed(1)},${top} Q${ex.toFixed(1)},${top} ${ex.toFixed(1)},${ey}`
+      : straightOn
       ? `M${sx.toFixed(1)},${sy.toFixed(1)} C${(sx + (horiz ? h * Math.sign(ex - sx) : 0)).toFixed(1)},${(sy + (horiz ? 0 : v * Math.sign(ey - sy))).toFixed(1)} ${(ex - (horiz ? h * Math.sign(ex - sx) : 0)).toFixed(1)},${(ey - (horiz ? 0 : v * Math.sign(ey - sy))).toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`
       : `M${sx.toFixed(1)},${sy.toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)}`;
-    const mx = (sx + ex) / 2, my = (sy + ey) / 2, lbl = EDGE_LABEL[l.id] ?? String(l.short ?? l.id).replace(/\s*→\s*/g, '→'), lw = lbl.length * 6.3 + 12;
+    const mx = (sx + ex) / 2, my = over ? top : (sy + ey) / 2, lbl = EDGE_LABEL[l.id] ?? String(l.short ?? l.id).replace(/\s*→\s*/g, '→'), lw = lbl.length * 6.3 + 12;
     const vc = VCLS[l.verdict] ?? 'none', lean = leanOf(l), sel = linkSel === l.id ? ' sel' : '';
     return `<g class="cg-e ${vc}${lean ? ` lean-${lean}` : ''}${sel}" data-link="${esc(l.id)}" tabindex="0" role="button" aria-label="${esc(`${l.textbook}: ${vword(l)}`)}"><path class="cg-hit" d="${d}"/><path class="cg-glow" d="${d}"/><path class="cg-line" d="${d}" marker-end="url(#cg-ah-${vc})"/><rect class="cg-pill" x="${(mx - lw / 2).toFixed(1)}" y="${(my - 8).toFixed(1)}" width="${lw.toFixed(1)}" height="16" rx="8"/><text class="cg-pt" x="${mx.toFixed(1)}" y="${(my + 3.5).toFixed(1)}" text-anchor="middle">${esc(lbl)}</text></g>`;
   }).join('');

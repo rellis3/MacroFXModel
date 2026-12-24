@@ -7,11 +7,13 @@
 //   Window      four weeks, Wednesday to Wednesday, both ends the same dates (20 sessions, the chain's window). Last print up to 5 days before a missing Wednesday.
 //   Moved       net liquidity by $50bn or more (about 1% of it); each market by the chain's own floor.
 //   Direction   liquidity up: S&P, Nasdaq, bitcoin and gold up; dollar, junk spread, VIX and repo funding down.
-//   Main sample the years every other link was screened on (the drill bundle, from December 2020). Second sample: the longest FRED history before it, for the six FRED holds.
+//   Main sample the years every other link was screened on (the drill bundle, from December 2020). Second sample: the longest FRED history before it, for the five FRED holds.
 //   A LINK PASSES only if all three hold in the main sample:
 //     1. both ends moved in at least 20% of windows   2. it went the textbook way in at least 60% of those
 //     3. that rate beats a shift placebo (liquidity slid against the market by 13+ weeks, wrapped), Holm-corrected over the eight, at 5%
 //   and the second sample, where there is one, must also be above 50%.
+// CORRECTED AFTER THE CODE AUDIT (same day, results seen): Treasury cash is now WDTGAL, the Wednesday level. The first run used WTREGEN, a WEEK AVERAGE, against a Wednesday balance sheet.
+//   No link's pass or fail changed. TGA=WTREGEN reruns the first version. Controls now carry the same eight-way correction, and the second sample is five series, not six.
 //   Control     the same code on links the chain already trusts (junk credit -> S&P, 2-year -> dollar, dollar -> bitcoin). If those do not come out well, the screen is broken or too weak.
 import fs from 'node:fs';
 import { CHAIN_NODES } from '../../js/macroChain.js';
@@ -21,7 +23,7 @@ const csv = id => { const m = new Map(); for (const l of fs.readFileSync(`${dir}
 const col = k => new Map(d.dates.map((x, i) => [x, d.series[k]?.[i]]).filter(p => p[1] != null).map(([a, b]) => [a, +b]));
 const back = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10);
 const at = (m, iso) => { for (let k = 0; k <= 5; k++) { const v = m.get(back(iso, k)); if (Number.isFinite(v)) return v; } return null; };
-const W = csv('WALCL'), T = csv('WTREGEN'), R = csv('RRPONTSYD'); const warn = netLiqUnitWarnings({ walcl: [...W.values()], tga: [...T.values()], rrp: [...R.values()] }); if (warn.length) throw new Error(warn.join('; '));
+const W = csv('WALCL'), T = csv(process.env.TGA ?? 'WDTGAL'), R = csv('RRPONTSYD'); const warn = netLiqUnitWarnings({ walcl: [...W.values()], tga: [...T.values()], rrp: [...R.values()] }); if (warn.length) throw new Error(warn.join('; '));
 const weeks = [...W.keys()].filter(x => x >= '2003-01-01').sort(), NL = new Map(weeks.map(w => [w, netLiquidityBn(W.get(w), T.get(w), at(R, w) ?? (w < '2013-09-01' ? 0 : NaN))]).filter(p => Number.isFinite(p[1])));
 const sofr = csv('SOFR'), iorb = csv('IORB'), fund = new Map([...sofr].map(([k, v]) => [k, v - at(iorb, k)]).filter(([k]) => at(iorb, k) != null));
 const NODE = { ...CHAIN_NODES, nl: { unit: 'pt', floor: 50 } };
@@ -40,7 +42,7 @@ const LONG = { spx: 'SP500', nq: 'NASDAQ100', btc: 'CBBTCUSD', dxy: 'DTWEXBGS', 
 const res = Object.entries(TO).map(([k, s]) => ({ ...run('nl', k, s, NL, S(k), main), before: LONG[k] ? run('nl', k, s, NL, csv(LONG[k]), old, false) : null }));
 const by = [...res].sort((a, b) => a.p - b.p); let run0 = 0; by.forEach((r, i) => { run0 = Math.max(run0, Math.min(1, r.p * (by.length - i))); r.holm = run0; });
 for (const r of res) r.pass = { judged: r.judged >= .2, held: r.held >= .6, placebo: r.holm < .05, before: r.before ? r.before.held > .5 : null }, r.link_ok = r.pass.judged && r.pass.held && r.pass.placebo && r.pass.before !== false;
-const control = [['hy', 'spx', -1], ['us2y', 'dxy', 1], ['dxy', 'btc', -1]].map(([a, b, s]) => run(a, b, s, S(a), S(b), main));
+const control = [['hy', 'spx', -1], ['us2y', 'dxy', 1], ['dxy', 'btc', -1]].map(([a, b, s]) => run(a, b, s, S(a), S(b), main)).map(r => ({ ...r, holm: Math.min(1, r.p * res.length) }));
 const pc = v => (v == null ? '-' : `${Math.round(v * 100)}%`);
 for (const r of [...res, ...control]) console.log(r.link.padEnd(12), r.first, r.last, `n ${r.n} judged ${pc(r.judged)} (${r.j}) held ${pc(r.held)} placebo ${pc(r.placeboMean)} / 95th ${pc(r.placebo95)} p ${r.p.toFixed(3)}${r.holm != null ? ` holm ${r.holm.toFixed(3)}` : ''} r ${r.corr.toFixed(2)}`, r.before ? `| before ${r.before.first}: judged ${pc(r.before.judged)} held ${pc(r.before.held)} r ${r.before.corr.toFixed(2)}` : '', r.link_ok != null ? (r.link_ok ? 'PASS' : 'no') : 'control');
-fs.writeFileSync(new URL('../../analysis/output/fed-liquidity-chain-link/results.json', import.meta.url), JSON.stringify({ study: 'fed-liquidity-chain-link', status: 'EXPLORATORY', run: '2026-12-24', deterministic: true, links: res, control }, null, 1));
+fs.writeFileSync(new URL('../../analysis/output/fed-liquidity-chain-link/results.json', import.meta.url), JSON.stringify({ study: 'fed-liquidity-chain-link', status: 'EXPLORATORY', run: '2026-12-24', deterministic: true, tga: process.env.TGA ?? 'WDTGAL', links: res, control }, null, 1));

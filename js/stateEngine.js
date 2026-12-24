@@ -37,6 +37,7 @@ export const DRIVERS = { id: 'drivers', label: 'Real assets & drivers', nodes: [
  */
 export const LINK_EVIDENCE = {
   'oil-bei':      ['oil-to-breakevens'],
+  'us2y-dxy':     ['yields-to-fx-direction', 'yield-ladder-eurusd'],
   'real-dxy':     ['yields-to-fx-direction', 'yield-ladder-eurusd'],
   'bundgap-eurusd': ['yields-to-fx-direction', 'rates-spread-asset-lead', 'spread-episodes-eurusd'],
   'giltgap-gbpusd': ['yields-to-fx-direction', 'rates-spread-asset-lead'],

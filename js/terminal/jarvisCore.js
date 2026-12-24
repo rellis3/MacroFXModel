@@ -184,7 +184,7 @@ export function memoryState(rssMB, limitMB) {
  */
 export const GEO = {
   oil: [26.0, 49.7, 'Saudi Arabia'], crack: [29.7, -95.0, 'Houston'], xle: [30.6, -97.0, 'Texas'],
-  bei: [39.6, -76.2, 'Washington'], us2y: [38.9, -77.0, 'Washington'], us10y: [37.6, -78.6, 'Washington'], us30y: [38.5, -75.4, 'Washington'], real: [40.2, -78.4, 'Washington'], funding: [40.7, -74.0, 'New York Fed'],
+  bei: [39.6, -76.2, 'Washington'], us2y: [38.9, -77.0, 'Washington'], us10y: [37.6, -78.6, 'Washington'], us30y: [38.5, -75.4, 'Washington'], tp10: [36.4, -76.9, 'Washington'], real: [40.2, -78.4, 'Washington'], funding: [40.7, -74.0, 'New York Fed'],
   dxy: [41.3, -72.6, 'New York'], spx: [40.3, -73.6, 'New York'], hy: [42.4, -71.4, 'Boston'], ccc: [41.0, -75.4, 'New York'],
   vix: [41.9, -87.6, 'Chicago'], move: [43.4, -86.0, 'Chicago'], nq: [37.8, -122.4, 'San Francisco'], smh: [37.3, -121.9, 'Silicon Valley'], xlre: [34.0, -118.2, 'Los Angeles'],
   gold: [-26.2, 28.0, 'Witwatersrand'], copper: [-23.6, -68.9, 'Chile'], audusd: [-33.9, 151.2, 'Sydney'], usdcad: [45.4, -75.7, 'Ottawa'], usdjpy: [35.7, 139.7, 'Tokyo'], jgbgap: [37.2, 141.4, 'Japan'],
@@ -216,7 +216,7 @@ export function greatArc(a, b, t, lift = 0.25) {
 /** The theme each chain node belongs to; the bubble view groups by it. */
 export const THEME = {
   oil: 'Energy', crack: 'Energy', xle: 'Energy',
-  bei: 'Rates', us2y: 'Rates', us10y: 'Rates', us30y: 'Rates', real: 'Rates', funding: 'Rates', move: 'Rates', giltgap: 'Rates', bundgap: 'Rates', jgbgap: 'Rates',
+  bei: 'Rates', us2y: 'Rates', us10y: 'Rates', us30y: 'Rates', tp10: 'Rates', real: 'Rates', funding: 'Rates', move: 'Rates', giltgap: 'Rates', bundgap: 'Rates', jgbgap: 'Rates',
   dxy: 'Currencies', usdjpy: 'Currencies', audusd: 'Currencies', usdcad: 'Currencies', eurusd: 'Currencies', gbpusd: 'Currencies',
   spx: 'Equities', nq: 'Equities', smh: 'Equities', xlre: 'Equities', vix: 'Risk', hy: 'Credit', ccc: 'Credit', emdollar: 'Credit', emoas: 'Credit',
   gold: 'Metals and crypto', copper: 'Metals and crypto', btc: 'Metals and crypto',

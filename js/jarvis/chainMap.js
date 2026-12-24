@@ -5,11 +5,11 @@
 import { CHAIN_NODES, CHAIN_LAYOUT_PAGE, CHAIN_LAYOUT_TALL } from '../macroChain.js';
 
 /** Names a reader outside the desk follows, short enough for a chip on a phone. A node with none here uses its own label. */
-export const MAP_NAME = { oil: 'Oil', bei: 'Expected infl.', us2y: 'US 2-year', us10y: 'US 10-year', us30y: 'US 30-year', real: 'Real yield', dxy: 'Dollar', gold: 'Gold', copper: 'Copper', audusd: 'AUD/USD', usdcad: 'USD/CAD', usdjpy: 'USD/JPY',
+export const MAP_NAME = { oil: 'Oil', bei: 'Expected infl.', us2y: 'US 2-year', us10y: 'US 10-year', us30y: 'US 30-year', tp10: 'Term premium', real: 'Real yield', dxy: 'Dollar', gold: 'Gold', copper: 'Copper', audusd: 'AUD/USD', usdcad: 'USD/CAD', usdjpy: 'USD/JPY',
   vix: 'Fear (VIX)', hy: 'Junk credit', nq: 'Nasdaq', spx: 'S&P 500', funding: 'Repo funding', smh: 'Chip makers', xle: 'Energy shares', xlre: 'Property', move: 'Bond fear', ccc: 'Riskiest credit', emdollar: 'EM currencies', emoas: 'EM credit',
   crack: 'Fuel margin', giltgap: 'UK-US gap', bundgap: 'German-US gap', jgbgap: 'Japan-US gap', gbpusd: 'GBP/USD', eurusd: 'EUR/USD', btc: 'Bitcoin' };
 /** The same things inside a sentence: "The real yield rose 9 bp". */
-const SAY = { oil: 'oil', bei: 'expected inflation', us2y: 'the US 2-year yield', us10y: 'the US 10-year yield', us30y: 'the US 30-year yield', real: 'the US real yield', dxy: 'the dollar', gold: 'gold', copper: 'copper', audusd: 'the Australian dollar against the US dollar',
+const SAY = { oil: 'oil', bei: 'expected inflation', us2y: 'the US 2-year yield', us10y: 'the US 10-year yield', us30y: 'the US 30-year yield', tp10: 'the extra pay for holding US 10-year debt', real: 'the US real yield', dxy: 'the dollar', gold: 'gold', copper: 'copper', audusd: 'the Australian dollar against the US dollar',
   usdcad: 'the US dollar against the Canadian dollar', usdjpy: 'the dollar against the yen', vix: 'the VIX fear gauge', hy: 'the junk-bond credit spread', nq: 'the Nasdaq', spx: 'the S&P 500', funding: 'the cost of overnight cash over its floor', smh: 'chip makers\' shares',
   xle: 'energy shares', xlre: 'property shares', move: 'the bond market\'s fear gauge', ccc: 'the credit spread on the riskiest borrowers', emdollar: 'the dollar against emerging-market currencies', emoas: 'the emerging-market credit spread', crack: 'the margin on refining fuel',
   giltgap: 'the gap between UK and US 10-year yields', bundgap: 'the gap between German and US 10-year yields', jgbgap: 'the gap between Japanese and US 10-year yields', gbpusd: 'the pound against the dollar', eurusd: 'the euro against the dollar', btc: 'Bitcoin' };
@@ -49,5 +49,5 @@ export function chainMap(links, win) {
 export function chainPeriod(text, over) {
   if (!over || over === 'the last day' || typeof text !== 'string') return text;
   const n = '(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|most|all)\\b[^.]{0,40}\\b(?:links?|pairs?|pairings?|connections?)\\b';
-  return text.replace(new RegExp(`\\bToday,? (?=${n})`, 'g'), `Over ${over}, `).replace(new RegExp(`(\\b${n}[^.]*?),? today(?=[,.;])`, 'gi'), `$1 over ${over}`);
+  return text.replace(new RegExp(`\\b(?:Today|Tonight|This morning|This evening),? (?=${n})`, 'g'), `Over ${over}, `).replace(new RegExp(`(\\b${n}[^.]*?),? (?:today|tonight|this morning|this evening)(?=[,.;])`, 'gi'), `$1 over ${over}`);
 }

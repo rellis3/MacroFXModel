@@ -294,7 +294,7 @@ export const SURFACES = [
   mk('panel.macro.analogues', 'panel', 'Macro: has this happened before? (analogue days)', 'Terminal features', null, 'past days that looked like today on a chosen set of markets (rates and gold, equities and fear, credit, the vol curve), de-clustered, with what followed shown as a spread and a warning when every match is one stretch of history; description only'),
   mk('panel.macro.ratesboard', 'panel', 'Macro: rates and policy board', 'Macro', null, 'the curve now against a week and a month ago, slopes, the policy path beside the curve and the 2Y-proxy reconciliation'),
   mk('panel.macro.globalyields', 'panel', 'Macro: global yields', 'Macro', null, '2-year and 10-year government yields by country, changes and the 2y gap to the US'),
-  mk('panel.macro.termprem', 'panel', 'Macro: US 10-year term premium', 'Macro', null, 'the ACM split of the 10-year into expected rates and term premium'),
+  mk('panel.macro.termprem', 'panel', 'Macro: US 10-year term premium', 'Macro', null, 'the Kim-Wright split of the 10-year into expected rates and term premium'),
   mk('panel.macro.engines', 'panel', 'Macro: macro engines heatmap', 'Macro', null, 'eight currencies by eight indicators (labour, inflation, growth and more), with a drawer per reading'),
   mk('panel.macro.scorecard', 'panel', 'Macro: macro scorecard', 'Macro', null, 'the composite of rates, inflation, growth and labour by currency'),
   mk('panel.macro.nowcasts', 'panel', 'Macro: nowcasts', 'Macro', null, 'Cleveland Fed CPI and PCE nowcasts and the Atlanta Fed GDPNow'),

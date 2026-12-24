@@ -82,12 +82,12 @@ test('story: the broken links, biggest combined move first, each with its words;
 });
 test('core pulse and readout', () => {
   assert.ok(pulseRate(0) > 0); assert.ok(pulseRate(3) > pulseRate(1)); assert.equal(pulseRate(50), pulseRate(6)); assert.equal(pulseRate(undefined), pulseRate(0));
-  const B = bars(G), m = Object.values(B).filter(b => b.moved).length; assert.equal(readout(SUM, B), `3 links broken · ${m} markets beyond their noise`);
+  const B = bars(G), m = Object.values(B).filter(b => b.moved).length; assert.equal(readout(SUM, B), `4 links broken · ${m} markets beyond their noise`);
   assert.equal(readout({ broken: 1 }, { a: { moved: true } }), '1 link broken · 1 market beyond its noise'); assert.equal(readout(null, null), '0 links broken · 0 markets beyond their noise');
 });
 test('script: names the broken links in plain words, 2-4 sentences, says description, never a forecast word', () => {
   const B = bars(G), t = reactorScript(SUM, storyStops(G, LAY, names), B, names);
-  assert.match(t, /Three of 22 testable links are broken/); assert.match(t, /real yields to gold/); assert.match(t, /dollar to bitcoin/); assert.match(t, /not a forecast/);
+  assert.match(t, /Four of 22 testable links are broken/); assert.match(t, /real yields to gold/); assert.match(t, /dollar to bitcoin/); assert.match(t, /not a forecast/);
   assert.match(t, /Semiconductors at 3\.3 times/); assert.doesNotMatch(t, /→|\bwill\b|expect|target/i);
   const n = t.split(/(?<=\.)\s+/).length; assert.ok(n >= 2 && n <= 4, t);
   assert.match(reactorScript({ broken: 0, holding: 5, judged: 5 }, [], {}), /All 5 testable links are holding/);

@@ -71,6 +71,39 @@
  ],
  "cards": [
   {
+   "id": "fed-liquidity-chain-link",
+   "programme": "Macro",
+   "column": "done",
+   "verdict": "context",
+   "title": "Does Fed liquidity belong on the chain?",
+   "theory": "When the Fed's balance sheet grows, or the Treasury and money funds take less cash out, risk assets rise and the dollar falls.",
+   "why": "Owner 24 Dec: test Fed liquidity next, after asking whether the chain was missing credit, SOFR and repo.",
+   "objective": "Over the same four weeks, do eight markets move the textbook way with net liquidity often and reliably enough to be a link? Same window, not a forecast.",
+   "steps": [
+    {
+     "t": "Pass marks fixed before the run",
+     "done": true
+    },
+    {
+     "t": "Run on 308 weekly windows, 2021 to 2026",
+     "done": true
+    },
+    {
+     "t": "Independent code audit, one input corrected",
+     "done": true
+    }
+   ],
+   "outcome": "Not added: 0 of 8 pass. Gold, the dollar and junk credit are a coin toss. Bitcoin (63%) and the Nasdaq (61%) lean the textbook way, but within luck once eight markets are tried, and weaker before 2021. The test could miss a weak link: dollar to bitcoin, already on the chain, would not pass it either. Exploratory, not banked.",
+   "next": "",
+   "decision": "",
+   "log": [
+    {
+     "date": "2026-12-24",
+     "t": "Screened, audited, corrected (Treasury cash now the Wednesday level), written up"
+    }
+   ]
+  },
+  {
    "id": "vwap-return-clock",
    "programme": "Levels",
    "column": "done",

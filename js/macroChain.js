@@ -31,37 +31,38 @@ import { seriesDeltas } from './macroChange.js';
 /**
  * WHERE EACH CHIP SITS in the chain graphic (today.html "The chain, today" and the newsletter's chain picture). One layout, read by both.
  * Found by analysis/chain_layout.mjs (simulated annealing on the scorer in js/chainLayout.js): 0 crossing links and 3 lines under an unrelated
- * chip across 31 chips and 33 links (2026-10-23); the hand-laid layout it replaced had 14 and 16 across 24 chips. The top row, the oil -> inflation -> 10Y -> real-yield spine, kept
+ * chip across 32 chips and 35 links (2026-12-24, with the term premium added); the hand-laid layout it replaced had 14 and 16 across 24 chips. The top row, the oil -> inflation -> 10Y -> real-yield spine, kept
  * its place. Add a chip? Re-run the search and keep js/chainLayout.test.mjs green; do not just drop it in a free slot.
  */
 export const CHAIN_LAYOUT = {   // [column, row] on a 6-column grid; causes sit left of effects where the links allow
-  oil: [0, 0], bei: [1, 0], us10y: [2, 0], real: [3, 0], gold: [4, 0], audusd: [5, 0],
-  usdcad: [0, 1], crack: [1, 1], xlre: [2, 1], spx: [3, 1], dxy: [4, 1], copper: [5, 1],
-  xle: [0, 2], nq: [1, 2], hy: [2, 2], funding: [3, 2], btc: [4, 2], emdollar: [5, 2],
-  smh: [0, 3], ccc: [1, 3], emoas: [2, 3], vix: [3, 3], usdjpy: [4, 3], jgbgap: [5, 3],
-  gbpusd: [0, 4], us2y: [1, 4], us30y: [2, 4], move: [3, 4], bundgap: [4, 4], eurusd: [5, 4],
-  giltgap: [0, 5],
+  oil: [0, 0], bei: [1, 0], us10y: [2, 0], real: [3, 0], xlre: [4, 0], smh: [5, 0],
+  crack: [1, 1], tp10: [2, 1], spx: [4, 1], nq: [5, 1],
+  xle: [0, 2], usdcad: [1, 2], btc: [2, 2], gold: [3, 2], hy: [4, 2], ccc: [5, 2],
+  copper: [0, 3], audusd: [1, 3], dxy: [2, 3], funding: [3, 3], vix: [4, 3], emoas: [5, 3],
+  gbpusd: [0, 4], emdollar: [1, 4], us2y: [2, 4], usdjpy: [3, 4], move: [4, 4], eurusd: [5, 4],
+  giltgap: [0, 5], us30y: [2, 5], jgbgap: [3, 5], bundgap: [5, 5],
 };
 /** The same chips on a wide page of the Letter: six columns, no line under another chip (CHAIN_LAYOUT has three, which a still picture cannot explain on hover). */
 export const CHAIN_LAYOUT_PAGE = {
-  us30y: [1, 0], ccc: [2, 0], hy: [3, 0], emoas: [4, 0],
-  us2y: [1, 1], nq: [2, 1], spx: [3, 1], vix: [4, 1], move: [5, 1],
-  giltgap: [0, 2], gbpusd: [1, 2], smh: [2, 2], real: [3, 2], funding: [4, 2], usdjpy: [5, 2],
-  usdcad: [0, 3], xlre: [1, 3], us10y: [2, 3], gold: [3, 3], dxy: [4, 3], jgbgap: [5, 3],
-  bundgap: [0, 4], oil: [1, 4], bei: [2, 4], emdollar: [3, 4], audusd: [4, 4], btc: [5, 4],
-  eurusd: [0, 5], xle: [2, 5], crack: [3, 5], copper: [4, 5],
+  smh: [0, 0], emoas: [1, 0], hy: [2, 0], vix: [3, 0], move: [4, 0], jgbgap: [5, 0],
+  nq: [0, 1], ccc: [1, 1], spx: [2, 1], funding: [3, 1], usdjpy: [4, 1], us2y: [5, 1],
+  xlre: [0, 2], us10y: [1, 2], real: [2, 2], dxy: [3, 2], btc: [4, 2], us30y: [5, 2],
+  bei: [0, 3], tp10: [1, 3], gold: [2, 3], audusd: [3, 3], emdollar: [4, 3], giltgap: [5, 3],
+  crack: [0, 4], oil: [1, 4], copper: [3, 4], bundgap: [4, 4], gbpusd: [5, 4],
+  xle: [0, 5], usdcad: [1, 5], eurusd: [4, 5],
 };
 /** The same chips on four columns, for a phone (the Helix Letter, js/jarvis/chainMap.js). Found by analysis/chain_layout_tall.mjs: no crossing links, no line under another chip. */
 export const CHAIN_LAYOUT_TALL = {
-  emoas: [1, 0], us30y: [3, 0],
-  move: [0, 1], hy: [1, 1], ccc: [2, 1], us2y: [3, 1],
-  jgbgap: [0, 2], vix: [1, 2], spx: [2, 2], nq: [3, 2],
-  usdjpy: [0, 3], funding: [1, 3], real: [2, 3], smh: [3, 3],
-  btc: [0, 4], dxy: [1, 4], gold: [2, 4], us10y: [3, 4],
-  emdollar: [0, 5], audusd: [1, 5],
-  copper: [0, 6], xlre: [1, 6], bei: [2, 6], crack: [3, 6],
-  bundgap: [0, 7], oil: [2, 7], giltgap: [3, 7],
-  eurusd: [0, 8], xle: [1, 8], usdcad: [2, 8], gbpusd: [3, 8],
+  copper: [0, 0], emdollar: [1, 0], btc: [2, 0],
+  audusd: [0, 1], dxy: [1, 1], us2y: [2, 1], us30y: [3, 1],
+  usdjpy: [0, 2], funding: [1, 2], gold: [3, 2],
+  jgbgap: [0, 3], vix: [1, 3], spx: [2, 3], real: [3, 3],
+  move: [0, 4], hy: [1, 4], nq: [2, 4],
+  emoas: [0, 5], ccc: [1, 5], smh: [2, 5],
+  usdcad: [0, 6],
+  oil: [0, 7], bei: [1, 7], us10y: [2, 7], tp10: [3, 7],
+  xle: [0, 8], crack: [1, 8], xlre: [2, 8], eurusd: [3, 8],
+  gbpusd: [1, 9], giltgap: [2, 9], bundgap: [3, 9],
 };
 
 export const CHAIN_WINDOW_DAYS = 20;
@@ -93,6 +94,7 @@ export const CHAIN_NODES = {
   oil:    { label: 'Oil (WTI)',                       unit: 'pct', floor: 3,   dp: 1, what: 'Front-month crude in dollars. Energy is the first domino: it is in every input cost and every headline inflation print.' },
   bei:    { label: 'Inflation expectations',          unit: 'bp',  floor: 5,   dp: 0, what: 'The 10-year breakeven (T10YIE): nominal yield minus the TIPS real yield. What the bond market is pricing for average inflation over ten years. Tested 2026-09-17: it moves in the SAME window as oil (correlation 0.37 at lag 0, 0.09 at 20 sessions); a quiet breakeven after an oil move is a verdict, not a delay.' },
   us2y:   { label: 'US 2Y yield',                     unit: 'bp',  floor: 8,   dp: 0, what: 'The two-year Treasury yield (DGS2): the market\u2019s vote on what the central bank does over the next couple of years. It moves first, and hardest, on policy.' },
+  tp10:   { label: 'Term premium (10Y)',              unit: 'bp',  floor: 8,   dp: 0, what: 'The extra yield investors ask for lending for ten years instead of rolling short bills: supply, deficits and uncertainty, not the Fed path. The Fed\u2019s Kim-Wright model estimate (THREEFYTP10), published about a week late, so its link is judged to its last print. It is one of the two parts of the 10-year yield, so it says WHICH part moved; it is not a separate market.' },
   us30y:  { label: 'US 30Y yield',                    unit: 'bp',  floor: 8,   dp: 0, what: 'The thirty-year (DGS30): the vote on inflation and fiscal credibility over a generation. When it moves against the front end, that is the story.' },
   us10y:  { label: 'US 10Y yield',                    unit: 'bp',  floor: 8,   dp: 0, what: 'The nominal 10-year Treasury yield (DGS10). It is the real yield plus expected inflation, so a move in it always has a cause on one side or the other.' },
   real:   { label: 'Real yield (10Y TIPS)',           unit: 'bp',  floor: 8,   dp: 0, what: 'The inflation-adjusted 10-year (DFII10). The true cost of money. Gold, the dollar and long-duration assets answer to this, not to the nominal.' },
@@ -182,6 +184,31 @@ export const CHAIN_LINKS = [
     broken: {
       up:   'The front end sold off but the long end rallied: a hard flattening. The market thinks the tightening will bite growth, or break something, before it lets inflation through \u2014 the "policy mistake" shape. Dollar-supportive near term, growth-negative after.',
       down: 'The front end rallied but the long end sold off: bear steepening on easing. Investors want MORE compensation to lend long even as policy eases \u2014 fiscal or inflation-credibility doubt. This is the rates-crisis shape: policy easing that the bond market refuses to pass along.',
+    },
+  },
+  {
+    id: 'us2y-dxy',
+    short: 'Fed path \u2192 dollar',
+    punch: { holds: 'Dollar following the front end: the Fed path is being priced in both.', up: 'Two-year up, dollar down \u2192 the rate rise is not attracting money, or other countries\u2019 rates rose more.', down: 'Two-year down, dollar up \u2192 a safety bid, or rates elsewhere fell further.' },
+    from: 'us2y', to: 'dxy', sign: +1,
+    evidence: ['yields-to-fx-direction'],
+    textbook: 'A higher expected Fed path lifts the dollar',
+    holds: 'The two-year yield and the dollar moved together: the market is repricing the Fed and the currency is going with it. In 20-session windows since 2021 the two moved the same way in about 80% of those where both moved. That is the same window, not a lead: yields do not call the dollar\u2019s next move in this desk\u2019s tests.',
+    broken: {
+      up:   'The two-year yield rose but the dollar fell. Either rates elsewhere rose by more (check the Bund, gilt and Japanese gaps) or investors want more for holding dollars, which is a confidence story and not a policy one.',
+      down: 'The two-year yield fell but the dollar rose. Money is coming in for safety, or other central banks are being repriced lower still.',
+    },
+  },
+  {
+    id: 'tp10-us10y',
+    short: 'term premium \u2192 10Y',
+    punch: { holds: 'Term premium moved with the 10-year: part of the move is pay for holding long debt.', up: 'Term premium up, 10-year down \u2192 the expected Fed path fell by more.', down: 'Term premium down, 10-year up \u2192 the whole rise is the expected Fed path.' },
+    from: 'tp10', to: 'us10y', sign: +1,
+    textbook: 'A higher term premium lifts the 10-year yield',
+    holds: 'The term premium moved the same way as the 10-year yield, so part of the move is what investors ask for holding long debt: supply, deficits, uncertainty. Expect this link to hold nearly always: the term premium is one of the two parts the model splits the 10-year into. A break is the informative case.',
+    broken: {
+      up:   'The term premium rose but the 10-year yield fell. The expected Fed path fell by more than the premium rose: a growth or policy move outweighing a supply one.',
+      down: 'The term premium fell but the 10-year yield rose. The whole rise is the expected Fed path: the market is repricing policy, not supply or deficits.',
     },
   },
   {
@@ -287,6 +314,7 @@ export const CHAIN_LINKS = [
   },
   {
     id: 'vix-usdjpy',
+    background: 'In 20-session windows since 2021 where both moved, the yen went the textbook way in 45%, no better than a coin.',
     short: 'fear → yen',
     punch: { holds: 'The yen trading as the haven.', up: 'Fear up, yen not bid → a US-rates scare, or the yen has stopped being the haven.', down: 'Fear down, yen bid anyway → BoJ or intervention, not fear.' }, from: 'vix', to: 'usdjpy', sign: -1,
     textbook: 'Fear buys the yen (USD/JPY down)',
@@ -341,6 +369,7 @@ export const CHAIN_LINKS = [
   },
   {
     id: 'funding-dxy',
+    background: 'In 20-session windows since 2021 both ends moved in only 11%, and the dollar then went the textbook way in 44% of them, no better than a coin.',
     short: 'funding → $',
     punch: { holds: 'Dearer funding and a bid dollar — the textbook plumbing move.', up: 'Repo up through the floor, dollar not bid — stress is local to funding, not a dollar shortage.', down: 'Repo easing, dollar still bid — a rates or haven story, not funding.' },
     textbook: 'Funding stress bids the dollar', from: 'funding', to: 'dxy', sign: +1,
@@ -352,6 +381,7 @@ export const CHAIN_LINKS = [
   },
   {
     id: 'funding-vix',
+    background: 'In 20-session windows since 2021 both ends moved in only 6%, and fear then went the textbook way in 48% of them, no better than a coin.',
     short: 'funding → fear',
     punch: { holds: 'Funding stress showing up in the fear gauge.', up: 'Repo stress without fear — contained in the plumbing so far.', down: 'Fear rising with repo calm — this is not a funding event.' },
     textbook: 'Funding stress spills into risk', from: 'funding', to: 'vix', sign: +1,
@@ -623,6 +653,12 @@ export function evaluateChain(vals = {}, links = CHAIN_LINKS, nodes = CHAIN_NODE
       read = `${assumed.label} has no live price of its own: live it is the 10Y's move with breakevens assumed flat, so this link holds by construction. Not judged live; switch to 1D to judge it on closes.`;
       punch = `${assumed.label}: assumed from the 10Y, not measured`;
     }
+    else if (l.background) {
+      // shown so the reader sees the textbook wiring, never counted as held or broken: the pair does not move together often enough for either word to mean anything (owner 2026-12-24)
+      verdict = 'quiet';
+      read = `Shown for background, never counted as holding or broken. ${l.background}`;
+      punch = 'background only, not judged';
+    }
     else if (!a.moved || !b.moved) {
       verdict = 'quiet';
       const still = !a.moved && !b.moved ? 'neither end' : !a.moved ? a.label : b.label;
@@ -653,7 +689,7 @@ export function evaluateChain(vals = {}, links = CHAIN_LINKS, nodes = CHAIN_NODE
     }
     const ta = Date.parse(a?.asOf ?? ''), tb = Date.parse(b?.asOf ?? '');
     const dateGapDays = (Number.isFinite(ta) && Number.isFinite(tb)) ? Math.round(Math.abs(ta - tb) / 864e5) : null;
-    return { id: l.id, short: l.short ?? l.id, textbook: l.textbook, sign: l.sign, evidence: scaled ? [] : (l.evidence ?? []), a, b, a0, b0, alignedTo: realigned ? al.end : null, expected, verdict, read, punch, approx, dateGapDays, window };
+    return { id: l.id, short: l.short ?? l.id, textbook: l.textbook, sign: l.sign, evidence: scaled ? [] : (l.evidence ?? []), a, b, a0, b0, alignedTo: realigned ? al.end : null, expected, verdict, background: !!l.background, read, punch, approx, dateGapDays, window };
   });
 }
 
@@ -671,7 +707,7 @@ export const LEAN_MIN_SHARE = 0.25;
  * nothing here changes evaluateChain, the counts, the headline or the prompt.
  */
 export function leanOf(l) {
-  if (!l || l.verdict !== 'quiet') return null;
+  if (!l || l.verdict !== 'quiet' || l.background) return null;
   const a = l.a, b = l.b;
   if (!a || !b || a.delta == null || b.delta == null || !(a.floor > 0) || !(b.floor > 0)) return null;
   if (Math.abs(a.delta) < LEAN_MIN_SHARE * a.floor || Math.abs(b.delta) < LEAN_MIN_SHARE * b.floor) return null;
@@ -708,6 +744,7 @@ export function chainForPrompt(links, window = CHAIN_WINDOW_DAYS) {
     const ends = `${l.a.label} ${l.a.text}${tag(l.a)} → ${l.b.label} ${l.b.text}${tag(l.b)}`;
     if (l.verdict === 'notlive') { lines.push(`- ${l.textbook}: NOT JUDGED (${ends}; an end has no live price)`); continue; }
     if (l.verdict === 'assumed') { lines.push(`- ${l.textbook}: NOT JUDGED (${ends}; the live real yield is assumed from the 10Y, breakevens flat)`); continue; }
+    if (l.background) { lines.push(`- ${l.textbook}: BACKGROUND, NOT JUDGED (${ends}; this pair has not moved together reliably, never call it holding or broken)`); continue; }
     if (l.verdict === 'quiet') { lines.push(`- ${l.textbook}: QUIET (${ends})`); continue; }
     const gap = l.dateGapDays > CHAIN_DATE_GAP_NOTE_DAYS ? ` [ends printed ${l.dateGapDays} days apart: ${l.a.asOf} vs ${l.b.asOf}]` : '';
     const al = l.alignedTo ? ` [both ends measured to ${l.alignedTo}]` : '';
