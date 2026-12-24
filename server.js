@@ -276,6 +276,7 @@ import { chart as _yahooChart } from './js/core/yahoo.js';   // the one Yahoo ch
 import { ffWeek as _calFF, nasdaqEconomic as _calNasdaq, nasdaqEarnings as _calNasdaqEarn, nasdaqEarningsSurprise as _calNasdaqSurprise, finnhubEconomic as _calFinnhub, finnhubEarnings as _calFinnhubEarn, setFfStore as _calSetFfStore } from './js/core/calendarSources.js';   // the one door to the calendars (core layer 0)
 _calSetFfStore({ get: k => kv.get(k), put: (k, v) => kv.put(k, v) });   // the last good ForexFactory week survives a restart (KV ff_week_last_good_v1, 2026-12-09)
 _ecSetImpactRows(() => _readSurpriseStore());   // when ForexFactory refuses, Nasdaq's week is rated with ForexFactory's own impacts from the store's rows (2026-12-12)
+import * as _CC from './js/creditCycle.js';
 import { statFetch as _osFetch, URLS as _osUrls } from './js/core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 import { pubFetch as _pfFetch, URLS as _pfUrls } from './js/core/publisherFiles.js';   // the one door to the issuers' and researchers' files (core layer 0)
 import { buildFlowChain as _buildFlowChain } from './js/flowChainSources.js';
@@ -9407,6 +9408,14 @@ app.post('/api/research-pod/quick-test', async (req, res) => {
     } finally { _qtRunning = null; }
   } catch (e) { res.status(502).json({ ok: false, error: e.message, spec }); }
 });
+// The credit cycle: BIS credit gaps and debt service ratios (js/creditCycle.js). Quarterly; named so the macro regime reads it in process.
+const _ccBuild = async () => {
+  const get = async url => _zipReadEntry(await _osFetch(url, { as: 'buffer', timeoutMs: 45_000, label: 'BIS HTTP' }), /\.csv$/i).data.toString('utf8');
+  const [gap, dsr] = await Promise.all([get(_CC.CREDIT_GAP_URL), get(_CC.DSR_URL)]);
+  const b = _CC.creditCycle({ gap: _CC.parseGap(gap), dsr: _CC.parseDsr(dsr) });
+  return { ok: b.rows.length > 0, fetchedAt: new Date().toISOString(), source: 'BIS credit-to-GDP gaps and debt service ratios (private non-financial sector, quarterly)', ...b };
+};
+_mbRoute('/api/credit-cycle', 'creditcycle', 24, _ccBuild);
 _mbRoute('/api/leading-indicators', 'cli', 24, async () => {
   const start = new Date(Date.now() - 3 * 365.25 * 864e5).toISOString().slice(0, 7);
   const csv = await _gbText(_osUrls.oecd('OECD.SDD.STES,DSD_STES@DF_CLI,4.1/USA+EA20+GBR+JPN+AUS+NZL+CAN+CHE+CHN+DEU+IND+BRA+MEX+KOR.M.LI...AA...H', `startPeriod=${start}&dimensionAtObservation=AllDimensions&format=csvfilewithlabels`), 90_000);
@@ -23934,11 +23943,11 @@ async function _coreMacroRegimeStore() {
   if (_mrC.body && Date.now() - _mrC.at < 10 * 60_000) return _mrC.body;
   const MR = await import('./js/core/macroRegime.js'), safe = (k, p) => p.catch(e => { console.warn(`[macro-regime] ${k}:`, e.message); return null; });
   if (Date.now() - _macroRegime.at > 24 * 3600_000) await _refreshRegime().catch(e => console.warn('[macro-regime] regime:', e.message));
-  const [fci, credit, liquidity, fr, flags, surprise, cbPricing, riskState, bc] = await Promise.all([
+  const [fci, credit, liquidity, fr, flags, surprise, cbPricing, riskState, bc, creditCycle] = await Promise.all([
     safe('fci', _mbCached('fciboard', 6, _fciBoardBuild)), safe('credit', _mbCached('credit', 6, _mbCreditBuild)), safe('liquidity', _mbCached('liquidity', 6, _mbLiquidityBuild)),
-    safe('funding', _frRead()), safe('risk flags', computeRiskFlags()), safe('surprise', _coreSzStore()), safe('cb-pricing', _coreCbpStore()), safe('risk-state', _coreRiskStore()), safe('bank credit', _bcRead())]);
+    safe('funding', _frRead()), safe('risk flags', computeRiskFlags()), safe('surprise', _coreSzStore()), safe('cb-pricing', _coreCbpStore()), safe('risk-state', _coreRiskStore()), safe('bank credit', _bcRead()), safe('credit cycle', _mbCached('creditcycle', 24, _ccBuild))]);
   const regime = { now: _macroRegime.now ?? _regimeTable()?.now ?? null, currencies: _macroRegime.currencies ?? null };
-  const body = MR.coreStore({ fci, credit, liquidity, funding: fr?.read ?? null, flags, regime, surprise, cbPricing, riskState, bankCredit: bc?.snap ?? null }, Date.now());
+  const body = MR.coreStore({ fci, credit, liquidity, funding: fr?.read ?? null, flags, regime, surprise, cbPricing, riskState, bankCredit: bc?.snap ?? null, creditCycle }, Date.now());
   _mrC = { at: Date.now(), body };
   return body;
 }

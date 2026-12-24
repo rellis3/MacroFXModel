@@ -43,6 +43,15 @@ assert.equal(env.data.byCcy.USD.priced12mBp, 80);
 assert.match(env.data.headline, /^Conditions TIGHT/);
 
 // too few pillars: no composite, a fail, ok false
+{
+  // the BIS credit cycle rides beside the credit pillar and each currency, and moves no score
+  const creditCycle = { period: '2026-Q2', asOf: '2026-06-30', rows: [{ ccy: 'USD', band: 'below trend', gap: { value: -9.4, chg1y: 2.6 }, dsr: { value: 14.2, chg1y: -0.3, pctile: 20 } }] };
+  const withCycle = M.coreStore({ fci, credit, flags, cbPricing, liquidity, funding, riskState, regime, surprise, creditCycle }, NOW);
+  const a = env.data.pillars.find(p => p.id === 'credit'), b = withCycle.data.pillars.find(p => p.id === 'credit');
+  assert.equal(b.score, a.score); assert.equal(b.asOf, a.asOf); assert.equal(b.inputs.length, a.inputs.length + 2);
+  assert.deepEqual(withCycle.data.composite, env.data.composite);
+  assert.equal(withCycle.data.byCcy.USD.creditCycle.gapPp, -9.4); assert.equal(withCycle.data.byCcy.EUR.creditCycle, null);
+}
 const thin = M.coreStore({ fci }, NOW);
 assert.equal(thin.ok, false); assert.equal(thin.data.composite.score, null); assert.equal(thin.quality.status, 'fail');
 // the liquidity board names which TGA it shows; the plumbing pillar still finds it

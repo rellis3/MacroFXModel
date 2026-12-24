@@ -16,7 +16,7 @@
 // moved it and a statement of what absorbs the next drain (the ON RRP while it has a balance, bank reserves once it does not). Accounting, not a finding.
 //
 // Reads (all in process, server.js _coreMacroRegimeStore): fci-board, credit-board, liquidity-board, funding-read, risk-flags (L3 wrapped engines), the
-// growth/inflation regime (L3 /api/regime), bank-credit (BIS), and the core's cb-pricing, surprise-z and risk-state (L1). Pure: no fetch, no clock.
+// growth/inflation regime (L3 /api/regime), bank-credit (BIS), credit-cycle (BIS, context only), and the core's cb-pricing, surprise-z and risk-state (L1). Pure: no fetch, no clock.
 // Tested in js/core/macroRegime.test.mjs.
 
 import { envelope } from './registry.js';
@@ -73,7 +73,16 @@ export function fcPillar(fci) {
     line: `US conditions ${us.index >= 0 ? 'tighter' : 'easier'} than usual (FCI ${us.index >= 0 ? '+' : ''}${r2(us.index)}), ${trendWord(t).toLowerCase()} over the month${tightest.length ? `; tightest parts: ${tightest.join(', ')}` : ''}` };
 }
 
-export function creditPillar(credit, flags) {
+/** The BIS credit cycle for one currency: context beside the pillar, never scored. */
+const cycleFor = (cycle, ccy) => (cycle?.rows ?? []).find(r => r.ccy === ccy) ?? null;
+function cycleInputs(cycle) {
+  const us = cycleFor(cycle, 'USD'), out = [];
+  if (us?.gap) out.push(inp('US private credit gap to trend (BIS, quarterly, not scored)', us.gap.value, 'pp of GDP', cycle.asOf, { chg1y: us.gap.chg1y, band: us.band }));
+  if (us?.dsr) out.push(inp('US private debt service ratio (BIS, quarterly, not scored)', us.dsr.value, '% of income', cycle.asOf, { chg1y: us.dsr.chg1y, pctile: us.dsr.pctile }));
+  return out;
+}
+
+export function creditPillar(credit, flags, cycle) {
   const rows = credit?.rows ?? [], hy = rows.find(r => r.id === 'BAMLH0A0HYM2'), ig = rows.find(r => r.id === 'BAMLC0A0CM');
   if (!hy || !fin(hy.oas)) return { score: null, trend: 0, inputs: [], line: 'credit spreads not held', missing: true };
   const C = RULES.credit, p = hy.pctile5y;
@@ -82,6 +91,7 @@ export function creditPillar(credit, flags) {
   const t = fin(hy5) && Math.abs(hy5) >= C.trend5dBp ? -Math.sign(hy5) : fin(hy.chg20d) && Math.abs(hy.chg20d) >= C.trend20dBp ? -Math.sign(hy.chg20d) : 0;
   const inputs = rows.filter(r => fin(r.oas)).map(r => inp(`${r.label} OAS`, r.oas, 'bp', r.asOf, { chg20d: r.chg20d, pctile1y: r.pctile1y, pctile5y: r.pctile5y }));
   if (fin(hy5)) inputs.push(inp('US high yield, change over the last 5 prints', hy5, 'bp', null));
+  inputs.push(...cycleInputs(cycle));
   return { score, trend: t, inputs, asOf: hy.asOf,
     line: `HY ${hy.oas}bp, ${ord(p)} percentile of ${fin(hy.pctile5yWindow?.years) && hy.pctile5yWindow.years < 4.9 ? `${hy.pctile5yWindow.years} years (all FRED serves)` : '5 years'} (${score <= -1 ? 'wide' : score >= 1 ? 'tight' : 'middling'})${ig ? `, IG ${ig.oas}bp` : ''}; ${fin(hy5) && Math.abs(hy5) >= C.trend5dBp ? `${hy5 > 0 ? 'widened' : 'narrowed'} ${Math.abs(hy5)}bp in 5 prints` : `${hy.chg20d >= 0 ? '+' : ''}${hy.chg20d}bp in 20 days`}` };
 }
@@ -218,16 +228,17 @@ export function growthPillar(regime, surprise) {
 }
 
 /** Per currency: the context an FX read needs (conditions region, quadrant, surprises, priced path). */
-export function byCurrency({ fci, regime, surprise, cbPricing }) {
+export function byCurrency({ fci, regime, surprise, cbPricing, creditCycle }) {
   const regions = Object.fromEntries((fci?.regions ?? []).filter(r => r.ok).map(r => [r.region, r]));
   const banks = cbPricing?.data?.banks ?? {}, sc = surprise?.data?.ccys ?? {}, rc = regime?.currencies ?? {};
   return Object.fromEntries(CCYS.map(c => {
-    const f = regions[FCI_REGION[c]], b = banks[c];
+    const f = regions[FCI_REGION[c]], b = banks[c], cy = cycleFor(creditCycle, c);
     return [c, {
       fci: f ? { index: r2(f.index), chg1m: r2(f.chg1m), asOf: f.asOf } : null,
       quadrant: rc[c]?.now?.regime ?? null, quadrantMonths: rc[c]?.now?.months ?? null,
       surprise: fin(sc[c]?.score) ? r2(sc[c].score) : null,
       priced12mBp: fin(b?.m12?.bp) ? r2(b.m12.bp) : null, repriced1wBp: fin(b?.m12?.w1Bp) ? r2(b.m12.w1Bp) : null,
+      creditCycle: cy ? { gapPp: cy.gap?.value ?? null, band: cy.band, dsrPct: cy.dsr?.value ?? null, dsrChg1y: cy.dsr?.chg1y ?? null, period: creditCycle.period } : null,
       nextMeeting: b?.next ? { date: b.next.date, stepBp: r2(b.next.stepBp), prob: r2(b.next.prob) } : null,
     }];
   }));
@@ -242,7 +253,7 @@ export const QUALITY = [
 
 export function coreStore(inputs = {}, now = Date.now()) {
   const P = {
-    fc: fcPillar(inputs.fci), credit: creditPillar(inputs.credit, inputs.flags), rates: ratesPillar(inputs.cbPricing, inputs.fci, inputs.flags),
+    fc: fcPillar(inputs.fci), credit: creditPillar(inputs.credit, inputs.flags, inputs.creditCycle), rates: ratesPillar(inputs.cbPricing, inputs.fci, inputs.flags),
     plumbing: plumbingPillar(inputs.liquidity, inputs.funding), banking: bankingPillar(inputs.funding, inputs.bankCredit), risk: riskPillar(inputs.riskState, inputs.flags),
     growth: growthPillar(inputs.regime, inputs.surprise),
   };

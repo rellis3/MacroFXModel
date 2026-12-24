@@ -307,6 +307,8 @@ const HAND_FEEDS = [
     hosts: ['api.statistiken.bundesbank.de', 'www.mof.go.jp', 'www.bankofcanada.ca', 'www.rba.gov.au', 'www.bankofengland.co.uk', 'stlouisfed.org'] },
   { id: 'credit_board', name: 'Credit spreads', provider: 'FRED (ICE BofA)', category: 'crossasset',
     purpose: 'US IG, BBB, HY and CCC, euro HY and EM corporate option-adjusted spreads: level, 20-day change, percentiles.', details: 'js/marketBoards.js creditBoard.', refresh: 'On request, cached 6h.', store: '_mb (memory)', endpoints: ['/api/credit-board'], hosts: ['stlouisfed.org'] },
+  { id: 'credit_cycle', name: 'Credit cycle (BIS)', provider: 'BIS (WS_CREDIT_GAP, WS_DSR)', category: 'crossasset',
+    purpose: 'Private credit against its trend and debt service ratios by economy: where high rates are likely to bite.', details: 'js/creditCycle.js; keyless bulk CSVs from data.bis.org; quarterly.', refresh: 'On request, cached 24h.', store: '_mb (memory)', endpoints: ['/api/credit-cycle'], hosts: ['data.bis.org'] },
   { id: 'liquidity_board', name: 'Fed liquidity', provider: 'FRED', category: 'rates',
     purpose: 'Net liquidity (Fed assets minus the Treasury\'s cash and reverse repo), reserves: the dollar liquidity tide.', details: 'js/marketBoards.js liquidityBoard; WALCL, WTREGEN, RRPONTSYD, WRESBAL.', refresh: 'On request, cached 6h.', store: '_mb (memory)', endpoints: ['/api/liquidity-board'], hosts: ['stlouisfed.org'] },
   { id: 'term_premium', name: 'US 10y term premium', provider: 'FRED (Kim-Wright, Fed Board)', category: 'rates',

@@ -142,7 +142,7 @@ export const DATASETS = {
     layer: 3, status: 'shadow', name: 'Macro regime (the environment: conditions, credit, rates, plumbing, banking, risk, growth/inflation)', since: '2026-12-07',
     module: 'js/core/macroRegime.js', routes: { core: '/api/core/macro-regime' },
     shape: 'data: { headline, composite { score -2..+2 (+ = easier), state EASY|NEUTRAL|TIGHT, trend EASING|STEADY|TIGHTENING, pillars }, pillars[] { id, name, kind conditions|descriptor, held, score, state, trend, line, asOf, inputs[] { label, value, unit, asOf, ... }, evidence[[study, verdict]] }, byCcy[CCY] { fci, quadrant, surprise, priced12mBp, repriced1wBp, nextMeeting }, rules }',
-    builtOn: 'in process: fci-board, credit-board, liquidity-board, funding-read, risk-flags, regime (L3 engines), bank-credit (BIS), cb-pricing, surprise-z, risk-state (L1 core). Context only: every pillar carries the verdicts of the studies that tested it as a direction signal (none passed at a swing horizon)',
+    builtOn: 'in process: fci-board, credit-board, liquidity-board, funding-read, risk-flags, regime (L3 engines), bank-credit (BIS), credit-cycle (BIS credit gaps and debt service, context only, not scored), cb-pricing, surprise-z, risk-state (L1 core). Context only: every pillar carries the verdicts of the studies that tested it as a direction signal (none passed at a swing horizon)',
     oldWays: [],
     readers: ['macro-outlook (L4, the multi-horizon outlook)', 'macro-outlook.html (owner)'],
     findings: ['2026-12-07 SHADOW (owner: "a multi-horizon, macro-driven market bias engine ... explain the macro environment"): the base layer of the macro outlook. Descriptive cut-offs frozen before any outcome was seen; no direction vote.'],

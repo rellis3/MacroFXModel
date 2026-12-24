@@ -205,6 +205,7 @@ export const DESK_FEEDS = [
   F('credit_funding', 'liquidity-board', 10 * D), // §9ag: Fed net liquidity, TGA, reverse repo, reserves
   F('credit_funding', 'xccy-basis', 4 * D),       // §9ag: EUR/GBP/JPY/CHF cross-currency basis (dollar shortage)
   F('credit_funding', 'bank-credit', 120 * D),
+  F('credit_funding', 'credit-cycle', 300 * D),   // BIS credit gaps and debt service ratios (quarterly, ~2 quarters late)
   F('credit_funding', 'funding-read?spark=0', 4 * D),
   F('credit_funding', 'liquidity-pulse/data', 10 * D),
   F('credit_funding', 'liquidity-gate/live', 4 * D),
