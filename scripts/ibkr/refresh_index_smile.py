@@ -15,16 +15,17 @@ when it does not: the smile reads IV only, the hedging maths counts an unknown O
 
 Per symbol: the underlying's price; every listed expiry from reqSecDefOptParams (SMART), reduced to at most
 --max-expiries (the three nearest, then the one nearest each of 1w 2w 3w 1m 6w 2m 3m 4m 6m 9m 1y), none past 400 days;
-per expiry one reqContractDetails for the whole strip, then at most --max-strikes strikes within +-25% of spot (denser
-near the money), calls and puts; IBKR's model greeks (implied vol, delta, gamma) and open interest for each. Written in
+per expiry at most --max-strikes strikes within +-25% of spot (denser near the money, round strikes preferred), calls and puts; IBKR's model greeks (implied vol, delta, gamma) and open interest for each. Written in
 the shape js/cboeChain.js parseCboeChain returns, which the server's per-contract path reads unchanged:
     { spot, asOfMs, contracts: [{ root, exp, expMs, dte, T, cp, K, oi, vol, iv, gamma, delta }], source: 'ibkr', ... }
 dte is in trading days (weekdays) and T in calendar years from the pull time, with Cboe's settlement hours (PM classes
 SPXW/NDXP/RUTW and the ETFs at 16:00 New York, the AM monthlies at 09:30).
 
 Pacing: at most --lines market-data lines open at once (default 90, under IBKR's 100-line default), each batch cancelled
-before the next; ib_insync throttles the request rate (under 50 messages a second); one contract-details request per
-expiry with a short pause; one historical request per symbol only when no quote comes back for the underlying. About
+before the next; ib_insync throttles the request rate (under 50 messages a second). NO contract-details lookups for the
+options (rebuilt 24 Dec 2026): asking for a whole expiry's strip at once is what IBKR throttles, and it left the Gateway answering
+nobody. Each option is named in full (symbol, expiry, strike, right, class) and quoted directly; a strike IBKR does not list for that
+expiry simply returns nothing. One historical request per symbol only when no quote comes back for the underlying. About
 1-2 minutes a symbol with the defaults.
 
 Idempotent: each run overwrites the same keys with the latest pull; a symbol with fewer than --min-contracts contracts
@@ -110,14 +111,26 @@ def pick_expiries(expiries, today: date, max_n: int = 14, max_days: int = 400):
     return sorted(out[:max_n])
 
 
-def pick_strikes(strikes, spot: float, window: float = 0.25, max_n: int = 50):
-    """Listed strikes -> at most max_n within +-window of spot, denser near the money (targets spaced as |u|**1.6)."""
+def roundness(k: float) -> int:
+    """How round a strike is: the rounder of two neighbours is the one more expiries list."""
+    return next((n for n, step in ((6, 100), (5, 50), (4, 25), (3, 10), (2, 5), (1, 1)) if abs(k / step - round(k / step)) < 1e-9), 0)
+
+
+def pick_strikes(strikes, spot: float, window: float = 0.25, max_n: int = 50, slack: float = 0.0):
+    """Listed strikes -> at most max_n within +-window of spot, denser near the money (targets spaced as |u|**1.6). The list covers every
+    expiry of a class together, so near each target the roundest strike is taken: within half the gap to the next target, or `slack` x spot."""
     ks = sorted({float(k) for k in strikes if _num(k) and spot * (1 - window) <= float(k) <= spot * (1 + window)})
     if len(ks) <= max_n:
         return ks
     half = max(1, (max_n - 1) // 2)   # spot plus `half` targets either side: never more than max_n
-    targets = [spot] + [spot * (1 + s * window * (i / half) ** 1.6) for s in (-1, 1) for i in range(1, half + 1)]
-    return sorted({min(ks, key=lambda k: abs(k - t)) for t in targets})
+    gap = [window * (i / half) ** 1.6 for i in range(half + 1)]
+    out = set()
+    for n in range(half + 1):
+        tol = spot * max(slack, (gap[n] - gap[n - 1]) / 2 if n else 0.0)
+        for t in {spot * (1 + gap[n]), spot * (1 - gap[n])}:
+            near = [k for k in ks if abs(k - t) <= tol] or [min(ks, key=lambda k: abs(k - t))]
+            out.add(min(near, key=lambda k: (-roundness(k), abs(k - t))))
+    return sorted(out)
 
 
 def trading_days_between(d0: date, d1: date) -> int:
@@ -182,7 +195,7 @@ def underlying_price(ib, c):
 
 
 def option_quotes(ib, contracts, lines: int = 90, wait: float = 6.0):
-    """{conId: dict(iv, delta, gamma, oi, vol, mdt)} for many options, at most `lines` market-data lines open at once."""
+    """{(right, strike): dict(iv, delta, gamma, oi, vol, mdt)} for many options of one expiry, at most `lines` market-data lines open at once."""
     out = {}
     for i in range(0, len(contracts), lines):
         batch = contracts[i:i + lines]
@@ -195,15 +208,15 @@ def option_quotes(ib, contracts, lines: int = 90, wait: float = 6.0):
         for c, t in tickers:
             g = t.modelGreeks
             oi = getattr(t, 'callOpenInterest' if c.right == 'C' else 'putOpenInterest', None)
-            out[c.conId] = {'iv': _num(g.impliedVol) if g else None, 'delta': _num(g.delta) if g else None, 'gamma': _num(g.gamma) if g else None,
+            out[(c.right, c.strike)] = {'iv': _num(g.impliedVol) if g else None, 'delta': _num(g.delta) if g else None, 'gamma': _num(g.gamma) if g else None,
                             'oi': _num(oi), 'vol': _num(getattr(t, 'volume', None)), 'mdt': getattr(t, 'marketDataType', None)}
             ib.cancelMktData(c)
         ib.sleep(0.2)
     return out
 
 
-# The Gateway sometimes never answers a contract lookup. With no limit the pull then hung until the Gateway's 06:00 restart (14, 15 and 24 Dec 2026).
-LOOKUP_LIMIT, MAX_SILENT, ROUND_LIMIT = 90, 2, 40 * 60   # seconds per lookup; unanswered in a row before a symbol stops; seconds for the whole round
+# A request the Gateway never answers used to hang the pull until the Gateway's 06:00 restart (14, 15 and 24 Dec 2026).
+LOOKUP_LIMIT, MAX_DRY, ROUND_LIMIT = 45, 3, 40 * 60   # seconds per request; expiries in a row with no IV before a symbol stops; seconds for the whole round
 
 
 def pull_symbol(ib, key: str, now: datetime, opts, errors: dict, types=None):
@@ -224,40 +237,31 @@ def pull_symbol(ib, key: str, now: datetime, opts, errors: dict, types=None):
     if not chains:
         errors[key] = 'no option chains on SMART (no options permission?)'
         return None
-    by_exp = {}   # expiry -> trading classes that list it
+    by_exp, listed = {}, {}   # expiry -> trading classes that list it; class -> its strikes
     for ch in chains:
+        listed.setdefault(ch.tradingClass, set()).update(ch.strikes)
         for e in ch.expirations:
             by_exp.setdefault(e[:8], set()).add(ch.tradingClass)
     exps = pick_expiries(by_exp, now.date(), opts.max_expiries)
     print(f'  {sym} {spot:.2f} ({data}): {len(by_exp)} expiries listed, pulling {len(exps)}')
     as_of_ms = now.timestamp() * 1000
-    rows, mdts, silent = [], [], 0
+    rows, mdts, dry = [], [], 0
     for exp in exps:
-        if silent >= MAX_SILENT or time.time() > getattr(opts, 'deadline', float('inf')):
-            errors[f'{key} stopped'] = f'stopped before {exp}: ' + (f'{silent} lookups in a row unanswered' if silent >= MAX_SILENT else 'round time limit')
-            if silent >= MAX_SILENT:
-                opts.deadline = 0   # the Gateway is choking on these lookups, and that stops every other job too: end the round, not just this symbol
+        if dry >= MAX_DRY or time.time() > getattr(opts, 'deadline', float('inf')):
+            errors[f'{key} stopped'] = f'stopped before {exp}: ' + (f'{dry} expiries in a row with no IV (market shut, or the Gateway not answering)' if dry >= MAX_DRY else 'round time limit')
             break
         classes = by_exp[exp]
         tc = am_class if am_class in classes else sorted(classes)[0]   # one class per expiry: the AM monthly where both list it
-        try:
-            det = ib.reqContractDetails(Option(sym, exp, exchange='SMART', currency='USD', tradingClass=tc))
-        except Exception as e:  # noqa: BLE001 — one expiry failing must not lose the rest
-            errors[f'{key} {exp}'] = f'contract details: {type(e).__name__}: {e}'
-            silent += 1
-            continue
-        silent = 0
-        ib.sleep(0.3)
-        strip = [d.contract for d in det or [] if getattr(d.contract, 'conId', 0)]
-        ks = set(pick_strikes([c.strike for c in strip], spot, 0.25, opts.max_strikes))
-        want = [c for c in strip if c.strike in ks and c.right in ('C', 'P')]
+        days = (date(int(exp[:4]), int(exp[4:6]), int(exp[6:8])) - now.date()).days
+        ks = pick_strikes(listed[tc], spot, 0.25, opts.max_strikes, slack=0.002 if days > 45 else 0.0)   # far expiries list fewer strikes
+        want = [Option(sym, exp, k, cp, exchange='SMART', currency='USD', tradingClass=tc) for k in ks for cp in ('C', 'P')]
         if not want:
             errors[f'{key} {exp}'] = 'no strikes within 25% of spot'
             continue
         got = option_quotes(ib, want, opts.lines, opts.wait)
         n0 = len(rows)
         for c in want:
-            g = got.get(c.conId)
+            g = got.get((c.right, c.strike))
             if not g:
                 continue
             r = contract_row(tc, exp, c.right, c.strike, as_of_ms, g['iv'], g['oi'], g['vol'], g['gamma'], g['delta'])
@@ -265,6 +269,7 @@ def pull_symbol(ib, key: str, now: datetime, opts, errors: dict, types=None):
                 rows.append(r)
                 mdts.append(g['mdt'])
         print(f'    {exp} {tc}: {len(rows) - n0} of {len(want)} contracts with an IV')
+        dry = 0 if len(rows) > n0 else dry + 1
         if len(rows) == n0:
             errors[f'{key} {exp}'] = f'{len(want)} contracts, none with model greeks (no options data?)'
     if len(rows) < opts.min_contracts:
@@ -328,6 +333,8 @@ def main(argv=None):
         print(f'{key}:')
         try:
             b = pull_symbol(ib, key, now, a, errors)
+            if not b and any(k == f'{key} stopped' for k in errors):
+                a.deadline = 0   # nothing came back at all: do not repeat it on the other symbols
             if b:
                 books[key] = b
                 if a.push:   # sent as soon as it is ready, so a later symbol failing cannot hold it back
