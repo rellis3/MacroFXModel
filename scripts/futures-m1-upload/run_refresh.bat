@@ -2,7 +2,7 @@
 REM Futures 1-minute bars for the OI Replay "Futures" candles: NinjaTrader -> laptop files -> R2 fut_m1/. Daily, Task Scheduler
 REM task "MacroFX futures bars", started through scripts\run_hidden.vbs (no console window). Log: logs\refresh_<date>.log.
 REM R2 credentials come from R2_ACCESS_KEY / R2_SECRET_KEY in the user environment, otherwise through `railway run` (as run_capture.bat).
-REM Exit 2 = NinjaTrader closed (nothing changed; this job never starts NinjaTrader). Exit 1 = stitch or upload failed.
+REM Exit 2 = NinjaTrader closed and its stored files hold nothing new (this job never starts NinjaTrader). Exit 1 = stitch or upload failed.
 REM Through `railway run` every failure comes back as exit 1, so read the VERDICT line in the log for which it was.
 setlocal
 cd /d "%~dp0..\.."

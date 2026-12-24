@@ -93,3 +93,5 @@ the user if it doesn't rather than silently switching source.
 NQ uses NQ=F futures (fine). SPX500, US30, US2000, DE30 and UK100 use OANDA NY-close bars for the ladder family since
 2026-10-06 (`ladder_sigma_source: 'oanda'`). Yahoo cash-index σ was 14–28% low. The Yahoo-σ ladder is kept as
 `ladder_yahoo`, and the incumbent range bands stay on Yahoo. BTCUSD and non-gold commodities have no research history.
+
+**NT8 bars with NinjaTrader closed (2026-12-24):** `nt8_bridge/nt8_files.py` `pull(inst, start, end, tick=False)` reads the .ncd files NT8 already saved. 98.4% of 1,192 day files identical to our saved bars; where 7 of the 28 differing files were checked against live NT8, the reader was right. It can't fetch anything new: NT8 must have been open to download it. It drops the newest bar (NT8 may not have written it out).

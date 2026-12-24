@@ -54,7 +54,9 @@ def drop_merged(cs):
     rollover, the PREVIOUS contract's trades shifted by one constant (NQ Dec = Sep + 299.25 every minute to 11 Sep; NQ and
     6E Mar = Dec exactly, offset 0, until the December rollover). Those rows carry the predecessor's volume, so the
     volume roll rule could switch onto them, and the continuous file then labelled December prices as March.
-    A date is a merged copy when, over >= 30 shared minutes, the volumes match and the price gap never moves.
+    A date is a merged copy when, over >= 30 shared minutes, at least 95% of the volumes are identical. (2026-12-24: it also asked for a
+    price gap that never moves, which rounding breaks: 126 FDAX days with every volume equal were kept, and a few BTC / MBT days. Two
+    contracts that really traded match on under 10% of minutes, up to about 40% on thin BTC / MBT days.)
     The bridge now pulls with merging off (ZmqBridgeServer.cs), so new files should not need this; old files do."""
     out = [cs[0]] if cs else []
     for k in range(1, len(cs)):
@@ -65,7 +67,7 @@ def drop_merged(cs):
             j = pd.DataFrame({"td": d.loc[common, "tdate"], "gap": d.loc[common, "close"] - p.loc[common, "close"],
                               "same_vol": d.loc[common, "volume"].values == p.loc[common, "volume"].values}, index=common)
             g = j.groupby("td").agg(n=("gap", "size"), sd=("gap", "std"), vol=("same_vol", "mean"))
-            fake = g[(g["n"] >= 30) & (g["sd"].fillna(0) < 1e-9) & (g["vol"] >= 0.95)].index
+            fake = g[(g["n"] >= 30) & (g["vol"] >= 0.95)].index
             if len(fake):
                 print(f"{n}: dropped {len(fake)} merged trade dates ({fake.min()} .. {fake.max()})")
                 d = d[~d["tdate"].isin(fake)]
