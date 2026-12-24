@@ -468,3 +468,28 @@ Candidates only. Nothing starts from intake; the owner picks, then `research-pro
 | If no → | VWAP stays a target line and is never an entry on any page, index futures included |
 | Falsifier | no better than the shifted lines, or no better than simply holding the overnight direction |
 | Source | CD [GEX and VWAP](../../../../education/intake/informational/tanukitrade/2026-12-24-gex-vwap-chris-drysdale.md): three chosen winners, no sample |
+
+## Added by intake 2026-12-24: Faiz SMC (informational lane)
+
+### Q16. Does value moving from day to day call the next day on NQ and ES? — score 8/15
+
+> Take the volume profile of each cash session and mark whether its point of control and value area moved up or down from the day
+> before. Does the next session lean the same way, over a family of horizons, beyond what the price move of those two days already
+> says? And does the prior value edge hold a first touch better than a line shifted off it?
+
+| | |
+|---|---|
+| Construct | change in the cash-session point of control, in day-moves; value area fully above, overlapping, or fully below the prior one |
+| Knowable when | 16:00 ET the day before; first outcome bar 09:30 ET |
+| Condition | migration up, down, overlapping; then its size against its own trailing year |
+| Horizons | 09:30 to 10:30, 12:00 and 16:00 ET; the next two sessions |
+| Noise threshold | the same labels moved to random other days; prior value edges shifted by 0.25 and 0.5 sigma |
+| Outcome distribution | signed move in day-moves; first-touch hold rate at the prior value edge |
+| Benchmark / control / mirror | a price twin: the same rule on closes instead of profile levels; the index's own drift |
+| Mechanism | weak: price accepted at a new level attracts trade there. The twin shows whether volume adds anything to price |
+| Builds on | `value-migration-nq-poc` CONTEXT (+0.019 sigma at 15 minutes, half of it price momentum); `slow-bias-clock` UNDERPOWERED; `confluence-levels-trade` NULL |
+| Data & power | NT8 NQ and ES 1-minute with real volume; power to be computed in the prereg |
+| If yes → | one input for the day-bias engine, at its measured size |
+| If no → | profile migration is not used for bias at any scale |
+| Falsifier | no better than the price twin |
+| Source | FZ [gamma and order flow course](../../../../education/intake/informational/faiz-smc/2026-12-24-gamma-gex-orderflow-course.md): hindsight examples, no sample |
