@@ -438,7 +438,7 @@ function vixIssues(s, facts) {
 }
 // THE GAMMA FLIP is the core's one switch price (2026-12-24: 27,821 in the text, 27,381 in the levels table). The words round the figure ("just above") go with it, so the sentence does.
 function flipIssues(s, facts) {
-  const m = facts.flips ? /\bgamma flip\b[^.;\d]{0,30}?(\d[\d,]*(?:\.\d+)?)/i.exec(s) : null; if (!m) return [];
+  const m = facts.flips ? /\bgamma flip\b(?:(?!\bwalls?\b|\bbetween\b)[^.;\d]){0,30}?(\d[\d,]*(?:\.\d+)?)/i.exec(s) : null; if (!m) return [];
   const k = marketsIn(s, Object.keys(facts.flips)), v = Number(m[1].replace(/,/g, '')); if (k.length !== 1 || !(v > 0) || Math.abs(v / facts.flips[k[0]] - 1) <= 0.003) return [];
   return [{ kind: 'flip', market: k[0], found: `gamma flip ${m[1]}`, core: `the ${k[0]} gamma flip is ${facts.flips[k[0]]}`, fix: null }];
 }

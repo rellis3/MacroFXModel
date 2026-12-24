@@ -67,6 +67,7 @@ test('a gamma flip that is not the core\'s is found, and codes and ISO dates nev
   const { plainPrint } = await import('./plainPrint.js');
   const f = coreFacts({ date: '2026-12-24', oi: { ok: true, data: { markets: { NAS100_USD: { gamma: { switchPrice: 27380.8 } } } } } });
   assert.deepEqual(kinds('In Nasdaq options, the price sits just above the gamma flip at 27,821.', f), ['flip']); assert.deepEqual(kinds('In Nasdaq options, the price is above the gamma flip at 27,381.', f), []);
+  assert.deepEqual(kinds('In options, the Nasdaq sits above its gamma flip, between a call wall at 27,946 and a put wall at 27,746.', f), []);
   assert.equal(plainPrint('Range: NQ 2.57 percent, SPX500 1.63 percent, EURUSD 0.52 percent, GOLD 1.91 percent.', '2026-12-24'), 'Range: Nasdaq 2.57 percent, S&P 500 1.63 percent, euro-dollar 0.52 percent, gold 1.91 percent.');
   assert.equal(plainPrint('USD policy rate 4.125% (2026-12-23), priced: plus 22.5 basis points at the 2027-01-27 meeting.', '2026-12-24'), 'The US policy rate 4.125% (23 December), with markets pricing plus 22.5 basis points at the 27 January 2027 meeting.');
   const plain = 'WTI crude fell. The euro slipped; iPhone sales rose.'; assert.equal(plainPrint(plain, '2026-12-24'), plain);
