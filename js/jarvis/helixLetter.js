@@ -91,7 +91,7 @@ export async function mount(app, deps) {
       // block: it is stored, as for the story.
       const check = typeof deps.publishedClaims !== 'function' ? null : f => {
         const parts = [['headline', [f.headline, f.dek].filter(Boolean).join('. ')], ...(f.three ?? []).map((x, i) => [`three things ${i + 1}: ${x.title}`, `${x.text} ${x.watch ?? ''}`]),
-          ['the story', f.story ? `${f.story.text} ${(f.story.cards ?? []).map(c => `${c.title}: ${c.text}`).join(' ')}` : ''], ...Object.entries(f.chapters ?? {}).map(([id, c]) => [`chapter ${id}`, c.text]),
+          ['the story', f.story ? `${f.story.text} ${f.story.against ?? ''} ${(f.story.cards ?? []).map(c => `${c.title}: ${c.text}`).join(' ')}` : ''], ...Object.entries(f.chapters ?? {}).map(([id, c]) => [`chapter ${id}`, c.text]),
           ['follow-up', f.followUp?.answer ?? ''], ['word of the day', f.word?.text ?? ''], ['since the last issue', (f.since?.items ?? []).map(x => `${x.said} ${x.happened}`).join(' ')]];
         return deps.publishedClaims({ date: e.date, what: 'the Helix Letter\'s AI Editor text (headline, three things, story, chapters)', parts, rules, label: `helix-letter-claims:${e.id}` }).catch(err => ({ error: String(err?.message ?? err).slice(0, 200) }));
       };
