@@ -96,3 +96,12 @@ holding better than other prices, bigger strikes reacting more, round-number rej
 Limit: our book is CME futures options, about 5% of Nasdaq dealer gamma, so the full index book is not ruled out.
 Status: ON FILE (`gex-range-es`, `gex-range-iv`, `gamma-regime-trades`, `oi-profile-lines-s2`, `oi-strike-cross-section-hist-q1`). Tags: mechanism, options, gamma.
 Source: [note](../intake/informational/jesse-rogers/2026-12-23-gex-trading-becomes-easy.md)
+
+### Gamma levels for targets and invalidation, not entries (2026-12-24, Chris Drysdale, informational)
+A discretionary NQ/ES day trader decides balance or trend from volume profile and VWAP, then uses gamma levels only to trim a
+winner, to name the price that proves the idea wrong, and to judge how much of the day's expected move is left. He does not short a
+call wall. The distance-left part fits our record (`exhaustion-v2-nq-fut`: clock-aware odds of further travel are better calibrated).
+Two parts do not: walls were reached no more often than other prices the same distance away (`oi-gold-magnet-m1`, gold), and stacking
+agreeing levels did not improve results (`live-range-confluence-book`, `confluence-levels-trade`).
+Status: PARTLY ON FILE. Tags: reasoning, gamma, vwap, targets.
+Source: [note](../intake/informational/tanukitrade/2026-12-24-gex-vwap-chris-drysdale.md)

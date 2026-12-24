@@ -443,3 +443,28 @@ Candidates only. Nothing starts from intake; the owner picks, then `research-pro
 | If yes → | an NY-session system candidate for the forward book |
 | If no → | Fabio's ORB is beta plus narrow-day conditioning on our data |
 | Source | MC [improve FaberVaale](../../../../education/intake/technical/matfinog/2026-12-20-improve-fabervaale-orb.md) (846 trades, PF 1.33, in-sample, costs unstated) |
+
+## Added by intake 2026-12-24: Chris Drysdale (informational lane)
+
+### Q15. After a trending overnight, does the first pullback to VWAP pay on NQ and ES? — score 8/15
+
+> Build a trending overnight: price holding outside the one-deviation band of its own Globex VWAP. On those days take the first
+> pullback to VWAP in the New York session, in the overnight direction, over a family of horizons to the close. Does it beat the
+> same pullback on ordinary days, and the same entry at a line shifted off VWAP?
+
+| | |
+|---|---|
+| Construct | share of the overnight spent outside the band, against its own trailing year; first touch of Globex VWAP after 09:30 ET |
+| Knowable when | overnight state fixed at 09:30 ET; entry at the next bar's open after the touch, never inside the touch bar |
+| Condition | top tercile of overnight trend; long and short reported apart |
+| Horizons | 15, 30, 60 minutes, 16:00 ET |
+| Noise threshold | the same rule at VWAP shifted by 0.25 and 0.5 sigma |
+| Outcome distribution | MFE, MAE and net R after costs |
+| Benchmark / control / mirror | holding the overnight direction from 09:30 on the same days; ordinary days; the opposite trade. Second arm: hold above the band instead of the pullback |
+| Mechanism | weak: he gives none ("why isn't really as important"). Candidate: large orders worked against VWAP |
+| Builds on | FX `vwap_bounce` and `band_follow` (0 of 26 pairs, `MD files/VWAP_REVERSION_FINDINGS.md`); `noise-area-momentum` UNDERPOWERED; `noise-area-nq-oot` NULL; `fqt-vwap-band` NULL |
+| Data & power | NT8 NQ and ES 1-minute with real volume; power to be computed in the prereg |
+| If yes → | a New York session candidate for the forward book |
+| If no → | VWAP stays a target line and is never an entry on any page, index futures included |
+| Falsifier | no better than the shifted lines, or no better than simply holding the overnight direction |
+| Source | CD [GEX and VWAP](../../../../education/intake/informational/tanukitrade/2026-12-24-gex-vwap-chris-drysdale.md): three chosen winners, no sample |
