@@ -239,6 +239,10 @@ html.still .boot div{opacity:1}
 @media (max-width:1100px){.body3{column-count:2}}@media (max-width:760px){.body3{column-count:1}}
 .chpic{margin:6px 0 16px}.chpic svg{max-height:190px}
 .chainkey{display:flex;gap:26px;margin:8px 0 4px;font:13px var(--mono);color:var(--ink2)}.chainkey b{font:800 26px/1 var(--mono);margin-right:6px;color:var(--accent)}.chainkey b.d{color:var(--dn)}
+.cm{display:block;width:100%;height:auto;margin:6px 0 4px}.chpic svg.cm{max-height:none}.cm-tall{display:none}.cm text{font:600 12.5px var(--serif);fill:var(--ink);text-anchor:middle}.cm text.v{font:600 11.5px var(--mono);fill:var(--ink3)}.cm text.v.up{fill:var(--up)}.cm text.v.dn{fill:var(--dn)}
+.cm-n rect{fill:var(--card);stroke:var(--ink3);stroke-width:1}.cm-n.off rect{stroke:var(--rule)}.cm-n.off text{fill:var(--ink2)}.cm-n.br rect{stroke:var(--dn);stroke-width:1.6}.cm-q path{stroke:var(--rule);stroke-width:1.2;stroke-dasharray:3 4;fill:none}.cm-h path{stroke:var(--accent);stroke-width:2;fill:none}.cm-b path{stroke:var(--dn);stroke-width:2.4;fill:none}.cm-b circle{fill:var(--card);stroke:var(--dn);stroke-width:1.5}.cm-ah{fill:var(--accent)}.cm-ab{fill:var(--dn)}
+.cmkey i{display:inline-block;width:20px;height:0;border-top:3px solid var(--accent);vertical-align:middle;margin-right:7px}.cmkey span{display:inline-block;margin-right:18px}.cmkey i.cmk-b{border-color:var(--dn)}.cmkey i.cmk-q{border-top:2px dashed var(--ink3)}.chainkey b.cmk-n{color:var(--ink3)}.cmcard h3{margin:12px 0 4px}.cmbr{margin:0;padding:0;list-style:none}.cmbr li{padding:7px 0;border-top:1px solid var(--rule);font-size:15px;line-height:1.5}.cmbr b{color:var(--dn);margin-right:6px}
+@media (max-width:760px){.cm-wide{display:none}.cm-tall{display:block}.cm-tall text{font-size:11.5px}.cm-tall text.v{font-size:11px}.cmcard{padding-left:8px;padding-right:8px}.chainkey{gap:14px;font-size:12px}.chainkey span{white-space:nowrap}.chainkey b{font-size:22px}}
 .page.on .pop{animation:pop .4s both;animation-delay:var(--d,0ms)}
 .page.on .growx{transform-box:fill-box;transform-origin:left center;animation:gx .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .clockstrip{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:baseline;background:var(--card);border:1px solid var(--rule);padding:10px 14px;margin:0 0 12px;font:13px var(--mono)}
@@ -842,6 +846,7 @@ function moversPic(rows, ranges = false) {
 }
 /** The macro chain as links: amber rings hold, orange rings are broken open; the broken links named under it. */
 function chainPic(c) {
+  if (c.map?.nodes?.length) return chainMapPic(c);
   const n = Math.min(40, c.holding + c.broken), per = Math.min(20, n), rows = Math.ceil(n / per), W = per * 30 + 10, H = rows * 34 + 6;
   let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.holding} links holding, ${c.broken} broken" style="max-width:${W * 1.6}px">`;
   for (let i = 0; i < n; i++) {
@@ -850,7 +855,27 @@ function chainPic(c) {
       : `<rect x="${x}" y="${y + 3}" width="24" height="20" rx="10" fill="none" stroke="var(--accent)" stroke-width="3" class="pop" style="--d:${i * 30}ms"/>`;
   }
   g += '</svg>';
-  return `<div class="card chpic"><div class="kick">The chain: the links between markets the desk checks</div>${g}<div class="chainkey"><span><b class="cnt" data-n="${c.holding}">${c.holding}</b> holding</span><span><b class="cnt d" data-n="${c.broken}">${c.broken}</b> broken</span></div>${c.links?.length ? `<p class="small">Broken today: ${c.links.map(esc).join(' · ')}</p>` : ''}<p class="small mu">A link holds when two markets that usually move together still do; it breaks when they part company.</p></div>`;
+  return `<div class="card chpic"><div class="kick">The chain: the links between markets the desk checks</div>${g}<div class="chainkey"><span><b class="cnt" data-n="${c.holding}">${c.holding}</b> holding</span><span><b class="cnt d" data-n="${c.broken}">${c.broken}</b> broken</span></div>${c.links?.length ? `<p class="small">Broken: ${c.links.map(esc).join(' · ')}</p>` : ''}<p class="small mu">A link holds when two markets that usually move together still do; it breaks when they part company.</p></div>`;
+}
+
+/** THE CHAIN AS A MAP (2026-12-24, js/jarvis/chainMap.js): what connects to what. Held links amber, broken ones orange with a cross, the rest faint. Two drawings of the same
+ *  data: six columns on a wide page, four on a phone; CSS shows one. Then a plain sentence for each break. */
+function chainMapSvg(m, tall) {
+  const PX = tall ? 101 : 152, PY = tall ? 66 : 78, BW = tall ? 93 : 130, BH = tall ? 38 : 42, at = k => { const n = by[k], p = tall ? n?.t : n?.w; return p ? [4 + p[0] * PX + BW / 2, 4 + p[1] * PY + BH / 2] : null; };
+  const by = Object.fromEntries(m.nodes.map(n => [n.k, n])), ps = m.nodes.map(n => (tall ? n.t : n.w)).filter(Boolean), W = 8 + Math.max(...ps.map(p => p[0])) * PX + BW, H = 8 + Math.max(...ps.map(p => p[1])) * PY + BH;
+  const clip = (a, b, pad) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.min(dx ? (BW / 2 + pad) / Math.abs(dx) : 9, dy ? (BH / 2 + pad) / Math.abs(dy) : 9); return [a[0] + dx * t, a[1] + dy * t]; }, f = x => x.toFixed(1), on = new Set(), id = tall ? 't' : 'w';
+  const edge = (l, i) => { const A = at(l.a), B = at(l.b); if (!A || !B) return ''; const p = clip(A, B, 1), q = clip(B, A, l.s === 'q' ? 1 : 3), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; if (l.s !== 'q') { on.add(l.a); on.add(l.b); }
+    return `<g class="cm-${l.s} pop" style="--d:${i * 25}ms"><path d="M${f(p[0])} ${f(p[1])} L${f(q[0])} ${f(q[1])}"${l.s === 'q' ? '' : ` marker-end="url(#cm${id}${l.s})"`}/>${l.s === 'b' ? `<circle cx="${f(mx)}" cy="${f(my)}" r="8"/><path d="M${f(mx - 3.5)} ${f(my - 3.5)} l7 7 M${f(mx + 3.5)} ${f(my - 3.5)} l-7 7"/>` : ''}</g>`; };
+  const lines = ['q', 'h', 'b'].map(s => m.links.filter(l => l.s === s).map(edge).join('')).join(''), broke = new Set(m.links.filter(l => l.s === 'b').flatMap(l => [l.a, l.b]));
+  const chips = m.nodes.map(n => { const c = at(n.k); if (!c) return ''; const x = c[0] - BW / 2, y = c[1] - BH / 2; return `<g class="cm-n${on.has(n.k) ? '' : ' off'}${broke.has(n.k) ? ' br' : ''}"><rect x="${f(x)}" y="${f(y)}" width="${BW}" height="${BH}" rx="6"/><text x="${f(c[0])}" y="${f(y + (tall ? 15 : 17))}">${esc(n.n)}</text><text class="v ${n.d}" x="${f(c[0])}" y="${f(y + (tall ? 30 : 33))}">${n.d === 'up' ? '▲ ' : n.d === 'dn' ? '▼ ' : ''}${esc(String(n.v).replace(/^[+\u2212-](?=\S+$)/, s => (n.d ? '' : s)))}</text></g>`; }).join('');
+  const mk = s => `<marker id="cm${id}${s}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 L9 5 L1 9 Z" class="cm-a${s}"/></marker>`;
+  return `<svg class="cm ${tall ? 'cm-tall' : 'cm-wide'}" viewBox="0 0 ${f(W)} ${f(H)}" role="img" aria-label="Map of the links between markets"><defs>${mk('h')}${mk('b')}</defs>${lines}${chips}</svg>`;
+}
+function chainMapPic(c) {
+  const m = c.map, br = m.breaks ?? [];
+  return `<div class="card chpic cmcard"><div class="kick">The chain: what moves what, over ${esc(m.over)}</div><div class="chainkey"><span><b class="cnt" data-n="${c.holding}">${c.holding}</b> held</span><span><b class="cnt d" data-n="${c.broken}">${c.broken}</b> broke</span>${fin(c.quiet) ? `<span><b class="cmk-n">${c.quiet}</b> not judged</span>` : ''}</div>
+    ${chainMapSvg(m, false)}${chainMapSvg(m, true)}<p class="small mu cmkey"><span><i></i>held: both moved the usual way round</span><span><i class="cmk-b"></i>broke: both moved, the wrong way round</span><span><i class="cmk-q"></i>not judged: one side barely moved</span></p>
+    ${br.length ? `<h3>Where it broke</h3><ul class="cmbr">${br.map(x => `<li><b>${esc(x.t)}</b> ${esc(x.text)}</li>`).join('')}</ul>` : ''}<p class="small mu">Arrows run from the usual cause to the usual effect. A break over a few sessions can be noise: it says the usual link did not show, not what comes next.</p></div>`;
 }
 
 /** A market tile: the colour steps with the size of the day against usual (one hue per direction), the numbers in text. */

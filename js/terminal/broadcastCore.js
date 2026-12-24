@@ -8,6 +8,7 @@
 import { spokenName, marketName, capStarts } from './jarvisNames.js';
 import { readSeconds } from './showCore.js';
 import { holidayTag, londonParts } from './dayAheadCore.js';
+import { overWords } from '../jarvis/chainMap.js';
 import { tuneHeadline } from './broadcastHeadline.js';
 import { planWeek, marketsClosed, lastPricedLabel, closedDay, weekendWords, explainSay } from './weekProgrammeCore.js';
 import { voice, moversSay } from './speech/phrasing.js';
@@ -318,8 +319,9 @@ export const SEGMENTS = [
   { id: 'chain', name: 'The Chain', segue: 'The chain.', bodyless: true, tiers: [['reactor'], ['chainfly'], ['chain']],      // one line (owner, 24 Nov 2026): the counts, no body
     say: ({ inp, leadKinds }) => {
       const c = inp.chain; if (!c || !fin(c.holding) || !fin(c.broken)) return null;
-      if (!c.broken) return `The chain is intact: all ${c.holding} judged links hold.`;
-      return `The chain: ${c.holding} links holding, ${c.broken} broken.`;
+      const over = overWords(c.win), ov = over ? ` over ${over}` : '';      // the window it was judged on: a five-session count is not today's
+      if (!c.broken) return `The chain is intact${ov}: all ${c.holding} judged links hold.`;
+      return `The chain${ov}: ${c.holding} links holding, ${c.broken} broken.`;
     } },
   { id: 'macro', name: 'The Macro', segue: 'The bigger picture.', tiers: [['moneyglobe', 'surprise', 'cycle']], am: [['moneyglobe', 'cycle']], ev: null },      // the figure stays on screen; a bare figure is not a sentence (Helix 27 Nov 2026)
   { id: 'rates', name: 'Rates', segue: 'Rates.', tiers: [['cbpaths', 'yields']], ev: null },

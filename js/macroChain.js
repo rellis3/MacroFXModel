@@ -42,6 +42,27 @@ export const CHAIN_LAYOUT = {   // [column, row] on a 6-column grid; causes sit 
   gbpusd: [0, 4], us2y: [1, 4], us30y: [2, 4], move: [3, 4], bundgap: [4, 4], eurusd: [5, 4],
   giltgap: [0, 5],
 };
+/** The same chips on a wide page of the Letter: six columns, no line under another chip (CHAIN_LAYOUT has three, which a still picture cannot explain on hover). */
+export const CHAIN_LAYOUT_PAGE = {
+  us30y: [1, 0], ccc: [2, 0], hy: [3, 0], emoas: [4, 0],
+  us2y: [1, 1], nq: [2, 1], spx: [3, 1], vix: [4, 1], move: [5, 1],
+  giltgap: [0, 2], gbpusd: [1, 2], smh: [2, 2], real: [3, 2], funding: [4, 2], usdjpy: [5, 2],
+  usdcad: [0, 3], xlre: [1, 3], us10y: [2, 3], gold: [3, 3], dxy: [4, 3], jgbgap: [5, 3],
+  bundgap: [0, 4], oil: [1, 4], bei: [2, 4], emdollar: [3, 4], audusd: [4, 4], btc: [5, 4],
+  eurusd: [0, 5], xle: [2, 5], crack: [3, 5], copper: [4, 5],
+};
+/** The same chips on four columns, for a phone (the Helix Letter, js/jarvis/chainMap.js). Found by analysis/chain_layout_tall.mjs: no crossing links, no line under another chip. */
+export const CHAIN_LAYOUT_TALL = {
+  emoas: [1, 0], us30y: [3, 0],
+  move: [0, 1], hy: [1, 1], ccc: [2, 1], us2y: [3, 1],
+  jgbgap: [0, 2], vix: [1, 2], spx: [2, 2], nq: [3, 2],
+  usdjpy: [0, 3], funding: [1, 3], real: [2, 3], smh: [3, 3],
+  btc: [0, 4], dxy: [1, 4], gold: [2, 4], us10y: [3, 4],
+  emdollar: [0, 5], audusd: [1, 5],
+  copper: [0, 6], xlre: [1, 6], bei: [2, 6], crack: [3, 6],
+  bundgap: [0, 7], oil: [2, 7], giltgap: [3, 7],
+  eurusd: [0, 8], xle: [1, 8], usdcad: [2, 8], gbpusd: [3, 8],
+};
 
 export const CHAIN_WINDOW_DAYS = 20;
 // The windows the chain can be read over. The noise floors below are set for 20 days; at 1 and 5

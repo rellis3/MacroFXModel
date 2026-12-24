@@ -28,6 +28,7 @@ import { londonDate } from '../terminal/mediaCore.js';
 import { editorPack, EDITOR_SYSTEM, editorPrompt, editPass, readingStats, EDITOR_VERSION } from './helixEditorCore.js';
 import { gradeWatch, freshCharts } from './helixLetterData.js';
 import { plainPrint } from './plainPrint.js';
+import { chainPeriod } from './chainMap.js';
 import { sinceLast } from './helixLetterLead.js';
 import { correctFields, correctionNote, consistencyRecord } from './helixConsistency.js';
 import { pushOk } from './helixBroadcast.js';
@@ -97,6 +98,7 @@ export async function mount(app, deps) {
         return deps.publishedClaims({ date: e.date, what: 'the Helix Letter\'s AI Editor text (headline, three things, story, chapters)', parts, rules, label: `helix-letter-claims:${e.id}` }).catch(err => ({ error: String(err?.message ?? err).slice(0, 200) }));
       };
       const p = await editPass({ pack, rules, facts, write, check }), r = p.r;
+      if (r.fields.chapters?.chain?.text && e.chain?.over) r.fields.chapters.chain.text = chainPeriod(r.fields.chapters.chain.text, e.chain.over);      // its counts are not today's
       if (graded.length) r.fields.graded = graded;
       rec = { v: r.v, id: e.id, at: new Date().toISOString(), ms: Date.now() - t0, model: p.model, ok: r.ok, fields: r.fields, dropped: r.dropped, stats: readingStats(r.fields), raw: p.out, claims: p.claims ?? null, withheld: p.withheld, attempts: p.attempts, repaired: p.repaired, context: rules.map(x => ({ id: x.id, topic: x.topic })) };
     } catch (err) { rec = { v: 1, id: e.id, at: new Date().toISOString(), ms: Date.now() - t0, ok: false, error: String(err?.message ?? err).slice(0, 300) }; }

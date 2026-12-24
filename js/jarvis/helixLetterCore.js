@@ -8,6 +8,7 @@
 import { printClean } from './helixEditorCore.js';
 import { plainNicknames } from '../terminal/jarvisNames.js';
 import { storyFor } from './helixStories.js';
+import { chainMap } from './chainMap.js';
 import { leadOf, unusualRows } from './helixLetterLead.js';
 import { levelsBlock, positioningBlock, optionsBlock, chartsBlock } from './helixLetterData.js';
 
@@ -325,7 +326,8 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
       stories: (inp.story.stories ?? []).slice(0, 3).map(x => ({ title: publicText(x?.title ?? ''), text: publicText(x?.say ?? ''), figure: x?.figure || null, figLabel: x?.figLabel || null })).filter(x => x.title && x.text) } : null,
     // the macro chain as the programme drew it (2026-12-11: the printed chapter was one line where the video has a diagram): counts and the broken links' names
     chain: inp?.chain && fin(inp.chain.holding) ? { holding: inp.chain.holding, broken: fin(inp.chain.broken) ? inp.chain.broken : 0, quiet: fin(inp.chain.quiet) ? inp.chain.quiet : null,
-      links: (inp.chain.brokenShort ?? []).map(x => publicText(String(x)).slice(0, 60)).filter(Boolean).slice(0, 12) } : null,
+      links: (inp.chain.brokenShort ?? []).map(x => publicText(String(x)).slice(0, 60)).filter(Boolean).slice(0, 12),
+      ...(() => { try { const m = chainMap(inp.chain.links, inp.chain.win); return m ? { over: m.over, map: m } : {}; } catch { return {}; } })() } : null,      // the map (2026-12-24): what connects to what, and the window
     rates: ratesBlock(extras.rates, extras.facts), stress: stressBlock(extras.stress), plumbing: plumbingBlock(extras.funding, extras.fundingRead), ranges: rangesBlock(extras.terrain, label),
     note: 'Description and education, not advice. Built from the same data and words as the Helix programme of the same time.',
   };

@@ -11,7 +11,7 @@ export function dayRecordBody(inp, P, { mode = null, part = 'morning', now = Dat
   const movers = (inp?.movers ?? []).slice(0, 8).map(m => ({ key: m?.key ?? null, oc: m?.oc ?? null, vsUsual: m?.ratio ?? null, tone: m?.tone ?? null }));
   const events = Array.isArray(inp?.events) ? inp.events : [];
   const inputs = {
-    movers, board: inp?.board ?? null, chain: inp?.chain ?? null, events: { n: events.length, first: events.slice(0, 10).map(e => ({ time: e?.time ?? null, country: e?.country ?? null, event: e?.event ?? null })) },
+    movers, board: inp?.board ?? null, chain: inp?.chain ? { ...inp.chain, links: undefined } : null, events: { n: events.length, first: events.slice(0, 10).map(e => ({ time: e?.time ?? null, country: e?.country ?? null, event: e?.event ?? null })) },
     degraded: inp?.degraded ?? null, bundleAsOf: inp?.bundleAsOf ?? null, dayDelta: inp?.dayDelta ?? null,
   };
   const plan = (P?.items ?? []).map(x => ({ kind: x?.kind ?? null, id: x?.id ?? x?.scene?.id ?? null, title: x?.title ?? null, view: x?.view ?? null, text: typeof x?.text === 'string' ? x.text : null }));
