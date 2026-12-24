@@ -31,8 +31,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import helix_notify  # noqa: E402
 import podcast_core as pc  # noqa: E402
-import podcast_vv  # noqa: E402
 from broadcast_core import loudnorm_measured  # noqa: E402
+try:
+    import podcast_vv  # noqa: E402
+    LOAD_ERROR = None
+except ImportError as _e:   # 22 and 23 Dec 2026: numpy was not in this Python, so three shows died on this line with no log line and no message
+    podcast_vv, LOAD_ERROR = None, f'{_e} (install jarvis_broadcast/requirements.txt into this Python: {sys.executable})'
 
 BASE = os.environ.get('JARVIS_SITE', 'https://macrofxmodel-production.up.railway.app')
 OUT = HERE / 'out'
@@ -344,4 +348,9 @@ def main(argv=None) -> int:
 
 
 if __name__ == '__main__':
+    if LOAD_ERROR:
+        log(f'podcast FAILED before it started: {LOAD_ERROR}')
+        if '--dry-run' not in sys.argv:
+            helix_notify.notify_failed(BASE, 'podcast', f'podcast: {LOAD_ERROR}', log=log)
+        sys.exit(1)
     sys.exit(main())
