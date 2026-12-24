@@ -25,6 +25,7 @@
   .card h2{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
   .row{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-variant-numeric:tabular-nums}.row span:first-child{color:var(--text2)}.row span:last-child{text-align:right}
   .ok{color:var(--good)}.no{color:var(--bad)}.am{color:var(--warn)}.note{color:var(--text3);font-size:12px;margin-top:5px}
+  .drawing .play,.drawing .nodraw,.drawing #say{display:none}.bar{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.bar button{padding:8px 12px}#draw[aria-pressed=true]{background:var(--blue-bg);border-color:var(--blue)}#send{border-color:var(--good)}button:disabled{opacity:.45;cursor:default}#undo{display:none}.drawing #undo{display:block}
   .mk{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.mk button[aria-pressed=true],#add[aria-pressed=true]{background:var(--blue-bg);border-color:var(--blue)}
   @media(max-width:950px){.main{grid-template-columns:1fr}#box{height:56vh}}
 </style>
@@ -35,38 +36,41 @@
   <select id="sym" aria-label="Market"></select>
   <select id="size" aria-label="Swing size"><option value="0.5">Small swings (half a day's move)</option><option value="1" selected>Normal swings (one day's move)</option><option value="2">Large swings (two days' move)</option><option value="4">Biggest swings (four days' move)</option></select>
   <select id="set" aria-label="Stretch"><option value="0">Newest stretch</option><option value="1">Random stretch</option></select>
-  <label><input type="checkbox" id="last"> Final pull of each swing only</label>
-  <label><input type="checkbox" id="nest" checked> Mark swings of every size</label>
+  <label class="nodraw"><input type="checkbox" id="last"> Final pull of each swing only</label>
+  <label class="nodraw"><input type="checkbox" id="nest" checked> Mark swings of every size</label>
   <span class="sp"></span>
-  <button id="miss">Show a known miss</button>
-  <button id="rand">Random pull</button>
+  <button id="miss" class="nodraw">Show a known miss</button>
+  <button id="rand" class="nodraw">Random pull</button>
 </div>
 <div class="main">
   <div>
     <div id="box"><div id="chart"></div><svg id="ov" aria-hidden="true"></svg><div id="say" aria-live="polite"></div></div>
+    <div class="bar"><button id="draw" aria-pressed="false">Draw my own swings</button><button id="undo">Undo</button><button id="send">Submit</button><span id="sent" class="note" style="margin:0" role="status"></span></div>
+    <div id="cmp"></div>
     <div class="play">
       <button id="prev">◀ Previous</button><button id="go">▶ Play</button><button id="next">Next ▶</button>
       <input type="range" id="scrub" min="0" value="0" aria-label="Move through the pull">
       <select id="speed" aria-label="Speed"><option value="6">Slow</option><option value="16" selected>Normal</option><option value="50">Fast</option></select>
       <button id="full">Skip to the end</button><button id="wide">Whole stretch</button><span id="count" class="note"></span>
     </div>
-    <div class="note">Keys: ← → previous and next · space play · 1 right · 2 wrong · 3 unsure. Times are London. Each candle keeps the true high and low of its minutes, so a candle can reach past B when price beat B later in that same candle.</div>
+    <div class="note nodraw">Keys: ← → previous and next · space play · 1 right · 2 wrong · 3 unsure. Times are London. Each candle keeps the true high and low of its minutes, so a candle can reach past B when price beat B later in that same candle.</div>
   </div>
   <div class="side">
-    <div class="card"><h2>This pull</h2><div id="facts"></div></div>
-    <div class="card"><h2>Did it pick the right high and low?</h2>
+    <div class="card nodraw"><h2>This pull</h2><div id="facts"></div></div>
+    <div class="card nodraw"><h2>Did it pick the right high and low?</h2>
       <div class="mk"><button data-m="right">✓ Right</button><button data-m="wrong">✗ Wrong</button><button data-m="unsure">? Unsure</button></div>
       <button id="add" aria-pressed="false" style="margin-top:6px;width:100%">Mark a swing it missed: click the chart</button>
-      <div id="tally" class="note"></div><div style="margin-top:6px;display:flex;gap:6px"><button id="copy">Copy my marks</button><button id="clear">Clear</button></div>
-      <div class="note">Saved in this browser only. Copy them to Claude to have the wrong ones looked at.</div></div>
-    <div class="card" id="sizes"><h2>Swings on this chart</h2><div id="szrows"></div><div class="note">A point is labelled with the largest size it counts at. 1 = one normal day's move.</div></div>
-    <div class="card"><h2>Checked on every pull in the study</h2><div id="chk"></div></div>
+    </div>
+    <div class="card"><h2>Your marks</h2><div id="tally" class="note" style="margin-top:0"></div><div style="margin-top:6px;display:flex;gap:6px"><button id="copy">Copy my marks</button><button id="clear">Clear</button></div>
+      <div class="note">Kept in this browser until you press Submit, which saves them on the site for Claude to read. Submit as often as you like: it updates what you sent before. Clear starts a fresh set and leaves what you already sent.</div></div>
+    <div class="card nodraw" id="sizes"><h2>Swings on this chart</h2><div id="szrows"></div><div class="note">A point is labelled with the largest size it counts at. 1 = one normal day's move.</div></div>
+    <div class="card nodraw"><h2>Checked on every pull in the study</h2><div id="chk"></div></div>
   </div>
 </div>
 <script>
 const $ = id => document.getElementById(id), DIR = 'analysis/output/swing-retrace-m1/pulls/';
 const FIBS = [23.6, 38.2, 50, 61.8, 78.6, 88.6], COL = {0: '#9da7b3', 23.6: '#f0883e', 38.2: '#e3b341', 50: '#10b981', 61.8: '#39c5cf', 78.6: '#6b93ff', 88.6: '#b392f0', 100: '#9da7b3'};
-let IX, D, S, bars, times, list = [], at = 0, cur = 0, range = [0, 1], timer = null, missAt = -1, tok = 0;
+let drawing = false, IX, D, S, bars, times, list = [], at = 0, cur = 0, range = [0, 1], timer = null, missAt = -1, tok = 0;
 const SZ = {0.25: '#7d8590', 0.35: '#b392f0', 0.5: '#39c5cf', 1: '#e3b341', 2: '#f0883e', 4: '#f85149'}, SR = {0.25: 2.5, 0.35: 3.5, 0.5: 4.5, 1: 6, 2: 7.5, 4: 9};
 const cache = {};
 let marks = {}; try { marks = JSON.parse(localStorage.getItem('swingPullMarks') || '{}'); } catch { /* storage blocked: marks last for this visit */ }
@@ -74,7 +78,7 @@ const chart = LightweightCharts.createChart($('chart'), {autoSize: true, layout:
   timeScale: {timeVisible: true, secondsVisible: false, borderColor: '#30363d'}, rightPriceScale: {borderColor: '#30363d'}, crosshair: {mode: 0}});
 let yr = null;
 const candles = chart.addCandlestickSeries({upColor: '#10b981', downColor: '#f85149', wickUpColor: '#10b981', wickDownColor: '#f85149', borderVisible: false, lastValueVisible: false, priceLineVisible: false,
-  autoscaleInfoProvider: () => yr && {priceRange: {minValue: yr[0], maxValue: yr[1]}}});
+  autoscaleInfoProvider: own => drawing ? own() : yr && {priceRange: {minValue: yr[0], maxValue: yr[1]}}});
 const zig = chart.addLineSeries({color: 'rgba(157,167,179,.55)', lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null});
 const px = x => x.toFixed(D.dec), when = t => new Date(t*1000).toLocaleString('en-GB', {timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'});
 const span = s => s < 5400 ? Math.round(s/60) + ' min' : s < 172800 ? (s/3600).toFixed(1) + ' hours' : (s/86400).toFixed(1) + ' days';
@@ -83,7 +87,7 @@ const cum = a => { let s = 0; return a.map(x => s += x); };
 const toPull = (p, k) => ({k, d: p[0], tA: p[1], A: p[2], tB: p[3], B: p[4], tC: p[5], tE: p[6], res: p[7], deep: p[8], tD: p[9], thr: p[10], touch: p[11], bad: p[12], tX: p[13], X: p[14], which: p[15]});
 
 async function load(sym, size, set, want) {
-  stop(); const my = ++tok, f = `${sym}_${size}.json`;
+  stop(); if (!drawing) $('cmp').innerHTML = ''; const my = ++tok, f = `${sym}_${size}.json`;
   try { cache[f] ??= await fetch(DIR + f).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
   catch (e) { if (my === tok) $('say').textContent = `Could not load ${f}: ${e.message}`; return; }
   if (my !== tok) return;                                  // a newer choice was made while this one loaded
@@ -113,7 +117,7 @@ function draw(c) {
   cur = c; $('scrub').value = c; const end = c >= range[1], shown = end ? bars : bars.map((b, i) => i <= c ? b : {time: b.time});
   candles.setData(shown); const now = end ? Infinity : times[c] + D.mins*60;
   const z = []; for (const s of S.swings) { const t = times[idx(s[0])]; if (s[0] < now && s[0] >= times[0] && end) { if (z.length && z[z.length - 1].time === t) z[z.length - 1].value = s[1]; else z.push({time: t, value: s[1]}); } }
-  zig.setData(z); say(); key = '';
+  zig.setData(drawing ? [] : z); say(); key = '';
 }
 function say() {
   const p = list[at], u = p.d > 0, now = cur >= range[1] ? Infinity : times[cur], T = t => times[idx(t)], el = $('say'); let s;
@@ -132,6 +136,7 @@ function overlay() {                                       // the fib is drawn o
 function paint() {
   if (!list.length || !D) return; const p = list[at], ts = chart.timeScale(), X = t => ts.timeToCoordinate(times[idx(t)]), Y = v => candles.priceToCoordinate(v);
   const xa = X(p.tA), xb = X(p.tB), ya = Y(p.A), yb = Y(p.B), k = [xa, xb, ya, yb, cur, at, S === null, $('box').clientWidth].join(); if (k === key) return; key = k;
+  if (drawing) { $('ov').innerHTML = ownSvg(X, Y); return; }
   if (xa == null || ya == null) { $('ov').innerHTML = ''; return; }
   const now = cur >= range[1] ? Infinity : times[cur], hasB = now >= times[idx(p.tB)], W = $('box').clientWidth - 70; let h = '';
   if ($('nest').checked && now === Infinity) for (const [t, v, k, z] of S.nest) { const x = X(t), y = Y(v); if (x == null || y == null || x < 0 || x > W) continue; h += `<circle cx="${x}" cy="${y}" r="${SR[z]}" fill="none" stroke="${SZ[z]}" stroke-width="2"/><text x="${x}" y="${y + (k > 0 ? -10 : 18)}" text-anchor="middle" fill="${SZ[z]}">${z}</text>`; }
@@ -148,9 +153,27 @@ function paint() {
     if (p.bad) { const x = X(p.tX), y = Y(p.X); h += `<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#f85149" stroke-width="2.5"/><text x="${x}" y="${y + ((p.which === 'end') === (p.d > 0) ? -16 : 24)}" text-anchor="middle" fill="#f85149">true ${(p.which === 'end') === (p.d > 0) ? 'high' : 'low'}</text>`; }
   }
   for (const k of Object.keys(marks)) if (k.startsWith(miss0())) { const [, , , , t, , pr] = k.split(' '), x = X(+t), y = Y(+pr); if (x != null && now >= +t) h += `<rect x="${x - 9}" y="${y - 9}" width="18" height="18" fill="none" stroke="#f85149" stroke-width="2.5"/>`; }
-  h += dot(xa, ya, 'A', '#6b93ff', p.d < 0); $('ov').innerHTML = h;
+  h += ownSvg(X, Y, now) + dot(xa, ya, 'A', '#6b93ff', p.d < 0); $('ov').innerHTML = h;
 }
 chart.timeScale().subscribeVisibleLogicalRangeChange(() => { key = ''; paint(); });
+// ── the owner's own swings: points on a chart with the study's swings hidden, joined left to right ──
+const own0 = () => `own ${D.sym} ${D.size} ${S.name} `;
+const ownPts = () => Object.keys(marks).filter(k => k.startsWith(own0())).map(k => { const a = k.split(' '); return {k, t: +a[4], hi: a[5] === 'H', v: +a[6]}; }).sort((a, b) => a.t - b.t);
+function ownSvg(X, Y, now = Infinity) {
+  const q = ownPts().filter(o => o.t <= now).map(o => ({...o, x: X(o.t), y: Y(o.v)})).filter(o => o.x != null && o.y != null); if (!q.length) return '';
+  return `<polyline points="${q.map(o => o.x + ',' + o.y).join(' ')}" fill="none" stroke="#e6edf3" stroke-width="1.5"/>` + q.map(o => `<circle cx="${o.x}" cy="${o.y}" r="6" fill="#4f7df0" stroke="#e6edf3" stroke-width="2"/><text x="${o.x}" y="${o.y + (o.hi ? -12 : 21)}" text-anchor="middle" fill="#e6edf3">${o.hi ? 'high' : 'low'}</text>`).join('');
+}
+function compare() {                                       // each size against the points drawn here, between the first and last of them; same kind of point within three candles is a match
+  const q = ownPts(); if (q.length < 2) return ''; const a = idx(q[0].t) - 3, b = idx(q[q.length - 1].t) + 3;
+  return `<div class="card" style="margin-top:8px"><h2>Your ${q.length} points here against each swing size</h2>` + [...new Set(S.nest.map(n => n[3]))].sort((x, y) => x - y).map(z => {
+    const e = S.nest.filter(n => n[3] >= z).map(n => ({i: idx(n[0]), hi: n[2] > 0})).filter(n => n.i >= a && n.i <= b); let hit = 0;
+    for (const o of q) { const i = idx(o.t); let m = -1; e.forEach((n, j) => { if (!n.used && n.hi === o.hi && Math.abs(n.i - i) <= 3 && (m < 0 || Math.abs(n.i - i) < Math.abs(e[m].i - i))) m = j; }); if (m >= 0) { e[m].used = true; hit++; } }
+    return `<div class="row"><span style="color:${SZ[z]}">○ ${z} of a day's move</span><span>finds ${hit} of your ${q.length}, plus ${e.length - hit} you didn't mark</span></div>`; }).join('') + '<div class="note">The rings on the chart are the study\'s swings; the blue dots are yours.</div></div>';
+}
+function setDraw(on) {
+  drawing = on; adding = false; $('add').setAttribute('aria-pressed', false); $('draw').setAttribute('aria-pressed', on); $('draw').textContent = on ? '✓ Finish drawing' : 'Draw my own swings'; document.body.classList.toggle('drawing', on);
+  $('cmp').innerHTML = on ? '<div class="note">Tap every swing high and low you would count, left to right. Tap a mark again to remove it. Drag to move the chart, pinch or scroll to zoom. The study\'s swings are hidden until you submit.</div>' : ''; if (list.length) { stop(); draw(range[1]); key = ''; paint(); }
+}
 const mk = p => `${D.sym} ${D.size} ${S.name} ${p.tA} ${p.tB}`;
 function facts(p) {
   const cn = {}; for (const q of S.nest) cn[q[3]] = (cn[q[3]] || 0) + 1; $('szrows').innerHTML = Object.keys(cn).map(Number).sort((a, b) => b - a).map(z => `<div class="row"><span style="color:${SZ[z]}">○ ${z} of a day's move${z === D.size ? ' (this fib)' : ''}</span><span>${cn[z]}</span></div>`).join('');
@@ -163,20 +186,35 @@ function facts(p) {
     + (p.last ? '' : '<div class="note">Not the final pull of this swing: price later went past B and a new fib was drawn from the same A.</div>');
   const m = marks[mk(p)]; document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); tally();
 }
-function tally() { const v = Object.values(marks), n = x => v.filter(y => y === x).length; $('tally').textContent = v.length ? `Marked ${v.length}: ${n('right')} right, ${n('wrong')} wrong, ${n('unsure')} unsure, ${n('missed')} missed swings added` : 'Nothing marked yet.'; }
+function tally() { sendState(); const v = Object.values(marks), n = x => v.filter(y => y === x).length; $('tally').textContent = v.length ? `Marked ${v.length}: ${n('right')} right, ${n('wrong')} wrong, ${n('unsure')} unsure, ${n('missed')} missed swings added, ${n('own')} points drawn` : 'Nothing marked yet.'; }
 const miss0 = () => `missed ${D.sym} ${D.size} ${S.name} `;
 function addMissed(q) {                                    // snaps to the nearest high or low within a few candles of the click; clicking a mark again removes it
-  if (!adding || !q.point || !list.length) return; const i0 = Math.round(chart.timeScale().coordinateToLogical(q.point.x)), v = candles.coordinateToPrice(q.point.y); let best = null;
-  const near = Object.keys(marks).filter(k => k.startsWith(miss0())).find(k => { const [, , , , t, , pr] = k.split(' '), x = chart.timeScale().timeToCoordinate(times[idx(+t)]), y = candles.priceToCoordinate(+pr); return x != null && Math.hypot(x - q.point.x, y - q.point.y) < 14; });
+  if (!(adding || drawing) || !q.point || !list.length) return; const pre = drawing ? own0() : miss0(), reach = Math.min(30, Math.max(1, Math.round(14/chart.timeScale().options().barSpacing))), i0 = Math.round(chart.timeScale().coordinateToLogical(q.point.x)), v = candles.coordinateToPrice(q.point.y); let best = null;
+  const near = Object.keys(marks).filter(k => k.startsWith(pre)).find(k => { const [, , , , t, , pr] = k.split(' '), x = chart.timeScale().timeToCoordinate(times[idx(+t)]), y = candles.priceToCoordinate(+pr); return x != null && Math.hypot(x - q.point.x, y - q.point.y) < 14; });
   if (near) delete marks[near];
   else {
-    for (let i = Math.max(0, i0 - 8); i <= Math.min(cur >= range[1] ? bars.length - 1 : cur, i0 + 8); i++) for (const [k, pr] of [['H', bars[i].high], ['L', bars[i].low]]) { const e = Math.abs(pr - v); if (!best || e < best.e) best = {e, i, k, pr}; }
-    if (!best) return; const w = bars.slice(Math.max(0, best.i - 8), best.i + 9), hi = best.k === 'H', pr = hi ? Math.max(...w.map(b => b.high)) : Math.min(...w.map(b => b.low)), at_ = w.find(b => (hi ? b.high : b.low) === pr);
-    marks[`${miss0()}${at_.time} ${best.k} ${pr}`] = 'missed';
+    for (let i = Math.max(0, i0 - reach); i <= Math.min(cur >= range[1] ? bars.length - 1 : cur, i0 + reach); i++) for (const [k, pr] of [['H', bars[i].high], ['L', bars[i].low]]) { const e = Math.abs(pr - v); if (!best || e < best.e) best = {e, i, k, pr}; }
+    if (!best) return; const w = bars.slice(Math.max(0, best.i - reach), Math.min(cur >= range[1] ? bars.length : cur + 1, best.i + reach + 1)), hi = best.k === 'H', pr = hi ? Math.max(...w.map(b => b.high)) : Math.min(...w.map(b => b.low)), at_ = w.find(b => (hi ? b.high : b.low) === pr);
+    marks[`${pre}${at_.time} ${best.k} ${pr}`] = drawing ? 'own' : 'missed';
   }
   save(); tally(); key = ''; paint();
 }
 let adding = false;
+// ── Submit: the whole set goes to the site under this browser's batch id, so sending again updates it ──
+let batch = null, sentAs = null, sending = false; try { batch = localStorage.getItem('swingPullBatch'); sentAs = localStorage.getItem('swingPullSent'); } catch { /* storage blocked */ }
+const newBatch = () => { batch = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join(''); sentAs = null; keep(); };
+const keep = () => { try { localStorage.setItem('swingPullBatch', batch); if (sentAs) localStorage.setItem('swingPullSent', sentAs); else localStorage.removeItem('swingPullSent'); } catch { /* storage blocked */ } };
+function sendState() { const n = Object.keys(marks).length, done = n && JSON.stringify(marks) === sentAs; $('send').disabled = sending || !n || !!done; $('send').textContent = sending ? 'Sending…' : done ? '✓ Submitted' : n ? `Submit ${n} mark${n === 1 ? '' : 's'}` : 'Submit'; if (!done && !sending) $('sent').textContent = n ? 'Not submitted yet.' : ''; }
+async function submit() {
+  if (sending || !Object.keys(marks).length) return; if (!batch) newBatch(); const body = JSON.stringify(marks), id = batch; sending = true; sendState(); let msg;
+  try {
+    const r = await fetch('/api/swing-marks', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({id, marks: JSON.parse(body)})}), j = await r.json().catch(() => null);
+    if (r.redirected || !j) throw new Error(r.redirected ? 'you are signed out. Sign in on another tab, then press Submit again' : `the site answered ${r.status}`); if (!j.ok) throw new Error(j.error);
+    if (id === batch) { sentAs = body; keep(); } msg = `${j.n} marks saved on the site.`;
+  } catch (e) { msg = `Not sent: ${e.message}. Your marks are still here.`; }
+  sending = false; sendState(); $('sent').textContent = msg;
+  if (sentAs === body && drawing) { setDraw(false); $('cmp').innerHTML = compare(); }
+}
 const save = () => { try { localStorage.setItem('swingPullMarks', JSON.stringify(marks)); } catch { /* storage blocked */ } };
 function mark(m) { if (!list.length) return; marks[mk(list[at])] = m; save(); show(at + 1); }
 function stop() { clearInterval(timer); timer = null; $('go').textContent = '▶ Play'; }
@@ -188,6 +226,7 @@ const pick = () => load($('sym').value, $('size').value, +$('set').value);
 $('sym').onchange = $('size').onchange = $('set').onchange = pick; $('last').onchange = () => filter(list[at]?.k);
 chart.subscribeClick(addMissed);
 $('add').onclick = () => { adding = !adding; $('add').setAttribute('aria-pressed', adding); };
+$('draw').onclick = () => setDraw(!drawing); $('send').onclick = submit; $('undo').onclick = () => { const k = Object.keys(marks).filter(k => k.startsWith(own0())).pop(); if (!k) return; delete marks[k]; save(); tally(); key = ''; paint(); };
 $('nest').onchange = () => { key = ''; paint(); };
 $('prev').onclick = () => show(at - 1); $('next').onclick = () => show(at + 1); $('go').onclick = play; $('wide').onclick = () => { if (!list.length) return; stop(); let lo = Infinity, hi = -Infinity; for (const b of bars) { lo = Math.min(lo, b.low); hi = Math.max(hi, b.high); } const m = (hi - lo)*.05; yr = [lo - m, hi + m]; draw(range[1]); chart.timeScale().fitContent(); };
 $('full').onclick = () => { stop(); draw(range[1]); };
@@ -196,8 +235,8 @@ $('miss').onclick = () => { if (!IX?.known_faults.length) return; missAt = (miss
 $('rand').onclick = async () => { if (!IX) return; const r = a => a[Math.floor(Math.random()*a.length)]; await load(r(IX.markets), $('size').value, Math.random() < .5 ? 0 : 1); if (list.length) show(Math.floor(Math.random()*list.length)); };
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => mark(b.dataset.m));
 $('copy').onclick = async () => { const t = Object.entries(marks).map(([k, v]) => `${k} ${v}`).join('\n'); try { await navigator.clipboard.writeText(t); $('tally').textContent = 'Copied.'; } catch { prompt('Copy these:', t); } };
-$('clear').onclick = () => { if (confirm('Clear all your marks?')) { marks = {}; save(); if (list.length) facts(list[at]); key = ''; } };
-document.addEventListener('keydown', e => { if (/SELECT|INPUT/.test(e.target.tagName) && e.target.type !== 'checkbox') return; const f = {ArrowLeft: () => show(at - 1), ArrowRight: () => show(at + 1), ' ': play, 1: () => mark('right'), 2: () => mark('wrong'), 3: () => mark('unsure')}[e.key]; if (f && list.length) { e.preventDefault(); f(); } });
+$('clear').onclick = () => { if (confirm('Clear all your marks?')) { marks = {}; newBatch(); save(); $('cmp').innerHTML = ''; tally(); if (list.length) facts(list[at]); key = ''; } };
+document.addEventListener('keydown', e => { if (/SELECT|INPUT/.test(e.target.tagName) && e.target.type !== 'checkbox') return; if (drawing) return; const f = {ArrowLeft: () => show(at - 1), ArrowRight: () => show(at + 1), ' ': play, 1: () => mark('right'), 2: () => mark('wrong'), 3: () => mark('unsure')}[e.key]; if (f && list.length) { e.preventDefault(); f(); } });
 (async () => {
   try { IX = await fetch(DIR + 'index.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); } catch (e) { $('say').textContent = 'Could not load the pull list: ' + e.message; return; }
   $('sym').innerHTML = IX.markets.map(s => `<option>${s}</option>`).join('');
@@ -205,6 +244,7 @@ document.addEventListener('keydown', e => { if (/SELECT|INPUT/.test(e.target.tag
   $('chk').innerHTML = row('Pulls checked', n(sum('pulls')), '') + row('Closed on the right minute', sum('close_bad') + sum('passed_early') ? n(sum('close_bad') + sum('passed_early')) + ' wrong' : 'all', 'ok') + row('Deepest wick right', sum('deepest_bad') ? n(sum('deepest_bad')) + ' wrong' : 'all', 'ok')
     + row('A or B not the true extreme', `${n(bad)} (${(bad/sum('pulls')*100).toFixed(2)}%)`, 'no') + row('High and low in one minute, order unknown', n(same), 'am') + '<div class="note">The swing distance is reset from volatility each day. When it shrinks overnight, a swing can be confirmed late and miss the true high or low just before. "Show a known miss" steps through the ones in these charts.</div>';
   const q = new URLSearchParams(location.search); overlay(); await load(IX.markets.includes(q.get('sym')) ? q.get('sym') : 'GOLD', ['0.5', '1', '2', '4'].includes(q.get('size')) ? q.get('size') : '1', q.get('set') === '1' ? 1 : 0, q.has('pull') ? +q.get('pull') : null);
+  if (q.has('draw')) { setDraw(true); chart.timeScale().setVisibleLogicalRange({from: 0, to: Math.max(120, Math.round($('box').clientWidth/4))}); }
   if (q.has('at')) draw(Math.round(+$('scrub').min + (range[1] - $('scrub').min)*q.get('at')/100));
 })();
 </script>

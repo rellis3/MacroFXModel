@@ -126,6 +126,7 @@ const _CF_EXACT = new Set([
   'library_state_v1',  // Paper Library (js/libraryApi.js): reading progress, manual tags, MP3 job state
   'library_librarian_v1',   // Paper Library librarian (js/libraryLibrarian.js): model calls used against the 400 cap. Also in _worker.js (both lists) and js/storeRegistry.js.
   'research_intake_queue_v1',   // Research hub drop box (js/researchHub.js): links, videos, pictures and text waiting for the learn-intake skill. Also in _worker.js (both lists) and js/storeRegistry.js.
+  'swing_marks_v1',   // the owner's submitted swing marks (js/swingMarks.js, swing-pulls.html). Also in kv.js, _worker.js (both lists) and js/storeRegistry.js.
   'research_room_talk_v1',   // Research rooms (js/researchRoom.js): short-remark model calls used against the 300 cap. Also in _worker.js (both lists) and js/storeRegistry.js.
   'desk_shared_reads_v1',   // Desk shared daily reads (js/deskSharedReads.js): one market deep read per market per London day, written by the first desk user to press the button. Also in kv.js, _worker.js (both lists) and js/storeRegistry.js.
   'yield2y_daily_v1',   // the eight currencies' 2y government yields, daily (js/yield2y.js): the bias engine's policy fallback when the laptop's futures pull is stale. Also in _worker.js (both lists) and js/storeRegistry.js.
