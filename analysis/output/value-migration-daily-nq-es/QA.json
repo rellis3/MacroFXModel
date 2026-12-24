@@ -1,0 +1,56 @@
+{
+  "id": "value-migration-daily-nq-es",
+  "at": "2026-12-24T13:22:23.024Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [],
+  "inputs": {
+    "prereg": "forge/VALUE_MIGRATION_DAILY_NQ_ES_PREREG.md",
+    "preregRegistered": "2026-12-24",
+    "preregFirstCommit": {
+      "sha": "d20615f6",
+      "date": "2026-12-24T13:09:46Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/value-migration-daily-nq-es/results.json",
+    "resultsMd": "analysis/output/value-migration-daily-nq-es/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-24T13:11:17.894758+00:00",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null",
+    "verdictSource": "results.json verdict",
+    "seed": 20261225,
+    "B": 2000,
+    "blocks": 58,
+    "bar": 0.08,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.077,
+    "registeredMdeProse": null,
+    "controls": [
+      "shift_placebo",
+      "NQ-mirror-poc",
+      "NQ-mirror-value",
+      "ES-mirror-poc",
+      "ES-mirror-value"
+    ],
+    "splits": [
+      "halves",
+      "years"
+    ],
+    "latestScoredDate": {
+      "key": "window.1",
+      "date": "2026-08-21"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

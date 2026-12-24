@@ -1,0 +1,128 @@
+{
+ "NQ": {
+  "info": {
+   "seen": 2984,
+   "kept": 2855
+  },
+  "scoreable": 2725,
+  "sd_close": 1.144,
+  "poc": {
+   "long": 1534,
+   "short": 1172,
+   "agree_twin": 0.799,
+   "mde": 0.077,
+   "mde_vs_twin": 0.069
+  },
+  "value": {
+   "long": 1317,
+   "short": 966,
+   "agree_twin": 0.843,
+   "mde": 0.083,
+   "mde_vs_twin": 0.066
+  },
+  "twin": {
+   "long": 1520,
+   "short": 1200,
+   "agree_twin": 1.0
+  },
+  "separate": {
+   "long": 770,
+   "short": 539,
+   "agree_twin": 0.937
+  },
+  "large": {
+   "long": 497,
+   "short": 389,
+   "agree_twin": 0.926
+  },
+  "run2": {
+   "long": 860,
+   "short": 507,
+   "agree_twin": 0.802
+  },
+  "tickpoc": {
+   "long": 1550,
+   "short": 1172,
+   "agree_twin": 0.799
+  },
+  "timepoc": {
+   "long": 1546,
+   "short": 1160,
+   "agree_twin": 0.807
+  },
+  "edge_touches": {
+   "0.0": 775,
+   "-0.5": 679,
+   "-0.25": 779,
+   "0.25": 755,
+   "0.5": 688
+  },
+  "edge_mde_pp": 6.3,
+  "cost": 0.0071,
+  "sig": 231.0,
+  "row_poc_move_median": 0.765
+ },
+ "ES": {
+  "info": {
+   "seen": 2984,
+   "kept": 2855
+  },
+  "scoreable": 2725,
+  "sd_close": 1.11,
+  "poc": {
+   "long": 1501,
+   "short": 1207,
+   "agree_twin": 0.792,
+   "mde": 0.074,
+   "mde_vs_twin": 0.068
+  },
+  "value": {
+   "long": 1262,
+   "short": 992,
+   "agree_twin": 0.845,
+   "mde": 0.081,
+   "mde_vs_twin": 0.064
+  },
+  "twin": {
+   "long": 1467,
+   "short": 1241,
+   "agree_twin": 1.0
+  },
+  "separate": {
+   "long": 780,
+   "short": 541,
+   "agree_twin": 0.929
+  },
+  "large": {
+   "long": 493,
+   "short": 391,
+   "agree_twin": 0.904
+  },
+  "run2": {
+   "long": 788,
+   "short": 505,
+   "agree_twin": 0.789
+  },
+  "tickpoc": {
+   "long": 1493,
+   "short": 1223,
+   "agree_twin": 0.791
+  },
+  "timepoc": {
+   "long": 1488,
+   "short": 1215,
+   "agree_twin": 0.779
+  },
+  "edge_touches": {
+   "0.0": 773,
+   "-0.5": 676,
+   "-0.25": 760,
+   "0.25": 716,
+   "0.5": 640
+  },
+  "edge_mde_pp": 6.3,
+  "cost": 0.0243,
+  "sig": 43.0,
+  "row_poc_move_median": 0.756
+ }
+}

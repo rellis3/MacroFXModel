@@ -494,3 +494,4 @@ Candidates only. Nothing starts from intake; the owner picks, then `research-pro
 | If no → | profile migration is not used for bias at any scale |
 | Falsifier | no better than the price twin |
 | Source | FZ [gamma and order flow course](../../../../education/intake/informational/faiz-smc/2026-12-24-gamma-gex-orderflow-course.md): hindsight examples, no sample |
+| Status | **BANKED 2026-12-24: NULL** (`value-migration-daily-nq-es`, `value-migration-daily-edge`), 6 of 6 cells, 2,725 sessions per market. Two moves in a row and the largest moves found nothing either |

@@ -10,15 +10,15 @@ Generated 2026-12-24.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **885** |
+| claims tested (validated + null + underpowered) | **887** |
 | validated | 217 |
-| null | 375 |
+| null | 377 |
 | underpowered | 293 |
 | context (base rates, descriptions: not counted as tests) | 128 |
 | pre-registrations with no banked verdict (below) | 32 |
 
-**What the count says (Lesson 02 §05).** If none of the 885 claims were real, tests at the usual 5% size would still pass
-about **44.3** of them by luck. 217 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 887 claims were real, tests at the usual 5% size would still pass
+about **44.4** of them by luck. 217 passed, so most passes are unlikely to be luck alone, but
 **roughly 44 of the 217 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -1036,6 +1036,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-24 | swing-retrace-m1-cluster | price | null | forge/SWING_RETRACE_M1_PREREG.md |
 | 2026-12-24 | swing-retrace-m1-state | price | null | forge/SWING_RETRACE_M1_PREREG.md |
 | 2026-12-24 | swing-retrace-m1-wick | price | null | forge/SWING_RETRACE_M1_PREREG.md |
+| 2026-12-24 | value-migration-daily-edge | price | null | forge/VALUE_MIGRATION_DAILY_NQ_ES_PREREG.md |
+| 2026-12-24 | value-migration-daily-nq-es | price | null | forge/VALUE_MIGRATION_DAILY_NQ_ES_PREREG.md |
 | 2026-12-24 | vwap-pullback-nq-es | price | null | forge/VWAP_PULLBACK_NQ_ES_PREREG.md |
 | 2026-12-24 | vwap-return-clock-odds | price | validated | forge/VWAP_RETURN_CLOCK_PREREG.md |
 | 2026-12-24 | vwap-return-clock-pull | price | underpowered | forge/VWAP_RETURN_CLOCK_PREREG.md |

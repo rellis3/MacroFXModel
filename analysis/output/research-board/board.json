@@ -104,6 +104,22 @@
    "outcome": "The forecast works in sample on all three. Nasdaq is not pulled back to VWAP at all; gold and the euro come back 2.6 to 2.7 points more often than chance, under the 3-point bar and mostly bounce inside half an hour. The old '16% for a random walk' was wrong: about 39 to 40%."
   },
   {
+   "id": "value-migration-daily-nq-es",
+   "programme": "Day bias",
+   "column": "done",
+   "title": "Value moving up or down day to day as the next day's bias, NQ and ES",
+   "theory": "If the busiest price moves up from one day to the next, the next day is bullish, and the prior value edge is the level to use (Faiz SMC video)",
+   "why": "Decide whether profile migration belongs in the day-bias engine",
+   "objective": "Next cash session's net move against index drift and the same rule on closes; first touch of the prior value edge against lines beside it",
+   "steps": [
+    "2,725 sessions per market, 2015 to 2026-08-21",
+    "Bias: NQ -0.019 / +0.005, ES -0.043 / -0.039 day-moves; value edge holds 47.0% / 50.3%",
+    "independent audit clean"
+   ],
+   "outcome": "NULL: no next-day call, and the value edge is no stronger than lines beside it",
+   "verdict": "NULL"
+  },
+  {
    "id": "vwap-pullback-nq-es",
    "programme": "Day bias",
    "column": "done",

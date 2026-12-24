@@ -5,6 +5,8 @@
 // should...); 3. no internal label (ids, file names, V3/E1/H3, p75); 4. faithful to the claim, never its result. Drafted 2026-12-21 from each claim and checked by code.
 // Banking a new entry? Add its line here (scripts/bank_result.mjs entries without one fall back to the cleaned claim). Editing a claim? Check its line still fits.
 export const EVIDENCE_PLAIN = {
+  "value-migration-daily-nq-es": "when the price where most Nasdaq or S&P futures volume changed hands moves up from one day to the next, the following day rises, and when it moves down the following day falls",
+  "value-migration-daily-edge": "in Nasdaq and S&P futures, the edge of the price zone where most of yesterday's trading took place holds on its first touch more often than prices a little to either side",
   "vwap-return-clock-odds": "simple random movement, with the day's volume-weighted average price drifting toward the market, is enough to forecast how often price gets back to that average within the next few hours",
   "vwap-return-clock-pull-nq": "when Nasdaq futures stretch away from the day's volume-weighted average price, they come back to it more often than random movement would",
   "vwap-return-clock-pull": "when gold and euro futures stretch away from the day's volume-weighted average price, they come back to it more often than random movement would",

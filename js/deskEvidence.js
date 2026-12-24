@@ -23,6 +23,20 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'value-migration-daily-nq-es', domain: 'price', verdict: 'null', date: '2026-12-24', doc: 'forge/VALUE_MIGRATION_DAILY_NQ_ES_PREREG.md', also: ['analysis/output/value-migration-daily-nq-es/RESULTS.md'],
+    claim: 'When a cash session\'s volume-profile point of control, or its whole value area, sits above (below) the session before, the next cash session on NQ and ES futures goes up (down) after costs, beyond index drift and the same rule on closing prices',
+    result: 'Null, pre-registered, 4 of 4 cells, all powered. 2,725 sessions per market, 2015 to 2026-08-21, real volume, 09:30 open to 15:59 close. Net day-moves: NQ POC -0.019 [-0.062, +0.023], NQ whole value area +0.005 [-0.038, +0.047], ES -0.043 [-0.083, -0.003] and -0.039 [-0.082, +0.004], against bars of 0.08 / 0.09. None beats index drift, the price twin (same rule on closes) or simply being long on the same days. None of 42 secondary tests (other horizons, two sessions, larger moves, separate value areas, two in a row, long/short, POC by time) survives correction. Independent audit clean; ten other profile settings range -0.055 to +0.011.',
+    use: 'Do not use day-to-day POC or value-area migration as a daily bias for index futures. It may be shown as a description of where trade took place. Says nothing about order-flow entries or profile shape.',
+    instruments: ['NQ', 'SPX500'],
+  },
+  {
+    id: 'value-migration-daily-edge', domain: 'price', verdict: 'null', date: '2026-12-24', doc: 'forge/VALUE_MIGRATION_DAILY_NQ_ES_PREREG.md', also: ['analysis/output/value-migration-daily-nq-es/RESULTS.md'],
+    claim: 'With a value-migration bias, the first touch of the previous cash session\'s value area low (bullish) or high (bearish) holds more often on NQ and ES futures than lines a quarter or half a day-move to either side',
+    result: 'Null, pre-registered, 2 of 2 cells powered. Price went a quarter day-move with the trade first on 47.0% of 775 NQ touches and 50.3% of 773 ES touches: -1.8pp [-5.5, +2.0] and +1.6pp [-2.4, +5.7] against the shifted lines, bar 7pp. Net move 60 minutes after the touch -0.032 and -0.036 day-moves, neither above zero. Independent audit clean.',
+    use: 'Do not call the previous session\'s value area low or high a strong level on index futures. It may be drawn as a reference line. A difference of a few points in the hold rate is not excluded.',
+    instruments: ['NQ', 'SPX500'],
+  },
+  {
     id: 'vwap-return-clock-odds', domain: 'price', verdict: 'validated', date: '2026-12-24', doc: 'forge/VWAP_RETURN_CLOCK_PREREG.md', also: ['analysis/output/vwap-return-clock/RESULTS.md'],
     claim: 'A random walk whose session VWAP drifts toward price forecasts the chance of price being back at VWAP within 30 to 240 minutes better than the historical return rate, and is calibrated',
     result: 'Validated in sample, pre-registered, 3 of 3 markets, futures with real volume, fit to 2020, test 2021 to 2026-08-21. Brier skill over the historical rate NQ +0.137 [+0.121, +0.152], GC +0.113 [+0.097, +0.131], 6E +0.075 [+0.060, +0.091] against a bar of 0.02; largest gap between forecast and observed 0.8 / 2.7 / 0.8 points (limit 3). Weak spot: gold at 2 sigma is forecast 2 to 5 points too low. Against a rate that also knows the time of day (post hoc, no interval) skill is 0.067 / 0.064 / 0.043. Independent audit clean. On the OANDA feed gold and EURUSD stay within 3 points, NQ misses by 3.02 and is not shown.',
@@ -7125,6 +7139,8 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'value-migration-daily-nq-es': { n: '2,706 / 2,283 NQ and 2,708 / 2,254 ES sessions (POC / whole value area)', note: 'MDE 0.077 / 0.083 (NQ) and 0.074 / 0.081 (ES) vs bars 0.08 / 0.09 day-moves' },
+  'value-migration-daily-edge': { n: '775 NQ / 773 ES first touches', note: 'MDE 6.3pp vs bar 7pp on the hold rate' },
   'vwap-return-clock-odds': { n: '1,369 NQ / 1,390 GC / 1,382 6E test sessions (6,639 / 5,930 / 5,918 stretches)', note: 'MDE 0.026 / 0.028 / 0.026 skill vs bar 0.02; estimates 0.137 / 0.113 / 0.075' },
   'vwap-return-clock-pull-nq': { n: '1,369 sessions (6,639 stretches)', note: 'MDE 2.2 points vs bar 3' },
   'vwap-return-clock-pull': { n: '1,390 GC / 1,382 6E sessions', note: 'MDE 2.9 / 2.5 points vs bar 3; the intervals contain the bar' },
