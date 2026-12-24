@@ -72,3 +72,9 @@ test('a gamma flip that is not the core\'s is found, and codes and ISO dates nev
   assert.equal(plainPrint('USD policy rate 4.125% (2026-12-23), priced: plus 22.5 basis points at the 2027-01-27 meeting.', '2026-12-24'), 'The US policy rate 4.125% (23 December), with markets pricing plus 22.5 basis points at the 27 January 2027 meeting.');
   const plain = 'WTI crude fell. The euro slipped; iPhone sales rose.'; assert.equal(plainPrint(plain, '2026-12-24'), plain);
 });
+
+test('the 90-day FRED history route reads the held series, not an older joined copy; the boards take the newest VIX', async () => {
+  const { readFileSync } = await import('node:fs'), w = readFileSync(new URL('../../_worker.js', import.meta.url), 'utf8'), r = w.slice(w.indexOf("if (path === '/api/fredhistory')"));
+  const held = r.indexOf('fredhistory_series_${key}'), joined = r.indexOf('FX_SCORES.get(cacheKey)'); assert.ok(held > 0 && joined > held);
+  const s = readFileSync(new URL('../../server.js', import.meta.url), 'utf8'); assert.match(s, /const _mbFred = async[^\n]*_vixNewest\(id/); assert.match(s, /_vixNewest\(id, await _fredCsv\(id\)\)/);
+});

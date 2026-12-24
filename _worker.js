@@ -1560,6 +1560,19 @@ export default {
         // KV cache: 6h for 90d, 12h for longer periods (data updates once per business day)
         const cacheKey = `fredhistory_${period}_${keysParam}`;
         const cacheTtl = period === '90d' ? 21600 : 43200; // 6h or 12h
+        // The 90d series are held one by one (server.js refreshFredHistory + _vixTopUp), so they are read first. A joined copy kept for 6h
+        // went on serving the 22 Dec VIX (17.35) for hours after the held series had the 23 Dec close (15.7): 2026-12-24.
+        if (period === '90d' && env.FX_SCORES) {
+          const assembled = {};
+          let allFound = true;
+          for (const key of requestedKeys) {
+            const raw = await env.FX_SCORES.get(`fredhistory_series_${key}`);
+            if (raw) {
+              try { assembled[key] = JSON.parse(raw); } catch { allFound = false; break; }
+            } else { allFound = false; break; }
+          }
+          if (allFound) return json(assembled);
+        }
         if (env.FX_SCORES) {
           const cached = await env.FX_SCORES.get(cacheKey);
           if (cached) {
@@ -1572,25 +1585,6 @@ export default {
               }
               env.FX_SCORES.delete(cacheKey).catch(() => {});
             } catch {}
-          }
-        }
-
-        // For 90d requests, try pre-populated individual series cache (written by server
-        // refreshFredHistory at startup) — avoids hitting FRED on concurrent client loads.
-        if (period === '90d' && env.FX_SCORES) {
-          const assembled = {};
-          let allFound = true;
-          for (const key of requestedKeys) {
-            const raw = await env.FX_SCORES.get(`fredhistory_series_${key}`);
-            if (raw) {
-              try { assembled[key] = JSON.parse(raw); } catch { allFound = false; break; }
-            } else { allFound = false; break; }
-          }
-          if (allFound) {
-            // Write composite cache so next request is instant
-            await env.FX_SCORES.put(cacheKey, JSON.stringify(assembled), { expirationTtl: cacheTtl })
-              .catch(() => {});
-            return json(assembled);
           }
         }
 

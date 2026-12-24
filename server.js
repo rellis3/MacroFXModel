@@ -9171,7 +9171,7 @@ async function _mbCached(key, hours, build) {
   try { const data = await build(); _mb[key] = { at: Date.now(), data }; return data; }
   catch (e) { if (c?.data) return { ...c.data, warning: e.message }; throw e; }
 }
-const _mbFred = async (id, years = 6) => [...(await fetchFredObservations(id, new Date(Date.now() - years * 365.25 * 864e5).toISOString().slice(0, 10), process.env.FRED_KEY))].map(([date, value]) => ({ date, value }));
+const _mbFred = async (id, years = 6) => _vixNewest(id, [...(await fetchFredObservations(id, new Date(Date.now() - years * 365.25 * 864e5).toISOString().slice(0, 10), process.env.FRED_KEY))].map(([date, value]) => ({ date, value })));
 const _mbRoute = (path, key, hours, build) => app.get(path, async (_req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await _mbCached(key, hours, build)); } catch (e) { res.status(502).json({ ok: false, error: e.message }); } });
 let _mbYieldRaw = null;
 async function _mbGlobalYields() {
@@ -25952,6 +25952,13 @@ async function _cboeCsv(sym) {
     return m ? { date: `${m[3]}-${m[1]}-${m[2]}`, value: parseFloat(c[ci]) } : null;
   }).filter(o => o && Number.isFinite(o.value));
 }
+// The boards' and the charts' own FRED pulls of the VIX and VIX3M get Cboe's newer closes too (same rule as _vixTopUp: js/core/macroSeries.js withNewerCloses); any other series, or a Cboe
+// failure, returns FRED's rows unchanged. The factor-risk, carry and liquidity models keep FRED's own series: they were tested on it.
+async function _vixNewest(id, rows) {
+  const sym = { VIXCLS: 'VIX', VXVCLS: 'VIX3M' }[id]; if (!sym || !rows?.length) return rows;
+  try { return (await import('./js/core/macroSeries.js')).withNewerCloses(rows, await _cboeCsv(sym), { before: _dpLondonDate(Date.now()) }); }
+  catch (e) { console.warn(`[FRED] ${id} Cboe top-up:`, e.message); return rows; }
+}
 const _cboeDspx = () => _cboeCsv('DSPX');
 // The rest of CBOE's free daily index file -- same URL shape, no key, one value a
 // day. Checked 2026-09-23: every one of these was current to 09/22. DELIBERATELY
@@ -26028,7 +26035,7 @@ async function _refreshDrillBundleRun() {
     const since = new Date(Date.now() - 6 * 365.25 * 864e5).toISOString().slice(0, 10);
     const raw = {};
     for (const [k, id] of Object.entries(_DRILL_FRED)) {
-      try { raw[k] = new Map((await _fredCsv(id)).filter(o => o.date >= since).map(o => [o.date, o.value])); }
+      try { raw[k] = new Map((await _vixNewest(id, await _fredCsv(id))).filter(o => o.date >= since).map(o => [o.date, o.value])); }
       catch (e) { console.warn('[drill]', k, e.message); }
     }
     try { const d = await _cboeDspx(); raw.dspx = new Map(d.filter(o => o.date >= since).map(o => [o.date, o.value])); }
