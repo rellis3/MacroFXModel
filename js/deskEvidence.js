@@ -23,6 +23,27 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'swing-retrace-m1-wick', domain: 'price', verdict: 'null', date: '2026-12-24', doc: 'forge/SWING_RETRACE_M1_PREREG.md', also: ['analysis/output/swing-retrace-m1/RESULTS.md'],
+    claim: 'With 1-minute highs and lows, pullbacks inside a swing turn at, or bounce from, the fib depths (23.6, 38.2, 50, 61.8, 78.6, 88.6) more than at the depths a few points either side',
+    result: 'Null, pre-registered, 8 of 8 cells, all powered. 34 markets, 2016-10 to 2026-12-22, swings of at least 0.5 / 1 / 2 / 4 daily sigma (2,001,704 / 576,508 / 154,471 / 39,614 pullbacks). Turns at fibs over turns expected from neighbouring depths: 0.99 / 0.99 / 0.99 / 0.97 against bars of 1.11 to 1.12 (coin-toss paths: 0.99). Bounce 10 points back before 10 deeper, fib minus neighbours: +0.11 / +0.13 / 0.00 / -0.04pp against 2pp; the 0.5 sigma gap beats chance but is a tenth of a point. Confirms swing-retrace-map-fib with wicks included.',
+    use: 'Do not score a fib retracement depth as a confluence, wicks included. How deep the pullback is matters; whether that depth is a fib number does not. No trade or cost was tested.',
+    instruments: ['AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'AUDUSD', 'CADCHF', 'CADJPY', 'CHFJPY', 'DE30', 'EURAUD', 'EURCAD', 'EURCHF', 'EURGBP', 'EURJPY', 'EURNZD', 'EURUSD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPJPY', 'GBPNZD', 'GBPUSD', 'GOLD', 'NQ', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'SPX500', 'UK100', 'US2000', 'US30', 'USDCAD', 'USDCHF', 'USDJPY'],
+  },
+  {
+    id: 'swing-retrace-m1-state', domain: 'price', verdict: 'null', date: '2026-12-24', doc: 'forge/SWING_RETRACE_M1_PREREG.md', also: ['analysis/output/swing-retrace-m1/RESULTS.md'],
+    claim: 'At a given retracement depth, the state of the move (leg size and speed, pullback time, last-hour momentum, 20-day trend, vol, session), measured on 1-minute highs and lows, improves the odds of a new extreme before a full retrace over depth alone',
+    result: 'Null, 4 of 4 cells: Brier skill over depth plus drift +0.17% [0.13, 0.21], +0.10%, +0.08%, 0.00% for swings of 0.5 / 1 / 2 / 4 sigma, bar 1%, trained before 2023 and scored 2023 to 2026-12. At 40% back on a 1 sigma swing a new extreme comes first 60% of the time, 59% on coin-toss paths. Candidate only: depths first touched in London or New York hours lead to a new extreme 1.0 to 1.8 points less often than in Asia or late hours, at all four swing sizes.',
+    use: 'A retracement gauge may show depth and the plain odds as context, not as a signal: they match coin-toss paths to about a point. Do not say momentum, speed, time or trend into the level changes those odds by a useful amount.',
+    instruments: ['AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'AUDUSD', 'CADCHF', 'CADJPY', 'CHFJPY', 'DE30', 'EURAUD', 'EURCAD', 'EURCHF', 'EURGBP', 'EURJPY', 'EURNZD', 'EURUSD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPJPY', 'GBPNZD', 'GBPUSD', 'GOLD', 'NQ', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'SPX500', 'UK100', 'US2000', 'US30', 'USDCAD', 'USDCHF', 'USDJPY'],
+  },
+  {
+    id: 'swing-retrace-m1-cluster', domain: 'price', verdict: 'null', date: '2026-12-24', doc: 'forge/SWING_RETRACE_M1_PREREG.md', also: ['analysis/output/swing-retrace-m1/RESULTS.md'],
+    claim: 'The clustered fib levels the engine draws (swing_fib on daily bars, fib15 on 15-minute bars: fibs from two or more swings agreeing) mark swing highs and lows, or get a bounce on first touch, more than the same levels shifted 0.15 to 0.5 sigma',
+    result: 'Null, 4 of 4 cells, all powered. 34 markets, about 87,000 sessions, 390,000 swing points. Share of swing points within 0.03 sigma of a level over the shifted copies: daily 1.021 [1.006, 1.036], 15-minute 1.024 [1.007, 1.040], bar 1.10, neither significant after Holm. Bounce on first touch: daily -0.08pp [-0.40, +0.23] on 104,483 touches, 15-minute +0.14pp [-0.18, +0.47] on 66,545, bar 2pp. The shifted control flatters the turn ratio: with real levels and coin-toss sessions it still reads 1.008 daily and 1.025 for 15-minute, so the 15-minute figure is all artefact. More swings agreeing does not make a level stronger.',
+    use: 'Do not treat swing_fib or fib15 as evidence that a price will turn or bounce, and do not count them as confirming sources. They may be drawn as reference prices. Stacks of fibs with other level families were not tested here.',
+    instruments: ['AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'AUDUSD', 'CADCHF', 'CADJPY', 'CHFJPY', 'DE30', 'EURAUD', 'EURCAD', 'EURCHF', 'EURGBP', 'EURJPY', 'EURNZD', 'EURUSD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPJPY', 'GBPNZD', 'GBPUSD', 'GOLD', 'NQ', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'SPX500', 'UK100', 'US2000', 'US30', 'USDCAD', 'USDCHF', 'USDJPY'],
+  },
+  {
     id: 'swing-retrace-map-fib', domain: 'price', verdict: 'null', date: '2026-12-23', doc: 'forge/SWING_RETRACE_MAP_PREREG.md', also: ['analysis/output/swing-retrace-map/RESULTS.md'],
     claim: 'Pullbacks inside a swing high/low turn at, or bounce from, the fib depths (23.6, 38.2, 50, 61.8, 78.6, 88.6) more than at the depths a few points either side',
     result: 'Null, pre-registered, 6 of 6 cells. 11 markets, M15 closes, 2018 to 2026-08-21, swings of at least 1 / 2 / 4 daily sigma (120,474 / 66,118 / 34,602 pullbacks). Turns at fibs over turns expected from the neighbouring depths: 0.98 [0.96, 1.01], 1.01 [0.96, 1.05], 1.04 [0.95, 1.12] against bars of 1.06 / 1.16 / 1.21. Bounce 10 points back before 10 deeper, fib minus neighbours: +0.01pp [-0.17, +0.19], -0.07pp [-0.42, +0.27], +0.21pp [-0.51, +0.93] against 2pp. Same as sign-flipped returns; planted fib effects are detected (not established at 78.6 and 88.6 on real paths). Closes only: wick reactions untested.',
@@ -7076,6 +7097,9 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'swing-retrace-m1-wick': { n: '122 calendar months (2,001,704 / 576,508 / 154,471 / 39,614 pullbacks)', note: 'MDE 0.01 / 0.02 / 0.04 / 0.08 on the turn ratio vs bars +0.11 to +0.12; 0.1 / 0.2 / 0.4 / 0.7pp on the bounce vs 2pp' },
+  'swing-retrace-m1-state': { n: '48 scored calendar months (1,757,298 / 448,209 / 114,245 / 29,279 decision rows)', note: 'MDE 0.07 / 0.18 / 0.38 / 0.86% skill vs 1% bar' },
+  'swing-retrace-m1-cluster': { n: '120 calendar months (390,146 / 390,678 swing points; 104,483 / 66,545 first touches)', note: 'MDE 0.03 / 0.03 on the turn ratio vs +0.10; 0.6 / 0.6pp on the bounce vs 2pp' },
   'swing-retrace-map-fib': { n: '103 to 104 calendar months (120,474 / 66,118 / 34,602 pullbacks)', note: 'MDE 0.05 / 0.09 / 0.16 on the turn ratio vs bars +0.06 / +0.16 / +0.21; 0.3 / 0.6 / 1.3pp on the bounce vs 2pp' },
   'swing-retrace-map-state': { n: '44 scored calendar months (68,260 / 22,260 / 6,658 decision rows)', note: 'MDE 0.34% / 0.70% skill vs 1% bar; 4 sigma cell 1.6%, underpowered by design' },
   'expiry-cut-pin': { n: '1,180 market-expiries on about 215 dates (dates resampled whole)', note: 'MDE 0.059 day-moves vs bar 0.05, but the interval tops out at 0.047; C2 MDE 3.4 points vs bar 5' },

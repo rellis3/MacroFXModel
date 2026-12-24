@@ -153,6 +153,16 @@ slightly from the research build (London-day daily bars and the last 5 sessions,
   to the owner to stop counting them (still drawn), with the range-line bot's gate rechecked first. Nothing is removed without the owner's yes.
 - **Underpowered** → say what would make it testable, or close as untestable here.
 
+## Amendments
+
+### A1 — 2026-12-24 — POST-HOC (results seen)
+Found by the bug audit. The 16 scored cells are unchanged; this only demotes or describes.
+- The shifted copies are not a neutral control for Q4: `fib15` levels bunch near the open, and shifting spreads them out. Measured on real levels
+  with coin-toss sessions (`cluster_null.py`, 8 draws). The cluster-count cells are now centred on that. Both turn cells that had survived BH no longer do; one bounce cell
+  still does (15-minute, a single swing, not used in production: 2.6 points FEWER bounces than shifted copies).
+- The cluster-count cells first ran with 10 shift draws, not the registered 40. Rerun with 40.
+- The Q3 rule for "finished before 2023" can miss a weekend closure: 15 of about 134,000 training rows on two markets checked. Immaterial, left as is.
+
 ## RESULTS
 
 Written to `analysis/output/swing-retrace-m1/RESULTS.md`.

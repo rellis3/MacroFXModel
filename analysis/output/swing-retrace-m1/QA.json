@@ -1,0 +1,64 @@
+{
+  "id": "swing-retrace-m1",
+  "at": "2026-12-24T00:55:17.965Z",
+  "outcomes": [
+    {
+      "code": "MISALIGNED",
+      "detail": "scored data runs past the lockbox cut 2026-08-21 (dataEnd)",
+      "numbers": {
+        "latest": "2026-12-22",
+        "lockbox": "2026-08-21"
+      },
+      "kind": "mechanical",
+      "blocks": [],
+      "exemption": "owner rule \"analysis shows all data\" (2026-12-02, repeated 2026-12-03 \"never cap analysis at Aug again\"): descriptive analysis for an information layer, run to the end of the data"
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "prereg declares a QA exemption this pass cannot read: no",
+    "MISALIGNED is exempted by the prereg: owner rule \"analysis shows all data\" (2026-12-02, repeated 2026-12-03 \"never cap analysis at Aug again\"): descriptive analysis for an information layer, run to the end of the data"
+  ],
+  "inputs": {
+    "prereg": "forge/SWING_RETRACE_M1_PREREG.md",
+    "preregRegistered": "2026-12-23",
+    "preregFirstCommit": {
+      "sha": "b52fe89a",
+      "date": "2026-12-24T00:13:43Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/swing-retrace-m1/results.json",
+    "resultsMd": "analysis/output/swing-retrace-m1/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-24T00:38:41+00:00",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null",
+    "verdictSource": "results.json verdict",
+    "seed": 20261223,
+    "B": 2000,
+    "blocks": 76,
+    "bar": 1.12,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.01,
+    "registeredMdeProse": "MDE = 3.8",
+    "controls": [
+      "above_control",
+      "placebo_hit",
+      "placebo_bounce",
+      "placebo_touch_rate",
+      "placebo_touches"
+    ],
+    "splits": [
+      "halves",
+      "halves_turn_ratio",
+      "halves_bounce_gap"
+    ],
+    "latestScoredDate": {
+      "key": "dataEnd",
+      "date": "2026-12-22"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

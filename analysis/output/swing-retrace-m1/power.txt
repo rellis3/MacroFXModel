@@ -1,0 +1,36 @@
+theta 0.5 pullbacks 1864358 of 8537746 new extremes; 40 draws
+  turn ratio             mean +0.9908 sd 0.0021
+  bounce gap             mean +0.0001 sd 0.0002
+  skill vs depth         mean +0.0004 sd 0.0001
+  skill vs depth+drift   mean +0.0002 sd 0.0001
+  resume-(1-d)           mean -0.0073 sd 0.0004
+  planted 1% / 2%: mean [1.119 1.246] sd [0.002 0.003]
+  per-fib turn sd [0.004 0.006 0.007 0.009 0.01  0.015] gap sd [0.0004 0.0005 0.0006 0.0005 0.0006 0.0007] bounce level [0.452 0.456 0.456 0.455 0.454 0.453]
+  state gap mean [ 0.0045 -0.005   0.004   0.0057 -0.0065  0.0004 -0.0007 -0.0024  0.0012] sd [0.0014 0.0014 0.0014 0.0016 0.0011 0.003  0.0009 0.0009 0.0025]
+theta 1.0 pullbacks 541093 of 4307623 new extremes; 40 draws
+  turn ratio             mean +0.9884 sd 0.0041
+  bounce gap             mean +0.0000 sd 0.0005
+  skill vs depth         mean -0.0002 sd 0.0003
+  skill vs depth+drift   mean -0.0001 sd 0.0002
+  resume-(1-d)           mean -0.0045 sd 0.0008
+  planted 1% / 2%: mean [1.112 1.233] sd [0.005 0.005]
+  per-fib turn sd [0.005 0.009 0.014 0.018 0.02  0.025] gap sd [0.0006 0.0009 0.001  0.0014 0.0014 0.0015] bounce level [0.475 0.474 0.474 0.472 0.472 0.471]
+  state gap mean [ 0.0017 -0.002   0.0034  0.0041 -0.0035  0.0011 -0.0003 -0.0004  0.0022] sd [0.0028 0.0032 0.0024 0.0024 0.0023 0.0055 0.0016 0.0017 0.0051]
+theta 2.0 pullbacks 146950 of 2176470 new extremes; 40 draws
+  turn ratio             mean +0.9873 sd 0.0095
+  bounce gap             mean -0.0002 sd 0.0010
+  skill vs depth         mean -0.0012 sd 0.0012
+  skill vs depth+drift   mean -0.0005 sd 0.0005
+  resume-(1-d)           mean -0.0029 sd 0.0013
+  planted 1% / 2%: mean [1.108 1.227] sd [0.011 0.011]
+  per-fib turn sd [0.01  0.024 0.032 0.037 0.053 0.047] gap sd [0.0016 0.0019 0.0022 0.0023 0.0024 0.003 ] bounce level [0.485 0.483 0.483 0.483 0.482 0.482]
+  state gap mean [ 0.0011 -0.0007  0.0034  0.0017 -0.0021  0.0014  0.0002  0.0001  0.0052] sd [0.0042 0.0045 0.0048 0.003  0.0038 0.0089 0.0037 0.0034 0.0101]
+theta 4.0 pullbacks 37621 of 1074352 new extremes; 40 draws
+  turn ratio             mean +0.9889 sd 0.0223
+  bounce gap             mean -0.0004 sd 0.0018
+  skill vs depth         mean -0.0036 sd 0.0032
+  skill vs depth+drift   mean -0.0013 sd 0.0023
+  resume-(1-d)           mean -0.0013 sd 0.0032
+  planted 1% / 2%: mean [1.108 1.225] sd [0.023 0.023]
+  per-fib turn sd [0.025 0.041 0.056 0.06  0.098 0.089] gap sd [0.0029 0.0033 0.0039 0.0038 0.0057 0.0048] bounce level [0.49  0.488 0.489 0.489 0.489 0.484]
+  state gap mean [-0.0003 -0.0019 -0.0003  0.0004  0.0006  0.0004 -0.0013  0.0018  0.0109] sd [0.0095 0.0117 0.0095 0.0065 0.0076 0.0155 0.0075 0.0059 0.0202]

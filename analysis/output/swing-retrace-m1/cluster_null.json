@@ -1,0 +1,92 @@
+{
+ "swing_fib|prod": {
+  "turn_real_local": 1.0214422245240102,
+  "turn_null": 1.0075557958002352,
+  "turn_null_sd": 0.009660058086240299,
+  "bounce_real_local": -0.0004907183561618789,
+  "bounce_null": -0.0003271909481734267,
+  "bounce_null_sd": 0.0013719756654950986,
+  "draws": 8
+ },
+ "swing_fib|c1": {
+  "turn_real_local": 1.0064859856381747,
+  "turn_null": 1.0049679854917946,
+  "turn_null_sd": 0.007713975124687766,
+  "bounce_real_local": 0.001446667088583986,
+  "bounce_null": 0.00017527581953179217,
+  "bounce_null_sd": 0.002011208022817318,
+  "draws": 8
+ },
+ "swing_fib|c2": {
+  "turn_real_local": 1.0375748962832199,
+  "turn_null": 1.0083649412326312,
+  "turn_null_sd": 0.013804986431599832,
+  "bounce_real_local": 0.0017722667495526645,
+  "bounce_null": -0.00024579721130978116,
+  "bounce_null_sd": 0.0015281848616861978,
+  "draws": 8
+ },
+ "swing_fib|c3to5": {
+  "turn_real_local": 1.0187186267943575,
+  "turn_null": 1.0044809512390724,
+  "turn_null_sd": 0.00708228543247645,
+  "bounce_real_local": -0.00031881407369310777,
+  "bounce_null": 0.00010009883881982595,
+  "bounce_null_sd": 0.002382265435654904,
+  "draws": 8
+ },
+ "swing_fib|c6plus": {
+  "turn_real_local": 1.0028442009902032,
+  "turn_null": 1.0107402968268469,
+  "turn_null_sd": 0.014850685891262127,
+  "bounce_real_local": -0.0038758334494433666,
+  "bounce_null": -0.0010629420359077393,
+  "bounce_null_sd": 0.0023182976564989455,
+  "draws": 8
+ },
+ "fib15|prod": {
+  "turn_real_local": 1.0194345834157075,
+  "turn_null": 1.0245060010497231,
+  "turn_null_sd": 0.009508103021191308,
+  "bounce_real_local": 0.0012263216844969338,
+  "bounce_null": 0.0006865011447800412,
+  "bounce_null_sd": 0.0011000971388956137,
+  "draws": 8
+ },
+ "fib15|c1": {
+  "turn_real_local": 0.9974633475213895,
+  "turn_null": 1.0055301114688246,
+  "turn_null_sd": 0.04878189947792282,
+  "bounce_real_local": -0.025894715490082265,
+  "bounce_null": 0.0068361782038722785,
+  "bounce_null_sd": 0.010043038455798483,
+  "draws": 8
+ },
+ "fib15|c2": {
+  "turn_real_local": 1.0568475452196382,
+  "turn_null": 1.0034760328245256,
+  "turn_null_sd": 0.053248538706802996,
+  "bounce_real_local": 0.011921260644495058,
+  "bounce_null": 0.0065794086509650615,
+  "bounce_null_sd": 0.016317882007637487,
+  "draws": 8
+ },
+ "fib15|c3to5": {
+  "turn_real_local": 1.0155280544655734,
+  "turn_null": 1.020171467342836,
+  "turn_null_sd": 0.039152654297151215,
+  "bounce_real_local": 0.007906244409763952,
+  "bounce_null": -0.001923052975477832,
+  "bounce_null_sd": 0.007520852176992842,
+  "draws": 8
+ },
+ "fib15|c6plus": {
+  "turn_real_local": 1.0194909641404106,
+  "turn_null": 1.025693733589493,
+  "turn_null_sd": 0.010005286322105574,
+  "bounce_real_local": 0.00047431980135520524,
+  "bounce_null": 0.0006575671171265701,
+  "bounce_null_sd": 0.0014168864764536044,
+  "draws": 8
+ }
+}

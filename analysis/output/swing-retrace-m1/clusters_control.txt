@@ -1,0 +1,20 @@
+swing_fib|prod|0.5 sessions 87165 lev/sess 11.0 pivots 390146 placebo hit [0.0528 0.1046] sd ratio [0.0075 0.0053] | placebo bounce [0.4848 0.4924] sd [0.0016 0.0013] touches 104059
+swing_fib|prod|1.0 sessions 87165 lev/sess 11.0 pivots 98570 placebo hit [0.0513 0.1017] sd ratio [0.0108 0.0089] | placebo bounce [0.4848 0.4924] sd [0.0016 0.0013] touches 104059
+swing_fib|c1|0.5 sessions 71748 lev/sess 10.8 pivots 318381 placebo hit [0.0477 0.0909] sd ratio [0.0057 0.0058] | placebo bounce [0.4812 0.491 ] sd [0.0015 0.0015] touches 76689
+swing_fib|c1|1.0 sessions 71748 lev/sess 10.8 pivots 80812 placebo hit [0.0464 0.0885] sd ratio [0.0135 0.0102] | placebo bounce [0.4812 0.491 ] sd [0.0015 0.0015] touches 76689
+swing_fib|c2|0.5 sessions 68880 lev/sess 5.3 pivots 305586 placebo hit [0.0241 0.048 ] sd ratio [0.0106 0.0048] | placebo bounce [0.4812 0.491 ] sd [0.0018 0.0026] touches 37185
+swing_fib|c2|1.0 sessions 68880 lev/sess 5.3 pivots 77672 placebo hit [0.0233 0.0465] sd ratio [0.0214 0.0119] | placebo bounce [0.4812 0.491 ] sd [0.0018 0.0026] touches 37185
+swing_fib|c3to5|0.5 sessions 79606 lev/sess 4.7 pivots 356014 placebo hit [0.0222 0.0443] sd ratio [0.0097 0.0072] | placebo bounce [0.4856 0.4942] sd [0.0028 0.0033] touches 39871
+swing_fib|c3to5|1.0 sessions 79606 lev/sess 4.7 pivots 90022 placebo hit [0.0215 0.0429] sd ratio [0.0187 0.0204] | placebo bounce [0.4856 0.4942] sd [0.0028 0.0033] touches 39871
+swing_fib|c6plus|0.5 sessions 76998 lev/sess 2.8 pivots 344309 placebo hit [0.0151 0.0304] sd ratio [0.0142 0.0088] | placebo bounce [0.4856 0.4925] sd [0.0023 0.002 ] touches 26853
+swing_fib|c6plus|1.0 sessions 76998 lev/sess 2.8 pivots 86909 placebo hit [0.0147 0.0295] sd ratio [0.0241 0.0185] | placebo bounce [0.4856 0.4925] sd [0.0023 0.002 ] touches 26853
+fib15|prod|0.5 sessions 87282 lev/sess 2.5 pivots 390678 placebo hit [0.0324 0.0629] sd ratio [0.0083 0.0052] | placebo bounce [0.4831 0.4939] sd [0.0016 0.0017] touches 64502
+fib15|prod|1.0 sessions 87282 lev/sess 2.5 pivots 98713 placebo hit [0.0285 0.0555] sd ratio [0.0155 0.0119] | placebo bounce [0.4831 0.4939] sd [0.0016 0.0017] touches 64502
+fib15|c1|0.5 sessions 3272 lev/sess 3.9 pivots 17108 placebo hit [0.0367 0.0669] sd ratio [0.0451 0.0222] | placebo bounce [0.4771 0.4937] sd [0.011  0.0096] touches 2966
+fib15|c1|1.0 sessions 3272 lev/sess 3.9 pivots 4510 placebo hit [0.0323 0.0589] sd ratio [0.057 0.031] | placebo bounce [0.4771 0.4937] sd [0.011  0.0096] touches 2966
+fib15|c2|0.5 sessions 2998 lev/sess 2.8 pivots 15856 placebo hit [0.0262 0.0496] sd ratio [0.0423 0.0345] | placebo bounce [0.4813 0.505 ] sd [0.0109 0.0101] touches 1917
+fib15|c2|1.0 sessions 2998 lev/sess 2.8 pivots 4206 placebo hit [0.0223 0.0411] sd ratio [0.0941 0.0701] | placebo bounce [0.4813 0.505 ] sd [0.0109 0.0101] touches 1917
+fib15|c3to5|0.5 sessions 4636 lev/sess 3.4 pivots 24326 placebo hit [0.033  0.0619] sd ratio [0.0424 0.0115] | placebo bounce [0.486  0.4941] sd [0.007 0.007] touches 3663
+fib15|c3to5|1.0 sessions 4636 lev/sess 3.4 pivots 6397 placebo hit [0.0292 0.0559] sd ratio [0.0423 0.0237] | placebo bounce [0.486  0.4941] sd [0.007 0.007] touches 3663
+fib15|c6plus|0.5 sessions 87282 lev/sess 2.3 pivots 390678 placebo hit [0.0293 0.0583] sd ratio [0.0078 0.0057] | placebo bounce [0.4833 0.4937] sd [0.002  0.0014] touches 58890
+fib15|c6plus|1.0 sessions 87282 lev/sess 2.3 pivots 98713 placebo hit [0.0257 0.0514] sd ratio [0.0176 0.0128] | placebo bounce [0.4833 0.4937] sd [0.002  0.0014] touches 58890
