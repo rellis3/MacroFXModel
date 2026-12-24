@@ -225,7 +225,7 @@ export const EXCLUDED_PAGES = {
   'fred-untested-range.html': 'research',
   'roe.html': 'research hub',
   'swing-map.html': 'research',
-  'swing-pulls.html': 'research view: the swing-retrace-m1 study\'s own swings and fib pulls on a chart, stepped through and marked right or wrong by eye (reads analysis/output/swing-retrace-m1/pulls/*.json), not a feed',
+  'swing-pulls.html': 'research view: the swing-retrace-m1 study\'s own swings and fib pulls on a chart, stepped through and marked right or wrong by eye, or drawn over with the owner\'s own swings and submitted (POST /api/swing-marks) (reads analysis/output/swing-retrace-m1/pulls/*.json), not a feed',
   'system-backtest.html': 'backtest',
   'trade-plan.html': 'shadow',
   'vol-layer-system.html': 'research',

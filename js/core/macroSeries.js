@@ -69,6 +69,23 @@ export function withNewerCloses(pts, closes, { before = null, tol = 0.06 } = {})
   return add.length ? [...xs, ...add.map(c => ({ date: c.date, value: c.value }))].slice(-xs.length) : pts;
 }
 
+/**
+ * THE DASHBOARD SNAPSHOT NEVER TRAILS THE HISTORY (2026-12-24): both caches hold the same FRED ids but refresh on their own clocks, and a restart refetches only the history, so
+ * after a deploy /api/fred served high yield 3.58 while the core held the next day's 3.55. A row whose series holds a later day is moved to that day; `fred` keeps the row as it was
+ * fetched (the bots' copy is written from it). d = { key: { value, prev, asOf, prevAsOf } }; series = { key: [{ date, value }] ascending }; sources names a key whose newest print is
+ * not FRED's. Returns { d, moved: [keys] }; d is the one given when nothing moved. A row with no value or no date is left alone.
+ */
+export function withNewerRows(d, series, { sources = {} } = {}) {
+  const out = { ...d }, moved = [];
+  for (const [key, pts] of Object.entries(series ?? {})) {
+    const row = d?.[key], xs = (Array.isArray(pts) ? pts : []).filter(p => p && typeof p.date === 'string' && fin(p.value)), last = xs.at(-1), prior = xs.at(-2);
+    if (row?.value == null || !row.asOf || !last || last.date <= row.asOf) continue;
+    out[key] = { value: last.value, prev: prior?.value ?? row.value, asOf: last.date, prevAsOf: prior?.date ?? row.asOf, source: sources[key] ?? 'FRED', fred: row.fred ?? row };
+    moved.push(key);
+  }
+  return moved.length ? { d: out, moved } : { d, moved };
+}
+
 /** The held observations of one series (the Helix Letter's Chart of the Day, 2026-12-11): { key, id, cadence, points: [[date, value]] }, values copied unchanged. */
 export function pointsOf(key, pts) {
   const s = SERIES[key], xs = (Array.isArray(pts) ? pts : []).filter(p => p && typeof p.date === 'string' && fin(p.value));

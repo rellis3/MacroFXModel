@@ -328,6 +328,7 @@ import { parseRegistry as _rkParseRegistry, rulesReport as _rkReport } from './j
 import { RESEARCHERS as _RP_RESEARCHERS, WEB_SOURCES as _RP_WEB, feedItems as _rpFeedItems, webDigest as _rpWebDigest, validateProposals as _rpValidate, applyFeedback as _rpApplyFeedback, feedbackBrief as _rpFeedbackBrief, buildList as _rpBuildList, mergeLibrary as _rpMerge, validateCard as _rpValidateCard, cardPrereg as _rpPrereg, slug as _rpSlug, lifecycle as _rpLifecycle, setLink as _rpSetLink, outcomesBrief as _rpOutcomes, scorecard as _rpScorecard, validateReply as _rpValidateReply, applyRevision as _rpApplyRevision, threadText as _rpThreadText } from './js/researchPod.js';   // Phases 23-25
 import * as _RCS from './js/researchCase.js';   // research cases: one per question to the pod, in a loop with the Head of Research
 import * as _RHUB from './js/researchHub.js';   // research hub: the loop map, the drop box queue, the shared read route
+import * as _SWM from './js/swingMarks.js';   // the owner's swing marks from swing-pulls.html
 import * as _RRM from './js/researchRoom.js';   // research rooms: a case shown as a conversation at a table (guests, bench, short remarks)
 import * as _RIM from './js/researchImages.js';   // pictures attached to research questions: read once by a vision model, then text
 import { normaliseTrades as _sxNormalise, tearsheet as _sxTearsheet, toolkitCsv as _sxToolkitCsv, terminalCsv as _sxTerminalCsv, liveVsExpected as _sxLiveVsExpected } from './js/systemExports.js';   // §9ac
@@ -7980,6 +7981,20 @@ app.post('/api/research-shared/queue/done', _rhShareGate, async (req, res) => {
       if (r.ok) await kv.put(_RHUB.QUEUE_KEY, JSON.stringify(r.queue)); return r; });
     res.status(out.ok ? 200 : 400).json(out.ok ? { ok: true } : out);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// ── swing marks (js/swingMarks.js; owner 2026-12-24): the owner's marks from swing-pulls.html. POST /api/swing-marks { id, marks } saves one browser's
+// batch (main login only, no model call); GET /api/research-shared/swing-marks reads them back for a Claude session with the shared token.
+app.post('/api/swing-marks', async (req, res) => {
+  if (!_srIsOwner(req)) return res.status(403).json({ ok: false, error: 'only the owner login can submit marks' });
+  const r = _SWM.readBatch(req.body, Date.now()); if (!r.ok) return res.status(400).json(r);
+  try {
+    const out = await _rcLock(async () => { const raw = await kv.get(_SWM.KEY), p = _SWM.putBatch(raw ? JSON.parse(raw) : null, r.batch); if (p.ok) await kv.put(_SWM.KEY, JSON.stringify(p.store)); return p; });
+    res.status(out.ok ? 200 : 409).json(out.ok ? { ok: true, n: r.batch.n, at: r.batch.at } : out);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.get('/api/research-shared/swing-marks', _rhShareGate, async (_req, res) => {
+  try { const raw = await kv.get(_SWM.KEY); res.json({ ok: true, batches: raw ? JSON.parse(raw).batches : [] }); }
+  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.get('/api/research-shared/papers', _rhShareGate, async (req, res) => {
   try {
@@ -50188,17 +50203,21 @@ async function refreshFredHistory(retry = 0) {
 
 // THE VIX'S NEWEST CLOSE (2026-12-24): FRED carries it a day late, so the Letter and the desk pack said 17.35 while the core risk state (Cboe) said 15.7. After each refresh, and
 // before a desk run, closes newer than FRED's are added from Cboe to the history cache and to the dashboard snapshot. The bots' copy ('fred') keeps FRED's own (below).
+// Every other series the two caches share is brought level in the same step (withNewerRows): a restart refetches the history but not the snapshot, which then sat a day behind.
 async function _vixTopUp() {
   try {
-    const { withNewerCloses } = await import('./js/core/macroSeries.js'), before = _dpLondonDate(Date.now()), raw = await kv.get(_FRED_DASH_KV).catch(() => null), dash = raw ? JSON.parse(raw) : null; let dashChanged = false;
+    const { withNewerCloses, withNewerRows } = await import('./js/core/macroSeries.js'), before = _dpLondonDate(Date.now()), held = {};
     for (const [key, sym] of [['vix', 'VIX'], ['vix3m', 'VIX3M']]) {
       const pts = await _coreMsRead(kv, key).catch(() => null); if (!pts?.length) continue;
-      const out = withNewerCloses(pts, await _cboeCsv(sym), { before }), last = out.at(-1);
+      const out = withNewerCloses(pts, await _cboeCsv(sym).catch(e => { console.warn(`[FRED] Cboe ${sym}:`, e.message); return null; }), { before }), last = out.at(-1);
       if (out !== pts) { await kv.put(`fredhistory_series_${key}`, JSON.stringify(out), { expirationTtl: _FREDHISTORY_TTL_S }); _macroChangeCache = { at: 0, data: null }; console.log(`[FRED] ${key}: Cboe close ${last.value} of ${last.date} added`); }
-      const d = dash?.d?.[key]; if (d?.value != null && d.asOf && last.date > d.asOf) { dash.d[key] = { value: last.value, prev: out.at(-2)?.value ?? d.value, asOf: last.date, prevAsOf: out.at(-2)?.date ?? d.asOf, source: 'Cboe', fred: d }; dashChanged = true; }
+      held[key] = out;
     }
-    if (dashChanged) await kv.put(_FRED_DASH_KV, JSON.stringify(dash), { expirationTtl: 86400 });
-  } catch (e) { console.warn('[FRED] VIX top-up:', e.message); }
+    for (const [key, id] of Object.entries(_FREDHISTORY_SERIES)) if (!held[key] && _FRED_DASH_SERIES[key] === id) held[key] = await _coreMsRead(kv, key).catch(() => null);
+    const raw = await kv.get(_FRED_DASH_KV).catch(() => null), dash = raw ? JSON.parse(raw) : null; if (!dash?.d) return;
+    const { d, moved } = withNewerRows(dash.d, held, { sources: { vix: 'Cboe', vix3m: 'Cboe' } });
+    if (moved.length) { await kv.put(_FRED_DASH_KV, JSON.stringify({ ...dash, d }), { expirationTtl: 86400 }); console.log(`[FRED] dashboard snapshot brought level with the history: ${moved.join(', ')}`); }
+  } catch (e) { console.warn('[FRED] top-up:', e.message); }
 }
 // Mirror the dashboard FRED snapshot to KV key 'fred' — the Level Bot's
 // aggregate endpoint (worker /api/bot-config → regime_snapshot.fred) reads THIS

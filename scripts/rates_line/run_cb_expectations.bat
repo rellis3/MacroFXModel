@@ -32,14 +32,19 @@ REM the options skew (risk reversals, butterflies, ATM vol) from the futures opt
 set RCS=%ERRORLEVEL%
 REM the SPX/NDX/RUT (and SPY/QQQ/IWM) option chains for the IV smile and dealer map, used when Cboe refuses the server (owner, 2026-11-29).
 REM One KV key per symbol; a thin pull is not pushed, so the last good book stays. About 1-2 minutes a symbol.
-"%PY%" ..\ibkr\refresh_index_smile.py --push >> "%LOGFILE%" 2>&1
-set RCI=%ERRORLEVEL%
+REM PAUSED 24 Dec 2026 (owner): the old pull jammed the Gateway for every other job. Set INDEX_CHAINS=on here once the rebuilt pull has passed a live run.
+set INDEX_CHAINS=paused
+set RCI=0
+if "%INDEX_CHAINS%"=="on" (
+  "%PY%" ..\ibkr\refresh_index_smile.py --push >> "%LOGFILE%" 2>&1
+  call set RCI=%%ERRORLEVEL%%
+) else (echo INDEX OPTION CHAINS: PAUSED, not pulled >> "%LOGFILE%")
 REM 25 Nov 2026: the skew step crashed on every run from 17 Nov (a missing module) and nothing said so. Each step now reports its own result.
 echo [%date% %time%] finished with exit code %RC% >> "%LOGFILE%"
 findstr /C:"HTTP" /C:"Could not connect" /C:"not found" /C:"no prices" /C:"wrote" "%LOGFILE%"
 if %RC% NEQ 0 (echo RESULT: NOT UPDATED ^(exit %RC%^)) else (echo RESULT: OK)
 if %RCX% NEQ 0 (echo CROSS-CURRENCY BASIS: FAILED ^(exit %RCX%^)) else (echo CROSS-CURRENCY BASIS: OK)
 if %RCS% NEQ 0 (echo OPTIONS SKEW: FAILED ^(exit %RCS%^)) else (echo OPTIONS SKEW: OK)
-if %RCI% NEQ 0 (echo INDEX OPTION CHAINS: FAILED ^(exit %RCI%^)) else (echo INDEX OPTION CHAINS: OK)
+if not "%INDEX_CHAINS%"=="on" (echo INDEX OPTION CHAINS: PAUSED) else if %RCI% NEQ 0 (echo INDEX OPTION CHAINS: FAILED ^(exit %RCI%^)) else (echo INDEX OPTION CHAINS: OK)
 echo [%date% %time%] basis exit %RCX%, skew exit %RCS%, index chains exit %RCI% >> "%LOGFILE%"
 endlocal & exit /b %RC%

@@ -10,6 +10,7 @@
 //   node shelf.mjs paper <id> [--full]                     one paper's notes; --full adds its full text when the library holds it
 //   node shelf.mjs rooms                                   every research room: question, status, the Head's latest verdict and next step
 //   node shelf.mjs queue [queued|done|all]                 the hub's drop box (videos, links, pictures, text waiting for learn-intake)
+//   node shelf.mjs swing-marks                             the owner's submitted marks from swing-pulls.html (JSON)
 //   node shelf.mjs image <id> <out-file>                   save a dropped picture (then read it)
 //   node shelf.mjs done <id> --path <note path> [--note "one line"] [--status done|failed|dropped]   mark a drop-box item processed
 const BASE = (process.env.RESEARCH_BASE_URL || 'https://macrofxmodel-production.up.railway.app').replace(/\/+$/, '');
@@ -76,4 +77,6 @@ if (cmd === 'papers') {
   const id = rest[0]; if (!id) die('usage: shelf.mjs done <id> --path <note path> [--note "..."] [--status done|failed|dropped]');
   await call('/api/research-shared/queue/done', { method: 'POST', body: { id, status: flag('status') ?? 'done', path: flag('path') ?? '', note: flag('note') ?? '' } });
   console.log(`marked ${id} ${flag('status') ?? 'done'}`);
+} else if (cmd === 'swing-marks') {
+  console.log(JSON.stringify((await call('/api/research-shared/swing-marks')).batches, null, 1));
 } else die(`unknown command: ${cmd}`);

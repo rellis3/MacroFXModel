@@ -62,7 +62,7 @@ The owner marked 11 swings on a gold chart (11 to 18 Dec 2026) that the page did
 
 So the engine keeps **nested sizes: 0.35, 0.5, 1, 2 and 4**. Each point carries the largest size it counts at. 0.25 is left out: it adds 22 points and none that was marked.
 
-This rests on one chart. **Gate for phase 1:** the owner marks at least 100 swings on `swing-pulls.html` over several markets (right, wrong, or "a swing it missed"); the sizes are frozen from that, before
+This rests on one chart. **Gate for phase 1:** the owner marks at least 100 swings on `swing-pulls.html` over several markets (right, wrong, "a swing it missed", or drawn from scratch with the study's swings hidden, then Submit; read back with `shelf.mjs swing-marks`); the sizes are frozen from that, before
 any outcome is looked at. The marks settle what counts as a swing. They do not show that a swing predicts anything.
 
 Rules, taken from the study so research and live agree:

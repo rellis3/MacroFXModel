@@ -21,16 +21,18 @@ def Stock(symbol, exchange, currency):
     return NS(secType='STK', symbol=symbol, exchange=exchange, currency=currency, conId=0)
 
 
-def Option(symbol, exp, exchange='', currency='', tradingClass=''):
-    return NS(secType='OPT', symbol=symbol, lastTradeDateOrContractMonth=exp, exchange=exchange, currency=currency, tradingClass=tradingClass)
+def Option(symbol, exp, strike, right, exchange='', currency='', tradingClass=''):
+    return NS(secType='OPT', symbol=symbol, lastTradeDateOrContractMonth=exp, strike=strike, right=right, conId=0, exchange=exchange, currency=currency, tradingClass=tradingClass)
 
 
 class FakeIB:
+    K = [float(k) for k in range(4000, 8001, 5)]   # the class list: 5-point strikes; only those on the 25 grid trade here
+
     """Just the calls pull_symbol makes. SPX at 6000; strikes every 25 from 4000 to 8000; every option has an IV of
     0.15 + 0.3 * |moneyness| (a smile); calls carry OI, puts on one expiry none; at most 100 lines may be open."""
     def __init__(self, exps, spot=6000.0, no_greeks_exp=None):
         self.exps, self.spot, self.no_greeks_exp = exps, spot, no_greeks_exp
-        self.open, self.max_open, self.details_calls, self.next_id = set(), 0, [], 1000
+        self.open, self.max_open, self.asked = set(), 0, set()
 
     def sleep(self, _s):
         pass
@@ -44,8 +46,9 @@ class FakeIB:
         self.max_open = max(self.max_open, len(self.open))
         if c.secType != 'OPT':
             return NS(marketPrice=lambda: self.spot, close=self.spot, marketDataType=3)
+        self.asked.add((c.lastTradeDateOrContractMonth, c.tradingClass))
         u = abs(c.strike / self.spot - 1)
-        g = None if c.lastTradeDateOrContractMonth == self.no_greeks_exp else NS(impliedVol=0.15 + 0.3 * u, delta=0.5, gamma=0.001)
+        g = None if c.lastTradeDateOrContractMonth in (self.no_greeks_exp or ()) or c.strike % 25 else NS(impliedVol=0.15 + 0.3 * u, delta=0.5, gamma=0.001)
         assert generic == '101'
         return NS(modelGreeks=g, callOpenInterest=1200.0 if c.right == 'C' else NAN, putOpenInterest=NAN, volume=10.0, marketDataType=4)
 
@@ -56,18 +59,12 @@ class FakeIB:
         raise AssertionError('not needed: the quote has a price')
 
     def reqSecDefOptParams(self, sym, fop, kind, conId):
-        return [NS(exchange='SMART', tradingClass='SPX', expirations=[e for e in self.exps if e.endswith('18')]),
-                NS(exchange='SMART', tradingClass='SPXW', expirations=list(self.exps)),
-                NS(exchange='CBOE', tradingClass='SPX', expirations=['20261218'])]
+        return [NS(exchange='SMART', tradingClass='SPX', expirations=[e for e in self.exps if e.endswith('18')], strikes=self.K),
+                NS(exchange='SMART', tradingClass='SPXW', expirations=list(self.exps), strikes=self.K),
+                NS(exchange='CBOE', tradingClass='SPX', expirations=['20261218'], strikes=[1.0])]
 
     def reqContractDetails(self, o):
-        self.details_calls.append((o.lastTradeDateOrContractMonth, o.tradingClass))
-        out = []
-        for k in range(4000, 8001, 25):
-            for r in ('C', 'P'):
-                self.next_id += 1
-                out.append(NS(contract=NS(secType='OPT', conId=self.next_id, strike=float(k), right=r, lastTradeDateOrContractMonth=o.lastTradeDateOrContractMonth)))
-        return out
+        raise AssertionError('bulk contract lookups jam the Gateway: never used for the options')
 
 
 def opts(**k):
@@ -135,17 +132,27 @@ class FakeIBTests(unittest.TestCase):
         self.assertTrue(all(x['oi'] is None for x in c if x['cp'] == 'P'))
         self.assertTrue(all(x['oi'] == 1200 for x in c if x['cp'] == 'C'))
         # the third-Friday expiry is listed by both classes: the AM monthly (SPX) is used, weeklies come from SPXW
-        self.assertIn(('20261218', 'SPX'), ib.details_calls)
-        self.assertIn(('20261204', 'SPXW'), ib.details_calls)
-        self.assertNotIn('20281215', [e for e, _ in ib.details_calls])
+        self.assertIn(('20261218', 'SPX'), ib.asked)
+        self.assertIn(('20261204', 'SPXW'), ib.asked)
+        self.assertNotIn('20281215', [e for e, _ in ib.asked])
         self.assertTrue(all(x['root'] == 'SPX' for x in c if x['exp'] == '2026-12-18'))
         self.assertIn('delayed-frozen options', b['data'])
 
     def test_expiry_without_greeks_is_reported_not_filled(self):
-        ib, errors = FakeIB(self.EXPS, no_greeks_exp='20261211'), {}
+        ib, errors = FakeIB(self.EXPS, no_greeks_exp=('20261211',)), {}
         b = R.pull_symbol(ib, 'SPX', NOW, opts(), errors, types=(Index, Stock, Option))
         self.assertFalse(any(x['exp'] == '2026-12-11' for x in b['contracts']))
         self.assertIn('SPX 20261211', errors)
+
+    def test_round_strikes_are_preferred_and_a_dead_feed_stops_early(self):
+        got = R.pick_strikes(FakeIB.K, 6003.0, 0.25, 50, slack=0.002)
+        self.assertLessEqual(len(got), 50)
+        self.assertGreaterEqual(len(got), 35)
+        self.assertGreater(sum(k % 25 == 0 for k in got) / len(got), 0.9)
+        ib, errors = FakeIB(self.EXPS, no_greeks_exp=self.EXPS), {}
+        self.assertIsNone(R.pull_symbol(ib, 'SPX', NOW, opts(), errors, types=(Index, Stock, Option)))
+        self.assertEqual(len(ib.asked), 3)
+        self.assertIn('SPX stopped', errors)
 
     def test_thin_book_is_not_pushed(self):
         ib, errors = FakeIB(['20261130']), {}
