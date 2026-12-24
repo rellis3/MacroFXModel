@@ -5451,7 +5451,7 @@
      "done": true
     }
    ],
-   "outcome": "Did not work. 34 markets, ten years, 2 million pullbacks. Pullbacks turn at fibs as often as at the depths beside them, wicks included. The engine's clustered fib levels get no extra bounce and mark turns about 2% more than shifted copies (bar was 10%), part of it an artefact. How the move got there adds almost nothing. No trade was tested.",
+   "outcome": "Did not work. 34 markets, ten years, 2 million pullbacks. Pullbacks turn at fibs as often as at the depths beside them, wicks included. The engine's clustered fib levels get no extra bounce and mark turns about 2% more than shifted copies (bar was 10%), part of it an artefact. How the move got there adds almost nothing. No trade was tested. 24 Dec: 0.13% of the pulls had a wrong high or low; corrected and rerun, same answer. Check the pulls by eye on swing-pulls.html.",
    "next": "",
    "decision": "Stop counting swing fibs (daily and 15-minute) in the confluence rating, still drawn? The range-line bot gate needs rechecking first.",
    "log": [
