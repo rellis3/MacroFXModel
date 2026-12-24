@@ -9,13 +9,13 @@
 // below it (or passes the leg's start). Each swing carries both times: `at` (when it happened) and `knownAt`. A backtest may use only knownAt.
 //   - a bar that makes a new extreme is read as that only: the order of its high and low is unknown;
 //   - sigma = sd of the last 20 completed 17:00-New-York day returns before the bar's day (dailySigmas).
-// SIZES are a setting. The default is a proposal until the owner's marks settle it (the plan, section 3).
+// SIZES are a setting. The smallest was set from 109 swings the owner drew by eye (2026-12-24; the plan, section 3).
 // DESCRIPTION ONLY: a swing says what price did. Fib depths of these swings showed no reaction (swing-retrace-m1-*, NULL).
 //
 // Pure: no fetch, no clock. State is plain JSON. Tested in js/core/swings.test.mjs. Nothing reads this file yet.
 
 export const VERSION = 'core-swings-1';
-export const SIZES = [0.35, 0.5, 1, 2, 4];
+export const SIZES = [0.3, 0.5, 1, 2, 4];
 const DAY = 86400;
 
 /** Seconds New York is behind UTC at a UTC second (US rule since 2007; arithmetic, because one Intl formatter per bar is what filled the server's memory). */

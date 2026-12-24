@@ -13,6 +13,16 @@
    "five_same_pct": 91.4238015911
   },
   {
+   "size": 0.3,
+   "python": 1173352,
+   "js": 1173352,
+   "different": 0,
+   "known_not_after": 0,
+   "five_min": 1107082,
+   "five_same": 1099321,
+   "five_same_pct": 93.6906401489
+  },
+  {
    "size": 0.35,
    "python": 864341,
    "js": 864341,

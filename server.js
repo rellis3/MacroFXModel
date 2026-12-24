@@ -23612,13 +23612,62 @@ async function _coreStateVolStore() {
   return M.coreStore({ volForecast, oi }, Date.now());
 }
 const _STATE_ENGINES = { 'state-risk': _coreStateRiskStore, 'state-policy': _coreStatePolicyStore, 'state-liquidity': _coreStateLiquidityStore, 'state-catalyst': _coreStateCatalystStore, 'state-vol': _coreStateVolStore };
+// ── TECHNICAL ENGINES (js/core/technical.js; owner 2026-12-24: "build in a way it can be one of many engines"). SHADOW: no page, bot or call reads them. ──
+// One shared feed: every 5 minutes each market's new 1-minute bars are pulled once and handed to every bar engine. The book (each engine's small state per
+// market) is kept in R2; a restart reads it back and pulls only the minutes since. The seed (js/core/technicalSeed.json) is the start when there is no book.
+// Adding an engine: one row in _coreQualityStores; the feed, the daily save and the routes run over the frame's ENGINES list.
+const _TECH_BOOK_KEY = 'core/technical/book_v1.json', _TECH_CHUNK_S = 4900 * 60, _TECH_CHUNKS = 4;
+let _techBook = null, _techBusy = false, _techSavedAt = 0, _techCaught = false;
+async function _techTick() {
+  if (_techBusy || process.uptime() < 240) return;   // not in the first four minutes after a start (CLAUDE.md: a restart already reloads a lot)
+  if (_techCaught && !_fxWeekOpen(Date.now())) return;
+  _techBusy = true;
+  try {
+    const T = await import('./js/core/technical.js');
+    if (!_techBook) {
+      const seed = JSON.parse(await fs.promises.readFile(path.join(__dirname, 'js/core/technicalSeed.json'), 'utf8'));
+      const saved = _r2Ok() ? await _r2GetJSON(_TECH_BOOK_KEY) : null;   // a read error throws: try again next tick, never start over (and save over a good book) because R2 blinked
+      _techBook = T.startBook(saved, seed);
+      const n = Object.values(_techBook.from).filter(x => x === 'seed').length; console.log(`[technical] ${Object.keys(_techBook.markets).length} markets loaded, ${n} from the seed`);
+    }
+    const nowS = Math.floor(Date.now() / 1000), list = Object.entries(_techBook.markets); let next = 0, bad = 0, behind = 0;
+    await Promise.all(Array.from({ length: 4 }, async () => { while (next < list.length) {
+      const [name, m] = list[next++], sym = _dsOanda[name];
+      try {
+        if (!sym) throw new Error('no OANDA name');
+        let from = m.last + 60;
+        for (let k = 0; k < _TECH_CHUNKS && from < nowS; k++) { const to = Math.min(nowS, from + _TECH_CHUNK_S); T.feedBars(m, (await _btFetchM1Range(sym, from, to)).map(b => ({ t: b.time, h: b.high, l: b.low, c: b.close }))); from = to; }
+        if (from < nowS) behind++;
+      } catch (e) { bad++; console.warn(`[technical] ${name}:`, e.message); }
+    } }));
+    if (bad > list.length / 4) throw new Error(`${bad} of ${list.length} markets failed`);
+    _techCaught = !behind && !bad; if (!behind) _techBook.at = new Date().toISOString();
+    if (_r2Ok() && Date.now() - _techSavedAt > 30 * 60_000) { await _r2PutJSON(_TECH_BOOK_KEY, _techBook); _techSavedAt = Date.now(); }
+  } finally { _techBusy = false; }
+}
+svcInterval('technicalEngines', () => _techTick().catch(e => console.error('[technical]', e.message)), 5 * 60_000);
+async function _techInputs(names) {   // what the core-fed engines read, one slice per market
+  const [ru, sr, il, vf, T] = await Promise.all([_stateSafe('range-used', _coreRuStore()), _stateSafe('session-refs', _coreSessionRefsStore()), _stateSafe('intraday-levels', _coreIntradayLevelsStore()), _stateSafe('vol-forecast', _coreVfStore()), import('./js/core/technical.js')]);
+  const S = T.byId('tech-structure'), date = _dpLondonDate(Date.now()), own = vf?.data?.sessionDate === date;
+  return Object.fromEntries(names.map(n => { const m = _techBook.markets[n];
+    return [n, { range: ru?.data?.date === date ? ru.data.markets?.[n] : null, refs: sr?.data?.instruments?.[n] ?? null, conf: il?.data?.instruments?.[n] ?? null, sigmaPct: own ? vf.data.instruments?.[n]?.ladder?.sigma_daily_pct ?? null : null,
+      sigmaWhy: own ? 'the forecast does not cover this market' : `the forecast held is for ${vf?.data?.sessionDate ?? 'no day'}, not ${date}`, swings: S.read(m.eng[S.id].s, { price: m.close, asOf: new Date(m.last * 1000).toISOString() }).components }]; }));
+}
+async function _techStore(id) {
+  const T = await import('./js/core/technical.js'), e = T.byId(id); if (!e) throw new Error(`no technical engine ${id}`);
+  const now = Date.now(), date = _dpLondonDate(now), book = _techBook ?? { markets: {} };
+  const [inputs, index] = await Promise.all([e.kind === 'core' ? _techInputs(Object.keys(book.markets)) : {}, _stateIndex(e.id)]);
+  return T.coreStore(e, { book, inputs, index }, now, date, { open: _fxWeekOpen(now), londonMin: Math.floor((now - _dsLondonMs(date, 0)) / 60_000) });
+}
+const _techStores = async () => Object.fromEntries((await import('./js/core/technical.js')).ENGINES.map(e => [e.id, () => _techStore(e.id)]));
+async function _techBoard() { const T = await import('./js/core/technical.js'), envs = {}; for (const [k, b] of Object.entries(await _techStores())) envs[k] = await b(); return T.board(envs, Date.now()); }
 let _csBusy = false; const _csDone = new Set();
 async function _coreStateTick() {
   const SC = await import('./js/core/stateContract.js'), now = Date.now(), date = _dpLondonDate(now);
   if (!_bsIsWeekday(date) || !SC.inSaveWindow(now, date, _bsLondonMs) || _csBusy) return;
   _csBusy = true;
   try {
-    for (const [engine, store] of Object.entries(_STATE_ENGINES)) {
+    for (const [engine, store] of Object.entries({ ..._STATE_ENGINES, ...await _techStores() })) {
       const tag = `${engine}:${date}`;
       if (_csDone.has(tag)) continue;
       try {
@@ -23636,14 +23685,14 @@ async function _coreStateTick() {
 }
 svcInterval('coreState', () => _coreStateTick().catch(e => console.error('[core-state]', e.message)), 5 * 60_000);
 // GET /api/core/state-risk: now. ?date=YYYY-MM-DD: that day's saved record (404 when the day was not saved). /history?from=&to=: the saved days' index rows.
-const _coreStateRoute = engine => async (req, res) => {
+const _coreStateRoute = (engine, build = _STATE_ENGINES[engine]) => async (req, res) => {
   const d = String(req.query.date ?? '');
-  if (!d) return _coreStoreRoute(_STATE_ENGINES[engine])(req, res);
+  if (!d) return _coreStoreRoute(build)(req, res);
   try {
     const SC = await import('./js/core/stateContract.js');
     if (!SC.isDate(d)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
     const raw = await kv.get(SC.recordKey(engine, d));
-    if (!raw) return res.status(404).json({ ok: false, error: `no saved ${engine} record for ${d} (saved write-once on London weekdays from 2026-12-21; never back-dated)` });
+    if (!raw) return res.status(404).json({ ok: false, error: `no saved ${engine} record for ${d} (saved write-once on London weekdays from the day the engine went live; never back-dated)` });
     res.json({ ok: true, engine, saved: true, record: JSON.parse(raw) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 };
@@ -23663,6 +23712,17 @@ app.get('/api/core/state-catalyst', _coreStateRoute('state-catalyst'));
 app.get('/api/core/state-catalyst/history', _coreStateHistoryRoute('state-catalyst'));
 app.get('/api/core/state-vol', _coreStateRoute('state-vol'));
 app.get('/api/core/state-vol/history', _coreStateHistoryRoute('state-vol'));
+// GET /api/core/technical: every technical engine's read of each market, side by side (never added up). /:engine (structure, room): one engine in full,
+// ?date=YYYY-MM-DD for a saved day. /:engine/history?from=&to=: its saved days.
+app.get('/api/core/technical', _coreStoreRoute(_techBoard));
+const _techRoute = make => async (req, res) => {
+  try {
+    const T = await import('./js/core/technical.js'), e = T.byId(String(req.params.engine)); if (!e) return res.status(404).json({ ok: false, error: `no such technical engine; there are: ${T.ENGINES.map(x => x.id.slice(5)).join(', ')}` });
+    await make(e.id)(req, res);
+  } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+};
+app.get('/api/core/technical/:engine', _techRoute(id => _coreStateRoute(id, () => _techStore(id))));
+app.get('/api/core/technical/:engine/history', _techRoute(_coreStateHistoryRoute));
 // GET /api/core/risk-state/r: ?date=YYYY-MM-DD one stored day; ?compare=1 every stored day beside the bias engine's stored R (score, coverage and each
 // driver's d); ?recompute=YYYY-MM-DD the core R recomputed now at that day's bias-engine issue time beside its stored R (a check: data that arrived
 // after the issue can differ); else the index.
@@ -24573,7 +24633,7 @@ app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'session-refs': _coreSessionRefsStore, 'range-used': () => _coreRuStore(), 'range-pressure': () => _coreRpStore(), 'nq-rates': () => _coreNqrStore(), 'line-touch': () => _coreLtStore(), 'laptop-jobs': _coreLaptopJobsStore, 'state-risk': _coreStateRiskStore, 'state-policy': _coreStatePolicyStore, 'state-liquidity': _coreStateLiquidityStore, 'state-catalyst': _coreStateCatalystStore, 'state-vol': _coreStateVolStore, 'market-stats': () => _coreMarketStatsIndex(), 'rates-read': () => _coreRatesReadStore() });
+  'session-refs': _coreSessionRefsStore, 'range-used': () => _coreRuStore(), 'range-pressure': () => _coreRpStore(), 'nq-rates': () => _coreNqrStore(), 'line-touch': () => _coreLtStore(), 'laptop-jobs': _coreLaptopJobsStore, 'state-risk': _coreStateRiskStore, 'state-policy': _coreStatePolicyStore, 'state-liquidity': _coreStateLiquidityStore, 'state-catalyst': _coreStateCatalystStore, 'state-vol': _coreStateVolStore, 'tech-structure': () => _techStore('tech-structure'), 'tech-room': () => _techStore('tech-room'), 'market-stats': () => _coreMarketStatsIndex(), 'rates-read': () => _coreRatesReadStore() });
 // ── THE MORNING, REPLAYED (js/core/morningReplay.js, layer 5: explaining work the desk has already done) ──────────────────
 // morning-replay.html walks one stored morning scene by scene, in the desk's own top-down order. Nothing is re-run and nothing
 // is invented: every scene is a quotation from `desk_run_<date>`, which keeps each analyst's report and what it was handed,

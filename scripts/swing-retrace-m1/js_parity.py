@@ -2,7 +2,7 @@
 Then the live question: how many of the 1-minute swings does the function find when fed 5-minute bars?   python js_parity.py [SYM ...]"""
 import sys, json, subprocess, tempfile, os; sys.path.insert(0, __file__.replace('\\', '/').rsplit('/', 1)[0]); from lib import *
 import psutil; psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
-SZ = [.25, .35, .5, 1., 2., 4.]
+SZ = [.25, .3, .35, .5, 1., 2., 4.]
 def node(f, mins):
     g = f + '.json'; subprocess.run(['node', str(ROOT/'scripts/swing-retrace-m1/js_parity.mjs'), f, g, ','.join(map(str, SZ)), str(mins)], check=True); r = json.load(open(g)); os.remove(g); return r
 def one(sym):
