@@ -111,3 +111,11 @@ console.log(`deskAlerts: ${n} tests passed`);
   if (st['core:curve']?.alert !== false) throw new Error('a core warn is not an alert');
   console.log('  ok  core quality: withheld is an alert, warn is not');
 }
+
+// THE PROGRAMMES' LAPTOP JOBS (2026-12-24): each failed run is one message; a data job is left to the core's own quality alert
+{
+  const { readStates: rs, evaluate: ev } = await import('./deskAlerts.js'), { default: A } = await import('node:assert/strict');
+  const j = (status, last) => rs({ jobs: { data: { jobs: [{ name: 'Helix Podcast Diary', status, prevSlot: last, result: 1, why: 'exit 1' }, { name: 'Download OI data', status: 'fail', prevSlot: last }] } } });
+  const ok = j('pass', '2026-12-16T22:00:00Z'), f1 = j('warn', '2026-12-23T22:00:00Z'), f2 = j('warn', '2026-12-30T22:00:00Z'); A.deepEqual(Object.keys(ok), ['job:Helix Podcast Diary']);
+  const a = ev({}, ok, 0), b = ev(a.state, f1, 7 * 864e5), c = ev(b.state, f1, 7 * 864e5 + 9e5), d = ev(c.state, f2, 14 * 864e5); A.deepEqual([a, b, c, d].map(x => x.events.filter(e => e.send).length), [0, 1, 0, 1]);
+}

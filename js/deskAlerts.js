@@ -31,7 +31,7 @@ export const ALERT_DEFAULTS = { minGapH: 6, maxPerHour: 6, skewLo: 5, skewHi: 95
 const r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
 
 /** Board payloads → { key: { state, alert (bool: is this an alerting state), text, data } }. Missing boards contribute nothing. */
-export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, health, core } = {}, carryHist = {}, o = ALERT_DEFAULTS) {
+export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, health, core, jobs } = {}, carryHist = {}, o = ALERT_DEFAULTS) {
   const out = {};
   if (stress?.overall) {
     const reds = (stress.tiles ?? []).filter(t => t.level !== 'ok').map(t => `${t.label} ${t.level}`).join(', ');
@@ -92,6 +92,14 @@ export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, 
   }
   // CORE BRAIN quality (2026-12-04, /api/core/quality): a core dataset that withholds a value (its quant check failed: an impossible number, a units
   // fault, a dead series). A warn is not an alert (a late print, a big real move); a fail is, because readers of that item now get nothing.
+  // THE PROGRAMMES' LAPTOP JOBS (2026-12-24): three podcast runs failed on 22 and 23 Dec and only a quiet amber recorded it (a broadcast is not a data job, so it never fails the
+  // dataset). The state carries the failed run, so every new failure is its own message.
+  for (const j of jobs?.data?.jobs ?? []) {
+    if (!/^(Helix|Jarvis) /.test(j.name)) continue;
+    const bad = j.status === 'warn' || j.status === 'fail';
+    out[`job:${j.name}`] = { state: bad ? `failed (${String(j.prevSlot ?? j.last ?? '').slice(0, 16).replace('T', ' ')} UTC)` : 'ok', alert: bad, data: { result: j.result ?? null },
+      text: `<b>${j.name}</b> did not run properly on the laptop: ${j.why ?? 'no reason given'}` };
+  }
   for (const [ds, q] of Object.entries(core?.datasets ?? {})) {
     if (!q?.status) continue;
     const fails = (q.issues ?? []).filter(x => x.status === 'fail');
