@@ -12,6 +12,9 @@ export const dayLondon = ms => new Date(ms).toLocaleDateString('en-GB', { timeZo
 const IMP_CHIP = { high: 'dn', medium: 'gold', low: '' };
 const zTxt = z => (fin(z) ? `${z > 0 ? '+' : z < 0 ? '−' : ''}${Math.abs(z).toFixed(2)}` : '');
 
+/** The London calendar day as YYYY-MM-DD, so days compare as text. */
+const dayKey = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: LONDON });
+
 /** moves: optional Map of row key -> { text, title } from /api/event-moves (js/terminal/eventMovesView.js cellMap): one more column, filled on upcoming
  *  high-impact rows only. Without it the grid is drawn as before. */
 export function rowHtml(r, { drill = false, moves = null } = {}) {
@@ -28,12 +31,20 @@ export function rowHtml(r, { drill = false, moves = null } = {}) {
 
 const movesTd = (r, moves) => { const m = r.status === 'upcoming' && r.impact === 'high' ? moves.get(r.key) : null; return `<td class="eco-mv muted" style="font-size:11px;white-space:nowrap"${m?.title ? ` title="${esc(m.title)}"` : ''}>${m ? esc(m.text) : ''}</td>`; };
 
-export function gridHtml(rows, { drill = false, moves = null } = {}) {
+/** now: when given, the grid opens at today (London): the earlier days fold into one button (`past` = true shows them) and today always has its heading,
+ *  even with nothing on it. When every matching row is in the past (the Released filter on a quiet day) nothing is folded. */
+export function gridHtml(rows, { drill = false, moves = null, now = null, past = false } = {}) {
   if (!rows.length) return '<p class="muted">No release matches these filters.</p>';
-  let day = null; const out = [];
+  const cols = moves ? 11 : 10, today = now == null ? null : dayKey(now), head = (ms, extra = '') => `<tr class="eco-day${extra ? ' eco-today' : ''}"><th colspan="${cols}" scope="rowgroup">${esc(dayLondon(ms))}${extra}</th></tr>`;
+  const old = today ? rows.filter(r => dayKey(r.ms) < today) : [], fold = old.length > 0 && old.length < rows.length;
+  let day = null, seen = !fold; const out = [];
+  if (fold) out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-past aria-expanded="${past}">${past ? 'Hide' : 'Show'} earlier days (${old.length} since ${esc(dayLondon(old[0].ms))})</button></div></td></tr>`);
+  const todayHead = () => { seen = true; out.push(head(now, ' · today')); };
   for (const r of rows) {
-    const d = dayLondon(r.ms);
-    if (d !== day) { day = d; out.push(`<tr class="eco-day"><th colspan="${moves ? 11 : 10}" scope="rowgroup">${esc(d)}</th></tr>`); }
+    const k = dayKey(r.ms);
+    if (fold && k < today && !past) continue;
+    if (!seen && k >= today) { todayHead(); if (k > today) out.push(`<tr><td colspan="${cols}" class="muted">Nothing today matches these filters.</td></tr>`); day = today; }
+    if (k !== day) { day = k; out.push(head(r.ms, k === today ? ' · today' : '')); }
     out.push(rowHtml(r, { drill, moves }));
   }
   return `<div class="scroll fxp-box eco-box"><table class="eco-t"><thead><tr><th class="n">London</th><th>Ctry</th><th>Event</th><th>Impact</th><th class="n">Cons.</th><th class="n">Actual</th><th class="n">Prev.</th><th class="n">Revised</th><th class="n" title="actual minus consensus, in the release's own units">Surprise</th><th class="n" title="the core surprise z: the surprise against the spread of this release's earlier surprises; + = a stronger economy than expected">z</th>${moves ? '<th title="upcoming high-impact rows: the options-implied 1-day move against the median and 80th percentile of the session move after past releases (n), /api/event-moves">Implied vs past move</th>' : ''}</tr></thead><tbody>${out.join('')}</tbody></table></div>`;
@@ -56,12 +67,12 @@ export function fromCore(env) {
     note: `One calendar for the whole site: ${c.from ?? ''} to ${c.to ?? ''}. Published top releases reach ${far || 'this week only'}; a row marked expected has its date worked out from its own past dates. Surprise = actual minus consensus; z is the core surprise z (+ = a stronger economy than expected). A row held back is shown but not scored. Description, not a forecast.` };
 }
 
-export function cardHtml(data, f, { drill = false, moves = null } = {}) {
+export function cardHtml(data, f, { drill = false, moves = null, now = null, past = false } = {}) {
   if (!data?.ok) return `<div class="card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span></div>${globalThis.loadFail?.html('The calendar', data, { inline: true }) ?? '<p class="muted">The calendar could not load.</p>'}</div>`;
   const rows = filterEco(data.rows, f), c = data.counts ?? {};
   const src = Object.entries(data.sources ?? {}).map(([k, v]) => `<span class="chip" title="${esc(v?.label ?? k)}">${esc(k)} ${esc(v?.at ? new Date(v.at).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' }) : v?.asOf ?? '–')}</span>`).join(' ');
   return `<div class="card eco-card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span><span class="r muted">${c.released ?? 0} released · ${c.upcoming ?? 0} upcoming${c.expected ? ` · ${c.expected} expected dates` : ''}${c.held ? ` · ${c.held} held back` : ''} · times London${data.asOfText ? ` · read ${esc(data.asOfText)}` : ''}</span></div>
-${filtersHtml(data, f)}${gridHtml(rows, { drill, moves })}
+${filtersHtml(data, f)}${gridHtml(rows, { drill, moves, now: f.status === 'released' ? null : now, past })}
 <p class="muted fxp-foot">${esc(data.note ?? '')} <span class="eco-src">${src}</span></p></div>`;
 }
 
@@ -72,8 +83,8 @@ const saveF = f => { try { localStorage.setItem(LS, JSON.stringify({ status: f.s
 
 /** Draw into `host`; filters are kept per browser. `drillOn()` says whether the release drill (a preview surface) may open. */
 export function mountEcoGrid(host, { drillOn = () => false } = {}) {
-  let data = null, moves = null; const f = loadF();
-  const draw = () => { host.innerHTML = cardHtml(data, f, { drill: drillOn(), moves }); };
+  let data = null, moves = null, past = false; const f = loadF();   // past is not kept: the calendar opens at today every time
+  const draw = () => { host.innerHTML = cardHtml(data, f, { drill: drillOn(), moves, now: Date.now(), past }); };
   const toggle = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); };
   async function openDrill(tr) {
     const next = tr.nextElementSibling;
@@ -88,6 +99,7 @@ export function mountEcoGrid(host, { drillOn = () => false } = {}) {
   }
   host.addEventListener('click', e => {
     const st = e.target.closest?.('[data-eco-st]'), im = e.target.closest?.('[data-eco-imp]'), ct = e.target.closest?.('[data-eco-ctry]');
+    if (e.target.closest?.('[data-eco-past]')) { past = !past; draw(); host.querySelector('[data-eco-past]')?.focus({ preventScroll: true }); return; }
     if (st) f.status = st.dataset.ecoSt;
     else if (im) toggle(f.impacts, im.dataset.ecoImp);
     else if (ct) { if (ct.dataset.ecoCtry === '*') f.countries.clear(); else toggle(f.countries, ct.dataset.ecoCtry); }

@@ -85,3 +85,17 @@ test('filters and the view: country, impact, released / upcoming; times in Londo
   assert.ok(!/eco-s[^"]*(up|dn)/.test(h), 'the surprise is not green or red');
   assert.ok(gridHtml([]).includes('No release'));
 });
+
+test('the grid opens at today: earlier days fold behind a button, today always has its heading', () => {
+  const row = (iso, event) => ({ key: event, ms: Date.parse(iso), country: 'US', event, impact: 'high', status: 'x' });
+  const now = Date.parse('2026-12-24T13:00:00Z'), old = row('2026-12-17T13:15:00Z', 'OLD'), next = row('2026-12-28T10:00:00Z', 'NEXT'), tod = row('2026-12-24T23:30:00Z', 'TOD');
+  const shut = gridHtml([old, next], { now });
+  assert.ok(!shut.includes('OLD') && shut.includes('NEXT') && shut.includes('Show earlier days (1 since Thursday'));
+  assert.ok(shut.includes('· today') && shut.includes('Nothing today matches'));
+  const open = gridHtml([old, tod, next], { now, past: true });
+  assert.ok(open.indexOf('OLD') < open.indexOf('· today') && open.indexOf('· today') < open.indexOf('TOD') && open.includes('Hide earlier days'));
+  assert.ok(!open.includes('Nothing today') && open.split('· today').length === 2);
+  assert.ok(gridHtml([old], { now }).includes('OLD'), 'only past rows: nothing is folded away');
+  assert.ok(!gridHtml([tod, next], { now }).includes('data-eco-past') && gridHtml([tod], { now }).includes('· today'));
+  assert.ok(cardHtml({ ok: true, rows: [old, { ...next, status: 'upcoming' }] }, { ...defaultFilters(), status: 'released' }, { now }).includes('OLD'));
+});
