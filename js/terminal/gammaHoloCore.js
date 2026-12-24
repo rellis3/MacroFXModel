@@ -178,7 +178,8 @@ export function buildPillar(entry, pair) {
   let L = null; try { L = buildLadder({ ...(entry ?? {}), pair }); } catch (e) { L = null; } if (!L) return null;
   let up = 0, dn = 0; const n = L.n;
   if (L.flip != null) for (let i = 0; i < n; i++) (L.strikes[i] >= L.flip ? (up += L.net[i]) : (dn += L.net[i]));
-  const aboveLong = L.flip != null ? up >= dn : null;
+  // the core's state decides which side of the switch is long; the front expiry's profile only when the entry carries none
+  const aboveLong = L.flip == null ? null : L.state ? (L.spot >= L.flip) === (L.state === 'long') : up >= dn;
   // one regime per bin: with a flip, the side; without one, the sign of the (smoothed) net gamma near spot for the whole column
   const longAt = k => (L.flip != null ? (k >= L.flip) === aboveLong : L.long);
   return { ...L, aboveLong, longAt, total: { call: L.call.reduce((a, b) => a + b, 0), put: L.put.reduce((a, b) => a + b, 0) } };
@@ -237,13 +238,13 @@ export function pillarScript(P, key) {
   return s.join(' ');
 }
 
-/** The SHOW line for the terrain: how the walls, the flip and spot moved over the window (from the archived summaries). null with fewer than 2 days. */
+/** The SHOW line for the terrain: how the walls and spot moved (the archived flip is the front expiry's own, not the site's one gamma read, so it is not said) over the window (from the archived summaries). null with fewer than 2 days. */
 export function terrainScript(days, key) {
   const D = (days ?? []).filter(d => fin(d?.spot)); if (D.length < 2) return null;
   const a = D[0], b = D[D.length - 1], n = D.length, parts = [];
   const mv = (name, x, y) => { if (!fin(x) || !fin(y)) return null; return Math.abs(y - x) / Math.max(1e-12, Math.abs(x)) < 0.002 ? `the ${name} held near ${say(y)}` : `the ${name} moved from ${say(x)} to ${say(y)}`; };
   const first = f => D.find(d => fin(d[f]))?.[f], last = f => [...D].reverse().find(d => fin(d[f]))?.[f];
-  for (const [nm, f] of [['call wall', 'callWall'], ['put wall', 'putWall'], ['gamma flip', 'gammaFlip']]) { const p = mv(nm, first(f), last(f)); if (p) parts.push(p); }
+  for (const [nm, f] of [['call wall', 'callWall'], ['put wall', 'putWall']]) { const p = mv(nm, first(f), last(f)); if (p) parts.push(p); }
   const sp = `spot went from ${say(a.spot)} to ${say(b.spot)}`;
   const body = parts.length ? `${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]}, while ${sp}` : sp;
   return `Over the last ${n} captures of ${spoken(key)} options, ${body}. A record of where positioning sat, not a signal.`;

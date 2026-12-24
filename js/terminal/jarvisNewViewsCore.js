@@ -20,7 +20,7 @@ export function flipRows(store, inst = null, markets = GAMMA_MARKETS) {
     if (!L) continue;
     if (!fin(L.flip)) { noFlip.push(m.key); continue; }
     const dist = (L.spot - L.flip) / L.spot * 100, hl = num(inst?.[m.key]?.forecast?.hl_median);
-    rows.push({ key: m.key, label: m.label, spot: L.spot, flip: L.flip, dist, above: dist >= 0, units: hl > 0 ? dist / hl : null, savedAt: e.savedAt ?? null });
+    rows.push({ key: m.key, label: m.label, spot: L.spot, flip: L.flip, dist, above: dist >= 0, long: L.long ?? dist >= 0, units: hl > 0 ? dist / hl : null, savedAt: e.savedAt ?? null });
   }
   rows.sort((a, b) => b.dist - a.dist);
   return { rows, noFlip };
@@ -32,8 +32,8 @@ export const latestCapture = rows => (rows ?? []).map(r => String(r.savedAt ?? '
 /** The headline: "6 of 9 above flip" and one line of words. null with no rows. No "damped"/"amplified": short gamma has meant ordinary movement on equity indices and nothing in FX (gex-range, gamma-real-iv; validation 2026-12-12). */
 export function flipHeadline(f) {
   const rows = f?.rows ?? []; if (!rows.length) return null;
-  const above = rows.filter(r => r.above).length, below = rows.length - above;
-  return { hero: `${above} of ${rows.length} above flip`, sub: `${above} with dealers modelled long gamma, ${below} short gamma`, asOf: latestCapture(rows) ? `OI capture ${latestCapture(rows)}` : null };
+  const above = rows.filter(r => r.above).length, long = rows.filter(r => r.long ?? r.above).length;
+  return { hero: `${above} of ${rows.length} above flip`, sub: `${long} with dealers modelled long gamma, ${rows.length - long} short gamma`, asOf: latestCapture(rows) ? `OI capture ${latestCapture(rows)}` : null };
 }
 
 /** The symmetric half-width of the bar axis, in %: the biggest distance rounded up to a nice step, at least 0.5%. */

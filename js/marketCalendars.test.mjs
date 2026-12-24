@@ -15,7 +15,7 @@ const uk26 = ukBankHolidays(2026);
 ok('UK 2026: Good Friday Apr 3, Easter Monday Apr 6, May 4, May 25, Aug 31, Christmas Fri Dec 25, Boxing Day moves to Mon Dec 28', ['2026-04-03', '2026-04-06', '2026-05-04', '2026-05-25', '2026-08-31', '2026-12-25', '2026-12-28'].every(d => has(uk26, d)) && !has(uk26, '2026-12-26'));
 ok('Euro area 2026: Good Friday, Easter Monday, May 1, Dec 25; Boxing Day on a Saturday is dropped', ['2026-04-03', '2026-04-06', '2026-05-01', '2026-12-25'].every(d => has(targetHolidays(2026), d)) && !has(targetHolidays(2026), '2026-12-26'));
 const c = closuresBetween('2026-12-21', '2027-01-05');
-ok('a window across a year end lists each closure once, in order, with no weekends', c.map(x => x.date + x.market).join() === '2026-12-24US stock market,2026-12-25Euro area,2026-12-25UK,2026-12-25US stock market,2026-12-28UK,2027-01-01Euro area,2027-01-01UK,2027-01-01US stock market');
+ok('a window across a year end lists each closure once, in order, with no weekends', c.map(x => x.date + x.market).join() === '2026-12-24German stock market,2026-12-24London stock market,2026-12-24US stock market,2026-12-25Euro area,2026-12-25UK,2026-12-25US stock market,2026-12-28UK,2026-12-31German stock market,2026-12-31London stock market,2027-01-01Euro area,2027-01-01UK,2027-01-01US stock market');
 
 ok('New York wall time converts across the daylight-saving change: 13:00 on 2026-10-26 is 17:00Z (EDT), on 2026-11-02 is 18:00Z (EST)', new Date(etToMs('2026-10-26', 13)).toISOString() === '2026-10-26T17:00:00.000Z' && new Date(etToMs('2026-11-02', 13)).toISOString() === '2026-11-02T18:00:00.000Z');
 

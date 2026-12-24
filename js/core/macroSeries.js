@@ -57,6 +57,18 @@ export async function readAll(kv) {
   return { series: out, errors };
 }
 
+/**
+ * THE VIX IS CBOE'S OWN CLOSE (2026-12-24): FRED's copy of it arrives a day later, so the core risk state (Cboe) said 15.7 while the charts, the desk pack and the Letter
+ * (FRED) said 17.35. Newer closes are added to the FRED series when the two agree on the last day both hold. pts and closes: [{ date, value }] ascending; before = only closes
+ * dated earlier than this day. Returns the longer series (the same length kept), or the one given when nothing is newer or they disagree.
+ */
+export function withNewerCloses(pts, closes, { before = null, tol = 0.06 } = {}) {
+  const xs = Array.isArray(pts) ? pts : [], last = xs.at(-1), same = last && (closes ?? []).find(c => c.date === last.date);
+  if (!same || Math.abs(same.value - last.value) > tol) return pts;
+  const add = closes.filter(c => c.date > last.date && fin(c.value) && c.value > 0 && (!before || c.date < before));
+  return add.length ? [...xs, ...add.map(c => ({ date: c.date, value: c.value }))].slice(-xs.length) : pts;
+}
+
 /** The held observations of one series (the Helix Letter's Chart of the Day, 2026-12-11): { key, id, cadence, points: [[date, value]] }, values copied unchanged. */
 export function pointsOf(key, pts) {
   const s = SERIES[key], xs = (Array.isArray(pts) ? pts : []).filter(p => p && typeof p.date === 'string' && fin(p.value));
@@ -102,6 +114,6 @@ export function coreStore({ series = {}, errors = {} } = {}, now = Date.now()) {
     staleWhy: stale ? (ageH == null ? 'no daily series held' : `newest daily observation ${newest} is ${Math.round(ageH / 24)} days old`) : null,
     sources: [{ id: 'fredhistory_series_*', label: 'FRED (and BoE) series, last 90 observations each (server.js refreshFredHistory, every 6h)', asOf, ageH }],
     data: { newest, series: out },
-    notes: ['Values copied unchanged from the FRED history cache; this dataset adds one shape and the quality check. Points: { date, value } in the series’ own units.',
+    notes: ['VIX and VIX3M: closes newer than FRED holds are Cboe\'s own (withNewerCloses).', 'Values copied unchanged from the FRED history cache; this dataset adds one shape and the quality check. Points: { date, value } in the series’ own units.',
       ...(missing.length ? [`Not in the cache: ${missing.join(', ')}.`] : [])] });
 }

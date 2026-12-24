@@ -58,10 +58,28 @@ export function targetHolidays(y) {
   return [[iso(y, 1, 1), "New Year's Day"], [addDays(e, -2), 'Good Friday'], [addDays(e, 1), 'Easter Monday'], [iso(y, 5, 1), 'Labour Day'], [iso(y, 12, 25), 'Christmas Day'], [iso(y, 12, 26), 'Boxing Day']]
     .filter(([d]) => !isWeekend(d)).map(([date, name]) => ({ date, market: 'Euro area', name, kind: 'markets closed' }));
 }
+/** Frankfurt and London around Christmas and New Year, beyond the bank holidays above: Xetra and Eurex are shut on 24 and 31 December, London stops at 12:30. Weekdays only. */
+export function yearEndStockDays(y) {
+  return [['24', 'Christmas Eve'], ['31', "New Year's Eve"]].map(([d, name]) => [`${y}-12-${d}`, name]).filter(([d]) => !isWeekend(d))
+    .flatMap(([date, name]) => [{ date, market: 'German stock market', name, kind: 'closed' }, { date, market: 'London stock market', name, kind: 'early close (12:30 London)' }]);
+}
+/**
+ * The European index markets with NO session on a date: { DE30: { name, line }, UK100: ... }; {} on a normal day. Frankfurt keeps the euro area's closing days and is also
+ * shut on 24 and 31 December. The US index CFDs trade part of the day on US holidays, so they are not listed.
+ */
+export function closedMarkets(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date ?? ''))) return {};
+  const out = {}, day = `${+date.slice(8)} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+date.slice(5, 7) - 1]}`;
+  for (const c of closuresBetween(date, date)) {
+    if (c.market === 'German stock market' || c.market === 'Euro area') out.DE30 = { name: c.name, line: `The German stock market is closed on ${day} (${c.name}).` };
+    if (c.market === 'UK') out.UK100 = { name: c.name, line: `The London stock market is closed on ${day} (${c.name}).` };
+  }
+  return out;
+}
 /** Closures between two dates (inclusive), earliest first. Weekends are never listed. Japan and other markets are not covered. */
 export function closuresBetween(fromDate, toDate) {
   const ys = [...new Set([+fromDate.slice(0, 4), +toDate.slice(0, 4)])];
-  return ys.flatMap(y => [...usMarketDays(y), ...ukBankHolidays(y), ...targetHolidays(y)]).filter(x => x.date >= fromDate && x.date <= toDate && !isWeekend(x.date)).sort((a, b) => a.date.localeCompare(b.date) || a.market.localeCompare(b.market));
+  return ys.flatMap(y => [...usMarketDays(y), ...ukBankHolidays(y), ...targetHolidays(y), ...yearEndStockDays(y)]).filter(x => x.date >= fromDate && x.date <= toDate && !isWeekend(x.date)).sort((a, b) => a.date.localeCompare(b.date) || a.market.localeCompare(b.market));
 }
 
 // ── America/New_York wall time to an instant ─────────────────────────────────

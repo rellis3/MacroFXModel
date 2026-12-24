@@ -31,7 +31,9 @@ export function buildLadder(e, n = BINS) {
   let acc = 0, qa = srt[0][0], qb = srt[srt.length - 1][0], gotA = false;
   for (const [k, w] of srt) { acc += w; if (!gotA && acc >= tot * 0.015) { qa = k; gotA = true; } if (acc >= tot * 0.985) { qb = k; break; } }
   let lo = Math.max(qa, spot * 0.88), hi = Math.min(qb, spot * 1.12); const near = v => (fin(v) && v > spot * 0.85 && v < spot * 1.15 ? v : null);
-  const flip = near(e.gammaFlip) ?? near(e.gexFlip), cw = near(e.callWall), pw = near(e.putWall), mp = near(e.maxPain);
+  // THE ONE GAMMA READ (2026-12-24): with the core's state on the entry (js/gammaState.js, every listed expiry; /api/oi-store puts it there) the flip and the side are its own, and
+  // where it holds none none is shown. The front expiry's flip said 27,821 on a morning the site said 27,381. An old saved entry without the state keeps its own.
+  const G = e.gamma ?? null, flip = G ? near(G.switchPrice) : near(e.gammaFlip) ?? near(e.gexFlip), cw = near(e.callWall), pw = near(e.putWall), mp = near(e.maxPain);
   for (const v of [spot, flip, cw, pw, mp]) if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
   if (!(hi > lo)) { lo = spot * 0.97; hi = spot * 1.03; } const pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
   const w = (hi - lo) / n, call = new Float64Array(n), put = new Float64Array(n), net = new Float64Array(n), strikes = new Float64Array(n);
@@ -52,8 +54,8 @@ export function buildLadder(e, n = BINS) {
   if (ivPts.length > 2) for (let i = 0; i < n; i++) { const s = strikes[i]; if (s < ivPts[0][0] || s > ivPts[ivPts.length - 1][0]) continue; let j = 1; while (j < ivPts.length - 1 && ivPts[j][0] < s) j++; const a = ivPts[j - 1], b = ivPts[j], f = b[0] > a[0] ? (s - a[0]) / (b[0] - a[0]) : 0; iv[i] = a[1] + (b[1] - a[1]) * f; }
   const spotBin = (spot - lo) / w - 0.5;
   let long = null;
-  if (flip != null) long = spot >= flip; else { let s = 0; for (let i = Math.max(0, Math.round(spotBin) - 2); i <= Math.min(n - 1, Math.round(spotBin) + 2); i++) s += net[i]; long = s === 0 ? null : s > 0; }
-  return { pair: e.pair, spot, lo, hi, w, n, strikes, call, put, net, iv, flip, callWall, putWall, maxPain: mp, spotBin, long, maxCall: mc, maxPut: mpu, dte: fin(e.dte) ? e.dte : null, savedAt: e.savedAt ?? null, ivPts };
+  if (G) long = G.state === 'long' ? true : G.state === 'short' ? false : null; else if (flip != null) long = spot >= flip; else { let s = 0; for (let i = Math.max(0, Math.round(spotBin) - 2); i <= Math.min(n - 1, Math.round(spotBin) + 2); i++) s += net[i]; long = s === 0 ? null : s > 0; }
+  return { pair: e.pair, spot, lo, hi, w, n, strikes, call, put, net, iv, flip, callWall, putWall, maxPain: mp, spotBin, long, state: G ? G.state : undefined, maxCall: mc, maxPut: mpu, dte: fin(e.dte) ? e.dte : null, savedAt: e.savedAt ?? null, ivPts };
 }
 
 /** How far a level sits from spot, in words: "3 percent above spot". */
@@ -66,7 +68,7 @@ export function gammaScript(L, key) {
   const parts = [];
   if (L.callWall) parts.push(`the biggest call wall is ${num(L.callWall.strike)}, ${rel(L.callWall.strike, L.spot)}`);
   if (L.putWall) parts.push(`the biggest put wall is ${num(L.putWall.strike)}, ${rel(L.putWall.strike, L.spot)}`);
-  const side = L.long == null ? '' : L.long ? ' Spot is above the gamma flip, so dealers are net long gamma here.' : ' Spot is below the gamma flip, so dealers are net short gamma here.';
+  const side = L.long == null ? '' : ` ${L.flip == null ? 'Dealers' : `Spot is ${L.spot >= L.flip ? 'above' : 'below'} the gamma flip, and dealers`} are modelled net ${L.long ? 'long' : 'short'} gamma here.`;
   // Helix review wave 1.9: say whose open interest this is, by its capture date
   const d = String(L.savedAt ?? '').slice(0, 10), when = /^\d{4}-\d{2}-\d{2}$/.test(d) ? ` The open interest is from the ${new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })} capture.` : '';
   return `In ${spoken(key)} options, ${parts.join(' and ')}.${side}${when} Positioning, not a forecast.`;

@@ -26,6 +26,7 @@
 import { storyLineClaims, eventCause, maskHeadlines, maskPositioning, creditFact, quotesLine, CREDIT_TRIGGER, dayWords, GAMMA_EFFECT } from './helixStoryCore.js';
 import { plainNames, blocked } from '../deskPlain.js';
 import { FEED_LABEL } from '../feedLabels.js';
+import { closedMarkets } from '../marketCalendars.js';
 
 export const CONSISTENCY_VERSION = 2;   // 2 (2026-12-23): currency strength, the US 10-year and the 2s10s slope, gamma effects, internal names, instructions; correctParts and correctHtml
 const fin = Number.isFinite;
@@ -54,7 +55,8 @@ export function riskFact(env) {
   const sc = score == null ? '' : `, score ${score === 0 ? '0.00' : `${score > 0 ? 'plus' : 'minus'} ${Math.abs(score).toFixed(2)}`} on a scale of minus 2 to plus 2`;
   const when = closes ? ` (closes of ${dayWords(closes)})` : d.issue?.date ? ` (issued ${dayWords(d.issue.date)})` : '';
   const line = word ? `Core risk state: ${word}${sc}${when}.${env.stale ? ' That read is flagged stale.' : ''}` : null;
-  return { word, score, closes, issued: d.issue?.date ?? null, stale: !!env.stale, staleWhy: env.staleWhy ?? null, alarm: d.alarm?.level ?? null, line };
+  const vl = num(d.components?.vixLevel?.level), vix = fin(vl) && vl > 0 && fin(vx) ? { level: vl, date: new Date(vx - 60_000).toISOString().slice(0, 10) } : null;      // the one VIX figure, with its close (2026-12-24)
+  return { word, score, closes, vix, issued: d.issue?.date ?? null, stale: !!env.stale, staleWhy: env.staleWhy ?? null, alarm: d.alarm?.level ?? null, line };
 }
 const LEG = { equities: 'equities', havens: 'the haven currencies', commodityFx: 'the commodity currencies', gold: 'gold' };
 /**
@@ -84,6 +86,7 @@ export function rangeFacts(env) {
   const rows = {};
   for (const [k, v] of Object.entries(d.instruments)) if (fin(v?.hl_p50) && v.hl_p50 > 0) rows[k] = { p50: v.hl_p50, p75: fin(v.hl_p75) ? v.hl_p75 : null };
   // which line the forecast was made with, only when it was stamped (js/core/rangeLine.js; the switch is off since it was built): the markets left on the older one
+  for (const k of Object.keys(closedMarkets(d.sessionDate))) delete rows[k];      // no session, no day range (2026-12-24: "the DAX 1.19 percent" on a day Frankfurt was shut)
   const st = Object.entries(d.instruments).filter(([k, v]) => rows[k] && v.range_line), older = st.filter(([, v]) => v.range_line.id !== 'chosen').map(([k]) => k);
   return { date: d.sessionDate ?? null, stale: !!env.stale, rows, ...(st.length ? { line: { id: 'chosen', older } } : {}) };
 }
@@ -153,7 +156,8 @@ export function coreFacts({ date = null, risk = null, credit = null, vf = null, 
   const sz = size?.ok && size.data?.line ? { line: `${size.data.line}. ${size.data.words}`, on: size.data.on, n: size.data.n, stale: !!size.stale } : null;
   const st = strengthFact(ccy);
   const nq = nqRates?.ok && !nqRates.stale && nqRates.data?.line ? { line: `${nqRates.data.line}.`, sharePct: nqRates.data.sharePct, date: nqRates.data.date } : null, jb = jobsFacts(jobs, now);
-  return { v: CONSISTENCY_VERSION, date, risk: riskFact(risk), credit: creditFact(credit), ranges: rangeFacts(vf), rates: ratesFacts(rates), grades: gradeFacts(book) ?? gradeFactsFromCalls(biasCall),
+  const closed = closedMarkets(date);
+  return { v: CONSISTENCY_VERSION, date, ...(Object.keys(closed).length ? { closed } : {}), risk: riskFact(risk), credit: creditFact(credit), ranges: rangeFacts(vf), rates: ratesFacts(rates), grades: gradeFacts(book) ?? gradeFactsFromCalls(biasCall),
     ...(st ? { strength: st } : {}), ...(sz ? { size: sz } : {}), ...(nq ? { nqRates: nq } : {}), ...(jb.length ? { jobs: jb } : {}) };
 }
 export const JOBS_DAYS = 3;
@@ -167,12 +171,15 @@ export function jobsFacts(payload, now = null) {
 // what is priced, said: "; priced: plus 22 basis points at the 2027-01-27 meeting, plus 57.1 basis points by 2027-11-17 (futures as of 2026-12-21)". '' when none
 const sgnBp = v => `${v > 0 ? 'plus ' : v < 0 ? 'minus ' : ''}${Math.abs(v)} basis points`;
 const pricedWords = c => (c.priced ? `; priced: ${[fin(c.priced.nextBp) && c.priced.next ? `${sgnBp(c.priced.nextBp)} at the ${c.priced.next} meeting` : '', fin(c.priced.m12Bp) && c.priced.m12Date ? `${sgnBp(c.priced.m12Bp)} by ${c.priced.m12Date}` : ''].filter(Boolean).join(', ')}${c.priced.asOf ? ` (futures as of ${c.priced.asOf})` : ''}` : '');
+/** The VIX as the core risk state holds it, with its close. '' when it holds none. */
+export const vixFactLine = facts => (facts?.risk?.vix ? `The VIX closed at ${facts.risk.vix.level} on ${dayWords(facts.risk.vix.date)}.` : '');
+const closedLines = facts => [...new Set(Object.values(facts?.closed ?? {}).map(c => c.line))];
 const GRADE_WORD = { V: 'validated rule', U: 'untested lean', '-': 'no view' };
 /** The facts as plain lines (for a fact base whose numbers a writer may quote): the risk sentence, the credit sentence, the range sentence, a rates line per currency. */
 export function factLines(facts) {
   if (!facts) return [];
   const R = Object.entries(facts.rates?.ccys ?? {}).map(([k, c]) => `${k}: policy rate ${c.policy ?? 'n/a'} percent${c.policyAsOf ? ` as of ${c.policyAsOf}` : ''}${c.y2 != null ? `; 2-year yield ${c.y2} percent on ${c.y2Date}` : ''}${c.gap != null ? `; 2-year gap to the dollar ${c.gap} basis points on ${c.gapDate}` : ''}${pricedWords(c)}.`);
-  return [facts.risk?.line, facts.credit?.line, rangeLine(facts.ranges), ...R, ...(facts.rates?.us ? [yieldsLine(facts.rates)] : []), facts.strength?.line, facts.size?.line, facts.nqRates?.line, ...(facts.jobs ?? []).map(j => j.line)].filter(Boolean);
+  return [facts.risk?.line, vixFactLine(facts), ...closedLines(facts), facts.credit?.line, rangeLine(facts.ranges), ...R, ...(facts.rates?.us ? [yieldsLine(facts.rates)] : []), facts.strength?.line, facts.size?.line, facts.nqRates?.line, ...(facts.jobs ?? []).map(j => j.line)].filter(Boolean);
 }
 /** Markets a writer is most likely to name, for the range line in a prompt. */
 export const PROMPT_RANGE_KEYS = ['NQ', 'SPX500', 'GOLD', 'EURUSD', 'USDJPY', 'GBPUSD', 'BRENT', 'WTI', 'BTCUSD', 'DE30'];
@@ -191,6 +198,8 @@ export function factsPrompt(facts, { published = true } = {}) {
   const L = [];
   if (facts.risk?.line) L.push(`- Risk: the only risk word you may use is the core's. Say it as: "${facts.risk.line}" Never call the market risk-on or risk-off unless that sentence does. Today's session colour, if you want it, is said separately and named as today so far ("today so far equities are down 1.2 typical moves"), never as a risk word.`);
   else if (facts.risk) L.push('- Risk: the core withholds its risk state this morning. Do not call the market risk-on, risk-off or neutral.');
+  if (facts.risk?.vix) L.push(`- VIX: "${vixFactLine(facts)}" No other VIX level for the latest close, and always with its date.`);
+  for (const l of closedLines(facts)) L.push(`- Closed today: ${l} Give that market no range, move or opening for today.`);
   if (facts.credit?.line) L.push(`- Credit: either do not mention credit, or include this sentence word for word and add no description of your own (no "tight", "wide", "widening", "improving"): "${facts.credit.line}"`);
   const rl = rangeLine(facts.ranges); if (rl) L.push(`- Ranges: a day's expected high-to-low range is the forecast median day range, with its date, and no other figure. ${rl}`);
   const R = Object.entries(facts.rates?.ccys ?? {});
@@ -395,16 +404,35 @@ const OTHER_WINDOW = /\b(?:week|weekly|month|monthly|year|hours?|hourly|since th
 const CCY_ANY = '(?:the )?(?:US dollar|dollar|greenback|euro|yen|pound|sterling|Swiss franc|franc|Australian dollar|Aussie|New Zealand dollar|kiwi|Canadian dollar|loonie|USD|EUR|JPY|GBP|CHF|AUD|NZD|CAD)';
 const STRONG_RX = [[new RegExp(`\\b(${CCY_ANY})\\b (?:is|was|remains|sits as|stands as|as) (?:today's |the day's |the )?(?:clear(?:ly)? )?(?:strongest|firmest|best[- ]performing|top)\\b`, 'i'), 1], [new RegExp(`\\b(?:strongest|firmest)(?: (?:G10 |major )?(?:currency|major))?(?: (?:today|so far|on the board))*(?:,| is| was|:)+ (${CCY_ANY})\\b`, 'i'), 1],
   [new RegExp(`\\b(${CCY_ANY})\\b (?:leads?|tops?|is leading|is top of) (?:the )?(?:G10|majors|currenc(?:y|ies)|board|pack|field|G8)\\b`, 'i'), 1],
-  [new RegExp(`\\b(${CCY_ANY})\\b (?:is|was|remains|as) (?:today's |the day's |the )?(?:clear(?:ly)? )?(?:weakest|softest|worst[- ]performing)\\b`, 'i'), -1], [new RegExp(`\\b(?:weakest|softest)(?: (?:G10 |major )?(?:currency|major))?(?: (?:today|so far|on the board))*(?:,| is| was|:)+ (${CCY_ANY})\\b`, 'i'), -1], [new RegExp(`, (?:and )?the weakest (${CCY_ANY})\\b`, 'i'), -1]];
+  [new RegExp(`\\b(${CCY_ANY})\\b (?:is|was|remains|as) (?:today's |the day's |the )?(?:clear(?:ly)? )?(?:weakest|softest|worst[- ]performing)\\b`, 'i'), -1], [new RegExp(`\\b(?:weakest|softest)(?: (?:G10 |major )?(?:currency|major))?(?: (?:today|so far|on the board))*(?:,| is| was|:)+ (${CCY_ANY})\\b`, 'i'), -1], [new RegExp(`, (?:and )?the weakest (${CCY_ANY})\\b`, 'i'), -1],
+  [new RegExp(`(?:,|\\band) (${CCY_ANY}) (?:the )?(?:weakest|softest)\\b`, 'i'), -1], [new RegExp(`(?:,|\\band) (${CCY_ANY}) (?:the )?(?:strongest|firmest)\\b`, 'i'), 1]];
+const CCY_BEFORE = new RegExp(`\\b${CCY_ANY}\\s+(?:(?:is|was|remains|stands|sits)\\s+)?(?:as\\s+)?(?:(?:today's|the day's|the)\\s+)?(?:clear(?:ly)?\\s+)?$`, 'i');
 function strengthIssues(s, facts) {
   // the core's own sentence carries the time it was read: an earlier reading of it is dated, not wrong (the board moves through the day)
   const F = facts.strength; if (!F || F.stale || OTHER_WINDOW.test(s) || quotesLine(s, F.line) || /\bcurrency strength since midnight London \(at \d\d:\d\d\)/i.test(s)) return [];
   for (const [re, side] of STRONG_RX) {
     const m = re.exec(s), c = m ? currenciesIn(m[1])[0] : null; if (!c) continue;
+    // "the Australian dollar is strongest, the yen weakest": the end belongs to the currency BEFORE it, not the one after the comma (2026-12-24: a correct story was refused)
+    if (/^(?:strong|firm|weak|soft)/i.test(m[0]) && CCY_BEFORE.test(s.slice(0, m.index))) continue;
     const want = side > 0 ? F.leader : F.laggard; if (c === want) continue;
     return [{ kind: 'strength', market: c, found: `${c} named the ${side > 0 ? 'strongest' : 'weakest'} today`, core: F.line, fix: 'strength-line' }];
   }
   return [];
+}
+
+// THE VIX is one number: the close the core risk state holds (2026-12-24: 17.35 from one feed and 15.7 from another on one morning). A dated older close, a threshold and
+// another VIX tenor are not checked.
+function vixIssues(s, facts) {
+  const V = facts.risk?.vix; if (!V || otherDate(s, V.date) || PAST_CUE.test(s) || /\b(?:yesterday|average|percentile|futures)\b/i.test(s)) return [];
+  const m = /\bVIX\b(?! ?\d|-)(?:[^.;:]|\.(?=\d)){0,60}?\b(?:is|at|to|of|near|around)\s+(?:about |around |near )?(\d{1,2}(?:\.\d+)?)(?![\d%]|\s*(?:percent|points?|sessions?|days?|months?|December|January))/i.exec(s); if (!m) return [];
+  if (/\b(?:above|below|over|under|by|if|would|reach(?:es)?)\b/i.test(m[0]) || agrees(m[1], V.level)) return [];
+  return [{ kind: 'vix', found: `VIX ${m[1]}`, core: vixFactLine(facts), fix: 'number', at: m.index + m[0].lastIndexOf(m[1]), raw: m[1], to: String(V.level) }];
+}
+// A MARKET THAT IS SHUT TODAY has no opening, range or move today (2026-12-24: "European trading has barely begun" and a DAX range with Frankfurt closed).
+const TODAY_CUE = /\b(?:today|this morning|this afternoon|this evening|so far|session|barely begun|open(?:s|ed|ing)?|forecast|day range|typical day|trading)\b/i, SHUT = /\b(?:closed|shut|holiday|no trading)\b/i;
+function closedIssues(s, facts) {
+  const C = facts.closed; if (!C || !TODAY_CUE.test(s) || SHUT.test(s) || /\byesterday\b/i.test(s) || otherDate(s, facts.date)) return [];
+  const k = marketsIn(s, Object.keys(C))[0]; return k ? [{ kind: 'closed', market: k, found: 'a market that is shut today written up as trading', core: C[k].line, fix: null }] : [];
 }
 
 // DEALER GAMMA SAID TO MOVE, DAMP OR PIN A PRICE. Tested on this desk: null in currencies (gamma-real-iv, gamma-regime-trades-fx) and as a trade regime (gamma-regime-trades);
@@ -467,7 +495,7 @@ const causeIssues = (s, strict) => ((strict ? storyLineClaims(s) === 'cause' : e
 
 /** Every contradiction in one sentence. st carries what the whole text has already said (the credit line quoted). */
 export function sentenceIssues(s, facts, st = {}) {
-  return [...riskIssues(s, facts), ...creditIssues(s, facts, st), ...rangeIssues(s, facts), ...ratesIssues(s, facts), ...strengthIssues(s, facts), ...gammaIssues(s), ...convictionIssues(s, facts), ...callIssues(s, facts), ...readerIssues(s), ...causeIssues(s, !!st.strictCause)].filter(x => !st.skip?.includes(x.kind));
+  return [...riskIssues(s, facts), ...creditIssues(s, facts, st), ...rangeIssues(s, facts), ...ratesIssues(s, facts), ...strengthIssues(s, facts), ...vixIssues(s, facts), ...closedIssues(s, facts), ...gammaIssues(s), ...convictionIssues(s, facts), ...callIssues(s, facts), ...readerIssues(s), ...causeIssues(s, !!st.strictCause)].filter(x => !st.skip?.includes(x.kind));
 }
 
 /**
@@ -556,7 +584,7 @@ export function correctFields(obj, facts, { skip = null, strictCause = false, fi
   return { value, ...rest };
 }
 /** Every kind that compares a text with TODAY'S core: right for a text about today, wrong for one that quotes an earlier day's words ("on Monday the story was ..."). */
-export const LIVE_KINDS = ['risk-word', 'credit', 'range', 'policy-rate', 'yield-2y', 'gap-2y', 'yield-10y', 'curve', 'strength', 'conviction'];
+export const LIVE_KINDS = ['risk-word', 'credit', 'range', 'policy-rate', 'yield-2y', 'gap-2y', 'yield-10y', 'curve', 'strength', 'conviction', 'vix', 'closed'];
 /**
  * A FINISHED PODCAST SCRIPT. segments = [{ speaker, text, chapter }]. A figure is corrected in place; any other contradicting sentence is taken out of the line (a presenter
  * never turns into the core's sentence mid-conversation), and a line left empty goes. past = chapters that quote earlier days (checked only for what never depends on the day).
@@ -604,6 +632,7 @@ export function correctionNote(r, what, done = 'It went out.') {
 /** Each kind of contradiction in the owner's words (the Telegram note). */
 const NOTE_WORDS = { 'risk-word': "The risk word was not the site's", credit: "Credit was described without the site's figure", range: "A forecast range was not the site's", 'policy-rate': 'A policy rate was wrong', 'yield-2y': 'A 2-year yield was wrong', 'gap-2y': 'A 2-year yield gap was wrong',
   'yield-10y': 'A 10-year yield was wrong', curve: 'A yield curve figure was wrong', strength: "The currency order was not the site's", gamma: 'It claimed an options effect that is not tested', conviction: 'It sounded surer than the evidence', 'internal-name': 'It used an internal name', instruction: 'It read like advice',
+  vix: 'The VIX was not the latest close', closed: 'It wrote up a market that is shut today',
   cause: 'It said an event caused a move, which is not tested', call: "It gave a market a side the site's call does not have" };
 /** What is kept on a record: the counts by kind and what changed. */
 export const consistencyRecord = (r, now = null) => ({ v: CONSISTENCY_VERSION, at: now, found: r.found.length, kinds: r.found.reduce((a, x) => (a[x.kind] = (a[x.kind] ?? 0) + 1, a), {}), corrected: r.corrected.slice(0, 20), removed: r.removed.slice(0, 20), remaining: r.remaining.slice(0, 10) });

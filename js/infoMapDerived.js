@@ -484,7 +484,7 @@ export const DERIVED = {
     {
      "file": "world-economies.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-11-01",
      "hub": [
       "macro"
      ]
@@ -660,7 +660,7 @@ export const DERIVED = {
     {
      "file": "regime.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-09-20",
      "hub": [
       "retired"
      ]
@@ -1190,7 +1190,7 @@ export const DERIVED = {
     {
      "file": "fed-path.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-12-03",
      "hub": [
       "macro"
      ]
@@ -1506,7 +1506,7 @@ export const DERIVED = {
     {
      "file": "rates.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -1649,7 +1649,7 @@ export const DERIVED = {
     {
      "file": "flow-chain.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-24",
      "hub": [
       "macro"
      ]
@@ -1718,7 +1718,7 @@ export const DERIVED = {
     {
      "file": "rates.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -1809,7 +1809,7 @@ export const DERIVED = {
     {
      "file": "yield-coupling.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-26",
      "hub": [
       "retired"
      ]
@@ -1865,7 +1865,7 @@ export const DERIVED = {
     {
      "file": "spread-episodes.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-20",
      "hub": [
       "null"
      ]
@@ -1920,7 +1920,7 @@ export const DERIVED = {
     {
      "file": "cog-chart.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-11-17",
      "hub": [
       "macro"
      ]
@@ -1974,7 +1974,7 @@ export const DERIVED = {
     {
      "file": "system-fx-carry-factor.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-07-17",
      "hub": [
       "retired"
      ]
@@ -2110,7 +2110,7 @@ export const DERIVED = {
     {
      "file": "credit-stress.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-12-12",
      "hub": [
       "null"
      ]
@@ -2217,7 +2217,7 @@ export const DERIVED = {
     {
      "file": "bank-credit.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-21",
      "hub": [
       "macro"
      ]
@@ -2534,7 +2534,7 @@ export const DERIVED = {
     {
      "file": "forecast-path.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-12-06",
      "hub": [
       "vol"
      ]
@@ -2542,7 +2542,7 @@ export const DERIVED = {
     {
      "file": "expected-moves.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-08-05",
      "hub": [
       "vol"
      ]
@@ -2550,7 +2550,7 @@ export const DERIVED = {
     {
      "file": "live-range.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-07",
      "hub": [
       "live"
      ]
@@ -2558,7 +2558,7 @@ export const DERIVED = {
     {
      "file": "forecaster.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-07",
      "hub": [
       "live"
      ]
@@ -2566,7 +2566,7 @@ export const DERIVED = {
     {
      "file": "exhaustion-surface.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-12-12",
      "hub": [
       "vol"
      ]
@@ -2574,7 +2574,7 @@ export const DERIVED = {
     {
      "file": "path-map.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-06",
      "hub": [
       "vol"
      ]
@@ -2731,7 +2731,7 @@ export const DERIVED = {
     {
      "file": "vix-calculus.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-26",
      "hub": [
       "vol"
      ]
@@ -2739,7 +2739,7 @@ export const DERIVED = {
     {
      "file": "surface-lab.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-26",
      "hub": [
       "vol"
      ]
@@ -2936,7 +2936,7 @@ export const DERIVED = {
     {
      "file": "market-sense.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-09-18",
      "hub": [
       "research"
      ]
@@ -2986,7 +2986,7 @@ export const DERIVED = {
     {
      "file": "trend-basket.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-07-21",
      "hub": [
       "null"
      ]
@@ -2994,7 +2994,7 @@ export const DERIVED = {
     {
      "file": "econ-trend.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-07-17",
      "hub": [
       "null"
      ]
@@ -3195,7 +3195,7 @@ export const DERIVED = {
     {
      "file": "event-response.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -3383,7 +3383,7 @@ export const DERIVED = {
     {
      "file": "release-reaction.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-12-05",
      "hub": [
       "live"
      ]
@@ -3391,7 +3391,7 @@ export const DERIVED = {
     {
      "file": "release-why.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-26",
      "hub": [
       "macro"
      ]
@@ -3479,7 +3479,7 @@ export const DERIVED = {
     {
      "file": "event-response.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -3807,7 +3807,7 @@ export const DERIVED = {
     {
      "file": "fiscal-events.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-28",
      "hub": [
       "macro"
      ]
@@ -3966,7 +3966,7 @@ export const DERIVED = {
     {
      "file": "oi-all-lines.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-30",
      "hub": [
       "vol"
      ]
@@ -3982,7 +3982,7 @@ export const DERIVED = {
     {
      "file": "oi-level-lab.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-29",
      "hub": [
       "vol"
      ]
@@ -4867,7 +4867,7 @@ export const DERIVED = {
     {
      "file": "forecast-coverage.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-07-25",
      "hub": [
       "research"
      ]
@@ -5031,7 +5031,7 @@ export const DERIVED = {
     {
      "file": "chapters.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -5619,7 +5619,7 @@ export const DERIVED = {
     {
      "file": "daily-read.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-10-03",
      "hub": [
       "vol"
      ]
@@ -5627,7 +5627,7 @@ export const DERIVED = {
     {
      "file": "weekmap.html",
      "exists": true,
-     "lastModified": "2026-12-20",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -5804,5 +5804,5 @@ export const DERIVED = {
  "unclassified": [],
  "rootPageCount": 285,
  "packFeeds": 120,
- "generatedAt": "2026-12-23"
+ "generatedAt": "2026-12-24"
 };

@@ -5135,6 +5135,7 @@ async function _drPublic(run) {
 async function _deskRun(trigger, job, mode = 'full') {
   const roles = _deskLoadRoles();
   const today = _dpLondonDate(Date.now());
+  await _vixTopUp();
   let pack = _dpLatest?.date === today ? _dpLatest : await _dpLoad(today);
   // A fresh run reads the morning as it is now: a pack over 90 minutes old, or from an older feed list, is rebuilt.
   // A run picked up after a restart keeps the pack it started on, so its saved stages still match.
@@ -10648,6 +10649,13 @@ app.get('/api/helix/core-facts', async (_req, res) => {
   try { res.set('Cache-Control', 'no-store'); const date = _dpLondonDate(Date.now()); res.json({ ok: true, date, builtAt: new Date().toISOString(), facts: await _hxFacts(date) }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 const _hxTell = text => (tgOn('helixChecks') && state.tg?.token && state.tg?.chatId ? sendTelegram(state.tg.token, state.tg.chatId, String(text).slice(0, 1800)) : Promise.resolve(false));
+// the board the programme and the Letter rank by (candleRows over the live session: the move since midnight London against each market's usual open-to-close). [] when it cannot be read
+async function _hsBoard() {
+  try {
+    const [{ candleRows }, { plainMarket, capStarts }, live] = await Promise.all([import('./js/terminal/jarvisCandles.js'), import('./js/terminal/jarvisNames.js'), getSessionStatus()]);
+    return candleRows(live?.instruments ?? {}).map(r => ({ key: r.key, label: capStarts(plainMarket(r.key) || r.key), oc: r.oc, ratio: r.ratio }));
+  } catch (e) { console.warn('[helix-story] board:', e.message); return []; }
+}
 async function _hsBuild(date, { force = false } = {}) {
   // a stored story is final; a stored refusal is tried once more (at most two builds a day; each build is at most two story calls and two claims checks, so a bad day costs at most eight calls; an accepted story adds the listener's two short calls, 2026-12-19)
   const prev = await kv.get(_HS_KEY(date)).then(r => (r ? JSON.parse(r) : null)).catch(() => null), builds = (prev?.builds ?? 1);
@@ -10656,7 +10664,7 @@ async function _hsBuild(date, { force = false } = {}) {
   _hsBusy = (async () => {
     const run = await _drLoad(date); if (!run?.analysts || !Object.keys(run.analysts).length) return { ok: false, date, error: 'no desk run for that day' };
     if (!_aiAnyKey()) return { ok: false, date, error: 'no model key' };
-    const { storyFacts, storyPrompt, checkStory, storyContext, contextFacts, fallbackStory, factSection, STORY_SYSTEM } = await import('./js/jarvis/helixStoryCore.js');
+    const { storyFacts, storyPrompt, checkStory, storyContext, contextFacts, fallbackStory, leaveOutFlagged, factSection, STORY_SYSTEM } = await import('./js/jarvis/helixStoryCore.js');
     const HC = await import('./js/jarvis/helixConsistency.js'), { releasesAheadLines, releasesAheadPrompt } = await import('./js/releasePlaybook.js');
     // A NUMBER NEVER TRAVELS ALONE (owner, 2026-12-18): the core's funding (plumbing), credit and basis reads supply the context a headline number must carry
     const rules = await _hsRules();
@@ -10688,13 +10696,15 @@ async function _hsBuild(date, { force = false } = {}) {
         // the claims checker reads the story before it is recorded (one call); a high-severity finding refuses the draft with its fix, a checker failure does not
         claims = await _hsClaims(run, c.story, rules).catch(e => ({ error: e.message }));
         const high = (claims?.items ?? []).filter(x => x.severity === 'high');
+        const rest = high.length && i === 2 ? leaveOutFlagged(c.story, high) : null;      // the last draft loses its flagged stories, not everything
         if (high.length) reasons.push(`claims check: ${high.slice(0, 3).map(x => `${x.problem} "${x.quote.slice(0, 120)}" -> ${x.fix}`).join(' | ')}`);
         else out = c.story;
+        if (rest) { out = rest; how = 'model, a flagged story left out'; } else if (high.length) pool = leaveOutFlagged(c.story, high)?.stories ?? [];
       } catch (e) { reasons.push(e.message); }
     }
     // THE STORY OF LAST RESORT: every draft refused, so code writes the plain record of the session's largest moves (js/jarvis/helixStoryCore.js
     // fallbackStory). The programmes and the Letter always have a ranked lead; the owner is told the model's story did not pass.
-    if (!out) { try { const mw = await _coreLocal('moved-why'); const fb = fallbackStory(mw);
+    if (!out) { try { const mw = await _coreLocal('moved-why'); const fb = fallbackStory(mw, await _hsBoard());
       // the code-written story is checked too; a story of it that contradicts the core is left out (it states sizes and times only, so this should find nothing)
       if (fb && core) { const clash = HC.contradictions(HC.storyParts(fb), core, { strictCause: true }); fb.stories = fb.stories.filter((s, k) => !clash.some(x => x.where.startsWith(`story ${k + 1}`))); consistency = { at: new Date().toISOString(), checked: true, found: clash.slice(0, 12), fallback: true }; }
       if (fb && fb.stories.length) { out = fb; how = 'code: the day\'s largest moves (every model draft was refused)'; model = 'code'; } } catch (e) { reasons.push(`fallback: ${e.message}`); } }
@@ -25437,7 +25447,7 @@ async function computeRiskFlags() {
   const flags = [
     { key: 'vix_level', label: 'VIX elevated',
       on: vix != null ? vix >= 25 : null, value: vix, asOf: fred.vix?.asOf ?? null,   // dated: other cards show a later Cboe close, so the reader can tell which day each number is
-      detail: vix != null ? `VIX ${vix.toFixed(1)}${fred.vix?.asOf ? ` (FRED close ${fred.vix.asOf})` : ''} (flag ≥25)` : 'VIX unavailable' },
+      detail: vix != null ? `VIX ${vix.toFixed(1)}${fred.vix?.asOf ? ` (${fred.vix.source ?? 'FRED'} close ${fred.vix.asOf})` : ''} (flag ≥25)` : 'VIX unavailable' },
     { key: 'vix_term', label: 'VIX curve backwardated',
       on: vt ? vt.ratio >= 1.0 : null,
       value: vt ? +vt.ratio.toFixed(3) : null, asOf: vt?.date ?? null, dayN: vt?.dayN ?? null,
@@ -31602,15 +31612,17 @@ app.get('/api/oi-store', async (req, res) => {
   try {
     const raw = await _coreRaw('oi_store', 'oi-store');
     const wantC = String(req.query.cmdty || '') === '1', rawC0 = wantC ? await _coreRaw('oi_store_cmdty', 'oi-store') : null;
-    const memo = _oiStoreMemo.get(wantC);
-    if (memo && memo.raw === raw && memo.rawC === rawC0) return res.type('application/json').send(memo.body);
+    const memo = _oiStoreMemo.get(wantC), hour = Math.floor(Date.now() / 36e5);      // the gamma state drops an expiry when it stops trading, so a reply is never over an hour old
+    if (memo && memo.raw === raw && memo.rawC === rawC0 && memo.hour === hour) return res.type('application/json').send(memo.body);
     const store = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
     if (wantC) {
       const rawC = rawC0;
       const cm = rawC ? (JSON.parse(rawC).data ?? JSON.parse(rawC)) : {};
       for (const [k, v] of Object.entries(cm || {})) if (!(k in store)) store[k] = v;
     }
-    for (const inst of Object.values(store || {})) {
+    const { gammaStateOf } = await import('./js/gammaState.js');
+    for (const [key, inst] of Object.entries(store || {})) {
+      if (inst && typeof inst === 'object') inst.gamma = gammaStateOf(key, inst);      // the site's one gamma read (2026-12-24): Helix's gamma pictures read this route
       if (inst && typeof inst === 'object'
           && !(Array.isArray(inst.gexProfile) && inst.gexProfile.length)) {
         const gp = _oiRebuildGex(inst);
@@ -31623,7 +31635,7 @@ app.get('/api/oi-store', async (req, res) => {
       }
     }
     const body = JSON.stringify({ data: store });
-    _oiStoreMemo.set(wantC, { raw, rawC: rawC0, body });
+    _oiStoreMemo.set(wantC, { raw, rawC: rawC0, hour, body });
     res.type('application/json').send(body);
   } catch (e) { res.status(e.status ?? 500).json({ error: e.message }); }
 });
@@ -50115,6 +50127,7 @@ async function refreshFredHistory(retry = 0) {
     if (ok > 0 || skipped === entries.length)
       console.log(`[FRED] fredhistory series ready — ${ok} fetched, ${skipped} cached, ${fail} failed`);
     if (ok > 0) _macroChangeCache = { at: 0, data: null };   // deltas rebuild from the fresh series
+    await _vixTopUp();
     if (fail > 0 && retry < 2) {
       const waitMin = (retry + 1) * 2;
       console.warn(`[FRED] fredhistory ${fail} failures — retry in ${waitMin} min`);
@@ -50125,6 +50138,20 @@ async function refreshFredHistory(retry = 0) {
   }
 }
 
+// THE VIX'S NEWEST CLOSE (2026-12-24): FRED carries it a day late, so the Letter and the desk pack said 17.35 while the core risk state (Cboe) said 15.7. After each refresh, and
+// before a desk run, closes newer than FRED's are added from Cboe to the history cache and to the dashboard snapshot. The bots' copy ('fred') keeps FRED's own (below).
+async function _vixTopUp() {
+  try {
+    const { withNewerCloses } = await import('./js/core/macroSeries.js'), before = _dpLondonDate(Date.now()), raw = await kv.get(_FRED_DASH_KV).catch(() => null), dash = raw ? JSON.parse(raw) : null; let dashChanged = false;
+    for (const [key, sym] of [['vix', 'VIX'], ['vix3m', 'VIX3M']]) {
+      const pts = await _coreMsRead(kv, key).catch(() => null); if (!pts?.length) continue;
+      const out = withNewerCloses(pts, await _cboeCsv(sym), { before }), last = out.at(-1);
+      if (out !== pts) { await kv.put(`fredhistory_series_${key}`, JSON.stringify(out), { expirationTtl: _FREDHISTORY_TTL_S }); _macroChangeCache = { at: 0, data: null }; console.log(`[FRED] ${key}: Cboe close ${last.value} of ${last.date} added`); }
+      const d = dash?.d?.[key]; if (d?.value != null && d.asOf && last.date > d.asOf) { dash.d[key] = { value: last.value, prev: out.at(-2)?.value ?? d.value, asOf: last.date, prevAsOf: out.at(-2)?.date ?? d.asOf, source: 'Cboe', fred: d }; dashChanged = true; }
+    }
+    if (dashChanged) await kv.put(_FRED_DASH_KV, JSON.stringify(dash), { expirationTtl: 86400 });
+  } catch (e) { console.warn('[FRED] VIX top-up:', e.message); }
+}
 // Mirror the dashboard FRED snapshot to KV key 'fred' — the Level Bot's
 // aggregate endpoint (worker /api/bot-config → regime_snapshot.fred) reads THIS
 // key, but nothing ever wrote it (the dashboard caches under 'fred2'), so the
@@ -50132,7 +50159,8 @@ async function refreshFredHistory(retry = 0) {
 // unavailable — no vol block applied", forever). Shape contract: the worker
 // unwraps `.data`; bot/modules/vol_gate.py reads `fred.vix.value`. fetched_at
 // (ms epoch) rides inside the data so vol_gate can refuse stale readings.
-async function _writeBotFredKey(d) {
+async function _writeBotFredKey(d0) {
+  const d = Object.fromEntries(Object.entries(d0 ?? {}).map(([k, v]) => [k, v?.fred ?? v]));      // FRED's own rows, as before the VIX top-up
   try { await kv.put('fred', JSON.stringify({ data: { ...d, fetched_at: Date.now() }, timestamp: Date.now() })); }
   catch (e) { console.warn('[FRED] bot fred key write failed:', e.message); }
 }
@@ -50210,6 +50238,7 @@ async function refreshFredDashboard(retry = 0) {
     if (critOk && validCount >= 10) {
       await kv.put(_FRED_DASH_KV, JSON.stringify({ d: out, t: Date.now() }), { expirationTtl: 86400 });
       await _writeBotFredKey(out);
+      await _vixTopUp();
       console.log(`[FRED] Dashboard cache ready — ${validCount}/${Object.keys(out).length} valid` +
         ` VIX=${out.vix?.value} HY=${out.hy?.value} US10Y=${out.us10y?.value} NFCI=${out.nfci?.value}`);
     } else {

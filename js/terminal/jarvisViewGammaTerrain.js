@@ -17,8 +17,8 @@ import { terrainDays, buildTerrain, heightAt, niceTicks, placeBox, terrainScript
 import { GP, loadStore, buttons, keyLine } from './jarvisViewGammaPillar.js';
 
 const ID = 'gterrain', XW = 7.2, ZD = 5.2, ZF = 2.4, HY = 1.15;
-const KEY_GAMMA = 'across = strike price · depth = date, today at the front · height = net dealer gamma: cyan hills above the glass positive, gold valleys below negative · white = spot · gold = gamma flip · dots = biggest call (green) and put (red) strike · description only, not a forecast';
-const KEY_OI = 'across = strike price · depth = date, today at the front · height = open interest at the biggest strikes: calls up (green), puts down (red) · white = spot · gold = gamma flip · description only, not a forecast';
+const KEY_GAMMA = 'across = strike price · depth = date, today at the front · height = net dealer gamma: cyan hills above the glass positive, gold valleys below negative · white = spot · gold = the front expiry flip · dots = biggest call (green) and put (red) strike · description only, not a forecast';
+const KEY_OI = 'across = strike price · depth = date, today at the front · height = open interest at the biggest strikes: calls up (green), puts down (red) · white = spot · gold = the front expiry flip · description only, not a forecast';
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 const TK = { key: null, hist: new Map(), show: { p: -1, at: 0 } };
 
@@ -138,7 +138,7 @@ function overlay(ctx, g, api, H, camera, B) {
   const today = nd - 1, f = B.flipOfDay(last);
   const sp = S([X(last.spot), Yh(heightAt(T, today, last.spot)) + 0.06, Zj(today)]);
   label(sp, `SPOT ${fmtPx(last.spot)}`, C.tx, 12, '600 ', [[mid, up], [right, up], [left, up], [right, cen]]);
-  if (f != null && f >= T.lo && f <= T.hi) label(S([X(f), 0.012, Zj(today)]), `FLIP ${fmtPx(f)}`, C.gold, 12, '600 ', [[mid, down], [left, down], [right, down], [left, cen]]);
+  if (f != null && f >= T.lo && f <= T.hi) label(S([X(f), 0.012, Zj(today)]), `FRONT FLIP ${fmtPx(f)}`, C.gold, 12, '600 ', [[mid, down], [left, down], [right, down], [left, cen]]);
   if (!cp) for (const [k, col, nm, w] of [['callWall', C.up, 'CALL WALL', last.calls[0]], ['putWall', C.dn, 'PUT WALL', last.puts[0]]]) { const v = last[k]; if (v == null || v < T.lo || v > T.hi) continue;
     const p = S([X(v), Yh(heightAt(T, today, v)) + 0.05, Zj(today)]); label(p, `${nm} ${fmtPx(v)}${w?.strike === v ? ` · ${fmtOI(w.oi)}` : ''}`, col, 11, '', [[k === 'callWall' ? right : left, up], [mid, up], [mid, down], [k === 'callWall' ? right : left, down]]); }
   // dates down the left edge, prices along the front

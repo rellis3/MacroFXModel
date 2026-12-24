@@ -108,7 +108,7 @@ export function editorPack(e, prev = null, facts = null) {
       yesterday_high: m.pdh, yesterday_low: m.pdl, gamma_flip: m.flip, call_wall: m.callWall, put_wall: m.putWall, where: m.where, vs_gamma_flip: m.flipSide })),
     positioning: e.positioning ? { report: e.positioning.reportDate, rows: e.positioning.rows.slice(0, 8).map(x => ({ market: x.name, percentile_of_3y: x.pct, net_share_of_oi_pct: x.net, week_change_pp: x.week, extreme: x.extreme })) } : null,
     options: (e.options?.rows ?? []).map(x => ({ market: x.name, implied_vol: x.iv, realised_vol_20d: x.rv, ratio: x.ratio, reads: x.label })),
-    charts: e.charts ? Object.values(e.charts.series).map(c => (c.core ? { key: c.key, name: c.name, say: c.core.line, low_of_window: c.min, high_of_window: c.max, window: c.window ?? `the last ${c.points.length} readings`, from: c.points[0]?.[0] } : { key: c.key, name: c.name, last: c.last, window: c.window ?? `the last ${c.points.length} readings`, low_of_window: c.min, high_of_window: c.max, rank_in_window_pct: c.rank, change_20_obs: c.chg20, from: c.points[0]?.[0] })) : [],
+    charts: e.charts ? Object.values(e.charts.series).map(c => (c.core ? { key: c.key, name: c.name, say: c.core.line, low_of_window: c.min, high_of_window: c.max, window: c.window ?? `the last ${c.points.length} readings`, from: c.points[0]?.[0] } : { key: c.key, name: c.name, last: c.last, last_date: c.lastDate, window: c.window ?? `the last ${c.points.length} readings`, low_of_window: c.min, high_of_window: c.max, rank_in_window_pct: c.rank, change_20_obs: c.chg20, from: c.points[0]?.[0] })) : [],
     last_watch: Array.isArray(e.graded) && e.graded.length ? e.graded.map(g => ({ market: g.name, level: g.price, side: g.side, now: g.now, reached: g.met })) : null,
   };
 }

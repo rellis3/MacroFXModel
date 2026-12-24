@@ -285,7 +285,8 @@ export function checkStory(obj, facts, rules = [], { extra = [], minStories = 2 
  * so the morning programmes and the Letter always have a ranked lead: the session's largest moves against each market's own typical day. Plain record
  * only: sizes, times and what printed in the window. No cause is asserted and nothing is predicted. Returns the story shape, or null with no movers.
  */
-export function fallbackStory(mw) {
+export function fallbackStory(mw, board = null) {
+  if (board?.length) return boardStory(board, mw);
   const movers = (mw?.movers ?? []).filter(m => m && Number.isFinite(+m.move) && m.label && m.group !== 'yield').slice(0, 3);
   if (!movers.length) return null;
   const n2 = v => Math.abs(+v).toFixed(2).replace(/\.?0+$/, ''), unitWord = m => (m.unit === 'bp' ? 'basis points' : 'percent');
@@ -303,6 +304,40 @@ export function fallbackStory(mw) {
     say: `Measured against each market's own typical day, the largest move of the session was in ${top.label}, which ${verb(top)} ${n2(top.move)} ${unitWord(top)}, ${size(top)}.${unusual != null && ranked ? ` ${unusual} of the ${ranked} markets tracked moved more than a typical day.` : ''} This is the plain record of what moved and when.` };
   const stories = movers.map(story).filter(s => [s.title, s.say].every(storyLineSafe));
   return stories.length && [thesis.headline, thesis.say].every(storyLineSafe) ? { thesis, stories, against: null, question: null } : null;
+}
+
+/**
+ * The same story from THE PROGRAMME'S OWN BOARD (2026-12-24: this story led on the Hang Seng, "0 of 44 moved more than a typical day", while the Letter beside it led on platinum
+ * at 1.4 times its usual day). board = [{ key, label, oc (percent since midnight London), ratio (times its usual day) }]: the markets and the measure the video and the Letter
+ * use. /api/moved-why gives only the busiest stretch, and a headline is named only when it printed within an hour of that stretch.
+ */
+function boardStory(board, mw) {
+  const rows = board.filter(b => b?.label && Number.isFinite(b.oc) && Number.isFinite(b.ratio)).sort((a, b) => Math.abs(b.ratio) - Math.abs(a.ratio)); if (!rows.length) return null;
+  const n2 = v => Math.abs(v).toFixed(2).replace(/\.?0+$/, ''), verb = b => (b.oc > 0 ? 'rose' : 'fell'), size = b => `about ${Math.abs(b.ratio).toFixed(1)} times its usual day`, HR = 36e5;
+  const story = b => {
+    const m = (mw?.movers ?? []).find(x => x?.id === b.key && Math.sign(+x.move) === Math.sign(b.oc)), from = Date.parse(m?.peak?.from ?? ''), to = Date.parse(m?.peak?.to ?? '');
+    const c = Number.isFinite(from) ? (m.causes ?? []).find(x => { const t = Date.parse(x.at ?? ''); return !x.noReact && !x.against && x.time && t >= from - HR && t <= to && storyLineSafe(x.text) && !storyLineClaims(x.text); }) : null;
+    const peak = m?.peak?.fromHm ? ` Its busiest stretch was ${m.peak.fromHm} to ${m.peak.toHm} London.` : '';
+    const printed = c ? ` Printed around then, at ${c.time}: ${sq(c.text).replace(/\s*\([^)]*tier \d\)\s*$/, '')}. That is a record of timing, not a tested cause.` : peak ? ' Nothing on the calendar or the wire was matched to that stretch.' : ' That is a record of the size of the move, with no cause claimed.';
+    return { key: STORY_KEYS.includes(b.key) ? b.key : null, title: `${b.label} ${verb(b)} ${n2(b.oc)} percent`, figure: `${b.oc > 0 ? '+' : '\u2212'}${n2(b.oc)}%`, figLabel: 'since midnight London',
+      say: `${b.label} ${verb(b)} ${n2(b.oc)} percent since midnight London, ${size(b)}.${peak}${printed}` };
+  };
+  const top = rows[0], big = rows.filter(b => Math.abs(b.ratio) >= 1).length;
+  const thesis = { headline: `${top.label} ${verb(top)} ${n2(top.oc)} percent, the biggest move for its size`,
+    say: `Measured against each market's own usual day, the biggest move so far is in ${top.label}, which ${verb(top)} ${n2(top.oc)} percent, ${size(top)}. ${big} of the ${rows.length} markets on the board ${big === 1 ? 'has' : 'have'} moved more than a usual day. This is the plain record of what moved and when.` };
+  const stories = rows.slice(0, 3).map(story).filter(s => [s.title, s.say].every(storyLineSafe));
+  return stories.length && [thesis.headline, thesis.say].every(storyLineSafe) ? { thesis, stories, against: null, question: null } : null;
+}
+
+/**
+ * The last draft with its flagged stories left out, when the claims check's high findings all sit in stories and at least one clean story is left (2026-12-24: one flagged
+ * funding story threw the whole draft away). null when the thesis is flagged, a finding cannot be placed, or nothing clean is left.
+ */
+export function leaveOutFlagged(story, high) {
+  const norm = t => String(t ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), has = (t, q) => { const n = norm(q).slice(0, 60).trim(); return n.length >= 12 && norm(t).includes(n); };
+  if (!high?.length || !story?.stories?.length || high.some(x => has(`${story.thesis?.headline}. ${story.thesis?.say}`, x.quote))) return null;
+  const hit = s => high.filter(x => has(`${s.title}. ${s.say}`, x.quote)), placed = new Set(story.stories.flatMap(hit)), stories = story.stories.filter(s => !hit(s).length);
+  return placed.size === high.length && stories.length ? { ...story, stories } : null;
 }
 
 /** The stored story for a programme made at nowMs: same London day as the desk run it was written from, re-checked line by line; else null (the programme falls back to its templates). */
