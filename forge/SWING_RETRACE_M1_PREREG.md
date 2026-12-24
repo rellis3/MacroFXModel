@@ -163,6 +163,13 @@ Found by the bug audit. The 16 scored cells are unchanged; this only demotes or 
 - The cluster-count cells first ran with 10 shift draws, not the registered 40. Rerun with 40.
 - The Q3 rule for "finished before 2023" can miss a weekend closure: 15 of about 134,000 training rows on two markets checked. Immaterial, left as is.
 
+### A2 — 2026-12-24 — POST-HOC (results seen): the swing function missed some true extremes
+Found while building `swing-pulls.html`, by a separate check of every pull (`pulls.py`). The reversal distance follows σ, which steps once a day. When it shrinks, a leg can be
+confirmed late, and it then ended on the confirming minute, not on the true extreme before it. 3,482 of 2,773,675 pulls (0.13%; 1.95% at 4σ) have a wrong A or B for this reason.
+A further 11,465 (0.41%) have a high and a low inside one start or end minute, whose order cannot be known. Corrected version: `episodes(..., strict=True)`. All 12 pullback cells
+rerun with it (`strict.py`, `strict.json`), against the registered control draws: still NULL, largest change 0.002 (the 2σ turn ratio). Q4/Q5 not rerun: 273 of 423,004 half-σ swing points are affected.
+The registered numbers stay as banked. New work uses the corrected version.
+
 ## RESULTS
 
 Written to `analysis/output/swing-retrace-m1/RESULTS.md`.

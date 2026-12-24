@@ -50,6 +50,9 @@ Turn and cluster-turn: 1 = no different. Control = coin-toss paths (Q1 to Q3) or
 
 ## Deviations from the prereg
 
+Amendment A2 (post-hoc): 0.13% of pulls had a wrong start or end (1.95% at 4σ) because the reversal distance steps with σ each day. With the corrected swing function all 12
+pullback cells are still NULL and no estimate moves by more than 0.002 (`strict.json`). See the pulls on a chart: `swing-pulls.html`.
+
 Amendment A1 (post-hoc, demotes only). Also counted and dropped: 989 pullbacks at 0.5σ that passed both ends in one minute, about 0.4% of level
 touches unresolved at 22:00, and Q3 rows in the volatility warm-up (1,018 to 2,009 per market at 0.5σ).
 

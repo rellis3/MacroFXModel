@@ -28,6 +28,8 @@ FIBS = np.array([23.6, 38.2, 50., 61.8, 78.6, 88.6]); OFF = np.array([-4., -3., 
 LEVS = (FIBS[:, None] + OFF[None, :]).ravel()
 DEC = np.array([20., 30., 40., 50., 60., 70., 80., 90.])
 MIND = 10.0
+STRICT = False      # False = the engine as registered and banked. True = corrected 2026-12-24 (strict.py): the reversal distance moves with sigma each day, so a
+                    # leg confirmed late could end on the confirming minute and not on the true extreme before it (0.5% of pulls). Use True for new work.
 
 def load(sym):
     z = np.load(DATA/f'{sym}.npz'); return {k: z[k] for k in z.files}
@@ -60,7 +62,7 @@ def daily_state(a):
     return f.sig.to_numpy()[did], f.vr.to_numpy()[did], f.tr.to_numpy()[did]
 
 @njit(cache=True)
-def episodes(o, h, l, c, sig, th, levs, dec, mind, cap):
+def episodes(o, h, l, c, sig, th, levs, dec, mind, cap, strict=False):
     n = len(h); nl = len(levs); nd = len(dec)
     ev = np.empty((cap, 10)); fr = np.full((cap, nl), -1.0, np.float32); dc = np.full((cap, nd, 2), -1.0)
     pcap = max(1000, n//10); pi = np.empty(pcap, np.int64); pp = np.empty(pcap); pk = np.empty(pcap, np.int8); npv = 0
@@ -80,14 +82,20 @@ def episodes(o, h, l, c, sig, th, levs, dec, mind, cap):
             elif hi < t and h[hi] - l[t] >= thr: d = -1; a = hi; A = h[hi]; e = t; B = l[t]; new = True
         elif d == 1:
             if h[t] > B: B = h[t]; e = t; new = True
-            elif B - l[t] >= thr:
+            elif B - l[t] >= thr or (strict and l[t] < A):
                 if npv < pcap: pi[npv] = e; pp[npv] = B; pk[npv] = 1; npv += 1
                 A = B; a = e; d = -1; B = l[t]; e = t; new = True
+                if strict:
+                    for j in range(a + 1, t):
+                        if l[j] < B: B = l[j]; e = j; new = False
         else:
             if l[t] < B: B = l[t]; e = t; new = True
-            elif h[t] - B >= thr:
+            elif h[t] - B >= thr or (strict and h[t] > A):
                 if npv < pcap: pi[npv] = e; pp[npv] = B; pk[npv] = -1; npv += 1
                 A = B; a = e; d = 1; B = h[t]; e = t; new = True
+                if strict:
+                    for j in range(a + 1, t):
+                        if h[j] > B: B = h[j]; e = j; new = False
         if not new or t + 1 >= n: continue
         Lp = (B - A)*d
         if Lp < thr*0.999: continue
@@ -136,7 +144,7 @@ def run(sym, th, draw=None, a=None, want_piv=False, state=None):
     if draw is not None: a = flipped(a, draw)
     sig, vr, tr = daily_state(a) if state is None else state; c = a['c']; cap = 400000
     while True:
-        ev, fr, dc, ntot, pi, pp, pk, over = episodes(a['o'], a['h'], a['l'], c, sig, th, LEVS, DEC, MIND, cap)
+        ev, fr, dc, ntot, pi, pp, pk, over = episodes(a['o'], a['h'], a['l'], c, sig, th, LEVS, DEC, MIND, cap, STRICT)
         if not over: break
         cap *= 3
     b = ev[:, 0].astype(np.int64); ts = a['t'].astype('datetime64[s]')
