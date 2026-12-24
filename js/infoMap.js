@@ -225,6 +225,7 @@ export const EXCLUDED_PAGES = {
   'fred-untested-range.html': 'research',
   'roe.html': 'research hub',
   'swing-map.html': 'research',
+  'three-steps.html': 'view: one market, the owner\'s three steps side by side (macro-regime, catalysts, fundamental-core, the technical engines, bias-call): reads the core only, no feed of its own',
   'swing-pulls.html': 'research view: the swing-retrace-m1 study\'s own swings and fib pulls on a chart, stepped through and marked right or wrong by eye, or drawn over with the owner\'s own swings and submitted (POST /api/swing-marks) (reads analysis/output/swing-retrace-m1/pulls/*.json), not a feed',
   'system-backtest.html': 'backtest',
   'trade-plan.html': 'shadow',

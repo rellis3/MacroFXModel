@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Macro, Fundamentals, Technicals</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+/* One market, the owner's three steps side by side. Every figure is read from the core (macro-regime, catalysts, fundamental-core, technical/*, bias-call); nothing is worked out here
+   but the gap between two currencies' scores. The columns are never added up: agreement between them has not passed a test. */
+:root{--bg:#0d1117;--card:#161b22;--card2:#1c2330;--line:#30363d;--ink:#e6edf3;--mute:#9da7b3;--dim:#7d8590;--up:#3fb950;--down:#f85149;--mixed:#d29922;--a:#6b93ff;--b:#f0883e}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:12px clamp(10px,2vw,22px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+h1{font-size:18px;margin-right:auto}
+.pk{display:flex;gap:8px}
+select,button{font:600 14px inherit;font-family:inherit;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--a)}button:focus-visible,select:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+button[aria-pressed=true]{border-color:var(--a);background:rgba(107,147,255,.16)}
+.call{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.call b{font-size:16px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+h2{font-size:15px;margin-bottom:2px}h2 span{color:var(--dim);font-weight:600;margin-right:6px}
+.lead{color:var(--ink);margin:4px 0 10px}
+h3{font-size:12px;color:var(--mute);font-weight:600;margin:12px 0 4px}
+.mute{color:var(--mute);font-size:12.5px}.warn{color:var(--mixed);font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding:3px 0 3px 8px}th:first-child,td:first-child{text-align:left;padding-left:0}
+td{padding:4px 0 4px 8px;border-top:1px solid var(--line);text-align:right;vertical-align:top}td:first-child{color:var(--mute)}
+.up{color:var(--up)}.down{color:var(--down)}.mixed{color:var(--mixed)}
+.A{color:var(--a)}.B{color:var(--b)}
+.pil{display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line);font-size:13px}.pil>span{color:var(--mute)}
+.pil svg{width:100%;height:26px;display:block}
+.bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:var(--a)}
+.sz{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 8px}
+#chart{height:min(56vh,520px);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+@media(max-width:1000px){.cols{grid-template-columns:1fr}#chart{height:52vh}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Macro, Fundamentals, Technicals</h1><div class="pk"><button id="prev" aria-label="Previous market">◀</button><select id="sym" aria-label="Market"></select><button id="next" aria-label="Next market">▶</button></div></header>
+<div class="call" id="call" role="status">Loading…</div>
+<div class="cols">
+  <section><h2><span>1</span>Macro</h2><div id="macro"></div></section>
+  <section><h2><span>2</span>Fundamentals</h2><div id="fund"></div></section>
+  <section><h2><span>3</span>Technicals</h2><div id="tech"></div></section>
+</div>
+<div class="sz" id="sz"></div>
+<div id="chart"></div>
+<p class="mute" id="chartNote" style="margin-top:8px"></p>
+<p class="mute" style="margin-top:8px">The three steps are shown side by side and not added up. The closest past tests of them agreeing did not find that it helps. The technical column describes what price has done, not where it goes next.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+const fin = v => typeof v === 'number' && Number.isFinite(v), sgn = (v, d = 0) => fin(v) ? (v > 0 ? '+' : '') + v.toFixed(d) : '–';
+const ECON = {GOLD: ['USD'], NQ: ['USD'], SPX500: ['USD'], US30: ['USD'], US2000: ['USD'], DE30: ['EUR'], UK100: ['GBP']}, econ = m => ECON[m] ?? [m.slice(0, 3), m.slice(3, 6)];
+const day = d => new Date(d).toLocaleDateString('en-GB', {timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short'}), at = d => new Date(d).toLocaleString('en-GB', {timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+const SRC = {regime: '/api/core/macro-regime', cat: '/api/core/catalysts', fund: '/api/core/fundamental-core', call: '/api/core/bias-call', st: '/api/core/technical/structure', room: '/api/core/technical/room'};
+const E = {}, ERR = {}, bars = {}; let M = 'GOLD', SIZE = 1, tok = 0;
+const get = async u => { const r = await fetch(u); if (r.redirected) throw new Error('signed out'); const j = await r.json(); if (!r.ok || j.ok === false) throw new Error(j.error ?? j.staleWhy ?? `the site answered ${r.status}`); return j; };
+const miss = k => `<p class="warn">Not available: ${esc(ERR[k] ?? 'still loading')}.</p>`, stale = e => e?.stale ? `<p class="warn">Out of date: ${esc(e.staleWhy)}.</p>` : '';
+const head = cs => `<tr><th></th>${cs.map((c, i) => `<th class="${cs.length > 1 ? 'AB'[i] : ''}">${c}</th>`).join('')}</tr>`;
+
+function call() {
+  const c = E.call?.data.calls[M]; if (!E.call) return ERR.call ? `The site's call is not available: ${esc(ERR.call)}.` : 'Loading…'; if (!c) return 'The site has no call for this market.';
+  const grade = {V: 'a validated rule is behind it', U: 'untested inputs only, no measured edge', '-': 'no view'}[c.evidence?.tag] ?? '';
+  return `The site's one call on ${esc(M)}: <b class="${c.call === 'LONG' ? 'up' : c.call === 'SHORT' ? 'down' : ''}">${esc(c.call)}</b>${c.confidence ? `, ${esc(c.confidence.toLowerCase())} confidence` : ''}${grade ? ` (${grade})` : ''}. <span class="mute">${esc(c.why)}.</span>${c.stale ? ` <span class="warn">Out of date: ${esc(c.staleWhy)}.</span>` : ''}`;
+}
+function macro() {
+  if (!E.regime) return miss('regime'); const d = E.regime.data, cs = econ(M), x = cs.map(c => d.byCcy[c] ?? {}), c = d.composite;
+  const row = (n, f) => `<tr><td>${n}</td>${x.map(v => `<td>${f(v)}</td>`).join('')}</tr>`, now = Date.now();
+  const ev = E.cat ? E.cat.data.events.filter(e => cs.includes(e.ccy) && e.impact !== 'low' && Date.parse(e.at) > now).slice(0, 5) : null;
+  return `${stale(E.regime)}<p class="lead">World conditions: <b>${esc(c.state.toLowerCase())}</b> and ${esc(c.trend.toLowerCase())}.</p><table>${head(cs)}`
+    + row('Growth and inflation', v => esc(v.quadrant ?? '–')) + row('Rates priced, 12 months', v => fin(v.priced12mBp) ? sgn(v.priced12mBp) + ' bp' : '–') + row('Change this week', v => fin(v.repriced1wBp) ? sgn(v.repriced1wBp) + ' bp' : '–')
+    + row('Next meeting', v => v.nextMeeting ? `${day(v.nextMeeting.date)}<br>${fin(v.nextMeeting.stepBp) ? sgn(v.nextMeeting.stepBp) + ' bp priced' : 'not priced'}` : '–') + row('Financial conditions', v => fin(v.fci?.index) ? `${v.fci.index > 0 ? 'tighter' : 'easier'} than usual (${sgn(v.fci.index, 1)})` : '–')
+    + `</table><h3>Coming up</h3>${!ev ? miss('cat') : ev.length ? `<table>${ev.map(e => `<tr><td>${esc(e.ccy)} ${esc(e.event)}</td><td>${at(e.at)}</td></tr>`).join('')}</table>` : '<p class="mute">Nothing of medium or high importance on the calendar we hold.</p>'}`;
+}
+function fund() {
+  if (!E.fund) return miss('fund'); const F = E.fund.data.currencies, cs = econ(M), x = cs.map(c => F[c]); if (x.some(v => !v)) return '<p class="mute">No fundamentals held for this market.</p>';
+  const keys = Object.keys(x[0].pillars), two = x.length > 1, gap = two ? x[0].composite - x[1].composite : null;
+  const lead = two ? `Scores overall: <b class="A">${cs[0]} ${sgn(x[0].composite, 2)}</b> against <b class="B">${cs[1]} ${sgn(x[1].composite, 2)}</b>. ${Math.abs(gap) < .1 ? 'Close to level.' : `${gap > 0 ? cs[0] : cs[1]} is ahead by ${Math.abs(gap).toFixed(2)}.`}` : `${cs[0]} scores <b>${sgn(x[0].composite, 2)}</b> overall. This is the economy behind the market, not the market itself.`;
+  const W = 200, X = v => W/2 + Math.max(-1, Math.min(1, v))*(W/2 - 4);
+  const pil = k => { const v = x.map(c => c.pillars[k]?.score); return `<div class="pil"><span>${esc(x[0].pillars[k].label)}</span><div role="img" aria-label="${cs.map((c, i) => `${c} ${sgn(v[i], 2)}`).join(', ')}"><svg viewBox="0 0 ${W} 26" preserveAspectRatio="none"><line x1="${W/2}" x2="${W/2}" y1="2" y2="24" stroke="#7d8590"/>${v.map((s, i) => fin(s) ? `<rect x="${Math.min(W/2, X(s))}" width="${Math.max(1, Math.abs(X(s) - W/2))}" y="${two ? 4 + i*10 : 8}" height="8" fill="${['#6b93ff', '#f0883e'][i]}"><title>${cs[i]} ${sgn(s, 2)}</title></rect>` : '').join('')}</svg></div></div>`; };
+  const late = x.flatMap((c, i) => (c.stale ?? []).map(s => `${cs[i]} ${s}`));
+  return `${stale(E.fund)}<p class="lead">${lead}</p>${keys.map(pil).join('')}<p class="mute" style="margin-top:6px">Right of the line is stronger than that economy's own past, left is weaker.</p>`
+    + `<table style="margin-top:8px">${head(cs)}<tr><td>Rank of the 8 currencies</td>${x.map(c => `<td>${c.rank}</td>`).join('')}</tr><tr><td>Is the data improving?</td>${x.map(c => `<td>${fin(c.dataMomentum) ? sgn(c.dataMomentum, 2) : '–'}</td>`).join('')}</tr></table>${late.length ? `<p class="warn">Old data: ${esc(late.join(', '))}.</p>` : ''}`;
+}
+const item = k => E[k]?.data.items.find(i => i.id === M), lc = {up: 'Up', down: 'Down', mixed: 'Mixed'}, NAME = {0.3: 'Small', 0.5: 'Half-day', 1: 'Day', 2: 'Two-day', 4: 'Four-day'};
+function tech() {
+  if (!E.st) return miss('st'); const s = item('st'), r = item('room'); if (!s) return '<p class="mute">This market is not in the technical engines.</p>';
+  const held = s.components.filter(c => c.held), day1 = held.find(c => c.size === 1), rc = Object.fromEntries((r?.components ?? []).map(c => [c.id, c]));
+  const lv = side => (rc.levels?.[side] ?? []).map(l => `<tr><td>${esc(l.what)}</td><td>${l.price}</td><td>${l.touchPct < 1 ? 'under 1' : l.touchPct}%</td></tr>`).join('');
+  return `${stale(E.st)}<p class="lead">Day-size swings: <b class="${day1?.state ?? ''}">${day1 ? lc[day1.state].toLowerCase() : 'too early'}</b>.${day1 ? ` The move is running ${day1.leg.dir} from ${day1.leg.from}, ${Math.round(day1.value ?? 0)}% given back.${day1.passed && day1.state !== day1.leg.dir ? ` It has already gone past the ${day1.passed}, so this can change once the move is confirmed.` : ''}` : ''}</p>`
+    + `<table><tr><th>Swing size</th><th>Highs and lows</th><th>Running</th><th>Given back</th></tr>${[...s.components].reverse().map(c => `<tr><td>${NAME[c.size]}</td>${c.held ? `<td class="${c.state}">${lc[c.state]}</td><td>${c.leg.dir}</td><td>${Math.round(c.value ?? 0)}%</td>` : '<td colspan="3">too early</td>'}</tr>`).join('')}</table>`
+    + `<h3>Today's range</h3>${!E.room ? miss('room') : rc.range?.held ? `<div class="bar"><i style="width:${Math.min(100, rc.range.value)}%"></i></div><p>${rc.range.value}% of a normal day used.${rc.highIn?.held ? ` Chance the high is in: ${rc.highIn.value}%. Low: ${rc.lowIn.value}%.` : ''}</p>` : `<p class="mute">${esc(rc.range?.why ?? 'not held')}.</p>`}`
+    + `<h3>Nearest levels, and the chance of a touch by 22:00</h3>${rc.levels?.held ? `<table>${lv('above').length ? [...rc.levels.above].reverse().map(l => `<tr><td>${esc(l.what)}</td><td>${l.price}</td><td>${l.touchPct < 1 ? 'under 1' : l.touchPct}%</td></tr>`).join('') : ''}<tr><td style="color:var(--ink)"><b>Price now</b></td><td><b>${s.price}</b></td><td></td></tr>${lv('below')}</table>` : `<p class="mute">${esc((rc.levels?.why ?? 'not held').replace(/^./, c => c.toUpperCase()))}.</p>`}<p class="mute" style="margin-top:6px">Last price ${at(s.asOf)}.</p>`;
+}
+
+const LC = LightweightCharts, chart = LC.createChart($('chart'), {autoSize: true, layout: {background: {color: '#0d1117'}, textColor: '#9da7b3'}, grid: {vertLines: {color: 'rgba(240,246,252,.05)'}, horzLines: {color: 'rgba(240,246,252,.05)'}}, timeScale: {timeVisible: true, borderColor: '#30363d'}, rightPriceScale: {borderColor: '#30363d'}, crosshair: {mode: 0}});
+const cand = chart.addCandlestickSeries({upColor: '#3fb950', downColor: '#f85149', wickUpColor: '#3fb950', wickDownColor: '#f85149', borderVisible: false}), line = chart.addLineSeries({color: '#e6edf3', lineWidth: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false}), run = chart.addLineSeries({color: '#e6edf3', lineWidth: 2, lineStyle: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false});
+const HF = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'}), offs = {};
+const lon = t => { const h = Math.floor(t/3600); if (!(h in offs)) { const p = Object.fromEntries(HF.formatToParts(h*36e5).map(x => [x.type, +x.value])); offs[h] = Date.UTC(p.year, p.month - 1, p.day, p.hour)/1000 - h*3600; } return t + offs[h]; };      // London clock on the axis
+async function candles(sym, tf, days) {                    // the shared desk route holds 20 days; the two- and four-day swings need months, which this other route has for most markets
+  if (tf === '4h') try { return (await get(`/api/pattern-lab/live-candles/${sym.toLowerCase()}?tf=4h&count=700`)).candles.map(({time, open, high, low, close}) => ({time, open, high, low, close})); } catch { /* not a market it covers: the last 20 days */ }
+  return (await get(`/api/desk-bars?inst=${sym}&tf=${tf}&days=${Math.min(20, days)}`)).bars.map(({time, open, high, low, close}) => ({time, open, high, low, close}));
+}
+async function draw() {
+  const my = ++tok, sym = M, s = item('st'), c = s?.components.find(q => q.size === SIZE), long = SIZE >= 2, tf = long ? '4h' : SIZE === 1 ? '1h' : '15m', days = long ? 90 : SIZE === 1 ? 30 : 10, k = `${sym}|${tf}`;
+  $('sz').innerHTML = '<span class="mute">Swings on the chart:</span>' + (s?.components ?? []).map(q => `<button data-z="${q.size}" aria-pressed="${q.size === SIZE}">${NAME[q.size]}</button>`).join(''); $('sz').querySelectorAll('button').forEach(b => b.onclick = () => { SIZE = +b.dataset.z; draw(); });
+  try { if (!bars[k] || Date.now() - bars[k].at > 3e5) bars[k] = {at: Date.now(), bars: await candles(sym, tf, days)}; } catch (e) { if (my === tok) { cand.setData([]); line.setData([]); run.setData([]); cand.setMarkers([]); $('chartNote').textContent = `The chart could not load: ${e.message}.`; } return; }
+  if (my !== tok) return; const B = bars[k].bars, T = B.map(b => b.time), fit = iso => { const t = Date.parse(iso)/1000; let a = 0, z = T.length - 1; if (t < T[0]) return null; while (a < z) { const m = (a + z + 1) >> 1; if (T[m] <= t) a = m; else z = m - 1; } return a; };
+  const dec = Math.max(0, ...B.slice(-50).map(b => (String(b.close).split('.')[1] ?? '').length)); cand.applyOptions({priceFormat: {type: 'price', precision: dec, minMove: 10**-dec}}); cand.setData(B.map(b => ({...b, time: lon(b.time)})));
+  const P = c?.held ? c.swings.map(q => ({i: fit(q.at), v: q.price, side: q.side})) : [], pts = P.filter(q => q.i != null), end = c?.held ? {i: fit(c.leg.toAt), v: c.leg.to} : null, uniq = a => a.filter((q, j) => !j || q.i > a[j - 1].i).map(q => ({time: lon(T[q.i]), value: q.v}));
+  line.setData(uniq(pts)); run.setData(end && pts.length ? uniq([pts.at(-1), end]) : []);
+  cand.setMarkers(pts.map(q => ({time: lon(T[q.i]), position: q.side === 'high' ? 'aboveBar' : 'belowBar', shape: 'circle', color: '#6b93ff', text: `${q.side} ${q.v}`})).filter((q, j, a) => !j || q.time >= a[j - 1].time));
+  const from = pts.length ? Math.max(0, pts[0].i - 12) : Math.max(0, B.length - 150); chart.timeScale().setVisibleLogicalRange({from, to: B.length + 4});
+  $('chartNote').textContent = c?.held ? `${NAME[SIZE]} swings (${SIZE} of a normal day's move). Solid line: confirmed highs and lows. Dashed line: the move still running, whose end can change. Times are London.${pts.length < P.length ? ' Older points are before the start of the candles we can load.' : ''}` : 'No confirmed swings at this size yet.';
+}
+function paint() { $('call').innerHTML = call(); $('macro').innerHTML = macro(); $('fund').innerHTML = fund(); $('tech').innerHTML = tech(); }
+function pick(m) { M = m; $('sym').value = m; try { const u = new URL(location); u.searchParams.set('sym', m); history.replaceState(null, '', u); } catch { /* opened from a file */ } paint(); draw(); }
+async function load() {
+  await Promise.all(Object.entries(SRC).map(async ([k, u]) => { try { E[k] = await get(u); delete ERR[k]; } catch (e) { ERR[k] = e.message; } if ($('sym').options.length) paint(); }));
+  if (!$('sym').options.length) { const L = E.st?.data.items.map(i => i.id) ?? Object.keys(E.call?.data.calls ?? {GOLD: 1}), top = ['GOLD', 'NQ', 'SPX500', 'EURUSD', 'GBPUSD', 'USDJPY']; L.sort((a, b) => (top.indexOf(a) + 1 || 99) - (top.indexOf(b) + 1 || 99) || a.localeCompare(b)); $('sym').innerHTML = L.map(m => `<option>${esc(m)}</option>`).join(''); const q = new URLSearchParams(location.search).get('sym')?.toUpperCase(); pick(L.includes(q) ? q : L[0]); }
+  else { paint(); draw(); }
+}
+const move = d => { const o = [...$('sym').options].map(x => x.value); if (o.length) pick(o[(o.indexOf(M) + d + o.length) % o.length]); };
+$('sym').onchange = e => pick(e.target.value); $('prev').onclick = () => move(-1); $('next').onclick = () => move(1);
+load(); setInterval(() => { if (!document.hidden) load(); }, 3e5);
+</script>
+</body>
+</html>

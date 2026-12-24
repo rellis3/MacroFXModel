@@ -216,7 +216,7 @@ export const DATASETS = {
     shape: 'data: { state null, scope per-item, itemWords up|mixed|down, items[] per market { id, state (the day-size swings), price, asOf, dayMovePct, line, components[] per size { state, value (% of the running leg given back), leg { dir, from, to, confirmed false }, passed, swings[{ side, price, at, knownAt }] } } }',
     builtOn: 'OANDA M1 mid bars through the shared feed (server.js _techTick, book in R2 core/technical/book_v1.json, start from js/core/technicalSeed.json); swings from js/core/swings.js, volatility known before each New York day. Saved write-once each London weekday 22:30 to 23:30 (KV core_state_tech_structure_<date>)',
     oldWays: ['at least a dozen files in js/ find swings or pivots their own way; none is changed (plans/TECHNICAL_ENGINE_PLAN.md section 3)'], readers: ['tech-room (last swing points as levels)'],
-    findings: ['2026-12-24 SHADOW. Sizes set from 109 swings the owner drew by eye. Description only: agreement across sizes and fib depth have both been tested without a pass.'],
+    findings: ['2026-12-24 SHADOW. Sizes set from 109 swings the owner drew by eye. Read by three-steps.html since 2026-12-24. Description only: agreement across sizes and fib depth have both been tested without a pass.'],
   },
   'tech-room': {
     layer: 3, status: 'shadow', name: 'Technical: room today (range used, high or low in, nearest levels with touch odds, per market)', since: '2026-12-24',

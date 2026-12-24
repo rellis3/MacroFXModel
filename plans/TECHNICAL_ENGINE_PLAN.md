@@ -115,7 +115,7 @@ evidence:   [ entry ids behind each number ]
 | 1 | Owner marks swings; sizes set | **DONE 2026-12-24**: 110 marks on gold, NQ and SPX500; sizes 0.3, 0.5, 1, 2, 4 |
 | 2 | `js/core/swings.js`: the Python function in JavaScript | same swings as Python on a fixture of 5 markets, 0 differences; a changed-future test passes. **DONE 2026-12-24**, ahead of phase 1 because the sizes are a setting: 34 markets, seven sizes (0.3 added after the marks), full history, 4,280,295 swings, 0 differences (`js_parity.json`) |
 | 3 | **BUILT 2026-12-24**: the frame `js/core/technical.js` with `tech-structure` and `tech-room`, in shadow, registered on layer 3, saved daily. Still to pass: | 34 markets answer; one week of saved days; range and level numbers equal to the ones the site already shows |
-| 4 | One view in the desk terminal: the chain macro, fundamentals, technicals, side by side for a market | the owner accepts it on screen |
+| 4 | One view of the chain macro, fundamentals, technicals, side by side for a market. **Built 2026-12-24 as `three-steps.html`** (all 34 markets, chart with the swings on it) | the owner accepts it on screen |
 | 5 | Helix and the Ask agent read it, description only | the published-text checks pass |
 | 6 | Research, each with its own registration | section 6 |
 
