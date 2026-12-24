@@ -10613,10 +10613,10 @@ async function _hxFacts(date, { book = null } = {}) {
   const HC = await import('./js/jarvis/helixConsistency.js');
   if (!book && _hxFactsCache.facts && _hxFactsCache.date === date && Date.now() - _hxFactsCache.at < 120_000) return _hxFactsCache.facts;
   const soft = p => Promise.race([Promise.resolve().then(p).catch(() => null), new Promise(r => setTimeout(() => r(null), 25_000))]);
-  const [size, nqRates, jobs] = await Promise.all([soft(() => _coreRpStore()), soft(() => _coreNqrStore()), soft(() => _coreLocal('jobs-read?n=1'))]);   // 2026-12-23: what the terminal shows, Helix says
+  const [oi, size, nqRates, jobs] = await Promise.all([soft(() => _coreOiStore()), soft(() => _coreRpStore()), soft(() => _coreNqrStore()), soft(() => _coreLocal('jobs-read?n=1'))]);   // 2026-12-23: what the terminal shows, Helix says
   const [risk, vf, rates, ccy, biasCall, credit] = await Promise.all([soft(() => _coreRiskStore()), soft(() => _coreVfStore()), soft(() => _coreRatesReadStore()), soft(() => _coreCcysStore()), book ? null : soft(() => _coreBiasCallStore()),
     soft(async () => { const r = await _dpFetchFeed({ path: 'credit-board', timeoutMs: 20_000 }); return r.json?.ok === false ? null : r.json; })]);
-  const facts = HC.coreFacts({ date, risk, credit, vf, rates, ccy, book, biasCall, size, nqRates, jobs, now: Date.now() });
+  const facts = HC.coreFacts({ date, risk, credit, vf, rates, ccy, book, biasCall, size, nqRates, jobs, oi, now: Date.now() });
   if (!book) _hxFactsCache = { at: Date.now(), date, facts };
   return facts;
 }

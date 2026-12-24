@@ -15,9 +15,10 @@
 // Pure; tested in js/jarvis/helixEditorCore.test.mjs. The server half (one call, the switch, the store) is in js/jarvis/helixLetter.js.
 import { missingContext, quotesLine } from './helixStoryCore.js';      // the story's context rules, reused (2026-12-19)
 import { leadOf, moveGroups } from './helixLetterLead.js';
+import { plainPrint } from './plainPrint.js';
 import { contradictions, factsPrompt, issueLine, sentenceIssues } from './helixConsistency.js';      // the one consistency check (2026-12-22)
 
-export const EDITOR_VERSION = 7;      // 7: the case against, in every issue (2026-12-23). 6: one lead, say it once, the level belongs to its item, the last issue followed up (2026-12-23). 5: quote the core (core_facts in the pack, the consistency guard; 2026-12-22). 4: the human-not-hype brief and guards (2026-12-12)
+export const EDITOR_VERSION = 8;      // 8: core notes are written as sentences, no codes or ISO dates in print; the gamma flip, the VIX and shut markets checked (2026-12-24). 7: the case against, in every issue (2026-12-23). 6: one lead, say it once, the level belongs to its item, the last issue followed up (2026-12-23). 5: quote the core (core_facts in the pack, the consistency guard; 2026-12-22). 4: the human-not-hype brief and guards (2026-12-12)
 // earlier: 2: the evening story (no desk story) is written too; 3: previous issue by morning/evening order (v2 runs took the wrong one)
 const fin = Number.isFinite;
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -139,7 +140,7 @@ HARD RULES (a pure-code checker deletes any sentence that breaks them):
 4. PLAIN ENGLISH: short sentences. Explain any term a non-trader would not know the first time it appears, in a few words (e.g. "basis point (a hundredth of a percentage point)"). Write tickers the way people say them: WTI crude, the S&P 500, euro-dollar (EUR/USD).
 5. HONEST: if the market picture is muddled, say so in a line. Do not oversell. But never comment on the data itself (what the desk did not say, missing lists, tallies that differ, its notes): if something is missing, leave it out.
 6. British spelling. No exclamation marks. No emojis.
-8. QUOTE THE CORE: core_facts holds the site's own words and figures. The risk word is the core's and no other (never call the mood risk-on or risk-off unless core_facts does; today's moves are "today so far", not a risk word). Credit is either left out or carried by the core credit sentence word for word, with no description of your own. A day's expected range is the forecast median day range from core_facts, with its date. A policy rate or 2-year figure is the one in core_facts. Never write "high-conviction", "a clear edge" or the like about a market that is not graded validated rule, and never state the call on a market. Never write that a market moved ON or AFTER a piece of news ("oil rose on a tanker attack"): say what moved, and what printed in the same window.
+8. QUOTE THE CORE: core_facts holds the site's own words and figures. They are notes, not prose: apart from the risk, credit and currency-strength sentences, write them as plain sentences ("the Fed's rate is 4.125 percent, and markets price another 22.5 basis points by its January meeting"), never a code (NQ, SPX500, USD) or a date like 2026-12-23. A market core_facts lists as closed today has no trading to describe. The risk word is the core's and no other (never call the mood risk-on or risk-off unless core_facts does; today's moves are "today so far", not a risk word). Credit is either left out or carried by the core credit sentence word for word, with no description of your own. A day's expected range is the forecast median day range from core_facts, with its date. A policy rate or 2-year figure is the one in core_facts. Never write "high-conviction", "a clear edge" or the like about a market that is not graded validated rule, and never state the call on a market. Never write that a market moved ON or AFTER a piece of news ("oil rose on a tanker attack"): say what moved, and what printed in the same window.
 7. A NUMBER NEVER TRAVELS ALONE: never write a stock number (a cushion near zero, reserves at a low) without what is flowing beside it. For the money markets, read the gauges through plumbing_read: say whether the Fed is adding and whether the cash is getting through, and say a step changed only when it says changed. A level above the floor on a month-end or mid-month date is the calendar, not a warning.
 9. ONE LEAD: the headline and the first of the three come from lead_move or from the day's biggest release, whichever mattered more; when a release came in as expected and moved little, the lead is lead_move. The headline, dek, first item and story all lead with the same thing.
 10. ONE MOVE, ONE STORY: moves_grouped lists markets that moved together. Tell each as one move ("the New Zealand dollar fell against four currencies"), never as separate stories.
@@ -176,6 +177,11 @@ const fit = (s, n) => { const w = String(s ?? '').trim().split(/\s+/); return w.
  * The Editor's reply through the guards. out = the parsed JSON. Returns { v, fields, dropped, ok }: fields holds only what survived (a missing field = the page
  * keeps the edition's own text); ok = the core of the edit survived (a headline and at least two of the three).
  */
+const NOT_TEXT = new Set(['level', 'key', 'asked', 'graded']);
+/** Every printed text of the Editor's fields through plainPrint, in place. */
+function plainFields(o, date) {
+  for (const [k, v] of Object.entries(o ?? {})) { if (NOT_TEXT.has(k)) continue; if (typeof v === 'string') o[k] = plainPrint(v, date); else if (v && typeof v === 'object') plainFields(v, date); }
+}
 export function applyEditor(out, pack, { rules = [], facts = null } = {}) {
   const allowed = allowedNumbers(pack), dropped = [], g = (t, n, where) => { const r = guardText(t, allowed); r.dropped.forEach(d => dropped.push({ ...d, where })); return r.text ? fit(r.text, n) : ''; };
   const f = {};
@@ -208,6 +214,7 @@ export function applyEditor(out, pack, { rules = [], facts = null } = {}) {
   const so = g(out?.signoff, BUDGET.signoff, 'signoff'); if (so && !numbersIn(so).length) f.signoff = so;
   contextGuard(f, rules, dropped);
   consistencyGuard(f, facts, dropped);
+  plainFields(f, pack.date);
   return { v: EDITOR_VERSION, fields: f, dropped: dropped.slice(0, 40), ok: editOk(f) };
 }
 

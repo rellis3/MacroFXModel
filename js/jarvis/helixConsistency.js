@@ -152,13 +152,21 @@ export function gradeFactsFromCalls(env) {
  * The day's core facts. Each input is the core's own answer (an envelope, the credit board, the public book); a missing one leaves its fact null and its
  * check is then skipped. Returns { v, date, risk, credit, ranges, rates, grades, strength?, size?, nqRates?, jobs? }.
  */
-export function coreFacts({ date = null, risk = null, credit = null, vf = null, rates = null, ccy = null, book = null, biasCall = null, size = null, nqRates = null, jobs = null, now = null } = {}) {
+export function coreFacts({ date = null, risk = null, credit = null, vf = null, rates = null, ccy = null, book = null, biasCall = null, size = null, nqRates = null, jobs = null, oi = null, now = null } = {}) {
+  const flips = flipFacts(oi);
   const sz = size?.ok && size.data?.line ? { line: `${size.data.line}. ${size.data.words}`, on: size.data.on, n: size.data.n, stale: !!size.stale } : null;
   const st = strengthFact(ccy);
   const nq = nqRates?.ok && !nqRates.stale && nqRates.data?.line ? { line: `${nqRates.data.line}.`, sharePct: nqRates.data.sharePct, date: nqRates.data.date } : null, jb = jobsFacts(jobs, now);
   const closed = closedMarkets(date);
   return { v: CONSISTENCY_VERSION, date, ...(Object.keys(closed).length ? { closed } : {}), risk: riskFact(risk), credit: creditFact(credit), ranges: rangeFacts(vf), rates: ratesFacts(rates), grades: gradeFacts(book) ?? gradeFactsFromCalls(biasCall),
-    ...(st ? { strength: st } : {}), ...(sz ? { size: sz } : {}), ...(nq ? { nqRates: nq } : {}), ...(jb.length ? { jobs: jb } : {}) };
+    ...(st ? { strength: st } : {}), ...(flips ? { flips } : {}), ...(sz ? { size: sz } : {}), ...(nq ? { nqRates: nq } : {}), ...(jb.length ? { jobs: jb } : {}) };
+}
+const FLIP_PAIR = { NQ: 'NAS100_USD', SPX500: 'SPX500_USD', US2000: 'US2000_USD', US30: 'US30_USD', GOLD: 'XAU/USD', EURUSD: 'EUR/USD', GBPUSD: 'GBP/USD', USDJPY: 'USD/JPY', AUDUSD: 'AUD/USD', USDCAD: 'USD/CAD', USDCHF: 'USD/CHF' };
+/** The price where each market's one gamma read switches side (/api/core/oi, js/gammaState.js): { NQ: 27381, ... }; null when none is held. */
+export function flipFacts(env) {
+  const M = env?.ok === false ? null : env?.data?.markets, out = {}; if (!M) return null;
+  for (const [k, p] of Object.entries(FLIP_PAIR)) if (fin(M[p]?.gamma?.switchPrice)) out[k] = M[p].gamma.switchPrice;
+  return Object.keys(out).length ? out : null;
 }
 export const JOBS_DAYS = 3;
 /** The employment reports that printed in the last three days, from /api/jobs-read ({ countries: { US: [{ at, text, score, word, ccy }] } }): [{ ccy, date, line }], newest first. [] without a clock. */
@@ -428,6 +436,12 @@ function vixIssues(s, facts) {
   if (/\b(?:above|below|over|under|by|if|would|reach(?:es)?)\b/i.test(m[0]) || agrees(m[1], V.level)) return [];
   return [{ kind: 'vix', found: `VIX ${m[1]}`, core: vixFactLine(facts), fix: 'number', at: m.index + m[0].lastIndexOf(m[1]), raw: m[1], to: String(V.level) }];
 }
+// THE GAMMA FLIP is the core's one switch price (2026-12-24: 27,821 in the text, 27,381 in the levels table). The words round the figure ("just above") go with it, so the sentence does.
+function flipIssues(s, facts) {
+  const m = facts.flips ? /\bgamma flip\b[^.;\d]{0,30}?(\d[\d,]*(?:\.\d+)?)/i.exec(s) : null; if (!m) return [];
+  const k = marketsIn(s, Object.keys(facts.flips)), v = Number(m[1].replace(/,/g, '')); if (k.length !== 1 || !(v > 0) || Math.abs(v / facts.flips[k[0]] - 1) <= 0.003) return [];
+  return [{ kind: 'flip', market: k[0], found: `gamma flip ${m[1]}`, core: `the ${k[0]} gamma flip is ${facts.flips[k[0]]}`, fix: null }];
+}
 // A MARKET THAT IS SHUT TODAY has no opening, range or move today (2026-12-24: "European trading has barely begun" and a DAX range with Frankfurt closed).
 const TODAY_CUE = /\b(?:today|this morning|this afternoon|this evening|so far|session|barely begun|open(?:s|ed|ing)?|forecast|day range|typical day|trading)\b/i, SHUT = /\b(?:closed|shut|holiday|no trading)\b/i;
 function closedIssues(s, facts) {
@@ -495,7 +509,7 @@ const causeIssues = (s, strict) => ((strict ? storyLineClaims(s) === 'cause' : e
 
 /** Every contradiction in one sentence. st carries what the whole text has already said (the credit line quoted). */
 export function sentenceIssues(s, facts, st = {}) {
-  return [...riskIssues(s, facts), ...creditIssues(s, facts, st), ...rangeIssues(s, facts), ...ratesIssues(s, facts), ...strengthIssues(s, facts), ...vixIssues(s, facts), ...closedIssues(s, facts), ...gammaIssues(s), ...convictionIssues(s, facts), ...callIssues(s, facts), ...readerIssues(s), ...causeIssues(s, !!st.strictCause)].filter(x => !st.skip?.includes(x.kind));
+  return [...riskIssues(s, facts), ...creditIssues(s, facts, st), ...rangeIssues(s, facts), ...ratesIssues(s, facts), ...strengthIssues(s, facts), ...vixIssues(s, facts), ...closedIssues(s, facts), ...flipIssues(s, facts), ...gammaIssues(s), ...convictionIssues(s, facts), ...callIssues(s, facts), ...readerIssues(s), ...causeIssues(s, !!st.strictCause)].filter(x => !st.skip?.includes(x.kind));
 }
 
 /**
@@ -584,7 +598,7 @@ export function correctFields(obj, facts, { skip = null, strictCause = false, fi
   return { value, ...rest };
 }
 /** Every kind that compares a text with TODAY'S core: right for a text about today, wrong for one that quotes an earlier day's words ("on Monday the story was ..."). */
-export const LIVE_KINDS = ['risk-word', 'credit', 'range', 'policy-rate', 'yield-2y', 'gap-2y', 'yield-10y', 'curve', 'strength', 'conviction', 'vix', 'closed'];
+export const LIVE_KINDS = ['risk-word', 'credit', 'range', 'policy-rate', 'yield-2y', 'gap-2y', 'yield-10y', 'curve', 'strength', 'conviction', 'vix', 'closed', 'flip'];
 /**
  * A FINISHED PODCAST SCRIPT. segments = [{ speaker, text, chapter }]. A figure is corrected in place; any other contradicting sentence is taken out of the line (a presenter
  * never turns into the core's sentence mid-conversation), and a line left empty goes. past = chapters that quote earlier days (checked only for what never depends on the day).
@@ -632,7 +646,7 @@ export function correctionNote(r, what, done = 'It went out.') {
 /** Each kind of contradiction in the owner's words (the Telegram note). */
 const NOTE_WORDS = { 'risk-word': "The risk word was not the site's", credit: "Credit was described without the site's figure", range: "A forecast range was not the site's", 'policy-rate': 'A policy rate was wrong', 'yield-2y': 'A 2-year yield was wrong', 'gap-2y': 'A 2-year yield gap was wrong',
   'yield-10y': 'A 10-year yield was wrong', curve: 'A yield curve figure was wrong', strength: "The currency order was not the site's", gamma: 'It claimed an options effect that is not tested', conviction: 'It sounded surer than the evidence', 'internal-name': 'It used an internal name', instruction: 'It read like advice',
-  vix: 'The VIX was not the latest close', closed: 'It wrote up a market that is shut today',
+  flip: "A gamma flip was not the site's", vix: 'The VIX was not the latest close', closed: 'It wrote up a market that is shut today',
   cause: 'It said an event caused a move, which is not tested', call: "It gave a market a side the site's call does not have" };
 /** What is kept on a record: the counts by kind and what changed. */
 export const consistencyRecord = (r, now = null) => ({ v: CONSISTENCY_VERSION, at: now, found: r.found.length, kinds: r.found.reduce((a, x) => (a[x.kind] = (a[x.kind] ?? 0) + 1, a), {}), corrected: r.corrected.slice(0, 20), removed: r.removed.slice(0, 20), remaining: r.remaining.slice(0, 10) });
