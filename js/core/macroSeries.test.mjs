@@ -41,3 +41,17 @@ assert.equal(await MS.readDash({ get: async () => null }), null);
 assert.equal(await MS.readDash(down, { kvSafe: true }), null);
 await assert.rejects(MS.readDash(down));
 console.log('core macro-series: ok');
+
+// withNewerRows: a dashboard row behind the history moves to its day and keeps the fetched row; the rest are untouched
+{
+  const { withNewerRows } = await import('./macroSeries.js');
+  const hy = { value: 3.58, prev: 3.57, asOf: '2026-12-22', prevAsOf: '2026-12-21' }, d = { hy, us10y: { value: 5.02, prev: 5.02, asOf: '2026-12-22', prevAsOf: '2026-12-21' }, copper: { value: 5, prev: 4 }, bei: { value: null, asOf: null } };
+  const series = { hy: [{ date: '2026-12-22', value: 3.58 }, { date: '2026-12-23', value: 3.55 }], us10y: [{ date: '2026-12-21', value: 5.01 }], bei: [{ date: '2026-12-23', value: 2.17 }], copper: [{ date: '2026-12-23', value: 9 }], ig: null };
+  const r = withNewerRows(d, series);
+  assert.deepEqual(r.moved, ['hy']);
+  assert.deepEqual(r.d.hy, { value: 3.55, prev: 3.58, asOf: '2026-12-23', prevAsOf: '2026-12-22', source: 'FRED', fred: hy });
+  assert.equal(r.d.us10y, d.us10y); assert.equal(r.d.copper, d.copper); assert.equal(d.hy, hy);
+  const again = withNewerRows(r.d, { hy: [...series.hy, { date: '2026-12-24', value: 3.5 }] }, { sources: { hy: 'X' } });
+  assert.deepEqual(again.d.hy.fred, hy); assert.equal(again.d.hy.source, 'X');          // the fetched row, never a nested copy
+  assert.equal(withNewerRows(d, {}).d, d);
+}

@@ -50202,17 +50202,21 @@ async function refreshFredHistory(retry = 0) {
 
 // THE VIX'S NEWEST CLOSE (2026-12-24): FRED carries it a day late, so the Letter and the desk pack said 17.35 while the core risk state (Cboe) said 15.7. After each refresh, and
 // before a desk run, closes newer than FRED's are added from Cboe to the history cache and to the dashboard snapshot. The bots' copy ('fred') keeps FRED's own (below).
+// Every other series the two caches share is brought level in the same step (withNewerRows): a restart refetches the history but not the snapshot, which then sat a day behind.
 async function _vixTopUp() {
   try {
-    const { withNewerCloses } = await import('./js/core/macroSeries.js'), before = _dpLondonDate(Date.now()), raw = await kv.get(_FRED_DASH_KV).catch(() => null), dash = raw ? JSON.parse(raw) : null; let dashChanged = false;
+    const { withNewerCloses, withNewerRows } = await import('./js/core/macroSeries.js'), before = _dpLondonDate(Date.now()), held = {};
     for (const [key, sym] of [['vix', 'VIX'], ['vix3m', 'VIX3M']]) {
       const pts = await _coreMsRead(kv, key).catch(() => null); if (!pts?.length) continue;
-      const out = withNewerCloses(pts, await _cboeCsv(sym), { before }), last = out.at(-1);
+      const out = withNewerCloses(pts, await _cboeCsv(sym).catch(e => { console.warn(`[FRED] Cboe ${sym}:`, e.message); return null; }), { before }), last = out.at(-1);
       if (out !== pts) { await kv.put(`fredhistory_series_${key}`, JSON.stringify(out), { expirationTtl: _FREDHISTORY_TTL_S }); _macroChangeCache = { at: 0, data: null }; console.log(`[FRED] ${key}: Cboe close ${last.value} of ${last.date} added`); }
-      const d = dash?.d?.[key]; if (d?.value != null && d.asOf && last.date > d.asOf) { dash.d[key] = { value: last.value, prev: out.at(-2)?.value ?? d.value, asOf: last.date, prevAsOf: out.at(-2)?.date ?? d.asOf, source: 'Cboe', fred: d }; dashChanged = true; }
+      held[key] = out;
     }
-    if (dashChanged) await kv.put(_FRED_DASH_KV, JSON.stringify(dash), { expirationTtl: 86400 });
-  } catch (e) { console.warn('[FRED] VIX top-up:', e.message); }
+    for (const [key, id] of Object.entries(_FREDHISTORY_SERIES)) if (!held[key] && _FRED_DASH_SERIES[key] === id) held[key] = await _coreMsRead(kv, key).catch(() => null);
+    const raw = await kv.get(_FRED_DASH_KV).catch(() => null), dash = raw ? JSON.parse(raw) : null; if (!dash?.d) return;
+    const { d, moved } = withNewerRows(dash.d, held, { sources: { vix: 'Cboe', vix3m: 'Cboe' } });
+    if (moved.length) { await kv.put(_FRED_DASH_KV, JSON.stringify({ ...dash, d }), { expirationTtl: 86400 }); console.log(`[FRED] dashboard snapshot brought level with the history: ${moved.join(', ')}`); }
+  } catch (e) { console.warn('[FRED] top-up:', e.message); }
 }
 // Mirror the dashboard FRED snapshot to KV key 'fred' — the Level Bot's
 // aggregate endpoint (worker /api/bot-config → regime_snapshot.fred) reads THIS
