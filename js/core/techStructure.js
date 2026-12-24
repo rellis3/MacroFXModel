@@ -42,7 +42,7 @@ export const ENGINE = {
   read(s, { price, asOf }) {
     const components = SIZES.map(z => component(z, s[z], price, asOf)), head = components.find(c => c.size === HEAD), held = components.filter(c => c.held);
     const say = c => `${(SIZE_NAMES[c.size] ?? c.size).toLowerCase()} ${c.state}`;
-    return { state: head?.state ?? null, components, line: held.length ? `Swings, large to small: ${[...held].reverse().map(say).join(', ')}.${head?.held ? ` The day-size move is running ${head.leg.dir} from ${head.leg.from}, ${Math.round(head.value ?? 0)}% given back.${head.passed ? ` It has already gone past the ${head.passed}, so the day read can change once this move is confirmed.` : ''}` : ''}` : null };
+    return { state: head?.state ?? null, components, line: held.length ? `Swings, large to small: ${[...held].reverse().map(say).join(', ')}.${head?.held ? ` The day-size move is running ${head.leg.dir} from ${head.leg.from}, ${Math.round(head.value ?? 0)}% given back.${head.passed && head.state !== head.leg.dir ? ` It has already gone past the ${head.passed}, so the day read can change once this move is confirmed.` : ''}` : ''}` : null };
   },
   problems(s, { last }) { return Object.values(s).flatMap(x => x.done).filter(w => w.knownAt > last || w.at >= w.knownAt).length ? 'a swing is dated after the newest bar' : null; },
 };

@@ -83,7 +83,7 @@ export function coreStore(engine, { book, inputs = {}, index = [] } = {}, now, t
   for (const [id, m] of Object.entries(book?.markets ?? {})) {
     const asOf = isoS(m.last), ageH = (now / 1000 - m.last) / 3600, bad = engine.kind === 'bars' ? engine.problems?.(m.eng[engine.id].s, { last: m.last }) ?? null : null;
     q[id] = Q.item([Q.rule('price', m.close > 0, 'fail', 'no price'), Q.rule('bars', !open || ageH < BAR_STALE_H, 'warn', `newest bar ${ageH.toFixed(1)} hours old`), Q.rule('engine', !bad, 'fail', bad)]);
-    let r; try { r = q[id].status === 'fail' ? { state: null, components: [], line: null } : engine.read(engine.kind === 'bars' ? m.eng[engine.id].s : inputs[id] ?? {}, { market: id, price: m.close, asOf, londonMin, sigma: m.sigma }); }
+    let r; try { r = q[id].status === 'fail' ? { state: null, components: [], line: null } : engine.read(engine.kind === 'bars' ? m.eng[engine.id].s : inputs[id] ?? {}, { market: id, price: m.close, asOf, ageMin: ageH * 60, londonMin, sigma: m.sigma }); }
     catch (e) { q[id] = Q.item([Q.res('engine', 'fail', e.message)]); r = { state: null, components: [], line: null }; }
     items.push({ id, name: id, state: r.state, changed: lastItemChange(index, today, id, r.state), price: m.close, asOf, dayMovePct: fin(m.sigma) ? Math.round(m.sigma * 1e4) / 100 : null, line: r.line, components: r.components });
   }

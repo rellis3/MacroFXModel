@@ -47,7 +47,7 @@ const st = T.coreStore(T.byId('structure'), { book, index: [{ date: '2026-07-01'
 assert.deepEqual(checkEnvelope(st), []); assert.deepEqual(checkState(st.data), []); assert.equal(st.stale, false);
 const g = st.data.items[0], nq = st.data.items[1]; assert.ok(T.byId(S).words.includes(g.state)); assert.equal(g.components.length, 5); assert.equal(nq.state, null); assert.equal(st.quality.status, 'fail');
 assert.equal(g.changed.from, 'nothing'); assert.equal(indexRow(dayRecord(st, today, now)).items.GOLD, g.state); for (const c of g.components.filter(c => c.held)) assert.ok(c.value >= 0 && c.value <= 100 && c.leg.confirmed === false);
-if (g.components[2].passed) assert.match(g.line, /already gone past the last/);
+assert.equal(/already gone past the last/.test(g.line), !!g.components[2].passed && g.components[2].state !== g.components[2].leg.dir);
 const w = (side, price) => ({ side, price });
 assert.deepEqual([[w('low', 1), w('high', 5), w('low', 2), w('high', 6)], [w('low', 2), w('high', 6), w('low', 1), w('high', 5)], [w('low', 2), w('high', 5), w('low', 1), w('high', 6)], [w('low', 1), w('high', 5), w('low', 2)]].map(structureOf), ['up', 'down', 'mixed', null]);
 assert.match(T.coreStore(T.byId('structure'), { book: { ...book, at: new Date(now - 3600e3).toISOString() } }, now, today).staleWhy, /60 minutes ago/);
@@ -59,6 +59,8 @@ assert.deepEqual(checkEnvelope(rm), []); assert.deepEqual(checkState(rm.data), [
 assert.ok(c.levels.above.length && c.levels.above.every((l, i, a) => l.price > px && l.touchPct >= 0 && l.touchPct <= 100 && (!i || l.distanceDays >= a[i - 1].distanceDays)));
 assert.ok(!levelsOf(inputs.GOLD, 780).some(l => /fib/i.test(l.family)), 'a swing fib is never listed as a level');
 { const e = T.coreStore(T.byId('room'), { book: { ...book, markets: { GOLD: whole } } }, now, today, { londonMin: 780 }); assert.deepEqual(checkState(e.data), []); assert.equal(e.data.items[0].state, null); assert.ok(e.data.items[0].components.every(x => !x.held && x.why)); }
+
+{ const e = T.coreStore(T.byId('room'), { book: { ...book, markets: { GOLD: whole } }, inputs }, now + 2 * 3600e3, today, { londonMin: 780 }).data.items[0].components; assert.deepEqual(e.map(x => x.held), [true, false, false, false]); assert.match(e[3].why, /shut or on a break/); }
 
 // ── the board: side by side, no total ──
 const bd = T.board({ [S]: st, 'tech-room': rm }, now); assert.deepEqual(checkEnvelope(bd), []); assert.deepEqual(Object.keys(bd.data.markets.GOLD.reads), T.ENGINES.map(e => e.id)); assert.ok(!/score|total|agree/i.test(Object.keys(bd.data.markets.GOLD).join()));
