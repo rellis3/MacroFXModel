@@ -1916,3 +1916,5 @@ diagnosis.
 Registered in `LEGO_MODULES.md`. No routes/UI — per the
 playbook, the rows + book are the deliverable until something needs a live
 view.
+
+**Correction 2026-12-24 (`vwap-return-clock`):** section 7's random-walk control (16%, 19.3%) used one constant volatility, so it understated chance. Against the same days with each minute's direction scrambled, a random walk is back at VWAP within four hours after a first 2 sigma stretch 39% of the time on gold futures (real 44%), 40% on the euro (real 44%) and 58% on NQ (real 61%). The real return rates in this file stand; the size of the gap to chance does not.

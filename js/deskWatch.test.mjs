@@ -64,7 +64,7 @@ console.log('[vwap-stretch band tiers]');
 
   const tfx = evaluateTriggers({ now: NOW, vwapStretch: { GBPUSD: { z: 2.1, side: 'up', band: 2, session: 'Asia', price: 1.27, vwap: 1.26 } } });
   const gbp = tfx.find(x => x.id === 'vwap-stretch-gbpusd');
-  ok('an FX major cites the (stronger, replicated) FX base rate, not gold’s numbers', gbp.firing && /46-48%/.test(gbp.detail) && /stronger than gold/.test(gbp.detail));
+  ok('an FX major cites the FX base rate, not gold’s numbers', gbp.firing && /46-48%/.test(gbp.detail) && !/39-46%/.test(gbp.detail));
 }
 
 console.log('[claim triggers via the drill bundle]');

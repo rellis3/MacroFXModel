@@ -1,0 +1,49 @@
+{
+  "id": "vwap-return-clock",
+  "at": "2026-12-24T11:25:56.306Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "validated",
+  "notes": [
+    "prereg Data row runs to 2026-12-24, after the lockbox cut 2026-08-21; results.json carries no scored end date to check"
+  ],
+  "inputs": {
+    "prereg": "forge/VWAP_RETURN_CLOCK_PREREG.md",
+    "preregRegistered": "2026-12-24",
+    "preregFirstCommit": {
+      "sha": "bff10379",
+      "date": "2026-12-24T10:57:24Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/vwap-return-clock/results.json",
+    "resultsMd": "analysis/output/vwap-return-clock/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-24T11:00:38+00:00",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "validated",
+    "verdictSource": "results.json verdict",
+    "seed": 20261224,
+    "B": 2000,
+    "blocks": 9,
+    "bar": 0.03,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.027,
+    "registeredMdeProse": null,
+    "controls": [],
+    "splits": [],
+    "latestScoredDate": {
+      "key": "window.1",
+      "date": "2026-08-21"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

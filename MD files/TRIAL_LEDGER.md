@@ -10,16 +10,16 @@ Generated 2026-12-24.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **882** |
-| validated | 216 |
-| null | 374 |
-| underpowered | 292 |
+| claims tested (validated + null + underpowered) | **885** |
+| validated | 217 |
+| null | 375 |
+| underpowered | 293 |
 | context (base rates, descriptions: not counted as tests) | 128 |
-| pre-registrations with no banked verdict (below) | 31 |
+| pre-registrations with no banked verdict (below) | 32 |
 
-**What the count says (Lesson 02 §05).** If none of the 882 claims were real, tests at the usual 5% size would still pass
-about **44.1** of them by luck. 216 passed, so most passes are unlikely to be luck alone, but
-**roughly 44 of the 216 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 885 claims were real, tests at the usual 5% size would still pass
+about **44.3** of them by luck. 217 passed, so most passes are unlikely to be luck alone, but
+**roughly 44 of the 217 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -1037,6 +1037,9 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-24 | swing-retrace-m1-state | price | null | forge/SWING_RETRACE_M1_PREREG.md |
 | 2026-12-24 | swing-retrace-m1-wick | price | null | forge/SWING_RETRACE_M1_PREREG.md |
 | 2026-12-24 | vwap-pullback-nq-es | price | null | forge/VWAP_PULLBACK_NQ_ES_PREREG.md |
+| 2026-12-24 | vwap-return-clock-odds | price | validated | forge/VWAP_RETURN_CLOCK_PREREG.md |
+| 2026-12-24 | vwap-return-clock-pull | price | underpowered | forge/VWAP_RETURN_CLOCK_PREREG.md |
+| 2026-12-24 | vwap-return-clock-pull-nq | price | null | forge/VWAP_RETURN_CLOCK_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -1071,5 +1074,6 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/TRADE_PLAN_SHADOW_PREREG.md`: trade-plan-shadow — does joining the tested direction score (which way) to the vol forecast (stop, target, siz
 - `forge/VF3_SHADOW_P1_PREREG.md`: VF3 shadow S1: time-aware intraday probabilities, prospective evaluation (registered 2026-10-10)
 - `forge/VIX_SIGNALS_FORWARD_PREREG.md`: vix-signals-forward: forward record of the four VIX/Nasdaq signals banked 2026-10-23
+- `forge/VWAP_RETURN_CLOCK_FORWARD_PREREG.md`: vwap-return-clock-forward: does the return-to-VWAP forecast hold on days it has not seen?
 - `forge/VWAP_RETURN_TEN_MARKETS_PREREG.md`: vwap-return-ten-markets — Does price come back to VWAP more often than chance after a deep stretch, on the ten
 - `forge/WHICH_GOLD_OIL_PREREG.md`: which-gold-oil — Which gold is trading now, and is oil a third leg?

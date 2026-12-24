@@ -320,8 +320,8 @@ export function evaluateTriggers(inp = {}) {
 // exact percentages for a pair they were not measured on.
 const VWAP_STRETCH_INSTR = { GOLD: 'Gold', EURUSD: 'EUR/USD', GBPUSD: 'GBP/USD', USDJPY: 'USD/JPY' };
 const VWAP_STRETCH_BASE_RATE = {
-  GOLD: { b2: 'a 2σ stretch has returned to VWAP within 4h 39-46% of the time (OOS) vs 19.3% for a random walk', b3: 'a 3σ+ stretch has returned to VWAP within 4h ~29-30% of the time (OOS) vs 4.8% for a random walk' },
-  fx:   { b2: 'a 2σ+ stretch has returned to VWAP within 4h ~46-48% of the time — replicated even stronger than gold’s own 34% (vs gold’s 16% random-walk control)', b3: 'a deep stretch has returned to VWAP within 4h ~46-48% of the time — replicated even stronger than gold’s own 34% (vs gold’s 16% random-walk control)' },
+  GOLD: { b2: 'a 2σ stretch has returned to VWAP within 4h 39-46% of the time (OOS). Most of that is VWAP drifting toward price, not price being pulled back: on gold futures a random walk alone gives 39%, against the real 44% (2026-12-24)', b3: 'a 3σ+ stretch has returned to VWAP within 4h ~29-30% of the time (OOS)' },
+  fx:   { b2: 'a 2σ+ stretch has returned to VWAP within 4h ~46-48% of the time; most of that is VWAP drifting toward price, not price being pulled back: on euro futures a random walk alone gives 40%, against the real 44% (2026-12-24)', b3: 'a deep stretch has returned to VWAP within 4h ~46-48% of the time; most of that is VWAP drifting toward price, not price being pulled back: on euro futures a random walk alone gives 40%, against the real 44% (2026-12-24)' },
 };
 
 /** Transitions between two evaluated lists: what started, what stopped. */

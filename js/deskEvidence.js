@@ -23,6 +23,27 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'vwap-return-clock-odds', domain: 'price', verdict: 'validated', date: '2026-12-24', doc: 'forge/VWAP_RETURN_CLOCK_PREREG.md', also: ['analysis/output/vwap-return-clock/RESULTS.md'],
+    claim: 'A random walk whose session VWAP drifts toward price forecasts the chance of price being back at VWAP within 30 to 240 minutes better than the historical return rate, and is calibrated',
+    result: 'Validated in sample, pre-registered, 3 of 3 markets, futures with real volume, fit to 2020, test 2021 to 2026-08-21. Brier skill over the historical rate NQ +0.137 [+0.121, +0.152], GC +0.113 [+0.097, +0.131], 6E +0.075 [+0.060, +0.091] against a bar of 0.02; largest gap between forecast and observed 0.8 / 2.7 / 0.8 points (limit 3). Weak spot: gold at 2 sigma is forecast 2 to 5 points too low. Against a rate that also knows the time of day (post hoc, no interval) skill is 0.067 / 0.064 / 0.043. Independent audit clean. On the OANDA feed gold and EURUSD stay within 3 points, NQ misses by 3.02 and is not shown.',
+    use: 'A page may show the chance of being back at VWAP for GOLD and EURUSD, saying it is what a random walk does while VWAP moves toward price. It is not an edge: how far price runs first is not scored, and fading stretches did not pay in earlier tests.',
+    instruments: ['NQ', 'GOLD', 'EURUSD'],
+  },
+  {
+    id: 'vwap-return-clock-pull-nq', domain: 'price', verdict: 'null', date: '2026-12-24', doc: 'forge/VWAP_RETURN_CLOCK_PREREG.md', also: ['analysis/output/vwap-return-clock/RESULTS.md'],
+    claim: 'Nasdaq futures stretched from the session VWAP return to it more often than the same day with each minute\'s direction scrambled',
+    result: 'Null, pre-registered, powered. 6,639 stretches, 2021 to 2026-08-21: back at VWAP 41.7% of the time against 41.8% on 40 scrambled twins, difference -0.1 points [-1.4, +1.2] against a bar of 3 (MDE 2.2). Independent audit clean.',
+    use: 'Do not say the Nasdaq is pulled back to VWAP. Its return rate is what a random walk gives once VWAP drifts toward price.',
+    instruments: ['NQ'],
+  },
+  {
+    id: 'vwap-return-clock-pull', domain: 'price', verdict: 'underpowered', date: '2026-12-24', doc: 'forge/VWAP_RETURN_CLOCK_PREREG.md', also: ['analysis/output/vwap-return-clock/RESULTS.md'],
+    claim: 'Gold and euro futures stretched from the session VWAP return to it more often than the same day with each minute\'s direction scrambled',
+    result: 'Underpowered: short of the bar with an interval that contains it. GC +2.6 points [+0.9, +4.4] (n 5,930), 6E +2.7 [+1.2, +4.3] (n 5,918) over 40 twins, bar 3, MDE 2.9 / 2.5; both above every twin and positive in both halves. With direction flipped in 30-minute blocks instead (audit, post hoc) the excess is +0.6 and +1.4, so much of it is price bouncing inside half an hour. Price reached the same distance on the far side of VWAP about as often as it came back.',
+    use: 'No claim either way that gold or the euro is pulled to VWAP. Any excess is small and mostly very short-lived.',
+    instruments: ['GOLD', 'EURUSD'],
+  },
+  {
     id: 'vwap-pullback-nq-es', domain: 'price', verdict: 'null', date: '2026-12-24', doc: 'forge/VWAP_PULLBACK_NQ_ES_PREREG.md', also: ['analysis/output/vwap-pullback-nq-es/RESULTS.md'],
     claim: 'After an overnight that held outside the one-deviation band of its Globex VWAP, entering at the first New York pullback to VWAP in the overnight direction pays on NQ and ES futures',
     result: 'Null, pre-registered, 4 of 4 cells, all powered. 641 NQ and 638 ES trades, 2015-06 to 2026-08-21, real volume. Net day-moves: NQ 60 min +0.011 [-0.030, +0.053] and close -0.026 [-0.100, +0.049]; ES -0.025 [-0.062, +0.013] and -0.047 [-0.122, +0.028], against bars of 0.08 and 0.15. No better than the same minute on other days in any cell. NQ 60 min beat lines shifted off VWAP by +0.023 [+0.000, +0.046], which fades to t 1.6 on sessions common to all lines; the other three did not. A quarter-day move came with the trade first 49.5% / 49.6% of the time. None of 36 secondary tests (long/short, trend filter, band follow, confirmed entry, limit fill, stop) survives correction. Independent audit clean.',
@@ -7104,6 +7125,9 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'vwap-return-clock-odds': { n: '1,369 NQ / 1,390 GC / 1,382 6E test sessions (6,639 / 5,930 / 5,918 stretches)', note: 'MDE 0.026 / 0.028 / 0.026 skill vs bar 0.02; estimates 0.137 / 0.113 / 0.075' },
+  'vwap-return-clock-pull-nq': { n: '1,369 sessions (6,639 stretches)', note: 'MDE 2.2 points vs bar 3' },
+  'vwap-return-clock-pull': { n: '1,390 GC / 1,382 6E sessions', note: 'MDE 2.9 / 2.5 points vs bar 3; the intervals contain the bar' },
   'vwap-pullback-nq-es': { n: '641 NQ / 638 ES sessions, one trade each', note: 'MDE 0.074 / 0.138 (NQ) and 0.065 / 0.141 (ES) vs bars 0.08 / 0.15 day-moves' },
   'swing-retrace-m1-wick': { n: '122 calendar months (2,001,704 / 576,508 / 154,471 / 39,614 pullbacks)', note: 'MDE 0.01 / 0.02 / 0.04 / 0.08 on the turn ratio vs bars +0.11 to +0.12; 0.1 / 0.2 / 0.4 / 0.7pp on the bounce vs 2pp' },
   'swing-retrace-m1-state': { n: '48 scored calendar months (1,757,298 / 448,209 / 114,245 / 29,279 decision rows)', note: 'MDE 0.07 / 0.18 / 0.38 / 0.86% skill vs 1% bar' },

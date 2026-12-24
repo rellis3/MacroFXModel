@@ -39508,7 +39508,7 @@ async function _liveScanPass() {
       try {
         const hk = `${key}|${d0}`;
         if (!_lsHist.has(hk)) { const h = LS.history(LS.shape(await _pxCandles(sym, { granularity: 'M5', count: 5000, price: 'M' }, { timeoutMs: 30_000, label: `OANDA ${sym} M5 history` })), d0); if (!h) { missing.push(key); continue; } _lsHist.set(hk, h); }
-        const b = LS.shape(await _pxCandles(sym, { granularity: 'M5', count: 300, price: 'M' }, { timeoutMs: 15_000, label: `OANDA ${sym} M5` })), m = LS.scanMarket(_lsHist.get(hk), b, now);
+        const b = LS.shape(await _pxCandles(sym, { granularity: 'M5', count: 300, price: 'M' }, { timeoutMs: 15_000, label: `OANDA ${sym} M5` })), m = LS.scanMarket(_lsHist.get(hk), b, now, key);
         if (m) { markets[key] = m; bars[key] = b; } else missing.push(key);
       } catch (e) { missing.push(key); console.warn(`[live-scan] ${key}:`, e.message); }
     } }));
@@ -39522,7 +39522,7 @@ app.get('/api/core/live-scan', async (_req, res) => { try { res.set('Cache-Contr
 app.get('/api/core/live-scan/chart', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store'); await _liveScanPass();
-    const LS = await import('./js/core/liveScan.js'), key = String(req.query.inst ?? '').toUpperCase(), now = Math.floor(Date.now() / 1000), h = _lsHist.get(`${key}|${LS.dayStartOf(now)}`), c = h && _lsLive.bars[key] ? LS.chartOf(h, _lsLive.bars[key], now) : null;
+    const LS = await import('./js/core/liveScan.js'), key = String(req.query.inst ?? '').toUpperCase(), now = Math.floor(Date.now() / 1000), h = _lsHist.get(`${key}|${LS.dayStartOf(now)}`), c = h && _lsLive.bars[key] ? LS.chartOf(h, _lsLive.bars[key], now, key) : null;
     res.json(c ? { ok: true, inst: key, at: _lsLive.v?.at ?? null, ...c } : { ok: false, inst: key, error: LS.MARKETS[key] ? 'no bars for that market today' : 'not a scanned market' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });

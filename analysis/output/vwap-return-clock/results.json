@@ -1,0 +1,117 @@
+{
+ "id": "vwap-return-clock",
+ "verdict": "validated",
+ "verdictNote": "split into three entries: -odds validated, -pull-nq null, -pull underpowered",
+ "ranAt": "2026-12-24T11:00:38+00:00",
+ "seed": 20261224,
+ "B": 2000,
+ "block": 20,
+ "prereg": "forge/VWAP_RETURN_CLOCK_PREREG.md",
+ "preregCommit": "bff10379e",
+ "branch": "claude/vwap-return-clock",
+ "window": [
+  "2021-01-04",
+  "2026-08-21"
+ ],
+ "cells": [
+  {
+   "name": "H1-NQ",
+   "n": 6639,
+   "est": 0.0236,
+   "lo": 0.0186,
+   "hi": 0.0286,
+   "mde": 0.0083,
+   "bar": 0.01,
+   "p": null,
+   "verdict": "context"
+  },
+  {
+   "name": "H2-NQ",
+   "n": 6639,
+   "est": -0.0012,
+   "lo": -0.0145,
+   "hi": 0.0121,
+   "mde": 0.022,
+   "bar": 0.03,
+   "p": 0.5687,
+   "verdict": "null"
+  },
+  {
+   "name": "H3-NQ",
+   "n": 6639,
+   "est": 0.1366,
+   "lo": 0.1214,
+   "hi": 0.152,
+   "mde": 0.0257,
+   "bar": 0.02,
+   "p": 0.0,
+   "verdict": "validated"
+  },
+  {
+   "name": "H1-GC",
+   "n": 5930,
+   "est": 0.025,
+   "lo": 0.0203,
+   "hi": 0.0299,
+   "mde": 0.0081,
+   "bar": 0.01,
+   "p": null,
+   "verdict": "context"
+  },
+  {
+   "name": "H2-GC",
+   "n": 5930,
+   "est": 0.0262,
+   "lo": 0.0089,
+   "hi": 0.0435,
+   "mde": 0.0286,
+   "bar": 0.03,
+   "p": 0.003,
+   "verdict": "underpowered"
+  },
+  {
+   "name": "H3-GC",
+   "n": 5930,
+   "est": 0.1129,
+   "lo": 0.0966,
+   "hi": 0.1306,
+   "mde": 0.0281,
+   "bar": 0.02,
+   "p": 0.0,
+   "verdict": "validated"
+  },
+  {
+   "name": "H1-6E",
+   "n": 5918,
+   "est": 0.0231,
+   "lo": 0.0184,
+   "hi": 0.0275,
+   "mde": 0.0076,
+   "bar": 0.01,
+   "p": null,
+   "verdict": "context"
+  },
+  {
+   "name": "H2-6E",
+   "n": 5918,
+   "est": 0.0274,
+   "lo": 0.0123,
+   "hi": 0.0426,
+   "mde": 0.025,
+   "bar": 0.03,
+   "p": 0.0006,
+   "verdict": "underpowered"
+  },
+  {
+   "name": "H3-6E",
+   "n": 5918,
+   "est": 0.0748,
+   "lo": 0.0599,
+   "hi": 0.0911,
+   "mde": 0.0263,
+   "bar": 0.02,
+   "p": 0.0,
+   "verdict": "validated"
+  }
+ ]
+}

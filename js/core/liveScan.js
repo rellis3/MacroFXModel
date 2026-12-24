@@ -16,8 +16,9 @@
 import { computeSessionVwap } from '../vwapReversionEngine.js';
 import { groupUtcDays, sessionRmsFromVwap } from '../vwapFixedSigmaEngine.js';
 import { buildHistogram, valueArea } from '../profileShapeCore.js';
+import { profile, returnOdds, PARAMS as RETURN_MARKETS } from './vwapReturn.js';
 
-export const VERSION = 'live-scan-1';
+export const VERSION = 'live-scan-2';
 /** The markets scanned: desk key -> OANDA symbol. Fourteen, so a pass is fourteen small requests. */
 export const MARKETS = { EURUSD: 'EUR_USD', GBPUSD: 'GBP_USD', USDJPY: 'USD_JPY', AUDUSD: 'AUD_USD', NZDUSD: 'NZD_USD', USDCAD: 'USD_CAD', USDCHF: 'USD_CHF',
   GOLD: 'XAU_USD', WTI: 'WTICO_USD', NQ: 'NAS100_USD', SPX500: 'SPX500_USD', US30: 'US30_USD', US2000: 'US2000_USD', DE30: 'DE30_EUR' };
@@ -100,7 +101,7 @@ export function history(bars, dayStart) {
   const adr = median(days.map(d => { const x = range(d.bars); return x.hi - x.lo; }));
   const rms = days.map(d => sessionRmsFromVwap(d.bars, computeSessionVwap(d.bars).vwap)).filter(v => v > 0);
   const sigma = rms.length >= MIN_SIGMA_DAYS ? median(rms.slice(-20)) : null;
-  return { dayStart, days: days.length, adr, sigma, sigmaDays: rms.length, clock: clockBook(days, sigma),
+  return { dayStart, days: days.length, adr, sigma, sigmaDays: rms.length, clock: clockBook(days, sigma), ret: profile(days),
     prior: { date: new Date(last.dayStart * 1000).toISOString().slice(0, 10), hi: r.hi, lo: r.lo, close: last.bars.at(-1).close, poc: sig(va?.poc), vah: sig(va?.vah), val: sig(va?.val) },
     turns: turningPrices(before, adr), tail: before.slice(-700).map(b => ({ time: b.time, close: b.close })) };
 }
@@ -112,8 +113,16 @@ function emaState(hist, today, now) {
   return { state: { fast: sig(f.at(-1)), slow: sig(s.at(-1)), side: f.at(-1) >= s.at(-1) ? 'above' : 'below', cross }, series: cs.map((x, i) => [x.t, f[i], s[i]]) };
 }
 
+/** The chance of being back at the VWAP (js/core/vwapReturn.js): { 30, 60, 120, 240 }, from closed bars only. Null inside 1 sigma, for a market the
+ *  engine was not checked on, and when the newest closed bar is over 15 minutes old (a shut market is not going anywhere). */
+export function backAtVwap(inst, hist, today, now, z) {
+  if (!RETURN_MARKETS[inst] || !fin(z) || Math.abs(z) < 1) return null;
+  const shut = today.filter(b => !b.forming && b.time + 300 <= now); if (!shut.length || now - shut.at(-1).time > 1200) return null;
+  const o = returnOdds(inst, hist.ret, shut, hist.dayStart); return o && Object.values(o).some(fin) ? o : null;
+}
+
 /** One market now. Null when today has too few bars to say anything (a weekend, the first half hour). */
-export function scanMarket(hist, todayBars, now) {
+export function scanMarket(hist, todayBars, now, inst = null) {
   const today = (todayBars ?? []).filter(b => b.time >= (hist?.dayStart ?? Infinity) && b.time <= now);
   if (!hist || today.length < 6 || !(hist.adr > 0)) return null;
   const last = today.at(-1), px = last.close, { vwap } = computeSessionVwap(today), vw = vwap.at(-1), r = range(today), P = hist.prior;
@@ -127,13 +136,13 @@ export function scanMarket(hist, todayBars, now) {
   const levels = L.map(l => ({ ...l, dist: +((l.price - px) / hist.adr).toFixed(4) })).filter(l => Math.abs(l.dist) <= 1.5).sort((a, b) => Math.abs(a.dist) - Math.abs(b.dist)).slice(0, 14);
   const e = emaState(hist, today, now), slot = slotOf(now), zNow = hist.sigma > 0 ? Math.abs(px - vw) / hist.sigma : null;
   return { rank: { rng: rankIn(hist.clock?.rng[slot], r.hi - r.lo), z: rankIn(hist.clock?.z[slot], zNow) }, last: sig(px), at: last.time * 1000, open: sig(today[0].open), hi: sig(r.hi), lo: sig(r.lo), adr: sig(hist.adr), used: +((r.hi - r.lo) / hist.adr).toFixed(3),
-    vwap: sig(vw), z: hist.sigma > 0 ? +((px - vw) / hist.sigma).toFixed(2) : null, sigma: sig(hist.sigma), sigmaDays: hist.sigmaDays,
+    vwap: sig(vw), z: hist.sigma > 0 ? +((px - vw) / hist.sigma).toFixed(2) : null, sigma: sig(hist.sigma), sigmaDays: hist.sigmaDays, back: backAtVwap(inst, hist, today, now, hist.sigma > 0 ? (px - vw) / hist.sigma : null),
     ema: e?.state ?? null, dev: dev ? { poc: sig(dev.poc), vah: sig(dev.vah), val: sig(dev.val) } : null, levels };
 }
 
 /** The chart behind one market: today's candles, the VWAP, the two EMAs (15-minute) and the levels. */
-export function chartOf(hist, todayBars, now) {
-  const m = scanMarket(hist, todayBars, now); if (!m) return null;
+export function chartOf(hist, todayBars, now, inst = null) {
+  const m = scanMarket(hist, todayBars, now, inst); if (!m) return null;
   const today = todayBars.filter(b => b.time >= hist.dayStart && b.time <= now), { vwap } = computeSessionVwap(today), e = emaState(hist, today, now);
   return { ...m, bars: today.map((b, i) => [b.time, sig(b.open), sig(b.high), sig(b.low), sig(b.close), sig(vwap[i])]), emaSeries: (e?.series ?? []).filter(x => x[0] >= hist.dayStart).map(x => [x[0], sig(x[1]), sig(x[2])]) };
 }

@@ -71,6 +71,39 @@
  ],
  "cards": [
   {
+   "id": "vwap-return-clock",
+   "programme": "Levels",
+   "column": "done",
+   "verdict": "validated / null / underpowered",
+   "title": "How long until price is back at VWAP?",
+   "theory": "Jordan's target is the VWAP line. VWAP moves toward price as volume builds, so some returns need no pull on price at all.",
+   "why": "Owner 24 Dec: write up the hitting-time idea from the GitHub review, test it, and make a tool of it.",
+   "objective": "Forecast the chance of a return within 30 to 240 minutes, and see whether real prices return more than scrambled ones. NQ, gold, euro futures, 2021 to 2026-08-21.",
+   "steps": [
+    {
+     "t": "Pass marks registered before any outcome",
+     "done": true
+    },
+    {
+     "t": "Run once on real data",
+     "done": true
+    },
+    {
+     "t": "Independent audit clean",
+     "done": true
+    },
+    {
+     "t": "Live on Helix Live for gold and EUR/USD",
+     "done": true
+    },
+    {
+     "t": "Forward read on or after 1 Jul 2027",
+     "done": false
+    }
+   ],
+   "outcome": "The forecast works in sample on all three. Nasdaq is not pulled back to VWAP at all; gold and the euro come back 2.6 to 2.7 points more often than chance, under the 3-point bar and mostly bounce inside half an hour. The old '16% for a random walk' was wrong: about 39 to 40%."
+  },
+  {
    "id": "vwap-pullback-nq-es",
    "programme": "Day bias",
    "column": "done",

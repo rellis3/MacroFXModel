@@ -26,11 +26,17 @@ export const RECORD = {
   vwap: { ids: { 'rubber-band-intraday': 'NULL', 'fqt-vwap-fade': 'NULL' }, text: 'Our tests: fading a stretch from VWAP did not pay after costs.' },
 };
 /** The return-to-VWAP study (MD files/GOLD_VWAP_FIXED_SIGMA_FINDINGS.md, 7a and 7c): share of 2-sigma-and-beyond stretches back at VWAP within four hours, and in New York. */
-export const VWAP_STUDY = { GOLD: { all: 34, ny: 20 }, EURUSD: { all: 47, ny: 28 }, GBPUSD: { all: 46, ny: 24 }, USDJPY: { all: 48, ny: 23 } }, VWAP_RANDOM = 16;
-export function vwapRecord(inst, now) {
+export const VWAP_STUDY = { GOLD: { all: 34, ny: 20 }, EURUSD: { all: 47, ny: 28 }, GBPUSD: { all: 46, ny: 24 }, USDJPY: { all: 48, ny: 23 } };
+/** The live chance of being back at VWAP (js/core/vwapReturn.js, `back` on a scanned market): what a random walk does while VWAP drifts toward price. */
+export function backText(back) {
+  const p = [[60, '1 hour'], [120, '2 hours'], [240, '4 hours']].filter(([t]) => fin(back?.[t])).map(([t, w]) => `${back[t] < 0.01 ? 'under 1' : Math.round(back[t] * 100)}% within ${w}`);
+  return p.length ? `Chance of being back at VWAP: ${p.join(', ')}. That is what a random walk does, as VWAP drifts toward price.` : '';
+}
+export function vwapRecord(inst, now, back) {
+  const live = backText(back); if (live) return `${live} Fading stretches did not pay in our tests.`;
   const x = VWAP_STUDY[inst]; if (!x) return RECORD.vwap.text;
   const ny = new Date(now).getUTCHours() >= 13 && new Date(now).getUTCHours() < 22;
-  return `Our study: ${ny ? `in New York hours ${x.ny}%` : `${x.all}%`} of stretches this deep were back at VWAP within four hours (a random walk: ${VWAP_RANDOM}%). Fading them did not pay.`;
+  return `Our study: ${ny ? `in New York hours ${x.ny}%` : `${x.all}%`} of stretches this deep were back at VWAP within four hours. Fading them did not pay.`;
 }
 
 // ── levels: the scan's own plus the option book's ──
@@ -66,8 +72,8 @@ export function detectScan(prev, next, oi, seen = {}, now = 0) {
     const p = mk(prev)[k];
     if (fin(m.z)) {
       const side = m.z > 0 ? 'above' : 'below', a = Math.abs(m.z);
-      if (a >= 3) { S[`str|${k}|${side}|2`] = now; fire(`str|${k}|${side}|3`, { kind: 'stretch', fam: 'vwap', pri: 78, inst: k, data: { z: m.z, side, band: 3, vwap: m.vwap } }, 6 * 3600e3); }
-      else if (a >= 2) fire(`str|${k}|${side}|2`, { kind: 'stretch', fam: 'vwap', pri: 62, inst: k, data: { z: m.z, side, band: 2, vwap: m.vwap } }, 6 * 3600e3);
+      if (a >= 3) { S[`str|${k}|${side}|2`] = now; fire(`str|${k}|${side}|3`, { kind: 'stretch', fam: 'vwap', pri: 78, inst: k, data: { z: m.z, side, band: 3, vwap: m.vwap, back: m.back } }, 6 * 3600e3); }
+      else if (a >= 2) fire(`str|${k}|${side}|2`, { kind: 'stretch', fam: 'vwap', pri: 62, inst: k, data: { z: m.z, side, band: 2, vwap: m.vwap, back: m.back } }, 6 * 3600e3);
       if (S[`away|${k}`] >= 1 && a < 1 && fin(p?.z) && (Math.sign(p.z) !== Math.sign(m.z) || a < 0.1)) { const was = S[`away|${k}`]; delete S[`away|${k}`]; delete S[`str|${k}|above|2`]; delete S[`str|${k}|below|2`]; delete S[`str|${k}|above|3`]; delete S[`str|${k}|below|3`]; fire(`home|${k}`, { kind: 'home', fam: 'vwap', pri: was >= 2 ? 64 : 46, inst: k, data: { was, vwap: m.vwap } }, 3600e3); }
       if (a >= 1) S[`away|${k}`] = Math.max(S[`away|${k}`] ?? 0, a);   // after the check: a jump straight through VWAP to the far side is a stretch, not a return
     }
@@ -99,7 +105,7 @@ export function detectStocks(prev, next, seen = {}, now = 0) {
 const px = (inst, v) => fmtPx(v);
 export function deskLine(e) {
   const d = e.data ?? {}, name = e.inst ? marketName(e.inst) : '', said = e.inst ? spokenName(e.inst) : '', b = { id: e.id, kind: e.kind, fam: e.fam, pri: e.pri, at: e.at, focus: e.inst ?? null, scene: 'chart' };
-  if (e.kind === 'stretch') return { ...b, kicker: 'STRETCHED FROM VWAP', headline: `${name} ${Math.abs(d.z).toFixed(1)}σ ${d.side} its VWAP`, sub: `VWAP ${px(e.inst, d.vwap)}`, record: vwapRecord(e.inst, e.at),
+  if (e.kind === 'stretch') return { ...b, kicker: 'STRETCHED FROM VWAP', headline: `${name} ${Math.abs(d.z).toFixed(1)}σ ${d.side} its VWAP`, sub: `VWAP ${px(e.inst, d.vwap)}`, record: vwapRecord(e.inst, e.at, d.back),
     say: capStarts(`${cap(said)} is stretched ${Math.abs(d.z).toFixed(1)} sigma ${d.side} its volume weighted average price for the day.`) };
   if (e.kind === 'home') return { ...b, kicker: 'BACK AT VWAP', headline: `${name} is back at its VWAP`, sub: `was ${d.was.toFixed(1)}σ away · VWAP ${px(e.inst, d.vwap)}`, record: RECORD.vwap.text, say: capStarts(`${cap(said)} is back at its volume weighted average price, after being ${d.was.toFixed(1)} sigma away.`) };
   if (e.kind === 'ema') return { ...b, kicker: 'EMA CROSS', headline: `${name}: 20 EMA crosses ${d.dir === 'up' ? 'above' : 'below'} the 50`, sub: `15-minute candles · ${londonTime(d.at)} London`, record: RECORD.ema.text, say: capStarts(`On ${said}, the 20 period average has crossed ${d.dir === 'up' ? 'above' : 'below'} the 50 on 15 minute candles.`) };
@@ -144,7 +150,7 @@ export function segment(id, x) {
     const M = mk(scan), ks = Object.keys(M).sort((a, b) => score(b) - score(a)); function score(k) { const m = M[k]; return Math.abs(m.z ?? 0) + (m.used ?? 0) + (levelsFor(k, scan, oi).some(l => Math.abs(l.dist) <= NEAR) ? 1 : 0); }
     const k = ks[turn % Math.min(5, ks.length || 1)] ?? null, m = M[k]; if (!m) return null;
     const near = levelsFor(k, scan, oi)[0], e = m.ema;
-    return { ...base, focus: k, kicker: 'ON THE CHART', headline: `${marketName(k)}: ${fin(m.z) ? `${Math.abs(m.z).toFixed(1)}σ ${m.z >= 0 ? 'above' : 'below'} VWAP` : `${m.last >= m.vwap ? 'above' : 'below'} VWAP`}, ${Math.round(m.used * 100)}% of a usual day's range used`, sub: `${near ? `nearest level: ${near.label} ${px(k, near.price)}` : ''}${e ? ` · 20 EMA ${e.side} the 50 (15m)` : ''}`,
+    return { ...base, focus: k, kicker: 'ON THE CHART', headline: `${marketName(k)}: ${fin(m.z) ? `${Math.abs(m.z).toFixed(1)}σ ${m.z >= 0 ? 'above' : 'below'} VWAP` : `${m.last >= m.vwap ? 'above' : 'below'} VWAP`}, ${Math.round(m.used * 100)}% of a usual day's range used`, sub: `${near ? `nearest level: ${near.label} ${px(k, near.price)}` : ''}${e ? ` · 20 EMA ${e.side} the 50 (15m)` : ''}`, ...(backText(m.back) ? { record: backText(m.back) } : {}),
       say: capStarts(`${cap(spokenName(k))} is ${m.last >= m.vwap ? 'above' : 'below'} its volume weighted average price${fin(m.z) ? `, by ${Math.abs(m.z).toFixed(1)} sigma` : ''}, and has used ${Math.round(m.used * 100)} percent of a usual day's range.${near ? ` The nearest level on the chart is the ${near.label}, at ${px(k, near.price)}.` : ''}`) };
   }
   if (id === 'levels') {
@@ -153,9 +159,9 @@ export function segment(id, x) {
       say: capStarts(`Closest to a level right now: ${rows.slice(0, 3).map(r => `${spokenName(r.inst)}, near ${r.kind === 'turn' ? `a ${r.label} price` : `the ${r.label}`}`).join('; ')}.`) };
   }
   if (id === 'vwap') {
-    const rows = Object.entries(mk(scan)).filter(([, m]) => fin(m.z)).map(([k, m]) => ({ key: k, label: marketName(k), z: m.z, vwap: m.vwap, last: m.last })).sort((a, b) => b.z - a.z); if (rows.length < 3) return null;
+    const rows = Object.entries(mk(scan)).filter(([, m]) => fin(m.z)).map(([k, m]) => ({ key: k, label: marketName(k), z: m.z, vwap: m.vwap, last: m.last, back: m.back ?? null })).sort((a, b) => b.z - a.z); if (rows.length < 3) return null; const near2h = rows.filter(r => fin(r.back?.[120]));
     const far = [...rows].sort((a, b) => Math.abs(b.z) - Math.abs(a.z))[0], deep = Math.abs(far.z) >= 2;
-    return { ...base, focus: far.key, kicker: 'VWAP STRETCH', headline: `${far.label} is furthest from its VWAP, ${Math.abs(far.z).toFixed(1)}σ ${far.z > 0 ? 'above' : 'below'}`, sub: 'σ = how far each market usually strays from its own VWAP', record: deep ? vwapRecord(far.key, now) : RECORD.vwap.text, data: { rows },
+    return { ...base, focus: far.key, kicker: 'VWAP STRETCH', headline: `${far.label} is furthest from its VWAP, ${Math.abs(far.z).toFixed(1)}σ ${far.z > 0 ? 'above' : 'below'}`, sub: near2h.length ? `Chance of being back at VWAP within 2 hours: ${near2h.map(r => `${r.label} ${r.back[120] < 0.01 ? 'under 1' : Math.round(r.back[120] * 100)}%`).join(', ')} (as a random walk would)` : 'σ = how far each market usually strays from its own VWAP', record: deep ? vwapRecord(far.key, now, far.back) : RECORD.vwap.text, data: { rows },
       say: capStarts(`Distance from the day's volume weighted average price. ${cap(spokenName(far.key))} is furthest, ${Math.abs(far.z).toFixed(1)} sigma ${far.z > 0 ? 'above' : 'below'}.${deep ? '' : ' Nothing on the board is beyond two.'}`) };
   }
   if (id === 'oi') {

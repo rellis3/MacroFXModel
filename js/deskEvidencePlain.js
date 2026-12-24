@@ -5,6 +5,9 @@
 // should...); 3. no internal label (ids, file names, V3/E1/H3, p75); 4. faithful to the claim, never its result. Drafted 2026-12-21 from each claim and checked by code.
 // Banking a new entry? Add its line here (scripts/bank_result.mjs entries without one fall back to the cleaned claim). Editing a claim? Check its line still fits.
 export const EVIDENCE_PLAIN = {
+  "vwap-return-clock-odds": "simple random movement, with the day's volume-weighted average price drifting toward the market, is enough to forecast how often price gets back to that average within the next few hours",
+  "vwap-return-clock-pull-nq": "when Nasdaq futures stretch away from the day's volume-weighted average price, they come back to it more often than random movement would",
+  "vwap-return-clock-pull": "when gold and euro futures stretch away from the day's volume-weighted average price, they come back to it more often than random movement would",
   "vwap-pullback-nq-es": "when Nasdaq and S&P futures trend overnight, joining that trend at the first New York pullback to the volume-weighted average price makes money after costs",
   "swing-retrace-m1-wick": "counting every one-minute spike, a pullback inside a swing turns or bounces at the well-known Fibonacci depths more often than at the depths just beside them",
   "swing-retrace-m1-state": "once price has pulled back a given share of a swing, measured minute by minute, how the move got there improves the odds of a new extreme beyond knowing the depth alone",

@@ -24,6 +24,11 @@ assert.deepEqual(L.scanMarket(h, [...today, { ...today.at(-1), time: now + 300, 
 assert.equal(h.clock.rng[20].length, 15); assert.ok(h.clock.rng[47][0] >= h.clock.rng[10][0], 'a range only grows'); assert.ok(L.usualHour(h, now) > 0); assert.equal(L.usualHour(null, now), null);
 assert.deepEqual(m.rank.z, { more: 0, n: 15 }, 'no earlier day had been this far from VWAP by now'); assert.ok(L.scanMarket(h, day(D0, 1.1).slice(0, 120), now).rank.rng.more > 0);
 const c = L.chartOf(h, today, now); assert.equal(c.bars.length, 120); assert.equal(c.bars[0].length, 6); assert.ok(c.emaSeries.length > 20); assert.equal(c.bars.at(-1)[5], m.vwap);
+// the chance of being back at VWAP: only for a checked market, past 1 sigma, on fresh closed bars
+assert.equal(m.back, null, 'no market named'); assert.equal(L.scanMarket(h, today, now, 'NQ').back, null, 'NQ missed the 3 point rule');
+const g = L.scanMarket(h, today, now, 'GOLD').back; assert.ok(g[30] <= g[60] && g[60] <= g[120] && g[240] >= g[120] && g[240] < 1, JSON.stringify(g));
+assert.equal(L.scanMarket(h, today, now + 3600, 'GOLD').back, null, 'a shut market');
+assert.deepEqual(L.scanMarket(h, today.map((b, i) => (i === 119 ? { ...b, forming: true } : b)), now, 'GOLD').back, L.backAtVwap('GOLD', h, today.slice(0, 119), now, m.z), 'the unfinished bar is not used');
 assert.deepEqual(L.closesAt([{ time: 0, close: 1 }, { time: 600, close: 2 }, { time: 900, close: 3 }], 900, 1000), [{ t: 0, c: 2 }], 'an unfinished 15 minutes is not a bar');
 const s = L.shape([{ time: '2026-12-23T00:05:00Z', volume: 5, complete: false, mid: { o: '1', h: '2', l: '0.5', c: '1.5' } }, { time: '2026-12-23T00:00:00Z', volume: 3, complete: true, mid: { o: '1', h: '1', l: '1', c: '1' } }, { time: 'x' }]);
 assert.equal(s.length, 2); assert.equal(s[1].forming, true); assert.equal(s[0].volume, 3);
