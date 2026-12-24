@@ -202,6 +202,10 @@ def option_quotes(ib, contracts, lines: int = 90, wait: float = 6.0):
     return out
 
 
+# The Gateway sometimes never answers a contract lookup. With no limit the pull then hung until the Gateway's 06:00 restart (14, 15 and 24 Dec 2026).
+LOOKUP_LIMIT, MAX_SILENT, ROUND_LIMIT = 90, 2, 40 * 60   # seconds per lookup; unanswered in a row before a symbol stops; seconds for the whole round
+
+
 def pull_symbol(ib, key: str, now: datetime, opts, errors: dict, types=None):
     """One symbol's book (build_book shape), or None. `types` = (Index, Stock, Option) constructors (ib_insync's by default)."""
     Index, Stock, Option = types or _ib_types()
@@ -227,15 +231,22 @@ def pull_symbol(ib, key: str, now: datetime, opts, errors: dict, types=None):
     exps = pick_expiries(by_exp, now.date(), opts.max_expiries)
     print(f'  {sym} {spot:.2f} ({data}): {len(by_exp)} expiries listed, pulling {len(exps)}')
     as_of_ms = now.timestamp() * 1000
-    rows, mdts = [], []
+    rows, mdts, silent = [], [], 0
     for exp in exps:
+        if silent >= MAX_SILENT or time.time() > getattr(opts, 'deadline', float('inf')):
+            errors[f'{key} stopped'] = f'stopped before {exp}: ' + (f'{silent} lookups in a row unanswered' if silent >= MAX_SILENT else 'round time limit')
+            if silent >= MAX_SILENT:
+                opts.deadline = 0   # the Gateway is choking on these lookups, and that stops every other job too: end the round, not just this symbol
+            break
         classes = by_exp[exp]
         tc = am_class if am_class in classes else sorted(classes)[0]   # one class per expiry: the AM monthly where both list it
         try:
             det = ib.reqContractDetails(Option(sym, exp, exchange='SMART', currency='USD', tradingClass=tc))
         except Exception as e:  # noqa: BLE001 — one expiry failing must not lose the rest
             errors[f'{key} {exp}'] = f'contract details: {type(e).__name__}: {e}'
+            silent += 1
             continue
+        silent = 0
         ib.sleep(0.3)
         strip = [d.contract for d in det or [] if getattr(d.contract, 'conId', 0)]
         ks = set(pick_strikes([c.strike for c in strip], spot, 0.25, opts.max_strikes))
@@ -276,6 +287,8 @@ def push(key: str, book: dict, base: str = BASE):
 
 
 def main(argv=None):
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(line_buffering=True)   # the log shows how far a slow round has got
     ap = argparse.ArgumentParser()
     ap.add_argument('--push', action='store_true')
     ap.add_argument('--only', default='', help='comma-separated, e.g. SPX,NDX,RUT (default: all of ' + ','.join(UNDER) + ')')
@@ -297,34 +310,44 @@ def main(argv=None):
         except Exception as e:
             print(f'Could not connect to IB Gateway on port {IB_PORT} ({type(e).__name__}). Open and log in, then run again. Nothing was changed.')
             sys.exit(2)
+    ib.RequestTimeout = LOOKUP_LIMIT
+    a.deadline = time.time() + ROUND_LIMIT
     ib.reqMarketDataType(4)   # live where subscribed, delayed otherwise, frozen (last values) outside the session
     # delayed-data notices (10090/10167) and absent strikes (200) arrive as errors; expected here, so not printed one by one
     logging.getLogger('ib_insync.wrapper').setLevel(logging.CRITICAL)
     logging.getLogger('ib_insync.ib').setLevel(logging.CRITICAL)
     now = datetime.now(timezone.utc)
     only = {x.strip().upper() for x in a.only.split(',') if x.strip()}
-    books, errors = {}, {}
+    books, errors, sent = {}, {}, []
     for key in UNDER:
         if only and key not in only:
+            continue
+        if time.time() > a.deadline:
+            errors[key] = 'not pulled: the round was stopped (Gateway not answering, or the time limit)'
             continue
         print(f'{key}:')
         try:
             b = pull_symbol(ib, key, now, a, errors)
             if b:
                 books[key] = b
+                if a.push:   # sent as soon as it is ready, so a later symbol failing cannot hold it back
+                    push(key, b)
+                    sent.append(key)
         except Exception as e:  # noqa: BLE001
             errors[key] = f'{type(e).__name__}: {e}'
+            if isinstance(e, TimeoutError):
+                a.deadline = 0
             print(f'  -> {errors[key]}')
     ib.disconnect()
     print(json.dumps({k: {'spot': b['spot'], 'contracts': b['n'], 'data': b['data']} for k, b in books.items()}, indent=1))
     if errors:
         print('errors:', json.dumps(errors, indent=1))
     if a.push:
-        if not books:
-            print('nothing to push')
+        if not sent:
+            print('nothing pushed')
             sys.exit(1)
-        for k, b in books.items():
-            push(k, b)
+        if len(sent) < len(books):
+            sys.exit(1)
 
 
 if __name__ == '__main__':
