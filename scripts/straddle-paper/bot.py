@@ -156,6 +156,8 @@ def legs_from(info):
 def quote(ib, legs):
     """Delayed bid/ask/IV of both legs: {'bid': sum, 'ask': sum, 'iv': mean} or None when a side is missing."""
     q = ib.qualifyContracts(*legs)
+    if len(q) != 2:                                   # IBKR no longer knows a leg (expired, or a lookup failure): no quote, never a crash
+        return None
     ts = [ib.reqMktData(c, '106', False, False) for c in q]
     ib.sleep(8)
     out = []
@@ -251,9 +253,18 @@ def price_entries(ib, acct, state, now):
 
 
 def manage(ib, acct, state, now):
-    still = []
-    for p in state['open']:
+    # Positions still inside their exit window go first, so a backlog of late ones cannot make them late too.
+    due = lambda p: datetime.fromisoformat(p['cp_time'].replace('Z', '+00:00')) + timedelta(minutes=EXIT_LAG_MIN + EXIT_LATE_MIN)
+    todo, still = sorted(state['open'], key=lambda p: now > due(p)), []
+    while todo:
+        p = todo.pop(0)
         T = datetime.fromisoformat(p['cp_time'].replace('Z', '+00:00'))
+        if p['info']['exp'] < now.strftime('%Y%m%d'):   # expired before any exit quote (bot or gateway was down): recorded, no P&L, never scored
+            append('trades.jsonl', {**p, 'status': 'expired_unpriced', 'dropped_at': now.isoformat()})
+            log('expired unpriced', p['id'])
+            state['open'] = still + todo
+            save_state(state)
+            continue
         Q = quote(ib, legs_from(p['info']))
         if not Q:
             still.append(p)
@@ -275,6 +286,8 @@ def manage(ib, acct, state, now):
                'pnl_pct': round(pnl / p['entry_cost'] * 100, 3), 'pnl_usd': round(pnl * p['info']['mult'], 2)}
         append('trades.jsonl', rec)
         log('exit', p['id'], why, rec['pnl_pct'])
+        state['open'] = still + todo                    # saved per exit: a later failure cannot write the same exit twice
+        save_state(state)
         if p['traded']:
             paper_order(ib, acct, p['info'], 'SELL', p['id'])
     state['open'] = still

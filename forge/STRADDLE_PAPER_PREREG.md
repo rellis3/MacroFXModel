@@ -47,3 +47,8 @@ and the signal books to lose less but not to be positive: NULL or UNDERPOWERED.
   Now an entry not priced by checkpoint + 75 min is written to `trades.jsonl` as `status: stale` and never entered
   (normal entries price at +25 to +70 min), and a position whose exit is priced more than 30 min after its due time is closed
   with `exit_late: true` and left out of `score.py`. Entry, exit, stop, target and book rules are unchanged.
+- **2026-12-24, PRE-RESULTS (0 traded-book trades entered or scored).** Operational fix, not a rule change. A straddle that expired while the Gateway
+  was down could no longer be looked up, and the bot crashed on it in every round from 21 Dec, so nothing was marked or closed after 15 Dec.
+  A position whose options expired before an exit quote is now written as `status: expired_unpriced` with no P&L and is never scored;
+  positions still in their exit window are marked first. Entry, exit, stop, target and book rules are unchanged. All positions affected
+  were every-checkpoint (benchmark) entries, so that book has a gap from 15 to 24 Dec.
