@@ -23,6 +23,13 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'vwap-pullback-nq-es', domain: 'price', verdict: 'null', date: '2026-12-24', doc: 'forge/VWAP_PULLBACK_NQ_ES_PREREG.md', also: ['analysis/output/vwap-pullback-nq-es/RESULTS.md'],
+    claim: 'After an overnight that held outside the one-deviation band of its Globex VWAP, entering at the first New York pullback to VWAP in the overnight direction pays on NQ and ES futures',
+    result: 'Null, pre-registered, 4 of 4 cells, all powered. 641 NQ and 638 ES trades, 2015-06 to 2026-08-21, real volume. Net day-moves: NQ 60 min +0.011 [-0.030, +0.053] and close -0.026 [-0.100, +0.049]; ES -0.025 [-0.062, +0.013] and -0.047 [-0.122, +0.028], against bars of 0.08 and 0.15. No better than the same minute on other days in any cell. NQ 60 min beat lines shifted off VWAP by +0.023 [+0.000, +0.046], which fades to t 1.6 on sessions common to all lines; the other three did not. A quarter-day move came with the trade first 49.5% / 49.6% of the time. None of 36 secondary tests (long/short, trend filter, band follow, confirmed entry, limit fill, stop) survives correction. Independent audit clean.',
+    use: 'Do not present a pullback to VWAP after a trending overnight as an entry on index futures. VWAP may stay on a page as a reference or target line. Says nothing about discretionary use with same-day option levels, which we have no history of.',
+    instruments: ['NQ', 'SPX500'],
+  },
+  {
     id: 'swing-retrace-m1-wick', domain: 'price', verdict: 'null', date: '2026-12-24', doc: 'forge/SWING_RETRACE_M1_PREREG.md', also: ['analysis/output/swing-retrace-m1/RESULTS.md'],
     claim: 'With 1-minute highs and lows, pullbacks inside a swing turn at, or bounce from, the fib depths (23.6, 38.2, 50, 61.8, 78.6, 88.6) more than at the depths a few points either side',
     result: 'Null, pre-registered, 8 of 8 cells, all powered. 34 markets, 2016-10 to 2026-12-22, swings of at least 0.5 / 1 / 2 / 4 daily sigma (2,001,704 / 576,508 / 154,471 / 39,614 pullbacks). Turns at fibs over turns expected from neighbouring depths: 0.99 / 0.99 / 0.99 / 0.97 against bars of 1.11 to 1.12 (coin-toss paths: 0.99). Bounce 10 points back before 10 deeper, fib minus neighbours: +0.11 / +0.13 / 0.00 / -0.04pp against 2pp; the 0.5 sigma gap beats chance but is a tenth of a point. Confirms swing-retrace-map-fib with wicks included.',
@@ -7097,6 +7104,7 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'vwap-pullback-nq-es': { n: '641 NQ / 638 ES sessions, one trade each', note: 'MDE 0.074 / 0.138 (NQ) and 0.065 / 0.141 (ES) vs bars 0.08 / 0.15 day-moves' },
   'swing-retrace-m1-wick': { n: '122 calendar months (2,001,704 / 576,508 / 154,471 / 39,614 pullbacks)', note: 'MDE 0.01 / 0.02 / 0.04 / 0.08 on the turn ratio vs bars +0.11 to +0.12; 0.1 / 0.2 / 0.4 / 0.7pp on the bounce vs 2pp' },
   'swing-retrace-m1-state': { n: '48 scored calendar months (1,757,298 / 448,209 / 114,245 / 29,279 decision rows)', note: 'MDE 0.07 / 0.18 / 0.38 / 0.86% skill vs 1% bar' },
   'swing-retrace-m1-cluster': { n: '120 calendar months (390,146 / 390,678 swing points; 104,483 / 66,545 first touches)', note: 'MDE 0.03 / 0.03 on the turn ratio vs +0.10; 0.6 / 0.6pp on the bounce vs 2pp' },

@@ -468,6 +468,7 @@ Candidates only. Nothing starts from intake; the owner picks, then `research-pro
 | If no → | VWAP stays a target line and is never an entry on any page, index futures included |
 | Falsifier | no better than the shifted lines, or no better than simply holding the overnight direction |
 | Source | CD [GEX and VWAP](../../../../education/intake/informational/tanukitrade/2026-12-24-gex-vwap-chris-drysdale.md): three chosen winners, no sample |
+| Status | **BANKED 2026-12-24: NULL** (`vwap-pullback-nq-es`), 4 of 4 cells, 641 NQ and 638 ES trades. The band-follow arm found nothing either |
 
 ## Added by intake 2026-12-24: Faiz SMC (informational lane)
 

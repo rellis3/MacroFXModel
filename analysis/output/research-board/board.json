@@ -71,6 +71,22 @@
  ],
  "cards": [
   {
+   "id": "vwap-pullback-nq-es",
+   "programme": "Day bias",
+   "column": "done",
+   "title": "First pullback to VWAP after a trending overnight, NQ and ES",
+   "theory": "Large orders worked against VWAP hold the first pullback on a trend day (Chris Drysdale, TanukiTrade video)",
+   "why": "Decide whether VWAP is ever an entry on index futures",
+   "objective": "Net move 60 minutes and to the close after the touch, against lines shifted off VWAP, the same minute on other days, and holding the overnight direction",
+   "steps": [
+    "641 NQ and 638 ES trades, 2015 to 2026-08-21",
+    "NQ +0.011 / -0.026, ES -0.025 / -0.047 day-moves, all include zero",
+    "independent audit clean"
+   ],
+   "outcome": "NULL: no bounce at VWAP, and the trend filter adds nothing",
+   "verdict": "NULL"
+  },
+  {
    "id": "expiry-cut-pin",
    "programme": "OI levels",
    "column": "done",
