@@ -48,7 +48,8 @@ WAIT_LIMIT_S = 90 * 60
 
 def log(msg: str) -> None:
     line = f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}  {msg}"
-    print(line, flush=True)
+    enc = sys.stdout.encoding or 'utf-8'
+    print(line.encode(enc, 'replace').decode(enc), flush=True)   # 24 Dec 2026: a tick in an error message could not be printed, and that hid the error itself
     try:
         OUT.mkdir(parents=True, exist_ok=True)
         with open(OUT / 'podcast.log', 'a', encoding='utf-8') as f:
