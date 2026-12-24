@@ -332,7 +332,7 @@ import * as _RRM from './js/researchRoom.js';   // research rooms: a case shown 
 import * as _RIM from './js/researchImages.js';   // pictures attached to research questions: read once by a vision model, then text
 import { normaliseTrades as _sxNormalise, tearsheet as _sxTearsheet, toolkitCsv as _sxToolkitCsv, terminalCsv as _sxTerminalCsv, liveVsExpected as _sxLiveVsExpected } from './js/systemExports.js';   // §9ac
 import { selectPairs as _psSelect } from './js/pairSelector.js';   // §9ae
-import { WORLD_RATES_URL as _WR_URL, WORLD_RATES_DAILY_URL as _WR_DURL, parseCbpol as _wrParse, parseCbpolDaily as _wrParseD, mergeDaily as _wrMerge, worldRates as _wrBuild, byIsoNumeric as _wrByIso, overlayOfficial as _wrOverlay, lastGood as _wrLastGood, WORLD_RATES_KV as _WR_KV } from './js/worldRates.js';   // §9af
+import { worldRates as _wrBuild, byIsoNumeric as _wrByIso, overlayOfficial as _wrOverlay, lastGood as _wrLastGood, bisSeries as _wrSeries, WORLD_RATES_BULK_URL as _WR_BULK, WORLD_RATES_KV as _WR_KV } from './js/worldRates.js';   // §9af
 import { EM_PAIRS as _EM_PAIRS, emGauges as _emBuild } from './js/emGauges.js';
 import { yieldBoard as _mbYields, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress, overnightToPolicy as _mbOvernightToPolicy } from './js/marketBoards.js';   // §9ag
 import { fetchBund as _yfBund, fetchJgbBoth as _yfJgb, fetchCanada as _yfCanada, fetchAustralia as _yfAustralia, parseValet as _yfValet } from './js/yieldFeeds.js';
@@ -9129,14 +9129,15 @@ async function _policyRatesSeries() {
 // The last good answer is kept in KV (world_rates_last_v1), so a BIS outage after a redeploy still has something to show (js/worldRates.js lastGood).
 const _wrRead = _wrLastGood({
   build: async () => {
-    const d = new Date(); d.setUTCMonth(d.getUTCMonth() - 16);
-    const monthly = _wrParse(await _osFetch(_WR_URL(d.toISOString().slice(0, 7)), { timeoutMs: 45_000, label: 'BIS HTTP' }));
-    // the daily series (last ~100 days) brings the newest month up to the last published day; a failed daily fetch keeps the monthly answer
-    let daily = null; try { const s = new Date(Date.now() - 100 * 86400e3).toISOString().slice(0, 10); daily = _wrParseD(await _osFetch(_WR_DURL(s), { timeoutMs: 45_000 })); } catch { daily = null; }
-    const mg = daily ? _wrMerge(monthly, daily) : { byArea: monthly, lastDay: {} };
+    // the API first; BIS's bulk file (another BIS server) when the API is down (js/worldRates.js bisSeries)
+    const mg = await _wrSeries({
+      getText: u => _osFetch(u, { timeoutMs: 45_000, label: 'BIS HTTP' }),
+      getBulkCsv: async () => _zipReadEntry(await _osFetch(_WR_BULK, { as: 'buffer', timeoutMs: 45_000, label: 'HTTP' }), /\.csv$/i).data.toString('utf8'),
+    });
     const wr = _wrBuild(mg.byArea, { lastDay: mg.lastDay });
     if (!Object.keys(wr.banks).length) throw new Error('BIS sent no central banks');   // never save an empty answer over a good one
-    return { ok: true, fetchedAt: new Date().toISOString(), ...wr, iso: Object.fromEntries(Object.entries(_wrByIso(wr)).map(([k, b]) => [k, b.area])) };
+    return { ok: true, fetchedAt: new Date().toISOString(), ...wr, ...(mg.viaBulk ? { viaBulk: true, source: `${wr.source} (BIS bulk file: the API was down)` } : {}),
+      iso: Object.fromEntries(Object.entries(_wrByIso(wr)).map(([k, b]) => [k, b.area])) };
   },
   load: async () => { const raw = await kv.get(_WR_KV); return raw ? JSON.parse(raw) : null; },
   save: data => kv.put(_WR_KV, JSON.stringify(data)),

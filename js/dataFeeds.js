@@ -277,7 +277,7 @@ const HAND_FEEDS = [
     hosts: ['stlouisfed.org', 'www.bankofcanada.ca', 'www.rba.gov.au', 'data.snb.ch', 'www.stat-search.boj.or.jp', 'stats.bis.org'] },
   { id: 'world_rates', name: 'World policy rates', provider: 'BIS (WS_CBPOL)', category: 'rates',
     purpose: 'About 39 central banks\' policy rates, monthly: the global cycle (who is hiking, who is cutting) for the Desk Terminal map and the rates analyst.',
-    details: 'js/worldRates.js; keyless SDMX CSV from stats.bis.org; latest rate, 3m and 12m change, cycle per bank.', refresh: 'On request, cached 12h; when BIS is down the last good copy is served and BIS is retried every 30 min.', store: 'KV world_rates_last_v1', endpoints: ['/api/world-rates'], hosts: ['stats.bis.org'] },
+    details: 'js/worldRates.js; keyless SDMX CSV from stats.bis.org (the data.bis.org bulk file when the API is down); latest rate, 3m and 12m change, cycle per bank.', refresh: 'On request, cached 12h; when BIS is down the last good copy is served and BIS is retried every 30 min.', store: 'KV world_rates_last_v1', endpoints: ['/api/world-rates'], hosts: ['stats.bis.org', 'data.bis.org'] },
   { id: 'em_gauges', name: 'EM currency gauges', provider: 'OANDA', category: 'crossasset',
     purpose: 'USD/CNH, USD/MXN, USD/ZAR, USD/TRY: China and the carry/risk-appetite barometers the desk reads (never trades).',
     details: 'js/emGauges.js: 1/5/20-day moves, 20-day vol, z of the 5-day move; EM stress = mean z of MXN and ZAR.', refresh: 'On request, cached 2h in memory.', store: '_emCache (memory)', endpoints: ['/api/em-gauges'], hosts: [] },
