@@ -1,6 +1,6 @@
 # Technical engine: plan
 
-*2026-12-24. Status: PLAN, nothing built. Owner's ask: "Macro bias -> fundamental analysis -> technical analysis, so I want to build engines around this
+*2026-12-24. Status: phase 0 done; phase 2 (the swing function) built and checked 2026-12-24, read by nothing yet; phase 1 waits for the owner's marks. Owner's ask: "Macro bias -> fundamental analysis -> technical analysis, so I want to build engines around this
 structure", and "write the plan for the technical engine". Follows `plans/CORE_BRAIN_ARCHITECTURE.md` and the state-engine contract in `plans/STATE_ENGINES_SPEC.md`.*
 
 ## 1. What it is
@@ -98,14 +98,22 @@ evidence:   [ entry ids behind each number ]
 |---|---|---|
 | 0 | Swing page shows every size together | the owner's 11 gold swings are visible (done with this plan) |
 | 1 | Owner marks swings; sizes frozen | at least 100 marks, several markets, sizes written here with the date |
-| 2 | `js/core/swings.js`: the Python function in JavaScript | same swings as Python on a fixture of 5 markets, 0 differences; a changed-future test passes |
+| 2 | `js/core/swings.js`: the Python function in JavaScript | same swings as Python on a fixture of 5 markets, 0 differences; a changed-future test passes. **DONE 2026-12-24**, ahead of phase 1 because the sizes are a setting: 34 markets, six sizes, full history, 3,106,943 swings, 0 differences (`js_parity.json`) |
 | 3 | `js/core/stateStructure.js` in shadow, registered on layer 3, saved daily | 34 markets answer; one week of saved days; range and level numbers equal to the ones the site already shows |
 | 4 | One view in the desk terminal: the chain macro, fundamentals, technicals, side by side for a market | the owner accepts it on screen |
 | 5 | Helix and the Ask agent read it, description only | the published-text checks pass |
 | 6 | Research, each with its own registration | section 6 |
 
 **Bars.** The biggest swings need months of history. Loading that on every restart would add to the memory spikes, so the nightly job stores the swing state per market and the day adds
-only its own bars. If live runs on 5-minute bars, phase 2 must first show they give the same swings as 1-minute ones.
+only its own bars. The function keeps a small state per market and size, so nothing is reloaded.
+
+Measured 2026-12-24, swings found on 1-minute bars that 5-minute bars also give:
+
+| Size | 0.35 | 0.5 | 1 | 2 | 4 |
+|---|---|---|---|---|---|
+| Same swing | 95.1% | 97.2% | 99.0% | 99.4% | 99.7% |
+
+So sizes 1 and up can run on 5-minute bars. Sizes 0.35 and 0.5 should use 1-minute bars, or the live chart will sometimes differ from the study.
 
 ## 6. Research this makes possible
 

@@ -1,0 +1,66 @@
+{
+ "markets": 34,
+ "largest_sigma_gap": 1.2967404927621828e-13,
+ "by_size": [
+  {
+   "size": 0.25,
+   "python": 1679602,
+   "js": 1679602,
+   "different": 0,
+   "known_not_after": 0,
+   "five_min": 1549225,
+   "five_same": 1535556,
+   "five_same_pct": 91.4238015911
+  },
+  {
+   "size": 0.35,
+   "python": 864341,
+   "js": 864341,
+   "different": 0,
+   "known_not_after": 0,
+   "five_min": 826905,
+   "five_same": 822243,
+   "five_same_pct": 95.1294685778
+  },
+  {
+   "size": 0.5,
+   "python": 423070,
+   "js": 423070,
+   "different": 0,
+   "known_not_after": 0,
+   "five_min": 412764,
+   "five_same": 411201,
+   "five_same_pct": 97.1945540927
+  },
+  {
+   "size": 1.0,
+   "python": 105976,
+   "js": 105976,
+   "different": 0,
+   "known_not_after": 0,
+   "five_min": 105042,
+   "five_same": 104877,
+   "five_same_pct": 98.9629727485
+  },
+  {
+   "size": 2.0,
+   "python": 26990,
+   "js": 26990,
+   "different": 0,
+   "known_not_after": 0,
+   "five_min": 26872,
+   "five_same": 26840,
+   "five_same_pct": 99.4442386069
+  },
+  {
+   "size": 4.0,
+   "python": 6964,
+   "js": 6964,
+   "different": 0,
+   "known_not_after": 0,
+   "five_min": 6942,
+   "five_same": 6941,
+   "five_same_pct": 99.6697300402
+  }
+ ]
+}
