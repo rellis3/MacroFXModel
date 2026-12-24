@@ -76,6 +76,17 @@ export function closedMarkets(date) {
   }
   return out;
 }
+/**
+ * THE DAYS EVERYTHING SHUTS (25 December and 1 January): currencies, stock indices, metals and energy have no session at all; only crypto trades. { name, line } on such a
+ * weekday, null on any other day. closedMarkets lists only the European indices, which shut on days the rest of the board trades.
+ */
+export function boardClosed(date) {
+  const m = /^\d{4}-(12-25|01-01)$/.exec(String(date ?? '')); if (!m || isWeekend(date)) return null;
+  const xmas = m[1] === '12-25', name = xmas ? 'Christmas Day' : "New Year's Day";
+  return { name, line: `Markets are closed on ${xmas ? '25 December' : '1 January'} (${name}): currencies, stock indices, metals and energy have no session; only crypto trades.` };
+}
+/** The last weekday before a date on which the board traded: "2026-12-24" for "2026-12-25". */
+export function sessionBefore(date) { let d = addDays(date, -1); while (isWeekend(d) || boardClosed(d)) d = addDays(d, -1); return d; }
 /** Closures between two dates (inclusive), earliest first. Weekends are never listed. Japan and other markets are not covered. */
 export function closuresBetween(fromDate, toDate) {
   const ys = [...new Set([+fromDate.slice(0, 4), +toDate.slice(0, 4)])];

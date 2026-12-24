@@ -202,6 +202,18 @@ test('WEEK AHEAD (Sunday): the calendar ranked by impact, meetings with what is 
   assert.equal(P.items.at(-1).text, 'That is the week ahead. Description, not advice. The morning briefing returns on Monday.');
 });
 
+test("CHRISTMAS DAY and New Year's Day on a weekday: the last session's own day, never the holiday itself", async () => {
+  const { lastSessionIso, closedDay } = await import('./weekProgrammeCore.js'), XMAS = new Date('2026-12-25T07:00:00Z'), at = s => lastSessionIso(Date.parse(s));
+  assert.equal(at('2026-12-25T07:00:00Z'), '2026-12-24'); assert.equal(at('2026-12-26T09:00:00Z'), '2026-12-24'); assert.equal(at('2027-01-01T21:00:00Z'), '2026-12-31');
+  assert.equal(at('2026-11-27T22:30:00Z'), '2026-11-27'); assert.equal(at('2026-11-29T12:00:00Z'), '2026-11-27'); assert.equal(at('2030-12-25T07:00:00Z'), '2030-12-24');
+  assert.deepEqual(closedDay(+XMAS), { day: 'Thursday', holiday: 'Christmas Day' }); assert.deepEqual(closedDay(+SAT), { day: 'Friday', holiday: null });
+  const P = planBroadcast(inpOf(BUSY, XMAS), { hooks: HOOKS, have: HAVE, mode: 'full' });
+  assert.equal(P.weekLabel, 'WEEK TO THU 24 DEC · LAST PRICED'); assert.match(P.items[0].text, /It is Christmas Day and the markets are closed, so every figure is last priced, at Thursday's close\./);
+  const E = planBroadcast(inpOf(BUSY, new Date('2026-12-25T21:00:00Z')), { hooks: HOOKS, have: HAVE, mode: 'full', pod: 'evening' });
+  for (const x of [...P.items.slice(1), ...E.items.slice(1)]) assert.doesNotMatch(x.text ?? '', /\bFriday's close\b|\bso far today\b|Thursday was Christmas Day/, x.text);
+  assert.equal(weekendWords('Today is Christmas Day, a US holiday. Gold is up 1 percent today.', 'Thursday'), 'Today is Christmas Day, a US holiday. Gold closed up 1 percent on Thursday.');
+});
+
 test("WEEKEND MODE for the daily briefing: last priced at Friday's close, never today, never STALE", () => {
   assert.equal(marketsClosed(+SAT), true); assert.equal(marketsClosed(+new Date('2026-11-27T21:30:00Z')), false); assert.equal(marketsClosed(+new Date('2026-11-29T22:15:00Z')), false);
   const P = planBroadcast(inpOf(BUSY, SAT), { hooks: HOOKS, have: HAVE, mode: 'full' });

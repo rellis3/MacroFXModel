@@ -9,6 +9,7 @@
 // DESCRIPTION ONLY: sizes, prints, pricing and validated base rates. Never a direction, a forecast or a trade.
 import { spokenName, marketName, plainMarket, capStarts } from './jarvisNames.js';
 import { readSeconds } from './showCore.js';
+import { boardClosed, sessionBefore } from '../marketCalendars.js';
 import { voice, moversSay, perfectToPast } from './speech/phrasing.js';
 
 const fin = v => v != null && v !== '' && Number.isFinite(+v);
@@ -62,15 +63,24 @@ export function lastFridayIso(ms) { const d = ldn(ms), back = (d.getUTCDay() + 2
 const MON3 = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 export const weekToLabel = fri => { const d = D(fri); return `WEEK TO ${WDAY[d.getUTCDay()].slice(0, 3).toUpperCase()} ${d.getUTCDate()} ${MON3[d.getUTCMonth()]}`; };
 /** The header in closed-market mode: "WEEK TO FRI 27 NOV · LAST PRICED" (never "STALE"). */
-export const lastPricedLabel = ms => `${weekToLabel(lastFridayIso(ms))} · LAST PRICED`;
+export const lastPricedLabel = ms => `${weekToLabel(lastSessionIso(ms))} · LAST PRICED`;
+/** The session a closed-market programme reads as "last priced": the last Friday at a weekend, and the last day that traded when 25 December or 1 January falls on it or on a
+ * weekday (Friday 25 December 2026: Thursday the 24th, never "Friday's close"). */
+export function lastSessionIso(ms) {
+  const d = ldn(ms), iso = d.toISOString().slice(0, 10), open = !boardClosed(iso) && d.getUTCDay() >= 1 && d.getUTCDay() <= 5;
+  return open ? (marketsClosed(ms) ? iso : lastFridayIso(ms)) : sessionBefore(iso);
+}
+/** What a closed-market programme calls that session and why the markets are shut: { day: 'Thursday', holiday: 'Christmas Day' | null }. */
+export const closedDay = ms => ({ day: WDAY[D(lastSessionIso(ms)).getUTCDay()], holiday: boardClosed(ldn(ms).toISOString().slice(0, 10))?.name ?? null });
 /** A daily line made true on a closed market: the live-session words become Friday's close ("so far today" -> "at Friday's close"). */
 export function weekendWords(t, day = 'Friday') {
   const up1 = (m, s) => (/^[A-Z]/.test(m) ? s[0].toUpperCase() + s.slice(1) : s);
-  return String(t ?? '').replace(/\b(this morning|this afternoon|this evening|tonight|today)'s\b/gi, m => up1(m, `${day}'s`))
+  const HOL = /\bToday (is|was) (?=Christmas|New Year|Boxing|Good Friday)/g;      // true as said on a holiday: "Today is Christmas Day" is not a session
+  return String(t ?? '').replace(HOL, (m, v) => (v === 'is' ? '\u0001' : '\u0002')).replace(/\b(this morning|this afternoon|this evening|tonight|today)'s\b/gi, m => up1(m, `${day}'s`))
     .replace(/\btoday (is|was)\b/gi, m => up1(m, `${day} was`)).replace(/\b(for|of) today\b/gi, (m, w) => `${w} ${day}`).replace(/^Today as\b/, `${day} as`).replace(/\bso far today\b/gi, m => up1(m, `at ${day}'s close`)).replace(/\b(this morning|this afternoon|this evening|tonight)\b/gi, m => up1(m, `at ${day}'s close`))
     .replace(/\bby this hour of the day\b/gi, m => up1(m, 'by the close')).replace(/\bso far\b/gi, m => up1(m, 'by the close')).replace(/\btoday\b/gi, m => up1(m, `on ${day}`))
     .replace(/\bthe last hour\b/gi, m => up1(m, `the last hour of ${day}`)).replace(/\bis (up|down)\b/g, 'closed $1').replace(/\bare barely moving\b/g, 'closed little changed').replace(/\bbarely moving\b/g, 'little changed')
-    .replace(/[^.]+/g, x => perfectToPast(x));      // "Gold has jumped 2.4 percent" is a finished move at Friday's close
+    .replace(/[^.]+/g, x => perfectToPast(x)).replace(/\u0001/g, 'Today is ').replace(/\u0002/g, 'Today was ');      // "Gold has jumped 2.4 percent" is a finished move at Friday's close
 }
 
 // ── panel HTML (classes from broadcastPanels.js PANEL_CSS plus WEEK_CSS below) ──

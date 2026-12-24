@@ -9,7 +9,7 @@ import { buildGraph, project, arcPoint, bootLines, VERDICT_WORD, radarRank, syst
 import { CHAIN_NODES } from '../macroChain.js';
 import { marketName, getNameStyle, setNameStyle } from './jarvisNames.js';
 import { candleRows, candleLayout, candleBox, boardSummary, deskCalls, deskTally, ROWS as CD_ROWS } from './jarvisCandles.js';
-import { marketsClosed, lastFridayIso, weekToLabel } from './weekProgrammeCore.js';
+import { marketsClosed, lastSessionIso, weekToLabel } from './weekProgrammeCore.js';
 import { EXTRA, loadModules, viewsOf } from './jarvisModules.js';
 import { createHelixFetch } from './helixFetch.js';
 import { SECTIONS, COMPANION, labelOf, itemsFor, activeSection } from './jarvisNav.js';
@@ -220,7 +220,7 @@ export async function openJarvis(win = window, opts = {}) {
       try { const [v, run, upd] = await Promise.all([jf('/api/vol-forecast/live'), deskRun(), jf('/api/desk-update').catch(() => null)]); const desk = air ? { date: null, calls: {} } : deskCalls(run, upd);
         let rows = candleRows(v?.instruments ?? {}, desk.calls), label = v?.fallback ? v.session_label : null;
         // WEEKEND MODE (28 Nov 2026): with the markets shut the live feed has no bars; the board shows the last priced session (the stored Friday snapshot), labelled as such
-        if (!rows.length && marketsClosed(Date.now())) { const fri = lastFridayIso(Date.now()), sv = await jf(`/api/vol-forecast/session?date=${fri}`).catch(() => null); rows = candleRows(sv?.instruments ?? {}, desk.calls); if (rows.length) label = `LAST PRICED · ${weekToLabel(fri).replace(/^WEEK TO /, '')} CLOSE`; }
+        if (!rows.length && marketsClosed(Date.now())) { const fri = lastSessionIso(Date.now()), sv = await jf(`/api/vol-forecast/session?date=${fri}`).catch(() => null); rows = candleRows(sv?.instruments ?? {}, desk.calls); if (rows.length) label = `LAST PRICED · ${weekToLabel(fri).replace(/^WEEK TO /, '')} CLOSE`; }
         st.cd = { at: Date.now(), rows, layout: candleLayout(rows.map(r => r.key)), board: boardSummary(rows), ok: rows.length > 0, label, deskDate: desk.date, air }; }
       catch (e) { st.cd = { at: Date.now(), rows: [], layout: {}, board: null, ok: false }; }
       finally { st.cdBusy = null; }

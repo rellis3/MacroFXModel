@@ -26,7 +26,7 @@
 import { storyLineClaims, eventCause, maskHeadlines, maskPositioning, creditFact, quotesLine, CREDIT_TRIGGER, dayWords, GAMMA_EFFECT } from './helixStoryCore.js';
 import { plainNames, blocked } from '../deskPlain.js';
 import { FEED_LABEL } from '../feedLabels.js';
-import { closedMarkets } from '../marketCalendars.js';
+import { closedMarkets, boardClosed, sessionBefore } from '../marketCalendars.js';
 
 export const CONSISTENCY_VERSION = 2;   // 2 (2026-12-23): currency strength, the US 10-year and the 2s10s slope, gamma effects, internal names, instructions; correctParts and correctHtml
 const fin = Number.isFinite;
@@ -81,12 +81,14 @@ export function toneSentence(risk, legs = null) {
  * p50 is hl_p50, the fitted ladder's median high-to-low range in % of price: the object the terminal's cards, the daily read and the session tracker use.
  * A market with no hl_p50 is left out (never filled from another forecast).
  */
+const CRYPTO_KEY = /^(?:BTC|ETH|SOL|XRP|LTC|BCH)/;
 export function rangeFacts(env) {
   const d = env?.data ?? null; if (!d?.instruments || env.ok === false) return null;
   const rows = {};
   for (const [k, v] of Object.entries(d.instruments)) if (fin(v?.hl_p50) && v.hl_p50 > 0) rows[k] = { p50: v.hl_p50, p75: fin(v.hl_p75) ? v.hl_p75 : null };
   // which line the forecast was made with, only when it was stamped (js/core/rangeLine.js; the switch is off since it was built): the markets left on the older one
   for (const k of Object.keys(closedMarkets(d.sessionDate))) delete rows[k];      // no session, no day range (2026-12-24: "the DAX 1.19 percent" on a day Frankfurt was shut)
+  if (boardClosed(d.sessionDate)) for (const k of Object.keys(rows)) if (!CRYPTO_KEY.test(k)) delete rows[k];      // 25 December and 1 January: nothing but crypto has a day range
   const st = Object.entries(d.instruments).filter(([k, v]) => rows[k] && v.range_line), older = st.filter(([, v]) => v.range_line.id !== 'chosen').map(([k]) => k);
   return { date: d.sessionDate ?? null, stale: !!env.stale, rows, ...(st.length ? { line: { id: 'chosen', older } } : {}) };
 }
@@ -157,9 +159,9 @@ export function coreFacts({ date = null, risk = null, credit = null, vf = null, 
   const sz = size?.ok && size.data?.line ? { line: `${size.data.line}. ${size.data.words}`, on: size.data.on, n: size.data.n, stale: !!size.stale } : null;
   const st = strengthFact(ccy);
   const nq = nqRates?.ok && !nqRates.stale && nqRates.data?.line ? { line: `${nqRates.data.line}.`, sharePct: nqRates.data.sharePct, date: nqRates.data.date } : null, jb = jobsFacts(jobs, now);
-  const closed = closedMarkets(date);
-  return { v: CONSISTENCY_VERSION, date, ...(Object.keys(closed).length ? { closed } : {}), risk: riskFact(risk), credit: creditFact(credit), ranges: rangeFacts(vf), rates: ratesFacts(rates), grades: gradeFacts(book) ?? gradeFactsFromCalls(biasCall),
-    ...(st ? { strength: st } : {}), ...(flips ? { flips } : {}), ...(sz ? { size: sz } : {}), ...(nq ? { nqRates: nq } : {}), ...(jb.length ? { jobs: jb } : {}) };
+  const shut = boardClosed(date), closed = shut ? {} : closedMarkets(date), last = shut ? WDAYS[new Date(`${sessionBefore(date)}T12:00:00Z`).getUTCDay()] : null;
+  return { v: CONSISTENCY_VERSION, date, ...(Object.keys(closed).length ? { closed } : {}), ...(shut ? { boardClosed: { ...shut, lastDay: last[0].toUpperCase() + last.slice(1) } } : {}), risk: riskFact(risk), credit: creditFact(credit), ranges: rangeFacts(vf), rates: ratesFacts(rates), grades: gradeFacts(book) ?? gradeFactsFromCalls(biasCall),
+    ...(st && !shut ? { strength: st } : {}), ...(flips ? { flips } : {}), ...(sz ? { size: sz } : {}), ...(nq ? { nqRates: nq } : {}), ...(jb.length ? { jobs: jb } : {}) };
 }
 const FLIP_PAIR = { NQ: 'NAS100_USD', SPX500: 'SPX500_USD', US2000: 'US2000_USD', US30: 'US30_USD', GOLD: 'XAU/USD', EURUSD: 'EUR/USD', GBPUSD: 'GBP/USD', USDJPY: 'USD/JPY', AUDUSD: 'AUD/USD', USDCAD: 'USD/CAD', USDCHF: 'USD/CHF' };
 /** The price where each market's one gamma read switches side (/api/core/oi, js/gammaState.js): { NQ: 27381, ... }; null when none is held. */
@@ -181,7 +183,7 @@ const sgnBp = v => `${v > 0 ? 'plus ' : v < 0 ? 'minus ' : ''}${Math.abs(v)} bas
 const pricedWords = c => (c.priced ? `; priced: ${[fin(c.priced.nextBp) && c.priced.next ? `${sgnBp(c.priced.nextBp)} at the ${c.priced.next} meeting` : '', fin(c.priced.m12Bp) && c.priced.m12Date ? `${sgnBp(c.priced.m12Bp)} by ${c.priced.m12Date}` : ''].filter(Boolean).join(', ')}${c.priced.asOf ? ` (futures as of ${c.priced.asOf})` : ''}` : '');
 /** The VIX as the core risk state holds it, with its close. '' when it holds none. */
 export const vixFactLine = facts => (facts?.risk?.vix ? `The VIX closed at ${facts.risk.vix.level} on ${dayWords(facts.risk.vix.date)}.` : '');
-const closedLines = facts => [...new Set(Object.values(facts?.closed ?? {}).map(c => c.line))];
+const closedLines = facts => (facts?.boardClosed ? [facts.boardClosed.line] : [...new Set(Object.values(facts?.closed ?? {}).map(c => c.line))]);
 const GRADE_WORD = { V: 'validated rule', U: 'untested lean', '-': 'no view' };
 /** The facts as plain lines (for a fact base whose numbers a writer may quote): the risk sentence, the credit sentence, the range sentence, a rates line per currency. */
 export function factLines(facts) {
@@ -207,7 +209,8 @@ export function factsPrompt(facts, { published = true } = {}) {
   if (facts.risk?.line) L.push(`- Risk: the only risk word you may use is the core's. Say it as: "${facts.risk.line}" Never call the market risk-on or risk-off unless that sentence does. Today's session colour, if you want it, is said separately and named as today so far ("today so far equities are down 1.2 typical moves"), never as a risk word.`);
   else if (facts.risk) L.push('- Risk: the core withholds its risk state this morning. Do not call the market risk-on, risk-off or neutral.');
   if (facts.risk?.vix) L.push(`- VIX: "${vixFactLine(facts)}" No other VIX level for the latest close, and always with its date.`);
-  for (const l of closedLines(facts)) L.push(`- Closed today: ${l} Give that market no range, move or opening for today.`);
+  if (facts.boardClosed) L.push(`- MARKETS ARE CLOSED TODAY: ${facts.boardClosed.line} There is no session to describe: give no market a move, range, opening or forecast for today, this morning or so far. Every price and move is ${facts.boardClosed.lastDay}'s and is said as ${facts.boardClosed.lastDay}'s ("gold closed ${facts.boardClosed.lastDay} up 0.4 percent"). Say near the start that it is ${facts.boardClosed.name} and the markets are shut. A scheduled economic release may still be named.`);
+  else for (const l of closedLines(facts)) L.push(`- Closed today: ${l} Give that market no range, move or opening for today.`);
   if (facts.credit?.line) L.push(`- Credit: either do not mention credit, or include this sentence word for word and add no description of your own (no "tight", "wide", "widening", "improving"): "${facts.credit.line}"`);
   const rl = rangeLine(facts.ranges); if (rl) L.push(`- Ranges: a day's expected high-to-low range is the forecast median day range, with its date, and no other figure. ${rl}`);
   const R = Object.entries(facts.rates?.ccys ?? {});
@@ -444,7 +447,13 @@ function flipIssues(s, facts) {
 }
 // A MARKET THAT IS SHUT TODAY has no opening, range or move today (2026-12-24: "European trading has barely begun" and a DAX range with Frankfurt closed).
 const TODAY_CUE = /\b(?:today|this morning|this afternoon|this evening|so far|session|barely begun|open(?:s|ed|ing)?|forecast|day range|typical day|trading)\b/i, SHUT = /\b(?:closed|shut|holiday|no trading)\b/i;
+const LIVE_CUE = /\b(?:so far(?: today)?|this (?:morning|afternoon|evening)|today|overnight|barely begun|since midnight)\b/i, LIVE_MOVE = new RegExp(`\\b(?:is|are|has|have) (?:up|down|barely moving|risen|fallen|climbed|slipped|gained|lost|moved|jumped|dropped)\\b|\\b(?:rose|fell|climbed|slipped|gained|dropped|jumped|traded|trading|opened|moving|move|range|session)\\b`, 'i');
 function closedIssues(s, facts) {
+  if (facts.boardClosed) {      // everything is shut: a named market said to move today
+    if (!LIVE_CUE.test(s) || !LIVE_MOVE.test(s) || SHUT.test(s) || /\byesterday\b/i.test(s) || otherDate(s, facts.date)) return [];
+    const k = marketsIn(s, [...Object.keys(MARKET_RX), 'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD']).filter(x => !CRYPTO_KEY.test(x))[0];
+    return k ? [{ kind: 'closed', market: k, found: 'a market that is shut today written up as trading', core: facts.boardClosed.line, fix: null }] : [];
+  }
   const C = facts.closed; if (!C || !TODAY_CUE.test(s) || SHUT.test(s) || /\byesterday\b/i.test(s) || otherDate(s, facts.date)) return [];
   const k = marketsIn(s, Object.keys(C))[0]; return k ? [{ kind: 'closed', market: k, found: 'a market that is shut today written up as trading', core: C[k].line, fix: null }] : [];
 }

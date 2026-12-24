@@ -40,6 +40,16 @@ test('a market that is shut has no range, move or opening today', () => {
   for (const s of ['The DAX is closed today.', 'The DAX rose 1.18 percent on 23 December.', 'The Nasdaq is quiet today.']) assert.ok(!kinds(s, f).includes('closed'), s);
 });
 
+test('25 December and 1 January: the whole board is shut, so no market but crypto has a range or a move today', async () => {
+  const { factsPrompt } = await import('./helixConsistency.js'), vf = { ok: true, data: { sessionDate: '2026-12-25', instruments: { NQ: { hl_p50: 2.57 }, GOLD: { hl_p50: 1.9 }, BTCUSD: { hl_p50: 3.1 } } } };
+  const f = coreFacts({ date: '2026-12-25', vf });
+  assert.deepEqual(Object.keys(f.ranges.rows), ['BTCUSD']); assert.equal(f.closed, undefined); assert.equal(f.boardClosed.lastDay, 'Thursday');
+  assert.match(factsPrompt(f), /MARKETS ARE CLOSED TODAY: Markets are closed on 25 December \(Christmas Day\)/); assert.match(factLines(f).join(' '), /only crypto trades/);
+  for (const s of ['Gold is up 0.4 percent so far today.', 'The Nasdaq is barely moving this morning.', 'The euro rose 0.2 percent overnight.']) assert.deepEqual(kinds(s, f), ['closed'], s);
+  for (const s of ['Gold closed up 0.4 percent on Thursday.', 'Markets are closed today for Christmas Day, gold included.', 'Bitcoin is up 1 percent today.', 'The US 2-year yield was 4.86 percent on 23 December.', 'Japan\'s inflation figure is due today.']) assert.ok(!kinds(s, f).includes('closed'), s);
+  assert.equal(coreFacts({ date: '2027-01-01' }).boardClosed.name, "New Year's Day"); assert.equal(coreFacts({ date: '2026-12-28' }).boardClosed, undefined);
+});
+
 test('Helix\'s gamma pictures say the core\'s switch price and side, not the front expiry\'s', () => {
   const gexProfile = Array.from({ length: 21 }, (_, i) => ({ strike: 26900 + i * 100, callOI: 100, putOI: 120, netGex: i - 9 }));
   const e = { spot: 27878, gammaFlip: 27821, callWall: 27946, putWall: 27746, gexProfile, gamma: { state: 'long', switchPrice: 27381 } };

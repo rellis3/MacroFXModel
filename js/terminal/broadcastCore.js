@@ -9,7 +9,7 @@ import { spokenName, marketName, capStarts } from './jarvisNames.js';
 import { readSeconds } from './showCore.js';
 import { holidayTag, londonParts } from './dayAheadCore.js';
 import { tuneHeadline } from './broadcastHeadline.js';
-import { planWeek, marketsClosed, lastPricedLabel, weekendWords, explainSay } from './weekProgrammeCore.js';
+import { planWeek, marketsClosed, lastPricedLabel, closedDay, weekendWords, explainSay } from './weekProgrammeCore.js';
 import { voice, moversSay } from './speech/phrasing.js';
 import { isDisputed, dropSentences } from './helixFactCheckCore.js';
 import { applyConfidence } from './helixConfidence.js';
@@ -676,10 +676,10 @@ function planBroadcastRaw(inp = {}, { hooks = [], have = null, mode = 'quick', r
   return { guide, programme, date, lead, segments: segsUsed.map((s, i) => ({ id: s.id, name: s.name, num: i + 1, total, scenes: s.scenes.map(x => x.id) })), items, ticker: tickerItems(inp.rows ?? inp.movers ?? []), totalSec };
 }
 
-/** A briefing on a shut market: every line said as last priced (Friday's close), the lead's cards too, and the header label "WEEK TO FRI 27 NOV · LAST PRICED" (never STALE). */
+/** A briefing on a shut market: every line said as last priced (Friday's close, or the last session before 25 December or 1 January), the lead's cards too, and the header label "WEEK TO FRI 27 NOV · LAST PRICED" (never STALE). */
 export function weekendPlan(P, nowMs) {
-  const fix = t => (t == null ? t : weekendWords(t));
-  const items = P.items.map(x => ({ ...x, title: fix(x.title), scene: x.scene ? { ...x.scene, title: fix(x.scene.title), panel: x.scene.panel ? { ...x.scene.panel, kicker: fix(x.scene.panel.kicker), title: fix(x.scene.panel.title) } : x.scene.panel } : x.scene, text: x.kind === 'open' ? `${x.text} The markets are closed, so every figure is last priced, at Friday's close.` : fix(x.text),
+  const { day, holiday } = closedDay(nowMs), fix = t => (t == null ? t : weekendWords(t, day));
+  const items = P.items.map(x => ({ ...x, title: fix(x.title), scene: x.scene ? { ...x.scene, title: fix(x.scene.title), panel: x.scene.panel ? { ...x.scene.panel, kicker: fix(x.scene.panel.kicker), title: fix(x.scene.panel.title) } : x.scene.panel } : x.scene, text: x.kind === 'open' ? `${x.text} ${holiday ? `It is ${holiday} and the markets are closed` : 'The markets are closed'}, so every figure is last priced, at ${day}'s close.` : fix(x.text),
     lead: x.lead ? { ...x.lead, headline: fix(x.lead.headline), sub: fix(x.lead.sub) } : x.lead, head: x.head ? { ...x.head, kicker: fix(x.head.kicker), headline: fix(x.head.headline), means: fix(x.head.means), say: fix(x.head.say) } : x.head }));
   return { ...P, items, lead: P.lead.map(l => ({ ...l, say: fix(l.say), text: fix(l.text), sub: fix(l.sub), headline: fix(l.headline) })), closed: true, weekLabel: lastPricedLabel(nowMs),
     totalSec: Math.round(items.reduce((a, x) => a + (x.text ? readSeconds(x.text) : 0) + (x.hold ?? 0), 0)) };
