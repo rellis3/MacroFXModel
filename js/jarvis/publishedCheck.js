@@ -1,12 +1,12 @@
-// js/core/publishedCheck.js: THE CHECK AFTER PUBLISHING. The writers are checked before their words go out; nothing looked at the finished page, or at whether two routes serve the
+// js/jarvis/publishedCheck.js: THE CHECK AFTER PUBLISHING. The writers are checked before their words go out; nothing looked at the finished page, or at whether two routes serve the
 // same quantity. 24 December 2026: the Letter's caption said the VIX closed at 15.7 while the line beside it stopped at 17.35, because one cached copy was a day behind the core.
 // Both were found by hand. Three checks, all read only:
 //   checkPage     the newest daily issue as its reader gets it (the Editor's words where there are any, the plain ones where there are not, the charts and the figure labels)
 //   checkReaders  one quantity, every route that serves it, held against the core's reading
 //   missingIssue  a weekday's morning or evening issue that never came out
-// Pure: no fetch, no clock (now is passed in). The server (server.js _pcTick) reads, stores KV published_check_v1 and tells the owner; GET /api/core/published-check.
-// Tested in js/core/publishedCheck.test.mjs.
-import { contradictions, editorParts, issueLine } from '../jarvis/helixConsistency.js';
+// Pure: no fetch, no clock (now is passed in). The server (server.js _pcTick) reads, stores KV published_check_v1 and tells the owner; GET /api/published-check.
+// Tested in js/jarvis/publishedCheck.test.mjs.
+import { contradictions, editorParts, issueLine } from './helixConsistency.js';
 
 export const KV_KEY = 'published_check_v1';
 const fin = Number.isFinite, ISO = /\b20\d{2}-\d{2}-\d{2}\b/;

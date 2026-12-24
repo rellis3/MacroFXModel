@@ -42096,11 +42096,11 @@ async function _dalTick(trigger = 'poll') {
   finally { _dalRunning = false; }
 }
 svcInterval('deskAlerts', () => _dalTick('poll'), _DAL_EVERY_MIN * 60_000);
-// ── THE CHECK AFTER PUBLISHING (2026-12-24, js/core/publishedCheck.js, pure): the newest Letter as its reader gets it, every route that serves the VIX, credit and US yields
+// ── THE CHECK AFTER PUBLISHING (2026-12-24, js/jarvis/publishedCheck.js, pure): the newest Letter as its reader gets it, every route that serves the VIX, credit and US yields
 // against the core, and an issue that never came out. Reads this server's own public routes; a fault goes to the owner's Telegram once a day (tgMaster.helixChecks).
 let _pcBusy = false;
 async function _pcRun() {
-  const PC = await import('./js/core/publishedCheck.js'), get = async path => { const r = await _dpFetchFeed({ path, timeoutMs: 60_000 }); return r.json ?? null; }, now = Date.now(), day = _dpLondonDate(now);
+  const PC = await import('./js/jarvis/publishedCheck.js'), get = async path => { const r = await _dpFetchFeed({ path, timeoutMs: 60_000 }); return r.json ?? null; }, now = Date.now(), day = _dpLondonDate(now);
   const KEYS = ['vix', 'vix3m', 'hy', 'ig', 'us2y', 'us10y', 'tips', 'bei'], last = pts => { const p = (pts ?? []).filter(x => Number.isFinite(x?.[1])).at(-1); return p ? { date: p[0], value: p[1] } : null; };
   const [held, risk, hist, drill, dash, moves, index] = await Promise.all([get(`core/macro-series/points?keys=${KEYS.join(',')}`), get('core/risk-state'), get(`fredhistory?keys=${KEYS.join(',')}`), get(`drill-series?keys=${KEYS.join(',')}&tail=15`),
     get('fred'), get('macro-changes'), get('helix/letter/public/index')]);
@@ -42120,7 +42120,7 @@ async function _pcRun() {
 async function _pcTick() {
   if (_pcBusy) return; _pcBusy = true;
   try {
-    const PC = await import('./js/core/publishedCheck.js'), raw = await kv.getStrict(PC.KV_KEY), prev = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : {}, r = await _pcRun();
+    const PC = await import('./js/jarvis/publishedCheck.js'), raw = await kv.getStrict(PC.KV_KEY), prev = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : {}, r = await _pcRun();
     if (r.readers.some(x => x.id.includes('/api/drill-series:'))) _refreshDrillBundle().catch(() => {});      // the charts' bundle is rebuilt once a day: a newer print brings it forward
     const { due, next } = PC.toTell({ ...r, scope: r.issue?.id ?? '', now: Date.now() }, prev);
     await kv.put(PC.KV_KEY, JSON.stringify({ ...next, last: r }));      // saved before sending, so a restart never resends
@@ -42128,9 +42128,9 @@ async function _pcTick() {
   } catch (err) { console.warn('[published-check]', err.message); } finally { _pcBusy = false; }
 }
 svcInterval('publishedCheck', _pcTick, 10 * 60_000);
-// GET /api/core/published-check: the check run now (read only, tells nobody), beside what the last scheduled one found
+// GET /api/published-check: the check run now (read only, tells nobody), beside what the last scheduled one found
 let _pcNow = { at: 0, r: null };
-app.get('/api/core/published-check', async (_req, res) => {
+app.get('/api/published-check', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store'); if (Date.now() - _pcNow.at > 60_000) _pcNow = { at: Date.now(), r: await _pcRun() };
     const r = _pcNow.r; res.json({ ok: true, clean: !r.page.length && !r.readers.length && !r.missing, asOf: r.at, ...r });

@@ -1,4 +1,4 @@
-// node --test js/core/publishedCheck.test.mjs
+// node --test js/jarvis/publishedCheck.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkPage, checkReaders, missingIssue, toTell, readerParts } from './publishedCheck.js';

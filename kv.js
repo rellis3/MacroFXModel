@@ -103,7 +103,7 @@ const _CF_EXACT = new Set([
   'terminal_stress_snaps_v1',   // the first world-stress reading of each London day, for the terminal's Changed tab (14 days)      // one point a day per market and tenor, written by /api/options-skew
   'cb_speech_log_v1',       // central-bank speeches read once each by the model (js/cbSpeeches.js); the model reads cost money and are not re-run. Also in _worker.js (both lists).
   'release_surprise_log_v1', // the live surprise reader's log and its sent-keys dedupe (js/surpriseReader.js): a restart must not resend. Also in _worker.js (both lists).
-  'published_check_v1',     // the check after publishing: what was already told (js/core/publishedCheck.js). Also in _worker.js (both lists).
+  'published_check_v1',     // the check after publishing: what was already told (js/jarvis/publishedCheck.js). Also in _worker.js (both lists).
   'desk_alerts_v1',         // desk alert state, carry/vol daily history and log (js/deskAlerts.js): a restart must not resend. Also in _worker.js (both lists).
   'desk_news_record_v1',     // the news wire's reaction record (js/newsImpact.js): each read tier-1/2 headline's +5 / +30 min label, and the breaking-alert dedupe (a reset would resend); a forward record, not re-derivable once M1 ages out. Also in _worker.js (both lists).
   'release_reaction_log_v1', // expectations vs reality (js/releaseReaction.js): each live release's actual +30 min / +4 h move and its label; a forward record, not re-derivable once M1 ages out. Also in _worker.js (both lists).
