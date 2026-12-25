@@ -213,19 +213,21 @@ export function promoHtml(p) {
 
 // ── the slim "What drives this" ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** From cardDrivers(): the net chip, and the two strongest tailwinds and two strongest headwinds across every analyst (each point once, with who made it). */
+/** From cardDrivers(): the net chip, and the two strongest tailwinds and two strongest headwinds across every analyst (each point once, with who made it). A read-out of
+ *  several countries' figures (p.list, humanDrivers.js directional) gives no reason, so it is not offered as one of the strongest. */
 export function slimDrivers(x, { analystLabel = id => id, take = 2 } = {}) {
   if (!x?.analysts) return null;
   const pts = x.analysts.flatMap(a => a.points.map(p => ({ ...p, by: analystLabel(a.id) })));
-  const up = pts.filter(p => p.push > 0).sort((a, b) => b.push - a.push).slice(0, take);
-  const dn = pts.filter(p => p.push < 0).sort((a, b) => a.push - b.push).slice(0, take);
+  const up = pts.filter(p => p.push > 0 && !p.list).sort((a, b) => b.push - a.push).slice(0, take);
+  const dn = pts.filter(p => p.push < 0 && !p.list).sort((a, b) => a.push - b.push).slice(0, take);
   return { net: x.net ?? 0, tailwinds: up, headwinds: dn, analysts: x.analysts.length, points: pts.length };
 }
 
 /** First sentence, ended on a word boundary under `max` characters (never mid-number). */
-export function firstLine(text, max = 190) {
+export function firstLine(text, max = 190, whole = false) {
   const t = String(text ?? '').replace(/\s+/g, ' ').trim();
   if (!t) return '';
+  if (whole && t.length <= max) return t;   // the reason often sits in the second half ("the Fed hiked, but its speakers are more dovish"), so a cut point can read as its opposite
   const m = /^(.{6,}?[.!?])(\s|$)/.exec(t);
   let s = m ? m[1] : t;
   if (s.length <= max) return s;
@@ -234,14 +236,14 @@ export function firstLine(text, max = 190) {
   return `${s.slice(0, k > 60 ? k : max).replace(/[,;:\s]+$/, '')}…`;
 }
 
-export function slimHtml(m, { market = '', summary = '', stanceFn = null } = {}) {
+export function slimHtml(m, { market = '', summary = '', note = '', stanceFn = null } = {}) {
   if (!m) return '';
   const st = stanceFn ? stanceFn(m.net) : { word: m.net > 0 ? 'Tailwind' : m.net < 0 ? 'Headwind' : 'Neutral', cls: m.net > 0 ? 'up' : m.net < 0 ? 'dn' : 'flat' };
-  const li = (p, cls, word) => `<li class="fl-sp ${cls}"><span class="fl-sw">${word}</span><span class="fl-st">${esc(firstLine(p.claim))}<i class="fl-by"> · ${esc(p.by)}</i></span></li>`;
+  const li = (p, cls, word) => `<li class="fl-sp ${cls}"><span class="fl-sw">${word}</span><span class="fl-st">${esc(firstLine(p.claim, 520, true))}<i class="fl-by"> · ${esc(p.by)}</i></span></li>`;
   return `<div class="fl-slim-body" data-surface="panel.pair.driveshort"><p class="fl-sl"><span class="hd-chip ${esc(st.cls)}">${esc(st.word)}</span> ${esc(summary || `${m.points} points from ${m.analysts} analysts on ${market}.`)}</p>`
     + `<div class="fl-cols"><div><span class="fl-colh up">Strongest tailwinds</span><ul>${m.tailwinds.map(p => li(p, 'up', 'Tailwind')).join('') || '<li class="fl-none">None this morning.</li>'}</ul></div>`
     + `<div><span class="fl-colh dn">Strongest headwinds</span><ul>${m.headwinds.map(p => li(p, 'dn', 'Headwind')).join('') || '<li class="fl-none">None this morning.</li>'}</ul></div></div>`
-    + `<p class="fl-note">It explains the analysts' thinking, it is not a tested signal.</p></div>`;
+    + `<p class="fl-note">${note ? `${esc(note)} ` : ''}It is not a tested signal: these are marks the desk's AI analysts gave, and they do not set the call.</p></div>`;
 }
 
 // ── dense mode ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

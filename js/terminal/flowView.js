@@ -13,7 +13,7 @@ import { unusualPast, standing } from './boardHistory.js';
 import { getBundle } from './insightData.js';
 import { load as loadStrength } from './ccyStrengthRead.js';   // the terminal's one strength read: the core dataset (2026-12-22)
 import { cardDrivers } from './cardExplain.js';
-import { analystLabel, stance, summaryLine } from './humanDrivers.js';
+import { analystLabel, stance, summaryLine, directional, dollarLine } from './humanDrivers.js';
 
 const SLIM_KEY = 'deskSlimDrives:v1';
 
@@ -124,12 +124,12 @@ export function mountFlow({ doc = document, win = window } = {}) {
     const full = pair.querySelector('.card.hd'); if (!full || full.dataset.slimmed) return;
     const inst = String(pair.querySelector('#tt-sel')?.value ?? '').toUpperCase(); if (!inst) return;
     const { D: d } = page(); if (!d?.run?.head?.ok) return;
-    let x; try { x = cardDrivers(d.run, inst, { cap: 12 }); } catch { return; }
+    let x; try { x = directional(cardDrivers(d.run, inst, { cap: 12 })); } catch { return; }
     const m = slimDrivers(x, { analystLabel }); if (!m || !m.points) return;
     full.dataset.slimmed = '1';
     const market = typeof win.nice === 'function' ? win.nice(inst) : inst;
     const box = doc.createElement('div'); box.className = 'card fl-slim'; box.setAttribute('data-surface', SURFACES.slim);
-    box.innerHTML = slimHtml(m, { market, summary: summaryLine(x.analysts, market), stanceFn: stance }) + '<button type="button" class="btn fl-more" aria-expanded="false">Read the full analysis</button>';
+    box.innerHTML = slimHtml(m, { market, summary: summaryLine(x.analysts, market), note: dollarLine(x), stanceFn: stance }) + '<button type="button" class="btn fl-more" aria-expanded="false">Read the full analysis</button>';
     full.parentNode.insertBefore(box, full);
     const btn = box.querySelector('.fl-more');
     const set = (isFull, remember = true) => {
