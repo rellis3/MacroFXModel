@@ -167,7 +167,7 @@ t('a viewer\'s copy loses sizes, plans and the owner-only feeds; the owner switc
   const vf = sanitizeSnapshot(full, () => false);
   assert.deepEqual(Object.keys(vf.snapshot.feeds).sort(), ['desk-weekly', 'risk-flags']);
   assert.ok(!('ideas' in vf.snapshot.feeds['desk-weekly'].json) && !('plan' in vf.snapshot.feeds['desk-weekly'].json), 'trade keys are stripped');
-  const on = sanitizeSnapshot(full, id => id === 'panel.ov.tradewatch');
-  assert.ok('trade-watch' in on.snapshot.feeds && !('pair-select' in on.snapshot.feeds));
+  const on = sanitizeSnapshot(full, id => id === 'panel.ov.alerts');
+  assert.ok('desk-alerts' in on.snapshot.feeds && !('pair-select' in on.snapshot.feeds) && !('trade-watch' in on.snapshot.feeds));
 });
 console.log(`deskSnapshot: ${n} tests passed`);

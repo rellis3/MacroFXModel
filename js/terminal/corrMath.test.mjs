@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import * as M from './corrMath.js';
 import { chipFor, chipsFor, VIEW_EVIDENCE } from './corrEvidence.js';
 import { heatmapSvg, changesHtml, corrColor, asOfHtml, regimeTableHtml } from './corrView.js';
-import { rowHtml, bookCards, carryOf, bookHedgeHtml, html as hedgeHtml, todayHtml, _state as HState } from './hedgeView.js';
+import { callsExposure, rowHtml, bookCards, carryOf, bookHedgeHtml, html as hedgeHtml, todayHtml, _state as HState } from './hedgeView.js';
 import { buildTodayPanel } from '../hedgeTodayCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 
@@ -183,7 +183,11 @@ test('hedge view helpers: book cards, carry sign, book hedge text', () => {
   assert.ok(Math.abs(carryOf('USDJPY', 1, cv) - 2.8) < 1e-9); assert.ok(Math.abs(carryOf('USDJPY', -1, cv) + 2.8) < 1e-9);
   assert.equal(carryOf('GOLD', 1, cv), null);
   assert.match(bookHedgeHtml({ ccy: 'USD', net: 4, rows: [] }, { cap: 4, before: { USD: 8 }, after: { USD: 4 } }, 60), /long USD \+4\.0.*before the ±4 cap/s);
-  assert.match(bookHedgeHtml(null, null, 60), /No desk book/);
+  assert.match(bookHedgeHtml(null, null, 60), /no call either way right now/);
+  // the published calls: none on a currency pair is said, with what they are on; a pair call gives an exposure
+  const calls = { NQ: { call: 'LONG' }, GOLD: { call: 'SHORT' }, EURUSD: { call: 'FLAT' } };
+  assert.equal(callsExposure(calls), null); assert.match(bookHedgeHtml(null, null, 60, calls), /None of the 2 published calls is on a currency pair: 1 on metals \(GOLD\), 1 on stock indices \(NQ\)/);
+  const ex = callsExposure({ ...calls, EURUSD: { call: 'SHORT' } }); assert.equal(ex.after.EUR, -1); assert.equal(ex.after.USD, 1, 'gold is not a dollar view'); assert.deepEqual(ex.calls, ['EURUSD']);
 });
 
 test('ewmaBeta and oosCut: a known linear link gives its beta, and a hedge is scored only on days it had not seen', () => {

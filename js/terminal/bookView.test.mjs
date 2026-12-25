@@ -115,7 +115,7 @@ test('flowSvg draws every live card (no top-N), isolates a currency, and marks c
 
 // ── the scenario map ──
 const SCEN = {
-  ok: true, full: true,
+  ok: true, full: true, names: ['EURUSD', 'AUDJPY', 'EURAUD', 'EURJPY', 'GBPJPY', 'NQ', 'GOLD'],
   scenarios: [
     { key: 'carry_unwind', label: 'Carry unwind', ok: true, book: { pnl: -3.1, pnlPct: -0.5, worst: [{ name: 'EURJPY', pnl: -1.5 }, { name: 'GBPJPY', pnl: -0.8 }, { name: 'AUDJPY', pnl: -1.2 }], best: [{ name: 'EURUSD', pnl: 0.4 }], missing: ['GOLD'] } },
     { key: 'usd_up_2', label: 'Dollar +2%', ok: true, book: { pnl: 0.6, pnlPct: 0.1, worst: [{ name: 'EURJPY', pnl: -0.2 }], best: [{ name: 'EURUSD', pnl: 0.8 }], missing: [] } },
@@ -141,6 +141,10 @@ test('scenarioMatrix: cells from the engine\'s lists, absent = 0 only with full=
   // without full=1 a card the endpoint did not list is "not listed", never zero
   const part = scenarioMatrix({ ...SCEN, full: false }, BOOK);
   assert.equal(part.rows[0].cells.EURAUD, null);
+  // a card the feed never measured is not a zero (2026-12-25: seven published calls read 0 against a feed built on eleven other cards)
+  const other = scenarioMatrix({ ...SCEN, names: ['EURJPY', 'GBPJPY', 'AUDJPY'] }, { ...BOOK, SILVER: card('SHORT', 1) });
+  assert.equal(other.rows[0].cells.SILVER, null); assert.equal(other.rows[0].cells.EURAUD, null); assert.equal(other.rows[0].cells.EURJPY, -1.5);
+  assert.equal(scenarioMatrix({ ...SCEN, names: undefined }, BOOK).rows[0].cells.EURAUD, null, 'a feed that does not say what it covers is not trusted for a zero');
 });
 
 test('matrixHtml: sticky first and book columns, a flag on the clustered row, escaped labels, no NaN', () => {
@@ -212,4 +216,14 @@ test('rankHistory: days oldest first, top/bottom marks, rolling mean Spearman an
   assert.match(html, /▲4/); assert.ok(!/NaN|undefined/.test(html));
   assert.equal(rankHistory([]).days, 0); assert.match(rankHeatHtml(rankHistory([])), /No scored day/);
   assert.match(rankColour(1, 8), /^rgba\(var\(--uprgb\)/); assert.match(rankColour(8, 8), /^rgba\(var\(--dnrgb\)/);
+});
+
+test('bookIntel on the published calls: one book, named, the core risk state, and no currency view made out of metals', () => {
+  const pc = (call, score) => ({ call, rating: call === 'LONG' || call === 'SHORT' ? call : 'FLAT', score, tag: 'U' });
+  const cards = { NQ: pc('LONG', 0.6), SPX500: pc('LONG', 0.5), GOLD: pc('SHORT', -0.7), SILVER: pc('SHORT', -0.6), PLATINUM: pc('SHORT', -0.5), EURUSD: pc('FLAT', 0.1) };
+  const run = { head: { ok: true, book: { global: { tone: 'mixed', toneFrom: 'core risk state' }, currencies: { USD: { bias: -1 } }, instruments: BOOK } }, debate: { global: { view: { tone: 'risk_off', conviction: 'high' } }, currency: { view: { currencies: { USD: { bias: 2 } } } } } };
+  const x = bookIntel({ run, cards }), all = x.bullets.join(' ') + x.tiles.map(t => `${t.k} ${t.v} ${t.s}`).join(' ');
+  assert.match(x.bullets[0], /^One book is measured here: the 5 published calls, 3 bearish on metals and 2 bullish on stock indices, one equal unit each\. They are calls, not positions\./);
+  assert.equal(x.tiles[0].k, 'Risk state'); assert.equal(x.tiles[0].s, 'the core risk state'); assert.doesNotMatch(all, /high conviction|EURJPY|GBPJPY/);
+  assert.match(x.tiles[1].v, /USD 3/); assert.match(x.tiles[1].s, /priced in dollars: none of the calls is on a currency/); assert.doesNotMatch(all, /against the currency view:/i);
 });

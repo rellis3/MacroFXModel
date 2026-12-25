@@ -20,7 +20,7 @@ ${BLOCK('panel.ov.book')}${BLOCK('panel.ov.playbooks')}${BLOCK('panel.ov.movedwh
 <div class="ov-more" id="ovmore"><button type="button" class="ov-more-btn" data-ovmore>More on the day</button><div class="ov-more-body" id="ovmorebody">${BLOCK('panel.ov.hero', '<div class="card hero"><div class="hhead"><span class="lbl">The desk\'s world · 2026-11-16</span><h2>USD strongest, NZD weakest</h2></div></div>')}${BLOCK('panel.ov.booktape')}${BLOCK('panel.ov.bookintel', '<div id="bkintel">book intel</div>')}
 <div class="grid g2" id="g-col">${BLOCK('panel.ov.strength')}${BLOCK('panel.ov.exposure')}${BLOCK('panel.ov.record')}</div>
 ${BLOCK('panel.ov.week')}<div id="xo">${BLOCK('panel.ov.riskstate')}${BLOCK('panel.ov.em')}${BLOCK('panel.ov.alerts')}${BLOCK('panel.ov.ccystrength')}${BLOCK('panel.ov.priceread')}</div>${BLOCK('panel.ov.dayshape')}
-${BLOCK('panel.ov.tradewatch')}${BLOCK('panel.ov.riskwarn')}</div></div>`;
+${BLOCK('panel.ov.riskwarn')}</div></div>`;
 
 function setup({ isOn = () => true, hash = '', saved = null, hero = null, phone = false } = {}) {
   const doc = makePage();
@@ -143,11 +143,11 @@ test('the remembered section opens on the next visit; a #overview/ address wins 
   assert.equal(pressed(setup({ saved: 'risk' }).sec, 'risk'), 'true');
   const b = setup({ saved: 'risk', hash: '#overview/desk' });
   assert.equal(pressed(b.sec, 'desk'), 'true');
-  assert.ok(b.shown('panel.ov.tradewatch') && !b.shown('panel.ov.book'));
+  assert.ok(b.shown('panel.ov.record') && !b.shown('panel.ov.book'));
 });
 
 test('a section whose blocks are all off for the session is not offered; with one section left there is no pill row, no fold bar and nothing is hidden', () => {
-  const deskOff = new Set(['panel.ov.record', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.alerts']);   // what a desk login does not get
+  const deskOff = new Set(['panel.ov.record', 'panel.ov.playbooks', 'panel.ov.alerts']);   // what a desk login does not get
   const a = setup({ isOn: id => !deskOff.has(id) });
   assert.equal(a.sec.querySelectorAll('[data-ovsub]').length, 5, 'The desk keeps book intelligence, so it is still offered');
   const keep = new Set(['panel.ov.book', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire', 'panel.ov.hero']);
@@ -174,7 +174,7 @@ test('keys: arrows move along the pills, Home and End jump, and the arrow keys a
   const e = doc.fire('keydown', pill('today'), { key: 'ArrowLeft' });
   assert.equal(e.defaultPrevented, true);
   assert.equal(pressed(sec, 'desk'), 'true');
-  assert.ok(open().includes('panel.ov.tradewatch'));
+  assert.ok(open().includes('panel.ov.record'));
 });
 
 test('the hook: openOverviewSection takes a section id or a block id, and opens the Overview tab first', () => {

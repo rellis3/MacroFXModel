@@ -5,7 +5,7 @@
  *                  window, the side that offsets, how often the sign held over the last year (with the p10-p90 band of
  *                  the rolling correlation), the min-variance ratio, the variance it would have removed in-window
  *                  (r²), and the carry of the hedge leg where the policy-rate gap is known (/api/carry-vol).
- *   Book hedge     the desk book's biggest net currency exposure (/api/desk-run, as the terminal already loads it) and
+ *   Book hedge     the biggest net currency exposure of the published calls on currency pairs (one equal unit each, js/publishedBook.js) and
  *                  the instruments that have moved against it. Read-only and descriptive.
  *
  *   Today          the same market and side, for a hedge held one session (08:00-17:00 London): partners ranked by in-session
@@ -22,6 +22,8 @@
 import * as M from './corrMath.js';
 import { chipsFor } from './corrEvidence.js';
 import { rankToday, ccysOf } from '../hedgeTodayCore.js';
+import { EQUAL_SIZE, equalCards, publishedExposure } from '../publishedBook.js';
+import { netExposure } from '../deskExposure.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fin = v => v != null && Number.isFinite(v);
@@ -35,6 +37,12 @@ const H = { target: null, side: 1, inv: false, carry: null, today: null, todayEr
 export function bookCards(D) {
   const cards = D?.cards ?? D?.run?.head?.book?.instruments ?? {};
   return Object.entries(cards).filter(([, c]) => DIR[c?.rating]).map(([id, c]) => ({ id, side: DIR[c.rating], size: +c.size || 0 })).sort((a, b) => b.size - a.size);
+}
+/** The published currency-pair calls as an exposure ({ after: { CCY: net } }, one equal unit each); null when no call is on a currency pair (there is then
+ *  no currency exposure to offset: a gold call counts on the dollar only because gold is priced in it). */
+export function callsExposure(cards) {
+  const fx = publishedExposure(cards).fx; if (!fx.length) return null;
+  const eq = equalCards(cards); return { after: netExposure(Object.fromEntries(fx.map(n => [n, eq[n]]))).net, calls: fx };
 }
 /** Carry of holding `id` on `side` (annual %, policy-rate gap) from /api/carry-vol's rates; null for non-FX. */
 export function carryOf(id, side, cv) {
@@ -112,7 +120,7 @@ export function html(S, { win = 60, book: D = {}, winPills = () => '' } = {}) {
   if (H.side < 0) rows = rows.map(r => ({ ...r, side: r.side === 'long' ? 'short' : 'long' }));   // hedging a short flips every leg
   const opt = (id, lab) => `<option value="${esc(id)}"${id === H.target ? ' selected' : ''}>${esc(lab)}</option>`;
   const bookNote = book.length ? '' : '<option disabled>(no live book cards)</option>';
-  const exp = D?.run?.head?.book?.exposure, bh = exp ? M.bookHedges(S, exp, S.ids, { w: win }) : null;
+  const exp = callsExposure(D?.cards), bh = exp ? M.bookHedges(S, exp, S.ids, { w: win }) : null;
   return `<div class="ct-bar">${winPills(win)}</div>
 ${todayHtml(S, H.today, { err: H.todayErr })}
 <div class="ct-grid">
@@ -123,17 +131,21 @@ ${todayHtml(S, H.today, { err: H.todayErr })}
 <p class="tt-sum">Hedges for being <b>${H.side > 0 ? 'long' : 'short'} ${name(H.target)}</b> over the last ${esc(win)} days.</p>
 <div id="ct-hlist">${listHtml(rows.slice(0, 12), { cv: H.carry, w: win })}</div>
 <p class="tt-note">Bar: today's ${esc(win)}-day correlation (purple = moves with it, gold = moves against it); the shaded band is where that correlation sat 80% of the time over the last year. "held" = share of those windows with today's sign. "ratio" = the min-variance hedge size, "ewma" = the same size from a recency-weighted fit, "held up" = the variance the ratio really removed on the last 250 days it had not seen (against "cuts", which is in-window), "cuts" = the variance it would have removed in-window. Past co-movement only.</p>${chipsFor('hedges')}</div>
-<div class="card"><div class="ch"><span class="lbl">Book hedge</span><span class="r"><span class="chip">descriptive · read-only</span></span></div>${bookHedgeHtml(bh, exp, win)}</div>
+<div class="card"><div class="ch"><span class="lbl">Book hedge</span><span class="r"><span class="chip">descriptive · read-only</span></span></div>${bookHedgeHtml(bh, exp, win, D?.cards)}</div>
 </div>`;
 }
 
-export function bookHedgeHtml(bh, exp, win) {
-  if (!exp) return `<p class="muted">No desk book loaded today, so there is no exposure to offset.</p>${chipsFor('bookHedge')}`;
-  if (!bh) return `<p class="muted">The book has no net currency exposure among the eight currencies.</p>${chipsFor('bookHedge')}`;
+export function bookHedgeHtml(bh, exp, win, calls = null) {
+  if (!exp) {
+    const x = publishedExposure(calls), kinds = x.groups.map(g => `${g.n} on ${g.key} (${g.names.join(', ')})`).join(', ');
+    return `<p class="muted">${!x.n ? 'The bias system has no call either way right now, so there is nothing to offset.'
+      : `None of the ${x.n} published call${x.n === 1 ? '' : 's'} is on a currency pair: ${esc(kinds)}. So there is no currency exposure to offset. To see what has moved against one of them, pick it in the hedge finder.`}</p>${chipsFor('bookHedge')}`;
+  }
+  if (!bh) return `<p class="muted">The published currency-pair calls (${esc((exp.calls ?? []).join(', '))}) cancel out: no net exposure among the eight currencies.</p>${chipsFor('bookHedge')}`;
   const capped = exp.before && fin(exp.before[bh.ccy]) && exp.before[bh.ccy] !== bh.net ? ` (${sg(exp.before[bh.ccy], 1)} before the ±${esc(exp.cap)} cap)` : '';
   return `<p class="tt-sum">Biggest net exposure: <b>${bh.net > 0 ? 'long' : 'short'} ${esc(bh.ccy)} ${sg(bh.net, 1)}</b>${esc(capped)}.</p>
-<p class="muted">Read as the ${esc(bh.ccy)} basket (against the other seven), ${bh.net > 0 ? 'long' : 'short'}. These are the markets that have moved against that over the last ${esc(win)} days. Pairs that contain ${esc(bh.ccy)} are left out: trading those cuts the exposure rather than hedging it.</p>
-${listHtml(bh.rows.slice(0, 8), { cv: H.carry, w: win })}<p class="tt-note">What has offset this exposure, not a trade the desk has made. Tested on a 26-year proxy book: holding the top row daily cut the daily 5% tail by about 9% but not the drawdowns, cost about 0.06 Sharpe in spreads, did nothing for USD or JPY exposures, and the currency's own USD pair cut the tail more. The book itself is on Overview.</p>${chipsFor('bookHedge')}`;
+<p class="muted">From ${exp.calls ? `the currency-pair calls (${esc(exp.calls.join(', '))}): ${EQUAL_SIZE}` : 'the book'}. Read as the ${esc(bh.ccy)} basket (against the other seven), ${bh.net > 0 ? 'long' : 'short'}. These are the markets that have moved against that over the last ${esc(win)} days. Pairs that contain ${esc(bh.ccy)} are left out: trading those cuts the exposure rather than hedging it.</p>
+${listHtml(bh.rows.slice(0, 8), { cv: H.carry, w: win })}<p class="tt-note">What has offset this exposure, not a trade anyone has made. Tested on a 26-year proxy book: holding the top row daily cut the daily 5% tail by about 9% but not the drawdowns, cost about 0.06 Sharpe in spreads, did nothing for USD or JPY exposures, and the currency's own USD pair cut the tail more. The calls themselves are on Overview.</p>${chipsFor('bookHedge')}`;
 }
 
 /** After the HTML is in: fetch the carry rates once, then redraw. */
