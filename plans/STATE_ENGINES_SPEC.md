@@ -83,7 +83,7 @@ Layer 3 keys. "Fold in" = existing code that becomes a component, unchanged. Eff
 
 | # | Engine key | Fold in | New components needed | Effort |
 |---|---|---|---|---|
-| 1 | `state-horizon` Signal against noise | `/api/autocorrelation`, core `market-stats`, fill-realism and cost studies | signal-to-noise band per horizon (takes an edge estimate as input, claims none); cost drag per book; effective number of bets | L |
+| 1 | `state-horizon` Signal against noise | `/api/autocorrelation`, core `market-stats`, fill-realism and cost studies | signal-to-noise band per horizon (takes an edge estimate as input, claims none); **tested 2026-12-25 (`snr-state`)**: the share of moves explained by yield, dollar and risk carries over (validated in sample), clean or choppy price does not at a day or week (null), so path is description only; cost drag per book; effective number of bets | L |
 | 2 | `state-flow-chain` Capital flow chain | `js/flowChain.js`, `/api/state` tiers and "who moved first", `/api/lead-lag` | shock origin (the level today's move entered at); coherence (which level dissents). Lead claims stay out: `credit-leads-equities` and `move-leads-vix` are null | L |
 | 3 | `state-policy` Policy and its pricing | core `cb-pricing`, core `cb-language`, core `yield-2y`, `/api/fed-path`, `/api/policy-rates` | policy gap (dots against the priced path); corridor position (effective rate against IORB and RRP) | S |
 | 4 | `state-liquidity` Liquidity and funding | `js/stateLiquidity.js`, `js/netLiquidity.js`, `js/fundingRead.js`, core `tga`, `/api/xccy-basis`, `/api/liquidity-board` | none: this is consolidation. Net liquidity stays a condition (underpowered as a signal) | S |

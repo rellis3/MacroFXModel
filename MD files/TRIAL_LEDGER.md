@@ -10,16 +10,16 @@ Generated 2026-12-25.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **892** |
-| validated | 217 |
-| null | 379 |
-| underpowered | 296 |
+| claims tested (validated + null + underpowered) | **897** |
+| validated | 218 |
+| null | 381 |
+| underpowered | 298 |
 | context (base rates, descriptions: not counted as tests) | 128 |
-| pre-registrations with no banked verdict (below) | 32 |
+| pre-registrations with no banked verdict (below) | 33 |
 
-**What the count says (Lesson 02 §05).** If none of the 892 claims were real, tests at the usual 5% size would still pass
-about **44.6** of them by luck. 217 passed, so most passes are unlikely to be luck alone, but
-**roughly 45 of the 217 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 897 claims were real, tests at the usual 5% size would still pass
+about **44.9** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
+**roughly 45 of the 218 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -1047,6 +1047,11 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-25 | profile-levels-suite-naked | price | underpowered | forge/PROFILE_LEVELS_SUITE_PREREG.md |
 | 2026-12-25 | profile-levels-suite-reject | price | null | forge/PROFILE_LEVELS_SUITE_PREREG.md |
 | 2026-12-25 | profile-levels-suite-size | price | underpowered | forge/PROFILE_LEVELS_SUITE_PREREG.md |
+| 2026-12-25 | snr-state-drivers | macro | validated | forge/SNR_STATE_PREREG.md |
+| 2026-12-25 | snr-state-path | price | null | forge/SNR_STATE_PREREG.md |
+| 2026-12-25 | snr-state-path-slow | price | underpowered | forge/SNR_STATE_PREREG.md |
+| 2026-12-25 | snr-state-rules | price | null | forge/SNR_STATE_PREREG.md |
+| 2026-12-25 | snr-state-rules-quarter | price | underpowered | forge/SNR_STATE_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -1075,6 +1080,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/RULE_A_BOOK_FORWARD_PREREG.md`: rule-a-book-forward: forward record of rule A on the chosen lines, alongside the portfolio book, as one combin
 - `forge/RUSSELL_FED_PATH_LEAD_PREREG.md`: russell-fed-path-lead — does the Russell 2000's relative return lead the fed path, or only move with it?
 - `forge/SIGNAL_JOURNAL_PREREG.md`: Signal Journal — live alerts with stated odds, tracked forward (Lesson 01 card 10, Lesson 16)
+- `forge/SNR_STATE_DRIVERS_FORWARD_PREREG.md`: snr-state-drivers-forward: does the driver state still carry over on data that did not exist when it was froze
 - `forge/SPREAD_SLOPE_FX_PREREG.md`: spread-slope-fx — Does the yield spread move the currency only when hedging the bond trade is unattractive?
 - `forge/SPX_USDCHF_NEXT_DAY_PREREG.md`: spx-usdchf-next-day — after a strong US stock day, does USD/CHF fall the next day?
 - `forge/STRADDLE_PAPER_PREREG.md`: Paper straddle book (options stage 2): pre-registration

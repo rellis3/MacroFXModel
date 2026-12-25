@@ -86,3 +86,11 @@ The true ratio (that needs the true edge). Direction. Any entry, stop or positio
 - **Underpowered** → shown as "not known", never as "no effect".
 
 ## Amendments
+
+### A1 — 2026-12-25 — POST-HOC (results seen)
+Independent audit faults, fixed and rerun with the scrambled draws. No verdict changed.
+- Drivers: a day missing any input is now added to the next day instead of dropped, and gaps over 7 days are left out (main gaps moved from +31.7 / +39.9pp to +32.9 / +40.4pp).
+- Four false session-open steps in the roll-adjusted ZN file set to zero (2016-09-12, 2022-12-13, 2023-04-17, 2023-06-14).
+- Descriptive only: weekend financing on day holds, driver costs on the right scale, a true current-state table (`now.csv`).
+- Not disclosed above: Swiss 2-year yields end 2025-07-31; AUDNZD uses the Australian yield alone, because the stand-in would cancel.
+- Banked under five ids, not three, because verdict words differ by horizon.

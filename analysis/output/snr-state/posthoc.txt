@@ -1,0 +1,107 @@
+all three                month    main high 0.520 low 0.191 gap +0.329 [+0.278,+0.377] rule -0.074 [-0.152,+0.001] medR2 0.48
+all three                month    held high 0.403 low 0.286 gap +0.118 [+0.063,+0.169] rule +0.007 [-0.070,+0.088] medR2 0.26
+all three                quarter  main high 0.562 low 0.158 gap +0.404 [+0.331,+0.473] rule -0.131 [-0.246,-0.007] medR2 0.48
+all three                quarter  held high 0.467 low 0.241 gap +0.226 [+0.135,+0.304] rule -0.142 [-0.299,+0.001] medR2 0.26
+yield + risk, no dollar  month    main high 0.517 low 0.255 gap +0.262 [+0.220,+0.306] rule -0.071 [-0.137,-0.005] medR2 0.21
+yield + risk, no dollar  month    held high 0.384 low 0.264 gap +0.120 [+0.064,+0.175] rule +0.038 [-0.045,+0.120] medR2 0.17
+yield + risk, no dollar  quarter  main high 0.585 low 0.244 gap +0.341 [+0.261,+0.415] rule -0.160 [-0.257,-0.070] medR2 0.21
+yield + risk, no dollar  quarter  held high 0.439 low 0.239 gap +0.200 [+0.097,+0.295] rule -0.074 [-0.226,+0.086] medR2 0.17
+yield only               month    main high 0.466 low 0.263 gap +0.203 [+0.157,+0.244] rule -0.040 [-0.112,+0.034] medR2 0.07
+yield only               month    held high 0.385 low 0.238 gap +0.147 [+0.088,+0.202] rule +0.043 [-0.040,+0.132] medR2 0.04
+yield only               quarter  main high 0.531 low 0.253 gap +0.278 [+0.213,+0.340] rule -0.128 [-0.240,-0.017] medR2 0.07
+yield only               quarter  held high 0.388 low 0.168 gap +0.220 [+0.121,+0.317] rule -0.003 [-0.211,+0.201] medR2 0.04
+dollar only              month    main high 0.534 low 0.171 gap +0.363 [+0.305,+0.417] rule -0.073 [-0.146,-0.005] medR2 0.30
+dollar only              month    held high 0.497 low 0.314 gap +0.183 [+0.126,+0.235] rule -0.091 [-0.200,+0.011] medR2 0.08
+dollar only              quarter  main high 0.569 low 0.145 gap +0.425 [+0.341,+0.497] rule -0.080 [-0.217,+0.052] medR2 0.30
+dollar only              quarter  held high 0.588 low 0.268 gap +0.320 [+0.238,+0.388] rule -0.133 [-0.300,+0.030] medR2 0.08
+risk only                month    main high 0.533 low 0.234 gap +0.298 [+0.244,+0.350] rule -0.071 [-0.149,+0.008] medR2 0.09
+risk only                month    held high 0.423 low 0.300 gap +0.123 [+0.048,+0.193] rule +0.002 [-0.088,+0.082] medR2 0.09
+risk only                quarter  main high 0.598 low 0.200 gap +0.398 [+0.309,+0.484] rule -0.124 [-0.257,+0.005] medR2 0.09
+risk only                quarter  held high 0.493 low 0.318 gap +0.176 [+0.040,+0.289] rule -0.147 [-0.256,-0.030] medR2 0.09
+thirds from last 3 years month: high 0.481 low 0.229 gap +0.252 [+0.204,+0.306]
+thirds from last 3 years quarter: high 0.532 low 0.223 gap +0.308 [+0.234,+0.384]
+       median   min   max
+later                    
+63       0.39 -0.09  0.60
+126      0.29 -0.04  0.56
+252      0.21 -0.04  0.45
+504      0.04 -0.23  0.28
+month gap inside each third of the asset's own volatility: [np.float64(0.299), np.float64(0.292), np.float64(0.362)]
+quarter gap inside each third of the asset's own volatility: [np.float64(0.35), np.float64(0.346), np.float64(0.464)]
+         hor     sym     n   held  persist   rule
+152    month  AUDUSD  5069  False    0.438  0.073
+153    month    DE30  1978  False    0.162 -0.074
+154    month  EURUSD  5203  False    0.295 -0.120
+155    month  GBPUSD  5189  False    0.387 -0.073
+156    month    GOLD  4557  False    0.377 -0.273
+157    month      NQ  5299  False    0.307 -0.006
+158    month  NZDUSD  5069  False    0.480 -0.175
+159    month  SPX500  5299  False    0.385 -0.016
+160    month   UK100  1947  False    0.128  0.043
+161    month   US10Y  5309  False    0.216 -0.068
+162    month  USDCAD  5187  False    0.340 -0.177
+163    month  USDCHF  4856  False    0.096 -0.121
+164    month  USDJPY  4970  False    0.255 -0.011
+165    month     WTI  1859  False    0.109 -0.182
+166    month  AUDCAD  1884   True    0.239  0.363
+167    month  AUDCHF  1579   True   -0.063 -0.222
+168    month  AUDJPY  1781   True   -0.076  0.092
+169    month  AUDNZD  1957   True    0.012  0.057
+170    month  CADCHF  1554   True    0.123 -0.119
+171    month  CADJPY  1763   True    0.204  0.065
+172    month  CHFJPY  1494   True    0.204  0.051
+173    month  COPPER  1859   True   -0.023 -0.148
+174    month  EURAUD  1930   True   -0.059  0.059
+175    month  EURCAD  1896   True    0.146 -0.159
+176    month  EURCHF  1617   True    0.187 -0.162
+177    month  EURGBP  1921   True   -0.025  0.022
+178    month  EURJPY  1806   True   -0.002 -0.025
+179    month  EURNZD  1930   True    0.039 -0.014
+180    month  GBPAUD  1907   True    0.009  0.191
+181    month  GBPCAD  1872   True    0.048 -0.104
+182    month  GBPCHF  1589   True    0.114  0.040
+183    month  GBPJPY  1793   True    0.158 -0.050
+184    month  GBPNZD  1907   True   -0.023  0.211
+185    month  NZDCAD  1884   True   -0.099  0.145
+186    month  NZDJPY  1780   True   -0.018  0.146
+187    month  SILVER  1859   True    0.213 -0.274
+188    month  US2000  1900   True    0.098  0.170
+189    month    US30  1900   True    0.012  0.066
+190  quarter  AUDUSD  5027  False    0.575  0.155
+191  quarter    DE30  1936  False    0.074 -0.374
+192  quarter  EURUSD  5161  False    0.443 -0.106
+193  quarter  GBPUSD  5147  False    0.522 -0.127
+194  quarter    GOLD  4515  False    0.458 -0.620
+195  quarter      NQ  5257  False    0.434 -0.208
+196  quarter  NZDUSD  5027  False    0.471 -0.085
+197  quarter  SPX500  5257  False    0.556 -0.172
+198  quarter   UK100  1905  False    0.138 -0.304
+199  quarter   US10Y  5267  False    0.329 -0.120
+200  quarter  USDCAD  5145  False    0.298  0.032
+201  quarter  USDCHF  4814  False    0.040 -0.116
+202  quarter  USDJPY  4928  False    0.355 -0.002
+203  quarter     WTI  1817  False    0.016  0.175
+204  quarter  AUDCAD  1842   True    0.394  0.170
+205  quarter  AUDCHF  1537   True    0.080 -0.443
+206  quarter  AUDJPY  1739   True   -0.028 -0.450
+207  quarter  AUDNZD  1915   True    0.009  0.264
+208  quarter  CADCHF  1512   True    0.277 -0.313
+209  quarter  CADJPY  1721   True    0.233  0.115
+210  quarter  CHFJPY  1452   True    0.250  0.228
+211  quarter  COPPER  1817   True   -0.126 -0.223
+212  quarter  EURAUD  1888   True   -0.074  0.009
+213  quarter  EURCAD  1854   True    0.314 -0.265
+214  quarter  EURCHF  1575   True    0.332  0.317
+215  quarter  EURGBP  1879   True    0.045  0.177
+216  quarter  EURJPY  1764   True    0.094 -0.107
+217  quarter  EURNZD  1888   True    0.267 -0.391
+218  quarter  GBPAUD  1865   True   -0.147  0.219
+219  quarter  GBPCAD  1830   True    0.129  0.370
+220  quarter  GBPCHF  1547   True    0.197 -0.192
+221  quarter  GBPJPY  1751   True    0.116  0.006
+222  quarter  GBPNZD  1865   True    0.054  0.059
+223  quarter  NZDCAD  1842   True    0.122  0.217
+224  quarter  NZDJPY  1738   True    0.261 -0.458
+225  quarter  SILVER  1817   True    0.290 -0.750
+226  quarter  US2000  1858   True    0.214 -0.596
+227  quarter    US30  1858   True    0.119 -0.530

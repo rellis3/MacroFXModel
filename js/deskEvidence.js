@@ -23,6 +23,41 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'snr-state-drivers', domain: 'macro', verdict: 'validated', date: '2026-12-25', doc: 'forge/SNR_STATE_PREREG.md', also: ['analysis/output/snr-state/RESULTS.md'],
+    claim: 'How much of an asset\'s daily move its macro drivers (2-year yield gap, dollar, risk appetite) explain over the last 63 sessions says whether they will explain a lot or a little over the next month and quarter',
+    result: 'Validated in sample, pre-registered, 2 of 2 cells. 14 markets, 2003 to 2026-10. The next month is in the asset\'s own top third for driver share 52.0% of the time after a high state against 19.1% after a low one, +32.9pp [+28.0, +37.8]; next quarter 56.2% against 15.9%, +40.4pp [+32.9, +47.7]; bars 7 and 11pp. Weaker on 24 held-out markets: +11.7pp [+6.1, +17.5] and +22.6pp [+13.7, +31.2]. Post hoc: +26 / +34pp without the dollar, +25 / +31pp with thirds from the last three years only, so part is slow drift. Independent audit: faults fixed, verdict unchanged.',
+    use: 'A page may say whether an asset is currently led by its macro drivers, and that this tends to carry over for a month or a quarter. It is a same-day link: it gives no direction, does not say a driver leads price, and did not improve a trend or fade rule. Forward record: snr-state-drivers-forward.',
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY', 'GOLD', 'NQ', 'SPX500', 'DE30', 'UK100', 'WTI'],
+  },
+  {
+    id: 'snr-state-path', domain: 'price', verdict: 'null', date: '2026-12-25', doc: 'forge/SNR_STATE_PREREG.md', also: ['analysis/output/snr-state/RESULTS.md'],
+    claim: 'An asset that has travelled cleanly (net move large against its own noise) over the last 63 sessions is more likely to travel cleanly over the next day or week than one that has been noisy',
+    result: 'Null, pre-registered, 2 of 2 cells, powered. 14 markets, 15-minute and hourly steps, 2015/2016 to 2026-12-23. Next day clean 33.8% after a clean state, 33.3% after a noisy one, +0.5pp [-0.6, +1.7], bar 6pp; next week 32.8% against 35.0%, -2.2pp [-4.2, -0.3], bar 7pp. A planted regime with a true signal-to-noise ratio of 1 shows 12 and 10pp through the same code. Coin-toss prices give 33.3%. Independent audit: verdict unchanged.',
+    use: 'A clean, choppy or signal-to-noise reading taken from price may describe the past window only. Do not say it tells you what kind of day or week comes next.',
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY', 'GOLD', 'NQ', 'SPX500', 'DE30', 'UK100', 'WTI'],
+  },
+  {
+    id: 'snr-state-path-slow', domain: 'price', verdict: 'underpowered', date: '2026-12-25', doc: 'forge/SNR_STATE_PREREG.md', also: ['analysis/output/snr-state/RESULTS.md'],
+    claim: 'An asset that has travelled cleanly over the last 63 sessions is more likely to travel cleanly over the next month or quarter',
+    result: 'Underpowered by design, 2 of 2 cells: a planted regime with a true ratio of 1 was not detectable at these horizons, stated before the run. Estimates lean the other way: month -5.7pp [-8.4, -2.7], quarter -7.1pp [-10.7, -3.5], bars 10pp, and smaller on held-out markets (-2.6 and -0.7pp).',
+    use: 'No claim either way about monthly or quarterly trendiness carrying over. Do not say a clean quarter leads to another.',
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY', 'GOLD', 'NQ', 'SPX500', 'DE30', 'UK100', 'WTI'],
+  },
+  {
+    id: 'snr-state-rules', domain: 'price', verdict: 'null', date: '2026-12-25', doc: 'forge/SNR_STATE_PREREG.md', also: ['analysis/output/snr-state/RESULTS.md'],
+    claim: 'A trend rule (go with the last window, hold the next) earns more, or a fade less, after a clean or driver-led state than after a noisy one, at a day, a week and a month',
+    result: 'Null, pre-registered, 4 of 4 cells, powered. Trend after clean minus after noisy, in expected window moves before costs: path day -0.019 [-0.047, +0.009], week +0.031 [-0.013, +0.073], month -0.032 [-0.094, +0.032]; driver state, month -0.074 [-0.150, +0.003]; bars 0.10 / 0.15 / 0.21 / 0.20. After spread and financing no state has a trend or fade result above zero with an interval excluding zero.',
+    use: 'Do not use a signal-to-noise or driver-led state to switch between following and fading, or to size either. Only the simplest one-window rules were tested.',
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY', 'GOLD', 'NQ', 'SPX500', 'DE30', 'UK100', 'WTI'],
+  },
+  {
+    id: 'snr-state-rules-quarter', domain: 'price', verdict: 'underpowered', date: '2026-12-25', doc: 'forge/SNR_STATE_PREREG.md', also: ['analysis/output/snr-state/RESULTS.md'],
+    claim: 'The same trend rule differs by state at a quarter horizon',
+    result: 'Underpowered, 2 of 2 cells. Path +0.081 [-0.047, +0.209], sign flips between halves and in held-out markets; driver state -0.131 [-0.241, -0.018], Holm p 0.19, MDE 0.21 against a bar of 0.20.',
+    use: 'No claim either way at a quarter. The driver reading leans to trends doing worse when drivers explain more, which is not established.',
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY', 'GOLD', 'NQ', 'SPX500', 'DE30', 'UK100', 'WTI'],
+  },
+  {
     id: 'profile-levels-suite-reject', domain: 'price', verdict: 'null', date: '2026-12-25', doc: 'forge/PROFILE_LEVELS_SUITE_PREREG.md', also: ['analysis/output/profile-levels-suite/RESULTS.md'],
     claim: 'On first touch, price rejects a prior-session POC, a prior value area edge, or a prior-week POC or value edge more often than a made-up line nearby touched at the same hour and distance',
     result: 'Null, pre-registered, 4 of 4 cells, all powered. NQ, ES, gold, euro and crude futures, real volume, 2015 to 2026-12-23. 0.25 sigma back before 0.25 through, real minus made-up lines: prior POC +0.8pp [-0.6, +2.2] n 6,899; prior value edges -1.0pp [-1.9, -0.1] n 14,802; weekly POC -1.2pp [-3.6, +1.2] n 1,569; weekly edges +0.9pp [-0.9, +2.7] n 3,142; bars 3 to 5pp. 0 of 489 splits by market, session, weekday, volatility, trend, speed, side, touch number or age survive correction. Descriptive: at 0.10 sigma the prior POC holds 51.2% against 48.7%, repeated on seven held-out markets (+2.8pp), far too small to pay a cost. Independent audit: four small faults fixed, verdicts unchanged.',
@@ -7180,6 +7215,11 @@ const POWER = {
   'vwap-return-clock-pull-nq': { n: '1,369 sessions (6,639 stretches)', note: 'MDE 2.2 points vs bar 3' },
   'vwap-return-clock-pull': { n: '1,390 GC / 1,382 6E sessions', note: 'MDE 2.9 / 2.5 points vs bar 3; the intervals contain the bar' },
   'vwap-pullback-nq-es': { n: '641 NQ / 638 ES sessions, one trade each', note: 'MDE 0.074 / 0.138 (NQ) and 0.065 / 0.141 (ES) vs bars 0.08 / 0.15 day-moves' },
+  'snr-state-drivers': { n: '24 years, 14 markets, about 90 non-overlapping quarters', note: 'MDE 9.2 / 13.9pp vs bars 7 / 11pp; estimates 32.9 / 40.4pp' },
+  'snr-state-path': { n: '10 to 12 years of sessions, 14 markets (23,463 / 22,123 rows)', note: 'MDE 2.4 / 6.0pp vs bars 6 / 7pp' },
+  'snr-state-path-slow': { n: '24 years, 14 markets, about 90 non-overlapping quarters', note: 'MDE 6.3 / 9.8pp vs 10pp, but a planted ratio of 1 was not found' },
+  'snr-state-rules': { n: '10 to 24 years of sessions, 14 markets', note: 'MDE 0.075 / 0.107 / 0.204 / 0.144 vs bars 0.10 / 0.15 / 0.21 / 0.20 window moves' },
+  'snr-state-rules-quarter': { n: '24 years, 14 markets, about 90 non-overlapping quarters', note: 'MDE 0.298 / 0.214 vs 0.21 / 0.20 window moves' },
   'profile-levels-suite-reject': { n: '144 calendar months (6,899 / 14,802 / 1,569 / 3,142 first touches)', note: 'MDE 2.6 / 1.8 / 4.7 / 3.5pp vs bars 3 / 3 / 5 / 4pp' },
   'profile-levels-suite-naked': { n: '144 calendar months (2,949 first touches)', note: 'MDE 4.1pp vs 3pp; 7.5% vs 6%; 0.082 vs 0.06 sigma' },
   'profile-levels-suite-size': { n: '144 calendar months (6,899 / 14,802 / 1,569 / 3,142 first touches)', note: 'MDE 6.0 / 3.8 / 10.8 / 7.9% vs bars 6 / 6 / 10.5 / 7%' },
