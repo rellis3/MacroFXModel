@@ -1074,7 +1074,7 @@ ${(() => {
   return chips.length ? `<div class="drv">${chips.join(' ')}</div>` : '';
 })()}
 ${(a.log ?? []).length ? `<table style="margin-top:6px"><tbody>${a.log.slice(0, 8).map(e => `<tr><td class="mono muted" style="width:96px">${esc(lt(Date.parse(e.at)))}</td><td>${e.text}${e.send ? '' : ` <span class="muted" style="font-size:11px">${heldTxt(e)}</span>`}</td></tr>`).join('')}</tbody></table>` : '<p class="muted" style="font-size:12px">No state changes yet: the first check records a baseline silently.</p>'}
-<p class="muted" style="font-size:12px">One Telegram line per state change, deduped and rate-limited. Context, not a signal.</p></div>`;
+<p class="muted" style="font-size:12px">One Telegram line per state change. A worse state goes at once; the rest at most every 6 hours per alert and 6 an hour, and a held one goes out later if it still stands. Context, not a signal.</p></div>`;
 }
 // The jobs-report read (/api/jobs-read, js/jobsReportRead.js): each country's latest employment report as one score, newest first
 function jobsReadHtml(j) {

@@ -42174,7 +42174,7 @@ async function _dalTick(trigger = 'poll') {
     st.state = next; st.log = _dal.appendLog(st.log, events);
     st.lastRun = { at: new Date(now).toISOString(), trigger, boards: Object.keys(boards), errors, events: events.length, sent: events.filter(e => e.send).length };
     await kv.put(_DAL_KV, JSON.stringify(st));   // saved before sending, so a restart never resends
-    if (events.some(e => e.send) && tgOn('deskAlerts') && state.tg?.token && state.tg?.chatId) for (const e of events.filter(x => x.send)) await sendTelegram(state.tg.token, state.tg.chatId, _dal.alertMessage(e));
+    if (events.some(e => e.send) && tgOn('deskAlerts') && state.tg?.token && state.tg?.chatId) for (const m of _dal.alertMessages(events)) await sendTelegram(state.tg.token, state.tg.chatId, m);
     if (events.length) console.log(`[desk-alerts] ${events.map(e => `${e.key} ${e.from}->${e.to}${e.send ? '' : ' (held)'}`).join(', ')}`);
     return { ok: true, ...st.lastRun };
   } catch (e) { console.warn('[desk-alerts]', e.message); return { ok: false, error: e.message, errors }; }
@@ -42228,7 +42228,7 @@ app.get('/api/desk-alerts', async (req, res) => {
     const st = await _dalLoad(), keys = st.state.keys ?? {};
     res.json({ ok: true, everyMin: _DAL_EVERY_MIN, muted: !tgOn('deskAlerts'), lastRun: st.lastRun, watching: Object.keys(keys).length,
       alerting: Object.entries(keys).filter(([k, v]) => !['normal', 'inside', 'ok', 'inline', 'calm'].includes(v.state) && !k.startsWith('cli:')).map(([k, v]) => ({ key: k, state: v.state, since: new Date(v.since).toISOString() })),
-      log: st.log.slice(0, Math.min(300, parseInt(req.query.n) || 40)), note: 'one message per state change, deduped (6 h per alert) and rate-limited (6 an hour); context, not a signal' });
+      log: st.log.slice(0, Math.min(300, parseInt(req.query.n) || 40)), note: 'one message per state change: a worse state goes at once, anything else at most every 6 h per alert and 6 an hour, and a held state that still stands goes out later; context, not a signal' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.post('/api/desk-alerts/run', async (req, res) => { if (deskSessionRole(req) !== 'owner') return res.status(403).json({ ok: false, error: 'owner only: a run can send Telegram notes' }); try { res.json(await _dalTick('manual')); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } });
