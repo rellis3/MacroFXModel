@@ -37,6 +37,8 @@ export const URLS = {
   dtsCash: query => `https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance${q(query)}`,
   /** Treasury daily par yield curve for one calendar year, CSV, newest row first (posted the same evening; FRED republishes it a day later as DGS1MO..DGS30). */
   treasuryParCurve: year => `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${year}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${year}&page&_format=csv`,
+  /** Treasury daily par REAL yield curve (TIPS), same file shape; FRED republishes the 10 YR column later as DFII10. */
+  treasuryRealCurve: year => `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${year}/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=${year}&page&_format=csv`,
   /** Treasury International Capital text files, file e.g. 'mfhhis01.txt'. */
   tic: file => `https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/${file}`,
   /** OFR financial stability monitor series by mnemonic. */

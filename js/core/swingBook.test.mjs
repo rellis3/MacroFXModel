@@ -1,6 +1,6 @@
 // node js/core/swingBook.test.mjs
 import assert from 'node:assert/strict';
-import { coreStore, VERSION, VERSIONS, QUALITY, businessDaysOld, changeZ, gapShock, dxyChange, lifecycle, updateBook, bookStats, review, nowcastY2, groupRisk, strengthIndex, thesisCheck, stopFor, sigmaPct, ASSETS, DXY_W, RULES, Y2_PROXY, NOISE_STOP, TIMING_KEYS } from './swingBook.js';
+import { coreStore, VERSION, VERSIONS, VOL_FAMILY, QUALITY, businessDaysOld, changeZ, gapShock, dxyChange, lifecycle, updateBook, bookStats, review, nowcastY2, groupRisk, strengthIndex, thesisCheck, stopFor, sigmaPct, ASSETS, DXY_W, RULES, Y2_PROXY, NOISE_STOP, TIMING_KEYS } from './swingBook.js';
 import { checkEnvelope } from './registry.js';
 import { horizonsOf } from './macroOutlook.js';
 import { decide as cardDecide } from './dayCard.js';
@@ -209,7 +209,7 @@ for (const a of Object.values(M)) if (a.call !== 'FLAT') { assert.equal(a.stop.b
 { const { createHash } = await import('node:crypto');
   assert.equal(o3.version, 'core-swingbook-3'); assert.equal(o3.data.version, undefined);
   assert.equal(createHash('sha256').update(JSON.stringify(o3)).digest('hex'), '43dbe9bd98017c0c5965eb45d019c42444bba6b1fb4606bf16031889e057cb54', 'core-swingbook-3 output changed'); }
-assert.equal(VERSION, 'core-swingbook-5'); assert.deepEqual(VERSIONS, ['core-swingbook-2', 'core-swingbook-3', 'core-swingbook-4', 'core-swingbook-5']);
+assert.equal(VERSION, 'core-swingbook-6'); assert.deepEqual(VERSIONS, ['core-swingbook-2', 'core-swingbook-3', 'core-swingbook-4', 'core-swingbook-5', 'core-swingbook-6']);
 assert.throws(() => coreStore(fixture, { now, today, version: 'core-swingbook-9' }), /unknown version/);
 // v4 differs from v3 only as intended: the commodity rules are shadow only (no vote), dxy20 is in-sample (I) on gold/silver, shadow (S) on platinum
 const o4 = coreStore(fixture, { now, today, version: 'core-swingbook-4' });
@@ -253,7 +253,7 @@ assert.equal(businessDaysOld('2026-12-04', '2026-12-05'), 0, 'a Saturday snapsho
 assert.equal(businessDaysOld(null, today), null); assert.equal(businessDaysOld('n/a', today), null);
 assert.ok(QUALITY.some(q => q.id === 'vFresh' && q.warn)); assert.equal(RULES.vMaxAgeBd, 1);
 { const { createHash } = await import('node:crypto');
-  const o5 = coreStore(fixture, { now, today }), A5 = o5.data.assets, A4 = o4.data.assets;
+  const o5 = coreStore(fixture, { now, today, version: 'core-swingbook-5' }), A5 = o5.data.assets, A4 = o4.data.assets;
   assert.equal(o5.version, 'core-swingbook-5'); assert.equal(o5.data.version, 'core-swingbook-5'); assert.deepEqual(checkEnvelope(o5), []);
   // the pin for v5 on this fixture (taken when v5 was written, 2026-12-22): any later behaviour change is a new version
   assert.equal(createHash('sha256').update(JSON.stringify(o5)).digest('hex'), '333a6f06fe11cfeea8ae971daa4e8e9f664a6393eb60e3a2d39b0e5c89d268a5', 'core-swingbook-5 output changed');
@@ -269,7 +269,7 @@ assert.ok(QUALITY.some(q => q.id === 'vFresh' && q.warn)); assert.equal(RULES.vM
 
   // ONE LEG STALE: the USD 2y series stops on Thursday 2026-12-03 (two business days before the Monday snapshot); the other five are Friday's.
   const thu = '2026-12-03', staleUsd = { ...fixture, y2: { ...y2, USD: y2.USD.filter(p => p.date <= thu) } };
-  const g = coreStore(staleUsd, { now, today }), G = g.data.assets, gi = G.USDJPY.inputs.find(i => i.key === 'gapShock5');
+  const g = coreStore(staleUsd, { now, today, version: 'core-swingbook-5' }), G = g.data.assets, gi = G.USDJPY.inputs.find(i => i.key === 'gapShock5');
   assert.deepEqual(checkEnvelope(g), []);
   // the input is still listed with its z and asOf; the vote is not cast and the note says why
   assert.ok(Math.abs(gi.z) >= gi.threshold, `USDJPY shock z ${gi.z} is still past its threshold`); assert.equal(gi.asOf, thu); assert.equal(gi.evidence, 'V');
@@ -307,7 +307,7 @@ assert.ok(QUALITY.some(q => q.id === 'vFresh' && q.warn)); assert.equal(RULES.vM
     assert.equal(i4.firing, true); assert.ok(!('suppressed' in i4)); assert.equal(g4.stale, false); assert.ok(!g4.quality.issues.some(x => x.id === 'vFresh')); }
 
   // BOTH LEGS STALE, and a stale input below its threshold: listed with staleDays, nothing suppressed unless it was past the threshold
-  { const all = coreStore({ ...fixture, y2: Object.fromEntries(Object.entries(y2).map(([c, p]) => [c, p.filter(x => x.date <= thu)])) }, { now, today }), X = all.data.assets;
+  { const all = coreStore({ ...fixture, y2: Object.fromEntries(Object.entries(y2).map(([c, p]) => [c, p.filter(x => x.date <= thu)])) }, { now, today, version: 'core-swingbook-5' }), X = all.data.assets;
     for (const a of Object.values(X)) for (const i of a.inputs.filter(x => x.evidence === 'V')) { assert.equal(i.firing, false, a.asset); assert.equal(i.staleDays, 2, a.asset); assert.equal(!!i.suppressed, Math.abs(i.z) >= i.threshold, a.asset); }
     assert.equal(all.data.counts.high + all.data.counts.medium, 0, 'no validated call anywhere on stale yields');
     const quiet = Object.values(X).find(a => a.inputs.some(i => i.evidence === 'V' && !i.suppressed));
@@ -316,15 +316,15 @@ assert.ok(QUALITY.some(q => q.id === 'vFresh' && q.warn)); assert.equal(RULES.vM
 
   // THE SNAPSHOT MOVES ON, THE YIELDS DO NOT: Friday's print at Tuesday's issue is two business days old. freshAt (the asset-bias intraday shadow
   // re-read builds tomorrow's book on today's bars) measures the age from the date given instead.
-  { const tue = '2026-12-08', nowT = Date.parse('2026-12-08T00:05:00Z'), t5 = coreStore(fixture, { now: nowT, today: tue }), i = t5.data.assets.USDJPY.inputs.find(x => x.key === 'gapShock5');
+  { const tue = '2026-12-08', nowT = Date.parse('2026-12-08T00:05:00Z'), t5 = coreStore(fixture, { now: nowT, today: tue, version: 'core-swingbook-5' }), i = t5.data.assets.USDJPY.inputs.find(x => x.key === 'gapShock5');
     assert.equal(i.firing, false); assert.equal(i.suppressed, true); assert.equal(i.staleDays, 2); assert.equal(t5.stale, true); assert.equal(t5.data.vGate.y2.JPY.businessDays, 2);
-    const sh = coreStore(fixture, { now: nowT, today: tue, freshAt: today }), j = sh.data.assets.USDJPY.inputs.find(x => x.key === 'gapShock5');
+    const sh = coreStore(fixture, { now: nowT, today: tue, freshAt: today, version: 'core-swingbook-5' }), j = sh.data.assets.USDJPY.inputs.find(x => x.key === 'gapShock5');
     assert.equal(j.firing, true); assert.equal(sh.data.vGate.measuredAt, today); assert.deepEqual(sh.data.vGate.suppressed, []); }
 
   // A NOWCAST DAY COUNTS AS THE SERIES' NEWEST POINT (v2's design, unchanged): official to Thursday plus an estimate for Friday is fresh, and marked estimated
   { const pd = D.slice(-200), yv = [], bb = []; let y = 3, lp = Math.log(100);
     for (const d of pd) { const dy = 0.03 * rnd(); y += dy; lp -= dy / 10; yv.push({ date: d, value: y }); bb.push({ date: d, o: 0, h: 0, l: 0, c: Math.exp(lp), complete: true }); }
-    const nc = coreStore({ ...fixture, y2: { ...y2, USD: yv.slice(0, -1) }, bars: { ...bars, [Y2_PROXY.USD]: bb } }, { now, today });
+    const nc = coreStore({ ...fixture, y2: { ...y2, USD: yv.slice(0, -1) }, bars: { ...bars, [Y2_PROXY.USD]: bb } }, { now, today, version: 'core-swingbook-5' });
     assert.deepEqual(nc.data.vGate.y2.USD, { last: '2026-12-04', estimated: true, businessDays: 1, fresh: true }); assert.equal(nc.data.y2.USD.official, thu);
     for (const k of usdPairs) assert.ok(!('staleDays' in nc.data.assets[k].inputs.find(x => x.key === 'gapShock5')), k); }
 
@@ -334,5 +334,22 @@ assert.ok(QUALITY.some(q => q.id === 'vFresh' && q.warn)); assert.equal(RULES.vM
     assert.equal(st.all.n, 4); assert.deepEqual(st.byVersion, { 'before core-swingbook-4': { n: 1, meanSigma: 1, hit: 1 }, 'core-swingbook-4': { n: 2, meanSigma: -0.25, hit: 0.5 }, 'core-swingbook-5': { n: 1, meanSigma: 2, hit: 1 } });
     assert.equal(bookStats([]).byVersion, undefined); }
   console.log('swingBook v5 gate: one stale leg suppresses', supp.join(', '));
+}
+// ── core-swingbook-6: one VIX signal, one vote (owner 2026-12-25) ──
+{ const o6 = coreStore(fixture, { now, today }), o5 = coreStore(fixture, { now, today, version: 'core-swingbook-5' });
+  assert.equal(o6.version, 'core-swingbook-6'); assert.deepEqual(checkEnvelope(o6), []);
+  for (const a of Object.values(o6.data.assets)) {
+    const b = o5.data.assets[a.asset], fam = a.inputs.filter(i => VOL_FAMILY.includes(i.key));
+    if (a.cls !== 'IDX') { assert.deepEqual(a.inputs, b.inputs, `${a.asset}: only indices change`); assert.equal(a.call, b.call); assert.equal(a.score, b.score); continue; }
+    const voter = VOL_FAMILY.map(k => fam.find(i => i.key === k)).find(i => i && i.z != null);
+    assert.ok(voter, a.asset); assert.equal(voter.key, 'vix5');
+    for (const i of fam) { const was = b.inputs.find(x => x.key === i.key); assert.equal(i.z, was.z); if (i === voter) assert.equal(i.push, was.push); else { assert.equal(i.push, 0); assert.equal(i.countedIn, 'vix5'); assert.equal(i.role, 'shown'); } }
+    const dropped = b.inputs.filter(x => VOL_FAMILY.includes(x.key) && x.key !== 'vix5').reduce((s, x) => s + x.push, 0);
+    assert.ok(Math.abs(b.score - dropped - a.score) < 0.003, `${a.asset}: the score falls by exactly the repeated votes`);
+  }
+  // the VIX series missing: the next of the family votes, so the signal is not lost
+  const noVix = coreStore({ ...fixture, series: { ...fixture.series, vix: [] } }, { now, today }), nq = noVix.data.assets.NAS100.inputs, vxn = nq.find(i => i.key === 'vxn5');
+  if (vxn.z != null) { assert.notEqual(vxn.push, 0); assert.ok(!vxn.countedIn); }
+  console.log('swingBook v6: one vote from', VOL_FAMILY.join(' / '));
 }
 console.log('swingBook ok', out.data.counts);
