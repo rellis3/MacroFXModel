@@ -55,6 +55,7 @@ export class El {
   querySelectorAll(sel) { const g = parseSel(sel), out = []; const walk = n => { for (const k of n.kids) { if (matchesSel(k, g)) out.push(k); walk(k); } }; walk(this); return out; }
   querySelector(sel) { return this.querySelectorAll(sel)[0] ?? null; }
   appendChild(k) { k.parent = this; this.kids.push(k); return k; }
+  insertAdjacentHTML(where, html) { const t = new El('div'); t.innerHTML = html; const ks = [...t.kids], first = this.kids[0]; for (const k of ks) where === 'afterbegin' && first ? this.insertBefore(k, first) : this.appendChild(k); }   // inside the element only (afterbegin / beforeend)
   insertBefore(k, ref) { if (k.parent) k.remove(); k.parent = this; const i = ref ? this.kids.indexOf(ref) : -1; if (i < 0) this.kids.push(k); else this.kids.splice(i, 0, k); return k; }
   get parentNode() { return this.parent; }
   get firstChild() { return this.kids[0] ?? null; }

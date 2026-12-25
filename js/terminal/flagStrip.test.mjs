@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as C from '../riskFlagStripCore.js';
-import { ribbonSvg, boardHtml, compactHtml, loadPoints, resetCache } from './flagStrip.js';
+import { ribbonSvg, boardHtml, compactHtml, loadPoints, resetCache, mountRiskStrip } from './flagStrip.js';
+import { makePage } from './feelFakeDom.fixtures.mjs';
 import { FLAG_EVIDENCE } from './flagsView.js';
 import { buildCommands } from './commandCore.js';
 import { SURFACES } from './tabRegistry.js';
@@ -79,4 +80,12 @@ test('the Overview card: a quiet record is one line and six dots, with no ribbon
   const co = compactHtml(C.model(one, { flagEvidence: FLAG_EVIDENCE, evidence }));
   assert.equal((co.match(/class="rfs-mini"/g) ?? []).length, 1); assert.equal((co.match(/class="rfs-dotitem"/g) ?? []).length, 5); assert.match(co, /Since 14 Nov, 1 of the 6 risk flags has been on at some point/); assert.match(co, /on now: \d of the 6 risk flags/); assert.match(co, /Never on since 14 Nov/);
   assert.doesNotMatch(cq + co, /\b(bullish|bearish|buy|sell|signal)\b/i);
+});
+
+test('the Overview card stays and gives the reason when the record cannot be read (it used to vanish)', async () => {
+  resetCache();
+  const doc = makePage(), ov = doc.getElementById('overview');
+  mountRiskStrip({ doc, win: {}, fetchJson: async () => { throw new Error('at most 31 days in one request'); } });
+  await new Promise(r => setTimeout(r, 20));
+  assert.match(ov.textContent, /The history could not be read \(.*at most 31 days in one request/); resetCache();
 });
