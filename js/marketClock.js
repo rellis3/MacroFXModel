@@ -92,7 +92,7 @@ export function clockState(ms) {
   const reopen = `${fmt(w.open, 'UTC')} UTC`;
   return {
     open, closeTs: w.close, openTs: w.open, closeLabel, holidays,
-    label: open ? null : `Markets closed${w.holiday && holidays.some(h => h.includes(w.holiday)) ? ` (${w.holiday})` : ''} · showing the close, ${closeLabel} · reopens ${reopen}`,
+    label: open ? null : `Markets closed · showing the close, ${closeLabel} · reopens ${reopen}${w.holiday && holidays.some(h => h.includes(w.holiday)) ? ` (${w.holiday})` : ''}`,
     short: open ? null : `closed · as at ${fmt(w.close, 'UTC')} UTC`,
   };
 }

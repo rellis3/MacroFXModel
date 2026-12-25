@@ -49,7 +49,7 @@ test('25 December and 1 January are shut, joined to the weekend when they touch 
   assert.equal(fxWeekOpen(t('2026-12-25T12:00:00Z')), false); assert.equal(fxWeekOpen(t('2026-12-25T23:00:00Z')), false);
   assert.equal(lastCloseTs(t('2026-12-26T12:00:00Z')), t('2026-12-24T22:00:00Z')); assert.equal(nextOpenTs(t('2026-12-25T12:00:00Z')), t('2026-12-27T22:00:00Z'));
   assert.equal(fxWeekOpen(t('2026-12-28T10:00:00Z')), true);
-  assert.match(clockState(t('2026-12-25T12:00:00Z')).label, /^Markets closed \(Christmas Day\) · showing the close, Thu 22:00 UTC/);
+  assert.match(clockState(t('2026-12-25T12:00:00Z')).label, /^Markets closed · showing the close, Thu 22:00 UTC.* \(Christmas Day\)$/);
   // 2025: a Thursday, so trading comes back for Friday (first OANDA bar 22:04 UTC on the 25th)
   assert.equal(fxWeekOpen(t('2025-12-24T21:59:00Z')), true); assert.equal(fxWeekOpen(t('2025-12-25T12:00:00Z')), false); assert.equal(fxWeekOpen(t('2025-12-25T22:04:00Z')), true);
   assert.equal(fxWeekOpen(t('2026-01-01T12:00:00Z')), false); assert.equal(fxWeekOpen(t('2026-01-02T12:00:00Z')), true);
