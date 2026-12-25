@@ -538,3 +538,17 @@ test('lead-lag view: a lead that passed is shown, near misses fold away, the Ass
   const g = LLV.gridHtml(d);
   assert.match(g, /<details class="card"><summary[^>]*><b>90<\/b> leader → follower pairs/); assert.match(g, /<\/details>$/);
 });
+
+test('whatChanged on the published view: the published currency read, no desk conviction beside the core tone, small call moves said, links that came back out', () => {
+  const pc = (call, score) => ({ call, rating: call === 'NO VIEW' ? 'FLAT' : call, score, grade: 'untested lean' });
+  const r = (date, tone, pub, draft, cards, from) => { const x = run(date, { tone, conv: 'high', biases: draft, cards }); x.head.book.currencies = Object.fromEntries(Object.entries(pub).map(([k, b]) => [k, { bias: b }])); if (from) x.head.book.global.toneFrom = from; return x; };
+  // the manager's draft moved EUR; the published read did not
+  const a = r('2026-12-23', 'risk_off', { EUR: -1 }, { EUR: -1 }, { DE30: pc('FLAT', 0.33), GOLD: pc('FLAT', -0.1) }), b = r('2026-12-24', 'mixed', { EUR: -1 }, { EUR: 1 }, { DE30: pc('FLAT', 0.34), GOLD: pc('FLAT', -0.1) }, 'core risk state');
+  const w = whatChanged({ prevRun: a, curRun: b, curCards: { DE30: pc('LONG', 0.36), GOLD: pc('SHORT', -0.6) } });
+  assert.equal(w.items.filter(x => x.kind === 'bias').length, 0); assert.equal(w.items.filter(x => x.kind === 'tone').length, 0, 'a change of source is not a change of tone');
+  assert.deepEqual(w.items.map(x => x.key), ['GOLD', 'DE30'], 'the live calls, the one that hardly moved last');
+  assert.match(w.items[1].detail, /score \+0\.33 → \+0\.36, a small move over the 0\.35 line/); assert.doesNotMatch(w.items[0].detail, /small move/);
+  const log = [['cleared', '01'], ['started', '02']].map(([event, h]) => ({ id: 'chain-dxy-gold', event, at: `2026-12-24T${h}:00:00Z` }));
+  assert.equal(chainFlips(log, Date.parse('2026-12-24T00:00:00Z')).length, 0, 'broken, came back, broke again: no change');
+  assert.deepEqual(stressChanges({ overall: 'calm', tiles: [] }, { overall: 'watch', tiles: [] }).map(x => x.dir), [1]);
+});
