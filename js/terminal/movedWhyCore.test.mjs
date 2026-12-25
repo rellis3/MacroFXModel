@@ -190,7 +190,7 @@ test('movedWhyHtml: top 5 with "show all", the desk line, escapes text, and an h
   const two = { ...p, movers: [{ ...movers[0], causes: [1, 2, 3].map(i => ({ kind: 'news', time: '1' + i + ':00', timing: 'same day', text: `story ${i}` })) }] };
   assert.match(movedWhyHtml(two, { maxCauses: 2 }), /\+1 more matched/); assert.ok(!movedWhyHtml(two, { maxCauses: 2 }).includes('story 3'));
   assert.match(movedWhyHtml({ ok: false, error: 'boom' }), /boom/);
-  assert.match(movedWhyHtml({ ok: true, movers: [], session: { date: END } }), /No market has a move to rank/);
+  assert.match(movedWhyHtml({ ok: true, movers: [], session: { date: END } }), /No market moved/);
 });
 
 test('a headline led by another currency is not a cause for gold or a dollar pair (live 27 Nov: an AUD story naming the Fed was gold\'s cause)', () => {
