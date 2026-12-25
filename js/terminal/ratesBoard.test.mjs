@@ -106,6 +106,9 @@ test('gapStrip: each country\'s 10-year less the US 10-year, with the 20-day cha
   const rows = [{ ccy: 'USD', short: 'US', y10: 4.1, chg10y20d: 10 }, { ccy: 'EUR', short: 'Germany', y10: 2.6, chg10y20d: 4 }, { ccy: 'JPY', short: 'Japan', y10: 1.9, chg10y20d: null }, { ccy: 'GBP', short: 'UK', y10: null }];
   assert.deepEqual(C.gapStrip(rows).map(g => [g.ccy, g.gapBp, g.chg20d]), [['EUR', -150, -6], ['JPY', -220, null]]);
   assert.deepEqual(C.gapStrip([]), []);
+  // the same-day gap wins over two last prints of different days (Australia 16 Dec against the 22 Dec Treasury)
+  const g = C.gapStrip([{ ccy: 'USD', y10: 5.02 }, { ccy: 'AUD', short: 'AU', y10: 4.668, gap10ToUs: -23.2, gap10Chg20d: -30.4, gap10AsOf: '2026-12-16', chg10y20d: -41.2 }])[0];
+  assert.deepEqual([g.gapBp, g.chg20d, g.asOf], [-23, -30, '2026-12-16']);
 });
 
 test('boardHtml: draws every block from a complete board, dated, with the evidence stamp', () => {
@@ -113,6 +116,7 @@ test('boardHtml: draws every block from a complete board, dated, with the eviden
   const gy = { ok: true, rows: [{ ccy: 'USD', short: 'US', y10: 4.1, chg10y20d: 10 }, { ccy: 'EUR', short: 'Germany', y10: 2.6, chg10y20d: 4 }] };
   const html = boardHtml(b, { ok: true, zq }, gy, {});
   assert.match(html, /Rates &amp; policy/);
+  assert.match(html, /Hikes green, cuts red/); assert.doesNotMatch(html, /class="n mono dn">\+\d+bp<\/td><td class="n mono">\d+% /, 'a priced hike is never red');
   for (const t of ['US Treasury curve', 'Slopes', 'Policy path beside the curve', 'Two measures', '10-year gap to Treasuries', '2s10s', '2s30s', '10s30s']) assert.ok(html.includes(t), t);
   assert.match(html, /stir-wide-scan/); assert.match(html, /Context, not a signal/);
   assert.doesNotMatch(html, /undefined|NaN|\[object/);

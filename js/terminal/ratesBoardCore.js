@@ -167,12 +167,13 @@ export function reconcile(board, fp) {
   return { proxy, proxyDirection: board?.policy?.direction ?? null, strip, stripLabel, diff: proxy != null && strip != null ? +(proxy - strip).toFixed(2) : null };
 }
 
-/** The 10-year gap to the Treasury for every other country on the global-yields board (bp, with its 20-day change). */
+/** The 10-year gap to the Treasury for every other country on the global-yields board (bp, with its 20-day change). Both yields are of the same day (gap10ToUs, dated); a payload
+ * made before that field existed falls back to the two last prints. */
 export function gapStrip(rows) {
   const us = (rows ?? []).find(r => r.ccy === 'USD'); if (!us || !fin(us.y10)) return [];
   return (rows ?? []).filter(r => r.ccy !== 'USD' && fin(r.y10)).map(r => ({
-    short: r.short, ccy: r.ccy, gapBp: Math.round((r.y10 - us.y10) * 100),
-    chg20d: fin(r.chg10y20d) && fin(us.chg10y20d) ? Math.round(r.chg10y20d - us.chg10y20d) : null,
+    short: r.short, ccy: r.ccy, gapBp: Math.round(fin(r.gap10ToUs) ? r.gap10ToUs : (r.y10 - us.y10) * 100), asOf: r.gap10AsOf ?? null,
+    chg20d: fin(r.gap10ToUs) ? (fin(r.gap10Chg20d) ? Math.round(r.gap10Chg20d) : null) : fin(r.chg10y20d) && fin(us.chg10y20d) ? Math.round(r.chg10y20d - us.chg10y20d) : null,
     note: r.note ?? null,
   }));
 }

@@ -71,6 +71,8 @@ export function yieldBoard(series, fx = {}) {
   const rows = YIELD_COUNTRIES.map(c => {
     const s = series[c.ccy] ?? {}, y2 = last(s.y2), y10 = last(s.y10);
     const gap = c.ccy === 'USD' ? null : (s.y2 ?? []).map(p => ({ date: p.date, value: p.value - (asOf(us2, p.date) ?? NaN) })).filter(p => Number.isFinite(p.value));
+    // the 10y gap on each issuer's own dates (2026-12-25: Australia's 16 Dec print was set against the 22 Dec Treasury, -35bp where the same day gives about -23)
+    const gap10 = c.ccy === 'USD' ? null : (s.y10 ?? []).map(p => ({ date: p.date, value: p.value - (asOf(series.USD?.y10, p.date) ?? NaN) })).filter(p => Number.isFinite(p.value));
     const f = fx[c.ccy] ?? [];
     // Slope on the latest date both legs have (2026-12-11: the US 2y came from an 8 Dec store and the 10y from 9 Dec,
     // so the board showed 9bp when FRED gave 18bp on 8 Dec and 14bp on 9 Dec).
@@ -81,6 +83,7 @@ export function yieldBoard(series, fx = {}) {
       // 20d = 28 calendar days before the last print (until 2026-12-12 it was 20 prints back, so the US 2y "20d" read +22bp here, +5 on the rates board, -10 on /api/rates)
       chg2y20d: r1(changeBp(s.y2, 28)), chg10y20d: r1(changeBp(s.y10, 28)),
       gapToUs: gap?.length ? r1(gap.at(-1).value * 100) : null, gapChg20d: gap?.length > 20 ? r1((gap.at(-1).value - gap.at(-21).value) * 100) : null,
+      ...(gap10?.length ? { gap10ToUs: r1(gap10.at(-1).value * 100), gap10Chg20d: r1(changeBp(gap10, 28)), gap10AsOf: gap10.at(-1).date } : {}),
       ...curveWords(c.ccy, s, both, gap),
       fxChg20d: f.length > 20 ? r2((f.at(-1).value / f.at(-21).value - 1) * 100) : null, gapFxCorr: gap ? changeCorr(gap, f) : null,
       spark2y: spark(s.y2), sparkGap: gap ? spark(gap) : [] };

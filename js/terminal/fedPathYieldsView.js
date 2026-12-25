@@ -3,7 +3,7 @@
  * only lays them out, with the terminal's own classes (.sec .card .grid .lbl .mono .n .chip .muted .up .dn) and tokens only
  * (js/terminal/themeTokens.test.mjs forbids a hard-coded colour).
  *
- * Direction colours follow the neighbouring Fed-path and Rates cards: a priced hike is red, a priced cut green. Yield changes carry
+ * Direction colours follow the neighbouring Fed-path and Rates cards: a priced hike is green, a priced cut red. Yield changes carry
  * a sign and no colour (a rising yield is neither good nor bad). Wording is "priced", never "forecast"; the board says what it is
  * not (a signal) and why (the 15-minute lead is a banked null, no daily test exists).
  */
@@ -24,7 +24,7 @@ function matrix(res, esc) {
     { l: '2Y yield', always: true, fn: w => bp(w.y2) },
     { l: '2s10s slope', always: true, fn: w => bp(w.s2s10) },
     { l: '10Y yield', always: true, fn: w => bp(w.y10) },
-    ...[...new Set(W.flatMap(w => (w.horizons ?? []).map(x => x.meeting)))].sort().map(d => ({ l: `Priced fed funds after the ${new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })} meeting`, fn: w => { const x = w.horizons?.find(z => z.meeting === d) ?? null; return x ? `${x.agoRateAfter != null ? bp(x.dBp) : '–'}${x.thin ? ' <span class="chip gold" title="a contract on the way to this meeting traded almost nothing">thin</span>' : ''}` : '–'; }, cls: w => { const x = w.horizons?.find(z => z.meeting === d); return x?.dBp > 0 ? 'dn' : x?.dBp < 0 ? 'up' : ''; } })),
+    ...[...new Set(W.flatMap(w => (w.horizons ?? []).map(x => x.meeting)))].sort().map(d => ({ l: `Priced fed funds after the ${new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })} meeting`, fn: w => { const x = w.horizons?.find(z => z.meeting === d) ?? null; return x ? `${x.agoRateAfter != null ? bp(x.dBp) : '–'}${x.thin ? ' <span class="chip gold" title="a contract on the way to this meeting traded almost nothing">thin</span>' : ''}` : '–'; }, cls: w => { const x = w.horizons?.find(z => z.meeting === d); return x?.dBp > 0 ? 'up' : x?.dBp < 0 ? 'dn' : ''; } })),
     { l: 'Futures path accounts for (of the 2Y)', fn: w => w.unsteady ? `<span title="depends on which contract the strip stops at, so the 2Y is not split">${bp(w.unsteady[0])} to ${bp(w.unsteady[1])}</span>` : `${bp(w.path)}${w.share != null ? ` <span class="muted">${pc(w.share)}</span>` : ''}` },
     { l: 'Not explained by the strip', fn: w => bp(w.remainder) },
   ];
@@ -38,9 +38,9 @@ function matrix(res, esc) {
 /** The Atlanta Fed window odds. A 3-month AVERAGE over a forward WINDOW; never relabelled as a meeting. */
 function atlantaCard(a, esc) {
   if (!a?.rows?.length) return '';
-  const dl = v => (v == null ? '–' : `<span class="${v > 0 ? 'dn' : v < 0 ? 'up' : ''}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}pp</span>`);
+  const dl = v => (v == null ? '–' : `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}pp</span>`);
   const rows = a.rows.map(r => `<tr><td class="mono">${esc(r.ref)}</td>
-<td class="n mono" style="min-width:150px"><span style="display:inline-block;height:8px;width:${Math.max(2, Math.min(100, r.hike ?? 0)) * 0.9}px;background:var(--dn);opacity:.55;border-radius:2px;vertical-align:middle;margin-right:6px"></span>${r.hike != null ? `${r.hike.toFixed(1)}%` : '–'}</td>
+<td class="n mono" style="min-width:150px"><span style="display:inline-block;height:8px;width:${Math.max(2, Math.min(100, r.hike ?? 0)) * 0.9}px;background:var(--up);opacity:.55;border-radius:2px;vertical-align:middle;margin-right:6px"></span>${r.hike != null ? `${r.hike.toFixed(1)}%` : '–'}</td>
 <td class="n mono">${dl(r.d1)}</td><td class="n mono">${dl(r.w1)}</td><td class="n mono">${dl(r.m1)}</td><td class="n mono muted">${r.cut != null ? `${r.cut.toFixed(1)}%` : '–'}</td></tr>`).join('');
   return `<div class="card"><div class="ch"><span class="lbl">Atlanta Fed window odds · rate above the current range</span><span class="r muted">${esc(a.asOf ?? '')}${a.ageDays != null && a.ageDays > 4 ? ` <span class="chip gold">${a.ageDays}d old</span>` : ''}</span></div>
 <div class="scroll"><table><thead><tr><th>Window starts</th><th class="n">Above now</th><th class="n">1 day</th><th class="n">1 week</th><th class="n">1 month</th><th class="n">Below now</th></tr></thead><tbody>${rows}</tbody></table></div>

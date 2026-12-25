@@ -23,6 +23,9 @@ t('yield board: gaps to the US, changes, the currency link', () => {
   const b = yieldBoard({ USD: us, EUR: { y2: de2, y10: days(80, () => 2.6) } }, { EUR: eurusd });
   const de = b.rows.find(r => r.ccy === 'EUR'); assert.equal(de.gapChg20d, 6); assert.equal(de.slope, Math.round((2.6 - de.y2) * 1000) / 10); assert.ok(de.fxChg20d > 0);
   assert.equal(b.rows.find(r => r.ccy === 'USD').gapToUs, null); assert.equal(b.rows.find(r => r.ccy === 'JPY').y2, null);
+  // the 10y gap is taken on the issuer's own last date, not against a later Treasury print
+  const u10 = days(80, i => 4 + i * 0.01), au = days(74, () => 4.5), g = yieldBoard({ USD: { y2: us.y2, y10: u10 }, AUD: { y2: au, y10: au } }).rows.find(r => r.ccy === 'AUD');
+  assert.equal(g.gap10AsOf, au.at(-1).date); assert.equal(g.gap10ToUs, -23); assert.equal(g.gap10Chg20d, -28);
   const a = days(60, i => Math.sin(i)), bb = a.map(p => ({ ...p, value: p.value * 2 })); assert.equal(changeCorr(a, bb), 1);
 });
 t('credit board: bp, changes, percentiles and the state', () => {

@@ -38,6 +38,14 @@ test('the sentence is rule-built, names what it measured and never says forecast
   assert.doesNotMatch(s, /forecast|will|signal|buy|sell|long|short/i);
 });
 
+test('when the ICE spreads are wide and the Moody\'s legs are easy, the disagreement comes first', () => {
+  const cl = buildCreditLiquidity({ ...F(), now: NOW }), ice = p => ({ ok: true, rows: p.map((v, i) => ({ label: `r${i}`, pctile1y: v })) });
+  const s = describe(cl, ice([96, 97, 93, 90, 91, 95]));
+  assert.match(s, /^The credit measures disagree: 6 of 6 ICE spreads are in the widest quarter of their past year \(90 to 97 on a 0 to 100 scale\)/);
+  assert.doesNotMatch(s, /credit conditions are easier/);
+  assert.equal(describe(cl, ice([20, 30, 96, 40, 50, 10])), describe(cl), 'one wide spread is not a disagreement');
+});
+
 test('a reading carried by the VIX leg says so, with the credit-only part; the gate credit z is the HY spread, shown stress-positive', () => {
   const cl = buildCreditLiquidity({ ...F(), now: NOW });
   cl.csi = { ...cl.csi, value: 0.61, word: csiWord(0.61), components: { quality: -0.68, credit: -0.31, vix: 2.83 } };

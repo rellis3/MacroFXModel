@@ -49,6 +49,6 @@ export function describeVol(vb) {
   if (ranked.length >= 3) out += ` Dearest against its own history: ${ranked[0].label} (${ord(ranked[0].pct5y)}); cheapest: ${ranked.at(-1).label} (${ord(ranked.at(-1).pct5y)}).`;
   if (vb.term) out += ` The VIX curve (VIX over VIX3M) is ${vb.term.ratio.toFixed(2)}: ${vb.term.inverted ? 'inverted, near-term fear above the three-month' : 'not inverted'}.`;
   const hot = vb.realised.rows.filter(r => r.pct >= 90).length;
-  if (vb.realised.n) out += ` ${hot} of ${vb.realised.n} markets are running realised volatility above their 90th percentile.`;
+  if (vb.realised.n) out += ` ${hot} of ${vb.realised.n} markets have the desk's volatility estimate above its 90th percentile.`;
   return `${out.trim()} This is how big moves are priced and running, not which way.`;
 }
