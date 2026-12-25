@@ -1,7 +1,7 @@
 /**
  * The desk's bias record, per currency (owner 2026-11-29: the site is a macro / directional-bias terminal, so the bias needs its own
  * record beside it). For every saved book and every currency with a non-zero bias: did the currency strengthen (bias > 0) or weaken
- * (bias < 0) over the next 1, 5 and 20 sessions? Currency strength is read from the seven USD pairs (log moves; USD = minus their mean),
+ * (bias < 0) over the next 1, 5 and 20 sessions? Currency strength is read from the seven USD pairs (log moves in dollars, so the dollar itself is 0),
  * from the price at publication when the run stored one (pricesAtPublication, from 2026-11-29), else from the NEXT session's open, so no
  * call is scored on moves before it was issued. Descriptive: no skill is claimed below 20 calls per cell. Pure. Tested in js/biasRecord.test.mjs.
  */
@@ -11,10 +11,9 @@ export const HORIZONS = [1, 5, 20];
 
 /** log strength of each currency against the other seven, from a { pair: price } map; null when a pair is missing */
 export function strengths(px) {
-  const out = {};
+  const out = { USD: 0 };   // every value is in dollars, so the dollar is 0; until 2026-12-25 it was minus the mean of the others, which counted its move twice
   for (const [c, [p, s]] of Object.entries(PAIRS)) { const v = Number(px?.[p]); if (!(v > 0)) return null; out[c] = s * Math.log(v); }
-  out.USD = -Object.values(out).reduce((a, b) => a + b, 0) / 7;
-  // against the basket of the other seven: each minus the mean of all eight
+  // against the basket: each minus the mean of all eight
   const m = CCYS.reduce((a, c) => a + out[c], 0) / 8;
   return Object.fromEntries(CCYS.map(c => [c, out[c] - m]));
 }
@@ -24,7 +23,8 @@ export function strengths(px) {
  * Returns { byCcy: { USD: { h1: { n, hits, rate }, h5, h20 } }, all: { h1, h5, h20 }, days, from, to, startNote }.
  */
 export function biasRecord(days) {
-  const sorted = [...days].filter(d => d?.date).sort((a, b) => a.date.localeCompare(b.date));
+  const weekend = d => [0, 6].includes(new Date(`${d.date}T12:00:00Z`).getUTCDay());   // a weekend run is not a session: it has no opens, and it moved every horizon by a day
+  const sorted = [...days].filter(d => d?.date && !weekend(d)).sort((a, b) => a.date.localeCompare(b.date));
   const opens = sorted.map(d => strengths(d.open));
   const cell = () => ({ n: 0, hits: 0, rate: null });
   const byCcy = Object.fromEntries(CCYS.map(c => [c, Object.fromEntries(HORIZONS.map(h => [`h${h}`, cell()]))]));

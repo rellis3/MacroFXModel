@@ -32,3 +32,13 @@ test('record word: better than a coin needs the interval to clear 50%', () => {
   assert.match(recordWord({ n: 64, hits: 37, rate: 37 / 64 }, 1), /not distinguishable/);
   assert.match(recordWord({ n: 200, hits: 130, rate: 0.65 }, 1), /better than a coin/);
 });
+test('the dollar is counted once: against the mean of all eight, so the eight strengths add to zero', () => {
+  const s = strengths(px(1.10, 150)), v = Object.values(s); assert.ok(Math.abs(v.reduce((a, b) => a + b, 0)) < 1e-9);
+  // EUR up 7%, nothing else: EUR gains 7/8 of it, every other currency (the dollar too) loses the same 1/8
+  const a = strengths(px(1.00, 150)), b = strengths(px(1.07, 150)), d = c => b[c] - a[c], m = Math.log(1.07);
+  assert.ok(Math.abs(d('EUR') - m * 7 / 8) < 1e-9); assert.ok(Math.abs(d('USD') + m / 8) < 1e-9); assert.ok(Math.abs(d('USD') - d('JPY')) < 1e-9);
+});
+test('a weekend run is not a session: it is not scored and does not shift the horizons', () => {
+  const days = [{ date: '2026-11-05', biases: { EUR: 1 }, open: px(1.10, 150) }, { date: '2026-11-06', biases: {}, open: px(1.11, 150) }, { date: '2026-11-08', biases: { EUR: 1 }, open: null }, { date: '2026-11-09', biases: {}, open: px(1.12, 150) }];
+  const r = biasRecord(days); assert.equal(r.days, 3); assert.equal(r.byCcy.EUR.h1.n, 1); assert.equal(r.byCcy.EUR.h1.hits, 1);
+});
