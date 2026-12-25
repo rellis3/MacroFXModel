@@ -165,3 +165,12 @@ test('commentary written for a call that has since changed never names the earli
   const same = R.publicCard('EURNZD', { ...row, call: 'SHORT' }, desk, true); assert.match(same.explains, /calls SHORT/); assert.equal(same.callMoved, false);
   assert.match(R.commentaryHtml(R.publicCard('X', row, { call: 'SHORT', commentary: true, explains: 'SHORT it is.' }, true)), /has changed since/);
 });
+
+// 2026-12-25: a call the engine only tracks (zero risk) says "watch only" on the card; other calls do not
+{
+  const R = globalThis.callOfRecord, row = { call: 'LONG', label: 'LEAN BULLISH', score: 0.5, evidence: { tag: 'U', text: 'Untested.' }, callWhy: 'x' };
+  const w = R.publicCard('NQ', { ...row, watchOnly: true }, null, true), n = R.publicCard('GOLD', { ...row, watchOnly: false }, null, true);
+  assert.match(R.gradeChip(w), /watch only/); assert.doesNotMatch(R.gradeChip(n), /watch only/);
+  assert.ok(R.callLines(w).some(l => l.k === 'watch')); assert.equal(R.callOf('NQ', w).watchOnly, true);
+  assert.equal(R.publicCard('NQ', { ...row, call: 'FLAT', watchOnly: true }, null, true).watchOnly, false, 'a flat market is not a watched call');
+}

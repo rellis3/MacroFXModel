@@ -120,7 +120,7 @@ export function nearestLevels(rows, last) {
 export function statusStripHtml(o) {
   const c = o.card, m = o.m, d = DIRN[c?.rating] ?? 0, parts = [];
   if (m) parts.push(`<b class="mono">${px(m.last)}</b>`, `<b class="${m.nowU > 0.05 ? 'up' : m.nowU < -0.05 ? 'dn' : ''}">${fin(m.nowU) ? `${m.nowU > 0 ? '▲' : m.nowU < 0 ? '▼' : '▬'} ${sg(m.nowU)}u` : `${sg(m.chgPct)}%`}</b>`);
-  if (c?.call) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" title="${E(`The site's call: the kept bias system. ${c.callWhy ?? ''}`)}">${E(CALLW[c.call] ?? 'no view')}</span>${c.grade && d ? `<span class="chip${c.tag === 'V' ? ' gold' : ''}" title="${E(c.evidence?.text ?? '')}">${E(c.grade)}</span>` : ''}`);
+  if (c?.call) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" title="${E(`The site's call: the kept bias system. ${c.callWhy ?? ''}`)}">${E(CALLW[c.call] ?? 'no view')}</span>${c.grade && d ? `<span class="chip${c.tag === 'V' ? ' gold' : ''}" title="${E(c.evidence?.text ?? '')}">${E(c.grade)}</span>` : ''}${c.watchOnly ? '<span class="chip" title="Tracked at zero risk: no input for this market has passed a test">watch only</span>' : ''}`);
   else if (c?.rating) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(WORD[c.rating] ?? c.rating)}</span>`);
   if (o.against?.length) parts.push(`<span class="chip gold" title="${E(o.against.join('; '))}">⚠ day against the call</span>`);
   if (o.planChip) parts.push(o.planChip);
@@ -153,7 +153,7 @@ export function thenNowHtml(o) {
   // c is the current card (book + session updates, js/terminal/callOfRecord.js): a changed card shows the morning as written, then the call now
   const u = c?.update;
   // the kept bias system's card: the call with its read and evidence grade, then the desk's text as commentary; no conviction, no size, no plan
-  if (c?.call) return `<div class="ct-tn">${row('The call', `<b>${E(CALLW[c.call] ?? 'no view')}</b>${c.label && c.label !== c.call && c.call !== 'UNAVAILABLE' ? `, ${E(String(c.label).toLowerCase())}` : ''}${c.grade && DIRN[c.rating] ? ` (${E(c.grade)})` : ''}${c.callWhy ? `: ${E(tidyText(firstSentence(c.callWhy)))}` : ''}${c.stale ? ` <span class="gold">stale: ${E(c.staleWhy ?? 'old data')}</span>` : ''}`)}
+  if (c?.call) return `<div class="ct-tn">${row('The call', `<b>${E(CALLW[c.call] ?? 'no view')}</b>${c.label && c.label !== c.call && c.call !== 'UNAVAILABLE' ? `, ${E(String(c.label).toLowerCase())}` : ''}${c.grade && DIRN[c.rating] ? ` (${E(c.grade)}${c.watchOnly ? ', watch only' : ''})` : ''}${c.callWhy ? `: ${E(tidyText(firstSentence(c.callWhy)))}` : ''}${c.stale ? ` <span class="gold">stale: ${E(c.staleWhy ?? 'old data')}</span>` : ''}`)}
 ${row('Desk commentary', c.commentary ? `${E(tidyText(firstSentence(c.explains)))}${c.agrees === false ? ' <span class="gold">(there is evidence against)</span>' : ''}` : '<span class="muted">no commentary today</span>')}
 ${c.wouldChange ? row('Would change it', E(tidyText(firstSentence(c.wouldChange)))) : ''}
 ${o.change ? `<div class="ct-tn-chg">${o.change}</div>` : ''}

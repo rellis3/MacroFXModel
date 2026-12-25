@@ -96,6 +96,7 @@
       call: call, label: !have ? UNAVAILABLE : (row && row.label) || call, bias: row ? row.bias || null : null, strength: row ? row.strength || null : null,
       score: have && row && fin(row.score) ? row.score : null, tag: have ? tag : null, grade: have ? GRADE[tag] : null,
       evidence: have ? { tag: tag, text: (row && row.evidence && row.evidence.text) || 'No view.' } : null,
+      watchOnly: !!(have && row && row.watchOnly && (call === 'LONG' || call === 'SHORT')),   // the engine tracks it at zero risk: said on the card (2026-12-25)
       topLayers: have && row && Array.isArray(row.topLayers) ? row.topLayers.slice(0, 3) : [], changed: !!(have && row && row.changed),
       stale: !!(have && row && row.stale), staleWhy: have && row ? row.staleWhy || null : null,
       callWhy: !have ? 'the bias system did not answer (/api/core/bias-call)' : row ? row.why || row.callWhy || null : 'not a market the bias system answers for',
@@ -135,12 +136,14 @@
   /** "3 validated, 9 untested" for one side of tallyCalls. */
   function tallyWord(s) { return s && s.n ? s.validated + ' validated, ' + s.untested + ' untested' : 'none'; }
   /** The evidence grade as a chip, visible without hovering: "validated rule" / "untested lean" / "no view" (the full sentence in the title). */
+  var WATCH_WHY = 'Watch only: no input for this market has passed a test, so the bias system tracks this call at zero risk to build a record.';
+  function watchChip(card) { return card && card.watchOnly ? '<span class="chip ev-watch" data-watch="true" title="' + esc(WATCH_WHY) + '">watch only</span>' : ''; }
   function gradeChip(card) {
     if (!card) return '';
     if (card.call === 'UNAVAILABLE') return '<span class="chip ev-grade ev-unavailable" data-grade="unavailable" title="' + esc(card.callWhy || UNAVAILABLE) + '">' + UNAVAILABLE + '</span>';
     var tag = card.tag || '-', dirn = card.call === 'LONG' || card.call === 'SHORT';
     var word = dirn ? GRADE[tag === '-' ? 'U' : tag] : GRADE['-'];
-    return '<span class="chip ev-grade' + (dirn && tag === 'V' ? ' gold' : '') + '" data-grade="' + (dirn ? tag : '-') + '" title="' + esc(((card.evidence && card.evidence.text) || '') + (card.callWhy && !dirn ? ' ' + card.callWhy : '')) + '">' + word + '</span>';
+    return '<span class="chip ev-grade' + (dirn && tag === 'V' ? ' gold' : '') + '" data-grade="' + (dirn ? tag : '-') + '" title="' + esc(((card.evidence && card.evidence.text) || '') + (card.callWhy && !dirn ? ' ' + card.callWhy : '')) + '">' + word + '</span>' + watchChip(card);
   }
   /** The call as a chip: "▲ LONG" / "▼ SHORT" / "● FLAT" / "NO VIEW" / "call unavailable", coloured only for a side. */
   function callChip(card) {
@@ -159,6 +162,7 @@
     var L = [];
     if (card.call === 'NO VIEW') L.push({ k: 'call', text: 'No view: ' + (card.callWhy || 'the bias system has nothing to say here') });
     else L.push({ k: 'call', text: (card.label || card.call) + (card.callWhy ? ': ' + card.callWhy : '') });
+    if (card.watchOnly) L.push({ k: 'watch', text: WATCH_WHY });
     if (card.evidence && card.evidence.text && card.call !== 'NO VIEW') L.push({ k: 'evidence', text: card.evidence.text });
     if (card.topLayers && card.topLayers.length) L.push({ k: 'layers', text: 'Top layers: ' + layersText(card) });
     if (card.changed) L.push({ k: 'changed', text: 'Changed: the bias system\'s read of this market changed in the last few sessions.' });
@@ -205,7 +209,7 @@
     if (!c || !c.call) return null;
     var dir = c.call === 'LONG' ? 1 : c.call === 'SHORT' ? -1 : c.call === 'FLAT' ? 0 : null;
     return { market: market, call: c.call, rating: c.rating, dir: dir, label: c.label, grade: c.grade || null, tag: c.tag || (c.evidence && c.evidence.tag) || null, evidence: c.evidence || null, score: fin(c.score) ? c.score : null, topLayers: c.topLayers || [],
-      changed: !!c.changed, stale: !!c.stale, staleWhy: c.staleWhy || null, why: c.callWhy || '', source: 'bias system', unavailable: c.call === 'UNAVAILABLE',
+      watchOnly: !!c.watchOnly, changed: !!c.changed, stale: !!c.stale, staleWhy: c.staleWhy || null, why: c.callWhy || '', source: 'bias system', unavailable: c.call === 'UNAVAILABLE',
       conviction: null, size: null, since: null, was: null,
       commentary: c.commentary ? { explains: c.explains, agrees: c.agrees, agreeWhy: c.agreeWhy, wouldChange: c.wouldChange, timing: c.timing } : null };
   }
@@ -284,7 +288,7 @@
   }
 
   g.callOfRecord = { DIR: DIR, GRADE: GRADE, UNAVAILABLE: UNAVAILABLE, NO_COMMENTARY: NO_COMMENTARY, dirOf: dirOf, dirOfRating: dirOfRating, currentCard: currentCard, currentCards: currentCards,
-    callRows: callRows, publicCard: publicCard, publicCards: publicCards, rankCards: rankCards, tallyCalls: tallyCalls, tallyWord: tallyWord, gradeChip: gradeChip, callChip: callChip, layersText: layersText, callLines: callLines, callLinesHtml: callLinesHtml, commentaryHtml: commentaryHtml,
+    callRows: callRows, publicCard: publicCard, publicCards: publicCards, rankCards: rankCards, tallyCalls: tallyCalls, tallyWord: tallyWord, gradeChip: gradeChip, watchChip: watchChip, callChip: callChip, layersText: layersText, callLines: callLines, callLinesHtml: callLinesHtml, commentaryHtml: commentaryHtml,
     callOf: callOf, callOfCcy: callOfCcy, callWord: callWord,
     relation: relation, evidenceText: evidenceText, evidenceRow: evidenceRow, tally: tally, tallyText: tallyText, sinceText: sinceText, firstSentence: firstSentence };
 })();
