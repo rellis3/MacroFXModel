@@ -152,7 +152,7 @@ td.n{font-family:var(--mono);white-space:nowrap}
 .regime .big{font:700 26px var(--mono);letter-spacing:.06em}
 .lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:12px}
 .lists ul{margin:6px 0 0;padding:0;list-style:none}
-.lists li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;display:flex;gap:8px;align-items:baseline}
+.lists>div{min-width:0}.lists li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.lists li>span.muted{flex:1 1 150px;min-width:0}
 .strength{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 @media (max-width:760px){.strength{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sbox{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;cursor:pointer;min-width:0;overflow-wrap:anywhere}
