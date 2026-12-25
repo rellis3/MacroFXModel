@@ -136,19 +136,39 @@ export function matrix(S, ids, w, end = S.n - 1) {
  */
 export function changeLabel(now, base, { big = 0.15, flip = 0.2 } = {}) {
   if (!fin(now) || !fin(base)) return 'n/a';
-  if (Math.sign(now) !== Math.sign(base) && Math.abs(now) >= flip && Math.abs(base) >= flip) return 'flipped';
   if (Math.abs(now - base) < big) return 'steady';
+  if (Math.sign(now) !== Math.sign(base) && Math.abs(now) >= flip && Math.abs(base) >= flip) return 'flipped';
   return Math.abs(now) >= Math.abs(base) ? 'strengthening' : 'weakening';
 }
-/** Every pair of `ids`: the window-w correlation now against the 120-day, ranked by the size of the change. */
-export function changes(S, ids, { w = 20, base = 120, end = S.n - 1, top = 12 } = {}) {
+/**
+ * How far apart the two windows come by luck alone: the last `base` days are put in random order (one order for every market, so the markets stay linked as they were) and the
+ * window-w correlation is read on the first w of them. big['A|B'] = the change only 5% of shuffles reach for that pair; chance = how many pairs pass their own line in a shuffle
+ * (median and 95th percentile). A fixed 0.15 flagged 31 of 91 pairs where a shuffle flags about 38 (review 25 Dec 2026). Same draws every time (seeded).
+ */
+export function changeNoise(S, ids, { w = 20, base = 120, end = S.n - 1, draws = 200 } = {}) {
+  const from = Math.max(0, end - base + 1), days = Array.from({ length: end - from + 1 }, (_, k) => from + k), R = ids.map(id => retOf(S, id)), big = {}, pairs = [];
+  let s = 20261225; const rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const was = corrWin(R[i], R[j], end, base); if (fin(was)) pairs.push({ k: `${ids[i]}|${ids[j]}`, i, j, was, d: [] }); }
+  for (let q = 0; q < draws; q++) {
+    for (let k = 0; k < w && k < days.length; k++) { const m = k + Math.floor(rnd() * (days.length - k)), t = days[k]; days[k] = days[m]; days[m] = t; }
+    const pick = R.map(r => r && days.slice(0, w).map(d => r[d]));
+    for (const p of pairs) { const c = corrWin(pick[p.i], pick[p.j], w - 1, w); p.d.push(fin(c) ? Math.abs(c - p.was) : null); }
+  }
+  for (const p of pairs) { const v = p.d.filter(fin).sort((a, b) => a - b); p.big = v.length >= draws / 2 ? quantile(v, 0.95) : Infinity; big[p.k] = p.big; }
+  const n = Array.from({ length: draws }, (_, q) => pairs.filter(p => fin(p.d[q]) && p.d[q] >= p.big).length).sort((a, b) => a - b);
+  return { big, pairs: pairs.length, chance: { mean: n.reduce((a, b) => a + b, 0) / draws, p95: quantile(n, 0.95) } };
+}
+/** Every pair of `ids`: the window-w correlation now against the 120-day, ranked by the size of the change. With `noise` (changeNoise) a pair counts as changed only past its own
+ *  shuffled line, and those come first. */
+export function changes(S, ids, { w = 20, base = 120, end = S.n - 1, top = 12, noise = null } = {}) {
   const out = [];
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
     const now = corrAt(S, ids[i], ids[j], w, end), was = corrAt(S, ids[i], ids[j], base, end);
     if (!fin(now) || !fin(was)) continue;
-    out.push({ a: ids[i], b: ids[j], now, base: was, delta: now - was, strength: Math.abs(now) - Math.abs(was), label: changeLabel(now, was) });
+    out.push({ a: ids[i], b: ids[j], now, base: was, delta: now - was, strength: Math.abs(now) - Math.abs(was), label: changeLabel(now, was, noise ? { big: noise.big[`${ids[i]}|${ids[j]}`] ?? Infinity } : {}) });
   }
-  return out.sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta)).slice(0, top);
+  const st = x => (noise && x.label === 'steady' ? 1 : 0);
+  return out.sort((x, y) => st(x) - st(y) || Math.abs(y.delta) - Math.abs(x.delta)).slice(0, top);
 }
 
 /** A pair's rolling window-w correlation from `from` to the last day: [{ i, date, v }] (v null where thin). */
@@ -256,7 +276,9 @@ export const FACTORS = [
 ];
 export const factorRet = (S, f) => retOf(S, f.k === 'DXY' ? 'DXY' : f.id);
 // the rates factor is the US 2y yield's daily change when the panel carries it (/api/corr-terminal yields, FRED DGS2); USD/JPY only as the fallback
-const RATES_2Y = { k: 'RATES', label: 'US 2y yield', id: 'US2Y', note: 'the daily change in the US 2-year Treasury yield (FRED), in percentage points: beta = % move per 1 pp of yield' };
+const RATES_2Y = { k: 'RATES', label: 'US 2y yield', id: 'US2Y', scale: 10, unit: '%', per: 'per 10bp', note: 'the daily change in the US 2-year Treasury yield (FRED): the figure is the % move for a 10bp rise in the yield' };
+/** A beta as the tile prints it: returns are fractions and the yield is in percentage points, so the yield's beta is shown as % per 10bp (x100 x 0.1); the others are a plain ratio. */
+export const shownBeta = (f, beta) => (fin(beta) ? beta * (f?.scale ?? 1) : null);
 /** The factors for this panel: RATES is the US 2y yield when it loaded, else USD/JPY labelled as the proxy. */
 export const factorsOf = S => FACTORS.map(f => (f.k === 'RATES' && S?.ret?.US2Y ? RATES_2Y : f));
 

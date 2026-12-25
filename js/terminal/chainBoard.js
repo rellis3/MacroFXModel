@@ -8,7 +8,7 @@
  *
  * It explains; it does not predict. None of these links is a validated forward signal on this desk.
  */
-import { CHAIN_NODES, CHAIN_LAYOUT, evaluateChain, nodeDelta, summariseChain, chainForPrompt, leanOf, tintStrength, isLiveFrozen } from '../macroChain.js';
+import { CHAIN_NODES, CHAIN_LAYOUT, evaluateChain, nodeDelta, nodeBetween, summariseChain, chainForPrompt, leanOf, tintStrength, isLiveFrozen } from '../macroChain.js';
 import { mergeLive } from '../chainLive.js';
 
 /** OANDA daily series behind the market chips (same map as today.html). */
@@ -61,8 +61,9 @@ export function chainVals(inputs = {}, win = 20) {
     if (merged?.real && typeof merged.real.basis === 'string' && merged.real.basis.startsWith('implied') && tl != null) merged.real = { ...merged.real, last: tl + merged.real.delta / 100 };
     return merged;
   }
+  // win = { from, to }: every node between the same two dates (the timeline prints those dates), else the last `win` prints of each series
   const { fred = {}, ohlc = {}, intl = {}, extra = {}, crack = null } = inputs, out = {};
-  const d = (pts, node) => (Array.isArray(pts) && pts.length ? nodeDelta(pts, CHAIN_NODES[node], win) : null);
+  const d = (pts, node) => (!Array.isArray(pts) || !pts.length ? null : win?.from ? nodeBetween(pts, CHAIN_NODES[node], win.from, win.to) : nodeDelta(pts, CHAIN_NODES[node], win));
   for (const [node, key] of Object.entries({ bei: 'bei', us2y: 'us2y', us10y: 'us10y', us30y: 'us30y', tp10: 'tp10', real: 'tips', dxy: 'dxy', vix: 'vix', hy: 'hy' })) out[node] = d(fred[key], node);
   for (const node of Object.keys(CHAIN_OHLC)) out[node] = d(ohlc[node], node);
   const fs = fundingSpread(fred); out.funding = fs.length ? d(fs, 'funding') : null;
@@ -70,6 +71,16 @@ export function chainVals(inputs = {}, win = 20) {
   for (const node of CHAIN_EXTRA) { const pts = extra?.[node]; out[node] = Array.isArray(pts) && pts.length > 20 ? d(pts, node) : null; }
   out.crack = d(crack, 'crack');
   return out;
+}
+
+/** The timeline's sentence on the 2Y and 10Y. The word follows the bigger mover; two real moves in opposite directions are said as that. An end whose last print is before `to` carries its own date. */
+export function timelineRates(v, to, md = d => d) {
+  const a = v?.us2y?.delta, b = v?.us10y?.delta; if (a == null && b == null) return 'No rates data';
+  const bp = n => (n?.delta == null ? '?' : `${n.delta >= 0 ? '+' : ''}${Math.round(n.delta)}bp${n.asOf && to && String(n.asOf).slice(0, 10) < to ? ` to ${md(String(n.asOf).slice(0, 10))}` : ''}`);
+  const both = `(2Y ${bp(v.us2y)}, 10Y ${bp(v.us10y)})`, A = Math.abs(a ?? 0), B = Math.abs(b ?? 0), big = Math.max(A, B);
+  if (big < 8) return `Rates barely moved ${both}`;
+  if (A >= 8 && B >= 8 && a * b < 0) return `The two ends went opposite ways ${both}`;
+  return `Rates ${(A >= B ? a : b) > 0 ? 'rose' : 'fell'}${big >= 25 ? ' hard' : ''} ${both}, the ${A > B ? 'front' : 'long'} end leading`;
 }
 
 /** The evaluated chain for one window. */

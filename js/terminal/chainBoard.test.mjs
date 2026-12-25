@@ -1,9 +1,18 @@
 // js/terminal/chainBoard.test.mjs: the Chain tab's pure pieces changed in the 2026-11-27 consistency review. node --test js/terminal/chainBoard.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chainSvg, chainLinks, chipDir, CHIP_INVERTED, weekAheadRows, winWord, overWord, VWORD } from './chainBoard.js';
+import { chainVals, timelineRates, chainSvg, chainLinks, chipDir, CHIP_INVERTED, weekAheadRows, winWord, overWord, VWORD } from './chainBoard.js';
 
 const wk = (n, end = '2026-11-26') => { const out = []; for (let t = Date.parse(end); out.length < n; t -= 864e5) { const d = new Date(t); if (d.getUTCDay() % 6) out.unshift(d.toISOString().slice(0, 10)); } return out; };
+
+test('the timeline measures between the dates it prints: the 15-17 Dec jump is not counted again in "17 to 24 Dec"', () => {
+  const y = [['2026-12-15', 4.67], ['2026-12-16', 4.71], ['2026-12-17', 4.81], ['2026-12-18', 4.81], ['2026-12-21', 4.86], ['2026-12-22', 4.85]].map(([date, value]) => ({ date, value }));
+  const v = chainVals({ fred: { us2y: y, us10y: y } }, { from: '2026-12-17', to: '2026-12-24' });
+  assert.ok(Math.abs(v.us2y.delta - 4) < 1e-9); assert.equal(v.us2y.refDate, '2026-12-17');
+  assert.equal(timelineRates(v, '2026-12-24'), 'Rates barely moved (2Y +4bp to 2026-12-22, 10Y +4bp to 2026-12-22)');
+  const n = (a, b) => ({ us2y: { delta: a }, us10y: { delta: b } });
+  assert.match(timelineRates(n(9, -20)), /opposite ways/); assert.match(timelineRates(n(2, -20)), /^Rates fell .*long end leading/); assert.match(timelineRates(n(30, 12)), /^Rates rose hard .*front end leading/);
+});
 
 test('windows are named in sessions, and the live real-yield verdict has a word', () => {
   assert.equal(winWord(20), '20-session'); assert.equal(overWord(5), 'over 5 sessions'); assert.equal(overWord(1), 'over 1 day');
