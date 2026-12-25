@@ -114,7 +114,7 @@ export function crowdedExposed(cot = null, vals = {}, win = 1) {
     const crowd = num(v.crowd) ? v.crowd : 0;
     const against = crowd !== 0 && z != null && Math.abs(z) >= 1 && Math.sign(z) === -crowd;
     const withIt = crowd !== 0 && z != null && Math.abs(z) >= 1 && Math.sign(z) === crowd;
-    return { key: k, crowd, pct: num(v.pct) ? v.pct : null, label: v.label ?? '', line: v.line ?? '', ev: v.ev ?? null, verdict: v.verdict ?? null, z, move: node ? moveText(vals, node) : null, against, withIt };
+    return { key: k, crowd, pct: num(v.pct) ? v.pct : null, share: num(v.share) ? v.share : null, label: v.label ?? '', line: v.line ?? '', ev: v.ev ?? null, verdict: v.verdict ?? null, z, move: node ? moveText(vals, node) : null, against, withIt };
   });
   rows.sort((a, b) => Math.abs(b.crowd) - Math.abs(a.crowd) || Math.abs((b.pct ?? 50) - 50) - Math.abs((a.pct ?? 50) - 50));
   const crowded = rows.filter(r => r.crowd !== 0), pressed = crowded.filter(r => r.against);
@@ -140,13 +140,16 @@ export function newsVsPrice(recent = [], { nowMs = null, days = 14 } = {}) {
       if (cls === 'against') a++; else if (cls === 'with') w++;
       pts.push({ release: r.event, at: r.at, z: s.z, id: m.id, label: m.label, exp: m.exp30, act: m.m30, cls });
     }
-    rel.push({ event: r.event, ccy: r.ccy ?? r.country ?? null, at: r.at, z: s.z, direction: s.direction ?? null, n: ms.length, against: a, with: w, call: a > w ? 'price fought the news' : w > a ? 'price went with the news' : 'mixed' });
+    const m = ms.length - w - a;
+    rel.push({ event: r.event, ccy: r.ccy ?? r.country ?? null, at: r.at, z: s.z, direction: s.direction ?? null, n: ms.length, against: a, with: w, call: a > w ? 'price fought the news' : w > a && w >= m ? 'price went with the news' : m > w ? 'price barely moved' : 'mixed' });
   }
-  const fought = rel.filter(r => r.call === 'price fought the news');
+  const by = c => rel.filter(r => r.call === c), fought = by('price fought the news'), followed = by('price went with the news').length, muted = by('price barely moved').length, split = by('mixed').length;
+  const rest = [muted ? `${muted} barely moved it` : '', split ? `${split} moved some markets each way` : ''].filter(Boolean).join(' and ');
   const line = !rel.length ? `No clear surprise (|z| of at least ${CLEAR_Z}) in the last ${days} days to judge.`
     : fought.length ? `${fought.length} of ${rel.length} clear surprises in the last ${days} days saw price go the other way from what history says: ${fought.slice(0, 3).map(r => `${r.event} (${r.direction ?? ''} by ${Math.abs(r.z).toFixed(1)}σ)`).join(', ')}. When news is clear and price won't follow, the hosts read that as already priced.`
-    : `None of the ${rel.length} clear surprises in the last ${days} days was fought by price: ${rel.filter(r => r.with > r.against).length} went the way history says, ${rel.filter(r => r.with <= r.against).length} barely moved it or were mixed.`;
-  return { pts, releases: rel, fought: fought.length, line };
+    : followed === rel.length ? `${rel.length === 1 ? 'The one clear surprise' : `All ${rel.length} clear surprises`} in the last ${days} days moved price the way history says: the market is still reacting to news.`
+    : `${followed} of ${rel.length} clear surprises in the last ${days} days moved price the way history says; ${rest}.`;
+  return { pts, releases: rel, fought: fought.length, followed, muted, split, line };
 }
 
 // ── the eight questions as a checklist: each gets a state from the measurements, not from the story's wording ──
@@ -156,15 +159,19 @@ export function checklist({ idea = null, links = [], ft = null, clocks = null, c
   const Q = Object.fromEntries((idea.q ?? []).map(x => [x.n, x]));
   const judged = links.filter(l => l.verdict === 'holding' || l.verdict === 'broken'), holding = judged.filter(l => l.verdict === 'holding').length;
   const share = judged.length ? holding / judged.length : null;
+  // question 5 needs something to have been measured: a stock move that others followed, or a clear surprise
+  const followedThrough = ft?.verdict === 'followed' || ft?.verdict === 'partial', judgedNews = news?.releases?.length ?? 0;
+  const q5 = news?.fought ? ['watch', `${news.fought} fought the news`] : ft?.verdict === 'contained' ? ['watch', 'no follow-through']
+    : followedThrough || news?.followed ? ['ok', 'price reacting'] : judgedNews ? ['watch', 'price barely reacting'] : ['none', ft?.verdict === 'quiet' ? 'nothing to judge' : 'no data'];
   const ahead = (events ?? []).filter(e => e.impact === 'high' && num(e.ms) && (!num(nowMs) || (e.ms >= nowMs && e.ms - nowMs <= 48 * 3600e3)));
   const st = (n, state, tag) => ({ n, g: Q[n]?.g, t: Q[n]?.t, body: Q[n]?.body ?? '', state, tag });
   return [
     st(1, 'info', idea.broken ? 'a broken link' : 'a link holding'),
     st(2, idea.weakest === 'broken' ? 'broken' : 'watch', idea.weakest),
     st(3, share == null ? 'none' : share >= 0.6 ? 'ok' : share >= 0.4 ? 'watch' : 'broken', share == null ? 'no data' : `${holding}/${judged.length} holding`),
-    st(4, !crowd || !crowd.rows?.length ? 'none' : crowd.pressed ? 'watch' : 'ok', !crowd?.rows?.length ? 'no report' : crowd.crowded ? `${crowd.crowded} crowded` : 'nothing crowded'),
-    st(5, news?.fought || ft?.verdict === 'contained' ? 'watch' : news?.releases?.length || ['followed', 'partial'].includes(ft?.verdict) ? 'ok' : 'none', news?.fought ? `${news.fought} fought the news` : ft?.verdict === 'contained' ? 'no follow-through' : news?.releases?.length || ['followed', 'partial'].includes(ft?.verdict) ? 'price reacting' : 'nothing to judge'),
-    st(6, ahead.length ? 'watch' : 'ok', ahead.length ? `${ahead.length} in 48h` : 'clear 48h'),
+    st(4, !crowd || !crowd.rows?.length ? 'none' : crowd.pressed ? 'watch' : crowd.crowded ? 'info' : 'ok', !crowd?.rows?.length ? 'no report' : crowd.crowded ? `${crowd.crowded} crowded` : 'nothing crowded'),
+    st(5, ...q5),
+    st(6, events == null ? 'none' : ahead.length ? 'watch' : 'ok', events == null ? 'no calendar' : ahead.length ? `${ahead.length} in 48h` : 'clear 48h'),   // null = the calendar did not load; [] = loaded and empty
     // its own answer (the horizon), not the two-clocks check's count, which has its own card
     st(7, 'info', idea.horizon ?? 'the horizon'),
     st(8, 'info', 'the line to watch'),

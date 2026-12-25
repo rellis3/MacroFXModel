@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normCdf, brownianReach, impliedScale, race2, weekOpenMs, sessionsLeftInWeek, sessionsLeftToday, levelCard, ladderLevels, headline, parseReachArgs,
   drawdownLayer, drawdownClass, nearestLine, x7At, COMPONENTS, DRAWDOWN_RULE, X7_BUCKETS, HORIZONS, M1_SYMS } from './levelEngineCore.js';
-import { cardHtml, ladderHtml, footHtml, chip, clockOf } from './levelEngineView.js';
+import { cardHtml, ladderHtml, footHtml, chip, clockOf, mountLevelEngine } from './levelEngineView.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { RULE as DD_RULE } from '../drawdownShadowCore.js';
 import { buildCommands, search, resolveInstrument } from './commandCore.js';
@@ -90,6 +90,20 @@ test('on the way: the chance of going m the other way first falls as m grows and
   assert.equal(c.mae.length, 3);
   for (let i = 1; i < 3; i++) assert.ok(c.mae[i].againstFirst < c.mae[i - 1].againstFirst);
   for (const m of c.mae) { assert.ok(m.againstFirst <= m.againstEventually + 1e-9); assert.ok(m.price < c.price, 'the other way from an up level is below'); }
+});
+
+test('the S&P figure the feed sends reaches the card (it sat inside a comment from 23 Dec 2026, so the card said it was not available)', async () => {
+  const el = { innerHTML: '' }, host = { innerHTML: '', querySelector: s => (s === '#le-out' ? el : null), querySelectorAll: () => [], addEventListener() {}, removeEventListener() {}, contains: () => true };
+  const feeds = { '/api/vol-forecast': { ok: true, session_date: '2026-11-19', range_line: true, instruments: { EURUSD: base.fc } }, '/api/drawdown-shadow': { ok: true, spx20: -4.885 } };
+  const win = { deskLevelWant: { inst: 'EURUSD', level: '1.104' }, __deskAsof: { active: true, t: base.nowMs } };
+  mountLevelEngine(host, { win, fetchJson: async u => feeds[u] ?? { ok: true, bars: /tf=5m/.test(u) ? base.bars : base.weekBars ?? [] } });
+  for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
+  assert.match(el.innerHTML, /S&P 20-day move -4\.8[89]%: the layer is ON/); assert.doesNotMatch(el.innerHTML, /was not available/);
+});
+
+test('the next line after a touch: one figure, by time of day where it exists, else the all-day average said as such', () => {
+  const eur = cardHtml(levelCard({ ...base, level: 1.1 * 1.0045 })); assert.match(eur, /between 07:00 and 12:00 London, the next line \(p90\) is reached before the close about <b>56%<\/b>/); assert.doesNotMatch(eur, /<b>40%<\/b>/); assert.equal((eur.match(/the next (line|forecast rung)[^.]*(reached|follows)/g) ?? []).length, 1);
+  const gbp = cardHtml(levelCard({ ...base, sym: 'GBPUSD', level: 1.1 * 1.0045 })); assert.match(gbp, /<b>40%<\/b> of the time\. That is an average over the whole day/);
 });
 
 test('drawdown layer: on only after a 20-day S&P fall of 2% or more and only for FX and indices; shown beside the base, which it never changes', () => {

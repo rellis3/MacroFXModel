@@ -27,7 +27,7 @@ export const fromFinnhub = (rows, source = 'Finnhub') => (Array.isArray(rows) ? 
 
 // What a headline touches. Words, not names of officials (the desk never names a central banker).
 const TOUCH = [
-  ['USD', /\b(fed|fomc|federal reserve|treasur(y|ies)|u\.s(?=\.)|us (economy|inflation|jobs|data|yields?)|dollar|greenback|payrolls?|nfp|jobless claims|white house|washington|ism)\b/i],
+  ['USD', /\b(fed|fomc|federal reserve|treasur(y|ies)|u\.s(?=\.)|us (economy|inflation|jobs|data|yields?)|dollar|greenback|payrolls?|nfp|jobless claims|white house|washington|ism)\b/i, /\bUSD?\b|\bU\.S\./],   // third: "US" in capitals only, never "us"
   ['EUR', /\b(ecb|euro(zone| area)?|eu\b|european (central bank|union|commission)|germany|german|bund|france|french|italy|italian|spain)\b/i],
   ['GBP', /\b(boe|bank of england|sterling|pound|uk|u\.k(?=\.)|britain|british|gilts?)\b/i],
   ['JPY', /\b(boj|bank of japan|yen|japan|japanese|jgbs?)\b/i],
@@ -42,7 +42,7 @@ const TOUCH = [
 ];
 const TOPIC = [
   ['central bank', /\b(rate (decision|cut|hike|path)|cuts? rates?|hikes? rates?|holds? rates?|policy rate|monetary policy|minutes|fomc|ecb|boe|boj|rba|rbnz|snb|bank of (england|japan|canada)|federal reserve|central bank|hawkish|dovish|basis points?)\b/i],
-  ['data', /\b(cpi|inflation|pce|gdp|payrolls?|jobs report|unemployment|retail sales|pmi|ism|jobless|wages?|trade balance|industrial production)\b/i],
+  ['data', /\b(cpi|ppi|inflation|(consumer|producer) prices?|pce|gdp|payrolls?|nfp|adp|jobs report|jolts|job openings|unemployment|retail sales|pmi|ism|jobless|wages?|trade balance|industrial production|durable goods|factory orders|consumer (confidence|sentiment)|housing starts|building permits|home sales)\b/i],
   ['geopolitics', /\b(war|attacks?|strikes?|struck|airstrikes?|bomb(s|s|ed|ing)?|missiles?|invasion|ceasefire|truce|peace (deal|talks)|settlement|sanctions?|troops|conflict|nuclear|elections?|coup|iran|israel|gaza|russia|ukraine|north korea|taiwan|houthis?|red sea)\b/i],
   ['trade', /\b(tariffs?|trade (war|deal|talks)|export controls?|import duties)\b/i],
   ['fiscal', /\b(budget|deficit|debt ceiling|shutdown|fiscal|stimulus|spending bill|bond auction|refunding)\b/i],
@@ -55,11 +55,14 @@ const OFFICIAL = /^(Fed|ECB|BoE|BoJ|RBA|RBNZ|BoC|SNB)\b/;
 const POLICY = /\b(monetary policy|policy rate|interest rates?|rate decision|bank rate|deposit facility|fomc)\b/i;
 const SOURCE_CCY = { Fed: 'USD', ECB: 'EUR', BoE: 'GBP', BoJ: 'JPY', RBA: 'AUD', RBNZ: 'NZD', BoC: 'CAD', SNB: 'CHF', BEA: 'USD' };
 
+// In a title shouted in capitals "US" may be the word "us", so the capitals rule is off there.
+const shouted = text => !/[a-z]/.test(text) && (text.match(/\b[A-Z]{4,}\b/g) ?? []).length >= 2;
+const touched = (text, [, re, caps]) => re.test(text) || !!caps && caps.test(text) && !shouted(text);
 /** The rule tags for one headline: { ccys, topic, tier }. Tier 1 = market-moving, 2 = macro-relevant, 3 = background. */
 export function tagHeadline(h) {
   const text = `${h.title} ${h.summary ?? ''}`;
   const own = SOURCE_CCY[String(h.source ?? '').split('/')[0]];
-  const touches = [...new Set([...(own ? [own] : []), ...TOUCH.filter(([, re]) => re.test(text)).map(([k]) => k)])];
+  const touches = [...new Set([...(own ? [own] : []), ...TOUCH.filter(x => touched(text, x)).map(([k]) => k)])];
   const topic = (TOPIC.find(([, re]) => re.test(text)) ?? ['other'])[0];
   const macro = ['central bank', 'data', 'geopolitics', 'trade', 'fiscal', 'energy'].includes(topic);
   const official = OFFICIAL.test(h.source ?? '');
@@ -74,8 +77,10 @@ const idOf = h => `${h.ms}-${norm(h.title).slice(0, 40)}`;
  * Merge new headlines into the stored wire, newest first, `hours` kept. The same story from several feeds is one item:
  * a near-duplicate (70% of the shorter title's words shared) adds its feed to the item's `sources` instead of a new
  * item. `firstSeen` is when the wire first had it (the reaction check starts there when a feed's stamp is far older).
+ * `catchUp` = the first pass after a start, or one made while the saved headlines cannot be read: a story published over half an hour ago was not first seen now, so its
+ * publication time stands in (`seenGuess`). Without it, day-old headlines were read again and their reaction timed from the restart.
  */
-export function mergeWire(stored, incoming, { now = Date.now(), hours = 72, max = 500 } = {}) {
+export function mergeWire(stored, incoming, { now = Date.now(), hours = 72, max = 500, catchUp = false } = {}) {
   const keep = (stored ?? []).filter(h => h.ms && now - h.ms < hours * 3600e3).map(h => ({ ...h, sources: h.sources?.length ? [...h.sources] : [h.source] }));
   const byId = new Map(keep.map(h => [h.id, h])), seen = keep.map(h => [words(h.title), h]), added = [];
   for (const h of incoming ?? []) {
@@ -83,7 +88,7 @@ export function mergeWire(stored, incoming, { now = Date.now(), hours = 72, max 
     const w = words(h.title);
     const same = byId.get(idOf(h)) ?? seen.find(([s]) => { let k = 0; for (const x of w) if (s.has(x)) k++; return w.size && k / Math.min(w.size, s.size || 1) >= 0.7; })?.[1];
     if (same) { if (h.source && !same.sources.includes(h.source)) same.sources.push(h.source); continue; }
-    const t = { id: idOf(h), ...h, sources: [h.source], firstSeen: now, ...tagHeadline(h) };
+    const t = { id: idOf(h), ...h, sources: [h.source], firstSeen: now, ...(catchUp && now - h.ms > 30 * 60_000 ? { firstSeen: h.ms, seenGuess: true } : {}), ...tagHeadline(h) };
     keep.push(t); added.push(t); seen.push([w, t]); byId.set(t.id, t);
   }
   keep.sort((a, b) => b.ms - a.ms);
@@ -111,6 +116,11 @@ export function validateRead(obj, batch) {
 /** The headlines a reader (terminal, session update, morning desk) wants: since `sinceMs`, at or above `tier`, newest first. */
 export function pick(wire, { sinceMs = 0, tier = 2, ccy = null, limit = 40 } = {}) {
   return (wire ?? []).filter(h => h.ms >= sinceMs && (h.read?.tier ?? h.tier) <= tier && (!ccy || h.touches.includes(ccy) || h.read?.impact?.[ccy])).slice(0, limit);
+}
+/** The News tab's list: every tier 1-2 headline first, then the newest background ones up to `limit`, newest first. (A plain cut at 200 dropped the older tier 1-2 ones before the page filtered.) */
+export function pickWide(wire, { limit = 300, ...o } = {}) {
+  const all = pick(wire, { ...o, limit: Infinity }), top = all.filter(h => (h.read?.tier ?? h.tier) <= 2).slice(0, limit), ids = new Set(top.map(h => h.id));
+  return [...top, ...all.filter(h => !ids.has(h.id)).slice(0, limit - top.length)].sort((a, b) => b.ms - a.ms);
 }
 /** One line per headline for a prompt. */
 export const wireText = hs => hs.map(h => `- ${new Date(h.ms).toISOString().slice(0, 16).replace('T', ' ')} [${h.source}] ${h.title}${h.read?.why ? ` — ${h.read.why}` : ''}${Object.keys(h.read?.impact ?? {}).length ? ` (${Object.entries(h.read.impact).map(([k, v]) => `${k}${(v > 0 ? '+' : '−').repeat(Math.min(2, Math.abs(v)) || 1)}`).join(' ')})` : ''}`).join('\n');

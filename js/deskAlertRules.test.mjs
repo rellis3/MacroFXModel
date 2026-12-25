@@ -49,4 +49,10 @@ const kv6 = mem(); await add(kv6, { kind: 'range_used', params: { market: 'EURUS
 const id6 = (await readStore(kv6)).rules[0].id;
 r = await tick({ kv: kv6, fetchFeed: async p => { await handle({ method: 'POST', role: 'owner', kv: kv6, body: { action: 'delete', id: id6 }, now: NOW }); return { json: row(0.9) }; }, send, now: () => NOW });
 ok((await readStore(kv6)).rules.length === 0, 'a delete made during the tick stands');
+// a store that cannot be read is never written over (2026-12-25)
+const kv7 = mem(); await add(kv7, { kind: 'range_used', params: { market: 'EURUSD', pct: 80 } });
+const kept = kv7.m.get(KEY); kv7.getStrict = async () => { throw new Error('storage down'); };
+ok((await add(kv7, { kind: 'range_used', params: { market: 'GBPUSD', pct: 80 } })).status === 503 && kv7.m.get(KEY) === kept, 'a failed read: the change is refused and the saved alerts stand');
+const n7 = texts.length; await assert.rejects(tick({ kv: kv7, fetchFeed: feed(row(0.9)), send, now: () => NOW }));
+ok(kv7.m.get(KEY) === kept && texts.length === n7, 'the tick writes nothing and sends nothing either; it tries again next time');
 console.log(`deskAlertRules: ${n} checks OK`);

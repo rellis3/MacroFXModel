@@ -232,7 +232,7 @@ ${liveLine}${fedLine}
 <div class="cg-wrap" id="tt-cg">${CB.chainSvg(links, { win, nodeSel: C.nodeSel, linkSel: C.linkSel, showQuiet: C.showQuiet })}</div>
 <div class="cg-legend"><span><i class="hold"></i>holding · flows the textbook way</span><span><i class="broke"></i>broken · both moved, the wrong way round</span><span><i class="quiet"></i>quiet · an end inside its noise floor, not judged · <u data-act="quiet" role="button" tabindex="0">${C.showQuiet ? 'hide' : 'show'}</u></span><span><i class="up"></i><i class="dn" style="margin-left:-4px"></i>chip ring = which way that thing moved · gold ring = the end of a broken link</span><span>hover for what it is · tap a chip or a link for the why · scrolls sideways on a phone</span></div>
 ${C.linkSel ? linkCard(links.find(l => l.id === C.linkSel)) : ''}${C.nodeSel ? nodeCard(C.nodeSel, links) : ''}
-${readHtml(links, now.vals)}
+${chainReadHtml(links, now.vals)}
 ${linksList(links)}
 ${CSV.breakingHtml(C.stats, h)}
 <p class="tt-note">The arrows are the textbook's order, drawn by hand. Our own lead and lag test finds nearly every link moves on the same day, so an arrow is not proof that one market moved the other; tap a link for its measured correlation. It does not predict: yields → FX forward coupling is a banked null here, and none of these links is a validated forward signal. 5D and 20D count sessions (trading days) on a daily series, and each link compares both ends over the same dates. Floors are set for 20 sessions and scaled by √(sessions/20) on shorter windows (an assumption, not a test).</p>`;
@@ -286,7 +286,8 @@ function linksList(links) {
 // the chain read: peeked for free on load; generated only on a click (a paid model call), as today.html does
 /** How old (minutes) a chain read may be before it is folded away as stale: about two days, half a day for the live snapshot. */
 export const CHAIN_READ_STALE_MIN = w => (w === 'live' ? 720 : 2 * 1440);
-function readHtml(links, vals) {
+// not `readHtml`: that is the page's own function (the read beside a market's call), and the Pair page below calls it
+function chainReadHtml(links, vals) {
   const C = T.chain, w = C.win, st = (C.read[w] ??= { state: 'idle' });
   if (st.state === 'idle') { st.state = 'peek'; getJson(`/api/chain-read?window=${w}`).then(r => { C.read[w] = r?.ok ? { state: 'ready', data: r } : { state: 'none', data: r }; if (C.win === w) drawChain(); }); }
   const r = st.data?.read, age = st.data?.ageMin;
@@ -1310,6 +1311,7 @@ globalThis.openNewsTab = openNews;
 globalThis.newsLatestLine = (items, inst, rating) => NV.latestLine(items, inst, rating);
 // the Overview wire card (desk-terminal.html wireCard): the same tidied read, and the book line worked out from the arrows and the cards
 globalThis.newsTidyAll = newsTidyAll;
+globalThis.newsRecordHtml = NV.recordHtml;
 globalThis.newsBookNote = NV.bookNoteHtml;
 globalThis.newsPrintChip = x => NV.printChip(NV.printFor(x, NS.printed));
 globalThis.newsMixedRead = NV.mixedRead;

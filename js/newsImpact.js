@@ -26,6 +26,7 @@
  * 3. Record. Per source and per topic: of the tier-1/2 headlines with a label, how many moved with the read, against
  *    it, or not clearly, at 5 and 30 minutes. A headline seen on several feeds counts once under each of them.
  *    Description, not a signal: many headlines land on a market already moving, and nothing here controls for that.
+ *    PLACEBO below is what the same scoring gives for the same reads at times that had nothing to do with them.
  *
  * Pure: no fetch, no KV, no clock (pass `now`). Tested in js/newsImpact.test.mjs.
  */
@@ -56,7 +57,8 @@ export function stance(rating, dir) {
  * "Canadian Dollar draws support from BoC rate hike bets" read as USD down and shown on 15 cards).
  */
 export const TITLE_RX = {
-  USD: /\b(USD|US dollar|U\.S\. dollar|greenback|dollar index|DXY|Fed|FOMC|Powell|Treasur(y|ies)|US (yields?|data|CPI|PCE|jobs|payrolls|economy|inflation|GDP|retail))\b/i,
+  // "dollar" alone is the US one; "US" counts when a US figure follows within a few words ("US November core PCE"), so "told us" does not
+  USD: /\b(USD|(?<!\b(canadian|australian|aussie|new zealand|kiwi|hong kong|singapore|taiwan|nz|hk) )dollar(?! (general|tree)\b)|greenback|DXY|Fed|FOMC|Powell|Treasur(y|ies)|(non-?farm )?payrolls?|NFP|jobless claims|(US|U\.S\.) ([\w'-]+ ){0,3}?(yields?|data|CPI|PPI|PCE|jobs|economy|inflation|GDP|retail|unemployment|ISM|PMI|durable|consumer|housing|factory))\b/i,
   EUR: /\b(EUR|euro|ECB|Lagarde|eurozone|euro area|German|Bunds?)\b/i,
   GBP: /\b(GBP|pound|sterling|cable|BoE|Bank of England|UK|Britain|British|gilts?)\b/i,
   JPY: /\b(JPY|yen|BoJ|Bank of Japan|Japan|Japanese|JGBs?|Ueda|Tokyo)\b/i,
@@ -179,12 +181,19 @@ export function recordRow(h) {
     m5: r.m5?.label ?? null, m30: r.m30?.label ?? null, u5: r.m5?.units ?? null, u30: r.m30?.units ?? null, n: r.markets?.length ?? 0 };
 }
 
-/** Add rows to the stored record: one row per id, newest kept, older than `days` dropped, at most `max`. */
+/** Add rows to the stored record: one row per id (the first one stands: a second score of the same headline was timed from a restart, not from the news), older than `days` dropped, at most `max`. */
 export function appendRecord(rows, add, { now, days = 120, max = 6000 } = {}) {
   const byId = new Map((rows ?? []).map(r => [r.id, r]));
-  for (const r of add ?? []) if (r?.id) byId.set(r.id, r);
+  for (const r of add ?? []) if (r?.id && !byId.has(r.id)) byId.set(r.id, r);
   return [...byId.values()].filter(r => now == null || now - r.ms < days * 864e5).sort((a, b) => b.ms - a.ms).slice(0, max);
 }
+
+/**
+ * The rate to hold the record against: 1,259 stored reads (16 Nov to 11 Dec 2026), each scored with scoreMarket and headlineReaction on OANDA M1 at
+ * the same clock time on ten other days. "with" by repeat ran from about 31% to 37%. It is near a third, not a half, because a move has to pass half a
+ * typical move to count either way. No WTI, Brent or Bitcoin bars were in that run.
+ */
+export const PLACEBO = { reads: 1259, repeats: 10, from: '2026-11-16', to: '2026-12-11', m5: { n: 9456, with: 0.347, against: 0.335, none: 0.318 }, m30: { n: 9399, with: 0.35, against: 0.337, none: 0.313 }, withRange: [0.31, 0.37] };
 
 const blank = () => ({ n: 0, with: 0, against: 0, none: 0 });
 const rate = c => (c.n ? +(c.with / c.n).toFixed(3) : null);
@@ -202,5 +211,5 @@ export function aggregateRecord(rows, { minN = 1 } = {}) {
   }
   const list = g => Object.entries(groups[g]).map(([key, v]) => ({ key, m5: { ...v.m5, withRate: rate(v.m5) }, m30: { ...v.m30, withRate: rate(v.m30) } }))
     .filter(x => Math.max(x.m5.n, x.m30.n) >= minN).sort((a, b) => b.m30.n - a.m30.n || b.m5.n - a.m5.n || a.key.localeCompare(b.key));
-  return { label: NOTE, overall: list('all')[0] ?? { key: 'all', m5: { ...blank(), withRate: null }, m30: { ...blank(), withRate: null } }, bySource: list('source'), byTopic: list('topic'), rows: (rows ?? []).length };
+  return { label: NOTE, placebo: PLACEBO, overall: list('all')[0] ?? { key: 'all', m5: { ...blank(), withRate: null }, m30: { ...blank(), withRate: null } }, bySource: list('source'), byTopic: list('topic'), rows: (rows ?? []).length };
 }

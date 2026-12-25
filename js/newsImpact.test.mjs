@@ -1,6 +1,6 @@
 // Tests for js/newsImpact.js.   node js/newsImpact.test.mjs
 import assert from 'node:assert/strict';
-import { titledImpact, namedKeys, capPairs, isPreview, marketKeys, stance, pairImpacts, reactionMarkets, reactionStart, priceAt, typicalMove, scoreMove, scoreMarket, headlineReaction, recordRow, appendRecord, aggregateRecord } from './newsImpact.js';
+import { PLACEBO, titledImpact, namedKeys, capPairs, isPreview, marketKeys, stance, pairImpacts, reactionMarkets, reactionStart, priceAt, typicalMove, scoreMove, scoreMarket, headlineReaction, recordRow, appendRecord, aggregateRecord } from './newsImpact.js';
 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 
@@ -98,13 +98,15 @@ t('record: rows, append by id, aggregate by source and topic', () => {
   assert.equal(recordRow({ id: 'y' }), null);
   const now = 200 * 864e5;
   const rows = appendRecord([{ id: 'old', ms: 1 }, { id: 'a', ms: now - 1, m5: 'against' }], [{ id: 'a', ms: now - 1, m5: 'with' }, { id: 'b', ms: now - 2, m5: 'none' }], { now });
-  assert.deepEqual(rows.map(r => [r.id, r.m5]), [['a', 'with'], ['b', 'none']]);
+  assert.deepEqual(rows.map(r => [r.id, r.m5]), [['a', 'against'], ['b', 'none']], 'the first score of a headline stands');
   const rec = aggregateRecord([
     { sources: ['ForexLive', 'Finnhub/Reuters'], topic: 'data', m5: 'with', m30: 'with' },
     { sources: ['ForexLive'], topic: 'central bank', m5: 'against', m30: null },
     { sources: ['Fed'], topic: 'central bank', m5: 'none', m30: 'with' },
   ]);
   assert.equal(rec.label, 'description, not a signal');
+  assert.equal(rec.placebo, PLACEBO, 'the rate at unrelated times travels with the hit rate');
+  for (const k of ['m5', 'm30']) assert.ok(Math.abs(PLACEBO[k].with + PLACEBO[k].against + PLACEBO[k].none - 1) < 0.002);
   assert.deepEqual(rec.overall.m5, { n: 3, with: 1, against: 1, none: 1, withRate: 0.333 });
   assert.deepEqual(rec.overall.m30, { n: 2, with: 2, against: 0, none: 0, withRate: 1 });
   const fl = rec.bySource.find(x => x.key === 'ForexLive');

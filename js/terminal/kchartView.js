@@ -22,6 +22,7 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
   const ls = store ?? (() => { try { return win.localStorage ?? null; } catch { return null; } })();
   const getJson = fetchJson ?? (async url => { const r = await win.fetch(url, { credentials: 'same-origin' }); try { return await r.json(); } catch { return { ok: false, error: `The server answered ${r.status}.` }; } });
   const known = w => ALL_INSTRUMENTS.includes(w);
+  const clockNow = () => (win.__deskAsof?.active && Number.isFinite(win.__deskAsof.t) ? win.__deskAsof.t : Date.now());   // a past view (the time machine) reads that day's walls and lines, not today's
   const sel = () => win.deskSelection ?? null;
   const tc = n => win.themeColor?.(n) ?? win.getComputedStyle(doc.documentElement).getPropertyValue(`--${n}`).trim();
   const tokens = () => Object.fromEntries(TOKENS.map(k => [k, tc(k)]));
@@ -90,7 +91,7 @@ ${practiceButton()}
     const sym = inst;
     const [b5, qb] = await Promise.all([`/api/desk-bars?inst=${sym}&tf=5m&days=2`, QLIKE_URL].map(u => Promise.resolve().then(() => getJson(u)).catch(() => null)));
     if (my !== lvSeq || !series || sym !== inst) return;
-    const r = chartLines(sym, b5?.ok ? b5.bars : null, qb, Date.now(), tokens());
+    const r = chartLines(sym, b5?.ok ? b5.bars : null, qb, clockNow(), tokens());
     lvNote = r.lines.length ? r.note : r.note.replace('this market', instLabel(sym)); drawInfo();
     priceLines = r.lines.map(l => series.createPriceLine({ ...l, axisLabelVisible: true, lineVisible: true }));
     lvTimer = win.setInterval(() => { if (open && doc.visibilityState !== 'hidden') loadLines(); }, 5 * 60_000);
@@ -111,8 +112,8 @@ ${practiceButton()}
   async function loadEvents() {
     const my = ++evSeq; clearInterval(evTimer); evTimer = null;
     if (!series || !inst) return;
-    const sym = inst, needDay = layers.touches || layers.range || layers.walls, now = Date.now();
-    if (layers.releases && (!evRows || now - evAt > 10 * 60_000)) {
+    const sym = inst, needDay = layers.touches || layers.range || layers.walls, now = clockNow();
+    if (layers.releases && (!evRows || Math.abs(now - evAt) > 10 * 60_000)) {
       const j = await Promise.resolve().then(() => getJson('/api/events')).catch(() => null);
       if (my !== evSeq) return;
       evRows = Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []; evAt = now;

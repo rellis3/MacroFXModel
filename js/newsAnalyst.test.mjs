@@ -1,6 +1,7 @@
 // Tests for js/newsAnalyst.js.   node js/newsAnalyst.test.mjs
 import assert from 'node:assert/strict';
-import { parseFeed, fromFinnhub, tagHeadline, mergeWire, validateRead, pick, wireText } from './newsAnalyst.js';
+import { namedKeys } from './newsImpact.js';
+import { parseFeed, fromFinnhub, tagHeadline, mergeWire, validateRead, pick, pickWide, wireText } from './newsAnalyst.js';
 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 t('RSS and Atom, entities decoded', () => {
@@ -35,6 +36,22 @@ t('tags: the new official feeds', () => {
   assert.deepEqual(tagHeadline({ title: 'Statement on Monetary Policy', source: 'BoJ' }), { touches: ['JPY'], topic: 'central bank', tier: 1 });
   const bea = tagHeadline({ title: 'GDP (Advance Estimate), 3rd Quarter 2026', source: 'BEA' });
   assert.deepEqual([bea.touches, bea.topic, bea.tier], [['USD'], 'data', 2]);
+});
+t('tags: a US figure is about the dollar and worth reading, however it is written; "us" the word is not', () => {
+  for (const title of ['US CPI rises 0.3% in November', 'US November core PCE price index 3.4% y/y vs 3.4% expected', 'US retail sales -0.2% vs 0.1% expected', 'US unemployment rate ticks up to 4.6%', 'US Q3 GDP 2.1%', 'U.S. Durable Goods orders fall 1.1%', 'US consumer confidence 98.1 vs 99 expected']) {
+    const g = tagHeadline({ title, source: 'ForexLive' }); assert.deepEqual([g.touches, g.topic, g.tier], [['USD'], 'data', 2], title); assert.ok(namedKeys(title).includes('USD'), title);
+  }
+  for (const title of ['Tell us what inflation costs you', 'JOIN US FOR THE INFLATION SHOW']) assert.deepEqual(tagHeadline({ title, source: 'Yahoo' }).touches, []);
+  assert.deepEqual(namedKeys('Sterling today: Pound slips as dollar firms before U.S. inflation data'), ['USD', 'GBP']); assert.deepEqual(namedKeys('Canadian dollar steadies'), ['CAD']);
+});
+t('the first pass after a start does not call an old story new', () => {
+  const now = Date.parse('2026-12-25T07:48:00Z'), old = { title: 'U.S. yields hover above 5%', ms: now - 18 * 3600e3, source: 'A' }, fresh = { title: 'ECB holds rates', ms: now - 5 * 60e3, source: 'A' };
+  const by = o => Object.fromEntries(mergeWire([], [old, fresh], { now, ...o }).wire.map(h => [h.title, h]));
+  assert.equal(by({ catchUp: true })[old.title].firstSeen, old.ms); assert.equal(by({ catchUp: true })[fresh.title].firstSeen, now); assert.equal(by({})[old.title].firstSeen, now);
+});
+t('the wide pick keeps every tier 1-2 headline and fills up with background ones', () => {
+  const wire = Array.from({ length: 50 }, (_, i) => ({ id: `h${i}`, title: `${i}`, ms: 100 - i, tier: i >= 45 ? 1 : 3, touches: [] })), r = pickWide(wire, { tier: 3, limit: 10 });
+  assert.equal(r.length, 10); assert.equal(r.filter(h => h.tier === 1).length, 5); assert.equal(r[0].id, 'h0'); assert.equal(r.at(-1).id, 'h49');
 });
 t('model read: indices back to ids, impacts signed, tiers kept in range', () => {
   const batch = [{ id: 'a', tier: 2 }, { id: 'b', tier: 1 }];

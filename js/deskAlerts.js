@@ -20,7 +20,11 @@
  * recorded and logged but not sent, except for world stress, whose every colour change is news.
  *
  * Rate limits: the same key at most once per `minGapH` hours (a value flickering across a line does not ping each
- * time), and at most `maxPerHour` messages in any hour; anything held back is logged as `held` and NOT re-sent later.
+ * time), and at most `maxPerHour` messages in any hour. The gap is on the ALERT, never on the truth (2026-12-25: world stress was
+ * last announced "calm" on 2 Dec while the board said "stress" until 12 Dec):
+ *   a state WORSE than the last one sent goes out at once, whatever the gap;
+ *   any other held state is remembered (`owed`) and goes out when the gap or the hourly cap allows, if it still stands.
+ * Chain links that diverge in the same check are one event seen from several ends, so they are one message.
  *
  * Context, never a signal: every message says so.
  *
@@ -41,18 +45,18 @@ export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, 
     if ((r.history ?? 0) >= o.skewMinHistory && Number.isFinite(r.rrPct)) {
       const st = r.rrPct >= o.skewHi ? 'high' : r.rrPct <= o.skewLo ? 'low' : 'normal';
       out[`skew:${r.id}`] = { state: st, alert: st !== 'normal', data: { rr: r.rr, rrPct: r.rrPct, pairRr: r.pairRr },
-        text: `${r.pair ?? r.id} 1m risk reversal at its <b>${r.rrPct}th percentile</b> of a year (${r.rr > 0 ? '+' : ''}${r.rr} vol): ${r.lean || (st === 'high' ? 'upside protection unusually dear' : 'downside protection unusually dear')}` };
+        text: st === 'normal' ? `${r.pair ?? r.id} 1m risk reversal is back inside its usual range (percentile ${r.rrPct} of a year)` : `${r.pair ?? r.id} 1m risk reversal at its <b>${r.rrPct}th percentile</b> of a year (${r.rr > 0 ? '+' : ''}${r.rr} vol): ${r.lean || (st === 'high' ? 'upside protection unusually dear' : 'downside protection unusually dear')}` };
     }
     if (r.slope != null) {
       const st = r.event ? 'event' : 'normal';
-      out[`skewslope:${r.id}`] = { state: st, alert: st === 'event', data: { slope: r.slope }, text: `${r.pair ?? r.id} 1-week vol is ${r.slope} points over 1-month: <b>a near-term event is priced</b>` };
+      out[`skewslope:${r.id}`] = { state: st, alert: st === 'event', data: { slope: r.slope }, text: st === 'normal' ? `${r.pair ?? r.id} 1-week vol is no longer well above 1-month (${r.slope} points): no near-term event stands out` : `${r.pair ?? r.id} 1-week vol is ${r.slope} points over 1-month: <b>a near-term event is priced</b>` };
     }
   }
   for (const r of fair?.rows ?? []) {
     if (!Number.isFinite(r.devPct)) continue;
     const st = r.devPct >= o.fairBand ? 'over' : r.devPct <= -o.fairBand ? 'under' : 'inside';
     out[`fair:${r.area}`] = { state: st, alert: st !== 'inside', data: { devPct: r.devPct, period: r.period },
-      text: `${r.name ?? r.area} (${r.ccy}) real effective rate is <b>${r.devPct > 0 ? '+' : ''}${r.devPct}%</b> from its 20-year average (${r.period}): ${st === 'over' ? 'dear' : 'cheap'} in real terms, a slow anchor` };
+      text: st === 'inside' ? `${r.name ?? r.area} (${r.ccy}) real effective rate is back within ${o.fairBand}% of its 20-year average (${r.devPct > 0 ? '+' : ''}${r.devPct}%, ${r.period})` : `${r.name ?? r.area} (${r.ccy}) real effective rate is <b>${r.devPct > 0 ? '+' : ''}${r.devPct}%</b> from its 20-year average (${r.period}): ${st === 'over' ? 'dear' : 'cheap'} in real terms, a slow anchor` };
   }
   for (const r of carry?.rows ?? []) {
     const h = carryHist[r.pair] ?? [], then = h.length > o.carryDays ? h.at(-1 - o.carryDays) : null;
@@ -61,7 +65,7 @@ export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, 
     if (!(was >= o.carryMinRatio)) continue;
     const st = now <= was * (1 - o.carryDropFrac) ? 'collapsed' : 'ok';
     out[`carry:${r.pair}`] = { state: st, alert: st === 'collapsed', data: { ratio: r.ratio, was: then.ratio, since: then.date },
-      text: `${r.pair} carry-to-vol has <b>collapsed</b>: ${r2(was)} on ${then.date} to ${r2(now)} now (carry ${r.carry}%, vol ${r.vol}%). Carry trades unwind together in risk-off` };
+      text: st === 'ok' ? `${r.pair} carry-to-vol is no longer down by half in ${o.carryDays} days (${r2(was)} on ${then.date}, ${r2(now)} now)` : `${r.pair} carry-to-vol has <b>collapsed</b>: ${r2(was)} on ${then.date} to ${r2(now)} now (carry ${r.carry}%, vol ${r.vol}%). Carry trades unwind together in risk-off` };
   }
   for (const r of cli?.rows ?? []) {
     if (!r.phase) continue;
@@ -72,13 +76,13 @@ export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, 
     if (b.drift == null) continue;
     const st = b.big ? (b.drift > 0 ? 'hawkish' : 'dovish') : 'inline';
     out[`drift:${b.bank}`] = { state: st, alert: st !== 'inline', data: { drift: b.drift, speeches: b.speeches },
-      text: `${b.bank} speakers sound <b>${b.label}</b> than its last statement: drift ${b.drift > 0 ? '+' : ''}${b.drift} over ${b.speeches} speech${b.speeches === 1 ? '' : 'es'} (statement ${b.statement?.score ?? '?'} on ${b.statement?.date ?? '?'})${b.latest?.[0] ? `; latest ${b.latest[0].speaker ?? '?'} ${b.latest[0].score}` : ''}` };
+      text: st === 'inline' ? `${b.bank} speakers are back close to its last statement (drift ${b.drift > 0 ? '+' : ''}${b.drift})` : `${b.bank} speakers sound <b>${b.label}</b> than its last statement: drift ${b.drift > 0 ? '+' : ''}${b.drift} over ${b.speeches} speech${b.speeches === 1 ? '' : 'es'} (statement ${b.statement?.score ?? '?'} on ${b.statement?.date ?? '?'})${b.latest?.[0] ? `; latest ${b.latest[0].speaker ?? '?'} ${b.latest[0].score}` : ''}` };
   }
   for (const [id, l] of Object.entries(chainstats?.links ?? {})) {
     if (!l?.ok || !Number.isFinite(l.z)) continue;
     const st = Math.abs(l.z) >= (o.chainZ ?? 2.5) ? (l.z > 0 ? 'above' : 'below') : 'normal';
     out[`chainz:${id}`] = { state: st, alert: st !== 'normal', data: { z: l.z, win: l.zWin, corr60: l.corr?.[60]?.now ?? null },
-      text: `Chain link <b>${l.short ?? id}</b> diverging: ${l.line ?? `z ${l.z} over ${l.zWin} days`}` };
+      text: st === 'normal' ? `Chain link <b>${l.short ?? id}</b> is back inside its usual range (z ${l.z} over ${l.zWin} days)` : `Chain link <b>${l.short ?? id}</b> diverging: ${l.line ?? `z ${l.z} over ${l.zWin} days`}` };
   }
   // Data feeds that stop (review 2026-11-28: CPI for five economies, ISM and others died silently and were shown as current for months).
   // /api/data-health grades each feed against its own cadence; fresh and lagging count as live (a late print is not an alert), stale and dead
@@ -88,7 +92,7 @@ export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, 
     if (r?.kind !== 'feed' || !['fresh', 'lagging', 'stale', 'dead'].includes(r.state)) continue;
     const stopped = r.state === 'stale' || r.state === 'dead';
     out[`feed:${r.id}`] = { state: stopped ? 'stopped' : 'live', alert: stopped, data: { last: r.last ?? null, ageDays: r.ageDays ?? null },
-      text: `Data feed stopped: <b>${r.label ?? r.id}</b>, last ${r.last ? String(r.last).slice(0, 10) : 'unknown'}${r.why ? `. ${r.why}` : ''}` };
+      text: !stopped ? `Data feed is updating again: <b>${r.label ?? r.id}</b>, last ${r.last ? String(r.last).slice(0, 10) : 'unknown'}` : `Data feed stopped: <b>${r.label ?? r.id}</b>, last ${r.last ? String(r.last).slice(0, 10) : 'unknown'}${r.why ? `. ${r.why}` : ''}` };
   }
   // CORE BRAIN quality (2026-12-04, /api/core/quality): a core dataset that withholds a value (its quant check failed: an impossible number, a units
   // fault, a dead series). A warn is not an alert (a late print, a big real move); a fail is, because readers of that item now get nothing.
@@ -98,14 +102,14 @@ export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, 
     if (!/^(Helix|Jarvis) /.test(j.name)) continue;
     const bad = j.status === 'warn' || j.status === 'fail';
     out[`job:${j.name}`] = { state: bad ? `failed (${String(j.prevSlot ?? j.last ?? '').slice(0, 16).replace('T', ' ')} UTC)` : 'ok', alert: bad, data: { result: j.result ?? null },
-      text: `<b>${j.name}</b> did not run properly on the laptop: ${j.why ?? 'no reason given'}` };
+      text: !bad ? `<b>${j.name}</b> ran properly again on the laptop` : `<b>${j.name}</b> did not run properly on the laptop: ${j.why ?? 'no reason given'}` };
   }
   for (const [ds, q] of Object.entries(core?.datasets ?? {})) {
     if (!q?.status) continue;
     const fails = (q.issues ?? []).filter(x => x.status === 'fail');
     const withheld = q.status === 'fail';
     out[`core:${ds}`] = { state: withheld ? 'withheld' : 'ok', alert: withheld, data: { fails: fails.length },
-      text: `Core data <b>${ds}</b> withholds ${fails.length || 'a'} value${fails.length === 1 ? '' : 's'}${fails[0] ? `: ${fails[0].key ? `${fails[0].key}: ` : ''}${fails[0].why ?? ''}` : ''}` };
+      text: !withheld ? `Core data <b>${ds}</b> no longer withholds any value` : `Core data <b>${ds}</b> withholds ${fails.length || 'a'} value${fails.length === 1 ? '' : 's'}${fails[0] ? `: ${fails[0].key ? `${fails[0].key}: ` : ''}${fails[0].why ?? ''}` : ''}` };
   }
   return out;
 }
@@ -124,33 +128,63 @@ export function updateCarryHist(hist = {}, carry, day, { top = ALERT_DEFAULTS.ca
   return out;
 }
 
+/** How bad a state is, so that "worse" has one meaning: world stress by colour, everything else alerting (1) or not (0). */
+const STRESS_RANK = { calm: 0, watch: 1, stress: 2 };
+const rankOf = (key, state, alert) => (key === 'stress:overall' ? STRESS_RANK[state] ?? 0 : alert ? 1 : 0);
+/** Events of these kinds that go out in the same check share one message (and one place in the hourly cap). */
+const GROUPED = new Set(['chainz']);
+const kindOf = key => key.split(':')[0];
+
 /**
  * Compare the new states with the stored ones. Returns { state, events } where events are
- * { key, from, to, text, send (bool), held (why not sent, or null) }. `state` = { keys: { key: { state, since, sentAt } }, sentTimes: [ms] }.
+ * { key, from, to, text, send (bool), held (why not sent, or null), late (true when a held state goes out later) }.
+ * `state` = { keys: { key: { state, since, sentAt, told, toldRank, owed } }, sentTimes: [ms] }: told = the last state SENT; owed = the state it left, when
+ * the present state was held back and still has to go out.
  */
 export function evaluate(prev = {}, states = {}, now, o = ALERT_DEFAULTS) {
-  const keys = { ...(prev.keys ?? {}) }, events = [];
+  const keys = { ...(prev.keys ?? {}) }, events = [], grouped = new Set();
   let sentTimes = (prev.sentTimes ?? []).filter(t => now - t < 3600e3);
-  for (const [key, s] of Object.entries(states)) {
-    const old = keys[key];
+  // the worst first, so that a full hour holds back the lesser ones
+  const order = Object.entries(states).map(([key, s]) => ({ key, s, rank: rankOf(key, s.state, s.alert) })).sort((a, b) => b.rank - a.rank);
+  for (const { key, s, rank } of order) {
+    const old = keys[key], isStress = key === 'stress:overall', wants = isStress || s.alert;
     if (!old) { keys[key] = { state: s.state, since: now, sentAt: null }; continue; }   // first sight: baseline, silent
-    if (old.state === s.state) continue;
-    keys[key] = { ...old, state: s.state, since: now };
-    const isStress = key === 'stress:overall', wants = isStress || s.alert;
-    let held = null;
+    const changed = old.state !== s.state;
+    if (!changed && (old.owed == null || !wants)) continue;
+    const k = keys[key] = { ...old, state: s.state, since: changed ? now : old.since };
+    const inGap = old.sentAt && now - old.sentAt < o.minGapH * 3600e3;
+    const worse = rank > (old.toldRank ?? (isStress ? rankOf(key, old.state) : old.sentAt ? 1 : 0));   // a record saved before toldRank existed: what it sent was an alert
+    const kind = kindOf(key), shares = GROUPED.has(kind) && grouped.has(kind);
+    let held = null, owed = null;
     if (!wants) held = 'back to normal (logged, not sent)';
-    else if (old.sentAt && now - old.sentAt < o.minGapH * 3600e3) held = `same alert sent ${Math.round((now - old.sentAt) / 60e3)} min ago (min gap ${o.minGapH} h)`;
-    else if (sentTimes.length >= o.maxPerHour) held = `rate limit: ${o.maxPerHour} sent in the last hour`;
-    if (!held) { keys[key].sentAt = now; sentTimes.push(now); }
-    events.push({ key, from: old.state, to: s.state, text: s.text ?? `${key}: ${old.state} -> ${s.state}`, data: s.data ?? null, send: !held, held, at: new Date(now).toISOString() });
+    else if (inGap && !worse && s.state === old.told) held = `already sent (min gap ${o.minGapH} h): this is the state the last note gave`;
+    else if (inGap && !worse) { held = `last note on this was ${Math.round((now - old.sentAt) / 60e3)} min ago (min gap ${o.minGapH} h); it goes out then if it still stands`; owed = old.state; }
+    else if (!shares && sentTimes.length >= o.maxPerHour) { held = `rate limit: ${o.maxPerHour} sent in the last hour; it goes out later if it still stands`; owed = old.state; }
+    if (!changed) { if (held) continue; }                                                 // still waiting: already logged when it was first held
+    else if (owed != null) k.owed = owed;
+    if (!held || !owed) delete k.owed;
+    const from = !held && isStress && old.told && old.told !== s.state ? old.told : changed ? old.state : old.owed;
+    if (!held) { k.sentAt = now; k.told = s.state; k.toldRank = rank; if (!shares) sentTimes.push(now); grouped.add(kind); }
+    events.push({ key, from, to: s.state, text: (isStress && rank < rankOf(key, from) ? s.text?.replace('World stress is now', 'World stress has eased to') : s.text) ?? `${key}: ${old.state} -> ${s.state}`, data: s.data ?? null, send: !held, held, ...(changed ? {} : { late: true }), at: new Date(now).toISOString() });
   }
   return { state: { keys, sentTimes }, events };
 }
 
+const ICON = { stress: '🌐', skew: '🎯', skewslope: '📅', fair: '⚖️', carry: '💱', cli: '🧭', drift: '🎙', chainz: '⛓' };
 /** Telegram HTML for one event. */
 export function alertMessage(ev) {
-  const kind = ev.key.split(':')[0], icon = { stress: '🌐', skew: '🎯', skewslope: '📅', fair: '⚖️', carry: '💱', cli: '🧭', drift: '🎙', chainz: '⛓' }[kind] ?? '🔔';
-  return `${icon} <b>Desk alert</b> · ${ev.text}.\n<i>was ${ev.from}, now ${ev.to}. Context, not a signal.</i>`;
+  return `${ICON[kindOf(ev.key)] ?? '🔔'} <b>Desk alert</b> · ${ev.text.replace(/\.$/, '')}.\n<i>was ${ev.from}, now ${ev.to}. Context, not a signal.</i>`;
+}
+/** The messages for one check's events: one each, except that chain links diverging together are one message. */
+export function alertMessages(events = [], { maxLines = 6 } = {}) {
+  const send = events.filter(e => e.send), out = [], done = new Set();
+  for (const e of send) {
+    const kind = kindOf(e.key), same = GROUPED.has(kind) ? send.filter(x => kindOf(x.key) === kind) : [e];
+    if (same.length === 1) { out.push(alertMessage(e)); continue; }
+    if (done.has(kind)) continue; done.add(kind);
+    out.push(`${ICON[kind]} <b>Desk alert</b> · ${same.length} chain links moved out of line in the same check, so read them as one event:\n${same.slice(0, maxLines).map(x => `• ${x.text.replace(/\.$/, '')}`).join('\n')}${same.length > maxLines ? `\n• and ${same.length - maxLines} more` : ''}\n<i>Context, not a signal.</i>`);
+  }
+  return out;
 }
 
 /** Append events to the log, newest first, capped. */

@@ -45,7 +45,7 @@ export function traderReadFrom(raw, nowMs) {
     const short = win === 20 ? 5 : win, idea = stories.byWin[win];
     const ft = TR.followThrough(vals[short] ?? {}, short), clocks = TR.twoClocks(vals[short] ?? {}, short, vals[20] ?? {}, 20);
     const crowd = TR.crowdedExposed(cot, vals[short] ?? {}, short), news = TR.newsVsPrice(ok(raw.rr)?.recent ?? [], { nowMs });
-    const checks = TR.checklist({ idea, links: links[win] ?? [], ft, clocks, crowd, news, events, nowMs });
+    const checks = TR.checklist({ idea, links: links[win] ?? [], ft, clocks, crowd, news, events: raw.events == null ? null : events, nowMs });
     return { win, short, stories, idea, ft, clocks, crowd, news, checks, linkStates };
   } catch (e) { return { win: null, idea: null, error: String(e?.message ?? e).slice(0, 160) }; }
 }

@@ -11,6 +11,8 @@ export const SENDER = 'deskAlertRules';
 export async function readStore(kv) {
   try { const raw = await kv.get(KEY); return sanitizeStore(raw ? JSON.parse(raw) : {}); } catch { return sanitizeStore({}); }
 }
+/** The list when it is about to be changed and saved: a failed read throws, so an unreadable store is never replaced by an empty one (2026-12-25). Missing = empty. */
+export async function readStoreForWrite(kv) { const raw = await (kv.getStrict ? kv.getStrict(KEY) : kv.get(KEY)); return sanitizeStore(raw ? JSON.parse(raw) : {}); }
 const writeStore = (kv, store) => kv.put(KEY, JSON.stringify(store));
 
 /**
@@ -20,13 +22,14 @@ const writeStore = (kv, store) => kv.put(KEY, JSON.stringify(store));
 export async function handle({ method, role, body, kv, on = () => true, now = Date.now() }) {
   if (!role) return { status: 401, json: { ok: false, error: 'sign in first' } };
   if (role !== 'owner' && !on('widget.alerts')) return { status: 403, json: { ok: false, error: 'not switched on' } };
-  if (method === 'GET') { const s = await readStore(kv); return { status: 200, json: { ok: true, rules: s.rules.map(({ state, ...r }) => ({ ...r, firedAt: state?.firedAt ?? null })), sentToday: s.sent.day === todayLondon(now) ? s.sent.n : 0 } }; }
+  if (method === 'GET') { const s = await readStore(kv); return { status: 200, json: { ok: true, rules: s.rules.map(({ state, ...r }) => ({ ...r, firedAt: state?.firedAt ?? null, heldAt: state?.heldAt ?? null })), sentToday: s.sent.day === todayLondon(now) ? s.sent.n : 0 } }; }
   if (method !== 'POST') return { status: 405, json: { ok: false, error: 'GET or POST' } };
   if (role !== 'owner') return { status: 403, json: { ok: false, error: 'owner only: an alert sends a Telegram message' } };
-  const r = applyAction(await readStore(kv), body, now);
+  let held; try { held = await readStoreForWrite(kv); } catch (e) { return { status: 503, json: { ok: false, error: `your alerts could not be read, so nothing was changed: ${e.message}` } }; }
+  const r = applyAction(held, body, now);
   if (!r.ok) return { status: r.status, json: { ok: false, error: r.error } };
   try { await writeStore(kv, r.store); } catch (e) { return { status: 500, json: { ok: false, error: `could not save: ${e.message}` } }; }
-  return { status: 200, json: { ok: true, rules: r.store.rules.map(({ state, ...x }) => ({ ...x, firedAt: state?.firedAt ?? null })), sentToday: r.store.sent.day === todayLondon(now) ? r.store.sent.n : 0 } };
+  return { status: 200, json: { ok: true, rules: r.store.rules.map(({ state, ...x }) => ({ ...x, firedAt: state?.firedAt ?? null, heldAt: state?.heldAt ?? null })), sentToday: r.store.sent.day === todayLondon(now) ? r.store.sent.n : 0 } };
 }
 
 /**
@@ -51,7 +54,7 @@ export async function tick({ kv, fetchFeed, send, canSend = () => true, now = ()
   const r = run(store, ctx);
   if (!r.changed) return { ok: true, fired: 0 };
   // merge the new memory into a fresh read, so a rule added or deleted while this tick ran is not undone
-  const fresh = await readStore(kv), mem = new Map(r.rules.map(x => [x.id, x.state]));
+  const fresh = await readStoreForWrite(kv), mem = new Map(r.rules.map(x => [x.id, x.state]));
   await writeStore(kv, { ...fresh, rules: fresh.rules.map(x => (mem.has(x.id) ? { ...x, state: mem.get(x.id) } : x)), sent: r.sent });
   let sent = 0;
   for (const f of r.fired) { try { if (await send(noteText(f.rule, f.text))) sent++; } catch (e) { log.error?.('[desk-alert-rules] send failed', e.message); } }

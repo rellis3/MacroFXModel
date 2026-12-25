@@ -1,6 +1,6 @@
 // Tests for js/deskAlerts.js.   node js/deskAlerts.test.mjs
 import assert from 'node:assert/strict';
-import { readStates, updateCarryHist, evaluate, alertMessage, appendLog, ALERT_DEFAULTS } from './deskAlerts.js';
+import { readStates, updateCarryHist, evaluate, alertMessage, alertMessages, appendLog, ALERT_DEFAULTS } from './deskAlerts.js';
 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 const H = 3600e3, T0 = Date.parse('2026-11-04T10:00:00Z');
@@ -53,7 +53,7 @@ t('world stress is sent on every colour change, either way', () => {
   r = evaluate(r.state, { 'stress:overall': { state: 'watch', alert: true } }, T0 + H); assert.equal(r.events[0].send, true);
   r = evaluate(r.state, { 'stress:overall': { state: 'calm', alert: true } }, T0 + 8 * H); assert.equal(r.events[0].send, true);
 });
-t('rate limit: at most maxPerHour in an hour; the rest are held, not queued', () => {
+t('rate limit: at most maxPerHour in an hour; the rest go out later if they still stand', () => {
   const base = {}, flip = {};
   for (let i = 0; i < 9; i++) { base[`cli:A${i}`] = { state: 'expansion', alert: true }; flip[`cli:A${i}`] = { state: 'slowdown', alert: true }; }
   let r = evaluate({}, base, T0);
@@ -61,7 +61,38 @@ t('rate limit: at most maxPerHour in an hour; the rest are held, not queued', ()
   assert.equal(r.events.filter(e => e.send).length, ALERT_DEFAULTS.maxPerHour);
   assert.equal(r.events.filter(e => /rate limit/.test(e.held ?? '')).length, 9 - ALERT_DEFAULTS.maxPerHour);
   const later = evaluate(r.state, flip, T0 + 2 * H);
-  assert.equal(later.events.length, 0, 'held alerts are not re-sent later');
+  assert.equal(later.events.length, 3, 'the held ones go out once the hour has passed'); assert.ok(later.events.every(e => e.send && e.late && e.from === 'expansion' && e.to === 'slowdown'));
+  assert.equal(evaluate(later.state, flip, T0 + 9 * H).events.length, 0, 'and only once');
+  assert.equal(evaluate(r.state, base, T0 + 2 * H).events.filter(e => e.late).length, 0, 'one that has gone back is not sent late');
+});
+t('world stress, the real case: "watch" sent, then "stress" inside the gap goes at once; "calm" inside the gap waits and is sent when the gap ends', () => {
+  const at = (r, o, h) => evaluate(r.state, readStates({ stress: stress(o) }), T0 + h * H);
+  let r = at({ state: {} }, 'calm', 0); r = at(r, 'watch', 1); assert.equal(r.events[0].send, true);
+  r = at(r, 'stress', 2.6); assert.equal(r.events[0].send, true, 'worse: at once'); assert.equal(r.events[0].from, 'watch');
+  r = at(r, 'calm', 3); assert.equal(r.events[0].send, false); assert.match(r.events[0].held, /goes out then if it still stands/);
+  r = at(r, 'calm', 5); assert.equal(r.events.length, 0, 'waiting is not logged again');
+  const ends = at(r, 'calm', 8.7); assert.equal(ends.events.length, 1); assert.equal(ends.events[0].send, true); assert.match(alertMessage(ends.events[0]), /World stress has eased to <b>calm<\/b>[^]*was stress, now calm/);
+  assert.equal(at(ends, 'calm', 20).events.length, 0);
+  const back = at(at(r, 'stress', 6), 'stress', 12); assert.equal(back.events.length, 0, 'back to what was last sent: nothing is owed');
+});
+t('a full hour never stops the state: stress held by the cap goes out later, and the worst goes first', () => {
+  const states = { 'stress:overall': { state: 'calm', alert: true } }, hot = {}; for (let i = 0; i < 8; i++) { states[`fair:A${i}`] = { state: 'inside', alert: false }; hot[`fair:A${i}`] = { state: 'over', alert: true }; }
+  const r = evaluate(evaluate({}, states, T0).state, { ...hot, 'stress:overall': { state: 'stress', alert: true } }, T0 + H);
+  assert.equal(r.events.find(e => e.key === 'stress:overall').send, true); assert.equal(r.events.filter(e => e.send).length, ALERT_DEFAULTS.maxPerHour);
+});
+t('chain links that diverge in one check are one message and one place in the cap', () => {
+  const link = (id, z) => [id, { ok: true, z, zWin: 1, short: `${id} to VIX`, line: `${id} moved.` }], cs = z => readStates({ chainstats: { links: Object.fromEntries(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(i => link(i, z))) } });
+  const r = evaluate(evaluate({}, cs(0), T0).state, cs(3), T0 + H), m = alertMessages(r.events);
+  assert.equal(r.events.filter(e => e.send).length, 8); assert.equal(r.state.sentTimes.length, 1); assert.equal(m.length, 1); assert.match(m[0], /8 chain links moved out of line in the same check/); assert.match(m[0], /and 2 more/);
+  assert.equal(alertMessages([{ key: 'fair:CH', send: true, from: 'inside', to: 'over', text: 'x' }, { key: 'fair:JP', send: false, text: 'y' }]).length, 1);
+});
+t('a recovery reads as a recovery', () => {
+  const s = readStates({ skew: { rows: [{ id: 'ES', pair: 'S&P 500', rr: -4.98, rrPct: 86, history: 40, slope: 0.2, event: null, lean: 'paying for downside' }] }, fair: { rows: [{ area: 'CH', name: 'Switzerland', ccy: 'CHF', devPct: 9, period: '2026-11' }] },
+    drift: { banks: { Fed: { bank: 'Fed', drift: 0.1, big: false, label: 'in line', speeches: 2 } } }, chainstats: { links: { x: { ok: true, z: -1.76, zWin: 5, short: 'EM credit' } } }, health: { rows: [{ id: 'cpi', kind: 'feed', state: 'fresh', label: 'CPI', last: '2026-12-23' }] },
+    core: { datasets: { 'laptop-jobs': { status: 'pass', issues: [] } } }, jobs: { data: { jobs: [{ name: 'Helix Podcast Preview', status: 'pass' }] } } });
+  const txt = Object.values(s).map(x => x.text); assert.ok(Object.values(s).every(x => x.alert === false)); assert.equal(txt.length, 8);
+  for (const x of txt) assert.doesNotMatch(x, /did not run|diverging|stopped|event is priced|withholds (\d|a )|unusually|than its last statement/, x);
+  assert.match(s['job:Helix Podcast Preview'].text, /ran properly again/); assert.match(s['core:laptop-jobs'].text, /no longer withholds/);
 });
 t('a board that fails to load leaves its stored state alone', () => {
   let r = evaluate({}, { 'fair:CH': { state: 'inside', alert: false } }, T0);

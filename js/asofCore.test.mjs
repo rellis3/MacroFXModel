@@ -57,6 +57,8 @@ test('classify: market data is answered or refused; settings and dated history p
   assert.equal(C.classify('/api/funding-read?spark=0').key, 'funding-read?spark=0');
   assert.equal(C.classify('/api/desk-bars?inst=GOLD&tf=5m').kind, 'bars');
   assert.equal(C.classify('/api/desk-run').kind, 'deskrun');
+  assert.equal(C.classify('/api/desk-run/index').kind, 'deskindex');
+  assert.equal(C.classify('/api/desk-alerts').kind, 'snapshot', 'the automatic alert log is market data, not a setting');
   for (const u of ['/api/desk-alert-rules', '/api/desk-monitors', '/api/desk-news-searches', '/api/desk-access', '/api/desk-session', '/api/desk-snapshots/index', '/api/replay/day?inst=NQ&date=2026-11-12']) assert.equal(C.classify(u).kind, 'pass', u);
   assert.equal(C.classify('/api/ccy-strength', 'POST').kind, 'pass');
   assert.equal(C.classify('/js/terminal/x.js').kind, 'pass');

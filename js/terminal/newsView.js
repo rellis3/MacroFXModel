@@ -230,6 +230,17 @@ export function marketChips(h, max = 6) {
 }
 const RX = { with: ['up', 'moved with the read'], against: ['dn', 'moved against the read'], none: ['', 'no clear move'] };
 /** The 5m / 30m reaction, only once it is known. */
+/** The reaction record as tables: how often a move followed the read's way, beside the same reads scored at unrelated times. Under MIN_REC no percentage. */
+export const MIN_REC = 100;
+export function recordHtml(r) {
+  const P = r?.placebo ?? null, pct = v => `${Math.round(v * 100)}%`, NA = '–';
+  const cells = (c, p) => { const ok = c.n >= MIN_REC; return `<td class="n">${c.n}</td><td class="n">${ok ? pct(c.with / c.n) : NA}</td><td class="n muted">${p ? pct(p.with) : NA}</td><td class="n">${ok ? pct(c.against / c.n) : NA}</td>`; };
+  const row = x => `<tr><td>${esc(x.key)}</td>${cells(x.m5, P?.m5)}${cells(x.m30, P?.m30)}</tr>`;
+  const head = '<th class="n">count</th><th class="n">its way</th><th class="n">other times</th><th class="n">against</th>';
+  const tbl = (title, xs) => `<div class="sec" style="margin-top:12px"><h2 style="font-size:14px">${title}</h2></div><div class="scroll"><table><thead><tr><th></th><th class="n" colspan="4">after 5 minutes</th><th class="n" colspan="4">after 30 minutes</th></tr><tr><th></th>${head}${head}</tr></thead><tbody>${xs.length ? xs.slice(0, 20).map(row).join('') : '<tr><td colspan="9" class="muted">Nothing scored yet.</td></tr>'}</tbody></table></div>`;
+  return `<p><span class="chip pur">${esc(r.label)}</span></p><p class="muted">How often the market moved the way the read implied. ${P ? `"Other times" is the same scoring on ${P.reads.toLocaleString('en-GB')} stored reads at the same clock time on days that had nothing to do with them (${P.repeats} repeats, which ran from ${pct(P.withRange[0])} to ${pct(P.withRange[1])}). A rate near it says the headline added nothing we can see.` : ''}</p>${tbl('All headlines', r.overall ? [r.overall] : [])}${tbl('By source', r.bySource ?? [])}${tbl('By topic', r.byTopic ?? [])}<p class="muted">No percentage under ${MIN_REC} headlines. Many headlines land in the same half hour, so the counts overstate how much separate evidence there is, and with this many rows a few will sit away from ${P ? pct(P.m30.with) : 'the rest'} by luck.</p><details><summary class="muted">How it is scored</summary><p class="muted">${esc(r.method)}</p></details>`;
+}
+
 export function reactionHtml(h) {
   if (h?.preview ?? isPreview(h?.title)) return '<div class="nwr"><span class="chip" title="A preview, forecast or bank-research piece has no event to react to, so no 5m / 30m verdict is scored">preview: no reaction scored</span></div>';
   const r = h?.react; if (!r) return '';

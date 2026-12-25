@@ -1,8 +1,11 @@
 // Pure logic behind the Desk Terminal's Chain, Changed and Pair tabs (js/terminal/*.js).
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ohlcAscending, fundingSpread, gapSeries, chainVals, chainLinks, chainSvg, chainSnapshot, termPremiumSplit, summariseChain, CHAIN_LAYOUT } from './chainBoard.js';
 import { bookOf, diffBooks, stressChanges, chainFlips, whatChanged, recordSnap, previousSnap, stressSnapOf } from './whatChanged.js';
+import { recordHtml } from './newsView.js';
+import { PLACEBO } from '../newsImpact.js';
 import { legsOf, isFx, pairLabel, oandaOf, mentions, researchFor, rowFor, crowdFor, rateGap } from './pairView.js';
 import * as NV from './newsView.js';
 
@@ -175,6 +178,21 @@ test('researchFor: proposals by text or universe, papers by text, newest first',
   assert.equal(r.papers.length, 1);
 });
 
+test('the Pair page calls the page\'s own functions, not a module function of the same name', () => {
+  const read = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8').replace(/\r/g, '');
+  const names = s => new Set([...s.matchAll(/^(?:export )?(?:async )?(?:function\s*\*?|const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]));
+  const page = names(read('../../desk-terminal.html')), tabs = read('./terminalTabs.js');
+  assert.ok(page.has('readHtml'));
+  assert.deepEqual([...names(tabs)].filter(n => page.has(n)), [], 'a module function with a page function\'s name hides it');
+  assert.ok(!/crowdFor\(D\.book/.test(tabs), 'the retail book is D.retail; D.book holds the desk\'s cards');
+});
+test('the news record shows the rate at unrelated times beside the hit rate', () => {
+  const c = (n, w) => ({ n, with: w, against: n - w, none: 0 });
+  const html = recordHtml({ label: 'description, not a signal', method: 'm', placebo: PLACEBO, overall: { key: 'all', m5: c(2492, 887), m30: c(2466, 883) }, bySource: [{ key: 'Small', m5: c(20, 16), m30: c(20, 16) }] });
+  assert.match(html, /<td class="n">36%<\/td><td class="n muted">35%<\/td>/);
+  assert.ok(!/80%/.test(html), 'twenty headlines get no percentage');
+  assert.match(html, /same clock time on days that had nothing to do with them/);
+});
 test('rowFor / crowdFor / rateGap', () => {
   assert.equal(rowFor([{ pair: 'EUR/USD', x: 1 }, { inst: 'GOLD', x: 2 }], 'EURUSD').x, 1);
   assert.equal(rowFor([{ inst: 'GOLD', x: 2 }], 'GOLD').x, 2);

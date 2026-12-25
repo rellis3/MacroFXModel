@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as C from '../riskFlagStripCore.js';
-import { ribbonSvg, boardHtml, compactHtml, loadPoints, resetCache } from './flagStrip.js';
+import { ribbonSvg, boardHtml, compactHtml, loadPoints, resetCache, mountRiskStrip } from './flagStrip.js';
+import { makePage } from './feelFakeDom.fixtures.mjs';
 import { FLAG_EVIDENCE } from './flagsView.js';
 import { buildCommands } from './commandCore.js';
 import { SURFACES } from './tabRegistry.js';
@@ -39,9 +40,9 @@ test('model: six rows in order, plain sentences, honest depth, and the empty cas
   for (const r of m.rows) assert.doesNotMatch(r.text, /\b(bullish|bearish|will|signal|buy|sell)\b/i, r.text);
 });
 
-test('the picture: tokens only, one block per capture, the hatch for a gap, labelled for a screen reader', () => {
+test('the picture: tokens only, one block per run of captures, the hatch for a gap, labelled for a screen reader', () => {
   const m = C.model(points, { flagEvidence: FLAG_EVIDENCE, evidence }), svg = ribbonSvg(m.rows[1], m, { id: 'x' });
-  assert.equal((svg.match(/<rect x=/g) ?? []).length, 30); assert.match(svg, /role="img" aria-label="VIX term structure: on for 27%/); assert.doesNotMatch(svg, /#[0-9a-fA-F]{3,8}\b|rgb\(/); assert.match(svg, /var\(--dn\)/);
+  assert.equal((svg.match(/<rect x=/g) ?? []).length, 5, 'off, on, off, on, off'); assert.match(svg, /role="img" aria-label="VIX term structure: on for 27%/); assert.doesNotMatch(svg, /#[0-9a-fA-F]{3,8}\b|rgb\(/); assert.match(svg, /var\(--dn\)/);
   const gap = ribbonSvg(m.rows[4], m, { id: 'y' }); assert.match(gap, /url\(#y-gap\)/); assert.doesNotMatch(gap, /var\(--dn\)/);
   const b = boardHtml(m); assert.match(b, /data-surface="panel.risk.strip"/); assert.match(b, /range finding: VALIDATED/); assert.match(b, /nearest test only/); assert.match(b, /a light, not a finding/); assert.match(b, /data-rfs-csv/); assert.match(b, /never which way/); assert.doesNotMatch(b, /undefined|NaN/);
   const c = compactHtml(m); assert.match(c, /data-rfs-compact/); assert.equal((c.match(/class="rfs-mini"/g) ?? []).length, 2, 'a ribbon only for the two flags that have been on'); assert.equal(compactHtml({ ok: false }), ''); assert.match(boardHtml({ ok: false, why: 'x <y>', depth: 'd' }), /x &lt;y&gt;/);
@@ -50,7 +51,7 @@ test('the picture: tokens only, one block per capture, the hatch for a gap, labe
 
 test('loadPoints: one request for the whole record, hourly, risk section only, cached for five minutes', async () => {
   resetCache(); const urls = []; const fetchJson = async u => { urls.push(u); return { ok: true, points: [...points, { ts: 5, d: {} }] }; };
-  const now = () => T0 + 40 * H, a = await loadPoints({ fetchJson, now }), b = await loadPoints({ fetchJson, now }); assert.equal(a.length, 30, 'a point with no risk section is dropped'); assert.equal(urls.length, 1); assert.match(urls[0], /fields=risk&step=60&max=400&from=2026-11-14/);
+  const now = () => T0 + 40 * H, a = await loadPoints({ fetchJson, now }), b = await loadPoints({ fetchJson, now }); assert.equal(a.length, 30, 'a point with no risk section is dropped'); assert.equal(urls.length, 1); assert.match(urls[0], /fields=risk&step=60&max=800&from=2026-11-14/);
   await loadPoints({ fetchJson, now: () => T0 + 40 * H + 6 * 60e3 }); assert.equal(urls.length, 2); resetCache();
 });
 
@@ -79,4 +80,12 @@ test('the Overview card: a quiet record is one line and six dots, with no ribbon
   const co = compactHtml(C.model(one, { flagEvidence: FLAG_EVIDENCE, evidence }));
   assert.equal((co.match(/class="rfs-mini"/g) ?? []).length, 1); assert.equal((co.match(/class="rfs-dotitem"/g) ?? []).length, 5); assert.match(co, /Since 14 Nov, 1 of the 6 risk flags has been on at some point/); assert.match(co, /on now: \d of the 6 risk flags/); assert.match(co, /Never on since 14 Nov/);
   assert.doesNotMatch(cq + co, /\b(bullish|bearish|buy|sell|signal)\b/i);
+});
+
+test('the Overview card stays and gives the reason when the record cannot be read (it used to vanish)', async () => {
+  resetCache();
+  const doc = makePage(), ov = doc.getElementById('overview');
+  mountRiskStrip({ doc, win: {}, fetchJson: async () => { throw new Error('at most 31 days in one request'); } });
+  await new Promise(r => setTimeout(r, 20));
+  assert.match(ov.textContent, /The history could not be read \(.*at most 31 days in one request/); resetCache();
 });

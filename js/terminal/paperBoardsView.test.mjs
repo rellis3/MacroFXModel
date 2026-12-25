@@ -41,6 +41,12 @@ test('a board draws nothing until its feed has landed (never a spinner) and tell
   assert.match(V.boardById('panel.macro.jgb', { 'rates-extra': { errors: { jgb: 'jgb-curve unavailable' } } }), /jgb-curve unavailable/);
   assert.match(V.boardById('panel.macro.rangecoverage', { 'markets-extra': { errors: { coverage: 'OANDA_KEY not configured' } } }), /OANDA_KEY not configured/);
 });
+test('range coverage: a shortfall is said plainly and carries no validated chip (it borrowed one from the VIX curve entry)', () => {
+  const s = (cov, n, z) => ({ cov, n, z }), row = { hl75: s(66.67, 600, -4.7), hl50: s(45, 600, -2.4) }, blankRow = { hl75: s(70.72, 2090, -4.5), hl50: s(48, 2090, -1.8) };
+  const h = V.coverageCard({ coverage: { sessions: 60, longSessions: 250, stressRule: 'x', asOf: '2026-12-24', pooled: { last: row, stressed: blankRow, calm: blankRow }, per: [{ name: 'EUR/USD', last: row, stressed: blankRow, calm: blankRow }] } });
+  assert.match(h, /The lines fell short: they promised 75% and kept 66\.67%, 8\.3 points less\. Days ran wider/); assert.doesNotMatch(h, /VALIDATED|passes its tests|vol-curve-front/); assert.match(h, /UNTESTED/);
+  assert.equal(V.coverageVerdict(s(74, 600, -0.6), 75), 'The 75% line kept about what it promised.'); assert.match(V.coverageVerdict(s(82, 600, 4), 75), /7 points more/);
+});
 test('every board is in exactly one feed, and the surface ids are the ones the registry and sections know', async () => {
   const { MACRO_SUBS } = await import('./macroSubtabs.js'), blocks = MACRO_SUBS.flatMap(s => s.blocks);
   for (const id of ALL) assert.ok(blocks.includes(id), `${id} is not in a Macro section`);

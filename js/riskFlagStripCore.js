@@ -66,18 +66,25 @@ export function sentence(key, sum, now) {
   return `${L}: on for ${Math.round(sum.share * 100)}% of ${sum.read} readings in ${sum.episodes} episode${sum.episodes === 1 ? '' : 's'}; ${state}${sum.lastChange ? `, last changed ${ago(now - sum.lastChange)} ago` : ''}.`;
 }
 
+/** The usual gap between captures in minutes (the median), or null with fewer than two. */
+export function spacingMin(points) {
+  const t = (points ?? []).map(p => p?.ts).filter(fin).sort((a, b) => a - b), d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b);
+  return d.length ? Math.round(d[d.length >> 1] / 60e3) : null;
+}
+
 /** Depth line: from the first to the last capture and how many were used. */
 export function depthText(points) {
   const p = (points ?? []).filter(x => fin(x?.ts)).sort((a, b) => a.ts - b.ts); if (!p.length) return 'No saved snapshots were found, so there is no history to show yet.';
-  return `${p.length} saved captures from ${niceDay(p[0].ts)} to ${niceDay(p.at(-1).ts)} (the record begins 14 Nov 2026). A gap in a ribbon means the flag could not be read, not that it was off.`;
+  const gap = spacingMin(p);
+  return `${p.length} saved captures from ${niceDay(p[0].ts)} to ${niceDay(p.at(-1).ts)}${gap ? `, about one every ${gap} minutes, so a shorter episode can be missed` : ''} (the record begins 14 Nov 2026). A gap in a ribbon means the flag could not be read, not that it was off.`;
 }
 
-/** Day boundaries for the ribbon axis: [{ ts, label }] at each UTC midnight inside the span. */
+/** Day boundaries for the ribbon axis: [{ ts, label }] at UTC midnights inside the span, spread out so that at most ten are drawn. */
 export function dayTicks(points) {
   const p = (points ?? []).filter(x => fin(x?.ts)).sort((a, b) => a.ts - b.ts); if (p.length < 2) return [];
   const out = []; let d = Date.parse(`${dayOf(p[0].ts)}T00:00:00Z`) + 86400e3;
   while (d < p.at(-1).ts) { out.push({ ts: d, label: niceDay(d) }); d += 86400e3; }
-  return out;
+  const every = Math.ceil(out.length / 10); return out.filter((_, i) => i % every === 0);
 }
 
 /** The whole model for the board: rows (series, summary, evidence, sentence) in the six lights' order. */
@@ -86,7 +93,7 @@ export function model(points, { flagEvidence = {}, evidence = [] } = {}) {
   if (p.length < 2 || !Object.values(sr).some(s => s.length)) return { ok: false, why: p.length ? 'Only one saved capture so far, so there is no history yet.' : 'No saved snapshots were found, so there is no history to show yet.', depth: depthText(points) };
   const rows = FLAGS.map(f => { const sum = summarise(sr[f.key]); return { key: f.key, label: f.label, series: sr[f.key], sum, ended: !sum.read && f.ended ? f.ended : null, evidence: evidenceKind(f.key, flagEvidence, evidence), text: sentence(f.key, sum, now) }; });
   const anyOn = rows.filter(r => r.sum.now === 1).length;
-  return { ok: true, rows, t0: p[0].ts, t1: now, ticks: dayTicks(points), depth: depthText(points), nowOn: anyOn, headline: `${anyOn} of ${rows.filter(r => r.sum.now !== null).length} readable flags are on now; ${rows.filter(r => r.sum.on > 0).length} of the six have been on at some point since ${niceDay(p[0].ts)}.` };
+  return { ok: true, rows, t0: p[0].ts, t1: now, ticks: dayTicks(points), spacingMin: spacingMin(points), depth: depthText(points), nowOn: anyOn, headline: `${anyOn} of ${rows.filter(r => r.sum.now !== null).length} readable flags are on now; ${rows.filter(r => r.sum.on > 0).length} of the six have been on at some point since ${niceDay(p[0].ts)}.` };
 }
 
 /** CSV: one row per capture, one column per flag (1 on, 0 off, empty = could not be read). */
