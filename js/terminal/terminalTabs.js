@@ -154,7 +154,7 @@ function renderToday() {
     root.dataset.built = '1';
     root.innerHTML = `<div data-cof-due></div><div class="card glow" id="tt-chain">${loading('the chain')}</div>
 ${sec('Global Read', 'every engine weighted by its evidence · coincident description, not a forecast')}<div id="tt-gr">${loading('the Global Read')}</div>
-${sec('Day Read', 'one row per market, verdict first')}<div class="card" id="tt-day">${loading('the Day Read')}</div>
+${sec('Day Read', 'expected day size per market · failed its forward tests')}<div class="card" id="tt-day">${loading('the Day Read')}</div>
 <div class="tt-grid2" style="margin-top:14px"><div><div class="sec tt-sec" style="margin-top:0"><h2>Desk watch</h2><span class="lbl">conditions checked every 15 min</span></div><div class="card" id="tt-watch">${loading('the watch')}</div></div>
 <div><div class="sec tt-sec" style="margin-top:0"><h2>Precedent</h2><span class="lbl">what followed days like today, 20 sessions on</span></div><div class="card" id="tt-prec">${loading('the precedent study')}</div></div></div>
 ${sec('Timeline', '20 sessions back, 20 ahead')}<div id="tt-tl">${loading('the timeline')}</div>
@@ -224,8 +224,9 @@ function drawChain() {
   const fedLine = fw?.available && fw.sentence ? `<div class="tt-note" style="margin-top:0"><b>Fed path → 2Y</b> (priced, not a forecast): ${h(fw.sentence)} <span class="muted">Measured over ${fw.span} calendar day${fw.span === 1 ? '' : 's'}${fw.agoAsOf ? ` (${h(fw.agoAsOf)} → ${h(T.chain.fed.asOf ?? '')})` : ''}, the futures archive's own span${win === 1 ? '' : `, not the ${win} sessions the chips use, so its 2Y move can differ from the chip`}. Detail: Macro tab.</span></div>` : '';
   const watch = T.cache['/api/desk-watch'] && T._watch ? T._watch : null;
   const brokenNow = watch ? watch.states.filter(t => t.id.startsWith('chain-') && t.firing).length : null;
-  box.innerHTML = `<div class="tt-head"><span class="lbl">The chain, today</span><h2 style="flex-basis:100%">Energy → inflation → yields → real yields → the dollar → gold, commodity FX and bitcoin; fear → the yen and credit</h2><span class="r" style="margin-left:0">${pills}</span></div>
+  box.innerHTML = `<div class="tt-head"><span class="lbl">The chain, today: what usually moves with what</span><h2 style="flex-basis:100%">Energy → inflation → yields → real yields → the dollar → gold, commodity FX and bitcoin; fear → the yen and credit</h2><span class="r" style="margin-left:0">${pills}</span></div>
 <div class="tt-sum">${h(sum.headline)}</div>
+${(() => { const u = win === 'live' || !sum.judged ? null : ((C.usual ??= {})[win] ??= CB.usualBreaks(T.chain.inputs, win)); return u ? `<div class="tt-note" style="margin-top:0">${h(u.text(sum.broken))}</div>` : ''; })()}
 <div class="tt-counts"><span class="vchip hold">${sum.holding} holding</span><span class="vchip broke">${sum.broken} broken</span><span class="vchip">${sum.quiet + sum.unmeasured} quiet</span>${sum.notlive ? `<span class="vchip">${sum.notlive} not live</span>` : ''}${sum.assumed ? `<span class="vchip" title="Live, the real yield is the 10Y's implied move with breakevens held flat, so its links are not judged">${sum.assumed} assumed</span>` : ''}${brokenNow != null && win === 20 ? `<span class="chip" title="The desk watch judges the 20-day chain every 15 minutes and alerts on a break">watch: ${brokenNow} broken</span>` : ''}<span class="chip">${CB.winWord(win)}</span></div>
 ${liveLine}${fedLine}
 <div class="cg-wrap" id="tt-cg">${CB.chainSvg(links, { win, nodeSel: C.nodeSel, linkSel: C.linkSel, showQuiet: C.showQuiet })}</div>
@@ -234,7 +235,7 @@ ${C.linkSel ? linkCard(links.find(l => l.id === C.linkSel)) : ''}${C.nodeSel ? n
 ${readHtml(links, now.vals)}
 ${linksList(links)}
 ${CSV.breakingHtml(C.stats, h)}
-<p class="tt-note">It explains; it does not predict: yields → FX forward coupling is a banked null here, and none of these links is a validated forward signal. 5D and 20D count sessions (trading days) on a daily series, and each link compares both ends over the same dates. Floors are set for 20 sessions and scaled by √(sessions/20) on shorter windows (an assumption, not a test).</p>`;
+<p class="tt-note">The arrows are the textbook's order, drawn by hand. Our own lead and lag test finds nearly every link moves on the same day, so an arrow is not proof that one market moved the other; tap a link for its measured correlation. It does not predict: yields → FX forward coupling is a banked null here, and none of these links is a validated forward signal. 5D and 20D count sessions (trading days) on a daily series, and each link compares both ends over the same dates. Floors are set for 20 sessions and scaled by √(sessions/20) on shorter windows (an assumption, not a test).</p>`;
 }
 
 function endTxt(e) { return e?.delta == null ? '—' : e.text; }
@@ -248,6 +249,11 @@ function onChainHover(ev) {
   const l = now.links.find(x => x.id === t.dataset.link); if (!l) return tip(null);
   tip(ev, `<b>${h(l.textbook)}</b><br><span class="vchip ${CB.VCLS[l.verdict]}">${CB.vword(l)}</span> ${h(l.a.label)} ${h(endTxt(l.a))} → ${h(l.b.label)} ${h(endTxt(l.b))}<br><span class="muted">${h((l.punch || l.read || '').slice(0, 240))}</span>`);
 }
+/** The link's measured correlation of daily changes (/api/chain-stats), or ''. */
+function measuredTxt(l) {
+  const c = T.chain.stats?.links?.[l.id]?.corr?.[60]; if (!Number.isFinite(c?.now)) return '';
+  return `correlation of daily changes ${sg(c.now)} over 60 days${Number.isFinite(c.avg2y) ? `, ${sg(c.avg2y)} on average over 2 years` : ''}${Math.sign(c.now) !== l.sign && Math.abs(c.now) >= 0.1 ? ', against the textbook sign' : Math.abs(c.now) < 0.1 ? ', close to none' : ''}`;
+}
 function linkCard(l) {
   if (!l) return '';
   const A = CB.CHAIN_NODES[l.a.key], B = CB.CHAIN_NODES[l.b.key], arr = d => (d === 'up' ? '↑' : '↓');
@@ -257,16 +263,17 @@ function linkCard(l) {
       : l.background && l.verdict === 'quiet' ? `<b>Background, not judged.</b> ${h(l.read ?? '')}`
       : l.verdict === 'quiet' ? `<b>Quiet, not judged.</b> ${h(l.punch || l.read || '')}. A link is judged only when both ends move past their floors (${h(l.a.floorText ?? '')} for ${h(A.label)}, ${h(l.b.floorText ?? '')} for ${h(B.label)}).`
         : `<b>${CB.vword(l)}.</b> ${h(l.read ?? '')}`;
-  return `<div class="cg-card"><button class="x" data-act="close">close ✕</button><b>${h(A.label)} → ${h(B.label)}</b> <span class="vchip ${CB.VCLS[l.verdict]}">${CB.vword(l)}</span><br><b>The textbook:</b> ${h(l.textbook)}. They should move ${way}.<br><b>Why:</b> ${h(A.what)} <span class="muted">→</span> ${h(B.what)}<div style="margin-top:6px">${status}</div>${l.alignedTo ? `<div class="muted" style="margin-top:4px">Both ends measured to ${h(l.alignedTo)}, the last date both have printed (${h(l.a0?.label)} last printed ${h(l.a0?.asOf)}, ${h(l.b0?.label)} ${h(l.b0?.asOf)}), so the link compares the same days. The chips show each one's own latest move.</div>` : ''}${l.dateGapDays > 3 ? `<div class="muted" style="margin-top:4px">The two ends printed ${l.dateGapDays} days apart (${h(l.a.asOf)} vs ${h(l.b.asOf)}).</div>` : ''}${CSV.linkStatsHtml(T.chain.stats?.links?.[l.id], h)}</div>`;
+  return `<div class="cg-card"><button class="x" data-act="close">close ✕</button><b>${h(A.label)} → ${h(B.label)}</b> <span class="vchip ${CB.VCLS[l.verdict]}">${CB.vword(l)}</span><br><b>The textbook:</b> ${h(l.textbook)}. They should move ${way}.<br>${measuredTxt(l) ? `<b>Measured:</b> ${h(measuredTxt(l))}. Moving together does not say which one moved the other.<br>` : ''}<b>What they are:</b> ${h(A.what)} <span class="muted">·</span> ${h(B.what)}<div style="margin-top:6px">${status}</div>${l.alignedTo ? `<div class="muted" style="margin-top:4px">Both ends measured to ${h(l.alignedTo)}, the last date both have printed (${h(l.a0?.label)} last printed ${h(l.a0?.asOf)}, ${h(l.b0?.label)} ${h(l.b0?.asOf)}), so the link compares the same days. The chips show each one's own latest move.</div>` : ''}${l.dateGapDays > 3 ? `<div class="muted" style="margin-top:4px">The two ends printed ${l.dateGapDays} days apart (${h(l.a.asOf)} vs ${h(l.b.asOf)}).</div>` : ''}${CSV.linkStatsHtml(T.chain.stats?.links?.[l.id], h)}</div>`;
 }
 function nodeCard(k, links) {
   const n = CB.CHAIN_NODES[k]; if (!n) return '';
   const e = links.flatMap(l => [l.a0 ?? l.a, l.b0 ?? l.b]).find(x => x?.key === k), outs = links.filter(l => l.a?.key === k), ins = links.filter(l => l.b?.key === k);
-  const ways = outs.length ? `<div style="margin-top:6px"><b>What it moves</b> (textbook): when it rises, ${outs.map(l => `${h(CB.CHAIN_NODES[l.b.key]?.label)} should go <b>${l.sign > 0 ? 'up' : 'down'}</b>`).join('; ')}.</div>` : '';
-  const from = ins.length ? `<div><b>What moves it:</b> ${ins.map(l => `${h(CB.CHAIN_NODES[l.a.key]?.label)} (${l.sign > 0 ? 'same way' : 'opposite'})`).join(', ')}.</div>` : '';
+  const corrOf = (l, pre = ' (') => { const c = T.chain.stats?.links?.[l.id]?.corr?.[60]?.now; return Number.isFinite(c) ? `${pre}60-day correlation ${sg(c)}${pre === ' (' ? ')' : ''}` : ''; };
+  const ways = outs.length ? `<div style="margin-top:6px"><b>Drawn after it</b> (textbook order): when it rises, the textbook has ${outs.map(l => `${h(CB.CHAIN_NODES[l.b.key]?.label)} <b>${l.sign > 0 ? 'up' : 'down'}</b>${corrOf(l)}`).join('; ')}.</div>` : '';
+  const from = ins.length ? `<div><b>Usually moves with</b> (drawn before it): ${ins.map(l => `${h(CB.CHAIN_NODES[l.a.key]?.label)} (${l.sign > 0 ? 'same way' : 'opposite'} in the textbook${corrOf(l, '; ')})`).join(', ')}.</div>` : '';
   const today = [...ins, ...outs].map(l => `<div><span class="vchip ${CB.VCLS[l.verdict]}">${CB.vword(l)}</span> <a href="#" data-act="link" data-id="${h(l.id)}">${h(l.short)}</a>${l.punch ? ` <span class="muted">${h(l.punch)}</span>` : ''}</div>`).join('');
   const tps = (k === 'us10y' || k === 'us30y') ? CB.termPremiumSplit(T.chain.inputs?.fred, T.chain.win) : null, bp = v => `${v > 0 ? '+' : ''}${Math.round(v)}bp`;
-  const split = tps ? `<div style="margin-top:6px"><b>Why it moved</b> (the Kim-Wright model, not a claim): of the 10-year's ${bp(tps.fitted)}, <b>${bp(tps.tp)}</b> is term premium and <b>${bp(tps.path)}</b> the expected Fed path. ${Math.abs(tps.tp) > Math.abs(tps.path) ? 'A term-premium move is a supply or credibility story.' : 'A path move is the market re-pricing the Fed.'}</div>` : '';
+  const split = tps ? `<div style="margin-top:6px"><b>How it splits</b> (the Kim-Wright model, an estimate; its own latest dates, so the total can differ from the chip): of the 10-year's ${bp(tps.fitted)}, <b>${bp(tps.tp)}</b> is term premium and <b>${bp(tps.path)}</b> the expected Fed path. ${Math.abs(tps.tp) > Math.abs(tps.path) ? 'Most of it is term premium.' : 'Most of it is the expected path.'}</div>` : '';
   return `<div class="cg-card"><button class="x" data-act="close">close ✕</button><b>${h(n.label)}</b>${e?.delta != null ? ` · ${h(e.text)} ${h(CB.overWord(T.chain.win))}${e.moved ? '' : ' (inside its noise floor, so quiet)'}` : ''}<br>${h(n.what)}${split}${ways}${from}<div style="margin-top:6px">${today || 'No link touches it today.'}</div></div>`;
 }
 function linksList(links) {
@@ -390,9 +397,14 @@ function drawDay(g) {
       : isLinesDefault(k.range) ? '<span class="chip" title="The chosen lines already carry implied vol and nothing is added on top, so P(beyond p75) is 25% by construction: the day\'s size is in the lines themselves (Pair tab).">In the lines</span>'
         : p75 >= 0.32 ? '<span class="chip gold">Wide</span>' : p75 <= 0.18 ? '<span class="chip pur">Capped</span>' : '<span class="chip">Normal</span>';
     return `<div class="tt-day tt-click" data-pair="${h(rk.sym)}" tabindex="0"><b>${h(nice(rk.sym))}</b>${day || '<span></span>'}</div>`; }).join('');
+  // the forward record of these day-size calls, from the scorer itself (/api/global-read/record); the 25 Dec 2026 result until it answers
+  const rs = T._grRec?.summary, res = rs?.R2?.n ? `Over ${rs.sessions} days, forward: ${/R1 FAIL/.test(rs.verdict) ? 'the day ranges were no better than the plain forecast lines (failed)' : /R1 PASS/.test(rs.verdict) ? 'the day ranges beat the plain forecast lines' : 'the day ranges were about level with the plain forecast lines'}; ${/R2 FAIL/.test(rs.verdict) ? 'the chance of a big day was no better than always saying 25% (failed)' : /R2 PASS/.test(rs.verdict) ? 'the chance of a big day beat always saying 25%' : 'the chance of a big day was not clearly better than always saying 25%'}.${rs.R2.expansionRate != null ? ` "Wide" calls ran past the line ${Math.round(rs.R2.expansionRate * 100)}% of the time.` : ''}`
+    : 'As of 25 Dec 2026 it had failed both of its forward tests: the ranges were no better than the plain forecast lines, and the chance of a big day no better than always saying 25%.';
+  if (!T._grRec) { T._grRec = {}; J('/api/global-read/record?days=1').then(r => { if (r?.summary) { T._grRec = r; drawDay(g); } }); }
+  const ranged = (g.ranked ?? []).map(rk => g.cards[rk.sym]).filter(k => k?.range?.pAbove75 != null), plain = ranged.length > 0 && ranged.every(k => isLinesDefault(k.range));
   box.innerHTML = `${ch?.hook ? `<div class="thesis" style="margin-top:0">“${h(ch.hook)}”</div>` : `<div class="thesis" style="margin-top:0">${h(g.headline ?? '')}</div>`}${doms.length ? `<div class="muted">The live stories: ${doms.map(h).join(' · ')}</div>` : chStale ? `<div class="muted">The last chain read was written ${Math.round(ch0.ageMin / 1440)} days ago, so its stories are not shown as today's.</div>` : ''}
-<div class="tt-day" style="font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)"><span>Market</span><span>Day size</span></div>${rows}
-<p class="tt-note"><b>Day size</b> (wide / normal / capped, from P(range beyond p75)) is tested.</p>`;
+${plain ? `<p>No market has a day-size call today. All ${ranged.length} rest on their forecast lines, which already hold implied volatility: see each one's lines on the Pair tab.</p>` : `<div class="tt-day" style="font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)"><span>Market</span><span>Day size</span></div>${rows}`}
+<p class="tt-note"><b>Day size</b> (wide / normal / capped, from the chance of a range past the p75 line) is a record, not a tested edge. ${h(res)}</p>`;
 }
 function drawWatch(w) {
   const box = el('tt-watch'); if (!box) return;

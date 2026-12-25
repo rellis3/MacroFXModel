@@ -9,7 +9,7 @@
  * exists to build: seeing that oil moved and asking, in order, what it did to
  * inflation expectations, to yields, to the real yield, to the dollar, to gold,
  * to the commodity currencies — and noticing where the textbook stopped working,
- * because the broken link is where the actual story is.
+ * to look at first. Breaks are ordinary: over 709 past days the 20-session board had two on the median day and none on only one day in five (review 2026-12-25).
  *
  * Every input is a 20-session change (via seriesDeltas: sessions on a daily
  * series, calendar days on a slower one — the same rule the macro-change strip
@@ -726,8 +726,8 @@ export function summariseChain(links, window = CHAIN_WINDOW_DAYS) {
   const brokenShort = links.filter(l => l.verdict === 'broken').map(l => l.short ?? l.id);
   let headline;
   if (judged === 0) headline = n.unmeasured === links.length ? 'Nothing measured yet.' : `Quiet: no link has both ends moving ${_over(window)}. The textbook is not being tested ${window === 'live' ? (_liveFrozen ? 'in the last session' : 'live') : 'today'}.`;
-  else if (n.broken === 0) headline = `${n.holding} of ${judged} testable link${judged === 1 ? '' : 's'} holding. The textbook is working — first-order reads are enough today.`;
-  else headline = `${n.broken} of ${judged} testable link${judged === 1 ? '' : 's'} broken: ${brokenShort.join(', ')}. That is where the story is.`;
+  else if (n.broken === 0) headline = `${n.holding} of ${judged} testable link${judged === 1 ? '' : 's'} holding.`;
+  else headline = `${n.broken} of ${judged} testable link${judged === 1 ? '' : 's'} broken: ${brokenShort.join(', ')}.`;
   if (window === 'live' && n.notlive) headline += ` ${n.notlive} link${n.notlive === 1 ? '' : 's'} need${n.notlive === 1 ? 's' : ''} a series with no live price and ${n.notlive === 1 ? 'is' : 'are'} not judged.`;
   if (window === 'live' && n.assumed) headline += ` Nominal → real is not judged live (the real yield is the 10Y with breakevens flat, so it holds by construction).`;
   const approx = links.filter(l => l.approx).length;

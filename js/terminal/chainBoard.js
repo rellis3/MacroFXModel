@@ -75,6 +75,23 @@ export function chainVals(inputs = {}, win = 20) {
 /** The evaluated chain for one window. */
 export function chainLinks(inputs, win = 20) { return evaluateChain(chainVals(inputs, win), undefined, undefined, win); }
 
+/**
+ * How many broken links this board usually shows, counted the same way on its own past days (the last `n` sessions the page holds data for), so a count of breaks
+ * is read against an ordinary day and not against none. null on the live window or a short history. { n, mid, lo, hi, none, text(broken) }.
+ */
+export function usualBreaks(inputs, win = 20, { n = 45 } = {}) {
+  if (win === 'live') return null;
+  const days = (inputs?.ohlc?.nq ?? []).map(p => p.date), got = [];
+  const cut = (x, d) => { if (!Array.isArray(x)) return Object.fromEntries(Object.entries(x ?? {}).map(([k, v]) => [k, cut(v ?? [], d)])); let i = x.length; while (i > 0 && String(x[i - 1]?.date) > d) i--; return x.slice(Math.max(0, i - 60), i); };
+  for (let i = days.length - 2; i > 60 && got.length < n; i--) {
+    const d = days[i], links = chainLinks({ fred: cut(inputs.fred, d), ohlc: cut(inputs.ohlc, d), intl: cut(inputs.intl, d), extra: cut(inputs.extra, d), crack: cut(inputs.crack ?? [], d) }, win), b = links.filter(l => l.verdict === 'broken').length;
+    if (b + links.filter(l => l.verdict === 'holding').length) got.push(b);
+  }
+  if (got.length < 20) return null;
+  const s = [...got].sort((a, b) => a - b), q = p => s[Math.round(p * (s.length - 1))], mid = q(0.5), lo = q(0.1), hi = q(0.9), none = got.filter(x => !x).length / got.length;
+  return { n: got.length, mid, lo, hi, none, text: b => `Breaks are ordinary: over the last ${got.length} sessions there were ${mid} on the middle day (${lo} to ${hi} on most) and none on ${Math.round(none * 100)}% of days. ${b > hi ? `${b} is more than usual.` : b < lo ? `${b} is fewer than usual.` : `${b} is a usual count.`}` };
+}
+
 /** The 10Y's move split by the Kim-Wright model into term premium and the expected path (bp). */
 export function termPremiumSplit(fred, win = 20) {
   const tp = fred?.tp10, fy = fred?.fy10; if (!Array.isArray(tp) || !tp.length || !Array.isArray(fy) || !fy.length || win === 'live') return null;
