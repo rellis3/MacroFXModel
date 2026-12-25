@@ -5185,11 +5185,11 @@ async function _deskRun(trigger, job, mode = 'full') {
   // prereg A26 (owner 2026-12-22, one bias system): the bias engine (V1) and the Bias process are no longer read here or passed to the Head as
   // direction inputs (they were, under A19, from 2026-11-29). The Head is given the kept system's call per market instead (`kept` below).
   // The FX factor scorecard stays: it is descriptive and anchors the currency biases (A21, A24).
-  let engines = [], factors = null;
+  let engines = [], factors = null, fxfForCheck = null;
   try {
     const fxf = await _dpFetchFeed({ id: 'fx-factors', path: 'fx-factors', timeoutMs: 90_000 });
     engines = _deskEngineSections(null, null, fxf.json);   // prereg A21: the factor scorecard
-    factors = _deskFactorComposites(fxf.json);   // prereg A24: per-currency composite z, the anchor for the currency biases
+    fxfForCheck = fxf.json; factors = _deskFactorComposites(fxf.json);   // prereg A24: per-currency composite z, the anchor for the currency biases
   } catch (e) { console.warn('[desk-run] engines:', e.message); }
   // the kept bias system's call for every desk market, read in process (core bias-call); null = the Head is told the calls could not be read
   const kept = await _drKeptNow();
@@ -5202,7 +5202,7 @@ async function _deskRun(trigger, job, mode = 'full') {
   let hxFacts = null, hxText = '';
   try { const HC = await import('./js/jarvis/helixConsistency.js'); hxFacts = await _hxFacts(pack.date); hxText = HC.factsPrompt(hxFacts, { published: false }); } catch (e) { console.warn('[desk-run] core facts:', e.message); }
   const run = await _runDesk({
-    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines, yesterday, factors, pillars, changedFeeds, kept, coreFacts: hxText,
+    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines, yesterday, factors, pillars, changedFeeds, kept, coreFacts: hxText, checkFacts: { fxf: fxfForCheck, core: hxFacts },   // checkFacts: js/deskFactCheck.js, the text against its inputs
     trackRecord: await _ascTrackRecord(),   // the analyst scorecard for the rulings: null unless service analystScorecardFeedback is on (prereg A10)
     bookRisk: _bkrDraftRead,   // §9ak: factor exposure, VaR and scenarios on the draft book, for the risk desk and the Head
     // the price when the book is published, for the code-built plans (js/planBuilder.js): OANDA mids, one batch call
@@ -5226,6 +5226,7 @@ async function _deskRun(trigger, job, mode = 'full') {
     },
   });
   run.trigger = trigger;
+  if (run.textCheck?.failed?.length || run.textCheck?.error) console.warn(`[desk-run] text check: ${run.textCheck.error ?? `${run.textCheck.failed.length} of ${run.textCheck.clauses} clauses left out: ${run.textCheck.failed.slice(0, 6).map(f => `${f.where} ${f.rule} (${f.found})`).join('; ')}`}`);
   run.dataQuality = _dqAfterRun(pack.dataQuality ?? _dqAssess(pack.health), run);   // Phase 14: which gaps mattered
   // ONE CONSISTENCY CHECK BEFORE THE DESK NEWSLETTER IS ARCHIVED (owner 2026-12-22; js/jarvis/helixConsistency.js correctIssue). Before this, the claims check
   // ran after the issue was saved and changed nothing. A contradiction with the core is corrected from the core where a correction exists (the risk sentence,
@@ -16280,7 +16281,7 @@ async function _cbBoardBuild() {
     }));
     const newest = dates.at(-1), noRead = newest && !reads[newest]?.analysis;
     const headline = meta.id === 'rbnz' && noRead ? await _cbBoardRbnzHeadline(newest) : null;
-    return _cbbShape(meta, { meetings, reads, now, headline, blocked: rbnzBlocked, rate: meta.beige ? null : (pr.rates?.[meta.ccy] ?? null) });
+    return _cbbShape(meta, { meetings, reads, now, headline, blocked: rbnzBlocked, rate: meta.beige ? null : (pr.rates?.[meta.ccy] ?? null), decision: meta.beige ? null : (pr.decisions?.[meta.ccy] ?? null) });
   }));
   return _cbbPayload(banks, { now });
 }

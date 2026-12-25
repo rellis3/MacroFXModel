@@ -64,7 +64,7 @@ export function sourced(n, src) {
   }
   return false;
 }
-const sourceNumbers = text => { const list = [...String(text).matchAll(NUM)].map(m => m[0].replace(/,/g, '').replace(/^[-+−]/, '')); return { list: [...new Set(list)], tokens: new Set(list) }; };
+export const sourceNumbers = text => { const list = [...String(text).matchAll(NUM)].map(m => m[0].replace(/,/g, '').replace(/^[-+−]/, '')); return { list: [...new Set(list)], tokens: new Set(list) }; };
 
 /** Pass 1. Returns { checked, unsourced: [{ where, raw, sentence }] }. */
 export function numberCheck(run) {

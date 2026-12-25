@@ -47,6 +47,7 @@ import { RBNZ_MEETINGS, releasesForMeeting as rbnzRel } from '../rbnzCalendar.js
 import { BEIGE_BOOK_RELEASES, releasesForMeeting as beigeRel } from '../beigeBookCalendar.js';
 import { stanceOf, pastDates, nextMeeting, phrasesOf } from '../terminal/cbBoardCore.js';
 import { speakerDrift } from '../cbSpeeches.js';
+import { checkStatements } from '../statementCheck.js';
 
 export const DATASET = 'cb-language', VERSION = 'core-cbl-1';
 export const STATEMENT_HISTORY = 10;   // meetings read back for the statement and its change (the statement board's CB_HISTORY)
@@ -159,6 +160,8 @@ export function bankOf(b, reads, now) {
   const docs = [];
   for (const d of dates) for (const [k, c] of Object.entries(reads?.[d] ?? {})) if (c) docs.push(docOf(b, k, d, c));
   const stmts = docs.filter(x => x.kind === b.stmt).sort((x, y) => x.meetingDate.localeCompare(y.meetingDate));
+  const said = checkStatements(stmts.map(x => ({ date: x.meetingDate, headline: x.headline })), { bank: b.bank });   // a headline that contradicts the bank's own record is replaced (js/statementCheck.js)
+  for (const x of stmts) if (said[x.meetingDate]?.failed) { x.headline = said[x.meetingDate].headline; x.headlineFailed = said[x.meetingDate].failed; }
   const last = stmts.at(-1) ?? null, prior = stmts.length > 1 ? stmts.at(-2) : null;
   const current = !!last && last.meetingDate === newest;
   const recent = new Set(dates.slice(-DOC_MEETINGS));
