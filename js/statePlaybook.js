@@ -36,11 +36,12 @@ const otherSurprise = doc => {
 
 /** 1. Growth × inflation quadrant (the all-weather / investment-clock family). */
 export function quadrant(doc) {
-  const us = usSurprise(doc), gdp = doc?.economies?.rows?.[0]?.nowcast?.gdpNow ?? null;
-  const cpi = doc?.economies?.rows?.[0]?.nowcast?.coreMoM ?? null, bei = R(doc, 'bei');
-  const growthUp = gdp != null ? gdp >= 2 : us != null ? us > 0 : null;
-  const inflUp = cpi != null ? cpi * 12 >= 2.5 : bei ? dir(bei) === UP : null;
-  if (growthUp == null || inflUp == null) return { id: 'quadrant', name: 'Growth × inflation quadrant', state: null, why: 'growth or inflation input not loaded' };
+  const gdp = doc?.economies?.rows?.[0]?.nowcast?.gdpNow ?? null;
+  const cpi = doc?.economies?.rows?.[0]?.nowcast?.coreMoM ?? null;
+  // Both nowcasts or no state. Until 2026-12-25 a missing nowcast fell back to "surprise above 0" and "breakevens rose" under the same words, so for
+  // the first minutes after a restart the board said Goldilocks while its own rule said Stagflation.
+  if (gdp == null || cpi == null) return { id: 'quadrant', name: 'Growth × inflation quadrant', state: null, why: `not available: ${[gdp == null ? 'GDPNow' : null, cpi == null ? 'the core CPI nowcast' : null].filter(Boolean).join(' and ')} not loaded` };
+  const growthUp = gdp >= 2, inflUp = cpi * 12 >= 2.5;
   const state = growthUp ? (inflUp ? 'Reflation' : 'Goldilocks') : (inflUp ? 'Stagflation' : 'Disinflationary slowdown');
   const E = {
     Reflation: [['spx', UP], ['us10y', UP], ['oil', UP], ['copper', UP], ['gold', UP]],
@@ -50,7 +51,7 @@ export function quadrant(doc) {
   }[state];
   const rows = E.map(([k, w]) => expect(doc, k, w));
   return { id: 'quadrant', name: 'Growth × inflation quadrant', state,
-    why: `growth ${growthUp ? 'above' : 'below'} trend (${gdp != null ? `GDPNow ${gdp.toFixed(1)}%` : `US surprises ${us?.toFixed(2)}σ`}), inflation ${inflUp ? 'at or above' : 'below'} the 2.5% line (${cpi != null ? `core CPI nowcast ${(cpi * 12).toFixed(1)}% annualised` : 'breakevens'})`,
+    why: `growth ${growthUp ? 'at or above' : 'below'} the 2% line (GDPNow ${gdp.toFixed(1)}%), inflation ${inflUp ? 'at or above' : 'below'} the 2.5% line (core CPI nowcast ${(cpi * 12).toFixed(1)}% annualised)`,
     expectations: rows, conformity: score(rows), evidence: { status: 'theory', note: 'The growth × inflation regime is tested here only as a 20-day FX direction descriptor (macro-regime-fx, descriptive); the quadrant asset map is theory.' } };
 }
 

@@ -16,7 +16,7 @@ const sg = (v, d = 2) => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}
 /** The growth x inflation quadrant: four cells, the live one glowing and ringed. */
 export function quadrantSvg(q) {
   if (!q?.cell) return '';
-  const CELLS = [['goldilocks', 'Goldilocks', 'growth ↑  inflation ↓', 0, 0], ['reflation', 'Reflation', 'growth ↑  inflation ↑', 1, 0], ['deflation', 'Slowdown', 'growth ↓  inflation ↓', 0, 1], ['stagflation', 'Stagflation', 'growth ↓  inflation ↑', 1, 1]];
+  const CELLS = [['goldilocks', 'Goldilocks', 'growth high, inflation low', 0, 0], ['reflation', 'Reflation', 'growth high, inflation high', 1, 0], ['deflation', 'Slowdown', 'growth low, inflation low', 0, 1], ['stagflation', 'Stagflation', 'growth low, inflation high', 1, 1]];
   const W = 250, H = 190, L = 22, T = 8, cw = (W - L - 6) / 2, ch = (H - T - 22) / 2, id = uid('bvq');
   const cell = ([k, name, sub, cx, cy]) => {
     const on = k === q.cell, x = L + cx * (cw + 4), y = T + cy * (ch + 4);
@@ -27,8 +27,8 @@ export function quadrantSvg(q) {
   };
   return `<svg class="bv-svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:290px" role="img" aria-label="Growth and inflation quadrant: ${esc(q.name)}"><defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>
 ${CELLS.map(cell).join('')}
-<text x="${L - 8}" y="${T + ch + 2}" text-anchor="middle" font-size="9" fill="var(--tx3)" transform="rotate(-90 ${L - 8} ${T + ch + 2})">growth ↑ · ↓</text>
-<text x="${L + cw + 2}" y="${H - 5}" text-anchor="middle" font-size="9" fill="var(--tx3)">inflation ↓ · ↑</text></svg>`;
+<text x="${L - 8}" y="${T + ch + 2}" text-anchor="middle" font-size="9" fill="var(--tx3)" transform="rotate(-90 ${L - 8} ${T + ch + 2})">growth high · low</text>
+<text x="${L + cw + 2}" y="${H - 5}" text-anchor="middle" font-size="9" fill="var(--tx3)">inflation low · high</text></svg>`;
 }
 
 function lights(risk) {
@@ -42,7 +42,7 @@ function topTiles(rb) {
   const corrG = c && fin(c.z) ? arcGauge({ value: Math.max(-3, Math.min(3, c.z)), min: -3, max: 3, label: 'Correlation regime', sub: `mean |ρ| ${c.mean.toFixed(2)} · ${Math.round(c.highShare * 100)}% of pairs above 0.7`, w: 260,
     zones: [{ from: -3, to: -1, tone: 'gold' }, { from: -1, to: 1, tone: 'flat' }, { from: 1, to: 3, tone: 'dn' }], ticks: [{ v: -2, label: 'low' }, { v: 0, label: '0' }, { v: 2, label: 'high' }] }) : '';
   return `<div class="bv-g3">
-<div class="card"><div class="ch"><span class="lbl">Growth × inflation</span><span class="r"><span class="chip gold">${esc(q?.name ?? '–')}</span></span></div>${quadrantSvg(q)}<p class="muted bv-note">${esc(q?.why ?? '')}. A description of the macro backdrop; the theory's expected asset moves are not shown (tested only as a descriptor).</p></div>
+<div class="card"><div class="ch"><span class="lbl">US growth × inflation: levels now</span><span class="r"><span class="chip gold">${esc(q?.name ?? 'not available')}</span></span></div>${quadrantSvg(q)}<p class="muted bv-note">${esc(q?.why ?? 'not available')}. This compares today's levels with fixed lines. The monthly regime elsewhere on the site asks whether growth and inflation are improving or fading, so the two can carry different names. A description of the macro backdrop; the theory's expected asset moves are not shown (tested only as a descriptor).</p></div>
 <div class="card"><div class="ch"><span class="lbl">Correlation regime</span><span class="r">${c ? `<span class="chip ${c.state === 'HIGH' ? 'dn' : c.state === 'LOW' ? 'gold' : ''}">${esc(c.state.toLowerCase())}</span>` : ''}</span></div>${corrG || '<p class="muted">The pair correlations are not built yet.</p>'}
 <p class="muted bv-note">Mean absolute correlation across ${c?.n ?? '–'} tracked pair combinations against each one's own five-year normal. High means several setups are really one bet and hedges hedge less; it is a sizing fact, not a direction.</p></div>
 <div class="card"><div class="ch"><span class="lbl">Risk state</span><span class="r">${r ? `<span class="chip ${LVL[r.level] ?? ''}">${esc(String(r.level).replace('_', ' ').toLowerCase())}</span>` : ''}</span></div>${lights(r)}

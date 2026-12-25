@@ -16,6 +16,14 @@ test('slowdown: growth below trend and inflation cooling; checks bonds rally and
   assert.deepEqual([q.conformity.met, q.conformity.judged], [5, 5]);
 });
 
+test('quadrant: a missing nowcast is "not available", never a state from other inputs (24 Dec 2026 read Goldilocks)', () => {
+  const read = [r('bei', -8), r('spx', 3)], eco = n => ({ economies: { rows: [{ ccy: 'USD', surprise: { score: 0.08 }, nowcast: n }] } });
+  const none = quadrant(doc(read, eco(undefined))), half = quadrant(doc(read, eco({ gdpNow: 0.78 })));
+  assert.equal(none.state, null); assert.match(none.why, /not available: GDPNow and the core CPI nowcast/);
+  assert.equal(half.state, null); assert.match(half.why, /the core CPI nowcast not loaded/);
+  assert.equal(quadrant(doc(read, eco({ gdpNow: 0.78, coreMoM: 0.241 }))).state, 'Stagflation');
+});
+
 test('dollar smile: risk-off puts the dollar on the left side and expects USD up, yen up', () => {
   const d = doc([r('vix', 6, { last: 27 }), r('hy', 40), r('dxy', 1.2), r('usdjpy', -1.5)], { economies: { rows: [{ ccy: 'USD', surprise: { score: 0 } }, { ccy: 'EUR', surprise: { score: 0 } }] } });
   const s = dollarSmile(d);

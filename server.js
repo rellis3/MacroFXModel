@@ -26601,8 +26601,9 @@ svcInterval('rangeScore', () => _scoreRanges().catch(e => console.error('[range-
 // consensus's), and GDPNow's 67% on 30 calls is under the sample bar. So this is
 // context -- "the model says 0.43%" -- never a lean. Refreshed once a day; the
 // Cleveland file is ~7 MB, so only the current month's last values are kept.
-let _nowcast = { at: 0, cleveland: null, gdpnow: null, error: null };
-async function _refreshNowcast() {
+let _nowcast = { at: 0, cleveland: null, gdpnow: null, error: null }, _nowcastBusy = null;
+const _refreshNowcast = () => (_nowcastBusy ??= _loadNowcast().finally(() => { _nowcastBusy = null; }));   // one load at a time: the timer and a reader after a boot share it
+async function _loadNowcast() {
   const out = { at: Date.now(), cleveland: null, gdpnow: null, error: null };
   try {
     const charts = await _usFetch(_usUrls.clevelandNowcast, { as: 'json', headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, timeoutMs: 60_000, label: 'Cleveland HTTP' });
@@ -26627,7 +26628,8 @@ async function _refreshNowcast() {
     const r = await _coreFredFetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPNOW', { headers: _FRED_CSV_HEADERS, signal: AbortSignal.timeout(20_000) });
     if (r.ok) { const lines = (await r.text()).trim().split('\n').slice(1).map(l => l.split(',')).filter(([, v]) => v && v !== '.'); const [date, v] = lines[lines.length - 1] ?? []; if (date) out.gdpnow = { quarter: date, value: +(+v).toFixed(2) }; }
   } catch (e) { out.error = (out.error ? out.error + '; ' : '') + e.message; }
-  if (out.cleveland || out.gdpnow) { _nowcast = out; _archive.snapshot('nowcast', new Date().toISOString().slice(0, 10), { cleveland: out.cleveland, gdpnow: out.gdpnow }).catch(() => {}); }
+  if (out.cleveland || out.gdpnow) { out.cleveland ??= _nowcast.cleveland; out.gdpnow ??= _nowcast.gdpnow; _nowcast = out;   // one source failing keeps its last value, which carries its own date
+    _archive.snapshot('nowcast', new Date().toISOString().slice(0, 10), { cleveland: out.cleveland, gdpnow: out.gdpnow }).catch(() => {}); }
   else if (out.error) console.warn('[nowcast]', out.error);
   return _nowcast;
 }
@@ -39459,7 +39461,7 @@ async function _stateEtfGamma() {
   return _stateGamma.inflight;
 }
 const _stateRoutes = createStateRoutes({ kv, port: PORT, fetchD1: _btFetchD1, readers: {   // in-memory reads only; never trigger the heavy builds
-  globalRead: () => _grLatest, riskFlags: () => computeRiskFlags(), funding: () => _frLast?.read ?? null, nowcast: () => _nowcast,
+  globalRead: () => _grLatest, riskFlags: () => computeRiskFlags(), funding: () => _frLast?.read ?? null, nowcast: () => (_nowcast.at ? _nowcast : _refreshNowcast()),
   coreRisk: () => _coreRiskStore(),   // core brain (2026-12-03): the playbook's risk-on / risk-off frame (regime board) reads the core risk state (js/core/riskState.js)
   oiToday: () => _oiTodayCache?.payload ?? null, volForecast: () => forecastState.latest ?? null,
   // The COT cache (KV cot_extremes_v3) is filled by the worker's /api/cot-extremes, which only ran when someone opened
