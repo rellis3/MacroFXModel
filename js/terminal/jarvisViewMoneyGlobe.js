@@ -550,7 +550,7 @@ export async function setupMoneyGlobe(L, H, api) {
     const items = lay === 'rates' ? [[C.up, '▲ hiked (3m)'], [C.dn, '▼ cut (3m)'], [C.tx2, '▮ unchanged'], [C.tx, `height = rate, 0–${RATE_CAP}% linear`], [C.tx2, 'ring area = 12m change (solid up, dashed down)']]
       : lay === 'credit' ? [[C.blue, '━ lender banks: width = USD claims'], [C.up, '↓ borrower inflow (4Q)'], [C.dn, '↑ outflow'], [C.cy, '◯ dollar pool']]
         : lay === 'holders' ? [[C.up, '━ added over 12m'], [C.dn, '━ cut'], [C.blue, '━ little changed'], [C.tx, 'width = holdings'], [C.tx2, '◯ custody centre']]
-          : lay === 'stress' ? [[C.blue, '━ normal'], [C.gold, '━ dollars dear (−30bp)'], [C.dn, '━ squeeze (−60bp)'], [C.tx, 'width = cost of dollars']]
+          : lay === 'stress' ? [[C.blue, '━ normal'], [C.gold, '━ −30bp or below'], [C.dn, '━ −60bp or below'], [C.tx, 'width = basis + expected rate moves']]
             : [[C.cy, '● funder'], [C.gold, `━▶ width = rate gap, 0–${GAP_CAP}pp`], [C.gold, '· particles run funder → high rate']];
     const line2 = lay === 'credit' ? KEY_CREDIT : lay === 'gaps' ? KEY_GAPS : lay === 'holders' ? KEY_HOLDERS : lay === 'stress' ? KEY_STRESS : null;
     ctx.font = '11px ui-monospace,monospace'; ctx.textAlign = 'left';

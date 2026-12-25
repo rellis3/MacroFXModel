@@ -80,14 +80,14 @@ export function flowReadout(layer, hm, sm) {
   if (!sm?.ok) return { title: 'MONEY GLOBE · DOLLAR STRESS', lines: [[sm?.why ?? 'not available', 'tx2']] };
   const tone = { squeeze: 'dn', dear: 'gold', normal: 'tx' };
   return { title: `MONEY GLOBE · DOLLAR STRESS${sm.asOf ? ` · ${String(sm.asOf).slice(0, 10)}` : ''}`, lines: [
-    [`state: ${sm.state ?? 'n/a'}`, tone[sm.worst.tone] ?? 'tx'],
-    ...sm.routes.map(r => [`${r.ccy} ${bp(r.basis)}${r.chg5d != null ? ` · ${bp(r.chg5d)} in 5 days` : ''} · ${r.tone}`, tone[r.tone] ?? 'tx']),
-    ['negative = dollars cost more offshore', 'tx2'], [sm.ageH != null ? `pulled ${sm.ageH < 48 ? `${Math.round(sm.ageH)} h` : `${Math.round(sm.ageH / 24)} days`} ago (laptop feed)` : 'laptop feed', 'tx2']] };
+    [`most negative: ${sm.worst.ccy} ${bp(sm.worst.basis)}`, tone[sm.worst.tone] ?? 'tx'],
+    ...sm.routes.map(r => [`${r.ccy} ${bp(r.basis)}${r.chg5d != null ? ` · ${bp(r.chg5d)} in 5 days` : ''}`, tone[r.tone] ?? 'tx']),
+    ['includes rate moves the market expects', 'tx2'], [sm.ageH != null ? `pulled ${sm.ageH < 48 ? `${Math.round(sm.ageH)} h` : `${Math.round(sm.ageH / 24)} days`} ago (laptop feed)` : 'laptop feed', 'tx2']] };
 }
 /** The headline of each new mode: { value, label } or null. */
 export function flowHero(layer, hm, sm) {
   if (layer === 'holders') return hm?.ok && hm.totalBn != null ? { value: tn(hm.totalBn), label: `US Treasuries held abroad, ${hm.asOf ?? 'latest month'}` } : hm?.ok ? { value: tn(hm.biggest.usdBn), label: `the biggest holder: ${hm.biggest.name}` } : null;
-  if (layer === 'stress') return sm?.ok ? { value: bp(sm.worst.basis), label: `the dearest route into dollars: ${sm.worst.ccy} (${sm.worst.tone})` } : null;
+  if (layer === 'stress') return sm?.ok ? { value: bp(sm.worst.basis), label: `the most negative route into dollars: ${sm.worst.ccy}, expected rate moves included` } : null;
   return null;
 }
 /** The card for a clicked holder or route: { title, tone, lines: [[label, value]], foot } or null. */
@@ -100,6 +100,6 @@ export function flowCard(kind, code, hm, sm) {
   }
   const r = sm?.routes?.find(x => x.ccy === code); if (!r) return null;
   return { title: `${r.ccy} · DOLLAR FUNDING ROUTE`, tone: r.tone === 'squeeze' ? 'dn' : r.tone === 'normal' ? 'flat' : 'gold', lines: [
-    ['Cross-currency basis', bp(r.basis)], ['Change in 5 days', r.chg5d != null ? bp(r.chg5d) : 'n/a'], ['Reading', r.tone], ['Dear at', `${DEAR_BP}bp`], ['Squeeze at', `${SQUEEZE_BP}bp`]],
-    foot: 'Negative = dollars cost more offshore. A price, not a flow.' };
+    ['Basis plus expected rate moves', bp(r.basis)], ['Change in 5 days', r.chg5d != null ? bp(r.chg5d) : 'n/a'], ['Amber at', `${DEAR_BP}bp`], ['Red at', `${SQUEEZE_BP}bp`]],
+    foot: 'Negative = dollars dearer through the forward, or a Fed hike expected. A price, not a flow.' };
 }

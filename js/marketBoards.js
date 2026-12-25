@@ -166,6 +166,11 @@ export function overnightToPolicy(on, policy) {
   return { value: +(o.value + p1.value - p0).toFixed(4), date: o.date, adjBp: Math.round((p1.value - p0) * 100), policyDate: p1.date };
 }
 
+/** What the number is (review 2026-12-25): both overnight rates are held flat to delivery, so any policy move the market already expects sits inside it, next to the
+ *  true basis. The words say that; the state ids and their lines (-30, -60) are unchanged, because the stress strip and the plumbing read key on them. */
+export const BASIS_NAME = 'Dollar basis plus expected rate moves';
+export const BASIS_NOTE = 'It includes the rate moves the market expects before delivery, so it is not a clean price of dollar funding: an expected Fed hike makes it more negative with no shortage of dollars.';
+export const basisSays = s => ({ 'dollars dear': 'beyond -30bp', 'dollar squeeze': 'beyond -60bp', normal: 'above -30bp' }[s] ?? s ?? null);
 export function basisBoard(pull, rates, history = {}) {
   const rows = Object.entries(XCCY).map(([ccy, c]) => {
     const l = pull?.legs?.[ccy], ru = rates?.USD, rf = rates?.[ccy];
@@ -178,7 +183,7 @@ export function basisBoard(pull, rates, history = {}) {
   const state = !Number.isFinite(worst) ? null : worst <= -60 ? 'dollar squeeze' : worst <= -30 ? 'dollars dear' : 'normal';
   // the state is set by the MOST NEGATIVE of the four, which may be GBP or CHF: it is named, so a reader of the state always sees the number behind it
   const worstCcy = Number.isFinite(worst) ? rows.find(r => r.basis === worst)?.ccy ?? null : null;
-  return { asOf: pull?.asOf ?? null, rows, state, eur, jpy, worst: Number.isFinite(worst) ? worst : null, worstCcy, stateWhy: Number.isFinite(worst) ? `the most negative basis is ${worstCcy} ${worst}bp (dollars dear at -30bp or below, dollar squeeze at -60bp or below)` : null, label: 'bp; negative = dollars are expensive offshore; front CME FX future with at least 25 days to delivery vs spot, overnight rates held flat' };
+  return { asOf: pull?.asOf ?? null, rows, state, eur, jpy, worst: Number.isFinite(worst) ? worst : null, worstCcy, stateWhy: Number.isFinite(worst) ? `the most negative basis is ${worstCcy} ${worst}bp (amber at -30bp or below, red at -60bp or below). ${BASIS_NOTE}` : null, name: BASIS_NAME, stateSays: basisSays(state), note: BASIS_NOTE, label: 'bp; the front CME FX future with at least 25 days to delivery against spot, both overnight rates held flat; negative = dollars dearer through the forward, or a fall in the rate gap already expected' };
 }
 
 // ── 5. Term premium ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -213,7 +218,7 @@ export function worldStress(i = {}) {
     // the state comes from the most negative of EUR, GBP, JPY and CHF: when that is not one of the two printed, print it and say it set the colour
     const wc = b.worstCcy ?? (Array.isArray(b.rows) ? [...b.rows].filter(r => Number.isFinite(r.basis)).sort((x, y) => x.basis - y.basis)[0]?.ccy : null), wv = b.worst ?? b.rows?.find(r => r.ccy === wc)?.basis;
     if (lvl !== 'ok' && wc && Number.isFinite(wv)) { if (wc === 'EUR' || wc === 'JPY') shown[wc === 'EUR' ? 0 : shown.length - 1] += ' (sets the colour)'; else shown.push(`${wc} ${wv}bp (sets the colour)`); }
-    add('basis', 'Cross-currency basis', lvl, `${lvl !== 'ok' ? `${b.state}: ` : ''}${shown.join(', ')}`); }
+    add('basis', BASIS_NAME, lvl, `${lvl !== 'ok' ? `${basisSays(b.state)}: ` : ''}${shown.join(', ')}`); }
   if (i.em?.stress) add('em', 'EM carry', i.em.stress.level === 'stress' ? 'stress' : i.em.stress.level === 'watch' ? 'watch' : 'ok', `z ${i.em.stress.z}`);
   if (i.liquidity?.state) add('liquidity', 'Fed liquidity', i.liquidity.state === 'draining' ? 'watch' : 'ok', i.liquidity.items?.[0]?.chg4w != null ? `net ${i.liquidity.items[0].chg4w >= 0 ? '+' : ''}${i.liquidity.items[0].chg4w}bn in 4w` : '');
   if (i.termPremium?.chg20d != null) add('tp', 'Term premium', i.termPremium.chg20d >= 25 ? 'watch' : 'ok', `${i.termPremium.value}% (${i.termPremium.chg20d >= 0 ? '+' : ''}${i.termPremium.chg20d}bp in 20d)`);

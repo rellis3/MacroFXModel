@@ -190,7 +190,7 @@ export const PLUMBING_STEPS = [
   { id: 'tap', question: "Is anyone using the Fed's emergency tap?",
     teach: "The Standing Repo Facility lends cash against Treasuries at a set rate. Firms mostly avoid it, and real use has come at month-end, when the calendar forces them. Here a day counts as used only from $1bn, because the Fed's own small test operations show up in the series too." },
   { id: 'offshore', question: 'Are dollars short abroad?',
-    teach: 'Banks abroad borrow dollars through currency swaps; a more negative cross-currency basis means paying extra for them. Fed swap lines are the backstop for foreign central banks.' },
+    teach: 'Banks abroad borrow dollars through currency swaps; a more negative cross-currency basis means paying extra for them. The number here also holds the rate moves the market expects, so it is not a clean cost. Fed swap lines are the backstop for foreign central banks.' },
 ];
 
 function plumbingSteps(series, asOf, basis) {
@@ -236,7 +236,7 @@ function plumbingSteps(series, asOf, basis) {
     const worst = rows.length ? rows.reduce((a, b) => (b.basis < a.basis ? b : a)) : null;
     const state = (sw?.value ?? 0) >= 5 || basis?.state === 'dollar squeeze' ? 'short' : basis?.state === 'dollars dear' ? 'dear' : 'normal';
     out.offshore = { state, asOf: sw?.date ?? null, text: [sw ? `Fed swap lines ${bnTxt(sw.value)} drawn.` : '',
-      rows.length ? `Cross-currency basis: ${rows.map(r => `${r.ccy} ${sg(r.basis)}`).join(', ')}bp (negative = dollars dear offshore)${basis?.state && basis.state !== 'normal' ? `; the "${basis.state}" label comes from the most negative, ${worst.ccy}` : ''}.` : ''].filter(Boolean).join(' ') };
+      rows.length ? `Dollar basis plus the rate moves the market expects: ${rows.map(r => `${r.ccy} ${sg(r.basis)}`).join(', ')}bp (negative = dollars dearer through the forward, or an expected Fed hike)${basis?.state && basis.state !== 'normal' ? `; the colour comes from the most negative, ${worst.ccy}` : ''}.` : ''].filter(Boolean).join(' ') };
   }
   return out;
 }
