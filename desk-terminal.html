@@ -2032,7 +2032,7 @@ async function charts() {
     const [reg, sur] = await Promise.all([getJson('/api/regime'), getJson('/api/econ-surprise')]);
     CH = { reg, sur, season: {} };
   }
-  $('charts').innerHTML = `<div class="sfc" data-surface="panel.charts.bookflow"><div class="card glow"><div class="ch"><span class="lbl">How today's book was built</span><span class="r muted">the global ruling → the currencies → every card · tap a currency or a card</span></div><div id="flow"></div></div></div>
+  $('charts').innerHTML = `<div class="sfc" data-surface="panel.charts.bookflow"><div class="card glow"><div class="ch"><span class="lbl">The site's calls by currency</span><span class="r muted">which currencies the calls lean on · tap a currency or a call</span></div><div id="flow"></div></div></div>
 <div class="sfc" data-surface="panel.charts.ranking"><div class="sec"><h2>Currency ranking vs realised</h2><span class="lbl">the Currency Manager's morning order against how the currencies finished · descriptive, n shown</span></div><div id="rankreal"></div></div>
 <div class="grid g2" style="margin-top:14px"><div class="card"><div class="ch"><span class="lbl">Macro regime</span><span class="r muted">growth against inflation, the last 24 months</span></div><div id="quad"></div></div>
 <div class="card"><div class="ch"><span class="lbl">Data surprises</span><span class="r muted">each release against consensus (z), last 120 days, by currency</span></div><div id="surp"></div></div></div>

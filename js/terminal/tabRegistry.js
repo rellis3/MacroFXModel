@@ -253,7 +253,7 @@ export const SURFACES = [
   mk('panel.ana.pills', 'panel', 'Analytics: section pills', 'Analytics', null, 'the pill row that splits Analytics into Market behaviour and The desks record; each block keeps its own switch, and a section with no block switched on is not offered'),
   // ── Charts, Changed, Correlations, Macro ──
   mk('panel.pos.history', 'panel', 'Positioning: history', 'Positioning', null, 'speculators\' net share of open interest over 3 years, the top and bottom 10% shaded (moved here from the History tab; shown to the desk login as before)'),
-  mk('panel.charts.bookflow', 'panel', 'History: how today\'s book was built', 'History', null, 'the ruling to the currencies to every card'),
+  mk('panel.charts.bookflow', 'panel', 'History: the site\'s calls by currency', 'History', null, 'each call of the bias system drawn on the currencies it touches; the desk run does not feed them'),
   mk('panel.charts.ranking', 'panel', 'History: currency ranking vs realised', 'History', M, 'the Currency Manager\'s order against how currencies finished: the desk\'s accuracy record'),
   mk('panel.changed.cards', 'panel', 'Changed: card flips', 'Changed', null, 'a card added, removed or flipped: what changed in the lean'),
   mk('panel.changed.thesis', 'panel', 'Changed: thesis against reality', 'Changed', M, 'the book\'s claims laid against the evening score'),

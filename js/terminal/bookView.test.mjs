@@ -90,23 +90,23 @@ test('currencyDetail: long and short contributors, which add to the net and whic
   assert.equal(x.long.find(r => r.name === 'EURAUD').view, 'against');
   const html = BV.currencyPanelHtml(x, { flags: BV.concentration(BOOK, RISK) });
   assert.ok(html.includes('soft ECB &lt;script&gt;') && !html.includes('<script>'), 'the reason is escaped');
-  assert.match(html, />against view</); assert.match(html, /data-inst="EURAUD"/);
+  assert.match(html, />desk disagrees</); assert.match(html, /data-inst="EURAUD"/);
   const eq = BV.currencyDetail('EQUITY', BOOK, VIEW);
   assert.equal(eq.net, -1); assert.match(BV.currencyPanelHtml(eq), /does not rule on equities/);
 });
 
 test('flowSvg draws every live card (no top-N), isolates a currency, and marks cards against the view', () => {
   const many = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCAD', 'USDCHF', 'GBPJPY', 'EURGBP', 'EURJPY', 'EURCHF', 'GBPCHF', 'AUDJPY', 'CADJPY', 'EURAUD', 'EURCAD', 'EURNZD', 'GBPAUD', 'GBPCAD', 'AUDCAD'][i], card(i % 2 ? 'LONG' : 'SHORT', 0.1 + i / 20)]));
-  const svg = BV.flowSvg(many, 'construction', { tone: 'risk_off' });
+  const svg = BV.flowSvg(many, 'construction');
   assert.equal((svg.match(/class="bf-card/g) ?? []).length, 20);
-  const ck = BV.viewCheck(BOOK, VIEW), g = BV.flowSvg(BOOK, 'gross', { tone: 'risk_on', ccyView: VIEW, sel: 'JPY', check: ck });
-  assert.match(g, /data-bfccy="EQUITY"/); assert.match(g, /EURAUD.*against view/s);
+  const ck = BV.viewCheck(BOOK, VIEW), g = BV.flowSvg(BOOK, 'gross', { sel: 'JPY', check: ck });
+  assert.match(g, /data-bfccy="EQUITY"/); assert.match(g, /EURAUD.*desk disagrees/s);
   assert.match(g, /class="bf-card bf-dim" data-inst="EURUSD"/);   // EURUSD has no JPY leg
   assert.match(g, /class="bf-card" data-inst="GBPJPY"/);
   assert.ok(!/NaN|undefined/.test(g + svg));
-  assert.match(BV.flowSvg({}, 'construction'), /No live card/);
-  const nar = BV.flowSvg(BOOK, 'gross', { tone: 'risk_off', ccyView: VIEW, check: ck, narrow: true });
-  assert.match(nar, /viewBox="0 0 470 /); assert.match(nar, /RISK-OFF → CURRENCIES → CARDS/); assert.match(nar, /vs view/);
+  assert.match(BV.flowSvg({}, 'construction'), /No call either way/);
+  const nar = BV.flowSvg(BOOK, 'gross', { check: ck, narrow: true });
+  assert.match(nar, /viewBox="0 0 470 /); assert.match(nar, /CURRENCIES → CALLS/); assert.match(nar, /vs desk/); assert.doesNotMatch(nar + g, /RISK.O|DESK'S WORD|of size/, 'the ruling is not drawn as the source of the calls');
   assert.equal((nar.match(/class="bf-card/g) ?? []).length, 7); assert.ok(!/NaN|undefined/.test(nar));
   const net = BV.netBarsHtml(BOOK, { cap: 4, ccyView: VIEW, sel: 'JPY' });
   assert.equal((net.match(/class="bf-nrow/g) ?? []).length, BV.exposureRows(BOOK).length);
