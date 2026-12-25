@@ -306,10 +306,14 @@ test('options view: gauges read against own history, lines carry evidence words,
   // review 2026-11-27: the card printed today's ratio beside the reading of an older row; the reading is now of the number printed
   assert.equal(OPV.pcRead(OPV.pcStats(hist.markets['EUR/USD'], 1.0)).word, 'calls much heavier than usual');
   assert.equal(OPV.pcStats(hist.markets['EUR/USD'], 1.0).pct, 0); assert.equal(OPV.pcStats(hist.markets['EUR/USD'], 9).pct, 100);
-  const oi = { ok: true, pairs: [{ pair: 'EUR/USD', spot: 1.1234, pcRatio: 1.59, gamma: { state: 'short', price: 1.1234, switchPrice: 1.13, bookDay: '2026-11-04', capturedAt: 1793861100000, priceAt: 1793870000000 }, dte: 2, callWall: 1.1258, putWall: 1.1233, maxPain: 1.1383,
+  const oi = { ok: true, pairs: [{ pair: 'EUR/USD', spot: 1.1234, pcRatio: 1.59, gamma: { state: 'short', price: 1.1234, switchPrice: 1.13, bookOI: { calls: 40000, puts: 60000, expiries: 9 }, bookDay: '2026-11-04', capturedAt: 1793861100000, priceAt: 1793870000000 }, totalCallOI: 1061, totalPutOI: 36010, dte: 2, callWall: 1.1258, putWall: 1.1233, maxPain: 1.1383,
     levels: [{ price: 1.1383, type: 'max_pain', distPips: 149 }, { price: 1.1258, type: 'call_wall', tier: 'moderate', distPips: 24, touchPct: 41 }, { price: 1.1183, type: 'put_wall', distPips: -51, touchPct: 8 }] }] };
   const pos = OPV.positioningHtml(oi, hist);
-  assert.match(pos, /data-pair="EURUSD"/); assert.match(pos, /<b class="dn">1<\/b> lean to puts/); assert.match(pos, /UNTESTED/); assert.match(pos, /no natural 50\/50/);
+  assert.match(pos, /data-pair="EURUSD"/); assert.match(pos, /more puts than calls are open in <b>1<\/b> of 1 markets/); assert.match(pos, /UNTESTED/); assert.match(pos, /no natural 50\/50/);
+  assert.match(pos, />1\.50 </, 'the whole book, not the main expiry'); assert.match(pos, /60,000 puts · 40,000 calls, 9 expiries/); assert.match(pos, /CME settlement 4 Nov/); assert.match(pos, /main expiry, 2d: 36,010 puts · 1,061 calls/); assert.match(pos, /history: 0 of 20/);
+  assert.doesNotMatch(pos, /heavier|lean to|speculation|class="(up|dn)"/, 'no direction implied');
+  const thinB = OPV.gaugeCard({ pair: 'GBP/USD', pcRatio: 33.9, gamma: { bookOI: { calls: 400, puts: 36000, expiries: 2 } } }, []); assert.match(thinB, /too few for a ratio/); assert.doesNotMatch(thinB, /90\.00/);
+  const grown = OPV.gaugeCard(oi.pairs[0], Array.from({ length: 25 }, (_, i) => ({ date: `2026-10-${String(i + 1).padStart(2, '0')}`, pc: 9, bookCalls: 40000 + i, bookPuts: 40000 }))); assert.match(grown, /higher than 100% of the last 25 settlements/);
   assert.match(OPV.gaugeSvg(1), /<line x1="75"/, 'needle drawn'); assert.doesNotMatch(OPV.gaugeSvg(null), /stroke-width="3"/, "no needle without data");
   const lad = OPV.ladderHtml(oi.pairs[0]);
   assert.match(lad, /Price now/); assert.match(lad, /Max pain/); assert.match(lad, /41%/); assert.match(lad, /NULL/);
@@ -321,15 +325,15 @@ test('options view: gauges read against own history, lines carry evidence words,
     expiries: [{ expiry: '2026-11-24', date: '2026-11-24', dte: 21, zones: [{ px: 4200, oi: 12000, call: 9000, put: 3000 }, { px: 3900, oi: 6000, call: 100, put: 5900 }] }],
     paths: [{ name: 'Bounce first', prob: 0.45, points: [{ date: '2026-10-09', px: 4069 }, { date: '2026-11-19', px: 4275 }] }], pull: { summary: 'leans up' } };
   sm.state = { date: '2026-10-08', close: 4069, sigmaDailyPct: 1.5 }; sm.expiries.push({ expiry: '2026-12-29', dte: 56, totalOI: 3000, zones: [{ px: 3950, oi: 3000, call: 100, put: 2900 }] }); sm.expiries[0].totalOI = 18000;
-  const walk = OPV.zoneWalk(sm.expiries, { close: 4070, anchor: 'strike', includeThin: true, vol: OPV.walkVol(sm), date: '2026-10-08' });
-  assert.equal(walk.points.length, 2); assert.equal(walk.points[0].px, 4200); assert.equal(walk.points[1].dir, 'down');
+  const walk = OPV.expiryMarks(sm.expiries, { close: 4070, anchor: 'strike', includeThin: true, vol: OPV.walkVol(sm), date: '2026-10-08' });
+  assert.equal(walk.points.length, 2); assert.equal(walk.points[0].px, 4200); assert.ok(Math.abs(walk.points[1].movePct - (3950 / 4070 - 1) * 100) < 1e-9, 'measured from today\'s price, not from the expiry before');
   const ph = OPV.pathHtml(sm, 'GOLD', { walk, anchor: 'strike' });
-  assert.match(ph, /opt-walk-spark/, 'the spark runs along the walk'); assert.match(ph, />21d</); assert.match(ph, />56d</); assert.match(ph, /24 Nov/);
-  assert.match(ph, /strongest strike/); assert.match(ph, /NULL/); assert.match(ph, /<option selected>GOLD/); assert.match(ph, /▲ 4,200/); assert.match(ph, /▼ 3,950/);
+  assert.doesNotMatch(ph, /opt-walk-spark|The walk:|▲|▼/, 'the marks are not joined into a route'); assert.match(ph, /2 expiries: the strongest strike is above price in 1 \(18,000 contracts open\) and below it in 1 \(3,000\)/); assert.match(ph, /Close of 8 Oct/); assert.match(ph, />21d</); assert.match(ph, />56d</); assert.match(ph, /24 Nov/);
+  assert.match(ph, /strongest strike/); assert.match(ph, /NULL/); assert.match(ph, /<option selected>GOLD/); assert.match(ph, />4,200</); assert.match(ph, />3,950</);
   assert.match(OPV.pathHtml(sm, 'GOLD', { walk, anchor: 'gammaCentre' }), /UNDERPOWERED/);
   // sources (owner 2026-11-06): a selector for gold, every row and dot labelled, the as-of lines and the honesty line
   assert.match(ph, /id="opt-path-src"/); assert.match(ph, /GLD \(Cboe\)/); assert.match(ph, /opt-walk-src[^>]*>CME</);
-  assert.match(ph, /More expiries fill the picture; they do not make the pull a tested signal\./);
+  assert.match(ph, /More expiries fill the picture; they do not make it a signal\./);
   assert.doesNotMatch(ph, /data-wopt="volOv"/, 'no volume overlay on the CME source');
   assert.doesNotMatch(OPV.pathHtml({ ...sm, instruments: ['EURUSD'] }, 'EURUSD', { walk, anchor: 'strike' }), /opt-path-src/, 'FX has no Cboe book');
   const smc = { ...sm, expiries: sm.expiries.map((e, i) => ({ ...e, source: i ? 'cme' : 'cboe', sourceLabel: i ? 'CME' : 'GLD', volCentre: { px: 4150, volume: 900 } })),
@@ -515,7 +519,7 @@ test('calls against puts: a repeated (unsettled) day is dropped, a roll is flagg
   assert.equal(st.n, 32, 'the repeat is not a reading'); assert.equal(st.repeat, true); assert.equal(st.roll?.date, '2026-11-25');
   assert.equal(OPV.pcRead(st).word, 'after the roll: not comparable yet');
   const card = OPV.gaugeCard({ pair: 'XAU/USD', pcRatio: 0.56 }, h, { front: { dte: 31, code: 'OGF7' } });
-  assert.match(card, /no new settlement since 26 Nov/); assert.match(card, /front 31d/);
+  assert.match(card, /front 31d/); assert.match(card, /whole book not read/); assert.doesNotMatch(card, /0\.56/);
   const f = OPV.frontOf([{ dte: 1, code: 'OG4X6', oi: 16000 }, { dte: 8, code: 'OG1Z6', oi: 7500 }, { dte: 32, code: 'OGF7', oi: 150000 }, { dte: 61, code: 'OGG7', oi: 154000 }],
     { now: Date.parse('2026-11-27T19:00:00Z'), pair: 'XAU/USD', capture: '2026-11-27' });
   assert.equal(f.code, 'OGF7'); assert.equal(f.dte, 31);

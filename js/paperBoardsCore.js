@@ -236,17 +236,18 @@ export function stressDates(vix, q = 0.8) {
 }
 
 // ── OI walls in expected moves ───────────────────────────────────────────────────────────────────────────────────
-/** data = /api/oi-store .data. Distance from the reference price to the nearest call wall above and put wall below, in expected daily moves. */
+/** data = /api/oi-store .data. Distance from the spot price to each wall, in expected daily moves. The stored walls are already in spot terms (the futures gap taken off, the yen, franc
+ *  and Canadian dollar turned the right way up), so spot is the price to measure from. A market that cannot be measured comes back with `why` and no distances. */
 export function oiWallDistance(data) {
   const out = [];
   for (const [name, e] of Object.entries(data ?? {})) {
-    const dm = e?.expectedMove?.daily, ref = fin(e?.futures) ? +e.futures : fin(e?.spot) ? +e.spot : null;
-    if (!(dm > 0) || ref == null) continue;
-    const calls = (e.callWalls ?? []).map(w => +(w?.strike ?? w)).filter(fin), puts = (e.putWalls ?? []).map(w => +(w?.strike ?? w)).filter(fin);
+    const dm = e?.expectedMove?.daily, ref = e?.spot > 0 ? +e.spot : null, at = v => (fin(v) && +v > 0 ? +v : null);   // a stored 0 means no wall was found
+    if (!(dm > 0) || ref == null) { out.push({ name, why: ref == null ? 'no price stored' : 'no one-day expected move stored' }); continue; }
+    const calls = (e.callWalls ?? []).map(w => at(w?.strike ?? w)).filter(fin), puts = (e.putWalls ?? []).map(w => at(w?.strike ?? w)).filter(fin);
     const up = [...calls, ...puts].filter(v => v > ref).sort((a, b) => a - b)[0], dn = [...calls, ...puts].filter(v => v < ref).sort((a, b) => b - a)[0];
-    const cw = fin(e.callWall) ? +e.callWall : null, pw = fin(e.putWall) ? +e.putWall : null, gf = fin(e.gammaFlip) ? +e.gammaFlip : null, mp = fin(e.maxPain) ? +e.maxPain : null;
+    const cw = at(e.callWall), pw = at(e.putWall), gf = at(e.gammaFlip), mp = at(e.maxPain);
     const u = v => (v == null ? null : r1((v - ref) / dm));
-    out.push({ name, ref, refSource: fin(e.futures) ? 'futures' : 'spot', dailyMove: dm, callWall: cw, putWall: pw, callWallD: u(cw), putWallD: u(pw), flipD: u(gf), maxPainD: u(mp), nearestUpD: u(up), nearestDownD: u(dn), oiAsOf: e.oiAsOf ?? null, cpSwapped: !!e.cpSwapped, regime: e.dayExpiry?.regime ?? e.fullBook?.regime ?? null });
+    out.push({ name, ref, refSource: 'spot', dailyMove: dm, callWall: cw, putWall: pw, callWallD: u(cw), putWallD: u(pw), flipD: u(gf), maxPainD: u(mp), nearestUpD: u(up), nearestDownD: u(dn), oiAsOf: e.oiAsOf ?? null, cpSwapped: !!e.cpSwapped, regime: e.dayExpiry?.regime ?? e.fullBook?.regime ?? null });
   }
   return out;
 }

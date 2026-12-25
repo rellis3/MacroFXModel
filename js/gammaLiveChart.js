@@ -12,7 +12,7 @@
  * What the evidence says: the lines held a first touch no more often than made-up lines beside them (Evidence Book: oi-profile-lines-s1, wall-placebo),
  * so this shows where option positioning sits, never where price will go. Tested by js/gammaLiveChart.test.mjs.
  */
-import { oiMatrixExpiryLegs, oiContractSize, oiFlatVol } from './oi.js';
+import { oiBookLegs } from './oi.js';
 import { bsGamma } from './gammaGreeks.js';
 
 export const LONG = '70,184,122', SHORT = '232,97,95';
@@ -37,37 +37,36 @@ export const CHART_LOOK = { bg: '#080b10', accent: '#f0b04a', vol: '#5cc8ff', op
 const pctl = (arr, q) => { const a = arr.filter(v => v > 0).sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(a.length * q))] : 1; };
 const MONO = 'ui-monospace,Consolas,monospace';
 
+/** "Near" on every gamma panel: expiring within three days of the capture. */
+export const NEAR_DAYS = 3;
 /** Everything the chart (and OI Lab's other panels) need from one stored entry. L is null when the entry carries no per-expiry ladder. */
 export function deriveBook(e, near = true) {
   if (!e) return null;
   const L = e.gexLadder; if (!L || !Array.isArray(L.series) || !L.series.length) return { e, L: null, spot: e.spot, rm: e.refMove?.move || e.spot * 0.01, flip: e.gexFlip, mp: e.maxPain, cw: e.callWall, pw: e.putWall, nearShare: 0 };
   const spot = e.spot, rm = e.refMove?.move || spot * 0.01;
   const ser = L.series.map(s => ({ ...s, dteN: s.rest ? 90 : s.dte }));
-  const nearIdx = ser.map((s, i) => (!s.rest && Number.isFinite(s.dte) && s.dte <= 3) ? i : -1).filter(i => i >= 0).slice(0, 3);
-  const nearUse = nearIdx.length ? nearIdx : ser.map((s, i) => i).filter(i => !ser[i].rest).slice(0, 3);
-  const use = near ? nearUse : ser.map((s, i) => i);
+  const nearIdx = ser.map((s, i) => (!s.rest && Number.isFinite(s.dte) && s.dte <= NEAR_DAYS) ? i : -1).filter(i => i >= 0);
+  // nothing inside three days: the picture is the whole book and says so (nearNone); a later expiry is never passed off as a near one
+  const nearUse = nearIdx, nearNone = !nearIdx.length;
+  const use = near && !nearNone ? nearUse : ser.map((s, i) => i);
   const idx = L.strikes.map((k, i) => i).filter(i => Math.abs(L.strikes[i] - spot) <= 3 * rm);
   const absTot = ser.map(s => idx.reduce((a, i) => a + Math.abs(s.net[i] || 0), 0));
   const total = absTot.reduce((a, b) => a + b, 0) || 1;
   const share = absTot.map(v => v / total * 100);
   const nearShare = nearUse.reduce((a, i) => a + share[i], 0);
   const dEx = e.dayExpiry && Number.isFinite(e.dayExpiry.exposures?.gex) ? e.dayExpiry : null;
-  return { e, L, ser, spot, rm, use, nearUse, idx, total, share, nearShare, dEx, flip: e.gexFlip, mp: e.maxPain, cw: e.callWall, pw: e.putWall };
+  return { e, L, ser, spot, rm, use, nearUse, nearNone, idx, total, share, nearShare, dEx, flip: e.gexFlip, mp: e.maxPain, cw: e.callWall, pw: e.putWall };
 }
 
 /** Total net dealer gamma if spot were P: [{ P, near, all }], or null without a book. */
 export function gexCurve(sym, e, lo, hi, n = 150) {
   try {
-    const basis = Number.isFinite(e.basis) ? e.basis : 0;
-    let legs = e.rawOI ? oiMatrixExpiryLegs(e.rawOI, { basis, inverted: INVERTED.has(sym), minOI: e.minOI ?? 1 }) : null;
-    if (!legs || !legs.length) return null;
-    if (e.cpSwapped) legs = legs.map(l => ({ ...l, calls: l.puts, puts: l.calls }));
-    const pts = (e.ivTermStructure?.points || []).filter(p => p && p.iv > 0 && Number.isFinite(p.dte));
-    const flat = oiFlatVol(sym), mult = oiContractSize(sym);
-    const sig = d => pts.length && Number.isFinite(d) ? pts.slice().sort((a, b) => Math.abs(a.dte - d) - Math.abs(b.dte - d))[0].iv / 100 : flat;
+    const book = e.rawOI ? oiBookLegs({ ...e, pair: e.pair || sym }) : null;   // the same legs every other gamma panel uses: each expiry on its own future, at its own vol
+    if (!book?.legs?.length) return null;
+    const { legs, mult } = book;
     legs.sort((a, b) => (a.dte ?? 1e9) - (b.dte ?? 1e9));
-    const nearLegs = legs.filter(l => Number.isFinite(l.dte) && l.dte <= 3).slice(0, 3);
-    const total = (set, P) => { let t = 0; for (const l of set) { const T = Math.max(1, l.dte ?? 14) / 365, s = sig(l.dte);
+    const nearLegs = legs.filter(l => Number.isFinite(l.dte) && l.dte <= NEAR_DAYS);
+    const total = (set, P) => { let t = 0; for (const l of set) { const T = Math.max(1, l.dte ?? 14) / 365, s = l.sigma;
       for (let i = 0; i < l.strikes.length; i++) { if (Math.abs(l.strikes[i] - P) > P * 0.12) continue; const g = bsGamma(P, l.strikes[i], T, s); if (g != null) t += g * ((l.calls[i] || 0) - (l.puts[i] || 0)) * mult * P; } } return t; };
     const out = [];
     for (let i = 0; i <= n; i++) { const P = lo + (hi - lo) * i / n; out.push({ P, near: nearLegs.length ? total(nearLegs, P) : null, all: total(legs, P) }); }

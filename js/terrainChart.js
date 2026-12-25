@@ -16,6 +16,11 @@ import { bsGamma } from './gammaGreeks.js';
 
 export const SMILE_SYMS = ['SPX500_USD', 'NAS100_USD', 'US2000_USD'];
 
+/** Where the index smiles came from and when, in words: the delayed Cboe chain or the owner's own IBKR pull (/api/cboe-contracts source, asOfMs). */
+export function smileSource(smile) {
+  const at = Number.isFinite(smile?.asOfMs) ? `, quotes of ${new Date(smile.asOfMs).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London` : '';
+  return `${smile?.source === 'ibkr' ? 'an Interactive Brokers pull (Cboe did not answer)' : smile?.source === 'cboe' ? 'the Cboe chain, 15 minutes delayed' : 'the index option chain'}${at}`;
+}
 /** Cboe /api/cboe-contracts rows -> per-expiry smile curves (IV less ATM in vol points), nearest expiry first. */
 export function terrainSmiles(j) {
   const groups = new Map();
@@ -99,7 +104,7 @@ export function drawTerrain(cv, o) {
   // CME books carry their own per-strike smiles (QuikStrike); use them in the fans when the window has any, else gamma lines
   const cme = !useSmile ? cmeSmiles(e, spot).filter(c => c.dte === '?' || c.dte <= maxDte) : [];
   const smiles = useSmile && smile && smile.state === 'ok' ? smile.curves : (cme.length ? cme : null);
-  let legTxt = '';
+  let legTxt = '', drewSmile = false;   // the headings and the legend follow what was drawn: smiles (vol less at-the-money) or gamma by strike
   const clipY = (x0, x1) => { g.save(); g.beginPath(); g.rect(x0, PT, x1 - x0, ph); g.clip(); };
   const DMIN = -2, DMAX = 4;
   if (smiles && smiles.length) {
@@ -115,6 +120,7 @@ export function drawTerrain(cv, o) {
         g.globalAlpha = st.a; trace(otm); });
       g.restore(); g.globalAlpha = 1; };
     draw(xl0, xc0, 'put'); draw(xr0, xr1, 'call');
+    drewSmile = true;
     legTxt = smiles.map((c, i) => `<span style="color:${terrainColor(i).c}">■</span> ${c.dte} DTE`).join('  ');
   } else if (!useSmile) {
     // no stored smile in this window: gamma by strike, one line per expiry: puts left, calls right
@@ -163,13 +169,13 @@ export function drawTerrain(cv, o) {
     const ly = Math.max(y - 8, lastY + 13); lastY = ly; g.textAlign = 'right'; g.font = mono; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#090e13'; g.strokeText(`${name}${tagOf(name)}: ${px(p)}`, PL + pw - 6, ly); g.fillStyle = col; g.fillText(`${name}${tagOf(name)}: ${px(p)}`, PL + pw - 6, ly); });
   // headers + axes
   g.font = '10.5px ui-monospace,Consolas,monospace'; g.fillStyle = '#8a95a3'; g.textBaseline = 'alphabetic';
-  g.textAlign = 'left'; g.fillText(useSmile ? 'PUTS IV LESS ATM  −2 pt' : 'PUT GAMMA BY EXPIRY, SMOOTHED', xl0 + 4, 16); g.textAlign = 'right'; g.fillText(useSmile ? '+4 pt' : '', xc0 - 4, 16);
-  g.textAlign = 'left'; g.fillText(useSmile ? '−2 pt' : '', xr0 + 4, 16); g.textAlign = 'right'; g.fillText(useSmile ? 'CALLS IV LESS ATM  +4 pt' : 'CALL GAMMA BY EXPIRY, SMOOTHED', xr1 - 4, 16);
+  g.textAlign = 'left'; g.fillText(drewSmile || useSmile ? 'PUTS IV LESS ATM  −2 pt' : 'PUT GAMMA BY EXPIRY, SMOOTHED', xl0 + 4, 16); g.textAlign = 'right'; g.fillText(drewSmile || useSmile ? '+4 pt' : '', xc0 - 4, 16);
+  g.textAlign = 'left'; g.fillText(drewSmile || useSmile ? '−2 pt' : '', xr0 + 4, 16); g.textAlign = 'right'; g.fillText(drewSmile || useSmile ? 'CALLS IV LESS ATM  +4 pt' : 'CALL GAMMA BY EXPIRY, SMOOTHED', xr1 - 4, 16);
   g.textAlign = 'center';
   [-1, -0.5, 0, 0.5, 1].forEach(f => { const x = cx + f * half, v = Math.abs(f) * oiMax; g.fillText(f === 0 ? '0' : (fmtBig(v)), x, cssH - PB + 18); });
   g.fillText('OI (contracts)  ·  puts ←   → calls', cx, cssH - 6);
-  const legend = (legTxt ? `Expiries, nearest first: ${legTxt}` : '') + (useSmile ? '<br>Smiles are live from Cboe (15 minutes delayed) and pinch at that moment\'s spot; the levels and open interest are from the last saved OI snapshot, so the pinch and the spot line can sit a little apart.' : '')
-    + (smileFailed ? '<br>The live Cboe chain did not load today, so the outer panels show the CME book instead (its own smiles where stored, else gamma by strike).' : '')
+  const legend = (legTxt ? `Expiries, nearest first: ${legTxt}` : '') + (useSmile && drewSmile ? `<br>Smiles: ${smileSource(smile)}. They pinch at the spot of that moment; the levels and open interest are from the last saved OI snapshot, so the pinch and the spot line can sit apart. The expiry buttons do not cut the smiles.` : drewSmile ? '<br>Smiles are from the CME capture: implied vol at each strike less the at-the-money vol of the same expiry.' : '')
+    + (smileFailed ? '<br>The index option chain did not load, so the outer panels show the CME book instead (its own smiles where stored, else gamma by strike).' : '')
     + `<br>Major wall = the biggest strike among the expiries shown (${win.toLowerCase()}); call wall, put wall and max pain are read from ${o.primaryTag ? `the ${o.primaryTag.toLowerCase()} expiry alone` : 'the book\'s primary expiry'}, so they can differ from the option-lines table, which lists each expiry's own lines.`;
   // hover
   cv.onmousemove = ev => { const r = cv.getBoundingClientRect(), y = ev.clientY - r.top, price = hi - (y - PT) / ph * (hi - lo); let best = null, bd = 1e18; for (const K of ks) { const d = Math.abs(K - price); if (d < bd) { bd = d; best = K; } }

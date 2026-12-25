@@ -29,11 +29,17 @@ export function evidenceChips(book = DESK_EVIDENCE) {
 
 /** The market a terrain card heading names ("Nasdaq (NQ)", "Gold", "EURUSD"...) -> a desk key, or null. */
 export function instFromLabel(text) {
-  const t = String(text ?? '').toLowerCase();
+  const t = String(text ?? '').toLowerCase().replace(/\//g, '');   // the card writes EUR/USD
   const pairs = [['nq', 'NQ'], ['nasdaq', 'NQ'], ['s&p', 'SPX500'], ['(es)', 'SPX500'], ['russell', 'US2000'], ['rty', 'US2000'], ['dow', 'US30'], ['(ym)', 'US30'], ['gold', 'GOLD'], ['eurusd', 'EURUSD'], ['gbpusd', 'GBPUSD'],
     ['usdjpy', 'USDJPY'], ['audusd', 'AUDUSD'], ['usdcad', 'USDCAD'], ['usdchf', 'USDCHF']];
   return pairs.find(([w]) => t.includes(w))?.[1] ?? null;
 }
+
+/** The market the Options tab has picked: its id on the terrain card (js/terminal/terrainPanel.js writes it), the card's words only when that is missing. */
+export const cardMarket = doc => { const n = doc.getElementById('tr-name'); return n?.dataset?.market || instFromLabel(n?.textContent); };
+/** Say why a button did not open, rather than opening another market. */
+export function refuse(doc, win, text) { const b = doc.getElementById('ex-note'); if (b) { b.textContent = text; b.hidden = false; win.setTimeout?.(() => { b.hidden = true; }, 6000); } return false; }
+export const notCovered = (what, k, list) => `${what} does not cover ${k ? label(k) : 'this market'}. It covers ${list.map(label).join(', ')}.`;
 
 /** The player definition. `fetchJson` is injectable for tests. inst0 and date0 come first in their pick lists so the window opens on them. */
 export function ghostDef(inst0, date0, { fetchJson = J, now = () => Date.now() } = {}) {
@@ -44,7 +50,7 @@ export function ghostDef(inst0, date0, { fetchJson = J, now = () => Date.now() }
   const held = new Map();
   return {
     id: 'ghost', title: 'Ghost walk: a day against its own expected range',
-    note: 'One unit is the day\'s archived forecast median high-low range, so +1 means price is a whole median day above its London open. The faint paths are earlier days only, in the same units; the band is the middle 80% of them and the dashed line their median. The option levels appear when their capture was saved, and a ring marks a touch. Beside the touch count is the same levels mirrored through the open, which is what chance alone gives. This describes where price has been against the levels; it does not say where it will go.',
+    note: 'One unit is the day\'s archived forecast median high-low range, so +1 means price is a whole median day above its London open. The faint paths are earlier days only, in the same units; the band is the middle 80% of them and the dashed line their median. The option levels appear when their capture was saved, and a ring marks a touch. Beside the touch count is the same levels mirrored through the price at the moment they appeared, which is what chance alone gives. This describes where price has been against the levels; it does not say where it will go.',
     picks: [{ id: 'inst', label: 'Market', reload: true, values: [first, ...GHOST_MARKETS.filter(k => k !== first)].map(k => ({ v: k, label: label(k) })) },
       { id: 'day', label: 'Session', reload: true, values: dayVals }, { id: 'flt', label: 'Ghosts', reload: true, values: GHOST_FILTERS.map(f => ({ v: f.v, label: f.label })) }],
     load: async function this_load(picks) {
@@ -86,12 +92,12 @@ export function mountGhostWalk({ doc = document, win = window, fetchJson = J } =
   if (!doc.body || doc.body.dataset?.gwMounted) return null;
   if (doc.body.dataset) doc.body.dataset.gwMounted = '1';
   const open = (inst, date = null, opener = null) => {
-    const k = GHOST_MARKETS.includes(String(inst ?? '').toUpperCase()) ? String(inst).toUpperCase() : 'NQ';
+    const k = String(inst ?? 'NQ').toUpperCase(); if (!GHOST_MARKETS.includes(k)) return refuse(doc, win, notCovered('The ghost walk', k, GHOST_MARKETS));
     openPlayer(ghostDef(k, date, { fetchJson }), { doc, win, opener }); return true;
   };
   const note = text => { const b = doc.getElementById('ex-note'); if (b) { b.textContent = text; b.hidden = false; win.setTimeout?.(() => { b.hidden = true; }, 4000); } };
   async function onClick(e) {
-    const o = e.target.closest?.('[data-gw-open]'); if (o) { open(instFromLabel(doc.getElementById('tr-name')?.textContent), null, o); return; }
+    const o = e.target.closest?.('[data-gw-open]'); if (o) { open(cardMarket(doc) ?? '', null, o); return; }
     const b = e.target.closest?.('[data-gw-ex]'); if (!b || !current) return;
     if (b.dataset.gwEx === 'csv') { const ok = saveBlob(new win.Blob([ghostCsv(current.focus, current.extra)], { type: 'text/csv;charset=utf-8' }), `ghost-walk-${current.extra.inst}-${current.focus.date}.csv`, doc, win); note(ok ? 'Saved the day as a CSV.' : 'The browser blocked the download.'); return; }
     const svg = doc.querySelector('#rpv-stage .gw-svg'); const blob = svg ? await chartToPng(svg, win, doc) : null;

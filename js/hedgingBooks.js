@@ -7,7 +7,7 @@
  * their call/put labels flipped into pair terms when `cpSwapped` is set (js/oi.js), the same convention the
  * gamma-flip code uses.
  */
-import { oiMatrixExpiryLegs, oiFlatVol, oiSpec } from './oi.js';
+import { oiMatrixExpiryLegs, oiExpiryBasis, oiFlatVol, oiSpec } from './oi.js';
 
 export const INVERTED_PAIRS = new Set(['USD/JPY', 'USD/CAD', 'USD/CHF']);
 
@@ -19,7 +19,10 @@ export const INVERTED_PAIRS = new Set(['USD/JPY', 'USD/CAD', 'USD/CHF']);
 export function cmeBookContracts(sym, e, { maxDte = 45 } = {}) {
   if (!e?.rawOI) return null;
   const inverted = INVERTED_PAIRS.has(sym);
-  let legs = oiMatrixExpiryLegs(e.rawOI, { basis: 0, inverted, minOI: e.minOI ?? 1 });
+  // each expiry on the basis of its own future (js/oiExpiryBasis.js); strikes are kept in futures terms here and shifted below
+  const cols = oiExpiryBasis({ ...e, pair: sym })?.cols;
+  let legs = oiMatrixExpiryLegs(e.rawOI, { basis: 0, inverted, minOI: e.minOI ?? 1, cols: cols?.map(c => ({ ...c, basis: 0 })) });
+  const ownBasis = new Map((cols ?? []).filter(c => Number.isFinite(c.basis)).map(c => [c.und, c.basis]));
   if (!legs?.length) return null;
   if (e.cpSwapped) legs = legs.map(l => ({ ...l, calls: l.puts, puts: l.calls }));
   const scale = inverted ? 1 : (oiSpec(sym)?.priceScale ?? 1);
@@ -29,11 +32,11 @@ export function cmeBookContracts(sym, e, { maxDte = 45 } = {}) {
   const sig = d => (pts.length && Number.isFinite(d) ? pts.slice().sort((a, b) => Math.abs(a.dte - d) - Math.abs(b.dte - d))[0].iv / 100 : flat);
   const contracts = [];
   for (const l of legs) {
-    const d = Number.isFinite(l.dte) ? l.dte : 14;
+    const d = Number.isFinite(l.dte) ? l.dte : 14, b = ownBasis.get(l.und) ?? basis;
     if (d > maxDte) continue;
-    const T = Math.max(0.25, d) / 365, iv = sig(d);
+    const T = Math.max(0.25, d) / 365, iv = l.atmIv > 0 ? l.atmIv / 100 : sig(d);
     l.strikes.forEach((k0, i) => {
-      const K = (inverted ? 1 / k0 : k0 * scale) - basis;
+      const K = (inverted ? 1 / k0 : k0 * scale) - b;
       if (!(K > 0)) return;
       if (l.calls[i] > 0) contracts.push({ K, T, cp: 'C', oi: l.calls[i], iv });
       if (l.puts[i] > 0) contracts.push({ K, T, cp: 'P', oi: l.puts[i], iv });

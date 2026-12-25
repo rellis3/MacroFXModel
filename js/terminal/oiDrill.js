@@ -6,7 +6,9 @@
  */
 import * as C from '../oiDrillCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
-import { instFromLabel } from './ghostWalk.js';
+import { cardMarket, refuse, notCovered } from './ghostWalk.js';
+import { GHOST_MARKETS } from '../ghostWalkCore.js';
+import { PATH_MARKETS as PATH } from '../pathReplayCore.js';
 import { esc } from './boardViz.js';
 import { saveBlob } from './exportView.js';
 
@@ -42,18 +44,18 @@ export function mountOiDrill({ doc = document, win = window, fetchJson = J, now 
   if (!doc.body || doc.body.dataset?.oidMounted) return null;
   if (doc.body.dataset) doc.body.dataset.oidMounted = '1';
   let st = null;
-  const PATH = ['GOLD', 'NQ', 'EURUSD'];
   const close = () => { doc.getElementById('oid-back')?.remove(); st = null; };
   async function paint() {
     const back = doc.getElementById('oid-back'); if (!back || !st) return;
     const body = back.querySelector('.oid-body'); body.innerHTML = '<p class="muted">Reading the stored captures…</p>';
     try {
-      const j = await days(st.inst, fetchJson, now); st.j = j; st.m = C.drill(j.days, st.target);
+      const j = await days(st.inst, fetchJson, now); st.j = j; st.m = C.drill(j.days, st.target, { inverted: ['USDJPY', 'USDCAD', 'USDCHF'].includes(st.inst) });
       body.innerHTML = drillHtml(st.m, { target: st.target, dp: j.dp, label: j.label, pathOk: PATH.includes(st.inst) });
     } catch (e) { body.innerHTML = `<p class="muted">The drill could not be read: ${esc(e.message)}</p>`; }
   }
   function open(inst, target = 'callwall', opener = null) {
-    const k = String(inst ?? 'NQ').toUpperCase(); doc.getElementById('oid-back')?.remove();
+    const k = String(inst ?? 'NQ').toUpperCase(); if (!GHOST_MARKETS.includes(k)) return refuse(doc, win, notCovered('The OI drill', k, GHOST_MARKETS));
+    doc.getElementById('oid-back')?.remove();
     st = { inst: k, target: C.targetById(target) ? target : 'callwall', opener };
     const back = doc.createElement('div'); back.id = 'oid-back'; back.className = 'rpv-back'; back.setAttribute('role', 'dialog'); back.setAttribute('aria-modal', 'true'); back.setAttribute('aria-label', 'OI drill');
     back.innerHTML = `<div class="rpv"><div class="rpv-head"><b class="rpv-title">OI drill: one level through time</b><span class="chip rpv-chip">History, not live</span><button type="button" class="btn rpv-x" data-oid-x aria-label="Close">×</button></div><div class="oid-body"></div></div>`;
@@ -61,7 +63,7 @@ export function mountOiDrill({ doc = document, win = window, fetchJson = J, now 
   }
   const note = text => { const b = doc.getElementById('ex-note'); if (b) { b.textContent = text; b.hidden = false; win.setTimeout?.(() => { b.hidden = true; }, 4000); } };
   const onClick = e => {
-    const o = e.target.closest?.('[data-oid-open]'); if (o) { open(instFromLabel(doc.getElementById('tr-name')?.textContent), 'callwall', o); return; }
+    const o = e.target.closest?.('[data-oid-open]'); if (o) { open(cardMarket(doc) ?? '', 'callwall', o); return; }
     if (!st) return;
     if (e.target.closest?.('[data-oid-x]') || e.target === doc.getElementById('oid-back')) { const op = st.opener; close(); op?.focus?.(); return; }
     const t = e.target.closest?.('[data-oid-t]'); if (t) { st.target = t.dataset.oidT; paint(); return; }

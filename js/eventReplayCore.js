@@ -18,12 +18,15 @@ export const MIN_GHOSTS = 2;
 export const MARKETS = [
   { k: 'nq', label: 'Nasdaq' }, { k: 'es', label: 'S&P 500' }, { k: 'eurusd', label: 'EURUSD' }, { k: 'gbpusd', label: 'GBPUSD' }, { k: 'usdjpy', label: 'USDJPY' },
   { k: 'gold', label: 'Gold' }, { k: 'dx', label: 'Dollar index' }, { k: 'vix', label: 'VIX' }, { k: 'gilt', label: 'Gilt future' }, { k: 'bund', label: 'Bund future' },
+  { k: 'usdcad', label: 'USDCAD' }, { k: 'audusd', label: 'AUDUSD' }, { k: 'nzdusd', label: 'NZDUSD' },
 ];
 
 /** The family the record uses -> the words a person uses. */
-export const FAMILY_LABEL = { CPI: 'US CPI', NFP: 'US payrolls', FOMC: 'Fed decision', ECB: 'ECB decision', BOE: 'BoE decision', BOJ: 'BoJ decision', PCE: 'US PCE', RETAIL: 'US retail sales', GDP: 'US GDP', REFUNDING: 'Treasury refunding', UKFISCAL: 'UK budget' };
+export const FAMILY_LABEL = { CPI: 'US CPI', NFP: 'US payrolls', FOMC: 'Fed decision', ECB: 'ECB decision', BOE: 'BoE decision', BOJ: 'BoJ decision', PCE: 'US PCE', RETAIL: 'US retail sales', GDP: 'US GDP', REFUNDING: 'Treasury refunding', UKFISCAL: 'UK budget',
+  GBJOBS: 'UK jobs', CAJOBS: 'Canada jobs', AUJOBS: 'Australia jobs', NZJOBS: 'New Zealand jobs' };
 /** A sensible first market for each family (where the release lands hardest), so the window opens on something readable. */
-export const FAMILY_MARKET = { CPI: 'nq', NFP: 'eurusd', FOMC: 'nq', ECB: 'eurusd', BOE: 'gbpusd', BOJ: 'usdjpy', PCE: 'nq', RETAIL: 'eurusd', GDP: 'nq', REFUNDING: 'nq', UKFISCAL: 'gbpusd' };
+export const FAMILY_MARKET = { CPI: 'nq', NFP: 'eurusd', FOMC: 'nq', ECB: 'eurusd', BOE: 'gbpusd', BOJ: 'usdjpy', PCE: 'nq', RETAIL: 'eurusd', GDP: 'nq', REFUNDING: 'nq', UKFISCAL: 'gbpusd',
+  GBJOBS: 'gbpusd', CAJOBS: 'usdcad', AUJOBS: 'audusd', NZJOBS: 'nzdusd' };
 
 export const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const marketLabel = k => MARKETS.find(m => m.k === k)?.label ?? k;
@@ -48,13 +51,35 @@ export function previousSameKind(rows, focus, n = GHOSTS) {
 }
 
 const median = a => { const s = a.filter(fin).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-const quant = (a, q) => { const s = a.filter(fin).sort((x, y) => x - y); if (!s.length) return null; const i = (s.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
 
 /** The unit of one market for one kind of release: the median absolute 30-minute move across the releases of that kind printed by `now` (from the rows' own m30), or null when fewer than 5.
  *  `now` is passed through by a replay (Helix review 0.8), so a past day is never sized with releases that came after it. */
 export function unitFor(rows, family, mkt, now = Date.now()) {
   const v = listReleases(rows, now).filter(r => r.family === family).map(r => r.M?.[mkt]?.m30).filter(fin).map(Math.abs);
   return v.length >= 5 ? median(v) : null;
+}
+
+/** The unit a REPLAY of `focus` uses: only releases printed before it, so the same day always replays in the same unit however many releases came after. Fewer than 5 earlier ones of
+ *  its kind: the median of every earlier release in the record. { unit, n, own } (own = its own kind) or null when nothing earlier has a move for this market. */
+export function replayUnit(rows, focus, mkt) {
+  const before = Date.parse(focus.t) - 1, own = unitFor(rows, focus.family, mkt, before), moves = r => r.map(x => x.M?.[mkt]?.m30).filter(fin).map(Math.abs);
+  const earlier = listReleases(rows, before);
+  if (own != null) return { unit: own, n: moves(earlier.filter(r => r.family === focus.family)).length, own: true };
+  const all = moves(earlier), u = median(all);
+  return u > 0 ? { unit: u, n: all.length, own: false } : null;
+}
+
+/** Other releases in the record that came out inside the replay's own window (30 minutes before to 4 hours after), nearest first: [{ r, min }]. The move on screen is a reaction to all of them. */
+export function overlaps(rows, focus) {
+  const t0 = Date.parse(focus.t);
+  return (rows ?? []).filter(r => r && r.id !== focus.id && r.family && r.family !== focus.family).map(r => ({ r, min: Math.round((Date.parse(r.t) - t0) / 60e3) }))
+    .filter(o => o.min >= OFFS[0] && o.min <= OFFS[1]).sort((a, b) => Math.abs(a.min) - Math.abs(b.min));
+}
+/** The overlaps as one sentence, or null. */
+export function overlapText(list) {
+  if (!list?.length) return null;
+  const w = list.map(o => `${familyLabel(o.r.family)} ${o.min === 0 ? 'in the same minute' : `${Math.abs(o.min)} minutes ${o.min > 0 ? 'later' : 'earlier'}`}`);
+  return `Not the only release in this window: ${w.join(', ')}. The move cannot be put down to one of them`;
 }
 
 /** The value of a stored path at `min` minutes from the release (null outside the record or on a gap). The record's first sample is OFFS[0]. */
@@ -64,14 +89,14 @@ export function valueAt(path, min) {
   return i >= 0 && i < v.length && fin(v[i]) ? v[i] : null;
 }
 
-/** All the frames: one per minute from OFFS[0] to OFFS[1]. data = { min, y (focus, in units, null where the record has a gap), ghosts: [units...], lo, med, hi (the ghosts' middle 80%) }. */
+/** All the frames: one per minute from OFFS[0] to OFFS[1]. data = { min, y (focus, in units, null where the record has a gap), ghosts: [units...], lo, med, hi (the ghosts' lowest, median and highest) }. */
 export function makeFrames(focusPath, ghostPaths, unit) {
   const u = fin(unit) && unit > 0 ? unit : null, out = [];
   for (let min = OFFS[0]; min <= OFFS[1]; min++) {
     const raw = valueAt(focusPath, min), y = u != null && raw != null ? raw / u : null;
     const g = ghostPaths.map(p => { const x = valueAt(p, min); return u != null && x != null ? x / u : null; });
     const live = g.filter(fin);
-    out.push({ t: min, data: { min, y, ghosts: g, n: live.length, lo: live.length >= MIN_GHOSTS ? quant(live, 0.1) : null, med: live.length >= MIN_GHOSTS ? median(live) : null, hi: live.length >= MIN_GHOSTS ? quant(live, 0.9) : null } });
+    out.push({ t: min, data: { min, y, ghosts: g, n: live.length, lo: live.length >= MIN_GHOSTS ? Math.min(...live) : null, med: live.length >= MIN_GHOSTS ? median(live) : null, hi: live.length >= MIN_GHOSTS ? Math.max(...live) : null } });
   }
   return out;
 }
@@ -100,12 +125,14 @@ export function captionFor(frames, i, extra) {
   return `${t}.`;
 }
 
-/** What the record can say about depth, in one honest sentence. */
+/** What the record can say about depth, in one honest sentence. `unit` is replayUnit's answer. */
 export function coverageText(rows, focus, ghosts, unit, mkt) {
   const all = listReleases(rows).filter(r => r.family === focus.family), first = all.at(-1);
   const pieces = [`${all.length} ${familyLabel(focus.family)} releases are held${first ? `, the oldest ${niceDay(first.t)}` : ''}`, `the record keeps ${-OFFS[0]} minutes before to ${OFFS[1] / 60} hours after each`,
     ghosts.length >= MIN_GHOSTS ? `${ghosts.length} earlier ones are drawn as ghosts` : `only ${ghosts.length} earlier ones had a stored path, so no ghosts are drawn`];
-  if (unit == null) pieces.push(`fewer than 5 releases of this kind have a 30-minute move for ${marketLabel(mkt)}, so its unit is the median of all of them`);
+  if (unit) pieces.push(unit.own ? `the unit is the median of the ${unit.n} earlier ones` : `fewer than 5 earlier releases of this kind have a 30-minute move for ${marketLabel(mkt)}, so the unit is the median of the ${unit.n} earlier releases of any kind`);
+  const mixed = ghosts.filter(g => overlaps(rows, g).some(o => o.min === 0)).length;
+  if (mixed) pieces.push(`${mixed} of the earlier ones came out in the same minute as another release`);
   return `${pieces.join('; ')}.`;
 }
 

@@ -3,7 +3,7 @@
 //   returnsGrid     every asset in the basket with its 1, 5 and 20 session move, and how unusual each is against that asset's own history (unusualCore).
 //   corrMatrix      the correlation of daily moves between the basket's assets over the last N sessions (N = 20 and 120) and where the 20 session one sits
 //                   against the 120 session one. 20 daily moves give a correlation a standard error of about 0.22, so only a difference beyond ~0.5 in
-//                   Fisher z is called a change, and with ~90 pairs a handful will pass by chance: both are stated on the board.
+//                   Fisher z is called a change, and with ~90 pairs about 2 will pass by chance (the 20 sessions sit inside the 120, so fewer than 5%): both are stated on the board.
 //   rotation        the 11 US sector ETFs against SPY over the last 20 sessions: relative strength (the sector's 20 session move over SPY's, 100 = level)
 //                   and its momentum (the change in that over 5 sessions), with a trail of earlier points and the quadrant the sector sits in.
 // All of it describes what has happened. None of it is a forecast, and the board says so.
@@ -38,7 +38,8 @@ const fisher = r => 0.5 * Math.log((1 + Math.min(0.999, Math.max(-0.999, r))) / 
 
 /**
  * The correlation matrix for `keys`: cells[i][j] = { r20, r120, n20, n120, dz, moved } (moved = the 20 session value differs from the 120 session one by more than the noise).
- * `noise` is the 95% threshold on the Fisher z difference for these window lengths (about 0.51 for 20 vs 120).
+ * `noise` is 1.96 standard errors of the Fisher z difference as if the two windows were separate (about 0.51 for 20 vs 120). They are not: the short one is the end of the long one,
+ * so the real spread of the difference is smaller and an unchanged pair passes about 2.3% of the time, not 5% (2.4% in a simulation of unchanged pairs, 2026-12-25). The pairs are not independent, so the count is set against the board's own past (corrPast), not a by-chance count.
  */
 export function corrMatrix(bundle, keys = CORR_BASKET, { short = WIN_SHORT, long = WIN_LONG, end = (bundle?.dates?.length ?? 0) - 1, moves = null } = {}) {
   const dates = bundle?.dates ?? [], series = bundle?.series ?? {};

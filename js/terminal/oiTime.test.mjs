@@ -18,7 +18,7 @@ function payload(n) {
     const date = new Date(t).toISOString().slice(0, 10), dow = new Date(t).getUTCDay(); t += 864e5; if (dow === 0 || dow === 6) continue;
     const spot = 1000 + Math.sin(k / 5) * 40;
     per[date] = { asOf: date, savedAtMs: Date.parse(`${date}T06:45:00Z`), spot, maxPain: spot + 10, gammaFlip: spot - 8, gexFlips: [{ price: spot - 12, dir: 'down' }], callWalls: [{ strike: spot + 30, oi: 500 + k, tier: 'strong' }, { strike: spot + 60, oi: 300, tier: 'weak' }], putWalls: [{ strike: spot - 30, oi: 400, tier: 'strong' }, { strike: spot - 55, oi: 200, tier: null }],
-      pcRatio: 0.8 + (k % 7) / 10, totalCallOI: 90000, totalPutOI: 80000 + k * 100, gex: 1e6, regime: 'pin', primaryDTE: 8 - (k % 9) };
+      pcRatio: 0.8 + (k % 7) / 10, totalCallOI: 90000, totalPutOI: 80000 + k * 100, gex: 1e6, regime: 'pin', primaryDTE: (() => { let e = Date.parse('2026-09-09T12:00:00Z'); while (e < Date.parse(`${date}T12:00:00Z`)) e += 28 * 864e5; return Math.round((e - Date.parse(`${date}T12:00:00Z`)) / 864e5); })() };
     candles.push([Date.parse(`${date}T00:00:00Z`), spot - 3, spot + 14, spot - 14, spot + (k % 2 ? 6 : -6)]); k++;
   }
   const days = buildOiDays(per, candles, { tzDate: ms => new Date(ms).toISOString().slice(0, 10) });
@@ -41,7 +41,7 @@ test('the terrain picture within a day: the price path stops at the current step
 });
 
 test('the level walk picture: a fixed level, candles up to the step, the DTE under each, the tally bars', () => {
-  const p = payload(80), w = walkLevel(p.days, 40, 'maxpain'), t = tally(p.days), frames = [{ t: 'x', data: { step: 0 } }, ...w.steps.map((s, j) => ({ t: 'x', data: { step: j + 1 } }))];
+  const p = payload(80), w = walkLevel(p.days, 30, 'maxpain'), t = tally(p.days), frames = [{ t: 'x', data: { step: 0 } }, ...w.steps.map((s, j) => ({ t: 'x', data: { step: j + 1 } }))];
   const extra = { walk: w, tally: t, tallyText: tallySentence(t), dp: 1, label: 'Nasdaq 100', kindLabel: 'Max pain', evChips: evidenceChips() };
   const s0 = walkStage(frames, 0, extra, {}), s5 = walkStage(frames, 5, extra, {}), s8 = walkStage(frames, 8, extra, {});
   assert.match(s0, /start/); assert.match(s5, /d<\/text>/); assert.ok((s8.match(/<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" fill="var\(--(up|dn)\)"/g) ?? []).length >= 8, 'eight candle bodies by the last step');

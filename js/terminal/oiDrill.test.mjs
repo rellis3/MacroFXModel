@@ -14,7 +14,7 @@ import { FEATURES } from './featureStatus.js';
 const day = (i, over = {}) => {
   const basis = 17 + i * 1.3, ds = new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10), c = 23800 + (i % 5) * 40 + i * 6;
   const ladder = (strikes, oi0) => strikes.map((K, j) => ({ k: K + basis, oi: oi0 - j * 120 - (K === 24000 ? 0 : 0) })).sort((a, b) => b.oi - a.oi);
-  return { date: ds, spot: c, maxPain: 23850 + i * 3, gammaFlip: 23700 + i * 2, regime: 'pin', dte: 5, calls: ladder([24000, 24100, 24200, 24500, 25000, 24300, 24400, 24600], 1500 + (i > 28 ? 400 : 0) + i * 5), puts: ladder([23000, 23100, 23200, 22500, 22000, 23300, 23400, 22800], 1400 + i * 3), px: { o: c - 20, h: c + 120, l: c - 100, c }, ...over };
+  return { date: ds, spot: c, maxPain: 23850 + i * 3, gammaFlip: 23700 + i * 2, regime: 'pin', dte: 5, expiry: '2026-11-20', calls: ladder([24000, 24100, 24200, 24500, 25000, 24300, 24400, 24600], 1500 + (i > 28 ? 400 : 0) + i * 5), puts: ladder([23000, 23100, 23200, 22500, 22000, 23300, 23400, 22800], 1400 + i * 3), px: { o: c - 20, h: c + 120, l: c - 100, c }, ...over };
 };
 const days = Array.from({ length: 40 }, (_, i) => day(i));
 
@@ -41,6 +41,24 @@ test('a strike that left the top 8 is "below the top 8", never zero; a far-away 
   const junk = days.map(d => ({ ...d, calls: [{ k: 85.2, oi: 99999 }, ...d.calls] })), jm = C.drill(junk, 'callwall'); assert.ok(jm.ok); assert.ok(Math.abs(jm.anchorLevel - 24067.7) < 1, 'the strike at 85 (about -99% from price) is ignored');
 });
 
+test('one expiry at a time: captures of another expiry are left out and said', () => {
+  const mix = days.map((d, i) => (i < 30 ? { ...d, expiry: '2026-10-30' } : d)), m = C.drill(mix, 'callwall');
+  assert.equal(m.rows.length, 10); assert.equal(m.expiry, '2026-11-20'); assert.equal(m.summary.heldDays, 10); assert.ok(Number.isFinite(m.rows[0].dist), 'the range before it still comes from the earlier days');
+  assert.match(C.words(m, 'NQ', 1), /for the 2026-11-20 expiry for 10 straight/); assert.match(C.words(m, 'NQ', 1), /other expiries and are not mixed in/);
+});
+
+test('yen strikes: listed upside down and unevenly spaced in the pair, still matched to the same strike', () => {
+  const K = [0.0061, 0.00615, 0.0062, 0.00625, 0.0063, 0.00635], b = i => -1.25 + i * 0.012, r3 = v => Math.round(v * 1000) / 1000;
+  const y = Array.from({ length: 20 }, (_, i) => ({ ...day(i), expiry: '2027-01-08', spot: 161, px: { o: 161, h: 161.6, l: 160.5, c: 161 }, maxPain: 160, gammaFlip: 160,
+    calls: K.map((k, j) => ({ k: r3(1 / k - b(i)), oi: k === 0.0062 ? 900 + i : 100 + j })).sort((p, q) => q.oi - p.oi), puts: K.map((k, j) => ({ k: r3(1 / k - b(i)), oi: 50 + j })) }));
+  const m = C.drill(y, 'callwall', { inverted: true }); assert.ok(m.ok, m.why); assert.equal(m.summary.heldDays, 20); assert.ok(m.rows.every((r, i) => r.oi === 900 + i && Math.abs(r.level - r3(1 / 0.0062 - b(i))) < 1e-9));
+});
+
+test('a drifting gap that passes the end of the grid step does not rename the strike', () => {
+  const w = days.map((d, i) => { const sh = 70 + i * 1.3 - (17 + i * 1.3); return { ...d, calls: d.calls.map(x => ({ ...x, k: x.k + sh })), puts: d.puts.map(x => ({ ...x, k: x.k + sh })) }; });
+  assert.equal(C.drill(w, 'callwall').summary.heldDays, 40);
+});
+
 test('drill the biggest put strike, max pain and the gamma flip: levels followed, distances from each close', () => {
   const p = C.drill(days, 'putwall'); assert.ok(p.ok); assert.ok(p.anchorLevel < 23200); assert.equal(p.summary.heldDays, 40);
   const mp = C.drill(days, 'maxpain'); assert.ok(mp.ok); assert.equal(mp.summary.heldDays, null); assert.equal(mp.rows.at(-1).level, days[39].maxPain); assert.ok(Number.isFinite(mp.rows.at(-1).dist)); assert.equal(mp.rows.at(-1).oi, null);
@@ -51,8 +69,8 @@ test('drill the biggest put strike, max pain and the gamma flip: levels followed
 
 test('words and evidence: plain sentences, the archive limit said, no direction or trade words', () => {
   const m = C.drill(days, 'callwall'), w = C.words(m, 'Nasdaq 100', 1);
-  assert.match(w, /biggest call strike for 40 straight captures, and in the top 8 on 30 of the last 30/); assert.match(w, /Its open interest is [\d,]+ contracts, (up|down) [\d,]+ on five captures ago/); assert.match(w, /8 biggest strikes per side, so "below the top 8" is not zero/); assert.match(w, /Nasdaq 100: 40 captures held, from 2026-10-01/);
-  assert.doesNotMatch(w, /\b(will|should|buy|sell|bullish|bearish|signal|target)\b/i, w); assert.match(C.words(C.drill(days, 'maxpain'), null, 1), /followed over the last 30 captures/); assert.equal(C.words({ ok: false, why: 'x' }), 'x');
+  assert.match(w, /biggest call strike for the 2026-11-20 expiry for 40 straight captures, and in the top 8 on 30 of the last 30/); assert.match(w, /Its open interest is [\d,]+ contracts, (up|down) [\d,]+ on five captures ago/); assert.match(w, /8 biggest strikes per side, so "below the top 8" is not zero/); assert.match(w, /Nasdaq 100: 40 captures of this expiry held, from 2026-10-01/);
+  assert.doesNotMatch(w, /\b(will|should|buy|sell|bullish|bearish|signal|target)\b/i, w); assert.match(C.words(C.drill(days, 'maxpain'), null, 1), /followed over the last 30 captures of that expiry/); assert.equal(C.words({ ok: false, why: 'x' }), 'x');
   assert.deepEqual(C.evidenceWords([{ id: 'wall-placebo', verdict: 'null' }, { id: 'oi-max-pain', verdict: 'null' }]).map(e => e.verdict), ['NULL', 'NULL (reopened, not settled)'], 'oi-max-pain was reopened by the code audit: its chip may not read as a settled null');
   const csv = C.drillCsv(m).split('\n'); assert.equal(csv.length, 31); assert.match(csv[0], /^date,level,oi,rank_in_top8,close,distance_adr,traded_through/); assert.equal(C.drillCsv({ ok: false }), '');
   for (const [a, b] of [['call', 'callwall'], ['Max Pain', 'maxpain'], ['flip', 'gammaflip'], ['puts', 'putwall'], ['x', null]]) assert.equal(C.targetFromWord(a), b);

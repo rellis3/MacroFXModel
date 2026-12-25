@@ -49,8 +49,26 @@ test('captions describe size and timing and never say which way the next release
   for (const min of [-20, 0, 5, 30, 120]) { const t = C.captionFor(fr, fr.findIndex(f => f.t === min), extra); assert.ok(t.length > 30, `caption at ${min}`); assert.doesNotMatch(t, /\b(will|should|expect|buy|sell|bullish|bearish|signal|likely to|forecast)\b/i, t); }
   assert.match(C.captionFor(fr, fr.findIndex(f => f.t === 30), extra), /larger than|smaller than|of them in size/);
   assert.match(C.captionFor(fr, fr.findIndex(f => f.t === -20), extra), /Before the release/);
-  const cov = C.coverageText(rows, rows[7], [rows[6], rows[5]], 0.5, 'nq'); assert.match(cov, /8 US CPI releases are held/); assert.match(cov, /30 minutes before to 4 hours after/); assert.match(C.coverageText(rows, rows[7], [rows[6]], 0.5, 'nq'), /no ghosts are drawn/);
-  assert.match(C.coverageText(rows, rows[7], [rows[6], rows[5]], null, 'nq'), /fewer than 5 releases/);
+  const cov = C.coverageText(rows, rows[7], [rows[6], rows[5]], { unit: 0.5, n: 7, own: true }, 'nq'); assert.match(cov, /8 US CPI releases are held/); assert.match(cov, /30 minutes before to 4 hours after/); assert.match(C.coverageText(rows, rows[7], [rows[6]], { unit: 0.5, n: 7, own: true }, 'nq'), /no ghosts are drawn/);
+  assert.match(C.coverageText(rows, rows[7], [rows[6], rows[5]], { unit: 0.4, n: 3, own: false }, 'nq'), /fewer than 5 earlier releases.*median of the 3 earlier releases of any kind/);
+});
+
+test('the unit of a replayed day comes only from releases before it: a later one never resizes it', () => {
+  const focus = rows[6], u = C.replayUnit(rows, focus, 'nq'); assert.equal(u.own, true); assert.equal(u.n, 6); assert.ok(Math.abs(u.unit - 0.425) < 1e-9, 'median of 0.30 .. 0.55');
+  const later = [...rows, { ...mkRow('CPI', 'later', 8), M: { nq: { m30: 99 } } }].map(r => (r.id === rows[7].id ? { ...r, M: { nq: { m30: 99 } } } : r)); assert.deepEqual(C.replayUnit(later, focus, 'nq'), u);
+  const early = C.replayUnit(rows, rows[2], 'nq'); assert.equal(early.own, false, 'two earlier CPIs are too few'); assert.equal(early.n, 4, 'CPI and NFP of the two earlier months'); assert.equal(C.replayUnit(rows, rows[0], 'nq'), null);
+});
+
+test('the band is the real lowest and highest of the earlier releases, as the words say', () => {
+  const g = [1, 2, 3, 4, 10].map(v => ({ step: 1, v: Array(271).fill(v) })), d = C.makeFrames(g[0], g, 1).find(f => f.t === 30).data;
+  assert.equal(d.lo, 1); assert.equal(d.hi, 10); assert.equal(d.med, 3);
+});
+
+test('job reports have names and their own currency, and a release that shares the window is named', () => {
+  for (const [f, l, m] of [['GBJOBS', 'UK jobs', 'gbpusd'], ['CAJOBS', 'Canada jobs', 'usdcad'], ['AUJOBS', 'Australia jobs', 'audusd'], ['NZJOBS', 'New Zealand jobs', 'nzdusd']]) { assert.equal(C.familyLabel(f), l); assert.equal(C.FAMILY_MARKET[f], m); assert.ok(C.MARKETS.some(x => x.k === m)); }
+  const at = (fam, iso) => ({ id: `${iso}|${fam}`, family: fam, name: fam, t: iso, status: 'history', M: {} }), us = at('NFP', '2026-10-02T12:30:00Z');
+  const list = C.overlaps([us, at('CAJOBS', '2026-10-02T12:30:00Z'), at('ECB', '2026-10-02T14:00:00Z'), at('BOE', '2026-10-02T11:00:00Z'), at('BOJ', '2026-10-02T16:31:00Z')], us);
+  assert.deepEqual(list.map(o => [o.r.family, o.min]), [['CAJOBS', 0], ['ECB', 90]]); assert.match(C.overlapText(list), /Canada jobs in the same minute, ECB decision 90 minutes later/); assert.equal(C.overlapText([]), null);
 });
 
 test('the evidence chips come from the Evidence Book and the picture is tokens only, with the right pieces', () => {
@@ -59,7 +77,7 @@ test('the evidence chips come from the Evidence Book and the picture is tokens o
   const unit = 0.5, fr = C.makeFrames(paths[rows[7].id].nq, [6, 5, 4].map(i => paths[rows[i].id].nq), unit);
   const extra = { mkt: 'nq', mktLabel: 'Nasdaq', unit, family: 'CPI', focusLabel: 'US CPI 10 Aug 2026', ghostIds: ['a', 'b', 'c'], facts: C.facts(rows[7]), evidence: ev, thin: true };
   for (const i of [0, 40, 100, 270]) { const h = eventStage(fr, i, extra, { reduced: i === 100 }); assert.match(h, /<svg/); assert.doesNotMatch(h, /#[0-9a-fA-F]{3,8}\b|rgb\(/, 'theme tokens only'); assert.match(h, /VALIDATED/); assert.match(h, /data-evr-ex="csv"/); assert.match(h, /thin data/); assert.doesNotMatch(h, /NaN|undefined/); }
-  assert.match(eventStage(fr, 100, extra), /Last 3 releases of this kind: middle 80%/); assert.doesNotMatch(eventStage(fr, 10, extra), /Last 3 releases of this kind: middle 80%/, 'no comparison table before the release');
+  assert.match(eventStage(fr, 100, extra), /Last 3 releases of this kind: lowest to highest/); assert.doesNotMatch(eventStage(fr, 10, extra), /Last 3 releases of this kind: lowest to highest/, 'no comparison table before the release');
   assert.match(eventStage([], 0, extra), /Nothing to draw/); const csv = C.eventCsv(fr, extra); assert.equal(csv.split('\n').length, 272); assert.match(csv.split('\n')[0], /^minute,focus_pct,focus_units,ghost1_units_a/);
 });
 

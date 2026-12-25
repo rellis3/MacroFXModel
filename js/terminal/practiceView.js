@@ -20,7 +20,7 @@ export const practiceHtml = () => `<div id="kc-prac" class="kc-prac" hidden>
 <div class="kp-err" id="kp-err" role="alert"></div>
 <div class="kp-tbl" id="kp-pos"></div>
 <div class="kp-tbl" id="kp-hist"></div>
-<p class="kp-foot muted">Practice only: no real orders. Each trade is sized so the stop loses the risk you set. Fills are OANDA mid prices plus half a conservative spread on the way in and half on the way out. Stops and targets are checked on 5-minute bars that start after the entry and on the live price; a bar that touches both counts as the stop. Drag the stop and target lines on the chart to move them. Kept in this browser.</p>
+<p class="kp-foot muted">Practice only: no real orders. Each trade is sized so a fill at the stop loses the risk you set, spread included; if the price jumps past the stop it loses more. Fills are OANDA mid prices plus half a conservative spread on the way in and half on the way out. Stops and targets are checked on 5-minute bars that start after the entry and on the live price; a bar that touches both counts as the stop. A stop or target you move counts only from then on. Drag the stop and target lines on the chart to move them. Kept in this browser.</p>
 </div>`;
 
 /**
@@ -48,8 +48,8 @@ export function attachPractice(ctx) {
     for (const p of acc.open.filter(x => x.inst === ctx.inst())) {
       const m = markToMarket(p, liveMid() ?? mid());
       add(p.entry, `${p.side === 1 ? 'Bought' : 'Sold'} ${m.pnl == null ? '' : gbp(m.pnl, true)}`, tx, 0, 'entry', p.id);
-      add(p.stop, `Stop ${gbp(p.side * (p.stop - p.entry) * p.units, true)}`, dn, 2, 'stop', p.id);
-      if (p.target != null) add(p.target, `Target ${gbp(p.side * (p.target - p.entry) * p.units, true)}`, up, 2, 'target', p.id);
+      add(p.stop, `Stop ${gbp(markToMarket(p, p.stop).pnl, true)}`, dn, 2, 'stop', p.id);
+      if (p.target != null) add(p.target, `Target ${gbp(markToMarket(p, p.target).pnl, true)}`, up, 2, 'target', p.id);
     }
     if (draft) { add(draft.stop, 'Stop (drag)', dn, 1, 'stop', 'draft'); if (draft.target != null) add(draft.target, 'Target (drag)', up, 1, 'target', 'draft'); }
   }
@@ -86,7 +86,7 @@ export function attachPractice(ctx) {
   function startTicket(side) {
     err('');
     const m = liveMid(); if (m == null) { err(`${instLabel(ctx.inst())} looks shut: there is no live price to trade on.`); return; }
-    draft = { side, ...defaultBracket(ctx.inst(), ctx.bars(), m + side * halfSpread(ctx.inst(), m), side) };   // around the fill, so the target is 2 R
+    draft = { side, ...defaultBracket(ctx.inst(), ctx.bars(), m + side * halfSpread(ctx.inst(), m), side) };   // around the fill
     $('#kp-ticket').hidden = false; fillTicket(true); drawLines();
   }
   function fillTicket(setInputs = false) {
@@ -95,7 +95,7 @@ export function attachPractice(ctx) {
     const t = checkTicket({ inst: ctx.inst(), side: draft.side, mid: liveMid(), stop: draft.stop, target: draft.target, risk: $('#kp-risk').value }, acc);
     $('#kp-tside').textContent = `${draft.side === 1 ? 'Buy' : 'Sell'} ${instLabel(ctx.inst())}`;
     $('#kp-tside').className = draft.side === 1 ? 'kp-up' : 'kp-dn';
-    $('#kp-sum').textContent = t.ok ? `Fills about ${fmt(t.order.entry)}. Stop loses ${gbp(t.order.risk)}${t.order.target != null ? `, target makes ${gbp(t.order.side * (t.order.target - t.order.entry) * t.order.units)} (${(Math.abs(t.order.target - t.order.entry) / Math.abs(t.order.entry - t.order.stop)).toFixed(1)} R)` : ''}. Spread cost about ${gbp(t.order.costGbp)}.` : t.errors[0];
+    $('#kp-sum').textContent = t.ok ? `Fills about ${fmt(t.order.entry)}. Stop loses ${gbp(t.order.risk)}${t.order.target != null ? `, target makes ${gbp(markToMarket(t.order, t.order.target).pnl)} (${markToMarket(t.order, t.order.target).r.toFixed(1)} R)` : ''}. Both include the spread, about ${gbp(t.order.costGbp)}.` : t.errors[0];
   }
   function readInputs() {
     if (!draft) return;

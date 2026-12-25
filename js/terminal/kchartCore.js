@@ -23,7 +23,8 @@ export function precisionFor(inst, lastClose) {
 
 /** The QLIKE per-line ladder's lines (ladder-qlike-per-line-cfd, the CFD board the vol-forecast-v3 export and overlay use, /api/vol-forecast/ladder-v2/qlike-today?track=cfd):
  *  owner 26 Nov 2026, "the strongest levels": each line is its own best-QLIKE calc. O-H / O-L p50 p75 p90 and Close+ / Close- p50 p75 off the 00:00 London open, and the
- *  projected high / low (low so far + the High-to-Low p50, high so far - it), exactly as the v3 chart draws them. q = that board's levels for this market (% of the open). */
+ *  projected high / low (low so far + the High-to-Low p50, high so far - it), as the v3 chart draws them, only until the day has already covered that range: after that the sum
+ *  lands inside the day and says nothing. q = that board's levels for this market (% of the open). */
 // plain names on the chart (review 2026-11-27: "Close+ p75", "Proj H (Lo+HL)"): high/low lines are how far the day reaches from the open, close lines
 // where it settles
 export const QLIKE_LINES = [
@@ -53,12 +54,14 @@ export function mergeNearLines(lines, tol) {
     return { ...g, id: g.parts.map(p => p.id).join('+'), text: same ? `${g.parts.map(p => p.label).join(' · ')} ${fmtLevel(g.price)}` : g.parts.map(p => `${p.label} ${fmtLevel(p.price, g.price)}`).join(' · ') };
   });
 }
+/** Has the day's high-low already covered the usual day's range (the High-to-Low p50)? */
+export const rangeUsed = (q, openPrice, hi, lo) => [q?.hl_p50, openPrice, hi, lo].every(fin) && hi - lo >= openPrice * q.hl_p50 / 100;
 export function qlikeLines(q, openPrice, hi = null, lo = null) {
   if (!q || !fin(openPrice)) return [];
   const out = QLIKE_LINES.filter(([k]) => fin(q[k])).map(([k, side, label]) => ({ id: `ql:${k}`, label, price: openPrice * (1 + side * q[k] / 100), tone: k.startsWith('c') ? 'tx' : 'gold', kind: 'ql' }));
   if (fin(q.hl_p50) && fin(hi) && fin(lo)) {
     const r = openPrice * q.hl_p50 / 100;
-    out.push({ id: 'ql:projH', label: 'projected high (low so far + a usual day)', price: lo + r, tone: 'gold', kind: 'ql' }, { id: 'ql:projL', label: 'projected low (high so far − a usual day)', price: hi - r, tone: 'gold', kind: 'ql' });
+    if (!rangeUsed(q, openPrice, hi, lo)) out.push({ id: 'ql:projH', label: 'projected high (low so far + a usual day)', price: lo + r, tone: 'gold', kind: 'ql' }, { id: 'ql:projL', label: 'projected low (high so far − a usual day)', price: hi - r, tone: 'gold', kind: 'ql' });
   }
   return out;
 }
@@ -86,7 +89,7 @@ export function levelsFromDay(day, now, qb = null) {
   const last = seen.at(-1) ?? m1.at(-1), price = last ? last[4] : null;
   const ts = Math.min(now, win.end - 1);
   const q = qb?.session === win.date ? qb.levels?.[String(day.inst ?? '').toUpperCase()] ?? null : null, useQ = !!(q && fin(q.oh_p50));
-  const lines = [];
+  const lines = []; let used = false;
   for (const l of levelsAt({ oi: day.oi?.entries ?? [], fc: useQ ? null : day.forecast, open }, ts)) {
     if (l.kind === 'open') { lines.push({ id: l.id, label: 'Session open', price: l.price, tone: 'tx3', kind: 'open' }); continue; }
     if (l.kind === 'oi' && fin(price) && Math.abs(l.price / price - 1) > NEAR) continue;
@@ -94,15 +97,15 @@ export function levelsFromDay(day, now, qb = null) {
   }
   if (seen.length) {
     const hi = Math.max(...seen.map(b => b[2])), lo = Math.min(...seen.map(b => b[3]));
-    if (useQ && open && ts >= open.t) lines.push(...qlikeLines(q, open.price, hi, lo));
+    if (useQ && open && ts >= open.t) { lines.push(...qlikeLines(q, open.price, hi, lo)); used = rangeUsed(q, open.price, hi, lo); }
     lines.push({ id: 'sess:hi', label: 'Session high', price: hi, tone: 'tx2', kind: 'range' }, { id: 'sess:lo', label: 'Session low', price: lo, tone: 'tx2', kind: 'range' });
   }
   const d = day.dawn;
   const dawn = d && (d.tone || d.rating) ? `Morning read: ${[d.tone, d.rating].filter(Boolean).map(x => String(x).replace(/_/g, '-').toLowerCase()).join(', ')}${fin(d.finishedMs) ? `, written ${londonHM(d.finishedMs)} London` : ''}. A description of the morning's view, not a tested signal.` : null;
   const calc = lines.some(l => l.kind === 'ql') ? 'qlike' : lines.some(l => l.kind === 'fc') ? 'forecast' : null;
   if (!calc && !day.forecast) return { ok: true, lines, dawn, price, calc, note: 'The forecast lines are not ready for this session.' };
-  const notes = [calc === 'qlike' ? 'Forecast lines: each line from the forecast method that has scored best for that line.' : calc === 'forecast' ? 'Forecast lines: the plain forecast (median, p75); the best-per-line set is not ready for this session.' : '', lines.some(l => l.stale) ? 'Option walls are from an older capture (marked).' : ''];
-  return { ok: true, lines, dawn, price, calc, note: notes.filter(Boolean).join(' ') };
+  const notes = [used ? 'The day has already covered its usual range, so the projected high and low are no longer drawn.' : '', calc === 'qlike' ? 'Forecast lines: each line from the forecast method that has scored best for that line.' : calc === 'forecast' ? 'Forecast lines: the plain forecast (median, p75); the best-per-line set is not ready for this session.' : '', lines.some(l => l.stale) ? 'Option walls are from an older capture (marked).' : ''];
+  return { ok: true, lines, dawn, price, calc, rangeUsed: used, note: notes.filter(Boolean).join(' ') };
 }
 
 export const TOKENS = ['up', 'dn', 'tx', 'tx2', 'tx3', 'line', 'bg1', 'pur2', 'gold'];
@@ -150,7 +153,7 @@ export function chartLines(inst, bars, qb, now, tok = {}) {
   if (!ql.length) return { lines: [], note: qb?.ok && !qb.levels?.[inst] ? 'There are no forecast lines for this market yet.' : 'The forecast lines are not ready for this session.' };
   const ps = ql.map(l => l.price), tol = (Math.max(...ps) - Math.min(...ps)) / 60, col = k => (tok?.[k] && String(tok[k]).trim()) || 'gray';
   return {
-    note: 'Forecast lines: how far the day usually reaches from the 00:00 London open, each line from the method that has scored best for it. Not which way it goes.',
+    note: 'Forecast lines: how far the day usually reaches from the 00:00 London open, each line from the method that has scored best for it. Not which way it goes.' + (L.rangeUsed ? ' The day has already covered its usual range, so the projected high and low are no longer drawn.' : ''),
     lines: mergeNearLines(ql, tol).map(l => ({ price: l.price, title: (l.parts?.length > 1 ? l.parts.map(p => p.label).join(' · ') : l.label).replace(/ \((low|high) so far [^)]*\)/g, ''),
       color: col(l.parts?.every(p => p.tone === 'tx') ? 'tx2' : 'gold'), lineStyle: 2, lineWidth: 1 })),
   };

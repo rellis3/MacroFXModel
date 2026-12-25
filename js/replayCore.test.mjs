@@ -85,12 +85,15 @@ test('levels are point-in-time: a capture is shown only from the time it was SAV
   const ls = R.oiLines(e1);
   assert.deepEqual(ls.map(l => l.type), ['call', 'call', 'put', 'maxpain', 'gammaflip', 'gexflip']);
   assert.equal(ls[0].price, 110);                                // biggest open interest first
-  const ctx = { oi: [e1], open: { price: 100, t: 2000 }, fc: { hl_median: 2, hl_75: 3, knownFrom: 3000 } };
+  const ctx = { oi: [e1], open: { price: 100, t: 2000 }, fc: { hl_median: 4, hl_75: 5, oc_median: 2, oc_75: 3, knownFrom: 3000 } };
   assert.ok(R.levelsAt(ctx, 1500).every(l => l.kind === 'oi'));  // no open and no forecast before the session has opened
   assert.ok(R.levelsAt(ctx, 2500).some(l => l.kind === 'open') && !R.levelsAt(ctx, 2500).some(l => l.kind === 'fc'));   // forecast not yet computed
   const fc = R.levelsAt(ctx, 3500).filter(l => l.kind === 'fc');
   assert.equal(fc.length, 4);
   assert.ok(Math.abs(fc.find(l => l.type === 'H50').price - 102) < 1e-9 && Math.abs(fc.find(l => l.type === 'L75').price - 97) < 1e-9);
+  assert.deepEqual(R.forecastLines({ oh_median: 1.5, ol_median: 1.8, oc_median: 2, hl_median: 4 }, 100).map(l => +l.price.toFixed(6)), [101.5, 98.2], 'each side its own figure, and no p75 line when none is held');
+  assert.equal(R.forecastLines({ hl_median: 4, hl_75: 5 }, 100).length, 0, 'the whole day\'s high-low is never drawn on one side of the open');
+  const eur = R.oiLines({ spot: 1.075, callWalls: [{ strike: 1.0751, oi: 9 }, { strike: 1.0776, oi: 8 }], putWalls: [], maxPain: 1.0812, gammaFlip: 1.0812 }).map(l => l.id); assert.equal(new Set(eur).size, eur.length, 'two EUR/USD walls 25 pips apart are two lines');
   // walls far from the spot are left off while nearer ones exist; with none near, the biggest are used
   const far = { ...e1, spot: 100, callWalls: [{ strike: 106, oi: 10 }, { strike: 130, oi: 999 }, { strike: 102, oi: 5 }, { strike: 101, oi: 6 }], putWalls: [{ strike: 70, oi: 50 }] };
   assert.deepEqual(R.oiLines(far).filter(l => l.type === 'call').map(l => l.price), [101, 102]);

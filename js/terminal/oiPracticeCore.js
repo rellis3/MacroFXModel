@@ -18,7 +18,8 @@
 //   - A trade still open at the day's last candle closes at that candle's close. Going back in time, or leaving the day, closes it at the clock's price first.
 //   - A trade left open when the page is closed counts as a full loss (its outcome cannot be known, and anything kinder could be gamed by reloading).
 //   - Closed trades are never removed by rewinding. Each carries whether the day was BLIND and which RUN of that day it was (1 = the first time this
-//     browser replayed it), so the record can be read on first-look blind days alone.
+//     browser replayed it), so the record can be read on first-look blind days alone. A trade placed after a rewind, or after the date was shown,
+//     is marked SEEN: the candles ahead were already known, so it is not a first look.
 import { checkTicket, openPosition, closePosition, markToMarket, findExit, stats, START_BALANCE } from './practiceCore.js';
 
 export const OI_PRACTICE_KEY = 'deskOiPractice:v1';
@@ -68,12 +69,12 @@ export function checkDraft(t, acc) {
     if (errors.length) return { ok: false, errors, order: null };
   }
   const r = checkTicket({ inst: deskInst(t.pair), side: t.side, mid: type === 'market' ? +t.ref : +t.price, stop: t.stop, target: t.target, risk: t.risk }, acc);
-  return r.ok ? { ok: true, errors: [], order: { ...r.order, type, reward: r.order.target == null ? null : Math.abs(r.order.target - r.order.entry) * r.order.units } } : r;
+  return r.ok ? { ok: true, errors: [], order: { ...r.order, type, reward: r.order.target == null ? null : markToMarket(r.order, r.order.target).pnl } } : r;
 }
-/** Rest a checked ticket as an order, placed at clock time placedT (chart seconds). meta = { pair, date, blind, run }. Returns the new account. */
+/** Rest a checked ticket as an order, placed at clock time placedT (chart seconds). meta = { pair, date, blind, run, seen } (seen: the clock has gone back, or the date was shown, since the run began). Returns the new account. */
 export function placeOrder(acc, t, placedT, meta) {
   const seq = (acc.seq ?? 0) + 1, type = ORDER_TYPES.some(([k]) => k === t.type) ? t.type : 'market';
-  const o = { id: `o${seq}`, pair: meta.pair, date: meta.date, blind: !!meta.blind, run: meta.run ?? 1, side: t.side, type, price: type === 'market' ? null : +t.price,
+  const o = { id: `o${seq}`, pair: meta.pair, date: meta.date, blind: !!meta.blind, run: meta.run ?? 1, seen: !!meta.seen, side: t.side, type, price: type === 'market' ? null : +t.price,
     stop: +t.stop, target: t.target == null || t.target === '' ? null : +t.target, risk: +t.risk, placedT };
   return { ...acc, seq, orders: [...(acc.orders ?? []), o] };
 }
@@ -107,7 +108,7 @@ export function stepBar(acc, b, pair, date) {
     if (!r.ok) { events.push({ kind: 'rejected', id: o.id, why: o.type === 'market' ? `The next candle opened at a price where the order no longer made sense: ${r.errors[0]}` : r.errors[0] }); continue; }
     const before = acc.seq;
     // a market order opens at this candle's open, so the whole candle comes after it; a resting order filled somewhere inside it
-    acc = openPosition(acc, { ...r.order, pair, date, blind: o.blind, run: o.run, type: o.type, placedT: o.placedT, fillT: b.time }, o.type === 'market' ? at : at + 1);
+    acc = openPosition(acc, { ...r.order, pair, date, blind: o.blind, run: o.run, seen: !!o.seen, type: o.type, placedT: o.placedT, fillT: b.time }, o.type === 'market' ? at : at + 1);
     const p = acc.open.find(x => x.id === `p${before + 1}`);
     events.push({ kind: 'filled', id: p.id, order: o.id, entry: p.entry });
     const worst = p.side === 1 ? b.low : b.high, best = p.side === 1 ? b.high : b.low;
@@ -127,8 +128,8 @@ export const hasLive = (acc, pair, date) => acc.open.some(x => mine(x, pair, dat
 // ── the record ──────────────────────────────────────────────────────────────
 /** The record, three ways: every closed trade, first-look blind days only (the honest sample), and the rest. */
 export function record(acc) {
-  const c = acc?.closed ?? [], first = c.filter(t => t.blind && t.run === 1);
-  return { all: stats({ closed: c }), firstLook: stats({ closed: first }), seen: stats({ closed: c.filter(t => !(t.blind && t.run === 1)) }) };
+  const c = acc?.closed ?? [], isFirst = t => t.blind && t.run === 1 && !t.seen, first = c.filter(isFirst);
+  return { all: stats({ closed: c }), firstLook: stats({ closed: first }), seen: stats({ closed: c.filter(t => !isFirst(t)) }) };
 }
 /** Open profit at a mid price, in pounds (after the exit half spread). */
 export const openPnl = (acc, mid) => acc.open.reduce((s, p) => s + (markToMarket(p, mid).pnl ?? 0), 0);

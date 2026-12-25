@@ -25,7 +25,7 @@ test('a market order fills at the NEXT candle\'s open, never on the candle it wa
   assert.equal(r.events[0].kind, 'filled'); assert.equal(r.acc.orders.length, 0);
   const p = r.acc.open[0];
   near(p.entry, 3012 + H(3012), 'entry = next open + half the spread');
-  near(p.units, 100 / (p.entry - 2990), 'sized so the stop loses the risk');
+  near(p.units, 100 / (p.entry - 2990 + H(3012)), 'sized so the stop loses the risk, exit half spread included');
   assert.equal(p.fillT, 200); assert.equal(p.blind, true); assert.equal(p.run, 1); assert.equal(p.pair, PAIR);
 });
 
@@ -39,7 +39,7 @@ test('market fill: the fill candle comes after the open, so its stop and target 
   const mk = () => place(P.newAccount(0), { side: 1, type: 'market', stop: 2990, target: 3030 }, 100);
   let r = run(mk(), [bar(200, 3000, 3035, 2995, 3020)]); assert.deepEqual(r.ev.map(e => e.kind), ['filled', 'target']); assert.ok(r.acc.closed[0].pnl > 0);
   r = run(mk(), [bar(200, 3000, 3035, 2985, 3020)]); assert.deepEqual(r.ev.map(e => e.kind), ['filled', 'stop'], 'both reached in one candle: the stop');
-  near(r.acc.closed[0].pnl, -100 - Math.round(H(3000) * r.acc.closed[0].units * 100) / 100, 'a stop loses the risk plus the exit half spread'); assert.ok(r.acc.closed[0].pnl < -100);
+  assert.equal(r.acc.closed[0].pnl, -100, 'a stop loses the risk, spread included');
 });
 
 test('a limit order fills at its price on a later candle that trades through it, never better; the target never counts on the fill candle', () => {
@@ -83,7 +83,7 @@ test('orders and trades belong to their market and day; flatten closes at the gi
 
 test('the ticket: side of the price for each order type, the stop is needed, risk within the balance', () => {
   const acc = P.newAccount(0), t = { pair: PAIR, side: 1, type: 'market', ref: 3000, stop: 2990, target: 3030, risk: 100 };
-  const ok = P.checkDraft(t, acc); assert.ok(ok.ok); near(ok.order.reward / 100, (3030 - ok.order.entry) / (ok.order.entry - 2990), 'reward in pounds');
+  const ok = P.checkDraft(t, acc); assert.ok(ok.ok); assert.ok(Math.abs(ok.order.reward - 100 * (3030 - ok.order.entry - H(3000)) / (ok.order.entry - 2990 + H(3000))) < 0.01, 'reward in pounds, after the exit half spread');
   assert.match(P.checkDraft({ ...t, type: 'limit', price: 3005 }, acc).errors[0], /buy limit goes below/);
   assert.match(P.checkDraft({ ...t, type: 'stop', price: 2995 }, acc).errors[0], /buy stop goes above/);
   assert.match(P.checkDraft({ ...t, side: -1, type: 'limit', price: 2995, stop: 3010, target: 2980 }, acc).errors[0], /sell limit goes above/);
@@ -110,9 +110,13 @@ test('the account: runs are counted, an abandoned trade is a full loss, a bad st
 });
 
 test('the record splits first-look blind days from everything else', () => {
-  const t = (pnl, blind, run) => ({ pnl, r: pnl / 100, blind, run });
+  const t = (pnl, blind, run, seen) => ({ pnl, r: pnl / 100, blind, run, seen });
   const r = P.record({ closed: [t(100, true, 1), t(-100, true, 1), t(200, true, 2), t(300, false, 1)] });
   assert.equal(r.all.trades, 4); assert.equal(r.firstLook.trades, 2); assert.equal(r.firstLook.net, 0); assert.equal(r.seen.trades, 2); assert.equal(r.seen.net, 500);
+  const w = P.record({ closed: [t(100, true, 1), t(400, true, 1, true)] }); assert.equal(w.firstLook.trades, 1, 'a trade after a rewind is not a first look'); assert.equal(w.seen.net, 400);
+  // the mark travels from the clock to the order to the trade
+  let a = P.placeOrder(P.newAccount(0), { pair: PAIR, side: 1, type: 'market', stop: 2990, risk: 100 }, 100, { ...meta, seen: true });
+  a = P.stepBar(a, bar(200, 3000, 3005, 2995, 3001), PAIR, DATE).acc; assert.equal(a.open[0].seen, true);
   assert.equal(P.record(P.newAccount(0)).all.trades, 0);
 });
 

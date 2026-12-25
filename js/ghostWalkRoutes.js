@@ -11,7 +11,7 @@
  *   mountGhostWalk(app, deps)   deps = { fetchRange(sym, gran, fromISO, toISO), kvGet(key), now() }  (the same deps as js/replayRoutes.js)
  */
 import { INSTRUMENTS, validDate, londonDate, sessionWindow } from './replayCore.js';
-import { shapeBars, oiEntries, forecastOf } from './replayRoutes.js';
+import { shapeBars, oiEntries, placedHistory, forecastOf } from './replayRoutes.js';
 import { buildGhostPayload, MAX_DAYS } from './ghostWalkCore.js';
 import { readKey as readOiKey } from './core/oi.js';                 // core reads (layer 1): the OI history and the dated forecasts, same parse
 import { readDayPlain as readVfDay } from './core/volForecast.js';
@@ -42,7 +42,7 @@ export function mountGhostWalk(app, d) {
       const n = Math.min(MAX_DAYS, Math.max(10, Math.round(+req.query.n || 90)));
       const out = await cached(`ghost|${I.key}|${date}|${n}`, date < today ? 6 * HOUR : 90e3, async () => {
         const h = await readOiKey({ get: d.kvGet }, 'oi_history', { kvSafe: true }).catch(() => null);   // core read; bad JSON is null, as before
-        const { entries, first } = oiEntries(h, I.oi, 0, now() + DAY);
+        const { entries, first } = oiEntries(await placedHistory(h, I.oi, d.readCap), I.oi, 0, now() + DAY);
         if (!entries.length || !first) return { ok: true, inst: I.key, label: I.label, dp: I.dp, date, days: [], dropped: {}, firstOi: null, oiDays: 0, focusFound: false, error: 'no option-OI captures are held for this market yet' };
         // only from the first capture's day: the walk cannot go back further than the OI we hold
         const startDate = first < date ? first : date, spanStart = sessionWindow(startDate).start, end = Math.min(sessionWindow(date).end, now());

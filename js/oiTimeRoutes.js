@@ -6,7 +6,7 @@
  *   mountOiTime(app, deps)  deps = { fetchRange(sym, gran, fromISO, toISO), kvGet(key), now() }
  */
 import { INSTRUMENTS, londonDate } from './replayCore.js';
-import { shapeBars } from './replayRoutes.js';
+import { shapeBars, placedHistory } from './replayRoutes.js';
 import { buildOiDays, coverage } from './oiTimeCore.js';
 import { readKey as readOiKey } from './core/oi.js';   // core read (layer 1) of the OI history, same parse
 
@@ -26,7 +26,7 @@ export function mountOiTime(app, d) {
       if (!I) return res.status(400).json({ ok: false, error: 'unknown market' });
       if (!I.oi) return res.status(400).json({ ok: false, error: `${I.label} has no option-OI capture` });
       const out = await cached(`oidays|${I.key}`, 6 * 3600e3, async () => {
-        const h = await readOiKey({ get: d.kvGet }, 'oi_history', { kvSafe: true });
+        const h = await placedHistory(await readOiKey({ get: d.kvGet }, 'oi_history', { kvSafe: true }), I.oi, d.readCap);   // roll-week rows on the right future
         const norm = s => String(s).toLowerCase().replace(/[/_]/g, ''), pk = h ? Object.keys(h).find(x => x === I.oi || norm(x) === norm(I.oi)) : null, per = pk ? h[pk] : null;
         if (!per) return { ok: true, inst: I.key, label: I.label, dp: I.dp, days: [], first: null, count: 0, error: 'no option-OI captures are held for this market yet' };
         const dates = Object.keys(per).sort(), first = dates[0], from = Date.parse(`${first}T00:00:00Z`) - 3 * DAY;

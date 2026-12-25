@@ -65,8 +65,7 @@ test('hedge flow tiles name a direction of FLOW, never a trade', () => {
   const h = hedgeFlowHtml(legsBook(), D, {});
   const tiles = h.slice(h.indexOf('od-tiles'), h.indexOf('</svg>'));
   // BUY/SELL here are what DEALERS must do, always under an "if price ..." heading
-  assert.match(tiles, /IF PRICE RISES/);
-  assert.match(tiles, /IF PRICE FALLS/);
+  assert.match(tiles, /IF PRICE WERE 28329/); assert.match(tiles, /IF PRICE WERE 27375/);   // the prices, not an undefined "ref move"
   assert.doesNotMatch(tiles, /\b(entry|stop|target|take profit|risk)\b/i);
 });
 
@@ -105,14 +104,14 @@ test('html is escaped', () => {
 import { volShiftHtml } from './optionsDealers.js';
 
 const grid = Array.from({ length: 41 }, (_, i) => 27400 + i * 25);
-const curve = (dv, scale) => ({ dv, hedge: grid.map(p => (p - 27852.3) * scale), zeroGamma: [27852.3 - dv * 30] });
+const curve = (dv, scale) => ({ dv, hedge: grid.map(p => (p - 27852.3) * scale), zeroGamma: [{ price: 27852.3 - dv * 30, dir: 'short->long', distPct: 0 }] });   // the shape hedgingScenario returns
 const SC = { spot: 27852.3, grid, shifts: [-2, 0, 2, 4], curves: [curve(-2, -1.1), curve(0, -1), curve(2, -0.9), curve(4, -0.8)] };
 
 test('the vol-shift view draws one line per shift and names where the flip sits', () => {
   const h = volShiftHtml(SC, { spot: 27852.3 });
   assert.equal((h.match(/<path /g) ?? []).length, SC.curves.length);
   assert.equal((h.match(/<tr>/g) ?? []).length, SC.curves.length + 1, 'a row per shift plus the header');
-  assert.match(h, /today’s vol/);
+  assert.match(h, /today’s vol/); assert.match(h, /<td>27852\.3<\/td>/, 'the flip price is printed'); assert.doesNotMatch(h, /none in range/);
   assert.match(h, /\+4 vol pts/);
   assert.match(h, /-2 vol pts/);
   assert.doesNotMatch(h, /NaN|undefined|Infinity/);
@@ -166,4 +165,23 @@ test('volShiftHtml renders for a real contracts array and not for the book objec
   assert.ok(volShiftHtml(sc, { spot: 27852 }).length > 100, 'a real scenario must draw');
   // what the bug produced: hedgingScenario(null-ish) -> null -> empty string, no error
   assert.equal(volShiftHtml(null, { spot: 27852 }), '');
+});
+
+// ── the real scenario engine through the view, and the size of a currency future ─────────────────────────────────
+import { hedgingScenario } from '../hedgingScenario.js';
+import { oiMoneySize, oiContractSize } from '../oi.js';
+
+test('the vol-shift table prints the flip the real engine finds', () => {
+  const cons = [{ K: 95, T: 0.05, cp: 'P', oi: 900, iv: 0.2 }, { K: 105, T: 0.05, cp: 'C', oi: 900, iv: 0.2 }];
+  const sc = hedgingScenario(cons, { spot: 100, lo: 90, hi: 110 });
+  assert.ok(sc.curves.find(c => c.dv === 0).zeroGamma[0].price > 90);
+  const h = volShiftHtml(sc, { spot: 100 }); assert.ok(h.includes(`<td>${sc.curves.find(c => c.dv === 0).zeroGamma[0].price.toFixed(2)}`) || !/none in range/.test(h), h.slice(-900));
+});
+
+test('hedge-flow money: each currency future at its own size, in the quote currency; the stored exposures keep their size', () => {
+  assert.deepEqual(oiMoneySize('GBP/USD', 1.29), { mult: 62500, cur: 'USD' }); assert.deepEqual(oiMoneySize('AUD/USD', 0.65), { mult: 100000, cur: 'USD' });
+  const y = oiMoneySize('USD/JPY', 160); assert.equal(y.cur, 'JPY'); assert.equal(y.mult * 160, 12500000);
+  assert.equal(oiMoneySize('EUR/USD', 1.1).mult, 125000); assert.deepEqual(oiMoneySize('XAU/USD', 3700), { mult: 100, cur: 'USD' }); assert.deepEqual(oiMoneySize('NAS100_USD', 27000), { mult: 20, cur: 'USD' });
+  assert.equal(oiContractSize('GBP/USD'), 125000);
+  assert.match(hedgeFlowHtml(legsBook(), D, { size: { mult: 20, cur: 'USD' } }), /(BUY|SELL) USD /);
 });

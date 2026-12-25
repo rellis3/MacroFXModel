@@ -19,9 +19,11 @@
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
 import { gammaStateOf } from '../gammaState.js';
+import { oiExpiryBasis, oiPlacedByFuture } from '../oi.js';
+import { basisWords } from '../oiExpiryBasis.js';
 import { gammaCode, GAMMA_DEFINITION, DEALER_ASSUMPTION } from '../gammaWords.js';
 
-export const DATASET = 'oi', VERSION = 'core-oi-2';
+export const DATASET = 'oi', VERSION = 'core-oi-3';
 export const STORE_KV = 'oi_store', CMDTY_KV = 'oi_store_cmdty';
 export const STALE_H = 4 * 24;   // settlements post each CME business day; past 4 calendar days (a long weekend) a day has been missed
 
@@ -90,9 +92,10 @@ export async function rawDayDates(kv, { archivedDates = null, cmdty = false } = 
   return [...new Set([...k, ...c, ...r])].sort();
 }
 
-/** One market's fields, copied unchanged from the store row; plus `gamma`, the one gamma state (and `regime`, its old code). */
-export function marketOf(key, v, now = Date.now()) {
-  const gamma = gammaStateOf(key, v, { now });
+/** One market's fields from the store row; plus `gamma`, the one gamma state (and `regime`, its old code). The levels and days to expiry are the main expiry's own: placed on the future
+ *  it settles into (js/oiExpiryBasis.js), `rollNote` in words when that differs from the quote's future or cannot be told. The stored row, which the bots read, is not changed. */
+export function marketOf(key, row, now = Date.now()) {
+  const gamma = gammaStateOf(key, row, { now }), src = { ...row, pair: row.pair || key }, r = oiExpiryBasis(src), v = { ...oiPlacedByFuture(src, r), pair: row.pair, futures: row.futures, basis: row.basis };
   return {
     key, pair: v.pair ?? key, oiAsOf: v.oiAsOf ?? null, savedAt: fin(v.savedAtMs) ? new Date(v.savedAtMs).toISOString() : null,
     spot: n(v.spot), futures: n(v.futures), basis: n(v.basis), basisAt: n(v.basisAt) ?? n(v.basisAtMs),   // the live ticker re-bases these every few minutes
@@ -104,7 +107,7 @@ export function marketOf(key, v, now = Date.now()) {
     pcRatio: n(v.pcRatio), totalCallOI: n(v.totalCallOI), totalPutOI: n(v.totalPutOI),
     expectedMove: v.expectedMove ? { move: n(v.expectedMove.move), pct: n(v.expectedMove.pct), upper: n(v.expectedMove.upper), lower: n(v.expectedMove.lower), dte: n(v.expectedMove.dte) } : null,
     atmIV: n(v.ivDynamics?.atmIV), riskReversal: n(v.riskReversal?.rr), termShape: v.ivTermStructure?.shape ?? null,
-    dataWarning: v.dataWarning ?? null,
+    dataWarning: v.dataWarning ?? null, rollNote: basisWords(r, row.basis, row.spot) || null,
   };
 }
 
@@ -152,7 +155,7 @@ export function coreStore({ store, cmdty } = {}, now = Date.now()) {
     staleWhy: stale ? (ageH == null ? 'no OI held' : `newest settlement ${newest} is ${Math.round(ageH / 24)} days old`) : null,
     sources: [{ id: STORE_KV, label: 'CME options settlements (OI pipeline, KV oi_store)', asOf, ageH }, ...(fromCmdty.length ? [{ id: CMDTY_KV, label: 'CME commodity options (KV oi_store_cmdty)', asOf: null }] : [])],
     data: { newest, markets, gammaDefinition: GAMMA_DEFINITION, gammaAssumption: DEALER_ASSUMPTION },
-    notes: ['Values copied unchanged from the OI store (the pipeline computes them); this dataset adds one shape, the quality check and the one gamma state (js/gammaState.js).',
+    notes: ['Values from the OI store (the pipeline computes them), the main expiry\'s levels placed on the future it settles into (js/oiExpiryBasis.js; rollNote says when that moved them or cannot be told); this dataset adds one shape, the quality check and the one gamma state (js/gammaState.js).',
       'Walls, max pain and gamma are context: the OI profile lines tested as placebo (project_oi_profile_lines).',
       ...(fromCmdty.length ? [`Commodities from oi_store_cmdty: ${fromCmdty.join(', ')}.`] : []),
       ...(behind.length ? [`Behind the newest settlement: ${behind.join(', ')}.`] : [])] });

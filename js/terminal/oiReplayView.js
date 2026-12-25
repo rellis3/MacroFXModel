@@ -321,7 +321,7 @@ ${d ? jump(d.act, 'Capture', 'The moment the book landed: the lines count from h
     const head = `<div class="or-h"><span class="or-k">Selected day</span>${reg}</div>
 <div class="or-date">${blind ? 'Blind day' : esc(K.dayLabel(d.date))}</div>
 <div class="muted or-sub">${esc(K.nameOf(meta.pair))}${!oi ? ' · no capture for this day' : T < d.act ? ' · the book has not landed yet' : ` · one-day move ${fmt(d.dm)} (${esc(oi.dayMoveSource)}) · ${d.carried ? `capture carried from ${blind ? 'an earlier day' : esc(d.carried.slice(5))}` : `capture ${K.hhmm(d.capT)}`}${oi.strongBook ? ` · strongest book ${esc(K.SOURCES.find(s => s.id === oi.strongBook)?.label.replace(' book', '') ?? oi.strongBook)}` : ''}`}</div>
-${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>` : ''}
+${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>` : ''}${d.oi?.rollNote && T >= d.act ? `<div class="or-warn">${esc(d.oi.rollNote)}</div>` : ''}
 <div class="or-acts">${replay() ? '<button type="button" class="btn" data-act="explore">Back to every day</button>' : '<button type="button" class="btn or-go" data-act="replay">Replay this day</button><button type="button" class="btn" data-act="blind" title="A random loaded day with its date hidden, played from 07:00">Blind day</button>'}</div>`;
     const lv = K.levelRows(d, cfg, { T, price, hidden, all: true });
     let body = '';
@@ -553,7 +553,7 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
       else if (a === 'fwd') { stop(); setClock(clockI + 1, true); paintPlay(); }
       else if (a === 'end') { stop(); setClock(i1); paintPlay(); }
       else if (a === 'blind') blindDay();
-      else if (a === 'reveal') { blind = false; chart.applyOptions(timeOpts()); paintAll(); }
+      else if (a === 'reveal') { blind = false; prac?.reveal(); chart.applyOptions(timeOpts()); paintAll(); }
       return;
     }
     const jb = t.closest?.('[data-jump]'); if (jb) { stop(); setClock(K.barIndexAt(barTimes, +jb.dataset.jump)); paintPlay(); return; }

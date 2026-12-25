@@ -66,6 +66,13 @@ test('POINT IN TIME: a level exists only from its capture saved time; a touch be
   assert.equal(late.oi.savedX, 6.5 * HOUR); assert.equal(levelLines(late)[0].x, 6.5 * HOUR, 'the level line starts at the saved time');
 });
 
+test('the by-chance twin is mirrored about the price when the levels appear, not about the open', () => {
+  const date = '2026-11-12', e = entry(date, 6.5);   // price has moved from 100 to 100.6 by 06:30, so the twin of 101 is 100.2, not 99
+  const run = hit => buildDay(date, dayBars(date, i => (i < 10 ? 100 : 100.6), { hit }), { entries: [e], fc: fc(date) }).touches.find(t => t.type === 'call' && t.y === 0.5);
+  assert.equal(run([{ i: 40, price: 99 }]).mHit, true, 'a bar from 100.6 down to 99 covers 100.2'); assert.equal(run([{ i: 40, price: 100.3 }]).mHit, false); assert.equal(run([{ i: 40, price: 100.1 }]).mHit, true);
+  assert.equal(buildDay(date, dayBars(date), { entries: [{ ...e, expiry: '2026-11-11' }], fc: fc(date) }).levels.length, 0, 'a book whose expiry has ended draws nothing');
+});
+
 test('a capture saved before the day counts from the open; an old one is flagged; no capture, no levels', () => {
   const date = '2026-11-12', prev = entry('2026-11-11', 6.5);
   const d = buildDay(date, dayBars(date), { entries: [prev], fc: fc(date) });

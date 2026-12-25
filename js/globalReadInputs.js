@@ -154,7 +154,8 @@ export function assembleGlobalReadInput(D = {}, { now = Date.now(), skip = [] } 
     add('cb-tone', relCcy(Object.fromEntries(Object.entries(cb).map(([c, v]) => [c, v.score])), bq, 0.5), { note: 'hawk − dove, last statements' });
     add('cot', -relCcy(cot, bq, 2), { note: 'spec positioning, read contrarian' });
     const oi = (D['oi-today']?.pairs ?? []).find(p => p.pair === SLASH(pair));
-    add('oi-walls', oi?.maxPain && oi?.spot ? sgn(oi.maxPain - oi.spot) : 0, { note: oi ? `max pain ${oi.maxPain.toPrecision(6)}` : '—' });
+    const mp = oi?.recordMaxPain ?? oi?.maxPain;   // the stored max pain: this read is recorded forward, so its input stays what it was
+    add('oi-walls', mp && oi?.spot ? sgn(mp - oi.spot) : 0, { note: oi ? `max pain ${mp.toPrecision(6)}` : '—' });
     // story-only reads (REGISTRY tier 'untested', weight 0 in the tested arm): the chain and the tape so far
     const clip1 = v => Math.max(-1, Math.min(1, v));
     if (mc.us10y?.deltas?.['20'] != null) add('us-yields', usdSide * clip1(mc.us10y.deltas['20'] / 25), { note: `US 10Y ${mc.us10y.deltas['20'] > 0 ? '+' : ''}${mc.us10y.deltas['20']}bp over 20d` });

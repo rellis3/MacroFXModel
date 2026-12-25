@@ -7,6 +7,7 @@
  * (the owner always; a desk login only when switched on). Buttons sit on the OI terrain card (Options tab); OITIME <terrain|walk|gauge> <market> [date] on the command line.
  */
 import { openPlayer } from './replayPlayer.js';
+import { cardMarket, refuse, notCovered } from './ghostWalk.js';
 import { terrainStage, walkStage, gaugeStage } from './oiTimeDraw.js';
 import { pathStage } from './pathReplayDraw.js';
 import * as PR from '../pathReplayCore.js';
@@ -15,7 +16,7 @@ import { recentSessions, londonDay, niceDate } from '../replayVizCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { auditStatus } from '../evidenceAudit.js';
 import { GHOST_MARKETS, hmOf } from '../ghostWalkCore.js';
-import { dayFrames, terrainScale, terrainCaption, LEVEL_KINDS, walkLevel, tally, tallySentence, walkCaption, gaugeFrames, gaugeCaption, coverage, HORIZON, fin } from '../oiTimeCore.js';
+import { dayFrames, terrainScale, terrainCaption, LEVEL_KINDS, walkLevel, walkWindow, tally, tallySentence, walkCaption, gaugeFrames, gaugeCaption, coverage, HORIZON, fin } from '../oiTimeCore.js';
 
 const J = async u => { const r = await fetch(u, { credentials: 'same-origin' }); const j = await r.json().catch(() => null); if (!r.ok || !j || j.ok === false) throw new Error(j?.error ?? `HTTP ${r.status}`); return j; };
 const label = k => INSTRUMENTS[k]?.label ?? k;
@@ -96,17 +97,17 @@ export function defFor(id, inst0, date0, { fetchJson = J, now = () => Date.now()
   if (id === 'walk') {
     return {
       id: 'oi-walk', title: 'A fixed level followed as its expiry nears',
-      note: 'Pick a level as it stood on a start day (the biggest call or put strike, max pain or the gamma flip) and hold it fixed. Each later session shows price against it, the days to the primary expiry on that day\'s capture (counting down), the contracts still at about that strike, and the distance in average daily ranges. Only days after the start day count as touches. Beside it is the tally over every start day held: the real level against the same distance on the other side of the start price, which is what chance gives. The archive keeps the primary expiry only, so there is no ladder by expiry band. This is context: walls were tested against a mirrored placebo and showed no pull.',
+      note: 'Pick a level as it stood on a start day (the biggest call or put strike, max pain or the gamma flip) and hold it fixed. Each later session shows price against it, the days left to that level\'s own expiry, the contracts still at about that strike, and the distance in average daily ranges. It stops when that expiry ends: after that the level no longer exists. Only days after the start day count as touches. Beside it is the tally over every start day held: the real level against the same distance on the other side of the start price, which is what chance gives. The archive keeps the primary expiry only, so there is no ladder by expiry band. This is context: walls were tested against a mirrored placebo and showed no pull.',
       picks: [marketPick(first), { id: 'kind', label: 'Level', reload: true, values: LEVEL_KINDS.map(k => ({ v: k.v, label: k.label })) }, { id: 'start', label: 'Start day', reload: true, values: [{ v: 'auto', label: 'Latest full walk' }, { v: 'prev', label: 'The one before' }, { v: 'prev2', label: 'Two before' }, { v: 'prev3', label: 'Three before' }] }],
       load: async picks => {
         const p = await daysOf(picks.inst, fetchJson); tooFew(p, HORIZON + 6);
-        const eligible = p.days.map((d, i) => i).filter(i => i + HORIZON < p.days.length && p.days.slice(i + 1, i + 1 + HORIZON).every(d => d.px) && fin(p.days[i].spot));
+        const eligible = p.days.map((d, i) => i).filter(i => fin(p.days[i].spot) && (walkWindow(p.days, i)?.length ?? 0) >= 2);
         const back = { auto: 0, prev: 1, prev2: 2, prev3: 3 }[picks.start] ?? 0, i = eligible[eligible.length - 1 - back];
-        if (i == null) throw new Error('no start day has a full eight-session follow-up yet');
+        if (i == null) throw new Error('no start day has a finished follow-up yet');
         const walk = walkLevel(p.days, i, picks.kind); if (!walk) throw new Error(`the ${picks.kind} level is not held for ${p.days[i].date}`);
         const t = tally(p.days), kindLabel = LEVEL_KINDS.find(k => k.v === picks.kind).label;
         const frames = [{ t: `${walk.start.date}T12:00:00Z`, data: { step: 0 } }, ...walk.steps.map((s, j) => ({ t: `${s.date}T12:00:00Z`, data: { step: j + 1 } }))];
-        return { frames, extra: { walk, tally: t, tallyText: tallySentence(t), dp: p.dp, label: p.label, kindLabel, evChips: evidenceChips() }, coverage: cov(p, `${eligible.length} start days have a full eight-session follow-up; this one starts ${niceDate(walk.start.date)}.`) };
+        return { frames, extra: { walk, tally: t, tallyText: tallySentence(t), dp: p.dp, label: p.label, kindLabel, evChips: evidenceChips() }, coverage: cov(p, `${eligible.length} start days have a finished follow-up (eight sessions, or until their expiry ended); this one starts ${niceDate(walk.start.date)}.`) };
       },
       coverage: (frames, r) => r.coverage,
       draw: (frames, i, { reduced, extra }) => walkStage(frames, i, extra, { reduced }),
@@ -137,7 +138,7 @@ export function defFor(id, inst0, date0, { fetchJson = J, now = () => Date.now()
   if (id === 'gauge') {
     return {
       id: 'oi-gauge', title: 'The calls-against-puts gauge through time',
-      note: 'The dial the Options tab draws (needle at the puts\' share of option open interest), one frame per daily capture, the frame outlined green or red by whether price rose or fell that day, with a strip of daily price changes behind it. It is CME option open interest, not COT. It describes how the positioning looked and what price did; it is not a signal.',
+      note: 'The dial the Options tab draws (needle at the puts\' share of the main expiry\'s open interest; which expiry is named under it, and a change of expiry is said), one frame per daily capture, the frame outlined green or red by whether price rose or fell that day, with a strip of daily price changes behind it. It is CME option open interest, not COT. It describes how the positioning looked and what price did; it is not a signal.',
       picks: [marketPick(first)],
       load: async picks => { const p = await daysOf(picks.inst, fetchJson); tooFew(p, 5); const frames = gaugeFrames(p.days); if (frames.length < 5) throw new Error('too few days with a put/call ratio are held'); return { frames, extra: { label: p.label }, coverage: cov(p, 'One frame per day.') }; },
       coverage: (frames, r) => r.coverage,
@@ -154,15 +155,13 @@ export function mountOiTime({ doc = document, win = window, fetchJson = J } = {}
   if (doc.body.dataset) doc.body.dataset.oitMounted = '1';
   const open = (id, inst = null, date = null, opener = null) => {
     const v = viewByWord(id); if (!v) return false;
-    const k = GHOST_MARKETS.includes(String(inst).toUpperCase()) ? String(inst).toUpperCase() : 'NQ';
+    const list = v.id === 'path' ? PR.PATH_MARKETS : GHOST_MARKETS, k = String(inst ?? (v.id === 'path' ? 'GOLD' : 'NQ')).toUpperCase();
+    if (!list.includes(k)) return refuse(doc, win, notCovered(v.name, k, list));
     openPlayer(defFor(v.id, k, date, { fetchJson }), { doc, win, opener }); return true;
   };
-  const instOfCard = () => {
-    const t = String(doc.getElementById('tr-name')?.textContent ?? '').toLowerCase();
-    return [['nq', 'NQ'], ['nasdaq', 'NQ'], ['s&p', 'SPX500'], ['(es)', 'SPX500'], ['russell', 'US2000'], ['dow', 'US30'], ['gold', 'GOLD'], ['eurusd', 'EURUSD'], ['gbpusd', 'GBPUSD'], ['usdjpy', 'USDJPY'], ['audusd', 'AUDUSD'], ['usdcad', 'USDCAD'], ['usdchf', 'USDCHF']].find(([w]) => t.includes(w))?.[1] ?? 'NQ';
-  };
-  const instOfPath = () => String(doc.getElementById('opt-path-inst')?.value ?? '').toUpperCase() || 'GOLD';
-  const onClick = e => { const b = e.target.closest?.('[data-oit-open]'); if (b) open(b.dataset.oitOpen, b.dataset.oitOpen === 'path' ? instOfPath() : instOfCard(), null, b); };
+  // the Path card names its market on its own heading
+  const instOfPath = b => String(b.closest?.('.ch')?.querySelector('[data-path-inst]')?.dataset.pathInst || doc.getElementById('opt-path-inst')?.value || '').toUpperCase();
+  const onClick = e => { const b = e.target.closest?.('[data-oit-open]'); if (b) open(b.dataset.oitOpen, b.dataset.oitOpen === 'path' ? instOfPath(b) : cardMarket(doc) ?? '', null, b); };
   let scheduled = false;
   function decorate() {
     scheduled = false;

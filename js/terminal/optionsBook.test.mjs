@@ -147,3 +147,9 @@ test('the descriptive note is on every drawn panel', () => {
     assert.ok(h.includes(DESCRIPTIVE_NOTE), 'a panel shipped without its verdict');
   }
 });
+
+test('a book with nothing inside three days says so and never calls a later expiry near', () => {
+  const D0 = { ...book(), nearUse: [], nearNone: true, nearShare: 0 }; D0.ser = D0.ser.map((s, i) => (i < 2 ? { ...s, dte: 6 + i * 8 } : s));
+  assert.match(expiryHtml(D0), /Nothing in this book expires within three days \(the nearest has 6 days\)/); assert.doesNotMatch(expiryHtml(D0), /ob-seg on/);
+  assert.match(gammaPriceHtml(D0), /No bright bars: nothing in this book expires within three days/);
+});

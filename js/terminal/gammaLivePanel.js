@@ -40,13 +40,19 @@ export function volLines(inst, bars, qb, now) {
   return { lines: mergeNearLines(ql, tol).map(l => ({ price: l.price, title: l.parts?.length > 1 ? l.parts.map(p => p.label).join(' · ') : l.label, color: CHART_LOOK.vol, lineStyle: 1, lineWidth: 1 })).map(l => ({ ...l, title: l.title.replace(/ \((low|high) so far [^)]*\)/g, '') })), note: '' };
 }
 
+/** Is the newest candle a live price? The market is shut when it is older than a bar plus 20 minutes. */
+export function priceWord(rows, now = Date.now()) {
+  const n = rows?.length, last = rows?.at(-1)?.time; if (!fin(last)) return '';
+  const bar = n > 1 ? Math.min(14400, last - rows[n - 2].time) : 900;
+  return now / 1000 - (last + bar) < 1200 ? 'The price is live.' : `The market looks shut: the price is the last one traded, ${new Date((last + bar) * 1000).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London.`;
+}
 export function gammaLiveHtml() {
   return `<div class="card" id="gl-card" style="padding:14px 14px 10px">
 <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px">
 <b id="gl-name" style="font-size:13px"></b><span id="gl-stat" class="mono" style="font-size:12.5px" role="status"></span>
 <span id="gl-tf" class="tt-pills" role="group" aria-label="Bar size" style="margin-left:auto">${TFS.map(([k, t]) => `<button type="button" data-tf="${k}" aria-pressed="false">${t}</button>`).join('')}</span>
 <span id="gl-sw" class="tt-pills" role="group" aria-label="What the chart shows">${SWITCHES.map(([k, t, n]) => `<button type="button" data-sw="${k}" aria-pressed="false" title="${esc(n)}">${t}</button>`).join('')}</span></div>
-<div class="muted" style="font-size:12.5px;margin-bottom:8px"><b style="color:var(--up)">Green</b>: prices where the open positions are modelled as long gamma for dealers. <b style="color:var(--dn)">Red</b>: short gamma. Brighter means more. The curve on the right is the gamma if price were at each level, nearest expiries. A map by price; the market's one state, from the whole book, is written above the chart.</div>
+<div class="muted" style="font-size:12.5px;margin-bottom:8px"><b style="color:var(--up)">Green</b>: prices where the open positions are modelled as long gamma for dealers. <b style="color:var(--dn)">Red</b>: short gamma. Brighter means more. The curve on the right is the gamma if price were at each level. The note under the chart says which expiries each part is read from. A map by price; the market's one state, from the whole book, is written above the chart.</div>
 <div style="display:flex;gap:10px;align-items:stretch;height:clamp(400px,60vh,600px)">
 <div id="gl-host" style="position:relative;flex:1;min-width:0;background:${CHART_LOOK.bg};border-radius:10px;overflow:hidden"><canvas id="gl-bg" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas><div id="gl-lw" style="position:absolute;inset:0;z-index:1"></div><canvas id="gl-bars" style="position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none"></canvas><div id="gl-msg" role="status" style="position:absolute;inset:0;z-index:3;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;pointer-events:none;color:${CHART_LOOK.options.layout.textColor}"></div></div>
 <canvas id="gl-curve" role="img" aria-label="Dealer gamma if price were at each level" style="width:clamp(64px,15%,210px);height:100%;border-radius:10px;background:${CHART_LOOK.bg}"></canvas></div>
@@ -96,7 +102,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, idOf = 
   const stat = () => {
     const c = S.rows?.at(-1)?.close, M = S.profile?.meta ?? {};
     $('#gl-stat').textContent = [fin(c) ? c.toFixed(S.dp) : '', S.gamma ? gammaLine(S.gamma) : ''].filter(Boolean).join(' · ');
-    $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; lines and bands from the ${M.book} expiries` : ''}. The price is live.${S.curve?.[0]?.near != null ? ' The curve uses the expiries within 3 days.' : ''}` : '',
+    $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; lines and bands from the ${M.book} expiries` : ''}. ${priceWord(S.rows, now())}${S.curve?.length ? S.curve[0].near != null ? ' The curve uses the expiries within 3 days.' : ' The curve uses the whole book: nothing in it expires within 3 days.' : ''}` : '',
       S.profileErr ? 'The full set of option lines did not load, so only the stored ones are shown.' : '', P.vol && S.vol?.note ? S.vol.note : P.vol && S.vol?.lines?.length ? 'Blue dotted lines are today\'s volatility forecast.' : '',
       'In our tests price held at these option lines no more often than at made-up lines beside them: a map of positioning, not a signal.'].filter(Boolean).join(' ');
   };

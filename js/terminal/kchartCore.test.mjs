@@ -29,7 +29,7 @@ ok(o.localization.timeFormatter === londonTime && o.timeScale.tickMarkFormatter 
 // levels from a Replay day payload
 const HOUR = 3600e3, start = Date.parse('2026-11-16T00:00:00Z'), end = start + 24 * HOUR, now = start + 6 * HOUR;
 const m1 = []; for (let i = 0; i < 360; i++) { const t = start + i * 60e3, p = 100 + Math.sin(i / 30) * 2; m1.push([t, p, p + 0.2, p - 0.2, p + 0.05]); }
-const day = { ok: true, bars: m1, win: { date: '2026-11-16', start, end }, forecast: { hl_median: 1, hl_75: 1.5, knownFrom: start }, dawn: { tone: 'bullish', rating: 'medium', finishedMs: start + 7 * HOUR },
+const day = { ok: true, bars: m1, win: { date: '2026-11-16', start, end }, forecast: { hl_median: 2, hl_75: 3, oc_median: 1, oc_75: 1.5, knownFrom: start }, dawn: { tone: 'bullish', rating: 'medium', finishedMs: start + 7 * HOUR },
   oi: { entries: [{ savedAtMs: start - HOUR, spot: 100, callWalls: [{ strike: 101, oi: 50 }, { strike: 140, oi: 90 }], putWalls: [{ strike: 99, oi: 40 }], maxPain: 100.5 }] } };
 const L = levelsFromDay(day, now);
 ok(L.ok && L.price > 0, 'lines read');
@@ -45,13 +45,15 @@ ok(levelsFromDay({ ok: false }, now).ok === false && levelsFromDay(null, now).li
 ok(levelsFromDay({ ...day, dawn: null }, now).dawn === null, 'no dawn read, no chip');
 
 // the QLIKE per-line board replaces the plain forecast (owner 26 Nov 2026: the strongest levels)
-const qb = { session: '2026-11-16', levels: { NQ: { oh_p50: 0.5, oh_p75: 0.8, oh_p90: 1.2, ol_p50: 0.6, ol_p75: 0.9, ol_p90: 1.3, cup_p50: 0.3, cup_p75: 0.6, cdn_p50: 0.35, cdn_p75: 0.7, hl_p50: 1.1 } } };
+const qb = { session: '2026-11-16', levels: { NQ: { oh_p50: 0.5, oh_p75: 0.8, oh_p90: 1.2, ol_p50: 0.6, ol_p75: 0.9, ol_p90: 1.3, cup_p50: 0.3, cup_p75: 0.6, cdn_p50: 0.35, cdn_p75: 0.7, hl_p50: 6 } } };
 const Q = levelsFromDay({ ...day, inst: 'NQ' }, now, qb), o0 = m1[0][1];
 ok(Q.calc === 'qlike' && !Q.lines.some(l => l.kind === 'fc') && Q.lines.filter(l => l.kind === 'ql').length === 12, 'QLIKE lines replace the plain forecast: 10 rungs and the projected high and low');
 ok(Math.abs(Q.lines.find(l => l.id === 'ql:oh_p90').price - o0 * 1.012) < 1e-9 && Math.abs(Q.lines.find(l => l.id === 'ql:cdn_p75').price - o0 * 0.993) < 1e-9, 'rungs hang off the 00:00 London open, as the v3 chart');
 const hiQ = Q.lines.find(l => l.id === 'sess:hi').price, loQ = Q.lines.find(l => l.id === 'sess:lo').price;
-ok(Math.abs(Q.lines.find(l => l.id === 'ql:projH').price - (loQ + o0 * 0.011)) < 1e-9 && Math.abs(Q.lines.find(l => l.id === 'ql:projL').price - (hiQ - o0 * 0.011)) < 1e-9, 'projected high = low so far + HL p50, low = high so far - HL p50');
+ok(Math.abs(Q.lines.find(l => l.id === 'ql:projH').price - (loQ + o0 * 0.06)) < 1e-9 && Math.abs(Q.lines.find(l => l.id === 'ql:projL').price - (hiQ - o0 * 0.06)) < 1e-9, 'projected high = low so far + HL p50, low = high so far - HL p50');
 ok(/scored best for that line/.test(Q.note) && !/QLIKE|CFD|v3/.test(Q.note) && Q.lines.every(l => TOKENS.includes(l.tone)), 'the note says which calc drew the lines');
+const spent = levelsFromDay({ ...day, inst: 'NQ' }, now, { ...qb, levels: { NQ: { ...qb.levels.NQ, hl_p50: 1.1 } } });
+ok(!spent.lines.some(l => /proj/.test(l.id)) && spent.rangeUsed && /already covered its usual range/.test(spent.note), 'once the day has covered its usual range the projected lines go, and the note says so');
 const stale = levelsFromDay({ ...day, inst: 'NQ' }, now, { ...qb, session: '2026-11-17' });
 ok(stale.calc === 'forecast' && stale.lines.some(l => l.kind === 'fc') && /not ready/.test(stale.note), 'a board for another session (after 22:00 it is tomorrow\'s) falls back to the plain forecast, and says so');
 ok(levelsFromDay({ ...day, inst: 'GOLD' }, now, qb).calc === 'forecast', 'a market missing from the board keeps the plain forecast');

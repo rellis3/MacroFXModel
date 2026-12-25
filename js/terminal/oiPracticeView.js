@@ -83,7 +83,7 @@ export function attachOiPractice(x) {
   function paintHistory(rec = P.record(acc)) {
     const row = (lab, s, title) => `<tr title="${esc(title)}"><td>${lab}</td><td class="num">${s.trades}</td><td class="num">${s.winRate == null ? '–' : s.winRate + '%'}</td><td class="num ${tone(s.net)}">${s.trades ? gbp(s.net, true) : '–'}</td><td class="num">${s.avgR == null ? '–' : (s.avgR > 0 ? '+' : '') + s.avgR.toFixed(2)}</td></tr>`;
     const last = acc.closed.slice(0, 12);
-    $('#op-histbody').innerHTML = `<table class="or-tbl"><thead><tr><th>Record</th><th class="num">Trades</th><th class="num">Won</th><th class="num">Net</th><th class="num">Avg R</th></tr></thead><tbody>${row('<b>First-look blind days</b>', rec.firstLook, 'Trades taken on a blind day the first time this browser replayed it: the only ones made without having seen the day')}${row('Days seen before', rec.seen, 'Trades on a day whose date was shown, or that had been replayed before')}${row('All', rec.all, 'Every closed trade')}</tbody></table>
+    $('#op-histbody').innerHTML = `<table class="or-tbl"><thead><tr><th>Record</th><th class="num">Trades</th><th class="num">Won</th><th class="num">Net</th><th class="num">Avg R</th></tr></thead><tbody>${row('<b>First-look blind days</b>', rec.firstLook, 'Trades taken on a blind day the first time this browser replayed it, before any step back or reveal: the only ones made without having seen the day')}${row('Days seen before', rec.seen, 'Trades on a day whose date was shown, that had been replayed before, or after a step back')}${row('All', rec.all, 'Every closed trade')}</tbody></table>
 <p class="muted or-note">Only the first row is a fair record: on any other day you had seen, or could have seen, how the day went.${rec.firstLook.trades < 30 ? ` ${rec.firstLook.trades} first-look trades so far: far too few to say anything.` : ''}</p>
 ${last.length ? `<table class="or-tbl"><thead><tr><th>Day</th><th>Trade</th><th class="num">Entry</th><th class="num">Exit</th><th class="num">Result</th></tr></thead><tbody>${last.map(t => `<tr title="${esc(REASON[t.reason] ?? t.reason ?? '')}"><td>${esc(dayTag(t))}</td><td>${t.side === 1 ? 'Long' : 'Short'} <span class="muted">${esc(t.reason ?? '')}</span></td><td class="num">${fmt(t.entry)}</td><td class="num">${fmt(t.exit)}</td><td class="num ${tone(t.pnl)}">${gbp(t.pnl, true)} <span class="muted">${t.r > 0 ? '+' : ''}${(+t.r).toFixed(2)}R</span></td></tr>`).join('')}</tbody></table>` : '<p class="muted or-note">No closed trades yet.</p>'}
 <button type="button" class="btn" id="op-reset">${armed ? 'Click again to wipe the account' : 'Reset account'}</button>`;
@@ -117,7 +117,9 @@ ${last.length ? `<table class="or-tbl"><thead><tr><th>Day</th><th>Trade</th><th 
     note = n ? `${say} The open trade closed at ${fmt(cur.last.close)}: ${gbp(acc.closed[0]?.pnl, true)}.` : `${say} The resting order was cancelled.`;
   }
   /** The clock is about to go back: nothing may stay open across it. `to` = the candle it lands on. */
-  function rewind(to) { flat('rewound', 'The clock went back.'); if (cur) cur.last = x.barAt(to) ?? cur.last; }
+  function rewind(to) { flat('rewound', 'The clock went back.'); if (cur) { cur.last = x.barAt(to) ?? cur.last; cur.seen = true; } }
+  /** The date was shown: trades from here on are not blind first looks. */
+  function reveal() { if (cur) cur.seen = true; paint(); }
   function leaveDay() { flat('left', 'You left the day.'); cur = null; }
 
   // ── events ──
@@ -216,7 +218,7 @@ ${last.length ? `<table class="or-tbl"><thead><tr><th>Day</th><th>Trade</th><th 
   }
 
   return {
-    startDay, clock, rewind, leaveDay, paint, draw, hideMenu,
+    startDay, clock, rewind, reveal, leaveDay, paint, draw, hideMenu,
     destroy() { leaveDay(); host.removeEventListener('click', onClick); host.removeEventListener('input', onInput); wrap.removeEventListener('contextmenu', onContext); menu.removeEventListener('click', onMenu); win.document?.removeEventListener?.('pointerdown', onAway); win.document?.removeEventListener?.('keydown', onKey); host.innerHTML = ''; },
     get account() { return acc; }, get day() { return cur; }, get draft() { return d; },
   };

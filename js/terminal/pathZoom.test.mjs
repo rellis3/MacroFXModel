@@ -97,7 +97,7 @@ function book() {
   return { ok: true, instruments: ['GOLD'], series, state: { date: iso(now), close: 4000, sigmaDailyPct: 1.5 }, expiries };
 }
 test('renderWalk: zooming spreads the crowded weeks, the y axis and date ticks follow the view, small books can be hidden, the card reads', () => {
-  const sm = book(), walk = OPV.zoneWalk(sm.expiries, OPV.walkOptsFor(sm, 'strike'));
+  const sm = book(), walk = OPV.expiryMarks(sm.expiries, OPV.walkOptsFor(sm, 'strike'));
   assert.equal(walk.points.length, 29); assert.ok(walk.points.filter(p => p.thin).length >= 20);
   const m = OPV.walkModel(sm, walk, { w: 404 });
   const all = OPV.renderWalk(m, PZ.IDENTITY), twoW = OPV.renderWalk(m, PZ.presetTransform(m.base, '2W', m.lim));
@@ -117,7 +117,7 @@ test('renderWalk: zooming spreads the crowded weeks, the y axis and date ticks f
   assert.ok(ticks.length >= 2); for (let i = 1; i < ticks.length; i++) assert.ok(ticks[i] - ticks[i - 1] >= 40);
   // the card
   const p = walk.points.find(q => q.dte === 19), tip = OPV.walkTip(sm, p, 'strike');
-  for (const re of [/24 Nov/, /CME · 19 days/, /strongest strike/, /from now/, /step/, /book/, /C\/P/, /biggest strike/, /1\.67/]) assert.match(tip, re);
+  for (const re of [/24 Nov/, /CME · 19 days/, /strongest strike/, /from price now/, /book/, /calls \/ puts/, /biggest strike/, /350 \/ 210/]) assert.match(tip, re);
   assert.equal(OPV.cpOfExpiry(sm, p.expiry).r.toFixed(2), '1.67');
   // pathHtml carries the toolbar, the zoomable plot and clickable rows
   const ph = OPV.pathHtml(sm, 'GOLD', { walk, anchor: 'strike', width: 404, hideSmall: true });

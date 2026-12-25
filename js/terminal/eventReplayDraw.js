@@ -1,7 +1,7 @@
 /**
  * Event replay, one frame as one HTML string (SVG chart + the small facts under it). Pure; every colour is a theme token. x is the minutes from the release (-30 to +240), y is the
  * market's move since the release minute in units of its typical 30-minute reaction to this kind of release. The bright line is the release being replayed (nothing after the current
- * minute is drawn), the faint lines are the last five of the same kind drawn to the same minute, the band is their middle 80% and the dashed line their median.
+ * minute is drawn), the faint lines are the last five of the same kind drawn to the same minute, the band runs from their lowest to their highest and the dashed line their median.
  * It shows size and timing. It does not say which way the next release will go.
  */
 import { esc, fin, smoothPath } from './boardViz.js';
@@ -23,7 +23,7 @@ export function eventStage(frames, i, extra, { w = 680, reduced = false } = {}) 
     const pts = upto.map(fr => [x(fr.t), fr.data.ghosts[gi]]).filter(p => fin(p[1])).map(p => [p[0], cy(p[1])]);
     if (pts.length > 2) ghosts += `<path d="${smoothPath(pts, 0.4)}" fill="none" stroke="var(--tx2)" stroke-opacity=".38" stroke-width="1.1"/>`;
   });
-  // the middle 80% band and the median of the ghosts, to the current minute
+  // the lowest-to-highest band and the median of the ghosts, to the current minute
   const band = upto.filter(fr => fin(fr.data.lo) && fin(fr.data.hi));
   const bandPath = band.length > 2 ? `<path d="M${band.map(fr => `${f1(x(fr.t))},${f1(cy(fr.data.hi))}`).join('L')}L${[...band].reverse().map(fr => `${f1(x(fr.t))},${f1(cy(fr.data.lo))}`).join('L')}Z" fill="var(--pur2)" fill-opacity=".14" stroke="none"/>` : '';
   const medPts = band.filter(fr => fin(fr.data.med)).map(fr => `${f1(x(fr.t))},${f1(cy(fr.data.med))}`);
@@ -37,9 +37,9 @@ export function eventStage(frames, i, extra, { w = 680, reduced = false } = {}) 
 <rect x="${L}" y="${T}" width="${R - L}" height="${H}" rx="4" fill="var(--bg2)" fill-opacity=".5" stroke="var(--line2)" stroke-opacity=".5"/>${grid}
 <line x1="${f1(x(0))}" x2="${f1(x(0))}" y1="${T}" y2="${T + H}" stroke="var(--tx)" stroke-opacity=".55" stroke-dasharray="2 3"/>
 <g clip-path="url(#${id}c)">${bandPath}${ghosts}${medLine}${path}</g>${head}${ticks}
-<text x="${L}" y="${T + H + 28}" font-size="9.5" fill="var(--tx3)">${esc('gold = this release · faint lines = the last releases of the same kind · band = their middle 80% · 1 unit = a typical 30-minute reaction')}</text></svg>`;
+<text x="${L}" y="${T + H + 28}" font-size="9.5" fill="var(--tx3)">${esc('gold = this release · faint lines = the last releases of the same kind · band = their lowest to highest · 1 unit = a typical 30-minute reaction')}</text></svg>`;
   const s = sizeAt(frames, f.min), sizeRow = s && f.min > 0
-    ? `<tr><td>This release</td><td class="n">${fmtU(f.y)}</td><td class="n">${fmtPct(f.y * extra.unit)}</td></tr>${f.med != null ? `<tr><td>Last ${f.n} releases of this kind: middle 80%</td><td class="n">${fmtU(f.lo)} to ${fmtU(f.hi)}</td><td class="n">${fmtPct(f.lo * extra.unit)} to ${fmtPct(f.hi * extra.unit)}</td></tr>` : ''}` : '';
+    ? `<tr><td>This release</td><td class="n">${fmtU(f.y)}</td><td class="n">${fmtPct(f.y * extra.unit)}</td></tr>${f.med != null ? `<tr><td>Last ${f.n} releases of this kind: lowest to highest</td><td class="n">${fmtU(f.lo)} to ${fmtU(f.hi)}</td><td class="n">${fmtPct(f.lo * extra.unit)} to ${fmtPct(f.hi * extra.unit)}</td></tr>` : ''}` : '';
   const table = sizeRow ? `<div class="oit-tblw"><table class="oit-tbl"><thead><tr><th>At ${f.min >= 0 ? '+' : '−'}${Math.abs(f.min)} minutes</th><th class="n">Units</th><th class="n">% of price</th></tr></thead><tbody>${sizeRow}</tbody></table></div>` : '';
   const chips = [`<span class="chip">${esc(familyLabel(extra.family))}: ${esc(extra.mktLabel)}</span>`, ...(extra.evidence ?? []).map(e => `<span class="chip" title="Evidence Book: ${esc(e.id)}">${esc(e.what)}: ${esc(e.verdict)}</span>`), ...(extra.thin ? ['<span class="chip" title="the stored path has gaps">thin data</span>'] : [])];
   return `${svg}${table}<p class="gw-touch muted">${esc(extra.facts.join(' · '))}</p><div class="gw-meta">${chips.join('')}</div>
