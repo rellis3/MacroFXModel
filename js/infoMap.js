@@ -164,7 +164,7 @@ export const EXCLUDED_PAGES = {
   'paper-synthesis.html': 'research view: paper cross-analysis of the library (Library/Research, not a feed)',
   'tpo-research.html': 'research view: TPO / initial-balance study (tpo-initial-balance)',
   'market-stats.html': 'research view: market stats reference sheet, touch/break/size rates of each reference range vs a vol-clock random walk (market-stats), static JSON rebuilt monthly',
-  'learn.html': 'education: the Education hub, one page that links every way to learn on the site, with the owner switches for the education login (js/learnHub.js)',
+  'education-terminal.html': 'education: the Education Terminal, one page that links every way to learn on the site, with the owner switches for the education login (js/learnHub.js)',
   'desk-admin.html': 'owner admin: which Desk Terminal surfaces the desk login sees (js/terminal/tabRegistry.js)',
   'daily-open-fib.html': 'tool: fib tracker',
   'research-board.html': 'research view: rolling kanban of the theories being worked on, their steps, status and outcomes (reads analysis/output/research-board/board.json), not a feed',

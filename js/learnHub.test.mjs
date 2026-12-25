@@ -15,7 +15,7 @@ t('every item is on a track, unique, and its page exists', () => {
     if (i.at?.length) assert.equal(itemAt(i.href), i, `${i.id} does not cover its own page`);
   }
 });
-t('every item has a drawing on the page', () => { const h = read('/learn.html'); for (const i of ITEMS) assert.match(h, new RegExp(`\\n    ${i.art}: function`), i.art); });
+t('every item has a drawing on the page', () => { const h = read('/education-terminal.html'); for (const i of ITEMS) assert.match(h, new RegExp(`\\n    ${i.art}: function`), i.art); });
 t('a learner starts with Theory Lab pages only, and never the owner notes', () => {
   const h = hubFor('learner', {});
   assert.ok(h.items.length > 8 && h.items.every(i => i.href.startsWith('/theory-lab/')));
@@ -44,7 +44,7 @@ t('the files a dashboard page loads are found, and nothing outside them', () => 
   assert.ok(assetsOf('/courtroom.html', read).has('/js/deskEvidence.js'));
 });
 t('the learner copy gets the frame once, before the last body tag', () => {
-  const h = learnerPage('<body>x</body>', ['/learn.html']); assert.match(h, /learnFrame\.js" data-open="\/learn\.html" defer><\/script><\/body>$/);
+  const h = learnerPage('<body>x</body>', ['/education-terminal.html']); assert.match(h, /learnFrame\.js" data-open="\/education-terminal\.html" defer><\/script><\/body>$/);
 });
 t('the switches are kept for good in both stores', () => { for (const f of ['/kv.js', '/_worker.js']) assert.match(read(f), /'learn_hub_access_v1'/, f); });
 console.log(`${n} passed`);

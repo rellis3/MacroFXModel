@@ -5,7 +5,7 @@
 //   all      the OWNER's sign-out from the Desk Terminal: clears main + desk + education so the next visit shows a login (the owner can then try
 //            the desk password). Back to the desk login when it is enabled, otherwise the main login with the terminal as the next page.
 //   library  both logins that open the library (education + main), back to the library sign-in (unchanged).
-//   education / main (default)  clears that zone only (unchanged).
+//   education / main (default)  clears that zone only; education goes back to the Education Terminal (its login).
 // No open redirect: the destination is built here from fixed paths; `next` is only honoured for the library's own return link.
 
 export const COOKIE_PREFIX = 'mfx_session';
@@ -21,7 +21,7 @@ export function logoutPlan({ zone, next, deskEnabled } = {}) {
   if (z === 'desk') return { clear: ['desk'], redirect: DESK_LOGIN };
   const zone2 = z === 'education' ? 'education' : 'main';
   const back = typeof next === 'string' && LIBRARY_BACK.test(next) ? next : null;
-  return { clear: [zone2], redirect: back ?? (zone2 === 'education' ? '/theory-lab/' : '/') };
+  return { clear: [zone2], redirect: back ?? (zone2 === 'education' ? '/education-terminal.html' : '/') };
 }
 
 /** The Set-Cookie value that clears a zone cookie: the same Path/HttpOnly/SameSite (and Secure) it was set with, expired. */

@@ -20,7 +20,7 @@ test('owner: all clears main + desk + education; the next visit shows a login', 
 
 test('the older zones behave as before', () => {
   assert.deepEqual(logoutPlan({ zone: 'library' }), { clear: ['education', 'main'], redirect: '/library.html' });
-  assert.deepEqual(logoutPlan({ zone: 'education' }), { clear: ['education'], redirect: '/theory-lab/' });
+  assert.deepEqual(logoutPlan({ zone: 'education' }), { clear: ['education'], redirect: '/education-terminal.html' });
   assert.deepEqual(logoutPlan({ zone: 'education', next: '/library.html' }), { clear: ['education'], redirect: '/library.html' });
   assert.deepEqual(logoutPlan({ zone: 'main' }), { clear: ['main'], redirect: '/' });
   assert.deepEqual(logoutPlan({}), { clear: ['main'], redirect: '/' });
@@ -31,7 +31,7 @@ test('no open redirect: next is honoured only for the library return link', () =
   for (const next of ['https://evil.example/', '//evil.example', '/\evil.example', '/admin', 'javascript:alert(1)', '/desk-terminal.html', '/library.html.evil']) {
     for (const zone of ['main', 'education', 'desk', 'all']) {
       const r = logoutPlan({ zone, next, deskEnabled: true }).redirect;
-      assert.ok(['/', '/theory-lab/', DESK_LOGIN, MAIN_LOGIN_FOR_TERMINAL].includes(r), `${zone} + next ${next} -> ${r}`);
+      assert.ok(['/', '/education-terminal.html', DESK_LOGIN, MAIN_LOGIN_FOR_TERMINAL].includes(r), `${zone} + next ${next} -> ${r}`);
     }
   }
   assert.equal(logoutPlan({ zone: 'main', next: '/library' }).redirect, '/library');

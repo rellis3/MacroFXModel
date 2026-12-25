@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { deskLoginPage } from './deskLoginPage.js';
+import { deskLoginPage, educationLoginPage } from './deskLoginPage.js';
 
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 
@@ -40,6 +40,15 @@ test('the error state shows only when asked, and says what happened without apol
   assert.match(e, /classList\.add\('shake'\)/);
 });
 
+test('the Education Terminal page: its own zone, name and way back, and none of the desk wording', () => {
+  const h = educationLoginPage('/theory-lab/tree.html', true);
+  assert.match(h, /zone: 'education', password: pw\.value/);
+  assert.ok(h.includes("'/login?zone=education&next=' + encodeURIComponent(\"/theory-lab/tree.html\")"));
+  assert.match(h, /<title>Sign in — Education Terminal<\/title>/);
+  assert.doesNotMatch(h, /DESK|Desk Terminal|zone=desk|id="clocks"/);
+  assert.ok(!/<\/script><script>alert/.test(educationLoginPage('/x</script><script>alert(1)</script>')));
+});
+
 test('self-contained: the only hosts are the terminal\'s Google Fonts; motion respects reduced-motion; the educational line is there', () => {
   const h = deskLoginPage();
   const hosts = new Set([...h.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map(m => m[1].toLowerCase()));
@@ -51,12 +60,12 @@ test('self-contained: the only hosts are the terminal\'s Google Fonts; motion re
 
 test('server.js wires the desk zone to this page, and the main and education pages are byte-for-byte what they were', () => {
   const src = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  assert.match(src, /import \{ deskLoginPage as _deskLoginPage \} from '\.\/js\/deskLoginPage\.js';/);
+  assert.match(src, /import \{ deskLoginPage as _deskLoginPage, educationLoginPage as _educationLoginPage \} from '\.\/js\/deskLoginPage\.js';/);
   assert.match(src, /function authLoginPageDesk\(next, error\) \{ return _deskLoginPage\(next, error\); \}/);
   const a = src.indexOf('function authLoginPage(zone, next, error, brand) {'), b = src.indexOf("// The Desk Terminal's own sign-in");
   const c = src.indexOf('function authLoginPageEducation(next, error, brand) {'), d = src.indexOf('// ── Research Library access');
   assert.ok(a > 0 && b > a && c > b && d > c, 'markers found in order');
   // hashes of the two pages as they stood before this change (the main dispatcher + plain dashboard form; the Theory Lab / Library form)
-  assert.equal(sha(src.slice(a, b)), '265fa1768dc150f06cbfaf6cce4d251b36c748811c975aba739c3ab71523f50a', 'main page changed');
+  assert.equal(sha(src.slice(a, b)), 'b7bff230a751cf1e7b533106674643c817fbd10f597ad64448084652e6a7837e', 'main page changed');
   assert.equal(sha(src.slice(c, d)), '3c492483f334776881648a111681a0369d0a1125464ad1abaf1039df0ce2baea', 'education page changed');
 });

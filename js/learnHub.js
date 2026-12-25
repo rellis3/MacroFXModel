@@ -1,5 +1,5 @@
-// js/learnHub.js: the Education hub's list of what there is to learn from, and who may open it. Pure: no fetch, no env (the one fs helper is handed its
-// reader). Page: learn.html. Routes: GET/POST /api/learn-hub (server.js). Tests: js/learnHub.test.mjs.
+// js/learnHub.js: the Education Terminal's list of what there is to learn from, and who may open it. Pure: no fetch, no env (the one fs helper is handed its
+// reader). Page: education-terminal.html. Routes: GET/POST /api/learn-hub (server.js). Tests: js/learnHub.test.mjs.
 //
 // Two kinds of reader:
 //   owner    the main login, or the Theory Lab owner login: sees every item, and the main login flips the switches.

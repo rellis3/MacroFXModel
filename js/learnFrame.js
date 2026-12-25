@@ -1,4 +1,4 @@
-// js/learnFrame.js: added by the server to a dashboard page when a learner (the shared education login) opens it from the Education hub.
+// js/learnFrame.js: added by the server to a dashboard page when a learner (the shared education login) opens it from the Education Terminal.
 // A link back to the hub, and links to pages the learner cannot open become plain text (they would bounce to the owner's login).
 (function () {
   var me = document.currentScript, open = (me && me.dataset.open || '').split(' ').filter(Boolean);
@@ -15,7 +15,7 @@
     });
   }
   var b = document.createElement('a');
-  b.id = 'learnBack'; b.href = '/learn.html'; b.textContent = '← Education hub';
+  b.id = 'learnBack'; b.href = '/education-terminal.html'; b.textContent = '← Education Terminal';
   b.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:2147483000;padding:11px 16px;border-radius:9px;background:#18203f;border:1px solid #3a4677;color:#eef0fb;font:600 14px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.4)';
   document.body.appendChild(b); sweep();
   var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(sweep, 120); }).observe(document.body, { childList: true, subtree: true });

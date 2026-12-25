@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Education hub</title>
-<!-- The Education hub: every way to learn on the site, in one place. What a card opens and who may open it: js/learnHub.js. Data: /api/learn-hub. Self-contained on
+<title>Education Terminal</title>
+<!-- The Education Terminal: every way to learn on the site, in one place. What a card opens and who may open it: js/learnHub.js. Data: /api/learn-hub. Self-contained on
      purpose, so the education login needs no other file from the main site. -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
@@ -99,7 +99,7 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
 </head>
 <body>
 <header class="top"><div>
-  <a class="brand" href="/learn.html">Education hub</a>
+  <a class="brand" href="/education-terminal.html">Education Terminal</a>
   <button class="btn" id="bPrev" aria-pressed="false" hidden>Learner view</button>
   <button class="btn" id="bAcc" aria-pressed="false" hidden>Access</button>
   <a class="btn quiet" id="bOut" href="/logout?zone=education" hidden>Log out</a>
@@ -264,7 +264,7 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
   $('bPrev').onclick = function () { preview = !preview; if (preview) editing = false; render(); };
 
   fetch('/api/learn-hub', { cache: 'no-store' }).then(function (r) {
-    if (r.status === 401) { location.href = '/login?zone=education&next=%2Flearn.html'; return null; }
+    if (r.status === 401) { location.href = '/login?zone=education&next=%2Feducation-terminal.html'; return null; }
     if (!r.ok) throw new Error('the server answered ' + r.status);
     return r.json();
   }).then(function (j) {
@@ -273,7 +273,7 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
     $('bAcc').hidden = $('bPrev').hidden = !own; $('bOut').hidden = own || !j.auth;
     render();
     if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
-  }).catch(function (e) { $('tracks').innerHTML = '<p class="msg">The hub did not load (' + esc(e.message) + '). Refresh to try again.</p>'; });
+  }).catch(function (e) { $('tracks').innerHTML = '<p class="msg">The Education Terminal did not load (' + esc(e.message) + '). Refresh to try again.</p>'; });
 })();
 </script>
 </body>

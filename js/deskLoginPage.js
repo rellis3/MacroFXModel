@@ -1,4 +1,4 @@
-// js/deskLoginPage.js: the Desk Terminal's sign-in page (zone 'desk'). Pure: returns one self-contained HTML string, no fetches of its own.
+// js/deskLoginPage.js: the sign-in page of the Desk Terminal (zone 'desk') and the Education Terminal (zone 'education'). Pure: returns one self-contained HTML string, no fetches of its own.
 // The form contract is the same as every other zone's page (server.js POST /login): JSON { zone:'desk', password, remember }, then a redirect to
 // `next` on success, or back to /login?zone=desk&next=...&error=1. Only the look is new. The terminal's own world: deep navy, purple for what you
 // press, gold for the wordmark, the pulsing dot, JetBrains Mono / Inter; a slow-drifting candle backdrop (one CSS transform, no per-frame script),
@@ -10,12 +10,24 @@ import { loginThemeCss, LOGIN_DEFAULT } from './terminal/themes.js';
 // `next` goes into a <script>: JSON, with < > & and the JS line separators escaped so a crafted path can never close the script tag.
 const jsString = v => JSON.stringify(String(v)).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
-export function deskLoginPage(next = '/desk-terminal.html', error = false) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sign in — Desk Terminal</title>
+// The two terminals share one sign-in page: this is everything that differs. `art` picks the backdrop, `clocks` shows the session clocks.
+const DESK = { zone: 'desk', name: 'Desk Terminal', brand: 'DESK', tag: 'MACRO · RATES · CENTRAL BANKS', says: "The desk's macro analysis. None of the advice.",
+  words: ['Rates', 'Central banks', 'The macro chain', 'Volatility', 'Positioning', 'Credit', 'Currencies'], go: 'Enter the desk', art: 'candles', clocks: true, themed: true,
+  note: 'Educational and informational macro analysis. Not investment advice and not a trade signal.', foot: 'Authorised viewers only' };
+const EDUCATION = { zone: 'education', name: 'Education Terminal', brand: 'EDUCATION', tag: 'LEARN · PRACTISE · BUILD', says: 'How markets really work, from the first idea up.',
+  words: ['Lessons', 'Stories', 'Practice Lab', 'Skill tree', 'Spot the error', 'Projects', 'Cheat sheet'], go: 'Start learning', art: 'fit', clocks: false, themed: false,
+  note: 'Education only. Not investment advice and not a trade signal.', foot: 'Authorised learners only' };
+
+export const deskLoginPage = (next = '/desk-terminal.html', error = false) => page(DESK, next, error);
+/** The Education Terminal's sign-in (zone 'education'; the Research Library keeps its own page in server.js). */
+export const educationLoginPage = (next = '/education-terminal.html', error = false) => page(EDUCATION, next, error);
+
+function page(P, next, error) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sign in — ${P.name}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<script>try{var __t=localStorage.getItem('deskTheme');if(__t&&/^[a-z]{3,12}$/.test(__t)&&__t!=='default'){document.documentElement.setAttribute('data-theme',__t);if(__t==='console'){var __l=document.createElement('link');__l.rel='stylesheet';__l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap';document.head.appendChild(__l)}}}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+${P.themed ? `<script>try{var __t=localStorage.getItem('deskTheme');if(__t&&/^[a-z]{3,12}$/.test(__t)&&__t!=='default'){document.documentElement.setAttribute('data-theme',__t);if(__t==='console'){var __l=document.createElement('link');__l.rel='stylesheet';__l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap';document.head.appendChild(__l)}}}catch(e){}</script>
+` : ''}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#070a17;--bg1:#0c1124;--bg2:#111833;--line:#1f2950;--line2:#2c3866;--tx:#eef0fb;--tx2:#a9b0d0;--tx3:#8a93b8;--pur:#8b7cf6;--pur2:#b4a9ff;--gold:#e8b85a;--dn:#ff6b84;--up:#2fd39a;--purrgb:139,124,246;--goldrgb:232,184,90;--txrgb:238,240,251;--btn-bg:${LOGIN_DEFAULT.btnBg};--btn-fg:${LOGIN_DEFAULT.btnFg};--brand-mid:${LOGIN_DEFAULT.brandMid};
@@ -75,16 +87,16 @@ export function deskLoginPage(next = '/desk-terminal.html', error = false) {
   .dot{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--tx3) 55%,transparent)}
   .dot.on{background:var(--up);box-shadow:0 0 8px var(--up)}
   .foot{position:relative;text-align:center;font:600 10.5px var(--mono);letter-spacing:.2em;color:var(--tx3);text-transform:uppercase}
-  @media (max-width:420px){.brand{font-size:22px;letter-spacing:.1em}.card{padding:24px 18px 20px}.tag{font-size:10px;letter-spacing:.14em;gap:8px}.tag .ln{width:14px;flex:0 1 14px}.clk{padding:5px 9px;font-size:10.5px}}
+  @media (max-width:420px){.brand{font-size:${P.brand.length > 6 ? 18 : 22}px;letter-spacing:${P.brand.length > 6 ? '.05' : '.1'}em}.card{padding:24px 18px 20px}.tag{font-size:10px;letter-spacing:.14em;gap:8px}.tag .ln{width:14px;flex:0 1 14px}.clk{padding:5px 9px;font-size:10.5px}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 ${loginThemeCss()}
 </style></head><body>
 <div class="tape" aria-hidden="true"><svg id="tape" viewBox="0 0 2000 400" preserveAspectRatio="none"></svg></div>
 <div class="glow" aria-hidden="true"></div>
 <main class="wrap">
-  <div class="tag"><span class="ln"></span>MACRO · RATES · CENTRAL BANKS<span class="ln r"></span></div>
-  <h1 class="brand"><i></i>DESK <span>TERMINAL</span><b aria-hidden="true"></b></h1>
-  <p class="says">The desk's macro analysis. None of the advice.<span class="inside">Inside · <em id="says">Rates</em></span></p>
+  <div class="tag"><span class="ln"></span>${P.tag}<span class="ln r"></span></div>
+  <h1 class="brand"><i></i>${P.brand} <span>TERMINAL</span><b aria-hidden="true"></b></h1>
+  <p class="says">${P.says}<span class="inside">Inside · <em id="says">${P.words[0]}</em></span></p>
   <div class="card" id="card">
     <div class="lbl">Private access</div>
     <div id="msg" role="alert" aria-live="assertive">${error ? '<div class="err"><span aria-hidden="true">✕</span><span>That password didn’t work. Check it and try again.</span></div>' : ''}</div>
@@ -98,12 +110,12 @@ ${loginThemeCss()}
         </button>
       </div>
       <label class="remember"><input type="checkbox" id="remember" checked> Keep me signed in for 30 days</label>
-      <button type="submit" class="go" id="go">Enter the desk</button>
+      <button type="submit" class="go" id="go">${P.go}</button>
     </form>
-    <p class="note">Educational and informational macro analysis. Not investment advice and not a trade signal.</p>
+    <p class="note">${P.note}</p>
   </div>
-  <div class="clocks" id="clocks" aria-label="World clocks"></div>
-  <div class="foot">Authorised viewers only</div>
+  ${P.clocks ? '<div class="clocks" id="clocks" aria-label="World clocks"></div>' : '<div style="height:22px"></div>'}
+  <div class="foot">${P.foot}</div>
 </main>
 <script>
 (function () {
@@ -116,7 +128,14 @@ ${loginThemeCss()}
   }
   function yy(v) { return (400 - v).toFixed(1); }
   // two copies side by side: the animation slides by exactly one copy, so the loop has no seam
-  [0, 2000].forEach(function (dx) {
+  if (${P.art === 'fit'}) {
+    // the education backdrop: a cloud of points round a wave, with the curve fitted through it (one whole wave per copy, so it loops too)
+    var curve = '', wave = function (x) { return 170 + 62 * Math.sin(x / 2000 * 2 * Math.PI) + 26 * Math.sin(x / 2000 * 6 * Math.PI); }, dots = [];
+    for (var d = 0; d < 190; d++) { var dx0 = rnd() * 2000; dots.push([dx0, wave(dx0) + (rnd() + rnd() + rnd() - 1.5) * 78, rnd()]); }
+    [0, 2000].forEach(function (dx) { dots.forEach(function (q) { out += '<path d="M' + (q[0] + dx).toFixed(1) + ' ' + yy(q[1]) + 'h0" stroke-linecap="round" vector-effect="non-scaling-stroke" stroke-width="' + (3 + q[2] * 3).toFixed(1) + '" stroke="' + (q[2] > .85 ? '#e8b85a' : '#8b7cf6') + '" opacity=".5"/>'; }); });
+    for (var cx = 0; cx <= 4000; cx += 20) curve += (cx ? 'L' : 'M') + cx + ' ' + yy(wave(cx));
+    out += '<path d="' + curve + '" fill="none" stroke="#b4a9ff" stroke-width="2.4" vector-effect="non-scaling-stroke" opacity=".75"/>';
+  } else [0, 2000].forEach(function (dx) {
     candles.forEach(function (k, i) {
       var x = i * step + 10 + dx, col = k.c >= k.o ? up : dn;
       out += '<line x1="' + x + '" x2="' + x + '" y1="' + yy(k.h) + '" y2="' + yy(k.l) + '" stroke="' + col + '" stroke-width="1.2" opacity=".55"/><rect x="' + (x - 5) + '" y="' + yy(Math.max(k.o, k.c)) + '" width="10" height="' + Math.max(2, Math.abs(k.c - k.o)).toFixed(1) + '" fill="' + col + '" opacity=".38"/>';
@@ -125,12 +144,12 @@ ${loginThemeCss()}
   var svg = document.getElementById('tape'); svg.setAttribute('viewBox', '0 0 4000 400'); svg.innerHTML = out;
 
   // the word that rotates under the title
-  var words = ['Rates', 'Central banks', 'The macro chain', 'Volatility', 'Positioning', 'Credit', 'Currencies'], wi = 0, says = document.getElementById('says');
+  var words = ${JSON.stringify(P.words)}, wi = 0, says = document.getElementById('says');
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(function () { wi = (wi + 1) % words.length; says.textContent = words[wi]; }, 2200);
 
   // the four session clocks (open = a weekday between 08:00 and 17:00 local; approximate, it is a dot not a calendar)
   var zones = [['London', 'Europe/London'], ['New York', 'America/New_York'], ['Tokyo', 'Asia/Tokyo'], ['Sydney', 'Australia/Sydney']], box = document.getElementById('clocks');
-  box.innerHTML = zones.map(function (z, i) { return '<div class="clk"><span class="dot" id="d' + i + '"></span>' + z[0] + ' <em id="c' + i + '">--:--</em></div>'; }).join('');
+  if (box) box.innerHTML = zones.map(function (z, i) { return '<div class="clk"><span class="dot" id="d' + i + '"></span>' + z[0] + ' <em id="c' + i + '">--:--</em></div>'; }).join('');
   function tick() {
     zones.forEach(function (z, i) {
       try {
@@ -141,7 +160,7 @@ ${loginThemeCss()}
       } catch (e) { /* the clock is decoration */ }
     });
   }
-  tick(); setInterval(tick, 1000);
+  if (box) { tick(); setInterval(tick, 1000); }
 
   var pw = document.getElementById('pw'), toggle = document.getElementById('toggle'), form = document.getElementById('f'), go = document.getElementById('go'), card = document.getElementById('card');
   toggle.addEventListener('click', function () { var show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; toggle.setAttribute('aria-pressed', String(show)); toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); });
@@ -149,10 +168,10 @@ ${loginThemeCss()}
   form.addEventListener('submit', async function (e) {
     e.preventDefault(); go.disabled = true; go.textContent = 'Checking…';
     try {
-      var res = await fetch('/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ zone: 'desk', password: pw.value, remember: document.getElementById('remember').checked }) });
+      var res = await fetch('/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ zone: '${P.zone}', password: pw.value, remember: document.getElementById('remember').checked }) });
       if (res.ok) { go.textContent = 'Welcome'; location.href = ${jsString(next)}; return; }
     } catch (err) { /* fall through to the error page */ }
-    location.href = '/login?zone=desk&next=' + encodeURIComponent(${jsString(next)}) + '&error=1';
+    location.href = '/login?zone=${P.zone}&next=' + encodeURIComponent(${jsString(next)}) + '&error=1';
   });
 })();
 </script>
