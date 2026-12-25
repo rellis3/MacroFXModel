@@ -40,7 +40,8 @@ export function loadDay(api, force) {
       const f = feed?.ok === false ? null : feed, c = cal?.ok === false ? null : cal, e = evday?.ok === false ? null : evday;
       S.day = mergeDay({ feed: f, cal: c, evday: e, week: Array.isArray(week) ? week : null, live: live?.ok === false ? null : live, now });
       S.week = Array.isArray(week) ? week : null; S.feed = f;      // kept for the evening's TOMORROW scene
-      S.feedOk = Array.isArray(f?.ahead) || S.day.events.length > 0;      // the week-ahead feed is the forward source; without it an empty list is no data, not a quiet day S.later = laterBig(f, S.day.date);
+      S.feedOk = Array.isArray(f?.ahead) || S.day.events.length > 0;      // the week-ahead feed is the forward source; without it an empty list is no data, not a quiet day
+      S.later = laterBig(f, S.day.date);
       S.prof = prof?.ok === false ? null : hourProfile(prof); S.status = 'ok'; S.date = date; S.stamp = (S.stamp ?? 0) + 1;
     } catch (err) { if (!S.day) S.status = 'fail'; }
     S.at = Date.now(); S.busy = null; return S.day;

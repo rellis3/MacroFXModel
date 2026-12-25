@@ -62,9 +62,10 @@ function maeHtml(c) {
 function afterHtml(c) {
   const a = c.after, out = [];
   if (a.line) out.push(`<p>${esc(px(c.level, c.sym))} sits on today's <b>${esc(a.line.name)}</b> ${a.line.side === 'up' ? 'open-to-high' : 'open-to-low'} line (${esc(px(a.line.price, c.sym))}). Being a line does not change the chance of reaching it.</p>`);
-  if (a.nextRung?.p) out.push(`<p>If it is touched, the next line (${esc(a.nextRung.to)}) is reached before the close about <b>${pc(a.nextRung.p)}</b> of the time.</p><p class="le-chips">${chip('nextRung')}</p>${why('nextRung')}`);
+  // one answer to one question: where the odds by time of day exist they replace the all-day average (at 17:00 the two read 28% and 50% on one card)
+  if (a.nextRung?.p && a.x7) out.push(`<p>If it is touched between ${String(a.x7.from).padStart(2, '0')}:00 and ${a.x7.to}:00 London, the next line (${esc(a.nextRung.to)}) is reached before the close about <b>${pc(a.x7.p)}</b> of the time (${pc(a.x7.obs)} on days the test had not seen).</p><p class="le-chips">${chip('exhaustion')}</p>${why('exhaustion')}`);
+  else if (a.nextRung?.p) out.push(`<p>If it is touched, the next line (${esc(a.nextRung.to)}) is reached before the close about <b>${pc(a.nextRung.p)}</b> of the time. That is an average over the whole day: a touch late in the day has less time, so the chance is lower.</p><p class="le-chips">${chip('nextRung')}</p>${why('nextRung')}`);
   else if (a.nextRung?.c === 'p90') out.push(`<p class="le-chips">${chip('p90')}</p>${why('p90')}`);
-  if (a.x7) out.push(`<p>Touched in this London window (${String(a.x7.from).padStart(2, '0')}:00-${a.x7.to}:00), the next forecast rung follows about <b>${pc(a.x7.p)}</b> of the time (observed on unseen days ${pc(a.x7.obs)}).</p><p class="le-chips">${chip('exhaustion')}</p>${why('exhaustion')}`);
   out.push(`<p><b>Fade or follow at the touch: no edge.</b> Every reaction test at our levels is placebo after costs.</p>${a.reaction.items.map(k => `<div class="in-ev">${chip(k)}${why(k)}</div>`).join('')}`);
   return out.join('');
 }
@@ -146,7 +147,8 @@ export function mountLevelEngine(host, ctx) {
     Promise.all([getJson('/api/vol-forecast'), getJson('/api/drawdown-shadow')]).then(([j, dd]) => {
       if (!alive) return;
       if (!j?.ok || !j.instruments) { host.innerHTML = `<div class="in-empty">${esc(j?.error || 'The volatility forecast is not available.')}</div>`; return; }
-      state.fcs = j.instruments; state.sessionDate = j.session_date ?? null; state.pinned = !!j.range_line;   // the site is on the chosen range line: this card is not (its odds were tested on the export ladder) state.spx20 = Number.isFinite(dd?.spx20) ? dd.spx20 : null;
+      state.fcs = j.instruments; state.sessionDate = j.session_date ?? null; state.pinned = !!j.range_line;   // the site is on the chosen range line: this card is not (its odds were tested on the export ladder)
+      state.spx20 = Number.isFinite(dd?.spx20) ? dd.spx20 : null;
       state.syms = Object.keys(j.instruments).filter(s => j.instruments[s]?.ladder && harSigmaDailyPct(j.instruments[s]) > 0).sort();
       if (!state.sym) { const w = sel(); state.sym = w && state.syms.includes(w) ? w : (state.syms.includes('EURUSD') ? 'EURUSD' : state.syms[0] ?? null); }
       state.fc = state.sym ? j.instruments[state.sym] ?? null : null;

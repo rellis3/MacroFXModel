@@ -130,18 +130,26 @@ function coverageRails(per) {
   const ticks = [50, 60, 70, 75, 80, 90, 100].map(t => `<line x1="${f1(x(t))}" x2="${f1(x(t))}" y1="14" y2="${H - 18}" stroke="${t === 75 ? 'var(--tx3)' : 'var(--line)'}" stroke-dasharray="${t === 75 ? '0' : '2 4'}"/><text x="${f1(x(t))}" y="${H - 5}" text-anchor="middle" font-size="9.5" fill="${t === 75 ? 'var(--tx2)' : 'var(--tx3)'}" font-family="var(--mono)">${t}%</text>`).join('');
   return `<svg class="bv-svg" viewBox="0 0 ${w} ${H}" width="100%" role="img" aria-label="Share of sessions the 75th-percentile range line held, by market"><defs><filter id="${id}"><feGaussianBlur stdDeviation="2"/></filter></defs>${ticks}${body}<text x="${f1(x(75))}" y="9" text-anchor="middle" font-size="9.5" fill="var(--tx2)">promised 75%</text></svg>`;
 }
+/** The line's record in one plain sentence: short of its promise, over it, or within noise (1.96 standard errors). '' with too few sessions. */
+export function coverageVerdict(s, nominal) {
+  if (!s?.n || !fin(s.cov)) return '';
+  const gap = Math.round((nominal - s.cov) * 10) / 10;
+  if (!(Math.abs(s.z) >= 1.96)) return `The ${nominal}% line kept about what it promised.`;
+  return gap > 0 ? `The lines fell short: they promised ${nominal}% and kept ${s.cov}%, ${gap} points less. Days ran wider than the lines said.` : `The lines were wide: they promised ${nominal}% and kept ${s.cov}%, ${-gap} points more. Days ran narrower than the lines said.`;
+}
 export function coverageCard(mx) {
   const c = mx?.coverage; if (!c) return missing('panel.macro.rangecoverage', 'Did the range lines hold?', mx?.errors?.coverage ?? 'Coverage not computed yet.');
   const p = c.pooled, h = (s, nominal) => (s?.n ? `<b class="mono">${s.cov}%</b> <span class="muted">of ${s.n} (promised ${nominal}%, ${sg(s.z, 1)} standard errors)</span>` : '<span class="muted">too few sessions</span>');
   return wrap('panel.macro.rangecoverage', 'Did the range lines hold?', `the forecast range lines as a record: how often each day stayed inside them · ${c.sessions} sessions, ten markets`,
     `<div class="grid g2"><div class="card bv-say"><div class="ch"><span class="lbl">All ten markets pooled</span>${ageNote(c.asOf)}</div>
+<p><b>${esc(coverageVerdict(p.last.hl75, 75))}</b></p>
 <p>The 75th-percentile line held on ${h(p.last.hl75, 75)} of the last ${c.sessions} sessions, and the 50th line on ${h(p.last.hl50, 50)}.</p>
 <p>After a stress day (${esc(c.stressRule)}) the 75th line held on ${h(p.stressed.hl75, 75)}; on calm days ${h(p.calm.hl75, 75)}. (Stress split uses the last ${c.longSessions} sessions so there are enough stress days to count.)</p>
 <p class="muted bv-note">The pooled figure treats ten markets as ten independent samples, but they move together, so its standard-error figure is too small: read the by-market dots for the honest picture. This is a record of the ruler, not a claim about tomorrow. A line promising 75% will miss on one session in four by design; the standard-error figure says whether a gap is bigger than that noise.</p></div>
 <div class="card"><div class="ch"><span class="lbl">By market · the 75th line, last ${c.sessions} sessions</span></div>${coverageRails(c.per)}
 <div class="bv-legend"><span><i class="bv-dot" style="background:var(--gold)"></i>last ${c.sessions} sessions</span><span><i class="bv-dot" style="background:var(--pur2)"></i>after a stress day (8+ days)</span><span><i class="bv-dot" style="background:var(--tx3)"></i>calm days</span></div>
 <p class="muted bv-note">The grey pill is the range of results that would be ordinary noise for a true 75% line over this many sessions.</p></div></div>`,
-    `${chipFor('vol-curve-front', 'The range ruler passes its tests; what it says about direction is nothing.')}<span class="muted">The lines are the production forecaster's own (the same maths the Vol Forecast page draws).</span>`);
+    `${untestedChip('This panel is a running count, not a tested claim. No Evidence Book entry covers it, and it says nothing about direction.')}<span class="muted">The lines are the production forecaster's own (the same maths the Vol Forecast page draws).</span>`);
 }
 
 // ── Connectedness ────────────────────────────────────────────────────────────────────────────────────────────────
