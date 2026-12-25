@@ -15,6 +15,7 @@
 import { INSTRUMENTS, validDate, londonDate, sessionWindow, oiLines } from './replayCore.js';
 import { buildStrengthSeries } from './replayStrength.js';
 import { PAIRS } from './ccyStrengthCore.js';
+import { placedRows } from './oiCaptureLevels.js';                                       // each expiry on the future it settles into, at the capture's own price
 import { readKey as readOiKey } from './core/oi.js';                                   // core reads (layer 1), same parse as before
 import { readDayPlain as readVfDay, readIndex as readVfIndex } from './core/volForecast.js';
 import { viewForecast } from './core/rangeLine.js';   // a stored day is replayed on the line its forecast was made with
@@ -35,6 +36,15 @@ export function shapeBars(values) {
   return out.filter((r, i) => !i || r[0] !== out[i - 1][0]);
 }
 
+/** The history with one market's rows in `only(row, date)` read back from their raw captures (js/oiCaptureLevels.js). readCap(pair, date) missing = the rows as archived. */
+export async function placedHistory(hist, key, readCap, { only = null, every = false } = {}) {
+  if (!key || !hist) return hist;
+  const norm = s => String(s).toLowerCase().replace(/[/_]/g, ''), pk = Object.keys(hist).find(k => k === key || norm(k) === norm(key));
+  if (!pk || !hist[pk]) return hist;
+  const memo = new Map(), one = readCap ? d => { if (!memo.has(d)) memo.set(d, Promise.resolve(readCap(pk, d)).catch(() => null)); return memo.get(d); } : null;
+  return { ...hist, [pk]: await placedRows(hist[pk], pk, { readCap: one, every, only: only ? Object.keys(hist[pk]).filter(d => only(hist[pk][d], d)) : null }) };
+}
+
 /** The per-day OI entries of one instrument, trimmed to what the chart needs, whose capture was saved from `fromMs` to `toMs`. */
 export function oiEntries(hist, key, fromMs, toMs) {
   if (!key || !hist) return { entries: [], first: null, last: null, days: 0 };
@@ -45,7 +55,7 @@ export function oiEntries(hist, key, fromMs, toMs) {
   const dates = Object.keys(per).sort();
   const trim = w => (Array.isArray(w) ? w.slice(0, 8).map(x => ({ strike: num(x.strike), oi: num(x.oi), tier: x.tier ?? null })) : []);
   const entries = dates.map(d => ({ date: d, ...per[d] })).filter(e => Number.isFinite(e.savedAtMs) && e.savedAtMs >= fromMs && e.savedAtMs <= toMs)
-    .map(e => ({ date: e.date, asOf: e.asOf ?? null, savedAtMs: e.savedAtMs, spot: num(e.spot), maxPain: num(e.maxPain), gammaFlip: num(e.gammaFlip), regime: e.regime ?? null,
+    .map(e => ({ date: e.date, asOf: e.asOf ?? null, savedAtMs: e.savedAtMs, spot: num(e.spot), maxPain: num(e.maxPain), gammaFlip: num(e.gammaFlip), regime: e.regime ?? null, rollNote: e.rollNote ?? null, expiry: e.primaryExpiryDate ?? null,
       callWalls: trim(e.callWalls), putWalls: trim(e.putWalls), gexFlips: Array.isArray(e.gexFlips) ? e.gexFlips.slice(0, 2).map(f => ({ price: num(f.price), dir: f.dir ?? null })) : [] }));
   return { entries, first: dates[0] ?? null, last: dates[dates.length - 1] ?? null, days: dates.length };
 }
@@ -114,7 +124,9 @@ export function mountReplay(app, d) {
         readVfDay({ get: d.kvGet }, date, { kvSafe: true, jsonSafe: true }),
         d.selfJson(`/api/desk-run?date=${date}&summary=1`).catch(() => null),
       ]);
-      const oi = oiEntries(hist, I.oi, win.start - 7 * DAY, win.end);
+      // each capture as it was when it was saved: the archive row is re-written through its day with the later price and gap
+      const placed = await placedHistory(hist, I.oi, d.readCap, { every: true, only: r => r?.savedAtMs >= win.start - 7 * DAY && r.savedAtMs <= win.end });
+      const oi = oiEntries(placed, I.oi, win.start - 7 * DAY, win.end);
       // only the lean (long / short / flat) and the tone, never the headline or any size: the headline can carry a trade sentence
       const dawnOut = dawn?.ok && dawn.head ? { date, finishedAt: dawn.finishedAt ?? null, finishedMs: Date.parse(dawn.finishedAt ?? '') || null, tone: dawn.head.tone ?? null, rating: dawn.head.ratings?.[I.key] ?? null } : null;
       return { ok: true, inst: I.key, label: I.label, dp: I.dp, date, win, bars: shapeBars(values), oi: { pair: I.oi, ...oi, error: oiError || (I.oi && !hist ? 'the option store could not be read' : null) }, forecast: forecastOf(viewForecast(fcDoc), I.key), dawn: dawnOut,
@@ -165,7 +177,7 @@ export function mountReplay(app, d) {
     return cached(`notable|${I.key}`, 3 * HOUR, async () => {
       const to = now(), [dv, hist, rel] = await Promise.all([
         d.fetchRange(I.oanda, 'D', iso(to - 200 * DAY), iso(to)), I.oi ? oiHist().catch(() => null) : null, d.selfJson('/api/release-reactions').catch(() => null)]);
-      const { entries } = oiEntries(hist, I.oi, 0, to + DAY);
+      const { entries } = oiEntries(await placedHistory(hist, I.oi, d.readCap), I.oi, 0, to + DAY);
       const n = notableDays(shapeBars(dv), entries);
       const releases = [...(rel?.live ?? []), ...(rel?.recent ?? [])].filter(r => Number.isFinite(r?.ms) && r.ms < to).sort((a, b) => b.ms - a.ms)
         .filter((r, i, a) => a.findIndex(x => x.ms === r.ms && x.event === r.event) === i).slice(0, 8).map(r => ({ ms: r.ms, country: r.country ?? null, event: r.event ?? null }));

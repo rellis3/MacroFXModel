@@ -9,7 +9,7 @@
  *              levels exist from that moment, never before); touches are counted only from that moment. The unit is used only when the forecast was computed by the open or within the first hour of the London day (FORECAST_GRACE_MS).
  *   GHOSTS     only EARLIER days than the one shown (never a later one), with a unit, and optionally only days with the same OI regime or the same side of the gamma flip.
  *   TOUCHES    a level counts as touched when a 15-minute bar's range includes it. Beside each real count sits the SAME level mirrored to the other side of the
- *              open (the placebo), so the by-chance rate is on the page. Walls were tested against that mirror and found no pull (Evidence Book: wall-placebo, null).
+ *              price at the moment the levels appeared (the placebo), so the by-chance rate is on the page. Walls were tested against that mirror and found no pull (Evidence Book: wall-placebo, null).
  *
  * DESCRIPTION ONLY: it shows where price was against the levels, not where it will go.
  */
@@ -71,15 +71,17 @@ export function buildDay(date, rows, { entries = [], fc = null, today = null, wi
   let hi = -Infinity, lo = Infinity; for (const b of r) { if (b[2] > hi) hi = b[2]; if (b[3] < lo) lo = b[3]; }
   // the capture in force by the end of the day: saved during the day it counts from its saved time, saved earlier it counts from the open
   const e = activeOi(entries, win.end - 1);
-  const fresh = e && e.savedAtMs >= win.start - 4 * 864e5 ? e : null;
+  const fresh = e && e.savedAtMs >= win.start - 4 * 864e5 && !(e.expiry && e.expiry < date) ? e : null;   // nor a book whose expiry has already ended
   const from = fresh ? Math.max(openT, fresh.savedAtMs) : null;   // ms, absolute: levels exist (and touches count) from here
   let levels = [], touches = [];
   if (fresh) {
     levels = oiLines(fresh, { walls: 3, near: 0.03 }).filter(l => fin(l.price)).map(l => ({ type: l.type, tier: l.tier ?? null, price: round(l.price, 5), y: round(toUnits(l.price, open, unitPct), 3) }));
     const after = r.filter(b => b[0] + STEP_MS > from);
+    // the by-chance twin sits the same distance the other side of the price WHEN THE LEVELS APPEAR (the open only if they were out by then)
+    const at = r.filter(b => b[0] + STEP_MS <= from).at(-1)?.[4] ?? open;
     for (const l of levels) {
-      if (!SCORED.has(l.type) || !(Math.abs(l.y) <= TOUCH_MAX_UNITS) || !after.length) continue;
-      const mirror = 2 * open - l.price, hit = p => after.some(b => b[3] <= p && p <= b[2]);
+      if (!SCORED.has(l.type) || !(Math.abs(toUnits(l.price, open, unitPct) - toUnits(at, open, unitPct)) <= TOUCH_MAX_UNITS) || !after.length) continue;
+      const mirror = 2 * at - l.price, hit = p => after.some(b => b[3] <= p && p <= b[2]);
       touches.push({ type: l.type, y: l.y, hit: hit(l.price), mHit: hit(mirror) });
     }
   }
@@ -167,7 +169,7 @@ export function makeFrames(focus, ghosts, { stepMs = STEP_MS } = {}) {
   return frames;
 }
 
-/** The touch table over every day held: real levels against the same levels mirrored through the open (the by-chance rate), with 95% intervals. */
+/** The touch table over every day held: real levels against the same levels mirrored through the price when they appeared (the by-chance rate), with 95% intervals. */
 export function touchSummary(days, { upTo = null } = {}) {
   const rows = (days ?? []).filter(d => !d.partial && (!upTo || d.date < upTo)), t = rows.flatMap(d => d.touches ?? []);
   const nDays = rows.filter(d => (d.touches ?? []).length).length, n = t.length;
@@ -208,7 +210,7 @@ export function captionFor(frames, i, extra) {
 export function touchSentence(s) {
   if (!s || !s.n) return 'No scored levels in the days held, so there is no touch count to show.';
   const pc = v => `${Math.round(v)}%`;
-  const base = `Over ${s.nDays} earlier days, ${s.real.k} of ${s.n} option levels within one range of the open were touched (${pc(s.real.p)}, 95% interval ${pc(s.real.lo)} to ${pc(s.real.hi)}); the same levels mirrored to the other side of the open were touched ${pc(s.mirror.p)} (${pc(s.mirror.lo)} to ${pc(s.mirror.hi)}).`;
+  const base = `Over ${s.nDays} earlier days, ${s.real.k} of ${s.n} option levels within one range of the price when they appeared were touched (${pc(s.real.p)}, 95% interval ${pc(s.real.lo)} to ${pc(s.real.hi)}); the same levels mirrored to the other side of that price were touched ${pc(s.mirror.p)} (${pc(s.mirror.lo)} to ${pc(s.mirror.hi)}).`;
   const tail = s.overlap ? ' The intervals overlap, so there is no sign that these levels are touched more than equally distant empty prices.' : ' The intervals do not overlap; read that against the Evidence Book, which found no pull toward walls.';
   return `${base}${tail}${s.enough ? '' : ` Only ${s.nDays} days are held, which is a small sample: treat the percentages as rough.`} Levels on one day are not independent of each other.`;
 }

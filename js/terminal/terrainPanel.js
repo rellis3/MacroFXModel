@@ -81,6 +81,7 @@ export async function terrainKeys(J) {
 export async function mountTerrain(root, J, state = {}, { idOf = k => k, nameOf = id => id } = {}) {
   const cv = root.querySelector('#tr-cv'), leg = root.querySelector('#tr-leg'), exp = root.querySelector('#tr-exp'), nm = root.querySelector('#tr-name');
   if (!cv) return;
+  if (nm?.dataset) nm.dataset.market = state.id ?? '';   // the replay buttons on this card open this market
   let store; try { store = await loadStore(J); } catch (e) { cv.style.display = 'none'; leg.innerHTML = globalThis.loadFail.html('Options terrain', e, { inline: true }); if (nm) nm.textContent = nameOf(state.id); return; }
   const keys = Object.keys(store).filter(k => store[k] && store[k].spot > 0);
   const sym = keys.find(k => idOf(k) === state.id) ?? null;

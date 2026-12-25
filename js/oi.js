@@ -12,6 +12,7 @@ import { charmVannaExposure, gexFlipPrice, gexFlipCrossings } from './gammaGreek
 import { fullBookGex } from './fullBookGex.js';
 import { gexLadder } from './gexLadder.js';
 import { rippleBook } from './rippleBook.js';
+import { expiryBasis, headerColumns, basisWords } from './oiExpiryBasis.js';
 import { expectedMove, expectedMoveFromStraddle, ivTermStructure, ivDynamics, riskReversal, vannaState } from './ivMetrics.js';
 import { lessonLinkHTML } from './lessonLinks.js';
 
@@ -926,20 +927,23 @@ export function oiMatrixTermStructure(raw, minOI = 1) {
 // (one parse) and mirrors the basis/inversion the single-expiry parse applies. Drops
 // strikes below minOI per expiry and expiries with < 2 real strikes. Returns
 // [{ dte, code, strikes, calls, puts }] or null for the simple (non-matrix) format.
-export function oiMatrixExpiryLegs(raw, { basis = 0, inverted = false, minOI = 1 } = {}) {
+// `cols` (js/oiExpiryBasis.js, optional) places each expiry with its own future's basis, its real days to expiry and its own IV; without it every
+// expiry takes the one basis, which is what the bots' callers do.
+export function oiMatrixExpiryLegs(raw, { basis = 0, inverted = false, minOI = 1, cols = null } = {}) {
   const parsed = _matrixRows(raw);
   if (!parsed) return null;
-  const shift = s => basis !== 0 ? (inverted ? 1 / s - basis : s - basis) : s;
   const nExp = Math.max(0, ...parsed.rows.map(r => (Array.isArray(r.cp) ? r.cp.length : 0)));
   const legs = [];
   for (let e = 0; e < nExp; e++) {
+    const col = cols?.[e] ?? null, b = Number.isFinite(col?.basis) ? col.basis : basis;
+    const shift = s => b !== 0 ? (inverted ? 1 / s - b : s - b) : s;
     const strikes = [], calls = [], puts = [];
     for (const r of parsed.rows) {
       const c = Math.abs(r.cp[e]?.[0] ?? 0), p = Math.abs(r.cp[e]?.[1] ?? 0);
       if (c + p < minOI) continue;
       strikes.push(shift(r.strike)); calls.push(c); puts.push(p);
     }
-    if (strikes.length >= 2) legs.push({ dte: parsed.dtes[e] ?? null, code: parsed.codes?.[e] ?? null, strikes, calls, puts });
+    if (strikes.length >= 2) legs.push({ dte: col?.dte ?? parsed.dtes[e] ?? null, code: parsed.codes?.[e] ?? col?.code ?? null, strikes, calls, puts, ...(col ? { und: col.und, basis: b, atmIv: col.iv } : {}) });
   }
   return legs.length ? legs : null;
 }
@@ -1434,6 +1438,55 @@ export function oiGexLadder(inst) {
   return _gexLadderFromBook(inst, b, basis, inverted);
 }
 
+// Which future each expiry of a stored entry settles into, and that future's own basis (js/oiExpiryBasis.js). A result already worked out with more to go on
+// (another capture's carry) travels on the entry as `expiryBasis`; otherwise it is read from the capture here, once per entry and basis.
+const _expBasis = new WeakMap();
+export function oiExpiryBasis(inst) {
+  if (!inst?.rawOI || inst.oneBasis) return null;   // oneBasis: a forward-recorded reader keeps the single basis its record started on
+  if (inst.expiryBasis?.cols && inst.expiryBasis.forBasis === inst.basis) return inst.expiryBasis;
+  const hit = _expBasis.get(inst); if (hit && hit.basis === inst.basis && hit.raw === inst.rawOI) return hit.r;
+  let r = null;
+  try {
+    r = expiryBasis({ pair: inst.pair || '', rawOI: inst.rawOI, rawIVTerm: inst.rawIVTerm || '', basis: inst.basis, spot: inst.spot, savedAtMs: inst.savedAtMs,
+      atMs: [inst.basisAt, inst.basisAtMs, inst.savedAtMs].find(Number.isFinite), carry: inst.basisCarry ?? null });
+  } catch { r = null; }
+  _expBasis.set(inst, { basis: inst.basis, raw: inst.rawOI, r });
+  return r;
+}
+
+/**
+ * The entry as a PICTURE should show it: every single-expiry level (walls, max pain, flips) moved onto the basis of the future its own expiry settles into.
+ * When the capture does not settle which future the quote was on, nothing moves (only the days to expiry are corrected). Display and replay only: the stored entry, which the bots' plan is built from, is not touched.
+ */
+export function oiPlacedByFuture(inst, r = oiExpiryBasis(inst)) {
+  if (!inst || !r?.cols?.length || inst.expiryBasis?.placed) return inst;
+  const b0 = Number.isFinite(inst.basis) ? inst.basis : 0, raw = headerColumns(inst.rawOI);
+  const colOf = (code, dte) => { let i = code ? raw.findIndex(h => h.code === code) : -1; if (i < 0) i = raw.findIndex(h => h.dte === dte); return r.cols[i] ?? null; };
+  const pc = r.cols[inst.primaryExpiry?.index] ?? colOf(inst.primaryExpiry?.code, inst.dte), bp = pc?.basis ?? b0;
+  const by = d => v => (Number.isFinite(v) && v > 0 ? v + d : v);
+  const out = _shiftLevels(inst, by(b0 - bp), e => by(b0 - (colOf(e.code, e.dte)?.basis ?? b0)));
+  out.expectedMove = inst.expectedMove;   // measured from today's price, not from a strike
+  // days to expiry counted to the expiry date (QuikStrike rounds an index or gold expiry up a day)
+  const dated = e => (e && typeof e === 'object' ? { ...e, dte: colOf(e.code, e.dte)?.dte ?? e.dte } : e);
+  if (Array.isArray(out.perExpiry)) out.perExpiry = out.perExpiry.map(dated);
+  if (out.dayExpiry) out.dayExpiry = dated(out.dayExpiry);
+  if (pc && Number.isFinite(pc.dte)) { if (inst.dte === inst.primaryExpiry?.dte) out.dte = pc.dte; if (out.primaryExpiry) out.primaryExpiry = { ...out.primaryExpiry, dte: pc.dte }; }
+  if (bp !== b0) out.basis = bp;
+  if (bp !== b0 && Number.isFinite(inst.spot)) { const f = inst.spot + bp; out.futures = futuresIsInverted(inst.pair || '') ? 1 / f : f; }
+  out.expiryBasis = { ...r, forBasis: out.basis, placed: true };
+  return out;
+}
+
+/** The date the main expiry stops ('YYYY-MM-DD'), from the Settlements table or its contract code; null when the capture does not say. */
+export const oiExpiryDate = inst => oiExpiryBasis(inst)?.cols?.[inst?.primaryExpiry?.index]?.expiry ?? null;
+
+/** What to add to an archived summary's levels to put its main expiry on its own future ({ d, dte, note }), kept beside them; null for a market this does not cover. */
+export function oiExpiryShift(inst) {
+  const r = oiExpiryBasis(inst); if (!r?.cols?.length) return null;
+  const p = oiPlacedByFuture(inst, r), b = v => (Number.isFinite(v) ? v : 0);
+  return { d: b(inst.basis) - b(p.basis), dte: p.dte ?? null, note: basisWords(r, inst.basis, inst.spot) || null };
+}
+
 // The whole book as per-expiry legs in pair terms, each with its own ATM IV — the one input both the
 // strike ladder and the ripple book are built from, so they can never describe different books.
 export function oiBookLegs(inst) {
@@ -1441,7 +1494,8 @@ export function oiBookLegs(inst) {
   const pair = inst.pair || '';
   const spot = inst.spot, flat = oiFlatVol(pair), mult = oiContractSize(pair);
   const pts = (inst.ivTermStructure?.points || []).filter(p => p && p.iv > 0 && Number.isFinite(p.dte));
-  const atmFor = dte => {
+  const atmFor = (dte, own) => {
+    if (own > 0) return own / 100;   // this expiry's own row in the Settlements table, matched by contract code
     if (!pts.length || !Number.isFinite(dte)) return flat;
     return pts.slice().sort((a, b) => Math.abs(a.dte - dte) - Math.abs(b.dte - dte))[0].iv / 100;
   };
@@ -1452,7 +1506,7 @@ export function oiBookLegs(inst) {
   // 100× away from spot and no profile built (found 2026-12-07 by the OI Replay). priceScale 1 (every other market) is a no-op.
   const _ps = oiSpec(pair)?.priceScale ?? 1;
   const rawOI = inst.rawOI && _ps !== 1 ? oiScaleRawPrices(inst.rawOI, 'matrix', _ps) : inst.rawOI;
-  let legs = rawOI ? oiMatrixExpiryLegs(rawOI, { basis, inverted, minOI: inst.minOI ?? 1 }) : null;
+  let legs = rawOI ? oiMatrixExpiryLegs(rawOI, { basis, inverted, minOI: inst.minOI ?? 1, cols: oiExpiryBasis(inst)?.cols }) : null;
   if (legs && inst.cpSwapped) legs = legs.map(l => ({ ...l, calls: l.puts, puts: l.calls }));
   if (!legs || !legs.length) {
     const gp = (inst.gexProfile || []).filter(r => Number.isFinite(r.strike));
@@ -1460,7 +1514,7 @@ export function oiBookLegs(inst) {
     legs = [{ dte: inst.dte ?? null, code: inst.primaryExpiry?.code ?? null,
       strikes: gp.map(r => r.strike), calls: gp.map(r => r.callOI || 0), puts: gp.map(r => r.putOI || 0) }];
   }
-  for (const l of legs) l.sigma = atmFor(l.dte);
+  for (const l of legs) l.sigma = atmFor(l.dte, l.atmIv);
   const near = legs.slice().sort((a, b) => (a.dte ?? 1e9) - (b.dte ?? 1e9))[0];
   return { legs, near, spot, flat, mult, pts };
 }
@@ -1533,6 +1587,11 @@ export function oiReprojectBasis(inst, { newBasis, newSpot, newFutures } = {}) {
   if (Number.isFinite(newFutures)) out.futures = newFutures;
   if (Math.abs(d) < 1e-12) return out;   // futures/spot updated, no level move
   const sh = (v) => Number.isFinite(v) && v > 0 ? v - d : v;   // 0 = no level: never shift it into a fake price
+  return _shiftLevels(out, sh, () => sh);
+}
+// Every stored level of an entry moved by `sh`; a per-expiry record by its own shOf(record).
+function _shiftLevels(inst, sh, shOf) {
+  const out = { ...inst };
   const shWalls = (a) => Array.isArray(a) ? a.map(w => ({ ...w, strike: sh(w.strike) })) : a;
   out.maxPain = sh(inst.maxPain); out.callWall = sh(inst.callWall); out.putWall = sh(inst.putWall);
   out.gammaFlip = sh(inst.gammaFlip); out.gexFlip = sh(inst.gexFlip);
@@ -1541,14 +1600,14 @@ export function oiReprojectBasis(inst, { newBasis, newSpot, newFutures } = {}) {
   out.gexProfile = shWalls(inst.gexProfile);
   if (Array.isArray(inst.clusters)) out.clusters = inst.clusters.map(c => ({ ...c, center: sh(c.center) }));
   if (Array.isArray(inst.gexFlips)) out.gexFlips = inst.gexFlips.map(f => ({ ...f, price: sh(f.price) }));
-  if (Array.isArray(inst.perExpiry)) out.perExpiry = inst.perExpiry.map(e => ({ ...e, maxPain: sh(e.maxPain), callWall: sh(e.callWall), putWall: sh(e.putWall) }));
+  if (Array.isArray(inst.perExpiry)) out.perExpiry = inst.perExpiry.map(e => { const s = shOf(e); return { ...e, maxPain: s(e.maxPain), callWall: s(e.callWall), putWall: s(e.putWall) }; });
   if (inst.expectedMove) out.expectedMove = { ...inst.expectedMove, upper: sh(inst.expectedMove.upper), lower: sh(inst.expectedMove.lower) };
   if (inst.greeksFlow) out.greeksFlow = { ...inst.greeksFlow, charmFlip: sh(inst.greeksFlow.charmFlip), vannaFlip: sh(inst.greeksFlow.vannaFlip) };
   if (inst.dayExpiry && typeof inst.dayExpiry === 'object') {
-    const de = inst.dayExpiry;
-    out.dayExpiry = { ...de, maxPain: sh(de.maxPain), callWall: sh(de.callWall), putWall: sh(de.putWall),
-      gammaFlip: sh(de.gammaFlip), gexFlip: sh(de.gexFlip),
-      callWalls: shWalls(de.callWalls), putWalls: shWalls(de.putWalls), gexProfile: shWalls(de.gexProfile) };
+    const de = inst.dayExpiry, s = shOf(de), sw = a => Array.isArray(a) ? a.map(w => ({ ...w, strike: s(w.strike) })) : a;
+    out.dayExpiry = { ...de, maxPain: s(de.maxPain), callWall: s(de.callWall), putWall: s(de.putWall),
+      gammaFlip: s(de.gammaFlip), gexFlip: s(de.gexFlip),
+      callWalls: sw(de.callWalls), putWalls: sw(de.putWalls), gexProfile: sw(de.gexProfile) };
   }
   return out;
 }
@@ -2661,6 +2720,12 @@ export async function buildOIEntry({
       callWalls: callWalls.slice(0, 8), putWalls: putWalls.slice(0, 8), pcRatio };
   }
   if (Object.keys(priorExpiries).length) inst.expiries = priorExpiries;
+  // How fast this market's futures gap grows per day, for the next roll (js/oiExpiryBasis.js): when the book moves to a new contract before the quote does, the
+  // capture alone cannot say which future the price came from; last week's rate can. Additive: no level above uses it.
+  try {
+    const c = expiryBasis({ pair, rawOI: _compactOI, rawIVTerm: rawIVTerm || '', basis: inst.basis, spot, atMs: inst.basisAt, savedAtMs: inst.savedAtMs, carry: priorEntry?.basisCarry ?? null }).carry;
+    if (Number.isFinite(c)) inst.basisCarry = c;
+  } catch { /* the entry stands without it */ }
   return { inst, parsed, maxPain, basis, basisClamped, primaryExpiry, ivPasteHint,
            futuresEff, dteEff };
 }

@@ -6,7 +6,7 @@
  */
 import { openPlayer } from './replayPlayer.js';
 import { smileStage } from './smileDraw.js';
-import { instFromLabel } from './ghostWalk.js';
+import { cardMarket, refuse, notCovered } from './ghostWalk.js';
 import { chartToPng, saveBlob } from './exportView.js';
 import * as S from '../smileCore.js';
 import { SYMS, INTRA_SYMS, SYM_OF_INST, symFromWord } from '../smileCore.js';
@@ -66,7 +66,7 @@ export function mountSmile({ doc = document, win = window, fetchJson = J } = {})
     catch (e) { note(`The IV smile replay could not open: ${e.message}`); return false; }
   }
   async function onClick(e) {
-    const o = e.target.closest?.('[data-smv-open]'); if (o) { open(SYM_OF_INST[instFromLabel(doc.getElementById('tr-name')?.textContent)] ?? 'SPX', 'eod', o); return; }
+    const o = e.target.closest?.('[data-smv-open]'); if (o) { const k = cardMarket(doc), s = SYM_OF_INST[k]; if (s) open(s, 'eod', o); else refuse(doc, win, notCovered('The IV smile replay', k, [...new Set(Object.keys(SYM_OF_INST))])); return; }
     const b = e.target.closest?.('[data-smv-ex]'); if (!b || !current) return;
     if (b.dataset.smvEx === 'csv') { const ok = saveBlob(new win.Blob([S.csv(current.frames)], { type: 'text/csv;charset=utf-8' }), `iv-smile-${current.extra.sym}-${current.extra.mode}.csv`, doc, win); note(ok ? 'Saved the smiles as a CSV file.' : 'The browser blocked the download.'); return; }
     const svg = doc.querySelector('#rpv-stage .smv-svg'); const blob = svg ? await chartToPng(svg, win, doc) : null;

@@ -4,10 +4,10 @@
 // gauge frames carry the day's price change, the words describe and never advise, and the route is read-only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildOiDays, adrBefore, terrainScale, dayFrames, recentCandles, levelsInRange, terrainCaption, levelOf, walkLevel, tally, tallySentence, walkCaption, gaugeFrames, gaugeCaption, coverage, HORIZON, LEVEL_KINDS } from './oiTimeCore.js';
+import { buildOiDays, adrBefore, terrainScale, dayFrames, recentCandles, levelsInRange, terrainCaption, levelOf, walkLevel, walkWindow, sameExpiry, tally, tallySentence, walkCaption, gaugeFrames, gaugeCaption, coverage, HORIZON, LEVEL_KINDS } from './oiTimeCore.js';
 import { mountOiTime } from './oiTimeRoutes.js';
 
-/** n weekdays from 2026-09-01: a capture each day (spot drifts, walls around it, DTE counting 8..0 and restarting) and a daily candle. */
+/** n weekdays from 2026-09-01: a capture each day (spot drifts, walls around it, DTE counting to an expiry every fourth Wednesday) and a daily candle. */
 function series(n, { drift = (k) => Math.sin(k / 5) * 40 } = {}) {
   const per = {}, candles = []; let t = Date.parse('2026-09-01T12:00:00Z'), k = 0;
   while (Object.keys(per).length < n) {
@@ -16,7 +16,7 @@ function series(n, { drift = (k) => Math.sin(k / 5) * 40 } = {}) {
     const spot = 1000 + drift(k), c = spot + (k % 2 ? 6 : -6);
     per[date] = { asOf: date, savedAtMs: Date.parse(`${date}T06:45:00Z`), spot, maxPain: spot + 10, gammaFlip: spot - 8, gexFlips: [{ price: spot - 12, dir: 'down' }],
       callWalls: [{ strike: spot + 30, oi: 500 + k, tier: 'strong' }, { strike: spot + 60, oi: 300, tier: 'weak' }], putWalls: [{ strike: spot - 30, oi: 400, tier: 'strong' }],
-      pcRatio: 0.8 + (k % 7) / 10, totalCallOI: 90000, totalPutOI: 80000 + k * 100, gex: k % 2 ? 1e6 : -1e6, regime: 'pin', primaryDTE: 8 - (k % 9) };
+      pcRatio: 0.8 + (k % 7) / 10, totalCallOI: 90000, totalPutOI: 80000 + k * 100, gex: k % 2 ? 1e6 : -1e6, regime: 'pin', primaryDTE: (() => { let e = Date.parse('2026-09-09T12:00:00Z'); while (e < Date.parse(`${date}T12:00:00Z`)) e += 28 * 864e5; return Math.round((e - Date.parse(`${date}T12:00:00Z`)) / 864e5); })() };
     candles.push([Date.parse(`${date}T00:00:00Z`), spot - 3, spot + 14, spot - 14, c]);
     k++;
   }
@@ -64,6 +64,15 @@ test('matching the level on a later day uses the contracts near that strike, or 
   const gone = d.map((x, i) => (i === 14 ? { ...x, calls: [] } : x)); assert.equal(walkLevel(gone, 12, 'call').steps[1].oi, null);
 });
 
+test('a level is followed only until its own expiry, and the next expiry\'s open interest is not read as its own', () => {
+  const d = days(40), i = d.findIndex(x => x.date === '2026-10-01'), w = walkLevel(d, i, 'call');   // the 7 October expiry
+  assert.equal(w.start.expiry, '2026-10-07'); assert.equal(w.ended, true); assert.equal(w.steps.at(-1).date, '2026-10-07'); assert.equal(w.steps.at(-1).dte, 0); assert.equal(w.steps.length, 4);
+  assert.equal(walkWindow(d, i).length, 4); assert.equal(walkWindow(d, d.length - 1), null, 'still running');
+  const other = d.map((x, k) => (k === i + 1 ? { ...x, dte: 40 } : x)), s = walkLevel(other, i, 'call'); assert.equal(s.steps[0].oi, null); assert.equal(s.steps[0].other, true); assert.match(walkCaption(s, 0), /another expiry/);
+  assert.equal(sameExpiry({ date: '2026-12-15', dte: 4 }, { date: '2026-12-16', dte: 2 }), true, 'a day of rounding on the older rows'); assert.equal(sameExpiry({ date: '2026-12-18', dte: 0 }, { date: '2026-12-21', dte: 11 }), false);
+  const g = gaugeFrames(d), k = g.findIndex(f => f.data.date === '2026-10-08'); assert.equal(g[k].data.moved, true); assert.match(gaugeCaption(g, k, { label: 'NQ' }), /different expiry/);
+});
+
 test('the tally scores real levels against the SAME distance on the other side of the start spot, with Wilson intervals', () => {
   const d = days(100), t = tally(d);
   assert.ok(t.starts > 30 && t.enough); assert.ok(t.all.n > 30 && t.all.real.n === t.all.n && t.all.mirror.n === t.all.n);
@@ -83,7 +92,7 @@ test('the tally needs a full horizon after each start day and ignores levels far
 
 test('gauge frames carry the day price change; only days with a ratio; the words say CME open interest, not COT', () => {
   const d = days(20), f = gaugeFrames(d); assert.equal(f.length, d.length); assert.equal(f[0].data.chg, null, 'no previous close for the first day'); assert.ok(Number.isFinite(f[3].data.chg));
-  const cap = gaugeCaption(f, 5, { label: 'Nasdaq 100' }); assert.match(cap, /puts for every call/); assert.match(cap, /not COT/); assert.match(cap, /percentile/);
+  const cap = gaugeCaption(f, 5, { label: 'Nasdaq 100' }); assert.match(cap, /puts for every call/); assert.match(cap, /not COT/); assert.match(cap, /expiry of Nasdaq 100/); assert.match(cap, /not the whole book/); assert.doesNotMatch(cap, /percentile/, 'no rank across different expiries');
   assert.equal(gaugeFrames(d.map(x => ({ ...x, pc: null }))).length, 0);
 });
 

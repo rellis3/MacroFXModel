@@ -15,14 +15,15 @@
  *
  * Pure apart from buildOIEntry being async: no fetch (skipLiveQuote), no clock. Tested in js/oiReplay.test.mjs.
  */
-import { buildOIEntry, oiBookLegs, buildGexProfile, futuresIsInverted, oiFuturesTermsPrice, oiScaleRawPrices, oiSpec } from './oi.js';
+import { oiBookLegs, oiExpiryBasis, buildGexProfile, futuresIsInverted, oiFuturesTermsPrice, oiScaleRawPrices, oiSpec } from './oi.js';
 import { gammaFlip as gammaFlipOf } from './gammaFlow.js';
 import { buildOiProfile } from './oiProfile.js';
 import { oiStoreToLevels } from './oiConfluence.js';
 import { cmeBookContracts } from './hedgingBooks.js';
 import { hedgingScenario } from './hedgingScenario.js';
+import { buildPlaced, buildPlacedNear } from './oiCaptureLevels.js';
 
-export const VERSION = 'oi-replay-4';
+export const VERSION = 'oi-replay-5';   // 5: each expiry on its own future's basis, days to expiry counted to the expiry date
 export const WINDOW_SIG = 3.5;   // ±3.5 one-day σ around the capture spot: a little past the Profile's ±3σ, so a big day still has its lines
 const r8 = v => (Number.isFinite(v) ? +(+v).toPrecision(8) : null);
 const r3 = v => (Number.isFinite(v) ? Math.round(v * 1000) / 1000 : null);
@@ -69,7 +70,7 @@ export function positioning(cap, inst, { lo = -Infinity, hi = Infinity, near = I
   const raw = cap.rawChg && ps !== 1 ? oiScaleRawPrices(cap.rawChg, 'matrix', ps) : cap.rawChg;
   const m = parseMatrixHeader(raw);
   if (!m || !m.rows.length) return [];
-  const dtes = m.dtes.length ? m.dtes : (parseMatrixHeader(cap.rawOI)?.dtes || []);
+  const cols = oiExpiryBasis(inst)?.cols ?? [], dtes = cols.length ? cols.map(c => c.dte) : m.dtes.length ? m.dtes : (parseMatrixHeader(cap.rawOI)?.dtes || []);
   const out = [];
   for (const r of m.rows) {
     let c = 0, p = 0;
@@ -120,18 +121,14 @@ export function bookIdOf(tag) {
 
 /**
  * cap: one market's archived capture ({ rawOI, rawChg, rawVol, rawIV, rawIVTerm, spot, futures, basis, dte, savedAtMs }).
- * opts: { sym (the store key, 'EUR/USD' / 'NAS100_USD'), sigmaPct (that day's forecast one-day σ in %, or null), windowSig }
+ * opts: { near ({ date, readCap, dates }: the captures around it, asked only in a roll week the capture cannot settle alone), sym (the store key, 'EUR/USD' / 'NAS100_USD'), sigmaPct (that day's forecast one-day σ in %, or null), windowSig }
  * Returns { spot, dayMove, dayMoveSource, regime, strongBook, books, savedAtMs, lines } or { error }.
  */
-export async function replayOiDay(cap, { sym, sigmaPct = null, windowSig = WINDOW_SIG, dteMin = null, dteMax = null, wallSide = 'price' } = {}) {
+export async function replayOiDay(cap, { sym, sigmaPct = null, windowSig = WINDOW_SIG, dteMin = null, dteMax = null, wallSide = 'price', near = null } = {}) {
   if (!cap?.rawOI) return { error: 'no OI ladder in the capture' };
-  const entry = await buildOIEntry({
-    pair: sym, rawOI: cap.rawOI, rawChg: cap.rawChg || '', rawVol: cap.rawVol || '', rawIV: cap.rawIV || '', rawIVTerm: cap.rawIVTerm || '',
-    dteRaw: Number.isFinite(cap.dte) ? cap.dte : NaN, spotRaw: Number.isFinite(cap.spot) ? cap.spot : NaN, futuresRaw: Number.isFinite(cap.futures) ? cap.futures : NaN,
-    manualFutures: Number.isFinite(cap.futures), skipLiveQuote: true,
-  });
-  if (!entry || entry.error || !entry.inst?.spot) return { error: entry?.error || 'the capture did not build' };
-  const inst = entry.inst; inst.pair = inst.pair || sym;
+  const built = await (near ? buildPlacedNear(cap, sym, near.date, near) : buildPlaced(cap, sym));   // the live build, each expiry on the basis of the future it settles into (js/oiExpiryBasis.js)
+  if (built.error) return { error: built.error };
+  const inst = built.inst;
   // no forecast that day: the options' own one-day move (ATM IV / √252, the term point nearest 7 DTE when there is no smile), as the oi-level-map
   // replay does. NOT inst.refMove, which is the move to the PRIMARY expiry (NQ: ±2,300 points to a 6-week expiry) and would draw a month's window.
   let dayMove = sigmaPct > 0 ? inst.spot * sigmaPct / 100 : null, dmSrc = dayMove ? 'forecast' : null;
@@ -205,7 +202,7 @@ export async function replayOiDay(cap, { sym, sigmaPct = null, windowSig = WINDO
       settles: Object.fromEntries((hdr?.und || []).filter(u => u.settle > 0).map(u => [u.code, u.settle])) },
     spot: r8(prof.spot), dayMove: r8(rm), dayMoveSource: dmSrc ?? 'implied move to the primary expiry (no forecast or IV that day)', regime: prof.regime ?? null,
     strongBook: prof.book?.id ?? null, books: (prof.book?.buckets || []).map(b => ({ id: b.id, label: b.label, share: b.share })),
-    wallSide: wallSide === 'book' ? 'book' : 'price',
+    wallSide: wallSide === 'book' ? 'book' : 'price', rollNote: built.note || null,   // which future the expiries sit on, or that the capture cannot say
     savedAtMs: Number.isFinite(cap.savedAtMs) ? cap.savedAtMs : null, dteRange: ranged ? [Number.isFinite(dteMin) ? dteMin : null, Number.isFinite(dteMax) ? dteMax : null] : null,
     expiries: (oiBookLegs(inst)?.legs || []).map(l => l.dte).filter(Number.isFinite).sort((a, b) => a - b), lines,
   };

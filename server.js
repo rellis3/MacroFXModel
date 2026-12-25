@@ -47,7 +47,7 @@ import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _cor
 import { readDoc as _coreCblRead } from './js/core/cbLanguage.js';   // the one door to the central-bank reads (raw text, each page its own parse)
 import { readKey as _coreCotRead } from './js/core/cot.js';   // the one door to the COT stores (raw text, each reader its own parse)
 import { gammaCode as _gammaCode } from './js/gammaWords.js';
-import { readStore as _coreOiRead, readKey as _coreOiReadKey, readStoreWhole as _coreOiReadWhole } from './js/core/oi.js';
+import { readStore as _coreOiRead, readKey as _coreOiReadKey, readStoreWhole as _coreOiReadWhole, readRawDay as _coreOiRawDay } from './js/core/oi.js';
 import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/macroSeries.js';
 import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef, readDayPlain as _coreVfDay, readSessionPlain as _coreVfSession, readHitRates as _coreVfHit } from './js/core/volForecast.js';
 import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
@@ -429,7 +429,7 @@ import { ladderLegs as _tierLadderLegs, czLegs as _tierCzLegs } from './js/oiTie
 import { createSrZones } from './js/srZonesRoutes.js';
 import { bookFresh as _srzBookFresh, londonDay as _srzLondonDay } from './js/srZones.js';   // OI Profile paste: gpsince only for a same-morning capture   // S/R zones export (side by side with OI tiers; display only)
 import { sessionState as _irSessionState, reforecast as _irReforecast, morningLevels as _irMorning } from './js/intradayRange.js';
-import { oiGexLadder as _oiGexLadder, computeExpiryLevels as _oiComputeExpiry, oiMatrixExpiryLegs as _oiMatrixLegs, oiFlatVol as _oiFlatVol, oiFuturesTermsPrice as _oiFutPx, futuresIsInverted as _oiFutInverted } from './js/oi.js';
+import { oiGexLadder as _oiGexLadder, computeExpiryLevels as _oiComputeExpiry, oiMatrixExpiryLegs as _oiMatrixLegs, oiFlatVol as _oiFlatVol, oiFuturesTermsPrice as _oiFutPx, futuresIsInverted as _oiFutInverted, oiExpiryShift as _oiExpiryShift, oiPlacedByFuture as _oiPlaced, oiExpiryDate as _oiExpiryDate } from './js/oi.js';
 import { buildTradesText as _oiTradesText } from './js/oiTradesExport.js';   // OI bot zones → TradingView block (pine/OI Bot Trades.pine)
 import { emptyBook as _oiShadowEmptyBook, syncPlan as _oiShadowSyncPlan, stepBar as _oiShadowStepBar, summarize as _oiShadowSummarize } from './js/oiShadowExec.js';   // CME-vs-Cboe OI plan paper-trader (forward test, no orders)
 import { INTRADAY_SYMS as _CBOE_INTRA_SYMS, INTRADAY_FIELDS as _CBOE_INTRA_FIELDS, slimSnapshot as _cboeSlimSnapshot, volumeBetween as _cboeVolumeBetween, flowByStrike as _cboeFlowByStrike } from './js/cboeIntraday.js';
@@ -29518,9 +29518,11 @@ function _oiHistorySummary(inst) {
     // Minimal near-vs-far tenor split: was today's regime driven by near-dated (0DTE/weekly)
     // OI or the far monthly book? Full per-expiry detail stays out of the archive on purpose —
     // oi_history_raw is the irreplaceable-capture key, this is the lean day-over-day summary.
+    primaryCode: inst.primaryExpiry?.code ?? null, primaryExpiryDate: _oiExpiryDate(inst),   // which expiry the levels above belong to
     dayExpiryDTE: inst.dayExpiry?.dte ?? null, dayExpiryGex: inst.dayExpiry?.exposures?.gex ?? null,
     primaryDTE: inst.dte ?? null, primaryGex: inst.exposures?.gex ?? null,
     hadChangeData: !!(inst.rawChg && String(inst.rawChg).trim()),
+    expiryShift: _oiExpiryShift(inst),   // what puts the levels above on their own expiry's future (roll weeks); the replays apply it, the levels stay as every other reader knows them
     savedAtMs: inst.savedAtMs ?? null,
   };
 }
@@ -31585,7 +31587,8 @@ app.get('/api/oi-today', async (req, res) => {
     // (2026-12-22: US30 failed in the core, yet this route still served its put/call ratio, max pain and levels)
     const _oiQ = await _coreOiStore().catch(() => null), withheld = Object.entries(_oiQ?.quality?.byKey ?? {}).filter(([, s]) => s === 'fail').map(([k]) => k);
     const _gammaOf = pair => _oiQ?.data?.markets?.[pair]?.gamma ?? { state: null, why: 'the core open-interest read did not answer' };   // the one gamma state (js/gammaState.js)
-    const store = Object.fromEntries(Object.entries(storeAll).filter(([k]) => !withheld.includes(k)));
+    // each level on the future its own expiry settles into (js/oiExpiryBasis.js); /api/oi-levels, which a bot reads, keeps the stored ones
+    const store = Object.fromEntries(Object.entries(storeAll).filter(([k]) => !withheld.includes(k)).map(([k, v]) => [k, v && typeof v === 'object' ? _oiPlaced({ ...v, pair: v.pair || k }) : v]));
 
     // P(touch) per pair, same path the zones export uses. Fail-safe: any pair that
     // errors simply has no touch labels — a missing probability is honest, a wrong
@@ -31638,6 +31641,7 @@ app.get('/api/oi-today', async (req, res) => {
         // which this route served as `regime` until then: kept only for the forward-recorded global read (js/globalReadInputs.js), never printed.
         gamma: _gammaOf(pair), regime: _gammaCode(_gammaOf(pair)), recordRegime: gex > 0 ? 'PIN' : gex < 0 ? 'BREAKOUT' : null,
         maxPain: inst.maxPain ?? null, callWall: inst.callWall ?? null, putWall: inst.putWall ?? null,
+        recordMaxPain: storeAll[pair].maxPain ?? null,   // the stored one, for the forward-recorded global read only
         pcRatio: inst.pcRatio ?? null,
         // The basis and its age travel WITH the levels: every price below is
         // `strike - basis`, so a reader that cannot see how old the basis is cannot
@@ -31713,8 +31717,10 @@ app.get('/api/oi-store', async (req, res) => {
       for (const [k, v] of Object.entries(cm || {})) if (!(k in store)) store[k] = v;
     }
     const { gammaStateOf } = await import('./js/gammaState.js');
-    for (const [key, inst] of Object.entries(store || {})) {
-      if (inst && typeof inst === 'object') inst.gamma = gammaStateOf(key, inst);      // the site's one gamma read (2026-12-24): Helix's gamma pictures read this route
+    for (const [key, stored] of Object.entries(store || {})) {
+      // drawn from here only: each expiry's levels on the future it settles into (js/oiExpiryBasis.js). The bots read the stored record, not this route
+      const inst = stored && typeof stored === 'object' && !Array.isArray(stored) ? (store[key] = { ..._oiPlaced({ ...stored, pair: stored.pair || key }) }) : stored;
+      if (inst && typeof inst === 'object') inst.gamma = gammaStateOf(key, stored);      // the site's one gamma read (2026-12-24): Helix's gamma pictures read this route
       if (inst && typeof inst === 'object'
           && !(Array.isArray(inst.gexProfile) && inst.gexProfile.length)) {
         const gp = _oiRebuildGex(inst);
@@ -34995,8 +35001,9 @@ app.get('/api/oi-profile/export', async (req, res) => {
     // phase 1 — build every profile (cheap, CPU only)
     const items = [];
     for (const sk of storeKeys) {
-      const inst = store[sk]; if (!inst?.spot) continue;
-      inst.pair = inst.pair || sk;
+      if (!store[sk]?.spot) continue;
+      // the JSON feeds the forward record of the hedging plan, which keeps the single basis it started on; the paste places each expiry on its own future
+      const inst = String(req.query.json || '') === '1' ? { ...store[sk], pair: store[sk].pair || sk, oneBasis: true } : _oiPlaced({ ...store[sk], pair: store[sk].pair || sk });
       // ONE DAY's move = the forecast σ in price units. inst.refMove is the implied move to the PRIMARY expiry (gold: ±5% to a 41-day expiry) so it is only a fallback.
       const _fk = (() => { try { return _forecastKeyForPair(sk); } catch { return null; } })();
       const _sg = _fk ? forecastState.latest?.instruments?.[_fk]?.ladder?.sigma_daily_pct : null;
@@ -35135,6 +35142,7 @@ createSrZones({
   // the OI Profile as /api/oi-profile/export builds it (strongest book, ±3σ window, hedging map maxDte 3): gamma peak + PIN/BREAKOUT for the zone read
   oiProfileFor: (sk, inst) => {
     if (!inst?.spot) return null;
+    inst = { ...inst, oneBasis: true };   // the gamma-peak pin is being scored forward on the single basis: its number does not move under it
     const fk = (() => { try { return _forecastKeyForPair(sk); } catch { return null; } })();
     const sg = fk ? forecastState.latest?.instruments?.[fk]?.ladder?.sigma_daily_pct : null;
     const dayMove = sg > 0 ? inst.spot * sg / 100 : null;
@@ -39500,7 +39508,10 @@ mountDeskBoards(app, {
 // The boards from the paper-ideas pass (js/paperBoardsRoutes.js): four small free data feeds (JGB curve, FOMC times, policy uncertainty, Treasury auction results) and one feed per Macro section.
 const _paperBoards = mountPaperBoards(app, { fredCsv: _fredCsv, selfJson: async p => { const r = await fetch(`http://127.0.0.1:${PORT}${p}`, { signal: AbortSignal.timeout(60_000) }); if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); } });
 // Desk Terminal replay (js/replayRoutes.js): read-only routes behind the Replay tab. Past sessions are cached for hours; nothing is written and no model is called.
+// one market's raw capture of one day (read-only): the replays read a roll week's levels again from it (js/oiCaptureLevels.js)
+const _replayCap = async (pair, date) => (await _coreOiRawDay(kv, date, { getR2JSON: _archive.enabled ? _r2GetJSON : null }))?.[pair] ?? null;
 _mountReplay(app, {
+  readCap: _replayCap,
   fetchRange: (sym, gran, fromISO, toISO) => { if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not configured'); return fetchOandaCandleRange(_liqGateOandaSym(sym), gran, fromISO, toISO); },
   earliest: (sym, gran) => _probeEarliestBarCached(_liqGateOandaSym(sym), gran),
   kvGet: key => kv.get(key),
@@ -39508,6 +39519,7 @@ _mountReplay(app, {
 });
 // Ghost walk (js/ghostWalkRoutes.js): read-only, same deps as the Replay routes (OANDA bars, the option-OI history and the archived forecasts); no model call, nothing is written.
 _mountGhostWalk(app, {
+  readCap: _replayCap,
   fetchRange: (sym, gran, fromISO, toISO) => { if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not configured'); return fetchOandaCandleRange(_liqGateOandaSym(sym), gran, fromISO, toISO); },
   kvGet: key => kv.get(key),
 });
@@ -39695,6 +39707,7 @@ try {
 } catch (e) { console.warn('[oracle-ledger] route not mounted:', e.message); }
 // OI over time (js/oiTimeRoutes.js): read-only, daily candles + the option-OI history; no model call, nothing is written.
 _mountOiTime(app, {
+  readCap: _replayCap,
   fetchRange: (sym, gran, fromISO, toISO) => { if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not configured'); return fetchOandaCandleRange(_liqGateOandaSym(sym), gran, fromISO, toISO); },
   kvGet: key => kv.get(key),
 });
@@ -49134,7 +49147,8 @@ app.get('/api/oi-replay', async (req, res) => {
       if (!cap?.rawOI) { errors[d] = 'no capture for this market'; continue; }
       let sigmaPct = null;
       if (fk) try { const vf = await _coreVfDay(kv, d, { kvSafe: true, jsonSafe: true }); sigmaPct = vf?.instruments?.[fk]?.ladder?.sigma_daily_pct ?? null; } catch { sigmaPct = null; }
-      const v = await replayOiDay(cap, { sym: pair, sigmaPct, dteMin, dteMax, wallSide });
+      const near = { date: d, dates, readCap: async x => (await readRawDay(kv, x, { getR2JSON: _archive.enabled ? _r2GetJSON : null }))?.[pair] ?? null };
+      const v = await replayOiDay(cap, { sym: pair, sigmaPct, dteMin, dteMax, wallSide, near });
       if (v.error) { errors[d] = v.error; continue; }
       days[d] = v;
       _oiReplayCache.set(ck, { v, ts: Date.now() }); capMap(_oiReplayCache, 400);
@@ -49283,7 +49297,7 @@ async function _swingMapData(inst) {
       try {
         const store = await _coreOiRead(kv);
         const key = cfg.oi.find(k => store?.[k]);
-        const sm = key ? _oiHistorySummary(store[key]) : null;
+        const sm = key ? _oiHistorySummary(_oiPlaced({ ...store[key], pair: store[key].pair || key })) : null;
         if (sm) m.oiLines = { pair: key, asOf: sm.asOf ?? null, spot: sm.spot ?? null, maxPain: sm.maxPain ?? null, gammaFlip: sm.gammaFlip ?? null,
           regime: sm.regime ?? null, callWalls: (sm.callWalls || []).slice(0, 3), putWalls: (sm.putWalls || []).slice(0, 3) };
         // implied vol by days to expiry, from the same nightly capture (the IV boxes): the walk's optional implied-move

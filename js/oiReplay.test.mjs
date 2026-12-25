@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { replayOiDay, bookIdOf, parseMatrixHeader } from './oiReplay.js';
 import { cmeCode, aggregate, monthsBetween } from './futM1.js';
-import { buildOIEntry } from './oi.js';
+import { buildPlaced } from './oiCaptureLevels.js';
 import { buildOiProfile } from './oiProfile.js';
 
 const fx = JSON.parse(fs.readFileSync(new URL('./oiReplay.fixture.json', import.meta.url), 'utf8'));
@@ -25,8 +25,7 @@ for (const l of r.lines) {
   if (l.src === 'book') assert.ok(l.book, 'a hidden-book line names its book');
 }
 // like for like: the profile lines are exactly the live Profile build's (strongest book) lines, same prices
-const e = await quiet(() => buildOIEntry({ pair: fx.sym, rawOI: fx.cap.rawOI, rawChg: fx.cap.rawChg, rawVol: fx.cap.rawVol, rawIV: fx.cap.rawIV, rawIVTerm: fx.cap.rawIVTerm,
-  dteRaw: fx.cap.dte, spotRaw: fx.cap.spot, futuresRaw: fx.cap.futures, manualFutures: true, skipLiveQuote: true }));
+const e = await quiet(() => buildPlaced(fx.cap, fx.sym));
 const p = buildOiProfile(e.inst, { sym: fx.sym, dayMove: e.inst.spot * sigmaPct / 100, windowRm: 3.5, allBooks: true });
 const want = p.levels.filter(l => !l.hidden && !['zero_gamma'].includes(l.type)).map(l => `${l.type}@${(+l.price).toPrecision(8)}`).sort();
 const got = r.lines.filter(l => l.src === 'profile' && l.type !== 'zero_gamma').map(l => `${l.type}@${(+l.price).toPrecision(8)}`).sort();

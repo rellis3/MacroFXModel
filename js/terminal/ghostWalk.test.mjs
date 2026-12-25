@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { ghostStage, yBound } from './ghostWalkDraw.js';
-import { ghostDef, instFromLabel, evidenceChips } from './ghostWalk.js';
+import { ghostDef, instFromLabel, evidenceChips, cardMarket, notCovered, refuse } from './ghostWalk.js';
 import { buildGhostPayload, makeFrames, selectGhosts, levelLines, touchTimes, STEP_MS, MIN_GHOSTS } from '../ghostWalkCore.js';
 import { buildCommands } from './commandCore.js';
 import { SURFACES } from './tabRegistry.js';
@@ -81,7 +81,11 @@ test('the player definition: market, session and ghost choices; every step draws
 });
 
 test('terrain heading text maps to a desk market', () => {
-  assert.equal(instFromLabel('Nasdaq (NQ)'), 'NQ'); assert.equal(instFromLabel('S&P 500 (ES)'), 'SPX500'); assert.equal(instFromLabel('Gold'), 'GOLD'); assert.equal(instFromLabel('EURUSD'), 'EURUSD'); assert.equal(instFromLabel('Nat gas'), null);
+  assert.equal(instFromLabel('Nasdaq (NQ)'), 'NQ'); assert.equal(instFromLabel('S&P 500 (ES)'), 'SPX500'); assert.equal(instFromLabel('Gold'), 'GOLD'); assert.equal(instFromLabel('EURUSD'), 'EURUSD'); assert.equal(instFromLabel('Nat gas'), null); assert.equal(instFromLabel('EUR/USD'), 'EURUSD'); assert.equal(instFromLabel('USD/JPY'), 'USDJPY');
+  const docOf = n => ({ getElementById: id => (id === 'tr-name' ? n : null) });
+  assert.equal(cardMarket(docOf({ dataset: { market: 'NZDUSD' }, textContent: 'NZD/USD' })), 'NZDUSD', 'the picked id, not a guess from the words'); assert.equal(cardMarket(docOf({ textContent: 'EUR/USD' })), 'EURUSD');
+  assert.match(notCovered('The ghost walk', 'NZDUSD', ['NQ', 'GOLD']), /does not cover NZD\/USD\. It covers/);
+  const b = { hidden: true }; assert.equal(refuse({ getElementById: () => b }, {}, 'no'), false); assert.equal(b.textContent, 'no'); assert.equal(b.hidden, false);
 });
 
 test('the evidence chips come from the Evidence Book itself', () => {
