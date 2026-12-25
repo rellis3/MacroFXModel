@@ -1,4 +1,5 @@
 // Tests for js/traderRead.js.   node js/traderRead.test.mjs
+import { crowdSvg } from './terminal/traderReadView.js';
 import { zOf, followThrough, twoClocks, crowdedExposed, newsVsPrice, checklist, storyByWindow } from './traderRead.js';
 import { evaluateChain, CHAIN_NODES } from './macroChain.js';
 let failures = 0;
@@ -52,7 +53,13 @@ console.log('news against price');
   ok('a clear surprise where price went the other way is "fought"', n.releases[0].call === 'price fought the news' && n.fought === 1);
   ok('one that moved as history says is "with"', n.releases[1].call === 'price went with the news');
   ok('small and old surprises are left out', n.releases.length === 2);
-  ok('every market leaves a point for the chart', n.pts.length === 3); }
+  ok('every market leaves a point for the chart', n.pts.length === 3);
+  const one = (m30, exp30 = 0.4, e = 'CPI') => ({ event: e, ms: now - 3600e3, surprise: { ok: true, z: 2 }, markets: [{ id: 'eurusd', m30, exp30 }] });
+  const quiet = newsVsPrice([one(0.02), one(0.05), one(0.01)], { nowMs: now });
+  ok('three surprises that barely moved price are not "all moved price"', !/^All/.test(quiet.line) && /^0 of 3 .*3 barely moved it/.test(quiet.line) && quiet.followed === 0 && quiet.muted === 3);
+  const mix = newsVsPrice([one(0.5), one(0.02), { ...one(0.5), markets: [{ id: 'a', m30: 1, exp30: 1 }, { id: 'b', m30: -1, exp30: 1 }] }], { nowMs: now });
+  ok('the counts are stated', /^1 of 3 .*1 barely moved it and 1 moved some markets each way/.test(mix.line));
+  ok('all of them following still says so', /^All 2 /.test(newsVsPrice([one(0.5), one(0.4)], { nowMs: now }).line)); }
 
 console.log('stories and the checklist');
 { const vals = V({ real: -30, nq: -6, gold: -8, dxy: -1, us10y: -30, bei: 1, oil: 1 });
@@ -64,7 +71,17 @@ console.log('stories and the checklist');
   ok('no follow-through flags the price-reaction question', cl.find(q => q.n === 5).state === 'watch');
   ok('the horizon question carries its own answer, not the two-clocks count', cl.find(q => q.n === 7).tag === '20-session view' && cl.find(q => q.n === 7).state === 'info');
   ok('the headline is the story link itself, not the ends of the extended path', /^\S/.test(s.byWin[20].headline) && s.byWin[20].steps.length >= 2 && s.byWin[20].headline.split(' to ').length === 2);
-  ok('no idea, no checklist', checklist({}).length === 0); }
+  ok('no idea, no checklist', checklist({}).length === 0);
+  const q = (o, n) => checklist({ idea: s.byWin[20], links, nowMs: 0, ...o }).find(x => x.n === n);
+  ok('question 5 with nothing measured says no data, not "price reacting"', q({}, 5).state === 'none' && q({ ft: { verdict: 'none' }, news: newsVsPrice([]) }, 5).state === 'none' && q({ ft: { verdict: 'quiet' } }, 5).state === 'none');
+  ok('question 5 with surprises that moved nothing is a watch', q({ news: { fought: 0, followed: 0, releases: [{}] } }, 5).state === 'watch');
+  ok('question 5 passes when others followed', q({ ft: { verdict: 'followed' } }, 5).state === 'ok');
+  ok('question 4 does not say "holds" while something is crowded', q({ crowd: { rows: [{}], crowded: 1, pressed: 0 } }, 4).state === 'info');
+  ok('question 6 without a calendar is no data; a loaded empty one is clear', q({ events: null }, 6).state === 'none' && q({ events: [] }, 6).state === 'ok'); }
+
+console.log('the crowd gauge');
+{ const svg = crowdSvg(crowdedExposed({ instruments: { SPX500: { pct: 99, share: -6.66, crowd: 0 } } }, V({ spx: 1 }), 1).rows);
+  ok('a net short at the top of its history is not drawn at a "long" end', !/→ long/.test(svg) && /highest/.test(svg) && /−6\.7%/.test(svg) && /net short 6\.7%/.test(svg)); }
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);

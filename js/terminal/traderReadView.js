@@ -61,7 +61,7 @@ async function load(getJson) {
     .then(([fred, iy, cx, cr, live, cot, rr, ev, ...oh]) => {
       S.inputs = { fred: ok(fred) ?? {}, intl: iy?.series ?? {}, extra: cx?.series ?? {}, crack: Array.isArray(cr?.series) ? cr.series : null, ohlc: Object.fromEntries(syms.map(([k], i) => [k, CB.ohlcAscending(oh[i])])) };
       S.live = live?.ok ? live : null; S.cot = ok(cot); S.rr = ok(rr);
-      S.ev = (Array.isArray(ev) ? ev : ev?.events ?? []).map(e => ({ ...e, ms: Number.isFinite(e.ms) ? e.ms : Date.parse(e.time ?? e.date ?? '') }));
+      S.ev = (Array.isArray(ev) ? ev : ev?.events ?? null)?.map(e => ({ ...e, ms: Number.isFinite(e.ms) ? e.ms : Date.parse(e.time ?? e.date ?? '') })) ?? null;
     });
   return S.loading;
 }
@@ -170,16 +170,16 @@ function clocksSvg(rows, shortWin) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="short window against the month">${band}${body}<text class="ax" x="${L}" y="11">● ${h(winWord(shortWin))} · ○ 20 days · in × noise band</text>${[-4, -1, 0, 1, 4].map(t => `<text class="ax" x="${x(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
 }
 // chart: crowding gauge per market with the short-window move
-function crowdSvg(rows) {
-  const show = rows.slice(0, 8), W = 460, rowH = 26, top = 18, L = 86, G = 200, H = top + show.length * rowH + 10;
+export function crowdSvg(rows) {
+  const show = rows.slice(0, 8), W = 460, rowH = 26, top = 18, L = 86, G = 140, H = top + show.length * rowH + 10;
   const body = show.map((r, i) => {
     const y = top + i * rowH + rowH / 2, px = r.pct == null ? null : L + (r.pct / 100) * G, col = r.crowd !== 0 ? 'var(--gold)' : 'var(--tx3)';
-    const mv = r.move == null ? '' : `<text class="val" x="${L + G + 18}" y="${y + 4}" ${r.against ? 'style="fill:var(--gold)"' : ''}>${h(r.move)}${r.against ? '  against the crowd' : r.withIt ? '  with the crowd' : ''}</text>`;
+    const mv = r.move == null ? '' : `<text class="val" x="${L + G + 84}" y="${y + 4}" ${r.against ? 'style="fill:var(--gold)"' : ''}>${h(r.move)}${r.against ? '  against the crowd' : r.withIt ? '  with the crowd' : ''}</text>`;
     return `<text class="lab" x="10" y="${y + 4}">${h(r.key)}</text>
-<rect x="${L}" y="${y - 3}" width="${G}" height="6" rx="3" fill="var(--bg3)"/><rect x="${L}" y="${y - 3}" width="${G * 0.2}" height="6" rx="3" fill="rgba(var(--goldrgb),.18)"/><rect x="${L + G * 0.8}" y="${y - 3}" width="${G * 0.2}" height="6" rx="3" fill="rgba(var(--goldrgb),.18)"/>
-${px == null ? '' : `<circle cx="${px.toFixed(1)}" cy="${y}" r="5.5" fill="${col}"><title>${h(r.key)}: speculators at the ${ordinal(r.pct)} percentile of their own history. ${h(r.label)}</title></circle>`}${mv}`;
+<rect x="${L}" y="${y - 3}" width="${G}" height="6" rx="3" fill="var(--bg3)"/><rect x="${L}" y="${y - 3}" width="${G * 0.1}" height="6" rx="3" fill="rgba(var(--goldrgb),.3)"/><rect x="${L + G * 0.9}" y="${y - 3}" width="${G * 0.1}" height="6" rx="3" fill="rgba(var(--goldrgb),.18)"/>
+${px == null ? '' : `<circle cx="${px.toFixed(1)}" cy="${y}" r="5.5" fill="${col}"><title>${h(r.key)}: speculators at the ${ordinal(r.pct)} percentile of their own history${r.share == null ? '' : `, net ${r.share < 0 ? 'short' : 'long'} ${Math.abs(r.share).toFixed(1)}% of open interest`}. ${h(r.label)}</title></circle>`}${r.share == null ? '' : `<text class="val" x="${L + G + 12}" y="${y + 4}">${sgn(r.share)}%</text>`}${mv}`;
   }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="crowding and today's move"><text class="ax" x="${L}" y="11">short ← speculators' position, own history → long</text>${body}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="crowding and today's move"><text class="ax" x="${L}" y="11">lowest ← own history → highest</text><text class="ax" x="${L + G + 12}" y="11">net now</text>${body}</svg>`;
 }
 // chart: expected 30-minute move (history) against the actual one, per market per clear surprise
 function newsSvg(pts) {
@@ -219,8 +219,8 @@ ${questionsHtml(A.checks)}
 <div class="tr-pats">
 ${patCard('Follow-through', 'Did FX and rates move with the biggest stock move?', PAT[A.ft.verdict], A.ft.line, A.ft.rows.length ? barsSvg(A.ft.rows, { leadKey: A.ft.lead?.key }) : '', "The rule of thumb: a big stock move that nothing else confirms is positioning, not a macro story. Only markets that printed the same day count. Untested here, including whether it means a smaller range afterwards.")}
 ${patCard('Two clocks', 'Markets pushed one way now and the other way over the month', A.clocks.opposed ? [`${A.clocks.opposed} pulling apart`, 'gold'] : ['clocks agree', 'pur'], A.clocks.line, A.clocks.rows.length ? clocksSvg(A.clocks.rows, A.short) : '', 'The rule of thumb: two drivers on different time frames cancel, so there is no edge until one wins. Untested here.')}
-${patCard('Crowded and exposed', `Who has to act if the move continues · CFTC report ${A.crowd.reportDate ?? 'n/a'}`, A.crowd.pressed ? [`${A.crowd.pressed} under pressure`, 'gold'] : A.crowd.crowded ? [`${A.crowd.crowded} crowded`, ''] : ['nothing crowded', 'pur'], A.crowd.line, A.crowd.rows.length ? crowdSvg(A.crowd.rows) : '', 'The rule of thumb: a shock moves the crowded positions; with nothing crowded, expect little follow-through. Tested here: crowding does not say which way (no edge found).')}
-${patCard('News against price', 'Clear surprises: what history says the first 30 minutes do, against what they did', A.news.fought ? [`${A.news.fought} fought the news`, 'gold'] : A.news.releases.length ? ['price following news', 'pur'] : ['no clear surprise', ''], A.news.line, A.news.pts.length ? newsSvg(A.news.pts) : '', 'The rule of thumb: when everyone sees the news and price will not follow, it is priced. Expected = what history says per unit of surprise (the release-reaction study).')}
+${patCard('Crowded and exposed', `Who has to act if the move continues · CFTC report ${A.crowd.reportDate ?? 'n/a'}`, A.crowd.pressed ? [`${A.crowd.pressed} under pressure`, 'gold'] : A.crowd.crowded ? [`${A.crowd.crowded} crowded`, ''] : ['nothing crowded', 'pur'], A.crowd.line, A.crowd.rows.length ? crowdSvg(A.crowd.rows) : '', 'The rule of thumb: a shock moves the crowded positions; with nothing crowded, expect little follow-through. The dot is where speculators\' position sits in its own history, not which side they are on: "net now" is the side (above zero net long, below zero net short, as a share of open interest). Tested here: crowding does not say which way (no edge found).')}
+${patCard('News against price', 'Clear surprises: what history says the first 30 minutes do, against what they did', A.news.fought ? [`${A.news.fought} fought the news`, 'gold'] : A.news.releases.length && A.news.followed === A.news.releases.length ? ['price following news', 'pur'] : A.news.releases.length ? [`${A.news.followed} of ${A.news.releases.length} followed`, ''] : ['no clear surprise', ''], A.news.line, A.news.pts.length ? newsSvg(A.news.pts) : '', 'The rule of thumb: when everyone sees the news and price will not follow, it is priced. Expected = what history says per unit of surprise (the release-reaction study).')}
 </div>
 <div class="sec tt-sec"><h2>Scenarios</h2><span class="lbl">conditions to watch, never probabilities: direction is not forecastable on this desk's tests</span></div>
 <div class="tr-scn">${(idea.scenarios ?? []).map(s => `<div><b>${h(s.name)}</b>${h(s.what)}</div>`).join('')}</div>
