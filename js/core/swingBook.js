@@ -68,6 +68,13 @@
 //     would be a new untested claim (swing-blend-test2-improves: fitted weights lost to equal weights out of sample).
 //   - v2, v3 and v4 stay reproducible (coreStore version option; all three pinned by hash in swingBook.test.mjs; they do not gate). Stored
 //     snapshots, index rows and trades keep the version that made them; bookStats adds byVersion so the record is read split at the switch.
+// v6 (owner 2026-12-25, after the terminal review found one VIX fall made every index call):
+//   - ONE VIX SIGNAL, ONE VOTE. For indices the VIX 5-day change, the VXN 5-day change and the VIX / VIX3M ratio move together (5-day changes of VIX
+//     and the ratio correlate 0.96), so a single fall in the VIX voted two or three times (S&P 0.32, Nasdaq 0.47 of a 0.35 threshold). Only the first
+//     of VOL_FAMILY that can be read votes; the others are listed with their z, push 0 and countedIn. No weight or threshold changes.
+//   - FRESH US YIELDS (server.js _sbHistory): the US 2y and 10y real yield series carry the Treasury's own same-evening prints, not only FRED's
+//     copy a day or two later. The 2y-gap shock is untouched: it already read the y2 store.
+//   - Everything else is v5's. v2 to v5 stay reproducible.
 //
 // SHADOW: a forward record starts with the first midnight snapshot (server.js keeps it). Pure: no fetch, no clock (now and today are passed in).
 // Tested in js/core/swingBook.test.mjs.
@@ -75,10 +82,12 @@
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
 
-export const DATASET = 'swing-book', VERSION = 'core-swingbook-5';
+export const DATASET = 'swing-book', VERSION = 'core-swingbook-6';
 /** Every version this module can reproduce (oldest first). The live build uses VERSION. */
-export const VERSIONS = ['core-swingbook-2', 'core-swingbook-3', 'core-swingbook-4', 'core-swingbook-5'];
-const V2 = 'core-swingbook-2', V3 = 'core-swingbook-3', V4 = 'core-swingbook-4', V5 = 'core-swingbook-5';
+export const VERSIONS = ['core-swingbook-2', 'core-swingbook-3', 'core-swingbook-4', 'core-swingbook-5', 'core-swingbook-6'];
+const V2 = 'core-swingbook-2', V3 = 'core-swingbook-3', V4 = 'core-swingbook-4', V5 = 'core-swingbook-5', V6 = 'core-swingbook-6';
+/** v6: index inputs that are one signal, the VIX. Only the first that can be read votes. */
+export const VOL_FAMILY = ['vix5', 'vxn5', 'vixTerm'];
 /** True when `version` is `from` or a later one (v5 keeps everything v4 changed). */
 const since = (version, from) => VERSIONS.indexOf(version) >= VERSIONS.indexOf(from);
 
@@ -421,8 +430,10 @@ export function decideAsset(a, ctx) {
   // of its series' newest points; for the 2y shock, the staler currency). No holiday calendar: a holiday may suppress a fresh vote (the safe side).
   const gated = since(ctx.version, V5), freshAt = ctx.freshAt ?? ctx.today;
   const ageOf = i => (i.asOf ? businessDaysOld(i.asOf, freshAt) : null), tooOld = age => age == null || age > RULES.vMaxAgeBd;
+  const volVoter = since(ctx.version, V6) && a.cls === 'IDX' ? VOL_FAMILY.map(k => list.find(i => i.key === k)).find(i => i && fin(i.z)) ?? null : null;
   for (const i of list) {
     i.firing = false; i.push = 0; i.role = roleOf(i);
+    if (volVoter && i !== volVoter && VOL_FAMILY.includes(i.key)) { i.role = 'shown'; i.countedIn = volVoter.key; i.note = `same signal as ${volVoter.label}: shown, counted once${i.note ? `; ${i.note}` : ''}`; continue; }
     if (i.role !== 'direction') i.push = 0;                    // X inputs and Clock B timing inputs never set the side
     else if (i.key === 'slow') { if (fin(i.slowScore)) i.push = RULES.wSlow * clip(i.slowScore / 1); }
     else if (!fin(i.z)) i.push = 0;
@@ -479,7 +490,7 @@ export function decideAsset(a, ctx) {
     notionalPctOfEquity: confidence && stopPct && !watchOnly ? r2(RULES.riskPct / stopPct * 100 * size) : null,
     inputs: list.map(i => ({ key: i.key, label: i.label, clock: i.clock, evidence: i.evidence, ...(v2 ? {} : { role: i.role }), z: r2(i.z), slowScore: r3(i.slowScore), firing: i.firing,
       threshold: i.q ?? null, hold: i.hold ?? null, side: i.side === -1 ? 'against' : 'with', push: r3(i.push), asOf: i.asOf ?? null, note: i.note ?? null,
-      ...(i.shadowFiring != null ? { shadowFiring: i.shadowFiring } : {}), ...(i.suppressed ? { suppressed: true } : {}), ...('staleDays' in i ? { staleDays: i.staleDays } : {}) })) };
+      ...(i.shadowFiring != null ? { shadowFiring: i.shadowFiring } : {}), ...(i.suppressed ? { suppressed: true } : {}), ...(i.countedIn ? { countedIn: i.countedIn } : {}), ...('staleDays' in i ? { staleDays: i.staleDays } : {}) })) };
 }
 
 /**

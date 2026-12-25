@@ -23865,6 +23865,13 @@ async function _sbHistory() {
       safe('VIX3M', () => _mbFred('VXVCLS', 2)), safe('VXN', () => _mbFred('VXNCLS', 2))]);
     const Y2 = await import('./js/yield2y.js'), y2c = (c, older = null) => (y2s ? Y2.y2Series(y2s, c, { older }) : (older ?? []));
     const y2 = { USD: y2c('USD', us2), EUR: y2c('EUR'), GBP: y2c('GBP'), JPY: y2c('JPY', jp?.y2), CAD: y2c('CAD', ca?.y2), AUD: y2c('AUD', au?.y2) };
+    // v6 (2026-12-25): the Treasury posts the 10y real yield the same evening; FRED's copy comes a day or two later, so the book read old rates. Newer prints
+    // are added only when both agree on the last day FRED holds. The US 2y is the y2 store's own series (y2.USD), which already carries the Treasury's print.
+    let tipsNow = tips ?? [];
+    try { const yr = Number(_dpLondonDate(Date.now()).slice(0, 4)), rows = (await Promise.all([yr - 1, yr].map(async y => Y2.parseTreasuryCsv(await _usFetch(_usUrls.treasuryRealCurve(y), { timeoutMs: 20_000 }), '10 YR'))))
+        .flat().sort((a, b) => (a.date < b.date ? -1 : 1));
+      tipsNow = (await import('./js/core/macroSeries.js')).withNewerCloses(tipsNow, rows, { before: _dpLondonDate(Date.now()), tol: 0.011 }); }
+    catch (e) { console.warn('[swing-book] Treasury real yield:', e.message); }      // FRED's own rows stand
     const syms = [...new Set([...SB.ASSETS.map(a => a.sym), ...Object.keys(SB.DXY_W), ...Object.values(SB.Y2_PROXY)])], bars = {}; let next = 0;   // + the bond futures that nowcast the 2y
     await Promise.all(Array.from({ length: 4 }, async () => { while (next < syms.length) { const s = syms[next++];
       try { bars[s] = (await _btFetchD1Aligned(s, 330, { dailyAlignment: 0, alignmentTimezone: 'Europe/London' })).map(b => ({ date: b.date, o: b.open, h: b.high, l: b.low, c: b.close })); }
@@ -23884,7 +23891,7 @@ async function _sbHistory() {
       if (!sym || !px?.points?.length || Object.values(SB.Y2_PROXY).filter(s => s === sym).length !== 1) continue;
       bars[sym] = Y2.proxyBars(px.points); delete errors[`D1 ${sym}`];
       y2Proxy[c] = { sym, source: px.source ?? null, series: px.series ?? null, last: px.last?.date ?? null, fetchOk: px.ok ?? null }; }
-    const data = { y2, y2Proxy, series: { us2y: us2 ?? [], bei: bei ?? [], tips: tips ?? [], hy: hy ?? [], vix: vix ?? [], vix3m: vix3m ?? [], vxn: vxn ?? [] }, bars, errors };
+    const data = { y2, y2Proxy, series: { us2y: y2.USD?.length ? y2.USD : us2 ?? [], bei: bei ?? [], tips: tipsNow, hy: hy ?? [], vix: vix ?? [], vix3m: vix3m ?? [], vxn: vxn ?? [] }, bars, errors };
     _sbHistC = { at: Object.keys(errors).length ? Date.now() - 6 * 3600e3 + 15 * 60e3 : Date.now(), data };
     return data;
   })().finally(() => { _sbHistBusy = null; });
