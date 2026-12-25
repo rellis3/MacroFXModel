@@ -1,10 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { anonDecision, isLoopback, tokenOk, makeAnonLog, ANON_PRIVATE } from './anonGate.js';
 
 test('a caller with no login cannot read the owner\'s trades, spend or ops ledgers', () => {
   for (const p of ['/api/trade-history', '/api/trade-history?bot=x', '/api/ai-spend', '/api/ai-spend/anthropic', '/api/ai-config', '/api/egress-audit', '/api/monitor/status', '/api/anon-calls'])
     assert.equal(anonDecision('GET', p, {}), 'deny', p);
+});
+
+test('the hedge records are closed to a caller with no login, for reading and for writing', () => {
+  for (const [m, p] of [['GET', '/api/hedge-audit'], ['POST', '/api/hedge-audit/entries'], ['PATCH', '/api/hedge-audit/entries/123'], ['HEAD', '/api/hedge-audit/']]) {
+    assert.equal(anonDecision(m, p, {}), 'deny', `${m} ${p}`);
+    for (const who of [{ owner: true }, { token: true }, { loopback: true }]) assert.equal(anonDecision(m, p, who), 'allow');
+  }
+  assert.equal(anonDecision('GET', '/api/hedge-alerts', {}), 'record', 'the correlation table is not a record of trades');
+});
+
+test('capital letters do not get round the list (Express ignores case)', () => {
+  assert.equal(anonDecision('GET', '/api/Hedge-Audit', {}), 'deny'); assert.equal(anonDecision('GET', '/API/trade-history', {}), 'deny');
+});
+
+test('the hedge records are not in the open storage route either', () => {
+  assert.doesNotMatch(readFileSync(new URL('../_worker.js', import.meta.url), 'utf8'), /hedge_audit_log/);
 });
 
 test('the owner, a token, a desk viewer and the server itself are let through', () => {

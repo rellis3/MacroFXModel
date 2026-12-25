@@ -21,6 +21,11 @@ test('the total line names the start date and both horizons', () => {
   assert.match(t, /Desk bias record since 2026-11-03: right 45 of 88 \(51%\) at 1 session: not distinguishable from a coin toss; right 31 of 60 \(52%\) at 5 sessions/);
   assert.doesNotMatch(t, /class="[^"]*\b(up|dn)\b/);
 });
+test('the total line carries the always-back-the-dollar count beside the desk\'s own, and leaves it out when the record has none', () => {
+  const r = { ...REC, all: { h1: { ...REC.all.h1, usd: 50 }, h5: { ...REC.all.h5, usd: 31 } } };
+  assert.match(totalLineHtml(r), /Always backing the dollar on the same calls: right 50 of 88 \(57%\) at 1 session, 5 more than the desk; 31 of 60 \(52%\) at 5 sessions, the same as the desk\./);
+  assert.doesNotMatch(totalLineHtml(REC), /Always backing/);
+});
 test('a missing or failed route draws nothing', () => {
   for (const r of [null, undefined, { ok: false, error: 'not found' }, { ok: true }]) { assert.equal(ccyLineHtml(r, 'USD'), ''); assert.equal(totalLineHtml(r), ''); }
 });

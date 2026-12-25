@@ -1817,6 +1817,7 @@ async function analytics() {
 }
 // ── §9ak: factor exposure, VaR/ES, effective bets, the standard scenarios and a custom shock (/api/book-risk, /api/scenarios, POST /api/scenario) ──
 const BKR_SL = { USD: [-5, 5, 0.1], CARRY: [-3, 3, 0.1], RISK: [-8, 8, 0.1], COMMOD: [-10, 10, 0.5], RATES: [-75, 75, 5], OIL: [-25, 25, 1], VIX: [10, 80, 1], US10Y: [-60, 60, 5], GOLD: [-8, 8, 0.5] };
+let BKR_KEEP = null;   // the scenario the reader has built: the tab redraws every five minutes, and until 2026-12-25 that put every slider back to its start
 async function bookRiskPanel(el) {
   const [b, s] = await Promise.all([getJson('/api/book-risk?book=published'), getJson('/api/scenarios?book=published')]);   // the site's calls at one equal unit each, never the desk run's own paper book
   if (!b?.ok) { el.innerHTML = `<div class="card muted">${esc(b?.reason ?? b?.error ?? 'No factor-risk read yet.')}</div>`; return; }
@@ -1840,11 +1841,15 @@ ${drivers.map(d => { const [lo, hi, st] = BKR_SL[d.key], v0 = d.key === 'VIX' ? 
 <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="bkrgo">Run</button><button class="btn" id="bkrreset">Reset</button><label class="muted" style="font-size:12px"><input type="checkbox" id="bkriso"> only the factors I move</label><span class="muted" id="bkrst"></span></div><div id="bkrout" style="margin-top:10px"></div></div></div>
 <p class="muted">${esc(b.label ?? '')}. Linear, one-day: big shocks are where betas are least reliable. A Fed scenario is a move in the US 2-year yield with everything else following its average past link to it, so a hike for bad reasons and one for good reasons look the same here.</p>`;
   el.querySelectorAll('input[data-k]').forEach(r => { const n = el.querySelector(`input[data-n="${r.dataset.k}"]`); r.oninput = () => { n.value = r.value; }; n.oninput = () => { r.value = n.value; }; });
+  const keepScenario = ran => { const v = {}; el.querySelectorAll('input[data-n]').forEach(n => { const r = el.querySelector(`input[data-k="${n.dataset.n}"]`); if (n.value !== r.dataset.v0) v[n.dataset.n] = n.value; });
+    const iso = !!el.querySelector('#bkriso')?.checked; BKR_KEEP = Object.keys(v).length || iso ? { v, iso, ran: ran ?? BKR_KEEP?.ran ?? false } : null; };
+  el.querySelectorAll('input[data-k],input[data-n],#bkriso').forEach(i => i.addEventListener('input', () => keepScenario()));
   // sweep 2026-11-17: once seen as 'Cannot set properties of null (setting onclick)' (owner, Daylight, 390px, Analytics): a second render replaced `el` while this one was still going, so
   // document.getElementById found nothing. Look the two buttons up inside this render's own element and stop if it has been replaced.
   const bkrReset = el.querySelector('#bkrreset'), bkrGo = el.querySelector('#bkrgo'); if (!bkrReset || !bkrGo) return;
-  bkrReset.onclick = () => { el.querySelectorAll('input[data-k]').forEach(r => { r.value = r.dataset.v0; el.querySelector(`input[data-n="${r.dataset.k}"]`).value = r.dataset.v0; }); $('bkrout').innerHTML = ''; };
+  bkrReset.onclick = () => { el.querySelectorAll('input[data-k]').forEach(r => { r.value = r.dataset.v0; el.querySelector(`input[data-n="${r.dataset.k}"]`).value = r.dataset.v0; }); $('bkrout').innerHTML = ''; el.querySelector('#bkriso').checked = false; BKR_KEEP = null; };
   bkrGo.onclick = async () => {
+    keepScenario(true);
     const shocks = {};
     el.querySelectorAll('input[data-k]').forEach(r => { const v = +el.querySelector(`input[data-n="${r.dataset.k}"]`).value; if (!Number.isFinite(v) || v === +r.dataset.v0) return; shocks[r.dataset.k] = r.dataset.k === 'VIX' ? { to: v } : v; });
     if (!Object.keys(shocks).length) { $('bkrst').textContent = 'move at least one driver'; return; }
@@ -1858,6 +1863,10 @@ ${drivers.map(d => { const [lo, hi, st] = BKR_SL[d.key], v0 = d.key === 'VIX' ? 
 <div class="drv">${Object.entries(r.currencies).map(([k, v]) => `<span class="${dirCls(v)}">${esc(k)} ${f(v)}%</span>`).join('')}</div>
 <div class="scroll"><table><tbody>${[...r.book.worst, ...r.book.best].map(x => `<tr><td class="n">${esc(x.name)}</td><td class="n ${dirCls(x.move)}">${f(x.move)}%</td><td class="n ${dirCls(x.pnl)}">${f(x.pnl)} card-σ</td></tr>`).join('')}</tbody></table></div><p class="muted">* implied, not shocked. Currencies are against the dollar.${r.book.missing?.length ? ` No history: ${esc(r.book.missing.join(', '))}.` : ''}</p>`;
   };
+  if (BKR_KEEP) {   // put the reader's scenario back, and run it again on the fresh numbers if it had been run
+    for (const [k, v] of Object.entries(BKR_KEEP.v)) { const n = el.querySelector(`input[data-n="${k}"]`), r = el.querySelector(`input[data-k="${k}"]`); if (n && r) { n.value = v; r.value = v; } }
+    el.querySelector('#bkriso').checked = BKR_KEEP.iso; if (BKR_KEEP.ran && Object.keys(BKR_KEEP.v).length) bkrGo.onclick();
+  }
 }
 function corrWeb(el, r) {
   const c = r?.corr; if (!r?.ok || !c?.names?.length) { el.innerHTML = `<p class="muted">${esc(r?.reason ?? r?.error ?? 'No portfolio-risk read yet.')}</p>`; return; }

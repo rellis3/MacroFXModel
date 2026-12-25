@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { expiryBasis, futureDate, headerColumns, basisWords } from './oiExpiryBasis.js';
-import { oiPlacedByFuture, oiExpiryShift, oiMatrixExpiryLegs, oiReprojectBasis } from './oi.js';
+import { oiPlacedByFuture, oiForBots, oiBotBasisCols, oiExpiryShift, oiMatrixExpiryLegs, oiReprojectBasis } from './oi.js';
 import { buildPlaced, captureRow, shiftedRow, placedRows, rollRisk, carryNear } from './oiCaptureLevels.js';
 import { marketOf } from './core/oi.js';
 
@@ -63,7 +63,22 @@ test('the entry as drawn: levels on the main expiry\'s own gap, the stored entry
   assert.equal(Math.round(marketOf('NAS100_USD', stored, at).callWall), Math.round(26450 - 11.3));
   const re = oiPlacedByFuture(oiReprojectBasis(stored, { newBasis: 281.3 })); assert.ok(Math.abs(re.callWall - (26450 - 13.3)) < 1, 'the live re-basis still carries through');
 });
-test('without columns the matrix keeps one basis (the bots\' call)', () => {
+test('what the bots trade: the same levels as the screen, the stored day counts, and nothing at all when the future is unknown', () => {
+  const stored = { ...nq, basisAt: at, callWall: 26450 - 279.3, putWall: 25950 - 279.3, maxPain: 26200 - 279.3, callWalls: [{ strike: 26450 - 279.3, oi: 9000 }], putWalls: [{ strike: 25950 - 279.3, oi: 8000 }],
+    primaryExpiry: { index: 1, code: 'NQZ6', dte: 3 }, dayExpiry: { code: 'Q3CZ6', dte: 1, maxPain: 26050 - 279.3, callWalls: [{ strike: 26150 - 279.3 }], putWalls: [], gexFlip: 26000 - 279.3, gexFlips: [{ price: 26000 - 279.3 }] } };
+  const copy = JSON.stringify(stored), b = oiForBots(stored, 'NAS100_USD'), screen = oiPlacedByFuture({ ...stored, pair: 'NAS100_USD' });
+  assert.equal(JSON.stringify(stored), copy, 'the stored entry is untouched');
+  assert.equal(b.callWall, screen.callWall); assert.equal(Math.round(b.callWall - stored.callWall), 268); assert.equal(Math.round(b.callWalls[0].strike - stored.callWalls[0].strike), 268);
+  for (const k of ['maxPain', 'gexFlip']) assert.equal(Math.round(b.dayExpiry[k] - stored.dayExpiry[k]), 268, `nearest expiry ${k}`);
+  assert.equal(Math.round(b.dayExpiry.gexFlips[0].price - stored.dayExpiry.gexFlips[0].price), 268, 'the flip list moves with the flip');
+  assert.deepEqual([b.dte, b.dayExpiry.dte, b.primaryExpiry.dte], [3, 1, 3]); assert.deepEqual([screen.dte, screen.dayExpiry.dte], [2, 0]);
+  assert.equal(oiForBots({ ...stored, basis: 140 }, 'NAS100_USD').callWall, stored.callWall); assert.equal(oiForBots(null), null);
+  const near = (x, cols) => oiMatrixExpiryLegs(x.rawOI, { basis: x.basis, cols }).map(l => [Math.round(l.strikes[0]), l.dte]);
+  assert.deepEqual(near(stored, oiBotBasisCols(stored, 'NAS100_USD')), [[25239, 1], [25239, 3], [24971, 6]]);
+  assert.deepEqual(near(b, oiBotBasisCols(b, 'NAS100_USD')), [[25239, 1], [25239, 3], [24971, 6]], 'the near book is the same from an entry already moved');
+  assert.equal(oiBotBasisCols({ ...stored, basis: 140 }, 'NAS100_USD'), null);
+});
+test('without columns the matrix keeps one basis', () => {
   assert.deepEqual(oiMatrixExpiryLegs(nq.rawOI, { basis: 279.3 }).map(l => l.strikes[0]), [25250, 25250, 25250].map(k => k - 279.3));
 });
 test('archive rows: a new row applies its own correction, an old roll-week row is read again from its capture, others are left', async () => {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseMaster, masterRecord, masterOn, shouldSend, isTelegramUrl, isWorkerTgRoute, TG_ALL_KEY, applySenderSwitch } from './telegramGuard.js';
+import { parseMaster, masterRecord, masterOn, shouldSend, isTelegramUrl, isWorkerTgRoute, TG_ALL_KEY, applySenderSwitch, senderOn } from './telegramGuard.js';
 
 test('parseMaster: missing, junk or anything but on:false reads as on', () => {
   for (const raw of [null, undefined, '', 'nope', '{}', '[]', 42, { on: true }, '{"on":true}', { on: 'false' }]) assert.equal(parseMaster(raw).on, true, String(raw));
@@ -42,6 +42,13 @@ test('isTelegramUrl / isWorkerTgRoute', () => {
   assert.ok(!isWorkerTgRoute('GET', '/api/telegram'));
   assert.ok(!isWorkerTgRoute('POST', '/api/telegram/config'));
   assert.equal(TG_ALL_KEY, 'tg_master_all');
+});
+
+test('the trade watcher is silent until switched on, and the switch survives another sender being changed', () => {
+  const master = { on: true }, sender = 'tradeWatch';
+  for (const tgMaster of [undefined, {}, { digest: false }]) assert.equal(shouldSend({ master, tgMaster, sender }), false);
+  const on = applySenderSwitch({}, sender, true); assert.equal(shouldSend({ master, tgMaster: on, sender }), true);
+  assert.equal(senderOn(applySenderSwitch(on, 'digest', false), sender), true); assert.equal(senderOn(applySenderSwitch(on, sender, false), sender), false);
 });
 
 test('applySenderSwitch: off stores false, on removes the key, other switches kept, input untouched', () => {

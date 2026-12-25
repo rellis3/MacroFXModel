@@ -15,7 +15,7 @@
  * When neither settles it, ok is false: nothing is moved, and the caller says so on screen. Checked against the futures minute bars of 9-24 Dec 2026 (NQ, ES, EUR, JPY, gold):
  * the contract named here was the one trading every time. The bars are not used for the gap itself: a price a minute apart is off by more than the stored gap is.
  *
- * Read-time only: no stored capture is changed, and the bots' paths (stored walls, _oiNearBook) do not call this. Pure. Tested in js/oiExpiryBasis.test.mjs.
+ * Read-time only: no stored capture is changed. The bots' plans use it too since 2026-12-25 (oiForBots in js/oi.js: levels moved, day counts as stored). Pure. Tested in js/oiExpiryBasis.test.mjs.
  */
 import { bookExpiry, londonDate, dayDiff } from './optionExpiry.js';
 

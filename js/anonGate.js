@@ -19,11 +19,16 @@ export const ANON_PRIVATE = [
   '/api/desk-paper', '/api/desk-journal', '/api/anon-calls',
 ];
 
+/** Closed to a caller with no login for reading AND writing (owner, 2026-12-25): the hedge records hold tickets, lots, open prices and account logins, and an open write
+ *  could add or change them. bot/position_hedge_bot.py sends the service token when API_SERVICE_TOKEN is set where it runs; without it only its log line is lost, never a trade. */
+export const ANON_CLOSED = ['/api/hedge-audit'];
+
 /** Owner-data prefixes that are only RECORDED for now (bots and laptop jobs read some of them without a login). */
 export const ANON_WATCHED = ['/api/kv', '/api/bot-', '/api/telegram', '/api/services', '/api/r2', '/api/desk-', '/api/oi-bot', '/api/max-copier',
   '/api/volatility-', '/api/hedge-', '/api/signal-', '/api/trade-', '/api/system-', '/api/research-'];
 
-const pathOf = u => { const s = String(u ?? ''); const i = s.indexOf('?'); return (i < 0 ? s : s.slice(0, i)).replace(/\/+$/, '') || '/'; };
+// lower case: Express matches routes whatever the case, so /api/Trade-History reached the route while this list let it past (2026-12-25)
+const pathOf = u => { const s = String(u ?? '').toLowerCase(); const i = s.indexOf('?'); return (i < 0 ? s : s.slice(0, i)).replace(/\/+$/, '') || '/'; };
 const under = (path, p) => path === p || path.startsWith(p + '/') || (p.endsWith('-') && path.startsWith(p));
 
 /**
@@ -36,6 +41,7 @@ export function anonDecision(method, url, who = {}) {
   if (who.owner || who.token || who.loopback || who.viewer) return 'allow';   // a viewer is held by js/deskAccess.js, not here
   const m = String(method ?? 'GET').toUpperCase();
   const read = m === 'GET' || m === 'HEAD' || m === 'OPTIONS';
+  if (ANON_CLOSED.some(p => under(path, p))) return 'deny';
   if (read && ANON_PRIVATE.some(p => under(path, p))) return 'deny';
   if (!read) return 'record';
   return ANON_WATCHED.some(p => under(path, p)) ? 'record' : 'allow';

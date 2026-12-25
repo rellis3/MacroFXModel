@@ -27,11 +27,11 @@ export const masterRecord = (on, now = new Date()) => ({ on: on !== false, at: n
 /** Is the master on? */
 export const masterOn = master => master?.on !== false;
 
-/** Send or not: the master first, then the sender's own switch (missing = on). */
+/** Send or not: the master first, then the sender's own switch (missing = on, except OFF_BY_DEFAULT). */
 export function shouldSend({ master, tgMaster, sender } = {}) {
   if (!masterOn(master)) return false;
   if (!sender) return true;
-  return tgMaster?.[sender] !== false;
+  return senderOn(tgMaster, sender);
 }
 
 /** Does this request go to Telegram's bot API? (the in-process backstop in server.js blocks these when muted) */
@@ -44,6 +44,11 @@ export function isTelegramUrl(input) {
 export const WORKER_TG_ROUTES = ['/api/telegram', '/api/regime-v2/tg-test', '/api/regime-v7/tg-test'];
 export const isWorkerTgRoute = (method, path) => String(method).toUpperCase() === 'POST' && WORKER_TG_ROUTES.includes(String(path ?? '').replace(/\/+$/, ''));
 
+/** Senders that stay silent until switched on (missing = OFF). tradeWatch (owner, 2026-12-25): it follows the desk's own draft book, so its notes can disagree with the published calls. */
+export const OFF_BY_DEFAULT = new Set(['tradeWatch']);
+/** One sender's own switch, whatever the master says. */
+export const senderOn = (tgMaster, sender) => (OFF_BY_DEFAULT.has(sender) ? tgMaster?.[sender] === true : tgMaster?.[sender] !== false);
+
 export const MUTED_TEXT = 'All Telegram messages are off (Site settings → All Telegram messages). Nothing was sent.';
 
 /**
@@ -52,7 +57,7 @@ export const MUTED_TEXT = 'All Telegram messages are off (Site settings → All 
  */
 export function applySenderSwitch(tgMaster, key, on) {
   const out = {};
-  for (const [k, v] of Object.entries(tgMaster ?? {})) if (v === false) out[k] = false;
-  if (on === false) out[key] = false; else delete out[key];
+  for (const [k, v] of Object.entries(tgMaster ?? {})) if (v === false) out[k] = false; else if (v === true && OFF_BY_DEFAULT.has(k)) out[k] = true;
+  if (on === false) out[key] = false; else if (OFF_BY_DEFAULT.has(key)) out[key] = true; else delete out[key];
   return out;
 }

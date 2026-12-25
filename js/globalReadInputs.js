@@ -59,7 +59,7 @@ export function assembleGlobalReadInput(D = {}, { now = Date.now(), skip = [] } 
   const st = id => dw.find(s => s.id === id);
   const g = D['today-reads']?.global ?? {};
   const nqOi = (D['oi-today']?.pairs ?? []).find(p => /NAS100/.test(p.pair));
-  const nqGexFlip = (D['oi-levels']?.byInstrument?.nq ?? []).find(l => l.type === 'gex_flip')?.price;
+  const nqGexFlip = D['oi-levels']?.recordNqGexFlip ?? (D['oi-levels']?.byInstrument?.nq ?? []).find(l => l.type === 'gex_flip')?.price;
   const flags = {
     vixInv: !!st('vix-inversion')?.firing,
     frontDear: g.volTerm?.frontState === 'dear',

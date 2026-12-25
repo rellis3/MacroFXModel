@@ -20,13 +20,15 @@ export function strengths(px) {
 
 /**
  * days: [{ date, biases: { USD: 2, ... }, open: { EURUSD: ..., ... }, atPublication: { EURUSD: ... } | null }] sorted by date (one per session).
+ * Every cell also counts `usd`: how many of the SAME calls a reader who never looked and always backed the dollar (dollar up, every other currency down) would have
+ * got right (owner, 2026-12-25). Without it a record made in one dollar trend reads as skill.
  * Returns { byCcy: { USD: { h1: { n, hits, rate }, h5, h20 } }, all: { h1, h5, h20 }, days, from, to, startNote }.
  */
 export function biasRecord(days) {
   const weekend = d => [0, 6].includes(new Date(`${d.date}T12:00:00Z`).getUTCDay());   // a weekend run is not a session: it has no opens, and it moved every horizon by a day
   const sorted = [...days].filter(d => d?.date && !weekend(d)).sort((a, b) => a.date.localeCompare(b.date));
   const opens = sorted.map(d => strengths(d.open));
-  const cell = () => ({ n: 0, hits: 0, rate: null });
+  const cell = () => ({ n: 0, hits: 0, usd: 0, rate: null });
   const byCcy = Object.fromEntries(CCYS.map(c => [c, Object.fromEntries(HORIZONS.map(h => [`h${h}`, cell()]))]));
   const all = Object.fromEntries(HORIZONS.map(h => [`h${h}`, cell()]));
   let fromPub = 0, fromNext = 0;
@@ -41,14 +43,21 @@ export function biasRecord(days) {
       for (const c of CCYS) {
         const b = Number(d.biases?.[c]);
         if (!b) continue;
-        const mv = end[c] - start[c], hit = Math.sign(mv) === Math.sign(b);
-        for (const x of [byCcy[c][`h${h}`], all[`h${h}`]]) { x.n++; if (hit) x.hits++; }
+        const mv = end[c] - start[c], hit = Math.sign(mv) === Math.sign(b), usd = Math.sign(mv) === (c === 'USD' ? 1 : -1);
+        for (const x of [byCcy[c][`h${h}`], all[`h${h}`]]) { x.n++; if (hit) x.hits++; if (usd) x.usd++; }
       }
     }
   });
   for (const x of [...Object.values(byCcy).flatMap(v => Object.values(v)), ...Object.values(all)]) x.rate = x.n ? x.hits / x.n : null;
   return { byCcy, all, days: sorted.length, from: sorted[0]?.date ?? null, to: sorted.at(-1)?.date ?? null,
     startNote: `${fromPub} day${fromPub === 1 ? '' : 's'} scored from the price at publication, ${fromNext} from the next session's open (no move before the call is counted)` };
+}
+
+/** The same calls answered "back the dollar" every time, beside the desk's own count; '' when the record carries no such count. */
+export function dollarWord(cell, h) {
+  if (!cell?.n || !Number.isFinite(cell.usd)) return '';
+  const p = Math.round(cell.usd / cell.n * 100), d = cell.hits - cell.usd;
+  return `${cell.usd} of ${cell.n} (${p}%) at ${h} session${h === 1 ? '' : 's'}, ${d > 0 ? `${d} fewer than the desk` : d < 0 ? `${-d} more than the desk` : 'the same as the desk'}`;
 }
 
 /** "right 9 of 16 (56%) at 5 sessions: too few to call" — the record in one plain phrase */

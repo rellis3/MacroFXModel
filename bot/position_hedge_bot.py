@@ -200,9 +200,15 @@ def _find_best_hedge(symbol: str, corr_data: dict) -> dict | None:
     return best
 
 
+def _auth_headers() -> dict:
+    """The hedge records need a login since 2026-12-25: send the service token when this machine has one."""
+    tok = os.environ.get('API_SERVICE_TOKEN', '')
+    return {'x-service-token': tok} if tok else {}
+
+
 def _log_audit_entry(entry: dict, base_url: str) -> None:
     try:
-        requests.post(f'{base_url}/api/hedge-audit/entries', json=[entry], timeout=10)
+        requests.post(f'{base_url}/api/hedge-audit/entries', json=[entry], headers=_auth_headers(), timeout=10).raise_for_status()
     except Exception as e:
         log.warning(f'log_audit_entry: {e}')
 
@@ -213,8 +219,9 @@ def _patch_audit_close(ticket: int, close_price: float, base_url: str) -> None:
             f'{base_url}/api/hedge-audit/entries/{ticket}',
             json={'hedge_close_price': close_price,
                   'closed_at': datetime.now(timezone.utc).isoformat()},
+            headers=_auth_headers(),
             timeout=10,
-        )
+        ).raise_for_status()
     except Exception as e:
         log.warning(f'patch_audit_close({ticket}): {e}')
 

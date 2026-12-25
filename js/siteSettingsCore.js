@@ -1,6 +1,7 @@
 // The alert filters on site-settings.html: the stored record (KV ai_alert_cfg) to form values and back. Pure; tested in siteSettingsCore.test.mjs.
 // The server's copy is the only truth. The old front page's box loaded this browser's copy and overwrote the server's with it.
 import { PIP_BASIS } from './goldPipMigration.js';
+import { OFF_BY_DEFAULT } from './telegramGuard.js';
 export const GRADES = ['A+', 'A', 'B', 'C', 'D'], VMC = ['off', 'info', 'filter'];
 export const FLAGS = { enabled: false, serverEnabled: true, browserEnabled: true, onlyAligned: false, regimeChangeAlerts: true, suppressBlocked: false, macroContextAlerts: true, dailyToneAlerts: true };
 export const PROX = { default: 5, 'XAU/USD': 0.8, NAS100_USD: 30 };
@@ -42,6 +43,6 @@ export function fromForm(stored, f, tgMaster = null) {
 /** The off switches as they are stored: senders from GET /api/telegram/senders over the stored ones (a sender the server does not list is kept). */
 export function switchesOff(stored, senders) {
   const out = { ...(stored ?? {}) };
-  for (const s of senders ?? []) { if (s.switch === false) out[s.key] = false; else delete out[s.key]; }
+  for (const s of senders ?? []) { if (s.switch === false) out[s.key] = false; else if (OFF_BY_DEFAULT.has(s.key)) out[s.key] = true; else delete out[s.key]; }
   return out;
 }

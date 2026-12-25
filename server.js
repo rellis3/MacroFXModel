@@ -431,7 +431,7 @@ import { ladderLegs as _tierLadderLegs, czLegs as _tierCzLegs } from './js/oiTie
 import { createSrZones } from './js/srZonesRoutes.js';
 import { bookFresh as _srzBookFresh, londonDay as _srzLondonDay } from './js/srZones.js';   // OI Profile paste: gpsince only for a same-morning capture   // S/R zones export (side by side with OI tiers; display only)
 import { sessionState as _irSessionState, reforecast as _irReforecast, morningLevels as _irMorning } from './js/intradayRange.js';
-import { oiGexLadder as _oiGexLadder, computeExpiryLevels as _oiComputeExpiry, oiMatrixExpiryLegs as _oiMatrixLegs, oiFlatVol as _oiFlatVol, oiFuturesTermsPrice as _oiFutPx, futuresIsInverted as _oiFutInverted, oiExpiryShift as _oiExpiryShift, oiPlacedByFuture as _oiPlaced, oiExpiryDate as _oiExpiryDate, oiBookCounts as _oiBookCounts } from './js/oi.js';
+import { oiGexLadder as _oiGexLadder, computeExpiryLevels as _oiComputeExpiry, oiMatrixExpiryLegs as _oiMatrixLegs, oiFlatVol as _oiFlatVol, oiFuturesTermsPrice as _oiFutPx, futuresIsInverted as _oiFutInverted, oiExpiryShift as _oiExpiryShift, oiPlacedByFuture as _oiPlaced, oiForBots as _oiForBots, oiBotBasisCols as _oiBotCols, oiExpiryDate as _oiExpiryDate, oiBookCounts as _oiBookCounts } from './js/oi.js';
 import { buildTradesText as _oiTradesText } from './js/oiTradesExport.js';   // OI bot zones → TradingView block (pine/OI Bot Trades.pine)
 import { emptyBook as _oiShadowEmptyBook, syncPlan as _oiShadowSyncPlan, stepBar as _oiShadowStepBar, summarize as _oiShadowSummarize } from './js/oiShadowExec.js';   // CME-vs-Cboe OI plan paper-trader (forward test, no orders)
 import { INTRADAY_SYMS as _CBOE_INTRA_SYMS, INTRADAY_FIELDS as _CBOE_INTRA_FIELDS, slimSnapshot as _cboeSlimSnapshot, volumeBetween as _cboeVolumeBetween, flowByStrike as _cboeFlowByStrike } from './js/cboeIntraday.js';
@@ -456,7 +456,7 @@ import { buildOIZones, explainNoZones, oiSizeCalibrationStats as _oiSizeCalibrat
 import { gammaFlip as computeGammaFlip, distanceToFlip, flipDrift, rolloffSummary } from './js/gammaFlow.js';
 import { buildRangeZones } from './js/rangeLineZones.js';
 import { learnAndFreeze as learnAndFreezeV2, deriveBands as deriveBandsV2, flattenPolicy as flattenPolicyV2 } from './js/levelsV2Learn.js';
-import { TG_ALL_KEY as _TG_ALL_KEY, applySenderSwitch as _tgApplySwitch, parseMaster as _tgParseMaster, masterRecord as _tgMasterRecord, masterOn as _tgMasterOn, shouldSend as _tgShouldSend, isTelegramUrl as _isTelegramUrl, isWorkerTgRoute as _isWorkerTgRoute, MUTED_TEXT as _TG_MUTED_TEXT } from './js/telegramGuard.js';   // the master kill switch for every Telegram message (⚙ Alerts)
+import { TG_ALL_KEY as _TG_ALL_KEY, senderOn as _tgSenderOn, applySenderSwitch as _tgApplySwitch, parseMaster as _tgParseMaster, masterRecord as _tgMasterRecord, masterOn as _tgMasterOn, shouldSend as _tgShouldSend, isTelegramUrl as _isTelegramUrl, isWorkerTgRoute as _isWorkerTgRoute, MUTED_TEXT as _TG_MUTED_TEXT } from './js/telegramGuard.js';   // the master kill switch for every Telegram message (⚙ Alerts)
 import { refreshAllPairsV2, _setPolicyCache as _setV2PolicyCache, LEARN_BOUNDARY_UTC as _LV2_BOUNDARY } from './levelsV2Engine.js';
 import { ledgerStats as ledgerStatsV2, refitFromLedger as refitFromLedgerV2 } from './js/entryLedgerV2.js';
 import { evaluatePair as evaluateVolLevelPair, ALERT_LEVEL_KEYS as VOL_LEVEL_KEYS, dispersionContext as volDispersionContext, wtZone as volWtZone } from './js/volLevelAlertCore.js';
@@ -2111,7 +2111,7 @@ const TG_SENDERS = {
   chiefOfStaff:      'Desk chief of staff: the morning note after the book, the evening note after the score',
   allocation:        'Desk allocation committee: the weekly per-bot keep / cut / pause / raise note (advice; the owner decides)',
   liveLayer:         'Desk Terminal live layer: a p75/p90 line reached, a new strongest or weakest currency, the risk tape turning, a macro-tilt turn at an hourly re-run (each once a day, one note a minute at most; what the day is doing, not a call)',
-  tradeWatch:        'Desk trade watcher: a card reached its entry zone, first target or invalidation (context, not an order)',
+  tradeWatch:        'Desk trade watcher: a card reached its entry zone, first target or invalidation (off unless switched on: it follows the desk run\'s own draft book, which can disagree with the published calls; context, not an order)',
   surpriseReader:    'Live surprise reader: a high-impact print, its surprise against consensus and the release playbook, within a minute (history, not a forecast)',
   forecastDrift:     'Forecast auditor: a forecast line set drifted out of its calibration band (only after opting in on the Forecast auditor card; a prompt to look, nothing is changed)',
   aiSpend:           'Model spend: a note at every £5 (or the step set on Bot Config → AI models) spent on model calls in a UTC day, with the dearest jobs and the last call',
@@ -3560,7 +3560,7 @@ app.get('/api/telegram/senders', (_req, res) => {
     ok: true,
     master: { on: tgAllOn(), at: state.tgAll?.at ?? null },
     senders: Object.entries(TG_SENDERS).map(([key, label]) => ({
-      key, label, on: tgOn(key), switch: state.cfg?.tgMaster?.[key] !== false,
+      key, label, on: tgOn(key), switch: _tgSenderOn(state.cfg?.tgMaster, key),
     })),
   });
 });
@@ -29463,7 +29463,7 @@ async function _rlSnapshotOIFromStore() {
       const levels = oiStoreToLevels(inst);
       if (levels.length) {
         store[day][key] = levels;                                 // dated forward-test artifact ({price,type})
-        live[key] = levels.map(l => ({ price: l.price, source: l.type, tier: l.tier ?? null }));   // bot reads `source` + `tier`
+        live[key] = oiStoreToLevels(_oiForBots(inst, pair)).map(l => ({ price: l.price, source: l.type, tier: l.tier ?? null }));   // bot reads `source` + `tier`
         // Gamma regime (Lesson 5): +GEX = dealers long gamma → dampen (PIN / fade);
         // −GEX = short gamma → amplify (BREAKOUT / follow). The fade/follow selector.
         const gex = inst.exposures?.gex ?? 0;
@@ -30178,7 +30178,7 @@ function _oiNearBook(inst, pair, maxDte, { wallBy = 'oi' } = {}) {
   try {
     if (!inst?.rawOI || !(inst.spot > 0)) return null;
     const basis = Number.isFinite(inst.basis) ? inst.basis : 0;
-    let legs = _oiMatrixLegs(inst.rawOI, { basis, inverted: _OI_INVERTED.has(pair), minOI: inst.minOI ?? 1 });
+    let legs = _oiMatrixLegs(inst.rawOI, { basis, inverted: _OI_INVERTED.has(pair), minOI: inst.minOI ?? 1, cols: _oiBotCols(inst, pair) });   // each expiry on its own future
     if (!legs) return null;
     if (inst.cpSwapped) legs = legs.map(l => ({ ...l, calls: l.puts, puts: l.calls }));
     legs = legs.filter(l => Number.isFinite(l.dte) && l.dte >= 0 && l.dte <= maxDte && l.strikes.length >= 2);
@@ -30255,7 +30255,8 @@ async function _refreshOIBotZones({ storeOverride = null, outKey = 'oi_bot_zones
     const universe = new Set([...OI_BOT_UNIVERSE, ...(cfg.fx_enabled ? (cfg.fx_pairs || []) : [])]);
     const instruments = {};
     const skipped = {};                                          // pasted into the analyser but NOT traded — with the reason why
-    for (const [pair, inst] of Object.entries(store)) {
+    for (const [pair, stored] of Object.entries(store)) {
+      const inst = _oiForBots(stored, pair);                     // the same levels the desk shows: each expiry on the future it settles into (owner, 2026-12-25)
       const key = (() => { try { return resolveKey(pair); } catch { return null; } })() || String(pair).toLowerCase().replace(/[/_]/g, '');
       if (!universe.has(key)) {
         // It's in oi_store (someone pasted OI for it) but out of the bot's universe.
@@ -31608,7 +31609,7 @@ app.get('/api/oi-today', async (req, res) => {
     // (2026-12-22: US30 failed in the core, yet this route still served its put/call ratio, max pain and levels)
     const _oiQ = await _coreOiStore().catch(() => null), withheld = Object.entries(_oiQ?.quality?.byKey ?? {}).filter(([, s]) => s === 'fail').map(([k]) => k);
     const _gammaOf = pair => _oiQ?.data?.markets?.[pair]?.gamma ?? { state: null, why: 'the core open-interest read did not answer' };   // the one gamma state (js/gammaState.js)
-    // each level on the future its own expiry settles into (js/oiExpiryBasis.js); /api/oi-levels, which a bot reads, keeps the stored ones
+    // each level on the future its own expiry settles into (js/oiExpiryBasis.js), as /api/oi-levels and the bots' plans do
     const store = Object.fromEntries(Object.entries(storeAll).filter(([k]) => !withheld.includes(k)).map(([k, v]) => [k, v && typeof v === 'object' ? _oiPlaced({ ...v, pair: v.pair || k }) : v]));
 
     // P(touch) per pair, same path the zones export uses. Fail-safe: any pair that
@@ -31696,7 +31697,7 @@ app.get('/api/oi-today', async (req, res) => {
 app.get('/api/oi-levels', async (_req, res) => {
   try {
     const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};   // core read, same parse
-    const byInstrument = {};
+    const byInstrument = {}; let recordNqGexFlip = null;
     // Today's options-implied move per instrument (js/ivMetrics.js impliedDayMove) — a few
     // numbers each, so vol-forecast-v3's cards can show it beside the O-C row without
     // pulling the ~1MB oi_store. From the term structure, NOT expectedMove (that runs to
@@ -31705,12 +31706,13 @@ app.get('/api/oi-levels', async (_req, res) => {
     for (const [pair, inst] of Object.entries(store || {})) {
       const key = (() => { try { return resolveKey(pair); } catch { return null; } })()
                   || String(pair).toLowerCase().replace(/[/_]/g, '');
-      const levels = oiStoreToLevels(inst);
+      const levels = oiStoreToLevels(_oiForBots(inst, pair));   // each expiry on the future it settles into, as the desk shows it (owner, 2026-12-25)
       if (levels.length) byInstrument[key] = levels;
+      if (key === 'nq') recordNqGexFlip = oiStoreToLevels(inst).find(l => l.type === 'gex_flip')?.price ?? null;   // the stored one: the global read is recorded forward on it
       const im = impliedDayMove(inst?.ivTermStructure?.points);
       if (im) implied[key] = { ...im, savedAtMs: inst.ivSavedAtMs ?? inst.savedAtMs ?? null };
     }
-    res.json({ ok: true, byInstrument, instruments: Object.keys(byInstrument), implied });
+    res.json({ ok: true, byInstrument, instruments: Object.keys(byInstrument), implied, recordNqGexFlip });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 

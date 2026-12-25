@@ -1467,7 +1467,7 @@ export function oiExpiryBasis(inst) {
 
 /**
  * The entry as a PICTURE should show it: every single-expiry level (walls, max pain, flips) moved onto the basis of the future its own expiry settles into.
- * When the capture does not settle which future the quote was on, nothing moves (only the days to expiry are corrected). Display and replay only: the stored entry, which the bots' plan is built from, is not touched.
+ * When the capture does not settle which future the quote was on, nothing moves (only the days to expiry are corrected). Display and replay only: the stored entry is not touched; the bots' plan goes through oiForBots below.
  */
 export function oiPlacedByFuture(inst, r = oiExpiryBasis(inst)) {
   if (!inst || !r?.cols?.length || inst.expiryBasis?.placed) return inst;
@@ -1487,6 +1487,22 @@ export function oiPlacedByFuture(inst, r = oiExpiryBasis(inst)) {
   out.expiryBasis = { ...r, forBasis: out.basis, placed: true };
   return out;
 }
+
+/**
+ * The entry as a BOT should trade it (owner, 2026-12-25): the levels moved as oiPlacedByFuture moves them, the days to expiry left as stored, because the bots' own rules
+ * (near-expiry, reach, stop size) were set on that count. The entry itself comes back untouched when no level has to move.
+ */
+export function oiForBots(inst, pair = inst?.pair) {
+  if (!inst || typeof inst !== 'object') return inst;
+  const src = inst.pair ? inst : { ...inst, pair }, r = oiExpiryBasis(src);
+  if (!r?.ok) return inst;
+  const p = oiPlacedByFuture(src, r); if (p === src) return inst;
+  const keep = (a, b) => (a && b ? { ...a, dte: b.dte } : a);
+  return { ...p, pair: inst.pair ?? pair, dte: inst.dte, primaryExpiry: keep(p.primaryExpiry, inst.primaryExpiry), dayExpiry: keep(p.dayExpiry, inst.dayExpiry),
+    ...(Array.isArray(p.perExpiry) ? { perExpiry: p.perExpiry.map((e, i) => keep(e, inst.perExpiry[i])) } : {}) };
+}
+/** The per-expiry columns for the bots' summed near book: each expiry's own gap, the stored day count. */
+export const oiBotBasisCols = (inst, pair = inst?.pair) => { const r = oiExpiryBasis(inst?.pair ? inst : { ...inst, pair }); return r?.ok ? r.cols.map(({ dte, ...c }) => c) : null; };
 
 /** The date the main expiry stops ('YYYY-MM-DD'), from the Settlements table or its contract code; null when the capture does not say. */
 export const oiExpiryDate = inst => oiExpiryBasis(inst)?.cols?.[inst?.primaryExpiry?.index]?.expiry ?? null;
@@ -1624,7 +1640,7 @@ function _shiftLevels(inst, sh, shOf) {
   if (inst.dayExpiry && typeof inst.dayExpiry === 'object') {
     const de = inst.dayExpiry, s = shOf(de), sw = a => Array.isArray(a) ? a.map(w => ({ ...w, strike: s(w.strike) })) : a;
     out.dayExpiry = { ...de, maxPain: s(de.maxPain), callWall: s(de.callWall), putWall: s(de.putWall),
-      gammaFlip: s(de.gammaFlip), gexFlip: s(de.gexFlip),
+      gammaFlip: s(de.gammaFlip), gexFlip: s(de.gexFlip), ...(Array.isArray(de.gexFlips) ? { gexFlips: de.gexFlips.map(f => ({ ...f, price: s(f.price) })) } : {}),
       callWalls: sw(de.callWalls), putWalls: sw(de.putWalls), gexProfile: sw(de.gexProfile) };
   }
   return out;
