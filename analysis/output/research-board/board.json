@@ -5579,6 +5579,44 @@
      "t": "Run, audited, banked: 16 of 16 cells null"
     }
    ]
+  },
+  {
+   "id": "granular-backtest-generator",
+   "programme": "Tools",
+   "column": "idea",
+   "verdict": "",
+   "title": "Granular Ingredients Backtest System Generator",
+   "theory": "Pick the data, snap single analyses together (gamma flip + call wall + value area high), and get an honest backtest with every run counted.",
+   "why": "Owner, 25 Dec 2026: an idea to store in case we do more with it. Two wireframes made.",
+   "objective": "A tool that tests ideas quickly and honestly. It does not find edges.",
+   "steps": [
+    {
+     "t": "Wireframes: beginner and advanced",
+     "done": true
+    },
+    {
+     "t": "Your go",
+     "done": false
+    },
+    {
+     "t": "Data page and first check",
+     "done": false
+    },
+    {
+     "t": "Nasdaq and gold with about ten pieces, reproducing banked results",
+     "done": false
+    }
+   ],
+   "outcome": "-",
+   "next": "Stored. Start from plans/GRANULAR_INGREDIENTS_BACKTEST_GENERATOR.md.",
+   "links": [],
+   "log": [
+    [
+     "2026-12-25",
+     "Added, with two wireframes in plans/mockups/backtest-generator."
+    ]
+   ],
+   "from": []
   }
  ],
  "cog_questions": {
