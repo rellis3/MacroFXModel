@@ -39,9 +39,9 @@ test('model: six rows in order, plain sentences, honest depth, and the empty cas
   for (const r of m.rows) assert.doesNotMatch(r.text, /\b(bullish|bearish|will|signal|buy|sell)\b/i, r.text);
 });
 
-test('the picture: tokens only, one block per capture, the hatch for a gap, labelled for a screen reader', () => {
+test('the picture: tokens only, one block per run of captures, the hatch for a gap, labelled for a screen reader', () => {
   const m = C.model(points, { flagEvidence: FLAG_EVIDENCE, evidence }), svg = ribbonSvg(m.rows[1], m, { id: 'x' });
-  assert.equal((svg.match(/<rect x=/g) ?? []).length, 30); assert.match(svg, /role="img" aria-label="VIX term structure: on for 27%/); assert.doesNotMatch(svg, /#[0-9a-fA-F]{3,8}\b|rgb\(/); assert.match(svg, /var\(--dn\)/);
+  assert.equal((svg.match(/<rect x=/g) ?? []).length, 5, 'off, on, off, on, off'); assert.match(svg, /role="img" aria-label="VIX term structure: on for 27%/); assert.doesNotMatch(svg, /#[0-9a-fA-F]{3,8}\b|rgb\(/); assert.match(svg, /var\(--dn\)/);
   const gap = ribbonSvg(m.rows[4], m, { id: 'y' }); assert.match(gap, /url\(#y-gap\)/); assert.doesNotMatch(gap, /var\(--dn\)/);
   const b = boardHtml(m); assert.match(b, /data-surface="panel.risk.strip"/); assert.match(b, /range finding: VALIDATED/); assert.match(b, /nearest test only/); assert.match(b, /a light, not a finding/); assert.match(b, /data-rfs-csv/); assert.match(b, /never which way/); assert.doesNotMatch(b, /undefined|NaN/);
   const c = compactHtml(m); assert.match(c, /data-rfs-compact/); assert.equal((c.match(/class="rfs-mini"/g) ?? []).length, 2, 'a ribbon only for the two flags that have been on'); assert.equal(compactHtml({ ok: false }), ''); assert.match(boardHtml({ ok: false, why: 'x <y>', depth: 'd' }), /x &lt;y&gt;/);
@@ -50,7 +50,7 @@ test('the picture: tokens only, one block per capture, the hatch for a gap, labe
 
 test('loadPoints: one request for the whole record, hourly, risk section only, cached for five minutes', async () => {
   resetCache(); const urls = []; const fetchJson = async u => { urls.push(u); return { ok: true, points: [...points, { ts: 5, d: {} }] }; };
-  const now = () => T0 + 40 * H, a = await loadPoints({ fetchJson, now }), b = await loadPoints({ fetchJson, now }); assert.equal(a.length, 30, 'a point with no risk section is dropped'); assert.equal(urls.length, 1); assert.match(urls[0], /fields=risk&step=60&max=400&from=2026-11-14/);
+  const now = () => T0 + 40 * H, a = await loadPoints({ fetchJson, now }), b = await loadPoints({ fetchJson, now }); assert.equal(a.length, 30, 'a point with no risk section is dropped'); assert.equal(urls.length, 1); assert.match(urls[0], /fields=risk&step=60&max=800&from=2026-11-14/);
   await loadPoints({ fetchJson, now: () => T0 + 40 * H + 6 * 60e3 }); assert.equal(urls.length, 2); resetCache();
 });
 

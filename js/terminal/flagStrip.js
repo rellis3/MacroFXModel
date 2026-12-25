@@ -8,27 +8,29 @@ import { FLAG_EVIDENCE } from './flagsView.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { esc } from './boardViz.js';
 import { saveBlob } from './exportView.js';
+import { readSnapshots } from './snapshotBlocks.js';
 
 const J = async u => { const r = await fetch(u, { credentials: 'same-origin' }); const j = await r.json().catch(() => null); if (!r.ok || !j || j.ok === false) throw new Error(j?.error ?? `HTTP ${r.status}`); return j; };
 const FIRST = '2026-11-14T00:00:00Z';
 const cache = { at: 0, points: null };
 
-/** The risk section of every saved snapshot from the start of the record, hourly. Cached for five minutes. */
+/** The risk section of the saved snapshots from the start of the record, thinned to one an hour, read a block at a time (js/terminal/snapshotBlocks.js). Cached for five minutes. */
 export async function loadPoints({ fetchJson = J, now = () => Date.now() } = {}) {
   if (cache.points && now() - cache.at < 300e3) return cache.points;
-  const j = await fetchJson(`/api/desk-snapshots?fields=risk&step=60&max=400&from=${FIRST}&to=${new Date(now() + 3600e3).toISOString()}`);
-  cache.points = (j.points ?? []).filter(p => p.d?.risk); cache.at = now(); return cache.points;
+  const { points } = await readSnapshots(fetchJson, { fields: 'risk', step: 60, max: 800, from: Date.parse(FIRST), to: now() });
+  cache.points = points.filter(p => p.d?.risk); cache.at = now(); return cache.points;
 }
 export const resetCache = () => { cache.at = 0; cache.points = null; };
 
 const KIND_CHIP = { range: 'chip up', nearest: 'chip', light: 'chip' };
 
-/** One ribbon as an SVG: one block per capture, wide as the time to the next one. on = red, off = quiet, could-not-read = hatched. */
+/** One ribbon as an SVG: one block per run of captures in the same state, as wide as the time to the next change. on = red, off = quiet, could-not-read = hatched. */
 export function ribbonSvg(row, m, { w = 640, h = 16, id = 'rfs' } = {}) {
   const span = Math.max(1, m.t1 - m.t0), x = t => ((t - m.t0) / span) * w, s = row.series;
   let cells = '';
-  s.forEach((p, i) => {
-    const x0 = x(p.ts), x1 = i + 1 < s.length ? x(s[i + 1].ts) : w, ww = Math.max(1, x1 - x0 + 0.4);
+  const runs = s.filter((p, i) => i === 0 || p.on !== s[i - 1].on);
+  runs.forEach((p, i) => {
+    const x0 = x(p.ts), x1 = i + 1 < runs.length ? x(runs[i + 1].ts) : w, ww = Math.max(1, x1 - x0 + 0.4);
     const fill = p.on === 1 ? 'var(--dn)' : p.on === 0 ? 'var(--line2)' : `url(#${id}-gap)`, op = p.on === 1 ? 0.95 : p.on === 0 ? 0.35 : 1;
     cells += `<rect x="${x0.toFixed(1)}" y="0" width="${ww.toFixed(1)}" height="${h}" fill="${fill}" fill-opacity="${op}"/>`;
   });
@@ -60,12 +62,15 @@ export function compactHtml(m) {
   const everOn = m.rows.filter(r => r.sum.on > 0), quiet = m.rows.filter(r => !(r.sum.on > 0)), n = m.rows[0]?.series?.length ?? 0;
   const since = new Date(m.t0).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   // each count says what it counts (review 2026-11-27: "3 of 5 readable flags", "3 of 6 stress lights" and the world-stress "3 red" read as one number)
-  const summary = `Since ${since}, ${everOn.length} of the ${m.rows.length} risk flags ${everOn.length === 1 ? 'has' : 'have'} been on at some point (${n} hourly captures)`;
+  const summary = `Since ${since}, ${everOn.length} of the ${m.rows.length} risk flags ${everOn.length === 1 ? 'has' : 'have'} been on at some point (${n} ${m.spacingMin >= 50 && m.spacingMin <= 70 ? 'hourly captures' : `captures, about one every ${m.spacingMin} minutes`})`;
   const ribbons = everOn.map(r => `<div class="rfs-mini"><span class="rfs-ml">${esc(r.label)}</span>${ribbonSvg(r, m, { h: 10, id: `rfsm${++uid}` })}<span class="rfs-mn ${r.sum.now === 1 ? 'on' : ''}">${r.sum.now === 1 ? 'ON' : r.sum.now === 0 ? 'off' : 'n/a'}</span></div>`).join('');
   const dots = `<div class="rfs-dots">${(everOn.length ? quiet : m.rows).map(dotHtml).join('')}</div>`;
   const quietNote = everOn.length && quiet.length ? `<div class="rfs-note muted">Never on since ${esc(since)}:</div>` : '';
   return `<div class="card rfs-compact" data-rfs-compact data-noexport data-surface="panel.risk.strip"><div class="ch"><span class="lbl">Risk flags over time</span><span class="r muted">${(() => { const rd = m.rows.filter(r => r.sum.now !== null).length, un = m.rows.length - rd; return `on now: ${m.nowOn} of the ${m.rows.length} risk flags${un ? ` (${un} could not be read)` : ''}`; })()}</span></div><p class="rfs-sum">${esc(summary)}.</p>${ribbons}${quietNote}${dots}</div>`;
 }
+
+/** The Overview card when the record could not be read: it says so, it does not vanish. */
+export const failedHtml = e => `<div class="card rfs-compact" data-rfs-compact data-noexport data-surface="panel.risk.strip"><div class="ch"><span class="lbl">Risk flags over time</span></div><p class="rfs-sum">The history could not be read (${esc(e?.message ?? e)}).</p></div>`;
 
 function ensureCss(doc) {
   if (doc.getElementById('rfsCss')) return;
@@ -94,7 +99,7 @@ export function mountRiskStrip({ doc = document, win = window, fetchJson = J } =
     const root = doc.getElementById('overview'); if (!root || root.querySelector('[data-rfs-compact]')) return;
     if (html != null) { if (html) root.insertAdjacentHTML('afterbegin', html); return; }
     if (loading) return; loading = true;
-    loadPoints({ fetchJson }).then(pts => { html = compactHtml(model(pts, { flagEvidence: FLAG_EVIDENCE, evidence: DESK_EVIDENCE })); }).catch(() => { html = ''; }).finally(() => { loading = false; decorate(); });
+    loadPoints({ fetchJson }).then(pts => { html = compactHtml(model(pts, { flagEvidence: FLAG_EVIDENCE, evidence: DESK_EVIDENCE })); }).catch(e => { html = failedHtml(e); }).finally(() => { loading = false; decorate(); });
   };
   const schedule = () => { if (!sched) { sched = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(() => { sched = false; decorate(); }); } };
   const root0 = doc.getElementById('overview'), obs = win.MutationObserver ? new win.MutationObserver(schedule) : null; obs?.observe?.(root0 ?? doc.body, { childList: true });

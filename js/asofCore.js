@@ -52,11 +52,12 @@ export const londonDate = ms => londonParts(ms).date;
 
 // ── what the clock may answer from ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Routes that are the person's own settings, not market data: they pass through live and say so (a saved list is not a past reading). */
-const USER_STORE = [/^\/api\/desk-access/, /^\/api\/desk-session/, /^\/api\/nav-layout/, /^\/api\/desk-alert-rules/, /^\/api\/desk-alerts\b/, /^\/api\/desk-monitors/, /^\/api\/desk-news-searches/,
+/** Routes that are the person's own settings, not market data: they pass through live and say so (a saved list is not a past reading).
+ *  /api/desk-alerts is NOT one of them: it is the automatic alert log and today's states, so a past view reads the daily record's copy. */
+const USER_STORE = [/^\/api\/desk-access/, /^\/api\/desk-session/, /^\/api\/nav-layout/, /^\/api\/desk-alert-rules/, /^\/api\/desk-monitors/, /^\/api\/desk-news-searches/,
   /^\/api\/desk-workspaces/, /^\/api\/desk-shared-reads/, /^\/api\/desk-snapshots/];
 /** Routes whose answer is history that carries its own date (a day or a time is in the request), so they cannot leak live numbers. */
-const DATED = [/^\/api\/replay\//, /^\/api\/desk-run\/index/];
+const DATED = [/^\/api\/replay\//];
 
 const pathOf = url => { try { const u = new URL(url, 'http://x.invalid'); return { path: u.pathname, search: u.search, params: u.searchParams }; } catch { return { path: String(url), search: '', params: new URLSearchParams() }; } };
 
@@ -69,6 +70,7 @@ export function classify(url, method = 'GET') {
   if (DATED.some(r => r.test(path))) return { kind: 'pass', why: 'history that carries its own date' };
   if (path === '/api/desk-bars') return { kind: 'bars', path, search };
   if (path === '/api/desk-run' || path === '/api/desk-run/') return { kind: 'deskrun', path, search };
+  if (path === '/api/desk-run/index') return { kind: 'deskindex', path, search };
   return { kind: 'snapshot', path, search, key: path.replace(/^\/api\//, '') + search };
 }
 
@@ -132,9 +134,21 @@ export function deskRunDate(asOfMs) {
   const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 1);
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 }
-export function deskRunUrl(url, asOfMs) {
+/** The books that had FINISHED by the as-of time. A run can finish hours late (3 Nov 2026: 21:42), and a view of that morning must not show it. */
+export const finishedBooks = (days, asOfMs) => (days ?? []).filter(d => d?.date && Date.parse(d.finishedAt) <= asOfMs);
+/** The date of the book a request may see. No date asked for: the latest finished book up to deskRunDate. A date asked for: that book if it had finished, else null.
+ *  days = the run index; without it the date alone decides and the caller checks the run's own finishedAt. */
+export function pickBook(days, url, asOfMs) {
+  const asked = pathOf(url).params.get('date'), top = deskRunDate(asOfMs);
+  if (asked && asked > londonDate(asOfMs)) return null;
+  if (!days?.length) return asked ?? top;
+  const ok = finishedBooks(days, asOfMs).map(d => d.date);
+  if (asked) return ok.includes(asked) ? asked : null;
+  return ok.filter(d => d <= top).sort().at(-1) ?? null;
+}
+export function deskRunUrl(url, asOfMs, date = deskRunDate(asOfMs)) {
   const { path, params } = pathOf(url);
-  const p = new URLSearchParams(params); p.set('date', deskRunDate(asOfMs));
+  const p = new URLSearchParams(params); p.set('date', date);
   return `${path}?${p.toString()}`;
 }
 
@@ -146,17 +160,19 @@ export function refusal(asOfMs, firstTs, key = '') {
 
 // ── coverage and stepping ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** What the saved records cover: first and last five-minute point, how many, gaps over 50 minutes (the shut-market cadence is 30), the FULL days. */
-export function coverage(index, pts) {
+/** What the saved records cover: first and last five-minute point, how many, gaps over 50 minutes (the shut-market cadence is 30), the FULL days.
+ *  stepMin = the spacing the points were thinned to (0 or 5 = every point): a gap then has to be that much longer before it counts as one. */
+export function coverage(index, pts, { stepMin = 0 } = {}) {
+  const thin = stepMin > 5 ? stepMin : 0, gapMin = 50 + thin;
   const ts = (pts ?? []).map(p => p.ts).filter(Number.isFinite).sort((a, b) => a - b);
   const gaps = [];
-  for (let i = 1; i < ts.length; i++) if (ts[i] - ts[i - 1] > 50 * MIN) gaps.push({ from: ts[i - 1], to: ts[i], minutes: Math.round((ts[i] - ts[i - 1]) / MIN) });
-  return { firstCore: ts[0] ?? null, lastCore: ts[ts.length - 1] ?? null, nCore: ts.length, gaps, fullDays: [...(index?.fullDays ?? [])].sort(), coreDays: [...(index?.coreDays ?? [])].sort() };
+  for (let i = 1; i < ts.length; i++) if (ts[i] - ts[i - 1] > gapMin * MIN) gaps.push({ from: ts[i - 1], to: ts[i], minutes: Math.round((ts[i] - ts[i - 1]) / MIN) });
+  return { firstCore: ts[0] ?? null, lastCore: ts[ts.length - 1] ?? null, nCore: ts.length, gaps, gapMin, thinMin: thin, fullDays: [...(index?.fullDays ?? [])].sort(), coreDays: [...(index?.coreDays ?? [])].sort() };
 }
 export function coverageText(cv) {
   if (!cv || !cv.nCore) return 'No snapshots are held yet, so there is nothing to go back to.';
-  const g = cv.gaps.length ? ` ${cv.gaps.length} gap${cv.gaps.length === 1 ? '' : 's'} over 50 minutes (longest ${Math.max(...cv.gaps.map(x => x.minutes))} minutes).` : ' No gap over 50 minutes.';
-  return `Snapshots run from ${formatClock(cv.firstCore)} to ${formatClock(cv.lastCore)}: ${cv.nCore} points every 5 minutes while the FX week is open (30 when shut), and a full record of the feeds on ${cv.fullDays.length} day${cv.fullDays.length === 1 ? '' : 's'} (${cv.fullDays.map(dayLabel).join(', ')}).${g} Capture began on ${dayLabel(new Date(cv.firstCore).toISOString().slice(0, 10))}, so earlier dates have nothing.`;
+  const g = cv.gaps.length ? ` ${cv.gaps.length} gap${cv.gaps.length === 1 ? '' : 's'} over ${cv.gapMin ?? 50} minutes (longest ${Math.max(...cv.gaps.map(x => x.minutes))} minutes).` : ` No gap over ${cv.gapMin ?? 50} minutes.`;
+  return `Snapshots run from ${formatClock(cv.firstCore)} to ${formatClock(cv.lastCore)}: ${cv.thinMin ? `a point every 5 minutes while the FX week is open (30 when shut), read here about every ${cv.thinMin} minutes (${cv.nCore} readings)` : `${cv.nCore} points every 5 minutes while the FX week is open (30 when shut)`}, and a full record of the feeds on ${cv.fullDays.length} day${cv.fullDays.length === 1 ? '' : 's'} (${cv.fullDays.map(dayLabel).join(', ')}).${g} Capture began on ${dayLabel(new Date(cv.firstCore).toISOString().slice(0, 10))}, so earlier dates have nothing.`;
 }
 /** Where an as-of time sits against the coverage: before it, inside it, after the last point. */
 export function position(cv, asOfMs) {
@@ -181,8 +197,8 @@ export const SPEEDS = [2, 10, 60, 300];
 
 /** What the popover lists as "what you are seeing": the log of how each route was answered. log: [{ key, how, ts?, approx? }] */
 export function describeLog(log) {
-  const by = { snapshot: [], overlay: [], cut: [], deskrun: [], pass: [], refused: [] };
+  const by = { snapshot: [], noscores: [], overlay: [], cut: [], deskrun: [], pass: [], refused: [] };
   for (const l of log ?? []) (by[l.how] ?? (by[l.how] = [])).push(l);
   return by;
 }
-export const HOW_LABEL = { snapshot: 'from the daily record', overlay: 'daily record with the five-minute scores', cut: 'candles cut at the as-of time', deskrun: "that morning's book", pass: 'your own settings (live)', refused: 'no record at that time' };
+export const HOW_LABEL = { snapshot: 'from the daily record', noscores: 'from the daily record (the five-minute scores could not be read)', overlay: 'daily record with the five-minute scores', cut: 'candles cut at the as-of time', deskrun: "that morning's book", pass: 'your own settings (live)', refused: 'no record at that time' };

@@ -8,6 +8,7 @@
 // A desk login whose switch is off never loads this file (terminalFeel.js), so it sees no button, no banner and no hold on its page.
 import * as C from '../asofCore.js';
 import * as K from '../asofDock.js';
+import { readSnapshots } from './snapshotBlocks.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const jsonResp = (obj, Resp) => new Resp(JSON.stringify(obj), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -19,29 +20,42 @@ export function mountAsof({ doc = globalThis.document, win = globalThis.window ?
   if (!A || !btn) return false;
   const real = A.realFetch ?? win.fetch.bind(win);
   const ss = store ?? (() => { try { return win.sessionStorage; } catch { return null; } })();
-  const st = { cv: null, pts: [], index: null, loadP: null, fulls: new Map(), playing: false, speed: 10, timer: null, last: 0, log: new Map(), popOpen: false };
+  const st = { cv: null, index: null, indexP: null, scoreDays: new Map(), runDays: null, fulls: new Map(), playing: false, speed: 10, timer: null, last: 0, log: new Map(), popOpen: false };
 
   // ── coverage: what the saved records hold (loaded once, when the control opens or an as-of time is set) ──
   async function readJson(url) { const r = await real(url, { cache: 'no-store' }); try { return await r.json(); } catch { return null; } }
-  function loadCoverage() {
-    if (st.loadP) return st.loadP;
-    st.loadP = (async () => {
+  // which days are held: all a past view needs before it can start. The points themselves are read in loadHeat (the bar, the slider) and scoresAt (one time's scores).
+  function loadIndex() {
+    if (st.indexP) return st.indexP;
+    st.indexP = (async () => {
       const index = await readJson('/api/desk-snapshots/index');
       if (!index?.ok) throw new Error('the snapshot index did not answer');
-      const first = index.coreDays?.[0] ?? index.fullDays?.[0];
-      let pts = [];
-      if (first) {
-        const j = await readJson(`/api/desk-snapshots?fields=strength&step=1&max=3000&from=${first}&to=${new Date(now() + 86_400_000).toISOString().slice(0, 10)}`);
-        pts = (j?.ok ? j.points : []).filter(p => Number.isFinite(p?.ts)).sort((a, b) => a.ts - b.ts);
+      st.index = index; return index;
+    })().catch(e => { st.indexP = null; throw e; });
+    return st.indexP;
+  }
+  const firstHeld = () => { if (st.cv?.firstCore) return st.cv.firstCore; const d = st.index?.coreDays?.[0] ?? st.index?.fullDays?.[0]; return d ? Date.parse(d) : null; };
+  /** The strength scores saved at or before the as-of time, at full detail: the as-of UTC day and the day before, each read once. Throws when a day could not be read. */
+  async function scoresAt(asOf) {
+    const d0 = Math.floor(asOf / 86_400_000) * 86_400_000;
+    for (const d of [d0, d0 - 86_400_000]) {
+      const day = new Date(d).toISOString().slice(0, 10), over = now() > d + 86_400_000;
+      if (!st.scoreDays.has(day)) {
+        const p = readSnapshots(readJson, { fields: 'strength', step: 1, from: d, to: d + 86_400_000 }).then(r => r.points);
+        st.scoreDays.set(day, p); p.catch(() => st.scoreDays.delete(day)); if (!over) p.then(() => st.scoreDays.delete(day), () => {});   // today is still being written, so it is read again
       }
-      st.index = index; st.pts = pts; st.cv = C.coverage(index, pts);
-      return st.cv;
-    })().catch(e => { st.loadP = null; throw e; });
-    return st.loadP;
+      const at = C.pointAtOrBefore(await st.scoreDays.get(day), asOf); if (at) return at;
+    }
+    return null;
+  }
+  /** The desk run a past view may see: { date } or { date: null } when none had finished by then. The run index carries each book's finish time. */
+  async function bookFor(pathSearch, asOf) {
+    if (!st.runDays) { const j = await readJson('/api/desk-run/index'); if (Array.isArray(j?.days) && j.days.length) st.runDays = j.days; }
+    return C.pickBook(st.runDays, pathSearch, asOf);
   }
   /** The FULL daily record taken at or before the as-of time: try London dates newest first until one was taken early enough. */
   async function fullFor(asOf) {
-    await loadCoverage();
+    await loadIndex();
     const loaded = [];
     for (const ld of C.fullCandidates(st.index.fullDays, asOf)) {
       if (!st.fulls.has(ld)) { const j = await readJson(`/api/desk-snapshots/full?date=${ld}`); st.fulls.set(ld, j?.ok ? j.snapshot : null); }
@@ -58,21 +72,29 @@ export function mountAsof({ doc = globalThis.document, win = globalThis.window ?
     if (c.kind === 'pass') { note(pathSearch, 'pass'); return realF(pathSearch, { cache: 'no-store' }); }
     if (c.kind === 'bars') {
       const r = await realF(pathSearch, { cache: 'no-store' }); let j = null; try { j = await r.json(); } catch { /* refused below */ }
-      if (!j?.ok) { note(pathSearch, 'refused'); return jsonResp(C.refusal(asOf, st.cv?.firstCore, pathSearch), Resp); }
+      if (!j?.ok) { note(pathSearch, 'refused'); return jsonResp(C.refusal(asOf, firstHeld(), pathSearch), Resp); }
       note(pathSearch, 'cut'); return jsonResp(C.truncateBars(j, asOf), Resp);
     }
     if (c.kind === 'deskrun') {
-      const r = await realF(C.deskRunUrl(pathSearch, asOf), { cache: 'no-store' }); let j = null; try { j = await r.json(); } catch { /* refused below */ }
-      if (!j?.ok) { note(pathSearch, 'refused'); return jsonResp(C.refusal(asOf, st.cv?.firstCore, pathSearch), Resp); }
-      note(pathSearch, 'deskrun', { date: C.deskRunDate(asOf) }); return jsonResp(j, Resp);
+      const date = await bookFor(pathSearch, asOf); let j = null;
+      if (date) { const r = await realF(C.deskRunUrl(pathSearch, asOf, date), { cache: 'no-store' }); try { j = await r.json(); } catch { /* refused below */ } }
+      if (!j?.ok || Date.parse(j.finishedAt) > asOf) { note(pathSearch, 'refused'); return jsonResp(C.refusal(asOf, firstHeld(), pathSearch), Resp); }
+      note(pathSearch, 'deskrun', { date }); return jsonResp(j, Resp);
     }
-    await loadCoverage();
+    if (c.kind === 'deskindex') {
+      const r = await realF(pathSearch, { cache: 'no-store' }); let j = null; try { j = await r.json(); } catch { /* refused below */ }
+      if (!j?.ok) { note(pathSearch, 'refused'); return jsonResp(C.refusal(asOf, firstHeld(), pathSearch), Resp); }
+      note(pathSearch, 'deskrun'); return jsonResp({ ...j, days: C.finishedBooks(j.days, asOf) }, Resp);
+    }
+    await loadIndex();
     const snap = await fullFor(asOf);
     const m = snap ? C.matchFeed(snap.feeds, c.key) : null;
-    if (!m || !m.feed?.ok || m.feed.json == null) { note(c.key, 'refused'); return jsonResp(C.refusal(asOf, st.cv?.firstCore, c.key), Resp); }
+    if (!m || !m.feed?.ok || m.feed.json == null) { note(c.key, 'refused'); return jsonResp(C.refusal(asOf, firstHeld(), c.key), Resp); }
     let body = m.feed.json;
-    const core = c.key === 'ccy-strength' ? C.pointAtOrBefore(st.pts, asOf) : null;
-    if (core && core.ts > snap.ts) { body = C.overlayStrength(body, core); note(c.key, 'overlay', { ts: core.ts, base: snap.ts }); }
+    let core = null, scoresFailed = false;
+    if (c.key === 'ccy-strength') { try { core = await scoresAt(asOf); } catch { scoresFailed = true; } }
+    if (scoresFailed) note(c.key, 'noscores', { ts: snap.ts, ld: snap.ld });
+    else if (core && core.ts > snap.ts) { body = C.overlayStrength(body, core); note(c.key, 'overlay', { ts: core.ts, base: snap.ts }); }
     else note(c.key, 'snapshot', { ts: snap.ts, ld: snap.ld, approx: m.approx });
     if (body && typeof body === 'object' && !Array.isArray(body)) body = { ...body, asofRecord: { ts: snap.ts, ld: snap.ld, asOf: C.formatAsofParam(asOf), approx: m.approx } };
     return jsonResp(body, Resp);
@@ -89,7 +111,7 @@ export function mountAsof({ doc = globalThis.document, win = globalThis.window ?
   function paintSoon() { if (paintT) return; paintT = (win.setTimeout ?? setTimeout)(() => { paintT = null; paintLog(); paintBar(); }, 250); }
   function counts() {
     const v = [...st.log.values()], n = h => v.filter(x => x.how === h).length;
-    return { rec: n('snapshot') + n('overlay') + n('deskrun') + n('cut'), none: n('refused'), pass: n('pass') };
+    return { rec: n('snapshot') + n('noscores') + n('overlay') + n('deskrun') + n('cut'), none: n('refused'), pass: n('pass') };
   }
   function paintBar() {
     if (!A.active && !A.holding) { bar.hidden = true; return; }
@@ -127,11 +149,11 @@ export function mountAsof({ doc = globalThis.document, win = globalThis.window ?
 <div class="asof-row asof-q" role="group" aria-label="Move the time">${[['-1d', '−1 day'], ['-1h', '−1 hour'], ['+1h', '+1 hour'], ['+1d', '+1 day']].map(([o, l]) => `<button type="button" class="btn" data-asof-off="${o}">${l}</button>`).join('')}</div>
 ${cv?.nCore ? `<div class="asof-row"><input id="asof-scrub" type="range" aria-label="Scrub through the snapshots" min="${cv.firstCore}" max="${cv.lastCore}" step="300000" value="${Math.min(Math.max(t, cv.firstCore), cv.lastCore)}"><span id="asof-scrubl" class="asof-sl">${esc(C.formatClock(Math.min(Math.max(t, cv.firstCore), cv.lastCore)))}</span></div>` : ''}
 <div class="asof-row asof-play" role="group" aria-label="Play forward"><button type="button" class="btn" data-asof="play" aria-pressed="${st.playing}">${st.playing ? '❚❚ Pause' : '▶ Play'}</button>${C.SPEEDS.map(s => `<button type="button" class="btn" data-asof-speed="${s}" aria-pressed="${s === st.speed}">x${s}</button>`).join('')}</div>
-${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : 'Reading what the snapshots cover…')}</p>
+${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : st.histErr ?? 'Reading what the snapshots cover…')}</p>
 <details class="asof-d"><summary>What you are seeing</summary><div id="asof-log">${logHtml()}</div></details>
 <p class="asof-p muted">Your own settings (alerts, monitors, saved searches, favourites) are not market data, so they stay live and keep working. Candles are cut at the time. Boards built from a daily feed show that feed as it stood at the day's record, not minute by minute; only the currency strength scores are laid over at five-minute detail.</p>`;
   }
-  function openPop() { st.popOpen = true; pop.hidden = false; paintPop(); paintBtn(); loadCoverage().then(() => { if (st.popOpen) paintPop(); }).catch(e => { const c = pop.querySelector('#asof-cov'); if (c) c.textContent = `The snapshot index could not be read (${e.message}).`; }); }
+  function openPop() { st.popOpen = true; pop.hidden = false; paintPop(); paintBtn(); loadHeat().then(() => { if (st.popOpen) paintPop(); }); }
   function closePop() { st.popOpen = false; pop.hidden = true; paintBtn(); }
 
   // ── moving the clock ──
@@ -164,7 +186,7 @@ ${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : 'Re
     stopLoop(); if (!st.playing || !A.active) return;
     st.timer = (win.setTimeout ?? setTimeout)(() => {
       const t = now(), dt = t - st.last; st.last = t;
-      const last = st.cv?.lastCore ?? A.t;
+      const last = st.cv?.lastCore ?? now();
       const nt = C.advance(A.t, dt, st.speed, last);
       inPlace(nt);
       if (nt >= last) { st.playing = false; paintPop(); updateDock(); return; }
@@ -181,7 +203,8 @@ ${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : 'Re
   const ls = () => { try { return win.localStorage; } catch { return null; } };
   // closed until opened, on every screen (review 2026-11-27: open by default it took ~125px of every screen and covered the Chart pane); the LIVE tab and the
   // top-bar chip open it, and the choice is remembered
-  { const saved = ls()?.getItem?.(DOCK_KEY); st.dockOpen = saved == null ? false : saved !== '0'; }   // phone: the time bar starts as a small LIVE tab until you open it st.heat = null; st.heatP = null; st.preview = null; st.loading = false; st.loadT = null;
+  { const saved = ls()?.getItem?.(DOCK_KEY); st.dockOpen = saved == null ? false : saved !== '0'; }   // phone: the time bar starts as a small LIVE tab until you open it
+  st.heat = null; st.heatP = null; st.histErr = null; st.preview = null; st.loading = false; st.loadT = null;
   const chip = doc.getElementById('asofchip');
   const dock = doc.createElement('div'); dock.id = 'asofdock'; dock.className = 'asof-dock'; dock.setAttribute('role', 'region'); dock.setAttribute('aria-label', 'Time machine: the recorded history and where you are in it'); dock.setAttribute('data-surface', 'widget.asof'); dock.hidden = true;
   dock.innerHTML = `<div class="ad-main"><span class="ad-livewrap" id="ad-livewrap"></span>
@@ -197,7 +220,7 @@ ${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : 'Re
   const tab = doc.createElement('button'); tab.type = 'button'; tab.id = 'asofdocktab'; tab.className = 'asof-tab'; tab.setAttribute('data-surface', 'widget.asof'); tab.setAttribute('data-asof', 'dock-open'); tab.setAttribute('aria-label', 'Open the time bar'); tab.hidden = true;
   doc.body.appendChild(tab);
   const isPast = () => !!(A.active || A.holding);
-  const range = () => K.trackRange(st.heat?.cv ?? st.cv, now());
+  const range = () => K.trackRange(st.cv, now());
   const setVar = (k, v) => { try { doc.documentElement?.style?.setProperty?.(k, v); } catch { /* fine */ } };
   function renderHeat() {
     const h = st.heat, { from, to } = range();
@@ -233,14 +256,12 @@ ${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : 'Re
   function loadHeat() {
     if (st.heatP) return st.heatP;
     st.heatP = (async () => {
-      const index = st.index ?? await readJson('/api/desk-snapshots/index');
-      if (!index?.ok) throw new Error('the snapshot index did not answer');
-      const first = index.coreDays?.[0] ?? index.fullDays?.[0];
-      const j = first ? await readJson(`/api/desk-snapshots?fields=stress&step=5&max=3000&from=${first}&to=${new Date(now() + 86_400_000).toISOString().slice(0, 10)}`) : null;
-      const pts = (j?.ok ? j.points : []).filter(p => Number.isFinite(p?.ts)).sort((a, b) => a.ts - b.ts);
-      st.heat = { cv: C.coverage(index, pts), pts, stepMin: Number(j?.stepMin) || 5 };
+      const index = await loadIndex(), first = firstHeld();
+      const { points: pts, stepMin } = first ? await readSnapshots(readJson, { fields: 'stress', step: 5, from: first, to: now() }) : { points: [], stepMin: 0 };
+      st.cv = C.coverage(index, pts, { stepMin }); st.histErr = null;
+      st.heat = { cv: st.cv, pts, stepMin: stepMin || 5 };
       renderHeat(); updateDock();
-    })().catch(e => { st.heatP = null; const c = dock.querySelector('#ad-cov'); if (c) c.textContent = `The recorded history could not be read (${e.message}).`; });
+    })().catch(e => { st.heatP = null; st.histErr = `The recorded history could not be read (${e.message}). You can still type a date and time.`; for (const c of [dock.querySelector('#ad-cov'), pop.querySelector('#asof-cov')]) if (c) c.textContent = st.histErr; });
     return st.heatP;
   }
   /** Where a drag or a key sends the time. Live to past reloads under the clock (so no live board survives); past to past redraws in place. */
@@ -256,7 +277,7 @@ ${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : 'Re
     if (!commit) { st.preview = t; updateDock(); return t; }
     st.preview = null; commitTime(t); return t;
   }
-  function jumpFirst() { const cv = st.heat?.cv ?? st.cv; if (!cv?.nCore) return false; return commitTime(cv.firstCore); }
+  function jumpFirst() { const cv = st.cv; if (!cv?.nCore) return false; return commitTime(cv.firstCore); }
   function runKey(a) {
     switch (a?.op) {
       case 'step': return step(a.ms);
@@ -337,7 +358,7 @@ ${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : 'Re
   paintBar(); paintBtn(); renderHeat(); if (st.dockOpen || isPast()) loadHeat();
   doc.documentElement?.classList?.add?.('asof-ready');
   if (A.requested && A.t != null && A.holding) {
-    loadCoverage().then(() => {
+    loadIndex().then(() => {
       A.activate((p, realF) => answer(p, realF), A.t);
       doc.documentElement?.classList?.add?.('asof-on'); paintBar(); paintBtn(); updateDock();
       let resume = null; try { resume = ss?.getItem?.(PLAY_KEY); ss?.removeItem?.(PLAY_KEY); } catch { /* fine */ }
