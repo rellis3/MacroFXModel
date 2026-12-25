@@ -11,11 +11,14 @@
 //   which the Fed publishes weekly: 7), and the row says how many weekdays old it is.
 import { cleanBars, refIndex, shiftDate } from './fxPerfCore.js';
 import { dxyFrom } from '../dxyIce.js';
+import { boardClosed, closuresBetween } from '../marketCalendars.js';
 
+/** The index rows are OANDA's CFD prices on a 17:00 New York day, not the cash indices. For the Asian three that day ends hours after the local close, so the 1D change can even have
+ *  the other sign (the Nikkei on 57 of 183 days the cash index moved 0.5% or more; review of 25 Dec 2026): their names carry the letters. */
 export const EQUITY = [
   ['SPX500', 'S&P 500', 'US'], ['NQ', 'Nasdaq 100', 'US'], ['US30', 'Dow Jones 30', 'US'], ['US2000', 'Russell 2000', 'US'],
   ['EU50', 'Euro Stoxx 50', 'EU'], ['DE30', 'DAX 40', 'EU'], ['UK100', 'FTSE 100', 'EU'],
-  ['JP225', 'Nikkei 225', 'Asia'], ['HK33', 'Hang Seng', 'Asia'], ['AU200', 'ASX 200', 'Asia'],
+  ['JP225', 'Nikkei 225 CFD', 'Asia'], ['HK33', 'Hang Seng CFD', 'Asia'], ['AU200', 'ASX 200 CFD', 'Asia'],
 ];
 export const COMMODITIES = [['GOLD', 'Gold', 'USD/oz'], ['SILVER', 'Silver', 'USD/oz'], ['WTI', 'WTI crude', 'USD/bbl'], ['BRENT', 'Brent crude', 'USD/bbl'], ['COPPER', 'Copper', 'USD/lb'], ['NATGAS', 'US natural gas', 'USD/MMBtu']];
 export const FX = [['EURUSD', 'EUR/USD'], ['GBPUSD', 'GBP/USD'], ['USDJPY', 'USD/JPY'], ['AUDUSD', 'AUD/USD'], ['NZDUSD', 'NZD/USD'], ['USDCAD', 'USD/CAD'], ['USDCHF', 'USD/CHF']];
@@ -25,9 +28,10 @@ export const OANDA_OF = {
   GOLD: 'XAU_USD', SILVER: 'XAG_USD', WTI: 'WTICO_USD', BRENT: 'BCO_USD', COPPER: 'XCU_USD', NATGAS: 'NATGAS_USD',
   EURUSD: 'EUR_USD', GBPUSD: 'GBP_USD', USDJPY: 'USD_JPY', AUDUSD: 'AUD_USD', NZDUSD: 'NZD_USD', USDCAD: 'USD_CAD', USDCHF: 'USD_CHF', USDSEK: 'USD_SEK',
 };
-/** The yield rows. Every 2y is the core 2y store's since 2026-12-03 (/api/global-yields), so the UK row is a true 2y (BoE GLC; until then the 5y par, labelled 5y). */
+/** The yield rows. Every 2y is the core 2y store's since 2026-12-03 (/api/global-yields), so the UK row is a true 2y (BoE GLC; until then the 5y par, labelled 5y).
+ *  The euro 2y is the ECB's AAA curve, not a German bond: it carries its own name (sixth field); the 10y is the Bund. */
 export const YIELDS = [
-  ['USD', 'US', 'Treasury', '2y', '10y'], ['EUR', 'Germany', 'Bund', '2y', '10y'], ['GBP', 'UK', 'Gilt', '2y', '10y'],
+  ['USD', 'US', 'Treasury', '2y', '10y'], ['EUR', 'Germany', 'Bund', '2y', '10y', 'Euro area AAA'], ['GBP', 'UK', 'Gilt', '2y', '10y'],
   ['JPY', 'Japan', 'JGB', '2y', '10y'], ['CAD', 'Canada', 'GoC', '2y', '10y'], ['AUD', 'Australia', 'ACGB', '2y', '10y'],
 ];
 export const STALE_AFTER = { oanda: 0, yields: 2, broad: 7, dxy: 0 };
@@ -35,11 +39,15 @@ export const STALE_AFTER = { oanda: 0, yields: 2, broad: 7, dxy: 0 };
 const fin = v => v != null && Number.isFinite(+v);
 const round = (v, dp) => (fin(v) ? +(+v).toFixed(dp) : null);
 
-/** Weekdays strictly after `asOf` and strictly before `today` (both YYYY-MM-DD): the closes a source has missed. */
-export function weekdaysBehind(asOf, today) {
+/** Whose holidays a row keeps, as js/marketCalendars.js names them. The US index CFDs trade part of the day on US holidays, and Asia's holidays are not held, so neither is listed. */
+const HOME = { DE30: ['Euro area', 'German stock market'], EU50: ['Euro area', 'German stock market'], UK100: ['UK'], USD2y: ['US stock market'], USD10y: ['US stock market'], EUR2y: ['Euro area'], EUR10y: ['Euro area'], GBP2y: ['UK'], GBP10y: ['UK'] };
+/** No close to expect from this row on this date: 25 December, 1 January, or its home market's full holiday. */
+export const noClose = (id, date) => !!boardClosed(date) || (HOME[id] ? closuresBetween(date, date).some(c => HOME[id].includes(c.market) && !/^early/.test(c.kind)) : false);
+/** Weekdays strictly after `asOf` and strictly before `today` (both YYYY-MM-DD) that should have had a close: the closes a source has missed. shut(date) = no session that day. */
+export function weekdaysBehind(asOf, today, shut = d => !!boardClosed(d)) {
   if (!asOf || !today || asOf >= today) return 0;
   let n = 0;
-  for (let d = shiftDate(asOf, { days: -1 }); d < today; d = shiftDate(d, { days: -1 })) { const wd = new Date(`${d}T12:00:00Z`).getUTCDay(); if (wd !== 0 && wd !== 6) n++; if (n > 400) break; }
+  for (let d = shiftDate(asOf, { days: -1 }); d < today; d = shiftDate(d, { days: -1 })) { const wd = new Date(`${d}T12:00:00Z`).getUTCDay(); if (wd !== 0 && wd !== 6 && !shut(d)) n++; if (n > 400) break; }
   return n;
 }
 /** The London calendar date of an instant. */
@@ -65,7 +73,7 @@ export function seriesRow(id, label, raw, { unit = 'pct', dp = 2, source, today,
   if (!bars.length) return { id, label, ok: false, unit, source, why: 'no data', ...extra };
   const last = bars.at(-1), at = bars.length - 1;
   const chg = win => { const i = refIndex(bars, win, at); if (i < 0) return null; return unit === 'bp' ? round((last.close - bars[i].close) * 100, 1) : round((last.close / bars[i].close - 1) * 100, 2); };
-  const behind = weekdaysBehind(last.date, today);
+  const behind = weekdaysBehind(last.date, today, d => noClose(id, d));
   return { id, label, ok: true, unit, source, level: round(last.close, dp), dp, asOf: last.date, d1: chg('1d'), w1: chg('1w'), ytd: chg('ytd'), z: moveZ(bars, unit), behind, stale: behind > staleAfter, ...extra };
 }
 
@@ -95,12 +103,12 @@ export function buildWorldMonitor({ bars = {}, yields = {}, broad = null, errors
   if (dx.length) dollar.push(seriesRow('DXY', 'Dollar index (DXY, ICE formula)', dx, { ...o, source: 'dxy', dp: 2, extra: { note: 'rebuilt from its six OANDA legs (EUR, JPY, GBP, CAD, SEK, CHF) with the ICE weights; the futures-exchange print can differ by a few hundredths' } }));
   if (broad?.length) dollar.push(seriesRow('BROAD', 'Broad dollar index (Fed, nominal)', broad, { source: 'broad', today, staleAfter: STALE_AFTER.broad, dp: 2, extra: { note: 'FRED DTWEXBGS: the Fed\'s trade-weighted dollar against 26 currencies, Jan 2006 = 100, published weekly' } }));
   const rates = [];
-  for (const [ccy, country, bond, t2, t10] of YIELDS) {
+  for (const [ccy, country, bond, t2, t10, name2 = country] of YIELDS) {
     const y = yields?.[ccy]; if (!y) continue;
-    for (const [k, tenor] of [['y2', t2], ['y10', t10]]) if (y[k]?.length) rates.push(seriesRow(`${ccy}${tenor}`, `${country} ${tenor}`, y[k], { unit: 'bp', dp: 3, source: 'yields', today, staleAfter: STALE_AFTER.yields, extra: { ccy, tenor, bond } }));
+    for (const [k, tenor] of [['y2', t2], ['y10', t10]]) if (y[k]?.length) rates.push(seriesRow(`${ccy}${tenor}`, `${k === 'y2' ? name2 : country} ${tenor}`, y[k], { unit: 'bp', dp: 3, source: 'yields', today, staleAfter: STALE_AFTER.yields, extra: { ccy, tenor, bond } }));
   }
   const sections = [
-    { id: 'equity', label: 'Equity indices', unit: 'pct', rows: equity },
+    { id: 'equity', label: 'Equity indices, CFD prices', note: 'OANDA CFD prices at 17:00 New York, not the cash close; in Asia the day\'s change can differ from the local index, even in sign', unit: 'pct', rows: equity },
     { id: 'rates', label: 'Government yields', unit: 'bp', rows: rates },
     { id: 'dollar', label: 'Dollar', unit: 'pct', rows: dollar },
     { id: 'commodities', label: 'Commodities', unit: 'pct', rows: commodities },
@@ -110,7 +118,7 @@ export function buildWorldMonitor({ bars = {}, yields = {}, broad = null, errors
   const src = (id, label, rows, fetched) => { const d = rows.map(r => r.asOf).sort(); return { id, label, asOf: d.at(-1) ?? null, oldest: d[0] ?? null, stale: rows.some(r => r.stale), fetchedAt: fetched ?? null, n: rows.length }; };
   const sources = [
     src('oanda', 'OANDA daily closes (17:00 New York)', all.filter(r => r.source === 'oanda' || r.source === 'dxy'), fetchedAt.oanda),
-    src('yields', 'Government yields (FRED, Bank of England, issuers via Yahoo)', all.filter(r => r.source === 'yields'), fetchedAt.yields),
+    src('yields', 'Government yields (US Treasury and FRED, ECB, Bundesbank, Bank of England and the other issuers\' own files)', all.filter(r => r.source === 'yields'), fetchedAt.yields),
     src('broad', 'Fed broad dollar (FRED, weekly)', all.filter(r => r.source === 'broad'), fetchedAt.broad),
   ].filter(s => s.n);
   return {

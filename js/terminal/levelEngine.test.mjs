@@ -38,6 +38,8 @@ test('the week: Monday 00:00 London (GMT and BST), a weekend belongs to the week
   assert.equal(new Date(weekOpenMs(iso('2026-07-15T10:00:00Z'))).toISOString(), '2026-07-12T23:00:00.000Z', 'BST: Monday 00:00 London = Sunday 23:00 UTC');
   close(sessionsLeftInWeek(iso('2026-11-27T11:00:00Z')), 11 / 22, 1e-9, 'Friday 11:00');
   close(sessionsLeftInWeek(iso('2026-11-23T00:00:00Z')), 5, 1e-9, 'Monday open'); assert.equal(sessionsLeftInWeek(iso('2026-11-28T12:00:00Z')), 0, 'Saturday');
+  // Christmas Day (a Friday in 2026) has no session, and the days before it do not count one ahead
+  assert.equal(sessionsLeftToday(iso('2026-12-25T11:00:00Z')), 0); assert.equal(sessionsLeftInWeek(iso('2026-12-25T11:00:00Z')), 0); close(sessionsLeftInWeek(iso('2026-12-24T11:00:00Z')), 0.5, 1e-9); close(sessionsLeftInWeek(iso('2026-12-21T00:00:00Z')), 4, 1e-9);
   assert.equal(sessionsLeftToday(iso('2026-11-25T22:30:00Z')), 0); close(sessionsLeftToday(iso('2026-11-25T11:00:00Z')), 0.5, 1e-9);
 });
 

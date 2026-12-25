@@ -86,7 +86,7 @@ test('retailHtml, tapeChip, againstHtml, favsHtml', () => {
   assert.equal(tapeChip(tape, null, null).text, 'risk –'); assert.equal(tapeChip(null).text, 'risk –');
   assert.match(tapeChip(tape, null, null).title, /No other risk word is shown/);
   assert.match(againstHtml([{ n: 'GBPJPY', label: 'GBPJPY short', why: ['x'] }], 41), /1 of 41/);
-  assert.match(againstHtml([], 41), /not against any of the 41/);
+  assert.match(againstHtml([], 41), /not against any of the 41 desk calls that have a price today/); assert.equal(againstHtml([], 0), '', 'no prices, no sentence about the calls');
   assert.match(favsHtml([{ n: 'GBPJPY', call: 'SHORT', dir: -1, m: { nowU: 0.9, where: 'mid-range' }, against: ['x'], next: '' }]), /⚠ against/);
   assert.equal(favsHtml([]), '');
 });

@@ -45,7 +45,7 @@ export const FACTORS = [
   { key: 'carry', label: 'Carry', zVs: 'the 8 today', inComposite: true, orient: 1,
     def: 'Policy rate minus the G10 average (Fed: the midpoint of the target range). + = pays more than the average.' },
   { key: 'ratesMom', label: 'Rates mom.', zVs: 'the others today', inComposite: true, orient: 1,
-    def: '2-year government yield change over 1 and 3 months against the others (mean of the two z). + = yields rose more. UK reads the BoE 5-year par (no 2y in the feed); NZ and CH have no daily 2y in the feed.' },
+    def: '2-year government yield change over 1 and 3 months against the others (mean of the two z). + = yields rose more. The euro area reads the ECB AAA curve; NZ and CH have no daily 2y in the feed.' },
   { key: 'value', label: 'Value', zVs: 'own 20y history', inComposite: true, orient: 1,
     def: 'BIS real effective exchange rate (broad, CPI-based, monthly) against its own 20-year average, sign turned: + = cheap.' },
   { key: 'priceMom', label: 'Price mom.', zVs: 'the 8 today', inComposite: true, orient: 1,

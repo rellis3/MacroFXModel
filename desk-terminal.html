@@ -810,9 +810,10 @@ const CENTRES = [['Sydney', 'Australia/Sydney', 'SYD'], ['Tokyo', 'Asia/Tokyo', 
 function clocks() {
   const now = new Date();
   $('clocks').innerHTML = CENTRES.map(([n, tz, ab]) => {
-    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' }).formatToParts(now).map(x => [x.type, x.value]));
-    const open = !['Sat', 'Sun'].includes(p.weekday) && +p.hour >= 8 && +p.hour < 17;
-    return `<span class="clk" title="${open ? 'open' : 'closed'}"><i class="dot${open ? ' on' : ''}"></i><b data-ab="${ab}">${n.toUpperCase()}</b><em>${p.hour}:${p.minute}</em></span>`;
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(x => [x.type, x.value]));
+    const hol = window.deskCentreShut?.(n, `${p.year}-${p.month}-${p.day}`) ?? null;   // js/terminal/marketStateView.js
+    const open = !hol && !['Sat', 'Sun'].includes(p.weekday) && +p.hour >= 8 && +p.hour < 17;
+    return `<span class="clk" title="${open ? 'open' : `closed${hol ? ` (${hol})` : ''}`}"><i class="dot${open ? ' on' : ''}"></i><b data-ab="${ab}">${n.toUpperCase()}</b><em>${p.hour}:${p.minute}</em></span>`;
   }).join('');
 }
 clocks(); setInterval(clocks, 20_000);

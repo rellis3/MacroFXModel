@@ -42495,6 +42495,12 @@ app.get('/api/fx-performance', async (_req, res) => {
     res.json(await _mbCached('fxperf', _WB_TTL_MS / 3600e3, async () => { const { bars, errors } = await _wbBarsFor(_WB_FX_ROWS, _dsOanda); return { ..._wbFxPerf(bars, { now: Date.now(), errors }), errors }; }));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
+// the US 10y from the same Treasury file as the core 2y: FRED carries it one or two days later, and the pair then read as a steepening that was only a date gap (25 Dec 2026)
+async function _wbUs10(older) {
+  const { parseTreasuryCsv } = await import('./js/yield2y.js'), y = new Date().getUTCFullYear(), by = new Map((older ?? []).map(p => [p.date, p.value]));
+  for (const yr of [y - 1, y]) for (const p of parseTreasuryCsv(await _usFetch(_usUrls.treasuryParCurve(yr), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, maxAgeMs: 4 * 3600e3 }), '10 Yr')) if (Number.isFinite(p.value)) by.set(p.date, p.value);
+  return [...by].map(([date, value]) => ({ date, value })).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-400);
+}
 app.get('/api/world-monitor', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
@@ -42507,7 +42513,9 @@ app.get('/api/world-monitor', async (_req, res) => {
       ]);
       Object.assign(errors, be, Object.fromEntries(Object.entries(yields?.errors ?? {}).map(([k, v]) => [`yield ${k}`, v])));
       fetchedAt.oanda = new Date().toISOString(); if (yields?.at) fetchedAt.yields = new Date(yields.at).toISOString(); if (broad?.at) fetchedAt.broad = new Date(broad.at).toISOString();
-      return _wbWorld({ bars, yields: yields?.series ?? {}, broad: broad?.rows ?? null, errors, now: Date.now(), fetchedAt });
+      const ys = { ...(yields?.series ?? {}) };
+      if (ys.USD) ys.USD = { ...ys.USD, y10: await _wbUs10(ys.USD.y10).catch(e => { errors['US 10y (Treasury)'] = e.message; return ys.USD.y10; }) };
+      return _wbWorld({ bars, yields: ys, broad: broad?.rows ?? null, errors, now: Date.now(), fetchedAt });
     }));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });

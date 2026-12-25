@@ -95,6 +95,9 @@ export function computeR({ risk = {}, spxD1 = [] } = {}, issueMs, { version = R_
   return { ...riskScore({ risk }, issueMs, spx), asOf: new Date(issueMs).toISOString() };
 }
 
+/** V1 counts the short Sunday-evening bar as a day, so its "20 sessions" is about 17 trading days (25 Dec 2026: +0.5% where 20 trading days gave +2.8%). The engine is frozen, so the
+ *  words say what was counted; the number, the band and R are untouched. */
+export const shownReading = (key, reading, version) => (key === 'spxTrend' && reading && !/-wd$/.test(String(version ?? '')) ? String(reading).replace(/ in 20 sessions$/, ' over 20 daily bars, Sunday evenings counted (about 17 trading days)') : reading ?? null);
 /** The numbers behind each driver, read from the bias engine's own reading strings (the record keeps d and the reading, not the raw inputs). */
 export function parseComponent(key, reading) {
   if (!reading) return {};
@@ -120,7 +123,7 @@ export function coreStore({ bias = null, flags = null } = {}, now = Date.now()) 
   const R = bias?.risk ?? null, notes = [];
   const comps = {};
   for (const d of R?.drivers ?? []) comps[d.key] = { label: d.label ?? d.key, d: fin(num(d.d)) ? num(d.d) : null, contrib: fin(num(d.contrib)) ? num(d.contrib) : null,
-    w: fin(num(d.w)) ? num(d.w) : null, asOf: d.asOf ?? null, source: d.source ?? null, reading: d.reading ?? null, ...parseComponent(d.key, d.reading) };
+    w: fin(num(d.w)) ? num(d.w) : null, asOf: d.asOf ?? null, source: d.source ?? null, reading: shownReading(d.key, d.reading, bias?.version), ...parseComponent(d.key, d.reading) };
   for (const m of R?.missing ?? []) comps[m.key] = { label: m.label ?? m.key, d: null, contrib: null, w: fin(num(m.w)) ? num(m.w) : null, asOf: null, source: null, reading: null, missing: m.why ?? 'no data' };
   let dir = directionOf(R);
   const qItems = qualityItems(R, comps, flags, now);

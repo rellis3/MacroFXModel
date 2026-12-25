@@ -43,6 +43,20 @@ test('the daylight-saving switch weeks', () => {
   assert.equal(fxWeekOpen(t('2026-11-01T22:00:00Z')), true);
 });
 
+test('25 December and 1 January are shut, joined to the weekend when they touch it', () => {
+  // 2026: Christmas is a Friday, so the closure runs from Thursday 17:00 New York to Sunday 17:00
+  assert.equal(fxWeekOpen(t('2026-12-24T21:59:00Z')), true); assert.equal(fxWeekOpen(t('2026-12-24T22:00:00Z')), false);
+  assert.equal(fxWeekOpen(t('2026-12-25T12:00:00Z')), false); assert.equal(fxWeekOpen(t('2026-12-25T23:00:00Z')), false);
+  assert.equal(lastCloseTs(t('2026-12-26T12:00:00Z')), t('2026-12-24T22:00:00Z')); assert.equal(nextOpenTs(t('2026-12-25T12:00:00Z')), t('2026-12-27T22:00:00Z'));
+  assert.equal(fxWeekOpen(t('2026-12-28T10:00:00Z')), true);
+  assert.match(clockState(t('2026-12-25T12:00:00Z')).label, /^Markets closed \(Christmas Day\) · showing the close, Thu 22:00 UTC/);
+  // 2025: a Thursday, so trading comes back for Friday (first OANDA bar 22:04 UTC on the 25th)
+  assert.equal(fxWeekOpen(t('2025-12-24T21:59:00Z')), true); assert.equal(fxWeekOpen(t('2025-12-25T12:00:00Z')), false); assert.equal(fxWeekOpen(t('2025-12-25T22:04:00Z')), true);
+  assert.equal(fxWeekOpen(t('2026-01-01T12:00:00Z')), false); assert.equal(fxWeekOpen(t('2026-01-02T12:00:00Z')), true);
+  // Good Friday and Thanksgiving: currencies trade
+  assert.equal(fxWeekOpen(t('2026-04-03T12:00:00Z')), true); assert.equal(fxWeekOpen(t('2026-11-26T12:00:00Z')), true);
+});
+
 test('mid-week is open, including the Monday small hours and Thursday night', () => {
   for (const s of ['2026-11-16T00:00:00Z', '2026-11-18T12:00:00Z', '2026-11-19T23:30:00Z', '2026-11-20T10:00:00Z']) assert.equal(fxWeekOpen(t(s)), true, s);
 });
@@ -72,7 +86,7 @@ test('weeklyWindow finds the right Friday across a month boundary', () => {
   assert.equal(w.close, t('2026-10-30T21:00:00Z')); assert.equal(w.open, t('2026-11-01T22:00:00Z'));
 });
 
-test('holiday notes come from the market calendar and never switch the FX week off', () => {
+test('holiday notes come from the market calendar and never switch the FX week off, except the days everything shuts', () => {
   const thanksgiving = t('2026-11-26T15:00:00Z');
   assert.ok(holidayNote(thanksgiving).some(x => /US stock market closed today \(Thanksgiving\)/.test(x)), holidayNote(thanksgiving).join('|'));
   assert.equal(fxWeekOpen(thanksgiving), true);
@@ -80,5 +94,5 @@ test('holiday notes come from the market calendar and never switch the FX week o
   assert.deepEqual(holidayNote(t('2026-11-18T12:00:00Z')), []);
   const christmas = t('2026-12-25T12:00:00Z');
   assert.ok(holidayNote(christmas).length >= 1);
-  assert.equal(fxWeekOpen(christmas), true);                   // a Friday before the 17:00 roll
+  assert.equal(fxWeekOpen(christmas), false);                  // one of the two days currencies have no session either (2026-12-25)
 });

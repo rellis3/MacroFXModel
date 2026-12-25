@@ -7,6 +7,11 @@
  * The wording is about the last prints only: it is not a forecast and says nothing about direction.
  */
 import { clockState } from '../marketClock.js';
+import { boardClosed, closuresBetween } from '../marketCalendars.js';
+
+/** Why a trading centre is shut on its local date (a holiday name), or null. Sydney and Tokyo know only the days everything shuts: their own holidays are not held. */
+const CENTRE_MARKET = { London: 'UK', 'New York': 'US stock market' };
+export const centreShut = (name, date) => boardClosed(date)?.name ?? closuresBetween(date, date).find(c => c.market === CENTRE_MARKET[name] && !/^early/.test(c.kind))?.name ?? null;
 
 /** Paint one instant onto the document. Pure enough to test with a stub document: returns the state. */
 export function paint(doc, ms = Date.now(), prev = null) {
@@ -30,4 +35,4 @@ export function start(doc = document, win = window, every = 30_000) {
   return win.setInterval(tick, every);
 }
 
-if (typeof document !== 'undefined' && typeof window !== 'undefined' && !window.__mktStateStarted) { window.__mktStateStarted = true; start(); }
+if (typeof document !== 'undefined' && typeof window !== 'undefined' && !window.__mktStateStarted) { window.__mktStateStarted = true; window.deskCentreShut = centreShut; start(); window.clocks?.(); }

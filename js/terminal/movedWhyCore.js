@@ -27,6 +27,7 @@
 import { cleanBars, shiftDate, FX_PERF_ROWS, FX_METALS } from './fxPerfCore.js';
 import { EQUITY, YIELDS } from './worldMonitorCore.js';
 import { TITLE_RX } from '../newsImpact.js';
+import { boardClosed } from '../marketCalendars.js';
 
 export const AUTO_TODAY_AFTER_H = 4;
 export const AT_MOVE_MS = 30 * 60_000;
@@ -47,7 +48,7 @@ const IDX_RX = {
   AUD: /\b(ASX|Australian (stocks|shares))\b/i,
 };
 const OIL_RX = /\b(crude|oil|petroleum|gasoline|distillate|rig count|EIA|API weekly)\b/i;
-const YIELD_OF = Object.fromEntries(YIELDS.map(([ccy, country, , t2, t10]) => [ccy, { country, t2, t10 }]));
+const YIELD_OF = Object.fromEntries(YIELDS.map(([ccy, country, , t2, t10, name2 = country]) => [ccy, { country, name2, t2, t10 }]));
 const label6 = n => `${n.slice(0, 3)}/${n.slice(3)}`;
 const COMMOD = { GOLD: 'Gold', SILVER: 'Silver', WTI: 'WTI crude', BRENT: 'Brent crude' };
 export const YIELD_ID = (ccy, k) => `${ccy}${k === 'y2' ? YIELD_OF[ccy]?.t2 : YIELD_OF[ccy]?.t10}`;
@@ -63,7 +64,7 @@ export function universe() {
   for (const n of ['GOLD', 'SILVER']) out.push({ id: n, label: COMMOD[n], group: 'metal', unit: 'pct', ccys: ['USD'], news: [n === 'SILVER' ? /\b(silver|XAG|precious)\b/i : TITLE_RX.GOLD, TITLE_RX.USD], rates: [['USD', 'y10', -1]] });
   for (const n of ['WTI', 'BRENT']) out.push({ id: n, label: COMMOD[n], group: 'energy', unit: 'pct', ccys: ['USD'], ecoRx: OIL_RX, news: [TITLE_RX.OIL], rates: [] });
   for (const [n, label] of EQUITY) { const h = IDX_HOME[n]; out.push({ id: n, label, group: 'index', unit: 'pct', ccys: [h], news: [IDX_RX[h], TITLE_RX[h]].filter(Boolean), rates: YIELD_OF[h] ? [[h, 'y10', 0]] : [] }); }
-  for (const [ccy, country, , t2, t10] of YIELDS) for (const [k, t, other] of [['y2', t2, 'y10'], ['y10', t10, 'y2']]) out.push({ id: `${ccy}${t}`, label: `${country} ${t}`, group: 'yield', unit: 'bp', yield: [ccy, k], ccys: [ccy], news: [TITLE_RX[ccy]].filter(Boolean), rates: [[ccy, other, 1]] });
+  for (const [ccy, country, , t2, t10, name2 = country] of YIELDS) for (const [k, t, other] of [['y2', t2, 'y10'], ['y10', t10, 'y2']]) out.push({ id: `${ccy}${t}`, label: `${k === 'y2' ? name2 : country} ${t}`, group: 'yield', unit: 'bp', yield: [ccy, k], ccys: [ccy], news: [TITLE_RX[ccy]].filter(Boolean), rates: [[ccy, other, 1]] });
   return out;
 }
 export { HOME };
@@ -88,7 +89,8 @@ export function sessionDateAt(now) {
   const nyDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
   return now >= nyFivePm(nyDate) ? shiftDate(nyDate, { days: -1 }) : nyDate;
 }
-const weekday = iso => { const d = new Date(`${iso}T12:00:00Z`).getUTCDay(); return d !== 0 && d !== 6; };
+/** A day the board trades: not a weekend, not 25 December or 1 January. */
+const weekday = iso => { const d = new Date(`${iso}T12:00:00Z`).getUTCDay(); return d !== 0 && d !== 6 && !boardClosed(iso); };
 
 /**
  * Which session to recap. mode 'today' | 'last' | 'auto'. lastDate = the last complete daily bar's date (from the bars).
@@ -101,7 +103,7 @@ export function pickSession({ now, mode = 'auto', lastDate = null } = {}) {
   if (useToday) return { mode: 'today', ...b, to: Math.min(b.to, now), partial: true, why: `today so far (${round(hours, 1)} h into the session)` };
   let d = lastDate && lastDate < cur ? lastDate : shiftDate(cur, { days: 1 });
   for (let i = 0; i < 7 && !weekday(d); i++) d = shiftDate(d, { days: 1 });
-  const why = mode === 'today' ? 'the session today has not opened (a weekend): the last full day' : mode === 'auto' && todayOk ? `the session today is under ${AUTO_TODAY_AFTER_H} h old: the last full day` : 'the last full day';
+  const why = mode === 'today' ? 'the session today has not opened (the market is shut): the last full day' : mode === 'auto' && todayOk ? `the session today is under ${AUTO_TODAY_AFTER_H} h old: the last full day` : 'the last full day';
   return { mode: 'last', ...sessionBounds(d), partial: false, why };
 }
 
@@ -289,7 +291,7 @@ export function yieldMoves(yields = {}, date) {
 /** The "rates moved too" line of one mover: { text, with (true / false / null), legs }. null when the market has no related rate. */
 export function ratesLine(m, ym, dir, session) {
   if (!m.rates?.length) return null;
-  const legs = m.rates.map(([ccy, k, s]) => ({ id: YIELD_ID(ccy, k), label: `${YIELD_OF[ccy].country} ${k === 'y2' ? YIELD_OF[ccy].t2 : YIELD_OF[ccy].t10}`, s, ...(ym?.[YIELD_ID(ccy, k)] ?? {}) }));
+  const legs = m.rates.map(([ccy, k, s]) => ({ id: YIELD_ID(ccy, k), label: `${k === 'y2' ? YIELD_OF[ccy].name2 : YIELD_OF[ccy].country} ${k === 'y2' ? YIELD_OF[ccy].t2 : YIELD_OF[ccy].t10}`, s, ...(ym?.[YIELD_ID(ccy, k)] ?? {}) }));
   const have = legs.filter(l => fin(l.bp));
   if (!have.length) return { text: `rates: no ${legs.map(l => l.label).join(' / ')} print dated ${session.date} yet (the issuers publish a day late)`, with: null, legs, pending: true };
   const parts = have.map(l => `${l.label} ${signed(l.bp, 1, ' bp')}${fin(l.z) && Math.abs(l.z) >= 1.5 ? ` (z ${signed(l.z, 1)})` : ''}`);

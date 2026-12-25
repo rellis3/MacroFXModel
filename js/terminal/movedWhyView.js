@@ -46,7 +46,7 @@ export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov
   if (!data?.ok && !data?.movers) return `<div class="card mw-card" data-surface="${esc(surface)}">${head('')}<p class="muted">${esc(data?.error ?? 'The recap is not available yet.')}</p></div>`;
   const s = data.session ?? {}, movers = data.movers ?? [];
   const day = `${s.mode === 'today' ? 'today so far' : 'last full day'} · ${esc(dayTxt(s.date))}`;
-  if (!movers.length) return `<div class="card mw-card" data-surface="${esc(surface)}">${head(day)}<p class="muted">No market moved enough to rank (or no z yet) for this session.</p></div>`;
+  if (!movers.length) return `<div class="card mw-card" data-surface="${esc(surface)}">${head(day)}<p class="muted">No market has a move to rank for this session yet.</p></div>`;
   const big = movers.filter(unusual), ord = movers.filter(r => !unusual(r)), row = r => moverHtml(r, { callOf, maxCauses });
   const nBig = data.unusual ?? big.length, sub = `${day} · ${nBig ? `${nBig} unusual` : 'nothing unusual'}`;
   const top = ord[0] ?? null, part = s.partial ? ' A part day is measured against full days, so early readings are small.' : '';
