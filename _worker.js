@@ -14,7 +14,12 @@ import { fredFetch } from './js/core/fred.js';
 import { cbFetch } from './js/core/cbDocs.js';
 import { webFetch } from './js/core/web.js';
 const _web = group => (url, init) => webFetch(url, init, { group });
-import { cotCacheIsStale } from './js/cotFreshness.js';
+import { cotCacheIsStale, makeSourceProbe } from './js/cotFreshness.js';
+// The newest report date the CFTC itself lists, for each of the two datasets /api/cot-extremes reads (one row each, at most hourly).
+const _cotNewestAtSource = makeSourceProbe(() => Promise.all(['gpe5-46if', '72hh-3qpy'].map(async id => {
+  const r = await _web('cftc')(`https://publicreporting.cftc.gov/resource/${id}.json?${new URLSearchParams({ '$select': 'max(report_date_as_yyyy_mm_dd) as d' })}`, { signal: AbortSignal.timeout(8000) });
+  return r.ok ? String((await r.json())?.[0]?.d ?? '').slice(0, 10) : null;
+})));
 import { viewCaps, mergeCaps } from './js/capsConfig.js';
 
 const CORS = {
@@ -2074,7 +2079,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
           if (cached) {
             try {
               const { ts, data } = JSON.parse(cached);
-              if (Date.now() - ts < 7 * 24 * 60 * 60 * 1000 && !cotCacheIsStale({ cachedReportDate: data?.reportDate, cachedAtMs: ts, nowMs: Date.now() })) {   // a newer CFTC report is out: recompute instead of serving last week's until the 7 days run out
+              if (Date.now() - ts < 7 * 24 * 60 * 60 * 1000 && !cotCacheIsStale({ cachedReportDate: data?.reportDate, cachedAtMs: ts, nowMs: Date.now(), sourceReportDate: await _cotNewestAtSource(Date.now()), carried: !!data?.carried?.length })) {   // a newer CFTC report is out: recompute instead of serving last week's until the 7 days run out
                 // The cached payload is deliberately LEAN — the 200-week series is stripped
                 // before caching, so a `?history=` request served straight from cache would
                 // return null forever and no refresh would ever fix it (that is exactly what
@@ -2108,7 +2113,8 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
           { name:'PALLADIUM - NEW YORK MERCANTILE EXCHANGE',   sym:'PALL',   label:'PALLADIUM', group:'metals'    },
           { name:'WTI-PHYSICAL - NEW YORK MERCANTILE EXCHANGE',             alt:['CRUDE OIL, LIGHT SWEET - NEW YORK MERCANTILE EXCHANGE','WTI FINANCIAL CRUDE OIL - NEW YORK MERCANTILE EXCHANGE'], sym:'WTI',    label:'CRUDE OIL', group:'energy' },
           { name:'BRENT LAST DAY - NEW YORK MERCANTILE EXCHANGE',           alt:['BRENT CRUDE OIL LAST DAY - ICE FUTURES EUROPE','BRENT LAST DAY FINANCIAL - ICE FUTURES EUROPE','BRENT CRUDE OIL - ICE FUTURES EUROPE'], sym:'BRENT',  label:'BRENT',     group:'energy' },
-          { name:'HENRY HUB - NEW YORK MERCANTILE EXCHANGE',                alt:['NAT GAS NYME - NEW YORK MERCANTILE EXCHANGE','NATURAL GAS - NEW YORK MERCANTILE EXCHANGE','HENRY HUB LAST DAY FIN - NEW YORK MERCANTILE EXCHANGE'], sym:'NATGAS', label:'NAT GAS',   group:'energy' },
+          // 023651, the main NYMEX future. HENRY HUB (03565B) is a smaller side contract whose managed money often sits on the other side.
+          { name:'NAT GAS NYME - NEW YORK MERCANTILE EXCHANGE',              alt:['NATURAL GAS - NEW YORK MERCANTILE EXCHANGE'], sym:'NATGAS', label:'NAT GAS',   group:'energy' },
           { name:'GASOLINE RBOB - NEW YORK MERCANTILE EXCHANGE',            alt:['GASOLINE BLENDSTOCK (RBOB) - NEW YORK MERCANTILE EXCHANGE','NY HARBOR RBOB GASOLINE - NEW YORK MERCANTILE EXCHANGE'], sym:'RBOB',   label:'GASOLINE',  group:'energy' },
           { name:'CORN - CHICAGO BOARD OF TRADE',              sym:'CORN',   label:'CORN',      group:'grains'    },
           { name:'WHEAT-SRW - CHICAGO BOARD OF TRADE',         sym:'WHEAT',  label:'WHEAT',     group:'grains'    },

@@ -40,6 +40,8 @@ for (const b of bars) if (b.date > '2026-09-18' && b.date <= '2026-10-20') b.clo
 const series = { dates: ['2026-09-08', '2026-09-15', '2026-09-22', '2026-09-29', '2026-10-06', '2026-10-13'], specShare: [40, 41, 42, 40, 38, 36] };
 const r = S.cotStateFor({ row: { specSharePct: 96, specShare: 36, reportDate: '2026-10-13' }, series, bars });
 ok('cotStateFor: uptrend, 4-week pullback, share down over 4 reports -> D', r.state === 'D' && r.ev === 'cot-crowding-p5' && r.share4 === 41, JSON.stringify({ s: r.state, m13: r.move13, m4: r.move4, s4: r.share4 }));
+{ const s = { dates: ['2026-11-17', '2026-11-24', '2026-12-01', '2026-12-08', '2026-12-14', '2026-12-16', '2026-12-21'], specShare: [1, 2, 3, 4, 5, 6, 7] };
+  ok('four weeks back is counted by date when the CFTC publishes twice in a week', S.cotStateFor({ row: { specSharePct: 96, specShare: 7, reportDate: '2026-12-21' }, series: s, bars }).share4 === 2); }
 ok('cotStateFor: no row -> null', S.cotStateFor({ row: null }) === null);
 // the USDCHF row in franc terms beside it (the analysts read "long, 91st pct, +15.6" as crowded long CHF on 2026-11-27)
 { const v = S.ccyView('CHF', { side: 'long', pct: 91, share: 15.63 });
@@ -51,6 +53,9 @@ ok('cotStateFor: no row -> null', S.cotStateFor({ row: null }) === null);
   ok('Thanksgiving week: the 24 Nov report is due Mon 30 Nov', a?.dataDate === '2026-11-24' && a.release === '2026-11-30' && a.delayed, JSON.stringify(a));
   ok('an ordinary week: Friday', b?.release === '2026-11-20' && !b.delayed, JSON.stringify(b));
   ok('Christmas Friday: Monday 28 Dec', c?.release === '2026-12-28' && c.delayed, JSON.stringify(c));
+  const d = S.nextCotRelease('2026-12-16'), e = S.nextCotRelease('2026-12-21');
+  ok('a Wednesday report counts from its own week: next is 22 Dec data, Mon 28 Dec', d?.dataDate === '2026-12-22' && d.release === '2026-12-28', JSON.stringify(d));
+  ok('a Monday report: next is 29 Dec data, Mon 4 Jan', e?.dataDate === '2026-12-29' && e.release === '2027-01-04', JSON.stringify(e));
   ok('no report date -> null', S.nextCotRelease(null) === null); }
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');

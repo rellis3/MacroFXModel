@@ -103,7 +103,7 @@ export const VOL_NOTE = 'When speculators lean with the trend, the next month ha
  * Classify one report. All inputs in the instrument's own terms (feed rows already are).
  *   pct      share-of-OI percentile against the prior up-to-155 reports (/api/cot-extremes `specSharePct`)
  *   share    net spec share of open interest now (sign is what matters)
- *   share4   the same 4 reports earlier
+ *   share4   the same four weeks earlier
  *   move13   price move over the last 13 weeks (log or %, only the sign is used)
  *   move4    price move over the last 4 weeks
  */
@@ -155,7 +155,9 @@ export function cotStateFor({ row, series, bars }) {
   let share4 = null;
   if (series?.dates?.length && series?.specShare?.length) {
     const i = series.dates.lastIndexOf(row.reportDate);
-    const j = (i >= 0 ? i : series.dates.length - 1) - 4;
+    // four weeks earlier BY DATE (at least 25 days, as _worker.js idx4w), not four rows: in Dec 2026 the CFTC published three reports in eight days
+    const last = i >= 0 ? i : series.dates.length - 1, t0 = Date.parse(series.dates[last]);
+    let j = last - 1; while (j >= 0 && !(t0 - Date.parse(series.dates[j]) >= 25 * 864e5)) j--;
     share4 = j >= 0 ? series.specShare[j] : null;
   }
   let move13 = null, move4 = null;
@@ -185,7 +187,9 @@ export function nextCotRelease(reportDate) {
   const nthWd = (y, m, wd, n) => { const f = new Date(Date.UTC(y, m, 1)).getUTCDay(); return new Date(Date.UTC(y, m, 1 + ((wd - f + 7) % 7) + (n - 1) * 7)).toISOString().slice(0, 10); };
   const obs = d => { const w = new Date(`${d}T12:00:00Z`).getUTCDay(); return w === 6 ? add(d, -1) : w === 0 ? add(d, 1) : d; };
   const fed = d => { const y = +d.slice(0, 4); return [obs(`${y}-01-01`), obs(`${y + 1}-01-01`), obs(`${y}-07-04`), nthWd(y, 10, 4, 4), obs(`${y}-12-25`), obs(`${y}-06-19`), obs(`${y}-11-11`)].includes(d); };
-  const dataDate = add(reportDate, 7), fri = add(dataDate, 3), thu = add(dataDate, 2);
+  // count from the Tuesday of the report's own week: in a holiday week the CFTC dates it Monday or Wednesday
+  const wd = new Date(`${reportDate}T12:00:00Z`).getUTCDay() || 7;
+  const dataDate = add(reportDate, 9 - wd), fri = add(dataDate, 3), thu = add(dataDate, 2);
   const delayed = fed(fri) || fed(thu);
   let release = delayed ? add(fri, 3) : fri;
   while (fed(release)) release = add(release, 1);

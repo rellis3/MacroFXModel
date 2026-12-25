@@ -13479,8 +13479,8 @@ async function _buildCotState() {
   const bySym = Object.fromEntries(rows.filter(x => x && x.sym).map(x => [x.sym, x]));
   let series = {};
   try { series = JSON.parse((await _coreCotRead(kv, COT_KV.series)) || '{}')?.series ?? {}; } catch { series = {}; }
-  const reportDate = rows.find(x => x.reportDate)?.reportDate ?? null;
-  if (_cotStateCache && _cotStateCache.reportDate === reportDate && Date.now() - _cotStateCache.ts < 6 * 3600e3) return _cotStateCache.data;
+  const reportDate = rows.map(x => x.reportDate).filter(Boolean).sort().at(-1) ?? null, sig = rows.map(x => x.reportDate).join();   // sig: one market catching up also counts
+  if (_cotStateCache && _cotStateCache.sig === sig && Date.now() - _cotStateCache.ts < 6 * 3600e3) return _cotStateCache.data;
   const out = {}, errors = [];
   await Promise.all(Object.entries(_COT_ROW_FOR).map(async ([inst, sym]) => {
     const row = bySym[sym];
@@ -13493,7 +13493,7 @@ async function _buildCotState() {
   const data = { ok: true, reportDate, generated: new Date().toISOString(), study: 'cot-crowding-programme',
     note: 'Where speculators sit relative to the trend, and what the desk\'s registered study found for that state. Context, never a direction. Fields are in the terms of the instrument quoted (USDJPY, USDCAD, USDCHF: long = long USD, SHORT the currency); ccySide / ccyPct / ccyShare / ccyReads give those three in currency terms.',
     instruments: out, errors: errors.length ? errors : undefined };
-  _cotStateCache = { ts: Date.now(), reportDate, data };
+  _cotStateCache = { ts: Date.now(), reportDate, sig, data };
   return data;
 }
 app.get('/api/cot-state', async (_req, res) => {
