@@ -5,6 +5,7 @@
 // recorded in the status, never retried in a loop.
 // Storage (R2): vix_m1/<SYM>/<YYYY-MM-DD>.json = { sym, date, t:[sec], o:[], h:[], l:[], c:[] } per UTC date, merged on
 // every pull (union by timestamp); vix_m1/status.json = { lastRun, ok, perSym: { SYM: { days, lastBar, error } } }.
+import { readForWrite } from './jarvis/readForWrite.js';
 import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 export const VIX_SYMBOLS = [{ sym: 'VIX', yahoo: '^VIX' }, { sym: 'VXN', yahoo: '^VXN' }];
 
@@ -36,7 +37,7 @@ export function createVixCapture({ r2, fetchImpl = fetch, log = console }) {
     if (running) return { skipped: 'already running' };
     if (!r2.configured()) return { ok: false, error: 'R2 not configured' };
     running = true;
-    const status = (await r2.getJSON('vix_m1/status.json').catch(() => null)) ?? { perSym: {} };
+    let status; try { status = (await readForWrite(r2, 'vix_m1/status.json')) ?? { perSym: {} }; } catch (e) { running = false; log.warn?.(`[vix-capture] ${e.message}`); return { ok: false, error: e.message }; }
     try {
       for (const s of VIX_SYMBOLS) {
         try {

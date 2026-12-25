@@ -18,6 +18,7 @@
 // footprint pushes use (read from the same env var on both sides). With KV_WRITE_SECRET set, every write here needs it. Without it, the two note routes stay usable but
 // bounded (a valid YouTube id, the link built here, deduped, capped per day); the podcast upload is open but bounded too (an MP3 body, deduped, 6 episodes a day).
 // Description only: the notes say a video is up or a run failed, nothing else.
+import { readForWrite } from './readForWrite.js';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { KV_KEY, readStore, addItem, addFailure, validatePublished, validateFailed, publishedText, failedText, specialsDue, validateEpisode, podcastRss } from './helixBroadcastCore.js';
 import { DEFAULT_PUBLIC_BASE, episodePage } from './helixPodcastPublic.js';
@@ -54,7 +55,7 @@ export function feedKey(env = process.env) {
 export async function markTaughtPublished(r2, id) {
   const p = await r2.getJSON(`${TAUGHT_PENDING}${id}.json`).catch(() => null);
   if (!Array.isArray(p?.terms) || !p.terms.length) return false;
-  const cur = (await r2.getJSON(TAUGHT_KEY).catch(() => null)) ?? {};
+  const cur = (await readForWrite(r2, TAUGHT_KEY)) ?? {};
   await r2.putJSON(TAUGHT_KEY, { terms: markTaught(cur.terms, p.terms, String(id).slice(0, 10)), at: new Date().toISOString() });
   return true;
 }
@@ -299,7 +300,7 @@ export async function mount(app, deps) {
         const had = s.items.find(x => x.id === `pod-${ep.id}`);
         if (had && !replace) return { store: null, duplicate: true };
         await deps.r2.putBuffer(`${R2_PREFIX}${ep.id}.mp3`, buf, 'audio/mpeg');
-        const idx = (await deps.r2.getJSON(`${R2_PREFIX}index.json`).catch(() => null)) ?? { episodes: [] };
+        const idx = (await readForWrite(deps.r2, `${R2_PREFIX}index.json`)) ?? { episodes: [] };
         const old = (idx.episodes ?? []).find(e => e.id === ep.id);
         if (replace && old?.at) ep.at = old.at;
         idx.episodes = replace && old ? (idx.episodes ?? []).map(e => (e.id === ep.id ? ep : e)) : [ep, ...(idx.episodes ?? []).filter(e => e.id !== ep.id)].slice(0, 120);

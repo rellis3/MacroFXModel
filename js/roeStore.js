@@ -17,6 +17,7 @@
  *   R2  forward/roe/snapshots/<asof>/<runId>/COMMIT.json   written LAST: a run with no marker is incomplete and may be pushed again
  * deps: { kv:{ getStrict(key), put(key, value) }, r2:{ configured(), putJSON(key, obj), getJSON(key) }, now?:()=>Date }
  */
+import { readForWrite } from './jarvis/readForWrite.js';
 import { createHash } from 'node:crypto';
 
 export const ROE_KV_KEY = 'roe_registry_v1';
@@ -125,7 +126,7 @@ export async function recordRun(payload, deps) {
  * COUNTED, not duplicated (owner decision: de-dup of identical specs). Nothing here is scored, labelled or hidden. Idempotent by runId.
  */
 export async function indexQuestions(r2, qdoc, runId) {
-  const idx = (await r2.getJSON(QUESTIONS_INDEX_KEY).catch(() => null)) ?? { v: 1, runs: [], specs: {} };
+  const idx = (await readForWrite(r2, QUESTIONS_INDEX_KEY)) ?? { v: 1, runs: [], specs: {} };
   if (idx.runs.includes(runId)) return idx;
   for (const q of qdoc.questions) {
     const e = idx.specs[q.specHash] ??= { specHash: q.specHash, firstDate: q.date, firstRunId: runId, episodeIds: [] };

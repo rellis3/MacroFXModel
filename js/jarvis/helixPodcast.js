@@ -15,6 +15,7 @@
 //
 // AUTH: the owner's session, or the laptop's X-Auth-Token matching KV_WRITE_SECRET or HELIX_PODCAST_SECRET (either may be set; HELIX_PODCAST_SECRET leaves the other laptop
 // pushes open). Never open: the script route can spend money. Description only, like the rest of Helix.
+import { readForWrite } from './readForWrite.js';
 import { buildFactPack, scriptFor, KINDS, SHOW_KINDS, wordCount, flashDesc, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, TERMS_MISSED_KEY, podEpisodeId, speakable, chaptersOf, factGate, CHAPTERS } from './helixPodcastCore.js';
 import * as RW from './helixPodcastRewrite.js';
 import { missingContext } from './helixStoryCore.js';
@@ -214,12 +215,12 @@ export async function mount(app, deps) {
   }
   async function noteLostTerms(r2, episodeId, { relearn, missed }) {
     if (relearn.length) {
-      const t = (await r2.getJSON(TAUGHT_KEY).catch(() => null)) ?? { terms: {} };
+      const t = (await readForWrite(r2, TAUGHT_KEY)) ?? { terms: {} };
       const terms = { ...(t.terms ?? {}) }; for (const k of relearn) delete terms[k];
       await r2.putJSON(TAUGHT_KEY, { ...t, terms });
     }
     if (missed.length) {
-      const m = (await r2.getJSON(TERMS_MISSED_KEY).catch(() => null)) ?? { items: [] };
+      const m = (await readForWrite(r2, TERMS_MISSED_KEY)) ?? { items: [] };
       const at = new Date().toISOString(), items = [...(m.items ?? []), ...missed.map(x => ({ ...x, episodeId, at }))].slice(-200);
       await r2.putJSON(TERMS_MISSED_KEY, { items });
     }

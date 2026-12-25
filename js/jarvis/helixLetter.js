@@ -16,6 +16,7 @@
 //
 // Shared with a small group of friends like the podcast: noindex on every reply, no analytics. Public-safe by construction (validEdition refuses a desk call field;
 // buildEdition drops trade-instruction sentences). Description and education only.
+import { readForWrite } from './readForWrite.js';
 import { validEdition, indexEntry, videoFor, editionKey, newestFirst, buildWeeklyEdition, buildWeekAheadEdition, buildSpecialEdition, LETTER_PARTS } from './helixLetterCore.js';
 import { dataScenario, cbScenario, CCY_COUNTRY as SC_COUNTRY, CAVEAT as SC_CAVEAT } from '../core/releaseScenarios.js';
 import { loadBook } from '../core/releaseBook.js';
@@ -147,7 +148,7 @@ export async function mount(app, deps) {
     const old = await r2.getJSON(`helix/letter/${v.id}.json`).catch(() => null);
     if (old?.builtAt) e.builtAt = old.builtAt;      // a rebuild keeps its first time (the video hold counts from it)
     await r2.putJSON(`helix/letter/${v.id}.json`, { ...e, id: v.id });
-    const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] };
+    const idx = (await readForWrite(r2, INDEX_KEY)) ?? { editions: [] };
     const editions = [indexEntry(e), ...(idx.editions ?? []).filter(x => x.id !== v.id)].sort(newestFirst).slice(0, KEEP);
     await r2.putJSON(INDEX_KEY, { v: 1, updatedAt: new Date().toISOString(), editions });
     list = null; eds.delete(v.id);
@@ -173,7 +174,7 @@ export async function mount(app, deps) {
     if (!e.calendar.length && old?.calendar?.length) { console.warn(`[helix-letter] week-ahead issue ${v.id}: this build had no calendar; the stored issue (${old.calendar.length} releases) is kept`); return { ok: false, error: 'no calendar in this build; the stored issue is kept' }; }
     if (old?.builtAt) e.builtAt = old.builtAt;
     await r2.putJSON(`helix/letter/${v.id}.json`, { ...e, id: v.id });
-    const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] };
+    const idx = (await readForWrite(r2, INDEX_KEY)) ?? { editions: [] };
     const editions = [indexEntry(e), ...(idx.editions ?? []).filter(x => x.id !== v.id)].sort(newestFirst).slice(0, KEEP);
     await r2.putJSON(INDEX_KEY, { v: 1, updatedAt: new Date().toISOString(), editions });
     list = null; eds.delete(v.id);
@@ -205,7 +206,7 @@ export async function mount(app, deps) {
     await coreCheck(e, `Helix Letter, release special ${e.id}`, null, ['policy-rate']);      // the decision that has just printed is newer than the core's policy rate
     const v = validEdition(e); if (!v.ok) return v;
     await r2.putJSON(`helix/letter/${v.id}.json`, e);
-    const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] };
+    const idx = (await readForWrite(r2, INDEX_KEY)) ?? { editions: [] };
     const editions = [indexEntry(e), ...(idx.editions ?? []).filter(x => x.id !== v.id)].sort(newestFirst).slice(0, KEEP);
     await r2.putJSON(INDEX_KEY, { v: 1, updatedAt: new Date().toISOString(), editions });
     list = null; eds.delete(v.id);
@@ -235,7 +236,7 @@ export async function mount(app, deps) {
       // the one consistency check on the programme's own words (the video script and the paper are the same scene texts)
       if (DAILY(e)) await coreCheck(e, `Helix Letter ${v.id} (and its video script)`);
       await r2.putJSON(`helix/letter/${v.id}.json`, e);
-      const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] };
+      const idx = (await readForWrite(r2, INDEX_KEY)) ?? { editions: [] };
       const editions = [indexEntry(e), ...(idx.editions ?? []).filter(x => x.id !== v.id)].sort(newestFirst).slice(0, KEEP);
       await r2.putJSON(INDEX_KEY, { v: 1, updatedAt: new Date().toISOString(), editions });
       list = null; eds.delete(v.id);

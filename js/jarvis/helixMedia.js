@@ -13,14 +13,15 @@ import { pushOk, feedKey } from './helixBroadcast.js';
 import { HIDDEN_KEY, readHidden, ARCHIVE_KEY, readArchive, publishedVideos, mergeVideos, validateBackfill, podcastRows } from './helixMediaCore.js';
 import { dayScore, londonDate } from '../terminal/mediaCore.js';
 import { podcastSchedule, SHOWS } from './helixPodcastPublic.js';
+import { readForWrite } from './readForWrite.js';
 const SHOW_LINES = { ...SHOWS, 'podcast-diary': { line: 'The private research diary: what moved on the research board this week, the verdicts, and what is next.' } };
 
 export async function mount(app, deps) {
   const { express, kv } = deps;
   const r2 = deps.r2;
   let chain = Promise.resolve();                                   // one archive read-modify-write at a time
-  const withArchive = fn => (chain = chain.then(async () => {
-    const raw = await r2.getJSON(ARCHIVE_KEY).catch(() => null);
+  const withArchive = fn => (chain = chain.catch(() => {}).then(async () => {      // one failure never blocks the next
+    const raw = await readForWrite(r2, ARCHIVE_KEY);
     const r = await fn(readArchive(raw));
     if (r?.write) await r2.putJSON(ARCHIVE_KEY, { v: 1, updatedAt: new Date().toISOString(), videos: r.videos });
     return r;
@@ -47,12 +48,13 @@ export async function mount(app, deps) {
       const pub = publishedVideos(readStore(await kv.get(KV_KEY)).items);
       const fk = feedKey(), feedBase = fk ? `/api/helix/podcast/${fk}` : null;
       if (!r2On()) return res.json({ ok: true, videos: mergeVideos([], pub).videos, podcasts: [], podcastSchedule: podcastSchedule({ withPrivate: true }), podcastFeed: feedBase && `${feedBase}/feed.xml`, archive: false });
-      const r = await withArchive(a => { const m = mergeVideos(a, pub); return { ...m, write: m.added > 0 }; });
+      let archiveOk = true;
+      const r = await withArchive(a => { const m = mergeVideos(a, pub); return { ...m, write: m.added > 0 }; }).catch(e => { archiveOk = false; console.warn('[helixMedia]', e.message); return mergeVideos([], pub); });      // the archive could not be read: show the published list, write nothing
       const idx = await r2.getJSON('helix/podcast/index.json').catch(() => null);
       const hidden = new Set(readHidden(await r2.getJSON(HIDDEN_KEY).catch(() => null)));
       const videos = r.videos.filter(v => !hidden.has(v.id));
       let scores = {}; try { scores = await scoresFor(videos); } catch (e) { scores = {}; }
-      res.json({ ok: true, videos, hiddenCount: hidden.size, podcasts: podcastRows(idx?.episodes, feedBase, SHOW_LINES), podcastSchedule: podcastSchedule({ withPrivate: true }), podcastFeed: feedBase && `${feedBase}/feed.xml`, archive: true, scores });
+      res.json({ ok: true, videos, hiddenCount: hidden.size, podcasts: podcastRows(idx?.episodes, feedBase, SHOW_LINES), podcastSchedule: podcastSchedule({ withPrivate: true }), podcastFeed: feedBase && `${feedBase}/feed.xml`, archive: archiveOk, scores });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
 
@@ -64,7 +66,7 @@ export async function mount(app, deps) {
     const ids = (Array.isArray(req.body?.ids) ? req.body.ids : [req.body?.id]).map(x => String(x ?? '').trim()).filter(x => /^[A-Za-z0-9_-]{11}$/.test(x));
     if (!ids.length) return res.status(400).json({ ok: false, error: 'id (or ids) must be 11-character YouTube ids' });
     try {
-      const cur = new Set(readHidden(await r2.getJSON(HIDDEN_KEY).catch(() => null)));
+      const cur = new Set(readHidden(await readForWrite(r2, HIDDEN_KEY)));
       for (const id of ids) { if (req.body?.hidden === false) cur.delete(id); else cur.add(id); }
       await r2.putJSON(HIDDEN_KEY, { v: 1, updatedAt: new Date().toISOString(), ids: [...cur] });
       res.json({ ok: true, hidden: [...cur] });

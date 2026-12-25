@@ -10,6 +10,7 @@
 // PUBLIC = the real two-voice show only (parts podcast-weekly, podcast-flash, podcast-daily), MINUS the ids in helix/podcast/hidden.json and
 // helix/media/hidden.json. No video soundtrack (morning / evening / weekly / weekahead / special) is ever public, even if one is in the index. The private feed key is never
 // read or printed here. Description and education only: titles, lengths, dates and chapter names; no P&L, no trade calls.
+import { readForWrite } from './readForWrite.js';
 import { PARTS } from './helixBroadcastCore.js';
 import { byteRange } from './helixMediaCore.js';
 
@@ -132,7 +133,7 @@ export async function mount(app, deps) {
   async function rows() {
     if (list && Date.now() - list.at < LIST_TTL) return list.rows;
     if (!building) building = (async () => {
-      const [idx, h1, h2] = await Promise.all([INDEX_KEY, PODCAST_HIDDEN_KEY, MEDIA_HIDDEN_KEY].map(k => r2.getJSON(k).catch(() => null)));
+      const [idx, h1, h2] = await Promise.all([INDEX_KEY, PODCAST_HIDDEN_KEY, MEDIA_HIDDEN_KEY].map(k => readForWrite(r2, k)));      // a hidden list that cannot be read must never read as "nothing is hidden"
       const hidden = new Set([...readHiddenIds(h1), ...readHiddenIds(h2)]);
       list = { at: Date.now(), rows: publicEpisodes(idx?.episodes, hidden) };
       return list.rows;
@@ -184,7 +185,7 @@ export async function mount(app, deps) {
     const ids = (Array.isArray(req.body?.ids) ? req.body.ids : [req.body?.id]).map(x => String(x ?? '').trim()).filter(x => EP_ID.test(x)).slice(0, 50);
     if (!ids.length) return res.status(400).json({ ok: false, error: 'id (or ids) must be episode ids' });
     try {
-      const cur = readHiddenIds(await r2.getJSON(PODCAST_HIDDEN_KEY).catch(() => null));
+      const cur = readHiddenIds(await readForWrite(r2, PODCAST_HIDDEN_KEY));
       for (const id of ids) { if (req.body?.hidden === false) cur.delete(id); else cur.add(id); }
       await r2.putJSON(PODCAST_HIDDEN_KEY, { v: 1, updatedAt: new Date().toISOString(), ids: [...cur] });
       list = null; for (const id of ids) mp3s.delete(id);
