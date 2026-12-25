@@ -8,10 +8,13 @@
 //   atSource  the newest report date the CFTC API actually lists (null when the probe failed)
 //   held      the report date of the payload we serve
 
+import { reportCovers } from './cotFreshness.js';
+
 /** 'current' (we hold what is published and it is what was due), 'source-late' (the CFTC has not published the due report), 'ours-behind' (the CFTC has a newer report than we hold), 'unknown' (probe failed). */
 export function cotSourceState({ expected, atSource, held }) {
   if (!atSource) return { state: 'unknown', note: 'The CFTC could not be reached to check what it has published.' };
   if (held && held < atSource) return { state: 'ours-behind', note: `The CFTC has published the report for ${atSource}; we still serve ${held}. The refresh on our side is behind.` };
-  if (expected && atSource < expected) return { state: 'source-late', note: `The CFTC has not published the report for ${expected} yet; its newest is ${atSource}, which is what we hold.` };
+  if (expected && !reportCovers(atSource, expected))   // a Monday report in a holiday week is that week's report
+     return { state: 'source-late', note: `The CFTC has not published the report for ${expected} yet; its newest is ${atSource}, which is what we hold.` };
   return { state: 'current', note: `We hold the CFTC's newest report (${atSource}).` };
 }

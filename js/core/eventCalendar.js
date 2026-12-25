@@ -11,7 +11,7 @@
 // result. Tested in js/core/eventCalendar.test.mjs.
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
-import { nameWords, NO_NUMBER } from '../surpriseReader.js';
+import { nameWords, NO_NUMBER, plausibleActual } from '../surpriseReader.js';
 import { nextExpected } from '../releaseCadence.js';
 
 export const DATASET = 'event-calendar', VERSION = 'core-ec-2';
@@ -121,7 +121,7 @@ export const COUNTRIES = ['US', 'EU', 'GB', 'JP', 'CA', 'AU', 'NZ', 'CH'];
 export const CCY = { US: 'USD', EU: 'EUR', GB: 'GBP', JP: 'JPY', CA: 'CAD', AU: 'AUD', NZ: 'NZD', CH: 'CHF', CN: 'CNY' };
 export const BACK_DAYS = 7, AHEAD_DAYS = 35;
 export const SOURCE_LABEL = { forexfactory: 'ForexFactory week file', nasdaq: 'Nasdaq forward list, rated as ForexFactory rates the same release', store: 'the desk\'s store of printed releases',
-  'cb-calendar': 'the central bank\'s own meeting schedule', official: 'the statistics office\'s own release schedule', cadence: 'worked out from the release\'s own past dates', treasury: 'US TreasuryDirect', fiscal: 'the government\'s fiscal calendar' };
+  'cb-calendar': 'the central bank\'s own meeting schedule', official: 'the statistics office\'s own release schedule', cadence: 'worked out from the release\'s own past dates', treasury: 'US TreasuryDirect', fiscal: 'the government\'s fiscal calendar', 'ism-rule': 'the institute\'s own rule (first and third business day of the month)' };
 const KIND_CB = /^(federal funds rate|main refinancing rate|official bank rate|boj policy rate|overnight rate|cash rate|official cash rate|snb policy rate)$/i;
 const lc = s => String(s ?? '').trim().toLowerCase();
 const WHEN = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -144,6 +144,26 @@ export const byImportance = (a, b) => a.ms - b.ms || rankOf(a) - rankOf(b) || St
 /** One release's word key: its country and the words of its name without period tags, so "CPI y/y" and "CPI YoY" are one release. */
 const sameAs = r => r.country + '|' + [...new Set(nameWords(r.ratedAs ?? r.event))].sort().join(' ');
 
+const PERIOD = n => (/y\/y|\byoy\b/i.test(n) ? 'y' : /m\/m|\bmom\b/i.test(n) ? 'm' : /q\/q|\bqoq\b/i.test(n) ? 'q' : null);
+const wordKey = n => [...new Set(nameWords(n))].sort().join(' ');
+const PRINTED_AS = { 'GB|average earnings index 3m/y': 'average earnings index +bonus' };   // the same series under Nasdaq's name
+/** Days after which the last print is no longer "the previous one": a monthly release has printed again by then, or our store missed it. */
+const prevLife = (country, event) => (/q\/q|\bgdp\b|employment cost/i.test(event) && !/m\/m/i.test(event) || (country === 'NZ' && !/m\/m/i.test(event)) ? 110 : 45);
+/**
+ * The latest printed value of a release, for the "previous" of its next date. The store holds one release under several names (Nasdaq's "National Core CPI" beside
+ * ForexFactory's "National Core CPI y/y") and GDP under its stages (flash, second, final): the newest of them is the previous value, not the newest under this exact
+ * name (euro-area GDP was printed as -3.8%, the figure of April 2020). A name that gives no period counts only when it is the one such row of its minute; an old value is left out.
+ */
+export function previousOf(event, country, history = [], now) {
+  const name = lc(event), alt = PRINTED_AS[country + '|' + name], per = PERIOD(name), words = wordKey(event), life = prevLife(country, name) * 864e5;
+  const rows = (history ?? []).filter(h => String(h?.country).toUpperCase() === country && fin(Number(h.ms)) && Number(h.ms) <= now && now - Number(h.ms) <= life && h.actual != null && String(h.actual).trim() !== '');
+  const exact = rows.filter(h => lc(h.event) === name), loose = rows.filter(h => PERIOD(h.event) == null && wordKey(h.event) === words);
+  const ok = h => lc(h.event) === name || lc(h.event) === alt || (wordKey(h.event) === words && (PERIOD(h.event) === per
+    || (PERIOD(h.event) == null && loose.filter(x => Math.abs(x.ms - h.ms) <= 2 * 60_000).length === 1 && !(/\b(cpi|ppi)\b/.test(name) && exact.length && !plausibleActual({ prev: exact.at(-1).actual }, h.actual)))));
+  const best = rows.filter(ok).reduce((a, h) => (!a || h.ms > a.ms || (h.ms === a.ms && lc(h.event) === name) ? h : a), null);
+  return best ? String(best.actual).trim() : null;
+}
+
 /** The expected rows: each tier-1 or headline release of the eight whose next date no published row carries. history = the store's printed rows; have = published rows. */
 export function expectedRows(history = [], have = [], { now, days = AHEAD_DAYS } = {}) {
   const by = new Map();
@@ -161,7 +181,7 @@ export function expectedRows(history = [], have = [], { now, days = AHEAD_DAYS }
       const p = nextExpected(ms, country, { k }); if (!p || p.ms <= now || p.ms > now + days * 864e5 || now - p.last > (p.cadence === 'monthly' ? 45 : 110) * 864e5) continue;
       const row = { country, event: String(last.event).trim(), impact: lc(last.impact), ms: p.ms, estimate: null, prev: null, actual: null, source: 'cadence', certainty: 'expected', marginDays: p.marginDays, cadence: p.cadence, pastDates: p.n }, key = sameAs(row);
       if ((listed.get(key) ?? []).some(t => Math.abs(t - p.ms) < (p.cadence === 'monthly' ? 14 : 40) * 864e5) || seen.has(key + '|' + k)) continue;   // published already
-      if (k === 1) row.prev = last.actual != null && String(last.actual).trim() !== '' ? String(last.actual) : null;
+      if (k === 1) row.prev = previousOf(row.event, country, history, now);
       seen.add(key + '|' + k); out.push(row);
     }
   }
@@ -172,14 +192,27 @@ export function expectedRows(history = [], have = [], { now, days = AHEAD_DAYS }
 export const familyOf = r => { const e = String(r.event ?? ''); return /tokyo/i.test(e) ? 'tokyo' : /french|german|spanish|italian|\bboj core\b/i.test(e) ? 'other|' + lc(e) : /(core|trimm|median|common).*(cpi|pce|ppi|retail)/i.test(e) ? 'core|' + (/pce/i.test(e) ? 'pce' : /ppi/i.test(e) ? 'ppi' : /retail/i.test(e) ? 'retail' : lc(e.match(/trimm|median|common/i)?.[0] ?? 'cpi'))
   : /\bcpi\b/i.test(e) ? 'cpi' : /unemployment (rate|claims)/i.test(e) ? lc(e.match(/unemployment (rate|claims)/i)[0]) : /non-?farm|employment change/i.test(e) && !/adp|weekly/i.test(e) ? 'jobs' : /\bgdp\b/i.test(e) && !/price|deflator|now/i.test(e) ? 'gdp|' + (/m\/m/i.test(e) ? 'm' : 'q') : sameAs(r).split('|')[1]; };
 /** The offices' own dates that no list carries yet, with the rating and the last print the release already has in the store. */
-export function officialRows(official = [], have = [], history = []) {
+export function officialRows(official = [], have = [], history = [], now = Date.now()) {
   const last = new Map(); for (const h of history ?? []) { const k = String(h.country).toUpperCase() + '|' + lc(h.event); if (fin(Number(h.ms)) && !(Number(last.get(k)?.ms) >= Number(h.ms))) last.set(k, h); }
   const used = new Set();
   return [...official].sort((a, b) => a.ms - b.ms).flatMap(o => {
     const fam = familyOf(o); if (have.some(r => r.country === o.country && r.kind === 'release' && Math.abs(r.ms - o.ms) < 48 * 36e5 && familyOf(r) === fam)) return [];
     const k = o.country + '|' + lc(o.event), h = last.get(k), first = !used.has(k) && !have.some(r => r.country === o.country && lc(r.event) === lc(o.event) && r.ms < o.ms && !text(r.actual)); used.add(k);
-    return [{ ...o, impact: lc(h?.impact) || o.impact, estimate: null, actual: null, prev: first && !NO_NUMBER.test(o.event) ? text(h?.actual) : null }];
+    return [{ ...o, impact: lc(h?.impact) || o.impact, estimate: null, actual: null, prev: first && !NO_NUMBER.test(o.event) ? previousOf(o.event, o.country, history, now) : null }];
   });
+}
+
+const RANK = { high: 3, medium: 2, low: 1 };
+/** Rows of a forward list that the statistics office says are a bigger release than the list rated them: euro-area CPI on 6 Jan 2027 is the flash estimate, which Nasdaq
+ *  calls "CPI" and the rating read as the final one (low, so hidden). The office's name and rating are taken; the list's consensus and previous stay. -> [[row, name, impact]] */
+export function officialUpgrades(official = [], have = [], history = []) {
+  const out = [];
+  for (const o of official) {
+    const h = (history ?? []).filter(x => String(x.country).toUpperCase() === o.country && lc(x.event) === lc(o.event)).reduce((a, x) => (!a || x.ms > a.ms ? x : a), null), impact = lc(h?.impact) || o.impact;
+    const r = have.find(x => x.source === 'nasdaq' && x.country === o.country && x.kind === 'release' && Math.abs(x.ms - o.ms) < 12 * 36e5 && familyOf(x) === familyOf(o) && (RANK[lc(x.impact)] ?? 0) < (RANK[impact] ?? 0));
+    if (r && /flash|prelim|advance/i.test(o.event)) out.push([r, o.event, impact]);
+  }
+  return out;
 }
 
 const KEEP = new Set(['estimate', 'actual', 'prev', 'impact', 'ccy']);
@@ -196,7 +229,8 @@ export function calRow(r, now) {
   if (r.ratedAs) o.ratedAs = r.ratedAs;
   o.time = o.at.replace('T', ' ').slice(0, 19);   // the shape the /api/events readers know
   o.tier = tierOf(o); if (isHeadline(o)) o.headline = true;
-  if (o.certainty === 'expected') o.note = 'Expected about this day (give or take ' + o.marginDays + ' day' + (o.marginDays === 1 ? '' : 's') + '): no published list carries it yet, so the date comes from its last ' + r.pastDates + ' releases.';
+  if (o.certainty === 'expected' && o.source === 'ism-rule') o.note = 'Expected about this day (give or take a day), by the institute\'s own rule. Its dated list is not public.';
+  else if (o.certainty === 'expected') o.note = 'Expected about this day (give or take ' + o.marginDays + ' day' + (o.marginDays === 1 ? '' : 's') + '): no published list carries it yet, so the date comes from its last ' + r.pastDates + ' releases.';
   else if (o.timeTentative) o.note = o.kind === 'decision' ? 'The day is confirmed; the bank gives no fixed time.' : (o.note ? o.note + '. ' : '') + 'The day is confirmed; the time is not on the list yet.';
   for (const k of Object.keys(o)) if ((o[k] === null || o[k] === false) && !KEEP.has(k)) delete o[k];   // 250 rows: an empty field is left out
   return o;
@@ -206,14 +240,17 @@ export function calRow(r, now) {
  * data.rows. eco = the merged release rows (js/terminal/ecoGridCore.js buildEcoRows: the week, the forward lists, the store's prints, the held-back marks, z on
  * the core's scale); week = the week's rows (for its holidays); meetings = every bank decision ahead; auctions / fiscal = supply and budget dates.
  */
-export function buildRows({ eco = [], week = [], meetings = [], history = [], auctions = [], fiscal = [], official = [] } = {}, now) {
+export function buildRows({ eco = [], week = [], meetings = [], history = [], auctions = [], fiscal = [], official = [], documents = [], rules = [] } = {}, now) {
   const from = now - BACK_DAYS * 864e5, to = now + AHEAD_DAYS * 864e5, out = new Map();
   const put = r => { const c = calRow(r, now); if (!(c.ms >= from) || !c.event || out.has(c.key)) return; out.set(c.key, c); };
   for (const r of eco) if (Number(r.ms) <= to) put(r);
   for (const r of week) if (/holiday/i.test(r.impact ?? '')) put(r);
   const near = (c, name, ms) => [...out.values()].some(r => r.country === c && lc(r.event) === lc(name) && Math.abs(r.ms - ms) < 18 * 36e5) || [...out.values()].some(r => r.country === c && r.kind === 'release' && /interest rate|rate decision/i.test(r.event) && Math.abs(r.ms - ms) < 18 * 36e5);
   for (const m of meetings) if (!near(m.cc, m.name, m.ms)) put({ country: m.cc, event: m.name, impact: 'high', kind: 'decision', ms: m.ms, source: 'cb-calendar', timeTentative: !!m.tentative });   // meetings run past the five weeks: all the desk holds
-  for (const r of officialRows(official, [...out.values()], history)) put(r);
+  for (const d of documents) if (Number(d.ms) <= to && ![...out.values()].some(r => r.country === d.country && Math.abs(r.ms - d.ms) < 18 * 36e5 && (wordKey(r.event) === wordKey(d.event) || (/fomc/i.test(d.event) && /fomc.*minutes/i.test(r.event))))) put(d);
+  for (const [r, event, impact] of officialUpgrades(official, [...out.values()], history)) { out.delete(r.key); put({ ...r, key: null, event, impact, ratedAs: null, note: null }); }
+  for (const r of officialRows(official, [...out.values()], history, now)) put(r);
+  for (const r of rules) if (Number(r.ms) > now && Number(r.ms) <= to && ![...out.values()].some(x => x.country === r.country && wordKey(x.event) === wordKey(r.event) && Math.abs(x.ms - r.ms) < 14 * 864e5)) put({ ...r, prev: previousOf(r.event, r.country, history, now) });
   // an estimate gives way to any published date for the same release (its family), whatever that list calls it
   const pub = [...out.values()].filter(r => r.kind === 'release' && r.ms > now).map(r => ({ c: r.country, ms: r.ms, f: familyOf(r) }));
   for (const r of expectedRows(history, [...out.values()], { now })) { const f = familyOf(r), gap = (r.cadence === 'monthly' ? 14 : 40) * 864e5; if (!pub.some(x => x.c === r.country && x.f === f && Math.abs(x.ms - r.ms) < gap)) put(r); }

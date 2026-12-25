@@ -36,7 +36,7 @@ export const COT_MARKETS = [
   { sym: 'PALL', group: 'metals', dataset: '72hh-3qpy', flip: false, names: ['PALLADIUM - NEW YORK MERCANTILE EXCHANGE'] },
   { sym: 'WTI', group: 'energy', dataset: '72hh-3qpy', flip: false, names: ['WTI-PHYSICAL - NEW YORK MERCANTILE EXCHANGE', 'CRUDE OIL, LIGHT SWEET - NEW YORK MERCANTILE EXCHANGE', 'WTI FINANCIAL CRUDE OIL - NEW YORK MERCANTILE EXCHANGE'] },
   { sym: 'BRENT', group: 'energy', dataset: '72hh-3qpy', flip: false, names: ['BRENT LAST DAY - NEW YORK MERCANTILE EXCHANGE', 'BRENT CRUDE OIL LAST DAY - ICE FUTURES EUROPE', 'BRENT LAST DAY FINANCIAL - ICE FUTURES EUROPE', 'BRENT CRUDE OIL - ICE FUTURES EUROPE'] },
-  { sym: 'NATGAS', group: 'energy', dataset: '72hh-3qpy', flip: false, names: ['HENRY HUB - NEW YORK MERCANTILE EXCHANGE', 'NAT GAS NYME - NEW YORK MERCANTILE EXCHANGE', 'NATURAL GAS - NEW YORK MERCANTILE EXCHANGE', 'HENRY HUB LAST DAY FIN - NEW YORK MERCANTILE EXCHANGE'] },
+  { sym: 'NATGAS', group: 'energy', dataset: '72hh-3qpy', flip: false, names: ['NAT GAS NYME - NEW YORK MERCANTILE EXCHANGE', 'NATURAL GAS - NEW YORK MERCANTILE EXCHANGE'] },
   { sym: 'RBOB', group: 'energy', dataset: '72hh-3qpy', flip: false, names: ['GASOLINE RBOB - NEW YORK MERCANTILE EXCHANGE', 'GASOLINE BLENDSTOCK (RBOB) - NEW YORK MERCANTILE EXCHANGE', 'NY HARBOR RBOB GASOLINE - NEW YORK MERCANTILE EXCHANGE'] },
   { sym: 'CORN', group: 'grains', dataset: '72hh-3qpy', flip: false, names: ['CORN - CHICAGO BOARD OF TRADE'] },
   { sym: 'WHEAT', group: 'grains', dataset: '72hh-3qpy', flip: false, names: ['WHEAT-SRW - CHICAGO BOARD OF TRADE'] },

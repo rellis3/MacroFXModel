@@ -22,6 +22,14 @@ test('weekdays behind: Friday is current on Sunday and Monday; Thursday is one b
   assert.equal(londonDay(NOW), '2026-11-29');
 });
 
+test('a holiday is not a missed close: Christmas for everything, the 24th for the DAX, a UK bank holiday for gilts', () => {
+  assert.equal(weekdaysBehind('2026-12-24', '2026-12-28'), 0);
+  const row = (id, d, today) => seriesRow(id, id, series(d), { today, source: 'oanda' });
+  assert.equal(row('EURUSD', '2026-12-24', '2026-12-26').stale, false); assert.equal(row('EURUSD', '2026-12-23', '2026-12-26').behind, 1);
+  assert.equal(row('DE30', '2026-12-23', '2026-12-25').stale, false); assert.equal(row('SPX500', '2026-12-23', '2026-12-25').stale, true);
+  assert.equal(row('GBP10y', '2026-12-24', '2026-12-29').behind, 0);   // Boxing Day falls on Saturday, kept on Monday the 28th
+});
+
 test('the z of the 1d move: against the past year of 1d moves, null with too little history', () => {
   // alternating +1 / -1 % moves, then a +3 % day: the sd of the past moves is ~1, so z is ~3
   const b = []; let v = 100; const s = series('2026-11-27', 260, () => 0);
@@ -38,9 +46,9 @@ test('a row: level, 1d / 1w / YTD in % for prices and bp for yields, as-of and s
   const p = seriesRow('SPX500', 'S&P 500', series(), { today: '2026-11-29', source: 'oanda' });
   assert.equal(p.asOf, '2026-11-27'); assert.equal(p.level, 399); assert.equal(p.d1, +((399 / 398 - 1) * 100).toFixed(2));
   assert.equal(p.w1, +((399 / 394 - 1) * 100).toFixed(2)); assert.equal(p.stale, false);
-  const y = seriesRow('USD2y', 'US 2y', series('2026-11-25', 300, i => 4 + i / 1000).map(b => ({ date: b.date, value: b.close })), { unit: 'bp', today: '2026-12-01', staleAfter: 2, dp: 3 });
+  const y = seriesRow('USD2y', 'US 2y', series('2026-11-25', 300, i => 4 + i / 1000).map(b => ({ date: b.date, value: b.close })), { unit: 'bp', today: '2026-12-02', staleAfter: 2, dp: 3 });
   assert.equal(y.d1, 0.1); assert.equal(y.w1, 0.5); assert.equal(y.unit, 'bp');
-  assert.equal(y.behind, 3); assert.equal(y.stale, true);   // Thursday 26, Friday 27 and Monday 30 missing on Tuesday 1 Dec
+  assert.equal(y.behind, 3); assert.equal(y.stale, true);   // Friday 27, Monday 30 and Tuesday 1 missing on Wednesday 2 Dec; Thursday 26 is Thanksgiving, no Treasury close
   assert.ok(asOfHtml(y).includes('3 weekdays old'));
   assert.equal(bp(-3.25), '−3.3bp');   // rounds half away from zero in display
 });
@@ -68,6 +76,8 @@ test('the payload: five sections, labelled dollar rows, UK yield labelled 5y, so
   assert.match(sec('dollar').rows[0].label, /ICE/); assert.match(sec('dollar').rows[1].label, /Fed/);
   assert.ok(sec('rates').rows.some(r => r.label === 'UK 2y') && !sec('rates').rows.some(r => r.label === 'UK 5y'));   // core 2y store since 2026-12-03
   assert.ok(sec('rates').rows.every(r => r.unit === 'bp'));
+  assert.ok(sec('rates').rows.some(r => r.label === 'Euro area AAA 2y') && sec('rates').rows.some(r => r.label === 'Germany 10y') && !sec('rates').rows.some(r => r.label === 'Germany 2y'));
+  assert.match(worldMonitorHtml(d), /not the cash close/); assert.match(sec('equity').rows.find(r => r.id === 'JP225').label, /CFD/); assert.ok(!d.sources.some(s => /Yahoo/.test(s.label)));
   assert.equal(d.sources.find(s => s.id === 'broad').stale, false);   // weekly: 4 weekdays behind is normal
   assert.equal(d.sources.find(s => s.id === 'oanda').asOf, '2026-11-27');
   assert.deepEqual(d.missing, [{ key: 'HK33', why: 'HTTP 404' }]);

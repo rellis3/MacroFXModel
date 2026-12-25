@@ -135,7 +135,7 @@ export function buildStrength({ bars, now = Date.now() } = {}) {
     const flat = obs.every(x => x.raw === 0);
     const sorted = [...fit.scores].sort((a, b) => b.score - a.score).map((s, i) => ({ ...s, rank: i + 1 }));
     const sinceClose = fellBack > 0 && fellBack >= obs.length / 2;
-    horizons[hz.key] = { available: true, flat, from: new Date(sinceClose ? closeT : t0).toISOString(), to: new Date(anchor).toISOString(), ...(sinceClose ? { sinceClose: true, note: `since the Friday close: the ${hz.key} window would have started while the market was shut` } : {}), pairs: fit.n, unitPct: r2(fit.unit * 100 * 1000) / 1000, concentration: fit.concentration,
+    horizons[hz.key] = { available: true, flat, from: new Date(sinceClose ? closeT : t0).toISOString(), to: new Date(anchor).toISOString(), ...(sinceClose ? { sinceClose: true, note: `since the ${new Date(closeT).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })} close: the ${hz.key} window would have started while the market was shut` } : {}), pairs: fit.n, unitPct: r2(fit.unit * 100 * 1000) / 1000, concentration: fit.concentration,
       scores: sorted, leader: sorted[0].ccy, laggard: sorted[sorted.length - 1].ccy, spread: r2(sorted[0].score - sorted[sorted.length - 1].score) };
   }
   const ms = clockState(now);
@@ -196,7 +196,7 @@ export function nyRollTs(ms) {
 /** The open of the FX trading day that contains ms: the most recent 17:00 New York that starts a trading day (Friday and Saturday 17:00 are inside the weekly closure, so step back). */
 export function fxDayOpenTs(ms) {
   let t = nyRollTs(ms);
-  for (let i = 0; i < 3 && t != null && !fxWeekOpen(t + 1); i++) t = nyRollTs(t - 1);
+  for (let i = 0; i < 6 && t != null && !fxWeekOpen(t + 1); i++) t = nyRollTs(t - 1);
   return t;
 }
 /** 08:00 London inside the FX day that opened at fxOpen (the London date of fxOpen + 12 h). */

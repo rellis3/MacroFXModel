@@ -46,6 +46,21 @@ export function parseSdmx(text) {
   return out;
 }
 export const parseEer = parseSdmx;
+export const FAIR_AREAS = ['US', 'XM', 'GB', 'JP', 'AU', 'NZ', 'CA', 'CH', 'CN', 'NO', 'SE', 'MX', 'ZA', 'BR', 'IN', 'KR'], FAIR_FROM = '2000-01', FAIR_KV = 'fair_value_last_v1';
+/** The same BIS series from its bulk file (another BIS server, one row per series and one column per month): monthly, real, broad basket, in parseEer's shape. The backup when the API is down. */
+export const EER_BULK_URL = 'https://data.bis.org/static/bulk/WS_EER_csv_col.zip';
+export function parseEerBulk(text, { areas = FAIR_AREAS, from = FAIR_FROM } = {}) {
+  const ls = String(text ?? '').split(/\r?\n/), head = csvRows(ls[0])[0] ?? [], ix = k => head.indexOf(k), F = ix('FREQ'), T = ix('EER_TYPE'), B = ix('EER_BASKET'), A = ix('REF_AREA');
+  const cols = head.map((h, i) => [h, i]).filter(([h]) => /^\d{4}-\d{2}$/.test(h) && h >= from);
+  if ([F, T, B, A].some(i => i < 0) || !cols.length) throw new Error('BIS EER bulk CSV: unexpected header');
+  const out = {};
+  for (const l of ls.slice(1)) {
+    if (!l.startsWith('M,')) continue;   // the daily rows hold thousands of columns: skipped unread
+    const r = csvRows(l)[0] ?? []; if (r[T] !== 'R' || r[B] !== 'B' || !areas.includes(r[A])) continue;
+    const s = cols.map(([period, i]) => ({ period, value: parseFloat(r[i]) })).filter(x => Number.isFinite(x.value)); if (s.length) out[r[A]] = s;
+  }
+  return out;
+}
 export const parseOecdCli = parseSdmx;
 
 // BIS and OECD area codes → the currency they price (XM / EA20 = the euro area)

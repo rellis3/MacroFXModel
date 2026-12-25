@@ -1,6 +1,6 @@
 // node js/core/riskState.test.mjs
 import assert from 'node:assert/strict';
-import { coreStore, parseComponent, directionOf } from './riskState.js';
+import { coreStore, parseComponent, shownReading, directionOf } from './riskState.js';
 import { checkEnvelope } from './registry.js';
 
 const now = Date.parse('2026-12-02T12:00:00Z');
@@ -20,6 +20,8 @@ const flags = { ok: true, computed_at: '2026-12-02T11:45:00Z', level: 'CALM', ac
 assert.deepEqual(parseComponent('vixLevel', 'VIX 19.3, 73th percentile of the year'), { level: 19.3, pct1y: 73 });
 assert.deepEqual(parseComponent('credit', 'HY OAS 3.60% −12bp in 20 days'), { hyOasPct: 3.6, chg20bp: -12 });
 assert.deepEqual(parseComponent('spxTrend', '−2.1% in 20 sessions'), { ret20Pct: -2.1 });
+assert.equal(shownReading('spxTrend', '+0.5% in 20 sessions', 'bias-engine-v1'), '+0.5% over 20 daily bars, Sunday evenings counted (about 17 trading days)');
+assert.equal(shownReading('spxTrend', '+2.8% in 20 sessions', 'bias-engine-v1-wd'), '+2.8% in 20 sessions'); assert.equal(shownReading('credit', 'HY OAS 3.6% +17bp in 20 days'), 'HY OAS 3.6% +17bp in 20 days');
 assert.deepEqual(parseComponent('vixTerm', '1.04 (inverted: near-term fear)'), { ratio: 1.04 });
 assert.deepEqual(parseComponent('vixTerm', null), {});
 

@@ -1,9 +1,14 @@
 // The shell's market-closed chip and the data-market stamp (js/terminal/marketStateView.js), against a stub document. Run: node js/terminal/marketStateView.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { paint, start } from './marketStateView.js';
+import { paint, start, centreShut } from './marketStateView.js';
 
 const stubDoc = () => { const chip = { hidden: true, className: '', textContent: '', title: '' }; return { chip, documentElement: { dataset: {} }, getElementById: id => (id === 'mktchip' ? chip : null) }; };
+
+test('trading centres keep their holidays', () => {
+  assert.equal(centreShut('London', '2026-12-25'), 'Christmas Day'); assert.equal(centreShut('Tokyo', '2026-12-25'), 'Christmas Day'); assert.equal(centreShut('New York', '2026-11-26'), 'Thanksgiving');
+  assert.equal(centreShut('New York', '2026-12-24'), null, 'an early close is still a trading day'); assert.equal(centreShut('London', '2026-12-28'), 'Boxing Day'); assert.equal(centreShut('London', '2026-12-23'), null);
+});
 
 test('shut over the weekend: html is stamped closed and the chip names the close', () => {
   const d = stubDoc(), r = paint(d, Date.parse('2026-11-14T17:56:00Z'));

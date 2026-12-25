@@ -339,7 +339,7 @@ import { EM_PAIRS as _EM_PAIRS, emGauges as _emBuild } from './js/emGauges.js';
 import { yieldBoard as _mbYields, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress, overnightToPolicy as _mbOvernightToPolicy } from './js/marketBoards.js';   // §9ag
 import { fetchBund as _yfBund, fetchJgbBoth as _yfJgb, fetchCanada as _yfCanada, fetchAustralia as _yfAustralia, parseValet as _yfValet } from './js/yieldFeeds.js';
 import { updateHist as _osHist, skewBoard as _osBoard } from './js/optionsSkew.js';
-import { parseEer as _gbEer, fairValue as _gbFair, parseOecdCli as _gbCli, cliBoard as _gbCliBoard, parseRbaI2 as _gbRba, monthly as _gbMonthly, commodityFx as _gbCommodity, carryVol as _gbCarry, sessionHeat as _gbHeat, ratioBoard as _gbRatio, PAIRS as _GB_PAIRS } from './js/globalBoards.js';
+import { parseEer as _gbEer, parseEerBulk as _gbEerBulk, EER_BULK_URL as _GB_EER_BULK, FAIR_AREAS as _GB_FV_AREAS, FAIR_FROM as _GB_FV_FROM, FAIR_KV as _GB_FV_KV, fairValue as _gbFair, parseOecdCli as _gbCli, cliBoard as _gbCliBoard, parseRbaI2 as _gbRba, monthly as _gbMonthly, commodityFx as _gbCommodity, carryVol as _gbCarry, sessionHeat as _gbHeat, ratioBoard as _gbRatio, PAIRS as _GB_PAIRS } from './js/globalBoards.js';
 import { reviewSystem as _svReview, reviewText as _svText, validatePostmortem as _svValidate } from './js/systemReview.js';   // §9ad
 import { CATALOGUE as _SYS_CATALOGUE, coverage as _sysCoverage, catalogueText as _sysCatalogueText } from './js/systemCatalogue.js';
 import { harnessChecklist as _vdChecklist, validateReview as _vdValidateReview } from './js/validationDesk.js';   // Phase 26
@@ -9328,10 +9328,20 @@ app.get('/api/terminal/stress-snap', async (_req, res) => {
 // a browser-like User-Agent makes the OECD's SDMX service answer 500, so this one names itself plainly
 const _gbText = (url, ms = 60_000) => _osFetch(url, { headers: { 'User-Agent': 'MacroFXDashboard/1.0' }, timeoutMs: ms });   // BIS and OECD through the official-statistics service; error text '<host> HTTP <status>' as before
 const _gbD1 = async (sym, n) => (await _btFetchD1(sym, n)).sort((a, b) => (a.date < b.date ? -1 : 1)).map(b => ({ date: b.date, close: b.close }));
-_mbRoute('/api/fair-value', 'fairvalue', 24, async () => {
-  const csv = await _gbText(_osUrls.bis('WS_EER', 'M.R.B.US+XM+GB+JP+AU+NZ+CA+CH+CN+NO+SE+MX+ZA+BR+IN+KR', 'startPeriod=2000-01&format=csv'), 90_000);
-  const b = _gbFair(_gbEer(csv)); return { ok: b.rows.length > 0, fetchedAt: new Date().toISOString(), source: 'BIS WS_EER (real, broad, monthly)', ...b };
+// The API, then BIS's bulk file, then the last good answer (KV fair_value_last_v1) with its own date: the same way as the world's policy rates (js/worldRates.js lastGood).
+const _fvRead = _wrLastGood({
+  ttlMs: 24 * 3600e3,
+  build: async () => {
+    let by, viaBulk = false;
+    try { by = _gbEer(await _gbText(_osUrls.bis('WS_EER', `M.R.B.${_GB_FV_AREAS.join('+')}`, `startPeriod=${_GB_FV_FROM}&format=csv`), 90_000)); }
+    catch (e) { by = await _osFetch(_GB_EER_BULK, { as: 'buffer', timeoutMs: 60_000, label: 'BIS bulk HTTP' }).then(z => _gbEerBulk(_zipReadEntry(z, /\.csv$/i).data.toString('utf8'))).catch(e2 => { throw new Error(`${e.message}; ${e2.message}`); }); viaBulk = true; }
+    const b = _gbFair(by); if (!b.rows.length) throw new Error('BIS sent no exchange-rate indices');   // never save an empty answer over a good one
+    return { ok: true, fetchedAt: new Date().toISOString(), source: `BIS WS_EER (real, broad, monthly)${viaBulk ? ', from the bulk file: the API was down' : ''}`, ...(viaBulk ? { viaBulk } : {}), ...b };
+  },
+  load: async () => { const raw = await kv.get(_GB_FV_KV); return raw ? JSON.parse(raw) : null; },
+  save: data => kv.put(_GB_FV_KV, JSON.stringify(data)),
 });
+app.get('/api/fair-value', async (_req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await _fvRead()); } catch (e) { res.status(502).json({ ok: false, error: e.message }); } });
 // ── Short-term FX fair value (owner build item 4, 2026-11-04; js/fxFairValue.js). DESCRIPTION ONLY: tested walk-forward
 // as fx-short-term-fair-value (forge/FX_SHORT_TERM_FAIR_VALUE_PREREG.md, Evidence Book) and labelled with that verdict on
 // every page; nothing here feeds the desk, the briefs or the analysts as an impact.
@@ -13495,8 +13505,8 @@ async function _buildCotState() {
   const bySym = Object.fromEntries(rows.filter(x => x && x.sym).map(x => [x.sym, x]));
   let series = {};
   try { series = JSON.parse((await _coreCotRead(kv, COT_KV.series)) || '{}')?.series ?? {}; } catch { series = {}; }
-  const reportDate = rows.find(x => x.reportDate)?.reportDate ?? null;
-  if (_cotStateCache && _cotStateCache.reportDate === reportDate && Date.now() - _cotStateCache.ts < 6 * 3600e3) return _cotStateCache.data;
+  const reportDate = rows.map(x => x.reportDate).filter(Boolean).sort().at(-1) ?? null, sig = rows.map(x => x.reportDate).join();   // sig: one market catching up also counts
+  if (_cotStateCache && _cotStateCache.sig === sig && Date.now() - _cotStateCache.ts < 6 * 3600e3) return _cotStateCache.data;
   const out = {}, errors = [];
   await Promise.all(Object.entries(_COT_ROW_FOR).map(async ([inst, sym]) => {
     const row = bySym[sym];
@@ -13509,7 +13519,7 @@ async function _buildCotState() {
   const data = { ok: true, reportDate, generated: new Date().toISOString(), study: 'cot-crowding-programme',
     note: 'Where speculators sit relative to the trend, and what the desk\'s registered study found for that state. Context, never a direction. Fields are in the terms of the instrument quoted (USDJPY, USDCAD, USDCHF: long = long USD, SHORT the currency); ccySide / ccyPct / ccyShare / ccyReads give those three in currency terms.',
     instruments: out, errors: errors.length ? errors : undefined };
-  _cotStateCache = { ts: Date.now(), reportDate, data };
+  _cotStateCache = { ts: Date.now(), reportDate, sig, data };
   return data;
 }
 app.get('/api/cot-state', async (_req, res) => {
@@ -24612,7 +24622,7 @@ async function _coreEventCalendarStore() {
       import('./js/releaseImpact.js'), import('./js/core/biasCall.js'), soft('release book', () => import('./js/core/releaseBook.js').then(m => m.loadBook())),
       soft('official dates', () => import('./js/core/officialCalendar.js').then(async m => ({ ...await m.officialCalendar({ kv }), past: m.SWISS_PAST })))]);
     const history = [...(OC?.past ?? []), ...(stored ?? [])];
-    const body = EC.coreStore(res, now, { eco: eco?.rows ?? res?.events ?? [], history, meetings: _cah.cbDecisions({ from: now, to: now + 120 * 864e5 }), auctions: auctions ?? [], fiscal: FE?.FISCAL_EVENTS ?? [], official: OC?.rows ?? [], officialSources: OC?.sources ?? [],
+    const body = EC.coreStore(res, now, { eco: eco?.rows ?? res?.events ?? [], history, meetings: _cah.cbDecisions({ from: now, to: now + 120 * 864e5 }), documents: _cah.cbDocuments({ from: now - EC.BACK_DAYS * 864e5, to: now + EC.AHEAD_DAYS * 864e5 }), rules: _cah.ismDates({ from: now, to: now + EC.AHEAD_DAYS * 864e5 }), auctions: auctions ?? [], fiscal: FE?.FISCAL_EVENTS ?? [], official: OC?.rows ?? [], officialSources: OC?.sources ?? [],
       impactOf: rows => RI.impactByMarket(book, rows, BC.DESK_MARKETS, now), releaseImpactOf: rows => RI.impactByRelease(book, rows, now) });
     _coreEcMemo = { at: Date.now(), body, p: null };
     return body;
@@ -26624,8 +26634,9 @@ svcInterval('rangeScore', () => _scoreRanges().catch(e => console.error('[range-
 // consensus's), and GDPNow's 67% on 30 calls is under the sample bar. So this is
 // context -- "the model says 0.43%" -- never a lean. Refreshed once a day; the
 // Cleveland file is ~7 MB, so only the current month's last values are kept.
-let _nowcast = { at: 0, cleveland: null, gdpnow: null, error: null };
-async function _refreshNowcast() {
+let _nowcast = { at: 0, cleveland: null, gdpnow: null, error: null }, _nowcastBusy = null;
+const _refreshNowcast = () => (_nowcastBusy ??= _loadNowcast().finally(() => { _nowcastBusy = null; }));   // one load at a time: the timer and a reader after a boot share it
+async function _loadNowcast() {
   const out = { at: Date.now(), cleveland: null, gdpnow: null, error: null };
   try {
     const charts = await _usFetch(_usUrls.clevelandNowcast, { as: 'json', headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, timeoutMs: 60_000, label: 'Cleveland HTTP' });
@@ -26650,7 +26661,8 @@ async function _refreshNowcast() {
     const r = await _coreFredFetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPNOW', { headers: _FRED_CSV_HEADERS, signal: AbortSignal.timeout(20_000) });
     if (r.ok) { const lines = (await r.text()).trim().split('\n').slice(1).map(l => l.split(',')).filter(([, v]) => v && v !== '.'); const [date, v] = lines[lines.length - 1] ?? []; if (date) out.gdpnow = { quarter: date, value: +(+v).toFixed(2) }; }
   } catch (e) { out.error = (out.error ? out.error + '; ' : '') + e.message; }
-  if (out.cleveland || out.gdpnow) { _nowcast = out; _archive.snapshot('nowcast', new Date().toISOString().slice(0, 10), { cleveland: out.cleveland, gdpnow: out.gdpnow }).catch(() => {}); }
+  if (out.cleveland || out.gdpnow) { out.cleveland ??= _nowcast.cleveland; out.gdpnow ??= _nowcast.gdpnow; _nowcast = out;   // one source failing keeps its last value, which carries its own date
+    _archive.snapshot('nowcast', new Date().toISOString().slice(0, 10), { cleveland: out.cleveland, gdpnow: out.gdpnow }).catch(() => {}); }
   else if (out.error) console.warn('[nowcast]', out.error);
   return _nowcast;
 }
@@ -39482,7 +39494,7 @@ async function _stateEtfGamma() {
   return _stateGamma.inflight;
 }
 const _stateRoutes = createStateRoutes({ kv, port: PORT, fetchD1: _btFetchD1, readers: {   // in-memory reads only; never trigger the heavy builds
-  globalRead: () => _grLatest, riskFlags: () => computeRiskFlags(), funding: () => _frLast?.read ?? null, nowcast: () => _nowcast,
+  globalRead: () => _grLatest, riskFlags: () => computeRiskFlags(), funding: () => _frLast?.read ?? null, nowcast: () => (_nowcast.at ? _nowcast : _refreshNowcast()),
   coreRisk: () => _coreRiskStore(),   // core brain (2026-12-03): the playbook's risk-on / risk-off frame (regime board) reads the core risk state (js/core/riskState.js)
   oiToday: () => _oiTodayCache?.payload ?? null, volForecast: () => forecastState.latest ?? null,
   // The COT cache (KV cot_extremes_v3) is filled by the worker's /api/cot-extremes, which only ran when someone opened
@@ -42516,6 +42528,12 @@ app.get('/api/fx-performance', async (_req, res) => {
     res.json(await _mbCached('fxperf', _WB_TTL_MS / 3600e3, async () => { const { bars, errors } = await _wbBarsFor(_WB_FX_ROWS, _dsOanda); return { ..._wbFxPerf(bars, { now: Date.now(), errors }), errors }; }));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
+// the US 10y from the same Treasury file as the core 2y: FRED carries it one or two days later, and the pair then read as a steepening that was only a date gap (25 Dec 2026)
+async function _wbUs10(older) {
+  const { parseTreasuryCsv } = await import('./js/yield2y.js'), y = new Date().getUTCFullYear(), by = new Map((older ?? []).map(p => [p.date, p.value]));
+  for (const yr of [y - 1, y]) for (const p of parseTreasuryCsv(await _usFetch(_usUrls.treasuryParCurve(yr), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, maxAgeMs: 4 * 3600e3 }), '10 Yr')) if (Number.isFinite(p.value)) by.set(p.date, p.value);
+  return [...by].map(([date, value]) => ({ date, value })).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-400);
+}
 app.get('/api/world-monitor', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
@@ -42528,7 +42546,9 @@ app.get('/api/world-monitor', async (_req, res) => {
       ]);
       Object.assign(errors, be, Object.fromEntries(Object.entries(yields?.errors ?? {}).map(([k, v]) => [`yield ${k}`, v])));
       fetchedAt.oanda = new Date().toISOString(); if (yields?.at) fetchedAt.yields = new Date(yields.at).toISOString(); if (broad?.at) fetchedAt.broad = new Date(broad.at).toISOString();
-      return _wbWorld({ bars, yields: yields?.series ?? {}, broad: broad?.rows ?? null, errors, now: Date.now(), fetchedAt });
+      const ys = { ...(yields?.series ?? {}) };
+      if (ys.USD) ys.USD = { ...ys.USD, y10: await _wbUs10(ys.USD.y10).catch(e => { errors['US 10y (Treasury)'] = e.message; return ys.USD.y10; }) };
+      return _wbWorld({ bars, yields: ys, broad: broad?.rows ?? null, errors, now: Date.now(), fetchedAt });
     }));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
@@ -42608,8 +42628,8 @@ async function _wbEcoGet(back = 4, ahead = 8, { far = false } = {}) {
     const SZ = await import('./js/core/surpriseZ.js'), c = await _coreSzStore(), by = new Map();
     for (const p of c?.data?.releases ?? []) if (Number.isFinite(p.zPit)) by.set(SZ.printKey(p.country, p.event, p.ms), p);
     for (const r of data.rows ?? []) { const p = r?.ms != null ? by.get(SZ.printKey(r.country, r.event, r.ms)) : null; if (!r.actual) continue;
-      const z = p && !r.held ? p.zPit : null, a = Math.abs(z ?? 0);
-      Object.assign(r, { z, zN: z == null ? null : p.zPitN ?? null, size: z == null ? null : a >= 2 ? 'large' : a >= 1 ? 'clear' : a >= 0.5 ? 'small' : 'in line', noZ: z == null && r.surprise != null ? 'the core surprise index holds no z for this print yet' : null }); }
+      const z0 = p && !r.held ? p.zPit : null, z = SZ.shownZ(z0, r.surprise, r.event), a = Math.abs(z ?? 0);
+      Object.assign(r, { z, zN: z == null ? null : p.zPitN ?? null, size: z == null ? null : a >= 2 ? 'large' : a >= 1 ? 'clear' : a >= 0.5 ? 'small' : 'in line', noZ: z == null && r.surprise != null ? (z0 != null ? 'smaller than this release\'s usual miss, so its size score points the other way and is not shown' : 'the core surprise index holds no z for this print yet') : null }); }
     data.zNote = 'z: the core point-in-time surprise z (robust scale, against earlier prints of the same release only; + = stronger economy, so unemployment above consensus is negative)';
   } catch (e) { errors.core = e.message; for (const r of data.rows ?? []) { r.z = null; r.size = null; } }   // no core, no z: never a second scale
   if (_wbEcoCache.size > 6) _wbEcoCache.clear();

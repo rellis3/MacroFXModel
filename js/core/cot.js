@@ -89,6 +89,14 @@ export function sharePct(prior, cur, minReports = LOOKBACK.minReports) {
   return Math.round(h.filter(v => v < cur).length / h.length * 100);
 }
 
+/** 'crowded long' / 'crowded short' only when the net position is really on that side; an extreme percentile on the other side is not a crowd. */
+export function crowdWord(pct, share) {
+  if (!Number.isFinite(pct) || !Number.isFinite(share)) return null;
+  if (pct >= 90) return share > 0 ? 'crowded long' : 'least short in 3 years';
+  if (pct <= 10) return share < 0 ? 'crowded short' : 'least long in 3 years';
+  return null;
+}
+
 const DAY = 864e5, fin = Number.isFinite, num = v => (v == null || v === '' ? NaN : Number(v));
 const nOr = v => (fin(num(v)) ? num(v) : null);
 const r2 = v => (fin(v) ? Math.round(v * 100) / 100 : null);

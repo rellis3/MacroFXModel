@@ -11,6 +11,7 @@
  * A wrapped engine may still read raw stores (layer 0) directly; moving its inputs onto layer 1 datasets is the next step for each, one at a time.
  */
 import * as Q from './quality.js';
+import { boardClosed } from '../marketCalendars.js';
 
 export const VERSION = 'core-wrap-1';
 
@@ -128,7 +129,7 @@ export const QUALITY = [
 // 2026-12-09: an engine can answer with fields and still hold nothing its readers use (the live layer answered with markets: {} and passed 'empty').
 // key -> (payload, now) => null when the rule does not apply now, else { ok, why }. Reported like every wrapped rule, never withheld.
 const _fxWeekOpen = now => { const d = new Date(now), w = d.getUTCDay(), h = d.getUTCHours();   // Mon 00:00 to Fri 20:00 UTC: inside the FX week at any DST
-  return w >= 1 && w <= 4 || (w === 5 && h < 20); };
+  return !boardClosed(d.toISOString().slice(0, 10)) && !(h >= 20 && boardClosed(new Date(now + 864e5).toISOString().slice(0, 10))) && (w >= 1 && w <= 4 || (w === 5 && h < 20)); };
 export const HOLDS = {
   'market-live': (p, now) => _fxWeekOpen(now) ? { ok: Object.keys(p?.markets ?? {}).length > 0, why: 'no markets in the live layer during an open FX week' } : null,
 };

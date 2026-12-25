@@ -442,11 +442,13 @@ function drawTimeline() {
   // "three weeks ago -> last week" is the 15 sessions that END five sessions ago, not the whole 20-session window (which is what it
   // printed: the 20D chips' numbers): every series is cut at the date five sessions back and measured over 15 sessions from there
   const sess = (T.chain.inputs.ohlc?.nq ?? []).map(p => p.date), cut = sess.at(-6) ?? null, from20 = sess.at(-21) ?? null, last = sess.at(-1) ?? null;
-  const v20 = cut ? CB.chainVals(trimInputs(T.chain.inputs, cut), 15) : {}, v5 = CB.chainVals(T.chain.inputs, 5), w = T._watch;
+  // both columns are measured between the dates they print; a series whose last print is earlier says so (2026-12-25: each used to count back its own prints, so
+  // "17 to 24 Dec" held moves of 15 to 22 Dec and the same jump sat in both columns)
+  const v20 = cut ? CB.chainVals(T.chain.inputs, { from: from20, to: cut }) : {}, v5 = cut ? CB.chainVals(T.chain.inputs, { from: cut, to: last }) : {}, w = T._watch;
   const md = d => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '?');
-  const bp = v => (v == null ? '?' : `${v >= 0 ? '+' : ''}${Math.round(v)}bp`);
-  const rates = v => { const a = v.us2y?.delta, b = v.us10y?.delta; if (a == null && b == null) return 'No rates data.'; const big = Math.max(Math.abs(a ?? 0), Math.abs(b ?? 0)); return big < 8 ? `Rates went nowhere (2Y ${bp(a)}, 10Y ${bp(b)})` : `Rates ${(a ?? b) > 0 ? 'rose' : 'fell'}${big >= 25 ? ' hard' : ''} (2Y ${bp(a)}, 10Y ${bp(b)}), ${Math.abs(a ?? 0) > Math.abs(b ?? 0) ? 'the front end leading' : 'the long end leading'}`; };
-  const dollar = v => (v.dxy?.delta == null ? '' : Math.abs(v.dxy.delta) < 0.4 ? '; the dollar barely moved' : `; the broad dollar ${v.dxy.delta > 0 ? 'up' : 'down'} ${Math.abs(v.dxy.delta).toFixed(1)}%`);
+  const upTo = (n, to) => (n?.asOf && to && String(n.asOf).slice(0, 10) < to ? ` to ${md(String(n.asOf).slice(0, 10))}` : '');
+  const rates = (v, to) => CB.timelineRates(v, to, md);
+  const dollar = (v, to) => (v.dxy?.delta == null ? '' : Math.abs(v.dxy.delta) < 0.4 ? `; the dollar barely moved${upTo(v.dxy, to)}` : `; the broad dollar ${v.dxy.delta > 0 ? 'up' : 'down'} ${Math.abs(v.dxy.delta).toFixed(1)}%${upTo(v.dxy, to)}`);
   const fear = v => (v.vix?.delta == null || Math.abs(v.vix.delta) < 1.5 ? '' : `; fear ${v.vix.delta > 0 ? 'rose' : 'eased'} (VIX ${sg(v.vix.delta, 1)})`);
   const now = Date.now(), dd = 864e5;
   const logIn = (a, b) => (w?.log ?? []).filter(e => { const t = Date.parse(e.at); return e.event === 'started' && t <= now - a * dd && t > now - b * dd; });
@@ -459,8 +461,8 @@ function drawTimeline() {
   const chainNowN = (w?.states ?? []).filter(t => t.id.startsWith('chain-') && t.firing), firing = (w?.states ?? []).filter(t => t.firing && !t.id.startsWith('chain-'));
   const book = (globalThis.callOfRecord?.rankCards(D.cards ?? {}) ?? []).filter(([, c]) => (DIR[c.rating] ?? 0) !== 0).slice(0, 4);   // the kept bias system's strongest calls: validated first, then by its score
   box.innerHTML = `<div class="tt-tl">
-<div class="col"><h4>Three weeks ago → last week</h4><div class="muted" style="font-size:11px">20 to 5 sessions ago (${h(md(from20))} → ${h(md(cut))})</div><div class="lead">${h(rates(v20) + dollar(v20))}.</div>${logLines(5, 21)}</div>
-<div class="col"><h4>This week</h4><div class="muted" style="font-size:11px">the last 5 sessions (${h(md(cut))} → ${h(md(last))})</div><div class="lead">${h(rates(v5) + dollar(v5) + fear(v5))}.</div>${logLines(0, 5)}</div>
+<div class="col"><h4>Three weeks ago → last week</h4><div class="muted" style="font-size:11px">20 to 5 sessions ago (${h(md(from20))} → ${h(md(cut))})</div><div class="lead">${h(rates(v20, cut) + dollar(v20, cut))}.</div>${logLines(5, 21)}</div>
+<div class="col"><h4>This week</h4><div class="muted" style="font-size:11px">the last 5 sessions (${h(md(cut))} → ${h(md(last))})</div><div class="lead">${h(rates(v5, last) + dollar(v5, last) + fear(v5))}.</div>${logLines(0, 5)}</div>
 <div class="col now"><h4>Today</h4><div class="lead">${chainNowN.length ? `${chainNowN.length} chain link${chainNowN.length === 1 ? '' : 's'} broken` : 'Nothing broken in the chain'}; ${firing.length ? `${firing.length} watch condition${firing.length === 1 ? '' : 's'} on` : 'no watch condition on'}.</div>${chainNowN.length ? `<div><span class="lbl">broken</span> ${chainNowN.map(t => h(String(t.label).replace('Chain link broken: ', ''))).join(' · ')}</div>` : ''}${book.length ? `<div><span class="lbl">book</span> ${book.map(([n, c]) => `<a href="#" data-pair="${h(n)}" class="${(DIR[c.rating] ?? 0) > 0 ? 'up' : 'dn'}" style="text-decoration:none">${h(n)} ${(DIR[c.rating] ?? 0) > 0 ? '▲' : '▼'}</a>`).join(' · ')}</div>` : ''}</div>
 <div class="col ahead"><h4>Next week</h4>${evLines(evIn(0, 7))}</div>
 <div class="col ahead"><h4>The month after</h4>${evLines(evIn(7, 28))}<div class="muted" style="margin-top:6px">Tested here: quiet stretches stay quiet and wild ones stay wild, more often than not.</div></div></div>
@@ -734,17 +736,17 @@ function pairFair(n, fv) {
   if (!fv?.ok) { box.innerHTML = `<div class="lbl">Fair value</div><p class="muted">${h(fv?.error ?? 'No BIS fair-value board.')}</p>`; return; }
   const rows = ccys.map(c => [c, (fv.rows ?? []).find(r => r.ccy === c)]);
   box.innerHTML = `<div class="lbl">Fair value · both legs</div>${rows.map(([c, r]) => (r ? `<div class="tt-row"><b style="min-width:44px">${FLAG[c] ?? ''} ${c}</b><span class="chip ${r.devPct > 5 ? 'dn' : r.devPct < -5 ? 'up' : ''}">${h(r.label)}</span><span class="mono ${r.devPct > 0 ? 'dn' : 'up'}">${sg(r.devPct, 1)}%</span><span class="w">vs ${Math.round(r.years)}y avg · 12m ${sg(r.chg12m, 1)}%</span><span style="flex-basis:100%">${spk(r.spark, 260, 30, r.devPct > 0 ? 'var(--dn)' : 'var(--up)')}</span></div>` : `<div class="tt-row"><b>${c}</b><span class="muted">no BIS row</span></div>`)).join('')}
-<p class="tt-note">BIS real effective exchange rate against its own average (${h(fv.asOf ?? '')}): a slow anchor, not timing. ${legs?.[0] ? 'Rich base and cheap quote is the stretched side of the pair.' : ''}</p>`;
+<p class="tt-note">BIS real effective exchange rate against its own average (${h(fv.asOf ?? '')}${fv.savedCopy ? `; BIS is not answering, copy saved ${h(String(fv.fetchedAt ?? '').slice(0, 10))}` : ''}): a slow anchor, not timing. ${legs?.[0] ? 'Rich base and cheap quote is the stretched side of the pair.' : ''}</p>`;
 }
 async function pairPos(n) {
   const box = el('tt-p-pos'); if (!box) return;
-  const ct = D.cot?.instruments?.[n], cr = PV.crowdFor(D.book, n);
+  const ct = D.cot?.instruments?.[n], cr = PV.crowdFor(D.retail, n)   /* D.book holds the desk's cards */;
   const hist = ct ? await J('/api/desk-cot-history?weeks=156') : null;
   if (T.pair !== n || !el('tt-p-pos')) return;
   const key = { EURUSD: 'EUR', GBPUSD: 'GBP', USDJPY: 'JPY', AUDUSD: 'AUD', USDCAD: 'CAD', USDCHF: 'CHF', NZDUSD: 'NZD', GOLD: 'GOLD', NQ: 'NQ', SPX500: 'SPX' }[n], S = hist?.series?.[key];
   box.innerHTML = `<div class="lbl">Positioning</div>
-${ct ? `<div class="tt-row"><b>COT speculators</b><span class="chip ${ct.side === 'long' ? 'up' : ct.side === 'short' ? 'dn' : ''}">${h(ct.label ?? ct.zone ?? '–')}</span><span class="mono">${ordinal(ct.pct ?? '–')} pct · share ${sg(ct.share, 1)}%</span><span class="muted" style="flex-basis:100%">${h(ct.line ?? '')} <span class="chip" style="font-size:9px">${h(ct.verdict ?? '')}</span> · report ${h(ct.reportDate ?? '')}</span></div>${S ? `<div>${spk(S.specShare.map(Number), 300, 40, 'var(--pur2)')}<div class="muted" style="font-size:11px">speculators' net share, ${h(S.dates[0])} → ${h(S.dates.at(-1))}${['USDJPY', 'USDCAD', 'USDCHF'].includes(n) ? ` (the ${key} future: inverted against the pair)` : ''}</div></div>` : ''}` : '<div class="muted">No COT row for this market.</div>'}
-${cr ? `<div class="tt-row"><b>Retail (OANDA)</b><span style="flex:1;min-width:120px"><span class="gauge" style="display:flex"><i style="width:${cr.long}%;background:var(--up)"></i><i style="width:${100 - cr.long}%;background:var(--dn)"></i></span></span><span class="mono">${cr.long.toFixed(0)}% long${cr.d24 != null ? ` <span class="${dirCls(cr.d24)}" title="change in the share long over the last 24 hours, percentage points">${sg(cr.d24, 1)}pp in 24 h</span>` : ''}</span>${globalThis.dataAge?.bookChip(cr.at) ?? ''}</div>` : '<div class="muted">No retail book for this market.</div>'}
+${ct ? `<div class="tt-row"><b>COT speculators</b><span class="chip ${ct.side === 'long' ? 'up' : ct.side === 'short' ? 'dn' : ''}">${h(ct.label ?? ct.zone ?? '–')}</span><span class="mono">${ordinal(ct.pct ?? '–')} pct · share ${sg(ct.share, 1)}%</span><span class="muted" style="flex-basis:100%">${h(ct.line ?? '')} <span class="chip" style="font-size:9px">${h(ct.verdict ?? '')}</span> · report ${h(ct.reportDate ?? '')}</span></div>${S ? `<div>${spk(S.specShare.map(Number), 300, 40, 'var(--pur2)')}<div class="muted" style="font-size:11px">speculators' net share, ${h(S.dates[0])} → ${h(S.dates.at(-1))}${['USDJPY', 'USDCAD', 'USDCHF'].includes(n) ? ` (in ${n} terms: above zero is net long the dollar against the ${key})` : ''}</div></div>` : ''}` : '<div class="muted">No COT row for this market.</div>'}
+${cr ? `<div class="tt-row"><b>Retail (OANDA)</b><span style="flex:1;min-width:120px"><span class="gauge" style="display:flex"><i style="width:${cr.long}%;background:var(--up)"></i><i style="width:${100 - cr.long}%;background:var(--dn)"></i></span></span><span class="mono">${cr.long.toFixed(0)}% long${cr.d24 != null ? ` <span class="${dirCls(cr.d24)}" title="change in the share long over the last 24 hours, percentage points">${sg(cr.d24, 1)}pp in 24 h</span>` : ''}</span>${globalThis.dataAge?.bookChip(cr.at) ?? ''}</div>` : `<div class="muted">${D.retail?.instruments ? 'No retail book for this market.' : 'The retail book did not load.'}</div>`}
 <p class="tt-note">Context, not a signal: the COT positioning factor tested null for direction here.</p>`;
 }
 function pairCarry(n, cv, sk) {

@@ -102,8 +102,11 @@ export function rankAll(bundle, defs, asOf = null) {
 }
 
 export const nth = p => { const n = Math.round(p * 100), t = n % 100; return `${n}${t >= 11 && t <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th')}`; };
-export const fmtChange = (v, kind, unit = '') => {
-  if (!fin(v)) return 'n/a';
+/** The stored move of a price is 100 x ln(ratio): that is what the study ranked. On screen it is the ordinary percent change (a log move of -52 is a fall of 41%). */
+export const simplePct = v => 100 * (Math.exp(v / 100) - 1);
+export const fmtChange = (raw, kind, unit = '') => {
+  if (!fin(raw)) return 'n/a';
+  const v = kind === 'rate' ? raw : simplePct(raw);
   const s = kind === 'rate' ? `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(Math.abs(v) < 10 ? 2 : 1)}${unit ? ' ' + unit : ''}` : `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0)}%`;
   return s;
 };

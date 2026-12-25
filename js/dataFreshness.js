@@ -12,7 +12,7 @@
  *
  * Pure: the caller passes the issue date 'YYYY-MM-DD'. Tested in js/dataFreshness.test.mjs.
  */
-import { expectedReportDate } from './cotFreshness.js';
+import { expectedReportDate, reportCovers } from './cotFreshness.js';
 
 const DAY = 864e5;
 /** 'YYYY-MM-DD' from an ISO string, a date string, or a millisecond timestamp. null when it is not a date. */
@@ -41,7 +41,9 @@ export function freshness(sources, isoDate) {
       if (asOf < want) { row.status = 'stale'; row.note = `${s.label} stops at ${nice(asOf)}, ${nice(want)} was expected`; }
     } else if (s.cadence === 'cftc') {
       const want = expectedReportDate(Date.parse(iso + 'T12:00:00Z'));
-      if (asOf < want) {
+      const newer = dayOf(s.sourceLatest);
+      if (newer && asOf < newer) { row.status = 'stale'; row.note = `${s.label} is the report for ${nice(asOf)}, but the one for ${nice(newer)} is out at the CFTC`; }   // whatever weekday it is dated
+      else if (!reportCovers(asOf, want)) {
         // Is the gap ours or the CFTC's? s.sourceLatest is the newest report the CFTC itself lists (js/cotSource.js, /api/cot-source).
         const src = dayOf(s.sourceLatest);
         if (src && src <= asOf) { row.status = 'source-late'; row.note = `${s.label} is the report for ${nice(asOf)}: the CFTC has not published the report for ${nice(want)} yet`; }

@@ -91,7 +91,7 @@ export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = conso
       local('intl-yields'), local('crack'), local('chain-extra', 25_000), local('stress-shadow', 20_000), local('fed-path'), local('econ-surprise', 20_000),
       kvJson('macro_regime_fx_v1'), kvJson('credit_quality_v1'),
       read('global-read', readers.globalRead), read('risk-flags', readers.riskFlags, 20_000), read('funding-read', readers.funding),
-      read('nowcast', readers.nowcast), read('oi-today', readers.oiToday), read('cot-state', readers.cotState, 90_000), read('vol-forecast', readers.volForecast),
+      read('nowcast', readers.nowcast, 45_000), read('oi-today', readers.oiToday), read('cot-state', readers.cotState, 90_000), read('vol-forecast', readers.volForecast),
     ]);
     for (const [name, v, ok] of [['intl-yields', iy, iy?.series], ['crack', cr, cr?.series], ['chain-extra', cx, cx?.series], ['stress-shadow', stress, stress?.conditions],
       ['fed-path', fedPath, fedPath?.ok], ['econ-surprise', surprise, surprise?.byCcy], ['macro-regime (KV)', regime, regime?.now], ['credit-quality (KV)', creditQuality, creditQuality?.quality != null]])

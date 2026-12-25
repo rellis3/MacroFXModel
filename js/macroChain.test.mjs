@@ -284,5 +284,19 @@ console.log('[a link judges both ends over a common end date]');
   ok('hand-built values with no series keep the old judged-with-a-gap-note behaviour', bare.alignedTo === null && bare.dateGapDays === 6);
 }
 
+console.log('[a link judges both ends from a common start date]');
+{
+  // 25 Dec 2026: 20 dollar prints began 19 Nov and 20 gold prints 20 Nov (the dollar has no print on the holiday), so gold's +3.4% was a different window; from 19 Nov it is +0.9%
+  const all = []; for (let t = Date.parse('2026-11-16'); all.length < 25; t += 864e5) { const d = new Date(t); if (d.getUTCDay() % 6) all.push(d.toISOString().slice(0, 10)); }
+  const last = all.length - 1, start = last - 21;   // gold prints every day; the dollar misses one inside the window, so its 20 prints reach one day further back
+  const gold = all.map((date, i) => ({ date, value: i <= start ? 102.5 : i === start + 1 ? 100 : i === last ? 103.4 : 101 }));
+  const dxy = all.filter((_, i) => i !== start + 6).map(date => ({ date, value: date <= all[start] ? 100 : 101.9 }));
+  const vals = { dxy: nodeDelta(dxy, CHAIN_NODES.dxy, 20), gold: nodeDelta(gold, CHAIN_NODES.gold, 20) };
+  ok('the two windows end together and start apart', vals.dxy.asOf === vals.gold.asOf && vals.dxy.refDate === all[start] && vals.gold.refDate === all[start + 1] && vals.gold.delta > 3);
+  const l = evaluateChain(vals).find(x => x.a.key === 'dxy' && x.b.key === 'gold');
+  ok('gold is re-measured from the dollar\'s start: under its floor, so quiet and not broken', l.verdict === 'quiet' && Math.abs(l.b.delta - (103.4 / 102.5 - 1) * 100) < 1e-9, `${l.verdict} ${l.b.delta}`);
+  ok('a move exactly on its floor counts', evaluateChain({ bei: { delta: CHAIN_NODES.bei.floor - 1e-13 } }).flatMap(x => [x.a, x.b]).find(e => e?.key === 'bei').moved);
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);

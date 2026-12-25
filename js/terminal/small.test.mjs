@@ -53,6 +53,12 @@ test('readings: each arrow compares a reading with its own anchor, with a word b
   assert.equal(eur.find(x => x.key === 'growth').arrow, 'down'); assert.match(eur.find(x => x.key === 'growth').value, /recession flag on/); assert.equal(eur.find(x => x.key === 'prices').word, 'near target');
   assert.ok(gbp.every(x => x.arrow === null), 'no feed, no arrow');
 });
+test('readings: Swiss 1.5% is inside the SNB aim, not below 2.0%; Australian 2.4% is inside 2 to 3%; EUR readings other than prices say Germany', () => {
+  const lv = v => ({ dims: { headlineLevel: { latestYoy: v, target: 2, latestDate: '2026-11-01' } } });
+  const w = worldEconomies({ gdp: { byCcy: { EUR: { latestGrowth: 0.1, latestDate: '2026-07-01' } } }, cpi: { byCcy: { CHF: lv(1.48), AUD: lv(2.4), EUR: lv(3.6) } } }), p = c => readings(w.rows.find(r => r.ccy === c), '2026-12-25');
+  assert.equal(p('CHF')[1].word, 'inside target'); assert.match(p('CHF')[1].value, /target below 2%/); assert.equal(p('AUD')[1].word, 'inside target'); assert.equal(p('EUR')[1].word, 'above target');
+  assert.equal(p('EUR')[0].label, 'Growth (Germany)'); assert.equal(p('EUR')[1].label, 'Prices');
+});
 test('economiesHtml: every reading shows its period, and one more than two releases late says so in the text', () => {
   const w = worldEconomies({ retail: { byCcy: { USD: { dims: { headline: { latestYoy: 2.5, latestDate: '2026-07-01', cadence: 'monthly' } } }, NZD: { dims: { headline: { latestYoy: 3.4, latestDate: '2026-07-01', cadence: 'quarterly' } } }, AUD: { dims: { headline: { latestYoy: 6, latestDate: '2026-10-01', cadence: 'monthly', differs: 'dollar turnover' } } } } },
     labor: { byCcy: { CAD: { dims: { unemploymentTrend: { latestLevel: 6.4, latestDate: '2026-11-01', cadence: 'monthly' }, wageGrowth: { latestYoyPct: -1.9, latestDate: '2026-06-01', cadence: 'monthly' } } } } } });

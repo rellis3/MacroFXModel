@@ -6,7 +6,7 @@
 // the verdicts are read live from the Evidence Book (roc-stall-50d-*) and shown next to what was said. Nothing is worded as a view on direction.
 // Theme tokens only (roc.css); the SVG uses CSS variables, so a theme change repaints it without a redraw. Motion is off under prefers-reduced-motion.
 import { SERIES, GROUPS as SERIES_GROUPS } from './insightSeries.js';
-import { rankAll, walk, runs, caption, nth, fmtChange, evidenceFor, EVIDENCE_IDS, RELATED_IDS, MIN_HIST, N_LOOK } from './rocCore.js';
+import { rankAll, walk, runs, caption, nth, fmtChange, simplePct, evidenceFor, EVIDENCE_IDS, RELATED_IDS, MIN_HIST, N_LOOK } from './rocCore.js';
 import { esc } from './boardViz.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 
@@ -63,7 +63,7 @@ export function heroSvg(def, dates, vals, kind, win) {
   const shade = (flags, cls) => runs(flags).filter(([a, b]) => b >= from).map(([a, b]) => { const x1 = X(Math.max(a, from)), x2 = Math.max(x1 + 2, X(b)); return `<rect class="${cls}" x="${f1(x1)}" y="${M.t}" width="${f1(x2 - x1)}" height="${H2 - M.t - M.b}"/>`; }).join('');
   const xt = []; let yr = ''; for (let i = from; i < all; i++) { const y = dates[i].slice(0, 4); if (y !== yr) { yr = y; if (i > from && i < all - 8) xt.push([i, y]); } }
   const last = roc[all - 1], ex = X(all - 1), ey = RY(last), unit = kind === 'rate' ? (def.unit || '') : '%';
-  const yt = a => `${a < 0 ? '−' : a > 0 ? '+' : ''}${Math.abs(a).toFixed(Math.abs(a) < 10 ? 1 : 0)}${unit === '%' ? '%' : ''}`;
+  const yt = x => { const a = kind === 'rate' ? x : simplePct(x); return `${a < 0 ? '−' : a > 0 ? '+' : ''}${Math.abs(a).toFixed(Math.abs(a) < 10 ? 1 : 0)}${unit === '%' ? '%' : ''}`; };
   return `<svg class="rc-chart" viewBox="0 0 ${W} ${H1 + H2}" role="img" aria-label="${esc(`${def.label}: price above and its 50-session rate of change below, now ${fmtChange(last, kind, def.unit)}`)}">
 <text class="rc-lab" x="${M.l}" y="9">price</text>
 ${[0, 1, 2, 3].map(k => { const a = plo + ((phi - plo) * k) / 3; return `<line class="rc-grid" x1="${M.l}" x2="${W - M.r}" y1="${f1(PY(a))}" y2="${f1(PY(a))}"/><text class="rc-ax" x="${M.l - 8}" y="${f1(PY(a) + 3)}" text-anchor="end">${esc(Math.abs(a) >= 1000 ? Math.round(a).toLocaleString('en-GB') : a.toFixed(Math.abs(a) < 10 ? 3 : 1))}</text>`; }).join('')}
@@ -84,7 +84,7 @@ export function heroHtml(row, bundle, win) {
   return `<div class="rc-hero" role="region" aria-label="${esc(row.def.label)} in detail">
 <p class="rc-cap">${esc(caption(row))}</p>
 <div class="card rc-card"><div class="ch"><span class="lbl">${esc(row.def.label)}</span><span class="r in-pills" role="group" aria-label="Window">${pills}</span></div>${heroSvg(row.def, dates, vals, row.kind, win)}</div>
-<p class="rc-trust muted">${row.n.toLocaleString('en-GB')} closes since ${esc(row.from)}; the percentile is against this record only${row.short ? ' (too short to rank: it needs about ' + (MIN_HIST + N_LOOK) + ' sessions)' : ''}. ${esc(row.kind === 'rate' ? '' : 'The 50-session move is a log change, in percent.')}</p></div>`;
+<p class="rc-trust muted">${row.n.toLocaleString('en-GB')} closes since ${esc(row.from)}; the percentile is against this record only${row.short ? ' (too short to rank: it needs about ' + (MIN_HIST + N_LOOK) + ' sessions)' : ''}. ${esc(row.kind === 'rate' ? '' : 'The 50-session move is shown as an ordinary percent change; the ranking uses its logarithm, which gives the same order. The windows overlap, so the record holds far fewer separate 50-session moves than closes.')}</p></div>`;
 }
 
 function rowHtml(r, open, bundle, win) {

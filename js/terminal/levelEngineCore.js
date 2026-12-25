@@ -17,6 +17,7 @@
 // Pure: no DOM, no fetch, no clock (nowMs is passed in, so the time machine's as-of time works). No lookahead: bars later than nowMs are dropped before use.
 import { reach, exceedance, harSigmaDailyPct, londonOpenMs, checkpointAt } from './reachCore.js';
 import { scenarios as m1Scenarios, END_MIN } from '../levelReach.js';
+import { boardClosed } from '../marketCalendars.js';
 
 const fin = v => v != null && Number.isFinite(+v);
 export const HORIZONS = ['ROS', 'EOD', 'EOW'];
@@ -111,15 +112,19 @@ export function weekOpenMs(nowMs) {
   for (let i = 0; i < back; i++) open = londonOpenMs(open - 3600e3);
   return open;
 }
-/** Sessions of time left until Friday 22:00 London, counting today's remaining London hours (00:00-22:00 = one session) as a fraction. 0 at a weekend. */
+/** No session at all on the London day: a weekend, 25 December or 1 January. */
+const shutDay = (date, dow) => dow === 0 || dow === 6 || !!boardClosed(date);
+/** Sessions of time left until Friday 22:00 London, counting today's remaining London hours (00:00-22:00 = one session) as a fraction. A day everything shuts has no session. 0 at a weekend. */
 export function sessionsLeftInWeek(nowMs) {
-  const { dow } = londonParts(nowMs); if (dow === 0 || dow === 6) return 0;
-  const h = checkpointAt(nowMs).hours, today = Math.max(0, Math.min(1, (22 - h) / 22));
-  return today + (5 - dow);
+  const { date, dow } = londonParts(nowMs); if (dow === 0 || dow === 6) return 0;
+  const h = checkpointAt(nowMs).hours, today = shutDay(date, dow) ? 0 : Math.max(0, Math.min(1, (22 - h) / 22));
+  let rest = 0;
+  for (let i = 1; dow + i <= 5; i++) if (!boardClosed(new Date(Date.parse(`${date}T12:00:00Z`) + i * 864e5).toISOString().slice(0, 10))) rest++;
+  return today + rest;
 }
-/** Sessions of time left today (to 22:00 London), 0 at a weekend or after 22:00. */
+/** Sessions of time left today (to 22:00 London), 0 at a weekend, on a day everything shuts or after 22:00. */
 export function sessionsLeftToday(nowMs) {
-  const { dow } = londonParts(nowMs); if (dow === 0 || dow === 6) return 0;
+  const { date, dow } = londonParts(nowMs); if (shutDay(date, dow)) return 0;
   return Math.max(0, Math.min(1, (22 - checkpointAt(nowMs).hours) / 22));
 }
 /** The X7 bucket (next-rung odds after a touch) for the London hour of nowMs. */
@@ -188,7 +193,7 @@ export function levelCard({ sym, fc, bars, weekBars = null, nowMs, level, level2
   // Q1 REACH from now to 22:00 London: the frozen Phase 2 model M1 (js/levelReach.js, the S3 shadow's model): distance in sigma over the vol-time left, range used, extension side, hour, class
   const m1 = price => {
     if (!M1_SYMS.has(sym)) return { ok: false, why: 'not fitted' };
-    if (!(todayLeft > 0) || !r.started || londonMin >= END_MIN) return { ok: false, why: todayLeft > 0 ? 'the session has not started' : 'the market is shut (weekend) or the London day is over' };
+    if (!(todayLeft > 0) || !r.started || londonMin >= END_MIN) return { ok: false, why: todayLeft > 0 ? 'the session has not started' : 'the market is shut today or the London day is over' };
     const sc = m1Scenarios({ sym, open: r.open, price: P, high: r.sessionHigh, low: r.sessionLow, sigmaDailyPct: fc.ladder?.sigma_daily_pct, londonMin }, [{ price, family: 'typed', label: 'typed' }]);
     if (!sc.ok) return { ok: false, why: sc.why };
     const x = sc.levels[0];

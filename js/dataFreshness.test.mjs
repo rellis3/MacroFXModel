@@ -21,6 +21,8 @@ ok('a feed that did not load is missing', by('Option positions').status === 'mis
 ok('hourly and irregular feeds are shown with their date and never flagged', by('Hourly volatility log').status === 'ok' && by('Central-bank tone').status === 'ok');
 const line = healthLine(rows);
 ok('the health line names exactly the problem feeds and nothing else', /CFTC positioning/.test(line) && /Option positions/.test(line) && !/Market prices|Hourly|Central-bank/.test(line));
+ok('a Monday report in a holiday week is that week\'s report', freshness([{ label: 'COT', source: 'x', asOf: '2026-12-21', cadence: 'cftc', sourceLatest: '2026-12-21' }], '2026-12-26')[0].status === 'ok');
+ok('a newer report at the CFTC is a stale copy whatever its weekday', freshness([{ label: 'COT', source: 'x', asOf: '2026-12-16', cadence: 'cftc', sourceLatest: '2026-12-21' }], '2026-12-25')[0].status === 'stale');
 ok('everything current gives no line at all', healthLine(freshness(src.filter(s => ['Market prices', 'Hourly volatility log'].includes(s.label)), '2026-10-24')) === '');
 ok('daily prices that stop on Wednesday are stale on a Saturday', freshness([{ label: 'Prices', source: 'x', asOf: '2026-10-21', cadence: 'daily' }], '2026-10-24')[0].status === 'stale');
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');

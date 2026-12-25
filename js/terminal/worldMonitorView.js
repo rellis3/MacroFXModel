@@ -5,7 +5,7 @@ import { esc, pct, cls, dayLabel } from './fxPerfView.js';
 
 const fin = v => v != null && Number.isFinite(+v);
 export const bp = v => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v).toFixed(1)}bp` : '–');
-const chg = (r, k) => `<td class="n ${cls(r[k])}">${r.unit === 'bp' ? bp(r[k]) : pct(r[k])}</td>`;
+const chg = (r, k) => `<td class="n ${cls(r[k])}"${fin(r[k]) ? '' : ' title="not enough history held for this change"'}>${r.unit === 'bp' ? bp(r[k]) : pct(r[k])}</td>`;
 const zCell = z => (fin(z) ? `<td class="n wm-z${Math.abs(z) >= 2 ? ' wm-zbig' : ''}" title="the 1d move over the spread of the past year's 1d moves">${z > 0 ? '+' : z < 0 ? '−' : ''}${Math.abs(z).toFixed(1)}</td>` : '<td class="n muted" title="fewer than 120 daily moves in the past year">–</td>');
 const level = r => (fin(r.level) ? (r.unit === 'bp' ? `${(+r.level).toFixed(2)}%` : (+r.level).toLocaleString('en-GB', { minimumFractionDigits: r.dp ?? 2, maximumFractionDigits: r.dp ?? 2 })) : '–');
 
@@ -22,7 +22,7 @@ export function sectionHtml(s) {
   const rows = s.rows.map(r => r.ok
     ? `<tr data-id="${esc(r.id)}"><td><b>${esc(r.label)}</b>${r.region ? ` <span class="muted mono">${esc(r.region)}</span>` : ''}${r.note ? ` <span class="muted" title="${esc(r.note)}">ⓘ</span>` : ''}</td><td class="n">${level(r)}</td>${chg(r, 'd1')}${chg(r, 'w1')}${chg(r, 'ytd')}${zCell(r.z)}<td class="n">${asOfHtml(r)}</td></tr>`
     : `<tr><td><b>${esc(r.label)}</b></td><td colspan="6" class="muted">${esc(r.why ?? 'no data')}</td></tr>`).join('');
-  return `<tbody class="wm-sec" data-sec="${esc(s.id)}"><tr class="wm-h"><th colspan="7" scope="rowgroup">${esc(s.label)} <span class="muted">· ${unitNote}</span></th></tr>${rows}</tbody>`;
+  return `<tbody class="wm-sec" data-sec="${esc(s.id)}"><tr class="wm-h"><th colspan="7" scope="rowgroup">${esc(s.label)} <span class="muted">· ${unitNote}${s.note ? `. ${esc(s.note)}` : ''}</span></th></tr>${rows}</tbody>`;
 }
 
 export function sourcesHtml(data) {

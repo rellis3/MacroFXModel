@@ -146,7 +146,8 @@ export function mountLevelEngine(host, ctx) {
     Promise.all([getJson('/api/vol-forecast'), getJson('/api/drawdown-shadow')]).then(([j, dd]) => {
       if (!alive) return;
       if (!j?.ok || !j.instruments) { host.innerHTML = `<div class="in-empty">${esc(j?.error || 'The volatility forecast is not available.')}</div>`; return; }
-      state.fcs = j.instruments; state.sessionDate = j.session_date ?? null; state.pinned = !!j.range_line;   // the site is on the chosen range line: this card is not (its odds were tested on the export ladder) state.spx20 = Number.isFinite(dd?.spx20) ? dd.spx20 : null;
+      state.fcs = j.instruments; state.sessionDate = j.session_date ?? null; state.pinned = !!j.range_line;   // the site is on the chosen range line: this card is not (its odds were tested on the export ladder)
+      state.spx20 = Number.isFinite(dd?.spx20) ? dd.spx20 : null;
       state.syms = Object.keys(j.instruments).filter(s => j.instruments[s]?.ladder && harSigmaDailyPct(j.instruments[s]) > 0).sort();
       if (!state.sym) { const w = sel(); state.sym = w && state.syms.includes(w) ? w : (state.syms.includes('EURUSD') ? 'EURUSD' : state.syms[0] ?? null); }
       state.fc = state.sym ? j.instruments[state.sym] ?? null : null;

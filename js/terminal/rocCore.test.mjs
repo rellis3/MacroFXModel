@@ -24,7 +24,7 @@ test('rocArray: a log change in percent for prices, a plain difference for rates
 
 test('formatting: ordinals and signed changes', () => {
   assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 99].map(p => nth(p / 100)), ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '99th']);
-  assert.equal(fmtChange(12.34, 'ratio'), '+12%'); assert.equal(fmtChange(-3.21, 'ratio'), '−3.2%'); assert.match(fmtChange(0.25, 'rate', 'pp'), /^\+0\.25 pp$/); assert.equal(fmtChange(NaN, 'ratio'), 'n/a');
+  assert.equal(fmtChange(12.34, 'ratio'), '+13%'); assert.equal(fmtChange(-3.21, 'ratio'), '−3.2%'); assert.equal(fmtChange(100 * Math.log(0.6), 'ratio'), '−40%', 'a fall of 40% reads 40%, not its log (-51%)'); assert.match(fmtChange(0.25, 'rate', 'pp'), /^\+0\.25 pp$/); assert.equal(fmtChange(NaN, 'ratio'), 'n/a');
 });
 
 test('a TOP stall is flagged: a strong run in the top fifth of its history, then 50 sessions of nothing', () => {

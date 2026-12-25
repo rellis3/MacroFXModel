@@ -84,6 +84,20 @@ test('changes vs 120d: gold flipped against the euro is the biggest change and i
   assert.equal(ch[0].label, 'flipped'); assert.ok(ch[0].now < 0 && ch[0].base > 0);
 });
 
+test('changes are judged against shuffles of the same days: a real break passes, a steady world gives about 5% of pairs', () => {
+  const end = Math.floor(P.dates.length / 2) + 25, ids = ['EURUSD', 'GBPUSD', 'GOLD'], nz = M.changeNoise(S, ids, { w: 20, end });
+  const ch = M.changes(S, ids, { w: 20, end, noise: nz }); assert.equal(ch[0].label, 'flipped');
+  assert.equal(nz.pairs, 3); assert.deepEqual(M.changeNoise(S, ids, { w: 20, end }), nz, 'the same draws every time');
+  // independent noise: a 20-day correlation wanders far past 0.15 by luck, so the line has to sit well above it
+  const all = S.ids.filter(i => !/2Y|10Y/.test(i)), q = M.changeNoise(S, all, { w: 20 }); assert.ok(Math.abs(q.chance.mean / q.pairs - 0.05) < 0.02, `${q.chance.mean} of ${q.pairs}`);
+  assert.ok(M.changeNoise(S, ['EURUSD', 'SPX500'], { w: 20 }).big['EURUSD|SPX500'] > 0.25);
+  assert.match(changesHtml(ch, 20, { ...nz, moved: 2 }), /2 of 3 pairs<\/b> moved further than 95%/);
+});
+
+test('the yield beta is printed as % per 10bp: 0.21 per percentage point in fractions is 2.1%', () => {
+  assert.ok(Math.abs(M.shownBeta({ scale: 10 }, 0.21) - 2.1) < 1e-9); assert.equal(M.shownBeta({}, 0.5), 0.5); assert.equal(M.shownBeta({ scale: 10 }, null), null);
+});
+
 test('rolling + stability: the sign-held share and its band', () => {
   const r = M.rolling(S, 'EURUSD', 'GBPUSD', 60, { from: 100 });
   assert.equal(r.at(-1).i, S.n - 1); assert.ok(r.every(p => p.v > 0.5));

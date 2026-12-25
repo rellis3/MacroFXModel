@@ -122,6 +122,12 @@ test('rankCauses: the release at the move ranks first, news is matched by title,
   assert.ok(rankCauses(causes, U.SPX500, {}).some(c => /Stocks drift/.test(c.text)) === false, '"Stocks" alone does not name the S&P');
 });
 
+test('pickSession: on Christmas Day the last traded session is shown, never an empty "today"', () => {
+  for (const mode of ['auto', 'today']) { const s = pickSession({ now: T('2026-12-25T08:10:00Z'), mode, lastDate: '2026-12-24' }); assert.equal(s.mode, 'last'); assert.equal(s.date, '2026-12-24'); assert.equal(s.partial, false); }
+  assert.equal(pickSession({ now: T('2027-01-01T10:00:00Z'), mode: 'auto', lastDate: null }).date, '2026-12-31');
+  assert.equal(pickSession({ now: T('2026-12-24T12:00:00Z'), mode: 'auto', lastDate: '2026-12-23' }).mode, 'today');
+});
+
 test('yield moves and the rates line: spread for a pair, "the same way" when rates back the move', () => {
   const y = { USD: { y2: series(END, 300, 4.0, { last: null, amp: 0.002 }), y10: [] }, EUR: { y2: series(END, 300, 2.0, { amp: 0.002 }), y10: [] } };
   y.USD.y2[y.USD.y2.length - 1] = { ...y.USD.y2.at(-1), close: y.USD.y2.at(-2).close + 0.10 };
@@ -130,7 +136,7 @@ test('yield moves and the rates line: spread for a pair, "the same way" when rat
   assert.equal(ym.USD2y.bp, 10); assert.equal(ym.EUR2y.bp, 1);
   const U = Object.fromEntries(universe().map(m => [m.id, m]));
   const line = ratesLine(U.EURUSD, ym, -1, S);
-  assert.equal(line.with, true); assert.match(line.text, /Germany 2y \+1\.0 bp.*, US 2y \+10\.0 bp/); assert.match(line.text, /2y spread moved −9\.0 bp for EUR: rates moved the same way/);
+  assert.equal(line.with, true); assert.match(line.text, /Euro area AAA 2y \+1\.0 bp.*, US 2y \+10\.0 bp/); assert.match(line.text, /2y spread moved −9\.0 bp for EUR: rates moved the same way/);
   assert.equal(ratesLine(U.WTI, ym, -1, S), null);
   assert.match(ratesLine(U.USDJPY, {}, 1, S).text, /no US 2y \/ Japan 2y print dated 2026-11-27/);
 });

@@ -22,12 +22,35 @@ export function expectedReportDate(nowMs) {
   return new Date(fri - 3 * DAY).toISOString().slice(0, 10);
 }
 
+/** The Tuesday of the week a report belongs to. The CFTC moves the date in holiday weeks: Dec 2026 had reports for Mon 14, Wed 16 and Mon 21. */
+export function reportWeekTuesday(date) {
+  const t = Date.parse(`${date}T00:00:00Z`), wd = new Date(t).getUTCDay();
+  return new Date(t + (2 - (wd || 7)) * DAY).toISOString().slice(0, 10);
+}
+/** Does the report we hold already cover the week that was due? A Monday report counts as that week's report. */
+export const reportCovers = (held, expected) => reportWeekTuesday(held) >= expected;
+
 /**
- * Should the cached payload be recomputed? Yes when a newer report should exist than the one cached, but never more often than `minGapMs`:
- * after a US holiday the CFTC publishes on the Monday, and without the gap every request in between would hit the CFTC for nothing.
+ * Should the cached payload be recomputed? `sourceReportDate` is the newest report date the CFTC's own API lists: when we have it, it decides, whatever
+ * weekday it falls on. Without it (the probe failed) the Tuesday / Friday rule stands in, at most once per `minGapMs`. A market whose own fetch failed last
+ * time (`carried`) is retried after `carriedGapMs`, so one timeout does not leave it a report behind for a week.
  */
-export function cotCacheIsStale({ cachedReportDate, cachedAtMs, nowMs, minGapMs = 6 * 3.6e6 }) {
+export function cotCacheIsStale({ cachedReportDate, cachedAtMs, nowMs, sourceReportDate = null, carried = false, minGapMs = 6 * 3.6e6, carriedGapMs = 3 * 3.6e6 }) {
   if (!cachedReportDate) return false;                             // no date to compare: leave the old seven-day rule alone
-  if (nowMs - cachedAtMs < minGapMs) return false;
-  return expectedReportDate(nowMs) > cachedReportDate;
+  const age = nowMs - cachedAtMs;
+  if (carried && age >= carriedGapMs) return true;
+  if (sourceReportDate) return sourceReportDate > cachedReportDate && age >= 15 * 6e4;   // 15 min: the two CFTC datasets can land minutes apart
+  if (age < minGapMs) return false;
+  return !reportCovers(cachedReportDate, expectedReportDate(nowMs));
+}
+
+/** One small query per dataset for its newest report date, remembered for `everyMs`. Returns the OLDER of the two (both must be out), or null when it cannot say. */
+export function makeSourceProbe(fetchNewest, { everyMs = 3.6e6, retryMs = 10 * 6e4 } = {}) {
+  let at = 0, value = null, busy = null;
+  return async nowMs => {
+    if (at && nowMs - at < (value ? everyMs : retryMs)) return value;
+    busy ??= fetchNewest().then(ds => { const ok = (ds ?? []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(String(d ?? ''))); value = ok.length && ok.length === ds.length ? ok.sort()[0] : null; })
+      .catch(() => { value = null; }).finally(() => { at = nowMs; busy = null; });
+    await busy; return value;
+  };
 }

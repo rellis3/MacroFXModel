@@ -64,4 +64,8 @@ console.log('cot core: ok');
   assert.equal(q.quality.byKey.AUD, 'fail'); assert.equal(q.data.markets.AUD.netPctOI, null);
   assert.equal(core.quality.status, 'pass');
   console.log('cot quality: ok');
+  const { crowdWord } = await import('./cot.js');
+  assert.equal(crowdWord(6, 2.1), 'least long in 3 years');    // GBP on 16 Dec 2026 was printed 'crowded short' while net long
+  assert.equal(crowdWord(99, -6.7), 'least short in 3 years'); // S&P the same day
+  assert.equal(crowdWord(95, 2), 'crowded long'); assert.equal(crowdWord(5, -2), 'crowded short'); assert.equal(crowdWord(50, 2), null);
 }

@@ -587,25 +587,47 @@ export function nodeDelta(pts, node, window = CHAIN_WINDOW_DAYS) {
   return out;
 }
 
+/** One node's change between two dates, each read as the last print on or before that date: { last, delta, asOf, refDate } in the node's unit, or null. For ends that must cover the same days. */
+export function nodeBetween(pts, node, from, to) {
+  if (!node || !Array.isArray(pts) || !from || !to) return null;
+  const at = d => pts.findLast(p => Number.isFinite(p?.value) && String(p?.date ?? '').slice(0, 10) <= d);
+  const a = at(from), b = at(to); if (!a || !b || a.date >= b.date) return null;
+  const delta = node.unit === 'pct' ? (a.value ? (b.value / a.value - 1) * 100 : null) : node.unit === 'bp' ? (b.value - a.value) * 100 : b.value - a.value;
+  if (!Number.isFinite(delta)) return null;
+  const out = { last: b.value, delta, asOf: b.date, refDate: a.date, refGapDays: Math.round((Date.parse(b.date) - Date.parse(a.date)) / 864e5) };
+  Object.defineProperty(out, 'pts', { value: pts, enumerable: false });
+  return out;
+}
+
 /** The series cut at `endDate` (inclusive): the window then ends on that date. */
 const _cutAt = (pts, endDate) => (Array.isArray(pts) ? pts.filter(p => String(p?.date ?? '') <= endDate) : null);
+
+/** Both ends measured from the earlier of their two start dates (left as they are when a start is undated or the series is not attached). */
+function _sameStart(a, b, na, nb, end) {
+  const ra = String(a?.refDate ?? '').slice(0, 10), rb = String(b?.refDate ?? '').slice(0, 10);
+  if (!ra || !rb || ra === rb) return { a, b };
+  const from = ra < rb ? ra : rb, fix = (v, n, own) => (own === from ? v : nodeBetween(v.pts, n, from, end) ?? v);
+  return { a: fix(a, na, ra), b: fix(b, nb, rb) };
+}
 
 /**
  * Re-measure both ends of a link over the same end date (the earlier of the two last prints). Each node ends on its
  * own last print, and those differ: the broad dollar index lags about a week, FRED credit a day or two, and a US
  * holiday closes Cboe and FRED while OANDA prints. Without this the 1-day "HY -> Nasdaq" link paired HY's 23->24 Nov
- * with Nasdaq's Thanksgiving session. Returns { a, b, end } (aligned vals; end = the common end date), or
+ * with Nasdaq's Thanksgiving session. Then the START: each window is counted back in that series' own prints, so with one
+ * end date the starts can still differ (20 dollar prints began 19 Nov, 20 gold prints 20 Nov, and gold's +3.4% was +0.9%
+ * from the dollar's start: a false BROKEN, 25 Dec 2026). The end with the later start is re-measured from the earlier one. Returns { a, b, end } (aligned vals; end = the common end date), or
  * { mismatch: true } when the dates differ and an end cannot be re-measured (no series attached).
  */
 export function alignPair(va, vb, na, nb, window) {
   if (!va || !vb || window === 'live' || !va.asOf || !vb.asOf) return { a: va, b: vb, end: va?.asOf ?? vb?.asOf ?? null };
   const da = String(va.asOf).slice(0, 10), db = String(vb.asOf).slice(0, 10);
-  if (da === db) return { a: va, b: vb, end: da };
+  if (da === db) return { ..._sameStart(va, vb, na, nb, da), end: da };
   const end = da < db ? da : db;
   const fix = (v, n, own) => (own === end ? v : (v.pts ? nodeDelta(_cutAt(v.pts, end), n, window) : undefined));
   const a = fix(va, na, da), b = fix(vb, nb, db);
   if (a == null || b == null) return { a: va, b: vb, end: null, mismatch: true };
-  return { a, b, end };
+  return { ..._sameStart(a, b, na, nb, end), end };
 }
 
 /**
@@ -621,7 +643,7 @@ export function evaluateChain(vals = {}, links = CHAIN_LINKS, nodes = CHAIN_NODE
     const basis = v.basis ?? null;
     let floor = scaledFloor(n, window);
     if (window === 'live' && n.unit === 'bp' && typeof basis === 'string' && basis.startsWith('implied')) floor = Math.max(floor, LIVE_MIN_IMPLIED_BP);
-    const moved = Math.abs(v.delta) >= floor;
+    const moved = Math.abs(v.delta) + 1e-9 >= floor;   // a move exactly on its floor counts: 4.9999...bp is 5bp
     // a scaled floor is a smaller number: keep a decimal so it never prints as ±0
     const fdp = scaled && floor < 10 ? Math.max(n.dp, floor < 1 ? 2 : 1) : n.dp;
     return { key, label: n.label, unit: n.unit, delta: v.delta, last: v.last ?? null, moved, dir: _dir(v.delta), text: _fmt(v.delta, n.unit, n.dp), asOf: v.asOf ?? null, refDate: v.refDate ?? null, basis, closed: !!v.closed, floorText: _fmt(floor, n.unit, fdp).replace('+', '±'), floor, window };

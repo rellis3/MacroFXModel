@@ -92,7 +92,7 @@ export function tapeChip(tape, backdrop, risk = null, ws = null) {
 /** The Overview line: which morning calls the day is against. rows: [{ n, label, why: [] }]. */
 export function againstHtml(rows, total) {
   if (!total) return '';
-  if (!rows.length) return `<div class="lv-row lv-sub muted lv-against"><span class="lv-tag">CALLS</span>the day is not against any of the ${total} desk calls</div>`;
+  if (!rows.length) return `<div class="lv-row lv-sub muted lv-against"><span class="lv-tag">CALLS</span>the day is not against any of the ${total} desk calls that have a price today</div>`;
   return `<div class="card lv-against"><div class="ch"><span class="lbl">Day against the call · ${rows.length} of ${total}</span><span class="r muted">a move of 0.75u or more against the call</span></div><div class="drv">${rows.map(r => `<span class="click" tabindex="0" data-lv-open="${E(r.n)}" title="${E(r.why.join('; '))}">⚠ ${E(r.label)}</span>`).join('')}</div></div>`;
 }
 /**
@@ -311,7 +311,7 @@ export function patch(doc = document) {
   if (tc) { const c = tapeChip(LIVE?.tape, globalThis.deskRiskFlags?.(), LIVE?.risk, globalThis.deskWorldStress?.()); tc.textContent = c.text; tc.className = `chip ${c.cls}`; tc.title = c.title; tc.dataset.riskWord = LIVE?.risk?.direction ?? ''; }
   const cards = globalThis.deskCardsAll?.() ?? {}, called = Object.entries(cards).filter(([, c]) => DIRN[c?.rating]);
   const agRows = called.map(([n, c]) => ({ n, label: `${n} ${c.rating.replace('STRONG_', 'strong ').toLowerCase()}`, why: againstCall(c.rating, mk[n]) })).filter(r => r.why.length);
-  doc.querySelectorAll('[data-lv-against]').forEach(el => set(el, LIVE ? againstHtml(agRows, called.length) : ''));
+  doc.querySelectorAll('[data-lv-against]').forEach(el => set(el, LIVE ? againstHtml(agRows, called.filter(([n]) => fin(mk[n]?.nowU)).length) : ''));
   if (doc.querySelector('[data-lv-booktape]')) {
     const evs = (globalThis.deskEvents?.() ?? []).map(e => ({ ...e, ms: Number(e.ms ?? Date.parse(e.time ?? e.date)) })).filter(e => /high/i.test(e.impact ?? '') && e.ms > Date.now() && e.ms < Date.now() + 48 * 3600e3).sort((a, b) => a.ms - b.ms);
     // a card from the kept bias system (callOfRecord.publicCards): validated rules first, then by the system's score; it has no conviction and no size
@@ -323,7 +323,7 @@ export function patch(doc = document) {
   const favs = (globalThis.assetFav?.fav?.list?.() ?? []).filter(n => cards[n] || mk[n]).map(n => { const c = cards[n], ev = eventHtml(n, globalThis.deskEvents?.(), []); return { n, call: c?.rating, dir: DIRN[c?.rating] ?? 0, m: mk[n], against: againstCall(c?.rating, mk[n]), next: ev ? ev.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '' }; });
   doc.querySelectorAll('[data-lv-favs]').forEach(el => set(el, favsHtml(favs)));
   const chip = doc.getElementById('lvstamp');
-  if (chip) { chip.textContent = at ? `live ${hhmm(at)}` : 'live –'; chip.title = liveErr ? `Live layer: ${liveErr}` : `Prices refreshed every minute. Last price update ${hhmm(at)} London.`; }
+  if (chip) { const shut = LIVE && LIVE.open === false; chip.textContent = shut ? (at ? `shut · last ${hhmm(at)}` : 'shut') : at ? `live ${hhmm(at)}` : 'live –'; chip.title = liveErr ? `Live layer: ${liveErr}` : shut ? `The market is shut: no new prices until it reopens.${at ? ` Last price update ${hhmm(at)} London.` : ''}` : `Prices refreshed every minute. Last price update ${hhmm(at)} London.`; }
 }
 
 const may = u => { const A = globalThis.deskAccessState; return !A || A.role !== 'viewer' || A.mayCall('GET', u); };

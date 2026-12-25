@@ -135,7 +135,7 @@ export function legendHtml(layer) {
   if (layer === 'priced') return `${sw(GOLD, 0.8, 'hikes priced by ~6 months')}${sw(BLUE, 0.8, 'cuts priced')}${sw(FLAT, 0.38, 'flat')}<span>25bp = one standard move · the eight desk banks · futures price, not a forecast</span>`;
   if (layer === 'tone') return `${sw(GOLD, 0.8, 'hawkish statement')}${sw(PUR, 0.8, 'dovish')}<span>latest statement tone, -1 to +1 · banks with a current read only · description, not a signal</span>`;
   if (layer === 'y10') return `${sw(GOLD, 0.25, 'lower')}${sw(GOLD, 0.8, 'higher 10-year yield')}<span>%, daily from each issuer · the desk currencies</span>`;
-  if (layer === 'gap') return `${sw(GOLD, 0.8, 'pays more than the US at 2 years')}${sw(BLUE, 0.8, 'pays less')}<span>bp · the UK row uses the 5-year</span>`;
+  if (layer === 'gap') return `${sw(GOLD, 0.8, 'pays more than the US at 2 years')}${sw(BLUE, 0.8, 'pays less')}<span>bp · the euro row uses the euro-area AAA curve</span>`;
   if (layer === 'macro') return `${sw(UP, 0.7, 'stronger than expected')}${sw(DN, 0.7, 'weaker')}<span>composite of the macro engines, the eight desk currencies · describes the economy, not the currency's direction</span>`;
   return '';
 }
@@ -247,7 +247,7 @@ export function countryCardHtml(id, name, ctx, { deskButton = false } = {}) {
     const x = ctx.cbx?.[ccy];
     if (x) { const f = h => (h && fin(h.bp) ? `${sg(h.bp, 0)}bp` : '–'); out.push(`<div><span class="lbl">Futures price</span><table><tbody>${kv('~3 months', f(x.m3))}${kv('~6 months', f(x.m6), pricedOf(ccy, ctx) > 0 ? 'gold' : pricedOf(ccy, ctx) < 0 ? 'blue' : '')}${kv('~12 months', f(x.m12))}</tbody></table></div>`); } else missing.push('futures-priced path');
     const r = gyRow(ccy, ctx);
-    if (r && (fin(r.y10) || fin(r.y2))) out.push(`<div><span class="lbl">Yields</span><table><tbody>${fin(r.y2) ? kv(r.note ? '2-year (5-year for the UK)' : '2-year', `${(+r.y2).toFixed(2)}%`) : ''}${fin(r.y10) ? kv('10-year', `${(+r.y10).toFixed(2)}%`) : ''}${fin(r.slope) ? kv('10y minus 2y', `${sg(r.slope, 0)}bp`) : ''}${fin(r.gapToUs) && ccy !== 'USD' ? kv('2-year gap to the US', `${sg(r.gapToUs, 0)}bp`, r.gapToUs > 0 ? 'gold' : 'blue') : ''}</tbody></table>${spk && r.sparkGap ? spk(r.sparkGap, 200, 28) : ''}</div>`); else missing.push('government yields');
+    if (r && (fin(r.y10) || fin(r.y2))) out.push(`<div><span class="lbl">Yields</span><table><tbody>${fin(r.y2) ? kv(ccy === 'EUR' ? '2-year (euro-area AAA)' : '2-year', `${(+r.y2).toFixed(2)}%`) : ''}${fin(r.y10) ? kv('10-year', `${(+r.y10).toFixed(2)}%`) : ''}${fin(r.slope) ? kv('10y minus 2y', `${sg(r.slope, 0)}bp`) : ''}${fin(r.gapToUs) && ccy !== 'USD' ? kv('2-year gap to the US', `${sg(r.gapToUs, 0)}bp`, r.gapToUs > 0 ? 'gold' : 'blue') : ''}</tbody></table>${spk && r.sparkGap ? spk(r.sparkGap, 200, 28) : ''}</div>`); else missing.push('government yields');
   } else missing.push('futures-priced path, statement tone, macro engines and yields (the eight desk currencies only)');
   const bank = ccy ? cbBank(ccy, ctx) : null;
   const tileHtml = bank && ctx.h?.tile ? ctx.h.tile(bank) : '';

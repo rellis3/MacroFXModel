@@ -6,6 +6,7 @@ import { freshness, healthLine } from './dataFreshness.js';
 assert.equal(cotSourceState({ expected: '2026-11-10', atSource: '2026-11-03', held: '2026-11-03' }).state, 'source-late');
 assert.equal(cotSourceState({ expected: '2026-11-10', atSource: '2026-11-10', held: '2026-11-03' }).state, 'ours-behind');
 assert.equal(cotSourceState({ expected: '2026-11-10', atSource: '2026-11-10', held: '2026-11-10' }).state, 'current');
+assert.equal(cotSourceState({ expected: '2026-12-22', atSource: '2026-12-21', held: '2026-12-21' }).state, 'current');   // a Monday report in a holiday week
 assert.equal(cotSourceState({ expected: '2026-11-10', atSource: null, held: '2026-11-03' }).state, 'unknown');
 
 // the newsletter's data-check line blames the right side
