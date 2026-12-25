@@ -1,0 +1,55 @@
+{
+  "id": "driver-noise-threshold",
+  "at": "2026-12-25T23:53:31.938Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "prereg declares a QA exemption this pass cannot read: no",
+    "cells.0: MDE 0.1188 is above the bar 0.09, but the realised CI upper bound 0.0726 is below it, so the useful effect IS ruled out; power not flagged",
+    "cells.1: MDE 0.1383 is above the bar 0.11, but the realised CI upper bound 0.0872 is below it, so the useful effect IS ruled out; power not flagged",
+    "cells.2: MDE 0.1926 is above the bar 0.15, but the realised CI upper bound 0.1469 is below it, so the useful effect IS ruled out; power not flagged",
+    "cells.3: MDE 0.2593 is above the bar 0.23, but the realised CI upper bound 0.0653 is below it, so the useful effect IS ruled out; power not flagged",
+    "prereg Data row runs to 2026-12-23, after the lockbox cut 2026-08-21; results.json carries no scored end date to check"
+  ],
+  "inputs": {
+    "prereg": "forge/DRIVER_NOISE_THRESHOLD_PREREG.md",
+    "preregRegistered": "2026-12-25",
+    "preregFirstCommit": {
+      "sha": "6778842f",
+      "date": "2026-12-25T23:32:54Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/driver-noise-threshold/results.json",
+    "resultsMd": "analysis/output/driver-noise-threshold/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-25T23:52:55Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null",
+    "verdictSource": "results.json verdict",
+    "seed": 20261226,
+    "B": 2000,
+    "blocks": 6,
+    "bar": 0.09,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.12,
+    "registeredMdeProse": null,
+    "controls": [],
+    "splits": [
+      "h1",
+      "h2",
+      "halves"
+    ],
+    "latestScoredDate": null,
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

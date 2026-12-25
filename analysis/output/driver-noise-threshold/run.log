@@ -1,0 +1,37 @@
+{'name': 'all drivers|10', 'h': 10, 'scored': False, 'est': -0.02, 'lo': -0.05, 'hi': 0.011, 'sd': 0.016, 'windows': 4636.0, 'scrambled': -0.002, 'p': 0.255, 'beats': 0.13, 'mde': 0.052, 'bar': None, 'null_bar': None, 'h1': -0.0, 'h2': -0.038, 'loo_min': -0.026, 'loo_max': -0.015, 'net': -0.062, 'net_lo': -0.092, 'net_hi': -0.031, 'below': -0.008} 
+
+{'name': 'all drivers|21', 'h': 21, 'scored': False, 'est': 0.003, 'lo': -0.044, 'hi': 0.05, 'sd': 0.024, 'windows': 2209.048, 'scrambled': -0.002, 'p': 0.837, 'beats': 0.57, 'mde': 0.08, 'bar': None, 'null_bar': None, 'h1': 0.007, 'h2': -0.0, 'loo_min': -0.007, 'loo_max': 0.014, 'net': -0.038, 'net_lo': -0.084, 'net_hi': 0.009, 'below': 0.006} 
+
+{'name': 'all drivers|42', 'h': 42, 'scored': True, 'est': 0.003, 'lo': -0.067, 'hi': 0.073, 'sd': 0.036, 'windows': 1171.143, 'scrambled': 0.003, 'p': 0.999, 'beats': 0.53, 'mde': 0.119, 'bar': 0.09, 'null_bar': 0.21, 'h1': -0.019, 'h2': 0.026, 'loo_min': -0.008, 'loo_max': 0.02, 'net': -0.064, 'net_lo': -0.138, 'net_hi': 0.007, 'below': -0.002, 'holm': 1.0, 'gates': {'holm': False, 'bar': False, 'scrambled': False, 'halves': False, 'leave_one_out': False, 'net': False}, 'verdict': 'null'} 
+
+{'name': 'all drivers|63', 'h': 63, 'scored': True, 'est': 0.005, 'lo': -0.077, 'hi': 0.087, 'sd': 0.041, 'windows': 763.635, 'scrambled': 0.001, 'p': 0.937, 'beats': 0.565, 'mde': 0.138, 'bar': 0.11, 'null_bar': 0.24, 'h1': -0.043, 'h2': 0.069, 'loo_min': -0.012, 'loo_max': 0.013, 'net': -0.073, 'net_lo': -0.159, 'net_hi': 0.009, 'below': -0.015, 'holm': 1.0, 'gates': {'holm': False, 'bar': False, 'scrambled': False, 'halves': False, 'leave_one_out': False, 'net': False}, 'verdict': 'null'} 
+
+{'name': 'all drivers|126', 'h': 126, 'scored': True, 'est': 0.034, 'lo': -0.079, 'hi': 0.147, 'sd': 0.058, 'windows': 596.405, 'scrambled': -0.0, 'p': 0.551, 'beats': 0.71, 'mde': 0.193, 'bar': 0.15, 'null_bar': 0.3, 'h1': 0.023, 'h2': 0.045, 'loo_min': 0.012, 'loo_max': 0.053, 'net': -0.046, 'net_lo': -0.159, 'net_hi': 0.067, 'below': -0.033, 'holm': 1.0, 'gates': {'holm': False, 'bar': False, 'scrambled': False, 'halves': True, 'leave_one_out': True, 'net': False}, 'verdict': 'null'} 
+
+{'name': 'all drivers|252', 'h': 252, 'scored': True, 'est': -0.087, 'lo': -0.239, 'hi': 0.065, 'sd': 0.078, 'windows': 282.504, 'scrambled': 0.012, 'p': 0.203, 'beats': 0.1, 'mde': 0.259, 'bar': 0.23, 'null_bar': 0.39, 'h1': -0.152, 'h2': -0.02, 'loo_min': -0.121, 'loo_max': -0.056, 'net': -0.188, 'net_lo': -0.34, 'net_hi': -0.036, 'below': -0.001, 'holm': 0.812, 'gates': {'holm': False, 'bar': False, 'scrambled': False, 'halves': False, 'leave_one_out': False, 'net': False}, 'verdict': 'null'} 
+
+    driver    h    est     lo     hi  scrambled      p  beats   windows  holm12
+0    yield   10 -0.009 -0.053  0.035     -0.004  0.829  0.425  1895.200     NaN
+1    yield   21 -0.011 -0.092  0.070     -0.003  0.830  0.435   759.048     NaN
+2    yield   42  0.033 -0.086  0.153     -0.001  0.574  0.765   464.000     1.0
+3    yield   63  0.112 -0.083  0.307     -0.008  0.227  0.970   255.937     1.0
+4    yield  126  0.138 -0.055  0.353     -0.025  0.097  0.945   180.175     1.0
+5    yield  252  0.076 -0.187  0.339     -0.013  0.506  0.700   102.782     1.0
+6   dollar   10  0.003 -0.049  0.055     -0.004  0.784  0.605  1509.700     NaN
+7   dollar   21  0.022 -0.051  0.097     -0.007  0.426  0.795   886.619     NaN
+8   dollar   42 -0.013 -0.121  0.095     -0.013  0.992  0.510   316.905     1.0
+9   dollar   63 -0.011 -0.175  0.154     -0.008  0.970  0.500   212.952     1.0
+10  dollar  126 -0.021 -0.203  0.162     -0.016  0.957  0.495   172.357     1.0
+11  dollar  252 -0.189 -0.445  0.067     -0.000  0.148  0.050    70.980     1.0
+12    risk   10 -0.065 -0.122 -0.007      0.001  0.024  0.005  1231.100     NaN
+13    risk   21 -0.007 -0.085  0.071      0.002  0.828  0.435   563.381     NaN
+14    risk   42 -0.020 -0.145  0.105      0.014  0.597  0.295   390.238     1.0
+15    risk   63 -0.077 -0.232  0.077      0.014  0.247  0.115   294.746     1.0
+16    risk  126 -0.004 -0.202  0.194      0.030  0.732  0.345   243.873     1.0
+17    risk  252 -0.174 -0.527  0.179      0.052  0.209  0.090   108.742     1.0
+t over 2 / 3 by horizon, real [[0, 0, 0, 1, 2, 0], [0, 0, 0, 0, 0, 0]] scrambled mean [[0.5, 0.4, 0.5, 0.8, 0.9, 0.9], [0.0, 0.0, 0.0, 0.0, 0.0, 0.1]] scrambled 95th [[2.0, 2.0, 2.0, 3.0, 2.049999999999997, 3.049999999999997], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]] totals real [3, 0] scrambled [3.95, 0.1] [8.0, 1.0]
+direction flips a year: real 0.067 scrambled 0.068
+      asset driver    h  snr_t  threshold  sign  later_mean  later_windows  sign_flips  threshold_changes
+3    EURUSD  yield   63   2.36        0.5   1.0        0.30          28.29           0                  0
+94   USDCHF  yield  126   2.04        1.0   1.0        0.39           7.98           0                  0
+178  SPX500   risk  126  -2.02        0.5  -1.0        0.37          21.97           0                  0

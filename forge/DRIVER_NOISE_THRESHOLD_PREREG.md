@@ -78,3 +78,9 @@ Entries, stops, C.OG's use of the threshold for stops, a lookback different from
 - **Underpowered** → shown as "not known".
 
 ## Amendments
+
+### A1 — 2026-12-25 — POST-HOC (results seen)
+
+The independent audit found two places where the code did not do what this file says. (1) Intervals used the bootstrap SD only; section "Uncertainty" says the larger of the two SDs, so intervals are now the wider of the two.
+(2) The spread in the learning t was taken before removing the asset's drift; section 3 says after. Both fixed and everything rerun, slides and planted effects included.
+Scores moved by 0.005 or less, the bars in section 5 came out the same (12 months at 1.5x: found 95%, was 100%), and no gate or verdict changed.

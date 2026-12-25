@@ -71,6 +71,35 @@
  ],
  "cards": [
   {
+   "id": "driver-noise-threshold",
+   "programme": "Macro",
+   "column": "done",
+   "verdict": "null",
+   "title": "C.OG's noise threshold: does a big macro move predict the next months?",
+   "theory": "C.OG: find in the data what size of change in yield has predictive power. Anything smaller is noise, and the threshold differs by horizon.",
+   "why": "Owner 25 Dec: doesn't C.OG explain how to calculate signal to noise?",
+   "objective": "11 assets, 3 drivers: learn the threshold and direction each January, then judge it on the next year at 2, 3, 6 and 12 months.",
+   "steps": [
+    {
+     "t": "Prior evidence checked",
+     "done": true
+    },
+    {
+     "t": "Pass marks registered before any outcome",
+     "done": true
+    },
+    {
+     "t": "Run, independent audit, two code faults fixed, rerun",
+     "done": true
+    },
+    {
+     "t": "Banked",
+     "done": true
+    }
+   ],
+   "outcome": "Null at all four horizons. The learned thresholds did no better on later years than thresholds learned from scrambled timing. Effects smaller than about 1.5 times C.OG's example, or in one driver only, are not ruled out."
+  },
+  {
    "id": "snr-state",
    "programme": "Macro",
    "column": "done",

@@ -1,0 +1,9 @@
+10 mean -0.002 sd 0.016 MDE (Holm 4) 0.052 bar 0.1
+21 mean -0.002 sd 0.024 MDE (Holm 4) 0.08 bar 0.144
+42 mean 0.003 sd 0.036 MDE (Holm 4) 0.119 bar 0.204
+63 mean 0.001 sd 0.041 MDE (Holm 4) 0.137 bar 0.25
+126 mean -0.0 sd 0.058 MDE (Holm 4) 0.193 bar 0.354
+252 mean 0.012 sd 0.078 MDE (Holm 4) 0.259 bar 0.5
+planted 0.5 x bar in every driver: found {10: 0.0, 21: 0.1, 42: 0.05, 63: 0.05, 126: 0.0, 252: 0.05} shows [0.01, 0.01, 0.04, 0.03, 0.04, 0.05]
+planted 1 x bar in every driver: found {10: 0.5, 21: 0.55, 42: 0.45, 63: 0.55, 126: 0.45, 252: 0.5} shows [0.04, 0.07, 0.09, 0.11, 0.15, 0.23]
+planted 1.5 x bar in every driver: found {10: 1.0, 21: 1.0, 42: 1.0, 63: 1.0, 126: 1.0, 252: 0.95} shows [0.1, 0.14, 0.21, 0.24, 0.3, 0.39]

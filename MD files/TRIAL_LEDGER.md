@@ -10,14 +10,14 @@ Generated 2026-12-25.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **897** |
+| claims tested (validated + null + underpowered) | **898** |
 | validated | 218 |
-| null | 381 |
+| null | 382 |
 | underpowered | 298 |
 | context (base rates, descriptions: not counted as tests) | 128 |
 | pre-registrations with no banked verdict (below) | 33 |
 
-**What the count says (Lesson 02 §05).** If none of the 897 claims were real, tests at the usual 5% size would still pass
+**What the count says (Lesson 02 §05).** If none of the 898 claims were real, tests at the usual 5% size would still pass
 about **44.9** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
 **roughly 45 of the 218 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
@@ -1042,6 +1042,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-24 | vwap-return-clock-odds | price | validated | forge/VWAP_RETURN_CLOCK_PREREG.md |
 | 2026-12-24 | vwap-return-clock-pull | price | underpowered | forge/VWAP_RETURN_CLOCK_PREREG.md |
 | 2026-12-24 | vwap-return-clock-pull-nq | price | null | forge/VWAP_RETURN_CLOCK_PREREG.md |
+| 2026-12-25 | driver-noise-threshold | macro | null | forge/DRIVER_NOISE_THRESHOLD_PREREG.md |
 | 2026-12-25 | profile-levels-suite-drift | price | underpowered | forge/PROFILE_LEVELS_SUITE_PREREG.md |
 | 2026-12-25 | profile-levels-suite-eighty | price | null | forge/PROFILE_LEVELS_SUITE_PREREG.md |
 | 2026-12-25 | profile-levels-suite-naked | price | underpowered | forge/PROFILE_LEVELS_SUITE_PREREG.md |

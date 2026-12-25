@@ -23,6 +23,13 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'driver-noise-threshold', domain: 'macro', verdict: 'null', date: '2026-12-25', doc: 'forge/DRIVER_NOISE_THRESHOLD_PREREG.md', also: ['analysis/output/driver-noise-threshold/RESULTS.md'],
+    claim: 'For each asset, macro driver (2-year yield gap, dollar, risk) and horizon, the smallest driver move with predictive power on past data, and its direction, also predicts the next 2, 3, 6 or 12 months in later years (C.OG noise threshold procedure)',
+    result: 'Null, pre-registered, 4 of 4 cells, powered for a broad effect. 11 assets, 3 drivers, relearned each January, judged 2012 to 2026, in normal window moves: 42 sessions +0.003 [-0.067, +0.073], 63 sessions +0.005 [-0.077, +0.087], 126 sessions +0.034 [-0.079, +0.147], 252 sessions -0.087 [-0.239, +0.065]. Null bars 0.21 / 0.24 / 0.30 / 0.39. After costs all four are below zero. Slid driver timing does as well. Rules out effects about 1.5 times his example (8% a year on 16% volatility) in every driver; not smaller ones or one confined to a single asset or driver. Independent audit clean.',
+    use: 'Do not call a yield, dollar or risk move a signal for the next 2 to 12 months because it is large. A ratio may be shown only as not above chance.',
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY', 'GOLD', 'NQ', 'SPX500'],
+  },
+  {
     id: 'snr-state-drivers', domain: 'macro', verdict: 'validated', date: '2026-12-25', doc: 'forge/SNR_STATE_PREREG.md', also: ['analysis/output/snr-state/RESULTS.md'],
     claim: 'How much of an asset\'s daily move its macro drivers (2-year yield gap, dollar, risk appetite) explain over the last 63 sessions says whether they will explain a lot or a little over the next month and quarter',
     result: 'Validated in sample, pre-registered, 2 of 2 cells. 14 markets, 2003 to 2026-10. The next month is in the asset\'s own top third for driver share 52.0% of the time after a high state against 19.1% after a low one, +32.9pp [+28.0, +37.8]; next quarter 56.2% against 15.9%, +40.4pp [+32.9, +47.7]; bars 7 and 11pp. Weaker on 24 held-out markets: +11.7pp [+6.1, +17.5] and +22.6pp [+13.7, +31.2]. Post hoc: +26 / +34pp without the dollar, +25 / +31pp with thirds from the last three years only, so part is slow drift. Independent audit: faults fixed, verdict unchanged.',
@@ -7215,6 +7222,7 @@ const POWER = {
   'vwap-return-clock-pull-nq': { n: '1,369 sessions (6,639 stretches)', note: 'MDE 2.2 points vs bar 3' },
   'vwap-return-clock-pull': { n: '1,390 GC / 1,382 6E sessions', note: 'MDE 2.9 / 2.5 points vs bar 3; the intervals contain the bar' },
   'vwap-pullback-nq-es': { n: '641 NQ / 638 ES sessions, one trade each', note: 'MDE 0.074 / 0.138 (NQ) and 0.065 / 0.141 (ES) vs bars 0.08 / 0.15 day-moves' },
+  'driver-noise-threshold': { n: '2012 to 2026, 11 assets x 3 drivers (1,171 / 764 / 596 / 283 overlapping windows)', note: 'MDE 0.12 / 0.14 / 0.19 / 0.26 vs null bars 0.21 / 0.24 / 0.30 / 0.39 window moves' },
   'snr-state-drivers': { n: '24 years, 14 markets, about 90 non-overlapping quarters', note: 'MDE 9.2 / 13.9pp vs bars 7 / 11pp; estimates 32.9 / 40.4pp' },
   'snr-state-path': { n: '10 to 12 years of sessions, 14 markets (23,463 / 22,123 rows)', note: 'MDE 2.4 / 6.0pp vs bars 6 / 7pp' },
   'snr-state-path-slow': { n: '24 years, 14 markets, about 90 non-overlapping quarters', note: 'MDE 6.3 / 9.8pp vs 10pp, but a planted ratio of 1 was not found' },
