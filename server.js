@@ -237,6 +237,7 @@ import * as _deskAr from './js/deskAlertRules.js';   // the alert rules you set 
 import { viewerMayCall as _deskViewerMayCall, deskLoginDecision as _deskLoginDecision } from './js/deskAccess.js';                       // what a desk-login VIEWER may call (js/deskAccess.js)
 import { anonDecision as _anonDecision, isLoopback as _anonLoopback, tokenOk as _anonTokenOk, makeAnonLog as _makeAnonLog } from './js/anonGate.js';   // what a caller with no login may read (js/anonGate.js)
 import { deskLoginPage as _deskLoginPage } from './js/deskLoginPage.js';                  // the desk zone's sign-in page (js/deskLoginPage.js)
+import * as _learn from './js/learnHub.js';   // the Education hub (learn.html): what there is, and what the education login may open
 import { logoutPlan as _logoutPlan, clearCookieHeader as _clearCookieHeader, sameSiteOk as _logoutSameSiteOk } from './js/deskLogout.js';   // what /logout clears and where it goes (desk, all, library, education, main)
 import { visibleFor as _deskVisibleFor, cleanSwitches as _deskCleanSwitches, savedFor as _deskSavedFor, SCHEMA as _DESK_SCHEMA } from './js/terminal/tabRegistry.js';   // the Desk Terminal surface registry
 import { RBA_MEETINGS, pendingAsOf as rbaPendingAsOf, allReleases as rbaAllReleases } from './js/rbaCalendar.js';
@@ -1013,7 +1014,9 @@ const CACHE_MAX_SERIES = 300;   // _m5SrvCache: 4 endpoints share it, date-range
 // Two independent password zones: 'main' (dashboard + cog/ + everything else)
 // and 'education' (education/ + theory-lab/ only). A zone's cookie only
 // unlocks that zone — the education password never grants dashboard (or cog)
-// access and vice versa. cog/ deliberately sits in the 'main' zone, not
+// access. Two exceptions since 2026-12-25: the main login opens the education
+// zone too, and a dashboard page the owner switches on in the Education hub
+// (js/learnHub.js) opens for the education login. cog/ deliberately sits in the 'main' zone, not
 // 'education': it documents this repo's own trading-system internals
 // (the COG case study) and is not meant to be handed out with the
 // shareable Theory Lab curriculum. Disabled entirely (no login required)
@@ -1161,7 +1164,8 @@ const INSTITUTIONAL_HUB_BLOCK_RE = /<!-- INSTITUTIONAL:START -->[\s\S]*?<!-- INS
 function isEducationAdmin(req) {
   const cookies = authParseCookies(req);
   const info = authDecodeCookie(cookies[`${AUTH_COOKIE_NAME}_education`], 'education');
-  return info?.role === 'admin';
+  if (info?.role === 'admin') return true;
+  return authVerifyCookie(cookies[`${AUTH_COOKIE_NAME}_main`], 'main');   // the owner's main login sees all the education material too (owner 2026-12-25)
 }
 
 function authSign(payload) {
@@ -1365,8 +1369,29 @@ function deskSessionRole(req) {
   return null;
 }
 
+// ── Education hub (learn.html, js/learnHub.js) ──────────────────────────────
+/** 'owner' (main login or the Theory Lab owner login, or no auth configured), 'learner' (the shared education password), or null. */
+function learnRole(req) {
+  if (!AUTH_ENABLED || isEducationAdmin(req)) return 'owner';
+  return authDecodeCookie(authParseCookies(req)[`${AUTH_COOKIE_NAME}_education`], 'education') ? 'learner' : null;
+}
+let _learnSw = { at: 0, saved: {} };
+/** The owner's switches, cached 10 s. A failed read keeps the last copy: a KV blip must not switch something back on. */
+async function _learnSwitches() {
+  if (Date.now() - _learnSw.at < 10_000) return _learnSw.saved;
+  try { const raw = await kv.get(_learn.LEARN_ACCESS_KV); _learnSw = { ..._learnSw, at: Date.now(), saved: { ...(raw ? JSON.parse(raw) : {}), ...(_learnSw.own ?? {}) } }; }
+  catch (e) { console.warn('[learn-hub] switches not read, keeping the last copy:', e.message); _learnSw.at = Date.now(); }
+  return _learnSw.saved;
+}
+const _learnAssets = new Map();   // page -> the files it loads (they only change with a deploy)
+function _learnAssetsOf(page) {
+  if (!_learnAssets.has(page)) _learnAssets.set(page, _learn.assetsOf(page, f => { try { return fs.readFileSync(path.join(__dirname, f), 'utf8'); } catch { return null; } }));
+  return _learnAssets.get(page);
+}
+
 function requireAuth(req, res, next) {
   if (!AUTH_ENABLED) return next();
+  if (req._learnOk) return next();   // set only by the Education hub gate below, for a page the owner switched on (or a file that page loads)
   if (AUTH_EXEMPT_PREFIXES.some(p => req.path.startsWith(p))) return next();
   if (_isDeskPagePath(req.path) || (DESK_ENABLED && _isDeskAssetPath(req.path))) {   // the terminal: the owner's login, or the desk login
     const role = deskSessionRole(req);
@@ -1383,6 +1408,7 @@ function requireAuth(req, res, next) {
   const zone    = authZoneForPath(req.path);
   const cookies = authParseCookies(req);
   if (authVerifyCookie(cookies[`${AUTH_COOKIE_NAME}_${zone}`], zone)) return next();
+  if (zone === 'education' && authVerifyCookie(cookies[`${AUTH_COOKIE_NAME}_main`], 'main')) return next();   // one login for the owner
   res.redirect(`/login?zone=${zone}&next=${encodeURIComponent(req.originalUrl)}`);
 }
 
@@ -49510,6 +49536,25 @@ app.post('/api/desk-access', async (req, res) => {
   _deskSwCache = { at: 0, stored: {} };
   res.json({ ok: true, saved, visible: _deskVisibleFor('viewer', saved) });
 });
+// GET /api/learn-hub -> { role, tracks, items } for this session (a learner gets only what is on). POST { [id]: true|false } saves the owner's switches: main login only.
+app.get('/api/learn-hub', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const role = learnRole(req);
+  if (!role) return res.status(401).json({ ok: false, error: 'sign in' });
+  res.json({ ok: true, role, canSwitch: deskSessionRole(req) === 'owner', auth: AUTH_ENABLED, ..._learn.hubFor(role, await _learnSwitches()) });
+});
+app.post('/api/learn-hub', async (req, res) => {
+  if (deskSessionRole(req) !== 'owner') return res.status(403).json({ ok: false, error: 'owner only' });
+  const v = _learn.cleanSwitches(req.body);
+  if (!v.ok) return res.status(400).json({ ok: false, error: v.error });
+  let cur = {};
+  try { const raw = await kv.get(_learn.LEARN_ACCESS_KV); cur = raw ? JSON.parse(raw) : {}; } catch (e) { return res.status(503).json({ ok: false, error: `could not read the saved switches: ${e.message}` }); }
+  if (_learnSw.own) cur = { ...cur, ..._learnSw.own };   // KV reads can lag a write: keep the switches flipped since boot
+  const saved = { ...cur, ...v.clean, updatedAt: new Date().toISOString() };
+  try { await kv.put(_learn.LEARN_ACCESS_KV, JSON.stringify(saved)); } catch (e) { return res.status(500).json({ ok: false, error: `could not save: ${e.message}` }); }
+  _learnSw = { at: Date.now(), saved, own: { ...(_learnSw.own ?? {}), ...v.clean } };
+  res.json({ ok: true, ..._learn.hubFor('owner', saved) });
+});
 // GET /api/desk-workspaces -> { ok, layouts }; POST { action: 'save'|'delete'|'rename', name, newName?, layout? } -> the new list. The owner always; the desk login only once the owner
 // switched the Workspace tab on (tab.workspace). Registered before the global requireAuth, so the session check is explicit (js/deskWorkspaces.js handle()).
 async function _deskWsRoute(req, res) {
@@ -49624,6 +49669,35 @@ function _logoutDo(req, res, q, asJson) {
 app.get('/logout', (req, res) => _logoutDo(req, res, req.query, false));
 app.post('/logout', (req, res) => _logoutDo(req, res, req.query, true));
 
+// The Education hub's gate, before the site's login check. The hub page opens for the owner or a learner. For a learner only: a page switched off (or locked)
+// is a 404, a dashboard page switched on is served with a way back to the hub, and so are the files that page loads. Everyone else falls through unchanged.
+const _LEARN_404 = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not available</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;gap:14px;background:#070a17;color:#eef0fb;font:16px system-ui,sans-serif"><h1 style="font-size:22px;margin:0">This page isn\'t available</h1><a style="color:#b4a9ff" href="/learn.html">Go to the Education hub</a></body></html>';
+app.use(async (req, res, next) => {
+  try {
+    if (!AUTH_ENABLED || (req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/api/')) return next();
+    const p = _learn.pagePath(req.path); if (!p) return next();
+    if (p === '/learn.html') {
+      if (!learnRole(req)) return res.redirect('/login?zone=education&next=%2Flearn.html');
+      req._learnOk = true; return next();
+    }
+    if (AUTH_EXEMPT_PREFIXES.some(x => p.startsWith(x)) || learnRole(req) !== 'learner') return next();
+    if (deskSessionRole(req) === 'viewer' && (_isDeskPagePath(p) || _isDeskAssetPath(p))) return next();   // also signed in to the desk: its own rules apply there
+    const item = _learn.itemAt(p);
+    if (!item && !/^\/(?:js|css)\//.test(p)) return next();
+    const saved = await _learnSwitches(), on = _learn.ITEMS.filter(i => i.at?.length && _learn.isOn(i, saved));
+    if (item && !on.includes(item)) {
+      if (_learn.isMainZone(item)) return next();   // a dashboard page that is off: the ordinary login, as before
+      return res.status(404).type('html').send(_LEARN_404);
+    }
+    if (item && _learn.isMainZone(item)) {
+      const html = await fs.promises.readFile(path.join(__dirname, item.at[0]), 'utf8');
+      return res.set('Cache-Control', 'no-store').type('html').send(_learn.learnerPage(html, ['/learn.html', ...on.flatMap(i => i.at)]));
+    }
+    if (!item && on.some(i => _learn.isMainZone(i)) && (p === '/js/learnFrame.js' || on.some(i => _learn.isMainZone(i) && _learnAssetsOf(i.at[0]).has(p)))) req._learnOk = true;
+    next();
+  } catch (e) { next(e); }
+});
+
 app.use(requireAuth);
 
 // Theory Lab URLs, normalised BEFORE the strip/404 handlers below so that every way of asking for a
@@ -49644,7 +49718,7 @@ app.use((req, res, next) => {
 // "Theory Lab" breadcrumb — reuses theory.css's own --text3/--border2
 // tokens so it needs no separate stylesheet change.
 const HUB_CRUMB_RE = /<div class="tl-crumb">Theory Lab<\/div>/;
-const HUB_CRUMB_WITH_LOGOUT = '<div class="tl-crumb" style="display:flex;justify-content:space-between;align-items:center">Theory Lab<a href="/logout?zone=education" style="color:var(--text3);text-decoration:none;border-bottom:1px dashed var(--border2)">Log out</a></div>';
+const HUB_CRUMB_WITH_LOGOUT = '<div class="tl-crumb" style="display:flex;justify-content:space-between;align-items:center"><span><a href="/learn.html" style="color:inherit">Education hub</a> &rsaquo; Theory Lab</span><a href="/logout?zone=education" style="color:var(--text3);text-decoration:none;border-bottom:1px dashed var(--border2)">Log out</a></div>';
 
 // The per-request rewrites of a Theory Lab page, in one place so the desk strip below
 // and the micro/institutional/drill handler apply exactly the same ones.

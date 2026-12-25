@@ -349,6 +349,7 @@
   <div class="chub-dd" id="chubDDlearn">
     <button class="chub-btn" style="color:#a78bfa;border-color:rgba(167,139,250,.35)" onclick="chubToggleDD(event,'chubDDlearn')">Learn ▾</button>
     <div class="chub-menu">
+      <a class="chub-item" href="learn.html" target="_blank" data-href="learn.html"><span class="ci-txt">🏫 Education hub (everything to learn from, in one place)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('learn.html')" data-href="learn.html">☆</button></a>
       <a class="chub-item" href="theory-lab/" target="_blank" data-href="theory-lab/"><span class="ci-txt">🎓 Theory Lab</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('theory-lab/')" data-href="theory-lab/">☆</button></a>
       <a class="chub-item" href="library.html" target="_blank" data-href="library.html"><span class="ci-txt">📚 Library (papers: search, read, listen)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('library.html')" data-href="library.html">☆</button></a>
       <a class="chub-item" href="paper-synthesis.html" target="_blank" data-href="paper-synthesis.html"><span class="ci-txt">🧬 Paper cross-analysis (every paper vs every other → system blueprints)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('paper-synthesis.html')" data-href="paper-synthesis.html">☆</button></a>

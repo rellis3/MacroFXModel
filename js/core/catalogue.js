@@ -332,6 +332,7 @@ export const CATALOGUE = {
   "/api/kv-health": 0,
   "/api/labor-market": 1,
   "/api/labor-market/refresh-status": 0,
+  "/api/learn-hub": 0,
   "/api/ledger": 3,
   "/api/level-atlas/book/:instrument": 4,
   "/api/level-atlas/book/:instrument/text": 4,

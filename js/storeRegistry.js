@@ -45,6 +45,7 @@ export const STORES = {
   desk_news_searches_v1: C('Desk Terminal: saved news searches (named News-tab filters, shared by the desk)'),
   desk_monitors_v1: C('Desk Terminal: named monitors (saved market lists, shared by the desk)'),
   desk_workspaces_v1: C('Desk Terminal: named workspaces (saved layouts, shared by the desk)'),
+  learn_hub_access_v1: R('Education hub: access switches for the education login', 365, { market: false }),
   desk_tab_access_v1: R('Desk Terminal: tab access switches for the desk login', 365, { market: false }),
   chain_read_v1: R('Chain read (AI narrative)', 3, { market: false }),
   desk_shared_reads_v1: L('Desk shared daily reads: the deep read of each market, one per market per London day, written by the first desk user to press the button (js/deskSharedReads.js)', 14, { market: false }),

@@ -64,7 +64,7 @@ export const DERIVED = {
     {
      "file": "cpi.html",
      "exists": true,
-     "lastModified": "2026-12-23",
+     "lastModified": "2026-12-25",
      "hub": [
       "macro"
      ]
@@ -770,7 +770,6 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/macroSubtabs.js",
-     "js/terminal/moneyGlobeFlows.js",
      "js/terminal/moreBoards.js",
      "js/terminal/regimeBoardView.js"
     ],
@@ -1564,6 +1563,7 @@ export const DERIVED = {
      "js/terminal/movedWhyView.js",
      "js/terminal/ratesBoardCore.js",
      "js/terminal/ratesBoardView.js",
+     "js/terminal/replayViz.js",
      "js/terminal/spreadsDerived.js",
      "js/terminal/spreadsLibrary.js",
      "js/terminal/terminalTabs.js",
@@ -5368,7 +5368,6 @@ export const DERIVED = {
      "js/terminal/asofClock.js",
      "js/terminal/commandCore.js",
      "js/terminal/eventReplay.js",
-     "js/terminal/flagStrip.js",
      "js/terminal/ghostWalk.js",
      "js/terminal/jarvisFilmCore.js",
      "js/terminal/kchartCore.js",
@@ -5377,6 +5376,7 @@ export const DERIVED = {
      "js/terminal/linkedSelection.js",
      "js/terminal/oiDrill.js",
      "js/terminal/oiTime.js",
+     "js/terminal/replayCorrDraw.js",
      "js/terminal/replayFedDraw.js",
      "js/terminal/replayLink.js",
      "js/terminal/replayPlayer.js",
@@ -5387,6 +5387,7 @@ export const DERIVED = {
      "js/terminal/replayViz.js",
      "js/terminal/sinceLast.js",
      "js/terminal/smileView.js",
+     "js/terminal/snapshotBlocks.js",
      "js/terminal/spreadsView.js",
      "js/terminal/terminalFeel.js",
      "js/terminal/terminalTabs.js"
@@ -5802,7 +5803,7 @@ export const DERIVED = {
   }
  },
  "unclassified": [],
- "rootPageCount": 287,
+ "rootPageCount": 288,
  "packFeeds": 121,
  "generatedAt": "2026-12-25"
 };

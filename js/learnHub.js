@@ -1,0 +1,131 @@
+// js/learnHub.js: the Education hub's list of what there is to learn from, and who may open it. Pure: no fetch, no env (the one fs helper is handed its
+// reader). Page: learn.html. Routes: GET/POST /api/learn-hub (server.js). Tests: js/learnHub.test.mjs.
+//
+// Two kinds of reader:
+//   owner    the main login, or the Theory Lab owner login: sees every item, and the main login flips the switches.
+//   learner  the shared education password: sees and opens only what is switched on.
+// Switches live in KV learn_hub_access_v1 ({ [id]: true|false, updatedAt }); an id with no saved switch uses `on` below. `on: true` is only for pages the
+// education login could already open when the hub was made (2026-12-25), so the hub changed nothing for a learner until the owner flipped a switch.
+// `lock` = never shown to a learner and has no switch, with the reason the owner reads (the library keeps its own login rule, _libAuthOk in server.js). `idea` = not built: only the owner sees it.
+// `at` = the page addresses an item covers (exact, or a folder ending in "/"). An item switched off is a 404 for a learner, not just a missing card.
+
+export const LEARN_ACCESS_KV = 'learn_hub_access_v1';
+
+export const TRACKS = [
+  { id: 'start', name: 'Find your feet', blurb: 'What this is, where to begin, and the stories behind the ideas.' },
+  { id: 'ideas', name: 'Learn the ideas', blurb: 'The maths, the statistics and how markets fit together, from scratch.' },
+  { id: 'judge', name: 'Train your judgement', blurb: 'Make a call before you see the answer. Find out how often you are right.' },
+  { id: 'desk', name: 'Sit at the desk', blurb: 'Watch real past days unfold the way a trading desk saw them.' },
+  { id: 'risk', name: 'Protect your money', blurb: 'What to check before a trade, and what to write down after it.' },
+  { id: 'build', name: 'Build and test', blurb: 'Turn an idea into rules, then find out honestly whether it holds up.' },
+  { id: 'ref', name: 'Look things up', blurb: 'Symbols, formulas and source material.' },
+  { id: 'next', name: 'In the workshop', blurb: 'Ideas that are not built yet. Only you can see these.' },
+];
+
+const T = '/theory-lab/', DESK = "Uses the desk's own data and verdicts";
+export const ITEMS = [
+  { id: 'start', track: 'start', title: 'Start here', blurb: 'How the Theory Lab works and where to begin.', href: T + 'start.html', at: [T + 'index.html', T + 'start.html'], on: true, art: 'path' },
+  { id: 'watch', track: 'start', title: 'Watch it', blurb: 'Ideas drawn step by step on a whiteboard.', href: T + 'watch.html', at: [T + 'watch.html'], on: true, art: 'draw' },
+  { id: 'stories', track: 'start', title: 'Stories', blurb: 'Crashes, squeezes and bank runs, and what each one taught.', href: T + 'stories.html', at: [T + 'stories.html'], on: true, art: 'crash' },
+
+  { id: 'lessons', track: 'ideas', title: 'Theory Lab lessons', blurb: 'Every lesson, grouped by subject.', href: T + 'hub.html', at: [T + 'hub.html', T + 'lessons/'], on: true, art: 'fit' },
+  { id: 'tree', track: 'ideas', title: 'Skill tree', blurb: 'Pick a route and work through it in order.', href: T + 'tree.html', at: [T + 'tree.html', T + 'paths.html'], on: true, art: 'tree' },
+
+  { id: 'practice', track: 'judge', title: 'Practice Lab', blurb: 'One real situation a day. Commit, then see what happened.', href: T + 'practice.html', at: [T + 'practice.html'], on: true, art: 'target' },
+  { id: 'errors', track: 'judge', title: 'Spot the error', blurb: 'Working that looks right and is not. Find the mistake.', href: T + 'errors.html', at: [T + 'errors.html'], on: true, art: 'error' },
+  { id: 'evidence-game', track: 'judge', title: 'Believe It or Bin It', blurb: 'Read a trading claim. Decide whether the test backed it.', href: '/evidence-game.html', at: ['/evidence-game.html'], warn: 'Shows verdicts from your Evidence Book.', art: 'cards' },
+  { id: 'courtroom', track: 'judge', title: 'The Courtroom', blurb: 'A study goes on trial. Hear both sides, then the verdict.', href: '/courtroom.html', at: ['/courtroom.html'], warn: 'Loads your whole Evidence Book, and the Papers tab reads your private library.', art: 'scales' },
+  { id: 'tape', track: 'judge', title: 'Reading the tape', blurb: 'Real days from the desk board. Read them before the reveal.', href: T + 'market-reading.html', at: [T + 'market-reading.html'], lock: DESK, art: 'bars' },
+
+  { id: 'replay', track: 'desk', title: 'Replay a real day', blurb: 'Trade a famous day bar by bar, knowing only what they knew.', href: T + 'replay.html', at: [T + 'replay.html'], lock: 'Plays back price data licensed to you', art: 'candles' },
+  { id: 'morning-sim', track: 'desk', title: 'The Morning, Live', blurb: 'Sit in the room while the desk works through a real morning.', href: '/morning-sim.html', at: ['/morning-sim.html'], warn: "Shows stored desk runs, including your analysts' views.", art: 'screens' },
+  { id: 'morning-replay', track: 'desk', title: 'The Morning, Replayed', blurb: 'The same morning, one scene at a time, at your own pace.', href: '/morning-replay.html', at: ['/morning-replay.html'], warn: "Shows stored desk runs, including your analysts' views.", art: 'steps' },
+  { id: 'desk-day', track: 'desk', title: 'Desk Day', blurb: 'One past session, with the news that moved it as it landed.', href: '/desk-day.html', at: ['/desk-day.html'], warn: 'Uses your price and economic data.', art: 'day' },
+  { id: 'radio', track: 'desk', title: 'Market Radio', blurb: 'Hear the live session as sound.', href: '/market-radio.html', at: ['/market-radio.html'], warn: 'Uses your live price feed.', art: 'wave' },
+  { id: 'oracle', track: 'desk', title: 'The Oracle Ledger', blurb: 'Dated market calls, and what happened next.', href: '/oracle-ledger.html', at: ['/oracle-ledger.html'], lock: 'It names the people who made the calls, and its data is already for your main login only', art: 'ledger' },
+
+  { id: 'checklist', track: 'risk', title: 'Pre-trade checklist', blurb: 'Two minutes of questions before any position.', href: T + 'checklist.html', at: [T + 'checklist.html'], on: true, art: 'check' },
+  { id: 'journal', track: 'risk', title: 'Trade journal', blurb: 'Log trades, and learn which ideas actually pay.', href: T + 'journal.html', at: [T + 'journal.html'], on: true, art: 'ledger' },
+  { id: 'challenge', track: 'risk', title: 'Challenge Run', blurb: 'A prop-firm challenge on real past days. One breach ends it.', href: '/challenge-run.html', at: ['/challenge-run.html'], warn: 'Plays back your price data.', art: 'limit' },
+  { id: 'cap-risk', track: 'risk', title: 'Project: a risk report', blurb: 'One page on what a portfolio holds and what could break it.', href: T + 'capstone-risk.html', at: [T + 'capstone-risk.html'], on: true, art: 'fan' },
+
+  { id: 'cap-systems', track: 'build', title: 'Project: test one strategy', blurb: 'From written idea to verdict, so someone else would believe it.', href: T + 'capstone-systems.html', at: [T + 'capstone-systems.html'], on: true, art: 'flask' },
+  { id: 'cap-vol', track: 'build', title: 'Project: a weekly vol read', blurb: 'What the options market expects this week.', href: T + 'capstone-vol.html', at: [T + 'capstone-vol.html'], lock: DESK, art: 'fan' },
+  { id: 'cap-macro', track: 'build', title: 'Project: a morning macro read', blurb: 'Ask each market its own question, then write it up.', href: T + 'capstone-macro.html', at: [T + 'capstone-macro.html'], lock: DESK, art: 'bars' },
+  { id: 'galaxy', track: 'build', title: 'The Evidence Galaxy', blurb: 'Every test we have logged, as a star you can fly to.', href: '/evidence-galaxy.html', at: ['/evidence-galaxy.html'], warn: 'Loads your whole Evidence Book.', art: 'stars' },
+
+  { id: 'glossary', track: 'ref', title: 'Notation glossary', blurb: 'What every symbol means, in plain words.', href: T + 'glossary.html', at: [T + 'glossary.html'], on: true, art: 'sigma' },
+  { id: 'cheatsheet', track: 'ref', title: 'Cheat sheet', blurb: 'Key formulas and takeaways, ready to print.', href: T + 'cheatsheet.html', at: [T + 'cheatsheet.html'], on: true, art: 'check' },
+  { id: 'library', track: 'ref', title: 'Research library', blurb: 'Papers to search, read and listen to.', href: '/library.html', at: [], lock: 'The papers are copyrighted. Its own address still opens with the education password, as before', art: 'books' },
+  { id: 'cog', track: 'ref', title: 'COG hub', blurb: 'Course notes and the COG case study.', href: '/cog/hub.html', at: [], lock: 'Built from a paid course and your own systems', art: 'path' },
+
+  { id: 'idea-ghost', track: 'next', title: 'Meet Your Ghost', blurb: 'Make some trades. We build a copy of you and let it loose on 20 years of markets.', idea: true, art: 'ghost' },
+  { id: 'idea-prophet', track: 'next', title: 'The Perfect Prophet', blurb: 'Six correct calls in a row. Then you find out how it was done.', idea: true, art: 'eye' },
+  { id: 'idea-tank', track: 'next', title: 'The Tank', blurb: 'A living market of little traders. Drop in a strategy, then let others copy it.', idea: true, art: 'tank' },
+  { id: 'idea-wall', track: 'next', title: 'You Are the Wall', blurb: 'Play the dealer who has to hedge, and find out where levels come from.', idea: true, art: 'limit' },
+  { id: 'idea-thousand', track: 'next', title: 'A Thousand Yous', blurb: 'One day, the same decisions, a thousand different runs of luck.', idea: true, art: 'fan' },
+  { id: 'idea-builder', track: 'next', title: 'System builder', blurb: 'Snap data and analysis into a system. The beginner wireframe opens here.', idea: true, href: '/plans/mockups/backtest-generator/beginner-guided.html', art: 'blocks' },
+];
+
+const BY = new Map(ITEMS.map(i => [i.id, i]));
+export const switchable = i => !i.lock && !i.idea;
+export const isOn = (i, saved) => switchable(i) && (typeof saved?.[i.id] === 'boolean' ? saved[i.id] : !!i.on);
+
+/** What a session is sent. A learner gets only what is on, and none of the owner's notes. */
+export function hubFor(role, saved = {}) {
+  const items = ITEMS.filter(i => role === 'owner' || isOn(i, saved)).map(i => {
+    const o = { id: i.id, track: i.track, title: i.title, blurb: i.blurb, href: i.href ?? null, art: i.art };
+    if (role === 'owner') Object.assign(o, { on: isOn(i, saved), lock: i.lock ?? null, warn: i.warn ?? null, idea: !!i.idea });
+    return o;
+  });
+  return { tracks: TRACKS.filter(t => items.some(i => i.track === t.id)), items };
+}
+
+/** The switches in a POST body: known, switchable ids with a real boolean. Anything else is refused whole. */
+export function cleanSwitches(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body) || !Object.keys(body).length) return { ok: false, error: 'send { id: true|false }' };
+  for (const [k, v] of Object.entries(body)) {
+    const i = BY.get(k);
+    if (!i || !switchable(i)) return { ok: false, error: `not a switch: ${String(k).slice(0, 40)}` };
+    if (typeof v !== 'boolean') return { ok: false, error: `${k} must be true or false` };
+  }
+  return { ok: true, clean: { ...body } };
+}
+
+/** One spelling per page: decoded, no double slashes or "..", with its .html. null when it cannot be read as a plain path. */
+export function pagePath(p) {
+  let s; try { s = decodeURIComponent(String(p)); } catch { return null; }
+  s = s.replace(/\\/g, '/').replace(/\/{2,}/g, '/');
+  if (s.includes('\0') || s.split('/').some(x => x === '..' || x === '.')) return null;
+  if (s.endsWith('/')) return s + 'index.html';
+  return /\.[a-z0-9]+$/i.test(s) ? s : s + '.html';
+}
+/** The item a page belongs to, or null when the hub has no rule for it. */
+export function itemAt(p) {
+  const s = pagePath(p)?.toLowerCase(); if (!s) return null;
+  return ITEMS.find(i => i.at?.some(a => (a.endsWith('/') ? s.startsWith(a) : s === a))) ?? null;
+}
+export const isMainZone = i => !!i.at?.length && !i.at[0].startsWith('/theory-lab/');
+
+/** Every local .js/.css/.json file a page loads, followed through imports: the only files a learner's cookie opens beside the page itself. `read(path)` returns text or null. */
+export function assetsOf(page, read) {
+  const seen = new Set(), todo = [page];
+  while (todo.length) {
+    const f = todo.pop(), src = read(f); if (src == null) continue;
+    const dir = f.slice(0, f.lastIndexOf('/') + 1), html = f.endsWith('.html');
+    const found = html ? [...src.matchAll(/(?:src|href)=["']([^"']+)["']|(?:from|import)\s*\(?\s*["']([^"']+)["']|:\s*["'](\.{0,2}\/[^"']+\.js)["']/g)].map(m => m[1] ?? m[2] ?? m[3])
+      : /\.m?js$/.test(f) ? [...src.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g)].map(m => m[1]) : [];
+    for (const u of found) {
+      if (/^(?:[a-z]+:|\/\/|#)/i.test(u)) continue;
+      const abs = new URL(u.split(/[?#]/)[0], 'http://x' + (u.startsWith('/') ? '/' : dir)).pathname;
+      if (/\.(?:m?js|css|json|svg|png|woff2)$/i.test(abs) && !seen.has(abs)) { seen.add(abs); todo.push(abs); }
+    }
+  }
+  return seen;
+}
+
+/** A dashboard page as a learner gets it: a way back to the hub, and links they cannot open turned into plain text (js/learnFrame.js). */
+export function learnerPage(html, openPaths) {
+  const tag = `<script src="/js/learnFrame.js" data-open="${openPaths.join(' ')}" defer></script>`;
+  return /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, () => tag + '</body>') : html + tag;
+}
