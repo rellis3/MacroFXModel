@@ -350,7 +350,7 @@ export const AGENTS = [
   }),
   A('trade-watcher', 'Trade watcher', 'Desk', {
     purpose: 'Alerts when a card reaches its entry zone, first target or invalidation. Plain code: no model call. Context, not an order.',
-    trigger: 'Every few minutes while the market is open.', reads: ['the book\'s cards', 'live prices'], writes: ['Telegram alerts'], links: [L('Desk Office', 'desk-office.html')],
+    trigger: 'Every few minutes while the market is open.', reads: ['the book\'s cards', 'live prices'], writes: ['Telegram alerts (off unless switched on)'], links: [L('Desk Office', 'desk-office.html')],
   }),
   A('chief-of-staff', 'Chief of staff', 'Desk', {
     purpose: 'Sends one short Telegram note in the morning (after the book) and one in the evening (after the score) summing up the Desk Office. No model call.',
@@ -527,7 +527,7 @@ export const EDGES = [
   E('book', 'session-update', 'morning book'),
   E('news-wire', 'session-update', 'headlines', 'data', { optional: true }),
   E('book', 'trade-watcher', 'cards'),
-  E('trade-watcher', 'telegram', 'zone alerts'),
+  E('trade-watcher', 'telegram', 'zone alerts, off unless switched on'),
   E('book', 'chief-of-staff', 'the book'),
   E('score', 'chief-of-staff', 'the score'),
   E('chief-of-staff', 'telegram', 'morning + evening note'),

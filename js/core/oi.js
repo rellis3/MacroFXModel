@@ -93,7 +93,7 @@ export async function rawDayDates(kv, { archivedDates = null, cmdty = false } = 
 }
 
 /** One market's fields from the store row; plus `gamma`, the one gamma state (and `regime`, its old code). The levels and days to expiry are the main expiry's own: placed on the future
- *  it settles into (js/oiExpiryBasis.js), `rollNote` in words when that differs from the quote's future or cannot be told. The stored row, which the bots read, is not changed. */
+ *  it settles into (js/oiExpiryBasis.js), `rollNote` in words when that differs from the quote's future or cannot be told. The stored row is not changed. */
 export function marketOf(key, row, now = Date.now()) {
   const gamma = gammaStateOf(key, row, { now }), src = { ...row, pair: row.pair || key }, r = oiExpiryBasis(src), v = { ...oiPlacedByFuture(src, r), pair: row.pair, futures: row.futures, basis: row.basis };
   return {

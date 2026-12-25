@@ -31741,7 +31741,7 @@ app.get('/api/oi-store', async (req, res) => {
     }
     const { gammaStateOf } = await import('./js/gammaState.js');
     for (const [key, stored] of Object.entries(store || {})) {
-      // drawn from here only: each expiry's levels on the future it settles into (js/oiExpiryBasis.js). The bots read the stored record, not this route
+      // drawn from here only: each expiry's levels on the future it settles into (js/oiExpiryBasis.js). The bots' plans apply the same move (oiForBots)
       const inst = stored && typeof stored === 'object' && !Array.isArray(stored) ? (store[key] = { ..._oiPlaced({ ...stored, pair: stored.pair || key }) }) : stored;
       if (inst && typeof inst === 'object') inst.gamma = gammaStateOf(key, stored);      // the site's one gamma read (2026-12-24): Helix's gamma pictures read this route
       if (inst && typeof inst === 'object'

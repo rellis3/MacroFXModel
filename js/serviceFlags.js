@@ -266,7 +266,7 @@ export const SERVICES = [
     feeds: 'Telegram (tgMaster.chiefOfStaff); POST /api/desk-cos/send?which=morning|evening. Writes desk_cos_<date>. Off = no notes; everything stays in the Desk Office.' },
   { id: 'tradeWatch', where: 'server', label: 'Desk trade watcher: each card\'s entry zone, first target and invalidation against live prices (plans/DESK_ANALYST_PIPELINE.md, agent 18, §9u)',
     cadence: 'every 2 min on weekdays 07:00-21:00 London: one OANDA pricing call for the live cards; no model call', cost: 'low', lean: false, on: true,
-    feeds: '/api/trade-watch; Telegram (tgMaster.tradeWatch). Writes desk_trade_watch_<date> on each event. Each event fires once per card per day. Off = no alerts; the book is unchanged.' },
+    feeds: '/api/trade-watch; Telegram only when tgMaster.tradeWatch is switched on (off by default since 2026-12-25). Writes desk_trade_watch_<date> on each event. Each event fires once per card per day. Off = no alerts; the book is unchanged.' },
   { id: 'marketLive', where: 'server', label: 'Desk Terminal live layer: every market on the book against live prices, move since the open in u, the day\'s range, lines touched, currency strength (js/marketLive.js)',
     cadence: 'every minute while the FX week is open: one OANDA pricing call; M1 bars since 00:00 London and 20 daily bars for the indices and gold once a day; the position-book store every 20 min; no model call', cost: 'low', lean: false, on: true,
     feeds: '/api/market-live (the terminal polls it every minute); Telegram (tgMaster.liveLayer) nudges; writes market_live_day_<date> once at 21:05 London. Off = the cards show the morning view only.' },
