@@ -68,6 +68,7 @@ export const STORES = {
   helix_published_v1: L('H.E.L.I.X. broadcasts published to YouTube (and podcast episodes), deduped by id', 3),
   bank_credit_v1: L('BIS bank-credit snapshot + release dates', 5),
   world_rates_last_v1: L('Last good BIS world policy rates (shown when BIS is down)', 5),
+  fair_value_last_v1: L('Last good BIS real exchange rates, the fair-value board (shown when BIS is down)', 5),
   hmm_hourly_v1: R('Hourly market-state log (quiet/active per pair)', 2),
   newsletter_archive_v1: L('Newsletter archive (issues + range-calibration score)', 3, { market: false }),
   funding_read_v1: L('Funding & leverage daily read record', 5),

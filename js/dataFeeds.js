@@ -283,7 +283,7 @@ const HAND_FEEDS = [
     details: 'js/emGauges.js: 1/5/20-day moves, 20-day vol, z of the 5-day move; EM stress = mean z of MXN and ZAR.', refresh: 'On request, cached 2h in memory.', store: '_emCache (memory)', endpoints: ['/api/em-gauges'], hosts: [] },
   { id: 'fair_value', name: 'Fair value (real effective exchange rates)', provider: 'BIS (WS_EER)', category: 'crossasset',
     purpose: 'How far each currency sits from its own 20-year real-effective-rate average: the slow anchor for a fair-value view.',
-    details: 'js/globalBoards.js fairValue; keyless SDMX CSV, real broad basket, monthly, 16 currencies.', refresh: 'On request, cached 24h.', store: '_mb (memory)', endpoints: ['/api/fair-value'], hosts: ['stats.bis.org'] },
+    details: 'js/globalBoards.js fairValue; keyless SDMX CSV, real broad basket, monthly, 16 currencies; the data.bis.org bulk file when the API is down.', refresh: 'On request, cached 24h; when BIS is down the last good copy is served and BIS is retried every 30 min.', store: 'KV fair_value_last_v1', endpoints: ['/api/fair-value'], hosts: ['stats.bis.org', 'data.bis.org'] },
   { id: 'leading_indicators', name: 'OECD leading indicators', provider: 'OECD (DF_CLI)', category: 'macro',
     purpose: 'Composite leading indicators for the G10, China and the big EMs: whose economy is turning up or down, by cycle phase.',
     details: 'js/globalBoards.js cliBoard; keyless SDMX CSV (the service refuses browser-like user agents).', refresh: 'On request, cached 24h.', store: '_mb (memory)', endpoints: ['/api/leading-indicators'], hosts: ['sdmx.oecd.org'] },

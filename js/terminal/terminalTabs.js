@@ -718,7 +718,7 @@ function pairFair(n, fv) {
   if (!fv?.ok) { box.innerHTML = `<div class="lbl">Fair value</div><p class="muted">${h(fv?.error ?? 'No BIS fair-value board.')}</p>`; return; }
   const rows = ccys.map(c => [c, (fv.rows ?? []).find(r => r.ccy === c)]);
   box.innerHTML = `<div class="lbl">Fair value · both legs</div>${rows.map(([c, r]) => (r ? `<div class="tt-row"><b style="min-width:44px">${FLAG[c] ?? ''} ${c}</b><span class="chip ${r.devPct > 5 ? 'dn' : r.devPct < -5 ? 'up' : ''}">${h(r.label)}</span><span class="mono ${r.devPct > 0 ? 'dn' : 'up'}">${sg(r.devPct, 1)}%</span><span class="w">vs ${Math.round(r.years)}y avg · 12m ${sg(r.chg12m, 1)}%</span><span style="flex-basis:100%">${spk(r.spark, 260, 30, r.devPct > 0 ? 'var(--dn)' : 'var(--up)')}</span></div>` : `<div class="tt-row"><b>${c}</b><span class="muted">no BIS row</span></div>`)).join('')}
-<p class="tt-note">BIS real effective exchange rate against its own average (${h(fv.asOf ?? '')}): a slow anchor, not timing. ${legs?.[0] ? 'Rich base and cheap quote is the stretched side of the pair.' : ''}</p>`;
+<p class="tt-note">BIS real effective exchange rate against its own average (${h(fv.asOf ?? '')}${fv.savedCopy ? `; BIS is not answering, copy saved ${h(String(fv.fetchedAt ?? '').slice(0, 10))}` : ''}): a slow anchor, not timing. ${legs?.[0] ? 'Rich base and cheap quote is the stretched side of the pair.' : ''}</p>`;
 }
 async function pairPos(n) {
   const box = el('tt-p-pos'); if (!box) return;

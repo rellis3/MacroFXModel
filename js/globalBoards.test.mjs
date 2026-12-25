@@ -1,11 +1,18 @@
 // Tests for js/globalBoards.js.   node js/globalBoards.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parseEer, parseOecdCli, fairValue, cliBoard, parseRbaI2, monthly, commodityFx, realisedVol, carryVol, sessionHeat, ratioBoard, PAIRS, csvRows } from './globalBoards.js';
+import { parseEer, parseEerBulk, parseOecdCli, fairValue, cliBoard, parseRbaI2, monthly, commodityFx, realisedVol, carryVol, sessionHeat, ratioBoard, PAIRS, csvRows } from './globalBoards.js';
 
 const FX = f => fs.readFileSync(new URL(`../tests/fixtures/global_boards/${f}`, import.meta.url), 'utf8');
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 
+t('BIS bulk file: monthly real broad rows only, in the same shape as the API answer', () => {
+  const by = parseEerBulk(['FREQ,Frequency,EER_TYPE,Type,EER_BASKET,Basket,REF_AREA,Reference area,Series,1999-12,2000-01,2000-02,2000-02-01',
+    'M,Monthly,R,Real,B,"Broad (64 economies)",US,United States,"x, y",90,100.1,101.2,', 'M,Monthly,N,Nominal,B,Broad,US,United States,x,90,1,1,', 'M,Monthly,R,Real,N,Narrow,US,United States,x,90,2,2,',
+    'M,Monthly,R,Real,B,Broad,JP,Japan,x,80,NaN,70.5,', 'D,Daily,R,Real,B,Broad,GB,United Kingdom,x,,,,99', 'M,Monthly,R,Real,B,Broad,AR,Argentina,x,1,2,3,'].join('\r\n'));
+  assert.deepEqual(by, { US: [{ period: '2000-01', value: 100.1 }, { period: '2000-02', value: 101.2 }], JP: [{ period: '2000-02', value: 70.5 }] });
+  assert.throws(() => parseEerBulk('a,b\n1,2'), /unexpected header/);
+});
 t('the 28 pairs in market order', () => {
   assert.equal(PAIRS.length, 28); const ids = PAIRS.map(p => p.id);
   for (const x of ['EURUSD', 'GBPJPY', 'AUDNZD', 'USDCAD', 'CADCHF', 'CHFJPY', 'NZDCAD']) assert.ok(ids.includes(x), x);

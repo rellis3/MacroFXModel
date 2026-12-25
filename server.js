@@ -339,7 +339,7 @@ import { EM_PAIRS as _EM_PAIRS, emGauges as _emBuild } from './js/emGauges.js';
 import { yieldBoard as _mbYields, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress, overnightToPolicy as _mbOvernightToPolicy } from './js/marketBoards.js';   // §9ag
 import { fetchBund as _yfBund, fetchJgbBoth as _yfJgb, fetchCanada as _yfCanada, fetchAustralia as _yfAustralia, parseValet as _yfValet } from './js/yieldFeeds.js';
 import { updateHist as _osHist, skewBoard as _osBoard } from './js/optionsSkew.js';
-import { parseEer as _gbEer, fairValue as _gbFair, parseOecdCli as _gbCli, cliBoard as _gbCliBoard, parseRbaI2 as _gbRba, monthly as _gbMonthly, commodityFx as _gbCommodity, carryVol as _gbCarry, sessionHeat as _gbHeat, ratioBoard as _gbRatio, PAIRS as _GB_PAIRS } from './js/globalBoards.js';
+import { parseEer as _gbEer, parseEerBulk as _gbEerBulk, EER_BULK_URL as _GB_EER_BULK, FAIR_AREAS as _GB_FV_AREAS, FAIR_FROM as _GB_FV_FROM, FAIR_KV as _GB_FV_KV, fairValue as _gbFair, parseOecdCli as _gbCli, cliBoard as _gbCliBoard, parseRbaI2 as _gbRba, monthly as _gbMonthly, commodityFx as _gbCommodity, carryVol as _gbCarry, sessionHeat as _gbHeat, ratioBoard as _gbRatio, PAIRS as _GB_PAIRS } from './js/globalBoards.js';
 import { reviewSystem as _svReview, reviewText as _svText, validatePostmortem as _svValidate } from './js/systemReview.js';   // §9ad
 import { CATALOGUE as _SYS_CATALOGUE, coverage as _sysCoverage, catalogueText as _sysCatalogueText } from './js/systemCatalogue.js';
 import { harnessChecklist as _vdChecklist, validateReview as _vdValidateReview } from './js/validationDesk.js';   // Phase 26
@@ -9312,10 +9312,20 @@ app.get('/api/terminal/stress-snap', async (_req, res) => {
 // a browser-like User-Agent makes the OECD's SDMX service answer 500, so this one names itself plainly
 const _gbText = (url, ms = 60_000) => _osFetch(url, { headers: { 'User-Agent': 'MacroFXDashboard/1.0' }, timeoutMs: ms });   // BIS and OECD through the official-statistics service; error text '<host> HTTP <status>' as before
 const _gbD1 = async (sym, n) => (await _btFetchD1(sym, n)).sort((a, b) => (a.date < b.date ? -1 : 1)).map(b => ({ date: b.date, close: b.close }));
-_mbRoute('/api/fair-value', 'fairvalue', 24, async () => {
-  const csv = await _gbText(_osUrls.bis('WS_EER', 'M.R.B.US+XM+GB+JP+AU+NZ+CA+CH+CN+NO+SE+MX+ZA+BR+IN+KR', 'startPeriod=2000-01&format=csv'), 90_000);
-  const b = _gbFair(_gbEer(csv)); return { ok: b.rows.length > 0, fetchedAt: new Date().toISOString(), source: 'BIS WS_EER (real, broad, monthly)', ...b };
+// The API, then BIS's bulk file, then the last good answer (KV fair_value_last_v1) with its own date: the same way as the world's policy rates (js/worldRates.js lastGood).
+const _fvRead = _wrLastGood({
+  ttlMs: 24 * 3600e3,
+  build: async () => {
+    let by, viaBulk = false;
+    try { by = _gbEer(await _gbText(_osUrls.bis('WS_EER', `M.R.B.${_GB_FV_AREAS.join('+')}`, `startPeriod=${_GB_FV_FROM}&format=csv`), 90_000)); }
+    catch (e) { by = await _osFetch(_GB_EER_BULK, { as: 'buffer', timeoutMs: 60_000, label: 'BIS bulk HTTP' }).then(z => _gbEerBulk(_zipReadEntry(z, /\.csv$/i).data.toString('utf8'))).catch(e2 => { throw new Error(`${e.message}; ${e2.message}`); }); viaBulk = true; }
+    const b = _gbFair(by); if (!b.rows.length) throw new Error('BIS sent no exchange-rate indices');   // never save an empty answer over a good one
+    return { ok: true, fetchedAt: new Date().toISOString(), source: `BIS WS_EER (real, broad, monthly)${viaBulk ? ', from the bulk file: the API was down' : ''}`, ...(viaBulk ? { viaBulk } : {}), ...b };
+  },
+  load: async () => { const raw = await kv.get(_GB_FV_KV); return raw ? JSON.parse(raw) : null; },
+  save: data => kv.put(_GB_FV_KV, JSON.stringify(data)),
 });
+app.get('/api/fair-value', async (_req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await _fvRead()); } catch (e) { res.status(502).json({ ok: false, error: e.message }); } });
 // ── Short-term FX fair value (owner build item 4, 2026-11-04; js/fxFairValue.js). DESCRIPTION ONLY: tested walk-forward
 // as fx-short-term-fair-value (forge/FX_SHORT_TERM_FAIR_VALUE_PREREG.md, Evidence Book) and labelled with that verdict on
 // every page; nothing here feeds the desk, the briefs or the analysts as an impact.
