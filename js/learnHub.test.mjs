@@ -25,13 +25,13 @@ t('a learner starts with Theory Lab pages only, and never the owner notes', () =
 t('locked items and ideas never open for a learner, whatever is saved', () => {
   const all = Object.fromEntries(ITEMS.map(i => [i.id, true]));
   for (const i of hubFor('learner', all).items) assert.ok(switchable(id(i.id)));
-  assert.equal(isOn(id('library'), all), false); assert.equal(isOn(id('idea-ghost'), all), false);
+  assert.equal(isOn(id('library'), all), false); assert.equal(isOn(id('idea-builder'), all), false);
 });
 t('a saved switch wins over the default, both ways', () => {
   assert.equal(isOn(id('stories'), { stories: false }), false); assert.equal(isOn(id('desk-day'), { 'desk-day': true }), true); assert.equal(isOn(id('desk-day'), {}), false);
 });
 t('a bad POST is refused whole', () => {
-  for (const b of [null, [], {}, { nope: true }, { library: true }, { 'idea-ghost': true }, { stories: 'yes' }, { __proto__x: true }, { constructor: true }]) assert.equal(cleanSwitches(b).ok, false, JSON.stringify(b));
+  for (const b of [null, [], {}, { nope: true }, { library: true }, { 'idea-builder': true }, { stories: 'yes' }, { __proto__x: true }, { constructor: true }]) assert.equal(cleanSwitches(b).ok, false, JSON.stringify(b));
   assert.deepEqual(cleanSwitches({ stories: false }).clean, { stories: false });
 });
 t('one page, one answer, however it is spelled', () => {

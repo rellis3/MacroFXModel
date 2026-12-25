@@ -6,7 +6,7 @@
 //   learner  the shared education password: sees and opens only what is switched on.
 // Switches live in KV learn_hub_access_v1 ({ [id]: true|false, updatedAt }); an id with no saved switch uses `on` below. `on: true` is only for pages the
 // education login could already open when the hub was made (2026-12-25), so the hub changed nothing for a learner until the owner flipped a switch.
-// `lock` = never shown to a learner and has no switch, with the reason the owner reads (the library keeps its own login rule, _libAuthOk in server.js). `idea` = not built: only the owner sees it.
+// `lock` = never shown to a learner and has no switch, with the reason the owner reads (the library keeps its own login rule, _libAuthOk in server.js). `idea` = not built: only the owner sees it. A new education page starts off for learners: the owner turns it on.
 // `at` = the page addresses an item covers (exact, or a folder ending in "/"). An item switched off is a 404 for a learner, not just a missing card.
 
 export const LEARN_ACCESS_KV = 'learn_hub_access_v1';
@@ -19,7 +19,7 @@ export const TRACKS = [
   { id: 'risk', name: 'Protect your money', blurb: 'What to check before a trade, and what to write down after it.' },
   { id: 'build', name: 'Build and test', blurb: 'Turn an idea into rules, then find out honestly whether it holds up.' },
   { id: 'ref', name: 'Look things up', blurb: 'Symbols, formulas and source material.' },
-  { id: 'next', name: 'In the workshop', blurb: 'Ideas that are not built yet. Only you can see these.' },
+  { id: 'next', name: 'In the workshop', blurb: 'Not built yet. Only you can see this.' },
 ];
 
 const T = '/theory-lab/', DESK = "Uses the desk's own data and verdicts";
@@ -30,9 +30,12 @@ export const ITEMS = [
 
   { id: 'lessons', track: 'ideas', title: 'Theory Lab lessons', blurb: 'Every lesson, grouped by subject.', href: T + 'hub.html', at: [T + 'hub.html', T + 'lessons/'], on: true, art: 'fit' },
   { id: 'tree', track: 'ideas', title: 'Skill tree', blurb: 'Pick a route and work through it in order.', href: T + 'tree.html', at: [T + 'tree.html', T + 'paths.html'], on: true, art: 'tree' },
+  { id: 'wall', track: 'ideas', title: 'You Are the Wall', blurb: 'Play the dealer who has to trade, and see where price levels are said to come from.', href: '/wall.html', at: ['/wall.html'], art: 'limit' },
 
   { id: 'practice', track: 'judge', title: 'Practice Lab', blurb: 'One real situation a day. Commit, then see what happened.', href: T + 'practice.html', at: [T + 'practice.html'], on: true, art: 'target' },
+  { id: 'ghost', track: 'judge', title: 'Meet Your Ghost', blurb: 'Answer 20 charts. We build a copy of you and let it loose on 27 years of markets.', href: '/ghost.html', at: ['/ghost.html'], art: 'ghost' },
   { id: 'errors', track: 'judge', title: 'Spot the error', blurb: 'Working that looks right and is not. Find the mistake.', href: T + 'errors.html', at: [T + 'errors.html'], on: true, art: 'error' },
+  { id: 'prophet', track: 'judge', title: 'The Perfect Prophet', blurb: 'Six correct calls in a row. Then you find out how it was done.', href: '/prophet.html', at: ['/prophet.html'], art: 'eye' },
   { id: 'evidence-game', track: 'judge', title: 'Believe It or Bin It', blurb: 'Read a trading claim. Decide whether the test backed it.', href: '/evidence-game.html', at: ['/evidence-game.html'], warn: 'Shows verdicts from your Evidence Book.', art: 'cards' },
   { id: 'courtroom', track: 'judge', title: 'The Courtroom', blurb: 'A study goes on trial. Hear both sides, then the verdict.', href: '/courtroom.html', at: ['/courtroom.html'], warn: 'Loads your whole Evidence Book, and the Papers tab reads your private library.', art: 'scales' },
   { id: 'tape', track: 'judge', title: 'Reading the tape', blurb: 'Real days from the desk board. Read them before the reveal.', href: T + 'market-reading.html', at: [T + 'market-reading.html'], lock: DESK, art: 'bars' },
@@ -45,11 +48,13 @@ export const ITEMS = [
   { id: 'oracle', track: 'desk', title: 'The Oracle Ledger', blurb: 'Dated market calls, and what happened next.', href: '/oracle-ledger.html', at: ['/oracle-ledger.html'], lock: 'It names the people who made the calls, and its data is already for your main login only', art: 'ledger' },
 
   { id: 'checklist', track: 'risk', title: 'Pre-trade checklist', blurb: 'Two minutes of questions before any position.', href: T + 'checklist.html', at: [T + 'checklist.html'], on: true, art: 'check' },
+  { id: 'thousand', track: 'risk', title: 'A Thousand Yous', blurb: 'One day, the same decisions, a thousand different runs of luck.', href: '/thousand.html', at: ['/thousand.html'], art: 'fan' },
   { id: 'journal', track: 'risk', title: 'Trade journal', blurb: 'Log trades, and learn which ideas actually pay.', href: T + 'journal.html', at: [T + 'journal.html'], on: true, art: 'ledger' },
   { id: 'challenge', track: 'risk', title: 'Challenge Run', blurb: 'A prop-firm challenge on real past days. One breach ends it.', href: '/challenge-run.html', at: ['/challenge-run.html'], warn: 'Plays back your price data.', art: 'limit' },
   { id: 'cap-risk', track: 'risk', title: 'Project: a risk report', blurb: 'One page on what a portfolio holds and what could break it.', href: T + 'capstone-risk.html', at: [T + 'capstone-risk.html'], on: true, art: 'fan' },
 
   { id: 'cap-systems', track: 'build', title: 'Project: test one strategy', blurb: 'From written idea to verdict, so someone else would believe it.', href: T + 'capstone-systems.html', at: [T + 'capstone-systems.html'], on: true, art: 'flask' },
+  { id: 'tank', track: 'build', title: 'The Tank', blurb: 'A living market of little traders. Drop in a strategy, then let others copy it.', href: '/tank.html', at: ['/tank.html'], art: 'tank' },
   { id: 'cap-vol', track: 'build', title: 'Project: a weekly vol read', blurb: 'What the options market expects this week.', href: T + 'capstone-vol.html', at: [T + 'capstone-vol.html'], lock: DESK, art: 'fan' },
   { id: 'cap-macro', track: 'build', title: 'Project: a morning macro read', blurb: 'Ask each market its own question, then write it up.', href: T + 'capstone-macro.html', at: [T + 'capstone-macro.html'], lock: DESK, art: 'bars' },
   { id: 'galaxy', track: 'build', title: 'The Evidence Galaxy', blurb: 'Every test we have logged, as a star you can fly to.', href: '/evidence-galaxy.html', at: ['/evidence-galaxy.html'], warn: 'Loads your whole Evidence Book.', art: 'stars' },
@@ -59,11 +64,6 @@ export const ITEMS = [
   { id: 'library', track: 'ref', title: 'Research library', blurb: 'Papers to search, read and listen to.', href: '/library.html', at: [], lock: 'The papers are copyrighted. Its own address still opens with the education password, as before', art: 'books' },
   { id: 'cog', track: 'ref', title: 'COG hub', blurb: 'Course notes and the COG case study.', href: '/cog/hub.html', at: [], lock: 'Built from a paid course and your own systems', art: 'path' },
 
-  { id: 'idea-ghost', track: 'next', title: 'Meet Your Ghost', blurb: 'Make some trades. We build a copy of you and let it loose on 20 years of markets.', idea: true, art: 'ghost' },
-  { id: 'idea-prophet', track: 'next', title: 'The Perfect Prophet', blurb: 'Six correct calls in a row. Then you find out how it was done.', idea: true, art: 'eye' },
-  { id: 'idea-tank', track: 'next', title: 'The Tank', blurb: 'A living market of little traders. Drop in a strategy, then let others copy it.', idea: true, art: 'tank' },
-  { id: 'idea-wall', track: 'next', title: 'You Are the Wall', blurb: 'Play the dealer who has to hedge, and find out where levels come from.', idea: true, art: 'limit' },
-  { id: 'idea-thousand', track: 'next', title: 'A Thousand Yous', blurb: 'One day, the same decisions, a thousand different runs of luck.', idea: true, art: 'fan' },
   { id: 'idea-builder', track: 'next', title: 'System builder', blurb: 'Snap data and analysis into a system. The beginner wireframe opens here.', idea: true, href: '/plans/mockups/backtest-generator/beginner-guided.html', art: 'blocks' },
 ];
 

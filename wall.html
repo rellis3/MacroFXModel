@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>You Are the Wall</title>
+<!-- You Are the Wall: the player hedges options by hand, twice, on the same simulated news. No market data.
+     Maths: js/learn/core.js (tested). Card and access switch: js/learnHub.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/learn-lab.css">
+</head>
+<body>
+<header class="lab"><a href="/education-terminal.html" data-hub-back>← Education Terminal</a></header>
+<main>
+<h1>You are the wall</h1>
+<section id="intro">
+  <p>Traders talk about "walls": prices the market seems to stick to or bounce from. The story goes that the firms who deal in options cause them. So be one.</p>
+  <p>Customers have just bought options from you on 1,000 shares, at a price of 100. If the shares rise, you owe them money. To stay safe you trade the shares yourself, and the number you need keeps changing with the price.</p>
+  <p class="mute">Keep your shares close to the number you need for 40 seconds. That's the whole job. Then we'll show you what you did to the market.</p>
+  <div class="row"><button class="main" id="go">Start round 1</button></div>
+</section>
+<section class="stage" id="play" hidden>
+  <h2 id="rt"></h2>
+  <canvas id="cv" role="img" aria-label="Live price, with 100 marked"></canvas>
+  <canvas id="cg" style="margin-top:12px" role="img" aria-label="The shares you have against the shares you need"></canvas>
+  <div class="row"><button class="b-down hold" id="sell">Sell 40</button><button class="b-up hold" id="buy">Buy 40</button></div>
+  <p class="mute small" style="margin:12px 0 0">Hold a button down to keep going, or use the left and right arrow keys. Below zero means you have sold shares you will need to buy back.</p>
+</section>
+<section class="stage" id="between" hidden><h2>In round 1 you had to buy when it rose and sell when it fell</h2><p id="bx"></p><div class="row"><button class="main" id="two">Start round 2</button></div></section>
+<section class="stage" id="end" hidden>
+  <h2>Same news, three different markets</h2>
+  <canvas id="ce" role="img" aria-label="The same news with no dealer, with you in round 1, and with you in round 2"></canvas>
+  <div class="key"><span><i style="background:#a3abcb"></i>Without you</span><span><i style="background:#f0697a"></i>You, round 1</span><span><i style="background:#3fcf8e"></i>You, round 2</span></div>
+  <div class="facts" id="facts"></div>
+  <p id="ex"></p>
+  <p>You never tried to push the price anywhere. You were only protecting yourself. That is all a wall is supposed to be: someone who has to trade.</p>
+  <p class="mute small">We made your effect far bigger than a real dealer's, so you could see it in 40 seconds. In a real market it is one push among many, and nobody outside can see for sure which way the dealers lean. When we tested option walls on real days as prices to trade from, most of the tests found nothing better than chance.</p>
+  <div class="row"><button class="main" id="again">Play again</button></div>
+</section>
+</main>
+<script type="module">
+import { $, C, board, line, text, show, hide, seed, reveal } from './js/learn/kit.js';
+import { WALL, rng, wallNews, wallTarget, range } from './js/learn/core.js';
+
+const PER_SEC = WALL.steps / 40, news = wallNews(rng(seed())), alone = [WALL.strike]; news.forEach(d => alone.push(alone.at(-1) + d));
+const mine = { short: null, long: null }, gap = {};
+let mode = 'short', px = 100, held = 0, t = 0, path = null, timer = null, off = 0, rep = null;
+const need = () => wallTarget(mode, px, WALL.steps - t);
+
+const p1 = board($('cv'), w => (w < 640 ? 230 : 300), (g, w, h) => {
+  if (!path) return;
+  const lo = Math.min(...path, 97.6), hi = Math.max(...path, 102.4), X = i => 8 + i / WALL.steps * (w - 74), Y = p => 24 + (hi - p) / (hi - lo) * (h - 38);
+  line(g, [[8, Y(100)], [w - 62, Y(100)]], C.gold, 1.5, [6, 5]); text(g, '100', w - 8, Y(100), C.gold, 'right'); line(g, path.map((p, i) => [X(i), Y(p)]), C.ink, 2.4);
+  g.fillStyle = C.ink; g.beginPath(); g.arc(X(path.length - 1), Y(px), 4.5, 0, 7); g.fill(); if (Math.abs(Y(px) - Y(100)) > 16) text(g, px.toFixed(2), w - 8, Y(px), C.ink, 'right', 13, 600);
+  text(g, `${Math.ceil((WALL.steps - t) / PER_SEC)} seconds left`, 12, 13);
+});
+const p2 = board($('cg'), 96, (g, w, h) => {
+  if (!path) return;
+  const X = v => w / 2 + Math.max(-1, Math.min(1, v / 560)) * (w / 2 - 34), n = need(), d = Math.abs(n - held), keep = x => Math.max(78, Math.min(w - 78, x));
+  g.fillStyle = '#1b2444'; g.fillRect(34, h / 2 - 5, w - 68, 10); g.fillStyle = d < 60 ? C.up : d < 140 ? C.gold : C.down; g.fillRect(Math.min(X(held), X(n)), h / 2 - 5, Math.abs(X(n) - X(held)), 10);
+  g.strokeStyle = C.gold; g.lineWidth = 3; g.strokeRect(X(n) - 9, h / 2 - 15, 18, 30); g.fillStyle = C.you; g.beginPath(); g.arc(X(held), h / 2, 8, 0, 7); g.fill();
+  text(g, `you need ${n}`, keep(X(n)), 13, C.gold, 'center', 14, 600); text(g, `you have ${held}`, keep(X(held)), h - 11, C.you, 'center', 14, 600);
+});
+
+function trade(q) { if (!timer || Math.abs(held + q) > 1000) return; held += q; px += q * WALL.impact; path[path.length - 1] = px; p1(); p2(); }
+const stop = () => { clearInterval(rep); rep = null; };
+function tick() {
+  if (document.hidden) return;
+  px += news[t]; t++; path.push(px); off += Math.abs(need() - held);
+  if (t < WALL.steps) { p1(); p2(); return; }
+  clearInterval(timer); timer = null; stop(); mine[mode] = path; gap[mode] = off / WALL.steps; hide('play'); if (mode === 'short') between(); else finish();
+}
+function start(m) {
+  mode = m; px = WALL.strike; held = 0; t = 0; path = [px]; off = 0; $('rt').textContent = m === 'short' ? 'Round 1: you sold the options' : 'Round 2: you own the options';
+  show('play'); $('play').scrollIntoView({ block: 'start' }); p1(); p2(); timer = setInterval(tick, 1000 / PER_SEC);
+}
+for (const [id, q] of [['buy', 40], ['sell', -40]]) {
+  const b = $(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); stop(); trade(q); rep = setInterval(() => trade(q), 150); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+  b.addEventListener('click', e => { if (e.detail === 0) trade(q); });   // keyboard press on the button
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+addEventListener('keydown', e => { const q = { ArrowRight: 40, ArrowLeft: -40 }[e.key]; if (timer && q) { e.preventDefault(); trade(q); } });
+
+function between() {
+  $('bx').textContent = `That is what staying safe took. On average you were ${Math.round(gap.short)} shares away from the number you needed. Now swap sides: this time customers sold the options to you, so you own them. Everything flips, and as the price rises you need fewer shares, not more. The news will be exactly the same.`;
+  reveal('between');
+}
+const p3 = board($('ce'), w => (w < 640 ? 260 : 340), (g, w, h) => {
+  if (!mine.long) return;
+  const all = [...alone, ...mine.short, ...mine.long], lo = Math.min(...all), hi = Math.max(...all), X = i => 8 + i / WALL.steps * (w - 54), Y = p => 14 + (hi - p) / (hi - lo) * (h - 28);
+  line(g, [[8, Y(100)], [w - 44, Y(100)]], C.gold, 1.5, [6, 5]); text(g, '100', w - 8, Y(100), C.gold, 'right');
+  for (const [a, col, k] of [[alone, C.mute, 1.8], [mine.short, C.down, 2.5], [mine.long, C.up, 2.5]]) line(g, a.map((p, i) => [X(i), Y(p)]), col, k);
+});
+function finish() {
+  const r = [range(alone), range(mine.short), range(mine.long)]; reveal('end'); p3();
+  $('facts').innerHTML = `<div><b>${r[0].toFixed(2)}</b>points from low to high without you</div><div><b class="down">${r[1].toFixed(2)}</b>with you in round 1</div><div><b class="up">${r[2].toFixed(2)}</b>with you in round 2</div>`;
+  $('ex').textContent = r[1] > r[0] * 1.05 && r[2] < r[0] * .95 ? 'In round 1 you chased the price and made its swings bigger. In round 2 you leaned against it and held it nearer 100. The news was the same both times.'
+    : `A dealer who keeps up makes the swings bigger in round 1 and smaller in round 2. Yours came out differently. You were ${Math.round(gap.short)} shares from safe on average in round 1 and ${Math.round(gap.long)} in round 2, so try again and stay closer to the gold box.`;
+}
+$('go').onclick = () => { hide('intro'); start('short'); };
+$('two').onclick = () => { hide('between'); start('long'); };
+$('again').onclick = () => location.reload();
+</script>
+</body>
+</html>
