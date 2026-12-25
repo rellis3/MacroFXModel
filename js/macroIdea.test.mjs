@@ -22,5 +22,13 @@ ok('there are at least three ways it could go and one is the steady state', idea
 ok('scenarios carry no probabilities or price targets', !/\d+\s*%|chance|likely|probab/i.test(idea.scenarios.map(s => s.what).join(' ')));
 const loaded = buildIdea({ links, rangePressure: { on: 3, n: 5 } }), calm = buildIdea({ links, rangePressure: { on: 0, n: 5 } });
 ok('a loaded spring is named only when the bigger-day signals are on, with the count', loaded.patterns.some(p => /loaded/.test(p.name) && /3 of 5/.test(p.why)) && !calm.patterns.some(p => /loaded/.test(p.name)));
+// (review 2026-12-25) the Chain page ranks links by how unusual their quieter end is; the newsletter passes no rank and keeps its own rule
+{ const r = id => Object.fromEntries(links.filter(l => l.verdict).map(l => [l.id, l.id === id ? 0.97 : 0.3])), held = links.find(l => l.verdict === 'holding' || l.verdict === 'held') ?? links.find(l => l.verdict && l.verdict !== 'broken' && l.verdict !== 'quiet');
+  const hid = held?.id ?? 'oil-bei', p = buildIdea({ links, rank: r(hid), minRank: 0.9 });
+  ok('ranked: the most unusual link is the story even when another link is broken', p?.storyId === hid && p.pctl === 97, `${p?.storyId} ${p?.pctl}`);
+  ok('ranked: ordinary moves give no story', buildIdea({ links, rank: r('none'), minRank: 0.9 }) === null);
+  ok('ranked: the filter question states the percentile, not a noise multiple', /at least 97%/.test(p.q0.body) && !/twice their noise/.test(p.q0.body));
+  ok('every step carries the move it states', p.steps.every(s => Number.isFinite(s.delta)));
+  ok('unranked: no percentile is claimed', idea.pctl === undefined && idea.storyId === buildIdea({ links }).storyId); }
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);
