@@ -50,3 +50,9 @@ test('risk frame reads the core risk state when given (2026-12-03); null core = 
   const down = riskBarometer(d, { coreRisk: null }); assert.equal(down.state, null); assert.match(down.why, /unavailable/);
   assert.match(playbook(d, { coreRisk: core }).frames.find(x => x.id === 'risk').state, /^Risk-off/);
 });
+
+test('quadrant: a nowcast that has not loaded gives no quadrant, never one from other inputs', () => {
+  const doc = n => ({ economies: { rows: [{ nowcast: n }] } });
+  const full = quadrant(doc({ gdpNow: 3, coreMoM: 0.3 })); assert.equal(full.basis, 'nowcasts'); assert.ok(full.state);
+  for (const n of [{ gdpNow: 3 }, { coreMoM: 0.3 }, null]) { const q = quadrant(doc(n)); assert.equal(q.state, null); assert.match(q.why, /^not loaded: /); }
+});

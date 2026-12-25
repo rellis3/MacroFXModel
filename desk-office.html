@@ -163,7 +163,7 @@ ${pack.gaps?.length ? `<h3 style="font-size:14px;margin:14px 0 6px">Every gap, i
 ${rt.view.challenges.length ? `<table><thead><tr><th>Target</th><th>Kind</th><th>Challenge</th><th>The Head's answer</th></tr></thead><tbody>${rt.view.challenges.map(c => { const a = ans[c.id]; return `<tr><td class="n">${esc(c.target)} <span class="chip ${SEV[c.severity] ?? ''}">${esc(c.severity)}</span></td><td>${esc(c.kind)}</td><td>${esc(c.challenge)}${c.ask ? `<br><span class="muted">Ask: ${esc(c.ask)}</span>` : ''}</td><td>${a ? `${a.changed ? '<span class="chip ok">changed</span> ' : '<span class="chip">kept</span> '}${esc(a.answer)}` : '<span class="muted">no answer</span>'}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">No challenges: the red team found the book sound.</p>'}</div>`);
   } else parts.push(`<div class="panel"><h2>Red team</h2><p class="muted">${b ? 'This book was written before the red team existed, or it failed today.' : 'No book for today yet.'}</p></div>`);
   // Phase 11: portfolio risk and stress (fetched after the page draws: it reads ~60 days of bars per card)
-  parts.push(`<div class="panel" id="riskpanel"><h2>Portfolio risk and stress</h2><p class="muted">${b ? 'Reading about 60 days of daily bars for each card…' : 'No book for today yet.'}</p></div>`);
+  parts.push(`<div class="panel" id="riskpanel"><h2>Risk and stress of the desk run's own paper book</h2><p class="muted">${b ? 'Reading about 60 days of daily bars for each card…' : 'No book for today yet.'}</p></div>`);
   parts.unshift(`<div class="panel" id="claimspanel"><h2>Claims check</h2><p class="muted">Loading…</p></div>`);
   $('today').innerHTML = parts.join('');
   if (b) renderRisk();
@@ -192,8 +192,8 @@ ${c.error ? `<p class="muted">Note: ${esc(c.error)}</p>` : ''}<p>${btn}</p>`;
 }
 async function renderRisk() {
   const r = await getJson(`/api/desk-risk?date=${today}`), el = $('riskpanel'); if (!el) return;
-  if (!r?.ok) { el.innerHTML = `<h2>Portfolio risk and stress</h2><p class="muted">${esc(r?.reason ?? r?.error ?? 'not available')}</p>`; return; }
-  el.innerHTML = `<h2>Portfolio risk and stress <i>${esc(r.label)} · ${r.days} sessions to ${esc(r.to)}</i></h2>
+  if (!r?.ok) { el.innerHTML = `<h2>Risk and stress of the desk run's own paper book</h2><p class="muted">${esc(r?.reason ?? r?.error ?? 'not available')}</p>`; return; }
+  el.innerHTML = `<h2>Risk and stress of the desk run's own paper book <i>${esc(r.label)} · ${r.days} sessions to ${esc(r.to)}</i></h2>
 <div class="tiles"><div class="tile"><span>Effective bets</span><b class="${r.effectiveBets < 3 ? 'dn' : ''}">${r.effectiveBets}</b></div><div class="tile"><span>Cards</span><b>${r.cards}</b></div><div class="tile"><span>Book daily σ</span><b>${r.bookSigma} card-σ</b></div><div class="tile"><span>Worst recent day</span><b class="dn">${f(r.history.worst.pnl)}</b></div><div class="tile"><span>1-in-20 day</span><b>${f(r.history.p05)}</b></div></div>
 <div class="grid2"><div><h3 style="font-size:14px;margin:6px 0">Scenarios</h3><table><tbody>${r.scenarios.map(x => `<tr><td>${esc(x.name)}</td><td class="n ${cls(x.pnl)}">${f(x.pnl)} card-σ</td></tr>`).join('')}</tbody></table></div>
 <div><h3 style="font-size:14px;margin:6px 0">Where the risk sits</h3><table><tbody>${r.contributions.slice(0, 6).map(c => `<tr><td class="n">${esc(c.inst)}</td><td class="n">${f(c.weight)}</td><td class="n">${Math.round(c.share * 100)}% of risk</td></tr>`).join('')}</tbody></table></div></div>

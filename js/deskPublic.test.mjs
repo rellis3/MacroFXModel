@@ -2,6 +2,7 @@
 // run can degrade, and the proof that the scored object is unchanged (prereg A26).
 //   node --test js/deskPublic.test.mjs
 import test from 'node:test';
+import { publishedWarnings } from './publishedBook.js';
 import { plainNames } from './deskPlain.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -128,7 +129,7 @@ test('publicBook: every market of the book and of the kept system; counts by gra
   assert.equal(b.call.available, true); assert.deepEqual([b.call.long, b.call.short, b.call.validated, b.call.untested, b.call.noView], [1, 2, 1, 2, 1]); assert.equal(b.call.withCommentary, ALL.length);
   assert.equal(b.currencies.USD.label, 'desk commentary, untested'); assert.match(b.currenciesLabel, /not the call on any pair/);
   for (const k of ['exposure', 'stability', 'voice']) assert.ok(!(k in b), k);
-  assert.equal(b.headline, 'H'); assert.deepEqual(b.risks, ['R']);
+  assert.equal(b.headline, 'H'); assert.ok(!b.risks.includes('R'), "the desk's own warnings are about its hidden book"); assert.deepEqual(b.risks, publishedWarnings(b.instruments));
   const none = publicBook(own, null); assert.equal(none.call.available, false); assert.ok(Object.values(none.instruments).every(c => c.call === 'UNAVAILABLE' && c.rating === 'REVIEW'));
 });
 

@@ -28,7 +28,8 @@
  */
 
 import { plainField, fallbackWhy } from './deskPlain.js';
-export const PUBLIC_VERSION = 'desk-public-2';   // 2 (2026-12-23): the text is made plain as the public book is built (js/deskPlain.js); the stored run keeps the desk's own words
+import { publishedWarnings } from './publishedBook.js';
+export const PUBLIC_VERSION = 'desk-public-3';   // 3 (2026-12-25): the warnings are built from the published calls (js/publishedBook.js), not copied from the desk's own draft book. 2 (2026-12-23): the text is made plain as the public book is built (js/deskPlain.js); the stored run keeps the desk's own words
 /** The evidence grade in words, the same on every screen. */
 export const GRADE_WORD = { V: 'validated rule', U: 'untested lean', '-': 'no view' };
 export const NO_COMMENTARY = 'no commentary today';
@@ -133,8 +134,9 @@ export function publicBook(book, snap, { commentary = null, core = null } = {}) 
       summary: risk ? [core.risk.line, core.credit?.line].filter(Boolean).join(' ') : plainField(b.global?.summary, { max: 90 }) },
     currencies: Object.fromEntries(Object.entries(b.currencies ?? {}).map(([c, v]) => [c, { ...v, why: plainField(v?.why, { max: 45, risk }), label: 'desk commentary, untested' }])),
     currenciesLabel: 'The desk\'s currency read: desk commentary, untested. It is not the call on any pair.',
-    // the answers to the red team are about the desk's own side: not served
-    instruments, risks: (b.risks ?? []).map(r => plainField(r, { max: 45, risk })).filter(Boolean), gaps: (b.gaps ?? []).map(g => plainField(g, { max: 35 })).filter(Boolean),
+    // the answers to the red team are about the desk's own side: not served. Neither are the desk's `risks` (2026-12-25): they were written about its DRAFT book
+    // ("the index/commodity shorts" on a day the calls were bullish on four indices). The warnings are built here from the published calls.
+    instruments, risks: publishedWarnings(instruments, { core }), gaps: (b.gaps ?? []).map(g => plainField(g, { max: 35 })).filter(Boolean),
     call: { source: 'bias system', dataset: 'bias-call', asOf: snap?.asOf ?? null, version: snap?.version ?? null, available: !!snap, stale: !!snap?.stale, staleWhy: snap?.staleWhy ?? null,
       long: cards.filter(c => c.call === 'LONG').length, short: cards.filter(c => c.call === 'SHORT').length, flat: cards.filter(c => c.call === 'FLAT').length,
       noView: cards.filter(c => c.call === 'NO VIEW').length, validated: n('V'), untested: n('U'), withCommentary: cards.filter(c => c.commentary).length },

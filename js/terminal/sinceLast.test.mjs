@@ -15,14 +15,14 @@ const mk = (ts, over = {}) => ({ ts, d: {
   stress: { overall: 'ok', score: 1, tiles: { risk: 'ok', credit: 'watch', funding: 'ok' } },
   risk: { level: 'CALM', active: 0, available: 5, flags: { vix_level: [0, 18.0], hy_speed: [0, -10] } },
   strength: { h: { '4H': { lead: 'USD', lag: 'CHF', spread: 2, s: { USD: 1.0, CHF: -1.0, EUR: 0.2 } }, '1D': { lead: 'USD', lag: 'CHF', spread: 2, s: { USD: 1.5, CHF: -1.5, EUR: 0.1 } } } },
-  fed: { meetings: [['2026-12-09', 20, 80, 0]] }, regime: { quadrant: 'goldilocks', qName: 'Goldilocks', corr: { state: 'NORMAL' } },
+  fed: { meetings: [['2026-12-09', 20, 80, 0]] }, regime: { quadrant: 'goldilocks', qName: 'Goldilocks', qBasis: 'nowcasts', corr: { state: 'NORMAL' } },
   cb: { boe: { date: '2026-09-17', regime: 'HAWKISH', score: 0.55 } }, curve: { slopes: { '2s10s': [24, 0, 0, 50, '2026-11-12'] } },
   vol: { gauges: { VIX: [18, 60, 0, '2026-11-13'] } }, termprem: { value: 0.87 }, market: { name: 'Quiet' }, ...over }, gaps: [] });
 const A = mk(T0), B = mk(T1, {
   stress: { overall: 'watch', score: 3, tiles: { risk: 'ok', credit: 'stress', funding: 'watch' } },
   risk: { level: 'CALM', active: 1, available: 5, flags: { vix_level: [1, 21.5], hy_speed: [0, -10] } },
   strength: { h: { '4H': { lead: 'EUR', lag: 'CHF', spread: 2.5, s: { USD: 0.2, CHF: -1.1, EUR: 1.6 } }, '1D': { lead: 'USD', lag: 'CHF', spread: 2, s: { USD: 1.6, CHF: -1.4, EUR: 0.1 } } } },
-  fed: { meetings: [['2026-12-09', 26, 95, 0]] }, regime: { quadrant: 'reflation', qName: 'Reflation', corr: { state: 'HIGH' } },
+  fed: { meetings: [['2026-12-09', 26, 95, 0]] }, regime: { quadrant: 'reflation', qName: 'Reflation', qBasis: 'nowcasts', corr: { state: 'HIGH' } },
   cb: { boe: { date: '2026-11-05', regime: 'HAWKISH', score: 0.7, delta: 0.15 } }, curve: { slopes: { '2s10s': [30, 0, 0, 55, '2026-11-12'] } },
   vol: { gauges: { VIX: [21.5, 80, 1, '2026-11-14'] } }, termprem: { value: 0.95 }, market: { name: 'Stressed' } });
 B.gaps = ['cb-futures'];
@@ -33,8 +33,8 @@ const rows = [{ id: '2026-11-16T12:30:00Z|CPI', family: 'CPI', name: 'Core CPI m
 test('compare: every section that moved is described in plain words, nothing that did not move is', () => {
   const printed = C.printedBetween(rows, A.ts, B.ts); assert.equal(printed.length, 1, 'only the printed release between the two points');
   const items = C.compare(A, B, { printed, rows }), has = re => items.some(x => re.test(`${x.title} ${x.detail}`));
-  for (const re of [/World stress went from OK to watch/, /Credit went from watch to stress/, /Dollar funding went from OK to watch/, /VIX level flag turned on/, /VIX rose from 18 to 21.5/, /EUR now leads the last four hours/, /EUR's 4-hour strength, then vs now: \+1\.4×/, /chance of a move at 2026-12-09 went from 80% to 95%/, /Goldilocks to Reflation/, /Correlation between markets went from normal to high/, /Bank of England: a newer statement \(2026-11-05\)/, /2s10s slope steepened by 6 bp/, /VIX went from 18 to 21.5/, /term premium moved/, /Stressed/, /cb-futures feed went missing/, /US CPI printed at 12:30 UTC/]) assert.ok(has(re), String(re));
-  assert.ok(!has(/1D.*leads/), 'the 1D leader did not change'); assert.ok(!items.some(x => x.key === 'lag-4H'), 'the 4H laggard did not change');
+  for (const re of [/World stress went from OK to watch/, /Credit went from watch to stress/, /Dollar funding went from OK to watch/, /VIX level flag turned on/, /VIX rose from 18 to 21.5/, /EUR now leads the last four hours/, /EUR's 4-hour strength, then vs now: \+1\.4×/, /chance of a move at 2026-12-09 went from 80% to 95%/, /Goldilocks to Reflation/, /Correlation between markets went from normal to high/, /Bank of England: a newer statement \(2026-11-05\)/, /2s10s slope steepened by 6 bp/, /term premium moved/, /Stressed/, /cb-futures feed went missing/, /US CPI printed at 12:30 UTC/]) assert.ok(has(re), String(re));
+  assert.ok(!has(/VIX went from/), 'the VIX is said once'); assert.ok(!has(/1D.*leads/), 'the 1D leader did not change'); assert.ok(!items.some(x => x.key === 'lag-4H'), 'the 4H laggard did not change');
   const rel = items.find(x => x.kind === 'release'); assert.match(rel.detail, /0\.3 against 0\.2 expected \(\+0\.1\)/); assert.match(rel.detail, /Nasdaq moved −0\.70% in the next 30 minutes \(a typical reaction to this kind of release is 0\.\d\d%\)/);
 });
 
@@ -47,7 +47,7 @@ test('rank: releases first, at most n, weights descending; and no sentence says 
 test('compare: unchanged points give nothing, a stale gauge is not a change, a one-sided input is skipped', () => {
   assert.equal(C.compare(A, mk(T1)).length, 0); const stale = mk(T1, { vol: { gauges: { VIX: [30, 99, 3, '2026-11-13'] } } }); assert.equal(C.compare(A, stale).filter(x => x.kind === 'vol').length, 0, 'same data date: not a change');
   assert.deepEqual(C.compare({ ts: T0, d: {}, gaps: [] }, B, {}).filter(x => x.kind !== 'feed'), []);
-  assert.match(C.quietText(A, mk(T1)), /Nothing moved by more than the usual amount across 10 of 10 sections/);
+  assert.match(C.quietText(A, mk(T1)), /Nothing moved past this card's set cut-offs across 10 of 10 sections/);
 });
 
 test('pickPoint: the point in force at the time (never a later one), the earliest when all are later', () => {
@@ -120,4 +120,16 @@ test('strength: a leader change inside the noise floor is not said; the unit is 
   assert.ok(!cmp(s0, tight).some(x => x.key === 'lead-4H'), 'no "now leads" inside the noise floor');
   const it = cmp(s0, clear).find(x => x.key === 'lead-4H');
   assert.ok(it); assert.match(it.detail, /spread 2\.6 typical moves/); assert.doesNotMatch(`${it.title} ${it.detail}`, /σ/);
+});
+
+test('false changes (review 2026-12-25): calm is a level, a gap object reads as its name, a carried gap and a change of regime inputs are no change', () => {
+  const calm = mk(T0, { stress: { overall: 'calm', score: 1, tiles: {} } }), up = mk(T1, { stress: { overall: 'watch', score: 3, tiles: {} } });
+  assert.ok(C.compare(calm, up).some(x => x.title === 'World stress went from calm to watch'));
+  const g = mk(T1); g.gaps = [{ id: 'fed', why: 'timeout' }, { id: 'vol', why: 'x', carried: true }]; const feeds = C.compare(mk(T0), g).filter(x => x.kind === 'feed');
+  assert.deepEqual(feeds.map(x => x.title), ['The Fed path feed went missing from the capture']); assert.doesNotMatch(JSON.stringify(feeds), /object Object/);
+  const rg = b => ({ regime: { quadrant: 'reflation', qName: 'Reflation', ...(b ? { qBasis: b } : {}), corr: { state: 'NORMAL' } } });
+  assert.equal(C.compare(mk(T0), mk(T1, rg(null))).filter(x => x.key === 'quad').length, 0, 'the second point does not say what it was read from');
+  assert.equal(C.compare(mk(T0), mk(T1, rg('nowcasts'))).filter(x => x.key === 'quad').length, 1);
+  const many = [...Array(9)].map((_, i) => ({ kind: 'strength', key: `s${i}`, weight: 9 - i * 0.1 })).concat([{ kind: 'vol', key: 'v', weight: 1 }]);
+  assert.deepEqual(C.rank(many, 5).map(x => x.kind), ['strength', 'strength', 'strength', 'vol']);
 });

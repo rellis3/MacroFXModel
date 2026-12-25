@@ -364,6 +364,7 @@ import { moveTiming as _efTiming, timingText as _efTimingText, releasesText as _
 import { runDesk as _runDesk, runSummary as _deskRunSummary } from './js/deskRun.js';
 import { engineSections as _deskEngineSections } from './js/deskEngines.js';
 import { keptSnapshot as _dkSnapshot, publicRun as _dkPublicRun, GRADE_WORD as _DK_GRADE } from './js/deskPublic.js';   // the desk run's public book: the kept bias system's call, the desk's text as commentary (prereg A26)
+import { equalCards as _pbCards, callsKey as _pbKey, EQUAL_SIZE as _PB_SIZE } from './js/publishedBook.js';   // the published calls as one equal-size book: ?book=published on the risk and scenario routes
 import { factorComposites as _deskFactorComposites, pillarComposites as _deskPillarComposites } from './js/deskVoice.js';
 import { changedFeedIds as _deskChangedFeeds, eventFeedsOnly as _deskEventFeeds } from './js/deskStability.js';
 import { biasRecord as _biasRecord, HORIZONS as _BR_HORIZONS } from './js/biasRecord.js';
@@ -6057,7 +6058,8 @@ function _duStart(slot, date, release = null) {
     .catch(e => { job.status = 'error'; job.error = e.message; }).finally(() => { job.finishedAt = Date.now(); });
   return job;
 }
-// GET /api/desk-risk?date=: the portfolio risk manager (Phase 11, js/deskRisk.js) on the day's book after the cap:
+// GET /api/desk-risk?date=: the portfolio risk manager (Phase 11, js/deskRisk.js) on the day's book after the cap
+// (the desk run's own paper book); ?book=published = the site's calls now, one equal unit each (what the Desk Terminal shows):
 // effective bets, each card's share of risk, the bets that move together, scenarios and the book over recent sessions.
 // Daily bars from OANDA (~60 sessions per live card); cached per book in memory.
 const _rkCache = new Map();
@@ -6065,14 +6067,16 @@ app.get('/api/desk-risk', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? '')) ? String(req.query.date) : _dpLondonDate(Date.now());
-    const run = await _drLoad(date);
-    if (!run?.head?.ok) return res.status(404).json({ ok: false, error: `no desk book for ${date}` });
-    const key = `${date}|${run.finishedAt}`;
+    const pub = req.query.book === 'published' ? await _bkrPublished() : null;
+    if (pub?.error) return res.json({ ok: false, error: pub.error });
+    const run = pub ? null : await _drLoad(date);
+    if (!pub && !run?.head?.ok) return res.status(404).json({ ok: false, error: `no desk book for ${date}` });
+    const book = pub ?? { date, finishedAt: run.finishedAt, cards: run.head.book.instruments }, key = `${book.date}|${book.key ?? book.finishedAt}`;
     if (_rkCache.has(key)) return res.json(_rkCache.get(key));
-    const cards = run.head.book.instruments, live = Object.entries(cards).filter(([, c]) => /LONG|SHORT/.test(c.rating) && c.size > 0).map(([n]) => n), closes = {};
+    const cards = book.cards, live = Object.entries(cards).filter(([, c]) => /LONG|SHORT/.test(c.rating) && c.size > 0).map(([n]) => n), closes = {};
     let next = 0;
     await Promise.all(Array.from({ length: 4 }, async () => { while (next < live.length) { const n = live[next++], sym = _dsOanda[n]; if (!sym) continue; try { closes[n] = (await _btFetchD1(sym, 70)).sort((a, b) => (a.date < b.date ? -1 : 1)).map(b => ({ date: b.date, close: b.close })); } catch { /* no history: listed as missing */ } } }));
-    const out = { ok: true, date, bookFinishedAt: run.finishedAt, label: 'description of the book, not a forecast; 1 card-σ = one normal-size card moving one daily σ', ..._rkBookRisk(cards, closes) };
+    const out = { ok: true, date: book.date, bookFinishedAt: book.finishedAt, ..._bkrWhich(book), label: `description of ${pub ? _PB_SIZE : "the desk run's own paper book (not the site's calls)"}, not a forecast; 1 card-σ = one normal-size card moving one daily σ`, ..._rkBookRisk(cards, closes) };
     if (_rkCache.size > 20) _rkCache.clear();
     _rkCache.set(key, out);
     res.json(out);
@@ -6151,6 +6155,15 @@ async function _bkrBook(date) {
   if (!run && !date) { const last = (await _drLoadIndex()).filter(r => r.headOk).at(-1); if (last) run = await _drLoad(last.date); }
   return run?.head?.ok ? { date: run.date, finishedAt: run.finishedAt, cards: run.head.book.instruments } : null;
 }
+// The PUBLISHED calls (the kept bias system's, now) as a book: one equal unit per call (js/publishedBook.js). { error } when there is nothing to measure.
+async function _bkrPublished() {
+  const snap = await _drKeptNow(); if (!snap) return { error: 'the bias system did not answer, so there are no published calls to measure' };
+  const cards = _pbCards(snap.calls); if (!Object.keys(cards).length) return { error: 'the bias system has no call either way today, so there is nothing to measure' };
+  return { date: _dpLondonDate(Date.now()), finishedAt: snap.asOf, cards, published: true, key: `published|${_pbKey(snap.calls)}` };
+}
+// which book a response describes, and the markets it covers (a market not in `names` was not measured: never read it as zero)
+const _bkrWhich = b => ({ book: b.published ? 'published' : 'desk-paper', names: Object.entries(b.cards).filter(([, c]) => /LONG|SHORT/.test(c.rating) && c.size > 0).map(([n]) => n) });
+const _bkrTitle = b => (b.published ? _PB_SIZE : `the desk run's own paper book of ${b.date}`);
 const _bkrScenRow = s => ({ key: s.key, label: s.label, ok: s.ok, pnl: s.book?.pnl ?? null, pnlPct: s.book?.pnlPct ?? null, worst: s.book?.worst?.[0] ?? null, errors: s.errors?.length ? s.errors : undefined });
 function _bkrModelMeta(m) {
   const s = _bkrModelSummary(m);
@@ -6167,12 +6180,12 @@ async function _bkrDraftRead(cards) {
   return { ok: risk.ok, text, summary: risk.ok ? { sigma: risk.sigma, var95: risk.var.parametric['0.95'].var, effectiveBets: risk.concentration.effectiveBets, enb: risk.concentration.enb, topFactor: risk.concentration.topFactor, flag: risk.concentration.flag,
     factors: risk.factors.map(f => ({ key: f.key, perSigma: f.perSigma, share: f.share })), scenarios: scen.scenarios.map(_bkrScenRow) } : { reason: risk.reason } };
 }
-// For "Ask the desk": today's book, at most 25 s (a cold model means 51 OANDA calls), plus any scenario the question names.
+// For "Ask the desk": the published calls at one equal unit each (its cards are the public book), at most 25 s (a cold model means 51 OANDA calls), plus any scenario the question names.
 async function _bkrAskContext(q) {
   try {
     const go = (async () => {
-      const book = await _bkrBook(null); if (!book) return '(no desk book to read the factor risk of)';
-      const { m, text } = await _bkrRead(book.cards, `the ${book.date} book`), shocks = _bksParse(q);
+      const book = await _bkrPublished(); if (book.error) return `(${book.error})`;
+      const { m, text } = await _bkrRead(book.cards, _bkrTitle(book)), shocks = _bksParse(q);
       if (!Object.keys(shocks).length) return text;
       const sc = _bksRun(m, book.cards, shocks, { label: 'the question\'s scenario' });
       return `${text}\nThe scenario in the question (${JSON.stringify(shocks)}), conditional on the joint history: ${sc.ok ? `book ${sc.book.pnl} card-σ (${sc.book.pnlPct}%); drivers ${Object.entries(sc.drivers).map(([k, v]) => `${k} ${v.value}${v.given ? '' : ' (implied)'}`).join(', ')}; currencies vs USD % ${JSON.stringify(sc.currencies)}; worst cards ${sc.book.worst.slice(0, 4).map(c => `${c.name} ${c.pnl}`).join(', ')}` : sc.errors.join('; ')}`;
@@ -6181,41 +6194,43 @@ async function _bkrAskContext(q) {
   } catch (e) { return `(book factor risk not available: ${e.message})`; }
 }
 // GET /api/book-risk?date=&betas=1: the book's factor exposure, VaR/ES, concentration, top contributors and the
-// standard scenarios' P&L. Cached per book and model day. ?betas=1 adds every market's betas, n and R².
+// standard scenarios' P&L. Cached per book and model day. The desk run's own paper book; ?book=published = the site's calls, one equal unit each. ?betas=1 adds every market's betas, n and R².
 app.get('/api/book-risk', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? '')) ? String(req.query.date) : null;
-    const book = await _bkrBook(date);
+    const book = req.query.book === 'published' ? await _bkrPublished() : await _bkrBook(date);
+    if (book?.error) return res.json({ ok: false, error: book.error });
     if (!book) return res.status(404).json({ ok: false, error: date ? `no desk book for ${date}` : 'no desk book yet' });
-    const m = await _bkrGetModel(), key = `${book.date}|${book.finishedAt}|${m.asOf}|${m._fetchedAt}`;
+    const m = await _bkrGetModel(), key = `${book.date}|${book.key ?? book.finishedAt}|${m.asOf}|${m._fetchedAt}`;
     let out = _bkrBrCache.get(key);
     if (!out) {
-      const { risk, scen, text } = await _bkrRead(book.cards, `the ${book.date} book`);
+      const { risk, scen, text } = await _bkrRead(book.cards, _bkrTitle(book));
       const { allContributions, ...r } = risk;
-      out = { ok: risk.ok, date: book.date, bookFinishedAt: book.finishedAt, model: _bkrModelMeta(m), ...r, contributions: allContributions,
+      out = { ok: risk.ok, date: book.date, bookFinishedAt: book.finishedAt, ..._bkrWhich(book), model: _bkrModelMeta(m), ...r, contributions: allContributions,
         scenarios: scen?.scenarios.map(_bkrScenRow) ?? [], replays: scen?.replays.map(x => ({ key: x.key, label: x.label, from: x.from, to: x.to, covered: x.covered, pnl: x.pnl, pnlPct: x.pnlPct, missing: x.missing.length })) ?? [],
-        text, label: 'description of the book on its own history, not a forecast; 1 card-σ = one size-1 card moving one daily σ' };
+        text, label: `description of ${_bkrTitle(book)}, on past prices, not a forecast; 1 card-σ = one size-1 card moving one daily σ` };
       if (_bkrBrCache.size > 20) _bkrBrCache.clear();
       _bkrBrCache.set(key, out);
     }
     res.json(req.query.betas === '1' ? { ...out, betas: _bkrModelSummary(m).betas } : out);
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
-// GET /api/scenarios?date=: the standard set and the historical replays on the day's book, in full.
+// GET /api/scenarios?date= (or ?book=published, as above): the standard set and the historical replays on the day's book, in full.
 app.get('/api/scenarios', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? '')) ? String(req.query.date) : null;
-    const book = await _bkrBook(date);
+    const book = req.query.book === 'published' ? await _bkrPublished() : await _bkrBook(date);
+    if (book?.error) return res.json({ ok: false, error: book.error });
     if (!book) return res.status(404).json({ ok: false, error: date ? `no desk book for ${date}` : 'no desk book yet' });
     // ?full=1: every card's P&L in every row (the Desk Terminal's scenario map), from the same runScenario / replay
     const full = req.query.full === '1', m = await _bkrGetModel(), sc = _bksStandard(m, book.cards, full ? { top: 999, replayTop: 999 } : {});
-    res.json({ ok: true, full, date: book.date, bookFinishedAt: book.finishedAt, model: _bkrModelMeta(m), drivers: _BKS_DRIVERS.filter(d => m.joint.includes(d.key)), standard: _BKS_STANDARD, declaredReplays: _BKS_REPLAYS, ...sc,
+    res.json({ ok: true, full, date: book.date, bookFinishedAt: book.finishedAt, ..._bkrWhich(book), model: _bkrModelMeta(m), drivers: _BKS_DRIVERS.filter(d => m.joint.includes(d.key)), standard: _BKS_STANDARD, declaredReplays: _BKS_REPLAYS, ...sc,
       label: 'linear one-day map through each market\'s betas (conditional on the joint history); replays use realised moves. Description, not a forecast.' });
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
-// POST /api/scenario { shocks: { RATES: 25, OIL: 10, VIX: { to: 30 } }, mode?: 'conditional'|'isolated', date?, cards? }:
+// POST /api/scenario { shocks: { RATES: 25, OIL: 10, VIX: { to: 30 } }, mode?: 'conditional'|'isolated', date?, book?: 'published', cards? }:
 // one scenario on the day's book (or on the cards given, { INST: { rating, size } }).
 app.post('/api/scenario', express.json({ limit: '64kb' }), async (req, res) => {
   try {
@@ -6224,7 +6239,7 @@ app.post('/api/scenario', express.json({ limit: '64kb' }), async (req, res) => {
     if (!shocks || typeof shocks !== 'object' || Array.isArray(shocks) || Object.keys(shocks).length > 12) return res.status(400).json({ ok: false, error: 'give shocks as { DRIVER: change or { to: level } }', drivers: _BKS_DRIVERS });
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.body?.date ?? '')) ? String(req.body.date) : null;
     let cards = req.body?.cards && typeof req.body.cards === 'object' && !Array.isArray(req.body.cards) ? req.body.cards : null, bookDate = null;
-    if (!cards) { const book = await _bkrBook(date); if (!book) return res.status(404).json({ ok: false, error: 'no desk book yet: pass cards' }); cards = book.cards; bookDate = book.date; }
+    if (!cards) { const book = req.body?.book === 'published' ? await _bkrPublished() : await _bkrBook(date); if (book?.error) return res.json({ ok: false, error: book.error }); if (!book) return res.status(404).json({ ok: false, error: 'no desk book yet: pass cards' }); cards = book.cards; bookDate = book.date; }
     const m = await _bkrGetModel(), r = _bksRun(m, cards, shocks, { mode, label: String(req.body?.label ?? 'custom').slice(0, 80) });
     res.status(r.ok ? 200 : 400).json({ ...r, date: bookDate, model: { asOf: m.asOf, factorDays: m.factorDays, levels: m.levels } });
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }

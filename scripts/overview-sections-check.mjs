@@ -135,7 +135,7 @@ for (const theme of (process.env.THEMES ?? 'default,daylight').split(',')) {
         ok(`${tag} no pill row for a desk login (preview off)`, (await page.locator('#overview .ovs-pills').count()) === 0);
         const st = await blocksState(page);
         ok(`${tag} no block carries a section class`, st.every(b => !b.off), `${st.length} blocks`);
-        const trade = st.filter(b => ['panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.bestpairs', 'panel.ov.record', 'panel.ov.alerts'].includes(b.id));
+        const trade = st.filter(b => ['panel.ov.playbooks', 'panel.ov.bestpairs', 'panel.ov.record', 'panel.ov.alerts'].includes(b.id));
         ok(`${tag} trade, P&L and internal blocks stay hidden`, trade.every(b => !b.shown), trade.map(b => `${b.id}:${b.shown}`).join(','));
         await page.screenshot({ path: path.join(OUT, `ov_viewer_${theme}_${width}.png`), fullPage: false }).catch(() => {});
         const w = await docWidth(page); ok(`${tag} page width`, w.doc <= w.inner + 1, `${w.doc}/${w.inner}`);

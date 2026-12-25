@@ -6,13 +6,35 @@
  * that broke or came back in the desk watch's log since the previous book. Each change gets a weight for how much it
  * matters to the book, and the list is ranked by it. Pure: the page fetches, this compares.
  *
- * The weights are a reading order, not a model: a flipped card the book is sized in outranks a bias that moved one
- * notch, which outranks a stress tile going amber, which outranks a chain link nobody trades.
+ * The weights are a reading order, not a model: a call that changed outranks a currency bias that moved one notch,
+ * which outranks a stress tile going amber, which outranks a chain link nobody trades.
+ *
+ * WHAT IS COMPARED (2026-12-25): what the reader sees. The currency rows are the PUBLISHED read (head.book.currencies, the one on the Currencies tab),
+ * not the Currency Manager's draft of it: over 15-25 December 13 of 19 currency rows had not happened in the published read. The cards are the published calls.
  */
+import { CALL_LINE } from '../publishedBook.js';
 
 export const DIRN = { STRONG_LONG: 2, LONG: 1, FLAT: 0, NEUTRAL: 0, SHORT: -1, STRONG_SHORT: -2 };
-const LEVEL = { ok: 0, watch: 1, stress: 2 };
+const LEVEL = { ok: 0, calm: 0, watch: 1, stress: 2 };
 const CONV = { low: 1, medium: 2, high: 3 };
+
+/** The currency read the site shows: { CCY: bias }, from the published book; a currency it does not hold falls back to the manager's (as the page's own D.ccy does). */
+export function publishedBiases(run, num = v => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v))) {
+  const pub = run?.head?.book?.currencies ?? {}, cm = run?.debate?.currency?.view?.currencies ?? {};
+  return Object.fromEntries([...new Set([...Object.keys(pub), ...Object.keys(cm)])].map(k => [k, num(pub[k]?.bias) ?? num(cm[k]?.bias)]));
+}
+const cardsOf = instruments => Object.fromEntries(Object.entries(instruments ?? {}).map(([k, c]) => [k, c.call
+    ? { rating: c.call === 'NO VIEW' ? 'NO VIEW' : c.rating ?? 'FLAT', dir: c.call === 'LONG' ? 1 : c.call === 'SHORT' ? -1 : 0, conviction: null, size: c.call === 'LONG' || c.call === 'SHORT' ? 1 : 0, why: c.callWhy ?? '', pub: true, grade: c.grade ?? null, score: Number.isFinite(c.score) ? c.score : null, na: c.call === 'UNAVAILABLE' }
+    : { rating: c.rating ?? 'FLAT', dir: DIRN[c.rating] ?? 0, conviction: c.conviction ?? null, size: Number(c.size) || 0, why: c.why ?? '' }]));
+/** A public call that only just crossed the score a call needs: the score moved less than this, so nothing much changed. */
+const SMALL_MOVE = 0.05;
+const sc = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`;
+/** { text, small } for a call that appeared, went or turned: its score then and now. */
+function scoreMove(a, b) {
+  if (!Number.isFinite(a?.score) || !Number.isFinite(b?.score)) return { text: '', small: false };
+  const small = Math.abs(b.score - a.score) < SMALL_MOVE;
+  return { small, text: `score ${sc(a.score)} → ${sc(b.score)}${small ? `, a small move over the ${CALL_LINE} line` : ''}` };
+}
 
 /** The parts of a desk run (/api/desk-run) a comparison needs; null when the run has no head book. */
 export function bookOf(run) {
@@ -20,14 +42,13 @@ export function bookOf(run) {
   const b = run.head.book, cv = run.debate?.currency?.view;
   // a currency with no bias stays null ("no ruling"), never 0, so a missing ruling is not read as a move to neutral
   const num = v => (v == null || v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : null);
-  const biases = cv?.currencies ? Object.fromEntries(Object.entries(cv.currencies).map(([k, v]) => [k, num(v?.bias)]))
-    : Object.fromEntries(Object.entries(b.currencies ?? {}).map(([k, v]) => [k, num(v?.bias)]));
+  const biases = publishedBiases(run, num);
   // A PUBLIC card (js/deskPublic.js, owner 2026-12-22: the call is the kept bias system's) has no conviction and no size: each side counts as one
   // unit, and a card whose call was not recorded that morning (UNAVAILABLE) is marked `na` so it is never read as "flat" in a comparison.
-  const cards = Object.fromEntries(Object.entries(b.instruments ?? {}).map(([k, c]) => [k, c.call
-    ? { rating: c.call === 'NO VIEW' ? 'NO VIEW' : c.rating ?? 'FLAT', dir: c.call === 'LONG' ? 1 : c.call === 'SHORT' ? -1 : 0, conviction: null, size: c.call === 'LONG' || c.call === 'SHORT' ? 1 : 0, why: c.callWhy ?? '', pub: true, grade: c.grade ?? null, na: c.call === 'UNAVAILABLE' }
-    : { rating: c.rating ?? 'FLAT', dir: DIRN[c.rating] ?? 0, conviction: c.conviction ?? null, size: Number(c.size) || 0, why: c.why ?? '' }]));
-  return { date: run.date ?? null, finishedAt: run.finishedAt ?? null, tone: b.global?.tone ?? null, conviction: run.debate?.global?.view?.conviction ?? null, ranking: cv?.ranking ?? null, biases, cards };
+  const cards = cardsOf(b.instruments);
+  // the published tone is the core risk state's word (since 2026-12-23); the desk manager's conviction was about his own tone, so it is not set beside the core's
+  const toneFrom = b.global?.toneFrom ?? 'desk';
+  return { date: run.date ?? null, finishedAt: run.finishedAt ?? null, tone: b.global?.tone ?? null, toneFrom, conviction: toneFrom === 'desk' ? run.debate?.global?.view?.conviction ?? null : null, ranking: cv?.ranking ?? null, biases, cards };
 }
 
 const sgn = v => (v > 0 ? 1 : v < 0 ? -1 : 0);
@@ -37,8 +58,9 @@ const word = r => String(r ?? 'FLAT').replace('_', ' ').toLowerCase();
 export function diffBooks(prev, cur) {
   const out = [];
   if (!prev || !cur) return out;
-  if (prev.tone !== cur.tone && (prev.tone || cur.tone)) out.push({ kind: 'tone', key: 'tone', title: `Global tone ${word(prev.tone)} → ${word(cur.tone)}`, detail: `conviction ${prev.conviction ?? '?'} → ${cur.conviction ?? '?'}`, weight: 6, dir: 0 });
-  else if (prev.conviction && cur.conviction && prev.conviction !== cur.conviction) out.push({ kind: 'tone', key: 'conviction', title: `Global conviction ${prev.conviction} → ${cur.conviction}`, detail: `tone still ${word(cur.tone)}`, weight: 2, dir: 0 });
+  const sameTone = (prev.toneFrom ?? 'desk') === (cur.toneFrom ?? 'desk');   // a word from the core and a word from the desk are two measures: a change of source is not a change of tone
+  if (sameTone && prev.tone !== cur.tone && (prev.tone || cur.tone)) out.push({ kind: 'tone', key: 'tone', title: `Global tone ${word(prev.tone)} → ${word(cur.tone)}`, detail: prev.conviction || cur.conviction ? `conviction ${prev.conviction ?? '?'} → ${cur.conviction ?? '?'}` : 'the core risk state', weight: 6, dir: 0 });
+  else if (sameTone && prev.conviction && cur.conviction && prev.conviction !== cur.conviction) out.push({ kind: 'tone', key: 'conviction', title: `Global conviction ${prev.conviction} → ${cur.conviction}`, detail: `tone still ${word(cur.tone)}`, weight: 2, dir: 0 });
   for (const c of new Set([...Object.keys(prev.biases ?? {}), ...Object.keys(cur.biases ?? {})])) {
     const a = prev.biases?.[c] ?? null, b = cur.biases?.[c] ?? null; if (a === b) continue;
     if (a == null || b == null) {   // one side has no ruling: say so rather than treating it as a move to or from 0
@@ -53,10 +75,10 @@ export function diffBooks(prev, cur) {
     const a = prev.cards?.[k] ?? { rating: 'FLAT', dir: 0, size: 0 }, b = cur.cards?.[k] ?? { rating: 'FLAT', dir: 0, size: 0 };
     // a call that was not recorded on one of the two mornings cannot be compared; neither can the kept system's call with a desk rating of the old shape
     if (a.na || b.na || (!!a.pub !== !!b.pub && prev.cards?.[k] && cur.cards?.[k])) continue;
-    const sizeA = a.dir ? a.size : 0, sizeB = b.dir ? b.size : 0, pub = !!(a.pub || b.pub), ev = b.grade ? `evidence: ${b.grade}` : 'the bias system\'s call';
+    const sizeA = a.dir ? a.size : 0, sizeB = b.dir ? b.size : 0, pub = !!(a.pub || b.pub), mv = scoreMove(a, b), and = t => [t, mv.text].filter(Boolean).join(' · '), ev = and(b.grade ? `evidence: ${b.grade}` : 'the bias system\'s call'), k1 = mv.small ? 0.3 : 1;
     if (sgn(a.dir) !== sgn(b.dir)) {
-      if (!a.dir) out.push({ kind: 'card', key: k, change: 'added', title: `${k} new ${word(b.rating)}`, detail: pub ? ev : `size ${sizeB}${b.conviction ? ` · ${b.conviction} conviction` : ''}`, weight: 2 + 6 * sizeB + (CONV[b.conviction] ?? 1) * 0.5, dir: sgn(b.dir) });
-      else if (!b.dir) out.push({ kind: 'card', key: k, change: 'removed', title: `${k} ${word(a.rating)} dropped`, detail: pub ? `now ${word(b.rating)}` : `was size ${sizeA}`, weight: 2 + 6 * sizeA, dir: -sgn(a.dir) });
+      if (!a.dir) out.push({ kind: 'card', key: k, change: 'added', title: `${k} new ${word(b.rating)}`, detail: pub ? ev : `size ${sizeB}${b.conviction ? ` · ${b.conviction} conviction` : ''}`, weight: (2 + 6 * sizeB + (CONV[b.conviction] ?? 1) * 0.5) * k1, dir: sgn(b.dir) });
+      else if (!b.dir) out.push({ kind: 'card', key: k, change: 'removed', title: `${k} ${word(a.rating)} dropped`, detail: pub ? and(`now ${word(b.rating)}`) : `was size ${sizeA}`, weight: (2 + 6 * sizeA) * k1, dir: -sgn(a.dir) });
       else out.push({ kind: 'card', key: k, change: 'flipped', title: `${k} flipped ${word(a.rating)} → ${word(b.rating)}`, detail: pub ? ev : `size ${sizeA} → ${sizeB}`, weight: 5 + 6 * (sizeA + sizeB), dir: sgn(b.dir) });
       continue;
     }
@@ -88,19 +110,21 @@ export function stressChanges(prev, cur) {
 
 /**
  * Chain links that broke or came back, from the desk watch's log (/api/desk-watch .log, events on 'chain-*' ids).
- * Only the LAST event per link inside [sinceMs, untilMs] counts, so a link that broke and healed twice reads once.
+ * Only the LAST event per link inside [sinceMs, untilMs] counts, so a link that broke and healed twice reads once; and only a link that ends the window in
+ * another state than it began it (the first event says how it began: a 'cleared' means it was broken), so one that healed and broke again is no change.
  * bookInsts: instruments the book holds, so a broken link that ends on one of them weighs more.
  */
 export function chainFlips(log, sinceMs, untilMs = Infinity, bookInsts = []) {
-  const last = new Map();
+  const last = new Map(), first = new Map();
   for (const e of log ?? []) {
     if (!String(e?.id ?? '').startsWith('chain-')) continue;
     const t = Date.parse(e.at); if (!Number.isFinite(t) || t < sinceMs || t > untilMs) continue;
     if (!['started', 'cleared'].includes(e.event)) continue;
+    const q = first.get(e.id); if (!q || Date.parse(q.at) > t) first.set(e.id, e);
     const p = last.get(e.id); if (!p || Date.parse(p.at) <= t) last.set(e.id, e);
   }
   const held = new Set((bookInsts ?? []).map(s => String(s).toLowerCase()));
-  return [...last.values()].map(e => {
+  return [...last.values()].filter(e => first.get(e.id).event === e.event).map(e => {
     const link = e.id.slice('chain-'.length), touches = link.split('-').some(n => held.has(n === 'spx' ? 'spx500' : n));
     const label = String(e.label ?? link).replace(/^Chain link broken:\s*/, '');
     return e.event === 'started'
@@ -109,9 +133,10 @@ export function chainFlips(log, sinceMs, untilMs = Infinity, bookInsts = []) {
   });
 }
 
-/** Everything, ranked by weight (ties: book first, then stress, then chain). */
-export function whatChanged({ prevRun = null, curRun = null, prevStress = null, curStress = null, watchLog = [], sinceMs = null, untilMs = Infinity } = {}) {
+/** Everything, ranked by weight (ties: book first, then stress, then chain). curCards: the calls on screen now (the page's cards), used for the current side in place of the morning's copy. */
+export function whatChanged({ prevRun = null, curRun = null, curCards = null, prevStress = null, curStress = null, watchLog = [], sinceMs = null, untilMs = Infinity } = {}) {
   const prev = bookOf(prevRun), cur = bookOf(curRun);
+  if (cur && curCards && Object.keys(curCards).length) cur.cards = cardsOf(curCards);
   const order = { tone: 0, card: 1, bias: 2, stress: 3, chain: 4 };
   const since = sinceMs ?? (prev?.finishedAt ? Date.parse(prev.finishedAt) : Date.now() - 864e5);
   const bookInsts = cur ? Object.entries(cur.cards).filter(([, c]) => c.dir && c.size > 0).map(([k]) => k) : [];

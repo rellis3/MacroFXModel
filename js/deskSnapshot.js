@@ -66,7 +66,7 @@ export const CORE_FEEDS = [
   { id: 'fed', path: 'fed-path', every: 10, extract: j => (j?.zq || j?.core || j?.windows ? { asOf: j.core?.asOf ?? j.asOf ?? null, data: { src: 'core', zqAsOf: j.core?.asOf ?? null, mptAsOf: j.asOf ?? null, range: j.currentRange ?? null,
     meetings: (j.core?.meetings ?? []).map(m => [m.meeting, rd(m.moveBp, 1), rd(m.probPct, 1), m.thin ? 1 : 0]),
     windows: (j.windows ?? []).map(w => [w.ref, rd(w.hike, 1), rd(w.cut, 1), rd(w.mean, 1)]) } } : null) },
-  { id: 'regime', path: 'regime-board', every: 10, extract: j => (j?.frames ? { asOf: j.builtAt ?? null, data: { quadrant: j.quadrant?.cell ?? null, qName: j.quadrant?.name ?? null, overall: j.overall ? { met: num(j.overall.met), of: num(j.overall.of) } : null,
+  { id: 'regime', path: 'regime-board', every: 10, extract: j => (j?.frames ? { asOf: j.builtAt ?? null, data: { quadrant: j.quadrant?.cell ?? null, qName: j.quadrant?.name ?? null, qBasis: j.quadrant?.basis ?? null, overall: j.overall ? { met: num(j.overall.met), of: num(j.overall.of) } : null,
     corr: j.corr ? { state: j.corr.state ?? null, mean: rd(j.corr.mean), z: rd(j.corr.z) } : null, risk: j.risk?.level ?? null,
     vol: j.vol ? { hot: num(j.vol.hot), cold: num(j.vol.cold), n: num(j.vol.n) } : null, hmm: j.hmm ? { quiet: num(j.hmm.quiet), active: num(j.hmm.active), n: num(j.hmm.n) } : null,
     frames: Object.fromEntries(j.frames.map(f => [f.id, str(f.state, 40)])) } } : null) },

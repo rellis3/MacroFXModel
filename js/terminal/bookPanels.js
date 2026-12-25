@@ -1,6 +1,7 @@
 /**
- * Desk Terminal: the book as decision support. Draws, from outputs the run already has (no new score, no forecast):
- *   Overview   book intelligence under the book headline (js/terminal/bookIntel.js);
+ * Desk Terminal: the book as decision support. THE BOOK IS THE PUBLISHED CALLS on screen (D.cards), one equal unit each (js/publishedBook.js);
+ * the desk run's own paper book is on the owner's Desk Office page, named as such. Draws, from outputs the run already has (no new score, no forecast):
+ *   Overview   book intelligence (js/terminal/bookIntel.js), what the calls add up to, and the risk warnings (js/publishedBook.js);
  *   Charts     the book flow with three views (construction / net / gross), concentration flags, a clickable
  *              currency panel and clickable cards (js/terminal/bookView.js), and the Currency Manager's ranking
  *              against the realised order (js/terminal/rankReality.js);
@@ -13,15 +14,16 @@
 import * as BV from './bookView.js';
 import { scenarioMatrix, matrixHtml } from './scenarioMap.js';
 import { bookIntel } from './bookIntel.js';
+import { EQUAL_SIZE, callsKey, publishedExposure, publishedWarnings, sidedCalls } from '../publishedBook.js';
 import { rankRows, rankHistory, rankTableHtml, rankHeatHtml } from './rankReality.js';
 
 const h = BV.esc;
 const S = { view: (() => { try { return localStorage.getItem('deskTerminalFlowView') || 'construction'; } catch { return 'construction'; } })(), sel: null, cache: {} };
 const once = (k, f) => (S.cache[k] ??= f().then(r => { if (!r || r.ok === false) setTimeout(() => { delete S.cache[k]; }, 60_000); return r; }));
-const runDate = () => D?.run?.date ?? '';
-const riskRead = () => once(`risk|${runDate()}`, () => getJson(`/api/desk-risk?date=${runDate()}`));
-const scenRead = () => once(`scen|${runDate()}`, () => getJson(`/api/scenarios?full=1&date=${runDate()}`));
-const ccyView = () => D?.run?.debate?.currency?.view?.currencies ?? D?.run?.head?.book?.currencies ?? {};
+const bookKey = () => callsKey(cards());
+const riskRead = () => once(`risk|${bookKey()}`, () => getJson('/api/desk-risk?book=published'));
+const scenRead = () => once(`scen|${bookKey()}`, () => getJson('/api/scenarios?full=1&book=published'));
+const ccyView = () => D?.ccy ?? D?.run?.head?.book?.currencies ?? {};   // the currency read the Currencies tab shows
 const cards = () => D?.cards ?? D?.run?.head?.book?.instruments ?? {};   // the current cards (book + session updates, js/terminal/callOfRecord.js): one call per market
 function openCard(n) { const c = D?.cards?.[n]; if (!c) return; openModal(assetCard(n, c, true)); assetChart(document.getElementById('achart'), n, c); }
 // a read the desk login may not make comes back as { ok:false, error:'owner only' } (desk-terminal.html getJson): hide the whole panel, never show its heading over a message
@@ -34,15 +36,40 @@ async function drawBookIntel(el) {
   if (!el || !D?.run?.head?.ok || globalThis.deskSurfaceOn?.('panel.ov.bookintel') === false) return;   // the module-ready call below is not gated by the page: a viewer's book data is withheld, so the panel must never be built for them
   const draw = (risk, scen) => {
     const m = scen?.ok ? scenarioMatrix(scen, cards(), { groups: BV.concentration(cards(), risk?.ok ? risk : null) }) : null;
-    const x = bookIntel({ run: D.run, risk, matrix: m });
-    el.innerHTML = `<div class="card bi"><div class="ch"><span class="lbl">Book intelligence</span><span class="r muted">today's outputs only · descriptive, not a forecast</span></div>
+    const x = bookIntel({ run: D.run, cards: cards(), risk, matrix: m });
+    el.innerHTML = `<div class="card bi"><div class="ch"><span class="lbl">Book intelligence</span><span class="r muted">${h(EQUAL_SIZE)} · descriptive, not a forecast</span></div>
 <div class="bi-tiles">${x.tiles.map(t => `<div class="bi-tile"><div class="lbl">${h(t.k)}</div><div class="v ${h(t.tone)}">${h(t.v)}</div><div class="s">${h(t.s)}</div></div>`).join('')}</div>
 <ul class="bi-list">${x.bullets.map(b => `<li>${h(b)}</li>`).join('')}</ul>
-<div class="tt-note">Written by template from the book, the exposure cap's arithmetic, the risk desk's correlations (/api/desk-risk) and the scenario engine. Card-σ: one size-1 card moving one daily σ. No model call.</div></div>`;
+<div class="tt-note">Written by template from the published calls, their daily correlations and the scenario engine. Card-σ: one call at size 1 moving one usual day (one daily σ). No model call.</div></div>`;
   };
   if (!el.innerHTML) draw(null, null);
   const [risk, scen] = await Promise.all([riskRead(), scenRead()]);
   if (el.isConnected) draw(risk, scen);
+}
+
+// ── Overview: what the published calls add up to, and what could go wrong with them ──
+const dirWord = v => (v > 0 ? 'bullish' : v < 0 ? 'bearish' : 'balanced');
+export function exposureHtml(calls, { currencies = true } = {}) {
+  const x = publishedExposure(calls);
+  if (!x.n) return '<p class="muted">The bias system has no call either way right now, so there is nothing to add up.</p>';
+  const m = Math.max(1, ...x.groups.map(g => Math.abs(g.net)), ...x.currencies.map(c => Math.abs(c.net)));
+  const row = (k, r) => `<div class="pe-row" style="display:grid;grid-template-columns:104px 1fr 104px;gap:8px;align-items:center;margin:5px 0" title="${h(r.names.join(', '))}"><b style="font-size:12.5px">${h(k)}</b><div style="position:relative;height:12px;background:var(--bg3);border-radius:4px"><i style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line2)"></i><i style="position:absolute;top:1px;height:10px;border-radius:3px;${r.net >= 0 ? 'left:50%' : 'right:50%'};width:${(Math.abs(r.net) / m) * 50}%;background:${r.net >= 0 ? 'var(--up)' : 'var(--dn)'}"></i></div><span class="mono ${r.net > 0 ? 'up' : r.net < 0 ? 'dn' : ''}" style="font-size:12px">${r.net > 0 ? '+' : r.net < 0 ? '−' : ''}${Math.abs(r.net)} ${dirWord(r.net)}</span></div>`;
+  const usd = x.currencies.find(c => c.key === 'USD');
+  const ccy = !currencies ? '' : x.fx.length ? `<div class="lbl" style="margin-top:10px">By currency</div>${x.currencies.map(c => row(c.key, c)).join('')}`
+    : `<p class="muted" style="font-size:12px;margin:8px 0 0">None of the calls is on a currency pair, so there is no currency view to add up.${usd ? ` ${h(usd.names.join(', '))} ${usd.names.length === 1 ? 'is' : 'are'} priced in dollars, so ${usd.names.length === 1 ? 'it counts' : 'they count'} as ${usd.net > 0 ? '+' : '−'}${Math.abs(usd.net)} on the dollar.` : ''}</p>`;
+  return `<div class="lbl">By kind of market</div>${x.groups.map(g => row(g.key[0].toUpperCase() + g.key.slice(1), g)).join('')}${ccy}`;
+}
+function drawExposure(el) {
+  if (!el || globalThis.deskSurfaceOn?.('panel.ov.exposure') === false) return;
+  el.innerHTML = `<div class="card"><div class="ch"><span class="lbl">What the calls add up to</span><span class="r muted">${h(EQUAL_SIZE)}</span></div>${exposureHtml(cards())}</div>`;
+}
+export function warningsHtml(calls, core = null) {
+  const none = !Object.keys(calls ?? {}).length || Object.values(calls).every(c => c.call === 'UNAVAILABLE') ? 'The bias system did not answer, so there are no calls to check.' : sidedCalls(calls).length ? 'Nothing stands out.' : 'No call either way right now, so nothing to warn about.';
+  return publishedWarnings(calls, { core }).map(r => `<li style="margin:6px 0">${h(r)}</li>`).join('') || `<li class="muted">${none}</li>`;
+}
+function drawRiskWarnings(el) {
+  if (!el || globalThis.deskSurfaceOn?.('panel.ov.riskwarn') === false) return;
+  el.innerHTML = warningsHtml(cards(), D?.run?.coreFacts ?? null);
 }
 
 // ── Charts: the book flow ──
@@ -88,9 +115,9 @@ async function drawScenarioMap(el) {
   const m = scenarioMatrix(scen, cards(), { groups: BV.concentration(cards(), risk?.ok ? risk : null) });
   const flagged = m.rows.filter(r => r.hits?.some(x => x.sign < 0)).length;
   el.innerHTML = `<div class="card"><div class="ch"><span class="lbl">Scenario map</span><span class="r muted">${m.rows.length} rows × ${m.cols.length} cards · card-σ</span></div>
-<div class="sm-label">Hypothetical: today's sensitivities, not a forecast; replays apply past realised moves to today's book.</div>
+<div class="sm-label">Hypothetical: today's sensitivities, not a forecast; replays apply past realised moves to today's calls. The book here is ${h(EQUAL_SIZE)}.</div>
 ${matrixHtml(m)}
-<p class="tt-note">Each cell is that card's P&amp;L in card-σ (one size-1 card moving one daily σ) from the scenario engine, the same runScenario / replay as the Factor risk and scenarios panel; Book is the whole book (card-σ, and % of gross). Colour strength is relative to the largest card in the row. ◆ marks ${flagged ? `the ${flagged} row${flagged === 1 ? '' : 's'}` : 'rows'} where one shock hits three or more cards on the same side of one currency leg the same way.${m.full ? '' : ' This server lists only the worst and best few cards per row: "·" = not listed, not zero.'} Scenarios are linear and one-day; big shocks are where betas are least reliable. Model ${h(scen.model?.asOf ?? '–')}, ${h(scen.model?.factorDays?.n ?? '–')} factor days.</p></div>`;
+<p class="tt-note">Each cell is what the scenario does to that call, in card-σ (one call at size 1 moving one daily σ) from the scenario engine, the same runScenario / replay as the Factor risk and scenarios panel; Book is all the calls together (card-σ, and % of their combined size). Colour strength is relative to the largest card in the row. ◆ marks ${flagged ? `the ${flagged} row${flagged === 1 ? '' : 's'}` : 'rows'} where one shock hits three or more cards on the same side of one currency leg the same way.${m.full ? '' : ' This server lists only the worst and best few cards per row: "·" = not listed, not zero.'} "·" also marks a call with no price history or one that appeared after this was worked out. Scenarios are linear and one-day; big shocks are where betas are least reliable. Model ${h(scen.model?.asOf ?? '–')}, ${h(scen.model?.factorDays?.n ?? '–')} factor days.</p></div>`;
   el.querySelectorAll('[data-inst]').forEach(x => onKey(x, () => openCard(x.dataset.inst)));
 }
 
@@ -116,6 +143,8 @@ ${rankHeatHtml(hist)}
 globalThis.drawBookIntel = drawBookIntel;
 globalThis.drawBookFlow = drawBookFlow;
 globalThis.drawScenarioMap = drawScenarioMap;
+globalThis.drawExposure = drawExposure;
+globalThis.drawRiskWarnings = drawRiskWarnings;
 globalThis.drawRankReality = drawRankReality;
 /**
  * The ranking record said plainly at the top (review 2026-11-27: "mean Spearman +0.08 (no skill) buried"). Below 0.2 in size,
@@ -132,4 +161,4 @@ export function rankVerdictHtml(hist, date) {
 }
 // the Overview was drawn before this module loaded
 const ready = () => new Promise(res => { const t0 = Date.now(); const go = () => ((typeof D !== 'undefined' && D.run) || Date.now() - t0 > 30_000 ? res() : setTimeout(go, 150)); go(); });
-ready().then(() => { drawBookIntel(document.getElementById('bkintel')); if (document.getElementById('flow') && !document.getElementById('flow').innerHTML) drawBookFlow(document.getElementById('flow')); });
+ready().then(() => { drawBookIntel(document.getElementById('bkintel')); drawExposure(document.getElementById('ovexposure')); drawRiskWarnings(document.getElementById('ovriskwarn')); if (document.getElementById('flow') && !document.getElementById('flow').innerHTML) drawBookFlow(document.getElementById('flow')); });

@@ -21,7 +21,7 @@ export const OV_SUBS = [
   { id: 'news', alias: 'news', label: 'More on the day',
     blocks: ['panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn'] },
   { id: 'desk', alias: 'desk', label: 'The desk',
-    blocks: ['panel.ov.bookintel', 'panel.ov.record', 'panel.ov.tradewatch', 'panel.ov.alerts'] },
+    blocks: ['panel.ov.bookintel', 'panel.ov.record', 'panel.ov.alerts'] },
 ];
 
 /** The block that stays on screen above the pills for EVERY section: the globe and map ("The desk's world"). It keeps its surface id and its Access switch; a small
