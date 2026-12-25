@@ -15,15 +15,24 @@ export const SETS = [
   { id: 'vol', label: 'Volatility curve', keys: ['vix', 'vix3m', 'spx'] },
 ];
 
+/** The chance of a count at least this far to its own side of usual: k of n, each up with probability p (exact binomial). */
+export function tail(k, n, p) {
+  const pm = j => { let c = 1; for (let i = 0; i < j; i++) c = c * (n - i) / (i + 1); return c * p ** j * (1 - p) ** (n - j); };
+  let s = 0; if (k >= n * p) for (let j = k; j <= n; j++) s += pm(j); else for (let j = 0; j <= k; j++) s += pm(j);
+  return Math.min(1, s);
+}
 /** The result of analogues() as HTML: the count, the spread of what followed, each episode, and the honesty lines. '' when there is no result. */
 export function analogueResultHtml(r) {
   const o = r?.outcomes?.spx;
   if (!r || !o) return '<p class="muted">Not enough history that looked like today on these markets to say anything.</p>';
   const vix = r.outcomes.vix, mixed = o.up > 0 && o.up < o.n;
   const eps = o.each.map(e => `<span class="chip mono ${e.pct > 0 ? 'up' : 'dn'}">${esc(e.date)} ${sg(e.pct)}</span>`).join(' ');
-  return `<div style="font-size:13px">The board looked like this on <b>${o.n}</b> other occasions since ${esc(r.episodes[0].date)}, judged on ${esc(r.keys.join(', '))}. Over the ${r.horizon} sessions that followed, the S&amp;P was <b>higher ${o.up} times and lower ${o.n - o.up}</b>, from <b>${sg(o.lo)}</b> to <b>${sg(o.hi)}</b>, median ${sg(o.median)}.${vix ? ` The VIX was higher ${vix.up} of ${vix.n} times.` : ''}</div>
+  const b = o.base, exp = b ? Math.round(b.up * o.n) : null, close = r.tightness != null && r.typical ? r.tightness / r.typical : null;
+  const luck = b ? tail(o.up, o.n, b.up) : null;
+  const baseLine = b ? `<div style="font-size:13px;margin-top:6px"><b>Set that against any ${r.horizon} sessions:</b> the S&amp;P was higher after ${Math.round(b.up * 100)}% of all of them (median ${sg(b.median)}), which is about ${exp} of ${o.n}. A count at least this far from usual comes up by luck about ${luck < 0.01 ? 'one time in a hundred or less' : `${Math.round(luck * 100)}% of the time`}${luck > 0.05 ? ', so looking like today has told you nothing extra.' : r.oneRegime ? ', but only if these were separate occasions, and they are not (below).' : `, and four sets of markets are offered here, so one odd count among them is ordinary.`}${close != null ? ` These days are ${close < 0.35 ? 'close' : close < 0.6 ? 'loose' : 'poor'} matches: on average ${Math.round(close * 100)}% as far from today as an ordinary day is.` : ''}</div>` : '';
+  return `<div style="font-size:13px">The board looked like this on <b>${o.n}</b> other occasions since ${esc(r.episodes[0].date)}, judged on ${esc(r.keys.join(', '))}. Over the ${r.horizon} sessions that followed, the S&amp;P was <b>higher ${o.up} times and lower ${o.n - o.up}</b>, from <b>${sg(o.lo)}</b> to <b>${sg(o.hi)}</b>, median ${sg(o.median)}.${vix ? ` The VIX was higher ${vix.up} of ${vix.n} times.` : ''}</div>${baseLine}
 <div style="margin:8px 0;display:flex;flex-wrap:wrap;gap:6px">${eps}</div>
-<p class="muted" style="font-size:12px">${r.oneRegime ? `<b>Read that as ONE observation, not ${o.n}.</b> Every match falls between ${esc(r.span.from)} and ${esc(r.span.to)}, a single stretch of history, not ${o.n} independent occasions. ` : ''}${mixed ? `The spread matters more than the median: ${o.n} episodes ranging ${sg(o.lo)} to ${sg(o.hi)} describe a market that could do either.` : `Every episode went the same way, which on ${o.n} is as likely to be an accident of a small count as a pattern.`} History arranged so a claim can be checked; it has not been through this desk's pre-registration, and episodes are only alike on ${r.keys.length} dimensions.</p>`;
+<p class="muted" style="font-size:12px">${r.oneRegime ? `<b>Read that as ONE observation, not ${o.n}.</b> Every match falls between ${esc(r.span.from)} and ${esc(r.span.to)}, a single stretch of history, not ${o.n} independent occasions. ` : ''}${mixed ? `The spread matters more than the median: ${o.n} episodes ranging ${sg(o.lo)} to ${sg(o.hi)} describe a market that could do either.` : `Every episode went the same way, which may still be an accident of a small count.`} History arranged so a claim can be checked; it has not been through this desk's pre-registration, and episodes are only alike on ${r.keys.length} dimensions.</p>`;
 }
 
 export function analogueHtml() {

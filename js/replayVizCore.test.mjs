@@ -153,7 +153,7 @@ test('corrFrames: one frame per session over the window, each from the bundle cu
   const b = bundle(), r = corrFrames(b, { sessions: 30, keys: ['spx', 'nq', 'dxy', 'gold', 'oil', 'btc'] });
   assert.equal(r.ok, true); assert.equal(r.frames.length, 30); assert.equal(r.frames.at(-1).t, b.dates.at(-1)); assert.equal(r.keys.length, 6);
   const f = r.frames[29]; assert.equal(f.data.r.length, 6); assert.ok(f.data.r[0][1] > 0.5, 'spx and nq move together'); assert.ok(f.data.r[0][2] < -0.3, 'spx and dxy move opposite ways');
-  assert.equal(f.data.nPairs, 15); assert.equal(f.data.expected, 0.8); assert.equal(f.data.r[0][0], 1);
+  assert.equal(f.data.nPairs, 15); assert.equal(f.data.expected, undefined, 'no by-chance count: the pairs are not independent'); assert.equal(f.data.r[0][0], 1);
   // no lookahead: the last-but-one frame is identical whether or not the final session exists
   const cut = { dates: b.dates.slice(0, -1), series: Object.fromEntries(Object.entries(b.series).map(([k, v]) => [k, v.slice(0, -1)])) };
   const r2 = corrFrames(cut, { sessions: 30, keys: ['spx', 'nq', 'dxy', 'gold', 'oil', 'btc'] });
@@ -167,7 +167,7 @@ test('corrFrames answers honestly when the bundle is too short or lacks the bask
 
 test('corrCaption counts the ringed pairs against chance and names the biggest change; description only', () => {
   const r = corrFrames(bundle(), { sessions: 30, keys: ['spx', 'nq', 'dxy', 'gold', 'oil', 'btc'] }), c = corrCaption(r.frames, 29, k => k.toUpperCase());
-  assert.match(c, /of 15 pairs have a 20 session correlation further from their 120 session one than noise explains \(about 0\.8 would by chance\)/);
+  assert.match(c, /of 15 pairs have a 20 session correlation further from their 120 session one than one correlation's own noise\. The usual count over these 30 sessions was \d+\./);
   assert.doesNotMatch(c, /will |forecast|buy|sell/i); assert.equal(corrCaption([], 0), '');
 });
 

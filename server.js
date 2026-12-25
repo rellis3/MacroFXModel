@@ -25555,7 +25555,7 @@ async function computeRiskFlags() {
         : fxIv
           ? `EUR/USD implied vol ${fxIv.level}% (${fxIv.source}) — no 5y percentile wired, so this flag is OFF rather than guessed`
           : 'EUR/USD implied vol unavailable (EVZ retired 2025-03-11)' },
-    { key: 'stock_bond_corr', label: 'Stock-bond correlation broken',
+    { key: 'stock_bond_corr', label: 'Stocks and bond prices moving together (SPY v TLT)',
       on: sbCorr != null ? sbCorr.corr >= 0.3 : null,   // 20 obs: SE ~0.23, so a positive sign alone is noise
       value: sbCorr != null ? +sbCorr.corr.toFixed(2) : null,
       detail: sbCorr != null

@@ -25,6 +25,7 @@ import { surpriseRollup, rollupHtml, pairStripHtml } from './surpriseRollup.js';
 import { legChartHtml, mountLegChart } from './legChartView.js';
 import { trimInputs } from './jarvisCore.js';
 import { analogueHtml, mountAnalogue } from './analogueView.js';
+import { seasonUsual, seasonNoise } from './boardHistory.js';
 import { reportedHtml } from '../earningsReported.js';
 import { reviewState, stateChip, unreviewedNote } from './reviewState.js';
 import './morningWalk.js';   // the Morning button (widget.morningwalk, preview): eight questions in a trader's order, one existing panel each, with the Evidence Book grade behind it
@@ -115,6 +116,7 @@ globalThis.deskChainData = async (w, asOf) => {      // w = 1 | 5 | 20 | 'live';
 globalThis.deskChainDates = async () => { await loadChain(); return (T.chain.inputs?.ohlc?.nq ?? []).map(p => p.date).slice(-61); };
 globalThis.deskChainSummary = (links, w) => CB.summariseChain(links, w);
 globalThis.ttLegChartHtml = legChartHtml; globalThis.ttLegChartMount = mountLegChart;
+globalThis.seasonUsual = seasonUsual; globalThis.seasonNoise = seasonNoise;   // the seasonal heat map on the History tab
 globalThis.ttAnalogueHtml = analogueHtml; globalThis.ttAnalogueMount = mountAnalogue;   // Macro > Markets & FX: "Has this happened before?"
 globalThis.ttEarningsReportedHtml = p => reportedHtml(p?.items, { note: p?.note });   // Calendar tab: big companies that have reported, EPS vs consensus
 globalThis.ttReviewState = reviewState; globalThis.ttStateChip = stateChip; globalThis.ttUnreviewedNote = unreviewedNote;   // card chip: Neutral reviewed vs Not reviewed
@@ -403,20 +405,24 @@ function drawWatch(w) {
 ${(() => { const all = [...firing.map(t => row(t, 'firing')), ...chain.map(t => row(t, 'chain')), ...near.slice(0, 6).map(t => row(t, 'approaching'))]; return all.slice(0, 6).join('') + (all.length > 6 ? `<details><summary>${all.length - 6} more</summary>${all.slice(6).join('')}</details>` : ''); })()}${!firing.length && !chain.length && !near.length ? '<div class="muted">Nothing firing and nothing approaching.</div>' : ''}
 <p class="tt-note">Telegram on change. Each condition carries this desk's verdict on it: ${ownerLink('evidence.html', 'the evidence book', { target: '_blank', suffix: ' →' })}</p>`;
 }
-function precVerdict(row) {
+/** One regime cell as words, against the same pair's own usual (all days): a mean is not shown under the minimum, and a drift that is the usual drift is called that. */
+function precVerdict(row, base = null) {
   // "enough" is judged on the INDEPENDENT count (overlapping 20-session windows): say so, with that count, beside the raw n
   if (!row?.all?.enough) return [row?.all?.nEffective != null ? `too few independent (~${row.all.nEffective})` : 'too few days', ''];
   if (row.unstable) return ['did not hold up', 'gold'];
   const m = row.all.mean; if (m == null || Math.abs(m) < 0.05) return ['no clear tendency', ''];
+  // two standard errors of the up-share on the independent count: inside it, the days like today did what every day does
+  if (base?.hitRate != null && row.all.hitRate != null && Math.abs(row.all.hitRate - base.hitRate) <= 100 / Math.sqrt(row.all.nEffective)) return ['no different from usual', ''];
   return [m > 0 ? 'drifted higher' : 'drifted lower', m > 0 ? 'up' : 'dn'];
 }
+const precUsual = b => (b?.hitRate != null ? `any day: ${b.hitRate}% up${b.mean != null ? `, ${sg(b.mean)}%` : ''}` : '');
 function drawPrec(m) {
   const box = el('tt-prec'); if (!box) return;
   const st = m?.study, now = m?.now;
   if (!st?.ok || !now?.key) { box.innerHTML = `<div class="muted">${h(m?.error ?? 'No precedent study.')}</div>`; return; }
   const rows = (st.pairs ?? []).map(p => ({ p, row: st.regimes?.[now.key]?.[p]?.[20] })).filter(x => x.row);
-  box.innerHTML = `<div style="font-size:13px">Today is <b>${h(now.describe)}</b>. That has happened on <b>${st.counts?.[now.key] ?? 0}</b> days since ${h(st.dates?.from ?? '')}.</div>
-${rows.map(({ p, row }) => { const [w, c] = precVerdict(row), a = row.all; return `<div class="tt-row tt-click" data-pair="${h(p)}" tabindex="0" title="${h(`n=${a.n} (~${a.nEffective ?? '?'} independent) · median ${a.median ?? '–'}% · earlier half ${row.is?.mean ?? '–'}%, later half ${row.oos?.mean ?? '–'}%`)}"><b style="min-width:64px">${h(nice(p))}</b><span class="chip ${c}">${h(w)}</span><span class="mono ${dirCls(a.mean)}">${a.mean != null ? `${sg(a.mean)}%` : '—'}</span><span class="w">${a.hitRate != null ? `${a.hitRate}% up · ` : ''}n=${a.n}${a.nEffective != null ? ` (~${a.nEffective} independent)` : ''}${row.unstable ? ' ⚠' : ''}</span></div>`; }).join('') || '<div class="muted">No pair has enough history in this regime.</div>'}
+  box.innerHTML = `<div style="font-size:13px">Today is <b>${h(now.describe)}</b>. That has happened on <b>${st.counts?.[now.key] ?? 0}</b> days since ${h(st.dates?.from ?? '')}.${rows.length && rows.every(x => !x.row.all.enough) ? ' <b>That is too short a record to say what usually follows</b>: no pair has the ten separate 20-session spells it takes.' : ''}</div>
+${rows.map(({ p, row }) => { const base = st.base?.[p]?.[20], [w, c] = precVerdict(row, base), a = row.all, ok = a.enough; return `<div class="tt-row tt-click" data-pair="${h(p)}" tabindex="0" title="${h(`n=${a.n} (~${a.nEffective ?? '?'} independent) · median ${a.median ?? '–'}% · earlier half ${row.is?.mean ?? '–'}%, later half ${row.oos?.mean ?? '–'}%`)}"><b style="min-width:64px">${h(nice(p))}</b><span class="chip ${c}">${h(w)}</span>${ok ? `<span class="mono ${dirCls(a.mean)}">${a.mean != null ? `${sg(a.mean)}%` : '—'}</span>` : ''}<span class="w">${ok && a.hitRate != null ? `${a.hitRate}% up · ${precUsual(base)}${base ? ' · ' : ''}` : ''}n=${a.n}${a.nEffective != null ? ` (~${a.nEffective} independent)` : ''}${row.unstable ? ' ⚠' : ''}</span></div>`; }).join('') || '<div class="muted">No pair has enough history in this regime.</div>'}
 <p class="tt-note">A historical base rate over the 20 sessions after, not a forecast. ⚠ = the sign flipped between the two halves of history. Windows overlap, so n days hold only about n÷20 independent outcomes; "too few" is judged on that count. No significance test is offered.</p>`;
 }
 function drawTimeline() {
@@ -740,16 +746,17 @@ function pairHours(n, sh, ss) {
   const box = el('tt-p-hours'); if (!box) return;
   const r = sh?.ok ? PV.rowFor(sh.rows, n) : null, mx = r ? Math.max(...r.share) : 1;
   const MON = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], cm = new Date().getUTCMonth();
+  const usual = seasonUsual(ss);
   const mm = ss?.ok ? Math.max(...ss.months.map(m => Math.abs(m.mean ?? 0)), 0.01) : 1;
   box.innerHTML = `<div class="lbl">When it moves · London hours</div>${r ? `<div class="tt-hours">${r.share.map((v, i) => `<i title="${String(i).padStart(2, '0')}:00 London · ${v}% of the day's range" style="background:rgba(var(--goldrgb),${(0.08 + (v / mx) * 0.85).toFixed(2)});${i === r.peakHour ? 'outline:1px solid var(--tx)' : ''}"></i>`).join('')}</div><div class="ladlab"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><div class="muted">busiest hour ${String(r.peakHour).padStart(2, '0')}:00 London · last ${h(sh.window)}</div>` : `<p class="muted">${h(sh?.ok ? 'Not on the session board (it covers EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, GOLD, NQ, WTI).' : sh?.error ?? 'No session board.')}</p>`}
-<div class="lbl" style="margin-top:14px">Seasonality · mean monthly return</div>${ss?.ok ? `<div class="tt-months">${ss.months.map((m, i) => `<div title="${MON[i]}: mean ${m.mean ?? '–'}% · up ${Math.round((m.up ?? 0) * 100)}% of ${m.n} years"><i style="height:${Math.max(2, Math.abs(m.mean ?? 0) / mm * 64)}px;background:${(m.mean ?? 0) >= 0 ? 'var(--up)' : 'var(--dn)'};opacity:${i === cm ? 1 : 0.55};${i === cm ? 'box-shadow:0 0 10px var(--gold)' : ''}"></i><span style="${i === cm ? 'color:var(--gold)' : ''}">${MON[i]}</span></div>`).join('')}</div><div class="muted">${h(ss.from)} → ${h(ss.to)} · this month: ${ss.months[cm]?.mean != null ? `${sg(ss.months[cm].mean)}%, up ${Math.round((ss.months[cm].up ?? 0) * 100)}% of ${ss.months[cm].n} years` : '–'}. History, not a forecast.</div>` : `<p class="muted">${h(ss?.error ?? 'No daily history.')}</p>`}`;
+<div class="lbl" style="margin-top:14px">Seasonality · mean monthly return</div>${ss?.ok ? `<div class="tt-months">${ss.months.map((m, i) => `<div title="${MON[i]}: mean ${m.mean ?? '–'}% · up ${Math.round((m.up ?? 0) * 100)}% of ${m.n} years"><i style="height:${Math.max(2, Math.abs(m.mean ?? 0) / mm * 64)}px;background:${(m.mean ?? 0) >= 0 ? 'var(--up)' : 'var(--dn)'};opacity:${i === cm ? 1 : 0.55};${i === cm ? 'box-shadow:0 0 10px var(--gold)' : ''}"></i><span style="${i === cm ? 'color:var(--gold)' : ''}">${MON[i]}</span></div>`).join('')}</div><div class="muted">${h(ss.from)} → ${h(ss.to)} · this month: ${ss.months[cm]?.mean != null ? `${sg(ss.months[cm].mean)}%, up ${Math.round((ss.months[cm].up ?? 0) * 100)}% of ${ss.months[cm].n} years${usual != null ? `; its average month is ${sg(usual)}%, and the difference is ${seasonNoise(ss.months[cm], usual) ? 'inside the noise' : 'more than the usual noise'}` : ''}` : '–'}. History, not a forecast.</div>` : `<p class="muted">${h(ss?.error ?? 'No daily history.')}</p>`}`;
 }
 function pairPrec(n, m) {
   const box = el('tt-p-prec'); if (!box) return;
   const st = m?.study, key = m?.now?.key, rows = [5, 20].map(hz => [hz, st?.regimes?.[key]?.[n]?.[hz]]).filter(([, r]) => r);
   const node = CHAIN_NODE_OF[n];
   const links = node && T.chain.inputs ? CB.chainLinks(T.chain.inputs, 20).filter(l => l.a?.key === node || l.b?.key === node) : [];
-  box.innerHTML = `<div class="lbl">Precedent · days like today</div>${rows.length ? `<div class="muted" style="margin:6px 0">${h(m.now.describe)}</div>${rows.map(([hz, r]) => { const [w, c] = precVerdict(r); return `<div class="tt-row"><b>${hz} sessions</b><span class="chip ${c}">${h(w)}</span><span class="mono ${dirCls(r.all.mean)}">${r.all.mean != null ? `${sg(r.all.mean)}%` : '–'}</span><span class="w" title="${h(`${r.all.n} days like today, but ${hz}-session moves from days close together overlap: about ${Math.max(1, Math.floor((r.all.n ?? 0) / hz))} independent ${hz}-session spells`)}">${r.all.hitRate ?? '–'}% up · n=${r.all.n}${hz > 1 ? ` (≈${Math.max(1, Math.floor((r.all.n ?? 0) / hz))} independent)` : ''}${r.unstable ? ' ⚠' : ''}</span></div>`; }).join('')}` : '<p class="muted">No precedent row for this market.</p>'}
+  box.innerHTML = `<div class="lbl">Precedent · days like today</div>${rows.length ? `<div class="muted" style="margin:6px 0">${h(m.now.describe)}</div>${rows.map(([hz, r]) => { const base = st.base?.[n]?.[hz], ok = r.all.enough, [w, c] = precVerdict(r, base); return `<div class="tt-row"><b>${hz} sessions</b><span class="chip ${c}">${h(w)}</span>${ok ? `<span class="mono ${dirCls(r.all.mean)}">${r.all.mean != null ? `${sg(r.all.mean)}%` : '–'}</span>` : ''}<span class="w" title="${h(`${r.all.n} days like today, but ${hz}-session moves from days close together overlap: about ${Math.max(1, Math.floor((r.all.n ?? 0) / hz))} independent ${hz}-session spells`)}">${ok ? `${r.all.hitRate ?? '–'}% up · ${precUsual(base)}${base ? ' · ' : ''}` : ''}n=${r.all.n}${hz > 1 ? ` (≈${Math.max(1, Math.floor((r.all.n ?? 0) / hz))} independent)` : ''}${r.unstable ? ' ⚠' : ''}</span></div>`; }).join('')}` : '<p class="muted">No precedent row for this market.</p>'}
 <div class="lbl" style="margin-top:14px">On the chain · 20-day</div>${node ? (links.length ? links.map(l => `<div class="tt-row"><span class="vchip ${CB.VCLS[l.verdict]}">${CB.vword(l)}</span><span style="flex:1;min-width:0">${h(l.short)} · ${h(l.a.label)} ${h(endTxt(l.a))} → ${h(l.b.label)} ${h(endTxt(l.b))}</span>${l.punch ? `<span class="muted" style="flex-basis:100%">${h(l.punch)}</span>` : ''}</div>`).join('') : '<p class="muted">Loading the chain…</p>') : '<p class="muted">Not a chip on the chain.</p>'}`;
 }
 function pairResearch(n, rp, pp) {

@@ -50,7 +50,7 @@ test('unusualHtml: the chance line, the sky map, a row per series, the working w
   series.gold[n - 1] = series.gold[n - 2] * 1.2;
   const rank = rankBundle({ dates: d, series, to: d[n - 1] });
   const h = unusualHtml(rank, { open: 'gold' });
-  assert.match(h, /readings are hot; about/); assert.match(h, /class="in-sky"/); assert.equal((h.match(/class="in-row"/g) ?? []).length, 6); assert.match(h, /class="in-detail"/);
+  assert.match(h, /readings are hot\. Too few past days/); assert.match(h, /class="in-sky"/); assert.equal((h.match(/class="in-row"/g) ?? []).length, 6); assert.match(h, /class="in-detail"/);
   assert.match(h, /not a signal/); assert.match(h, /Open the source board/);
   assert.ok(!/\b(buy|sell|go long|go short|entry|stop loss|take profit)\b/i.test(h.replace(/<[^>]+>/g, ' ')), 'no trade wording');
   assert.ok(!/#[0-9a-f]{6}\b/i.test(h), 'no hard-coded colours: tokens only');
@@ -69,7 +69,7 @@ const syn = (n, keys) => { const series = {}; keys.forEach((k, i) => { series[k]
 test('cross-asset HTML: a row per asset with three moves, the correlation matrix has a cell per pair, the chance line is printed, labels are escaped, tokens only', () => {
   const b = syn(400, ['gold', 'spx', 'nq', 'vix', 'dxy', 'oil']), g = returnsGrid(b), c = corrMatrix(b, ['gold', 'spx', 'nq', 'vix', 'dxy', 'oil']);
   const gh = gridHtml(g); assert.equal((gh.match(/<th scope="row">/g) ?? []).length, 6); assert.equal((gh.match(/class="in-mv/g) ?? []).length, 18); assert.match(gh, /brightness is how big that move is/);
-  const ch = corrHtml(c, 'short'); assert.equal((ch.match(/class="in-cc/g) ?? []).length, 36); assert.match(ch, /would by chance alone/); assert.match(ch, /does not say the link will hold/);
+  const ch = corrHtml(c, 'short'); assert.equal((ch.match(/class="in-cc/g) ?? []).length, 36); assert.match(ch, /than one correlation's own noise/); assert.match(ch, /does not say the link will hold/);
   assert.match(corrHtml(c, 'chg'), /aria-pressed="true"[^>]*>What changed|What changed<\/button>/);
   for (const h of [gh, ch]) { assert.ok(!/#[0-9a-f]{6}\b/i.test(h)); assert.ok(!/\b(buy|sell|go long|go short|stop loss)\b/i.test(h.replace(/<[^>]+>/g, ' '))); }
   assert.ok(!gridHtml({ rows: [{ key: 'x', label: '<img src=x>', group: 'other', go: null, stale: null, moves: [null, null, null] }], asOf: 'd' }).includes('<img src=x>'));

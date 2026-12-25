@@ -55,7 +55,7 @@ export function defFor(id, { fetchJson = J, now = () => Date.now() } = {}) {
   }
   if (id === 'corr') {
     return {
-      id, title: 'How markets have been moving together', note: 'Correlation of daily moves between 14 markets over the last 20 sessions, as it stood on each of the last 90 sessions; each frame uses only the sessions up to that day. Ringed pairs sit further from their 120 session correlation than noise explains, and the count of such pairs is set against how many would be ringed by chance. It describes the link; it does not say which way either market goes next.',
+      id, title: 'How markets have been moving together', note: 'Correlation of daily moves between 14 markets over the last 20 sessions, as it stood on each of the last 90 sessions; each frame uses only the sessions up to that day. Ringed pairs sit further from their 120 session correlation than noise explains, and the count of such pairs is set against the usual count over these sessions. It describes the link; it does not say which way either market goes next.',
       load: async () => { const b = await getBundle({ fetchJson }); if (!b?.ok) throw new Error(b?.error ?? 'the daily market bundle is not available'); const r = corrFrames(b); if (!r.ok) throw new Error(r.error); return { frames: r.frames, extra: { keys: r.keys, noise: r.noise } }; },
       coverage: frames => `${frames.length} sessions, ${niceDate(frames[0].t)} to ${niceDate(frames[frames.length - 1].t)}: the daily market bundle, each frame using only the sessions up to its own day.`,
       draw: (frames, i, { reduced, extra }) => corrStage(frames, i, extra.keys, { reduced }),

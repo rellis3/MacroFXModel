@@ -9,6 +9,7 @@
 // "not available", not an error. Context only, no trade signals.
 import { SURFACES, buildGlance, glanceHtml, promosFor, promoHtml, slimDrivers, slimHtml, DENSITY_KEY, normaliseDensity, nextDensity } from './flowCore.js';
 import { rankBundle, expectedByChance } from './unusualCore.js';
+import { unusualPast, standing } from './boardHistory.js';
 import { getBundle } from './insightData.js';
 import { load as loadStrength } from './ccyStrengthRead.js';   // the terminal's one strength read: the core dataset (2026-12-22)
 import { cardDrivers } from './cardExplain.js';
@@ -75,7 +76,7 @@ export function mountFlow({ doc = document, win = window } = {}) {
       if (!input.risk && riskEnv?.data) input.risk = riskEnv;   // the live layer had not read yet: the core route itself (the same store)
       Object.assign(input, Object.fromEntries(Object.entries(liveRisk()).filter(([, v]) => v)));
       let rank = null, expected = null;
-      if (bundle?.ok) { try { rank = rankBundle(bundle); expected = expectedByChance(rank.rows); } catch { /* leave it out */ } }
+      if (bundle?.ok) { try { rank = rankBundle(bundle); const e = expectedByChance(rank.rows), st = standing(e.hits, unusualPast(bundle, { measures: e.measures })); expected = { hot: e.hits, usual: st?.median ?? null, lo: st?.lo ?? null, hi: st?.hi ?? null }; } catch { /* leave it out */ } }
       G.extra = { strength, rank, expected };
       if (host.isConnected) host.innerHTML = glanceHtml(buildGlance({ ...input, ws: page().E?.['world-stress'] ?? input.ws, strength, rank, expected }));
       // the world-stress feed can land after both paints (the tile then read "not available" beside a red STRESS strip, review 2026-11-27):

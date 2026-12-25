@@ -4,6 +4,7 @@
 // Presentation only. Theme tokens only (insight.css), motion is the shared .bv-sweep / .in-fill CSS and is off under prefers-reduced-motion.
 import { ordinal } from './ordinal.js';
 import { rankBundle, expectedByChance, groupCounts, trustNote } from './unusualCore.js';
+import { unusualPast, standing, standingText, togetherGroups } from './boardHistory.js';
 import { GROUPS } from './insightSeries.js';
 import { esc } from './boardViz.js';
 
@@ -54,17 +55,18 @@ export function asOfText(rows = [], refDate = null) {
 }
 
 /** The whole board as HTML for a ranking (rankBundle) and view state { group, all, open }. Pure. */
-export function unusualHtml(rank, { group = 'all', all = false, open = null, threshold = 0.95 } = {}) {
+export function unusualHtml(rank, { group = 'all', all = false, open = null, threshold = 0.95, past = null, groups = null } = {}) {
   const rows = rank.rows;
   if (!rows.length) return `<div class="in-empty">No series had enough history to rank (${rank.tooShort.length} too short).</div>`;
   const chance = expectedByChance(rows, threshold), gc = groupCounts(rows, GROUPS, threshold);
   const shown = (group === 'all' ? rows : rows.filter(r => r.group === group)), list = all ? shown : shown.slice(0, TOP);
   const sky = rows.map(r => `<button type="button" class="in-cell" data-key="${esc(r.key)}" style="--s:${r.score.toFixed(3)}" title="${esc(`${r.label}: ${r.driver.text}`)}" aria-label="${esc(`${r.label}, rank ${r.rank}`)}"></button>`).join('');
-  const quiet = chance.hits <= Math.ceil(chance.expected * 1.25);
+  const st = standing(chance.hits, past ?? []), label = k => rows.find(r => r.key === k)?.label ?? k, many = (groups ?? []).filter(g => g.length > 1);
+  const together = many.length ? ` The hot series are ${groups.length} separate ${groups.length === 1 ? 'story' : 'stories'}, not ${groups.flat().length}: ${many.map(g => `${g.slice(0, 3).map(k => esc(label(k))).join(', ')}${g.length > 3 ? ` and ${g.length - 3} more` : ''} have been moving together`).join('; ')}.` : '';
   const pills = [`<button type="button" class="in-pill" data-group="all" aria-pressed="${group === 'all'}">All <b>${rows.length}</b></button>`,
     ...gc.map(g => `<button type="button" class="in-pill" data-group="${esc(g.group)}" aria-pressed="${group === g.group}">${esc(g.label)} <b>${g.n}</b>${g.hot ? ` <span class="in-hot">${g.hot} hot</span>` : ''}</button>`)].join('');
   return `<div class="in-head"><div class="in-asof">${asOfText(rows, rank.refDate)} ${rows.length} series, each against its own history since ${esc(niceDate(rank.windowFrom))}. A reading is "hot" at the ${ordinal(Math.round(threshold * 100))} percentile or beyond.</div>
-<div class="in-chance ${quiet ? 'quiet' : 'busy'}"><b>${chance.hits}</b> of ${chance.measures} readings are hot; about <b>${Math.round(chance.expected)}</b> would be on any day by chance alone. ${quiet ? 'So this is an ordinary-looking day: the top of the list is mostly what chance throws up.' : 'More than chance would give, so the top of the list is worth a look.'}</div></div>
+<div class="in-chance ${st?.word === 'high' ? 'busy' : 'quiet'}"><b>${chance.hits}</b> of ${chance.measures} readings are hot. ${esc(standingText(st))}${together}</div></div>
 <div class="in-sky" role="group" aria-label="Every series, brightest = most unusual">${sky}</div>
 <div class="in-pills" role="group" aria-label="Filter by group">${pills}</div>
 <ol class="in-list">${list.map(r => rowHtml(r, open === r.key)).join('')}</ol>
@@ -76,8 +78,8 @@ ${rank.tooShort.length ? `<p class="in-foot muted">Too little history to rank (u
 /** Mount the board into host. ctx: { getBundle(), go(target), win, doc }. Returns { destroy }. */
 export function mountUnusual(host, ctx) {
   const state = { group: 'all', all: false, open: null };
-  let rank = null, alive = true;
-  const draw = () => { if (rank) host.innerHTML = unusualHtml(rank, state); };
+  let rank = null, seen = {}, alive = true;
+  const draw = () => { if (rank) host.innerHTML = unusualHtml(rank, { ...state, ...seen }); };
   const onClick = e => {
     const t = e.target.closest?.('button'); if (!t || !host.contains(t)) return;
     if (t.dataset.group) { state.group = t.dataset.group; state.open = null; draw(); return; }
@@ -94,7 +96,7 @@ export function mountUnusual(host, ctx) {
   ctx.getBundle().then(b => {
     if (!alive) return;
     if (!b?.ok) { host.innerHTML = `<div class="in-empty">${esc(b?.error || 'The daily market bundle is not available.')}</div>`; return; }
-    rank = rankBundle(b); draw();
+    rank = rankBundle(b); seen = { past: unusualPast(b, { measures: expectedByChance(rank.rows).measures }), groups: togetherGroups(b, rank.rows.filter(r => r.score >= 0.95).map(r => r.key)) }; draw();
   });
   return { destroy() { alive = false; host.removeEventListener('click', onClick); } };
 }

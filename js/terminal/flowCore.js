@@ -111,10 +111,10 @@ export function nextRelease(events, now = Date.now()) {
   return { event: String(x.e.event ?? ''), country: String(x.e.country ?? ''), ms: x.ms, in: countdown(x.ms, now) };
 }
 
-/** The most unusual reading in the Insight ranking (rankBundle rows, most extreme first): { label, group, text, count, expected } or null. */
+/** The most unusual reading in the Insight ranking (rankBundle rows, most extreme first): { label, group, text, count, usual, lo, hi } or null (usual = this board's own past days). */
 export function unusualOf(rank, expected = null) {
   const r = rank?.rows?.[0]; if (!r) return null;
-  return { key: r.key, label: String(r.label ?? r.key), group: r.group ?? null, text: String(r.driver?.text ?? ''), count: expected?.hot ?? null, expected: expected?.expected ?? null };
+  return { key: r.key, label: String(r.label ?? r.key), group: r.group ?? null, text: String(r.driver?.text ?? ''), count: expected?.hot ?? null, usual: expected?.usual ?? null, lo: expected?.lo ?? null, hi: expected?.hi ?? null };
 }
 
 /** A short "how fresh" phrase from the run's date and the data-quality chip's text ("DATA 129/134"). */
@@ -163,7 +163,7 @@ export function glanceHtml(m) {
     const desk = s.desk ? `<span class="fl-sub">desk read: ${s.desk.bottomTied?.length === 0 ? esc(endsText(s.desk)) : `<b class="up">${esc(s.desk.top)}</b> ${s.desk.topTied?.length > 1 ? 'tie as strongest' : 'strongest'} · <b class="dn">${esc(s.desk.bottom)}</b> ${s.desk.bottomTied?.length > 1 ? 'tie as weakest' : 'weakest'}`}</span>` : '';
     t.push(tile('Currency strength', `${price}${desk}`, { go: 'ccy.strength', title: `Two different measures: what price did (the core dataset, ${s.price?.words ?? 'today'}, in ${UNIT.name}: ${UNIT.short}; a leader is named only past the noise floor) and what the desk rules. Open the currency strength board for all eight` }));
   } else t.push(tile('Currency strength', na));
-  t.push(tile('Most unusual', m.unusual ? `<b class="fl-med">${esc(m.unusual.label)}</b><span class="fl-sub">${esc(m.unusual.text)}</span>${m.unusual.count != null && m.unusual.expected != null ? `<span class="fl-sub">${esc(m.unusual.count)} readings hot, about ${esc(Math.round(m.unusual.expected))} by chance</span>` : ''}` : na, { go: 'insight.unusual', title: 'Ranked against its own history, not by size' }));
+  t.push(tile('Most unusual', m.unusual ? `<b class="fl-med">${esc(m.unusual.label)}</b><span class="fl-sub">${esc(m.unusual.text)}</span>${m.unusual.count != null && m.unusual.usual != null ? `<span class="fl-sub">${esc(m.unusual.count)} readings hot; ${esc(Math.round(m.unusual.usual))} is usual, ${esc(Math.round(m.unusual.lo))} to ${esc(Math.round(m.unusual.hi))} is ordinary</span>` : ''}` : na, { go: 'insight.unusual', title: 'Ranked against its own history, not by size' }));
   t.push(tile('Next release', m.next ? `<b class="fl-med">${esc(m.next.country)} ${esc(m.next.event)}</b><span class="fl-sub">in ${esc(m.next.in)}</span>` : '<span class="fl-sub">no high-impact release in sight</span>', { go: 'tab.cal', title: 'The calendar, with what each release did before' }));
   return `<div class="fl-glance" data-surface="panel.ov.glance" role="region" aria-label="The market at a glance"><div class="fl-head"><span class="fl-title">At a glance</span>${m.fresh ? `<span class="fl-age">${esc(m.fresh)}</span>` : ''}</div>`
     // the book's one-liner is not repeated here: "Today's book" prints it just below (review 2026-11-27: the same line twice in a row)

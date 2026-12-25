@@ -6,10 +6,12 @@
 import { returnsGrid, corrMatrix, corrWords, rotation, QUADRANT_TEXT, CORR_BASKET, ASSET_BASKET } from './matrixCore.js';
 import { GROUPS, metaFor } from './insightSeries.js';
 import { esc } from './boardViz.js';
+import { corrPast } from './matrixCore.js';
+import { pastRows, standing, standingText } from './boardHistory.js';
 
 const nth = p => { const n = Math.round(p * 100); return `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th')}`; };
 const pct1 = x => `${x >= 0 ? '+' : '-'}${Math.abs(x * 100).toFixed(1)}%`;
-const abbr = k => k.toUpperCase();
+const abbr = k => (k === 'dxyIce' ? 'DXY' : k.toUpperCase());
 const lbl = k => metaFor(k).label;
 
 /** The returns grid as HTML. Colour = sign of the move; brightness (--s) = percentile of the move against that asset's own history. */
@@ -23,7 +25,7 @@ export function gridHtml(g) {
 }
 
 /** The correlation matrix as HTML. mode: 'short' (20 sessions), 'long' (120) or 'chg' (20 minus 120). */
-export function corrHtml(c, mode = 'short') {
+export function corrHtml(c, mode = 'short', st = null) {
   if (!c.keys.length) return '<div class="in-empty">No correlation can be drawn: the bundle lacks the basket.</div>';
   const val = x => (!x ? null : mode === 'short' ? x.r20 : mode === 'long' ? x.r120 : x.r20 - x.r120);
   const scale = mode === 'chg' ? 1 : 1;
@@ -33,18 +35,18 @@ export function corrHtml(c, mode = 'short') {
     if (i === j) return '<td class="in-cc self"></td>';
     if (v == null) return '<td class="in-cc muted">.</td>';
     const s = Math.min(1, Math.abs(v) / scale);
-    return `<td class="in-cc ${v >= 0 ? 'pos' : 'neg'}${x.moved ? ' moved' : ''}" style="--s:${s.toFixed(2)}" title="${esc(`${lbl(a)} and ${lbl(b)}: ${x.r20.toFixed(2)} over 20 sessions (${corrWords(x.r20)}), ${x.r120.toFixed(2)} over 120${x.moved ? '. The 20 session value is further from the 120 session one than noise explains.' : ''}`)}">${v.toFixed(2).replace('-0.', '-.').replace(/^0\./, '.')}</td>`;
+    return `<td class="in-cc ${v >= 0 ? 'pos' : 'neg'}${x.moved ? ' moved' : ''}" style="--s:${s.toFixed(2)}" title="${esc(`${lbl(a)} and ${lbl(b)}: ${x.r20.toFixed(2)} over 20 sessions (${corrWords(x.r20)}), ${x.r120.toFixed(2)} over 120${x.moved ? '. The 20 session value is further from the 120 session one than its own noise.' : ''}`)}">${v.toFixed(2).replace('-0.', '-.').replace(/^0\./, '.')}</td>`;
   }).join('')}</tr>`).join('');
   const f = c.flagged.slice(0, 5).map(p => `<li><b>${esc(lbl(p.a))}</b> and <b>${esc(lbl(p.b))}</b>: ${p.r20.toFixed(2)} over the last ${c.short} sessions against ${p.r120.toFixed(2)} over ${c.long} (${corrWords(p.r20)} now, ${corrWords(p.r120)} before)</li>`).join('');
   const tabs = [['short', `${c.short} sessions`], ['long', `${c.long} sessions`], ['chg', 'What changed']].map(([m, t]) => `<button type="button" class="in-pill" data-mode="${m}" aria-pressed="${mode === m}">${t}</button>`).join('');
   return `<div class="in-pills" role="group" aria-label="Correlation window">${tabs}</div>
 <div class="in-tblw"><table class="in-corr"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
-<p class="in-chance ${c.flagged.length > c.expectedByChance * 1.5 ? 'busy' : 'quiet'}"><b>${c.flagged.length}</b> of ${c.pairs.length} pairs have a ${c.short} session correlation further from their ${c.long} session one than noise explains (a ringed cell); about <b>${Math.round(c.expectedByChance)}</b> would by chance alone. Twenty daily moves are few: a single correlation is only good to about plus or minus 0.4.</p>
+<p class="in-chance ${st?.word === 'high' ? 'busy' : 'quiet'}"><b>${c.flagged.length}</b> of ${c.pairs.length} pairs have a ${c.short} session correlation further from their ${c.long} session one than one correlation's own noise (a ringed cell). ${esc(standingText(st))} Twenty daily moves are few: a single correlation is only good to about plus or minus 0.4.</p>
 ${f ? `<p class="in-foot"><b>The biggest changes</b></p><ul class="in-ul">${f}</ul>` : ''}
 <p class="in-foot muted">Correlation of daily moves (a log change for prices and volatility, a plain difference for yields and spreads). Blue = move together, gold = move opposite ways, brighter = closer. It describes the last few weeks; it does not say the link will hold. As at the close of ${esc(c.asOf)}.</p>`;
 }
 
-export function crossHtml(grid, corr, mode) { return `<h3 class="in-h">Moves across markets</h3>${gridHtml(grid)}<h3 class="in-h">How markets have been moving together</h3>${corrHtml(corr, mode)}`; }
+export function crossHtml(grid, corr, mode, st = null) { return `<h3 class="in-h">Moves across markets</h3>${gridHtml(grid)}<h3 class="in-h">How markets have been moving together</h3>${corrHtml(corr, mode, st)}`; }
 
 // ── the rotation map ──
 const W = 640, H = 420, PADL = 46, PADR = 14, PADT = 16, PADB = 40;
@@ -90,11 +92,11 @@ function wire(host, ctx, redraw, state) {
   return () => host.removeEventListener('click', onClick);
 }
 export function mountCross(host, ctx) {
-  const state = { mode: 'short' }; let g = null, c = null, alive = true;
-  const redraw = () => { if (g && c) host.innerHTML = crossHtml(g, c, state.mode); };
+  const state = { mode: 'short' }; let g = null, c = null, st = null, alive = true;
+  const redraw = () => { if (g && c) host.innerHTML = crossHtml(g, c, state.mode, st); };
   const off = wire(host, ctx, redraw, state);
   host.innerHTML = '<div class="in-empty">Reading the daily market bundle…</div>';
-  ctx.getBundle().then(b => { if (!alive) return; if (!b?.ok) { host.innerHTML = `<div class="in-empty">${esc(b?.error || 'The daily market bundle is not available.')}</div>`; return; } g = returnsGrid(b, ASSET_BASKET); c = corrMatrix(b, CORR_BASKET); redraw(); });
+  ctx.getBundle().then(b => { if (!alive) return; if (!b?.ok) { host.innerHTML = `<div class="in-empty">${esc(b?.error || 'The daily market bundle is not available.')}</div>`; return; } g = returnsGrid(b, ASSET_BASKET); c = corrMatrix(b, CORR_BASKET); st = standing(c.flagged.length, corrPast(b, pastRows(b.dates.length, { from: 125 }), CORR_BASKET, c.pairs.length)); redraw(); });
   return { destroy() { alive = false; off(); } };
 }
 export function mountRotation(host, ctx) {

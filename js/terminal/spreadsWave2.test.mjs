@@ -91,14 +91,14 @@ test('every new pair draws from a bundle that holds its legs, with a sensible re
   assert.ok(div.series.xz && slice(div.series, 252).xz.length === 252);
   const g = ghosts(div.series, div.pair); assert.equal(g.unit, 'σ');
 });
-test('storiesNow: at most two from one story, never a stale pair, and it says how many pairs sit in the outer tenth against how many chance would give', () => {
+test('storiesNow: at most two from one story, never a stale pair, and it says how many pairs sit in the outer tenth against its own past days', () => {
   const rows = []; let n = 0;
   const mk = (story, score, extra = {}) => ({ id: `p${n++}`, story, score, side: score > 0.8 ? 'high' : 'mid', stale: false, pct: 0.5 + score / 2, n: 1500, short: false, pair: { short: `pair ${n}` }, ev: [], ...extra });
   for (const s of ['Risk', 'Risk', 'Risk', 'Rates', 'Rates', 'Rates', 'FX']) rows.push(mk(s, 0.95 - n * 0.01));
   rows.push(mk('Macro', 0.99, { stale: true })); rows.sort((a, b) => b.score - a.score);
   const S = storiesNow({ rows }, 6, 2), by = {}; for (const it of S.items) by[it.story] = (by[it.story] ?? 0) + 1;
   assert.ok(Object.values(by).every(c => c <= 2), JSON.stringify(by)); assert.ok(S.items.every(it => !it.row.stale));
-  assert.equal(S.total, 7); assert.equal(S.chance, Math.round(7 * 0.2)); assert.equal(S.outer, 7);
+  assert.equal(S.total, 7); assert.equal(S.chance, undefined, 'the pairs share legs: a fifth by chance is the wrong yardstick'); assert.equal(S.outer, 7);
   const calm = storiesNow({ rows: [mk('Risk', 0.1), mk('Rates', 0.05), mk('FX', 0.02), mk('Macro', 0.01)] }, 6, 2); assert.ok(calm.items.length >= 3, 'on a calm day it still shows the three most stretched, and says the outer count is low'); assert.equal(calm.outer, 0);
 });
 test('the ladder has a story filter (seven stories, a count each), filters by story and by group together, and the strip opens a pair', () => {
@@ -108,7 +108,7 @@ test('the ladder has a story filter (seven stories, a count each), filters by st
   const risk = ladderHtml(r, st({ story: 'Risk' })); assert.equal((risk.match(/class="in-row sp-row"/g) ?? []).length, r.rows.filter(x => x.story === 'Risk').length);
   assert.match(risk, /sp-storyblurb/); assert.match(risk, /aria-pressed="true"[^>]*>Risk appetite/);
   const both = ladderHtml(r, st({ story: 'Risk', group: 'Volatility' })); assert.equal((both.match(/class="in-row sp-row"/g) ?? []).length, r.rows.filter(x => x.story === 'Risk' && x.group === 'Volatility').length);
-  const strip = storiesStripHtml(r); assert.match(strip, /Stories now/); assert.match(strip, /would by chance alone/); assert.match(strip, /data-open="[a-z0-9-]+"/); assert.ok(!/NaN|undefined/.test(strip));
+  const strip = storiesStripHtml(r, storiesNow(r, 6, 2, b.dates)); assert.match(strip, /Stories now/); assert.match(strip, /past days/); assert.doesNotMatch(strip, /by chance/); assert.match(strip, /data-open="[a-z0-9-]+"/); assert.ok(!/NaN|undefined/.test(strip));
 });
 test('a divergence opens with the two-line panel, the gap and the ghosts; the flipped leg says so; the markup is clean', () => {
   const b = augmentBundle(bundle(), extras(bundle())), r = rankPairs(b, PAIRS);

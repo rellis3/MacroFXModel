@@ -16,6 +16,7 @@
 import * as G from './newsletterTermV2Svg.js';
 import * as P from './newsletterTermV2Prose.js';
 import { rankBundle, expectedByChance } from './terminal/unusualCore.js';
+import { unusualPast, standing, standingText } from './terminal/boardHistory.js';
 import { ladderRows } from './terminal/reachCore.js';
 import { similarReleases } from './terminal/calendarDrillsCore.js';
 import { DESK_EVIDENCE } from './deskEvidence.js';
@@ -178,9 +179,9 @@ export function buildModel(data, nowMs = Date.now()) {
   if (dl) add({ id: 'vol', beat: 'Today', half: true, title: 'How much of the day\'s range is already used', svg: dl, teach: teach('vol', [para(`${busy.sym} has used ${Math.round(busy.clock.used * 100)}% of its median forecast range after ${busy.clock.hours} hours of the London day.`), ...vh.slice(0, 1)].filter(Boolean).join(' ')), chips: [ev('calendar-range-profile', 'Range timing')].filter(Boolean), asOf });
   else na('vol', 'Today', 'How much of the day\'s range is already used', 'the vol clock was not available');
   if (rank?.rows?.length) {
-    const top = rank.rows.slice(0, 8), ex = expectedByChance(rank.rows), dtext = clean(top[0].driver?.text ?? ''), pre = /^sits/.test(dtext) ? 'it' : 'its';
+    const top = rank.rows.slice(0, 8), ex = expectedByChance(rank.rows), st = standing(ex.hits, unusualPast(bundle, { measures: ex.measures })), dtext = clean(top[0].driver?.text ?? ''), pre = /^sits/.test(dtext) ? 'it' : 'its';
     add({ id: 'unusual', beat: 'Today', half: true, title: 'What is unusual right now', svg: G.rankedBars(CSS_PAL, top.map(r => ({ label: r.label, value: r.score, text: `${Math.round(r.score * 100)}th`, hot: r.score >= 0.95 })), { ariaLabel: 'The most unusual series, ranked by percentile' }),
-      teach: teach('unusual', para(`${ex.hits} of ${ex.measures} readings sit at or beyond the 95th percentile, against about ${Math.round(ex.expected)} that chance alone would give, so ${ex.hits > ex.expected * 1.3 ? 'more is unusual than a normal day would show' : 'this is an ordinary day for the whole set'}. The most extreme is ${top[0].label}: ${pre} ${dtext}.`)), asOf: `closes to ${rank.refDate}` });
+      teach: teach('unusual', para(`${ex.hits} of ${ex.measures} readings sit at or beyond the 95th percentile. ${standingText(st).replace('for this board', 'for the whole set')} The most extreme is ${top[0].label}: ${pre} ${dtext}.`)), asOf: `closes to ${rank.refDate}` });
   }
   if (ccysStory) add(ccysStory);
   // markets: the analysts' tailwinds and headwinds, the stance first

@@ -161,6 +161,7 @@ export function buildRegimeStudy(macro = {}, fx = {}, opts = {}) {
   if (!dates.length) return { ok: false, reason: 'no aligned macro history', regimes: {}, pairs: [] };
 
   const dateIdx = new Map(dates.map((d, i) => [d, i]));
+  const base = {};  // pair -> horizon -> the same summary over ALL days
   const out = {};   // regime -> pair -> horizon -> { all, is, oos }
   const splitAt = Math.floor(dates.length * o.isFrac);
   const pairsDone = [];
@@ -176,6 +177,7 @@ export function buildRegimeStudy(macro = {}, fx = {}, opts = {}) {
     for (const h of o.horizons) {
       const fwd = forwardReturns(px, h);
       const bucket = {};
+      (base[pair] ??= {})[h] = summarise(fwd.filter((x, i) => labels[i] && x != null), h, o.minObs);   // every day, whatever the regime: what each cell is read against
       for (let i = 0; i < dates.length; i++) {
         const lab = labels[i];
         if (!lab || fwd[i] == null) continue;
@@ -197,7 +199,7 @@ export function buildRegimeStudy(macro = {}, fx = {}, opts = {}) {
   const counts = {};
   for (const lab of labels) if (lab) counts[lab] = (counts[lab] ?? 0) + 1;
   return {
-    ok: true, regimes: out, counts, pairs: pairsDone,
+    ok: true, regimes: out, base, counts, pairs: pairsDone,
     dates: { from: dates[0], to: dates[dates.length - 1], n: dates.length },
     splitDate: dates[splitAt] ?? null,
     opts: { lookback: o.lookback, horizons: o.horizons, minObs: o.minObs, isFrac: o.isFrac },
