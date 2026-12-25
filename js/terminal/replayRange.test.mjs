@@ -14,7 +14,7 @@ const win = { date: '2026-11-13', start: DAY0, end: DAY0 + 24 * 3600e3 };
 // 6 hours of minute bars: drifts up 0.4% by 03:00 then back down to -0.3% below the open by 06:00
 function dayDoc(over = {}) {
   const bars = Array.from({ length: 360 }, (_, k) => { const p = 100 * (1 + (k < 180 ? k / 180 * 0.004 : 0.004 - (k - 180) / 180 * 0.007)); return [DAY0 + k * MIN, p, p + 0.01, p - 0.01, p]; });
-  return { ok: true, inst: 'NQ', label: 'Nasdaq 100', dp: 1, date: '2026-11-13', win, bars, forecast: { hl_median: 0.3, hl_75: 0.5, knownFrom: DAY0 + 2 * 3600e3 }, ...over };
+  return { ok: true, inst: 'NQ', label: 'Nasdaq 100', dp: 1, date: '2026-11-13', win, bars, forecast: { hl_median: 0.6, hl_75: 0.9, oc_median: 0.3, oc_75: 0.5, knownFrom: DAY0 + 2 * 3600e3 }, ...over };
 }
 
 test('rangeFrames: 15-minute steps from the first finished bar, high and low so far as a percent of the open, only finished bars, forecast only once it was computed', () => {
@@ -37,10 +37,10 @@ test('rangeFrames answers honestly: no bars, no usable open, no forecast archive
 });
 
 test('rangeScale is one scale for the whole replay; rangeCaption states the excursions against the forecast and never forecasts', () => {
-  const r = rangeFrames(dayDoc()), sc = rangeScale(r.frames, r.fc); assert.ok(sc.max >= 1.6); assert.ok(Math.abs(sc.p75 - 5 / 3) < 1e-9); assert.equal(rangeScale([], null).p75, null);
+  const r = rangeFrames(dayDoc()), sc = rangeScale(r.frames, r.fc); assert.ok(sc.max >= 1.6); assert.ok(Math.abs(sc.p75.up - 5 / 3) < 1e-9 && Math.abs(sc.p75.dn - 5 / 3) < 1e-9); assert.equal(rangeScale([], null).p75.up, null);
   const extra = { fc: r.fc, label: 'Nasdaq 100' };
   const c = rangeCaption(r.frames, r.frames.findIndex(f => f.t === DAY0 + 3 * 3600e3), extra);
-  assert.match(c, /Nasdaq 100 has travelled 0\.4\d% above its London open and 0\.0\d% below it/); assert.match(c, /median for a day's extreme from the open is 0\.30% and the 75th percentile 0\.50%/); assert.match(c, /upside has used 13\d%/);
+  assert.match(c, /Nasdaq 100 has travelled 0\.4\d% above its London open and 0\.0\d% below it/); assert.match(c, /On each side of the open a day usually gets 0\.30% \(the forecast median\), with 75% of days inside 0\.50%/); assert.match(c, /upside has used 13\d%/);
   assert.match(rangeCaption(r.frames, 0, extra), /had not been computed yet/); assert.match(rangeCaption(r.frames, 0, { fc: null, label: 'X' }), /No forecast was archived/);
   assert.doesNotMatch(c, /will |forecast to|buy|sell/i); assert.equal(rangeCaption([], 0, extra), '');
 });

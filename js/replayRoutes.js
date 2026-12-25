@@ -60,14 +60,14 @@ export function oiEntries(hist, key, fromMs, toMs) {
   return { entries, first: dates[0] ?? null, last: dates[dates.length - 1] ?? null, days: dates.length };
 }
 
-/** The archived forecast for a session and one market: { hl_median, hl_75, oc_median, oc_75, vol_annual, knownFrom (ms or null), computedAt } or null. */
+/** The archived forecast for a session and one market: { hl_*, oc_*, oh_*, ol_* (median and 75), vol_annual, knownFrom (ms or null), computedAt } or null. */
 export function forecastOf(doc, instKey) {
   const ins = doc?.instruments ?? {};
   const k = Object.keys(ins).find(x => x.toLowerCase() === String(instKey).toLowerCase());
   const f = k ? ins[k] : null;
   if (!f) return null;
   const at = Date.parse(doc.computed_at ?? '');
-  return { hl_median: num(f.hl_median), hl_75: num(f.hl_75), oc_median: num(f.oc_median), oc_75: num(f.oc_75), vol_annual: num(f.vol_annual), computedAt: doc.computed_at ?? null, knownFrom: Number.isFinite(at) ? at : null };
+  return { hl_median: num(f.hl_median), hl_75: num(f.hl_75), oc_median: num(f.oc_median), oc_75: num(f.oc_75), oh_median: num(f.oh_median), oh_75: num(f.oh_75), ol_median: num(f.ol_median), ol_75: num(f.ol_75), vol_annual: num(f.vol_annual), computedAt: doc.computed_at ?? null, knownFrom: Number.isFinite(at) ? at : null };
 }
 
 /**

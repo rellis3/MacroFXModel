@@ -159,7 +159,7 @@ const WALL_LABEL = { call: 'Call wall', put: 'Put wall', maxpain: 'Max pain', ga
  */
 export function oiLines(entry, { walls = 3, near = 0.03 } = {}) {
   if (!entry) return [];
-  const out = [], push = (type, price, extra = {}) => { if (fin(price)) out.push({ id: `oi:${type}:${Math.round(price * 100)}`, kind: 'oi', type, label: WALL_LABEL[type], price: +price, ...extra }); };
+  const out = [], push = (type, price, extra = {}) => { if (fin(price)) out.push({ id: `oi:${type}:${+(+price).toPrecision(9)}`, kind: 'oi', type, label: WALL_LABEL[type], price: +price, ...extra }); };
   const top = a => {
     const all = [...(a ?? [])].filter(w => fin(w?.strike));
     const close = fin(entry.spot) && entry.spot > 0 ? all.filter(w => Math.abs(w.strike / entry.spot - 1) <= near) : all;
@@ -172,12 +172,21 @@ export function oiLines(entry, { walls = 3, near = 0.03 } = {}) {
   if (entry.gexFlips?.[0]) push('gexflip', entry.gexFlips[0].price, { dir: entry.gexFlips[0].dir ?? null });
   return out;
 }
-const FC_LINES = [{ id: 'H75', key: 'hl_75', side: 1, label: 'Forecast high p75' }, { id: 'H50', key: 'hl_median', side: 1, label: 'Forecast high median' },
-  { id: 'L50', key: 'hl_median', side: -1, label: 'Forecast low median' }, { id: 'L75', key: 'hl_75', side: -1, label: 'Forecast low p75' }];
-/** The vol forecast's lines for the session: the open moved by the archived percent. The archive holds the median and p75, not a p90. */
+/**
+ * How far the forecast says a day usually gets from its open on EACH side: { up: { med, p75 }, dn: { med, p75 } } in percent, or null when the archive has none. The open-to-high and
+ * open-to-low figures where the day carries them, else open-to-close, which has the same distribution (js/volForecast.js). Never hl_median: that is the whole day, high to low, and
+ * price does not travel it on one side of the open.
+ */
+export function oneSided(fc) {
+  const g = v => (fin(v) && v > 0 ? v : null), up = g(fc?.oh_median) ?? g(fc?.oc_median), dn = g(fc?.ol_median) ?? g(fc?.oc_median);
+  return up && dn ? { up: { med: up, p75: g(fc.oh_75) ?? g(fc.oc_75) }, dn: { med: dn, p75: g(fc.ol_75) ?? g(fc.oc_75) } } : null;
+}
+const FC_LINES = [{ id: 'H75', at: 'up', key: 'p75', side: 1, label: 'Forecast high p75' }, { id: 'H50', at: 'up', key: 'med', side: 1, label: 'Forecast high median' },
+  { id: 'L50', at: 'dn', key: 'med', side: -1, label: 'Forecast low median' }, { id: 'L75', at: 'dn', key: 'p75', side: -1, label: 'Forecast low p75' }];
+/** The vol forecast's lines for the session: the open moved by the archived one-sided percent. The archive holds the median and p75, not a p90. */
 export function forecastLines(fc, openPrice) {
-  if (!fc || !fin(openPrice)) return [];
-  return FC_LINES.filter(l => fin(fc[l.key])).map(l => ({ id: `fc:${l.id}:${l.side}`, kind: 'fc', type: l.id, label: l.label, price: openPrice * (1 + l.side * fc[l.key] / 100), pct: l.side * fc[l.key] }));
+  const s = oneSided(fc); if (!s || !fin(openPrice)) return [];
+  return FC_LINES.filter(l => fin(s[l.at][l.key])).map(l => { const p = s[l.at][l.key]; return { id: `fc:${l.id}:${l.side}`, kind: 'fc', type: l.id, label: l.label, price: openPrice * (1 + l.side * p / 100), pct: l.side * p }; });
 }
 /**
  * Every line on the chart at ts. ctx = { oi: [entries], fc: { ...pcts, knownFrom }, open: { price, t } }.
@@ -294,7 +303,7 @@ export function coverageRows(meta) {
   rows.push({ layer: 'Option levels (walls, max pain, flips)', status: meta.instrument?.oi ? (c.oi?.days ? 'partial' : 'none') : 'none', from: c.oi?.from ?? null, to: c.oi?.to ?? null,
     note: meta.instrument?.oi ? `${c.oi?.days ?? 0} nightly captures. A level appears when its capture was saved (about 06:45 London the next morning), so the replay shows the previous night's book, as it was then. Before ${c.oi?.from ?? 'the first capture'} nothing is shown. Intraday option levels exist only for the S&P and Nasdaq (a 15-minute Cboe log since 2026-11-01) and are not drawn yet.` : 'This market has no option book in the capture.' });
   rows.push({ layer: 'Forecast lines (median, p75)', status: c.forecast?.from ? 'partial' : 'none', from: c.forecast?.from ?? null, to: c.forecast?.to ?? null,
-    note: 'The vol forecast archived for each session, drawn from the session open. The archive holds the median and the 75th percentile, not a 90th.' });
+    note: 'The vol forecast archived for each session, drawn from the session open: how far a day usually gets on each side of it. The archive holds the median and the 75th percentile, not a 90th.' });
   rows.push({ layer: 'Currency strength (typical moves)', status: 'full', from: c.candles?.from ?? null, to: 'now',
     note: 'Rebuilt from the broker bars of all 28 pairs, as of each 15 minutes, with each pair\'s normal move taken only from the bars before that moment.' });
   rows.push({ layer: 'Desk book (the morning read)', status: c.desk?.days?.length ? 'partial' : 'none', from: c.desk?.from ?? null, to: c.desk?.to ?? null,

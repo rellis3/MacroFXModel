@@ -19,7 +19,7 @@ ok(near(halfSpread('GOLD', 3000), 3000 * 3 / 1e4 / 2), 'gold: basis points of pr
 
 // a buy: fills above mid, sized so the stop loses the risk
 const t = checkTicket({ inst: 'EURUSD', side: 1, mid: 1.1, stop: 1.098, target: 1.104, risk: 100 }, acc);
-ok(t.ok && near(t.order.entry, 1.10015) && near(Math.abs(t.order.entry - t.order.stop) * t.order.units, 100), 'buy fills at mid + half spread; stop distance x size = risk');
+ok(t.ok && near(t.order.entry, 1.10015) && near((Math.abs(t.order.entry - t.order.stop) + t.order.half) * t.order.units, 100), 'buy fills at mid + half spread; (stop distance + exit half spread) x size = risk');
 ok(near(t.order.costGbp, Math.round(0.0003 * t.order.units * 100) / 100), 'spread cost in pounds is shown');
 const s = checkTicket({ inst: 'EURUSD', side: -1, mid: 1.1, stop: 1.102, target: 1.096, risk: 50 }, acc);
 ok(s.ok && near(s.order.entry, 1.09985), 'sell fills at mid - half spread');
@@ -53,13 +53,13 @@ ok(gp.reason === 'stop' && gp.exit === 1.095 && gp.gap, 'a bar that opens throug
 ok(findExit(p, [bar(10, 1.1, 1.1045, 1.0995, 1.104), bar(5, 1.1, 1.101, 1.0979, 1.098)]).reason === 'stop', 'bars in any order are read oldest first');
 ok(findExit(p, [], { mid: 1.0979, at: T0 + 1 }).reason === 'stop' && findExit(p, [], { mid: 1.1041 }).reason === 'target' && findExit(p, [], { mid: 1.1 }) === null, 'the live price is checked too');
 
-// closing: the stop loses the risk plus the exit half spread
+// closing: the stop loses exactly the risk, the exit half spread included
 const lost = closePosition(acc, 'p1', p.stop, T0 + 600e3, 'stop');
-ok(lost.open.length === 0 && lost.closed.length === 1 && near(lost.closed[0].pnl, Math.round(-(100 + 0.00015 * p.units) * 100) / 100) && lost.closed[0].reason === 'stop', 'stopped out: about the risk, plus the exit half spread');
+ok(lost.open.length === 0 && lost.closed.length === 1 && lost.closed[0].pnl === -100 && lost.closed[0].r === -1 && lost.closed[0].reason === 'stop', 'stopped out: exactly the risk, spread included');
 ok(near(lost.balance, START_BALANCE + lost.closed[0].pnl, 1e-6), 'the balance moves by the profit');
 ok(closePosition(acc, 'nope', 1.1) === acc && closePosition(acc, 'p1', null) === acc, 'an unknown trade or no price changes nothing');
 const won = closePosition(acc, 'p1', p.target, T0 + 600e3, 'target');
-ok(near(won.closed[0].r, Math.round((p.target - 0.00015 - p.entry) / (p.entry - p.stop) * 100) / 100) && won.closed[0].pnl > 0, 'a target exit: R after both half spreads');
+ok(near(won.closed[0].r, Math.round((p.target - 0.00015 - p.entry) / (p.entry - p.stop + 0.00015) * 100) / 100) && won.closed[0].pnl > 0, 'a target exit: R after both half spreads');
 
 // moving the stop and the target
 ok(modifyPosition(acc, 'p1', { stop: 1.0995 }, 1.1).ok && modifyPosition(acc, 'p1', { stop: 1.0995 }, 1.1).acc.open[0].stop === 1.0995, 'the stop can move');
@@ -67,6 +67,22 @@ ok(modifyPosition(acc, 'p1', { stop: 1.1002 }, 1.1005).ok, 'past the entry too (
 ok(!modifyPosition(acc, 'p1', { stop: 1.1006 }, 1.1005).ok, 'but not above the price');
 ok(!modifyPosition(acc, 'p1', { target: 1.099 }, 1.1).ok && modifyPosition(acc, 'p1', { target: null }, 1.1).acc.open[0].target === null, 'the target stays above the price, or is removed');
 ok(!modifyPosition(acc, 'zz', { stop: 1 }).ok, 'an unknown trade is refused');
+
+// a moved stop or target counts only from when it was moved: 10:05 to 10:10 dips to 1.0985, the stop goes from 1.098 to 1.099 at 10:21
+{
+  const at = T0 + 21 * 60e3, bars = [bar(5, 1.1, 1.101, 1.0985, 1.1005), bar(10, 1.1005, 1.1032, 1.1, 1.1008)];
+  const up = modifyPosition(acc, 'p1', { stop: 1.099 }, 1.1005, at).acc.open[0];
+  ok(findExit(up, bars) === null, 'a bar before the move is not tested against the new stop');
+  ok(findExit(up, [...bars, bar(20, 1.1, 1.101, 1.0985, 1.1)]) === null && findExit(up, [bar(20, 1.1, 1.101, 1.0975, 1.1)]).exit === 1.098, 'in the bar of the move only a touch of the further stop is certain');
+  const hit = findExit(up, [...bars, bar(25, 1.1, 1.101, 1.0985, 1.1)]);
+  ok(hit.reason === 'stop' && hit.exit === 1.099 && hit.at === T0 + 25 * 60e3, 'later bars are tested against the new stop');
+  const tg2 = modifyPosition(acc, 'p1', { target: 1.103 }, 1.1005, at).acc.open[0];
+  ok(findExit(tg2, bars) === null && findExit(tg2, [bar(25, 1.1, 1.1031, 1.0995, 1.1)]).exit === 1.103, 'the same for a target pulled in over an earlier high');
+  const wide = modifyPosition(acc, 'p1', { stop: 1.09 }, 1.1005, at).acc.open[0];
+  ok(findExit(wide, [bar(5, 1.1, 1.101, 1.0979, 1.098)]).exit === 1.098, 'a stop widened later does not undo a hit on the old one');
+  const old = { ...p, stop: 1.099 }; delete old.sets;
+  ok(findExit(old, [bar(5, 1.1, 1.101, 1.0985, 1.1)]).exit === 1.099, 'a trade kept from before the times were recorded still works');
+}
 
 // the record
 const rec = stats(closePosition(openPosition(won, s.order, T0), 'p2', 1.101, T0 + 1, 'closed'));

@@ -15,7 +15,7 @@
  * It says nothing about what any market will do next (the structure of the curve as a predictor is a tested null: Evidence Book rate-curve-structure).
  */
 
-import { londonDate, prevDate, INSTRUMENTS } from './replayCore.js';
+import { londonDate, prevDate, INSTRUMENTS, oneSided } from './replayCore.js';
 import { corrMatrix, CORR_BASKET, WIN_SHORT, WIN_LONG } from './terminal/matrixCore.js';
 
 /** Frames per second at each speed. x1 is slow enough to read a curve change; x16 runs 90 days in under 2 seconds. */
@@ -297,7 +297,7 @@ export function rangeFrames(day, { stepMs = 15 * 60e3 } = {}) {
   if (!bars.length || !win) return { ok: false, error: 'no price bars are held for that session', frames: [] };
   const open = { price: bars[0][1], t: bars[0][0] };
   if (!(open.price > 0)) return { ok: false, error: 'the session has no usable open', frames: [] };
-  const fc = day.forecast && fin(day.forecast.hl_median) ? day.forecast : null;
+  const fc = day.forecast && oneSided(day.forecast) ? day.forecast : null;
   const frames = [], path = [];
   let i = 0, hi = -Infinity, lo = Infinity, last = null, nextPath = open.t;
   const lastT = bars[bars.length - 1][0] + 60e3, end = Math.min(win.end, lastT);
@@ -309,12 +309,12 @@ export function rangeFrames(day, { stepMs = 15 * 60e3 } = {}) {
   return { ok: frames.length > 1, error: frames.length > 1 ? null : 'too few finished bars to replay', frames, open, path, fc, win, inst: day.inst ?? null, label: day.label ?? day.inst ?? '', dp: day.dp ?? 2, date: day.date ?? null,
     note: 'Each step uses only bars that had finished by then; the forecast appears from the time it was computed.' };
 }
-/** The largest share of the forecast median used (up or down) over every frame, and the p75 / median ratio: for one fixed scale. */
+/** The largest share of the forecast median used (up or down) over every frame, and the p75 / median ratio of each side: for one fixed scale. */
 export function rangeScale(frames, fc) {
-  const med = fc?.hl_median; if (!(med > 0)) return { max: 1.6, p75: null };
-  let m = 0; for (const f of frames ?? []) m = Math.max(m, f.data.up / med, f.data.dn / med);
-  const p75 = fin(fc.hl_75) && fc.hl_75 > med ? fc.hl_75 / med : null;
-  return { max: Math.max(1.6, (p75 ?? 1.6) * 1.15, Math.ceil(m * 5) / 5), p75 };
+  const s = oneSided(fc); if (!s) return { max: 1.6, p75: { up: null, dn: null } };
+  let m = 0; for (const f of frames ?? []) m = Math.max(m, f.data.up / s.up.med, f.data.dn / s.dn.med);
+  const r = x => (fin(x.p75) && x.p75 > x.med ? x.p75 / x.med : null), p75 = { up: r(s.up), dn: r(s.dn) };
+  return { max: Math.max(1.6, Math.max(p75.up ?? 1.6, p75.dn ?? 1.6) * 1.15, Math.ceil(m * 5) / 5), p75 };
 }
 /** Plain words for one step: the excursions from the open against the forecast. Description only. */
 export function rangeCaption(frames, i, extra) {
@@ -323,7 +323,7 @@ export function rangeCaption(frames, i, extra) {
   const base = `${londonStamp(f.t)}: ${who} has travelled ${PCT(d.up)} above its London open and ${PCT(d.dn)} below it.`;
   if (!fc) return `${base} No forecast was archived for this day.`;
   if (!d.known) return `${base} The day's forecast had not been computed yet (it was made at ${londonStamp(fc.knownFrom)}).`;
-  const u = d.up / fc.hl_median, w = d.dn / fc.hl_median;
-  return `${base} The forecast median for a day's extreme from the open is ${PCT(fc.hl_median)}${fin(fc.hl_75) ? ` and the 75th percentile ${PCT(fc.hl_75)}` : ''}: the upside has used ${Math.round(u * 100)}% of the median and the downside ${Math.round(w * 100)}%.`;
+  const s = oneSided(fc), u = d.up / s.up.med, w = d.dn / s.dn.med, one = s.up.med === s.dn.med;
+  return `${base} On each side of the open a day usually gets ${one ? PCT(s.up.med) : `${PCT(s.up.med)} up and ${PCT(s.dn.med)} down`} (the forecast median)${fin(s.up.p75) && one ? `, with 75% of days inside ${PCT(s.up.p75)}` : ''}: the upside has used ${Math.round(u * 100)}% of the median and the downside ${Math.round(w * 100)}%.`;
 }
 export const rangeInstLabel = k => INSTRUMENTS[k]?.label ?? k;

@@ -553,7 +553,7 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
       else if (a === 'fwd') { stop(); setClock(clockI + 1, true); paintPlay(); }
       else if (a === 'end') { stop(); setClock(i1); paintPlay(); }
       else if (a === 'blind') blindDay();
-      else if (a === 'reveal') { blind = false; chart.applyOptions(timeOpts()); paintAll(); }
+      else if (a === 'reveal') { blind = false; prac?.reveal(); chart.applyOptions(timeOpts()); paintAll(); }
       return;
     }
     const jb = t.closest?.('[data-jump]'); if (jb) { stop(); setClock(K.barIndexAt(barTimes, +jb.dataset.jump)); paintPlay(); return; }

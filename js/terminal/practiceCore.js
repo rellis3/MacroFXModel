@@ -2,7 +2,7 @@
 // reaches a broker. The DOM half is practiceView.js.
 //
 // The account is in pounds and starts at £10,000. A trade is sized by RISK: you say how many pounds you lose if the stop is hit, and the size follows
-// (size = risk / distance from entry to stop, in pounds per price unit). So every market is traded the same way and no currency conversion is needed; the
+// (size = risk / what a stop costs per unit: the distance from entry to stop plus the half spread paid on the way out, in pounds per price unit). So every market is traded the same way and no currency conversion is needed; the
 // pounds are practice pounds, not what a broker would charge for that size.
 //
 // Fills, written to flatter nothing:
@@ -12,6 +12,8 @@
 //   - stops and targets are checked on 5-minute bars that START after the trade was opened (the entry bar's high and low may have come before the entry), and
 //     on the live price while the chart is open. A bar that opens beyond the stop fills at that bar's open (a gap). A bar that touches both the stop and the
 //     target counts as the stop.
+//   - a stop or target that is moved counts from when it was moved: each bar is tested against the levels in force when it started. In the bar of the move itself
+//     only what every set of levels agrees on counts (the furthest stop, the furthest target), since the bar does not say what came first.
 import { defaultSpread } from '../deskPaperTrades.js';
 
 export const PRACTICE_KEY = 'deskPractice:v1';
@@ -59,14 +61,14 @@ export function checkTicket(t, acc) {
   if (side * (entry - stop) <= 0) errors.push(side === 1 ? 'For a buy the stop goes below the price.' : 'For a sell the stop goes above the price.');
   if (target != null && side * (target - entry) <= 0) errors.push(side === 1 ? 'For a buy the target goes above the price.' : 'For a sell the target goes below the price.');
   if (errors.length) return { ok: false, errors, order: null };
-  const units = risk / Math.abs(entry - stop);
+  const units = risk / (Math.abs(entry - stop) + half);   // a stop exits at stop -/+ half the spread, so the loss there is the risk, spread included
   return { ok: true, errors: [], order: { inst: t.inst, side, entry, stop, target, risk: r2(risk), half, units, costGbp: r2(2 * half * units) } };
 }
 
 /** Open a checked order. Returns the new account (the old one is not changed). */
 export function openPosition(acc, order, now = Date.now()) {
   const seq = (acc.seq ?? 0) + 1;
-  return { ...acc, seq, open: [...acc.open, { id: `p${seq}`, ...order, openedAt: now }] };
+  return { ...acc, seq, open: [...acc.open, { id: `p${seq}`, ...order, openedAt: now, sets: [{ at: now, stop: order.stop, target: order.target ?? null }] }] };
 }
 
 /** A position's profit now, at a mid price: pounds after the exit half spread, and in R (multiples of the risk). */
@@ -76,20 +78,28 @@ export function markToMarket(p, mid) {
   return { pnl: r2(pnl), r: Math.round(pnl / p.risk * 100) / 100, exit };
 }
 
+/** The stop and target in force when a 5-minute bar starts (first), and the ones a touch in that bar is certain to have hit (sure: the furthest of every set in force in it). */
+function levelsIn(p, at) {
+  const sets = Array.isArray(p.sets) && p.sets.length ? p.sets : [p], end = at + BAR_SEC * 1000;
+  const first = sets.filter(s => !(s.at > at)).at(-1) ?? sets[0], xs = [first, ...sets.filter(s => s.at > at && s.at < end)];
+  const far = (vs, dir) => (dir > 0 ? Math.max(...vs) : Math.min(...vs));
+  return { first, sure: { stop: far(xs.map(s => s.stop), -p.side), target: xs.some(s => s.target == null) ? null : far(xs.map(s => s.target), p.side) } };
+}
+
 /**
  * Was the stop or target hit? bars = 5-minute bars ({ time: sec, open, high, low, close }, any order) and/or a live mid (live = { mid, at }).
- * Only bars that start after the entry count. Returns { level, exit (mid price), at (ms), reason: 'stop' | 'target' } or null.
+ * Only bars that start after the entry count, each against the stop and target in force at the time (p.sets). Returns { level, exit (mid price), at (ms), reason: 'stop' | 'target' } or null.
  */
 export function findExit(p, bars, live = null) {
   const start = p.openedAt / 1000, xs = (bars ?? []).filter(b => b && [b.time, b.open, b.high, b.low].every(fin) && +b.time >= start).sort((a, b) => a.time - b.time);
-  const hitStop = x => p.side * (x - p.stop) <= 0, hitTarget = x => p.target != null && p.side * (x - p.target) >= 0;
+  const hitStop = (x, s = p) => p.side * (x - s.stop) <= 0, hitTarget = (x, s = p) => s.target != null && p.side * (x - s.target) >= 0;
   for (const b of xs) {
-    const at = b.time * 1000;
-    if (hitStop(+b.open)) return { reason: 'stop', exit: +b.open, at, gap: true };                // opened through the stop
-    if (hitTarget(+b.open)) return { reason: 'target', exit: +b.open, at, gap: true };
+    const at = b.time * 1000, { first, sure } = levelsIn(p, at);
+    if (hitStop(+b.open, first)) return { reason: 'stop', exit: +b.open, at, gap: true };                // opened through the stop
+    if (hitTarget(+b.open, first)) return { reason: 'target', exit: +b.open, at, gap: true };
     const worst = p.side === 1 ? +b.low : +b.high, best = p.side === 1 ? +b.high : +b.low;
-    if (hitStop(worst)) return { reason: 'stop', exit: p.stop, at };                               // both in one bar: the stop first
-    if (hitTarget(best)) return { reason: 'target', exit: p.target, at };
+    if (hitStop(worst, sure)) return { reason: 'stop', exit: sure.stop, at };                               // both in one bar: the stop first
+    if (hitTarget(best, sure)) return { reason: 'target', exit: sure.target, at };
   }
   if (live && fin(live.mid)) {
     if (hitStop(+live.mid)) return { reason: 'stop', exit: +live.mid, at: live.at ?? Date.now() };
@@ -106,13 +116,13 @@ export function closePosition(acc, id, mid, at = Date.now(), reason = 'closed') 
   return { ...acc, balance: r2(acc.balance + m.pnl), open: acc.open.filter(x => x.id !== id), closed: [done, ...acc.closed].slice(0, 500) };
 }
 
-/** Move a stop or target. The stop must stay on the losing side of the live price and the target on the winning side. Returns { ok, error, acc }. */
-export function modifyPosition(acc, id, { stop, target } = {}, mid = null) {
+/** Move a stop or target. The stop must stay on the losing side of the live price and the target on the winning side. The time of the move is kept (sets), so earlier bars are never tested against it. Returns { ok, error, acc }. */
+export function modifyPosition(acc, id, { stop, target } = {}, mid = null, now = Date.now()) {
   const p = acc.open.find(x => x.id === id); if (!p) return { ok: false, error: 'That trade is no longer open.', acc };
   const s = stop === undefined ? p.stop : +stop, t = target === undefined ? p.target : target == null || target === '' ? null : +target, ref = fin(mid) ? +mid : p.entry;
   if (!Number.isFinite(s) || p.side * (ref - s) <= 0) return { ok: false, error: p.side === 1 ? 'The stop has to stay below the price.' : 'The stop has to stay above the price.', acc };
   if (t != null && (!Number.isFinite(t) || p.side * (t - ref) <= 0)) return { ok: false, error: p.side === 1 ? 'The target has to stay above the price.' : 'The target has to stay below the price.', acc };
-  return { ok: true, error: '', acc: { ...acc, open: acc.open.map(x => (x.id === id ? { ...x, stop: s, target: t } : x)) } };
+  return { ok: true, error: '', acc: { ...acc, open: acc.open.map(x => (x.id === id ? { ...x, stop: s, target: t, sets: [...(x.sets ?? [{ at: x.openedAt, stop: x.stop, target: x.target ?? null }]), { at: now, stop: s, target: t }] } : x)) } };
 }
 
 /** The record so far: trades, wins, win rate, net pounds, average R, best and worst trade. */
