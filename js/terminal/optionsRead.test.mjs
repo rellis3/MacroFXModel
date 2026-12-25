@@ -44,6 +44,12 @@ test('the risk reversal card refuses a direction read', () => {
   assert.doesNotMatch(rr.words, /\b(buy|sell|long|short) /i);
 });
 
+test('the vol card reads the shape words the store writes, and opens a panel that exists for the market', () => {
+  const c = s => readCards({ ...BOOK, termShape: s, dte: 7 }, { id: 'EURUSD' })[3];
+  assert.match(c('inverted').words, /Near-dated vol is dearer/); assert.match(c('upward').words, /Far-dated vol is dearer/); assert.match(c('flat').words, /within half a point/); assert.match(c('flat').words, /7 days out/);
+  assert.equal(c('flat').goto, 'panel.opt.terrain'); assert.equal(readCards(BOOK, { id: 'NQ' })[3].goto, 'panel.opt.smile');
+});
+
 test('a missing field gives "no read", never a made-up number', () => {
   const c = readCards({ spot: 100 }, { id: 'NQ' });
   for (const x of c) assert.ok(x.value == null || x.value === '\u2013', `card ${x.n} invented ${x.value}`);

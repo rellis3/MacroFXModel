@@ -31,6 +31,7 @@
  */
 
 import { gammaLine, gammaShort, gammaSwitch, gammaMoved, gammaTimes, gammaEvidenceOf, DEALER_ASSUMPTION } from '../gammaWords.js';
+import { isIndex } from './optionsGroups.js';
 
 const fin = Number.isFinite;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -101,12 +102,12 @@ export function readCards(e, { id = null } = {}) {
 
   // ④ calmer or more nervous — at-the-money IV and the shape of the term structure.
   const iv = fin(e?.atmIV) ? e.atmIV : null;
-  const shape = String(e?.termShape ?? '').toLowerCase();
+  const shape = String(e?.termShape ?? '').toLowerCase();   // js/ivMetrics.js: upward | inverted | flat, the longest expiry's vol less the nearest's
   const c4 = card(4, 'Calmer or more nervous',
     iv == null ? null : `${(iv * (iv < 1 ? 100 : 1)).toFixed(1)}%`,
     iv == null ? 'No at-the-money vol in today\'s book.'
-      : `At-the-money implied vol${shape ? `, term structure ${shape}` : ''}. ${shape === 'backwardation' ? 'Near-dated vol is dearer than far: the market is paying up for the next few days.' : shape === 'contango' ? 'Far-dated vol is dearer than near: no near-term event premium.' : 'Read against this market\'s own recent range, not an absolute level.'}`,
-    'descriptive', 'A reading of what vol is being charged. The desk\'s tested vol work is the forecast ladder, scored on the Chart tab, not this number.', 'panel.opt.smile');
+      : `At-the-money implied vol${fin(e?.dte) ? ` of the main expiry, ${e.dte} days out` : ''}. ${shape === 'inverted' ? 'Near-dated vol is dearer than far-dated: more movement is priced for the near expiries than for the later ones.' : shape === 'upward' ? 'Far-dated vol is dearer than near-dated, the more common shape.' : shape === 'flat' ? 'Near-dated and far-dated vol are within half a point of each other.' : 'Read it against this market\'s own recent range, not as an absolute level.'}`,
+    'descriptive', 'A reading of what vol is being charged. The desk\'s tested vol work is the forecast ladder, scored on the Chart tab, not this number.', isIndex(id) ? 'panel.opt.smile' : 'panel.opt.terrain');   // the smile panel is index only
 
   // ⑤ is positioning building — the put/call open-interest ratio. An FX future's ratio has no natural "neutral",
   //    so the panel underneath reads it against its own history; the card gives the level and says so.

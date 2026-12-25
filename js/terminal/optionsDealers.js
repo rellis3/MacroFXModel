@@ -65,13 +65,13 @@ export function pickerHtml(active = DEFAULT_LAYERS) {
  * ── OI Lab 05d: the chosen Greek layers by strike, one column each, bars left/right of a zero line.
  * legsBook is js/oi.js oiBookLegs(entry): { legs, spot, mult, flat }.
  */
-export function greekLayersHtml(legsBook, D, { keys = DEFAULT_LAYERS, maxDte = Infinity, width = 760, isIndex = false } = {}) {
+export function greekLayersHtml(legsBook, D, { keys = DEFAULT_LAYERS, maxDte = Infinity, width = 760, isIndex = false, size = null } = {}) {
   if (!legsBook?.legs?.length || !D?.spot) return empty('No per-expiry book stored for this market, so the Greek layers cannot be built.');
   const act = cleanLayers(keys).map(k => LAYERS.find(g => g.key === k));
   const lo = D.spot - 2.2 * D.rm, hi = D.spot + 2.2 * D.rm;
   if (!(hi > lo)) return empty('No usable price range in this book.');
   let G = null;
-  try { G = greekLayers(legsBook.legs, legsBook.spot ?? D.spot, { mult: legsBook.mult ?? 1, maxDte, lo, hi, flatSigma: legsBook.flat ?? 0.2 }); } catch { /* reported below */ }
+  try { G = greekLayers(legsBook.legs, legsBook.spot ?? D.spot, { mult: size?.mult ?? legsBook.mult ?? 1, maxDte, lo, hi, flatSigma: legsBook.flat ?? 0.2 }); } catch { /* reported below */ }
   if (!G?.rows?.length) return empty('No strikes near price in this book.');
 
   const NB = 30, bw = (hi - lo) / NB;
@@ -108,13 +108,14 @@ export function greekLayersHtml(legsBook, D, { keys = DEFAULT_LAYERS, maxDte = I
 /**
  * ── OI Lab 05h: the hedge-flow schedule. flow(P) is what dealers must trade on the way to P;
  * positive means they BUY into it, negative means they SELL into it.
+ * size = { mult, cur } (js/oi.js oiMoneySize): what one future really holds and the currency the amounts are in.
  */
-export function hedgeFlowHtml(legsBook, D, { maxDte = Infinity, width = 760, isIndex = false, gamma = null } = {}) {
+export function hedgeFlowHtml(legsBook, D, { maxDte = Infinity, width = 760, isIndex = false, gamma = null, size = null } = {}) {
   if (!legsBook?.legs?.length || !D?.spot) return empty('No per-expiry book stored for this market, so the hedge flow cannot be built.');
   const lo = D.spot - 2 * D.rm, hi = D.spot + 2 * D.rm;
   if (!(hi > lo)) return empty('No usable price range in this book.');
   let F = null;
-  try { F = hedgeFlow(legsBook.legs, legsBook.spot ?? D.spot, { mult: legsBook.mult ?? 1, maxDte, lo, hi, n: 111, flatSigma: legsBook.flat ?? 0.2 }); } catch { /* reported below */ }
+  try { F = hedgeFlow(legsBook.legs, legsBook.spot ?? D.spot, { mult: size?.mult ?? legsBook.mult ?? 1, maxDte, lo, hi, n: 111, flatSigma: legsBook.flat ?? 0.2 }); } catch { /* reported below */ }
   if (!F?.points?.length) return empty('The hedge-flow schedule could not be built from this book.');
 
   const W = Math.max(560, width), L = 64, R = 108, T = 16, B = 30, H = 300;
@@ -140,15 +141,16 @@ export function hedgeFlowHtml(legsBook, D, { maxDte = Infinity, width = 760, isI
   for (const p of [lo, D.spot, hi]) h += `<text x="${x(p).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--tx3)" font-size="10">${px(p, D.spot)}</text>`;
 
   const up = F.at(Math.min(hi, D.spot + D.rm)), dn = F.at(Math.max(lo, D.spot - D.rm));
+  const amt = v => `${v >= 0 ? 'BUY' : 'SELL'} ${size?.cur ? `${size.cur} ` : ''}${compact(Math.abs(v))}`;
   const tiles = `<div class="od-tiles">`
-    + `<div class="od-tile"><div class="s">IF PRICE RISES 1 REF MOVE</div><div class="v" style="color:${up.flow >= 0 ? 'var(--up)' : 'var(--dn)'}">${up.flow >= 0 ? 'BUY' : 'SELL'} ${compact(Math.abs(up.flow))}</div></div>`
-    + `<div class="od-tile"><div class="s">IF PRICE FALLS 1 REF MOVE</div><div class="v" style="color:${dn.flow >= 0 ? 'var(--up)' : 'var(--dn)'}">${dn.flow >= 0 ? 'BUY' : 'SELL'} ${compact(Math.abs(dn.flow))}</div></div>`
+    + `<div class="od-tile"><div class="s">IF PRICE WERE ${px(Math.min(hi, D.spot + D.rm), D.spot)} NOW</div><div class="v" style="color:${up.flow >= 0 ? 'var(--up)' : 'var(--dn)'}">${amt(up.flow)}</div></div>`
+    + `<div class="od-tile"><div class="s">IF PRICE WERE ${px(Math.max(lo, D.spot - D.rm), D.spot)} NOW</div><div class="v" style="color:${dn.flow >= 0 ? 'var(--up)' : 'var(--dn)'}">${amt(dn.flow)}</div></div>`
     + `<div class="od-tile"><div class="s">DEALERS, NOW</div><div class="v">${esc(gammaShort(gamma))}</div></div>`
     + `<div class="od-tile"><div class="s">TURNS AT</div><div class="v">${(F.turns ?? []).length ? esc((F.turns).slice(0, 2).map(t => px(t, D.spot)).join(' · ')) : 'none in range'}</div></div>`
     + `</div>`;
   return tiles
     + `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="What dealers must trade on the way to each price">${h}</svg>`
-    + `<p class="ob-note muted">Notional dealers are modelled as having to trade on the way to each price, from the book re-priced there. Purple dashes mark where the direction of that trading changes. ${esc(gammaCaveat(isIndex))} <b>The size of this schedule was tested as a predictor of next-day range and came back null</b> (4,501 FX days, no cell passing), so it is context and nothing here is a range expectation.</p>`;
+    + `<p class="ob-note muted">Money dealers are modelled as having to trade on the way to each price${size?.cur ? `, in ${size.cur}` : ''}, from the book re-priced there as if price moved at once.${/^(JPY|CAD|CHF)$/.test(size?.cur ?? '') ? ` Buy and sell are in dollars against the ${size.cur}: the CME future is quoted the other way up, so a buy here is a sale of the future.` : ''} Purple dashes mark where the direction of that trading changes. ${esc(gammaCaveat(isIndex))} <b>The size of this schedule was tested as a predictor of next-day range and came back null</b> (4,501 FX days, no cell passing), so it is context and nothing here is a range expectation.</p>`;
 }
 
 /**
@@ -184,7 +186,7 @@ export function volShiftHtml(sc, D, { width = 760 } = {}) {
   for (const p of [lo, hi]) h += `<text x="${x(p).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--tx3)" font-size="10">${dp2(p)}</text>`;
 
   const rows = sc.curves.map(c => {
-    const z = (c.zeroGamma ?? []).filter(fin);
+    const z = (c.zeroGamma ?? []).map(q => (fin(q) ? q : q?.price)).filter(fin);   // hedgingScenario returns { price, dir, distPct } per crossing, nearest first
     return `<tr><td>${c.dv === 0 ? 'today\u2019s vol' : `${c.dv > 0 ? '+' : ''}${c.dv} vol pts`}</td>`
       + `<td>${z.length ? esc(z.slice(0, 2).map(dp2).join(' · ')) : '<span class="muted">none in range</span>'}</td></tr>`;
   }).join('');
@@ -192,5 +194,5 @@ export function volShiftHtml(sc, D, { width = 760 } = {}) {
   return `<div class="od-shift"><div class="lbl">If implied vol moves</div>`
     + `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="The hedge requirement at several implied-vol shifts">${h}</svg>`
     + `<table class="ob-t od-ztab"><thead><tr><th>Implied vol</th><th>Gamma flip sits at</th></tr></thead><tbody>${rows}</tbody></table>`
-    + `<p class="ob-note muted">Solid is today\u2019s vol; the dashed lines are the same book re-priced at the other shifts. Where the flip sits is arithmetic from the book, not a forecast of where vol or price will go.</p></div>`;
+    + `<p class="ob-note muted">Solid is today\u2019s vol; the dashed lines are the same book re-priced at the other shifts, for the expiries inside 45 days. Where the flip sits is arithmetic from the book, not a forecast of where vol or price will go.</p></div>`;
 }

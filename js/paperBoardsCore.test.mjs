@@ -91,9 +91,11 @@ ok('stressDates: the day AFTER a high-VIX close is the stress-follow day; thresh
   const s = C.stressDates(vix, 0.9); assert.ok(s.set.has(day(301))); assert.ok(s.threshold > 15); assert.equal(C.stressDates([], 0.8).set.size, 0);
 });
 
-ok('oiWallDistance: walls in expected daily moves from the futures price; skips markets without an expected move', () => {
-  const data = { 'EUR/USD': { futures: 1.1037, spot: 1.10216, expectedMove: { daily: 0.0028 }, callWalls: [{ strike: 1.11096 }], putWalls: [{ strike: 1.0959 }], callWall: 1.11096, putWall: 1.0959, gammaFlip: 1.1158, maxPain: 1.12 }, X: { spot: 1 } };
-  const r = C.oiWallDistance(data); assert.equal(r.length, 1); assert.equal(r[0].refSource, 'futures'); assert.equal(r[0].callWallD, 2.6); assert.ok(r[0].putWallD < 0); assert.equal(r[0].nearestUpD, 2.6);
+ok('oiWallDistance: walls in expected daily moves from the spot price; a stored 0 is no wall; a market it cannot measure says why', () => {
+  const data = { 'EUR/USD': { futures: 1.1037, spot: 1.10216, expectedMove: { daily: 0.0028 }, callWalls: [{ strike: 1.11096 }], putWalls: [{ strike: 1.0959 }], callWall: 1.11096, putWall: 1.0959, gammaFlip: 1.1158, maxPain: 1.12 }, X: { spot: 1 },
+    'USD/CAD': { futures: 0.6995, spot: 1.4296, expectedMove: { daily: 0.005 }, callWall: 1.4346, putWall: 1.4196 }, US30_USD: { futures: 44000, spot: 43900, expectedMove: { daily: 200 }, callWall: 44300, putWall: 0 } };
+  const r = C.oiWallDistance(data); assert.equal(r.length, 4); assert.equal(r[0].refSource, 'spot'); assert.equal(r[0].callWallD, 3.1); assert.ok(r[0].putWallD < 0); assert.equal(r[0].nearestUpD, 3.1);
+  assert.equal(r[2].callWallD, 1); assert.equal(r[2].putWallD, -2); assert.equal(r[3].putWallD, null); assert.equal(r[3].callWallD, 2); assert.match(r[1].why, /expected move/);
 });
 ok('pathDifferential: base minus quote at 3/6/12 months and the week\'s change; missing banks drop the pair', () => {
   const cb = { asOf: 'x', banks: { USD: { m3: { bp: 14, weekBp: 0 }, m6: { bp: 30, weekBp: 1 }, m12: { bp: 43, weekBp: -2 } }, EUR: { m3: { bp: 16, weekBp: 0 }, m6: { bp: 30, weekBp: -3 }, m12: { bp: 50, weekBp: -11 } } } };

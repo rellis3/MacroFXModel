@@ -233,6 +233,8 @@ export function trendCard(mx) {
 // ── OI walls in expected moves ───────────────────────────────────────────────────────────────────────────────────
 export function wallsCard(mx) {
   const rows = (mx?.walls ?? []).filter(r => r.callWallD != null || r.putWallD != null || r.flipD != null); if (!rows.length) return missing('panel.macro.walls', 'Option walls in expected moves', 'Option-wall data not loaded yet.');
+  const short = n => String(n).replace('_USD', '').replace('/', ''), out = (mx?.walls ?? []).filter(r => !rows.includes(r)), noWall = rows.filter(r => r.callWallD == null || r.putWallD == null);
+  const gaps = [out.length ? `Not drawn: ${out.map(r => `${short(r.name)} (${r.why ?? 'no wall found'})`).join(', ')}.` : '', noWall.length ? `No ${noWall.map(r => `${r.callWallD == null ? r.putWallD == null ? 'call or put' : 'call' : 'put'} wall for ${short(r.name)}`).join(', no ')}.` : ''].filter(Boolean).join(' ');
   const w = 560, L = 88, R = 14, rowH = 30, SPAN = 6, H = rows.length * rowH + 40, x = v => L + (clamp(v, -SPAN, SPAN) + SPAN) / (2 * SPAN) * (w - L - R), id = uid('pbw');
   const marks = rows.map((r, i) => {
     const y = 30 + i * rowH, m = (v, shape, col, t) => (v == null ? '' : shape === 'call' ? `<rect x="${f1(x(v) - 4)}" y="${y - 7}" width="8" height="14" rx="2" fill="${col}" fill-opacity="${Math.abs(v) > SPAN ? 0.35 : 1}"><title>${esc(r.name)} ${t}: ${sg(v, 1)} daily moves</title></rect>` : shape === 'put' ? `<rect x="${f1(x(v) - 4)}" y="${y - 7}" width="8" height="14" rx="2" fill="${col}" fill-opacity="${Math.abs(v) > SPAN ? 0.35 : 1}"><title>${esc(r.name)} ${t}: ${sg(v, 1)} daily moves</title></rect>` : `<path d="M${f1(x(v))},${y - 8}l6,8l-6,8l-6,-8z" fill="${col}" fill-opacity="${Math.abs(v) > SPAN ? 0.3 : 0.9}"><title>${esc(r.name)} ${t}: ${sg(v, 1)} daily moves</title></path>`);
@@ -242,11 +244,11 @@ ${m(r.putWallD, 'put', 'var(--pur2)', 'put wall')}${m(r.callWallD, 'call', 'var(
   }).join('');
   const ticks = [-6, -4, -2, 0, 2, 4, 6].map(t => `<text x="${f1(x(t))}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="var(--tx3)" font-family="var(--mono)">${t === 0 ? 'price' : sg(t, 0)}</text>`).join('');
   const stale = rows.some(r => r.oiAsOf) ? `<span class="r muted">open interest as of ${esc(String(rows.map(r => r.oiAsOf).filter(Boolean).sort().at(-1)).slice(0, 10))}</span>` : '';
-  return wrap('panel.macro.walls', 'Option walls in expected moves', 'how far the biggest call and put walls sit from the futures price, in the market\'s own expected daily move',
+  return wrap('panel.macro.walls', 'Option walls in expected moves', 'how far the biggest call and put walls sit from the price, in the market\'s own expected daily move',
     `<div class="card"><div class="ch"><span class="lbl">Distance to the walls</span>${stale}</div>
 <svg class="bv-svg" viewBox="0 0 ${w} ${H}" width="100%" role="img" aria-label="Distance from price to the call wall, put wall and gamma flip in expected daily moves"><defs><filter id="${id}"><feGaussianBlur stdDeviation="2"/></filter></defs>${marks}${ticks}</svg>
 <div class="bv-legend"><span><i class="bv-dot" style="background:var(--gold)"></i>call wall</span><span><i class="bv-dot" style="background:var(--pur2)"></i>put wall</span><span><i class="bv-dot" style="background:var(--tx3)"></i>gamma flip</span></div>
-<p class="muted bv-note">One unit is the market's expected move for one day, from option pricing. A wall four units away is a long way off; one half a unit away is inside an ordinary day. Walls are as stored from the capture (the futures strikes against the futures price), so a basis gap between futures and the cash price is not corrected here. The OI capture is published mid the next day, so these are the previous session's books.</p></div>`,
+<p class="muted bv-note">One unit is the market's expected move for one day, from option pricing. A wall four units away is a long way off; one half a unit away is inside an ordinary day. Walls and price are both in cash terms, the gap to the future taken off.${gaps ? ` ${esc(gaps)}` : ''} The OI capture is published mid the next day, so these are the previous session's books.</p></div>`,
     `${chipFor('wall-placebo', 'A touch of the biggest OI wall rejects no more often than a touch of any other level.')}<span class="muted">The distance says how close price is to a wall, not that the wall will hold.</span>`);
 }
 

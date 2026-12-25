@@ -23,7 +23,7 @@ export function terrainHtml() {
 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px">
 <b id="tr-name" style="font-size:13px"></b>
 <span id="tr-exp" class="tt-pills" style="margin-left:auto">${[[3, '≤3 DTE (daily)'], [30, '≤30 DTE'], [400, 'whole book']].map(([d, t], i) => `<button type="button" data-d="${d}" aria-pressed="${i ? 'false' : 'true'}">${t}</button>`).join('')}</span></div>
-<div class="muted" style="font-size:12.5px;margin-bottom:6px">Centre: open interest by strike, <span style="color:#6fb6ff">calls</span> right, <span style="color:#f0b04a">puts</span> left. Outer panels: one line per expiry. On SPX, NDX and RUT they are the live Cboe <b>IV smile</b> (vol points above or below the at-the-money vol; every line meets at spot). On other markets, where CME gives one vol per expiry, they are gamma by strike. The price range is about one day's plausible move; <b>≤3 DTE</b> keeps only the expiries that can matter today.</div>
+<div class="muted" style="font-size:12.5px;margin-bottom:6px">Centre: open interest by strike, <span style="color:#6fb6ff">calls</span> right, <span style="color:#f0b04a">puts</span> left. Outer panels: one line per expiry. They are the <b>IV smile</b> (vol points above or below the at-the-money vol; every line meets at spot) where one is held: the index option chain for SPX, NDX and RUT, the CME capture for the rest. Without a smile they are gamma by strike. The heading over each side says which. The price range is about one day's plausible move; <b>≤3 DTE</b> keeps only the expiries that can matter today.</div>
 <canvas id="tr-cv" style="width:100%;height:760px;display:block;border-radius:8px;background:#090e13"></canvas>
 <div class="muted" id="tr-leg" style="font-size:12px;margin-top:8px"></div>
 ${ownerOnly(`<div class="muted" style="font-size:12px;margin-top:6px">All the greeks (vanna, charm, vega, delta flow) for this market are in ${ownerLink('oi-dashboard-v2.html', 'OI Lab', { id: 'tr-lab' })}.</div>`)}</div>`;
@@ -40,7 +40,7 @@ async function loadStore(J) {
 async function loadSmile(sym, redraw) {
   const hit = SMILE[sym]; if (hit && (hit.state === 'loading' || Date.now() - hit.at < 300_000)) return hit;
   SMILE[sym] = { state: 'loading', at: Date.now() };
-  try { const r = await fetch(`/api/cboe-contracts?pair=${encodeURIComponent(sym)}&maxDte=45&window=0.08`); const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Cboe unavailable'); SMILE[sym] = { state: 'ok', at: Date.now(), curves: terrainSmiles(j) }; }
+  try { const r = await fetch(`/api/cboe-contracts?pair=${encodeURIComponent(sym)}&maxDte=45&window=0.08`); const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Cboe unavailable'); SMILE[sym] = { state: 'ok', at: Date.now(), curves: terrainSmiles(j), source: j.source ?? null, asOfMs: j.asOfMs ?? null }; }
   catch (e) { SMILE[sym] = { state: 'err', at: Date.now(), err: e.message }; }
   redraw(); return SMILE[sym];
 }

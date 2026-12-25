@@ -1382,6 +1382,17 @@ export function oiContractSize(pair) {
        : isFDAX(pair) ? 25 : isFTSE(pair) ? 10 : (pair || '').includes('XAU') ? 100 : 125000;
 }
 
+// What one CME currency future really holds, in the foreign currency. oiContractSize above gives every pair 125,000, which only the euro and the franc have;
+// the stored exposures and the bots read that one, so it stays, and panels that print an amount of money use oiMoneySize instead.
+const CME_FX_UNITS = { EUR: 125000, GBP: 62500, AUD: 100000, NZD: 100000, CAD: 100000, CHF: 125000, JPY: 12500000 };
+/** The size to multiply by a pair-terms price for money at that price, and the currency it comes out in: { mult, cur }. Display only. */
+export function oiMoneySize(pair, price) {
+  const m = /^([A-Z]{3})[/_]?([A-Z]{3})$/.exec(String(pair ?? '')), cur = m?.[2] ?? (/_([A-Z]{3})$/.exec(String(pair ?? ''))?.[1] ?? 'USD');
+  if (m && m[1] === 'USD' && CME_FX_UNITS[m[2]] && price > 0) return { mult: CME_FX_UNITS[m[2]] / price, cur };   // the future holds yen: worth that many yen at any price
+  if (m && m[2] === 'USD' && CME_FX_UNITS[m[1]]) return { mult: CME_FX_UNITS[m[1]], cur };
+  return { mult: oiContractSize(pair), cur };
+}
+
 // Per-strike GEX profile from a spot-equivalent ladder — one definition, used by the
 // analyse path AND the rebuild below so both produce byte-identical rows. Raw OI rides
 // along (the only CONTIGUOUS per-strike record stored; topLevels is a top-N ranking),

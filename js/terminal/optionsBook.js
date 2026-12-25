@@ -72,6 +72,7 @@ export function zonesHtml(D, peaks = [], { n = 3 } = {}) {
     + `</tbody></table><p class="ob-note muted">${DESCRIPTIVE_NOTE}</p>`;
 }
 
+const nextDte = D => { const d = Math.min(...D.ser.filter(s => !s.rest && fin(s.dte)).map(s => s.dte)); return fin(d) ? ` (the nearest has ${d} days)` : ''; };
 /** ── OI Lab 04: how much of the book's gamma expires when. */
 export function expiryHtml(D) {
   if (!D?.L || !D.ser?.length) return empty('No per-expiry book stored for this market.');
@@ -81,7 +82,7 @@ export function expiryHtml(D) {
       + `<b>${esc(s.rest ? 'later' : `${s.dte}d`)}</b><span>${Math.round(share)}%</span></div>`;
   }).join('');
   return `<div class="ob-bar">${segs}</div>`
-    + `<p class="ob-note muted">Gold is everything expiring within three days: <b>${pct1(D.nearShare)}</b> of the book's gamma. The more gold, the more of today's modelled hedging comes from contracts about to expire.</p>`;
+    + `<p class="ob-note muted">${D.nearNone ? `Nothing in this book expires within three days${nextDte(D)}, so no block is gold.` : `Gold is everything expiring within three days: <b>${pct1(D.nearShare)}</b> of the book's gamma. The more gold, the more of today's modelled hedging comes from contracts about to expire.`} Days are counted from the day the book was captured.</p>`;
 }
 
 /** Bucket the book into NB price bands around spot: total net gamma and the near-expiry part of it. */
@@ -127,7 +128,7 @@ export function gammaPriceHtml(D, { width = 760 } = {}) {
       + tag + `</g>`;
   }
   return `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Net dealer gamma at each price band">${h}</svg>`
-    + `<p class="ob-note muted">Faint bar: the whole book. Bright bar: the part expiring within three days. ${DESCRIPTIVE_NOTE}</p>`;
+    + `<p class="ob-note muted">Faint bar: the whole book. ${D.nearNone ? `No bright bars: nothing in this book expires within three days${nextDte(D)}.` : 'Bright bar: the part expiring within three days.'} ${DESCRIPTIVE_NOTE}</p>`;
 }
 
 /** The days-to-expiry buckets the ripple splits each band by. */

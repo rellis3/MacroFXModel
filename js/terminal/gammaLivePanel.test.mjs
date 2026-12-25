@@ -1,7 +1,7 @@
 // node --test js/terminal/gammaLivePanel.test.mjs : the Options tab's live gamma chart (pure half) and the lines it shares with the Chart tab.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readPrefs, optionLines, volLines, dpFor, gammaLiveHtml } from './gammaLivePanel.js';
+import { readPrefs, optionLines, volLines, dpFor, priceWord, gammaLiveHtml } from './gammaLivePanel.js';
 import { levelsFromDay, dayFromBars } from './kchartCore.js';
 
 const now = Date.parse('2026-12-17T10:00:00Z'), t0 = Date.parse('2026-12-17T00:00:00Z') / 1000;
@@ -29,6 +29,10 @@ test('the chart lines: the Profile set without its minor lines, else the stored 
 test('the forecast switch draws the same prices as the Chart tab, near ones sharing a label', () => {
   const v = volLines('DE30', bars, qb, now); assert.ok(v.lines.length >= 10 && v.lines.length <= 12); assert.ok(v.lines.some(l => Math.abs(l.price - 103) < 1e-9)); assert.ok(v.lines.every(l => !/so far/.test(l.title)));
   assert.match(volLines('CORN', bars, qb, now).note, /no forecast lines/); assert.deepEqual(volLines('DE30', bars, null, now).lines, []);
+});
+test('a shut market is not called live', () => {
+  const t = Date.parse('2026-12-24T18:00:00Z') / 1000, rows = [{ time: t - 900 }, { time: t }];
+  assert.match(priceWord(rows, (t + 1000) * 1000), /is live/); assert.match(priceWord(rows, (t + 40000) * 1000), /looks shut.*24 Dec,? 18:15 London/); assert.equal(priceWord([], 0), '');
 });
 test('what the browser remembers is cleaned; prices read at the market\'s precision; the panel carries its honesty line slot', () => {
   assert.deepEqual(readPrefs(null), { tf: 'M15', bands: true, lines: true, vol: true, bars: true }); assert.equal(readPrefs('{"tf":"X","vol":false}').vol, false); assert.equal(readPrefs('{"tf":"H1"}').tf, 'H1');

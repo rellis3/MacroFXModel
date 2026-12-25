@@ -52,7 +52,7 @@ import * as OIN from './optionsIntraday.js';
 import * as OOR from './optionsOrders.js';
 import { gammaLiveHtml, mountGammaLive } from './gammaLivePanel.js';
 import { deriveBook, gammaField } from '../gammaLiveChart.js';
-import { oiRippleBook, oiBookLegs as oiLegsOf } from '../oi.js';
+import { oiRippleBook, oiBookLegs as oiLegsOf, oiMoneySize } from '../oi.js';
 import { hedgingScenario } from '../hedgingScenario.js';
 import { cmeBookContracts } from '../hedgingBooks.js';
 import './loadFail.js';
@@ -887,7 +887,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
 <div class="sfc" data-surface="panel.opt.orders">${sec('Level orders (textbook)', 'shadow, not live: the textbook orders on the OI levels (OI Lab 00b)')}<div class="card" id="opt-orders">${loading('the textbook plan')}</div></div>
 <div class="sfc" data-surface="panel.opt.dealers">${sec('Dealer gamma', 'the one gamma state per market: dealers estimated long or short gamma, at which price and when')}<div id="opt-dl">${loading('dealer hedging')}</div></div>
 <div class="sfc" data-surface="panel.opt.hedgeflow">${sec('Dealer hedge flow', 'what dealers must trade on the way to each price (OI Lab 05h)')}<div class="card" id="opt-hedgeflow">${loading('the hedge flow')}</div></div>
-<div class="sfc" data-surface="panel.opt.gammaprice">${sec('Gamma by price level', 'net dealer gamma at each price, whole book against the part expiring within three days (OI Lab 05)')}<div class="card" id="opt-gammaprice">${loading('gamma by price')}</div></div>
+<div class="sfc" data-surface="panel.opt.gammaprice">${sec('Gamma by price level', 'net dealer gamma at each price: the whole book, and the part expiring within three days when there is one (OI Lab 05)')}<div class="card" id="opt-gammaprice">${loading('gamma by price')}</div></div>
 <div class="sfc" data-surface="panel.opt.greeks">${sec('Greek layers', 'each Greek by strike, switchable (OI Lab 05d)')}<div class="card" id="opt-greeks">${loading('the Greek layers')}</div></div>
 <div class="sfc" data-surface="panel.opt.putcall">${sec('Calls against puts', 'the put/call open-interest ratio for every market, read against its own history')}<div id="opt-pos">${loading('open interest')}</div></div>
 <div class="sfc" data-surface="panel.opt.terrain">${sec('The terrain', 'open interest, the IV smile or gamma by expiry, and the labelled levels on one price axis')}${terrainHtml()}</div>
@@ -982,7 +982,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     try { if (D?.e) legs = oiLegsOf(D.e); } catch { /* no per-expiry book: both panels say so */ }
     const isIdx = OG.isIndex(id);
     T.optLayers = ODL.cleanLayers(T.optLayers);
-    put('opt-greeks', ODL.pickerHtml(T.optLayers) + ODL.greekLayersHtml(legs, D, { keys: T.optLayers, width: w('opt-greeks'), isIndex: isIdx }));
+    put('opt-greeks', ODL.pickerHtml(T.optLayers) + ODL.greekLayersHtml(legs, D, { keys: T.optLayers, width: w('opt-greeks'), isIndex: isIdx, size: D?.e ? oiMoneySize(sym, D.spot) : null }));
     // the hedge-flow panel also carries OI Lab 05c: the same book re-priced at several implied-vol shifts
     // cmeBookContracts returns { contracts, spot, ... }, NOT an array: the first cut of this tested `cons?.length` and
     // passed `cons` itself, so hedgingScenario's Array.isArray guard refused it and the vol-shift view (OI Lab 05c)
@@ -994,7 +994,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     try {
       if (cons?.length && D?.spot > 0 && D?.rm > 0) scen = hedgingScenario(cons, { spot: D.spot, lo: D.spot - 2 * D.rm, hi: D.spot + 2 * D.rm });
     } catch (e) { console.warn('hedging scenario', e); }
-    put('opt-hedgeflow', ODL.hedgeFlowHtml(legs, D, { width: w('opt-hedgeflow'), isIndex: isIdx, gamma: coreOf(id)?.gamma }) + ODL.volShiftHtml(scen, D, { width: w('opt-hedgeflow') }));
+    put('opt-hedgeflow', ODL.hedgeFlowHtml(legs, D, { width: w('opt-hedgeflow'), isIndex: isIdx, gamma: coreOf(id)?.gamma, size: D?.e ? oiMoneySize(sym, D.spot) : null }) + ODL.volShiftHtml(scen, D, { width: w('opt-hedgeflow') }));
     // the day surface (OI Lab 05g) off the same contracts
     put('opt-intraday', OIN.surfaceDayHtml(cons, D, { width: w('opt-intraday'), isIndex: isIdx }));
     const gp = el('opt-greeks');
@@ -1094,7 +1094,9 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
       rd.innerHTML = C ? ORD.readHtml(ORD.readCards(C, { id }), { asOf: C.oiAsOf ?? C.savedAt ?? null })
         : LF.failed(core) ? LF.html('The read', core) : `<div class="card muted">No core option book for ${h(name)} today, so there is no read. The panels below show whatever each one holds.</div>`;
       rd.querySelectorAll('[data-goto]').forEach(b => (b.onclick = () => {
-        const p = root.querySelector(`.sfc[data-surface="${b.dataset.goto}"]`);
+        // the panel may sit in another section of the tab: open that one first
+        const to = b.dataset.goto, sec = OSE.sectionOfCard(to)?.key; if (sec && sec !== T.optSection) root.querySelector(`[data-optsec="${sec}"]`)?.click();
+        const p = root.querySelector(`.sfc[data-surface="${to}"]`);
         if (p && p.style.display !== 'none') p.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }));
     }
