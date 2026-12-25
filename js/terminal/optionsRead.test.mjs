@@ -6,7 +6,7 @@ import { readCards, readHtml, gammaVerdict, TAGS, px } from './optionsRead.js';
 const BOOK = {
   spot: 27852.3, expectedMove: { move: 477, pct: 1.71, upper: 28451, lower: 27254, dte: 1 },
   callWall: 28225.4, putWall: 27725.3, gexFlip: 26443.5, maxPain: 26805.3, gex: 4.2e9,
-  gamma: { state: 'long', price: 27852.3, switchPrice: 27600, bookDay: '2026-12-19', capturedAt: 1797835620000, priceAt: 1797842700000 }, pcRatio: 0.82, atmIV: 0.311, riskReversal: -1.4, termShape: 'backwardation',
+  gamma: { state: 'long', price: 27852.3, switchPrice: 27600, bookDay: '2026-12-19', bookOI: { calls: 220000, puts: 180400, expiries: 12 }, capturedAt: 1797835620000, priceAt: 1797842700000 }, pcRatio: 0.82, atmIV: 0.311, riskReversal: -1.4, termShape: 'backwardation',
   totalCallOI: 120000, totalPutOI: 98000, savedAt: '2026-12-18T21:12:47Z',
 };
 

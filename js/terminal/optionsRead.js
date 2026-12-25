@@ -109,15 +109,13 @@ export function readCards(e, { id = null } = {}) {
       : `At-the-money implied vol${fin(e?.dte) ? ` of the main expiry, ${e.dte} days out` : ''}. ${shape === 'inverted' ? 'Near-dated vol is dearer than far-dated: more movement is priced for the near expiries than for the later ones.' : shape === 'upward' ? 'Far-dated vol is dearer than near-dated, the more common shape.' : shape === 'flat' ? 'Near-dated and far-dated vol are within half a point of each other.' : 'Read it against this market\'s own recent range, not as an absolute level.'}`,
     'descriptive', 'A reading of what vol is being charged. The desk\'s tested vol work is the forecast ladder, scored on the Chart tab, not this number.', isIndex(id) ? 'panel.opt.smile' : 'panel.opt.terrain');   // the smile panel is index only
 
-  // ⑤ is positioning building — the put/call open-interest ratio. An FX future's ratio has no natural "neutral",
-  //    so the panel underneath reads it against its own history; the card gives the level and says so.
-  const pcr = fin(e?.pcRatio) ? e.pcRatio : null;
-  const oiTot = (fin(e?.totalCallOI) ? e.totalCallOI : 0) + (fin(e?.totalPutOI) ? e.totalPutOI : 0);
-  const c5 = card(5, 'Is positioning building',
+  // ⑤ how many puts and calls are open — the whole book, both sides counted (js/gammaState.js bookOI). A level, not a change, and it does not show who bought.
+  const bk = e?.gamma?.bookOI, whole = bk && bk.calls >= 1000 && bk.puts >= 1000, pcr = whole ? bk.puts / bk.calls : null;
+  const c5 = card(5, 'How many puts and calls are open',
     pcr == null ? null : `P/C ${pcr.toFixed(2)}`,
-    pcr == null ? 'No put/call ratio in today\'s book.'
-      : `${oiTot > 0 ? `${Math.round(oiTot).toLocaleString('en-GB')} contracts of open interest. ` : ''}The ratio has no natural neutral, so it is read against this market\'s own past, below.`,
-    'descriptive', 'A level, not a signal. The panel below puts it in its own history.', 'panel.opt.putcall');
+    !bk ? 'The whole book was not read today.'
+      : `${Math.round(bk.puts).toLocaleString('en-GB')} puts and ${Math.round(bk.calls).toLocaleString('en-GB')} calls over ${bk.expiries} expiries.${whole ? '' : ' Too few on one side for a ratio.'} It does not show who bought and who sold.`,
+    'descriptive', 'A count of open contracts, not a signal: untested here, and it carries no direction.', 'panel.opt.putcall');
 
   // ⑥ which side is dearer — the risk reversal. OI Lab v2 asks "what changed overnight" here; that needs the previous
   //    capture, which this tab does not hold, and a delta invented from one snapshot would be worse than no card.

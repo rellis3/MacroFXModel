@@ -87,7 +87,7 @@ export function expiryBasis({ pair, rawOI, rawIVTerm = '', basis, spot, atMs, sa
   if (us.some(u => !px.has(u))) return no('the capture does not price every future');
   const left = u => { const t = futureDate(pair, u, atMs); return t == null ? null : (t - atMs) / DAY; };
   const near = us.slice().sort((a, b) => left(a) - left(b));
-  const finish = (how, quote, gap, c) => ({ ok: true, how, why: null, quote, carry: c, cols: cols.map(x => ({ ...x, basis: gap(x.und) })) });
+  const finish = (how, quote, gap, c) => ({ ok: true, how, why: null, quote, stored: basis, carry: c, cols: cols.map(x => ({ ...x, basis: gap(x.und) })) });
   // the daily growth of the gap, in price: from the two nearest futures in the book, else the last capture's
   let rate = null;
   if (near.length > 1) { const d = left(near[1]) - left(near[0]); if (d > 20) rate = (px.get(near[1]) - px.get(near[0])) / d; }

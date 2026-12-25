@@ -31,11 +31,11 @@ export function mountPathChart(box, { sm, walk, anchor = 'gammaCentre', o, width
   let cur = null, tip = null, raf = 0, xh = null;   // tip: { p, pinned }; xh: crosshair position or null
 
   plot.innerHTML = `<div class="opt-walk-svgbox"></div><svg class="opt-walk-xh" width="${m.w}" height="${m.h}" viewBox="0 0 ${m.w} ${m.h}" aria-hidden="true"></svg><div class="opt-walk-tip" role="status" hidden></div>`;
-  plot.tabIndex = 0; plot.setAttribute('aria-label', 'option walk chart: arrow keys move, plus and minus zoom');
+  plot.tabIndex = 0; plot.setAttribute('aria-label', 'option expiries chart: arrow keys move, plus and minus zoom');
   plot.style.touchAction = 'pan-y';
   const svgBox = plot.querySelector('.opt-walk-svgbox'), xhSvg = plot.querySelector('.opt-walk-xh'), tipEl = plot.querySelector('.opt-walk-tip');
   const hint = box.querySelector('.opt-walk-hint');
-  if (hint) hint.textContent = coarse ? 'pinch to zoom · drag sideways to move · tap a dot' : 'scroll to zoom · drag to move · hover or click a dot';
+  if (hint) hint.textContent = coarse ? 'pinch to zoom · drag sideways to move · tap a mark' : 'scroll to zoom · drag to move · hover or click a mark';
 
   // ── drawing ──
   const draw = () => {

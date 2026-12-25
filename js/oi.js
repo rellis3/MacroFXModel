@@ -1498,6 +1498,13 @@ export function oiExpiryShift(inst) {
   return { d: b(inst.basis) - b(p.basis), dte: p.dte ?? null, note: basisWords(r, inst.basis, inst.spot) || null };
 }
 
+/** Calls and puts open over every listed expiry of a stored book: { calls, puts, expiries }, or null when it has no per-expiry ladder. */
+export function oiBookCounts(inst) {
+  let legs = null; try { legs = oiBookLegs(inst)?.legs; } catch { /* no ladder */ } if (!legs?.length) return null;
+  const sum = xs => (xs ?? []).reduce((s, x) => s + (x > 0 ? x : 0), 0);
+  return legs.reduce((a, l) => ({ calls: a.calls + sum(l.calls), puts: a.puts + sum(l.puts), expiries: a.expiries + 1 }), { calls: 0, puts: 0, expiries: 0 });
+}
+
 // The whole book as per-expiry legs in pair terms, each with its own ATM IV — the one input both the
 // strike ladder and the ripple book are built from, so they can never describe different books.
 export function oiBookLegs(inst) {

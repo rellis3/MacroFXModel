@@ -152,26 +152,41 @@ export function frontOf(legs = [], { now = Date.now(), pair = '', capture = null
   return f ? { dte: f.exp ? dteOf(today, f.exp) : f.dte, code: f.code ?? null, expiry: f.exp, share: f.oi / tot } : null;
 }
 export function gaugeCard(row, hist, { click = true, front = null } = {}) {
-  const id = idOf(row.pair), st = pcStats(hist), rd = pcRead(st), dd = dedupeHist(hist).rows, last = dd.at(-1), prev = dd.at(-2);
-  const dC = fin(last?.calls) && fin(prev?.calls) ? last.calls - prev.calls : null, dP = fin(last?.puts) && fin(prev?.puts) ? last.puts - prev.puts : null;
-  const dayTxt = st?.repeat ? `no new settlement since ${esc(dm(last?.date))}` : dC != null ? `calls ${sg(dC, 0)} · puts ${sg(dP, 0)} on ${esc(dm(last.date))}` : '';
-  const fr = front ?? (fin(row.dte) ? { dte: row.dte } : null);
-  return `<div class="card opt-g${click ? ' tt-click' : ''}" ${click ? `data-pair="${esc(id)}"` : ''} style="text-align:center"><div class="lbl">${esc(NAME[id] ?? row.pair)}</div>${gaugeSvg(row.pcRatio, { pct: st?.pct })}
-<div class="mono" style="font-size:18px">${fin(row.pcRatio) ? (+row.pcRatio).toFixed(2) : '–'} <span class="muted" style="font-size:11px">puts per call</span></div>
-<div class="${rd.cls}" style="font-size:12px;margin:2px 0"${st?.roll ? ` title="total open interest went from ${big(st.roll.from)} to ${big(st.roll.to)} on ${esc(dm(st.roll.date))}: an expiry rolled off, so today's ratio is a different book from most of its history"` : ''}>${esc(rd.word)}${st?.pct != null ? ` <span class="muted">(${ordinal(st.pct)} pct${st.roll ? `, roll ${esc(dm(st.roll.date))}` : ''})</span>` : ''}</div>
+  const id = idOf(row.pair), b = wholeBook(row), rows = (hist ?? []).filter(r => r.bookCalls >= THIN_SIDE && r.bookPuts >= THIN_SIDE).map(r => ({ date: r.date, pc: r.bookPuts / r.bookCalls, calls: r.bookCalls, puts: r.bookPuts }));
+  const st = b?.pc != null ? pcStats(rows, b.pc) : null, dd = dedupeHist(rows).rows, last = dd.at(-1), prev = dd.at(-2);
+  const fe = front ?? (fin(row.dte) ? { dte: row.dte } : null), day = row.gamma?.bookDay ?? row.oiAsOf ?? null;
+  const past = st?.pct != null ? `higher than ${st.pct}% of the last ${st.n} settlements` : `history: ${dd.length} of 20 settlements`;
+  const main = fin(row.totalCallOI) && fin(row.totalPutOI) ? `main expiry${fin(row.dte) ? `, ${row.dte}d` : ''}: ${cnt(row.totalPutOI)} puts · ${cnt(row.totalCallOI)} calls` : '';
+  return `<div class="card opt-g${click ? ' tt-click' : ''}" ${click ? `data-pair="${esc(id)}"` : ''} style="text-align:center"><div class="lbl">${esc(NAME[id] ?? row.pair)}</div>${gaugeSvg(b?.pc)}
+<div class="mono" style="font-size:18px">${b?.pc != null ? b.pc.toFixed(2) : '–'} <span class="muted" style="font-size:11px">puts per call</span></div>
+<div class="mono" style="font-size:12px;margin:2px 0">${esc(bookLine(row))}</div>
+<div class="muted" style="font-size:11px">${b?.thin ? `under ${cnt(THIN_SIDE)} on one side: too few for a ratio` : b ? esc(past) : ''}</div>
 <div>${spark(st?.spark)}</div>
-<div class="muted mono" style="font-size:11px">${dayTxt}${row.gamma?.state ? ` · <span title="${esc(`${gammaLine(row.gamma)}. ${gammaTimes(row.gamma)}`)}">dealers ${gammaShort(row.gamma)}</span>` : ''}${fin(fr?.dte) ? ` · <span title="${fr.code ? `${esc(fr.code)}: the nearest expiry still trading that holds at least a tenth of the open interest` : 'the expiry the book was read from'}">front ${fr.dte}d</span>` : ''}</div></div>`;
+<div class="muted mono" style="font-size:11px">${[day ? `CME settlement ${esc(dm(day))}` : 'CME, settlement day not stated', last && prev ? `calls ${sg(last.calls - prev.calls, 0)}, puts ${sg(last.puts - prev.puts, 0)} on the settlement before` : '', esc(main), row.gamma?.state ? `<span title="${esc(`${gammaLine(row.gamma)}. ${gammaTimes(row.gamma)}`)}">dealers ${gammaShort(row.gamma)}</span>` : '', fin(fe?.dte) ? `<span title="${fe.code ? `${esc(fe.code)}: the nearest expiry still trading that holds at least a tenth of the open interest` : 'the expiry the levels are read from'}">front ${fe.dte}d</span>` : ''].filter(Boolean).join('<br>')}</div></div>`;
 }
 
+/** The whole book, both sides, every listed expiry (js/gammaState.js bookOI): { calls, puts, expiries, pc, thin }, or null when it was not read.
+ *  thin: a side under THIN_SIDE contracts, where a handful of trades moves the ratio, so no ratio is given. */
+export const THIN_SIDE = 1000;
+export function wholeBook(row) {
+  const b = row?.gamma?.bookOI; if (!fin(b?.calls) || !fin(b?.puts) || b.calls + b.puts <= 0) return null;
+  const thin = b.calls < THIN_SIDE || b.puts < THIN_SIDE;
+  return { calls: b.calls, puts: b.puts, expiries: b.expiries ?? null, pc: thin ? null : b.puts / b.calls, thin };
+}
+const cnt = v => Math.round(v).toLocaleString('en-GB');
+/** The counts under a ratio, with where they come from: what is open, how many expiries, which settlement. */
+export function bookLine(row) {
+  const b = wholeBook(row); if (!b) return 'whole book not read';
+  return `${cnt(b.puts)} puts · ${cnt(b.calls)} calls${b.expiries ? `, ${b.expiries} expir${b.expiries === 1 ? 'y' : 'ies'}` : ''}`;
+}
 /** Positioning: every market's gauge. */
 export function positioningHtml(oi, hist, { fronts = {} } = {}) {
   if (!oi?.ok) return globalThis.loadFail?.html('Put/call positioning', oi) ?? `<div class="card muted">Put/call positioning: could not load.</div>`;
-  const rows = (oi.pairs ?? []).filter(p => fin(p.pcRatio));
-  const pcs = rows.map(r => pcStats(hist?.markets?.[r.pair])).filter(Boolean), ok = pcs.filter(s => s.pct != null && !s.roll);
-  const puts = ok.filter(s => s.pct >= 65).length, calls = ok.filter(s => s.pct <= 35).length, rolled = pcs.filter(s => s.roll).length, rep = pcs.find(s => s.repeat);
-  return `<div class="card glow"><p style="margin:0">Across ${rows.length} markets: <b class="dn">${puts}</b> lean to puts more than usual, <b class="up">${calls}</b> lean to calls more than usual${rolled ? `, <b class="gold">${rolled}</b> just rolled an expiry (not comparable yet)` : ''}, the rest are in their usual mix. A heavy put book can be speculation on a fall <i>or</i> insurance on holdings; a heavy call book, speculation on a rise. ${evChip('pc')}</p>${rep ? `<p class="muted" style="margin:4px 0 0;font-size:12px">No new CME settlement for ${esc(dm(rep.repeatDate))}: the latest book is the ${esc(dm(rep.to))} one.</p>` : ''}</div>
+  const rows = (oi.pairs ?? []).filter(p => wholeBook(p) || fin(p.pcRatio)), bs = rows.map(wholeBook).filter(b => b?.pc != null);
+  const puts = bs.filter(b => b.pc > 1).length, calls = bs.filter(b => b.pc < 1).length, thin = rows.filter(r => wholeBook(r)?.thin).map(r => NAME[idOf(r.pair)] ?? r.pair);
+  return `<div class="card glow"><p style="margin:0">Counting every listed expiry: more puts than calls are open in <b>${puts}</b> of ${bs.length} markets, more calls than puts in <b>${calls}</b>.${thin.length ? ` Too few contracts for a ratio: ${esc(thin.join(', '))}.` : ''} This is a count of open contracts. It does not show who bought and who sold, so it says nothing about which way anyone expects price to go. ${evChip('pc')}</p></div>
 <div class="opt-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-top:10px">${rows.map(r => gaugeCard(r, hist?.markets?.[r.pair], { front: fronts[r.pair] ?? null })).join('')}</div>
-<p class="tt-note">CME futures options, open interest by settlement (the book is a day old when it is read). The needle is the puts' share of open interest; the grey tick is where today's ratio sits in that market's own last ${pcs[0]?.n ?? '~100'} settlements, which is the read that matters: FX futures have no natural 50/50. A day with no new settlement (a US holiday) repeats the day before, so it is left out of that history. Within ${ROLL_DAYS} settlements of an expiry rolling off (total open interest moving more than ${Math.round(ROLL_JUMP * 100)}% in a day) the ratio is a different book from most of its history, so the card says "after the roll" instead of reading a percentile. Zero-day options are not split out of this book.</p>`;
+<p class="tt-note">Source: CME futures options, open interest at the settlement named on each card, all listed expiries added together (one expiry alone jumps when it rolls off, and a small weekly can hold almost no calls). The needle is the puts' share of the contracts. There is no natural 50/50, so a level is worth reading only against the same market's own past: the whole-book count is saved each night from late December 2026, and the comparison appears once 20 settlements are held. The main expiry is the one the option lines are read from. The Cboe index books are not in these counts.</p>`;
 }
 
 /** '27/11/2026, 06:45:24' (London wall time, as /api/oi-today stamps a book) -> epoch ms, or null. The age chip read savedAtMs, which those rows never carry. */
@@ -296,7 +311,7 @@ export function vixHtml(h) {
 export const WALK_ANCHORS = { gammaCentre: 'gamma centre', strike: 'strongest strike', maxPain: 'max pain', centre: 'OI centre' };
 const WALK_VERDICT = { gammaCentre: 'UNDERPOWERED', gamma: 'NULL', strike: 'NULL', maxPain: 'NULL', centre: 'NULL' };
 const WALK_HOW = {
-  gammaCentre: 'each expiry\'s strikes scored by open interest × how hard dealers must hedge them (gamma) from the step before, over the time left; the dot is the score-weighted average price',
+  gammaCentre: 'each expiry\'s strikes scored by open interest × how hard dealers must hedge them (gamma) with price where it is today, over the time left; the mark is the score-weighted average price',
   strike: 'the strike with the most open interest in that expiry',
   maxPain: 'the price at which that expiry\'s option holders lose the most',
   centre: 'the open-interest-weighted average strike of that expiry',
@@ -307,6 +322,35 @@ export function walkAnchor(sm) {
   const lp = sm?.livePrice, st = sm?.state ?? {};
   if (lp?.price > 0 && lp.at) { let d = lp.at.slice(0, 10); const w = new Date(`${d}T12:00:00Z`).getUTCDay(); if (w === 6 || w === 0) d = new Date(Date.parse(`${d}T12:00:00Z`) + (w === 6 ? 2 : 1) * 864e5).toISOString().slice(0, 10); if (d > (st.date ?? '')) return { px: lp.price, date: d, live: true }; }
   return { px: st.close ?? sm?.series?.at(-1)?.[1], date: st.date ?? sm?.series?.at(-1)?.[0], live: false };
+}
+/**
+ * Every expiry read on its own FROM TODAY'S PRICE, unjoined (owner review 2026-12-25). The Swing Map's walk (js/swingPaths.js zoneWalk) starts each expiry from the one before,
+ * so a chain of dots drifts whichever way the listed strikes run and reads as a route price will take, which was tested and not found. Here one expiry never moves the next.
+ * `even` = the same sum with the same number of contracts at every strike: how far the mark is made by where strikes are listed rather than by where contracts sit.
+ */
+export function expiryMarks(expiries, opts = {}) {
+  const all = (expiries ?? []).reduce((a, e) => a + (e.totalOI || 0), 0), points = [], skipped = [];
+  for (const e of (expiries ?? []).slice().sort((a, b) => (a.expiry < b.expiry ? -1 : a.expiry > b.expiry ? 1 : 0))) {
+    const share = all > 0 ? (e.totalOI || 0) / all : null, one = zoneWalk([e], opts), p = one.points[0];
+    if (!p) { skipped.push(...(one.skipped ?? [])); continue; }
+    const f = v => (fin(v) && share != null ? v * share : null);
+    const flat = opts.anchor === 'gammaCentre' && e.ladder?.length ? zoneWalk([{ ...e, ladder: e.ladder.map(r => [r[0], 1, 1, 0, 0]) }], { ...opts, sigma: null }).points[0]?.px ?? null : null;
+    points.push({ ...p, thin: !!e.thin || (share != null && share < 0.1), strength: f(p.strength), biggest: p.biggest ? { ...p.biggest, strength: f(p.biggest.strength) } : null, even: flat });
+  }
+  return { points, runs: [], text: '', skipped, capped: opts.sigma > 0 && !!opts.date };
+}
+/** Each CME expiry moved onto the future it settles into (js/oiExpiryBasis.js): the swing map takes one futures gap off every strike, and gold's far expiries sit 30 to 160 dollars
+ *  above the front future. entry = the stored book of /api/oi-store. Only books of the same capture are moved; without a clear answer nothing is. `placed` = how many moved. */
+export function placeExpiries(sm, entry) {
+  const r = entry?.expiryBasis, cap = captureDateOf(entry); if (!sm?.ok || !r?.ok || !fin(r.stored) || !cap) return sm;
+  const by = new Map(r.cols.filter(c => c.code && fin(c.basis)).map(c => [c.code, c.basis - r.stored])); let placed = 0;
+  const expiries = sm.expiries.map(e => {
+    const d = (e.source ?? 'cme') === 'cme' && e.date === cap ? by.get(e.code) : null; if (!fin(d) || Math.abs(d) < 1e-9) return e;
+    const mv = v => (fin(v) && v > 0 ? v - d : v); placed++;
+    return { ...e, ladder: e.ladder?.map(x => [mv(x[0]), ...x.slice(1)]) ?? e.ladder, zones: (e.zones ?? []).map(z => ({ ...z, px: mv(z.px) })), maxPain: mv(e.maxPain), centrePx: mv(e.centrePx),
+      gamma: e.gamma ? { ...e.gamma, flipPx: mv(e.gamma.flipPx) } : e.gamma, greeks: e.greeks ? { ...e.greeks, charmFlipPx: mv(e.greeks.charmFlipPx) } : e.greeks };
+  });
+  return { ...sm, expiries, placed };
 }
 // ── Walk options (the Swing Map's, owner 2026-11-06): all off by default, all context; none of them is a walk step.
 //   o = { reach, implied, noView, gFlip, cFlip, vega }
@@ -378,7 +422,7 @@ export function walkModel(sm, walk, { w = 460, h = null, back = null, o = WALK_O
     lim: { kMin: 1, kMax: PZ.maxZoom(base, 5) } };
 }
 const interpAt = (arr, t) => { for (let i = 1; i < arr.length; i++) if (arr[i][0] >= t && arr[i - 1][0] <= t) { const [t0, v0] = arr[i - 1], [t1, v1] = arr[i]; return t1 > t0 ? v0 + (v1 - v0) * (t - t0) / (t1 - t0) : v1; } return null; };
-const dotCol = p => (p.dir === 'down' ? 'var(--dn)' : p.dir === 'up' ? 'var(--up)' : 'var(--tx2)');
+const dotCol = () => 'var(--blue)';   // one colour: a mark above price is not a rise
 
 /** The chart through a zoom transform { k, x }: returns { svg, dots: [{ x, y, r, p }], ta, tb, lo, hi, X, Xinv, Y, Yinv }.
  *  hideSmall: small books lose their dot, label and expiry line (the walk line still runs through them, faint);
@@ -390,10 +434,9 @@ export function renderWalk(m, tr = PZ.IDENTITY, { hideSmall = false, hl = null }
   const nHid = hideSmall ? pts.filter(p => p.thin && inT(dayN(p.expiry))).length : 0;   // said on the chart, so an empty stretch is not mistaken for no book
   // the y axis follows what is in view: the price history, the walk, the dots, the start price, and the shading
   const [i0, i1] = PZ.visibleRange(serT, ta, tb), sv = i0 <= i1 ? ser.slice(i0, i1 + 1) : [];
-  const path = [[tNow, A.px], ...pts.map(p => [dayN(p.expiry), p.px])];
   const histPts = ser.map((s, i) => [serT[i], s[1]]);
   const vals = [...ser.filter((s, i) => inT(serT[i])).map(s => s[1]), ...vis.map(p => p.px), inT(tNow) ? A.px : null,
-    interpAt(histPts, ta), interpAt(histPts, tb), interpAt(path, ta), interpAt(path, tb)].filter(fin);
+    interpAt(histPts, ta), interpAt(histPts, tb)].filter(fin);
   if (!vals.length) vals.push(A.px);
   const te = Math.min(tb, tEnd), sh = tb > tNow ? [1, 2].flatMap(k => [A.px * Math.exp(k * sigAt(te)), A.px * Math.exp(-k * sigAt(te))]) : [];
   const [lo, hi] = PZ.yDomain(vals, sh);
@@ -417,14 +460,11 @@ export function renderWalk(m, tr = PZ.IDENTITY, { hideSmall = false, hl = null }
   // the date axis: calendar ticks for the visible range, thinned so no two collide
   const tt = PZ.thinTicks(PZ.timeTicks(ta, tb, R - L, { minPx: narrow ? 64 : 70 }).map(t => ({ x: X(t), t, w: PZ.textW(dm(PZ.isoOfDay(t)), 9) })), { gap: 8, x0: L - 10, x1: w - 2 });
   const axis = `<line x1="${L}" x2="${R}" y1="${bot}" y2="${bot}" stroke="var(--line2)" stroke-opacity=".6"/>` + tt.map(({ x, t }) => `<line x1="${f1(x)}" x2="${f1(x)}" y1="${bot}" y2="${bot + 4}" stroke="var(--tx3)"/><text x="${f1(x)}" y="${bot + 15}" font-size="9" text-anchor="middle" fill="var(--tx3)">${esc(dm(PZ.isoOfDay(t)))}</text>`).join('');
-  // the walk: segments from now through every dot, then the spark along it
-  const d = path.map(([t, v], i) => `${i ? 'L' : 'M'}${f1(X(t))},${f1(Y(v))}`).join('');
-  const segs = pts.map((p, i) => { const [ts, v0] = path[i], t1 = dayN(p.expiry); if (t1 < ta || ts > tb) return '';
-    return `<line x1="${f1(X(ts))}" y1="${f1(Y(v0))}" x2="${f1(X(t1))}" y2="${f1(Y(p.px))}" stroke="${p.dir === 'down' ? 'var(--dn)' : p.dir === 'up' ? 'var(--up)' : 'var(--tx3)'}" stroke-width="${p.thin ? 1.5 : 2.5}" ${p.thin ? 'stroke-dasharray="5 4" stroke-opacity=".7"' : ''} stroke-linecap="round"/>`; }).join('');
-  const spark = `<path class="opt-walk-spark" d="${d}" fill="none" stroke="var(--tx)" stroke-width="2.5" stroke-linecap="round"/>`;
+  // the same sum with equal contracts at every strike: a grey tick beside the mark
+  const even = vis.filter(p => fin(p.even) && p.even >= lo && p.even <= hi).map(p => { const x = X(dayN(p.expiry)), y = f1(Y(p.even)); return `<line class="opt-walk-even" x1="${f1(x - 8)}" x2="${f1(x + 8)}" y1="${y}" y2="${y}" stroke="var(--tx3)" stroke-width="2"${p.thin ? ' opacity=".5"' : ''}><title>${esc(dm(p.expiry))}: ${pxs(p.even)} with the same number of contracts at every strike</title></line>`; }).join('');
   // dots: a small book is drawn smaller and fainter
   const dg = vis.map(p => { const s = Math.sqrt((p.strength ?? 0) / maxS); return { p, x: X(dayN(p.expiry)), y: Y(p.px), r: p.thin ? 3 + 2.5 * s : 4.5 + 6.5 * s, col: dotCol(p) }; });
-  const dots = dg.map(({ p, x, y, r, col }) => `<g class="opt-walk-pt${p.thin ? ' thin' : ''}" data-exp="${esc(p.expiry)}"${p.thin ? ' opacity=".6"' : ''}>${p.thin ? '' : `<circle class="opt-walk-glow" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r + 4)}" fill="${col}" fill-opacity=".18"/>`}${p.expiry === hl ? `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r + 5)}" fill="none" stroke="var(--tx)" stroke-width="1.5"/>` : ''}${srcMark(p, x, y, r, col, p.thin ? 'var(--bg2)' : col)}<title>${esc(srcLbl(p))} · ${p.dte} days · ${esc(dm(p.expiry))}: ${pxs(p.px)} (${sg(p.movePct, 2)}% from the step before)</title>${srcClose(p)}</g>`).join('');
+  const dots = dg.map(({ p, x, y, r, col }) => `<g class="opt-walk-pt${p.thin ? ' thin' : ''}" data-exp="${esc(p.expiry)}"${p.thin ? ' opacity=".6"' : ''}>${p.thin ? '' : `<circle class="opt-walk-glow" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r + 4)}" fill="${col}" fill-opacity=".18"/>`}${p.expiry === hl ? `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r + 5)}" fill="none" stroke="var(--tx)" stroke-width="1.5"/>` : ''}${srcMark(p, x, y, r, col, p.thin ? 'var(--bg2)' : col)}<title>${esc(srcLbl(p))} · ${p.dte} days · ${esc(dm(p.expiry))}: ${pxs(p.px)} (${sg((p.px / A.px - 1) * 100, 2)}% from price now)</title>${srcClose(p)}</g>`).join('');
   // the price labels: drawn only where they collide with nothing already drawn, biggest books first; the rest on tap
   const nowLbl = pxs(A.px), nlW = PZ.textW(nowLbl, 11, true), nlLeft = xN - 8 - nlW >= 2;
   const nowBox = { x0: nlLeft ? xN - 8 - nlW : xN + 8, x1: nlLeft ? xN - 8 : xN + 8 + nlW, y0: yN - 21, y1: yN - 6 };
@@ -436,7 +476,7 @@ export function renderWalk(m, tr = PZ.IDENTITY, { hideSmall = false, hl = null }
   const nowText = nowIn ? `<text x="${f1(xN)}" y="${top - 14}" font-size="10" text-anchor="middle" fill="var(--tx2)">now</text><text x="${f1(nlLeft ? xN - 8 : xN + 8)}" y="${f1(yN - 9)}" font-size="11" text-anchor="${nlLeft ? 'end' : 'start'}" fill="var(--tx)" font-weight="700" class="opt-walk-lbl">${nowLbl}</text>` : '';
   // optional context marks at each expiry's date: no-view line, gamma flip (bar), charm/vanna flip (diamond), peak vega (ring)
   const inY = v => fin(v) && v >= lo && v <= hi;
-  let ctx = o?.noView ? `<line x1="${f1(Math.max(L, xN))}" x2="${R}" y1="${f1(yN)}" y2="${f1(yN)}" stroke="var(--tx2)" stroke-width="1.2" stroke-dasharray="8 5" opacity=".7"><title>no view: price stays at ${pxs(A.px)}. A walk is only worth reading if it beats this</title></line><text x="${R - 2}" y="${f1(yN - 4)}" font-size="10" text-anchor="end" fill="var(--tx2)">no view</text>` : '';
+  let ctx = o?.noView ? `<line x1="${f1(Math.max(L, xN))}" x2="${R}" y1="${f1(yN)}" y2="${f1(yN)}" stroke="var(--tx2)" stroke-width="1.2" stroke-dasharray="8 5" opacity=".7"><title>no view: price stays at ${pxs(A.px)}. A flat line is what any other reading has to beat</title></line><text x="${R - 2}" y="${f1(yN - 4)}" font-size="10" text-anchor="end" fill="var(--tx2)">no view</text>` : '';
   for (const e of exs) {
     if (!inT(dayN(e.expiry))) continue;
     const x = X(dayN(e.expiry));
@@ -445,8 +485,8 @@ export function renderWalk(m, tr = PZ.IDENTITY, { hideSmall = false, hl = null }
     if (o?.volOv && inY(e.volCentre?.px)) { const y = Y(e.volCentre.px); ctx += `<g class="opt-walk-vol" opacity=".45"><line x1="${f1(x - 8)}" x2="${f1(x + 8)}" y1="${f1(y)}" y2="${f1(y)}" stroke="var(--tx2)" stroke-width="1.5" stroke-dasharray="2 2"/><text x="${f1(x - 10)}" y="${f1(y + 3)}" font-size="8" text-anchor="end" fill="var(--tx2)">v</text><title>${esc(e.sourceLabel ?? '')} ${esc(dm(e.expiry))}: today's volume centre ${pxs(e.volCentre.px)} (${big(e.volCentre.volume)} contracts traded). Descriptive, untested</title></g>`; }
     const v = vg?.get(e.expiry); if (inY(v?.peakPx)) ctx += `<circle cx="${f1(x)}" cy="${f1(Y(v.peakPx))}" r="5" fill="none" stroke="var(--pur2)" stroke-width="1.6"><title>${esc(dm(e.expiry))} peak vega ${pxs(v.peakPx)}; ${Math.round((v.share ?? 0) * 100)}% of all vega. Where hedging flow comes from if implied vol moves. Not a target</title></circle>`;
   }
-  const legend = `<text x="6" y="12" font-size="10" fill="var(--tx3)"><tspan fill="var(--pur2)">━</tspan> price  <tspan fill="var(--gold)">┆</tspan> expiry (days left)  <tspan fill="var(--up)">●</tspan><tspan fill="var(--dn)">●</tspan> walk up / down</text><text x="6" y="25" font-size="10" fill="var(--tx3)">small, faint = small book · shading = 1 and 2 expected moves${imp ? ' (implied vol)' : ''}</text>${mixed ? `<text x="6" y="38" font-size="10" fill="var(--tx3)">● CME  ◆ ${esc([...new Set(pts.filter(p => srcOf(p) === 'cboe').map(srcLbl))].join('/') || 'Cboe')} (Cboe)  ◎ both books, same date${o?.volOv ? '  ┄v today\'s volume centre (descriptive, untested)' : ''}</text>` : ''}`;
-  const svg = `<svg class="opt-walk-svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="display:block;margin:0 auto;max-width:100%;height:auto" role="img" aria-label="price and the option walk by expiry">${clip}${legend}${grid}${axis}<g clip-path="url(#optWalkClip)">${band(2, 0.06)}${band(1, 0.10)}${exp}${hist}${ctx}${segs}${spark}${dots}${nowLine}</g>${labels}${dte}${nowText}${nHid ? `<text class="opt-walk-lbl opt-walk-hid" x="${R - 4}" y="${bot - 6}" font-size="10" text-anchor="end" fill="var(--tx3)">${nHid} small book${nHid > 1 ? "s" : ""} hidden here${vis.length ? "" : ": untick \"hide small books\""}</text>` : ""}</svg>`;
+  const legend = `<text x="6" y="12" font-size="10" fill="var(--tx3)"><tspan fill="var(--pur2)">━</tspan> price  <tspan fill="var(--gold)">┆</tspan> expiry (days left)  <tspan fill="var(--blue)">●</tspan> one expiry's book${pts.some(p => fin(p.even)) ? '  <tspan fill="var(--tx3)">━</tspan> same, equal contracts' : ''}</text><text x="6" y="25" font-size="10" fill="var(--tx3)">small, faint = small book · shading = 1 and 2 expected moves${imp ? ' (implied vol)' : ''}</text>${mixed ? `<text x="6" y="38" font-size="10" fill="var(--tx3)">● CME  ◆ ${esc([...new Set(pts.filter(p => srcOf(p) === 'cboe').map(srcLbl))].join('/') || 'Cboe')} (Cboe)  ◎ both books, same date${o?.volOv ? '  ┄v today\'s volume centre (descriptive, untested)' : ''}</text>` : ''}`;
+  const svg = `<svg class="opt-walk-svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="display:block;margin:0 auto;max-width:100%;height:auto" role="img" aria-label="price, and where each option expiry sits, by expiry date">${clip}${legend}${grid}${axis}<g clip-path="url(#optWalkClip)">${band(2, 0.06)}${band(1, 0.10)}${exp}${hist}${ctx}${even}${dots}${nowLine}</g>${labels}${dte}${nowText}${nHid ? `<text class="opt-walk-lbl opt-walk-hid" x="${R - 4}" y="${bot - 6}" font-size="10" text-anchor="end" fill="var(--tx3)">${nHid} small book${nHid > 1 ? "s" : ""} hidden here${vis.length ? "" : ": untick \"hide small books\""}</text>` : ""}</svg>`;
   return { svg, dots: dg.map(({ p, x, y, r }) => ({ p, x, y, r })), ta, tb, lo, hi, X, Xinv: z.inv, Y, Yinv };
 }
 
@@ -464,13 +504,13 @@ export function cpOfExpiry(sm, ex) {
 /** The tap / hover card for one walk point. */
 export function walkTip(sm, p, anchor = 'gammaCentre') {
   if (!p) return '';
-  const A = walkAnchor(sm), cp = cpOfExpiry(sm, p.expiry), col = p.dir === 'up' ? 'up' : p.dir === 'down' ? 'dn' : '';
+  const A = walkAnchor(sm), cp = cpOfExpiry(sm, p.expiry);
   const row = (k, v, cls = '') => `<div class="opt-tip-r"><span>${esc(k)}</span><b class="mono ${cls}">${v}</b></div>`;
   return `<div class="opt-tip-h"><b>${esc(dm(p.expiry))}</b> <span class="muted">${esc(srcLbl(p))} · ${p.dte} days${p.thin ? ' · small book' : ''}</span></div>`
-    + row(WALK_ANCHORS[anchor] ?? anchor, `${p.dir === 'up' ? '▲' : p.dir === 'down' ? '▼' : '·'} ${pxs(p.px)}`, col)
-    + row('from now', `${sg((p.px / A.px - 1) * 100, 2)}%`) + row('step', `${sg(p.movePct, 2)}%`)
+    + row(WALK_ANCHORS[anchor] ?? anchor, pxs(p.px))
+    + row('from price now', `${sg((p.px / A.px - 1) * 100, 2)}%`) + (fin(p.even) ? row('equal contracts', pxs(p.even)) : '')
     + row('book', fin(p.strength) ? `${(p.strength * 100).toFixed(1)}%` : '–')
-    + row('C/P', cp ? cp.r.toFixed(2) : '–', cp ? (cp.r >= 1.5 ? 'up' : cp.r <= 0.67 ? 'dn' : '') : '')
+    + row('calls / puts', cp ? `${cnt(cp.c)} / ${cnt(cp.p)}` : '–')
     + row('biggest strike', p.biggest ? `${pxs(p.biggest.px)} <span class="muted" style="font-weight:400">(${((p.biggest.strength ?? 0) * 100).toFixed(1)}%)</span>` : '–');
 }
 
@@ -490,28 +530,43 @@ export function walkTable(sm, walk, anchor = 'gammaCentre', o = WALK_OPTS_DEFAUL
     o?.volOv && fin(e?.volCentre?.px) ? `today's volume centre ${pxs(e.volCentre.px)} (${big(e.volCentre.volume)} traded; descriptive, untested)` : '',
     e?.source === 'combined' && e.parts ? `merged: ${e.parts.cme.code ?? 'CME'} + ${e.parts.cboe.code ?? 'Cboe'}, ${Math.round(100 * e.parts.cboe.notional / Math.max(1, e.parts.cme.notional + e.parts.cboe.notional))}% of the notional from Cboe` : '',
     fin(vg?.get(p.expiry)?.peakPx) ? `peak vega ${pxs(vg.get(p.expiry).peakPx)}` : ''].filter(Boolean); };
-  const note = p => [age(p.expiry), ...extra(p), p.thin ? 'small book' : '', p.biggest ? `biggest strike ${pxs(p.biggest.px)} (${((p.biggest.strength ?? 0) * 100).toFixed(1)}% of OI)` : '', p.building ? 'building' : '', fin(p.pullShare) ? `${Math.round(p.pullShare * 100)}% of the pull near it` : ''].filter(Boolean).join(' · ');
-  return `<div class="opt-walk-tw" style="overflow-x:auto;max-width:100%"><table class="opt-walk-t" style="width:100%;font-size:13px"><thead><tr><th class="n">Days</th><th title="the expiry date, and under it where the book comes from: the CME capture, the Cboe chain, or both merged on that date">Expiry</th><th class="n">${esc(WALK_ANCHORS[anchor] ?? anchor)}</th><th class="n">From now</th><th class="n">Step</th><th class="n" title="${anchor === 'gammaCentre' ? 'the whole expiry\'s share of all live open interest' : 'that strike\'s share of all live open interest'}">Book</th><th class="n" title="calls ÷ puts across the expiry's whole book. Context only: untested, and a put can be protection rather than a bet on a fall">C/P</th>${vg ? '<th class="n" title="this expiry\'s share of all expiries\' vega">Vega</th>' : ''}</tr></thead><tbody>${pts.map(p => { const n = note(p);
-    return `<tr class="opt-walk-row${p.thin ? ' muted' : ''}" data-exp="${esc(p.expiry)}" tabindex="0" title="show on the chart" style="cursor:pointer;${n ? 'border-bottom:0' : ''}"><td class="n mono"><b>${p.dte}</b></td><td style="white-space:nowrap">${esc(dm(p.expiry))}<br><span class="opt-walk-src" style="font-size:10px;color:var(--tx3)">${esc(srcLbl(p))}</span></td><td class="n mono ${p.dir === 'up' ? 'up' : p.dir === 'down' ? 'dn' : ''}" style="white-space:nowrap">${p.dir === 'up' ? '▲' : p.dir === 'down' ? '▼' : '·'} ${pxs(p.px)}</td><td class="n mono">${sg((p.px / A.px - 1) * 100, 2)}%</td><td class="n mono">${sg(p.movePct, 2)}%</td><td class="n mono">${fin(p.strength) ? `${(p.strength * 100).toFixed(1)}%` : '–'}</td>${(() => { const v = cpOf(p.expiry); return v ? `<td class="n mono ${v.r >= 1.5 ? 'up' : v.r <= 0.67 ? 'dn' : ''}" title="${Math.round(v.c).toLocaleString('en-GB')} calls / ${Math.round(v.p).toLocaleString('en-GB')} puts">${v.r.toFixed(2)}</td>` : '<td class="n mono">–</td>'; })()}${vg ? `<td class="n mono">${fin(vg.get(p.expiry)?.share) ? Math.round(vg.get(p.expiry).share * 100) + '%' : '–'}</td>` : ''}</tr>${n ? `<tr class="muted opt-walk-note" data-exp="${esc(p.expiry)}"><td></td><td colspan="${vg ? 7 : 6}" style="font-size:11px;padding-top:0">${esc(n)}</td></tr>` : ''}`; }).join('')}</tbody></table></div>`
+  const note = p => [age(p.expiry), ...extra(p), p.thin ? 'small book' : '', p.biggest ? `biggest strike ${pxs(p.biggest.px)} (${((p.biggest.strength ?? 0) * 100).toFixed(1)}% of OI)` : '', p.building ? 'building' : '', fin(p.pullShare) ? `${Math.round(p.pullShare * 100)}% of the weight near it` : ''].filter(Boolean).join(' · ');
+  return `<div class="opt-walk-tw" style="overflow-x:auto;max-width:100%"><table class="opt-walk-t" style="width:100%;font-size:13px"><thead><tr><th class="n">Days</th><th title="the expiry date, and under it where the book comes from: the CME capture, the Cboe chain, or both merged on that date">Expiry</th><th class="n">${esc(WALK_ANCHORS[anchor] ?? anchor)}</th><th class="n">From price now</th><th class="n" title="the same sum with the same number of contracts at every strike: the part made by where strikes are listed">Equal contracts</th><th class="n" title="${anchor === 'gammaCentre' ? 'the whole expiry\'s share of all live open interest' : 'that strike\'s share of all live open interest'}">Book</th><th class="n" title="calls ÷ puts across the expiry's whole book. Counts only: they do not show who bought and who sold">C/P</th>${vg ? '<th class="n" title="this expiry\'s share of all expiries\' vega">Vega</th>' : ''}</tr></thead><tbody>${pts.map(p => { const n = note(p);
+    return `<tr class="opt-walk-row${p.thin ? ' muted' : ''}" data-exp="${esc(p.expiry)}" tabindex="0" title="show on the chart" style="cursor:pointer;${n ? 'border-bottom:0' : ''}"><td class="n mono"><b>${p.dte}</b></td><td style="white-space:nowrap">${esc(dm(p.expiry))}<br><span class="opt-walk-src" style="font-size:10px;color:var(--tx3)">${esc(srcLbl(p))}</span></td><td class="n mono" style="white-space:nowrap">${pxs(p.px)}</td><td class="n mono">${sg((p.px / A.px - 1) * 100, 2)}%</td><td class="n mono muted">${fin(p.even) ? pxs(p.even) : '–'}</td><td class="n mono">${fin(p.strength) ? `${(p.strength * 100).toFixed(1)}%` : '–'}</td>${(() => { const v = cpOf(p.expiry); return v ? `<td class="n mono" title="${Math.round(v.c).toLocaleString('en-GB')} calls / ${Math.round(v.p).toLocaleString('en-GB')} puts">${v.r.toFixed(2)}</td>` : '<td class="n mono">–</td>'; })()}${vg ? `<td class="n mono">${fin(vg.get(p.expiry)?.share) ? Math.round(vg.get(p.expiry).share * 100) + '%' : '–'}</td>` : ''}</tr>${n ? `<tr class="muted opt-walk-note" data-exp="${esc(p.expiry)}"><td></td><td colspan="${vg ? 7 : 6}" style="font-size:11px;padding-top:0">${esc(n)}</td></tr>` : ''}`; }).join('')}</tbody></table></div>`
     + (w2 => (w2?.skipped?.length ? `<p class="tt-note">Out of reach, left out: ${w2.skipped.map(k => `${esc(dm(k.expiry))} ${pxs(k.px)} (${sg(k.movePct, 1)}%, range ±${(k.capPct ?? 0).toFixed(1)}%)`).join(' · ')}.</p>` : ''))(walk);
 }
 
 /** The swing map's expiries as the desk can use them now: each dated from its contract code where it decodes (the stored
  *  date came from capture date + a rounded DTE: E3CZ6 on 18 Dec, EWX6 on 1 Dec), days to expiry counted from today's
  *  date, an expiry that has stopped trading dropped, in date order. Returns a new swing map plus `gone` (the dropped dates). */
+export const OLD_BOOK_DAYS = 4;
 export function freshExpiries(sm, { now = Date.now() } = {}) {
   if (!sm?.ok || !Array.isArray(sm.expiries)) return sm;
-  const pair = sm.oanda ?? sm.ivTerm?.pair ?? sm.inst ?? '', today = londonDate(now), gone = [];
+  const pair = sm.oanda ?? sm.ivTerm?.pair ?? sm.inst ?? '', today = londonDate(now), gone = [], old = [], newest = sm.expiries.reduce((a, e) => ((e.source ?? 'cme') === 'cme' && e.date > a ? e.date : a), '');
   const ex = sm.expiries.map(e => { const d = (e.source ?? 'cme') === 'cme' ? cmeCodeExpiry(e.code, e.firstSeen ?? e.date) ?? e.expiry : e.expiry; return { ...e, expiry: d, dte: dteOf(today, d) }; })
-    .filter(e => { const out = isExpired(e.expiry, pair, now, e.code); if (out) gone.push(e.expiry); return !out; })
+    .filter(e => { const out = isExpired(e.expiry, pair, now, e.code); if (out) gone.push(e.expiry);
+      // an expiry missing from the captures since keeps its last book: past a few days it is a different market's book, not today's
+      const o = !out && newest && (e.source ?? 'cme') === 'cme' && (Date.parse(newest) - Date.parse(e.date)) / 864e5 > OLD_BOOK_DAYS; if (o) old.push(`${dm(e.expiry)} (last captured ${dm(e.date)})`); return !out && !o; })
     .sort((a, b) => (a.expiry < b.expiry ? -1 : a.expiry > b.expiry ? 1 : 0));
-  return { ...sm, expiries: ex, gone };
+  return { ...sm, expiries: ex, gone, old };
 }
 /** The chart's toolbar: range chips, Reset, and the small-book toggle (wired by js/terminal/pathChart.js). */
 export function walkBar(hideSmall = false) {
-  return `<div class="opt-walk-bar"><span class="opt-walk-chips" role="group" aria-label="time range">${['2W', '1M', '3M', 'All'].map(p => `<button type="button" class="opt-chip" data-wview="${p}" aria-pressed="false">${p}</button>`).join('')}</span><button type="button" class="opt-chip" data-wreset title="back to the starting view">Reset</button><label class="opt-walk-small" title="Expiries under 10% of live open interest: hide their dots, labels and expiry lines (the walk line still runs through them)"><input type="checkbox" data-wsmall${hideSmall ? ' checked' : ''}> hide small books</label><span class="opt-walk-hint">pinch or scroll to zoom · drag to move · tap a dot</span></div>`;
+  return `<div class="opt-walk-bar"><span class="opt-walk-chips" role="group" aria-label="time range">${['2W', '1M', '3M', 'All'].map(p => `<button type="button" class="opt-chip" data-wview="${p}" aria-pressed="false">${p}</button>`).join('')}</span><button type="button" class="opt-chip" data-wreset title="back to the starting view">Reset</button><label class="opt-walk-small" title="Expiries under 10% of live open interest: hide their marks, labels and expiry lines"><input type="checkbox" data-wsmall${hideSmall ? ' checked' : ''}> hide small books</label><span class="opt-walk-hint">pinch or scroll to zoom · drag to move · tap a mark</span></div>`;
 }
-export function pathHtml(sm, inst, { walk = null, anchor = 'gammaCentre', width = 460, o = WALK_OPTS_DEFAULT, hideSmall = false, view = null, pickMarket = true } = {}) {
+/** 'Live', or when the price is from (a shut market still has a last price). */
+export function priceTag(sm, A = walkAnchor(sm), now = Date.now()) {
+  if (!A.live) return `Close of ${esc(dm(A.date))}`;
+  const t = Date.parse(sm?.livePrice?.at); return fin(t) && now - t < 30 * 60e3 ? 'Live' : `Last price${fin(t) ? ` (${esc(new Date(t).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} London)` : ''}`;
+}
+/** What the marks say, in counts: how many expiries, how many sit above and below price, and how many contracts they hold. */
+export function pathWords(sm, walk, anchor = 'gammaCentre') {
+  const pts = walk?.points ?? [], A = walkAnchor(sm); if (!pts.length) return '';
+  const of = new Map((sm?.expiries ?? []).map(e => [e.expiry, e.totalOI || 0])), up = pts.filter(p => p.px > A.px), dn = pts.filter(p => p.px < A.px), n = xs => xs.reduce((a, p) => a + (of.get(p.expiry) ?? 0), 0);
+  const big = pts.reduce((b, p) => (!b || (of.get(p.expiry) ?? 0) > (of.get(b.expiry) ?? 0) ? p : b), null), unit = pts.every(p => srcOf(p) === 'cme') ? ' contracts' : '';
+  return esc(`${pts.length} expir${pts.length === 1 ? 'y' : 'ies'}: the ${WALK_ANCHORS[anchor] ?? anchor} is above price in ${up.length} (${cnt(n(up))}${unit} open) and below it in ${dn.length} (${cnt(n(dn))}). The largest, ${dm(big.expiry)}, sits at ${pxs(big.px)}. A count of where contracts sit, not a route for price.`);
+}
+export function pathHtml(sm, inst, { now = Date.now(), walk = null, anchor = 'gammaCentre', width = 460, o = WALK_OPTS_DEFAULT, hideSmall = false, view = null, pickMarket = true } = {}) {
   if (!sm) return '';
   if (!sm.ok) return `<div class="muted">${esc(sm.error ?? 'No path data for this market.')}</div>`;
   const insts = sm.instruments ?? [], A = walkAnchor(sm), sel = 'background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:3px';
@@ -525,20 +580,20 @@ export function pathHtml(sm, inst, { walk = null, anchor = 'gammaCentre', width 
     : fin(cb.ratio) ? `${esc(cb.label)} strikes × ${(+cb.ratio).toFixed(3)} (XAU ${pxs(cb.xauSpot)} ÷ GLD ${(+cb.spot).toFixed(2)}, ${esc(cb.xauAt ?? '')}) = XAU/USD; one contract = 100 shares = ${(+cb.ozPerContract).toFixed(2)} oz. Calls and puts are in ounces${src === 'combined' ? '; CME is weighed at 100 oz a contract' : ''}.`
     : `${esc(cb.label)} cash strikes ${fin(cb.cfdOffset) ? `${cb.cfdOffset >= 0 ? '+' : ''}${(+cb.cfdOffset).toFixed(2)} (the measured CFD − cash gap)` : 'with no CFD − cash offset measured (levels = the cash index)'}.${src === 'combined' ? ' Weighed by notional: Cboe $100 a point a contract, CME at its own contract size.' : ''}`;
   const asOfHtml = `<p class="opt-path-asof" style="margin:0 0 6px;font-size:11px;color:var(--tx3)">${asOf.map(a => `<b>${esc(a.label)}</b>: ${[a.oi, a.greeks].filter(Boolean).map(esc).join(' · ') || 'no as-of'}`).join(' &nbsp;|&nbsp; ')}${cb?.stale ? ' · <span class="dn">stale copy</span>' : ''}${how ? `<br>${how}` : ''}</p>`;
-  return `<div class="ch"><span class="lbl" data-path-inst="${esc(inst)}">The path · ${esc(inst)}</span><span class="r" style="display:flex;gap:6px;flex-wrap:wrap">${pickMarket ? `<select id="opt-path-inst" aria-label="market" style="${sel}">${insts.map(i => `<option${i === inst ? ' selected' : ''}>${esc(i)}</option>`).join('')}</select>` : ''}${srcSel}<select id="opt-path-anchor" aria-label="what each step goes to" style="${sel}">${Object.entries(WALK_ANCHORS).map(([k, l]) => `<option value="${k}"${k === anchor ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></span></div>
+  return `<div class="ch"><span class="lbl" data-path-inst="${esc(inst)}">The path · ${esc(inst)}</span><span class="r" style="display:flex;gap:6px;flex-wrap:wrap">${pickMarket ? `<select id="opt-path-inst" aria-label="market" style="${sel}">${insts.map(i => `<option${i === inst ? ' selected' : ''}>${esc(i)}</option>`).join('')}</select>` : ''}${srcSel}<select id="opt-path-anchor" aria-label="which price stands for an expiry" style="${sel}">${Object.entries(WALK_ANCHORS).map(([k, l]) => `<option value="${k}"${k === anchor ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></span></div>
 <div class="opt-walk-opts" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--tx3);margin:2px 0 6px">${[
-    ['reach', 'within reach', 'Only step to a level price could plausibly reach by that expiry: inside the 90% range of a random walk'],
-    ['implied', 'reach from implied vol', `Use each expiry's own implied vol from last night's CME capture for the range and the shading (implied-vol ranges are VALIDATED here)${sm.ivTerm?.points?.length ? '' : '. No implied vol in the last capture: realised is used'}`],
-    ['noView', 'no-view line', 'A flat line from the start price: the baseline a walk has to beat'],
+    ['reach', 'within reach', 'Show only the marks price could plausibly reach by that expiry: inside the 90% range of a random walk from today\'s price'],
+    ['implied', 'reach from implied vol', `Use each expiry's own implied vol from last night's CME capture for the range and the shading ${sm.ivTerm?.points?.length ? '' : '. No implied vol in the last capture: realised is used'}`],
+    ['noView', 'no-view line', 'A flat line from the start price: the baseline any other reading has to beat'],
     ['gFlip', 'gamma flips', 'Each expiry\'s own zero-gamma price: where that expiry\'s estimated dealer gamma changes sign, not a target'],
     ['cFlip', 'charm/vanna flips', 'Where each expiry\'s daily hedging flows change sign. Untested'],
     ['vega', 'vega', 'Each expiry\'s share of all vega and its peak-vega strike: where flow comes from if implied vol moves. Not a target'],
     ...(src !== 'cme' ? [['volOv', 'today\'s volume', 'Cboe sources only: per expiry, where today\'s traded volume concentrates (the volume-weighted strike), drawn faintly. Descriptive, untested']] : [])]
     .map(([k, l, t]) => `<label title="${esc(t)}" style="white-space:nowrap;cursor:pointer"><input type="checkbox" data-wopt="${k}"${o?.[k] ? ' checked' : ''}> ${esc(l)}</label>`).join('')}</div>
-${asOfHtml}${sm.gone?.length ? `<p class="muted" style="margin:0 0 6px;font-size:11px">${[...new Set(sm.gone)].map(dm).join(', ')} expired today: left out of the walk.</p>` : ''}<p style="margin:2px 0 8px;font-size:13px">${A.live ? 'Live' : 'Last close'} <b>${pxs(A.px)}</b>. ${walk?.text ? `The walk: ${esc(walk.text.replace(/\b(\d{4}-\d{2}-\d{2})\b/g, m => dm(m)).replace(/(\d+\.\d{4,})/g, m => pxs(+m)))}.` : ''}</p>
+${asOfHtml}${sm.gone?.length ? `<p class="muted" style="margin:0 0 6px;font-size:11px">${[...new Set(sm.gone)].map(dm).join(', ')} expired today: left out.</p>` : ''}${sm.old?.length ? `<p class="muted" style="margin:0 0 6px;font-size:11px">Not in recent captures, left out: ${esc(sm.old.join(', '))}.</p>` : ''}<p style="margin:2px 0 8px;font-size:13px">${priceTag(sm, A, now)} <b>${pxs(A.px)}</b>. ${pathWords(sm, walk, anchor)}</p>
 ${walkBar(hideSmall)}<div class="opt-walk" style="border-radius:8px;background:var(--bg2);padding:4px 0;overflow:hidden"><div class="opt-walk-plot" style="position:relative;width:${Math.max(300, Math.min(1000, Math.round(width)))}px;max-width:100%;margin:0 auto;touch-action:pan-y">${walkSvg(sm, walk, { w: width, o, hideSmall, view })}</div></div>
 ${walkTable(sm, walk, anchor, o)}
-<p class="tt-note"><b>How each dot is worked out (${esc(WALK_ANCHORS[anchor])}):</b> ${esc(WALK_HOW[anchor] ?? '')}. The line starts at ${A.live ? 'the live price' : 'the last close'} and steps to each expiry in date order; a small book (under 10% of live open interest) is hollow and dashed. <span class="chip ${word === 'UNDERPOWERED' ? 'gold' : 'dn'}" style="font-size:9px">${esc(word)}</span> Tested on 6 FX majors, NQ and ES, 2020-10 to 2026-08: ${word === 'UNDERPOWERED' ? 'the gamma centre\'s pull on price is too uncertain to call (UNDERPOWERED)' : 'price did not walk to these levels (NULL)'}. Read it as where the book leans, not where price must go. More expiries fill the picture; they do not make the pull a tested signal.${o?.volOv && src !== 'cme' ? ' Faint ┄v marks: today\'s volume centre per Cboe expiry (descriptive, untested).' : ''}${o?.gFlip || o?.cFlip || o?.vega || o?.noView ? ` On the chart: ${[o.noView ? 'dashed line = no view' : '', o.gFlip ? 'gold bar = gamma flip' : '', o.cFlip ? 'blue diamond = charm/vanna flip' : '', o.vega ? 'violet ring = peak-vega strike' : ''].filter(Boolean).join(' · ')}; context only, untested as targets.` : ''} ${ownerLink(`swing-map.html?inst=${encodeURIComponent(inst)}`, 'Full Swing Map', { suffix: ' →', hide: true })}</p>`;
+<p class="tt-note"><b>How each mark is worked out (${esc(WALK_ANCHORS[anchor])}):</b> ${esc(WALK_HOW[anchor] ?? '')}. Each expiry is read on its own from today's price, so the marks are not joined.${anchor === 'gammaCentre' ? ' The grey tick is the same sum with equal contracts at every strike: where the mark sits on the tick, it shows only which strikes are listed.' : ''}${sm.placed ? ' Each CME expiry is placed with the gap of the future it settles into.' : ''} A small book (under 10% of live open interest) is hollow and dashed. <span class="chip ${word === 'UNDERPOWERED' ? 'gold' : 'dn'}" style="font-size:9px">${esc(word)}</span> Tested, as steps from one expiry to the next, on 6 FX majors, NQ and ES, 2020-10 to 2026-08: ${word === 'UNDERPOWERED' ? 'whether price is drawn to the gamma centre is too uncertain to call' : 'price did not go to these levels'}. More expiries fill the picture; they do not make it a signal.${o?.volOv && src !== 'cme' ? ' Faint ┄v marks: today\'s volume centre per Cboe expiry (descriptive, untested).' : ''}${o?.gFlip || o?.cFlip || o?.vega || o?.noView ? ` On the chart: ${[o.noView ? 'dashed line = no view' : '', o.gFlip ? 'gold bar = gamma flip' : '', o.cFlip ? 'blue diamond = charm/vanna flip' : '', o.vega ? 'violet ring = peak-vega strike' : ''].filter(Boolean).join(' · ')}; context only, untested as targets.` : ''} ${ownerLink(`swing-map.html?inst=${encodeURIComponent(inst)}`, 'Full Swing Map', { suffix: ' →', hide: true })}</p>`;
 }
 
 /** The Pair tab's options card for one market. */
@@ -547,8 +602,8 @@ export function pairCard(inst, { oi, hist, core } = {}) {
   const hd = '<div class="ch"><span class="lbl">Options · positioning and lines</span></div>';
   if (!row && !cm && globalThis.loadFail && (globalThis.loadFail.failed(oi) || (core !== undefined && globalThis.loadFail.failed(core)))) return `${hd}${globalThis.loadFail.html('Options book', oi, { inline: true })}`;
   if (!row && !cm) return `${hd}<div class="muted">No listed options book for this market in the CME open-interest feed.</div>`;
-  const st = row ? pcStats(hist?.markets?.[row.pair], row.pcRatio) : null, rd = pcRead(st);
-  return `${hd}${row ? `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${gaugeSvg(row.pcRatio, { w: 130, pct: st?.pct })}<div><div class="mono" style="font-size:18px">${fin(row.pcRatio) ? (+row.pcRatio).toFixed(2) : '–'} <span class="muted" style="font-size:11px">puts per call</span></div><div class="${rd.cls}">${esc(rd.word)}${st?.pct != null ? ` (${ordinal(st.pct)} pct)` : ''}</div>${evChip('pc')}</div></div>` : ''}
+  const wb = row ? wholeBook({ ...row, gamma: row.gamma?.bookOI ? row.gamma : g }) : null, wr = { gamma: { bookOI: wb } };
+  return `${hd}${row ? `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${gaugeSvg(wb?.pc, { w: 130 })}<div><div class="mono" style="font-size:18px">${wb?.pc != null ? wb.pc.toFixed(2) : '–'} <span class="muted" style="font-size:11px">puts per call</span></div><div class="muted" style="font-size:12px">${esc(bookLine(wr))}${wb?.thin ? ': too few for a ratio' : ''}</div>${evChip('pc')}</div></div>` : ''}
 ${g ? `<p style="margin:8px 0 0">${esc(gammaLine(g).replace(/^[dn]/, c => c.toUpperCase()))}${gammaSwitch(g) ? `; ${esc(gammaSwitch(g))}` : ''}. ${gammaChip(id)} ${esc(gammaMoved(g))} <span class="muted" style="font-size:12px">${g.state ? `${esc(gammaEvidenceOf(id).quote ?? gammaEvidenceOf(id).line)} ${esc(DEALER_ASSUMPTION)} ${esc(gammaTimes(g))}.` : ''}</span></p>` : ''}
 ${row ? `<div class="mono" style="font-size:12px;margin-top:6px">call wall ${fin(row.callWall) ? (+row.callWall).toPrecision(6) : '–'} · put wall ${fin(row.putWall) ? (+row.putWall).toPrecision(6) : '–'} · max pain ${fin(row.maxPain) ? (+row.maxPain).toPrecision(6) : '–'} ${evChip('call_wall')}</div>` : ''}
 <p class="tt-note">More on the <a href="#" data-goto-options="1">Options tab</a>.</p>`;

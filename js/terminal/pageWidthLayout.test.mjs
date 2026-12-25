@@ -72,7 +72,7 @@ test('the Evidence Book stamp chip wraps and a bare table in a board card scroll
 // Found 2026-11-17 (sweep): the Options path-walk SVG was fixed-width inside a plot box that shrinks (spilled at 390 and 768), and the 'What drives this' direction column was a fixed 92px
 // while "●●○ HEADWIND" needs about 100px (spilled at 768 and 1440).
 test('the Options walk SVG shrinks with its box, and the headwind column is as wide as its word', () => {
-  const src = rd('./optionsView.js'), i = src.indexOf('aria-label="price and the option walk by expiry"');
+  const src = rd('./optionsView.js'), i = src.indexOf('aria-label="price, and where each option expiry sits, by expiry date"');
   assert.ok(i > 0); assert.match(src.slice(src.lastIndexOf('<svg', i), i), /max-width:100%/);
   assert.match(rd('./humanDrivers.css'), /\.hd-pt \{ display: grid; grid-template-columns: minmax\(92px, max-content\) 1fr;/);
 });

@@ -889,13 +889,13 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
 <div class="sfc" data-surface="panel.opt.hedgeflow">${sec('Dealer hedge flow', 'what dealers must trade on the way to each price (OI Lab 05h)')}<div class="card" id="opt-hedgeflow">${loading('the hedge flow')}</div></div>
 <div class="sfc" data-surface="panel.opt.gammaprice">${sec('Gamma by price level', 'net dealer gamma at each price: the whole book, and the part expiring within three days when there is one (OI Lab 05)')}<div class="card" id="opt-gammaprice">${loading('gamma by price')}</div></div>
 <div class="sfc" data-surface="panel.opt.greeks">${sec('Greek layers', 'each Greek by strike, switchable (OI Lab 05d)')}<div class="card" id="opt-greeks">${loading('the Greek layers')}</div></div>
-<div class="sfc" data-surface="panel.opt.putcall">${sec('Calls against puts', 'the put/call open-interest ratio for every market, read against its own history')}<div id="opt-pos">${loading('open interest')}</div></div>
+<div class="sfc" data-surface="panel.opt.putcall">${sec('Calls against puts', 'how many puts and calls are open in every market, all expiries together')}<div id="opt-pos">${loading('open interest')}</div></div>
 <div class="sfc" data-surface="panel.opt.terrain">${sec('The terrain', 'open interest, the IV smile or gamma by expiry, and the labelled levels on one price axis')}${terrainHtml()}</div>
 <div class="sfc" data-surface="panel.opt.smile">${sec('The IV smile', 'implied vol against strike, one curve per expiry, with the IV and realised-vol reference lines')}<div id="opt-smile-none" class="card muted" hidden></div><div id="opt-smile">${smilePanelHtml()}</div></div>
 <div class="sfc" data-surface="panel.opt.skew"><div id="opt-skew"></div></div>
 <div class="sfc" data-surface="panel.opt.vix">${sec('Fear gauge', 'the VIX and its term structure')}<div id="opt-vix">${loading('the VIX')}</div></div>
 <div class="sfc" data-surface="panel.opt.heat">${sec('Strike against expiry', 'every strike in every expiry, by share of the book\'s gamma (OI Lab A)')}<div class="card" id="opt-heat">${loading('the strike map')}</div></div>
-<div class="sfc" data-surface="panel.opt.path">${sec('The path', 'open interest by expiry and strike, ahead of the price')}<div class="card" id="opt-path">${loading('the path')}</div></div>
+<div class="sfc" data-surface="panel.opt.path">${sec('The path', 'where each option expiry\'s open interest sits, by expiry date')}<div class="card" id="opt-path">${loading('the path')}</div></div>
 <div class="sfc" data-surface="panel.opt.ahead">${sec('The day ahead', 'where the simulated paths put price next, with the levels on top (OI Lab 02)')}<div class="card" id="opt-ahead">${loading('the day ahead')}</div></div>
 <div class="sfc" data-surface="panel.opt.expiry">${sec('When the gamma expires', 'how much of the book\'s gamma leaves at each expiry (OI Lab 04)')}<div class="card" id="opt-expiry">${loading('the expiry split')}</div></div>
 <div class="sfc" data-surface="panel.opt.intraday">${sec('Through the day', 'gamma and the hedge the clock alone forces, stepped forward (OI Lab 05g)')}<div class="card" id="opt-intraday">${loading('the day surface')}</div></div>
@@ -1171,11 +1171,11 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     // the source (CME, the Cboe chain, or both) is kept for the session; a market without a Cboe book reads CME
     const src = OPV.pathSourceFor(inst, T.optSrc);
     // each expiry dated from its contract code, days counted from today, and today's expired books dropped (js/optionExpiry.js)
-    const sm = OPV.freshExpiries(await J(`/api/swing-map?inst=${encodeURIComponent(inst)}${src !== 'cme' ? `&source=${src}` : ''}`));
+    const sm = OPV.freshExpiries(OPV.placeExpiries(await J(`/api/swing-map?inst=${encodeURIComponent(inst)}${src !== 'cme' ? `&source=${src}` : ''}`), (store ?? {})[Object.keys(store ?? {}).find(k => OPV.idOf(k) === inst)]));
     if (T.optMkt !== inst) return;   // the market changed while this loaded
     let walk = null;
     const o = (T.optWalk ??= { ...OPV.WALK_OPTS_DEFAULT });   // the walk options (Swing Map's), kept for the session
-    try { if (sm?.ok) walk = OPV.zoneWalk(sm.expiries ?? [], OPV.walkOptsFor(sm, anchor, o)); } catch (e) { console.warn('options walk', e); }
+    try { if (sm?.ok) walk = OPV.expiryMarks(sm.expiries ?? [], OPV.walkOptsFor(sm, anchor, o)); } catch (e) { console.warn('options walk', e); }
     // drawn at the card's own width, so a phone gets full-size text rather than a shrunken chart
     const width = Math.max(300, (box.clientWidth || 460) - 26), view = (T.optPathView ??= {});   // zoom, range and "hide small books", kept for the session
     view.hideSmall ??= window.innerWidth < 600;

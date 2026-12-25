@@ -429,7 +429,7 @@ import { ladderLegs as _tierLadderLegs, czLegs as _tierCzLegs } from './js/oiTie
 import { createSrZones } from './js/srZonesRoutes.js';
 import { bookFresh as _srzBookFresh, londonDay as _srzLondonDay } from './js/srZones.js';   // OI Profile paste: gpsince only for a same-morning capture   // S/R zones export (side by side with OI tiers; display only)
 import { sessionState as _irSessionState, reforecast as _irReforecast, morningLevels as _irMorning } from './js/intradayRange.js';
-import { oiGexLadder as _oiGexLadder, computeExpiryLevels as _oiComputeExpiry, oiMatrixExpiryLegs as _oiMatrixLegs, oiFlatVol as _oiFlatVol, oiFuturesTermsPrice as _oiFutPx, futuresIsInverted as _oiFutInverted, oiExpiryShift as _oiExpiryShift, oiPlacedByFuture as _oiPlaced, oiExpiryDate as _oiExpiryDate } from './js/oi.js';
+import { oiGexLadder as _oiGexLadder, computeExpiryLevels as _oiComputeExpiry, oiMatrixExpiryLegs as _oiMatrixLegs, oiFlatVol as _oiFlatVol, oiFuturesTermsPrice as _oiFutPx, futuresIsInverted as _oiFutInverted, oiExpiryShift as _oiExpiryShift, oiPlacedByFuture as _oiPlaced, oiExpiryDate as _oiExpiryDate, oiBookCounts as _oiBookCounts } from './js/oi.js';
 import { buildTradesText as _oiTradesText } from './js/oiTradesExport.js';   // OI bot zones → TradingView block (pine/OI Bot Trades.pine)
 import { emptyBook as _oiShadowEmptyBook, syncPlan as _oiShadowSyncPlan, stepBar as _oiShadowStepBar, summarize as _oiShadowSummarize } from './js/oiShadowExec.js';   // CME-vs-Cboe OI plan paper-trader (forward test, no orders)
 import { INTRADAY_SYMS as _CBOE_INTRA_SYMS, INTRADAY_FIELDS as _CBOE_INTRA_FIELDS, slimSnapshot as _cboeSlimSnapshot, volumeBetween as _cboeVolumeBetween, flowByStrike as _cboeFlowByStrike } from './js/cboeIntraday.js';
@@ -29522,6 +29522,7 @@ function _oiHistorySummary(inst) {
     dayExpiryDTE: inst.dayExpiry?.dte ?? null, dayExpiryGex: inst.dayExpiry?.exposures?.gex ?? null,
     primaryDTE: inst.dte ?? null, primaryGex: inst.exposures?.gex ?? null,
     hadChangeData: !!(inst.rawChg && String(inst.rawChg).trim()),
+    bookOI: _oiBookCounts(inst),   // calls and puts over every listed expiry: the put/call panel's own history starts here (2026-12-25)
     expiryShift: _oiExpiryShift(inst),   // what puts the levels above on their own expiry's future (roll weeks); the replays apply it, the levels stay as every other reader knows them
     savedAtMs: inst.savedAtMs ?? null,
   };
@@ -29827,7 +29828,7 @@ app.get('/api/options-history', async (_req, res) => {
       const markets = {};
       for (const [pair, per] of Object.entries(hist)) {
         const rows = Object.keys(per).sort().filter(wk).slice(-120).map(d => { const r = per[d] ?? {};
-          return { date: d, pc: Number.isFinite(r.pcRatio) ? +r.pcRatio.toFixed(4) : null, calls: r.totalCallOI ?? null, puts: r.totalPutOI ?? null, gex: Number.isFinite(r.gex) ? r.gex : null, regime: r.regime ?? null, dte: r.dayExpiryDTE ?? null }; })
+          return { date: d, pc: Number.isFinite(r.pcRatio) ? +r.pcRatio.toFixed(4) : null, calls: r.totalCallOI ?? null, puts: r.totalPutOI ?? null, gex: Number.isFinite(r.gex) ? r.gex : null, regime: r.regime ?? null, dte: r.dayExpiryDTE ?? null, ...(r.bookOI ? { bookCalls: r.bookOI.calls, bookPuts: r.bookOI.puts } : {}) }; })
           .filter(r => r.pc != null);
         if (rows.length) markets[pair] = rows;
       }
