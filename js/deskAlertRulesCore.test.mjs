@@ -69,7 +69,7 @@ ok(dirty.rules.length === 1 && dirty.rules[0].state.base === 3 && !('evil' in di
 // ── gap_closed ──
 {
   const r = rule('gap_closed', { market: 'NQ', minPct: 0.3 });
-  const SUN = Date.parse('2026-11-15T22:30:00Z'), row = c => ({ closed: false, indices: { rows: { NQ: { live: 100, ref: 100, chgPct: c } } }, state: { range: { rows: [] } } });
+  const SUN = Date.parse('2026-11-15T22:30:00Z'), row = c => ({ closed: false, indices: { rows: { NQ: { live: 100 + c, ref: 100, chgPct: c } } }, state: { range: { rows: [] } } });
   let o = evaluate(r, { now: SUN, live: row(0.6) }); ok(!o.fire && o.state.phase === 'gap', 'a gap seen at the open starts the watch');
   ok(!evaluate({ ...r, state: o.state }, { now: SUN + 36e5, live: row(0.4) }).fire, 'narrowing is not closing');
   const c = evaluate({ ...r, state: o.state }, { now: SUN + 72e5, live: row(0.02) }); ok(c.fire && /closed the weekend gap/.test(c.text) && /nothing about what comes next/.test(c.text) && c.state.phase === 'done', 'back at Friday close: one note');
@@ -79,6 +79,27 @@ ok(dirty.rules.length === 1 && dirty.rules[0].state.base === 3 && !('evil' in di
   const late = evaluate(r, { now: Date.parse('2026-11-18T12:00:00Z'), live: row(0.9) }); ok(late.state.phase === 'none', 'first look on Wednesday: no gap to watch (the reference is no longer Friday)');
   ok(!evaluate(r, { now: SUN, live: { ...row(0.6), closed: true } }).fire, 'market shut: nothing');
   const em = evaluate(rule('gap_closed', { market: 'USDMXN', minPct: 0.3 }), { now: SUN, live: { closed: false, indices: { rows: {} }, em: { pairs: { USDMXN: { live: 1, ref: 1, chgLive: 0.5 } } } } }); ok(em.state.phase === 'gap', 'EM pairs work too');
+}
+// ── gap_closed, the false alarm: Friday 27,000, Monday opens 26,700 and never trades above 26,755; on Tuesday the feed's reference is Monday's close ──
+{
+  const at = (iso, price, ref, refDate) => ({ now: Date.parse(iso), live: { closed: false, indices: { rows: { NQ: { live: price, ref, refDate, chgPct: Math.round((price / ref - 1) * 1e4) / 100 } } }, state: { range: { rows: [] } } } });
+  const r = rule('gap_closed', { market: 'NQ', minPct: 0.3 }), go = (st, c) => evaluate({ ...r, state: st }, c);
+  let o = go({}, at('2026-11-15T23:30:00Z', 26700, 27000, '2026-11-13')); ok(o.state.phase === 'gap' && o.state.fri === 27000, "Friday's close is kept with the gap");
+  o = go(o.state, at('2026-11-17T00:30:00Z', 26750, 26750, '2026-11-16')); ok(!o.fire && o.state.phase === 'gap', "back at Monday's close is not a closed gap");
+  const c = go(o.state, at('2026-11-18T15:00:00Z', 26998, 26900, '2026-11-17')); ok(c.fire && /Friday's close \(27000\)/.test(c.text), 'back at Friday, two days later: closed, and the note names Friday');
+  ok(go({ wk: weekKey(Date.parse('2026-11-17T00:30:00Z')), phase: 'gap', sign: -1 }, at('2026-11-17T00:30:00Z', 26750, 26750, '2026-11-16')).state.phase === 'none', "an older watch with no Friday close kept is dropped, not guessed");
+}
+// ── nothing that triggers while notes are held is lost ──
+{
+  const T = i => T0 + i * 6e4, ev = (t, price) => ({ t, id: 'x', label: 'Call wall', kind: 'oi', type: 'call', price }), one = (r, ctx, sent = { day: '', n: 0 }) => run({ v: 1, rules: [r], sent }, ctx);
+  let r = one(rule('level_touch', { market: 'NQ', which: 'any' }, { lastT: T0 }), { now: T(1), touches: { NQ: [ev(T(1), 28000)] } }); ok(r.fired.length === 1, 'first level: sent');
+  r = one(r.rules[0], { now: T(5), touches: { NQ: [ev(T(1), 28000), ev(T(4), 28100)] } }, r.sent); ok(r.fired.length === 0 && r.rules[0].state.heldAt === T(5), 'a second level inside 15 minutes is held');
+  const quiet = one(r.rules[0], { now: T(6), touches: { NQ: [ev(T(1), 28000), ev(T(4), 28100)] } }, r.sent); ok(!quiet.changed, 'and waiting writes nothing');
+  r = one(r.rules[0], { now: T(17), touches: { NQ: [ev(T(1), 28000), ev(T(4), 28100), ev(T(9), 28200)] } }, r.sent); ok(r.fired.length === 1 && /28100; Call wall 28200/.test(r.fired[0].text) && !/28000/.test(r.fired[0].text) && /First seen at 10:05 London/.test(r.fired[0].text) && r.rules[0].state.heldAt === undefined, 'then both go in one note, with the first time');
+  const row = used => live([{ name: 'EURUSD', used }]), full = { day: '2026-11-16', n: DAILY_CAP };
+  let c = one(rule('range_used', { market: 'EURUSD', pct: 80 }), { now: T0, live: row(0.9) }, full); ok(c.fired.length === 0 && c.rules[0].state.heldAt === T0, 'past the daily limit: held');
+  c = one(c.rules[0], { now: T0 + 15 * 36e5, live: row(0.1) }, c.sent); ok(c.fired.length === 1 && /This happened at 2026-11-16 10:00 London/.test(c.fired[0].text) && /may no longer be so/.test(c.fired[0].text), 'next day it says what happened and when');
+  ok(sanitizeStore({ rules: [{ id: 'good1', kind: 'fed_move', params: { bp: 5 }, state: { heldAt: T0 } }] }).rules[0].state.heldAt === T0, 'the held time survives the store');
 }
 // ── run(): muted, cooldown, daily cap, memory only written when it changed ──
 {
@@ -90,11 +111,11 @@ ok(dirty.rules.length === 1 && dirty.rules[0].state.base === 3 && !('evil' in di
   const r2 = run({ ...base, rules: r1.rules, sent: r1.sent }, { now: T0 + 6e4, live: row });
   ok(r2.fired.length === 0 && !r2.changed, 'next look, nothing changed: nothing fired and nothing to write');
   const cool = { ...rule('range_used', { market: 'EURUSD', pct: 80 }, { firedAt: T0 - 60 * 6e4, armed: true, day: '2026-11-16' }) };
-  ok(run({ v: 1, rules: [cool], sent: { day: '', n: 0 } }, { now: T0, live: row }).fired.length === 0, 'inside its cooldown a crossing sends nothing (but the episode is remembered)');
+  ok(run({ v: 1, rules: [cool], sent: { day: '', n: 0 } }, { now: T0, live: row }).fired.length === 0, 'inside its cooldown a crossing sends nothing yet');
   const many = { v: 1, rules: Array.from({ length: DAILY_CAP + 3 }, (_, i) => rule('range_used', { market: `M${i}`, pct: 50 })), sent: { day: '', n: 0 } };
   const rows = live(many.rules.map(x => ({ name: x.params.market, used: 0.9 })));
   const capped = run(many, { now: T0, live: rows }); ok(capped.fired.length === DAILY_CAP && capped.sent.n === DAILY_CAP, 'the daily cap holds');
-  const again = run({ v: 1, rules: capped.rules, sent: capped.sent }, { now: T0 + 12e4, live: rows }); ok(again.fired.length === 0, 'rules past the cap do not fire later the same day (their episode was recorded)');
+  const again = run({ v: 1, rules: capped.rules, sent: capped.sent }, { now: T0 + 12e4, live: rows }); ok(again.fired.length === 0, 'rules past the cap do not fire later the same day (they wait for the next)');
   ok(run({ v: 1, rules: [], sent: { day: '2020-01-01', n: 9 } }, { now: T0 }).sent.n === 0, 'a new London day resets the count');
   const t = noteText(base.rules[0], 'x');
   ok(/Desk alert/.test(t) && /EURUSD has used 80%/.test(t) && !/buy|sell|long|short|enter/i.test(t), 'the note describes the rule and gives no trade wording');

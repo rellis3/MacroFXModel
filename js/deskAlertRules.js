@@ -20,13 +20,13 @@ const writeStore = (kv, store) => kv.put(KEY, JSON.stringify(store));
 export async function handle({ method, role, body, kv, on = () => true, now = Date.now() }) {
   if (!role) return { status: 401, json: { ok: false, error: 'sign in first' } };
   if (role !== 'owner' && !on('widget.alerts')) return { status: 403, json: { ok: false, error: 'not switched on' } };
-  if (method === 'GET') { const s = await readStore(kv); return { status: 200, json: { ok: true, rules: s.rules.map(({ state, ...r }) => ({ ...r, firedAt: state?.firedAt ?? null })), sentToday: s.sent.day === todayLondon(now) ? s.sent.n : 0 } }; }
+  if (method === 'GET') { const s = await readStore(kv); return { status: 200, json: { ok: true, rules: s.rules.map(({ state, ...r }) => ({ ...r, firedAt: state?.firedAt ?? null, heldAt: state?.heldAt ?? null })), sentToday: s.sent.day === todayLondon(now) ? s.sent.n : 0 } }; }
   if (method !== 'POST') return { status: 405, json: { ok: false, error: 'GET or POST' } };
   if (role !== 'owner') return { status: 403, json: { ok: false, error: 'owner only: an alert sends a Telegram message' } };
   const r = applyAction(await readStore(kv), body, now);
   if (!r.ok) return { status: r.status, json: { ok: false, error: r.error } };
   try { await writeStore(kv, r.store); } catch (e) { return { status: 500, json: { ok: false, error: `could not save: ${e.message}` } }; }
-  return { status: 200, json: { ok: true, rules: r.store.rules.map(({ state, ...x }) => ({ ...x, firedAt: state?.firedAt ?? null })), sentToday: r.store.sent.day === todayLondon(now) ? r.store.sent.n : 0 } };
+  return { status: 200, json: { ok: true, rules: r.store.rules.map(({ state, ...x }) => ({ ...x, firedAt: state?.firedAt ?? null, heldAt: state?.heldAt ?? null })), sentToday: r.store.sent.day === todayLondon(now) ? r.store.sent.n : 0 } };
 }
 
 /**
