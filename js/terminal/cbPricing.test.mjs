@@ -158,6 +158,9 @@ test('since the last meeting: the strip held from the day before it, read with t
   const eur = fut.banks.EUR, h3 = { asOf: '2026-10-28T06:30:00Z', policy: 2.5, kind: '3m', rungs: eur.rungs.map(r => ({ month: r.month, local: r.local, rate: r.rate })) };
   const e = bankPricing(META.EUR, { futures: fut, policy: FIX.policy.EUR, calendar: CALS.EUR, hist: h3, now: NOW });
   assert.ok(e.meetings.some(m => m.sinceBp != null));
+  // the meeting just held keeps its own move: an unchanged market gives no change since, not a hike handed to the next meeting (review 2026-12-25, ECB -32bp for -8bp)
+  const eu = bankPricing(META.EUR, { futures: fut, policy: FIX.policy.EUR, calendar: CALS.EUR, now: NOW }), held = bankPricing(META.EUR, { futures: fut, policy: FIX.policy.EUR, calendar: CALS.EUR, hist: { ...h3, policy: h3.policy - 0.25 }, now: NOW });
+  assert.equal(eu.lastMeeting, held.lastMeeting); assert.ok(Math.abs(held.meetings[0].sinceBp) <= 12, `first meeting ${held.meetings[0].sinceBp}bp`);
   // the BoE path: the level after each meeting on the curve held before 5 November
   const g = bankPricing(META.GBP, { boe: FIX.boe, boeSince: { asOf: '2026-11-04', byMeeting: { '2026-12-17': 3.9 } }, policy: FIX.policy.GBP, calendar: CALS.GBP, now: NOW });
   near(g.meetings[0].sinceBp, 14.6, 0.05); assert.equal(g.meetings[1].sinceBp, null);

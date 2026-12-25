@@ -108,6 +108,8 @@ export function policyUncertainty(series) {
 
 // ── Treasury auctions ────────────────────────────────────────────────────────────────────────────────────────────
 /** results = TreasuryDirect "auctioned" rows (strings). Newest first, each with the change against the previous auction of the same security term. */
+/** The security a sale belongs to: a reopening is sold on its REMAINING term ("9-Year 11-Month" is the 10-year), so the term text alone matched it with the reopening three months before. */
+export const auctionTenor = term => { const m = /^(\d+)-Year(?:\s+(\d+)-Month)?/i.exec(String(term ?? '')); return m ? `${+m[1] + (+(m[2] ?? 0) >= 6 ? 1 : 0)}-Year` : String(term ?? ''); };
 export function auctionResults(results, { limit = 14 } = {}) {
   const rows = (results ?? []).map(x => {
     const comp = num(x.subtotalCompetitiveParAwardedInsideOfOfferingAmount), ind = num(x.indirectBiddersCompetitiveParAwarded), dir = num(x.directBiddersCompetitiveParAwarded);
@@ -116,7 +118,7 @@ export function auctionResults(results, { limit = 14 } = {}) {
       highYield: num(x.highYield), bidToCover: num(x.bidToCoverRatio), offeringB: num(x.offeringAmount) != null ? r1(num(x.offeringAmount) / 1e9) : null,
       indirectPct: ip, directPct: dp, dealerPct: ip != null && dp != null ? r1(100 - ip - dp) : null };
   }).filter(x => x.date && x.type !== 'Bill' && (x.highYield != null || x.bidToCover != null)).sort((a, b) => (a.date < b.date ? 1 : -1));
-  const out = rows.map((x, i) => { const prev = rows.slice(i + 1).find(y => y.term === x.term); return { ...x, dYieldBp: prev && x.highYield != null && prev.highYield != null ? r1((x.highYield - prev.highYield) * 100) : null, dBidToCover: prev && x.bidToCover != null && prev.bidToCover != null ? r2(x.bidToCover - prev.bidToCover) : null, prevDate: prev?.date ?? null }; });
+  const out = rows.map((x, i) => { const prev = rows.slice(i + 1).find(y => auctionTenor(y.term) === auctionTenor(x.term)); return { ...x, dYieldBp: prev && x.highYield != null && prev.highYield != null ? r1((x.highYield - prev.highYield) * 100) : null, dBidToCover: prev && x.bidToCover != null && prev.bidToCover != null ? r2(x.bidToCover - prev.bidToCover) : null, prevDate: prev?.date ?? null }; });
   return out.slice(0, limit);
 }
 

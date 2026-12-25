@@ -74,24 +74,24 @@ function drawRiskWarnings(el) {
 
 // ── Charts: the book flow ──
 const VIEWS = {
-  construction: ['Construction', 'which cards use each currency, size split across legs · ribbon width = size'],
-  net: ['Net exposure', 'per currency, long minus short in the exposure cap\'s units (a pair is long its base and short its quote; commodities count against USD; indices on their own line)'],
-  gross: ['Gross exposure', 'each card\'s full size on every currency it is exposed to · node = gross, label shows net'],
+  construction: ['By currency', 'which calls use each currency; a pair counts half on each side, every call counts the same'],
+  net: ['Net', 'per currency, calls for it minus calls against it (a pair counts for its base and against its quote; commodities count against USD; indices on their own line)'],
+  gross: ['Every call', 'each call counted in full on every currency it touches · the label shows the net'],
 };
 async function drawBookFlow(el) {
   if (!el || globalThis.deskSurfaceOn?.('panel.charts.bookflow') === false) return;
-  const b = D?.run?.head?.book; if (!b) { el.innerHTML = '<p class="muted">No book today.</p>'; return; }
+  if (!Object.keys(cards()).length) { el.innerHTML = '<p class="muted">The calls did not load.</p>'; return; }
   const risk = await riskRead();
   const cs = cards(), cv = ccyView(), check = BV.viewCheck(cs, cv), flags = BV.concentration(cs, risk?.ok ? risk : null), tally = BV.viewTally(check);
-  const live = BV.liveCards(cs);
+  const live = BV.liveCards(cs), stale = live.filter(([, c]) => c.stale).map(([n]) => n);
   const render = () => {
     const [, sub] = VIEWS[S.view] ?? VIEWS.construction;
-    const body = S.view === 'net' ? BV.netBarsHtml(cs, { cap: b.exposure?.cap ?? null, ccyView: cv, sel: S.sel })
-      : `<div class="bf-scroll">${BV.flowSvg(cs, S.view, { tone: b.global?.tone ?? '', ranking: D.ranking ?? [], ccyView: cv, sel: S.sel, check, narrow: (el.clientWidth || innerWidth) < 600 })}</div>`;
+    const body = S.view === 'net' ? BV.netBarsHtml(cs, { ccyView: cv, sel: S.sel })
+      : `<div class="bf-scroll">${BV.flowSvg(cs, S.view, { ranking: D.ranking ?? [], sel: S.sel, check, narrow: (el.clientWidth || innerWidth) < 600 })}</div>`;
     el.innerHTML = `<div class="bf-top"><div class="tt-pills" role="group" aria-label="flow view">${Object.entries(VIEWS).map(([k, [l]]) => `<button type="button" data-bfview="${k}" aria-pressed="${S.view === k}">${h(l)}</button>`).join('')}</div><span class="muted bf-sub">${h(sub)}</span></div>
 ${flags.length ? `<div class="bf-flags">${flags.slice(0, 4).map(f => `<div class="bf-flag" data-bfccy="${h(f.ccy)}" tabindex="0" role="button"><span class="chip gold">concentration</span> ${h(BV.flagText(f, { days: risk?.days ?? null }))}</div>`).join('')}${flags.length > 4 ? `<div class="muted">+${flags.length - 4} more groups of three or more cards on one leg.</div>` : ''}</div>` : ''}
 ${body}
-<div class="muted bf-foot">All ${live.length} live cards shown. ${tally.judged ? `${tally.agree} of ${tally.judged} FX cards fit what their two currencies' biases imply; ${tally.against.length ? `<span class="gold">against view</span> marks the ${tally.against.length} that go the other way (${h(tally.against.join(', '))}).` : 'none goes against them today.'}${tally.noView.length ? ` No implied direction (equal biases): ${h(tally.noView.join(', '))}.` : ''}` : ''} Tap a currency to isolate it, a card for its analysis.${S.view === 'construction' ? ' Ribbons: green = the card is long that currency, red = short, grey = an index on its home currency.' : ''}</div>
+<div class="muted bf-foot">The ${live.length} call${live.length === 1 ? '' : 's'} the bias system gives now, from its own inputs. The desk's ruling and currency ranking do not feed ${live.length === 1 ? 'it' : 'them'}.${stale.length ? ` <span class="gold">Resting on old data: ${h(stale.join(', '))}.</span>` : ''} ${tally.judged ? `The desk run's own view of the two currencies agrees with ${tally.agree} of ${tally.judged} pair calls${tally.against.length ? ` and disagrees on ${h(tally.against.join(', '))}` : ''}; it is commentary.` : ''} Tap a currency to isolate it, a card for its analysis.${S.view === 'construction' ? ' Ribbons: green = the call is for that currency, red = against it, grey = an index on its home currency.' : ''}</div>
 <div id="bfpanel"></div>`;
     if (S.sel) {
       const x = BV.currencyDetail(S.sel, cs, cv, check);

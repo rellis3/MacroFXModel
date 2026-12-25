@@ -10,17 +10,19 @@
  * not printed yet.
  */
 const REGIMES = { '+-': 'goldilocks', '++': 'reflation', '-+': 'stagflation', '--': 'deflation' };
-// usual = what this desk's own table shows (MD files/REGIME.md, 2007-2026, next-month returns, a tilt only where the bootstrap interval excludes zero).
+// usual = what this desk's own table shows (MD files/REGIME.md, 2007-2026, next-month returns),
+// said against the same market's ALL-months mean (analysis/output/regime.json table.*.all): a rise that equals the usual month is not a regime effect. Only gold in deflation
+// has an interval (1.1 to 3.4) that leaves its usual month (0.8) outside.
 // It used to be the education notes' 1970-2024 prose, which contradicted the table (validation 2026-12-12: "long-duration growth stocks have not
 // [liked reflation]" beside Nasdaq +2.4% a month). That prose is kept as `textbook`, for readers that label it as such (js/atlasPosition.js).
 export const REGIME_WORDS = {
-  goldilocks: { label: 'Goldilocks', what: 'growth improving, inflation easing', usual: 'on this desk\'s 2007-26 data the S&P 500 and Nasdaq have risen the next month (+1.2% and +1.4% a month); gold, bonds, oil, copper and the dollar show no tilt',
+  goldilocks: { label: 'Goldilocks', what: 'growth improving, inflation easing', usual: 'on this desk\'s 2007-26 data no market has moved differently from its usual month: S&P 500 +1.2% the next month against +0.7% in all months, Nasdaq +1.4% against +1.2%, both gaps inside the noise',
     textbook: 'the backdrop that lets central banks sit still: risk assets have liked it, gold and the dollar have not' },
-  reflation:  { label: 'Reflation',  what: 'growth improving, inflation rising', usual: 'on this desk\'s 2007-26 data the S&P 500 and Nasdaq have risen the next month (+1.5% and +2.4% a month); gold, bonds, oil, copper and the dollar show no tilt',
+  reflation:  { label: 'Reflation',  what: 'growth improving, inflation rising', usual: 'on this desk\'s 2007-26 data no market has clearly moved differently from its usual month: S&P 500 +1.5% the next month against +0.7% in all months, Nasdaq +2.4% against +1.2%, both gaps inside the noise',
     textbook: 'commodities and value have liked it; bonds and long-duration growth stocks have not' },
   stagflation:{ label: 'Stagflation', what: 'growth fading, inflation rising', usual: 'on this desk\'s 2007-26 data no market shows a next-month tilt; ranges have been widest in this regime for every market',
     textbook: 'the trap: gold and cash have held; equities and bonds both struggled' },
-  deflation:  { label: 'Deflation / risk-off', what: 'growth fading, inflation easing', usual: 'on this desk\'s 2007-26 data gold has risen the next month (+2.3% a month); equities, bonds and the dollar show no tilt',
+  deflation:  { label: 'Deflation / risk-off', what: 'growth fading, inflation easing', usual: 'on this desk\'s 2007-26 data gold has risen more than usual the next month (+2.3% against +0.8% in all months); equities, bonds and the dollar show no difference',
     textbook: 'duration and the dollar have been the shelter; cyclicals, EM and credit the casualties' },
 };
 export const TRANSITIONS = [

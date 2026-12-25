@@ -1,7 +1,7 @@
 // js/terminal/chainBoard.test.mjs: the Chain tab's pure pieces changed in the 2026-11-27 consistency review. node --test js/terminal/chainBoard.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chainSvg, chainLinks, chipDir, CHIP_INVERTED, weekAheadRows, winWord, overWord, VWORD } from './chainBoard.js';
+import { chainSvg, chainLinks, usualBreaks, summariseChain, chipDir, CHIP_INVERTED, weekAheadRows, winWord, overWord, VWORD } from './chainBoard.js';
 
 const wk = (n, end = '2026-11-26') => { const out = []; for (let t = Date.parse(end); out.length < n; t -= 864e5) { const d = new Date(t); if (d.getUTCDay() % 6) out.unshift(d.toISOString().slice(0, 10)); } return out; };
 
@@ -45,4 +45,15 @@ test('week ahead: one copy per release and time, and an unrated forward row is l
   assert.equal(r.dropped, 2, 'the two unrated Canadian GDP rows');
   assert.deepEqual(r.rows.map(x => x.event), ['German CPI', 'Chicago PMI']);
   assert.equal(r.rows[0].estimate, '0.3%', 'the copy with a consensus is kept');
+});
+
+test('a count of broken links is read against the same board on its own past sessions', () => {
+  const day = i => new Date(Date.UTC(2026, 0, 1) + i * 864e5).toISOString().slice(0, 10), wave = (base, amp, ph) => Array.from({ length: 120 }, (_, i) => ({ date: day(i), value: base + amp * Math.sin(i / 9 + ph) }));
+  const inputs = { fred: { us10y: wave(4, 0.5, 0), tips: wave(2, 0.4, 0.2), bei: wave(2, 0.3, 2), us2y: wave(4, 0.5, 1) }, ohlc: { nq: wave(20000, 2500, 0), spx: wave(6000, 600, 1), gold: wave(4000, 500, 2), oil: wave(70, 15, 3) }, intl: {}, extra: {}, crack: [] };
+  const u = usualBreaks(inputs, 20);
+  assert.ok(u && u.n >= 20 && u.lo <= u.mid && u.mid <= u.hi);
+  assert.match(u.text(u.mid), /Breaks are ordinary: over the last \d+ sessions there were .* is a usual count\./);
+  assert.match(u.text(u.hi + 3), /more than usual/);
+  assert.equal(usualBreaks(inputs, 'live'), null); assert.equal(usualBreaks({}, 20), null);
+  const s = summariseChain(chainLinks(inputs, 20), 20); assert.doesNotMatch(s.headline, /where the story is|textbook is working/);
 });

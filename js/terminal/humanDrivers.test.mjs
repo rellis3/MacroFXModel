@@ -138,7 +138,8 @@ test('the card reads like a person wrote it: plain names, takeaways, full senten
   // sources are friendly and collapsed; gaps are in words
   assert.match(html, /<details class="hd-src"><summary>Where this comes from<\/summary>/);
   assert.match(text, /Fed path · FOMC statement|FOMC statement · Fed path/);
-  assert.match(text, /Swing map · Gold/);
+  // a gamma fact says how far, not which way: it sits in its own block with no mark
+  assert.match(text, /How far, not which way/); assert.ok(html.indexOf('BREAKOUT regime') > html.indexOf('data-an="size"'));
   assert.match(text, /2 inputs weren't available or were out of date this morning: Rate expectations \(futures\) \(11 days old\), RBNZ statement \(no data\)/);
   assert.match(text, /older data: Rate expectations \(futures\) \(11 days old\)/);
   // the 4th point is behind "more", the card still names every analyst, and the strongest card comes first
@@ -170,4 +171,23 @@ test('the panel stylesheet exists, uses tokens only and respects reduced motion'
   const css = fs.readFileSync(path.join(here, 'humanDrivers.css'), 'utf8');
   assert.match(css, /prefers-reduced-motion/); assert.ok(!/#[0-9a-f]{3,6}\b/i.test(css.replace(/\/\*[\s\S]*?\*\//g, '')));
   assert.match(css, /max-width: 640px/);
+});
+
+test('size facts carry no direction, tables are marked as such, and one dollar view is counted once', () => {
+  assert.ok(HD.isSizePoint('options_oi', 'Nasdaq 100: dealers estimated long gamma at 27,987.2, with the sign changing at 27,347.5'));
+  assert.ok(HD.isSizePoint('vol_iv', 'NQ: implied vol 21.07 vs sigma 1.78 gives IV/sigma 0.746'));
+  assert.ok(HD.isSizePoint('levels_structure', 'Realised ranges are well below expected: NQ 0.43 ATR'));
+  assert.ok(!HD.isSizePoint('levels_structure', 'The daily regime is BEAR on EURUSD')); assert.ok(!HD.isSizePoint('rates_cb', 'Gamma is mentioned by the wrong analyst'));
+  assert.ok(!HD.isSizePoint('vol_iv', 'The EURUSD risk reversal has moved toward puts while implied vol fell'));
+  assert.ok(HD.isListPoint('Labor market strength: JPY 0.56, USD 0.18, EUR 0.18, GBP 0.10, CAD -0.23.'));
+  assert.ok(HD.isListPoint('International 10y levels: gilt 5.04% (BoE), Bund 3.30% (Bundesbank), JGB 2.774% (MoF).'));
+  assert.ok(!HD.isListPoint("Every 2y gap moved in the dollar's favour: EUR -23.7bp, GBP -30.2bp, AUD -25.8bp."));
+  const pt = (claim, push, via) => ({ claim, push, via, side: null });
+  const x = { net: 5, channels: ['direct'], more: 0, analysts: [
+    { id: 'options_oi', net: 3, points: [pt('dealers estimated long gamma at 27,987', 3, ['direct'])] },
+    { id: 'rates_cb', net: 3, points: [pt('The Fed hiked.', 1, ['USD leg (quote)']), pt('The 2y rose.', 1, ['USD leg (quote)']), pt('Policy gap wide.', 1, ['the dollar (priced in USD)'])] },
+    { id: 'macro_economy', net: -1, points: [pt('EUR retail sales fell.', -1, ['EUR leg', 'USD leg (quote)'])] } ] };
+  const d = HD.directional(x);
+  assert.equal(d.net, 2); assert.equal(d.size.length, 1); assert.deepEqual(d.analysts.map(a => a.id), ['rates_cb', 'macro_economy']); assert.equal(x.analysts.length, 3, 'the run is not changed');
+  assert.match(HD.dollarLine(d), /^3 of the 4 points are about the dollar alone\./); assert.equal(HD.dollarLine({ dollar: 1, points: 9 }), '');
 });

@@ -95,7 +95,8 @@ export function buildRatesBoard(S, now = Date.now()) {
     // 5d and 20d are 5 and 20 TRADING days, i.e. 7 and 28 calendar days: the chain's 5D and 20D, the curve board's and the Fed-path card's windows.
     // (Until 2026-11-27 they were 5 and 20 calendar days, so this card's "5d" and the Fed-path card's "5D" disagreed: 2Y -2bp against -19bp.)
     return { k, y, level: l.value, asOf: l.date, ageDays: ageDays(l.date, now), chg1d: changeBp(S[key], 1), chg5d: changeBp(S[key], 7), chg20d: changeBp(S[key], 28),
-      chg7d: changeBp(S[key], 7), chg28d: changeBp(S[key], 28) };
+      chg7d: changeBp(S[key], 7), chg28d: changeBp(S[key], 28),
+      ...(k === '2y' || k === '10y' ? { recent: S[key].slice(-32).map(p => [p.date, p.value]) } : {}) };   // the last prints with their dates: the Fed-path card measures the yields from the day its strip starts
   }).filter(Boolean);
   const slopes = SLOPES.map(([k, label, long, short]) => {
     const sr = spreadSeries(S[long], S[short]); const l = last(sr); if (!l) return null;
@@ -166,12 +167,13 @@ export function reconcile(board, fp) {
   return { proxy, proxyDirection: board?.policy?.direction ?? null, strip, stripLabel, diff: proxy != null && strip != null ? +(proxy - strip).toFixed(2) : null };
 }
 
-/** The 10-year gap to the Treasury for every other country on the global-yields board (bp, with its 20-day change). */
+/** The 10-year gap to the Treasury for every other country on the global-yields board (bp, with its 20-day change). Both yields are of the same day (gap10ToUs, dated); a payload
+ * made before that field existed falls back to the two last prints. */
 export function gapStrip(rows) {
   const us = (rows ?? []).find(r => r.ccy === 'USD'); if (!us || !fin(us.y10)) return [];
   return (rows ?? []).filter(r => r.ccy !== 'USD' && fin(r.y10)).map(r => ({
-    short: r.short, ccy: r.ccy, gapBp: Math.round((r.y10 - us.y10) * 100),
-    chg20d: fin(r.chg10y20d) && fin(us.chg10y20d) ? Math.round(r.chg10y20d - us.chg10y20d) : null,
+    short: r.short, ccy: r.ccy, gapBp: Math.round(fin(r.gap10ToUs) ? r.gap10ToUs : (r.y10 - us.y10) * 100), asOf: r.gap10AsOf ?? null,
+    chg20d: fin(r.gap10ToUs) ? (fin(r.gap10Chg20d) ? Math.round(r.gap10Chg20d) : null) : fin(r.chg10y20d) && fin(us.chg10y20d) ? Math.round(r.chg10y20d - us.chg10y20d) : null,
     note: r.note ?? null,
   }));
 }

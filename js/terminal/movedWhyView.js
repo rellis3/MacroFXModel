@@ -34,7 +34,7 @@ export function moverHtml(r, { callOf = null, maxCauses = 0 } = {}) {
       : '<div class="muted mw-none">no matched cause: nothing printed, said or headlined for it this session that we hold</div>';
   const rates = r.rates && !r.rates.pending ? `<div class="mw-rates muted">${esc(r.rates.text)}</div>` : '';
   const desk = dl ? `<div class="mw-desk"><span class="chip ev-row${dl.rel === 'against' ? ' gold' : ''}" title="Evidence, not a call: the market's call is the desk book's">${esc(dl.text)}</span></div>` : '';
-  return `<div class="mw-row${unusual(r) ? '' : ' mw-ord'}" data-id="${esc(r.id)}"><div class="mw-hd"><b>${esc(r.label)}</b> <span class="mono ${cls(r.move)}">${esc(moveTxt(r))}</span> <span class="mono mw-z${Math.abs(r.z) >= 2 ? ' mw-zbig' : ''}" title="the move over the spread of this market's daily moves in the past year">z ${esc(sg(r.z, 1))}</span> ${peak}</div>${causes}${rates}${desk}</div>`;
+  return `<div class="mw-row${unusual(r) ? '' : ' mw-ord'}" data-id="${esc(r.id)}"><div class="mw-hd"><b>${esc(r.label)}</b> <span class="mono ${cls(r.move)}">${esc(moveTxt(r))}</span> <span class="mono mw-z${Math.abs(r.z) >= 2 ? ' mw-zbig' : ''}" title="the move over the spread of this market's daily moves in the past year">z ${esc(sg(r.z, 1))}</span> ${peak}</div>${causes}${fin(r.chance) ? `<div class="muted mw-chance">Something would seem to fit this move ${Math.round(r.chance * 100)}% of the time with as many items at random times, so ${r.chance >= 0.5 ? 'treat the match as weak' : 'the match is worth a look, not proof'}.</div>` : ''}${rates}${desk}</div>`;
 }
 
 /**
@@ -46,9 +46,9 @@ export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov
   if (!data?.ok && !data?.movers) return `<div class="card mw-card" data-surface="${esc(surface)}">${head('')}<p class="muted">${esc(data?.error ?? 'The recap is not available yet.')}</p></div>`;
   const s = data.session ?? {}, movers = data.movers ?? [];
   const day = `${s.mode === 'today' ? 'today so far' : 'last full day'} · ${esc(dayTxt(s.date))}`;
-  if (!movers.length) return `<div class="card mw-card" data-surface="${esc(surface)}">${head(day)}<p class="muted">No market moved enough to rank (or no z yet) for this session.</p></div>`;
+  if (!movers.length) return `<div class="card mw-card" data-surface="${esc(surface)}">${head(day)}<p class="muted">${esc((data.skipped ?? []).length && data.skipped.every(x => /no price|no print/.test(x.why ?? '')) ? 'No market has a price for this session yet: a holiday, or it has not opened.' : 'No market moved enough to rank (or no z yet) for this session.')}</p></div>`;
   const big = movers.filter(unusual), ord = movers.filter(r => !unusual(r)), row = r => moverHtml(r, { callOf, maxCauses });
-  const nBig = data.unusual ?? big.length, sub = `${day} · ${nBig ? `${nBig} unusual` : 'nothing unusual'}`;
+  const nBig = data.unusual ?? big.length, sub = `${day} · ${nBig ? `${nBig} past an ordinary day's move` : 'nothing unusual'}`;
   const top = ord[0] ?? null, part = s.partial ? ' A part day is measured against full days, so early readings are small.' : '';
   const quiet = big.length ? '' : `<p class="mw-quiet"><b>Nothing unusual${s.partial ? ' so far' : ''}.</b> No market has moved more than one ordinary day's move${top ? `; the largest is ${esc(top.label)} ${esc(moveTxt(top))} (z ${esc(sg(top.z, 1))})` : ''}.${part}</p>`;
   const divider = ord.length && big.length ? '<div class="mw-div muted">Inside an ordinary day\'s move (under z 1)</div>' : '';

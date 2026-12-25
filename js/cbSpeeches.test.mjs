@@ -94,7 +94,9 @@ t('speaker drift: weighted by rank, relevance and recency; speeches before the s
   const d = speakerDrift(log, st, NOW);
   assert.equal(d.banks.Fed.speeches, 2, 'the 20 Oct speech predates the 29 Oct statement');
   assert.ok(d.banks.Fed.drift > 0.4 && d.banks.Fed.drift < 0.5, `head-weighted toward +0.5, got ${d.banks.Fed.drift}`);
-  assert.equal(d.banks.Fed.big, true); assert.equal(d.banks.Fed.label, 'much more hawkish');
+  assert.equal(d.banks.Fed.big, true); assert.equal(d.banks.Fed.label, '2 speeches only: more hawkish', 'two speeches are two people, not the bank');
+  assert.equal(speakerDrift([...log, ent('Fed', '2026-11-04', 0.6, 'voter')], st, NOW).banks.Fed.label, 'much more hawkish');
+  assert.equal(speakerDrift([ent('Fed', '2026-11-03', -0.3, 'voter')], st, NOW).banks.Fed.label, 'one speech only: more dovish');
   assert.equal(d.banks.BoE.speeches, 1, 'relevance 0.2 is below the floor');
   assert.equal(d.banks.BoE.drift, -0.05); assert.equal(d.banks.BoE.label, 'in line');
   assert.equal(d.banks.ECB.drift, null); assert.equal(d.banks.ECB.label, 'no speeches');

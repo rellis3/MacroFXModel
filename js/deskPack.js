@@ -166,6 +166,13 @@ export function eventOddsForDesk(d) {
     favourite: o.favourite ? { key: o.favourite.key, p: o.favourite.p } : undefined, delivered: o.delivered ? { key: o.delivered.key, p: o.delivered.p } : undefined } : null);
   return { asOf: d.asOf, note: d.note, events: d.events.filter(e => e.found !== false && e.odds).map(e => ({ country: e.country, event: e.event, ms: e.ms, phase: e.phase, odds: keep(e.odds), say: e.say?.post || e.say?.pre || null })) };
 }
+/** /api/macro-regime-fx for the desk: its `policy.movesPriced` is the 2-year yield less the policy rate over 25bp, a yield gap that holds term premium, not what futures price.
+ *  Handed over under that name it was written up as "2.8 hikes priced" while the futures path priced 2.5 (2026-12-25), so the desk gets it under its own name. */
+export function regimeFxForDesk(j) {
+  if (!j?.policy || typeof j.policy !== 'object') return j;
+  const { movesPriced, direction, ...p } = j.policy;
+  return { ...j, policy: { ...p, note: 'gapBp = the 2-year yield less the policy rate: a yield gap, term premium included. For the hikes or cuts priced read cb-expectations (futures).' } };
+}
 const F = (skill, path, maxAgeH, extra = {}) => ({ id: path.replace(/\?.*$/, ''), skill, path, maxAgeH, ...extra });
 // A central bank's newest decision on or before `now` (its calendar in js/<bank>Calendar.js), as YYYY-MM-DD. A bank's
 // */latest document older than this does not cover that decision, so the pack marks it stale (validation 2026-12-12:
@@ -180,7 +187,7 @@ export const DESK_FEEDS = [
   F('global_market', 'risk-flags', 4 * D),   // US daily closes: a Monday read is ~3 days old by construction
   F('global_market', 'regime', 45 * D),
   F('global_market', 'hmm/regimes', 1 * D),
-  F('global_market', 'macro-regime-fx', 45 * D),
+  F('global_market', 'macro-regime-fx', 45 * D, { trim: regimeFxForDesk }),
   F('global_market', 'gpr', 10 * D),
   F('global_market', 'crack', 10 * D),
   F('global_market', 'gold-etf-flow', 5 * D),

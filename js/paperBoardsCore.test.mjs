@@ -46,6 +46,10 @@ ok('auctionResults: yield change and bid-to-cover change against the previous au
   const r = C.auctionResults([row('2026-10-08', '10-Year', 4.95, 2.5), row('2026-11-10', '10-Year', 5.02, 2.46), row('2026-11-09', '13-Week', 4.1, 3, 'Bill')]);
   assert.equal(r.length, 2); assert.equal(r[0].date, '2026-11-10'); assert.equal(r[0].dYieldBp, 7); assert.equal(r[0].dBidToCover, -0.04);
   assert.equal(r[0].indirectPct, 60); assert.equal(r[0].directPct, 20); assert.equal(r[0].dealerPct, 20); assert.equal(r[1].dYieldBp, null);
+  // a reopening is compared with the sale before it, not the reopening three months back (8 Dec 2026: -4.3bp on 10 Nov, not +14.3 on 9 Sep)
+  const o = C.auctionResults([row('2026-12-08', '9-Year 11-Month', 4.977, 2.64), row('2026-11-10', '10-Year', 5.02, 2.46), row('2026-09-09', '9-Year 11-Month', 4.834, 2.71)]);
+  assert.equal(o[0].dYieldBp, -4.3); assert.equal(o[0].prevDate, '2026-11-10'); assert.equal(o[0].term, '9-Year 11-Month');
+  assert.deepEqual(['19-Year 10-Month', '29-Year 11-Month', '7-Year', '2-Year'].map(C.auctionTenor), ['20-Year', '30-Year', '7-Year', '2-Year']);
 });
 
 ok('spilloverOnce: independent series have low total connectedness', () => {

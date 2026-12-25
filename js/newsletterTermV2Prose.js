@@ -9,7 +9,7 @@
  * printed twice in one issue (Dedupe, 6-gram overlap); nothing is cut with "..." (fit ends on a sentence, clause or word). Direction words are the
  * analysts' arguments, labelled as explaining their thinking, never as a tested signal.
  */
-import { analystLabel, stance, summaryLine, takeaway } from './terminal/humanDrivers.js';
+import { analystLabel, directional, stance, summaryLine, takeaway } from './terminal/humanDrivers.js';
 import { cardDrivers } from './terminal/cardExplain.js';
 import { FEED_LABEL } from './feedLabels.js';
 
@@ -140,13 +140,13 @@ export const MARKET_ORDER = ['NQ', 'SPX500', 'GOLD', 'SILVER', 'WTI', 'EURUSD', 
 export const MARKET_NAME = { NQ: 'Nasdaq (NQ)', SPX500: 'S&P 500', GOLD: 'Gold', SILVER: 'Silver', WTI: 'WTI crude', EURUSD: 'EURUSD', GBPUSD: 'GBPUSD', USDJPY: 'USDJPY', AUDUSD: 'AUDUSD', USDCAD: 'USDCAD', BTCUSD: 'Bitcoin' };
 /** One market: the stance, the summary line, up to `n` points each way in the analysts' words, and the desk's one-line note when it survives the trade filter. */
 export function marketBlock(run, inst, { n = 2, maxChars = 200 } = {}) {
-  const d = cardDrivers(run, inst, { cap: 11 }), name = MARKET_NAME[inst] ?? inst;
+  const d = directional(cardDrivers(run, inst, { cap: 11 })), name = MARKET_NAME[inst] ?? inst;
   const pts = d.analysts.flatMap(a => a.points.map(p => ({ ...p, who: analystLabel(a.id) })));
   const take = sign => pts.filter(p => Math.sign(p.push) === sign).sort((a, b) => Math.abs(b.push) - Math.abs(a.push)).map(p => ({ who: p.who, text: sentencesUpTo(p.claim, maxChars), push: p.push })).filter(p => p.text);
   const rise = take(1).slice(0, n), fall = take(-1).slice(0, n), note = safeProse(run?.head?.book?.instruments?.[inst]?.why), st = stance(d.net);
   const by = { up: 0, dn: 0, flat: 0 }; for (const a of d.analysts) by[stance(a.net).cls]++;
   const parts = [by.dn ? `${by.dn} of ${d.analysts.length} analysts lean against ${name}` : '', by.up ? `${by.up} ${by.dn ? '' : `of ${d.analysts.length} analysts `}lean its way` : '', by.flat ? `${by.flat} ${by.dn || by.up ? 'are' : `of ${d.analysts.length} analysts are`} roughly neutral` : ''].filter(Boolean), summary = parts.length ? parts.join('; ').replace(/^./, c => c.toUpperCase()) + '.' : '';
-  return { inst, name, net: d.net, stance: st.word, strength: st.strength, summary, rise, fall, note: note ? sentencesUpTo(note, 260) : '', count: d.analysts.length, forPush: d.forPush, againstPush: d.againstPush };
+  return { inst, name, net: d.net, stance: st.word, strength: st.strength, summary, rise, fall, note: note ? sentencesUpTo(note, 260) : '', count: d.analysts.length, forPush: pts.filter(p => p.side === 'for').reduce((s, p) => s + Math.abs(p.push), 0), againstPush: pts.filter(p => p.side === 'against').reduce((s, p) => s + Math.abs(p.push), 0) };
 }
 /** The markets that have a block worth printing (at least one point either way). */
 export function marketBlocks(run, { limit = 10 } = {}) {

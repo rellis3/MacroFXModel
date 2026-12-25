@@ -158,10 +158,13 @@ export function analogues(bundle, keys, {
       vals.push({ date: bundle.dates[p.j], pct: (b.v / a.v - 1) * 100 });
     }
     if (vals.length < 4) continue;
+    // the base rate: every past window of the same length, so "up 7 of 8" is read beside how often it is up anyway
+    const every = []; for (let j = MIN_HIST + WINDOW; j <= i - horizon; j++) { const a = lastAt(bundle, okey, j), b = lastAt(bundle, okey, j + horizon); if (a && b && Math.abs(a.v) > 1e-9) every.push((b.v / a.v - 1) * 100); }
     const s = vals.map(v => v.pct).sort((x, y) => x - y);
     outs[okey] = {
       n: vals.length,
       up: vals.filter(v => v.pct > 0).length,
+      base: every.length ? { n: every.length, up: every.filter(v => v > 0).length / every.length, median: +every.sort((x, y) => x - y)[Math.floor(every.length / 2)].toFixed(1) } : null,
       lo: +s[0].toFixed(1), hi: +s[s.length - 1].toFixed(1),
       median: +s[Math.floor(s.length / 2)].toFixed(1),
       each: vals.sort((a, b) => a.date < b.date ? -1 : 1),
@@ -189,6 +192,8 @@ export function analogues(bundle, keys, {
     outcomes: outs,
     // how alike they actually are, so a page can refuse to show weak matches
     tightness: +mean(picked.map(p => p.dist)).toFixed(2),
+    // the distance of an ordinary past day from today, the yardstick for that number
+    typical: +cand[cand.length >> 1].dist.toFixed(2),
   };
 }
 

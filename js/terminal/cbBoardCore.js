@@ -21,6 +21,7 @@
  * "MIXED" at +0.35). The threshold is the bias engine's (js/biasEngine.js TH.stance = 0.5; cbBoard.test.mjs checks they match), so the chip and the
  * engine's "stance hawkish / neutral / dovish" always agree.
  */
+import { checkStatements } from '../statementCheck.js';
 export const STANCE_TH = 0.5;
 export function stanceOf(score) {
   if (!fin(score)) return null;
@@ -182,9 +183,12 @@ export function readOf(date, payload, now) {
  *   'no_read'        the newest past meeting has none (`unreadMeeting`); `read` is the last one it does have, if any (older)
  *   'headline_only'  no read, but the bank's own news feed gave the decision headline (RBNZ behind its firewall)
  */
-export function shapeBank(meta, { meetings, reads, now = Date.now(), headline = null, blocked = false, rate = null } = {}) {
+export function shapeBank(meta, { meetings, reads, now = Date.now(), headline = null, blocked = false, rate = null, decision = null } = {}) {
   const dates = pastDates(meetings, now, CB_HISTORY);
   const scored = dates.map(d => ({ d, r: readOf(d, reads?.[d], now) })).filter(x => x.r);
+  // each written headline held to the bank's own record (js/statementCheck.js); one that contradicts it is replaced by the decision itself, and the tile keeps what failed
+  const said = meta.beige ? {} : checkStatements(scored.map(x => ({ date: x.d, headline: x.r.headline })), { bank: meta.bank, decision }), textFailed = [];
+  for (const x of scored) if (said[x.d]?.failed) { textFailed.push({ date: x.d, ...said[x.d].failed }); x.r = { ...x.r, headline: said[x.d].headline }; }
   const newestMeeting = dates.at(-1) ?? null;
   const last = scored.at(-1) ?? null, prior = scored.length > 1 ? scored.at(-2) : null;
   const current = !!last && last.d === newestMeeting;
@@ -201,6 +205,7 @@ export function shapeBank(meta, { meetings, reads, now = Date.now(), headline = 
     timeline: dates.map(d => { const r = scored.find(x => x.d === d)?.r; return r ? { date: d, score: r.score, regime: r.regime, headline: r.headline && r.headline.length > 150 ? `${r.headline.slice(0, 149).trimEnd()}…` : r.headline } : { date: d, unread: true }; }),
     coverage: { read: scored.length, of: dates.length },
     next: nextMeeting(meetings, now),
+    ...(textFailed.length ? { textFailed } : {}),
     rate: rate && fin(rate.rate) ? { rate: +rate.rate, asOf: rate.asOf ?? null } : null,
   };
   if (!current && headline && headline.title) {

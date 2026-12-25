@@ -17,6 +17,7 @@ import { gradeChips, GRADE_HELP, winShort, periodChange, componentSeries, decomp
 import { SERIES, GROUPS as SERIES_GROUPS } from './insightSeries.js';
 import { DERIVED, seriesMeta, augmentBundle } from './spreadsDerived.js';
 import { esc } from './boardViz.js';
+import { standingText } from './boardHistory.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 
 export const WINDOWS = { '1y': 252, '3y': 756, '6y': 0 };
@@ -157,10 +158,10 @@ function foundHtml(row) {
 }
 
 /** The "Stories now" strip: the most stretched readings across the seven stories, in plain English, each with its Evidence Book chip or "not tested here". */
-export function storiesStripHtml(rank) {
-  const S = storiesNow(rank); if (!S.items.length) return '';
+export function storiesStripHtml(rank, S = storiesNow(rank)) {
+  if (!S.items.length) return '';
   const lab = id => STORIES.find(x => x.id === id)?.label ?? id;
-  return `<section class="sp-stories" aria-label="Stories now"><div class="sp-stories-h"><b>Stories now</b><span class="muted">${S.outer} of the ${S.total} pairs with a reading today sit in the outer tenth at either end of their own history; about ${S.chance} would by chance alone, so the longer this list runs past that, the more the market is stretched.</span></div>
+  return `<section class="sp-stories" aria-label="Stories now"><div class="sp-stories-h"><b>Stories now</b><span class="muted">${S.outer} of the ${S.total} pairs with a reading today sit in the outer tenth at either end of their own history${S.groups && S.groups < S.outer ? `, and many share a leg or move together: about ${S.groups} separate stories` : ''}. ${esc(standingText(S.past))}</span></div>
 <ul class="sp-stories-l">${S.items.map(it => `<li><button type="button" class="sp-story-card" data-open="${esc(it.id)}" aria-label="Open ${esc(it.row.pair.short)}"><span class="sp-story-tag sp-story-${esc(it.story)}">${esc(lab(it.story))}</span><span class="sp-story-t">${esc(it.text)}</span><span class="sp-chips">${gradeChipsHtml(it.row, 1)}</span></button></li>`).join('')}</ul></section>`;
 }
 
@@ -354,7 +355,7 @@ export function mountSpreads(host, ctx) {
   let bundle = null, rank = null, custom = null, alive = true;
   const gen = generalEvidence(DESK_EVIDENCE).map(e => chipHtml(e)).join('');
   const frame = body => `${st.seen ? '' : ONBOARD}<div class="sp-head"><p class="in-asof">${rank ? `Where each educator pair sits against its own history, as at the close of <b>${esc(niceDate(rank.refDate))}</b>. ${rank.rows.length} pairs from the daily market bundle (about six years; shorter for credit and single names). ` : ''}Each shows what the educators said and what our own tests found. <b>These describe state, not direction.</b></p>
-<div class="sp-gen"><span class="muted">In general:</span> ${gen}</div></div>${rank && st.view === 'ladder' ? storiesStripHtml(rank) : ''}
+<div class="sp-gen"><span class="muted">In general:</span> ${gen}</div></div>${rank && st.view === 'ladder' ? storiesStripHtml(rank, rank.now) : ''}
 <div class="in-pills sp-views" role="tablist" aria-label="Spreads and ratios views">${[['ladder', 'Ladder'], ['wall', 'The wall'], ['pick', 'Pick your own']].map(([k, t]) => `<button type="button" role="tab" class="in-tab" data-view="${k}" aria-selected="${st.view === k}">${t}</button>`).join('')}</div>${body}`;
   const draw = () => {
     if (!bundle) return;
@@ -400,7 +401,7 @@ export function mountSpreads(host, ctx) {
   Promise.all([ctx.getBundle(), ctx.getExtras ? ctx.getExtras().catch(() => ({ ok: false })) : Promise.resolve(null)]).then(([b, x]) => {
     if (!alive) return;
     if (!b?.ok) { host.innerHTML = `<div class="in-empty">${esc(b?.error || 'The daily market bundle is not available.')}</div>`; return; }
-    bundle = augmentBundle(b, x); rank = rankPairs(bundle, PAIRS, DESK_EVIDENCE); draw(); wantOpen();
+    bundle = augmentBundle(b, x); rank = rankPairs(bundle, PAIRS, DESK_EVIDENCE); rank.now = storiesNow(rank, 6, 2, bundle.dates); draw(); wantOpen();
   });
   const wantOpen = () => { const id = win.deskSpreadsWant; if (id && BY_ID[id]) { delete win.deskSpreadsWant; st.view = 'ladder'; st.group = 'all'; st.open = id; save(); draw(); host.querySelector(`.sp-row[data-id="${id}"]`)?.scrollIntoView?.({ block: 'nearest' }); } };
   win.deskSpreads = { open(id) { if (!BY_ID[id]) return false; st.view = 'ladder'; st.group = 'all'; st.open = id; save(); draw(); host.querySelector(`.sp-row[data-id="${id}"]`)?.scrollIntoView?.({ block: 'nearest' }); return true; }, ids: () => PAIRS.map(p => p.id) };

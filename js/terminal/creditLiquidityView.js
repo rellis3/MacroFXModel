@@ -44,7 +44,7 @@ function csiCard(cl, ice) {
 ${zBar('Quality slope (Baa − Aaa)', k.quality, { title: 'How much more investment-grade-low companies pay than the best' })}${zBar('Credit spread (Baa − 10Y)', k.credit, { title: 'What a Baa company pays over the 10-year Treasury' })}${zBar('Equity fear (VIX)', k.vix, { title: 'The VIX' })}
 <div class="bv-zrow" style="margin-top:6px"><span class="bv-zl"><b>Credit legs only</b></span><span class="mono bv-zv">${sg(cr)}</span></div>
 ${drv === 'vix' ? '<p class="bv-note"><b>The VIX leg drives this reading.</b> The two credit legs sit below a normal year; the index is above it because of the VIX.</p>' : ''}${iceTop.length && cr != null && cr < 0 ? `<p class="bv-note">The ICE option-adjusted spreads on the Credit spreads card below are at the top of their year (${esc2(iceTop.join(', '))}); the Moody's Baa measures here are not. The two families disagree.</p>` : ''}
-<p class="muted bv-note">A stress index with an equity-fear leg, not a pure credit measure. Each bar is a 1-year rolling z-score of the same daily series (0 = a normal year); the index is their equal-weight average. Past 1 is stretched, past 2 is stressed.</p></div></div>
+<p class="muted bv-note">A stress index with an equity-fear leg, not a pure credit measure. Each bar is a z-score over the last 252 days on which all three were known, about 15 months of calendar time (0 = the average of that window). The Moody's yields count from two days after they print and the VIX from the day after, so the latest VIX in the index is the previous close; the index is their equal-weight average. Past 1 is stretched, past 2 is stressed.</p></div></div>
 ${line ? `<div class="bv-cap">Three years, about weekly</div>${line}` : ''}</div>`;
 }
 const esc2 = vEsc;
@@ -89,7 +89,7 @@ ${p ? `<div class="bv-cap">The TGA / reverse-repo settlement pulse</div><div cla
 export function boardHtml(cl, extra = {}) {
   const head = `<div class="sec"><h2>Credit &amp; liquidity</h2><span class="lbl">how stretched credit is and how much central-bank liquidity there is · long history · context, not a signal</span></div>`;
   if (!cl?.ok) return `<div class="sfc" data-surface="panel.macro.creditliq">${head}<div class="card"><p class="muted">${esc2(cl?.error ?? 'not loaded yet')}. The credit and liquidity cards above stand on their own.</p></div></div>`;
-  const say = describe(cl);
+  const say = describe(cl, extra.E?.['credit-board']?.ok ? extra.E['credit-board'] : null);
   const ev = [
     chipFor('macro-confluence-baa-credit', 'Tightening Baa credit and the next day of risk-on pairs: no edge as run, reopened by a code audit, not settled.'),
     chipFor('net-liquidity-tailwind-spx', 'Rising net liquidity and the next four weeks of stocks: within noise on 15 years.'),

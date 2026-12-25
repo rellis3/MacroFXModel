@@ -266,7 +266,7 @@ export function assembleGlobalReadInput(D = {}, { now = Date.now(), skip = [] } 
     D['morning-brief']?.analysis?.headline ? `Brief: ${D['morning-brief'].analysis.headline}` : null,
     // the 95/5 alert, on the one scale (share of OI percentile, owner 2026-12-03; was the raw contract-count specPct)
     ...((D['cot-extremes']?.instruments ?? []).filter(c => c.specSharePct != null && (c.specSharePct >= 95 || c.specSharePct <= 5)).map(c => `COT extreme: ${['JPY', 'CAD', 'CHF'].includes(c.sym) ? 'USD' + c.sym : c.label} specs at the ${c.specSharePct}th percentile of net as a share of open interest (context; COT direction is a banked null).`)),
-    mrfx?.policy ? `Front end: 2Y ${mrfx.policy.twoYear}% vs policy ${mrfx.policy.policyRate}%, ${mrfx.policy.movesPriced} ${mrfx.policy.direction} priced.` : null,
+    mrfx?.policy ? `Front end: 2Y ${mrfx.policy.twoYear}% vs policy ${mrfx.policy.policyRate}%, a gap of ${mrfx.policy.gapBp}bp (term premium included; not the futures path).` : null,
   ].filter(Boolean);
 
   // ── invalidation: the live thresholds that would change the read ──────────

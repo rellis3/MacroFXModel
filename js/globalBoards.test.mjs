@@ -42,6 +42,9 @@ t('a commodity currency against its basket: inversion, gap and read', () => {
   const wob = months.map((d, i) => ({ date: d, value: 1.35 * (1 + (i % 2 ? 0.02 : -0.02)) }));
   const nt = commodityFx({ ccy: 'CAD', basket: 'BCPI', commodity, fx: wob, fxInverted: true, now: Date.parse('2026-12-12') });
   assert.ok(nt.corr36m < 0.4 && nt.tracks === false && /not tracked/.test(nt.read) && !/: (cheap|rich) against/.test(nt.read), nt.read);
+  // a small gap is not "moving with" the basket when the two have not tracked (AUD, Dec 2026: corr +0.07)
+  const flat = commodityFx({ ccy: 'AUD', commodity: commodity.map((x, i) => ({ ...x, value: 100 + (i % 3) })), fx: wob, now: Date.parse('2026-12-12') });
+  assert.ok(Math.abs(flat.gap12m) < 8 && flat.corr36m < 0.4 && !/moving roughly with/.test(flat.read) && /not moved together/.test(flat.read), flat.read);
   const part = commodityFx({ ccy: 'CAD', basket: 'BCPI', commodity, fx, fxInverted: true, now: Date.parse('2026-06-15') });
   assert.equal(part.asOf, '2026-05', 'June 2026 is in progress on 15 June');
   assert.deepEqual(monthly([{ date: '2026-01-05', close: 1 }, { date: '2026-01-30', close: 2 }, { date: '2026-02-02', close: 3 }]), [{ date: '2026-01', value: 2 }, { date: '2026-02', value: 3 }]);

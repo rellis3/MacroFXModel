@@ -53,10 +53,10 @@ t('colours are theme tokens only and nothing reads NaN or undefined', () => {
   assert.ok(!/NaN|undefined|null/.test(h), (h.match(/.{20}(NaN|undefined|null).{20}/) ?? [])[0]);
 });
 
-t('a priced hike is red and a priced cut is green, the way the Fed cards do it', () => {
+t('a priced hike is green and a priced cut is red, the way every rates board does it', () => {
   const cut = structuredClone(DOC); cut.meetings[0] = { ...cut.meetings[0], dir: 'cut', stepBp: -12, pMove: 0.48, steps: 0.48, multi: false };
-  assert.match(boePathHtml(DOC, {}, NOW), /class="n mono dn">\+12bp/);
-  assert.match(boePathHtml(cut, {}, NOW), /class="n mono up">−12bp/);
+  assert.match(boePathHtml(DOC, {}, NOW), /class="n mono up">\+12bp/);
+  assert.match(boePathHtml(cut, {}, NOW), /class="n mono dn">−12bp/);
 });
 
 t('the data-age chip: current at the fixture date, very stale a fortnight later', () => {

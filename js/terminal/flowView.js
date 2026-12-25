@@ -9,10 +9,11 @@
 // "not available", not an error. Context only, no trade signals.
 import { SURFACES, buildGlance, glanceHtml, promosFor, promoHtml, slimDrivers, slimHtml, DENSITY_KEY, normaliseDensity, nextDensity } from './flowCore.js';
 import { rankBundle, expectedByChance } from './unusualCore.js';
+import { unusualPast, standing } from './boardHistory.js';
 import { getBundle } from './insightData.js';
 import { load as loadStrength } from './ccyStrengthRead.js';   // the terminal's one strength read: the core dataset (2026-12-22)
 import { cardDrivers } from './cardExplain.js';
-import { analystLabel, stance, summaryLine } from './humanDrivers.js';
+import { analystLabel, stance, summaryLine, directional, dollarLine } from './humanDrivers.js';
 
 const SLIM_KEY = 'deskSlimDrives:v1';
 
@@ -75,7 +76,7 @@ export function mountFlow({ doc = document, win = window } = {}) {
       if (!input.risk && riskEnv?.data) input.risk = riskEnv;   // the live layer had not read yet: the core route itself (the same store)
       Object.assign(input, Object.fromEntries(Object.entries(liveRisk()).filter(([, v]) => v)));
       let rank = null, expected = null;
-      if (bundle?.ok) { try { rank = rankBundle(bundle); expected = expectedByChance(rank.rows); } catch { /* leave it out */ } }
+      if (bundle?.ok) { try { rank = rankBundle(bundle); const e = expectedByChance(rank.rows), st = standing(e.hits, unusualPast(bundle, { measures: e.measures })); expected = { hot: e.hits, usual: st?.median ?? null, lo: st?.lo ?? null, hi: st?.hi ?? null }; } catch { /* leave it out */ } }
       G.extra = { strength, rank, expected };
       if (host.isConnected) host.innerHTML = glanceHtml(buildGlance({ ...input, ws: page().E?.['world-stress'] ?? input.ws, strength, rank, expected }));
       // the world-stress feed can land after both paints (the tile then read "not available" beside a red STRESS strip, review 2026-11-27):
@@ -123,12 +124,12 @@ export function mountFlow({ doc = document, win = window } = {}) {
     const full = pair.querySelector('.card.hd'); if (!full || full.dataset.slimmed) return;
     const inst = String(pair.querySelector('#tt-sel')?.value ?? '').toUpperCase(); if (!inst) return;
     const { D: d } = page(); if (!d?.run?.head?.ok) return;
-    let x; try { x = cardDrivers(d.run, inst, { cap: 12 }); } catch { return; }
+    let x; try { x = directional(cardDrivers(d.run, inst, { cap: 12 })); } catch { return; }
     const m = slimDrivers(x, { analystLabel }); if (!m || !m.points) return;
     full.dataset.slimmed = '1';
     const market = typeof win.nice === 'function' ? win.nice(inst) : inst;
     const box = doc.createElement('div'); box.className = 'card fl-slim'; box.setAttribute('data-surface', SURFACES.slim);
-    box.innerHTML = slimHtml(m, { market, summary: summaryLine(x.analysts, market), stanceFn: stance }) + '<button type="button" class="btn fl-more" aria-expanded="false">Read the full analysis</button>';
+    box.innerHTML = slimHtml(m, { market, summary: summaryLine(x.analysts, market), note: dollarLine(x), stanceFn: stance }) + '<button type="button" class="btn fl-more" aria-expanded="false">Read the full analysis</button>';
     full.parentNode.insertBefore(box, full);
     const btn = box.querySelector('.fl-more');
     const set = (isFull, remember = true) => {

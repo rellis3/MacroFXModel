@@ -29,6 +29,7 @@ import { buildBookPlans } from './planBuilder.js';
 import { holdUnexplained, yesterdaySection, YESTERDAY_TITLE, changedSection, CHANGED_TITLE } from './deskStability.js';
 import { anchorToFactors, anchorToPillars, derivePairCards, g10Legs } from './deskVoice.js';
 import { keptSections, publicBook, ideasOnPublicCall } from './deskPublic.js';
+import { factsFor, checkBook as checkBookText } from './deskFactCheck.js';
 import { createHash } from 'node:crypto';
 
 export const DESK_RUN_VERSION = 1;
@@ -154,7 +155,7 @@ export async function headInParts({ ask, call, names, build, onProgress = () => 
  * roles: parsed role files (js/deskRoles.js parseRole), analysts plus one with id head_of_desk.
  * Returns the run record that the server saves and the pages read.
  */
-export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null, prices = null, engines = [], yesterday = null, factors = null, pillars = null, changedFeeds = null, kept = null, coreFacts = '' }) {
+export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null, prices = null, engines = [], yesterday = null, factors = null, pillars = null, changedFeeds = null, kept = null, coreFacts = '', checkFacts = null }) {
   if (!pack?.skills) throw new Error('no desk pack to run on');
   // Owner 2026-12-22 (prereg A26): the site's call is the kept bias system's. `kept` is its rows for this morning (js/deskPublic.js keptSnapshot of
   // the /api/core/bias-call store, read in process by the server); null when the store gave nothing, and the Head is then told so.
@@ -263,6 +264,19 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
     headOut.book.instruments = capped.cards;
     headOut.book.exposure = capped.report;
   }
+  // THE TEXT AGAINST ITS INPUTS (2026-12-25, js/deskFactCheck.js; code only, no model call): each clause of the commentary is checked against what the desk was handed. The
+  // stored book keeps every word; what failed is recorded, and the public book (publicBook) leaves it out. A fault here never costs the run.
+  let textCheck = null;
+  try {
+    const words = headOut.ok ? headOut.book : headOut.commentary;
+    if (words) {
+      const { fxf = null, core = null } = checkFacts ?? {}, r = checkBookText({ book: words, kept, facts: factsFor({ pack, fxf, core }), now: new Date(now()).toISOString(),
+        sources: JSON.stringify([pack.skills, fxf, kept, core, releases, Object.values(words.instruments ?? {}).map(c => c.levels ?? null), good.map(x => x.report)]) });
+      const { core: _c, ...facts } = r.facts;   // the core facts are stored once, as run.coreFacts
+      textCheck = { ...r.record, facts };
+    }
+  } catch (e) { textCheck = { error: e.message }; }
+  const checked = { core: checkFacts?.core ?? null, facts: textCheck?.facts ?? null };
   // Phases 6 and 15: the economist's briefs on the high-impact releases in the next day and a half, from the desk's
   // own release history (js/releasePlaybook.js), with the cards they put at risk. Full runs only; one call.
   let economist = null;
@@ -271,7 +285,7 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
     onProgress({ stage: 'economist', label: 'the economist' });
     const MK = { eurusd: ['EURUSD'], gbpusd: ['GBPUSD'], usdjpy: ['USDJPY'], dx: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF'], gold: ['GOLD'], nq: ['NQ'], es: ['SPX500'], dax: ['DE30'], ftse: ['UK100'] };
     const exposed = [...new Set(releases.flatMap(r => Object.keys(r.playbook.markets).slice(0, 6).flatMap(m => MK[m] ?? [])))];
-    const cards = publicBook(headOut.book, kept).instruments;   // A26: the economist reads the site's calls (the public book), never the desk's own side
+    const cards = publicBook(headOut.book, kept, { facts: checked.facts && { ...checked.facts, core: checked.core } }).instruments;   // A26: the economist reads the site's calls (the public book), never the desk's own side
     const { system, prompt } = buildStagePrompt({ role: eco, pack, ledger, sections: [
       ['Releases ahead, with the desk\'s history of each', releases.map((r, i) => `${i + 1}. ${r.event} (${r.country}) at ${r.at}; consensus ${r.estimate ?? 'n/a'}, previous ${r.prev ?? 'n/a'}\n${playbookText(r.playbook)}`).join('\n\n')],
       ["The site's call on the markets these releases move (the kept bias system; the desk explains it)", Object.fromEntries(exposed.filter(n => cards[n]).map(n => [n, { view: cards[n].call, read: cards[n].label, evidence: cards[n].grade, forecastP50: cards[n].levels ? `${cards[n].levels.down.p50} to ${cards[n].levels.up.p50}` : null }]))],
@@ -286,7 +300,7 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
     onProgress({ stage: 'newsletter', label: 'writing the desk edition of the newsletter' });
     // A26: the newsletter is written from the FINAL PUBLIC book (the site's calls with the desk's commentary), and its ideas are then held to
     // those calls by code (js/deskPublic.js ideasOnPublicCall), so whatever it says about a market's direction is the site's call
-    const pub = publicBook(headOut.book, kept);
+    const pub = publicBook(headOut.book, kept, { facts: checked.facts && { ...checked.facts, core: checked.core } });
     // coreFacts (owner 2026-12-22): the site's own risk word, credit line, forecast ranges, rates and grades, which the writer quotes (js/jarvis/helixConsistency.js
     // factsPrompt; the server checks the issue against the same facts before it is archived). The Head's scored book never sees them.
     const sections = newsletterSections({ head: { ...headOut, book: pub }, debate, analysts: analystsOut }, styleExamples, coreFacts);
@@ -328,6 +342,7 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
     failed,
     debate: debate ? { global: debate.global, currency: debate.currency, assets: debate.assets, risk: debate.risk, redTeam: debate.redTeam ?? null, bookRisk: debate.bookRisk ?? null, failed: debate.failed } : null,
     head: headOut,
+    ...(textCheck ? { textCheck } : {}),
     newsletter,
     control,
     economist,

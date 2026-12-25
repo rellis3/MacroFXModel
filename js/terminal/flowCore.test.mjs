@@ -108,6 +108,10 @@ test('slim drivers: the two strongest tailwinds and headwinds, each point once, 
   assert.ok(h.includes('Tailwinds &lt;win&gt;.'));
   assert.match(h, /not a tested signal/);
   assert.equal(F.slimDrivers(null), null);
+  // the reason in the second half is not cut off, and a table with no reason is not a 'strongest' point
+  const why = 'FOMC hiked 25bp on a unanimous vote with a hawkish score of 0.75. Since then speakers have been much more dovish: ' + 'Bowman scored 0.35 against the statement. '.repeat(6);
+  const m2 = F.slimDrivers({ net: 1, analysts: [{ id: 'r', points: [{ claim: why, push: 1 }, { claim: 'USD 1, EUR 2, GBP 3', push: 3, list: true }] }] });
+  assert.equal(m2.tailwinds.length, 1); assert.match(F.slimHtml(m2), /much more dovish/);
   const cut = F.firstLine('x '.repeat(10) + 'word '.repeat(60), 100);
   assert.ok(cut.length <= 102 && cut.endsWith('…') && !/\s…$/.test(cut));
   assert.equal(F.firstLine('Short one. And a second.'), 'Short one.');

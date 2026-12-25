@@ -252,7 +252,7 @@ export const SURFACES = [
   mk('panel.ana.pills', 'panel', 'Analytics: section pills', 'Analytics', null, 'the pill row that splits Analytics into Market behaviour and The desks record; each block keeps its own switch, and a section with no block switched on is not offered'),
   // ── Charts, Changed, Correlations, Macro ──
   mk('panel.pos.history', 'panel', 'Positioning: history', 'Positioning', null, 'speculators\' net share of open interest over 3 years, the top and bottom 10% shaded (moved here from the History tab; shown to the desk login as before)'),
-  mk('panel.charts.bookflow', 'panel', 'History: how today\'s book was built', 'History', null, 'the ruling to the currencies to every card'),
+  mk('panel.charts.bookflow', 'panel', 'History: the site\'s calls by currency', 'History', null, 'each call of the bias system drawn on the currencies it touches; the desk run does not feed them'),
   mk('panel.charts.ranking', 'panel', 'History: currency ranking vs realised', 'History', M, 'the Currency Manager\'s order against how currencies finished: the desk\'s accuracy record'),
   mk('panel.changed.cards', 'panel', 'Changed: card flips', 'Changed', null, 'a card added, removed or flipped: what changed in the lean'),
   mk('panel.changed.thesis', 'panel', 'Changed: thesis against reality', 'Changed', M, 'the book\'s claims laid against the evening score'),
@@ -302,7 +302,7 @@ export const SURFACES = [
   mk('panel.macro.creditcycle', 'panel', 'Macro: credit cycle (BIS)', 'Macro', null, 'private credit against its long-run trend and the share of income going on debt payments, by economy'),
   mk('panel.macro.fedliq', 'panel', 'Macro: Fed liquidity', 'Macro', null, 'reserves, reverse repo and the Treasury account, with 4 and 13-week changes'),
   mk('panel.macro.plumbing', 'panel', 'Macro: dollar plumbing', 'Macro', null, 'the dollar funding rows with their state, 20-day change and percentile'),
-  mk('panel.macro.xccy', 'panel', 'Macro: cross-currency basis', 'Macro', null, 'how dear dollars are to borrow through the FX swap market, per currency'),
+  mk('panel.macro.xccy', 'panel', 'Macro: dollar basis plus expected rate moves', 'Macro', null, 'the gap between FX forwards and overnight rates, per currency: the cost of dollars and the rate moves the market expects, together'),
   mk('panel.macro.bankcredit', 'panel', 'Macro: global bank credit (BIS)', 'Macro', null, 'cross-border bank lending growth, in dollars, to non-banks and in offshore yen, with dollar borrowers by country'),
   mk('panel.macro.fairvalue', 'panel', 'Macro: fair value (BIS)', 'Macro', null, 'each currency\'s real effective exchange rate against its own 20-year average'),
   mk('panel.macro.fxfv', 'panel', 'Macro: FX fair value (short-term)', 'Macro', null, 'the short-horizon fair value of each pair'),

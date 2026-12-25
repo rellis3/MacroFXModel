@@ -244,6 +244,23 @@ function newsDir(c, m) {
   if (m.group === 'index') return sgn(v('EQUITIES'));
   return 0;
 }
+/** When an event at `ms` is credited with the move: { timing, rank, react, against }. A cause comes before the move it explains: up to AT_MOVE_MS ahead of the largest
+ *  move, never after that move has ended (a 05:00 print was given for a 03:30-04:30 move). One the market then moved AGAINST is kept but ranked low. */
+function creditAt(ms, m, { pts, peak, dir, dayMove }) {
+  const react = reactionAfter(pts, ms, m.unit);
+  if (ms >= peak.from - AT_MOVE_MS && ms <= peak.to) { const against = !!(fin(react) && dir && react * dir < 0); return { timing: 'at the move', rank: against ? 1 : 3, react, against }; }
+  if (fin(react) && fin(dayMove) && Math.abs(dayMove) > 0 && react * dir >= 0.25 * Math.abs(dayMove)) return { timing: 'moved it', rank: 2, react, against: false };
+  return { timing: ms < peak.from ? 'earlier in the session' : 'later in the session', rank: 1, react, against: false };
+}
+/**
+ * The chance rate beside a cause: how often a time picked at random in the session (every 15 minutes) would have been credited with this move, and so how often
+ * at least one of `n` random times would. With several items on the day something nearly always "fits" (review 2026-12-25: 63 to 77% of sessions with 8 random times).
+ */
+export function chanceOfCause(m, n, ctx) {
+  if (!ctx.pts?.length || !ctx.peak || !(n > 0)) return null;
+  let k = 0, tot = 0; for (let t = ctx.pts[0].t; t <= ctx.pts.at(-1).t; t += 15 * 60_000) { tot++; if (creditAt(t, m, ctx).rank >= 2) k++; }
+  return tot < 8 ? null : round(1 - (1 - k / tot) ** n, 2);
+}
 /**
  * The causes of one mover, ranked: at the move, then moved it after, then the rest of the session (and within each, the weight).
  * pts = pathOf(...) or null; peak = peakWindow(...) or null.
@@ -254,12 +271,7 @@ export function rankCauses(cands, m, { pts = null, peak = null, dir = 0, dayMove
     if (!causeFits(c, m)) continue;
     let timing = 'same day', rank = 1, react = null, against = false;
     if (pts && peak && c.timed && fin(c.ms)) {
-      react = reactionAfter(pts, c.ms, m.unit);
-      // a cause comes before the move it explains: up to AT_MOVE_MS ahead of the largest move, never after that move has ended (a 05:00 print was given
-      // for a 03:30-04:30 move). One the market then moved AGAINST (the 30-minute reaction opposes the day's direction) is kept but ranked low.
-      if (c.ms >= peak.from - AT_MOVE_MS && c.ms <= peak.to) { timing = 'at the move'; rank = 3; if (fin(react) && dir && react * dir < 0) { against = true; rank = 1; } }
-      else if (fin(react) && fin(dayMove) && Math.abs(dayMove) > 0 && react * dir >= 0.25 * Math.abs(dayMove)) { timing = 'moved it'; rank = 2; }
-      else { timing = c.ms < peak.from ? 'earlier in the session' : 'later in the session'; rank = 1; }
+      ({ timing, rank, react, against } = creditAt(c.ms, m, { pts, peak, dir, dayMove }));
     }
     // measured, away from the move, and the market did not move on it: printed that session, but not a cause
     const flat = timing !== 'at the move' && fin(react) && (Math.abs(react) < (m.unit === 'bp' ? 0.05 : 0.005) || (fin(dayMove) && Math.abs(react) < REACT_MIN_SHARE * Math.abs(dayMove)));
@@ -358,12 +370,13 @@ export function buildMovedWhy({ bars = {}, m15 = {}, yields = {}, eco = [], news
     const dir = sgn(mv.move);
     const pts = m.group !== 'yield' && m15[m.id]?.length ? pathOf(m15[m.id], session, mv.prev) : null;
     const peak = pts ? peakWindow(pts, dir, m.unit) : null;
-    const causes = rankCauses(cands, m, { pts: peak ? pts : null, peak, dir, dayMove: mv.move }).slice(0, MAX_CAUSES).map(({ score, ...c }) => c);
+    const ctx = { pts: peak ? pts : null, peak, dir, dayMove: mv.move }, ranked = rankCauses(cands, m, ctx), causes = ranked.slice(0, MAX_CAUSES).map(({ score, ...c }) => c);
+    const credited = ranked.some(c => c.timing === 'at the move' && !c.against || c.timing === 'moved it'), chance = credited ? chanceOfCause(m, ranked.filter(c => c.time).length, ctx) : null;
     const r = {
       id: m.id, label: m.label, group: m.group, unit: m.unit, move: round(mv.move, m.unit === 'bp' ? 1 : 3), z: round(mv.z, 2), level: mv.level ?? null,
       intraday: !!peak,
       peak: peak ? { from: new Date(peak.from).toISOString(), to: new Date(peak.to).toISOString(), fromHm: londonHm(peak.from), toHm: londonHm(peak.to), move: round(peak.move, m.unit === 'bp' ? 1 : 3), share: round(peak.share, 2) } : null,
-      unusual: Math.abs(mv.z) >= UNUSUAL_Z, causes, noCause: !causes.length, noReaction: causes.length > 0 && causes.every(c => c.noReact), rates: ratesLine(m, ym, dir, session),
+      unusual: Math.abs(mv.z) >= UNUSUAL_Z, causes, chance, noCause: !causes.length, noReaction: causes.length > 0 && causes.every(c => c.noReact), rates: ratesLine(m, ym, dir, session),
     };
     r.line = moverLine(r);
     return r;

@@ -71,6 +71,8 @@ export function yieldBoard(series, fx = {}) {
   const rows = YIELD_COUNTRIES.map(c => {
     const s = series[c.ccy] ?? {}, y2 = last(s.y2), y10 = last(s.y10);
     const gap = c.ccy === 'USD' ? null : (s.y2 ?? []).map(p => ({ date: p.date, value: p.value - (asOf(us2, p.date) ?? NaN) })).filter(p => Number.isFinite(p.value));
+    // the 10y gap on each issuer's own dates (2026-12-25: Australia's 16 Dec print was set against the 22 Dec Treasury, -35bp where the same day gives about -23)
+    const gap10 = c.ccy === 'USD' ? null : (s.y10 ?? []).map(p => ({ date: p.date, value: p.value - (asOf(series.USD?.y10, p.date) ?? NaN) })).filter(p => Number.isFinite(p.value));
     const f = fx[c.ccy] ?? [];
     // Slope on the latest date both legs have (2026-12-11: the US 2y came from an 8 Dec store and the 10y from 9 Dec,
     // so the board showed 9bp when FRED gave 18bp on 8 Dec and 14bp on 9 Dec).
@@ -81,6 +83,7 @@ export function yieldBoard(series, fx = {}) {
       // 20d = 28 calendar days before the last print (until 2026-12-12 it was 20 prints back, so the US 2y "20d" read +22bp here, +5 on the rates board, -10 on /api/rates)
       chg2y20d: r1(changeBp(s.y2, 28)), chg10y20d: r1(changeBp(s.y10, 28)),
       gapToUs: gap?.length ? r1(gap.at(-1).value * 100) : null, gapChg20d: gap?.length > 20 ? r1((gap.at(-1).value - gap.at(-21).value) * 100) : null,
+      ...(gap10?.length ? { gap10ToUs: r1(gap10.at(-1).value * 100), gap10Chg20d: r1(changeBp(gap10, 28)), gap10AsOf: gap10.at(-1).date } : {}),
       ...curveWords(c.ccy, s, both, gap),
       fxChg20d: f.length > 20 ? r2((f.at(-1).value / f.at(-21).value - 1) * 100) : null, gapFxCorr: gap ? changeCorr(gap, f) : null,
       spark2y: spark(s.y2), sparkGap: gap ? spark(gap) : [] };
@@ -166,6 +169,11 @@ export function overnightToPolicy(on, policy) {
   return { value: +(o.value + p1.value - p0).toFixed(4), date: o.date, adjBp: Math.round((p1.value - p0) * 100), policyDate: p1.date };
 }
 
+/** What the number is (review 2026-12-25): both overnight rates are held flat to delivery, so any policy move the market already expects sits inside it, next to the
+ *  true basis. The words say that; the state ids and their lines (-30, -60) are unchanged, because the stress strip and the plumbing read key on them. */
+export const BASIS_NAME = 'Dollar basis plus expected rate moves';
+export const BASIS_NOTE = 'It includes the rate moves the market expects before delivery, so it is not a clean price of dollar funding: an expected Fed hike makes it more negative with no shortage of dollars.';
+export const basisSays = s => ({ 'dollars dear': 'beyond -30bp', 'dollar squeeze': 'beyond -60bp', normal: 'above -30bp' }[s] ?? s ?? null);
 export function basisBoard(pull, rates, history = {}) {
   const rows = Object.entries(XCCY).map(([ccy, c]) => {
     const l = pull?.legs?.[ccy], ru = rates?.USD, rf = rates?.[ccy];
@@ -178,7 +186,7 @@ export function basisBoard(pull, rates, history = {}) {
   const state = !Number.isFinite(worst) ? null : worst <= -60 ? 'dollar squeeze' : worst <= -30 ? 'dollars dear' : 'normal';
   // the state is set by the MOST NEGATIVE of the four, which may be GBP or CHF: it is named, so a reader of the state always sees the number behind it
   const worstCcy = Number.isFinite(worst) ? rows.find(r => r.basis === worst)?.ccy ?? null : null;
-  return { asOf: pull?.asOf ?? null, rows, state, eur, jpy, worst: Number.isFinite(worst) ? worst : null, worstCcy, stateWhy: Number.isFinite(worst) ? `the most negative basis is ${worstCcy} ${worst}bp (dollars dear at -30bp or below, dollar squeeze at -60bp or below)` : null, label: 'bp; negative = dollars are expensive offshore; front CME FX future with at least 25 days to delivery vs spot, overnight rates held flat' };
+  return { asOf: pull?.asOf ?? null, rows, state, eur, jpy, worst: Number.isFinite(worst) ? worst : null, worstCcy, stateWhy: Number.isFinite(worst) ? `the most negative basis is ${worstCcy} ${worst}bp (amber at -30bp or below, red at -60bp or below). ${BASIS_NOTE}` : null, name: BASIS_NAME, stateSays: basisSays(state), note: BASIS_NOTE, label: 'bp; the front CME FX future with at least 25 days to delivery against spot, both overnight rates held flat; negative = dollars dearer through the forward, or a fall in the rate gap already expected' };
 }
 
 // ── 5. Term premium ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -213,7 +221,7 @@ export function worldStress(i = {}) {
     // the state comes from the most negative of EUR, GBP, JPY and CHF: when that is not one of the two printed, print it and say it set the colour
     const wc = b.worstCcy ?? (Array.isArray(b.rows) ? [...b.rows].filter(r => Number.isFinite(r.basis)).sort((x, y) => x.basis - y.basis)[0]?.ccy : null), wv = b.worst ?? b.rows?.find(r => r.ccy === wc)?.basis;
     if (lvl !== 'ok' && wc && Number.isFinite(wv)) { if (wc === 'EUR' || wc === 'JPY') shown[wc === 'EUR' ? 0 : shown.length - 1] += ' (sets the colour)'; else shown.push(`${wc} ${wv}bp (sets the colour)`); }
-    add('basis', 'Cross-currency basis', lvl, `${lvl !== 'ok' ? `${b.state}: ` : ''}${shown.join(', ')}`); }
+    add('basis', BASIS_NAME, lvl, `${lvl !== 'ok' ? `${basisSays(b.state)}: ` : ''}${shown.join(', ')}`); }
   if (i.em?.stress) add('em', 'EM carry', i.em.stress.level === 'stress' ? 'stress' : i.em.stress.level === 'watch' ? 'watch' : 'ok', `z ${i.em.stress.z}`);
   if (i.liquidity?.state) add('liquidity', 'Fed liquidity', i.liquidity.state === 'draining' ? 'watch' : 'ok', i.liquidity.items?.[0]?.chg4w != null ? `net ${i.liquidity.items[0].chg4w >= 0 ? '+' : ''}${i.liquidity.items[0].chg4w}bn in 4w` : '');
   if (i.termPremium?.chg20d != null) add('tp', 'Term premium', i.termPremium.chg20d >= 25 ? 'watch' : 'ok', `${i.termPremium.value}% (${i.termPremium.chg20d >= 0 ? '+' : ''}${i.termPremium.chg20d}bp in 20d)`);

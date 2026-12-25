@@ -72,8 +72,8 @@ function computeAll() {
   // the idea's positioning line reads crowding as { sym, state: 'crowded long' | 'crowded short' } (/api/cot-state crowd is +1 / -1 in the instrument's own terms)
   const crowding = S.cot ? Object.entries(S.cot.instruments ?? {}).map(([k, v]) => ({ sym: k, state: v.crowd > 0 ? 'crowded long' : v.crowd < 0 ? 'crowded short' : 'mid-range', pct: v.pct })) : null;
   const nowMs = Date.now(), ctx = { events: S.ev, nowMs, crowding, cotDate: S.cot?.reportDate ?? null };
-  const stories = TR.storyByWindow(links, ctx);
-  const win = stories.byWin[S.win] ? S.win : stories.byWin[1] ? 1 : Number(Object.keys(stories.byWin)[0] ?? 20);
+  const stories = TR.storyByWindow(links, ctx, vals);
+  const win = S.win in stories.byWin ? S.win : 1 in stories.byWin ? 1 : Number(Object.keys(stories.byWin)[0] ?? 20);   // a window with no story can be picked: it says so
   const short = win === 20 ? 5 : win, idea = stories.byWin[win];
   const ft = TR.followThrough(vals[short] ?? {}, short);
   const clocks = TR.twoClocks(vals[short] ?? {}, short, vals[20] ?? {}, 20);
@@ -88,23 +88,25 @@ const sgn = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : `${v > 0 ?
 const firstSentence = t => { const m = String(t ?? '').match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(t ?? '')).trim(); };
 const winWord = w => (w === 'live' ? 'since the close' : w === 1 ? 'today' : `over ${w} days`);
 
+const dm = d => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '');
 function stripHtml(st, win) {
   return `<div class="tr-strip" role="group" aria-label="window">${WINS.map(w => {
     const i = st.byWin[w];
     const tag = i ? `<span class="tr-tag ${i.broken ? 'broke' : 'hold'}">${i.broken ? 'broken' : 'holding'}</span>` : '<span class="tr-tag">no story</span>';
-    return `<button class="tr-tile" data-w="${w}" aria-pressed="${w === win}" ${i ? '' : 'disabled'}><span class="w">${h(TR.WIN_LABEL[w])} ${tag}</span><div class="s">${i ? h(i.headline) : w === 'live' ? 'Live feed not available' : 'Nothing past its noise band'}</div></button>`;
+    return `<button class="tr-tile" data-w="${w}" aria-pressed="${w === win}" ${w in st.byWin ? '' : 'disabled'}><span class="w">${h(TR.WIN_LABEL[w])} ${tag}</span><div class="s">${i ? h(`${i.headline}${i.end ? ` (to ${dm(i.end)})` : ''}`) : w === 'live' && !(w in st.byWin) ? 'Live feed not available' : 'Ordinary moves'}</div></button>`;
   }).join('')}</div>`;
 }
 
-function pathSvg(idea, vals, win) {
+/** The boxes: each number and the bar under it are the same move, to the same date (idea.end). */
+export function pathSvg(idea, win) {
   const steps = idea.steps ?? [], n = steps.length, GAP = 70, BW = Math.max(196, Math.floor((1100 - 40 - (n - 1) * GAP) / Math.max(n, 1))), W = n * BW + (n - 1) * GAP + 40, H = 150;
   const x0 = i => 20 + i * (BW + GAP);
   const zMax = 4;
   const box = (s, i) => {
-    const z = TR.zOf(vals, s.key, win), az = z == null ? 0 : Math.min(Math.abs(z), zMax), x = x0(i);
+    const z = TR.zOf({ [s.key]: { delta: s.delta } }, s.key, win), az = z == null ? 0 : Math.min(Math.abs(z), zMax), x = x0(i);
     const meterW = BW - 28, fill = (az / zMax) * meterW, noise = (1 / zMax) * meterW;
     return `<g><rect x="${x}" y="22" width="${BW}" height="96" rx="12" fill="var(--bg2)" stroke="${i === 0 ? 'rgba(var(--goldrgb),.6)' : 'rgba(var(--purrgb),.35)'}"/>
-<text x="${x + 14}" y="44" style="font:600 10px var(--mono);letter-spacing:.12em;fill:var(--tx3)">${i === 0 ? 'CAUSE' : i === n - 1 ? 'EFFECT' : 'THEN'}</text>
+<text x="${x + 14}" y="44" style="font:600 10px var(--mono);letter-spacing:.12em;fill:var(--tx3)">${i === 0 ? 'FIRST' : 'THEN'}</text>
 <text x="${x + 14}" y="64" style="font:600 13px var(--sans);fill:var(--tx)">${h(CB.CHAIN_NODES[s.key] ? CB.shortLabel(CB.CHAIN_NODES[s.key]) : s.label)}</text>
 <text x="${x + 14}" y="88" style="font:700 18px var(--mono);fill:${z == null ? 'var(--tx3)' : 'var(--tx)'}">${h(s.text ?? '–')}</text>
 <rect x="${x + 14}" y="99" width="${meterW}" height="5" rx="3" fill="var(--bg3)"/>
@@ -120,7 +122,7 @@ function pathSvg(idea, vals, win) {
   };
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="the story as a chain"><style>.tr-flow{animation:trflow 1.1s linear infinite}@keyframes trflow{to{stroke-dashoffset:-13}}@media (prefers-reduced-motion:reduce){.tr-flow{animation:none}}</style>
 ${steps.map(box).join('')}${steps.slice(0, -1).map((_, i) => arrow(i)).join('')}
-<text x="20" y="${H - 12}" style="font:10px var(--mono);fill:var(--tx3)">bar = the move against its noise band for ${h(winWord(win))} · tick = 1× band (moved)</text></svg>`;
+<text x="20" y="${H - 12}" style="font:10px var(--mono);fill:var(--tx3)">bar = the move against its noise band for ${h(winWord(win))}${idea.end ? ` to ${h(dm(idea.end))}` : ''} · tick = 1× band (moved)</text></svg>`;
 }
 
 function stateIcon(state) {
@@ -203,18 +205,18 @@ function patCard(title, sub, verdict, line, chart, why) {
 function draw() {
   const root = S.root; if (!root || !S.inputs) return;
   const A = computeAll(), { idea, win } = A;
-  if (!idea) { root.innerHTML = `<div class="card"><p class="muted">No chain link moved past its noise band on any window, so there is no story to read. That is itself a read: a quiet market.</p></div>`; return; }
+  if (!Object.values(A.stories.byWin).some(Boolean) && !Object.values(A.links).some(l => l?.length)) { root.innerHTML = `<div class="card"><p class="muted">The chain data did not load, so there is nothing to read.</p></div>`; return; }
   const q8 = A.checks.find(q => q.n === 8);
   const shift = A.stories.shifted ? `<span class="chip gold" title="The story on the shortest window differs from the 20-day story">today's story differs from the month's</span>` : '';
   root.innerHTML = `<div class="card glow">
 <div class="tt-head"><span class="lbl">Trader's read · the way a macro trader would read it, from the desk's own measurements</span><span class="r" style="margin-left:auto">${shift}</span></div>
 ${stripHtml(A.stories, win)}
-<h2 class="tr-headline">${h(idea.headline)}</h2>
-<div class="muted">${h(idea.pattern ? idea.pattern + '.' : 'The cause and its effect moved the textbook way.')} Strength ${idea.strength}× the noise band, ${h(winWord(win))}.</div>
-<div class="tr-path">${pathSvg(idea, A.vals[win] ?? {}, win)}</div>
+${!idea ? `<h2 class="tr-headline">No story ${h(winWord(win))}</h2><p class="muted">No pair of linked markets has moved out of the ordinary ${h(winWord(win))}: a story needs both ends to make a move bigger than ${Math.round(TR.STORY_MIN * 100)}% of that market's own moves of the same length. The checks below still read the day.</p></div>` : `<h2 class="tr-headline">${h(idea.headline)}</h2>
+<div class="muted">${h(idea.pattern ? 'These two usually move together and did not this time.' : 'These two moved together the usual way.')} ${idea.end ? `Both measured to the close of ${h(dm(idea.end))}, the last day both have printed. ` : ''}${idea.pctl ? `The quieter of the two moved more than on ${idea.pctl}% of its own windows this long.` : `Strength ${idea.strength}× the noise band, ${h(winWord(win))}.`} Moving together is not proof that one drove the other.</div>
+<div class="tr-path">${pathSvg(idea, win)}</div>
 <div class="tr-q0"><b style="color:var(--tx2)">Does it matter on your timeframe?</b> ${h(idea.q0?.body ?? '')}</div></div>
 <div class="sec tt-sec"><h2>The eight questions</h2><span class="lbl">tap a question for the full answer · ● holds · ◐ watch · ✕ broken · ○ no data</span></div>
-${questionsHtml(A.checks)}
+${questionsHtml(A.checks)}`}
 <div class="sec tt-sec"><h2>Their checks</h2><span class="lbl">the checks macro traders run before believing a move · ${h(winWord(A.short))}${A.short !== win ? ' (the month is compared with this week)' : ''}</span></div>
 <div class="tr-pats">
 ${patCard('Follow-through', 'Did FX and rates move with the biggest stock move?', PAT[A.ft.verdict], A.ft.line, A.ft.rows.length ? barsSvg(A.ft.rows, { leadKey: A.ft.lead?.key }) : '', "The rule of thumb: a big stock move that nothing else confirms is positioning, not a macro story. Only markets that printed the same day count. Untested here, including whether it means a smaller range afterwards.")}
@@ -222,10 +224,10 @@ ${patCard('Two clocks', 'Markets pushed one way now and the other way over the m
 ${patCard('Crowded and exposed', `Who has to act if the move continues · CFTC report ${A.crowd.reportDate ?? 'n/a'}`, A.crowd.pressed ? [`${A.crowd.pressed} under pressure`, 'gold'] : A.crowd.crowded ? [`${A.crowd.crowded} crowded`, ''] : ['nothing crowded', 'pur'], A.crowd.line, A.crowd.rows.length ? crowdSvg(A.crowd.rows) : '', 'The rule of thumb: a shock moves the crowded positions; with nothing crowded, expect little follow-through. Tested here: crowding does not say which way (no edge found).')}
 ${patCard('News against price', 'Clear surprises: what history says the first 30 minutes do, against what they did', A.news.fought ? [`${A.news.fought} fought the news`, 'gold'] : A.news.releases.length ? ['price following news', 'pur'] : ['no clear surprise', ''], A.news.line, A.news.pts.length ? newsSvg(A.news.pts) : '', 'The rule of thumb: when everyone sees the news and price will not follow, it is priced. Expected = what history says per unit of surprise (the release-reaction study).')}
 </div>
-<div class="sec tt-sec"><h2>Scenarios</h2><span class="lbl">conditions to watch, never probabilities: direction is not forecastable on this desk's tests</span></div>
-<div class="tr-scn">${(idea.scenarios ?? []).map(s => `<div><b>${h(s.name)}</b>${h(s.what)}</div>`).join('')}</div>
+${idea ? `<div class="sec tt-sec"><h2>Scenarios</h2><span class="lbl">conditions to watch, never probabilities: direction is not forecastable on this desk's tests</span></div>
+<div class="tr-scn">${(idea.scenarios ?? []).map(s => `<div><b>${h(s.name)}</b>${h(s.what)}</div>`).join('')}</div>` : ''}
 ${q8 ? `<div class="synth" style="margin-top:12px"><span class="lbl" style="color:var(--gold)">What would prove it wrong</span><div style="margin-top:4px">${h(q8.body)}</div></div>` : ''}
-<p class="tt-note">The story and the questions are the newsletter's idea of the day, here on every window. The four checks are rules of thumb discretionary macro traders use (the How Traders Think page); none is tested on this desk, and nothing here is a trade. Moves are in noise-band units: 1 means the move just cleared the chain's floor for that window.</p>`;
+<p class="tt-note">The story is the most unusual pair of linked markets, held or broken, each against its own past moves; on ordinary days there is none. The four checks are rules of thumb discretionary macro traders use (the How Traders Think page); none is tested on this desk, and nothing here is a trade. Moves are in noise-band units: 1 means the move just cleared the chain's floor for that window.</p>`;
   root.querySelectorAll('.tr-tile[data-w]').forEach(b => b.onclick = () => { const w = b.dataset.w; S.win = w === 'live' ? 'live' : Number(w); try { localStorage.setItem('deskTerminalReadWin', String(S.win)); } catch { /* private window */ } draw(); });
   const open = n => { const q = A.checks.find(x => String(x.n) === String(n)); if (!q) return; S.deps.openModal(`<div class="ch"><span class="lbl">Question ${q.n} · ${h(q.g)}</span><button class="x" aria-label="close" onclick="closeModal()">✕</button></div><h3 style="margin:2px 0 8px">${h(q.t)}</h3><p>${h(q.body)}</p>${q.n === 8 ? `<div class="tr-scn" style="margin-top:10px">${(idea.scenarios ?? []).map(s => `<div><b>${h(s.name)}</b>${h(s.what)}</div>`).join('')}</div>` : ''}<p class="tt-note">State: ${h((STATE[q.state] ?? STATE.info)[0] || 'a fact')} (${h(q.tag ?? '')}). Built from the measured chain ${h(winWord(win))}; a reading, not a trade.</p>`); };
   root.querySelectorAll('.tr-q').forEach(r => { r.onclick = () => open(r.dataset.q); r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(r.dataset.q); } }; });

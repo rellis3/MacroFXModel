@@ -15,7 +15,7 @@ export const FIELDS = ['stress', 'risk', 'strength', 'fed', 'regime', 'cb', 'cur
 
 const LEVEL = { ok: 0, calm: 0, watch: 1, stress: 2 };   // the overall light says 'calm' where a tile says 'ok' (js/marketBoards.js worldStress)
 const TILE = { risk: 'Risk flags', credit: 'Credit', funding: 'Dollar funding', em: 'EM carry', liquidity: 'Fed liquidity', tp: 'Term premium', cycle: 'Global rate cycle' };
-const FLAG = { vix_level: 'VIX level', vix_term: 'VIX term structure', hy_speed: 'the speed of the high-yield spread', jpy_bid: 'the yen bid', evz_stress: 'euro vol stress', stock_bond_corr: 'the stock-bond correlation' };
+const FLAG = { vix_level: 'VIX level', vix_term: 'VIX term structure', hy_speed: 'the speed of the high-yield spread', jpy_bid: 'the yen bid', evz_stress: 'euro vol stress', stock_bond_corr: 'the correlation of stocks with bond prices' };
 const BANK = { fomc: 'the Fed', ecb: 'the ECB', boe: 'the Bank of England', boj: 'the Bank of Japan', boc: 'the Bank of Canada', rba: 'the RBA', rbnz: 'the RBNZ', snb: 'the SNB' };
 const SPAN = { '1H': '1-hour', '4H': '4-hour', '1D': '1-day', '1W': '1-week' };
 const WINDOW = { '1H': 'the last hour', '4H': 'the last four hours', '1D': 'the last day', '1W': 'the last week' };

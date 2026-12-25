@@ -231,8 +231,8 @@ export const PAIRS = [
   { id: 'plat-gold', story: 'Inflation', label: 'Platinum against gold (platinum / gold)', short: 'Platinum / gold', x: 'platinum', y: 'gold', op: 'ratio', group: 'Commodities',
     what: 'Platinum (industrial and car-catalyst demand) over gold (safety). Rising is read as industrial demand out-running safety demand.',
     up: 'platinum is out-running gold (industrial demand)', down: 'gold is out-running platinum (safety demand)', say: [], ev: [], mentions: N0 },
-  { id: 'sbcorr', story: 'Macro', label: 'Stocks and bonds: how they move together', short: 'Stock-bond correlation', x: 'sbcorr', y: null, op: 'level', fmt: 'corr', group: 'Cross-asset',
-    what: 'The correlation of the S&P 500\'s daily moves with the daily change in the 10-year yield over the last 60 sessions. Positive means stocks fall when yields fall (a growth worry); negative means stocks fall when yields rise (an inflation or rates worry).',
+  { id: 'sbcorr', story: 'Macro', label: 'Stocks and the 10-year yield: how they move together', short: 'Stocks v 10-year yield correlation', x: 'sbcorr', y: null, op: 'level', fmt: 'corr', group: 'Cross-asset',
+    what: 'The correlation of the S&P 500\'s daily moves with the daily change in the 10-year yield over the last 60 sessions. Positive means stocks fall when yields fall (a growth worry); negative means stocks fall when yields rise (an inflation or rates worry). This is against the yield; the risk flag\'s correlation is against bond prices (SPY v TLT, 20 sessions), so the two have opposite signs.',
     up: 'stocks and yields are moving together (growth-driven)', down: 'stocks and yields are moving opposite ways (inflation or rates-driven)', say: [], ev: [{ id: 'stock-bond-flip', about: 'stocks and bonds falling together marking an inflation regime' }], mentions: N0 },
   // divergences: two related lines, each against its own last two years, and the gap between them
   { id: 'dx-dxy-tips', story: 'FX', label: 'The dollar vs US real yields: are they in line?', short: 'Dollar vs real yields', x: 'dxy', y: 'tips', op: 'zgap', sign: 1, group: 'Divergences',

@@ -73,19 +73,29 @@ export function buildCreditLiquidity({ components, csi, state, gate = null, puls
   };
 }
 
+/** Do the ICE spreads (/api/credit-board) say wide while the index's two Moody's legs say easy? { n, of, lo, hi } or null. Wide = above the 75th percentile, the credit board's own line. */
+export function creditClash(cl, ice) {
+  const k = cl?.csi?.components ?? {}, p = (ice?.rows ?? []).map(r => r.pctile1y).filter(fin).map(Number), w = p.filter(v => v > 75).sort((a, b) => a - b);
+  if (!fin(k.quality) || !fin(k.credit) || (k.quality + k.credit) / 2 >= 0 || p.length < 3 || w.length * 2 <= p.length) return null;
+  return { n: w.length, of: p.length, lo: w[0], hi: w.at(-1) };
+}
 const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '');
 /** One rule-built paragraph: stress, the Baa spread, global liquidity. States "priced/measured", never a forecast. */
-export function describe(cl) {
+export function describe(cl, ice = null) {
   if (!cl?.ok) return null;
   const parts = [];
+  // the ICE spreads are what the market charges today; when they and the Moody's legs disagree, that comes first (2026-12-25: "credit conditions are easier"
+  // over six ICE spreads at the 90th to 97th percentile of their year)
+  const clash = creditClash(cl, ice);
+  const lead = clash ? `The credit measures disagree: ${clash.n} of ${clash.of} ICE spreads are in the widest quarter of their past year (${clash.lo === clash.hi ? `${clash.lo}` : `${clash.lo} to ${clash.hi}`} on a 0 to 100 scale), while the Moody's Baa measures are below their one-year average, so credit is not simply easier. ` : '';
   if (fin(cl.csi?.value)) {
     // the index has a VIX leg: say so when the VIX carries it and the two credit legs point the other way (2026-11-27: +0.61 "tighter" on a VIX z of +2.8
     // with both credit legs below a normal year)
     const k = cl.csi.components ?? {}, cr = fin(k.quality) && fin(k.credit) ? (k.quality + k.credit) / 2 : null;
     const vixLed = cr != null && fin(k.vix) && cl.csi.value > 0.35 && cr < 0 && k.vix > 1;
-    parts.push(`The Credit Stress Index (credit spreads plus the VIX) is ${sg(cl.csi.value)}${Math.abs(cl.csi.value).toFixed(2)}: ${vixLed ? `the reading is ${cl.csi.word}, driven by the VIX leg; the credit legs alone are ${sg(cr)}${Math.abs(cr).toFixed(2)}` : `credit conditions are ${cl.csi.word}`}`);
+    parts.push(`The Credit Stress Index (credit spreads plus the VIX) is ${sg(cl.csi.value)}${Math.abs(cl.csi.value).toFixed(2)}: ${vixLed ? `the reading is ${cl.csi.word}, driven by the VIX leg; the credit legs alone are ${sg(cr)}${Math.abs(cr).toFixed(2)}` : `${clash ? 'that index alone reads' : 'credit conditions are'} ${cl.csi.word}`}`);
   }
   if (cl.spread?.bp != null) parts.push(`Baa over the 10-year Treasury is ${cl.spread.bp}bp${cl.spread.pct5y != null ? `, the ${cl.spread.pct5y}th percentile of five years` : ''}${cl.spread.chg20d != null ? `, ${sg(cl.spread.chg20d)}${Math.abs(cl.spread.chg20d)}bp in 20 days` : ''}`);
   if (cl.g4 && fin(cl.g4.impulse)) parts.push(`global central-bank liquidity is ${cl.g4.phase ? cl.g4.phase.toLowerCase() : (cl.g4.impulse >= 0 ? 'rising' : 'falling')} (impulse ${sg(cl.g4.impulse)}${Math.abs(cl.g4.impulse).toFixed(2)}, level ${sg(cl.g4.level)}${Math.abs(cl.g4.level).toFixed(2)})`);
-  return parts.length ? `${parts.join('; ')}.` : null;
+  return parts.length ? `${lead}${parts.join('; ')}.` : null;
 }

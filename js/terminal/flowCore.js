@@ -111,10 +111,10 @@ export function nextRelease(events, now = Date.now()) {
   return { event: String(x.e.event ?? ''), country: String(x.e.country ?? ''), ms: x.ms, in: countdown(x.ms, now) };
 }
 
-/** The most unusual reading in the Insight ranking (rankBundle rows, most extreme first): { label, group, text, count, expected } or null. */
+/** The most unusual reading in the Insight ranking (rankBundle rows, most extreme first): { label, group, text, count, usual, lo, hi } or null (usual = this board's own past days). */
 export function unusualOf(rank, expected = null) {
   const r = rank?.rows?.[0]; if (!r) return null;
-  return { key: r.key, label: String(r.label ?? r.key), group: r.group ?? null, text: String(r.driver?.text ?? ''), count: expected?.hot ?? null, expected: expected?.expected ?? null };
+  return { key: r.key, label: String(r.label ?? r.key), group: r.group ?? null, text: String(r.driver?.text ?? ''), count: expected?.hot ?? null, usual: expected?.usual ?? null, lo: expected?.lo ?? null, hi: expected?.hi ?? null };
 }
 
 /** A short "how fresh" phrase from the run's date and the data-quality chip's text ("DATA 129/134"). */
@@ -163,7 +163,7 @@ export function glanceHtml(m) {
     const desk = s.desk ? `<span class="fl-sub">desk read: ${s.desk.bottomTied?.length === 0 ? esc(endsText(s.desk)) : `<b class="up">${esc(s.desk.top)}</b> ${s.desk.topTied?.length > 1 ? 'tie as strongest' : 'strongest'} · <b class="dn">${esc(s.desk.bottom)}</b> ${s.desk.bottomTied?.length > 1 ? 'tie as weakest' : 'weakest'}`}</span>` : '';
     t.push(tile('Currency strength', `${price}${desk}`, { go: 'ccy.strength', title: `Two different measures: what price did (the core dataset, ${s.price?.words ?? 'today'}, in ${UNIT.name}: ${UNIT.short}; a leader is named only past the noise floor) and what the desk rules. Open the currency strength board for all eight` }));
   } else t.push(tile('Currency strength', na));
-  t.push(tile('Most unusual', m.unusual ? `<b class="fl-med">${esc(m.unusual.label)}</b><span class="fl-sub">${esc(m.unusual.text)}</span>${m.unusual.count != null && m.unusual.expected != null ? `<span class="fl-sub">${esc(m.unusual.count)} readings hot, about ${esc(Math.round(m.unusual.expected))} by chance</span>` : ''}` : na, { go: 'insight.unusual', title: 'Ranked against its own history, not by size' }));
+  t.push(tile('Most unusual', m.unusual ? `<b class="fl-med">${esc(m.unusual.label)}</b><span class="fl-sub">${esc(m.unusual.text)}</span>${m.unusual.count != null && m.unusual.usual != null ? `<span class="fl-sub">${esc(m.unusual.count)} readings hot; ${esc(Math.round(m.unusual.usual))} is usual, ${esc(Math.round(m.unusual.lo))} to ${esc(Math.round(m.unusual.hi))} is ordinary</span>` : ''}` : na, { go: 'insight.unusual', title: 'Ranked against its own history, not by size' }));
   t.push(tile('Next release', m.next ? `<b class="fl-med">${esc(m.next.country)} ${esc(m.next.event)}</b><span class="fl-sub">in ${esc(m.next.in)}</span>` : '<span class="fl-sub">no high-impact release in sight</span>', { go: 'tab.cal', title: 'The calendar, with what each release did before' }));
   return `<div class="fl-glance" data-surface="panel.ov.glance" role="region" aria-label="The market at a glance"><div class="fl-head"><span class="fl-title">At a glance</span>${m.fresh ? `<span class="fl-age">${esc(m.fresh)}</span>` : ''}</div>`
     // the book's one-liner is not repeated here: "Today's book" prints it just below (review 2026-11-27: the same line twice in a row)
@@ -213,19 +213,21 @@ export function promoHtml(p) {
 
 // ── the slim "What drives this" ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** From cardDrivers(): the net chip, and the two strongest tailwinds and two strongest headwinds across every analyst (each point once, with who made it). */
+/** From cardDrivers(): the net chip, and the two strongest tailwinds and two strongest headwinds across every analyst (each point once, with who made it). A read-out of
+ *  several countries' figures (p.list, humanDrivers.js directional) gives no reason, so it is not offered as one of the strongest. */
 export function slimDrivers(x, { analystLabel = id => id, take = 2 } = {}) {
   if (!x?.analysts) return null;
   const pts = x.analysts.flatMap(a => a.points.map(p => ({ ...p, by: analystLabel(a.id) })));
-  const up = pts.filter(p => p.push > 0).sort((a, b) => b.push - a.push).slice(0, take);
-  const dn = pts.filter(p => p.push < 0).sort((a, b) => a.push - b.push).slice(0, take);
+  const up = pts.filter(p => p.push > 0 && !p.list).sort((a, b) => b.push - a.push).slice(0, take);
+  const dn = pts.filter(p => p.push < 0 && !p.list).sort((a, b) => a.push - b.push).slice(0, take);
   return { net: x.net ?? 0, tailwinds: up, headwinds: dn, analysts: x.analysts.length, points: pts.length };
 }
 
 /** First sentence, ended on a word boundary under `max` characters (never mid-number). */
-export function firstLine(text, max = 190) {
+export function firstLine(text, max = 190, whole = false) {
   const t = String(text ?? '').replace(/\s+/g, ' ').trim();
   if (!t) return '';
+  if (whole && t.length <= max) return t;   // the reason often sits in the second half ("the Fed hiked, but its speakers are more dovish"), so a cut point can read as its opposite
   const m = /^(.{6,}?[.!?])(\s|$)/.exec(t);
   let s = m ? m[1] : t;
   if (s.length <= max) return s;
@@ -234,14 +236,14 @@ export function firstLine(text, max = 190) {
   return `${s.slice(0, k > 60 ? k : max).replace(/[,;:\s]+$/, '')}…`;
 }
 
-export function slimHtml(m, { market = '', summary = '', stanceFn = null } = {}) {
+export function slimHtml(m, { market = '', summary = '', note = '', stanceFn = null } = {}) {
   if (!m) return '';
   const st = stanceFn ? stanceFn(m.net) : { word: m.net > 0 ? 'Tailwind' : m.net < 0 ? 'Headwind' : 'Neutral', cls: m.net > 0 ? 'up' : m.net < 0 ? 'dn' : 'flat' };
-  const li = (p, cls, word) => `<li class="fl-sp ${cls}"><span class="fl-sw">${word}</span><span class="fl-st">${esc(firstLine(p.claim))}<i class="fl-by"> · ${esc(p.by)}</i></span></li>`;
+  const li = (p, cls, word) => `<li class="fl-sp ${cls}"><span class="fl-sw">${word}</span><span class="fl-st">${esc(firstLine(p.claim, 520, true))}<i class="fl-by"> · ${esc(p.by)}</i></span></li>`;
   return `<div class="fl-slim-body" data-surface="panel.pair.driveshort"><p class="fl-sl"><span class="hd-chip ${esc(st.cls)}">${esc(st.word)}</span> ${esc(summary || `${m.points} points from ${m.analysts} analysts on ${market}.`)}</p>`
     + `<div class="fl-cols"><div><span class="fl-colh up">Strongest tailwinds</span><ul>${m.tailwinds.map(p => li(p, 'up', 'Tailwind')).join('') || '<li class="fl-none">None this morning.</li>'}</ul></div>`
     + `<div><span class="fl-colh dn">Strongest headwinds</span><ul>${m.headwinds.map(p => li(p, 'dn', 'Headwind')).join('') || '<li class="fl-none">None this morning.</li>'}</ul></div></div>`
-    + `<p class="fl-note">It explains the analysts' thinking, it is not a tested signal.</p></div>`;
+    + `<p class="fl-note">${note ? `${esc(note)} ` : ''}It is not a tested signal: these are marks the desk's AI analysts gave, and they do not set the call.</p></div>`;
 }
 
 // ── dense mode ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

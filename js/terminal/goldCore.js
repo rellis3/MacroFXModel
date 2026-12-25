@@ -18,6 +18,14 @@ export function realisedVol(vals, win = 20) {
   return Math.sqrt(v) * Math.sqrt(252) * 100;
 }
 
+/** Implied over realised on past days (one every five sessions): the usual ratio and where today's sits. Implied is normally above realised, so level is low. */
+export function ratioPast(s, now) {
+  const n = s.gold?.length ?? 0, out = [];
+  for (let i = n - 6; i >= 40; i -= 5) { const g = s.gvz?.[i]; if (!fin(g)) continue; const r = realisedVol(s.gold.slice(Math.max(0, i - 30), i + 1), 20); if (r > 0) out.push(g / r); }
+  if (out.length < 40) return { usual: null, pct: null };
+  out.sort((a, b) => a - b); return { usual: out[Math.floor(out.length / 2)], pct: out.filter(x => x < now).length / out.length };
+}
+
 /** Ordinary least squares y = a + b1 x1 + b2 x2 on rows where all three exist. { a, b: [b1,b2], se: [s1,s2], t: [t1,t2], r2, n } or null (under 60 rows or a singular fit). */
 export function ols2(y, x1, x2) {
   const rows = []; for (let i = 0; i < y.length; i++) if (fin(y[i]) && fin(x1[i]) && fin(x2[i])) rows.push([1, +x1[i], +x2[i], +y[i]]);
@@ -30,7 +38,7 @@ export function ols2(y, x1, x2) {
   for (const r of rows) { const f = beta[0] + beta[1] * r[1] + beta[2] * r[2]; sse += (r[3] - f) ** 2; sst += (r[3] - ym) ** 2; }
   if (sst <= 0) return null;
   const s2 = sse / (n - 3), se = [Math.sqrt(s2 * inv[1][1]), Math.sqrt(s2 * inv[2][2])];
-  return { a: beta[0], b: [beta[1], beta[2]], se, t: [beta[1] / se[0], beta[2] / se[1]], r2: 1 - sse / sst, n };
+  return { a: beta[0], b: [beta[1], beta[2]], se, t: [beta[1] / se[0], beta[2] / se[1]], r2: 1 - sse / sst, n, s: Math.sqrt(s2) };
 }
 function inv3(m) {
   const [[a, b, c], [d, e, f], [g, h, i]] = m;
@@ -44,8 +52,9 @@ const tail = (a, n) => a.slice(-n).map(x => (fin(x) ? +x : null));
 
 /** How much of gold's last 20 session move the dollar and the real yield would usually account for, from a fit over the 250 sessions BEFORE that window. */
 export function goldFit(bundle, { fitWin = FIT_WIN, win = 20 } = {}) {
-  const s = bundle?.series ?? {}; if (!s.gold || !s.dxy || !s.tips) return null;
-  const y = dailyMoves(s.gold, 'ratio'), x1 = dailyMoves(s.dxy, 'ratio'), x2 = dailyMoves(s.tips, 'rate');
+  // the ICE dollar index prints every day; the Fed's broad index (dxy) runs about a week behind and left only 15 of the 20 sessions to judge
+  const s = bundle?.series ?? {}, usd = s.dxyIce ?? s.dxy; if (!s.gold || !usd || !s.tips) return null;
+  const y = dailyMoves(s.gold, 'ratio'), x1 = dailyMoves(usd, 'ratio'), x2 = dailyMoves(s.tips, 'rate');
   const end = y.length - 1, cut = end - win;                       // fit on rows up to the day before the window, so the window is out of sample
   const slice = a => a.slice(Math.max(0, cut - fitWin + 1), cut + 1);
   const fit = ols2(slice(y), slice(x1), slice(x2)); if (!fit) return null;
@@ -59,6 +68,8 @@ export function goldFit(bundle, { fitWin = FIT_WIN, win = 20 } = {}) {
   // actualPct is gold's move on the n sessions where the dollar and the real yield ALSO printed (the broad dollar lags about a week), so it
   // is not gold's whole 20-session move: wholePct is, and the board says both (review 2026-11-27: -11.3% on the tile, -5.1% in the text)
   return { fit, n, window: win, wholePct: pct(whole), actualPct: pct(actual), fittedPct: pct(fitted), unexplainedPct: pct(actual) - pct(fitted),
+    errPct: fit.s * Math.sqrt(n) * 100,   // one standard deviation of what the fit usually misses over a stretch this long
+    dollar: s.dxyIce ? 'dxyIce' : 'dxy',
     // sensitivities in plain units: gold's % move for a 1% dollar move, and for a 10bp real yield move
     perDollarPct: fit.b[0], perTenBp: fit.b[1] * 10 };   // log move per 1 pct-point of yield = b[1], so per 10bp (0.10 pt) in percent = b[1] * 0.10 * 100
 }
@@ -123,7 +134,7 @@ export function goldBoard(bundle, cot, etf, { now = Date.now() } = {}) {
     const meta = metaFor(key);
     return { key, label: meta.label, tone, last: a.lastFmt, lastRaw: lastOf(s[key]), spark: tail(s[key], CHART_N), moves: a.moves, level: a.level, stale: a.stale, n: a.n, unit, go: meta.go, to: a.to !== refDate ? a.to : null };
   };
-  const cards = [card('gold', 'var(--gold)'), card('tips', 'var(--blue)'), card('dxy', 'var(--teal)'), card('gvz', 'var(--pur2)')].filter(Boolean);
+  const cards = [card('gold', 'var(--gold)'), card('tips', 'var(--blue)'), card(s.dxyIce ? 'dxyIce' : 'dxy', 'var(--teal)'), card('gvz', 'var(--pur2)')].filter(Boolean);
   const rv = Array.isArray(s.gold) ? realisedVol(s.gold, 20) : null, gv = lastOf(s.gvz ?? []);
   const goldByDate = Array.isArray(s.gold) ? Object.fromEntries(dates.map((d, i) => [d, s.gold[i]]).filter(([, v]) => fin(v))) : null;
   const e = etfFlows(etf, goldByDate);
@@ -134,5 +145,5 @@ export function goldBoard(bundle, cot, etf, { now = Date.now() } = {}) {
     const goldPct = Object.fromEntries(Object.entries(e.deltas).map(([k, d]) => [k, goldByDate && fin(goldByDate[d.from]) && fin(goldByDate[e.asOf]) ? (goldByDate[e.asOf] / goldByDate[d.from] - 1) * 100 : null]));
     e.deltas = etfCheck(e.deltas, tonnesPct, goldPct);
   }
-  return { asOf: refDate, cards, vol: rv != null && gv != null ? { implied: gv, realised: rv, ratio: gv / rv } : null, fit: goldFit(bundle), positioning: positioning(cot, now), etf: e, haveBundle: !!bundle?.ok };
+  return { asOf: refDate, cards, vol: rv != null && gv != null ? { implied: gv, realised: rv, ratio: gv / rv, ...ratioPast(s, gv / rv) } : null, fit: goldFit(bundle), positioning: positioning(cot, now), etf: e, haveBundle: !!bundle?.ok };
 }

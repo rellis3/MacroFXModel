@@ -13,7 +13,7 @@ export const FLAGS = [
   // retired from the boards (2026-11-29 declutter): /api/cvol has EVZCLS's last print on 2025-03-11 and the flag has read "not available" at every capture since; its ribbon
   // here stays (history), the Overview risk card and the Insight Risk flags board leave the light out and say this one line where it was
   { key: 'evz_stress', label: 'Euro vol stress', ended: "Its source, Cboe's euro volatility index (EVZ), stopped publishing in March 2025, and the CME settlement vol now read in its place has no history to rank against yet", retired: 'retired: source ended 11 Mar 2025 (EVZ, the euro vol light)' },
-  { key: 'stock_bond_corr', label: 'Stock-bond correlation' },
+  { key: 'stock_bond_corr', label: 'Stocks v bond prices (SPY v TLT)' },
 ];
 /** Why a light can never come on (its source ended), or null. */
 export const flagEnded = k => FLAGS.find(f => f.key === k)?.ended ?? null;

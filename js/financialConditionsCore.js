@@ -40,7 +40,7 @@ export const FCI_REGIONS = {
     fx: { id: 'XM', src: 'bis', label: 'BIS nominal broad effective euro, daily' },
     vol: null, volWhy: 'no V2X (euro implied vol) series held' } },
   UK: { name: 'United Kingdom', parts: {
-    y2: { id: 'BOE_IUDSNPY', src: 'fred', label: 'Gilt 5y (BoE IUDSNPY): the BoE publishes no clean 2y, the 5y stands in' },
+    y2: { id: 'BOE_IUDSNPY', src: 'fred', label: 'Gilt 5y (BoE IUDSNPY), standing in for the 2y' },
     y10: { id: 'BOE_IUDMNZC', src: 'fred', label: 'Gilt 10y (BoE IUDMNZC)' },
     credit: null, creditWhy: 'no sterling credit spread series held',
     equity: { id: 'UK100_GBP', src: 'oanda', label: 'FTSE 100 (OANDA UK100 daily close)' },

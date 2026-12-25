@@ -42,9 +42,9 @@ function tilesCard(vb) {
 
 function realisedCard(vb) {
   const r = vb.realised; if (!r?.n) return '';
-  const cells = stateStrip(r.rows.map(x => ({ tone: x.pct >= 90 ? 'gold' : x.pct >= 60 ? 'pur' : x.pct <= 10 ? 'flat' : null, title: `${x.sym}: realised vol at the ${ordinal(x.pct)} percentile of its own history (${x.ann}% a year)` })), { cell: 10, gap: 2 });
+  const cells = stateStrip(r.rows.map(x => ({ tone: x.pct >= 90 ? 'gold' : x.pct >= 60 ? 'pur' : x.pct <= 10 ? 'flat' : null, title: `${x.sym}: the forecaster's daily vol at the ${ordinal(x.pct)} percentile of its own history (${x.ann}% a year)` })), { cell: 10, gap: 2 });
   const top = r.rows.slice(0, 6).map(x => `${esc(x.sym)} ${x.pct}`).join(' · '), bot = r.rows.slice(-6).reverse().map(x => `${esc(x.sym)} ${x.pct}`).join(' · ');
-  return `<div class="card"><div class="ch"><span class="lbl">Realised volatility, ${r.n} markets, against their own history</span><span class="r muted">hottest left</span></div>${cells}
+  return `<div class="card"><div class="ch"><span class="lbl">The forecaster's volatility, ${r.n} markets, against their own history</span><span class="r muted">hottest left</span></div>${cells}
 <div class="bv-legend"><span><i class="bv-dot" style="background:var(--gold)"></i>above the 90th</span><span><i class="bv-dot" style="background:var(--pur2)"></i>60th to 90th</span><span><i class="bv-dot" style="background:var(--line2)"></i>below the 10th</span></div>
 <p class="muted bv-note"><b>Hottest:</b> ${top}.<br><b>Quietest:</b> ${bot}. Hover a cell for the market. A hot market's day lines run wide, a quiet one's narrow; it is size, not direction.</p></div>`;
 }
@@ -58,7 +58,7 @@ function skewCard(vb) {
 
 /** The whole board. vb = /api/vol-board. */
 export function boardHtml(vb) {
-  const head = `<div class="sec"><h2>The fear complex</h2><span class="lbl">implied vol, tail pricing and the VIX curve against their own history, realised vol by market and FX skew · size, never direction</span></div>`;
+  const head = `<div class="sec"><h2>The fear complex</h2><span class="lbl">implied vol, tail pricing and the VIX curve against their own history, forecast vol by market and FX skew · size, never direction</span></div>`;
   if (!vb?.ok) return `<div class="sfc" data-surface="panel.macro.vol">${head}<div class="card"><p class="muted">${esc(vb?.error ?? 'not loaded yet')}.</p></div></div>`;
   const say = describeVol(vb);
   const ev = [

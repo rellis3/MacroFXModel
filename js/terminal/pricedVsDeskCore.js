@@ -10,11 +10,14 @@
 //               path (hike, cut, hold, hawkish, dovish, priced, path ...) in the rates_cb analyst's report, the Currency Manager's ruling and the Head's
 //               why, QUOTED with where they came from. Nothing is inferred: where no sentence names the bank, the row says "no stated desk view on the
 //               <bank> path".
-//   the gap     one template sentence from the sign of the 12-month pricing and the sign of the desk's bias: "market prices +64bp of BoE hikes over 12m;
-//               the desk is GBP −1 (bearish): the desk leans against the hikes being delivered or sees them priced".
-// And the week: the 1-week change in the 12-month pricing next to whether the desk's bias moved against the desk run about a week earlier, so a
+//   the gap     one template sentence. A currency trades the DIFFERENCE between banks, so the bank's 12-month pricing is set against the average of the other
+//               priced banks and against the Fed, and the sign of that against the sign of the desk's bias (2026-12-25: it used the bank's own pricing, and
+//               told a bearish euro it "leaned against" ECB hikes that were 36bp fewer than the Fed's, which is what a bearish euro fits).
+// And the week: the 1-week change in the pricing (the middle one of the meetings inside 12 months, so one thin far contract cannot make it) next to whether the desk's bias moved against the desk run about a week earlier, so a
 // repricing the desk has not reacted to stands out (flag 'unmoved' at |change| >= REPRICE_BP with the bias unchanged).
 
+/** Pricing older than this says so on the row, and its week change is not flagged. */
+export const OLD_H = 72;
 export const LITTLE_BP = 10, REPRICE_BP = 10, CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
 export const BANK = { USD: 'Fed', EUR: 'ECB', GBP: 'BoE', JPY: 'BoJ', CHF: 'SNB', CAD: 'BoC', AUD: 'RBA', NZD: 'RBNZ' };
 /** The names a sentence may use for each bank (case-sensitive acronyms, so "fed-path" the feed name is not the Fed). */
@@ -28,7 +31,7 @@ export const PATH_WORDS = /\bhik(e|es|ed|ing)\b|\bcut(s|ting)?\b|\bhold(s|ing)?\
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const num = v => (v == null || v === '' ? NaN : Number(v));
 const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '');
-const bpTxt = v => `${sgn(v)}${Math.abs(Math.round(v))}bp`;
+const bpTxt = v => `${sgn(Math.round(v))}${Math.abs(Math.round(v))}bp`;
 const biasTxt = b => `${sgn(b)}${Math.abs(b)}`;
 export const biasWord = b => (!fin(b) ? 'no bias' : b > 0 ? 'bullish' : b < 0 ? 'bearish' : 'flat');
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -38,6 +41,19 @@ export const dayMonth = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(
 export function sentences(text) {
   const s = String(text ?? '').replace(/\s+/g, ' ').trim(); if (!s) return [];
   return s.split(/(?<=[.!?])\s+(?=[A-Z(“"'])/).map(x => x.trim()).filter(Boolean);
+}
+/** Banks outside the eight that a sentence may really be about. */
+const OTHER_BANKS = /Norges Bank|Riksbank|Bank of Korea|PBoC|People's Bank|Banxico/;
+const NAMES = { USD: /\b[Dd]ollar\b(?<!(Canadian|Australian|New Zealand) dollar)/, EUR: /\bEUR\b|\b[Ee]uro\b/, GBP: /\bGBP\b|\b[Ss]terling\b/, JPY: /\bJPY\b|\b[Yy]en\b/, CHF: /\bCHF\b|\b[Ff]ranc\b/, CAD: /\bCAD\b/, AUD: /\bAUD\b/, NZD: /\bNZD\b/ };
+const CUT_AT = 480;   // a stored claim is cut at 500 characters: one that long with no full stop is half a sentence, and is not quoted
+/** Is the sentence ABOUT this bank? Its name must be the first bank named and no other currency before it (a line on the Riksbank that lists the
+ *  Bank of England is not a BoE view, nor one on sterling's gap to the Fed a Fed view), and the sentence whole. */
+function isSubject(s, ccy) {
+  const at = rx => { const i = s.search(rx); return i < 0 ? Infinity : i; }, mine = at(ALIASES[ccy]);
+  if (s.length >= CUT_AT && !/[.!?)"'”’]$/.test(s)) return false;
+  if (/\b(vs|versus|below|above|to|against|than|over)\s+(the\s+)?$/i.test(s.slice(0, mine))) return false;   // "the differential vs the Fed" is about the other side
+  return Object.entries(ALIASES).every(([c, rx]) => c === ccy || at(rx) > mine) && at(OTHER_BANKS) > mine
+    && Object.entries(NAMES).every(([c, rx]) => c === ccy || at(rx) > mine);
 }
 /**
  * Every sentence in the desk run that names the currency's bank and its path, with its source, best source first:
@@ -50,7 +66,7 @@ export function deskCbViews(run, ccy, { max = 2 } = {}) {
   const out = [], seen = new Set();
   const take = (text, source) => {
     for (const s of sentences(text)) {
-      if (!re.test(s) || !PATH_WORDS.test(s)) continue;
+      if (!re.test(s) || !PATH_WORDS.test(s) || !isSubject(s, ccy)) continue;
       const k = s.toLowerCase(); if (seen.has(k)) continue; seen.add(k);
       out.push({ text: s, source });   // the whole sentence: a cut quote can lose the bank's name or turn the claim
     }
@@ -82,45 +98,45 @@ export function marketOf(pricing, ccy) {
   const n = b.meetings[0], m12 = b.m12 ? b.meetings.find(m => m.date === b.m12.date) : null;
   return { status: 'priced', bank: b.bank, policy: b.policy ?? null,
     next: { date: n.date, prob: n.prob, cumBp: n.cumBp, w1Bp: n.w1Bp ?? null, text: b.headline ?? null },
+    weekBp: b.m12 ? b.meetings.filter(m => m.date <= b.m12.date).map(m => m.w1Bp ?? null) : [],
     m12: b.m12 ? { bp: b.m12.bp, date: b.m12.date, w1Bp: m12?.w1Bp ?? null } : null,
     source: b.source ? { label: b.source.label, asOf: b.source.asOf ?? null, ageH: b.source.ageH ?? null, laptop: !!b.source.laptop } : null };
 }
 
-/** The gap in one sentence (template text). */
-export function gapText({ ccy, bank, market, desk, views }) {
+const more = (v, than) => `${Math.abs(Math.round(v))}bp ${v > 0 ? 'more' : 'less'} than ${than}`;
+/** The gap in one sentence (template text). rel: { basket, fed } = this bank's 12-month pricing less the average of the other priced banks, and less the Fed's (bp; null where not held). */
+export function gapText({ ccy, bank, market, desk, views, rel = {} }) {
   const B = bank ?? BANK[ccy], bias = desk ? desk.bias : null;
   const deskPart = fin(bias) ? `the desk is ${ccy} ${biasTxt(bias)} (${biasWord(bias)})` : `the desk has no bias on ${ccy}`;
-  let lead, kind;
-  const bp = num(market?.m12?.bp);
-  if (market?.status !== 'priced' || !fin(bp)) {
-    lead = `no market pricing for the ${B} (${market?.status === 'priced' ? 'nothing priced within 12 months' : 'no rate futures or OIS feed held'}); ${deskPart}`;
-    kind = 'no-pricing';
-  } else if (Math.abs(bp) < LITTLE_BP) {
-    lead = `market prices little either way for the ${B} (${bpTxt(bp)} over 12m); ${deskPart}`;
-    kind = 'little';
-    if (fin(bias) && bias !== 0) lead += ': the bias does not come from a priced move in the ' + B + ' path';
-  } else {
-    const way = bp > 0 ? 'hikes' : 'cuts', pd = Math.sign(bp);
-    lead = `market prices ${bpTxt(bp)} of ${B} ${way} over 12m; ${deskPart}`;
-    if (!fin(bias)) kind = 'no-desk';
-    else if (bias === 0) { kind = 'flat'; lead += `: the desk takes no side on the currency with the ${way} priced`; }
-    else if (Math.sign(bias) === pd) { kind = 'with'; lead += `: the desk is on the same side as the ${way}`; }
-    else { kind = 'against'; lead += `: the desk leans against the ${way} being delivered or sees them priced`; }
-  }
   const tail = views?.length ? '' : `; no stated desk view on the ${B} path`;
-  return { text: lead + tail, kind };
+  const bp = num(market?.m12?.bp);
+  if (market?.status !== 'priced' || !fin(bp)) return { kind: 'no-pricing', text: `no market pricing for the ${B} (${market?.status === 'priced' ? 'nothing priced within 12 months' : 'no rate futures or OIS feed held'}); ${deskPart}${tail}` };
+  const { basket = null, fed = null } = rel;
+  const own = `market prices ${bpTxt(bp)} for the ${B} over 12m`;
+  if (!fin(basket)) return { kind: 'no-peers', text: `${own}, with no other bank's pricing held to set it against; ${deskPart}${tail}` };
+  const cmp = `${own}, ${[more(basket, 'the average of the other banks'), fin(fed) ? more(fed, 'the Fed') : ''].filter(Boolean).join(' and ')}`;
+  const signs = [...new Set([basket, fed].filter(v => fin(v) && Math.abs(v) >= LITTLE_BP).map(Math.sign))];
+  const out = (kind, text) => ({ kind, text: `${cmp}; ${deskPart}${text}${tail}` });
+  if (!fin(bias)) return out('no-desk', '');
+  if (!signs.length) return out('little', bias !== 0 ? ': the bias does not come from a gap in what is priced' : '');
+  if (signs.length > 1) return out('mixed', ': the two comparisons point different ways, so the pricing does not settle it');
+  if (bias === 0) return out('flat', ': the desk takes no side on that gap');
+  return Math.sign(bias) === signs[0] ? out('with', ': that fits the gap in pricing') : out('against', ': that goes against the gap in pricing');
 }
 
-/** The week: the 12-month pricing's 1-week change against whether the desk's bias moved since the run about a week earlier. */
+/** The week: the middle 1-week change of the meetings inside 12 months, against whether the desk's bias moved since the run about a week earlier, and which way. */
 export function weekOf(market, desk, prev, { prevDate = null } = {}) {
-  const w = num(market?.m12?.w1Bp), wn = num(market?.next?.w1Bp), chg = fin(w) ? w : fin(wn) ? wn : null, on = fin(w) ? '12m' : fin(wn) ? 'next meeting' : null;
+  const each = (market?.weekBp ?? []).filter(fin).sort((a, b) => a - b), mid = each.length >= 3 ? Math.round((each[(each.length - 1) >> 1] + each[each.length >> 1]) * 5) / 10 : null;
+  const w = num(market?.m12?.w1Bp), wn = num(market?.next?.w1Bp), chg = fin(mid) ? mid : fin(w) ? w : fin(wn) ? wn : null, on = fin(mid) ? `middle of ${each.length} meetings` : fin(w) ? '12m' : fin(wn) ? 'next meeting' : null;
   const now = desk ? desk.bias : null, was = prev ? prev.bias : null;
   const moved = fin(now) && fin(was) ? now !== was : null;
   const pTxt = chg == null ? 'no week-old pricing held' : `pricing ${bpTxt(chg)} in a week (${on})`;
   const since = prevDate ? ` since ${dayMonth(prevDate)}` : '';
   const dTxt = moved == null ? (fin(now) ? 'no desk run a week back held' : 'no desk bias') : moved ? `desk bias moved ${biasTxt(was)} → ${biasTxt(now)}${since}` : `desk bias unchanged at ${biasTxt(now)}${since}`;
-  const flag = chg != null && Math.abs(chg) >= REPRICE_BP && moved === false ? 'unmoved' : chg != null && Math.abs(chg) >= REPRICE_BP && moved ? 'moved' : null;
-  return { pricingW1Bp: chg, on, deskWas: fin(was) ? was : null, deskMoved: moved, flag, text: `${pTxt}; ${dTxt}` };
+  const big = chg != null && Math.abs(chg) >= REPRICE_BP, opposite = big && moved && Math.sign(now - was) !== Math.sign(chg);
+  const old = fin(market?.source?.ageH) && market.source.ageH > OLD_H;
+  const flag = old ? null : big && moved === false ? 'unmoved' : opposite ? 'opposite' : big && moved ? 'moved' : null;
+  return { pricingW1Bp: chg, on, deskWas: fin(was) ? was : null, deskMoved: moved, flag, text: `${pTxt}; ${dTxt}${opposite ? ', the other way from the pricing' : ''}` };
 }
 
 /**
@@ -129,26 +145,26 @@ export function weekOf(market, desk, prev, { prevDate = null } = {}) {
  */
 export function buildPricedVsDesk({ pricing = null, run = null, prev = null, now = Date.now() } = {}) {
   const runOk = !!(run && run.head?.ok !== false && run.head?.book);
+  const mk = Object.fromEntries(CCYS.map(c => [c, marketOf(pricing, c)])), bp12 = c => num(mk[c].status === 'priced' ? mk[c].m12?.bp : null), r1 = v => Math.round(v * 10) / 10;
+  // against the average of the other priced banks, and against the Fed (null for the Fed itself and where either is missing)
+  const relOf = ccy => { const v = bp12(ccy), o = CCYS.filter(c => c !== ccy).map(bp12).filter(fin); return { basket: fin(v) && o.length >= 3 ? r1(v - o.reduce((a, b) => a + b, 0) / o.length) : null, fed: ccy !== 'USD' && fin(v) && fin(bp12('USD')) ? r1(v - bp12('USD')) : null }; };
   const rows = CCYS.map(ccy => {
-    const market = marketOf(pricing, ccy), desk = runOk ? deskBias(run, ccy) : null, views = runOk ? deskCbViews(run, ccy) : [];
-    const bank = market.bank ?? BANK[ccy], gap = gapText({ ccy, bank, market, desk, views });
+    const market = mk[ccy], rel = relOf(ccy), desk = runOk ? deskBias(run, ccy) : null, views = runOk ? deskCbViews(run, ccy) : [];
+    const bank = market.bank ?? BANK[ccy], gap = gapText({ ccy, bank, market, desk, views, rel });
     const week = weekOf(market, desk, prev ? deskBias(prev, ccy) : null, { prevDate: prev?.date ?? null });
-    return { ccy, bank, market, desk, views, gap, week, line: lineText({ ccy, bank, market, desk, week }) };
+    return { ccy, bank, market, desk, views, gap, week, relUsdBp: rel.fed, relBasketBp: rel.basket, line: lineText({ ccy, bank, market, desk, week, gap }) };
   });
-  // for an FX desk the pair trades the difference: each bank's 12-month pricing less the Fed's (null for the Fed itself and where either is missing)
-  const fed = num(rows.find(r => r.ccy === 'USD')?.market?.m12?.bp);
-  for (const r of rows) { const v = num(r.market?.m12?.bp); r.relUsdBp = r.ccy !== 'USD' && fin(v) && fin(fed) ? Math.round((v - fed) * 10) / 10 : null; }
   return { ok: !!(pricing?.ok || runOk), builtAt: new Date(now).toISOString(), deskDate: run?.date ?? null, prevDate: prev?.date ?? null,
     pricingAsOf: pricing?.futuresAsOf ?? null, pricingOk: !!pricing?.ok, deskOk: runOk, rows,
-    method: `Market: the bp priced over about 12 months and the next meeting's chance of a 25bp move (/api/cb-pricing, futures and OIS, priced not forecast). Desk: the Head's book currency bias and its why; a central-bank view only where a sentence in the desk run names the bank and its path, quoted with its source. Gap: template text from the two signs (under ${LITTLE_BP}bp priced reads as little). Week: the 1-week change in the pricing beside the desk's bias against the run about a week earlier; a change of ${REPRICE_BP}bp or more with the bias unchanged is flagged.` };
+    method: `Market: the bp priced over about 12 months and the next meeting's chance of a 25bp move (/api/cb-pricing, futures and OIS, priced not forecast). Desk: the Head's book currency bias and its why; a central-bank view only where a sentence in the desk run names the bank and its path, quoted with its source. Gap: this bank's 12-month pricing less the average of the other priced banks, and less the Fed's, against the sign of the desk's bias (a gap under ${LITTLE_BP}bp reads as none). Week: the middle 1-week change across the meetings inside 12 months, beside the desk's bias against the run about a week earlier; a change of ${REPRICE_BP}bp or more with the bias unchanged is flagged.` };
 }
 
-/** The one-line version for a currency card: "BoE +64bp/12m · desk −1: leans against · 1w +12bp, desk unmoved". */
-export function lineText({ ccy, bank, market, desk, week }) {
-  const bp = num(market?.m12?.bp), b = desk ? desk.bias : null;
-  const mk = market?.status === 'priced' && fin(bp) ? `${bank} ${bpTxt(bp)}/12m` : `${bank}: no pricing`;
+/** The one-line version for a currency card: "BoE +64bp/12m, +12 against the other banks · desk −1: against the gap · 1w +12bp, desk unmoved". */
+export function lineText({ ccy, bank, market, desk, week, gap = null }) {
+  const bp = num(market?.m12?.bp), b = desk ? desk.bias : null, age = market?.source?.ageH;
+  const mk = market?.status === 'priced' && fin(bp) ? `${bank} ${bpTxt(bp)}/12m${fin(age) && age > OLD_H ? ` (${Math.round(age / 24)} days old)` : ''}` : `${bank}: no pricing`;
   const dk = fin(b) ? `desk ${biasTxt(b)}` : 'desk: no bias';
-  const rel = market?.status !== 'priced' || !fin(bp) || !fin(b) ? '' : Math.abs(bp) < LITTLE_BP ? ' (little priced)' : b === 0 ? ' (no side)' : Math.sign(b) === Math.sign(bp) ? ' (same side)' : ' (leans against)';
-  const wk = week?.pricingW1Bp == null ? '' : ` · 1w ${bpTxt(week.pricingW1Bp)}${week.flag === 'unmoved' ? ', desk unmoved' : week.deskMoved ? ', desk moved' : ''}`;
+  const rel = { with: ' (fits the gap to other banks)', against: ' (against the gap to other banks)', mixed: ' (pricing does not settle it)', little: ' (little gap to other banks)', flat: ' (no side)' }[gap?.kind] ?? '';
+  const wk = week?.pricingW1Bp == null || (fin(age) && age > OLD_H) ? '' : ` · 1w ${bpTxt(week.pricingW1Bp)}${week.flag === 'unmoved' ? ', desk unmoved' : week.flag === 'opposite' ? ', desk moved the other way' : week.deskMoved ? ', desk moved' : ''}`;
   return `${mk} · ${dk}${rel}${wk}`;
 }

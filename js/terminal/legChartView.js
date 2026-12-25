@@ -105,7 +105,7 @@ export async function mountLegChart(root = document) {
     const need = [...new Set(st.overlays.flatMap(id => neededLegs(P(id))))].filter(n => !legCache[n]);
     const res = await Promise.allSettled(need.map(async n => {
       const j = await jget(`/api/cog-chart/leg?name=${encodeURIComponent(n)}`);
-      legCache[n] = { m5: barsFromColumns(j.m5), m15: barsFromColumns(j.m15), h1: j.h1 ? barsFromColumns(j.h1) : null };
+      legCache[n] = { m5: barsFromColumns(j.m5), m15: barsFromColumns(j.m15), h1: j.h1 ? barsFromColumns(j.h1) : null, warning: j.warning ?? null };
     }));
     res.forEach((r, i) => { if (r.status === 'rejected') failed[need[i]] = r.reason?.message ?? 'failed'; });
     try {
@@ -139,7 +139,8 @@ export async function mountLegChart(root = document) {
     if (fit) chart.timeScale().fitContent();
     $('sh').textContent = `${sh > 0 ? '+' : ''}${sh} bars = ${(sh * (TF_SEC[st.tf] ?? 0) / 3600).toFixed(2)} h (drawn only)`;
     $('sl').value = Math.max(-96, Math.min(96, sh));
-    if (candles.length) $('note').textContent = `${st.asset} ${st.tf} · ${candles.length} bars.${bad.length ? ` No data for: ${bad.join(', ')} on this timeframe${Object.keys(failed).length ? ` (${Object.entries(failed).map(([k, v]) => `${k}: ${v}`).join('; ')})` : ''}.` : ''} Description only: shifting moves what is drawn, never a number.`;
+    const warns = [...new Set(st.overlays.flatMap(id => neededLegs(P(id)).map(n => legCache[n]?.warning).filter(Boolean)))];      // the server says when a yield line has only its official daily closes
+    if (candles.length) $('note').textContent = `${st.asset} ${st.tf} · ${candles.length} bars.${bad.length ? ` No data for: ${bad.join(', ')} on this timeframe${Object.keys(failed).length ? ` (${Object.entries(failed).map(([k, v]) => `${k}: ${v}`).join('; ')})` : ''}.` : ''} ${warns.length ? `One value a day, so little to compare on this timeframe (${warns.join('; ')}). ` : ''}Description only: shifting moves what is drawn, never a number.`;
   }
   const cur = () => shifts[st.active] ?? 0;
   const setShift = n => { shifts[st.active] = Math.max(-500, Math.min(500, n | 0)); draw(false); };

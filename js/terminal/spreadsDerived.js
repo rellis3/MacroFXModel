@@ -20,7 +20,7 @@ export const DERIVED = [
   row('rrp', 'Reverse-repo balance ($bn)', 'rates', 'rate', '$bn'), row('netliq', 'Net liquidity ($bn)', 'rates', 'rate', '$bn'),
   row('nzdjpy', 'NZD/JPY', 'fx', 'ratio', '', false), row('chfjpy', 'CHF/JPY', 'fx', 'ratio', '', false), row('cadusd', 'CAD in US dollars (1 / USD/CAD)', 'fx', 'ratio', '', false),
   row('rv21', 'S&P 500 realised vol (21 sessions)', 'vol', 'ratio', '%', false), row('vrp', 'VIX minus realised vol (points)', 'vol', 'rate', 'pts', false),
-  row('sbcorr', 'Stock-bond correlation (60 sessions)', 'other', 'rate', '', false),
+  row('sbcorr', 'Stocks v 10-year yield correlation (60 sessions)', 'other', 'rate', '', false),
 ];
 export const DERIVED_BY_KEY = Object.fromEntries(DERIVED.map(d => [d.key, d]));
 /** One lookup for a series key: the bundle's own table first, then the added ones. */

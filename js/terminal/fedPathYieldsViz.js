@@ -124,7 +124,7 @@ ${ribbon(yPath, a, yPathR, a, 'var(--pur)', '', 0.5)}${ribbon(yRest, b, yRestR, 
 <rect x="${X1}" y="${f(yRestR)}" width="${Rw}" height="${f(b)}" rx="2" fill="var(--gold)"><title>the rest ${bp(w.remainder)}</title></rect>
 <text x="${X0 - Rw - 8}" y="${f(y0 + total / 2 + 4)}" text-anchor="end" font-size="12" fill="var(--tx)" font-family="var(--mono)">2Y ${bp(w.y2)}</text>
 <text x="${X1 + Rw + 8}" y="${f(yPathR + a / 2 + 4)}" font-size="11.5" fill="var(--tx)" font-family="var(--mono)">futures path ${bp(w.path)}${w.share != null ? ` · ${Math.round(w.share * 100)}%` : ''}</text>
-<text x="${X1 + Rw + 8}" y="${f(yRestR + b / 2 + 4)}" font-size="11.5" fill="var(--tx2)" font-family="var(--mono)">${opp ? 'offset' : 'term premium etc.'} ${bp(w.remainder)}</text></g>`;
+<text x="${X1 + Rw + 8}" y="${f(yRestR + b / 2 + 4)}" font-size="11.5" fill="var(--tx2)" font-family="var(--mono)">${opp ? 'offset' : 'not explained'} ${bp(w.remainder)}</text></g>`;
   });
   return `<svg class="fpy-svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:820px" role="img" aria-label="The 2-year yield move split into the part the priced fed funds path accounts for and the rest">${body}</svg><div class="fpy-leg"><span>one scale for all rows: ribbon thickness is the size in bp</span><span>a dashed pale ribbon means the rest moved the opposite way (an offset)</span></div>`;
 }

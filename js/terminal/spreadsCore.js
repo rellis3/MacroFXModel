@@ -10,6 +10,7 @@ import { seriesMeta, zgapSeries } from './spreadsDerived.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { PAIRS, GENERAL_EV } from './spreadsLibrary.js';
 import { TEMPLATES, legsOf } from './spreadsTemplates.js';
+import { spreadsPast, standing, groupMoves } from './boardHistory.js';
 
 export const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const SHORT_SESSIONS = 1000;         // under about four years of closes is a short record
@@ -67,6 +68,8 @@ export function buildSeries(bundle, def) {
   return { dates: d, vals: v };
 }
 
+/** A line's day-to-day changes laid on the bundle's dates (null where it has none), so lines with different gaps can be compared. */
+const onRows = (s, dates) => { const m = new Map(s.dates.map((d, i) => [d, i ? s.vals[i] - s.vals[i - 1] : null])); return dates.map(d => m.get(d) ?? null); };
 const quantile = (sorted, q) => { const i = (sorted.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo); };
 /** Where a value sits in a sorted history, 0..1 (ties count half). */
 export function percentileIn(sorted, x) {
@@ -223,14 +226,16 @@ export const generalEvidence = (book = DESK_EVIDENCE) => evidenceFor(GENERAL_EV,
 
 // ── the stories strip ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** The most stretched readings across the stories, at most `perStory` from any one story so a single theme cannot fill the strip. Never a pair whose data is stale. */
-export function storiesNow(rank, n = 6, perStory = 2) {
+export function storiesNow(rank, n = 6, perStory = 2, dates = null) {
   const seen = {}, out = [], used = new Set();
   const line = r => `${r.pair.short} is at the ${nth(r.pct)} percentile of its ${years(r.n)}, ${mark(r.side)}${r.short ? ' (a short record)' : ''}.`;
   const add = r => { out.push({ id: r.id, story: r.story, row: r, text: line(r) }); used.add(r.id); seen[r.story] = (seen[r.story] ?? 0) + 1; };
   for (const r of rank.rows) { if (out.length >= n) break; if (r.stale || r.side === 'mid' || (seen[r.story] ?? 0) >= perStory) continue; add(r); }
   for (const r of rank.rows) { if (out.length >= Math.min(3, n)) break; if (!r.stale && !used.has(r.id)) add(r); }
-  const live = rank.rows.filter(r => !r.stale), outer = live.filter(r => r.side !== 'mid').length;
-  return { items: out, outer, total: live.length, chance: Math.round(live.length * 0.2) };
+  const live = rank.rows.filter(r => !r.stale), far = live.filter(r => r.side !== 'mid'), outer = far.length;
+  // against the board's own past days, not "a fifth by chance": the pairs share legs and trend, so far more than a fifth sit in the outer tenths on most days
+  const past = dates ? standing(outer, spreadsPast(live.map(r => r.series), dates)) : null;
+  return { items: out, outer, total: live.length, past, groups: dates ? groupMoves(Object.fromEntries(far.map(r => [r.id, onRows(r.series, dates)]))).length : null };
 }
 
 // ── the scatter and its replay ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────

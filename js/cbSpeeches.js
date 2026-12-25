@@ -186,7 +186,9 @@ export function mergeLog(log = [], entries = [], { keep = 400 } = {}) {
   return [...by.values()].sort((a, b) => String(b.date ?? b.at).localeCompare(String(a.date ?? a.at))).slice(0, keep);
 }
 
-const label = d => (d == null ? 'no speeches' : d >= DRIFT_BIG ? 'much more hawkish' : d >= DRIFT_LEAN ? 'leaning hawkish' : d <= -DRIFT_BIG ? 'much more dovish' : d <= -DRIFT_LEAN ? 'leaning dovish' : 'in line');
+/** Below this many speeches the drift is one or two people's view, not the bank's: the label says how many instead of "much more". */
+export const DRIFT_MIN = 3;
+const label = (d, n = DRIFT_MIN) => (d != null && n < DRIFT_MIN && Math.abs(d) >= DRIFT_LEAN ? `${n === 1 ? 'one speech' : `${n} speeches`} only: more ${d > 0 ? 'hawkish' : 'dovish'}` : d == null ? 'no speeches' : d >= DRIFT_BIG ? 'much more hawkish' : d >= DRIFT_LEAN ? 'leaning hawkish' : d <= -DRIFT_BIG ? 'much more dovish' : d <= -DRIFT_LEAN ? 'leaning dovish' : 'in line');
 /**
  * Per-bank speaker drift. statements: { CCY: { score, meetingDate, regime } } (server _loadCbSentiment shape).
  * Speeches before the last statement are left out (the statement already supersedes them).
@@ -203,7 +205,7 @@ export function speakerDrift(log = [], statements = {}, now, { days = 30, halfLi
     }
     const avg = wsum > 0 ? +(sacc / wsum).toFixed(2) : null, drift = wsum > 0 && Number.isFinite(st?.score) ? +(acc / wsum).toFixed(2) : null;
     banks[s.bank] = { bank: s.bank, ccy: s.ccy, statement: st ? { score: st.score ?? null, date: st.meetingDate ?? null, regime: st.regime ?? null } : null,
-      speeches: rows.length, weight: +wsum.toFixed(2), speechAvg: avg, drift, label: label(drift), big: drift != null && Math.abs(drift) >= DRIFT_BIG,
+      speeches: rows.length, weight: +wsum.toFixed(2), speechAvg: avg, drift, label: label(drift, rows.length), big: drift != null && Math.abs(drift) >= DRIFT_BIG,
       latest: rows.slice(0, 4).map(e => ({ date: e.date?.slice(0, 10), speaker: e.speaker, tier: e.tier, score: e.score, delta: e.delta, headline: e.headline, url: e.url })) };
   }
   return { banks, params: { days, halfLifeDays, minRelevance, big: DRIFT_BIG, lean: DRIFT_LEAN },

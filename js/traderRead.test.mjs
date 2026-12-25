@@ -1,5 +1,5 @@
 // Tests for js/traderRead.js.   node js/traderRead.test.mjs
-import { zOf, followThrough, twoClocks, crowdedExposed, newsVsPrice, checklist, storyByWindow } from './traderRead.js';
+import { zOf, followThrough, twoClocks, crowdedExposed, newsVsPrice, checklist, storyByWindow, moveRank, linkRanks, STORY_MIN } from './traderRead.js';
 import { evaluateChain, CHAIN_NODES } from './macroChain.js';
 let failures = 0;
 const ok = (n, c, e = '') => { console.log(`  ${c ? '✓' : '✗ FAIL'} ${n}${e ? '  ' + e : ''}`); if (!c) failures++; };
@@ -22,6 +22,17 @@ console.log('follow-through');
   ok('two or more FX/rates markets past their band is "followed"', f.verdict === 'followed' && f.moved >= 2);
   ok('a small stock move is "quiet", nothing to test', followThrough(V({ nq: 0.1, dxy: 2 }), 1).verdict === 'quiet');
   ok('it is about size: the sign of the FX move does not matter', followThrough(V({ nq: big, dxy: -0.5, usdjpy: 0.9 }), 1).verdict === 'followed'); }
+
+console.log('how unusual a move is');
+{ const pts = Array.from({ length: 300 }, (_, i) => ({ date: `d${i}`, value: 100 + (i % 2 ? 1 : 0) * (1 + (i % 10) / 10) })), n = CHAIN_NODES.vix.unit === 'pct' ? CHAIN_NODES.nq : CHAIN_NODES.vix;
+  const v = { pts, delta: 50, last: 1 };
+  ok('a move bigger than every past one ranks 1, a zero move 0', moveRank(v, n, 1) === 1 && moveRank(v, n, 1, 0) === 0);
+  ok('a short record is not ranked', moveRank({ pts: pts.slice(0, 20), delta: 50 }, n, 1) === null);
+  const L = [{ id: 'x', a: { key: 'vix', delta: 50 }, b: { key: 'nq', delta: 0 } }];
+  ok('a link is ranked on its quieter end', linkRanks(L, { vix: v, nq: v }, 1).x === 0 && !('x' in linkRanks(L, { vix: v }, 1)));
+  const links = evaluateChain(V({ oil: 4 * CHAIN_NODES.oil.floor, bei: 3 * CHAIN_NODES.bei.floor }));
+  ok('with series: an ordinary window has no story; without them the old rule stands', storyByWindow({ 20: links }, {}, { 20: {} }).byWin[20] === null);
+  ok('the bar is set so an ordinary day has no story', STORY_MIN >= 0.9 && !!storyByWindow({ 20: links }).byWin[20]); }
 
 console.log('two clocks');
 { const s = V({ dxy: 0.5, gold: 2 }), l = V({ dxy: -2, gold: 5 });

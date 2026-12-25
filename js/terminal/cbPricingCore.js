@@ -223,14 +223,18 @@ export function bankPricing(meta, { futures = null, boe = null, boeSince = null,
     const hAt = Date.parse(String(hist.asOf ?? '')), hPol = num(hist.policy ?? pr);
     if (fin(hAt)) {
       const hb = { kind: hist.kind ?? b.kind, rungs: (hist.kind ?? b.kind) === '3m' ? withExpiry(hist.rungs, raw.rungs) : hist.rungs };
-      since = diffBy(rows, futuresRows(meta, hb, { policy: hPol, dates, all: calendar, at: hAt }));
+      // the old strip is solved with every meeting that was still ahead of it, the one just held included: without it a quarterly strip has nowhere to put
+      // that meeting's move and hands it to the next one (25 Dec 2026: ECB 4 Feb read -32bp since the meeting, -8bp with 17 Dec in)
+      const then = datesOf([...datesOf(calendar).filter(d => d > iso(hAt) && d <= iso(now)), ...dates]);
+      since = diffBy(rows, futuresRows(meta, hb, { policy: hPol, dates: then, all: calendar, at: hAt }));
     }
   }
   const out = rows.map(r => ({ ...r, w1Bp: w1[r.date] ?? null, sinceBp: since[r.date] ?? null }));
   if (b.kind === '3m') base.notes.push('quarterly contracts: the move by each quarter-end is firm; how it splits between two meetings in one quarter is a reading');
   return { ...base, status: 'priced', meetings: out,
     source: { label: `${raw.source ?? 'short-rate futures'}${futures?.rebuilt ? ' (rebuilt from /api/cb-expectations)' : ''}`, kind: b.kind, asOf: futures?.asOf ?? null, ageH: ageHours(futures?.asOf, now), laptop: true },
-    history: { w1: weekAgo.length ? { asOf: null } : null, since: Object.keys(since).length ? { asOf: hist.asOf } : null } };
+    // the day of the week-ago close as the pull recorded it (it takes the first close at least six days back, so not always seven)
+    history: { w1: weekAgo.length ? { asOf: raw.rungs.map(r => r?.dateWeekAgo).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(String(d))).sort().at(-1) ?? null } : null, since: Object.keys(since).length ? { asOf: hist.asOf } : null } };
 }
 
 /** The 12-month figure: bp priced by the last meeting within about a year. */

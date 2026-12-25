@@ -84,6 +84,39 @@ export function staleWords(s) {
   return m ? gapPhrase({ id: m[1], status: m[2], ageH: m[3] != null ? Number(m[3]) : null }) : prettyFeed(s);
 }
 
+// ───────────────────────────────────────────── what a point can be used for ─────────────────────────────────────────────
+// (review 2026-12-25) The analysts give every point a mark up or down, also the ones that only say how far a market may travel: all four Nasdaq points of
+// 24 Dec were gamma, range and implied-vol facts drawn as tailwinds. Those are size facts and carry no direction here. The stored marks are not changed.
+const SIZE_BY = new Set(['options_oi', 'vol_iv', 'levels_structure']);
+const SIZE_RE = /\b(?:long|short|negative|positive) gamma\b|\bgamma\b|\bsign flip\b|\bdealer(?:s)?\b.*\bhedg|\biv\s?\/\s?(?:sigma|rv|hv)\b|\bivrv\b|\bimplied[- ]vol|\bATR\b|\b(?:expected|reali[sz]ed) ranges?\b|\brange lines?\b|\bvol(?:atility)? percentile\b/i;
+const SIDED_RE = /\brisk reversals?\b|\bskew(?:ed)?\b/i;
+/** Does this point say how far a market may move and not which way? */
+export const isSizePoint = (analystId, claim) => SIZE_BY.has(analystId) && SIZE_RE.test(String(claim ?? '')) && !SIDED_RE.test(String(claim ?? ''));
+const CCY_FIG = /\b(USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD|gilts?|bunds?|JGBs?|treasur(?:y|ies))\b[^.;,\d]{0,24}[+−-]?\d/gi;
+/** A table read out: figures for three or more countries with no word on what they do to anything. */
+export function isListPoint(claim) {
+  const s = String(claim ?? ''), who = new Set([...s.matchAll(CCY_FIG)].map(m => m[1].toUpperCase().replace(/S$/, '')));
+  return who.size >= 3 && !/\bfavou?r|\bsupport|\bweigh(?:s|ed)? on\b|\bpush(?:es|ed)?\b|\bweak(?:er|est)? spot\b/i.test(s);
+}
+/**
+ * cardDrivers() output, ready to be read: size points moved out to `size` (they carry no direction), lists marked, each analyst's net summed over what is
+ * left, and how many of the points are the same dollar view. The desk run and every stored number stay as they are.
+ */
+export function directional(x) {
+  if (!x?.analysts) return x;
+  const size = [], analysts = [];
+  for (const a of x.analysts) {
+    const pts = [];
+    for (const p of a.points ?? []) (isSizePoint(a.id, p.claim) ? size.push({ ...p, by: a.id }) : pts.push(isListPoint(p.claim) ? { ...p, list: true } : p));
+    if (pts.length) analysts.push(pts.length === a.points.length ? { ...a, points: pts } : { ...a, points: pts, net: pts.reduce((s, p) => s + p.push, 0), forN: pts.filter(p => p.side === 'for').length, againstN: pts.filter(p => p.side === 'against').length });
+  }
+  analysts.sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
+  const all = analysts.flatMap(a => a.points), dollar = all.filter(p => p.via?.length && p.via.every(v => /^USD leg|^the dollar/.test(v))).length;
+  return { ...x, analysts, size, net: analysts.reduce((s, a) => s + a.net, 0), dollar, points: all.length };
+}
+/** One line when most of the points are the dollar seen by several analysts, else ''. */
+export const dollarLine = x => (x?.dollar >= 3 && x.dollar * 2 >= x.points ? `${x.dollar === x.points ? `All ${x.points}` : `${x.dollar} of the ${x.points}`} points are about the dollar alone. Read them as one view on the dollar, not as ${x.dollar} separate reasons.` : '');
+
 // ───────────────────────────────────────────── words from scores ─────────────────────────────────────────────
 
 /** A net push on the market -> { word, cls, strength }. Push > 0 favours a higher price (tailwind), < 0 a lower one (headwind). */

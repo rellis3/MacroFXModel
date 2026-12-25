@@ -68,7 +68,7 @@ export function fciHtml(p) {
   const rows = (p.regions ?? []).map(r => {
     const cells = keys.map(k => {
       const x = (r.parts ?? []).find(q => q.key === k);
-      if (!x?.held) return `<td class="n muted" style="font-size:11px" title="${esc(x?.why ?? 'no series')}">no series</td>`;
+      if (!x?.held) return `<td class="n muted" style="font-size:11px" title="${esc(x?.why ?? 'no series')}">${/did not load/.test(x?.why ?? '') ? 'did not load' : 'no series'}</td>`;
       const t = `${x.source}${x.asOf ? `; last ${x.asOf}` : ''}${fin(x.value) ? `; reading ${x.value}` : ''}; z ${sg(x.z, 2)}${x.why ? `; ${x.why}` : ''}`;
       return `<td class="n mono ${x.inIndex ? tone(x.contribution, 'dn', 'up', 0.15) : 'muted'}" title="${esc(t)}">${x.inIndex ? sg(x.contribution, 2) : '–'}</td>`;
     }).join('');
@@ -77,7 +77,7 @@ export function fciHtml(p) {
   }).join('');
   return `<div class="card"><div class="ch"><span class="lbl">${esc(title)}</span><span class="r muted" style="${S}">z-scores against three years · daily</span></div>
 <div class="scroll"><table><thead><tr><th>Region</th><th class="n">Index</th><th class="n">1w</th><th class="n">1m</th><th class="n" title="parts in the index of the six">Parts</th>${keys.map(k => `<th class="n" title="contribution to the index (its z divided by the parts in the index); hover a cell for the series and its date">${PART_SHORT[k]}</th>`).join('')}<th>1 year</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p class="muted" style="${S};margin:6px 0 0"><b>How it is built.</b> ${esc(p.method ?? '')} Red = tighter than usual, green = easier. ${esc(p.caveat ?? '')}</p></div>`;
+<p class="muted" style="${S};margin:6px 0 0"><b>How it is built.</b> ${esc(p.method ?? '')} Red = tighter than usual, green = easier. Two of the six parts are government yields, so higher yields alone read as tighter; the Chicago Fed's index, built on funding, credit and leverage, can say the opposite. A part that did not load is left out, which moves that region's index with no change in conditions. ${esc(p.caveat ?? '')}</p></div>`;
 }
 
 // ── 3. Taylor rule ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

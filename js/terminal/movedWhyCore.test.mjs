@@ -235,7 +235,7 @@ test('a quiet day says so: movers under z 1 are not ranked as news, pending yiel
   // a day with real movers: they lead, the ordinary ones wait behind "show all", and the long form keeps everything under a divider
   const busy = { ...quiet, unusual: 2, movers: [mk('EURUSD', -2.4, { causes: [real, flat] }), mk('GOLD', 1.3), ...quiet.movers] };
   const b = movedWhyHtml(busy, { max: 5, maxCauses: 2 }), bOpen = b.slice(0, b.indexOf('class="mw-more"'));
-  assert.ok(!/Nothing unusual/.test(b)); assert.match(b, /2 unusual<\/span>/);
+  assert.ok(!/Nothing unusual/.test(b)); assert.match(b, /2 past an ordinary day's move<\/span>/);
   assert.equal((bOpen.match(/class="mw-row"/g) ?? []).length, 2); assert.ok(!/mw-ord/.test(bOpen));
   assert.match(bOpen, /USD Core CPI/); assert.match(bOpen, /1 other item printed that session with no reaction/);
   const w = movedWhyHtml(busy, { max: 0 });

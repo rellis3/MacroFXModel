@@ -75,6 +75,23 @@ export function chainVals(inputs = {}, win = 20) {
 /** The evaluated chain for one window. */
 export function chainLinks(inputs, win = 20) { return evaluateChain(chainVals(inputs, win), undefined, undefined, win); }
 
+/**
+ * How many broken links this board usually shows, counted the same way on its own past days (the last `n` sessions the page holds data for), so a count of breaks
+ * is read against an ordinary day and not against none. null on the live window or a short history. { n, mid, lo, hi, none, text(broken) }.
+ */
+export function usualBreaks(inputs, win = 20, { n = 45 } = {}) {
+  if (win === 'live') return null;
+  const days = (inputs?.ohlc?.nq ?? []).map(p => p.date), got = [];
+  const cut = (x, d) => { if (!Array.isArray(x)) return Object.fromEntries(Object.entries(x ?? {}).map(([k, v]) => [k, cut(v ?? [], d)])); let i = x.length; while (i > 0 && String(x[i - 1]?.date) > d) i--; return x.slice(Math.max(0, i - 60), i); };
+  for (let i = days.length - 2; i > 60 && got.length < n; i--) {
+    const d = days[i], links = chainLinks({ fred: cut(inputs.fred, d), ohlc: cut(inputs.ohlc, d), intl: cut(inputs.intl, d), extra: cut(inputs.extra, d), crack: cut(inputs.crack ?? [], d) }, win), b = links.filter(l => l.verdict === 'broken').length;
+    if (b + links.filter(l => l.verdict === 'holding').length) got.push(b);
+  }
+  if (got.length < 20) return null;
+  const s = [...got].sort((a, b) => a - b), q = p => s[Math.round(p * (s.length - 1))], mid = q(0.5), lo = q(0.1), hi = q(0.9), none = got.filter(x => !x).length / got.length;
+  return { n: got.length, mid, lo, hi, none, text: b => `Breaks are ordinary: over the last ${got.length} sessions there were ${mid} on the middle day (${lo} to ${hi} on most) and none on ${Math.round(none * 100)}% of days. ${b > hi ? `${b} is more than usual.` : b < lo ? `${b} is fewer than usual.` : `${b} is a usual count.`}` };
+}
+
 /** The 10Y's move split by the Kim-Wright model into term premium and the expected path (bp). */
 export function termPremiumSplit(fred, win = 20) {
   const tp = fred?.tp10, fy = fred?.fy10; if (!Array.isArray(tp) || !tp.length || !Array.isArray(fy) || !fy.length || win === 'live') return null;
@@ -202,7 +219,7 @@ export function chainSnapshot({ links, vals, win, policy = null, events = [], se
     '  Written from the Desk Terminal: the macro-moves strip, the risk board and the currency-strength row were not sent.'].filter(Boolean).join('\n');
   const evs = (events ?? []).filter(e => /high/i.test(e.impact ?? '') && e.ms > now - 3 * 3600e3 && e.ms < now + 48 * 3600e3).sort((a, b) => a.ms - b.ms).slice(0, 6)
     .map(e => { const h = Math.round((e.ms - now) / 3600e3); return `  ${e.country} ${e.event}${e.estimate != null && e.estimate !== '' ? ` (consensus ${e.estimate})` : ''} -- ${h < 0 ? `${-h}h ago` : h === 0 ? 'now' : `in ${h}h`}`; }).join('\n') || null;
-  const pol0 = policy ? `  2Y ${policy.twoYear}% vs policy rate ${policy.policyRate}% (${fmt(policy.gapBp)}bp): roughly ${Math.abs(policy.movesPriced ?? 0).toFixed(1)} ${policy.direction === 'cuts' ? 'cuts' : policy.direction === 'hikes' ? 'hikes' : 'moves'} already priced` : null;
+  const pol0 = policy ? `  2Y ${policy.twoYear}% vs policy rate ${policy.policyRate}% (${fmt(policy.gapBp)}bp): a yield gap, term premium included, not a count of moves priced (that is the futures path)` : null;
   // the Fed path against the yields (js/fedPathYieldsCore.js chainLine): a rule-built sentence over THIS window, "priced" not forecast
   const pol = [pol0, fedPath ? `  FED FUTURES PATH, ${win}-day: ${fedPath}` : null].filter(Boolean).join('\n') || null;
   return { asOf: new Date(now).toISOString(), window: win, moved: null, chain: chainForPrompt(links, win) || null, ratesSplit: null, policy: pol, assets: assets || null, risk: null, equities: null, setups, ccy: null, divergences: null, caveats, events: evs, evidence: null };

@@ -12,7 +12,7 @@ const bp = v => (fin(v) ? `${sgn(v)}${Math.abs(Math.round(v))}bp` : '–');
 const tone = v => (!fin(v) || Math.abs(v) < 0.5 ? '' : v > 0 ? 'up' : 'dn');
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dm = (d, ref) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d ?? '')); return m ? `${+m[3]} ${MON[+m[2] - 1]}${ref && String(ref).slice(0, 4) !== m[1] ? ` ${m[1]}` : ''}` : ''; };
-const FLAG_TXT = { unmoved: 'repriced, desk unmoved', moved: 'repriced, desk moved' };
+const FLAG_TXT = { unmoved: 'repriced, desk unmoved', moved: 'repriced, desk moved with it', opposite: 'repriced, desk moved the other way' };
 
 /** The one line on a currency's card. '' with no payload or no row. */
 export function ccyLineHtml(p, ccy) {
@@ -25,7 +25,7 @@ export function ccyLineHtml(p, ccy) {
 function rowHtml(r, flag, ref) {
   const m = r.market ?? {}, d = r.desk, w = r.week ?? {};
   const mk = m.status === 'priced'
-    ? `<span class="mono ${tone(m.m12?.bp)}" title="bp priced by the ${E(m.bank)} meeting of ${E(m.m12?.date ?? '')}, against today's policy rate">${bp(m.m12?.bp)}/12m</span>${fin(r.relUsdBp) ? ` <span class="muted mono" title="12-month pricing less the Fed's: what the pair trades">${bp(r.relUsdBp)} vs Fed</span>` : ''}`
+    ? `<span class="mono ${tone(m.m12?.bp)}" title="bp priced by the ${E(m.bank)} meeting of ${E(m.m12?.date ?? '')}, against today's policy rate">${bp(m.m12?.bp)}/12m</span>${fin(r.relBasketBp) ? ` <span class="muted mono" title="12-month pricing less the average of the other priced banks">${bp(r.relBasketBp)} vs others</span>` : ''}${fin(r.relUsdBp) ? ` <span class="muted mono" title="12-month pricing less the Fed's: what the dollar pair trades">${bp(r.relUsdBp)} vs Fed</span>` : ''}${fin(m.source?.ageH) && m.source.ageH > 72 ? ` <span class="chip gold" title="the pricing on this row was last updated then">${Math.round(m.source.ageH / 24)} days old</span>` : ''}`
     : '<span class="muted">no pricing</span>';
   const dk = d && fin(d.bias) ? `<span class="mono ${tone(d.bias)}">desk ${sgn(d.bias)}${Math.abs(d.bias)}</span>` : '<span class="muted">desk: no bias</span>';
   const wk = fin(w.pricingW1Bp) ? `<span class="mono muted" title="${E(w.text)}">1w ${bp(w.pricingW1Bp)}</span>` : '';

@@ -125,7 +125,7 @@ export function storyContext({ funding = null, credit = null, basis = null } = {
     rules.push({ id: 'currencies', topic: 'the cross-currency basis or the cost of borrowing dollars offshore',
       trigger: /cross[- ]currency basis|offshore dollars?|dollars? offshore|dollar premium|borrowing dollars/i,
       needs: [[`which currency sets the "${basis.state}" label (the ${CCY_NAME[worst.ccy]})`, new RegExp(`\\b(?:${CCY_NAME[worst.ccy]}|most negative)\\b`, 'i')]],
-      note: `Cross-currency basis, in basis points: ${rows.map(r => `${CCY_NAME[r.ccy]} ${sgn(r.basis)}`).join(', ')}. Negative means dollars cost extra offshore. The board's "${basis.state}" label comes from the most negative, the ${CCY_NAME[worst.ccy]}.` });
+      note: `Cross-currency basis, in basis points: ${rows.map(r => `${CCY_NAME[r.ccy]} ${sgn(r.basis)}`).join(', ')}. Negative means dollars cost more through the forward, but the figure also holds the rate moves the market expects, so it is not on its own a sign of a dollar shortage. The board's "${basis.state}" label comes from the most negative, the ${CCY_NAME[worst.ccy]}.` });
   }
   return rules;
 }

@@ -44,6 +44,8 @@ const SPAN_SLACK = 3;
 const HORIZON_DAYS = 730;
 /** Below this the 2Y did not move enough to split; the sentence says so instead of dividing noise. */
 const MIN_2Y_BP = 2;
+/** The path is called unsteady, and not split, when stopping a contract or three earlier moves it by more than this. */
+const UNSTEADY_BP = 5;
 /** Past this many days the nightly laptop pull has missed at least a weekend. */
 const STALE_DAYS = 4;
 
@@ -91,9 +93,24 @@ export function avgPricedRate(strip, from, liquidDates, days = HORIZON_DAYS) {
 const pick = (arr, k) => arr?.find(x => x.k === k) ?? null;
 const chgOf = (row, span) => (row ? (span === 1 ? row.chg1d : span === 7 ? row.chg7d : row.chg28d) ?? null : null);
 
+/**
+ * The yields measured from the day the earlier strip was taken (the board's `recent` prints), so the path and the yields start on one date. The board's own
+ * 7-day change counts back from ITS last print: on 24 Dec 2026 that was 16 Dec (4.71) under a strip headed 17 Dec (4.81), and the 2Y read +15bp for +5bp.
+ * null when the board carries no dated prints or none on or before that day; the caller then falls back to the board's change.
+ */
+export function yieldsFrom(t2, t10, from) {
+  const at = (row, d) => (row?.recent ?? []).findLast(p => p[0] <= d && fin(p[1])) ?? null, last = row => row?.recent?.at(-1) ?? null;
+  const diff = row => { const a = at(row, from), b = last(row); return a && b && b[0] > a[0] ? { bp: +((b[1] - a[1]) * 100).toFixed(1), from: a[0], to: b[0] } : null; };
+  const y2 = diff(t2), y10 = diff(t10); if (!y2) return null;
+  let s2s10 = null;
+  if (y10) { const to = y2.to < y10.to ? y2.to : y10.to, b2 = at(t2, to), b10 = at(t10, to), a2 = at(t2, from), a10 = at(t10, from); s2s10 = +(((b10[1] - b2[1]) - (a10[1] - a2[1])) * 100).toFixed(1); }
+  return { y2: y2.bp, y10: y10?.bp ?? null, s2s10, from: y2.from, to: y2.to };
+}
+
 /** The December and the June meeting on a strip, as the priced rate after them. */
 function horizonRates(nowM, agoM, liquidDates) {
   const find = (mm) => nowM.find(m => m.meeting.slice(5, 7) === mm);
+  // a year without a December decision (2027 on this calendar) has no December row: a row is named by its own meeting, never by its place
   return [['by December', find('12')], ['by June', find('06')]].filter(([, m]) => m).map(([label, m]) => {
     const a = agoM?.find(x => x.meeting === m.meeting) ?? null;
     const i = nowM.indexOf(m);
@@ -104,7 +121,7 @@ function horizonRates(nowM, agoM, liquidDates) {
   });
 }
 
-const sgn0 = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v))}bp`;
+const sgn0 = v => { const r = Math.round(v); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}bp`; };
 const WINDOW_WORD = { 1: 'on the day', 5: 'on the week', 20: 'over the month' };
 
 /** The rule-built sentence for one window. No model, no direction claim: "priced", never "forecast". */
@@ -114,13 +131,14 @@ export function windowSentence(w) {
   const when = WINDOW_WORD[w.win] ?? `over ${label}`;
   if (!fin(y2)) return null;
   if (Math.abs(y2) < MIN_2Y_BP) {
-    return fin(path) ? `2Y barely moved ${when} (${sgn0(y2)}); the priced path moved ${sgn0(path)}.` : `2Y barely moved ${when} (${sgn0(y2)}).`;
+    return fin(path) ? `2Y barely moved ${when} (${sgn0(y2)}); the priced path ${w.unsteady ? `reads from ${sgn0(w.unsteady[0])} to ${sgn0(w.unsteady[1])} depending on which contract it stops at` : `moved ${sgn0(path)}`}.` : `2Y barely moved ${when} (${sgn0(y2)}).`;
   }
   if (!fin(path)) return `2Y ${sgn0(y2)} ${when}; the futures path was not available for the same span.`;
   const opposite = Math.sign(path) !== 0 && Math.sign(path) !== Math.sign(y2);
-  if (opposite) return `2Y ${sgn0(y2)} ${when}; the futures path moved the other way (${sgn0(path)}), so the move is term premium / inflation compensation, not the priced policy path.`;
-  if (Math.abs(path) > Math.abs(y2)) return `2Y ${sgn0(y2)} ${when}; the futures path alone is worth ${sgn0(path)}, more than the 2Y moved, so term premium / inflation compensation offset ${sgn0(remainder)}.`;
-  return `2Y ${sgn0(y2)} ${when}; the futures path accounts for ${sgn0(path)}, the rest (${sgn0(remainder)}) is term premium / inflation compensation.`;
+  if (w.unsteady) return `2Y ${sgn0(y2)} ${when}; the futures path reads from ${sgn0(w.unsteady[0])} to ${sgn0(w.unsteady[1])} depending on which contract it stops at, so it does not say how much of the move was policy.`;
+  if (opposite) return `2Y ${sgn0(y2)} ${when}; the futures path moved the other way (${sgn0(path)}), so the priced policy path does not explain the move.`;
+  if (Math.abs(path) > Math.abs(y2)) return `2Y ${sgn0(y2)} ${when}; the futures path alone is worth ${sgn0(path)}, more than the 2Y moved; the other ${sgn0(remainder)} is not explained by the strip.`;
+  return `2Y ${sgn0(y2)} ${when}; the futures path accounts for ${sgn0(path)}, the rest (${sgn0(remainder)}) is not explained by the strip.`;
 }
 
 // ── CORE BRAIN (2026-12-03): the Fed's per-meeting path from the core central-bank pricing store (js/core/cbPricing.js, /api/core/cb-pricing data.banks.USD),
@@ -140,7 +158,7 @@ export function zqFromCore(usd) {
   const first = +(+rows[0].rate - +rows[0].stepBp / 100).toFixed(4);
   const meetings = strip(rows.map(m => ({ meeting: m.date, rAfter: +m.rate })), first);
   const weekAgo = rows.every(m => fin(m.w1Bp)) && fin(Date.parse(String(asOf)))
-    ? { asOf: new Date(Date.parse(asOf) - 7 * DAY).toISOString(), meetings: strip(rows.map(m => ({ meeting: m.date, rAfter: +(+m.rate - +m.w1Bp / 100).toFixed(4) })), first) } : null;
+    ? { asOf: usd.w1AsOf ?? new Date(Date.parse(asOf) - 7 * DAY).toISOString(), meetings: strip(rows.map(m => ({ meeting: m.date, rAfter: +(+m.rate - +m.w1Bp / 100).toFixed(4) })), first) } : null;
   return { asOf, source: `${usd.source?.label ?? 'fed funds futures'} (core central-bank pricing store)`, core: true, meetings, weekAgo, ago: {}, agoWhy: CORE_AGO_WHY };
 }
 /** /api/fed-path with its zq strip replaced by the core's Fed path (banks = /api/core/cb-pricing data.banks). The Atlanta Fed windows are kept (another dataset). */
@@ -196,10 +214,15 @@ function fedPathYieldsOf({ fp, board, tp = null, now = Date.now() } = {}) {
     const horizons = horizonRates(nowM, agoM, liquidDates);
     const aNow = avgPricedRate(zq, asOfDate, liquidDates), aAgo = avgPricedRate(lb.strip, asOfDate, liquidDates);
     const path = aNow != null && aAgo != null ? +((aNow - aAgo) * 100).toFixed(1) : null;
+    // the last liquid rate is held flat to the end of the two years, so one odd quote at the end carries most of the average: the same sum stopped one, two or
+    // three contracts earlier has to say the same thing, else no split is given (24 Dec 2026, 1 day: +10bp to July, -0.2bp to June)
+    const alts = [path, ...[1, 2, 3].filter(k => liquid.length - k >= 2).map(k => { const cut = new Set(liquid.slice(0, -k).map(m => m.meeting)), x = avgPricedRate(zq, asOfDate, cut), y = avgPricedRate(lb.strip, asOfDate, cut); return x != null && y != null ? +((x - y) * 100).toFixed(1) : null; })].filter(fin);
+    const lo = Math.min(...alts), hi = Math.max(...alts), unsteady = alts.length > 1 && hi - lo > UNSTEADY_BP ? [lo, hi] : null;
+    const own = yieldsFrom(t2, t10, String(lb.strip.asOf).slice(0, 10)); if (own) Object.assign(base, { y2: own.y2, y10: own.y10 ?? base.y10, s2s10: own.s2s10 ?? base.s2s10, yFrom: own.from, yTo: own.to });
     const y2 = base.y2;
-    const remainder = fin(y2) && fin(path) ? +(y2 - path).toFixed(1) : null;
-    const w2 = { ...base, available: true, lagDays: lb.lagDays, agoAsOf: String(lb.strip.asOf).slice(0, 10), horizons, path, remainder,
-      share: fin(y2) && fin(path) && Math.abs(y2) >= MIN_2Y_BP ? +(path / y2).toFixed(2) : null };
+    const remainder = fin(y2) && fin(path) && !unsteady ? +(y2 - path).toFixed(1) : null;
+    const w2 = { ...base, available: true, lagDays: lb.lagDays, agoAsOf: String(lb.strip.asOf).slice(0, 10), horizons, path, remainder, ...(unsteady ? { unsteady } : {}),
+      share: fin(y2) && fin(path) && !unsteady && Math.abs(y2) >= MIN_2Y_BP ? +(path / y2).toFixed(2) : null };
     return { ...w2, sentence: windowSentence(w2) };
   });
 

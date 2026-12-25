@@ -44,9 +44,9 @@ test('readout, headline and card for each mode say what the data is, and say so 
   const hm = holdersModel(buildTicHolders(TABLE)), sm = stressModel({ ok: true, ageH: 60, state: 'normal', rows: [{ ccy: 'EUR', basis: -12.3, chg5d: -2 }] });
   const r = flowReadout('holders', hm, sm); assert.match(r.title, /WHO FUNDS AMERICA · 2026-09/); assert.ok(r.lines.some(l => /\$9\.20tn of US Treasuries held abroad/.test(l[0]))); assert.ok(r.lines.some(l => /holdings, not flows/.test(l[0])));
   assert.ok(r.lines.some(l => /cut most: China −\$100bn/.test(l[0])));
-  const s = flowReadout('stress', hm, sm); assert.ok(s.lines.some(l => /EUR −12bp · −2bp in 5 days · normal/.test(l[0]))); assert.ok(s.lines.some(l => /pulled 3 days ago/.test(l[0])));
+  const s = flowReadout('stress', hm, sm); assert.ok(s.lines.some(l => /EUR −12bp · −2bp in 5 days$/.test(l[0]))); assert.ok(s.lines.some(l => /pulled 3 days ago/.test(l[0])));
   assert.match(flowReadout('holders', { ok: false, why: 'x' }).lines[0][0], /x/); assert.match(flowReadout('stress', null, { ok: false, why: 'y' }).lines[0][0], /y/);
-  assert.deepEqual(flowHero('holders', hm), { value: '$9.20tn', label: 'US Treasuries held abroad, 2026-09' }); assert.deepEqual(flowHero('stress', null, sm), { value: '−12bp', label: 'the dearest route into dollars: EUR (normal)' });
+  assert.deepEqual(flowHero('holders', hm), { value: '$9.20tn', label: 'US Treasuries held abroad, 2026-09' }); assert.deepEqual(flowHero('stress', null, sm), { value: '−12bp', label: 'the most negative route into dollars: EUR, expected rate moves included' });
   assert.equal(flowHero('holders', { ok: false }), null); assert.equal(flowHero('rates'), null);
   const c = flowCard('holder', 'UNITED_KINGDOM', hm, sm); assert.match(c.title, /UNITED KINGDOM · HOLDER · CUSTODY CENTRE/); assert.equal(c.tone, 'up'); assert.ok(c.lines.some(l => l[1] === '+$200bn'));
   assert.match(c.foot, /custody centre/); assert.match(flowCard('holder', 'JAPAN', hm, sm).foot, /not flows/);

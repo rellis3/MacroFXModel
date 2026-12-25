@@ -4,7 +4,7 @@
  * colour). Same drawing language as the Fed path ribbon (js/terminal/fedPathYieldsViz.js): a gold glowing line for now, violet marks for earlier readings, a sweep that
  * is off under prefers-reduced-motion.
  *
- * Wording is "priced", never "forecast". Direction colours follow the Fed-path cards: a priced hike is red, a priced cut green. The card says how the numbers are made
+ * Wording is "priced", never "forecast". Direction colours follow the Fed-path cards: a priced hike is green, a priced cut red (one convention on every rates board). The card says how the numbers are made
  * and that the Bank's curve is smoothed, so one meeting blurs into its neighbours.
  */
 import { smooth } from './fedPathYieldsViz.js';
@@ -79,12 +79,12 @@ const chipRate = '<span class="chip ct-ev" title="What the market has priced fro
 /** The table: one row per meeting. */
 function table(doc, esc) {
   const rows = (doc.meetings ?? []).map(r => {
-    const cls = r.dir === 'hike' ? 'dn' : r.dir === 'cut' ? 'up' : '';
+    const cls = r.dir === 'hike' ? 'up' : r.dir === 'cut' ? 'dn' : '';
     const w = Math.max(2, Math.min(100, Math.round(r.pMove * 100)));
     const dl = k => (fin(r.ticks?.[k]) ? `${bp((r.levelPct - r.ticks[k]) * 100)}` : '–');
     const word = r.dir === 'hold' ? 'hold' : r.multi ? `${r.steps} steps` : `${r.dir} ${Math.round(r.pMove * 100)}%`;
     return `<tr><td class="mono">${esc(dayWord(r.date))}</td><td class="n mono muted">${r.daysAway}d</td><td class="n mono ${cls}">${bp(r.stepBp)}</td>
-<td class="n mono" style="min-width:150px"><span style="display:inline-block;height:8px;width:${w * 0.9}px;background:var(${r.dir === 'cut' ? '--up' : '--dn'});opacity:.55;border-radius:2px;vertical-align:middle;margin-right:6px"></span>${esc(word)}</td>
+<td class="n mono" style="min-width:150px"><span style="display:inline-block;height:8px;width:${w * 0.9}px;background:var(${r.dir === 'cut' ? '--dn' : '--up'});opacity:.55;border-radius:2px;vertical-align:middle;margin-right:6px"></span>${esc(word)}</td>
 <td class="n mono">${pct2(r.levelPct)}</td><td class="n mono muted">${dl('d1')}</td><td class="n mono muted">${dl('w1')}</td><td class="n mono muted">${dl('m1')}</td></tr>`;
   }).join('');
   return `<div class="scroll"><table><thead><tr><th>MPC meeting</th><th class="n">In</th><th class="n">Priced move</th><th class="n">Chance of one 25bp step</th><th class="n">Bank Rate after</th><th class="n">1 day</th><th class="n">1 week</th><th class="n">1 month</th></tr></thead><tbody>${rows}</tbody></table></div>`;

@@ -116,7 +116,7 @@ export function commodityFx({ ccy, basket, commodity, fx, fxInverted = false, no
   const c12 = chg(c, 12), f12 = chg(f, 12), gap = c12 != null && f12 != null ? c12 - f12 : null;
   return { ccy, basket, ok: true, asOf: c.at(-1).date, commodity3m: r2(chg(c, 3)), commodity12m: r2(c12), ccy3m: r2(chg(f, 3)), ccy12m: r2(f12), gap12m: r2(gap), corr36m: r2(corr),
     tracks: corr >= TRACK_CORR,
-    read: gap == null ? '' : Math.abs(gap) < 8 ? `${ccy} is moving roughly with its commodity basket`
+    read: gap == null ? '' : Math.abs(gap) < 8 ? (corr < TRACK_CORR ? `${ccy} and its commodity basket are within ${Math.abs(gap).toFixed(1)}pp over a year, but month to month they have not moved together (3-year corr ${corr.toFixed(2)})` : `${ccy} is moving roughly with its commodity basket`)
       : corr < TRACK_CORR ? `${ccy} has ${gap > 0 ? 'lagged' : 'run ahead of'} its commodity basket by ${Math.abs(gap).toFixed(1)}pp over a year, but it has not tracked the basket (3-year corr ${corr.toFixed(2)}), so the gap is not read as cheap or rich`
       : gap > 0 ? `${ccy} has lagged its commodity basket by ${gap.toFixed(1)}pp over a year: cheap against its exports (description, untested as a signal)` : `${ccy} has run ${(-gap).toFixed(1)}pp ahead of its commodity basket over a year: rich against its exports (description, untested as a signal)`,
     spark: { commodity: c.slice(-36).map(x => x.value), ccy: f.slice(-36).map(x => x.value) } };

@@ -80,7 +80,7 @@ export function tileHtml(b, beige = null) {
 <div class="score"><b>${esc(sg(r.score))}</b><small>tone, ${b.id === 'beige' ? 'Beige Book' : 'last statement'} · ${changeHtml(b.change) || 'no earlier read to compare'}</small></div>
 <div style="margin:6px 0 2px">${toneBar(r.score)}</div>
 ${r.headline ? `<p style="margin:8px 0 0;font-size:13px">${esc(r.headline)}</p>` : ''}
-${r.vote ? `<p style="margin:6px 0 0"><span class="lbl">vote</span> <b class="mono">${esc(r.vote)}</b>${r.voteNote ? ` <span class="muted">· ${esc(r.voteNote)}</span>` : ''}</p>` : (b.id === 'beige' ? '' : `<p class="muted" style="margin:6px 0 0;font-size:12px">No vote published for this bank.</p>`)}
+${r.vote ? `<p style="margin:6px 0 0"><span class="lbl">vote</span> <b class="mono">${esc(r.vote)}</b>${r.voteNote ? ` <span class="muted">· ${esc(r.voteNote)}</span>` : ''}</p>` : (b.id === 'beige' ? '' : `<p class="muted" style="margin:6px 0 0;font-size:12px">${['ecb', 'boc', 'snb'].includes(b.id) ? 'No vote published for this bank.' : r.voteNote ? `<span class="lbl">vote</span> ${esc(r.voteNote)}` : 'No vote in the stored read of this statement.'}</p>`)}
 ${dimsHtml(r.dims)}
 ${r.whatChanged ? `<p class="muted" style="margin:10px 0 0;font-size:12px"><b>What changed:</b> ${esc(r.whatChanged)}</p>` : ''}${TT.stripHtml(b, { beige })}${foot}</div>`;
 }

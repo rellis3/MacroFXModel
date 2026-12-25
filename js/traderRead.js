@@ -3,7 +3,7 @@
  * The method is the eight questions and the named patterns in education/podcast_transcripts/HOW_THEY_THINK.md
  * (The Macro Trading Floor, decoded). The Desk Terminal's Trader's Read tab draws it (js/terminal/traderReadView.js).
  *
- * WHAT IT ADDS TO THE NEWSLETTER'S "IDEA OF THE DAY" (js/macroIdea.js, used here unchanged for the story):
+ * WHAT IT ADDS TO THE NEWSLETTER'S "IDEA OF THE DAY" (js/macroIdea.js; the story here is the most UNUSUAL link rather than a broken one first):
  *   - the story on every chain window (live, 1, 5, 20 days), so a day whose story differs from the month's shows it;
  *   - four checks the hosts run that change every day:
  *       follow-through (E05 V)      did FX and rates move with a big stock move, or is it a liquidation?
@@ -36,15 +36,29 @@ const moveText = (vals, key) => {
   return `${s}${Math.abs(v.delta).toFixed(n.dp ?? 1)}${n.unit === 'pct' ? '%' : n.unit === 'bp' ? 'bp' : n.unit === 'pt' ? ' pt' : ''}`;
 };
 
-/** The idea (js/macroIdea.js) on each window. linksByWin: { live?, 1, 5, 20: evaluated chain links }. */
-export function storyByWindow(linksByWin = {}, ctx = {}) {
+/** How unusual a move is for this market: the share of its own past moves over the same window that were smaller (0..1), or null with under 40 of them. */
+export function moveRank(v, node, win = CHAIN_WINDOW_DAYS, delta = v?.delta) {
+  const p = (v?.pts ?? []).filter(x => num(x?.value)), k = win === 'live' ? 1 : win; if (!node || !num(delta) || p.length < k + 40) return null;
+  let n = 0, less = 0; const d = Math.abs(delta);
+  for (let i = Math.max(k, p.length - 500); i < p.length; i++) { const a = p[i - k].value, b = p[i].value, m = node.unit === 'pct' ? (a ? (b / a - 1) * 100 : null) : node.unit === 'bp' ? (b - a) * 100 : b - a; if (!num(m)) continue; n++; if (Math.abs(m) < d) less++; }
+  return n >= 40 ? less / n : null;
+}
+/** { linkId: rank of its quieter end }, on the two ends as the link measured them (one common end date). A link with an end that cannot be ranked is left out. */
+export function linkRanks(links = [], vals = {}, win = CHAIN_WINDOW_DAYS) {
+  const out = {}; for (const l of links) { const r = [l.a, l.b].map(e => (e ? moveRank(vals[e.key], CHAIN_NODES[e.key], win, e.delta) : null)); if (r.every(num)) out[l.id] = Math.min(...r); }
+  return out;
+}
+/** Both ends must have moved more than on STORY_MIN of that market's own past windows; under it there is no story, which is the usual state of a day. */
+export const STORY_MIN = 0.9;
+/** The idea (js/macroIdea.js) on each window. linksByWin: { live?, 1, 5, 20: evaluated chain links }; valsByWin: the node moves behind them, with their series. */
+export function storyByWindow(linksByWin = {}, ctx = {}, valsByWin = null) {
   const out = {};
   for (const [w, links] of Object.entries(linksByWin)) {
     if (!links?.length) continue;
     const win = w === 'live' ? 'live' : Number(w);
-    out[w] = buildIdea({ ...ctx, links, window: win });
+    out[w] = buildIdea({ ...ctx, links, window: win, ...(valsByWin?.[w] ? { rank: linkRanks(links, valsByWin[w], win), minRank: STORY_MIN } : {}) });
   }
-  const today = out[1] ?? out.live, month = out[20];
+  const today = 1 in out ? out[1] : out.live, month = out[20];
   return { byWin: out, shifted: !!(today && month && today.storyId !== month.storyId) };
 }
 
@@ -131,7 +145,7 @@ export function newsVsPrice(recent = [], { nowMs = null, days = 14 } = {}) {
   const fought = rel.filter(r => r.call === 'price fought the news');
   const line = !rel.length ? `No clear surprise (|z| of at least ${CLEAR_Z}) in the last ${days} days to judge.`
     : fought.length ? `${fought.length} of ${rel.length} clear surprises in the last ${days} days saw price go the other way from what history says: ${fought.slice(0, 3).map(r => `${r.event} (${r.direction ?? ''} by ${Math.abs(r.z).toFixed(1)}σ)`).join(', ')}. When news is clear and price won't follow, the hosts read that as already priced.`
-    : `All ${rel.length} clear surprises in the last ${days} days moved price the way history says: the market is still reacting to news.`;
+    : `None of the ${rel.length} clear surprises in the last ${days} days was fought by price: ${rel.filter(r => r.with > r.against).length} went the way history says, ${rel.filter(r => r.with <= r.against).length} barely moved it or were mixed.`;
   return { pts, releases: rel, fought: fought.length, line };
 }
 
@@ -149,7 +163,7 @@ export function checklist({ idea = null, links = [], ft = null, clocks = null, c
     st(2, idea.weakest === 'broken' ? 'broken' : 'watch', idea.weakest),
     st(3, share == null ? 'none' : share >= 0.6 ? 'ok' : share >= 0.4 ? 'watch' : 'broken', share == null ? 'no data' : `${holding}/${judged.length} holding`),
     st(4, !crowd || !crowd.rows?.length ? 'none' : crowd.pressed ? 'watch' : 'ok', !crowd?.rows?.length ? 'no report' : crowd.crowded ? `${crowd.crowded} crowded` : 'nothing crowded'),
-    st(5, news?.fought ? 'watch' : ft?.verdict === 'contained' ? 'watch' : 'ok', news?.fought ? `${news.fought} fought the news` : ft?.verdict === 'contained' ? 'no follow-through' : 'price reacting'),
+    st(5, news?.fought || ft?.verdict === 'contained' ? 'watch' : news?.releases?.length || ['followed', 'partial'].includes(ft?.verdict) ? 'ok' : 'none', news?.fought ? `${news.fought} fought the news` : ft?.verdict === 'contained' ? 'no follow-through' : news?.releases?.length || ['followed', 'partial'].includes(ft?.verdict) ? 'price reacting' : 'nothing to judge'),
     st(6, ahead.length ? 'watch' : 'ok', ahead.length ? `${ahead.length} in 48h` : 'clear 48h'),
     // its own answer (the horizon), not the two-clocks check's count, which has its own card
     st(7, 'info', idea.horizon ?? 'the horizon'),

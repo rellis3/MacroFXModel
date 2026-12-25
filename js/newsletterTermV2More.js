@@ -10,6 +10,7 @@ import * as P from './newsletterTermV2Prose.js';
 import * as G from './newsletterTermV2Svg.js';
 import { groupOf } from './deskPack.js';
 import { cardDrivers } from './terminal/cardExplain.js';
+import { directional } from './terminal/humanDrivers.js';
 import { priceRead } from './liveLayerCore.js';
 import { questionFor } from './questionOfDay.js';
 import { QUESTIONS } from './questionBank.js';
@@ -121,7 +122,7 @@ export function rangeTables(run, tiles = []) {
   for (const [g, label] of RANGE_GROUPS) {
     const rows = Object.entries(inst).filter(([n, v]) => groupOf(n) === g && v?.levels?.up?.p50 != null && v.levels.down?.p50 != null && fin(v.levels.open)).map(([n, v]) => ({ name: n, lv: v.levels, tag: tag[n] ?? null }));
     if (!rows.length) continue;
-    let up = 0, dn = 0; for (const r of rows) { const net = cardDrivers(run, r.name, { cap: 11 }).net; if (net > 0) up++; else if (net < 0) dn++; }
+    let up = 0, dn = 0; for (const r of rows) { const net = directional(cardDrivers(run, r.name, { cap: 11 })).net; if (net > 0) up++; else if (net < 0) dn++; }
     out.push({ g, label, rows, line: `Across the ${rows.length} ${label.toLowerCase()} markets the analysts' points lean ${up} tailwind, ${dn} headwind${rows.length - up - dn ? `, ${rows.length - up - dn} neutral` : ''}.` });
   }
   return out.length ? out : null;

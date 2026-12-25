@@ -11,8 +11,10 @@
 import { metaFor, SECTORS } from './insightSeries.js';
 import { analyse, change } from './unusualCore.js';
 
-export const ASSET_BASKET = ['spx', 'nq', 'r2k', 'de30', 'uk100', 'jp225', 'dxy', 'eurusd', 'usdjpy', 'gbpusd', 'audusd', 'us2y', 'us10y', 'tips', 'hy', 'vix', 'move', 'gold', 'silver', 'copper', 'oil', 'natgas', 'btc'];
-export const CORR_BASKET = ['spx', 'nq', 'r2k', 'dxy', 'us10y', 'tips', 'hy', 'vix', 'gold', 'oil', 'copper', 'btc', 'eurusd', 'usdjpy'];
+export const ASSET_BASKET = ['spx', 'nq', 'r2k', 'de30', 'uk100', 'jp225', 'dxyIce', 'eurusd', 'usdjpy', 'gbpusd', 'audusd', 'us2y', 'us10y', 'tips', 'hy', 'vix', 'move', 'gold', 'silver', 'copper', 'oil', 'natgas', 'btc'];
+/** An older saved bundle may lack the ICE dollar index: the broad one then stands in, under its own name. */
+const held = (keys, S) => keys.map(k => (k === 'dxyIce' && !S?.dxyIce ? 'dxy' : k)).filter(k => Array.isArray(S?.[k]));
+export const CORR_BASKET = ['spx', 'nq', 'r2k', 'dxyIce', 'us10y', 'tips', 'hy', 'vix', 'gold', 'oil', 'copper', 'btc', 'eurusd', 'usdjpy'];
 export const WIN_SHORT = 20, WIN_LONG = 120;
 const fin = v => v != null && Number.isFinite(+v);
 
@@ -38,22 +40,27 @@ const fisher = r => 0.5 * Math.log((1 + Math.min(0.999, Math.max(-0.999, r))) / 
  * The correlation matrix for `keys`: cells[i][j] = { r20, r120, n20, n120, dz, moved } (moved = the 20 session value differs from the 120 session one by more than the noise).
  * `noise` is the 95% threshold on the Fisher z difference for these window lengths (about 0.51 for 20 vs 120).
  */
-export function corrMatrix(bundle, keys = CORR_BASKET, { short = WIN_SHORT, long = WIN_LONG } = {}) {
+export function corrMatrix(bundle, keys = CORR_BASKET, { short = WIN_SHORT, long = WIN_LONG, end = (bundle?.dates?.length ?? 0) - 1, moves = null } = {}) {
   const dates = bundle?.dates ?? [], series = bundle?.series ?? {};
-  const have = keys.filter(k => Array.isArray(series[k]));
-  const mv = Object.fromEntries(have.map(k => [k, dailyMoves(series[k], metaFor(k).kind)]));
-  const end = dates.length - 1, noise = 1.96 * Math.sqrt(1 / (short - 3) + 1 / (long - 3));
+  const have = held(keys, series);
+  const mv = moves ?? Object.fromEntries(have.map(k => [k, dailyMoves(series[k], metaFor(k).kind)]));
+  const bar = (a, b) => 1.96 * Math.sqrt(1 / (a - 3) + 1 / (b - 3)), noise = bar(short, long);   // each pair is held to the bar for the days IT has: some legs share only 15 of the 20
   const cells = have.map((a, i) => have.map((b, j) => {
     if (i === j) return { r20: 1, r120: 1, n20: short, n120: long, dz: 0, moved: false };
     const s = corr(mv[a], mv[b], short, end), l = corr(mv[a], mv[b], long, end);
     if (!s || !l) return null;
     const dz = fisher(s.r) - fisher(l.r);
-    return { r20: s.r, r120: l.r, n20: s.n, n120: l.n, dz, moved: Math.abs(dz) > noise };
+    return { r20: s.r, r120: l.r, n20: s.n, n120: l.n, dz, moved: Math.abs(dz) > bar(s.n, l.n) };
   }));
   const pairs = [];
   for (let i = 0; i < have.length; i++) for (let j = i + 1; j < have.length; j++) if (cells[i][j]) pairs.push({ a: have[i], b: have[j], ...cells[i][j] });
   const flagged = pairs.filter(p => p.moved).sort((x, y) => Math.abs(y.dz) - Math.abs(x.dz));
-  return { keys: have, cells, pairs, flagged, noise, expectedByChance: pairs.length * 0.05, asOf: dates[end] ?? null, short, long };
+  return { keys: have, cells, pairs, flagged, noise, asOf: dates[end] ?? null, short, long };
+}
+/** How many pairs the board flagged on past days (one every five sessions, each with the rows up to that day only), scaled to today's number of pairs. */
+export function corrPast(bundle, rows, keys = CORR_BASKET, pairs = null) {
+  const have = held(keys, bundle?.series), moves = Object.fromEntries(have.map(k => [k, dailyMoves(bundle.series[k], metaFor(k).kind)]));
+  return rows.map(end => { const c = corrMatrix(bundle, keys, { end, moves }); return c.pairs.length ? c.flagged.length * (pairs ?? c.pairs.length) / c.pairs.length : null; });
 }
 /** The correlation said in words: strength and sign, never a direction call. */
 export function corrWords(r) {
@@ -65,8 +72,7 @@ export function corrWords(r) {
 export function returnsGrid(bundle, keys = ASSET_BASKET) {
   const dates = bundle?.dates ?? [], series = bundle?.series ?? {}, refDate = bundle?.to ?? dates[dates.length - 1] ?? null;
   const rows = [];
-  for (const key of keys) {
-    if (!Array.isArray(series[key])) continue;
+  for (const key of held(keys, series)) {
     const a = analyse(key, dates, series[key], { refDate }); if (!a || a.tooShort) continue;
     rows.push({ key, label: a.label, group: a.group, go: a.go, stale: a.stale, to: a.to, moves: [1, 5, 20].map(k => a.moves[k] ?? null), last: a.lastFmt, kind: a.kind });
   }
