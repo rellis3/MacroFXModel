@@ -23,11 +23,23 @@ export function expectedReportDate(nowMs) {
 }
 
 /**
+ * When a report dated `reportDate` came out, ISO. releasedAt = when the CFTC's own record was written, used when it is believable (up to ten days after the date); else the rule:
+ * the Friday after, 20:30 UTC. Null without a date.
+ */
+export function releaseAt(reportDate, releasedAt = null) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(reportDate ?? ''))) return null;
+  const d = Date.parse(`${reportDate}T00:00:00Z`), r = Date.parse(releasedAt ?? '');
+  if (r > d && r - d <= 10 * DAY) return new Date(r).toISOString();
+  return new Date(d + (((5 - new Date(d).getUTCDay() + 7) % 7) || 7) * DAY + 20.5 * 3.6e6).toISOString();
+}
+
+/**
  * Should the cached payload be recomputed? Yes when a newer report should exist than the one cached, but never more often than `minGapMs`:
  * after a US holiday the CFTC publishes on the Monday, and without the gap every request in between would hit the CFTC for nothing.
  */
-export function cotCacheIsStale({ cachedReportDate, cachedAtMs, nowMs, minGapMs = 6 * 3.6e6 }) {
+export function cotCacheIsStale({ cachedReportDate, cachedAtMs, nowMs, minGapMs = 6 * 3.6e6, sourceDate = null }) {
   if (!cachedReportDate) return false;                             // no date to compare: leave the old seven-day rule alone
+  if (sourceDate && sourceDate > cachedReportDate) return true;    // the CFTC lists a newer report: holiday weeks publish early (21 December 2026's came out on Wednesday the 23rd)
   if (nowMs - cachedAtMs < minGapMs) return false;
   return expectedReportDate(nowMs) > cachedReportDate;
 }

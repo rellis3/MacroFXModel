@@ -7,6 +7,7 @@
 // Pure: no fetch, no clock (now is passed in). The server (server.js _pcTick) reads, stores KV published_check_v1 and tells the owner; GET /api/published-check.
 // Tested in js/jarvis/publishedCheck.test.mjs.
 import { contradictions, editorParts, issueLine } from './helixConsistency.js';
+import { boardClosed, sessionBefore } from '../marketCalendars.js';
 
 export const KV_KEY = 'published_check_v1';
 const fin = Number.isFinite, ISO = /\b20\d{2}-\d{2}-\d{2}\b/;
@@ -19,16 +20,42 @@ export function readerParts(e) {
     ...secs.flatMap(s => s.items.filter(i => i.figure?.label).map(i => [`label in ${s.id}`, i.figure.label]))].filter(p => typeof p[1] === 'string' && p[1].trim());
 }
 
+/** What the programme SAID and the Editor's page does not show (the lead, the story, the scenes under a written chapter): the video carries these words. */
+export function spokenParts(e) {
+  const s = e?.story ?? {}, arr = v => (Array.isArray(v) ? v : [v]);
+  return [...arr(e?.standfirst).map(t => ['standfirst', t]), ...arr(e?.lead).map(t => ['lead', t]), ['story', s.say], ...(s.stories ?? []).map(x => ['story', x?.text]),
+    ...(e?.sections ?? []).flatMap(x => (x.items ?? []).map(i => [`scene ${x.id}`, i.text]))].filter(p => typeof p[1] === 'string' && p[1].trim());
+}
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAY_DATE = new RegExp(`\\b(${DAYS.join('|')}),? (?:the )?(\\d{1,2})(?:st|nd|rd|th)? (?:of )?(${MONTHS.join('|')})\\b`, 'g');
+/** A weekday that is not that date's ("Tuesday 16 December", a Wednesday): the year is the one that puts the date nearest the issue. */
+export function wrongWeekday(text, date) {
+  for (const m of String(text ?? '').matchAll(DAY_DATE)) {
+    const near = [-1, 0, 1].map(k => Date.UTC(+date.slice(0, 4) + k, MONTHS.indexOf(m[3]), +m[2], 12)).sort((a, b) => Math.abs(a - Date.parse(date)) - Math.abs(b - Date.parse(date)))[0], is = DAYS[new Date(near).getUTCDay()];
+    if (is !== m[1]) return `"${m[0]}" is a ${is}`;
+  }
+  return null;
+}
+/** On a day everything is shut, a line that looks ahead but names the last session ("the outlook for Thursday", said on Friday 25 December). */
+export function aheadInThePast(text, date) {
+  if (!boardClosed(date)) return null; const last = DAYS[new Date(`${sessionBefore(date)}T12:00:00Z`).getUTCDay()];
+  return new RegExp(`\\b(?:outlook for|to watch on|the rest of|still to come(?: on)?|ahead on) ${last}\\b`, 'i').exec(String(text ?? ''))?.[0] ?? null;
+}
+
 /** The faults on one issue: [{ id, text }]. held = /api/core/macro-series/points; facts = the day's core facts, or null when too much time has passed to hold live words against them. */
 export function checkPage(e, { held = null, facts = null } = {}) {
-  const out = [], parts = readerParts(e), add = (id, text) => out.push({ id, text });
+  const out = [], parts = readerParts(e), add = (id, text) => (out.some(x => x.id === id) ? null : out.push({ id, text })), said = [...parts, ...spokenParts(e)];
   if (!e?.editor) add('plain', 'it is showing its plain version: the Editor\'s words are missing');
   for (const [key, c] of Object.entries(e?.charts?.series ?? {})) {
     const due = (held?.series?.[key]?.points ?? []).filter(p => fin(p[1]) && p[0] < e.date).at(-1);
     if (due && c.lastDate < due[0]) add(`chart:${key}`, `the ${c.name ?? key} chart stops at ${c.last} on ${c.lastDate}; the core holds ${due[1]} for ${due[0]}`);
   }
   for (const [where, t] of parts) if (ISO.test(t)) add(`date:${where}`, `a raw date in ${where}: "${t.slice(0, 80)}"`);
-  if (facts) for (const x of contradictions(parts, facts)) add(`core:${x.kind}:${x.where}`, issueLine(x));
+  for (const [where, t] of said) {
+    const w = e?.date ? wrongWeekday(t, e.date) : null, a = e?.date ? aheadInThePast(t, e.date) : null;
+    if (w) add(`weekday:${where}`, `a wrong weekday in ${where}: ${w}`); if (a) add(`ahead:${where}`, `a line about what comes next names the last session in ${where}: "${a}"`);
+  }
+  if (facts) for (const x of contradictions(said, facts)) add(`core:${x.kind}:${x.where}`, issueLine(x));
   return out;
 }
 
@@ -42,6 +69,9 @@ export function checkReaders(core, readers, { tol = 0.011 } = {}) {
   }
   return out;
 }
+
+/** The positioning report, from /api/cot-source: a fault only while the CFTC lists a newer one than we serve. [] otherwise. */
+export const checkCot = s => (s?.state === 'ours-behind' ? [{ id: 'behind:cot', text: `positioning is the ${s.held} report; the CFTC has published ${s.atSource}` }] : []);
 
 /** The issue that should be out by now and is not: morning by 08:45, evening by 22:15, Monday to Friday, London. null when nothing is late. min = London minutes past midnight, dow 0 = Sunday. */
 export function missingIssue(ids, { date, min, dow }) {

@@ -95,15 +95,16 @@ export function parkinson(ranges) {
  * CHEAP OR DEAR from core oi and the Range Book: [{ key, name, iv, rv, ratio, rr, term, dte, label }]; ratio = implied / realised. label: 'dear' (ratio >= 1.25),
  * 'cheap' (<= 0.8), else 'fair'. label = names, ranges = the edition's rangesBlock.
  */
-export function optionsBlock(oi, ranges, label = k => k) {
+/** ivrv = the desk's own reading (helixConsistency ivrvFacts): the row takes it where it exists, so the table and the story say one number. own: true = no desk reading, the nearest-expiry sum. */
+export function optionsBlock(oi, ranges, label = k => k, ivrv = null) {
   const O = dataOf(oi)?.markets ?? {}, R = Object.fromEntries((ranges?.rows ?? []).map(x => [x.key, x]));
   const rows = [];
   for (const [ok, o] of Object.entries(O)) {
-    const key = OI_TO_KEY[ok]; if (!key || !o || o.dataWarning || !fin(o.atmIV) || o.atmIV <= 0) continue;
-    const rv = parkinson(R[key]?.spark); if (!fin(rv) || rv <= 0) continue;
-    const ratio = o.atmIV / rv;
-    rows.push({ key, name: label(key), iv: r(o.atmIV, 1), rv: r(rv, 1), ratio: r(ratio, 2), rr: fin(o.riskReversal) ? r(o.riskReversal, 2) : null, term: o.termShape ?? null, dte: fin(o.dte) ? o.dte : null,
-      label: ratio >= 1.25 ? 'dear' : ratio <= 0.8 ? 'cheap' : 'fair' });
+    const key = OI_TO_KEY[ok], desk = ivrv?.rows?.[key] ?? null; if (!key || !o || (!desk && (o.dataWarning || !fin(o.atmIV) || o.atmIV <= 0))) continue;
+    const iv = desk?.iv ?? o.atmIV, rv = desk?.rv ?? parkinson(R[key]?.spark); if (!fin(rv) || rv <= 0) continue;
+    const ratio = desk?.ratio ?? iv / rv;
+    rows.push({ key, name: label(key), iv: r(iv, 1), rv: r(rv, 1), ratio: r(ratio, 2), ...(ivrv && !desk ? { own: true } : {}), rr: fin(o.riskReversal) ? r(o.riskReversal, 2) : null, term: o.termShape ?? null, dte: fin(o.dte) ? o.dte : null,
+      label: desk?.rich || ratio >= 1.25 ? 'dear' : ratio <= 0.8 ? 'cheap' : 'fair' });
   }
   rows.sort((a, b) => b.ratio - a.ratio);
   return rows.length ? { asOf: Object.values(O).find(o => o?.oiAsOf)?.oiAsOf ?? null, rows } : null;

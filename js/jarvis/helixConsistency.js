@@ -154,14 +154,15 @@ export function gradeFactsFromCalls(env) {
  * The day's core facts. Each input is the core's own answer (an envelope, the credit board, the public book); a missing one leaves its fact null and its
  * check is then skipped. Returns { v, date, risk, credit, ranges, rates, grades, strength?, size?, nqRates?, jobs? }.
  */
-export function coreFacts({ date = null, risk = null, credit = null, vf = null, rates = null, ccy = null, book = null, biasCall = null, size = null, nqRates = null, jobs = null, oi = null, now = null } = {}) {
+export function coreFacts({ date = null, risk = null, credit = null, vf = null, rates = null, ccy = null, book = null, biasCall = null, size = null, nqRates = null, jobs = null, oi = null, dailyRead = null, now = null } = {}) {
+  const ivrv = ivrvFacts(dailyRead);
   const flips = flipFacts(oi);
   const sz = size?.ok && size.data?.line ? { line: `${size.data.line}. ${size.data.words}`, on: size.data.on, n: size.data.n, stale: !!size.stale } : null;
   const st = strengthFact(ccy);
   const nq = nqRates?.ok && !nqRates.stale && nqRates.data?.line ? { line: `${nqRates.data.line}.`, sharePct: nqRates.data.sharePct, date: nqRates.data.date } : null, jb = jobsFacts(jobs, now);
   const shut = boardClosed(date), closed = shut ? {} : closedMarkets(date), last = shut ? WDAYS[new Date(`${sessionBefore(date)}T12:00:00Z`).getUTCDay()] : null;
   return { v: CONSISTENCY_VERSION, date, ...(Object.keys(closed).length ? { closed } : {}), ...(shut ? { boardClosed: { ...shut, lastDay: last[0].toUpperCase() + last.slice(1) } } : {}), risk: riskFact(risk), credit: creditFact(credit), ranges: rangeFacts(vf), rates: ratesFacts(rates), grades: gradeFacts(book) ?? gradeFactsFromCalls(biasCall),
-    ...(st && !shut ? { strength: st } : {}), ...(flips ? { flips } : {}), ...(sz ? { size: sz } : {}), ...(nq ? { nqRates: nq } : {}), ...(jb.length ? { jobs: jb } : {}) };
+    ...(st && !shut ? { strength: st } : {}), ...(flips ? { flips } : {}), ...(ivrv ? { ivrv } : {}), ...(sz ? { size: sz } : {}), ...(nq ? { nqRates: nq } : {}), ...(jb.length ? { jobs: jb } : {}) };
 }
 const FLIP_PAIR = { NQ: 'NAS100_USD', SPX500: 'SPX500_USD', US2000: 'US2000_USD', US30: 'US30_USD', GOLD: 'XAU/USD', EURUSD: 'EUR/USD', GBPUSD: 'GBP/USD', USDJPY: 'USD/JPY', AUDUSD: 'AUD/USD', USDCAD: 'USD/CAD', USDCHF: 'USD/CHF' };
 /** The price where each market's one gamma read switches side (/api/core/oi, js/gammaState.js): { NQ: 27381, ... }; null when none is held. */
@@ -170,6 +171,16 @@ export function flipFacts(env) {
   for (const [k, p] of Object.entries(FLIP_PAIR)) if (fin(M[p]?.gamma?.switchPrice)) out[k] = M[p].gamma.switchPrice;
   return Object.keys(out).length ? out : null;
 }
+/**
+ * What options charge against what the market has done, one figure per market (/api/daily-read: implied vol over the last 20 daily closes' realised vol):
+ * { asOf, rows: { USDJPY: { ratio: 1.606, iv, rv, rich } } }; null when none is held.
+ */
+export function ivrvFacts(d) {
+  const day = Object.keys(d?.days ?? {}).sort().at(-1), rows = {};
+  for (const r of d?.days?.[day]?.setup?.rows ?? []) if (r?.sym && fin(r.ivrv) && r.ivrv > 0 && fin(r.iv)) rows[r.sym] = { ratio: r.ivrv, iv: r.iv, rv: r.iv / r.ivrv, rich: !!r.rich, source: r.ivSource ?? null };
+  return Object.keys(rows).length ? { asOf: day, rows } : null;
+}
+const ivrvLine = V => `Implied volatility against realised (the last 20 daily closes): ${Object.entries(V.rows).map(([k, x]) => `${k} ${x.ratio.toFixed(2)} times${x.rich ? ' (rich)' : ''}`).join(', ')}.`;
 export const JOBS_DAYS = 3;
 /** The employment reports that printed in the last three days, from /api/jobs-read ({ countries: { US: [{ at, text, score, word, ccy }] } }): [{ ccy, date, line }], newest first. [] without a clock. */
 export function jobsFacts(payload, now = null) {
@@ -209,7 +220,7 @@ export function factsPrompt(facts, { published = true } = {}) {
   if (facts.risk?.line) L.push(`- Risk: the only risk word you may use is the core's. Say it as: "${facts.risk.line}" Never call the market risk-on or risk-off unless that sentence does. Today's session colour, if you want it, is said separately and named as today so far ("today so far equities are down 1.2 typical moves"), never as a risk word.`);
   else if (facts.risk) L.push('- Risk: the core withholds its risk state this morning. Do not call the market risk-on, risk-off or neutral.');
   if (facts.risk?.vix) L.push(`- VIX: "${vixFactLine(facts)}" No other VIX level for the latest close, and always with its date.`);
-  if (facts.boardClosed) L.push(`- MARKETS ARE CLOSED TODAY: ${facts.boardClosed.line} There is no session to describe: give no market a move, range, opening or forecast for today, this morning or so far. Every price and move is ${facts.boardClosed.lastDay}'s and is said as ${facts.boardClosed.lastDay}'s ("gold closed ${facts.boardClosed.lastDay} up 0.4 percent"). Say near the start that it is ${facts.boardClosed.name} and the markets are shut. A scheduled economic release may still be named.`);
+  if (facts.boardClosed) L.push(`- MARKETS ARE CLOSED TODAY: ${facts.boardClosed.line} There is no session to describe: give no market a move, range, opening or forecast for today, this morning or so far. Every price and move is ${facts.boardClosed.lastDay}'s and is said as ${facts.boardClosed.lastDay}'s ("gold closed ${facts.boardClosed.lastDay} up 0.4 percent"). Say near the start that it is ${facts.boardClosed.name} and the markets are shut. A scheduled economic release may still be named. Never write that EVERY figure is ${facts.boardClosed.lastDay}'s: prices are, but a dollar index, a credit spread, a funding rate or a positioning report keeps its own date.`);
   else for (const l of closedLines(facts)) L.push(`- Closed today: ${l} Give that market no range, move or opening for today.`);
   if (facts.credit?.line) L.push(`- Credit: either do not mention credit, or include this sentence word for word and add no description of your own (no "tight", "wide", "widening", "improving"): "${facts.credit.line}"`);
   const rl = rangeLine(facts.ranges); if (rl) L.push(`- Ranges: a day's expected high-to-low range is the forecast median day range, with its date, and no other figure. ${rl}`);
@@ -218,6 +229,8 @@ export function factsPrompt(facts, { published = true } = {}) {
   if (facts.rates?.us) L.push(`- US yields and the curve (no other figure for these): ${yieldsLine(facts.rates)} The percentile is of the window named and no longer one.`);
   if (facts.strength?.line) L.push(`- Currency strength today: "${facts.strength.line}" Name a strongest or a weakest currency for today only as this does; where it names none, say there is no clear leader or leave it out.`);
   if (L.length) L.push('- Dealer gamma: say where positions sit, never what hedging does to price (damps, amplifies, pins, holds): tested, and it is null outside the S&P 500; on the S&P 500 the honest form is that long gamma has coincided with quieter days.');
+  if (facts.ivrv) L.push(`- Options against movement: "${ivrvLine(facts.ivrv)}" No other figure is "times realised": a ratio to the day's forecast is another quantity and is left out.`);
+  if (facts.flips) L.push(`- Gamma flips (where the modelled sign changes; no other figure): ${Object.entries(facts.flips).map(([k, v]) => `${k} ${v >= 1000 ? Math.round(v).toLocaleString('en-GB') : v >= 100 ? v.toFixed(2) : v.toFixed(4)}`).join(', ')}.`);
   if (facts.size?.line) L.push(`- Bigger-day signals (tested, size only, never which way): "${facts.size.line}"${facts.size.stale ? ' The closes are old: say so or leave it out.' : ''} Say how many are on, with the date of the closes, or leave the topic out; none on is not a forecast of a quiet day.`);
   if (facts.nqRates?.line) L.push(`- Rates and the Nasdaq (context, never tested as a signal; the Nasdaq only, no other index): "${facts.nqRates.line}" Do not explain a Nasdaq move by rates against this line.`);
   for (const j of facts.jobs ?? []) L.push(`- Jobs report, ${j.ccy} (printed ${j.date}): "${j.line}" The score runs from -1, weaker than forecast, to +1, stronger: it describes the report as a whole, not what markets do next. If the report is mentioned, say it as this read does, mixed parts included.`);
@@ -441,9 +454,24 @@ function vixIssues(s, facts) {
 }
 // THE GAMMA FLIP is the core's one switch price (2026-12-24: 27,821 in the text, 27,381 in the levels table). The words round the figure ("just above") go with it, so the sentence does.
 function flipIssues(s, facts) {
-  const m = facts.flips ? /\bgamma flip\b(?:(?!\bwalls?\b|\bbetween\b)[^.;\d]){0,30}?(\d[\d,]*(?:\.\d+)?)/i.exec(s) : null; if (!m) return [];
-  const k = marketsIn(s, Object.keys(facts.flips)), v = Number(m[1].replace(/,/g, '')); if (k.length !== 1 || !(v > 0) || Math.abs(v / facts.flips[k[0]] - 1) <= 0.003) return [];
-  return [{ kind: 'flip', market: k[0], found: `gamma flip ${m[1]}`, core: `the ${k[0]} gamma flip is ${facts.flips[k[0]]}`, fix: null }];
+  if (!facts.flips || !/\b(?:gamma|dealers?)\b/i.test(s)) return [];
+  const keys = Object.keys(facts.flips), whole = marketsIn(s, keys), out = [];
+  // "gamma flip at 27,529", and (25 December 2026) "with the sign flipping at 27,347.5", "flips at 7,269.7", "the sign changes at 161.59"
+  for (const m of s.matchAll(/\b(?:gamma flip|flip(?:s|ped|ping)?|sign (?:changes|changing))\b(?:(?!\bwalls?\b|\bbetween\b|\bflip)[^.;\d]){0,30}?(\d[\d,]*(?:\.\d+)?)(?!\d|\s*(?:%|percent|times|days?|sessions?|points?|expir))/gi)) {
+    // two markets in one sentence: the one named last before the figure, clause by clause
+    const near = whole.length > 1 ? s.slice(0, m.index).split(/,\s|\band\b/).reverse().map(c => marketsIn(c, keys)).find(k => k.length) ?? [] : whole;
+    const v = Number(m[1].replace(/,/g, '')), k = near.length === 1 ? near[0] : null; if (!k || !(v > 0)) continue;
+    const off = Math.abs(v / facts.flips[k] - 1); if (off <= 0.003 || off > 0.25) continue;      // far away it is another number, not this price
+    out.push({ kind: 'flip', market: k, found: `gamma flip ${m[1]}`, core: `the ${k} gamma flip is ${facts.flips[k]}`, fix: null });
+  }
+  return out.slice(0, 1);
+}
+// OPTIONS AGAINST REALISED is one figure per market (25 December 2026: 1.472 "times realised" in the story, 1.11 in the Letter's own table; the desk's reading was 1.606).
+function ivrvIssues(s, facts) {
+  if (!facts.ivrv || !/\bimplied|\boptions?\b/i.test(s) || !/\brealised|\brealized/i.test(s)) return [];
+  const m = /(\d+(?:\.\d+)?)\s*(?:times|×|x)\s+(?:(?:its|the|their|recent|recently)\s+)*(?:realised|realized)/i.exec(s), k = m ? marketsIn(s, Object.keys(facts.ivrv.rows)) : []; if (k.length !== 1) return [];
+  const want = facts.ivrv.rows[k[0]].ratio; if (agrees(m[1], want)) return [];
+  return [{ kind: 'ivrv', market: k[0], found: `${m[1]} times realised`, core: `${k[0]} implied is ${want.toFixed(2)} times realised`, fix: 'number', at: m.index, raw: m[1], to: want.toFixed(Math.min(2, dpOf(m[1]))) }];
 }
 // A MARKET THAT IS SHUT TODAY has no opening, range or move today (2026-12-24: "European trading has barely begun" and a DAX range with Frankfurt closed).
 const TODAY_CUE = /\b(?:today|this morning|this afternoon|this evening|so far|session|barely begun|open(?:s|ed|ing)?|forecast|day range|typical day|trading)\b/i, SHUT = /\b(?:closed|shut|holiday|no trading)\b/i;
@@ -518,7 +546,7 @@ const causeIssues = (s, strict) => ((strict ? storyLineClaims(s) === 'cause' : e
 
 /** Every contradiction in one sentence. st carries what the whole text has already said (the credit line quoted). */
 export function sentenceIssues(s, facts, st = {}) {
-  return [...riskIssues(s, facts), ...creditIssues(s, facts, st), ...rangeIssues(s, facts), ...ratesIssues(s, facts), ...strengthIssues(s, facts), ...vixIssues(s, facts), ...closedIssues(s, facts), ...flipIssues(s, facts), ...gammaIssues(s), ...convictionIssues(s, facts), ...callIssues(s, facts), ...readerIssues(s), ...causeIssues(s, !!st.strictCause)].filter(x => !st.skip?.includes(x.kind));
+  return [...riskIssues(s, facts), ...creditIssues(s, facts, st), ...rangeIssues(s, facts), ...ratesIssues(s, facts), ...strengthIssues(s, facts), ...vixIssues(s, facts), ...closedIssues(s, facts), ...flipIssues(s, facts), ...ivrvIssues(s, facts), ...gammaIssues(s), ...convictionIssues(s, facts), ...callIssues(s, facts), ...readerIssues(s), ...causeIssues(s, !!st.strictCause)].filter(x => !st.skip?.includes(x.kind));
 }
 
 /**

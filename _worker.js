@@ -15,6 +15,17 @@ import { cbFetch } from './js/core/cbDocs.js';
 import { webFetch } from './js/core/web.js';
 const _web = group => (url, init) => webFetch(url, init, { group });
 import { cotCacheIsStale } from './js/cotFreshness.js';
+// The CFTC's newest report date and when it was written, asked at most once an hour: a holiday week publishes on another day than Friday, so the calendar alone cannot say.
+let _cotNewest = { at: 0, date: null, releasedAt: null };
+async function cotNewest() {
+  if (Date.now() - _cotNewest.at < 3.6e6) return _cotNewest;
+  try {
+    const r = await fetch('https://publicreporting.cftc.gov/resource/gpe5-46if.json?$select=report_date_as_yyyy_mm_dd,:updated_at&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=1', { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+    const x = r.ok ? (await r.json())?.[0] : null, date = String(x?.report_date_as_yyyy_mm_dd ?? '').slice(0, 10);
+    _cotNewest = date ? { at: Date.now(), date, releasedAt: x[':updated_at'] ?? null } : { ..._cotNewest, at: Date.now() };
+  } catch { _cotNewest = { ..._cotNewest, at: Date.now() }; }      // no answer: the Friday rule stands
+  return _cotNewest;
+}
 import { viewCaps, mergeCaps } from './js/capsConfig.js';
 
 const CORS = {
@@ -2074,7 +2085,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
           if (cached) {
             try {
               const { ts, data } = JSON.parse(cached);
-              if (Date.now() - ts < 7 * 24 * 60 * 60 * 1000 && !cotCacheIsStale({ cachedReportDate: data?.reportDate, cachedAtMs: ts, nowMs: Date.now() })) {   // a newer CFTC report is out: recompute instead of serving last week's until the 7 days run out
+              if (Date.now() - ts < 7 * 24 * 60 * 60 * 1000 && !cotCacheIsStale({ cachedReportDate: data?.reportDate, cachedAtMs: ts, nowMs: Date.now(), sourceDate: (await cotNewest()).date })) {   // a newer CFTC report is out: recompute instead of serving last week's until the 7 days run out
                 // The cached payload is deliberately LEAN — the 200-week series is stripped
                 // before caching, so a `?history=` request served straight from cache would
                 // return null forever and no refresh would ever fix it (that is exactly what
@@ -2513,7 +2524,8 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
           } catch { /* no previous cache: the partial result stands, its fetchErrors say why */ }
         }
 
-        const payload2 = { ok: true, instruments: lean, reportDate: reportDate2,
+        const newest = await cotNewest();
+        const payload2 = { ok: true, instruments: lean, reportDate: reportDate2, ...(newest.date === reportDate2 && newest.releasedAt ? { releasedAt: newest.releasedAt } : {}),
           count: lean.length, history,
           fetchErrors: fetchErrors.length ? fetchErrors : undefined, ...(carried.length ? { carried } : {}) };
 

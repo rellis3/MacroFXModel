@@ -148,7 +148,8 @@ export function cardOf(M, sym) {
 /** The SHOW line: the most stretched long and short markets against their own history and the biggest 4-week shift. Null when nothing has a percentile. */
 export function cotScript(M) {
   if (!M?.markets?.length || !M.report) return null; const E = extremes(M.markets); if (!E.topLong && !E.topShort) return null;
-  const rel = releaseOf(M.report), t = [`Futures positioning, from the report dated Tuesday ${spokenDate(M.report)}${rel ? `, released on Friday ${spokenDate(rel)}` : ''}.`];
+  const wd = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(`${M.report}T12:00:00Z`).getUTCDay()], rel = wd === 'Tuesday' ? releaseOf(M.report) : null;      // a holiday week moves both days: only the date is known
+  const t = [`Futures positioning, from the report dated ${wd} ${spokenDate(M.report)}${rel ? `, released on Friday ${spokenDate(rel)}` : ''}.`];
   const L = E.topLong, Sh = E.topShort, at = p => (p >= 100 ? 'the top of its own range' : p <= 0 ? 'the bottom of its own range' : `the ${ordinal(p)} percentile`);
   if (L && Sh && L !== Sh) t.push(`Against their own history, speculators are most stretched long in ${spokenOf(L.sym, L.label)}, at ${at(L.pct)}, and most stretched short in ${spokenOf(Sh.sym, Sh.label)}, at ${at(Sh.pct)}.`);
   else if (L) t.push(`The most stretched market against its own history is ${spokenOf(L.sym, L.label)}, at ${at(L.pct)}.`);

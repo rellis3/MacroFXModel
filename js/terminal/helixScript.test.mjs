@@ -208,7 +208,7 @@ test("CHRISTMAS DAY and New Year's Day on a weekday: the last session's own day,
   assert.equal(at('2026-11-27T22:30:00Z'), '2026-11-27'); assert.equal(at('2026-11-29T12:00:00Z'), '2026-11-27'); assert.equal(at('2030-12-25T07:00:00Z'), '2030-12-24');
   assert.deepEqual(closedDay(+XMAS), { day: 'Thursday', holiday: 'Christmas Day' }); assert.deepEqual(closedDay(+SAT), { day: 'Friday', holiday: null });
   const P = planBroadcast(inpOf(BUSY, XMAS), { hooks: HOOKS, have: HAVE, mode: 'full' });
-  assert.equal(P.weekLabel, 'WEEK TO THU 24 DEC · LAST PRICED'); assert.match(P.items[0].text, /It is Christmas Day and the markets are closed, so every figure is last priced, at Thursday's close\./);
+  assert.equal(P.weekLabel, 'WEEK TO THU 24 DEC · LAST PRICED'); assert.match(P.items[0].text, /It is Christmas Day and the markets are closed, so every price is Thursday's close\./);
   const E = planBroadcast(inpOf(BUSY, new Date('2026-12-25T21:00:00Z')), { hooks: HOOKS, have: HAVE, mode: 'full', pod: 'evening' });
   for (const x of [...P.items.slice(1), ...E.items.slice(1)]) assert.doesNotMatch(x.text ?? '', /\bFriday's close\b|\bso far today\b|Thursday was Christmas Day/, x.text);
   assert.equal(weekendWords('Today is Christmas Day, a US holiday. Gold is up 1 percent today.', 'Thursday'), 'Today is Christmas Day, a US holiday. Gold closed up 1 percent on Thursday.');
@@ -219,7 +219,7 @@ test("WEEKEND MODE for the daily briefing: last priced at Friday's close, never 
   const P = planBroadcast(inpOf(BUSY, SAT), { hooks: HOOKS, have: HAVE, mode: 'full' });
   lintWeekend(P, 'saturday briefing');
   assert.equal(P.weekLabel, 'WEEK TO FRI 27 NOV · LAST PRICED'); assert.equal(lastPricedLabel(+SUN), 'WEEK TO FRI 27 NOV · LAST PRICED');
-  assert.match(P.items[0].text, /every figure is last priced, at Friday's close\./);
+  assert.match(P.items[0].text, /every price is Friday's close\./);
   assert.equal(weekendWords("Gold is up 2.4 percent so far today. This morning's typical ranges, against the day."), "Gold closed up 2.4 percent at Friday's close. Friday's typical ranges, against the day.");
   globalThis.__helixAsOfOverride = P.weekLabel; try { assert.equal(asOfLabel({ asOf: Date.parse('2026-11-27T00:00:00Z'), stale: true }), 'WEEK TO FRI 27 NOV · LAST PRICED'); } finally { globalThis.__helixAsOfOverride = null; }
   assert.equal(asOfLabel({ asOf: Date.parse('2026-11-27T00:00:00Z'), stale: true }), 'AS OF 27 NOV · STALE', 'outside a weekend programme the label is unchanged');
