@@ -28,23 +28,21 @@ export function eventDef(rows, { family0 = null, mkt0 = null, fetchJson = J, now
   const path = async id => { if (!held.has(id)) held.set(id, fetchJson(`/api/release-layer1/paths?id=${encodeURIComponent(id)}`).then(j => j.paths, () => null)); return held.get(id); };
   return {
     id: 'eventreplay', title: 'Event replay: a release, minute by minute',
-    note: 'The market\'s move since the release minute, in units of its typical 30-minute reaction to this kind of release. The faint lines are the last five releases of the same kind to the same minute. It shows how big and how fast past releases moved markets. Which way a release moves a market is not predictable from the release alone, so nothing here says where the next one will go.',
+    note: 'The market\'s move since the release minute, in units of its typical 30-minute reaction to this kind of release up to that day. The faint lines are the last five releases of the same kind to the same minute. It shows how big and how fast past releases moved markets. Which way a release moves a market is not predictable from the release alone, so nothing here says where the next one will go.',
     picks: [{ id: 'rel', label: 'Release', reload: true, values: picks }, { id: 'mkt', label: 'Market', reload: true, values: mkts }],
     load: async p => {
       const focus = rows.find(r => r.id === p.rel); if (!focus) throw new Error('that release is not in the record');
       const prev = C.previousSameKind(rows, focus), [fp, ...gps] = await Promise.all([path(focus.id), ...prev.map(r => path(r.id))]);
       if (!fp?.[p.mkt]) throw new Error(`no stored path for ${C.marketLabel(p.mkt)} around this release`);
       const ghostRows = prev.filter((r, i) => gps[i]?.[p.mkt]), ghostPaths = ghostRows.map(r => gps[prev.indexOf(r)][p.mkt]);
-      let unit = C.unitFor(rows, focus.family, p.mkt), fallback = false;
-      if (unit == null) {   // fewer than 5 of this kind: the median of every release of this market, said on screen
-        const all = rows.map(r => r.M?.[p.mkt]?.m30).filter(C.fin).map(Math.abs).sort((a, b) => a - b); unit = all.length ? all[all.length >> 1] : null; fallback = true;
-      }
-      if (!(unit > 0)) throw new Error(`no typical 30-minute move can be worked out for ${C.marketLabel(p.mkt)}`);
+      const ru = C.replayUnit(rows, focus, p.mkt), unit = ru?.unit;   // earlier releases only: a later one must not resize an old day
+      if (!(unit > 0)) throw new Error(`no typical 30-minute move can be worked out for ${C.marketLabel(p.mkt)} from the releases before this one`);
+      const also = C.overlapText(C.overlaps(rows, focus));
       const frames = C.makeFrames(fp[p.mkt], ghostPaths, unit);
-      const extra = { mkt: p.mkt, mktLabel: C.marketLabel(p.mkt), unit, family: focus.family, focusLabel: `${C.familyLabel(focus.family)} ${C.niceDay(focus.t)}`, focus, ghostIds: ghostRows.map(r => r.t.slice(0, 10)), facts: C.facts(focus),
+      const extra = { mkt: p.mkt, mktLabel: C.marketLabel(p.mkt), unit, family: focus.family, focusLabel: `${C.familyLabel(focus.family)} ${C.niceDay(focus.t)}`, focus, ghostIds: ghostRows.map(r => r.t.slice(0, 10)), facts: [...C.facts(focus), ...(also ? [also] : [])],
         evidence: C.evidenceWords(DESK_EVIDENCE), thin: !!fp[p.mkt].thin };
       current = { frames, extra };
-      return { frames, extra, wanted: null, coverage: C.coverageText(rows, focus, ghostRows, fallback ? null : unit, p.mkt) };
+      return { frames, extra, wanted: null, coverage: C.coverageText(rows, focus, ghostRows, ru, p.mkt) };
     },
     coverage: (frames, r) => r.coverage,
     draw: (frames, i, { reduced, extra }) => eventStage(frames, i, extra, { reduced }),

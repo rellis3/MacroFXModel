@@ -3,7 +3,7 @@
 //   returnsGrid     every asset in the basket with its 1, 5 and 20 session move, and how unusual each is against that asset's own history (unusualCore).
 //   corrMatrix      the correlation of daily moves between the basket's assets over the last N sessions (N = 20 and 120) and where the 20 session one sits
 //                   against the 120 session one. 20 daily moves give a correlation a standard error of about 0.22, so only a difference beyond ~0.5 in
-//                   Fisher z is called a change, and with ~90 pairs a handful will pass by chance: both are stated on the board.
+//                   Fisher z is called a change, and with ~90 pairs about 2 will pass by chance (the 20 sessions sit inside the 120, so fewer than 5%): both are stated on the board.
 //   rotation        the 11 US sector ETFs against SPY over the last 20 sessions: relative strength (the sector's 20 session move over SPY's, 100 = level)
 //                   and its momentum (the change in that over 5 sessions), with a trail of earlier points and the quadrant the sector sits in.
 // All of it describes what has happened. None of it is a forecast, and the board says so.
@@ -36,8 +36,12 @@ const fisher = r => 0.5 * Math.log((1 + Math.min(0.999, Math.max(-0.999, r))) / 
 
 /**
  * The correlation matrix for `keys`: cells[i][j] = { r20, r120, n20, n120, dz, moved } (moved = the 20 session value differs from the 120 session one by more than the noise).
- * `noise` is the 95% threshold on the Fisher z difference for these window lengths (about 0.51 for 20 vs 120).
+ * `noise` is 1.96 standard errors of the Fisher z difference as if the two windows were separate (about 0.51 for 20 vs 120). They are not: the short one is the end of the long one,
+ * so the real spread of the difference is smaller and an unchanged pair passes about 2.3% of the time, not 5% (chanceRate; 2.4% in a simulation of unchanged pairs, 2026-12-25).
  */
+const normTail = z => { const t = 1 / (1 + 0.2316419 * z), d = 0.3989423 * Math.exp(-z * z / 2); return d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); };
+/** The share of unchanged pairs that pass the ring's threshold by chance, with the short window inside the long one. */
+export const chanceRate = (short = WIN_SHORT, long = WIN_LONG) => { const a = 1 / (short - 3), b = 1 / (long - 3); return 2 * normTail(1.96 * Math.sqrt((a + b) / (a - b))); };
 export function corrMatrix(bundle, keys = CORR_BASKET, { short = WIN_SHORT, long = WIN_LONG } = {}) {
   const dates = bundle?.dates ?? [], series = bundle?.series ?? {};
   const have = keys.filter(k => Array.isArray(series[k]));
@@ -53,7 +57,7 @@ export function corrMatrix(bundle, keys = CORR_BASKET, { short = WIN_SHORT, long
   const pairs = [];
   for (let i = 0; i < have.length; i++) for (let j = i + 1; j < have.length; j++) if (cells[i][j]) pairs.push({ a: have[i], b: have[j], ...cells[i][j] });
   const flagged = pairs.filter(p => p.moved).sort((x, y) => Math.abs(y.dz) - Math.abs(x.dz));
-  return { keys: have, cells, pairs, flagged, noise, expectedByChance: pairs.length * 0.05, asOf: dates[end] ?? null, short, long };
+  return { keys: have, cells, pairs, flagged, noise, expectedByChance: pairs.length * chanceRate(short, long), asOf: dates[end] ?? null, short, long };
 }
 /** The correlation said in words: strength and sign, never a direction call. */
 export function corrWords(r) {

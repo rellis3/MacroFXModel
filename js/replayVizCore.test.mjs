@@ -135,9 +135,18 @@ test('fedFrames: one frame per tracker date, a window without that date is null 
 });
 
 test('fedCaption describes the nearest window and the biggest mover since the first day; it never forecasts', () => {
-  const r = fedFrames(fp), c = fedCaption(r.frames, 2);
-  assert.match(c, /window starting Dec 2026/); assert.match(c, /above the current range are 98%/); assert.match(c, /below it 1%/); assert.match(c, /Mar 2027 window.s hike odds are up 27 points/);
+  const r = fedFrames(fp, { upper: [['2026-11-01', 4]], lower: [['2026-11-01', 3.75]] }), c = fedCaption(r.frames, 2);
+  assert.match(c, /window starting Dec 2026/); assert.match(c, /above the range on that day \(3\.75 to 4\.00%\) are 98%/); assert.match(c, /below it 1%/); assert.match(c, /Mar 2027 window.s hike odds are up 27 points/);
   assert.doesNotMatch(c, /will |forecast|buy|sell/i); assert.doesNotMatch(fedCaption(r.frames, 0), /Since the first day/); assert.equal(fedCaption([], 0), '');
+});
+
+test('a Fed move is marked and the odds are never compared across it', () => {
+  const doc = { series: { '2027-03-17': [['2026-12-08', 96, 2], ['2026-12-09', 90, 3], ['2026-12-10', 72, 10], ['2026-12-11', 91, 3], ['2026-12-14', 97, 3]] } };
+  const r = fedFrames(doc, { upper: [['2026-09-17', 4], ['2026-12-10', 4.25]], lower: [['2026-09-17', 3.75], ['2026-12-10', 4]] });
+  assert.equal(r.ranged, true); assert.deepEqual(r.frames.map(f => f.data.changed), [false, false, true, false, false]); assert.equal(r.frames[2].data.range, '4.00 to 4.25%');
+  assert.match(fedCaption(r.frames, 1), /Since the first day .* down 6 points/); assert.match(fedCaption(r.frames, 2), /range changed on this date, from 3\.75 to 4\.00%/); assert.doesNotMatch(fedCaption(r.frames, 2), /points/);
+  assert.match(fedCaption(r.frames, 4), /Since .*11 Dec.*first full day on this range.* up 6 points/);
+  const bare = fedFrames(doc); assert.equal(bare.ranged, false); assert.doesNotMatch(fedCaption(bare.frames, 4), /points/, 'no range history, no comparison');
 });
 
 // a deterministic bundle: 6 markets over 260 sessions; spx and nq share a driver, dxy trades against it, the rest are independent noise
@@ -153,7 +162,7 @@ test('corrFrames: one frame per session over the window, each from the bundle cu
   const b = bundle(), r = corrFrames(b, { sessions: 30, keys: ['spx', 'nq', 'dxy', 'gold', 'oil', 'btc'] });
   assert.equal(r.ok, true); assert.equal(r.frames.length, 30); assert.equal(r.frames.at(-1).t, b.dates.at(-1)); assert.equal(r.keys.length, 6);
   const f = r.frames[29]; assert.equal(f.data.r.length, 6); assert.ok(f.data.r[0][1] > 0.5, 'spx and nq move together'); assert.ok(f.data.r[0][2] < -0.3, 'spx and dxy move opposite ways');
-  assert.equal(f.data.nPairs, 15); assert.equal(f.data.expected, 0.8); assert.equal(f.data.r[0][0], 1);
+  assert.equal(f.data.nPairs, 15); assert.equal(f.data.expected, 0.3); assert.equal(f.data.r[0][0], 1);
   // no lookahead: the last-but-one frame is identical whether or not the final session exists
   const cut = { dates: b.dates.slice(0, -1), series: Object.fromEntries(Object.entries(b.series).map(([k, v]) => [k, v.slice(0, -1)])) };
   const r2 = corrFrames(cut, { sessions: 30, keys: ['spx', 'nq', 'dxy', 'gold', 'oil', 'btc'] });
@@ -167,8 +176,15 @@ test('corrFrames answers honestly when the bundle is too short or lacks the bask
 
 test('corrCaption counts the ringed pairs against chance and names the biggest change; description only', () => {
   const r = corrFrames(bundle(), { sessions: 30, keys: ['spx', 'nq', 'dxy', 'gold', 'oil', 'btc'] }), c = corrCaption(r.frames, 29, k => k.toUpperCase());
-  assert.match(c, /of 15 pairs have a 20 session correlation further from their 120 session one than noise explains \(about 0\.8 would by chance\)/);
+  assert.match(c, /of 15 pairs have a 20 session correlation further from their 120 session one than noise explains \(about 0\.3 would by chance\)/);
   assert.doesNotMatch(c, /will |forecast|buy|sell/i); assert.equal(corrCaption([], 0), '');
+});
+
+test('a market whose last value is older than the frame is named with its date', () => {
+  const b = bundle(), n = b.dates.length; b.series.dxy = b.series.dxy.map((v, i) => (i >= n - 3 ? null : v)); b.series.oil = b.series.oil.map((v, i) => (i === n - 1 ? null : v));
+  const r = corrFrames(b, { sessions: 30, keys: ['spx', 'nq', 'dxy', 'gold', 'oil', 'btc'] });
+  assert.deepEqual(r.frames.at(-1).data.stale, [{ k: 'dxy', to: b.dates[n - 4] }], 'one row late is normal, two is stale'); assert.deepEqual(r.frames[10].data.stale, []);
+  assert.match(corrCaption(r.frames, 29), /Behind this date, so read from their last value: dxy \(/); assert.doesNotMatch(corrCaption(r.frames, 10), /Behind this date/);
 });
 
 const regimeDoc = { ok: true, history: Array.from({ length: 80 }, (_, k) => {
@@ -179,7 +195,7 @@ const regimeDoc = { ok: true, history: Array.from({ length: 80 }, (_, k) => {
 test('regimeFrames: the last N months, dated the first of the month, a bad month dropped not filled; the caption says what the month is and how long it has lasted', () => {
   const r = regimeFrames(regimeDoc, { months: 36 }); assert.equal(r.ok, true); assert.equal(r.frames.length, 36); assert.equal(r.total, 80); assert.equal(r.frames.at(-1).t, '2026-08-01');
   const bad = regimeFrames({ history: [...regimeDoc.history.slice(0, 5), { m: '2020-06', growth: null, inflation: 0, regime: 'reflation' }, ...regimeDoc.history.slice(5)] }, { months: 200 }); assert.equal(bad.total, 80);
-  const c = regimeCaption(r.frames, 35); assert.match(c, /Aug 2026: (Goldilocks|Reflation|Stagflation|Slowdown): growth (above|below) its trend/); assert.match(c, /It has lasted/);
+  const c = regimeCaption(r.frames, 35); assert.match(c, /Aug 2026 \(data to Jul 2026\): (Goldilocks|Reflation|Stagflation|Slowdown): growth (above|below) its 12 month average .*inflation pressure (up|down) on 3 months before/); assert.match(c, /It has lasted/);
   assert.match(regimeCaption(r.frames, 0), /at least \d+ months? \(the window starts there\)/); assert.doesNotMatch(c, /will |forecast|buy|sell/i);
   assert.equal(regimeFrames({}).ok, false); assert.equal(regimeCaption([], 0), ''); assert.ok(regimeBound(r.frames) >= 0.2); assert.equal(monthLabel('2026-10'), 'Oct 2026'); assert.equal(REGIME_NAME.deflation, 'Slowdown');
 });

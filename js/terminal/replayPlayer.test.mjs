@@ -181,10 +181,10 @@ test('Fed path drawing: four windows with a bar up and a bar down, the history u
 });
 
 test('the Fed path replay reads /api/fed-path, says how many days are held and why the meeting strip is not replayed, and its button sits on the Atlanta Fed card', async () => {
-  const asked = [], fetchJson = async u => { asked.push(u); return fedDoc; };
+  const asked = [], fetchJson = async u => { asked.push(u); return u === '/api/rates' ? { series: { policy: [['2026-09-17', 4], ['2026-10-15', 4.25]], policyLower: [['2026-09-17', 3.75], ['2026-10-15', 4]] } } : fedDoc; };
   const def = defFor('fedpath', { fetchJson });
   const { doc } = setup(def); await flush();
-  assert.deepEqual(asked, ['/api/fed-path']); assert.match(doc.getElementById('rpv-cov').textContent, /30 trading days, .*1 Oct 2026 to .*30 Oct 2026: four windows/);
+  assert.deepEqual(asked, ['/api/fed-path', '/api/rates']); assert.equal(((await def.draw((await def.load({})).frames, 20, {})).match(/rfd-chg/g) ?? []).length, 1, 'the change of range is marked'); assert.match(doc.getElementById('rpv-cov').textContent, /30 trading days, .*1 Oct 2026 to .*30 Oct 2026: four windows/);
   assert.match(def.note, /not for a meeting/); assert.match(def.note, /only a few lookback copies/); assert.doesNotMatch(def.note, /will |buy|sell/i);
   const d2 = makePage(), host = d2.createElement('div');
   host.innerHTML = '<div data-surface="panel.macro.fedyields"><div class="card"><div class="ch"><span class="lbl">Atlanta Fed window odds · rate above the current range</span></div></div></div>';

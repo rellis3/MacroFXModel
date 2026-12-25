@@ -206,32 +206,46 @@ export const windowLabel = ref => MONTH.format(Date.parse(`${String(ref).slice(0
  * /api/fed-path -> frames, one per tracker date. `series` is { [window start]: [[date, hike %, cut %], ...] } (the store keeps the last 180 observations of
  * four windows, written daily). Odds are for the 3-month AVERAGE rate over a forward window, not for a meeting: a window is never labelled as one.
  * A date a window lacks is null for that window, never filled. The per-meeting ZQ strip is not replayed here: only a handful of lookback strips exist.
+ *
+ * The odds are against the range in force that day, so they do not compare across a Fed move. `policy` = { upper, lower }, the target range's own daily history from /api/rates
+ * ([[date, %], ...], FRED DFEDTARU and DFEDTARL): each frame then carries `range` and `changed` (its first day on a new range). Without it `ranged` is false and nothing is compared.
  */
-export function fedFrames(fp) {
+export function fedFrames(fp, policy = null) {
   const series = fp?.series; if (!series || typeof series !== 'object') return { ok: false, error: 'the Fed path store has no daily series yet', frames: [], windows: [] };
   const refs = Object.keys(series).sort(), by = {};
   const dates = new Set();
   for (const r of refs) { by[r] = new Map(); for (const row of Array.isArray(series[r]) ? series[r] : []) { if (!row?.[0] || !fin(row[1])) continue; by[r].set(row[0], { hike: +row[1], cut: fin(row[2]) ? +row[2] : null }); dates.add(row[0]); } }
   const frames = [...dates].sort().map(d => ({ t: d, data: { w: refs.map(r => ({ ref: r, ...(by[r].get(d) ?? { hike: null, cut: null }) })) } }));
-  return { ok: frames.length > 0, asOf: fp.asOf ?? null, windows: refs.map(r => ({ ref: r, label: windowLabel(r) })), frames, note: 'Odds for the 3-month average rate over a forward window (Atlanta Fed Market Probability Tracker, CME 3-month SOFR options), not for a meeting.' };
+  const at = (s, d) => { let v = null; for (const [t, x] of s ?? []) { if (t > d) break; if (fin(x)) v = x; } return v; };
+  const ranged = Array.isArray(policy?.upper) && policy.upper.length > 0;
+  if (ranged) frames.forEach((f, k) => {
+    const hi = at(policy.upper, f.t), lo = at(policy.lower, f.t); f.data.upper = hi;
+    f.data.range = hi == null ? null : `${lo != null ? `${lo.toFixed(2)} to ` : 'up to '}${hi.toFixed(2)}%`;
+    f.data.changed = k > 0 && hi != null && frames[k - 1].data.upper != null && hi !== frames[k - 1].data.upper;
+  });
+  return { ok: frames.length > 0, ranged, asOf: fp.asOf ?? null, windows: refs.map(r => ({ ref: r, label: windowLabel(r) })), frames, note: 'Odds for the 3-month average rate over a forward window (Atlanta Fed Market Probability Tracker, CME 3-month SOFR options), not for a meeting.' };
 }
 const pc = v => (fin(v) ? `${Math.round(v)}%` : 'n/a');
-/** Plain words for one date: the nearest window's hike and cut odds, and which window's hike odds moved most since the first day. */
+/** Plain words for one date: the nearest window's hike and cut odds, and which window's hike odds moved most on the present range (a Fed move resets what "above" means). */
 export function fedCaption(frames, i) {
-  const f = frames?.[i], f0 = frames?.[0]; if (!f) return '';
-  const w = f.data.w[0]; let move = '';
-  if (i > 0 && f0) {
+  const f = frames?.[i]; if (!f) return '';
+  const w = f.data.w[0], rg = f.data.range ? ` (${f.data.range})` : ''; let move = '', k0 = 0;
+  for (let k = i; k > 0; k--) if (frames[k].data.changed) { k0 = k + 1; break; }   // the day after the change: the change day itself mixes the two ranges
+  const f0 = frames[k0];
+  if (f.data.changed) move = ` The Fed's range changed on this date, from ${frames[i - 1].data.range}: the odds before it are against the old range, so a jump here is not by itself a change of view.`;
+  else if (f.data.range && i > k0 && f0) {
     const d = f.data.w.map((x, k) => ({ ref: x.ref, d: fin(x.hike) && fin(f0.data.w[k]?.hike) ? x.hike - f0.data.w[k].hike : null })).filter(x => x.d != null).sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0];
-    if (d && Math.abs(d.d) >= 5) move = ` Since the first day the ${windowLabel(d.ref)} window's hike odds are ${d.d > 0 ? 'up' : 'down'} ${Math.abs(Math.round(d.d))} points.`;
+    if (d && Math.abs(d.d) >= 5) move = ` Since ${k0 ? niceDate(f0.t) + ', the first full day on this range,' : 'the first day'} the ${windowLabel(d.ref)} window's hike odds are ${d.d > 0 ? 'up' : 'down'} ${Math.abs(Math.round(d.d))} points.`;
   }
-  return `${niceDate(f.t)}: for the 3-month window starting ${windowLabel(w.ref)}, the odds of a rate above the current range are ${pc(w.hike)} and below it ${pc(w.cut)}.${move}`;
+  return `${niceDate(f.t)}: for the 3-month window starting ${windowLabel(w.ref)}, the odds of a rate above the range on that day${rg} are ${pc(w.hike)} and below it ${pc(w.cut)}.${move}`;
 }
 
 // ── the correlation matrix (Insight, cross-asset) ──────────────────────────────────────────────────────────────────────────
 /**
  * The cross-asset correlation matrix as it stood on each of the last `sessions` sessions, from the daily market bundle ({ dates, series }). Each frame is
  * the SAME corrMatrix the board draws, run on the bundle cut at that session, so a frame uses only rows up to its own day (20 and 120 session windows):
- * nothing later leaks in. Cells are rounded to 3 places; `moved` marks a 20 session value further from its 120 session one than noise explains.
+ * nothing later leaks in. Cells are rounded to 3 places; `stale` names
+ * the markets with no value for the last two rows or more, whose correlations are really as of an earlier day; `moved` marks a 20 session value further from its 120 session one than noise explains.
  */
 export function corrFrames(bundle, { sessions = 90, keys = CORR_BASKET } = {}) {
   const dates = bundle?.dates ?? [], series = bundle?.series ?? {};
@@ -243,15 +257,16 @@ export function corrFrames(bundle, { sessions = 90, keys = CORR_BASKET } = {}) {
     const cut = { dates: dates.slice(0, e + 1), series: Object.fromEntries(have.map(k => [k, series[k].slice(0, e + 1)])) };
     const m = corrMatrix(cut, have); noise = m.noise;
     const r = x => (x ? Math.round(x.r20 * 1000) / 1000 : null);
+    const stale = have.map(k => { let j = e; while (j >= 0 && !fin(series[k][j])) j--; return { k, to: dates[j] ?? null, behind: e - j }; }).filter(x => x.behind >= 2).map(({ k, to }) => ({ k, to }));
     const top = m.flagged[0] ? { a: m.flagged[0].a, b: m.flagged[0].b, r20: Math.round(m.flagged[0].r20 * 100) / 100, r120: Math.round(m.flagged[0].r120 * 100) / 100 } : null;
-    frames.push({ t: dates[e], data: { r: m.cells.map(row => row.map(r)), moved: m.cells.map(row => row.map(c => !!c?.moved)), nMoved: m.flagged.length, nPairs: m.pairs.length, expected: Math.round(m.expectedByChance * 10) / 10, top } });
+    frames.push({ t: dates[e], data: { r: m.cells.map(row => row.map(r)), moved: m.cells.map(row => row.map(c => !!c?.moved)), nMoved: m.flagged.length, nPairs: m.pairs.length, expected: Math.round(m.expectedByChance * 10) / 10, top, stale } });
   }
   return { ok: frames.length > 1, keys: have, frames, noise, short: WIN_SHORT, long: WIN_LONG, asOf: dates[dates.length - 1] };
 }
 export function corrCaption(frames, i, labelOf = k => k) {
   const f = frames?.[i]; if (!f) return '';
   const d = f.data, t = d.top;
-  return `${niceDate(f.t)}: ${d.nMoved} of ${d.nPairs} pairs have a ${WIN_SHORT} session correlation further from their ${WIN_LONG} session one than noise explains (about ${d.expected} would by chance).${t ? ` Biggest change: ${labelOf(t.a)} and ${labelOf(t.b)}, ${t.r20.toFixed(2)} over ${WIN_SHORT} sessions against ${t.r120.toFixed(2)} over ${WIN_LONG}.` : ''}`;
+  return `${niceDate(f.t)}: ${d.nMoved} of ${d.nPairs} pairs have a ${WIN_SHORT} session correlation further from their ${WIN_LONG} session one than noise explains (about ${d.expected} would by chance).${t ? ` Biggest change: ${labelOf(t.a)} and ${labelOf(t.b)}, ${t.r20.toFixed(2)} over ${WIN_SHORT} sessions against ${t.r120.toFixed(2)} over ${WIN_LONG}.` : ''}${d.stale?.length ? ` Behind this date, so read from their last value: ${d.stale.map(x => `${labelOf(x.k)} (${x.to ? niceDate(x.to) : 'none'})`).join(', ')}.` : ''}`;
 }
 
 // ── the growth and inflation regime ────────────────────────────────────────────────────────────────────────────────────────
@@ -259,10 +274,12 @@ export const REGIME_NAME = { goldilocks: 'Goldilocks', reflation: 'Reflation', s
 export const REGIME_SPANS = [{ v: '36', label: '3 years' }, { v: '60', label: '5 years' }, { v: '120', label: '10 years' }];
 const MON = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'short', year: 'numeric' });
 export const monthLabel = m => MON.format(Date.parse(`${String(m).slice(0, 7)}-01T00:00:00Z`));
+/** js/regimeCore.js reads one month behind (lagMonths 1): the row for December is built on data to November. The last data month of a row. */
+export const regimeDataMonth = m => { const [y, mo] = String(m).split('-').map(Number); return new Date(Date.UTC(y, mo - 2, 1)).toISOString().slice(0, 7); };
 
 /**
  * /api/regime `history` ([{ m: 'YYYY-MM', growth, inflation, regime }], monthly) -> the last `months` frames. A frame is dated the first of its month.
- * Each month's regime is as COMPUTED TODAY from the macro series as they now stand (revised, with the publication lags ignored), so a replay shows the
+ * Each month's regime is as COMPUTED TODAY from the macro series as they now stand (revised), one month behind, so a replay shows the
  * history of the regime, not what was known on the day; the note says so. A month with a missing score is dropped, never filled.
  */
 export function regimeFrames(doc, { months = 60 } = {}) {
@@ -278,9 +295,9 @@ export function regimeCaption(frames, i) {
   const f = frames?.[i]; if (!f) return '';
   const d = f.data; let n = 1; while (i - n >= 0 && frames[i - n].data.regime === d.regime) n++;
   const before = i - n >= 0 ? frames[i - n].data.regime : null;
-  const g = d.growth >= 0 ? 'growth above its trend' : 'growth below its trend', p = d.inflation >= 0 ? 'inflation above its trend' : 'inflation below its trend';
+  const g = d.growth >= 0 ? 'growth above its 12 month average' : 'growth below its 12 month average', p = d.inflation >= 0 ? 'inflation pressure up on 3 months before' : 'inflation pressure down on 3 months before';
   const lasted = i - n < 0 ? `at least ${n} month${n === 1 ? '' : 's'} (the window starts there)` : `${n} month${n === 1 ? '' : 's'}`;
-  return `${monthLabel(d.m)}: ${REGIME_NAME[d.regime]}: ${g} (${d.growth >= 0 ? '+' : '−'}${Math.abs(d.growth).toFixed(2)}), ${p} (${d.inflation >= 0 ? '+' : '−'}${Math.abs(d.inflation).toFixed(2)}). It has lasted ${lasted}${before ? `, after ${REGIME_NAME[before]}` : ''}.`;
+  return `${monthLabel(d.m)} (data to ${monthLabel(regimeDataMonth(d.m))}): ${REGIME_NAME[d.regime]}: ${g} (${d.growth >= 0 ? '+' : '−'}${Math.abs(d.growth).toFixed(2)}), ${p} (${d.inflation >= 0 ? '+' : '−'}${Math.abs(d.inflation).toFixed(2)}). It has lasted ${lasted}${before ? `, after ${REGIME_NAME[before]}` : ''}.`;
 }
 
 // ── range used through the London day (the vol clock) ───────────────────────────────────────────────────────────────────────

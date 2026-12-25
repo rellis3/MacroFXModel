@@ -5,7 +5,7 @@
  * regime as a predictor of direction is not a claim made here.
  */
 import { esc } from './boardViz.js';
-import { REGIME_NAME, regimeBound, monthLabel } from '../replayVizCore.js';
+import { REGIME_NAME, regimeBound, monthLabel, regimeDataMonth } from '../replayVizCore.js';
 
 const f1 = v => (Math.round(v * 10) / 10).toString();
 const COL = { goldilocks: 'var(--up)', reflation: 'var(--gold)', stagflation: 'var(--dn)', deflation: 'var(--blue)' };
@@ -32,9 +32,9 @@ export function regimeStage(frames, i, { w = 560, reduced = false } = {}) {
   const sy = T + qh + 26, cw = (w - L - 14) / frames.length;
   const strip = frames.map((fr, k) => `<rect x="${f1(L + k * cw)}" y="${sy}" width="${f1(Math.max(1, cw - 0.6))}" height="14" fill="${COL[fr.data.regime]}" fill-opacity="${k <= i ? '.85' : '.25'}"/>`).join('');
   const H = sy + 36;
-  return `<svg class="rpv-svg" viewBox="0 0 ${w} ${H}" width="100%" role="img" aria-label="Growth and inflation in ${esc(monthLabel(f.data.m))}: ${esc(REGIME_NAME[f.data.regime])}, growth ${f.data.growth.toFixed(2)}, inflation ${f.data.inflation.toFixed(2)}"><defs><filter id="${id}"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  return `<svg class="rpv-svg" viewBox="0 0 ${w} ${H}" width="100%" role="img" aria-label="Growth and inflation in ${esc(monthLabel(f.data.m))} (data to ${esc(monthLabel(regimeDataMonth(f.data.m)))}): ${esc(REGIME_NAME[f.data.regime])}, growth ${f.data.growth.toFixed(2)}, inflation ${f.data.inflation.toFixed(2)}"><defs><filter id="${id}"><feGaussianBlur stdDeviation="4"/></filter></defs>
 ${cells}<line x1="${L}" x2="${L + qw}" y1="${f1(cy)}" y2="${f1(cy)}" stroke="var(--line2)" stroke-width="1.2"/><line x1="${f1(cx)}" x2="${f1(cx)}" y1="${T}" y2="${T + qh}" stroke="var(--line2)" stroke-width="1.2"/>
-<text x="${L + qw}" y="${f1(cy - 5)}" text-anchor="end" font-size="9.5" fill="var(--tx3)">growth above trend →</text><text x="${L + 4}" y="${f1(cy - 5)}" font-size="9.5" fill="var(--tx3)">← below</text><text x="${f1(cx + 5)}" y="${T + 10}" font-size="9.5" fill="var(--tx3)">inflation up</text>
+<text x="${L + qw}" y="${f1(cy - 5)}" text-anchor="end" font-size="9.5" fill="var(--tx3)">growth above its 12 month average →</text><text x="${L + 4}" y="${f1(cy - 5)}" font-size="9.5" fill="var(--tx3)">← below</text><text x="${f1(cx + 5)}" y="${T + 10}" font-size="9.5" fill="var(--tx3)">inflation up on 3 months before</text>
 ${trail.join('')}${dots}
 ${reduced ? '' : `<circle cx="${f1(head[0])}" cy="${f1(head[1])}" r="12" fill="${hc}" fill-opacity=".45" filter="url(#${id})"/>`}<circle cx="${f1(head[0])}" cy="${f1(head[1])}" r="6" fill="${hc}" stroke="var(--bg1)" stroke-width="2"/>
 <text x="${L}" y="${sy - 7}" font-size="10" fill="var(--tx2)">each cell below is one month, coloured by its regime (bright up to the current month)</text>${strip}

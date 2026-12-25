@@ -7,7 +7,7 @@
  * lazily (the Macro sections) still get theirs. REPLAY <visual> on the command line calls the same opener.
  */
 import { openPlayer } from './replayPlayer.js';
-import { VISUALS, vizByWord, curveBounds, curveCaption, niceDate, strengthFrames, strengthBound, strengthCaption, recentSessions, londonStamp, londonDay, STRENGTH_WINDOWS, fedFrames, fedCaption, corrFrames, corrCaption, regimeFrames, regimeCaption, REGIME_SPANS, monthLabel, rangeFrames, rangeCaption, RANGE_MARKETS, rangeInstLabel } from '../replayVizCore.js';
+import { VISUALS, vizByWord, curveBounds, curveCaption, niceDate, strengthFrames, strengthBound, strengthCaption, recentSessions, londonStamp, londonDay, STRENGTH_WINDOWS, fedFrames, fedCaption, corrFrames, corrCaption, regimeFrames, regimeCaption, REGIME_SPANS, monthLabel, regimeDataMonth, rangeFrames, rangeCaption, RANGE_MARKETS, rangeInstLabel } from '../replayVizCore.js';
 import { getBundle } from './insightData.js';
 import { metaFor } from './insightSeries.js';
 import { curveStage } from './replayCurveDraw.js';
@@ -45,9 +45,13 @@ export function defFor(id, { fetchJson = J, now = () => Date.now() } = {}) {
   }
   if (id === 'fedpath') {
     return {
-      id, title: 'The priced Fed path, day by day', note: 'Odds for the 3-month average rate over a forward window (Atlanta Fed tracker, CME 3-month SOFR options), not for a meeting, and not the same instrument as CME FedWatch. The store keeps the last 180 trading days of four windows; the per-meeting strip from the futures has only a few lookback copies, so it is not replayed. It describes how the priced path moved; the 15-minute lead of the Fed path is a banked null.',
-      load: async () => { const r = fedFrames(await fetchJson(v.route)); if (!r.ok) throw new Error(r.error); return { frames: r.frames, extra: { windows: r.windows } }; },
-      coverage: frames => `${frames.length} trading days, ${niceDate(frames[0].t)} to ${niceDate(frames[frames.length - 1].t)}: four windows from the Atlanta Fed store (it keeps the most recent 180 days, so nothing earlier is held here).`,
+      id, title: 'The priced Fed path, day by day', note: 'Odds for the 3-month average rate over a forward window (Atlanta Fed tracker, CME 3-month SOFR options), not for a meeting, and not the same instrument as CME FedWatch. The store keeps the last 180 trading days of four windows; the per-meeting strip from the futures has only a few lookback copies, so it is not replayed. The odds are against the range in force on each day, so they do not compare across a change of range (marked). It describes how the priced path moved; the 15-minute lead of the Fed path is a banked null.',
+      load: async () => {
+        const [fp, rates] = await Promise.all([fetchJson(v.route), fetchJson('/api/rates').catch(() => null)]);   // the range's own history, so a Fed move is marked
+        const r = fedFrames(fp, { upper: rates?.series?.policy, lower: rates?.series?.policyLower }); if (!r.ok) throw new Error(r.error);
+        return { frames: r.frames, extra: { windows: r.windows, ranged: r.ranged } };
+      },
+      coverage: (frames, r) => `${frames.length} trading days, ${niceDate(frames[0].t)} to ${niceDate(frames[frames.length - 1].t)}: four windows from the Atlanta Fed store (it keeps the most recent 180 days, so nothing earlier is held here).${r?.extra?.ranged ? '' : ' The history of the Fed\'s range could not be read, so a change of range is not marked.'}`,
       draw: (frames, i, { reduced }) => fedStage(frames, i, { reduced }),
       caption: (frames, i) => fedCaption(frames, i),
       label: (f, i, n) => `${niceDate(f.t)} · day ${i + 1} of ${n}`,
@@ -55,7 +59,7 @@ export function defFor(id, { fetchJson = J, now = () => Date.now() } = {}) {
   }
   if (id === 'corr') {
     return {
-      id, title: 'How markets have been moving together', note: 'Correlation of daily moves between 14 markets over the last 20 sessions, as it stood on each of the last 90 sessions; each frame uses only the sessions up to that day. Ringed pairs sit further from their 120 session correlation than noise explains, and the count of such pairs is set against how many would be ringed by chance. It describes the link; it does not say which way either market goes next.',
+      id, title: 'How markets have been moving together', note: 'Correlation of daily moves between 14 markets over the last 20 sessions, as it stood on each of the last 90 sessions; each frame uses only the sessions up to that day. Ringed pairs sit further from their 120 session correlation than noise explains, and the count of such pairs is set against how many would be ringed by chance. A market whose last value is older than the date shown is named. It describes the link; it does not say which way either market goes next.',
       load: async () => { const b = await getBundle({ fetchJson }); if (!b?.ok) throw new Error(b?.error ?? 'the daily market bundle is not available'); const r = corrFrames(b); if (!r.ok) throw new Error(r.error); return { frames: r.frames, extra: { keys: r.keys, noise: r.noise } }; },
       coverage: frames => `${frames.length} sessions, ${niceDate(frames[0].t)} to ${niceDate(frames[frames.length - 1].t)}: the daily market bundle, each frame using only the sessions up to its own day.`,
       draw: (frames, i, { reduced, extra }) => corrStage(frames, i, extra.keys, { reduced }),
@@ -66,13 +70,13 @@ export function defFor(id, { fetchJson = J, now = () => Date.now() } = {}) {
   if (id === 'regime') {
     let held = null;
     return {
-      id, title: 'Growth and inflation, month by month', note: 'Each month is the regime as computed today from the macro series as they now stand (revised, with publication lags ignored), so this is the history of the regime, not what was known on the day. It describes where the economy has been in the cycle; it does not say what the next month or any market is going to do.',
+      id, title: 'Growth and inflation, month by month', note: 'Each month is the regime as computed today from the macro series as they now stand (revised), and each uses data up to the month before it, so this is the history of the regime, not what was known on the day. It describes where the economy has been in the cycle; it does not say what the next month or any market is going to do.',
       picks: [{ id: 'span', label: 'Span', reload: true, values: REGIME_SPANS.map(x => ({ v: x.v, label: x.label })) }],
       load: async picks => { held ??= await fetchJson(v.route); const r = regimeFrames(held, { months: +picks.span }); if (!r.ok) throw new Error(r.error); return { frames: r.frames, extra: { total: r.total, from: r.from } }; },
       coverage: (frames, r) => `${frames.length} months, ${monthLabel(frames[0].data.m)} to ${monthLabel(frames[frames.length - 1].data.m)}, from a monthly series that starts ${monthLabel(r.extra.from)} (${r.extra.total} months held).`,
       draw: (frames, i, { reduced }) => regimeStage(frames, i, { reduced }),
       caption: (frames, i) => regimeCaption(frames, i),
-      label: (f, i, n) => `${monthLabel(f.data.m)} · month ${i + 1} of ${n}`,
+      label: (f, i, n) => `${monthLabel(f.data.m)} (data to ${monthLabel(regimeDataMonth(f.data.m))}) · month ${i + 1} of ${n}`,
     };
   }
   if (id === 'range') {
