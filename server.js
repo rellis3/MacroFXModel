@@ -24589,7 +24589,7 @@ async function _coreEventCalendarStore() {
       import('./js/releaseImpact.js'), import('./js/core/biasCall.js'), soft('release book', () => import('./js/core/releaseBook.js').then(m => m.loadBook())),
       soft('official dates', () => import('./js/core/officialCalendar.js').then(async m => ({ ...await m.officialCalendar({ kv }), past: m.SWISS_PAST })))]);
     const history = [...(OC?.past ?? []), ...(stored ?? [])];
-    const body = EC.coreStore(res, now, { eco: eco?.rows ?? res?.events ?? [], history, meetings: _cah.cbDecisions({ from: now, to: now + 120 * 864e5 }), auctions: auctions ?? [], fiscal: FE?.FISCAL_EVENTS ?? [], official: OC?.rows ?? [], officialSources: OC?.sources ?? [],
+    const body = EC.coreStore(res, now, { eco: eco?.rows ?? res?.events ?? [], history, meetings: _cah.cbDecisions({ from: now, to: now + 120 * 864e5 }), documents: _cah.cbDocuments({ from: now - EC.BACK_DAYS * 864e5, to: now + EC.AHEAD_DAYS * 864e5 }), rules: _cah.ismDates({ from: now, to: now + EC.AHEAD_DAYS * 864e5 }), auctions: auctions ?? [], fiscal: FE?.FISCAL_EVENTS ?? [], official: OC?.rows ?? [], officialSources: OC?.sources ?? [],
       impactOf: rows => RI.impactByMarket(book, rows, BC.DESK_MARKETS, now), releaseImpactOf: rows => RI.impactByRelease(book, rows, now) });
     _coreEcMemo = { at: Date.now(), body, p: null };
     return body;
@@ -42587,8 +42587,8 @@ async function _wbEcoGet(back = 4, ahead = 8, { far = false } = {}) {
     const SZ = await import('./js/core/surpriseZ.js'), c = await _coreSzStore(), by = new Map();
     for (const p of c?.data?.releases ?? []) if (Number.isFinite(p.zPit)) by.set(SZ.printKey(p.country, p.event, p.ms), p);
     for (const r of data.rows ?? []) { const p = r?.ms != null ? by.get(SZ.printKey(r.country, r.event, r.ms)) : null; if (!r.actual) continue;
-      const z = p && !r.held ? p.zPit : null, a = Math.abs(z ?? 0);
-      Object.assign(r, { z, zN: z == null ? null : p.zPitN ?? null, size: z == null ? null : a >= 2 ? 'large' : a >= 1 ? 'clear' : a >= 0.5 ? 'small' : 'in line', noZ: z == null && r.surprise != null ? 'the core surprise index holds no z for this print yet' : null }); }
+      const z0 = p && !r.held ? p.zPit : null, z = SZ.shownZ(z0, r.surprise, r.event), a = Math.abs(z ?? 0);
+      Object.assign(r, { z, zN: z == null ? null : p.zPitN ?? null, size: z == null ? null : a >= 2 ? 'large' : a >= 1 ? 'clear' : a >= 0.5 ? 'small' : 'in line', noZ: z == null && r.surprise != null ? (z0 != null ? 'smaller than this release\'s usual miss, so its size score points the other way and is not shown' : 'the core surprise index holds no z for this print yet') : null }); }
     data.zNote = 'z: the core point-in-time surprise z (robust scale, against earlier prints of the same release only; + = stronger economy, so unemployment above consensus is negative)';
   } catch (e) { errors.core = e.message; for (const r of data.rows ?? []) { r.z = null; r.size = null; } }   // no core, no z: never a second scale
   if (_wbEcoCache.size > 6) _wbEcoCache.clear();

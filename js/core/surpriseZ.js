@@ -116,6 +116,14 @@ export function coreStore(es, now = Date.now()) {
       ...(staleOnly.length ? [`No index for ${staleOnly.join(', ')} (too few recent prints).`] : [])] });
 }
 
+/** The z a calendar row may print beside its surprise. The index scales a print against the series' usual miss, so a print a little below consensus can score a small
+ *  plus (Canadian house prices, 22 Dec 2026: -0.1pp, z +0.45). Next to the plain surprise that reads as a wrong sign, so it is not printed there; the index keeps it. */
+export function shownZ(z, surprise, event) {
+  if (!fin(z) || !fin(surprise)) return fin(z) ? z : null;
+  if (surprise === 0) return 0;
+  return z !== 0 && Math.sign(z) !== Math.sign(surprise) * polarityFor(event).sign ? null : z;
+}
+
 const hasPct = v => /%/.test(String(v ?? ''));
 /** One print's checks (rules: QUALITY). */
 export function printQuality(r, repeated, now) {

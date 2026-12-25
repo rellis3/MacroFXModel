@@ -9,7 +9,8 @@
  * release is left out rather than guessed. Pure: no fetch, no clock (pass `now`). Tested in js/calendarAhead.test.mjs.
  */
 import { nameWords, HARMLESS, parseValue } from './surpriseReader.js';
-import { FOMC_MEETINGS } from './fomcCalendar.js';
+import { FOMC_MEETINGS, minutesDate } from './fomcCalendar.js';
+import { usMarketDays } from './marketCalendars.js';
 import { ECB_MEETINGS } from './ecbCalendar.js';
 import { BOE_MEETINGS } from './boeCalendar.js';
 import { BOJ_MEETINGS } from './bojCalendar.js';
@@ -158,6 +159,34 @@ export function cbDecisions({ from, to } = {}) {
     if (ms >= from && ms <= to) out.push({ cc, name, ms, ...(tentative ? { tentative: true } : {}) });
   }
   return out.sort((a, b) => a.ms - b.ms);
+}
+
+/**
+ * Scheduled central-bank documents between `from` and `to`: the FOMC minutes (the Fed publishes them three weeks after the meeting, 14:00 New York) and the SNB's
+ * summary of its discussion (the bank's own dates, js/snbCalendar.js). They carry no number. The ECB accounts, RBA and BoJ minutes have no dated source here, so they are left out.
+ */
+export function cbDocuments({ from, to } = {}) {
+  const out = [], add = (cc, name, impact, ms) => { if (ms >= from && ms <= to) out.push({ country: cc, event: name, impact, kind: 'document', ms, numberless: true, source: 'cb-calendar' }); };
+  for (const m of FOMC_MEETINGS) add('US', 'FOMC Meeting Minutes', 'high', zonedMs(minutesDate(m.date), 14, 0, 'America/New_York'));
+  for (const m of SNB_MEETINGS) if (m.summaryOn) add('CH', 'SNB Summary of Monetary Policy Discussion', 'medium', zonedMs(m.summaryOn, 9, 30, 'Europe/Zurich'));
+  return out.sort((a, b) => a.ms - b.ms);
+}
+/**
+ * The US ISM surveys by the institute's own rule: manufacturing on the first business day of the month, services on the third, 10:00 New York. Its dated list needs a
+ * login, so each row is 'expected', a day either way, and gives way to any published row (js/core/eventCalendar.js buildRows).
+ */
+export function ismDates({ from, to } = {}) {
+  const out = [], a = new Date(from), shut = new Map();
+  for (let k = 0; ; k++) {
+    const first = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + k, 1)); if (first.getTime() > to) break;
+    const y = first.getUTCFullYear(), m = first.getUTCMonth(); if (!shut.has(y)) shut.set(y, new Set(usMarketDays(y).filter(d => d.kind === 'closed' && d.name !== 'Good Friday').map(d => d.date)));
+    const days = []; for (let d = 1; days.length < 3; d++) { const t = new Date(Date.UTC(y, m, d)), s = t.toISOString().slice(0, 10); if (t.getUTCDay() % 6 && !shut.get(y).has(s)) days.push(s); }
+    for (const [event, day] of [['ISM Manufacturing PMI', days[0]], ['ISM Services PMI', days[2]]]) {
+      const ms = zonedMs(day, 10, 0, 'America/New_York');
+      if (ms >= from && ms <= to) out.push({ country: 'US', event, impact: 'high', ms, source: 'ism-rule', certainty: 'expected', marginDays: 1, cadence: 'monthly' });
+    }
+  }
+  return out;
 }
 
 // ── /api/calendar-events between the CSV archive's end and the live week (validation 2026-12-11) ──

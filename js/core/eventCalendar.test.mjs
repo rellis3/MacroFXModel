@@ -67,3 +67,26 @@ assert.equal(EC.compare(c, { ...feed, ahead: [] }, now).summary.differ, 1);
   assert.deepEqual(env.data.impact, {});
 }
 console.log('core event-calendar: ok');
+// 25 Dec 2026 review: previous values from a stale name, the flash CPI rated as the final one, and the documents and surveys the lists lack
+{
+  const { previousOf, buildRows } = EC, now = Date.parse('2026-12-25T08:00:00Z'), h = (country, event, t, actual, impact = 'high', src) => ({ country, event, ms: Date.parse(t), actual, impact, ...(src ? { src } : {}) });
+  const H = [h('EU', 'Prelim Flash GDP q/q', '2020-04-30T09:00Z', '-3.8%'), h('EU', 'Flash GDP q/q', '2026-11-13T10:00Z', '0.4%'), h('EU', 'Flash GDP y/y', '2026-11-13T10:00Z', '1.3%'), h('EU', 'German Prelim GDP q/q', '2026-11-20T10:00Z', '9%'),
+    h('US', 'Advance GDP q/q', '2026-10-29T12:30Z', '3.4%'), h('US', 'Final GDP q/q', '2026-12-23T13:30Z', '4.3%'), h('GB', 'Average Earnings Index 3m/y', '2025-06-10T06:00Z', '5.3%'), h('GB', 'Average Earnings Index +Bonus', '2026-12-15T07:00Z', '3.3%'),
+    h('JP', 'National Core CPI y/y', '2025-03-20T23:30Z', '3.0%'), h('JP', 'National Core CPI', '2026-12-17T23:30Z', '2.6%'), h('NZ', 'CPI q/q', '2026-07-20T22:45Z', '1.5%'), h('CA', 'Retail Sales m/m', '2025-06-20T12:30Z', '0.3%'), h('CA', 'Retail Sales', '2026-12-18T13:30Z', '-1.0%'),
+    h('CA', 'CPI m/m', '2026-11-16T13:30Z', '-0.6%'), h('CA', 'CPI', '2026-12-14T13:30Z', '2.4%'),
+    h('EU', 'CPI Flash Estimate y/y', '2026-12-01T10:00Z', '3.7%'), h('US', 'ISM Manufacturing PMI', '2026-12-01T15:00Z', '55.4', 'medium')];
+  const p = (c, e) => previousOf(e, c, H, now);
+  assert.equal(p('EU', 'Prelim Flash GDP q/q'), '0.4%'); assert.equal(p('US', 'Advance GDP q/q'), '4.3%'); assert.equal(p('GB', 'Average Earnings Index 3m/y'), '3.3%');
+  assert.equal(p('JP', 'National Core CPI y/y'), '2.6%'); assert.equal(p('CA', 'Retail Sales m/m'), '-1.0%');
+  assert.equal(p('NZ', 'CPI q/q'), null);        // a quarter is missing from the store: blank, not a quarter-old figure
+  assert.equal(p('CA', 'CPI m/m'), '-0.6%');     // an unnamed period that can only be the yearly rate is not taken
+  const { cbDocuments, ismDates } = await import('../calendarAhead.js'), win = { from: now, to: now + 35 * 864e5 }, ms = Date.parse('2027-01-06T10:00:00Z');
+  const rows = buildRows({ eco: [{ country: 'EU', event: 'CPI', impact: 'low', ms, source: 'nasdaq', ratedAs: 'Final CPI y/y', prev: '3.7%', estimate: '3.5%' }], history: H, official: [{ country: 'EU', event: 'CPI Flash Estimate y/y', impact: 'medium', ms, source: 'official' }], documents: cbDocuments(win), rules: ismDates(win) }, now);
+  const get = re => rows.filter(r => re.test(r.event));
+  const cpi = get(/cpi/i); assert.equal(cpi.length, 1); assert.equal(cpi[0].event, 'CPI Flash Estimate y/y'); assert.equal(cpi[0].impact, 'high'); assert.equal(cpi[0].estimate, '3.5%'); assert.equal(cpi[0].prev, '3.7%');
+  assert.equal(get(/FOMC/)[0].at, '2026-12-30T19:00:00.000Z'); assert.equal(get(/FOMC/)[0].tier, 1); assert.equal(get(/SNB Summary/)[0].at, '2027-01-07T08:30:00.000Z');
+  assert.deepEqual(get(/ISM/).map(r => [r.at.slice(0, 10), r.certainty, r.prev]), [['2027-01-04', 'expected', '55.4'], ['2027-01-06', 'expected', null]]);
+  assert.equal(EC.nextOf(rows, now).event, 'FOMC Meeting Minutes');
+  const { shownZ } = await import('./surpriseZ.js');
+  assert.equal(shownZ(0.45, -0.1, 'New Housing Price Index'), null); assert.equal(shownZ(-0.67, 0.1, 'Unemployment Rate'), -0.67); assert.equal(shownZ(-0.22, 0, 'Final GDP q/q'), 0); assert.equal(shownZ(1.2, 0.3, 'CPI m/m'), 1.2);
+}
