@@ -13,13 +13,17 @@ import { listReleases, unitFor, familyLabel, marketLabel, niceDay, hhmm, fin } f
 /** The snapshot sections this comparison needs (the `fields` of /api/desk-snapshots). */
 export const FIELDS = ['stress', 'risk', 'strength', 'fed', 'regime', 'cb', 'curve', 'vol', 'termprem', 'market'];
 
-const LEVEL = { ok: 0, watch: 1, stress: 2 };
+const LEVEL = { ok: 0, calm: 0, watch: 1, stress: 2 };   // the overall light says 'calm' where a tile says 'ok' (js/marketBoards.js worldStress)
 const TILE = { risk: 'Risk flags', credit: 'Credit', funding: 'Dollar funding', em: 'EM carry', liquidity: 'Fed liquidity', tp: 'Term premium', cycle: 'Global rate cycle' };
 const FLAG = { vix_level: 'VIX level', vix_term: 'VIX term structure', hy_speed: 'the speed of the high-yield spread', jpy_bid: 'the yen bid', evz_stress: 'euro vol stress', stock_bond_corr: 'the stock-bond correlation' };
 const BANK = { fomc: 'the Fed', ecb: 'the ECB', boe: 'the Bank of England', boj: 'the Bank of Japan', boc: 'the Bank of Canada', rba: 'the RBA', rbnz: 'the RBNZ', snb: 'the SNB' };
 const SPAN = { '1H': '1-hour', '4H': '4-hour', '1D': '1-day', '1W': '1-week' };
 const WINDOW = { '1H': 'the last hour', '4H': 'the last four hours', '1D': 'the last day', '1W': 'the last week' };
 const word = l => (l === 2 ? 'stress' : l === 1 ? 'watch' : 'OK');
+const overallWord = v => (v === 'calm' ? 'calm' : word(LEVEL[v]));
+// a gap is { id, why } since the store keeps the reason, and a plain string in the first points; a section carried from its last good read is not missing
+const gapId = g => (typeof g === 'string' ? g : g && !g.carried ? g.id ?? null : null);
+const GAP_NAME = { stress: 'world stress', risk: 'risk flags', strength: 'currency strength', fed: 'Fed path', regime: 'regime board', cb: 'central bank statements', curve: 'yield curve', vol: 'volatility gauges', termprem: 'term premium', market: 'wider market' };
 const sg = (v, d = 1) => (fin(v) ? `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}` : '–');
 const num = v => (fin(v) ? v : null);
 
@@ -56,7 +60,7 @@ export function compare(a, b, ctx = {}) {
   // the stress lights
   if (A.stress && B.stress) {
     const la = LEVEL[A.stress.overall], lb = LEVEL[B.stress.overall];
-    if (la != null && lb != null && la !== lb) push('stress', 'overall', 7 + (lb > la ? 1 : 0), `World stress went from ${word(la)} to ${word(lb)}`, `score ${A.stress.score ?? '?'} to ${B.stress.score ?? '?'}`);
+    if (la != null && lb != null && la !== lb) push('stress', 'overall', 7 + (lb > la ? 1 : 0), `World stress went from ${overallWord(A.stress.overall)} to ${overallWord(B.stress.overall)}`, `score ${A.stress.score ?? '?'} to ${B.stress.score ?? '?'}`);
     for (const k of new Set([...Object.keys(A.stress.tiles ?? {}), ...Object.keys(B.stress.tiles ?? {})])) {
       const x = LEVEL[A.stress.tiles?.[k]], y = LEVEL[B.stress.tiles?.[k]]; if (x == null || y == null || x === y) continue;
       push('stress', `tile-${k}`, 4 + (y > x ? 1.5 : 0), `${TILE[k] ?? k} went from ${word(x)} to ${word(y)}`);
@@ -94,7 +98,8 @@ export function compare(a, b, ctx = {}) {
   if (fa && fb && fa[0] === fb[0] && fin(fa[2]) && fin(fb[2]) && Math.abs(fb[2] - fa[2]) >= 5) push('fed', 'fed', 5 + Math.min(3, Math.abs(fb[2] - fa[2]) / 8), `The Fed path's chance of a move at ${fb[0]} went from ${fa[2]}% to ${fb[2]}%`, `priced, not forecast: the futures-implied move is ${sg(fb[1])} bp`);
   // the regime
   if (A.regime && B.regime) {
-    if (A.regime.quadrant && B.regime.quadrant && A.regime.quadrant !== B.regime.quadrant) push('regime', 'quad', 6, `The growth and inflation regime went from ${A.regime.qName ?? A.regime.quadrant} to ${B.regime.qName ?? B.regime.quadrant}`);
+    // only two reads made from the same inputs are compared: a point saved before 2026-12-25 does not say which it used, and the swap of inputs read as a regime change
+    if (A.regime.qBasis && A.regime.qBasis === B.regime.qBasis && A.regime.quadrant && B.regime.quadrant && A.regime.quadrant !== B.regime.quadrant) push('regime', 'quad', 6, `The growth and inflation regime went from ${A.regime.qName ?? A.regime.quadrant} to ${B.regime.qName ?? B.regime.quadrant}`);
     if (A.regime.corr?.state && B.regime.corr?.state && A.regime.corr.state !== B.regime.corr.state) push('regime', 'corr', 4, `Correlation between markets went from ${A.regime.corr.state.toLowerCase()} to ${B.regime.corr.state.toLowerCase()}`);
   }
   // central-bank statements
@@ -109,15 +114,16 @@ export function compare(a, b, ctx = {}) {
   }
   // the vol gauges (only where the gauge's own data date moved, so a stale one is not a change)
   if (A.vol?.gauges && B.vol?.gauges) for (const k of Object.keys(B.vol.gauges)) {
+    if (k === 'VIX' && out.some(x => x.key === 'vix')) continue;   // the risk read above already said the VIX moved
     const x = A.vol.gauges[k], y = B.vol.gauges[k]; if (!x || !y || x[3] === y[3]) continue;
     const dp = (y[1] ?? NaN) - (x[1] ?? NaN); if (fin(dp) && Math.abs(dp) >= 10) push('vol', `vol-${k}`, 3 + Math.abs(dp) / 10, `${k} went from ${x[0]} to ${y[0]}`, `${x[1]}th to ${y[1]}th percentile of its own five years`);
   }
   if (A.termprem && B.termprem && fin(A.termprem.value) && fin(B.termprem.value) && Math.abs(B.termprem.value - A.termprem.value) >= 0.04) push('termprem', 'tp', 2.5, `The term premium moved from ${A.termprem.value}% to ${B.termprem.value}%`);
   if (A.market && B.market && A.market.name && B.market.name && A.market.name !== B.market.name) push('market', 'mkt', 4, `The wider-market state went from ${A.market.name} to ${B.market.name}`);
   // feeds that went missing or came back
-  const ga = new Set(a?.gaps ?? []), gb = new Set(b?.gaps ?? []);
-  for (const g of gb) if (!ga.has(g)) push('feed', `gap-${g}`, 3, `The ${g} feed went missing from the capture`, 'its section is a gap, not a carried value');
-  for (const g of ga) if (!gb.has(g)) push('feed', `back-${g}`, 1, `The ${g} feed is back`);
+  const ga = new Set((a?.gaps ?? []).map(gapId).filter(Boolean)), gb = new Set((b?.gaps ?? []).map(gapId).filter(Boolean)), gn = g => GAP_NAME[g] ?? g;
+  for (const g of gb) if (!ga.has(g)) push('feed', `gap-${g}`, 3, `The ${gn(g)} feed went missing from the capture`, 'its section is a gap, not a carried value');
+  for (const g of ga) if (!gb.has(g)) push('feed', `back-${g}`, 1, `The ${gn(g)} feed is back`);
   // releases that printed in between, with the move in the 30 minutes after
   for (const r of ctx.printed ?? []) {
     const mk = r.family === 'BOE' ? 'gbpusd' : r.family === 'BOJ' ? 'usdjpy' : r.family === 'ECB' ? 'eurusd' : 'nq', m = num(r.M?.[mk]?.m30), u = unitFor(ctx.rows ?? [], r.family, mk);
@@ -127,8 +133,11 @@ export function compare(a, b, ctx = {}) {
   return out;
 }
 
-/** The ranked list, at most `n`, with a plain header: from, to, and how many snapshots the span covers. */
-export function rank(items, n = 14) { return [...items].sort((x, y) => y.weight - x.weight).slice(0, n); }
+/** The ranked list, at most `n`. Currency strength is a rolling score that always moves, so it takes at most `strengthMax` rows and cannot fill the list. */
+export function rank(items, n = 14, { strengthMax = 3 } = {}) {
+  let s = 0;
+  return [...items].sort((x, y) => y.weight - x.weight).filter(x => x.kind !== 'strength' || ++s <= strengthMax).slice(0, n);
+}
 
 /** The releases (Release Reaction rows) that printed after `fromMs` and up to `toMs`. */
 export function printedBetween(rows, fromMs, toMs) { return listReleases(rows, toMs).filter(r => Date.parse(r.t) > fromMs && Date.parse(r.t) <= toMs); }
@@ -143,5 +152,5 @@ export function spanText(a, b, early, n) {
 /** The context line for an empty result, so "nothing moved" is not read as "nothing was checked". */
 export function quietText(a, b) {
   const checked = FIELDS.filter(f => a?.d?.[f] && b?.d?.[f]);
-  return `Nothing moved by more than the usual amount across ${checked.length} of ${FIELDS.length} sections checked (${checked.join(', ')}).`;
+  return `Nothing moved past this card's set cut-offs across ${checked.length} of ${FIELDS.length} sections checked (${checked.join(', ')}).`;
 }

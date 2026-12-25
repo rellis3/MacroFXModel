@@ -47,7 +47,7 @@ const FRAME_SHORT = { quadrant: 'Growth × inflation', smile: 'Dollar smile', cr
 
 export function buildRegimeBoard({ state, hmm = null, hist = null, hedge = null, now = Date.now() } = {}) {
   const frames = (state?.playbook?.frames ?? []).map(f => ({ id: f.id, name: FRAME_SHORT[f.id] ?? f.name, full: f.name, state: f.state, why: f.why,
-    conformity: f.conformity ? { met: f.conformity.met, judged: f.conformity.judged, of: f.conformity.of } : null, evidence: f.evidence?.status ?? null }));
+    conformity: f.conformity ? { met: f.conformity.met, judged: f.conformity.judged, of: f.conformity.of } : null, evidence: f.evidence?.status ?? null, ...(f.basis ? { basis: f.basis } : {}) }));
   if (!frames.length && !hmm && !hedge) return { ok: false, error: 'the market state document is not built yet' };
   const q = frames.find(f => f.id === 'quadrant'), risk = state?.global?.risk ?? null;
   const vol = (state?.layers?.vol?.rows ?? []).filter(r => fin(r.volPct));
@@ -56,7 +56,7 @@ export function buildRegimeBoard({ state, hmm = null, hist = null, hedge = null,
   return {
     ok: true, builtAt: new Date(now).toISOString(), asOf: state?.asOf ?? null,
     frames, overall: state?.playbook?.overall ?? null,
-    quadrant: q ? { name: q.state, why: q.why, ...quadrantCell(q.state) } : null,
+    quadrant: q ? { name: q.state, why: q.why, basis: q.basis ?? null, ...quadrantCell(q.state) } : null,
     risk: risk ? { level: risk.level, active: risk.active, available: risk.available, asOf: risk.asOf ?? null, note: risk.note ?? null,
       flags: (risk.flags ?? []).map(f => ({ key: f.key, label: f.label, on: f.on, value: f.value ?? null, detail: f.detail ?? '' })), move: risk.move ?? null } : null,
     regimeLine: state?.global?.regime?.describe ?? null,
@@ -74,7 +74,7 @@ export function buildRegimeBoard({ state, hmm = null, hist = null, hedge = null,
 export function describeRegime(rb) {
   if (!rb?.ok) return null;
   const p = [], f = id => rb.frames.find(x => x.id === id);
-  const lens = ['quadrant', 'vol', 'curve', 'credit'].map(id => f(id)).filter(Boolean);
+  const lens = ['quadrant', 'vol', 'curve', 'credit'].map(id => f(id)).filter(x => x?.state);
   if (lens.length) p.push(`${lens.map(x => `${x.name.toLowerCase()} reads ${x.state}`).join(', ')}`);
   if (rb.risk) p.push(`the risk state is ${String(rb.risk.level).replace('_', ' ').toLowerCase()} (${rb.risk.active} of ${rb.risk.available} flags on)`);
   if (rb.corr) p.push(`correlations are ${rb.corr.state === 'HIGH' ? 'unusually high' : rb.corr.state === 'LOW' ? 'unusually low' : 'about normal'} (mean |ρ| ${rb.corr.mean.toFixed(2)}${rb.corr.z != null ? `, z ${rb.corr.z >= 0 ? '+' : '−'}${Math.abs(rb.corr.z).toFixed(2)}` : ''})`);

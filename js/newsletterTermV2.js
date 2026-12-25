@@ -92,7 +92,7 @@ export function buildModel(data, nowMs = Date.now()) {
   const tiles = (d.VC?.tiles ?? []).filter(t => t?.clock && fin(t.clock.used)), busy = tiles.length ? tiles.reduce((a, b) => (b.clock.used > a.clock.used ? b : a)) : null;
   const frames = d.CV?.frames ?? [], cur = frames.at(-1), at = i => frames[Math.max(0, frames.length - 1 - i)];
   const ghosts = frames.length > 5 ? [{ frame: at(5), label: '1w' }, { frame: at(21), label: '1m' }, { frame: at(60), label: '3m' }].filter(g => g.frame && g.frame !== cur) : [];
-  const q = d.REG?.quadrant, di = P.deskIssue(run), cc = run ? P.currencyCases(run) : null, rul = run ? P.ruling(run, facts) : null;
+  const q = d.REG?.quadrant?.name ? d.REG.quadrant : null, di = P.deskIssue(run), cc = run ? P.currencyCases(run) : null, rul = run ? P.ruling(run, facts) : null;
   const bundle = d.BUNDLE?.series ? d.BUNDLE : null, rank = bundle ? rankBundle(bundle) : null, ws = d.WS?.tiles ?? [];
 
   // ───────────────────────────── shared pieces used by several stories ─────────────────────────────
