@@ -24,14 +24,14 @@ function matrix(res, esc) {
     { l: '2Y yield', always: true, fn: w => bp(w.y2) },
     { l: '2s10s slope', always: true, fn: w => bp(w.s2s10) },
     { l: '10Y yield', always: true, fn: w => bp(w.y10) },
-    ...['by December', 'by June'].map((lab, i) => ({ l: `Priced fed funds ${lab.replace('by ', 'after ')}`, fn: w => { const x = w.horizons?.[i] ?? null; return x ? `${x.agoRateAfter != null ? bp(x.dBp) : '–'}${x.thin ? ' <span class="chip gold" title="a contract on the way to this meeting traded almost nothing">thin</span>' : ''}` : '–'; }, cls: w => { const x = w.horizons?.[i]; return x?.dBp > 0 ? 'dn' : x?.dBp < 0 ? 'up' : ''; } })),
-    { l: 'Futures path accounts for (of the 2Y)', fn: w => `${bp(w.path)}${w.share != null ? ` <span class="muted">${pc(w.share)}</span>` : ''}` },
-    { l: 'The rest: term premium / inflation compensation', fn: w => bp(w.remainder) },
+    ...[...new Set(W.flatMap(w => (w.horizons ?? []).map(x => x.meeting)))].sort().map(d => ({ l: `Priced fed funds after the ${new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })} meeting`, fn: w => { const x = w.horizons?.find(z => z.meeting === d) ?? null; return x ? `${x.agoRateAfter != null ? bp(x.dBp) : '–'}${x.thin ? ' <span class="chip gold" title="a contract on the way to this meeting traded almost nothing">thin</span>' : ''}` : '–'; }, cls: w => { const x = w.horizons?.find(z => z.meeting === d); return x?.dBp > 0 ? 'dn' : x?.dBp < 0 ? 'up' : ''; } })),
+    { l: 'Futures path accounts for (of the 2Y)', fn: w => w.unsteady ? `<span title="depends on which contract the strip stops at, so the 2Y is not split">${bp(w.unsteady[0])} to ${bp(w.unsteady[1])}</span>` : `${bp(w.path)}${w.share != null ? ` <span class="muted">${pc(w.share)}</span>` : ''}` },
+    { l: 'Not explained by the strip', fn: w => bp(w.remainder) },
   ];
   const body = rows.map(r => `<tr><td>${esc(r.l)}</td>${W.map(w => (w.available || r.always
     ? `<td class="n mono ${typeof r.cls === 'function' ? r.cls(w) : ''}">${r.fn(w)}</td>`
     : `<td class="n muted" title="${esc(w.reason ?? '')}">n/a</td>`)).join('')}</tr>`).join('');
-  const heads = W.map(w => `<th class="n">${esc(w.label)}${w.available ? `<div class="muted" style="font-weight:400;font-size:10px">vs ${esc(w.agoAsOf.slice(5))}</div>` : ''}</th>`).join('');
+  const heads = W.map(w => `<th class="n">${esc(w.label)}${w.available ? `<div class="muted" style="font-weight:400;font-size:10px">from ${esc((w.yFrom ?? w.agoAsOf).slice(5))}${w.yFrom && w.yFrom !== w.agoAsOf ? ` (strip ${esc(w.agoAsOf.slice(5))})` : ''}</div>` : ''}</th>`).join('');
   return `<div class="scroll"><table><thead><tr><th>Change over the window</th>${heads}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
@@ -73,7 +73,7 @@ ${avail.length ? `<div style="font-size:13.5px;line-height:1.5;margin-bottom:10p
 ${matrix(res, esc)}
 ${missing ? `<div class="muted" style="font-size:12px;margin-top:6px">Not shown: ${missing}.</div>` : ''}
 ${proxyLine}${notes}
-<p class="muted" style="font-size:12px;margin-top:8px">1D, 5D and 20D are the chain's windows (1, 5 and 20 trading days: 1, 7 and 28 calendar days here, for both the strip and the yields). "The futures path accounts for" is the change in the average policy rate priced over the next two years (the 2Y's horizon), taking the strip as far as its liquid contracts and holding the last liquid rate flat; it is an approximation, not a decomposition. The rest is everything else in the 2Y, mainly term premium and inflation compensation. Yields are daily prints (the prior close). A priced hike is red, a priced cut green; yields carry no colour.${esc(term)}${link}</p>${stamp}</div>`;
+<p class="muted" style="font-size:12px;margin-top:8px">1D, 5D and 20D are the chain's windows (1, 5 and 20 trading days: 1, 7 and 28 calendar days here, for both the strip and the yields). "The futures path accounts for" is the change in the average policy rate priced over the next two years (the 2Y's horizon), taking the strip as far as its liquid contracts and holding the last liquid rate flat; it is an approximation, not a decomposition. What the strip does not explain can be term premium, policy past the strip, or two sources read at different hours; this card cannot tell them apart. The yields start on the day the earlier strip was taken and end at their last daily print. A priced hike is red, a priced cut green; yields carry no colour.${esc(term)}${link}</p>${stamp}</div>`;
   // the drawings: the priced path as a ribbon, the curve with a switchable ghost, the 2Y split as a flow (js/terminal/fedPathYieldsViz.js)
   const ribbon = pathRibbonSvg(res, res.zq ?? fp.zq), curve = curveSvg(rb), flow = flowSvg(res);
   const vizCards = `${ribbon || curve ? `<div class="grid g2">${ribbon ? `<div class="card"><div class="ch"><span class="lbl">The priced path · fed funds after each meeting</span><span class="r muted">solid = liquid contracts, dashed = held flat</span></div>${ribbon}</div>` : ''}${curve ? `<div class="card"><div class="ch"><span class="lbl">The curve · now against the pill's date</span><span class="r muted">${esc(rb.asOf ?? '')}</span></div>${curve}</div>` : ''}</div>` : ''}${flow ? `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">Where the 2Y's move came from</span><span class="r muted">the futures path against the rest</span></div>${flow}</div>` : ''}`;

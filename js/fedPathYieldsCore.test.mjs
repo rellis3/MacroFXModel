@@ -29,11 +29,11 @@ test('the 5D window pairs the 7-day strip with the 7-day yield changes, and the 
   assert.equal(w.y2, 20); assert.equal(w.y10, 5); assert.equal(w.s2s10, -4);
   assert.ok(w.path > 0 && w.path <= 15, `path ${w.path}`);       // 10-15bp more priced at December/June, held flat: the 2-year average moved ~14bp
   assert.equal(+(w.path + w.remainder).toFixed(1), 20);            // the split always sums to the 2Y move
-  assert.match(w.sentence, /^2Y \+20bp on the week; the futures path accounts for \+\d+bp, the rest \(\+\d+bp\) is term premium \/ inflation compensation\.$/);
+  assert.match(w.sentence, /^2Y \+20bp on the week; the futures path accounts for \+\d+bp, the rest \(\+\d+bp\) is not explained by the strip\.$/);
   assert.doesNotMatch(w.sentence, /forecast|will|expect/i);
   // the path can be worth MORE than the 2Y moved: said plainly, not as a negative "rest"
   const over = C.fedPathYields({ fp: FP(), board: BOARD(9), now: NOW }).windows.find(x => x.win === 5);
-  assert.match(over.sentence, /the futures path alone is worth \+14bp, more than the 2Y moved, so term premium \/ inflation compensation offset −5bp/);
+  assert.match(over.sentence, /the futures path alone is worth \+14bp, more than the 2Y moved; the other −5bp is not explained by the strip/);
 });
 
 test('December and June are the priced rate AFTER the meeting, with the change against the earlier strip', () => {
@@ -217,4 +217,25 @@ test('fedPathYields with the core: path, 5D and the proxy from the core; 1D and 
   assert.match(boardHtml(fp, { ...BOARD(20), asOf: '2026-11-12' }, null, { core: { USD: CORE_USD } }, NOW), /The Fed path against the yields/);
   assert.match(boardHtml(fp, BOARD(20), null, { core: null }, NOW), /core central-bank pricing store is not loaded/);
   assert.equal(C.fpWithCore(fp, { USD: CORE_USD }).windows.length, 2, 'the Atlanta Fed windows are kept');
+});
+
+test('the yields are measured from the day the earlier strip was taken, not back from their own last print', () => {
+  const days = ['2026-11-04', '2026-11-05', '2026-11-06', '2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12'], two = [4.6, 4.7, 4.81, 4.81, 4.85, 4.86, 4.86], ten = [4.9, 4.95, 5.0, 5.0, 5.02, 5.02, 5.02];
+  const b = BOARD(26); b.tenors[0].recent = days.map((d, i) => [d, two[i]]); b.tenors[1].recent = days.map((d, i) => [d, ten[i]]);
+  const w = C.fedPathYields({ fp: FP(), board: b, now: NOW }).windows.find(x => x.win === 5);
+  assert.equal(w.agoAsOf, '2026-11-06'); assert.equal(w.yFrom, '2026-11-06'); assert.equal(w.y2, 5, 'from 4.81 on 6 Nov, not the board\'s +26bp from 5 Nov'); assert.equal(w.y10, 2); assert.equal(w.s2s10, -3);
+  // the core says which day its week-ago close is from
+  assert.equal(C.zqFromCore({ ...CORE_USD, w1AsOf: '2026-11-07' }).weekAgo.asOf, '2026-11-07');
+});
+
+test('one odd quote at the end of the strip does not get a split: the range is said', () => {
+  const odd = strip('2026-11-13T21:00:00Z', 3.75, [20, 5, 0, 0, 20]), ago = strip('2026-11-06T21:00:00Z', 3.75, [20, 5, 0, 0, 0]);
+  const w = C.fedPathYields({ fp: FP({ meetings: odd.meetings, weekAgo: ago }), board: BOARD(12), now: NOW }).windows.find(x => x.win === 5);
+  assert.ok(w.unsteady && w.unsteady[0] === 0 && w.unsteady[1] > 5); assert.equal(w.share, null); assert.equal(w.remainder, null);
+  assert.match(w.sentence, /reads from 0bp to \+\d+bp depending on which contract it stops at/);
+});
+
+test('a row is named by its own meeting: a strip with no December meeting prints no December row', () => {
+  const noDec = { ...zqNow, meetings: zqNow.meetings.slice(1) }, html = boardHtml(FP({ meetings: noDec.meetings }), BOARD(), null, {}, NOW);
+  assert.match(html, /Priced fed funds after the 16 Jun(e)? 2027 meeting/); assert.doesNotMatch(html, /after the 9 Dec/); assert.doesNotMatch(html, /Priced fed funds after December/);
 });

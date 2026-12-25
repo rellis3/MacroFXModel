@@ -83,7 +83,7 @@ export function coreStore(pricing, now = Date.now()) {
       m3: priced ? priceBy(meetings, HORIZONS.m3, now) : null,
       m6: priced ? priceBy(meetings, HORIZONS.m6, now) : null,
       m12: priced ? priceBy(meetings, HORIZONS.m12, now) : null,
-      meetings, notes: b.notes ?? [],
+      meetings, ...(b.history?.w1?.asOf ? { w1AsOf: b.history.w1.asOf } : {}), notes: b.notes ?? [],
     };
     const qi = priced ? qualityOf(bank, now) : null;
     if (qi) qItems[b.ccy] = qi;

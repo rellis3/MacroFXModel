@@ -95,7 +95,8 @@ export function buildRatesBoard(S, now = Date.now()) {
     // 5d and 20d are 5 and 20 TRADING days, i.e. 7 and 28 calendar days: the chain's 5D and 20D, the curve board's and the Fed-path card's windows.
     // (Until 2026-11-27 they were 5 and 20 calendar days, so this card's "5d" and the Fed-path card's "5D" disagreed: 2Y -2bp against -19bp.)
     return { k, y, level: l.value, asOf: l.date, ageDays: ageDays(l.date, now), chg1d: changeBp(S[key], 1), chg5d: changeBp(S[key], 7), chg20d: changeBp(S[key], 28),
-      chg7d: changeBp(S[key], 7), chg28d: changeBp(S[key], 28) };
+      chg7d: changeBp(S[key], 7), chg28d: changeBp(S[key], 28),
+      ...(k === '2y' || k === '10y' ? { recent: S[key].slice(-32).map(p => [p.date, p.value]) } : {}) };   // the last prints with their dates: the Fed-path card measures the yields from the day its strip starts
   }).filter(Boolean);
   const slopes = SLOPES.map(([k, label, long, short]) => {
     const sr = spreadSeries(S[long], S[short]); const l = last(sr); if (!l) return null;
