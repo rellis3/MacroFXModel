@@ -77,26 +77,27 @@ export function returnsGrid(bundle, keys = ASSET_BASKET) {
 export function rotation(bundle, { base = 'spy', sectors = SECTORS, rsWin = 20, momWin = 5, trail = 4 } = {}) {
   const dates = bundle?.dates ?? [], series = bundle?.series ?? {};
   if (!Array.isArray(series[base])) return null;
-  const rel = key => { const s = series[key], b = series[base], out = new Array(dates.length).fill(null); for (let i = 0; i < dates.length; i++) if (fin(s[i]) && fin(b[i]) && b[i] > 0) out[i] = s[i] / b[i]; return out; };
-  const rsAt = (r, i) => (i >= rsWin && fin(r[i]) && fin(r[i - rsWin]) && r[i - rsWin] > 0 ? 100 * r[i] / r[i - rsWin] : null);
-  const end = dates.length - 1, items = [];
+  // sessions are counted on the closes the sector and the base SHARE: the bundle's dates also hold days the US stock market was shut, and a look-back that landed on one
+  // dropped the current point and drew last week's under today's date (Thanksgiving, seen 24 Dec 2026)
+  const rel = key => { const s = series[key], b = series[base], out = []; for (let i = 0; i < dates.length; i++) if (fin(s[i]) && fin(b[i]) && b[i] > 0) out.push({ date: dates[i], v: s[i] / b[i], s: s[i] }); return out; };
+  const rsAt = (r, i) => (i >= rsWin && r[i - rsWin].v > 0 ? 100 * r[i].v / r[i - rsWin].v : null);
+  const items = [];
   for (const key of sectors) {
     if (!Array.isArray(series[key])) continue;
-    const r = rel(key), pts = [];
+    const r = rel(key), end = r.length - 1, pts = [];
     for (let t = 0; t <= trail; t++) {
       const i = end - t * momWin, rs = rsAt(r, i), prev = rsAt(r, i - momWin);
-      if (rs != null && prev != null) pts.push({ date: dates[i], rs, mom: rs - prev });
+      if (rs != null && prev != null) pts.push({ date: r[i].date, rs, mom: rs - prev });
     }
     if (!pts.length) continue;
-    const now = pts[0], s = series[key], abs20 = fin(s[end]) && fin(s[end - rsWin]) && s[end - rsWin] > 0 ? s[end] / s[end - rsWin] - 1 : null;
-    const abs5 = fin(s[end]) && fin(s[end - 5]) && s[end - 5] > 0 ? s[end] / s[end - 5] - 1 : null;
+    const now = pts[0], abs = k => (end >= k && r[end - k].s > 0 ? r[end].s / r[end - k].s - 1 : null), abs20 = abs(rsWin), abs5 = abs(5);
     const quadrant = now.rs >= 100 ? (now.mom >= 0 ? 'leading' : 'weakening') : (now.mom >= 0 ? 'improving' : 'lagging');
     items.push({ key, label: metaFor(key).label, now, trail: pts.slice(1).reverse(), quadrant, abs20, abs5, rel20: now.rs - 100 });
   }
   if (!items.length) return null;
   items.sort((a, b) => b.rel20 - a.rel20);
   items.forEach((x, i) => { x.rank = i + 1; });
-  return { items, base, rsWin, momWin, asOf: dates[end], counts: ['leading', 'weakening', 'lagging', 'improving'].map(q => ({ q, n: items.filter(x => x.quadrant === q).length })) };
+  return { items, base, rsWin, momWin, asOf: items.reduce((m, x) => (x.now.date > m ? x.now.date : m), ''), counts: ['leading', 'weakening', 'lagging', 'improving'].map(q => ({ q, n: items.filter(x => x.quadrant === q).length })) };
 }
 export const QUADRANT_TEXT = {
   leading: 'ahead of the S&P 500 over 20 sessions and still gaining on it',

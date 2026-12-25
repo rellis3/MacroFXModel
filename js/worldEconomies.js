@@ -15,6 +15,14 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const num = v => (Number.isFinite(v) ? v : null);
 const sg = (v, d = 1, u = '') => (num(v) === null ? '·' : `${v >= 0.5 * 10 ** -d ? '+' : v <= -0.5 * 10 ** -d ? MINUS : ''}${Math.abs(v).toFixed(d)}${u}`);
 const plain = (v, d = 1, u = '') => (num(v) === null ? '·' : `${v.toFixed(d)}${u}`);
+/**
+ * What each central bank says it aims at, for the words on screen only (the engines score every bank against 2.0, js/cpiEngine.js, and that is not changed here). The bands are
+ * the ones the policy-rate rule already uses (js/taylorRuleCore.js): SNB price stability is below 2%, RBA 2 to 3%; the BoC and RBNZ bands are 1 to 3% but both aim at the 2% middle.
+ */
+export const BANK_AIM = { USD: { lo: 2, hi: 2 }, EUR: { lo: 2, hi: 2 }, GBP: { lo: 2, hi: 2 }, JPY: { lo: 2, hi: 2 }, CAD: { lo: 2, hi: 2 }, NZD: { lo: 2, hi: 2 }, AUD: { lo: 2, hi: 3, text: '2 to 3%' }, CHF: { lo: 0, hi: 2, text: 'below 2%' } };
+/** EUR prices are the euro area's; every other EUR reading here is Germany's own series (js/gdpEngine.js, econTrendEngine, laborMarketEngine, retailSalesEngine, tradeBalanceEngine ...). */
+export const areaOf = (ccy, key) => (ccy === 'EUR' && key !== 'inflation' ? 'Germany' : null);
+const named = (ccy, key) => (areaOf(ccy, key) ? `${ccy} (${areaOf(ccy, key)})` : ccy);
 /** '2026-09-01' -> 'Sep'; a different year from `isoDate` adds the two-digit year. */
 export function monthOf(date, isoDate) {
   const m = /^(\d{4})-(\d{2})/.exec(date ?? '');
@@ -40,7 +48,7 @@ export function worldEconomies({ cpi, gdp, labor, retail, conf, trade, real, cur
       ccy,
       growth: g && num(g.latestGrowth) !== null ? { v: g.latestGrowth, date: g.latestDate, z: num(g.z), recession: !!g.recessionFlag } : null,
       inflation: c.headlineLevel || c.coreLevel
-        ? { head: num(c.headlineLevel?.latestYoy), core: num(c.coreLevel?.latestYoy), target: num(c.headlineLevel?.target ?? c.coreLevel?.target), date: c.headlineLevel?.latestDate ?? c.coreLevel?.latestDate, cadence: c.headlineLevel?.cadence ?? by(cpi)[ccy]?.cadence ?? null }
+        ? { head: num(c.headlineLevel?.latestYoy), core: num(c.coreLevel?.latestYoy), aim: BANK_AIM[ccy], date: c.headlineLevel?.latestDate ?? c.coreLevel?.latestDate, cadence: c.headlineLevel?.cadence ?? by(cpi)[ccy]?.cadence ?? null }
         : null,
       jobs: l.unemploymentTrend || l.wageGrowth
         ? { unemp: num(l.unemploymentTrend?.latestLevel), unempDate: l.unemploymentTrend?.latestDate, unempCadence: l.unemploymentTrend?.cadence ?? null, wage: num(l.wageGrowth?.latestYoyPct), wageDate: l.wageGrowth?.latestDate, wageCadence: l.wageGrowth?.cadence ?? null, payroll: num(l.payrollGrowth?.latestChange) }
@@ -66,14 +74,14 @@ function crossLines(rows) {
   const inf = top(r => r.inflation?.head, true);
   if (inf) out.push(`Headline inflation is highest in ${inf[0].ccy} (${plain(inf[0].x, 1, '%')}) and lowest in ${inf.at(-1).ccy} (${plain(inf.at(-1).x, 1, '%')}); ${inf.length} of 8 economies have a feed.`);
   const gr = top(r => r.growth?.v, true);
-  if (gr) out.push(`Latest quarterly growth is strongest in ${gr[0].ccy} (${sg(gr[0].x, 2, '%')}) and weakest in ${gr.at(-1).ccy} (${sg(gr.at(-1).x, 2, '%')}).`);
+  if (gr) out.push(`Latest quarterly growth is strongest in ${named(gr[0].ccy, 'growth')} (${sg(gr[0].x, 2, '%')}) and weakest in ${named(gr.at(-1).ccy, 'growth')} (${sg(gr.at(-1).x, 2, '%')}).`);
   const un = top(r => r.jobs?.unemp, true);
-  if (un) out.push(`Unemployment is highest in ${un[0].ccy} (${plain(un[0].x, 1, '%')}) and lowest in ${un.at(-1).ccy} (${plain(un.at(-1).x, 1, '%')}).`);
-  const squeezed = rows.filter(r => num(r.inflation?.head) !== null && num(r.jobs?.wage) !== null && r.jobs.wage < r.inflation.head).map(r => r.ccy);
+  if (un) out.push(`Unemployment is highest in ${named(un[0].ccy, 'jobs')} (${plain(un[0].x, 1, '%')}) and lowest in ${named(un.at(-1).ccy, 'jobs')} (${plain(un.at(-1).x, 1, '%')}).`);
+  const squeezed = rows.filter(r => !areaOf(r.ccy, 'jobs') && num(r.inflation?.head) !== null && num(r.jobs?.wage) !== null && r.jobs.wage < r.inflation.head).map(r => r.ccy);
   if (squeezed.length) out.push(`Wages are growing slower than prices in ${list(squeezed)}, so pay is losing ground there.`);
-  const rec = rows.filter(r => r.growth?.recession).map(r => r.ccy);
+  const rec = rows.filter(r => r.growth?.recession).map(r => named(r.ccy, 'growth'));
   if (rec.length) out.push(`The recession flag is on for ${list(rec)}.`);
-  const inv = rows.filter(r => num(r.curve?.v) !== null && r.curve.v < 0).map(r => r.ccy);
+  const inv = rows.filter(r => num(r.curve?.v) !== null && r.curve.v < 0).map(r => named(r.ccy, 'curve'));
   if (inv.length) out.push(`The yield curve is inverted (long yield below short) in ${list(inv)}.`);
   return out;
 }
@@ -95,5 +103,5 @@ export function worldEconomiesHtml(world, esc, isoDate) {
   };
   const body = world.rows.map(r => `<tr><td class="n">${esc(r.ccy)}</td><td class="m">${cell.growth(r)}</td><td class="m">${cell.inflation(r)}</td><td class="m">${cell.jobs(r)}</td><td class="m">${cell.spending(r)}</td><td class="m">${cell.conf(r)}</td><td class="m">${cell.trade(r)}</td><td class="m">${cell.rates(r)}</td><td class="m">${cell.bank(r)}</td></tr>`).join('');
   const lines = world.lines.length ? `<p class="small3">${world.lines.map(esc).join(' ')}</p>` : '';
-  return `<table class="t3"><tr><th>Economy</th><th>Growth, latest quarter</th><th>Inflation, year on year</th><th>Jobs</th><th>Retail sales, year on year</th><th>Consumer confidence</th><th>Trade</th><th>Real yield, curve</th><th>Central bank</th></tr>${body}</table>${lines}<p class="small3">Each figure is the latest print and the month it describes, so rows differ in date. These are the raw numbers under the currency scores; they describe the past, not where a currency goes next. A blank means no feed.</p>`;
+  return `<table class="t3"><tr><th>Economy</th><th>Growth, latest quarter</th><th>Inflation, year on year</th><th>Jobs</th><th>Retail sales, year on year</th><th>Consumer confidence</th><th>Trade</th><th>Real yield, curve</th><th>Central bank</th></tr>${body}</table>${lines}<p class="small3">Each figure is the latest print and the month it describes, so rows differ in date. EUR inflation is the euro area; every other EUR figure is Germany. These are the raw numbers under the currency scores; they describe the past, not where a currency goes next. A blank means no feed.</p>`;
 }

@@ -98,7 +98,7 @@ export function taylorHtml(p) {
   const rows = (p.rows ?? []).map(r => {
     const i = r.inputs ?? {}, t = r.terms ?? {};
     const inf = i.infl ? `<span title="${esc(i.infl.measure ?? '')}">${nf(i.infl.value, 1)}%</span> <span class="muted" style="font-size:10.5px">${esc(i.infl.date ?? '')}</span>` : '<span class="muted">no series</span>';
-    const un = i.unemp ? `${nf(i.unemp.value, 1)}% <span class="muted" style="font-size:10.5px">${esc(i.unemp.date ?? '')}</span>` : '<span class="muted">no series</span>';
+    const un = i.unemp ? `${nf(i.unemp.value, 1)}%${r.ccy === 'EUR' ? ' <span class="muted" style="font-size:10.5px">Germany</span>' : ''} <span class="muted" style="font-size:10.5px">${esc(i.unemp.date ?? '')}</span>` : '<span class="muted">no series</span>';
     const pol = i.policy ? `<span title="${esc(`${i.policy.source ?? ''}, as of ${i.policy.asOf ?? ''}`)}">${nf(i.policy.rate, 2)}</span>` : '–';
     const mk = i.market ? `<span title="${esc(`${i.market.source ?? ''}, contract month ${i.market.month ?? ''}, pulled ${i.market.asOf ?? ''}`)}">${nf(i.market.rate, 2)}</span>` : `<span class="muted" style="font-size:11px" title="${esc(r.marketWhy ?? '')}">pending</span>`;
     const terms = r.ok ? `${nf(t.rStar, 2)} + ${nf(t.infl, 1)} ${sg(t.inflGapTerm, 2)} ${sg(t.gapTerm, 2)}` : esc(`needs ${r.missing.join(', ')}`);

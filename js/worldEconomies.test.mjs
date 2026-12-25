@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { worldEconomies, worldEconomiesHtml, monthOf } from './worldEconomies.js';
+import { worldEconomies, worldEconomiesHtml, monthOf, BANK_AIM } from './worldEconomies.js';
 
 const esc = s => String(s);
 const gdp = { byCcy: { USD: { latestGrowth: 0.8, latestDate: '2026-07-01', z: 0.5, recessionFlag: false }, GBP: { latestGrowth: -0.2, latestDate: '2026-04-01', z: -1, recessionFlag: true }, EUR: { latestGrowth: 0.3, latestDate: '2026-07-01', z: 0, recessionFlag: false } } };
@@ -26,6 +26,12 @@ test('cross lines compare economies and name the squeezed, flagged and inverted'
   assert.match(t, /Wages are growing slower than prices in USD/);
   assert.match(t, /recession flag is on for GBP/);
   assert.match(t, /inverted .* in JPY/);
+});
+
+test('EUR growth, jobs and curve are named as Germany; each bank keeps its own aim', () => {
+  const w = worldEconomies({ gdp: { byCcy: { ...gdp.byCcy, EUR: { latestGrowth: 9, latestDate: '2026-07-01', recessionFlag: false } } }, cpi, labor: { byCcy: { ...labor.byCcy, EUR: { dims: { ...labor.byCcy.EUR.dims, wageGrowth: { latestYoyPct: 1 } } } } }, curve });
+  assert.match(w.lines.join(' '), /strongest in EUR \(Germany\)/); assert.match(w.lines.join(' '), /slower than prices in USD,/);
+  assert.equal(BANK_AIM.CHF.text, 'below 2%'); assert.deepEqual([BANK_AIM.AUD.lo, BANK_AIM.AUD.hi], [2, 3]);
 });
 
 test('no line implies a direction', () => {

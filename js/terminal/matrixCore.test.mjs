@@ -46,4 +46,8 @@ test('rotation: a sector that out-runs the base for 20 sessions is "leading" wit
   assert.ok(k.now.rs > 100 && e.now.rs < 100); assert.equal(r.items[0].key, 'xlk'); assert.equal(r.items[0].rank, 1); assert.equal(e.quadrant, 'lagging'); assert.equal(k.trail.length, 4);
   assert.ok(['leading', 'weakening'].includes(k.quadrant)); assert.ok(Object.keys(QUADRANT_TEXT).length === 4);
   assert.equal(rotation({ dates: dates(n), series: { xlk: up } }), null, 'no base, no map');
+  // days only some OTHER market traded (a US holiday) must not break the 20-close look-back or move the date: the answer equals the one without them
+  const gap = s => s.map((v, i) => (i === n - 21 || i === n - 1 ? null : v)), keep = s => s.filter((_, i) => i !== n - 21 && i !== n - 1), sec = { sectors: ['xlk', 'xle'] };
+  const h = rotation({ dates: dates(n), series: { spy: gap(flat), xlk: gap(up), xle: gap(down) } }, sec), c = rotation({ dates: keep(dates(n)), series: { spy: keep(flat), xlk: keep(up), xle: keep(down) } }, sec);
+  assert.deepEqual(h, c); assert.equal(h.asOf, dates(n)[n - 2]); assert.equal(h.items[0].now.date, h.asOf);
 });
