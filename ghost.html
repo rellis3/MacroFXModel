@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meet Your Ghost</title>
+<!-- Meet Your Ghost: 20 real charts, a copy of the player fitted to the answers, then 27 years of real daily currency prices against 300 coin-flippers.
+     Maths: js/learn/core.js (tested). Prices: js/learn/fxDaily.js. Card and access switch: js/learnHub.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/learn-lab.css">
+</head>
+<body>
+<header class="lab"><a href="/education-terminal.html" data-hub-back>← Education Terminal</a></header>
+<main>
+<h1>Meet your ghost</h1>
+<section id="intro">
+  <p>You'll see 20 charts from real currency markets, with the name and date hidden. For each one, say where you think the price goes over the next two weeks.</p>
+  <p class="mute">Then we build a copy of you from those answers and let it trade 27 years of history, in eight markets, without you.</p>
+  <div class="row"><button class="main" id="go">Show me the first chart</button></div>
+</section>
+<section class="stage" id="play" hidden>
+  <h2 id="q"></h2>
+  <canvas id="cv" role="img" aria-label="Price chart of the last 60 trading days"></canvas>
+  <div class="row" id="ans"><button class="b-up" data-y="1">It goes up</button><button class="b-down" data-y="-1">It goes down</button><button data-y="0">No idea, pass</button></div>
+  <div class="row" id="nx" hidden><button class="main" id="next">Next chart</button><span id="res"></span></div>
+  <div class="row"><span class="dots" id="dots" aria-hidden="true"></span></div>
+</section>
+<section class="stage" id="meet" hidden>
+  <h2>Here is what your ghost learned from you</h2>
+  <ul id="habits"></ul>
+  <p id="like"></p>
+  <div class="row"><button class="main" id="loose">Let it loose</button></div>
+</section>
+<section class="stage" id="run" hidden>
+  <h2 id="rt">Your ghost is trading</h2>
+  <canvas id="cr" role="img" aria-label="Your ghost's running profit against 300 coin-flippers"></canvas>
+  <div class="key"><span><i style="background:#a596ff"></i>Your ghost</span><span><i style="background:#4a5690"></i>300 coin-flippers taking the same trades (middle 90% shaded)</span></div>
+  <div id="out" hidden>
+    <div class="facts" id="facts"></div>
+    <p id="verdict"></p>
+    <p class="mute small">The ghost risks the same amount each time: about £10 for a normal two-week move. Each trade pays 0.02% in costs. Overnight interest is left out. The prices are the US Federal Reserve's daily rates, one a day, so nothing inside the day is counted. Twenty answers is a small sample, so play again and you may meet a different ghost.</p>
+    <div class="row"><button class="main" id="again">Make another ghost</button></div>
+  </div>
+</section>
+</main>
+<script type="module">
+import { $, C, board, line, text, play, show, hide, money, seed, reveal } from './js/learn/kit.js';
+import * as G from './js/learn/core.js';
+import { MARKETS, GAPS, FIRST_DAY } from './js/learn/fxDaily.js';
+
+const M = MARKETS.map(m => G.unpack(m, GAPS, FIRST_DAY)), N = 20, u = G.rng(seed());
+const date = d => new Date(d * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+let calls = [], cur = null, shownDays = 0, R = null, prog = 0;
+
+function deal() {
+  const m = M[Math.floor(u() * M.length)]; let i;
+  do { i = G.LOOK + 1 + Math.floor(u() * (m.px.length - G.LOOK - G.HOLD - 2)); } while (calls.some(c => c.m === m && Math.abs(c.i - i) < 70));
+  cur = { m, i, ...G.features(m.px, i) }; shownDays = 0;
+  $('q').textContent = `Chart ${calls.length + 1} of ${N}: where next?`; show('ans'); hide('nx'); paint();
+}
+const paint = board($('cv'), w => (w < 640 ? 250 : 330), (g, w, h) => {
+  if (!cur) return;
+  const { m, i } = cur, past = m.px.slice(i - 59, i + 1), full = shownDays ? m.px.slice(i, i + G.HOLD + 1) : [], sd = cur.sd * m.px[i] * Math.sqrt(G.HOLD);
+  const lo = Math.min(...past, m.px[i] - 1.6 * sd, ...full), hi = Math.max(...past, m.px[i] + 1.6 * sd, ...full);
+  const X = k => 14 + k / 69 * (w - 28), Y = p => 18 + (hi - p) / (hi - lo) * (h - 48);
+  g.fillStyle = '#121a36'; g.fillRect(X(59), 0, w - X(59), h);
+  line(g, past.map((p, k) => [X(k), Y(p)]), C.ink, 2.2);
+  if (shownDays) line(g, full.slice(0, shownDays + 1).map((p, k) => [X(59 + k), Y(p)]), full[G.HOLD] >= m.px[i] ? C.up : C.down, 3);
+  text(g, 'three months ago', 14, h - 12); text(g, 'today', X(59) - 6, h - 12, C.mute, 'right');
+});
+
+$('go').onclick = () => { hide('intro'); show('play'); deal(); };
+$('ans').onclick = async e => {
+  const b = e.target.closest('button'); if (!b || $('ans').hidden) return;
+  const y = +b.dataset.y, c = cur, move = c.m.px[c.i + G.HOLD] - c.m.px[c.i], right = y !== 0 && Math.sign(move) === y;
+  hide('ans'); calls.push({ ...c, y, right });
+  await play(900, k => { shownDays = Math.round(k * G.HOLD); paint(); });
+  $('res').innerHTML = `${y ? (right ? '<b class="up">Right.</b>' : '<b class="down">Wrong.</b>') : '<b>You passed.</b>'} It ${move > 0 ? 'rose' : move < 0 ? 'fell' : 'ended level'}. That was ${c.m.name}, ${date(c.m.day[c.i])}.`;
+  $('dots').innerHTML = calls.map(k => `<i class="${k.y ? (k.right ? 'w' : 'l') : 'p'}"></i>`).join('') + '<i></i>'.repeat(N - calls.length);
+  $('next').textContent = calls.length < N ? 'Next chart' : 'Meet your ghost'; show('nx'); $('next').focus({ preventScroll: true });
+};
+$('next').onclick = () => (calls.length < N ? deal() : meet());
+
+function meet() {
+  const g = G.fitGhost(calls), k = G.ghostLikeness(calls), sides = calls.filter(c => c.y).length, right = calls.filter(c => c.right).length, L = [];
+  G.FEATURES.map((f, i) => ({ f, w: g.w[i] })).filter(x => Math.abs(x.w) > .12).sort((a, b) => Math.abs(b.w) - Math.abs(a.w)).slice(0, 2).forEach(x => L.push(x.w > 0 ? x.f.hi : x.f.lo));
+  if (Math.abs(g.b) > .15) L.push(`You lean towards "${g.b > 0 ? 'up' : 'down'}", whatever the chart shows`);
+  if (!L.length) L.push('Your answers show no clear habit it could find');
+  L.push(`You took a side ${sides} times out of ${N}` + (sides ? `, and were right ${right} times` : ''));
+  $('habits').innerHTML = L.map(s => `<li>${s}.</li>`).join('');
+  if (sides) {
+    $('like').innerHTML = `How good a copy is it? We hid each of your answers in turn and asked the ghost to guess it. It got <b>${k.hit} of ${k.n}</b>. Always guessing your most common answer would get ${k.fav}, so ` + (k.hit > k.fav + 1 ? 'it has picked up something about you.' : "it is only a rough copy. Your answers may come from a hunch, or from things it can't see.");
+    $('loose').onclick = () => loose(g);
+  } else {
+    $('like').textContent = 'You passed every time, so your ghost never trades. That is a perfectly good answer, but it makes a dull ghost. Try again and pick some sides.';
+    $('loose').textContent = 'Start again'; $('loose').onclick = () => location.reload();
+  }
+  hide('play'); reveal('meet');
+}
+
+const rp = board($('cr'), w => (w < 640 ? 270 : 360), (g, w, h) => {
+  if (!R) return;
+  const T = R.you.length - 1, n = Math.max(2, Math.round(prog * T)), X = k => 12 + k / T * (w - 90), Y = v => 16 + (R.hi - v) / (R.hi - R.lo) * (h - 46);
+  g.beginPath(); for (let k = 0; k <= n; k++) g.lineTo(X(k), Y(R.q95[k])); for (let k = n; k >= 0; k--) g.lineTo(X(k), Y(R.q5[k])); g.fillStyle = 'rgba(74,86,144,.32)'; g.fill();
+  for (let j = 0; j < 14; j++) line(g, R.tw[j].slice(0, n + 1).map((v, k) => [X(k), Y(v)]), 'rgba(120,134,196,.35)', 1);
+  line(g, [[X(0), Y(0)], [X(T), Y(0)]], C.faint, 1, [4, 4]);
+  line(g, R.you.slice(0, n + 1).map((v, k) => [X(k), Y(v)]), C.you, 2.8);
+  text(g, money(R.you[n] * 10), X(n) + 7, Y(R.you[n]), C.you, 'left', 14, 600);
+  text(g, String(new Date(R.day[n] * 864e5).getUTCFullYear()), Math.max(30, X(n)), h - 12, C.mute, 'center');
+});
+async function loose(g) {
+  $('loose').disabled = true; R = G.runGhost(g, M, { seed: 11 });
+  const sorted = R.you.map((_, k) => R.tw.map(t => t[k]).sort((a, b) => a - b));
+  R.q5 = sorted.map(s => s[15]); R.q95 = sorted.map(s => s[284]); R.lo = Math.min(...R.you, ...R.q5) - 2; R.hi = Math.max(...R.you, ...R.q95) + 2; prog = 0; reveal('run');
+  await play(9000, k => { prog = k; rp(); });
+  const p = Math.round(R.pct);
+  $('rt').textContent = R.end > 0 ? `Your ghost made ${money(R.end * 10)}` : `Your ghost lost ${money(-R.end * 10)}`;
+  $('facts').innerHTML = `<div><b>${R.trades.toLocaleString('en-GB')}</b>trades it took</div><div><b>${(R.wins / Math.max(1, R.trades) * 100).toFixed(1)}%</b>made money</div><div><b>${p}%</b>of the coin-flippers did worse</div>`;
+  $('verdict').textContent = R.trades < 200 ? 'It hardly traded, so there is too little here to judge.'
+    : p >= 95 ? 'Your ghost beat at least 95 in 100 coin-flippers. That is worth a second look, but it is not a system yet: one coin-flipper in twenty gets this far on luck alone.'
+    : p <= 5 ? 'Your ghost did worse than almost every coin-flipper. That does not mean doing the opposite works: the opposite ghost pays the same costs, and one coin-flipper in twenty lands down here by luck.'
+    : `Your ghost landed among the coin-flippers. On this evidence nobody could tell its choices from luck, ${R.end > 0 ? 'even though it made money' : 'even though some of its good runs would have felt like skill'}. Most trading ideas end up here, which is why testing comes before trading.`;
+  show('out');
+}
+$('again').onclick = () => location.reload();
+</script>
+</body>
+</html>

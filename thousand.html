@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Thousand Yous</title>
+<!-- A Thousand Yous: one plan, a thousand runs of luck. A simulation, no market data.
+     Maths: js/learn/core.js (tested). Card and access switch: js/learnHub.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/learn-lab.css">
+</head>
+<body>
+<header class="lab"><a href="/education-terminal.html" data-hub-back>← Education Terminal</a></header>
+<main>
+<h1>A thousand yous</h1>
+<p>Set how you trade. Live one day of it. Then meet a thousand copies of you who made exactly the same decisions and got different luck.</p>
+<section class="stage" id="set">
+  <fieldset class="seg" id="risk" data-v="1"><legend>How much of your account do you risk on each trade?</legend><div><button data-v="0.5">0.5%</button><button data-v="1">1%</button><button data-v="2">2%</button><button data-v="5">5%</button></div></fieldset>
+  <fieldset class="seg" id="after" data-v="same"><legend>You've just lost. The next trade is</legend><div><button data-v="same">The same size</button><button data-v="half">Half the size</button><button data-v="double">Double, to win it back</button></div></fieldset>
+  <fieldset class="seg" id="quit" data-v="0"><legend>Do you stop for the day after a bad run?</legend><div><button data-v="0">No, I keep going</button><button data-v="3">At 3% down</button><button data-v="5">At 5% down</button></div></fieldset>
+  <fieldset class="seg" id="edge" data-v="small"><legend>How good are you?</legend><div><button data-v="none">No better than a coin</button><button data-v="small">A little better, 53% right</button><button data-v="big">Very good, 55% right</button></div></fieldset>
+  <div class="row"><button class="main" id="go">Live your day</button></div>
+</section>
+<section class="stage" id="one" hidden>
+  <h2 id="ot">Your day</h2>
+  <div class="dots" id="dots" style="min-height:11px;margin-bottom:12px" aria-hidden="true"></div>
+  <p id="od" aria-live="polite" style="min-height:3em"></p>
+  <div class="row"><button class="main" id="meet" disabled>Meet the other 999</button></div>
+</section>
+<section class="stage" id="all" hidden>
+  <fieldset class="seg" id="days" data-v="1"><legend>Keep trading like this for</legend><div><button data-v="1">One day</button><button data-v="21">A month</button><button data-v="250">A year</button></div></fieldset>
+  <canvas id="cv" role="img" aria-label="A thousand account lines, and where they ended"></canvas>
+  <div class="key"><span><i style="background:#a596ff"></i>You</span><span><i style="background:#3fcf8e"></i>Copies who ended up</span><span><i style="background:#f0697a"></i>Copies who ended down</span></div>
+  <div class="facts" id="facts"></div>
+  <p id="say" aria-live="polite"></p>
+  <div class="row"><button id="luck">Same decisions, new luck</button><button id="change">Change how I trade</button></div>
+  <p class="mute small" style="margin:16px 0 0">These are made-up trades, up to ten a day, starting with £10,000. A win makes what you risked, a loss loses it, and each trade costs 5% of what you risked. An account that halves stops trading.</p>
+</section>
+</main>
+<script type="module">
+import { $, C, board, line, text, hide, seg, seed, money, wait, reveal, calm } from './js/learn/kit.js';
+import { thousandYous } from './js/learn/core.js';
+
+let S = seed(), me = 0, Y = null, prog = 1, run = 0;
+const risk = seg('risk'), after = seg('after'), quit = seg('quit'), edge = seg('edge'), days = seg('days', () => crowd());
+const plan = d => ({ risk: +risk(), after: after(), quit: +quit(), edge: edge(), days: d, perDay: 10 }), cash = v => money(v * 100);
+
+async function live() {
+  const id = ++run; Y = thousandYous(plan(1), S); me = S % 1000; const y = Y[me];
+  hide('all'); $('meet').disabled = true; $('dots').innerHTML = ''; $('ot').textContent = 'Your day'; $('od').textContent = 'You start with £10,000.'; reveal('one'); await wait(900);
+  for (const [i, k] of y.log.entries()) {
+    if (id !== run) return;
+    $('dots').insertAdjacentHTML('beforeend', `<i class="${k.win ? 'w' : 'l'}"></i>`);
+    $('od').innerHTML = `Trade ${i + 1}: ${k.win ? '<span class="up">won</span>' : '<span class="down">lost</span>'}, risking ${+k.stake.toFixed(2)}%. You have <b class="num">${cash(k.eq)}</b>.`; await wait(620);
+  }
+  if (id !== run) return;
+  $('ot').textContent = y.end > 100 ? `You made ${cash(y.end - 100)}` : `You lost ${cash(100 - y.end)}`;
+  if (y.log.length < 10) $('od').innerHTML += y.busted ? ' Your account halved, so you were out.' : ' You stopped for the day, as you said you would.';
+  $('meet').disabled = false;
+}
+
+const paint = board($('cv'), w => (w < 640 ? 320 : 400), (g, w, h) => {
+  if (!Y) return;
+  const all = Y.map(a => a.end).sort((a, b) => a - b), T = Math.max(...Y.map(a => a.path.length)) - 1, top = Math.max(all[985], Y[me].end, 101), bot = Math.min(all[8], Y[me].end, 99), pad = (top - bot) * .06, hi = top + pad, lo = bot - pad;
+  const W = w * .74, X = i => 8 + i / T * (W - 12), P = v => 14 + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * (h - 28), n = Math.max(1, prog * T);
+  const cut = p => { const m = Math.floor(n), a = p.slice(0, m + 1).map((v, i) => [X(i), P(v)]); if (m < p.length - 1) a.push([X(n), P(p[m] + (p[m + 1] - p[m]) * (n - m))]); return a; };
+  g.globalAlpha = .1; Y.forEach((a, i) => { if (i !== me) line(g, cut(a.path), a.end > 100 ? C.up : C.down, 1); }); g.globalAlpha = 1;
+  line(g, [[8, P(100)], [W, P(100)]], C.ink, 1, [4, 4]); line(g, cut(Y[me].path), '#070a17', 6); line(g, cut(Y[me].path), C.you, 3.2);
+  if (prog >= 1) {
+    // the pile on the right: how many ended at each height
+    const B = 34, bins = Array(B).fill(0), bh = (h - 28) / B; all.forEach(v => bins[Math.max(0, Math.min(B - 1, Math.floor((v - lo) / (hi - lo) * B)))]++);
+    const m = Math.max(...bins); g.globalAlpha = .75; bins.forEach((c, i) => { g.fillStyle = lo + (i + .5) / B * (hi - lo) > 100 ? C.up : C.down; g.fillRect(W + 8, h - 14 - (i + 1) * bh, c / m * (w - W - 16), bh - 1.5); }); g.globalAlpha = 1;
+    const y = P(Y[me].end); g.fillStyle = C.you; g.beginPath(); g.moveTo(W + 6, y); g.lineTo(W - 5, y - 6); g.lineTo(W - 5, y + 6); g.fill();
+  }
+  g.fillStyle = 'rgba(7,10,23,.75)'; g.fillRect(8, 6, 74, 20); g.fillRect(8, h - 25, 74, 20); text(g, cash(hi), 12, 16); text(g, cash(lo), 12, h - 15);
+});
+
+async function crowd() {
+  const id = ++run, d = +days(); Y = thousandYous(plan(d), S); prog = 0; $('facts').innerHTML = ''; $('say').textContent = ''; reveal('all');
+  if (!calm) {
+    const t0 = performance.now(), f = t => { if (id !== run) return; prog = Math.min(.999, Math.max(0, (t - t0) / 2600)); paint(); if (prog < .999) requestAnimationFrame(f); };
+    requestAnimationFrame(f); await wait(2700);
+  }
+  if (id !== run) return; prog = 1; paint();
+  const e = Y.map(a => a.end).sort((a, b) => a - b), up = e.filter(v => v > 100).length, bust = Y.filter(a => a.busted).length, beat = Y.filter(a => a.end < Y[me].end).length, E = edge(), when = d === 1 ? 'a day' : d === 21 ? 'a month' : 'a year';
+  $('facts').innerHTML = `<div><b>${up}</b>of the thousand made money</div><div><b>${cash(e[50])} to ${cash(e[949])}</b>is where nine in ten ended</div><div><b class="${bust ? 'down' : ''}">${bust}</b>lost half and were out</div><div><b>${beat}</b>did worse than you</div>`;
+  $('say').textContent = bust > 200 ? `Same person, same rules, and ${bust} of you are finished within ${when}. ${after() === 'double' ? 'Doubling after a loss feels like getting it back. What it does is turn an ordinary losing run into the last one.' : 'The size of each trade did a lot of that.'}`
+    : E === 'none' ? (up ? `You had no skill at all, and ${up} of you still made money over ${when}. Each of them would have a story about why.` : `With no skill, the cost of trading is all that is left. Over ${when} it caught every one of you.`)
+    : up < 500 ? `You really are better than a coin, and most of you still lost money over ${when}.`
+    : d === 1 ? `You really are better than a coin, and ${1000 - up} of you still didn't make money today. One day tells you almost nothing about how good you are. Try a year.`
+    : up === 1000 ? `Over ${when}, skill carried every copy of you.`
+    : `Over ${when} skill starts to show: ${up} of you came out ahead. The ${1000 - up} who didn't made exactly the same decisions.`;
+}
+$('go').onclick = live; $('meet').onclick = crowd;
+$('change').onclick = () => $('set').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+$('luck').onclick = () => { S = Math.floor(Math.random() * 1e9) + 1; me = S % 1000; crowd(); };
+</script>
+</body>
+</html>

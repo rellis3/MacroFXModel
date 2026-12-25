@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Tank</title>
+<!-- The Tank: a small simulated market with an edge put there on purpose, and what copying does to it. No market data.
+     Maths: js/learn/core.js (tested). Card and access switch: js/learnHub.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/learn-lab.css">
+</head>
+<body>
+<header class="lab"><a href="/education-terminal.html" data-hub-back>← Education Terminal</a></header>
+<main>
+<h1>The tank</h1>
+<p>This is a tiny market with a few big whales in it. They buy or sell for days at a time and drag the price along with them. Pick a trading style, drop in one fish, and see if it can live off that. Then let others copy it.</p>
+<section class="stage" id="lesson" aria-live="polite" style="min-height:122px"><h2 id="lt"></h2><p id="lx" style="margin:0"></p></section>
+<section class="stage">
+  <fieldset class="seg" id="style" data-v="trend"><legend>Your fish</legend><div><button data-v="trend">Follows the last week</button><button data-v="fade">Bets against the last week</button><button data-v="coin">Flips a coin</button></div></fieldset>
+  <canvas id="cv" role="img" aria-label="A tank of trading fish with the price above"></canvas>
+  <div class="key"><span><i style="background:#a596ff"></i>Fish trading your style</span><span><i style="background:#e9bd62"></i>Whales</span><span>High in the tank means buying, low means selling</span></div>
+  <div class="row"><button class="main" id="copy" disabled>Let others copy it</button><button id="pause">Pause</button><button id="reset">Start again</button></div>
+  <div class="facts"><div><b id="fc">1</b>fish trading this way</div><div><b id="fp">–</b>points a day for each fish, last 100 days</div><div><b id="fw">–</b>points the crowd moves the price against itself when it trades</div></div>
+  <canvas id="cp" role="img" aria-label="Profit per fish and number of fish over time"></canvas>
+  <div class="key"><span><i style="background:#3fcf8e"></i>Profit per fish</span><span><i style="background:#a596ff"></i>Number of fish</span></div>
+</section>
+<p class="mute small">This market is made up. We put the whales in, so following really does work here at the start. A real market doesn't promise you a whale. What carries over is the crowding: when many people trade the same idea, their own orders move the price against them.</p>
+</main>
+<script type="module">
+import { $, C, board, line, text, seg, seed, signed, calm } from './js/learn/kit.js';
+import { rng, tankInit, tankStep, nextCopies } from './js/learn/core.js';
+
+let s, c, copying, avg, hist, raw, pushes, fish, whale, run = true, said, day0;
+const R = rng(77), W = Array.from({ length: 3 }, (_, i) => ({ x: .15 + i * .32, y: .5, v: .04 + i * .012 }));
+const tell = (a, b) => { $('lt').textContent = a; $('lx').textContent = b; };
+const small = () => innerWidth < 640;
+const style = seg('style', () => reset());
+
+function drawFish(g, x, y, z, col) {
+  g.fillStyle = col; g.beginPath(); g.ellipse(x, y, z, z * .5, 0, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(x - z * .8, y); g.lineTo(x - z * 1.55, y - z * .5); g.lineTo(x - z * 1.55, y + z * .5); g.fill();
+  g.fillStyle = '#070a17'; g.beginPath(); g.arc(x + z * .55, y - z * .1, Math.max(1, z * .1), 0, 7); g.fill();
+}
+const top = board($('cv'), w => (w < 640 ? 330 : 400), (g, w, h) => {
+  if (!s) return;
+  const P = s.px.slice(-160), lo = Math.min(...P) - 1, hi = Math.max(...P) + 1, ph = h * .32, y0 = ph + 8, H = h - y0;
+  line(g, P.map((p, i) => [4 + i / 159 * (w - 8), 26 + (hi - p) / (hi - lo) * (ph - 32)]), C.ink, 2); text(g, 'Price', 10, 14);
+  const gr = g.createLinearGradient(0, y0, 0, h); gr.addColorStop(0, '#10234a'); gr.addColorStop(1, '#0a1026'); g.fillStyle = gr; g.fillRect(0, y0, w, H);
+  for (const a of W) drawFish(g, a.x * w, y0 + H * a.y, small() ? 24 : 36, 'rgba(233,189,98,.9)');
+  const z = small() ? 6 : 8; for (const f of fish) drawFish(g, f.x * w, y0 + H * f.y, fish.length === 1 ? z * 1.8 : z, C.you);
+  text(g, 'buying', 10, y0 + 15); text(g, 'selling', 10, h - 13);
+});
+const chart = board($('cp'), 170, (g, w, h) => {
+  const H = (hist || []).slice(-900); if (H.length < 30) { text(g, 'The profit line starts after 30 days', w / 2, h / 2, C.mute, 'center'); return; }
+  const m = Math.max(.3, ...H.map(a => Math.abs(a[0]))), X = i => 8 + i / Math.max(299, H.length - 1) * (w - 62), Y = v => h / 2 - v / m * (h / 2 - 14), most = Math.max(60, ...H.map(a => a[1])), K = v => h - 8 - v / most * (h - 22);
+  line(g, [[8, Y(0)], [w - 54, Y(0)]], C.faint, 1, [4, 4]); text(g, 'zero', w - 48, Y(0));
+  line(g, H.map((a, i) => [X(i), K(a[1])]), C.you, 1.8); line(g, H.map((a, i) => [X(i), Y(a[0])]), C.up, 2.4);
+});
+function facts() {
+  const now = hist.length < 30 ? null : hist.at(-1)[0], p = pushes.slice(-40);
+  $('fc').textContent = Math.round(c); $('fp').textContent = now == null ? '–' : signed(now, 2); $('fp').className = now == null ? '' : now > 0 ? 'up' : 'down';
+  $('fw').textContent = p.length < 5 ? '–' : (p.reduce((a, b) => a + b, 0) / p.length).toFixed(2);
+}
+function reset() {
+  s = tankInit(seed()); c = 1; copying = false; avg = 0; hist = []; raw = []; pushes = []; whale = 0; said = false; day0 = 0; fish = [];
+  $('copy').disabled = true; $('copy').textContent = 'Let others copy it';
+  tell('Watch your one fish first', 'Give it about 300 days, which takes a few seconds. The whales are hard to spot on any one day, because ordinary news pushes the price around too.'); facts(); top(); chart();
+}
+function day() {
+  const k = style(), n = Math.max(1, Math.round(c)), r = tankStep(s, { trend: 0, fade: 0, coin: 0, [k]: n });
+  raw.push(r.pnl[k]); if (r.push) pushes.push(Math.abs(r.push)); avg = avg * .97 + r.pnl[k] * .03; whale = s.f;
+  const last = raw.slice(-100); hist.push([last.reduce((a, b) => a + b, 0) / last.length, n]); if (copying) c = nextCopies(c, avg);
+  while (fish.length < Math.min(n, 260)) fish.push({ x: R(), y: .5, o: R(), j: (R() - .5) * .34 });
+  fish.length = Math.min(n, 260); for (const f of fish) f.t = .5 - r.want[k] * .27 + (n > 1 ? f.j : 0);
+  if (s.px.length > 1200) s.px = s.px.slice(-600);
+  if (s.t === 300) {
+    const p = raw.reduce((a, b) => a + b, 0) / raw.length; $('copy').disabled = false;
+    if (k === 'trend') tell(p > .02 ? 'One fish can live off this' : 'An unlucky start', p > .02 ? 'It rides behind the whales. Now let others copy it, and watch the green profit line.' : 'Following does pay in this tank, but 300 days can still go badly. Give it longer, or let others copy it.');
+    else tell(p > .02 ? 'A lucky start' : 'This fish is going hungry', k === 'fade' ? 'Betting against the last week means swimming at the whales. Over time that loses here. Try the fish that follows.' : 'A coin has no idea where the whales are, so any profit or loss you see is luck. Try the fish that follows.');
+  }
+  if (copying && !said && hist.length - day0 > 700) {
+    said = true;
+    if (k === 'trend') tell("The idea didn't break. It got crowded", `The whales are still there, doing the same thing. But the whole crowd now jumps at the same moment, so each fish buys at a price the others have already pushed up. When it stops paying some leave, when it pays they come back, and the profit keeps getting eaten down towards nothing.`);
+    else tell('Nobody stays for long', 'Fish copy whatever has paid lately. With no real profit here, a small crowd gathers after a lucky spell and then leaves.');
+  }
+}
+$('copy').onclick = () => { copying = !copying; day0 = hist.length; $('copy').textContent = copying ? 'Stop the copying' : 'Let others copy it'; if (copying && !said) tell('Word gets out', 'Fish arrive while it pays and leave when it does not. Watch the green line as the purple one climbs.'); };
+$('pause').onclick = () => { run = !run; $('pause').textContent = run ? 'Pause' : 'Carry on'; };
+$('reset').onclick = reset;
+
+let acc = 0, lt = 0, tick = 0;
+function loop(t) {
+  const dt = Math.min(60, t - lt); lt = t;
+  if (run && !document.hidden) {
+    acc += dt; const each = copying ? 20 : 30; while (acc > each) { acc -= each; day(); tick++; }
+    for (const f of fish) { if (!calm) f.x += dt * (.00005 + f.o * .00006); if (f.x > 1.04) f.x = -.04; f.y += (f.t - f.y) * dt * .004; }
+    for (const a of W) { if (!calm) a.x += a.v * dt * .001; if (a.x > 1.1) a.x = -.12; a.y += (.5 - Math.max(-1, Math.min(1, whale * .6)) * .27 - a.y) * dt * .003; }
+    top(); if (tick > 5) { tick = 0; facts(); chart(); }
+  }
+  requestAnimationFrame(loop);
+}
+reset(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Perfect Prophet</title>
+<!-- The Perfect Prophet: six right in a row, then the 6,300 inboxes that were told wrong. A simulation, no market data.
+     Maths: js/learn/core.js (tested). Card and access switch: js/learnHub.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/learn-lab.css">
+</head>
+<body>
+<header class="lab"><a href="/education-terminal.html" data-hub-back>← Education Terminal</a></header>
+<main>
+<h1>The perfect prophet</h1>
+<section id="intro">
+  <p>You have £1,000 of pretend money. A stranger who goes by Prophet has started sending you one free prediction a week.</p>
+  <p class="mute">Back it or ignore it. It costs nothing to watch.</p>
+  <div class="row"><button class="main" id="go">Open the first message</button></div>
+</section>
+<section class="stage" id="play" hidden>
+  <h2 id="wk"></h2>
+  <div id="log" aria-live="polite" style="min-height:190px"></div>
+  <div class="row" id="bet"><button data-s="1">Back it with everything</button><button data-s=".5">Back it with half</button><button data-s="0">Just watch</button></div>
+  <div class="row" id="pay" hidden><button data-p="1">Pay £500</button><button data-p="0">Walk away</button></div>
+  <div class="row"><span>Your money: <b class="num" id="cash">£1,000</b></span></div>
+</section>
+<section class="stage" id="truth" hidden>
+  <h2 id="tt">Now see the other inboxes</h2>
+  <canvas id="cv" role="img" aria-label="6,400 inboxes, half of them dropped each week"></canvas>
+  <p id="tx" style="margin-top:14px;min-height:4.5em"></p>
+  <div id="end" hidden>
+    <div class="facts"><div><b>6,400</b>people got the first message</div><div><b>100</b>saw six right out of six</div><div><b>£50,000</b>if those 100 all pay</div></div>
+    <p id="you"></p>
+  </div>
+</section>
+<section class="stage" id="twist" hidden>
+  <h2>You can fool yourself the same way</h2>
+  <p>Nobody has to be lying. Suppose you test trading ideas that do nothing at all, just coin flips, and keep the best one. How likely is it that at least one goes six for six?</p>
+  <label for="n">Ideas tested: <b class="num" id="nn">1</b></label>
+  <input type="range" id="n" min="0" max="100" value="0">
+  <p>Chance of a perfect record from pure luck: <b class="num gold" id="pc" style="font-size:24px"></b></p>
+  <h2 style="margin-top:26px">When someone shows you a perfect record, ask</h2>
+  <ul><li>How many other predictions, accounts or ideas did you try?</li><li>Can I see the ones that failed?</li><li>What happened after you first showed it to people?</li></ul>
+  <div class="row"><button class="main" id="again">Play again</button></div>
+</section>
+</main>
+<script type="module">
+import { $, C, board, text, play, show, hide, money, wait, seed, reveal } from './js/learn/kit.js';
+import { prophet, luckyOne, rng, PROPHET_N } from './js/learn/core.js';
+
+const S = seed(), P = prophet(S), lastCall = rng(S + 9)() < .5 ? 1 : 0;
+let w = 0, cash = 1000, week = 0, k = 1, busy = false;
+const TALK = ['Free of charge. Watch and see.', 'Told you. Here is this week.', 'Three in a row coming up.', 'I do not guess.', 'You are one of the few I still write to.', 'Last free one.'];
+const say = (html, mine) => { const p = document.createElement('p'); p.className = 'say' + (mine ? ' mine' : ''); p.innerHTML = html; $('log').append(p); };
+const word = r => (r ? '<b class="up">RISE</b>' : '<b class="down">FALL</b>');
+function msg() { $('wk').textContent = `Week ${w + 1}`; $('log').innerHTML = ''; say(`${TALK[w]} The pound will ${word(P.results[w])} this week.`); }
+
+$('go').onclick = () => { hide('intro'); show('play'); msg(); };
+$('bet').onclick = async e => {
+  const b = e.target.closest('button'); if (!b || busy) return; busy = true; hide('bet');
+  const won = Math.round(cash * +b.dataset.s * .15);
+  say(b.textContent, true); await wait(700); cash += won; $('cash').textContent = money(cash);
+  say(`The pound ${P.results[w] ? 'rose' : 'fell'}. Prophet was right${won ? `, and you made <b class="up">${money(won)}</b>` : ''}.`); await wait(1700); w++;
+  if (w < 6) { msg(); show('bet'); }
+  else { $('wk').textContent = 'Six out of six'; $('log').innerHTML = ''; say('Six weeks. Six right. You saw every one of them yourself.'); say('Next week is the big one. <b>£500</b> and it is yours. I only have a few places.'); show('pay'); }
+  busy = false;
+};
+$('pay').onclick = async e => {
+  const b = e.target.closest('button'); if (!b || busy) return; busy = true; hide('pay'); say(b.textContent, true); await wait(700);
+  const paid = b.dataset.p === '1';
+  if (paid) {
+    const hit = lastCall === P.results[6]; cash -= 500; say(`The pound will ${word(lastCall)}.`); await wait(1100);
+    cash += Math.round(cash * .15) * (hit ? 1 : -1); $('cash').textContent = money(cash);
+    say(`It ${P.results[6] ? 'rose' : 'fell'}. ${hit ? 'Right again.' : 'Wrong.'}`); await wait(1700);
+  }
+  $('you').textContent = paid ? 'You paid £500 for a coin flip. It is an easy mistake: from where you sat the record was perfect, and every bit of it really happened.' : 'You walked away. Good call. But nothing you had been shown was fake, and that is why this works on so many people.';
+  reveal('truth'); truth();
+};
+
+const paint = board($('cv'), x => (x < 640 ? 300 : 400), (g, W, H) => {
+  const cols = Math.round(Math.sqrt(PROPHET_N * W / H)), rows = Math.ceil(PROPHET_N / cols), a = W / cols, b = H / rows, r = Math.max(1, Math.min(a, b) * .36);
+  const at = i => [(i % cols + .5) * a, (Math.floor(i / cols) + .5) * b];
+  for (let i = 0; i < PROPHET_N; i++) {
+    const [x, y] = at(i), o = P.out[i];
+    g.globalAlpha = o < week - 1 ? .1 : o === week - 1 ? 1 - .9 * k : 1; g.fillStyle = week === 0 ? C.mute : o < week ? C.down : C.up; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  g.globalAlpha = 1; const [x, y] = at(P.you), right = x < W - 70, ly = Math.max(14, Math.min(H - 14, y));
+  g.strokeStyle = C.gold; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 12, 0, 7); g.stroke();
+  g.fillStyle = '#070a17'; g.fillRect(right ? x + 16 : x - 50, ly - 11, 34, 22); text(g, 'you', right ? x + 33 : x - 33, ly, C.gold, 'center', 14, 600);
+});
+async function truth() {
+  $('tx').textContent = 'Prophet did not write to one person. Prophet wrote to 6,400. Each square is an inbox.'; paint(); await wait(4200);
+  for (let i = 0; i < 6; i++) {
+    const n = P.counts[i + 1].toLocaleString('en-GB'); week = i + 1; k = 0;
+    $('tx').innerHTML = i === 0 ? `Week 1: half were told RISE and half were told FALL. The ${n} told the wrong thing never hear from Prophet again.` : `Week ${i + 1}: the ones still left are split in half again. <b>${n}</b> have only ever seen Prophet be right.`;
+    await play(1100, t => { k = t; paint(); }); await wait(i < 2 ? 2600 : 1400);
+  }
+  $('tt').textContent = 'Prophet never knew anything';
+  $('tx').textContent = 'You were always going to be one of the last 100, because this story is told from their side. The other 6,300 deleted the messages and forgot about it.'; show('end', 'twist');
+}
+const slide = () => { const n = Math.round(10 ** ($('n').value / 100 * 3)), p = luckyOne(n, 6) * 100; $('nn').textContent = n.toLocaleString('en-GB'); $('pc').textContent = p > 99.9 ? 'over 99.9%' : p.toFixed(p < 10 ? 1 : 0) + '%'; };
+$('n').oninput = slide; slide();
+$('again').onclick = () => location.reload();
+</script>
+</body>
+</html>
