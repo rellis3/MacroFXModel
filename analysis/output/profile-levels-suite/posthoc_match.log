@@ -1,0 +1,110 @@
+main dPOC mean dist real/made-up 0.367 0.51 vol ratio 0.93 0.926 below share 0.484 0.511
+  registered r25      +0.0081 [-0.0059,+0.0218] n 6899 drop 0
+  registered r10      +0.0258 [+0.0124,+0.0383] n 6899 drop 0
+  registered abs1h    -0.0194 [-0.0500,+0.0102] n 6899 drop 0
+  registered thru15m  -0.0108 [-0.0149,-0.0066] n 6899 drop 0
+  registered ret1d    +0.0158 [-0.0156,+0.0486] n 6896 drop 0
+  fine       r25      +0.0074 [-0.0070,+0.0209] n 6418 drop 481
+  fine       r10      +0.0216 [+0.0077,+0.0360] n 6418 drop 481
+  fine       abs1h    -0.0113 [-0.0430,+0.0217] n 6418 drop 481
+  fine       thru15m  -0.0091 [-0.0134,-0.0049] n 6418 drop 481
+  fine       ret1d    +0.0135 [-0.0194,+0.0472] n 6415 drop 481
+main dEdge mean dist real/made-up 0.414 0.539 vol ratio 0.918 0.926 below share 0.494 0.499
+  registered r25      -0.0096 [-0.0190,+0.0001] n 14802 drop 0
+  registered r10      -0.0092 [-0.0180,-0.0001] n 14802 drop 0
+  registered abs1h    +0.0025 [-0.0173,+0.0223] n 14802 drop 0
+  registered thru15m  -0.0012 [-0.0039,+0.0014] n 14802 drop 0
+  registered ret1d    -0.0111 [-0.0311,+0.0081] n 14796 drop 0
+  fine       r25      -0.0122 [-0.0220,-0.0028] n 14579 drop 223
+  fine       r10      -0.0117 [-0.0207,-0.0027] n 14579 drop 223
+  fine       abs1h    +0.0109 [-0.0097,+0.0317] n 14579 drop 223
+  fine       thru15m  +0.0005 [-0.0024,+0.0032] n 14579 drop 223
+  fine       ret1d    -0.0065 [-0.0284,+0.0151] n 14574 drop 222
+main nPOC mean dist real/made-up 0.848 0.852 vol ratio 0.902 0.866 below share 0.483 0.517
+  registered r25      +0.0073 [-0.0125,+0.0288] n 2949 drop 5
+  registered r10      +0.0026 [-0.0171,+0.0242] n 2949 drop 5
+  registered abs1h    -0.0251 [-0.0624,+0.0157] n 2949 drop 5
+  registered thru15m  -0.0037 [-0.0108,+0.0033] n 2949 drop 5
+  registered ret1d    -0.0034 [-0.0453,+0.0372] n 2949 drop 5
+  fine       r25      +0.0053 [-0.0171,+0.0271] n 2800 drop 154
+  fine       r10      +0.0003 [-0.0217,+0.0230] n 2800 drop 154
+  fine       abs1h    -0.0236 [-0.0649,+0.0187] n 2800 drop 154
+  fine       thru15m  -0.0008 [-0.0090,+0.0075] n 2800 drop 154
+  fine       ret1d    +0.0165 [-0.0269,+0.0616] n 2800 drop 154
+main wPOC mean dist real/made-up 0.648 0.701 vol ratio 0.892 0.888 below share 0.482 0.501
+  registered r25      -0.0123 [-0.0364,+0.0121] n 1569 drop 1
+  registered r10      -0.0048 [-0.0333,+0.0251] n 1569 drop 1
+  registered abs1h    -0.0484 [-0.1014,+0.0088] n 1569 drop 1
+  registered thru15m  -0.0012 [-0.0106,+0.0079] n 1569 drop 1
+  registered ret1d    +0.0383 [-0.0094,+0.0887] n 1569 drop 1
+  fine       r25      -0.0114 [-0.0369,+0.0166] n 1506 drop 64
+  fine       r10      +0.0002 [-0.0283,+0.0286] n 1506 drop 64
+  fine       abs1h    -0.0671 [-0.1262,-0.0047] n 1506 drop 64
+  fine       thru15m  -0.0029 [-0.0121,+0.0068] n 1506 drop 64
+  fine       ret1d    +0.0265 [-0.0259,+0.0756] n 1506 drop 64
+main wEdge mean dist real/made-up 0.702 0.737 vol ratio 0.878 0.883 below share 0.505 0.501
+  registered r25      +0.0088 [-0.0090,+0.0270] n 3142 drop 0
+  registered r10      +0.0104 [-0.0090,+0.0309] n 3142 drop 0
+  registered abs1h    +0.0142 [-0.0248,+0.0558] n 3142 drop 0
+  registered thru15m  +0.0003 [-0.0055,+0.0064] n 3142 drop 0
+  registered ret1d    -0.0238 [-0.0576,+0.0100] n 3142 drop 0
+  fine       r25      +0.0098 [-0.0087,+0.0282] n 3109 drop 33
+  fine       r10      +0.0089 [-0.0111,+0.0282] n 3109 drop 33
+  fine       abs1h    +0.0147 [-0.0268,+0.0576] n 3109 drop 33
+  fine       thru15m  +0.0016 [-0.0043,+0.0076] n 3109 drop 33
+  fine       ret1d    -0.0263 [-0.0627,+0.0116] n 3109 drop 33
+held dPOC mean dist real/made-up 0.357 0.505 vol ratio 0.921 0.921 below share 0.502 0.499
+  registered r25      +0.0165 [+0.0045,+0.0283] n 9234 drop 5
+  registered r10      +0.0280 [+0.0161,+0.0389] n 9234 drop 5
+  registered abs1h    -0.0545 [-0.0772,-0.0318] n 9234 drop 5
+  registered thru15m  -0.0151 [-0.0192,-0.0109] n 9234 drop 5
+  registered ret1d    +0.0171 [-0.0117,+0.0478] n 9232 drop 5
+  fine       r25      +0.0144 [+0.0007,+0.0274] n 8683 drop 556
+  fine       r10      +0.0261 [+0.0147,+0.0383] n 8683 drop 556
+  fine       abs1h    -0.0419 [-0.0659,-0.0185] n 8683 drop 556
+  fine       thru15m  -0.0123 [-0.0166,-0.0077] n 8683 drop 556
+  fine       ret1d    +0.0164 [-0.0147,+0.0508] n 8681 drop 556
+held dEdge mean dist real/made-up 0.407 0.536 vol ratio 0.912 0.921 below share 0.497 0.503
+  registered r25      -0.0105 [-0.0176,-0.0033] n 20172 drop 0
+  registered r10      -0.0054 [-0.0131,+0.0020] n 20172 drop 0
+  registered abs1h    -0.0025 [-0.0170,+0.0129] n 20172 drop 0
+  registered thru15m  -0.0004 [-0.0030,+0.0021] n 20172 drop 0
+  registered ret1d    -0.0051 [-0.0190,+0.0098] n 20168 drop 0
+  fine       r25      -0.0112 [-0.0186,-0.0030] n 19819 drop 353
+  fine       r10      -0.0080 [-0.0157,-0.0006] n 19819 drop 353
+  fine       abs1h    +0.0100 [-0.0051,+0.0255] n 19819 drop 353
+  fine       thru15m  +0.0027 [+0.0000,+0.0055] n 19819 drop 353
+  fine       ret1d    -0.0093 [-0.0254,+0.0066] n 19815 drop 353
+held nPOC mean dist real/made-up 0.859 0.871 vol ratio 0.888 0.854 below share 0.488 0.5
+  registered r25      +0.0110 [-0.0070,+0.0288] n 3715 drop 9
+  registered r10      +0.0059 [-0.0101,+0.0229] n 3715 drop 9
+  registered abs1h    -0.0010 [-0.0403,+0.0403] n 3715 drop 9
+  registered thru15m  -0.0056 [-0.0126,+0.0014] n 3715 drop 9
+  registered ret1d    +0.0121 [-0.0224,+0.0494] n 3715 drop 9
+  fine       r25      +0.0109 [-0.0079,+0.0284] n 3559 drop 165
+  fine       r10      -0.0026 [-0.0214,+0.0153] n 3559 drop 165
+  fine       abs1h    -0.0065 [-0.0484,+0.0380] n 3559 drop 165
+  fine       thru15m  -0.0053 [-0.0131,+0.0032] n 3559 drop 165
+  fine       ret1d    -0.0082 [-0.0474,+0.0343] n 3559 drop 165
+held wPOC mean dist real/made-up 0.651 0.699 vol ratio 0.872 0.876 below share 0.493 0.502
+  registered r25      -0.0021 [-0.0251,+0.0229] n 2185 drop 9
+  registered r10      +0.0043 [-0.0178,+0.0276] n 2185 drop 9
+  registered abs1h    -0.0204 [-0.0641,+0.0257] n 2185 drop 9
+  registered thru15m  -0.0050 [-0.0154,+0.0040] n 2185 drop 9
+  registered ret1d    +0.0199 [-0.0205,+0.0617] n 2185 drop 9
+  fine       r25      -0.0096 [-0.0334,+0.0138] n 2086 drop 108
+  fine       r10      -0.0028 [-0.0285,+0.0229] n 2086 drop 108
+  fine       abs1h    -0.0204 [-0.0744,+0.0351] n 2086 drop 108
+  fine       thru15m  -0.0053 [-0.0208,+0.0068] n 2086 drop 108
+  fine       ret1d    +0.0104 [-0.0344,+0.0573] n 2086 drop 108
+held wEdge mean dist real/made-up 0.688 0.735 vol ratio 0.87 0.876 below share 0.488 0.5
+  registered r25      -0.0069 [-0.0241,+0.0110] n 4287 drop 0
+  registered r10      -0.0117 [-0.0275,+0.0038] n 4287 drop 0
+  registered abs1h    -0.0075 [-0.0406,+0.0275] n 4287 drop 0
+  registered thru15m  +0.0094 [+0.0020,+0.0179] n 4287 drop 0
+  registered ret1d    -0.0017 [-0.0326,+0.0275] n 4287 drop 0
+  fine       r25      -0.0075 [-0.0266,+0.0100] n 4219 drop 68
+  fine       r10      -0.0153 [-0.0308,+0.0000] n 4219 drop 68
+  fine       abs1h    -0.0097 [-0.0407,+0.0217] n 4219 drop 68
+  fine       thru15m  +0.0101 [+0.0024,+0.0192] n 4219 drop 68
+  fine       ret1d    -0.0030 [-0.0326,+0.0247] n 4219 drop 68

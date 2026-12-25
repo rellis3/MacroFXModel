@@ -40,6 +40,7 @@ Checked against the Evidence Book on 2026-12-24.
 
 | Read | Why |
 |---|---|
+| POC, value area edges, naked POC, weekly profile levels | draw as reference lines only: they reject price like made-up lines (`profile-levels-suite-*`, 2026-12-25, null; naked POC underpowered, not a magnet). No support, resistance or 80% rule wording |
 | Swing points, structure, pullback depth | swing agreement across four timeframes was too rare to judge and leaned the wrong way (`mtf-structure-swing`, underpowered). Fib depths: no reaction (`swing-retrace-m1-*`, null) |
 | Levels from different families close together | stacking adds about 1 point of *continuation* at a forecast line (`confluence-levels-effect`, context), not a bounce |
 

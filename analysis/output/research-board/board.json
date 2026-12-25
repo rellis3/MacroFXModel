@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -70,6 +70,39 @@
   }
  ],
  "cards": [
+  {
+   "id": "profile-levels-suite",
+   "programme": "Levels",
+   "column": "done",
+   "verdict": "null",
+   "title": "POC, naked POC and value area levels",
+   "theory": "Price reacts at the most-traded price and the edges of value, and naked POCs pull price back.",
+   "why": "Owner 24 Dec: a lot of impact seems to come from POC, naked POC, VAH and VAL. Build them and run the analysis across time, sessions and regimes.",
+   "objective": "Real-volume futures (NQ, ES, gold, euro, crude), 2015 to 2026: does price do anything at these levels that it does not do at a made-up line nearby?",
+   "steps": [
+    {
+     "t": "Prior evidence checked",
+     "done": true
+    },
+    {
+     "t": "Pass marks registered before any outcome",
+     "done": true
+    },
+    {
+     "t": "Run on 5 markets, 7 more held out",
+     "done": true
+    },
+    {
+     "t": "Independent audit, four small faults fixed, rerun",
+     "done": true
+    },
+    {
+     "t": "Banked",
+     "done": true
+    }
+   ],
+   "outcome": "No level passed. Yesterday's POC, value edges and weekly levels reject price like made-up lines do. The 80% rule came out at 38%, the same as a shifted band. 0 of 489 splits by session, weekday or regime survive. Naked POCs: too few touches to settle the reaction, but they are not magnets. The engine may draw the levels, not call them support or resistance."
+  },
   {
    "id": "fed-liquidity-chain-link",
    "programme": "Macro",

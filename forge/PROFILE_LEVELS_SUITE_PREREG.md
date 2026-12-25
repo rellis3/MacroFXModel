@@ -101,4 +101,9 @@ levels combined with other levels. Cause. CFD tick-volume profiles.
 
 ## Amendments
 
-None.
+### A1 — 2026-12-25 — POST-HOC (results seen)
+Faults found by the independent audit, fixed and rerun. No scored estimate or verdict changed.
+- Second control: weekly levels now use the first touch of the week, as registered (sign unchanged in all six cells).
+- Grid: time bins put back to the registered 18–19 and 19–01; weekly re-arm rule enforced across sessions; sessions without a prior value area left out of the inside/outside split.
+- Added descriptive checks, which can only demote: finer matching (`posthoc_match.py`), POC reach odds against made-up lines on the same side of the open (`posthoc_magnet.py`).
+- Banked under five ids, not four: the naked POC cells get their own entry (`profile-levels-suite-naked`) because their verdict word differs.

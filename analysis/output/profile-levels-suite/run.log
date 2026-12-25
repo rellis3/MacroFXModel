@@ -1,0 +1,103 @@
+daily first touches 822 differences 0
+naked touches 209 differences 0
+race differences 0
+levels changed before the cut 0 sigma 0
+weekly 0
+profile differences from the earlier study's code 0
+shifted-line touches per type {0: 612, 1: 1140, 2: 209, 3: 166, 4: 302} sessions 639 full 621
+NQ
+ES
+GC
+6E
+CL
+SI
+HG
+6J
+6B
+6A
+ZN
+FDAX
+NQ
+ES
+GC
+6E
+CL
+SI
+HG
+6J
+6B
+6A
+ZN
+FDAX
+dPOC|reject    n   6899 real +0.5082 made-up +0.5001 diff +0.0081 [-0.0059,+0.0218] MDE 0.0259 bar 0.03 holm 1.000 beats 0.82 halves +0.021/-0.007 second 0.0035 held +0.0165 [+0.005,+0.028] -> null
+dPOC|size      n   6899 real +0.1836 made-up +0.1873 diff -0.0194 [-0.0503,+0.0130] MDE 0.0601 bar 0.06 holm 1.000 beats 0.95 halves -0.006/-0.030 second -0.0331 held -0.0541 [-0.076,-0.031] -> underpowered
+dPOC|drift     n   6896 real -0.0009 made-up -0.0168 diff +0.0158 [-0.0157,+0.0480] MDE 0.0620 bar 0.06 holm 1.000 beats 0.82 halves +0.034/-0.001 second -0.0054 held +0.0172 [-0.013,+0.046] -> underpowered
+dEdge|reject   n  14802 real +0.4903 made-up +0.4998 diff -0.0096 [-0.0188,-0.0007] MDE 0.0178 bar 0.03 holm 0.663 beats 1.00 halves -0.021/-0.000 second -0.0109 held -0.0104 [-0.018,-0.003] -> null
+dEdge|size     n  14802 real +0.1955 made-up +0.1950 diff +0.0025 [-0.0175,+0.0230] MDE 0.0384 bar 0.06 holm 1.000 beats 0.25 halves +0.015/-0.010 second -0.0237 held -0.0021 [-0.018,+0.013] -> null
+dEdge|drift    n  14796 real -0.0271 made-up -0.0160 diff -0.0111 [-0.0314,+0.0096] MDE 0.0387 bar 0.06 holm 1.000 beats 0.70 halves -0.019/-0.001 second -0.0291 held -0.0053 [-0.020,+0.009] -> null
+nPOC|reject    n   2949 real +0.4912 made-up +0.4839 diff +0.0073 [-0.0146,+0.0280] MDE 0.0413 bar 0.03 holm 1.000 beats 0.78 halves +0.008/+0.008 second None held +0.0116 [-0.005,+0.030] -> underpowered
+nPOC|size      n   2949 real +0.2393 made-up +0.2454 diff -0.0251 [-0.0636,+0.0153] MDE 0.0750 bar 0.06 holm 1.000 beats 0.93 halves -0.008/-0.033 second None held -0.0016 [-0.041,+0.038] -> underpowered
+nPOC|drift     n   2949 real -0.0036 made-up -0.0002 diff -0.0034 [-0.0449,+0.0375] MDE 0.0817 bar 0.06 holm 1.000 beats 0.20 halves +0.036/-0.045 second None held +0.0124 [-0.024,+0.046] -> underpowered
+wPOC|reject    n   1569 real +0.4774 made-up +0.4897 diff -0.0123 [-0.0363,+0.0121] MDE 0.0467 bar 0.05 holm 1.000 beats 0.72 halves -0.012/-0.011 second -0.009 held -0.0027 [-0.027,+0.022] -> null
+wPOC|size      n   1569 real +0.2018 made-up +0.2120 diff -0.0484 [-0.1009,+0.0094] MDE 0.1084 bar 0.105 holm 1.000 beats 0.95 halves -0.033/-0.049 second -0.0825 held -0.0190 [-0.063,+0.029] -> underpowered
+wPOC|drift     n   1569 real -0.0054 made-up -0.0437 diff +0.0383 [-0.0148,+0.0871] MDE 0.0972 bar 0.09 holm 1.000 beats 0.93 halves +0.056/+0.009 second -0.0005 held +0.0204 [-0.022,+0.065] -> underpowered
+wEdge|reject   n   3142 real +0.4930 made-up +0.4842 diff +0.0088 [-0.0093,+0.0274] MDE 0.0354 bar 0.04 holm 1.000 beats 0.75 halves +0.012/+0.004 second 0.0091 held -0.0066 [-0.024,+0.011] -> null
+wEdge|size     n   3142 real +0.2234 made-up +0.2203 diff +0.0142 [-0.0269,+0.0556] MDE 0.0791 bar 0.07 holm 1.000 beats 0.60 halves -0.014/+0.045 second -0.0279 held -0.0089 [-0.041,+0.027] -> underpowered
+wEdge|drift    n   3142 real -0.0338 made-up -0.0100 diff -0.0238 [-0.0589,+0.0091] MDE 0.0639 bar 0.06 holm 1.000 beats 0.90 halves -0.043/-0.001 second -0.032 held -0.0019 [-0.033,+0.028] -> underpowered
+eighty         n   2167 real +0.3812 made-up +0.3832 diff -0.0020 [-0.0271,+0.0232] MDE 0.0485 bar 0.05 holm 1.000 beats 0.30 halves -0.010/+0.006 second None held -0.0146 [-0.034,+0.005] -> null
+planted {'mean': 0.02956785679529752, 'found': 1.0}
+draw 0 (0, 12)
+draw 1 (0, 11)
+draw 2 (0, 26)
+draw 3 (0, 22)
+draw 4 (0, 21)
+draw 5 (0, 26)
+draw 6 (0, 35)
+draw 7 (0, 33)
+draw 8 (0, 20)
+draw 9 (1, 33)
+draw 10 (0, 21)
+draw 11 (0, 13)
+draw 12 (0, 34)
+draw 13 (0, 25)
+draw 14 (0, 18)
+draw 15 (0, 15)
+draw 16 (0, 10)
+draw 17 (0, 33)
+draw 18 (0, 20)
+draw 19 (0, 36)
+grid cells 489 BH 0 p<.05 34 made-up BH / p<.05 mean [ 0.05 23.2 ] max [ 1 36]
+dPOC|reject 0.0081 0.0081 null null 0.0035153417046597246 0.0035153417046597246 {'holm': False, 'bar': False, 'draws': False, 'halves': False, 'second': True, 'held': True} {'holm': False, 'bar': False, 'draws': False, 'halves': False, 'second': True, 'held': True}
+dPOC|size -0.0194 -0.0194 underpowered underpowered -0.03314799560824555 -0.03314799560824555 {'holm': False, 'bar': False, 'draws': True, 'halves': True, 'second': True, 'held': True} {'holm': False, 'bar': False, 'draws': True, 'halves': True, 'second': True, 'held': True}
+dPOC|drift 0.0158 0.0158 underpowered underpowered -0.0053772279964798865 -0.0053772279964798865 {'holm': False, 'bar': False, 'draws': False, 'halves': False, 'second': False, 'held': True} {'holm': False, 'bar': False, 'draws': False, 'halves': False, 'second': False, 'held': True}
+dEdge|reject -0.0096 -0.0096 null null -0.010936297599632494 -0.010936297599632494 {'holm': False, 'bar': False, 'draws': True, 'halves': True, 'second': True, 'held': True} {'holm': False, 'bar': False, 'draws': True, 'halves': True, 'second': True, 'held': True}
+dEdge|size 0.0025 0.0025 null null -0.023666148370163786 -0.023666148370163786 {'holm': False, 'bar': False, 'draws': False, 'halves': False, 'second': False, 'held': False} {'holm': False, 'bar': False, 'draws': False, 'halves': False, 'second': False, 'held': False}
+dEdge|drift -0.0111 -0.0111 null null -0.029050855423360465 -0.029050855423360465 {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': True, 'held': True} {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': True, 'held': True}
+nPOC|reject 0.0073 0.0073 underpowered underpowered None None {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': True, 'held': True} {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': True, 'held': True}
+nPOC|size -0.0251 -0.0251 underpowered underpowered None None {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': True, 'held': True} {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': True, 'held': True}
+nPOC|drift -0.0034 -0.0034 underpowered underpowered None None {'holm': False, 'bar': False, 'draws': False, 'halves': False, 'second': True, 'held': False} {'holm': False, 'bar': False, 'draws': False, 'halves': False, 'second': True, 'held': False}
+wPOC|reject -0.0123 -0.0123 null null -0.01889105900486593 -0.009017786242704828 {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': True, 'held': True} {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': True, 'held': True}
+wPOC|size -0.0484 -0.0484 underpowered underpowered -0.1145291482181483 -0.08247352834769828 {'holm': False, 'bar': False, 'draws': True, 'halves': True, 'second': True, 'held': True} {'holm': False, 'bar': False, 'draws': True, 'halves': True, 'second': True, 'held': True}
+wPOC|drift 0.0383 0.0383 underpowered underpowered -0.005944860269460737 -0.00045282264298986304 {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': False, 'held': True} {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': False, 'held': True}
+wEdge|reject 0.0088 0.0088 null null 0.0007844931685112022 0.009059757363780119 {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': True, 'held': False} {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': True, 'held': False}
+wEdge|size 0.0142 0.0142 underpowered underpowered -0.058845837429301606 -0.027905790050161472 {'holm': False, 'bar': False, 'draws': False, 'halves': False, 'second': False, 'held': False} {'holm': False, 'bar': False, 'draws': False, 'halves': False, 'second': False, 'held': False}
+wEdge|drift -0.0238 -0.0238 underpowered underpowered -0.02851109627919737 -0.032001868161000736 {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': True, 'held': True} {'holm': False, 'bar': False, 'draws': False, 'halves': True, 'second': True, 'held': True}
+eighty -0.002 -0.002 null null None None {'holm': False, 'bar': False, 'draws': False, 'halves': False, 'second': True, 'held': True} {'holm': False, 'bar': False, 'draws': False, 'halves': False, 'second': True, 'held': True}
+      type                slice outcome  ...         p        h1        h2
+192  dEdge              touch 2  reject  ...  0.001704 -0.012415 -0.017467
+153  dEdge  approach with trend  reject  ...  0.001959 -0.043195 -0.014385
+19    dPOC        time NY 19-01    size  ...  0.001972 -0.082910 -0.083624
+301   wPOC            market GC    size  ...  0.002577 -0.146298 -0.137589
+325   wPOC              day Mon    size  ...  0.003057 -0.137252 -0.069409
+16    dPOC        time NY 18-19    size  ...  0.003768 -0.109519 -0.148112
+72    dPOC    open inside value  reject  ...  0.004873  0.041191  0.014292
+93   dEdge            market NQ  reject  ...  0.005197 -0.043106 -0.015253
+215   nPOC        time NY 18-19   drift  ...  0.006041 -0.249246 -0.241805
+171  dEdge       hit from below  reject  ...  0.006291 -0.038784  0.003106
+7     dPOC            market GC    size  ...  0.009614 -0.035025 -0.138147
+111  dEdge        time NY 19-01  reject  ...  0.010880 -0.045859  0.000670
+247   nPOC           vol normal    size  ...  0.011640 -0.065742 -0.056557
+165  dEdge    open inside value  reject  ...  0.014091 -0.025068 -0.006426
+81    dPOC       hit from above  reject  ...  0.014642  0.034497  0.003583
+
+[15 rows x 10 columns]

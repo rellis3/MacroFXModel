@@ -23,6 +23,41 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'profile-levels-suite-reject', domain: 'price', verdict: 'null', date: '2026-12-25', doc: 'forge/PROFILE_LEVELS_SUITE_PREREG.md', also: ['analysis/output/profile-levels-suite/RESULTS.md'],
+    claim: 'On first touch, price rejects a prior-session POC, a prior value area edge, or a prior-week POC or value edge more often than a made-up line nearby touched at the same hour and distance',
+    result: 'Null, pre-registered, 4 of 4 cells, all powered. NQ, ES, gold, euro and crude futures, real volume, 2015 to 2026-12-23. 0.25 sigma back before 0.25 through, real minus made-up lines: prior POC +0.8pp [-0.6, +2.2] n 6,899; prior value edges -1.0pp [-1.9, -0.1] n 14,802; weekly POC -1.2pp [-3.6, +1.2] n 1,569; weekly edges +0.9pp [-0.9, +2.7] n 3,142; bars 3 to 5pp. 0 of 489 splits by market, session, weekday, volatility, trend, speed, side, touch number or age survive correction. Descriptive: at 0.10 sigma the prior POC holds 51.2% against 48.7%, repeated on seven held-out markets (+2.8pp), far too small to pay a cost. Independent audit: four small faults fixed, verdicts unchanged.',
+    use: 'A POC or value area edge may be drawn as a reference line. Do not call it support, resistance or a confluence, and quote the ordinary odds of a line at that distance. No trade or cost was tested; cash-session and composite profiles were not tested.',
+    instruments: ['NQ', 'SPX500', 'GOLD', 'EURUSD', 'WTI'],
+  },
+  {
+    id: 'profile-levels-suite-naked', domain: 'price', verdict: 'underpowered', date: '2026-12-25', doc: 'forge/PROFILE_LEVELS_SUITE_PREREG.md', also: ['analysis/output/profile-levels-suite/RESULTS.md'],
+    claim: 'On first touch of a naked POC (a session POC untraded for 2 to 60 sessions), price rejects, moves further or drifts differently from a made-up line with the same history',
+    result: 'Underpowered, 3 of 3 cells; none significant. 2,949 first touches on five futures, 2015 to 2026-12-23. Rejection +0.7pp [-1.5, +2.8], MDE 4.1 against a 3pp bar; move after an hour -2.5% [-6.4, +1.5], MDE 7.5 against 6; next-day drift -0.003 sigma [-0.045, +0.038]. Held-out markets +1.2pp [-0.5, +3.0]. No age group stands out. As a magnet: reached in a session 24.5% against 23.9% for made-up lines, +0.6pp [-0.3, +1.4].',
+    use: 'Do not call a naked POC a magnet or a target: it is reached about as often as any untested line. Its reaction on touch is unproven either way, with a gap above about 3 points unlikely. Would need more markets or years.',
+    instruments: ['NQ', 'SPX500', 'GOLD', 'EURUSD', 'WTI'],
+  },
+  {
+    id: 'profile-levels-suite-size', domain: 'price', verdict: 'underpowered', date: '2026-12-25', doc: 'forge/PROFILE_LEVELS_SUITE_PREREG.md', also: ['analysis/output/profile-levels-suite/RESULTS.md'],
+    claim: 'The move in the hour after a first touch of a prior POC, value edge or weekly profile level is larger or smaller than after a made-up line',
+    result: 'Underpowered in 3 of 4 cells, null for prior value edges: +0.3% [-1.8, +2.3], bar 6%. Prior POC -1.9% [-5.0, +1.3] (misses its power rule by a hair), weekly POC -4.8% [-10.1, +0.9], weekly edges +1.4% [-2.7, +5.6]. On seven held-out markets the prior POC reads -5.4% [-7.6, -3.1], a quieter hour, not a bigger one. Naked POCs are in their own entry.',
+    use: 'Do not say these levels produce outsized moves. If anything the hour after the prior-session POC is slightly quieter, which is not established on the main markets.',
+    instruments: ['NQ', 'SPX500', 'GOLD', 'EURUSD', 'WTI'],
+  },
+  {
+    id: 'profile-levels-suite-drift', domain: 'price', verdict: 'underpowered', date: '2026-12-25', doc: 'forge/PROFILE_LEVELS_SUITE_PREREG.md', also: ['analysis/output/profile-levels-suite/RESULTS.md'],
+    claim: 'A day after a first touch of a prior POC, value edge or weekly profile level, price has drifted back the way it came more, or less, than after a made-up line',
+    result: 'Underpowered in 3 of 4 cells, null for prior value edges: -0.011 sigma [-0.031, +0.010], bar 0.06. Prior POC +0.016 [-0.016, +0.048], weekly POC +0.038 [-0.015, +0.087], weekly edges -0.024 [-0.059, +0.009]. None significant, held-out markets within 0.02 of zero.',
+    use: 'Do not give a next-day direction from a touch of a profile level.',
+    instruments: ['NQ', 'SPX500', 'GOLD', 'EURUSD', 'WTI'],
+  },
+  {
+    id: 'profile-levels-suite-eighty', domain: 'price', verdict: 'null', date: '2026-12-25', doc: 'forge/PROFILE_LEVELS_SUITE_PREREG.md', also: ['analysis/output/profile-levels-suite/RESULTS.md'],
+    claim: 'After a cash open outside the prior value area, two half-hour closes back inside send price to the far edge by the close 80% of the time (the 80% rule), or at least more often than a shifted value area',
+    result: 'Null, powered. 2,167 setups on five futures, 2015 to 2026-12-23: far edge reached by 16:00 New York 38.1% of the time, 38.3% for a shifted value area, difference -0.2pp [-2.7, +2.3], bar 5pp. Held-out markets -1.5pp [-3.4, +0.5].',
+    use: 'Do not quote the 80% rule. The measured rate is 38%, and it is what any band of that width gives.',
+    instruments: ['NQ', 'SPX500', 'GOLD', 'EURUSD', 'WTI'],
+  },
+  {
     id: 'value-migration-daily-nq-es', domain: 'price', verdict: 'null', date: '2026-12-24', doc: 'forge/VALUE_MIGRATION_DAILY_NQ_ES_PREREG.md', also: ['analysis/output/value-migration-daily-nq-es/RESULTS.md'],
     claim: 'When a cash session\'s volume-profile point of control, or its whole value area, sits above (below) the session before, the next cash session on NQ and ES futures goes up (down) after costs, beyond index drift and the same rule on closing prices',
     result: 'Null, pre-registered, 4 of 4 cells, all powered. 2,725 sessions per market, 2015 to 2026-08-21, real volume, 09:30 open to 15:59 close. Net day-moves: NQ POC -0.019 [-0.062, +0.023], NQ whole value area +0.005 [-0.038, +0.047], ES -0.043 [-0.083, -0.003] and -0.039 [-0.082, +0.004], against bars of 0.08 / 0.09. None beats index drift, the price twin (same rule on closes) or simply being long on the same days. None of 42 secondary tests (other horizons, two sessions, larger moves, separate value areas, two in a row, long/short, POC by time) survives correction. Independent audit clean; ten other profile settings range -0.055 to +0.011.',
@@ -7145,6 +7180,11 @@ const POWER = {
   'vwap-return-clock-pull-nq': { n: '1,369 sessions (6,639 stretches)', note: 'MDE 2.2 points vs bar 3' },
   'vwap-return-clock-pull': { n: '1,390 GC / 1,382 6E sessions', note: 'MDE 2.9 / 2.5 points vs bar 3; the intervals contain the bar' },
   'vwap-pullback-nq-es': { n: '641 NQ / 638 ES sessions, one trade each', note: 'MDE 0.074 / 0.138 (NQ) and 0.065 / 0.141 (ES) vs bars 0.08 / 0.15 day-moves' },
+  'profile-levels-suite-reject': { n: '144 calendar months (6,899 / 14,802 / 1,569 / 3,142 first touches)', note: 'MDE 2.6 / 1.8 / 4.7 / 3.5pp vs bars 3 / 3 / 5 / 4pp' },
+  'profile-levels-suite-naked': { n: '144 calendar months (2,949 first touches)', note: 'MDE 4.1pp vs 3pp; 7.5% vs 6%; 0.082 vs 0.06 sigma' },
+  'profile-levels-suite-size': { n: '144 calendar months (6,899 / 14,802 / 1,569 / 3,142 first touches)', note: 'MDE 6.0 / 3.8 / 10.8 / 7.9% vs bars 6 / 6 / 10.5 / 7%' },
+  'profile-levels-suite-drift': { n: '144 calendar months (6,896 / 14,796 / 1,569 / 3,142 first touches)', note: 'MDE 0.062 / 0.039 / 0.097 / 0.064 vs bars 0.06 / 0.06 / 0.09 / 0.06 sigma' },
+  'profile-levels-suite-eighty': { n: '144 calendar months (2,167 setups)', note: 'MDE 4.9pp vs 5pp' },
   'swing-retrace-m1-wick': { n: '122 calendar months (2,001,704 / 576,508 / 154,471 / 39,614 pullbacks)', note: 'MDE 0.01 / 0.02 / 0.04 / 0.08 on the turn ratio vs bars +0.11 to +0.12; 0.1 / 0.2 / 0.4 / 0.7pp on the bounce vs 2pp' },
   'swing-retrace-m1-state': { n: '48 scored calendar months (1,757,298 / 448,209 / 114,245 / 29,279 decision rows)', note: 'MDE 0.07 / 0.18 / 0.38 / 0.86% skill vs 1% bar' },
   'swing-retrace-m1-cluster': { n: '120 calendar months (390,146 / 390,678 swing points; 104,483 / 66,545 first touches)', note: 'MDE 0.03 / 0.03 on the turn ratio vs +0.10; 0.6 / 0.6pp on the bounce vs 2pp' },

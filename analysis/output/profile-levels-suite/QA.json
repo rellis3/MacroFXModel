@@ -1,0 +1,54 @@
+{
+  "id": "profile-levels-suite",
+  "at": "2026-12-25T07:40:26.440Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "prereg declares a QA exemption this pass cannot read: no",
+    "prereg Data row runs to 2026-12-23, after the lockbox cut 2026-08-21; results.json carries no scored end date to check"
+  ],
+  "inputs": {
+    "prereg": "forge/PROFILE_LEVELS_SUITE_PREREG.md",
+    "preregRegistered": "2026-12-25",
+    "preregFirstCommit": {
+      "sha": "bd1d92e6",
+      "date": "2026-12-25T06:16:05Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/profile-levels-suite/results.json",
+    "resultsMd": "analysis/output/profile-levels-suite/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-25T07:37:54Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null",
+    "verdictSource": "results.json verdict",
+    "seed": 20261225,
+    "B": 2000,
+    "blocks": 96,
+    "bar": 2.3,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 2.3,
+    "registeredMdeProse": "MDE = 3.8",
+    "controls": [
+      "placebo",
+      "planted"
+    ],
+    "splits": [
+      "h1",
+      "h2",
+      "halves"
+    ],
+    "latestScoredDate": null,
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}
