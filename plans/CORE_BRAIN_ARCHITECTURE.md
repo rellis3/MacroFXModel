@@ -668,6 +668,10 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     note), its market warns (quality `vFresh`), the envelope reads stale and `data.vGate` shows each 2y series' age. U and H votes, thresholds,
     weights and bands are untouched. v2, v3 and v4 are pinned by hash and do not gate. The macro outlook and the day card read "a validated
     rule fired" from the book's own `firing`, so they follow; the outlook now also carries the book's stale flag.
+  - `swing-book` **core-swingbook-6 (2026-12-25), one VIX signal, one vote.** For indices the VIX 5-day change, the VXN 5-day change and VIX / VIX3M
+    are nearly the same number, so one VIX fall voted two or three times. Only the first readable one votes; the others stay listed (`countedIn`).
+    The US 2y and 10y real yield inputs also carry the Treasury's own newest prints. No weight or threshold changed; v2 to v5 are pinned by hash.
+    It removes a double count and stale data; it was not tested for better results.
   - `asset-bias` **core-ab-2, the evidence grade on the label.** Each market carries `evidence { tag, text }`: V (a validated rule firing on the
     bias's side, after the gate), U (untested inputs only) or - (no view), in one plain sentence whose hit rate is the Evidence Book entry's.
     `data.summary` counts the grades. Additive: every core-ab-1 field is unchanged.

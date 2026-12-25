@@ -5011,6 +5011,8 @@ async function _dpWarmTde() {
 }
 async function _deskPackBuild(trigger = 'manual') {
   const startedAt = Date.now();
+  // the pull saves the options store a minute or two before this runs, and the core's copy lives five minutes: 25 December 2026 the run read the day before's book (Nasdaq flip 27,347 for 27,529)
+  _coreOiCache = { at: 0, body: null }; _oiTodayCache = { at: 0, key: '', payload: null }; _hxFactsCache = { at: 0, date: null, facts: null };
   await _dpWarmTde().catch(() => {});
   const feeds = _dpExpandFeeds();
   const results = new Array(feeds.length);
@@ -10647,10 +10649,10 @@ async function _hxFacts(date, { book = null } = {}) {
   const HC = await import('./js/jarvis/helixConsistency.js');
   if (!book && _hxFactsCache.facts && _hxFactsCache.date === date && Date.now() - _hxFactsCache.at < 120_000) return _hxFactsCache.facts;
   const soft = p => Promise.race([Promise.resolve().then(p).catch(() => null), new Promise(r => setTimeout(() => r(null), 25_000))]);
-  const [oi, size, nqRates, jobs] = await Promise.all([soft(() => _coreOiStore()), soft(() => _coreRpStore()), soft(() => _coreNqrStore()), soft(() => _coreLocal('jobs-read?n=1'))]);   // 2026-12-23: what the terminal shows, Helix says
+  const [oi, size, nqRates, jobs, dailyRead] = await Promise.all([soft(() => _coreOiStore()), soft(() => _coreRpStore()), soft(() => _coreNqrStore()), soft(() => _coreLocal('jobs-read?n=1')), soft(() => _coreLocal('daily-read'))]);   // 2026-12-23: what the terminal shows, Helix says
   const [risk, vf, rates, ccy, biasCall, credit] = await Promise.all([soft(() => _coreRiskStore()), soft(() => _coreVfStore()), soft(() => _coreRatesReadStore()), soft(() => _coreCcysStore()), book ? null : soft(() => _coreBiasCallStore()),
     soft(async () => { const r = await _dpFetchFeed({ path: 'credit-board', timeoutMs: 20_000 }); return r.json?.ok === false ? null : r.json; })]);
-  const facts = HC.coreFacts({ date, risk, credit, vf, rates, ccy, book, biasCall, size, nqRates, jobs, oi, now: Date.now() });
+  const facts = HC.coreFacts({ date, risk, credit, vf, rates, ccy, book, biasCall, size, nqRates, jobs, oi, dailyRead, now: Date.now() });
   if (!book) _hxFactsCache = { at: Date.now(), date, facts };
   return facts;
 }
@@ -42219,7 +42221,7 @@ let _pcBusy = false;
 async function _pcRun() {
   const PC = await import('./js/jarvis/publishedCheck.js'), get = async path => { const r = await _dpFetchFeed({ path, timeoutMs: 60_000 }); return r.json ?? null; }, now = Date.now(), day = _dpLondonDate(now);
   const KEYS = ['vix', 'vix3m', 'hy', 'ig', 'us2y', 'us10y', 'tips', 'bei'], last = pts => { const p = (pts ?? []).filter(x => Number.isFinite(x?.[1])).at(-1); return p ? { date: p[0], value: p[1] } : null; };
-  const [held, risk, hist, drill, dash, moves, index] = await Promise.all([get(`core/macro-series/points?keys=${KEYS.join(',')}`), get('core/risk-state'), get(`fredhistory?keys=${KEYS.join(',')}`), get(`drill-series?keys=${KEYS.join(',')}&tail=15`),
+  const [cotSrc, held, risk, hist, drill, dash, moves, index] = await Promise.all([get('cot-source'), get(`core/macro-series/points?keys=${KEYS.join(',')}`), get('core/risk-state'), get(`fredhistory?keys=${KEYS.join(',')}`), get(`drill-series?keys=${KEYS.join(',')}&tail=15`),
     get('fred'), get('macro-changes'), get('helix/letter/public/index')]);
   const core = Object.fromEntries(KEYS.map(k => [k, last(held?.series?.[k]?.points)])), rl = risk?.data?.components?.vixLevel, rv = rl ? { value: rl.level, asOf: rl.asOf } : null;
   const macro = { ...core }; if (rv?.value != null && rv.asOf && String(rv.asOf).slice(0, 10) > (core.vix?.date ?? '')) core.vix = { date: String(rv.asOf).slice(0, 10), value: rv.value };
@@ -42232,13 +42234,14 @@ async function _pcRun() {
   // the live words (a risk state, a forecast) are held against the core only while they are fresh; the currency ranking moves by the minute and was checked as it was written
   const f0 = e && now - wrote < 90 * 60_000 ? await _hxFacts(e.date) : null, facts = f0 ? { ...f0, strength: null, ranges: f0.ranges?.date === e.date ? f0.ranges : null } : null;
   return { at: new Date(now).toISOString(), day, sha: _BUILD_INFO.shortSha ?? null, issue: e ? { id: top.id, editorAt: e.editor?.at ?? null, textChecked: !!facts } : null, page: e ? PC.checkPage(e, { held, facts }) : [],
-    readers: PC.checkReaders(core, readers), core, routes: Object.keys(readers), missing: index?.editions ? PC.missingIssue(eds.map(x => x.id), { date: day, min: +L[0] * 60 + +L[1], dow: new Date(`${day}T12:00:00Z`).getUTCDay() }) : null };
+    readers: [...PC.checkReaders(core, readers), ...PC.checkCot(cotSrc)], core, routes: Object.keys(readers), missing: index?.editions ? PC.missingIssue(eds.map(x => x.id), { date: day, min: +L[0] * 60 + +L[1], dow: new Date(`${day}T12:00:00Z`).getUTCDay() }) : null };
 }
 async function _pcTick() {
   if (_pcBusy) return; _pcBusy = true;
   try {
     const PC = await import('./js/jarvis/publishedCheck.js'), raw = await kv.getStrict(PC.KV_KEY), prev = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : {}, r = await _pcRun();
     if (r.readers.some(x => x.id.includes('/api/drill-series:'))) _refreshDrillBundle().catch(() => {});      // the charts' bundle is rebuilt once a day: a newer print brings it forward
+    if (r.readers.some(x => x.id === 'behind:cot')) { await fetch(`http://127.0.0.1:${PORT}/api/cot-extremes?refresh=1`, { signal: AbortSignal.timeout(120_000) }).catch(() => null); _cotSrcCache = { at: 0, data: null }; }      // the CFTC published on another day than Friday: fetch it now
     const { due, next } = PC.toTell({ ...r, scope: r.issue?.id ?? '', now: Date.now() }, prev);
     await kv.put(PC.KV_KEY, JSON.stringify({ ...next, last: r }));      // saved before sending, so a restart never resends
     if (due.length) { console.warn(`[published-check] ${due.map(x => x.id).join(', ')}`); await _hxTell(`After publishing${r.issue ? ` (${r.issue.id})` : ''}, the check found:\n${due.slice(0, 8).map(x => `• ${x.text}`).join('\n')}`); }

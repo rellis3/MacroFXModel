@@ -114,7 +114,8 @@ const H = 1, D = 24 * H;
 export function dailyReadSlice(j, n = 10) {
   if (!j || typeof j !== 'object' || !j.days || typeof j.days !== 'object') return j;
   const keys = Object.keys(j.days).sort().slice(-n);
-  return { ...j, days: Object.fromEntries(keys.map(k => [k, j.days[k]])), daysKept: keys.length, daysTotal: Object.keys(j.days).length };
+  // 25 December 2026: the story wrote "1.472 times realised" of the ratio to the day's forecast (1.606 was the realised one)
+  return { fields: { ratio: "implied vol against the day's FORECAST vol (sigma). Never call it a ratio to realised", ivrv: 'implied vol against REALISED vol (the last 20 daily closes): the only figure that may be called "times realised"', rich: 'ivrv at or above the market\'s own rich mark' }, ...j, days: Object.fromEntries(keys.map(k => [k, j.days[k]])), daysKept: keys.length, daysTotal: Object.keys(j.days).length };
 }
 /** /api/cot-extremes on ONE scale (owner 2026-12-03): drop the retired raw contract-count percentiles and z (specPct, specZ, commPct, commZ) so the
  *  analyst reads only the share-of-open-interest percentile, the number the core COT store (js/core/cot.js) serves. Every other field is kept. */

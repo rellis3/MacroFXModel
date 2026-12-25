@@ -43,6 +43,7 @@ export const QUALITY = [
   { id: 'history', what: 'the percentile ranks at least 52 reports', warn: 'fewer: the percentile is thin' },
 ];
 import { toCcyRow, FLIPPED } from '../cotState.js';
+import { releaseAt } from '../cotFreshness.js';
 
 export const DATASET = 'cot', VERSION = 'core-cot-1';
 // THE ONE DOOR TO THE COT STORES (2026-12-05): every server read of the CFTC stores the _worker.js COT engine writes comes through readKey, so the
@@ -101,13 +102,13 @@ const DAY = 864e5, fin = Number.isFinite, num = v => (v == null || v === '' ? Na
 const nOr = v => (fin(num(v)) ? num(v) : null);
 const r2 = v => (fin(v) ? Math.round(v * 100) / 100 : null);
 const isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d ?? ''));
-const releaseOf = d => (isDay(d) ? new Date(Date.parse(`${d}T20:30:00Z`) + 3 * DAY).toISOString() : null);   // Friday 15:30 New York
 
 /** /api/cot-extremes body ({ instruments, reportDate }) or the KV cot_extremes_v3 value ({ ts, data }) -> the core store. */
 export function coreStore(extremes, now = Date.now()) {
   const qItems = {};
   const body = extremes?.data && !Array.isArray(extremes.data) ? extremes.data : extremes;
   const rows = Array.isArray(body?.instruments) ? body.instruments : [];
+  const releaseOf = d => releaseAt(d, d === body?.reportDate ? body?.releasedAt : null);   // the CFTC's own time for the newest report (a holiday week is not a Friday), else the Friday rule
   const bySym = Object.fromEntries(rows.filter(x => x?.sym).map(x => [x.sym, x]));
   const markets = {};
   for (const [key, m] of Object.entries(MARKETS)) {
