@@ -27,15 +27,16 @@ export const RECORD = {
 };
 /** The return-to-VWAP study (MD files/GOLD_VWAP_FIXED_SIGMA_FINDINGS.md, 7a and 7c): share of 2-sigma-and-beyond stretches back at VWAP within four hours, and in New York. */
 export const VWAP_STUDY = { GOLD: { all: 34, ny: 20 }, EURUSD: { all: 47, ny: 28 }, GBPUSD: { all: 46, ny: 24 }, USDJPY: { all: 48, ny: 23 } };
-/** The live chance of being back at VWAP (js/core/vwapReturn.js, `back` on a scanned market): what a random walk does while VWAP drifts toward price. */
+/** The live chance of being back at VWAP (js/core/vwapReturn.js, `back` on a scanned market): a model with no pull toward VWAP, its volatility fitted to past data. */
 export function backText(back) {
   const p = [[60, '1 hour'], [120, '2 hours'], [240, '4 hours']].filter(([t]) => fin(back?.[t])).map(([t, w]) => `${back[t] < 0.01 ? 'under 1' : Math.round(back[t] * 100)}% within ${w}`);
-  return p.length ? `Chance of being back at VWAP: ${p.join(', ')}. That is what a random walk does, as VWAP drifts toward price.` : '';
+  return p.length ? `Chance of being back at VWAP: ${p.join(', ')}. That comes from a model with no pull toward VWAP, fitted to past data.` : '';
 }
 export function vwapRecord(inst, now, back) {
   const live = backText(back); if (live) return `${live} Fading stretches did not pay in our tests.`;
-  const x = VWAP_STUDY[inst]; if (!x) return RECORD.vwap.text;
-  const ny = new Date(now).getUTCHours() >= 13 && new Date(now).getUTCHours() < 22;
+  // the study's four hours have to fit inside the UTC day, because VWAP starts again at midnight: after 20:00 its shares do not apply
+  const x = VWAP_STUDY[inst], left = 864e5 - (+new Date(now) % 864e5); if (!x || left < 4 * 3600e3) return RECORD.vwap.text;
+  const ny = new Date(now).getUTCHours() >= 13;
   return `Our study: ${ny ? `in New York hours ${x.ny}%` : `${x.all}%`} of stretches this deep were back at VWAP within four hours. Fading them did not pay.`;
 }
 
@@ -161,7 +162,7 @@ export function segment(id, x) {
   if (id === 'vwap') {
     const rows = Object.entries(mk(scan)).filter(([, m]) => fin(m.z)).map(([k, m]) => ({ key: k, label: marketName(k), z: m.z, vwap: m.vwap, last: m.last, back: m.back ?? null })).sort((a, b) => b.z - a.z); if (rows.length < 3) return null; const near2h = rows.filter(r => fin(r.back?.[120]));
     const far = [...rows].sort((a, b) => Math.abs(b.z) - Math.abs(a.z))[0], deep = Math.abs(far.z) >= 2;
-    return { ...base, focus: far.key, kicker: 'VWAP STRETCH', headline: `${far.label} is furthest from its VWAP, ${Math.abs(far.z).toFixed(1)}σ ${far.z > 0 ? 'above' : 'below'}`, sub: near2h.length ? `Chance of being back at VWAP within 2 hours: ${near2h.map(r => `${r.label} ${r.back[120] < 0.01 ? 'under 1' : Math.round(r.back[120] * 100)}%`).join(', ')} (as a random walk would)` : 'σ = how far each market usually strays from its own VWAP', record: deep ? vwapRecord(far.key, now, far.back) : RECORD.vwap.text, data: { rows },
+    return { ...base, focus: far.key, kicker: 'VWAP STRETCH', headline: `${far.label} is furthest from its VWAP, ${Math.abs(far.z).toFixed(1)}σ ${far.z > 0 ? 'above' : 'below'}`, sub: near2h.length ? `Chance of being back at VWAP within 2 hours: ${near2h.map(r => `${r.label} ${r.back[120] < 0.01 ? 'under 1' : Math.round(r.back[120] * 100)}%`).join(', ')} (a model with no pull toward VWAP, fitted to past data)` : 'σ = how far each market usually strays from its own VWAP', record: deep ? vwapRecord(far.key, now, far.back) : RECORD.vwap.text, data: { rows },
       say: capStarts(`Distance from the day's volume weighted average price. ${cap(spokenName(far.key))} is furthest, ${Math.abs(far.z).toFixed(1)} sigma ${far.z > 0 ? 'above' : 'below'}.${deep ? '' : ' Nothing on the board is beyond two.'}`) };
   }
   if (id === 'oi') {
