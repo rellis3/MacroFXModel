@@ -98,7 +98,7 @@ t('record: rows, append by id, aggregate by source and topic', () => {
   assert.equal(recordRow({ id: 'y' }), null);
   const now = 200 * 864e5;
   const rows = appendRecord([{ id: 'old', ms: 1 }, { id: 'a', ms: now - 1, m5: 'against' }], [{ id: 'a', ms: now - 1, m5: 'with' }, { id: 'b', ms: now - 2, m5: 'none' }], { now });
-  assert.deepEqual(rows.map(r => [r.id, r.m5]), [['a', 'with'], ['b', 'none']]);
+  assert.deepEqual(rows.map(r => [r.id, r.m5]), [['a', 'against'], ['b', 'none']], 'the first score of a headline stands');
   const rec = aggregateRecord([
     { sources: ['ForexLive', 'Finnhub/Reuters'], topic: 'data', m5: 'with', m30: 'with' },
     { sources: ['ForexLive'], topic: 'central bank', m5: 'against', m30: null },

@@ -321,7 +321,8 @@ import { publicWeekly as _wkPublic, isoWeek as _wkIso, weekBooks as _wkBooks, we
 import { DAY_MARKETS as _DF_MARKETS, realisedShape as _dfRealised, validateDayForecast as _dfValidate, scoreDayForecast as _dfScore, dayForecastRecord as _dfRecord } from './js/dayForecast.js';   // Phase 3's day-forecast writer
 import { policyRates as _prRates, spreadsToUsd as _prSpreads, overlayDecisions as _prOverlay, decisionRows as _prDecisionRowsOf, qualityOf as _prQuality } from './js/policyRates.js';   // each central bank's policy rate, from its own series
 import { expectations as _cbExpect } from './js/cbExpectations.js';   // what the futures price for each bank
-import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, wireText as _nwText } from './js/newsAnalyst.js';   // agent 21
+import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, pickWide as _nwPickWide, wireText as _nwText } from './js/newsAnalyst.js';   // agent 21
+import { createNewsStore as _createNewsStore } from './js/newsStore.js';
 import { isPreview as _nwIsPreview, pairImpacts as _nwPairs, reactionMarkets as _nwReactMarkets, reactionStart as _nwReactStart, scoreMarket as _nwScoreMarket, headlineReaction as _nwHeadReact, recordRow as _nwRecordRow, appendRecord as _nwAppendRecord, aggregateRecord as _nwAggregate } from './js/newsImpact.js';
 import { CHANNEL_KV_KEY as _NC_KEY, MAX_PER_TICK as _NC_MAX_PER_TICK, channelMessage as _ncMessage, channelCandidates as _ncCandidates, allowChannel as _ncAllow, validateConfig as _ncValidate, publicView as _ncPublic, parseConfig as _ncParse, explainTelegramError as _ncExplain, persistConfig as _ncPersist, removeConfig as _ncRemove } from './js/newsChannel.js';   // the shared news channel: its own bot, tier 1-2, no book lines
 import { NEWS_SOURCES as _NW_SOURCES, POLL_MIN as _NW_POLL_MIN, backoff as _nwBackoff, dueSources as _nwDue, breakingCandidates as _nwBreaking } from './js/newsOps.js';
@@ -936,7 +937,7 @@ for (const [sig, code] of [['SIGTERM', 143], ['SIGINT', 130]]) {
       console.log(`[service-stats] ${sig} — flushing before exit`);
       const bail = setTimeout(() => process.exit(code), 4_000);
       // also the KV write-time ledger the Data Map reads: with redeploys every few minutes its 30-min timer never fires
-      Promise.allSettled([svcStatsFlush(sig), kv.flushWriteTimes(), _spendFlush(), typeof _egressFlush === 'function' ? _egressFlush() : null, typeof _deskSnapFlush === 'function' ? _deskSnapFlush() : null]).finally(() => { clearTimeout(bail); process.exit(code); });
+      Promise.allSettled([svcStatsFlush(sig), kv.flushWriteTimes(), _spendFlush(), typeof _egressFlush === 'function' ? _egressFlush() : null, typeof _deskSnapFlush === 'function' ? _deskSnapFlush() : null, typeof _nwFlush === 'function' ? _nwFlush() : null]).finally(() => { clearTimeout(bail); process.exit(code); });
     };
     // A brief being written by a slow model (minutes, and paid for) must not be thrown away by someone else's push. Wait for it, up to 9 minutes. This only helps
     // if the host leaves the old process alive that long: on Railway that is the deployment draining time (RAILWAY_DEPLOYMENT_DRAINING_SECONDS).
@@ -3896,6 +3897,7 @@ async function _longPost(url, headers, body, timeoutMs) {
 // hit the temporal dead zone if a signal arrives while the module is still loading.
 var _aiInFlight = 0;
 var _egressFlush = null;   // set once egressPersist has loaded; called by the SIGTERM handler
+var _nwFlush = null;         // the news wire's unsaved headlines and reactions (js/newsStore.js); flushed there too
 var _deskSnapFlush = null;   // the time machine's unwritten points (set once its service exists); flushed by the SIGTERM handler so a redeploy does not drop the hour in memory
 // `images` ([{ mediaType, data: base64 }]): pictures sent with the prompt, on a provider that reads them (anthropic). A
 // task routed to one that cannot (DeepSeek, Kimi) is refused here with a clear error, never sent (modelRouter refuses too).
@@ -8453,33 +8455,14 @@ svcInterval('deskWeekly', async () => {
 // terminal, the session updates, the chief of staff and the Desk Pack. Context, never a signal.
 const _NW_KEY = 'desk_news_wire', _NW_REC_KEY = 'desk_news_record_v1';
 let _nwState = { at: 0, health: {}, src: {}, running: false, recAt: 0, recDirty: false };
-let _nwRec = null, _nwBookCache = { at: 0, date: null, book: {}, sized: {} };
-// The wire above is a local-file key: a deploy empties it. On 2026-11-16 a day of deploys left the evening edition with no headlines ("the 17:00
-// speech did not print on the feed", "no cause in the data"). So today's tier 1-2 headlines are also kept, throttled, under a dated permanent key
-// (kv.js isCfKey desk_news_day_*), and a load that finds the wire empty seeds it from that record (their reads and reactions come with them, so a
-// restart does not pay to read the same headlines again).
+let _nwBookCache = { at: 0, date: null, book: {}, sized: {} };
+// The wire above is a local-file key: a deploy empties it. js/newsStore.js keeps each day's tier 1-2 headlines, first-seen times, reads and reactions under a dated permanent
+// key (kv.js isCfKey desk_news_day_*, at most every 15 min), puts the last 72 h back after a start, and never writes a day or the record it could not read.
 const _NW_DAY_KEY = d => `desk_news_day_${d}`;
-let _nwDayAt = 0;
-async function _nwRehydrate() { try { const raw = await kv.get(_NW_DAY_KEY(_dpLondonDate(Date.now()))); const rec = raw ? JSON.parse(raw) : null; return { wire: Array.isArray(rec?.items) ? rec.items : [] }; } catch { return { wire: [] }; } }
-async function _nwLoad() { let st = null; try { const raw = await kv.get(_NW_KEY); st = raw ? JSON.parse(raw) : null; } catch { st = null; } if (st?.wire?.length) return st; const re = await _nwRehydrate(); return st ? { ...st, wire: re.wire } : re; }   // empty live wire: fall back to the day record (keeping the live key's health and backoff)
-async function _nwDayPersist(wire, now, force = false) {
-  if (!force && now - _nwDayAt < 15 * 60_000) return;
-  const date = _dpLondonDate(now), items = (wire ?? []).filter(h => (h.read?.tier ?? h.tier) <= 2 && _dpLondonDate(h.ms) === date).map(({ summary, ...h }) => h).slice(0, 150);
-  if (!items.length) return;
-  _nwDayAt = now;
-  await kv.put(_NW_DAY_KEY(date), JSON.stringify({ date, savedAt: new Date(now).toISOString(), items })).catch(e => console.warn('[news] day record:', e.message));
-}
-async function _nwRecLoad() {
-  if (!_nwRec) { try { const raw = await kv.get(_NW_REC_KEY); _nwRec = raw ? JSON.parse(raw) : null; } catch { /* starts empty */ } }
-  _nwRec ??= { rows: [], alerts: { sent: {}, times: [] } };
-  _nwRec.rows ??= []; _nwRec.alerts ??= { sent: {}, times: [] };
-  return _nwRec;
-}
-async function _nwRecSave() {
-  if (!_nwRec) return;
-  _nwRec.updatedAt = new Date().toISOString();
-  await kv.put(_NW_REC_KEY, JSON.stringify(_nwRec)).then(() => { _nwState.recAt = Date.now(); _nwState.recDirty = false; }).catch(e => console.warn('[news] record save:', e.message));
-}
+const _nwStore = _createNewsStore({ kv, wireKey: _NW_KEY, recordKey: _NW_REC_KEY, dayKey: _NW_DAY_KEY, londonDate: _dpLondonDate });
+const _nwLoad = () => _nwStore.load(), _nwRecLoad = () => _nwStore.loadRecord();
+async function _nwRecSave() { if (await _nwStore.saveRecord()) { _nwState.recAt = Date.now(); _nwState.recDirty = false; } }
+_nwFlush = async () => { if (_nwState.wire) await _nwStore.saveDays(_nwState.wire, { force: true }); if (_nwState.recDirty) await _nwRecSave(); };
 // today's live cards (size > 0, LONG or SHORT), cached 2 min: { INST: rating } and, for the prompt, rating with size
 async function _nwBook() {
   const date = _dpLondonDate(Date.now());
@@ -8540,7 +8523,7 @@ async function _nwTick() {
       for (const it of er?.items ?? []) { const n = earningsNewsItem(it, now); if (n) incoming.push(n); }
     } catch (e) { console.warn('[news] earnings:', e.message); }
     for (const h of incoming) h.title = _redactFedChairName(h.title);   // the desk never names an official
-    const { wire, added } = _nwMerge(store.wire, incoming, { now });
+    const { wire, added } = _nwMerge(store.wire, incoming, { now, catchUp: !_nwState.at || !_nwStore.restored() });
     for (const h of wire) if (h.earn && !h.read) { h.tier = h.earn.tier; h.read = h.earn.read; h.touches = ['EQUITIES']; h.topic = 'earnings'; }   // the earnings read is set by rule, never sent to the model
     const { book, sized } = await _nwBook();
     // one model call at most: new tier-1/2 headlines not yet read (tier 1 first, newest first), up to 20; none → no call
@@ -8567,8 +8550,8 @@ async function _nwTick() {
     // did the market react? (+5 / +30 min) and the record
     let react = { final: [], fetches: 0 };
     if (process.env.OANDA_KEY) { try { react = await _nwReactPass(wire, now); } catch (e) { console.warn('[news] react:', e.message); } }
+    if (await _nwStore.addRows(react.final.map(_nwRecordRow).filter(Boolean), (rows, add) => _nwAppendRecord(rows, add, { now }))) _nwState.recDirty = true;
     const rec = await _nwRecLoad();
-    if (react.final.length) { rec.rows = _nwAppendRecord(rec.rows, react.final.map(_nwRecordRow).filter(Boolean), { now }); _nwState.recDirty = true; }
     // The old private tier-1 note to the macrodash chat is retired (owner 2026-11-11): tier 1 and 2 go only to the shared news channel below. It re-sent hours-old stories after every restart (firstSeen resets) and carried book lines.
     let sent = 0;
     // The shared channel (js/newsChannel.js): its OWN bot, tier 1 and 2 as chosen, longs and shorts grouped, NO book lines. Own caps (6 an hour tier 1, 10 an hour tier 2),
@@ -8576,7 +8559,7 @@ async function _nwTick() {
     let chSent = 0;
     try {
       const ch = await _ncLoad();
-      if (ch && ch.on !== false && ch.token && ch.chatId) {
+      if (ch && ch.on !== false && ch.token && ch.chatId && !rec.unread) {   // without the record we cannot know what was already sent
         rec.channel ??= { 1: { sent: {}, times: [] }, 2: { sent: {}, times: [] } };
         const since = Date.parse(ch.savedAt ?? '') || 0, t = Date.now();
         for (const h of _ncCandidates(wire, t, { tiers: ch.tiers ?? [1, 2], sent: rec.channel, since }).slice(0, _NC_MAX_PER_TICK)) {
@@ -8588,9 +8571,9 @@ async function _nwTick() {
     } catch (e) { console.warn('[news] channel:', e.message); }
     if (sent || chSent || (_nwState.recDirty && now - _nwState.recAt >= 10 * 60_000)) await _nwRecSave();
     const backoff = Object.fromEntries(Object.entries(_nwState.src).filter(([, s]) => s.fails).map(([k, s]) => [k, { fails: s.fails, retryAt: new Date(s.nextAt).toISOString(), error: s.lastError }]));
-    await kv.put(_NW_KEY, JSON.stringify({ wire, updatedAt: new Date().toISOString(), health, backoff }));
-    await _nwDayPersist(wire, now);
-    _nwState = { ..._nwState, at: Date.now(), health };
+    await _nwStore.saveWire({ wire, updatedAt: new Date().toISOString(), health, backoff });
+    await _nwStore.saveDays(wire);
+    _nwState = { ..._nwState, at: Date.now(), health, wire };
     return { ok: true, polled: due.map(([s]) => s), fetched: incoming.length, added: added.length, read: toRead.length, readModel, reactFetches: react.fetches, scored: react.final.length, sent, health, backoff };
   } finally { _nwState.running = false; }
 }
@@ -8660,7 +8643,7 @@ app.get('/api/desk-news', async (req, res) => {
     const hours = Math.min(Math.max(parseFloat(req.query.hours) || 24, 1), 72), tier = Math.min(3, Math.max(1, parseInt(req.query.tier, 10) || 3));
     const ccy = req.query.ccy ? String(req.query.ccy).toUpperCase() : null;
     const { book } = await _nwBook().catch(() => ({ book: {} }));
-    const items = _nwPick(store.wire, { sinceMs: Date.now() - hours * 3600e3, tier, ccy, limit: 200 })
+    const items = _nwPickWide(store.wire, { sinceMs: Date.now() - hours * 3600e3, tier, ccy })
       .map(h => (Object.keys(h.read?.impact ?? {}).length ? { ...h, pairs: _nwPairs(h.read.impact, { book, title: h.title, extra: 3 }) } : h));
     res.json({ ok: true, updatedAt: store.updatedAt ?? null, health: store.health ?? _nwState.health, backoff: store.backoff ?? {}, label: 'headlines and their read: context, never a signal', items });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
