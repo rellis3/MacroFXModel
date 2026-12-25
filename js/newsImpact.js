@@ -26,6 +26,7 @@
  * 3. Record. Per source and per topic: of the tier-1/2 headlines with a label, how many moved with the read, against
  *    it, or not clearly, at 5 and 30 minutes. A headline seen on several feeds counts once under each of them.
  *    Description, not a signal: many headlines land on a market already moving, and nothing here controls for that.
+ *    PLACEBO below is what the same scoring gives for the same reads at times that had nothing to do with them.
  *
  * Pure: no fetch, no KV, no clock (pass `now`). Tested in js/newsImpact.test.mjs.
  */
@@ -187,6 +188,13 @@ export function appendRecord(rows, add, { now, days = 120, max = 6000 } = {}) {
   return [...byId.values()].filter(r => now == null || now - r.ms < days * 864e5).sort((a, b) => b.ms - a.ms).slice(0, max);
 }
 
+/**
+ * The rate to hold the record against: 1,259 stored reads (16 Nov to 11 Dec 2026), each scored with scoreMarket and headlineReaction on OANDA M1 at
+ * the same clock time on ten other days. "with" by repeat ran from about 31% to 37%. It is near a third, not a half, because a move has to pass half a
+ * typical move to count either way. No WTI, Brent or Bitcoin bars were in that run.
+ */
+export const PLACEBO = { reads: 1259, repeats: 10, from: '2026-11-16', to: '2026-12-11', m5: { n: 9456, with: 0.347, against: 0.335, none: 0.318 }, m30: { n: 9399, with: 0.35, against: 0.337, none: 0.313 }, withRange: [0.31, 0.37] };
+
 const blank = () => ({ n: 0, with: 0, against: 0, none: 0 });
 const rate = c => (c.n ? +(c.with / c.n).toFixed(3) : null);
 /**
@@ -203,5 +211,5 @@ export function aggregateRecord(rows, { minN = 1 } = {}) {
   }
   const list = g => Object.entries(groups[g]).map(([key, v]) => ({ key, m5: { ...v.m5, withRate: rate(v.m5) }, m30: { ...v.m30, withRate: rate(v.m30) } }))
     .filter(x => Math.max(x.m5.n, x.m30.n) >= minN).sort((a, b) => b.m30.n - a.m30.n || b.m5.n - a.m5.n || a.key.localeCompare(b.key));
-  return { label: NOTE, overall: list('all')[0] ?? { key: 'all', m5: { ...blank(), withRate: null }, m30: { ...blank(), withRate: null } }, bySource: list('source'), byTopic: list('topic'), rows: (rows ?? []).length };
+  return { label: NOTE, placebo: PLACEBO, overall: list('all')[0] ?? { key: 'all', m5: { ...blank(), withRate: null }, m30: { ...blank(), withRate: null } }, bySource: list('source'), byTopic: list('topic'), rows: (rows ?? []).length };
 }

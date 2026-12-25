@@ -1,6 +1,6 @@
 // Tests for js/newsImpact.js.   node js/newsImpact.test.mjs
 import assert from 'node:assert/strict';
-import { titledImpact, namedKeys, capPairs, isPreview, marketKeys, stance, pairImpacts, reactionMarkets, reactionStart, priceAt, typicalMove, scoreMove, scoreMarket, headlineReaction, recordRow, appendRecord, aggregateRecord } from './newsImpact.js';
+import { PLACEBO, titledImpact, namedKeys, capPairs, isPreview, marketKeys, stance, pairImpacts, reactionMarkets, reactionStart, priceAt, typicalMove, scoreMove, scoreMarket, headlineReaction, recordRow, appendRecord, aggregateRecord } from './newsImpact.js';
 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 
@@ -105,6 +105,8 @@ t('record: rows, append by id, aggregate by source and topic', () => {
     { sources: ['Fed'], topic: 'central bank', m5: 'none', m30: 'with' },
   ]);
   assert.equal(rec.label, 'description, not a signal');
+  assert.equal(rec.placebo, PLACEBO, 'the rate at unrelated times travels with the hit rate');
+  for (const k of ['m5', 'm30']) assert.ok(Math.abs(PLACEBO[k].with + PLACEBO[k].against + PLACEBO[k].none - 1) < 0.002);
   assert.deepEqual(rec.overall.m5, { n: 3, with: 1, against: 1, none: 1, withRate: 0.333 });
   assert.deepEqual(rec.overall.m30, { n: 2, with: 2, against: 0, none: 0, withRate: 1 });
   const fl = rec.bySource.find(x => x.key === 'ForexLive');

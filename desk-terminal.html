@@ -1386,11 +1386,8 @@ async function newsRecord() {
   openModal(`<div class="ch"><span class="lbl">News wire: track record</span><button class="x" aria-label="Close">✕</button></div><div id="nwrec" class="muted">Loading…</div>`);
   const r = await getJson('/api/desk-news/record'), el = $('nwrec'); if (!el) return;
   if (!r?.ok) { el.textContent = 'The record is not available right now.'; return; }
-  const pc = c => (c.n ? `${Math.round(c.with / c.n * 100)}%` : '–');
-  const row = x => `<tr><td>${esc(x.key)}</td><td class="n">${x.m5.n}</td><td class="n">${pc(x.m5)}</td><td class="n">${x.m30.n}</td><td class="n">${pc(x.m30)}</td><td class="n">${x.m30.n ? `${x.m30.against}/${x.m30.none}` : '–'}</td></tr>`;
-  const tbl = (title, xs) => `<div class="sec" style="margin-top:12px"><h2 style="font-size:14px">${title}</h2></div><div class="scroll"><table><thead><tr><th></th><th class="n">n 5m</th><th class="n">with 5m</th><th class="n">n 30m</th><th class="n">with 30m</th><th class="n">vs / none 30m</th></tr></thead><tbody>${xs.length ? xs.slice(0, 20).map(row).join('') : '<tr><td colspan="6" class="muted">Nothing scored yet.</td></tr>'}</tbody></table></div>`;
   el.className = '';
-  el.innerHTML = `<p><span class="chip pur">${esc(r.label)}</span></p><p class="muted">How often a tier-1/2 headline was followed by a move the way its read implied. ${esc(r.method)}</p>${tbl('All headlines', [r.overall])}${tbl('By source', r.bySource ?? [])}${tbl('By topic', r.byTopic ?? [])}<p class="muted">Small counts mean little; many headlines land on a market already moving.</p>`;
+  el.innerHTML = globalThis.newsRecordHtml?.(r) ?? 'The record is not available right now.';   // js/terminal/newsView.js recordHtml: the hit rate beside the same reads at unrelated times
 }
 // the hero: the globe and the map. The desk's own view labels it with the Currency Manager's ranking and offers the Desk bias layer; the
 // no-book view (the desk login, or no run yet) shows the market layers only.
