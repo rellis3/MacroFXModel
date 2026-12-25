@@ -34,13 +34,14 @@ const otherSurprise = doc => {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
 };
 
-/** 1. Growth × inflation quadrant (the all-weather / investment-clock family). */
+/**
+ * 1. Growth × inflation quadrant (the all-weather / investment-clock family). Read from the nowcasts only. Until 2026-12-25 a nowcast that had not loaded
+ * (the minutes after a restart) was swapped for US surprises and breakevens, which answer a different question, so the board turned from Stagflation to
+ * Goldilocks and back 126 times in 14 days with no new data. With a nowcast missing there is now no quadrant, and the reason is said.
+ */
 export function quadrant(doc) {
-  const gdp = doc?.economies?.rows?.[0]?.nowcast?.gdpNow ?? null;
-  const cpi = doc?.economies?.rows?.[0]?.nowcast?.coreMoM ?? null;
-  // Both nowcasts or no state. Until 2026-12-25 a missing nowcast fell back to "surprise above 0" and "breakevens rose" under the same words, so for
-  // the first minutes after a restart the board said Goldilocks while its own rule said Stagflation.
-  if (gdp == null || cpi == null) return { id: 'quadrant', name: 'Growth × inflation quadrant', state: null, why: `not available: ${[gdp == null ? 'GDPNow' : null, cpi == null ? 'the core CPI nowcast' : null].filter(Boolean).join(' and ')} not loaded` };
+  const gdp = doc?.economies?.rows?.[0]?.nowcast?.gdpNow ?? null, cpi = doc?.economies?.rows?.[0]?.nowcast?.coreMoM ?? null;
+  if (gdp == null || cpi == null) return { id: 'quadrant', name: 'Growth × inflation quadrant', state: null, why: `not loaded: ${[gdp == null ? 'the growth nowcast (GDPNow)' : '', cpi == null ? 'the core CPI nowcast' : ''].filter(Boolean).join(' and ')}` };
   const growthUp = gdp >= 2, inflUp = cpi * 12 >= 2.5;
   const state = growthUp ? (inflUp ? 'Reflation' : 'Goldilocks') : (inflUp ? 'Stagflation' : 'Disinflationary slowdown');
   const E = {
@@ -50,8 +51,8 @@ export function quadrant(doc) {
     'Disinflationary slowdown': [['us10y', DOWN], ['spx', DOWN], ['hy', UP], ['usdjpy', DOWN], ['copper', DOWN]],
   }[state];
   const rows = E.map(([k, w]) => expect(doc, k, w));
-  return { id: 'quadrant', name: 'Growth × inflation quadrant', state,
-    why: `growth ${growthUp ? 'at or above' : 'below'} the 2% line (GDPNow ${gdp.toFixed(1)}%), inflation ${inflUp ? 'at or above' : 'below'} the 2.5% line (core CPI nowcast ${(cpi * 12).toFixed(1)}% annualised)`,
+  return { id: 'quadrant', name: 'Growth × inflation quadrant', state, basis: 'nowcasts',
+    why: `growth ${growthUp ? 'above' : 'below'} trend (GDPNow ${gdp.toFixed(1)}%), inflation ${inflUp ? 'at or above' : 'below'} the 2.5% line (core CPI nowcast ${(cpi * 12).toFixed(1)}% annualised)`,
     expectations: rows, conformity: score(rows), evidence: { status: 'theory', note: 'The growth × inflation regime is tested here only as a 20-day FX direction descriptor (macro-regime-fx, descriptive); the quadrant asset map is theory.' } };
 }
 

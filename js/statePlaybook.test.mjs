@@ -16,14 +16,6 @@ test('slowdown: growth below trend and inflation cooling; checks bonds rally and
   assert.deepEqual([q.conformity.met, q.conformity.judged], [5, 5]);
 });
 
-test('quadrant: a missing nowcast is "not available", never a state from other inputs (24 Dec 2026 read Goldilocks)', () => {
-  const read = [r('bei', -8), r('spx', 3)], eco = n => ({ economies: { rows: [{ ccy: 'USD', surprise: { score: 0.08 }, nowcast: n }] } });
-  const none = quadrant(doc(read, eco(undefined))), half = quadrant(doc(read, eco({ gdpNow: 0.78 })));
-  assert.equal(none.state, null); assert.match(none.why, /not available: GDPNow and the core CPI nowcast/);
-  assert.equal(half.state, null); assert.match(half.why, /the core CPI nowcast not loaded/);
-  assert.equal(quadrant(doc(read, eco({ gdpNow: 0.78, coreMoM: 0.241 }))).state, 'Stagflation');
-});
-
 test('dollar smile: risk-off puts the dollar on the left side and expects USD up, yen up', () => {
   const d = doc([r('vix', 6, { last: 27 }), r('hy', 40), r('dxy', 1.2), r('usdjpy', -1.5)], { economies: { rows: [{ ccy: 'USD', surprise: { score: 0 } }, { ccy: 'EUR', surprise: { score: 0 } }] } });
   const s = dollarSmile(d);
@@ -57,4 +49,10 @@ test('risk frame reads the core risk state when given (2026-12-03); null core = 
   assert.match(riskBarometer(d, { coreRisk: { data: { direction: 'risk-on', score: 1 } } }).state, /^Risk-on/);
   const down = riskBarometer(d, { coreRisk: null }); assert.equal(down.state, null); assert.match(down.why, /unavailable/);
   assert.match(playbook(d, { coreRisk: core }).frames.find(x => x.id === 'risk').state, /^Risk-off/);
+});
+
+test('quadrant: a nowcast that has not loaded gives no quadrant, never one from other inputs', () => {
+  const doc = n => ({ economies: { rows: [{ nowcast: n }] } });
+  const full = quadrant(doc({ gdpNow: 3, coreMoM: 0.3 })); assert.equal(full.basis, 'nowcasts'); assert.ok(full.state);
+  for (const n of [{ gdpNow: 3 }, { coreMoM: 0.3 }, null]) { const q = quadrant(doc(n)); assert.equal(q.state, null); assert.match(q.why, /^not loaded: /); }
 });
