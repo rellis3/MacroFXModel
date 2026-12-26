@@ -771,7 +771,8 @@ export const DERIVED = {
      "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/moreBoards.js",
-     "js/terminal/regimeBoardView.js"
+     "js/terminal/regimeBoardView.js",
+     "js/terminal/stateEnginesView.js"
     ],
     "today": [],
     "atlas": [],

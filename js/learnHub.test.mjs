@@ -15,14 +15,14 @@ t('every item is on a track, unique, and its page exists', () => {
     if (i.at?.length) assert.equal(itemAt(i.href), i, `${i.id} does not cover its own page`);
   }
 });
-t('every item has a drawing on the page', () => { const h = read('/education-terminal.html'); for (const i of ITEMS) assert.match(h, new RegExp(`\\n    ${i.art}: function`), i.art); });
+t('every item has a drawing on the page', () => { const h = read('/education-terminal.html'); for (const i of ITEMS.filter(i => i.card !== false)) assert.match(h, new RegExp(`\\n    ${i.art}: function`), i.art); });
 t('every built item says how hard it is, and a learner is told', () => {
-  for (const i of ITEMS) if (!i.idea) assert.ok(LEVELS[i.level], i.id);
+  for (const i of ITEMS) if (!i.idea && i.card !== false) assert.ok(LEVELS[i.level], i.id);
   for (const i of hubFor('learner', {}).items) assert.ok(Object.values(LEVELS).includes(i.level), i.id);
 });
 t('a learner starts with Theory Lab pages only, and never the owner notes', () => {
   const h = hubFor('learner', {});
-  assert.ok(h.items.length > 8 && h.items.every(i => i.href.startsWith('/theory-lab/')));
+  assert.ok(h.items.length >= 5 && h.items.every(i => i.href.startsWith('/theory-lab/')));
   assert.doesNotMatch(JSON.stringify(h), /"(?:lock|warn|on|idea)"/);
   assert.ok(!h.tracks.some(x => x.id === 'next'));
 });
@@ -31,16 +31,22 @@ t('locked items and ideas never open for a learner, whatever is saved', () => {
   for (const i of hubFor('learner', all).items) assert.ok(switchable(id(i.id)));
   assert.equal(isOn(id('library'), all), false); assert.equal(isOn(id('idea-builder'), all), false);
 });
+t('the Theory Lab is one card; its locked projects keep their lock without one', () => {
+  const o = hubFor('owner', {}).items; assert.equal(o.filter(i => i.href === '/theory-lab/index.html').length, 1);
+  for (const p of ['cap-vol', 'cap-macro']) { assert.ok(!o.some(i => i.id === p)); assert.equal(isOn(id(p), { [p]: true }), false); assert.equal(itemAt(id(p).href)?.id, p); }
+  // every page the lab's front page links to opens with the lab's switch, or has a card or rule of its own
+  for (const m of read('/theory-lab/index.html').matchAll(/href="([a-z-]+\.html)/g)) assert.ok(itemAt('/theory-lab/' + m[1]) || m[1] === 'class.html', m[1]);
+});
 t('a saved switch wins over the default, both ways', () => {
-  assert.equal(isOn(id('stories'), { stories: false }), false); assert.equal(isOn(id('desk-day'), { 'desk-day': true }), true); assert.equal(isOn(id('desk-day'), {}), false);
+  assert.equal(isOn(id('lab'), { lab: false }), false); assert.equal(isOn(id('desk-day'), { 'desk-day': true }), true); assert.equal(isOn(id('desk-day'), {}), false);
 });
 t('a bad POST is refused whole', () => {
-  for (const b of [null, [], {}, { nope: true }, { library: true }, { 'idea-builder': true }, { stories: 'yes' }, { __proto__x: true }, { constructor: true }]) assert.equal(cleanSwitches(b).ok, false, JSON.stringify(b));
-  assert.deepEqual(cleanSwitches({ stories: false }).clean, { stories: false });
+  for (const b of [null, [], {}, { nope: true }, { library: true }, { 'idea-builder': true }, { lab: 'yes' }, { __proto__x: true }, { constructor: true }]) assert.equal(cleanSwitches(b).ok, false, JSON.stringify(b));
+  assert.deepEqual(cleanSwitches({ lab: false }).clean, { lab: false });
 });
 t('one page, one answer, however it is spelled', () => {
-  for (const p of ['/theory-lab/stories.html', '/theory-lab/stories', '//theory-lab//stories.html', '/theory-lab/%73tories.html', '/Theory-Lab/Stories.html']) assert.equal(itemAt(p)?.id, 'stories', p);
-  assert.equal(itemAt('/theory-lab/')?.id, 'start'); assert.equal(itemAt('/theory-lab/lessons/theta-decay-micro.html')?.id, 'lessons');
+  for (const p of ['/theory-lab/stories.html', '/theory-lab/stories', '//theory-lab//stories.html', '/theory-lab/%73tories.html', '/Theory-Lab/Stories.html']) assert.equal(itemAt(p)?.id, 'lab', p);
+  assert.equal(itemAt('/theory-lab/')?.id, 'lab'); assert.equal(itemAt('/theory-lab/lessons/theta-decay-micro.html')?.id, 'lab');
   assert.equal(pagePath('/a/%2e%2e/b'), null); assert.equal(pagePath('/%zz'), null); assert.equal(itemAt('/index.html'), null);
 });
 t('the files a dashboard page loads are found, and nothing outside them', () => {

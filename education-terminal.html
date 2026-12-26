@@ -30,12 +30,14 @@ main{max-width:1240px;margin:0 auto;padding:44px 28px 90px}
 h1{font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-.025em;margin:0 0 10px;text-wrap:balance}
 .lead{color:var(--mute);font-size:17px;max-width:58ch;margin:0 0 26px}
 .go{display:flex;align-items:center;gap:20px;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:18px 22px;margin-bottom:14px}
-.go:hover{border-color:var(--press)}
 .go .t{flex:1;min-width:0}
 .go small{display:block;color:var(--mute);font-size:14px}
 .go b{font-size:18px;font-weight:600}
 .bar{height:5px;border-radius:9px;background:#242e57;overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;background:var(--up);border-radius:9px}
+.go .alt{display:flex;gap:4px}
+.go .alt a{padding:11px 12px;border-radius:9px;color:var(--press-ink);font-size:15px}
+.go .alt a:hover,.go .alt a:focus-visible{background:var(--panel)}
 .go .cta{background:var(--press);color:#0a0820;font-weight:700;border-radius:9px;padding:11px 18px;white-space:nowrap}
 .access{display:none;background:#1a1630;border:1px solid #4b3f8e;border-radius:14px;padding:16px 20px;margin:0 0 14px}
 .access p{margin:0;max-width:80ch}
@@ -53,6 +55,17 @@ h2{font-size:23px;letter-spacing:-.015em;margin:0;line-height:40px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .card{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .15s,transform .15s}
 a.card:hover,.card:has(>a.hit:hover){border-color:var(--press);transform:translateY(-2px)}
+@media (min-width:681px){
+.card.wide{grid-column:1/-1;flex-direction:row}
+.card.wide .art{width:min(38%,380px);height:auto;min-height:150px;border-bottom:0;border-right:1px solid var(--line)}
+.card.wide .cb{padding:22px 26px;justify-content:center}
+.card.wide h3{font-size:22px}
+.card.wide p{font-size:16px;max-width:60ch}
+.card.wide .state{margin-top:0}
+body.editing .card.wide{flex-wrap:wrap}
+body.editing .card.wide .cb{flex-basis:50%}
+body.editing .card.wide .sw{flex-basis:100%}
+}
 .card .hit{position:absolute;inset:0;z-index:1;border-radius:14px}
 .art{height:104px;background:#0a0f21;border-bottom:1px solid var(--line);display:block;width:100%}
 .art *{vector-effect:non-scaling-stroke}
@@ -74,11 +87,6 @@ body.editing .sw{display:flex}
 .sw button[aria-checked=true]::after{transform:translateX(20px);background:#fff}
 .sw button:disabled{opacity:.5}
 body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
-.routes{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:0 28px;margin-top:20px}
-.routes a{display:flex;gap:12px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:15px}
-.routes a:hover{color:var(--press-ink)}
-.routes span:first-child{flex:1}
-.routes .num{color:var(--mute);font-size:13px}
 .sub{margin:26px 0 0;font-size:16px;font-weight:600}
 .msg{padding:50px 0;color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:11px 18px;z-index:40;font-size:14.5px;max-width:90vw}
@@ -108,7 +116,7 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
 </div></header>
 <main>
   <h1>Learn how markets really work</h1>
-  <p class="lead">Start with the ideas, test your judgement on real days, then build something of your own. Take the tracks in order or jump in anywhere.</p>
+  <p class="lead">Start with the lessons, test your judgement, and learn how to protect your money. Go in order or jump in anywhere.</p>
   <section class="access" aria-label="Access">
     <p id="accLine"></p>
     <p>A switch works straight away and blocks the page itself, not only its card. You always see everything.</p>
@@ -139,9 +147,6 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
   function candles(n, x0) { return CANDLES.slice(0, n).map(function (c) { var x = x0 + c[0] * 15, up = c[2] < c[1], col = up ? U : R, t = Math.min(c[1], c[2]), h = Math.max(3, Math.abs(c[1] - c[2])); return ln('M' + (x + 4) + ' ' + (t - 6) + 'V' + (t + h + 6), col, 1.4) + re(x, t, 8, h, col); }).join(''); }
   var ART = {
     path: function () { return ln('M18 62C60 62 50 22 92 22S130 58 182 20', M, 2, 'stroke-dasharray="4 5"') + ci(18, 62, 6, U) + ci(92, 22, 5, V) + ci(182, 20, 7, 'none', 'stroke="' + G + '" stroke-width="2"'); },
-    draw: function () { return box(40, 10, 120, 60) + ln('M54 54C72 54 76 26 92 26S108 46 118 40', V, 2.4) + ln('M118 40l22-18 6 6-22 18-8 2z', G, 1.8); },
-    crash: function () { return ln('M14 40L36 32 56 36 80 22 100 26 112 18 126 62 138 54 154 66 186 58', R, 2.4) + ln('M112 10V72', M, 1.4, 'stroke-dasharray="3 4"'); },
-    fit: function () { return many(22, function (i) { return ci(20 + i * 7.6, 62 - i * 2.1 + (rnd(i) - .5) * 26, 2.2, M); }) + ln('M16 63L186 17', V, 2.4); },
     tree: function () { return ln('M100 68V48M100 48L60 34M100 48L140 34M60 34L40 16M60 34L78 16M140 34L122 16M140 34L160 16', M, 1.8) + [[100, 68], [100, 48], [60, 34]].map(function (p) { return ci(p[0], p[1], 5, U); }).join('') + [[140, 34], [40, 16], [78, 16], [122, 16], [160, 16]].map(function (p) { return ci(p[0], p[1], 5, '#0a0f21', 'stroke="' + V + '" stroke-width="2"'); }).join(''); },
     target: function () { return ln('M16 52L40 40 58 48 82 30 100 36', V, 2.4) + ln('M100 36L150 14M100 36L150 36M100 36L150 60', M, 1.6, 'stroke-dasharray="3 4"') + tx(168, 42, '?', G, 24); },
     error: function () { return tx(66, 30, 'a + b = c', M, 13) + tx(66, 50, '2 × 3 = 5', R, 13) + tx(66, 70, 'c ÷ a = d', M, 13) + '<ellipse cx="66" cy="45" rx="48" ry="11" fill="none" stroke="' + R + '" stroke-width="1.8"/>' + ln('M150 34l16 16M166 34l-16 16', R, 3); },
@@ -157,9 +162,7 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
     check: function () { return many(4, function (i) { return box(44, 10 + i * 16, 10, 10, i < 3 ? U : M) + ln('M66 ' + (15 + i * 16) + 'H' + [150, 134, 146, 120][i], M, 2) + (i < 3 ? ln('M46 ' + (15 + i * 16) + 'l2.5 3 4-6', U, 1.8) : ''); }); },
     limit: function () { return ln('M14 60H186', R, 2, 'stroke-dasharray="5 5"') + ln('M14 34L34 28 50 36 70 24 90 40 108 34 126 50 142 44 160 58', V, 2.4) + ci(162, 59, 4.5, R); },
     fan: function () { return many(9, function (i) { var e = 8 + i * 8, s = i === 4; return ln('M16 40C70 40 110 ' + (40 + (e - 40) * .4) + ' 184 ' + e, s ? G : i === 0 || i === 8 ? M : V, s ? 2.6 : 1.3); }); },
-    flask: function () { return ln('M88 10H112M92 10V32L70 66Q68 72 76 72H124Q132 72 130 66L108 32V10', M, 2) + ln('M80 54Q92 48 100 54T120 54L128 68Q128 70 122 70H78Q72 70 74 66Z', V, 1.8) + ci(98, 62, 3, G) + ci(110, 64, 2, G); },
     stars: function () { return many(60, function (i) { var a = i * 2.4, r = 3 + i * 1.15; return ci((100 + Math.cos(a) * r * 1.3).toFixed(1), (40 + Math.sin(a) * r * .5).toFixed(1), (.8 + rnd(i) * 1.6).toFixed(1), i % 5 === 0 ? U : i % 7 === 0 ? G : '#6b78b8'); }); },
-    sigma: function () { return tx(48, 52, 'σ', V, 34) + tx(100, 52, 'μ', G, 34) + tx(152, 52, 'ρ', U, 34); },
     books: function () { return [[46, 14, 14, M], [62, 20, 12, V], [76, 10, 16, M], [94, 18, 12, G], [108, 12, 16, M], [126, 22, 12, V], [140, 14, 14, M]].map(function (b) { return '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + (68 - b[1]) + '" rx="1.5" fill="none" stroke="' + b[3] + '" stroke-width="1.8"/>'; }).join('') + ln('M36 69H164', M, 2); },
     ghost: function () { return ln('M54 68V34a20 20 0 0 1 40 0V68l-7-6-6 6-7-6-7 6-6-6z', M, 2) + ln('M106 68V34a20 20 0 0 1 40 0V68l-7-6-6 6-7-6-7 6-6-6z', V, 2, 'stroke-dasharray="4 4"') + ci(68, 34, 2.4, M) + ci(80, 34, 2.4, M) + ci(120, 34, 2.4, V) + ci(132, 34, 2.4, V); },
     eye: function () { return ln('M40 40Q100 -4 160 40Q100 84 40 40Z', V, 2) + ci(100, 40, 14, 'none', 'stroke="' + G + '" stroke-width="2"') + ci(100, 40, 5, G); },
@@ -173,9 +176,10 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
     var raw = get('theoryLabProgress', {}), rec = {};
     Object.keys(raw).forEach(function (k) {
       var s = k.replace(/-micro$/, ''), r = raw[k] || {}; if (!/^[a-z0-9-]+$/.test(s)) return;
-      var o = rec[s] || (rec[s] = { slug: s, pct: 0, at: 0 });
+      var o = rec[s] || (rec[s] = { slug: s, pct: 0, at: 0, slides: false }), at = Number(r.updatedAt) || Number(r.completedAt) || Number(r.firstVisit) || 0;
+      if (at > o.at) o.slides = /-micro$/.test(k);
       o.pct = Math.max(o.pct, Number(r.percent) || 0);
-      o.at = Math.max(o.at, Number(r.updatedAt) || Number(r.completedAt) || Number(r.firstVisit) || 0);
+      o.at = Math.max(o.at, at);
     });
     return rec;
   }
@@ -186,7 +190,7 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
   function has(id) { return shown().some(function (i) { return i.id === id; }); }
 
   function continueBar(rec) {
-    if (!P || !has('lessons')) return '';
+    if (!P || !has('lab')) return '';
     var known = Object.keys(rec).map(function (k) { return rec[k]; }).filter(function (r) { return P.lessons[r.slug]; }).sort(function (a, b) { return b.at - a.at; });
     var pick = null, why = 'Start with the first lesson', pct = 0, seq = P.core.lessons;
     if (known.length && known[0].pct < 90) { pick = known[0].slug; pct = Math.round(known[0].pct); why = 'Continue where you left off'; }
@@ -198,9 +202,27 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
     }
     if (!pick) return '';
     var l = P.lessons[pick];
-    return '<a class="go" href="/theory-lab/lessons/' + esc(pick) + '.html"><span class="t"><small>' + why + '</small><b>' + esc(l ? l.t : pick) + '</b>' +
+    // Carry on in the format they last used, with the others beside it. Slides and the class show only when this reader can open them (formats()).
+    var last = known.length && known[0].slug === pick && known[0].slides && FMT.slides[pick], read = '/theory-lab/lessons/' + esc(pick) + '.html';
+    var opts = [[read, 'Read'], FMT.slides[pick] && [read.replace('.html', '-micro.html'), 'Slides'], FMT.cls[pick] && ['/theory-lab/class.html?l=' + esc(pick), 'Class']].filter(Boolean);
+    var main = last ? opts[1] : opts[0], rest = opts.filter(function (o) { return o !== main; });
+    return '<div class="go"><span class="t"><small>' + why + '</small><b>' + esc(l ? l.t : pick) + '</b>' +
       (pct ? '<span class="bar" style="display:block"><i style="width:' + pct + '%"></i></span>' : '') + '</span>' +
-      '<small class="num">' + (pct ? pct + '% read' : (l && l.min ? l.min + ' min' : '')) + '</small><span class="cta">' + (pct ? 'Continue' : 'Start') + '</span></a>';
+      '<small class="num">' + (pct ? pct + '% read' : (l && l.min ? l.min + ' min' : '')) + '</small>' +
+      (rest.length ? '<span class="alt">' + rest.map(function (o) { return '<a href="' + o[0] + '">' + o[1] + '</a>'; }).join('') + '</span>' : '') +
+      '<a class="cta" href="' + main[0] + '">' + (pct ? 'Continue' : 'Start') + (opts.length > 1 ? (last ? ' the slides' : ' reading') : '') + '</a></div>';
+  }
+  // What this reader can open beside the full lesson: the same test as the skill tree (theory-lab/assets/tree.js probe()).
+  var FMT = { slides: {}, cls: {} };
+  function formats() {
+    if (!has('lab')) return;
+    var text = function (u) { return fetch(u, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }); };
+    text('/theory-lab/index.html').then(function (h) {
+      return Promise.all([
+        /<!-- MICRO:START -->/.test(h) && text('/theory-lab/hub.html').then(function (x) { (x.match(/data-micro="lessons\/[a-z0-9-]+-micro\.html/g) || []).forEach(function (m) { FMT.slides[m.replace(/^.*lessons\/|-micro\.html$/g, '')] = 1; }); }),
+        /<!-- CLASS:START -->/.test(h) && text('/theory-lab/class/index.json').then(function (x) { (JSON.parse(x || '{}').classes || []).forEach(function (k) { if (k && /^[a-z0-9-]+$/.test(k.slug)) FMT.cls[k.slug] = 1; }); })
+      ]);
+    }).then(function () { $('go').innerHTML = continueBar(progress()); }).catch(function () { /* the full lesson is still there */ });
   }
 
   function sw(i) {
@@ -213,17 +235,10 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
   function card(i, rec, opened) {
     var state = '';
     if (i.idea) state = '<div class="state">' + (i.href ? 'Wireframe only' : 'Not built yet') + '</div>';
-    else if (i.id === 'lessons' && P) { var all = Object.keys(P.lessons), n = doneIn(all, rec); state = '<div class="state' + (n ? ' seen' : '') + '">' + (n ? n + ' of ' + all.length + ' finished' : all.length + ' lessons on the routes below') + '</div>'; }
+    else if (i.id === 'lab' && P) { var all = Object.keys(P.lessons), n = doneIn(all, rec); state = '<div class="state' + (n ? ' seen' : '') + '">' + (n ? n + ' of ' + all.length + ' finished' : all.length + ' lessons') + '</div>'; }
     else if (opened[i.id]) state = '<div class="state seen">Opened</div>';
-    return '<article class="card' + (D.role === 'owner' && !i.on ? ' off' : '') + '">' + (i.href ? '<a class="hit" href="' + esc(i.href) + '" data-open="' + esc(i.id) + '" aria-label="' + esc(i.title) + '"></a>' : '') +
+    return '<article class="card' + (i.wide ? ' wide' : '') + (D.role === 'owner' && !i.on ? ' off' : '') + '">' + (i.href ? '<a class="hit" href="' + esc(i.href) + '" data-open="' + esc(i.id) + '" aria-label="' + esc(i.title) + '"></a>' : '') +
       art(i.art) + '<div class="cb">' + (i.level ? '<span class="lv' + (i.level === 'Easy start' ? ' easy' : '') + '">' + esc(i.level) + '</span>' : '') + '<h3>' + esc(i.title) + '</h3><p>' + esc(i.blurb) + '</p>' + state + '</div>' + sw(i) + '</article>';
-  }
-
-  function routes(rec) {
-    if (!P || !has('tree')) return '';
-    var row = function (href, name, list) { var n = doneIn(list, rec); return '<a href="' + href + '"><span>' + esc(name) + '</span><span class="num">' + (n ? n + ' of ' + list.length : list.length + ' lessons') + '</span></a>'; };
-    return '<h3 class="sub">Routes through the lessons</h3><div class="routes">' + row('/theory-lab/tree.html', P.core.name + ' (start here)', P.core.lessons) +
-      P.paths.map(function (p) { return row('/theory-lab/tree.html#' + encodeURIComponent(p.id), p.name, order(p)); }).join('') + '</div>';
   }
 
   function render() {
@@ -240,7 +255,7 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
       var mine = items.filter(function (i) { return i.track === t.id; }); if (!mine.length) return '';
       n++;
       return '<section class="track' + (t.id === 'next' ? ' shop' : '') + '" id="' + t.id + '"><span class="node num" aria-hidden="true">' + n + '</span><div class="th"><h2>' + esc(t.name) + '</h2><p>' + esc(t.blurb) + '</p></div>' +
-        '<div class="grid">' + mine.map(function (i) { return card(i, rec, opened); }).join('') + '</div>' + (t.id === 'ideas' ? routes(rec) : '') + '</section>';
+        '<div class="grid">' + mine.map(function (i) { return card(i, rec, opened); }).join('') + '</div>' + '</section>';
     }).join('') || '<p class="msg">Nothing is switched on yet.</p>';
   }
 
@@ -273,7 +288,7 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
     if (!j) return;
     D = j; var own = j.role === 'owner';
     $('bAcc').hidden = $('bPrev').hidden = !own; $('bOut').hidden = own || !j.auth;
-    render();
+    render(); formats();
     if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   }).catch(function (e) { $('tracks').innerHTML = '<p class="msg">The Education Terminal did not load (' + esc(e.message) + '). Refresh to try again.</p>'; });
 })();

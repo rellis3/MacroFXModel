@@ -7,18 +7,18 @@
 // Switches live in KV learn_hub_access_v1 ({ [id]: true|false, updatedAt }); an id with no saved switch uses `on` below. `on: true` is only for pages the
 // education login could already open when the hub was made (2026-12-25), so the hub changed nothing for a learner until the owner flipped a switch.
 // `lock` = never shown to a learner and has no switch, with the reason the owner reads (the library keeps its own login rule, _libAuthOk in server.js). `idea` = not built: only the owner sees it. A new education page starts off for learners: the owner turns it on.
+// `card: false` = no card, but its rule still holds (a locked page reached from somewhere else).
 // `at` = the page addresses an item covers (exact, or a folder ending in "/"). An item switched off is a 404 for a learner, not just a missing card.
 
 export const LEARN_ACCESS_KV = 'learn_hub_access_v1';
 
 export const TRACKS = [
-  { id: 'start', name: 'Find your feet', blurb: 'What this is, where to begin, and the stories behind the ideas.' },
-  { id: 'ideas', name: 'Learn the ideas', blurb: 'The maths, the statistics and how markets fit together, from scratch.' },
+  { id: 'start', name: 'Find your feet', blurb: 'Start with the lessons. Pick an order, or go straight to a subject.' },
   { id: 'judge', name: 'Train your judgement', blurb: 'Make a call before you see the answer. Find out how often you are right.' },
   { id: 'desk', name: 'Sit at the desk', blurb: 'Watch real past days unfold the way a trading desk saw them.' },
   { id: 'risk', name: 'Protect your money', blurb: 'What to check before a trade, and what to write down after it.' },
-  { id: 'build', name: 'Build and test', blurb: 'Turn an idea into rules, then find out honestly whether it holds up.' },
-  { id: 'ref', name: 'Look things up', blurb: 'Symbols, formulas and source material.' },
+  { id: 'build', name: 'Build and test', blurb: 'See what happens to an idea when it meets a market, and how real tests came out.' },
+  { id: 'ref', name: 'Look things up', blurb: 'Papers and course notes.' },
   { id: 'next', name: 'In the workshop', blurb: 'Not built yet. Only you can see this.' },
 ];
 
@@ -27,18 +27,18 @@ export const LEVELS = { 1: 'Easy start', 2: 'Some background', 3: 'Advanced' };
 
 const T = '/theory-lab/', DESK = "Uses the desk's own data and verdicts";
 export const ITEMS = [
-  { id: 'start', level: 1, track: 'start', title: 'Start here', blurb: 'How the Theory Lab works and where to begin.', href: T + 'start.html', at: [T + 'index.html', T + 'start.html'], on: true, art: 'path' },
-  { id: 'watch', level: 1, track: 'start', title: 'Watch it', blurb: 'Ideas drawn step by step on a whiteboard.', href: T + 'watch.html', at: [T + 'watch.html'], on: true, art: 'draw' },
-  { id: 'stories', level: 1, track: 'start', title: 'Stories', blurb: 'Crashes, squeezes and bank runs, and what each one taught.', href: T + 'stories.html', at: [T + 'stories.html'], on: true, art: 'crash' },
-
-  { id: 'lessons', level: 2, track: 'ideas', title: 'Theory Lab lessons', blurb: 'Every lesson, grouped by subject.', href: T + 'hub.html', at: [T + 'hub.html', T + 'lessons/'], on: true, art: 'fit' },
-  { id: 'tree', level: 1, track: 'ideas', title: 'Skill tree', blurb: 'Pick a route and work through it in order.', href: T + 'tree.html', at: [T + 'tree.html', T + 'paths.html'], on: true, art: 'tree' },
-  { id: 'wall', level: 1, track: 'ideas', title: 'You Are the Wall', blurb: 'Play the dealer who has to trade, and see where price levels are said to come from.', href: '/wall.html', at: ['/wall.html'], art: 'limit' },
+  // The Theory Lab is one card: its own front page and skill tree pick the route, the lesson and the format (read, slides, watch, class).
+  { id: 'lab', level: 1, track: 'start', wide: true, title: 'Theory Lab', blurb: 'Every lesson, from the first idea to the full maths. Follow a route or pick a subject, and go at your own pace.', href: T + 'index.html', on: true, art: 'tree',
+    at: [...['index', 'start', 'watch', 'stories', 'hub', 'tree', 'paths', 'glossary', 'cheatsheet', 'capstone-risk', 'capstone-systems'].map(p => T + p + '.html'), T + 'lessons/'] },
+  // Reached from the skill tree, so no card here, but still closed to learners.
+  { id: 'cap-vol', card: false, track: 'start', title: 'Project: a weekly vol read', href: T + 'capstone-vol.html', at: [T + 'capstone-vol.html'], lock: DESK },
+  { id: 'cap-macro', card: false, track: 'start', title: 'Project: a morning macro read', href: T + 'capstone-macro.html', at: [T + 'capstone-macro.html'], lock: DESK },
 
   { id: 'practice', level: 1, track: 'judge', title: 'Practice Lab', blurb: 'Read a situation, pick an answer, find out why. Easy ones first.', href: T + 'practice.html', at: [T + 'practice.html'], on: true, art: 'target' },
   { id: 'ghost', level: 1, track: 'judge', title: 'Meet Your Ghost', blurb: 'Answer 20 charts. We build a copy of you and let it loose on 27 years of markets.', href: '/ghost.html', at: ['/ghost.html'], art: 'ghost' },
   { id: 'errors', level: 1, track: 'judge', title: 'Spot the error', blurb: 'Four lines of working, one of them wrong. Tap it.', href: T + 'errors.html', at: [T + 'errors.html'], on: true, art: 'error' },
   { id: 'prophet', level: 1, track: 'judge', title: 'The Perfect Prophet', blurb: 'Six correct calls in a row. Then you find out how it was done.', href: '/prophet.html', at: ['/prophet.html'], art: 'eye' },
+  { id: 'wall', level: 1, track: 'judge', title: 'You Are the Wall', blurb: 'Play the dealer who has to trade, and see where price levels are said to come from.', href: '/wall.html', at: ['/wall.html'], art: 'limit' },
   { id: 'evidence-game', level: 2, track: 'judge', title: 'Believe It or Bin It', blurb: 'Read a trading claim. Decide whether the test backed it.', href: '/evidence-game.html', at: ['/evidence-game.html'], warn: 'Shows verdicts from your Evidence Book.', art: 'cards' },
   { id: 'courtroom', level: 3, track: 'judge', title: 'The Courtroom', blurb: 'A study goes on trial. Hear both sides, then the verdict.', href: '/courtroom.html', at: ['/courtroom.html'], warn: 'Loads your whole Evidence Book, and the Papers tab reads your private library.', art: 'scales' },
   { id: 'tape', level: 3, track: 'judge', title: 'Reading the tape', blurb: 'Real days from the desk board. Read them before the reveal.', href: T + 'market-reading.html', at: [T + 'market-reading.html'], lock: DESK, art: 'bars' },
@@ -54,16 +54,10 @@ export const ITEMS = [
   { id: 'thousand', level: 1, track: 'risk', title: 'A Thousand Yous', blurb: 'One day, the same decisions, a thousand different runs of luck.', href: '/thousand.html', at: ['/thousand.html'], art: 'fan' },
   { id: 'journal', level: 1, track: 'risk', title: 'Trade journal', blurb: 'Write down each trade and see how you are really doing.', href: T + 'journal.html', at: [T + 'journal.html'], on: true, art: 'ledger' },
   { id: 'challenge', level: 2, track: 'risk', title: 'Challenge Run', blurb: 'A prop-firm challenge on real past days. One breach ends it.', href: '/challenge-run.html', at: ['/challenge-run.html'], warn: 'Plays back your price data.', art: 'limit' },
-  { id: 'cap-risk', level: 3, track: 'risk', title: 'Project: a risk report', blurb: 'One page on what a portfolio holds and what could break it.', href: T + 'capstone-risk.html', at: [T + 'capstone-risk.html'], on: true, art: 'fan' },
 
-  { id: 'cap-systems', level: 3, track: 'build', title: 'Project: test one strategy', blurb: 'From written idea to verdict, so someone else would believe it.', href: T + 'capstone-systems.html', at: [T + 'capstone-systems.html'], on: true, art: 'flask' },
   { id: 'tank', level: 1, track: 'build', title: 'The Tank', blurb: 'A living market of little traders. Drop in a strategy, then let others copy it.', href: '/tank.html', at: ['/tank.html'], art: 'tank' },
-  { id: 'cap-vol', level: 3, track: 'build', title: 'Project: a weekly vol read', blurb: 'What the options market expects this week.', href: T + 'capstone-vol.html', at: [T + 'capstone-vol.html'], lock: DESK, art: 'fan' },
-  { id: 'cap-macro', level: 3, track: 'build', title: 'Project: a morning macro read', blurb: 'Ask each market its own question, then write it up.', href: T + 'capstone-macro.html', at: [T + 'capstone-macro.html'], lock: DESK, art: 'bars' },
   { id: 'galaxy', level: 3, track: 'build', title: 'The Evidence Galaxy', blurb: 'Every test we have logged, as a star you can fly to.', href: '/evidence-galaxy.html', at: ['/evidence-galaxy.html'], warn: 'Loads your whole Evidence Book.', art: 'stars' },
 
-  { id: 'glossary', level: 1, track: 'ref', title: 'Notation glossary', blurb: 'What every symbol means, in plain words.', href: T + 'glossary.html', at: [T + 'glossary.html'], on: true, art: 'sigma' },
-  { id: 'cheatsheet', level: 3, track: 'ref', title: 'Cheat sheet', blurb: 'Key formulas and takeaways, ready to print.', href: T + 'cheatsheet.html', at: [T + 'cheatsheet.html'], on: true, art: 'check' },
   { id: 'library', level: 3, track: 'ref', title: 'Research library', blurb: 'Papers to search, read and listen to.', href: '/library.html', at: [], lock: 'The papers are copyrighted. Its own address still opens with the education password, as before', art: 'books' },
   { id: 'cog', level: 3, track: 'ref', title: 'COG hub', blurb: 'Course notes and the COG case study.', href: '/cog/hub.html', at: [], lock: 'Built from a paid course and your own systems', art: 'path' },
 
@@ -76,8 +70,8 @@ export const isOn = (i, saved) => switchable(i) && (typeof saved?.[i.id] === 'bo
 
 /** What a session is sent. A learner gets only what is on, and none of the owner's notes. */
 export function hubFor(role, saved = {}) {
-  const items = ITEMS.filter(i => role === 'owner' || isOn(i, saved)).map(i => {
-    const o = { id: i.id, track: i.track, title: i.title, blurb: i.blurb, href: i.href ?? null, art: i.art, level: LEVELS[i.level] ?? null };
+  const items = ITEMS.filter(i => i.card !== false && (role === 'owner' || isOn(i, saved))).map(i => {
+    const o = { id: i.id, track: i.track, title: i.title, blurb: i.blurb, href: i.href ?? null, art: i.art, level: LEVELS[i.level] ?? null, wide: !!i.wide };
     if (role === 'owner') Object.assign(o, { on: isOn(i, saved), lock: i.lock ?? null, warn: i.warn ?? null, idea: !!i.idea });
     return o;
   });
