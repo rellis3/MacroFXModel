@@ -746,18 +746,18 @@ async function sparkline(el, inst, c) {
   el.innerHTML = `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${inst} last three sessions"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
 <polygon points="0,${H} ${line} ${W},${H}" fill="url(#${id})"/>${L ? hl(L.open, 'var(--tx)', '2 3') + hl(d >= 0 ? L.up?.p50 : L.down?.p50, 'var(--gold)', '4 3') : ''}<polyline points="${line}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
 }
-// the full chart in an asset card: candles in the chosen size (5m to 4h, js/terminal/timeframePills.js), today's forecast lines, the entry zone and the invalidation
+// the full chart in an asset card: candles in the chosen size (5m to 1d, js/terminal/timeframePills.js), today's forecast lines, the entry zone and the invalidation
 async function assetChart(el, inst, c) {
   if (!window.LightweightCharts) { el.remove(); return; }
-  const { mountTfBar } = await import('./js/terminal/timeframePills.js');
+  const [{ mountTfBar }, { mountShade }] = await Promise.all([import('./js/terminal/timeframePills.js'), import('./js/terminal/signalShade.js')]);
   const chartOpts = () => ({ layout: { background: { color: themeColor('bg1') }, textColor: themeColor('chart-text') }, grid: { vertLines: { color: themeColor('chart-grid') }, horzLines: { color: themeColor('chart-grid') } }, rightPriceScale: { borderColor: themeColor('line2') }, timeScale: { borderColor: themeColor('line2') } });
   const seriesOpts = () => ({ upColor: themeColor('up'), downColor: themeColor('dn'), wickUpColor: themeColor('up'), wickDownColor: themeColor('dn') });
-  let ch = null, s = null;
+  let ch = null, s = null, shade = null;
   const build = b => {
     const dp = b[0].close >= 1000 ? 1 : b[0].close >= 100 ? 2 : b[0].close >= 10 ? 3 : 5;
     ch = LightweightCharts.createChart(el, { height: 320, ...chartOpts(), layout: { ...chartOpts().layout, fontFamily: 'JetBrains Mono' }, timeScale: { ...chartOpts().timeScale, timeVisible: true }, crosshair: { mode: 0 } });
     s = ch.addCandlestickSeries({ ...seriesOpts(), borderVisible: false, priceFormat: { type: 'price', precision: dp, minMove: 1 / 10 ** dp } });
-    s.setData(b);
+    s.setData(b); shade?.attach(ch, s);
     const plines = [], tcol = spec => (Array.isArray(spec) ? themeRgba(spec[0], spec[1]) : themeColor(spec));   // a line's colour is a token name, or [token, alpha]
     const L = c.levels, pl = (price, spec, title, style = 2) => { if (!Number.isFinite(price)) return false; const ln = s.createPriceLine({ price, color: tcol(spec), lineWidth: 1, lineStyle: style, axisLabelVisible: true, title }); plines.push([ln, spec]); return ln; };
     if (L) { pl(L.open, 'tx', 'open', 0); for (const q of ['p50', 'p75', 'p90']) { pl(L.up?.[q], ['up', .7], `up ${q}`); pl(L.down?.[q], ['dn', .7], `dn ${q}`); } }
@@ -775,8 +775,9 @@ async function assetChart(el, inst, c) {
     window.addEventListener('themechange', onTheme);
   };
   mountTfBar(document.getElementById('achart-tf'), { family: 'asset', inst, days: { '1h': 5 }, fetchJson: getJson,
-    apply: (b, { fit }) => { if (!el.isConnected) return; if (!ch) { build(b); return; } s.setData(b); if (fit) ch.timeScale().fitContent(); },
+    apply: (raw, { fit, tf }) => { if (!el.isConnected) return; const b = shade ? shade.bars(raw, tf) : raw; if (!ch) { build(b); shade?.bars(raw, tf); return; } s.setData(b); shade?.bars(raw, tf); if (fit) ch.timeScale().fitContent(); },
     onError: msg => { if (!ch && el.isConnected) el.innerHTML = `<p class="muted" style="padding:12px">${esc(msg)}</p>`; } });
+  shade = mountShade(document.getElementById('achart-tf'), { inst, fetchJson: getJson });   // the signal / noise background, off until switched on
 }
 // the ends of the Currency Manager's ranking with ties said as ties (review 2026-11-27: "USD strongest, NZD weakest" while EUR, GBP, JPY, AUD,
 // NZD and CAD all sat at -1). { text, single }: single = one strongest and one weakest, so a strongest-to-weakest arc means something.

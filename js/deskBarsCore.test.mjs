@@ -5,10 +5,10 @@ import { TIMEFRAMES, TF_KEYS, DEFAULT_TF, tfOf, clampDays, barCount, shapeCandle
 const iso = s => Date.parse(s);
 const mid = (t, o, h, l, c, complete = true) => ({ time: t, complete, volume: 10, mid: { o: String(o), h: String(h), l: String(l), c: String(c) } });
 
-test('the five timeframes, each OANDA native, and the 1h default', () => {
-  assert.deepEqual(TF_KEYS, ['5m', '15m', '30m', '1h', '4h']);
-  assert.deepEqual(TIMEFRAMES.map(t => t.gran), ['M5', 'M15', 'M30', 'H1', 'H4']);
-  assert.deepEqual(TIMEFRAMES.map(t => t.sec), [300, 900, 1800, 3600, 14400]);
+test('the six timeframes, each OANDA native, and the 1h default', () => {
+  assert.deepEqual(TF_KEYS, ['5m', '15m', '30m', '1h', '4h', '1d']);
+  assert.deepEqual(TIMEFRAMES.map(t => t.gran), ['M5', 'M15', 'M30', 'H1', 'H4', 'D']);
+  assert.deepEqual(TIMEFRAMES.map(t => t.sec), [300, 900, 1800, 3600, 14400, 86400]);
   assert.equal(DEFAULT_TF, '1h');
   assert.equal(tfOf('15M').key, '15m');                   // case-insensitive
   assert.equal(tfOf('nonsense').key, '1h');               // unknown falls back to the old behaviour

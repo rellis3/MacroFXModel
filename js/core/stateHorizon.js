@@ -20,7 +20,10 @@ export const WORDS = ['noise', 'part-led', 'driver-led'];
 export const WINDOW = 63, MIN_ROWS = 55, STALE_DAYS = 12, DROP_DAYS = 60;
 /** What three unrelated series would explain of 63 days by luck alone, 1 time in 20 (the F test's 5% point, 3 and 59 degrees of freedom). At or below it: noise. */
 export const LUCK = 0.123;
-const FX = ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY'], CREDIT = ['NQ', 'SPX500'];
+export const FX = ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY'];
+const CREDIT = ['NQ', 'SPX500', 'US30', 'US2000'], HELD = ['EUR', 'GBP', 'AUD', 'NZD', 'USD', 'CAD', 'CHF', 'JPY'], NORDIC = ['NOK', 'SEK'];
+/** A currency pair's two legs, or null for anything else. No 2-year is held for NOK or SEK: those pairs use the other leg's yield alone. */
+export const legsOf = id => { const a = String(id).slice(0, 3), b = String(id).slice(3); return id.length === 6 && [a, b].every(c => HELD.includes(c) || NORDIC.includes(c)) ? [a, b] : null; };
 /** id: the study's name; oanda: the price series; carry: next-month and next-quarter persistence gaps of THIS market in the study, in points. */
 export const MARKETS = [
   { id: 'EURUSD', name: 'EUR/USD', oanda: 'EUR_USD', carry: [30, 44] }, { id: 'GBPUSD', name: 'GBP/USD', oanda: 'GBP_USD', carry: [39, 52] },
@@ -101,10 +104,10 @@ export const ratioOf = x => (fin(x) && x < 1 ? x / (1 - x) : null);
 export const wordOf = x => (!fin(x) ? null : x <= LUCK ? 'noise' : x < 0.5 ? 'part-led' : 'driver-led');
 export const thirdOf = (x, cut) => (!fin(x) || !cut ? null : x > cut.hi ? 'high' : x < cut.lo ? 'low' : 'middle');
 
-const CCY = { EUR: 'euro-area', GBP: 'UK', AUD: 'Australian', NZD: 'Australian (standing in for New Zealand)', CAD: 'Canadian', CHF: 'Swiss', JPY: 'Japanese', USD: 'US' };
+const CCY = { EUR: 'German', GBP: 'UK', AUD: 'Australian', NZD: 'Australian (standing in for New Zealand)', CAD: 'Canadian', CHF: 'Swiss', JPY: 'Japanese', USD: 'US' };
 /** The drivers of one market: their names and the plain words for "on days when ...". */
 export function driversOf(id) {
-  const fx = FX.includes(id), a = id.slice(0, 3), b = id.slice(3), c = id === 'DE30' ? 'EUR' : id === 'UK100' ? 'GBP' : 'USD';
+  const legs = legsOf(id), fx = !!legs, [a, b] = legs ?? [], c = id === 'DE30' ? 'EUR' : id === 'UK100' ? 'GBP' : 'USD';
   return [
     ...(id === 'US10Y' ? [] : [fx ? { id: 'yield', name: '2-year yield gap', when: `the ${CCY[a]} 2-year yield rises against the ${CCY[b]} one` } : { id: 'yield', name: `${CCY[c]} 2-year yield`, when: `${CCY[c]} 2-year yields rise` }]),
     { id: 'dollar', name: 'Dollar', when: fx ? 'the dollar rises against the other majors' : 'the dollar rises' },
@@ -113,11 +116,23 @@ export function driversOf(id) {
 }
 /** inputs -> one market's aligned rows [market, ...drivers]. prices: { ID: [{date, value}] } New York closes; y2: { CCY: points }; us10y, baa: points. */
 export function rowsFor(id, { prices = {}, y2 = {}, us10y = [], baa = [] } = {}) {
-  const ret = Object.fromEntries(MARKETS.filter(m => m.oanda).map(m => [m.id, changes(prices[m.id], { log: true })])), dy = c => changes(y2[c === 'NZD' ? 'AUD' : c]);
-  const fx = FX.includes(id), usd = dollarOf(ret, fx ? id : null), spx = ret.SPX500;
+  const ret = Object.fromEntries([...new Set([...FX, 'SPX500', id])].map(k => [k, changes(prices[k], { log: true })])), legs = legsOf(id), usd = dollarOf(ret, FX.includes(id) ? id : null), spx = ret.SPX500;
+  const dy = c => changes(y2[c === 'NZD' ? 'AUD' : c]), neg = m => new Map([...m].map(([d, v]) => [d, -v]));   // Australia stands in for New Zealand, as in the study
+  const gap = (a, b) => (NORDIC.includes(b) || a + b === 'AUDNZD' ? dy(a) : NORDIC.includes(a) ? neg(dy(b)) : less(dy(a), dy(b)));
   if (id === 'US10Y') return alignRows([new Map([...changes(us10y)].map(([d, v]) => [d, -v])), usd, spx]);
-  const yld = fx ? less(dy(id.slice(0, 3)), dy(id.slice(3))) : dy(id === 'DE30' ? 'EUR' : id === 'UK100' ? 'GBP' : 'USD');
+  const yld = legs ? gap(...legs) : dy(id === 'DE30' ? 'EUR' : id === 'UK100' ? 'GBP' : 'USD');
   return alignRows([ret[id], yld, usd, CREDIT.includes(id) ? changes(baa) : spx]);
+}
+
+export const SERIES_VERSION = 1, LEADS = ['yield', 'dollar', 'risk'];
+/** The same reading for every day the inputs allow, for shading a chart: [[date, share explained, which driver led (index into LEADS, -1 none)]]. Each covers the 63 sessions up to its day. */
+export function seriesOf(id, inputs) {
+  const rows = rowsFor(id, inputs), defs = driversOf(id), out = [];
+  for (let i = WINDOW - 1; i < rows.length; i++) {
+    const { explained, shares } = split(rows.slice(i - WINDOW + 1, i + 1).map(r => r.v));
+    if (fin(explained)) out.push([rows[i].date, r3(explained), wordOf(explained) === 'noise' ? -1 : LEADS.indexOf(defs[shares.indexOf(Math.max(...shares))].id)]);
+  }
+  return out;
 }
 
 export const QUALITY = [

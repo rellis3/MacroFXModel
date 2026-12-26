@@ -3,14 +3,14 @@
  *
  *   mountTfBar(host, { family, inst, days, fetchJson, apply })
  *
- * It draws the 5m / 15m / 30m / 1h / 4h pills and a row of honest chips into `host`, fetches the bars for the chosen timeframe from
+ * It draws the 5m / 15m / 30m / 1h / 4h / 1d pills and a row of honest chips into `host`, fetches the bars for the chosen timeframe from
  * /api/desk-bars (one cached OANDA call per instrument and timeframe, shared by every viewer: js/deskBarsCore.js), and hands them to the chart through
  * `apply(bars, { tf, fit, meta })`. The chart stays the chart's own; this only chooses the candle size.
  *
  *   - the last choice is remembered per chart FAMILY ('pair', 'asset') in localStorage, every access in try/catch (a private window must still work);
  *   - the chips say what is true: "forming" while the last candle is still being built, "closed · as at Fri 21:00 UTC" while the FX week is shut
  *     (js/marketClock.js), and nothing is invented for the gap;
- *   - while the market is open and the tab is visible the bars refresh on a timer sized to the timeframe (a minute for 5m, ten for 1h and 4h);
+ *   - while the market is open and the tab is visible the bars refresh on a timer sized to the timeframe (a minute for 5m, ten for 1h and longer);
  *   - arrow keys move between the pills; each is a real button with aria-pressed; colours are tokens only (see terminal-tabs.css, .tfp-*).
  *
  * dailyChip() is the other half: the muted "daily data" label for the charts that have no intraday series, so it is clear why they carry no pills.
@@ -33,7 +33,7 @@ export function saveTf(family, tf, store = safeStore()) {
 }
 
 export const barsUrl = (inst, tf, days) => `/api/desk-bars?inst=${encodeURIComponent(inst)}&tf=${tf}${days ? `&days=${days}` : ''}`;
-/** How often an open chart reloads: as often as the server refreshes its answer (a minute for 5m, ten for 1h and 4h). */
+/** How often an open chart reloads: as often as the server refreshes its answer (a minute for 5m, ten for 1h and longer). */
 export const refreshMs = tf => tfOf(tf).ttlMs;
 
 export function pillsHtml(active, { tfs = TF_KEYS, label = 'Candle size' } = {}) {

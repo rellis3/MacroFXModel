@@ -24,7 +24,7 @@ test('url, refresh cadence and pills markup', () => {
   assert.equal(refreshMs('5m'), 60_000);
   assert.equal(refreshMs('4h'), 600_000);
   const html = pillsHtml('30m');
-  assert.equal((html.match(/<button/g) ?? []).length, 5);
+  assert.equal((html.match(/<button/g) ?? []).length, 6);
   assert.match(html, /data-tf="30m" aria-pressed="true"/);
   assert.match(html, /data-tf="5m" aria-pressed="false"/);
   assert.match(html, /role="group" aria-label="Candle size"/);
@@ -78,18 +78,18 @@ test('mount: first load fits, a pill pick reloads that size and refits, the choi
 });
 
 test('mount: remembered size is used at start, arrows step between pills, and a stale answer from an old pick is ignored', async () => {
-  const store = mem(); saveTf('asset', '4h', store);
+  const store = mem(); saveTf('asset', '1d', store);
   const host = fakeHost(), applied = [], resolvers = {};
   const fetchJson = u => new Promise(res => { resolvers[/tf=(\w+)/.exec(u)[1]] = () => res({ ok: true, bars: bars(3) }); });
   const m = mountTfBar(host, { family: 'asset', inst: 'NQ', fetchJson, apply: (b, o) => applied.push(o.tf), store });
-  assert.equal(m.tf, '4h');
-  assert.equal(host.key('ArrowLeft'), true);                                               // 4h -> 1h
-  assert.equal(m.tf, '1h'); assert.equal(host.focused, '1h');
-  assert.equal(host.key('ArrowRight'), true); assert.equal(m.tf, '4h');
+  assert.equal(m.tf, '1d');
+  assert.equal(host.key('ArrowLeft'), true);                                               // 1d -> 4h
+  assert.equal(m.tf, '4h'); assert.equal(host.focused, '4h');
+  assert.equal(host.key('ArrowRight'), true); assert.equal(m.tf, '1d');
   assert.equal(host.key('ArrowRight'), false);                                             // already last: no move, no preventDefault
-  host.key('ArrowLeft'); host.key('ArrowLeft'); host.key('ArrowLeft'); host.key('ArrowLeft'); host.key('ArrowLeft');
+  for (let i = 0; i < 6; i++) host.key('ArrowLeft');
   assert.equal(m.tf, '5m');
-  resolvers['4h']?.(); resolvers['1h']?.(); resolvers['5m']?.(); await tick();            // the slow 4h/1h answers arrive after the 5m pick
+  resolvers['1d']?.(); resolvers['4h']?.(); resolvers['5m']?.(); await tick();            // the slow 1d/4h answers arrive after the 5m pick
   assert.deepEqual(applied, ['5m']);                                                       // only the latest pick draws
   m.stop();
 });

@@ -1,7 +1,7 @@
 /**
  * Desk bars, pure: the timeframes the Desk Terminal's candle charts offer and how OANDA candles become chart bars.
  *
- * Why native granularities, not client aggregation: OANDA serves M5, M15, M30, H1 and H4 itself, so every timeframe is ONE call that is cached for
+ * Why native granularities, not client aggregation: OANDA serves M5, M15, M30, H1, H4 and D itself, so every timeframe is ONE call that is cached for
  * every viewer, and a bar is exactly OANDA's bar (the same one the forecast lines and the strength board use). Aggregating M5 up would have to
  * guess OANDA's H4 anchor; asking for H4 does not.
  *
@@ -23,6 +23,7 @@ export const TIMEFRAMES = [
   { key: '30m', gran: 'M30', sec: 1800, defDays: 10, maxDays: 20, ttlMs: 3 * 60_000 },
   { key: '1h', gran: 'H1', sec: 3600, defDays: 8, maxDays: 20, ttlMs: 10 * 60_000 },
   { key: '4h', gran: 'H4', sec: 14400, defDays: 20, maxDays: 20, ttlMs: 10 * 60_000 },
+  { key: '1d', gran: 'D', sec: 86400, defDays: 1095, maxDays: 2000, ttlMs: 10 * 60_000 },   // OANDA's own day, 17:00 to 17:00 New York (2026-12-26)
 ];
 export const DEFAULT_TF = '1h';
 export const TF_KEYS = TIMEFRAMES.map(t => t.key);

@@ -23623,17 +23623,50 @@ svcInterval('coreRiskR', () => _coreRiskRTick().catch(e => console.error('[core-
 // takes the saved days' index (for "changed"). Saved write-once each London weekday inside the contract's window; a missed window is a missing day.
 const _stateIndex = async engine => { const SC = await import('./js/core/stateContract.js'); try { const v = JSON.parse((await kv.get(SC.indexKey(engine))) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 // State engine 1, signal against noise (2026-12-26; js/core/stateHorizon.js): held an hour, its prices change once a day.
-let _shMemo = { at: 0, p: null };
+let _shMemo = { at: 0, p: null }, _shLong = null;
+const _shSeries = new Map(), _shBars = new Map(), _SH_TAIL = 'core_state_horizon_y2tail';
+const _shD1 = (sym, n) => _btFetchD1Aligned(sym, n).then(bars => bars.map(b => ({ date: new Date(Date.parse(b.date) + 864e5).toISOString().slice(0, 10), value: b.close })));   // fetchD1Aligned dates a New York candle by its START (17:00 the evening before); the study dates a session by the day it ends
+// the live store's points per currency; EUR takes the German 2-year held beside the ECB one, the series the study used
+const _shLiveY2 = y2 => Object.fromEntries(Object.entries(y2?.byCcy ?? {}).map(([c, v]) => [c, (c === 'EUR' && v.proxy?.points?.length ? v.proxy.points : v.points) ?? []]));
+// the long yields: the committed file, then days the live store (about 90) has since dropped, kept in KV, then the live store
+async function _shLongY2(live) {
+  _shLong ??= JSON.parse(await fs.promises.readFile(path.join(__dirname, 'js/core/yield2yLong.json'), 'utf8'));
+  const raw = await kv.get(_SH_TAIL), tail = raw ? JSON.parse(raw) : {}, out = {}; let fresh = false;   // a KV error throws: the kept days are never replaced by a short list
+  for (const c of Object.keys(_shLong)) {
+    const m = new Map([..._shLong[c], ...(tail[c] ?? [])]), end = _shLong[c].at(-1)[0], had = new Map(tail[c] ?? []);
+    for (const p of live[c] ?? []) { m.set(p.date, p.value); if (p.date > end && had.get(p.date) !== p.value) { had.set(p.date, p.value); fresh = true; } }
+    tail[c] = [...had].sort((a, b) => (a[0] < b[0] ? -1 : 1)); out[c] = [...m].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, value]) => ({ date, value }));
+  }
+  if (fresh) await kv.put(_SH_TAIL, JSON.stringify(tail));
+  return out;
+}
+const _shBaa = days => import('./js/core/fred.js').then(F => F.fetchFredObservations('BAA10Y', new Date(Date.now() - days * 864e5).toISOString().slice(0, 10), process.env.FRED_KEY || process.env.FRED_API_KEY)).then(m => [...m].map(([date, value]) => ({ date, value })));
+/** One market's shading history, built when a chart first asks for it, held an hour. */
+async function _shSeriesOf(inst) {
+  const hit = _shSeries.get(inst); if (hit && Date.now() - hit.at < 3600_000) return hit.p;
+  const p = (async () => {
+    const M = await import('./js/core/stateHorizon.js'), need = [...new Set([...M.FX, 'SPX500', inst])], prices = {};
+    for (const k of need) { let b = _shBars.get(k); if (!b || Date.now() - b.at > 3600_000) { b = { at: Date.now(), p: _shD1(_dsOanda[k], 1640) }; b.p.catch(() => _shBars.delete(k)); if (M.FX.includes(k) || k === 'SPX500') _shBars.set(k, b); } prices[k] = b.p; }
+    for (const k of need) prices[k] = await prices[k];
+    const [y2, baa] = await Promise.all([_y2Read().then(y => _shLongY2(_shLiveY2(y))), M.driversOf(inst).at(-1).name.includes('credit') ? _shBaa(2400) : []]);
+    const rows = M.seriesOf(inst, { prices, y2, baa });
+    return { ok: rows.length > 0, dataset: 'state-horizon', version: M.VERSION, m: inst, window: M.WINDOW, leads: M.LEADS, luck: M.LUCK, from: rows[0]?.[0] ?? null, to: rows.at(-1)?.[0] ?? null, rows };
+  })();
+  _shSeries.set(inst, { at: Date.now(), p }); p.catch(() => _shSeries.delete(inst));
+  return p;
+}
+app.get('/api/core/state-horizon/series', async (req, res) => {
+  const m = String(req.query.m ?? '').toUpperCase(); if (!_dsOanda[m]) return res.status(400).json({ ok: false, error: `unknown market ${m}` });
+  try { res.json(await _shSeriesOf(m)); } catch (e) { res.status(502).json({ ok: false, error: `history not read: ${e.message}` }); }
+});
 async function _coreStateHorizonBuild() {
   const M = await import('./js/core/stateHorizon.js'), now = Date.now(), errors = {}, prices = {}, safe = (k, p) => p.catch(e => { errors[k] = e.message; return null; });
   const list = M.MARKETS.filter(m => m.oanda); let next = 0;
-  await Promise.all(Array.from({ length: 4 }, async () => { while (next < list.length) { const m = list[next++], bars = await safe(m.name, _btFetchD1Aligned(m.oanda, 170));
-    // fetchD1Aligned dates a New York candle by its START (17:00 the evening before); the study dates a session by the day it ends
-    prices[m.id] = (bars ?? []).map(b => ({ date: new Date(Date.parse(b.date) + 864e5).toISOString().slice(0, 10), value: b.close })); } }));
-  const key = process.env.FRED_KEY || process.env.FRED_API_KEY, from = new Date(now - 240 * 864e5).toISOString().slice(0, 10);
+  await Promise.all(Array.from({ length: 4 }, async () => { while (next < list.length) { const m = list[next++], bars = await safe(m.name, _shD1(m.oanda, 170)); prices[m.id] = bars ?? []; } }));
   const [y2, us10y, baa, seed, index] = await Promise.all([safe('2-year yields', _y2Read()), safe('US 10-year', import('./js/core/macroSeries.js').then(MS => MS.readSeries(kv, 'us10y'))),
-    safe('BAA10Y', import('./js/core/fred.js').then(F => F.fetchFredObservations('BAA10Y', from, key))), safe('frozen thirds', fs.promises.readFile(path.join(__dirname, 'js/core/stateHorizonSeed.json'), 'utf8').then(JSON.parse)), _stateIndex('state-horizon')]);
-  return M.coreStore({ prices, y2: Object.fromEntries(Object.entries(y2?.byCcy ?? {}).map(([c, v]) => [c, v.points ?? []])), us10y: us10y ?? [], baa: [...(baa ?? [])].map(([date, value]) => ({ date, value })), seed, index, errors }, now, _dpLondonDate(now));
+    safe('BAA10Y', _shBaa(240)), safe('frozen thirds', fs.promises.readFile(path.join(__dirname, 'js/core/stateHorizonSeed.json'), 'utf8').then(JSON.parse)), _stateIndex('state-horizon')]);
+  const live = _shLiveY2(y2); if (y2) await _shLongY2(live).catch(e => console.warn('[state-horizon] yields kept for the charts:', e.message));   // the daily save runs this too, so no day is lost
+  return M.coreStore({ prices, y2: live, us10y: us10y ?? [], baa: baa ?? [], seed, index, errors }, now, _dpLondonDate(now));
 }
 function _coreStateHorizonStore() {
   if (!_shMemo.p || Date.now() - _shMemo.at > 3600_000) { const m = { at: Date.now() }; m.p = _coreStateHorizonBuild().then(e => { if (e.quality?.status === 'fail') m.at = 0; return e; }, e => { m.at = 0; throw e; }); _shMemo = m; }
