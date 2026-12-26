@@ -749,7 +749,7 @@ async function sparkline(el, inst, c) {
 // the full chart in an asset card: candles in the chosen size (5m to 1d, js/terminal/timeframePills.js), today's forecast lines, the entry zone and the invalidation
 async function assetChart(el, inst, c) {
   if (!window.LightweightCharts) { el.remove(); return; }
-  const [{ mountTfBar }, { mountShade }] = await Promise.all([import('./js/terminal/timeframePills.js'), import('./js/terminal/signalShade.js')]);
+  const [{ mountTfBar }, { mountShade }, { planLevels }] = await Promise.all([import('./js/terminal/timeframePills.js'), import('./js/terminal/signalShade.js'), import('./js/terminal/cardTidy.js')]);
   const chartOpts = () => ({ layout: { background: { color: themeColor('bg1') }, textColor: themeColor('chart-text') }, grid: { vertLines: { color: themeColor('chart-grid') }, horzLines: { color: themeColor('chart-grid') } }, rightPriceScale: { borderColor: themeColor('line2') }, timeScale: { borderColor: themeColor('line2') } });
   const seriesOpts = () => ({ upColor: themeColor('up'), downColor: themeColor('dn'), wickUpColor: themeColor('up'), wickDownColor: themeColor('dn') });
   let ch = null, s = null, shade = null;
@@ -765,7 +765,7 @@ async function assetChart(el, inst, c) {
     // the plan's lines are the trade layer: drawn only while "Levels & trade plan" is open (js/terminal/biasLead.js), and redrawn when it is toggled
     const tlines = [], tpl = (...a) => { const ln = pl(...a); if (ln) tlines.push(ln); };
     if (z.length >= 1) { tpl(Math.min(...z), 'pur2', 'entry', 0); if (z.length >= 2) tpl(Math.max(...z), 'pur2', 'entry', 0); }
-    const inv = priceNums(c.plan?.invalidation ?? c.invalidation).find(v => !L || (v > L.down.p90 * 0.97 && v < L.up.p90 * 1.03)); if (inv && (!L || (+inv > L.down.p90 * 0.97 && +inv < L.up.p90 * 1.03))) tpl(+inv, 'dn', 'invalid', 0);
+    const inv = planLevels(c, b.at(-1)?.close).invalid; if (inv && (!L || (+inv > L.down.p90 * 0.97 && +inv < L.up.p90 * 1.03))) tpl(+inv, 'dn', 'invalid', 0);
     const tlab = new Map(tlines.map(ln => [ln, ln.options().title]));
     const onFold = () => { if (!el.isConnected) { window.removeEventListener('tradefold', onFold); return; } const on = !!globalThis.biasLead?.isOpen(); tlines.forEach(ln => ln.applyOptions({ lineVisible: on, axisLabelVisible: on, title: on ? tlab.get(ln) : '' })); };
     onFold(); window.addEventListener('tradefold', onFold);

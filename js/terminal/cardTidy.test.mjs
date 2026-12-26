@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tidyText, planLevels, mergedLevels, ladderHtml, nearestLevels, statusStripHtml, thenNowHtml, details } from './cardTidy.js';
+import { tidyText, planLevels, mergedLevels, ladderHtml, nearestLevels, statusStripHtml, thenNowHtml, details, ladderBox } from './cardTidy.js';
 
 test('tidyText: field names and timestamps in words, prose left alone', () => {
   const t = tidyText('price is 208.64 with posInRange 0.966, oh_rem 0 and ol_rem 0.23; bandDaily p50; round_half 207.5; macro overlay is stale (asOf 1795132800000).');
@@ -23,6 +23,19 @@ test('planLevels: zone, invalidation against the card, first target', () => {
   assert.equal(planLevels({ rating: 'FLAT' }).target, null);
 });
 
+test('planLevels with no open (a weekend card): the level on the wrong side for the card, never just the lowest number', () => {
+  const gold = { rating: 'SHORT', call: 'SHORT', invalidation: "A sustained break above the dealers' hedging flip at 3,674.9 would show the positioning backdrop has changed; the lower range line is 3,558." };
+  assert.equal(planLevels(gold).invalid, 3674.9);
+  assert.equal(planLevels(gold, 3637).invalid, 3674.9);   // with a price: the same answer
+  assert.equal(planLevels({ ...gold, rating: 'LONG', invalidation: 'A close below 3,558 would; the flip is 3,674.9.' }).invalid, 3558);
+  assert.equal(planLevels({ ...gold, invalidation: 'A hot print on 30 December; the lower line is 3,558.' }).invalid, null, 'no side named: no level');
+  assert.equal(planLevels({ ...gold, invalidation: 'A rise above 55% in the odds, or above the 2-year at 4.8%.' }).invalid, null);
+  assert.equal(planLevels({ rating: 'SHORT', plan: { invalidation: '1.41837' } }).invalid, 1.41837);
+  for (const t of ['dropping its 2027 cuts path', 'the 2y yield gap', 'A close above 1.2862', 'FOMC minutes on 30 December']) assert.equal(planLevels({ rating: 'FLAT', invalidation: t }, 1.28).invalid, null, 'no view: no level');
+  assert.equal(planLevels({ rating: 'SHORT', invalidation: 'A dovish repricing of the 2.8 priced hikes.' }, 2.9).invalid, null, 'a number near the price is still not a level unless the text says so');
+  assert.deepEqual(mergedLevels(gold, null).map(r => [r.price, r.labels[0]]), [[3674.9, 'would change the view']], 'no plan on the card: not called a plan');
+});
+
 test('mergedLevels: every level once, highest first, near ones merged, distance in u', () => {
   const rows = mergedLevels(card, m);
   for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].price > rows[i].price);
@@ -43,6 +56,7 @@ test('ladderHtml puts the price row between the levels around it', () => {
   const iNow = h.indexOf('price now'), iAbove = h.indexOf('208.70'), iBelow = h.indexOf('208.12');
   assert.ok(iAbove < iNow && iNow < iBelow);
   assert.equal(ladderHtml([], m), '');
+  assert.match(ladderBox([], null), /No levels on this card yet/); assert.equal(ladderBox(mergedLevels(card, m), m), h);
 });
 
 test('status strip, then and now, details', () => {

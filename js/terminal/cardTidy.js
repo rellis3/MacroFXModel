@@ -47,15 +47,26 @@ export function tidyText(s) {
 
 // ── levels ───────────────────────────────────────────────────────────────────────────────────────────────────────
 const nums = s => (String(s ?? '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+/**
+ * The levels that would prove the card wrong, read from the words alone (a card with no plan, or no price to compare with): the numbers the text puts on the wrong side for the
+ * card ("above 3,674.9" for a short, "below ..." for a long). A plan that is only a number is that number. Anything else is no level: none beats a wrong one
+ * (26 Dec 2026: gold, a short at 3,637, showed 3,558 because the lowest number in the sentence was taken; cards with no view showed "2027" and "30", from dates).
+ */
+function sideLevels(card, dir) {
+  const text = String(card?.plan?.invalidation ?? card?.invalidation ?? '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1'), all = nums(text);
+  if (card?.plan?.invalidation && all.length === 1) return all;
+  const re = new RegExp(`\\b(?:${dir < 0 ? 'above|over' : 'below|under'})\\b[^\\d;]{0,60}(\\d+(?:\\.\\d+)?)(?!\\d|\\.\\d|\\s*(?:%|bp|σ)|-(?:year|day|hour|min|week))`, 'gi');
+  return [...text.matchAll(re)].map(x => Number(x[1]));
+}
 /** The plan as prices: { zone: [lo, hi] | null, invalid, target } (the trade watcher's rule, without its size condition). */
-export function planLevels(card) {
-  const dir = DIRN[card?.rating] ?? 0, L = card?.levels, ref = fin(L?.open) ? L.open : null;
+export function planLevels(card, price = null) {   // price: any recent price, used when the card has no open
+  const dir = DIRN[card?.rating] ?? 0, L = card?.levels, ref = fin(L?.open) ? L.open : fin(price) ? price : null;
   const near = v => (ref ? v > ref * 0.9 && v < ref * 1.1 : v > 0);
   const z = nums(card?.plan?.zone).filter(near);
   const zone = z.length >= 2 ? [Math.min(...z), Math.max(...z)] : z.length === 1 ? [z[0], z[0]] : null;
-  const inv = nums(card?.plan?.invalidation ?? card?.invalidation).filter(near);
+  const inv = !dir ? [] : (card?.plan?.invalidation && ref ? nums(card.plan.invalidation) : sideLevels(card, dir)).filter(near);   // no view: nothing to prove wrong
   const against = dir && ref ? inv.filter(v => (dir < 0 ? v >= ref * 0.995 : v <= ref * 1.005)) : inv;
-  const invalid = against.length ? (dir < 0 ? Math.min(...against) : dir > 0 ? Math.max(...against) : against[0]) : null;
+  const invalid = against.length ? (dir < 0 ? Math.min(...against) : Math.max(...against)) : null;
   const target = dir > 0 ? (L?.up?.p50 ?? null) : dir < 0 ? (L?.down?.p50 ?? null) : null;
   return { dir, zone, invalid, target };
 }
@@ -70,9 +81,9 @@ export function mergedLevels(card, m) {
     add(L.open, "today's open", 'open');
     for (const q of ['p50', 'p75', 'p90']) { add(L.up?.[q], `forecast ${q} up`, 'line'); add(L.down?.[q], `forecast ${q} down`, 'line'); }
   } else if (m) add(m.open, "today's open", 'open');
-  const p = planLevels(card);
+  const p = planLevels(card, m?.last ?? m?.ref?.pdc);
   if (p.zone) { if (p.zone[0] === p.zone[1]) add(p.zone[0], 'plan entry', 'plan'); else { add(p.zone[0], 'plan entry zone (low)', 'plan'); add(p.zone[1], 'plan entry zone (high)', 'plan'); } }
-  add(p.invalid, 'plan invalidation', 'invalid');
+  add(p.invalid, card?.plan?.invalidation ? 'plan invalidation' : 'would change the view', 'invalid');   // no plan: the level comes from the commentary
   if (m) { add(m.hi, "today's high", 'day'); add(m.lo, "today's low", 'day'); }
   const r = m?.ref;
   if (r) { add(r.pdh, "yesterday's high", 'ref'); add(r.pdl, "yesterday's low", 'ref'); add(r.pdc, "yesterday's close", 'ref'); add(r.wo, 'week open', 'ref'); }
@@ -92,6 +103,7 @@ export function mergedLevels(card, m) {
 
 const KIND_CLS = { invalid: 'dn', plan: 'pur', line: '', open: 'gold', day: 'muted', ref: 'blue' };
 /** The ladder: one row per level, the live price as a marked row between the levels above and below it. */
+export const ladderBox = (rows, m) => ladderHtml(rows, m) || '<p class="muted" style="margin:0">No levels on this card yet. The forecast lines need an opening price, so they come with the next open market.</p>';
 export function ladderHtml(rows, m) {
   if (!rows?.length) return '';
   const last = fin(m?.last) ? m.last : null, out = [];
@@ -147,7 +159,7 @@ export function thenNowHtml(o) {
   if (o.risk?.direction) since.push(`core risk ${o.risk.direction}${o.tape?.equity && fin(o.tape.equity.u) ? `, equities ${sg(o.tape.equity.u)}u today` : ''}`);
   const nl = nearestLevels(o.rows, m?.last);
   const lvl = r => `${px(r.price)} (${r.labels.join(' · ')}${fin(r.dU) ? `, ${sg(r.dU)}u` : ''})`;
-  const plan = planLevels(c);
+  const plan = planLevels(c, m?.last);
   const change = [nl.above ? `above: ${lvl(nl.above)}` : '', nl.below ? `below: ${lvl(nl.below)}` : ''].filter(Boolean);
   const row = (k, v, cls = '') => `<div class="ct-tn-row"><span class="lbl">${k}</span><span class="${cls}">${v}</span></div>`;
   // c is the current card (book + session updates, js/terminal/callOfRecord.js): a changed card shows the morning as written, then the call now

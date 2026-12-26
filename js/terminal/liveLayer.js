@@ -296,7 +296,7 @@ export function patch(doc = document) {
   doc.querySelectorAll('[data-lv-ladder]').forEach(el => {
     const n = el.dataset.lvLadder, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
     if (!card && !m) return;
-    set(el, CT.ladderHtml(CT.mergedLevels(c, m), m));
+    set(el, CT.ladderBox(CT.mergedLevels(c, m), m));
   });
   doc.querySelectorAll('[data-lv-ccy]').forEach(el => set(el, ccyHtml(ccy[el.dataset.lvCcy], csT?.available ? csAt : at)));
   doc.querySelectorAll('[data-lv-strip]').forEach(el => set(el, stripHtml(LIVE?.ccy, at)));

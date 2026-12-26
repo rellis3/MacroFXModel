@@ -586,7 +586,7 @@ ${callLinesHtml(c, true)}${impactLineHtml(D.impact?.[n], { full: true })}${comme
 <div data-lv-thennow="${h(n)}">${CT.thenNowHtml({ card: tradeOpen() ? c : noPlan(c), m: null, rows: [], change: '' })}</div>${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}` : '<div class="muted">There is no card for this market today.</div>'}
 <div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full></div><div class="lv" data-sr-asset="${h(n)}"></div>
-${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderHtml(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}
+${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}
 ${c ? `${CT.details('The desk\'s full reasoning', `<p style="margin:0">${h(CT.tidyText(c.why))}</p>`)}${whatDrivesHtml(n)}${pairPlanFold(n, c)}` : ''}
 <p class="tt-note">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and today's forecast lines (open, up and down p50 / p75 / p90); with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them.</p></div>
 ${AAV.boxHtml(n)}${CT.details(`The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk</span>`, globalThis.deskViewHtml?.(n) ?? '')}
@@ -646,9 +646,9 @@ async function pairChart(n, c) {
     if (L) { lv.push({ price: L.open, kind: 'daily_open', label: 'open' }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: 'pdl', label: `up ${q}` }); lv.push({ price: L.down?.[q], kind: 'pdh', label: `dn ${q}` }); } }
     const inRange = x => !L?.down?.p90 || (x > L.down.p90 * 0.97 && x < L.up.p90 * 1.03);
     // the plan's entry and invalidation are the trade layer: on the chart only while "Levels & trade plan" is open (js/terminal/biasLead.js)
-    const tl = [], z = String(c?.plan?.zone ?? '').match(/\d+(?:\.\d+)?/g)?.map(Number).filter(inRange) ?? [];
+    const tl = [], pl = CT.planLevels(c, b.at(-1)?.close), z = (pl.zone ?? []).filter(inRange);   // one rule for the card and the chart (cardTidy.js)
     if (z.length) { tl.push({ price: Math.min(...z), kind: 'zone', label: 'entry' }); if (z.length > 1) tl.push({ price: Math.max(...z), kind: 'zone', label: 'entry' }); }
-    const inv = Number(String(c?.plan?.invalidation ?? c?.invalidation ?? '').match(/\d+(?:\.\d+)?/)?.[0]); if (Number.isFinite(inv) && inRange(inv)) tl.push({ price: inv, kind: 'resistance', label: 'invalid' });
+    const inv = pl.invalid; if (Number.isFinite(inv) && inRange(inv)) tl.push({ price: inv, kind: 'resistance', label: 'invalid' });
     let extra = [];
     const draw = () => v.setLevels([...lv, ...(globalThis.biasLead?.isOpen() ? tl : []), ...extra].filter(x => Number.isFinite(x.price)));
     draw().fit();
