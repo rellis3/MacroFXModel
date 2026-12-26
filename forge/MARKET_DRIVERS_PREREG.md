@@ -87,3 +87,9 @@ Direction, forecasting, any entry or size, or whether a driver moves first. Iron
 - **NULL or UNDERPOWERED** → the market keeps the generic three.
 - **Either way** → the left-over move is built: over the 63 sessions, the market's move, the part the drivers account for (coefficients × the drivers' moves) and the remainder. Arithmetic, not a claim: the remainder is not said to come back (`residual-pca-*`, `rates-residual-catchup`, `fx-short-term-fair-value`).
 - An independent audit runs before any NULL or UNDERPOWERED is reported.
+
+## Amendments
+
+### A1 — 2026-12-26 — POST-HOC (results seen)
+Demotion only. USD/CAD (oil) passed the five registered gates, but its interval [+0.012, +0.063] reaches below the +0.020 bar, which the repo's QA check does not accept for `VALIDATED`. It is banked `UNDERPOWERED`, so no market changes drivers.
+Also noted: WTI and copper enter the table on 2016-12-28, not 2016-10, because the dollar basket needs 63 sessions first and the two files start in October.

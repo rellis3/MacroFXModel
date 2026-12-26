@@ -73,7 +73,7 @@
   {
    "id": "market-drivers",
    "programme": "Macro",
-   "column": "brief",
+   "column": "done",
    "title": "The right drivers for each market",
    "theory": "C.OG's course: the Canadian dollar follows oil, the Australian dollar follows China and commodities, the yen and franc are havens, gold runs against real yields.",
    "why": "Owner 26 Dec: what else from C.OG's education can join the signal and noise engine?",
@@ -89,22 +89,25 @@
     },
     {
      "t": "Run on your go, then independent audit",
-     "done": false
+     "done": true
     },
     {
-     "t": "Left-over move built on whichever drivers pass",
-     "done": false
+     "t": "Left-over move built on the three existing drivers",
+     "done": true
     }
    ],
    "log": [
     [
      "2026-12-26",
      "Brief sent; waiting for your go. Not run. On fake drivers, a planted driver worth 5 points is found 95 to 100% of the time."
+    ],
+    [
+     "2026-12-26",
+     "Run, audited (two small faults, no verdict changed), banked. Oil passed the registered marks but was marked down: its margin of error reaches below the bar."
     ]
    ],
-   "outcome": "Not run yet.",
-   "next": "Run on your go (minutes on the laptop), audit, then the left-over move.",
-   "decision": "Run it?",
+   "outcome": "No market changes drivers. Oil for the Canadian dollar added 3.8 points and copper for the Australian dollar 5.1, but neither clears the bar with certainty, and oil has added only 0.4 since 2022. The VIX adds nothing for the yen or franc, and real yields nothing for the Nasdaq.",
+   "next": "Nothing planned. Copper for the Australian dollar could be reopened on a longer sample.",
    "from": [
     "driver-noise-threshold"
    ],
@@ -112,8 +115,13 @@
     [
      "Plan",
      "forge/MARKET_DRIVERS_PREREG.md"
+    ],
+    [
+     "Results",
+     "analysis/output/market-drivers/RESULTS.md"
     ]
-   ]
+   ],
+   "verdict": "underpowered"
   },
   {
    "id": "driver-noise-threshold",

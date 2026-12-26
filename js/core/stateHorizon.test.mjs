@@ -11,6 +11,8 @@ for (const [id, f] of Object.entries(fix)) {
   assert.ok(Math.abs(s.shares.reduce((a, b) => a + b, 0) - s.explained) < 1e-9, `${id}: shares add up`);
   assert.deepEqual(f.cols.slice(1), H.driversOf(id).map(d => d.id), `${id}: same drivers in the same order`);
 }
+// the left-over move: numpy's least squares on the same rows, and the parts add up
+for (const [id, f] of Object.entries(fix)) { const m = H.moveOf(f.rows); for (const k of ['total', 'explained', 'left', 'usual']) assert.ok(Math.abs(m[k] - f.move[k]) < 1e-6, `${id} ${k}: ${m[k]} against ${f.move[k]}`); assert.ok(Math.abs(m.parts.reduce((x, v) => x + v, 0) - m.explained) < 1e-9); }
 // the words
 assert.equal(H.wordOf(0.5), 'driver-led'); assert.equal(H.ratioOf(0.5), 1); assert.equal(H.wordOf(0.49), 'part-led'); assert.equal(H.wordOf(0.12), 'noise'); assert.equal(H.wordOf(null), null);
 assert.equal(H.thirdOf(0.8, { lo: 0.3, hi: 0.6 }), 'high'); assert.equal(H.thirdOf(0.1, { lo: 0.3, hi: 0.6 }), 'low');
@@ -30,6 +32,7 @@ const w = world(g), env = H.coreStore({ ...w, seed }, now), by = Object.fromEntr
 assert.equal(env.ok, true); assert.equal(env.quality.status, 'pass'); assert.equal(env.data.items.length, 14); assert.equal(env.data.state, null);
 assert.equal(by.GOLD.state, 'driver-led'); assert.equal(by.GOLD.lead, 'dollar'); assert.ok(by.GOLD.score > 1); assert.match(by.GOLD.components.find(c => c.id === 'dollar').link, /^falls on days the dollar rises$/);
 assert.equal(by.NQ.state, 'noise'); assert.equal(by.NQ.lead, null); assert.equal(by.GOLD.n, 63); assert.equal(by.GOLD.asOf, '2026-12-24');
+for (const i of env.data.items) assert.ok(Math.abs(i.move.explained + i.move.left - i.move.total) < 0.051, `${i.id}: the move adds up`);
 assert.equal(by.WTI.lasts, false); assert.equal(by.EURUSD.lasts, true);
 // a late source holds back only its own markets, and says so
 const late = H.coreStore({ ...w, y2: { ...w.y2, CHF: w.y2.CHF.slice(0, -18), GBP: w.y2.GBP.slice(-40) }, seed }, now), l = Object.fromEntries(late.data.items.map(i => [i.id, i]));

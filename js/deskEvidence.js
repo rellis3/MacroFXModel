@@ -23,6 +23,20 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'market-drivers', domain: 'macro', verdict: 'underpowered', date: '2026-12-26', doc: 'forge/MARKET_DRIVERS_PREREG.md', also: ['analysis/output/market-drivers/RESULTS.md'],
+    claim: 'Adding a market\'s own driver (oil for USD/CAD, copper for AUD/USD and NZD/USD, the US 10-year real yield for gold and the Nasdaq, the VIX for USD/JPY) explains at least 2 more points of its same-day daily moves, on sessions the fit has not seen, than the 2-year yield, dollar and risk mood alone',
+    result: 'Underpowered, pre-registered, 6 cells. Points gained: USD/CAD +3.8 [+1.2, +6.3], AUD/USD +5.1 [+1.2, +9.0] (Holm 0.059), NZD/USD +1.3 [-0.7, +3.2], gold +1.7 [-1.1, +4.5], Nasdaq -0.9 [-2.3, +0.4], USD/JPY -1.4 [-2.7, -0.1]. Bar +2.0. USD/CAD passed the five registered gates and was demoted because its interval reaches below the bar; its gain was +6.5 in 2017-21 and +0.4 since 2022. AUD/USD is positive in all ten years and +3.6 since 2022. Independent audit: two small faults, no verdict word changes.',
+    use: 'A page keeps the generic three drivers. It may say oil and copper move with the Canadian and Australian dollars on the same day; not that adding them is proven to improve the reading, and not that they move first. Do not add the VIX for the yen.',
+    instruments: ['USDCAD', 'AUDUSD', 'NZDUSD', 'GOLD', 'NQ', 'USDJPY'],
+  },
+  {
+    id: 'market-drivers-usdchf', domain: 'macro', verdict: 'null', date: '2026-12-26', doc: 'forge/MARKET_DRIVERS_PREREG.md', also: ['analysis/output/market-drivers/RESULTS.md'],
+    claim: 'Adding the VIX explains at least 2 more points of USD/CHF\'s same-day daily moves, on sessions the fit has not seen, than the 2-year yield gap, the dollar and the S&P 500 alone',
+    result: 'Null, pre-registered. -0.5 points [-1.2, +0.2] over 255 windows, 2003 to 2025; MDE 1.2 against a bar of 2.0. Halves -1.2 and -0.1. Held-out franc crosses 0.0 pooled.',
+    use: 'Do not add the VIX as a haven driver for the Swiss franc: the S&P 500 already carries what it says about the same day.',
+    instruments: ['USDCHF'],
+  },
+  {
     id: 'driver-noise-threshold', domain: 'macro', verdict: 'null', date: '2026-12-25', doc: 'forge/DRIVER_NOISE_THRESHOLD_PREREG.md', also: ['analysis/output/driver-noise-threshold/RESULTS.md'],
     claim: 'For each asset, macro driver (2-year yield gap, dollar, risk) and horizon, the smallest driver move with predictive power on past data, and its direction, also predicts the next 2, 3, 6 or 12 months in later years (C.OG noise threshold procedure)',
     result: 'Null, pre-registered, 4 of 4 cells, powered for a broad effect. 11 assets, 3 drivers, relearned each January, judged 2012 to 2026, in normal window moves: 42 sessions +0.003 [-0.067, +0.073], 63 sessions +0.005 [-0.077, +0.087], 126 sessions +0.034 [-0.079, +0.147], 252 sessions -0.087 [-0.239, +0.065]. Null bars 0.21 / 0.24 / 0.30 / 0.39. After costs all four are below zero. Slid driver timing does as well. Rules out effects about 1.5 times his example (8% a year on 16% volatility) in every driver; not smaller ones or one confined to a single asset or driver. Independent audit clean.',
@@ -7216,6 +7230,8 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'market-drivers': { n: '110 / 110 / 110 / 241 / 277 / 260 non-overlapping 21-session windows (USDCAD, AUDUSD, NZDUSD, gold, NQ, USDJPY)', note: 'MDE 4.6 / 7.0 / 3.6 / 5.1 / 2.5 / 2.4 points vs bar 2.0' },
+  'market-drivers-usdchf': { n: '255 non-overlapping 21-session windows', note: 'MDE 1.2 points vs bar 2.0' },
   'value-migration-daily-nq-es': { n: '2,706 / 2,283 NQ and 2,708 / 2,254 ES sessions (POC / whole value area)', note: 'MDE 0.077 / 0.083 (NQ) and 0.074 / 0.081 (ES) vs bars 0.08 / 0.09 day-moves' },
   'value-migration-daily-edge': { n: '775 NQ / 773 ES first touches', note: 'MDE 6.3pp vs bar 7pp on the hold rate' },
   'vwap-return-clock-odds': { n: '1,369 NQ / 1,390 GC / 1,382 6E test sessions (6,639 / 5,930 / 5,918 stretches)', note: 'MDE 0.026 / 0.028 / 0.026 skill vs bar 0.02; estimates 0.137 / 0.113 / 0.075' },

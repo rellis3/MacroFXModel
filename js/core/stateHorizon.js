@@ -39,6 +39,8 @@ export const CARRY = { month: { afterHigh: 52, afterLow: 19 }, quarter: { afterH
 export const EVIDENCE = [
   { id: 'snr-state-drivers', verdict: 'validated', note: 'the driver share tends to carry into the next month and quarter (in sample; forward record open)' },
   { id: 'driver-noise-threshold', verdict: 'null', note: 'a big driver move does not say where price goes over the next 2 to 12 months' },
+  { id: 'market-drivers', verdict: 'underpowered', note: 'a driver of its own (oil, copper, real yields, the VIX) was not proven to improve any market\'s reading, so all use the same three' },
+  { id: 'residual-pca-wide10', verdict: 'null', note: 'what is left over after shared drivers has not been found to come back' },
   { id: 'snr-state-rules', verdict: 'null', note: 'trend and fade rules did no better in either state' },
   { id: 'snr-state-path', verdict: 'null', note: 'whether price is moving cleanly does not carry over, so it is not shown' },
 ];
@@ -100,6 +102,18 @@ export function split(M) {
   const shares = corr.map((_, j) => { let v = 0; for (let s = 0; s < r2.length; s++) if (!(s & (1 << j))) v += fact(bits(s)) * fact(k - 1 - bits(s)) / fact(k) * (r2[s | (1 << j)] - r2[s]); return v; });
   return { explained: r2.at(-1), shares, corr };
 }
+/**
+ * The left-over move (C.OG's residuals lesson; owner 2026-12-26): how far the market went over these sessions, how far its usual links to the drivers account for,
+ * and the rest. Arithmetic on the same least-squares fit: explained = each driver's coefficient x that driver's own total move. usual = how big the rest gets by
+ * chance alone (its daily size x the square root of the days). Says nothing about what comes next: left-over moves have not been found to come back.
+ */
+export function moveOf(M) {
+  const n = M.length, k = M[0].length, sum = Array.from({ length: k }, (_, j) => M.reduce((a, r) => a + r[j], 0)), Z = M.map(r => r.map((v, j) => v - sum[j] / n)), ss = Z[0].map((_, j) => Math.sqrt(Z.reduce((a, r) => a + r[j] ** 2, 0)));
+  const A = Array.from({ length: k - 1 }, (_, i) => [...Array.from({ length: k - 1 }, (_, j) => Z.reduce((a, r) => a + r[i + 1] * r[j + 1], 0) / (ss[i + 1] * ss[j + 1])), Z.reduce((a, r) => a + r[i + 1] * r[0], 0) / ss[i + 1]]);
+  for (let i = 0; i < k - 1; i++) for (let q = 0; q < k - 1; q++) if (q !== i) { const f = A[q][i] / A[i][i]; for (let c = i; c < k; c++) A[q][c] -= f * A[i][c]; }
+  const b = A.map((r, i) => r[k - 1] / r[i] / ss[i + 1]), parts = b.map((v, i) => v * sum[i + 1]), explained = parts.reduce((a, v) => a + v, 0), sse = Z.reduce((a, r) => a + (r[0] - b.reduce((x, v, i) => x + v * r[i + 1], 0)) ** 2, 0);
+  return { total: sum[0], explained, left: sum[0] - explained, parts, usual: Math.sqrt(sse / (n - k) * n) };
+}
 export const ratioOf = x => (fin(x) && x < 1 ? x / (1 - x) : null);
 export const wordOf = x => (!fin(x) ? null : x <= LUCK ? 'noise' : x < 0.5 ? 'part-led' : 'driver-led');
 export const thirdOf = (x, cut) => (!fin(x) || !cut ? null : x > cut.hi ? 'high' : x < cut.lo ? 'low' : 'middle');
@@ -142,6 +156,11 @@ export const QUALITY = [
   { id: 'sources', what: 'every source answered', warn: 'one did not' },
   { id: 'seed', what: 'the frozen thirds loaded', warn: 'missing' },
 ];
+/** The left-over move in % of price (the 10-year: basis points of yield), rounded so that explained + left = total. */
+function moveItem(id, M, defs) {
+  const v = moveOf(M), bp = id === 'US10Y', k = bp ? -100 : Math.abs(v.total) > 1e-9 ? 100 * Math.expm1(v.total) / v.total : 100, r1 = x => Math.round(x * 10) / 10 + 0, total = r1(v.total * k), explained = r1(v.explained * k), left = r1(total - explained), usual = r1(v.usual * Math.abs(k));
+  return { unit: bp ? 'bp of yield' : '%', total, explained, left, usual, outsized: Math.abs(left) > 2 * usual, parts: Object.fromEntries(defs.map((d, i) => [d.id, r1(v.parts[i] * k)])) };
+}
 const LINK = 0.25;   // a 63-day correlation smaller than this happens by luck more than 1 time in 20
 function item(m, inputs, seed, index, today) {
   const cut = seed?.markets?.[m.id] ?? null, defs = driversOf(m.id), rows = rowsFor(m.id, inputs).slice(-WINDOW), last = rows.at(-1)?.date ?? null;
@@ -154,7 +173,7 @@ function item(m, inputs, seed, index, today) {
     link: Math.abs(corr[i]) < LINK ? 'no steady link' : `${corr[i] > 0 ? 'rises' : 'falls'} on days ${d.when}`, window: win, asOf: last, source: d.id === 'yield' ? 'core yield-2y' : d.id === 'dollar' ? 'OANDA majors' : CREDIT.includes(m.id) ? 'FRED BAA10Y' : 'OANDA S&P 500' }));
   return { ...base, state, score: r3(ratioOf(explained)), explainedPct: r3(explained * 100), lead, alsoLead: close, ownThird: thirdOf(explained, cut), cut: cut ? { low: cut.lo, high: cut.hi, frozenTo: cut.asOf } : null,
     lasts: Math.min(...m.carry) >= 15, carry: { month: m.carry[0], quarter: m.carry[1] }, n: rows.length, from: rows[0].date, asOf: last, ageDays: age, stale: age > STALE_DAYS,
-    changed: lastItemChange(index, today, m.id, state), components };
+    move: moveItem(m.id, rows.map(r => r.v), defs), changed: lastItemChange(index, today, m.id, state), components };
 }
 
 /** inputs: rowsFor's, plus seed (stateHorizonSeed.json), index (the saved days), errors { source: why } -> the state-horizon envelope. */
@@ -176,6 +195,7 @@ export function coreStore({ seed = null, index = [], errors = {}, ...inputs } = 
     sources: [{ id: '/api/core/yield-2y', label: 'Core 2-year yields, each issuer\'s official daily series', asOf: null, ageH: null }, { id: 'oanda-d1', label: 'OANDA daily closes, 17:00 New York', asOf: newest, ageH: null }, { id: 'BAA10Y', label: 'FRED BAA10Y, corporate credit spread (US indices)', asOf: inputs.baa?.at(-1)?.date ?? null, ageH: null }],
     notes: ['A description of the last 63 sessions, not a forecast: a same-day link. It does not say a driver moves first, or which way price goes next.',
       'Noise means not explained by these three drivers. Something else may have led the move.',
+      'The left-over move is arithmetic: the market\'s move less its usual links times what the drivers did. Left-over moves have not been found to come back.',
       'Each market stops at the last day all of its inputs were published, so markets carry different dates.'],
     quality, data });
 }

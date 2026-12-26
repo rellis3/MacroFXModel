@@ -20,6 +20,13 @@ export function barHtml(it) {
   const seg = it.components.filter(c => c.held).map(c => `<i class="sn-${c.id}" style="width:${Math.max(0, c.value).toFixed(1)}%" title="${esc(c.name)}: ${pct(c.value)}"></i>`).join('');
   return `<div class="sn-bar" role="img" aria-label="${esc(it.components.map(c => `${c.name} ${pct(c.value)}`).join(', '))}, left over ${pct(100 - it.explainedPct)}">${seg}</div>`;
 }
+const sg = v => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}` : '–');
+/** The market's own move over the window, then the drivers' part and the rest. */
+export function moveHtml(m) {
+  if (!m) return '<span class="sn-sub">not held</span>';
+  const u = m.unit === '%' ? '%' : ' bp';
+  return `<b class="sn-mv">${sg(m.total)}${u}</b><span class="sn-sub">drivers ${sg(m.explained)}, <span class="${m.outsized ? 'sn-big' : ''}">left over ${sg(m.left)}</span></span><span class="sn-sub">${m.outsized ? 'more than' : 'within'} the usual ±${(2 * m.usual).toFixed(1)}</span>`;
+}
 function rowHtml(it) {
   if (!it.state) return `<div class="sn-row sn-off" data-m="${esc(it.id)}"><div class="sn-m"><b>${esc(it.name)}</b></div><div class="sn-why">Not read: ${esc(it.why)}.</div></div>`;
   const lead = it.components.find(c => c.id === it.lead), also = it.components.find(c => c.id === it.alsoLead);
@@ -28,7 +35,7 @@ function rowHtml(it) {
   return `<div class="sn-row" data-m="${esc(it.id)}"><div class="sn-m"><b>${esc(it.name)}</b><span class="sn-sub${it.stale ? ' sn-old' : ''}">${it.stale ? 'old: ' : ''}to ${esc(day(it.asOf))}</span></div>
 <div class="sn-r"><b class="sn-num">${it.score.toFixed(it.score >= 10 ? 0 : 1)}</b><span class="sn-w sn-${esc(it.state)}">${esc(WORD[it.state])}</span></div>
 <div class="sn-b">${barHtml(it)}<span class="sn-sub">${pct(it.explainedPct)} explained</span></div>
-<div class="sn-l" data-l="Led by">${by}</div><div class="sn-o" data-l="Against its own past">${own}</div><div class="sn-h" data-l="Five years">${spark(it)}</div></div>`;
+<div class="sn-v" data-l="The move, and what is left over">${moveHtml(it.move)}</div><div class="sn-l" data-l="Led by">${by}</div><div class="sn-o" data-l="Against its own past">${own}</div><div class="sn-h" data-l="Five years">${spark(it)}</div></div>`;
 }
 
 /** The panel. env = the /api/core/state-horizon answer; null = still loading. */
@@ -40,8 +47,9 @@ export function panelHtml(env) {
   return `<div class="card sn-card">${head('last 63 sessions')}
 <p class="sn-lead">How much of each market's daily movement lined up with yields, the dollar and risk mood, divided by how much did not. <b>Above 1, the drivers led. Below 1, more of it was noise.</b></p>
 <div class="sn-key"><span><i class="sn-yield"></i>2-year yields</span><span><i class="sn-dollar"></i>Dollar</span><span><i class="sn-risk"></i>Risk mood</span><span><i class="sn-rest"></i>Left over</span></div>
-<div class="sn-row sn-hdr"><div>Market</div><div>Signal ÷ noise</div><div>What moved it</div><div>Led by</div><div>Against its own past</div><div>Five years</div></div>${its.map(rowHtml).join('')}
-<p class="muted sn-foot">Noise means not explained by these three; something else, such as earnings or a supply shock, may have led. For a dollar pair, a high reading mostly says the whole dollar was moving, not that pair alone. It is a same-day link: it does not say which way price goes next, and a big driver move has not predicted the months after it in our tests.
+<div class="sn-row sn-hdr"><div>Market</div><div>Signal ÷ noise</div><div>What moved it</div><div>The move</div><div>Led by</div><div>Against its own past</div><div>Five years</div></div>${its.map(rowHtml).join('')}
+<p class="muted sn-foot">The move is how far price went over the same sessions (the 10-year note: its yield). Drivers is the part its usual links to the three account for; left over is the rest. The usual size is what daily noise alone adds up to 19 times in 20. A left-over move is not a sign that price will come back: we tested that and found no reliable edge.
+<br>Noise means not explained by these three; something else, such as earnings or a supply shock, may have led. For a dollar pair, a high reading mostly says the whole dollar was moving, not that pair alone. It is a same-day link: it does not say which way price goes next, and a big driver move has not predicted the months after it in our tests.
 A market in the high third of its own past was there again ${c.month.afterHigh}% of the time a month later, against ${c.month.afterLow}% after a low one. The Nasdaq rates read elsewhere uses 120 sessions, so its figure differs. Five-year lines are month ends from the study, with the dot for the latest reading.</p></div>`;
 }
 

@@ -11,6 +11,8 @@ export const EVIDENCE_PLAIN = {
   "vwap-return-clock-pull-nq": "when Nasdaq futures stretch away from the day's volume-weighted average price, they come back to it more often than random movement would",
   "vwap-return-clock-pull": "when gold and euro futures stretch away from the day's volume-weighted average price, they come back to it more often than random movement would",
   "vwap-pullback-nq-es": "when Nasdaq and S&P futures trend overnight, joining that trend at the first New York pullback to the volume-weighted average price makes money after costs",
+  "market-drivers": "watching a market's own special driver, such as oil for the Canadian dollar or copper for the Australian dollar, explains its daily moves better than interest rates, the dollar and the mood of the market alone",
+  "market-drivers-usdchf": "watching the stock market's fear gauge explains the Swiss franc's daily moves better than interest rates, the dollar and share prices alone",
   "driver-noise-threshold": "once interest rates, the dollar or the mood of the market have moved by more than a certain amount, that says something about where a market goes over the next two to twelve months",
   "snr-state-drivers": "when interest rates, the dollar and the mood of the market have explained most of an asset's daily moves lately, they tend to keep explaining them over the next month or quarter",
   "snr-state-path": "a market that has been moving cleanly in one direction lately is more likely to move cleanly over the next day or week than one that has been choppy",

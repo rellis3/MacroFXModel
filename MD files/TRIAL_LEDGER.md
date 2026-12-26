@@ -4,21 +4,21 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-25.
+Generated 2026-12-26.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **898** |
+| claims tested (validated + null + underpowered) | **900** |
 | validated | 218 |
-| null | 382 |
-| underpowered | 298 |
+| null | 383 |
+| underpowered | 299 |
 | context (base rates, descriptions: not counted as tests) | 128 |
 | pre-registrations with no banked verdict (below) | 33 |
 
-**What the count says (Lesson 02 §05).** If none of the 898 claims were real, tests at the usual 5% size would still pass
-about **44.9** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 900 claims were real, tests at the usual 5% size would still pass
+about **45** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
 **roughly 45 of the 218 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -1053,6 +1053,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-25 | snr-state-path-slow | price | underpowered | forge/SNR_STATE_PREREG.md |
 | 2026-12-25 | snr-state-rules | price | null | forge/SNR_STATE_PREREG.md |
 | 2026-12-25 | snr-state-rules-quarter | price | underpowered | forge/SNR_STATE_PREREG.md |
+| 2026-12-26 | market-drivers | macro | underpowered | forge/MARKET_DRIVERS_PREREG.md |
+| 2026-12-26 | market-drivers-usdchf | macro | null | forge/MARKET_DRIVERS_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
