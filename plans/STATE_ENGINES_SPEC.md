@@ -99,7 +99,8 @@ Five are consolidation (3, 4, 7, 10, 11), four need some new components (5, 6, 8
 
 `macro-regime` then becomes a reader: each pillar takes its score from the matching engine instead of its own inputs.
 `/api/state` becomes the composer: its banner is the eleven headlines, and its sections link to the engines.
-Until then the desk terminal draws the six built engines, one line each, in Macro > Markets & FX (`js/terminal/stateEnginesView.js`, 2026-12-26). A new engine adds one
+Until then the desk terminal draws the six built engines, one line each, in Macro > Markets & FX (`js/terminal/stateEnginesView.js`, 2026-12-26), plus the macro chain
+(the State page's verdicts, `/api/state?part=chain`) until `state-flow-chain` is built. A new engine adds one
 row to its `DEF` list. No combined score: agreement between engines is not shown to mean more (`coherence-conviction`, underpowered).
 
 ## 5. History: the part that makes backtests possible

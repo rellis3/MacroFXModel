@@ -9,7 +9,7 @@
 //             via `readers` (never triggers their builds)
 // A failed input is listed in `errors` and its nodes come out unmeasured; nothing is filled in.
 //
-//   GET /api/state            the state document (cached 10 minutes; ?force=1 rebuilds)
+//   GET /api/state            the state document (cached 10 minutes; ?force=1 rebuilds; ?part=chain sends only the chain, unchanged, for the terminal's one line)
 import { buildState } from './stateEngine.js';
 import { readSeries as readFredSeries } from './core/macroSeries.js';   // the FRED history cache via the core (same read and parse)
 import { readEngine as readEconStore } from './core/econLevels.js';   // the release engines' stores via the core
@@ -181,7 +181,10 @@ export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = conso
 
   function mount(app) {
     app.get('/api/state', async (req, res) => {
-      try { res.json(await get(req.query.force === '1')); }
+      try {
+        const doc = await get(req.query.force === '1');
+        res.json(req.query.part === 'chain' ? { ok: !!doc.chain, asOf: doc.asOf, generatedAt: doc.generatedAt, data: doc.chain ?? null } : doc);
+      }
       catch (e) { log.error?.('[state]', e?.message); res.status(500).json({ ok: false, error: e?.message ?? String(e) }); }
     });
   }

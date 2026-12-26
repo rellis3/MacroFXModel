@@ -2,12 +2,15 @@
 // Owner, 2026-12-26: an engine panel that shows all the outputs, with Signal or noise as one of them. Nothing is worked out here and NOTHING IS ADDED UP: engines
 // agreeing has not been shown to mean more (coherence-conviction, underpowered), so there is no combined score. Description only.
 import { get as getHorizon, day } from './signalNoiseView.js';
+import { breakLine } from '../jarvis/chainMap.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), fin = Number.isFinite;
 const cap = s => { const t = String(s ?? ''); return t.charAt(0).toUpperCase() + t.slice(1); }, low = s => String(s ?? '').toLowerCase();
 const iso = v => (/^\d{4}-\d{2}-\d{2}/.test(String(v ?? '')) ? String(v).slice(0, 10) : null);
 const sg = (v, u = '%') => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}${u}`;
 const list = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
-export const ENGINES = ['state-risk', 'state-policy', 'state-liquidity', 'state-catalyst', 'state-vol', 'state-horizon'];
+export const ENGINES = ['state-risk', 'state-policy', 'state-liquidity', 'state-catalyst', 'state-vol', 'state-horizon', 'chain'];
+/** The chain is not a state engine yet (state-flow-chain is planned): the State page's own verdicts, the same rules and links as the Chain tab. */
+const urlOf = id => (id === 'chain' ? '/api/state?part=chain' : `/api/core/${id}`);
 
 const partsOf = comps => (comps ?? []).map(c => ({ name: c.name, val: c.held === false ? `not held: ${c.why}` : c.reading ?? c.line ?? c.read ?? (fin(c.value) ? (c.unit === '$bn' ? `$${c.value}bn` : `${c.value}${c.unit ? ` ${c.unit}` : ''}`) : ''), state: c.state, asOf: iso(c.asOf), window: c.window }));
 const since = ch => (ch ? `since ${day(ch.on)}, was ${low(ch.from).replace(/-/g, ' ')}` : '');
@@ -58,8 +61,16 @@ const horRow = e => { const r = (e.data.items ?? []).filter(i => i.state).sort((
   return { word: `${n('driver-led')} of ${r.length} driver-led`, say: `Clearest: ${r.slice(0, 2).map(i => `${i.name}${S[i.lead] ? ` (${S[i.lead]})` : ''}`).join(', ')}. Mostly noise in ${n('noise')}. The full table is below.`, asOf: iso(r.map(i => i.asOf).sort().at(-1)),
     parts: r.map(i => ({ name: i.name, val: `${i.score.toFixed(1)}, ${Math.round(i.explainedPct)}% explained`, asOf: iso(i.asOf), window: '' })) }; };
 
+const VERD = { broken: 'Broken', holding: 'Holding', quiet: 'Quiet' };
+const mv = n => `${n?.text ?? 'no data'}${n?.key === 'emdollar' ? ' (the dollar against them)' : ''}`;   // the Fed's index rises when emerging-market currencies fall
+const chainRow = e => { const L = e.data.links ?? [], of = v => L.filter(l => l.verdict === v), b = of('broken'), h = of('holding'), rest = L.length - b.length - h.length, older = l => [iso(l.a?.asOf), iso(l.b?.asOf)].filter(Boolean).sort()[0];
+  if (!b.length && !h.length) return { off: 'no link has moved enough to judge' };
+  return { word: b.length ? `${b.length} of ${b.length + h.length} broken` : 'None broken', say: `${b.length ? `Broken: ${b.map(l => l.short).join('; ')}. ` : ''}${h.length} holding, ${rest} too quiet to judge.`,
+    parts: [...b, ...h, ...L.filter(l => l.verdict !== 'broken' && l.verdict !== 'holding')].map(l => ({ name: l.short, val: l.verdict === 'broken' ? `Broken. ${breakLine(l)}` : `${VERD[l.verdict] ?? 'Not measured'}: ${mv(l.a)} and ${mv(l.b)}`, asOf: older(l), window: '' })),
+    note: 'Each link is judged over about 20 sessions. Holding: both ends moved the usual way. Broken: both moved, but one went the wrong way. Quiet: at least one has not moved enough. A few breaks are ordinary. A break means something else is moving that market. It does not say which side gives way: when we tested real yields breaking from the dollar and from gold, there was no pattern. The Chain tab draws the whole picture.' }; };
+
 const DEF = [['state-risk', 'Risk appetite', riskRow], ['stock-bond'], ['state-policy', 'Central banks', policyRow], ['state-liquidity', 'Cash and funding', liqRow],
-  ['state-catalyst', 'Scheduled events', catRow], ['state-vol', 'Volatility', volRow], ['state-horizon', 'Signal or noise', horRow]];
+  ['state-catalyst', 'Scheduled events', catRow], ['state-vol', 'Volatility', volRow], ['chain', 'The chain of usual links', chainRow], ['state-horizon', 'Signal or noise', horRow]];
 /** envs: { dataset: envelope }. One row per engine, in a fixed order; an engine that did not answer keeps its row and says so. */
 export function rowsOf(envs, now = Date.now()) {
   return DEF.map(([id, q, f]) => {
@@ -88,7 +99,7 @@ const on = id => (typeof globalThis.deskSurfaceOn === 'function' ? globalThis.de
 async function getJson(url) { try { const r = await fetch(url, { credentials: 'same-origin' }); return r.ok ? await r.json() : { ok: false, error: `the server answered ${r.status}` }; } catch { return { ok: false, error: 'the server did not answer' }; } }
 export function get() {
   if (state.at && Date.now() - state.at < REFRESH_MS - 5_000) return Promise.resolve(state.envs);
-  state.p ??= Promise.all(ENGINES.map(async id => { const e = await (id === 'state-horizon' ? getHorizon() : getJson(`/api/core/${id}`)); state.envs = { ...state.envs, [id]: e?.data || !state.envs[id]?.data ? e : state.envs[id] }; fill(); }))
+  state.p ??= Promise.all(ENGINES.map(async id => { const e = await (id === 'state-horizon' ? getHorizon() : getJson(urlOf(id))); state.envs = { ...state.envs, [id]: e?.data || !state.envs[id]?.data ? e : state.envs[id] }; fill(); }))
     .then(() => { state = { at: ENGINES.every(id => state.envs[id]?.data) ? Date.now() : 0, envs: state.envs, p: null }; return state.envs; });
   return state.p;
 }

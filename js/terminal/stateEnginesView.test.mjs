@@ -13,8 +13,10 @@ const envs = {
   'state-vol': env({ state: null, items: vol }),
   'state-horizon': env({ state: null, items: [{ name: 'Gold', state: 'driver-led', score: 1.5, explainedPct: 60, lead: 'dollar', asOf: '2026-12-24' }, { name: 'NQ', state: 'noise', score: 0.1, explainedPct: 8, lead: null, asOf: '2026-12-24' }] }),
 };
+const end = (key, dir, text, asOf) => ({ key, label: key, dir, text, asOf, moved: true }), lk = (short, verdict, a, b) => ({ short, verdict, a, b, textbook: 'Dearer oil lifts inflation expectations' });
+envs.chain = { ok: true, asOf: '2026-12-24', data: { links: [lk('q', 'quiet', end('real', 'up', '+7bp', '2026-12-22'), end('gold', 'down', '-1.0%', '2026-12-22')), lk('h', 'holding', end('dxy', 'up', '+1.9%', '2026-12-18'), end('audusd', 'down', '-3.0%', '2026-12-24')), lk('oil → inflation pricing', 'broken', end('oil', 'down', '-5.1%', '2026-12-24'), end('bei', 'up', '+5bp', '2026-12-24'))] } };
 const R = Object.fromEntries(rowsOf(envs, now).map(r => [r.id, r])), h = panelHtml(envs, { now });
-assert.deepEqual(Object.keys(R), ['state-risk', 'stock-bond', 'state-policy', 'state-liquidity', 'state-catalyst', 'state-vol', 'state-horizon']);
+assert.deepEqual(Object.keys(R), ['state-risk', 'stock-bond', 'state-policy', 'state-liquidity', 'state-catalyst', 'state-vol', 'chain', 'state-horizon']);
 assert.equal(R['state-risk'].word, 'Risk-on'); assert.match(R['state-risk'].say, /^The VIX calm; shares neutral\./); assert.equal(R['state-risk'].changed, 'since 24 Dec, was neutral');
 assert.equal(R['stock-bond'].word, 'Inflation fear'); assert.match(R['stock-bond'].say, /Shares −4\.0%, long US bonds −2\.0%/); assert.match(R['stock-bond'].note, /not proof of the cause/);
 for (const w of STOCK_BOND.words) assert.ok(stockBondRow({ held: true, state: w, corr: 0.1, flag: 0.3, move: 1 }).word, `every engine word has a line: ${w}`);
@@ -22,10 +24,13 @@ assert.equal(R['state-policy'].warn, 'BoE from 17 Dec'); assert.match(R['state-p
 assert.equal(R['state-catalyst'].word, 'Not listed yet', 'an empty list past the end of the calendar is not a quiet day');
 assert.equal(rowsOf({ 'state-catalyst': env({ state: 'quiet', today: '2026-12-22', components: envs['state-catalyst'].data.components }) }, now).find(r => r.id === 'state-catalyst').word, 'Quiet today');
 assert.match(R['state-vol'].say, /highest in M19 \(95\), M18 \(90\), M17 \(85\) and lowest in M0 \(0\), M1 \(5\)/); assert.equal(R['state-horizon'].word, '1 of 2 driver-led');
+assert.equal(R.chain.word, '1 of 2 broken'); assert.equal(R.chain.say, 'Broken: oil → inflation pricing. 1 holding, 1 too quiet to judge.');
+assert.match(R.chain.parts[0].val, /^Broken\. Oil fell 5\.1% and expected inflation rose 5 basis points/); assert.equal(R.chain.parts[1].asOf, '2026-12-18', 'a link is as old as its older end');
+assert.equal(rowsOf({ chain: { data: { links: envs.chain.data.links.slice(0, 2) } } }, now).find(r => r.id === 'chain').word, 'None broken');
 assert.ok(!h.includes('<b>14.8')); assert.match(h, /not added into one score/); assert.doesNotMatch(h.replace(/long US (government )?bonds/g, ''), /\b(buy|sell|long|short|bullish|bearish)\b/i); assert.doesNotMatch(h, /undefined|NaN|\[object/);
 // an engine that did not answer keeps its line and says why; one still loading says so; an older server without the stock-bond line does not break the panel
 const g = panelHtml({ 'state-risk': env({ state: null, components: [] }), 'state-vol': { ok: false, error: 'the server answered 502' } }, { now });
-assert.match(g, /Not read: the server answered 502/); assert.match(g, /Not read: loading/); assert.match(g, /Not read: not served yet/); assert.match(g, /Withheld/); assert.equal((g.match(/data-e=/g) ?? []).length, 7);
+assert.match(g, /Not read: the server answered 502/); assert.match(g, /Not read: loading/); assert.match(g, /Not read: not served yet/); assert.match(g, /Withheld/); assert.equal((g.match(/data-e=/g) ?? []).length, 8);
 assert.match(panelHtml(envs, { now, open: new Set(['stock-bond']) }), /data-e="stock-bond" open/);
 // the page loads this panel and still loads the market-clock module (marketStateView.js, a different thing with a similar name)
 const page = (await import('node:fs')).readFileSync(new URL('../../desk-terminal.html', import.meta.url), 'utf8');
