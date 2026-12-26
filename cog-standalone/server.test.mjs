@@ -15,7 +15,7 @@ before(async () => {
   main.get('/api/helix/podcast/public/episodes', (_q, res) => res.json({ ok: true, episodes: [
     { id: '2026-11-27-podcast-weekly', title: 'Weekly', part: 'podcast-weekly', label: 'Weekly deep-dive', seconds: 900, at: '2026-11-27T10:00:00Z', chapters: [{ title: 'Open', start: 0 }], secret: 'x' },
     { id: '../bad', title: 'bad', at: '2026-11-27T10:00:00Z' },
-  ] }));
+  ], schedule: [{ part: 'podcast-weekly', label: 'Weekly deep-dive', day: 7, time: '18:50', secret: 'x' }, { part: 'podcast-diary', label: 'Research diary', day: 3, time: '19:30', private: true }] }));
   main.get('/api/helix/podcast/public/feed.xml', (_q, res) => res.type('application/rss+xml').send(
     '<?xml version="1.0"?><rss><channel><link>https://coghostorical-volitility-production.up.railway.app/podcast</link><itunes:block>Yes</itunes:block>'
     + '<itunes:image href="https://coghostorical-volitility-production.up.railway.app/podcast/cover.png"/>'
@@ -67,6 +67,7 @@ test('noindex: robots.txt, the meta tag and X-Robots-Tag on the page, list, feed
 test('episodes are proxied and re-checked (only known fields, bad ids dropped)', async () => {
   const j = await (await fetch(`${base}/api/podcast/episodes`)).json();
   assert.equal(j.episodes.length, 1); assert.equal(j.episodes[0].secret, undefined); assert.deepEqual(j.episodes[0].chapters, [{ title: 'Open', start: 0 }]);
+  assert.deepEqual(j.schedule, [{ part: 'podcast-weekly', label: 'Weekly deep-dive', day: 7, time: '18:50' }], 'the schedule goes out, a private show does not');
 });
 
 test('the feed: enclosure, page and cover addresses rewritten to this host; itunes:block kept', async () => {
