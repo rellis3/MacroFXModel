@@ -1,6 +1,6 @@
 # Market Review Data Pack: 2026-12-26
 
-Fetched 2026-12-26T02:37:23+00:00. Descriptive numbers for the weekly review (read with `education/market_reviews/PLAYBOOK.md`). Correlations are of daily moves: last 20 sessions vs the 60 before. They are noisy; a flip is a question, not a signal.
+Fetched 2026-12-26T14:27:06+00:00. Descriptive numbers for the weekly review (read with `education/market_reviews/PLAYBOOK.md`). Correlations are of daily moves: last 20 sessions vs the 60 before. They are noisy; a flip is a question, not a signal.
 
 **Data notes:** fred DGS2: The read operation timed out · fred DFII10: The read operation timed out · fred T10YIE: The read operation timed out · fred BAMLH0A0HYM2: The read operation timed out · fred BAMLC0A0CM: The read operation timed out · calendar 2026-12-27: The read operation timed out · calendar 2026-12-28: The read operation timed out · calendar 2026-12-29: The read operation timed out · calendar 2026-12-30: The read operation timed out · calendar 2026-12-31: The read operation timed out · calendar 2027-01-01: The read operation timed out · calendar 2027-01-02: The read operation timed out · FRED DGS2 missing: US 2y = US 5y stand-in for this run · No local OAT/Bund futures: French spread proxy unavailable
 
@@ -39,10 +39,10 @@ Equity vol vs bond vol: VIX 14.8 (1y pct 6) · MOVE 83 (1y pct 67). When bond vo
 **Last 20 sessions decomposed (R² 0.79, n=57):** actual -2.4% = EURUSD=X -1.9% · US_GB10 -0.3% · GB10Y +0.1% · ^GSPC +0.1% · unexplained -0.3%
 **Positioning (CFTC BRITISH POUND, 2026-12-21, + = long GBPUSD):** lev funds -1,667 (-1% OI, 4w -22,360, 4th pct of 3y) · asset mgrs -35,780 (-14% OI, 4w +58,805, 72nd pct of 3y)
 
-### USDCAD  `USDCAD=X`  1.434 (2026-12-25)
-**Move:** 1w -0.7% · 4w +0.7% (32nd pct of 2y 4w moves) · 13w +1.4% · 52w range position 86% (lo 1.349 / hi 1.448)
-**Drivers (recent corr):** CL=F -0.19 [weak] · US_CA2 +0.44 [textbook] · ^GSPC -0.41 [textbook] → **in charge: US_CA2** (US-Canada 2y rate gap)
-**Last 20 sessions decomposed (R² 0.22, n=60):** actual +0.7% = US_CA2 +0.5% · ^GSPC -0.1% · CL=F +0.0% · unexplained +0.2%
+### USDCAD  `USDCAD=X`  1.437 (2026-12-25)
+**Move:** 1w -0.5% · 4w +0.9% (43rd pct of 2y 4w moves) · 13w +1.6% · 52w range position 88% (lo 1.349 / hi 1.448)
+**Drivers (recent corr):** CL=F -0.20 [weak] · US_CA2 +0.44 [textbook] · ^GSPC -0.42 [textbook] → **in charge: US_CA2** (US-Canada 2y rate gap)
+**Last 20 sessions decomposed (R² 0.22, n=60):** actual +0.8% = US_CA2 +0.5% · ^GSPC -0.1% · CL=F +0.0% · unexplained +0.4%
 **Positioning (CFTC CANADIAN DOLLAR, 2026-12-21, + = long USDCAD):** lev funds +52,897 (+17% OI, 4w -11,459, 47th pct of 3y) · asset mgrs +98,872 (+31% OI, 4w +70,753, 74th pct of 3y)
 
 ### AUDUSD  `AUDUSD=X`  0.6503 (2026-12-25)
@@ -96,10 +96,10 @@ Equity vol vs bond vol: VIX 14.8 (1y pct 6) · MOVE 83 (1y pct 67). When bond vo
 **Last 20 sessions decomposed (R² 0.67, n=60):** actual -0.1% = EWZ +2.4% · ^VIX -0.0% · HG=F +0.0% · unexplained -2.5%
 **Positioning (CFTC BRAZILIAN REAL, 2026-12-21, + = long USDBRL):** lev funds -13,332 (-16% OI, 4w +11,522, 16th pct of 3y) · asset mgrs -26,053 (-31% OI, 4w -2,865, 65th pct of 3y)
 
-### USDZAR  `USDZAR=X`  17.73 (2026-12-25)
-**Move:** 1w +0.4% · 4w +1.2% (37th pct of 2y 4w moves) · 13w +7.9% · 52w range position 97% (lo 15.71 / hi 17.79)
-**Drivers (recent corr):** GC=F -0.46 [textbook] · ^VIX +0.54 [textbook] · HG=F -0.27 [weak] → **in charge: ^VIX** (Carry / risk)
-**Last 20 sessions decomposed (R² 0.26, n=60):** actual +1.2% = ^VIX -0.4% · HG=F +0.1% · GC=F -0.0% · unexplained +1.6%
+### USDZAR  `USDZAR=X`  17.78 (2026-12-25)
+**Move:** 1w +0.7% · 4w +1.5% (48th pct of 2y 4w moves) · 13w +8.2% · 52w range position 99% (lo 15.71 / hi 17.79)
+**Drivers (recent corr):** GC=F -0.47 [textbook] · ^VIX +0.55 [textbook] · HG=F -0.27 [weak] → **in charge: ^VIX** (Carry / risk)
+**Last 20 sessions decomposed (R² 0.26, n=60):** actual +1.5% = ^VIX -0.4% · HG=F +0.1% · GC=F -0.0% · unexplained +1.8%
 **Positioning (CFTC SO AFRICAN RAND, 2026-12-21, + = long USDZAR):** lev funds +548 (+3% OI, 4w +12,994, 68th pct of 3y) · asset mgrs -7,966 (-38% OI, 4w -4,631, 72nd pct of 3y)
 
 ### USDKRW  `USDKRW=X`  1,336 (2026-12-25)
@@ -132,7 +132,7 @@ Equity vol vs bond vol: VIX 14.8 (1y pct 6) · MOVE 83 (1y pct 67). When bond vo
 ### Nasdaq 100  `^NDX`  28,004 (2026-12-25)
 **Move:** 1w +0.6% · 4w +4.8% (66th pct of 2y 4w moves) · 13w -8.5% · 52w range position 61% (lo 22,953 / hi 31,224)
 **Drivers (recent corr):** US10Y +0.53 [INVERTED] · SOXX +0.91 [textbook] · HYG_TLT +0.76 [textbook] · BTC-USD +0.35 [textbook] → **in charge: SOXX** (Semis / AI capex)
-**Last 20 sessions decomposed (R² 0.92, n=60):** actual +4.7% = SOXX +2.2% · BTC-USD -1.2% · HYG_TLT +1.1% · US10Y -0.5% · unexplained +3.1%
+**Last 20 sessions decomposed (R² 0.92, n=60):** actual +4.7% = SOXX +2.2% · BTC-USD -1.1% · HYG_TLT +1.1% · US10Y -0.5% · unexplained +3.0%
 **Positioning (CFTC NASDAQ MINI, 2026-12-21, + = long Nasdaq 100):** lev funds -9,957 (-4% OI, 4w +8,104, 84th pct of 3y) · asset mgrs +72,801 (+28% OI, 4w -9,613, 44th pct of 3y)
 
 ### Russell 2000  `^RUT`  2,701 (2026-12-25)
@@ -260,9 +260,9 @@ _no data_
 
 ## 9. Crypto
 
-### Bitcoin  `BTC-USD`  49,187 (2026-12-25)
-**Move:** 1w +7.6% · 4w -17.8% (81st pct of 2y 4w moves) · 13w -41.5% · 52w range position 10% (lo 43,989 / hi 96,929)
-**Drivers (recent corr):** ^NDX +0.35 [textbook] · DX-Y.NYB -0.28 [weak] · GC=F -0.15 [weak] → **in charge: ^NDX** (Tech / speculation)
-**Last 20 sessions decomposed (R² 0.26, n=60):** actual -19.6% = DX-Y.NYB -5.0% · ^NDX +3.9% · GC=F -0.0% · unexplained -18.6%
+### Bitcoin  `BTC-USD`  49,856 (2026-12-25)
+**Move:** 1w +9.1% · 4w -16.7% (78th pct of 2y 4w moves) · 13w -40.7% · 52w range position 11% (lo 43,989 / hi 96,929)
+**Drivers (recent corr):** ^NDX +0.35 [textbook] · DX-Y.NYB -0.29 [weak] · GC=F -0.15 [weak] → **in charge: ^NDX** (Tech / speculation)
+**Last 20 sessions decomposed (R² 0.26, n=60):** actual -18.3% = DX-Y.NYB -5.0% · ^NDX +3.9% · GC=F -0.0% · unexplained -17.2%
 **Positioning (CFTC BITCOIN, 2026-12-21, + = long Bitcoin):** lev funds -5,273 (-30% OI, 4w -4,405, 94th pct of 3y) · asset mgrs +1,886 (+11% OI, 4w +923, 2nd pct of 3y)
 
