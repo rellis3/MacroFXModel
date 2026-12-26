@@ -160,11 +160,11 @@ export const DATASETS = {
   'state-risk': {
     layer: 3, status: 'shadow', name: 'State: risk appetite (state engine 7 of 11, the pilot; plans/STATE_ENGINES_SPEC.md)', since: '2026-12-21',
     module: 'js/core/stateRisk.js', routes: { core: '/api/core/state-risk', history: '/api/core/state-risk/history' },
-    shape: 'data: { state (risk-on|neutral|risk-off), words[], score R (-2..+2), scale, components[] { id, name, held, value, unit, d, contrib, weight, state, window, asOf, source }, disagree[ids], changed { from, on } | null, windows {id: lookback}, evidence[] { id, verdict, note }, falsifier, construction, strength, coverage, neutralWhy, alarm { level, active, available, flags[], move }, from { dataset, version, direction, score, issue } }. ?date=YYYY-MM-DD: that day\'s saved record. /history?from=&to=: the saved days\' index rows',
-    builtOn: 'in process: risk-state (L1 core, adopted) and nothing else. No maths of its own: the state contract (js/core/stateContract.js) around the core risk state. Saved write-once each London weekday 22:30 to 23:30 (KV core_state_risk_<date>, core_state_risk_index)',
+    shape: 'data: { state (risk-on|neutral|risk-off), words[], score R (-2..+2), scale, components[] { id, name, held, value, unit, d, contrib, weight, state, window, asOf, source }, disagree[ids], changed { from, on } | null, windows {id: lookback}, evidence[] { id, verdict, note }, falsifier, construction, stockBond { held, state (growth-fear|growth-relief|opposite|inflation-fear|inflation-relief|together|no-link), corr, stocksPct, bondsPct, asOf, window, flag, move, lasts }, strength, coverage, neutralWhy, alarm { level, active, available, flags[], move }, from { dataset, version, direction, score, issue } }. ?date=YYYY-MM-DD: that day\'s saved record. /history?from=&to=: the saved days\' index rows',
+    builtOn: 'in process: risk-state (L1 core, adopted), and the 20-day SPY/TLT reading behind the risk flags for the stock-bond line, which sits beside the word and never enters it. No maths of its own: the state contract (js/core/stateContract.js) around the core risk state. Saved write-once each London weekday 22:30 to 23:30 (KV core_state_risk_<date>, core_state_risk_index)',
     oldWays: [],
-    readers: [],
-    findings: ['2026-12-21 SHADOW (owner: "start the state engines build with the risk appetite pilot"): phase 0 of plans/STATE_ENGINES_SPEC.md. Exit test: a week of saved days whose state and score equal the core risk state\'s (quality rule "mirror"). Nothing reads it yet.'],
+    readers: ['js/terminal/stateEnginesView.js'],
+    findings: ['2026-12-21 SHADOW (owner: "start the state engines build with the risk appetite pilot"): phase 0 of plans/STATE_ENGINES_SPEC.md. Exit test: a week of saved days whose state and score equal the core risk state\'s (quality rule "mirror"). Nothing reads it yet.', '2026-12-26 the stock-bond line added (growth fear or inflation fear), and the terminal panel "The state of the market" reads this engine.'],
   },
   'state-horizon': {
     layer: 3, status: 'shadow', name: 'State: signal against noise (state engine 1 of 11; per market)', since: '2026-12-26',

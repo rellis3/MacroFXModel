@@ -14,7 +14,7 @@ import { envelope } from './registry.js';
 import * as Q from './quality.js';
 import { stateData, lastChange } from './stateContract.js';
 
-export const DATASET = 'state-risk', VERSION = 'state-risk-1';
+export const DATASET = 'state-risk', VERSION = 'state-risk-2'   /* 2: the stock-bond line beside the score */;
 export const WORDS = ['risk-on', 'neutral', 'risk-off'];
 
 export const QUALITY = [
@@ -36,18 +36,37 @@ export const EVIDENCE = [
   { id: 'dbp-without-v1', verdict: 'null', note: 'the bias engine (which carries R) added nothing to the desk bias' },
   { id: 'credit-leads-equities', verdict: 'null', note: 'the credit driver does not move before equities' },
   { id: 'vix-inversion', verdict: 'validated', note: 'range, not direction' },
+  { id: 'stock-bond-flip', verdict: 'context', note: 'stocks and bonds moving together: how long it lasts, never what follows' },
 ];
 export const FALSIFIER = 'The word is wrong if the drivers it averages stop describing the same thing: equities and credit pulling opposite ways for more than a few sessions (see disagree), '
-  + 'or stocks and bonds falling together, which this engine cannot show (its drivers are all equity and credit; the stock-bond sign is a planned component).';
+  + 'or stocks and bonds falling together, which the word itself cannot show (its drivers are all equity and credit): read the stockBond line beside it.';
+
+/**
+ * THE STOCK-BOND LINE (owner, 2026-12-26). C.OG's course: stocks down and bonds up = growth fear, the two falling together = inflation fear. It sits BESIDE the
+ * state and never enters the word or the score. The correlation is the site's one number (server _stockBondCorr, 20 daily returns of SPY and TLT); `flag` is the
+ * same +0.3 the risk flags use, mirrored for the opposite case (20 returns: standard error about 0.23, so a smaller number is noise). `move` is a reading
+ * cut-off, not a fitted one: under 1% either way over the window is too small to name a fear. The usual reading of the pattern, not a proof of its cause.
+ */
+export const STOCK_BOND = { flag: 0.3, move: 1, words: ['growth-fear', 'growth-relief', 'opposite', 'inflation-fear', 'inflation-relief', 'together', 'no-link'],
+  window: '20 daily returns of SPY (US shares) and TLT (long US government bonds); each one\'s move over the same 20 days',
+  lasts: { episodes: 71, medianSessions: 5, p75Sessions: 17, sharePct: 17, since: 2008, measuredOn: 'S&P 500 against the 10-year yield, 20-day', from: 'stock-bond-flip' } };
+export function stockBondOf(sb) {
+  const S = STOCK_BOND, base = { window: S.window, flag: S.flag, move: S.move, words: S.words, lasts: S.lasts };
+  if (!sb || !Number.isFinite(sb.corr)) return { ...base, held: false, state: null, why: 'the SPY and TLT closes were not read' };
+  const s = sb.stocksPct, b = sb.bondsPct, side = v => (!Number.isFinite(v) || Math.abs(v) < S.move ? 0 : Math.sign(v)), x = side(s), y = side(b);
+  const state = sb.corr >= S.flag ? (x < 0 && y < 0 ? 'inflation-fear' : x > 0 && y > 0 ? 'inflation-relief' : 'together')
+    : sb.corr <= -S.flag ? (x < 0 && y > 0 ? 'growth-fear' : x > 0 && y < 0 ? 'growth-relief' : 'opposite') : 'no-link';
+  return { ...base, held: true, state, corr: sb.corr, stocksPct: s ?? null, bondsPct: b ?? null, n: sb.n ?? null, asOf: sb.asOf ?? null, source: 'SPY and TLT daily closes (Yahoo), as /api/risk-flags' };
+}
 
 const fin = Number.isFinite;
 const wordOf = d => (!fin(d) ? null : d > 0 ? 'risk-on' : d < 0 ? 'risk-off' : 'neutral');
 
 /**
- * inputs: { riskState: the core risk-state envelope (js/core/riskState.js coreStore), index: the saved days' index rows (may be empty) },
+ * inputs: { riskState: the core risk-state envelope (js/core/riskState.js coreStore), stockBond: the site's 20-day SPY/TLT reading, index: the saved days' index rows (may be empty) },
  * today: the London date (YYYY-MM-DD) -> the state-risk envelope.
  */
-export function coreStore({ riskState = null, index = [] } = {}, now = Date.now(), today = new Date(now).toISOString().slice(0, 10)) {
+export function coreStore({ riskState = null, stockBond = null, index = [] } = {}, now = Date.now(), today = new Date(now).toISOString().slice(0, 10)) {
   const rs = riskState?.data ?? null, comps = rs?.components ?? {};
   const state = rs?.direction ?? null, score = fin(rs?.score) ? rs.score : null;
   const components = COMPONENTS.map(def => {
@@ -61,11 +80,12 @@ export function coreStore({ riskState = null, index = [] } = {}, now = Date.now(
     changed: lastChange(index, today, state),
     windows: Object.fromEntries(COMPONENTS.map(d => [d.id, d.window])), evidence: EVIDENCE, falsifier: FALSIFIER, construction: 'market-prices',
     extra: {
+      stockBond: stockBondOf(stockBond),
       strength: rs?.strength ?? null, coverage: rs?.coverage ?? null, neutralWhy: rs?.neutralWhy ?? null, ...(rs?.withheld ? { withheld: rs.withheld } : {}),
       alarm: rs?.alarm ? { level: rs.alarm.level, active: rs.alarm.active, available: rs.alarm.available, flags: rs.alarm.flags, move: rs.alarm.move,
         note: 'One-sided stress alarms (/api/risk-flags, unchanged): CALM means no alarm, not risk-on.' } : null,
       from: riskState ? { dataset: riskState.dataset, version: riskState.version, direction: rs?.direction ?? null, score: rs?.score ?? null, issue: rs?.issue ?? null } : null,
-      record: { alarm: rs?.alarm?.level ?? null, issueDate: rs?.issue?.date ?? null, coverage: rs?.coverage ?? null },
+      record: { alarm: rs?.alarm?.level ?? null, issueDate: rs?.issue?.date ?? null, coverage: rs?.coverage ?? null, stockBond: fin(stockBond?.corr) ? { state: stockBondOf(stockBond).state, corr: stockBond.corr, asOf: stockBond.asOf ?? null } : null },
     } });
   const inh = riskState?.quality?.status ?? null;
   const quality = Q.summarise({ state: Q.item([

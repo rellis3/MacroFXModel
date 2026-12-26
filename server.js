@@ -23674,8 +23674,8 @@ function _coreStateHorizonStore() {
 }
 async function _coreStateRiskStore() {
   const SR = await import('./js/core/stateRisk.js'), now = Date.now();
-  const [riskState, index] = await Promise.all([_coreRiskStore().catch(() => null), _stateIndex('state-risk')]);
-  return SR.coreStore({ riskState, index }, now, _dpLondonDate(now));
+  const [riskState, flags, index] = await Promise.all([_coreRiskStore().catch(() => null), _stateSafe('risk-flags', computeRiskFlags()), _stateIndex('state-risk')]);
+  return SR.coreStore({ riskState, stockBond: flags?.stockBond ?? null, index }, now, _dpLondonDate(now));
 }
 // Phase 1 (2026-12-21, owner: "build the next four consolidation engines"): each reads core datasets in process and adds no maths of its own.
 const _stateSafe = (k, p) => p.catch(e => { console.warn(`[core-state] ${k}:`, e.message); return null; });
@@ -25565,7 +25565,8 @@ async function _stockBondCorr() {
     if (ps > 0 && pt > 0) { spyRet.push((cs - ps) / ps); tltRet.push((ct - pt) / pt); }
   }
   if (spyRet.length < 15) return null;
-  return { corr: spearman(spyRet, tltRet), n: spyRet.length, asOf: win[win.length - 1] };
+  const over = m => (m.get(win[win.length - 1]).close / m.get(win[0]).close - 1) * 100;   // each one's own move over the same 20 days (state-risk says which fear)
+  return { corr: spearman(spyRet, tltRet), n: spyRet.length, asOf: win[win.length - 1], stocksPct: +over(spyMap).toFixed(2), bondsPct: +over(tltMap).toFixed(2) };
 }
 
 // MOVE index (ICE BofA Treasury option vol, Yahoo ^MOVE) -- the bond market's VIX.
@@ -25666,6 +25667,7 @@ async function computeRiskFlags() {
   const data = {
     computed_at: new Date().toISOString(),
     flags, active, available: known.length, total: flags.length, level,
+    stockBond: sbCorr,   // the reading behind the stock_bond_corr flag, for core state-risk
     move: move ? { ...move, vixRatio: vix ? +(move.level / vix).toFixed(2) : null } : null,
     note: active >= 3 ? `Three or more risk flags active: ${flags.filter(f => f.on).map(f => f.label).join(', ')}. Correlations tend to rise in stress; the lesson's "cut gross exposure" rule is untested here (no Evidence Book entry).`
         : active === 2 ? 'Two risk flags active — risk appetite is fragile, correlations may tighten.'

@@ -1,7 +1,7 @@
 // node js/core/stateRisk.test.mjs
 import assert from 'node:assert/strict';
 import { coreStore as riskStore } from './riskState.js';
-import { coreStore, WORDS, COMPONENTS, EVIDENCE } from './stateRisk.js';
+import { coreStore, WORDS, COMPONENTS, EVIDENCE, STOCK_BOND, stockBondOf } from './stateRisk.js';
 import { checkEnvelope } from './registry.js';
 import { checkState, dayRecord } from './stateContract.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
@@ -64,6 +64,17 @@ assert.equal(e3.data.state, null); assert.equal(e3.data.score, null); assert.equ
 // the day record keeps the alarm tier and the issue date
 const rec = dayRecord(e, '2026-12-02', now);
 assert.equal(rec.alarm, 'CALM'); assert.equal(rec.issueDate, '2026-12-02'); assert.equal(rec.engine, 'state-risk'); assert.equal(rec.state, 'risk-off');
+
+// the stock-bond line: names the fear only when the link is clear and both moves are big enough; never touches the word, the score or disagree
+const sb = (corr, stocksPct, bondsPct) => stockBondOf({ corr, stocksPct, bondsPct, n: 20, asOf: '2026-12-01' }).state;
+assert.equal(sb(-0.7, -4, 3), 'growth-fear'); assert.equal(sb(-0.7, 4, -3), 'growth-relief'); assert.equal(sb(-0.7, 4, 3), 'opposite'); assert.equal(sb(-0.7, -0.5, 3), 'opposite');
+assert.equal(sb(0.3, -4, -3), 'inflation-fear'); assert.equal(sb(0.5, 4, 3), 'inflation-relief'); assert.equal(sb(0.5, -4, 0.2), 'together'); assert.equal(sb(0.29, -4, -3), 'no-link'); assert.equal(sb(-0.29, -4, 3), 'no-link');
+assert.equal(sb(0.5, undefined, undefined), 'together');
+const eS = coreStore({ riskState: rs, stockBond: { corr: 0.5, stocksPct: -4, bondsPct: -3, n: 20, asOf: '2026-12-01' } }, now, '2026-12-02');
+assert.equal(eS.data.stockBond.state, 'inflation-fear'); assert.ok(STOCK_BOND.words.includes(eS.data.stockBond.state)); assert.deepEqual(checkEnvelope(eS), []);
+for (const k of ['state', 'score', 'disagree', 'components']) assert.deepEqual(eS.data[k], e.data[k], k);
+assert.equal(eS.quality.status, e.quality.status); assert.equal(dayRecord(eS, '2026-12-02', now).stockBond.state, 'inflation-fear');
+assert.equal(e.data.stockBond.held, false); assert.equal(e.data.stockBond.state, null); assert.equal(dayRecord(e, '2026-12-02', now).stockBond, null);
 
 // every evidence id is a real Evidence Book entry and its verdict is the ledger's
 const byId = new Map(DESK_EVIDENCE.map(x => [x.id, x]));

@@ -89,7 +89,7 @@ Layer 3 keys. "Fold in" = existing code that becomes a component, unchanged. Eff
 | 4 | `state-liquidity` Liquidity and funding | `js/stateLiquidity.js`, `js/netLiquidity.js`, `js/fundingRead.js`, core `tga`, `/api/xccy-basis`, `/api/liquidity-board` | none: this is consolidation. Net liquidity stays a condition (underpowered as a signal) | S |
 | 5 | `state-rates` Rates and the curve | core `curve`, `curveBoardCore.shapeMove()`, `yieldShapeRegimeCore`, `/api/term-premium`, core `macro-series` (DFII10, T10YIE) | real against breakeven split of each move; forward-rate windows; DV01 per leg; rate-cycle "which markets are behaving" | M |
 | 6 | `state-dollar` Dollar and FX regime | core `ccy-strength`, core `yield-2y`, `/api/carry-vol`, `/api/fx-factors`, `/api/commodity-fx`, `/api/tot-board` | dollar smile side (left, middle, right, with the course's exit condition as the falsifier); dominant driver per currency; slope difference per pair | M |
-| 7 | `state-risk` Risk appetite | core `risk-state` (already the chosen definition), `/api/credit-board`, `/api/cvol` | stock-bond correlation sign as a component; correlation band. Retire the other six ways listed in `riskState.js` | S |
+| 7 | `state-risk` Risk appetite | core `risk-state` (already the chosen definition), `/api/credit-board`, `/api/cvol` | stock-bond correlation sign: **built 2026-12-26** as a line beside the word (`data.stockBond`: growth fear, inflation fear and their reliefs), never inside the score; correlation band still to do. Retire the other six ways listed in `riskState.js` | S |
 | 8 | `state-positioning` Flows and positioning | core `cot`, `js/cotState.js`, `js/positioningIntoEvent.js`, OANDA position book metrics | forced flow (month-end and quarter-end rebalance direction and size from month-to-date returns) | M |
 | 9 | `state-regime` Macro regime | core `macro-regime` (7 pillars), `crossAssetCore.transitionLean()`, `/api/regime`, `/api/rates-regime` | both constructions side by side with a `construction` label and their disagreement; transition flag. "Which model family" waits for its own test | M |
 | 10 | `state-catalyst` Surprise and the calendar | core `event-calendar`, core `surprise-z`, core `catalysts`, `/api/release-scenarios`, `/api/event-odds` | none: consolidation, plus the regime read attached from engine 9 | S |
@@ -99,6 +99,8 @@ Five are consolidation (3, 4, 7, 10, 11), four need some new components (5, 6, 8
 
 `macro-regime` then becomes a reader: each pillar takes its score from the matching engine instead of its own inputs.
 `/api/state` becomes the composer: its banner is the eleven headlines, and its sections link to the engines.
+Until then the desk terminal draws the six built engines, one line each, in Macro > Markets & FX (`js/terminal/stateEnginesView.js`, 2026-12-26). A new engine adds one
+row to its `DEF` list. No combined score: agreement between engines is not shown to mean more (`coherence-conviction`, underpowered).
 
 ## 5. History: the part that makes backtests possible
 

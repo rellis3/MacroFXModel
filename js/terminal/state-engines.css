@@ -1,0 +1,29 @@
+/* js/terminal/state-engines.css: the "State of the market" panel (js/terminal/stateEnginesView.js). Theme variables only. */
+.ste-card{min-width:0}
+.ste-lead{font-size:13px;line-height:1.5;margin:4px 0 8px;max-width:78ch}
+.ste-row{border-top:1px solid var(--line2);font-size:13px}
+.ste-row summary,.ste-off{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(130px,1.2fr) minmax(0,4fr) minmax(84px,.9fr);gap:4px 16px;padding:10px 4px;align-items:start}
+.ste-row summary{cursor:pointer;list-style:none;margin:0}
+.ste-row summary,.ste-off,.ste-in th{font-family:inherit;font-size:13px;font-weight:400;letter-spacing:normal;text-transform:none;color:var(--tx)}
+.ste-row summary::-webkit-details-marker{display:none}
+.ste-row summary:hover{background:var(--bg3)}
+.ste-row summary:focus-visible{outline:2px solid var(--pur2);outline-offset:-2px}
+.ste-row summary>*,.ste-off>*{min-width:0;overflow-wrap:anywhere}
+.ste-q{color:var(--tx2)}
+.ste-q::before{content:"";display:inline-block;border:4px solid transparent;border-left-color:var(--tx3);margin-right:4px}
+.ste-row[open] .ste-q::before{transform:rotate(90deg) translateX(2px)}
+.ste-off .ste-q::before{visibility:hidden}
+.ste-w b{font-size:14.5px;font-weight:700}
+.ste-say{line-height:1.45}
+.ste-off .ste-say{grid-column:2/-1;color:var(--tx3)}
+.ste-sub{display:block;color:var(--tx3);font-size:11px;line-height:1.4}
+.ste-d{color:var(--tx3);font-size:11.5px}
+.ste-old{color:var(--gold)}
+.ste-in{padding:2px 4px 14px 16px;font-size:12.5px;line-height:1.5}
+.ste-in table{border-collapse:collapse;width:100%;max-width:900px}
+.ste-in th{text-align:left;color:var(--tx2);padding:5px 14px 5px 0;vertical-align:top;width:30%}
+.ste-in td{padding:5px 14px 5px 0;vertical-align:top;overflow-wrap:anywhere}
+.ste-in td.ste-d{white-space:nowrap;width:60px}
+.ste-in p{margin:8px 0 0;max-width:92ch;color:var(--tx2)}
+.ste-foot{font-size:11.5px;line-height:1.5;margin:10px 0 0;max-width:100ch}
+@media (max-width:820px){.ste-row summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ste-say{grid-column:1/-1}.ste-row summary .ste-d{grid-column:1/-1}.ste-off{grid-template-columns:minmax(0,1fr)}.ste-off .ste-say{grid-column:1}}

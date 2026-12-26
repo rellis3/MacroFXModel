@@ -1,0 +1,101 @@
+// js/terminal/stateEnginesView.js: draws "The state of the market": one line per state engine on the core (/api/core/state-*, plans/STATE_ENGINES_SPEC.md).
+// Owner, 2026-12-26: an engine panel that shows all the outputs, with Signal or noise as one of them. Nothing is worked out here and NOTHING IS ADDED UP: engines
+// agreeing has not been shown to mean more (coherence-conviction, underpowered), so there is no combined score. Description only.
+import { get as getHorizon, day } from './signalNoiseView.js';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), fin = Number.isFinite;
+const cap = s => { const t = String(s ?? ''); return t.charAt(0).toUpperCase() + t.slice(1); }, low = s => String(s ?? '').toLowerCase();
+const iso = v => (/^\d{4}-\d{2}-\d{2}/.test(String(v ?? '')) ? String(v).slice(0, 10) : null);
+const sg = (v, u = '%') => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}${u}`;
+const list = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+export const ENGINES = ['state-risk', 'state-policy', 'state-liquidity', 'state-catalyst', 'state-vol', 'state-horizon'];
+
+const partsOf = comps => (comps ?? []).map(c => ({ name: c.name, val: c.held === false ? `not held: ${c.why}` : c.reading ?? c.line ?? c.read ?? (fin(c.value) ? (c.unit === '$bn' ? `$${c.value}bn` : `${c.value}${c.unit ? ` ${c.unit}` : ''}`) : ''), state: c.state, asOf: iso(c.asOf), window: c.window }));
+const since = ch => (ch ? `since ${day(ch.on)}, was ${low(ch.from).replace(/-/g, ' ')}` : '');
+
+const SB = {
+  'growth-fear': ['Growth fear', 'shares fell while bonds rose, the usual pattern when the worry is a weaker economy'],
+  'growth-relief': ['Growth relief', 'shares rose while bonds fell, the usual pattern when worry about the economy eases'],
+  opposite: ['Opposite ways', 'on most days one rose as the other fell, but the moves over the window do not point to a fear'],
+  'inflation-fear': ['Inflation fear', 'shares and bonds fell together, the usual pattern when the worry is inflation or higher rates'],
+  'inflation-relief': ['Inflation relief', 'shares and bonds rose together, the usual pattern when worry about inflation or rates eases'],
+  together: ['Moving together', 'shares and bonds went the same way on most days, but the moves over the window do not point to a fear'],
+  'no-link': ['No clear link', 'the daily moves of shares and bonds were not clearly linked'],
+};
+export function stockBondRow(sb) {
+  const q = 'Growth fear or inflation fear';
+  if (!sb?.held || !SB[sb.state]) return { id: 'stock-bond', q, off: sb?.why ?? 'not served yet' };
+  const [word, why] = SB[sb.state], L = sb.lasts, moves = fin(sb.stocksPct) && fin(sb.bondsPct) ? `Shares ${sg(sb.stocksPct)}, long US bonds ${sg(sb.bondsPct)} over 20 days: ` : '';
+  return { id: 'stock-bond', q, word, say: cap(`${moves}${why}.`), asOf: sb.asOf,
+    parts: [{ name: 'How closely they moved', val: `${sb.corr > 0 ? '+' : '−'}${Math.abs(sb.corr).toFixed(2)} (+1 always together, −1 always opposite)`, asOf: sb.asOf, window: sb.window }],
+    note: `Counted as together at +${sb.flag} or more and opposite at −${sb.flag} or less; anything between is too weak to call. A move under ${sb.move}% is too small to name a fear. It is the usual reading of the pattern, not proof of the cause.${L ? ` Since ${L.since}, spells of the two moving the same way (any such reading, not only strong ones) usually lasted about ${L.medianSessions} sessions, and one in four lasted ${L.p75Sessions} or more. What comes after them is not known: too few cases to say.` : ''}` };
+}
+
+const riskRow = e => { const d = e.data, C = Object.fromEntries((d.components ?? []).map(c => [c.id, c]));
+  const by = w => (d.components ?? []).filter(c => c.held && c.state === w).map(c => ({ vixLevel: 'the VIX', vixTerm: 'the VIX curve', credit: 'credit', spxTrend: 'shares' }[c.id] ?? c.name));
+  const bits = ['calm', 'neutral', 'worried'].map((t, i) => [by(d.words?.[i]), t])   // the engine's own word list, in its order
+    .filter(([a]) => a.length).map(([a, t]) => `${list(a)} ${t}`);
+  return { word: d.state ? cap(d.state) : 'Withheld', say: `${cap(bits.join('; '))}.${C.vixLevel?.held ? ` ${C.vixLevel.reading}.` : ''}`, changed: since(d.changed), parts: partsOf(d.components) }; };
+const policyRow = e => { const its = e.data.items ?? [], G = [['priced-to-hike', 'Hike priced'], ['live-hike', 'Hike possible'], ['priced-to-hold', 'Hold priced'], ['live-cut', 'Cut possible'], ['priced-to-cut', 'Cut priced']];
+  const old = its.map(i => ({ n: i.name, d: iso(i.components?.[0]?.asOf) })).filter(x => x.d).sort((a, b) => (a.d < b.d ? -1 : 1));
+  return { word: 'Bank by bank', say: `Next meeting. ${G.map(([w, t]) => [its.filter(i => i.state === w).map(i => i.name), t]).filter(([a]) => a.length).map(([a, t]) => `${t}: ${a.join(', ')}`).join('. ')}.`,
+    asOf: old.at(-1)?.d, warn: old.length && old[0].d < old.at(-1).d ? `${old.filter(x => x.d < old.at(-1).d).map(x => `${x.n} from ${day(x.d)}`).join(', ')}` : '',
+    parts: its.map(i => { const c = i.components?.[0]; return { name: i.name, val: c?.held === false || !c ? `not held${c?.why ? `: ${c.why}` : ''}` : `${c.read}${c.date ? `, meets ${day(c.date)}` : ''}`, asOf: iso(c?.asOf), window: '' }; }) }; };
+const liqSay = d => { const b = (d.components ?? []).find(c => c.id === 'banking'), T = { TIGHT: 'Dollar cash in the system is tighter than usual', NEUTRAL: 'Dollar cash in the system is about normal', EASY: 'Dollar cash in the system is easier than usual' }, R = { STEADY: 'holding steady', EASING: 'easing', TIGHTENING: 'tightening' };
+  return `${T[d.state] ?? 'No reading'}${R[d.trend] ? ` and ${R[d.trend]}` : ''}.${b?.held && b.state ? ` Banks and dollars held abroad: ${low(b.state)}.` : ''}`; };
+const liqRow = e => ({ word: cap(low(e.data.state ?? 'not held')), say: liqSay(e.data), changed: since(e.data.changed), parts: partsOf(e.data.components).map(p => ({ ...p, window: /cut-offs/.test(p.window ?? '') ? 'each figure against its own history' : p.window })) });
+const catRow = (e, now) => { const d = e.data, C = Object.fromEntries((d.components ?? []).map(c => [c.id, c])), to = /held to (\d{4}-\d{2}-\d{2})/.exec(C.next20?.window ?? '')?.[1], today = d.today ?? new Date(now).toISOString().slice(0, 10);
+  const blind = to && to < today, W = { quiet: 'Quiet today', 'release-today': 'Big release today', 'decision-today': 'Rate decision today' };
+  return { word: blind ? 'Not listed yet' : W[d.state] ?? 'Not held', say: `${blind ? `The release calendar held ends on ${day(to)}, so an empty list says nothing yet.` : `${C.next5?.value ?? 0} big events in the next 5 sessions.`} ${C.next20?.decisions ?? 0} central-bank decision${C.next20?.decisions === 1 ? '' : 's'} known in the next 20 sessions.`,
+    parts: partsOf(d.components), note: 'Scheduled events only. It says nothing about surprise headlines.' }; };
+const volRow = e => { const r = (e.data.items ?? []).map(i => ({ n: i.name, c: (i.components ?? []).find(c => c.id === 'richCheap') })).filter(x => x.c?.held && fin(x.c.value)).sort((a, b) => b.c.value - a.c.value);
+  if (r.length < 6) return { off: 'too few markets held' };
+  const say = a => a.map(x => `${x.n} (${Math.round(x.c.value)})`).join(', ');
+  return { word: 'Market by market', say: `Against its own past year, the expected daily move is highest in ${say(r.slice(0, 3))} and lowest in ${say(r.slice(-3).reverse())}.`, asOf: iso(r[0].c.asOf),
+    parts: r.slice(0, 8).concat(r.slice(-8)).filter((x, i, a) => a.indexOf(x) === i).map(x => ({ name: x.n, val: `${Math.round(x.c.value)} out of 100`, asOf: iso(x.c.asOf), window: '' })), note: 'The number is the share of the last 252 days with a smaller expected move than today. The eight highest and eight lowest are listed. It is about size, not direction.' }; };
+const horRow = e => { const r = (e.data.items ?? []).filter(i => i.state).sort((a, b) => b.score - a.score), n = w => r.filter(i => i.state === w).length;
+  if (!r.length) return { off: 'no market read' };
+  const S = { yield: 'yields', dollar: 'the dollar', risk: 'risk mood' };
+  return { word: `${n('driver-led')} of ${r.length} driver-led`, say: `Clearest: ${r.slice(0, 2).map(i => `${i.name}${S[i.lead] ? ` (${S[i.lead]})` : ''}`).join(', ')}. Mostly noise in ${n('noise')}. The full table is below.`, asOf: iso(r.map(i => i.asOf).sort().at(-1)),
+    parts: r.map(i => ({ name: i.name, val: `${i.score.toFixed(1)}, ${Math.round(i.explainedPct)}% explained`, asOf: iso(i.asOf), window: '' })) }; };
+
+const DEF = [['state-risk', 'Risk appetite', riskRow], ['stock-bond'], ['state-policy', 'Central banks', policyRow], ['state-liquidity', 'Cash and funding', liqRow],
+  ['state-catalyst', 'Scheduled events', catRow], ['state-vol', 'Volatility', volRow], ['state-horizon', 'Signal or noise', horRow]];
+/** envs: { dataset: envelope }. One row per engine, in a fixed order; an engine that did not answer keeps its row and says so. */
+export function rowsOf(envs, now = Date.now()) {
+  return DEF.map(([id, q, f]) => {
+    if (id === 'stock-bond') return stockBondRow(envs['state-risk']?.data?.stockBond);
+    const e = envs[id]; if (!e) return { id, q, off: 'loading' };
+    if (!e.data) return { id, q, off: e.error ?? 'did not answer' };
+    try { const r = f(e, now); return { id, q, asOf: iso(e.asOf), ...r, warn: r.warn || (e.stale && id !== 'state-policy' ? 'some inputs are old' : '') }; } catch { return { id, q, off: 'could not be read' }; }
+  });
+}
+function rowHtml(r, open) {
+  if (r.off) return `<div class="ste-row ste-off" data-e="${esc(r.id)}"><span class="ste-q">${esc(r.q)}</span><span class="ste-say">Not read: ${esc(r.off)}.</span></div>`;
+  const parts = (r.parts ?? []).map(p => `<tr><th scope="row">${esc(p.name)}</th><td>${esc(p.val)}${p.window ? `<span class="ste-sub">${esc(p.window)}</span>` : ''}</td><td class="ste-d">${esc(day(p.asOf))}</td></tr>`).join('');
+  return `<details class="ste-row" data-e="${esc(r.id)}"${open?.has(r.id) ? ' open' : ''}><summary><span class="ste-q">${esc(r.q)}</span><span class="ste-w"><b>${esc(r.word)}</b>${r.changed ? `<span class="ste-sub">${esc(r.changed)}</span>` : ''}</span><span class="ste-say">${esc(r.say)}</span><span class="ste-d">to ${esc(day(r.asOf))}${r.warn ? `<span class="ste-sub ste-old">${esc(r.warn)}</span>` : ''}</span></summary>
+<div class="ste-in"><table>${parts}</table>${r.note ? `<p>${esc(r.note)}</p>` : ''}</div></details>`;
+}
+export function panelHtml(envs, { now = Date.now(), open } = {}) {
+  return `<div class="card ste-card"><div class="ch"><span class="lbl">The state of the market</span><span class="r muted">one line per engine</span></div>
+<p class="ste-lead">Each line answers one question about the market. Tap a line to see its parts and their dates.</p>${rowsOf(envs ?? {}, now).map(r => rowHtml(r, open)).join('')}
+<p class="muted ste-foot">The lines are not added into one score: we have not shown that the engines agreeing means anything more. They describe what has happened and do not say what comes next.</p></div>`;
+}
+
+// ── mount: one fetch per engine, shared by every host; signal or noise comes from its own panel's fetch ──
+export const REFRESH_MS = 30 * 60_000;
+let state = { at: 0, envs: {}, p: null };
+const on = id => (typeof globalThis.deskSurfaceOn === 'function' ? globalThis.deskSurfaceOn(id) !== false : true);
+async function getJson(url) { try { const r = await fetch(url, { credentials: 'same-origin' }); return r.ok ? await r.json() : { ok: false, error: `the server answered ${r.status}` }; } catch { return { ok: false, error: 'the server did not answer' }; } }
+export function get() {
+  if (state.at && Date.now() - state.at < REFRESH_MS - 5_000) return Promise.resolve(state.envs);
+  state.p ??= Promise.all(ENGINES.map(async id => { const e = await (id === 'state-horizon' ? getHorizon() : getJson(`/api/core/${id}`)); state.envs = { ...state.envs, [id]: e?.data || !state.envs[id]?.data ? e : state.envs[id] }; fill(); }))
+    .then(() => { state = { at: ENGINES.every(id => state.envs[id]?.data) ? Date.now() : 0, envs: state.envs, p: null }; return state.envs; });
+  return state.p;
+}
+export const inner = (surface, open) => { if (!on(surface)) return ''; if (typeof document !== 'undefined' && !state.at && !state.p) get(); return panelHtml(state.envs, { open }); };
+export function fill() { for (const h of document.querySelectorAll('[data-ste-host]')) h.innerHTML = inner(h.dataset.steHost, new Set([...h.querySelectorAll('details[open]')].map(d => d.dataset.e))); }
+if (typeof document !== 'undefined') {
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'js/terminal/state-engines.css'; document.head.appendChild(l);
+  globalThis.stateEngines = { get, inner, fill }; fill();
+  setInterval(() => { if (!document.hidden && document.querySelector('[data-ste-host]')) get(); }, REFRESH_MS);
+}
