@@ -115,7 +115,7 @@ const BOARD_ALIASES = {
   'panel.macro.fedliq': ['LIQUIDITY', 'RESERVES'], 'panel.macro.nowcasts': ['NOWCAST', 'GDPNOW'], 'panel.macro.carry': ['CARRY'], 'panel.macro.gpr': ['GPR', 'GEOPOLITICS'],
   'panel.macro.fomcstrip': ['FOMC'], 'panel.macro.fiscalauct': ['AUCTIONS', 'FISCAL'], 'panel.macro.creditspreads': ['CREDIT', 'SPREADS'], 'panel.macro.cbboard': ['CBS', 'BANKS'],
   'panel.macro.engines': ['ENGINES'], 'panel.macro.scorecard': ['SCORECARD'], 'panel.macro.termprem': ['TERMPREMIUM', 'ACM'], 'panel.macro.xccy': ['BASIS', 'XCCY'],
-  'panel.macro.rangecoverage': ['RANGES'], 'panel.macro.uncertainty': ['EPU', 'UNCERTAINTY'], 'panel.macro.regime': ['REGIME'], 'panel.macro.fairvalue': ['FAIRVALUE'], 'panel.macro.copper': ['COPPERGOLD', 'GROWTHFEAR'],
+  'panel.macro.signalnoise': ['SIGNAL', 'NOISE', 'SNR'], 'panel.macro.rangecoverage': ['RANGES'], 'panel.macro.uncertainty': ['EPU', 'UNCERTAINTY'], 'panel.macro.regime': ['REGIME'], 'panel.macro.fairvalue': ['FAIRVALUE'], 'panel.macro.copper': ['COPPERGOLD', 'GROWTHFEAR'],
 };
 
 const firstSentence = (t, max = 150) => {

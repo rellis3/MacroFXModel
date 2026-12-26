@@ -166,6 +166,15 @@ export const DATASETS = {
     readers: [],
     findings: ['2026-12-21 SHADOW (owner: "start the state engines build with the risk appetite pilot"): phase 0 of plans/STATE_ENGINES_SPEC.md. Exit test: a week of saved days whose state and score equal the core risk state\'s (quality rule "mirror"). Nothing reads it yet.'],
   },
+  'state-horizon': {
+    layer: 3, status: 'shadow', name: 'State: signal against noise (state engine 1 of 11; per market)', since: '2026-12-26',
+    module: 'js/core/stateHorizon.js', routes: { core: '/api/core/state-horizon', history: '/api/core/state-horizon/history' },
+    shape: 'data: { state null, scope per-item, itemWords (noise|part-led|driver-led), items[] per market { id, name, state, score (explained / left over over 63 sessions), explainedPct, lead, alsoLead (driver ids), ownThird (high|middle|low against the market\'s own past, frozen), cut, lasts, carry, n, from, asOf, ageDays, stale, changed, why, history [[YYYY-MM, share explained]], historyTo, components[] yield|dollar|risk { value (% of the daily movement), corr, link, window, asOf, source } }, headline, luck, carry { month, quarter }, evidence[], falsifier, construction }. ?date= a saved day; /history the saved days',
+    builtOn: 'yield-2y (L1 core store, official daily 2-year yields) and macro-series us10y (L1), OANDA daily closes at 17:00 New York (13 markets, 170 bars, held an hour) and FRED BAA10Y through the core doors. The calculation of the banked study snr-state, held to its own numbers by js/core/stateHorizon.test.mjs. Saved write-once each London weekday 22:30 to 23:30 (KV core_state_horizon_<date>)',
+    oldWays: [],
+    readers: ['Desk terminal Macro > Markets & FX: Signal or noise panel', 'Ask agent (core tool)'],
+    findings: ['2026-12-26 BUILT (owner: "isn\'t the signal noise ratio a value to show which state the market was in?"). Description of the same day only: the driver share carries over (snr-state-drivers, validated in sample); it gives no direction and a big driver move predicts nothing over 2 to 12 months (driver-noise-threshold null). nq-rates is a different figure for the Nasdaq (US rates alone, 120 sessions).'],
+  },
   'state-policy': {
     layer: 3, status: 'shadow', name: 'State: policy and its pricing (state engine 3 of 11; per bank)', since: '2026-12-21',
     module: 'js/core/statePolicy.js', routes: { core: '/api/core/state-policy', history: '/api/core/state-policy/history' },

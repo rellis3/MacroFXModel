@@ -125,7 +125,7 @@ test('server wiring: /api/desk-ask runs the agent, offers web only behind the as
   assert.match(body, /runAskAgent\(/);
   assert.match(body, /task: 'desk-ask'/);
   assert.match(body, /readToggle\('askWeb'\)/);
-  for (const k of Object.keys(CORE_DATASETS)) assert.ok(s.includes(`app.get('/api/core/${k}', _coreStoreRoute(`), `core route for ${k}`);
+  for (const k of Object.keys(CORE_DATASETS)) assert.ok(s.includes(`app.get('/api/core/${k}', _coreStoreRoute(`) || s.includes(`app.get('/api/core/${k}', _coreStateRoute(`), `core route for ${k}`);
 });
 
 test('model router: server tools go on the Anthropic body only, and joinText keeps every text block', async () => {

@@ -44,6 +44,7 @@ export const CORE_DATASETS = {
   'range-pressure': 'BIGGER-DAY SIGNALS: how many of the tested "expect a wider day" findings are on at the last daily closes, each with its reading, date and evidence grade. Size only, never direction. path "line" for the count, "rows" for each',
   'nq-rates': 'how much of the Nasdaq\'s daily moves US rates explain over the last 120 sessions, with its date and a plain regime word (context only; the Nasdaq only, no other index). path "line"',
   'line-touch': 'markets that touched one of the vol engine\'s lines in the last hour, with the chance that the hour after the touch is a big one beside the usual chance (size only, never which way). path "markets.EURUSD", or "markets" for all',
+  'state-horizon': 'SIGNAL AGAINST NOISE per market over the last 63 sessions: how much of its daily moves lined up with 2-year yields, the dollar and risk mood, over how much did not (score above 1 = the drivers led, below 1 = more noise), which driver led and its date. Same-day description only: never direction, never a forecast. path "items"',
   'swing-bias': 'the layered currency ranking that feeds the kept call (an INPUT to bias-call, never the call itself)',
   'swing-book': 'the swing book the kept call is built from (the model book\'s multi-day positions; the call on a market is bias-call)',
   'macro-regime': 'the macro regime classification',
@@ -79,7 +80,7 @@ export const SPECIALISTS = {
     lane: 'volatility, expected ranges and the levels the desk measures', words: ['vol', 'volatility', 'ranges', 'range', 'levels'] },
   calendar: { name: 'Calendar', voice: 'bm_george', analysts: ['events_news', 'macro_economy'], datasets: ['event-calendar', 'catalysts', 'surprise-z', 'macro-series', 'econ-levels'],
     lane: 'the economic calendar, data releases, surprises and the news', words: ['calendar', 'events', 'event', 'data', 'releases', 'earl', 'news'] },
-  markets: { name: 'Markets', voice: 'bm_george', analysts: ['global_market', 'credit_funding'], datasets: ['bias-call', 'risk-state', 'macro-regime', 'ccy-strength', 'catalysts', 'range-pressure', 'nq-rates'],
+  markets: { name: 'Markets', voice: 'bm_george', analysts: ['global_market', 'credit_funding'], datasets: ['bias-call', 'risk-state', 'macro-regime', 'ccy-strength', 'catalysts', 'range-pressure', 'nq-rates', 'state-horizon'],
     lane: 'cross-asset markets: equities, risk appetite, credit and the regime', words: ['markets', 'market', 'mark', 'risk', 'credit'] },
 };
 
