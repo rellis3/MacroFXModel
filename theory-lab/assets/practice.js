@@ -1,6 +1,8 @@
 /* Theory Lab — Practice: one mixed drill a day, plus how well calibrated your calls are.
  *
- *   #pr-drill     today's scenario drill, picked from every lesson's drill by the date (same for
+ *   [data-lv]     the level, kept in localStorage theoryLabPracticeLevel. "First steps" is assets/first-steps.js;
+ *                 the other two deal the lessons' own drills, split by the lesson's level on the hub (lv: b, i, a).
+ *   #pr-drill     today's scenario drill, picked from that level's drills by the date (same for
  *                 everyone on the same day), and "Another drill" for one you haven't done yet.
  *                 Drills come from practice-data.js (+ practice-admin.js for the desk), built by
  *                 js/buildPracticeIndex.mjs. Answers go through vark.js, so they are stored under
@@ -13,7 +15,7 @@
  */
 (function () {
   'use strict';
-  var D = window.TL_DRILLS || [], L = window.TL_LESSONS || {}, V = window.TLVark;
+  var ALL = window.TL_DRILLS || [], D = ALL, L = window.TL_LESSONS || {}, V = window.TLVark;
   var drillBox = document.getElementById('pr-drill'), calBox = document.getElementById('pr-calib'), masBox = document.getElementById('pr-mastery');
   if (!V || !drillBox) return;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -28,7 +30,7 @@
   }
 
   // ── Today's drill ─────────────────────────────────────────────────────────────
-  var today = day(Date.now()), shown = null;
+  var today = day(Date.now()), shown = null, LK = 'theoryLabPracticeLevel';
   function streak() {
     var days = {}, all = V.store();
     Object.keys(all).forEach(function (k) { var d = all[k].d || {}; Object.keys(d).forEach(function (i) { if (d[i] && d[i].at) days[day(d[i].at)] = 1; }); });
@@ -48,7 +50,7 @@
   }
   function paintCount() {
     var s = streak();
-    document.getElementById('pr-count').textContent = done() + ' of ' + D.length + ' drills done' + (s.n ? ' · ' + s.n + '-day streak' : '') + '.';
+    document.getElementById('pr-count').textContent = done() + ' of ' + D.length + ' at this level done' + (s.n ? ' · ' + s.n + '-day streak' : '') + '.';
     paintCalib();
   }
   function another() {
@@ -58,8 +60,22 @@
     render(pool[Math.floor(Math.random() * pool.length)], fresh.length ? 'One you haven\'t done' : 'One you did longest ago');
     drillBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  if (!D.length) drillBox.innerHTML = '<p class="tl-hint">No drills found.</p>';
-  else render(D[hash(today) % D.length], 'Today\'s drill');
+  function level(lv) {
+    var first = lv === 'first' && window.TLFirstSteps;
+    [].forEach.call(document.querySelectorAll('.fs-levels [data-lv]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.lv === lv)); });
+    document.getElementById('pr-drill-h').hidden = document.getElementById('pr-drill-note').hidden = !!first;
+    if (first) { window.TLFirstSteps.mount(drillBox); return; }
+    D = ALL.filter(function (d) { return (d.lv === 'a') === (lv === 'adv'); });
+    if (!D.length) drillBox.innerHTML = '<p class="tl-hint">No drills found.</p>';
+    else render(D[hash(today) % D.length], 'Today\'s drill');
+  }
+  document.querySelector('.fs-levels').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lv]'); if (!b) return;
+    try { localStorage.setItem(LK, b.dataset.lv); } catch (x) { /* private window */ }
+    level(b.dataset.lv);
+  });
+  var lv0 = null; try { lv0 = localStorage.getItem(LK); } catch (x) { /* private window */ }
+  level(lv0 === 'mid' || lv0 === 'adv' ? lv0 : 'first');
 
   // ── Calibration ───────────────────────────────────────────────────────────────
   // Every { c, ok } record: drill calls ('d') and predict-first guesses ('p'), across every lesson.

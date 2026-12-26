@@ -1,5 +1,5 @@
 /* Theory Lab · Practice Lab (practice.html): the strip that links the four practice tools. Terminal tokens only. */
-.tl-pl-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 30px}
+.tl-pl-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 30px}
 .tl-pl-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--tx);text-decoration:none;transition:border-color .15s,transform .1s}
 .tl-pl-card:hover{border-color:var(--pur);color:var(--tx);transform:translateY(-1px)}
 .tl-pl-card:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
@@ -15,3 +15,55 @@
 /* six cards (the admin sees the two desk drills too): three a row */
 .tl-pl-strip:has(>.tl-pl-card:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:900px){.tl-pl-strip:has(>.tl-pl-card:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* First steps, Spot the error, the checklist's switch: the level picker and the one-question card */
+.fs-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.fs-levels.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fs-levels button{font-family:var(--sans);text-align:left;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--tx2);cursor:pointer}
+.fs-levels button:hover{border-color:var(--pur)}
+.fs-levels button[aria-pressed=true]{border-color:var(--pur);background:rgba(var(--purrgb),.18)}
+.fs-levels b{display:block;font-size:15px;font-weight:600;color:var(--tx)}
+.fs-levels span{font-size:13px;color:var(--tx2)}
+.fs-card{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:20px 22px 22px}
+.fs-card p{font-size:16px;line-height:1.55;margin:0 0 12px;color:var(--tx)}
+.fs-top{display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;font-size:13.5px;color:var(--tx2);margin:0 0 14px}
+.fs-dots{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.fs-dots i{display:block;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.fs-dots i.ok{background:var(--up)}
+.fs-dots i.no{background:var(--dn)}
+.fs-dots i.now{box-shadow:0 0 0 2px var(--bg2),0 0 0 4px var(--pur2)}
+.fs-dots button{padding:8px 3px;margin:0;background:none;border:0;cursor:pointer}
+.fs-card .fs-q{font-size:20px;line-height:1.45;font-weight:500;margin:0 0 18px;outline:none;text-wrap:pretty}
+.fs-card .fs-ask{color:var(--tx2)}
+.fs-opts{display:grid;gap:9px}
+.fs-opts button{font:500 16px/1.45 var(--sans);text-align:left;padding:13px 16px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg1);color:var(--tx);cursor:pointer;display:flex;gap:12px}
+.fs-opts button:hover:not(:disabled){border-color:var(--pur)}
+.fs-opts button:disabled{cursor:default;color:var(--tx2)}
+.fs-opts button.ok{border-color:var(--up);color:var(--tx);box-shadow:inset 0 0 0 1px var(--up)}
+.fs-opts button.no{border-color:var(--dn);color:var(--tx);box-shadow:inset 0 0 0 1px var(--dn)}
+.fs-opts button.ok::after,.fs-opts button.no::after{content:"✗";margin-left:auto;font-weight:600;font-size:14px;white-space:nowrap;color:var(--dn)}
+.fs-opts button.ok::after{content:"✓";color:var(--up)}
+.se-lines button.ok::after{content:"Goes wrong here"}
+.se-n{color:var(--tx2);min-width:1ch}
+.fs-why:not(:empty){margin-top:18px}
+.fs-why b.ok{color:var(--up)}
+.fs-why b.no{color:var(--dn)}
+.fs-card .fs-idea{font-weight:600}
+.fs-card .fs-more{font-size:14.5px;color:var(--tx2)}
+.fs-list{margin:0 0 14px 20px;font-size:16px;line-height:1.55}
+.fs-next{font:600 15px var(--sans);padding:12px 20px;min-height:46px;border:0;border-radius:10px;background:var(--pur);color:var(--on-acc);cursor:pointer}
+.fs-levels button:focus-visible,.fs-opts button:focus-visible,.fs-next:focus-visible,.fs-dots button:focus-visible,.fs-record summary:focus-visible,.fs-fold summary:focus-visible{outline:2px solid var(--pur2);outline-offset:2px}
+.fs-record,.fs-fold{border:1px solid var(--line);border-radius:12px;padding:0 18px;margin:0 0 26px}
+.fs-fold{margin:4px 0 14px}
+.fs-record>summary,.fs-fold>summary{cursor:pointer;padding:14px 0;font-weight:600;font-size:15px}
+.fs-record[open],.fs-fold[open]{padding-bottom:18px}
+#pr-drill-note{font-size:15px;font-style:normal;color:var(--tx2);max-width:none}
+.ck-short label{font-size:16px}
+.ck-short .ck-why{font-size:14px;color:var(--tx2)}
+@media (max-width:560px){
+  .fs-levels span{display:none}
+  .fs-levels button{text-align:center;padding:11px 6px}
+  .fs-levels b{font-size:14px}
+  .fs-card{padding:16px}
+  .fs-card .fs-q{font-size:18px}
+  .se-lines button.ok{flex-wrap:wrap}
+}

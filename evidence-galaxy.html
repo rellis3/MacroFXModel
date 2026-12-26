@@ -705,5 +705,6 @@ function startSky() {
   window.__galaxy = { ready: true, screenOf: i => { const s = L.stars[i]; const p = toScreen(s.x, s.y, s.z); return p ? [p[0], p[1]] : null; }, state, settle: () => { cam.t.copy(goal.t); cam.th = goal.th; cam.ph = goal.ph; cam.d = goal.d; placeCamera(); } };
 }
 </script>
+<script src="/js/learn/guide.js" data-guide="evidence-galaxy"></script>
 </body>
 </html>

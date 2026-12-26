@@ -6,19 +6,28 @@
 <title>Spot the Error — Theory Lab — MacroFX</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theory.css">
+<link rel="stylesheet" href="assets/practice-lab.css?v=3">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
-<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, startup: { typeset: false } }; // the maths starts hidden: typeset when first shown
+</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
 </head>
 <body>
 <div id="page">
   <div class="tl-crumb"><a href="index.html">Theory Lab</a> · <a href="practice.html">Practice Lab</a> · Spot the error</div>
   <div class="tl-hub-hero">
-    <div class="tl-kicker">Check the working, not the conclusion</div>
+    <div class="tl-kicker">Check the working</div>
     <h1>Spot the Error</h1>
-    <p>Every excerpt below was once printed in a Theory Lab lesson, and every one was wrong. Each was caught in October 2026 by redoing the arithmetic, and each lesson now carries the corrected version. Most of them looked fine at a glance: the totals added up, the conclusion was right, the chart had the right shape. That is exactly how a broken model survives into production.</p>
-    <div class="tl-callout"><strong>How to use this page.</strong> Read the excerpt, find what is wrong, and type it in the box before you open the answer. A hint sits under each one if you are stuck. Then grade yourself. Checking a number you were handed, with a pencil and two minutes, is the cheapest risk control there is.</div>
+    <p>Someone explains their sums in four lines, and one line goes wrong. Find it before it costs them money.</p>
   </div>
+  <div class="fs-levels two" role="group" aria-label="Choose a level">
+    <button type="button" data-lv="easy" aria-pressed="true"><b>Tap the wrong line</b><span>Twelve short ones, simple sums only</span></button>
+    <button type="button" data-lv="adv" aria-pressed="false"><b>Advanced</b><span>Real mistakes this lab once printed</span></button>
+  </div>
+  <div id="se-game"></div>
+
+  <div id="se-adv" hidden>
+  <p>Each excerpt below was printed in a Theory Lab lesson and was wrong. All were caught in October 2026 by redoing the sums, and the lessons now carry the corrected version. Find the mistake, type it in the box, then open the answer and mark yourself.</p>
 
   <h2>1. Three eigenvalues that add up</h2>
   <div class="tl-box">
@@ -118,8 +127,26 @@
 
   <div class="tl-callout"><strong>The pattern.</strong> None of these was a conceptual mistake. Every one was a transcription, a dropped term, a sign or a mirrored axis, sitting under a conclusion that read correctly. The habits that catch them are small: check a second invariant, recompute the middle step, estimate the size first, read the axes, ask which way a rule pushes your position.</div>
 
+  </div>
+
   <div class="tl-footer-nav"><a href="practice.html">← Practice</a><a href="hub.html">Theory Lab hub →</a></div>
 </div>
+<script src="assets/spot-error.js?v=1"></script>
+<script>
+(function () {
+  var g = document.getElementById('se-game'), a = document.getElementById('se-adv'), set = false;
+  function typeset() { if (set || a.hidden || !window.MathJax || !MathJax.typesetPromise) return; set = true; MathJax.typesetPromise([a]).catch(function () {}); }
+  function show(lv) {
+    var adv = lv === 'adv'; g.hidden = adv; a.hidden = !adv;
+    [].forEach.call(document.querySelectorAll('.fs-levels [data-lv]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.lv === lv)); });
+    history.replaceState(null, '', adv ? '#advanced' : location.pathname);
+    typeset();
+  }
+  document.querySelector('.fs-levels').addEventListener('click', function (e) { var b = e.target.closest('[data-lv]'); if (b) show(b.dataset.lv); });
+  document.getElementById('MathJax-script').addEventListener('load', function () { (window.MathJax && MathJax.startup && MathJax.startup.promise || Promise.resolve()).then(typeset); });
+  if (location.hash === '#advanced') show('adv');
+})();
+</script>
 <script src="assets/tts.js?v=6" defer></script>
 <script src="assets/vark.js?v=2" defer></script>
 </body>

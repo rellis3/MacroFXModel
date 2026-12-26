@@ -59,6 +59,8 @@ a.card:hover,.card:has(>a.hit:hover){border-color:var(--press);transform:transla
 .cb{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column}
 .cb h3{font-size:16.5px;font-weight:600;margin:0 0 3px;line-height:1.35}
 .cb p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.45}
+.lv{font-size:13px;color:var(--mute);margin-bottom:4px}
+.lv.easy{color:var(--up)}
 .state{margin-top:auto;padding-top:11px;font-size:13.5px;color:var(--mute)}
 .state.seen{color:var(--up)}
 .sw{display:none;position:relative;z-index:2;border-top:1px solid var(--line);padding:12px 16px;background:#0b1024;font-size:14px;color:var(--mute);gap:12px;align-items:flex-start}
@@ -214,7 +216,7 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
     else if (i.id === 'lessons' && P) { var all = Object.keys(P.lessons), n = doneIn(all, rec); state = '<div class="state' + (n ? ' seen' : '') + '">' + (n ? n + ' of ' + all.length + ' finished' : all.length + ' lessons on the routes below') + '</div>'; }
     else if (opened[i.id]) state = '<div class="state seen">Opened</div>';
     return '<article class="card' + (D.role === 'owner' && !i.on ? ' off' : '') + '">' + (i.href ? '<a class="hit" href="' + esc(i.href) + '" data-open="' + esc(i.id) + '" aria-label="' + esc(i.title) + '"></a>' : '') +
-      art(i.art) + '<div class="cb"><h3>' + esc(i.title) + '</h3><p>' + esc(i.blurb) + '</p>' + state + '</div>' + sw(i) + '</article>';
+      art(i.art) + '<div class="cb">' + (i.level ? '<span class="lv' + (i.level === 'Easy start' ? ' easy' : '') + '">' + esc(i.level) + '</span>' : '') + '<h3>' + esc(i.title) + '</h3><p>' + esc(i.blurb) + '</p>' + state + '</div>' + sw(i) + '</article>';
   }
 
   function routes(rec) {

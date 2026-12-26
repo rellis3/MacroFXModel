@@ -1,7 +1,7 @@
 // js/learnHub.test.mjs: node js/learnHub.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { ITEMS, TRACKS, hubFor, cleanSwitches, isOn, itemAt, pagePath, isMainZone, assetsOf, learnerPage, switchable } from './learnHub.js';
+import { ITEMS, TRACKS, LEVELS, hubFor, cleanSwitches, isOn, itemAt, pagePath, isMainZone, assetsOf, learnerPage, switchable } from './learnHub.js';
 const root = new URL('../', import.meta.url), read = f => { try { return fs.readFileSync(new URL('.' + f, root), 'utf8'); } catch { return null; } };
 let n = 0; const t = (name, f) => { f(); n++; console.log('ok', name); };
 const id = x => ITEMS.find(i => i.id === x);
@@ -16,6 +16,10 @@ t('every item is on a track, unique, and its page exists', () => {
   }
 });
 t('every item has a drawing on the page', () => { const h = read('/education-terminal.html'); for (const i of ITEMS) assert.match(h, new RegExp(`\\n    ${i.art}: function`), i.art); });
+t('every built item says how hard it is, and a learner is told', () => {
+  for (const i of ITEMS) if (!i.idea) assert.ok(LEVELS[i.level], i.id);
+  for (const i of hubFor('learner', {}).items) assert.ok(Object.values(LEVELS).includes(i.level), i.id);
+});
 t('a learner starts with Theory Lab pages only, and never the owner notes', () => {
   const h = hubFor('learner', {});
   assert.ok(h.items.length > 8 && h.items.every(i => i.href.startsWith('/theory-lab/')));

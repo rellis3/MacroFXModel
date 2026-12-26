@@ -17,7 +17,10 @@
   var b = document.createElement('a');
   b.id = 'learnBack'; b.href = '/education-terminal.html'; b.textContent = '← Education Terminal';
   b.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:2147483000;padding:11px 16px;border-radius:9px;background:#18203f;border:1px solid #3a4677;color:#eef0fb;font:600 14px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.4)';
-  if (!document.querySelector('[data-hub-back]')) document.body.appendChild(b);   // a page with its own way back keeps it
+  // A page with its own way back keeps it. A page with a top bar gets the link there: floating, it covered the play controls on The Morning, Live.
+  var bar = document.querySelector('.hdr');
+  if (bar) b.style.cssText = 'padding:7px 11px;border-radius:8px;background:#18203f;border:1px solid #3a4677;color:#eef0fb;font:600 13px Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap;pointer-events:auto';
+  if (!document.querySelector('[data-hub-back]')) { if (bar) bar.insertBefore(b, bar.firstChild); else document.body.appendChild(b); }
   sweep();
   var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(sweep, 120); }).observe(document.body, { childList: true, subtree: true });
 })();

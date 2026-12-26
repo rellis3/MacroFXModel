@@ -107,7 +107,8 @@
   @media (max-width:980px){ .focus{display:none} }
   .err{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:var(--bg);padding:24px;text-align:center}
   .err.on{display:flex}
-  @media (max-width:980px){ .rail{display:none} .clock{top:44px} .note{display:none} }
+  @media (max-width:980px){ .rail{display:none} .clock{top:140px} .note{display:none} }
+  @media (max-width:560px){ .clock{top:186px} }
 </style>
 </head>
 <body>
@@ -730,7 +731,7 @@ function tick(now) {
   if (d && ST.i >= 0) {
     const s = d.shots[ST.i];
     ST.rt += rdt * (ST.playing ? ST.speed : 1);
-    if (ST.playing) {
+    if (ST.playing && !document.querySelector('dialog[open]')) {   // the clock waits while someone reads the guide (js/learn/guide.js)
       ST.t += dt * ST.speed;
       if (ST.t > s.dwell) {
         if (ST.i < d.shots.length - 1) goTo(ST.i + 1);
@@ -854,5 +855,6 @@ try { window.__ST = ST; window.__CAM = CAM; window.__MON = MON; } catch (e) { /*
   $('#pick-act').onchange = () => load($('#pick-date').value, $('#pick-act').value);
 })();
 </script>
+<script src="/js/learn/guide.js" data-guide="morning-sim"></script>
 </body>
 </html>

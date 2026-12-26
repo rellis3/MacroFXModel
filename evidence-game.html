@@ -172,10 +172,9 @@
 <!-- ───────────────────────── PLAY ───────────────────────── -->
 <div id="view-play">
   <div class="wrap" id="intro">
-    <div class="kicker">Research judgement, drilled</div>
-    <div class="lede">You cannot learn from a null you were simply told about.</div>
-    <p class="dek">Every card below is a real study this desk pre-registered and ran. You get the claim <b>as it was written before the answer existed</b>, the sample it was tested on, and the bar it had to clear. You do not get the result. Call the verdict, say how sure you are, and then the whole entry opens: what was found, how it may be quoted, and what it changed.</p>
-    <p class="dek">The verdict is held on the server until you commit, so it is not in this page or in the network tab before your call. Research judgement is the scarcest skill on a desk and the only way to build it is to feel the pull of a plausible claim and then be marked.</p>
+    <div class="kicker">Would you have believed it?</div>
+    <div class="lede">Guess how a real test turned out.</div>
+    <p class="dek">Each card is a trading idea this desk really tested. You see the idea, the data and the pass mark, all <b>written down before anyone knew the answer</b>. Pick how you think it came out and say how sure you are. Then the result opens.</p>
     <div class="bench" id="bench">Loading the deck…</div>
     <div class="rule"></div>
   </div>
@@ -227,10 +226,10 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const pct = (v, d = 0) => v == null ? '—' : (v * 100).toFixed(d) + '%';
 
 const VERD = {
-  validated:    { label: 'Validated',    hint: 'Pre-registered, passed, interval clear of zero.' },
-  null:         { label: 'Null',         hint: 'Tested, nothing found — and the design could have found it.' },
-  underpowered: { label: 'Underpowered', hint: 'Only a far bigger effect could have shown up. Rules out a large one; silent on a small one.' },
-  context:      { label: 'Context',      hint: 'A base rate or a description. No claim of prediction.' },
+  validated:    { label: 'Validated',    hint: 'It passed, by the mark set beforehand.' },
+  null:         { label: 'Null',         hint: 'A fair test, and nothing there.' },
+  underpowered: { label: 'Underpowered', hint: 'Not enough data to tell either way.' },
+  context:      { label: 'Context',      hint: 'It describes a market. It does not predict.' },
 };
 const ORDER = ['validated', 'null', 'underpowered', 'context'];
 
@@ -274,7 +273,7 @@ async function load(mode = state.mode, domain = null) {
 function renderBench() {
   const b = state.bench;
   if (!b) return;
-  $('#bench').innerHTML = 'Name the benchmark before you score yourself. Of the <b class="num">' + b.n + '</b> playable cards, '
+  $('#bench').innerHTML = 'The score to beat: of the <b class="num">' + b.n + '</b> playable cards, '
     + '<b class="num">' + pct(b.share.null) + '</b> are null, <b class="num">' + pct(b.share.underpowered) + '</b> underpowered, '
     + '<b class="num">' + pct(b.share.validated) + '</b> validated and <b class="num">' + pct(b.share.context) + '</b> context. '
     + 'So answering <b>"' + b.commonest + '"</b> to everything scores <b class="num">' + pct(b.alwaysSame) + '</b> &mdash; that is the line to beat, not zero.';
@@ -474,5 +473,6 @@ document.addEventListener('keydown', e => {
 
 load('daily').catch(e => { $('#stage').innerHTML = '<p class="empty">Could not deal a hand: ' + esc(e.message) + '</p>'; });
 </script>
+<script src="/js/learn/guide.js" data-guide="evidence-game"></script>
 </body>
 </html>
