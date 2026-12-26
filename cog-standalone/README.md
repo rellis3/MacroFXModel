@@ -47,6 +47,11 @@ Optional env var on this service: `MAIN_APP_URL` (default `https://macrofxmodel-
 On the main app, `HELIX_PODCAST_PUBLIC_BASE` (default this service's Railway domain) sets the host the
 main app's own feed names; this service rewrites it to its own host anyway.
 
+The page (`podcast.html`, 2026-12-26) wears the desk terminal's default colours and shows one view at a time (Listen, Episodes, Shows,
+Hosts, Schedule, and one episode at `/podcast?ep=<id>`) over a player bar that keeps playing between them. Artwork and the hosts' portraits
+are inline SVG in the page: a new subject is a line in `DRAW` / `SUBJECT`, a new host a `<symbol id="av-Name">` (without one, an initial).
+Bios, shows and the schedule come from the main app (`js/jarvis/helixPodcastPublic.js`), so they are edited there.
+
 `server.test.mjs` checks the allow-list (everything else 404s and never reaches the main app) and the proxies.
 
 ## Required env vars

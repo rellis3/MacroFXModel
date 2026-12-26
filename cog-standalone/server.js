@@ -254,6 +254,12 @@ function cleanShows(j) {
   return (Array.isArray(j && j.shows) ? j.shows : []).slice(0, 20).filter(x => x && x.part).map(x => ({ part: s(x.part, 24), label: s(x.label, 40), line: s(x.line, 300), for: s(x.for, 200),
     hosts: (Array.isArray(x.hosts) ? x.hosts : []).slice(0, 6).map(h => ({ name: s(h && h.name, 24), role: s(h && h.role, 40), bio: s(h && h.bio, 240) })) }));
 }
+/** When each show comes out (2026-12-26: the main app sent it and this proxy dropped it, so the page never had a schedule). A private show never goes out. */
+function cleanSchedule(j) {
+  const day = d => Number.isInteger(d) && d >= 1 && d <= 7;
+  return (Array.isArray(j && j.schedule) ? j.schedule : []).slice(0, 20).filter(r => r && r.part && !r.private).map(r => ({ part: String(r.part).slice(0, 24), label: String(r.label || '').slice(0, 40),
+    ...(day(r.day) ? { day: r.day } : {}), ...(Array.isArray(r.days) ? { days: r.days.filter(day).slice(0, 7) } : {}), ...(/^\d\d:\d\d$/.test(r.time || '') ? { time: r.time } : {}), ...(r.when ? { when: String(r.when).slice(0, 120) } : {}) }));
+}
 function cleanEpisodes(j) {
   const rows = Array.isArray(j && j.episodes) ? j.episodes : [];
   return rows.filter(e => e && EP_ID.test(String(e.id || '')) && Number.isFinite(Date.parse(e.at || ''))).slice(0, 120).map(e => ({
@@ -272,9 +278,9 @@ app.get('/api/podcast/episodes', async (_req, res) => {
     const episodes = await cached('episodes', 60_000, async () => {
       const r = await upstream('episodes'); if (!r.ok) throw new Error(`upstream ${r.status}`);
       const j = await r.json();
-      return { episodes: cleanEpisodes(j), shows: cleanShows(j) };
+      return { episodes: cleanEpisodes(j), shows: cleanShows(j), schedule: cleanSchedule(j) };
     });
-    res.set('Cache-Control', 'public, max-age=60').json({ ok: true, shows: episodes.shows, episodes: episodes.episodes });
+    res.set('Cache-Control', 'public, max-age=60').json({ ok: true, shows: episodes.shows, schedule: episodes.schedule, episodes: episodes.episodes });
   } catch (e) { res.status(502).json({ ok: false, error: 'the episode list is not available right now' }); }
 });
 
