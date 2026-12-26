@@ -71,6 +71,22 @@
  ],
  "cards": [
   {
+   "id": "same-day-iv-range-forward",
+   "programme": "Vol term structure",
+   "column": "forward",
+   "title": "Same-day option price as an extra read on today's range",
+   "theory": "An option expiring today is the market's own price for today's move, so it should know about big days our 30-day figure smooths over",
+   "why": "Decide whether a morning update to the range read is worth building",
+   "objective": "Cut in range-forecast error on nine markets, on top of the live line, 30-day implied vol and US news flags",
+   "steps": [
+    "Exploratory look to 22 Dec: +5.2% [-0.4, +9.9] with every correction in, 55 sessions",
+    "Plan and scoring code frozen 26 Dec; live lines unchanged",
+    "Scored once: 200 new sessions from 28 Dec, on or after 1 Oct 2027"
+   ],
+   "outcome": "Waiting for new sessions",
+   "verdict": ""
+  },
+  {
    "id": "market-drivers",
    "programme": "Macro",
    "column": "done",
