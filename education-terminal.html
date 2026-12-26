@@ -229,8 +229,15 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
     if (D.role !== 'owner' || i.idea) return '';
     if (i.lock) return '<div class="sw"><span class="w"><strong>Not shown to learners</strong>' + esc(i.lock) + '.</span></div>';
     return '<div class="sw"><span class="w"><strong>' + (i.on ? 'On for learners' : 'Off for learners') + '</strong>' + esc(i.warn || '') + '</span>' +
-      (D.canSwitch ? '<button role="switch" aria-checked="' + !!i.on + '" aria-label="' + esc(i.title) + ' for learners" data-sw="' + esc(i.id) + '"></button>' : '') + '</div>';
+      (D.canSwitch ? '<button role="switch" aria-checked="' + !!i.on + '" aria-label="' + esc(i.title) + ' for learners" data-sw="' + esc(i.id) + '"></button>' : '') + '</div>' + (i.parts || []).map(function (p) { return part(p, i.on); }).join('');
   }
+  // One set of lessons inside the Theory Lab, on its own row: its own switch, or why it stays with the owner.
+  function part(p, open) {
+    var state = p.lock ? 'not shown to learners' : !open ? 'off while the Theory Lab is off' : p.on ? 'on for learners' : 'off for learners';
+    return '<div class="sw"><span class="w"><strong>' + esc(p.title) + ': ' + state + '</strong>' + esc(p.lock ? p.lock + '.' : p.blurb) + '</span>' +
+      (!p.lock && D.canSwitch ? '<button role="switch" aria-checked="' + !!p.on + '" aria-label="' + esc(p.title) + ' for learners" data-sw="' + esc(p.id) + '"' + (open ? '' : ' disabled') + '></button>' : '') + '</div>';
+  }
+  var flat = function () { return D.items.reduce(function (a, i) { return a.concat(i, i.parts || []); }, []); };
 
   function card(i, rec, opened) {
     var state = '';
@@ -247,7 +254,7 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
     $('bAcc').setAttribute('aria-pressed', editing); $('bPrev').setAttribute('aria-pressed', preview);
     $('go').innerHTML = continueBar(rec);
     if (D.role === 'owner') {
-      var can = D.items.filter(function (i) { return !i.lock && !i.idea; }), on = can.filter(function (i) { return i.on; }).length;
+      var can = flat().filter(function (i) { return !i.lock && !i.idea; }), on = can.filter(function (i) { return i.on; }).length;
       $('accLine').textContent = 'The education login can open ' + on + ' of ' + can.length + ' items.' + (D.canSwitch ? '' : ' Sign in with your main login to change them.');
     }
     var n = 0;
@@ -266,7 +273,7 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
     var o = ev.target.closest('[data-open]');
     if (o) { var m = get('learnHubOpened', {}); m[o.dataset.open] = Date.now(); try { localStorage.setItem('learnHubOpened', JSON.stringify(m)); } catch (e) {} return; }
     var b = ev.target.closest('[data-sw]'); if (!b) return;
-    var id = b.dataset.sw, it = D.items.filter(function (i) { return i.id === id; })[0], want = !it.on, body = {}; body[id] = want;
+    var id = b.dataset.sw, it = flat().filter(function (i) { return i.id === id; })[0], want = !it.on, body = {}; body[id] = want;
     b.disabled = true;
     fetch('/api/learn-hub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return { error: 'the server answered ' + r.status }; }); })

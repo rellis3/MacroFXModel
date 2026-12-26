@@ -297,6 +297,7 @@ import { EVIDENCE_AUDIT as _EVIDENCE_AUDIT } from './js/evidenceAudit.js';
 import { DESK_EVIDENCE as _DESK_EVIDENCE, evidenceForPrompt as _evidenceForPrompt, evidenceBrief as _evidenceBrief, lessonSafe as _lessonSafe } from './js/deskEvidence.js';
 import { stripDesk as _stripDesk } from './js/deskStrip.js';
 import { normaliseTheoryLabPath } from './js/theoryLabUrl.js';
+import * as _learnClasses from './js/learnClasses.js';
 import { buildEodReviewPrompt } from './js/eodReview.js';
 import { scoreRelease as _scoreRelease, HEADLINE_INSTRUMENT as _NEWS_HEADLINE } from './js/newsOutcome.js';
 // the equity half of the board, summarised server-side for today.html (see /api/wider-market)
@@ -1096,11 +1097,13 @@ function stripMicroEducationUI(html, isHub) {
 // voice talking it through while the whiteboard draws (theory-lab/class/<slug>.json + audio). Built by
 // education/tools/build_class.py, which also adds or removes each lesson's "Watch the class" link
 // (between <!-- CLASS:START/END --> markers) as classes are added or deleted.
-// HIDE_CLASS_EDUCATION DEFAULTS TO HIDDEN (owner 2026-11-28): the admin education session always sees
-// the classes; everyone else only once HIDE_CLASS_EDUCATION=0 is set on Railway. The hide is REAL, the
-// HIDE_DRILL_PRACTICE pattern: the page and its class files 404 and the links are stripped server-side.
-// Not gated on AUTH_ENABLED (with no passwords nobody is admin, so local runs show the shared version).
-const HIDE_CLASS_EDUCATION = (process.env.HIDE_CLASS_EDUCATION ?? '1') !== '0';
+// Who gets them (owner 2026-12-26, js/learnClasses.js holds the rules): the owner has every class. A learner (the shared
+// education login) has the Theory Lab ones only, with the parts about the desk's own tests cut, while the Education
+// Terminal's "Classes" switch is on. The owner's own lessons (action-*) are never served to a learner, and the
+// institutional ones only when HIDE_INSTITUTIONAL_METHODS=0. HIDE_CLASS_EDUCATION=1 on Railway hides all of them from
+// learners whatever the switch says. Hidden is REAL: the files 404 and the links are stripped server-side.
+const HIDE_CLASS_EDUCATION = (process.env.HIDE_CLASS_EDUCATION ?? '0') !== '0';
+const _classesOff = req => HIDE_CLASS_EDUCATION || !!req._learnClassesOff;   // for a non-admin; the flag is set by the Education Terminal's gate
 const CLASS_PAGE_RE = /^\/theory-lab\/class(?:\.html$|\/)/;
 const CLASS_BLOCK_RE = /<!-- CLASS:START -->[\s\S]*?<!-- CLASS:END -->\n?/g;
 
@@ -49742,6 +49745,7 @@ app.use(async (req, res, next) => {
     const item = _learn.itemAt(p);
     if (!item && !/^\/(?:js|css)\//.test(p)) return next();
     const saved = await _learnSwitches(), on = _learn.ITEMS.filter(i => i.at?.length && _learn.isOn(i, saved));
+    req._learnClassesOff = !on.some(i => i.id === 'classes');
     if (item && !on.includes(item)) {
       if (_learn.isMainZone(item)) return next();   // a dashboard page that is off: the ordinary login, as before
       return res.status(404).type('html').send(_LEARN_404);
@@ -49763,6 +49767,14 @@ app.use(requireAuth);
 // express.static's `extensions: ['html']` would otherwise serve it raw, skipping the desk strip, the
 // admin-only 404s and the micro-UI strip, which are all keyed on the ".html" path.
 app.use((req, res, next) => {
+  // An odd spelling (%61ction-, a doubled slash, "..") is put into its one plain form first: express.static would decode it after the rules had missed it.
+  if (/%|\/\/|\\|\/\.{1,2}(?:\/|$)/.test(req.path) && !isEducationAdmin(req)) {
+    const plain = _learn.pagePath(req.path);
+    if (plain == null ? /theory-lab/i.test(req.path) : /^\/theory-lab\//i.test(plain)) {
+      if (plain == null) return res.status(404).type('html').send('<!doctype html><title>Not Found</title><p>Not found.</p>');
+      req.url = encodeURI(plain) + req.url.slice(req.path.length);
+    }
+  }
   const n = normaliseTheoryLabPath(req.path);
   if (!n) return next();
   const rest = req.url.slice(req.path.length);   // the query string, if any
@@ -49804,7 +49816,7 @@ function educationPageTransforms(req, html, isHub) {
 
   if (HIDE_DESK_EDUCATION && !isAdmin) html = _stripDesk(html);
 
-  if (HIDE_CLASS_EDUCATION && !isAdmin) html = html.replace(CLASS_BLOCK_RE, '');
+  if (!isAdmin && _classesOff(req)) html = html.replace(CLASS_BLOCK_RE, '');
 
   if (isHub && AUTH_ENABLED) {
     html = html.replace(HUB_CRUMB_RE, HUB_CRUMB_WITH_LOGOUT);
@@ -49812,18 +49824,40 @@ function educationPageTransforms(req, html, isHub) {
   return html;
 }
 
-// Classes hidden (see HIDE_CLASS_EDUCATION): class.html and theory-lab/class/* (scripts, timings, audio)
-// 404 for everyone but the admin. Before the desk handler below, which answers every page for a non-admin.
-if (HIDE_CLASS_EDUCATION) {
-  app.get(CLASS_PAGE_RE, (req, res, next) => {
-    if (isEducationAdmin(req)) return next();
-    res.status(404).type('html').send('<!doctype html><title>Not Found</title><p>Not found.</p>');
-  });
-}
+// The class gate, for everyone but the admin (rules: js/learnClasses.js). Off: the page and every class file 404. On: the list, a script or its
+// timings go out cut to the learner's version, the audio falls through to the route below, and any other path under theory-lab/class/ is a 404.
+// Before the desk handler below, which answers every page for a non-admin.
+const _LEARN_CLASS_OPTS = { institutional: !HIDE_INSTITUTIONAL_METHODS };
+const _classJson = async f => { try { return JSON.parse(await fs.promises.readFile(path.join(__dirname, 'theory-lab', 'class', f), 'utf8')); } catch { return null; } };
+let _learnClassIndex = null;   // the cut lengths need every script once; the files only change with a deploy
+const _learnClassList = () => (_learnClassIndex ??= (async () => {
+  const ix = await _classJson('index.json'), mins = new Map();
+  for (const c of ix?.classes ?? []) {
+    if (!_learnClasses.learnerMay(c.slug, _LEARN_CLASS_OPTS)) continue;
+    const cls = await _classJson(c.slug + '.json'), tm = cls && _learnClasses.learnerTiming(cls, await _classJson(c.slug + '.timing.json'));
+    if (tm) mins.set(c.slug, _learnClasses.minutesOf(tm));
+  }
+  return _learnClasses.learnerIndex(ix, _LEARN_CLASS_OPTS, slug => mins.get(slug));
+})().catch(e => { _learnClassIndex = null; throw e; }));
+app.get(CLASS_PAGE_RE, async (req, res, next) => {
+  if (isEducationAdmin(req)) return next();
+  const gone = () => res.status(404).type('html').send('<!doctype html><title>Not Found</title><p>Not found.</p>');
+  try {
+    if (_classesOff(req)) return gone();
+    if (req.path === '/theory-lab/class.html') return next();
+    const f = _learnClasses.classFile(req.path);
+    if (!f || (f.slug && !_learnClasses.learnerMay(f.slug, _LEARN_CLASS_OPTS))) return gone();
+    if (f.kind === 'audio') return next();
+    const cls = f.slug ? await _classJson(f.slug + '.json') : null;
+    const out = f.kind === 'index' ? await _learnClassList() : !cls ? null : f.kind === 'script' ? _learnClasses.learnerClass(cls)
+      : _learnClasses.learnerTiming(cls, await _classJson(f.slug + '.timing.json'));
+    return out ? res.set('Cache-Control', 'private, no-cache').json(out) : gone();
+  } catch (e) { next(e); }
+});
 
 // Class narration (theory-lab/class/audio/<slug>.m4a) is not in git or the image: it is streamed from R2 with Range
 // passed through (js/classAudio.js), unless the file exists locally. Registered AFTER the class gate above, so a
-// non-admin still gets its 404 while classes are hidden.
+// non-admin still gets its 404 for a class they may not have.
 app.get(CLASS_AUDIO_RE, makeClassAudioHandler({
   root: __dirname, getObjectStream: _r2GetObjectStream, headObject: _r2HeadObject, noteBytes: _egressNoteBytes,
 }));
@@ -49868,7 +49902,7 @@ if (HIDE_MICRO_EDUCATION || HIDE_DRILL_PRACTICE || HIDE_CLASS_EDUCATION || AUTH_
     const isHub = THEORY_LAB_ENTRY_RE.test(req.path);
     // Nothing to transform on a lesson page unless a hide feature is on. The drill
     // strip only ever touches the hub, so it is not part of this test.
-    if (!isHub && !HIDE_MICRO_EDUCATION && !HIDE_CLASS_EDUCATION) return next();
+    if (!isHub && !HIDE_MICRO_EDUCATION && !_classesOff(req)) return next();
 
     fs.readFile(path.join(__dirname, req.path), 'utf8', (err, html) => {
       if (err) return next();
@@ -49936,7 +49970,7 @@ app.get('/theory-lab/desk-verdicts.json', (req, res) => {
       });
       lessons[slug] = { ev, min: l.min, q: l.q };
     }
-    const classes = HIDE_CLASS_EDUCATION && !isEducationAdmin(req) ? [] : m.classes;
+    const classes = isEducationAdmin(req) ? m.classes : _classesOff(req) ? [] : m.classes.filter(c => _learnClasses.learnerMay(c, _LEARN_CLASS_OPTS));
     return res.set('Cache-Control', 'no-cache').json({ lessons, classes });
   }
   const ids =String(req.query.ids || '').split(',').filter(id => /^[a-z0-9-]{1,64}$/.test(id)).slice(0, 60);

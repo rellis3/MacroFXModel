@@ -35,7 +35,13 @@ t('the Theory Lab is one card; its locked projects keep their lock without one',
   const o = hubFor('owner', {}).items; assert.equal(o.filter(i => i.href === '/theory-lab/index.html').length, 1);
   for (const p of ['cap-vol', 'cap-macro']) { assert.ok(!o.some(i => i.id === p)); assert.equal(isOn(id(p), { [p]: true }), false); assert.equal(itemAt(id(p).href)?.id, p); }
   // every page the lab's front page links to opens with the lab's switch, or has a card or rule of its own
-  for (const m of read('/theory-lab/index.html').matchAll(/href="([a-z-]+\.html)/g)) assert.ok(itemAt('/theory-lab/' + m[1]) || m[1] === 'class.html', m[1]);
+  for (const m of read('/theory-lab/index.html').matchAll(/href="([a-z-]+\.html)/g)) assert.ok(itemAt('/theory-lab/' + m[1]), m[1]);
+});
+t('the three sets of lessons are rows under the Theory Lab card, for the owner only', () => {
+  const lab = s => hubFor('owner', s).items.find(i => i.id === 'lab'); assert.deepEqual(lab({}).parts.map(p => [p.id, p.on, !!p.lock]), [['classes', true, false], ['own-lessons', false, true], ['institutional', false, true]]);
+  assert.ok(!('parts' in hubFor('learner', {}).items[0])); assert.equal(cleanSwitches({ classes: false }).ok, true); assert.equal(cleanSwitches({ institutional: true }).ok, false); assert.equal(cleanSwitches({ 'own-lessons': true }).ok, false);
+  assert.equal(isOn(id('classes'), {}), true); assert.equal(isOn(id('classes'), { classes: false }), false); assert.equal(isOn(id('classes'), { classes: true, lab: false }), false);
+  for (const p of ['/theory-lab/class.html', '/theory-lab/class', '/theory-lab//class/theta-decay.json', '/theory-lab/class/audio/theta-decay.m4a']) assert.equal(itemAt(p)?.id, 'classes', p);
 });
 t('a saved switch wins over the default, both ways', () => {
   assert.equal(isOn(id('lab'), { lab: false }), false); assert.equal(isOn(id('desk-day'), { 'desk-day': true }), true); assert.equal(isOn(id('desk-day'), {}), false);

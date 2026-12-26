@@ -8,6 +8,7 @@
 // education login could already open when the hub was made (2026-12-25), so the hub changed nothing for a learner until the owner flipped a switch.
 // `lock` = never shown to a learner and has no switch, with the reason the owner reads (the library keeps its own login rule, _libAuthOk in server.js). `idea` = not built: only the owner sees it. A new education page starts off for learners: the owner turns it on.
 // `card: false` = no card, but its rule still holds (a locked page reached from somewhere else).
+// `within` = part of another item: a row under its card in Access, open only while that item is on.
 // `at` = the page addresses an item covers (exact, or a folder ending in "/"). An item switched off is a 404 for a learner, not just a missing card.
 
 export const LEARN_ACCESS_KV = 'learn_hub_access_v1';
@@ -30,6 +31,10 @@ export const ITEMS = [
   // The Theory Lab is one card: its own front page and skill tree pick the route, the lesson and the format (read, slides, watch, class).
   { id: 'lab', level: 1, track: 'start', wide: true, title: 'Theory Lab', blurb: 'Every lesson, from the first idea to the full maths. Follow a route or pick a subject, and go at your own pace.', href: T + 'index.html', on: true, art: 'tree',
     at: [...['index', 'start', 'watch', 'stories', 'hub', 'tree', 'paths', 'glossary', 'cheatsheet', 'capstone-risk', 'capstone-systems'].map(p => T + p + '.html'), T + 'lessons/'] },
+  // Three sets of lessons, kept apart (owner 2026-12-26; told apart by the slug, js/learnClasses.js). Drawn as rows under the Theory Lab card in Access, not as cards.
+  { id: 'classes', card: false, within: 'lab', track: 'start', title: 'Classes', blurb: 'The narrated class beside a Theory Lab lesson. Learners get them without the parts about your own tests.', href: T + 'class.html', at: [T + 'class.html', T + 'class/'], on: true },
+  { id: 'own-lessons', card: false, within: 'lab', track: 'start', title: 'Your own lessons', href: T + 'hub.html', at: [], lock: 'From Analysis to Action, and its classes. Yours only' },
+  { id: 'institutional', card: false, within: 'lab', track: 'start', title: 'Institutional lessons', href: T + 'hub.html', at: [], lock: 'The Institutional Methods set, and its classes. Yours only' },
   // Reached from the skill tree, so no card here, but still closed to learners.
   { id: 'cap-vol', card: false, track: 'start', title: 'Project: a weekly vol read', href: T + 'capstone-vol.html', at: [T + 'capstone-vol.html'], lock: DESK },
   { id: 'cap-macro', card: false, track: 'start', title: 'Project: a morning macro read', href: T + 'capstone-macro.html', at: [T + 'capstone-macro.html'], lock: DESK },
@@ -66,13 +71,14 @@ export const ITEMS = [
 
 const BY = new Map(ITEMS.map(i => [i.id, i]));
 export const switchable = i => !i.lock && !i.idea;
-export const isOn = (i, saved) => switchable(i) && (typeof saved?.[i.id] === 'boolean' ? saved[i.id] : !!i.on);
+/** Open to a learner. A part of an item (`within`) also needs that item to be on. */
+export const isOn = (i, saved) => switchable(i) && (typeof saved?.[i.id] === 'boolean' ? saved[i.id] : !!i.on) && (!i.within || isOn(BY.get(i.within), saved));
 
 /** What a session is sent. A learner gets only what is on, and none of the owner's notes. */
 export function hubFor(role, saved = {}) {
   const items = ITEMS.filter(i => i.card !== false && (role === 'owner' || isOn(i, saved))).map(i => {
     const o = { id: i.id, track: i.track, title: i.title, blurb: i.blurb, href: i.href ?? null, art: i.art, level: LEVELS[i.level] ?? null, wide: !!i.wide };
-    if (role === 'owner') Object.assign(o, { on: isOn(i, saved), lock: i.lock ?? null, warn: i.warn ?? null, idea: !!i.idea });
+    if (role === 'owner') Object.assign(o, { on: isOn(i, saved), lock: i.lock ?? null, warn: i.warn ?? null, idea: !!i.idea, parts: ITEMS.filter(p => p.within === i.id).map(p => ({ id: p.id, title: p.title, blurb: p.blurb ?? '', on: isOn(p, saved), lock: p.lock ?? null })) });
     return o;
   });
   return { tracks: TRACKS.filter(t => items.some(i => i.track === t.id)), items };

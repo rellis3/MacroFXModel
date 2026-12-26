@@ -29,6 +29,8 @@
 .cl-chip.on{color:var(--amber);border-color:var(--amber-bd);background:var(--amber-bg)}
 .cl-list{display:grid;gap:10px;margin:10px 0 24px}
 .cl-list[hidden]{display:none}
+.cl-group{font-size:18px;margin:18px 0 2px;color:var(--text)}
+.cl-group:first-child{margin-top:0}
 .cl-pick{display:block;padding:14px 16px;border:1px solid var(--border2);border-radius:12px;text-decoration:none;color:var(--text);background:var(--s1)}
 .cl-pick b{display:block;font-size:16px;margin-bottom:2px}
 .cl-pick span{font-size:13px;color:var(--text2)}

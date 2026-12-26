@@ -52,7 +52,12 @@
     getJSON('class/index.json').then(function (ix) {
       var box = $('#cl-list'); if (!box) return;
       box.hidden = false;
-      (ix && ix.classes || []).forEach(function (c) {
+      // The owner sees three sets, kept apart; a learner is only sent the first (js/learnClasses.js).
+      var set = function (c) { return /^action-/.test(c.slug) ? 1 : /^institutional-/.test(c.slug) ? 2 : 0; };
+      var all = ix && ix.classes || [], names = ['Theory Lab', 'Your own lessons · only you can see these', 'Institutional lessons · only you can see these'], last = -1;
+      var many = all.some(function (c) { return set(c) !== 0; });
+      [0, 1, 2].reduce(function (a, k) { return a.concat(all.filter(function (c) { return set(c) === k; })); }, []).forEach(function (c) {
+        if (many && set(c) !== last) { last = set(c); var h = document.createElement('h2'); h.className = 'cl-group'; h.textContent = names[last]; box.appendChild(h); }
         var a = document.createElement('a'); a.className = 'cl-pick'; a.href = 'class.html?l=' + c.slug;
         a.innerHTML = '<b></b><span></span>'; a.querySelector('b').textContent = c.title; a.querySelector('span').textContent = c.minutes + ' min · ' + c.blurb;
         box.appendChild(a);
@@ -167,6 +172,12 @@
     function audioMode() {
       var A = $('#cl-audio'), total = TM.duration, t0 = null, vplay = false;
       var asked = [], waiting = null;
+      // Parts of the recording this reader's copy leaves out: [[from, to], ...] (js/learnClasses.js). The player jumps them, and the clock and bar count without them.
+      var skips = TM.skip || [];
+      function shown(t) { return skips.reduce(function (a, s) { return a - Math.max(0, Math.min(t, s[1]) - s[0]); }, t); }
+      function real(t) { skips.forEach(function (s) { if (t >= s[0]) t += s[1] - s[0]; }); return t; }
+      function hop() { var t = A.currentTime; for (var i = 0; i < skips.length; i++) if (t >= skips[i][0] && t < skips[i][1] - 0.03) { A.currentTime = skips[i][1]; return true; } return false; }
+      if (!VIDEO && skips.length) { A.addEventListener('timeupdate', hop); A.addEventListener('seeked', hop); }   // also with the tab in the background, where the drawing loop sleeps
       askGo.addEventListener('click', function () { if (!waiting) return; A.currentTime = waiting.at + waiting.wait; waiting = null; hideAsk(); play(); });
       A.src = 'class/audio/' + SLUG + '.m4a';
       function now() { return VIDEO ? (vplay ? (performance.now() - t0) / 1000 : 0) : A.currentTime; }
@@ -178,6 +189,7 @@
       }
       var bar = $('#cl-prog i'), clock = $('#cl-time'), lastT = null, inStep = {};
       (function tick() {
+        if (!VIDEO) hop();
         var t = now();
         if (!VIDEO && !A.paused) {                 // count only narration actually played, not seeks
           var d = lastT === null ? 0 : t - lastT, js = stepAt(t);
@@ -191,8 +203,8 @@
         else if (ak && !VIDEO && !A.paused && asked.indexOf(ak.at) < 0) { asked.push(ak.at); A.pause(); A.currentTime = ak.at; waiting = ak; showAsk(ak.q, null); }
         else if (!ak && !waiting) hideAsk();
         setSub(subAt(t));
-        bar.style.width = (100 * Math.min(1, t / total)) + '%';
-        clock.textContent = mmss(t) + ' / ' + mmss(total);
+        bar.style.width = (100 * Math.min(1, shown(t) / shown(total))) + '%';
+        clock.textContent = mmss(shown(t)) + ' / ' + mmss(shown(total));
         requestAnimationFrame(tick);
       })();
       seekStep = function (j) { if (j < 0) return; waiting = null; hideAsk(); asked = asked.filter(function (x) { return x < TM.steps[j].start; }); cur = -2; A.currentTime = TM.steps[j].start + 0.01; enter(j, false); cur = j; if (A.paused) play(); };
@@ -204,7 +216,7 @@
       pb.addEventListener('click', function () { A.paused ? play() : A.pause(); });
       $('#cl-prev').addEventListener('click', function () { seekStep(Math.max(0, cur - 1)); });
       $('#cl-next').addEventListener('click', function () { seekStep(Math.min(steps.length - 1, cur + 1)); });
-      $('#cl-prog').addEventListener('click', function (e) { var r = e.currentTarget.getBoundingClientRect(); var t = (e.clientX - r.left) / r.width * total;
+      $('#cl-prog').addEventListener('click', function (e) { var r = e.currentTarget.getBoundingClientRect(); var t = real((e.clientX - r.left) / r.width * shown(total));
         cur = -2; A.currentTime = t; enter(stepAt(t), false); });
       var rates = [1, 1.25, 1.5, 0.85], ri = 0, rb = $('#cl-rate');
       rb.addEventListener('click', function () { ri = (ri + 1) % rates.length; A.playbackRate = rates[ri]; rb.textContent = rates[ri] + '×'; });

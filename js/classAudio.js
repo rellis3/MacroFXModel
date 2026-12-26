@@ -2,8 +2,8 @@
 //
 // The audio is not in git or the Docker image (it passed 750 MB and broke a Railway image push, 2026-11-30). It lives
 // in R2 under theory-lab/class/audio/<slug>.m4a, uploaded by scripts/upload_class_audio_r2.py, which also writes the
-// committed theory-lab/class/audio/manifest.json. server.js registers this AFTER the class gate (HIDE_CLASS_EDUCATION),
-// so a non-admin still gets the gate's 404 and never reaches R2.
+// committed theory-lab/class/audio/manifest.json. server.js registers this AFTER the class gate,
+// so a learner asking for a class they may not have gets the gate's 404 and never reaches R2.
 //
 // A local file (local dev, or the narrator's worktree) wins: the handler passes to express.static, as before.
 // Otherwise the object is STREAMED from R2, never buffered: the browser's Range header goes to R2 as is, so a seek

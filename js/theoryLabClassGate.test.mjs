@@ -1,6 +1,6 @@
-// Theory Lab classes (theory-lab/class.html) are admin-only unless HIDE_CLASS_EDUCATION=0 (server.js). This checks the
-// server's own regexes against the real pages: hiding strips every class link and card, the micro-UI strip does not
-// eat the class block, the 404 rule covers the page and its files (and nothing else), and every class has its lesson link.
+// Theory Lab classes (theory-lab/class.html): the owner has them all; a learner has the Theory Lab set, cut (js/learnClasses.js), unless they are
+// switched off (server.js). This checks the server's own regexes against the real pages: switching off strips every class link and card, the micro-UI
+// strip does not eat the class block, the gate covers the page and its files (and nothing else), and every class has its lesson link.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,10 +18,11 @@ const CLASS_BLOCK_RE = lit('CLASS_BLOCK_RE'), CLASS_PAGE_RE = lit('CLASS_PAGE_RE
 let n = 0;
 const ok = (c, msg) => { assert.ok(c, msg); n++; };
 
-ok(/HIDE_CLASS_EDUCATION = \(process\.env\.HIDE_CLASS_EDUCATION \?\? '1'\) !== '0'/.test(server), 'classes default to hidden');
-ok(/if \(HIDE_CLASS_EDUCATION && !isAdmin\) html = html\.replace\(CLASS_BLOCK_RE, ''\)/.test(server), 'pages strip class blocks for non-admins');
-ok(server.indexOf('if (HIDE_CLASS_EDUCATION) {') < server.indexOf('if (HIDE_DESK_EDUCATION) {\r\n  app.get(EDU_HTML_PAGE_RE') ||
-   server.indexOf('if (HIDE_CLASS_EDUCATION) {') < server.indexOf('if (HIDE_DESK_EDUCATION) {\n  app.get(EDU_HTML_PAGE_RE'), 'class 404 registered before the desk page handler');
+ok(/HIDE_CLASS_EDUCATION = \(process\.env\.HIDE_CLASS_EDUCATION \?\? '0'\) !== '0'/.test(server), 'HIDE_CLASS_EDUCATION=1 is the hard off switch');
+ok(/if \(!isAdmin && _classesOff\(req\)\) html = html\.replace\(CLASS_BLOCK_RE, ''\)/.test(server), 'pages strip class blocks for a learner when classes are off');
+const GATE = 'app.get(CLASS_PAGE_RE, async (req, res, next) => {', gateAt = server.indexOf(GATE), gate = server.slice(gateAt, server.indexOf('\n});', gateAt));
+ok(gateAt > 0 && gateAt < server.indexOf('app.get(EDU_HTML_PAGE_RE'), 'class gate registered before the desk page handler');
+ok(gate.includes('if (_classesOff(req)) return gone();') && gate.includes('if (!f || (f.slug && !_learnClasses.learnerMay(f.slug, _LEARN_CLASS_OPTS))) return gone();'), 'off, an unknown file and the private sets are all a 404');
 
 for (const p of ['/theory-lab/class.html', '/theory-lab/class/ito-lemma.json', '/theory-lab/class/ito-lemma.timing.json', '/theory-lab/class/audio/ito-lemma.m4a', '/theory-lab/class/index.json'])
   ok(CLASS_PAGE_RE.test(p), `404 rule covers ${p}`);
@@ -30,7 +31,7 @@ for (const p of ['/theory-lab/classroom.html', '/theory-lab/lessons/class-notes.
 
 // The narration is streamed from R2 (js/classAudio.js), not the repo: its route must sit behind the class gate, and
 // only plain slugs may reach R2.
-const gateAt = server.indexOf('if (HIDE_CLASS_EDUCATION) {'), audioAt = server.indexOf('app.get(CLASS_AUDIO_RE, makeClassAudioHandler(');
+const audioAt = server.indexOf('app.get(CLASS_AUDIO_RE, makeClassAudioHandler(');
 ok(audioAt > 0 && gateAt > 0 && gateAt < audioAt, 'class audio route registered after the class gate (non-admins get the 404 first)');
 ok(CLASS_AUDIO_RE.exec('/theory-lab/class/audio/ito-lemma.m4a')?.[1] === 'ito-lemma', 'audio route takes a plain slug');
 for (const p of ['/theory-lab/class/audio/../server.m4a', '/theory-lab/class/audio/..%2fserver.m4a', '/theory-lab/class/audio/a/b.m4a',

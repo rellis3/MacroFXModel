@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theory.css">
 <link rel="stylesheet" href="assets/whiteboard.css">
-<link rel="stylesheet" href="assets/class.css">
+<link rel="stylesheet" href="assets/class.css?v=2">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
 <body>
@@ -24,7 +24,7 @@
   <div class="cl-stage">
     <div id="cl-boards"></div>
     <div id="cl-ask" class="cl-ask" hidden><div class="cl-ask-k">Pause and predict</div><div id="cl-ask-q" class="cl-ask-q"></div><div id="cl-ask-n" class="cl-ask-n"></div><button type="button" id="cl-ask-go" class="cl-ask-go">I've decided: show me</button></div>
-    <div id="cl-card" class="cl-card"><div class="cl-card-k">Theory Lab · Class</div><div id="cl-card-title" class="cl-card-t"></div><div class="cl-card-s">Description only: what the idea is, and what our own tests found.</div></div>
+    <div id="cl-card" class="cl-card"><div class="cl-card-k">Theory Lab · Class</div><div id="cl-card-title" class="cl-card-t"></div><div class="cl-card-s">Description only: what the idea is<!-- DESK:START -->, and what our own tests found<!-- DESK:END -->.</div></div>
   </div>
   <div id="cl-sub" class="cl-sub" aria-live="polite"></div>
 
@@ -41,7 +41,7 @@
   <audio id="cl-audio" preload="auto"></audio>
 </div>
 <script src="assets/whiteboard.js"></script>
-<script src="assets/class.js"></script>
+<script src="assets/class.js?v=2"></script>
 <script src="assets/topbar.js?v=5" defer></script>
 </body>
 </html>
