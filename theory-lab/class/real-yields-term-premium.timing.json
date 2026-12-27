@@ -1,0 +1,971 @@
+{
+ "slug": "real-yields-term-premium",
+ "hash": "9970d2ab",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 552.434,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     12.157,
+     "On 19 October 2023 the yield on a ten-year US government bond closed at 4.98 percent, its highest since 2007."
+    ]
+   ],
+   "end": 12.157
+  },
+  {
+   "start": 12.907,
+   "sents": [
+    [
+     12.907,
+     17.131,
+     "A yield is the yearly return a lender gets for lending to the government."
+    ],
+    [
+     17.411,
+     19.801,
+     "The headlines said yields had surged."
+    ],
+    [
+     20.081,
+     22.961,
+     "But that one number has several things inside it."
+    ]
+   ],
+   "end": 22.961
+  },
+  {
+   "start": 23.711,
+   "sents": [
+    [
+     23.711,
+     26.079,
+     "This class takes it apart two ways."
+    ],
+    [
+     26.359,
+     29.196,
+     "First into a real yield plus inflation."
+    ],
+    [
+     29.476,
+     34.105,
+     "Then into an expected path of interest rates plus something called the term premium."
+    ]
+   ],
+   "end": 34.105
+  },
+  {
+   "start": 34.855,
+   "sents": [
+    [
+     34.855,
+     37.479,
+     "Two of those pieces you can read on a screen."
+    ],
+    [
+     37.759,
+     40.554,
+     "The other two only exist inside a model."
+    ],
+    [
+     40.834,
+     43.01,
+     "Knowing which is which is the skill."
+    ]
+   ],
+   "end": 43.01
+  },
+  {
+   "start": 44.31,
+   "sents": [
+    [
+     44.31,
+     45.889,
+     "Start with a story."
+    ],
+    [
+     46.169,
+     49.497,
+     "A friend asks to borrow a hundred pounds for ten years."
+    ],
+    [
+     49.777,
+     51.697,
+     "What would you ask for in return?"
+    ]
+   ],
+   "end": 51.697
+  },
+  {
+   "start": 52.447,
+   "sents": [
+    [
+     52.447,
+     54.751,
+     "First, cover for rising prices."
+    ],
+    [
+     55.031,
+     59.404,
+     "If things cost more in ten years, you want enough back to buy the same amount."
+    ]
+   ],
+   "end": 59.404
+  },
+  {
+   "start": 60.154,
+   "sents": [
+    [
+     60.154,
+     63.077,
+     "Second, something on top for going without the money."
+    ],
+    [
+     63.357,
+     66.599,
+     "That is the real yield: what you keep after inflation."
+    ]
+   ],
+   "end": 66.599
+  },
+  {
+   "start": 67.349,
+   "sents": [
+    [
+     67.349,
+     73.6,
+     "Third, a little extra because ten years is a long wait, and you might need the money back early at a bad moment."
+    ],
+    [
+     73.88,
+     75.672,
+     "That is the term premium."
+    ]
+   ],
+   "end": 75.672
+  },
+  {
+   "start": 76.422,
+   "sents": [
+    [
+     76.422,
+     79.515,
+     "A bond yield bundles all three into one number."
+    ]
+   ],
+   "end": 79.515
+  },
+  {
+   "start": 80.815,
+   "sents": [
+    [
+     80.815,
+     82.565,
+     "Here is the first cut."
+    ],
+    [
+     82.845,
+     88.925,
+     "The ordinary yield, called the nominal yield, equals the real yield plus the inflation lenders expect."
+    ],
+    [
+     89.205,
+     93.173,
+     "An economist called Irving Fisher wrote this down in 1930."
+    ]
+   ],
+   "end": 93.173
+  },
+  {
+   "start": 93.923,
+   "sents": [
+    [
+     93.923,
+     98.595,
+     "Lenders add a little more, because nobody knows what inflation will turn out to be."
+    ],
+    [
+     98.875,
+     101.179,
+     "That is the inflation risk premium."
+    ]
+   ],
+   "end": 101.179
+  },
+  {
+   "start": 101.929,
+   "sents": [
+    [
+     101.929,
+     103.678,
+     "Now the useful part."
+    ],
+    [
+     103.958,
+     106.731,
+     "Some government bonds are linked to inflation."
+    ],
+    [
+     107.011,
+     112.195,
+     "Their repayment rises with prices, so the yield they trade at is already a real yield."
+    ]
+   ],
+   "end": 112.195
+  },
+  {
+   "start": 112.945,
+   "sents": [
+    [
+     112.945,
+     117.596,
+     "In the US these are called TIPS, and they have existed since 1997."
+    ],
+    [
+     117.876,
+     121.759,
+     "The UK has issued index-linked gilts since 1981."
+    ]
+   ],
+   "end": 121.759
+  },
+  {
+   "start": 123.059,
+   "sents": [
+    [
+     123.059,
+     126.344,
+     "Take the ordinary yield and subtract the linked yield."
+    ],
+    [
+     126.624,
+     128.651,
+     "The gap is called the breakeven."
+    ]
+   ],
+   "end": 128.651
+  },
+  {
+   "start": 129.401,
+   "sents": [
+    [
+     129.401,
+     134.99,
+     "On 19 October 2023 that was 4.98 minus 2.49."
+    ],
+    [
+     135.27,
+     138.193,
+     "So the breakeven was 2.49 percent."
+    ]
+   ],
+   "end": 138.193
+  },
+  {
+   "start": 138.943,
+   "sents": [
+    [
+     138.943,
+     140.628,
+     "The name is literal."
+    ],
+    [
+     140.908,
+     145.303,
+     "If inflation averages exactly that rate, the two bonds pay the same."
+    ]
+   ],
+   "end": 145.303
+  },
+  {
+   "start": 146.053,
+   "sents": [
+    [
+     146.053,
+     147.61,
+     "Here is a question."
+    ],
+    [
+     147.89,
+     151.495,
+     "In March 2020 the breakeven fell to half a percent."
+    ],
+    [
+     151.775,
+     155.701,
+     "Did investors really expect half a percent inflation for ten years?"
+    ],
+    [
+     155.981,
+     157.602,
+     "Pause and decide."
+    ]
+   ],
+   "end": 157.602,
+   "ask": {
+    "q": "March 2020: the breakeven fell to 0.50%. Did investors expect 0.5% inflation for ten years?",
+    "at": 157.602,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 165.352,
+   "sents": [
+    [
+     165.352,
+     166.205,
+     "No."
+    ],
+    [
+     166.485,
+     171.52,
+     "Investors were selling whatever they could to raise cash, and linked bonds are harder to sell."
+    ],
+    [
+     171.8,
+     178.413,
+     "Their yield jumped from minus 0.57 percent to plus 0.62 in nine trading days."
+    ]
+   ],
+   "end": 178.413
+  },
+  {
+   "start": 179.163,
+   "sents": [
+    [
+     179.163,
+     184.134,
+     "The Federal Reserve announced open-ended bond purchases on 23 March."
+    ],
+    [
+     184.414,
+     188.83,
+     "By the end of the month the breakeven was back at 0.87 percent."
+    ]
+   ],
+   "end": 188.83
+  },
+  {
+   "start": 189.58,
+   "sents": [
+    [
+     189.58,
+     192.289,
+     "So the breakeven is not a clean forecast."
+    ],
+    [
+     192.569,
+     197.967,
+     "It holds expected inflation, plus a risk premium, minus a discount for being hard to sell."
+    ]
+   ],
+   "end": 197.967
+  },
+  {
+   "start": 199.267,
+   "sents": [
+    [
+     199.267,
+     200.909,
+     "Now the second cut."
+    ],
+    [
+     201.189,
+     208.037,
+     "Ask why a ten-year bond pays more, or less, than leaving money in a savings account and rolling it over for ten years."
+    ]
+   ],
+   "end": 208.037
+  },
+  {
+   "start": 208.787,
+   "sents": [
+    [
+     208.787,
+     214.206,
+     "Part of the ten-year yield is the average short-term rate people expect over those ten years."
+    ],
+    [
+     214.486,
+     216.47,
+     "Call it the expected path."
+    ],
+    [
+     216.75,
+     218.905,
+     "The central bank mostly sets it."
+    ]
+   ],
+   "end": 218.905
+  },
+  {
+   "start": 219.655,
+   "sents": [
+    [
+     219.655,
+     221.66,
+     "The rest is the term premium."
+    ],
+    [
+     221.94,
+     227.615,
+     "A long bond's price swings a lot when rates move, and the premium is the pay for carrying that risk."
+    ]
+   ],
+   "end": 227.615
+  },
+  {
+   "start": 228.365,
+   "sents": [
+    [
+     228.365,
+     230.221,
+     "It can even be negative."
+    ],
+    [
+     230.501,
+     236.069,
+     "If bonds tend to rise when shares fall, they work like insurance, and investors accept less."
+    ]
+   ],
+   "end": 236.069
+  },
+  {
+   "start": 236.819,
+   "sents": [
+    [
+     236.819,
+     238.12,
+     "Now the catch."
+    ],
+    [
+     238.4,
+     242.837,
+     "Nobody publishes what investors expect rates to average over ten years."
+    ],
+    [
+     243.117,
+     246.125,
+     "So nobody can read the term premium off a screen."
+    ]
+   ],
+   "end": 246.125
+  },
+  {
+   "start": 246.875,
+   "sents": [
+    [
+     246.875,
+     248.881,
+     "A model has to guess the path."
+    ],
+    [
+     249.161,
+     251.806,
+     "The premium is the yield minus that guess."
+    ],
+    [
+     252.086,
+     255.691,
+     "If the guess is wrong, the premium is wrong by the same amount."
+    ]
+   ],
+   "end": 255.691
+  },
+  {
+   "start": 256.441,
+   "sents": [
+    [
+     256.441,
+     258.532,
+     "Think of weighing a school bag."
+    ],
+    [
+     258.812,
+     260.263,
+     "You know the total."
+    ],
+    [
+     260.543,
+     262.463,
+     "You guess the weight of the books."
+    ],
+    [
+     262.743,
+     267.308,
+     "Whatever is left must be the lunchbox, and you never weighed the lunchbox itself."
+    ]
+   ],
+   "end": 267.308
+  },
+  {
+   "start": 268.058,
+   "sents": [
+    [
+     268.058,
+     269.807,
+     "Two models are standard."
+    ],
+    [
+     270.087,
+     273.629,
+     "One comes from the New York Fed and is known as ACM."
+    ],
+    [
+     273.909,
+     277.535,
+     "The other, from the Federal Reserve Board, is known as Kim–Wright."
+    ]
+   ],
+   "end": 277.535
+  },
+  {
+   "start": 278.285,
+   "sents": [
+    [
+     278.285,
+     280.824,
+     "They move together but disagree on the level."
+    ],
+    [
+     281.104,
+     286.075,
+     "From 2012 to 2024 they had opposite signs on nearly half the days."
+    ],
+    [
+     286.355,
+     293.757,
+     "On 30 June 2022 one said minus 0.35 percent and the other plus 0.39."
+    ]
+   ],
+   "end": 293.757
+  },
+  {
+   "start": 295.057,
+   "sents": [
+    [
+     295.057,
+     297.66,
+     "Back to the ten-year at nearly five percent."
+    ],
+    [
+     297.94,
+     304.383,
+     "Between 31 July and 19 October 2023 it rose about one percentage point."
+    ],
+    [
+     304.663,
+     307.777,
+     "Which piece moved, the expected path or the premium?"
+    ],
+    [
+     308.057,
+     309.465,
+     "Pause and guess."
+    ]
+   ],
+   "end": 309.465,
+   "ask": {
+    "q": "The 10-year rose about one point in under three months. Expected path, or premium?",
+    "at": 309.465,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 317.215,
+   "sents": [
+    [
+     317.215,
+     323.637,
+     "The New York Fed model has the expected path going from 4.61 percent to 4.60."
+    ],
+    [
+     323.917,
+     325.41,
+     "It did not move."
+    ]
+   ],
+   "end": 325.41
+  },
+  {
+   "start": 326.16,
+   "sents": [
+    [
+     326.16,
+     328.272,
+     "So the premium did all the work."
+    ],
+    [
+     328.552,
+     334.973,
+     "It went from minus 0.64 percent to plus 0.45, a rise of 1.09."
+    ]
+   ],
+   "end": 334.973
+  },
+  {
+   "start": 335.723,
+   "sents": [
+    [
+     335.723,
+     339.201,
+     "The other model agrees on the direction but not the size."
+    ],
+    [
+     339.481,
+     342.617,
+     "It has the premium rising by 0.51."
+    ]
+   ],
+   "end": 342.617
+  },
+  {
+   "start": 343.367,
+   "sents": [
+    [
+     343.367,
+     345.82,
+     "And here is a check that needs no model."
+    ],
+    [
+     346.1,
+     353.375,
+     "The two-year yield, which follows the expected path closely, rose only from 4.88 percent to 5.14."
+    ],
+    [
+     353.655,
+     358.497,
+     "So the honest answer: the premium rose by somewhere between half a point and a point."
+    ]
+   ],
+   "end": 358.497
+  },
+  {
+   "start": 359.247,
+   "sents": [
+    [
+     359.247,
+     361.402,
+     "What pushes the premium around?"
+    ],
+    [
+     361.682,
+     366.823,
+     "When a central bank buys long bonds, investors carry less risk and the premium falls."
+    ],
+    [
+     367.103,
+     370.943,
+     "When it steps back, or the government borrows more, the premium rises."
+    ]
+   ],
+   "end": 370.943
+  },
+  {
+   "start": 371.693,
+   "sents": [
+    [
+     371.693,
+     375.064,
+     "It also rises when inflation is harder to predict."
+    ],
+    [
+     375.344,
+     382.747,
+     "And it rises when bonds stop going up on days shares fall, as in 2022, because they no longer work as insurance."
+    ]
+   ],
+   "end": 382.747
+  },
+  {
+   "start": 384.047,
+   "sents": [
+    [
+     384.047,
+     386.607,
+     "This really happened in 2013."
+    ],
+    [
+     386.887,
+     391.303,
+     "The Federal Reserve was buying 85 billion dollars of bonds a month."
+    ],
+    [
+     391.583,
+     397.833,
+     "On 22 May its chairman, Ben Bernanke, said it could slow those purchases in the next few meetings."
+    ]
+   ],
+   "end": 397.833
+  },
+  {
+   "start": 398.583,
+   "sents": [
+    [
+     398.583,
+     405.687,
+     "Between 1 May and 5 September the ten-year yield went from 1.66 percent to 2.98."
+    ],
+    [
+     405.967,
+     407.695,
+     "Now make the first cut."
+    ]
+   ],
+   "end": 407.695
+  },
+  {
+   "start": 408.445,
+   "sents": [
+    [
+     408.445,
+     413.779,
+     "The linked-bond yield went from minus 0.64 percent to plus 0.92."
+    ],
+    [
+     414.059,
+     418.347,
+     "So the real yield rose 1.56 points, more than the whole move."
+    ]
+   ],
+   "end": 418.347
+  },
+  {
+   "start": 419.097,
+   "sents": [
+    [
+     419.097,
+     423.662,
+     "And the breakeven actually fell, from 2.30 to 2.06."
+    ],
+    [
+     423.942,
+     426.097,
+     "This was not an inflation scare."
+    ]
+   ],
+   "end": 426.097
+  },
+  {
+   "start": 426.847,
+   "sents": [
+    [
+     426.847,
+     434.847,
+     "Gold, which pays no interest, fell from about 1,450 dollars an ounce to about 1,220 by the end of June."
+    ]
+   ],
+   "end": 434.847
+  },
+  {
+   "start": 435.597,
+   "sents": [
+    [
+     435.597,
+     438.861,
+     "Both models put most of the rise in the term premium."
+    ],
+    [
+     439.141,
+     445.477,
+     "The Fed had hinted it would buy fewer bonds, so private investors expected to hold more of the risk themselves."
+    ],
+    [
+     445.757,
+     448.295,
+     "It became known as the taper tantrum."
+    ]
+   ],
+   "end": 448.295
+  },
+  {
+   "start": 449.595,
+   "sents": [
+    [
+     449.595,
+     450.939,
+     "One last thing."
+    ],
+    [
+     451.219,
+     453.139,
+     "Gold pays no interest."
+    ],
+    [
+     453.419,
+     458.689,
+     "So people say that when real yields rise, gold falls, because safe bonds now pay more."
+    ],
+    [
+     458.969,
+     461.017,
+     "For years it roughly worked."
+    ]
+   ],
+   "end": 461.017
+  },
+  {
+   "start": 461.767,
+   "sents": [
+    [
+     461.767,
+     463.089,
+     "Then it stopped."
+    ],
+    [
+     463.369,
+     468.596,
+     "At the end of 2021 the ten-year real yield was minus 1.04 percent."
+    ],
+    [
+     468.876,
+     472.417,
+     "At the end of 2024 it was plus 2.24."
+    ]
+   ],
+   "end": 472.417
+  },
+  {
+   "start": 473.167,
+   "sents": [
+    [
+     473.167,
+     481.807,
+     "Over the same three years gold rose about 44 percent, from about 1,830 dollars an ounce to about 2,640."
+    ]
+   ],
+   "end": 481.807
+  },
+  {
+   "start": 482.557,
+   "sents": [
+    [
+     482.557,
+     486.163,
+     "One common explanation is heavy buying by central banks."
+    ],
+    [
+     486.443,
+     488.981,
+     "But that explanation came after the fact."
+    ],
+    [
+     489.261,
+     491.907,
+     "Treat the rule as a tendency, not a law."
+    ]
+   ],
+   "end": 491.907
+  },
+  {
+   "start": 492.657,
+   "sents": [
+    [
+     492.657,
+     495.281,
+     "Currencies work the same way in principle."
+    ],
+    [
+     495.561,
+     501.001,
+     "When one country's real yields rise relative to others, its currency tends to get support."
+    ],
+    [
+     501.281,
+     504.246,
+     "That is also a tendency, with long exceptions."
+    ]
+   ],
+   "end": 504.246
+  },
+  {
+   "start": 505.546,
+   "sents": [
+    [
+     505.546,
+     506.762,
+     "Let's recap."
+    ],
+    [
+     507.042,
+     511.181,
+     "Cut one: the nominal yield is the real yield plus inflation pay."
+    ],
+    [
+     511.461,
+     515.002,
+     "You can see both, because linked bonds trade at a real yield."
+    ]
+   ],
+   "end": 515.002
+  },
+  {
+   "start": 515.752,
+   "sents": [
+    [
+     515.752,
+     518.419,
+     "But the breakeven is not a clean forecast."
+    ],
+    [
+     518.699,
+     524.096,
+     "In March 2020 it fell to half a percent because linked bonds were being sold for cash."
+    ]
+   ],
+   "end": 524.096
+  },
+  {
+   "start": 524.846,
+   "sents": [
+    [
+     524.846,
+     529.177,
+     "Cut two: the yield is the expected path of rates plus the term premium."
+    ],
+    [
+     529.457,
+     534.747,
+     "The premium is a model's leftover, and the two standard models often disagree on its sign."
+    ]
+   ],
+   "end": 534.747
+  },
+  {
+   "start": 535.497,
+   "sents": [
+    [
+     535.497,
+     539.188,
+     "So before you explain a move in yields, ask which piece moved."
+    ],
+    [
+     539.468,
+     543.073,
+     "Put the ordinary yield beside the linked yield and the two-year."
+    ]
+   ],
+   "end": 543.073
+  },
+  {
+   "start": 543.823,
+   "sents": [
+    [
+     543.823,
+     548.325,
+     "The full lesson has the interactive chart, a practice round and a dated drill."
+    ],
+    [
+     548.605,
+     550.034,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 550.034
+  }
+ ]
+}

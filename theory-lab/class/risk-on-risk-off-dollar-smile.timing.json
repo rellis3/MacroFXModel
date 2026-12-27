@@ -1,0 +1,889 @@
+{
+ "slug": "risk-on-risk-off-dollar-smile",
+ "hash": "cac68b22",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 477.323,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.603,
+     "Welcome."
+    ],
+    [
+     3.883,
+     8.683,
+     "Today's two phrases are in almost every market report: risk-on and risk-off."
+    ],
+    [
+     8.963,
+     12.568,
+     "By the end you'll know what they describe, and what they can't tell you."
+    ]
+   ],
+   "end": 12.568
+  },
+  {
+   "start": 13.318,
+   "sents": [
+    [
+     13.318,
+     16.198,
+     "Start with a small account holding three positions."
+    ],
+    [
+     16.478,
+     18.142,
+     "Some American shares."
+    ],
+    [
+     18.422,
+     21.366,
+     "Some Australian dollars, bought with borrowed yen."
+    ],
+    [
+     21.646,
+     23.609,
+     "And some Mexican pesos."
+    ]
+   ],
+   "end": 23.609
+  },
+  {
+   "start": 24.359,
+   "sents": [
+    [
+     24.359,
+     28.561,
+     "They were bought for three different reasons, so they feel like three separate risks."
+    ]
+   ],
+   "end": 28.561
+  },
+  {
+   "start": 29.311,
+   "sents": [
+    [
+     29.311,
+     31.679,
+     "Then one night a bank fails somewhere."
+    ],
+    [
+     31.959,
+     34.69,
+     "By morning all three are losing money together."
+    ],
+    [
+     34.97,
+     37.701,
+     "That morning is what traders call risk-off."
+    ]
+   ],
+   "end": 37.701
+  },
+  {
+   "start": 39.001,
+   "sents": [
+    [
+     39.001,
+     40.665,
+     "Here is the idea."
+    ],
+    [
+     40.945,
+     45.574,
+     "On some days, markets that normally have little to do with each other all move as one."
+    ],
+    [
+     45.854,
+     47.774,
+     "They split into two teams."
+    ]
+   ],
+   "end": 47.774
+  },
+  {
+   "start": 48.524,
+   "sents": [
+    [
+     48.524,
+     50.807,
+     "Team one is the risky assets."
+    ],
+    [
+     51.087,
+     56.761,
+     "Company shares, corporate bonds, and currencies that pay a high interest rate, like the Australian dollar."
+    ]
+   ],
+   "end": 56.761
+  },
+  {
+   "start": 57.511,
+   "sents": [
+    [
+     57.511,
+     59.495,
+     "Team two is the havens."
+    ],
+    [
+     59.775,
+     65.109,
+     "The safest government bonds, the Japanese yen, the Swiss franc, and usually the US dollar."
+    ]
+   ],
+   "end": 65.109
+  },
+  {
+   "start": 65.859,
+   "sents": [
+    [
+     65.859,
+     69.229,
+     "When investors feel safe, money moves towards team one."
+    ],
+    [
+     69.509,
+     71.131,
+     "That is risk-on."
+    ],
+    [
+     71.411,
+     74.547,
+     "When something frightens them, it runs to team two."
+    ],
+    [
+     74.827,
+     76.384,
+     "That is risk-off."
+    ]
+   ],
+   "end": 76.384
+  },
+  {
+   "start": 77.134,
+   "sents": [
+    [
+     77.134,
+     79.331,
+     "Notice these are descriptions."
+    ],
+    [
+     79.611,
+     81.937,
+     "Nobody announces a risk-off day."
+    ],
+    [
+     82.217,
+     85.587,
+     "Somebody looks at what moved and gives it the name afterwards."
+    ]
+   ],
+   "end": 85.587
+  },
+  {
+   "start": 86.887,
+   "sents": [
+    [
+     86.887,
+     89.021,
+     "So why is the yen a haven?"
+    ],
+    [
+     89.301,
+     92.479,
+     "Japan's economy has grown slowly for decades."
+    ],
+    [
+     92.759,
+     95.063,
+     "The answer is about borrowed money."
+    ]
+   ],
+   "end": 95.063
+  },
+  {
+   "start": 95.813,
+   "sents": [
+    [
+     95.813,
+     99.205,
+     "Japan has had very low interest rates for a long time."
+    ],
+    [
+     99.485,
+     101.597,
+     "So the yen is cheap to borrow."
+    ],
+    [
+     101.877,
+     104.907,
+     "Traders borrow yen and pay almost nothing for it."
+    ]
+   ],
+   "end": 104.907
+  },
+  {
+   "start": 105.657,
+   "sents": [
+    [
+     105.657,
+     110.371,
+     "They sell that yen and buy a currency that pays more, like the Australian dollar."
+    ],
+    [
+     110.651,
+     113.574,
+     "They collect the higher interest and pay the lower."
+    ],
+    [
+     113.854,
+     115.902,
+     "This is called a carry trade."
+    ]
+   ],
+   "end": 115.902
+  },
+  {
+   "start": 116.652,
+   "sents": [
+    [
+     116.652,
+     121.473,
+     "Now something frightens the market, and thousands of traders close the trade at once."
+    ],
+    [
+     121.753,
+     124.505,
+     "To repay a yen loan, what do they have to buy?"
+    ]
+   ],
+   "end": 124.505,
+   "ask": {
+    "q": "To repay a loan in yen, which currency do traders have to buy?",
+    "at": 124.505,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 131.255,
+   "sents": [
+    [
+     131.255,
+     132.109,
+     "Yen."
+    ],
+    [
+     132.389,
+     135.887,
+     "Everyone buys yen at the same moment, so its price jumps."
+    ],
+    [
+     136.167,
+     140.882,
+     "The yen rises because of the rush to repay, not because Japan had good news."
+    ]
+   ],
+   "end": 140.882
+  },
+  {
+   "start": 141.632,
+   "sents": [
+    [
+     141.632,
+     143.317,
+     "There's a second reason."
+    ],
+    [
+     143.597,
+     147.459,
+     "Japan and Switzerland own more abroad than foreigners own of them."
+    ],
+    [
+     147.739,
+     150.192,
+     "In a scare some of that money comes home."
+    ],
+    [
+     150.472,
+     161.245,
+     "Ranaldo and Söderlind measured the haven pattern in 2010, and in 2012 Habib and Stracca found that owning more abroad was the most consistent mark of a haven."
+    ]
+   ],
+   "end": 161.245
+  },
+  {
+   "start": 162.545,
+   "sents": [
+    [
+     162.545,
+     164.636,
+     "Let's put numbers on that trade."
+    ],
+    [
+     164.916,
+     167.476,
+     "You only need adding and multiplying."
+    ]
+   ],
+   "end": 167.476
+  },
+  {
+   "start": 168.226,
+   "sents": [
+    [
+     168.226,
+     173.005,
+     "You borrow yen at half a percent and hold a currency paying four and a half percent."
+    ],
+    [
+     173.285,
+     175.418,
+     "The gap is four percent a year."
+    ],
+    [
+     175.698,
+     177.661,
+     "That gap is called the carry."
+    ]
+   ],
+   "end": 177.661
+  },
+  {
+   "start": 178.411,
+   "sents": [
+    [
+     178.411,
+     183.061,
+     "Then the market turns risk-off and your currency falls 10% against the yen."
+    ],
+    [
+     183.341,
+     185.987,
+     "Add the two together: plus 4, minus 10."
+    ],
+    [
+     186.267,
+     187.995,
+     "You're down 6%."
+    ]
+   ],
+   "end": 187.995
+  },
+  {
+   "start": 188.745,
+   "sents": [
+    [
+     188.745,
+     192.499,
+     "One fall of 10% cancelled two and a half years of carry."
+    ],
+    [
+     192.779,
+     195.318,
+     "And most carry trades use borrowed money."
+    ],
+    [
+     195.598,
+     200.057,
+     "If your position is 5 times your own money, what is 5 times minus 6?"
+    ]
+   ],
+   "end": 200.057,
+   "ask": {
+    "q": "Position is 5 times your own money. 5 × (−6%) = ?",
+    "at": 200.057,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 206.807,
+   "sents": [
+    [
+     206.807,
+     208.641,
+     "Minus 30%."
+    ],
+    [
+     208.921,
+     213.572,
+     "Nearly a third of your money, from a trade that was paying a steady 4% a year."
+    ],
+    [
+     213.852,
+     217.799,
+     "That is why these trades are closed in a hurry, and why the yen jumps."
+    ]
+   ],
+   "end": 217.799
+  },
+  {
+   "start": 219.099,
+   "sents": [
+    [
+     219.099,
+     221.744,
+     "The dollar is a haven for a different reason."
+    ],
+    [
+     222.024,
+     224.797,
+     "It is the money the rest of the world runs on."
+    ]
+   ],
+   "end": 224.797
+  },
+  {
+   "start": 225.547,
+   "sents": [
+    [
+     225.547,
+     229.259,
+     "It is on one side of 88% of all currency trades."
+    ],
+    [
+     229.539,
+     232.313,
+     "Central banks keep most of their savings in it."
+    ]
+   ],
+   "end": 232.313
+  },
+  {
+   "start": 233.063,
+   "sents": [
+    [
+     233.063,
+     236.54,
+     "And companies and banks far from America borrow in dollars."
+    ],
+    [
+     236.82,
+     239.7,
+     "They have to find dollars to repay those loans."
+    ]
+   ],
+   "end": 239.7
+  },
+  {
+   "start": 240.45,
+   "sents": [
+    [
+     240.45,
+     243.031,
+     "In a real crisis, lenders pull back."
+    ],
+    [
+     243.311,
+     247.791,
+     "Borrowers outside America can't print dollars, so they buy them at any price."
+    ],
+    [
+     248.071,
+     252.765,
+     "That is a dollar shortage, and it pushes the dollar up when things are at their worst."
+    ]
+   ],
+   "end": 252.765
+  },
+  {
+   "start": 254.065,
+   "sents": [
+    [
+     254.065,
+     256.689,
+     "Put that together and you get a famous picture."
+    ],
+    [
+     256.969,
+     262.473,
+     "A currency strategist called Stephen Jen drew it at Morgan Stanley in the early 2000s."
+    ]
+   ],
+   "end": 262.473
+  },
+  {
+   "start": 263.223,
+   "sents": [
+    [
+     263.223,
+     265.42,
+     "On the left is global stress."
+    ],
+    [
+     265.7,
+     268.537,
+     "Everyone needs dollars, so the dollar is strong."
+    ]
+   ],
+   "end": 268.537
+  },
+  {
+   "start": 269.287,
+   "sents": [
+    [
+     269.287,
+     272.167,
+     "In the middle the world is calm and growing together."
+    ],
+    [
+     272.447,
+     276.778,
+     "Nobody needs a shelter, and money goes looking for better returns elsewhere."
+    ],
+    [
+     277.058,
+     278.679,
+     "The dollar is weak."
+    ]
+   ],
+   "end": 278.679
+  },
+  {
+   "start": 279.429,
+   "sents": [
+    [
+     279.429,
+     282.864,
+     "On the right, America is growing faster than everyone else."
+    ],
+    [
+     283.144,
+     287.283,
+     "Money flows in to buy American assets, so the dollar is strong again."
+    ]
+   ],
+   "end": 287.283
+  },
+  {
+   "start": 288.033,
+   "sents": [
+    [
+     288.033,
+     289.419,
+     "Up, down, up."
+    ],
+    [
+     289.699,
+     291.001,
+     "It's a smile."
+    ],
+    [
+     291.281,
+     294.225,
+     "And notice that only the left side is risk-off."
+    ],
+    [
+     294.505,
+     297.449,
+     "On the right the dollar is strong and the mood is good."
+    ],
+    [
+     297.729,
+     301.035,
+     "So a rising dollar does not, on its own, mean risk-off."
+    ]
+   ],
+   "end": 301.035
+  },
+  {
+   "start": 302.335,
+   "sents": [
+    [
+     302.335,
+     303.978,
+     "This really happened."
+    ],
+    [
+     304.258,
+     309.762,
+     "In March 2020 the pandemic and a collapse in the oil price hit markets together."
+    ]
+   ],
+   "end": 309.762
+  },
+  {
+   "start": 310.512,
+   "sents": [
+    [
+     310.512,
+     315.227,
+     "On Monday the ninth of March, American shares fell more than 7% in a day."
+    ],
+    [
+     315.507,
+     318.749,
+     "At first it was ordinary risk-off, and the yen jumped."
+    ]
+   ],
+   "end": 318.749
+  },
+  {
+   "start": 319.499,
+   "sents": [
+    [
+     319.499,
+     321.953,
+     "Then it turned into a scramble for cash."
+    ],
+    [
+     322.233,
+     325.113,
+     "Companies and funds everywhere needed dollars."
+    ],
+    [
+     325.393,
+     329.105,
+     "They sold whatever they could to get them, even gold and yen."
+    ]
+   ],
+   "end": 329.105
+  },
+  {
+   "start": 329.855,
+   "sents": [
+    [
+     329.855,
+     334.697,
+     "Here is the dollar index, which measures the dollar against six major currencies."
+    ],
+    [
+     334.977,
+     340.225,
+     "It went from about 95 on the ninth of March to nearly 103 on the twentieth."
+    ],
+    [
+     340.505,
+     345.519,
+     "That is about 8% in nine trading days, a huge move for a major currency."
+    ]
+   ],
+   "end": 345.519
+  },
+  {
+   "start": 346.269,
+   "sents": [
+    [
+     346.269,
+     347.549,
+     "What stopped it?"
+    ],
+    [
+     347.829,
+     354.442,
+     "The American central bank, the Federal Reserve, lent dollars to other central banks through arrangements called swap lines."
+    ],
+    [
+     354.722,
+     358.775,
+     "It widened them on the nineteenth of March, and the dollar peaked the next day."
+    ]
+   ],
+   "end": 358.775
+  },
+  {
+   "start": 359.525,
+   "sents": [
+    [
+     359.525,
+     361.765,
+     "The cure was a supply of dollars."
+    ],
+    [
+     362.045,
+     364.755,
+     "That tells you the cause was a shortage of them."
+    ],
+    [
+     365.035,
+     367.339,
+     "This was the left side of the smile."
+    ]
+   ],
+   "end": 367.339
+  },
+  {
+   "start": 368.639,
+   "sents": [
+    [
+     368.639,
+     370.217,
+     "Now the honest part."
+    ],
+    [
+     370.497,
+     374.103,
+     "The smile is a tendency, and it has failed in plain sight."
+    ]
+   ],
+   "end": 374.103
+  },
+  {
+   "start": 374.853,
+   "sents": [
+    [
+     374.853,
+     382.575,
+     "On the second of April 2025, after the market closed, the American government announced broad taxes on imports."
+    ],
+    [
+     382.855,
+     387.101,
+     "Over the next two days American shares fell about 10.5%."
+    ],
+    [
+     387.381,
+     389.877,
+     "By the smile, which way should the dollar go?"
+    ]
+   ],
+   "end": 389.877,
+   "ask": {
+    "q": "Shares fall about 10.5% in two days. By the dollar smile, should the dollar rise or fall?",
+    "at": 389.877,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 396.627,
+   "sents": [
+    [
+     396.627,
+     398.163,
+     "The smile says up."
+    ],
+    [
+     398.443,
+     399.445,
+     "It fell."
+    ],
+    [
+     399.725,
+     406.147,
+     "The dollar index went from about 104 on the second of April to about 98 by the twenty-first."
+    ]
+   ],
+   "end": 406.147
+  },
+  {
+   "start": 406.897,
+   "sents": [
+    [
+     406.897,
+     410.822,
+     "The Swiss franc and the yen rose, so they still behaved as havens."
+    ],
+    [
+     411.102,
+     412.51,
+     "The dollar didn't."
+    ],
+    [
+     412.79,
+     418.081,
+     "One reading is that the worry was about America itself, so its currency wasn't the shelter."
+    ]
+   ],
+   "end": 418.081
+  },
+  {
+   "start": 418.831,
+   "sents": [
+    [
+     418.831,
+     422.543,
+     "So the label risk-off didn't tell you which way the dollar would go."
+    ],
+    [
+     422.823,
+     426.129,
+     "A description of today is not a forecast of tomorrow."
+    ]
+   ],
+   "end": 426.129
+  },
+  {
+   "start": 427.429,
+   "sents": [
+    [
+     427.429,
+     428.645,
+     "Let's recap."
+    ],
+    [
+     428.925,
+     435.475,
+     "Risk-on and risk-off are names for days when markets move together: risky assets on one team, havens on the other."
+    ]
+   ],
+   "end": 435.475
+  },
+  {
+   "start": 436.225,
+   "sents": [
+    [
+     436.225,
+     440.79,
+     "The yen and the franc rise because carry trades are closed and money comes home."
+    ],
+    [
+     441.07,
+     445.358,
+     "A 10% fall cancels two and a half years of a 4% carry."
+    ]
+   ],
+   "end": 445.358
+  },
+  {
+   "start": 446.108,
+   "sents": [
+    [
+     446.108,
+     452.892,
+     "The world borrows in dollars, so the dollar is strong in global stress and when America outperforms, and weak in between."
+    ],
+    [
+     453.172,
+     455.049,
+     "That is the dollar smile."
+    ]
+   ],
+   "end": 455.049
+  },
+  {
+   "start": 455.799,
+   "sents": [
+    [
+     455.799,
+     458.487,
+     "And the label is a description, not a signal."
+    ],
+    [
+     458.767,
+     465.765,
+     "Use it to see which of your positions are really one bet, and to notice the day a market stops behaving as the label says."
+    ]
+   ],
+   "end": 465.765
+  },
+  {
+   "start": 466.515,
+   "sents": [
+    [
+     466.515,
+     473.213,
+     "The full lesson has the interactive smile, a carry calculator and a drill on April 2025."
+    ],
+    [
+     473.493,
+     474.923,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 474.923
+  }
+ ]
+}

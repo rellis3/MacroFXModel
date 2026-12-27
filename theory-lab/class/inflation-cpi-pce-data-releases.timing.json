@@ -1,0 +1,969 @@
+{
+ "slug": "inflation-cpi-pce-data-releases",
+ "hash": "40ade970",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 509.634,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.613,
+     "On 13 September 2022, America published its inflation number."
+    ],
+    [
+     7.893,
+     11.477,
+     "It had fallen, from 8.5 percent to 8.3."
+    ]
+   ],
+   "end": 11.477
+  },
+  {
+   "start": 12.227,
+   "sents": [
+    [
+     12.227,
+     18.179,
+     "That same day the main American share index, the S&P 500, fell 4.3 percent."
+    ],
+    [
+     18.459,
+     21.083,
+     "It was its worst day in more than two years."
+    ]
+   ],
+   "end": 21.083
+  },
+  {
+   "start": 21.833,
+   "sents": [
+    [
+     21.833,
+     24.756,
+     "Falling inflation is supposed to be good news."
+    ],
+    [
+     25.036,
+     26.551,
+     "So what went wrong?"
+    ],
+    [
+     26.831,
+     30.5,
+     "By the end of this class you will be able to read that release yourself."
+    ]
+   ],
+   "end": 30.5
+  },
+  {
+   "start": 31.25,
+   "sents": [
+    [
+     31.25,
+     32.85,
+     "We need three things."
+    ],
+    [
+     33.13,
+     35.135,
+     "What an inflation number is."
+    ],
+    [
+     35.415,
+     37.826,
+     "Why one release holds several of them."
+    ],
+    [
+     38.106,
+     41.071,
+     "And why markets react to the surprise, not the level."
+    ]
+   ],
+   "end": 41.071
+  },
+  {
+   "start": 42.371,
+   "sents": [
+    [
+     42.371,
+     48.174,
+     "Imagine one shopping trolley holding what a typical household buys in a month: rent, food, petrol."
+    ]
+   ],
+   "end": 48.174
+  },
+  {
+   "start": 48.924,
+   "sents": [
+    [
+     48.924,
+     50.375,
+     "Write down the bill."
+    ],
+    [
+     50.655,
+     52.895,
+     "Say it comes to 2,000 pounds."
+    ]
+   ],
+   "end": 52.895
+  },
+  {
+   "start": 53.645,
+   "sents": [
+    [
+     53.645,
+     56.311,
+     "Next month, buy exactly the same trolley."
+    ],
+    [
+     56.591,
+     59.215,
+     "Now it costs 2,010 pounds."
+    ]
+   ],
+   "end": 59.215
+  },
+  {
+   "start": 59.965,
+   "sents": [
+    [
+     59.965,
+     63.08,
+     "Ten pounds more on two thousand is half a percent."
+    ],
+    [
+     63.36,
+     66.709,
+     "So prices rose 0.5 percent in the month."
+    ],
+    [
+     66.989,
+     70.616,
+     "That is all a price index is: the same basket, priced again."
+    ]
+   ],
+   "end": 70.616
+  },
+  {
+   "start": 71.366,
+   "sents": [
+    [
+     71.366,
+     72.646,
+     "One more thing."
+    ],
+    [
+     72.926,
+     74.419,
+     "The weights matter."
+    ],
+    [
+     74.699,
+     78.987,
+     "If rent is a big share of your trolley, a jump in rent moves your whole bill."
+    ]
+   ],
+   "end": 78.987
+  },
+  {
+   "start": 80.287,
+   "sents": [
+    [
+     80.287,
+     82.549,
+     "America has two official baskets."
+    ],
+    [
+     82.829,
+     86.37,
+     "The first is the Consumer Price Index, or CPI."
+    ],
+    [
+     86.65,
+     89.765,
+     "It measures what households pay out of their own pockets."
+    ]
+   ],
+   "end": 89.765
+  },
+  {
+   "start": 90.515,
+   "sents": [
+    [
+     90.515,
+     95.144,
+     "The second is called PCE, short for personal consumption expenditures."
+    ],
+    [
+     95.424,
+     96.704,
+     "It is wider."
+    ],
+    [
+     96.984,
+     101.891,
+     "It also counts things paid for on your behalf, such as health insurance from an employer."
+    ]
+   ],
+   "end": 101.891
+  },
+  {
+   "start": 102.641,
+   "sents": [
+    [
+     102.641,
+     105.03,
+     "They also treat the trolley differently."
+    ],
+    [
+     105.31,
+     107.977,
+     "When petrol gets dear, people drive less."
+    ],
+    [
+     108.257,
+     113.526,
+     "CPI keeps nearly the same trolley for a year, so it overstates what people really pay."
+    ],
+    [
+     113.806,
+     116.899,
+     "PCE updates the trolley as habits change."
+    ]
+   ],
+   "end": 116.899
+  },
+  {
+   "start": 117.649,
+   "sents": [
+    [
+     117.649,
+     119.655,
+     "The big difference is housing."
+    ],
+    [
+     119.935,
+     125.119,
+     "Shelter is roughly a third of CPI, but only about 15 percent of PCE."
+    ]
+   ],
+   "end": 125.119
+  },
+  {
+   "start": 125.869,
+   "sents": [
+    [
+     125.869,
+     129.879,
+     "So when rents rise fast, CPI runs hotter than PCE."
+    ],
+    [
+     130.159,
+     133.338,
+     "Usually the gap is a few tenths of a percentage point."
+    ]
+   ],
+   "end": 133.338
+  },
+  {
+   "start": 134.088,
+   "sents": [
+    [
+     134.088,
+     138.269,
+     "America's central bank, the Federal Reserve, aims for 2 percent a year."
+    ],
+    [
+     138.549,
+     142.645,
+     "Since January 2012 that goal has been written for PCE."
+    ],
+    [
+     142.925,
+     148.088,
+     "But CPI comes out about two weeks earlier, so markets watch CPI most closely."
+    ]
+   ],
+   "end": 148.088
+  },
+  {
+   "start": 149.388,
+   "sents": [
+    [
+     149.388,
+     152.439,
+     "Each basket is reported in more than one way."
+    ],
+    [
+     152.719,
+     155.108,
+     "Headline is everything in the trolley."
+    ]
+   ],
+   "end": 155.108
+  },
+  {
+   "start": 155.858,
+   "sents": [
+    [
+     155.858,
+     158.098,
+     "Core takes out food and energy."
+    ],
+    [
+     158.378,
+     163.178,
+     "Petrol and food prices jump around, so core gives a steadier picture of the trend."
+    ]
+   ],
+   "end": 163.178
+  },
+  {
+   "start": 163.928,
+   "sents": [
+    [
+     163.928,
+     168.088,
+     "Traders also have a nickname, supercore, for services without housing."
+    ],
+    [
+     168.368,
+     171.909,
+     "Think haircuts and insurance, which mostly follow wages."
+    ]
+   ],
+   "end": 171.909
+  },
+  {
+   "start": 172.659,
+   "sents": [
+    [
+     172.659,
+     174.366,
+     "Why does this matter?"
+    ],
+    [
+     174.646,
+     176.822,
+     "Because the pieces can disagree."
+    ],
+    [
+     177.102,
+     180.387,
+     "Petrol can drag headline down while core is speeding up."
+    ],
+    [
+     180.667,
+     181.926,
+     "Remember that."
+    ],
+    [
+     182.206,
+     184.766,
+     "It is exactly what happened in our story."
+    ]
+   ],
+   "end": 184.766
+  },
+  {
+   "start": 186.066,
+   "sents": [
+    [
+     186.066,
+     189.095,
+     "Each of those is quoted over two spans of time."
+    ],
+    [
+     189.375,
+     192.725,
+     "Month on month means this month against last month."
+    ],
+    [
+     193.005,
+     196.887,
+     "Year on year means this month against the same month a year ago."
+    ]
+   ],
+   "end": 196.887
+  },
+  {
+   "start": 197.637,
+   "sents": [
+    [
+     197.637,
+     199.749,
+     "Monthly numbers look tiny."
+    ],
+    [
+     200.029,
+     203.507,
+     "Say core prices rose 0.4 percent in a month."
+    ],
+    [
+     203.787,
+     205.109,
+     "Is that a lot?"
+    ]
+   ],
+   "end": 205.109
+  },
+  {
+   "start": 205.859,
+   "sents": [
+    [
+     205.859,
+     210.446,
+     "To compare it with a yearly goal, imagine that pace kept up for twelve months."
+    ],
+    [
+     210.726,
+     214.31,
+     "Multiply 1.004 by itself twelve times."
+    ]
+   ],
+   "end": 214.31
+  },
+  {
+   "start": 215.06,
+   "sents": [
+    [
+     215.06,
+     217.663,
+     "You get about 4.9 percent a year."
+    ],
+    [
+     217.943,
+     220.609,
+     "That is more than double the 2 percent goal."
+    ],
+    [
+     220.889,
+     222.959,
+     "This is called annualising."
+    ]
+   ],
+   "end": 222.959
+  },
+  {
+   "start": 223.709,
+   "sents": [
+    [
+     223.709,
+     224.818,
+     "Your turn."
+    ],
+    [
+     225.098,
+     227.445,
+     "A month prints 0.2 percent."
+    ],
+    [
+     227.725,
+     229.901,
+     "Roughly what is that over a year?"
+    ],
+    [
+     230.181,
+     231.866,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 231.866,
+   "ask": {
+    "q": "A month prints 0.2%. Roughly what is that over a year?",
+    "at": 231.866,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 239.616,
+   "sents": [
+    [
+     239.616,
+     241.579,
+     "About 2.4 percent."
+    ],
+    [
+     241.859,
+     246.723,
+     "A quick shortcut is to multiply by twelve, and compounding adds a little on top."
+    ]
+   ],
+   "end": 246.723
+  },
+  {
+   "start": 247.473,
+   "sents": [
+    [
+     247.473,
+     249.691,
+     "One month on its own is noisy."
+    ],
+    [
+     249.971,
+     254.515,
+     "So analysts often take the last three months together and annualise those."
+    ],
+    [
+     254.795,
+     258.422,
+     "It is fresher than the yearly rate and steadier than a single month."
+    ]
+   ],
+   "end": 258.422
+  },
+  {
+   "start": 259.722,
+   "sents": [
+    [
+     259.722,
+     261.941,
+     "Now the part that fools most people."
+    ],
+    [
+     262.221,
+     266.189,
+     "The yearly rate is just the last twelve monthly changes stacked together."
+    ]
+   ],
+   "end": 266.189
+  },
+  {
+   "start": 266.939,
+   "sents": [
+    [
+     266.939,
+     271.12,
+     "Suppose eleven of those months were an ordinary 0.2 percent."
+    ],
+    [
+     271.4,
+     274.685,
+     "And one, a year ago, was a hot 1.0 percent."
+    ],
+    [
+     274.965,
+     278.635,
+     "Stack them up and the yearly rate is about 3.2 percent."
+    ]
+   ],
+   "end": 278.635
+  },
+  {
+   "start": 279.385,
+   "sents": [
+    [
+     279.385,
+     283.417,
+     "Next month a new number arrives: another ordinary 0.2."
+    ],
+    [
+     283.697,
+     286.065,
+     "But the window only holds twelve months."
+    ],
+    [
+     286.345,
+     288.905,
+     "So the oldest one, the hot one, drops out."
+    ]
+   ],
+   "end": 288.905
+  },
+  {
+   "start": 289.655,
+   "sents": [
+    [
+     289.655,
+     291.703,
+     "What happens to the yearly rate?"
+    ],
+    [
+     291.983,
+     293.391,
+     "Pause and guess."
+    ]
+   ],
+   "end": 293.391,
+   "ask": {
+    "q": "An ordinary 0.2% month comes in and a hot 1.0% month drops out. What happens to the yearly rate of 3.2%?",
+    "at": 293.391,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 302.141,
+   "sents": [
+    [
+     302.141,
+     304.807,
+     "It falls to about 2.4 percent."
+    ],
+    [
+     305.087,
+     310.847,
+     "In comes 0.2, out goes 1.0, so the yearly rate drops by about 0.8."
+    ]
+   ],
+   "end": 310.847
+  },
+  {
+   "start": 311.597,
+   "sents": [
+    [
+     311.597,
+     313.539,
+     "Nothing happened this month."
+    ],
+    [
+     313.819,
+     316.571,
+     "Prices rose at the same ordinary pace."
+    ],
+    [
+     316.851,
+     320.285,
+     "The yearly rate fell because of a number published a year ago."
+    ],
+    [
+     320.565,
+     324.192,
+     "That is a base effect, and every forecaster can see it coming."
+    ]
+   ],
+   "end": 324.192
+  },
+  {
+   "start": 325.492,
+   "sents": [
+    [
+     325.492,
+     327.945,
+     "So how does a market react to a release?"
+    ],
+    [
+     328.225,
+     332.705,
+     "American CPI comes out at half past eight in the morning, New York time."
+    ],
+    [
+     332.985,
+     336.463,
+     "Before each release, economists publish their forecasts."
+    ],
+    [
+     336.743,
+     339.473,
+     "The middle forecast is called the consensus."
+    ]
+   ],
+   "end": 339.473
+  },
+  {
+   "start": 340.223,
+   "sents": [
+    [
+     340.223,
+     343.253,
+     "Traders have already bought and sold on that forecast."
+    ],
+    [
+     343.533,
+     345.09,
+     "It is in the price."
+    ],
+    [
+     345.37,
+     348.655,
+     "So the only new information is the gap between the two."
+    ]
+   ],
+   "end": 348.655
+  },
+  {
+   "start": 349.405,
+   "sents": [
+    [
+     349.405,
+     351.901,
+     "Here is a detail professionals use."
+    ],
+    [
+     352.181,
+     355.488,
+     "The monthly change is published to one decimal place."
+    ],
+    [
+     355.768,
+     361.421,
+     "So 0.35 percent and 0.44 percent both appear as 0.4."
+    ],
+    [
+     361.701,
+     366.416,
+     "Against a forecast of 0.3, one is a near miss and the other is a big one."
+    ],
+    [
+     366.696,
+     370.024,
+     "They work out the exact figure from the index within seconds."
+    ]
+   ],
+   "end": 370.024
+  },
+  {
+   "start": 370.774,
+   "sents": [
+    [
+     370.774,
+     373.718,
+     "Back to 13 September 2022."
+    ],
+    [
+     373.998,
+     378.115,
+     "The yearly rate was expected to fall to about 8.1 percent."
+    ],
+    [
+     378.395,
+     380.443,
+     "It came in at 8.3."
+    ],
+    [
+     380.723,
+     384.115,
+     "That was a fall, but a smaller one than the market had paid for."
+    ]
+   ],
+   "end": 384.115
+  },
+  {
+   "start": 384.865,
+   "sents": [
+    [
+     384.865,
+     389.004,
+     "And core, the steadier measure, rose 0.6 percent in the month."
+    ],
+    [
+     389.284,
+     391.652,
+     "About 0.3 was expected."
+    ],
+    [
+     391.932,
+     393.511,
+     "Twice the forecast."
+    ]
+   ],
+   "end": 393.511
+  },
+  {
+   "start": 394.261,
+   "sents": [
+    [
+     394.261,
+     399.167,
+     "Annualise 0.6 percent and you get about 7.4 percent a year."
+    ],
+    [
+     399.447,
+     403.373,
+     "Petrol had fallen more than 10 percent and hidden that in the headline."
+    ],
+    [
+     403.653,
+     407.002,
+     "That is why shares fell on a day when inflation went down."
+    ]
+   ],
+   "end": 407.002
+  },
+  {
+   "start": 408.302,
+   "sents": [
+    [
+     408.302,
+     410.03,
+     "One more real morning."
+    ],
+    [
+     410.31,
+     412.849,
+     "It is 12 May 2021."
+    ],
+    [
+     413.129,
+     416.051,
+     "A year earlier, lockdowns had pushed prices down."
+    ],
+    [
+     416.331,
+     420.363,
+     "So everyone expects the yearly rate to jump on base effects alone."
+    ]
+   ],
+   "end": 420.363
+  },
+  {
+   "start": 421.113,
+   "sents": [
+    [
+     421.113,
+     424.633,
+     "The forecast for the yearly rate is 3.6 percent."
+    ],
+    [
+     424.913,
+     426.94,
+     "It comes in at 4.2."
+    ],
+    [
+     427.22,
+     432.383,
+     "And prices rose 0.8 percent in the month, against 0.2 expected."
+    ]
+   ],
+   "end": 432.383
+  },
+  {
+   "start": 433.133,
+   "sents": [
+    [
+     433.133,
+     435.245,
+     "Is this just a base effect?"
+    ],
+    [
+     435.525,
+     437.146,
+     "Pause and decide."
+    ]
+   ],
+   "end": 437.146,
+   "ask": {
+    "q": "Yearly 4.2% against 3.6% expected; monthly 0.8% against 0.2%. Is this just a base effect?",
+    "at": 437.146,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 445.896,
+   "sents": [
+    [
+     445.896,
+     446.749,
+     "No."
+    ],
+    [
+     447.029,
+     450.763,
+     "The base effect was already inside the 3.6 forecast."
+    ],
+    [
+     451.043,
+     454.883,
+     "The miss came from the new month, at four times what was expected."
+    ],
+    [
+     455.163,
+     457.104,
+     "That part was real news."
+    ],
+    [
+     457.384,
+     463.485,
+     "Monthly rises stayed high, and inflation peaked at 9.1 percent in June 2022."
+    ]
+   ],
+   "end": 463.485
+  },
+  {
+   "start": 464.235,
+   "sents": [
+    [
+     464.235,
+     465.899,
+     "There was one more clue."
+    ],
+    [
+     466.179,
+     471.619,
+     "Used car prices rose 10 percent in that single month, more than a third of the whole rise."
+    ],
+    [
+     471.899,
+     474.63,
+     "So it was a real surprise, but a narrow one."
+    ],
+    [
+     474.91,
+     479.774,
+     "The right response was to take it seriously and watch whether the next months broadened."
+    ]
+   ],
+   "end": 479.774
+  },
+  {
+   "start": 480.524,
+   "sents": [
+    [
+     480.524,
+     482.465,
+     "So here is the routine."
+    ],
+    [
+     482.745,
+     484.708,
+     "Read the month before the year."
+    ],
+    [
+     484.988,
+     486.908,
+     "Read core before headline."
+    ],
+    [
+     487.188,
+     491.007,
+     "Split the yearly move into the new month and the month that dropped out."
+    ],
+    [
+     491.287,
+     494.828,
+     "And compare every number with the forecast, not with zero."
+    ]
+   ],
+   "end": 494.828
+  },
+  {
+   "start": 495.578,
+   "sents": [
+    [
+     495.578,
+     497.242,
+     "One honest warning."
+    ],
+    [
+     497.522,
+     502.45,
+     "Reading a release well does not tell you the next number, and markets adjust within minutes."
+    ],
+    [
+     502.73,
+     504.97,
+     "This is a way to avoid mistakes."
+    ],
+    [
+     505.25,
+     507.234,
+     "It is not a way to predict."
+    ]
+   ],
+   "end": 507.234
+  }
+ ]
+}

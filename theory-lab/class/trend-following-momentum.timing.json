@@ -1,0 +1,1048 @@
+{
+ "slug": "trend-following-momentum",
+ "hash": "06e0a28a",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 552.696,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.603,
+     "Welcome."
+    ],
+    [
+     3.883,
+     7.637,
+     "This class is about the oldest systematic trading rule there is."
+    ],
+    [
+     7.917,
+     11.075,
+     "Buy what has been rising, and sell what has been falling."
+    ]
+   ],
+   "end": 11.075
+  },
+  {
+   "start": 11.825,
+   "sents": [
+    [
+     11.825,
+     14.683,
+     "A forecaster tells you why a price will move."
+    ],
+    [
+     14.963,
+     17.651,
+     "A trend follower says nothing about why."
+    ],
+    [
+     17.931,
+     21.259,
+     "The price has been going up, so they hold it until it stops."
+    ]
+   ],
+   "end": 21.259
+  },
+  {
+   "start": 22.009,
+   "sents": [
+    [
+     22.009,
+     25.7,
+     "That means you always buy after the bottom and sell after the top."
+    ],
+    [
+     25.98,
+     27.921,
+     "You never catch the whole move."
+    ]
+   ],
+   "end": 27.921
+  },
+  {
+   "start": 28.671,
+   "sents": [
+    [
+     28.671,
+     30.698,
+     "You are making one bet only."
+    ],
+    [
+     30.978,
+     34.711,
+     "Moves, once started, carry on for longer than chance would allow."
+    ],
+    [
+     34.991,
+     40.197,
+     "By the end you will know how that bet pays, what it costs, and how well the evidence has held up."
+    ]
+   ],
+   "end": 40.197
+  },
+  {
+   "start": 41.497,
+   "sents": [
+    [
+     41.497,
+     44.27,
+     "The word momentum covers two different bets."
+    ],
+    [
+     44.55,
+     46.235,
+     "Take four currencies."
+    ],
+    [
+     46.515,
+     51.742,
+     "Over the past year they returned 12 percent, 8 percent, 5 percent and 2 percent."
+    ]
+   ],
+   "end": 51.742
+  },
+  {
+   "start": 52.492,
+   "sents": [
+    [
+     52.492,
+     56.887,
+     "The first kind is time-series momentum, also called trend following."
+    ],
+    [
+     57.167,
+     60.175,
+     "It judges each currency against its own past."
+    ],
+    [
+     60.455,
+     63.975,
+     "All four are up, so you are long all four, meaning you have bought them."
+    ]
+   ],
+   "end": 63.975
+  },
+  {
+   "start": 64.725,
+   "sents": [
+    [
+     64.725,
+     67.562,
+     "The second kind is cross-sectional momentum."
+    ],
+    [
+     67.842,
+     70.402,
+     "It ranks the currencies against each other."
+    ],
+    [
+     70.682,
+     75.823,
+     "You buy the top of the ranking and go short the bottom, meaning you sell it to gain if it falls."
+    ]
+   ],
+   "end": 75.823
+  },
+  {
+   "start": 76.573,
+   "sents": [
+    [
+     76.573,
+     78.301,
+     "Look at currency D."
+    ],
+    [
+     78.581,
+     80.309,
+     "It rose 2 percent."
+    ],
+    [
+     80.589,
+     82.637,
+     "The trend follower is long it."
+    ],
+    [
+     82.917,
+     84.901,
+     "The ranking trader is short it."
+    ],
+    [
+     85.181,
+     87.421,
+     "Same data, opposite position."
+    ]
+   ],
+   "end": 87.421
+  },
+  {
+   "start": 88.721,
+   "sents": [
+    [
+     88.721,
+     92.476,
+     "There are three simple ways to turn past prices into a position."
+    ],
+    [
+     92.756,
+     95.337,
+     "They are the same idea with different smoothing."
+    ]
+   ],
+   "end": 95.337
+  },
+  {
+   "start": 96.087,
+   "sents": [
+    [
+     96.087,
+     97.239,
+     "Rule one."
+    ],
+    [
+     97.519,
+     100.783,
+     "Compare today's price with the price twelve months ago."
+    ],
+    [
+     101.063,
+     102.493,
+     "Higher, be long."
+    ],
+    [
+     102.773,
+     104.287,
+     "Lower, be short."
+    ]
+   ],
+   "end": 104.287
+  },
+  {
+   "start": 105.037,
+   "sents": [
+    [
+     105.037,
+     106.275,
+     "Rule two."
+    ],
+    [
+     106.555,
+     109.2,
+     "Average the last so-many closing prices."
+    ],
+    [
+     109.48,
+     111.379,
+     "That is a moving average."
+    ],
+    [
+     111.659,
+     113.152,
+     "Above it, be long."
+    ],
+    [
+     113.432,
+     114.989,
+     "Below it, be short."
+    ]
+   ],
+   "end": 114.989
+  },
+  {
+   "start": 115.739,
+   "sents": [
+    [
+     115.739,
+     117.83,
+     "Rule three is the breakout."
+    ],
+    [
+     118.11,
+     121.843,
+     "Buy when the price closes above its highest close of recent days."
+    ],
+    [
+     122.123,
+     124.406,
+     "Sell when it closes below the lowest."
+    ]
+   ],
+   "end": 124.406
+  },
+  {
+   "start": 125.156,
+   "sents": [
+    [
+     125.156,
+     127.716,
+     "One warning for anyone testing these."
+    ],
+    [
+     127.996,
+     132.817,
+     "The position you decide at today's close earns tomorrow's return, never today's."
+    ],
+    [
+     133.097,
+     135.7,
+     "Get that wrong and any rule looks wonderful."
+    ]
+   ],
+   "end": 135.7
+  },
+  {
+   "start": 137.0,
+   "sents": [
+    [
+     137.0,
+     139.197,
+     "Let's run rule two by hand."
+    ],
+    [
+     139.477,
+     142.208,
+     "Here are fourteen days of made-up prices."
+    ],
+    [
+     142.488,
+     146.883,
+     "They start at 100, chop about, climb to 119, then wobble."
+    ]
+   ],
+   "end": 146.883
+  },
+  {
+   "start": 147.633,
+   "sents": [
+    [
+     147.633,
+     150.47,
+     "Now add the average of the last three closes."
+    ],
+    [
+     150.75,
+     152.35,
+     "The rule is simple."
+    ],
+    [
+     152.63,
+     154.721,
+     "Price above the average, be long."
+    ],
+    [
+     155.001,
+     156.771,
+     "Price below it, be short."
+    ]
+   ],
+   "end": 156.771
+  },
+  {
+   "start": 157.521,
+   "sents": [
+    [
+     157.521,
+     160.871,
+     "In the first six days the price keeps crossing its average."
+    ],
+    [
+     161.151,
+     164.948,
+     "The rule sells at 99 and buys back at 101."
+    ],
+    [
+     165.228,
+     168.556,
+     "It buys at 101 and sells at 98."
+    ],
+    [
+     168.836,
+     171.311,
+     "Three small losses: 2, 3 and 2."
+    ]
+   ],
+   "end": 171.311
+  },
+  {
+   "start": 172.061,
+   "sents": [
+    [
+     172.061,
+     175.709,
+     "Then on day six it buys at 100, and the price runs."
+    ],
+    [
+     175.989,
+     180.106,
+     "It stays long until day twelve and sells at 116."
+    ],
+    [
+     180.386,
+     182.327,
+     "One win of 16 points."
+    ]
+   ],
+   "end": 182.327
+  },
+  {
+   "start": 183.077,
+   "sents": [
+    [
+     183.077,
+     185.232,
+     "The last two days are chop again."
+    ],
+    [
+     185.512,
+     187.688,
+     "Two more losses, of 2 and 3."
+    ]
+   ],
+   "end": 187.688
+  },
+  {
+   "start": 188.438,
+   "sents": [
+    [
+     188.438,
+     190.422,
+     "Notice what the rule missed."
+    ],
+    [
+     190.702,
+     195.353,
+     "The move ran from 98 to 119, which is 21 points."
+    ],
+    [
+     195.633,
+     197.382,
+     "The rule kept 16."
+    ],
+    [
+     197.662,
+     199.774,
+     "It bought late and it sold late."
+    ]
+   ],
+   "end": 199.774
+  },
+  {
+   "start": 201.074,
+   "sents": [
+    [
+     201.074,
+     203.634,
+     "Here are the six trades side by side."
+    ],
+    [
+     203.914,
+     206.026,
+     "Five losers and one winner."
+    ]
+   ],
+   "end": 206.026
+  },
+  {
+   "start": 206.776,
+   "sents": [
+    [
+     206.776,
+     209.379,
+     "Here is a question before we add them up."
+    ],
+    [
+     209.659,
+     211.792,
+     "The rule won one trade in six."
+    ],
+    [
+     212.072,
+     214.781,
+     "Did it make money or lose money overall?"
+    ],
+    [
+     215.061,
+     216.683,
+     "Pause and decide."
+    ]
+   ],
+   "end": 216.683,
+   "ask": {
+    "q": "Trades: −2, −3, −2, +16, −2, −3. One win in six. Up or down overall, and by how much?",
+    "at": 216.683,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 224.433,
+   "sents": [
+    [
+     224.433,
+     226.822,
+     "The five losses add up to 12."
+    ],
+    [
+     227.102,
+     228.979,
+     "The one win is 16."
+    ],
+    [
+     229.259,
+     231.521,
+     "So the rule ends 4 points ahead."
+    ]
+   ],
+   "end": 231.521
+  },
+  {
+   "start": 232.271,
+   "sents": [
+    [
+     232.271,
+     234.297,
+     "This is the idea to keep."
+    ],
+    [
+     234.577,
+     238.801,
+     "How often you win matters less than how big the wins are against the losses."
+    ],
+    [
+     239.081,
+     245.332,
+     "If your average win is three times your average loss, you only need to win one trade in four to break even."
+    ]
+   ],
+   "end": 245.332
+  },
+  {
+   "start": 246.082,
+   "sents": [
+    [
+     246.082,
+     247.575,
+     "Two honest notes."
+    ],
+    [
+     247.855,
+     253.039,
+     "Simply holding from day one made 15 points, more than the rule, because this series went up."
+    ],
+    [
+     253.319,
+     259.357,
+     "And if each trade costs 0.3 of a point, six trades cost 1.8, nearly half the profit."
+    ]
+   ],
+   "end": 259.357
+  },
+  {
+   "start": 260.657,
+   "sents": [
+    [
+     260.657,
+     262.577,
+     "So where does the rule lose?"
+    ],
+    [
+     262.857,
+     264.99,
+     "In a market that goes sideways."
+    ],
+    [
+     265.27,
+     267.851,
+     "The price pokes above its average, you buy."
+    ],
+    [
+     268.131,
+     269.902,
+     "It falls back, you sell."
+    ]
+   ],
+   "end": 269.902
+  },
+  {
+   "start": 270.652,
+   "sents": [
+    [
+     270.652,
+     272.444,
+     "That is called whipsaw."
+    ],
+    [
+     272.724,
+     276.969,
+     "Every round trip is a small loss, and every one also pays the spread."
+    ],
+    [
+     277.249,
+     281.153,
+     "Shorten the average to react faster and you get more of it, not less."
+    ]
+   ],
+   "end": 281.153
+  },
+  {
+   "start": 281.903,
+   "sents": [
+    [
+     281.903,
+     285.189,
+     "Put the two halves together and you get the shape of the payoff."
+    ],
+    [
+     285.469,
+     289.373,
+     "A long drip of small losses, and now and then one large gain."
+    ]
+   ],
+   "end": 289.373
+  },
+  {
+   "start": 290.123,
+   "sents": [
+    [
+     290.123,
+     294.475,
+     "Plot a trend follower's results against the stock market and you get a smile."
+    ],
+    [
+     294.755,
+     296.803,
+     "Good when markets fall hard."
+    ],
+    [
+     297.083,
+     298.853,
+     "Good when they rise hard."
+    ],
+    [
+     299.133,
+     300.883,
+     "Poor in the quiet middle."
+    ]
+   ],
+   "end": 300.883
+  },
+  {
+   "start": 301.633,
+   "sents": [
+    [
+     301.633,
+     309.761,
+     "Two researchers, Fung and Hsieh, showed in 2001 that this looks like owning options that pay on a big move in either direction."
+    ],
+    [
+     310.041,
+     311.769,
+     "You pay a little, often."
+    ],
+    [
+     312.049,
+     313.905,
+     "You collect a lot, rarely."
+    ]
+   ],
+   "end": 313.905
+  },
+  {
+   "start": 315.205,
+   "sents": [
+    [
+     315.205,
+     317.253,
+     "Why would prices trend at all?"
+    ],
+    [
+     317.533,
+     320.093,
+     "Three explanations are usually offered."
+    ]
+   ],
+   "end": 320.093
+  },
+  {
+   "start": 320.843,
+   "sents": [
+    [
+     320.843,
+     325.728,
+     "One, people react slowly to news, so the price moves to its new level in steps."
+    ],
+    [
+     326.008,
+     330.317,
+     "Two, some traders are not there for profit, such as hedgers and central banks."
+    ],
+    [
+     330.597,
+     333.989,
+     "Three, herding: once a move is visible, others pile in."
+    ]
+   ],
+   "end": 333.989
+  },
+  {
+   "start": 334.739,
+   "sents": [
+    [
+     334.739,
+     336.446,
+     "Be careful with these."
+    ],
+    [
+     336.726,
+     339.691,
+     "They are stories written after the pattern was found."
+    ],
+    [
+     339.971,
+     344.75,
+     "A good story is not proof, and it cannot tell you whether the pattern will be there next year."
+    ]
+   ],
+   "end": 344.75
+  },
+  {
+   "start": 345.5,
+   "sents": [
+    [
+     345.5,
+     347.249,
+     "What does the record say?"
+    ],
+    [
+     347.529,
+     351.796,
+     "Studies found momentum in shares, bonds, currencies and commodities."
+    ],
+    [
+     352.076,
+     357.708,
+     "One simulation of a trend rule runs back to 1880 and shows a profit in every decade."
+    ]
+   ],
+   "end": 357.708
+  },
+  {
+   "start": 358.458,
+   "sents": [
+    [
+     358.458,
+     363.279,
+     "Against that, those long histories are simulations, not money that was actually run."
+    ],
+    [
+     363.559,
+     368.658,
+     "And from 2010 to 2018, trend following fell well short of its long record."
+    ],
+    [
+     368.938,
+     371.605,
+     "Then 2022 was a strong year."
+    ]
+   ],
+   "end": 371.605
+  },
+  {
+   "start": 372.355,
+   "sents": [
+    [
+     372.355,
+     375.832,
+     "So the honest summary is a long record that is uneven."
+    ],
+    [
+     376.112,
+     380.443,
+     "Nobody can yet say whether the weak stretch was bad luck or the pattern fading."
+    ]
+   ],
+   "end": 380.443
+  },
+  {
+   "start": 381.743,
+   "sents": [
+    [
+     381.743,
+     383.62,
+     "Here is a real trend."
+    ],
+    [
+     383.9,
+     389.745,
+     "At the start of 2022, one US dollar bought about 115 Japanese yen."
+    ]
+   ],
+   "end": 389.745
+  },
+  {
+   "start": 390.495,
+   "sents": [
+    [
+     390.495,
+     394.698,
+     "From March the US central bank raised interest rates again and again."
+    ],
+    [
+     394.978,
+     397.239,
+     "Japan's central bank did not."
+    ],
+    [
+     397.519,
+     401.53,
+     "Holding dollars paid more and more, and the yen fell month after month."
+    ]
+   ],
+   "end": 401.53
+  },
+  {
+   "start": 402.28,
+   "sents": [
+    [
+     402.28,
+     405.267,
+     "A trend rule needed no opinion on any of that."
+    ],
+    [
+     405.547,
+     408.811,
+     "The price was above its average, so it was long dollars."
+    ]
+   ],
+   "end": 408.811
+  },
+  {
+   "start": 409.561,
+   "sents": [
+    [
+     409.561,
+     418.03,
+     "On 22 September, near 146, Japan's government stepped in and bought yen for the first time since 1998."
+    ],
+    [
+     418.31,
+     421.041,
+     "The rate dropped more than five yen within hours."
+    ],
+    [
+     421.321,
+     424.265,
+     "That is a sharp one-day loss for a trend follower."
+    ]
+   ],
+   "end": 424.265
+  },
+  {
+   "start": 425.015,
+   "sents": [
+    [
+     425.015,
+     432.161,
+     "The rate climbed again to almost 152 on 21 October, and Japan stepped in a second time."
+    ],
+    [
+     432.441,
+     438.671,
+     "Then on 10 November a softer US inflation number sent the dollar down about five yen in a day."
+    ],
+    [
+     438.951,
+     440.636,
+     "The trend was over."
+    ]
+   ],
+   "end": 440.636
+  },
+  {
+   "start": 441.386,
+   "sents": [
+    [
+     441.386,
+     444.287,
+     "The year closed near 131."
+    ],
+    [
+     444.567,
+     450.797,
+     "A trend follower caught the middle of the move, lost on both intervention days, and handed back a slice at the end."
+    ],
+    [
+     451.077,
+     453.615,
+     "That is the method working as designed."
+    ]
+   ],
+   "end": 453.615
+  },
+  {
+   "start": 454.915,
+   "sents": [
+    [
+     454.915,
+     458.777,
+     "One last risk, and it belongs to the ranking kind of momentum."
+    ],
+    [
+     459.057,
+     461.851,
+     "It is 9 March 2009."
+    ],
+    [
+     462.131,
+     464.563,
+     "Shares have fallen for seventeen months."
+    ],
+    [
+     464.843,
+     468.982,
+     "You are long last year's winners and short last year's losers, mostly banks."
+    ]
+   ],
+   "end": 468.982
+  },
+  {
+   "start": 469.732,
+   "sents": [
+    [
+     469.732,
+     473.743,
+     "Your shorts have paid all the way down, and markets are swinging wildly."
+    ],
+    [
+     474.023,
+     476.604,
+     "Do you keep the book at full size, or cut it?"
+    ],
+    [
+     476.884,
+     478.505,
+     "Pause and decide."
+    ]
+   ],
+   "end": 478.505,
+   "ask": {
+    "q": "After a 17-month fall, with wild daily swings: keep the winners-minus-losers book at full size, or cut it?",
+    "at": 478.505,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 486.255,
+   "sents": [
+    [
+     486.255,
+     487.941,
+     "That day was the low."
+    ],
+    [
+     488.221,
+     494.279,
+     "Over the next three months the most beaten-down tenth of US shares rose 163 percent."
+    ],
+    [
+     494.559,
+     496.714,
+     "The best tenth gained 8 percent."
+    ],
+    [
+     496.994,
+     499.959,
+     "A book that was short the losers was hit very hard."
+    ]
+   ],
+   "end": 499.959
+  },
+  {
+   "start": 500.709,
+   "sents": [
+    [
+     500.709,
+     508.432,
+     "The researchers who documented it, Daniel and Moskowitz, found these crashes cluster after big falls, when markets are swinging wildly."
+    ],
+    [
+     508.712,
+     512.04,
+     "Cutting size at those times removed much of the damage."
+    ]
+   ],
+   "end": 512.04
+  },
+  {
+   "start": 512.79,
+   "sents": [
+    [
+     512.79,
+     514.241,
+     "So, to recap."
+    ],
+    [
+     514.521,
+     518.062,
+     "Trend following judges an asset against its own past."
+    ],
+    [
+     518.342,
+     521.841,
+     "Cross-sectional momentum ranks assets against each other."
+    ]
+   ],
+   "end": 521.841
+  },
+  {
+   "start": 522.591,
+   "sents": [
+    [
+     522.591,
+     526.665,
+     "A trend rule loses most of its trades and lives on a few big wins."
+    ],
+    [
+     526.945,
+     531.617,
+     "Judge it on the whole run of trades after costs, never on how often it is right."
+    ]
+   ],
+   "end": 531.617
+  },
+  {
+   "start": 532.367,
+   "sents": [
+    [
+     532.367,
+     537.381,
+     "It pays for that with whipsaw in sideways markets, and the record is long but uneven."
+    ],
+    [
+     537.661,
+     540.498,
+     "One backtest on one market is a method."
+    ],
+    [
+     540.778,
+     542.783,
+     "It is not yet a strategy."
+    ]
+   ],
+   "end": 542.783
+  },
+  {
+   "start": 543.533,
+   "sents": [
+    [
+     543.533,
+     550.296,
+     "Next in this series is the carry trade, which has the opposite shape: many small gains and an occasional large loss."
+    ]
+   ],
+   "end": 550.296
+  }
+ ]
+}

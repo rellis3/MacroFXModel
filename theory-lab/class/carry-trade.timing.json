@@ -1,0 +1,891 @@
+{
+ "slug": "carry-trade",
+ "hash": "42453b7e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 487.529,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.376,
+     "Your broker pays you a few dollars every night for holding a position."
+    ],
+    [
+     6.656,
+     10.56,
+     "This class is about where that money comes from, and what it can cost you."
+    ]
+   ],
+   "end": 10.56
+  },
+  {
+   "start": 11.31,
+   "sents": [
+    [
+     11.31,
+     13.635,
+     "Every currency has an interest rate."
+    ],
+    [
+     13.915,
+     17.713,
+     "Suppose you can borrow Japanese yen at 0.5% a year."
+    ]
+   ],
+   "end": 17.713
+  },
+  {
+   "start": 18.463,
+   "sents": [
+    [
+     18.463,
+     22.921,
+     "And suppose a deposit in Australian dollars pays 4.5%."
+    ]
+   ],
+   "end": 22.921
+  },
+  {
+   "start": 23.671,
+   "sents": [
+    [
+     23.671,
+     27.554,
+     "You borrow the yen, swap them for Australian dollars, and hold those."
+    ],
+    [
+     27.834,
+     31.567,
+     "You receive 4.5%, you pay 0.5%, and you keep 4%."
+    ],
+    [
+     31.847,
+     33.597,
+     "That gap is the carry."
+    ]
+   ],
+   "end": 33.597
+  },
+  {
+   "start": 34.347,
+   "sents": [
+    [
+     34.347,
+     37.312,
+     "The currency you borrow is the funding currency."
+    ],
+    [
+     37.592,
+     39.661,
+     "The one you hold is the target."
+    ],
+    [
+     39.941,
+     44.763,
+     "For about thirty years the usual funding currencies have been the yen and the Swiss franc."
+    ]
+   ],
+   "end": 44.763
+  },
+  {
+   "start": 46.063,
+   "sents": [
+    [
+     46.063,
+     48.239,
+     "The gap is paid a little each day."
+    ],
+    [
+     48.519,
+     51.42,
+     "A position still open at five p.m."
+    ],
+    [
+     51.7,
+     56.436,
+     "New York time is rolled to the next day, and one day of the gap is credited to you."
+    ],
+    [
+     56.716,
+     59.553,
+     "That payment is called the swap, or the rollover."
+    ]
+   ],
+   "end": 59.553
+  },
+  {
+   "start": 60.303,
+   "sents": [
+    [
+     60.303,
+     64.207,
+     "Take a position of $50,000 and a gap of 4%."
+    ],
+    [
+     64.487,
+     66.749,
+     "That is $2,000 a year."
+    ]
+   ],
+   "end": 66.749
+  },
+  {
+   "start": 67.499,
+   "sents": [
+    [
+     67.499,
+     72.555,
+     "Divide by 365 and you get about $5.48 a night."
+    ]
+   ],
+   "end": 72.555
+  },
+  {
+   "start": 73.305,
+   "sents": [
+    [
+     73.305,
+     74.627,
+     "Two cautions."
+    ],
+    [
+     74.907,
+     79.003,
+     "On Wednesdays you usually get three days at once, to cover the weekend."
+    ],
+    [
+     79.283,
+     83.571,
+     "And a retail broker keeps a markup, so you are paid less than the full gap."
+    ],
+    [
+     83.851,
+     86.71,
+     "Check the broker's swap table before you count on it."
+    ]
+   ],
+   "end": 86.71
+  },
+  {
+   "start": 88.01,
+   "sents": [
+    [
+     88.01,
+     89.546,
+     "Here is the catch."
+    ],
+    [
+     89.826,
+     92.535,
+     "You owe yen, and you hold Australian dollars."
+    ],
+    [
+     92.815,
+     97.935,
+     "If the Australian dollar falls against the yen, what you hold is worth less than what you owe."
+    ]
+   ],
+   "end": 97.935
+  },
+  {
+   "start": 98.685,
+   "sents": [
+    [
+     98.685,
+     100.861,
+     "So your return has two parts."
+    ],
+    [
+     101.141,
+     103.979,
+     "The first is the rate gap, which you know today."
+    ]
+   ],
+   "end": 103.979
+  },
+  {
+   "start": 104.729,
+   "sents": [
+    [
+     104.729,
+     107.715,
+     "The second is the price move, which nobody knows."
+    ],
+    [
+     107.995,
+     112.219,
+     "It can be up or down, and over a year it is often several times the gap."
+    ]
+   ],
+   "end": 112.219
+  },
+  {
+   "start": 112.969,
+   "sents": [
+    [
+     112.969,
+     114.591,
+     "Now add leverage."
+    ],
+    [
+     114.871,
+     119.628,
+     "If your position is five times your own money, both parts are multiplied by five."
+    ]
+   ],
+   "end": 119.628
+  },
+  {
+   "start": 120.378,
+   "sents": [
+    [
+     120.378,
+     121.957,
+     "Use real numbers."
+    ],
+    [
+     122.237,
+     126.994,
+     "You have $10,000, the position is $50,000, and the gap is 4%."
+    ],
+    [
+     127.274,
+     129.877,
+     "The pair falls 3% over the year."
+    ],
+    [
+     130.157,
+     134.381,
+     "4 minus 3 is 1%, times five is plus 5%."
+    ]
+   ],
+   "end": 134.381
+  },
+  {
+   "start": 135.131,
+   "sents": [
+    [
+     135.131,
+     136.667,
+     "Now a bad week."
+    ],
+    [
+     136.947,
+     139.656,
+     "The pair falls 12% in five days."
+    ],
+    [
+     139.936,
+     141.792,
+     "What happens to your account?"
+    ],
+    [
+     142.072,
+     143.757,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 143.757,
+   "ask": {
+    "q": "A $10,000 account, 5× leverage, and the pair falls 12% in a week. What do you lose?",
+    "at": 143.757,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 152.507,
+   "sents": [
+    [
+     152.507,
+     155.451,
+     "You lose 60% of it: $6,000."
+    ],
+    [
+     155.731,
+     160.105,
+     "The carry pays $2,000 a year, so one week took three years of it."
+    ]
+   ],
+   "end": 160.105
+  },
+  {
+   "start": 160.855,
+   "sents": [
+    [
+     160.855,
+     162.135,
+     "One more thing."
+    ],
+    [
+     162.415,
+     166.511,
+     "You make nothing when the pair falls by exactly the gap, here 4%."
+    ],
+    [
+     166.791,
+     169.265,
+     "Leverage doesn't move that break-even."
+    ],
+    [
+     169.545,
+     171.764,
+     "It only makes both sides bigger."
+    ]
+   ],
+   "end": 171.764
+  },
+  {
+   "start": 173.064,
+   "sents": [
+    [
+     173.064,
+     175.859,
+     "If this were easy money, everyone would do it."
+    ],
+    [
+     176.139,
+     179.211,
+     "Economists have a theory that says it should pay nothing."
+    ],
+    [
+     179.491,
+     182.051,
+     "It is called uncovered interest parity."
+    ]
+   ],
+   "end": 182.051
+  },
+  {
+   "start": 182.801,
+   "sents": [
+    [
+     182.801,
+     187.729,
+     "The idea is that the high-rate currency should fall by the gap each year, on average."
+    ],
+    [
+     188.009,
+     190.078,
+     "The fall cancels the carry."
+    ]
+   ],
+   "end": 190.078
+  },
+  {
+   "start": 190.828,
+   "sents": [
+    [
+     190.828,
+     193.857,
+     "In 1984 Eugene Fama tested it."
+    ],
+    [
+     194.137,
+     197.209,
+     "The high-rate currencies did not fall by the gap."
+    ],
+    [
+     197.489,
+     198.961,
+     "Often they rose."
+    ]
+   ],
+   "end": 198.961
+  },
+  {
+   "start": 199.711,
+   "sents": [
+    [
+     199.711,
+     205.962,
+     "Later studies sorted currencies by interest rate, and the high-rate group kept earning more than the low-rate group."
+    ],
+    [
+     206.242,
+     208.397,
+     "So for decades, carry paid."
+    ]
+   ],
+   "end": 208.397
+  },
+  {
+   "start": 209.147,
+   "sents": [
+    [
+     209.147,
+     212.816,
+     "But the theory is not a law, and its failure is not free money."
+    ],
+    [
+     213.096,
+     217.021,
+     "Nothing lets you lock the gap in without holding the exchange-rate risk."
+    ],
+    [
+     217.301,
+     220.608,
+     "The pay is for a risk, and the next part shows which one."
+    ]
+   ],
+   "end": 220.608
+  },
+  {
+   "start": 221.908,
+   "sents": [
+    [
+     221.908,
+     224.425,
+     "This is a made-up account, not history."
+    ],
+    [
+     224.705,
+     228.247,
+     "It holds a carry trade at three times leverage for twenty years."
+    ],
+    [
+     228.527,
+     230.596,
+     "Most months it earns a little."
+    ]
+   ],
+   "end": 230.596
+  },
+  {
+   "start": 231.346,
+   "sents": [
+    [
+     231.346,
+     234.333,
+     "Then, in one month, the pair drops 15%."
+    ],
+    [
+     234.613,
+     238.282,
+     "At three times leverage, close to half the account is gone."
+    ]
+   ],
+   "end": 238.282
+  },
+  {
+   "start": 239.032,
+   "sents": [
+    [
+     239.032,
+     241.976,
+     "It climbs again for years, and then it happens again."
+    ]
+   ],
+   "end": 241.976
+  },
+  {
+   "start": 242.726,
+   "sents": [
+    [
+     242.726,
+     246.694,
+     "Traders call this going up by the stairs and coming down by the lift."
+    ],
+    [
+     246.974,
+     252.115,
+     "The statistic for it is negative skew: many small gains, and a few very large losses."
+    ]
+   ],
+   "end": 252.115
+  },
+  {
+   "start": 252.865,
+   "sents": [
+    [
+     252.865,
+     258.625,
+     "In 2008, Brunnermeier, Nagel and Pedersen showed that real carry returns have this shape."
+    ],
+    [
+     258.905,
+     264.324,
+     "The crashes come when markets panic and leveraged traders all close the same trade together."
+    ]
+   ],
+   "end": 264.324
+  },
+  {
+   "start": 265.074,
+   "sents": [
+    [
+     265.074,
+     267.655,
+     "So the carry trader is selling insurance."
+    ],
+    [
+     267.935,
+     272.949,
+     "You collect a small premium in quiet times, and you pay out when volatility jumps."
+    ],
+    [
+     273.229,
+     275.639,
+     "Picking up pennies in front of a steamroller."
+    ]
+   ],
+   "end": 275.639
+  },
+  {
+   "start": 276.939,
+   "sents": [
+    [
+     276.939,
+     278.71,
+     "Here is a real one."
+    ],
+    [
+     278.99,
+     285.71,
+     "In 1998 you could borrow yen at about 0.25% and hold dollars at about 5.25%."
+    ],
+    [
+     285.99,
+     288.486,
+     "The gap was roughly 5 points a year."
+    ]
+   ],
+   "end": 288.486
+  },
+  {
+   "start": 289.236,
+   "sents": [
+    [
+     289.236,
+     296.127,
+     "Then Russia defaulted in August, and in September a big hedge fund, Long-Term Capital Management, had to be rescued."
+    ],
+    [
+     296.407,
+     299.777,
+     "Funds that had borrowed heavily were cutting risk everywhere."
+    ]
+   ],
+   "end": 299.777
+  },
+  {
+   "start": 300.527,
+   "sents": [
+    [
+     300.527,
+     304.346,
+     "To close a yen carry trade you sell dollars and buy back yen."
+    ],
+    [
+     304.626,
+     307.506,
+     "In the first week of October, many did it at once."
+    ],
+    [
+     307.786,
+     312.074,
+     "On Monday the 5th the dollar bought 134.54 yen."
+    ]
+   ],
+   "end": 312.074
+  },
+  {
+   "start": 312.824,
+   "sents": [
+    [
+     312.824,
+     316.813,
+     "By Thursday the 8th it bought 118.85."
+    ],
+    [
+     317.093,
+     320.635,
+     "That is 11.7% in three trading days."
+    ]
+   ],
+   "end": 320.635
+  },
+  {
+   "start": 321.385,
+   "sents": [
+    [
+     321.385,
+     323.646,
+     "The rate gap had hardly changed."
+    ],
+    [
+     323.926,
+     326.465,
+     "It still paid about 5% a year."
+    ],
+    [
+     326.745,
+     332.462,
+     "Three days took more than two years of it, and at five times leverage, 58% of the account."
+    ]
+   ],
+   "end": 332.462
+  },
+  {
+   "start": 333.212,
+   "sents": [
+    [
+     333.212,
+     335.175,
+     "Notice what did not happen."
+    ],
+    [
+     335.455,
+     337.609,
+     "Japan did not raise rates."
+    ],
+    [
+     337.889,
+     340.577,
+     "A carry crash doesn't need the carry to change."
+    ],
+    [
+     340.857,
+     343.161,
+     "It needs the holders to leave together."
+    ]
+   ],
+   "end": 343.161
+  },
+  {
+   "start": 344.461,
+   "sents": [
+    [
+     344.461,
+     346.637,
+     "Three things end carry trades."
+    ],
+    [
+     346.917,
+     351.952,
+     "The first is a jump in volatility, because risk limits and margin are set from it."
+    ]
+   ],
+   "end": 351.952
+  },
+  {
+   "start": 352.702,
+   "sents": [
+    [
+     352.702,
+     358.761,
+     "The second is a funding squeeze: lenders pull back, and leveraged holders are forced out whatever they believe."
+    ]
+   ],
+   "end": 358.761
+  },
+  {
+   "start": 359.511,
+   "sents": [
+    [
+     359.511,
+     361.857,
+     "The third is a policy surprise."
+    ],
+    [
+     362.137,
+     371.012,
+     "In January 2015 the Swiss central bank dropped its cap on the franc without warning, and the euro lost about 19% against it in two days."
+    ]
+   ],
+   "end": 371.012
+  },
+  {
+   "start": 371.762,
+   "sents": [
+    [
+     371.762,
+     373.383,
+     "A rough screen helps."
+    ],
+    [
+     373.663,
+     378.122,
+     "Divide the rate gap by how much the pair moves in a year, its volatility."
+    ],
+    [
+     378.402,
+     380.407,
+     "This is called carry to vol."
+    ]
+   ],
+   "end": 380.407
+  },
+  {
+   "start": 381.157,
+   "sents": [
+    [
+     381.157,
+     386.256,
+     "A gap of 5 points on a pair that moves 12% a year scores 0.42."
+    ],
+    [
+     386.536,
+     390.888,
+     "A gap of 3 points on a pair that moves 6% scores 0.5."
+    ],
+    [
+     391.168,
+     393.685,
+     "The smaller carry is the better ratio."
+    ]
+   ],
+   "end": 393.685
+  },
+  {
+   "start": 394.435,
+   "sents": [
+    [
+     394.435,
+     398.787,
+     "A gap of 6 points with volatility at 10% scores 0.6."
+    ],
+    [
+     399.067,
+     401.627,
+     "Volatility triples to 30%."
+    ],
+    [
+     401.907,
+     405.022,
+     "What is the score now, and what would you do with the position?"
+    ]
+   ],
+   "end": 405.022,
+   "ask": {
+    "q": "Gap 6 points. Volatility goes from 10% to 30%. New carry-to-vol, and what do you do?",
+    "at": 405.022,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 413.772,
+   "sents": [
+    [
+     413.772,
+     415.756,
+     "It falls to 0.2."
+    ],
+    [
+     416.036,
+     422.009,
+     "The income is the same and the risk has tripled, so a trader who sizes by risk cuts to about a third."
+    ],
+    [
+     422.289,
+     428.071,
+     "But treat the ratio as a screen, not a forecast: volatility is at its lowest just before a crash."
+    ]
+   ],
+   "end": 428.071
+  },
+  {
+   "start": 429.371,
+   "sents": [
+    [
+     429.371,
+     431.077,
+     "One honest caveat."
+    ],
+    [
+     431.357,
+     435.603,
+     "Most of the evidence that carry pays comes from before 2008."
+    ],
+    [
+     435.883,
+     446.443,
+     "For much of 2009 to 2021 the big central banks held rates near zero, so there was little gap to collect, and studies of that period find the old pattern much weaker."
+    ]
+   ],
+   "end": 446.443
+  },
+  {
+   "start": 447.193,
+   "sents": [
+    [
+     447.193,
+     449.113,
+     "So here is what to keep."
+    ],
+    [
+     449.393,
+     453.574,
+     "Carry is borrow low, hold high, and the swap is its daily cash flow."
+    ]
+   ],
+   "end": 453.574
+  },
+  {
+   "start": 454.324,
+   "sents": [
+    [
+     454.324,
+     458.143,
+     "Your return is leverage times the rate gap plus the price move."
+    ],
+    [
+     458.423,
+     460.343,
+     "The gap is small and known."
+    ],
+    [
+     460.623,
+     462.436,
+     "The price move is neither."
+    ]
+   ],
+   "end": 462.436
+  },
+  {
+   "start": 463.186,
+   "sents": [
+    [
+     463.186,
+     466.663,
+     "It has paid on average because it loses badly in a panic."
+    ],
+    [
+     466.943,
+     470.378,
+     "A smooth track record is not evidence of low risk."
+    ]
+   ],
+   "end": 470.378
+  },
+  {
+   "start": 471.128,
+   "sents": [
+    [
+     471.128,
+     477.187,
+     "And size it so that a fall of 15 or 20% in the pair is survivable, because history has several."
+    ]
+   ],
+   "end": 477.187
+  },
+  {
+   "start": 477.937,
+   "sents": [
+    [
+     477.937,
+     483.419,
+     "The full lesson has the simulator, the evidence and a drill from October 2008."
+    ],
+    [
+     483.699,
+     485.129,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 485.129
+  }
+ ]
+}

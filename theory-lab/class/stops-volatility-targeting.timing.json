@@ -1,0 +1,800 @@
+{
+ "slug": "stops-volatility-targeting",
+ "hash": "eb09723a",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 430.963,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.885,
+     "You have $10,000 and an idea for a trade."
+    ],
+    [
+     6.165,
+     9.707,
+     "Your broker will let you buy far more than your account is worth."
+    ],
+    [
+     9.987,
+     11.715,
+     "So how much should you buy?"
+    ]
+   ],
+   "end": 11.715
+  },
+  {
+   "start": 12.465,
+   "sents": [
+    [
+     12.465,
+     18.054,
+     "Most beginners pick a size that feels exciting, then put the stop wherever the loss feels bearable."
+    ],
+    [
+     18.334,
+     22.558,
+     "The stop ends up too close, and ordinary price movement knocks them out."
+    ]
+   ],
+   "end": 22.558
+  },
+  {
+   "start": 23.308,
+   "sents": [
+    [
+     23.308,
+     25.889,
+     "This class does it in the opposite order."
+    ],
+    [
+     26.169,
+     28.132,
+     "First the loss you accept."
+    ],
+    [
+     28.412,
+     30.46,
+     "Then a stop set by the market."
+    ],
+    [
+     30.74,
+     33.3,
+     "The size comes last, as arithmetic."
+    ]
+   ],
+   "end": 33.3
+  },
+  {
+   "start": 34.05,
+   "sents": [
+    [
+     34.05,
+     36.119,
+     "One warning before we start."
+    ],
+    [
+     36.399,
+     39.194,
+     "This controls how much you lose when you are wrong."
+    ],
+    [
+     39.474,
+     41.778,
+     "It does not find you a winning trade."
+    ]
+   ],
+   "end": 41.778
+  },
+  {
+   "start": 43.078,
+   "sents": [
+    [
+     43.078,
+     44.251,
+     "Step one."
+    ],
+    [
+     44.531,
+     48.947,
+     "Decide what fraction of the account you are willing to lose if this trade fails."
+    ],
+    [
+     49.227,
+     51.361,
+     "Traders call it risk per trade."
+    ]
+   ],
+   "end": 51.361
+  },
+  {
+   "start": 52.111,
+   "sents": [
+    [
+     52.111,
+     53.583,
+     "Say 1%."
+    ],
+    [
+     53.863,
+     56.871,
+     "On $10,000 that is $100."
+    ]
+   ],
+   "end": 56.871
+  },
+  {
+   "start": 57.621,
+   "sents": [
+    [
+     57.621,
+     60.927,
+     "It is the same fraction on every trade, and it is small."
+    ],
+    [
+     61.207,
+     64.407,
+     "Half a percent to two percent is the usual range."
+    ]
+   ],
+   "end": 64.407
+  },
+  {
+   "start": 65.157,
+   "sents": [
+    [
+     65.157,
+     66.587,
+     "Why so small?"
+    ],
+    [
+     66.867,
+     68.957,
+     "Because losses come in runs."
+    ],
+    [
+     69.237,
+     71.755,
+     "We will put numbers on that in a few minutes."
+    ]
+   ],
+   "end": 71.755
+  },
+  {
+   "start": 73.055,
+   "sents": [
+    [
+     73.055,
+     74.143,
+     "Step two."
+    ],
+    [
+     74.423,
+     76.193,
+     "Where does the stop go?"
+    ],
+    [
+     76.473,
+     80.868,
+     "It has to sit outside the market's ordinary wobble, so first we measure the wobble."
+    ]
+   ],
+   "end": 80.868
+  },
+  {
+   "start": 81.618,
+   "sents": [
+    [
+     81.618,
+     84.626,
+     "Here are five days of the euro against the dollar."
+    ],
+    [
+     84.906,
+     91.477,
+     "Each bar is how far price travelled that day, in pips: 75, 75, 90, 90 and 70."
+    ]
+   ],
+   "end": 91.477
+  },
+  {
+   "start": 92.227,
+   "sents": [
+    [
+     92.227,
+     94.552,
+     "Add them up and divide by five."
+    ],
+    [
+     94.832,
+     96.816,
+     "The average is 80 pips."
+    ],
+    [
+     97.096,
+     100.253,
+     "That number is the average true range, or ATR."
+    ]
+   ],
+   "end": 100.253
+  },
+  {
+   "start": 101.003,
+   "sents": [
+    [
+     101.003,
+     102.646,
+     "The word true matters."
+    ],
+    [
+     102.926,
+     108.067,
+     "On day three the high and low were only 50 pips apart, but price had jumped overnight."
+    ],
+    [
+     108.347,
+     111.654,
+     "Measured from yesterday's close, the day covered 90."
+    ]
+   ],
+   "end": 111.654
+  },
+  {
+   "start": 112.404,
+   "sents": [
+    [
+     112.404,
+     114.153,
+     "Now choose a multiple."
+    ],
+    [
+     114.433,
+     117.975,
+     "One and a half times 80 is 120 pips."
+    ],
+    [
+     118.255,
+     122.607,
+     "A stop that far away needs a real move to reach it, not a normal morning."
+    ]
+   ],
+   "end": 122.607
+  },
+  {
+   "start": 123.907,
+   "sents": [
+    [
+     123.907,
+     125.741,
+     "Step three is division."
+    ],
+    [
+     126.021,
+     129.904,
+     "On one standard lot of euro-dollar, each pip is worth $10."
+    ]
+   ],
+   "end": 129.904
+  },
+  {
+   "start": 130.654,
+   "sents": [
+    [
+     130.654,
+     135.433,
+     "So a 120-pip stop costs $1,200 on every lot you hold."
+    ]
+   ],
+   "end": 135.433
+  },
+  {
+   "start": 136.183,
+   "sents": [
+    [
+     136.183,
+     138.743,
+     "You can afford to lose $100."
+    ],
+    [
+     139.023,
+     143.545,
+     "$100 divided by $1,200 is 0.083 lots."
+    ],
+    [
+     143.825,
+     148.284,
+     "Brokers trade in steps of 0.01, so round down to 0.08."
+    ]
+   ],
+   "end": 148.284
+  },
+  {
+   "start": 149.034,
+   "sents": [
+    [
+     149.034,
+     152.725,
+     "That position is worth about $8,800."
+    ],
+    [
+     153.005,
+     154.967,
+     "It is smaller than the account."
+    ],
+    [
+     155.247,
+     159.727,
+     "Sizing from risk usually lands far below what the broker would let you hold."
+    ]
+   ],
+   "end": 159.727
+  },
+  {
+   "start": 160.477,
+   "sents": [
+    [
+     160.477,
+     161.736,
+     "Now the trap."
+    ],
+    [
+     162.016,
+     164.235,
+     "Suppose you wanted a full lot."
+    ],
+    [
+     164.515,
+     168.291,
+     "$100 at $10 a pip leaves a 10-pip stop."
+    ],
+    [
+     168.571,
+     172.283,
+     "That is one eighth of a normal day, and it will be hit by noise."
+    ]
+   ],
+   "end": 172.283
+  },
+  {
+   "start": 173.583,
+   "sents": [
+    [
+     173.583,
+     175.097,
+     "Notice something."
+    ],
+    [
+     175.377,
+     180.327,
+     "Wherever you put the stop, the loss is still $100, because the size adjusts."
+    ]
+   ],
+   "end": 180.327
+  },
+  {
+   "start": 181.077,
+   "sents": [
+    [
+     181.077,
+     184.319,
+     "A tight stop of 40 pips gives a quarter of a lot."
+    ],
+    [
+     184.599,
+     188.866,
+     "A wide stop of 240 pips gives 0.04 lots."
+    ]
+   ],
+   "end": 188.866
+  },
+  {
+   "start": 189.616,
+   "sents": [
+    [
+     189.616,
+     195.76,
+     "The tight stop sits inside one day's movement, so it gets hit again and again before the idea is tested."
+    ],
+    [
+     196.04,
+     201.693,
+     "The wide stop is rarely hit, but the position is tiny and you wait a long time to learn you were wrong."
+    ]
+   ],
+   "end": 201.693
+  },
+  {
+   "start": 202.443,
+   "sents": [
+    [
+     202.443,
+     204.47,
+     "There is no correct multiple."
+    ],
+    [
+     204.75,
+     207.929,
+     "Put the stop where the reason for the trade is proved wrong."
+    ],
+    [
+     208.209,
+     211.835,
+     "Then use the ATR to check that level is outside the noise."
+    ]
+   ],
+   "end": 211.835
+  },
+  {
+   "start": 213.135,
+   "sents": [
+    [
+     213.135,
+     215.29,
+     "Back to the question from step one."
+    ],
+    [
+     215.57,
+     218.301,
+     "Why risk 1% and not 5%?"
+    ],
+    [
+     218.581,
+     223.402,
+     "Because losing trades come in runs, and each loss is taken from a smaller account."
+    ]
+   ],
+   "end": 223.402
+  },
+  {
+   "start": 224.152,
+   "sents": [
+    [
+     224.152,
+     228.781,
+     "At 1% risk, ten losses in a row leave you down 9.6%."
+    ],
+    [
+     229.061,
+     231.28,
+     "Unpleasant, but you are still in business."
+    ]
+   ],
+   "end": 231.28
+  },
+  {
+   "start": 232.03,
+   "sents": [
+    [
+     232.03,
+     237.065,
+     "At 5% risk, the same ten losses cost 40.1% of the account."
+    ]
+   ],
+   "end": 237.065
+  },
+  {
+   "start": 237.815,
+   "sents": [
+    [
+     237.815,
+     240.375,
+     "And the way back is steeper than the way down."
+    ],
+    [
+     240.655,
+     245.54,
+     "From 40% down you need a 67% gain just to be level again."
+    ]
+   ],
+   "end": 245.54
+  },
+  {
+   "start": 246.29,
+   "sents": [
+    [
+     246.29,
+     248.466,
+     "Ten in a row sounds extreme."
+    ],
+    [
+     248.746,
+     253.717,
+     "Over hundreds of trades, long losing runs are normal, even for a method that works."
+    ]
+   ],
+   "end": 253.717
+  },
+  {
+   "start": 255.017,
+   "sents": [
+    [
+     255.017,
+     257.022,
+     "One more thing about stops."
+    ],
+    [
+     257.302,
+     259.969,
+     "A stop does not promise your exit price."
+    ],
+    [
+     260.249,
+     264.921,
+     "It is an instruction: once price reaches my level, sell at the next price available."
+    ]
+   ],
+   "end": 264.921
+  },
+  {
+   "start": 265.671,
+   "sents": [
+    [
+     265.671,
+     268.337,
+     "Usually the next price is close to your level."
+    ],
+    [
+     268.617,
+     274.292,
+     "But markets shut for the weekend, and news can move price in one jump with nothing traded in between."
+    ],
+    [
+     274.572,
+     276.513,
+     "That jump is called a gap."
+    ]
+   ],
+   "end": 276.513
+  },
+  {
+   "start": 277.263,
+   "sents": [
+    [
+     277.263,
+     283.151,
+     "In our example the stop was 120 pips away, for a planned loss of $96."
+    ],
+    [
+     283.431,
+     288.978,
+     "If the market reopens 300 pips below your entry, you lose $240."
+    ]
+   ],
+   "end": 288.978
+  },
+  {
+   "start": 289.728,
+   "sents": [
+    [
+     289.728,
+     292.032,
+     "That is two and a half times the plan."
+    ],
+    [
+     292.312,
+     297.219,
+     "It is another reason to keep the fraction small: some losses will be bigger than the stop says."
+    ]
+   ],
+   "end": 297.219
+  },
+  {
+   "start": 298.519,
+   "sents": [
+    [
+     298.519,
+     301.313,
+     "Funds use the same idea one level up."
+    ],
+    [
+     301.593,
+     303.983,
+     "It is called volatility targeting."
+    ],
+    [
+     304.263,
+     308.401,
+     "Volatility means how much a portfolio's value swings over a year."
+    ]
+   ],
+   "end": 308.401
+  },
+  {
+   "start": 309.151,
+   "sents": [
+    [
+     309.151,
+     315.167,
+     "The rule: exposure equals the volatility you want, divided by the volatility you have measured lately."
+    ]
+   ],
+   "end": 315.167
+  },
+  {
+   "start": 315.917,
+   "sents": [
+    [
+     315.917,
+     318.093,
+     "Say the target is 10%."
+    ],
+    [
+     318.373,
+     325.584,
+     "In a calm market, measured volatility might be about 6%, and the rule holds about one and a half times the account."
+    ],
+    [
+     325.864,
+     329.747,
+     "In a rough market at 25%, it holds less than half."
+    ]
+   ],
+   "end": 329.747
+  },
+  {
+   "start": 330.497,
+   "sents": [
+    [
+     330.497,
+     332.203,
+     "Does this make more money?"
+    ],
+    [
+     332.483,
+     334.339,
+     "The research disagrees."
+    ],
+    [
+     334.619,
+     339.227,
+     "Moreira and Muir, in 2017, found better risk-adjusted returns."
+    ],
+    [
+     339.507,
+     348.787,
+     "Cederburg and co-authors, in 2020, tested 103 share strategies and found no reliable gain when the rule had to be run in real time."
+    ]
+   ],
+   "end": 348.787
+  },
+  {
+   "start": 349.537,
+   "sents": [
+    [
+     349.537,
+     352.076,
+     "What does hold up is the smaller claim."
+    ],
+    [
+     352.356,
+     355.556,
+     "The portfolio's risk is steadier from month to month."
+    ],
+    [
+     355.836,
+     358.887,
+     "Treat it as risk control, not as a source of profit."
+    ]
+   ],
+   "end": 358.887
+  },
+  {
+   "start": 360.187,
+   "sents": [
+    [
+     360.187,
+     364.005,
+     "There is a catch, and it showed on 5 February 2018."
+    ],
+    [
+     364.285,
+     372.84,
+     "After a very calm year, investment products tied to the VIX, an index of expected swings in American shares, held about $4 billion."
+    ]
+   ],
+   "end": 372.84
+  },
+  {
+   "start": 373.59,
+   "sents": [
+    [
+     373.59,
+     377.622,
+     "Their rules made them reset their positions near the close every day."
+    ],
+    [
+     377.902,
+     384.195,
+     "That day shares fell 4%, and the rules told all of them to buy the same futures in the same few minutes."
+    ]
+   ],
+   "end": 384.195
+  },
+  {
+   "start": 384.945,
+   "sents": [
+    [
+     384.945,
+     389.639,
+     "The VIX closed at 37.32, up 20 points in a day."
+    ],
+    [
+     389.919,
+     394.1,
+     "It was the largest one-day rise since the crash of 1987."
+    ],
+    [
+     394.38,
+     398.839,
+     "One of the products lost more than 80% of its value and was closed down."
+    ]
+   ],
+   "end": 398.839
+  },
+  {
+   "start": 399.589,
+   "sents": [
+    [
+     399.589,
+     401.295,
+     "The lesson is this."
+    ],
+    [
+     401.575,
+     405.586,
+     "Cutting size when volatility rises is sound for one trader."
+    ],
+    [
+     405.866,
+     410.815,
+     "When many large holders follow the same rule at once, the rule itself moves the market."
+    ]
+   ],
+   "end": 410.815
+  },
+  {
+   "start": 411.565,
+   "sents": [
+    [
+     411.565,
+     413.016,
+     "So, to recap."
+    ],
+    [
+     413.296,
+     414.469,
+     "Pick the loss."
+    ],
+    [
+     414.749,
+     416.776,
+     "Let the market set the stop."
+    ],
+    [
+     417.056,
+     419.125,
+     "Let arithmetic set the size."
+    ],
+    [
+     419.405,
+     422.456,
+     "Keep the fraction small, because runs and gaps happen."
+    ],
+    [
+     422.736,
+     424.976,
+     "None of it finds a winning trade."
+    ],
+    [
+     425.256,
+     428.563,
+     "It keeps you in the game long enough to learn whether you have one."
+    ]
+   ],
+   "end": 428.563
+  }
+ ]
+}

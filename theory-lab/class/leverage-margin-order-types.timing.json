@@ -1,0 +1,799 @@
+{
+ "slug": "leverage-margin-order-types",
+ "hash": "689b67fd",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 454.898,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.029,
+     "Start with a house."
+    ],
+    [
+     4.309,
+     6.763,
+     "It costs $300,000."
+    ],
+    [
+     7.043,
+     11.544,
+     "You put down $10,000 of your own money, and a lender puts in the rest."
+    ]
+   ],
+   "end": 11.544
+  },
+  {
+   "start": 12.294,
+   "sents": [
+    [
+     12.294,
+     15.665,
+     "Now the house falls in value by 3.3 percent."
+    ],
+    [
+     15.945,
+     17.715,
+     "That is a small fall."
+    ],
+    [
+     17.995,
+     22.689,
+     "But 3.3 percent of $300,000 is $10,000."
+    ]
+   ],
+   "end": 22.689
+  },
+  {
+   "start": 23.439,
+   "sents": [
+    [
+     23.439,
+     26.489,
+     "The house barely moved, and your deposit is gone."
+    ],
+    [
+     26.769,
+     28.284,
+     "That is leverage."
+    ],
+    [
+     28.564,
+     33.108,
+     "The gain or loss is counted on the whole house, and paid from your small share."
+    ]
+   ],
+   "end": 33.108
+  },
+  {
+   "start": 33.858,
+   "sents": [
+    [
+     33.858,
+     41.879,
+     "This class covers how that works in a trading account, the point where the broker closes your trade for you, and what the different order types really promise."
+    ]
+   ],
+   "end": 41.879
+  },
+  {
+   "start": 43.179,
+   "sents": [
+    [
+     43.179,
+     47.211,
+     "Leverage is the size of your position divided by your own money."
+    ],
+    [
+     47.491,
+     52.291,
+     "If $1 of yours controls $30 of currency, that is 30 to 1."
+    ]
+   ],
+   "end": 52.291
+  },
+  {
+   "start": 53.041,
+   "sents": [
+    [
+     53.041,
+     57.009,
+     "Flip the ratio over and you get the move that takes your whole account."
+    ],
+    [
+     57.289,
+     60.596,
+     "One divided by 30 is 3.3 percent."
+    ]
+   ],
+   "end": 60.596
+  },
+  {
+   "start": 61.346,
+   "sents": [
+    [
+     61.346,
+     64.034,
+     "At 10 to 1 it takes a 10 percent move."
+    ],
+    [
+     64.314,
+     66.853,
+     "At 5 to 1 it takes 20 percent."
+    ],
+    [
+     67.133,
+     69.202,
+     "Less leverage means more room."
+    ]
+   ],
+   "end": 69.202
+  },
+  {
+   "start": 69.952,
+   "sents": [
+    [
+     69.952,
+     71.68,
+     "Currencies move little."
+    ],
+    [
+     71.96,
+     74.925,
+     "A 1 percent day in a major pair is a big one."
+    ],
+    [
+     75.205,
+     81.371,
+     "That is why brokers offer leverage, and why a move that never makes the news can empty a new trader's account."
+    ]
+   ],
+   "end": 81.371
+  },
+  {
+   "start": 82.671,
+   "sents": [
+    [
+     82.671,
+     84.313,
+     "Now a real account."
+    ],
+    [
+     84.593,
+     86.535,
+     "You have $5,000."
+    ],
+    [
+     86.815,
+     90.484,
+     "You buy 100,000 euros at 1.2000 dollars each."
+    ],
+    [
+     90.764,
+     92.727,
+     "That is one standard lot."
+    ]
+   ],
+   "end": 92.727
+  },
+  {
+   "start": 93.477,
+   "sents": [
+    [
+     93.477,
+     96.911,
+     "The position is worth $120,000."
+    ],
+    [
+     97.191,
+     103.549,
+     "Your broker allows 30 to 1, so it sets aside $120,000 divided by 30."
+    ],
+    [
+     103.829,
+     107.029,
+     "That is $4,000, and it is called margin."
+    ]
+   ],
+   "end": 107.029
+  },
+  {
+   "start": 107.779,
+   "sents": [
+    [
+     107.779,
+     109.72,
+     "Margin is a deposit."
+    ],
+    [
+     110.0,
+     113.221,
+     "It is not a fee, and you get it back when the trade closes."
+    ],
+    [
+     113.501,
+     115.848,
+     "It is also not the most you can lose."
+    ]
+   ],
+   "end": 115.848
+  },
+  {
+   "start": 116.598,
+   "sents": [
+    [
+     116.598,
+     119.606,
+     "The broker watches one number, the margin level."
+    ],
+    [
+     119.886,
+     124.729,
+     "It is your equity, what the account is worth right now, divided by the margin held."
+    ],
+    [
+     125.009,
+     130.918,
+     "Here that is $5,000 over $4,000, which is 125 percent."
+    ]
+   ],
+   "end": 130.918
+  },
+  {
+   "start": 132.218,
+   "sents": [
+    [
+     132.218,
+     136.293,
+     "On one lot, each pip, the fourth decimal place, is worth $10."
+    ],
+    [
+     136.573,
+     139.261,
+     "So let the price fall and watch your equity."
+    ]
+   ],
+   "end": 139.261
+  },
+  {
+   "start": 140.011,
+   "sents": [
+    [
+     140.011,
+     144.405,
+     "Down 100 pips, to 1.1900, you have lost $1,000."
+    ],
+    [
+     144.685,
+     148.355,
+     "Equity is $4,000, the same as the margin held."
+    ],
+    [
+     148.635,
+     151.259,
+     "The margin level is 100 percent."
+    ],
+    [
+     151.539,
+     156.936,
+     "That is a margin call: no new trades, and the broker asks you to add money or cut the position."
+    ]
+   ],
+   "end": 156.936
+  },
+  {
+   "start": 157.686,
+   "sents": [
+    [
+     157.686,
+     158.817,
+     "Keep going."
+    ],
+    [
+     159.097,
+     161.657,
+     "At what price is half the margin left?"
+    ],
+    [
+     161.937,
+     163.622,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 163.622,
+   "ask": {
+    "q": "Margin held is $4,000 and each pip costs $10. At how many pips of loss is equity down to half the margin?",
+    "at": 163.622,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 172.372,
+   "sents": [
+    [
+     172.372,
+     177.108,
+     "Down 300 pips, to 1.1700, equity is $2,000."
+    ],
+    [
+     177.388,
+     179.671,
+     "The margin level is 50 percent."
+    ],
+    [
+     179.951,
+     184.111,
+     "That is the stop-out, and the broker closes your trade without asking."
+    ],
+    [
+     184.391,
+     188.465,
+     "A move of 2.5 percent has taken 60 percent of your account."
+    ]
+   ],
+   "end": 188.465
+  },
+  {
+   "start": 189.215,
+   "sents": [
+    [
+     189.215,
+     193.61,
+     "And 500 pips down, at 1.1500, there would be nothing left."
+    ],
+    [
+     193.89,
+     199.202,
+     "That is a 4.17 percent move, one divided by your leverage of 24."
+    ]
+   ],
+   "end": 199.202
+  },
+  {
+   "start": 200.502,
+   "sents": [
+    [
+     200.502,
+     204.513,
+     "All of that assumed the market trades at every price on the way down."
+    ],
+    [
+     204.793,
+     206.307,
+     "Usually it does."
+    ],
+    [
+     206.587,
+     208.209,
+     "Sometimes it jumps."
+    ]
+   ],
+   "end": 208.209
+  },
+  {
+   "start": 208.959,
+   "sents": [
+    [
+     208.959,
+     214.079,
+     "Say the market closes on Friday at 1.1720, just above your stop-out."
+    ],
+    [
+     214.359,
+     219.265,
+     "Over the weekend there is bad news, and on Monday it opens at 1.1400."
+    ]
+   ],
+   "end": 219.265
+  },
+  {
+   "start": 220.015,
+   "sents": [
+    [
+     220.015,
+     224.218,
+     "The broker closes you at the first price it can get, 1.1400."
+    ],
+    [
+     224.498,
+     229.554,
+     "That is 600 pips, a loss of $6,000, on a $5,000 account."
+    ],
+    [
+     229.834,
+     232.565,
+     "Your balance is minus $1,000."
+    ]
+   ],
+   "end": 232.565
+  },
+  {
+   "start": 233.315,
+   "sents": [
+    [
+     233.315,
+     237.347,
+     "Whether you owe that money depends on where your broker is regulated."
+    ],
+    [
+     237.627,
+     244.432,
+     "In the European Union and the United Kingdom, retail accounts have had negative balance protection since 2018."
+    ],
+    [
+     244.712,
+     246.995,
+     "In many other places they do not."
+    ]
+   ],
+   "end": 246.995
+  },
+  {
+   "start": 248.295,
+   "sents": [
+    [
+     248.295,
+     251.025,
+     "An order is an instruction to your broker."
+    ],
+    [
+     251.305,
+     254.356,
+     "You can be sure of the price, or sure of being filled."
+    ],
+    [
+     254.636,
+     256.983,
+     "No ordinary order gives you both."
+    ]
+   ],
+   "end": 256.983
+  },
+  {
+   "start": 257.733,
+   "sents": [
+    [
+     257.733,
+     260.933,
+     "A market order says deal now, at the best price there is."
+    ],
+    [
+     261.213,
+     264.199,
+     "You will be filled, but you do not know the exact price."
+    ]
+   ],
+   "end": 264.199
+  },
+  {
+   "start": 264.949,
+   "sents": [
+    [
+     264.949,
+     267.616,
+     "A limit order says this price or better."
+    ],
+    [
+     267.896,
+     270.392,
+     "You know the price, but you may not be filled."
+    ],
+    [
+     270.672,
+     274.363,
+     "A take-profit is a limit order that closes a winning trade."
+    ]
+   ],
+   "end": 274.363
+  },
+  {
+   "start": 275.113,
+   "sents": [
+    [
+     275.113,
+     277.758,
+     "A stop order is a sleeping market order."
+    ],
+    [
+     278.038,
+     282.497,
+     "It wakes when the price touches your level, and then deals at the next price available."
+    ],
+    [
+     282.777,
+     285.294,
+     "So a stop is a trigger, not a price."
+    ]
+   ],
+   "end": 285.294
+  },
+  {
+   "start": 286.044,
+   "sents": [
+    [
+     286.044,
+     288.839,
+     "A stop-limit wakes a limit order instead."
+    ],
+    [
+     289.119,
+     293.321,
+     "It cannot be filled at a worse price, so in a jump it may not be filled at all."
+    ]
+   ],
+   "end": 293.321
+  },
+  {
+   "start": 294.071,
+   "sents": [
+    [
+     294.071,
+     295.117,
+     "Two more."
+    ],
+    [
+     295.397,
+     298.959,
+     "A trailing stop follows the price when the trade goes your way."
+    ],
+    [
+     299.239,
+     306.365,
+     "And O C O means one cancels the other: a stop-loss and a take-profit linked, so when one fills the other is removed."
+    ]
+   ],
+   "end": 306.365
+  },
+  {
+   "start": 307.665,
+   "sents": [
+    [
+     307.665,
+     309.051,
+     "This has happened."
+    ],
+    [
+     309.331,
+     316.371,
+     "From September 2011 the Swiss National Bank promised to keep one euro worth at least 1.20 Swiss francs."
+    ]
+   ],
+   "end": 316.371
+  },
+  {
+   "start": 317.121,
+   "sents": [
+    [
+     317.121,
+     320.364,
+     "For three years the rate sat just above 1.20."
+    ],
+    [
+     320.644,
+     326.404,
+     "Buying there with high leverage, and a stop just underneath, looked like a trade with a small, known loss."
+    ]
+   ],
+   "end": 326.404
+  },
+  {
+   "start": 327.154,
+   "sents": [
+    [
+     327.154,
+     335.026,
+     "At half past ten in the morning, Central European Time, on the 15th of January 2015, the bank dropped the floor without warning."
+    ],
+    [
+     335.306,
+     340.511,
+     "Within minutes the rate was below 1.00, with brief prints reported near 0.85."
+    ],
+    [
+     340.791,
+     342.839,
+     "It ended the day close to 1.00."
+    ]
+   ],
+   "end": 342.839
+  },
+  {
+   "start": 343.589,
+   "sents": [
+    [
+     343.589,
+     345.979,
+     "There were almost no prices in between."
+    ],
+    [
+     346.259,
+     349.395,
+     "So those stops did not fill just under 1.20."
+    ],
+    [
+     349.675,
+     351.403,
+     "They filled far below."
+    ],
+    [
+     351.683,
+     355.011,
+     "A planned loss of 20 pips could become 2,000."
+    ]
+   ],
+   "end": 355.011
+  },
+  {
+   "start": 355.761,
+   "sents": [
+    [
+     355.761,
+     362.758,
+     "One large broker, F X C M, said its clients ended the day owing it about $225 million."
+    ],
+    [
+     363.038,
+     366.985,
+     "Another, Alpari U K, announced the next day that it was insolvent."
+    ]
+   ],
+   "end": 366.985
+  },
+  {
+   "start": 368.285,
+   "sents": [
+    [
+     368.285,
+     370.311,
+     "So how big should a trade be?"
+    ],
+    [
+     370.591,
+     372.853,
+     "Not as big as the broker allows."
+    ],
+    [
+     373.133,
+     378.722,
+     "A position is too big when one ordinary loss takes a share of your account that you cannot shrug off."
+    ]
+   ],
+   "end": 378.722
+  },
+  {
+   "start": 379.472,
+   "sents": [
+    [
+     379.472,
+     380.517,
+     "Measure it."
+    ],
+    [
+     380.797,
+     385.939,
+     "Take the distance to your stop in pips, times the value of a pip, times the number of lots."
+    ],
+    [
+     386.219,
+     388.203,
+     "Then divide by your account."
+    ]
+   ],
+   "end": 388.203
+  },
+  {
+   "start": 388.953,
+   "sents": [
+    [
+     388.953,
+     392.643,
+     "One lot with a 50 pip stop risks 50 times $10."
+    ],
+    [
+     392.923,
+     398.193,
+     "That is $500, or 10 percent of a $5,000 account, on one trade."
+    ],
+    [
+     398.473,
+     401.907,
+     "Four losers in a row would cost about a third of the account."
+    ]
+   ],
+   "end": 401.907
+  },
+  {
+   "start": 402.657,
+   "sents": [
+    [
+     402.657,
+     405.751,
+     "A common habit is to risk 1 percent or less."
+    ],
+    [
+     406.031,
+     409.295,
+     "Here that is $50, which is a tenth of a lot."
+    ],
+    [
+     409.575,
+     414.908,
+     "It is a habit, not a law, and the next lesson shows how to choose the stop and the size together."
+    ]
+   ],
+   "end": 414.908
+  },
+  {
+   "start": 416.208,
+   "sents": [
+    [
+     416.208,
+     417.765,
+     "Let's pull it together."
+    ],
+    [
+     418.045,
+     424.381,
+     "Leverage is your position divided by your money, and one divided by it is the move that takes your account."
+    ]
+   ],
+   "end": 424.381
+  },
+  {
+   "start": 425.131,
+   "sents": [
+    [
+     425.131,
+     428.993,
+     "Margin is a deposit, not a fee, and not the most you can lose."
+    ],
+    [
+     429.273,
+     434.947,
+     "The margin level is equity divided by margin, and at the stop-out level the broker closes you."
+    ]
+   ],
+   "end": 434.947
+  },
+  {
+   "start": 435.697,
+   "sents": [
+    [
+     435.697,
+     438.044,
+     "A stop is a trigger, not a price."
+    ],
+    [
+     438.324,
+     441.631,
+     "When the market jumps, it fills at whatever comes next."
+    ]
+   ],
+   "end": 441.631
+  },
+  {
+   "start": 442.381,
+   "sents": [
+    [
+     442.381,
+     446.455,
+     "So choose your size from what you can afford to lose if the stop fails."
+    ],
+    [
+     446.735,
+     449.466,
+     "None of this makes a trade more likely to win."
+    ],
+    [
+     449.746,
+     452.498,
+     "It decides whether you are still there for the next one."
+    ]
+   ],
+   "end": 452.498
+  }
+ ]
+}

@@ -1,0 +1,812 @@
+{
+ "slug": "fx-market-basics",
+ "hash": "bf0e9e09",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 466.604,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.603,
+     "Welcome."
+    ],
+    [
+     3.883,
+     9.237,
+     "This is the first class in Trader Foundations, and it assumes you have never placed a trade."
+    ]
+   ],
+   "end": 9.237
+  },
+  {
+   "start": 9.987,
+   "sents": [
+    [
+     9.987,
+     15.769,
+     "Open any trading app and you see something like this: EUR/USD, 1.1000."
+    ],
+    [
+     16.049,
+     21.745,
+     "It is a price, and it has two currencies in its name because you can only buy one currency with another."
+    ]
+   ],
+   "end": 21.745
+  },
+  {
+   "start": 22.495,
+   "sents": [
+    [
+     22.495,
+     24.607,
+     "The first currency is the base."
+    ],
+    [
+     24.887,
+     27.319,
+     "It is the thing being bought or sold."
+    ],
+    [
+     27.599,
+     29.455,
+     "The second is the quote."
+    ],
+    [
+     29.735,
+     31.761,
+     "It is what the price is written in."
+    ]
+   ],
+   "end": 31.761
+  },
+  {
+   "start": 32.511,
+   "sents": [
+    [
+     32.511,
+     36.287,
+     "So this reads: one euro costs 1.1000 dollars."
+    ],
+    [
+     36.567,
+     40.493,
+     "If the number rises, the euro got stronger and the dollar got weaker."
+    ]
+   ],
+   "end": 40.493
+  },
+  {
+   "start": 41.243,
+   "sents": [
+    [
+     41.243,
+     45.189,
+     "The main pairs with the US dollar on one side are called majors."
+    ],
+    [
+     45.469,
+     49.011,
+     "Pairs without it, like euro against pound, are called crosses."
+    ]
+   ],
+   "end": 49.011
+  },
+  {
+   "start": 50.311,
+   "sents": [
+    [
+     50.311,
+     52.572,
+     "Now the part most beginners miss."
+    ],
+    [
+     52.852,
+     55.54,
+     "There is no central exchange for currencies."
+    ],
+    [
+     55.82,
+     61.004,
+     "Prices are quotes from dealers, mostly big banks, and a dealer always shows two prices."
+    ]
+   ],
+   "end": 61.004
+  },
+  {
+   "start": 61.754,
+   "sents": [
+    [
+     61.754,
+     63.695,
+     "The lower one is the bid."
+    ],
+    [
+     63.975,
+     67.154,
+     "That is what the dealer will pay you, so it is where you sell."
+    ]
+   ],
+   "end": 67.154
+  },
+  {
+   "start": 67.904,
+   "sents": [
+    [
+     67.904,
+     69.803,
+     "The higher one is the ask."
+    ],
+    [
+     70.083,
+     73.304,
+     "That is what the dealer charges you, so it is where you buy."
+    ]
+   ],
+   "end": 73.304
+  },
+  {
+   "start": 74.054,
+   "sents": [
+    [
+     74.054,
+     76.358,
+     "The gap between them is the spread."
+    ],
+    [
+     76.638,
+     80.755,
+     "Buy and sell straight back, and you lose the gap even though nothing moved."
+    ]
+   ],
+   "end": 80.755
+  },
+  {
+   "start": 81.505,
+   "sents": [
+    [
+     81.505,
+     85.751,
+     "It is the same trick as an airport currency booth, with a much smaller gap."
+    ],
+    [
+     86.031,
+     90.255,
+     "The spread is how the dealer gets paid, and it is your main cost of trading."
+    ]
+   ],
+   "end": 90.255
+  },
+  {
+   "start": 91.555,
+   "sents": [
+    [
+     91.555,
+     95.139,
+     "Traders count that gap in a standard small unit called a pip."
+    ],
+    [
+     95.419,
+     98.619,
+     "For most pairs a pip is the fourth decimal place."
+    ]
+   ],
+   "end": 98.619
+  },
+  {
+   "start": 99.369,
+   "sents": [
+    [
+     99.369,
+     101.011,
+     "There is one exception."
+    ],
+    [
+     101.291,
+     108.694,
+     "When the Japanese yen is the quote currency, a pip is the second decimal place, because one yen is a much smaller unit of money."
+    ]
+   ],
+   "end": 108.694
+  },
+  {
+   "start": 109.444,
+   "sents": [
+    [
+     109.444,
+     111.876,
+     "Your platform may show one more decimal."
+    ],
+    [
+     112.156,
+     114.524,
+     "That is a pipette, a tenth of a pip."
+    ]
+   ],
+   "end": 114.524
+  },
+  {
+   "start": 115.274,
+   "sents": [
+    [
+     115.274,
+     117.322,
+     "Size is counted in lots."
+    ],
+    [
+     117.602,
+     125.218,
+     "A standard lot is 100,000 units of the base currency, a mini lot is 10,000 and a micro lot is 1,000."
+    ]
+   ],
+   "end": 125.218
+  },
+  {
+   "start": 126.518,
+   "sents": [
+    [
+     126.518,
+     129.483,
+     "Put those together and you get the value of one pip."
+    ],
+    [
+     129.763,
+     133.006,
+     "It is the pip size, times the number of units you trade."
+    ]
+   ],
+   "end": 133.006
+  },
+  {
+   "start": 133.756,
+   "sents": [
+    [
+     133.756,
+     136.38,
+     "Take one standard lot of EUR/USD."
+    ],
+    [
+     136.66,
+     140.073,
+     "0.0001 times 100,000 is 10."
+    ],
+    [
+     140.353,
+     142.572,
+     "So one pip is worth 10 dollars."
+    ]
+   ],
+   "end": 142.572
+  },
+  {
+   "start": 143.322,
+   "sents": [
+    [
+     143.322,
+     147.461,
+     "On a mini lot it is 1 dollar, and on a micro lot it is 10 cents."
+    ],
+    [
+     147.741,
+     150.834,
+     "Same market, a hundred times less money per pip."
+    ]
+   ],
+   "end": 150.834
+  },
+  {
+   "start": 151.584,
+   "sents": [
+    [
+     151.584,
+     152.907,
+     "One more step."
+    ],
+    [
+     153.187,
+     155.747,
+     "That pip value is in the quote currency."
+    ],
+    [
+     156.027,
+     158.928,
+     "If that is not your own currency, you convert it."
+    ],
+    [
+     159.208,
+     164.328,
+     "Try this one: one standard lot of dollar yen at 150.00, in a dollar account."
+    ],
+    [
+     164.608,
+     166.656,
+     "What is a pip worth in dollars?"
+    ]
+   ],
+   "end": 166.656,
+   "ask": {
+    "q": "One standard lot of USD/JPY at 150.00. What is one pip worth in dollars?",
+    "at": 166.656,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 175.406,
+   "sents": [
+    [
+     175.406,
+     180.761,
+     "A yen pip is 0.01, so 0.01 times 100,000 is 1,000 yen."
+    ],
+    [
+     181.041,
+     185.521,
+     "Divide by 150 and you get about 6 dollars 67."
+    ],
+    [
+     185.801,
+     188.083,
+     "A pip is not always 10 dollars."
+    ]
+   ],
+   "end": 188.083
+  },
+  {
+   "start": 189.383,
+   "sents": [
+    [
+     189.383,
+     190.706,
+     "Now the cost."
+    ],
+    [
+     190.986,
+     195.018,
+     "One round trip costs the spread, in pips, times the value of a pip."
+    ],
+    [
+     195.298,
+     199.117,
+     "A 1 pip spread on a standard lot of EUR/USD costs 10 dollars."
+    ]
+   ],
+   "end": 199.117
+  },
+  {
+   "start": 199.867,
+   "sents": [
+    [
+     199.867,
+     202.171,
+     "Here is what that does to a trade."
+    ],
+    [
+     202.451,
+     206.781,
+     "The dashed line is a world with no costs: move 10 pips, keep 10 pips."
+    ]
+   ],
+   "end": 206.781
+  },
+  {
+   "start": 207.531,
+   "sents": [
+    [
+     207.531,
+     210.795,
+     "The blue line is the real trade, with a 2 pip spread."
+    ],
+    [
+     211.075,
+     213.401,
+     "It is the same line, shifted down."
+    ],
+    [
+     213.681,
+     217.585,
+     "You only get back to zero once price has moved 2 pips your way."
+    ],
+    [
+     217.865,
+     219.913,
+     "That is the break-even move."
+    ]
+   ],
+   "end": 219.913
+  },
+  {
+   "start": 220.663,
+   "sents": [
+    [
+     220.663,
+     224.225,
+     "If you aim for 10 pips, a 2 pip spread takes a fifth of it."
+    ],
+    [
+     224.505,
+     227.236,
+     "If you aim for 40, it takes a twentieth."
+    ],
+    [
+     227.516,
+     231.1,
+     "Short-range trading pays far more of its profit to the dealer."
+    ]
+   ],
+   "end": 231.1
+  },
+  {
+   "start": 231.85,
+   "sents": [
+    [
+     231.85,
+     233.919,
+     "And it is charged per trade."
+    ],
+    [
+     234.199,
+     240.578,
+     "Two round trips a day for 250 days, at 1 pip each, is 500 pips a year, win or lose."
+    ]
+   ],
+   "end": 240.578
+  },
+  {
+   "start": 241.878,
+   "sents": [
+    [
+     241.878,
+     243.67,
+     "The spread is not fixed."
+    ],
+    [
+     243.95,
+     247.726,
+     "It depends on how many dealers are awake, and that follows the clock."
+    ],
+    [
+     248.006,
+     253.126,
+     "The market runs from Sunday 5pm to Friday 5pm, New York time."
+    ]
+   ],
+   "end": 253.126
+  },
+  {
+   "start": 253.876,
+   "sents": [
+    [
+     253.876,
+     256.991,
+     "First comes Asia: Tokyo, Singapore and Sydney."
+    ],
+    [
+     257.271,
+     259.489,
+     "It is usually the quietest session."
+    ]
+   ],
+   "end": 259.489
+  },
+  {
+   "start": 260.239,
+   "sents": [
+    [
+     260.239,
+     263.951,
+     "Then London opens, the largest centre of all, and spreads narrow."
+    ],
+    [
+     264.231,
+     266.727,
+     "A few hours later New York joins."
+    ]
+   ],
+   "end": 266.727
+  },
+  {
+   "start": 267.477,
+   "sents": [
+    [
+     267.477,
+     270.229,
+     "For about four hours, both are open at once."
+    ],
+    [
+     270.509,
+     274.499,
+     "This overlap has the most dealers and the narrowest spreads of the day."
+    ]
+   ],
+   "end": 274.499
+  },
+  {
+   "start": 275.249,
+   "sents": [
+    [
+     275.249,
+     278.107,
+     "The worst moment is 5pm in New York."
+    ],
+    [
+     278.387,
+     283.507,
+     "One trading day ends, the next begins, and almost nobody is quoting, so spreads widen."
+    ],
+    [
+     283.787,
+     288.054,
+     "They also widen around big news, when no dealer knows the next price."
+    ]
+   ],
+   "end": 288.054
+  },
+  {
+   "start": 288.804,
+   "sents": [
+    [
+     288.804,
+     291.407,
+     "One last thing happens at 5pm."
+    ],
+    [
+     291.687,
+     297.703,
+     "An open position is rolled to the next day, and you pay or receive a small amount of interest called the swap."
+    ],
+    [
+     297.983,
+     300.585,
+     "The Carry Trade lesson covers it in full."
+    ]
+   ],
+   "end": 300.585
+  },
+  {
+   "start": 301.885,
+   "sents": [
+    [
+     301.885,
+     304.275,
+     "Has the spread ever simply vanished?"
+    ],
+    [
+     304.555,
+     305.387,
+     "Yes."
+    ],
+    [
+     305.667,
+     313.539,
+     "In September 2011 the Swiss National Bank set a floor: one euro would never cost less than 1.20 Swiss francs."
+    ]
+   ],
+   "end": 313.539
+  },
+  {
+   "start": 314.289,
+   "sents": [
+    [
+     314.289,
+     319.302,
+     "It promised to defend that floor by buying foreign currency in unlimited quantities."
+    ],
+    [
+     319.582,
+     326.558,
+     "For more than three years the price sat just above 1.20, and many traders bought there with a stop order just below."
+    ]
+   ],
+   "end": 326.558
+  },
+  {
+   "start": 327.308,
+   "sents": [
+    [
+     327.308,
+     334.433,
+     "At 10:30 in the morning, Zurich time, on 15 January 2015, with no warning, the bank dropped the floor."
+    ]
+   ],
+   "end": 334.433
+  },
+  {
+   "start": 335.183,
+   "sents": [
+    [
+     335.183,
+     337.423,
+     "Dealers pulled their bids at once."
+    ],
+    [
+     337.703,
+     346.813,
+     "With almost nobody willing to buy, the price traded as low as about 0.85 within minutes, nearly 30 percent lower, before ending the day near 1.00."
+    ]
+   ],
+   "end": 346.813
+  },
+  {
+   "start": 347.563,
+   "sents": [
+    [
+     347.563,
+     350.507,
+     "A stop order sells at the next available price."
+    ],
+    [
+     350.787,
+     356.525,
+     "That price was hundreds or thousands of pips below the stop, so many accounts lost more than they held."
+    ],
+    [
+     356.805,
+     362.928,
+     "One large broker, FXCM, said its clients owed it about 225 million dollars."
+    ]
+   ],
+   "end": 362.928
+  },
+  {
+   "start": 364.228,
+   "sents": [
+    [
+     364.228,
+     366.617,
+     "Put yourself there, half an hour before."
+    ],
+    [
+     366.897,
+     375.516,
+     "You are long one standard lot at 1.2010, with a stop at 1.1990, in an account of 10,000 francs."
+    ],
+    [
+     375.796,
+     377.567,
+     "The spread is 2 pips."
+    ],
+    [
+     377.847,
+     379.895,
+     "What is the most you can lose?"
+    ],
+    [
+     380.175,
+     381.796,
+     "Pause and decide."
+    ]
+   ],
+   "end": 381.796,
+   "ask": {
+    "q": "Long 1 lot at 1.2010, stop at 1.1990, account 10,000 francs. What is the most you can lose?",
+    "at": 381.796,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 391.546,
+   "sents": [
+    [
+     391.546,
+     393.146,
+     "The answer is C."
+    ],
+    [
+     393.426,
+     398.738,
+     "The spread you see is the cost in calm conditions, and a stop is not a guaranteed price."
+    ]
+   ],
+   "end": 398.738
+  },
+  {
+   "start": 399.488,
+   "sents": [
+    [
+     399.488,
+     405.845,
+     "As an illustration, a stop at 1.1990 that was filled at 1.00 lost 2,010 pips."
+    ],
+    [
+     406.125,
+     410.563,
+     "At 10 francs a pip that is 20,100 francs, twice the account."
+    ],
+    [
+     410.843,
+     413.787,
+     "Actual fills varied from broker to broker."
+    ]
+   ],
+   "end": 413.787
+  },
+  {
+   "start": 415.087,
+   "sents": [
+    [
+     415.087,
+     416.303,
+     "Let's recap."
+    ],
+    [
+     416.583,
+     421.383,
+     "A pair is one price: how much of the quote currency buys one unit of the base."
+    ]
+   ],
+   "end": 421.383
+  },
+  {
+   "start": 422.133,
+   "sents": [
+    [
+     422.133,
+     427.167,
+     "You buy at the ask and sell at the bid, and the spread between them is paid on every round trip."
+    ]
+   ],
+   "end": 427.167
+  },
+  {
+   "start": 427.917,
+   "sents": [
+    [
+     427.917,
+     436.451,
+     "A pip is 0.0001, or 0.01 for yen pairs, and on a standard lot it is worth 10 units of the quote currency, or 1,000 yen."
+    ],
+    [
+     436.731,
+     439.739,
+     "Price must move by the spread before you break even."
+    ]
+   ],
+   "end": 439.739
+  },
+  {
+   "start": 440.489,
+   "sents": [
+    [
+     440.489,
+     447.123,
+     "Spreads are narrowest when London and New York overlap, and widest at the 5pm New York roll and around news."
+    ],
+    [
+     447.403,
+     451.137,
+     "And the quote is only good while dealers are willing to stand behind it."
+    ]
+   ],
+   "end": 451.137
+  },
+  {
+   "start": 451.887,
+   "sents": [
+    [
+     451.887,
+     453.743,
+     "None of this is an edge."
+    ],
+    [
+     454.023,
+     456.22,
+     "It is the cost of taking part."
+    ],
+    [
+     456.5,
+     462.495,
+     "The full lesson has the calculator and the drill, and the next class is Leverage, Margin and Order Types."
+    ],
+    [
+     462.775,
+     464.204,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 464.204
+  }
+ ]
+}

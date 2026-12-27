@@ -79,6 +79,12 @@
    "md5": "465c878128a2776453e329b00d976f6a",
    "timing": "9f078619"
   },
+  "balance-of-payments-terms-of-trade": {
+   "bytes": 3097627,
+   "sha256": "35b9329851d45437d41c5a740a276300c5436d330876daa8b17c2325bc73340e",
+   "md5": "48585276d00547a84fd3154ab8486888",
+   "timing": "8976f750"
+  },
   "bayesian-conjugate-priors": {
    "bytes": 6984592,
    "sha256": "80bb91cd2b39590cced3c7666a9c32f02ef5457a7e2b31327651fb171cd6470d",
@@ -114,6 +120,12 @@
    "sha256": "c998464327ba6d282c6173d965859454ca8976cd2c06f6eea7876377dc48687f",
    "md5": "b590a91926458e42b661d4cf3f6f9691",
    "timing": "205c0222"
+  },
+  "carry-trade": {
+   "bytes": 2916049,
+   "sha256": "fa589e5613255638e9c488e895aa991b1773d72737127e2e1ecf34a5fb55cc72",
+   "md5": "29a33551c752b198888f158687f20ee9",
+   "timing": "42453b7e"
   },
   "central-bank-policy": {
    "bytes": 7118781,
@@ -186,6 +198,12 @@
    "sha256": "f6ad2d9726f11456f797b78a7390552c6d1fa242384e7d6c02be8db035220ca4",
    "md5": "9cff8a90091783c6d9d2f8ebd93f63c4",
    "timing": "c20da7af"
+  },
+  "cross-currency-basis": {
+   "bytes": 3053384,
+   "sha256": "3452d0f2a3eac6780d83c40c93196ccc121ceac00b7c9f5bf2d6735b42875388",
+   "md5": "96ac5a0596197ecc328e487fc6c7341f",
+   "timing": "51a9ba67"
   },
   "dark-pools-off-exchange-trading": {
    "bytes": 5493771,
@@ -367,6 +385,18 @@
    "md5": "142f591e62715f6f80758d33da37af53",
    "timing": "a0386ef5"
   },
+  "fx-intervention": {
+   "bytes": 2898716,
+   "sha256": "b7cfc3e38fc470222dbbab23da2acbb56fecdc2c4a1c129f99c5c3611967ad88",
+   "md5": "fa2f2468ebda6692bd41fa3d7e1848e6",
+   "timing": "dc9bcc9e"
+  },
+  "fx-market-basics": {
+   "bytes": 2766532,
+   "sha256": "3000b1783948d1e3fa43b5776b47b36cc19fef57f379c63b0ec5ca71d5199552",
+   "md5": "5761d09890f50f56f13de481d7036522",
+   "timing": "bf0e9e09"
+  },
   "fx-options-quoting-rr-bf": {
    "bytes": 6965790,
    "sha256": "53b4107720d0598b39aaa3b628d82c5c4b6c69c0592e8cd67617dc0931b76679",
@@ -456,6 +486,12 @@
    "sha256": "162603e23df605de00729b11265751d717e4a9d549c399266541b499f5870be0",
    "md5": "078bc1074520fdb4d24bb44da621096f",
    "timing": "12ee5e1c"
+  },
+  "inflation-cpi-pce-data-releases": {
+   "bytes": 3011292,
+   "sha256": "a1ba22077ebfdb066550e3d125dbe7d752a65132e84a4c5cb261687a37ede3a7",
+   "md5": "3afd157620ad55df29bd7bcbacccf2d5",
+   "timing": "40ade970"
   },
   "institutional-apt": {
    "bytes": 5813538,
@@ -673,6 +709,12 @@
    "md5": "6dfa385246e33c2b90cfb178c663520f",
    "timing": "84052b0a"
   },
+  "leverage-margin-order-types": {
+   "bytes": 2780550,
+   "sha256": "68ec6404f646585b362562a9a6466166b39d896765f3416c3722a55a33a5c3de",
+   "md5": "11b42c0d9e3651c671c491fc28dbfd81",
+   "timing": "689b67fd"
+  },
   "limit-order-books": {
    "bytes": 6742146,
    "sha256": "a3ed1d02b11193ca0090d9a1a5f05c47e3977cb3e87b84565206d58c956554c2",
@@ -877,6 +919,12 @@
    "md5": "88061532c52ab57f655312e0c18671fc",
    "timing": "8132f19f"
   },
+  "positioning-cot-report": {
+   "bytes": 2908659,
+   "sha256": "8fadc0d97e44606a6500c43d4d572077f1ebbfbe0439b82505ecb8ec73bcd187",
+   "md5": "69860664503915d4b86a89db9260e196",
+   "timing": "5ed6257f"
+  },
   "primer-correlation-regression": {
    "bytes": 7586678,
    "sha256": "5dd479fb3cfd1583bedc0797d2f17b5d451ce15be8a8ea5b1a1c67622716be20",
@@ -943,6 +991,12 @@
    "md5": "d5bfebd26be66c27aed446c1b053ba4b",
    "timing": "305e9563"
   },
+  "real-yields-term-premium": {
+   "bytes": 3314861,
+   "sha256": "9eff2967481fe5a2679c381c5f052cd425de24f8c64873d79b846fea822eaabc",
+   "md5": "fb7374c7428e365d21c650b6316b9b83",
+   "timing": "9970d2ab"
+  },
   "recurrent-networks-lstm-gru": {
    "bytes": 7040002,
    "sha256": "88697ce6f722cf129d5f9f50cfed19ec5f75cdb24bf2cd996e25eb43a74a5f26",
@@ -978,6 +1032,12 @@
    "sha256": "999a967db87a4be6514ff3f60e8c4f4b82196149bd3c118d8919edb643a8f17b",
    "md5": "b6bde0d3d291124cb63f8dbaec315b0a",
    "timing": "77505357"
+  },
+  "risk-on-risk-off-dollar-smile": {
+   "bytes": 2827255,
+   "sha256": "6bfddd498b2e9acb87dc461c708c45a87cbba3e072749792f24f520b127b3806",
+   "md5": "9aa8ebce8d73bbde896691075b5fee7d",
+   "timing": "cac68b22"
   },
   "risk-parity-erc": {
    "bytes": 6249708,
@@ -1045,6 +1105,12 @@
    "md5": "a462fbbb70a4106621454b1fb0edc078",
    "timing": "ced2e7de"
   },
+  "stops-volatility-targeting": {
+   "bytes": 2651328,
+   "sha256": "b12cb47428fd3de77042caebf6021c223265a2ba29bf402052643b0febca396f",
+   "md5": "e5156b8c89712bfc98ff86e18dc691fe",
+   "timing": "eb09723a"
+  },
   "stress-testing-scenario-analysis": {
    "bytes": 6814154,
    "sha256": "1766c51edb865dfc0b2e489e2c70d772d9a2097dc51efda8f1ed68f485404acc",
@@ -1104,6 +1170,12 @@
    "sha256": "7f50ec8cd1e8dee133d88100cc68b196748421c46797d465015593dc76e5bee3",
    "md5": "8e88fc7ffa0ec61e0ba04eaddc56bc05",
    "timing": "4c53a2fe"
+  },
+  "trend-following-momentum": {
+   "bytes": 3332662,
+   "sha256": "1d099e02c8976b7a64f98725a1ba8523d67d017de4dcf8e0f6624a01822e6663",
+   "md5": "0b30bfb4211076560569eeb6db7bee87",
+   "timing": "06e0a28a"
   },
   "variance-risk-premium": {
    "bytes": 7398144,

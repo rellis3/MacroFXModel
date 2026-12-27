@@ -1,0 +1,777 @@
+{
+ "slug": "positioning-cot-report",
+ "hash": "5ed6257f",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 469.806,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.013,
+     "Most market analysis asks what a currency should do."
+    ],
+    [
+     6.293,
+     9.835,
+     "Positioning asks a different question: who already holds what?"
+    ]
+   ],
+   "end": 9.835
+  },
+  {
+   "start": 10.585,
+   "sents": [
+    [
+     10.585,
+     12.441,
+     "It matters for two reasons."
+    ],
+    [
+     12.721,
+     15.515,
+     "People who already hold a trade can't buy it again."
+    ],
+    [
+     15.795,
+     18.355,
+     "And one day they may all want to leave together."
+    ]
+   ],
+   "end": 18.355
+  },
+  {
+   "start": 19.105,
+   "sents": [
+    [
+     19.105,
+     21.601,
+     "Think of a full cinema with one door."
+    ],
+    [
+     21.881,
+     25.999,
+     "Knowing it is full tells you nothing about whether there will be a fire tonight."
+    ],
+    [
+     26.279,
+     29.372,
+     "It tells you how bad the crush will be if there is one."
+    ]
+   ],
+   "end": 29.372
+  },
+  {
+   "start": 30.122,
+   "sents": [
+    [
+     30.122,
+     32.746,
+     "So keep one idea through this whole class."
+    ],
+    [
+     33.026,
+     35.991,
+     "Positioning measures how crowded the exit is."
+    ],
+    [
+     36.271,
+     39.151,
+     "It does not tell you which way the price goes next."
+    ]
+   ],
+   "end": 39.151
+  },
+  {
+   "start": 40.451,
+   "sents": [
+    [
+     40.451,
+     45.678,
+     "A trade is crowded when lots of traders hold the same position, often with borrowed money."
+    ]
+   ],
+   "end": 45.678
+  },
+  {
+   "start": 46.428,
+   "sents": [
+    [
+     46.428,
+     48.583,
+     "Now the price moves against them."
+    ],
+    [
+     48.863,
+     50.975,
+     "Traders who borrowed have limits."
+    ],
+    [
+     51.255,
+     58.081,
+     "A stop-loss order closes the trade automatically at a set loss, and a margin call makes the lender demand more cash."
+    ]
+   ],
+   "end": 58.081
+  },
+  {
+   "start": 58.831,
+   "sents": [
+    [
+     58.831,
+     61.114,
+     "Either way, some of them have to close."
+    ],
+    [
+     61.394,
+     66.151,
+     "Closing a short means buying, and that buying pushes the price further the same way."
+    ]
+   ],
+   "end": 66.151
+  },
+  {
+   "start": 66.901,
+   "sents": [
+    [
+     66.901,
+     70.101,
+     "That hits the next layer of traders, and round it goes."
+    ],
+    [
+     70.381,
+     76.035,
+     "The selling is caused by the price move itself, which is why crowded trades unwind so fast."
+    ]
+   ],
+   "end": 76.035
+  },
+  {
+   "start": 77.335,
+   "sents": [
+    [
+     77.335,
+     79.297,
+     "So how do you see positioning?"
+    ],
+    [
+     79.577,
+     84.697,
+     "One free source is the Commitments of Traders report, known as the COT report."
+    ],
+    [
+     84.977,
+     90.417,
+     "It comes from the CFTC, the regulator of futures markets in the United States."
+    ]
+   ],
+   "end": 90.417
+  },
+  {
+   "start": 91.167,
+   "sents": [
+    [
+     91.167,
+     96.309,
+     "A future is a standard contract to buy or sell something later, traded on an exchange."
+    ],
+    [
+     96.589,
+     103.287,
+     "Large traders' positions are filed with the regulator every day, and once a week it adds them up by type of trader."
+    ]
+   ],
+   "end": 103.287
+  },
+  {
+   "start": 104.037,
+   "sents": [
+    [
+     104.037,
+     105.573,
+     "Here is the catch."
+    ],
+    [
+     105.853,
+     112.467,
+     "Positions are counted at the close on Tuesday and published on Friday at 3:30 pm Eastern time."
+    ],
+    [
+     112.747,
+     115.712,
+     "So the report is three days old the moment you read it."
+    ]
+   ],
+   "end": 115.712
+  },
+  {
+   "start": 116.462,
+   "sents": [
+    [
+     116.462,
+     117.827,
+     "One more term."
+    ],
+    [
+     118.107,
+     121.414,
+     "Open interest is the number of contracts that exist."
+    ],
+    [
+     121.694,
+     127.817,
+     "Every contract has one buyer and one seller, so across the whole market the longs always equal the shorts."
+    ]
+   ],
+   "end": 127.817
+  },
+  {
+   "start": 129.117,
+   "sents": [
+    [
+     129.117,
+     133.789,
+     "If longs always equal shorts, the report can never say that everyone is short."
+    ],
+    [
+     134.069,
+     137.141,
+     "What it shows is which kind of trader holds which side."
+    ]
+   ],
+   "end": 137.141
+  },
+  {
+   "start": 137.891,
+   "sents": [
+    [
+     137.891,
+     141.069,
+     "The older version, the legacy report, has three groups."
+    ],
+    [
+     141.349,
+     144.891,
+     "Commercial traders say they use futures to protect a business."
+    ],
+    [
+     145.171,
+     149.779,
+     "Non-commercial traders are the other large ones, usually called speculators."
+    ],
+    [
+     150.059,
+     152.0,
+     "The rest are small accounts."
+    ]
+   ],
+   "end": 152.0
+  },
+  {
+   "start": 152.75,
+   "sents": [
+    [
+     152.75,
+     155.758,
+     "For currencies there is a newer split with four groups."
+    ],
+    [
+     156.038,
+     158.449,
+     "Dealers are the banks that make markets."
+    ],
+    [
+     158.729,
+     161.907,
+     "Asset managers are pension funds and insurers."
+    ],
+    [
+     162.187,
+     165.729,
+     "Leveraged funds are hedge funds, the fast borrowed money."
+    ],
+    [
+     166.009,
+     168.313,
+     "The fourth is other large traders."
+    ]
+   ],
+   "end": 168.313
+  },
+  {
+   "start": 169.063,
+   "sents": [
+    [
+     169.063,
+     171.068,
+     "One warning about the labels."
+    ],
+    [
+     171.348,
+     175.039,
+     "Commercial is what a trader told the regulator about its business."
+    ],
+    [
+     175.319,
+     179.649,
+     "It is a registration, and it does not prove that every trade is a hedge."
+    ]
+   ],
+   "end": 179.649
+  },
+  {
+   "start": 180.949,
+   "sents": [
+    [
+     180.949,
+     183.552,
+     "Now the arithmetic, on a real report."
+    ],
+    [
+     183.832,
+     194.904,
+     "On 2 July 2024, speculators in Japanese yen futures were long 36,714 contracts and short 220,937."
+    ]
+   ],
+   "end": 194.904
+  },
+  {
+   "start": 195.654,
+   "sents": [
+    [
+     195.654,
+     198.961,
+     "Number one is the net position: longs minus shorts."
+    ],
+    [
+     199.241,
+     202.633,
+     "That gives minus 184,223."
+    ],
+    [
+     202.913,
+     208.097,
+     "The minus sign means net short, and it was the biggest yen short since 2007."
+    ]
+   ],
+   "end": 208.097
+  },
+  {
+   "start": 208.847,
+   "sents": [
+    [
+     208.847,
+     213.967,
+     "Number two divides by open interest, which was 349,817."
+    ],
+    [
+     214.247,
+     218.705,
+     "The net short was about 53 percent of every contract in existence."
+    ],
+    [
+     218.985,
+     223.423,
+     "Dividing like this stops a market that has simply grown from looking more crowded."
+    ]
+   ],
+   "end": 223.423
+  },
+  {
+   "start": 224.173,
+   "sents": [
+    [
+     224.173,
+     226.839,
+     "Number three asks how unusual that is."
+    ],
+    [
+     227.119,
+     235.311,
+     "Over the three years before, the average was about 84,000 short, and a typical swing around that average was about 33,000."
+    ],
+    [
+     235.591,
+     238.877,
+     "This week was about three typical swings below average."
+    ],
+    [
+     239.157,
+     241.375,
+     "That count is called a z-score."
+    ]
+   ],
+   "end": 241.375
+  },
+  {
+   "start": 242.125,
+   "sents": [
+    [
+     242.125,
+     244.515,
+     "Notice that you chose the three years."
+    ],
+    [
+     244.795,
+     247.248,
+     "A different window gives a different score."
+    ],
+    [
+     247.528,
+     252.029,
+     "Decide the window before you look, or you can make the history say whatever you like."
+    ]
+   ],
+   "end": 252.029
+  },
+  {
+   "start": 253.329,
+   "sents": [
+    [
+     253.329,
+     255.655,
+     "Look at the same week by the newer groups."
+    ],
+    [
+     255.935,
+     263.465,
+     "Leveraged funds were net short about 109,000 contracts, and asset managers were net short about 100,000."
+    ]
+   ],
+   "end": 263.465
+  },
+  {
+   "start": 264.215,
+   "sents": [
+    [
+     264.215,
+     266.562,
+     "Somebody has to hold the other side."
+    ],
+    [
+     266.842,
+     270.533,
+     "It was the dealers, net long about 204,000."
+    ]
+   ],
+   "end": 270.533
+  },
+  {
+   "start": 271.283,
+   "sents": [
+    [
+     271.283,
+     274.056,
+     "That does not mean the banks were betting on the yen."
+    ],
+    [
+     274.336,
+     278.389,
+     "A dealer takes the other side of its customers' trades and then hedges."
+    ],
+    [
+     278.669,
+     283.043,
+     "Its position is a mirror of its clients, so read it as where the clients are."
+    ]
+   ],
+   "end": 283.043
+  },
+  {
+   "start": 284.343,
+   "sents": [
+    [
+     284.343,
+     286.455,
+     "Now the limits, and they are big."
+    ],
+    [
+     286.735,
+     288.079,
+     "First, size."
+    ],
+    [
+     288.359,
+     291.623,
+     "That yen short was worth about 14 billion dollars."
+    ],
+    [
+     291.903,
+     301.759,
+     "The whole currency market traded about 9.6 trillion dollars a day in 2025, mostly directly between banks and their clients, where this report cannot see."
+    ]
+   ],
+   "end": 301.759
+  },
+  {
+   "start": 302.509,
+   "sents": [
+    [
+     302.509,
+     304.109,
+     "Second, it is late."
+    ],
+    [
+     304.389,
+     311.471,
+     "In one week in August 2024 the yen short shrank by 62,000 contracts between two reports."
+    ]
+   ],
+   "end": 311.471
+  },
+  {
+   "start": 312.221,
+   "sents": [
+    [
+     312.221,
+     315.613,
+     "Third, and most important, extreme can stay extreme."
+    ],
+    [
+     315.893,
+     322.08,
+     "The yen short was already the biggest since 2007 in late April 2024."
+    ],
+    [
+     322.36,
+     325.88,
+     "Eleven weeks later the dollar was higher still against the yen."
+    ]
+   ],
+   "end": 325.88
+  },
+  {
+   "start": 326.63,
+   "sents": [
+    [
+     326.63,
+     328.763,
+     "A z-score measures distance."
+    ],
+    [
+     329.043,
+     330.729,
+     "There is no clock in it."
+    ]
+   ],
+   "end": 330.729
+  },
+  {
+   "start": 332.029,
+   "sents": [
+    [
+     332.029,
+     333.821,
+     "Here is how it ended."
+    ],
+    [
+     334.101,
+     340.949,
+     "In early 2024 Japan's interest rate was near zero and America's was above 5 percent."
+    ],
+    [
+     341.229,
+     345.303,
+     "Borrowing yen to hold dollars paid well, so a great many traders did it."
+    ]
+   ],
+   "end": 345.303
+  },
+  {
+   "start": 346.053,
+   "sents": [
+    [
+     346.053,
+     351.728,
+     "On 10 July a dollar bought nearly 162 yen, with that huge short in place."
+    ],
+    [
+     352.008,
+     353.907,
+     "Then the reasons arrived."
+    ],
+    [
+     354.187,
+     358.325,
+     "American inflation came in soft, and Japan's government bought yen."
+    ]
+   ],
+   "end": 358.325
+  },
+  {
+   "start": 359.075,
+   "sents": [
+    [
+     359.075,
+     363.427,
+     "On 31 July the Bank of Japan raised its interest rate."
+    ],
+    [
+     363.707,
+     367.121,
+     "Two days later a weak American jobs report arrived."
+    ],
+    [
+     367.401,
+     372.926,
+     "Each fall in the dollar forced more yen shorts to buy back, and that buying pushed the dollar lower still."
+    ]
+   ],
+   "end": 372.926
+  },
+  {
+   "start": 373.676,
+   "sents": [
+    [
+     373.676,
+     377.836,
+     "By 5 August a dollar bought about 144 yen."
+    ],
+    [
+     378.116,
+     383.812,
+     "That is a fall of about 11 percent in under four weeks, which is enormous for a major currency."
+    ],
+    [
+     384.092,
+     387.569,
+     "Japan's main share index fell 12 percent that day."
+    ]
+   ],
+   "end": 387.569
+  },
+  {
+   "start": 388.319,
+   "sents": [
+    [
+     388.319,
+     395.445,
+     "And the report for 13 August showed speculators net long the yen, for the first time since 2021."
+    ],
+    [
+     395.725,
+     398.754,
+     "Positioning explained why the fall was so fast."
+    ],
+    [
+     399.034,
+     401.061,
+     "It never said when it would start."
+    ]
+   ],
+   "end": 401.061
+  },
+  {
+   "start": 402.361,
+   "sents": [
+    [
+     402.361,
+     404.067,
+     "So can you trade on it?"
+    ],
+    [
+     404.347,
+     406.929,
+     "The published research says not by itself."
+    ],
+    [
+     407.209,
+     416.531,
+     "A New York Fed study in 2004 found that speculators' positions move with the exchange rate in the same week, and do not help forecast the week after."
+    ]
+   ],
+   "end": 416.531
+  },
+  {
+   "start": 417.281,
+   "sents": [
+    [
+     417.281,
+     419.713,
+     "Studies of farm futures are mixed."
+    ],
+    [
+     419.993,
+     424.068,
+     "One found some forecasting value, and a later one found very little."
+    ],
+    [
+     424.348,
+     426.609,
+     "Positions mostly follow the price."
+    ]
+   ],
+   "end": 426.609
+  },
+  {
+   "start": 427.359,
+   "sents": [
+    [
+     427.359,
+     429.962,
+     "So here is how people actually use it."
+    ],
+    [
+     430.242,
+     433.229,
+     "As background for a view they formed some other way."
+    ],
+    [
+     433.509,
+     439.631,
+     "And to choose size: if the crowd already holds your trade, hold less of it and expect a sharper move against you."
+    ]
+   ],
+   "end": 439.631
+  },
+  {
+   "start": 440.381,
+   "sents": [
+    [
+     440.381,
+     441.597,
+     "Let's recap."
+    ],
+    [
+     441.877,
+     444.352,
+     "Positioning is who already holds what."
+    ],
+    [
+     444.632,
+     448.109,
+     "The report shows Tuesday's futures positions on Friday."
+    ],
+    [
+     448.389,
+     455.429,
+     "Three numbers read it: the net position, its share of open interest, and how unusual it is against a window you fix first."
+    ]
+   ],
+   "end": 455.429
+  },
+  {
+   "start": 456.179,
+   "sents": [
+    [
+     456.179,
+     461.321,
+     "And remember the limits: it is late, it is a small slice, and extreme can stay extreme."
+    ],
+    [
+     461.601,
+     465.697,
+     "The full lesson has the worked numbers, a chart to play with and a drill."
+    ],
+    [
+     465.977,
+     467.406,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 467.406
+  }
+ ]
+}

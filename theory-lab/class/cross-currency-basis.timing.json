@@ -1,0 +1,856 @@
+{
+ "slug": "cross-currency-basis",
+ "hash": "51a9ba67",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 503.643,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.611,
+     "Most of the world's trade and cross-border lending is done in dollars."
+    ],
+    [
+     6.891,
+     9.877,
+     "But most of the world's savings are in other currencies."
+    ]
+   ],
+   "end": 9.877
+  },
+  {
+   "start": 10.627,
+   "sents": [
+    [
+     10.627,
+     13.059,
+     "Take a life insurer in Tokyo."
+    ],
+    [
+     13.339,
+     18.395,
+     "Its savers pay in yen, and it wants to buy American government bonds, which cost dollars."
+    ]
+   ],
+   "end": 18.395
+  },
+  {
+   "start": 19.145,
+   "sents": [
+    [
+     19.145,
+     21.257,
+     "Or take a bank in Frankfurt."
+    ],
+    [
+     21.537,
+     25.612,
+     "It lends dollars to a shipping company, but its deposits are in euros."
+    ]
+   ],
+   "end": 25.612
+  },
+  {
+   "start": 26.362,
+   "sents": [
+    [
+     26.362,
+     31.269,
+     "Both need dollars for months or years, and neither wants to bet on the exchange rate."
+    ],
+    [
+     31.549,
+     33.703,
+     "So they don't simply buy dollars."
+    ],
+    [
+     33.983,
+     37.823,
+     "They borrow them, and hand over their own currency as security."
+    ]
+   ],
+   "end": 37.823
+  },
+  {
+   "start": 38.573,
+   "sents": [
+    [
+     38.573,
+     44.696,
+     "The price of borrowing dollars that way, compared with an ordinary dollar loan, is called the cross-currency basis."
+    ],
+    [
+     44.976,
+     48.048,
+     "By the end you'll be able to work it out from four numbers."
+    ]
+   ],
+   "end": 48.048
+  },
+  {
+   "start": 49.348,
+   "sents": [
+    [
+     49.348,
+     51.567,
+     "The tool is called an FX swap."
+    ],
+    [
+     51.847,
+     54.428,
+     "Think of a pawnbroker who lends dollars."
+    ]
+   ],
+   "end": 54.428
+  },
+  {
+   "start": 55.178,
+   "sents": [
+    [
+     55.178,
+     59.466,
+     "Today you hand over your euros and get dollars, at today's exchange rate."
+    ],
+    [
+     59.746,
+     61.581,
+     "That rate is called spot."
+    ]
+   ],
+   "end": 61.581
+  },
+  {
+   "start": 62.331,
+   "sents": [
+    [
+     62.331,
+     66.341,
+     "At the same moment, you agree the rate at which you'll swap back in three months."
+    ],
+    [
+     66.621,
+     68.605,
+     "That rate is called the forward."
+    ]
+   ],
+   "end": 68.605
+  },
+  {
+   "start": 69.355,
+   "sents": [
+    [
+     69.355,
+     72.811,
+     "In three months you return the dollars and get your euros back."
+    ],
+    [
+     73.091,
+     78.105,
+     "Both ends were fixed on day one, so nobody is betting on where the exchange rate goes."
+    ]
+   ],
+   "end": 78.105
+  },
+  {
+   "start": 78.855,
+   "sents": [
+    [
+     78.855,
+     82.759,
+     "So an FX swap is a loan of one currency, secured by another."
+    ],
+    [
+     83.039,
+     91.444,
+     "It's the biggest part of the currency market: about half of the $7.5 trillion traded each day in April 2022."
+    ]
+   ],
+   "end": 91.444
+  },
+  {
+   "start": 92.194,
+   "sents": [
+    [
+     92.194,
+     97.143,
+     "There's a long-dated cousin, for one to thirty years, called a cross-currency basis swap."
+    ],
+    [
+     97.423,
+     101.541,
+     "It's the same idea, with interest paid every three months along the way."
+    ]
+   ],
+   "end": 101.541
+  },
+  {
+   "start": 102.841,
+   "sents": [
+    [
+     102.841,
+     106.915,
+     "Nobody charges interest on an FX swap as a separate line."
+    ],
+    [
+     107.195,
+     110.054,
+     "It hides in the gap between the two exchange rates."
+    ],
+    [
+     110.334,
+     111.763,
+     "Let's dig it out."
+    ]
+   ],
+   "end": 111.763
+  },
+  {
+   "start": 112.513,
+   "sents": [
+    [
+     112.513,
+     116.14,
+     "A European bank needs $100 million for three months."
+    ],
+    [
+     116.42,
+     119.513,
+     "Spot is 1.10 dollars per euro."
+    ],
+    [
+     119.793,
+     122.439,
+     "The forward is 1.106."
+    ]
+   ],
+   "end": 122.439
+  },
+  {
+   "start": 123.189,
+   "sents": [
+    [
+     123.189,
+     126.73,
+     "Route one is an ordinary dollar loan at 5% a year."
+    ],
+    [
+     127.01,
+     131.639,
+     "Three months is a quarter of a year, so the interest is a quarter of 5%."
+    ],
+    [
+     131.919,
+     135.589,
+     "The bank repays $101.25 million."
+    ]
+   ],
+   "end": 135.589
+  },
+  {
+   "start": 136.339,
+   "sents": [
+    [
+     136.339,
+     138.344,
+     "Route two goes through the swap."
+    ],
+    [
+     138.624,
+     145.813,
+     "The bank borrows about 90.9 million euros at 3% a year, and swaps them for $100 million at spot."
+    ]
+   ],
+   "end": 145.813
+  },
+  {
+   "start": 146.563,
+   "sents": [
+    [
+     146.563,
+     150.489,
+     "In three months it owes about 91.6 million euros."
+    ],
+    [
+     150.769,
+     157.382,
+     "It has already agreed to buy them at 1.106, which costs $101.3 million."
+    ]
+   ],
+   "end": 157.382
+  },
+  {
+   "start": 158.132,
+   "sents": [
+    [
+     158.132,
+     163.657,
+     "So the swap turned $100 million into a debt of $101.3 million."
+    ],
+    [
+     163.937,
+     169.313,
+     "That's interest of about 1.3% for the quarter, or 5.2% a year."
+    ],
+    [
+     169.593,
+     171.94,
+     "We call that the synthetic dollar rate."
+    ]
+   ],
+   "end": 171.94
+  },
+  {
+   "start": 173.24,
+   "sents": [
+    [
+     173.24,
+     175.16,
+     "Now compare the two routes."
+    ],
+    [
+     175.44,
+     178.32,
+     "Borrowed directly, dollars cost 5%."
+    ],
+    [
+     178.6,
+     181.373,
+     "Through the swap, they cost 5.2%."
+    ]
+   ],
+   "end": 181.373
+  },
+  {
+   "start": 182.123,
+   "sents": [
+    [
+     182.123,
+     185.558,
+     "The basis is the direct rate minus the swap rate."
+    ]
+   ],
+   "end": 185.558
+  },
+  {
+   "start": 186.308,
+   "sents": [
+    [
+     186.308,
+     190.468,
+     "So what's the basis in this example, and is it positive or negative?"
+    ],
+    [
+     190.748,
+     192.433,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 192.433,
+   "ask": {
+    "q": "Direct 5.00%, through the swap 5.20%. Basis = direct − swap. What is it?",
+    "at": 192.433,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 200.183,
+   "sents": [
+    [
+     200.183,
+     204.045,
+     "5 minus 5.2 is minus 0.2%."
+    ],
+    [
+     204.325,
+     209.679,
+     "Traders say minus 20 basis points, where a basis point is one hundredth of a percent."
+    ]
+   ],
+   "end": 209.679
+  },
+  {
+   "start": 210.429,
+   "sents": [
+    [
+     210.429,
+     212.392,
+     "Keep one rule for the sign."
+    ],
+    [
+     212.672,
+     216.469,
+     "A negative basis means dollars cost extra through the swap."
+    ],
+    [
+     216.749,
+     221.059,
+     "When people say the basis has widened, they mean it's become more negative."
+    ]
+   ],
+   "end": 221.059
+  },
+  {
+   "start": 221.809,
+   "sents": [
+    [
+     221.809,
+     229.702,
+     "In money, on $100 million for three months, minus 20 basis points is about $49,500 extra."
+    ]
+   ],
+   "end": 229.702
+  },
+  {
+   "start": 231.002,
+   "sents": [
+    [
+     231.002,
+     232.751,
+     "This looks like free money."
+    ],
+    [
+     233.031,
+     239.111,
+     "Borrow dollars at 5%, lend them through the swap at 5.2%, and take no currency risk."
+    ]
+   ],
+   "end": 239.111
+  },
+  {
+   "start": 239.861,
+   "sents": [
+    [
+     239.861,
+     246.603,
+     "Before 2007, banks did exactly that, in size, and the basis stayed within a few basis points of zero."
+    ],
+    [
+     246.883,
+     250.872,
+     "That is covered interest parity, from the interest rate parity lesson."
+    ]
+   ],
+   "end": 250.872
+  },
+  {
+   "start": 251.622,
+   "sents": [
+    [
+     251.622,
+     258.363,
+     "After the 2008 crisis, new rules made banks hold capital against everything they own, however safe."
+    ],
+    [
+     258.643,
+     261.694,
+     "This trade needs a huge loan to earn a thin margin."
+    ],
+    [
+     261.974,
+     264.918,
+     "Often it isn't worth the room it takes on a bank's books."
+    ]
+   ],
+   "end": 264.918
+  },
+  {
+   "start": 265.668,
+   "sents": [
+    [
+     265.668,
+     274.543,
+     "Three economists, Du, Tepper and Verdelhan, showed in 2018 that the gap stayed open in calm markets, and that credit risk doesn't explain it."
+    ]
+   ],
+   "end": 274.543
+  },
+  {
+   "start": 275.293,
+   "sents": [
+    [
+     275.293,
+     278.386,
+     "They also showed that it jumps at the end of each quarter."
+    ],
+    [
+     278.666,
+     283.423,
+     "Many banks have their books measured on that one day, so they lend fewer dollars across it."
+    ],
+    [
+     283.703,
+     286.263,
+     "That's a calendar effect, not a crisis."
+    ]
+   ],
+   "end": 286.263
+  },
+  {
+   "start": 287.013,
+   "sents": [
+    [
+     287.013,
+     289.957,
+     "Meanwhile demand is large and one-sided."
+    ],
+    [
+     290.237,
+     294.184,
+     "Japanese insurers and banks, and European banks, all want dollars."
+    ],
+    [
+     294.464,
+     300.928,
+     "The lenders are global banks with room to spare, and big holders of dollars such as central banks' reserve managers."
+    ]
+   ],
+   "end": 300.928
+  },
+  {
+   "start": 302.228,
+   "sents": [
+    [
+     302.228,
+     306.196,
+     "Back to the Tokyo insurer, on made-up but realistic numbers."
+    ],
+    [
+     306.476,
+     309.868,
+     "A ten-year American bond pays 4.2%."
+    ],
+    [
+     310.148,
+     313.263,
+     "A Japanese one pays 1.5%."
+    ],
+    [
+     313.543,
+     315.868,
+     "The American bond looks far better."
+    ]
+   ],
+   "end": 315.868
+  },
+  {
+   "start": 316.618,
+   "sents": [
+    [
+     316.618,
+     320.394,
+     "But the insurer hedges the currency by rolling FX swaps."
+    ],
+    [
+     320.674,
+     324.023,
+     "Each time, it pays the dollar rate and earns the yen rate."
+    ],
+    [
+     324.303,
+     329.445,
+     "Say dollars cost 4.3% for three months and yen 0.5%."
+    ],
+    [
+     329.725,
+     332.093,
+     "That gap is 3.8%."
+    ]
+   ],
+   "end": 332.093
+  },
+  {
+   "start": 332.843,
+   "sents": [
+    [
+     332.843,
+     334.912,
+     "Then the basis comes on top."
+    ],
+    [
+     335.192,
+     340.291,
+     "Say it's minus 30 basis points, so the swap costs another 0.3%."
+    ]
+   ],
+   "end": 340.291
+  },
+  {
+   "start": 341.041,
+   "sents": [
+    [
+     341.041,
+     344.049,
+     "The hedge costs 3.8 plus 0.3."
+    ],
+    [
+     344.329,
+     347.038,
+     "What's left of the 4.2% bond?"
+    ],
+    [
+     347.318,
+     349.003,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 349.003,
+   "ask": {
+    "q": "A 4.20% bond. The hedge costs 3.80% + 0.30%. What does the hedged bond earn?",
+    "at": 349.003,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 356.753,
+   "sents": [
+    [
+     356.753,
+     359.164,
+     "The hedge costs 4.1%."
+    ],
+    [
+     359.444,
+     364.351,
+     "So the bond earns 4.2 minus 4.1, which is 0.1%."
+    ],
+    [
+     364.631,
+     369.239,
+     "Hedged, the American bond pays far less than the 1.5% at home."
+    ]
+   ],
+   "end": 369.239
+  },
+  {
+   "start": 369.989,
+   "sents": [
+    [
+     369.989,
+     374.298,
+     "Most of that cost is the gap between the two central banks' interest rates."
+    ],
+    [
+     374.578,
+     379.485,
+     "The basis is the smaller part, and the part that moves fastest when dollars are scarce."
+    ]
+   ],
+   "end": 379.485
+  },
+  {
+   "start": 380.785,
+   "sents": [
+    [
+     380.785,
+     384.433,
+     "In March 2020 the pandemic shut economies down."
+    ],
+    [
+     384.713,
+     389.769,
+     "Companies and investors everywhere wanted cash, and the cash they wanted was dollars."
+    ],
+    [
+     390.049,
+     392.203,
+     "Lenders of dollars pulled back."
+    ]
+   ],
+   "end": 392.203
+  },
+  {
+   "start": 392.953,
+   "sents": [
+    [
+     392.953,
+     397.028,
+     "The basis widened to several times its normal size within days."
+    ],
+    [
+     397.308,
+     401.937,
+     "Dollars through swaps became far more expensive than dollars borrowed directly."
+    ]
+   ],
+   "end": 401.937
+  },
+  {
+   "start": 402.687,
+   "sents": [
+    [
+     402.687,
+     404.159,
+     "There was a backstop."
+    ],
+    [
+     404.439,
+     413.997,
+     "Since December 2007 the Federal Reserve has lent dollars to other central banks through swap lines, and those central banks lend them on to their own banks."
+    ],
+    [
+     414.277,
+     418.543,
+     "In 2013 the lines between six central banks were made permanent."
+    ]
+   ],
+   "end": 418.543
+  },
+  {
+   "start": 419.293,
+   "sents": [
+    [
+     419.293,
+     424.563,
+     "On 15 March 2020 they made the lines cheaper and added three-month loans."
+    ],
+    [
+     424.843,
+     429.792,
+     "On 19 March the Federal Reserve opened lines with nine more central banks."
+    ]
+   ],
+   "end": 429.792
+  },
+  {
+   "start": 430.542,
+   "sents": [
+    [
+     430.542,
+     437.219,
+     "The dollars drawn went from almost nothing on 18 March to $206 billion a week later."
+    ],
+    [
+     437.499,
+     442.555,
+     "They peaked at about $449 billion on 27 May."
+    ]
+   ],
+   "end": 442.555
+  },
+  {
+   "start": 443.305,
+   "sents": [
+    [
+     443.305,
+     446.761,
+     "As the dollars arrived, the basis came back towards normal."
+    ],
+    [
+     447.041,
+     450.668,
+     "The gap closed when a lender with no limit on its books stepped in."
+    ]
+   ],
+   "end": 450.668
+  },
+  {
+   "start": 451.968,
+   "sents": [
+    [
+     451.968,
+     455.467,
+     "So the basis is a gauge of how hard dollars are to borrow."
+    ],
+    [
+     455.747,
+     460.376,
+     "A sharp widening in several currencies at once says dollars are getting scarce."
+    ]
+   ],
+   "end": 460.376
+  },
+  {
+   "start": 461.126,
+   "sents": [
+    [
+     461.126,
+     462.427,
+     "It has limits."
+    ],
+    [
+     462.707,
+     466.185,
+     "It widens at every quarter-end and year-end, on schedule."
+    ],
+    [
+     466.465,
+     469.835,
+     "So compare a reading with the same date in other years."
+    ]
+   ],
+   "end": 469.835
+  },
+  {
+   "start": 470.585,
+   "sents": [
+    [
+     470.585,
+     472.783,
+     "And it's a price, not a forecast."
+    ],
+    [
+     473.063,
+     475.388,
+     "It tells you what dollars cost today."
+    ],
+    [
+     475.668,
+     478.313,
+     "It doesn't tell you where a currency goes next."
+    ]
+   ],
+   "end": 478.313
+  },
+  {
+   "start": 479.063,
+   "sents": [
+    [
+     479.063,
+     480.215,
+     "To recap."
+    ],
+    [
+     480.495,
+     484.463,
+     "An FX swap is a loan of one currency, secured by another."
+    ]
+   ],
+   "end": 484.463
+  },
+  {
+   "start": 485.213,
+   "sents": [
+    [
+     485.213,
+     489.416,
+     "The basis is the direct dollar rate minus the rate hidden in the swap."
+    ],
+    [
+     489.696,
+     492.107,
+     "Negative means dollars cost extra."
+    ]
+   ],
+   "end": 492.107
+  },
+  {
+   "start": 492.857,
+   "sents": [
+    [
+     492.857,
+     496.995,
+     "A hedged bond earns its yield, minus the rate gap, plus the basis."
+    ],
+    [
+     497.275,
+     501.243,
+     "And when the gap blows out, central bank swap lines are what close it."
+    ]
+   ],
+   "end": 501.243
+  }
+ ]
+}

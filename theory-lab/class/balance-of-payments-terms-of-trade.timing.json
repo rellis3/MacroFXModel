@@ -1,0 +1,889 @@
+{
+ "slug": "balance-of-payments-terms-of-trade",
+ "hash": "8976f750",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 525.482,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.077,
+     "The headline says a country has a record trade deficit."
+    ],
+    [
+     6.357,
+     8.384,
+     "What does that do to its currency?"
+    ]
+   ],
+   "end": 8.384
+  },
+  {
+   "start": 9.134,
+   "sents": [
+    [
+     9.134,
+     11.118,
+     "Think of a household first."
+    ],
+    [
+     11.398,
+     16.091,
+     "If it spends more than it earns this year, it has borrowed, or sold something it owned."
+    ],
+    [
+     16.371,
+     18.654,
+     "Its bank statement still adds up."
+    ]
+   ],
+   "end": 18.654
+  },
+  {
+   "start": 19.404,
+   "sents": [
+    [
+     19.404,
+     21.132,
+     "A country is the same."
+    ],
+    [
+     21.412,
+     24.185,
+     "Its statement is called the balance of payments."
+    ]
+   ],
+   "end": 24.185
+  },
+  {
+   "start": 24.935,
+   "sents": [
+    [
+     24.935,
+     27.069,
+     "This class reads that statement."
+    ],
+    [
+     27.349,
+     33.877,
+     "Then it looks at a second idea, the terms of trade: the price of what a country sells, compared with the price of what it buys."
+    ]
+   ],
+   "end": 33.877
+  },
+  {
+   "start": 34.627,
+   "sents": [
+    [
+     34.627,
+     36.696,
+     "One warning before we start."
+    ],
+    [
+     36.976,
+     39.536,
+     "This is a slow backdrop for a currency."
+    ],
+    [
+     39.816,
+     42.141,
+     "It will not tell you what to do this week."
+    ]
+   ],
+   "end": 42.141
+  },
+  {
+   "start": 43.441,
+   "sents": [
+    [
+     43.441,
+     45.191,
+     "The books have two halves."
+    ],
+    [
+     45.471,
+     47.583,
+     "The first is the current account."
+    ],
+    [
+     47.863,
+     51.575,
+     "It records what the country earned from the world, and what it spent."
+    ]
+   ],
+   "end": 51.575
+  },
+  {
+   "start": 52.325,
+   "sents": [
+    [
+     52.325,
+     54.842,
+     "Take an invented country, in billions."
+    ],
+    [
+     55.122,
+     59.389,
+     "It sold goods worth 400 and bought goods worth 480."
+    ],
+    [
+     59.669,
+     62.058,
+     "Services brought in another 30."
+    ]
+   ],
+   "end": 62.058
+  },
+  {
+   "start": 62.808,
+   "sents": [
+    [
+     62.808,
+     64.195,
+     "Then income."
+    ],
+    [
+     64.475,
+     71.195,
+     "It paid out 15 more in interest and dividends than it received, and it sent 5 abroad as remittances and aid."
+    ]
+   ],
+   "end": 71.195
+  },
+  {
+   "start": 71.945,
+   "sents": [
+    [
+     71.945,
+     73.737,
+     "Add those five numbers."
+    ],
+    [
+     74.017,
+     75.809,
+     "What is the current account?"
+    ],
+    [
+     76.089,
+     77.774,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 77.774,
+   "ask": {
+    "q": "Goods +400 and −480, services +30, income −15, transfers −5. What is the current account?",
+    "at": 77.774,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 86.524,
+   "sents": [
+    [
+     86.524,
+     87.932,
+     "Minus 70."
+    ],
+    [
+     88.212,
+     90.729,
+     "The country spent 70 more than it earned."
+    ]
+   ],
+   "end": 90.729
+  },
+  {
+   "start": 91.479,
+   "sents": [
+    [
+     91.479,
+     94.743,
+     "Now the other half, which records who bought whose assets."
+    ],
+    [
+     95.023,
+     99.162,
+     "Foreigners bought firms for 25 and shares and bonds for 30."
+    ],
+    [
+     99.442,
+     103.431,
+     "They lent 9, and the central bank sold 3 of its foreign currency."
+    ],
+    [
+     103.711,
+     108.575,
+     "Add 1 of transfers and 2 that the statisticians missed, and you get plus 70."
+    ]
+   ],
+   "end": 108.575
+  },
+  {
+   "start": 109.325,
+   "sents": [
+    [
+     109.325,
+     111.693,
+     "Minus 70 and plus 70."
+    ],
+    [
+     111.973,
+     114.405,
+     "The two halves always sum to zero."
+    ]
+   ],
+   "end": 114.405
+  },
+  {
+   "start": 115.705,
+   "sents": [
+    [
+     115.705,
+     118.671,
+     "So a deficit is never a bill left unpaid."
+    ],
+    [
+     118.951,
+     121.297,
+     "Every import was paid for on the day."
+    ],
+    [
+     121.577,
+     126.377,
+     "The deficit means the country handed over assets or IOUs instead of goods."
+    ]
+   ],
+   "end": 126.377
+  },
+  {
+   "start": 127.127,
+   "sents": [
+    [
+     127.127,
+     129.709,
+     "There is a second way to see the same number."
+    ],
+    [
+     129.989,
+     134.554,
+     "The current account equals what a country saves, minus what it invests at home."
+    ]
+   ],
+   "end": 134.554
+  },
+  {
+   "start": 135.304,
+   "sents": [
+    [
+     135.304,
+     140.317,
+     "Our invented country saved 380 and invested 450."
+    ],
+    [
+     140.597,
+     145.12,
+     "380 minus 450 is minus 70 again."
+    ]
+   ],
+   "end": 145.12
+  },
+  {
+   "start": 145.87,
+   "sents": [
+    [
+     145.87,
+     149.326,
+     "That is why a deficit is not good or bad on sight."
+    ],
+    [
+     149.606,
+     153.211,
+     "A growing economy that borrows to build factories runs one."
+    ],
+    [
+     153.491,
+     156.734,
+     "So does a country that borrows to pay for a shopping spree."
+    ]
+   ],
+   "end": 156.734
+  },
+  {
+   "start": 157.484,
+   "sents": [
+    [
+     157.484,
+     160.3,
+     "It also explains the phrase twin deficits."
+    ],
+    [
+     160.58,
+     163.055,
+     "Government saving is part of the total."
+    ],
+    [
+     163.335,
+     168.839,
+     "When a government borrows more and nobody else saves more, the gap with the rest of the world widens."
+    ]
+   ],
+   "end": 168.839
+  },
+  {
+   "start": 170.139,
+   "sents": [
+    [
+     170.139,
+     174.619,
+     "Add up every past deficit and you get a pile of claims held by foreigners."
+    ],
+    [
+     174.899,
+     183.603,
+     "The books show it as the net international investment position: what the country owns abroad, minus what foreigners own in it, so a debtor's number is negative."
+    ]
+   ],
+   "end": 183.603
+  },
+  {
+   "start": 184.353,
+   "sents": [
+    [
+     184.353,
+     187.147,
+     "A currency feels a deficit through one thing."
+    ],
+    [
+     187.427,
+     191.502,
+     "Are foreigners willing to keep adding to that pile, and what price do they ask?"
+    ]
+   ],
+   "end": 191.502
+  },
+  {
+   "start": 192.252,
+   "sents": [
+    [
+     192.252,
+     194.513,
+     "The United States has it easy."
+    ],
+    [
+     194.793,
+     202.217,
+     "In 2024 its deficit was 1.13 trillion dollars, and it owed the world a net 26 trillion."
+    ],
+    [
+     202.497,
+     206.188,
+     "But the world wants dollars, so it borrows cheaply in its own money."
+    ],
+    [
+     206.468,
+     208.921,
+     "That is called the exorbitant privilege."
+    ]
+   ],
+   "end": 208.921
+  },
+  {
+   "start": 209.671,
+   "sents": [
+    [
+     209.671,
+     214.087,
+     "A small country that borrows short-term in someone else's currency has it hard."
+    ],
+    [
+     214.367,
+     217.781,
+     "If the lenders stop, the deficit has to close at once."
+    ],
+    [
+     218.061,
+     221.175,
+     "Imports collapse, and usually the currency does too."
+    ],
+    [
+     221.455,
+     223.802,
+     "Economists call that a sudden stop."
+    ]
+   ],
+   "end": 223.802
+  },
+  {
+   "start": 224.552,
+   "sents": [
+    [
+     224.552,
+     226.451,
+     "So the kind of money matters."
+    ],
+    [
+     226.731,
+     228.8,
+     "A factory is slow to leave."
+    ],
+    [
+     229.08,
+     231.235,
+     "A bank loan can leave in a week."
+    ]
+   ],
+   "end": 231.235
+  },
+  {
+   "start": 231.985,
+   "sents": [
+    [
+     231.985,
+     236.23,
+     "The trap is the sentence: it has a deficit, so its currency will fall."
+    ],
+    [
+     236.51,
+     239.155,
+     "A deficit makes a currency vulnerable."
+    ],
+    [
+     239.435,
+     241.718,
+     "It does not tell you when, or whether."
+    ]
+   ],
+   "end": 241.718
+  },
+  {
+   "start": 243.018,
+   "sents": [
+    [
+     243.018,
+     244.895,
+     "Now the second idea."
+    ],
+    [
+     245.175,
+     251.298,
+     "The terms of trade are the price of what a country sells, divided by the price of what it buys, times a hundred."
+    ]
+   ],
+   "end": 251.298
+  },
+  {
+   "start": 252.048,
+   "sents": [
+    [
+     252.048,
+     256.4,
+     "If the index rises, each thing the country exports buys more imports."
+    ],
+    [
+     256.68,
+     259.752,
+     "If it falls, the whole country has taken a pay cut."
+    ]
+   ],
+   "end": 259.752
+  },
+  {
+   "start": 260.502,
+   "sents": [
+    [
+     260.502,
+     261.59,
+     "Try one."
+    ],
+    [
+     261.87,
+     267.651,
+     "Last year export prices stood at 120 and import prices at 105."
+    ],
+    [
+     267.931,
+     274.203,
+     "120 divided by 105, times a hundred, is about 114."
+    ]
+   ],
+   "end": 274.203
+  },
+  {
+   "start": 274.953,
+   "sents": [
+    [
+     274.953,
+     280.479,
+     "This year export prices fall to 90, and import prices rise to 108."
+    ],
+    [
+     280.759,
+     282.743,
+     "What are the terms of trade now?"
+    ],
+    [
+     283.023,
+     284.708,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 284.708,
+   "ask": {
+    "q": "Export prices fall to 90 and import prices rise to 108. What are the terms of trade now?",
+    "at": 284.708,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 293.458,
+   "sents": [
+    [
+     293.458,
+     298.023,
+     "90 divided by 108, times a hundred, is about 83."
+    ],
+    [
+     298.303,
+     303.231,
+     "From 114 down to 83 is a fall of 27 percent."
+    ]
+   ],
+   "end": 303.231
+  },
+  {
+   "start": 303.981,
+   "sents": [
+    [
+     303.981,
+     305.859,
+     "Nothing extra was shipped."
+    ],
+    [
+     306.139,
+     310.661,
+     "Only the prices moved, and the country's export income dropped by a quarter."
+    ]
+   ],
+   "end": 310.661
+  },
+  {
+   "start": 311.961,
+   "sents": [
+    [
+     311.961,
+     317.508,
+     "When one or two raw materials dominate a country's exports, a world price sets its terms of trade."
+    ],
+    [
+     317.788,
+     322.503,
+     "Think of Australia and iron ore, Canada and Norway and oil, New Zealand and dairy."
+    ]
+   ],
+   "end": 322.503
+  },
+  {
+   "start": 323.253,
+   "sents": [
+    [
+     323.253,
+     327.263,
+     "Two economists, Chen and Rogoff, tested this in 2003."
+    ],
+    [
+     327.543,
+     334.285,
+     "For Australia and New Zealand, commodity prices had a strong and stable link to the currency's value after inflation."
+    ],
+    [
+     334.565,
+     336.762,
+     "For Canada the link was weaker."
+    ]
+   ],
+   "end": 336.762
+  },
+  {
+   "start": 337.512,
+   "sents": [
+    [
+     337.512,
+     339.923,
+     "There is a cost, called Dutch disease."
+    ],
+    [
+     340.203,
+     346.304,
+     "A resource boom pushes the currency up, and that makes every other exporter in the country less competitive."
+    ],
+    [
+     346.584,
+     348.995,
+     "Factories shrink while the mines grow."
+    ]
+   ],
+   "end": 348.995
+  },
+  {
+   "start": 349.745,
+   "sents": [
+    [
+     349.745,
+     355.313,
+     "The name comes from the Netherlands, after it found natural gas in 1959."
+    ]
+   ],
+   "end": 355.313
+  },
+  {
+   "start": 356.613,
+   "sents": [
+    [
+     356.613,
+     362.586,
+     "In June 2014 a barrel of Brent crude oil cost 115 dollars."
+    ],
+    [
+     362.866,
+     366.663,
+     "By January 2015 it cost 45."
+    ],
+    [
+     366.943,
+     369.333,
+     "That is a fall of 61 percent."
+    ]
+   ],
+   "end": 369.333
+  },
+  {
+   "start": 370.083,
+   "sents": [
+    [
+     370.083,
+     374.264,
+     "For oil exporters that was a pay cut, and their central banks answered."
+    ],
+    [
+     374.544,
+     377.211,
+     "Norway cut its interest rate in December."
+    ],
+    [
+     377.491,
+     381.373,
+     "Russia raised its rate to 17 percent to stop money leaving."
+    ]
+   ],
+   "end": 381.373
+  },
+  {
+   "start": 382.123,
+   "sents": [
+    [
+     382.123,
+     389.163,
+     "On the 21st of January 2015 the Bank of Canada cut its rate, which almost nobody expected."
+    ],
+    [
+     389.443,
+     393.774,
+     "The Canadian dollar fell more than 2 percent against the US dollar that day."
+    ]
+   ],
+   "end": 393.774
+  },
+  {
+   "start": 394.524,
+   "sents": [
+    [
+     394.524,
+     402.012,
+     "Over the seven months the Canadian dollar lost about 15 percent against the US dollar, and the Norwegian krone 21 percent."
+    ]
+   ],
+   "end": 402.012
+  },
+  {
+   "start": 402.762,
+   "sents": [
+    [
+     402.762,
+     404.298,
+     "Here is the catch."
+    ],
+    [
+     404.578,
+     410.423,
+     "Over the same months the euro lost 17 percent against the dollar, and the euro area buys its oil."
+    ],
+    [
+     410.703,
+     412.175,
+     "What does that tell you?"
+    ],
+    [
+     412.455,
+     413.799,
+     "Pause and think."
+    ]
+   ],
+   "end": 413.799,
+   "ask": {
+    "q": "The euro, an oil importer, fell 17% against the dollar over the same months. What does that tell you about the Canadian dollar's 15%?",
+    "at": 413.799,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 422.549,
+   "sents": [
+    [
+     422.549,
+     425.067,
+     "The dollar was rising against everything."
+    ],
+    [
+     425.347,
+     428.461,
+     "So most of Canada's fall cannot be pinned on oil."
+    ],
+    [
+     428.741,
+     434.032,
+     "The oil effect is in the gap between currencies, like the krone falling further than the euro."
+    ]
+   ],
+   "end": 434.032
+  },
+  {
+   "start": 435.332,
+   "sents": [
+    [
+     435.332,
+     437.572,
+     "That catch is the general rule."
+    ],
+    [
+     437.852,
+     444.444,
+     "In 1983 two economists, Meese and Rogoff, tested the best exchange rate models of their day."
+    ],
+    [
+     444.724,
+     449.972,
+     "Out to a year ahead, none of them beat the simplest forecast of all: the rate stays where it is."
+    ]
+   ],
+   "end": 449.972
+  },
+  {
+   "start": 450.722,
+   "sents": [
+    [
+     450.722,
+     454.05,
+     "The evidence for these forces is at longer horizons."
+    ],
+    [
+     454.33,
+     463.375,
+     "In 2007 Gourinchas and Rey found that America's external imbalances did help predict the dollar, from a quarter ahead out to several years."
+    ]
+   ],
+   "end": 463.375
+  },
+  {
+   "start": 464.125,
+   "sents": [
+    [
+     464.125,
+     468.264,
+     "Our own test of this came out underpowered, which means too small to tell."
+    ],
+    [
+     468.544,
+     479.253,
+     "Adding oil explained more of the Canadian dollar's same-day moves on unseen days, by 3.8 points against a bar of 2.0, with a range from 1.2 to 6.3."
+    ],
+    [
+     479.533,
+     487.725,
+     "But the gain was 6.5 in 2017 to 2021, and only 0.4 since 2022."
+    ]
+   ],
+   "end": 487.725
+  },
+  {
+   "start": 488.475,
+   "sents": [
+    [
+     488.475,
+     490.31,
+     "So how do people use it?"
+    ],
+    [
+     490.59,
+     494.494,
+     "As a map of which currencies are vulnerable when confidence turns."
+    ],
+    [
+     494.774,
+     497.142,
+     "As a slow input to fair value."
+    ],
+    [
+     497.422,
+     500.387,
+     "And through the central bank, which is the fast channel."
+    ]
+   ],
+   "end": 500.387
+  },
+  {
+   "start": 501.137,
+   "sents": [
+    [
+     501.137,
+     502.183,
+     "Recap."
+    ],
+    [
+     502.463,
+     507.369,
+     "The balance of payments always sums to zero, so a deficit is financed, not paid."
+    ],
+    [
+     507.649,
+     510.871,
+     "What matters is who finances it, and at what price."
+    ]
+   ],
+   "end": 510.871
+  },
+  {
+   "start": 511.621,
+   "sents": [
+    [
+     511.621,
+     517.359,
+     "The terms of trade are export prices over import prices, and a fall is a national pay cut."
+    ],
+    [
+     517.639,
+     519.559,
+     "None of it times a trade."
+    ],
+    [
+     519.839,
+     523.082,
+     "Next comes real yields: the price that lenders ask."
+    ]
+   ],
+   "end": 523.082
+  }
+ ]
+}

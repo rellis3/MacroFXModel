@@ -1,0 +1,843 @@
+{
+ "slug": "fx-intervention",
+ "hash": "dc9bcc9e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 488.021,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.379,
+     "It is the afternoon of 22 September 2022 in Tokyo."
+    ],
+    [
+     7.659,
+     13.824,
+     "The dollar has been climbing against the yen for months, and it has just reached 145.90."
+    ]
+   ],
+   "end": 13.824
+  },
+  {
+   "start": 14.574,
+   "sents": [
+    [
+     14.574,
+     18.969,
+     "Then, with nothing on the calendar, it falls about five yen in under an hour."
+    ]
+   ],
+   "end": 18.969
+  },
+  {
+   "start": 19.719,
+   "sents": [
+    [
+     19.719,
+     22.023,
+     "No company or fund did that."
+    ],
+    [
+     22.303,
+     25.78,
+     "The Japanese government did, by buying its own currency."
+    ],
+    [
+     26.06,
+     27.767,
+     "That is intervention."
+    ]
+   ],
+   "end": 27.767
+  },
+  {
+   "start": 28.517,
+   "sents": [
+    [
+     28.517,
+     36.026,
+     "This class covers who gives the order, why one direction can run out of ammunition and the other cannot, and what intervention achieves."
+    ]
+   ],
+   "end": 36.026
+  },
+  {
+   "start": 37.326,
+   "sents": [
+    [
+     37.326,
+     45.219,
+     "Intervention means a central bank or a finance ministry buying or selling its own currency, to move, slow or hold the exchange rate."
+    ]
+   ],
+   "end": 45.219
+  },
+  {
+   "start": 45.969,
+   "sents": [
+    [
+     45.969,
+     48.38,
+     "Who decides depends on the country."
+    ],
+    [
+     48.66,
+     54.1,
+     "In Japan the Ministry of Finance decides, and the Bank of Japan only places the trades."
+    ]
+   ],
+   "end": 54.1
+  },
+  {
+   "start": 54.85,
+   "sents": [
+    [
+     54.85,
+     59.949,
+     "In the United States the Treasury leads, and the Federal Reserve usually shares the amount."
+    ],
+    [
+     60.229,
+     63.642,
+     "In the euro area the European Central Bank decides."
+    ]
+   ],
+   "end": 63.642
+  },
+  {
+   "start": 64.392,
+   "sents": [
+    [
+     64.392,
+     69.256,
+     "So when the yen is falling, listen to the finance ministry, not the central bank governor."
+    ]
+   ],
+   "end": 69.256
+  },
+  {
+   "start": 70.556,
+   "sents": [
+    [
+     70.556,
+     73.521,
+     "Every currency trade swaps one money for another."
+    ],
+    [
+     73.801,
+     76.809,
+     "A central bank can create its own money at will."
+    ],
+    [
+     77.089,
+     81.335,
+     "But it holds only a fixed stock of everyone else's money, called reserves."
+    ]
+   ],
+   "end": 81.335
+  },
+  {
+   "start": 82.085,
+   "sents": [
+    [
+     82.085,
+     85.242,
+     "To make its currency weaker, it sells its own money."
+    ],
+    [
+     85.522,
+     87.549,
+     "It can never run out of that."
+    ]
+   ],
+   "end": 87.549
+  },
+  {
+   "start": 88.299,
+   "sents": [
+    [
+     88.299,
+     91.627,
+     "To make its currency stronger, it has to sell reserves."
+    ],
+    [
+     91.907,
+     93.549,
+     "Those it cannot print."
+    ]
+   ],
+   "end": 93.549
+  },
+  {
+   "start": 94.299,
+   "sents": [
+    [
+     94.299,
+     97.094,
+     "So the two directions are not the same fight."
+    ],
+    [
+     97.374,
+     99.294,
+     "One side has no limit."
+    ],
+    [
+     99.574,
+     101.515,
+     "The other side has a clock."
+    ]
+   ],
+   "end": 101.515
+  },
+  {
+   "start": 102.815,
+   "sents": [
+    [
+     102.815,
+     104.799,
+     "Put numbers on the weak side."
+    ],
+    [
+     105.079,
+     108.642,
+     "A central bank has 100 billion dollars of reserves."
+    ],
+    [
+     108.922,
+     114.789,
+     "The market sells 4 billion of its currency every day, and to hold the line the bank must buy all of it."
+    ]
+   ],
+   "end": 114.789
+  },
+  {
+   "start": 115.539,
+   "sents": [
+    [
+     115.539,
+     118.632,
+     "How many trading days until the reserves are gone?"
+    ],
+    [
+     118.912,
+     120.597,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 120.597,
+   "ask": {
+    "q": "Reserves $100bn, selling $4bn a day. How many trading days until the reserves are gone?",
+    "at": 120.597,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 128.347,
+   "sents": [
+    [
+     128.347,
+     131.739,
+     "100 divided by 4 is 25 days."
+    ],
+    [
+     132.019,
+     135.902,
+     "Reserves divided by daily selling: that is the whole formula."
+    ]
+   ],
+   "end": 135.902
+  },
+  {
+   "start": 136.652,
+   "sents": [
+    [
+     136.652,
+     141.601,
+     "And only part of the reserves can be spent quickly, because much of the stock sits in bonds."
+    ],
+    [
+     141.881,
+     145.209,
+     "If half is usable, the clock reads twelve and a half days."
+    ]
+   ],
+   "end": 145.209
+  },
+  {
+   "start": 145.959,
+   "sents": [
+    [
+     145.959,
+     147.773,
+     "Japan's real numbers."
+    ],
+    [
+     148.053,
+     152.917,
+     "On that September day it spent 2.8 trillion yen, about 20 billion dollars."
+    ],
+    [
+     153.197,
+     156.695,
+     "It held roughly 1,200 billion dollars of reserves."
+    ],
+    [
+     156.975,
+     161.562,
+     "At that pace the stock would last 60 trading days, if every dollar were usable."
+    ]
+   ],
+   "end": 161.562
+  },
+  {
+   "start": 162.312,
+   "sents": [
+    [
+     162.312,
+     163.571,
+     "Now flip it."
+    ],
+    [
+     163.851,
+     168.523,
+     "A bank holding its currency down buys 4 billion a day with money it creates."
+    ],
+    [
+     168.803,
+     173.453,
+     "After 25 days its foreign holdings have doubled, and there is no last day."
+    ]
+   ],
+   "end": 173.453
+  },
+  {
+   "start": 174.753,
+   "sents": [
+    [
+     174.753,
+     176.439,
+     "What happens to the money?"
+    ],
+    [
+     176.719,
+     178.788,
+     "Picture the bank's balance sheet."
+    ],
+    [
+     179.068,
+     185.745,
+     "It owns 100 of reserves and 100 of its own government's bonds, and it owes 200 to commercial banks."
+    ],
+    [
+     186.025,
+     189.204,
+     "Those deposits are the base of the money supply."
+    ]
+   ],
+   "end": 189.204
+  },
+  {
+   "start": 189.954,
+   "sents": [
+    [
+     189.954,
+     193.431,
+     "It sells 10 of reserves and is paid in its own currency."
+    ],
+    [
+     193.711,
+     198.17,
+     "Reserves fall to 90 and bank deposits fall to 190."
+    ],
+    [
+     198.45,
+     201.373,
+     "Money is scarcer, so interest rates rise."
+    ],
+    [
+     201.653,
+     204.085,
+     "That is unsterilised intervention."
+    ]
+   ],
+   "end": 204.085
+  },
+  {
+   "start": 204.835,
+   "sents": [
+    [
+     204.835,
+     208.803,
+     "To sterilise, it buys 10 of bonds and pays by crediting the banks."
+    ],
+    [
+     209.083,
+     213.413,
+     "Bonds rise to 110 and deposits go back to 200."
+    ],
+    [
+     213.693,
+     217.256,
+     "The currency was leaned on, but interest-rate policy was not."
+    ]
+   ],
+   "end": 217.256
+  },
+  {
+   "start": 218.006,
+   "sents": [
+    [
+     218.006,
+     221.142,
+     "Then how can a sterilised trade move the price at all?"
+    ],
+    [
+     221.422,
+     222.638,
+     "Three ways."
+    ],
+    [
+     222.918,
+     229.659,
+     "It signals future policy, it changes the mix of bonds investors hold, and it forces crowded positions out."
+    ]
+   ],
+   "end": 229.659
+  },
+  {
+   "start": 230.409,
+   "sents": [
+    [
+     230.409,
+     233.289,
+     "All three are weaker than changing interest rates."
+    ],
+    [
+     233.569,
+     236.023,
+     "Keep that in mind for what comes next."
+    ]
+   ],
+   "end": 236.023
+  },
+  {
+   "start": 237.323,
+   "sents": [
+    [
+     237.323,
+     239.477,
+     "Britain, 1992."
+    ],
+    [
+     239.757,
+     247.8,
+     "The pound is fixed inside Europe's Exchange Rate Mechanism at 2.95 Deutsche Marks, with a floor near 2.78."
+    ]
+   ],
+   "end": 247.8
+  },
+  {
+   "start": 248.55,
+   "sents": [
+    [
+     248.55,
+     252.39,
+     "Germany is holding interest rates high after reunification."
+    ],
+    [
+     252.67,
+     255.465,
+     "Britain is in recession and wants them low."
+    ],
+    [
+     255.745,
+     261.761,
+     "But a country cannot have a fixed exchange rate, money free to move, and its own interest rates all at once."
+    ],
+    [
+     262.041,
+     263.449,
+     "It can pick two."
+    ],
+    [
+     263.729,
+     265.947,
+     "That is the impossible trinity."
+    ]
+   ],
+   "end": 265.947
+  },
+  {
+   "start": 266.697,
+   "sents": [
+    [
+     266.697,
+     270.559,
+     "On Wednesday the 16th of September the pound sits on its floor."
+    ],
+    [
+     270.839,
+     275.895,
+     "The Bank of England buys pounds with reserves all morning, and the selling does not slow."
+    ]
+   ],
+   "end": 275.895
+  },
+  {
+   "start": 276.645,
+   "sents": [
+    [
+     276.645,
+     281.637,
+     "The government raises interest rates from 10 to 12 percent, then announces 15."
+    ],
+    [
+     281.917,
+     285.607,
+     "Nobody believes it will hold 15 percent in a recession."
+    ]
+   ],
+   "end": 285.607
+  },
+  {
+   "start": 286.357,
+   "sents": [
+    [
+     286.357,
+     288.832,
+     "That evening Britain leaves the mechanism."
+    ],
+    [
+     289.112,
+     292.952,
+     "Within a month the pound is more than 10 percent below its old floor."
+    ]
+   ],
+   "end": 292.952
+  },
+  {
+   "start": 293.702,
+   "sents": [
+    [
+     293.702,
+     296.753,
+     "The lesson: selling speeds up as the reserves fall."
+    ],
+    [
+     297.033,
+     299.955,
+     "So the attack comes before the clock reaches zero."
+    ]
+   ],
+   "end": 299.955
+  },
+  {
+   "start": 301.255,
+   "sents": [
+    [
+     301.255,
+     302.962,
+     "Now the other side."
+    ],
+    [
+     303.242,
+     313.269,
+     "On 6 September 2011 the Swiss National Bank says the euro will not fall below 1.20 francs, and that it will buy foreign currency in unlimited quantities."
+    ]
+   ],
+   "end": 313.269
+  },
+  {
+   "start": 314.019,
+   "sents": [
+    [
+     314.019,
+     317.987,
+     "It can say unlimited, because it is selling francs, and it makes francs."
+    ],
+    [
+     318.267,
+     320.635,
+     "The floor holds for more than three years."
+    ]
+   ],
+   "end": 320.635
+  },
+  {
+   "start": 321.385,
+   "sents": [
+    [
+     321.385,
+     326.121,
+     "It ends on 15 January 2015 by choice, not exhaustion."
+    ],
+    [
+     326.401,
+     331.606,
+     "The cost was the size of the pile: roughly 500 billion francs of foreign assets."
+    ]
+   ],
+   "end": 331.606
+  },
+  {
+   "start": 332.356,
+   "sents": [
+    [
+     332.356,
+     335.919,
+     "Britain could not hold a floor under its own currency for a day."
+    ],
+    [
+     336.199,
+     339.633,
+     "Switzerland held a floor under a foreign currency for years."
+    ]
+   ],
+   "end": 339.633
+  },
+  {
+   "start": 340.933,
+   "sents": [
+    [
+     340.933,
+     342.747,
+     "Does intervention work?"
+    ],
+    [
+     343.027,
+     348.488,
+     "The largest study, by Fratzscher and co-authors in 2019, covers 33 countries."
+    ],
+    [
+     348.768,
+     352.757,
+     "It found a success rate above 80 percent under some criteria."
+    ]
+   ],
+   "end": 352.757
+  },
+  {
+   "start": 353.507,
+   "sents": [
+    [
+     353.507,
+     355.171,
+     "Read the criteria."
+    ],
+    [
+     355.451,
+     358.843,
+     "It worked well at smoothing moves and at holding narrow bands."
+    ],
+    [
+     359.123,
+     365.011,
+     "Moving the level of a floating currency needed large size, made public and backed by communication."
+    ]
+   ],
+   "end": 365.011
+  },
+  {
+   "start": 365.761,
+   "sents": [
+    [
+     365.761,
+     367.191,
+     "Back to Japan."
+    ],
+    [
+     367.471,
+     372.697,
+     "The day before it intervened, the Federal Reserve raised its rate by three quarters of a point."
+    ],
+    [
+     372.977,
+     376.86,
+     "That same morning the Bank of Japan left its rate below zero."
+    ],
+    [
+     377.14,
+     380.425,
+     "The gap that was driving the yen down had just widened."
+    ]
+   ],
+   "end": 380.425
+  },
+  {
+   "start": 381.175,
+   "sents": [
+    [
+     381.175,
+     383.415,
+     "So what happens over the next month?"
+    ],
+    [
+     383.695,
+     385.317,
+     "Pause and decide."
+    ]
+   ],
+   "end": 385.317,
+   "ask": {
+    "q": "Japan has just bought yen, but the interest-rate gap is still widening. What happens over the next month?",
+    "at": 385.317,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 394.067,
+   "sents": [
+    [
+     394.067,
+     398.952,
+     "The dollar was back above 145.90 within about three weeks."
+    ],
+    [
+     399.232,
+     405.739,
+     "It reached 151.95 on 21 October, when Japan intervened again."
+    ]
+   ],
+   "end": 405.739
+  },
+  {
+   "start": 406.489,
+   "sents": [
+    [
+     406.489,
+     411.182,
+     "The trend turned in November, when American inflation came in below forecasts."
+    ],
+    [
+     411.462,
+     413.745,
+     "Intervention moved the level for weeks."
+    ],
+    [
+     414.025,
+     416.606,
+     "A change in the data moved the trend."
+    ]
+   ],
+   "end": 416.606
+  },
+  {
+   "start": 417.356,
+   "sents": [
+    [
+     417.356,
+     418.956,
+     "One practical point."
+    ],
+    [
+     419.236,
+     422.073,
+     "Japan does not always confirm on the day."
+    ],
+    [
+     422.353,
+     426.769,
+     "The Ministry of Finance publishes each month's total at the end of the month."
+    ],
+    [
+     427.049,
+     432.788,
+     "Sooner than that, the Bank of Japan's daily figures for banks' deposits show the yen that drained out."
+    ]
+   ],
+   "end": 432.788
+  },
+  {
+   "start": 434.088,
+   "sents": [
+    [
+     434.088,
+     437.949,
+     "Japan warns before it acts, and the words climb like a ladder."
+    ],
+    [
+     438.229,
+     440.875,
+     "First officials are watching with urgency."
+    ],
+    [
+     441.155,
+     443.267,
+     "Then no options are ruled out."
+    ],
+    [
+     443.547,
+     447.771,
+     "Then comes a rate check, where the Bank of Japan phones dealers for a price."
+    ],
+    [
+     448.051,
+     451.272,
+     "The ladder tells you how close action is, not the day."
+    ]
+   ],
+   "end": 451.272
+  },
+  {
+   "start": 452.022,
+   "sents": [
+    [
+     452.022,
+     456.033,
+     "If you hold the currency, louder warnings are a reason to trade smaller."
+    ],
+    [
+     456.313,
+     461.283,
+     "They are not a signal to bet the other way, because the rate gap is still there the next morning."
+    ]
+   ],
+   "end": 461.283
+  },
+  {
+   "start": 462.033,
+   "sents": [
+    [
+     462.033,
+     463.185,
+     "To recap."
+    ],
+    [
+     463.465,
+     469.183,
+     "Intervention is the state trading its own currency, and in Japan the Ministry of Finance decides."
+    ],
+    [
+     469.463,
+     472.983,
+     "Propping up a weak currency spends reserves and has a clock."
+    ],
+    [
+     473.263,
+     475.609,
+     "Holding down a strong one does not."
+    ]
+   ],
+   "end": 475.609
+  },
+  {
+   "start": 476.359,
+   "sents": [
+    [
+     476.359,
+     482.205,
+     "Sterilised intervention leaves interest rates alone, so it buys time and punishes crowded bets."
+    ],
+    [
+     482.485,
+     485.621,
+     "It does not replace the policy that is causing the move."
+    ]
+   ],
+   "end": 485.621
+  }
+ ]
+}
