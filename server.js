@@ -26529,6 +26529,9 @@ async function _refreshWeekMap() {
     for (const p of _WM_PANEL) {
       try {
         if (p.fred) raw[p.id] = (p.keyed && process.env.FRED_KEY) ? [...(await fetchFredSeries(p.fred, '1990-01-01', process.env.FRED_KEY)).entries()].map(([date, value]) => ({ date, value })) : await _fredCsv(p.fred);
+        // the newest closes as the core holds them (Cboe's VIX, the Treasury's own yields: _vixNewest). Helix's week-ahead of 27 Dec 2026 said "the VIX ended last week at 15.7"
+        // from this map while the week in review said 14.8: FRED had not yet posted the 24 December close.
+        if (p.fred && raw[p.id]?.length) raw[p.id] = await _vixNewest(p.fred, raw[p.id]);
         else if (p.oanda) raw[p.id] = (await _btFetchD1(p.oanda, 5000)).map(b => ({ date: b.date, value: b.close }));
         else if (p.nyfed === 'sofr99') raw[p.id] = await _nyfedSofr99();
       } catch (e) { console.warn('[weekmap]', p.id, e.message); }
