@@ -40,6 +40,42 @@ export function plumbingChainHtml(pl) {
 <div class="pl-steps">${cards}</div><p class="muted bv-note">${esc(pl.evidence ?? '')}</p></div>`;
 }
 
+/**
+ * ONE HEADLINE WORD, NAMED PARTS (site review, owner 2026-12-27: "yes" to one headline word each for credit, liquidity and growth, the other readings shown as named
+ * parts). The site said "easing" (Chain), "Repair" (regime stack) and a heat count for credit, each as if it were the answer. This adds no reading and no threshold: the
+ * headline is one reading the site already serves, and every other one is listed under it by name with where it lives.
+ *   credit     headline = which way high-yield spreads moved over 20 days (the regime stack's credit frame: "easing" when they narrowed, "stress building" when they
+ *              widened); parts = the level against its own range, and the cycle frame's name.
+ *   liquidity  headline = step 3 of the plumbing read ("is the cash getting through?"); parts = the other four steps.
+ *   growth     headline = the US growth nowcast against trend (the regime stack's quadrant: GDPNow against 2%); parts = the quadrant's name and the inflation side.
+ * rb = /api/regime-board, fr = /api/funding-read. Returns { credit, liquidity, growth }, each { word, tone, why, parts: [{ name, says }] } or null when its source is missing.
+ */
+export function headlineWords({ rb = null, fr = null } = {}) {
+  const out = { credit: null, liquidity: null, growth: null };
+  const cf = (rb?.frames ?? []).find(f => f.id === 'credit');
+  if (cf?.state) {
+    const m = /^(.*?)\s*\((tight|wide) (and|but) (tightening|widening)\)$/.exec(cf.state);
+    if (m) out.credit = { word: m[4] === 'widening' ? 'stress building' : 'easing', tone: m[4] === 'widening' ? 'dn' : 'up', why: String(cf.why ?? '').split(',')[0],
+      parts: [{ name: 'Level', says: `${m[2] === 'wide' ? 'wide' : 'tight'} against its own range (${String(cf.why ?? '').split(',').slice(1).join(',').trim() || 'range not loaded'})` },
+        { name: 'Cycle frame', says: `${m[1]}: spreads ${m[2]} ${m[3]} ${m[4] === 'tightening' ? 'narrowing' : 'widening'} (a textbook label on the regime stack, not a second verdict)` }] };
+  }
+  const steps = fr?.plumbing?.steps ?? [], th = steps.find(x => x.id === 'through');
+  if (th?.state) out.liquidity = { word: `cash getting through: ${th.state}`, tone: plumbingTone(th.state), why: String(th.text ?? '').split('. ')[0],
+    parts: steps.filter(x => x.id !== 'through').map(x => ({ name: SHORT[x.id] ?? x.id, says: x.state })) };
+  const q = rb?.quadrant;
+  if (q?.growth === 'up' || q?.growth === 'down') out.growth = { word: q.growth === 'up' ? 'above trend' : 'below trend', tone: q.growth === 'up' ? 'up' : 'gold', why: String(q.why ?? '').split(',')[0],
+    parts: [{ name: 'Inflation side', says: String(q.why ?? '').split(',').slice(1).join(',').trim() || 'not loaded' }, { name: 'Quadrant frame', says: `${q.name} (a textbook label on the regime stack, built from these two nowcasts)` },
+      { name: 'What markets price', says: 'the Chain and the Trader\'s read work from daily prices and can name a growth scare the nowcast does not show' }] };
+  return out;
+}
+const HW_LABEL = { credit: 'Credit', liquidity: 'Liquidity', growth: 'US growth' };
+/** The strip for the named headings (['credit', 'liquidity'] on Macro > Credit, ['growth'] on Macro > Economy). '' when none of them can be read. */
+export function headlineWordsHtml(which, inputs) {
+  const hw = headlineWords(inputs), cells = which.filter(k => hw[k]).map(k => { const x = hw[k];
+    return `<div class="pl-step" style="border-left-color:${VAR[x.tone] ?? VAR['']}"><div class="pl-q">${HW_LABEL[k]} <span class="chip ${x.tone}">${esc(x.word)}</span></div><p class="pl-txt">${esc(x.why)}</p><p class="muted" style="font-size:12px;margin:0">Made of: ${x.parts.map(p => `<b>${esc(p.name)}</b> ${esc(p.says)}`).join(' · ')}</p></div>`; });
+  return cells.length ? `<div class="card pl-card" style="margin-bottom:14px"><div class="ch"><span class="lbl">The headline word</span><span class="r muted">one word each; every other reading on the site is a named part of it</span></div><div class="pl-steps">${cells.join('')}</div><p class="muted bv-note">Description only, not a forecast.</p></div>` : '';
+}
+
 /** The board's styles (theme tokens only). Injected once by the terminal. */
 export const PLUMBING_CSS = `.pl-pipe{display:flex;align-items:stretch;gap:4px;margin:10px 0 6px;flex-wrap:wrap;min-width:0}
 .pl-card{min-width:0;max-width:100%}

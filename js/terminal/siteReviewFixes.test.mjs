@@ -103,3 +103,24 @@ test('state document: expire() makes the next read build again, so a newer print
   const r = createStateRoutes({ kv: { get: async () => null }, port: 1, fetchD1: async () => [] });
   assert.equal(typeof r.expire, 'function'); r.expire(); assert.equal(r.peek(), null);
 });
+
+test('headline words: one word each for credit, liquidity and growth, the other readings listed as named parts; nothing when a source is missing', async () => {
+  const { headlineWords, headlineWordsHtml } = await import('./plumbingView.js');
+  const { creditCycle } = await import('../statePlaybook.js');
+  const rb = { frames: [{ id: 'credit', state: 'Repair (wide but tightening)', why: 'HY -22bp over 20d, level at the 92nd percentile of its 36-month range' }],
+    quadrant: { name: 'Stagflation', growth: 'down', why: 'growth below trend (GDPNow 0.8%), inflation at or above the 2.5% line (core CPI nowcast 2.9% annualised)' } };
+  const fr = { plumbing: { steps: [{ id: 'amount', state: 'flat' }, { id: 'fed', state: 'adding' }, { id: 'through', state: 'firm', text: 'SOFR less IORB: +4bp on 23 Dec. More.' }, { id: 'tap', state: 'unused' }, { id: 'offshore', state: 'dear' }] } };
+  const h = headlineWords({ rb, fr });
+  assert.equal(h.credit.word, 'easing'); assert.match(h.credit.parts[1].says, /^Repair: spreads wide but narrowing/);
+  assert.equal(h.liquidity.word, 'cash getting through: firm'); assert.equal(h.liquidity.parts.length, 4);
+  assert.equal(h.growth.word, 'below trend'); assert.match(h.growth.parts[1].says, /^Stagflation/);
+  assert.equal(headlineWords({ rb: { frames: [{ id: 'credit', state: 'Stress (wide and widening)', why: 'HY +40bp over 20d' }] } }).credit.word, 'stress building');
+  assert.deepEqual(headlineWords({}), { credit: null, liquidity: null, growth: null });
+  assert.equal(headlineWordsHtml(['growth'], {}), '');
+  assert.match(headlineWordsHtml(['credit', 'liquidity'], { rb, fr }), /Made of:/);
+  // every state the regime stack can give its credit frame is one the strip reads
+  for (const [pct, d20] of [[10, -5], [10, 5], [90, 5], [90, -5]]) {
+    const f = creditCycle({ tiers: [{ readings: [{ key: 'hy', last: 3.5, d20, pctile: { pct, spanDays: 1092 } }] }] });
+    if (f.state) assert.ok(headlineWords({ rb: { frames: [f] } }).credit, f.state);
+  }
+});

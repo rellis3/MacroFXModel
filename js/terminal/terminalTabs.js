@@ -101,7 +101,7 @@ import { FAMILIES as MACRO_FAMILIES } from './macroEnginesCore.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { installReplayLink } from './replayLink.js';
 import * as MMV from './macroModelsView.js';
-import { plumbingChainHtml, PLUMBING_CSS } from './plumbingView.js';   // Macro > Credit: the five-step plumbing read (2026-12-18)   // Macro tab: terms of trade, financial conditions, the Taylor rule (2026-11-29)
+import { plumbingChainHtml, PLUMBING_CSS, headlineWordsHtml } from './plumbingView.js';   // Macro > Credit: the five-step plumbing read (2026-12-18)   // Macro tab: terms of trade, financial conditions, the Taylor rule (2026-11-29)
 
 const el = id => document.getElementById(id);
 const h = CB.esc;
@@ -1352,6 +1352,10 @@ globalThis.macroMoreBoard = (key, E, extra) => macroMoreBoard(key, E, extra);
 globalThis.plumbingChainHtml = pl => {
   if (typeof document !== 'undefined' && !document.getElementById('pl-css')) { const st = document.createElement('style'); st.id = 'pl-css'; st.textContent = PLUMBING_CSS; document.head.appendChild(st); }
   return plumbingChainHtml(pl);
+};
+globalThis.headlineWordsHtml = (which, inputs) => {
+  if (typeof document !== 'undefined' && !document.getElementById('pl-css')) { const st = document.createElement('style'); st.id = 'pl-css'; st.textContent = PLUMBING_CSS; document.head.appendChild(st); }
+  return headlineWordsHtml(which, inputs);
 };
 globalThis.macroSubs = MacroSubs;
 globalThis.cbSummary = CbSummary;

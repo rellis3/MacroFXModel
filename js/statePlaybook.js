@@ -78,7 +78,7 @@ export function creditCycle(doc) {
   const state = !wide && !widening ? 'Expansion (tight and tightening)' : !wide && widening ? 'Late cycle (tight but widening)' : wide && widening ? 'Stress (wide and widening)' : 'Repair (wide but tightening)';
   const eq = widening ? DOWN : UP;
   const rows = [expect(doc, 'spx', eq), expect(doc, 'ccc', widening ? UP : DOWN, 'CCC spread (should lead HY)'), expect(doc, 'vix', widening ? UP : DOWN)];
-  return { id: 'credit', name: 'Credit cycle', state, why: `HY ${hy.d20 > 0 ? '+' : ''}${hy.d20.toFixed(0)}bp over 20d, level at the ${hy.pctile?.pct ?? '?'}th percentile of its ${hy.pctile ? Math.round(hy.pctile.spanDays / 30) + '-month' : ''} range`,
+  return { id: 'credit', name: 'Credit cycle', state, why: `HY ${hy.d20 > 0 ? '+' : ''}${hy.d20.toFixed(0)}bp over 20d, level at the ${hy.pctile?.pct != null ? `${hy.pctile.pct}${[11, 12, 13].includes(hy.pctile.pct % 100) ? 'th' : ['th', 'st', 'nd', 'rd'][hy.pctile.pct % 10] ?? 'th'}` : '?th'} percentile of its ${hy.pctile ? Math.round(hy.pctile.spanDays / 30) + '-month' : ''} range`,
     expectations: rows, conformity: score(rows), evidence: { status: 'reopened', ids: ['credit-leads-equities'], note: 'Credit → equities was tested on IG only and reopened (the HY leg gave IC +0.26 and was never followed up).' } };
 }
 
