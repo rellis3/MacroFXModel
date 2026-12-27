@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Inflation: CPI, PCE &amp; Reading a Data Release — Theory Lab — MacroFX</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
 <link rel="stylesheet" href="../assets/theory.css">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
@@ -487,6 +488,12 @@
   </div>
   <!-- DESK:END -->
 
+  <!-- WB:basemonth:START -->
+  <div class="wb" id="wb-basemonth" data-title="The month that drops out, and the surprise">
+    <script type="application/json">{"w":600,"h":720,"intro":"How inflation can fall when nothing happened this month, and how good news can sink the market. Press play, or step through.","steps":[{"cap":"Inflation is one shopping basket priced twice. If the same basket cost $100 last year and $103 now, inflation is 3%.","do":[{"icon":"b1","name":"house","x":24,"y":14,"s":0.62,"tone":"blue"},{"icon":"b2","name":"barrel","x":92,"y":14,"s":0.62,"tone":"amber"},{"icon":"b3","name":"cash","x":160,"y":14,"s":0.62,"tone":"green","sym":"$"},{"box":"bk","x":270,"y":22,"w":300,"h":60,"text":"the same basket","tone":"blue","sub":"$100 → $103 = 3%","size":20}]},{"cap":"The yearly figure is really the last twelve months stacked up. Say eleven quiet months at 0.2% and one bad one at 1.0%, a year ago.","do":[{"chart":"m","x":20,"y":106,"w":560,"h":200,"title":"Price rise each month, %","xd":[0.3,13.7],"yd":[0,1.45],"yt":[[0.2,"0.2"],[1,"1.0"]],"xt":[[1,"a year ago"],[12,"last month"]],"pl":48,"pr":14},{"bars":"o","chart":"m","data":[[1,1.0,"1.0","red"],[2,0.2,"","blue"],[3,0.2,"","blue"],[4,0.2,"","blue"],[5,0.2,"","blue"],[6,0.2,"","blue"],[7,0.2,"","blue"],[8,0.2,"","blue"],[9,0.2,"","blue"],[10,0.2,"","blue"],[11,0.2,"","blue"],[12,0.2,"","blue"]],"bw":26,"ms":1000}]},{"cap":"Added up, that is 3.2% for the year. (Simply added, to keep it easy.)","do":[{"box":"yy","x":180,"y":322,"w":240,"h":62,"text":"inflation over the year","tone":"purple","sub":"3.2%","size":19}]},{"cap":"Next month comes in at an ordinary 0.2%. But the window moves along: the new month comes in and the bad old one drops out.","do":[{"line":"x","points":[[72,280],[104,160]],"tone":"red","width":4,"ms":500},{"bars":"n","chart":"m","data":[[13,0.2,"new","green"]],"bw":26,"ms":700}]},{"cap":"Inflation falls to 2.4%, and nothing special happened this month. This is the base effect. You can see it coming a year ahead.","do":[{"count":"yy","from":3.2,"to":2.4,"dp":1,"suf":"%","ms":1300}]},{"cap":"Now the other half: what moves markets. Before a release, everyone has a forecast, and prices already contain it. Only the gap between the number and the forecast is news.","do":[{"box":"ex","x":30,"y":410,"w":170,"h":62,"text":"expected","tone":"blue","size":20},{"box":"ac","x":400,"y":410,"w":170,"h":62,"text":"actual","tone":"amber","size":20},{"arrow":["ex","ac"],"label":"surprise","tone":"red"}]},{"cap":"13 September 2022. US inflation fell, from 8.5% to 8.3%. It sounds like good news.","do":[{"sub":"ac","text":"8.3%"},{"note":"gn","x":300,"y":500,"text":"8.5% → 8.3%: lower than last month","size":19,"anchor":"middle","tone":"green"}]},{"cap":"But about 8.1% was expected. And prices without food and energy, the core, rose 0.6% in the month when 0.3% was expected: double.","do":[{"sub":"ex","text":"about 8.1%"},{"chart":"k","x":20,"y":524,"w":270,"h":180,"title":"Core, month, %","xd":[0.4,2.6],"yd":[0,0.85],"yt":[[0.3,"0.3"],[0.6,"0.6"]],"xt":[[1,"expected"],[2,"actual"]],"pl":48},{"bars":"kb","chart":"k","data":[[1,0.3,"","blue"],[2,0.6,"","red"]],"bw":56,"ms":1000}]},{"cap":"Shares had their worst day in over two years: the S&P 500 fell 4.3%. Inflation was down, and it was still bad news, because it was higher than people had paid for.","do":[{"icon":"dn","name":"down","x":330,"y":532,"s":0.9,"tone":"red"},{"note":"sp","x":445,"y":650,"text":"S&P 500  −4.3%\nin one day","size":22,"anchor":"middle","tone":"red"}]}]}</script>
+  </div>
+  <!-- WB:basemonth:END -->
+
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>It actually happened: US CPI, 13 September 2022</h2>
 
@@ -669,5 +676,6 @@
 <script src="../assets/paths-data.js" defer></script>
 <!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
 <script src="../assets/paths.js" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
 </body>
 </html>

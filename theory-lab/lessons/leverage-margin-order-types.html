@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Leverage, Margin &amp; Order Types — Theory Lab — MacroFX</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
 <link rel="stylesheet" href="../assets/theory.css">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
@@ -417,6 +418,12 @@
     </p>
   </div>
 
+  <!-- WB:margin:START -->
+  <div class="wb" id="wb-margin" data-title="From margin call to stop-out to a gap">
+    <script type="application/json">{"w":600,"h":690,"intro":"$5,000 controls $120,000. Watch what a falling price does to the account, and what a gap does to the safety net. Press play, or step through.","steps":[{"cap":"You have $5,000 in a trading account.","do":[{"icon":"you","name":"person","x":16,"y":14,"s":0.75,"tone":"blue","label":"you"},{"box":"eq","x":120,"y":22,"w":180,"h":68,"text":"your money","tone":"green","sub":"$5,000","size":20}]},{"cap":"You buy one standard lot of EUR/USD at 1.2000: 100,000 euros, worth $120,000. That is 24 times your money. One pip is worth $10.","do":[{"box":"pos","x":330,"y":22,"w":250,"h":68,"text":"the position","tone":"blue","sub":"$120,000 = 24 × yours","size":20},{"arrow":["eq","pos"]}]},{"cap":"The broker allows 30:1, so it holds $120,000 ÷ 30 = $4,000 as a deposit. This is the margin. It is not a fee, and it is not the most you can lose.","do":[{"box":"mg","x":330,"y":112,"w":250,"h":60,"text":"deposit held (margin)","tone":"amber","sub":"$4,000","size":19},{"box":"fr","x":120,"y":112,"w":180,"h":60,"text":"free","sub":"$1,000","size":19}]},{"cap":"Now let the price fall. Each pip takes $10 straight from your money, because the loss is on the whole $120,000.","do":[{"chart":"c","x":20,"y":196,"w":560,"h":310,"title":"Your money as the price falls","xd":[0,650],"yd":[-1700,5600],"yt":[[5000,"$5,000"],[2000,"$2,000"],[0,"$0"]],"xt":[[0,"0"],[100,"100"],[300,"300"],[500,"500"],[600,"600 pips"]],"zero":true,"pl":76,"pr":20},{"series":"e1","chart":"c","pts":[[0,5000],[100,4000]],"tone":"blue","ms":900},{"sub":"eq","text":"$4,000"},{"sub":"fr","text":"$0"}]},{"cap":"Down 100 pips, a 0.83% move, your $4,000 only just covers the $4,000 deposit. That is a margin call: no new trades, and add money or close.","do":[{"dot":"mc","chart":"c","at":[100,4000],"text":"margin call","tone":"amber","dx":12,"dy":-10,"anchor":"start"}]},{"cap":"Down 300 pips, a 2.5% move, you have $2,000: half the deposit. At that point, under EU and UK retail rules, the broker closes the trade for you. This is the stop-out. You have lost 60%.","do":[{"series":"e2","chart":"c","pts":[[100,4000],[300,2000]],"tone":"blue","ms":1100},{"dot":"so","chart":"c","at":[300,2000],"text":"stop-out","tone":"red","dx":12,"dy":-10,"anchor":"start"},{"sub":"eq","text":"$2,000"}]},{"cap":"If nothing had stopped it, 500 pips, a 4.17% move, would have taken everything. That is 1 ÷ 24: the more you borrow, the smaller the move that ends you.","do":[{"series":"e3","chart":"c","pts":[[300,2000],[500,0]],"tone":"red","dash":true,"ms":900},{"dot":"ze","chart":"c","at":[500,0],"text":"all gone","tone":"red","dx":10,"dy":-14,"anchor":"start"}]},{"cap":"But the safety net needs a price to trade at. Say the market shuts on Friday at 1.1720 and reopens at 1.1400. There was no price in between, so the stop-out happens 600 pips down.","do":[{"series":"e4","chart":"c","pts":[[280,2200],[600,-1000]],"tone":"red","ms":700},{"dot":"gp","chart":"c","at":[600,-1000],"text":"−$1,000","tone":"red","dx":-14,"dy":6,"anchor":"end"}]},{"cap":"The loss is $6,000 on a $5,000 account. Whether you owe the extra $1,000 depends on where your broker is regulated.","do":[{"sub":"eq","text":"−$1,000"},{"box":"owe","x":40,"y":524,"w":520,"h":62,"text":"a gap jumps over the stop:\nlost $6,000 from a $5,000 account","tone":"red","size":19}]},{"cap":"A stop order works the same way. It is a trigger, not a promised price: once touched, it deals at the next price there is. Usually that is close. On 15 January 2015, in the Swiss franc, it was not.","do":[{"icon":"w","name":"warn","x":40,"y":604,"s":0.62,"tone":"amber"},{"note":"en","x":330,"y":638,"text":"stop = trigger, not a guaranteed price","size":21,"anchor":"middle","tone":"amber"}]}]}</script>
+  </div>
+  <!-- WB:margin:END -->
+
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: the Swiss franc, 15 January 2015</h2>
 
@@ -620,5 +627,6 @@
 <script src="../assets/paths-data.js" defer></script>
 <!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
 <script src="../assets/paths.js" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
 </body>
 </html>

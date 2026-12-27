@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Risk-On, Risk-Off &amp; the Dollar Smile — Visual Guide — Theory Lab — MacroFX</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
 <link rel="stylesheet" href="../assets/deck.css">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
@@ -13,7 +14,7 @@
   <div class="sl-topbar">
     <a class="sl-back" href="../hub.html">← Theory Lab</a>
     <div class="sl-toptitle">Risk-On, Risk-Off &amp; the Dollar Smile — Visual Guide</div>
-    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">14</span></div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">15</span></div>
   </div>
   <div class="sl-fullnote">Prefer the full story, a carry calculator with practice rounds, and a 5-question self-test?<a href="risk-on-risk-off-dollar-smile.html">Read the complete lesson →</a></div>
   <div class="sl-progress" id="sl-progress"></div>
@@ -208,7 +209,19 @@
       <p class="sl-note">An illustration, not a model fitted to data: two half-parabolas meeting at −4, right end +6, left end 8 × (2 × trust − 1). Only the left side is risk-off. The right side is a strong dollar in a good mood.</p>
     </section>
 
+    <!-- WB:dollarsmile-deck:START -->
     <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">▶ Watch it</div>
+      <h2 class="sl-h2">The dollar smile, drawn step by step</h2>
+      <!-- WB:dollarsmile:START -->
+      <div class="wb" data-title="The dollar smile, drawn step by step">
+        <script type="application/json">{"w":600,"h":740,"intro":"Why the dollar can rise when things go well and when they go badly. Press play, or step through.","steps":[{"cap":"On a calm day, money goes looking for a better return. Investors sell dollars and buy shares, company bonds and higher-interest currencies around the world. People call this risk-on.","do":[{"icon":"us","name":"bank","x":20,"y":14,"s":0.75,"tone":"green","label":"dollars","sym":"$"},{"icon":"wd","name":"globe","x":500,"y":14,"s":0.75,"tone":"blue","label":"the world"},{"icon":"m1","name":"cash","x":110,"y":26,"s":0.5,"tone":"green","sym":"$"},{"move":"m1","x":420,"y":26,"ms":1500}]},{"cap":"Something else happens at the same time: the whole world borrows in dollars, because it is the main currency for loans and trade.","do":[{"box":"db","x":200,"y":100,"w":200,"h":56,"text":"loans owed in $","tone":"amber","size":20}]},{"cap":"Then a shock. Lenders pull back, and everyone who owes dollars needs them at once. The dollar rises because it is scarce, not because America is doing well.","do":[{"icon":"f","name":"bolt","x":270,"y":14,"s":0.7,"tone":"red"},{"move":"m1","x":110,"y":26,"ms":900},{"pulse":"db"}]},{"cap":"Draw the dollar against how the world is doing. On the left, global stress: the dollar is strong, because cash is needed.","do":[{"chart":"s","x":20,"y":184,"w":560,"h":230,"title":"The dollar smile (a sketch)","xd":[0,10],"yd":[-5.5,7.5],"yt":[[0,"0"]],"xt":[[1.4,"global stress"],[5,"calm"],[8.4,"US ahead"]],"zero":true,"pl":36,"pr":24},{"series":"sa","chart":"s","pts":[[0.0,5.0],[0.5,3.48],[1.0,2.12],[1.5,0.92],[2.0,-0.12],[2.5,-1.0],[3.0,-1.72]],"tone":"red","ms":900}]},{"cap":"In the middle, calm: the world is growing and money leaves the US to look for return. The dollar drifts lower.","do":[{"series":"sb","chart":"s","pts":[[3.0,-1.72],[3.5,-2.28],[4.0,-2.68],[4.5,-2.92],[5.0,-3.0],[5.5,-3.04],[6.0,-2.92],[6.5,-2.64]],"tone":"amber","ms":900}]},{"cap":"On the right, the US is growing faster than everyone else and paying higher interest. Money comes in, and the dollar is strong again. Strong at both ends: a smile.","do":[{"series":"sc","chart":"s","pts":[[6.5,-2.64],[7.0,-2.2],[7.5,-1.6],[8.0,-0.84],[8.5,0.08],[9.0,1.16],[9.5,2.4],[10.0,3.8]],"tone":"green","ms":900}]},{"cap":"March 2020 was the left side. From 9 to 20 March shares fell about 16%, the Australian dollar about 12% and even gold about 12%. The dollar index rose about 8%.","do":[{"chart":"b","x":20,"y":432,"w":560,"h":210,"title":"March 2020, % change (approx.)","xd":[0.4,4.6],"yd":[-22,14],"yt":[[0,"0"]],"xt":[],"zero":true,"pl":36,"pr":16},{"bars":"bb","chart":"b","data":[[1,8,"+8","green"],[2,-16,"−16","red"],[3,-12,"−12","red"],[4,-12,"−12","red"]],"bw":54,"ms":1200},{"note":"n1","chart":"b","at":[1,-4],"text":"dollar","tone":"green","size":17,"anchor":"middle","dx":0,"dy":0},{"note":"n2","chart":"b","at":[2,4],"text":"S&P 500","tone":"red","size":17,"anchor":"middle","dx":0,"dy":0},{"note":"n3","chart":"b","at":[3,4],"text":"Aussie $","tone":"red","size":17,"anchor":"middle","dx":0,"dy":0},{"note":"n4","chart":"b","at":[4,4],"text":"gold","tone":"red","size":17,"anchor":"middle","dx":0,"dy":0}]},{"cap":"It ended when the Federal Reserve lent dollars to other central banks, who passed them on. Once dollars could be had, the rush stopped and the dollar index slipped back under 100 by the end of the month.","do":[{"note":"fx","x":300,"y":664,"text":"Fed lends dollars abroad → the rush ends","size":19,"anchor":"middle","tone":"green"}]},{"cap":"But this is a description, not a rule. In April 2025 shares fell hard and the dollar fell with them. Use the smile to make sense of a day, not to predict one.","do":[{"note":"en","x":300,"y":706,"text":"April 2025: stress, and the dollar fell","size":20,"anchor":"middle","tone":"red"}]}]}</script>
+      </div>
+      <!-- WB:dollarsmile:END -->
+    </section>
+    <!-- WB:dollarsmile-deck:END -->
+
+    <section class="sl-slide" data-slide="10">
       <div class="sl-kicker">Section 7 · It actually happened</div>
       <h2 class="sl-h2">The dash for dollars, March 2020</h2>
       <div class="sl-chain">
@@ -228,7 +241,7 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="10">
+    <section class="sl-slide" data-slide="11">
       <div class="sl-kicker">Section 8</div>
       <h2 class="sl-h2">When the smile failed: April 2025</h2>
       <p class="sl-sub">Broad US import tariffs were announced after the close on 2 April 2025.</p>
@@ -245,7 +258,7 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="11">
+    <section class="sl-slide" data-slide="12">
       <div class="sl-kicker">Section 9</div>
       <h2 class="sl-h2">A description, not a signal</h2>
       <p class="sl-sub">Nobody rings a bell to announce a regime. Somebody applies the label after looking at what moved.</p>
@@ -269,7 +282,7 @@
       </div>
     </section>
 
-    <section class="sl-slide sl-vark" data-slide="12">
+    <section class="sl-slide sl-vark" data-slide="13">
 
       <div class="sl-kicker">Your call</div>
 
@@ -288,7 +301,7 @@
 
     </section>
 
-    <section class="sl-slide" data-slide="13">
+    <section class="sl-slide" data-slide="14">
       <div class="sl-kicker">Section 10</div>
       <h2 class="sl-h2">Quick check</h2>
       <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
@@ -334,7 +347,7 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="14">
+    <section class="sl-slide" data-slide="15">
       <div class="sl-kicker">Section 11</div>
       <h2 class="sl-h2">What to carry forward</h2>
       <div class="sl-recap">
@@ -437,4 +450,5 @@
 <script src="../assets/paths.js" defer></script>
 <script src="../assets/tts.js?v=6" defer></script>
 <script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
 </body></html>

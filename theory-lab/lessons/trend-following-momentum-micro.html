@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trend Following &amp; Momentum — Visual Guide — Theory Lab — MacroFX</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
 <link rel="stylesheet" href="../assets/deck.css">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
@@ -13,7 +14,7 @@
   <div class="sl-topbar">
     <a class="sl-back" href="../hub.html">← Theory Lab</a>
     <div class="sl-toptitle">Trend Following &amp; Momentum — Visual Guide</div>
-    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">16</span></div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">17</span></div>
   </div>
   <div class="sl-fullnote">Prefer the worked example line by line, the sources and a 4-question self-test?<a href="trend-following-momentum.html">Read the complete lesson →</a></div>
   <div class="sl-progress" id="sl-progress"></div>
@@ -184,7 +185,19 @@
       <p class="sl-p">Now try the worked example: p = 16.7, W = 16, L = 2.4. Expectancy is +0.67 a trade, and break-even is only 13%.</p>
     </section>
 
+    <!-- WB:trendrule-deck:START -->
     <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">▶ Watch it</div>
+      <h2 class="sl-h2">A trend rule that loses five trades in six</h2>
+      <!-- WB:trendrule:START -->
+      <div class="wb" data-title="A trend rule that loses five trades in six">
+        <script type="application/json">{"w":600,"h":700,"intro":"The simplest trend rule there is, on fourteen made-up days. It loses five trades out of six. Watch the total. Press play, or step through.","steps":[{"cap":"A made-up price over its first days. It wobbles around 100 and goes nowhere.","do":[{"chart":"c","x":20,"y":14,"w":560,"h":300,"title":"Price and its 3-day average","xd":[1,14],"yd":[95,123],"yt":[[100,"100"],[110,"110"],[120,"120"]],"xt":[[1,"day 1"],[6,"6"],[12,"12"],[14,"14"]],"pl":48,"pr":22},{"series":"p1","chart":"c","pts":[[1,100],[2,102],[3,99],[4,101],[5,98],[6,100]],"tone":"blue","ms":1200}]},{"cap":"Add the average of the last three days. The rule: when the price is above it, own one unit. When it is below, bet on a fall. No opinion needed.","do":[{"series":"m1","chart":"c","pts":[[3,100.33],[4,100.67],[5,99.33],[6,99.67]],"tone":"amber","dash":true,"ms":600},{"note":"rl","x":300,"y":338,"text":"above the average: buy   ·   below: sell","size":20,"anchor":"middle","tone":"amber"}]},{"cap":"In a market going nowhere the rule keeps being wrong-footed. It switches side three times and loses each time: −2, −3, −2. This is called whipsaw.","do":[{"chart":"b","x":20,"y":364,"w":560,"h":220,"title":"Points made or lost on each trade","xd":[0.4,6.6],"yd":[-7,20],"yt":[[0,"0"],[10,"10"]],"xt":[],"zero":true,"pl":48,"pr":22},{"bars":"b1","chart":"b","data":[[1,-2,"−2","red"],[2,-3,"−3","red"],[3,-2,"−2","red"]],"bw":44,"ms":1000}]},{"cap":"Then a trend starts. On day 6 the price closes above its average, so the rule buys at 100 and simply stays in.","do":[{"series":"p2","chart":"c","pts":[[6,100],[7,104],[8,108],[9,112],[10,116],[11,119]],"tone":"green","ms":1500},{"series":"m2","chart":"c","pts":[[6,99.67],[7,100.67],[8,104.0],[9,108.0],[10,112.0],[11,115.67]],"tone":"amber","dash":true,"ms":900},{"dot":"in","chart":"c","at":[6,100],"text":"in at 100","tone":"green","dx":26,"dy":20}]},{"cap":"It does not sell at the top, 119. Nobody rings a bell. It waits until the price drops below its average, and gets out at 116: a gain of 16.","do":[{"series":"p3","chart":"c","pts":[[11,119],[12,116]],"tone":"red","ms":500},{"series":"m3","chart":"c","pts":[[11,115.67],[12,117.0]],"tone":"amber","dash":true,"ms":400},{"dot":"out","chart":"c","at":[12,116],"text":"out at 116","tone":"green","dx":-4,"dy":24},{"bars":"b2","chart":"b","data":[[4,16,"+16","green"]],"bw":44,"ms":1000}]},{"cap":"The market turns choppy again and the rule loses twice more: −2 and −3.","do":[{"series":"p4","chart":"c","pts":[[12,116],[13,118],[14,115]],"tone":"red","ms":700},{"series":"m4","chart":"c","pts":[[12,117.0],[13,117.67],[14,116.33]],"tone":"amber","dash":true,"ms":500},{"bars":"b3","chart":"b","data":[[5,-2,"−2","red"],[6,-3,"−3","red"]],"bw":44,"ms":800}]},{"cap":"Five losses and one win. But the losses are small and the win is big: 16 − 12 = +4 points. Being wrong most of the time is how this method normally feels.","do":[{"note":"sm","x":300,"y":610,"text":"5 small losses (−12) + 1 big win (+16) = +4","size":21,"anchor":"middle","tone":"green"}]},{"cap":"Two honest notes. Just holding from day 1 made 15, far more than 4. And at 0.3 points a trade, costs would take 1.8, nearly half the profit. The rule earns its keep in long moves, up or down, and it has had long weak stretches.","do":[{"note":"h1","x":300,"y":644,"text":"just holding: +15","size":19,"anchor":"middle","tone":"red"},{"note":"h2","x":300,"y":674,"text":"trading costs: −1.8 of the +4","size":19,"anchor":"middle","tone":"red"}]}]}</script>
+      </div>
+      <!-- WB:trendrule:END -->
+    </section>
+    <!-- WB:trendrule-deck:END -->
+
+    <section class="sl-slide" data-slide="9">
       <div class="sl-kicker">Section 6</div>
       <h2 class="sl-h2">Run the rule on 300 days you control</h2>
       <p class="sl-sub">A hidden trend that changes direction four times, plus random noise that is the same on every visit.</p>
@@ -214,7 +227,7 @@
       <p class="sl-p">Pull trend strength to 0%: pure noise, yet the rule keeps trading and paying costs. One seeded path proves nothing. Over 4,000 other random paths at the starting settings the rule ended in profit in 68%, with an average hit rate of 27%; at 0% trend strength, 41%.</p>
     </section>
 
-    <section class="sl-slide" data-slide="9">
+    <section class="sl-slide" data-slide="10">
       <div class="sl-kicker">Section 7</div>
       <h2 class="sl-h2">The shape of the payoff: a smile</h2>
       <p class="sl-sub">Many small losses, a few large wins. Fung and Hsieh (2001) showed trend-follower returns resemble an options position that gains from a big move in either direction.</p>
@@ -243,7 +256,7 @@
       <p class="sl-note">The curve is a sketch of the shape, known as the CTA smile, not plotted data.</p>
     </section>
 
-    <section class="sl-slide" data-slide="10">
+    <section class="sl-slide" data-slide="11">
       <div class="sl-kicker">Section 8</div>
       <h2 class="sl-h2">Why might trends exist?</h2>
       <p class="sl-sub">Three explanations are usually offered. Each is plausible. None is proved.</p>
@@ -258,7 +271,7 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="11">
+    <section class="sl-slide" data-slide="12">
       <div class="sl-kicker">Section 9</div>
       <h2 class="sl-h2">Does the evidence hold?</h2>
       <p class="sl-sub">A long record, and an uneven one.</p>
@@ -283,7 +296,7 @@
       <p class="sl-p">In 2022 the Société Générale CTA Index gained about 20% while US shares lost 18% and US bonds 13%. One year does not settle whether the weak stretch was bad luck or decay.</p>
     </section>
 
-    <section class="sl-slide" data-slide="12">
+    <section class="sl-slide" data-slide="13">
       <div class="sl-kicker">Section 10 · It actually happened</div>
       <h2 class="sl-h2">Dollar-yen, 2022</h2>
       <p class="sl-sub">A textbook trend, two interventions and a give-back.</p>
@@ -302,7 +315,7 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="13">
+    <section class="sl-slide" data-slide="14">
       <div class="sl-kicker">Section 11</div>
       <h2 class="sl-h2">Momentum crashes</h2>
       <p class="sl-sub">March to May 2009, US shares.</p>
@@ -316,7 +329,7 @@
       <p class="sl-p">Professional trend funds soften this with spread, not cleverness: dozens of unrelated markets, several look-backs, and every position sized so each market carries similar risk.</p>
     </section>
 
-    <section class="sl-slide" data-slide="14">
+    <section class="sl-slide" data-slide="15">
       <div class="sl-kicker">Section 12</div>
       <h2 class="sl-h2">Quick check</h2>
       <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
@@ -367,7 +380,7 @@
       </div>
     </section>
 
-    <section class="sl-slide sl-vark" data-slide="15">
+    <section class="sl-slide sl-vark" data-slide="16">
 
       <div class="sl-kicker">Your call</div>
 
@@ -386,7 +399,7 @@
 
     </section>
 
-    <section class="sl-slide" data-slide="16">
+    <section class="sl-slide" data-slide="17">
       <div class="sl-kicker">Section 13</div>
       <h2 class="sl-h2">What to carry forward</h2>
       <div class="sl-recap">
@@ -529,5 +542,6 @@
 <script src="../assets/paths.js" defer></script>
 <script src="../assets/tts.js?v=6" defer></script>
 <script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
 </body>
 </html>

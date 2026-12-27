@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Cross-Currency Basis — Theory Lab — MacroFX</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
 <link rel="stylesheet" href="../assets/theory.css">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
@@ -489,6 +490,12 @@
     <p>There used to be a helpful shopkeeper who would lend bikes all day for a penny of profit, so the price never drifted. Then a rule said he needs a bigger garage for every bike he lends. A penny is no longer worth it, so he lends fewer, and on the day the inspector visits he lends almost none. The price of borrowing a bike goes up and stays up.</p>
   </div>
 
+  <!-- WB:swapdollar:START -->
+  <div class="wb" id="wb-swapdollar" data-title="Two ways to borrow a dollar">
+    <script type="application/json">{"w":600,"h":730,"intro":"A European bank needs dollars for three months. There are two ways to get them, and they do not cost the same. Press play, or step through.","steps":[{"cap":"A European bank needs $100 million for three months.","do":[{"icon":"eb","name":"bank","x":20,"y":14,"s":0.8,"tone":"blue","label":"European bank","sym":"€"},{"box":"nd","x":170,"y":26,"w":300,"h":60,"text":"needs $100,000,000","tone":"amber","size":21}]},{"cap":"Route 1: borrow the dollars directly at 5% a year. After a quarter it repays $101,250,000.","do":[{"box":"r1","x":20,"y":134,"w":270,"h":66,"text":"Route 1: borrow dollars","tone":"blue","sub":"5.00% a year","size":19},{"box":"p1","x":340,"y":134,"w":240,"h":66,"text":"pay back","tone":"blue","sub":"$101,250,000","size":19},{"arrow":["r1","p1"]}]},{"cap":"Route 2: borrow euros at home at 3%: €90,909,091. Then swap them for dollars today at 1.1000. Now it has its $100 million.","do":[{"box":"r2","x":20,"y":234,"w":270,"h":66,"text":"Route 2: borrow euros, swap","tone":"purple","sub":"€90,909,091 at 3%","size":18},{"icon":"e","name":"cash","x":150,"y":302,"s":0.5,"tone":"purple","label":"€","sym":"€","lsize":17},{"move":"e","x":300,"y":302,"ms":1000}]},{"cap":"The swap also fixes the way back. In three months the bank returns dollars and gets its euros, at a rate agreed today: 1.1060.","do":[{"icon":"fw","name":"scroll","x":400,"y":302,"s":0.5,"tone":"amber","label":"back at 1.1060","lsize":17}]},{"cap":"With interest it owes €91,590,909, and buying those at 1.1060 costs $101,299,545.","do":[{"box":"p2","x":340,"y":234,"w":240,"h":66,"text":"pay back","tone":"purple","sub":"$101,299,545","size":19},{"arrow":["r2","p2"]}]},{"cap":"So hidden inside the swap is a dollar interest rate: about 5.20% a year, against 5.00% directly.","do":[{"chart":"b","x":20,"y":384,"w":270,"h":170,"title":"Dollar rate, % a year","xd":[0.4,2.6],"yd":[4.7,5.38],"yt":[[5,"5.00"],[5.2,"5.20"]],"xt":[[1,"direct"],[2,"swap"]],"pl":52},{"series":"b1","chart":"b","pts":[[0.7,5.0],[1.3,5.0]],"tone":"blue","width":8,"ms":500},{"series":"b2","chart":"b","pts":[[1.7,5.198],[2.3,5.198]],"tone":"purple","width":8,"ms":500}]},{"cap":"The gap is the cross-currency basis: 5.00 − 5.20 = −0.20%. Negative means dollars cost extra through the swap. Here, $49,545 more for one quarter.","do":[{"box":"ba","x":310,"y":396,"w":270,"h":66,"text":"the basis","tone":"red","sub":"−0.20% a year","size":20},{"note":"mo","x":445,"y":490,"text":"$49,545 extra","size":20,"anchor":"middle","tone":"red"}]},{"cap":"Before 2007 banks would step in, pocket the difference and close the gap. Now doing that uses up their limited balance sheets, so it stays open, and gets wider when everybody wants dollars.","do":[{"note":"wh","x":445,"y":528,"text":"closing it uses up\nscarce bank balance sheet","size":18,"anchor":"middle","tone":"amber"}]},{"cap":"March 2020: everybody wanted dollars. The gap widened several-fold in days. The Federal Reserve lent dollars to other central banks, who passed them on: $206 billion by 25 March and $449 billion at the peak in May.","do":[{"chart":"l","x":20,"y":570,"w":560,"h":130,"title":"Dollars lent through swap lines, $bn","xd":[0.4,3.6],"yd":[0,640],"yt":[[0,"0"]],"xt":[[1,"18 Mar"],[2,"25 Mar"],[3,"27 May"]],"pl":36},{"bars":"lb","chart":"l","data":[[1,0.045,"0.05","green"],[2,206,"206","green"],[3,448.9,"449","green"]],"bw":80,"ms":1300}]},{"cap":"Once dollars could be had, the gap closed. The basis is a price tag for dollar shortage. Just check the calendar first: it also jumps at quarter-ends, for bookkeeping reasons.","do":[{"note":"en","x":300,"y":716,"text":"a price tag for scarce dollars (check for quarter-end)","size":19,"anchor":"middle","tone":"green"}]}]}</script>
+  </div>
+  <!-- WB:swapdollar:END -->
+
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: March 2020</h2>
   <div class="tl-story" id="story-1">
@@ -726,5 +733,6 @@
 <script src="../assets/paths-data.js" defer></script>
 <!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
 <script src="../assets/paths.js" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
 </body>
 </html>

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Currency Pairs, Pips, Spreads &amp; Sessions — Visual Guide — Theory Lab — MacroFX</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
 <link rel="stylesheet" href="../assets/deck.css">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
@@ -13,7 +14,7 @@
   <div class="sl-topbar">
     <a class="sl-back" href="../hub.html">← Theory Lab</a>
     <div class="sl-toptitle">Currency Pairs, Pips, Spreads &amp; Sessions — Visual Guide</div>
-    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">16</span></div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">17</span></div>
   </div>
   <div class="sl-fullnote">Prefer the worked arithmetic, a break-even chart, and a 5-question self-test?<a href="fx-market-basics.html">Read the complete lesson →</a></div>
   <div class="sl-progress" id="sl-progress"></div>
@@ -264,7 +265,19 @@
       <p class="sl-p">The same spread is a small tax on a trade that aims far and a large one on a trade that aims near. Lot size changes the dollars, never the share.</p>
     </section>
 
+    <!-- WB:fxbasics-deck:START -->
     <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">▶ Watch it</div>
+      <h2 class="sl-h2">What a currency trade costs, drawn step by step</h2>
+      <!-- WB:fxbasics:START -->
+      <div class="wb" data-title="What a currency trade costs, drawn step by step">
+        <script type="application/json">{"w":600,"h":700,"intro":"One small currency trade, from the first quote to the profit, and why you always start a little behind. Press play, or step through.","steps":[{"cap":"A currency pair is one price. EUR/USD at 1.1000 means one euro costs 1.10 dollars. The first currency is what you buy or sell; the second is what you pay in.","do":[{"icon":"you","name":"person","x":20,"y":14,"s":0.8,"tone":"blue","label":"you"},{"icon":"dl","name":"bank","x":500,"y":14,"s":0.8,"tone":"purple","label":"dealer","sym":"€"},{"box":"pair","x":180,"y":24,"w":240,"h":66,"text":"EUR/USD","sub":"€1 = $1.1000","size":22}]},{"cap":"The dealer always quotes two prices. You can sell to them at the lower one, the bid, or buy from them at the higher one, the ask.","do":[{"box":"bid","x":150,"y":112,"w":140,"h":62,"text":"bid: you sell","tone":"red","sub":"1.1000","size":18},{"box":"ask","x":310,"y":112,"w":140,"h":62,"text":"ask: you buy","tone":"green","sub":"1.1001","size":18}]},{"cap":"The gap between them is the spread. Here it is 0.0001, which is one pip: the usual smallest step in a price. It is the dealer's charge.","do":[{"note":"sp","x":300,"y":194,"text":"spread = 0.0001 = 1 pip","size":20,"anchor":"middle","tone":"amber"}]},{"cap":"You buy 50,000 euros, half a standard lot, at 1.1001. One pip on that size is worth 0.0001 × 50,000 = $5.","do":[{"icon":"eu","name":"cash","x":440,"y":14,"s":0.5,"tone":"green","label":"€50,000","sym":"€","lsize":17},{"move":"eu","x":100,"y":14,"ms":1100},{"note":"pip","x":300,"y":220,"text":"1 pip × 50,000 = $5","size":20,"anchor":"middle","tone":"green"}]},{"cap":"Nothing has moved, and you are already down $5. If you sold straight back you would get the bid, one pip lower than you paid.","do":[{"chart":"pl","x":20,"y":244,"w":560,"h":220,"title":"Your result as the price rises","xd":[0,20],"yd":[-15,105],"yt":[[0,"$0"],[50,"$50"],[100,"$100"]],"xt":[[0,"0"],[10,"10 pips"],[20,"20 pips"]],"zero":true,"pl":58,"pr":60},{"dot":"st","chart":"pl","at":[0,-5],"text":"−$5","tone":"red","dx":12,"dy":-14,"anchor":"start"}]},{"cap":"The price must rise by the spread before you break even. After that, every pip adds $5.","do":[{"series":"ln","chart":"pl","pts":[[0,-5],[20,95]],"tone":"green","ms":1600}]},{"cap":"A 20-pip rise pays 19 pips, not 20: $95 instead of $100. On a small target the spread takes a big share. On a 10-pip target it takes a tenth.","do":[{"dot":"en","chart":"pl","at":[20,95],"text":"$95","tone":"green","dx":8,"dy":0,"anchor":"start"}]},{"cap":"The spread is not the same all day. The market follows the sun: Asia first, then London, then New York (times are New York time). It is cheapest to trade when London and New York are both open.","do":[{"note":"t0","x":30,"y":490,"text":"5pm","size":17,"anchor":"start"},{"note":"t1","x":570,"y":490,"text":"5pm","size":17,"anchor":"end"},{"box":"as","x":75,"y":508,"w":202,"h":38,"text":"Asia 7pm–4am","tone":"purple","size":17},{"box":"ld","x":255,"y":554,"w":202,"h":38,"text":"London 3am–noon","tone":"blue","size":17},{"box":"ny","x":367,"y":600,"w":203,"h":38,"text":"New York 8am–5pm","tone":"green","size":17}]},{"cap":"It is dearest around 5pm New York, when the trading day rolls over and few dealers are quoting, and around big news.","do":[{"line":"roll","points":[[570,504],[570,642]],"tone":"red","width":4,"ms":500},{"note":"rl","x":556,"y":530,"text":"spreads widest","size":17,"anchor":"end","tone":"red"}]},{"cap":"And sometimes the quote vanishes. On 15 January 2015 the Swiss central bank dropped its floor under the euro. Dealers stopped quoting, and EUR/CHF fell from 1.20 to about 0.85 within minutes. A price is only as good as the dealer willing to stand behind it.","do":[{"cross":"bid"},{"note":"chf","x":300,"y":672,"text":"EUR/CHF, 15 Jan 2015: 1.20 → about 0.85 in minutes","size":19,"anchor":"middle","tone":"red"}]}]}</script>
+      </div>
+      <!-- WB:fxbasics:END -->
+    </section>
+    <!-- WB:fxbasics-deck:END -->
+
+    <section class="sl-slide" data-slide="11">
       <div class="sl-kicker">Section 8</div>
       <h2 class="sl-h2">The trading day follows the sun</h2>
       <p class="sl-sub">Sunday 5pm to Friday 5pm, New York time. Three sessions, approximate hours.</p>
@@ -277,7 +290,7 @@
       <div class="sl-quote">Liquidity is just how many dealers are awake and willing to quote. The clock decides that before you do.</div>
     </section>
 
-    <section class="sl-slide" data-slide="11">
+    <section class="sl-slide" data-slide="12">
       <div class="sl-kicker">Section 9</div>
       <h2 class="sl-h2">When spreads widen: the 5pm roll, news, and the swap</h2>
       <div class="sl-compare">
@@ -306,7 +319,7 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="12">
+    <section class="sl-slide" data-slide="13">
       <div class="sl-kicker">Section 10 · It actually happened</div>
       <h2 class="sl-h2">15 January 2015: the day the quote disappeared</h2>
       <div class="sl-callout amber">
@@ -326,7 +339,7 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="13">
+    <section class="sl-slide" data-slide="14">
       <div class="sl-kicker">Section 11</div>
       <h2 class="sl-h2">Where beginners go wrong</h2>
       <div class="sl-callout purple">
@@ -342,7 +355,7 @@
       <div class="sl-quote">None of this is an edge. It is the entry fee. In 2018 the European regulator ESMA reported that 74% to 89% of retail accounts in leveraged products lost money.</div>
     </section>
 
-    <section class="sl-slide" data-slide="14">
+    <section class="sl-slide" data-slide="15">
       <div class="sl-kicker">Section 12</div>
       <h2 class="sl-h2">Quick check</h2>
       <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
@@ -393,7 +406,7 @@
       </div>
     </section>
 
-    <section class="sl-slide sl-vark" data-slide="15">
+    <section class="sl-slide sl-vark" data-slide="16">
 
       <div class="sl-kicker">Your call</div>
 
@@ -412,7 +425,7 @@
 
     </section>
 
-    <section class="sl-slide" data-slide="16">
+    <section class="sl-slide" data-slide="17">
       <div class="sl-kicker">Section 13</div>
       <h2 class="sl-h2">What to carry forward</h2>
       <div class="sl-recap">
@@ -516,5 +529,6 @@
 <script src="../assets/paths.js" defer></script>
 <script src="../assets/tts.js?v=6" defer></script>
 <script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
 </body>
 </html>
