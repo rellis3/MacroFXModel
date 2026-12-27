@@ -1,4 +1,4 @@
-// js/terminal/overviewSections.js: the Overview tab in five sections behind a pill row (Today / Currencies / Risk & markets / News & events / The desk).
+// js/terminal/overviewSections.js: the Overview tab in four sections (Today / Currencies / Risk & markets on its own pill row; Calls, opened from the Record tab).
 // An OWNER-ONLY PREVIEW (registry surface widget.ov.sections, loaded by terminalFeel.js only when the session may see it). With it off a desk login sees the
 // Overview exactly as it always was: one long page. With it on, this file adds a pill row UNDER the "At a glance" block and the market-open and time chips
 // (they stay on top, always visible) and shows only the blocks of the open section.
@@ -11,7 +11,7 @@
 // ORDER with sections on (a flex column in overview-sections.css, so the order does not depend on which module drew first): the map ("The desk's world", pinned for
 // EVERY section, with a fold control remembered per browser) > the pills > Today only: the At a glance block, then the risk-flag history card > the open section's blocks.
 // Pure rules: overviewSubtabs.js (tested by overviewSubtabs.test.mjs); the DOM part is tested over the stand-in DOM by overviewSections.test.mjs.
-import { OV_SUBS, ALL_BLOCKS, BLOCK_SUB, SURFACE, LS_KEY, HERO_LS, OV_PINNED, visibleSubs, parseHash, hashFor, pickSub, pillsHtml, stepSub, edgeSub, subById, subOfBlock, heroFolded, heroGroup } from './overviewSubtabs.js';
+import { CALLS_SUB, CALLS_NOTE, OV_SUBS, ALL_BLOCKS, BLOCK_SUB, SURFACE, LS_KEY, HERO_LS, OV_PINNED, visibleSubs, parseHash, hashFor, pickSub, pillsHtml, stepSub, edgeSub, subById, subOfBlock, heroFolded, heroGroup } from './overviewSubtabs.js';
 
 const OFF = 'ovs-off', SOLO = 'ovs-solo', ON = 'ovs-on', FOLDED = 'ovs-folded';
 const HERO = OV_PINNED[0];
@@ -42,7 +42,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
   const topOf = e => { let n = e; while (n && n.parentNode && n.parentNode !== sec) n = n.parentNode; return n && n.parentNode === sec ? n : null; };
 
   const blocks = () => [...sec.querySelectorAll('.sfc')].filter(e => ALL_BLOCKS.includes(surfaceOf(e)));
-  const saved = () => { try { return store()?.getItem(LS_KEY) ?? ''; } catch { return ''; } };
+  const saved = () => { try { const v = store()?.getItem(LS_KEY) ?? ''; return v === CALLS_SUB ? '' : v; } catch { return ''; } };   // a new visit opens on the state of the world, never on the calls (an address can still ask for them)
   const isBlock = e => e.matches?.('.sfc') && ALL_BLOCKS.includes(surfaceOf(e));
   const isGrid = e => e.matches?.('.grid');
 
@@ -77,7 +77,17 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
       }
       // the flex column that fixes the order, and the open section for the css that shows the glance and the flag card on Today only
       setCls(sec, ON, split);
+      const was = sec.dataset.ovsSub;
       if (split) { if (sec.dataset.ovsSub !== active) sec.dataset.ovsSub = active; } else if (sec.dataset.ovsSub !== undefined) sec.removeAttribute?.('data-ovs-sub');
+      // THE CALLS (site review step 4): the section says what it is at the top, and Today carries one line and a way in. The nav (tabGroups.js) hears the change.
+      const mk = html => { const w = doc.createElement('div'); w.innerHTML = html; return w.firstChild; };
+      const wantNote = split && active === CALLS_SUB, note = sec.querySelector('.ovs-note');
+      if (wantNote && !note) { const el = mk(`<div class="ovs-note" data-surface="${SURFACE}"><span class="chip gold">experimental, unproven</span> ${esc(CALLS_NOTE)}</div>`); if (el) sec.insertBefore(el, sec.querySelector('.ovs-pills')?.nextSibling ?? sec.firstChild); }
+      else if (!wantNote && note) note.remove();
+      const wantLink = split && active === 'today' && visible.includes(CALLS_SUB), link = sec.querySelector('.ovs-callslink');
+      if (wantLink && !link) { const el = mk(`<div class="ovs-callslink card" data-surface="${SURFACE}"><span class="lbl">Calls</span> <span class="chip gold">experimental, unproven</span> <span class="muted">The call cards, the book and its record are under Record.</span> <button type="button" class="btn" data-ovsub="${CALLS_SUB}">Open the calls</button></div>`); if (el) sec.appendChild(el); }
+      else if (!wantLink && link) link.remove();
+      if (was !== sec.dataset.ovsSub) { try { win.dispatchEvent?.(new win.CustomEvent('ovsection', { detail: split ? active : null })); } catch { /* a stand-in window */ } }
       pinHero(split, active);
       // blocks
       for (const b of bs) setCls(b, OFF, split && BLOCK_SUB[surfaceOf(b)] !== active);
@@ -119,7 +129,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
     apply();
     if (wasFolded && !heroFolded(current, heroStored(), phone())) win.setTimeout(() => { try { win.redrawHero?.(); } catch { /* next refresh */ } }, 30);
     const row = sec.querySelector('.ovs-pills');
-    if (o.focus) sec.querySelector(`[data-ovsub="${id}"]`)?.focus?.();
+    if (o.focus && id !== CALLS_SUB) sec.querySelector(`.ovs-pills [data-ovsub="${id}"]`)?.focus?.();   // the calls section has no pill on the row to take the focus
     if (row && row.getBoundingClientRect().top < 0) row.scrollIntoView?.({ block: 'start', behavior: 'smooth' });   // came from far down the page: bring the new section's pills into view
     return true;
   }
@@ -138,7 +148,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
   });
   sec.addEventListener('keydown', e => {
     const b = e.target.closest?.('[data-ovsub]'); if (!b) return;
-    const vis = visibleSubs(isOn, id => blocks().some(x => surfaceOf(x) === id && hasContent(x)));
+    const vis = visibleSubs(isOn, id => blocks().some(x => surfaceOf(x) === id && hasContent(x))).filter(id => id !== CALLS_SUB);   // the calls are not on this row (they open from the Record tab), so the arrow keys never land on a pill that is not shown
     const to = e.key === 'ArrowRight' ? stepSub(current, 1, vis) : e.key === 'ArrowLeft' ? stepSub(current, -1, vis) : e.key === 'Home' ? edgeSub(false, vis) : e.key === 'End' ? edgeSub(true, vis) : null;
     if (to) { e.preventDefault(); choose(to, { focus: true }); }
   });
@@ -172,7 +182,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
   return {
     destroy() {
       mo?.disconnect?.(); win.removeEventListener?.('hashchange', onHash); if (timer) win.clearTimeout?.(timer);
-      sec.querySelector('.ovs-pills')?.remove(); sec.querySelector('.ovs-herobar')?.remove(); setCls(sec, ON, false); sec.removeAttribute?.('data-ovs-sub');
+      sec.querySelector('.ovs-pills')?.remove(); sec.querySelector('.ovs-herobar')?.remove(); sec.querySelector('.ovs-note')?.remove(); sec.querySelector('.ovs-callslink')?.remove(); setCls(sec, ON, false); sec.removeAttribute?.('data-ovs-sub');
       for (const e of [...blocks(), ...sec.querySelectorAll('.grid'), ...kidsOf(sec).filter(k => hasCls(k, 'sec')), ...(heroEl() ? [heroEl()] : [])]) { setCls(e, OFF, false); setCls(e, SOLO, false); setCls(e, FOLDED, false); }
       delete sec.dataset.ovsMounted; delete win.deskOverviewSections; delete win.openOverviewSection;
     },

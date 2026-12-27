@@ -18,6 +18,8 @@
 #overview.ovs-on > .ovs-herobar { order: 0; }
 #overview.ovs-on > .sfc[data-surface="panel.ov.hero"] > * { order: 1; }
 #overview.ovs-on > .ovs-pills { order: 2; }
+#overview.ovs-on > .ovs-note { order: 2; }
+#overview.ovs-on > .ovs-callslink { order: 6; }
 #overview.ovs-on > .fl-host { order: 3; }
 #overview.ovs-on > .rfs-compact { order: 4; }
 /* the glance and the flag card are Today's: on the other four sections they are not shown (css, so they never flash while the page draws) */
@@ -31,6 +33,13 @@
 #overview.ovs-on .ov-more-body > *, #overview.ovs-on .ov-more-body > .sfc > * { order: 5; min-width: 0; }
 #overview.ovs-on .ov-more-body > .ovs-herobar { order: 0; }
 #overview.ovs-on .ov-more-body > .sfc[data-surface="panel.ov.hero"] > * { order: 1; }
+
+/* THE CALLS (site review step 4, 2026-12-27): reached from the Record tab, so the Overview's own row does not offer it, and on it the row is not shown at all */
+#overview .ovs-pills [data-ovsub="desk"] { display: none; }
+#overview.ovs-on[data-ovs-sub="desk"] > .ovs-pills { display: none; }
+.ovs-note { margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 10px; background: var(--bg1); color: var(--tx2); font-size: 13px; }
+.ovs-callslink { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 0; }
+.ovs-callslink .btn { margin-left: auto; }
 
 /* the pinned map: a fold control above it; folded, only the slim strip stays */
 .ovs-herobar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 0 0 6px; min-width: 0; }

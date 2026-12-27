@@ -6,23 +6,26 @@
 // names a surface that is not registered, or a surface sits in two sections.
 
 /** The sections, in pill order, with their blocks in on-screen order. `alias` is the URL hash part: #overview/currencies. */
+// SITE REVIEW STEP 4 (owner, 2026-12-27: "Yes, build both parts"): Today is the state of the world, and the calls are one section of their own, reached from the Record
+// tab and marked experimental. Every block is still in exactly one section; nothing is removed. The calls section keeps the old 'desk' id and alias, so #overview/desk links
+// still land on it (a remembered choice does not: a new visit opens on the state of the world, js/terminal/overviewSections.js saved()). The 'news' section ("More on the day") is gone: its three blocks were all about the calls.
 export const OV_SUBS = [
-  // the picture of the day: the headline, the desk's strongest views (bias first, owner 2026-11-29), the regime, the week, the risks to the read. (The globe and map are PINNED above the pills on every section, see OV_PINNED;
-  // the At a glance block and the risk-flag history card belong to Today only: overview-sections.css hides them on the other four.)
-  // 2026-11-29 declutter: Today is the top of the one long page (the headline, the desk's views, the regime, the next releases, the wire); the rest of what Today held
-  // (book against the tape, this week, the risk warnings) is the "More on the day" section, which keeps the old 'news' id and alias so #overview/news links still land.
+  // the picture of the day: rates overnight, what moved and why, the regime, the next releases, the wire, the alerts. (The globe and map are PINNED above the pills on every
+  // section, see OV_PINNED; the At a glance block and the risk-flag history card belong to Today only: overview-sections.css hides them on the others.)
   { id: 'today', alias: 'today', label: 'Today',
-    blocks: ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.ratesnight', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.sizesignals', 'panel.ov.releases', 'panel.ov.wire'] },
-  // every currency read side by side: the desk ranking, the price read in sigma, analyst against price, exposure
+    blocks: ['panel.ov.ratesnight', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire', 'panel.ov.alerts'] },
+  // every currency read side by side: the desk ranking, the price read in sigma, analyst against price
   { id: 'currencies', alias: 'currencies', label: 'Currencies',
-    blocks: ['panel.ov.strength', 'panel.ov.ccystrength', 'panel.ov.priceread', 'panel.ov.exposure'] },
+    blocks: ['panel.ov.strength', 'panel.ov.ccystrength', 'panel.ov.priceread'] },
   { id: 'risk', alias: 'risk', label: 'Risk & markets',
     blocks: ['panel.ov.riskstate', 'panel.ov.em', 'panel.ov.dayshape'] },
-  { id: 'news', alias: 'news', label: 'More on the day',
-    blocks: ['panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn'] },
-  { id: 'desk', alias: 'desk', label: 'The desk',
-    blocks: ['panel.ov.bookintel', 'panel.ov.record', 'panel.ov.alerts'] },
+  // THE CALLS: the book and everything said about it, in the order the page draws them
+  { id: 'desk', alias: 'desk', label: 'Calls',
+    blocks: ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.sizesignals', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record'] },
 ];
+/** The calls section: reached from the Record tab (js/terminal/tabGroupsCore.js), not from the Overview's own pill row. */
+export const CALLS_SUB = 'desk';
+export const CALLS_NOTE = 'The calls are the bias system\'s; none has a forward record long enough to call an edge. The state of the world is on Today.';
 
 /** The block that stays on screen above the pills for EVERY section: the globe and map ("The desk's world"). It keeps its surface id and its Access switch; a small
  *  fold control (remembered per browser) shrinks it to a slim strip. It is in no section, so no section ever hides it. */

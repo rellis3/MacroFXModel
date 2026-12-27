@@ -1176,6 +1176,7 @@ function setMacroSub(id, o = {}) {
   const m = mxSubs(); if (!m || !m.SUB_IDS.includes(id)) return false;
   if (MSUB) MX_SCROLL[MSUB] = window.scrollY;
   MSUB = id; try { localStorage.setItem('deskMacroSub', id); } catch { /* private window */ }
+  try { dispatchEvent(new CustomEvent('macrosub', { detail: id })); } catch { /* the nav follows the open section (js/terminal/tabGroups.js) */ }
   try { history.replaceState(null, '', m.hashFor(id)); } catch { /* ignore */ }
   paintMacro();
   if (o.focus) $(`msubtab-${id}`)?.focus();
