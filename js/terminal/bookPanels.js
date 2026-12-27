@@ -11,6 +11,7 @@
  * assetCard, assetChart, ccyModal) are in scope. It exposes drawBookIntel, drawBookFlow, drawScenarioMap and
  * drawRankReality on globalThis; the page calls them when it draws a tab.
  */
+import { boardClosed } from '../marketCalendars.js';
 import * as BV from './bookView.js';
 import { scenarioMatrix, matrixHtml } from './scenarioMap.js';
 import { bookIntel } from './bookIntel.js';
@@ -127,13 +128,13 @@ async function drawRankReality(el) {
   el.innerHTML = '<div class="card muted">Reading the scored days…</div>';
   const idx = await once('tr', () => getJson('/api/thesis-reality'));
   if (withheld(idx)) return hideShell(el);   // the desk login is refused this route (it carries the book's sizes), so the ranking panel is not shown to it at all
-  const dates = (idx?.dates ?? []).slice(-30);
+  const dates = (idx?.dates ?? []).filter(d => !boardClosed(d)).slice(-30);   // 25 December and 1 January have no session to rank (site review, 2026-12-27)
   if (!dates.length) { el.innerHTML = `<div class="card muted">${h(idx?.error ?? 'No scored day yet: the first is built after the evening score.')}</div>`; return; }
   const days = (await Promise.all(dates.map(d => (d === idx?.day?.date ? Promise.resolve({ ok: true, day: idx.day }) : once(`tr|${d}`, () => getJson(`/api/thesis-reality?date=${d}`)))))).filter(r => r?.ok && r.day).map(r => r.day);
   const latest = days.at(-1), t = rankRows(latest), hist = rankHistory(days, { w: 5 }), last = hist.rolling.at(-1);
   const pct = v => (v == null ? '–' : `${Math.round(v * 100)}%`), sg = v => (v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(2)}`);
   el.innerHTML = `<div class="grid g2"><div class="card"><div class="ch"><span class="lbl">Ranking vs realised · ${h(t?.date ?? '–')}</span><span class="r muted">latest scored day</span></div>${rankTableHtml(t)}</div>
-<div class="card"><div class="ch"><span class="lbl">History</span><span class="r muted">n = ${hist.days} scored day${hist.days === 1 ? '' : 's'} · last scored ${h(latest?.date ?? '–')}</span></div>
+<div class="card"><div class="ch"><span class="lbl">History</span><span class="r muted">n = ${hist.days} scored day${hist.days === 1 ? '' : 's'}${hist.rhoN < hist.days ? ` (${hist.rhoN} with a rank correlation; the mean is over those)` : ''} · last scored ${h(latest?.date ?? '–')}</span></div>
 ${rankVerdictHtml(hist, latest?.date)}
 <div class="tt-tiles"><div class="tt-tile"><div class="lbl">Mean Spearman</div><div class="v">${sg(hist.meanRho)}</div><div class="s">over ${hist.rhoN} day${hist.rhoN === 1 ? '' : 's'}</div></div><div class="tt-tile"><div class="lbl">Rolling ${hist.w}-day</div><div class="v">${sg(last?.mean ?? null)}</div><div class="s">mean of the last ${last?.n ?? 0}</div></div><div class="tt-tile"><div class="lbl">Top / bottom hit rate</div><div class="v">${pct(hist.hit.share)}</div><div class="s">${hist.hit.right} of ${hist.hit.n} calls in the right half</div></div></div>
 ${rankHeatHtml(hist)}
