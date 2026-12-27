@@ -75,3 +75,12 @@ test('VIX, one answer: an archive far behind the stored copy is not joined acros
   assert.equal(withNewer(deep, [{ date: '2026-12-24', value: 14.82 }]), deep);
   assert.equal(withNewer(deep, [{ date: '2023-03-06', value: 19 }]).length, 2, 'a weekend or a holiday gap still joins');
 });
+
+test('US yields: the Treasury curve columns cover the daily tenors FRED republishes late, and a newer print joins only when both agree on the last shared day', async () => {
+  const { TREASURY_PAR, TREASURY_REAL, SERIES, withNewerCloses } = await import('../core/macroSeries.js');
+  for (const k of [...Object.keys(TREASURY_PAR), ...Object.keys(TREASURY_REAL)]) assert.ok(SERIES[k], `${k} is a core macro series`);
+  const fred = [{ date: '2026-12-21', value: 5.01 }, { date: '2026-12-22', value: 5.02 }];
+  const ust = [{ date: '2026-12-22', value: 5.02 }, { date: '2026-12-23', value: 5.03 }, { date: '2026-12-24', value: 5.04 }];
+  assert.deepEqual(withNewerCloses(fred, ust, { before: '2026-12-27', tol: 0.011 }).at(-1), { date: '2026-12-24', value: 5.04 });
+  assert.equal(withNewerCloses(fred, ust.map(p => ({ ...p, value: p.value + 0.05 })), { before: '2026-12-27', tol: 0.011 }), fred);
+});

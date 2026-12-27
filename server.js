@@ -50496,9 +50496,26 @@ async function _vixTopUp() {
       if (out !== pts) { await kv.put(`fredhistory_series_${key}`, JSON.stringify(out), { expirationTtl: _FREDHISTORY_TTL_S }); _macroChangeCache = { at: 0, data: null }; console.log(`[FRED] ${key}: Cboe close ${last.value} of ${last.date} added`); }
       held[key] = out;
     }
+    // The US yields are the Treasury's own daily curves (site review, 2026-12-27): FRED republishes them one or two business days later, so the Chain tab, /api/rates and the
+    // regime board read the 2y, 10y and 30y of 22 Dec beside the core 2y store's 24 Dec. Same rule as the VIX: newer prints are added only when both agree on FRED's last day.
+    const ust = {};
+    try {
+      const { parseTreasuryCsv } = await import('./js/yield2y.js'), { TREASURY_PAR, TREASURY_REAL } = await import('./js/core/macroSeries.js'), yr = Number(before.slice(0, 4));
+      for (const [cols, url] of [[TREASURY_PAR, _usUrls.treasuryParCurve], [TREASURY_REAL, _usUrls.treasuryRealCurve]]) {
+        const files = []; for (const y of [yr - 1, yr]) { try { files.push(await _usFetch(url(y), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, maxAgeMs: 3600e3 })); } catch (e) { if (y === yr) throw e; } }
+        for (const [key, col] of Object.entries(cols)) {
+          const pts = await _coreMsRead(kv, key).catch(() => null); if (!pts?.length) continue;
+          const rows = files.flatMap(t => { try { return parseTreasuryCsv(t, col); } catch { return []; } }).filter(p => Number.isFinite(p.value)).sort((x, y) => (x.date < y.date ? -1 : 1));
+          const out = withNewerCloses(pts, rows, { before, tol: 0.011 }), last = out.at(-1);
+          if (out !== pts) { await kv.put(`fredhistory_series_${key}`, JSON.stringify(out), { expirationTtl: _FREDHISTORY_TTL_S }); _macroChangeCache = { at: 0, data: null }; console.log(`[FRED] ${key}: Treasury print ${last.value} of ${last.date} added`); }
+          if (rows.some(p => p.date === last?.date)) ust[key] = 'US Treasury';
+          held[key] = out;
+        }
+      }
+    } catch (e) { console.warn('[FRED] Treasury curve top-up:', e.message); }      // FRED's own rows stand
     for (const [key, id] of Object.entries(_FREDHISTORY_SERIES)) if (!held[key] && _FRED_DASH_SERIES[key] === id) held[key] = await _coreMsRead(kv, key).catch(() => null);
     const raw = await kv.get(_FRED_DASH_KV).catch(() => null), dash = raw ? JSON.parse(raw) : null; if (!dash?.d) return;
-    const { d, moved } = withNewerRows(dash.d, held, { sources: { vix: 'Cboe', vix3m: 'Cboe' } });
+    const { d, moved } = withNewerRows(dash.d, held, { sources: { vix: 'Cboe', vix3m: 'Cboe', ...ust } });
     if (moved.length) { await kv.put(_FRED_DASH_KV, JSON.stringify({ ...dash, d }), { expirationTtl: 86400 }); console.log(`[FRED] dashboard snapshot brought level with the history: ${moved.join(', ')}`); }
   } catch (e) { console.warn('[FRED] top-up:', e.message); }
 }

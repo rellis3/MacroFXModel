@@ -45,6 +45,8 @@ export async function readSeries(kv, key, { kvSafe = false } = {}) {
 }
 /** The FRED dashboard cache (KV fred_data_v3, server.js refreshFredDashboard: { d: { key: { value, prev, asOf, prevAsOf } }, t }), parsed and NOT
  * unwrapped: each reader keeps its own unwrap (.d, a legacy flat blob). A KV or JSON error throws; kvSafe: a failed KV read is null. */
+// The Treasury's own daily curve columns for the series FRED republishes a day or two later (server.js _vixTopUp adds the newer prints): nominal par curve, real par curve.
+export const TREASURY_PAR = { us2y: '2 Yr', us5y: '5 Yr', us10y: '10 Yr', us30y: '30 Yr' }, TREASURY_REAL = { tips: '10 YR', tips5: '5 YR' };
 export const DASH_KV = 'fred_data_v3';
 export async function readDash(kv, { kvSafe = false } = {}) {
   const raw = await (kvSafe ? kv.get(DASH_KV).catch(() => null) : kv.get(DASH_KV));
