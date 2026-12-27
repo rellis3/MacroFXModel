@@ -322,7 +322,8 @@ function cotWeekOut(rows, reportDate, prevDate, asOf) {
   const ageDays = reportDate && asOf ? Math.round((Date.parse(`${asOf}T12:00:00Z`) - Date.parse(`${reportDate}T12:00:00Z`)) / DAY) : null;
   if (!rows.length) return null;
   // the CFTC measures positions on a Tuesday and publishes them that Friday (the Monday after in a week with a federal holiday on the Thursday or Friday: js/cotState.js)
-  const published = nextCotRelease(addDays(reportDate, -7))?.release ?? addDays(reportDate, 3);
+  // from 14 Dec 2026 two reports a week: Monday's positions out Wednesday, Wednesday's out Friday (js/cotFreshness.js), so the release is two days after the report
+  const published = reportDate >= '2026-12-14' ? addDays(reportDate, 2) : nextCotRelease(addDays(reportDate, -7))?.release ?? addDays(reportDate, 3);
   const nx = nextCotRelease(reportDate), nextOut = nx && asOf ? nx.release <= asOf : false;
   const next = nx ? { dataDate: nx.dataDate, release: nx.release, delayed: !!nx.delayed, holiday: nx.delayed ? cotHoliday(nx.dataDate) : null, out: nextOut } : null;
   return { reportDate, prevDate, published, next, ageDays, late: !!(next && next.out), rows };

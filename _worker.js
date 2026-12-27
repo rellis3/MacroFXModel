@@ -14,7 +14,7 @@ import { fredFetch } from './js/core/fred.js';
 import { cbFetch } from './js/core/cbDocs.js';
 import { webFetch } from './js/core/web.js';
 const _web = group => (url, init) => webFetch(url, init, { group });
-import { cotCacheIsStale, makeSourceProbe } from './js/cotFreshness.js';
+import { cotCacheIsStale, makeSourceProbe, weeklyRows } from './js/cotFreshness.js';
 // The newest report date the CFTC itself lists, for each of the two datasets /api/cot-extremes reads (one row each, at most hourly).
 const _cotNewestAtSource = makeSourceProbe(() => Promise.all(['gpe5-46if', '72hh-3qpy'].map(async id => {
   const r = await _web('cftc')(`https://publicreporting.cftc.gov/resource/${id}.json?${new URLSearchParams({ '$select': 'max(report_date_as_yyyy_mm_dd) as d' })}`, { signal: AbortSignal.timeout(8000) });
@@ -2194,7 +2194,8 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
         // reason. COT_MIN_HISTORY mirrors the same spec: don't produce a percentile/z-score
         // off too little history — an instrument with under 52 weeks on file gets nulls
         // instead of a number that looks precise but isn't backed by enough data.
-        const COT_LIMIT = 156;
+        // Twice a week from 14 Dec 2026 (js/cotFreshness.js weeklyRows): twice the rows are asked for and one a week is kept behind the newest, so 156 is still three years.
+        const COT_LIMIT = 156, COT_FETCH = 330;
         const COT_MIN_HISTORY = 52;
         const enoughHistory = sorted => sorted.length >= COT_MIN_HISTORY;
         const staleCutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
@@ -2204,7 +2205,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
           for (const name of [marketName, ...altNames]) {
             const params = new URLSearchParams({
               market_and_exchange_names: name,
-              '$limit': String(COT_LIMIT),
+              '$limit': String(COT_FETCH),
               '$order': 'report_date_as_yyyy_mm_dd DESC',
             });
             try {
@@ -2214,7 +2215,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
               if (Array.isArray(d) && d.length > 0) {
                 const latestDate = (d[0].report_date_as_yyyy_mm_dd ?? '').toString().split('T')[0];
                 if (latestDate < staleCutoff) { tried.push(`${name}(stale:${latestDate})`); continue; }
-                return { rows: d, err: null };
+                return { rows: weeklyRows([...d].sort((x, y) => String(y.report_date_as_yyyy_mm_dd ?? '').localeCompare(String(x.report_date_as_yyyy_mm_dd ?? ''))), r => r.report_date_as_yyyy_mm_dd, { keep: COT_LIMIT }), err: null };
               }
               tried.push(`${name}(empty)`);
             } catch(e) { tried.push(`${name}(timeout)`); }
@@ -2341,7 +2342,10 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
               specShareChg4w: (specShare[0] != null && specShare[i4] != null) ? +((specShare[0] - specShare[i4]) * 100).toFixed(3) : null,
               grossRatio: mmS(cur) > 0 ? +(mmL(cur) / mmS(cur)).toFixed(2) : null,
               openInterest: oiSer[0], oiPct: eh ? pctRank(h(oiSer), oiSer[0]) : null,
-              weeklyChg: pi(cur.change_in_m_money_long_all ?? cur.chg_mm_long) - pi(cur.change_in_m_money_short_all ?? cur.chg_mm_short),
+              // the change over the week: this report against the one kept a week before it. It was the CFTC's own change field, which since 14 Dec 2026 is the change since
+              // the report two to five days earlier; that field is kept beside it as reportChg.
+              weeklyChg: specNets.length > 1 ? specNets[0] - specNets[1] : pi(cur.change_in_m_money_long_all ?? cur.chg_mm_long) - pi(cur.change_in_m_money_short_all ?? cur.chg_mm_short),
+              reportChg: pi(cur.change_in_m_money_long_all ?? cur.chg_mm_long) - pi(cur.change_in_m_money_short_all ?? cur.chg_mm_short),
               histLen: sorted.length, reportDate: _dateF ? (cur[_dateF] ?? '').toString().split('T')[0] : null,
               // The 200-week series is computed here to rank the current value, then was
               // thrown away — so nothing downstream could chart the trend that gives a
@@ -2456,7 +2460,8 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
               // USD-pair terms. Left unflipped here for a long time — harmless
               // as long as nothing depended on the SIGN of week-over-week change, but the flow
               // leaderboard below does exactly that, so it needed fixing first.
-              weeklyChg: (inst.flip ? -1 : 1) * (pi(cur.change_in_lev_money_long_all ?? cur.change_in_lev_money_long ?? cur.chg_lev_long) - pi(cur.change_in_lev_money_short_all ?? cur.change_in_lev_money_short ?? cur.chg_lev_short)),
+              weeklyChg: specNets.length > 1 ? specNets[0] - specNets[1] : (inst.flip ? -1 : 1) * (pi(cur.change_in_lev_money_long_all ?? cur.change_in_lev_money_long ?? cur.chg_lev_long) - pi(cur.change_in_lev_money_short_all ?? cur.change_in_lev_money_short ?? cur.chg_lev_short)),
+              reportChg: (inst.flip ? -1 : 1) * (pi(cur.change_in_lev_money_long_all ?? cur.change_in_lev_money_long ?? cur.chg_lev_long) - pi(cur.change_in_lev_money_short_all ?? cur.change_in_lev_money_short ?? cur.chg_lev_short)),
               histLen: sorted.length, reportDate: _dateF ? (cur[_dateF] ?? '').toString().split('T')[0] : null,
               // The 200-week series is computed here to rank the current value, then was
               // thrown away — so nothing downstream could chart the trend that gives a

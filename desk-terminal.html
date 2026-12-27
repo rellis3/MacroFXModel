@@ -1772,7 +1772,12 @@ function cotNextRelease(reportDate) {
   const nthWd = (y, m, wd, n) => { const f = new Date(Date.UTC(y, m, 1)).getUTCDay(); return new Date(Date.UTC(y, m, 1 + ((wd - f + 7) % 7) + (n - 1) * 7)).toISOString().slice(0, 10); };
   const obs = d => { const w = new Date(`${d}T12:00:00Z`).getUTCDay(); return w === 6 ? add(d, -1) : w === 0 ? add(d, 1) : d; };
   const fed = d => { const y = +d.slice(0, 4); return [obs(`${y}-01-01`), obs(`${y + 1}-01-01`), obs(`${y}-07-04`), nthWd(y, 10, 4, 4), obs(`${y}-12-25`), obs(`${y}-06-19`), obs(`${y}-11-11`)].includes(d); };
-  const wd = new Date(`${reportDate}T12:00:00Z`).getUTCDay() || 7;   // count from the Tuesday of the report's own week (holiday weeks are dated Monday or Wednesday)
+  if (reportDate >= '2026-12-14') {   // two reports a week from 14 Dec 2026: Monday's positions out Wednesday, Wednesday's out Friday (the same branch as js/cotState.js)
+    let dataDate = add(reportDate, 1); while (![1, 3].includes(new Date(`${dataDate}T12:00:00Z`).getUTCDay())) dataDate = add(dataDate, 1);
+    let release = add(dataDate, 2); const delayed = fed(release); while (fed(release) || [0, 6].includes(new Date(`${release}T12:00:00Z`).getUTCDay())) release = add(release, 1);
+    return { dataDate, release, delayed };
+  }
+  const wd = new Date(`${reportDate}T12:00:00Z`).getUTCDay() || 7;   // before that: count from the Tuesday of the report's own week
   const dataDate = add(reportDate, 9 - wd), fri = add(dataDate, 3), delayed = fed(fri) || fed(add(dataDate, 2));
   let release = delayed ? add(fri, 3) : fri; while (fed(release)) release = add(release, 1);
   return { dataDate, release, delayed };

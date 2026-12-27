@@ -157,7 +157,7 @@ function overlay(ctx, g, api, H, camera, B) {
   // the readout, top left
   const rel = releaseOf(M.report), nExt = E.long.length + E.short.length, stale = M.markets.filter(m => m.stale).length;
   const head = `${LABEL} · COT report ${fmtDate(M.report)}`;
-  const l1 = `positions as of Tuesday, released Friday${rel ? ` ${fmtDate(rel, false)}` : ''}`;
+  const l1 = `two reports a week: Monday's positions out Wednesday, Wednesday's out Friday${rel ? ` · this one released ${fmtDate(rel, false)}` : ''}`;
   const l2 = `${M.markets.length} markets · ${M.weeks.length} weeks · ${fmtDate(M.weeks[0])} to ${fmtDate(M.report)}`;
   const l3 = nExt ? `at an extreme of their own history: ${E.long.length} long (90th+), ${E.short.length} short (10th-)` : 'no market beyond its own 90th / 10th percentile';
   const l4 = M.hasAm ? (S.am ? 'accent sheet = asset managers\' net share (financial contracts)' : 'ASSET MANAGERS adds the real-money sheet') : 'asset-manager share: not in this feed, so no second sheet';
@@ -229,7 +229,7 @@ const view = glView({ id: ID, label: LABEL, env: { accent: 'pur', chrome: 'clean
 registerJarvisModule({
   id: ID, label: LABEL,
   render(pane, api) {
-    pane.innerHTML = `<h3>POSITIONING TERRAIN: THREE YEARS OF COT</h3><p>Every futures market the desk follows as a ridge, grouped by asset class, with three years of weekly reports running back from the latest at the front edge. Height is speculators' net position as a share of open interest: long above the glass, short below. A ridge glows gold where positioning sits at an extreme of its own history, and a gold beacon marks any market at its 90th percentile or above, or its 10th or below, today. Click a market for its numbers. The report is as of Tuesday and published on Friday.</p><p class="jv-sub">Positioning, description only, not a forecast.</p><div class="jv-row"><button type="button" data-g="go">RAISE THE TERRAIN</button></div>`;
+    pane.innerHTML = `<h3>POSITIONING TERRAIN: THREE YEARS OF COT</h3><p>Every futures market the desk follows as a ridge, grouped by asset class, with three years of reports, one a week, running back from the latest at the front edge. Height is speculators' net position as a share of open interest: long above the glass, short below. A ridge glows gold where positioning sits at an extreme of its own history, and a gold beacon marks any market at its 90th percentile or above, or its 10th or below, today. Click a market for its numbers. The report is as of Tuesday and published on Friday.</p><p class="jv-sub">Positioning, description only, not a forecast.</p><div class="jv-row"><button type="button" data-g="go">RAISE THE TERRAIN</button></div>`;
     pane.querySelector('[data-g="go"]').onclick = () => { api.setView(ID); loadCot(api, true); };
   },
   views: [view],

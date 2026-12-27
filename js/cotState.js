@@ -187,7 +187,15 @@ export function nextCotRelease(reportDate) {
   const nthWd = (y, m, wd, n) => { const f = new Date(Date.UTC(y, m, 1)).getUTCDay(); return new Date(Date.UTC(y, m, 1 + ((wd - f + 7) % 7) + (n - 1) * 7)).toISOString().slice(0, 10); };
   const obs = d => { const w = new Date(`${d}T12:00:00Z`).getUTCDay(); return w === 6 ? add(d, -1) : w === 0 ? add(d, 1) : d; };
   const fed = d => { const y = +d.slice(0, 4); return [obs(`${y}-01-01`), obs(`${y + 1}-01-01`), obs(`${y}-07-04`), nthWd(y, 10, 4, 4), obs(`${y}-12-25`), obs(`${y}-06-19`), obs(`${y}-11-11`)].includes(d); };
-  // count from the Tuesday of the report's own week: in a holiday week the CFTC dates it Monday or Wednesday
+  // Two reports a week from 14 Dec 2026 (js/cotFreshness.js TWICE_WEEKLY_FROM): after a Monday report the next is that Wednesday's, after a Wednesday report the next
+  // Monday's, each out two days later; a release that lands on a federal holiday moves to the next working day (the CFTC: "may delay release by one or two days").
+  if (reportDate >= '2026-12-14') {
+    let dataDate = add(reportDate, 1); while (![1, 3].includes(new Date(`${dataDate}T12:00:00Z`).getUTCDay())) dataDate = add(dataDate, 1);
+    let release = add(dataDate, 2); const delayed = fed(release);
+    while (fed(release) || [0, 6].includes(new Date(`${release}T12:00:00Z`).getUTCDay())) release = add(release, 1);
+    return { dataDate, release, delayed };
+  }
+  // before the change: count from the Tuesday of the report's own week (in a holiday week the CFTC dated it Monday or Wednesday)
   const wd = new Date(`${reportDate}T12:00:00Z`).getUTCDay() || 7;
   const dataDate = add(reportDate, 9 - wd), fri = add(dataDate, 3), thu = add(dataDate, 2);
   const delayed = fed(fri) || fed(thu);

@@ -43,10 +43,10 @@ export const fmtDate = (d, year = true) => (DAY.test(String(d ?? '')) ? `${+d.sl
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** 'YYYY-MM-DD' -> '17 November' for the voice. */
 export const spokenDate = d => (DAY.test(String(d ?? '')) ? `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]}` : '');
-/** The Friday release that follows a Tuesday as-of date (COT is as of Tuesday, published Friday). */
+/** The release that follows an as-of date: the Friday after a Tuesday report; from 14 Dec 2026 (two reports a week) the Wednesday after a Monday report and the Friday after a Wednesday one. */
 export function releaseOf(d) {
   if (!DAY.test(String(d ?? ''))) return null; const t = Date.parse(`${d}T12:00:00Z`); if (!fin(t)) return null;
-  const wd = new Date(t).getUTCDay(), add = (5 - wd + 7) % 7; return new Date(t + add * 864e5).toISOString().slice(0, 10);
+  const wd = new Date(t).getUTCDay(), add = d >= '2026-12-14' && (wd === 1 || wd === 3) ? 2 : (5 - wd + 7) % 7; return new Date(t + add * 864e5).toISOString().slice(0, 10);
 }
 
 /**
@@ -141,15 +141,15 @@ export function cardOf(M, sym) {
   ];
   if (fin(m.amCur)) lines.push(['blue', `asset managers ${sg(m.amCur)}% of OI${m.amPct != null ? ` · ${ordinal(m.amPct)} pct` : ''}${fin(m.cur) && Math.sign(m.amCur) !== Math.sign(m.cur) && m.cur !== 0 && m.amCur !== 0 ? ' · opposite side' : ''}`]);
   if (m.flip) lines.push(['tx2', `in USD-pair terms: long = long the dollar`]);
-  lines.push(['tx2', m.stale ? `latest report on file ${fmtDate(m.last)} (older than the rest)` : `report as of Tue ${fmtDate(m.last)}`]);
+  lines.push(['tx2', m.stale ? `latest report on file ${fmtDate(m.last)} (older than the rest)` : `report as of ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${m.last}T12:00:00Z`).getUTCDay()] ?? ''} ${fmtDate(m.last)}`]);
   return { m, title: `${m.name} · ${groupName(m.group)}`, lines };
 }
 
 /** The SHOW line: the most stretched long and short markets against their own history and the biggest 4-week shift. Null when nothing has a percentile. */
 export function cotScript(M) {
   if (!M?.markets?.length || !M.report) return null; const E = extremes(M.markets); if (!E.topLong && !E.topShort) return null;
-  const wd = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(`${M.report}T12:00:00Z`).getUTCDay()], rel = wd === 'Tuesday' ? releaseOf(M.report) : null;      // a holiday week moves both days: only the date is known
-  const t = [`Futures positioning, from the report dated ${wd} ${spokenDate(M.report)}${rel ? `, released on Friday ${spokenDate(rel)}` : ''}.`];
+  const wd = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(`${M.report}T12:00:00Z`).getUTCDay()], rel = wd === 'Tuesday' || (M.report >= '2026-12-14' && (wd === 'Monday' || wd === 'Wednesday')) ? releaseOf(M.report) : null;      // a holiday week moves both days: only the date is known
+  const t = [`Futures positioning, from the report dated ${wd} ${spokenDate(M.report)}${rel ? `, released on ${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(`${rel}T12:00:00Z`).getUTCDay()]} ${spokenDate(rel)}` : ''}.`];
   const L = E.topLong, Sh = E.topShort, at = p => (p >= 100 ? 'the top of its own range' : p <= 0 ? 'the bottom of its own range' : `the ${ordinal(p)} percentile`);
   if (L && Sh && L !== Sh) t.push(`Against their own history, speculators are most stretched long in ${spokenOf(L.sym, L.label)}, at ${at(L.pct)}, and most stretched short in ${spokenOf(Sh.sym, Sh.label)}, at ${at(Sh.pct)}.`);
   else if (L) t.push(`The most stretched market against its own history is ${spokenOf(L.sym, L.label)}, at ${at(L.pct)}.`);

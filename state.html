@@ -577,7 +577,7 @@ function drawLayers(st) {
       <circle cx="${x(p)}" cy="${y}" r="5.5" fill="${ext ? cssVar('--amber') : cssVar('--blue')}"><title>${esc(r.label ?? '')} (${p}th pct, ${esc(r.zone ?? '')})</title></circle>`;
   });
   svg.innerHTML = c.length ? o : '';
-  $('cotNote').textContent = c.length ? `Report of ${dt(L.positioning.reportDate)} (Tuesday positions, released Friday). Hover a dot for the crowding state.` : 'COT state not loaded.';
+  $('cotNote').textContent = c.length ? `Report of ${dt(L.positioning.reportDate)} (two reports a week: Monday's positions out Wednesday, Wednesday's out Friday). Hover a dot for the crowding state.` : 'COT state not loaded.';
   const oi = OI_ROWS = L.options?.rows ?? [];
   $('oiRows').innerHTML = oi.map(r => `<tr><td><b>${esc(r.pair)}</b></td><td><span class="pill" title="Dealers estimated, assuming they own the calls and sold the puts. Positioning only; tested on the S&P 500 only, for the size of the day.">${esc({ PIN: 'long gamma', BREAKOUT: 'short gamma' }[r.regime] ?? 'no read')}</span></td>
     <td class="num">${r.spot ?? '—'}</td><td class="num">${r.putWall ?? '—'}</td><td class="num">${r.callWall ?? '—'}</td></tr>`).join('') || '<tr><td colspan="5" class="note">No OI capture loaded today.</td></tr>';

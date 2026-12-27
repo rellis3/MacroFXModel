@@ -11146,7 +11146,7 @@ function renderDrawerFlow(r) {
     if (ct.pct != null) rows.push(_oiKv('Share of open interest', `${ct.pct.toFixed(1)}%`, 'How much of the whole contract that net position represents. Above ~20% is a crowded one-way bet.'));
     if (ct.pctile != null) rows.push(_oiKv('Percentile vs history', `${Math.round(ct.pctile)}th`, 'Where the net position, as a share of open interest, sits against its own three-year history. Near 0 or 100 = an extreme.'));
     if (ct.wkChg != null) rows.push(_oiKv('Change this week', `${ct.wkChg > 0 ? '+' : ''}${fmtN(ct.wkChg, 0)}`, 'Whether the crowd ADDED to this bet or cut it in the latest report.'));
-    if (ct.reportDate) rows.push(_oiKv('Report date', esc0(ct.reportDate), 'CFTC publishes Friday for the prior Tuesday — this read is always at least a few days behind the tape.'));
+    if (ct.reportDate) rows.push(_oiKv('Report date', esc0(ct.reportDate), 'The CFTC publishes twice a week (Monday's positions on Wednesday, Wednesday's on Friday): this read is always at least two days behind the tape.'));
     const derived = ct.derived
       ? `<div class="ccy-explain">This cross has no single CFTC contract, so the read is <b>derived from both legs'</b> own futures positioning${ct.baseRead?.z != null ? ` (base z ${ct.baseRead.z}` : ''}${ct.quoteRead?.z != null ? `, quote z ${ct.quoteRead.z})` : ct.baseRead?.z != null ? ')' : ''}. Directionally useful, less precise than a direct contract.</div>` : '';
     // The state read (js/cotState.js via /api/cot-state): where speculators sit relative to the trend and what the

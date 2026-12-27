@@ -43,7 +43,7 @@ export const QUALITY = [
   { id: 'history', what: 'the percentile ranks at least 52 reports', warn: 'fewer: the percentile is thin' },
 ];
 import { toCcyRow, FLIPPED } from '../cotState.js';
-import { releaseAt } from '../cotFreshness.js';
+import { releaseAt, TWICE_WEEKLY_FROM } from '../cotFreshness.js';
 
 export const DATASET = 'cot', VERSION = 'core-cot-1';
 // THE ONE DOOR TO THE COT STORES (2026-12-05): every server read of the CFTC stores the _worker.js COT engine writes comes through readKey, so the
@@ -153,7 +153,7 @@ export function qualityOf(m, newestReport, now) {
   const wd = isDay(m.reportDate) ? new Date(`${m.reportDate}T00:00:00Z`).getUTCDay() : null;
   return Q.item([
     Q.onSchedule('schedule', { last: m.release, cadenceDays: 7, market: false, label: `${m.key} COT` }, now),
-    wd == null ? null : Q.rule('report-day', wd === 2, 'warn', `report dated ${m.reportDate}, not a Tuesday (a holiday shift: check)`),
+    wd == null ? null : Q.rule('report-day', m.reportDate >= TWICE_WEEKLY_FROM ? wd === 1 || wd === 3 : wd === 2, 'warn', `report dated ${m.reportDate}, not ${m.reportDate >= TWICE_WEEKLY_FROM ? 'a Monday or a Wednesday' : 'a Tuesday'} (a holiday shift: check)`),
     m.reportDate && newestReport ? Q.rule('behind', m.reportDate >= newestReport, 'warn', `report ${m.reportDate}, behind the newest ${newestReport} (carried forward)`) : null,
     Q.inRange('share', share, { soft: [-60, 60], hard: [-100, 100], unit: '%' }),
     fin(recomputed) && fin(share) ? (Math.abs(Math.abs(recomputed) - Math.abs(share)) > 0.1 ? Q.res('net-vs-oi', 'fail', `share ${share}% held, net / open interest = ${r2(recomputed)}%`) : Q.res('net-vs-oi', 'pass')) : null,

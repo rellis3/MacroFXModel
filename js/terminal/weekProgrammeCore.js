@@ -547,7 +547,7 @@ export function cotLine(c, { ahead = null } = {}) {
   // the week ahead (owner, 29 Nov 2026): say plainly how old the latest report is and, in a holiday week, when the delayed one lands (the CFTC normally publishes on the Friday)
   if (ahead && !c.late) {
     const age = Math.round((D(ahead).getTime() - D(c.reportDate).getTime()) / 864e5), t = [`Positioning from the CFTC: the latest report gives positions as of ${dayMonth(c.reportDate)}${pub}, so by this ${wday(ahead)} it is ${numWord(age)} days old.`];
-    if (nx && !nx.out && nx.delayed) t.push(`The next report, for positions on ${dayMonth(nx.dataDate)}, would normally have come out on ${dayMonth(isoAdd(nx.dataDate, 3))}; ${nx.holiday ?? 'a US holiday'} delayed it to ${dayMonth(nx.release)}${isoAdd(ahead, 1) === nx.release ? ', the first day of this week' : ''}.`);
+    if (nx && !nx.out && nx.delayed) t.push(`The next report, for positions on ${dayMonth(nx.dataDate)}, would normally have come out on ${dayMonth(isoAdd(nx.dataDate, nx.dataDate >= '2026-12-14' ? 2 : 3))}; ${nx.holiday ?? 'a US holiday'} delayed it to ${dayMonth(nx.release)}${isoAdd(ahead, 1) === nx.release ? ', the first day of this week' : ''}.`);
     else if (nx && !nx.out) t.push(`The next report, for positions on ${dayMonth(nx.dataDate)}, is due ${dayMonth(nx.release)}.`);
     return t.join(' ');
   }
@@ -562,7 +562,7 @@ function cotScene(id, c, lbl, title, { ahead = null } = {}) {
   if (top.length) t.push(`The largest changes ${span}, as speculators' net share of open interest: ${list(top.map(x => `${CUR_SAY[x.ccy] ?? x.ccy} ${x.chg > 0 ? 'up' : 'down'} ${Math.abs(x.chg).toFixed(1)} points, to ${x.share > 0 ? 'a net long' : 'a net short'} of ${Math.abs(x.share).toFixed(1)} percent`))}.`);
   const head = `SPECULATORS' NET SHARE · CHANGE ${c.prevDate ? `${dm(c.prevDate)} → ${dm(c.reportDate)}` : 'ON THE PRIOR REPORT'}, POINTS`;
   const sub = `POSITIONS AS OF ${dayMonth(c.reportDate).toUpperCase()}${c.published ? ` · PUBLISHED ${dayMonth(c.published).toUpperCase()}` : ''}${c.next && !c.next.out && c.next.delayed ? ` · NEXT (${dm(c.next.dataDate)}) DUE ${dayMonth(c.next.release).toUpperCase()}` : ''}`;
-  return SC(id, title, t.join(' '), panel(id, lbl, title, `<section class="bp-box"><h3>${esc(head)}</h3>${barsHtml(c.rows.map(x => ({ k: x.ccy, v: x.chg })), v => `${v > 0 ? '+' : ''}${v.toFixed(1)}`, '')}</section><div class="bp-foot">${esc(sub)}. The CFTC measures positions on a Tuesday and publishes them that Friday.</div>`));
+  return SC(id, title, t.join(' '), panel(id, lbl, title, `<section class="bp-box"><h3>${esc(head)}</h3>${barsHtml(c.rows.map(x => ({ k: x.ccy, v: x.chg })), v => `${v > 0 ? '+' : ''}${v.toFixed(1)}`, '')}</section><div class="bp-foot">${esc(sub)}. Since 14 December 2026 the CFTC publishes twice a week: Monday's positions on the Wednesday, Wednesday's on the Friday.</div>`));
 }
 /** The programmes' scene lists, in order, each its own segment (so the five programmes are told apart by the lint). */
 export const WEEK_PLAN = {

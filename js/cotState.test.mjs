@@ -49,13 +49,13 @@ ok('cotStateFor: no row -> null', S.cotStateFor({ row: null }) === null);
   ok('ccyView: rows already in currency terms get nothing extra', Object.keys(S.ccyView('EUR', { side: 'long', pct: 80 })).length === 0); }
 
 // next report: Friday for the Tuesday before, the Monday after in a federal-holiday week
-{ const a = S.nextCotRelease('2026-11-17'), b = S.nextCotRelease('2026-11-10'), c = S.nextCotRelease('2026-12-15');
+{ const a = S.nextCotRelease('2026-11-17'), b = S.nextCotRelease('2026-11-10'), c = S.nextCotRelease('2026-12-08');
   ok('Thanksgiving week: the 24 Nov report is due Mon 30 Nov', a?.dataDate === '2026-11-24' && a.release === '2026-11-30' && a.delayed, JSON.stringify(a));
   ok('an ordinary week: Friday', b?.release === '2026-11-20' && !b.delayed, JSON.stringify(b));
-  ok('Christmas Friday: Monday 28 Dec', c?.release === '2026-12-28' && c.delayed, JSON.stringify(c));
+  ok('the last weekly report: the next was Tuesday 15 Dec data by the old rule', c?.dataDate === '2026-12-15' && c.release === '2026-12-18', JSON.stringify(c));
   const d = S.nextCotRelease('2026-12-16'), e = S.nextCotRelease('2026-12-21');
-  ok('a Wednesday report counts from its own week: next is 22 Dec data, Mon 28 Dec', d?.dataDate === '2026-12-22' && d.release === '2026-12-28', JSON.stringify(d));
-  ok('a Monday report: next is 29 Dec data, Mon 4 Jan', e?.dataDate === '2026-12-29' && e.release === '2027-01-04', JSON.stringify(e));
+  ok('twice a week: after a Wednesday report the next is Monday data, out Wednesday', d?.dataDate === '2026-12-21' && d.release === '2026-12-23' && !d.delayed, JSON.stringify(d));
+  ok('twice a week: after a Monday report the next is Wednesday data; Christmas Day moves it to Mon 28 Dec', e?.dataDate === '2026-12-23' && e.release === '2026-12-28' && e.delayed, JSON.stringify(e));
   ok('no report date -> null', S.nextCotRelease(null) === null); }
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');

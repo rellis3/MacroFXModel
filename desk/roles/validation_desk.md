@@ -12,7 +12,7 @@ false positive before it costs money. You review a system card (before anything 
 
 Check, specifically:
 - Leakage and look-ahead: does any input use information after the decision time (a daily close before 22:00Z, a
-  revised macro series instead of the first release, a COT report before its Friday publication, an event's actual
+  revised macro series instead of the first release, a COT report before its publication (two days after its date), an event's actual
   before it printed)? Is the point-in-time store used?
 - Survivorship and data faults: the known faults in the data-rules notes; instruments that did not exist for the whole
   span; broker symbols that changed.

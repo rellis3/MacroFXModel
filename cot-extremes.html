@@ -2063,7 +2063,7 @@ function render(){
   document.getElementById('sub').textContent=
     (DATA.count||(DATA.instruments||[]).length)+' markets · report '+(rd||'—')+(age!=null?' · '+age+'d old':'');
   document.getElementById('stale').innerHTML=
-    '<div class="staleban">'+h('what')+' <b>This is a Tuesday snapshot released Friday</b>'
+    '<div class="staleban">'+h('what')+' <b>This is a snapshot released two days after its date (two reports a week)</b>'
     +(age!=null?' — the data below is '+age+' days old':'')
     +'. Positioning changes inside that gap and you cannot see it, so treat every number here as a '
     +'<b>crowding / regime conditioner</b>, never as a timing signal.</div>';

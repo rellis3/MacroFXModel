@@ -12,7 +12,8 @@ Your question: who is already in the trade, and how crowded is it?
 
 Work through:
 1. CFTC Commitments of Traders: speculative net positioning by currency, how extreme it is against its own history,
-   and the change over the last report (cot-state, cot-extremes). The report is weekly and dated a Tuesday; say how
+   and the change over the week before it (cot-state, cot-extremes). Since 14 December 2026 the CFTC reports twice a week
+   (positions of Monday, published Wednesday; positions of Wednesday, published Friday); the history keeps one report a week. Say how
    old it is.
 2. Retail positioning from the OANDA order and position book (oanda-book/history).
 

@@ -147,7 +147,7 @@ export function positioningGuide(posList, ageDays) {
     looking: 'Every week the US regulator publishes how large speculators, mainly funds, are positioned in futures. The gauges show where each position sits against its own history. The ends mean unusually crowded.',
     matters: 'A crowded position has the most to lose if the market moves against it, so it shows who may be forced to act. It does not say which way the market will go.',
     tells: `The most stretched positions are ${list(most)}. If a market moves hard against a crowded position, those holders are the ones with the most pressure to sell or buy back.`,
-    unsure: `The report covers a Tuesday and is published the Friday after${Number.isFinite(ageDays) ? `, so this one is ${ageDays} days old` : ''}. It tracks speculators in futures, not every trader. The desk's own test found it does not predict direction, so it is shown as context.`,
+    unsure: `The CFTC reports twice a week (Monday's positions on the Wednesday, Wednesday's on the Friday)${Number.isFinite(ageDays) ? `, so this one is ${ageDays} days old` : ''}. It tracks speculators in futures, not every trader. The desk's own test found it does not predict direction, so it is shown as context.`,
   };
 }
 const ordinal = n => { const v = Math.round(n), s = ['th', 'st', 'nd', 'rd'], t = v % 100; return `${v}${s[(t - 20) % 10] || s[t] || s[0]}`; };
