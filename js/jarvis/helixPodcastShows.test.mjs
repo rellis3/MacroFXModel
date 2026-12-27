@@ -27,7 +27,7 @@ test('every show kind is wired: label, part, plan, cast, length, and the part li
 
 test('LESSON: path order, usable classes, a pack that passes the gate', () => {
   const order = SH.pathOrder(readFileSync(new URL('theory-lab/assets/paths-data.js', ROOT), 'utf8'));
-  assert.ok(order.length > 50 && order[0] === 'primer-stats-normal');
+  assert.ok(order.length > 50 && order[0] === 'fx-market-basics');
   const files = readdirSync(new URL('theory-lab/class/', ROOT)).filter(f => f.endsWith('.json') && !f.endsWith('.timing.json')).map(f => f.slice(0, -5));
   const usable = files.filter(s => SH.lessonUsable(J(`theory-lab/class/${s}.json`)).ok);
   assert.ok(usable.length > 100, `${usable.length} usable classes`);
