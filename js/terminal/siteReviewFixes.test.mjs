@@ -146,3 +146,20 @@ test('chain: a link with an end more than 4 trading days old is not judged; with
   assert.equal(old.verdict, 'unmeasured'); assert.match(old.read, /5 trading days ago/); assert.match(old.punch, /stale/);
   assert.equal(evaluateChain(v('2026-12-17'), [l], CHAIN_NODES, 20)[0].verdict, fresh.verdict);      // no date given: nothing ruled out
 });
+
+test('country table: one unit per column, each figure dated, a stand-in or a non-headline measure named, a missing figure a dash', async () => {
+  const { countryRows, countryTableHtml } = await import('./ccyMacroStrip.js');
+  const st = { rows: [{ ccy: 'USD', economy: 'United States', growth: { gdpQoq: 1.05, gdpQuarter: '2026-07-01' } }, { ccy: 'EUR', economy: 'Euro area', growth: { gdpQoq: 0.12, gdpQuarter: '2026-07-01' } }, { ccy: 'CAD', economy: 'Canada', growth: {} }] };
+  const ms = Date.parse('2026-12-10T13:30:00Z');
+  const mb = { cells: { USD: { cpi: { actual: '3.7%', event: 'CPI y/y', ms }, labour: { actual: '-6K', event: 'Non-Farm Employment Change', ms }, pmi: { actual: '52.2', event: 'S&P Global Manufacturing PMI', ms } },
+    EUR: { cpi: { actual: '3.7%', event: 'Final CPI y/y', ms }, labour: { actual: '6.6%', event: 'Unemployment Rate', ms } }, CAD: { pmi: { actual: '55.8', event: 'Ivey PMI', ms }, cpi: { stopped: true, actual: '2.4%' } } } };
+  const lab = { byCcy: { USD: { dims: { unemploymentTrend: { latestLevel: 4, latestDate: '2026-11-01' } } } } };
+  const [us, eu, ca] = countryRows({ st, lab, mb });
+  assert.equal(us.gdp.v, 1.05); assert.equal(us.gdp.tag, null); assert.equal(eu.gdp.tag, 'Germany');
+  assert.equal(us.unemp.v, 4); assert.equal(eu.unemp.v, 6.6);                    // the US calendar cell is payrolls, so the labour store's rate is used
+  assert.equal(us.cpi.tag, null); assert.equal(eu.cpi.tag, null); assert.equal(ca.cpi, null); assert.equal(ca.gdp, null);
+  assert.equal(us.pmi.tag, null); assert.equal(ca.pmi.tag, 'Ivey PMI');
+  const h = countryTableHtml({ st, lab, mb });
+  assert.match(h, /not annualised/); assert.match(h, /Q3 26/); assert.match(h, /Germany/); assert.match(h, /title="not held">–/);
+  assert.equal(countryTableHtml({}), '');
+});

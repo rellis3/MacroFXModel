@@ -197,7 +197,9 @@ export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = conso
     app.get('/api/state', async (req, res) => {
       try {
         const doc = await get(req.query.force === '1');
-        res.json(req.query.part === 'chain' ? { ok: !!doc.chain, asOf: doc.asOf, generatedAt: doc.generatedAt, data: doc.chain ?? null } : doc);
+        // ?part=countries: the eight economies alone (the Macro tab's country table), a few KB where the whole document is several hundred
+        res.json(req.query.part === 'chain' ? { ok: !!doc.chain, asOf: doc.asOf, generatedAt: doc.generatedAt, data: doc.chain ?? null }
+          : req.query.part === 'countries' ? { ok: !!doc.countries, asOf: doc.asOf, generatedAt: doc.generatedAt, data: doc.countries ?? null } : doc);
       }
       catch (e) { log.error?.('[state]', e?.message); res.status(500).json({ ok: false, error: e?.message ?? String(e) }); }
     });

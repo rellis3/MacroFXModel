@@ -707,7 +707,7 @@ function drawCountries(st) {
     const infSub = inf?.discontinued ? `source stopped ${esc(inf.discontinued.since ?? '')}` : [inf?.headlineYoy != null ? `CPI ${pct(inf.headlineYoy)}` : '', inf?.via ? 'ONS' : ''].filter(Boolean).join(' · ');
     const stance = p.stance == null ? '<td class="sc"><span class="note">—</span></td>' : `<td class="sc" style="${bg(p.stance)}" title="${esc(p.headline ?? '')}">${p.stance > 0 ? '+' : ''}${p.stance.toFixed(2)}<span class="sub">${esc(p.regime ?? '')} · ${esc(p.meetingDate ?? '')}</span></td>`;
     return `<tr><td><b>${esc(r.ccy)}</b> <span class="note">${esc(r.economy)}</span><span class="sub">${esc(r.coverage.join(', ') || 'no data')}</span></td>
-      ${sc(r.growth.score, r.growth.gdpYoy != null ? `GDP ${pct(r.growth.gdpYoy)}${r.growth.recession ? ' · recession flag' : ''}` : '')}
+      ${sc(r.growth.score, r.growth.gdpYoy != null ? `GDP q/q ${pct(r.growth.gdpYoy)}${r.growth.recession ? ' · recession flag' : ''}` : '')}
       ${sc(inf?.score ?? null, infSub)}${sc(r.labour?.score ?? null, r.labour?.flag ? 'flag' : '')}${sc(r.external?.score ?? null, r.external?.surplus == null ? '' : r.external.surplus ? 'surplus' : 'deficit')}
       ${sc(r.surprise?.score ?? null)}
       <td>${p.rate != null ? p.rate.toFixed(2) + '%' : '—'}${r.vsUsd?.rate != null ? `<span class="sub">${r.vsUsd.rate > 0 ? '+' : ''}${r.vsUsd.rate.toFixed(2)} vs US</span>` : ''}</td>

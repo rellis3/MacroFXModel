@@ -81,7 +81,8 @@ export function summariseCountries({ stores = {}, cb = {}, surprise = null, cpiF
       : infl >= 0 ? 'Stagflation risk (growth down, inflation up)' : 'Disinflationary slowdown (both down)';
     return {
       ccy, economy: ECONOMY[ccy],
-      growth: { score: growth, parts: growthParts, gdpYoy: num(gdp?.latestGrowth), recession: !!gdp?.recessionFlag, asOf: [gdp, ism, ret, conf].map(newestDate).filter(Boolean).sort().at(-1) ?? null },
+      growth: { score: growth, parts: growthParts, gdpYoy: num(gdp?.latestGrowth), gdpQoq: num(gdp?.latestGrowth), gdpQuarter: gdp?.latestDate ?? null,   // gdpYoy is misnamed and kept for its readers: the figure is QUARTER ON QUARTER, not annualised (js/gdpEngine.js); EUR is Germany
+        recession: !!gdp?.recessionFlag, asOf: [gdp, ism, ret, conf].map(newestDate).filter(Boolean).sort().at(-1) ?? null },
       inflation,
       labour: cell(num(lab?.strength), { flag: lab?.flag ?? null, asOf: newestDate(lab) }),
       external: cell(num(tb?.score), { surplus: tb?.surplus ?? null, asOf: tb?.latestDate ?? null }),
