@@ -40,7 +40,7 @@ function otherWindows(payload, hz, ccy) {
   return WINDOWS.filter(x => x.key !== hz).map(x => { const v = payload.horizons?.[x.key]?.scores?.find(s => s.ccy === ccy)?.score; return `<span class="cs-o" title="${esc(x.words)}"><i>${esc(x.pill)}</i><b class="mono ${tone(v)}">${fmt(v, 1, false)}</b></span>`; }).join('');
 }
 const leadLine = h => { const e = endsOf(h); return e.text ? `<span class="cs-leadline ${e.leader || e.laggard ? '' : 'muted'}" data-cslead>${esc(e.text)}</span>` : ''; };
-const windowLabel = (h, hz) => (hz === HEADLINE ? 'Today · since 00:00 London · adjusted for time of day' : `${hz} window · ${h?.adjusted ? 'adjusted for time of day' : 'not adjusted for time of day'}`);
+const windowLabel = (h, hz) => (hz === HEADLINE ? `${h?.day ? `${h.day} · 00:00 London to the last price` : 'Today · since 00:00 London'} · adjusted for time of day` : `${hz} window · ${h?.adjusted ? 'adjusted for time of day' : 'not adjusted for time of day'}`);
 
 /** The whole board as a string. payload = ccyStrengthRead.fromCore(...), hz = the pill (default: today), prev = the previous payload (the ghost). Pure. */
 export function boardHtml(payload, hz = HEADLINE, prev = null, now = Date.now()) {

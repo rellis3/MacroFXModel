@@ -239,15 +239,34 @@ export function tapeBits(m) {
   const c = fin(m?.chgPct) ? m.chgPct : null;
   return { v: px(m?.last), c: c == null ? '–' : `${c > 0 ? '▲' : c < 0 ? '▼' : '▬'}${Math.abs(c).toFixed(2)}%`, cls: c > 0 ? 'up' : c < 0 ? 'dn' : '', u: fin(m?.nowU) ? `${sg(m.nowU)}u` : '' };
 }
+/** The weekdays before `now` (London date), newest first: where the last stored session's record is looked for while the live layer has no prices. */
+export function lastSessionDates(now = Date.now(), n = 4) {
+  const out = [], d = new Date(`${new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/London' })}T00:00:00Z`);
+  while (out.length < n) { d.setUTCDate(d.getUTCDate() - 1); if (![0, 6].includes(d.getUTCDay())) out.push(d.toISOString().slice(0, 10)); }
+  return out;
+}
+/** "THU 24 DEC" from an ISO date. */
+export const closeLabel = iso => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '').toUpperCase();
+// The last session's stored record, for the tape only (site review, 2026-12-27: the tape said "Loading live prices…" all weekend). It never becomes LIVE: the
+// cards' "now" blocks stay empty on a closed market instead of calling Thursday's move today's.
+let CLOSE = null, closeTried = 0;
+async function loadClose() {
+  if (CLOSE || Date.now() - closeTried < 600e3) return;
+  closeTried = Date.now();
+  for (const d of lastSessionDates()) { const j = await get(`/api/market-live?date=${d}`); if (j?.ok && Object.keys(j.markets ?? {}).length) { CLOSE = { date: d, markets: j.markets }; return; } }
+}
 function patchTape(doc) {
-  const el = doc.getElementById('pk'); if (!el || !LIVE?.markets) return;
-  const names = tapeOrder(Object.keys(LIVE.markets)), key = names.join(',');
+  const el = doc.getElementById('pk'); if (!el) return;
+  const closed = !LIVE?.markets && CLOSE ? CLOSE : null, src = LIVE?.markets ?? closed?.markets;
+  if (!src) { if (liveErr && !el.dataset.key) el.innerHTML = '<span>No live prices: the markets are closed and no stored close was found.</span>'; return; }
+  const names = tapeOrder(Object.keys(src)), key = (closed ? `close ${closed.date}|` : '') + names.join(',');
   if (el.dataset.key !== key) {   // the set of markets changed: build it (twice, so the scroll loops), then fill in place from here on
-    const one = names.map(n => `<span data-pt="${E(n)}"><span class="s">${E(n)}</span> <span class="v"></span> <span class="c"></span> <span class="u"></span></span>`).join('');
+    const lead = closed ? `<span class="pk-close" title="Markets are closed: these are the last prices of ${E(closed.date)}, and each change is that day's move">CLOSE ${E(closeLabel(closed.date))}</span>` : '';
+    const one = lead + names.map(n => `<span data-pt="${E(n)}"><span class="s">${E(n)}</span> <span class="v"></span> <span class="c"></span> <span class="u"></span></span>`).join('');
     el.innerHTML = one + one; el.dataset.key = key;
   }
   for (const n of names) {
-    const b = tapeBits(LIVE.markets[n]);
+    const b = tapeBits(src[n]);
     for (const sp of el.querySelectorAll(`[data-pt="${globalThis.CSS?.escape ? globalThis.CSS.escape(n) : n}"]`)) {
       const v = sp.querySelector('.v');
       if (v.textContent && v.textContent !== b.v) { sp.classList.remove('tick'); void sp.offsetWidth; sp.classList.add('tick'); }      // the price changed since the last update: a brief flash (terminal-tabs.css pk-tick)
@@ -323,12 +342,13 @@ export function patch(doc = document) {
   const favs = (globalThis.assetFav?.fav?.list?.() ?? []).filter(n => cards[n] || mk[n]).map(n => { const c = cards[n], ev = eventHtml(n, globalThis.deskEvents?.(), []); return { n, call: c?.rating, dir: DIRN[c?.rating] ?? 0, m: mk[n], against: againstCall(c?.rating, mk[n]), next: ev ? ev.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '' }; });
   doc.querySelectorAll('[data-lv-favs]').forEach(el => set(el, favsHtml(favs)));
   const chip = doc.getElementById('lvstamp');
-  if (chip) { const shut = LIVE && LIVE.open === false; chip.textContent = shut ? (at ? `shut · last ${hhmm(at)}` : 'shut') : at ? `live ${hhmm(at)}` : 'live –'; chip.title = liveErr ? `Live layer: ${liveErr}` : shut ? `The market is shut: no new prices until it reopens.${at ? ` Last price update ${hhmm(at)} London.` : ''}` : `Prices refreshed every minute. Last price update ${hhmm(at)} London.`; }
+  if (chip && !LIVE && CLOSE) { chip.textContent = `closed · last ${closeLabel(CLOSE.date)}`; chip.title = `The markets are closed: the price tape shows the last prices of ${CLOSE.date}.`; }
+  else if (chip) { const shut = LIVE && LIVE.open === false; chip.textContent = shut ? (at ? `shut · last ${hhmm(at)}` : 'shut') : at ? `live ${hhmm(at)}` : 'live –'; chip.title = liveErr ? `Live layer: ${liveErr}` : shut ? `The market is shut: no new prices until it reopens.${at ? ` Last price update ${hhmm(at)} London.` : ''}` : `Prices refreshed every minute. Last price update ${hhmm(at)} London.`; }
 }
 
 const may = u => { const A = globalThis.deskAccessState; return !A || A.role !== 'viewer' || A.mayCall('GET', u); };
 const get = u => (may(u) ? fetch(u, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null));
-async function pollLive() { const j = await get('/api/market-live'); if (j?.ok) { LIVE = j; liveErr = null; } else if (j) liveErr = j.error ?? 'no data'; patch(); dispatchEvent(new CustomEvent('marketlive', { detail: LIVE })); }
+async function pollLive() { const j = await get('/api/market-live'); if (j?.ok) { LIVE = j; liveErr = null; } else if (j) liveErr = j.error ?? 'no data'; if (!LIVE?.markets) await loadClose(); patch(); dispatchEvent(new CustomEvent('marketlive', { detail: LIVE })); }
 
 const CSS = `.lv{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .lv:empty{display:none}

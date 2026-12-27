@@ -100,7 +100,7 @@ export function clockOf(win) {
 
 export function mountLevelEngine(host, ctx) {
   const win = ctx.win ?? window, state = { sym: null, level: '', level2: '', horizon: 'ROS', fcs: null, fc: null, sessionDate: null, b5: null, b1: null, syms: [], spx20: null, ddOk: false, err: null };
-  let alive = true, seq = 0;
+  let alive = true, seq = 0, loads = 0;
   const want = win.deskLevelWant; win.deskLevelWant = null;
   if (want?.horizon && HORIZONS.includes(want.horizon)) state.horizon = want.horizon;
   if (want?.level) state.level = String(want.level); if (want?.level2) state.level2 = String(want.level2);
@@ -144,11 +144,14 @@ export function mountLevelEngine(host, ctx) {
   win.deskLevelEngine = { ...(win.deskLevelEngine ?? {}), open(q) { if (!q) return true; if (q.inst) { const s = String(q.inst).toUpperCase(); if (state.fcs) { if (!pickSym(s)) return false; } else state.sym = s; } if (q.horizon && HORIZONS.includes(q.horizon)) state.horizon = q.horizon; if (q.level) state.level = String(q.level); state.level2 = q.level2 ? String(q.level2) : ''; if (state.fcs) { host.innerHTML = shell(); compute(); } return true; } };
   function load() {
     host.innerHTML = '<div class="in-empty">Reading the forecast…</div>';
-    Promise.all([getJson('/api/vol-forecast'), getJson('/api/drawdown-shadow')]).then(([j, dd]) => {
-      if (!alive) return;
+    // The card draws as soon as the forecast lands. /api/drawdown-shadow (the S&P's 20-day figure, one input) took 18 s on 2026-12-27 and held the whole card
+    // on "Reading the forecast…": it now fills in when it arrives, and the card recomputes once.
+    const my = ++loads;
+    Promise.resolve(getJson('/api/drawdown-shadow')).catch(() => null).then(dd => { if (!alive || my !== loads || !Number.isFinite(dd?.spx20)) return; state.spx20 = dd.spx20; if (state.fcs) compute(); });
+    Promise.resolve(getJson('/api/vol-forecast')).catch(() => null).then(j => {
+      if (!alive || my !== loads) return;
       if (!j?.ok || !j.instruments) { host.innerHTML = `<div class="in-empty">${esc(j?.error || 'The volatility forecast is not available.')}</div>`; return; }
       state.fcs = j.instruments; state.sessionDate = j.session_date ?? null; state.pinned = !!j.range_line;   // the site is on the chosen range line: this card is not (its odds were tested on the export ladder)
-      state.spx20 = Number.isFinite(dd?.spx20) ? dd.spx20 : null;
       state.syms = Object.keys(j.instruments).filter(s => j.instruments[s]?.ladder && harSigmaDailyPct(j.instruments[s]) > 0).sort();
       if (!state.sym) { const w = sel(); state.sym = w && state.syms.includes(w) ? w : (state.syms.includes('EURUSD') ? 'EURUSD' : state.syms[0] ?? null); }
       state.fc = state.sym ? j.instruments[state.sym] ?? null : null;

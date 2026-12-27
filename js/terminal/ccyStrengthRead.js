@@ -40,11 +40,17 @@ export function fromCore(env) {
   const d = env?.data;
   if (!env || env.ok === false || !d?.windows) return { ok: false, error: env?.staleWhy ?? env?.error ?? 'the core currency strength is not available', horizons: {} };
   const horizons = {};
-  for (const w of WINDOWS) {
-    const cw = d.windows[w.core];
+  // Markets closed and the window ended on an earlier London day (a weekend, a holiday): the words name that day, never "today" (site review, 2026-12-27:
+  // on Sunday the board said "today, since 00:00 London" over Thursday's prices). The numbers are the core's, untouched.
+  const ldnDay = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+  const dayName = t => new Date(t).toLocaleDateString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+  const pastDay = cw => (d.closed && cw?.to && env.builtAt && ldnDay(cw.to) < ldnDay(env.builtAt) ? dayName(cw.to) : null);
+  for (const w0 of WINDOWS) {
+    const cw = d.windows[w0.core], day = pastDay(cw);
+    const w = day ? { ...w0, words: w0.key === HEADLINE ? `${day}, from 00:00 London to the last price` : `${w0.words} before the close on ${day}` } : w0;
     if (!cw?.available) { horizons[w.key] = { available: false, key: w.key, words: w.words, reason: cw?.reason ?? 'no data for this window' }; continue; }
     const scores = CCYS.map(c => ({ ccy: c, score: d.ccys?.[c]?.[w.core]?.score, rank: d.ccys?.[c]?.[w.core]?.rank })).filter(s => fin(s.score)).sort((a, b) => b.score - a.score).map((s, i) => ({ ...s, rank: fin(s.rank) ? s.rank : i + 1 }));
-    horizons[w.key] = { available: scores.length >= 2, key: w.key, words: w.words, scores, unitPct: cw.unitPct ?? null, from: cw.from ?? null, to: cw.to ?? null, flat: !!cw.flat, sinceClose: !!cw.sinceClose,
+    horizons[w.key] = { available: scores.length >= 2, key: w.key, words: w.words, day, scores, unitPct: cw.unitPct ?? null, from: cw.from ?? null, to: cw.to ?? null, flat: !!cw.flat, sinceClose: !!cw.sinceClose,
       spread: cw.spread ?? null, concentration: cw.concentration ?? null, adjusted: !!cw.adjusted, adjustedNote: cw.adjustedNote ?? null,
       noise: cw.noise ?? null, lead: cw.lead ?? { leader: null, laggard: null, gapTop: null, gapBottom: null }, ...(scores.length >= 2 ? {} : { reason: 'no scores for this window' }) };
   }

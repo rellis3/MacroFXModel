@@ -247,9 +247,11 @@ ${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : st.
     const handle = dock.querySelector('#ad-handle'); if (handle) handle.setAttribute('style', `left:${(f * 100).toFixed(2)}%`);
     const track = dock.querySelector('#asof-track');
     if (track) { track.setAttribute('aria-valuemin', String(from)); track.setAttribute('aria-valuemax', String(to)); track.setAttribute('aria-valuenow', String(Math.round(t ?? now()))); track.setAttribute('aria-valuetext', past || st.preview != null ? C.formatClock(t) : 'Now (live)'); }
-    tab.textContent = past ? `⏱ PAST · ${C.formatClock(A.t ?? now()).replace(' UTC', '')}` : '⏱ LIVE';
+    const shut = !past && doc.documentElement?.dataset?.market === 'closed';
+    tab.textContent = past ? `⏱ PAST · ${C.formatClock(A.t ?? now()).replace(' UTC', '')}` : shut ? '⏱ CLOSED' : '⏱ LIVE';
     tab.className = `asof-tab${past ? ' ad-pastmode' : ''}`;
-    if (chip) { chip.hidden = false; chip.textContent = past ? 'PAST' : 'LIVE'; chip.className = `chip ${past ? 'gold' : 'up'} asof-chip`; chip.setAttribute('title', past ? `Viewing ${C.formatClock(A.t ?? now())}: click to go back to live` : 'Live. Click to show or hide the time bar'); chip.setAttribute('aria-label', past ? 'Past view. Go back to live.' : 'Live. Show or hide the time bar.'); }
+    // markets shut (js/terminal/marketStateView.js stamps <html data-market>): the chip never says LIVE over Thursday's close (site review, 2026-12-27)
+    if (chip) { chip.hidden = false; chip.textContent = past ? 'PAST' : shut ? 'CLOSED' : 'LIVE'; chip.className = `chip ${past || shut ? 'gold' : 'up'} asof-chip`; chip.setAttribute('title', past ? `Viewing ${C.formatClock(A.t ?? now())}: click to go back to live` : shut ? 'Markets are closed: the terminal shows the last prices. Click to show or hide the time bar' : 'Live. Click to show or hide the time bar'); chip.setAttribute('aria-label', past ? 'Past view. Go back to live.' : shut ? 'Markets closed. Show or hide the time bar.' : 'Live. Show or hide the time bar.'); }
     setVar('--asof-dock-h', open ? `${Math.max(64, dock.offsetHeight || 96)}px` : '0px');
   }
   function openDock(on) { st.dockOpen = on; try { ls()?.setItem?.(DOCK_KEY, on ? '1' : '0'); } catch { /* fine */ } updateDock(); if (on) loadHeat(); }
@@ -335,6 +337,7 @@ ${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : st.
   };
   doc.addEventListener('keydown', onKey, true);
   if (chip) chip.addEventListener('click', () => { if (isPast()) goLive(); else openDock(!st.dockOpen); });
+  win.addEventListener?.('marketstate', () => updateDock());   // the Friday close and the Sunday reopen change the chip's word
   pop.addEventListener('input', e => { const t = e.target; if (t?.id === 'asof-scrub') { const sl = pop.querySelector('#asof-scrubl'); if (sl) sl.textContent = C.formatClock(Number(t.value)); } });
   pop.addEventListener('change', e => { const t = e.target; if (t?.id === 'asof-scrub' && A.active) inPlace(Number(t.value)); else if (t?.id === 'asof-scrub') setTime(Number(t.value)); });
 

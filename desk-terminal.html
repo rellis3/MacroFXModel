@@ -171,6 +171,15 @@ td.n{font-family:var(--mono);white-space:nowrap}
 /* ask */
 .fab{position:fixed;right:20px;bottom:20px;z-index:30;cursor:pointer;border:0;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,var(--pur),var(--pur-dk));color:var(--on-acc);font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 10px 30px rgba(var(--purrgb),.4)}
 .fab-mic{right:20px;bottom:76px;width:48px;height:48px;padding:0;font-size:20px;letter-spacing:0;display:grid;place-items:center}
+/* site review 2026-12-27: the labelled button covered the right edge of every board. Above phone width it is a round button that shows its label on hover or
+   focus, and the page keeps a gutter for it where the screen has none (owner only: no one else has the button). */
+@media (min-width:701px){
+  .fab#askbtn{width:48px;height:48px;padding:0;font-size:0;letter-spacing:0;display:grid;place-items:center;white-space:nowrap;overflow:hidden}
+  .fab#askbtn::before{content:"\2726";font-size:18px;line-height:1}
+  .fab#askbtn:hover,.fab#askbtn:focus-visible{width:auto;padding:0 18px;font-size:12px;letter-spacing:.12em}
+  .fab#askbtn:hover::before,.fab#askbtn:focus-visible::before{content:none}
+}
+@media (min-width:701px) and (max-width:1559px){html[data-role="owner"] .wrap{padding-right:76px}}
 .fab-mic.on{box-shadow:0 0 0 4px rgba(var(--purrgb),.45),0 10px 30px rgba(0,0,0,.4);transform:scale(1.08)}
 .mic-tip{position:fixed;right:76px;bottom:84px;z-index:30;max-width:min(320px,70vw);padding:7px 11px;border-radius:10px;background:var(--bg2);border:1px solid var(--line2);color:var(--tx);font:600 12px var(--mono)}
 .mic-tip[hidden]{display:none}

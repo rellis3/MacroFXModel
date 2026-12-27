@@ -15,6 +15,7 @@
  * chain read is peeked (free, cached server-side) and only written when the button is pressed, as on today.html.
  */
 import { ordinal } from './ordinal.js';
+import { boardClosed } from '../marketCalendars.js';
 import * as CB from './chainBoard.js';
 import { setLiveFrozen } from '../macroChain.js';
 import { whatChanged, publishedBiases } from './whatChanged.js';
@@ -850,10 +851,14 @@ globalThis.whatDrivesHtml = whatDrivesHtml;
 const VCH = { right: 'up', wrong: 'dn', push: '', 'no call': '', 'no data': '' };
 const vchip = v => `<span class="chip ${VCH[v] ?? ''}">${h(v ?? '–')}</span>`;
 const pctS = v => (v == null ? '–' : `${Math.round(v * 100)}%`);
-async function drawThesisReality(box, date = null) {
+async function drawThesisReality(box, date = null, auto = false) {
   if (!box) return;
-  const [r, sc] = await Promise.all([getJson(`/api/thesis-reality${date ? `?date=${date}` : ''}`), date ? null : getJson('/api/desk-score')]);
+  const [r, sc] = await Promise.all([getJson(`/api/thesis-reality${date ? `?date=${date}` : ''}`), date && !auto ? null : getJson('/api/desk-score')]);
   const t = r?.tally, d = r?.day;
+  // 25 December and 1 January have no session: the newest day is never one of them by default (site review, 2026-12-27: the panel opened on Christmas Day as a wall of
+  // dashes, called "a counted day"). Picked by hand it still opens, and says the markets were closed.
+  const shutDay = d ? boardClosed(d.date) : null;
+  if (shutDay && !date) { const prev = (r.dates ?? []).filter(x => x < d.date && !boardClosed(x)).at(-1); if (prev) return drawThesisReality(box, prev, true); }
   // scored days with no record yet say so, instead of the list just stopping (review 2026-11-27: the list ended at 24 Nov while 25 and 26 Nov were scored)
   const lastTr = (r?.dates ?? []).at(-1), lastScored = sc?.score?.date ?? null;
   const gapHtml = lastTr && lastScored && lastScored > lastTr ? `<p class="muted" style="font-size:12px;color:var(--gold)">Days scored after ${h(lastTr)} (up to ${h(lastScored)}) have no thesis-vs-reality record yet: the build after the evening score did not finish for them${r?.lastError?.date ? ` (last failure ${h(r.lastError.date)}: ${h(r.lastError.error)})` : ''}. The server catches them up on its next restart.</p>` : '';
@@ -872,7 +877,7 @@ async function drawThesisReality(box, date = null) {
   const cardRow = c => `<tr class="tt-click" data-pair="${h(c.inst)}" tabindex="0"><td class="mono"><b>${h(c.inst)}</b></td><td class="${c.dir > 0 ? 'up' : 'dn'}">${c.dir > 0 ? '▲' : '▼'} ${h(String(c.rating).replace('_', ' ').toLowerCase())}</td><td class="mono">${h(c.grade ? `${c.grade}` : '–')}</td><td class="n mono">${c.size}</td><td class="n mono ${dirCls(c.R)}">${c.R == null ? '–' : sg(c.R)}</td><td class="n mono ${dirCls(c.sizeR)}">${c.sizeR == null ? '–' : sg(c.sizeR, 3)}</td><td>${vchip(c.verdict)}</td><td title="${h(c.invalidation.text ?? '')}${c.invalidation.level != null ? ` · level ${c.invalidation.level}` : ' · no level parsed'}">${c.invalidation.level == null ? '<span class="muted">–</span>' : tick(c.invalidation.touched, c.invalidation.at)}</td><td>${tick(c.p50.reached, c.p50.at)}</td><td>${tick(c.p75.reached, c.p75.at)}</td></tr>`;
   const dates = (r.dates ?? []).slice().reverse();
   box.innerHTML = `<div class="ch"><span class="lbl" title="The forward record of the desk run's OWN paper book (its dissent: its own rating and size per market). It is recorded and scored, and it is not the site's call: the cards show the kept bias system's call.">Morning thesis vs evening reality · the desk's paper record, not the site's call</span><span class="r">${dates.length > 1 ? `<select id="tt-tr-date" aria-label="day">${dates.map(x => `<option ${x === d.date ? 'selected' : ''}>${h(x)}</option>`).join('')}</select>` : `<span class="chip">${h(d.date)}</span>`}</span></div>
-${gapHtml}<div class="muted" style="font-size:12px">${h(d.label)}. Book written ${h(lt2(d.bookAt))} London; ${d.counts ? 'a counted day' : 'not a counted day'}; day score ${d.dayScore == null ? '–' : sg(d.dayScore) + ' u'}. ${h(d.window)}.</div>
+${gapHtml}<div class="muted" style="font-size:12px">${h(d.label)}. Book written ${h(lt2(d.bookAt))} London; ${shutDay ? `markets closed (${h(shutDay.name)}): no session to score` : d.counts ? 'a counted day' : 'not a counted day'}; day score ${d.dayScore == null ? '–' : sg(d.dayScore) + ' u'}. ${h(d.window)}.</div>
 <div class="tt-grid2" style="margin-top:10px">
 <div><div class="lbl">The regime call</div><div class="tt-row"><b>${h(String(d.regime.tone ?? '–').replace('_', '-'))}</b><span class="muted">global ruling conviction ${h(d.regime.conviction ?? '–')}</span>${vchip(d.regime.verdict)}<span class="w">risk basket ${d.regime.realised == null ? '–' : sg(d.regime.realised) + ' u'} (${d.regime.basket} markets)</span></div>
 <div class="lbl" style="margin-top:10px">Strongest and weakest</div>

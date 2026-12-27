@@ -86,9 +86,22 @@ export function titledImpact(impact, title) {
   if (title == null) return { ...im };
   const t = String(title), named = new Set(namedKeys(t));
   const anyCcy = FX_KEYS.some(k => named.has(k)) || OTHER_CCY_RX.test(t);
-  if (!anyCcy) return { ...im };
-  return Object.fromEntries(Object.entries(im).filter(([k]) => !FX_KEYS.includes(k) || named.has(k)));
+  const agrees = ([k, v]) => { const s = statedMove(t, k); return !s || !+v || Math.sign(+v) === s; };   // "Oil slips ..." never carries OIL up
+  if (!anyCcy) return Object.fromEntries(Object.entries(im).filter(agrees));
+  return Object.fromEntries(Object.entries(im).filter(([k]) => !FX_KEYS.includes(k) || named.has(k)).filter(agrees));
 }
+// The move a title itself states for a market: its PRICE word followed at once by a move word ("Oil slips", "gold prices rise", "dollar lower"). Price words
+// only, never an institution ("Fed eases" states no price move), and never half of a pair ("EUR/USD rises" says nothing for USD alone).
+const MOVE_DN = 'slips?|slipped|falls?|fell|drops?|dropped|sinks?|sank|slides?|slid|tumbles?|tumbled|plunges?|plunged|declines?|declined|dips?|dipped|retreats?|retreated|eases?|eased|weakens?|weakened|slumps?|slumped|lower|down';
+const MOVE_UP = 'rises?|rose|jumps?|jumped|gains?|gained|climbs?|climbed|surges?|surged|rall(?:y|ies|ied)|soars?|soared|advances?|advanced|strengthens?|strengthened|firms?|firmed|rebounds?|rebounded|higher|up';
+const PRICE_WORD = {
+  USD: '(?<!\\b(?:canadian|australian|aussie|new zealand|kiwi|hong kong|singapore|taiwan|nz|hk) )dollar|greenback|DXY|USD', EUR: 'euro|EUR', GBP: 'pound|sterling|GBP', JPY: 'yen|JPY',
+  AUD: 'aussie|australian dollar|AUD', NZD: 'kiwi|new zealand dollar|NZD', CAD: 'loonie|canadian dollar|CAD', CHF: 'swiss franc|franc|CHF',
+  EQUITIES: 'stocks|equities|shares|wall street|S&P 500|nasdaq|dow', GOLD: 'gold|bullion|XAU', OIL: 'oil|crude|WTI|brent',
+};
+const MOVE_RX = Object.fromEntries(Object.entries(PRICE_WORD).map(([k, w]) => [k, new RegExp(`(?<![/\\w])(?:${w})(?: prices?| futures)? (?:(${MOVE_UP})|(${MOVE_DN}))\\b`, 'i')]));
+/** +1 when the title says this market rose, -1 when it says it fell, 0 when it states no move for it. */
+export function statedMove(title, key) { const m = MOVE_RX[key]?.exec(String(title ?? '')); return m ? (m[1] ? 1 : -1) : 0; }
 /** A preview, forecast or bank-research piece: no event to react to, so no 5m / 30m verdict. */
 const PREVIEW_RX = /\b(weekly forecast|week ahead|weekly outlook|forecast|preview|outlook|price prediction|technical analysis|what to expect|chart of the (day|week)|elliott wave)\b|\s[–-]\s(MUFG|ING|Commerzbank|Danske|Rabobank|UOB|OCBC|BBH|Scotiabank|SocGen|Société Générale|BofA|Goldman Sachs|Morgan Stanley|Citi|HSBC|Nomura|Wells Fargo|TDS|TD Securities|ANZ|Westpac|NAB|CBA|Credit Agricole|BNP Paribas|Natixis|Deutsche Bank|Barclays|Standard Chartered|Julius Baer|ABN Amro|Nordea|SEB|Swissquote|MUFG Research)\s*$/i;
 export const isPreview = title => PREVIEW_RX.test(String(title ?? ''));

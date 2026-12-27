@@ -1,0 +1,64 @@
+// js/terminal/siteReviewFixes.test.mjs: the step-1 fixes of the 2026-12-27 site review (stop showing wrong things), one test per fault found.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { lastSessionDates, closeLabel } from './liveLayer.js';
+import { titledImpact, statedMove } from '../newsImpact.js';
+import { tidyHeadline } from './newsView.js';
+import { checkText } from '../deskFactCheck.js';
+import { fromCore, describe } from './ccyStrengthRead.js';
+import { readHtml } from './optionsRead.js';
+
+test('price tape on a closed market: the last stored session is looked for on the weekdays before now, newest first', () => {
+  assert.deepEqual(lastSessionDates(Date.parse('2026-12-27T13:00:00Z')), ['2026-12-25', '2026-12-24', '2026-12-23', '2026-12-22'], 'Sunday: Friday first (a holiday, no record), then Thursday');
+  assert.deepEqual(lastSessionDates(Date.parse('2026-12-28T06:00:00Z'), 2), ['2026-12-25', '2026-12-24'], 'Monday before the live layer runs');
+  assert.equal(closeLabel('2026-12-24'), 'THU 24 DEC');
+});
+
+test('news: a read that runs against the move the headline itself states is left out, and the row says why', () => {
+  const oil = 'Oil slips as Trump eases Iran fears, but set for big annual gain - Reuters';
+  assert.equal(statedMove(oil, 'OIL'), -1); assert.equal(statedMove(oil, 'USD'), 0);
+  assert.deepEqual(titledImpact({ OIL: 1, EQUITIES: 1 }, oil), { EQUITIES: 1 });
+  assert.deepEqual(titledImpact({ OIL: -1 }, oil), { OIL: -1 }, 'a read the headline agrees with stays');
+  assert.equal(statedMove('Fed eases as inflation cools', 'USD'), 0, 'an institution acting is not a price move');
+  assert.equal(statedMove('EUR/USD rises to a two-week high', 'USD'), 0, 'half of a pair states nothing for the currency alone');
+  assert.equal(statedMove('Canadian dollar falls after jobs miss', 'USD'), 0); assert.equal(statedMove('Canadian dollar falls after jobs miss', 'CAD'), -1);
+  assert.equal(statedMove('Gold prices rise on haven demand', 'GOLD'), 1);
+  const h = tidyHeadline({ title: oil, read: { impact: { OIL: 1, EQUITIES: 1 } } });
+  assert.deepEqual(h.read.opposed, ['OIL']); assert.deepEqual(h.read.dropped, []); assert.deepEqual(h.read.impact, { EQUITIES: 1 });
+});
+
+test('commentary: a policy gap that is nobody\'s is dropped, also when the sentence\'s subject is the dollar', () => {
+  const facts = { gaps: { EUR: { policy: [-137], y2: [-183.3, -19.2] }, AUD: { policy: [72] } } };
+  const bad = checkText("The euro's two-year yield gap to the US moved 19.2bp against the euro over 20 days while the dollar holds a 71bp policy gap.", { market: 'EURUSD', facts });
+  assert.equal(bad.failed.length, 1); assert.equal(bad.failed[0].rule, 'wrong-number'); assert.match(bad.failed[0].held, /137bp below the Fed/);
+  for (const ok of ['The dollar holds a 137bp policy gap over the euro.', 'The dollar holds a 150bp policy gap.', 'The dollar holds a 125bp policy gap.'])
+    assert.equal(checkText(ok, { market: 'EURUSD', facts }).failed.length, 0, ok);   // the Fed's range is 25bp wide: either bound is a fair reading
+  assert.equal(checkText('The 72bp policy gap favours the Australian dollar.', { market: 'AUDUSD', facts }).failed.length, 0);
+});
+
+test('currency strength on a closed market names the day its window covers, never "today"', () => {
+  const win = (to, extra = {}) => ({ available: true, from: '2026-12-24T00:00:00.000Z', to, unitPct: 0.15, noise: { floor: 0.06, basis: 'm5-bars' }, lead: { leader: null, laggard: 'JPY', gapTop: 0.06, gapBottom: 0.6 }, ...extra });
+  const ccys = Object.fromEntries(['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'].map((c, i) => [c, { today: { score: 1 - i * 0.4, rank: i + 1 }, h1: { score: 0.5 - i * 0.1, rank: i + 1 } }]));
+  const env = (closed, builtAt) => ({ ok: true, builtAt, asOf: '2026-12-24T22:00:00.000Z', data: { closed, windows: { today: win('2026-12-24T22:00:00.000Z'), h1: win('2026-12-24T22:00:00.000Z') }, ccys } });
+  const sun = fromCore(env(true, '2026-12-27T14:00:00.000Z'));
+  assert.equal(sun.horizons.TODAY.words, 'Thu 24 Dec, from 00:00 London to the last price'); assert.equal(sun.horizons['1H'].words, 'the last hour before the close on Thu 24 Dec');
+  assert.match(describe(sun, 'TODAY'), /over Thu 24 Dec/); assert.doesNotMatch(describe(sun, 'TODAY'), /today/);
+  const thu = fromCore(env(false, '2026-12-24T21:30:00.000Z'));
+  assert.equal(thu.horizons.TODAY.words, 'today, since 00:00 London', 'an open market is unchanged'); assert.equal(thu.horizons.TODAY.day, null);
+  assert.equal(fromCore(env(true, '2026-12-24T23:30:00.000Z')).horizons.TODAY.words, 'today, since 00:00 London', 'closed late on the same London day: still today');
+});
+
+test('Options, The read: its grid has a class of its own (it shared .or-grid with OI Replay, whose four-column grid squeezed every second card to a strip)', () => {
+  const html = readHtml([{ n: 1, q: 'q', value: 'v', words: 'w', verdict: 'CONTEXT' }], {});
+  assert.match(html, /class="oprd-grid"/); assert.doesNotMatch(html, /class="or-grid"/);
+  const css = readFileSync(new URL('./terminal-tabs.css', import.meta.url), 'utf8');
+  assert.match(css, /\.oprd-grid\{display:grid/); assert.doesNotMatch(css, /\.or-grid\{/);
+});
+
+test('header: the chip says CLOSED, not LIVE, while the markets are shut; the ask button no longer covers the boards', () => {
+  const clock = readFileSync(new URL('./asofClock.js', import.meta.url), 'utf8');
+  assert.match(clock, /dataset\?\.market === 'closed'/); assert.match(clock, /past \? 'PAST' : shut \? 'CLOSED' : 'LIVE'/); assert.match(clock, /'marketstate'/);
+  const page = readFileSync(new URL('../../desk-terminal.html', import.meta.url), 'utf8');
+  assert.match(page, /\.fab#askbtn\{width:48px;height:48px/); assert.match(page, /html\[data-role="owner"\] \.wrap\{padding-right:76px\}/);
+});

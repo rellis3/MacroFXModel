@@ -10,7 +10,7 @@
  *
  * Pure HTML-string builders, no fetch, no clock (pass `now`). Tested in js/terminal/terminal.test.mjs.
  */
-import { marketKeys, stance as cardStance, TITLE_RX, titledImpact, pairImpacts, capPairs, isPreview } from '../newsImpact.js';
+import { marketKeys, stance as cardStance, TITLE_RX, titledImpact, statedMove, pairImpacts, capPairs, isPreview } from '../newsImpact.js';
 
 export const NEWS_CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
 export const NEWS_ASSETS = ['EQUITIES', 'GOLD', 'OIL'];
@@ -100,7 +100,8 @@ export function tidyHeadline(h, book = null) {
   const im = h.read?.impact;
   if (im && Object.keys(im).length) {
     const kept = titledImpact(im, h.title);
-    out.read = { ...h.read, impact: kept, dropped: Object.keys(im).filter(k => !(k in kept) && +im[k]) };
+    const gone = Object.keys(im).filter(k => !(k in kept) && +im[k]), opposed = gone.filter(k => statedMove(h.title, k) && Math.sign(+im[k]) !== statedMove(h.title, k));
+    out.read = { ...h.read, impact: kept, dropped: gone.filter(k => !opposed.includes(k)), opposed };   // opposed: the read ran against the move the headline itself states
     const bk = book ?? Object.fromEntries((h.pairs ?? []).filter(p => p.card).map(p => [p.inst, p.card]));
     out.pairs = pairImpacts(kept, { book: bk, extra: 3 });
   } else if (h.pairs) out.pairs = capPairs(h.pairs, 3);
@@ -249,7 +250,8 @@ export function reactionHtml(h) {
   return t ? `<div class="nwr">${t}</div>` : '';
 }
 
-const droppedTxt = h => (h?.read?.dropped?.length ? `<span class="chip" title="The analyst also read ${esc(h.read.dropped.map(keyLabel).join(', '))}, which the headline does not name; that part of the read is left out">${esc(h.read.dropped.map(keyLabel).join(', '))} read dropped: not in the headline</span>` : '');
+const droppedTxt = h => (h?.read?.dropped?.length ? `<span class="chip" title="The analyst also read ${esc(h.read.dropped.map(keyLabel).join(', '))}, which the headline does not name; that part of the read is left out">${esc(h.read.dropped.map(keyLabel).join(', '))} read dropped: not in the headline</span>` : '')
+  + (h?.read?.opposed?.length ? `<span class="chip" title="The analyst's read for ${esc(h.read.opposed.map(keyLabel).join(', '))} ran against the move the headline itself states, so it is left out">${esc(h.read.opposed.map(keyLabel).join(', '))} read dropped: against the headline</span>` : '');
 const similarTxt = h => (h?.similar?.length ? `<span class="muted" title="${esc(h.similar.map(x => x.title).join(' | '))}" style="font-size:12px"> · ${h.similar.length} near-identical stor${h.similar.length === 1 ? 'y' : 'ies'} folded in</span>` : '');
 /** One headline row. `printed` = the calendar feed's printed rows (a headline about a print we hold shows it). */
 export function rowHtml(h, { now, printed = null } = {}) {

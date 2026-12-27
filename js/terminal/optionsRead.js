@@ -142,6 +142,6 @@ export function readHtml(cards, { asOf = null } = {}) {
       + `<span class="or-f"><span class="or-t or-${t.tone}">${esc(t.label)}</span></span>`
       + '</button>';
   };
-  return `<div class="or-grid">${cards.map(one).join('')}</div>`
+  return `<div class="oprd-grid">${cards.map(one).join('')}</div>`
     + `<p class="or-foot muted">Six questions in the order OI Lab v2 asks them. Every card says what the Evidence Book found for it: five of the six are readings of the book, not tested claims.${asOf ? ` Book saved ${esc(asOf)}.` : ''}</p>`;
 }

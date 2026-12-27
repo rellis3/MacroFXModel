@@ -123,10 +123,16 @@ function logicIssue(s, ctx) {
 function gapIssue(s, ctx) {
   const G = ctx.facts?.gaps; if (!G) return null;
   for (const m of s.matchAll(/\b(?:(policy)|2y|two-year|2-year)(?: yield)? gap\b[^.;,\d]{0,30}?([+−-]?\d+(?:\.\d+)?) ?bp|\b(\d+(?:\.\d+)?) ?bp (policy|2y|two-year|2-year)(?: yield)? gap\b/gi)) {
-    const raw = (m[2] ?? m[3]).replace(/^[+−-]/, ''), kind = /policy/i.test(m[1] ?? m[4] ?? '') ? 'policy' : 'y2', c = subjectAt(s, m.index) ?? ctx.ccy; if (!c || c === 'USD') continue;
+    const raw = (m[2] ?? m[3]).replace(/^[+−-]/, ''), kind = /policy/i.test(m[1] ?? m[4] ?? '') ? 'policy' : 'y2';
+    // "the dollar holds a 71bp policy gap" on a EUR/USD card: the gap is the other leg's (site review, 2026-12-27: that line passed because its subject was the dollar)
+    const sub = subjectAt(s, m.index) ?? ctx.ccy, L = legs(ctx.market), c = sub && sub !== 'USD' ? sub : L?.includes('USD') ? L.find(x => x !== 'USD') : sub; if (!c || c === 'USD') continue;
     const own = G[c]?.[kind] ?? []; if (!own.length || own.some(v => same(raw, Math.abs(v)))) continue;
     const whose = CCYS.find(x => x !== c && x !== 'USD' && (G[x]?.[kind] ?? []).some(v => same(raw, Math.abs(v))));
     if (whose && !namesIn(s).has(whose)) return { rule: 'wrong-market', found: `a ${raw}bp ${kind === 'policy' ? 'policy' : '2-year'} gap said of ${NAME[c]}`, held: `${raw}bp is ${NAME[whose]}'s` };
+    // a policy gap is one number (the two policy rates): a figure more than 13bp from it (the Fed's range is 25bp wide, so either bound is allowed) is wrong, whoever's it is.
+    // Only when the clause names no other currency of ours: "the 72bp policy gap to Australia" on a euro card is Australia's to be judged on.
+    if (kind === 'policy' && !whose && !own.some(v => Math.abs(Number(raw) - Math.abs(v)) <= 13) && ![...namesIn(s)].some(x => x !== c && x !== 'USD'))
+      return { rule: 'wrong-number', found: `a ${raw}bp policy gap said of ${NAME[c]}`, held: `${NAME[c]}'s policy rate is ${Math.abs(own[0])}bp ${own[0] < 0 ? 'below' : 'above'} the Fed's` };
   }
   return null;
 }
