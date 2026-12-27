@@ -383,6 +383,26 @@
 "Trader": "bm_george"
 }
 },
+"balance-of-payments-terms-of-trade": {
+"hash": "cf7967d7",
+"seconds": 72.8,
+"starts": [
+0.0,
+4.89,
+13.95,
+16.28,
+27.45,
+29.1,
+38.94,
+40.66,
+56.82,
+59.64
+],
+"voices": {
+"Quant": "bf_emma",
+"Trader": "bm_george"
+}
+},
 "bayesian-conjugate-priors": {
 "hash": "54c4d6f3",
 "seconds": 149.6,
@@ -555,6 +575,30 @@
 104.58,
 120.27,
 122.02
+],
+"voices": {
+"Quant": "bf_emma",
+"Trader": "bm_george"
+}
+},
+"carry-trade": {
+"hash": "7db26381",
+"seconds": 112.6,
+"starts": [
+0.0,
+5.94,
+19.13,
+23.26,
+34.96,
+36.61,
+46.58,
+52.14,
+66.07,
+67.9,
+88.28,
+91.02,
+100.46,
+102.6
 ],
 "voices": {
 "Quant": "bf_emma",
@@ -905,6 +949,30 @@
 104.81,
 118.11,
 120.38
+],
+"voices": {
+"Quant": "bf_emma",
+"Trader": "bm_george"
+}
+},
+"cross-currency-basis": {
+"hash": "82f35484",
+"seconds": 120.5,
+"starts": [
+0.0,
+4.49,
+25.89,
+27.67,
+42.7,
+44.86,
+56.12,
+60.8,
+75.4,
+76.84,
+91.61,
+93.34,
+109.18,
+110.98
 ],
 "voices": {
 "Quant": "bf_emma",
@@ -1755,6 +1823,30 @@
 "Trader": "bm_george"
 }
 },
+"fx-intervention": {
+"hash": "4bd76012",
+"seconds": 118.4,
+"starts": [
+0.0,
+6.0,
+11.79,
+15.15,
+29.75,
+33.43,
+49.84,
+51.82,
+63.81,
+67.04,
+84.67,
+86.5,
+109.67,
+111.94
+],
+"voices": {
+"Quant": "bf_emma",
+"Trader": "bm_george"
+}
+},
 "fx-market-basics": {
 "hash": "713cbdd5",
 "seconds": 100.3,
@@ -2191,6 +2283,58 @@
 161.0,
 167.86,
 170.28
+],
+"voices": {
+"Quant": "bf_emma",
+"Trader": "bm_george"
+}
+},
+"implied-vol-smile-skew": {
+"hash": "9ec51aae",
+"seconds": 134.2,
+"starts": [
+0.0,
+8.31,
+16.68,
+21.06,
+34.34,
+37.93,
+46.67,
+48.72,
+62.0,
+65.29,
+78.19,
+80.42,
+93.54,
+96.8,
+113.21,
+117.44,
+125.02,
+127.1
+],
+"voices": {
+"Quant": "bf_emma",
+"Trader": "bm_george"
+}
+},
+"inflation-cpi-pce-data-releases": {
+"hash": "6d1f357c",
+"seconds": 90.4,
+"starts": [
+0.0,
+5.43,
+13.01,
+15.02,
+25.7,
+28.1,
+40.18,
+42.04,
+55.28,
+57.93,
+70.32,
+72.05,
+84.46,
+85.79
 ],
 "voices": {
 "Quant": "bf_emma",
@@ -3275,6 +3419,32 @@
 "Trader": "bm_george"
 }
 },
+"leverage-margin-order-types": {
+"hash": "d73225c1",
+"seconds": 99.0,
+"starts": [
+0.0,
+4.38,
+11.92,
+14.81,
+18.59,
+21.5,
+29.66,
+30.93,
+43.25,
+44.96,
+58.11,
+61.81,
+70.89,
+72.6,
+89.87,
+92.14
+],
+"voices": {
+"Quant": "bf_emma",
+"Trader": "bm_george"
+}
+},
 "limit-order-books": {
 "hash": "6584b442",
 "seconds": 127.8,
@@ -4231,6 +4401,26 @@
 "Trader": "bm_george"
 }
 },
+"positioning-cot-report": {
+"hash": "bbc31269",
+"seconds": 81.7,
+"starts": [
+0.0,
+10.82,
+19.67,
+22.75,
+46.35,
+48.47,
+55.41,
+57.23,
+70.26,
+76.22
+],
+"voices": {
+"Quant": "bf_emma",
+"Trader": "bm_george"
+}
+},
 "primer-correlation-regression": {
 "hash": "b0a3e653",
 "seconds": 141.7,
@@ -4521,6 +4711,32 @@
 "Trader": "bm_george"
 }
 },
+"real-yields-term-premium": {
+"hash": "ce0f0e86",
+"seconds": 116.0,
+"starts": [
+0.0,
+5.17,
+14.46,
+17.73,
+34.38,
+38.61,
+50.8,
+52.63,
+62.49,
+65.12,
+76.4,
+78.45,
+91.67,
+96.09,
+105.76,
+107.46
+],
+"voices": {
+"Quant": "bf_emma",
+"Trader": "bm_george"
+}
+},
 "recurrent-networks-lstm-gru": {
 "hash": "16c27190",
 "seconds": 128.8,
@@ -4693,6 +4909,29 @@
 118.76,
 127.58,
 129.85
+],
+"voices": {
+"Quant": "bf_emma",
+"Trader": "bm_george"
+}
+},
+"risk-on-risk-off-dollar-smile": {
+"hash": "5184b23f",
+"seconds": 94.6,
+"starts": [
+0.0,
+3.93,
+16.36,
+18.61,
+32.85,
+34.65,
+42.4,
+43.77,
+57.41,
+67.81,
+70.36,
+83.51,
+85.59
 ],
 "voices": {
 "Quant": "bf_emma",
@@ -4991,6 +5230,32 @@
 "Trader": "bm_george"
 }
 },
+"stops-volatility-targeting": {
+"hash": "81bc161d",
+"seconds": 93.9,
+"starts": [
+0.0,
+4.25,
+10.6,
+13.15,
+20.94,
+22.74,
+34.95,
+36.39,
+49.2,
+51.56,
+61.44,
+63.71,
+71.91,
+74.84,
+81.81,
+83.14
+],
+"voices": {
+"Quant": "bf_emma",
+"Trader": "bm_george"
+}
+},
 "stress-testing-scenario-analysis": {
 "hash": "c2418dc4",
 "seconds": 145.5,
@@ -5269,6 +5534,32 @@
 118.02,
 136.95,
 138.31
+],
+"voices": {
+"Quant": "bf_emma",
+"Trader": "bm_george"
+}
+},
+"trend-following-momentum": {
+"hash": "658874ac",
+"seconds": 82.5,
+"starts": [
+0.0,
+4.81,
+11.64,
+14.45,
+23.91,
+26.75,
+31.77,
+34.43,
+38.98,
+40.8,
+48.15,
+49.82,
+59.97,
+61.74,
+72.25,
+74.33
 ],
 "voices": {
 "Quant": "bf_emma",
