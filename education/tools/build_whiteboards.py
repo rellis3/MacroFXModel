@@ -111,6 +111,7 @@ def badge_hub(slugs):
 
 # The first row of watch.html: boards someone new can follow, in order (lesson, board, what it answers).
 START = [
+    ('fx-market-basics', 'fxbasics', 'What a currency trade costs, before the price even moves.'),
     ('primer-returns-compounding', 'compounding', 'Why losing half needs more than a half to get back.'),
     ('primer-probability', 'primer_probability', 'What chance looks like when you roll it again and again.'),
     ('loss-aversion-prospect-theory', 'lossav', 'Why losing £100 hurts more than winning £100 feels good.'),

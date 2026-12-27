@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Carry Trade — Theory Lab — MacroFX</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
 <link rel="stylesheet" href="../assets/theory.css">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
@@ -426,6 +427,12 @@
     <div class="tl-eq-chip c2"><code>σ</code><span>the pair's annualised volatility, in percent a year, realised or option-implied</span></div>
   </div>
 
+  <!-- WB:carryunwind:START -->
+  <div class="wb" id="wb-carryunwind" data-title="Up by the stairs, down by the lift">
+    <script type="application/json">{"w":600,"h":720,"intro":"Getting paid every day to hold a position, and the week that takes it all back. Press play, or step through.","steps":[{"cap":"Interest rates differ between countries. Here one bank charges 0.5% a year to borrow its currency, and another pays 4.5% on its own.","do":[{"icon":"lo","name":"bank","x":34,"y":14,"s":0.8,"tone":"amber","label":"borrow at 0.5%","sym":"¥"},{"icon":"you","name":"person","x":260,"y":14,"s":0.8,"tone":"blue","label":"you"},{"icon":"hi","name":"bank","x":500,"y":14,"s":0.8,"tone":"green","label":"earns 4.5%","sym":"A$"}]},{"cap":"Borrow the cheap one, change it, and hold the dear one. You put down $10,000 of your own and hold $50,000 worth: five times your money.","do":[{"icon":"m","name":"cash","x":105,"y":28,"s":0.5,"tone":"amber","sym":"¥"},{"move":"m","x":185,"y":28,"ms":800},{"move":"m","x":420,"y":28,"ms":1200},{"note":"sz","x":300,"y":142,"text":"$10,000 of yours holds $50,000","size":20,"anchor":"middle","tone":"blue"}]},{"cap":"You keep the gap: 4% of $50,000 is $2,000 a year, or about $5.48 every night, if the exchange rate stays still. That is 20% a year on your $10,000.","do":[{"box":"cr","x":160,"y":166,"w":280,"h":64,"text":"the gap pays you","tone":"green","sub":"$5.48 a night","size":20}]},{"cap":"Year after year the small payments add up. After three quiet years: $6,000.","do":[{"chart":"c","x":20,"y":250,"w":560,"h":230,"title":"Your gain on $10,000 ($)","xd":[0,3.6],"yd":[-900,7200],"yt":[[0,"0"],[2000,"2,000"],[6000,"6,000"]],"xt":[[1,"year 1"],[2,"year 2"],[3,"year 3"]],"zero":true,"pl":66,"pr":20},{"series":"up","chart":"c","pts":[[0,0],[1,2000],[2,4000],[3,6000]],"tone":"green","ms":2200}]},{"cap":"Then the exchange rate falls 12% in one week. On $50,000 that is $6,000: three years of income, gone. Up by the stairs, down by the lift.","do":[{"series":"dn","chart":"c","pts":[[3,6000],[3.08,0]],"tone":"red","ms":600},{"dot":"dd","chart":"c","at":[3.08,0],"text":"−$6,000","tone":"red","dx":2,"dy":-16,"anchor":"start"}]},{"cap":"Why so sudden? Many people hold the same trade with borrowed money. To get out, they must all buy back the currency they borrowed. That pushes it up, which forces the next one out.","do":[{"icon":"cw","name":"crowd","x":30,"y":494,"s":0.62,"tone":"red"},{"note":"ex","x":340,"y":526,"text":"everyone must buy back the same currency","size":19,"anchor":"middle","tone":"red"}]},{"cap":"It happened in October 1998. After Russia defaulted and a big hedge fund had to be rescued, people who had borrowed yen rushed out together. The dollar went from 134.54 yen on Monday to 118.85 on Thursday.","do":[{"chart":"y","x":20,"y":562,"w":330,"h":146,"title":"Yen per dollar, October 1998","xd":[5,8.6],"yd":[114,139],"yt":[[134.5,"134.5"],[118.9,"118.9"]],"xt":[[5,"Mon 5"],[8,"Thu 8"]],"pl":58,"pr":16},{"series":"ys","chart":"y","pts":[[5,134.54],[6,131.15],[7,123.97],[8,118.85]],"tone":"red","ms":1500}]},{"cap":"That is 11.7% in three sessions, against a gap paying roughly 5% a year: about 2.3 years of income. The carry is real, and so is this. It is best understood as being paid to carry crash risk.","do":[{"box":"en","x":366,"y":570,"w":218,"h":126,"text":"−11.7% in 3 days\n≈ 2.3 years\nof carry","tone":"red","size":21}]}]}</script>
+  </div>
+  <!-- WB:carryunwind:END -->
+
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: the yen, October 1998</h2>
   <div class="tl-story" id="story-1">
@@ -606,5 +613,6 @@
 <script src="../assets/paths-data.js" defer></script>
 <!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
 <script src="../assets/paths.js" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
 </body>
 </html>

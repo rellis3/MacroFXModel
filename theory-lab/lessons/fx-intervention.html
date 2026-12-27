@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FX Intervention — Theory Lab — MacroFX</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
 <link rel="stylesheet" href="../assets/theory.css">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
@@ -400,6 +401,12 @@
     gives the market, and the more intervention it can demand.
   </p>
 
+  <!-- WB:reserveclock:START -->
+  <div class="wb" id="wb-reserveclock" data-title="One side has a clock">
+    <script type="application/json">{"w":600,"h":720,"intro":"A central bank can fight the market in two directions. Only one of them runs out. Press play, or step through.","steps":[{"cap":"Traders are selling a currency and its price is sinking. The central bank decides to step in and buy it.","do":[{"icon":"cb","name":"bank","x":20,"y":14,"s":0.85,"tone":"blue","label":"central bank","sym":"£"},{"icon":"mk","name":"crowd","x":495,"y":14,"s":0.85,"tone":"red","label":"sellers"}]},{"cap":"To buy its own currency it must pay with somebody else's: dollars or euros it saved up earlier. These are its reserves.","do":[{"box":"rs","x":150,"y":24,"w":250,"h":64,"text":"foreign reserves","tone":"green","sub":"$100bn","size":20}]},{"cap":"Say it has $100bn it can use and must sell $4bn a day to hold the line.","do":[{"icon":"m","name":"cash","x":110,"y":100,"s":0.5,"tone":"green","label":"$4bn a day","sym":"$","lsize":17},{"move":"m","x":440,"y":100,"ms":1500}]},{"cap":"Then there is a clock: 100 ÷ 4 = 25 days. Everyone in the market can do this sum, so they keep selling.","do":[{"chart":"w","x":20,"y":190,"w":272,"h":220,"title":"Holding a weak currency","xd":[0,30],"yd":[0,225],"yt":[[100,"100"],[200,"200"]],"xt":[[0,"0"],[25,"day 25"]],"pl":48,"pr":14},{"series":"ws","chart":"w","pts":[[0,100],[25,0]],"tone":"red","ms":1500},{"dot":"we","chart":"w","at":[25,0],"text":"empty","tone":"red","dx":-4,"dy":-18},{"count":"rs","from":100,"to":0,"dp":0,"pre":"$","suf":"bn","ms":1500}]},{"cap":"Now the other way round. If a currency is too strong, the bank sells its own money, which it can create, and collects foreign money. Its reserves grow. No clock.","do":[{"chart":"s","x":308,"y":190,"w":272,"h":220,"title":"Holding down a strong one","xd":[0,30],"yd":[0,225],"yt":[[100,"100"],[200,"200"]],"xt":[[0,"0"],[25,"day 25"]],"pl":48,"pr":14},{"series":"ss","chart":"s","pts":[[0,100],[25,200]],"tone":"green","ms":1500}]},{"cap":"It can still stop by choice. Switzerland held its franc down this way from 2011, then gave up on 15 January 2015, when it no longer wanted to.","do":[{"note":"ch","x":300,"y":434,"text":"strong side: no limit but willingness","size":20,"anchor":"middle","tone":"green"}]},{"cap":"Now the weak side for real. In 1992 Britain had promised to keep the pound above about 2.78 Deutsche Marks. On the morning of 16 September the Bank of England was buying pounds as fast as they were sold.","do":[{"box":"a","x":20,"y":462,"w":150,"h":70,"text":"morning","tone":"blue","sub":"buy pounds","size":20}]},{"cap":"It was not enough. The government raised interest rates from 10% to 12%, then announced 15% for the next day. The pound did not lift.","do":[{"box":"b","x":208,"y":462,"w":184,"h":70,"text":"midday on","tone":"amber","sub":"10% → 12% → 15%","size":19},{"arrow":["a","b"]}]},{"cap":"That evening Britain left the system. Within a month the pound was more than 10% below its old floor. The Treasury later put the cost at about £3.3 billion.","do":[{"box":"c","x":430,"y":462,"w":150,"h":70,"text":"evening","tone":"red","sub":"out","size":20},{"arrow":["b","c"]},{"note":"co","x":300,"y":566,"text":"cost: about £3.3bn, and the floor went anyway","size":20,"anchor":"middle","tone":"red"}]},{"cap":"So does it work? Often for days or weeks: it can slow a fall and shake out one-sided bets. It rarely turns a trend that interest rates are driving.","do":[{"icon":"sh","name":"shield","x":40,"y":604,"s":0.75,"tone":"purple"},{"note":"en","x":340,"y":646,"text":"buys time; rarely changes direction","size":22,"anchor":"middle","tone":"purple"}]}]}</script>
+  </div>
+  <!-- WB:reserveclock:END -->
+
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: Black Wednesday, 1992</h2>
   <div class="tl-story" id="story-1">
@@ -627,5 +634,6 @@
 <script src="../assets/paths-data.js" defer></script>
 <!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
 <script src="../assets/paths.js" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
 </body>
 </html>
