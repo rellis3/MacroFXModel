@@ -456,7 +456,7 @@
   // Capstones with a workbench page. Volatility and macro are pre-filled from the desk's live board, so they are
   // admin-only: window.TL_DESK sits inside DESK markers, which the server strips for everyone else (and it 404s those
   // two pages for them too). Systems and risk are fill-in calculators with worked defaults, open to every reader.
-  var WORKBENCH = { systems: 'capstone-systems.html', risk: 'capstone-risk.html' };
+  var WORKBENCH = { systems: 'capstone-systems.html', risk: 'capstone-risk.html', trader: 'capstone-trader.html' };
   if (window.TL_DESK) { WORKBENCH.volatility = 'capstone-vol.html'; WORKBENCH.macro = 'capstone-macro.html'; }
   function capHtml(l) {
     var p = l.p, dv = p.deliverable, c = capChecks(p), order = routeOrder(l);

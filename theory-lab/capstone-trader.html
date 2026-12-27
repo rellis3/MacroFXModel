@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your First Trade Plan, on Paper — Capstone — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>
+  /* Local: the workbench's number grid, as-of lines and note boxes. */
+  .cw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+  .cw-field label{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--text2);margin-bottom:4px}
+  .cw-field select{width:100%}
+  .cw-asof{display:block;font-family:'DM Mono',monospace;font-size:10.5px;line-height:1.45;color:var(--text3);margin-top:4px;overflow-wrap:anywhere}
+  .cw-note-label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--purple);margin:14px 0 6px}
+  textarea.cw-note{min-height:84px;resize:vertical;font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.5}
+  .cw-learn{font-size:12px;margin-top:6px}
+  .cw-step .tl-readout{line-height:1.6}
+  .cw-actions{margin:22px 0}
+</style>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="index.html">Theory Lab</a> · <a href="tree.html">Skill tree</a> · Trader Foundations capstone</div>
+  <div class="tl-kicker">Capstone · 🎓 Trader Foundations path</div>
+  <h1 class="tl-title">Your First Trade Plan, on Paper</h1>
+  <p class="tl-dek">One page for one trade you will not place: what you would trade, what it costs, how much you would risk, where you are wrong, and what you will write down afterwards. No money needed.</p>
+  <div class="tl-meta"><span class="tl-status course">CAPSTONE WORKBENCH</span><span>~30 min, then a week of watching</span><span>Your notes stay in this browser</span></div>
+
+  <div class="tl-callout"><strong>How to use it.</strong> Step 1 describes the trade. Every later step reuses those numbers, so change the size or the price and the whole plan follows. The defaults are an illustration, not a suggestion: overwrite them with a pair and a price you looked up yourself. This is a paper exercise. Nothing here is advice to trade, and the arithmetic leaves out overnight financing and slippage.</div>
+
+  <section class="tl-box cw-step" data-step="1">
+    <div class="tl-box-label">Step 1 of 6</div>
+    <h3>Pick one currency pair and work out what a pip is worth and what the spread costs</h3>
+    <p>The <em>quote</em> currency is the second one in the pair: in EUR/USD it is the dollar. A pip is the fourth decimal place for most pairs and the second for pairs quoted in yen. The last box turns pip values into your account's currency: leave it at 1 when the quote currency is your account currency; for USD/JPY in a dollar account it is 1 ÷ the price.</p>
+    <div class="cw-grid"><div class="cw-field"><label for="f-pair">Pair</label><input id="f-pair" class="tl-scratch-input" data-k="pair" data-default="EUR/USD"><span class="cw-asof" data-asof="pair"></span></div><div class="cw-field"><label for="f-px">Price now</label><input id="f-px" class="tl-scratch-input" data-k="px" data-default="1.1000" inputmode="decimal"><span class="cw-asof" data-asof="px"></span></div><div class="cw-field"><label for="f-pip">Pip size</label><select id="f-pip" class="tl-scratch-input" data-k="pip"><option value="0.0001">0.0001 (most pairs)</option><option value="0.01">0.01 (yen pairs)</option></select><span class="cw-asof" data-asof="pip"></span></div><div class="cw-field"><label for="f-units">Size (units of the first currency)</label><input id="f-units" class="tl-scratch-input" data-k="units" data-default="10000" inputmode="decimal"><span class="cw-asof" data-asof="units"></span></div><div class="cw-field"><label for="f-spr">Spread (pips)</label><input id="f-spr" class="tl-scratch-input" data-k="spr" data-default="1" inputmode="decimal"><span class="cw-asof" data-asof="spr"></span></div><div class="cw-field"><label for="f-q">1 unit of quote currency, in your account currency</label><input id="f-q" class="tl-scratch-input" data-k="q" data-default="1" inputmode="decimal"><span class="cw-asof" data-asof="q"></span></div></div>
+    <div class="tl-readout" data-calc="cost"></div>
+    <label class="cw-note-label" for="n-cost">Your sentence</label>
+    <textarea id="n-cost" class="tl-scratch-input cw-note" data-note="cost" placeholder="e.g. At 10,000 units of EUR/USD a pip is worth $1, and I start $1 down because of the spread."></textarea>
+    <div class="cw-learn">Learn it in: <a href="lessons/fx-market-basics.html">Currency Pairs, Pips, Spreads &amp; Sessions</a></div>
+  </section>
+
+  <section class="tl-box cw-step" data-step="2">
+    <div class="tl-box-label">Step 2 of 6</div>
+    <h3>Work out the margin it ties up, and how far price must move before you are closed out</h3>
+    <p>Margin is a deposit the broker holds while the trade is open, not a fee. If losses shrink your account to the stop-out share of that margin, the broker closes the trade for you. Leverage and the stop-out level are set by your broker and your country's rules: look yours up.</p>
+    <div class="cw-grid"><div class="cw-field"><label for="f-acct">Account size</label><input id="f-acct" class="tl-scratch-input" data-k="acct" data-default="5000" inputmode="decimal"><span class="cw-asof" data-asof="acct"></span></div><div class="cw-field"><label for="f-lev">Leverage (30 means 30:1)</label><input id="f-lev" class="tl-scratch-input" data-k="lev" data-default="30" inputmode="decimal"><span class="cw-asof" data-asof="lev"></span></div><div class="cw-field"><label for="f-so">Stop-out level (% of margin)</label><input id="f-so" class="tl-scratch-input" data-k="so" data-default="50" inputmode="decimal"><span class="cw-asof" data-asof="so"></span></div></div>
+    <div class="tl-readout" data-calc="margin"></div>
+    <label class="cw-note-label" for="n-margin">Your sentence</label>
+    <textarea id="n-margin" class="tl-scratch-input cw-note" data-note="margin" placeholder="e.g. The trade ties up $… of my $…. I would be closed out after a move of … pips, which is …% of the price."></textarea>
+    <div class="cw-learn">Learn it in: <a href="lessons/leverage-margin-order-types.html">Leverage, Margin &amp; Order Types</a></div>
+  </section>
+
+  <section class="tl-box cw-step" data-step="3">
+    <div class="tl-box-label">Step 3 of 6</div>
+    <h3>Set the stop from how much the market normally moves, then work the size back from the most you accept losing</h3>
+    <p>ATR (average true range) is the pair's typical daily range in pips: most charting tools show a 14-day ATR. The stop goes a multiple of that away, so ordinary noise does not take you out. The size then follows from the risk you chose, not the other way round. A stop does not guarantee the price you get: on a gap the loss can be larger.</p>
+    <div class="cw-grid"><div class="cw-field"><label for="f-atr">Typical daily range, ATR (pips)</label><input id="f-atr" class="tl-scratch-input" data-k="atr" data-default="80" inputmode="decimal"><span class="cw-asof" data-asof="atr"></span></div><div class="cw-field"><label for="f-mult">Stop distance (multiple of ATR)</label><input id="f-mult" class="tl-scratch-input" data-k="mult" data-default="1.5" inputmode="decimal"><span class="cw-asof" data-asof="mult"></span></div><div class="cw-field"><label for="f-risk">Most you accept losing (% of account)</label><input id="f-risk" class="tl-scratch-input" data-k="risk" data-default="1" inputmode="decimal"><span class="cw-asof" data-asof="risk"></span></div></div>
+    <div class="tl-readout" data-calc="size"></div>
+    <label class="cw-note-label" for="n-size">Your sentence</label>
+    <textarea id="n-size" class="tl-scratch-input cw-note" data-note="size" placeholder="e.g. My stop is … pips away. To lose no more than 1% I can trade … units, so the size I had in mind in step 1 was too big / about right."></textarea>
+    <div class="cw-learn">Learn it in: <a href="lessons/stops-volatility-targeting.html">Stops, Position Size &amp; Volatility Targeting</a> · <a href="lessons/drawdowns-risk-of-ruin.html">Drawdowns &amp; Risk of Ruin</a></div>
+  </section>
+
+  <section class="tl-box cw-step" data-step="4">
+    <div class="tl-box-label">Step 4 of 6</div>
+    <h3>Write down what kind of day it is, and which scheduled release could hit the trade</h3>
+    <p>Look at an economic calendar for the next week. A central-bank decision or an inflation or jobs release for either currency can move the pair by more than your stop in minutes, and spreads widen around it. Name the release, its date and time, and what you will do: hold through it, close before it, or wait until after.</p>
+    <div class="cw-grid"><div class="cw-field"><label for="f-mood">Today's mood</label><select id="f-mood" class="tl-scratch-input" data-k="mood"><option value="not sure">Not sure</option><option value="risk-on">Risk-on (stocks up, havens down)</option><option value="risk-off">Risk-off (stocks down, havens up)</option><option value="mixed">Mixed</option></select><span class="cw-asof" data-asof="mood"></span></div><div class="cw-field"><label for="f-rel">Next release that matters</label><input id="f-rel" class="tl-scratch-input" data-k="rel" placeholder="e.g. US CPI"><span class="cw-asof" data-asof="rel"></span></div><div class="cw-field"><label for="f-relwhen">Its date and time</label><input id="f-relwhen" class="tl-scratch-input" data-k="relwhen" placeholder="e.g. Wed 13:30 London"><span class="cw-asof" data-asof="relwhen"></span></div></div>
+    <label class="cw-note-label" for="n-day">Your sentence</label>
+    <textarea id="n-day" class="tl-scratch-input cw-note" data-note="day" placeholder="e.g. Markets are risk-off today. US CPI is on Wednesday at 13:30 London; I would close before it because a surprise could jump past my stop."></textarea>
+    <div class="cw-learn">Learn it in: <a href="lessons/risk-on-risk-off-dollar-smile.html">Risk-On, Risk-Off &amp; the Dollar Smile</a> · <a href="lessons/inflation-cpi-pce-data-releases.html">Inflation: CPI, PCE &amp; Reading a Data Release</a> · <a href="lessons/central-bank-policy.html">Central Bank Policy</a></div>
+  </section>
+
+  <section class="tl-box cw-step" data-step="5">
+    <div class="tl-box-label">Step 5 of 6</div>
+    <h3>Say why you expect the move, and what would show you are wrong</h3>
+    <p>Name the kind of idea, then set a target. The readout turns stop and target into the share of trades like this that would have to win just to break even. A reason you cannot state in two sentences is not yet a reason. A method is not an edge until it has been tested: this plan is practice at the reasoning, not evidence that the idea works.</p>
+    <div class="cw-grid"><div class="cw-field"><label for="f-dir">Direction</label><select id="f-dir" class="tl-scratch-input" data-k="dir"><option value="buy">Buy (expect the pair to rise)</option><option value="sell">Sell (expect it to fall)</option></select><span class="cw-asof" data-asof="dir"></span></div><div class="cw-field"><label for="f-style">Kind of idea</label><select id="f-style" class="tl-scratch-input" data-k="style"><option value="trend">Trend: it has been moving this way</option><option value="carry">Carry: paid to hold the higher rate</option><option value="view">A view: a release or event</option></select><span class="cw-asof" data-asof="style"></span></div><div class="cw-field"><label for="f-tgt">Target distance (pips)</label><input id="f-tgt" class="tl-scratch-input" data-k="tgt" data-default="180" inputmode="decimal"><span class="cw-asof" data-asof="tgt"></span></div></div>
+    <div class="tl-readout" data-calc="plan"></div>
+    <label class="cw-note-label" for="n-why">Your reason, and what would show you are wrong (other than the stop)</label>
+    <textarea id="n-why" class="tl-scratch-input cw-note" data-note="why" placeholder="e.g. Trend: the pair has closed higher in 8 of the last 10 weeks. I am wrong if it closes back below last week's low, even if my stop has not been hit."></textarea>
+    <div class="cw-learn">Learn it in: <a href="lessons/trend-following-momentum.html">Trend Following &amp; Momentum</a> · <a href="lessons/carry-trade.html">The Carry Trade</a> · <a href="lessons/trade-management-exits.html">Managing the Trade</a></div>
+  </section>
+
+  <section class="tl-box cw-step" data-step="6">
+    <div class="tl-box-label">Step 6 of 6</div>
+    <h3>Follow it for a week, then judge the decision separately from the result</h3>
+    <p>Come back in a week and enter where it ended. A good decision can lose and a bad one can win, so answer the two questions apart: did you follow the plan, and would you make the same plan again knowing only what you knew then?</p>
+    <div class="cw-grid"><div class="cw-field"><label for="f-res">Result after a week (pips, minus for a loss)</label><input id="f-res" class="tl-scratch-input" data-k="res" inputmode="decimal" placeholder="fill in after a week"><span class="cw-asof" data-asof="res"></span></div><div class="cw-field"><label for="f-kept">Did you follow the plan?</label><select id="f-kept" class="tl-scratch-input" data-k="kept"><option value="not yet">Not yet reviewed</option><option value="yes">Yes, all of it</option><option value="partly">Partly</option><option value="no">No</option></select><span class="cw-asof" data-asof="kept"></span></div></div>
+    <div class="tl-readout" data-calc="review"></div>
+    <label class="cw-note-label" for="n-review">Your review: the decision, then the result</label>
+    <textarea id="n-review" class="tl-scratch-input cw-note" data-note="review" placeholder="e.g. Decision: the size and stop were right, but I had not checked the calendar. Result: +0.6 R, mostly luck: the release went my way." style="min-height:140px"></textarea>
+    <div class="cw-learn">Learn it in: <a href="lessons/process-vs-outcome-decision-journals.html">Judge the Decision, Not the Result</a> · <a href="lessons/loss-aversion-prospect-theory.html">Why a Loss Hurts Twice as Much</a> · <a href="lessons/disposition-effect.html">Selling Winners, Holding Losers</a> · <a href="journal.html">Trade journal</a></div>
+  </section>
+
+  <div class="tl-btnrow cw-actions">
+    <button type="button" class="tl-btn active" id="cw-download">⬇ Download as text</button>
+    <button type="button" class="tl-btn" id="cw-clear">Clear my notes</button>
+    <span class="tl-hint">Saved in this browser only. Download to keep a copy or hand it in.</span>
+  </div>
+  <div class="tl-footer-nav"><a href="tree.html#trader/capstone">← Trader Foundations path</a><a href="checklist.html">Pre-trade checklist →</a></div>
+</div>
+<script>
+window.TL_CAPSTONE = {
+  id: 'trader', file: 'first-trade-plan', title: 'Your first trade plan, on paper',
+  calc: function (a) {
+    var pair = a.val('pair') || 'the pair', px = a.num('px'), pip = a.num('pip'), units = a.num('units'), spr = a.num('spr'), q = a.num('q');
+    var ok1 = px > 0 && pip > 0 && units > 0 && spr != null && spr >= 0 && q > 0;
+    if (!ok1) { ['cost', 'margin', 'size', 'plan', 'review'].forEach(function (k) { a.set(k, 'Fill in the price, the size, the spread and the conversion box in step 1 (all above zero).'); }); return; }
+    var pv = units * pip * q, notional = units * px * q, lots = units / 100000;
+    a.set('cost', 'Size: ' + a.fmt(units, 0) + ' units = <b>' + a.fmt(lots, 2) + ' standard lots</b> of ' + pair + ', worth ' + a.fmt(notional, 0) + ' in your account currency' +
+      '<br>One pip = ' + a.fmt(units, 0) + ' × ' + pip + ' × ' + a.fmt(q, 4) + ' = <b>' + a.fmt(pv, 2) + '</b>' +
+      '<br>Cost of the spread = ' + a.fmt(spr, 1) + ' pips × ' + a.fmt(pv, 2) + ' = <b>' + a.fmt(spr * pv, 2) + '</b>: price must move ' + a.fmt(spr, 1) + ' pips your way before you are level');
+
+    var acct = a.num('acct'), lev = a.num('lev'), so = a.num('so'), mg = null;
+    if (acct > 0 && lev > 0 && so != null && so >= 0) {
+      mg = notional / lev;
+      var room = acct - so / 100 * mg, pipsOut = room / pv, pct = 100 * pipsOut * pip / px;
+      a.set('margin', 'Margin tied up = ' + a.fmt(notional, 0) + ' ÷ ' + a.fmt(lev, 0) + ' = <b>' + a.fmt(mg, 2) + '</b> (' + a.fmt(100 * mg / acct, 1) + '% of the account)' +
+        '<br>Real leverage on the account = ' + a.fmt(notional, 0) + ' ÷ ' + a.fmt(acct, 0) + ' = <b>' + a.fmt(notional / acct, 1) + '×</b>' +
+        (mg > acct ? '<br><b>The margin is more than the account: the broker would refuse this size.</b>' :
+          '<br>Closed out when the account falls to ' + a.fmt(so, 0) + '% of margin = ' + a.fmt(so / 100 * mg, 2) + ': a loss of ' + a.fmt(room, 2) + ' = <b>' + a.fmt(pipsOut, 0) + ' pips</b> against you (' + a.fmt(pct, 1) + '% of the price)'));
+    } else a.set('margin', 'Enter the account size, the leverage and the stop-out level.');
+
+    var atr = a.num('atr'), mult = a.num('mult'), risk = a.num('risk'), stop = null;
+    if (acct > 0 && atr > 0 && mult > 0 && risk > 0) {
+      stop = atr * mult;
+      var riskAmt = acct * risk / 100, u = riskAmt / (stop * pip * q), lossNow = stop * pv;
+      a.set('size', 'Stop distance = ' + a.fmt(atr, 0) + ' × ' + a.fmt(mult, 1) + ' = <b>' + a.fmt(stop, 0) + ' pips</b>' +
+        '<br>Most you accept losing = ' + a.fmt(risk, 1) + '% of ' + a.fmt(acct, 0) + ' = <b>' + a.fmt(riskAmt, 2) + '</b>' +
+        '<br>Size that risks exactly that = ' + a.fmt(riskAmt, 2) + ' ÷ (' + a.fmt(stop, 0) + ' pips × ' + a.fmt(pip * q, 6) + ') = <b>' + a.fmt(u, 0) + ' units</b> (' + a.fmt(u / 100000, 2) + ' lots)' +
+        '<br>The size in step 1 would lose ' + a.fmt(lossNow, 2) + ' at the stop = <b>' + a.fmt(100 * lossNow / acct, 1) + '% of the account</b>' +
+        (lossNow > riskAmt * 1.05 ? ': more than you said you accept. Cut the size.' : lossNow < riskAmt * 0.95 ? ': inside your limit.' : ': on your limit.'));
+    } else a.set('size', 'Enter the account size in step 2, then the ATR, the stop multiple and the risk per trade.');
+
+    var tgt = a.num('tgt'), dir = a.val('dir') === 'sell' ? -1 : 1;
+    if (stop && tgt > 0) {
+      var R = tgt / stop, be = 100 / (1 + R), beCost = 100 * (stop + spr) / (stop + tgt);
+      a.set('plan', (dir > 0 ? 'Buy' : 'Sell') + ' ' + pair + ' at ' + a.fmt(px, pip < 0.001 ? 4 : 2) + ' · stop at <b>' + a.fmt(px - dir * stop * pip, pip < 0.001 ? 4 : 2) + '</b> · target at <b>' + a.fmt(px + dir * tgt * pip, pip < 0.001 ? 4 : 2) + '</b>' +
+        '<br>Reward for each unit of risk = ' + a.fmt(tgt, 0) + ' ÷ ' + a.fmt(stop, 0) + ' = <b>' + a.fmt(R, 2) + ' R</b>' +
+        '<br>Share of trades like this that must win to break even = 1 ÷ (1 + ' + a.fmt(R, 2) + ') = <b>' + a.fmt(be, 0) + '%</b>, or ' + a.fmt(beCost, 1) + '% once the spread is paid');
+    } else a.set('plan', 'Finish step 3, then enter a target distance in pips.');
+
+    var res = a.num('res'), kept = a.val('kept');
+    if (res == null) a.set('review', 'Come back after a week and enter the result in pips.');
+    else a.set('review', 'Result: <b>' + a.sgn(res, 0, ' pips') + '</b> = ' + a.sgn(res * pv, 2) + ' at the step 1 size' + (acct > 0 ? ' (' + a.sgn(100 * res * pv / acct, 2, '% of the account') + ')' : '') +
+      (stop ? '<br>In units of the risk you planned: <b>' + a.sgn(res / stop, 2, ' R') + '</b>' : '') +
+      '<br>Followed the plan: <b>' + kept + '</b>. One trade says almost nothing about the idea: judge whether the plan was sound, not whether it paid.');
+  }
+};
+</script>
+<script src="assets/capstone.js"></script>
+<script src="assets/vark.js?v=2" defer></script>
+</body>
+</html>

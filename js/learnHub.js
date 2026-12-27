@@ -30,7 +30,7 @@ const T = '/theory-lab/', DESK = "Uses the desk's own data and verdicts";
 export const ITEMS = [
   // The Theory Lab is one card: its own front page and skill tree pick the route, the lesson and the format (read, slides, watch, class).
   { id: 'lab', level: 1, track: 'start', wide: true, title: 'Theory Lab', blurb: 'Every lesson, from the first idea to the full maths. Follow a route or pick a subject, and go at your own pace.', href: T + 'index.html', on: true, art: 'tree',
-    at: [...['index', 'start', 'watch', 'stories', 'hub', 'tree', 'paths', 'glossary', 'cheatsheet', 'capstone-risk', 'capstone-systems'].map(p => T + p + '.html'), T + 'lessons/'] },
+    at: [...['index', 'start', 'watch', 'stories', 'hub', 'tree', 'paths', 'glossary', 'cheatsheet', 'capstone-risk', 'capstone-systems', 'capstone-trader'].map(p => T + p + '.html'), T + 'lessons/'] },
   // Three sets of lessons, kept apart (owner 2026-12-26; told apart by the slug, js/learnClasses.js). Drawn as rows under the Theory Lab card in Access, not as cards.
   { id: 'classes', card: false, within: 'lab', track: 'start', title: 'Classes', blurb: 'The narrated class beside a Theory Lab lesson. Learners get them without the parts about your own tests.', href: T + 'class.html', at: [T + 'class.html', T + 'class/'], on: true },
   { id: 'own-lessons', card: false, within: 'lab', track: 'start', title: 'Your own lessons', href: T + 'hub.html', at: [], lock: 'From Analysis to Action, and its classes. Yours only' },

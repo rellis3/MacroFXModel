@@ -107,7 +107,7 @@ Details in the style guide (§5.18).
   sits on at least one path. Defined in `assets/paths-data.js`; every lesson
   on a path shows an "On your path" bar (`assets/paths.js`). Checked by
   `node js/lessonPaths.test.mjs`. System Building and Risk & Portfolio have
-  public fill-in workbenches (`capstone-systems.html`, `capstone-risk.html`).
+  public fill-in workbenches (`capstone-systems.html`, `capstone-risk.html`, `capstone-trader.html`).
 - **Teaching four ways (VARK)** — every lesson carries the same idea as a
   summary picture and a term-by-term equation build (visual), a two-voice
   spoken version plus "Quiz me aloud" (aural), the text and self-test
