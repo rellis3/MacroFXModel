@@ -54,7 +54,6 @@
     <div class="tl-picture-label">The whole idea in one picture</div>
     <svg viewBox="0 0 600 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: a grid of 70 dots, one per test run on pure noise, with 4 of them red because they passed p below 0.05 by luck; 70 times 0.05 is 3.5 expected. Right: a curve of the chance of at least one false positive against the number of tests, 1 minus 0.95 to the power m. It is 5% for 1 test, about 64% for 20 tests and 97.2% for 70 tests, flattening towards 100%.">
       <text class="tlp-text" x="36" y="30" font-size="14" font-weight="700">70 tests on pure noise</text>
-[16, 30, 47, 69]
       <circle class="tlp-blue" cx="36" cy="58" r="5" opacity=".45"/>
       <circle class="tlp-blue" cx="56" cy="58" r="5" opacity=".45"/>
       <circle class="tlp-blue" cx="76" cy="58" r="5" opacity=".45"/>
@@ -427,7 +426,7 @@
     share common factors (a correlated, not independent, set of 70 tests), it is probably stricter
     than it needs to be. Benjamini-Hochberg is more forgiving: if, say, your smallest p-value among
     the 70 slices is \(p_{(1)} = 0.0009\), it needs to beat \(\frac{1}{70}(0.10) \approx 0.00143\)
-    to survive at a 10% target FDR — a rank-1 test almost matches Bonferroni's strictness — but a
+    to survive at a 10% target FDR — a rank-1 test is held to nearly Bonferroni's bar (twice as loose here only because the target is 10% where Bonferroni used 5%) — but a
     slice ranked 10th only needs to beat \(\frac{10}{70}(0.10) \approx 0.0143\), roughly 20× more
     lenient than Bonferroni's flat bar for every rank. That staircase is the entire mechanical
     difference between the two corrections.
@@ -763,7 +762,7 @@
     </p>
     <div class="tl-eli5">
       <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-      <p>If seventy people each guess a coin flip's result and one of them happens to guess right ten times in a row, that lucky person isn't secretly psychic — someone in a big enough crowd was always going to get a lucky streak. Picking out the one "winner" after the fact and only telling that person's story, without mentioning the other sixty-nine, is exactly the mistake multiple testing warns against.</p>
+      <p>If seventy people each guess a coin flip's result and one of them happens to guess right five times in a row, that lucky person isn't secretly psychic — in a crowd that size the odds are about nine in ten that somebody gets a streak like that. Picking out the one "winner" after the fact and only telling that person's story, without mentioning the other sixty-nine, is exactly the mistake multiple testing warns against.</p>
     </div>
     <p>
     <strong>Applying Bonferroni honestly to correlated tests and getting nothing.</strong>

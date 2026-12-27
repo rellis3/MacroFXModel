@@ -43,7 +43,7 @@
       <li>For an even-money bet with win probability \(p\), the growth-optimal bet size is \(f^* = 2p - 1\) — bet a fraction of bankroll equal to your edge over 50/50.</li>
       <li>For a continuous return stream with drift \(\mu\) and variance \(\sigma^2\), the same logic gives \(f^* = \mu/\sigma^2\): optimal leverage is edge divided by variance, not volatility.</li>
       <li>Compounding costs you: the geometric growth rate is approximately \(g \approx \mu - \sigma^2/2\) (volatility drag), which is why a bumpy return stream compounds slower than a steady one with the same average return.</li>
-      <li>Overbetting isn't just riskier, it's provably worse — growth rises up to \(f^*\), then falls, hitting zero exactly at \(2f^*\) and going negative beyond it, even though every individual bet still has positive expected value.</li>
+      <li>Overbetting isn't just riskier, it's provably worse — growth rises up to \(f^*\), then falls, hitting zero at about \(2f^*\) and going negative beyond it, even though every individual bet still has positive expected value.</li>
       <li>Worked example in this lesson: \(p=0.55\) gives full Kelly \(f^*=10\%\) of bankroll; half-Kelly (5%) captures ~75% of full Kelly's growth rate while cutting typical drawdown by roughly half or more.</li>
       <li><strong>Real-world episode:</strong> LTCM in 1998 sized tiny convergence edges against variance measured in calm years, at roughly 25 to 1. When Russia defaulted, the spreads widened together, margin calls forced selling, and it lost $1.8 billion of its $4.8 billion capital in August alone. On illustrative numbers, tripling σ cuts \(f^*\) ninefold and turns the same leverage's growth negative.<!-- DESK:START --> Kelly sizing itself is untested on this desk.<!-- DESK:END --></li>
     </ul>
@@ -102,8 +102,8 @@
   <h2>Why this matters</h2>
   <p>
     Every strategy<!-- DESK:START --> in this repo<!-- DESK:END --> eventually produces the same two outputs: a
-    direction (fade or follow, long or short) and a size. Fourteen lessons in
-    this series — dozens of pages of code — are almost entirely about the
+    direction (fade or follow, long or short) and a size. Most lessons in
+    this series are almost entirely about the
     first output. This page is about the second, and it deserves the same
     rigor, because sizing is not a footnote to a strategy — it is a
     mathematical decision with its own optimum, its own failure modes, and
@@ -462,9 +462,9 @@
   </p>
   <div class="tl-solid red">
     <strong>Overbetting isn't just riskier, it's provably worse.</strong>
-    Growth rises with bet size only up to \(f^*\). Bet exactly \(2f^*\) — twice
-    the growth-optimal size — and the drag term exactly cancels the drift
-    term, so the long-run growth rate falls to precisely zero. Bet any larger
+    Growth rises with bet size only up to \(f^*\). Bet \(2f^*\) — twice
+    the growth-optimal size — and in the quadratic approximation the drag term cancels the drift
+    term, so the long-run growth rate falls to zero (for the 55% coin the exact figure is already slightly negative). Bet any larger
     and compounded wealth shrinks toward zero over time, even though every
     single bet in isolation still has positive expected value. The edge never
     changed; only the size did.
@@ -957,7 +957,7 @@
       occasional regime shocks that a plain historical \(\sigma\) understates
       — a reason to size meaningfully below whatever the formula outputs,
       not just to trust the point estimate, and a direct link forward to
-      Extreme Value Theory (the next lesson), which is specifically about
+      <a href="extreme-value-theory.html">Extreme Value Theory</a>, which is specifically about
       quantifying that tail risk the Gaussian approximation here misses.
     </p>
   </div>

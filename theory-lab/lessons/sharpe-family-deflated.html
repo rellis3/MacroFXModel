@@ -43,7 +43,7 @@
       <li>Sharpe = mean excess return ÷ its std. dev., annualized by \(\sqrt{k}\) (not \(k\)) because variance, not std. dev., is what adds linearly across independent periods<!-- DESK:START --> — this is exactly how this project's own Sharpe calculation works<!-- DESK:END -->.</li>
       <li>Sortino swaps in downside deviation (std. dev. computed only over below-MAR periods) so upside wobble stops counting against a strategy<!-- DESK:START --> — matches this project's own Sortino calculation's exact convention (divide by the downside count \(n_d\), not total \(n\))<!-- DESK:END -->.</li>
       <li>Calmar = CAGR ÷ worst peak-to-trough drawdown, a single realized event rather than an average dispersion statistic<!-- DESK:START --> — this project's own Calmar calculation takes both as caller-supplied inputs rather than assuming one definition<!-- DESK:END -->.</li>
-      <li>The Deflated Sharpe Ratio corrects a reported Sharpe for how many variations were tried before it was picked: in the lesson's worked example (\(N=50\) trials, \(\sigma_{SR}=0.66\)), pure luck alone is expected to produce a best-of-50 Sharpe of \(SR_0\approx1.50\), so a reported 1.80 only clears that bar by 0.30 — working out to \(DSR\approx0.82\), not the near-100% a naive zero-benchmark test would claim.</li>
+      <li>The Deflated Sharpe Ratio corrects a reported Sharpe for how many variations were tried before it was picked: in the lesson's worked example (\(N=50\) trials whose Sharpes are spread with \(\sigma_{SR}=0.66\)), the best of 50 is expected to reach \(SR_0\approx1.50\) even if none has an edge, so a reported 1.80 only clears that bar by 0.30 — working out to \(DSR\approx0.82\), not the near-100% a naive zero-benchmark test would claim.</li>
       <!-- DESK:START --><li>This project's own performance-metrics module already ships the Sharpe-honesty pair (a Sharpe standard-error function and a minimum-track-record-length function) that DSR's non-normality correction reuses, and <code>js/backtestStats.js</code> also exports a working <code>deflatedSharpe()</code>, used by several engines and a tradeable-instrument filter; the open risk is the trial count \(N\) fed into it, which is only as honest as the logged search.</li><!-- DESK:END -->
       <li><strong>Real-world episode:</strong> LTCM's smooth, high-return 1995–97 record came from a leveraged short-liquidity book that lost about $4.6 billion in 1998<!-- DESK:START -->; and this desk's own Fibonacci-level system backtest reported a Sharpe of 18.4 and 85.7% wins against 39.6% live, a ratio computed correctly from fills that could not happen<!-- DESK:END -->.</li>
     </ul>
@@ -166,8 +166,8 @@
       were produced. A Sharpe of 1.8 looks identical whether it's the only
       thing you ever tried, or the single winner you kept after testing 50
       variations and discarding the other 49. Those are not the same claim.
-      If you flip 50 coins, one of them will land heads 8 times in a row just
-      from volume — that coin isn't secretly a better coin, and the strategy
+      If 50 people each flip a coin five times, the odds are about four in five that
+      at least one of them gets five heads in a row, just from volume — that coin isn't secretly a better coin, and the strategy
       variation with the best backtested Sharpe out of 50 isn't automatically
       the one with the most real edge. The <strong>Deflated Sharpe
       Ratio</strong> is what happens when you ask, honestly: given how many
@@ -678,9 +678,12 @@
     </p>
     <div class="tl-math">\[ SR_0 \approx 0.66\big[0.4228\times\Phi^{-1}(0.98) + 0.5772\times\Phi^{-1}(0.9926)\big] \approx 0.66\times2.28 \approx 1.50 \]</div>
     <p>
-      That's the expected-by-chance ceiling: with 50 variations tried at this
-      dispersion, pure luck with zero real edge anywhere in the search is
-      expected to produce a best-of-50 Sharpe around <strong>1.50</strong>.
+      That's the expected-by-chance ceiling: with 50 variations whose Sharpes are
+      spread this widely, the best of the 50 is expected to come out around
+      <strong>1.50</strong> even if none of them has a real edge. (The formula uses the spread you
+      observed across the trials. Ten years of daily data on a strategy with no edge would by
+      itself give a spread of only about 0.32, so 0.66 says these variants differ from each other by
+      more than sampling noise, and a tighter search would set a lower bar.)
       The reported 1.80 clears that ceiling by only 0.30 — not by the full
       1.80 it appears to clear if you compare it to zero. Running that gap
       through the full DSR formula, with the track record's own skew and

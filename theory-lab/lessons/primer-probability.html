@@ -540,7 +540,7 @@
         <input type="range" id="clt-n-slider" min="1" max="30" step="1" value="1">
       </div>
     </div>
-    <div class="tl-chart-caption">Not a literal Monte Carlo simulation — the bars are a discretized normal approximation, \(\mathcal{N}(3.5,\, \sigma_{die}^2/n)\), using \(\sigma_{die} \approx 1.708\) from the worked example below. As \(n\) grows the spread narrows in proportion to \(1/\sqrt{n}\) while the shape sharpens from the die's near-uniform flatness (\(n=1\)) toward a tall, narrow bell centered on 3.5 (\(n=30\)) — the same convergence pictured schematically in the three static panels above, now continuous.</div>
+    <div class="tl-chart-caption">Not a literal Monte Carlo simulation — the bars are a discretized normal approximation, \(\mathcal{N}(3.5,\, \sigma_{die}^2/n)\), using \(\sigma_{die} \approx 1.708\) from the worked example below. As \(n\) grows the spread narrows in proportion to \(1/\sqrt{n}\) while the shape sharpens from a wide, low bell (\(n=1\); a real single die is flat, as the first static panel shows, so the approximation is rough there) toward a tall, narrow bell centered on 3.5 (\(n=30\)) — the same convergence pictured schematically in the three static panels above, now continuous.</div>
     <script>
       (function(){
         var SIGMA_DIE = 1.708;
@@ -898,9 +898,9 @@
       centered at \(E[X]\) with variance \(Var(X)/n\), regardless of the
       original distribution's shape. The LLN tells you convergence happens;
       the CLT tells you approximately what the remaining uncertainty around
-      that convergence looks like at a given, finite sample size. Neither
-      promises anything about how close you are at any one specific, small
-      \(n\) — both are statements about the limit as \(n\) grows.
+      that convergence looks like at a given, finite sample size. Both are
+      statements about large \(n\): at a small \(n\) the CLT's bell is only a rough guide, and neither
+      guarantees how close your one sample average is.
     </div>
   </details>
   <details class="tl-quiz">
