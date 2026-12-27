@@ -109,6 +109,14 @@ candle swings (`size0.3` does this). Fibs stacked with other levels. Cause.
 
 ## Amendments
 
+### A1 — 2026-12-27 — POST-HOC (results seen)
+Found by the bug audit. The scored cells are unchanged; this only describes or demotes.
+- Exact ties (mainly the 50% level) are decided by float rounding, in the real data and the coin-toss copies alike. With a tolerance, bounce gaps rise by 0.01 to 0.04 points and
+  their excess over the copies by at most 0.01; turn ratios do not move. Not rerun: the bar is 2 points. New work should compare in ticks. The same applies to `swing-retrace-m1`.
+- `size0.3` records only pullbacks at least 10% deep (as `swing-retrace-m1`), which section 3 did not say. Its reach figures are "of those", not of all legs.
+- Three decomposition cells (30m bounce at 50 and at 88.6, size 0.3 turn at 61.8) survive or not depending on the bootstrap seed: not to be quoted.
+- Bounce counts include 3,096 of 3.94 million candle legs that ended both ways in one minute or were still open.
+
 ## RESULTS
 
 Written to `analysis/output/swing-retrace-timeframes/RESULTS.md`.

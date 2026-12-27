@@ -23,6 +23,20 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'swing-retrace-timeframes-candle', domain: 'price', verdict: 'null', date: '2026-12-27', doc: 'forge/SWING_RETRACE_TIMEFRAMES_PREREG.md', also: ['analysis/output/swing-retrace-timeframes/RESULTS.md'],
+    claim: 'Fibs drawn walk forward from confirmed swing highs and lows on 5-minute, 15-minute, 30-minute, 1-hour or 4-hour candles turn price, or bounce it, more than the depths a few points either side, and some timeframe does it better',
+    result: 'Null, pre-registered, 10 of 10 cells, all powered. 34 markets, 2016-10 to 2026-12-22, 3.9 million legs, followed on 1-minute highs and lows. Turns at fibs over turns expected from neighbouring depths, 5m / 15m / 30m / 1h / 4h: 0.994 / 0.998 / 0.998 / 0.998 / 0.997 against a 1.21 bar (a 1% extra chance of turning), coin-toss copies 0.998 to 0.999. Bounce 10 points back before 10 deeper, fib minus neighbours: +0.07 / +0.17 / +0.12 / +0.11 / +0.22pp against 2pp. No timeframe differs. By the time a 15m to 4h swing is confirmed, price has already passed the 50% level 57 to 59% of the time.',
+    use: 'Do not say fibs work better on a particular chart timeframe. They may be drawn as reference lines. No trade or cost was tested, nor swings a trader picks by judgement.',
+    instruments: ['AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'AUDUSD', 'CADCHF', 'CADJPY', 'CHFJPY', 'DE30', 'EURAUD', 'EURCAD', 'EURCHF', 'EURGBP', 'EURJPY', 'EURNZD', 'EURUSD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPJPY', 'GBPNZD', 'GBPUSD', 'GOLD', 'NQ', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'SPX500', 'UK100', 'US2000', 'US30', 'USDCAD', 'USDCHF', 'USDJPY'],
+  },
+  {
+    id: 'swing-retrace-timeframes-size03', domain: 'price', verdict: 'null', date: '2026-12-27', doc: 'forge/SWING_RETRACE_TIMEFRAMES_PREREG.md', also: ['analysis/output/swing-retrace-timeframes/RESULTS.md'],
+    claim: 'At the swing size that best matches the swings the owner draws by hand (0.3 of a normal day\'s move), pullbacks turn at, or bounce from, fib depths more than the depths a few points either side',
+    result: 'Null, pre-registered, 2 of 2 cells, both powered. 34 markets, 2016-10 to 2026-12-22, 4,271,415 pullbacks at least 10% deep. Turn ratio 0.993 [0.990, 0.997] against a 1.13 bar, coin-toss copies 0.994. Bounce +0.12pp [+0.10, +0.15] against 2pp: larger than the copies (+0.06pp, Holm p < 0.001) but the excess is 0.07 of a point. The size was fitted to where the owner draws swings (75 of 109 points found), not to what price did.',
+    use: 'Do not score a fib depth as a confluence at this swing size either. No trade or cost was tested.',
+    instruments: ['AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'AUDUSD', 'CADCHF', 'CADJPY', 'CHFJPY', 'DE30', 'EURAUD', 'EURCAD', 'EURCHF', 'EURGBP', 'EURJPY', 'EURNZD', 'EURUSD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPJPY', 'GBPNZD', 'GBPUSD', 'GOLD', 'NQ', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'SPX500', 'UK100', 'US2000', 'US30', 'USDCAD', 'USDCHF', 'USDJPY'],
+  },
+  {
     id: 'market-drivers', domain: 'macro', verdict: 'underpowered', date: '2026-12-26', doc: 'forge/MARKET_DRIVERS_PREREG.md', also: ['analysis/output/market-drivers/RESULTS.md'],
     claim: 'Adding a market\'s own driver (oil for USD/CAD, copper for AUD/USD and NZD/USD, the US 10-year real yield for gold and the Nasdaq, the VIX for USD/JPY) explains at least 2 more points of its same-day daily moves, on sessions the fit has not seen, than the 2-year yield, dollar and risk mood alone',
     result: 'Underpowered, pre-registered, 6 cells. Points gained: USD/CAD +3.8 [+1.2, +6.3], AUD/USD +5.1 [+1.2, +9.0] (Holm 0.059), NZD/USD +1.3 [-0.7, +3.2], gold +1.7 [-1.1, +4.5], Nasdaq -0.9 [-2.3, +0.4], USD/JPY -1.4 [-2.7, -0.1]. Bar +2.0. USD/CAD passed the five registered gates and was demoted because its interval reaches below the bar; its gain was +6.5 in 2017-21 and +0.4 since 2022. AUD/USD is positive in all ten years and +3.6 since 2022. Independent audit: two small faults, no verdict word changes.',
@@ -7230,6 +7244,8 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'swing-retrace-timeframes-candle': { n: '122 calendar months (2,134,327 / 947,509 / 511,163 / 266,831 / 74,938 legs)', note: 'MDE 0.01 / 0.02 / 0.03 / 0.04 / 0.09 on the turn ratio vs +0.21; 0.2 / 0.2 / 0.3 / 0.5 / 1.1pp on the bounce vs 2pp' },
+  'swing-retrace-timeframes-size03': { n: '122 calendar months (4,271,415 pullbacks)', note: 'MDE 0.007 on the turn ratio vs +0.13; 0.05pp on the bounce vs 2pp' },
   'market-drivers': { n: '110 / 110 / 110 / 241 / 277 / 260 non-overlapping 21-session windows (USDCAD, AUDUSD, NZDUSD, gold, NQ, USDJPY)', note: 'MDE 4.6 / 7.0 / 3.6 / 5.1 / 2.5 / 2.4 points vs bar 2.0' },
   'market-drivers-usdchf': { n: '255 non-overlapping 21-session windows', note: 'MDE 1.2 points vs bar 2.0' },
   'value-migration-daily-nq-es': { n: '2,706 / 2,283 NQ and 2,708 / 2,254 ES sessions (POC / whole value area)', note: 'MDE 0.077 / 0.083 (NQ) and 0.074 / 0.081 (ES) vs bars 0.08 / 0.09 day-moves' },

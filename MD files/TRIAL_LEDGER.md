@@ -4,21 +4,21 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-26.
+Generated 2026-12-27.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **900** |
+| claims tested (validated + null + underpowered) | **902** |
 | validated | 218 |
-| null | 383 |
+| null | 385 |
 | underpowered | 299 |
 | context (base rates, descriptions: not counted as tests) | 128 |
-| pre-registrations with no banked verdict (below) | 33 |
+| pre-registrations with no banked verdict (below) | 34 |
 
-**What the count says (Lesson 02 §05).** If none of the 900 claims were real, tests at the usual 5% size would still pass
-about **45** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 902 claims were real, tests at the usual 5% size would still pass
+about **45.1** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
 **roughly 45 of the 218 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -1055,6 +1055,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-25 | snr-state-rules-quarter | price | underpowered | forge/SNR_STATE_PREREG.md |
 | 2026-12-26 | market-drivers | macro | underpowered | forge/MARKET_DRIVERS_PREREG.md |
 | 2026-12-26 | market-drivers-usdchf | macro | null | forge/MARKET_DRIVERS_PREREG.md |
+| 2026-12-27 | swing-retrace-timeframes-candle | price | null | forge/SWING_RETRACE_TIMEFRAMES_PREREG.md |
+| 2026-12-27 | swing-retrace-timeframes-size03 | price | null | forge/SWING_RETRACE_TIMEFRAMES_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -1082,6 +1084,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/RESIDUAL_FX8_FORWARD_PREREG.md`: residual-fx8-forward — does the frozen FX8 residual threshold book keep its edge on new data?
 - `forge/RULE_A_BOOK_FORWARD_PREREG.md`: rule-a-book-forward: forward record of rule A on the chosen lines, alongside the portfolio book, as one combin
 - `forge/RUSSELL_FED_PATH_LEAD_PREREG.md`: russell-fed-path-lead — does the Russell 2000's relative return lead the fed path, or only move with it?
+- `forge/SAME_DAY_IV_RANGE_FORWARD_PREREG.md`: same-day-iv-range-forward — does the price of an option expiring today improve today's range forecast, once we
 - `forge/SIGNAL_JOURNAL_PREREG.md`: Signal Journal — live alerts with stated odds, tracked forward (Lesson 01 card 10, Lesson 16)
 - `forge/SNR_STATE_DRIVERS_FORWARD_PREREG.md`: snr-state-drivers-forward: does the driver state still carry over on data that did not exist when it was froze
 - `forge/SPREAD_SLOPE_FX_PREREG.md`: spread-slope-fx — Does the yield spread move the currency only when hedging the bond trade is unattractive?

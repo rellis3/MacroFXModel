@@ -1,0 +1,32 @@
+{
+ "points": 109,
+ "pullbacks": 77,
+ "under_100": 40,
+ "depth_quartiles": [
+  42.4,
+  57.3,
+  68.0
+ ],
+ "within_1.5": {
+  "at_fibs": 0.1,
+  "same_fibs_shifted_mean": 0.2287375,
+  "shifted_95pct": [
+   0.075,
+   0.45
+  ]
+ },
+ "within_3": {
+  "at_fibs": 0.25,
+  "same_fibs_shifted_mean": 0.4382,
+  "shifted_95pct": [
+   0.225,
+   0.65
+  ]
+ },
+ "by_market": {
+  "GOLD": 15,
+  "NQ": 35,
+  "SPX500": 27,
+  "EURUSD": 0
+ }
+}

@@ -5675,6 +5675,43 @@
    ]
   },
   {
+   "id": "swing-retrace-timeframes",
+   "programme": "Levels",
+   "column": "done",
+   "verdict": "null",
+   "title": "Fibs from 5-minute to 4-hour candle swings, and at the owner's own swing size",
+   "theory": "Fibs pulled on swing highs and lows from the right chart timeframe hold better.",
+   "why": "Owner 26 Dec: would 15-minute or 30-minute candles reach and hold fib levels better? Earlier runs picked swings by size, not from candles.",
+   "objective": "On 34 markets, 2016 to 2026, walk forward: do pullbacks turn at or bounce from fibs more than at levels beside them, on any of five timeframes or at the 0.3 swing size?",
+   "steps": [
+    {
+     "t": "Pass marks registered before any outcome",
+     "done": true
+    },
+    {
+     "t": "Run on 34 markets",
+     "done": true
+    },
+    {
+     "t": "Bug audit and bank",
+     "done": true
+    }
+   ],
+   "outcome": "Did not work. 8 million pullbacks. No timeframe is better: price turns at fibs as often as at the levels beside them on all five charts and at the 0.3 size, and bounces at most 0.2 points more often (bar was 2). By the time a 15-minute to 4-hour swing is confirmed, price has already passed the 50% level more than half the time. No trade was tested.",
+   "next": "",
+   "decision": "",
+   "log": [
+    {
+     "date": "2026-12-26",
+     "t": "Registered (774abe82c), then run"
+    },
+    {
+     "date": "2026-12-27",
+     "t": "Audited and banked: 12 of 12 cells null"
+    }
+   ]
+  },
+  {
    "id": "swing-retrace-m1",
    "programme": "Levels",
    "column": "done",

@@ -24,6 +24,8 @@ export const EVIDENCE_PLAIN = {
   "profile-levels-suite-size": "the hour after price reaches the most-traded price of the day or week before, or the edge of where most trading happened, is bigger or smaller than after an ordinary price",
   "profile-levels-suite-drift": "a day after price reaches the most-traded price of the day or week before, or the edge of where most trading happened, it has drifted a particular way",
   "profile-levels-suite-eighty": "when a market opens outside the range where most of the previous day was traded and then settles back inside it, price goes on to cross to the other side of that range",
+  "swing-retrace-timeframes-candle": "Fibonacci levels work better when the swing is picked from a particular chart, from five-minute candles up to four-hour candles",
+  "swing-retrace-timeframes-size03": "on small swings, the size a person tends to draw by hand, a pullback turns or bounces at the well-known Fibonacci depths more often than at the depths just beside them",
   "swing-retrace-m1-wick": "counting every one-minute spike, a pullback inside a swing turns or bounces at the well-known Fibonacci depths more often than at the depths just beside them",
   "swing-retrace-m1-state": "once price has pulled back a given share of a swing, measured minute by minute, how the move got there improves the odds of a new extreme beyond knowing the depth alone",
   "swing-retrace-m1-cluster": "prices where Fibonacci levels from several different swings agree mark turning points, or get a bounce on the first touch, more often than the same levels moved a little way off",

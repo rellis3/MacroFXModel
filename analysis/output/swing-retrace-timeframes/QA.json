@@ -1,0 +1,59 @@
+{
+  "id": "swing-retrace-timeframes",
+  "at": "2026-12-27T00:23:12.882Z",
+  "outcomes": [
+    {
+      "code": "MISALIGNED",
+      "detail": "scored data runs past the lockbox cut 2026-08-21 (dataEnd)",
+      "numbers": {
+        "latest": "2026-12-22",
+        "lockbox": "2026-08-21"
+      },
+      "kind": "mechanical",
+      "blocks": [],
+      "exemption": "owner rule \"analysis shows all data\" (2026-12-02, repeated 2026-12-03 \"never cap analysis at Aug again\"): descriptive analysis for an information layer, run to the end of the data"
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "prereg declares a QA exemption this pass cannot read: no",
+    "MISALIGNED is exempted by the prereg: owner rule \"analysis shows all data\" (2026-12-02, repeated 2026-12-03 \"never cap analysis at Aug again\"): descriptive analysis for an information layer, run to the end of the data"
+  ],
+  "inputs": {
+    "prereg": "forge/SWING_RETRACE_TIMEFRAMES_PREREG.md",
+    "preregRegistered": "2026-12-26",
+    "preregFirstCommit": {
+      "sha": "774abe82",
+      "date": "2026-12-26T23:36:11Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/swing-retrace-timeframes/results.json",
+    "resultsMd": "analysis/output/swing-retrace-timeframes/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-26T23:38:15+00:00",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "NULL",
+    "verdictSource": "RESULTS.md verdict heading",
+    "seed": 20261226,
+    "B": 2000,
+    "blocks": 12,
+    "bar": 0.999,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.999,
+    "registeredMdeProse": "MDE = 3.8",
+    "controls": [
+      "above_control"
+    ],
+    "splits": [
+      "halves",
+      "halves_null"
+    ],
+    "latestScoredDate": {
+      "key": "dataEnd",
+      "date": "2026-12-22"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}
