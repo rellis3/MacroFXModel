@@ -638,12 +638,13 @@
   <!-- DESK:END -->
 
   <!-- DESK:START -->
-  <div class="tl-verdict validated" data-evidence="surprise-size" data-evidence-date="2026-09-17">
-    <span class="tl-verdict-tag">Desk test: held up</span>
-    <span><strong>surprise-size: the size of a surprise widens the session, and says nothing about direction.</strong>
-    For rate decisions: EUR/USD <strong>+0.38 ATR</strong> on the day and <strong>+0.51</strong> on big surprises,
-    GBP/USD +0.38 the session after, USD/JPY +0.24. The ledger's own use: scale the expected range, never a
-    direction.</span>
+  <div class="tl-verdict underpowered" data-evidence="surprise-size" data-evidence-date="2026-09-17">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>surprise-size: decision days run wider, but a bigger surprise meaning a wider session is not shown.</strong>
+    Re-run 2026-11-28 within release sessions only (54 family × pair cells, Holm across all): 0 of 54 pass. Largest:
+    CPI EUR/USD next session <strong>+0.077 ATR per unit of surprise [+0.025, +0.131]</strong>, t 2.94. The separate
+    fact that release days run wider than ordinary days is not in question (rate decisions: EUR/USD +0.38 ATR on the
+    day). Range only, never a direction.</span>
   </div>
   <!-- DESK:END -->
 
@@ -660,7 +661,7 @@
   <!-- DESK:START -->
   <div class="tl-verdict null" data-evidence="priced-in" data-evidence-date="2026-09-17">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>priced-in: prior repricing does not make decision day calmer.</strong> 85 FOMC decision days since
+    <span><strong>priced-in: as run, prior repricing did not make decision day calmer. Banked null, then reopened by a code audit (2026-10-31: the lead-up window included the decision-day move), so not settled.</strong> 85 FOMC decision days since
     2016. Decision-day range is about <strong>1.3 ATR</strong> on EUR/USD, USD/JPY, gold and SPX500 whether the prior
     20-session move in the 2-year was in the bottom tercile (&lt;5bp) or the top (&gt;16bp). Differences −0.11 to
     +0.07, intervals across zero.</span>
@@ -671,9 +672,9 @@
 
   <!-- DESK:START -->
   <p>
-    Read together: the surprise is real and it moves the <em>range</em>, which is this lesson's claim. What the
-    surprise or the tone does <em>not</em> give you, on this desk's data, is the next day's direction, and "it was
-    already priced" did not make a Fed day any quieter.
+    Read together: decision days run wider than ordinary days. Whether a <em>bigger</em> surprise means a wider day is
+    too small to tell on this desk's data, the tone gives no next-day direction, and "it was already priced" did not
+    make a Fed day quieter as run (that test is reopened, not settled).
   </p>
   <!-- DESK:END -->
 

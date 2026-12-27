@@ -44,8 +44,8 @@
       <li>Worked example: \(r^{*}=2\%\), \(\pi=3\%\), \(\pi^{*}=2\%\), output gap \(=+1\%\), \(a=b=0.5\) → \(i = 2+3+0.5(1)+0.5(1) = 6\%\).</li>
       <li>What traders actually watch isn't the level of \(i\) itself but the gap between the Taylor-implied rate and the actual policy rate.</li>
       <li>"Behind the curve" means actual policy sits below the implied rate (looser than the data justify, hawkish-repricing risk); "ahead of the curve" means actual policy sits above it (tighter than justified, cut risk).</li>
-      <!-- DESK:START --><li>This repo has no Taylor-Rule calculator built yet — this lesson is the theory behind the existing yield-spread notes, not a shipped tool.</li><!-- DESK:END -->
-      <li><strong>Real-world episode:</strong> in 2021 the Fed held 0–0.25% and called inflation "transitory" while the rule, on this lesson's coefficients, pointed to several percentage points higher. The gap stayed open for a year, then closed with 75bp hikes and a 20-year-high dollar.<!-- DESK:START --> The Taylor gap as a signal is untested here, and the yields-lead-FX step is <code>yields-to-fx-direction</code>, banked NULL and reopened by a code audit (2026-10-31: lag over-applied, FX dates a day off), so not settled.<!-- DESK:END --></li>
+      <!-- DESK:START --><li>The desk terminal has a Taylor-rule board. It sets the Fed's neutral real rate \(r^{*}\) at 1.0, where this lesson uses Taylor's original 2, so its implied rates sit a point below the worked examples here.</li><!-- DESK:END -->
+      <li><strong>Real-world episode:</strong> in 2021 the Fed held 0–0.25% and called inflation "transitory" while the rule, on this lesson's coefficients, pointed to several percentage points higher. The gap stayed open for a year, then closed with 75bp hikes and a 20-year-high dollar.<!-- DESK:START --> The Taylor gap as a signal is untested here, and the yields-lead-FX step is <code>yields-to-fx-direction</code>: NULL, and still null when re-run on 2026-11-28 with the audit's two faults fixed.<!-- DESK:END --></li>
     </ul>
   </div>
 
@@ -702,10 +702,12 @@
   <!-- DESK:END -->
 
   <!-- DESK:START -->
-  <div class="tl-verdict null" data-evidence="yields-to-fx-direction" data-evidence-date="2026-08-23">
+  <div class="tl-verdict null" data-evidence="yields-to-fx-direction" data-evidence-date="2026-11-28">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>yields-to-fx-direction: a yield move does not tell you where the pair goes next.</strong> Forward
-    coupling is null; the relationship is real only in the same bar. The scenario's step 5, from "the front end
+    <span><strong>yields-to-fx-direction: a yield move does not tell you where the pair goes next.</strong> Re-run
+    2026-11-28 after an audit fixed an over-applied lag and FX dates a day late: 8 of 378 FX cells survive against
+    about 19 expected by luck, so below chance. The relationship is real only in the same bar (USD/JPY against the
+    10-year, +0.50). The scenario's step 5, from "the front end
     reprices" to "lean long the currency", is the step this null covers. Rates and FX move together; one does not
     lead the other on this desk's data.</span>
   </div>
@@ -738,7 +740,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Both gaps can reinforce or offset.</strong> In the worked example, a hot inflation gap and a positive output gap both add tightening (neutral 4% → 6%, with the higher inflation level in the baseline adding the rest); they can just as easily pull in opposite directions.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>What moves markets is the GAP, not the level.</strong> Traders watch \(i_{\text{implied}} - i_{\text{actual}}\) — a measure of unresolved policy pressure, not the rule's raw output in isolation.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>"Behind the curve" vs. "ahead of the curve."</strong> Actual policy below the implied rate signals more tightening still needed (hawkish-repricing risk); above it signals cut risk.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This repo has no Taylor-Rule calculator built yet.</strong> This lesson is the theory behind the existing yield-spread notes — a natural, currently-missing companion piece, not a shipped tool.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The desk's Taylor-rule board uses a different \(r^{*}\).</strong> It sets the Fed's neutral real rate at 1.0, where this lesson uses Taylor's original 2, so its implied rates sit a point below the worked examples here.</span></div><!-- DESK:END -->
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>\(r^{*}\) and the output gap are estimates, not observed facts.</strong> Different proxies can shift the implied rate by a full percentage point or more from the same CPI print.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A wide gap is not a dated forecast.</strong> The Fed itself publishes several competing reference rules — real deviations from any one of them can persist for years before correcting.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>2021–22: the gap was right about direction and silent on timing.</strong> It sat open for about a year before the first hike.<!-- DESK:START --> The Taylor gap as an FX signal is untested here, and the desk found no forward link from a yield move to FX direction.<!-- DESK:END --></span></div>

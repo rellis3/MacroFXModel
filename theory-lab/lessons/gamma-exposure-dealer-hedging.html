@@ -19,7 +19,7 @@
   <h1 class="tl-title">Gamma Exposure &amp; Dealer Hedging Flows</h1>
   <p class="tl-dek">Gamma is a second derivative of an option-pricing formula — but aggregated across an entire open-interest book, it becomes a real, mechanical forecast of how much buying or selling pressure dealer hedging will inject into a market, and where that pressure runs out.</p>
   <div class="tl-meta">
-    <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested in this repo<!-- DESK:END --></span>
+    <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
     <span>~33 min read</span>
     <span>Prereqs: Black-Scholes-Merton Option Pricing</span>
   </div>
@@ -44,7 +44,7 @@
       <li>Short dealer gamma means hedging flow has the <strong>same</strong> sign as the price move (buy as it rises, sell as it falls) — destabilizing. Long dealer gamma means hedging flow has the <strong>opposite</strong> sign — stabilizing, mean-reverting.</li>
       <li>The worked example shows ATM gamma roughly doubling from 30 to 7 days to expiry, then more than doubling again into the final day — the numeric substance behind "gamma effects intensify near expiry."</li>
       <li>A call "wall" holds when dealers are long gamma there (the standard convention: customers overwrote the calls), because their hedging sells into the rally hardest right around the strike. Where customers <em>bought</em> the calls and dealers are short them, the same strike's hedging buys hardest around the strike instead — fuel for a squeeze.</li>
-      <li><strong>Real-world episode:</strong> on 5 February 2018 inverse-VIX products, short gamma by their own daily rebalancing rule, had to buy VIX futures into a VIX jump of about 115%. XIV lost more than 90% and was terminated.<!-- DESK:START --> Tested here (<code>gex-range-es</code>, validated on NQ and ES): short-gamma days are only ordinary (~1.02× a Brownian baseline), long-gamma days are quiet (~0.85×). Range only, no direction, nothing on FX.<!-- DESK:END --></li>
+      <li><strong>Real-world episode:</strong> on 5 February 2018 inverse-VIX products, short gamma by their own daily rebalancing rule, had to buy VIX futures into a VIX jump of about 115%. XIV lost more than 90% and was terminated.<!-- DESK:START --> Tested here (<code>gex-range-es</code>, NQ and ES): short-gamma days run wider than a same-vol random walk and long-gamma days quieter, with about half the gap explained by recent falls. Range only, no direction, nothing on FX. The numbers are in the desk box below.<!-- DESK:END --></li>
     </ul>
   </div>
 
@@ -793,8 +793,8 @@
     The same ledger entry adds two limits that matter for anyone reading a GEX chart. It <strong>does not generalise to
     FX</strong>, and it <strong>carries no direction</strong>: the adjacent "walls are magnets" test was falsified at
     48.8% out-of-sample against a 49.9% placebo. So the honest sentence on a long-gamma day is "quieter than a
-    vol-matched baseline", and on a short-gamma day it is "ordinary", not "breakout risk". (This lesson's status badge
-    predates that test.) February 2018 does not contradict it. That was not an ordinary short-gamma day; it was a
+    vol-matched baseline", and on a short-gamma day it is "somewhat wider, partly because it follows a fall", not
+    "breakout risk". February 2018 does not contradict it. That was not an ordinary short-gamma day; it was a
     rulebook forcing a whole market's worth of same-sign hedging into one window.
   </p>
   <!-- DESK:END -->

@@ -314,7 +314,7 @@
         <div class="sl-callout-label">A benchmark, not a binding rule</div>
         <p>Real committees weigh dual mandates, financial stability, forward-guidance credibility, and the effective lower bound — none of which the formula knows about. Actual policy rates routinely sit away from whatever a plugged-in Taylor Rule spits out for years at a time before correcting. A wide gap says pressure is building; it isn't a dated forecast of the next decision.</p>
       </div>
-      <!-- DESK:START --><p class="sl-p">A checked claim, for this repo specifically: as of this lesson, MacroFXModel has no standalone Taylor Rule calculator wired into any trading system, bot, or backtest — a search of the codebase outside Theory Lab turns up nothing. This visual guide's own calculator, like the full lesson's, is a teaching tool, not a shipped signal.</p><!-- DESK:END -->
+      <!-- DESK:START --><p class="sl-p">On the desk: the desk terminal has a Taylor-rule board. It sets the Fed's neutral real rate at 1.0, where this deck uses Taylor's original 2, so its implied rates sit a point below the numbers here. No trading system, bot or backtest uses either.</p><!-- DESK:END -->
     </section>
 
     <section class="sl-slide" data-slide="13">
@@ -348,9 +348,9 @@
       </div>
       <!-- DESK:END -->
       <!-- DESK:START -->
-      <div class="sl-stamp null" data-evidence="yields-to-fx-direction" data-evidence-date="2026-08-23">
+      <div class="sl-stamp null" data-evidence="yields-to-fx-direction" data-evidence-date="2026-11-28">
         <span class="sl-stamp-tag">Desk test: nothing found</span>
-        <span><strong>yields-to-fx-direction:</strong> forward coupling null; the relationship is real only in the same bar. The "front end reprices, so lean long the currency" step has no lead on this desk's data.</span>
+        <span><strong>yields-to-fx-direction:</strong> forward coupling null, and still null when re-run 2026-11-28 with the audit's faults fixed (8 of 378 FX cells against about 19 by luck); the relationship is real only in the same bar. The "front end reprices, so lean long the currency" step has no lead on this desk's data.</span>
       </div>
       <!-- DESK:END -->
       <div class="sl-callout purple">
@@ -440,7 +440,7 @@
         <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>What moves markets is the gap — i_implied − i_actual — not the rule's raw level. Behind the curve signals unfinished tightening; ahead of the curve signals cut risk.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>r*, the output gap, and even the coefficients a and b are estimates and choices, not universal constants — state them before quoting a number.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">06</div><p>A wide Taylor gap is a measure of unresolved pressure, not a dated forecast of the next policy meeting — real deviations can persist for years.</p></div>
-        <div class="sl-recap-row"><div class="sl-recap-num">07</div><p>It actually happened, 2021–22: the Taylor gap sat several points wide for a year while the Fed called inflation transitory, then closed with 75bp hikes. Direction right, timing silent.<!-- DESK:START --> The Taylor gap is untested here; yields-to-fx-direction was banked NULL, then reopened by a code audit: not settled.<!-- DESK:END --></p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">07</div><p>It actually happened, 2021–22: the Taylor gap sat several points wide for a year while the Fed called inflation transitory, then closed with 75bp hikes. Direction right, timing silent.<!-- DESK:START --> The Taylor gap is untested here; yields-to-fx-direction is NULL, re-run 2026-11-28 after an audit and unchanged.<!-- DESK:END --></p></div>
       </div>
       <div class="sl-callout" style="background:var(--green-bg);border-color:var(--green-bd)">
         <div class="sl-callout-label" style="color:var(--green)">What this now lets you do</div>

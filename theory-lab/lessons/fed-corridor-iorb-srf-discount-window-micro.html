@@ -273,13 +273,13 @@
       <!-- DESK:START -->
       <div class="sl-stamp null" data-evidence="funding-stress" data-evidence-date="2026-10-02">
         <span class="sl-stamp-tag">Desk test: nothing found</span>
-        <span><strong>funding-stress, SOFR over the floor:</strong> month-end excluded, only 15 episodes (untestable). <strong>12 of 15 fall on the 14th–18th</strong> of a month: the mid-month chain.</span>
+        <span><strong>funding-stress, SOFR over the floor (reopened by a code audit 2026-10-31, not settled):</strong> as run, month-end excluded, only 15 episodes (untestable). <strong>12 of 15 fall on the 14th–18th</strong> of a month: the mid-month chain.</span>
       </div>
       <!-- DESK:END -->
       <!-- DESK:START -->
       <div class="sl-stamp null">
         <span class="sl-stamp-tag">Desk test: nothing found</span>
-        <span><strong>funding-stress, SRF drawn:</strong> 21 episodes. SPX500 <strong>−0.561 ATR [−0.984, −0.181]</strong>: a <em>calmer</em> tape, not a wider one. EUR/USD and USD/JPY null. The SRF is drawn on <strong>667 of 2,123 sessions (31%)</strong>.</span>
+        <span><strong>funding-stress, SRF drawn (reopened, not settled):</strong> as run, 21 episodes. SPX500 <strong>−0.561 ATR [−0.984, −0.181]</strong>: a <em>calmer</em> tape, not a wider one. EUR/USD and USD/JPY null. The audit found the "drawn" series was mostly $1–2 million test operations, so this awaits the re-run.</span>
       </div>
       <!-- DESK:END -->
       <!-- DESK:START -->
@@ -305,7 +305,7 @@
       </div>
       <div class="sl-callout amber">
         <div class="sl-callout-label">Common pitfalls</div>
-        <p><strong>Reading SRF usage as an alarm</strong>: it's drawn on about a third of sessions. <strong>Forgetting the calendar</strong>: a jump on the 15th or at quarter-end is the null hypothesis. <strong>Treating the ceiling as hard</strong>: SOFR can print a few bp above it. <strong>Lumping the two doors together</strong>: same rate, very different signal. <strong>Over-reading the null</strong>: no 2008-style crisis in the sample.</p>
+        <p><strong>Reading SRF usage as an alarm</strong>: small test operations show up on many days, and at month-end it can simply be the cheapest cash. <strong>Forgetting the calendar</strong>: a jump on the 15th or at quarter-end is the null hypothesis. <strong>Treating the ceiling as hard</strong>: SOFR can print above it (22bp on 31 October 2025). <strong>Lumping the two doors together</strong>: same rate, very different signal. <strong>Over-reading the null</strong>: no 2008-style crisis in the sample.</p>
       </div>
     </section>
 

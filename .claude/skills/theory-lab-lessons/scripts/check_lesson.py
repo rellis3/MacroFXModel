@@ -76,6 +76,11 @@ def check_links(path, s):
     return issues
 
 
+# Classes that only mark an element for a script or the server (no CSS of their own).
+# tl-class-callout: the "Watch the class" callout that build_class.py adds and removes.
+MARKER_CLASSES = {"tl-class-callout"}
+
+
 def check_classes(s, theory, deck):
     local = set()
     for st in re.findall(r"<style[^>]*>(.*?)</style>", s, re.S):
@@ -85,6 +90,8 @@ def check_classes(s, theory, deck):
         used |= set(attr.split())
     issues = []
     for c in sorted(used):
+        if c in MARKER_CLASSES:
+            continue
         if c.startswith("tl-") and c not in theory and c not in local:
             issues.append(f"class {c} not in theory.css")
         if c.startswith("sl-") and c not in deck and c not in local:
