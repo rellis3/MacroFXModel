@@ -42322,7 +42322,7 @@ async function _pcRun() {
   const [cotSrc, held, risk, hist, drill, dash, moves, index] = await Promise.all([get('cot-source'), get(`core/macro-series/points?keys=${KEYS.join(',')}`), get('core/risk-state'), get(`fredhistory?keys=${KEYS.join(',')}`), get(`drill-series?keys=${KEYS.join(',')}&tail=15`),
     get('fred'), get('macro-changes'), get('helix/letter/public/index')]);
   const core = Object.fromEntries(KEYS.map(k => [k, last(held?.series?.[k]?.points)])), rl = risk?.data?.components?.vixLevel, rv = rl ? { value: rl.level, asOf: rl.asOf } : null;
-  const macro = { ...core }; if (rv?.value != null && rv.asOf && String(rv.asOf).slice(0, 10) > (core.vix?.date ?? '')) core.vix = { date: String(rv.asOf).slice(0, 10), value: rv.value };
+  const macro = { ...core }; if (rv?.value != null && rv.asOf && core.vix?.date && String(rv.asOf).slice(0, 10) > core.vix.date) core.vix = { date: String(rv.asOf).slice(0, 10), value: rv.value };
   const readers = { '/api/core/macro-series': macro, '/api/fredhistory': Object.fromEntries(KEYS.map(k => [k, last((hist?.[k] ?? []).map?.(p => [p.date, p.value]))])),
     '/api/drill-series': Object.fromEntries(KEYS.map(k => [k, last((drill?.series?.[k] ?? []).map((v, i) => [drill.dates[i], v]))])),
     '/api/fred': Object.fromEntries(KEYS.map(k => [k, dash?.[k]?.asOf ? { date: dash[k].asOf, value: dash[k].value } : null])),
