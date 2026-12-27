@@ -9,7 +9,7 @@
 //   offshore dollars  foreign banks' net due to head offices (H.8), foreign-official Treasury custody (H.4.1)
 //
 // EVIDENCE: none of these is tested as a forecast yet (funding-stress, the SOFR-above-floor episode test, is
-// NULL). So every state here is a DESCRIPTION -- where the number sits in its own history -- and no
+// UNDERPOWERED, re-run 2026-12-27). So every state here is a DESCRIPTION -- where the number sits in its own history -- and no
 // composite score is built. Pure functions + fetchers that take fetchImpl; no DOM.
 
 import { usFetch, URLS } from './core/usOfficial.js';   // the one door to the US official sources (core layer 0): the CFTC
@@ -97,7 +97,7 @@ export function buildFundingRead(series = {}, { now = Date.now(), basis = null }
   const sp = stat(spread, { changeDays: 7 });
   add({ id: 'sofrIorb', group: 'Plumbing', label: 'SOFR − IORB', unit: 'bp', stat: sp,
         state: !sp ? null : sp.value >= 5 ? 'tight' : sp.value <= -5 ? 'flush' : 'normal',
-        text: sp && `${sg(sp.value)}bp (${ord(sp.pctile)} pct since ${sp.since.slice(0, 4)})${sp.value >= 5 ? ': repo trading above the Fed floor, mostly calendar: month-end / mid-month (not a tested stress signal: funding-stress reopened by audit 2026-10-31, not settled)' : ''}` });
+        text: sp && `${sg(sp.value)}bp (${ord(sp.pctile)} pct since ${sp.since.slice(0, 4)})${sp.value >= 5 ? ': repo trading above the Fed floor, mostly calendar: month-end / mid-month (not shown to be a stress signal: our test was too small to tell, funding-stress)' : ''}` });
 
   const svPts = P('sofrVol'), sv = stat(svPts);
   const svAgo = sv && valueDaysAgo(svPts, FRESH_DAYS);
@@ -142,7 +142,7 @@ export function buildFundingRead(series = {}, { now = Date.now(), basis = null }
   const flags = items.filter(i => ['stress', 'watch', 'tight', 'low', 'record short', 'selling'].includes(i.state)
     || (['record', 'buffer gone'].includes(i.state) && i.fresh)).map(i => i.id);
   return { builtAt: new Date(now).toISOString(), items, flags, plumbing: buildPlumbingRead(series, { basis }),
-           evidence: 'untested as forecasts (funding-stress reopened by code audit 2026-10-31, not settled); descriptions against each series\' own history' };
+           evidence: 'not shown as forecasts (funding-stress re-run 2026-12-27: too small to tell); descriptions against each series\' own history' };
 }
 
 // ── THE PLUMBING READ (owner, 2026-12-18) ──────────────────────────────────────────────────────────────────────
@@ -154,9 +154,9 @@ export function buildFundingRead(series = {}, { now = Date.now(), basis = null }
 //   3 is it getting through   SOFR against IORB, each above-floor day labelled when it is a month-end or mid-month date
 //   4 the emergency tap   Standing Repo Facility take-up
 //   5 offshore dollars   Fed swap lines and the cross-currency basis
-// EVIDENCE: description only. funding-stress (Evidence Book) came back NULL: away from month-end, SOFR above the floor mostly fell on
-// mid-month tax and settlement dates (12 of 15 episodes on the 14th-18th). Its SRF half was reopened by a code audit (2026-10-31: the
-// series counts the Fed's $1-2M test operations as draws), so it is not settled; step 4 counts a day as used only from $1bn. No step is a
+// EVIDENCE: description only. funding-stress (Evidence Book) is UNDERPOWERED (re-run 2026-12-27): away from month-end, SOFR above the floor
+// gave 37 episodes, 15 of them on the 14th-18th, none wider than control; real facility draws of $1bn or more gave 11 episodes, under the
+// floor of 20. Step 4 counts a day as used only from $1bn, the same threshold. No step is a
 // warning or a forecast; the calendar labels are there so a reader can see the routine kind.
 const iso = ms => new Date(ms).toISOString().slice(0, 10);
 function monthWeekdays(y, m) {
@@ -256,7 +256,7 @@ export function buildPlumbingRead(series = {}, { basis = null } = {}) {
   const st = id => steps.find(s => s.id === id)?.state;
   return { asOf: dates.at(-1) ?? null, comparedWith: weekAgo, steps, changed: steps.filter(s => s.changed).map(s => s.id),
     line: `Plumbing: reserves ${st('amount') ?? '–'}; Fed ${st('fed') ?? '–'}; cash getting through: ${st('through') ?? '–'}; emergency tap ${st('tap') ?? '–'}; offshore dollars ${st('offshore') ?? '–'}.`,
-    evidence: 'Description only, not a warning or a forecast. Our test of funding stress (funding-stress) found SOFR above the floor away from month-end mostly fell on mid-month tax and settlement dates. Its emergency-tap half was reopened by a code audit (the Fed\'s small test operations were counted as draws), so whether tap use says anything about markets is not settled.' };
+    evidence: 'Description only, not a warning or a forecast. Our test of funding stress (funding-stress, re-run 2026-12-27) was too small to tell. SOFR above the floor away from month-end did not come before a wider week on 37 episodes, 15 of them on mid-month tax and settlement dates. Real use of the emergency tap ($1bn or more) has happened 11 times, all since late 2024 and six of them at month-end: too few to say anything about markets.' };
 }
 
 /** One line for the brief / Global Read. Context wording only. */

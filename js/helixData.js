@@ -201,8 +201,8 @@ export function buildFundingBoard(series, auctions = {}, { nowMs = Date.now(), t
   return {
     ok: items.filter(x => x.value != null).length >= 3, asOf: dates[dates.length - 1] ?? null, items, auctions: auc, calendar: calendarNote(day),
     degraded: [...items.filter(x => x.stale).map(x => x.id), ...auc.filter(a => !a.ok).map(a => a.key)],
-    evidence: [{ id: 'funding-stress', verdict: 'null' }],
-    label: 'Description of plumbing, not a stress signal: away from month-end SOFR above the floor gave 15 episodes, too few to test, and the study (funding-stress) was reopened by a code audit 2026-10-31 (its SRF series counts $1-2M test operations as draws), so it is not settled. At month-end it is balance-sheet dressing, mid-month it is tax and settlement dates.',
+    evidence: [{ id: 'funding-stress', verdict: 'underpowered' }],
+    label: 'Description of plumbing, not a stress signal: away from month-end SOFR above the floor gave 37 episodes and none ran wider, and real facility draws of $1bn or more gave 11, so the study (funding-stress, re-run 2026-12-27) is too small to tell. At month-end it is balance-sheet dressing, mid-month it is tax and settlement dates.',
   };
 }
 

@@ -37,7 +37,7 @@ export const PILLARS = [
   { id: 'fc', name: 'Financial conditions', kind: 'conditions', clock: 'daily', evidence: [['fci-board', 'held, not tested as a direction signal']] },
   { id: 'credit', name: 'Credit', kind: 'conditions', clock: 'daily', evidence: [['credit-leads-equities', 'null, reopened by a code audit 2026-10-31, not settled'], ['macro-confluence-baa-credit', 'null, reopened by a code audit 2026-10-31, not settled'], ['mv-creditstack-range', 'context']] },
   { id: 'rates', name: 'Rates, yields and rate expectations', kind: 'conditions', clock: 'daily', evidence: [['rates-follow-through-regimes', 'context'], ['rates-vol-gap-move', 'null, reopened by a code audit 2026-10-31, not settled'], ['macro-input-horizon-map-confirm', 'validated (2y-gap SHOCK for FX, 3-5 days: used in swing-book, not here)']] },
-  { id: 'plumbing', name: 'Financial plumbing (SOFR, repo, RRP, reserves, TGA)', kind: 'conditions', clock: 'daily / weekly', evidence: [['funding-stress', 'null, reopened by a code audit 2026-10-31, not settled'], ['net-liquidity-tailwind-spx', 'underpowered'], ['net-liquidity-tailwind-nq', 'underpowered']] },
+  { id: 'plumbing', name: 'Financial plumbing (SOFR, repo, RRP, reserves, TGA)', kind: 'conditions', clock: 'daily / weekly', evidence: [['funding-stress', 'underpowered (re-run 2026-12-27)'], ['net-liquidity-tailwind-spx', 'underpowered'], ['net-liquidity-tailwind-nq', 'underpowered']] },
   { id: 'banking', name: 'Banking and offshore dollars', kind: 'conditions', clock: 'weekly / quarterly', evidence: [['bank-credit-dollar-dxy', 'underpowered'], ['bank-credit-dollar-nasdaq', 'context'], ['bank-credit-panel-fx', 'null'], ['fx-dollar-funding-exposure-follow', 'null']] },
   { id: 'risk', name: 'Risk appetite (cross-asset)', kind: 'conditions', clock: 'daily', evidence: [['vix-inversion', 'validated (range, not direction)'], ['credit and VIX direction', 'worked 2020-22, then stopped (midnight-bias study)']] },
   { id: 'growth', name: 'Growth and inflation', kind: 'descriptor', clock: 'monthly / on releases', evidence: [['regime-divergence-fx', 'null, reopened by a code audit 2026-10-31, not settled'], ['surprise-size', 'underpowered']] },
@@ -187,7 +187,7 @@ export function transmissionNote({ net, walcl, tga, rrp, res } = {}) {
   const gap = fin(residual) && Math.abs(residual) >= RULES.plumbing.residualBn
     ? ` Legs and net differ by ${bn(residual)}: the balance sheet, TGA and reserves are the weekly H.4.1 while the RRP is daily, so the legs cover about the same four weeks, not the same days.` : '';
   const watch = absorber === 'reserves'
-    ? ' Reserve scarcity would show in the corridor first, in SOFR against IORB and the SOFR 99th percentile. Reading those as stress is NOT settled (funding-stress was banked null and reopened by the 2026-10-31 code audit), so watch them as the place it would appear, not as an alarm.' : '';
+    ? ' Reserve scarcity would show in the corridor first, in SOFR against IORB and the SOFR 99th percentile. Reading those as stress is not shown: our test was too small to tell (funding-stress, re-run 2026-12-27), so watch them as the place it would appear, not as an alarm.' : '';
   return { net4w: n4, legs, driver: driver.id, absorber, bufferBn: buffer, reservesBn, residual, line: `${where} ${next}${gap}${watch}` };
 }
 

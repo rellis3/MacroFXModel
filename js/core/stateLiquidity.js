@@ -28,7 +28,7 @@ export const EVIDENCE = [
   { id: 'net-liquidity-tailwind-spx', verdict: 'underpowered', note: 'net liquidity as a tailwind for the S&P 500' },
   { id: 'net-liquidity-tailwind-nq', verdict: 'underpowered', note: 'the same for the Nasdaq' },
   { id: 'macro-confluence-direction', verdict: 'underpowered', note: 'macro conditions agreeing, as a direction signal' },
-  { id: 'funding-stress', verdict: 'null', note: 'SOFR above its floor as a stress signal' },
+  { id: 'funding-stress', verdict: 'underpowered', note: 'SOFR above its floor as a stress signal' },
   { id: 'bank-credit-dollar-dxy', verdict: 'underpowered', note: 'offshore dollar credit against the dollar' },
 ];
 export const FALSIFIER = 'The word is wrong if the balance-sheet total and the cash in the banking system part ways and the pillar reads the wrong one: a run-off paid from the reverse-repo facility '

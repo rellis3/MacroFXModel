@@ -74,7 +74,7 @@ assert.equal(tr.residual, -118 - (-28 - 82 + 8), 'residual = net minus the legs 
 assert.equal(tr.absorber, 'reserves');
 assert.match(tr.line, /nothing sits between a Treasury rebuild and bank reserves/);
 assert.match(tr.line, /reserves \(\$2\.98tn\)/, 'reserves printed in $tn');
-assert.match(tr.line, /funding-stress was banked null/, 'the corridor watch carries its own verdict');
+assert.match(tr.line, /too small to tell \(funding-stress/, 'the corridor watch carries its own verdict');
 // a facility with a balance: it absorbs first, and the corridor watch is not raised
 const tr2 = M.plumbingPillar(tItems(2200, 85), null).transmission;
 assert.equal(tr2.absorber, 'rrp');
