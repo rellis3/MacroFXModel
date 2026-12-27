@@ -241,7 +241,7 @@ export function buildState(series = {}, { now = Date.now(), extras = {}, sources
 
   const vals = {};
   for (const [k, pts] of Object.entries(series)) { const n = CHAIN_NODES[k]; if (n && Array.isArray(pts) && pts.length) vals[k] = nodeDelta(pts, n); }
-  const links = evaluateChain(vals).map(l => ({ ...l, evidenceAudit: linkEvidence(l.id) }));
+  const links = evaluateChain(vals, undefined, undefined, undefined, { today: new Date(now).toISOString().slice(0, 10) }).map(l => ({ ...l, evidenceAudit: linkEvidence(l.id) }));
   const tierOf = {}; for (const t of TIERS) for (const k of t.nodes) tierOf[k] = t.id; for (const k of DRIVERS.nodes) tierOf[k] = 'drivers';
 
   const asOfs = Object.values(series).map(p => (Array.isArray(p) && p.length ? p[p.length - 1].date : null)).filter(Boolean).sort();

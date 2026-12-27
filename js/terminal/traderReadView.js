@@ -68,7 +68,7 @@ async function load(getJson) {
 function computeAll() {
   const inputs = { ...S.inputs, live: S.live }, wins = WINS.filter(w => w !== 'live' || S.live);
   const vals = {}, links = {};
-  for (const w of wins) { try { vals[w] = CB.chainVals(inputs, w); links[w] = CB.chainLinks(inputs, w); } catch (e) { console.warn('trader read window', w, e); } }
+  for (const w of wins) { try { vals[w] = CB.chainVals(inputs, w); links[w] = CB.chainLinks(inputs, w, { today: new Date().toISOString().slice(0, 10) }); } catch (e) { console.warn('trader read window', w, e); } }
   // the idea's positioning line reads crowding as { sym, state: 'crowded long' | 'crowded short' } (/api/cot-state crowd is +1 / -1 in the instrument's own terms)
   const crowding = S.cot ? Object.entries(S.cot.instruments ?? {}).map(([k, v]) => ({ sym: k, state: v.crowd > 0 ? 'crowded long' : v.crowd < 0 ? 'crowded short' : 'mid-range', pct: v.pct })) : null;
   const nowMs = Date.now(), ctx = { events: S.ev, nowMs, crowding, cotDate: S.cot?.reportDate ?? null };

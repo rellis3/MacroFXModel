@@ -27,6 +27,7 @@
  */
 
 import { seriesDeltas } from './macroChange.js';
+import { staleDaily, sessionsBehind } from './marketCalendars.js';
 
 /**
  * WHERE EACH CHIP SITS in the chain graphic (today.html "The chain, today" and the newsletter's chain picture). One layout, read by both.
@@ -634,7 +635,7 @@ export function alignPair(va, vb, na, nb, window) {
  * Evaluate every link. vals: { <nodeKey>: {delta, last, asOf, ...} | null }.
  * Returns links in chain order, each with both ends described and a verdict.
  */
-export function evaluateChain(vals = {}, links = CHAIN_LINKS, nodes = CHAIN_NODES, window = CHAIN_WINDOW_DAYS) {
+export function evaluateChain(vals = {}, links = CHAIN_LINKS, nodes = CHAIN_NODES, window = CHAIN_WINDOW_DAYS, { today = null } = {}) {
   const scaled = window !== CHAIN_WINDOW_DAYS;
   const end = (key, v = vals[key]) => {
     const n = nodes[key];
@@ -662,7 +663,11 @@ export function evaluateChain(vals = {}, links = CHAIN_LINKS, nodes = CHAIN_NODE
     let verdict, read, punch = '', approx = false;
     // What the textbook expected the TO end to do, given what the FROM end did.
     const expected = (a && a.moved) ? (l.sign > 0 ? a.dir : a.dir === 'up' ? 'down' : 'up') : null;
+    // THE STALE RULE (owner, 2026-12-27; js/marketCalendars.js staleDaily): on daily closes an end whose last print is more than 4 finished trading days old is not judged.
+    // It was judged on whatever it last printed, so a feed that stopped went on agreeing or breaking for weeks. today = the reader's date; without it nothing is ruled out.
+    const old = today && window !== 'live' ? [a, b].find(e => e?.asOf && staleDaily(e.asOf, today)) : null;
     if (!a || !b || a.delta == null || b.delta == null) { verdict = 'unmeasured'; read = 'A series this link needs is not loaded, so it is not judged.'; }
+    else if (old) { verdict = 'unmeasured'; read = `${old.label} last printed on ${old.asOf}, ${sessionsBehind(old.asOf, today)} trading days ago: too old to judge this link on.`; punch = `${old.label}: stale (${old.asOf})`; }
     else if (window === 'live' && (a.basis === 'last-print' || b.basis === 'last-print')) {
       // a link is only judged live when BOTH ends are priced live (or implied from a live price)
       verdict = 'notlive';

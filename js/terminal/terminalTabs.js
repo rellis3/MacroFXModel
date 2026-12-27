@@ -113,7 +113,7 @@ globalThis.ttReactionsHtml = p => reactionsHtml(p, h);
 globalThis.deskChainData = async (w, asOf) => {      // w = 1 | 5 | 20 | 'live'; asOf = a past date (trimInputs: nothing after it is used)
   await loadChain(); let inputs = { ...T.chain.inputs, live: null };
   if (w === 'live') { try { await loadLive(); } catch (e) { /* the last live read stands */ } inputs = { ...T.chain.inputs, live: T.chain.live }; } else if (asOf) inputs = trimInputs(inputs, asOf);
-  return { links: CB.chainLinks(inputs, w), vals: CB.chainVals(inputs, w) };
+  return { links: CB.chainLinks(inputs, w, { today: asOf && w !== 'live' ? asOf : new Date().toISOString().slice(0, 10) }), vals: CB.chainVals(inputs, w) };   // the stale rule counts from the date being read
 };
 globalThis.deskChainDates = async () => { await loadChain(); return (T.chain.inputs?.ohlc?.nq ?? []).map(p => p.date).slice(-61); };
 globalThis.deskChainSummary = (links, w) => CB.summariseChain(links, w);
@@ -212,7 +212,7 @@ function stopLive() { clearInterval(T.chain.liveTimer); T.chain.liveTimer = null
 
 function chainNow() {
   const C = T.chain; if (!C.inputs) return null;
-  const inputs = { ...C.inputs, live: C.live }, vals = CB.chainVals(inputs, C.win), links = CB.chainLinks(inputs, C.win);
+  const inputs = { ...C.inputs, live: C.live }, vals = CB.chainVals(inputs, C.win), links = CB.chainLinks(inputs, C.win, { today: new Date().toISOString().slice(0, 10) });
   return { inputs, vals, links, sum: CB.summariseChain(links, C.win) };
 }
 
@@ -773,7 +773,7 @@ function pairPrec(n, m) {
   const box = el('tt-p-prec'); if (!box) return;
   const st = m?.study, key = m?.now?.key, rows = [5, 20].map(hz => [hz, st?.regimes?.[key]?.[n]?.[hz]]).filter(([, r]) => r);
   const node = CHAIN_NODE_OF[n];
-  const links = node && T.chain.inputs ? CB.chainLinks(T.chain.inputs, 20).filter(l => l.a?.key === node || l.b?.key === node) : [];
+  const links = node && T.chain.inputs ? CB.chainLinks(T.chain.inputs, 20, { today: new Date().toISOString().slice(0, 10) }).filter(l => l.a?.key === node || l.b?.key === node) : [];
   box.innerHTML = `<div class="lbl">Precedent · days like today</div>${rows.length ? `<div class="muted" style="margin:6px 0">${h(m.now.describe)}</div>${rows.map(([hz, r]) => { const base = st.base?.[n]?.[hz], ok = r.all.enough, [w, c] = precVerdict(r, base); return `<div class="tt-row"><b>${hz} sessions</b><span class="chip ${c}">${h(w)}</span>${ok ? `<span class="mono ${dirCls(r.all.mean)}">${r.all.mean != null ? `${sg(r.all.mean)}%` : '–'}</span>` : ''}<span class="w" title="${h(`${r.all.n} days like today, but ${hz}-session moves from days close together overlap: about ${Math.max(1, Math.floor((r.all.n ?? 0) / hz))} independent ${hz}-session spells`)}">${ok ? `${r.all.hitRate ?? '–'}% up · ${precUsual(base)}${base ? ' · ' : ''}` : ''}n=${r.all.n}${hz > 1 ? ` (≈${Math.max(1, Math.floor((r.all.n ?? 0) / hz))} independent)` : ''}${r.unstable ? ' ⚠' : ''}</span></div>`; }).join('')}` : '<p class="muted">No precedent row for this market.</p>'}
 <div class="lbl" style="margin-top:14px">On the chain · 20-day</div>${node ? (links.length ? links.map(l => `<div class="tt-row"><span class="vchip ${CB.VCLS[l.verdict]}">${CB.vword(l)}</span><span style="flex:1;min-width:0">${h(l.short)} · ${h(l.a.label)} ${h(endTxt(l.a))} → ${h(l.b.label)} ${h(endTxt(l.b))}</span>${l.punch ? `<span class="muted" style="flex-basis:100%">${h(l.punch)}</span>` : ''}</div>`).join('') : '<p class="muted">Loading the chain…</p>') : '<p class="muted">Not a chip on the chain.</p>'}`;
 }

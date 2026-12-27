@@ -134,3 +134,15 @@ test('desk commentary: a wrong policy gap is caught from the core policy rates w
   assert.equal(checkText('The euro sits on a 137bp policy gap to the dollar.', { market: 'EURUSD', facts: { core } }).failed.length, 0);
   assert.equal(checkText(t, { market: 'EURUSD', facts: null }).failed.length, 0);      // nothing held: nothing judged
 });
+
+test('chain: a link with an end more than 4 trading days old is not judged; within 4 it is judged as before', async () => {
+  const { evaluateChain, CHAIN_LINKS, CHAIN_NODES } = await import('../macroChain.js');
+  const l = CHAIN_LINKS.find(x => CHAIN_NODES[x.from]?.unit === 'bp' && CHAIN_NODES[x.to]?.unit === 'bp') ?? CHAIN_LINKS[0];
+  const v = asOf => ({ [l.from]: { delta: 30, last: 4, asOf }, [l.to]: { delta: 30, last: 5, asOf } });
+  const fresh = evaluateChain(v('2026-12-24'), [l], CHAIN_NODES, 20, { today: '2026-12-27' })[0];
+  const edge = evaluateChain(v('2026-12-18'), [l], CHAIN_NODES, 20, { today: '2026-12-27' })[0];
+  const old = evaluateChain(v('2026-12-17'), [l], CHAIN_NODES, 20, { today: '2026-12-27' })[0];
+  assert.notEqual(fresh.verdict, 'unmeasured'); assert.equal(edge.verdict, fresh.verdict);
+  assert.equal(old.verdict, 'unmeasured'); assert.match(old.read, /5 trading days ago/); assert.match(old.punch, /stale/);
+  assert.equal(evaluateChain(v('2026-12-17'), [l], CHAIN_NODES, 20)[0].verdict, fresh.verdict);      // no date given: nothing ruled out
+});

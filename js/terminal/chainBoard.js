@@ -84,7 +84,8 @@ export function timelineRates(v, to, md = d => d) {
 }
 
 /** The evaluated chain for one window. */
-export function chainLinks(inputs, win = 20) { return evaluateChain(chainVals(inputs, win), undefined, undefined, win); }
+/** today: the reader's date for the stale rule (a past date when the terminal is rewound); null = nothing is ruled out as stale. */
+export function chainLinks(inputs, win = 20, { today = null } = {}) { return evaluateChain(chainVals(inputs, win), undefined, undefined, win, { today }); }
 
 /**
  * How many broken links this board usually shows, counted the same way on its own past days (the last `n` sessions the page holds data for), so a count of breaks
