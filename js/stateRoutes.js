@@ -204,5 +204,7 @@ export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = conso
   }
   /** The last built document if it is under maxAgeMs old, else null. Never builds: the published check reads what the boards were last served. */
   const peek = (maxAgeMs = 30 * 60e3) => (cache.doc && Date.now() - cache.at < maxAgeMs ? cache.doc : null);
-  return { mount, get, peek };
+  /** A series it reads gained a newer print (server.js _vixTopUp): the next request builds a new document; the one in memory is still served meanwhile by nobody. */
+  const expire = () => { cache = { ...cache, at: 0 }; };
+  return { mount, get, peek, expire };
 }

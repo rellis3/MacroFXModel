@@ -25953,9 +25953,9 @@ let _rates = { at: 0, series: null, error: null };
 async function _refreshRates() {
   try {
     const out = {}; const since = new Date(Date.now() - 12 * 365.25 * 864e5).toISOString().slice(0, 10);
-    for (const [k, id] of Object.entries(_RATES_IDS)) out[k] = (await _fredCsv(id)).filter(o => o.date >= since);
+    for (const [k, id] of Object.entries(_RATES_IDS)) out[k] = (await _vixNewest(id, await _fredCsv(id))).filter(o => o.date >= since);      // the yields carry the Treasury's newer prints, as the core does
     try { out.sofr99 = (await _nyfedSofr99()).filter(o => o.date >= since); } catch (e) { console.warn('[rates] sofr99', e.message); }
-    try { out.us5y = (await _fredCsv('DGS5')).filter(o => o.date >= since); } catch (e) { console.warn('[rates] us5y (the curve board draws without it)', e.message); }
+    try { out.us5y = (await _vixNewest('DGS5', await _fredCsv('DGS5'))).filter(o => o.date >= since); } catch (e) { console.warn('[rates] us5y (the curve board draws without it)', e.message); }
     try { out.policyLower = (await _fredCsv('DFEDTARL')).filter(o => o.date >= since); } catch (e) { console.warn('[rates] policyLower', e.message); }
     _rates = { at: Date.now(), series: out, error: null };
   } catch (e) { _rates.error = e.message; console.warn('[rates]', e.message); }
@@ -26141,8 +26141,18 @@ async function _cboeCsv(sym) {
 }
 // The boards' and the charts' own FRED pulls of the VIX and VIX3M get Cboe's newer closes too (same rule as _vixTopUp: js/core/macroSeries.js withNewerCloses); any other series, or a Cboe
 // failure, returns FRED's rows unchanged. The factor-risk, carry and liquidity models keep FRED's own series: they were tested on it.
+// The Treasury's daily curve columns behind the FRED ids that republish them a day or two later: [real curve?, column]. One read of each file an hour (_usFetch keeps it).
+const _UST_FRED = { DGS2: [false, '2 Yr'], DGS5: [false, '5 Yr'], DGS10: [false, '10 Yr'], DGS30: [false, '30 Yr'], DFII10: [true, '10 YR'], DFII5: [true, '5 YR'] };
+async function _ustRows(real, col) {
+  const { parseTreasuryCsv } = await import('./js/yield2y.js'), yr = Number(_dpLondonDate(Date.now()).slice(0, 4)), url = real ? _usUrls.treasuryRealCurve : _usUrls.treasuryParCurve, files = [];
+  for (const y of [yr - 1, yr]) { try { files.push(await _usFetch(url(y), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, maxAgeMs: 3600e3 })); } catch (e) { if (y === yr) throw e; } }
+  return files.flatMap(t => { try { return parseTreasuryCsv(t, col); } catch { return []; } }).filter(p => Number.isFinite(p.value)).sort((x, y) => (x.date < y.date ? -1 : 1));
+}
 async function _vixNewest(id, rows) {
-  const sym = { VIXCLS: 'VIX', VXVCLS: 'VIX3M' }[id]; if (!sym || !rows?.length) return rows;
+  if (!rows?.length) return rows;
+  const ust = _UST_FRED[id];      // the US yields: the Treasury's own newer prints, the rule _vixTopUp applies to the history cache (site review, 2026-12-27)
+  if (ust) { try { return (await import('./js/core/macroSeries.js')).withNewerCloses(rows, await _ustRows(...ust), { before: _dpLondonDate(Date.now()), tol: 0.011 }); } catch (e) { console.warn(`[FRED] ${id} Treasury top-up:`, e.message); return rows; } }
+  const sym = { VIXCLS: 'VIX', VXVCLS: 'VIX3M' }[id]; if (!sym) return rows;
   try { return (await import('./js/core/macroSeries.js')).withNewerCloses(rows, await _cboeCsv(sym), { before: _dpLondonDate(Date.now()) }); }
   catch (e) { console.warn(`[FRED] ${id} Cboe top-up:`, e.message); return rows; }
 }
@@ -50493,24 +50503,20 @@ async function _vixTopUp() {
     for (const [key, sym] of [['vix', 'VIX'], ['vix3m', 'VIX3M']]) {
       const pts = await _coreMsRead(kv, key).catch(() => null); if (!pts?.length) continue;
       const out = withNewerCloses(pts, await _cboeCsv(sym).catch(e => { console.warn(`[FRED] Cboe ${sym}:`, e.message); return null; }), { before }), last = out.at(-1);
-      if (out !== pts) { await kv.put(`fredhistory_series_${key}`, JSON.stringify(out), { expirationTtl: _FREDHISTORY_TTL_S }); _macroChangeCache = { at: 0, data: null }; console.log(`[FRED] ${key}: Cboe close ${last.value} of ${last.date} added`); }
+      if (out !== pts) { await kv.put(`fredhistory_series_${key}`, JSON.stringify(out), { expirationTtl: _FREDHISTORY_TTL_S }); _macroChangeCache = { at: 0, data: null }; console.log(`[FRED] ${key}: Cboe close ${last.value} of ${last.date} added`); try { _stateRoutes.expire(); } catch { /* not built yet at boot */ } }
       held[key] = out;
     }
     // The US yields are the Treasury's own daily curves (site review, 2026-12-27): FRED republishes them one or two business days later, so the Chain tab, /api/rates and the
     // regime board read the 2y, 10y and 30y of 22 Dec beside the core 2y store's 24 Dec. Same rule as the VIX: newer prints are added only when both agree on FRED's last day.
     const ust = {};
     try {
-      const { parseTreasuryCsv } = await import('./js/yield2y.js'), { TREASURY_PAR, TREASURY_REAL } = await import('./js/core/macroSeries.js'), yr = Number(before.slice(0, 4));
-      for (const [cols, url] of [[TREASURY_PAR, _usUrls.treasuryParCurve], [TREASURY_REAL, _usUrls.treasuryRealCurve]]) {
-        const files = []; for (const y of [yr - 1, yr]) { try { files.push(await _usFetch(url(y), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, maxAgeMs: 3600e3 })); } catch (e) { if (y === yr) throw e; } }
-        for (const [key, col] of Object.entries(cols)) {
-          const pts = await _coreMsRead(kv, key).catch(() => null); if (!pts?.length) continue;
-          const rows = files.flatMap(t => { try { return parseTreasuryCsv(t, col); } catch { return []; } }).filter(p => Number.isFinite(p.value)).sort((x, y) => (x.date < y.date ? -1 : 1));
-          const out = withNewerCloses(pts, rows, { before, tol: 0.011 }), last = out.at(-1);
-          if (out !== pts) { await kv.put(`fredhistory_series_${key}`, JSON.stringify(out), { expirationTtl: _FREDHISTORY_TTL_S }); _macroChangeCache = { at: 0, data: null }; console.log(`[FRED] ${key}: Treasury print ${last.value} of ${last.date} added`); }
-          if (rows.some(p => p.date === last?.date)) ust[key] = 'US Treasury';
-          held[key] = out;
-        }
+      const { TREASURY_PAR, TREASURY_REAL } = await import('./js/core/macroSeries.js');
+      for (const [cols, real] of [[TREASURY_PAR, false], [TREASURY_REAL, true]]) for (const [key, col] of Object.entries(cols)) {
+        const pts = await _coreMsRead(kv, key).catch(() => null); if (!pts?.length) continue;
+        const rows = await _ustRows(real, col), out = withNewerCloses(pts, rows, { before, tol: 0.011 }), last = out.at(-1);
+        if (out !== pts) { await kv.put(`fredhistory_series_${key}`, JSON.stringify(out), { expirationTtl: _FREDHISTORY_TTL_S }); _macroChangeCache = { at: 0, data: null }; console.log(`[FRED] ${key}: Treasury print ${last.value} of ${last.date} added`); try { _stateRoutes.expire(); } catch { /* not built yet at boot */ } }
+        if (rows.some(p => p.date === last?.date)) ust[key] = 'US Treasury';
+        held[key] = out;
       }
     } catch (e) { console.warn('[FRED] Treasury curve top-up:', e.message); }      // FRED's own rows stand
     for (const [key, id] of Object.entries(_FREDHISTORY_SERIES)) if (!held[key] && _FRED_DASH_SERIES[key] === id) held[key] = await _coreMsRead(kv, key).catch(() => null);

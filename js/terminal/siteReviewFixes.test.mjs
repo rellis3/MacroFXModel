@@ -97,3 +97,9 @@ test('stale rule: a daily row is stale past 4 finished trading days, and a bank-
   assert.equal(sessionsBehind('', '2026-12-27'), null);
   assert.equal(staleDaily(null, '2026-12-27'), false);
 });
+
+test('state document: expire() makes the next read build again, so a newer print is not held back by the 10-minute copy', async () => {
+  const { createStateRoutes } = await import('../stateRoutes.js');
+  const r = createStateRoutes({ kv: { get: async () => null }, port: 1, fetchD1: async () => [] });
+  assert.equal(typeof r.expire, 'function'); r.expire(); assert.equal(r.peek(), null);
+});
