@@ -42,3 +42,5 @@ added to `scripts/market-stats/run.py` (prereg A4) and fills at the next refresh
 Source: [note](../intake/informational/titans-of-tomorrow/2026-12-21-askar-statistical-order-flow-trader.md)
 
 - 2026-12-23 Quant Guild (our idea from his demo): beside any expectancy on a forward record or tool, show how many trades are needed to tell it from zero (from the per-trade sd), and how many there are. [note](../intake/technical/quant-guild/2026-12-23-full-course-8h.md)
+
+- 2026-12-27 Max Cole (Colez Trades): he says his new Dubai quant research firm will publish a free weekly report. Not a build yet: when it exists, send the first issues through intake and judge it on content (no firm name or track record given). [note](../intake/informational/colez-trades/2026-12-27-max-cole-my-journey-lessons.md)

@@ -114,3 +114,5 @@ against our code; where his code shows the failure mode, the note says so. That 
 - Theory Lab gaps the course fills: combinatorics, joint/marginal distributions, laws of total expectation/variance,
   Chebyshev, first-step analysis, inverse-transform sampling, Poisson process, state classification, renewal/queueing.
   `fractional-brownian-motion` lacks a simulation section (exact Cholesky vs Davies-Harte vs left-point Volterra, with the 0.70-variance trap).
+- **Numerai as optional practice** (Mariana Antaya, 2026-12-27): a scored tournament on obfuscated equity data, so out-of-sample modelling with no way to peek.
+  It is equities and needs Python/ML; practice for the habit, not a source of desk ideas. QuantConnect, named in the same clip, is already digested in `education/quantconnect_strategies.md`.
