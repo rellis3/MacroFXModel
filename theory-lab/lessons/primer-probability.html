@@ -115,27 +115,26 @@
   <h2>Why this matters</h2>
   <p>
     The Bayesian Inference lesson in this series talks about "the probability
-    that today is a trend day" and updates that probability as evidence
-    arrives. That lesson never stops to define what a probability formally
+    that today is a trend day" and updates it as evidence arrives, without
+    defining what a probability formally
     <em>is</em>, or what it means to attach one to a number that changes from
-    day to day — it assumes you already have the vocabulary. This primer
+    day to day. This primer
     supplies that vocabulary. It is the layer underneath almost everything
     else<!-- DESK:START --> in this repo<!-- DESK:END -->: a return, a P&amp;L outcome, a volatility estimate, and
     a classifier's flag are all <strong>random variables</strong> — numbers
     whose value isn't known in advance but whose long-run behavior can still
-    be described precisely. Expectation and variance are the two numbers used
-    constantly to summarize that behavior (they are, respectively, the formal
-    versions of "average" and "spread" you already met informally in the
+    be described precisely. Expectation and variance summarize that behavior
+    (the formal versions of the "average" and "spread" from the
     Descriptive Statistics primer). Independence, the Law of Large Numbers,
-    and the Central Limit Theorem are the three ideas that explain
+    and the Central Limit Theorem explain
     <em>why</em> averaging and summing behave the way they do — and why "assume
     returns are roughly normal, then correct for fat tails" is a defensible
     starting point rather than an arbitrary one.
   </p>
   <p>
-    None of this is trading-specific. It is the same mathematics used in
-    insurance, physics, polling, and quality control. Reading it as general
-    literacy<!-- DESK:START --> — not as a repo module —<!-- DESK:END --> is the right frame; the payoff is that
+    None of this is trading-specific: it is the same mathematics used in
+    insurance, physics, polling, and quality control. Read it as general
+    literacy<!-- DESK:START -->, not as a repo module<!-- DESK:END -->; the payoff is that
     every later lesson that says "assume normality" or "the sample mean
     converges" is now a claim you can evaluate instead of a phrase you take on
     faith.
@@ -148,25 +147,23 @@
     <p>
       Before you roll a die, you don't know what number will come up — but you
       know a lot about it anyway: it will be 1 through 6, each equally likely,
-      and if you rolled it a thousand times the average would land close to
-      3.5. That's the whole idea of a random variable in one sentence: an
-      unknown value with a known set of rules governing how it behaves.
+      and over a thousand rolls the average would land close to
+      3.5. That is a random variable: an
+      unknown value with known rules.
       Tomorrow's EUR/USD daily return is the same kind of object — you don't
-      know its exact value today, but you can describe its rules (roughly,
+      know its value today, but you can describe its rules (roughly,
       typically small, centered near zero, occasionally large). Expectation is
-      the formal name for "the average you'd see if you could repeat this many
-      times." Variance is the formal name for "how spread out those repeats
+      "the average you'd see if you could repeat this many
+      times." Variance is "how spread out those repeats
       typically are around that average." The Law of Large Numbers is the
-      promise that if you actually do repeat something many times, the
-      observed average gets arbitrarily close to the true expectation — it's
-      why a casino is confident in its edge even though any single hand is
-      pure luck. The Central Limit Theorem is a stranger, more useful fact: if
-      you add up (or average) a large number of roughly independent random
-      quantities, the <em>sum itself</em> starts looking normally
+      promise that if you do repeat something many times, the
+      observed average gets arbitrarily close to the true expectation. The Central Limit Theorem is a stranger, more useful fact:
+      add up (or average) a large number of roughly independent random
+      quantities and the <em>sum itself</em> starts looking normally
       distributed — bell-shaped — almost no matter what the individual pieces
-      looked like. That is why bell curves show up constantly in nature and
-      in markets: not because every underlying process is secretly normal,
-      but because so many observed quantities are themselves sums of many
+      looked like. Bell curves show up constantly in nature and
+      in markets not because every underlying process is secretly normal,
+      but because so many observed quantities are sums of many
       smaller, mostly-independent pieces.
     </p>
   </div>
@@ -217,7 +214,7 @@
     </div>
   </div>
   <p>
-    Start from the ground up. A <strong>sample space</strong>, written
+    A <strong>sample space</strong>, written
     \(\Omega\) (the Greek letter omega), is the set of every possible outcome
     of some uncertain process — for a single die roll, \(\Omega = \{1, 2, 3,
     4, 5, 6\}\); for a coin flip, \(\Omega = \{\text{heads}, \text{tails}\}\).
@@ -230,25 +227,25 @@
     \(\Omega\) always happens), and the probability of two non-overlapping
     events happening is the sum of their individual probabilities. Everything
     in probability theory, including Bayes' theorem in the Bayesian Inference lesson, is
-    built from those three rules and nothing more.
+    built from those three rules.
   </p>
   <p>
     A <strong>random variable</strong>, conventionally written with a capital
     letter like \(X\), is a function that assigns a number to every outcome in
-    the sample space. For a die roll, the simplest random variable just
-    returns the face value itself: \(X(\omega) = \omega\). But a random
-    variable doesn't have to be that direct — you could define \(X\) as "1 if
+    the sample space. For a die roll, the simplest one
+    returns the face value itself: \(X(\omega) = \omega\). But you could
+    equally define \(X\) as "1 if
     the die shows an even number, 0 otherwise," or, in a trading context, "the
-    close-to-close percentage return of EUR/USD tomorrow." The random variable
+    close-to-close percentage return of EUR/USD tomorrow." It
     is the bridge between an abstract outcome (which day-type occurs, which
-    face lands up) and an actual number you can do arithmetic on (a return, a
-    payoff, a P&amp;L). Random variables come in two flavors that matter for
-    which formulas apply: <strong>discrete</strong> (a countable list of
-    possible values, like a die face or a win/loss outcome) and
+    face lands up) and a number you can do arithmetic on (a return, a
+    payoff, a P&amp;L). Random variables are either
+    <strong>discrete</strong> (a countable list of
+    possible values, like a die face or a win/loss outcome) or
     <strong>continuous</strong> (any value in a range, like a percentage
     return). This primer works mostly with the discrete case because the
-    arithmetic is transparent; the ideas carry over to the continuous case by
-    replacing sums with integrals.
+    arithmetic is transparent; the continuous case
+    replaces sums with integrals.
   </p>
 
   <div class="tl-eli5">
@@ -281,17 +278,16 @@
     </div>
   </div>
   <p>
-    Read the right-hand side literally: for every possible outcome \(x_i\),
-    multiply it by the probability of that outcome, then add up all those
-    products. This is exactly the same operation as a weighted average you'd
-    compute in any other context — a student's weighted GPA, a portfolio's
-    weighted return — except here the "weights" are probabilities instead of
-    credit-hours or position sizes, and they are guaranteed by the axioms
-    above to sum to exactly 1. If every outcome is equally likely (probability
+    For every possible outcome \(x_i\),
+    multiply it by its probability, then add up the
+    products. It is the same weighted average you'd
+    compute for a student's GPA or a portfolio's
+    return, except the weights are probabilities instead of
+    credit-hours or position sizes, and the axioms
+    above guarantee they sum to exactly 1. If every outcome is equally likely (probability
     \(1/n\) each, for \(n\) outcomes), \(E[X]\) collapses to the ordinary
     arithmetic mean \(\frac{1}{n}\sum_i x_i\) — the sample mean from the
-    Descriptive Statistics primer is the special, equally-weighted case of
-    this more general definition.
+    Descriptive Statistics primer is the equally-weighted special case.
   </p>
 
   <div class="tl-eli5">
@@ -311,13 +307,12 @@
     <div class="tl-eq-chip c4"><code>Var(X)</code><span>the resulting typical squared spread</span></div>
   </div>
   <p>
-    This is the direct population-level counterpart of the sample-variance
+    This is the population-level counterpart of the sample-variance
     formula from the Descriptive Statistics primer — \(\frac{1}{n}\sum_i (x_i
     - \bar{x})^2\) (or \(\frac{1}{n-1}\sum_i(x_i-\bar x)^2\) with Bessel's
-    correction). The sample formula estimates variance from a finite, observed
-    batch of data by averaging squared deviations from the <em>sample</em>
-    mean \(\bar{x}\); the definition here is the same idea applied to the
-    full, theoretical probability distribution, averaging squared deviations
+    correction). The sample formula averages squared deviations from the <em>sample</em>
+    mean \(\bar{x}\) of a finite, observed batch of data; the definition here
+    averages squared deviations
     from the <em>true</em> mean \(E[X]\), weighted by probability instead of
     by \(1/n\). One is what you compute from a dataset; the other is the fact
     about the underlying random variable that the dataset is trying to
@@ -330,11 +325,11 @@
     <div class="tl-eq-chip c4"><code>(E[X])²</code><span>the square of the plain expectation</span></div>
   </div>
   <p>
-    "The expectation of the square, minus the square of the expectation." This
-    is usually the faster way to compute variance by hand, and it's the
-    formula the worked example below uses. As with the Descriptive Statistics
-    primer, the <strong>standard deviation</strong> \(\sigma = \sqrt{Var(X)}\)
-    is the square root of variance, brought back into the original units (a
+    "The expectation of the square, minus the square of the expectation" is
+    usually the faster way to compute variance by hand, and it's the
+    formula the worked example below uses. The
+    <strong>standard deviation</strong> \(\sigma = \sqrt{Var(X)}\)
+    brings variance back into the original units (a
     variance of "return-percent squared" isn't directly interpretable; its
     square root, in return-percent, is).
   </p>
@@ -358,13 +353,11 @@
     Compare this to the conditional-probability definition from the Bayesian
     Inference lesson, \(P(A \mid B) = P(A \cap B)/P(B)\). Substitute the
     independence condition in and you get \(P(A \mid B) = P(A)\) — observing
-    \(B\) leaves your belief about \(A\) completely unchanged, which is the
-    plain-English meaning of "independent." Two successive fair coin flips are
-    independent (the first flip has zero bearing on the second); two
-    consecutive days of market volatility, importantly, generally are
-    <strong>not</strong> — a point the pitfalls section below returns to,
-    because it is exactly where naive use of the ideas on this page breaks
-    down for financial data.
+    \(B\) leaves your belief about \(A\) unchanged. Two successive fair coin flips are
+    independent; two
+    consecutive days of market volatility generally are
+    <strong>not</strong>, which is exactly where naive use of the ideas on
+    this page breaks down for financial data (see the pitfalls below).
   </p>
 
   <div class="tl-eli5">
@@ -375,9 +368,9 @@
   <div class="tl-solid amber">
     <strong>The trap:</strong> the Law of Large Numbers and the Central Limit
     Theorem below both quietly assume independence. Volatility clustering
-    means financial returns routinely violate that assumption — so borrowing
-    CLT-flavored "returns are approximately normal" reasoning is a defensible
-    starting point, not a guarantee, and it breaks down worst exactly during
+    means financial returns routinely violate it — so
+    "returns are approximately normal" is a defensible
+    starting point, not a guarantee, and it breaks down worst during
     the volatility spikes where getting it right matters most.
   </div>
   <div class="tl-symbols">
@@ -410,19 +403,18 @@
   </div>
   <p>
     In plain words: the more times you repeat an uncertain process and
-    average the results, the closer that observed average gets to the true,
-    theoretical mean — and the gap shrinks reliably, not just optimistically.
-    This is the formal justification for "the house always wins in the long
+    average the results, the closer that average gets to the true
+    mean. This is the formal justification for "the house always wins in the long
     run" and for why a backtest's average trade outcome is meaningful only
-    once it's built from enough trades — a five-trade sample average can sit
-    far from the true expectation; the LLN says nothing about how fast
+    once it's built from enough trades. A five-trade sample average can sit
+    far from the true expectation: the LLN says nothing about how fast
     convergence happens at any particular \(n\), only that it happens
-    eventually (a point returned to in the pitfalls section).
+    eventually.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The Law of Large Numbers is why a casino isn't nervous about any one single hand of cards — they know that if you play a game enough times, the actual average result gets closer and closer to the true expected average, even though any one single game is totally unpredictable.</p>
+    <p>The Law of Large Numbers is why a casino isn't nervous about any single hand of cards — play a game enough times and the average result gets closer and closer to the true expected average, even though any one game is totally unpredictable.</p>
   </div>
 
   <p>
@@ -443,17 +435,13 @@
     <div class="tl-eq-chip c4"><code>Var(X)/n</code><span>its variance — shrinking as n grows</span></div>
   </div>
   <p>
-    This is a genuinely surprising claim: the individual \(X_i\) can be
+    This is a surprising claim: the individual \(X_i\) can be
     lopsided, skewed, bounded, discrete, or shaped nothing like a bell curve
-    — a single die roll is flat, not bell-shaped — and yet the
-    <em>average</em> of many independent copies of it converges toward a bell
-    curve anyway. The chart below makes this concrete with the simplest
-    possible example: a single die roll. Note the variance of the average
-    shrinks as \(1/n\) — averaging more independent draws doesn't just make
-    the shape more normal, it also tightens the spread around the true mean,
-    which is the CLT and the LLN reinforcing each other from two different
-    angles (one converges the center, the other converges the shape and
-    narrows the spread around that center).
+    — a single die roll is flat — and yet the
+    <em>average</em> of many independent copies converges toward a bell
+    curve anyway, as the chart below shows. The variance of the average also
+    shrinks as \(1/n\): the LLN pulls the center to the true mean, while
+    the CLT gives the shape and the narrowing spread around it.
   </p>
 
   <div class="tl-eli5">
@@ -602,9 +590,8 @@
     </p>
     <div class="tl-math">\[ E[X] = \frac{1}{6}(1) + \frac{1}{6}(2) + \frac{1}{6}(3) + \frac{1}{6}(4) + \frac{1}{6}(5) + \frac{1}{6}(6) = \frac{1+2+3+4+5+6}{6} = \frac{21}{6} = 3.5 \]</div>
     <p>
-      The expected value of a single die roll is 3.5 — notice this is not
-      itself a possible outcome of any single roll (you can never actually
-      roll a 3.5), which is a useful reminder that "expectation" means
+      The expected value is 3.5 — not
+      itself a possible outcome of any single roll, a reminder that "expectation" means
       long-run average, not "most likely single result."
     </p>
     <p>
@@ -617,20 +604,19 @@
     <div class="tl-math">\[ Var(X) = \frac{91}{6} - 3.5^2 \approx 15.1667 - 12.25 = 2.9167 \]</div>
     <p>
       So \(Var(X) \approx 2.9167\) (in "die-face-squared" units, which is why
-      variance alone is awkward to interpret directly). Taking the square root
+      variance alone is awkward to interpret). Taking the square root
       gives the standard deviation:
     </p>
     <div class="tl-math">\[ \sigma = \sqrt{2.9167} \approx 1.71 \]</div>
     <p>
       A single die roll has expected value 3.5 and typically deviates from
-      that expected value by about 1.71. This is the exact random variable
-      used in the chart above: the "n = 1" panel is this flat distribution
+      it by about 1.71. This is the random variable
+      in the chart above: the "n = 1" panel is this flat distribution
       over \(\{1,...,6\}\); the "n = 5" and "n = 30" panels are the
-      distributions of the <em>average</em> of 5 and 30 independent draws of
-      this same \(X\), each of which (by the CLT formula above) has
-      expectation still 3.5 but variance shrinking to \(2.9167/5 \approx
-      0.583\) and \(2.9167/30 \approx 0.097\) respectively — narrower and
-      more normal-shaped as \(n\) grows, exactly as pictured.
+      distributions of the <em>average</em> of 5 and 30 independent draws,
+      each with expectation still 3.5 but variance shrinking to \(2.9167/5 \approx
+      0.583\) and \(2.9167/30 \approx 0.097\) — narrower and
+      more normal-shaped as \(n\) grows.
     </p>
   </div>
 
@@ -657,8 +643,8 @@
     <h3>Generalize to any fair die, and any number of draws averaged</h3>
     <p>
       A fair die with \(N\) sides (faces \(1,\ldots,N\)) has a clean closed
-      form: \(E[X]=(N+1)/2\) and \(Var(X)=(N^2-1)/12\). Starts at \(N=6\),
-      reproducing the worked example above exactly. The second input, \(n\),
+      form: \(E[X]=(N+1)/2\) and \(Var(X)=(N^2-1)/12\). It starts at \(N=6\),
+      the worked example above. The second input, \(n\),
       is the number of independent draws averaged — the same \(n\) the chart
       above slides through — and recomputes the variance of that average,
       \(Var(X)/n\), live.
@@ -696,9 +682,8 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Expectation, variance, the LLN and the CLT are not abstractions confined
-    to a textbook — they're the working vocabulary behind four entirely
-    different fields, each leaning on a different piece of the same
+    Expectation, variance, the LLN and the CLT are the working vocabulary of
+    four different fields, each leaning on a different piece of the same
     machinery:
   </p>
 
@@ -726,31 +711,21 @@
   </div>
 
   <p>
-    <strong>Insurance and actuarial pricing</strong> is the oldest applied use
-    of expectation: an insurer prices a policy near the expected payout (a
-    probability-weighted average of claim sizes) plus a margin, and relies on
-    the Law of Large Numbers across thousands of independent policyholders to
-    make that average payout highly predictable in aggregate, even though any
-    single policyholder's outcome is not. <strong>Quality control and
-    manufacturing</strong> use the CLT directly: a sample of \(n\) parts is
-    measured, the sample average is assumed approximately normal by the CLT
-    regardless of how any single part's measurement error is distributed, and
-    that normality is what makes standard control-chart thresholds (like
+    What the cards leave out. <strong>Insurance</strong> is the oldest applied use
+    of expectation: the expected payout is a
+    probability-weighted average of claim sizes, predictable in aggregate even though any
+    single policyholder's outcome is not. In <strong>quality control</strong>,
+    the normality of the sample average is what makes standard control-chart thresholds (like
     "flag anything more than 3 standard deviations from target") statistically
-    meaningful. <strong>Polling and survey statistics</strong> lean on the
-    same fact — a poll's margin of error is a CLT-derived confidence interval
-    around a sample proportion, which is itself an average of many independent
-    0/1 random variables (one per respondent). <strong>Quantitative
-    finance</strong> uses expectation and variance as the literal building
-    blocks of portfolio theory (expected return and variance of return are
-    the two inputs to mean-variance optimization) and leans on the CLT as the
-    justification for treating an aggregated return — a day's return built
-    from many intraday trades, a portfolio's return built from many
-    positions — as approximately normal as a starting assumption, before
-    layering on corrections (fat tails, skew, volatility clustering) that
-    account for where the CLT's assumptions don't fully hold. GARCH models,
-    covered elsewhere in this series, exist specifically because that
-    "approximately normal" starting point needs those corrections.
+    meaningful. In a <strong>poll</strong>, the 0/1 random variables are one per respondent.
+    In <strong>finance</strong>, expected return and variance of return are
+    the two inputs to mean-variance optimization, and the aggregated return
+    is a day's return built
+    from many intraday trades or a portfolio's return built from many
+    positions. "Approximately normal" is only the starting assumption, before
+    corrections (fat tails, skew, volatility clustering) for where the CLT's
+    assumptions don't fully hold; GARCH models,
+    covered elsewhere in this series, exist because those corrections are needed.
   </p>
 
   <div class="tl-box pitfall">
@@ -760,44 +735,37 @@
     <p>
       <strong>Assuming financial returns are independent because the CLT
       needs independence and you want to use the CLT.</strong> The CLT's
-      guarantee is conditional on its assumptions — roughly independent
-      inputs with finite variance — holding. Daily and intraday financial
+      guarantee holds only if its assumptions — roughly independent
+      inputs with finite variance — hold. Daily and intraday financial
       returns are well documented to exhibit <strong>volatility
       clustering</strong>: a large move today makes a large move tomorrow more
-      likely, which is a direct violation of independence (this is the entire
+      likely, a direct violation of independence (and the
       motivation for GARCH-family models, covered elsewhere in this series).
-      Applying CLT-based normality assumptions to a return series that
-      violates independence doesn't make the math wrong in the abstract — it
-      makes the <em>application</em> wrong, and it breaks down worst exactly
+      The math isn't wrong; the <em>application</em> is, and it breaks down worst
       where it matters most: during volatility spikes and crisis periods,
-      which is when tail risk is actually being priced.
+      when tail risk is actually being priced.
     </p>
     <p>
       <strong>Confusing "the average of many draws looks normal" with "the
-      underlying process is normal."</strong> The die-roll example above is
-      the clearest possible illustration of the difference: a single die roll
-      is uniformly flat, not remotely bell-shaped, yet the <em>average of
-      many</em> independent die rolls is close to normal. The CLT is a
-      statement about sums and averages, not a statement that the original
-      random variable itself must be, or even resembles, a normal
-      distribution. A single day's return being roughly normal-shaped (if it
+      underlying process is normal."</strong> A single die roll
+      is flat, yet the <em>average of
+      many</em> independent rolls is close to normal. The CLT is a
+      statement about sums and averages, not about the original
+      random variable. Whether a single day's return is roughly normal-shaped (if it
       even is) is a separate empirical question from whether the
       microstructure events that produced it are individually normal — they
       almost certainly aren't.
     </p>
     <p>
       <strong>Expecting Law of Large Numbers convergence at a small, fixed
-      \(n\).</strong> The LLN promises the sample average converges to the
-      true expectation <em>as \(n \to \infty\)</em> — it makes no promise
-      about how close \(\bar{X}_n\) is to \(E[X]\) at any specific, finite
+      \(n\).</strong> The LLN promises convergence <em>as \(n \to \infty\)</em> — it makes no promise
+      about how close \(\bar{X}_n\) is to \(E[X]\) at the finite
       \(n\) you happen to have. A 20-trade backtest's average return can sit
-      meaningfully far from the strategy's true expected return; treating a
-      small-sample average as if it already equaled the true mean is a direct
-      misreading of what the LLN guarantees.<!-- DESK:START --> This is the same concern behind
+      meaningfully far from the strategy's true expected return.<!-- DESK:START --> This is the concern behind
       this repo's Lego Principle requirement of a "non-trivial OOS trade
       count (≥30)" before trusting an out-of-sample Sharpe number — 30 is not
-      a magic number that suddenly invokes the LLN or CLT, it's a practical
-      floor meant to keep the sample average from being dominated by a
+      a magic number that invokes the LLN or CLT, it's a practical
+      floor to keep the sample average from being dominated by a
       handful of lucky or unlucky trades.<!-- DESK:END -->
     </p>
     <p>
@@ -806,10 +774,10 @@
       downside deviations from the mean identically. For a return
       distribution with meaningful skew — many option payoffs, trend-following
       strategies with rare large wins, or reversion strategies with rare large
-      losses — the variance can understate the risk that actually matters
-      (the size and likelihood of the bad tail specifically). Skewness and
+      losses — variance can understate the risk that matters
+      (the size and likelihood of the bad tail). Skewness and
       kurtosis, the standardized third and fourth moments<!-- DESK:START --> and used directly
-      in this project's own performance-metrics code<!-- DESK:END -->, exist precisely to capture
+      in this project's own performance-metrics code<!-- DESK:END -->, capture
       what variance alone misses.
     </p>
   </div>
@@ -836,8 +804,8 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Variance is the same spread idea, at the population level.</strong> \(Var(X)=E[X^2]-(E[X])^2\) is the theoretical counterpart of the sample-variance formula from the Descriptive Statistics primer.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Law of Large Numbers guarantees convergence, eventually.</strong> A sample average approaches the true \(E[X]\) as \(n\to\infty\) — but says nothing about how close it is at any small, fixed \(n\)<!-- DESK:START -->, which is exactly why this repo requires ≥30 OOS trades before trusting a Sharpe number<!-- DESK:END -->.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The CLT explains why sums look normal.</strong> The average of many independent copies of almost any random variable — even a flat die roll — approaches a normal distribution as \(n\) grows, which is why so many aggregated financial quantities look roughly bell-shaped.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The CLT's guarantee depends on independence.</strong> Daily financial returns violate it via volatility clustering — big moves cluster in time rather than scattering independently — which is exactly why "assume normal, then correct" (GARCH) is the honest framing, not "assume normal, done."</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Variance alone hides skew.</strong> It penalizes upside and downside deviations identically, which understates the risk that actually matters for a strategy with a lopsided return distribution.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The CLT's guarantee depends on independence.</strong> Daily financial returns violate it via volatility clustering — big moves cluster in time — which is why "assume normal, then correct" (GARCH) is the honest framing, not "assume normal, done."</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Variance alone hides skew.</strong> It penalizes upside and downside deviations identically, which understates the risk that matters for a strategy with a lopsided return distribution.</span></div>
     <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>A price is a probability-weighted average.</strong> Bachelier (1900) priced options as expected payoffs; Harrison, Kreps and Pliska (1979–81) showed every arbitrage-free price is a discounted expectation. Expected P&amp;L is the same calculation.</span></div>
   </div>
 

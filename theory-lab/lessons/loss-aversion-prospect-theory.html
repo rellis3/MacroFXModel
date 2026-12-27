@@ -124,18 +124,17 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Most of this curriculum is about markets: how prices move, how risk is measured, how a signal is tested.
+    Most of this curriculum is about markets.
     This six-lesson sequence is about the other half of every trade, the <strong>person at the screen</strong>.
     You can own a validated edge and still lose money with it if you exit winners early, sit in losers, and size up
-    when you are behind. Those are not random mistakes. They follow a pattern that was mapped in detail in the
-    1970s, and the pattern has a shape you can draw.
+    when you are behind. Those are not random mistakes: they follow a pattern mapped in the
+    1970s, with a shape you can draw.
   </p>
   <p>
-    That shape is prospect theory's value function. Once you can see it, a lot of trading folklore stops being
-    folklore. "Cut your losses and let your winners run" is advice to do the opposite of what the curve pulls you
+    That shape is prospect theory's value function. "Cut your losses and let your winners run" is advice to do the opposite of what the curve pulls you
     toward. The next lesson, <a href="disposition-effect.html">Selling Winners, Holding Losers</a>, measures that
-    pull in real brokerage accounts. Later lessons cover overconfidence, herding, drawdowns and the risk of ruin, and
-    how to judge a decision separately from its outcome. They all build on the curve on this page.
+    pull in real brokerage accounts. The later ones (overconfidence, herding, drawdowns and the risk of ruin,
+    judging a decision separately from its outcome) all build on the curve on this page.
   </p>
 
   <div class="tl-box intuition">
@@ -293,7 +292,7 @@
 
   <h3>3. Probabilities get bent too</h3>
   <p>
-    Prospect theory has a second ingredient. People do not weigh outcomes by their true probability \(p\) but by a
+    People also do not weigh outcomes by their true probability \(p\) but by a
     <strong>decision weight</strong> \(w(p)\). The 1992 paper's one-parameter form is
   </p>
   <div class="tl-math">\[ w(p) = \frac{p^{\gamma}}{\big(p^{\gamma} + (1-p)^{\gamma}\big)^{1/\gamma}} \]</div>
@@ -367,9 +366,8 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Try it: the gamble chooser</h2>
   <p>
-    Four choices. Answer with your gut, not with a calculator; the point is to catch your own curve in the act.
-    After each pick you will see the expected value of both options and what prospect theory, with the 1992
-    parameters, predicts a typical person picks.
+    Four choices. Answer with your gut, not a calculator: the point is to catch your own curve in the act.
+    After each pick you see both expected values and what prospect theory predicts a typical person picks.
   </p>
 
   <div class="tl-chart interactive" id="gc">
@@ -440,7 +438,7 @@
       </div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body">
         <h4>The flip is the lesson</h4>
-        <p>Same sizes, same odds, same expected values. Only the sign changed, and the preferred choice reversed. Kahneman and Tversky called this the <strong>reflection effect</strong>, and their 1979 paper showed it in experiment after experiment: a large majority took the sure gain, and a large majority took the gamble once the same numbers were losses.</p>
+        <p>Only the sign changed, and the preferred choice reversed. Kahneman and Tversky called this the <strong>reflection effect</strong>, and their 1979 paper showed it in experiment after experiment: a large majority took the sure gain, and a large majority took the gamble once the same numbers were losses.</p>
       </div></div>
     </div>
   </div>
@@ -504,8 +502,8 @@
       arbitrage between the two exchanges. The account held the truth.
     </p>
     <p>
-      Every point on the curve in this lesson is in the story. A small loss could have been booked and explained.
-      Booking it meant a certain, visible loss; hiding it and trading bigger offered a chance of getting back to even.
+      A small loss could have been booked and explained, but
+      booking it meant a certain, visible loss; hiding it and trading bigger offered a chance of getting back to even.
       The hidden losses grew, and so did the size needed to recover them. Leeson sold large amounts of Nikkei options
       (straddles, which pay as long as the index stays in a range) and built a large long position in Nikkei 225
       futures.
@@ -519,8 +517,7 @@
       In late February 1995 Leeson left Singapore. The losses, roughly <strong>£827 million</strong>, were more than
       the bank's capital. Barings, founded in 1762, was placed into administration on <strong>26 February 1995</strong>
       and sold to the Dutch group ING for <strong>£1</strong>. Leeson was arrested in Frankfurt, extradited, and
-      sentenced in Singapore to six and a half years in prison. The Bank of England's inquiry that July put the
-      failure on the absence of basic controls, starting with one person running both trading and settlement.
+      sentenced in Singapore to six and a half years in prison.
     </p>
   </div>
 
@@ -627,8 +624,7 @@
     <div class="tl-icon-badge green">🧩</div>
     <div class="tl-box-label">Where this connects to MacroFXModel</div>
     <p style="margin-bottom:0">
-      Nothing here is built as a model. The relevant habit is procedural: each desk study is pre-registered, with its
-      rules and kill criterion fixed before results are seen, and nulls are kept on the record. That is the same
+      Nothing here is built as a model. The relevant habit is procedural: each desk study is pre-registered and nulls are kept on the record, the same
       "decide while flat" principle applied to research. See <a href="research-pipeline-hypothesis-to-backtest.html">Research
       Pipeline</a> and <a href="multiple-testing.html">Multiple Testing</a>.
     </p>
