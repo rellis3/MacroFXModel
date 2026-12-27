@@ -1,0 +1,124 @@
+{
+ "sessions": 819,
+ "dates": 88,
+ "first": "2026-08-21",
+ "last": "2026-12-24",
+ "dropped": {
+  "roll_fault": 86,
+  "no_price": 11,
+  "no_near_book": 8,
+  "late_capture": 0
+ },
+ "by_market": {
+  "AUDUSD": {
+   "days": 78,
+   "flip": 0.679,
+   "cw": 0.821,
+   "pw": 0.846,
+   "pin": 0.949,
+   "straddle": 0.987,
+   "em_over_U": 0.73,
+   "pos": 0.295
+  },
+  "EURUSD": {
+   "days": 78,
+   "flip": 0.692,
+   "cw": 0.923,
+   "pw": 0.987,
+   "pin": 0.974,
+   "straddle": 0.987,
+   "em_over_U": 0.697,
+   "pos": 0.167
+  },
+  "GBPUSD": {
+   "days": 77,
+   "flip": 0.662,
+   "cw": 0.909,
+   "pw": 0.974,
+   "pin": 0.857,
+   "straddle": 0.987,
+   "em_over_U": 0.743,
+   "pos": 0.403
+  },
+  "GOLD": {
+   "days": 85,
+   "flip": 0.824,
+   "cw": 1.0,
+   "pw": 1.0,
+   "pin": 0.624,
+   "straddle": 0.976,
+   "em_over_U": 0.761,
+   "pos": 0.424
+  },
+  "NQ": {
+   "days": 78,
+   "flip": 0.923,
+   "cw": 1.0,
+   "pw": 1.0,
+   "pin": 0.987,
+   "straddle": 0.974,
+   "em_over_U": 0.773,
+   "pos": 0.487
+  },
+  "SPX500": {
+   "days": 79,
+   "flip": 0.962,
+   "cw": 1.0,
+   "pw": 1.0,
+   "pin": 0.987,
+   "straddle": 0.975,
+   "em_over_U": 0.839,
+   "pos": 0.418
+  },
+  "US2000": {
+   "days": 78,
+   "flip": 0.897,
+   "cw": 1.0,
+   "pw": 1.0,
+   "pin": 0.987,
+   "straddle": 0.974,
+   "em_over_U": 0.882,
+   "pos": 0.231
+  },
+  "US30": {
+   "days": 44,
+   "flip": 0.545,
+   "cw": 0.659,
+   "pw": 0.682,
+   "pin": 0.0,
+   "straddle": 0.182,
+   "em_over_U": 0.8,
+   "pos": 0.659
+  },
+  "USDCAD": {
+   "days": 78,
+   "flip": 0.654,
+   "cw": 0.987,
+   "pw": 0.91,
+   "pin": 0.885,
+   "straddle": 0.987,
+   "em_over_U": 0.662,
+   "pos": 0.603
+  },
+  "USDCHF": {
+   "days": 66,
+   "flip": 0.697,
+   "cw": 0.621,
+   "pw": 0.652,
+   "pin": 0.197,
+   "straddle": 0.197,
+   "em_over_U": 0.8,
+   "pos": 0.409
+  },
+  "USDJPY": {
+   "days": 78,
+   "flip": 0.808,
+   "cw": 0.692,
+   "pw": 0.692,
+   "pin": 0.923,
+   "straddle": 0.987,
+   "em_over_U": 0.719,
+   "pos": 0.705
+  }
+ }
+}
