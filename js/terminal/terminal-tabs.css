@@ -412,7 +412,7 @@ html[data-market="closed"] [data-mktboard],html[data-market="closed"] #tt-chain 
 #opt-mkt-bar .omb-spot b{font:700 19px var(--mono);letter-spacing:.02em}
 #opt-mkt-bar .omb-spot i{font-style:normal;font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tx3)}
 #opt-mkt-bar .omb-r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-@media (max-width:700px){#opt-mkt-bar .omb-r{margin-left:0}#opt-mkt-bar .omb-spot{border-right:0}}
+@media (max-width:700px){#opt-mkt-bar{flex-wrap:wrap}#opt-mkt-bar .omb-r{margin-left:0;min-width:0;max-width:100%;flex:1 1 100%}#opt-mkt-bar .omb-r .opt-groups{flex-wrap:wrap;min-width:0;max-width:100%}#opt-mkt-bar .omb-spot{border-right:0}}   /* phone: the pills wrap inside the bar (they ran 16px past the screen, site review 2026-12-27) */
 
 /* ── The Options tab's section nav (js/terminal/optionsSections.js) and book panels (js/terminal/optionsBook.js),
       ported from OI Lab v2 cards 03, 04, 05, 05b and A. Page tokens only. ── */
