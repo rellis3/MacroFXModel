@@ -87,6 +87,19 @@ export function boardClosed(date) {
 }
 /** The last weekday before a date on which the board traded: "2026-12-24" for "2026-12-25". */
 export function sessionBefore(date) { let d = addDays(date, -1); while (isWeekend(d) || boardClosed(d)) d = addDays(d, -1); return d; }
+/**
+ * THE STALE RULE FOR A DAILY ROW (owner, 2026-12-27: "instead of 3 trading days, say 4, as bank holiday weekend too"): a row is stale when more than STALE_SESSIONS
+ * finished trading days lie between its own date and today. Weekends, 25 December and 1 January are not trading days, so a Friday print read on the Tuesday after a
+ * bank-holiday weekend is not stale. sessionsBehind('2026-12-18', '2026-12-27') = 4 (21, 22, 23, 24 Dec): shown as it is; a print of 17 Dec is 5 behind: stale.
+ * Daily series only: a weekly, monthly or quarterly print is judged on its own cadence (js/dataAgeStamp.js), never on this.
+ */
+export const STALE_SESSIONS = 4;
+export function sessionsBehind(rowDate, today) {
+  const r = String(rowDate ?? '').slice(0, 10), t = String(today ?? '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(r) || !/^\d{4}-\d{2}-\d{2}$/.test(t)) return null;
+  let n = 0; for (let d = sessionBefore(t); d > r && n < 400; d = sessionBefore(d)) n++;
+  return n;
+}
+export const staleDaily = (rowDate, today) => { const n = sessionsBehind(rowDate, today); return n != null && n > STALE_SESSIONS; };
 /** Closures between two dates (inclusive), earliest first. Weekends are never listed. Japan and other markets are not covered. */
 export function closuresBetween(fromDate, toDate) {
   const ys = [...new Set([+fromDate.slice(0, 4), +toDate.slice(0, 4)])];

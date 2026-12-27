@@ -84,3 +84,16 @@ test('US yields: the Treasury curve columns cover the daily tenors FRED republis
   assert.deepEqual(withNewerCloses(fred, ust, { before: '2026-12-27', tol: 0.011 }).at(-1), { date: '2026-12-24', value: 5.04 });
   assert.equal(withNewerCloses(fred, ust.map(p => ({ ...p, value: p.value + 0.05 })), { before: '2026-12-27', tol: 0.011 }), fred);
 });
+
+test('stale rule: a daily row is stale past 4 finished trading days, and a bank-holiday weekend does not count', async () => {
+  const { sessionsBehind, staleDaily, STALE_SESSIONS } = await import('../marketCalendars.js');
+  assert.equal(STALE_SESSIONS, 4);
+  assert.equal(sessionsBehind('2026-12-24', '2026-12-27'), 0);          // Thursday's close read on the Sunday after Christmas
+  assert.equal(sessionsBehind('2026-12-24', '2026-12-29'), 1);          // 28 Dec has finished
+  assert.equal(sessionsBehind('2026-12-18', '2026-12-27'), 4);
+  assert.equal(staleDaily('2026-12-18', '2026-12-27'), false);
+  assert.equal(staleDaily('2026-12-17', '2026-12-27'), true);
+  assert.equal(staleDaily('2026-12-31', '2027-01-04'), false);          // New Year's Day and the weekend are not trading days
+  assert.equal(sessionsBehind('', '2026-12-27'), null);
+  assert.equal(staleDaily(null, '2026-12-27'), false);
+});
