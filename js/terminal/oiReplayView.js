@@ -106,7 +106,7 @@ ${chip('opt', 'hilo', cfg.hilo, 'day high / low')}${chip('opt', 'capLine', cfg.c
   function paintChips() {
     $('#or-chips').innerHTML = K.FAMILIES.map(([f, lab]) => {
       const ts = Object.keys(K.TYPES).filter(t => K.TYPES[t][2] === f), on = ts.some(t => cfg.types[t]);
-      return `<button type="button" class="or-chip" data-fam="${f}" aria-pressed="${on}"><i class="or-ln" style="border-top-color:${tv(K.typeTone(ts[0]))}"></i>${esc(lab)}</button>`;
+      return `<button type="button" class="or-chip" data-fam="${f}" aria-pressed="${on}"${f === 'flips' ? ' title="Each flip line comes from a single expiry: a line on the map, not a second gamma state. The one gamma state, and the price where its sign changes over the whole listed book, is on the Options tab."' : ''}><i class="or-ln" style="border-top-color:${tv(K.typeTone(ts[0]))}"></i>${esc(lab)}</button>`;
     }).join('')   // owner, 2026-12-21: touched only as one click on the chart, not inside Layers
       + `<button type="button" class="or-chip or-chip-t" data-opt="touchOnly" aria-pressed="${!!cfg.touchOnly}" title="Hide every line price did not trade through that day (after the capture). In a replay, only touches up to the clock count.">Touched only</button>`;
   }
