@@ -1,0 +1,653 @@
+key,utc,ms,actual,estimate,beat
+AU|building approvals m/m,2025-12-09 00:30,1765240200842,-1.80%,-1.80%,inline
+AU|building approvals m/m,2026-07-01 01:30,1782869400985,-1.1%,0.5%,below
+AU|building approvals m/m,2026-07-08 01:30,1783474200911,-1.1%,-1.1%,inline
+AU|building approvals m/m,2026-12-01 00:30,1796085000954,-1.1%,-3.8%,above
+AU|building approvals m/m,2026-12-08 00:30,1796689800000,-1.1%,-1.1%,inline
+AU|cpi q/q,2025-04-30 01:30,1745976600000,0.9%,0.8%,above
+AU|cpi q/q,2025-07-30 01:30,1753839000000,0.7%,0.8%,below
+AU|cpi q/q,2025-10-29 00:30,1761697800000,1.3%,1.1%,above
+AU|cpi q/q,2026-04-29 01:30,1777426200000,1.4%,1.4%,inline
+AU|cpi q/q,2026-07-29 01:30,1785288600000,0.6%,0.7%,below
+AU|employment change,2025-04-17 01:30,1744853400000,32.2K,39.8K,below
+AU|employment change,2025-05-15 01:30,1747272600000,89.0K,20.9K,above
+AU|employment change,2025-06-19 01:30,1750296600000,-2.5K,20.6K,below
+AU|employment change,2025-07-17 01:30,1752715800000,2.0K,21.0K,below
+AU|employment change,2025-08-14 01:30,1755135000000,24.5K,25.3K,below
+AU|employment change,2025-09-18 01:30,1758159000576,-5.4K,21.2K,below
+AU|employment change,2025-10-16 00:30,1760574600592,14.9K,20.5K,below
+AU|employment change,2025-11-13 01:30,1762997400000,42.2K,20.0K,above
+AU|employment change,2025-12-11 01:30,1765416600000,-21.3K,20.0K,below
+AU|employment change,2026-01-22 01:30,1769045400000,65.2K,28.3K,above
+AU|employment change,2026-02-19 01:30,1771464600000,17.8K,20.0K,below
+AU|employment change,2026-03-19 00:30,1773880200692,48.9K,20.8K,above
+AU|employment change,2026-04-16 01:30,1776303000788,17.9K,19.1K,below
+AU|employment change,2026-05-21 01:30,1779327000638,-18.6K,16.7K,below
+AU|employment change,2026-06-25 01:30,1782351000789,40.3K,31.2K,above
+AU|employment change,2026-07-23 01:30,1784770200805,76.3K,16.4K,above
+AU|employment change,2026-08-20 01:30,1787189400990,-15.8K,11.7K,below
+AU|employment change,2026-09-24 01:30,1790213400731,39.5K,21.5K,above
+AU|employment change,2026-10-15 00:30,1792024200934,-39.3K,19.6K,below
+AU|employment change,2026-11-19 00:30,1795048200954,-43.5K,25.5K,below
+AU|employment change,2026-12-17 00:30,1797467400000,17.9K,21.5K,below
+AU|gdp q/q,2025-06-04 01:30,1749000600000,0.2%,0.4%,below
+AU|gdp q/q,2025-09-03 01:30,1756863000987,0.6%,0.5%,above
+AU|gdp q/q,2025-12-03 00:30,1764721800000,0.4%,0.7%,below
+AU|gdp q/q,2026-03-04 00:30,1772584200929,0.8%,0.7%,above
+AU|gdp q/q,2026-09-02 01:30,1788312600945,0.4%,0.3%,above
+AU|gdp q/q,2026-12-02 00:30,1796171400976,0.3%,0.5%,below
+AU|retail sales m/m,2025-05-30 01:30,1748568600000,-0.1%,0.3%,below
+AU|retail sales m/m,2025-07-02 01:30,1751419800000,0.2%,0.3%,below
+CA|core retail sales m/m,2025-04-25 12:30,1745584200000,0.5%,-0.1%,above
+CA|core retail sales m/m,2025-05-23 12:30,1748003400000,-0.7%,-0.1%,below
+CA|core retail sales m/m,2025-06-20 12:30,1750422600000,-0.3%,-0.2%,below
+CA|cpi m/m,2025-04-15 12:30,1744720200000,0.3%,0.7%,below
+CA|cpi m/m,2025-05-20 12:30,1747744200000,-0.1%,-0.1%,inline
+CA|cpi m/m,2025-06-24 12:30,1750768200000,0.6%,0.5%,above
+CA|cpi m/m,2025-07-15 12:30,1752582600000,0.1%,0.1%,inline
+CA|cpi m/m,2025-08-19 12:30,1755606600000,0.3%,0.3%,inline
+CA|cpi m/m,2025-09-16 12:30,1758025800904,-0.1%,0.0%,below
+CA|cpi m/m,2025-10-21 12:30,1761049800997,0.1%,-0.1%,above
+CA|cpi m/m,2025-11-17 13:30,1763386200799,0.2%,0.2%,inline
+CA|cpi m/m,2025-12-15 13:30,1765805400723,0.1%,0.1%,inline
+CA|cpi m/m,2026-01-19 13:30,1768829400977,-0.2%,-0.4%,above
+CA|cpi m/m,2026-02-17 13:30,1771335000927,0.0%,0.1%,below
+CA|cpi m/m,2026-03-16 12:30,1773664200957,0.5%,0.7%,below
+CA|cpi m/m,2026-04-20 12:30,1776688200000,0.9%,1.1%,below
+CA|cpi m/m,2026-05-19 12:30,1779193800000,0.4%,0.7%,below
+CA|cpi m/m,2026-06-22 12:30,1782131400985,1.0%,0.7%,above
+CA|cpi m/m,2026-07-20 12:30,1784550600062,-0.4%,-0.2%,below
+CA|cpi m/m,2026-08-17 12:30,1786969800363,0.5%,0.4%,above
+CA|cpi m/m,2026-09-14 12:30,1789389000000,-0.1%,-0.1%,inline
+CA|cpi m/m,2026-10-19 12:30,1792413000000,0.1%,0.2%,below
+CA|cpi m/m,2026-11-16 13:30,1794835800000,0.2%,0.3%,below
+CA|cpi m/m,2026-12-14 13:30,1797255000000,-0.6%,-0.4%,below
+CA|employment change,2025-05-09 12:30,1746793800000,7.4K,4.1K,above
+CA|employment change,2025-06-06 12:30,1749213000000,8.8K,-11.9K,above
+CA|employment change,2025-07-11 12:30,1752237000000,83.1K,0.9K,above
+CA|employment change,2025-08-08 12:30,1754656200000,-40.8K,15.3K,below
+CA|employment change,2025-09-05 12:30,1757075400944,-65.5K,4.9K,below
+CA|employment change,2025-10-10 12:30,1760099400755,60.4K,2.8K,above
+CA|employment change,2025-11-07 14:30,1762525800000,66.6K,-5.0K,above
+CA|employment change,2025-12-05 14:30,1764945000000,53.6K,-1.5K,above
+CA|employment change,2026-01-09 14:30,1767969000000,8.2K,-1.8K,above
+CA|employment change,2026-02-06 14:30,1770388200000,-24.8K,5.2K,below
+CA|employment change,2026-03-13 12:30,1773405000865,-83.9K,10.3K,below
+CA|employment change,2026-04-10 12:30,1775824200998,14.1K,14.5K,below
+CA|employment change,2026-05-08 12:30,1778243400994,-17.7K,12.9K,below
+CA|employment change,2026-06-05 12:30,1780662600974,87.8K,10.6K,above
+CA|employment change,2026-07-10 12:30,1783686600906,18.2K,11.2K,above
+CA|employment change,2026-08-07 12:30,1786105800997,75.1K,17.8K,above
+CA|employment change,2026-09-04 12:30,1788525000573,-41.7K,15.1K,below
+CA|employment change,2026-10-09 11:30,1791545400000,-68.3K,6.1K,below
+CA|employment change,2026-10-09 12:30,1791549000000,-68K,6.1K,below
+CA|employment change,2026-11-05 13:30,1793885400000,-4.7K,14.6K,below
+CA|employment change,2026-11-06 13:30,1793971800000,-5K,14.6K,below
+CA|employment change,2026-12-04 13:30,1796391000000,24K,19.2K,above
+CA|gdp m/m,2025-04-30 12:30,1746016200000,-0.2%,0.0%,below
+CA|gdp m/m,2025-06-27 12:30,1751027400000,-0.1%,0.0%,below
+CA|gdp m/m,2026-09-29 12:30,1790685000000,-0.0%,0.0%,inline
+CA|gdp m/m,2026-10-30 12:30,1793363400000,-0.0%,0.2%,below
+CA|gdp m/m,2026-11-30 13:30,1796045400000,-0.3%,-0.1%,below
+CA|gdp m/m,2026-12-23 13:30,1798032600000,0.2%,0.2%,inline
+CA|trade balance,2025-05-06 12:30,1746534600000,-0.51B,-1.70B,above
+CA|trade balance,2025-06-05 12:30,1749126600000,-7.14B,-1.40B,below
+CA|trade balance,2025-07-03 12:30,1751545800000,-5.90B,-6.00B,above
+CA|trade balance,2025-08-05 12:30,1754397000000,-5.86B,-5.80B,below
+CA|trade balance,2025-09-04 12:30,1756989000850,-4.94B,-5.20B,above
+CA|trade balance,2025-10-07 12:30,1759840200847,-6.32B,-5.70B,below
+CA|trade balance,2025-12-11 14:30,1765463400000,0.15B,-4.40B,above
+CA|trade balance,2026-01-08 14:30,1767882600000,-0.58B,-1.40B,above
+CA|trade balance,2026-01-29 14:30,1769697000000,-2.20B,-0.70B,below
+CA|trade balance,2026-02-19 14:30,1771511400000,-1.31B,-2.10B,above
+CA|trade balance,2026-03-12 12:30,1773318600827,-3.65B,-1.10B,below
+CA|trade balance,2026-04-02 12:30,1775133000758,-5.74B,-2.50B,below
+CA|trade balance,2026-05-05 12:30,1777984200667,1.78B,-2.40B,above
+CA|trade balance,2026-06-09 12:30,1781008200567,2.72B,2.50B,above
+CA|trade balance,2026-07-07 12:30,1783427400911,4.24B,2.80B,above
+CA|trade balance,2026-08-04 12:30,1785846600971,3.86B,3.00B,above
+CA|trade balance,2026-09-03 12:30,1788438600988,0.77B,3.20B,below
+CA|trade balance,2026-10-06 12:30,1791289800871,4.20B,1.50B,above
+CA|trade balance,2026-11-04 13:30,1793799000565,5.35B,4.80B,above
+CA|trade balance,2026-12-08 13:30,1796736600000,4.55B,4.90B,below
+CH|cpi m/m,2025-09-04 06:30,1756967400000,-0.1%,0.0%,below
+CH|cpi m/m,2025-12-03 07:30,1764747000000,0.0%,0.1%,below
+CH|cpi m/m,2026-02-13 07:30,1770967800000,-0.1%,0.0%,below
+CH|cpi m/m,2026-03-04 07:30,1772609400000,0.1%,-0.1%,above
+CH|cpi m/m,2026-06-04 06:30,1780554600000,0.2%,0.3%,below
+CH|cpi m/m,2026-07-02 06:30,1782973800000,0.0%,0.1%,below
+CH|cpi m/m,2026-08-03 06:30,1785738600000,-0.1%,-0.1%,inline
+CH|cpi m/m,2026-09-03 06:30,1788417000000,0.4%,0.0%,above
+CH|cpi m/m,2026-11-03 07:30,1793691000971,0.2%,0.0%,above
+CH|cpi m/m,2026-12-02 07:30,1796196600954,-0.3%,-0.2%,below
+CH|ppi m/m,2025-08-14 06:30,1755153000000,-0.2%,0.0%,below
+CH|ppi m/m,2025-09-15 06:30,1757917800746,-0.6%,0.1%,below
+CH|ppi m/m,2025-10-14 06:30,1760423400562,-0.2%,-0.2%,inline
+CH|ppi m/m,2025-11-13 07:30,1763019000713,-0.3%,-0.1%,below
+CH|ppi m/m,2025-12-15 07:30,1765783800723,-0.5%,0.1%,below
+CH|ppi m/m,2026-01-20 07:30,1768894200766,-0.2%,0.2%,below
+CH|ppi m/m,2026-02-23 07:30,1771831800999,-0.2%,0.1%,below
+CH|ppi m/m,2026-03-17 07:30,1773732600911,-0.3%,0.0%,below
+CH|ppi m/m,2026-04-16 06:30,1776321000846,0.2%,0.5%,below
+CH|ppi m/m,2026-05-12 06:30,1778567400000,0.8%,0.4%,above
+CH|ppi m/m,2026-06-15 06:30,1781505000000,-0.4%,0.4%,below
+CH|ppi m/m,2026-07-14 06:30,1784010600998,-0.3%,-0.5%,above
+CH|ppi m/m,2026-08-13 06:30,1786602600900,-0.1%,-0.2%,above
+CH|ppi m/m,2026-09-14 06:30,1789367400000,0.7%,0.0%,above
+CH|ppi m/m,2026-12-15 07:30,1797319800000,0.4%,0.4%,inline
+EU|industrial production m/m,2026-05-13 09:00,1778662800000,0.2%,0.3%,below
+EU|industrial production m/m,2026-12-15 10:00,1797328800000,0.2%,-0.1%,above
+GB|construction pmi,2025-05-07 08:30,1746606600000,46.6,46,above
+GB|construction pmi,2025-06-05 08:30,1749112200000,47.9,47.4,above
+GB|construction pmi,2025-07-04 08:30,1751617800000,48.8,48.6,above
+GB|core cpi y/y,2026-09-16 06:00,1789538400000,2.6%,2.6%,inline
+GB|core cpi y/y,2026-10-21 06:00,1792562400000,2.8%,2.8%,inline
+GB|core cpi y/y,2026-11-18 07:00,1794985200000,2.8%,2.8%,inline
+GB|core cpi y/y,2026-12-16 07:00,1797404400000,2.8%,2.9%,below
+GB|cpi y/y,2025-04-16 06:00,1744783200000,2.6%,2.7%,below
+GB|cpi y/y,2025-05-21 06:00,1747807200000,3.5%,3.3%,above
+GB|cpi y/y,2025-06-18 06:00,1750226400000,3.4%,3.3%,above
+GB|cpi y/y,2025-07-16 06:00,1752645600000,3.6%,3.4%,above
+GB|cpi y/y,2025-08-20 06:00,1755669600000,3.8%,3.7%,above
+GB|cpi y/y,2025-09-17 06:00,1758088800000,3.8%,3.8%,inline
+GB|cpi y/y,2025-10-22 06:00,1761112800000,3.8%,4.0%,below
+GB|cpi y/y,2025-11-19 07:00,1763535600000,3.6%,3.5%,above
+GB|cpi y/y,2025-12-17 07:00,1765954800000,3.2%,3.5%,below
+GB|cpi y/y,2026-01-21 07:00,1768978800000,3.4%,3.3%,above
+GB|cpi y/y,2026-02-18 07:00,1771398000000,3.0%,3.0%,inline
+GB|cpi y/y,2026-03-25 07:00,1774422000000,3.0%,3.0%,inline
+GB|cpi y/y,2026-04-22 06:00,1776837600000,3.3%,3.3%,inline
+GB|cpi y/y,2026-05-20 06:00,1779256800000,2.8%,3.0%,below
+GB|cpi y/y,2026-06-17 06:00,1781676000000,2.8%,3.0%,below
+GB|cpi y/y,2026-07-22 06:00,1784700000000,2.6%,2.7%,below
+GB|cpi y/y,2026-08-19 06:00,1787119200000,2.9%,2.9%,inline
+GB|cpi y/y,2026-09-16 06:00,1789538400000,3.1%,3.1%,inline
+GB|cpi y/y,2026-10-21 06:00,1792562400000,3.5%,3.4%,above
+GB|cpi y/y,2026-11-18 07:00,1794985200000,3.6%,3.6%,inline
+GB|cpi y/y,2026-12-16 07:00,1797404400000,3.6%,3.7%,below
+GB|gdp m/m,2025-04-11 06:00,1744351200000,0.5%,0.1%,above
+GB|gdp m/m,2025-06-12 06:00,1749708000000,-0.3%,-0.1%,below
+GB|gdp m/m,2025-06-30 06:00,1751263200000,0.7%,0.7%,inline
+GB|gdp m/m,2025-07-11 06:00,1752213600000,-0.1%,0.1%,below
+GB|gdp m/m,2025-09-12 06:00,1757656800558,0.0%,0.0%,inline
+GB|gdp m/m,2025-09-30 06:00,1759212000000,0.3%,0.3%,inline
+GB|gdp m/m,2025-10-16 06:00,1760594400296,0.1%,0.1%,inline
+GB|gdp m/m,2025-12-12 07:00,1765522800926,-0.1%,0.1%,below
+GB|gdp m/m,2025-12-22 07:00,1766386800729,0.1%,0.1%,inline
+GB|gdp m/m,2026-01-15 07:00,1768460400855,0.3%,0.1%,above
+GB|gdp m/m,2026-03-13 07:00,1773385200865,0.0%,0.2%,below
+GB|gdp m/m,2026-03-31 06:00,1774936800952,0.1%,0.1%,inline
+GB|gdp m/m,2026-06-12 06:00,1781244000794,-0.1%,-0.1%,inline
+GB|gdp m/m,2026-06-30 06:00,1782799200000,0.6%,0.6%,inline
+GB|gdp m/m,2026-07-16 06:00,1784181600659,0.1%,0.0%,above
+GB|gdp m/m,2026-09-11 06:00,1789106400817,0.4%,0.0%,above
+GB|gdp m/m,2026-09-30 06:00,1790748000000,0.5%,0.4%,above
+GB|gdp m/m,2026-10-15 06:00,1792044000854,0.1%,-0.1%,above
+GB|gdp m/m,2026-12-11 07:00,1796972400000,0.0%,0.1%,below
+GB|industrial production m/m,2025-09-12 06:00,1757656800000,0.1%,1.1%,below
+GB|industrial production m/m,2026-12-11 07:00,1796972400000,0.3%,-0.1%,above
+GB|manufacturing production m/m,2025-09-12 06:00,1757656800558,0.2%,1.6%,below
+GB|manufacturing production m/m,2026-04-16 06:00,1776319200846,-0.1%,0.3%,below
+GB|manufacturing production m/m,2026-11-12 07:00,1794466800885,0.7%,-0.5%,above
+GB|manufacturing production m/m,2026-12-11 07:00,1796972400000,-0.4%,0.0%,below
+GB|retail sales m/m,2025-04-25 06:00,1745560800000,0.4%,-0.3%,above
+GB|retail sales m/m,2025-05-23 06:00,1747980000000,1.2%,0.3%,above
+GB|retail sales m/m,2025-09-05 06:00,1757052000000,0.6%,0.3%,above
+GB|retail sales m/m,2025-10-24 06:00,1761285600000,0.5%,-0.2%,above
+GB|retail sales m/m,2026-01-23 07:00,1769151600932,0.4%,0.0%,above
+GB|retail sales m/m,2026-02-20 07:00,1771570800000,1.8%,0.2%,above
+GB|retail sales m/m,2026-03-27 07:00,1774594800000,-0.4%,-0.6%,above
+GB|retail sales m/m,2026-04-24 06:00,1777010400000,0.7%,0.0%,above
+GB|retail sales m/m,2026-07-24 06:00,1784872800000,1.0%,-0.3%,above
+GB|retail sales m/m,2026-08-21 06:00,1787292000797,-0.5%,-0.4%,below
+GB|retail sales m/m,2026-09-18 06:00,1789711200000,0.5%,-0.2%,above
+GB|retail sales m/m,2026-12-18 07:00,1797577200000,0.3%,-0.3%,above
+JP|tokyo core cpi y/y,2025-04-24 23:30,1745537400000,3.4%,3.2%,above
+JP|tokyo core cpi y/y,2025-05-29 23:30,1748561400000,3.6%,3.5%,above
+JP|tokyo core cpi y/y,2025-06-26 23:30,1750980600000,3.1%,3.3%,below
+NZ|cpi q/q,2025-04-16 22:45,1744843500000,0.9%,0.8%,above
+NZ|cpi q/q,2025-07-20 22:45,1753051500000,0.5%,0.6%,below
+NZ|cpi q/q,2025-10-19 21:45,1760910300975,1.0%,0.8%,above
+NZ|cpi q/q,2026-01-22 21:45,1769118300700,0.6%,0.5%,above
+NZ|cpi q/q,2026-04-20 22:45,1776725100820,0.9%,0.8%,above
+NZ|cpi q/q,2026-07-20 22:45,1784587500000,1.5%,1.4%,above
+NZ|employment change q/q,2025-05-06 22:45,1746571500000,0.1%,0.1%,inline
+NZ|gdp q/q,2026-12-16 21:45,1797457500000,0.3%,0.5%,below
+NZ|retail sales q/q,2025-05-22 22:45,1747953900000,0.8%,0.0%,above
+US|adp non-farm employment change,2025-04-30 12:15,1746015300000,62K,114K,below
+US|adp non-farm employment change,2025-06-04 12:15,1749039300000,37K,111K,below
+US|adp non-farm employment change,2025-07-02 12:15,1751458500000,-33K,99K,below
+US|adp non-farm employment change,2025-07-30 12:15,1753877700000,104K,77K,above
+US|adp non-farm employment change,2025-09-04 12:15,1756988100000,54K,73K,below
+US|adp non-farm employment change,2025-10-01 12:15,1759320900000,-32K,52K,below
+US|adp non-farm employment change,2025-11-05 13:15,1762348500000,42K,32K,above
+US|adp non-farm employment change,2025-12-03 13:15,1764767700000,-32K,5K,below
+US|adp non-farm employment change,2026-01-07 13:15,1767791700000,41K,49K,below
+US|adp non-farm employment change,2026-02-04 13:15,1770210900000,22K,46K,below
+US|adp non-farm employment change,2026-03-04 13:15,1772630100000,63K,50K,above
+US|adp non-farm employment change,2026-04-01 12:15,1775045700000,62K,41K,above
+US|adp non-farm employment change,2026-05-06 12:15,1778069700000,109K,118K,below
+US|adp non-farm employment change,2026-06-03 12:15,1780488900000,122K,118K,above
+US|adp non-farm employment change,2026-07-01 12:15,1782908100000,98K,118K,below
+US|adp non-farm employment change,2026-08-05 12:15,1785932100000,44K,68K,below
+US|adp non-farm employment change,2026-09-02 12:15,1788351300000,38K,47K,below
+US|adp non-farm employment change,2026-09-30 12:15,1790770500000,90K,73K,above
+US|adp non-farm employment change,2026-11-04 13:15,1793798100000,86K,67K,above
+US|adp non-farm employment change,2026-12-02 13:15,1796217300000,76K,80K,below
+US|average hourly earnings m/m,2025-05-02 12:30,1746189000000,0.2%,0.3%,below
+US|average hourly earnings m/m,2025-06-06 12:30,1749213000000,0.4%,0.3%,above
+US|average hourly earnings m/m,2025-07-03 12:30,1751545800000,0.2%,0.3%,below
+US|average hourly earnings m/m,2025-08-01 12:30,1754051400000,0.3%,0.3%,inline
+US|average hourly earnings m/m,2025-09-05 12:30,1757075400000,0.3%,0.3%,inline
+US|average hourly earnings m/m,2025-11-20 13:30,1763645400000,0.2%,0.3%,below
+US|average hourly earnings m/m,2025-12-16 13:30,1765891800000,0.1%,0.3%,below
+US|average hourly earnings m/m,2026-01-09 13:30,1767965400000,0.3%,0.3%,inline
+US|average hourly earnings m/m,2026-02-11 13:30,1770816600000,0.4%,0.3%,above
+US|average hourly earnings m/m,2026-03-06 13:30,1772803800000,0.4%,0.3%,above
+US|average hourly earnings m/m,2026-04-03 12:30,1775219400000,0.2%,0.3%,below
+US|average hourly earnings m/m,2026-05-08 12:30,1778243400000,0.2%,0.3%,below
+US|average hourly earnings m/m,2026-06-05 12:30,1780662600000,0.3%,0.3%,inline
+US|average hourly earnings m/m,2026-07-02 12:30,1782995400000,0.3%,0.3%,inline
+US|average hourly earnings m/m,2026-08-07 12:30,1786105800000,0.1%,0.3%,below
+US|average hourly earnings m/m,2026-09-04 12:30,1788525000000,0.3%,0.3%,inline
+US|average hourly earnings m/m,2026-10-02 12:30,1790944200000,0.1%,0.3%,below
+US|average hourly earnings m/m,2026-11-06 13:30,1793971800000,0.4%,0.3%,above
+US|average hourly earnings m/m,2026-12-04 13:30,1796391000000,0.2%,0.3%,below
+US|cb consumer confidence,2025-04-29 14:00,1745935200000,86.0,87.7,below
+US|cb consumer confidence,2025-05-27 14:00,1748354400000,98.0,87.1,above
+US|cb consumer confidence,2025-06-24 14:00,1750773600000,93.0,99.4,below
+US|cb consumer confidence,2025-07-29 14:00,1753797600000,97.2,95.9,above
+US|cb consumer confidence,2025-08-26 13:00,1756213200000,97.4,96.4,above
+US|cb consumer confidence,2025-09-30 14:00,1759240800915,94.2,96.0,below
+US|cb consumer confidence,2025-10-28 14:00,1761660000829,94.6,93.4,above
+US|cb consumer confidence,2025-11-25 15:00,1764082800492,88.7,93.5,below
+US|cb consumer confidence,2025-12-23 15:00,1766502000941,89.1,91.7,below
+US|cb consumer confidence,2026-01-27 15:00,1769526000873,84.5,90.6,below
+US|cb consumer confidence,2026-02-24 15:00,1771945200907,91.2,87.4,above
+US|cb consumer confidence,2026-03-31 14:00,1774965600952,91.8,87.8,above
+US|cb consumer confidence,2026-04-28 14:00,1777384800494,92.8,89.0,above
+US|cb consumer confidence,2026-05-26 14:00,1779804000730,93.1,91.9,above
+US|cb consumer confidence,2026-06-30 14:00,1782828000985,91.2,94.4,below
+US|cb consumer confidence,2026-07-28 14:00,1785247200874,90.8,92.4,below
+US|cb consumer confidence,2026-08-25 14:00,1787666400825,89.4,90.3,below
+US|cb consumer confidence,2026-09-29 14:00,1790690400296,81.9,89.2,below
+US|cb consumer confidence,2026-10-27 14:00,1793109600841,91.7,81.2,above
+US|cb consumer confidence,2026-11-24 15:00,1795532400906,103.3,92.4,above
+US|cb consumer confidence,2026-12-22 15:00,1797951600000,92.2,101.6,below
+US|core cpi m/m,2025-04-10 12:30,1744288200000,0.1%,0.3%,below
+US|core cpi m/m,2025-05-13 12:30,1747139400000,0.2%,0.3%,below
+US|core cpi m/m,2025-06-11 12:30,1749645000000,0.1%,0.3%,below
+US|core cpi m/m,2025-07-15 12:30,1752582600000,0.2%,0.3%,below
+US|core cpi m/m,2025-08-12 12:30,1755001800000,0.3%,0.3%,inline
+US|core cpi m/m,2025-09-11 12:30,1757593800000,0.3%,0.3%,inline
+US|core cpi m/m,2025-10-24 12:30,1761309000000,0.2%,0.3%,below
+US|core cpi m/m,2026-01-13 13:30,1768311000000,0.2%,0.3%,below
+US|core cpi m/m,2026-02-13 13:30,1770989400000,0.3%,0.3%,inline
+US|core cpi m/m,2026-03-11 12:30,1773232200000,0.2%,0.2%,inline
+US|core cpi m/m,2026-04-10 12:30,1775824200000,0.2%,0.3%,below
+US|core cpi m/m,2026-05-12 12:30,1778589000000,0.4%,0.3%,above
+US|core cpi m/m,2026-06-10 12:30,1781094600000,0.2%,0.3%,below
+US|core cpi m/m,2026-07-14 12:30,1784032200000,0.0%,0.2%,below
+US|core cpi m/m,2026-08-12 12:30,1786537800000,0.2%,0.2%,inline
+US|core cpi m/m,2026-09-11 12:30,1789129800000,0.3%,0.2%,above
+US|core cpi m/m,2026-10-14 12:30,1791981000000,0.3%,0.2%,above
+US|core cpi m/m,2026-11-10 13:30,1794317400000,0.3%,0.2%,above
+US|core cpi m/m,2026-12-10 13:30,1796909400000,0.2%,0.2%,inline
+US|core pce price index m/m,2025-04-30 14:00,1746021600000,0.0%,0.1%,below
+US|core pce price index m/m,2025-05-30 12:30,1748608200000,0.1%,0.1%,inline
+US|core pce price index m/m,2025-06-27 12:30,1751027400000,0.2%,0.1%,above
+US|core pce price index m/m,2025-07-31 12:30,1753965000000,0.3%,0.3%,inline
+US|core pce price index m/m,2025-08-29 12:30,1756470600000,0.3%,0.3%,inline
+US|core pce price index m/m,2025-09-26 12:30,1758889800000,0.2%,0.2%,inline
+US|core pce price index m/m,2025-12-05 15:00,1764946800000,0.2%,0.2%,inline
+US|core pce price index m/m,2026-01-22 15:00,1769094000000,0.2%,0.2%,inline
+US|core pce price index m/m,2026-02-20 13:30,1771594200000,0.4%,0.3%,above
+US|core pce price index m/m,2026-03-13 12:30,1773405000000,0.4%,0.4%,inline
+US|core pce price index m/m,2026-04-09 12:30,1775737800000,0.4%,0.4%,inline
+US|core pce price index m/m,2026-04-30 12:30,1777552200000,0.3%,0.3%,inline
+US|core pce price index m/m,2026-05-28 12:30,1779971400000,0.2%,0.3%,below
+US|core pce price index m/m,2026-06-25 12:30,1782390600000,0.3%,0.3%,inline
+US|core pce price index m/m,2026-07-30 12:30,1785414600000,0.1%,0.2%,below
+US|core pce price index m/m,2026-08-26 12:30,1787747400000,0.2%,0.2%,inline
+US|core pce price index m/m,2026-09-30 12:30,1790771400000,0.2%,0.3%,below
+US|core pce price index m/m,2026-10-29 12:30,1793277000000,0.3%,0.3%,inline
+US|core pce price index m/m,2026-11-25 13:30,1795613400000,0.3%,0.3%,inline
+US|core pce price index m/m,2026-12-23 13:30,1798032600000,0.2%,0.2%,inline
+US|core ppi m/m,2025-04-11 12:30,1744374600000,-0.1%,0.3%,below
+US|core ppi m/m,2025-05-15 12:30,1747312200000,-0.4%,0.3%,below
+US|core ppi m/m,2025-06-12 12:30,1749731400000,0.1%,0.3%,below
+US|core ppi m/m,2025-07-16 12:30,1752669000000,0.0%,0.2%,below
+US|core ppi m/m,2025-08-14 12:30,1755174600000,0.9%,0.2%,above
+US|core ppi m/m,2025-09-10 12:30,1757507400000,-0.1%,0.3%,below
+US|core ppi m/m,2025-11-25 13:30,1764077400000,0.1%,0.2%,below
+US|core ppi m/m,2026-01-14 13:30,1768397400000,0.0%,0.2%,below
+US|core ppi m/m,2026-01-30 13:30,1769779800000,0.7%,0.2%,above
+US|core ppi m/m,2026-02-27 13:30,1772199000000,0.8%,0.3%,above
+US|core ppi m/m,2026-03-18 12:30,1773837000000,0.5%,0.3%,above
+US|core ppi m/m,2026-04-14 12:30,1776169800000,0.1%,0.4%,below
+US|core ppi m/m,2026-05-13 12:30,1778675400000,1.0%,0.3%,above
+US|core ppi m/m,2026-06-11 12:30,1781181000000,0.4%,0.5%,below
+US|core ppi m/m,2026-07-15 12:30,1784118600000,0.2%,0.3%,below
+US|core ppi m/m,2026-08-13 12:30,1786624200000,0.2%,0.3%,below
+US|core ppi m/m,2026-09-10 12:30,1789043400000,0.2%,0.3%,below
+US|core ppi m/m,2026-10-15 12:30,1792067400000,0.7%,0.3%,above
+US|core ppi m/m,2026-11-13 13:30,1794576600000,0.3%,0.3%,inline
+US|core ppi m/m,2026-12-15 13:30,1797341400000,0.4%,0.2%,above
+US|core retail sales m/m,2025-04-16 12:30,1744806600000,0.5%,0.4%,above
+US|core retail sales m/m,2025-05-15 12:30,1747312200000,0.1%,0.3%,below
+US|core retail sales m/m,2025-06-17 12:30,1750163400000,-0.3%,0.2%,below
+US|core retail sales m/m,2025-07-17 12:30,1752755400000,0.5%,0.3%,above
+US|core retail sales m/m,2025-08-15 12:30,1755261000000,0.3%,0.3%,inline
+US|core retail sales m/m,2025-09-16 12:30,1758025800000,0.7%,0.4%,above
+US|core retail sales m/m,2025-11-25 13:30,1764077400000,0.3%,0.3%,inline
+US|core retail sales m/m,2025-12-16 13:30,1765891800000,0.4%,0.2%,above
+US|core retail sales m/m,2026-01-14 13:30,1768397400000,0.5%,0.4%,above
+US|core retail sales m/m,2026-02-10 13:30,1770730200000,0.0%,0.3%,below
+US|core retail sales m/m,2026-03-06 13:30,1772803800000,0.0%,0.1%,below
+US|core retail sales m/m,2026-04-01 12:30,1775046600000,0.5%,0.3%,above
+US|core retail sales m/m,2026-04-21 12:30,1776774600000,1.9%,1.4%,above
+US|core retail sales m/m,2026-05-14 12:30,1778761800000,0.7%,0.7%,inline
+US|core retail sales m/m,2026-06-17 12:30,1781699400000,0.8%,0.6%,above
+US|core retail sales m/m,2026-07-16 12:30,1784205000000,-0.2%,0.0%,below
+US|core retail sales m/m,2026-08-14 12:30,1786710600000,-0.3%,0.2%,below
+US|core retail sales m/m,2026-09-16 12:30,1789561800000,1.4%,0.6%,above
+US|core retail sales m/m,2026-10-15 12:30,1792067400000,0.9%,0.6%,above
+US|core retail sales m/m,2026-11-17 13:30,1794922200000,0.6%,0.4%,above
+US|core retail sales m/m,2026-12-16 13:30,1797427800000,0.0%,-0.1%,above
+US|cpi m/m,2025-04-10 12:30,1744288200000,-0.1%,0.1%,below
+US|cpi m/m,2025-05-13 12:30,1747139400000,0.2%,0.3%,below
+US|cpi m/m,2025-06-11 12:30,1749645000000,0.1%,0.2%,below
+US|cpi m/m,2025-07-15 12:30,1752582600000,0.3%,0.3%,inline
+US|cpi m/m,2025-08-12 12:30,1755001800000,0.2%,0.2%,inline
+US|cpi m/m,2025-09-11 12:30,1757593800000,0.4%,0.3%,above
+US|cpi m/m,2025-10-24 12:30,1761309000000,0.3%,0.4%,below
+US|cpi m/m,2026-01-13 13:30,1768311000000,0.3%,0.3%,inline
+US|cpi m/m,2026-02-13 13:30,1770989400000,0.2%,0.3%,below
+US|cpi m/m,2026-03-11 12:30,1773232200000,0.3%,0.3%,inline
+US|cpi m/m,2026-04-10 12:30,1775824200000,0.9%,1.0%,below
+US|cpi m/m,2026-05-12 12:30,1778589000000,0.6%,0.6%,inline
+US|cpi m/m,2026-06-10 12:30,1781094600000,0.5%,0.5%,inline
+US|cpi m/m,2026-07-14 12:30,1784032200000,-0.4%,-0.1%,below
+US|cpi m/m,2026-08-12 12:30,1786537800000,0.1%,0.1%,inline
+US|cpi m/m,2026-09-11 12:30,1789129800000,0.4%,0.4%,inline
+US|cpi m/m,2026-10-14 12:30,1791981000000,0.6%,0.6%,inline
+US|cpi m/m,2026-11-10 13:30,1794317400000,0.4%,0.3%,above
+US|cpi m/m,2026-12-10 13:30,1796909400000,-0.1%,-0.1%,inline
+US|cpi y/y,2025-04-10 12:30,1744288200000,2.4%,2.5%,below
+US|cpi y/y,2025-05-13 12:30,1747139400000,2.3%,2.4%,below
+US|cpi y/y,2025-06-11 12:30,1749645000000,2.4%,2.5%,below
+US|cpi y/y,2025-07-15 12:30,1752582600000,2.7%,2.6%,above
+US|cpi y/y,2025-08-12 12:30,1755001800000,2.7%,2.8%,below
+US|cpi y/y,2025-09-11 12:30,1757593800000,2.9%,2.9%,inline
+US|cpi y/y,2025-10-24 12:30,1761309000000,3.0%,3.1%,below
+US|cpi y/y,2026-01-13 13:30,1768311000000,2.7%,2.7%,inline
+US|cpi y/y,2026-02-13 13:30,1770989400000,2.4%,2.5%,below
+US|cpi y/y,2026-03-11 12:30,1773232200000,2.4%,2.4%,inline
+US|cpi y/y,2026-04-10 12:30,1775824200000,3.3%,3.4%,below
+US|cpi y/y,2026-05-12 12:30,1778589000000,3.8%,3.7%,above
+US|cpi y/y,2026-06-10 12:30,1781094600000,4.2%,4.2%,inline
+US|cpi y/y,2026-07-14 12:30,1784032200000,3.5%,3.8%,below
+US|cpi y/y,2026-08-12 12:30,1786537800000,3.4%,3.4%,inline
+US|cpi y/y,2026-09-11 12:30,1789129800000,3.4%,3.4%,inline
+US|cpi y/y,2026-10-14 12:30,1791981000000,3.7%,3.6%,above
+US|cpi y/y,2026-12-10 13:30,1796909400000,3.7%,3.7%,inline
+US|flash manufacturing pmi,2025-04-23 13:45,1745415900000,50.7,49,above
+US|flash manufacturing pmi,2025-05-22 13:45,1747921500000,52.3,49.9,above
+US|flash manufacturing pmi,2025-06-23 13:45,1750686300000,52,51.1,above
+US|flash manufacturing pmi,2025-07-24 13:45,1753364700000,49.5,52.7,below
+US|flash manufacturing pmi,2025-08-21 13:45,1755783900000,53.3,49.7,above
+US|flash services pmi,2025-04-23 13:45,1745415900000,51.4,52.8,below
+US|flash services pmi,2025-05-22 13:45,1747921500000,52.3,51,above
+US|flash services pmi,2025-06-23 13:45,1750686300000,53.1,52.9,above
+US|flash services pmi,2025-07-24 13:45,1753364700000,55.2,53,above
+US|flash services pmi,2025-08-21 13:45,1755783900000,55.4,54.2,above
+US|ism manufacturing pmi,2025-05-01 14:00,1746108000000,48.7,48.0,above
+US|ism manufacturing pmi,2025-06-02 14:00,1748872800000,48.5,49.3,below
+US|ism manufacturing pmi,2025-07-01 14:00,1751378400000,49.0,48.8,above
+US|ism manufacturing pmi,2025-08-01 14:00,1754056800000,48.0,49.5,below
+US|ism manufacturing pmi,2025-09-02 14:00,1756821600987,48.7,49.0,below
+US|ism manufacturing pmi,2025-10-01 14:00,1759327200559,49.1,49.0,above
+US|ism manufacturing pmi,2025-11-03 15:00,1762182000923,48.7,49.4,below
+US|ism manufacturing pmi,2025-12-01 15:00,1764601200986,48.2,49.0,below
+US|ism manufacturing pmi,2026-01-05 15:00,1767625200903,47.9,48.3,below
+US|ism manufacturing pmi,2026-02-02 15:00,1770044400905,52.6,48.5,above
+US|ism manufacturing pmi,2026-03-02 15:00,1772463600899,52.4,51.7,above
+US|ism manufacturing pmi,2026-04-01 14:00,1775052000984,52.7,52.3,above
+US|ism manufacturing pmi,2026-05-01 14:00,1777644000940,52.7,53.1,below
+US|ism manufacturing pmi,2026-06-01 14:00,1780322400921,54.0,53.3,above
+US|ism manufacturing pmi,2026-07-01 14:00,1782914400951,53.3,53.8,below
+US|ism manufacturing pmi,2026-08-03 14:00,1785765600706,55.6,54.0,above
+US|ism manufacturing pmi,2026-09-01 14:00,1788271200945,54.6,55.2,below
+US|ism manufacturing pmi,2026-10-01 14:00,1790863200147,54.5,54.8,below
+US|ism manufacturing pmi,2026-11-02 15:00,1793631600912,55.5,54.5,above
+US|ism manufacturing pmi,2026-12-01 15:00,1796137200976,55.4,55.0,above
+US|ism services pmi,2025-05-05 14:00,1746453600000,51.6,50.2,above
+US|ism services pmi,2025-06-04 14:00,1749045600000,49.9,52.0,below
+US|ism services pmi,2025-07-03 14:00,1751551200000,50.8,50.8,inline
+US|ism services pmi,2025-08-05 14:00,1754402400000,50.1,51.5,below
+US|jolts job openings,2025-04-29 14:00,1745935200000,7.192M,7.490M,below
+US|jolts job openings,2025-06-03 14:00,1748959200000,7.391M,7.110M,above
+US|jolts job openings,2025-07-01 14:00,1751378400000,7.769M,7.320M,above
+US|jolts job openings,2025-07-29 14:00,1753797600000,7.437M,7.510M,below
+US|jolts job openings,2025-09-03 14:00,1756908000000,7.181M,7.380M,below
+US|jolts job openings,2025-09-30 14:00,1759240800000,7.227M,7.190M,above
+US|jolts job openings,2025-12-09 15:00,1765292400000,7.658M,7.200M,above
+US|jolts job openings,2026-01-07 15:00,1767798000000,7.146M,7.610M,below
+US|jolts job openings,2026-02-05 15:00,1770303600000,6.542M,7.200M,below
+US|jolts job openings,2026-03-13 14:00,1773410400000,6.946M,6.760M,above
+US|jolts job openings,2026-03-31 14:00,1774965600000,6.882M,6.890M,below
+US|jolts job openings,2026-05-05 14:00,1777989600000,6.866M,6.860M,above
+US|jolts job openings,2026-06-02 14:00,1780408800000,7.618M,6.860M,above
+US|jolts job openings,2026-06-30 14:00,1782828000000,7.594M,7.280M,above
+US|jolts job openings,2026-08-04 14:00,1785852000000,7.359M,7.440M,below
+US|jolts job openings,2026-09-01 14:00,1788271200000,7.271M,7.330M,below
+US|jolts job openings,2026-09-29 14:00,1790690400000,7.08M,7.23M,below
+US|jolts job openings,2026-11-03 15:00,1793718000000,7.52M,7.15M,above
+US|jolts job openings,2026-12-01 15:00,1796137200000,7.74M,7.44M,above
+US|non-farm employment change,2025-05-02 12:30,1746189000000,177K,138K,above
+US|non-farm employment change,2025-06-06 12:30,1749213000000,139K,126K,above
+US|non-farm employment change,2025-07-03 12:30,1751545800000,147K,111K,above
+US|non-farm employment change,2025-08-01 12:30,1754051400000,73K,106K,below
+US|non-farm employment change,2025-09-05 12:30,1757075400000,22K,75K,below
+US|non-farm employment change,2025-11-20 13:30,1763645400000,119K,53K,above
+US|non-farm employment change,2025-12-16 13:30,1765891800000,64K,51K,above
+US|non-farm employment change,2026-01-09 13:30,1767965400000,50K,66K,below
+US|non-farm employment change,2026-02-11 13:30,1770816600000,130K,66K,above
+US|non-farm employment change,2026-03-06 13:30,1772803800000,-92K,58K,below
+US|non-farm employment change,2026-04-03 12:30,1775219400000,178K,65K,above
+US|non-farm employment change,2026-05-08 12:30,1778243400000,115K,65K,above
+US|non-farm employment change,2026-06-05 12:30,1780662600000,172K,85K,above
+US|non-farm employment change,2026-07-02 12:30,1782995400000,57K,114K,below
+US|non-farm employment change,2026-08-07 12:30,1786105800000,-23K,85K,below
+US|non-farm employment change,2026-09-04 12:30,1788525000000,162K,55K,above
+US|non-farm employment change,2026-10-02 12:30,1790944200000,29K,89K,below
+US|non-farm employment change,2026-11-06 13:30,1793971800000,165K,65K,above
+US|non-farm employment change,2026-12-04 13:30,1796391000000,-6K,92K,below
+US|personal spending m/m,2025-04-30 14:00,1746021600000,0.7%,0.6%,above
+US|personal spending m/m,2025-05-30 12:30,1748608200000,0.2%,0.2%,inline
+US|personal spending m/m,2025-06-27 12:30,1751027400000,-0.1%,0.1%,below
+US|personal spending m/m,2025-07-31 12:30,1753965000000,0.3%,0.4%,below
+US|personal spending m/m,2025-08-29 12:30,1756470600000,0.5%,0.5%,inline
+US|personal spending m/m,2025-09-26 12:30,1758889800000,0.6%,0.5%,above
+US|personal spending m/m,2025-12-05 15:00,1764946800000,0.3%,0.3%,inline
+US|personal spending m/m,2026-01-22 15:00,1769094000000,0.5%,0.5%,inline
+US|personal spending m/m,2026-02-20 13:30,1771594200000,0.4%,0.4%,inline
+US|personal spending m/m,2026-03-13 12:30,1773405000000,0.4%,0.3%,above
+US|personal spending m/m,2026-04-09 12:30,1775737800000,0.5%,0.6%,below
+US|personal spending m/m,2026-04-30 12:30,1777552200000,0.9%,0.9%,inline
+US|personal spending m/m,2026-05-28 12:30,1779971400000,0.5%,0.5%,inline
+US|personal spending m/m,2026-06-25 12:30,1782390600000,0.7%,0.6%,above
+US|personal spending m/m,2026-07-30 12:30,1785414600000,0.3%,0.4%,below
+US|personal spending m/m,2026-08-26 12:30,1787747400000,0.2%,0.1%,above
+US|personal spending m/m,2026-09-30 12:30,1790771400000,0.9%,0.8%,above
+US|personal spending m/m,2026-10-29 12:30,1793277000000,0.5%,0.6%,below
+US|personal spending m/m,2026-11-25 13:30,1795613400000,0.3%,0.4%,below
+US|personal spending m/m,2026-12-23 13:30,1798032600000,0.4%,0.3%,above
+US|philly fed manufacturing index,2025-04-17 12:30,1744893000000,-26.4,2.2,below
+US|philly fed manufacturing index,2025-05-15 12:30,1747312200000,-4.0,-11.3,above
+US|philly fed manufacturing index,2025-06-20 12:30,1750422600000,-4.0,-1.7,below
+US|philly fed manufacturing index,2025-07-17 12:30,1752755400000,15.9,-1.2,above
+US|philly fed manufacturing index,2025-08-21 12:30,1755779400000,-0.3,6.8,below
+US|philly fed manufacturing index,2025-09-18 12:30,1758198600000,23.2,1.7,above
+US|philly fed manufacturing index,2025-10-16 12:30,1760617800000,-12.8,8.6,below
+US|philly fed manufacturing index,2025-11-20 13:30,1763645400000,-1.7,1.0,below
+US|philly fed manufacturing index,2025-12-18 13:30,1766064600000,-10.2,2.5,below
+US|philly fed manufacturing index,2026-01-15 13:30,1768483800000,12.6,-1.6,above
+US|philly fed manufacturing index,2026-02-19 13:30,1771507800000,16.3,7.5,above
+US|philly fed manufacturing index,2026-03-19 12:30,1773923400000,18.1,8.3,above
+US|philly fed manufacturing index,2026-04-16 12:30,1776342600000,26.7,10.3,above
+US|philly fed manufacturing index,2026-05-21 12:30,1779366600000,-0.4,17.6,below
+US|philly fed manufacturing index,2026-06-18 12:30,1781785800000,10.3,9.8,above
+US|philly fed manufacturing index,2026-07-16 12:30,1784205000000,41.4,12.7,above
+US|philly fed manufacturing index,2026-08-20 12:30,1787229000000,47.4,24.1,above
+US|philly fed manufacturing index,2026-09-17 12:30,1789648200000,37.8,31.3,above
+US|ppi m/m,2025-04-11 12:30,1744374600000,-0.4%,0.2%,below
+US|ppi m/m,2025-05-15 12:30,1747312200000,-0.5%,0.2%,below
+US|ppi m/m,2025-06-12 12:30,1749731400000,0.1%,0.2%,below
+US|ppi m/m,2025-07-16 12:30,1752669000000,0.0%,0.2%,below
+US|ppi m/m,2025-08-14 12:30,1755174600000,0.9%,0.2%,above
+US|ppi m/m,2025-09-10 12:30,1757507400000,-0.1%,0.3%,below
+US|ppi m/m,2025-11-25 13:30,1764077400000,0.3%,0.3%,inline
+US|ppi m/m,2026-01-14 13:30,1768397400000,0.2%,0.2%,inline
+US|ppi m/m,2026-01-30 13:30,1769779800000,0.5%,0.2%,above
+US|ppi m/m,2026-02-27 13:30,1772199000000,0.5%,0.3%,above
+US|ppi m/m,2026-03-18 12:30,1773837000000,0.7%,0.3%,above
+US|ppi m/m,2026-04-14 12:30,1776169800000,0.5%,1.1%,below
+US|ppi m/m,2026-05-13 12:30,1778675400000,1.4%,0.5%,above
+US|ppi m/m,2026-06-11 12:30,1781181000000,1.1%,0.7%,above
+US|ppi m/m,2026-07-15 12:30,1784118600000,-0.3%,0.0%,below
+US|ppi m/m,2026-08-13 12:30,1786624200000,0.0%,0.2%,below
+US|ppi m/m,2026-09-10 12:30,1789043400000,0.4%,0.4%,inline
+US|ppi m/m,2026-10-15 12:30,1792067400000,1.3%,0.6%,above
+US|ppi m/m,2026-11-13 13:30,1794576600000,0.3%,0.4%,below
+US|ppi m/m,2026-12-15 13:30,1797341400000,-0.1%,-0.1%,inline
+US|prelim uom consumer sentiment,2025-04-11 14:00,1744380000000,50.8,54.0,below
+US|prelim uom consumer sentiment,2025-05-16 14:00,1747404000000,50.8,53.1,below
+US|prelim uom consumer sentiment,2025-06-13 14:00,1749823200000,60.5,53.5,above
+US|prelim uom consumer sentiment,2025-07-18 14:00,1752847200000,61.8,61.4,above
+US|prelim uom consumer sentiment,2025-08-01 14:00,1754056800000,61.7,61.8,below
+US|prelim uom consumer sentiment,2025-08-15 14:00,1755266400000,58.6,61.9,below
+US|retail sales m/m,2025-04-16 12:30,1744806600000,1.4%,1.3%,above
+US|retail sales m/m,2025-05-15 12:30,1747312200000,0.1%,0.0%,above
+US|retail sales m/m,2025-06-17 12:30,1750163400000,-0.9%,-0.5%,below
+US|retail sales m/m,2025-07-17 12:30,1752755400000,0.6%,0.1%,above
+US|retail sales m/m,2025-08-15 12:30,1755261000000,0.5%,0.6%,below
+US|retail sales m/m,2025-09-16 12:30,1758025800000,0.6%,0.2%,above
+US|retail sales m/m,2025-11-25 13:30,1764077400000,0.2%,0.4%,below
+US|retail sales m/m,2025-12-16 13:30,1765891800000,0.0%,0.1%,below
+US|retail sales m/m,2026-01-14 13:30,1768397400000,0.6%,0.5%,above
+US|retail sales m/m,2026-02-10 13:30,1770730200000,0.0%,0.4%,below
+US|retail sales m/m,2026-03-06 13:30,1772803800000,-0.2%,-0.3%,above
+US|retail sales m/m,2026-04-01 12:30,1775046600000,0.6%,0.5%,above
+US|retail sales m/m,2026-04-21 12:30,1776774600000,1.7%,1.4%,above
+US|retail sales m/m,2026-05-14 12:30,1778761800000,0.5%,0.5%,inline
+US|retail sales m/m,2026-06-17 12:30,1781699400000,0.9%,0.5%,above
+US|retail sales m/m,2026-07-16 12:30,1784205000000,0.2%,0.2%,inline
+US|retail sales m/m,2026-08-14 12:30,1786710600000,-0.6%,0.1%,below
+US|retail sales m/m,2026-09-16 12:30,1789561800000,1.2%,0.8%,above
+US|retail sales m/m,2026-10-15 12:30,1792067400000,0.8%,0.3%,above
+US|retail sales m/m,2026-11-17 13:30,1794922200000,0.2%,0.1%,above
+US|retail sales m/m,2026-12-16 13:30,1797427800000,0.0%,0.0%,inline
+US|richmond manufacturing index,2025-04-22 14:00,1745330400000,-13,-6,below
+US|richmond manufacturing index,2025-05-28 14:00,1748440800000,-9,-9,inline
+US|richmond manufacturing index,2025-06-24 14:00,1750773600000,-7,-10,above
+US|richmond manufacturing index,2025-07-22 14:00,1753192800000,-20,-2,below
+US|richmond manufacturing index,2025-08-26 14:00,1756216800000,-7,-11,above
+US|richmond manufacturing index,2025-09-23 14:00,1758636000000,-17,-5,below
+US|richmond manufacturing index,2025-10-28 14:00,1761660000000,-4,-11,above
+US|richmond manufacturing index,2025-11-25 15:00,1764082800000,-15,-5,below
+US|richmond manufacturing index,2025-12-23 15:00,1766502000000,-7,-8,above
+US|richmond manufacturing index,2026-01-27 15:00,1769526000000,-6,-5,below
+US|richmond manufacturing index,2026-02-24 15:00,1771945200000,-10,-8,below
+US|richmond manufacturing index,2026-03-24 14:00,1774360800000,0,-8,above
+US|richmond manufacturing index,2026-04-28 14:00,1777384800000,3,2,above
+US|richmond manufacturing index,2026-05-27 14:00,1779890400000,13,4,above
+US|richmond manufacturing index,2026-06-23 14:00,1782223200000,4,8,below
+US|richmond manufacturing index,2026-07-28 14:00,1785247200000,5,7,below
+US|richmond manufacturing index,2026-08-25 14:00,1787666400000,4,6,below
+US|richmond manufacturing index,2026-09-22 14:00,1790085600000,-2,2,below
+US|unemployment claims,2025-04-10 12:30,1744288200000,223K,223K,inline
+US|unemployment claims,2025-04-17 12:30,1744893000000,215K,225K,below
+US|unemployment claims,2025-04-24 12:30,1745497800000,222K,222K,inline
+US|unemployment claims,2025-05-01 12:30,1746102600000,241K,224K,above
+US|unemployment claims,2025-05-08 12:30,1746707400000,228K,231K,below
+US|unemployment claims,2025-05-15 12:30,1747312200000,229K,229K,inline
+US|unemployment claims,2025-05-22 12:30,1747917000000,227K,230K,below
+US|unemployment claims,2025-05-29 12:30,1748521800000,240K,229K,above
+US|unemployment claims,2025-06-05 12:30,1749126600000,247K,236K,above
+US|unemployment claims,2025-06-12 12:30,1749731400000,248K,242K,above
+US|unemployment claims,2025-06-18 12:30,1750249800000,245K,246K,below
+US|unemployment claims,2025-06-26 12:30,1750941000000,236K,244K,below
+US|unemployment claims,2025-07-03 12:30,1751545800000,233K,240K,below
+US|unemployment claims,2025-07-10 12:30,1752150600000,227K,236K,below
+US|unemployment claims,2025-07-17 12:30,1752755400000,221K,233K,below
+US|unemployment claims,2025-07-24 12:30,1753360200000,217K,227K,below
+US|unemployment claims,2025-07-31 12:30,1753965000000,218K,222K,below
+US|unemployment claims,2025-08-07 12:30,1754569800000,226K,221K,above
+US|unemployment claims,2025-08-14 12:30,1755174600000,224K,225K,below
+US|unemployment claims,2025-08-21 12:30,1755779400000,235K,226K,above
+US|unemployment claims,2025-08-28 12:30,1756384200000,229K,231K,below
+US|unemployment claims,2025-09-04 12:30,1756989000000,237K,230K,above
+US|unemployment claims,2025-09-11 12:30,1757593800000,263K,235K,above
+US|unemployment claims,2025-09-18 12:30,1758198600000,231K,241K,below
+US|unemployment claims,2025-09-25 12:30,1758803400000,218K,233K,below
+US|unemployment claims,2025-11-18 08:10,1763453400000,232K,223K,above
+US|unemployment claims,2025-11-20 13:24,1763645040000,224K,223K,above
+US|unemployment claims,2025-11-20 13:25,1763645100000,235K,227K,above
+US|unemployment claims,2025-11-26 13:30,1764163800000,216K,226K,below
+US|unemployment claims,2025-12-04 13:30,1764855000000,191K,219K,below
+US|unemployment claims,2025-12-11 13:30,1765459800000,236K,220K,above
+US|unemployment claims,2025-12-18 13:30,1766064600000,224K,224K,inline
+US|unemployment claims,2025-12-24 13:30,1766583000000,214K,224K,below
+US|unemployment claims,2025-12-31 13:30,1767187800000,199K,219K,below
+US|unemployment claims,2026-01-08 13:30,1767879000000,208K,213K,below
+US|unemployment claims,2026-01-15 13:30,1768483800000,198K,215K,below
+US|unemployment claims,2026-01-22 13:30,1769088600000,200K,209K,below
+US|unemployment claims,2026-01-29 13:30,1769693400000,209K,206K,above
+US|unemployment claims,2026-02-05 13:30,1770298200000,231K,212K,above
+US|unemployment claims,2026-02-12 13:30,1770903000000,227K,222K,above
+US|unemployment claims,2026-02-19 13:30,1771507800000,206K,223K,below
+US|unemployment claims,2026-02-26 13:30,1772112600000,212K,217K,below
+US|unemployment claims,2026-03-05 13:30,1772717400000,213K,215K,below
+US|unemployment claims,2026-03-12 12:30,1773318600000,213K,214K,below
+US|unemployment claims,2026-03-19 12:30,1773923400000,205K,215K,below
+US|unemployment claims,2026-03-26 12:30,1774528200000,210K,211K,below
+US|unemployment claims,2026-04-02 12:30,1775133000000,202K,212K,below
+US|unemployment claims,2026-04-09 12:30,1775737800000,219K,210K,above
+US|unemployment claims,2026-04-16 12:30,1776342600000,207K,213K,below
+US|unemployment claims,2026-04-23 12:30,1776947400000,214K,211K,above
+US|unemployment claims,2026-04-30 12:30,1777552200000,189K,213K,below
+US|unemployment claims,2026-05-07 12:30,1778157000000,200K,205K,below
+US|unemployment claims,2026-05-14 12:30,1778761800000,211K,205K,above
+US|unemployment claims,2026-05-21 12:30,1779366600000,209K,210K,below
+US|unemployment claims,2026-05-28 12:30,1779971400000,215K,211K,above
+US|unemployment claims,2026-06-04 12:30,1780576200000,225K,214K,above
+US|unemployment claims,2026-06-11 12:30,1781181000000,229K,220K,above
+US|unemployment claims,2026-06-18 12:30,1781785800000,226K,225K,above
+US|unemployment claims,2026-06-25 12:30,1782390600000,215K,225K,below
+US|unemployment claims,2026-07-02 12:30,1782995400000,215K,219K,below
+US|unemployment claims,2026-07-09 12:30,1783600200000,215K,218K,below
+US|unemployment claims,2026-07-16 12:30,1784205000000,208K,216K,below
+US|unemployment claims,2026-07-23 12:30,1784809800000,187K,211K,below
+US|unemployment claims,2026-07-30 12:30,1785414600000,197K,201K,below
+US|unemployment claims,2026-08-06 12:30,1786019400000,199K,203K,below
+US|unemployment claims,2026-08-13 12:30,1786624200000,209K,202K,above
+US|unemployment claims,2026-08-20 12:30,1787229000000,206K,210K,below
+US|unemployment claims,2026-08-27 12:30,1787833800000,203K,208K,below
+US|unemployment claims,2026-09-03 12:30,1788438600000,206K,205K,above
+US|unemployment claims,2026-09-10 12:30,1789043400000,206K,205K,above
+US|unemployment claims,2026-09-17 12:30,1789648200000,196K,207K,below
+US|unemployment claims,2026-09-24 12:30,1790253000000,197K,201K,below
+US|unemployment claims,2026-10-01 12:30,1790857800000,197K,201K,below
+US|unemployment claims,2026-10-08 12:30,1791462600000,197K,200K,below
+US|unemployment claims,2026-10-15 12:30,1792067400000,199K,199K,inline
+US|unemployment claims,2026-10-22 12:30,1792672200000,194K,200K,below
+US|unemployment claims,2026-10-29 12:30,1793277000000,194K,198K,below
+US|unemployment claims,2026-11-05 13:30,1793885400000,189K,197K,below
+US|unemployment claims,2026-11-12 13:30,1794490200000,200K,194K,above
+US|unemployment claims,2026-11-19 13:30,1795095000000,203K,198K,above
+US|unemployment claims,2026-11-25 13:30,1795613400000,189K,201K,below
+US|unemployment claims,2026-12-03 13:30,1796304600000,181K,192K,below
+US|unemployment claims,2026-12-10 13:30,1796909400000,193K,192K,above
+US|unemployment claims,2026-12-17 13:30,1797514200000,181K,195K,below
+US|unemployment claims,2026-12-23 13:30,1798032600000,181K,190K,below

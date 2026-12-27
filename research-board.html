@@ -86,7 +86,7 @@ let B, filt = 'All';
 // sessions have written cards in several shapes (one string for a list, { date, t } or { date, text } or plain text for a log line, a bare path for a link): read them all
 const list = x => (x == null || x === '' ? [] : Array.isArray(x) ? x : [x]);
 function tidy(k) {
-  k.from = list(k.from); k.steps = list(k.steps).map(s => (typeof s === 'string' ? { t: s } : s));
+  k.from = list(k.from); k.steps = list(k.steps).map(s => (typeof s === 'string' ? { t: s, done: k.column === 'done' } : s));
   k.log = list(k.log).map(l => (Array.isArray(l) ? l : typeof l === 'string' ? ['', l] : [l.date, l.t ?? l.text]));
   k.links = list(k.links).map(l => { if (Array.isArray(l)) return l; const u = typeof l === 'string' ? l.split(' ')[0] : l.u; return [l.t ?? u.split('/').filter(Boolean).at(-1), u]; });
 }

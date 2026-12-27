@@ -1,0 +1,68 @@
+{
+ "no_price_read": true,
+ "prints": {
+  "stored": 652,
+  "in_line_or_no_consensus": 102,
+  "last_print": "2026-12-23 13:30:00+00:00",
+  "prints": 550,
+  "on_book_clock": 514,
+  "one_hour_fault_moved": 14,
+  "more_than_2h_off_dropped": 1,
+  "other_offset_kept": 21,
+  "duplicate_copies_dropped": 3,
+  "disagreeing_groups_dropped": 0
+ },
+ "stated_cells": 266,
+ "stated_series": 70,
+ "eligible_cells_at_most": 122,
+ "eligible_series": 25,
+ "release_minutes": 331,
+ "eligible_by_series": {
+  "AU|employment change": 7,
+  "AU|gdp q/q": 6,
+  "CA|cpi m/m": 7,
+  "CA|employment change": 7,
+  "CA|trade balance": 1,
+  "CH|cpi m/m": 5,
+  "CH|ppi m/m": 2,
+  "GB|cpi y/y": 8,
+  "GB|gdp m/m": 6,
+  "US|adp non-farm employment change": 6,
+  "US|average hourly earnings m/m": 3,
+  "US|cb consumer confidence": 4,
+  "US|core cpi m/m": 11,
+  "US|core ppi m/m": 2,
+  "US|core retail sales m/m": 6,
+  "US|cpi y/y": 10,
+  "US|ism manufacturing pmi": 6,
+  "US|jolts job openings": 2,
+  "US|non-farm employment change": 6,
+  "US|personal spending m/m": 1,
+  "US|philly fed manufacturing index": 2,
+  "US|ppi m/m": 3,
+  "US|retail sales m/m": 5,
+  "US|richmond manufacturing index": 4,
+  "US|unemployment claims": 2
+ },
+ "power": {
+  "full": {
+   "pass_as_registered": 0.9978,
+   "pass_with_A1": 0.9925,
+   "sign_test_alone_p01": 1.0,
+   "kill": 0.0
+  },
+  "half": {
+   "pass_as_registered": 0.648,
+   "pass_with_A1": 0.5048,
+   "sign_test_alone_p01": 0.8952,
+   "kill": 0.0333
+  },
+  "none": {
+   "pass_as_registered": 0.0025,
+   "pass_with_A1": 0.0013,
+   "sign_test_alone_p01": 0.0988,
+   "kill": 0.8655
+  },
+  "share_needed_at_1pct": 0.738
+ }
+}

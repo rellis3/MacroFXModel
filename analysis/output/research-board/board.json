@@ -8,7 +8,7 @@
    {
     "name": "Size: how far the day / the next hours move",
     "state": "done",
-    "note": "QLIKE lines rebuilt daily hit their targets in every regime (34 CFD, 13 futures). At the QLIKE system levels the vol layers add 7-24% to the big-move odds (strongest at Proj H/L)."
+    "note": "QLIKE lines rebuilt daily hit their targets in every regime (34 CFD, 13 futures). Big-move odds at the lines come mostly from recent realised vol; the C.OG short-vs-long gap adds +0.3 to +1.0% on top (book section 38)."
    },
    {
     "name": "Where size is wrong",
@@ -70,6 +70,59 @@
   }
  ],
  "cards": [
+  {
+   "id": "release-book-forward",
+   "programme": "Macro",
+   "column": "forward",
+   "verdict": "waiting",
+   "title": "Release book, forward: do its stated directions hold on prints it never saw?",
+   "theory": "If 'a beat sends this market up' is real, it should keep its sign on prints after 7 April 2025",
+   "why": "The book is validated in sample only. It cannot be called more than history until this is read",
+   "objective": "At least 70% of the scorable directions keep their sign (p < 0.01), pooled beat-minus-miss difference above 0.15, and it beats random flips of whole release minutes (p < 0.01). Dropped at 55% or less, or 0.05 or less",
+   "steps": [
+    {
+     "t": "Rule registered 14 Dec",
+     "done": true
+    },
+    {
+     "t": "Scorer built and tested on planted, reversed and random prices",
+     "done": true
+    },
+    {
+     "t": "New prints frozen: 652, to 23 Dec 2026",
+     "done": true
+    },
+    {
+     "t": "The one look (laptop: needs M1 prices)",
+     "done": false
+    },
+    {
+     "t": "Bank",
+     "done": false
+    }
+   ],
+   "outcome": "Not scored. 122 of the 266 directions (25 of 70 series) have the 3 beats and 3 misses the rule needs. If the effect is as big as in the book the test passes 99% of the time; at half the size, 50%; at zero, 0.1%.",
+   "next": "Laptop: python scripts/release-book-forward/score.py --score",
+   "links": [
+    [
+     "Prereg",
+     "forge/RELEASE_BOOK_FORWARD_PREREG.md"
+    ],
+    [
+     "Coverage and power",
+     "analysis/output/release-book-forward/coverage.json"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-26",
+     "Scorer built, amendment A1 written and the prints frozen before any price was read."
+    ]
+   ],
+   "from": [
+    "release-book"
+   ]
+  },
   {
    "id": "same-day-iv-range-forward",
    "programme": "Vol term structure",
@@ -444,8 +497,7 @@
     }
    ],
    "outcome": "Fails one check: multiple testing. Deflated Sharpe probability 0.916 at 91 trials (bar 0.95); 0.995 at its own 7 variants. Passes the other nine: 10 of 11 years positive, both vol and side splits positive, 2x cost still +5.3 bp a day [+2.1, +8.6], 8 of 8 parameter neighbours positive, all 4 exit families positive. Drawdown 30.3% is deeper than 97.8% of shuffles (clustered at the year scale, not trade to trade). No expansion after drawdown: next 20 trades 2.8 bp a trade weaker, not stronger (not significant). In sample to Aug 2026.",
-   "decision": "Noise-area NQ stays a screen pass, not a validated system. Size it from the real path, not an iid Monte Carlo. The NAS100 out-of-time confirmation keeps its full bar.",
-   "next": "Owner go on the NAS100 CFD / out-of-time confirmation prereg. Thin style families to look at: regime as a live switch (~5 tests), carry (~8), price breakout (~10), classic pairs (0).",
+   "next": "Done since: 2005-2015 out of time is NULL (card noise-area-nq-oot). The live-spread paper record runs (noise-area-forward); no rule change.",
    "from": [
     [
      "Prop all systems",
@@ -467,7 +519,11 @@
     ]
    ],
    "log": [
-    "2026-12-20 checklist built; first run on noise-area NQ: 9 of 10 pass, fails the search-wide deflation"
+    "2026-12-20 checklist built; first run on noise-area NQ: 9 of 10 pass, fails the search-wide deflation",
+    [
+     "2026-12-26",
+     "Conclusion (moved from \"Waiting on you\", it asks nothing): Noise-area NQ stays a screen pass, not a validated system. Size it from the real path, not an iid Monte Carlo. The NAS100 out-of-time confirmation keeps its full bar."
+    ]
    ],
    "updated": "2026-12-20"
   },
@@ -503,7 +559,6 @@
     }
    ],
    "outcome": "Did not work. Net negative on 40 of 40 markets: -0.0244 day-ranges a ride [-0.0262, -0.0227] on 239,123 rides; before spread +0.0002. Always-follow and always-fade land in the same place. Both halves. No stop or exit-lean variant positive (9 tries). Planted-direction control seen on 40 of 40. Exploratory, not pre-registered.",
-   "decision": "The arrow carries no direction to ride. The loss is the spread on a zero-gross rule, not the exit or the stop.",
    "next": "Untested: return touches, minute-bar fills, entering only on a strong lean. Side finding to fix: vol-line-payoff charges the round-trip cost twice, so its net R is one spread too harsh.",
    "from": [
     [
@@ -526,7 +581,11 @@
     ]
    ],
    "log": [
-    "2026-12-19 owner's theory trade run on 40 markets; bug audit clean on the primary, two control faults fixed"
+    "2026-12-19 owner's theory trade run on 40 markets; bug audit clean on the primary, two control faults fixed",
+    [
+     "2026-12-26",
+     "Conclusion (moved from \"Waiting on you\", it asks nothing): The arrow carries no direction to ride. The loss is the spread on a zero-gross rule, not the exit or the stop."
+    ]
    ],
    "updated": "2026-12-19"
   },
@@ -574,7 +633,6 @@
     }
    ],
    "outcome": "UNDERPOWERED (banked). 0 of 40 markets pass G1 in any of the four cells - but the design cannot resolve what it registered: median MDE 2.03 pp on return which-way and 0.99 pp on inside, against a 0.5 pp bar, with 0 of 40 powered in either. Reaching that bar needs 24,535 sessions a market on return which-way - 97 YEARS - and we hold about 1,520. The per-market worst-of-three decile gap is too noisy to gate a 0.5 pp effect on at any sample this desk will ever have: a STATISTIC problem, not a sample problem, and the most useful thing the study produced. The one adequately powered cell (inside big move, MDE 0.35 pp, 35 of 40) is NULL and the layer makes the gap WORSE, 1.396 to 1.706 pp, with 17 of 40 worsening on a range clear of zero. G3 holds throughout: the ranking is untouched on 40 of 40 markets, which is what sections 53 and 54 validated",
-   "decision": "Run 1 of the same day is VOID. It read as a clean null and the mandatory pre-null audit found three of its four cells were not measuring the shipped engine, and that the MDE came from an outcome-only resampler understating the study's own session-block SE by 4.00x - which would have had us report a confident null. All six faults are in amendment A3 (POST-HOC, every correction demotes). After the fixes all 12 cross-checkable cells reproduce the shipped engine EXACTLY and 8 of the 12 moved. The page is NOT changed to print recalibrated odds, and is NOT changed to the null wording either: we did not show the layer fails, we showed this design cannot tell",
    "next": "Two findings carry forward. (1) A DESIGN LIMIT no fix removes: the layer minimises NLL while the gate reads the worst-of-three decile gap, and on the chain's own odds those optima sit on opposite sides of T=1 - so even an oracle temperature fitted on the test outcomes fails to beat the raw engine on 8 of 40 return and 20 of 40 inside markets. (2) The worst-of-three HID a real movement: the layer improves the REJECTED odds in 37 of 40 markets by a median 0.99 pp while worsening NEITHER in 28 of 40, and because neither is usually the worst, the gate saw nothing. That is NOT a result and is not banked as one - per-class disaggregation is descriptive by prereg, with no CI, no both-halves check and no multiplicity correction - but it is the strongest candidate this study produced for its own prereg. NEXT PREREG: the same question on a statistic that is not a maximum (refinement/reliability decomposition or a per-outcome gap), a per-outcome layer gated per outcome, and a real placebo through the walk - because G5a is partly decorative (its binary arm cannot fail) and nothing in this study exercises the cross-fit or the block boundaries",
    "from": [
     [
@@ -603,7 +661,11 @@
    "log": [
     "2026-12-16 preregistered; G4 passed; A1 added the gap statistic's noise floor; A2 re-specified G5 after its self-test failed on the gate as written",
     "2026-12-19 run 1 finished (40 markets). Audit found 6 faults; run VOID, A3 written, fixes in, re-run pending",
-    "2026-12-19 corrected run banked UNDERPOWERED; research QA PASS; evidence id vts-touch-calibration with a POWER row"
+    "2026-12-19 corrected run banked UNDERPOWERED; research QA PASS; evidence id vts-touch-calibration with a POWER row",
+    [
+     "2026-12-26",
+     "Conclusion (moved from \"Waiting on you\", it asks nothing): Run 1 of the same day is VOID. It read as a clean null and the mandatory pre-null audit found three of its four cells were not measuring the shipped engine, and that the MDE came from an outcome-only resampler understating the study's own session-block SE by 4.00x - which would have had us report a confident null. All six faults are in amendment A3 (POST-HOC, every correction demotes). After the fixes all 12 cross-checkable cells reproduce the shipped engine EXACTLY and 8 of the 12 moved. The page is NOT changed to print recalibrated odds, and is NOT changed to the null wording either: we did not show the layer fails, we showed this design cannot tell"
+    ]
    ],
    "updated": "2026-12-19"
   },
@@ -651,7 +713,6 @@
     }
    ],
    "outcome": "830,852 touches over 63,744 sessions, 2020-10 to 2026-12. (1) NO SIDE: price runs further in its travel direction in 20 of 40 markets, p=1.000, median gap 0.001 day-ranges against a 0.209 run - the symmetry, not a weak model, is why the which-way half cannot be traded. (2) A RETOUCH CHANGES THE CLOCK, NOT THE DISTANCE: 4th+ vs 1st differs -0.001 day-ranges (18 of 40, p=0.636) but takes +6 min longer in 34 of 40 (p<0.001). (3) THE STILLNESS READ IS WELL CALIBRATED: said-neither 27.8/47.6/62.5/77.0/89.3% vs happened 30.5/48.4/61.2/75.0/88.3%, worst band 2.7 pp, 40 of 40 within 5 points, went-on falling 0.286 to 0.118. Activity: Proj L p90 liveliest (0.279, 32.2% go nowhere), the Open deadest (0.194, 65.7%, 338,293 touches); 13:00 busiest, 02:00 quietest, engine within ~2 pp at every hour ADDED 19 Dec, the odds themselves (walk-forward, so out-of-sample misses): (4) the REVERSAL % is out by line and the sign flips - Proj L p75 reversed 7.8 pts more than said (40 of 40 markets), Proj L p50 4.9 less (40 of 40), the open right to 0.1; breakout % within 1.7 on every line; holds on full-window touches and in both halves. (5) The clock moves a reading by a few points: a 20-30% breakout reading came true 29% at 02:00 and 12-13:00, 23% from 16:00. (6) The call is one-sided: a 10+ pt lean to breakout won 62-68% of resolved touches at every hour, a 10+ pt lean to reversal won only 45-55%.",
-   "decision": "OVERTURNS the four-market read of 18 Dec that NQ's bigger 4th touches were a lead - NQ is an outlier and the distance effect did not replicate; only the slowdown did. The big-move read over-calls progressively at the top (+1.2, -0.6, -2.8, -3.9, -4.1 pp), which corroborates the vts-touch-calibration premise from a different slice",
    "next": "Description of the printed number, not a trade and not a tested fix. Candidate for its own prereg: a per-line shift between reversal and nothing, tested walk-forward. Still open from the owner's 16 Dec list: trailing stop on a disagreeing touch; the one-trade book beyond 4 markets. Nothing is claimed as tradeable and nothing is proposed off it. Of 13 lines exactly one clears p<0.05 (Proj L p75, 13 of 40, p=0.038, gap -0.013) where 0.65 is expected by chance and the gap is under the 0.02 usable bar: not claimed. Touches from 18:00 are 100% truncated by the 22:00 data end and flagged on the page",
    "from": [
     [
@@ -680,7 +741,11 @@
    "log": [
     "2026-12-18 built on 4 markets on the owner's brief",
     "2026-12-19 owner: run it across all 40 markets. Rebuilt on 40; the 4-market retouch read did not survive",
-    "2026-12-19 owner: per-line tables on the page + the % against the clock. Sections 14-18 added; reversal % out by line (PL75 +7.8, PL50 -4.9, 40 of 40 each), clock effect a few points, reversal lean near a coin flip"
+    "2026-12-19 owner: per-line tables on the page + the % against the clock. Sections 14-18 added; reversal % out by line (PL75 +7.8, PL50 -4.9, 40 of 40 each), clock effect a few points, reversal lean near a coin flip",
+    [
+     "2026-12-26",
+     "Conclusion (moved from \"Waiting on you\", it asks nothing): OVERTURNS the four-market read of 18 Dec that NQ's bigger 4th touches were a lead - NQ is an outlier and the distance effect did not replicate; only the slowdown did. The big-move read over-calls progressively at the top (+1.2, -0.6, -2.8, -3.9, -4.1 pp), which corroborates the vts-touch-calibration premise from a different slice"
+    ]
    ],
    "updated": "2026-12-19"
   },
@@ -856,7 +921,7 @@
    "id": "vts-c1",
    "programme": "Vol term structure",
    "column": "done",
-   "verdict": "works",
+   "verdict": "context: mostly recent vol",
    "title": "Vol readings sharpen the size odds at line touches",
    "theory": "The shape of vol across horizons (5 minutes to 4 weeks) tells you, at a line touch, how likely a big move is next.",
    "why": "C.OG's vol-first approach; the programme's starting question (2026-11-29).",
@@ -883,7 +948,7 @@
      "done": true
     }
    ],
-   "outcome": "Big-move odds 3-13% better in most 6-month blocks, every instrument. Size, not direction.",
+   "outcome": "Size only, and mostly plain recent vol: knowing how busy the last 30 min, 2 h and day were gives +22 to +28% at the lines and +12 to +16% at 2-hour checkpoints. On top of that only the short-vs-long gap adds a little (+0.3 to +1.0%). First read, against the weaker control: Big-move odds 3-13% better in most 6-month blocks, every instrument. Size, not direction.",
    "next": "Kept as the base for every layer.",
    "links": [
     [
@@ -903,6 +968,10 @@
     [
      "2026-12-03",
      "Lockbox opened, rerun to 2026-12-01: unchanged."
+    ],
+    [
+     "2026-12-26",
+     "Label corrected. Book section 38 (9 Dec): the control here had no recent realised vol in it. Was \"works\"."
     ]
    ],
    "from": [
@@ -2626,7 +2695,7 @@
    "id": "vts-u1",
    "programme": "Vol term structure",
    "column": "done",
-   "verdict": "partly",
+   "verdict": "context: size, mostly recent vol; no direction",
    "title": "Every level is a level: QLIKE system levels (U1)",
    "theory": "Open, dynamic Proj H/L and Close± p50/75/90 are one family; one rule (through / rejected / neither) and one odds model; C.OG's vol layers rate each touch.",
    "why": "Owner 2026-12-04: 'surely all levels are just levels'; 'in the qlike system we only care about the high low (dynamic) and close + and -, median, 75th, 90th'.",
@@ -2646,10 +2715,10 @@
     },
     {
      "t": "Futures NQ / GC / 6E",
-     "done": false
+     "done": true
     }
    ],
-   "outcome": "Size yes at every level type on 4 CFDs + NQ/GC/6E futures (Proj H/L strongest: NQ +23-24%). Which way ~0 except Proj H/L on gold and EURUSD (+1.1 to +1.6%, CFD and futures alike).",
+   "outcome": "Size only, and mostly plain recent vol: knowing how busy the last 30 min, 2 h and day were gives +22 to +28% at the lines and +12 to +16% at 2-hour checkpoints. On top of that only the short-vs-long gap adds a little (+0.3 to +1.0%). Which way: every C.OG family is zero or negative on every market. First read, against the weaker control: Size yes at every level type on 4 CFDs + NQ/GC/6E futures (Proj H/L strongest: NQ +23-24%). Which way ~0 except Proj H/L on gold and EURUSD (+1.1 to +1.6%, CFD and futures alike).",
    "next": "Proj H/L which-way lead goes to the forward check (vts-u1-fwd).",
    "from": "vts-q3",
    "links": [
@@ -2674,6 +2743,10 @@
     [
      "2026-12-05",
      "Futures NQ/GC/6E run: same picture as CFDs."
+    ],
+    [
+     "2026-12-26",
+     "Label corrected. Book section 38 (9 Dec): the size lift is mostly recent vol, and the which-way lead does not survive it. Was \"partly\"."
     ]
    ]
   },
@@ -2713,6 +2786,10 @@
     [
      "2026-12-05",
      "Added (owner 'Ok run')."
+    ],
+    [
+     "2026-12-26",
+     "Note: since this was frozen, book section 38 found every C.OG family zero or negative for which way (4 h) on every market once recent vol is known. The rule stays frozen and is still scored."
     ]
    ]
   },
@@ -3043,13 +3120,13 @@
    "id": "vts-p2",
    "programme": "Vol term structure",
    "column": "done",
-   "verdict": "pass (P2b all 4; P2d SPX500)",
+   "verdict": "context: P2b is recent vol",
    "title": "Pre-positioning, round 2 (P2): expansion target, hazard model, compression, days ahead, cross-market",
    "theory": "C.OG 29 Nov (M7 / M4)",
    "why": "B2 scored big net moves and one-off firings; C.OG means vol expansions (breakout OR reversion) and a raised chance (state). Compression, implied premium and cross-market leads untested.",
    "objective": "Retry a C.OG point from new angles (null is not dead)",
    "steps": [],
-   "outcome": "Burst chance 15-120 min ahead: vol state adds +2 to +4.5% log-loss on all 4, both halves. SPX500 vol leads EURUSD/NQ bursts by 15-60 min (+2.3/+3.1 pp). Triggers (P2a) and day-scale (P2c) fail.",
+   "outcome": "Burst timing (P2b) is recent vol: once that is known no C.OG family adds anything on any of the 4 markets. P2d (SPX500 leads) already added nothing on top of the full model. First read, against the weaker control: Burst chance 15-120 min ahead: vol state adds +2 to +4.5% log-loss on all 4, both halves. SPX500 vol leads EURUSD/NQ bursts by 15-60 min (+2.3/+3.1 pp). Triggers (P2a) and day-scale (P2c) fail.",
    "next": "Forward scorer: forecaster inputs + vol level (SPX500 dropped, ablation §32).",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
@@ -3073,6 +3150,10 @@
     [
      "2026-12-06",
      "Ablation §32: forecaster expected-change inputs carry it (only group needed, 4/4); level = gaps (interchangeable); compression ~0; SPX500 adds nothing on top of the full model."
+    ],
+    [
+     "2026-12-26",
+     "Label corrected. Book section 38 (9 Dec): P2b does not survive the stronger control. Was \"pass (P2b all 4; P2d SPX500)\"."
     ]
    ]
   },
@@ -3080,7 +3161,7 @@
    "id": "vts-d2",
    "programme": "Vol term structure",
    "column": "done",
-   "verdict": "pass for peaks (D2c)",
+   "verdict": "context: D2c passed its own control only",
    "title": "Second derivative, round 2 (D2): smooth curvature, extremes, turning points, implied-vol curvature",
    "theory": "C.OG 29 Nov (M7 / M4)",
    "why": "A3/M4b used noisy double differences, a straight-line fit and the wrong target; his wording fits vol turning points; implied vol is smoother.",
@@ -3106,6 +3187,10 @@
     [
      "2026-12-06",
      "Run: D2c passes; D2a, D2b, D2d fail."
+    ],
+    [
+     "2026-12-26",
+     "Label corrected. Book section 38: curvature adds nothing to big-move odds or 2-hour expansion once recent vol is known. D2c itself was not re-run; its control already held the last 5 and 15 minutes, and curvature added at most 0.7 points at the top decile. Was \"pass for peaks (D2c)\"."
     ]
    ]
   },
@@ -3147,7 +3232,7 @@
    "id": "vts-repl",
    "programme": "Vol term structure",
    "column": "done",
-   "verdict": "pass: P2b 8/8, D2c 7/8; Holm survives",
+   "verdict": "context: P2b is recent vol; D2c not re-tested",
    "title": "Round 2 passes in trading terms (deciles, Holm) + replication on 8 unseen markets",
    "theory": "C.OG 29 Nov (M7 / M4)",
    "why": "P2b and D2c gains are 2-5% log-loss and were picked after seeing the core 4; D2c used every date, so other markets are the honest holdout.",
@@ -3156,7 +3241,7 @@
     "A: deciles of burst chance / peak chance vs base; slim P2b layer; Holm over round 2",
     "B: A1-A3 build + P2b slim + D2c on USDJPY, AUDUSD, USDCAD, EURGBP, GBPJPY, SPX500, DE30, UK100; pass >= 6 of 8"
    ],
-   "outcome": "Replication on 8 unseen markets: P2b slim passes 8/8 (+1.0 to +4.9% log-loss), D2c 7/8 (DE30 fails at k60 only). Holm over round 2: P2b and D2c survive (p<0.0001). Trading terms: burst top tenth 1.8-2.2x base (2x met on 9 of 12) but base model already gets 7-11%; clearest use is the bottom tenth (1-2% vs 2-4% for base) = stand aside. Peak top tenth 87-94% vs 61-66% base, mostly speed + recent activity; curvature adds +0-0.7 pp. Slim layer keeps 90-107% of full.",
+   "outcome": "The 8-market replication used the weaker control. P2b is recent vol; D2c (peaks) was not re-run against the stronger one. First read, against the weaker control: Replication on 8 unseen markets: P2b slim passes 8/8 (+1.0 to +4.9% log-loss), D2c 7/8 (DE30 fails at k60 only). Holm over round 2: P2b and D2c survive (p<0.0001). Trading terms: burst top tenth 1.8-2.2x base (2x met on 9 of 12) but base model already gets 7-11%; clearest use is the bottom tenth (1-2% vs 2-4% for base) = stand aside. Peak top tenth 87-94% vs 61-66% base, mostly speed + recent activity; curvature adds +0-0.7 pp. Slim layer keeps 90-107% of full.",
    "next": "Feed refresh (book §34, brief written), then the P2b time holdout Jul-Dec 2026.",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
@@ -3173,6 +3258,10 @@
     [
      "2026-12-06",
      "Owner go; run (r33_replicate.py); verdict and pages updated."
+    ],
+    [
+     "2026-12-26",
+     "Label corrected. Book section 38 (9 Dec): replicating against the weaker control does not separate the layer from recent vol. Was \"pass: P2b 8/8, D2c 7/8; Holm survives\"."
     ]
    ]
   },
@@ -4037,8 +4126,8 @@
   {
    "id": "line-system-portfolio-scan",
    "programme": "Gold line system",
-   "column": "running",
-   "verdict": null,
+   "column": "parked",
+   "verdict": "invalid run, no verdict",
    "title": "Which futures does Jordan's line system work on? A portfolio picked on 2021-22, judged on 2023-26",
    "theory": "Gold leans positive, NQ flat, EUR/USD loses. If a group of markets works, the group is the product.",
    "why": "Owner 2026-12-09: 'do the same analysis on indices ... and other stronger FX to see if we can find a nice portfolio'",
@@ -4050,7 +4139,7 @@
     },
     {
      "t": "Extend widths",
-     "done": false
+     "done": true
     },
     {
      "t": "Run 13 x 3 windows",
@@ -4065,8 +4154,8 @@
      "done": false
     }
    ],
-   "outcome": "",
-   "next": "CFD replication (UK100, EURJPY, CFD twins) as its own prereg",
+   "outcome": "INVALID RUN, not a null. The tick feed was unreachable: nine new futures had 0% tick coverage and were scored on worst-case fills, and the 20 shuffled controls produced nothing.",
+   "next": "Laptop: fetch about 15,800 tick-hours, re-run each market, then the summary. This one goes first; the CFD scan needs its market list.",
    "links": [
     [
      "Prereg",
@@ -4077,6 +4166,10 @@
     [
      "2026-12-09",
      "Registered; owner go in chat"
+    ],
+    [
+     "2026-12-26",
+     "Moved from Running to Parked: nothing is running. Register, 17 Dec audit (DATA_SPEC #29): the run is invalid and has to be repeated."
     ]
    ]
   },
@@ -4136,8 +4229,8 @@
   {
    "id": "line-poke-size-nq-6e",
    "programme": "Gold line system",
-   "column": "running",
-   "verdict": null,
+   "column": "parked",
+   "verdict": "not started",
    "title": "Poke size on NQ and 6E (Jordan's task, gold already NULL)",
    "theory": "How far past the line price must go before the order arms may differ per instrument.",
    "why": "Jordan 2026-11-27: 'set a value for the poke ... IS and OOS ... poke as a % of stop'",
@@ -4160,8 +4253,8 @@
      "done": false
     }
    ],
-   "outcome": "",
-   "next": "",
+   "outcome": "Registered 9 Dec, never run: no output exists.",
+   "next": "Laptop: needs the same tick fetch as the two scans; run it after them.",
    "links": [
     [
      "Prereg",
@@ -4172,6 +4265,10 @@
     [
      "2026-12-09",
      "Registered (JORDAN_STEPS step C)"
+    ],
+    [
+     "2026-12-26",
+     "Moved from Running to Parked: it was never started (17 Dec audit)."
     ]
    ]
   },
@@ -4220,8 +4317,8 @@
   {
    "id": "line-system-cfd-scan",
    "programme": "Gold line system",
-   "column": "running",
-   "verdict": null,
+   "column": "parked",
+   "verdict": "invalid run, no verdict",
    "title": "Jordan's line system on CFDs: FTSE, DAX, EUR/JPY and the futures twins",
    "theory": "Jordan trades CFDs as well as futures; costs and VWAP differ.",
    "why": "Owner 2026-12-09: 'Jordan trades both CFD and futures'",
@@ -4233,7 +4330,7 @@
     },
     {
      "t": "CFD widths",
-     "done": false
+     "done": true
     },
     {
      "t": "Run 15 x 3 windows",
@@ -4248,8 +4345,8 @@
      "done": false
     }
    ],
-   "outcome": "",
-   "next": "",
+   "outcome": "INVALID RUN, not a null. Widths and trade runs finished on 15 CFDs, but every market was under the 97% tick-coverage bar (best EUR/USD, 87.5%) and no shuffled controls ran.",
+   "next": "Laptop: re-run after the futures scan, with the ticks fetched first.",
    "links": [
     [
      "Prereg",
@@ -4260,6 +4357,10 @@
     [
      "2026-12-09",
      "Registered"
+    ],
+    [
+     "2026-12-26",
+     "Moved from Running to Parked: nothing is running. Register, 17 Dec audit (DATA_SPEC #29): the run is invalid and has to be repeated."
     ]
    ]
   },
@@ -5355,7 +5456,7 @@
     "placebo x5 + planted positive control"
    ],
    "outcome": "VALIDATED in sample (a description of how prints are priced, measured from before the print, not an entry): 266 of 2,207 tested cells state a direction (high 185/372, medium 17/331, low 64/1,504; ~55 distinct release groups); placebo 0 in all 5; planted control 1,230/1,231. 88% of tested cells: no consistent direction. CA CPI m/m on USDCAD: misses 37 up / 7 down, beats 14 / 25",
-   "next": "release-book-forward: score the frozen book on prints since 2025-04 (KV econ_surprise_v1, read-only) once a scorer exists; wire release_book.json into the live engine (stated cells only, size elsewhere)",
+   "next": "Forward check: card release-book-forward. The scorer is built; the one look needs the laptop price files.",
    "links": [
     "forge/RELEASE_BOOK_PREREG.md",
     "analysis/output/release-book/RESULTS.md",
@@ -5367,6 +5468,10 @@
     [
      "2026-12-14",
      "Brief approved (\"Yeah do it\"), pre-registered, run, banked VALIDATED (in sample)"
+    ],
+    [
+     "2026-12-26",
+     "Forward scorer built (scripts/release-book-forward)."
     ]
    ],
    "verdict": "VALIDATED (in sample; reaction, not entry)"
@@ -5666,12 +5771,15 @@
     }
    ],
    "outcome": "Did not work. Odds >= 0.50 bracket: -0.0422 day-ranges a trade after costs [-0.0441, -0.0404] on 94,969 trades; before costs +0.0001; negative on 40 of 40 markets, both halves. No better than the low-odds bracket (-0.0067) or the same hour on a random day. The size read is real (67% vs 12% big moves) but the moves are no more one-way, so a CFD bracket cannot cash it. Even with hindsight it loses after costs. Bug audit clean. Exploratory.",
-   "decision": "Size alone pays only through options: the paper straddle bot is the live test. No CFD bracket system.",
    "log": [
     {
      "date": "2026-12-20",
      "t": "Claimed, rule committed (612be0269), run on 40 markets (units fault in run 1 fixed), bug audit clean, NULL; section 20 on vol-line-conditions.html."
-    }
+    },
+    [
+     "2026-12-26",
+     "Conclusion (moved from \"Waiting on you\", it asks nothing): Size alone pays only through options: the paper straddle bot is the live test. No CFD bracket system."
+    ]
    ]
   },
   {
