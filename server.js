@@ -42327,6 +42327,9 @@ async function _pcRun() {
     '/api/drill-series': Object.fromEntries(KEYS.map(k => [k, last((drill?.series?.[k] ?? []).map((v, i) => [drill.dates[i], v]))])),
     '/api/fred': Object.fromEntries(KEYS.map(k => [k, dash?.[k]?.asOf ? { date: dash[k].asOf, value: dash[k].value } : null])),
     '/api/macro-changes': Object.fromEntries((moves?.rows ?? []).filter(r => KEYS.includes(r.key) && r.lastDate).map(r => [r.key, { date: r.lastDate, value: r.last }])) };
+  // the rates page keeps its own pull of the US yields (it served 22 Dec beside the core's 24 Dec until 2026-12-27): read as held in memory, never fetched for the check
+  const rNow = _rates?.series ? { us2y: _rates.series.us2y?.at(-1), us10y: _rates.series.us10y?.at(-1), tips: _rates.series.real?.at(-1), bei: _rates.series.bei?.at(-1) } : null;
+  if (rNow) readers['/api/rates'] = Object.fromEntries(Object.entries(rNow).filter(([, p]) => p?.date && Number.isFinite(p.value)).map(([k, p]) => [k, { date: p.date, value: p.value }]));
   // the state document (the Chain tab, the regime board, the fear complex) keeps its own copy of these series: read as last built, never built for the check (site review, 2026-12-27)
   const stDoc = _stateRoutes.peek?.() ?? null, stKey = { real: 'tips' };
   if (stDoc?.tiers) readers['/api/state'] = Object.fromEntries(stDoc.tiers.flatMap(t => t.readings ?? []).map(x => [stKey[x.key] ?? x.key, x]).filter(([k, x]) => KEYS.includes(k) && x.asOf && Number.isFinite(x.last)).map(([k, x]) => [k, { date: String(x.asOf).slice(0, 10), value: x.last }]));
