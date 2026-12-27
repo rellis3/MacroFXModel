@@ -2,7 +2,7 @@
  "slug": "real-yields-term-premium",
  "title": "Real yields and the term premium, from scratch",
  "lesson": "lessons/real-yields-term-premium.html",
- "minutes": 10,
+ "minutes": 9,
  "blurb": "What is inside a bond yield: real yield plus inflation, then rate path plus term premium, with the March 2020 breakeven, autumn 2023, the 2013 taper tantrum and gold.",
  "sources": [
   "lessons/real-yields-term-premium.html",

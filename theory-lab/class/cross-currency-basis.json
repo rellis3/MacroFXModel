@@ -2,7 +2,7 @@
  "slug": "cross-currency-basis",
  "title": "The cross-currency basis, from scratch",
  "lesson": "lessons/cross-currency-basis.html",
- "minutes": 12,
+ "minutes": 8,
  "blurb": "What dollars cost when you borrow them through the currency market: an FX swap in plain words, the rate hidden inside it, a hedged bond yield worked through, and March 2020.",
  "sources": [
   "lessons/cross-currency-basis.html",

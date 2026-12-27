@@ -2,7 +2,7 @@
  "slug": "fx-market-basics",
  "title": "Currency pairs, pips, spreads and sessions, from scratch",
  "lesson": "lessons/fx-market-basics.html",
- "minutes": 11,
+ "minutes": 8,
  "blurb": "How to read a currency quote, what a pip is worth, what the spread costs on every trade, and why the hour matters, with the morning in January 2015 when the Swiss franc quote vanished.",
  "sources": [
   "lessons/fx-market-basics.html"
