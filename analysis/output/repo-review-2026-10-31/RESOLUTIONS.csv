@@ -9,3 +9,5 @@ post-fomc-usd-drift,2026-11-28,validated,reopened-audit-rerun,"local-drift place
 gex-range-es,2026-11-28,validated,reopened-audit-rerun,"no code defect; claim scoped (gamma-specific part not independent)"
 ladder-calibration,2026-11-28,validated,reopened-audit-rerun,"amendment fixed a data fault; claim narrowed to reduces, target not met"
 vmc-nq-cipher-volatility,2026-11-28,context,reopened-audit-rerun,"absorbed by price + calendar features (own follow-ups)"
+funding-stress,2026-12-27,underpowered,funding-stress-rerun,"real facility take-up (RPONTTLD since 2021-07-28, >= $1bn) and start-based de-clustering: 11 real-draw episodes, under the floor of 20; the 31% usage and calmer-after-a-draw readings withdrawn"
+priced-in,2026-12-27,underpowered,priced-in-rerun,"lead-up t-21..t-1: no interval rules out the claimed -0.10 ATR; registered alignment control failed on 3 of 4 (reaction runs into the next daily bar)"

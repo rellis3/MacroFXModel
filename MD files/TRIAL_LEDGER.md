@@ -12,8 +12,8 @@ Generated 2026-12-27.
 |---|---|
 | claims tested (validated + null + underpowered) | **902** |
 | validated | 218 |
-| null | 385 |
-| underpowered | 299 |
+| null | 383 |
+| underpowered | 301 |
 | context (base rates, descriptions: not counted as tests) | 128 |
 | pre-registrations with no banked verdict (below) | 34 |
 
@@ -54,7 +54,6 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-09-17 | nq-down-week | price | context | MD files/GROWTH_VS_YIELDS_TEST.md |
 | 2026-09-17 | oil-to-breakevens | macro | null | MD files/MARKET_SENSE_TESTS.md#S4 |
 | 2026-09-17 | price-vs-spread-divergence | macro | null | MD files/MARKET_SENSE_TESTS.md#S11 |
-| 2026-09-17 | priced-in | events | null | MD files/MARKET_SENSE_TESTS.md#S6 |
 | 2026-09-17 | priced-in-direction | events | null | MD files/EVENT_RESPONSE_BOOK.md#§6-§7 |
 | 2026-09-17 | rotation-extreme | price | null | MD files/MARKET_SENSE_TESTS.md#S8 |
 | 2026-09-17 | stock-bond-flip | macro | context | MD files/MARKET_SENSE_TESTS.md#S2 |
@@ -159,7 +158,6 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-10-02 | confluence-levels-oi-walls | positioning | underpowered | forge/CONFLUENCE_LEVELS_PREREG.md |
 | 2026-10-02 | confluence-levels-trade | price | null | forge/CONFLUENCE_LEVELS_PREREG.md |
 | 2026-10-02 | confluence-levels-trend | price | null | forge/CONFLUENCE_LEVELS_PREREG.md |
-| 2026-10-02 | funding-stress | macro | null | MD files/FUNDING_STRESS_PREREG.md |
 | 2026-10-02 | ivrv-cot-cot-odds | positioning | context | forge/IVRV_COT_PREREG.md |
 | 2026-10-02 | ivrv-cot-index-break | price | underpowered | forge/IVRV_COT_PREREG.md |
 | 2026-10-02 | ivrv-cot-iv-odds | volatility | context | forge/IVRV_COT_PREREG.md |
@@ -1055,6 +1053,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-25 | snr-state-rules-quarter | price | underpowered | forge/SNR_STATE_PREREG.md |
 | 2026-12-26 | market-drivers | macro | underpowered | forge/MARKET_DRIVERS_PREREG.md |
 | 2026-12-26 | market-drivers-usdchf | macro | null | forge/MARKET_DRIVERS_PREREG.md |
+| 2026-12-27 | funding-stress | macro | underpowered | forge/FUNDING_STRESS_RERUN_PREREG.md |
+| 2026-12-27 | priced-in | events | underpowered | forge/PRICED_IN_RERUN_PREREG.md |
 | 2026-12-27 | swing-retrace-timeframes-candle | price | null | forge/SWING_RETRACE_TIMEFRAMES_PREREG.md |
 | 2026-12-27 | swing-retrace-timeframes-size03 | price | null | forge/SWING_RETRACE_TIMEFRAMES_PREREG.md |
 

@@ -1,0 +1,210 @@
+{
+ "id": "priced-in-rerun",
+ "verdict": "underpowered",
+ "ranAt": "2026-12-27T19:20:37.989Z",
+ "seed": 20261227,
+ "B": 2000,
+ "prereg": "forge/PRICED_IN_RERUN_PREREG.md",
+ "preregCommit": "c7ddcc65b",
+ "branch": "main (laptop)",
+ "lockbox": "2026-08-21",
+ "passBar": -0.1,
+ "meetings": 84,
+ "alignmentControlPass": false,
+ "controls": {
+  "alignment": {
+   "EUR_USD": {
+    "minus1": 1.0043620331958343,
+    "day0": 1.3355532636618446,
+    "plus1": 1.291044353632616,
+    "pass": true
+   },
+   "USD_JPY": {
+    "minus1": 1.0178016918741077,
+    "day0": 1.2556772203725557,
+    "plus1": 1.5338589536311111,
+    "pass": false
+   },
+   "XAU_USD": {
+    "minus1": 0.9471968464151469,
+    "day0": 1.2920537422738019,
+    "plus1": 1.304940358830542,
+    "pass": false
+   },
+   "SPX500_USD": {
+    "minus1": 0.9686097466966495,
+    "day0": 1.2488609720508639,
+    "plus1": 1.3045409774732828,
+    "pass": false
+   }
+  },
+  "feature": {
+   "EUR_USD": {
+    "corrOldNew": 0.89,
+    "changedTercile": 24,
+    "of": 84,
+    "oldFeatureRerun": {
+     "est": -0.138,
+     "lo": -0.369,
+     "hi": 0.073
+    }
+   },
+   "USD_JPY": {
+    "corrOldNew": 0.887,
+    "changedTercile": 22,
+    "of": 84,
+    "oldFeatureRerun": {
+     "est": 0.08,
+     "lo": -0.17,
+     "hi": 0.359
+    }
+   },
+   "XAU_USD": {
+    "corrOldNew": 0.88,
+    "changedTercile": 25,
+    "of": 84,
+    "oldFeatureRerun": {
+     "est": 0.072,
+     "lo": -0.159,
+     "hi": 0.287
+    }
+   },
+   "SPX500_USD": {
+    "corrOldNew": 0.883,
+    "changedTercile": 24,
+    "of": 84,
+    "oldFeatureRerun": {
+     "est": -0.047,
+     "lo": -0.539,
+     "hi": 0.345
+    }
+   }
+  },
+  "halves": {
+   "EUR_USD": [
+    -0.138,
+    -0.217
+   ],
+   "USD_JPY": [
+    0.11,
+    0.208
+   ],
+   "XAU_USD": [
+    0.05,
+    0.097
+   ],
+   "SPX500_USD": [
+    0.102,
+    -0.376
+   ]
+  },
+  "mirror": {
+   "EUR_USD": {
+    "est": 0.05,
+    "lo": -0.178,
+    "hi": 0.277
+   },
+   "USD_JPY": {
+    "est": -0.004,
+    "lo": -0.21,
+    "hi": 0.188
+   },
+   "XAU_USD": {
+    "est": 0.06,
+    "lo": -0.194,
+    "hi": 0.318
+   },
+   "SPX500_USD": {
+    "est": 0.331,
+    "lo": -0.044,
+    "hi": 0.841
+   }
+  }
+ },
+ "cells": [
+  {
+   "name": "EUR_USD|top-minus-bottom tercile of prior 2Y repricing|decision-day range",
+   "sym": "EUR_USD",
+   "n": 84,
+   "nLo": 28,
+   "nHi": 28,
+   "cut1Bp": 7,
+   "cut2Bp": 15,
+   "lowMean": 1.385,
+   "highMean": 1.261,
+   "est": -0.124,
+   "lo": -0.357,
+   "hi": 0.103,
+   "p": 0.29,
+   "mde": 0.329,
+   "holmP": 1,
+   "passesBar": false,
+   "oppositeClear": false,
+   "rulesOutClaim": false,
+   "verdict": "underpowered"
+  },
+  {
+   "name": "USD_JPY|top-minus-bottom tercile of prior 2Y repricing|decision-day range",
+   "sym": "USD_JPY",
+   "n": 84,
+   "nLo": 28,
+   "nHi": 28,
+   "cut1Bp": 7,
+   "cut2Bp": 15,
+   "lowMean": 1.297,
+   "highMean": 1.272,
+   "est": -0.025,
+   "lo": -0.28,
+   "hi": 0.28,
+   "p": 0.809,
+   "mde": 0.401,
+   "holmP": 1,
+   "passesBar": false,
+   "oppositeClear": false,
+   "rulesOutClaim": false,
+   "verdict": "underpowered"
+  },
+  {
+   "name": "XAU_USD|top-minus-bottom tercile of prior 2Y repricing|decision-day range",
+   "sym": "XAU_USD",
+   "n": 84,
+   "nLo": 28,
+   "nHi": 29,
+   "cut1Bp": 6,
+   "cut2Bp": 15,
+   "lowMean": 1.262,
+   "highMean": 1.298,
+   "est": 0.036,
+   "lo": -0.196,
+   "hi": 0.278,
+   "p": 0.715,
+   "mde": 0.339,
+   "holmP": 1,
+   "passesBar": false,
+   "oppositeClear": false,
+   "rulesOutClaim": false,
+   "verdict": "underpowered"
+  },
+  {
+   "name": "SPX500_USD|top-minus-bottom tercile of prior 2Y repricing|decision-day range",
+   "sym": "SPX500_USD",
+   "n": 84,
+   "nLo": 28,
+   "nHi": 28,
+   "cut1Bp": 7,
+   "cut2Bp": 15,
+   "lowMean": 1.336,
+   "highMean": 1.211,
+   "est": -0.125,
+   "lo": -0.624,
+   "hi": 0.282,
+   "p": 0.665,
+   "mde": 0.648,
+   "holmP": 1,
+   "passesBar": false,
+   "oppositeClear": false,
+   "rulesOutClaim": false,
+   "verdict": "underpowered"
+  }
+ ]
+}

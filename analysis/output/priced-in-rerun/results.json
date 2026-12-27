@@ -1,0 +1,211 @@
+{
+ "id": "priced-in-rerun",
+ "verdict": "underpowered",
+ "ranAt": "2026-12-27T19:32:31.634Z",
+ "seed": 20261227,
+ "B": 2000,
+ "prereg": "forge/PRICED_IN_RERUN_PREREG.md",
+ "preregCommit": "c7ddcc65b",
+ "branch": "main (laptop)",
+ "amendment": "A1 POST-HOC 2026-12-27 (bug audit): weekend stub bars dropped, lead-up rounded to whole bp, failed alignment control gates the verdict",
+ "lockbox": "2026-08-21",
+ "passBar": -0.1,
+ "meetings": 84,
+ "alignmentControlPass": false,
+ "controls": {
+  "alignment": {
+   "EUR_USD": {
+    "minus1": 1.0039777290605973,
+    "day0": 1.3351498976587368,
+    "plus1": 1.2902573987784134,
+    "pass": true
+   },
+   "USD_JPY": {
+    "minus1": 1.0101985331364718,
+    "day0": 1.2422122355720941,
+    "plus1": 1.514574418189925,
+    "pass": false
+   },
+   "XAU_USD": {
+    "minus1": 0.9418838177124662,
+    "day0": 1.2817765769317861,
+    "plus1": 1.2962514926593878,
+    "pass": false
+   },
+   "SPX500_USD": {
+    "minus1": 0.9664780055511534,
+    "day0": 1.2458475181039437,
+    "plus1": 1.3021980305478005,
+    "pass": false
+   }
+  },
+  "feature": {
+   "EUR_USD": {
+    "corrOldNew": 0.89,
+    "changedTercile": 24,
+    "of": 84,
+    "oldFeatureRerun": {
+     "est": -0.138,
+     "lo": -0.369,
+     "hi": 0.073
+    }
+   },
+   "USD_JPY": {
+    "corrOldNew": 0.89,
+    "changedTercile": 24,
+    "of": 84,
+    "oldFeatureRerun": {
+     "est": 0.04,
+     "lo": -0.203,
+     "hi": 0.298
+    }
+   },
+   "XAU_USD": {
+    "corrOldNew": 0.883,
+    "changedTercile": 26,
+    "of": 84,
+    "oldFeatureRerun": {
+     "est": 0.127,
+     "lo": -0.118,
+     "hi": 0.335
+    }
+   },
+   "SPX500_USD": {
+    "corrOldNew": 0.884,
+    "changedTercile": 24,
+    "of": 84,
+    "oldFeatureRerun": {
+     "est": -0.09,
+     "lo": -0.719,
+     "hi": 0.366
+    }
+   }
+  },
+  "halves": {
+   "EUR_USD": [
+    -0.17,
+    -0.187
+   ],
+   "USD_JPY": [
+    0.006,
+    0.215
+   ],
+   "XAU_USD": [
+    -0.001,
+    0.097
+   ],
+   "SPX500_USD": [
+    0.1,
+    -0.429
+   ]
+  },
+  "mirror": {
+   "EUR_USD": {
+    "est": 0.085,
+    "lo": -0.145,
+    "hi": 0.318
+   },
+   "USD_JPY": {
+    "est": 0.041,
+    "lo": -0.166,
+    "hi": 0.238
+   },
+   "XAU_USD": {
+    "est": 0.098,
+    "lo": -0.169,
+    "hi": 0.351
+   },
+   "SPX500_USD": {
+    "est": 0.322,
+    "lo": -0.047,
+    "hi": 0.792
+   }
+  }
+ },
+ "cells": [
+  {
+   "name": "EUR_USD|top-minus-bottom tercile of prior 2Y repricing|decision-day range",
+   "sym": "EUR_USD",
+   "n": 84,
+   "nLo": 27,
+   "nHi": 28,
+   "cut1Bp": 7,
+   "cut2Bp": 15,
+   "lowMean": 1.366,
+   "highMean": 1.261,
+   "est": -0.105,
+   "lo": -0.332,
+   "hi": 0.131,
+   "p": 0.369,
+   "mde": 0.331,
+   "holmP": 1,
+   "passesBar": false,
+   "oppositeClear": false,
+   "rulesOutClaim": false,
+   "verdict": "underpowered"
+  },
+  {
+   "name": "USD_JPY|top-minus-bottom tercile of prior 2Y repricing|decision-day range",
+   "sym": "USD_JPY",
+   "n": 84,
+   "nLo": 27,
+   "nHi": 28,
+   "cut1Bp": 7,
+   "cut2Bp": 15,
+   "lowMean": 1.25,
+   "highMean": 1.318,
+   "est": 0.068,
+   "lo": -0.197,
+   "hi": 0.369,
+   "p": 0.681,
+   "mde": 0.404,
+   "holmP": 1,
+   "passesBar": false,
+   "oppositeClear": false,
+   "rulesOutClaim": false,
+   "verdict": "underpowered"
+  },
+  {
+   "name": "XAU_USD|top-minus-bottom tercile of prior 2Y repricing|decision-day range",
+   "sym": "XAU_USD",
+   "n": 84,
+   "nLo": 27,
+   "nHi": 28,
+   "cut1Bp": 6,
+   "cut2Bp": 15,
+   "lowMean": 1.25,
+   "highMean": 1.291,
+   "est": 0.041,
+   "lo": -0.192,
+   "hi": 0.271,
+   "p": 0.732,
+   "mde": 0.331,
+   "holmP": 1,
+   "passesBar": false,
+   "oppositeClear": false,
+   "rulesOutClaim": false,
+   "verdict": "underpowered"
+  },
+  {
+   "name": "SPX500_USD|top-minus-bottom tercile of prior 2Y repricing|decision-day range",
+   "sym": "SPX500_USD",
+   "n": 84,
+   "nLo": 28,
+   "nHi": 28,
+   "cut1Bp": 7,
+   "cut2Bp": 15,
+   "lowMean": 1.336,
+   "highMean": 1.209,
+   "est": -0.127,
+   "lo": -0.631,
+   "hi": 0.281,
+   "p": 0.662,
+   "mde": 0.652,
+   "holmP": 1,
+   "passesBar": false,
+   "oppositeClear": false,
+   "rulesOutClaim": false,
+   "verdict": "underpowered"
+  }
+ ]
+}

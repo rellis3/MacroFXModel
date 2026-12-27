@@ -1,0 +1,1234 @@
+{
+ "id": "funding-stress-rerun",
+ "verdict": "underpowered",
+ "ranAt": "2026-12-27T19:20:23.207Z",
+ "seed": 20261227,
+ "B": 2000,
+ "prereg": "forge/FUNDING_STRESS_RERUN_PREREG.md",
+ "preregCommit": "c7ddcc65b",
+ "branch": "main (laptop)",
+ "lockbox": "2026-08-21",
+ "passBar": 0.1,
+ "minEvents": 20,
+ "minDrawBn": 1,
+ "srfSeries": "RPONTTLD",
+ "srfFrom": "2021-07-28",
+ "span": {
+  "from": "2018-04-02",
+  "to": "2026-08-21",
+  "sessions": 2096
+ },
+ "facility": {
+  "sessions": 1265,
+  "anyTakeUp": 496,
+  "atOrAboveMin": 35
+ },
+ "episodes": {
+  "s1_median_ex_monthEnd": [
+   {
+    "date": "2018-05-15",
+    "medBp": 4,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2018-08-15",
+    "medBp": 3,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2018-09-17",
+    "medBp": 5,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2018-11-05",
+    "medBp": 4,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2018-11-23",
+    "medBp": 3,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2018-12-17",
+    "medBp": 11,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-01-04",
+    "medBp": 5,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-02-15",
+    "medBp": 3,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-03-15",
+    "medBp": 6,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-04-03",
+    "medBp": 7,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-04-18",
+    "medBp": 10,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-05-06",
+    "medBp": 7,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-05-21",
+    "medBp": 3,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-06-06",
+    "medBp": 5,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-06-24",
+    "medBp": 4,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-07-10",
+    "medBp": 11,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-07-25",
+    "medBp": 7,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-08-13",
+    "medBp": 6,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-09-05",
+    "medBp": 11,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-09-20",
+    "medBp": 6,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-10-07",
+    "medBp": 3,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-10-23",
+    "medBp": 7,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-11-14",
+    "medBp": 3,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2019-12-16",
+    "medBp": 7,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2020-03-04",
+    "medBp": 13,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2020-07-15",
+    "medBp": 3,
+    "srfBn": null,
+    "monthEnd": false
+   },
+   {
+    "date": "2024-12-26",
+    "medBp": 13,
+    "srfBn": 0.004,
+    "monthEnd": false
+   },
+   {
+    "date": "2025-09-15",
+    "medBp": 11,
+    "srfBn": 1.5,
+    "monthEnd": false
+   },
+   {
+    "date": "2025-10-03",
+    "medBp": 3,
+    "srfBn": 0.105,
+    "monthEnd": false
+   },
+   {
+    "date": "2025-10-21",
+    "medBp": 8,
+    "srfBn": 3,
+    "monthEnd": false
+   },
+   {
+    "date": "2025-11-07",
+    "medBp": 3,
+    "srfBn": 2,
+    "monthEnd": false
+   },
+   {
+    "date": "2025-12-03",
+    "medBp": 5,
+    "srfBn": 0.001,
+    "monthEnd": false
+   },
+   {
+    "date": "2025-12-22",
+    "medBp": 3,
+    "srfBn": 0,
+    "monthEnd": false
+   },
+   {
+    "date": "2026-02-17",
+    "medBp": 6,
+    "srfBn": 30.5,
+    "monthEnd": false
+   },
+   {
+    "date": "2026-03-16",
+    "medBp": 5,
+    "srfBn": 0,
+    "monthEnd": false
+   },
+   {
+    "date": "2026-04-15",
+    "medBp": 7,
+    "srfBn": 10.463,
+    "monthEnd": false
+   },
+   {
+    "date": "2026-06-15",
+    "medBp": 4,
+    "srfBn": 0.001,
+    "monthEnd": false
+   }
+  ],
+  "s2_srf_drawn": [
+   {
+    "date": "2024-09-30",
+    "medBp": 6,
+    "srfBn": 2.6,
+    "monthEnd": true
+   },
+   {
+    "date": "2025-06-30",
+    "medBp": 5,
+    "srfBn": 11.075,
+    "monthEnd": true
+   },
+   {
+    "date": "2025-09-15",
+    "medBp": 11,
+    "srfBn": 1.5,
+    "monthEnd": false
+   },
+   {
+    "date": "2025-09-30",
+    "medBp": 9,
+    "srfBn": 6,
+    "monthEnd": true
+   },
+   {
+    "date": "2025-10-16",
+    "medBp": 15,
+    "srfBn": 8.35,
+    "monthEnd": false
+   },
+   {
+    "date": "2025-10-31",
+    "medBp": 32,
+    "srfBn": 50.35,
+    "monthEnd": true
+   },
+   {
+    "date": "2025-11-25",
+    "medBp": 11,
+    "srfBn": 10.6,
+    "monthEnd": true
+   },
+   {
+    "date": "2025-12-15",
+    "medBp": 10,
+    "srfBn": 16.801,
+    "monthEnd": false
+   },
+   {
+    "date": "2025-12-31",
+    "medBp": 22,
+    "srfBn": 74.6,
+    "monthEnd": true
+   },
+   {
+    "date": "2026-02-17",
+    "medBp": 6,
+    "srfBn": 30.5,
+    "monthEnd": false
+   },
+   {
+    "date": "2026-04-15",
+    "medBp": 7,
+    "srfBn": 10.463,
+    "monthEnd": false
+   }
+  ],
+  "mirror_monthEnd": [
+   {
+    "date": "2018-04-02",
+    "medBp": 5,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2018-05-31",
+    "medBp": 6,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2018-06-29",
+    "medBp": 17,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2018-09-28",
+    "medBp": 5,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2018-11-02",
+    "medBp": 5,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2018-11-29",
+    "medBp": 4,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2018-12-27",
+    "medBp": 4,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2019-01-31",
+    "medBp": 18,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2019-02-28",
+    "medBp": 18,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2019-03-28",
+    "medBp": 3,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2019-04-26",
+    "medBp": 6,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2019-05-29",
+    "medBp": 5,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2019-06-26",
+    "medBp": 8,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2019-07-29",
+    "medBp": 5,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2019-08-30",
+    "medBp": 6,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2019-09-26",
+    "medBp": 5,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2019-10-31",
+    "medBp": 21,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2019-11-29",
+    "medBp": 10,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2020-03-03",
+    "medBp": 4,
+    "srfBn": null,
+    "monthEnd": true
+   },
+   {
+    "date": "2024-09-30",
+    "medBp": 6,
+    "srfBn": 2.6,
+    "monthEnd": true
+   },
+   {
+    "date": "2024-12-27",
+    "medBp": 6,
+    "srfBn": 0,
+    "monthEnd": true
+   },
+   {
+    "date": "2025-06-30",
+    "medBp": 5,
+    "srfBn": 11.075,
+    "monthEnd": true
+   },
+   {
+    "date": "2025-09-30",
+    "medBp": 9,
+    "srfBn": 6,
+    "monthEnd": true
+   },
+   {
+    "date": "2025-10-29",
+    "medBp": 12,
+    "srfBn": 10.311,
+    "monthEnd": true
+   },
+   {
+    "date": "2025-11-25",
+    "medBp": 11,
+    "srfBn": 10.6,
+    "monthEnd": true
+   },
+   {
+    "date": "2025-12-29",
+    "medBp": 12,
+    "srfBn": 25.95,
+    "monthEnd": true
+   },
+   {
+    "date": "2026-01-30",
+    "medBp": 3,
+    "srfBn": 0,
+    "monthEnd": true
+   },
+   {
+    "date": "2026-02-27",
+    "medBp": 3,
+    "srfBn": 0,
+    "monthEnd": true
+   },
+   {
+    "date": "2026-03-31",
+    "medBp": 3,
+    "srfBn": 0.001,
+    "monthEnd": true
+   },
+   {
+    "date": "2026-06-30",
+    "medBp": 3,
+    "srfBn": 0,
+    "monthEnd": true
+   }
+  ]
+ },
+ "s1MidMonth": {
+  "on14to18": 15,
+  "of": 37
+ },
+ "alignment": {
+  "SPX500": {
+   "bars": 4911,
+   "from": "2007-10-24",
+   "to": "2026-08-21",
+   "s2EpisodesNotABarDate": 0
+  },
+  "EURUSD": {
+   "bars": 4911,
+   "from": "2009-02-09",
+   "to": "2026-08-21",
+   "s2EpisodesNotABarDate": 0
+  },
+  "USDJPY": {
+   "bars": 4911,
+   "from": "2009-02-22",
+   "to": "2026-08-21",
+   "s2EpisodesNotABarDate": 0
+  }
+ },
+ "gate": {
+  "s1_median_ex_monthEnd": {
+   "episodes": 37,
+   "testableCells": 3,
+   "clears": 0,
+   "holmOk": false,
+   "halvesAgree": null,
+   "mirrorBigger": null,
+   "allIntervalsBelowBar": false,
+   "verdict": "underpowered"
+  },
+  "s2_srf_drawn": {
+   "episodes": 11,
+   "testableCells": 0,
+   "clears": 0,
+   "holmOk": false,
+   "halvesAgree": null,
+   "mirrorBigger": null,
+   "allIntervalsBelowBar": false,
+   "verdict": "underpowered"
+  }
+ },
+ "cells": [
+  {
+   "name": "s1_median_ex_monthEnd|SPX500|range",
+   "n": 37,
+   "est": -0.357,
+   "lo": -1.185,
+   "hi": 0.268,
+   "mde": 1.039,
+   "p": 0.322,
+   "holmP": 0.992,
+   "setupMean": 2.225,
+   "controlMean": 2.581,
+   "halves": [
+    -0.415,
+    -0.301
+   ],
+   "belowFloor": false,
+   "descriptive": false,
+   "verdict": "underpowered"
+  },
+  {
+   "name": "s1_median_ex_monthEnd|SPX500|dir",
+   "n": 37,
+   "est": -1.456,
+   "lo": -2.703,
+   "hi": -0.338,
+   "mde": 1.691,
+   "p": 0.016,
+   "holmP": null,
+   "setupMean": -0.286,
+   "controlMean": 1.17,
+   "halves": [
+    -1.471,
+    -1.442
+   ],
+   "belowFloor": false,
+   "descriptive": true,
+   "verdict": "context"
+  },
+  {
+   "name": "s1_median_ex_monthEnd|EURUSD|range",
+   "n": 37,
+   "est": -0.064,
+   "lo": -0.545,
+   "hi": 0.392,
+   "mde": 0.67,
+   "p": 0.754,
+   "holmP": 1,
+   "setupMean": 2.317,
+   "controlMean": 2.381,
+   "halves": [
+    -0.138,
+    0.007
+   ],
+   "belowFloor": false,
+   "descriptive": false,
+   "verdict": "underpowered"
+  },
+  {
+   "name": "s1_median_ex_monthEnd|EURUSD|dir",
+   "n": 37,
+   "est": 0.046,
+   "lo": -0.302,
+   "hi": 0.428,
+   "mde": 0.521,
+   "p": 0.817,
+   "holmP": null,
+   "setupMean": -0.027,
+   "controlMean": -0.073,
+   "halves": [
+    0.069,
+    0.024
+   ],
+   "belowFloor": false,
+   "descriptive": true,
+   "verdict": "context"
+  },
+  {
+   "name": "s1_median_ex_monthEnd|USDJPY|range",
+   "n": 37,
+   "est": -0.475,
+   "lo": -1.016,
+   "hi": 0.066,
+   "mde": 0.774,
+   "p": 0.088,
+   "holmP": 0.528,
+   "setupMean": 2.336,
+   "controlMean": 2.811,
+   "halves": [
+    -0.458,
+    -0.491
+   ],
+   "belowFloor": false,
+   "descriptive": false,
+   "verdict": "underpowered"
+  },
+  {
+   "name": "s1_median_ex_monthEnd|USDJPY|dir",
+   "n": 37,
+   "est": -0.261,
+   "lo": -0.794,
+   "hi": 0.242,
+   "mde": 0.741,
+   "p": 0.304,
+   "holmP": null,
+   "setupMean": 0.039,
+   "controlMean": 0.301,
+   "halves": [
+    -0.577,
+    0.037
+   ],
+   "belowFloor": false,
+   "descriptive": true,
+   "verdict": "context"
+  },
+  {
+   "name": "s2_srf_drawn|SPX500|range",
+   "n": 11,
+   "est": -0.15,
+   "lo": -0.617,
+   "hi": 0.342,
+   "mde": 0.686,
+   "p": 0.517,
+   "holmP": 1,
+   "setupMean": 1.93,
+   "controlMean": 2.079,
+   "halves": [
+    0.034,
+    -0.303
+   ],
+   "belowFloor": true,
+   "descriptive": false,
+   "verdict": "underpowered",
+   "rows": [
+    {
+     "date": "2024-09-30",
+     "setup": 1.57,
+     "control": 1.144
+    },
+    {
+     "date": "2025-06-30",
+     "setup": 1.465,
+     "control": 1.833
+    },
+    {
+     "date": "2025-09-15",
+     "setup": 2.753,
+     "control": 2.69
+    },
+    {
+     "date": "2025-09-30",
+     "setup": 2.369,
+     "control": 2.002
+    },
+    {
+     "date": "2025-10-16",
+     "setup": 2.488,
+     "control": 2.805
+    },
+    {
+     "date": "2025-10-31",
+     "setup": 2.803,
+     "control": 1.334
+    },
+    {
+     "date": "2025-11-25",
+     "setup": 0.74,
+     "control": 1.914
+    },
+    {
+     "date": "2025-12-15",
+     "setup": 2.795,
+     "control": 4.265
+    },
+    {
+     "date": "2025-12-31",
+     "setup": 2.129,
+     "control": 1.584
+    },
+    {
+     "date": "2026-02-17",
+     "setup": 0.906,
+     "control": 1.627
+    },
+    {
+     "date": "2026-04-15",
+     "setup": 1.209,
+     "control": 1.676
+    }
+   ]
+  },
+  {
+   "name": "s2_srf_drawn|SPX500|dir",
+   "n": 11,
+   "est": 0.224,
+   "lo": -0.856,
+   "hi": 1.245,
+   "mde": 1.502,
+   "p": 0.67,
+   "holmP": null,
+   "setupMean": 0.616,
+   "controlMean": 0.392,
+   "halves": [
+    0.652,
+    -0.133
+   ],
+   "belowFloor": true,
+   "descriptive": true,
+   "verdict": "context",
+   "rows": [
+    {
+     "date": "2024-09-30",
+     "setup": -0.95,
+     "control": -1.459
+    },
+    {
+     "date": "2025-06-30",
+     "setup": 0.313,
+     "control": 1.839
+    },
+    {
+     "date": "2025-09-15",
+     "setup": 1.336,
+     "control": -1.604
+    },
+    {
+     "date": "2025-09-30",
+     "setup": 0.664,
+     "control": -0.583
+    },
+    {
+     "date": "2025-10-16",
+     "setup": 1.847,
+     "control": 1.756
+    },
+    {
+     "date": "2025-10-31",
+     "setup": -1.504,
+     "control": 1.359
+    },
+    {
+     "date": "2025-11-25",
+     "setup": 0.957,
+     "control": -0.764
+    },
+    {
+     "date": "2025-12-15",
+     "setup": 0.766,
+     "control": 0.687
+    },
+    {
+     "date": "2025-12-31",
+     "setup": 1.204,
+     "control": 0.08
+    },
+    {
+     "date": "2026-02-17",
+     "setup": 0.572,
+     "control": 3.31
+    },
+    {
+     "date": "2026-04-15",
+     "setup": 1.568,
+     "control": -0.308
+    }
+   ]
+  },
+  {
+   "name": "s2_srf_drawn|EURUSD|range",
+   "n": 11,
+   "est": -0.667,
+   "lo": -1.842,
+   "hi": 0.281,
+   "mde": 1.518,
+   "p": 0.248,
+   "holmP": 0.992,
+   "setupMean": 2.14,
+   "controlMean": 2.807,
+   "halves": [
+    0.057,
+    -1.27
+   ],
+   "belowFloor": true,
+   "descriptive": false,
+   "verdict": "underpowered",
+   "rows": [
+    {
+     "date": "2024-09-30",
+     "setup": 2.722,
+     "control": 1.573
+    },
+    {
+     "date": "2025-06-30",
+     "setup": 1.601,
+     "control": 2.523
+    },
+    {
+     "date": "2025-09-15",
+     "setup": 2.81,
+     "control": 1.854
+    },
+    {
+     "date": "2025-09-30",
+     "setup": 1.737,
+     "control": 2.672
+    },
+    {
+     "date": "2025-10-16",
+     "setup": 2.277,
+     "control": 2.241
+    },
+    {
+     "date": "2025-10-31",
+     "setup": 2.184,
+     "control": 1.765
+    },
+    {
+     "date": "2025-11-25",
+     "setup": 1.908,
+     "control": 2.009
+    },
+    {
+     "date": "2025-12-15",
+     "setup": 2.002,
+     "control": 3.542
+    },
+    {
+     "date": "2025-12-31",
+     "setup": 2.604,
+     "control": 2.438
+    },
+    {
+     "date": "2026-02-17",
+     "setup": 1.757,
+     "control": 7.829
+    },
+    {
+     "date": "2026-04-15",
+     "setup": 1.935,
+     "control": 2.428
+    }
+   ]
+  },
+  {
+   "name": "s2_srf_drawn|EURUSD|dir",
+   "n": 11,
+   "est": -0.275,
+   "lo": -0.769,
+   "hi": 0.398,
+   "mde": 0.835,
+   "p": 0.371,
+   "holmP": null,
+   "setupMean": -0.398,
+   "controlMean": -0.123,
+   "halves": [
+    -0.014,
+    -0.493
+   ],
+   "belowFloor": true,
+   "descriptive": true,
+   "verdict": "context",
+   "rows": [
+    {
+     "date": "2024-09-30",
+     "setup": -1.437,
+     "control": -0.302
+    },
+    {
+     "date": "2025-06-30",
+     "setup": -0.674,
+     "control": 0.116
+    },
+    {
+     "date": "2025-09-15",
+     "setup": 0.354,
+     "control": -2.195
+    },
+    {
+     "date": "2025-09-30",
+     "setup": -0.64,
+     "control": -0.293
+    },
+    {
+     "date": "2025-10-16",
+     "setup": -0.595,
+     "control": -0.249
+    },
+    {
+     "date": "2025-10-31",
+     "setup": 0.261,
+     "control": 1.012
+    },
+    {
+     "date": "2025-11-25",
+     "setup": 0.481,
+     "control": 0.77
+    },
+    {
+     "date": "2025-12-15",
+     "setup": 0.068,
+     "control": 1.479
+    },
+    {
+     "date": "2025-12-31",
+     "setup": -0.741,
+     "control": -0.927
+    },
+    {
+     "date": "2026-02-17",
+     "setup": -0.673,
+     "control": 0.216
+    },
+    {
+     "date": "2026-04-15",
+     "setup": -0.786,
+     "control": -0.981
+    }
+   ]
+  },
+  {
+   "name": "s2_srf_drawn|USDJPY|range",
+   "n": 11,
+   "est": 0.598,
+   "lo": -0.111,
+   "hi": 1.49,
+   "mde": 1.145,
+   "p": 0.124,
+   "holmP": 0.62,
+   "setupMean": 2.628,
+   "controlMean": 2.03,
+   "halves": [
+    1.571,
+    -0.213
+   ],
+   "belowFloor": true,
+   "descriptive": false,
+   "verdict": "underpowered",
+   "rows": [
+    {
+     "date": "2024-09-30",
+     "setup": 3.086,
+     "control": 1.46
+    },
+    {
+     "date": "2025-06-30",
+     "setup": 2.765,
+     "control": 2.194
+    },
+    {
+     "date": "2025-09-15",
+     "setup": 2.78,
+     "control": 2.708
+    },
+    {
+     "date": "2025-09-30",
+     "setup": 5.127,
+     "control": 0.784
+    },
+    {
+     "date": "2025-10-16",
+     "setup": 2.482,
+     "control": 1.239
+    },
+    {
+     "date": "2025-10-31",
+     "setup": 1.473,
+     "control": 2.296
+    },
+    {
+     "date": "2025-11-25",
+     "setup": 1.95,
+     "control": 1.542
+    },
+    {
+     "date": "2025-12-15",
+     "setup": 3.317,
+     "control": 3.097
+    },
+    {
+     "date": "2025-12-31",
+     "setup": 1.152,
+     "control": 2.115
+    },
+    {
+     "date": "2026-02-17",
+     "setup": 2.375,
+     "control": 2.482
+    },
+    {
+     "date": "2026-04-15",
+     "setup": 2.4,
+     "control": 2.413
+    }
+   ]
+  },
+  {
+   "name": "s2_srf_drawn|USDJPY|dir",
+   "n": 11,
+   "est": 1.261,
+   "lo": 0.303,
+   "hi": 2.691,
+   "mde": 1.708,
+   "p": 0.009,
+   "holmP": null,
+   "setupMean": 1.067,
+   "controlMean": -0.195,
+   "halves": [
+    2.488,
+    0.239
+   ],
+   "belowFloor": true,
+   "descriptive": true,
+   "verdict": "context",
+   "rows": [
+    {
+     "date": "2024-09-30",
+     "setup": 3.173,
+     "control": -3.734
+    },
+    {
+     "date": "2025-06-30",
+     "setup": 1.421,
+     "control": -0.069
+    },
+    {
+     "date": "2025-09-15",
+     "setup": 0.216,
+     "control": -0.477
+    },
+    {
+     "date": "2025-09-30",
+     "setup": 2.677,
+     "control": 0.063
+    },
+    {
+     "date": "2025-10-16",
+     "setup": 1.437,
+     "control": 0.699
+    },
+    {
+     "date": "2025-10-31",
+     "setup": -0.394,
+     "control": -0.835
+    },
+    {
+     "date": "2025-11-25",
+     "setup": -0.121,
+     "control": -0.254
+    },
+    {
+     "date": "2025-12-15",
+     "setup": 1.179,
+     "control": 1.006
+    },
+    {
+     "date": "2025-12-31",
+     "setup": 0.126,
+     "control": 1.308
+    },
+    {
+     "date": "2026-02-17",
+     "setup": 1.698,
+     "control": 0.713
+    },
+    {
+     "date": "2026-04-15",
+     "setup": 0.32,
+     "control": -0.565
+    }
+   ]
+  },
+  {
+   "name": "mirror_monthEnd|SPX500|range",
+   "n": 30,
+   "est": 0.432,
+   "lo": -0.428,
+   "hi": 1.283,
+   "mde": 1.224,
+   "p": 0.347,
+   "holmP": null,
+   "setupMean": 2.707,
+   "controlMean": 2.275,
+   "halves": [
+    1.063,
+    -0.198
+   ],
+   "belowFloor": false,
+   "descriptive": true,
+   "verdict": "context"
+  },
+  {
+   "name": "mirror_monthEnd|SPX500|dir",
+   "n": 30,
+   "est": 0.361,
+   "lo": -1.026,
+   "hi": 1.635,
+   "mde": 1.903,
+   "p": 0.603,
+   "holmP": null,
+   "setupMean": 0.106,
+   "controlMean": -0.255,
+   "halves": [
+    0.779,
+    -0.057
+   ],
+   "belowFloor": false,
+   "descriptive": true,
+   "verdict": "context"
+  },
+  {
+   "name": "mirror_monthEnd|EURUSD|range",
+   "n": 30,
+   "est": 0.194,
+   "lo": -0.305,
+   "hi": 0.735,
+   "mde": 0.744,
+   "p": 0.484,
+   "holmP": null,
+   "setupMean": 2.531,
+   "controlMean": 2.337,
+   "halves": [
+    0.017,
+    0.371
+   ],
+   "belowFloor": false,
+   "descriptive": true,
+   "verdict": "context"
+  },
+  {
+   "name": "mirror_monthEnd|EURUSD|dir",
+   "n": 30,
+   "est": -0.175,
+   "lo": -0.607,
+   "hi": 0.259,
+   "mde": 0.619,
+   "p": 0.41,
+   "holmP": null,
+   "setupMean": -0.212,
+   "controlMean": -0.037,
+   "halves": [
+    -0.385,
+    0.034
+   ],
+   "belowFloor": false,
+   "descriptive": true,
+   "verdict": "context"
+  },
+  {
+   "name": "mirror_monthEnd|USDJPY|range",
+   "n": 30,
+   "est": 0.286,
+   "lo": -0.403,
+   "hi": 1.028,
+   "mde": 1.023,
+   "p": 0.443,
+   "holmP": null,
+   "setupMean": 2.883,
+   "controlMean": 2.598,
+   "halves": [
+    0.236,
+    0.335
+   ],
+   "belowFloor": false,
+   "descriptive": true,
+   "verdict": "context"
+  },
+  {
+   "name": "mirror_monthEnd|USDJPY|dir",
+   "n": 30,
+   "est": 0.613,
+   "lo": 0.09,
+   "hi": 1.185,
+   "mde": 0.783,
+   "p": 0.024,
+   "holmP": null,
+   "setupMean": 0.267,
+   "controlMean": -0.346,
+   "halves": [
+    0.098,
+    1.128
+   ],
+   "belowFloor": false,
+   "descriptive": true,
+   "verdict": "context"
+  }
+ ]
+}

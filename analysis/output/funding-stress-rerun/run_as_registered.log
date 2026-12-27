@@ -1,0 +1,41 @@
+SOFR 2018-04-02 -> 2026-08-21, 2096 sessions; month-end window 505
+Facility era 2021-07-28 -> 2026-08-21: 1265 sessions; any take-up 496; take-up >= $1bn 35
+  s1_median_ex_monthEnd    37 episodes
+  s2_srf_drawn             11 episodes
+  mirror_monthEnd          30 episodes
+  S2 episodes: 2024-09-30 $2.6bn (month-end), 2025-06-30 $11.1bn (month-end), 2025-09-15 $1.5bn, 2025-09-30 $6.0bn (month-end), 2025-10-16 $8.3bn, 2025-10-31 $50.4bn (month-end), 2025-11-25 $10.6bn (month-end), 2025-12-15 $16.8bn, 2025-12-31 $74.6bn (month-end), 2026-02-17 $30.5bn, 2026-04-15 $10.5bn
+  S1 episodes on the 14th-18th: 15 of 37
+  SPX500: 4911 bars 2007-10-24 -> 2026-08-21; S2 episode dates that are not a bar date: 0
+  EURUSD: 4911 bars 2009-02-09 -> 2026-08-21; S2 episode dates that are not a bar date: 0
+  USDJPY: 4911 bars 2009-02-22 -> 2026-08-21; S2 episode dates that are not a bar date: 0
+
+s1_median_ex_monthEnd  (37 episodes)
+  SPX500  range n= 37 2.225 vs 2.581 ATR  diff -0.357 [-1.185, +0.268]  p 0.322  halves -0.415/-0.301
+          dir   n= 37 -0.29% vs +1.17%  diff -1.46% [-2.70, -0.34]
+  EURUSD  range n= 37 2.317 vs 2.381 ATR  diff -0.064 [-0.545, +0.392]  p 0.754  halves -0.138/+0.007
+          dir   n= 37 -0.03% vs -0.07%  diff +0.05% [-0.30, +0.43]
+  USDJPY  range n= 37 2.336 vs 2.811 ATR  diff -0.475 [-1.016, +0.066]  p 0.088  halves -0.458/-0.491
+          dir   n= 37 +0.04% vs +0.30%  diff -0.26% [-0.79, +0.24]
+
+s2_srf_drawn  (11 episodes)
+  SPX500  range n= 11 1.93 vs 2.079 ATR  diff -0.150 [-0.617, +0.342]  p 0.517  halves +0.034/-0.303  BELOW FLOOR 20
+          dir   n= 11 +0.62% vs +0.39%  diff +0.22% [-0.86, +1.25]  BELOW FLOOR
+  EURUSD  range n= 11 2.14 vs 2.807 ATR  diff -0.667 [-1.842, +0.281]  p 0.248  halves +0.057/-1.270  BELOW FLOOR 20
+          dir   n= 11 -0.40% vs -0.12%  diff -0.28% [-0.77, +0.40]  BELOW FLOOR
+  USDJPY  range n= 11 2.628 vs 2.03 ATR  diff +0.598 [-0.111, +1.490]  p 0.124  halves +1.571/-0.213  BELOW FLOOR 20
+          dir   n= 11 +1.07% vs -0.20%  diff +1.26% [+0.30, +2.69]  BELOW FLOOR
+
+mirror_monthEnd  (30 episodes)
+  SPX500  range n= 30 2.707 vs 2.275 ATR  diff +0.432 [-0.428, +1.283]  p 0.347  halves +1.063/-0.198
+          dir   n= 30 +0.11% vs -0.26%  diff +0.36% [-1.03, +1.64]
+  EURUSD  range n= 30 2.531 vs 2.337 ATR  diff +0.194 [-0.305, +0.735]  p 0.484  halves +0.017/+0.371
+          dir   n= 30 -0.21% vs -0.04%  diff -0.17% [-0.61, +0.26]
+  USDJPY  range n= 30 2.883 vs 2.598 ATR  diff +0.286 [-0.403, +1.028]  p 0.443  halves +0.236/+0.335
+          dir   n= 30 +0.27% vs -0.35%  diff +0.61% [+0.09, +1.19]
+
+THE GATE and the verdict rule (prereg section 4), per setup
+  s1_median_ex_monthEnd: episodes 37 (floor 20: met); cells clearing +0.1 with interval above zero: 0; Holm: false; halves agree: n/a; mirror bigger: n/a; every interval below +0.1: false -> UNDERPOWERED
+  s2_srf_drawn: episodes 11 (floor 20: NOT met); cells clearing +0.1 with interval above zero: 0; Holm: false; halves agree: n/a; mirror bigger: n/a; every interval below +0.1: false -> UNDERPOWERED
+
+ENTRY VERDICT: UNDERPOWERED
+written analysis/output/funding-stress-rerun/results.json

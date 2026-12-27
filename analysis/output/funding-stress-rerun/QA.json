@@ -1,0 +1,55 @@
+{
+  "id": "funding-stress-rerun",
+  "at": "2026-12-27T19:33:39.223Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "underpowered",
+  "notes": [],
+  "inputs": {
+    "prereg": "forge/FUNDING_STRESS_RERUN_PREREG.md",
+    "preregRegistered": "2026-12-27",
+    "preregFirstCommit": {
+      "sha": "c7ddcc65",
+      "date": "2026-12-27T19:17:51Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/funding-stress-rerun/results.json",
+    "resultsMd": "analysis/output/funding-stress-rerun/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-27T19:32:19.440Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "underpowered",
+    "verdictSource": "results.json verdict",
+    "seed": 20261227,
+    "B": 2000,
+    "blocks": 18,
+    "bar": 0.1,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.8,
+    "registeredMdeProse": null,
+    "controls": [
+      "mirror_monthEnd",
+      "mirrorBigger",
+      "controlMean",
+      "control"
+    ],
+    "splits": [
+      "halvesAgree",
+      "halves"
+    ],
+    "latestScoredDate": {
+      "key": "alignment.USDJPY.to",
+      "date": "2026-08-21"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}
