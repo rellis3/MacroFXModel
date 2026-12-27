@@ -1,0 +1,1043 @@
+{
+ "slug": "positioning-cot-report",
+ "title": "Positioning and the COT report, from scratch",
+ "lesson": "lessons/positioning-cot-report.html",
+ "minutes": 10,
+ "blurb": "Who already holds what, how to read the weekly Commitments of Traders report as three numbers, what it cannot tell you, and the huge yen short of July 2024 that became a long in six weeks.",
+ "sources": [
+  "lessons/positioning-cot-report.html"
+ ],
+ "scenes": [
+  {
+   "title": "Who is already in the trade?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Most market analysis asks what a currency should do. Positioning asks a different question: who already holds what?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 45,
+       "text": "positioning = who already holds what",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 90,
+       "y": 120,
+       "s": 1.5,
+       "tone": "amber",
+       "label": "already in"
+      }
+     ]
+    },
+    {
+     "say": "It matters for two reasons. People who already hold a trade can't buy it again. And one day they may all want to leave together.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 330,
+       "y": 130,
+       "w": 400,
+       "h": 70,
+       "text": "can't buy it twice",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "b2",
+       "x": 330,
+       "y": 225,
+       "w": 400,
+       "h": 70,
+       "text": "may all leave together",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Think of a full cinema with one door. Knowing it is full tells you nothing about whether there will be a fire tonight. It tells you how bad the crush will be if there is one.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 360,
+       "text": "a full cinema with one door",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So keep one idea through this whole class. Positioning measures how crowded the exit is. It does not tell you which way the price goes next.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 415,
+       "text": "it measures the exit, not the direction",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why a crowded trade breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A trade is crowded when lots of traders hold the same position, often with borrowed money.",
+     "do": [
+      {
+       "box": "a",
+       "x": 30,
+       "y": 40,
+       "w": 230,
+       "h": 90,
+       "text": "many traders\nsame trade",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "icon": "cs",
+       "name": "cash",
+       "x": 300,
+       "y": 30,
+       "s": 1.0,
+       "tone": "amber",
+       "label": "borrowed"
+      }
+     ]
+    },
+    {
+     "say": "Now the price moves against them. Traders who borrowed have limits. A stop-loss order closes the trade automatically at a set loss, and a margin call makes the lender demand more cash.",
+     "do": [
+      {
+       "box": "b",
+       "x": 480,
+       "y": 40,
+       "w": 290,
+       "h": 90,
+       "text": "price moves\nagainst the crowd",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Either way, some of them have to close. Closing a short means buying, and that buying pushes the price further the same way.",
+     "do": [
+      {
+       "box": "c",
+       "x": 480,
+       "y": 200,
+       "w": 290,
+       "h": 90,
+       "text": "some are forced\nto close",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "b",
+        "c"
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "d",
+       "x": 30,
+       "y": 200,
+       "w": 290,
+       "h": 90,
+       "text": "closing pushes\nprice further",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "c",
+        "d"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That hits the next layer of traders, and round it goes. The selling is caused by the price move itself, which is why crowded trades unwind so fast.",
+     "do": [
+      {
+       "arrow": [
+        "d",
+        "a"
+       ],
+       "tone": "red",
+       "label": "next layer",
+       "bend": -30
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "the move feeds itself",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The report: Tuesday's photo, Friday's post",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do you see positioning? One free source is the Commitments of Traders report, known as the COT report. It comes from the CFTC, the regulator of futures markets in the United States.",
+     "speak": "So how do you see positioning? One free source is the Commitments of Traders report, known as the C O T report. It comes from the C F T C, the regulator of futures markets in the United States.",
+     "do": [
+      {
+       "icon": "g",
+       "name": "govt",
+       "x": 40,
+       "y": 40,
+       "s": 1.2,
+       "tone": "blue",
+       "label": "CFTC"
+      },
+      {
+       "icon": "sc",
+       "name": "scroll",
+       "x": 220,
+       "y": 40,
+       "s": 1.2,
+       "tone": "blue",
+       "label": "COT report"
+      }
+     ]
+    },
+    {
+     "say": "A future is a standard contract to buy or sell something later, traded on an exchange. Large traders' positions are filed with the regulator every day, and once a week it adds them up by type of trader.",
+     "do": [
+      {
+       "note": "f",
+       "x": 590,
+       "y": 90,
+       "text": "large traders report daily",
+       "size": 20,
+       "anchor": "middle"
+      },
+      {
+       "note": "f2",
+       "x": 590,
+       "y": 125,
+       "text": "totals published weekly",
+       "size": 20,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "Here is the catch. Positions are counted at the close on Tuesday and published on Friday at 3:30 pm Eastern time. So the report is three days old the moment you read it.",
+     "speak": "Here is the catch. Positions are counted at the close on Tuesday and published on Friday at half past three in the afternoon, Eastern time. So the report is three days old the moment you read it.",
+     "do": [
+      {
+       "box": "tu",
+       "x": 60,
+       "y": 250,
+       "w": 200,
+       "h": 80,
+       "text": "Tuesday close",
+       "sub": "counted",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "fr",
+       "x": 540,
+       "y": 250,
+       "w": 200,
+       "h": 80,
+       "text": "Friday 3:30 pm",
+       "sub": "published",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "tu",
+        "fr"
+       ],
+       "label": "3 days",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One more term. Open interest is the number of contracts that exist. Every contract has one buyer and one seller, so across the whole market the longs always equal the shorts.",
+     "do": [
+      {
+       "note": "oi",
+       "x": 400,
+       "y": 400,
+       "text": "open interest: total longs = total shorts",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who is who",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If longs always equal shorts, the report can never say that everyone is short. What it shows is which kind of trader holds which side.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "which group holds which side?",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The older version, the legacy report, has three groups. Commercial traders say they use futures to protect a business. Non-commercial traders are the other large ones, usually called speculators. The rest are small accounts.",
+     "do": [
+      {
+       "note": "l",
+       "x": 40,
+       "y": 105,
+       "text": "legacy:",
+       "size": 22,
+       "anchor": "start"
+      },
+      {
+       "chip": "c1",
+       "x": 150,
+       "y": 90,
+       "text": "commercial",
+       "tone": "blue"
+      },
+      {
+       "chip": "c2",
+       "x": 330,
+       "y": 90,
+       "text": "non-commercial",
+       "tone": "amber"
+      },
+      {
+       "chip": "c3",
+       "x": 550,
+       "y": 90,
+       "text": "small accounts"
+      }
+     ]
+    },
+    {
+     "say": "For currencies there is a newer split with four groups. Dealers are the banks that make markets. Asset managers are pension funds and insurers. Leveraged funds are hedge funds, the fast borrowed money. The fourth is other large traders.",
+     "do": [
+      {
+       "note": "n",
+       "x": 40,
+       "y": 205,
+       "text": "financial:",
+       "size": 22,
+       "anchor": "start"
+      },
+      {
+       "box": "d",
+       "x": 150,
+       "y": 170,
+       "w": 140,
+       "h": 70,
+       "text": "dealers",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "am",
+       "x": 305,
+       "y": 170,
+       "w": 150,
+       "h": 70,
+       "text": "asset\nmanagers",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "lf",
+       "x": 470,
+       "y": 170,
+       "w": 150,
+       "h": 70,
+       "text": "leveraged\nfunds",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "ot",
+       "x": 635,
+       "y": 170,
+       "w": 130,
+       "h": 70,
+       "text": "others",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "One warning about the labels. Commercial is what a trader told the regulator about its business. It is a registration, and it does not prove that every trade is a hedge.",
+     "do": [
+      {
+       "pulse": "c1"
+      },
+      {
+       "note": "w",
+       "x": 400,
+       "y": 340,
+       "text": "a label is a registration, not a motive",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the arithmetic, on a real report. On 2 July 2024, speculators in Japanese yen futures were long 36,714 contracts and short 220,937.",
+     "speak": "Now the arithmetic, on a real report. On the second of July 2024, speculators in Japanese yen futures were long about thirty-seven thousand contracts and short about two hundred and twenty-one thousand.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 35,
+       "text": "yen futures, 2 July 2024",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "box": "lo",
+       "x": 60,
+       "y": 70,
+       "w": 300,
+       "h": 70,
+       "text": "long",
+       "sub": "36,714",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "sh",
+       "x": 440,
+       "y": 70,
+       "w": 300,
+       "h": 70,
+       "text": "short",
+       "sub": "220,937",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Number one is the net position: longs minus shorts. That gives minus 184,223. The minus sign means net short, and it was the biggest yen short since 2007.",
+     "speak": "Number one is the net position: longs minus shorts. That gives minus one hundred and eighty-four thousand. The minus sign means net short, and it was the biggest yen short since 2007.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 190,
+       "size": 28,
+       "parts": [
+        [
+         "net = 36,714 − 220,937 = ",
+         "a",
+         null
+        ],
+        [
+         "−184,223",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Number two divides by open interest, which was 349,817. The net short was about 53 percent of every contract in existence. Dividing like this stops a market that has simply grown from looking more crowded.",
+     "speak": "Number two divides by open interest, which was about three hundred and fifty thousand. The net short was about 53 percent of every contract in existence. Dividing like this stops a market that has simply grown from looking more crowded.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 250,
+       "size": 28,
+       "parts": [
+        [
+         "share = −184,223 ÷ 349,817 = ",
+         "a",
+         null
+        ],
+        [
+         "−53%",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Number three asks how unusual that is. Over the three years before, the average was about 84,000 short, and a typical swing around that average was about 33,000. This week was about three typical swings below average. That count is called a z-score.",
+     "speak": "Number three asks how unusual that is. Over the three years before, the average was about eighty-four thousand short, and a typical swing around that average was about thirty-three thousand. This week was about three typical swings below average. That count is called a z score.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 310,
+       "size": 28,
+       "parts": [
+        [
+         "z = (−184,223 + 83,559) ÷ 33,433 = ",
+         "a",
+         null
+        ],
+        [
+         "−3.0",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Notice that you chose the three years. A different window gives a different score. Decide the window before you look, or you can make the history say whatever you like.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 395,
+       "text": "you choose the window: fix it first",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The other side of the trade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Look at the same week by the newer groups. Leveraged funds were net short about 109,000 contracts, and asset managers were net short about 100,000.",
+     "speak": "Look at the same week by the newer groups. Leveraged funds were net short about a hundred and nine thousand contracts, and asset managers were net short about a hundred thousand.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 20,
+       "w": 720,
+       "h": 350,
+       "title": "yen futures, net contracts (thousands), 2 July 2024",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        -150,
+        250
+       ],
+       "yt": [
+        [
+         -100,
+         "−100"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         200,
+         "200"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "leveraged funds"
+        ],
+        [
+         2,
+         "asset managers"
+        ],
+        [
+         3,
+         "dealers"
+        ]
+       ],
+       "pl": 56,
+       "pr": 20,
+       "zero": true
+      },
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         -109,
+         "−109",
+         "red"
+        ],
+        [
+         2,
+         -100,
+         "−100",
+         "red"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "Somebody has to hold the other side. It was the dealers, net long about 204,000.",
+     "speak": "Somebody has to hold the other side. It was the dealers, net long about two hundred and four thousand.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "c",
+       "data": [
+        [
+         3,
+         204,
+         "+204",
+         "green"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "That does not mean the banks were betting on the yen. A dealer takes the other side of its customers' trades and then hedges. Its position is a mirror of its clients, so read it as where the clients are.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 410,
+       "text": "dealers = the mirror of their clients",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the report cannot tell you",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the limits, and they are big. First, size. That yen short was worth about 14 billion dollars. The whole currency market traded about 9.6 trillion dollars a day in 2025, mostly directly between banks and their clients, where this report cannot see.",
+     "speak": "Now the limits, and they are big. First, size. That yen short was worth about fourteen billion dollars. The whole currency market traded about nine point six trillion dollars a day in twenty twenty-five, mostly directly between banks and their clients, where this report cannot see.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 40,
+       "w": 340,
+       "h": 90,
+       "text": "the July 2024 yen short",
+       "sub": "about $14 billion",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "b",
+       "x": 420,
+       "y": 40,
+       "w": 340,
+       "h": 90,
+       "text": "currency market, per day (2022)",
+       "sub": "about $9.6 trillion",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, it is late. In one week in August 2024 the yen short shrank by 62,000 contracts between two reports.",
+     "speak": "Second, it is late. In one week in August 2024 the yen short shrank by sixty-two thousand contracts between two reports.",
+     "do": [
+      {
+       "icon": "ck",
+       "name": "clock",
+       "x": 60,
+       "y": 170,
+       "s": 0.9,
+       "tone": "amber",
+       "label": "3 days late"
+      }
+     ]
+    },
+    {
+     "say": "Third, and most important, extreme can stay extreme. The yen short was already the biggest since 2007 in late April 2024. Eleven weeks later the dollar was higher still against the yen.",
+     "do": [
+      {
+       "box": "c",
+       "x": 250,
+       "y": 175,
+       "w": 500,
+       "h": 90,
+       "text": "April 2024: already extreme",
+       "sub": "dollar higher still 11 weeks later",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A z-score measures distance. There is no clock in it.",
+     "speak": "A z score measures distance. There is no clock in it.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 350,
+       "text": "distance, not timing",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: the yen, summer 2024",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is how it ended. In early 2024 Japan's interest rate was near zero and America's was above 5 percent. Borrowing yen to hold dollars paid well, so a great many traders did it.",
+     "speak": "Here is how it ended. In early 2024 Japan's interest rate was near zero and America's was above 5 percent. Borrowing yen to hold dollars paid well, so a great many traders did it.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 20,
+       "w": 740,
+       "h": 350,
+       "title": "yen per dollar, 2024 (Federal Reserve noon rate)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        140,
+        165
+       ],
+       "yt": [
+        [
+         145,
+         "145"
+        ],
+        [
+         150,
+         "150"
+        ],
+        [
+         155,
+         "155"
+        ],
+        [
+         160,
+         "160"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "26 Apr"
+        ],
+        [
+         5,
+         "10 Jul"
+        ],
+        [
+         7,
+         "31 Jul"
+        ],
+        [
+         9,
+         "5 Aug"
+        ]
+       ],
+       "pl": 56,
+       "pr": 30
+      },
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         157.62
+        ],
+        [
+         2,
+         152.85
+        ],
+        [
+         5,
+         161.73
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        5,
+        161.73
+       ],
+       "text": "161.73",
+       "tone": "blue",
+       "dy": -16
+      }
+     ]
+    },
+    {
+     "say": "On 10 July a dollar bought nearly 162 yen, with that huge short in place. Then the reasons arrived. American inflation came in soft, and Japan's government bought yen.",
+     "speak": "On the tenth of July a dollar bought nearly a hundred and sixty-two yen, with that huge short in place. Then the reasons arrived. American inflation came in soft, and Japan's government bought yen.",
+     "do": [
+      {
+       "note": "n1",
+       "chart": "c",
+       "at": [
+        3.2,
+        163.4
+       ],
+       "text": "net short: 184,223",
+       "tone": "red",
+       "size": 19,
+       "anchor": "middle",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "On 31 July the Bank of Japan raised its interest rate. Two days later a weak American jobs report arrived. Each fall in the dollar forced more yen shorts to buy back, and that buying pushed the dollar lower still.",
+     "speak": "On the thirty-first of July the Bank of Japan raised its interest rate. Two days later a weak American jobs report arrived. Each fall in the dollar forced more yen shorts to buy back, and that buying pushed the dollar lower still.",
+     "do": [
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         5,
+         161.73
+        ],
+        [
+         7,
+         150.38
+        ],
+        [
+         9,
+         143.95
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        7,
+        150.38
+       ],
+       "text": "rate rise",
+       "tone": "red",
+       "dx": 14,
+       "dy": -10,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "By 5 August a dollar bought about 144 yen. That is a fall of about 11 percent in under four weeks, which is enormous for a major currency. Japan's main share index fell 12 percent that day.",
+     "speak": "By the fifth of August a dollar bought about a hundred and forty-four yen. That is a fall of about 11 percent in under four weeks, which is enormous for a major currency. Japan's main share index fell 12 percent that day.",
+     "do": [
+      {
+       "dot": "d3",
+       "chart": "c",
+       "at": [
+        9,
+        143.95
+       ],
+       "text": "143.95",
+       "tone": "red",
+       "dx": -12,
+       "dy": 4,
+       "anchor": "end"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 410,
+       "text": "about −11% in under four weeks",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And the report for 13 August showed speculators net long the yen, for the first time since 2021. Positioning explained why the fall was so fast. It never said when it would start.",
+     "speak": "And the report for the thirteenth of August showed speculators net long the yen, for the first time since 2021. Positioning explained why the fall was so fast. It never said when it would start.",
+     "do": [
+      {
+       "hide": "n2"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 410,
+       "text": "it explained the speed, not the start",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Does it predict? And a recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So can you trade on it? The published research says not by itself. A New York Fed study in 2004 found that speculators' positions move with the exchange rate in the same week, and do not help forecast the week after.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 30,
+       "w": 720,
+       "h": 70,
+       "text": "positions move with price: they don't lead it",
+       "tone": "red",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "Studies of farm futures are mixed. One found some forecasting value, and a later one found very little. Positions mostly follow the price.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 130,
+       "text": "evidence: mixed and weak",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So here is how people actually use it. As background for a view they formed some other way. And to choose size: if the crowd already holds your trade, hold less of it and expect a sharper move against you.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 165,
+       "w": 720,
+       "h": 70,
+       "text": "use it to size and judge risk, not to pick direction",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "Let's recap. Positioning is who already holds what. The report shows Tuesday's futures positions on Friday. Three numbers read it: the net position, its share of open interest, and how unusual it is against a window you fix first.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 255,
+       "w": 720,
+       "h": 70,
+       "text": "net · share of open interest · how unusual",
+       "tone": "blue",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "And remember the limits: it is late, it is a small slice, and extreme can stay extreme. The full lesson has the worked numbers, a chart to play with and a drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 385,
+       "text": "full lesson: Positioning & the COT Report",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

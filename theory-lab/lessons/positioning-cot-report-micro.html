@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Positioning &amp; the COT Report — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">Positioning &amp; the COT Report — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">15</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer the worked example on real figures, a two-slider chart and a 4-question self-test?<a href="positioning-cot-report.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Lesson 8 · Macro &amp; FX Theory</div>
+      <h1 class="sl-h1">Positioning &amp; the COT Report, or <em>Who Is Already In the Trade</em></h1>
+      <p class="sl-lede">Positioning is who already holds what. A free weekly report from the US futures regulator shows part of it. This guide shows how to read it, the three numbers people make from it, and why it measures how crowded the exit is and not which way the price goes next.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+      <div class="sl-kicker">The whole idea</div>
+      <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three bars around a zero line showing net positions in Japanese yen futures on 2 July 2024. Leveraged funds are net short 109,182 contracts and asset managers are net short 100,036, both drawn below the line. Dealers are net long 204,466, drawn above the line, almost exactly the other side of the two short bars.">
+      <line class="tlp-line" x1="60" y1="150" x2="560" y2="150"/>
+      <rect class="tlp-box red" x="110" y="150" width="90" height="73"/>
+      <rect class="tlp-box red" x="255" y="150" width="90" height="67"/>
+      <rect class="tlp-box green" x="400" y="14" width="90" height="136"/>
+      <text class="tlp-text" x="155" y="140" text-anchor="middle" font-size="13" font-weight="700">Leveraged funds</text>
+      <text class="tlp-red" x="155" y="242" text-anchor="middle" font-size="13">−109,182</text>
+      <text class="tlp-text" x="300" y="140" text-anchor="middle" font-size="13" font-weight="700">Asset managers</text>
+      <text class="tlp-red" x="300" y="236" text-anchor="middle" font-size="13">−100,036</text>
+      <text class="tlp-text" x="445" y="168" text-anchor="middle" font-size="13" font-weight="700">Dealers</text>
+      <text class="tlp-green" x="530" y="60" text-anchor="middle" font-size="13">+204,466</text>
+      <text class="tlp-text3" x="62" y="168" font-size="12">short</text>
+      <text class="tlp-text3" x="62" y="140" font-size="12">long</text>
+    </svg>
+    <figcaption>Yen futures on 2 July 2024, net contracts by trader group. Every short contract has a long on the other side, so the report can never show "everyone is short". It shows which group holds which side. (The few thousand that do not balance here sit with other traders.)</figcaption>
+  </figure>
+    </section>
+
+    <section class="sl-slide" data-slide="3">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">Why a crowded trade ends badly</h2>
+      <p class="sl-sub">A trade is crowded when many traders hold the same position, often with borrowed money. They share one exit.</p>
+      <div class="sl-row">
+        <div class="sl-box amber">Price moves against the crowd</div><div class="sl-arrow">→</div>
+        <div class="sl-box red">Stops and margin calls force some out</div><div class="sl-arrow">→</div>
+        <div class="sl-box red">Their closing pushes price further</div><div class="sl-arrow">→</div>
+        <div class="sl-box red">The next layer is forced out</div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">The picture to keep</div>
+        <p>A full cinema with one door. Knowing it is full says nothing about whether there will be a fire tonight. It says how bad the crush will be if there is one. Positioning counts the seats.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">The report: Tuesday's photograph, published on Friday</h2>
+      <p class="sl-sub">The Commitments of Traders (COT) report comes from the CFTC, the US futures regulator. Large traders' positions are filed daily and totalled once a week.</p>
+      <div class="sl-row">
+        <div class="sl-box blue">Tuesday close<br>positions counted</div><div class="sl-arrow">→</div>
+        <div class="sl-box">three days</div><div class="sl-arrow">→</div>
+        <div class="sl-box amber">Friday 3:30 pm Eastern<br>report published</div>
+      </div>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">📄</div><div><h4>Two versions</h4><p>Futures only, or futures and options combined. Pick one and stay with it.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🔢</div><div><h4>Open interest</h4><p>The number of contracts that exist. Each has one long and one short, so total longs equal total shorts.</p></div></div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">Who is who: two ways to sort the same positions</h2>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-tabs" id="pcm-tabs">
+          <button class="sl-tab active" data-panel="pcm-t1">Legacy report</button>
+          <button class="sl-tab" data-panel="pcm-t2">Financial futures (TFF)</button>
+        </div>
+        <div class="sl-panel active" id="pcm-t1">
+          <div class="sl-row"><div class="sl-box blue">Commercial</div><div class="sl-box amber">Non-commercial</div><div class="sl-box">Non-reportable</div></div>
+          <div class="sl-verdict"><strong>Commercial</strong> traders say they use futures to hedge a business. <strong>Non-commercial</strong> is every other large trader, usually called "speculators": the number most headlines quote. Non-reportable is the small accounts.</div>
+        </div>
+        <div class="sl-panel" id="pcm-t2">
+          <div class="sl-row"><div class="sl-box blue">Dealers</div><div class="sl-box green">Asset managers</div><div class="sl-box amber">Leveraged funds</div><div class="sl-box">Other reportables</div></div>
+          <div class="sl-verdict">First published in July 2010, with history back to June 2006. <strong>Dealers</strong> are the banks that make markets. <strong>Asset managers</strong> are pension funds, insurers and mutual funds. <strong>Leveraged funds</strong> are hedge funds and similar: the fast borrowed money. For currencies this split is the more useful one.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">Three numbers from two counts</h2>
+      <p class="sl-sub">Yen futures, report for 2 July 2024. Change any input and the numbers recalculate.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it — net, share and z-score</div>
+        <div class="sl-calc-row">
+          <div class="sl-calc-field"><label>Long contracts</label><input type="number" class="sl-input" id="pcm-long" value="36714" step="1000" min="0"></div>
+          <div class="sl-calc-field"><label>Short contracts</label><input type="number" class="sl-input" id="pcm-short" value="220937" step="1000" min="0"></div>
+          <div class="sl-calc-field"><label>Open interest</label><input type="number" class="sl-input" id="pcm-oi" value="349817" step="1000" min="1"></div>
+          <div class="sl-calc-op">→</div>
+          <div class="sl-calc-result">
+            <div class="sl-calc-result-label">Net position</div>
+            <div class="sl-calc-result-val" id="pcm-net">−184,223</div>
+          </div>
+        </div>
+        <div class="sl-calc-steps">
+          <div>Net = long − short = <b id="pcm-net2">−184,223</b> contracts</div>
+          <div>Share of open interest = net ÷ open interest = <b id="pcm-share">−52.7%</b></div>
+          <div>z = (net − three-year average of −83,559) ÷ standard deviation of 33,433 = <b id="pcm-z">−3.01</b></div>
+        </div>
+        <button type="button" class="sl-reset-btn" id="pcm-reset">Reset to 2 July 2024</button>
+      </div>
+      <p class="sl-p">A z-score says how many standard deviations this week sits from its own average over a lookback window. Below −2 is what people call an "extreme short". You choose the window, and the answer changes with it.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">Does an "extreme" reading call the turn?</h2>
+      <p class="sl-sub">A simulated market where the price is a pure random walk and positions chase the last four weeks of price. The true answer is 50/50.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap">
+          <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ten years of simulated weekly net positions drawn as a line around zero. A shaded region marks the lookback window ending at the latest week. Dots mark every week flagged extreme: green where the price reversed over the next eight weeks, red where it carried on.">
+            <line x1="40" y1="125" x2="620" y2="125" style="stroke:var(--border2);stroke-width:1"/>
+            <rect id="pcm-win" x="0" y="10" width="0" height="230" style="fill:var(--blue);opacity:.09"/>
+            <polyline id="pcm-line" points="" style="fill:none;stroke:var(--text2);stroke-width:1.6"/>
+            <g id="pcm-marks"></g>
+            <circle cx="430" cy="20" r="4" style="fill:var(--green)"/><text x="439" y="24" style="fill:var(--green);font-size:11px;font-family:'DM Mono',monospace">price reversed</text>
+            <circle cx="540" cy="20" r="4" style="fill:var(--red)"/><text x="549" y="24" style="fill:var(--red);font-size:11px;font-family:'DM Mono',monospace">carried on</text>
+            <text x="330" y="254" text-anchor="middle" style="fill:var(--text3);font-size:11px;font-family:'DM Mono',monospace">520 simulated weeks → · shaded: the lookback window</text>
+          </svg>
+        </div>
+        <div class="sl-sliderhead"><span>Lookback window (weeks)</span><span class="sl-live" id="pcm-look-val">156 weeks</span></div>
+        <input type="range" class="sl-slider" id="pcm-look" min="26" max="260" step="26" value="156">
+        <div class="sl-verdict" id="pcm-verdict">Extreme weeks (|z| ≥ 2): 21, in 5 separate episodes. Price reversed after 12 (57%) and carried on after 9 (43%).</div>
+      </div>
+      <p class="sl-p">Slide the window and the "reversal rate" swings widely on a series with no signal in it. The lookback is a dial you can turn until history says what you want. And 21 weeks are only 5 episodes: one stretched position is flagged week after week.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 6</div>
+      <h2 class="sl-h2">What the report cannot tell you</h2>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">🔍</div><div><h4>It is a small slice</h4><p>Most currency trading is over the counter, between banks and clients: about $9.6 trillion a day in April 2025. Listed futures are a small fraction, and the report sees only them.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">⏱️</div><div><h4>It is late</h4><p>Tuesday's positions, read on Friday. The yen short shrank by 62,000 contracts between two reports in August 2024.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🏷️</div><div><h4>Labels are registrations</h4><p>"Commercial" means the trader told the regulator it hedges. It does not mean every trade is a hedge.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🏦</div><div><h4>Dealers are the mirror</h4><p>A dealer's futures are mostly hedges of what clients did with it. A big dealer long is not banks betting.</p></div></div>
+      </div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p>Extremes can stay extreme. A z-score measures distance and has no clock in it.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 7</div>
+      <h2 class="sl-h2">Other windows, and what the research says</h2>
+      <div class="sl-compare">
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">Other sources</span>
+          <ul>
+            <li><strong>Risk reversals:</strong> which direction option buyers pay to protect</li>
+            <li><strong>Surveys and bank flow indexes:</strong> broad, but self-reported or one bank's clients</li>
+            <li><strong>ETF flows:</strong> daily; thin for currencies</li>
+            <li><strong>Options open interest:</strong> contracts per strike, not who is long them</li>
+          </ul>
+        </div>
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">Does it predict?</span>
+          <ul>
+            <li>Klitgaard &amp; Weir (2004): in currencies, positions move with the price in the same week and do not help forecast the next</li>
+            <li>Wang (2001): some forecasting value in six farm futures</li>
+            <li>Sanders, Irwin &amp; Merrin (2009): little; positions follow returns</li>
+          </ul>
+        </div>
+      </div>
+      <p class="sl-p">No source is a census. And the published record says positions are mostly a result of past price moves, with weak and mixed evidence that they lead.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 8 · It actually happened</div>
+      <h2 class="sl-h2">The yen, July–August 2024: a huge short becomes a long</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">It actually happened</div>
+        <p>With Japan's rate near zero and US rates above 5%, borrowing yen to hold dollars paid well. On 2 July 2024 speculators were net short 184,223 yen futures, the most since June 2007, and on 10 July a dollar bought ¥161.73. Then came soft US inflation, yen buying by Japan's Ministry of Finance, a Bank of Japan rate rise on 31 July and a weak US jobs report. By 5 August the rate was ¥143.95, about 11% lower, and Japan's Nikkei fell 12.4% in a day. The report for 13 August showed speculators net long 23,104.</p>
+      </div>
+      <div class="sl-chain">
+        <div class="sl-chain-link shock"><b>Shock</b>Soft US inflation, yen buying, a rate rise</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link concept"><b>★ Crowded positioning</b>184,223 net short, borrowed, one exit</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link end"><b>Outcome</b>Dollar down about 11% in under four weeks</div>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">Where the textbook version breaks</div>
+        <p>The same report read −3.5 standard deviations on 23 April, eleven weeks before the dollar peaked. Positioning explained the speed of the fall. It did not say when it would start.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="11">
+      <div class="sl-kicker">Hear it</div>
+      <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant read one week's report together. No symbols, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">The Friday report is out. Speculators are short the yen by a hundred and eighty-four thousand contracts, the most since two thousand and seven. So I should buy yen?</p>
+      <p data-who="Quant">Slow down. That number is longs minus shorts for one group of traders, counted on Tuesday night and published on Friday. It's already three days old.</p>
+      <p data-who="Trader">But that's the most in seventeen years.</p>
+      <p data-who="Quant">It is unusual: about three standard deviations below its three-year average. It was also that unusual in late April, and eleven weeks later the dollar was higher still against the yen. Extreme doesn't mean about to turn. And those contracts are worth about fourteen billion dollars, in a market that traded nine point six trillion dollars a day in twenty twenty-five at the 2022 count. Futures are a thin slice.</p>
+      <p data-who="Trader">Then what is it good for?</p>
+      <p data-who="Quant">It tells you who has to act if the price goes against them. A big borrowed short is a pile of forced buyers waiting for a reason.</p>
+      <p data-who="Trader">And the reason came.</p>
+      <p data-who="Quant">In July and August. Soft American inflation, a Japanese rate rise, a weak jobs report. The dollar fell about eleven percent against the yen in under four weeks, and by mid-August that huge short was a small long.</p>
+      <p data-who="Trader">So the report measured the fire risk, and said nothing about when the match would be lit.</p>
+      <p data-who="Quant">Yes. And the research agrees: positions mostly follow the price. They don't reliably lead it.</p>
+    </div>
+  </section>
+    </section>
+
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 9</div>
+      <h2 class="sl-h2">How practitioners use it</h2>
+      <div class="sl-compare">
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">Do</span>
+          <ul>
+            <li>Use it as context for a view formed elsewhere</li>
+            <li>Size down when the crowd already holds your trade</li>
+            <li>Fix the lookback before you look</li>
+            <li>Ask which surprise would hurt the most people</li>
+          </ul>
+        </div>
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">Don't</span>
+          <ul>
+            <li>Read "extreme" as "about to reverse"</li>
+            <li>Read dealers' positions as the banks' view</li>
+            <li>Count ten extreme weeks in a row as ten events</li>
+            <li>Forget it is three days old and a small slice</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="13">
+      <div class="sl-kicker">Your call</div>
+      <div class="tl-drill" data-date="2024-04-26">
+    <div class="tl-drill-label">Scenario drill · 26 April 2024</div>
+    <h3>The biggest yen short since 2007, and the dollar still rising</h3>
+    <p>It is Friday evening, 26 April 2024. The Bank of Japan left its policy rate unchanged this morning, and a dollar bought ¥157.62 at the Federal Reserve's noon rate, up from ¥154.81 on Tuesday. The report just out shows speculators net short 179,919 yen contracts as of Tuesday: the most since June 2007, about 3.5 standard deviations below the three-year average. What do you do with it?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Sell dollars for yen now. A reading this extreme has to reverse.<div class="tl-drill-why">Nothing in the report says when. The position had been building for months, and a z-score carries no date.</div></li>
+      <li data-verdict="bad">Buy more dollars. The crowd has been right all year.<div class="tl-drill-why">It ignores what the reading does say: a very large borrowed position. That is the fragile side to add to.</div></li>
+      <li data-verdict="good">Treat it as a risk reading. Keep any dollar position small, expect a fast fall if something triggers one, and name the triggers: Japanese intervention, a Bank of Japan rate rise, weaker US data.<div class="tl-drill-why">This uses the report for what it measures and leaves direction and timing to other evidence.</div></li>
+      <li data-verdict="ok">Ignore it. Futures are too small a part of the market to matter.<div class="tl-drill-why">The size point is fair, but throwing the reading away loses the one thing it tells you: how crowded the exit is.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> On Monday 29 April the dollar briefly traded above ¥160 and then fell sharply; Japan's Ministry of Finance later confirmed ¥9.79 trillion of yen buying between 26 April and 29 May. By 3 May the noon rate was ¥152.85, about 3% lower. Then the dollar climbed back to ¥161.73 on 10 July, with the net short larger still, before falling to ¥143.95 on 5 August. Someone who sold dollars on the reading was right within a week, wrong by about 2.6% in July, and right again in August. The reading described the risk and timed nothing.</p><p class="tl-drill-sources">Sources: <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm">CFTC Commitments of Traders, historical data</a> (Japanese yen, futures only: −179,919 on 23 Apr; −184,223 on 2 Jul 2024); <a href="https://fred.stlouisfed.org/series/DEXJPUS">FRED DEXJPUS, Federal Reserve H.10 noon rates</a> (157.62, 152.85, 161.73 and 143.95 on 26 Apr, 3 May, 10 Jul and 5 Aug 2024); <a href="https://www.mof.go.jp/english/policy/international_policy/reference/feio/index.html">Japan Ministry of Finance, foreign exchange intervention operations</a>; <a href="https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/index.htm">Bank of Japan, statements on monetary policy 2024</a>.</p></div>
+  </div>
+    </section>
+
+    <section class="sl-slide" data-slide="14">
+      <div class="sl-kicker">Section 10</div>
+      <h2 class="sl-h2">Quick check</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>A group is long 60,000 contracts and short 150,000. What is its net position?</h4>
+        <button class="sl-quiz-opt" data-correct="true">−90,000: net short</button>
+        <button class="sl-quiz-opt">+210,000</button>
+        <button class="sl-quiz-opt">+90,000: net long</button>
+        <div class="sl-quiz-explain">Net is longs minus shorts: 60,000 − 150,000 = −90,000. A negative number is a net short.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>You read the report on Friday afternoon. Whose positions are you looking at?</h4>
+        <button class="sl-quiz-opt">Friday's close</button>
+        <button class="sl-quiz-opt" data-correct="true">Tuesday's close, three days earlier</button>
+        <button class="sl-quiz-opt">The average of the week</button>
+        <div class="sl-quiz-explain">Positions are counted at Tuesday's close and published on Friday at 3:30 pm Eastern. In a fast week the crowd may already have left.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>Dealers are net long 200,000 contracts of a currency. The best reading is:</h4>
+        <button class="sl-quiz-opt">The banks expect the currency to rise</button>
+        <button class="sl-quiz-opt">The currency is about to fall</button>
+        <button class="sl-quiz-opt" data-correct="true">Their clients are heavily short, and the dealers hold the other side</button>
+        <div class="sl-quiz-explain">Dealers make markets. Their futures are mostly hedges of client trades, so a big dealer long mirrors big client shorts.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>A net position sits 3 standard deviations below its three-year average. What does that tell you?</h4>
+        <button class="sl-quiz-opt" data-correct="true">The position is unusually short, so the exit is crowded. It does not say when or whether price turns</button>
+        <button class="sl-quiz-opt">The price will reverse within a few weeks</button>
+        <button class="sl-quiz-opt">The price will keep going the same way</button>
+        <div class="sl-quiz-explain">A z-score measures distance, not time. The yen short read about −3.5 in April 2024 and was larger still in July.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="15">
+      <div class="sl-kicker">Section 11</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Positioning is who already holds what. It measures fragility: who would have to act if the price moved against them.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>The COT report is Tuesday's positions published on Friday. For currencies, read the leveraged funds, asset managers and dealers.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Three numbers: net = long − short; net ÷ open interest; and a z-score or percentile over a lookback fixed in advance.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>It is late, a small slice of a market that traded $9.6 trillion a day in 2025, and extremes can stay extreme.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>The research record is weak: positions mostly follow price. Use them to size and to judge risk, not to pick direction.</p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>When someone says a trade is "crowded, so it must reverse", you can find the number, see which group it belongs to, check how it was scaled, and say what it does and does not support.</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next in this series</div>
+        <h3>FX Intervention</h3>
+        <p>What happens when a government trades against the crowd, as Japan did twice in 2024.</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="fx-intervention-micro.html">Next lesson →</a>
+          <a class="sl-btn ghost" href="positioning-cot-report.html">Read the full lesson →</a>
+          <a class="sl-btn ghost" href="../hub.html">Back to Theory Lab hub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  // Net, share of open interest and z-score from two counts (z against the 156-week average and sd to 2 July 2024).
+  var lg = document.getElementById('pcm-long');
+  if (!lg) return;
+  var sh = document.getElementById('pcm-short'), oi = document.getElementById('pcm-oi');
+  var MEAN = -83559, SD = 33433, DEF = { l: 36714, s: 220937, o: 349817 };
+  function sgn(v, txt){ return (v < 0 ? '−' : (v > 0 ? '+' : '')) + txt; }
+  function calc(){
+    var l = parseFloat(lg.value) || 0, s = parseFloat(sh.value) || 0, o = parseFloat(oi.value) || 0, net = l - s;
+    var nt = sgn(net, Math.abs(Math.round(net)).toLocaleString('en-GB'));
+    document.getElementById('pcm-net').textContent = nt;
+    document.getElementById('pcm-net2').textContent = nt;
+    document.getElementById('pcm-share').textContent = o > 0 ? sgn(net, Math.abs(100*net/o).toFixed(1) + '%') : 'n/a';
+    var z = (net - MEAN)/SD;
+    document.getElementById('pcm-z').textContent = sgn(z, Math.abs(z).toFixed(2));
+  }
+  [lg, sh, oi].forEach(function(el){ el.addEventListener('input', calc); });
+  document.getElementById('pcm-reset').addEventListener('click', function(){ lg.value = DEF.l; sh.value = DEF.s; oi.value = DEF.o; calc(); });
+  calc();
+})();
+</script>
+<script>
+(function(){
+  // Simulated weekly net positions: price is a pure random walk, positions chase the last four weeks of price.
+  // Weeks with |z| >= 2 over the trailing lookback are marked by what price did over the next 8 weeks.
+  var look = document.getElementById('pcm-look');
+  if (!look) return;
+  var seed = 20261227;
+  function rnd(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+  function gauss(){ var u = 0, v = 0; while (u === 0) u = rnd(); v = rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+  var N = 520, H = 8, K = 2, p = [0], pos = [0], t;
+  for (t = 1; t < N; t++){
+    p.push(p[t-1] + 0.013*gauss());
+    pos.push(0.88*pos[t-1] + 600*(p[t] - p[Math.max(0, t-4)]) + 6*gauss());
+  }
+  var XL = 40, XR = 620, Y0 = 125, SC = 0.5;
+  function x(i){ return XL + i/(N-1)*(XR - XL); }
+  function y(v){ return Y0 - v*SC; }
+  var pts = [];
+  for (t = 0; t < N; t++) pts.push(x(t).toFixed(1) + ',' + y(pos[t]).toFixed(1));
+  document.getElementById('pcm-line').setAttribute('points', pts.join(' '));
+  function stats(L){
+    var out = { n:0, rev:0, con:0, eps:0, marks:[] }, prev = 0, i, m, s, z;
+    for (t = L-1; t + H < N; t++){
+      m = 0; for (i = t-L+1; i <= t; i++) m += pos[i]; m /= L;
+      s = 0; for (i = t-L+1; i <= t; i++) s += (pos[i]-m)*(pos[i]-m); s = Math.sqrt(s/(L-1));
+      z = (pos[t]-m)/s;
+      var sg = z >= K ? 1 : (z <= -K ? -1 : 0);
+      if (sg !== 0){
+        var isRev = (p[t+H] - p[t] > 0) !== (sg > 0);
+        out.n++; if (isRev) out.rev++; else out.con++;
+        if (sg !== prev) out.eps++;
+        out.marks.push([t, isRev]);
+      }
+      prev = sg;
+    }
+    return out;
+  }
+  function update(){
+    var L = parseInt(look.value, 10), o = stats(L);
+    document.getElementById('pcm-look-val').textContent = L + ' weeks';
+    var win = document.getElementById('pcm-win'); win.setAttribute('x', x(N-L)); win.setAttribute('width', x(N-1) - x(N-L));
+    var g = '';
+    o.marks.forEach(function(mk){ g += '<circle cx="' + x(mk[0]).toFixed(1) + '" cy="' + y(pos[mk[0]]).toFixed(1) + '" r="3.2" style="fill:var(--' + (mk[1] ? 'green' : 'red') + ')"/>'; });
+    document.getElementById('pcm-marks').innerHTML = g;
+    document.getElementById('pcm-verdict').textContent = o.n
+      ? 'Extreme weeks (|z| ≥ 2): ' + o.n + ', in ' + o.eps + ' separate episode' + (o.eps === 1 ? '' : 's') + '. Price reversed after ' + o.rev + ' (' + Math.round(100*o.rev/o.n) + '%) and carried on after ' + o.con + ' (' + Math.round(100*o.con/o.n) + '%).'
+      : 'No week reaches |z| ≥ 2 on this window. A long lookback makes "extreme" rare.';
+  }
+  look.addEventListener('input', update);
+  update();
+})();
+</script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+</body>
+</html>

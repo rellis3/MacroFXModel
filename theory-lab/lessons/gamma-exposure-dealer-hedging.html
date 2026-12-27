@@ -19,7 +19,7 @@
   <h1 class="tl-title">Gamma Exposure &amp; Dealer Hedging Flows</h1>
   <p class="tl-dek">Gamma is a second derivative of an option-pricing formula — but aggregated across an entire open-interest book, it becomes a real, mechanical forecast of how much buying or selling pressure dealer hedging will inject into a market, and where that pressure runs out.</p>
   <div class="tl-meta">
-    <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested in this repo<!-- DESK:END --></span>
+    <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
     <span>~33 min read</span>
     <span>Prereqs: Black-Scholes-Merton Option Pricing</span>
   </div>
@@ -44,7 +44,7 @@
       <li>Short dealer gamma means hedging flow has the <strong>same</strong> sign as the price move (buy as it rises, sell as it falls) — destabilizing. Long dealer gamma means hedging flow has the <strong>opposite</strong> sign — stabilizing, mean-reverting.</li>
       <li>The worked example shows ATM gamma roughly doubling from 30 to 7 days to expiry, then more than doubling again into the final day — the numeric substance behind "gamma effects intensify near expiry."</li>
       <li>A call "wall" holds when dealers are long gamma there (the standard convention: customers overwrote the calls), because their hedging sells into the rally hardest right around the strike. Where customers <em>bought</em> the calls and dealers are short them, the same strike's hedging buys hardest around the strike instead — fuel for a squeeze.</li>
-      <li><strong>Real-world episode:</strong> on 5 February 2018 inverse-VIX products, short gamma by their own daily rebalancing rule, had to buy VIX futures into a VIX jump of about 115%. XIV lost more than 90% and was terminated.<!-- DESK:START --> Tested here (<code>gex-range-es</code>, validated on NQ and ES): short-gamma days are only ordinary (~1.02× a Brownian baseline), long-gamma days are quiet (~0.85×). Range only, no direction, nothing on FX.<!-- DESK:END --></li>
+      <li><strong>Real-world episode:</strong> on 5 February 2018 inverse-VIX products, short gamma by their own daily rebalancing rule, had to buy VIX futures into a VIX jump of about 115%. XIV lost more than 90% and was terminated.<!-- DESK:START --> Tested here (<code>gex-range-es</code>, NQ and ES): short-gamma days run wider than a same-vol random walk and long-gamma days quieter, with about half the gap explained by recent falls. Range only, no direction, nothing on FX. The numbers are in the desk box below.<!-- DESK:END --></li>
     </ul>
   </div>
 
@@ -370,16 +370,17 @@
     magnitude for the corresponding long position, whether that's a call or
     a put), so the customers collectively hold \(\Delta \times \text{OI}
     \times 100\) shares' worth of delta, and the dealer — the opposite side
-    — must hold that many shares <strong>long</strong> to stay flat.
+    — must hold an offsetting stock position of that many shares to stay flat: <strong>long</strong> stock against calls sold,
+    <strong>short</strong> stock against puts sold.
     Differentiate that required hedge position with respect to \(S\):
   </p>
   <div class="tl-math">
     \[ \frac{d(\text{hedge shares})}{dS} = \frac{d}{dS}\Big[\Delta \times \text{OI} \times 100\Big] = \frac{d\Delta}{dS} \times \text{OI} \times 100 = \Gamma \times \text{OI} \times 100 \]
   </div>
   <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Δ×OI×100</code><span>the dealer's required long-hedge position, in shares</span></div>
+    <div class="tl-eq-chip c1"><code>Δ×OI×100</code><span>the dealer's required hedge position, in shares</span></div>
     <div class="tl-eq-chip c2"><code>dΔ/dS = Γ</code><span>gamma is exactly the derivative that matters</span></div>
-    <div class="tl-eq-chip c4"><code>Γ×OI×100</code><span>shares the dealer must buy per $1 further move — always positive when short this OI</span></div>
+    <div class="tl-eq-chip c4"><code>Γ×OI×100</code><span>shares the dealer must buy per $1 rise, or sell per $1 fall, when short this OI: always trading with the move</span></div>
   </div>
   <p>
     This is always positive (since \(\Gamma > 0\) and \(\text{OI} \ge 0\)):
@@ -502,7 +503,7 @@
       </div>
     </div>
     <div class="tl-readout">T = <b id="gex-t-val">0.0027</b>y · ATM Γ ≈ <b id="gex-g-val">0.3811</b> per $1 move</div>
-    <div class="tl-chart-caption">Illustrative, computed live from \(\Gamma \approx \phi(0)/(S\sigma\sqrt{T})\) with \(S=100\), \(\sigma=20\%\) — the same at-the-money approximation the Black-Scholes lesson derives, plugged into a range of expiries. Gamma roughly doubles going from 30 to 7 DTE, then more than doubles again from 7 to 1 DTE — the numeric substance behind "gamma effects intensify as expiry approaches," not just an assertion.</div>
+    <div class="tl-chart-caption">Illustrative, computed live from \(\Gamma \approx \phi(0)/(S\sigma\sqrt{T})\) with \(S=100\), \(\sigma=20\%\) — the Black-Scholes gamma \(\Gamma=\phi(d_1)/(S\sigma\sqrt{T})\) taken at the money, where \(d_1\approx0\), plugged into a range of expiries. Gamma roughly doubles going from 30 to 7 DTE, then more than doubles again from 7 to 1 DTE — the numeric substance behind "gamma effects intensify as expiry approaches," not just an assertion.</div>
   </div>
 
   <div class="tl-box example">
@@ -513,8 +514,8 @@
       Fix \(S = 100\), \(\sigma = 20\%\) throughout, using the at-the-money
       approximation \(\Gamma_{\text{ATM}} \approx \phi(0)/(S\sigma\sqrt{T})
       = 0.3989/(S\sigma\sqrt{T})\), with \(\phi(0)=1/\sqrt{2\pi}\approx
-      0.3989\) — this is exactly the approximation the Black-Scholes lesson's
-      own gamma formula reduces to when \(d_1 \approx 0\) (at the money).
+      0.3989\) — this is what the Black-Scholes gamma, \(\Gamma=\phi(d_1)/(S\sigma\sqrt{T})\) with \(\phi\) the
+      standard normal density, reduces to when \(d_1 \approx 0\) (at the money).
     </p>
     <div class="tl-steps">
       <div class="tl-step">
@@ -793,8 +794,8 @@
     The same ledger entry adds two limits that matter for anyone reading a GEX chart. It <strong>does not generalise to
     FX</strong>, and it <strong>carries no direction</strong>: the adjacent "walls are magnets" test was falsified at
     48.8% out-of-sample against a 49.9% placebo. So the honest sentence on a long-gamma day is "quieter than a
-    vol-matched baseline", and on a short-gamma day it is "ordinary", not "breakout risk". (This lesson's status badge
-    predates that test.) February 2018 does not contradict it. That was not an ordinary short-gamma day; it was a
+    vol-matched baseline", and on a short-gamma day it is "somewhat wider, partly because it follows a fall", not
+    "breakout risk". February 2018 does not contradict it. That was not an ordinary short-gamma day; it was a
     rulebook forcing a whole market's worth of same-sign hedging into one window.
   </p>
   <!-- DESK:END -->
@@ -995,7 +996,7 @@
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li><a href="black-scholes.html">Black-Scholes-Merton Option Pricing</a> — the derivation of delta and gamma this lesson builds on, including the formal proof that at-the-money gamma rises as \(T\to0\).</li>
+    <li><a href="black-scholes.html">Black-Scholes-Merton Option Pricing</a> — the pricing model and the delta this lesson builds on.</li>
     <li>Sheldon Natenberg, <em>Option Volatility and Pricing</em>, 2nd ed., McGraw-Hill, 1994 — the standard practitioner reference for the Greeks and how options market makers actually think about and manage gamma risk.</li>
     <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson — the standard textbook treatment of dealer hedging and the Greeks that most quant/trading desks point newcomers to.</li>
     <li>Academic and practitioner research on dealer gamma imbalances and their relationship to realized volatility exists and is a genuinely active area of study — cited here generically because attributing it to one specific paper would overstate how settled the "active pinning vs. hedging byproduct" question actually is (see the pitfalls above).</li>

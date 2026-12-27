@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Carry Trade — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">The Carry Trade — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">16</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer the full evidence, a four-slider crash simulator and a 5-question self-test?<a href="carry-trade.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Lesson 6 · Trader Foundations</div>
+      <h1 class="sl-h1">The Carry Trade, or <em>Pennies in Front of a Steamroller</em></h1>
+      <p class="sl-lede">Borrow a currency that pays almost nothing, hold one that pays more, and collect the gap every day. It has paid on average for decades. It has also taken years of that pay back in a week. This guide shows where the money comes from and what shape the risk has.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+
+      <div class="sl-kicker">The whole idea</div>
+
+    <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An account value line that climbs in small steady steps for a long time, drops steeply in one short move, then starts climbing slowly again. The climb is labelled the rate gap, collected daily. The drop is labelled the funding currency jumping.">
+      <line class="tlp-line" x1="50" y1="200" x2="570" y2="200"/>
+      <line class="tlp-line" x1="50" y1="20" x2="50" y2="200"/>
+      <polyline class="tlp-line green thick" points="50,170 80,164 110,160 140,151 170,147 200,139 230,134 260,125 290,121 320,112 350,106 380,98 410,92"/>
+      <polyline class="tlp-line red thick" points="410,92 422,128 432,150 440,176"/>
+      <polyline class="tlp-line green thick" points="440,176 470,171 500,163 530,158 560,150"/>
+      <circle class="tlp-red" cx="440" cy="176" r="6"/>
+      <text class="tlp-green" x="70" y="112" font-size="15" font-weight="700">up by the stairs</text>
+      <text class="tlp-text2" x="70" y="126" font-size="12">the rate gap, bit by bit</text>
+      <text class="tlp-red" x="452" y="112" font-size="15" font-weight="700">down by the lift</text>
+      <text class="tlp-text2" x="452" y="132" font-size="13">everyone exits at once</text>
+      <text class="tlp-text3" x="560" y="218" text-anchor="end" font-size="12">time →</text>
+      <text class="tlp-text3" x="58" y="34" font-size="12">account value ↑</text>
+    </svg>
+    <figcaption>A carry position earns a small, steady amount most days and occasionally loses a large amount quickly. The average can be positive while the shape stays dangerous. This lesson is about that shape.</figcaption>
+  </figure>
+
+    <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">My broker pays me a few dollars every night for holding one of my positions. Why?</p>
+      <p data-who="Quant">Because you borrowed a currency with a low interest rate and you are holding one with a higher rate. You pay the low rate and receive the high one. The gap lands in your account each night. That payment is the swap. The position is a carry trade.</p>
+      <p data-who="Trader">So if the gap is four percent a year, I make four percent?</p>
+      <p data-who="Quant">Only if the exchange rate stands still. Your return is the rate gap plus whatever the price does. If the currency you hold falls four percent in the year, you made nothing. If it falls twelve, you lost eight.</p>
+      <p data-who="Trader">And with leverage?</p>
+      <p data-who="Quant">Everything is multiplied. Five times leverage turns four percent into twenty percent a year on your own money. It also turns a twelve percent fall into a sixty percent loss.</p>
+      <p data-who="Trader">Surely the market knows this. Shouldn't the high-rate currency just fall by the gap?</p>
+      <p data-who="Quant">That is what the textbook says. It is called uncovered interest parity. When people tested it, starting with Eugene Fama in nineteen eighty-four, the high-rate currencies did not fall by the gap on average. So carry earned money for decades.</p>
+      <p data-who="Trader">Free money, then.</p>
+      <p data-who="Quant">No. It is pay for a risk. Carry gains come in small regular amounts. Carry losses come in sudden large ones, when markets panic and everybody closes the same trade together. In three days in October nineteen ninety-eight the dollar lost almost twelve percent against the yen. The rate gap was about five percent a year. More than two years of income, gone in three sessions.</p>
+      <p data-who="Trader">Pennies in front of a steamroller.</p>
+      <p data-who="Quant">That is the shape. And since two thousand and eight the pennies have been smaller. For years most big central banks held rates near zero, so there was little gap to collect.</p>
+      <p data-who="Trader">So what do I do with it?</p>
+      <p data-who="Quant">Compare the rate gap with the pair's volatility, not with zero. Keep leverage low enough to survive a fall of fifteen or twenty percent. And cut when volatility jumps.</p>
+    </div>
+  </section>
+
+    </section>
+
+    <section class="sl-slide" data-slide="3">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">Borrow cheap, hold dear</h2>
+      <p class="sl-sub">Every FX position is long one currency and short another. Each has an interest rate.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">🏦</div><div><h4>Funding currency</h4><p>The one you borrow, at a low rate. For most of the last thirty years: the Japanese yen and the Swiss franc.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">💰</div><div><h4>Target currency</h4><p>The one you hold, at a higher rate. Often the Australian or New Zealand dollar, or currencies such as the Mexican peso.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">📅</div><div><h4>Carry</h4><p>What the position earns if the price does not move: the target rate minus the funding rate.</p></div></div>
+      </div>
+      <div class="sl-quote">You hold a trend trade for three months. If it is long the high-rate currency, you were paid to wait. If it is short it, you paid rent. Either way you were in a carry trade.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">The swap is the daily cash flow</h2>
+      <p class="sl-sub">A position held past the daily cut-off (5pm New York at most brokers) is rolled to the next day. One day of the rate gap is credited or charged.</p>
+      <div class="sl-row">
+        <div class="sl-box blue">$50,000 position</div>
+        <div class="sl-arrow">×</div>
+        <div class="sl-box">4-point gap</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box green">$2,000 a year</div>
+        <div class="sl-arrow">÷ 365 →</div>
+        <div class="sl-box green">$5.48 a night</div>
+      </div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p>Wednesday's rollover usually carries three days, to cover the weekend. And a retail broker keeps a markup: it pays less than the gap and charges more than it. A small gap can be a charge in both directions, so check the swap table.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">Two parts to the return, and one multiplier</h2>
+      <div class="sl-quote">R = L × [ (i_H − i_L) + Δs ]</div>
+      <div class="sl-row">
+        <div class="sl-box blue">(i_H − i_L)<br>the rate gap: known today, small, paid daily</div>
+        <div class="sl-box amber">Δs<br>the price move: unknown, either sign, usually bigger</div>
+        <div class="sl-box purple">L<br>leverage: multiplies both</div>
+      </div>
+      <p class="sl-p">You break even when the target currency falls by exactly the rate gap. Leverage does not move that point. It decides how much you make or lose on either side of it.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">Work it out for your own numbers</h2>
+      <p class="sl-sub">Starts on the lesson's example: $10,000 account, 5× leverage, 4-point gap, pair down 3% over the year.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it — carry return calculator</div>
+        <div class="sl-calc-row">
+          <div class="sl-calc-field"><label>Account ($)</label><input type="number" class="sl-input" id="ctm-acc" value="10000" step="1000" min="0"></div>
+          <div class="sl-calc-field"><label>Leverage</label><input type="number" class="sl-input" id="ctm-lev" value="5" step="1" min="0"></div>
+          <div class="sl-calc-field"><label>Rate gap (%)</label><input type="number" class="sl-input" id="ctm-gap" value="4" step="0.5"></div>
+          <div class="sl-calc-field"><label>Price move (%)</label><input type="number" class="sl-input" id="ctm-ds" value="-3" step="1"></div>
+          <div class="sl-calc-op">→</div>
+          <div class="sl-calc-result">
+            <div class="sl-calc-result-label">Return on your money</div>
+            <div class="sl-calc-result-val" id="ctm-ret">+5.0%</div>
+          </div>
+        </div>
+        <div class="sl-calc-steps">
+          <div>Position: <b id="ctm-pos">$50,000</b> · carry <b id="ctm-carry">$2,000</b> a year, <b id="ctm-day">$5.48</b> a night</div>
+          <div>Price move: <b id="ctm-px">−$1,500</b> · total <b id="ctm-tot">+$500</b></div>
+          <div>Fall in the pair that takes the whole account: <b id="ctm-wipe">20.0%</b></div>
+        </div>
+        <button type="button" class="sl-reset-btn" id="ctm-reset">Reset to the lesson's example</button>
+        <div class="sl-note" id="ctm-warn"></div>
+      </div>
+      <p class="sl-p">Try a price move of −12: one bad week. Then try leverage 1 with the same move.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">Theory says it should pay nothing. For decades it paid</h2>
+      <div class="sl-compare">
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">The textbook</span>
+          <ul>
+            <li>Uncovered interest parity: a currency paying 4 points more should fall about 4% a year</li>
+            <li>The fall cancels the carry, so the expected return is zero</li>
+            <li>It is a hypothesis about behaviour, not an arbitrage. Nothing forces it to hold</li>
+          </ul>
+        </div>
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">The data to 2008</span>
+          <ul>
+            <li>Fama (1984): high-rate currencies did not fall by the gap; often they rose</li>
+            <li>Lustig &amp; Verdelhan (2007): portfolios of high-rate currencies out-earned low-rate ones</li>
+            <li>Lustig, Roussanov &amp; Verdelhan (2011): one long-high, short-low factor explains most of it</li>
+          </ul>
+        </div>
+      </div>
+      <p class="sl-p">So carry earned a premium. The next slide shows what the premium is pay for.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 6</div>
+      <h2 class="sl-h2">The payoff shape: up by the stairs, down by the lift</h2>
+      <p class="sl-sub">A simulated 20 years: a 4-point gap, 8% ordinary volatility, and a 15% crash with the chance you choose. Same random luck throughout, so only your settings change.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap">
+          <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of a simulated account value over 20 years for a leveraged carry trade on a log scale. It climbs between crashes and drops sharply at each crash, marked with a red dot.">
+            <line x1="60" y1="20" x2="60" y2="230" style="stroke:var(--border2);stroke-width:1"/>
+            <line x1="60" y1="230" x2="600" y2="230" style="stroke:var(--border2);stroke-width:1"/>
+            <line id="ctm-base" x1="60" y1="140" x2="600" y2="140" style="stroke:var(--border2);stroke-width:1;stroke-dasharray:3,3"/>
+            <text id="ctm-base-t" x="605" y="144" font-size="10" style="fill:var(--text3);font-family:'DM Mono',monospace">100</text>
+            <path id="ctm-path" d="M60,140 L600,140" style="fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linejoin:round"/>
+            <g id="ctm-marks"></g>
+            <text id="ctm-wiped" x="330" y="50" text-anchor="middle" style="fill:var(--red);font-size:14px;font-weight:700;font-family:'DM Mono',monospace"></text>
+            <text x="330" y="250" text-anchor="middle" style="fill:var(--text3);font-size:11px;font-family:'DM Mono',monospace">20 years, monthly · account starts at 100 (log scale)</text>
+          </svg>
+        </div>
+        <div class="sl-sliderhead"><span>Leverage</span><span class="sl-live" id="ctm-l-val">3×</span></div>
+        <input type="range" class="sl-slider" id="ctm-l" min="1" max="10" step="1" value="3">
+        <div class="sl-sliderhead"><span>Chance of a crash in any year</span><span class="sl-live" id="ctm-p-val">10%</span></div>
+        <input type="range" class="sl-slider" id="ctm-p" min="0" max="40" step="1" value="10">
+        <div class="sl-verdict" id="ctm-verdict">Mean return +9.1% a year, skew −1.84, worst drawdown 66%, 2 crashes.</div>
+      </div>
+      <p class="sl-p"><strong>Negative skew</strong> means the big surprises are losses. Set the chance to 0 and the skew is near zero. Switch crashes on and it turns sharply negative, while most months still look fine.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 7</div>
+      <h2 class="sl-h2">Why it pays: you are selling crash insurance</h2>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">📉</div><div><h4>Brunnermeier, Nagel &amp; Pedersen (2008)</h4><p>Carry returns are negatively skewed. Crashes line up with jumps in the VIX and in funding stress, when leveraged traders must cut together.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🌪️</div><div><h4>Menkhoff, Sarno, Schmeling &amp; Schrimpf (2012)</h4><p>High-rate currencies do badly when global FX volatility jumps. Low-rate funding currencies do well.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🚜</div><div><h4>The steamroller</h4><p>You are paid in quiet times for holding what hurts most in a panic. A smooth track record is what insurance selling looks like before a claim.</p></div></div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 8</div>
+      <h2 class="sl-h2">A rough screen: carry-to-vol</h2>
+      <div class="sl-quote">carry-to-vol = rate gap ÷ the pair's annual volatility</div>
+      <div class="sl-compare">
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">Pair A · illustrative</span>
+          <ul>
+            <li>Gap 5 points, volatility 12%</li>
+            <li>5 ÷ 12 = 0.42</li>
+          </ul>
+        </div>
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">Pair B · illustrative</span>
+          <ul>
+            <li>Gap 3 points, volatility 6%</li>
+            <li>3 ÷ 6 = 0.50: less carry, more per unit of risk</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p>It is a screen, not a forecast. It uses recent volatility, which is lowest just before a crash, and it says nothing about the tail. If B's volatility doubles, its ratio halves with no change in the gap.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 9</div>
+      <h2 class="sl-h2">What kills a carry trade</h2>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">⚡</div><div><h4>Volatility spikes</h4><p>Risk limits and margin are set from volatility. When it jumps, positions must shrink, and the selling pushes the pair further.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🧯</div><div><h4>Funding squeezes</h4><p>Lenders pull back and leveraged holders are forced out, whatever their view. October 1998 and October 2008.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🏛️</div><div><h4>Policy surprises</h4><p>15 January 2015: the Swiss National Bank dropped its 1.20 floor on the euro. EUR/CHF went from 1.2009 to 0.9776 in two sessions (Federal Reserve noon rates), about 19%.</p></div></div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 10 · It actually happened</div>
+      <h2 class="sl-h2">The yen, 5–8 October 1998</h2>
+      <p class="sl-sub">Borrowing yen near 0.25% to hold dollars near 5.25% paid about 5 points a year. Then leveraged funds had to cut risk after Russia's default and the rescue of LTCM.</p>
+      <div class="sl-row">
+        <div class="sl-box">Mon 5 Oct<br>134.54</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box amber">Tue<br>131.15</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box amber">Wed<br>123.97</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box red">Thu 8 Oct<br>118.85</div>
+      </div>
+      <div class="sl-chain">
+        <div class="sl-chain-link shock"><b>Shock</b>Russia defaults; LTCM rescued</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link"><b>Unwind</b>Sell dollars, buy back yen</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link concept"><b>★ This lesson: Δs</b>−11.7% in three sessions; the gap barely moves</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link end"><b>Outcome</b>2.3 years of carry gone; −58% at 5×</div>
+      </div>
+      <p class="sl-note">Yen per dollar, Federal Reserve noon rates. The BIS annual report for that year says a large-scale unwinding of yen carry trades contributed to the move.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="13">
+      <div class="sl-kicker">Section 11</div>
+      <h2 class="sl-h2">The record since 2008 is weaker</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p>Most of the evidence comes from samples that end around 2008. For much of 2009 to 2021 most G10 central banks held rates near zero, so there was little gap to collect. Bussière, Chinn, Ferrara &amp; Heipertz (2022) found the Fama slope changed sign after the crisis for several major pairs. The pre-2008 record is not a promise.</p>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">Where the textbook version breaks</div>
+        <p>"Uncovered parity fails" does not mean "free money". A failed hypothesis is not an arbitrage. To collect the gap you must hold the exchange-rate risk, and the pay is for the crash.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="14">
+
+      <div class="sl-kicker">Your call</div>
+
+    <div class="tl-drill" data-date="2008-10-03">
+    <div class="tl-drill-label">Scenario drill · 3 October 2008</div>
+    <h3>The carry is still 6.5 points. The volatility is four times what it was</h3>
+    <p>You are long the Australian dollar against the yen at 3× leverage. Australia's cash rate is 7.00% and Japan's is 0.50%, so the gap is 6.5 points. In July the pair was at 104 and its 20-day volatility was about 9% a year: carry-to-vol near 0.75. Today, Friday 3 October, the pair is at 82, Lehman Brothers failed three weeks ago, the VIX closed at 45, and 20-day volatility is about 36%: carry-to-vol 0.18. What do you do?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Hold. A 6.5-point gap is one of the best carries in the G10 and the pair is already 21% cheaper.<div class="tl-drill-why">The gap is the small term. With volatility at 36% a year, a typical week's move is about 5%, most of a year's carry, and at 3× that is 15% of your account either way.</div></li>
+      <li data-verdict="bad">Add. The same carry at a lower price is a better trade.<div class="tl-drill-why">The price is lower because holders are being forced out, and they have not finished. Adding raises leverage just as volatility says to lower it.</div></li>
+      <li data-verdict="good">Cut the position to a fraction of its size, or close it. Come back when volatility has fallen.<div class="tl-drill-why">Sizing by volatility says the position should be about a quarter of what it was in July. You give up a carry of about 0.1% a week to step away from moves of 5% a week.</div></li>
+      <li data-verdict="ok">Keep the size, but put a stop 5% lower.<div class="tl-drill-why">It admits the risk. But 5% is one ordinary week at this volatility, so the stop is likely to be hit, and in a gap it fills below its level.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> One week later, on 10 October, the pair was at 64.94: down 20.8%, which is 62% of a 3× account. On 7 October the Reserve Bank of Australia cut its rate by a full point to 6.00%, so the carry itself shrank. On 24 October the pair fell 12% in a single day, and on 27 October it stood at 56.65: 31% below the 3 October level and 46% below the July high of 104.06. At 3× that is a 93% loss on paper; a margin close-out would have ended it earlier.</p><p class="tl-drill-sources">Sources: <a href="https://fred.stlouisfed.org/series/DEXUSAL">Federal Reserve H.10 noon rates via FRED, US dollars per Australian dollar (DEXUSAL)</a> and <a href="https://fred.stlouisfed.org/series/DEXJPUS">yen per US dollar (DEXJPUS)</a>; the AUD/JPY levels and 20-day volatility here are computed from those two daily series. <a href="https://www.rba.gov.au/statistics/cash-rate/">Reserve Bank of Australia, cash rate target</a> (7.25% to 2 Sep 2008, 7.00% from 3 Sep, 6.00% from 8 Oct). Bank of Japan call rate target 0.5% until 31 Oct 2008. <a href="https://fred.stlouisfed.org/series/VIXCLS">CBOE VIX close via FRED (VIXCLS)</a>.</p></div>
+  </div>
+    </section>
+
+    <section class="sl-slide" data-slide="15">
+      <div class="sl-kicker">Section 12</div>
+      <h2 class="sl-h2">Quick check</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>A 4-point rate gap at 5× leverage. How far must the pair fall over a year for you to make nothing?</h4>
+        <button class="sl-quiz-opt">20%</button>
+        <button class="sl-quiz-opt" data-correct="true">4%</button>
+        <button class="sl-quiz-opt">0.8%</button>
+        <div class="sl-quiz-explain">The break-even fall is the rate gap itself. Leverage multiplies the carry and the price move by the same number, so it cancels: 5 × (4% − 4%) = 0.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>Gap 3 points, leverage 4, pair falls 6% in the year. Return on your money?</h4>
+        <button class="sl-quiz-opt" data-correct="true">−12%</button>
+        <button class="sl-quiz-opt">+12%</button>
+        <button class="sl-quiz-opt">−3%</button>
+        <div class="sl-quiz-explain">4 × (3% − 6%) = −12%. Minus 3% is the unlevered return.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>What does negative skew mean for a carry trader?</h4>
+        <button class="sl-quiz-opt">Losses are more frequent than gains</button>
+        <button class="sl-quiz-opt" data-correct="true">Many small gains and a few very large losses</button>
+        <button class="sl-quiz-opt">The average return is negative</button>
+        <div class="sl-quiz-explain">Gains are the common outcome. The rare, large moves are on the loss side, and they arrive when volatility jumps.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>A pair's gap is 6 points. Its volatility rises from 10% to 30%. Carry-to-vol goes from…</h4>
+        <button class="sl-quiz-opt">0.6 to 1.8</button>
+        <button class="sl-quiz-opt">0.6 to 0.6, because the gap is unchanged</button>
+        <button class="sl-quiz-opt" data-correct="true">0.6 to 0.2</button>
+        <div class="sl-quiz-explain">6 ÷ 10 = 0.6 and 6 ÷ 30 = 0.2. The income is the same and the risk has tripled, so a volatility-sized position is cut to about a third.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="5">
+        <div class="sl-quiz-num">Question 5</div>
+        <h4>In October 1998 the dollar fell 11.7% against the yen in three sessions. What had happened to the rate gap?</h4>
+        <button class="sl-quiz-opt">Japan had raised rates sharply</button>
+        <button class="sl-quiz-opt">The US had cut rates to zero</button>
+        <button class="sl-quiz-opt" data-correct="true">Almost nothing: it was an unwind of positions</button>
+        <div class="sl-quiz-explain">The gap was still about 5 points. The move came from leveraged holders closing the same trade together. A carry crash does not need the carry to change.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="16">
+      <div class="sl-kicker">Section 13</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Carry is borrow low, hold high. The swap is its daily cash flow, and every overnight FX position has one.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Return = leverage × (rate gap + price move). The gap is known and small. The price move is neither.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>The break-even fall is the rate gap. Leverage decides whether a crash is survivable.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Carry paid on average to 2008, against uncovered parity, as pay for crash risk: negative skew.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Volatility spikes, funding squeezes and policy surprises end it. Carry-to-vol is a rough screen, not a forecast.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">06</div><p>The G10 record since 2008 is much weaker. A smooth track record is not evidence of low risk.</p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>Read a swap table, work out what a position earns and what a fall costs at your leverage, and recognise a carry trade when you are in one.</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next in this series</div>
+        <h3>Trader Foundations ends here</h3>
+        <p>You have pairs and pips, leverage and orders, stops and sizing, risk-on and risk-off, trend and carry. Go back to the hub to pick the next category.</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="../hub.html">Back to Theory Lab hub →</a>
+          <a class="sl-btn ghost" href="carry-trade.html">Read the full lesson →</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  function signed(x, dp){ return (x < 0 ? '−' : '+') + Math.abs(x).toFixed(dp); }
+  function money(x){ return (x < 0 ? '−' : '') + '$' + Math.abs(x).toLocaleString('en-GB', { maximumFractionDigits: Math.abs(x) < 100 ? 2 : 0, minimumFractionDigits: Math.abs(x) < 100 ? 2 : 0 }); }
+
+  // Carry return calculator: R = L × (gap + price move).
+  (function(){
+    var acc = document.getElementById('ctm-acc');
+    if (!acc) return;
+    var lev = document.getElementById('ctm-lev'), gap = document.getElementById('ctm-gap'), ds = document.getElementById('ctm-ds');
+    var DEF = { acc: 10000, lev: 5, gap: 4, ds: -3 };
+    function $(id){ return document.getElementById(id); }
+    function recompute(){
+      var a = parseFloat(acc.value), L = parseFloat(lev.value), g = parseFloat(gap.value) / 100, s = parseFloat(ds.value) / 100;
+      var ids = ['ctm-ret', 'ctm-pos', 'ctm-carry', 'ctm-day', 'ctm-px', 'ctm-tot', 'ctm-wipe'];
+      if (!isFinite(a) || !isFinite(L) || !isFinite(g) || !isFinite(s) || a <= 0 || L <= 0) {
+        ids.forEach(function(id){ $(id).textContent = '—'; });
+        $('ctm-warn').textContent = 'Account and leverage must be positive numbers.';
+        return;
+      }
+      var pos = a * L, carry = pos * g, px = pos * s, tot = carry + px, ret = L * (g + s);
+      $('ctm-pos').textContent = money(pos);
+      $('ctm-carry').textContent = money(carry);
+      $('ctm-day').textContent = money(carry / 365);
+      $('ctm-px').textContent = money(px);
+      $('ctm-tot').textContent = (tot >= 0 ? '+' : '') + money(tot);
+      $('ctm-ret').textContent = signed(ret * 100, 1) + '%';
+      $('ctm-wipe').textContent = (100 / L).toFixed(1) + '%';
+      $('ctm-warn').textContent = ret <= -1 ? 'The account is gone: the loss is as large as your own money. A margin close-out would have come first.' : (g + s === 0 ? 'Break-even: the pair fell by exactly the rate gap.' : '');
+    }
+    [acc, lev, gap, ds].forEach(function(e){ e.addEventListener('input', recompute); });
+    $('ctm-reset').addEventListener('click', function(){ acc.value = DEF.acc; lev.value = DEF.lev; gap.value = DEF.gap; ds.value = DEF.ds; recompute(); });
+    recompute();
+  })();
+
+  // Crash simulator: the full lesson's model with the gap fixed at 4 points and the crash at 15%.
+  (function(){
+    var lEl = document.getElementById('ctm-l');
+    if (!lEl) return;
+    var pEl = document.getElementById('ctm-p'), path = document.getElementById('ctm-path'), marks = document.getElementById('ctm-marks');
+    var NS = 'http://www.w3.org/2000/svg', N = 240, VOL = 0.08;
+    function $(id){ return document.getElementById(id); }
+    function sim(d, L, p, size, seed0){
+      var a = seed0 >>> 0;
+      function rnd(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+      var sm = VOL / Math.sqrt(12), eq = 100, peak = 100, dd = 0, pts = [100], rets = [], crashes = [], wiped = -1;
+      for (var i = 0; i < N; i++){
+        var u1 = rnd() || 1e-9, u2 = rnd(), u3 = rnd();
+        var z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);   // Box–Muller normal
+        var s = sm * z, hit = u3 < p / 12;
+        if (hit) s -= size;
+        if (wiped < 0){
+          var r = L * (d / 12 + s);                                           // R = L × (carry + spot move)
+          if (hit) crashes.push(i);
+          if (r <= -1){ r = -1; wiped = i; }
+          rets.push(r); eq = eq * (1 + r);
+          if (eq > peak) peak = eq;
+          if (1 - eq / peak > dd) dd = 1 - eq / peak;
+        }
+        pts.push(eq);
+      }
+      var n = rets.length, m = 0, v = 0, k = 0, j;
+      for (j = 0; j < n; j++) m += rets[j];
+      m /= n;
+      for (j = 0; j < n; j++){ v += Math.pow(rets[j] - m, 2); k += Math.pow(rets[j] - m, 3); }
+      v /= n; k /= n;
+      return { pts: pts, mean: m * 12, skew: v > 0 ? k / Math.pow(v, 1.5) : 0, dd: dd, end: eq, crashes: crashes, wiped: wiped, expected: L * (d - p * size) };
+    }
+    function draw(){
+      var L = parseInt(lEl.value, 10), p = parseFloat(pEl.value) / 100;
+      var r = sim(0.04, L, p, 0.15, 39), i;
+      $('ctm-l-val').textContent = L + '×';
+      $('ctm-p-val').textContent = Math.round(p * 100) + '%';
+      var lo = 50, hi = 200;
+      for (i = 0; i < r.pts.length; i++){ if (r.pts[i] > hi) hi = r.pts[i]; if (r.pts[i] > 0 && r.pts[i] < lo) lo = r.pts[i]; }
+      lo = Math.max(lo, 1);
+      var l0 = Math.log(lo) / Math.LN10 - 0.05, l1 = Math.log(hi) / Math.LN10 + 0.05;
+      function x(i){ return 60 + 540 * i / N; }
+      function y(v){ var lv = Math.log(Math.max(v, lo)) / Math.LN10; return 230 - 210 * (lv - l0) / (l1 - l0); }
+      $('ctm-base').setAttribute('y1', y(100).toFixed(1)); $('ctm-base').setAttribute('y2', y(100).toFixed(1));
+      $('ctm-base-t').setAttribute('y', (y(100) + 4).toFixed(1));
+      var last = r.wiped >= 0 ? r.wiped + 1 : N, seg = [];
+      for (i = 0; i <= last; i++) seg.push(x(i).toFixed(1) + ',' + (r.pts[i] > 0 ? y(r.pts[i]) : 230).toFixed(1));
+      path.setAttribute('d', 'M' + seg.join(' L'));
+      while (marks.firstChild) marks.removeChild(marks.firstChild);
+      r.crashes.forEach(function(c){
+        var e = document.createElementNS(NS, 'circle');
+        e.setAttribute('cx', x(c + 1).toFixed(1)); e.setAttribute('cy', (r.pts[c + 1] > 0 ? y(r.pts[c + 1]) : 230).toFixed(1));
+        e.setAttribute('r', 4.5); e.setAttribute('style', 'fill:var(--red)');
+        marks.appendChild(e);
+      });
+      $('ctm-wiped').textContent = r.wiped >= 0 ? 'account wiped out in year ' + (Math.floor(r.wiped / 12) + 1) : '';
+      var n = r.crashes.length;
+      $('ctm-verdict').textContent = (r.wiped >= 0 ? 'Wiped out in year ' + (Math.floor(r.wiped / 12) + 1) + ': one 15% crash at ' + L + '× is more than the account. ' : '') +
+        'Mean return ' + signed(r.mean * 100, 1) + '% a year, skew ' + signed(r.skew, 2).replace('+', '') + ', worst drawdown ' + Math.round(r.dd * 100) + '%, ' + n + (n === 1 ? ' crash.' : ' crashes.');
+    }
+    [lEl, pEl].forEach(function(e){ e.addEventListener('input', draw); });
+    draw();
+  })();
+})();
+</script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+</body>
+</html>

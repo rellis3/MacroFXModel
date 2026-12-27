@@ -44,12 +44,12 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
-  var SHORT = { core: 'Core', volatility: 'Volatility', 'options-practice': 'Options', macro: 'Macro & FX', plumbing: 'Plumbing', systems: 'Systems',
+  var SHORT = { core: 'Core', trader: 'Trader', volatility: 'Volatility', 'options-practice': 'Options', macro: 'Macro & FX', plumbing: 'Plumbing', systems: 'Systems',
     risk: 'Risk', foundations: 'Maths', stochastic: 'Stochastic', quantml: 'Quant ML' };
 
   // ── Routes ────────────────────────────────────────────────────────────────
   var routes = [{ id: 'core', name: 'Core', icon: '📚', core: true,
-    who: 'The ' + D.core.lessons.length + ' lessons every route assumes: probability, statistics, testing ideas honestly, and the psychology of decisions.',
+    who: 'The ' + D.core.lessons.length + ' lessons every route assumes: how a currency trade works, probability, statistics, testing ideas honestly, and the psychology of decisions.',
     stages: [{ name: 'Core', lessons: D.core.lessons }] }].concat(D.paths);
   var lanes = routes.map(function (p, li) {
     var nodes = [], tiers = [];
@@ -117,7 +117,7 @@
     var coreDone = lanes[0].nodes.every(function (n) { return done(n.slug); });
     l.nodes.forEach(function (n, i) {
       if (d[i]) return;
-      if (i > 0 ? d[i - 1] : (l.id === 'core' ? !anyProgress() : coreDone)) open.push(i);
+      if (i > 0 ? d[i - 1] : (l.id === 'core' ? !anyProgress() : coreDone || l.p.ownFirst)) open.push(i);
     });
     return { done: d, open: open, cnt: cnt, last: last };
   }
@@ -125,7 +125,7 @@
   // a route's full reading order: the Core first, then its own stages (paths.js order())
   function routeOrder(l) {
     var o = [];
-    (l.id === 'core' ? [] : lanes[0].nodes).concat(l.nodes).forEach(function (n) { if (o.indexOf(n.slug) < 0) o.push(n.slug); });
+    (l.id === 'core' ? l.nodes : l.p.ownFirst ? l.nodes.concat(lanes[0].nodes) : lanes[0].nodes.concat(l.nodes)).forEach(function (n) { if (o.indexOf(n.slug) < 0) o.push(n.slug); });
     return o;
   }
   function status(l, st, i) {

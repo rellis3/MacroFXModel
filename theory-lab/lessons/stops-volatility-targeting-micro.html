@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stops, Position Size &amp; Volatility Targeting — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">Stops, Position Size &amp; Volatility Targeting — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">14</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer the worked ATR table, a five-slider sizing chart, and a 5-question self-test?<a href="stops-volatility-targeting.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Lesson 3 · Trader Foundations</div>
+      <h1 class="sl-h1">Stops, Position Size &amp; Volatility Targeting, or <em>How Many Lots?</em></h1>
+      <p class="sl-lede">Decide how much you can lose first. Let the market's own noise set where the stop goes. The position size then falls out as arithmetic. This is a way to control the size of a loss, not a way to find winning trades.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+      <div class="sl-kicker">The whole idea</div>
+      <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Top row: risk money of 100 dollars, divided by a stop of 120 pips at 10 dollars a pip, gives a position of 0.08 lots. Bottom: after ten losses in a row, an account risking 1% a trade keeps 90.4% of its money and an account risking 5% a trade keeps 59.9%.">
+      <rect class="tlp-box blue" x="14" y="16" width="170" height="66" rx="6"/>
+      <text class="tlp-blue" x="99" y="40" text-anchor="middle" font-size="14" font-weight="700">1 · Risk money</text>
+      <text class="tlp-text2" x="99" y="62" text-anchor="middle" font-size="13">$10,000 × 1% = $100</text>
+      <text class="tlp-text3" x="200" y="56" text-anchor="middle" font-size="22">÷</text>
+      <rect class="tlp-box amber" x="216" y="16" width="184" height="66" rx="6"/>
+      <text class="tlp-amber" x="308" y="40" text-anchor="middle" font-size="14" font-weight="700">2 · Stop from the market</text>
+      <text class="tlp-text2" x="308" y="62" text-anchor="middle" font-size="13">1.5 × ATR = 120 pips × $10</text>
+      <text class="tlp-text3" x="416" y="56" text-anchor="middle" font-size="22">=</text>
+      <rect class="tlp-box green" x="432" y="16" width="154" height="66" rx="6"/>
+      <text class="tlp-green" x="509" y="40" text-anchor="middle" font-size="14" font-weight="700">3 · Position size</text>
+      <text class="tlp-text2" x="509" y="62" text-anchor="middle" font-size="13">0.08 lots</text>
+      <text class="tlp-text" x="14" y="116" font-size="14" font-weight="700">Ten losses in a row leave you with:</text>
+      <text class="tlp-text2" x="14" y="149" font-size="13">1% risk</text>
+      <rect class="tlp-box" x="90" y="134" width="400" height="22" rx="4"/>
+      <rect class="tlp-box green" x="90" y="134" width="361.8" height="22" rx="4"/>
+      <text class="tlp-green" x="500" y="150" font-size="14" font-weight="700">90.4%</text>
+      <text class="tlp-text2" x="14" y="187" font-size="13">5% risk</text>
+      <rect class="tlp-box" x="90" y="172" width="400" height="22" rx="4"/>
+      <rect class="tlp-box red" x="90" y="172" width="239.5" height="22" rx="4"/>
+      <text class="tlp-red" x="500" y="188" font-size="14" font-weight="700">59.9%</text>
+      <text class="tlp-text3" x="90" y="216" font-size="12">share of the starting account still there</text>
+    </svg>
+    <figcaption>You choose the money at risk and the market sets the stop distance. Dividing one by the other gives the size. The fraction you choose decides what a losing run costs.</figcaption>
+  </figure>
+      <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A new trader and an experienced one talk the lesson through. No symbols, just the idea and one worked number.</p>
+    <div class="tl-listen-script">
+      <p data-who="Learner">I've got ten thousand dollars and I want to buy the euro. How many lots?</p>
+      <p data-who="Trader">Wrong first question. Start with this one: if the trade fails, how much are you willing to lose?</p>
+      <p data-who="Learner">Say one percent. A hundred dollars.</p>
+      <p data-who="Trader">Good. Second question: where is the trade wrong? That's your stop, and it has to sit outside the market's ordinary wobble.</p>
+      <p data-who="Learner">How big is the wobble?</p>
+      <p data-who="Trader">Measure it. The average true range is the average distance price covers in a day. Say it's eighty pips. One and a half times that, a hundred and twenty pips, needs a real move to reach.</p>
+      <p data-who="Learner">And the size?</p>
+      <p data-who="Trader">Now it's division. One lot of the euro moves ten dollars a pip, so a hundred and twenty pips is twelve hundred dollars a lot. A hundred over twelve hundred is about eight hundredths of a lot.</p>
+      <p data-who="Learner">That's tiny. I wanted a full lot.</p>
+      <p data-who="Trader">With a full lot, a hundred dollars buys you a ten-pip stop. You'd be out before lunch. The mistake is choosing the size and squeezing the stop to fit.</p>
+      <p data-who="Learner">Why one percent and not five?</p>
+      <p data-who="Trader">Because losses come in runs. Ten in a row at one percent costs under ten percent. At five percent it costs forty.</p>
+      <p data-who="Learner">And the stop guarantees I only lose the hundred?</p>
+      <p data-who="Trader">No. A stop sells at the next price. If the market jumps past your level, that price can be far away.</p>
+      <p data-who="Learner">One line?</p>
+      <p data-who="Trader">Pick the loss, let the market pick the stop, and let arithmetic pick the size. It won't find you a winning trade. It keeps you in the game long enough to learn whether you have one.</p>
+    </div>
+  </section>
+    </section>
+
+    <section class="sl-slide" data-slide="3">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">Most beginners answer "how many lots?" backwards</h2>
+      <p class="sl-sub">A broker will let you hold far more than your account. That says what you can do, not what you should do.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">Size first</span>
+          <ul>
+            <li>Pick a size that feels exciting</li>
+            <li>Put the stop wherever the loss feels bearable</li>
+            <li>The stop lands inside normal price movement</li>
+            <li>Result: a string of small, pointless losses</li>
+          </ul>
+        </div>
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">Loss first</span>
+          <ul>
+            <li>Pick the money you accept losing</li>
+            <li>Let the market's noise set the stop distance</li>
+            <li>The size is whatever makes the two agree</li>
+            <li>Result: the same small loss on every failed trade</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sl-quote">A seat belt, sized to the speed of the road: on a faster road you leave a bigger gap. In a faster market the stop sits further away, so the position gets smaller.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">The sizing identity</h2>
+      <p class="sl-sub">Three inputs, one answer. The size is the last thing you learn, not the first thing you choose.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>The formula</div>
+        <div class="sl-row"><div class="sl-box">account × risk %</div><div class="sl-arrow">÷</div><div class="sl-box amber">stop distance × pip value</div><div class="sl-arrow">=</div><div class="sl-box green">position size</div></div>
+        <div class="sl-row"><div class="sl-box">$10,000 × 1% = $100</div><div class="sl-arrow">÷</div><div class="sl-box amber">120 pips × $10 = $1,200</div><div class="sl-arrow">=</div><div class="sl-box green">0.083 lots</div></div>
+        <div class="sl-note">On EUR/USD one standard lot is 100,000 units and one pip is worth $10 on it. Brokers trade in steps of 0.01 lots, so round down to 0.08: rounding up risks more than you decided.</div>
+      </div>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">1</div><div><h4>You choose the loss</h4><p>A small fixed fraction of the account, commonly 0.5% to 2%, the same on every trade.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">2</div><div><h4>The market sets the stop</h4><p>Far enough away that ordinary daily movement doesn't reach it.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">3</div><div><h4>Arithmetic sets the size</h4><p>At 0.08 lots the position is worth about $8,800: less than the account, far below what a broker would allow.</p></div></div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">Measuring the noise: average true range</h2>
+      <p class="sl-sub">ATR is the average distance price covers in a day. It tells you how far away "outside the noise" is.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Follow it through</div>
+        <div class="sl-tabs" id="svtm-atr-tabs">
+          <button class="sl-tab active" data-panel="svtm-atr-1">True range</button>
+          <button class="sl-tab" data-panel="svtm-atr-2">Five days</button>
+          <button class="sl-tab" data-panel="svtm-atr-3">Into a stop</button>
+        </div>
+        <div class="sl-panel active" id="svtm-atr-1">
+          <div class="sl-row"><div class="sl-box">TR = the largest of: high − low · high − yesterday's close · yesterday's close − low</div></div>
+          <div class="sl-verdict">A day's plain range is high minus low. That misses a jump between yesterday's close and today's open. J. Welles Wilder's <strong>true range</strong> (1978) counts the jump too.</div>
+        </div>
+        <div class="sl-panel" id="svtm-atr-2">
+          <div class="sl-row"><div class="sl-box">75</div><div class="sl-box">75</div><div class="sl-box amber">90</div><div class="sl-box">90</div><div class="sl-box">70</div><div class="sl-arrow">→</div><div class="sl-box green">ATR = 80 pips</div></div>
+          <div class="sl-verdict">Five illustrative EUR/USD days. On day 3 the high-to-low range was only 50 pips, but price had opened far above the previous close, so the true range was 90. (75 + 75 + 90 + 90 + 70) ÷ 5 = <strong>80 pips</strong>. Wilder averaged over 14 days.</div>
+        </div>
+        <div class="sl-panel" id="svtm-atr-3">
+          <div class="sl-row"><div class="sl-box amber">k × ATR</div><div class="sl-arrow">=</div><div class="sl-box">1.5 × 80</div><div class="sl-arrow">=</div><div class="sl-box green">120-pip stop</div></div>
+          <div class="sl-verdict">Choose a multiple k and the stop distance follows. There is no correct k. The stop belongs where the reason for the trade is proved wrong; the ATR checks that level is outside the noise.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">Too tight, too wide</h2>
+      <p class="sl-sub">$10,000 account, 1% risk, ATR 80 pips. The loss at the stop is $100 either way, because the size adjusts. What changes is how often the stop is hit.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">0.5 × ATR = 40 pips</span>
+          <ul>
+            <li>Size: 0.25 lots</li>
+            <li>A normal day covers 80 pips, so noise hits the stop</li>
+            <li>Many small losses, plus the spread each time</li>
+          </ul>
+        </div>
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">3 × ATR = 240 pips</span>
+          <ul>
+            <li>Size: 0.04 lots</li>
+            <li>Rarely hit by noise</li>
+            <li>A 100-pip gain earns only $40, and you wait a long time to learn you were wrong</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">The trap: choosing the size first</div>
+        <p>Want a full lot on $10,000 at 1% risk? $100 ÷ $10 a pip leaves a 10-pip stop, one eighth of a normal day's range. That stop says nothing about the trade, only how big you wanted to be.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">Size a trade yourself</h2>
+      <p class="sl-sub">EUR/USD, dollar account, $10 a pip per standard lot. Edit any field.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it — position size calculator</div>
+        <div class="sl-calc-row">
+          <div class="sl-calc-field"><label>Account ($)</label><input type="number" class="sl-input" id="svtm-acct" value="10000" step="1000" min="0"></div>
+          <div class="sl-calc-field"><label>Risk per trade (%)</label><input type="number" class="sl-input" id="svtm-risk" value="1" step="0.25" min="0"></div>
+          <div class="sl-calc-field"><label>ATR (pips)</label><input type="number" class="sl-input" id="svtm-atr" value="80" step="5" min="1"></div>
+          <div class="sl-calc-field"><label>Stop multiple k</label><input type="number" class="sl-input" id="svtm-k" value="1.5" step="0.25" min="0.1"></div>
+          <div class="sl-calc-op">→</div>
+          <div class="sl-calc-result">
+            <div class="sl-calc-result-label">Position size</div>
+            <div class="sl-calc-result-val" id="svtm-lots">0.08 lots</div>
+          </div>
+        </div>
+        <div class="sl-calc-steps">
+          <div>Risk money: account × risk % = <b id="svtm-money">$100</b></div>
+          <div>Stop distance: k × ATR = <b id="svtm-stop">120 pips</b>, costing <b id="svtm-perlot">$1,200</b> per lot</div>
+          <div>Exact size: <b id="svtm-exact">0.083</b> lots, rounded down to the 0.01 step</div>
+          <div>Loss if the stop is hit at that size: <b id="svtm-loss">$96</b></div>
+        </div>
+        <button type="button" class="sl-reset-btn" id="svtm-reset">Reset to the worked example</button>
+        <div class="sl-note" id="svtm-warn"></div>
+      </div>
+      <p class="sl-p">Double the ATR to 160 and watch the size halve while the risk money stays at $100. Higher volatility means a wider stop and a smaller position.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 6</div>
+      <h2 class="sl-h2">Losing runs compound</h2>
+      <p class="sl-sub">Each loss takes the same fraction of what is left. After N losses in a row the account is (1 − r)ᴺ of where it started.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap">
+          <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of the account balance as a percentage of its starting value after zero to twenty losing trades in a row, for the risk per trade chosen on the slider, with dashed reference lines for 1% and 5% risk.">
+            <line x1="60" y1="20" x2="60" y2="220" style="stroke:var(--border)"/>
+            <line x1="60" y1="220" x2="610" y2="220" style="stroke:var(--border)"/>
+            <line x1="60" y1="20" x2="610" y2="20" style="stroke:var(--border);stroke-dasharray:2,4"/>
+            <line x1="60" y1="120" x2="610" y2="120" style="stroke:var(--border);stroke-dasharray:2,4"/>
+            <text x="54" y="24" text-anchor="end" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">100%</text>
+            <text x="54" y="124" text-anchor="end" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">50%</text>
+            <text x="54" y="224" text-anchor="end" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">0%</text>
+            <text x="335" y="238" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">10</text>
+            <text x="610" y="238" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">20</text>
+            <text x="335" y="254" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">losing trades in a row</text>
+            <path id="svtm-ref1" d="M60,20 L610,56" style="fill:none;stroke:var(--green);stroke-width:1.5;stroke-dasharray:5,4"/>
+            <path id="svtm-ref5" d="M60,20 L610,148" style="fill:none;stroke:var(--red);stroke-width:1.5;stroke-dasharray:5,4"/>
+            <text x="606" y="48" text-anchor="end" fill="var(--green)" font-size="11" font-family="'DM Mono',monospace">1% risk</text>
+            <text x="606" y="140" text-anchor="end" fill="var(--red)" font-size="11" font-family="'DM Mono',monospace">5% risk</text>
+            <path id="svtm-path" d="M60,20 L610,56" style="fill:none;stroke:var(--blue);stroke-width:2.8;stroke-linecap:round"/>
+            <line x1="335" y1="20" x2="335" y2="220" style="stroke:var(--text3);stroke-dasharray:3,3"/>
+            <circle id="svtm-dot" cx="335" cy="39" r="5" fill="var(--blue)"/>
+          </svg>
+        </div>
+        <div class="sl-sliderhead"><span>Risk per trade</span><span class="sl-live" id="svtm-r-val">1.00%</span></div>
+        <input type="range" class="sl-slider" id="svtm-r" min="0.25" max="10" step="0.25" value="1">
+        <div class="sl-verdict" id="svtm-r-verdict">Ten losses in a row at 1.00% risk: down 9.6%. A gain of 10.6% gets it back.</div>
+      </div>
+      <div class="sl-row"><div class="sl-box green">1% risk: −9.6%</div><div class="sl-box amber">2%: −18.3%</div><div class="sl-box amber">5%: −40.1%</div><div class="sl-box amber">10%: −65.1%</div></div>
+      <p class="sl-p">Ten in a row at 5% needs a 67% gain to recover. Long losing runs are normal over hundreds of trades, even for a good method, which is why the fraction stays small.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 7</div>
+      <h2 class="sl-h2">A stop is an order, not a guarantee</h2>
+      <p class="sl-sub">A stop-loss becomes an order to trade at the next available price once your level is reached. Usually that is close to the level. Not always.</p>
+      <div class="sl-row"><div class="sl-box">Friday close: stop 120 pips below entry</div><div class="sl-arrow">→</div><div class="sl-box amber">Weekend news, no trading</div><div class="sl-arrow">→</div><div class="sl-box amber">Monday opens 300 pips below entry</div></div>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">📋</div><div><h4>The plan</h4><p>0.08 lots at $0.80 a pip, stop 120 pips away: a loss of $96.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🕳</div><div><h4>The gap</h4><p>Price jumps past the stop with no trades in between. The stop fills at the first price on the other side.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">💸</div><div><h4>The result</h4><p>300 × $0.80 = $240. That is 2.5 times the plan, and nothing you did during the week could prevent it.</p></div></div>
+      </div>
+      <div class="sl-quote">Keep the risk fraction small enough to survive a loss several times the size you planned.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 8</div>
+      <h2 class="sl-h2">Volatility targeting: the same idea for a whole portfolio</h2>
+      <p class="sl-sub">Aim for a steady yearly swing. Hold more when markets are calm and less when they are rough.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-row"><div class="sl-box">target volatility 10%</div><div class="sl-arrow">÷</div><div class="sl-box amber" id="svtm-vol-box">realised volatility 10%</div><div class="sl-arrow">=</div><div class="sl-box green" id="svtm-exp-box">exposure 1.00×</div></div>
+        <div class="sl-sliderhead"><span>Realised volatility (a year)</span><span class="sl-live" id="svtm-vol-val">10%</span></div>
+        <input type="range" class="sl-slider" id="svtm-vol" min="4" max="40" step="1" value="10">
+        <div class="sl-verdict" id="svtm-vol-verdict">Realised volatility equals the target: hold exactly the account's worth.</div>
+      </div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p>Does it raise returns? Moreira &amp; Muir (Journal of Finance, 2017) found it did for several well-known strategies. Cederburg, O'Doherty, Wang &amp; Yan (Journal of Financial Economics, 2020) tested 103 equity strategies and found no systematic gain once it had to be run in real time. The steadier risk is the dependable part. Treat it as risk control, not a source of profit.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 9 · It actually happened</div>
+      <h2 class="sl-h2">5 February 2018: products tied to volatility all traded at once</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">It actually happened</div>
+        <p>After a very calm 2017, exchange-traded products linked to the VIX held about $4 billion. By rule, they reset their positions near the close every day. On 5 February 2018 the S&amp;P 500 fell 4% and the VIX rose 20 points, its largest one-day rise since 1987. The rules forced these products to buy VIX futures into the close, all together: 115,862 contracts traded in one minute at 16:08, about a quarter of the market. One product, the XIV note, lost more than 80% of its value and was closed down.</p>
+      </div>
+      <div class="sl-chain">
+        <div class="sl-chain-link"><b>Calm 2017</b>Positions grow large</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link shock"><b>5 Feb 2018</b>Shares fall 4%</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link concept"><b>★ This lesson</b>Size tied to volatility: resize now</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link"><b>Same minute</b>Every rule-follower trades one way</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link end"><b>Outcome</b>Largest VIX rise since 1987</div>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">Where the textbook version breaks</div>
+        <p>"Volatility up, cut size" is sound for one trader. When many large holders follow the same rule on the same signal, their trades arrive together and push prices further. The rule also looks backwards: it allows the largest positions at the end of the calmest stretch.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 10</div>
+      <h2 class="sl-h2">Quick check</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>Account $20,000, risk 1%, stop 200 pips, $10 a pip per lot. How many lots?</h4>
+        <button class="sl-quiz-opt">1.00 lots</button>
+        <button class="sl-quiz-opt" data-correct="true">0.10 lots</button>
+        <button class="sl-quiz-opt">0.01 lots</button>
+        <div class="sl-quiz-explain">Risk money is $200. The stop costs 200 × $10 = $2,000 per lot. 200 ÷ 2,000 = 0.10 lots.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>The ATR doubles. You keep the same risk % and stop multiple. What happens?</h4>
+        <button class="sl-quiz-opt" data-correct="true">The size halves and the money at risk stays the same</button>
+        <button class="sl-quiz-opt">The size stays the same and the money at risk doubles</button>
+        <button class="sl-quiz-opt">The size doubles to keep up with the market</button>
+        <div class="sl-quiz-explain">The stop is twice as far away, so half the size gives the same loss.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>Ten losses in a row at 5% risk per trade cost roughly how much of the account?</h4>
+        <button class="sl-quiz-opt">10%</button>
+        <button class="sl-quiz-opt">25%</button>
+        <button class="sl-quiz-opt" data-correct="true">40%</button>
+        <div class="sl-quiz-explain">0.95 multiplied by itself ten times is 0.599, a 40.1% fall, and it takes a 67% gain to recover.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>Does a stop-loss guarantee the most you can lose on a trade?</h4>
+        <button class="sl-quiz-opt">Yes, the broker must fill at the stop level</button>
+        <button class="sl-quiz-opt" data-correct="true">No, if price gaps past the level the fill can be much worse</button>
+        <button class="sl-quiz-opt">Yes, unless the account is leveraged</button>
+        <div class="sl-quiz-explain">A stop trades at the next available price once its level is passed. After a weekend or a news shock that price can be far away.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="5">
+        <div class="sl-quiz-num">Question 5</div>
+        <h4>A fund targets 12% volatility and realised volatility is 30%. What exposure does the rule give?</h4>
+        <button class="sl-quiz-opt" data-correct="true">0.4 times the account</button>
+        <button class="sl-quiz-opt">2.5 times the account</button>
+        <button class="sl-quiz-opt">1.0 times the account</button>
+        <div class="sl-quiz-explain">12 ÷ 30 = 0.4. Rough markets mean less exposure. Whether that also improves returns is disputed in the research.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="13">
+      <div class="sl-kicker">Your call</div>
+      <div class="tl-drill" data-date="2018-02-06">
+    <div class="tl-drill-label">Scenario drill · 6 February 2018</div>
+    <h3>The morning after the volatility jump</h3>
+    <p>You trade a fund that tracks the S&amp;P 500, risking 1% of your account per trade with a stop two ATRs away. Yesterday the index fell 4% and the VIX rose 20 points in a day. The daily ranges on your screen are several times what they were in January. Your method says buy today. How do you size it?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Same number of shares as in January, same stop distance in points.<div class="tl-drill-why">The stop that sat outside January's noise is now well inside one day's range. Ordinary movement will most likely stop you out, whichever way the market ends up going.</div></li>
+      <li data-verdict="bad">Same number of shares, but widen the stop to two of the new, larger ATRs.<div class="tl-drill-why">The stop is in a sensible place, but with the old share count and a stop several times further away you are risking several percent, not one.</div></li>
+      <li data-verdict="good">Recalculate: stop at two of the new ATRs, and fewer shares so the loss at the stop is still 1%.<div class="tl-drill-why">The wider stop respects the new noise level and the smaller size keeps the loss where you set it. It doesn't make the trade a winner.</div></li>
+      <li data-verdict="ok">Stand aside until ranges settle.<div class="tl-drill-why">Defensible: gaps are likelier in a market like this, and a stop can't protect against them. The cost is that you only ever trade calm markets.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The swings stayed large. The S&amp;P 500 closed up 1.7% on 6 February, down 0.5% on the 7th, and down 3.8% on the 8th at 2,581.00, which was 10.2% below its record close of 2,872.87 on 26 January. A January-sized stop sat inside the noise on each of those days. The resized trade risked the planned 1%; whether it made money depended on the entry, not the sizing.</p><p class="tl-drill-sources">Sources: <a href="https://www.bis.org/publ/qtrpdf/r_qt1803t.htm">Bank for International Settlements, "The equity market turbulence of 5 February: the role of exchange-traded volatility products", BIS Quarterly Review, March 2018</a>; <a href="https://www.bis.org/publ/qtrpdf/r_qt1803a.htm">BIS Quarterly Review, March 2018, "Volatility is back"</a>; <a href="https://fred.stlouisfed.org/series/SP500">S&amp;P 500 daily closes, FRED series SP500</a>.</p></div>
+  </div>
+    </section>
+
+    <section class="sl-slide" data-slide="14">
+      <div class="sl-kicker">Section 11</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Decide the loss first: a small fixed fraction of the account per trade, commonly 0.5% to 2%.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Let the market set the stop. The ATR tells you how far away "outside the noise" is.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Size = (account × risk %) ÷ (stop distance × pip value), rounded down. Higher volatility means a smaller size.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Losing runs compound: ten in a row costs 9.6% at 1% risk and 40.1% at 5%.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>A stop is an order, not a guarantee. Gaps fill beyond it.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">06</div><p>Volatility targeting steadies a portfolio's risk. A return benefit is not established, and when everyone resizes at once the rule itself moves the market.</p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>Turn any trade idea into a number of lots in three steps, and say in advance what a losing run would cost. It will not tell you whether the idea is any good.</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next in this series</div>
+        <h3>Risk-On, Risk-Off &amp; the Dollar Smile</h3>
+        <p>Volatility arrives in bursts, and it arrives across markets together. The next lesson is about how currencies behave when it does.</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="risk-on-risk-off-dollar-smile-micro.html">Next lesson →</a>
+          <a class="sl-btn ghost" href="stops-volatility-targeting.html">Read the full lesson →</a>
+          <a class="sl-btn ghost" href="../hub.html">Back to Theory Lab hub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  var acct = document.getElementById('svtm-acct');
+  if (!acct) return;
+  var risk = document.getElementById('svtm-risk'), atr = document.getElementById('svtm-atr'), kEl = document.getElementById('svtm-k');
+  var PIP = 10, DEF = { a: 10000, r: 1, t: 80, k: 1.5 };
+  function $(id){ return document.getElementById(id); }
+  function money(v){ return '$' + Math.round(v).toLocaleString('en-US'); }
+  function calc(){
+    var A = parseFloat(acct.value), r = parseFloat(risk.value) / 100, t = parseFloat(atr.value), k = parseFloat(kEl.value);
+    if (!isFinite(A) || !isFinite(r) || !isFinite(t) || !isFinite(k) || A <= 0 || r <= 0 || t <= 0 || k <= 0) {
+      $('svtm-lots').textContent = '—'; $('svtm-money').textContent = '—'; $('svtm-stop').textContent = '—';
+      $('svtm-perlot').textContent = '—'; $('svtm-exact').textContent = '—'; $('svtm-loss').textContent = '—';
+      $('svtm-warn').textContent = 'Every field needs a number above zero.';
+      return;
+    }
+    var m = A * r, stop = k * t, perLot = stop * PIP, exact = m / perLot;
+    var lots = Math.floor(exact * 100 + 1e-9) / 100;
+    $('svtm-lots').textContent = lots.toFixed(2) + ' lots';
+    $('svtm-money').textContent = money(m);
+    $('svtm-stop').textContent = (Math.round(stop * 10) / 10) + ' pips';
+    $('svtm-perlot').textContent = money(perLot);
+    $('svtm-exact').textContent = exact.toFixed(3);
+    $('svtm-loss').textContent = money(lots * perLot);
+    var w = '';
+    if (r > 0.02) w = 'Above 2% a trade, a normal losing run takes a large bite out of the account.';
+    else if (k < 1) w = 'A stop inside one ATR sits within a normal day\u2019s movement.';
+    else if (lots === 0) w = 'The exact size is below the 0.01-lot minimum: this trade is too big for the account at this risk.';
+    $('svtm-warn').textContent = w;
+  }
+  [acct, risk, atr, kEl].forEach(function(el){ el.addEventListener('input', calc); });
+  $('svtm-reset').addEventListener('click', function(){ acct.value = DEF.a; risk.value = DEF.r; atr.value = DEF.t; kEl.value = DEF.k; calc(); });
+  calc();
+})();
+(function(){
+  var s = document.getElementById('svtm-r');
+  if (!s) return;
+  var X0 = 60, XW = 550, Y0 = 220, YH = 200, NMAX = 20, N = 10;
+  function X(n){ return X0 + XW * n / NMAX; }
+  function Y(e){ return Y0 - YH * e; }
+  function curve(r){
+    var pts = [];
+    for (var i = 0; i <= NMAX; i++) pts.push(X(i).toFixed(1) + ',' + Y(Math.pow(1 - r, i)).toFixed(1));
+    return 'M' + pts.join(' L');
+  }
+  document.getElementById('svtm-ref1').setAttribute('d', curve(0.01));
+  document.getElementById('svtm-ref5').setAttribute('d', curve(0.05));
+  function update(){
+    var r = parseFloat(s.value) / 100, left = Math.pow(1 - r, N);
+    document.getElementById('svtm-r-val').textContent = (r * 100).toFixed(2) + '%';
+    document.getElementById('svtm-path').setAttribute('d', curve(r));
+    document.getElementById('svtm-dot').setAttribute('cy', Y(left));
+    document.getElementById('svtm-r-verdict').textContent = 'Ten losses in a row at ' + (r * 100).toFixed(2) + '% risk: down ' +
+      ((1 - left) * 100).toFixed(1) + '%. A gain of ' + ((1 / left - 1) * 100).toFixed(1) + '% gets it back.';
+  }
+  s.addEventListener('input', update);
+  update();
+})();
+(function(){
+  var s = document.getElementById('svtm-vol');
+  if (!s) return;
+  var TARGET = 10;
+  function update(){
+    var v = parseFloat(s.value), e = TARGET / v;
+    document.getElementById('svtm-vol-val').textContent = v + '%';
+    document.getElementById('svtm-vol-box').textContent = 'realised volatility ' + v + '%';
+    document.getElementById('svtm-exp-box').textContent = 'exposure ' + e.toFixed(2) + '×';
+    var t;
+    if (v === TARGET) t = 'Realised volatility equals the target: hold exactly the account\u2019s worth.';
+    else if (v < TARGET) t = 'Calm market: the rule holds ' + e.toFixed(2) + ' times the account, using borrowed money. Most funds cap this, because calm can end in a day.';
+    else t = 'Rough market: the rule holds ' + e.toFixed(2) + ' times the account and keeps the rest in cash.';
+    document.getElementById('svtm-vol-verdict').textContent = t;
+  }
+  s.addEventListener('input', update);
+  update();
+})();
+</script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+</body>
+</html>

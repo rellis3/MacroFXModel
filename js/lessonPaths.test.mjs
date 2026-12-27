@@ -22,6 +22,9 @@ for (const s of all) {
     const h1 = (fs.readFileSync(file(s), 'utf8').match(/<h1 class="tl-title">([\s\S]*?)<\/h1>/) || [])[1] || '';
     const t = h1.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
     ok(`${s} title in sync with its <h1>`, t === D.lessons[s].t, `"${D.lessons[s].t}" vs "${t}"`);
+    // The skill tree and the Education Terminal show this number; it had fallen to half the real one on ~130 lessons by 2026-12-27.
+    const label = +(fs.readFileSync(file(s), 'utf8').match(/~\s*(\d+)\s*min read/) || [])[1];
+    ok(`${s} minutes match the page's own read time`, !label || label === D.lessons[s].min, `${D.lessons[s].min} vs ${label}`);
     ok(`${s} loads paths.js`, /assets\/paths\.js/.test(fs.readFileSync(file(s), 'utf8')));
   }
 }

@@ -19,10 +19,13 @@
   <h1 class="tl-title">The IV Smile &amp; Skew</h1>
   <p class="tl-dek">Implied volatility is a curve across strikes, not one number. Its height says what a move costs, its tilt says which direction costs more, and a falling market that lifts vol can change how dealers hedge.</p>
   <div class="tl-meta">
-    <span class="tl-status concept">CONCEPT<!-- DESK:START --> — drawn live on the OI Lab; its effect on price is untested here<!-- DESK:END --></span>
-    <span>~8 min read</span>
+    <span class="tl-status concept">CONCEPT — how options are priced across strikes, not a signal<!-- DESK:START -->; drawn live on the OI Lab<!-- DESK:END --></span>
+    <span>~15 min read</span>
     <span>Prereqs: Vega &amp; the Volatility Surface, Second-Order Greeks</span>
   </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
 
   <div class="tl-callout">
     <strong>Prefer pictures to prose?</strong> Try the <a href="implied-vol-smile-skew-micro.html">Visual Guide</a> — twelve short slides with a live smile you can bend.
@@ -41,9 +44,60 @@
       <li>Two numbers summarise it: the risk reversal \(RR(x)=IV(+x)-IV(-x)\) for the tilt, and the butterfly \(BF(x)=\tfrac12[IV(+x)+IV(-x)]-IV_{ATM}\) for the curvature.</li>
       <li>If the smile stays fixed against strikes, a fall in spot slides the at-the-money point up the put wing, so <strong>at-the-money vol rises as price falls</strong>. Skew is what turns a spot move into a vol move.</li>
       <li>Vanna turns a vol move into hedging flow. Which way that flow pushes price depends on who is short which options, and open interest does not tell you.</li>
-      <li><strong>Evidence:</strong> implied vol forecasts range, and the gamma sign relates to next-day range. Whether skew predicts range or direction has not been tested here.</li>
+      <li><strong>Real-world episode:</strong> before 19 October 1987 the curve on S&amp;P 500 options was close to flat. The index fell 20.5% in one day, and the downside wing has cost extra ever since.</li>
     </ul>
   </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Implied volatility plotted against strike for one expiry. The curve is lowest a little above today's price and climbs on both sides, much higher on the left. A strike 3 percent below spot reads 21.95, at the money reads 20, and 3 percent above reads 18.95. The gap between the two wing points is the risk reversal, minus 3. Their average sits 0.45 above the middle, which is the butterfly.">
+      <rect class="tlp-box amber" x="60" y="24" width="240" height="176" rx="6" opacity=".35"/>
+      <rect class="tlp-box green" x="300" y="24" width="240" height="176" rx="6" opacity=".35"/>
+      <line class="tlp-line" x1="60" y1="200" x2="548" y2="200"/>
+      <line class="tlp-line dash" x1="300" y1="24" x2="300" y2="200"/>
+      <polyline class="tlp-line blue thick" points="60.0,41.6 75.0,50.9 90.0,59.8 105.0,68.4 120.0,76.5 135.0,84.4 150.0,91.8 165.0,98.9 180.0,105.6 195.0,112.0 210.0,118.0 225.0,123.6 240.0,128.9 255.0,133.8 270.0,138.4 285.0,142.5 300.0,146.4 315.0,149.8 330.0,152.9 345.0,155.6 360.0,158.0 375.0,160.0 390.0,161.6 405.0,162.9 420.0,163.8 435.0,164.4 450.0,164.5 465.0,164.4 480.0,163.8 495.0,162.9 510.0,161.6 525.0,160.0 540.0,158.0"/>
+      <line class="tlp-line dash" x1="210" y1="118" x2="390" y2="118"/>
+      <line class="tlp-line red" x1="390" y1="118" x2="390" y2="161.6"/>
+      <circle class="tlp-amber" cx="210" cy="118" r="6"/>
+      <circle class="tlp-green" cx="390" cy="161.6" r="6"/>
+      <circle class="tlp-purple" cx="300" cy="146.4" r="6"/>
+      <text class="tlp-amber" x="176" y="134" text-anchor="end" font-size="14" font-weight="700">3% below: 21.95</text>
+      <text class="tlp-green" x="400" y="180" font-size="14" font-weight="700">3% above: 18.95</text>
+      <text class="tlp-purple" x="290" y="170" text-anchor="end" font-size="13" font-weight="700">at the money: 20</text>
+      <text class="tlp-red" x="398" y="136" font-size="13" font-weight="700">tilt = risk reversal −3</text>
+      <text class="tlp-text2" x="70" y="192" font-size="13">put wing: protection costs more</text>
+      <text class="tlp-text2" x="530" y="46" text-anchor="end" font-size="13">call wing: costs less</text>
+      <text class="tlp-text3" x="300" y="218" text-anchor="middle" font-size="12">today's price</text>
+      <text class="tlp-text3" x="548" y="218" text-anchor="end" font-size="12">strike →</text>
+      <text class="tlp-text3" x="66" y="18" font-size="12">implied vol ↑</text>
+    </svg>
+    <figcaption>One expiry, one underlying, a different price of volatility at every strike. The lean to the left is the skew. The risk reversal measures that lean, and the butterfly measures how far both wings sit above the middle.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="4">
+    <div class="tl-listen-head">🎧 Listen · the four-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">I was told an option has an implied volatility. Now my screen shows a different one for every strike. Which is the real one?</p>
+      <p data-who="Quant">All of them. Implied vol is just the option's price, restated as a volatility. Different strikes have different prices, so they get different vols.</p>
+      <p data-who="Trader">But it's the same market. It can only have one volatility.</p>
+      <p data-who="Quant">The textbook model says so. Buyers and sellers disagree. Think of each option as an insurance policy. Cover against a big fall is the cover people want most, and the sellers know it, so it costs more for every unit of risk.</p>
+      <p data-who="Trader">So if I plot vol against strike, I get a curve.</p>
+      <p data-who="Quant">Lowest near today's price, higher out in the wings. That's the smile. On a share index the left side, the downside, sits much higher. That lean is the skew.</p>
+      <p data-who="Trader">Was it always like that?</p>
+      <p data-who="Quant">No. Before October nineteen eighty-seven the curve on American index options was close to flat. Then the S and P five hundred fell twenty and a half percent in a single day. Since then the downside has always cost extra.</p>
+      <p data-who="Trader">How do I describe the shape without drawing it?</p>
+      <p data-who="Quant">Two numbers. The risk reversal is the vol on the call side minus the vol on the put side, at the same distance. That's the lean. The butterfly is the average of the two wings minus the middle. That's how fat the tails are priced.</p>
+      <p data-who="Trader">Give me one with numbers.</p>
+      <p data-who="Quant">At the money, twenty. Three percent below, twenty-one point nine five. Three percent above, eighteen point nine five. The risk reversal is minus three: puts are three points dearer. The butterfly is zero point four five.</p>
+      <p data-who="Trader">And why does vol jump when the market drops?</p>
+      <p data-who="Quant">Suppose the curve stays pinned to its strikes. The market falls three percent. The strike that was three percent below is now at the money, and it was already priced at twenty-one point nine five. So at-the-money vol rose almost two points, and nothing about the curve changed. You just slid along it.</p>
+      <p data-who="Trader">So a steep skew is the market telling me a fall is coming.</p>
+      <p data-who="Quant">No, and that's the classic mistake. It tells you protection is expensive. It can stay expensive for months while prices rise.</p>
+      <p data-who="Trader">One line to take away?</p>
+      <p data-who="Quant">The smile is a price list for protection, strike by strike. Read what a move would cost. Don't read which way the move will go.</p>
+    </div>
+  </section>
 
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
@@ -63,15 +117,60 @@
     </p>
   </div>
 
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>Imagine a shop that sells umbrellas for different kinds of weather. A small umbrella for drizzle is cheap. A storm-proof one costs much more, because everyone wants it at the same moment and the shop knows it. The smile is the shop's price list. The storm umbrellas sit on the left, and they cost the most.</p>
+  </div>
+
   <div class="tl-section-mark"><span>Section 02</span></div>
   <h2>The maths, step by step</h2>
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">A smile in three terms: level, tilt, curvature</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ IV(x) = \color{#fbbf24}{\sigma_{ATM}} \]</div>
+      <p>Start with one number for every strike: the at-the-money vol. This is the flat line the basic Black-Scholes model assumes. \(x\) is how far a strike sits from spot, in percent.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ IV(x) = \sigma_{ATM} + \color{#fbbf24}{a\,x} \]</div>
+      <p>Add a tilt. With \(a\) negative, strikes below spot (negative \(x\)) get a higher vol and strikes above get a lower one. This is the skew.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ IV(x) = \sigma_{ATM} + a\,x + \color{#fbbf24}{b\,x^{2}} \]</div>
+      <p>Add curvature. \(x^2\) is positive on both sides, so \(b\) lifts both wings together. This is the "smile" part.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#10b981}{RR(x) = 2a\,x, \qquad BF(x) = b\,x^{2}} \]</div>
+      <p>Subtract one wing from the other and the level and the curvature cancel, leaving only the tilt. Average the wings and subtract the middle, and only the curvature is left.</p>
+    </div>
+  </div>
+
   <p>Write the smile around today's spot as a simple curve in \(x\), the percent distance of a strike from spot:</p>
-  <p>\[ IV(x) \;=\; \sigma_{ATM} + a\,x + b\,x^{2} \]</p>
-  <p>Here \(a\) is the <strong>skew slope</strong> in vol points per 1% and \(b\) the <strong>curvature</strong>. For an equity index \(a\) is negative: higher strikes (positive \(x\)) are cheaper than lower ones.</p>
+  <div class="tl-math">\[ IV(x) \;=\; \sigma_{ATM} + a\,x + b\,x^{2} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>σ_ATM</code><span>the level: vol at today's price</span></div>
+    <div class="tl-eq-chip c2"><code>a·x</code><span>the tilt: one wing up, the other down</span></div>
+    <div class="tl-eq-chip c3"><code>b·x²</code><span>the curvature: both wings up</span></div>
+  </div>
+  <p>Here \(a\) is the <strong>skew slope</strong> in vol points per 1% and \(b\) the <strong>curvature</strong>. For an equity index \(a\) is negative: higher strikes (positive \(x\)) are cheaper than lower ones. Real smiles are not exact parabolas, but near the money this is a fair sketch, and it is enough to carry every idea in the lesson.</p>
   <p>The two summary numbers fall straight out of it, measured at distance \(x\) on both sides:</p>
-  <p>\[ RR(x) = IV(+x) - IV(-x) = 2a\,x, \qquad BF(x) = \tfrac12\big[IV(+x)+IV(-x)\big]-\sigma_{ATM} = b\,x^{2} \]</p>
+  <div class="tl-math">\[ RR(x) = IV(+x) - IV(-x) = 2a\,x, \qquad BF(x) = \tfrac12\big[IV(+x)+IV(-x)\big]-\sigma_{ATM} = b\,x^{2} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c2"><code>RR</code><span>risk reversal: call-side vol minus put-side vol</span></div>
+    <div class="tl-eq-chip c3"><code>BF</code><span>butterfly: average wing vol minus the middle</span></div>
+  </div>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>Picture a seesaw with a dip in the middle. The risk reversal asks: which end is higher, and by how much? The butterfly asks: how far are both ends above the middle? Two numbers, and you can draw the whole seesaw without seeing it.</p>
+  </div>
+
   <p>Now let spot move by \(m\) percent while the smile stays fixed against strikes (<em>sticky strike</em>). The new at-the-money strike was at \(x=m\) on the old curve, so</p>
-  <p>\[ \sigma_{ATM}^{new} = IV(m) = \sigma_{ATM} + a\,m + b\,m^{2} \]</p>
+  <div class="tl-math">\[ \sigma_{ATM}^{new} = IV(m) = \sigma_{ATM} + a\,m + b\,m^{2} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c4"><code>m</code><span>the percent move in spot (negative for a fall)</span></div>
+    <div class="tl-eq-chip c1"><code>IV(m)</code><span>the old curve, read at the strike spot has moved to</span></div>
+  </div>
   <p>With \(a<0\), a fall (\(m<0\)) raises at-the-money vol by about \(|a|\,|m|\). That is the spot-vol link in one line. The opposite assumption, <em>sticky delta</em>, keeps the smile attached to spot, so the at-the-money vol would not move. Real markets sit between the two, which is why this is a mechanism and not a forecast.</p>
 
   <div class="tl-symbols"><table>
@@ -101,7 +200,7 @@
       <text x="60" y="250" font-size="11.5" style="fill:var(--text3)">−8%</text>
       <text x="580" y="250" font-size="11.5" style="fill:var(--text3)">+8%</text>
     </svg>
-    <div class="tl-chart-caption">The left wing sits higher than the right, so the risk reversal is negative. A fall of 3% in spot, with the smile fixed in strikes, lifts the at-the-money vol from 20 to about 21.95.</div>
+    <div class="tl-chart-caption">The left wing sits higher than the right, so the risk reversal is negative. The tilt also pulls the lowest point off spot, to about 5% above it here. A fall of 3% in spot, with the smile fixed in strikes, lifts the at-the-money vol from 20 to about 21.95.</div>
   </div>
 
   <div class="tl-box example">
@@ -117,6 +216,182 @@
     </div>
   </div>
 
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same calculation, less help each round</div>
+    <p>The same curve, \(IV(x)=\sigma_{ATM}+a\,x+b\,x^2\), with new inputs each round. Answers are in vol points.</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>\(\sigma_{ATM}=15\), \(a=-0.4\), \(b=0.04\), measured at \(x=5\%\). \(IV(-5)=15+2+1=18\) and \(IV(+5)=15-2+1=14\), so \(RR(5)=14-18=-4\). The butterfly is \(\tfrac12(18+14)-15=\) <span class="tl-blank" data-answer="1" data-tol="0.01"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · a smile that leans the other way</h4>
+      <p>\(\sigma_{ATM}=10\), \(a=+0.2\), \(b=0.03\), at \(x=4\%\). \(IV(+4)=10+0.8+0.48=11.28\) and \(IV(-4)=10-0.8+0.48=9.68\). The risk reversal is <span class="tl-blank" data-answer="1.6" data-tol="0.01"></span> and the butterfly is <span class="tl-blank" data-answer="0.48" data-tol="0.005"></span>. A positive risk reversal means the calls are the dearer side: here the market is paying more for cover against a rise.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own</h4>
+      <p>\(\sigma_{ATM}=18\), \(a=-0.6\), \(b=0.05\). Spot falls 5% and the smile stays fixed in strikes. The new at-the-money vol is <span class="tl-blank" data-answer="22.25" data-tol="0.02"></span>. On the original curve, the risk reversal at \(x=2\%\) is <span class="tl-blank" data-answer="-2.4" data-tol="0.01"></span> and the butterfly at 2% is <span class="tl-blank" data-answer="0.2" data-tol="0.005"></span>.</p>
+    </div>
+  </div>
+
+  <p>
+    So far the smile has been in vol points. What a buyer pays is money, and FX and index desks usually pick their wing strikes by <strong>delta</strong>, not by distance. A <em>25-delta</em> option is one far enough out of the money that its price moves about 25p for each £1 move in the underlying, which is also roughly a one-in-four chance of finishing in the money. The chart below finds the 25-delta put and call on your smile and prices both.
+  </p>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">Bend the smile: what the 25-delta put and call cost (30 days to expiry)</div>
+    <div class="tl-predict" data-answer="-3" data-tol="0.15" data-unit="vol points">
+      <div class="tl-predict-q"><strong>Predict first.</strong> On the starting settings the risk reversal at ±3% reads −3.00. Now double the curvature \(b\), from 0.05 to 0.10, and leave the skew alone. What will the risk reversal at ±3% read? Lock in a guess, then move the third slider to check.</div>
+      <div class="tl-predict-reveal"><p><strong>−3.00, unchanged.</strong> Curvature lifts both wings by the same \(b\,x^2\), so the gap between them cannot move. Only the butterfly doubles, from 0.45 to 0.90. Now look at the 25-delta risk reversal on the line above it: that one did change, from −4.10 to −4.41, because dearer wings push both 25-delta strikes further from spot. A fixed-distance quote and a fixed-delta quote are different rulers.</p></div>
+    </div>
+    <svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive chart. The top panel draws implied volatility against percent distance from spot, from 12 percent below to 12 percent above, with markers on the 25-delta put, the at-the-money point and the 25-delta call. Two bars underneath compare the price of the 25-delta put with the price of the 25-delta call, as a percent of spot. Three sliders set the at-the-money vol, the skew and the curvature.">
+      <line x1="60" y1="30" x2="60" y2="250" style="stroke:var(--border)"/>
+      <line x1="60" y1="250" x2="610" y2="250" style="stroke:var(--border)"/>
+      <line x1="60" y1="228" x2="610" y2="228" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="60" y1="184" x2="610" y2="184" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="60" y1="140" x2="610" y2="140" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="60" y1="96" x2="610" y2="96" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="60" y1="52" x2="610" y2="52" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <text x="54" y="232" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">10</text>
+      <text x="54" y="188" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">20</text>
+      <text x="54" y="144" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">30</text>
+      <text x="54" y="100" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">40</text>
+      <text x="54" y="56" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">50</text>
+      <line x1="335" y1="30" x2="335" y2="250" style="stroke:var(--text3);stroke-dasharray:3,4"/>
+      <text x="60" y="266" fill="var(--text3)" font-size="10.5" font-family="'DM Mono',monospace">−12%</text>
+      <text x="335" y="266" text-anchor="middle" fill="var(--text3)" font-size="10.5" font-family="'DM Mono',monospace">spot</text>
+      <text x="610" y="266" text-anchor="end" fill="var(--text3)" font-size="10.5" font-family="'DM Mono',monospace">+12%</text>
+      <text x="66" y="24" fill="var(--text3)" font-size="10.5" font-family="'DM Mono',monospace">implied vol, %</text>
+      <path id="ivs-curve" d="@@CURVE@@" style="stroke:var(--blue);stroke-width:2.5;fill:none;stroke-linecap:round"/>
+      <line id="ivs-put-drop" x1="@@XP@@" y1="@@YP@@" x2="@@XP@@" y2="250" style="stroke:var(--amber);stroke-dasharray:3,3"/>
+      <line id="ivs-call-drop" x1="@@XC@@" y1="@@YC@@" x2="@@XC@@" y2="250" style="stroke:var(--green);stroke-dasharray:3,3"/>
+      <circle id="ivs-put-dot" cx="@@XP@@" cy="@@YP@@" r="5" fill="var(--amber)"/>
+      <circle id="ivs-call-dot" cx="@@XC@@" cy="@@YC@@" r="5" fill="var(--green)"/>
+      <circle id="ivs-atm-dot" cx="335" cy="184" r="5" fill="var(--purple)"/>
+      <text id="ivs-put-label" x="@@XP@@" y="@@YPL@@" text-anchor="middle" fill="var(--amber)" font-size="11" font-weight="700" font-family="'DM Mono',monospace">25Δ put</text>
+      <text id="ivs-call-label" x="@@XC@@" y="@@YCL@@" text-anchor="middle" fill="var(--green)" font-size="11" font-weight="700" font-family="'DM Mono',monospace">25Δ call</text>
+      <text x="142" y="297" text-anchor="end" fill="var(--amber)" font-size="11" font-family="'DM Mono',monospace">put costs</text>
+      <text x="142" y="321" text-anchor="end" fill="var(--green)" font-size="11" font-family="'DM Mono',monospace">call costs</text>
+      <rect id="ivs-put-bar" x="150" y="286" width="@@WP@@" height="14" rx="3" fill="var(--amber)"/>
+      <rect id="ivs-call-bar" x="150" y="310" width="@@WC@@" height="14" rx="3" fill="var(--green)"/>
+    </svg>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>At-the-money vol σ</span><span class="tl-live" id="ivs-s-val">20%</span></div>
+        <input type="range" id="ivs-s-slider" min="12" max="30" step="1" value="20">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Skew a (vol points per 1%)</span><span class="tl-live" id="ivs-a-val">−0.50</span></div>
+        <input type="range" id="ivs-a-slider" min="-0.8" max="0.5" step="0.05" value="-0.5">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Curvature b</span><span class="tl-live" id="ivs-b-val">0.05</span></div>
+        <input type="range" id="ivs-b-slider" min="0" max="0.1" step="0.01" value="0.05">
+      </div>
+    </div>
+    <div class="tl-readout">25-delta put: strike <b id="ivs-put-x">4.13%</b> below spot · vol <b id="ivs-put-iv">22.92%</b> · costs <b id="ivs-put-px">1.01%</b> of spot</div>
+    <div class="tl-readout">25-delta call: strike <b id="ivs-call-x">3.86%</b> above spot · vol <b id="ivs-call-iv">18.82%</b> · costs <b id="ivs-call-px">0.78%</b> of spot</div>
+    <div class="tl-readout">25-delta risk reversal <b id="ivs-rr25">−4.10</b> · butterfly <b id="ivs-bf25">0.87</b></div>
+    <div class="tl-readout">At ±3%: risk reversal <b id="ivs-rr3">−3.00</b> · butterfly <b id="ivs-bf3">0.45</b></div>
+    <div class="tl-hint">Set the skew to 0 and the curvature to 0 to see the flat Black-Scholes world: the two options cost nearly the same. Then drag the skew negative and watch the put bar pull ahead.</div>
+    <div class="tl-chart-caption">
+      Each option is priced with Black-Scholes at its own strike's vol (30 days, zero interest rates, prices as a percent of spot). On the starting settings the 25-delta put costs 1.01% of spot and the call 0.78%: about 29% more for the same delta. That gap is the skew, turned into money.
+    </div>
+  </div>
+  <script>
+  (function(){
+    var sS = document.getElementById('ivs-s-slider');
+    if (!sS) return;
+    var sA = document.getElementById('ivs-a-slider'), sB = document.getElementById('ivs-b-slider');
+    function $(id){ return document.getElementById(id); }
+    var T = 30 / 365, RT = Math.sqrt(T);
+
+    // Normal CDF via the Abramowitz-Stegun 7.1.26 error function (error below 1.5e-7).
+    function erf(x){
+      var s = x >= 0 ? 1 : -1; x = Math.abs(x);
+      var t = 1 / (1 + 0.3275911 * x);
+      var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+      return s * y;
+    }
+    function N(z){ return 0.5 * (1 + erf(z / Math.SQRT2)); }
+
+    // The lesson's smile: vol in points at a strike x percent from spot (floored so it stays positive).
+    function iv(x, s, a, b){ return Math.max(1, s + a * x + b * x * x); }
+    // Black-Scholes d1 with spot 1, strike 1 + x/100, zero rates, vol read off the smile at that strike.
+    function d1(x, s, a, b){
+      var v = iv(x, s, a, b) / 100, K = 1 + x / 100;
+      return (-Math.log(K) + 0.5 * v * v * T) / (v * RT);
+    }
+    function price(x, s, a, b, put){
+      var v = iv(x, s, a, b) / 100, K = 1 + x / 100, D = d1(x, s, a, b);
+      var c = N(D) - K * N(D - v * RT);
+      return (put ? c - (1 - K) : c) * 100;   // put from put-call parity; percent of spot
+    }
+    // Bisection for the strike whose delta is 0.25 (call) or -0.25 (put).
+    function strike(s, a, b, put){
+      var lo = put ? -40 : 0, hi = put ? 0 : 40;
+      for (var i = 0; i < 60; i++){
+        var m = (lo + hi) / 2, dl = N(d1(m, s, a, b)) - (put ? 1 : 0);
+        if (put ? dl > -0.25 : dl > 0.25) lo = m; else hi = m;
+      }
+      return (lo + hi) / 2;
+    }
+
+    var X0 = 60, W = 550, XMAX = 12, YB = 250, H = 220, VMIN = 5, VSPAN = 50;
+    function X(x){ return X0 + (Math.max(-XMAX, Math.min(XMAX, x)) + XMAX) / (2 * XMAX) * W; }
+    function Y(v){ return YB - (Math.max(VMIN, Math.min(VMIN + VSPAN, v)) - VMIN) / VSPAN * H; }
+    function sg(v, d){ return (v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(d); }
+
+    function update(){
+      var s = parseFloat(sS.value), a = parseFloat(sA.value), b = parseFloat(sB.value);
+      $('ivs-s-val').textContent = s.toFixed(0) + '%';
+      $('ivs-a-val').textContent = sg(a, 2);
+      $('ivs-b-val').textContent = b.toFixed(2);
+
+      var pts = [];
+      for (var i = 0; i <= 48; i++){
+        var x = -XMAX + 2 * XMAX * i / 48;
+        pts.push(X(x).toFixed(1) + ',' + Y(iv(x, s, a, b)).toFixed(1));
+      }
+      $('ivs-curve').setAttribute('d', 'M' + pts.join(' L'));
+
+      var xp = strike(s, a, b, true), xc = strike(s, a, b, false);
+      var vp = iv(xp, s, a, b), vc = iv(xc, s, a, b);
+      var pp = price(xp, s, a, b, true), pc = price(xc, s, a, b, false);
+
+      function place(pre, x, v, above){
+        var px = X(x).toFixed(1), py = Y(v).toFixed(1);
+        $(pre + '-dot').setAttribute('cx', px); $(pre + '-dot').setAttribute('cy', py);
+        $(pre + '-drop').setAttribute('x1', px); $(pre + '-drop').setAttribute('x2', px); $(pre + '-drop').setAttribute('y1', py);
+        $(pre + '-label').setAttribute('x', px); $(pre + '-label').setAttribute('y', (Y(v) + (above ? -12 : 20)).toFixed(1));
+      }
+      place('ivs-put', xp, vp, true);
+      place('ivs-call', xc, vc, true);
+      $('ivs-atm-dot').setAttribute('cy', Y(s).toFixed(1));
+
+      $('ivs-put-bar').setAttribute('width', Math.min(450, pp / 2 * 300).toFixed(1));
+      $('ivs-call-bar').setAttribute('width', Math.min(450, pc / 2 * 300).toFixed(1));
+
+      $('ivs-put-x').textContent = Math.abs(xp).toFixed(2) + '%';
+      $('ivs-put-iv').textContent = vp.toFixed(2) + '%';
+      $('ivs-put-px').textContent = pp.toFixed(2) + '%';
+      $('ivs-call-x').textContent = xc.toFixed(2) + '%';
+      $('ivs-call-iv').textContent = vc.toFixed(2) + '%';
+      $('ivs-call-px').textContent = pc.toFixed(2) + '%';
+      $('ivs-rr25').textContent = sg(vc - vp, 2);
+      $('ivs-bf25').textContent = sg((vc + vp) / 2 - s, 2);
+      $('ivs-rr3').textContent = sg(iv(3, s, a, b) - iv(-3, s, a, b), 2);
+      $('ivs-bf3').textContent = sg((iv(3, s, a, b) + iv(-3, s, a, b)) / 2 - s, 2);
+    }
+    [sS, sA, sB].forEach(function(el){ el.addEventListener('input', update); });
+    update();
+  })();
+  </script>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>Think of a slide in a playground that slopes up to the left. You are standing at the bottom. If the ground shifts you three steps left, you are now standing higher, although nobody moved the slide. When the market falls, "today's price" walks up the expensive side of the curve in the same way.</p>
+  </div>
+
   <div class="tl-box scenario">
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">Real-world trading scenario</div>
@@ -130,6 +405,42 @@
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>It actually happened: October 1987, when the smile learned to lean</h2>
+
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>One day that put a permanent price on the downside</h3>
+    <p>
+      The Black-Scholes model assumes one volatility for every strike, and before October 1987 the market for S&amp;P 500 index options more or less agreed: implied vol plotted against strike was close to flat. Far out-of-the-money puts were priced as if a crash were almost impossible.
+    </p>
+    <p>
+      On Monday 19 October 1987 the S&amp;P 500 fell 20.5% in a single session and the Dow Jones 22.6%. At a volatility of 20% a year, a typical day's move is about 1.26%, so the model put that fall some 16 standard deviations out: an event it says should never be seen.
+    </p>
+    <p style="margin-bottom:0">
+      The people who had sold cheap downside puts learned what they were worth, and the people who held shares learned what they needed. Sellers demanded more, buyers paid it, and the put wing lifted away from the rest of the curve. It has stayed lifted. Mark Rubinstein documented the change in 1994 and gave it a name: "crash-o-phobia". The <a href="vega-volatility-surface.html">volatility surface lesson</a> tells the story of the day itself.
+    </p>
+  </div>
+
+  <div class="tl-chain">
+    <div class="tl-chain-link"><b>Before 1987</b>Index option vols are close to flat across strikes</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link shock"><b>19 October 1987</b>S&amp;P 500 falls 20.5% in one session</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson · the skew</b>Sellers of downside puts demand more, and holders of shares pay it</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>A lasting negative risk reversal on equity indices</div>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Where the textbook version breaks</div>
+    <h3>The smile is the market correcting the model</h3>
+    <p style="margin-bottom:0">
+      A smile does not mean the option market is confused. It means the bell-curve assumption inside Black-Scholes is too thin in the tails, and prices have been adjusted for it strike by strike. The tilt depends on what the market fears. In shares the fear is a fall. In currencies there are two sides to every pair, so the smile is more even and the risk reversal can sit on either side of zero, moving with whichever currency traders want cover against.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
     Desks do not trade "the smile" as a single object. They trade <strong>risk reversals</strong> (one wing against the other, to take a view on where the premium sits), <strong>collars and put spreads</strong> (selling the other wing to cut the cost of protection), and <strong>calendars</strong> (near expiries bend harder than far ones, so the difference can be traded around an event). In FX the risk reversal and butterfly at the 25-delta strike are the quoted prices themselves; the <a href="fx-options-quoting-rr-bf.html">FX options quoting lesson</a> builds them.
@@ -142,13 +453,14 @@
   <div class="tl-box repo">
     <div class="tl-icon-badge green">🧱</div>
     <div class="tl-box-label">Where this connects to MacroFXModel</div>
-    <h3>Drawn live, with the effect on price still open</h3>
-    <p>
-      The OI Lab's terrain card draws this fan for SPX, NDX and RUT from Cboe's per-contract implied vols (<code>js/cboeChain.js</code>), and the Greek context card has a SMILE layer on the same price axis. CME books (gold, FX, commodities) give one vol per expiry, so there is no smile to draw there.
+    <h3>Drawn live, and tested as an input</h3>
+    <p style="margin-bottom:0">
+      The OI Lab's terrain card draws this fan for SPX, NDX and RUT from Cboe's per-contract implied vols (<code>js/cboeChain.js</code>), and the Greek context card has a SMILE layer on the same price axis. CME books (gold, FX, commodities) give one vol per expiry, so there is no smile to draw there. The <em>level</em> of implied vol does earn its place in the daily range forecast (<code>combined-range</code>, held up: test pinball 0.939 FX+gold, 7/7, with implied vol carrying almost all of it). The <em>shape</em> of the curve is a separate question, answered in the box below.
     </p>
-    <p>
-      What has been tested: implied vol forecasts the day's range better than realised vol (7 of 7 instruments), and the gamma sign predicts next-day range on NQ. Walls, flips and max pain did not beat placebo levels, and no positioning signal predicted direction. <strong>Not tested:</strong> whether skew steepness predicts the day's range or its down-versus-up asymmetry. Read the smile as context for how much a move costs.
-    </p>
+  </div>
+  <div class="tl-verdict null" data-evidence="cboe-vol-range-skew-nq-1d" data-evidence-date="2026-11-28">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>cboe-vol-range-skew-nq-1d: Cboe's SKEW index adds nothing to the Nasdaq next-session range forecast.</strong> 1971 test sessions 2019-01-02 to 2026-08-20, walk-forward by year. Loss ratio against the benchmark, pass bar 0.985: <strong>0.995 [0.988, 1.001]</strong> and 0.996 [0.987, 1.003] for the two variants. A 1.5% gain is ruled out. The same test on the S&amp;P 500 next session and on both five-session horizons is too small to tell. Two related tests: choosing which forecast-line touches to fade by options skew failed (<code>skew-fade</code>: fade rate with skew against 37.5% / 40.1% by half vs 38.1% / 41.0% with it), and the 25-delta risk reversal as a direction input is too small to tell (<code>positioning-flow-rr</code>: FX next day −0.037% [−0.282, +0.167]).</span>
   </div>
   <!-- DESK:END -->
 
@@ -163,17 +475,31 @@
     <p><strong>A delayed snapshot against a saved one.</strong> On the lab the smile is live (15 minutes delayed) while levels and open interest come from the last saved snapshot, so the pinch and the spot line can differ.</p>
   </div>
 
-  <div class="tl-section-mark"><span>Section 04</span></div>
+  <div class="tl-drill" data-date="2024-08-05">
+    <div class="tl-drill-label">Scenario drill · 5 August 2024</div>
+    <h3>The wings say panic, and the US market is not open yet</h3>
+    <p>It is Monday morning, before the US open. Japan's Nikkei 225 has just closed down 12.4%. The VIX, which is built from quotes across the whole strip of out-of-the-money S&amp;P 500 options and so leans heavily on the wings, closed at 23.39 on Friday. Your screen now shows it above 65. The far downside puts are quoted at enormous implied vols, on very wide bid-ask spreads, and few of them have traded. What do you do with that reading?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Take it as the market's forecast. The smile says crash, so sell your shares at the open.<div class="tl-drill-why">This reads a price as a prediction, and a poor-quality price at that. A wing built from wide quotes with no trades behind them tells you sellers have stepped back, not what will happen next.</div></li>
+      <li data-verdict="bad">Buy far out-of-the-money puts now, before the skew steepens further.<div class="tl-drill-why">You would be paying the far side of a very wide spread for the most expensive insurance on the board, at the moment it is least available. If protection was needed, the time to buy it was when the wing was cheap.</div></li>
+      <li data-verdict="good">Treat the wing as thin until proven otherwise: check the spreads and the near-the-money strikes, and wait for the US open before acting on it.<div class="tl-drill-why">Near-the-money options trade most and are quoted tightest, so they are the reliable part of the curve. If they have moved far less than the wings, the wings are showing missing liquidity. Vol is certainly higher, but how much higher is a question for a market that is open.</div></li>
+      <li data-verdict="ok">Ignore the options market completely for the day.<div class="tl-drill-why">Better than trading on a bad quote, but it throws away real information. Protection had become much dearer that morning, just not by as much as the early print suggested.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The VIX closed that day at 38.57, far below the morning print but still 15.18 points above Friday's close. The S&amp;P 500 fell 3.0%, from 5,346.56 to 5,186.33. A day later the VIX closed at 27.71 and the index was back up to 5,240.03. A study by the Bank for International Settlements found that, because the VIX is calculated from quotes and not from trades, dealers' quote-setting and wider bid-ask spreads, particularly for put options, contributed to the spike.</p><p class="tl-drill-sources">Sources: <a href="https://www.bis.org/publ/bisbull95.htm" target="_blank" rel="noopener">Todorov &amp; Vilkov, "Anatomy of the VIX spike in August 2024", BIS Bulletin 95, 29 October 2024</a>; <a href="https://fred.stlouisfed.org/series/VIXCLS" target="_blank" rel="noopener">Cboe VIX daily closes, FRED</a>; <a href="https://fred.stlouisfed.org/series/SP500" target="_blank" rel="noopener">S&amp;P 500 daily closes, FRED</a>.</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The smile is the price of protection by strike.</strong> Lowest near the money, higher in the wings, and on equity indices higher on the downside.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Two numbers describe it.</strong> The risk reversal measures the tilt and the butterfly measures the tails.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Skew links price to vol.</strong> With the smile fixed in strikes, a drop lifts at-the-money vol by about \(|a|\,|m|\).</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Vanna's direction rests on an assumption.</strong> Who is short which options is not in the open interest.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Evidence stops at range.</strong> Implied vol and the gamma sign relate to range. Skew and direction are untested or failed.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The wings are the least reliable part.</strong> They are quoted wide and traded rarely, so trust the strikes near the money first.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A steep skew is not a forecast of a fall.</strong> The downside has cost extra on equity indices since 1987, through long stretches of rising prices.</span></div>
   </div>
 
-  <div class="tl-section-mark"><span>Section 05</span></div>
+  <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Why do all lines on the OI Lab fan meet at one point?</summary>
@@ -189,7 +515,7 @@
   </details>
   <details class="tl-quiz">
     <summary>Q4. Would at-the-money vol rise under "sticky delta"?</summary>
-    <div class="tl-answer">No. Sticky delta keeps the smile attached to spot, so the at-the-money point stays at the bottom of the curve and its vol does not move. Real markets sit between sticky strike and sticky delta.</div>
+    <div class="tl-answer">No. Sticky delta keeps the smile attached to spot, so the at-the-money point keeps the same place on the curve and its vol does not move. Real markets sit between sticky strike and sticky delta.</div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A trader says "put skew is steep, so SPX is going down." What is wrong with that?</summary>
@@ -197,9 +523,34 @@
   </details>
 
   <details class="tl-section-collapse">
-    <summary>Further reading</summary>
-    <p>Gatheral, J. (2006), <em>The Volatility Surface: A Practitioner's Guide</em>, Wiley. Derman, E. (1999), "Regimes of volatility", <em>Risk</em>. Both treat sticky-strike versus sticky-delta and the spot-vol link in depth.</p>
+    <summary><h2>Further reading</h2></summary>
+    <ul class="tl-refs">
+      <li>Mark Rubinstein, "Implied Binomial Trees," <em>The Journal of Finance</em> 49(3), 1994 — documents how the S&amp;P 500 smile changed after the 1987 crash, and calls it "crash-o-phobia".</li>
+      <li>Emanuel Derman, "Regimes of Volatility," <em>Risk</em>, April 1999 — sticky strike against sticky delta, and when each describes the market.</li>
+      <li>Jim Gatheral, <em>The Volatility Surface: A Practitioner's Guide</em>, Wiley, 2006 — the shape of the smile and the spot-vol link in depth.</li>
+      <li>Karamfil Todorov and Grigory Vilkov, "Anatomy of the VIX spike in August 2024," <em>BIS Bulletin</em> 95, 2024 — how wide quotes on far-out puts inflated the reading in the drill above.</li>
+    </ul>
   </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="vega-volatility-surface.html">Vega &amp; the Volatility Surface</a> <span>· what implied vol is, and the surface this curve is a slice of</span></li>
+        <li><a href="second-order-greeks.html">Second-Order Greeks: Vanna, Charm, Vomma &amp; More</a> <span>· vanna, the link from a vol move to a hedge</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="fx-options-quoting-rr-bf.html">FX Options Quoting: Delta, Risk Reversals &amp; Butterflies</a> <span>· where the 25-delta quotes come from</span></li>
+        <li><a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a> <span>· what dealer hedging can and cannot tell you</span></li>
+        <li><a href="vix-uncertainty-not-fear.html">The VIX Is an Uncertainty Index, Not a Fear Gauge</a> <span>· the whole strip of strikes boiled down to one number</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> the smile is the first thing an options screen shows you. Read it as a price list and it tells you what protection costs. Read it as a forecast and it will mislead you.</p>
+  </nav>
 
   <div class="tl-footer-nav">
     <a href="../hub.html">← Theory Lab hub</a>
@@ -207,6 +558,29 @@
   </div>
 </div>
 
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '\u2713 Simple mode on' : "\ud83e\uddd2 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
 <script src="../assets/progress.js?v=1" defer></script>
 <script src="../assets/tts.js?v=6" defer></script>
 <script src="../assets/vark.js?v=2" defer></script>

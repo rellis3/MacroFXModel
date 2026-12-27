@@ -23,9 +23,15 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.html'))) {
     const e = byId.get(id);
     ok(`${f}: ${id} exists in the ledger`, !!e);
     ok(`${f}: ${id} records the ledger date it was written against`, /^\d{4}-\d{2}-\d{2}$/.test(date || ''));
-    // Not a failure: the page flags this itself. Listed so a re-run study shows up here too.
-    if (e && (e.verdict !== variant || e.date > date)) { stale++; console.log(`  ⚠ ${f}: ${id} re-tested since written (${variant} @ ${date} → ${e.verdict} @ ${e.date})`); }
+    // A changed verdict fails: the box's own words then say one thing and the live tag another (17 boxes had drifted by
+    // 2026-12-27). Re-banking a verdict means rewriting the boxes that cite it, in the same change.
+    ok(`${f}: ${id} box is written as "${variant}" but the ledger says "${e?.verdict}": rewrite the box and its date`, !e || e.verdict === variant);
+    // Same verdict, newer run: not a failure (the page flags it itself), listed so the numbers get refreshed.
+    if (e && e.verdict === variant && e.date > date) { stale++; console.log(`  ⚠ ${f}: ${id} re-run since written (${date} → ${e.date}), same verdict: refresh the numbers`); }
   }
+  // A status badge may not deny what a desk box on the same page reports.
+  const badge = (html.match(/<span class="tl-status[^>]*>[\s\S]*?<\/span>/) || [''])[0];
+  ok(`${f}: status badge says "not built or tested" above a desk verdict box`, !/not built or tested/i.test(badge));
 }
 ok('at least one lesson cites the ledger', tags > 0);
 

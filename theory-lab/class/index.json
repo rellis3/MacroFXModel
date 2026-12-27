@@ -92,6 +92,13 @@
    "lesson": "lessons/attention-transformers-time-series.html"
   },
   {
+   "slug": "balance-of-payments-terms-of-trade",
+   "title": "Balance of payments and terms of trade, from scratch",
+   "minutes": 11,
+   "blurb": "A country's books always balance, so a deficit is financed, not paid: who lends, and at what price. Then the terms of trade, commodity currencies, and the 2014 oil collapse.",
+   "lesson": "lessons/balance-of-payments-terms-of-trade.html"
+  },
+  {
    "slug": "bayesian-conjugate-priors",
    "title": "Conjugate priors, from scratch",
    "minutes": 20,
@@ -132,6 +139,13 @@
    "minutes": 19,
    "blurb": "Slopes, areas and the two-term Taylor guess behind delta, gamma and volatility drag. No maths background needed.",
    "lesson": "lessons/calculus-for-finance.html"
+  },
+  {
+   "slug": "carry-trade",
+   "title": "The carry trade, from scratch",
+   "minutes": 11,
+   "blurb": "Borrow a low-rate currency, hold a high-rate one, collect the gap each night: what it pays, why theory says it should not, and how three days in October 1998 took two years of it back.",
+   "lesson": "lessons/carry-trade.html"
   },
   {
    "slug": "central-bank-policy",
@@ -216,6 +230,13 @@
    "minutes": 19,
    "blurb": "Two doors into one room: why a covered call and a cash-secured short put are the same position, priced with real numbers, and why call-heavy open interest isn't a crowd of bulls.",
    "lesson": "lessons/covered-call-equals-short-put.html"
+  },
+  {
+   "slug": "cross-currency-basis",
+   "title": "The cross-currency basis, from scratch",
+   "minutes": 12,
+   "blurb": "What dollars cost when you borrow them through the currency market: an FX swap in plain words, the rate hidden inside it, a hedged bond yield worked through, and March 2020.",
+   "lesson": "lessons/cross-currency-basis.html"
   },
   {
    "slug": "dark-pools-off-exchange-trading",
@@ -428,6 +449,20 @@
    "lesson": "lessons/fx-fixings-wm-reuters.html"
   },
   {
+   "slug": "fx-intervention",
+   "title": "FX intervention, from scratch",
+   "minutes": 10,
+   "blurb": "What happens when a government trades its own currency: who decides, why propping up a weak currency has a clock and capping a strong one does not, with Black Wednesday 1992, the Swiss floor and Japan in 2022.",
+   "lesson": "lessons/fx-intervention.html"
+  },
+  {
+   "slug": "fx-market-basics",
+   "title": "Currency pairs, pips, spreads and sessions, from scratch",
+   "minutes": 11,
+   "blurb": "How to read a currency quote, what a pip is worth, what the spread costs on every trade, and why the hour matters, with the morning in January 2015 when the Swiss franc quote vanished.",
+   "lesson": "lessons/fx-market-basics.html"
+  },
+  {
    "slug": "fx-options-quoting-rr-bf",
    "title": "FX options quoting, from scratch",
    "minutes": 19,
@@ -531,6 +566,13 @@
    "minutes": 14,
    "blurb": "Why every strike has its own implied vol, why the downside costs more on equity indices, the two numbers desks use to describe it, and how a fall in price lifts vol.",
    "lesson": "lessons/implied-vol-smile-skew.html"
+  },
+  {
+   "slug": "inflation-cpi-pce-data-releases",
+   "title": "Inflation and data releases, from scratch",
+   "minutes": 11,
+   "blurb": "What an inflation number is, why CPI and PCE differ, how a base effect moves the yearly rate, and why markets react to the surprise: with 13 September 2022 and 12 May 2021.",
+   "lesson": "lessons/inflation-cpi-pce-data-releases.html"
   },
   {
    "slug": "institutional-apt",
@@ -785,6 +827,13 @@
    "lesson": "lessons/kelly-criterion.html"
   },
   {
+   "slug": "leverage-margin-order-types",
+   "title": "Leverage, margin and order types, from scratch",
+   "minutes": 11,
+   "blurb": "How a small deposit controls a large position, the sums behind a margin call and a stop-out, what each order type promises, and the day in January 2015 when stops did not stop.",
+   "lesson": "lessons/leverage-margin-order-types.html"
+  },
+  {
    "slug": "limit-order-books",
    "title": "Limit order books, from scratch",
    "minutes": 19,
@@ -1023,6 +1072,13 @@
    "lesson": "lessons/policy-gradients-actor-critic.html"
   },
   {
+   "slug": "positioning-cot-report",
+   "title": "Positioning and the COT report, from scratch",
+   "minutes": 10,
+   "blurb": "Who already holds what, how to read the weekly Commitments of Traders report as three numbers, what it cannot tell you, and the huge yen short of July 2024 that became a long in six weeks.",
+   "lesson": "lessons/positioning-cot-report.html"
+  },
+  {
    "slug": "primer-correlation-regression",
    "title": "Correlation and regression, from scratch",
    "minutes": 21,
@@ -1100,6 +1156,13 @@
    "lesson": "lessons/reading-macro-research.html"
   },
   {
+   "slug": "real-yields-term-premium",
+   "title": "Real yields and the term premium, from scratch",
+   "minutes": 10,
+   "blurb": "What is inside a bond yield: real yield plus inflation, then rate path plus term premium, with the March 2020 breakeven, autumn 2023, the 2013 taper tantrum and gold.",
+   "lesson": "lessons/real-yields-term-premium.html"
+  },
+  {
    "slug": "recurrent-networks-lstm-gru",
    "title": "Recurrent networks: LSTM and GRU, from scratch",
    "minutes": 20,
@@ -1140,6 +1203,13 @@
    "minutes": 19,
    "blurb": "Five stages, in order: a mechanism, the plainest test, counted tweaks, a bar written first, and an honest out-of-sample number.",
    "lesson": "lessons/research-pipeline-hypothesis-to-backtest.html"
+  },
+  {
+   "slug": "risk-on-risk-off-dollar-smile",
+   "title": "Risk-on, risk-off and the dollar smile, from scratch",
+   "minutes": 9,
+   "blurb": "What risk-on and risk-off describe, why the yen, the franc and the dollar rise on bad days, the dollar smile, the dash for dollars of March 2020, and April 2025 when the smile failed.",
+   "lesson": "lessons/risk-on-risk-off-dollar-smile.html"
   },
   {
    "slug": "risk-parity-erc",
@@ -1219,6 +1289,13 @@
    "lesson": "lessons/stochastic-pdes.html"
   },
   {
+   "slug": "stops-volatility-targeting",
+   "title": "Stops, position size and volatility targeting, from scratch",
+   "minutes": 10,
+   "blurb": "How many lots to trade: pick the loss, measure the market's noise with the ATR, divide. Then losing runs, gaps, volatility targeting, and 5 February 2018.",
+   "lesson": "lessons/stops-volatility-targeting.html"
+  },
+  {
    "slug": "stress-testing-scenario-analysis",
    "title": "Stress tests and reverse stress tests, from scratch",
    "minutes": 19,
@@ -1287,6 +1364,13 @@
    "minutes": 20,
    "blurb": "How the Hodrick-Prescott filter splits a series into trend and cycle, why its λ must be rescaled for each frequency, why its newest point misleads (the 1970s), and what band-pass filters do instead. No maths background needed.",
    "lesson": "lessons/trend-cycle-filters.html"
+  },
+  {
+   "slug": "trend-following-momentum",
+   "title": "Trend following and momentum, from scratch",
+   "minutes": 11,
+   "blurb": "Why a rule that loses most of its trades can still pay: the two kinds of momentum, a fourteen-day worked example, whipsaw, dollar-yen in 2022 and the momentum crash of 2009.",
+   "lesson": "lessons/trend-following-momentum.html"
   },
   {
    "slug": "variance-risk-premium",

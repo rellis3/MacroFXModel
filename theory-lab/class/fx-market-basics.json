@@ -1,0 +1,1287 @@
+{
+ "slug": "fx-market-basics",
+ "title": "Currency pairs, pips, spreads and sessions, from scratch",
+ "lesson": "lessons/fx-market-basics.html",
+ "minutes": 11,
+ "blurb": "How to read a currency quote, what a pip is worth, what the spread costs on every trade, and why the hour matters, with the morning in January 2015 when the Swiss franc quote vanished.",
+ "sources": [
+  "lessons/fx-market-basics.html"
+ ],
+ "scenes": [
+  {
+   "title": "A price with two names",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Welcome. This is the first class in Trader Foundations, and it assumes you have never placed a trade.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Trader Foundations · class 1",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "you",
+       "name": "person",
+       "x": 350,
+       "y": 90,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "you, starting from zero"
+      }
+     ]
+    },
+    {
+     "say": "Open any trading app and you see something like this: EUR/USD, 1.1000. It is a price, and it has two currencies in its name because you can only buy one currency with another.",
+     "speak": "Open any trading app and you see something like this: euro dollar, one point one zero zero zero. It is a price, and it has two currencies in its name because you can only buy one currency with another.",
+     "do": [
+      {
+       "hide": "you"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 150,
+       "size": 52,
+       "parts": [
+        [
+         "EUR",
+         "b",
+         "blue"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "USD",
+         "u",
+         "purple"
+        ],
+        [
+         "   1.1000",
+         "p",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The first currency is the base. It is the thing being bought or sold. The second is the quote. It is what the price is written in.",
+     "do": [
+      {
+       "hl": "q",
+       "part": "b",
+       "tone": "blue"
+      },
+      {
+       "box": "bb",
+       "x": 80,
+       "y": 230,
+       "w": 300,
+       "h": 80,
+       "text": "base",
+       "size": 24,
+       "tone": "blue",
+       "sub": "the thing you buy or sell"
+      },
+      {
+       "box": "qq",
+       "x": 420,
+       "y": 230,
+       "w": 300,
+       "h": 80,
+       "text": "quote",
+       "size": 24,
+       "tone": "purple",
+       "sub": "what the price is in"
+      }
+     ]
+    },
+    {
+     "say": "So this reads: one euro costs 1.1000 dollars. If the number rises, the euro got stronger and the dollar got weaker.",
+     "speak": "So this reads: one euro costs one point one zero dollars. If the number rises, the euro got stronger and the dollar got weaker.",
+     "do": [
+      {
+       "hl": "q"
+      },
+      {
+       "note": "r",
+       "x": 400,
+       "y": 380,
+       "text": "1 euro = 1.1000 dollars",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The main pairs with the US dollar on one side are called majors. Pairs without it, like euro against pound, are called crosses.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 425,
+       "text": "majors have the dollar · crosses do not",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two prices and a gap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the part most beginners miss. There is no central exchange for currencies. Prices are quotes from dealers, mostly big banks, and a dealer always shows two prices.",
+     "do": [
+      {
+       "icon": "bk",
+       "name": "bank",
+       "x": 350,
+       "y": 30,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "the dealer"
+      }
+     ]
+    },
+    {
+     "say": "The lower one is the bid. That is what the dealer will pay you, so it is where you sell.",
+     "speak": "The lower one is the bid. That is what the dealer will pay you, so it is where you sell.",
+     "do": [
+      {
+       "box": "bid",
+       "x": 90,
+       "y": 210,
+       "w": 260,
+       "h": 90,
+       "text": "bid 1.1000",
+       "size": 28,
+       "tone": "red",
+       "sub": "you sell here"
+      }
+     ]
+    },
+    {
+     "say": "The higher one is the ask. That is what the dealer charges you, so it is where you buy.",
+     "do": [
+      {
+       "box": "ask",
+       "x": 450,
+       "y": 210,
+       "w": 260,
+       "h": 90,
+       "text": "ask 1.1001",
+       "size": 28,
+       "tone": "green",
+       "sub": "you buy here"
+      }
+     ]
+    },
+    {
+     "say": "The gap between them is the spread. Buy and sell straight back, and you lose the gap even though nothing moved.",
+     "speak": "The gap between them is the spread. Buy and sell straight back, and you lose the gap even though nothing moved.",
+     "do": [
+      {
+       "arrow": [
+        "bid",
+        "ask"
+       ],
+       "label": "spread",
+       "tone": "amber"
+      },
+      {
+       "note": "g",
+       "x": 400,
+       "y": 360,
+       "text": "buy 1.1001 · sell 1.1000 · lose 0.0001",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It is the same trick as an airport currency booth, with a much smaller gap. The spread is how the dealer gets paid, and it is your main cost of trading.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 415,
+       "text": "the spread is your cost, on every round trip",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Counting in pips",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Traders count that gap in a standard small unit called a pip. For most pairs a pip is the fourth decimal place.",
+     "speak": "Traders count that gap in a standard small unit called a pip. For most pairs a pip is the fourth decimal place.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the pip",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 120,
+       "size": 46,
+       "parts": [
+        [
+         "1.100",
+         "a"
+        ],
+        [
+         "0",
+         "d",
+         "amber"
+        ],
+        [
+         "  →  ",
+         "ar"
+        ],
+        [
+         "1.100",
+         "b2"
+        ],
+        [
+         "1",
+         "d2",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "o",
+       "x": 400,
+       "y": 175,
+       "text": "one pip = 0.0001",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "There is one exception. When the Japanese yen is the quote currency, a pip is the second decimal place, because one yen is a much smaller unit of money.",
+     "speak": "There is one exception. When the Japanese yen is the quote currency, a pip is the second decimal place, because one yen is a much smaller unit of money.",
+     "do": [
+      {
+       "eq": "j",
+       "x": 400,
+       "y": 250,
+       "size": 40,
+       "parts": [
+        [
+         "USD/JPY  150.0",
+         "a"
+        ],
+        [
+         "0",
+         "d",
+         "purple"
+        ],
+        [
+         "  →  ",
+         "ar"
+        ],
+        [
+         "150.0",
+         "b2"
+        ],
+        [
+         "1",
+         "d2",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "note": "jo",
+       "x": 400,
+       "y": 300,
+       "text": "yen pairs: one pip = 0.01",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Your platform may show one more decimal. That is a pipette, a tenth of a pip.",
+     "do": [
+      {
+       "note": "pp",
+       "x": 400,
+       "y": 345,
+       "text": "pipette = a tenth of a pip",
+       "size": 22,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "Size is counted in lots. A standard lot is 100,000 units of the base currency, a mini lot is 10,000 and a micro lot is 1,000.",
+     "speak": "Size is counted in lots. A standard lot is one hundred thousand units of the base currency, a mini lot is ten thousand and a micro lot is one thousand.",
+     "do": [
+      {
+       "chip": "l1",
+       "x": 90,
+       "y": 400,
+       "text": "standard 100,000",
+       "tone": "blue"
+      },
+      {
+       "chip": "l2",
+       "x": 320,
+       "y": 400,
+       "text": "mini 10,000",
+       "tone": "blue"
+      },
+      {
+       "chip": "l3",
+       "x": 520,
+       "y": 400,
+       "text": "micro 1,000",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What a pip is worth",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put those together and you get the value of one pip. It is the pip size, times the number of units you trade.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 70,
+       "size": 44,
+       "parts": [
+        [
+         "V",
+         "v",
+         "green"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "p",
+         "p",
+         "amber"
+        ],
+        [
+         " × ",
+         "m"
+        ],
+        [
+         "N",
+         "n",
+         "blue"
+        ],
+        [
+         " × ",
+         "m2",
+         null,
+         true
+        ],
+        [
+         "r",
+         "r",
+         "purple",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Take one standard lot of EUR/USD. 0.0001 times 100,000 is 10. So one pip is worth 10 dollars.",
+     "speak": "Take one standard lot of euro dollar. One ten-thousandth, times one hundred thousand, is ten. So one pip is worth ten dollars.",
+     "do": [
+      {
+       "hl": "v",
+       "part": [
+        "p",
+        "n"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 120,
+       "y": 130,
+       "w": 560,
+       "h": 70,
+       "text": "0.0001 × 100,000 = $10 a pip",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On a mini lot it is 1 dollar, and on a micro lot it is 10 cents. Same market, a hundred times less money per pip.",
+     "speak": "On a mini lot it is one dollar, and on a micro lot it is ten cents. Same market, a hundred times less money per pip.",
+     "do": [
+      {
+       "hl": "v"
+      },
+      {
+       "note": "mm",
+       "x": 400,
+       "y": 235,
+       "text": "mini $1 · micro $0.10",
+       "size": 24,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "One more step. That pip value is in the quote currency. If that is not your own currency, you convert it. Try this one: one standard lot of dollar yen at 150.00, in a dollar account. What is a pip worth in dollars?",
+     "speak": "One more step. That pip value is in the quote currency. If that is not your own currency, you convert it. Try this one: one standard lot of dollar yen at one hundred and fifty, in a dollar account. What is a pip worth in dollars?",
+     "ask": {
+      "q": "One standard lot of USD/JPY at 150.00. What is one pip worth in dollars?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "reveal": "v",
+       "part": [
+        "m2",
+        "r"
+       ]
+      },
+      {
+       "hl": "v",
+       "part": "r",
+       "tone": "purple"
+      },
+      {
+       "note": "yq",
+       "x": 400,
+       "y": 290,
+       "text": "USD/JPY at 150.00, 1 standard lot: one pip = ?",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A yen pip is 0.01, so 0.01 times 100,000 is 1,000 yen. Divide by 150 and you get about 6 dollars 67. A pip is not always 10 dollars.",
+     "speak": "A yen pip is one hundredth, so one hundredth times one hundred thousand is one thousand yen. Divide by one hundred and fifty and you get about six dollars sixty-seven. A pip is not always ten dollars.",
+     "do": [
+      {
+       "hl": "v"
+      },
+      {
+       "box": "ya",
+       "x": 120,
+       "y": 330,
+       "w": 560,
+       "h": 80,
+       "text": "0.01 × 100,000 = ¥1,000 ÷ 150 = $6.67",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Starting below zero",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the cost. One round trip costs the spread, in pips, times the value of a pip. A 1 pip spread on a standard lot of EUR/USD costs 10 dollars.",
+     "speak": "Now the cost. One round trip costs the spread, in pips, times the value of a pip. A one pip spread on a standard lot of euro dollar costs ten dollars.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 45,
+       "size": 36,
+       "parts": [
+        [
+         "cost",
+         "c",
+         "red"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "spread",
+         "s",
+         "amber"
+        ],
+        [
+         " × ",
+         "m"
+        ],
+        [
+         "pip value",
+         "v",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here is what that does to a trade. The dashed line is a world with no costs: move 10 pips, keep 10 pips.",
+     "speak": "Here is what that does to a trade. The dashed line is a world with no costs: move ten pips, keep ten pips.",
+     "do": [
+      {
+       "chart": "ch",
+       "x": 30,
+       "y": 80,
+       "w": 470,
+       "h": 350,
+       "title": "pips you keep, against pips price moves",
+       "xd": [
+        -10,
+        40
+       ],
+       "yd": [
+        -10,
+        40
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "+20"
+        ],
+        [
+         40,
+         "+40"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "zero": true,
+       "pl": 46
+      },
+      {
+       "series": "free",
+       "chart": "ch",
+       "pts": [
+        [
+         -10,
+         -10
+        ],
+        [
+         40,
+         40
+        ]
+       ],
+       "dash": true,
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "The blue line is the real trade, with a 2 pip spread. It is the same line, shifted down. You only get back to zero once price has moved 2 pips your way. That is the break-even move.",
+     "speak": "The blue line is the real trade, with a two pip spread. It is the same line, shifted down. You only get back to zero once price has moved two pips your way. That is the break-even move.",
+     "do": [
+      {
+       "series": "net",
+       "chart": "ch",
+       "pts": [
+        [
+         -8,
+         -10
+        ],
+        [
+         40,
+         38
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1100
+      },
+      {
+       "dot": "be",
+       "chart": "ch",
+       "at": [
+        2,
+        0
+       ],
+       "text": "break-even",
+       "tone": "amber",
+       "dx": 10,
+       "dy": 18,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "If you aim for 10 pips, a 2 pip spread takes a fifth of it. If you aim for 40, it takes a twentieth. Short-range trading pays far more of its profit to the dealer.",
+     "speak": "If you aim for ten pips, a two pip spread takes a fifth of it. If you aim for forty, it takes a twentieth. Short-range trading pays far more of its profit to the dealer.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 530,
+       "y": 110,
+       "w": 240,
+       "h": 80,
+       "text": "aim 10: lose 20%",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "s2",
+       "x": 530,
+       "y": 210,
+       "w": 240,
+       "h": 80,
+       "text": "aim 40: lose 5%",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And it is charged per trade. Two round trips a day for 250 days, at 1 pip each, is 500 pips a year, win or lose.",
+     "speak": "And it is charged per trade. Two round trips a day for two hundred and fifty days, at one pip each, is five hundred pips a year, win or lose.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 530,
+       "y": 320,
+       "w": 240,
+       "h": 90,
+       "text": "2 a day × 250 days",
+       "size": 20,
+       "tone": "amber",
+       "sub": "= 500 pips a year"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The trading day",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The spread is not fixed. It depends on how many dealers are awake, and that follows the clock. The market runs from Sunday 5pm to Friday 5pm, New York time.",
+     "speak": "The spread is not fixed. It depends on how many dealers are awake, and that follows the clock. The market runs from Sunday five p m to Friday five p m, New York time.",
+     "do": [
+      {
+       "icon": "ck",
+       "name": "clock",
+       "x": 20,
+       "y": 10,
+       "s": 0.6,
+       "tone": "blue"
+      },
+      {
+       "note": "t",
+       "x": 430,
+       "y": 45,
+       "text": "the trading day, New York time",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "line": "ax",
+       "points": [
+        [
+         60,
+         340
+        ],
+        [
+         740,
+         340
+        ]
+       ],
+       "width": 2
+      },
+      {
+       "note": "a0",
+       "x": 60,
+       "y": 368,
+       "text": "5pm",
+       "size": 18,
+       "anchor": "middle"
+      },
+      {
+       "note": "a1",
+       "x": 343,
+       "y": 368,
+       "text": "3am",
+       "size": 18,
+       "anchor": "middle"
+      },
+      {
+       "note": "a2",
+       "x": 485,
+       "y": 368,
+       "text": "8am",
+       "size": 18,
+       "anchor": "middle"
+      },
+      {
+       "note": "a3",
+       "x": 598,
+       "y": 368,
+       "text": "noon",
+       "size": 18,
+       "anchor": "middle"
+      },
+      {
+       "note": "a4",
+       "x": 740,
+       "y": 368,
+       "text": "5pm",
+       "size": 18,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "First comes Asia: Tokyo, Singapore and Sydney. It is usually the quietest session.",
+     "do": [
+      {
+       "box": "as",
+       "x": 117,
+       "y": 100,
+       "w": 255,
+       "h": 50,
+       "text": "Asia · 7pm–4am",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then London opens, the largest centre of all, and spreads narrow. A few hours later New York joins.",
+     "do": [
+      {
+       "box": "ln",
+       "x": 343,
+       "y": 170,
+       "w": 255,
+       "h": 50,
+       "text": "London · 3am–noon",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "ny",
+       "x": 485,
+       "y": 240,
+       "w": 255,
+       "h": 50,
+       "text": "New York · 8am–5pm",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "For about four hours, both are open at once. This overlap has the most dealers and the narrowest spreads of the day.",
+     "do": [
+      {
+       "line": "ov",
+       "points": [
+        [
+         485,
+         160
+        ],
+        [
+         598,
+         160
+        ],
+        [
+         598,
+         300
+        ],
+        [
+         485,
+         300
+        ],
+        [
+         485,
+         160
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "ovn",
+       "x": 541,
+       "y": 320,
+       "text": "overlap",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The worst moment is 5pm in New York. One trading day ends, the next begins, and almost nobody is quoting, so spreads widen. They also widen around big news, when no dealer knows the next price.",
+     "speak": "The worst moment is five p m in New York. One trading day ends, the next begins, and almost nobody is quoting, so spreads widen. They also widen around big news, when no dealer knows the next price.",
+     "do": [
+      {
+       "icon": "w",
+       "name": "warn",
+       "x": 700,
+       "y": 250,
+       "s": 0.6,
+       "tone": "red"
+      },
+      {
+       "note": "wn",
+       "x": 690,
+       "y": 235,
+       "text": "5pm roll: wide spreads",
+       "size": 20,
+       "anchor": "end",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One last thing happens at 5pm. An open position is rolled to the next day, and you pay or receive a small amount of interest called the swap. The Carry Trade lesson covers it in full.",
+     "speak": "One last thing happens at five p m. An open position is rolled to the next day, and you pay or receive a small amount of interest called the swap. The Carry Trade lesson covers it in full.",
+     "do": [
+      {
+       "note": "sw",
+       "x": 400,
+       "y": 415,
+       "text": "held past 5pm: you pay or earn the swap",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 15 January 2015",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Has the spread ever simply vanished? Yes. In September 2011 the Swiss National Bank set a floor: one euro would never cost less than 1.20 Swiss francs.",
+     "speak": "Has the spread ever simply vanished? Yes. In September twenty eleven the Swiss National Bank set a floor: one euro would never cost less than one point two zero Swiss francs.",
+     "do": [
+      {
+       "chart": "sf",
+       "x": 30,
+       "y": 50,
+       "w": 500,
+       "h": 360,
+       "title": "EUR/CHF (a sketch, not tick data)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0.8,
+        1.3
+       ],
+       "yt": [
+        [
+         1.2,
+         "1.20"
+        ],
+        [
+         1.0,
+         "1.00"
+        ],
+        [
+         0.85,
+         "0.85"
+        ]
+       ],
+       "xt": [
+        [
+         0.5,
+         "2011"
+        ],
+        [
+         6.5,
+         "15 Jan 2015"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "fl",
+       "chart": "sf",
+       "pts": [
+        [
+         0,
+         1.2
+        ],
+        [
+         10,
+         1.2
+        ]
+       ],
+       "dash": true,
+       "tone": "green",
+       "ms": 700,
+       "label": "floor",
+       "lat": [
+        1.2,
+        1.2
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "It promised to defend that floor by buying foreign currency in unlimited quantities. For more than three years the price sat just above 1.20, and many traders bought there with a stop order just below.",
+     "speak": "It promised to defend that floor by buying foreign currency in unlimited quantities. For more than three years the price sat just above one point two zero, and many traders bought there with a stop order just below.",
+     "do": [
+      {
+       "series": "px",
+       "chart": "sf",
+       "pts": [
+        [
+         0.5,
+         1.215
+        ],
+        [
+         1.5,
+         1.203
+        ],
+        [
+         2.5,
+         1.225
+        ],
+        [
+         3.5,
+         1.232
+        ],
+        [
+         4.5,
+         1.215
+        ],
+        [
+         5.5,
+         1.205
+        ],
+        [
+         6.5,
+         1.201
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "At 10:30 in the morning, Zurich time, on 15 January 2015, with no warning, the bank dropped the floor.",
+     "speak": "At half past ten in the morning, Zurich time, on the fifteenth of January twenty fifteen, with no warning, the bank dropped the floor.",
+     "do": [
+      {
+       "icon": "bl",
+       "name": "bolt",
+       "x": 590,
+       "y": 60,
+       "s": 0.8,
+       "tone": "red",
+       "label": "floor removed"
+      }
+     ]
+    },
+    {
+     "say": "Dealers pulled their bids at once. With almost nobody willing to buy, the price traded as low as about 0.85 within minutes, nearly 30 percent lower, before ending the day near 1.00.",
+     "speak": "Dealers pulled their bids at once. With almost nobody willing to buy, the price traded as low as about nought point eight five within minutes, nearly thirty percent lower, before ending the day near one.",
+     "do": [
+      {
+       "series": "dr",
+       "chart": "sf",
+       "pts": [
+        [
+         6.5,
+         1.201
+        ],
+        [
+         6.6,
+         0.85
+        ],
+        [
+         7.2,
+         1.0
+        ],
+        [
+         9,
+         1.0
+        ]
+       ],
+       "tone": "red",
+       "ms": 1300
+      },
+      {
+       "dot": "lo",
+       "chart": "sf",
+       "at": [
+        6.6,
+        0.85
+       ],
+       "text": "about 0.85",
+       "tone": "red",
+       "dx": 10,
+       "dy": 4,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "A stop order sells at the next available price. That price was hundreds or thousands of pips below the stop, so many accounts lost more than they held. One large broker, FXCM, said its clients owed it about 225 million dollars.",
+     "speak": "A stop order sells at the next available price. That price was hundreds or thousands of pips below the stop, so many accounts lost more than they held. One large broker, F X C M, said its clients owed it about two hundred and twenty-five million dollars.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 560,
+       "y": 250,
+       "w": 220,
+       "h": 110,
+       "text": "stops filled\nfar below",
+       "size": 20,
+       "tone": "red",
+       "sub": "FXCM: ~$225m owed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your call",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put yourself there, half an hour before. You are long one standard lot at 1.2010, with a stop at 1.1990, in an account of 10,000 francs. The spread is 2 pips. What is the most you can lose? Pause and decide.",
+     "speak": "Put yourself there, half an hour before. You are long one standard lot at one point two zero one zero, with a stop at one point one nine nine zero, in an account of ten thousand francs. The spread is two pips. What is the most you can lose? Pause and decide.",
+     "ask": {
+      "q": "Long 1 lot at 1.2010, stop at 1.1990, account 10,000 francs. What is the most you can lose?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "15 January 2015, 9:00am London",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "box": "p",
+       "x": 90,
+       "y": 80,
+       "w": 620,
+       "h": 80,
+       "text": "long 1 lot EUR/CHF at 1.2010",
+       "size": 24,
+       "tone": "blue",
+       "sub": "stop 1.1990 · account 10,000 francs"
+      },
+      {
+       "chip": "o1",
+       "x": 110,
+       "y": 200,
+       "text": "A: 2 pips, the spread",
+       "tone": "amber"
+      },
+      {
+       "chip": "o2",
+       "x": 110,
+       "y": 250,
+       "text": "B: 20 pips, the stop caps it",
+       "tone": "amber"
+      },
+      {
+       "chip": "o3",
+       "x": 110,
+       "y": 300,
+       "text": "C: unknown, maybe more than the account",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The answer is C. The spread you see is the cost in calm conditions, and a stop is not a guaranteed price.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o2"
+      },
+      {
+       "pulse": "o3"
+      }
+     ]
+    },
+    {
+     "say": "As an illustration, a stop at 1.1990 that was filled at 1.00 lost 2,010 pips. At 10 francs a pip that is 20,100 francs, twice the account. Actual fills varied from broker to broker.",
+     "speak": "As an illustration, a stop at one point one nine nine zero that was filled at one lost two thousand and ten pips. At ten francs a pip that is twenty thousand one hundred francs, twice the account. Actual fills varied from broker to broker.",
+     "do": [
+      {
+       "box": "r",
+       "x": 90,
+       "y": 350,
+       "w": 620,
+       "h": 80,
+       "text": "filled at 1.0000: −2,010 pips = −20,100 francs",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A pair is one price: how much of the quote currency buys one unit of the base.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 40,
+       "w": 720,
+       "h": 70,
+       "text": "pair = quote units per one base unit",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "You buy at the ask and sell at the bid, and the spread between them is paid on every round trip.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 130,
+       "w": 720,
+       "h": 70,
+       "text": "buy at the ask · sell at the bid · pay the spread",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A pip is 0.0001, or 0.01 for yen pairs, and on a standard lot it is worth 10 units of the quote currency, or 1,000 yen. Price must move by the spread before you break even.",
+     "speak": "A pip is one ten-thousandth, or one hundredth for yen pairs, and on a standard lot it is worth ten units of the quote currency, or one thousand yen. Price must move by the spread before you break even.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 220,
+       "w": 720,
+       "h": 70,
+       "text": "pip value = pip size × units × conversion",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Spreads are narrowest when London and New York overlap, and widest at the 5pm New York roll and around news. And the quote is only good while dealers are willing to stand behind it.",
+     "speak": "Spreads are narrowest when London and New York overlap, and widest at the five p m New York roll and around news. And the quote is only good while dealers are willing to stand behind it.",
+     "do": [
+      {
+       "box": "d",
+       "x": 40,
+       "y": 310,
+       "w": 720,
+       "h": 70,
+       "text": "narrow in the overlap · wide at 5pm and on news",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "None of this is an edge. It is the cost of taking part. The full lesson has the calculator and the drill, and the next class is Leverage, Margin and Order Types. Thanks for watching.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "next: Leverage, Margin & Order Types",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

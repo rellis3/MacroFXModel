@@ -42,7 +42,7 @@
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
       <li>Implied volatility is the speed of movement an option is priced for. Realised volatility is the speed the market then actually moved. For S&amp;P 500 options the first has, on average, been higher than the second. That average gap is the <strong>variance risk premium</strong>.</li>
-      <li>In the one-month windows we measured for this lesson (January 1990 to late 2025), the VIX averaged 19.3 and the index then realised 15.4, a gap of about 3.9 volatility points. The seller of that insurance came out ahead in 364 of 431 windows (84.5%).</li>
+      <li>In the one-month windows we measured for this lesson (January 1990 to late 2025), the VIX averaged 19.3 and the index then realised 15.4, a gap of about 3.9 volatility points. Implied vol finished above realised in 364 of 431 windows (84.5%). That is how often a seller paid on the gap itself wins. Someone selling a plain unhedged straddle wins less often (about 71% of months in this lesson's simulation), because a large move in either direction costs more than the gap pays.</li>
       <li>The average hides a left tail. A short option gains at most the premium and can lose many times it. The five worst windows made up 57% of all the losses, and every one of them was a crisis.</li>
       <li>The premium exists because investors pay for protection and dealers cannot hedge jumps perfectly. It is compensation for carrying variance that spikes exactly when stocks fall. It is not a mispricing you can lock in.</li>
       <li>It is also <strong>not</strong> free money: it is smaller after costs, it is not constant, it is weak or absent in some markets, and it is no timing signal. Size it for the worst month, not the average one.</li>
@@ -80,7 +80,7 @@
       <text class="tlp-text3" x="366.2" y="207" text-anchor="middle" font-size="13">0</text>
       <text class="tlp-text3" x="529.2" y="207" text-anchor="middle" font-size="13">+20</text>
       <text class="tlp-text3" x="570" y="226" text-anchor="end" font-size="13">implied minus realised vol (points), per month →</text>
-      <text class="tlp-green" x="570" y="30" text-anchor="end" font-size="15" font-weight="700">364 of 431 months: seller paid</text>
+      <text class="tlp-green" x="570" y="30" text-anchor="end" font-size="15" font-weight="700">364 of 431 months: implied above realised</text>
       <text class="tlp-text2" x="570" y="50" text-anchor="end" font-size="13">average gap +3.9 points (VIX 19.3, then 15.4)</text>
       <text class="tlp-red" x="46" y="70" font-size="15" font-weight="700">67 months: seller loses.</text>
       <text class="tlp-red" x="46" y="90" font-size="15" font-weight="700">6 by over 20 points</text>
@@ -187,8 +187,8 @@
     <div class="tl-eq-chip c3"><code>K_var</code><span>the fixed strike, set so the swap costs nothing at the start</span></div>
   </div>
   <p>
-    Because the swap costs nothing to enter, its strike is the market's price for future variance: \(K_{var}\) is (the risk-neutral) expected realised variance. Carr and Wu (2009) showed it can be
-    replicated by a portfolio of options across many strikes. The Cboe's VIX is built on the same idea. It is the 30-day variance strike implied by S&amp;P 500
+    Because the swap costs nothing to enter, its strike is the market's price for future variance: \(K_{var}\) is (the risk-neutral) expected realised variance. It can be
+    replicated by a portfolio of options across many strikes (Carr and Madan 1998; Demeterfi, Derman, Kamal and Zou 1999), and Carr and Wu (2009) used that to measure the premium. The Cboe's VIX is built on the same idea. It is the 30-day variance strike implied by S&amp;P 500
     options, quoted as a volatility. So the variance risk premium has a precise definition:
   </p>
   <div class="tl-math">\[ \text{VRP} \;=\; K_{var} \;-\; \mathbb{E}\bigl[\sigma_{real}^2\bigr] \;\approx\; \sigma_{imp}^2 - \sigma_{real}^2 \]</div>
@@ -230,7 +230,7 @@
     The distribution of profit is therefore capped on the right and has a long tail on the left. Its average is positive and its <em>typical bad outcome</em> is far from its average.
   </p>
   <div class="tl-solid red">
-    <strong>The trap.</strong> "It makes money in 85% of months" and "it makes money on average" are both true, and neither tells you what the strategy does to your account in the other 15%.
+    <strong>The trap.</strong> "It makes money in most months" and "it makes money on average" are both true, and neither tells you what the strategy does to your account in the rest.
     The size of the left tail, not the hit rate, decides whether you survive to collect the average.
   </div>
 

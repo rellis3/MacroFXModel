@@ -183,7 +183,7 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
     });
     return rec;
   }
-  function order(p) { var o = []; P.core.lessons.concat.apply([], p.stages.map(function (s) { return s.lessons; })).forEach(function (l) { if (o.indexOf(l) < 0) o.push(l); }); return o; }
+  function order(p) { var o = []; var own = [].concat.apply([], p.stages.map(function (s) { return s.lessons; })); (p.ownFirst ? own.concat(P.core.lessons) : P.core.lessons.concat(own)).forEach(function (l) { if (o.indexOf(l) < 0) o.push(l); }); return o; }
   function doneIn(list, rec) { return list.filter(function (s) { return rec[s] && rec[s].pct >= 90; }).length; }
 
   function shown() { return D.items.filter(function (i) { return D.role !== 'owner' || !preview || (i.on && !i.idea); }); }
@@ -196,7 +196,7 @@ body.editing .card.off .art,body.editing .card.off .cb{opacity:.5}
     if (known.length && known[0].pct < 90) { pick = known[0].slug; pct = Math.round(known[0].pct); why = 'Continue where you left off'; }
     else {
       var id = get('theoryLabPath', null), chosen = P.paths.filter(function (p) { return p.id === id; })[0];
-      if (chosen) seq = seq.concat(order(chosen));
+      if (chosen) seq = order(chosen);
       pick = seq.filter(function (s) { return !(rec[s] && rec[s].pct >= 90); })[0];
       if (known.length) why = 'Next lesson for you';
     }

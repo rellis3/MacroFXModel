@@ -24,7 +24,7 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Market Plumbing · Lesson 1 of 3</div>
   <h1 class="tl-title">The Fed's Corridor: IORB, the SRF and the Discount Window</h1>
-  <p class="tl-dek">Every night trillions of dollars of cash are lent against Treasuries. The Fed doesn't set that price directly. It builds a floor under it and a ceiling over it, then lets the market find its level in between. This lesson covers the corridor: what each wall is, who leans on it, and what happened the two times it was tested.</p>
+  <p class="tl-dek">Every night trillions of dollars of cash are lent against Treasuries. The Fed doesn't set that price directly. It builds a floor under it and a ceiling over it, then lets the market find its level in between. This lesson covers the corridor: what each wall is, who leans on it, and what happened the three times it was tested.</p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
     <span>~29 min read</span>
@@ -49,7 +49,7 @@
       <li><strong>The floor:</strong> banks can earn <strong>IORB</strong> (interest on reserve balances) on cash parked at the Fed, so they won't lend much below it. Money market funds can't hold reserves; their floor is the <strong>ON RRP</strong> (overnight reverse repo facility), which sits at or near the bottom of the target range.</li>
       <li><strong>The ceiling:</strong> the <strong>Standing Repo Facility (SRF)</strong>, made permanent in July 2021, lends cash against Treasuries at a fixed minimum rate. Nobody eligible should pay much more than that in the market. The <strong>discount window</strong> lends to banks at the same top-of-range rate, but borrowing there carries a stigma.</li>
       <li><strong>The mid-month chain:</strong> on tax dates, cash leaves money market funds, funds pull cash out of repo, cash gets scarcer, and SOFR rises. It's a calendar effect, not a crisis.</li>
-      <li><strong>Two real tests:</strong> in September 2019 there was no standing ceiling, and SOFR spiked far above the target range until the Fed restarted repo operations. In March 2023, after SVB failed, discount-window borrowing hit a record and the Fed launched a new facility, the BTFP.</li>
+      <li><strong>Three real tests:</strong> in September 2019 there was no standing ceiling, and SOFR spiked far above the target range until the Fed restarted repo operations. In March 2023, after SVB failed, discount-window borrowing hit a record and the Fed launched a new facility, the BTFP. On 31 October 2025, a month-end, SOFR printed 4.22% against a Standing Repo Facility rate of 4.00%, with $50.35 billion drawn: the ceiling held the spike to tens of basis points, not to zero.</li>
       <!-- DESK:START --><li><strong>The desk's verdict:</strong> the test of SOFR above the floor and SRF usage as stress signals (<code>funding-stress</code>) was banked NULL, but it is reopened by a code audit 2026-10-31: its SRF series was mostly small operational tests, merged into one episode, so it is not settled. As banked, a drawn SRF was followed by a <em>calmer</em> tape, −0.561 ATR, the opposite of the desk's own written prior; read that as unconfirmed until the re-run.</li><!-- DESK:END -->
     </ul>
   </div>
@@ -561,6 +561,20 @@
     </p>
   </div>
 
+  <div class="tl-story" id="story-3">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>31 October 2025: the ceiling leaks at month-end</h3>
+    <p>
+      On 29 October 2025 the Fed cut its target range to 3.75–4.00% and said balance-sheet runoff would end on
+      1 December. Two days later, at month-end, SOFR printed <strong>4.22%</strong>: above IORB at 3.90% and 22 basis
+      points above the Standing Repo Facility's own 4.00% rate. Take-up at the facility that day was
+      <strong>$50.35 billion</strong>. SOFR then fell back to 4.13%, 4.00% and 3.91% on 3–5 November. The facility
+      was used in size and the spike faded within days, but the print above the ceiling rate shows the cap is
+      "near", not "at": some borrowers cannot reach the facility, and some will pay up to avoid it.
+    </p>
+    <div class="tl-drill-sources">Sources: New York Fed SOFR data (31 Oct and 3–5 Nov 2025); FRED RPONTTLD, Standing Repo Facility take-up; FOMC statement, 29 October 2025.</div>
+  </div>
+
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
     <p>In 2019 there was no "always-open" borrowing door, so when cash ran short on tax day, the price of borrowing shot up until the Fed rushed to open one. In 2023 a bank got into real trouble because people pulled their money out all at once, and the Fed opened a special door so banks wouldn't have to sell their bonds at a loss. The first was a traffic jam; the second was a real accident.</p>
@@ -579,7 +593,7 @@
   <!-- DESK:START -->
   <div class="tl-verdict null" data-evidence="funding-stress" data-evidence-date="2026-10-02">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>funding-stress: SOFR above the floor is the calendar, not stress.</strong> With month-end excluded,
+    <span><strong>funding-stress (banked null; reopened by a code audit 2026-10-31, not settled): as run, SOFR above the floor is the calendar, not stress.</strong> With month-end excluded,
     headline SOFR ≥ 3bp over the floor left just 15 episodes, below the pre-registered floor of 20, so untestable.
     <strong>12 of those 15 fall on the 14th–18th of a month</strong>, the mid-month tax and settlement dates in the chain
     above. Removing month-end didn't remove the calendar; it revealed a different one. Direction was null on all three
@@ -592,9 +606,8 @@
     <span class="tl-verdict-tag">Desk test: nothing found</span>
     <span><strong>funding-stress (banked null; reopened by a code audit 2026-10-31: its SRF series was mostly small operational tests, merged into one episode, not settled): as run, a drawn SRF was followed by a CALMER tape, not a wider one.</strong> 21 episodes. SPX500
     next-5-session range <strong>−0.561 ATR [−0.984, −0.181]</strong> versus control, negative in both halves (−0.928 /
-    −0.228). EUR/USD −0.483 [−1.150, +0.119] and USD/JPY +0.417 [−0.066, +0.963] are both null. And the SRF is drawn on
-    <strong>667 of 2,123 sessions (31%)</strong>, which makes "the backstop was used" routine plumbing rather than a stress
-    marker.</span>
+    −0.228). EUR/USD −0.483 [−1.150, +0.119] and USD/JPY +0.417 [−0.066, +0.963] are both null. As run, the SRF was counted as drawn on
+    <strong>667 of 2,123 sessions (31%)</strong>. Since the 2026-10-31 audit this figure is not to be relied on: the series used counts mostly $1–2 million test operations as "drawn", so the 31% and the calmer tape both await the re-run.</span>
   </div>
   <!-- DESK:END -->
 
@@ -610,10 +623,10 @@
 
   <!-- DESK:START -->
   <div class="tl-solid amber">
-    <strong>The framing beat the desk's own prior.</strong> The pre-registered expectation was that a drawn SRF
+    <strong>As run, the data went against the desk's own prior, and the run is now in question.</strong> The pre-registered expectation was that a drawn SRF
     precedes <em>wider</em> ranges: the instinctive "the backstop was used, so something is wrong" reading. The data
-    went the other way. The "arbitrage, not collapse" reading in Section 04 predicts exactly what came back: SRF days
-    are mostly ordinary days on which the Fed was the cheapest lender. Next time a plumbing claim gets a prior assigned by
+    went the other way, but the 2026-10-31 audit found the "drawn" series was mostly small test operations, so
+    neither the prior nor the "arbitrage, not collapse" reading in Section 04 has been tested yet. Next time a plumbing claim gets a prior assigned by
     instinct, ask first which wall is being leaned on, and why.
   </div>
   <p>
@@ -671,9 +684,9 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where the corridor gets misread</h3>
     <ul>
-      <li><strong>Reading SRF usage as an alarm.</strong> It is drawn on about a third of sessions. On most of those days it's simply the cheapest cash.<!-- DESK:START --> The desk's test found calmer, not rougher, markets afterwards.<!-- DESK:END --></li>
+      <li><strong>Reading SRF usage as an alarm.</strong> Small test-size operations show up in the data on many days, and at month- and quarter-end the facility can simply be the cheapest cash.<!-- DESK:START --> The desk's test of what follows a draw is reopened and not settled.<!-- DESK:END --></li>
       <li><strong>Forgetting the calendar.</strong> A SOFR jump on the 15th or the last business day of a quarter is almost always tax, settlement or balance-sheet dressing.</li>
-      <li><strong>Treating the ceiling as hard.</strong> SOFR can print a few basis points above the SRF rate because not every borrower has access, and some avoid any Fed facility. "Capped near" is more accurate than "capped at."</li>
+      <li><strong>Treating the ceiling as hard.</strong> SOFR can print above the SRF rate (22 basis points above it on 31 October 2025) because not every borrower has access, and some avoid any Fed facility. "Capped near" is more accurate than "capped at."</li>
       <li><strong>Lumping the two doors together.</strong> The SRF and the discount window may charge the same rate, but they serve different users, take different collateral and carry very different signalling weight.</li>
       <li><strong>Over-reading the null.</strong> "Calmer after SRF use" does not prove the backstop works in a crisis. The sample has no 2008-style crisis in it.</li>
     </ul>
@@ -700,7 +713,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The mid-month chain is calendar, not crisis.</strong> Tax date → money fund withdrawals → funds pull cash from repo → cash scarcer → SOFR lifts.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Two doors, two meanings.</strong> The SRF is the routine price cap; the discount window is the stigmatised emergency door, used in size in March 2023 alongside the new BTFP.</span></div>
     <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>SOFR above the floor has not been shown to be a stress signal on this desk's data (funding-stress: banked null, reopened by a code audit 2026-10-31: its SRF series was mostly small operational tests, merged into one episode, not settled).</strong> 12 of 15 non-month-end episodes land on the 14th–18th of a month.</span></div><!-- DESK:END -->
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A drawn SRF did not precede a wider tape; the desk's prior lost.</strong> SPX500 −0.561 ATR [−0.984, −0.181] (calmer), with the SRF drawn on 667 of 2,123 sessions (31%). Reported as measured, not as proof the backstop works.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>As run, a drawn SRF did not precede a wider tape, but the test is reopened and not settled.</strong> SPX500 −0.561 ATR [−0.984, −0.181] (calmer) on a "drawn" series the 2026-10-31 audit found was mostly small test operations. Not proof the backstop works, and not yet a result.</span></div><!-- DESK:END -->
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The ceiling is soft, and the sample has no 2008-style crisis.</strong> September 2019's spike happened without a standing ceiling.<!-- DESK:START --> Whether stress matters when no facility caps it is still untested here.<!-- DESK:END --></span></div>
   </div>
 

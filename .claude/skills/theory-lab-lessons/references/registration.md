@@ -22,6 +22,8 @@ Nothing is generated except whiteboards. Every step below is a hand edit.
 4. **Paths** (`theory-lab/assets/paths-data.js`, hand-edited despite its "Generated" header), only if the lesson
    belongs on a path:
    - Add the slug to `paths[].stages[].lessons`, and an entry `"slug": {"t": "<h1 text exactly, &amp; decoded>", "min": N, "micro": true}`.
+   - `min` must equal the page's own "~N min read" (`node scripts/tl_read_times.mjs` first); the paths test checks it.
+   - A route with `"ownFirst": true` (Trader Foundations) puts its own lessons before the shared Core.
    - Load the three paths scripts in **both** pages.
    - `action-*` slugs go in `paths-admin.js` instead. `institutional-*` slugs go on no path.
 

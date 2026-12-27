@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FX Intervention — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Macro &amp; FX Theory / FX Intervention</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Macro &amp; FX Theory · Lesson 9 of 10</div>
+  <h1 class="tl-title">FX Intervention</h1>
+  <p class="tl-dek">What happens when a government steps into the currency market itself: who gives the order, why one side of the fight can run out of ammunition and the other cannot, and what the evidence says it achieves.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT — how official currency buying and selling works; a risk to understand, not a trading signal</span>
+    <span>~16 min read</span>
+    <span>Prereqs: <a href="central-bank-policy.html">Central Bank Policy</a>, <a href="interest-rate-parity.html">Interest Rate Parity</a>, <a href="balance-of-payments-terms-of-trade.html">Balance of Payments</a> (helpful)</span>
+  </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="fx-intervention-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=fx-intervention">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 10 minutes.
+  </div>
+  <!-- CLASS:END -->
+
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li><strong>Intervention</strong> is a central bank or finance ministry buying or selling its own currency to move, slow or hold the exchange rate.</li>
+      <li>The two directions are not equal. To prop up a <em>weak</em> currency you must sell foreign reserves, and those run out: \(T = uR_0/s\) days. To hold down a <em>strong</em> one you sell your own currency, which you can create without limit.</li>
+      <li><strong>Sterilised</strong> intervention leaves the money supply and interest rates unchanged, so it works only through weaker channels: a signal about future policy, a shift in who holds which bonds, and a jolt to one-sided positioning.</li>
+      <li>The evidence: intervention often moves the level for days or weeks and smooths a fall. It rarely reverses a trend that interest-rate differences are driving.</li>
+      <li><strong>Real-world episode:</strong> on 16 September 1992 the UK bought pounds all day and raised rates from 10% to 12%, then announced 15%. By the evening it had left the Exchange Rate Mechanism.</li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two panels. Left: defending a weak currency. The stock of foreign reserves falls in a straight line and hits zero on day T. Right: capping a strong currency. The stock of foreign reserves rises in a straight line with no ceiling, because the central bank pays with money it creates.">
+      <rect class="tlp-box red" x="20" y="34" width="268" height="170" rx="6" opacity=".35"/>
+      <rect class="tlp-box green" x="312" y="34" width="268" height="170" rx="6" opacity=".35"/>
+      <text class="tlp-red" x="154" y="22" text-anchor="middle" font-size="15" font-weight="700">Propping up a weak currency</text>
+      <text class="tlp-green" x="446" y="22" text-anchor="middle" font-size="15" font-weight="700">Capping a strong currency</text>
+      <line class="tlp-line" x1="44" y1="186" x2="272" y2="186"/>
+      <line class="tlp-line" x1="44" y1="50" x2="44" y2="186"/>
+      <line class="tlp-line red thick" x1="44" y1="70" x2="226" y2="186"/>
+      <circle class="tlp-red" cx="226" cy="186" r="6"/>
+      <text class="tlp-text2" x="56" y="62" font-size="13">foreign reserves</text>
+      <text class="tlp-red" x="226" y="172" text-anchor="middle" font-size="14" font-weight="700">empty: day T</text>
+      <text class="tlp-text3" x="150" y="100" font-size="12">sell dollars,</text>
+      <text class="tlp-text3" x="150" y="116" font-size="12">buy own currency</text>
+      <line class="tlp-line" x1="336" y1="186" x2="564" y2="186"/>
+      <line class="tlp-line" x1="336" y1="50" x2="336" y2="186"/>
+      <line class="tlp-line green thick" x1="336" y1="150" x2="548" y2="56"/>
+      <text class="tlp-text2" x="348" y="62" font-size="13">foreign reserves</text>
+      <text class="tlp-green" x="470" y="140" font-size="14" font-weight="700">no ceiling</text>
+      <text class="tlp-text3" x="430" y="160" font-size="12">print own currency,</text>
+      <text class="tlp-text3" x="430" y="176" font-size="12">buy euros or dollars</text>
+      <text class="tlp-text3" x="272" y="200" text-anchor="end" font-size="12">days →</text>
+      <text class="tlp-text3" x="564" y="200" text-anchor="end" font-size="12">days →</text>
+    </svg>
+    <figcaption>The same operation in two directions. Selling reserves to support your currency has a last day. Selling your own currency to hold it down does not: the only limit is how large a balance sheet you will tolerate.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="4">
+    <div class="tl-listen-head">🎧 Listen · the four-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">Dollar-yen dropped five yen in under an hour and nothing was on the calendar. What was that?</p>
+      <p data-who="Quant">Almost certainly intervention. The government itself came into the market and bought its own currency.</p>
+      <p data-who="Trader">Who actually gives that order? The central bank?</p>
+      <p data-who="Quant">It depends on the country. In Japan the Ministry of Finance decides and the Bank of Japan only places the trades. In the United States the Treasury leads, with the Federal Reserve alongside. In the euro area it is the European Central Bank.</p>
+      <p data-who="Trader">And they just buy until the price is where they want it?</p>
+      <p data-who="Quant">That depends which way they are pushing. To lift a weak currency you have to sell foreign money, your reserves, and you cannot print those. Say you hold one hundred billion dollars and the market sells four billion of your currency a day. One hundred divided by four is twenty-five days. Then you are out.</p>
+      <p data-who="Trader">And the other direction?</p>
+      <p data-who="Quant">To hold a strong currency down you sell your own money, and you can create as much of that as you like. The Swiss did it for more than three years. The only limit is how big a pile of foreign assets you are willing to sit on.</p>
+      <p data-who="Trader">So a weak-side defence is a countdown.</p>
+      <p data-who="Quant">And everyone can see the clock, so speculators attack before it reaches zero. Britain learned it on Black Wednesday, the sixteenth of September 1992. It bought pounds all day, raised interest rates from ten to twelve percent, announced fifteen, and was out of the European system by the evening.</p>
+      <p data-who="Trader">Does it ever work?</p>
+      <p data-who="Quant">More often than the folklore says. A study of thirty-three countries found it met its goal in most episodes on some definitions, mainly smoothing moves and holding narrow bands. Against a trend it is harder. Japan spent about nine trillion yen in the autumn of 2022. The first round bought three weeks. The trend turned in November, when American inflation came in soft and the interest-rate gap stopped widening.</p>
+      <p data-who="Trader">So the one-line version?</p>
+      <p data-who="Quant">Intervention buys time and punishes crowded bets. It does not replace the policy that is causing the move.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+  <p>
+    Most of the time an exchange rate is set by private buyers and sellers. Now and then one more participant turns
+    up: the state. It does not trade for profit, it can be larger than any bank or fund, and it often arrives
+    without warning. For anyone holding the currency, it is the risk of a jump of several percent in minutes.
+  </p>
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>The one trader who can print half of the pair</h3>
+    <p>
+      Every currency trade swaps one money for another. A central bank can create its <em>own</em> money at will,
+      but it holds only a fixed stock of everyone else's. So when it wants its currency <strong>weaker</strong>, it
+      sells something it can make without limit. When it wants its currency <strong>stronger</strong>, it has to
+      spend a stock of foreign money, called <strong>reserves</strong>, that it cannot refill on demand. Almost
+      everything in this lesson follows from that one difference.
+    </p>
+  </div>
+  <h3>Who gives the order</h3>
+  <p>It is not always the central bank, which matters when you read the headlines.</p>
+  <div class="tl-symbols">
+    <table>
+      <tr><td>Japan</td><td>The <strong>Ministry of Finance</strong> decides. The Bank of Japan carries out the trades as its agent.</td></tr>
+      <tr><td>United States</td><td>The <strong>Treasury</strong> leads, using its Exchange Stabilization Fund. The Federal Reserve usually shares the amount, and the New York Fed's trading desk executes for both.</td></tr>
+      <tr><td>Euro area</td><td>The <strong>European Central Bank</strong> decides and acts with the national central banks.</td></tr>
+      <tr><td>Switzerland</td><td>The <strong>Swiss National Bank</strong> decides and acts on its own.</td></tr>
+    </table>
+  </div>
+  <p>So when the yen is falling, the comments that count come from the finance ministry, not the Bank of Japan's governor.</p>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>How it works</h2>
+  <h3>Sterilised or not: what happens to the money</h3>
+  <p>
+    Buying your own currency takes it out of circulation. Less money in the banking system means tighter conditions
+    and higher short-term interest rates, as the <a href="central-bank-policy.html">central bank policy</a> lesson
+    describes. An intervention left like that is <strong>unsterilised</strong>: it is a change in monetary policy as
+    well as a currency trade. If the central bank does a second, opposite trade in the bond market to put the money
+    back, the intervention is <strong>sterilised</strong>: the exchange rate has been leaned on, but the money supply
+    and interest rates are where they started.
+  </p>
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example</div>
+    <h3>A small central bank's balance sheet, in three steps</h3>
+    <p>
+      <strong>Start.</strong> The bank owns 100 of foreign reserves and 100 of its own government's bonds. Against
+      those 200 of assets it owes 200 to commercial banks: their deposits with it, the base of the money supply.
+    </p>
+    <p>
+      <strong>Intervene.</strong> It sells 10 of reserves and takes payment in its own currency, which comes out of
+      the banks' deposits. Reserves 90, bonds 100, bank deposits 190. The base has shrunk by \(10/200 = 5\%\). Money
+      is scarcer and short rates rise. That is unsterilised.
+    </p>
+    <p style="margin-bottom:0">
+      <strong>Sterilise.</strong> It buys 10 of government bonds from the banks and pays by crediting their deposits.
+      Reserves 90, bonds 110, bank deposits 200. The money supply is back where it began. All that has changed is the
+      mix: the bank holds fewer foreign assets, and the public holds 10 more foreign assets and 10 fewer home bonds.
+    </p>
+  </div>
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>The central bank swaps some of its foreign money for its own money, which makes its own money a bit rarer. If it then hands the same amount straight back out by buying bonds, nothing is rarer after all. That second step is sterilising.</p>
+  </div>
+
+  <h3>Three channels: how can a sterilised trade move the price at all?</h3>
+  <p>
+    If money and interest rates end up unchanged, why would the exchange rate care? The research, surveyed by Sarno
+    and Taylor (2001), gives three answers.
+  </p>
+  <div class="tl-steps">
+    <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>Signalling</h4><p>The trade is a costly message that interest-rate policy will change later. It works only if policy does follow.</p></div></div>
+    <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>Portfolio balance</h4><p>Investors now hold a different mix of home and foreign bonds, and may need a different price to be content with it. Dominguez and Frankel (1993) found evidence for it. Most studies find it small, because official trades are tiny next to the stock of bonds.</p></div></div>
+    <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>Coordination and order flow</h4><p>When everyone is leaning the same way, a large official order forces the most stretched traders to cut their positions, and gives the rest a shared reason to stop pushing. It is strongest when the price has run far from what the economics justify.</p></div></div>
+  </div>
+
+  <h3>Words first: the escalation ladder</h3>
+  <p>
+    Talk is free, so officials use it first. This is <strong>verbal intervention</strong>, and in Japan the
+    phrases climb in a recognisable order: moves are "rapid and one-sided", officials are "watching with a high sense of
+    urgency", then they "will not rule out any options". The last step before real money is a <strong>rate
+    check</strong>: the Bank of Japan phones dealers and asks for a price as if about to trade. One was reported on
+    14 September 2022, eight days before the real thing. The ladder tells you how close action is, not when it comes.
+  </p>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>The math: one side has a clock</h2>
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">How many days a weak-side defence can last, one term at a time</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ R_1 = R_0 - \color{#fbbf24}{s} \]</div>
+      <p>Start with \(R_0\) of reserves. To hold the line today you must buy every unit of your currency the market sells, \(s\). Tomorrow's reserves are smaller by that amount.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ R_t = R_0 - \color{#fbbf24}{s \times t} \]</div>
+      <p>If the selling carries on at the same pace, after \(t\) days you have spent \(s \times t\).</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ R_T = 0 \;\Rightarrow\; \color{#10b981}{T = \frac{R_0}{s}} \]</div>
+      <p>Set reserves to zero and solve. The defence lasts reserves divided by daily selling.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ T = \frac{\color{#fbbf24}{u}\,R_0}{s} \]</div>
+      <p>Not all reserves can be spent quickly. Much of the stock sits in bonds, and some must be kept for imports and debts. Only a usable share \(u\) counts.</p>
+    </div>
+  </div>
+  <div class="tl-math">\[ T = \frac{u\,R_0}{s} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>T</code><span>trading days until usable reserves are gone</span></div>
+    <div class="tl-eq-chip c2"><code>R₀</code><span>foreign reserves at the start</span></div>
+    <div class="tl-eq-chip c3"><code>u</code><span>share of reserves that can really be spent, 0 to 1</span></div>
+    <div class="tl-eq-chip c4"><code>s</code><span>net selling of your currency the bank must absorb each day</span></div>
+  </div>
+  <div class="tl-formula-parts">
+    <div class="tl-fp blue">
+      <div class="tl-fp-term">u·R₀</div>
+      <div class="tl-fp-name">The ammunition</div>
+      <div class="tl-fp-desc">Reserves you can actually sell. Fixed: you cannot print another country's money.</div>
+    </div>
+    <div class="tl-fp amber">
+      <div class="tl-fp-term">s</div>
+      <div class="tl-fp-name">The pressure</div>
+      <div class="tl-fp-desc">What the market sells each day. It grows when traders sense the end is near.</div>
+    </div>
+    <div class="tl-fp purple">
+      <div class="tl-fp-term">T</div>
+      <div class="tl-fp-name">The clock</div>
+      <div class="tl-fp-desc">Days the line can hold if nothing else changes.</div>
+    </div>
+  </div>
+  <p>
+    On the strong side the sign flips. The bank sells its own currency and buys foreign assets, so its holdings
+    <em>grow</em>:
+  </p>
+  <div class="tl-math">\[ B_t = B_0 + s \times t \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>Bₜ</code><span>the central bank's foreign assets after t days</span></div>
+    <div class="tl-eq-chip c2"><code>B₀</code><span>foreign assets at the start</span></div>
+    <div class="tl-eq-chip c4"><code>s × t</code><span>foreign currency bought so far, paid for with newly created money</span></div>
+  </div>
+  <p>
+    Nothing in that line reaches zero. The limits are softer: the risk of a loss on a huge foreign portfolio, and the
+    politics of holding it.
+  </p>
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>Bailing out a boat with a bucket of sweets you can't replace: count the sweets, count how many you hand out a day, and you know the day you run out. Handing out drawings you can make yourself: you never run out, you just end up with a very big pile of whatever people gave you in return.</p>
+  </div>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">Reserves-burn simulator: the weak-side clock against the strong-side floor</div>
+    <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of a central bank's foreign reserves over 250 trading days. A red line shows a weak-side defence: reserves fall in a straight line and hit zero on the run-out day. A green line shows a strong-side floor: reserves rise in a straight line and leave the top of the chart.">
+      <line x1="70" y1="30" x2="70" y2="260" style="stroke:var(--border)"/>
+      <line x1="70" y1="260" x2="610" y2="260" style="stroke:var(--border)"/>
+      <line x1="70" y1="145" x2="610" y2="145" style="stroke:var(--text3);stroke-dasharray:3,3"/>
+      <text id="fxi-y0" x="62" y="264" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">0</text>
+      <text id="fxi-y1" x="62" y="149" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">$100bn</text>
+      <text id="fxi-y2" x="62" y="34" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">$200bn</text>
+      <text x="70" y="276" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">0</text>
+      <text x="178" y="276" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">50</text>
+      <text x="286" y="276" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">100</text>
+      <text x="394" y="276" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">150</text>
+      <text x="502" y="276" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">200</text>
+      <text x="610" y="276" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">250</text>
+      <text x="340" y="294" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">trading days</text>
+      <line id="fxi-out-line" x1="124" y1="30" x2="124" y2="260" style="stroke:var(--red);stroke-dasharray:3,3;opacity:.6"/>
+      <path id="fxi-strong" d="M70,145 L124,30" style="stroke:var(--green);stroke-width:2.5;fill:none;stroke-linecap:round"/>
+      <path id="fxi-weak" d="M70,145 L124,260" style="stroke:var(--red);stroke-width:2.5;fill:none;stroke-linecap:round"/>
+      <circle id="fxi-out-dot" cx="124" cy="260" r="4" fill="var(--red)"/>
+      <text id="fxi-out-label" x="132" y="250" fill="var(--red)" font-size="11" font-family="'DM Mono',monospace">empty: day 25</text>
+      <text id="fxi-strong-label" x="132" y="42" fill="var(--green)" font-size="11" font-family="'DM Mono',monospace">strong side: keeps growing</text>
+    </svg>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Usable reserves</span><span class="tl-live" id="fxi-r-val">$100bn</span></div>
+        <input type="range" id="fxi-r" min="20" max="500" step="10" value="100">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Market pressure, per day</span><span class="tl-live" id="fxi-s-val">$4.0bn</span></div>
+        <input type="range" id="fxi-s" min="0.5" max="20" step="0.5" value="4">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Most the bank will spend, per day</span><span class="tl-live" id="fxi-d-val">$5.0bn</span></div>
+        <input type="range" id="fxi-d" min="0.5" max="20" step="0.5" value="5">
+      </div>
+    </div>
+    <div class="tl-readout">
+      Weak side: <b id="fxi-hold">the line holds</b>, and reserves last <b id="fxi-days">25</b> trading days
+    </div>
+    <div class="tl-readout">
+      Strong side: no run-out day. After 250 days the bank holds <b id="fxi-strong-out">$1,100bn</b>, <b id="fxi-strong-x">11.0</b>× where it started
+    </div>
+    <div class="tl-hint">Drag the pressure above the bank's daily limit and the line stops holding: the bank absorbs only part of the selling and the price falls anyway, while reserves still drain.</div>
+    <div class="tl-chart-caption">
+      Both lines use the same daily flow. On the weak side it empties the reserves on day \(R_0/s\). On the strong
+      side the same flow doubles them by that day, and there is no last day. A straight line is the kindest case:
+      in a real attack the pressure rises as the clock runs down.
+    </div>
+  </div>
+  <script>
+  (function(){
+    var r = document.getElementById('fxi-r'); if (!r) return;
+    var s = document.getElementById('fxi-s'), d = document.getElementById('fxi-d');
+    var $ = function(id){ return document.getElementById(id); };
+    var X0 = 70, X1 = 610, Y0 = 260, Y1 = 30, DAYS = 250;
+    function money(v){ return '$' + (Math.round(v * 10) / 10).toLocaleString('en-GB') + 'bn'; }
+    function update(){
+      var R = parseFloat(r.value), S = parseFloat(s.value), D = parseFloat(d.value);
+      var holds = D >= S;                 // the bank can absorb all the selling only if its daily limit covers it
+      var burn = Math.min(S, D);          // what actually leaves the reserves each day
+      var T = R / burn;                   // T = R0 / s
+      var yMax = 2 * R;
+      function px(t){ return X0 + (X1 - X0) * t / DAYS; }
+      function py(v){ return Y0 - (Y0 - Y1) * v / yMax; }
+      var tw = Math.min(T, DAYS);
+      $('fxi-weak').setAttribute('d', 'M' + px(0) + ',' + py(R) + ' L' + px(tw).toFixed(1) + ',' + py(R - burn * tw).toFixed(1));
+      // strong side absorbs the full market flow S: B_t = B_0 + S t, clipped at the top of the chart
+      var ts = Math.min(DAYS, (yMax - R) / S);
+      $('fxi-strong').setAttribute('d', 'M' + px(0) + ',' + py(R) + ' L' + px(ts).toFixed(1) + ',' + py(R + S * ts).toFixed(1));
+      var sx = Math.min(px(ts) + 8, 440);
+      $('fxi-strong-label').setAttribute('x', sx.toFixed(1));
+      var on = T <= DAYS;
+      $('fxi-out-line').style.display = on ? '' : 'none';
+      $('fxi-out-dot').style.display = on ? '' : 'none';
+      if (on) {
+        var x = px(T);
+        $('fxi-out-line').setAttribute('x1', x.toFixed(1)); $('fxi-out-line').setAttribute('x2', x.toFixed(1));
+        $('fxi-out-dot').setAttribute('cx', x.toFixed(1));
+        var right = x > 480;
+        $('fxi-out-label').setAttribute('x', (right ? x - 8 : x + 8).toFixed(1));
+        $('fxi-out-label').setAttribute('text-anchor', right ? 'end' : 'start');
+        $('fxi-out-label').textContent = 'empty: day ' + (Math.round(T * 10) / 10);
+      } else {
+        $('fxi-out-label').setAttribute('x', 600); $('fxi-out-label').setAttribute('text-anchor', 'end');
+        $('fxi-out-label').textContent = 'lasts beyond a year';
+      }
+      $('fxi-y1').textContent = money(R); $('fxi-y2').textContent = money(2 * R);
+      $('fxi-r-val').textContent = money(R); $('fxi-s-val').textContent = '$' + S.toFixed(1) + 'bn'; $('fxi-d-val').textContent = '$' + D.toFixed(1) + 'bn';
+      $('fxi-hold').textContent = holds ? 'the line holds' : 'the line does NOT hold (pressure exceeds the daily limit)';
+      $('fxi-days').textContent = (Math.round(T * 10) / 10).toString();
+      var B = R + S * DAYS;
+      $('fxi-strong-out').textContent = money(B);
+      $('fxi-strong-x').textContent = (B / R).toFixed(1);
+    }
+    [r, s, d].forEach(function(el){ el.addEventListener('input', update); });
+    update();
+  })();
+  </script>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧪</div>
+    <div class="tl-box-label">Try it yourself</div>
+    <h3>Put Japan's 2022 numbers through the formula</h3>
+    <div class="tl-predict" data-answer="60" data-tol="3" data-unit=" days">
+      <div class="tl-predict-q"><strong>Predict first.</strong> Japan held roughly $1,200 billion of foreign reserves in 2022. On 22 September it spent about $20 billion in one day. If every dollar were usable and it spent that much every day, how many trading days would the reserves last? Lock in a guess, then read on.</div>
+      <div class="tl-predict-reveal"><p><strong>60 days.</strong> \(T = 1{,}200 / 20 = 60\), about three months of trading days. Large, but not endless, and that is the generous case.</p></div>
+    </div>
+    <p>
+      The real figure: Japan's Ministry of Finance reported ¥2.8382 trillion of yen-buying on 22 September 2022. At
+      about 143 yen per dollar that is \(2{,}838.2 / 143 \approx \$19.8\) billion, call it $20 billion.
+    </p>
+    <p style="margin-bottom:0">
+      Now suppose only a tenth of the reserves were held as cash-like deposits, with the rest in bonds that must be
+      sold first. Then \(u = 0.1\) and \(T = 0.1 \times 1{,}200 / 20 = 6\) days at that pace before bond sales begin.
+      The stock looks enormous, and the part that can be thrown at the market in a hurry is much smaller. Set the
+      simulator to $120bn and $20bn a day to see it.
+    </p>
+  </div>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same calculation, less help each round</div>
+    <p>Run-out time \(T = uR_0/s\) on the weak side, and holdings \(B_t = B_0 + s \times t\) on the strong side. Amounts in billions.</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>Reserves \(R_0 = 60\), usable share \(u = 0.5\), daily selling \(s = 3\). Usable reserves are \(0.5 \times 60 = 30\). The defence lasts \(30 / 3 =\) <span class="tl-blank" data-answer="10" data-tol="0.05"></span> days.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · new inputs, more left to you</h4>
+      <p>\(R_0 = 250\), \(u = 0.4\), \(s = 8\). Usable reserves are <span class="tl-blank" data-answer="100" data-tol="0.5"></span>, so \(T =\) <span class="tl-blank" data-answer="12.5" data-tol="0.06"></span> days.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own, the strong side</h4>
+      <p>A central bank holding \(B_0 = 300\) of foreign assets caps its currency by buying \(s = 2\) a day for 250 days. It buys <span class="tl-blank" data-answer="500" data-tol="1"></span> in total and ends with \(B_t =\) <span class="tl-blank" data-answer="800" data-tol="1"></span>. It never ran out of anything.</p>
+    </div>
+  </div>
+
+  <h3>Why you cannot simply fix the rate: the impossible trinity</h3>
+  <p>
+    A country would like three things: a fixed exchange rate, money free to move across its border, and its own
+    interest-rate policy. It can have any two. If money moves freely and the rate is fixed, investors shift funds
+    towards whichever country pays more, so the home interest rate has to follow the anchor country's
+    (<a href="interest-rate-parity.html">interest rate parity</a> shows why). This is the <strong>impossible
+    trinity</strong>, or trilemma. Intervention is the attempt to keep a little of the third thing while holding the
+    other two. Sterilising makes the conflict worse: it stops the rate change that would have defended the currency.
+  </p>
+  <h3>Pegs, bands and floors</h3>
+  <p>
+    The promises differ in how much they give away. A <strong>peg</strong> fixes one rate. A <strong>band</strong>
+    lets the rate move within limits around a central rate, and commits the bank to trade at the edges. A
+    <strong>floor</strong> or cap defends one side only. The more precise the promise, the clearer the target it
+    gives the market, and the more intervention it can demand.
+  </p>
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>It actually happened: Black Wednesday, 1992</h2>
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>Reserves, then interest rates, then the exit, all in one day</h3>
+    <p>
+      The UK joined Europe's Exchange Rate Mechanism (ERM) on 8 October 1990 with a central rate of 2.95 Deutsche
+      Marks to the pound and a 6% band either side. That put the floor at about DM 2.78, and the UK was committed to
+      defending it.
+    </p>
+    <p>
+      By 1992 the anchor was pulling the wrong way. Germany had raised interest rates to contain the inflation that
+      followed reunification. Britain was in recession and needed lower rates, but a fixed rate with free capital
+      meant it had to keep its own rates near Germany's.
+    </p>
+    <p>
+      On Wednesday 16 September 1992 the pound sat on its floor from the open. The Bank of England bought pounds
+      with reserves through the morning. The selling did not slow, so the government raised the official interest
+      rate from 10% to 12%. In the afternoon it announced a second rise, to 15%, for the next day. The pound still
+      did not lift.
+    </p>
+    <p style="margin-bottom:0">
+      That evening the Chancellor, Norman Lamont, announced that the UK was suspending its membership of the ERM.
+      The rise to 15% was cancelled before it took effect, and the next day rates were back at 10%. Within a month
+      the pound was trading more than 10% below its old floor. The Treasury later put the cost of the reserves sold
+      that summer at about £3.3 billion.
+    </p>
+  </div>
+  <div class="tl-chain">
+    <div class="tl-chain-link shock"><b>Shock</b>German rates stay high after reunification while Britain is in recession</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>The trinity</b>Fixed rate plus free capital: UK rates cannot fall, and the market doubts they can stay up</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson · T = uR₀/s</b>Selling pressure jumps, so the days of reserves left collapse</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>Last tools</b>10% to 12%, then 15% announced: not believed in a recession</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>ERM membership suspended the same evening; the pound falls through its floor</div>
+  </div>
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Where the textbook version breaks</div>
+    <h3>The clock does not run at a steady pace</h3>
+    <p style="margin-bottom:0">
+      \(T = uR_0/s\) treats \(s\) as fixed. In a real attack it is not. Everyone can see the reserves falling, and
+      nobody wants to be the last holder of a currency about to drop, so selling accelerates as the end comes into
+      view. Krugman (1979) showed that the attack comes <em>before</em> reserves reach zero and takes what is left
+      in one go. The promised 15% failed for a related reason: nobody believed Britain would hold such rates in a recession.
+    </p>
+  </div>
+  <p>
+    The mirror image is Switzerland. On 6 September 2011 the Swiss National Bank said it would not let the euro fall
+    below 1.20 francs and would buy foreign currency "in unlimited quantities". It could, because it was selling
+    francs. The floor held for more than three years, while the bank's foreign holdings grew to roughly 500 billion
+    francs. It ended on 15 January 2015 by choice, not exhaustion. The <a href="fx-market-basics.html">FX basics</a> and
+    <a href="leverage-margin-order-types.html">leverage</a> lessons describe that exit day.
+  </p>
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>Britain promised to buy every pound anyone wanted to sell, at a fixed price, using a pot of German money. Traders could see the pot emptying, so they all rushed to sell before it ran out, which emptied it faster. By the evening Britain stopped buying.</p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>Does it work, and how practitioners read it</h2>
+  <p>
+    The old view, from a 1983 report for the G7 governments, was that sterilised intervention has small and
+    short-lived effects. Later work with better data is kinder, with conditions attached.
+  </p>
+  <p>
+    The largest study is Fratzscher, Gloede, Menkhoff, Sarno and Stöhr (2019), using confidential daily data from 33
+    countries for 1995 to 2011. They found intervention "widely used and an effective policy tool, with a success rate
+    in excess of 80 percent under some criteria". Read the criteria. It worked well at <em>smoothing</em> the path of
+    a rate and at stabilising rates inside narrow bands. <em>Moving the level</em> of a floating currency needed large
+    volumes, and intervention that was made public and backed by official communication.
+  </p>
+  <p>
+    The Plaza Accord fits. On 22 September 1985 five governments announced together that they wanted the dollar lower,
+    and it fell a long way. But the dollar had already peaked that February and US interest rates were falling. The
+    intervention pushed in the direction policy was already going. When it pushes <em>against</em> the interest-rate
+    gap, the usual result is a level shift that lasts days to weeks and a trend that then resumes.
+  </p>
+  <h3>Detecting it after the fact</h3>
+  <p>
+    Japan does not always confirm on the day. Two sources settle it. The Ministry of Finance publishes the
+    <strong>total for each month</strong> at the month's end, and the day-by-day amounts each quarter. Sooner than
+    that, the Bank of Japan's daily projection of banks' deposits with it gives the size away: yen bought from the
+    market drains those deposits two business days later, so a gap of trillions of yen against what money-market
+    brokers expected is the intervention.
+  </p>
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario</div>
+    <h3>You are long dollar-yen and the warnings are getting louder</h3>
+    <p style="margin-bottom:0">
+      You hold dollars against yen because US rates are far above Japan's. The pair has risen for weeks, the finance
+      minister has moved from "watching" to "all options", and a rate check has been reported. None of that tells you
+      the day. What it tells you is the shape of the risk: a drop of about five yen within the hour, as on
+      22 September 2022 (from 145.90) and 29 April 2024 (from above 160). A stop-loss order will be filled well below
+      its level in a move like that. The practical response is smaller size, not a cleverer stop. And it is not a
+      signal to bet the other way: the rate gap that built the trend is still there the next morning.
+    </p>
+  </div>
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Four ways to misread intervention</h3>
+    <p><strong>"Huge reserves mean they can hold any level."</strong> Reserves set how long, not whether. Check the usable share and the daily pace.</p>
+    <p><strong>Treating the two directions as the same.</strong> A floor under a foreign currency, defended by printing, is far more credible than a floor under your own, defended with reserves.</p>
+    <p><strong>Listening to the wrong official.</strong> In Japan the decision belongs to the Ministry of Finance, not the central bank.</p>
+    <p style="margin-bottom:0"><strong>Reading the first bounce as the turn.</strong> The day-one move is the easy part. Whether it lasts depends on whether interest-rate policy moves the same way.</p>
+  </div>
+
+  <div class="tl-drill" data-date="2022-09-22">
+    <div class="tl-drill-label">Scenario drill · 22 September 2022</div>
+    <h3>Japan has just bought yen for the first time since 1998</h3>
+    <p>Yesterday the US Federal Reserve raised its policy rate by 0.75 points to a range of 3.00% to 3.25%. This morning the Bank of Japan left its rate at −0.1%. Dollar-yen rose to 145.90. In the Tokyo afternoon the Ministry of Finance confirmed it had intervened, and the pair fell about five yen within the hour. You have no position. What do you expect over the next month?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">The top is in. The government has drawn its line, so sell dollars for yen and hold.<div class="tl-drill-why">Nothing that drove the rise has changed: the rate gap widened by another 0.75 points yesterday and the Bank of Japan confirmed its stance this morning. Sterilised yen-buying against that gap can move the level, not the trend.</div></li>
+      <li data-verdict="bad">Intervention never works. Buy dollars straight back at full size.<div class="tl-drill-why">The direction may prove right, but the ministry has just shown it will act near here, and each repeat is a multi-yen drop within minutes. Full size into that risk is how a correct view loses money.</div></li>
+      <li data-verdict="good">The level has shifted but the trend's cause is intact. Expect the pair to grind back, with further intervention risk near the old high, and size anything small.<div class="tl-drill-why">This matches the evidence: effects on the level for days to weeks, no reversal while rate differentials still point the same way. The lasting turn needs a change in policy or data.</div></li>
+      <li data-verdict="ok">Stand aside until the interest-rate picture changes.<div class="tl-drill-why">A sound choice. You give up the grind back, but you avoid being caught by the next round.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The ministry later reported ¥2.8382 trillion spent that day. Dollar-yen was back above 145.90 within about three weeks and reached 151.95 on 21 October, when Japan intervened again with ¥5.6202 trillion, and a further ¥729.6 billion on 24 October. The trend turned in November, after US inflation data on 10 November came in below forecasts, and went further when the Bank of Japan widened its bond-yield band on 20 December 2022. Japan was back in April and May 2024, spending ¥9.7885 trillion.</p><p class="tl-drill-sources">Sources: <a href="https://www.mof.go.jp/english/policy/international_policy/reference/feio/index.html">Ministry of Finance Japan, Foreign Exchange Intervention Operations</a> (monthly and quarterly releases); Federal Reserve, FOMC statement, 21 September 2022; Bank of Japan, Statements on Monetary Policy, 22 September and 20 December 2022.</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>Key Takeaways</h2>
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Know who decides.</strong> Japan: the Ministry of Finance. United States: the Treasury with the Fed. Euro area: the ECB.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The two sides are not equal.</strong> Weak-side defence spends reserves and has a clock, \(T = uR_0/s\). Strong-side defence spends money the bank can create.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Sterilised means policy is unchanged.</strong> It then relies on signalling, portfolio balance and shaking out one-sided positions.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Effective is not the same as trend-reversing.</strong> The 33-country evidence is strong for smoothing and narrow bands. Moving a floating rate's level took large, public, well-communicated action.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The warning ladder gives distance, not timing.</strong> Treat rising rhetoric as a reason to cut size.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Reserves do not beat an interest-rate gap.</strong> Britain in 1992 ran out of credibility in a day. Japan in 2022 bought three weeks. The trend changes when policy or data does.</span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>Self-test</h2>
+  <details class="tl-quiz">
+    <summary>Q1. A central bank has $80 billion of reserves, of which half is usable, and must absorb $5 billion of selling a day. How long can it hold?</summary>
+    <div class="tl-answer">\(T = uR_0/s = 0.5 \times 80 / 5 = 8\) trading days, if the selling does not speed up. In practice it speeds up as the stock falls, so the true answer is shorter.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. Why could Switzerland hold its 1.20 floor for over three years when Britain could not hold its floor for a day?</summary>
+    <div class="tl-answer">Different sides. Switzerland was holding its own currency <em>down</em>, which means selling francs it can create without limit. Britain was holding its currency <em>up</em>, which means spending a finite stock of foreign reserves. The Swiss limit was willingness to carry a growing balance sheet, and the floor ended by choice.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. A central bank sells 12 of reserves against a monetary base of 200 and does nothing else. By what percentage does the base change, and what is this kind of intervention called?</summary>
+    <div class="tl-answer">The base falls by \(12/200 = 6\%\). This is unsterilised intervention: it tightens money as well as supporting the currency. To sterilise it, the bank would buy 12 of domestic bonds and return the base to 200.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. Fratzscher and co-authors report a success rate above 80%. Does that mean intervention usually reverses a currency trend?</summary>
+    <div class="tl-answer">No. The figure is "under some criteria", and the strongest results are for smoothing the path and for stabilising rates inside narrow bands. For moving the level in a flexible regime they found conditions: large volumes, and intervention made public and supported by communication.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q5. Japan's Ministry of Finance says nothing on the day of a sharp yen jump. Where do you look to confirm intervention?</summary>
+    <div class="tl-answer">First, the Bank of Japan's projection of banks' current-account deposits for the settlement date two business days later: a shortfall of trillions of yen against brokers' forecasts gives the size. Then the ministry's month-end total, and the quarterly release for the exact days.</div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>Lucio Sarno and Mark P. Taylor, <em>"Official Intervention in the Foreign Exchange Market: Is It Effective and, If So, How Does It Work?"</em>, Journal of Economic Literature 39(3), 2001 — the standard survey of the channels and the evidence.</li>
+    <li>Kathryn M. Dominguez and Jeffrey A. Frankel, <em>Does Foreign Exchange Intervention Work?</em>, Institute for International Economics, 1993 — the case that 1980s intervention had measurable effects.</li>
+    <li>Marcel Fratzscher, Oliver Gloede, Lukas Menkhoff, Lucio Sarno and Tobias Stöhr, <em>"When Is Foreign Exchange Intervention Effective? Evidence from 33 Countries"</em>, American Economic Journal: Macroeconomics 11(1), 2019 — the largest study using actual daily intervention data.</li>
+    <li>Paul Krugman, <em>"A Model of Balance-of-Payments Crises"</em>, Journal of Money, Credit and Banking 11(3), 1979 — why a peg is attacked before the reserves run out.</li>
+    <li>Ministry of Finance Japan, <a href="https://www.mof.go.jp/english/policy/international_policy/reference/feio/index.html"><em>Foreign Exchange Intervention Operations</em></a> — the official monthly totals and quarterly daily amounts.</li>
+    <li>Federal Reserve Bank of New York, <a href="https://www.newyorkfed.org/aboutthefed/fedpoint/fed44.html"><em>U.S. Foreign Exchange Intervention</em></a> — who decides and who executes there.</li>
+    <li>Swiss National Bank, <a href="https://www.snb.ch/en/publications/communication/press-releases/2011/pre_20110906"><em>"Swiss National Bank sets minimum exchange rate at CHF 1.20 per euro"</em></a>, press release, 6 September 2011 — the "unlimited quantities" statement in full.</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="central-bank-policy.html">Central Bank Policy</a> <span>· how the money supply and short rates are set</span></li>
+        <li><a href="interest-rate-parity.html">Interest Rate Parity</a> <span>· why a fixed rate ties your interest rates to someone else's</span></li>
+        <li><a href="balance-of-payments-terms-of-trade.html">Balance of Payments &amp; Terms of Trade</a> <span>· where reserves come from</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="cross-currency-basis.html">The Cross-Currency Basis</a> <span>· what dollars cost when everyone needs them at once</span></li>
+        <li><a href="carry-trade.html">The Carry Trade</a> <span>· the position most exposed to a surprise intervention</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> intervention is the one event that can move a major currency several percent in minutes with nothing on the calendar. Knowing which side has a clock tells you how seriously to take a line in the sand.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="positioning-cot-report.html">← Positioning &amp; the COT Report</a>
+    <a href="../hub.html">Theory Lab hub</a>
+    <a href="cross-currency-basis.html">The Cross-Currency Basis →</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '\u2713 Simple mode on' : "\ud83e\uddd2 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+</body>
+</html>

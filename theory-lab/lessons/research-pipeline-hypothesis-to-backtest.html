@@ -123,26 +123,24 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  Every quantitative strategy that ever gets traded starts as an idea, and every idea eventually has
-  to answer the same question: does this actually work on data it hasn't seen, under costs that are
-  real? The gap between those two points — "I have an idea" and "here is honest evidence" — is where
-  almost all of the damage in quantitative research happens, and it happens quietly. A researcher
-  rarely sets out to fool themselves. Far more often, a perfectly reasonable-sounding sequence of
-  steps — try a rule, tune it a little, try a slightly different version, tune that too, report the
-  best one — turns an idea with no real edge into a backtest that looks fantastic, entirely by
-  accident. This lesson is about the sequence of steps that keeps that from happening: not a specific
-  strategy, not a piece of math to memorize, but an <strong>order of operations</strong> for research
-  itself. Get the order right and a null result stays a visible null result. Get it wrong — even with
-  every individual step done "correctly" in isolation — and noise reliably disguises itself as signal.
+  Every traded strategy starts as an idea, and every idea has to answer the same question: does this
+  work on data it hasn't seen, under real costs? The gap between "I have an idea" and "here is honest
+  evidence" is where almost all of the damage in quantitative research happens, and it happens quietly.
+  A researcher rarely sets out to fool themselves. Far more often a reasonable-sounding sequence — try
+  a rule, tune it a little, try a slightly different version, tune that too, report the best one —
+  turns an idea with no real edge into a backtest that looks fantastic, entirely by accident. This
+  lesson is an <strong>order of operations</strong> for research itself, not a specific strategy or a
+  piece of math to memorize. Get the order right and a null result stays a visible null result. Get it
+  wrong — even with every individual step done "correctly" in isolation — and noise reliably disguises
+  itself as signal.
   </p>
   <p>
-  This lesson is deliberately light on new formulas. Most of the hard mathematics it leans on already
-  has its own lesson elsewhere in this Theory Lab — <a href="walk-forward-purged-cv.html">Walk-Forward
+  It is deliberately light on new formulas. The hard mathematics has its own lessons —
+  <a href="walk-forward-purged-cv.html">Walk-Forward
   &amp; Purged Cross-Validation</a> for the out-of-sample mechanics, <a href="sharpe-family-deflated.html">the
   Deflated Sharpe Ratio</a> and <a href="multiple-testing.html">Multiple Testing</a> for what happens
-  when many variations get tried. What this lesson adds is the connective tissue: <em>where</em> each
-  of those tools belongs in the sequence, and why doing them out of order defeats the purpose of doing
-  them at all.
+  when many variations get tried. What this lesson adds is <em>where</em> each of those tools belongs
+  in the sequence, and why doing them out of order defeats the purpose.
   </p>
 
   <div class="tl-box intuition">
@@ -150,19 +148,15 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A locksmith who tries every key before deciding which lock it "fits"</h3>
     <p>
-    Imagine someone hands you a lock and a bag of a thousand keys, and asks you to find the key that
-    opens it. You try key after key. Eventually, on attempt 640, one of them turns. Have you learned
-    that key 640 is "the" key to that lock — some special, meaningful pairing? Not really. Given a
-    big enough bag of keys, <em>something</em> was always going to turn eventually, purely from trying
-    enough of them — that's just what a large search does, whether or not any key was actually cut for
-    that lock. A disciplined locksmith works the other way around: they look at the lock first, reason
-    about what kind of key it's built to accept, and try a specific, motivated guess — and if that
-    doesn't work, they say so plainly rather than quietly reaching for key 641, 642, 643… and reporting
-    only the one that eventually clicked. The research pipeline in this lesson is the disciplined
-    locksmith's process, applied to trading ideas: reason about the mechanism first, test the plainest
-    version of it honestly, and if you do end up trying many variations, say how many you tried and
-    correct for it — rather than presenting the one key that happened to turn as if it were the only
-    key you ever tried.
+    Someone hands you a lock and a bag of a thousand keys. You try key after key, and on attempt 640
+    one of them turns. Have you learned that key 640 is "the" key to that lock? Not really. Given a
+    big enough bag, <em>something</em> was always going to turn eventually, whether or not any key was
+    cut for that lock. A disciplined locksmith works the other way around: they look at the lock first,
+    reason about what kind of key it's built to accept, and try a specific, motivated guess — and if
+    that doesn't work, they say so plainly rather than quietly reaching for key 641, 642, 643… and
+    reporting only the one that clicked. The research pipeline is that process applied to trading
+    ideas: reason about the mechanism first, test the plainest version honestly, and if you do try
+    many variations, say how many and correct for it.
     </p>
   </div>
 
@@ -194,11 +188,10 @@
   </div>
 
   <p>
-  The pipeline has five stages. Each one exists to close a specific way the previous stages can
-  quietly mislead. Doing them out of order — especially skipping straight to "add complexity" before
-  the minimal version has been honestly measured, or skipping straight to "validate" without ever
-  pre-registering what a pass or fail looks like — is the single most common way a research process
-  degrades into curve-fitting without anyone involved intending it to.
+  The pipeline has five stages. Each one closes a specific way the previous stages can quietly
+  mislead. Doing them out of order — especially adding complexity before the minimal version has been
+  honestly measured, or validating without ever pre-registering what a pass or fail looks like — is
+  the single most common way a research process degrades into curve-fitting without anyone intending it.
   </p>
 
   <div class="tl-steps">
@@ -211,17 +204,16 @@
         structural constraint, or persistent incentive would produce it. "Central banks defend a
         stated inflation target, so a widening gap between policy rate and target creates a
         directional pressure on the currency" is a mechanism. "This 14-day moving-average crossover
-        made money in the data I looked at" is not a mechanism — it's a pattern, and a pattern found
-        by first looking at the data and then explaining it afterward is exactly backwards. The
-        distinction matters because a mechanism-first hypothesis is falsifiable in a meaningful way
-        (the mechanism can plausibly stop holding, or fail to show up, and that's informative) while a
-        pattern-first "hypothesis" is really just a description of the specific historical sample it
-        was read off of, dressed up as a prediction about the future.
+        made money in the data I looked at" is a pattern, and explaining it afterward is exactly
+        backwards. A mechanism-first hypothesis is falsifiable in a meaningful way (the mechanism can
+        plausibly stop holding, or fail to show up, and that's informative). A pattern-first
+        "hypothesis" is just a description of the historical sample it was read off, dressed up as a
+        prediction about the future.
         </p>
 
         <div class="tl-eli5">
           <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Explaining why you think a specific team will win a game before watching any games this season — based on real facts like their roster or coaching — is a mechanism. Watching the whole season first, then pointing at whichever team won and saying "I always thought they'd do well," is not — it's just describing what already happened and dressing it up as a prediction.</p>
+          <p>Saying why you think a team will win before watching any games this season — based on real facts like their roster or coaching — is a mechanism. Watching the whole season first, then pointing at the winner and saying "I always thought they'd do well," is just describing what already happened and dressing it up as a prediction.</p>
         </div>
       </div>
     </div>
@@ -230,20 +222,19 @@
       <div class="tl-step-body">
         <h4>The minimal-degrees-of-freedom first test</h4>
         <p>
-        Once the mechanism is stated, build the plainest possible rule that expresses it — ideally a
-        bare sign or zero-crossing rule with no lookback window to choose, no threshold to calibrate,
-        no smoothing constant to pick. A rule with zero free parameters is close to impossible to
-        overfit, for a simple reason: overfitting means tuning a parameter until it flatters a specific
-        historical sample, and there is nothing here to tune. Measure this version's raw performance
-        — return, Sharpe, drawdown, whatever the honest headline numbers are — <em>before</em> adding
-        anything. This number is the baseline every later, more complicated version has to beat, and it
-        is the cleanest signal available for whether the underlying mechanism has any real content at
-        all.
+        Once the mechanism is stated, build the plainest rule that expresses it — ideally a bare sign
+        or zero-crossing rule with no lookback window to choose, no threshold to calibrate, no
+        smoothing constant to pick. A rule with zero free parameters is close to impossible to
+        overfit: overfitting means tuning a parameter until it flatters a specific historical sample,
+        and there is nothing here to tune. Measure its raw performance — return, Sharpe, drawdown,
+        whatever the honest headline numbers are — <em>before</em> adding anything. This number is the
+        baseline every later, more complicated version has to beat, and the cleanest signal of whether
+        the mechanism has any real content at all.
         </p>
 
         <div class="tl-eli5">
           <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Testing the plainest possible version of an idea first is like tasting a soup with just the one ingredient you think matters, before throwing in a dozen spices. If the plain version already tastes like something, that's a real, honest signal. If you throw in the spices first, you'll never know whether the soup is good because of your original idea or because of everything you added on top to save it.</p>
+          <p>Testing the plainest version of an idea first is like tasting a soup with just the one ingredient you think matters, before throwing in a dozen spices. If the plain version already tastes like something, that's an honest signal. Throw in the spices first and you'll never know whether the soup is good because of your idea or because of everything you added to save it.</p>
         </div>
       </div>
     </div>
@@ -253,18 +244,17 @@
         <h4>Add complexity deliberately, one parameter at a time</h4>
         <p>
         Only after the zero-parameter baseline is measured and recorded does it make sense to add a
-        lookback length, an entry threshold, a filter, a position-sizing rule. Each parameter added is
-        a deliberate purchase: it buys the possibility of a better fit to the specific sample being
-        tested, and it buys, in the exact same transaction, a fresh chance of that fit being noise
-        rather than signal. This isn't a reason never to add parameters — most usable strategies need a
-        few — but it is a reason to add them slowly, to record what each one changes relative to the
-        baseline, and to keep an honest running count of how many were tried. That count becomes the
-        input to the multiple-testing correction in Stage 4.
+        lookback length, an entry threshold, a filter, a position-sizing rule. Each parameter is a
+        deliberate purchase: it buys the possibility of a better fit to the sample being tested and,
+        in the same transaction, a fresh chance of that fit being noise. This isn't a reason never to
+        add parameters — most usable strategies need a few — but it is a reason to add them slowly,
+        record what each one changes relative to the baseline, and keep an honest running count of how
+        many were tried. That count becomes the input to the multiple-testing correction in Stage 4.
         </p>
 
         <div class="tl-eli5">
           <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Every extra spice you add to that soup while trying to improve it is a trade: it might genuinely improve the flavor, or it might just be masking a bland base by accident, and you won't know which until later. Keeping count of every spice you tried — even the ones you dumped back out — matters, because "I tried 20 spice combinations and picked the best-tasting one" is a much weaker claim than "the first spice I tried worked."</p>
+          <p>Every extra spice is a trade: it might genuinely improve the flavor, or it might just mask a bland base by accident, and you won't know which until later. Keep count of every spice you tried — even the ones you dumped back out — because "I tried 20 spice combinations and picked the best-tasting one" is a much weaker claim than "the first spice I tried worked."</p>
         </div>
       </div>
     </div>
@@ -273,22 +263,21 @@
       <div class="tl-step-body">
         <h4>True out-of-sample validation, with realistic costs</h4>
         <p>
-        Split the data chronologically into a period the rule was built and tuned on, and a period it
-        never touched during development — then measure performance only on the untouched period, with
-        realistic transaction costs and slippage included, not a frictionless fill. This is the
-        subject of <a href="walk-forward-purged-cv.html">Walk-Forward &amp; Purged Cross-Validation</a>
-        in full: a plain chronological split date is necessary but not sufficient, because features and
-        labels built from rolling windows can still straddle the boundary and leak test-period
-        information backward into training even when the split date itself looks clean. This step is
-        also exactly where a best-of-many-variations result needs the correction covered in
-        <a href="sharpe-family-deflated.html">the Deflated Sharpe Ratio</a> lesson — a Sharpe ratio that
-        is the survivor of \(N\) tried variations has to clear a chance-expected ceiling that rises with
-        \(N\), not the much lower bar of "is it above zero."
+        Split the data chronologically into a period the rule was built and tuned on and a period it
+        never touched during development, then measure performance only on the untouched period, with
+        realistic transaction costs and slippage included, not a frictionless fill. A plain
+        chronological split date is necessary but not sufficient: features and labels built from
+        rolling windows can still straddle the boundary and leak test-period information backward into
+        training (the subject of <a href="walk-forward-purged-cv.html">Walk-Forward &amp; Purged
+        Cross-Validation</a>). This is also where a best-of-many-variations result needs the correction
+        covered in <a href="sharpe-family-deflated.html">the Deflated Sharpe Ratio</a> lesson — a
+        Sharpe ratio that is the survivor of \(N\) tried variations has to clear a chance-expected
+        ceiling that rises with \(N\), not the much lower bar of "is it above zero."
         </p>
 
         <div class="tl-eli5">
           <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>This is like a chef finally serving the dish to someone who never watched it being cooked, using ingredients bought after the tasting was locked in — no sneaking a taste and then quietly re-seasoning based on what they say. If the tasting happens on ingredients the chef already peeked at while cooking, it's not really a fair test anymore.</p>
+          <p>This is like a chef serving the dish to someone who never watched it being cooked, using ingredients bought after the tasting was locked in — no sneaking a taste and quietly re-seasoning based on what they say. If the tasting happens on ingredients the chef already peeked at while cooking, it's not a fair test anymore.</p>
         </div>
       </div>
     </div>
@@ -298,20 +287,19 @@
         <h4>Pre-registration — say what "worked" and "didn't work" mean, before running the test</h4>
         <p>
         Before the out-of-sample test is run, write down, concretely, what result counts as the
-        hypothesis being supported and what result counts as it failing — a specific OOS Sharpe range,
-        a minimum trade count, a maximum acceptable drawdown, whatever the honest bar is for this idea.
-        This has to happen <em>before</em> the number comes back. A researcher who only decides after
-        seeing an OOS Sharpe of 0.3 that "well, 0.3 is actually pretty good for this asset class" has
-        just re-narrated a marginal or null result into a maybe, using knowledge that didn't exist when
-        the bar should have been set. Pre-registration is what keeps a null result a null result — it
-        removes the wiggle room that turns "this didn't clear the bar" into "this is promising and
-        needs a bit more tuning," which quietly restarts Stage 3 with the OOS data now contaminated as
-        a second round of in-sample tuning.
+        hypothesis being supported and what counts as it failing — a specific OOS Sharpe range, a
+        minimum trade count, a maximum acceptable drawdown, whatever the honest bar is for this idea.
+        A researcher who only decides after seeing an OOS Sharpe of 0.3 that "well, 0.3 is actually
+        pretty good for this asset class" has re-narrated a marginal or null result into a maybe,
+        using knowledge that didn't exist when the bar should have been set. Pre-registration removes
+        the wiggle room that turns "this didn't clear the bar" into "this is promising and needs a bit
+        more tuning," which quietly restarts Stage 3 with the OOS data now contaminated as a second
+        round of in-sample tuning.
         </p>
 
         <div class="tl-eli5">
           <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Deciding what counts as "this dish is good enough to serve" before you ever taste the final version is what stops you from tasting something mediocre and quietly telling yourself "actually, that's pretty good for a first try." Writing the bar down in advance is the only thing standing between an honest "this didn't work" and a comfortable excuse.</p>
+          <p>Deciding what counts as "good enough to serve" before you taste the final dish is what stops you from tasting something mediocre and telling yourself "actually, that's pretty good for a first try." The bar written down in advance is the only thing standing between an honest "this didn't work" and a comfortable excuse.</p>
         </div>
       </div>
     </div>
@@ -412,20 +400,19 @@
     <p>
     <strong>Stage 2 — minimal test.</strong> The bare rule: go long the currency with the higher
     policy rate whenever the differential is positive, flat otherwise — no lookback, no threshold on
-    "how much higher," no position sizing beyond a fixed unit. Measured honestly over the full sample
-    with round-trip costs included, suppose this returns a raw annualized Sharpe of 0.35 with 40
-    holding periods. That number, however modest, is now the baseline every more complex version must
-    beat — and its very modesty is informative: a mechanism with a real, if small, edge in this
-    minimal form is a different animal from one that shows nothing until a dozen parameters are
-    tuned into it.
+    "how much higher," no position sizing beyond a fixed unit. Measured over the full sample with
+    round-trip costs included, suppose this returns a raw annualized Sharpe of 0.35 with 40
+    holding periods. That number is now the baseline, and its modesty is informative: a mechanism
+    with a real, if small, edge in this minimal form is a different animal from one that shows
+    nothing until a dozen parameters are tuned into it.
     </p>
     <p>
     <strong>Stage 3 — add complexity, tracked.</strong> A researcher adds one filter — only take the
     trade when the differential exceeds 50bp, rather than any positive value — and records this as
     trial 2 of a running count. Sharpe improves to 0.52. A second filter — skip trades during the
-    top decile of realized volatility — is trial 3; Sharpe improves again to 0.61. Both changes are
-    logged, including the ones that were tried and discarded along the way (an under-counted \(N\) is
-    exactly the failure the Deflated Sharpe Ratio lesson warns about).
+    top decile of realized volatility — is trial 3; Sharpe improves again to 0.61. Every attempt is
+    logged, including any tried and discarded along the way (an under-counted \(N\) is the failure
+    the Deflated Sharpe Ratio lesson warns about).
     </p>
     <p>
     <strong>Stage 4 — out-of-sample, real costs.</strong> The final three-part version (basic
@@ -440,10 +427,9 @@
     <strong>Stage 5 — the pre-registered verdict.</strong> Because the bar was set in advance — say,
     "OOS Sharpe above 0.30 with at least 30 trades counts as supported; below that, or fewer trades,
     counts as not supported, regardless of how the in-sample number looked" — the 0.40-on-34-trades
-    result has an unambiguous verdict: supported. Critically, that verdict was fixed <em>before</em>
-    Stage 4 ran. If the bar had instead been decided only after seeing the OOS number come back at
-    0.40, "supported" would carry far less weight — it would be indistinguishable from moving the
-    goalposts to wherever the ball happened to land.
+    result has an unambiguous verdict: supported. That verdict was fixed <em>before</em> Stage 4 ran.
+    Had the bar been decided only after seeing 0.40, "supported" would be indistinguishable from
+    moving the goalposts to wherever the ball happened to land.
     </p>
   </div>
 
@@ -469,28 +455,25 @@
     <div class="tl-box-label">A real-world trading scenario</div>
     <h3>The moving-average idea that "worked" after the eighth tweak</h3>
     <p>
-    A researcher notices, informally, that a particular moving-average crossover seems to have called
-    several recent turning points in a currency pair. There is no stated mechanism — no argument for
-    why a crossover of this specific length should carry information about future price moves, just
-    an observation that it "looked right" a few times. The researcher backtests it: flat. They shorten
-    the fast average: still flat. They add a volatility filter: modestly positive in-sample. They add
-    a day-of-week filter: better. They add an ATR-based stop: better still. By the eighth adjustment,
-    the in-sample Sharpe looks respectable, and the write-up describes "a crossover strategy with a
-    Sharpe of 1.4."
+    A researcher notices that a particular moving-average crossover seems to have called several
+    recent turning points in a currency pair. There is no stated mechanism — no argument for why a
+    crossover of this length should carry information about future price moves, just an observation
+    that it "looked right" a few times. They backtest it: flat. They shorten the fast average: still
+    flat. They add a volatility filter: modestly positive in-sample. A day-of-week filter: better. An
+    ATR-based stop: better still. By the eighth adjustment the in-sample Sharpe looks respectable,
+    and the write-up describes "a crossover strategy with a Sharpe of 1.4."
     </p>
     <p>
-    Run through this lesson's pipeline, the same effort looks very different. Stage 1 was skipped
-    entirely — there was never a mechanism, only a pattern search dressed up after the fact as
-    intuition. Stage 2's minimal version was never measured in isolation and recorded as a baseline;
-    the "flat" first two attempts were treated as failures to fix rather than as the honest zero-edge
-    baseline this idea actually has. Stage 3 happened, but with the trial count uncounted and no
-    separation between what was tried and discarded versus what made the final cut — exactly the
-    undercounted-\(N\) failure the Deflated Sharpe Ratio lesson flags, which quietly overstates how
-    special the eighth version's result really is. And Stage 5 never happened at all: there was no bar
-    set in advance for what "this idea has nothing" would have looked like, so there was no way for the
-    process to produce that verdict even if it were true. Whatever the eventual out-of-sample test
-    shows, this idea entered it having already broken three of the five stages that keep noise from
-    disguising itself as signal.
+    Run through this lesson's pipeline, the same effort looks very different. Stage 1 was skipped —
+    there was never a mechanism, only a pattern search dressed up afterward as intuition. Stage 2's
+    minimal version was never recorded as a baseline; the "flat" first two attempts were treated as
+    failures to fix rather than as the honest zero-edge baseline this idea actually has. Stage 3
+    happened, but with the trial count uncounted and no separation between what was tried and
+    discarded and what made the final cut — the undercounted-\(N\) failure the Deflated Sharpe Ratio
+    lesson flags, which overstates how special the eighth version's result really is. And Stage 5
+    never happened: no bar was set in advance for what "this idea has nothing" would look like, so
+    the process could not produce that verdict even if it were true. Whatever the eventual
+    out-of-sample test shows, this idea entered it having already broken three of the five stages.
     </p>
   </div>
 
@@ -600,16 +583,12 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  Institutional quant research groups formalize versions of this same discipline under different
-  names — a "research diary" or trial log that records every variation attempted (not just the ones
-  that made the final cut), a hard separation between a "development" dataset and a "validation"
-  dataset that development never touches, and a sign-off step where the pre-registered success
-  criteria are checked against the actual production plan before capital is committed. None of this
-  is exotic; the common thread across every serious version of it is the same one this lesson builds
-  around: the order of operations is the actual safeguard, not any individual step performed with more
-  rigor. A perfectly executed out-of-sample test on a hypothesis that was mined from the same data it's
-  being tested on is still worthless — the leak happened upstream, at Stage 1, and no amount of
-  correctness at Stage 4 fixes it after the fact.
+  Institutional quant research groups formalize this discipline under different names — a "research
+  diary" or trial log that records every variation attempted (not just the ones that made the final
+  cut), a hard separation between a "development" dataset and a "validation" dataset that development
+  never touches, and a sign-off step where the pre-registered success criteria are checked against
+  the actual production plan before capital is committed. None of this is exotic. The common thread
+  is that the order of operations is the safeguard, not any individual step performed with more rigor.
   </p>
 
   <div class="tl-icard-grid">
@@ -649,37 +628,34 @@
     <ul>
       <li>
       <strong>Reverse-engineering a mechanism to fit a pattern already found.</strong> Noticing a
-      profitable-looking pattern first and then constructing a plausible-sounding economic story for
-      it afterward is not hypothesis formation — it's the pattern-search failure mode wearing a
-      mechanism's clothing. A real mechanism should be falsifiable independent of the specific sample
-      that inspired it.
+      profitable-looking pattern first and then constructing a plausible economic story for it
+      afterward is not hypothesis formation — it's the pattern search wearing a mechanism's clothing.
+      A real mechanism should be falsifiable independent of the sample that inspired it.
       </li>
       <li>
       <strong>Skipping the minimal-parameter baseline entirely.</strong> Jumping straight to a
-      multi-parameter version means there is no honest reference point for how much of the eventual
-      performance is the mechanism itself versus the tuning applied on top of it.
+      multi-parameter version leaves no honest reference point for how much of the performance is
+      the mechanism versus the tuning on top of it.
       </li>
       <li>
-      <strong>Undercounting trials.</strong> Informally nudging a threshold "by feel" and rerunning
-      without logging it still counts as a trial — leaving it out understates \(N\) and overstates any
-      later significance or Deflated Sharpe calculation, exactly as the Deflated Sharpe Ratio lesson's
-      own pitfalls section warns.
+      <strong>Undercounting trials.</strong> Nudging a threshold "by feel" and rerunning without
+      logging it still counts as a trial — leaving it out understates \(N\) and overstates any later
+      significance or Deflated Sharpe calculation.
       </li>
       <li>
       <strong>Deciding the pass/fail bar after seeing the result.</strong> Setting "what counts as
-      working" only once the out-of-sample number is already in hand is functionally indistinguishable
-      from moving the goalposts — it defeats the entire purpose of pre-registration.
+      working" once the out-of-sample number is in hand is indistinguishable from moving the goalposts.
       </li>
       <li>
       <strong>Treating a disappointing Stage 3 or Stage 4 result as a reason to go back and search for
       a better variant on the same data.</strong> This is the dashed red loop in the diagram above — it
-      reopens the undisclosed-search problem the earlier stages exist to close, even though each
-      individual re-run looks like ordinary, reasonable iteration.
+      reopens the undisclosed search the earlier stages exist to close, even though each re-run looks
+      like ordinary, reasonable iteration.
       </li>
       <li>
       <strong>Reporting only the OOS result, not the full pipeline.</strong> A clean out-of-sample
-      number presented without the trial count, the baseline, or the pre-registered criteria strips out
-      exactly the context a reader needs to judge how much to trust it.
+      number without the trial count, the baseline, or the pre-registered criteria strips out the
+      context a reader needs to judge how much to trust it.
       </li>
     </ul>
   </div>
@@ -700,12 +676,12 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>State the mechanism before touching the data.</strong> A hypothesis explained after the fact by a pattern already found is not a hypothesis — it's a description of one sample dressed up as a prediction.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Measure the zero-parameter version first, honestly, and record it.</strong> A rule with nothing to tune is close to impossible to overfit — it's the cleanest available read on whether the mechanism has real content.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>State the mechanism before touching the data.</strong> A hypothesis explained after the fact by a pattern already found is a description of one sample dressed up as a prediction.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Measure the zero-parameter version first, honestly, and record it.</strong> A rule with nothing to tune is close to impossible to overfit — the cleanest read on whether the mechanism has real content.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Every added parameter is overfitting risk being purchased.</strong> Add them deliberately, one at a time, and keep an honest running count — including the ones later discarded.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Out-of-sample validation needs real costs and a genuinely leak-free split.</strong> A clean-looking chronological boundary can still leak through overlapping feature/label windows — see Walk-Forward &amp; Purged Cross-Validation.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Pre-register the verdict criteria before the test runs.</strong> This is what stops a null or marginal result from being re-narrated into "promising, needs more tuning" after the fact.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The order matters more than any single step's rigor.</strong> A technically correct OOS test on a data-mined hypothesis is still worthless — the leak happened upstream, before validation ever began.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Pre-register the verdict criteria before the test runs.</strong> This is what stops a null or marginal result from being re-narrated into "promising, needs more tuning."</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The order matters more than any single step's rigor.</strong> A technically correct OOS test on a data-mined hypothesis is still worthless — the leak happened upstream.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A best-of-many-variations result needs the multiple-testing correction, not just an OOS pass.</strong> Clearing an out-of-sample bar and clearing the chance-expected ceiling for how many variations were tried are two separate hurdles — see the Deflated Sharpe Ratio lesson.</span></div>
     <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Write the prior down so it is allowed to lose<!-- DESK:START --> (funding-stress)<!-- DESK:END -->.</strong><!-- DESK:START --> The desk expected a drawn SRF to precede wider ranges; the S&amp;P 500 came back −0.561 ATR [−0.984, −0.181], calmer, and was banked as a null against the written expectation. A code audit (2026-10-31) has since reopened it for a data defect, so the number is not settled; the lesson about writing the prior down stands.<!-- DESK:END --> A significant surprise is a new hypothesis, not a finding.</span></div>
   </div>

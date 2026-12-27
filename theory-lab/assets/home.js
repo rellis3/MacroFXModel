@@ -58,7 +58,7 @@
     var last = mine[0], pick = null, why = '';
     function title(slug) { return (bySlug[slug] && bySlug[slug].title) || (P && P.lessons[slug] && P.lessons[slug].t) || slug.replace(/-/g, ' '); }
     function section(slug) { return (bySlug[slug] && bySlug[slug].section) || ''; }
-    function order(p) { var o = []; P.core.lessons.concat.apply(P.core.lessons, p.stages.map(function (s) { return s.lessons; })).forEach(function (l) { if (o.indexOf(l) < 0) o.push(l); }); return o; }
+    function order(p) { var o = []; var own = [].concat.apply([], p.stages.map(function (s) { return s.lessons; })); (p.ownFirst ? own.concat(P.core.lessons) : P.core.lessons.concat(own)).forEach(function (l) { if (o.indexOf(l) < 0) o.push(l); }); return o; }
     if (last.pct < 90) { pick = last.slug; why = Math.round(last.pct) + '% read'; }
     else if (P) {
       var chosen = null, id = get('theoryLabPath', null);

@@ -1,0 +1,1595 @@
+{
+ "slug": "trend-following-momentum",
+ "title": "Trend following and momentum, from scratch",
+ "lesson": "lessons/trend-following-momentum.html",
+ "minutes": 11,
+ "blurb": "Why a rule that loses most of its trades can still pay: the two kinds of momentum, a fourteen-day worked example, whipsaw, dollar-yen in 2022 and the momentum crash of 2009.",
+ "sources": [
+  "lessons/trend-following-momentum.html"
+ ],
+ "scenes": [
+  {
+   "title": "The oldest rule",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Welcome. This class is about the oldest systematic trading rule there is. Buy what has been rising, and sell what has been falling.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "trend following & momentum",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "up",
+       "name": "up",
+       "x": 150,
+       "y": 110,
+       "s": 1.5,
+       "tone": "green",
+       "label": "rising: buy"
+      },
+      {
+       "icon": "dn",
+       "name": "down",
+       "x": 500,
+       "y": 110,
+       "s": 1.5,
+       "tone": "red",
+       "label": "falling: sell"
+      }
+     ]
+    },
+    {
+     "say": "A forecaster tells you why a price will move. A trend follower says nothing about why. The price has been going up, so they hold it until it stops.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 340,
+       "text": "no forecast, only: which way has it been going?",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That means you always buy after the bottom and sell after the top. You never catch the whole move.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 385,
+       "text": "always late, at both ends",
+       "size": 22,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "You are making one bet only. Moves, once started, carry on for longer than chance would allow. By the end you will know how that bet pays, what it costs, and how well the evidence has held up.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 425,
+       "text": "the one bet: moves carry on",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two kinds of momentum",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The word momentum covers two different bets. Take four currencies. Over the past year they returned 12 percent, 8 percent, 5 percent and 2 percent.",
+     "speak": "The word momentum covers two different bets. Take four currencies. Over the past year they returned twelve percent, eight percent, five percent and two percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "four currencies, past 12 months",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 70,
+       "w": 160,
+       "h": 80,
+       "text": "A",
+       "size": 26,
+       "sub": "+12%"
+      },
+      {
+       "box": "b",
+       "x": 220,
+       "y": 70,
+       "w": 160,
+       "h": 80,
+       "text": "B",
+       "size": 26,
+       "sub": "+8%"
+      },
+      {
+       "box": "c",
+       "x": 400,
+       "y": 70,
+       "w": 160,
+       "h": 80,
+       "text": "C",
+       "size": 26,
+       "sub": "+5%"
+      },
+      {
+       "box": "d",
+       "x": 580,
+       "y": 70,
+       "w": 160,
+       "h": 80,
+       "text": "D",
+       "size": 26,
+       "sub": "+2%"
+      }
+     ]
+    },
+    {
+     "say": "The first kind is time-series momentum, also called trend following. It judges each currency against its own past. All four are up, so you are long all four, meaning you have bought them.",
+     "do": [
+      {
+       "note": "ts",
+       "x": 40,
+       "y": 200,
+       "text": "time-series: each against its own past",
+       "size": 24,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "chip": "l1",
+       "x": 120,
+       "y": 250,
+       "text": "long",
+       "tone": "green"
+      },
+      {
+       "chip": "l2",
+       "x": 300,
+       "y": 250,
+       "text": "long",
+       "tone": "green"
+      },
+      {
+       "chip": "l3",
+       "x": 480,
+       "y": 250,
+       "text": "long",
+       "tone": "green"
+      },
+      {
+       "chip": "l4",
+       "x": 660,
+       "y": 250,
+       "text": "long",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The second kind is cross-sectional momentum. It ranks the currencies against each other. You buy the top of the ranking and go short the bottom, meaning you sell it to gain if it falls.",
+     "do": [
+      {
+       "note": "xs",
+       "x": 40,
+       "y": 320,
+       "text": "cross-sectional: ranked against each other",
+       "size": 24,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "chip": "x1",
+       "x": 120,
+       "y": 370,
+       "text": "long",
+       "tone": "green"
+      },
+      {
+       "chip": "x4",
+       "x": 660,
+       "y": 370,
+       "text": "short",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Look at currency D. It rose 2 percent. The trend follower is long it. The ranking trader is short it. Same data, opposite position.",
+     "speak": "Look at currency D. It rose two percent. The trend follower is long it. The ranking trader is short it. Same data, opposite position.",
+     "do": [
+      {
+       "pulse": "d"
+      },
+      {
+       "pulse": "l4"
+      },
+      {
+       "pulse": "x4"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 425,
+       "text": "is it up?   versus   is it up more than the others?",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three simple rules",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There are three simple ways to turn past prices into a position. They are the same idea with different smoothing.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "three rules, one idea",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Rule one. Compare today's price with the price twelve months ago. Higher, be long. Lower, be short.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "1 · past return: price today vs 12 months ago",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Rule two. Average the last so-many closing prices. That is a moving average. Above it, be long. Below it, be short.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 40,
+       "y": 170,
+       "w": 720,
+       "h": 80,
+       "text": "2 · moving average: price vs its recent average",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Rule three is the breakout. Buy when the price closes above its highest close of recent days. Sell when it closes below the lowest.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 270,
+       "w": 720,
+       "h": 80,
+       "text": "3 · breakout: a new high or a new low",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "One warning for anyone testing these. The position you decide at today's close earns tomorrow's return, never today's. Get that wrong and any rule looks wonderful.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 400,
+       "text": "today's signal earns tomorrow's return",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: fourteen days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run rule two by hand. Here are fourteen days of made-up prices. They start at 100, chop about, climb to 119, then wobble.",
+     "speak": "Let's run rule two by hand. Here are fourteen days of made-up prices. They start at one hundred, chop about, climb to one hundred and nineteen, then wobble.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 20,
+       "y": 20,
+       "w": 760,
+       "h": 330,
+       "title": "14 days, made-up prices",
+       "xd": [
+        1,
+        14
+       ],
+       "yd": [
+        95,
+        122
+       ],
+       "yt": [
+        [
+         100,
+         "100"
+        ],
+        [
+         110,
+         "110"
+        ],
+        [
+         120,
+         "120"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         12,
+         "12"
+        ],
+        [
+         14,
+         "14"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "p",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         100
+        ],
+        [
+         2,
+         102
+        ],
+        [
+         3,
+         99
+        ],
+        [
+         4,
+         101
+        ],
+        [
+         5,
+         98
+        ],
+        [
+         6,
+         100
+        ],
+        [
+         7,
+         104
+        ],
+        [
+         8,
+         108
+        ],
+        [
+         9,
+         112
+        ],
+        [
+         10,
+         116
+        ],
+        [
+         11,
+         119
+        ],
+        [
+         12,
+         116
+        ],
+        [
+         13,
+         118
+        ],
+        [
+         14,
+         115
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1800,
+       "label": "price",
+       "lat": [
+        2,
+        102
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now add the average of the last three closes. The rule is simple. Price above the average, be long. Price below it, be short.",
+     "do": [
+      {
+       "series": "m",
+       "chart": "c",
+       "pts": [
+        [
+         3,
+         100.33
+        ],
+        [
+         4,
+         100.67
+        ],
+        [
+         5,
+         99.33
+        ],
+        [
+         6,
+         99.67
+        ],
+        [
+         7,
+         100.67
+        ],
+        [
+         8,
+         104.0
+        ],
+        [
+         9,
+         108.0
+        ],
+        [
+         10,
+         112.0
+        ],
+        [
+         11,
+         115.67
+        ],
+        [
+         12,
+         117.0
+        ],
+        [
+         13,
+         117.67
+        ],
+        [
+         14,
+         116.33
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "ms": 1500,
+       "label": "3-day average",
+       "lat": [
+        9,
+        108
+       ],
+       "ldx": 40,
+       "ldy": 22
+      }
+     ]
+    },
+    {
+     "say": "In the first six days the price keeps crossing its average. The rule sells at 99 and buys back at 101. It buys at 101 and sells at 98. Three small losses: 2, 3 and 2.",
+     "speak": "In the first six days the price keeps crossing its average. The rule sells at ninety-nine and buys back at one hundred and one. It buys at one hundred and one and sells at ninety-eight. Three small losses: two, three and two.",
+     "do": [
+      {
+       "gap": "g1",
+       "chart": "c",
+       "top": [
+        [
+         3,
+         105
+        ],
+        [
+         6,
+         105
+        ]
+       ],
+       "bot": [
+        [
+         3,
+         96
+        ],
+        [
+         6,
+         96
+        ]
+       ],
+       "tone": "red",
+       "op": 0.15
+      },
+      {
+       "note": "l1",
+       "x": 170,
+       "y": 385,
+       "text": "chop: −2, −3, −2",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then on day six it buys at 100, and the price runs. It stays long until day twelve and sells at 116. One win of 16 points.",
+     "speak": "Then on day six it buys at one hundred, and the price runs. It stays long until day twelve and sells at one hundred and sixteen. One win of sixteen points.",
+     "do": [
+      {
+       "dot": "e",
+       "chart": "c",
+       "at": [
+        6,
+        100
+       ],
+       "text": "buy 100",
+       "tone": "green",
+       "dx": 8,
+       "dy": 20,
+       "anchor": "start"
+      },
+      {
+       "dot": "x",
+       "chart": "c",
+       "at": [
+        12,
+        116
+       ],
+       "text": "sell 116",
+       "tone": "green",
+       "dx": 8,
+       "dy": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "w1",
+       "x": 420,
+       "y": 385,
+       "text": "one trend: +16",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The last two days are chop again. Two more losses, of 2 and 3.",
+     "speak": "The last two days are chop again. Two more losses, of two and three.",
+     "do": [
+      {
+       "note": "l2",
+       "x": 660,
+       "y": 385,
+       "text": "chop: −2, −3",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Notice what the rule missed. The move ran from 98 to 119, which is 21 points. The rule kept 16. It bought late and it sold late.",
+     "speak": "Notice what the rule missed. The move ran from ninety-eight to one hundred and nineteen, which is twenty-one points. The rule kept sixteen. It bought late and it sold late.",
+     "do": [
+      {
+       "note": "late",
+       "x": 400,
+       "y": 428,
+       "text": "trend 21 points · rule kept 16",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why losing most trades can pay",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are the six trades side by side. Five losers and one winner.",
+     "do": [
+      {
+       "chart": "b",
+       "x": 20,
+       "y": 20,
+       "w": 440,
+       "h": 300,
+       "title": "six trades, in points",
+       "xd": [
+        0.3,
+        6.7
+       ],
+       "yd": [
+        -5,
+        18
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         8,
+         "+8"
+        ],
+        [
+         16,
+         "+16"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "zero": true,
+       "pl": 50
+      },
+      {
+       "bars": "bb",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         -2,
+         "−2",
+         "red"
+        ],
+        [
+         2,
+         -3,
+         "−3",
+         "red"
+        ],
+        [
+         3,
+         -2,
+         "−2",
+         "red"
+        ],
+        [
+         4,
+         16,
+         "+16",
+         "green"
+        ],
+        [
+         5,
+         -2,
+         "−2",
+         "red"
+        ],
+        [
+         6,
+         -3,
+         "−3",
+         "red"
+        ]
+       ],
+       "bw": 36
+      }
+     ]
+    },
+    {
+     "say": "Here is a question before we add them up. The rule won one trade in six. Did it make money or lose money overall? Pause and decide.",
+     "ask": {
+      "q": "Trades: −2, −3, −2, +16, −2, −3. One win in six. Up or down overall, and by how much?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "The five losses add up to 12. The one win is 16. So the rule ends 4 points ahead.",
+     "speak": "The five losses add up to twelve. The one win is sixteen. So the rule ends four points ahead.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 490,
+       "y": 40,
+       "w": 280,
+       "h": 70,
+       "text": "losses: 12",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "s2",
+       "x": 490,
+       "y": 130,
+       "w": 280,
+       "h": 70,
+       "text": "win: 16",
+       "size": 26,
+       "tone": "green"
+      },
+      {
+       "box": "s3",
+       "x": 490,
+       "y": 220,
+       "w": 280,
+       "h": 70,
+       "text": "net: +4",
+       "size": 28,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "This is the idea to keep. How often you win matters less than how big the wins are against the losses. If your average win is three times your average loss, you only need to win one trade in four to break even.",
+     "do": [
+      {
+       "note": "e1",
+       "x": 400,
+       "y": 360,
+       "text": "win 3× the size of a loss → break even at 1 win in 4",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two honest notes. Simply holding from day one made 15 points, more than the rule, because this series went up. And if each trade costs 0.3 of a point, six trades cost 1.8, nearly half the profit.",
+     "speak": "Two honest notes. Simply holding from day one made fifteen points, more than the rule, because this series went up. And if each trade costs nought point three of a point, six trades cost one point eight, nearly half the profit.",
+     "do": [
+      {
+       "note": "e2",
+       "x": 400,
+       "y": 400,
+       "text": "buy and hold: +15   ·   costs: 6 × 0.3 = 1.8",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Whipsaw and the smile",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So where does the rule lose? In a market that goes sideways. The price pokes above its average, you buy. It falls back, you sell.",
+     "do": [
+      {
+       "chart": "z",
+       "x": 20,
+       "y": 20,
+       "w": 370,
+       "h": 250,
+       "title": "a sideways market",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        97,
+        104
+       ],
+       "yt": [
+        [
+         100,
+         ""
+        ]
+       ],
+       "xt": [],
+       "pl": 20
+      },
+      {
+       "series": "zp",
+       "chart": "z",
+       "pts": [
+        [
+         0,
+         100
+        ],
+        [
+         1,
+         102
+        ],
+        [
+         2,
+         99.5
+        ],
+        [
+         3,
+         102
+        ],
+        [
+         4,
+         99
+        ],
+        [
+         5,
+         101.5
+        ],
+        [
+         6,
+         99.5
+        ],
+        [
+         7,
+         102
+        ],
+        [
+         8,
+         100
+        ],
+        [
+         9,
+         102
+        ],
+        [
+         10,
+         99.5
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1500
+      },
+      {
+       "series": "zm",
+       "chart": "z",
+       "pts": [
+        [
+         0,
+         100.7
+        ],
+        [
+         10,
+         100.7
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "ms": 500
+      }
+     ]
+    },
+    {
+     "say": "That is called whipsaw. Every round trip is a small loss, and every one also pays the spread. Shorten the average to react faster and you get more of it, not less.",
+     "do": [
+      {
+       "note": "ws",
+       "x": 205,
+       "y": 300,
+       "text": "whipsaw: buy high, sell low, repeat",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Put the two halves together and you get the shape of the payoff. A long drip of small losses, and now and then one large gain.",
+     "do": [
+      {
+       "note": "sh",
+       "x": 205,
+       "y": 340,
+       "text": "many small losses, a few big wins",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Plot a trend follower's results against the stock market and you get a smile. Good when markets fall hard. Good when they rise hard. Poor in the quiet middle.",
+     "do": [
+      {
+       "chart": "s",
+       "x": 410,
+       "y": 20,
+       "w": 370,
+       "h": 250,
+       "title": "the trend follower's smile",
+       "xd": [
+        -1,
+        1
+       ],
+       "yd": [
+        -0.15,
+        1.1
+       ],
+       "yt": [],
+       "xt": [
+        [
+         -0.9,
+         "market falls"
+        ],
+        [
+         0.9,
+         "market rises"
+        ]
+       ],
+       "pl": 20
+      },
+      {
+       "series": "sm",
+       "chart": "s",
+       "pts": [
+        [
+         -1.0,
+         1.0
+        ],
+        [
+         -0.9,
+         0.81
+        ],
+        [
+         -0.8,
+         0.64
+        ],
+        [
+         -0.7,
+         0.49
+        ],
+        [
+         -0.6,
+         0.36
+        ],
+        [
+         -0.5,
+         0.25
+        ],
+        [
+         -0.4,
+         0.16
+        ],
+        [
+         -0.3,
+         0.09
+        ],
+        [
+         -0.2,
+         0.04
+        ],
+        [
+         -0.1,
+         0.01
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.1,
+         0.01
+        ],
+        [
+         0.2,
+         0.04
+        ],
+        [
+         0.3,
+         0.09
+        ],
+        [
+         0.4,
+         0.16
+        ],
+        [
+         0.5,
+         0.25
+        ],
+        [
+         0.6,
+         0.36
+        ],
+        [
+         0.7,
+         0.49
+        ],
+        [
+         0.8,
+         0.64
+        ],
+        [
+         0.9,
+         0.81
+        ],
+        [
+         1.0,
+         1.0
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1500
+      },
+      {
+       "note": "mid",
+       "x": 595,
+       "y": 300,
+       "text": "quiet middle: poor",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two researchers, Fung and Hsieh, showed in 2001 that this looks like owning options that pay on a big move in either direction. You pay a little, often. You collect a lot, rarely.",
+     "speak": "Two researchers, Fung and Hsieh, showed in two thousand and one that this looks like owning options that pay on a big move in either direction. You pay a little, often. You collect a lot, rarely.",
+     "do": [
+      {
+       "note": "fh",
+       "x": 595,
+       "y": 340,
+       "text": "pay a little often, collect a lot rarely",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why trends might exist, and the evidence",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why would prices trend at all? Three explanations are usually offered.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "why might trends exist?",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One, people react slowly to news, so the price moves to its new level in steps. Two, some traders are not there for profit, such as hedgers and central banks. Three, herding: once a move is visible, others pile in.",
+     "do": [
+      {
+       "icon": "i1",
+       "name": "clock",
+       "x": 70,
+       "y": 70,
+       "s": 1.1,
+       "tone": "blue",
+       "label": "slow reaction"
+      },
+      {
+       "icon": "i2",
+       "name": "shield",
+       "x": 345,
+       "y": 70,
+       "s": 1.1,
+       "tone": "blue",
+       "label": "hedgers"
+      },
+      {
+       "icon": "i3",
+       "name": "crowd",
+       "x": 620,
+       "y": 70,
+       "s": 1.1,
+       "tone": "blue",
+       "label": "herding"
+      }
+     ]
+    },
+    {
+     "say": "Be careful with these. They are stories written after the pattern was found. A good story is not proof, and it cannot tell you whether the pattern will be there next year.",
+     "do": [
+      {
+       "note": "st",
+       "x": 400,
+       "y": 235,
+       "text": "stories, not proof",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "What does the record say? Studies found momentum in shares, bonds, currencies and commodities. One simulation of a trend rule runs back to 1880 and shows a profit in every decade.",
+     "speak": "What does the record say? Studies found momentum in shares, bonds, currencies and commodities. One simulation of a trend rule runs back to eighteen eighty and shows a profit in every decade.",
+     "do": [
+      {
+       "box": "f",
+       "x": 40,
+       "y": 270,
+       "w": 340,
+       "h": 110,
+       "text": "for",
+       "size": 24,
+       "sub": "many markets · back to 1880",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Against that, those long histories are simulations, not money that was actually run. And from 2010 to 2018, trend following fell well short of its long record. Then 2022 was a strong year.",
+     "speak": "Against that, those long histories are simulations, not money that was actually run. And from twenty ten to twenty eighteen, trend following fell well short of its long record. Then twenty twenty-two was a strong year.",
+     "do": [
+      {
+       "box": "ag",
+       "x": 420,
+       "y": 270,
+       "w": 340,
+       "h": 110,
+       "text": "against",
+       "size": 24,
+       "sub": "simulated · weak 2010–2018",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the honest summary is a long record that is uneven. Nobody can yet say whether the weak stretch was bad luck or the pattern fading.",
+     "do": [
+      {
+       "note": "sum",
+       "x": 400,
+       "y": 420,
+       "text": "a long record, and an uneven one",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: dollar-yen, 2022",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is a real trend. At the start of 2022, one US dollar bought about 115 Japanese yen.",
+     "speak": "Here is a real trend. At the start of twenty twenty-two, one US dollar bought about one hundred and fifteen Japanese yen.",
+     "do": [
+      {
+       "chart": "j",
+       "x": 20,
+       "y": 20,
+       "w": 760,
+       "h": 330,
+       "title": "yen per US dollar, 2022 (approximate month-ends)",
+       "xd": [
+        0,
+        12
+       ],
+       "yd": [
+        110,
+        156
+       ],
+       "yt": [
+        [
+         115,
+         "115"
+        ],
+        [
+         130,
+         "130"
+        ],
+        [
+         145,
+         "145"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "Jan"
+        ],
+        [
+         3,
+         "Mar"
+        ],
+        [
+         6,
+         "Jun"
+        ],
+        [
+         9,
+         "Sep"
+        ],
+        [
+         12,
+         "Dec"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "dot": "j0",
+       "chart": "j",
+       "at": [
+        0,
+        115
+       ],
+       "text": "about 115",
+       "dx": 10,
+       "dy": -16,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "From March the US central bank raised interest rates again and again. Japan's central bank did not. Holding dollars paid more and more, and the yen fell month after month.",
+     "do": [
+      {
+       "series": "js",
+       "chart": "j",
+       "pts": [
+        [
+         0,
+         115
+        ],
+        [
+         1,
+         115
+        ],
+        [
+         2,
+         115
+        ],
+        [
+         3,
+         122
+        ],
+        [
+         4,
+         130
+        ],
+        [
+         5,
+         129
+        ],
+        [
+         6,
+         136
+        ],
+        [
+         7,
+         133
+        ],
+        [
+         8,
+         139
+        ],
+        [
+         9,
+         145
+        ]
+       ],
+       "tone": "blue",
+       "ms": 2200
+      }
+     ]
+    },
+    {
+     "say": "A trend rule needed no opinion on any of that. The price was above its average, so it was long dollars.",
+     "do": [
+      {
+       "note": "rule",
+       "x": 250,
+       "y": 90,
+       "text": "price above its average: stay long",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On 22 September, near 146, Japan's government stepped in and bought yen for the first time since 1998. The rate dropped more than five yen within hours. That is a sharp one-day loss for a trend follower.",
+     "speak": "On the twenty-second of September, near one hundred and forty-six, Japan's government stepped in and bought yen for the first time since nineteen ninety-eight. The rate dropped more than five yen within hours. That is a sharp one-day loss for a trend follower.",
+     "do": [
+      {
+       "dot": "i1",
+       "chart": "j",
+       "at": [
+        8.75,
+        146
+       ],
+       "text": "22 Sept: Japan buys yen",
+       "tone": "red",
+       "dx": -10,
+       "dy": -18,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "The rate climbed again to almost 152 on 21 October, and Japan stepped in a second time. Then on 10 November a softer US inflation number sent the dollar down about five yen in a day. The trend was over.",
+     "speak": "The rate climbed again to almost one hundred and fifty-two on the twenty-first of October, and Japan stepped in a second time. Then on the tenth of November a softer US inflation number sent the dollar down about five yen in a day. The trend was over.",
+     "do": [
+      {
+       "dot": "i2",
+       "chart": "j",
+       "at": [
+        9.7,
+        152
+       ],
+       "text": "21 Oct: almost 152",
+       "tone": "red",
+       "dx": 10,
+       "dy": -6,
+       "anchor": "start"
+      },
+      {
+       "series": "js2",
+       "chart": "j",
+       "pts": [
+        [
+         9,
+         145
+        ],
+        [
+         9.7,
+         152
+        ],
+        [
+         10,
+         149
+        ],
+        [
+         11,
+         138
+        ],
+        [
+         12,
+         131
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1500
+      }
+     ]
+    },
+    {
+     "say": "The year closed near 131. A trend follower caught the middle of the move, lost on both intervention days, and handed back a slice at the end. That is the method working as designed.",
+     "speak": "The year closed near one hundred and thirty-one. A trend follower caught the middle of the move, lost on both intervention days, and handed back a slice at the end. That is the method working as designed.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "caught the middle · lost at the shocks · gave some back",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Momentum crashes, and the recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One last risk, and it belongs to the ranking kind of momentum. It is 9 March 2009. Shares have fallen for seventeen months. You are long last year's winners and short last year's losers, mostly banks.",
+     "speak": "One last risk, and it belongs to the ranking kind of momentum. It is the ninth of March two thousand and nine. Shares have fallen for seventeen months. You are long last year's winners and short last year's losers, mostly banks.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "9 March 2009",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "box": "w",
+       "x": 60,
+       "y": 70,
+       "w": 300,
+       "h": 80,
+       "text": "long: winners",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "box": "l",
+       "x": 440,
+       "y": 70,
+       "w": 300,
+       "h": 80,
+       "text": "short: losers",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Your shorts have paid all the way down, and markets are swinging wildly. Do you keep the book at full size, or cut it? Pause and decide.",
+     "ask": {
+      "q": "After a 17-month fall, with wild daily swings: keep the winners-minus-losers book at full size, or cut it?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "That day was the low. Over the next three months the most beaten-down tenth of US shares rose 163 percent. The best tenth gained 8 percent. A book that was short the losers was hit very hard.",
+     "speak": "That day was the low. Over the next three months the most beaten-down tenth of US shares rose one hundred and sixty-three percent. The best tenth gained eight percent. A book that was short the losers was hit very hard.",
+     "do": [
+      {
+       "sub": "w",
+       "text": "+8%"
+      },
+      {
+       "sub": "l",
+       "text": "+163%"
+      },
+      {
+       "pulse": "l"
+      }
+     ]
+    },
+    {
+     "say": "The researchers who documented it, Daniel and Moskowitz, found these crashes cluster after big falls, when markets are swinging wildly. Cutting size at those times removed much of the damage.",
+     "do": [
+      {
+       "note": "dm",
+       "x": 400,
+       "y": 200,
+       "text": "after a deep fall + wild swings: cut size",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So, to recap. Trend following judges an asset against its own past. Cross-sectional momentum ranks assets against each other.",
+     "do": [
+      {
+       "note": "r1",
+       "x": 60,
+       "y": 260,
+       "text": "1 · two kinds: own past, or ranking",
+       "size": 22,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A trend rule loses most of its trades and lives on a few big wins. Judge it on the whole run of trades after costs, never on how often it is right.",
+     "do": [
+      {
+       "note": "r2",
+       "x": 60,
+       "y": 305,
+       "text": "2 · many small losses, a few big wins",
+       "size": 22,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It pays for that with whipsaw in sideways markets, and the record is long but uneven. One backtest on one market is a method. It is not yet a strategy.",
+     "do": [
+      {
+       "note": "r3",
+       "x": 60,
+       "y": 350,
+       "text": "3 · whipsaw, costs, an uneven record",
+       "size": 22,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "note": "r4",
+       "x": 60,
+       "y": 395,
+       "text": "4 · a method is not yet a strategy",
+       "size": 22,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Next in this series is the carry trade, which has the opposite shape: many small gains and an occasional large loss.",
+     "do": [
+      {
+       "note": "nx",
+       "x": 400,
+       "y": 435,
+       "text": "next: the carry trade",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
