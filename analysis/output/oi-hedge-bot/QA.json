@@ -1,0 +1,52 @@
+{
+  "id": "oi-hedge-bot",
+  "at": "2026-12-27T23:46:49.213Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "prereg declares a QA exemption this pass cannot read: owner",
+    "prereg declares a QA exemption this pass cannot read: a",
+    "results ran 22h before the prereg was first committed (2026-12-27 vs 2026-12-27T21:59:47Z); a date and a timestamp under a day apart cannot be ordered, so the order check did not fire",
+    "scored dates run to 2026-12-24, after the lockbox cut; the prereg says forward, so exempt"
+  ],
+  "inputs": {
+    "prereg": "forge/OI_HEDGE_BOT_PREREG.md",
+    "preregRegistered": "2026-12-27",
+    "preregFirstCommit": {
+      "sha": "5c12f7bc",
+      "date": "2026-12-27T21:59:47Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/oi-hedge-bot/results.json",
+    "resultsMd": "analysis/output/oi-hedge-bot/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-27",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "NULL",
+    "verdictSource": "results.json verdict",
+    "seed": 20261227,
+    "B": 4000,
+    "blocks": 48,
+    "bar": 0.1,
+    "barSource": "results.json",
+    "gateN": null,
+    "registeredMde": 0.2,
+    "registeredMdeProse": null,
+    "controls": [],
+    "splits": [],
+    "latestScoredDate": {
+      "key": "last",
+      "date": "2026-12-24"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": true
+  }
+}

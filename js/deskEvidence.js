@@ -23,6 +23,13 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'oi-hedge-bot', domain: 'positioning', verdict: 'null', date: '2026-12-27', doc: 'forge/OI_HEDGE_BOT_PREREG.md', also: ['analysis/output/oi-hedge-bot/RESULTS.md'],
+    claim: 'A bot trading the textbook dealer-hedging playbook at our option levels (sell a close below the gamma flip, sell a put-wall break in negative gamma, fade the walls in positive gamma, fade moves away from the biggest strike expiring today) makes money after costs, and more than the same bot at shifted lines',
+    result: 'NULL, 0 of 5 gates. 358 trades on 813 market-days, 88 dates, 11 markets, own nightly captures 2026-08-21 to 2026-12-24, bid/ask fills, stop first in a two-way bar: -0.144 R a trade [-0.258, -0.033], 40.5% winners, halves -0.261 / -0.038, spread twice -0.276. Same bot at lines moved 0.25 to 1 expected move: -0.108 R (2,279 trades); real minus shifted -0.037 [-0.151, +0.078]. Levels borrowed from other days: -0.158. By type: wall fade -0.09 (45), flip break -0.20 (56), put-wall break -0.22 (90), pin -0.10 (167); currencies -0.17, gold -0.40, indices -0.01. Without the volatility flag -0.110 (694). Design MDE 0.20 R; NULL because the interval lies below the +0.10 bar. Bug audit: no lookahead, six code faults fixed and re-run (first run -0.133, n 355).',
+    use: 'Do not present the gamma-flip, wall or pin playbook as a way to trade our option levels: on the captures we hold it loses after the spread and is no better than the same rules at made-up lines. The OI Replay tab draws these backtest trades with this record beside them. Not tested: the full US index option book (CME futures options only here) and the intraday strike-volume rule.',
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'GOLD', 'NQ', 'SPX500', 'US30', 'US2000'],
+  },
+  {
     id: 'swing-retrace-timeframes-candle', domain: 'price', verdict: 'null', date: '2026-12-27', doc: 'forge/SWING_RETRACE_TIMEFRAMES_PREREG.md', also: ['analysis/output/swing-retrace-timeframes/RESULTS.md'],
     claim: 'Fibs drawn walk forward from confirmed swing highs and lows on 5-minute, 15-minute, 30-minute, 1-hour or 4-hour candles turn price, or bounce it, more than the depths a few points either side, and some timeframe does it better',
     result: 'Null, pre-registered, 10 of 10 cells, all powered. 34 markets, 2016-10 to 2026-12-22, 3.9 million legs, followed on 1-minute highs and lows. Turns at fibs over turns expected from neighbouring depths, 5m / 15m / 30m / 1h / 4h: 0.994 / 0.998 / 0.998 / 0.998 / 0.997 against a 1.21 bar (a 1% extra chance of turning), coin-toss copies 0.998 to 0.999. Bounce 10 points back before 10 deeper, fib minus neighbours: +0.07 / +0.17 / +0.12 / +0.11 / +0.22pp against 2pp. No timeframe differs. By the time a 15m to 4h swing is confirmed, price has already passed the 50% level 57 to 59% of the time.',
@@ -7248,6 +7255,7 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'oi-hedge-bot': { n: '358 trades on 88 dates (dates are the independent unit; 813 market-days)', note: 'MDE 0.20 R vs bar 0.10 R; interval top -0.033' },
   'swing-retrace-timeframes-candle': { n: '122 calendar months (2,134,327 / 947,509 / 511,163 / 266,831 / 74,938 legs)', note: 'MDE 0.01 / 0.02 / 0.03 / 0.04 / 0.09 on the turn ratio vs +0.21; 0.2 / 0.2 / 0.3 / 0.5 / 1.1pp on the bounce vs 2pp' },
   'swing-retrace-timeframes-size03': { n: '122 calendar months (4,271,415 pullbacks)', note: 'MDE 0.007 on the turn ratio vs +0.13; 0.05pp on the bounce vs 2pp' },
   'market-drivers': { n: '110 / 110 / 110 / 241 / 277 / 260 non-overlapping 21-session windows (USDCAD, AUDUSD, NZDUSD, gold, NQ, USDJPY)', note: 'MDE 4.6 / 7.0 / 3.6 / 5.1 / 2.5 / 2.4 points vs bar 2.0' },

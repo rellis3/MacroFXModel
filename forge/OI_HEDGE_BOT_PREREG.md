@@ -79,4 +79,16 @@ The full US option book (SPX, SPY, QQQ): index levels here are CME futures optio
 - **Underpowered** → banked; re-read once at 180 capture dates with these scripts unchanged.
 
 ## Amendments
-None.
+
+### A1 — 2026-12-27 — POST-HOC (results seen)
+The first run gave NULL (355 trades, -0.133 R [-0.244, -0.028]; real minus shifted -0.025 [-0.130, +0.078]). The independent bug audit then found code faults. They are fixed and the study re-run once; a post-hoc
+change can only demote or describe, and the verdict rule is unchanged. No rule constant was changed.
+- **Spread (costs)**: currency and gold bars appended from 2026-12-06 22:00 UTC come from a feed with spreads 4 to 10 times tighter. Any such bar below the market's earlier median spread now gets that median.
+- **Dow weeklies**: the quarterly-index filter (options that settle at the open, dropped on their last day; not written in section 3) also removed YM1-YM4 weeklies. It now matches quarterly codes only.
+- **Days to expiry**: taken from each code's expiry date in the same capture's settlement table (fixes gold monthlies and the index count around US holidays); the old rule only where the table has no row.
+- **Unbooked trades**: a position open when the bars ran out (two half days) is closed on the last bar; three trades were missing.
+- **Blackouts and the last 30 minutes** are tested on the entry minute, as section 3 says, not the signal minute.
+- **Late forecasts**: a day whose expected move came from a forecast stamped after the window start is dropped (10 market-days, no trades).
+- **Run time**: 40 borrowed-day runs, not 100.
+Stated for the record, not changed: the lower edge (start - 1 EM) and the no-flip regime sign are not moved in the shifted runs; "once a day" for B1 and B2 means once traded; with no 20-45 day expiry the volatility
+flag is neutral; a capture after the window start moves the start to one minute after it (72 market-days).

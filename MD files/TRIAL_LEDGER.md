@@ -10,15 +10,15 @@ Generated 2026-12-27.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **902** |
+| claims tested (validated + null + underpowered) | **903** |
 | validated | 218 |
-| null | 383 |
+| null | 384 |
 | underpowered | 301 |
 | context (base rates, descriptions: not counted as tests) | 128 |
-| pre-registrations with no banked verdict (below) | 34 |
+| pre-registrations with no banked verdict (below) | 35 |
 
-**What the count says (Lesson 02 §05).** If none of the 902 claims were real, tests at the usual 5% size would still pass
-about **45.1** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 903 claims were real, tests at the usual 5% size would still pass
+about **45.2** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
 **roughly 45 of the 218 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -1054,6 +1054,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-26 | market-drivers | macro | underpowered | forge/MARKET_DRIVERS_PREREG.md |
 | 2026-12-26 | market-drivers-usdchf | macro | null | forge/MARKET_DRIVERS_PREREG.md |
 | 2026-12-27 | funding-stress | macro | underpowered | forge/FUNDING_STRESS_RERUN_PREREG.md |
+| 2026-12-27 | oi-hedge-bot | positioning | null | forge/OI_HEDGE_BOT_PREREG.md |
 | 2026-12-27 | priced-in | events | underpowered | forge/PRICED_IN_RERUN_PREREG.md |
 | 2026-12-27 | swing-retrace-timeframes-candle | price | null | forge/SWING_RETRACE_TIMEFRAMES_PREREG.md |
 | 2026-12-27 | swing-retrace-timeframes-size03 | price | null | forge/SWING_RETRACE_TIMEFRAMES_PREREG.md |
@@ -1079,6 +1080,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md`: Market stats: the prior-day break rules, forward (NQ, US2000, DE30)
 - `forge/NOISE_AREA_FORWARD_PREREG.md`: noise-area-forward — forward paper record of noise-area momentum V3 on the NAS100 CFD at the live quoted sprea
 - `forge/OI_GAMMA_PEAK_PIN_PREREG.md`: oi-gamma-peak-pin — On sessions after 2026-11-23, does the OI Profile's gamma peak, on a PIN day, hold on its 
+- `forge/PARABOLIC_FAKEOUT_PREREG.md`: parabolic-fakeout — does a breakout fail more often after a parabolic move and crack?
 - `forge/RELEASE_BOOK_FORWARD_PREREG.md`: release-book-forward — do the release book's stated directions hold on prints it never saw?
 - `forge/RESIDUAL_FX8_CARRY_FORWARD_PREREG.md`: residual-fx8-carry-forward — does the carry guard add to the FX8 residual book on new data?
 - `forge/RESIDUAL_FX8_FORWARD_PREREG.md`: residual-fx8-forward — does the frozen FX8 residual threshold book keep its edge on new data?

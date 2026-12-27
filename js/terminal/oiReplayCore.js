@@ -72,7 +72,7 @@ export const DEFAULTS = {
   pair: 'XAU/USD', tf: 'M15', source: 'oanda', dteMin: null, dteMax: null, wallSide: 'price',
   src: { profile: true, d0_1: true, d2_7: true, d8_45: true, d46p: false, walls: false },
   types: Object.fromEntries(Object.keys(TYPES).map(t => [t, !['exp_hi', 'exp_lo', 'hvl'].includes(t)])),
-  minStrength: 0.3, touchOnly: false, labels: 'top', hilo: true, capLine: true, sessions: true, drift: true, ghostDraw: false,
+  minStrength: 0.3, touchOnly: false, labels: 'top', hilo: true, capLine: true, sessions: true, drift: true, ghostDraw: false, bot: true,
   zones: 0.1, profile: 'oi', regime: { on: true, flip: 'gamma', book: 'main', band: 0.25 }, span: 8,
 };
 /** How much history the tab opens with, in capture days (0 = every capture day held). */

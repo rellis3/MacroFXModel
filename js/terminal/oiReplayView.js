@@ -14,6 +14,7 @@ import { lwcOptions, TOKENS as LWC_TOKENS } from './kchartCore.js';
 import { attachOiPractice } from './oiPracticeView.js';
 import { attachOiFlow } from './oiFlowView.js';
 import { attachOiDock } from './oiDock.js';
+import * as B from './oiBot.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -65,6 +66,7 @@ export function mountOiReplay({ doc = document, win = window, fetchJson = null, 
   const hidden = new Set();
   let flow = null;   // strikes through the day (oiFlowView.js, owner 2026-12-23): the 15-minute option captures, up to the clock
   let dock = null, keepRange = null;   // the right-hand dock (oiDock.js, owner 2026-12-23)
+  let bot = null;    // the hedging-playbook bot's backtest trades (oiBot.js, owner 2026-12-27): a committed study file, drawn up to the clock
   let prac = null;   // the practice ticket (attached below, once the helpers it reads exist)
   const say = t => { statusEl.textContent = t || ''; };
   const selDay = () => days.find(d => d.date === selDate) ?? null;
@@ -108,7 +110,8 @@ ${chip('opt', 'hilo', cfg.hilo, 'day high / low')}${chip('opt', 'capLine', cfg.c
       const ts = Object.keys(K.TYPES).filter(t => K.TYPES[t][2] === f), on = ts.some(t => cfg.types[t]);
       return `<button type="button" class="or-chip" data-fam="${f}" aria-pressed="${on}"${f === 'flips' ? ' title="Each flip line comes from a single expiry: a line on the map, not a second gamma state. The one gamma state, and the price where its sign changes over the whole listed book, is on the Options tab."' : ''}><i class="or-ln" style="border-top-color:${tv(K.typeTone(ts[0]))}"></i>${esc(lab)}</button>`;
     }).join('')   // owner, 2026-12-21: touched only as one click on the chart, not inside Layers
-      + `<button type="button" class="or-chip or-chip-t" data-opt="touchOnly" aria-pressed="${!!cfg.touchOnly}" title="Hide every line price did not trade through that day (after the capture). In a replay, only touches up to the clock count.">Touched only</button>`;
+      + `<button type="button" class="or-chip or-chip-t" data-opt="touchOnly" aria-pressed="${!!cfg.touchOnly}" title="Hide every line price did not trade through that day (after the capture). In a replay, only touches up to the clock count.">Touched only</button>`
+      + `<button type="button" class="or-chip or-chip-t" data-opt="bot" aria-pressed="${!!cfg.bot}" title="A backtest, not orders: where a bot trading the textbook dealer-hedging playbook would have entered and exited on these days, with its result. The record of the whole test is in the Selected day panel.">Bot trades</button>`;
   }
 
   // ── chart ──
@@ -346,7 +349,8 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
     const rg = blind || !cfg.regime.on || !Object.keys(regAgg).length ? '' : `<div class="or-h"><span class="or-k">Gamma regime at the capture</span></div>
 <table class="or-tbl"><thead><tr><th>Opened</th><th class="num">Days</th><th class="num">Range, dm</th><th class="num">Crossed flip</th></tr></thead><tbody>${['long γ', 'neutral', 'short γ'].filter(k => regAgg[k]).map(k => { const a = regAgg[k]; return `<tr><td>${esc(k.replace('γ', 'gamma'))}</td><td class="num">${a.n}</td><td class="num">${(a.r / a.n).toFixed(2)}</td><td class="num">${K.pct(a.x, a.n)}</td></tr>`; }).join('')}</tbody></table>
 <p class="muted or-note">A count over the loaded days, not a tested rule.</p>`;
-    sideEl.innerHTML = `${head}<div class="or-h"><span class="or-k">Levels</span><span class="muted">away in day-moves · London time</span></div>${body}${prof}${gh}${rg}`;
+    const bt = B.botSideHtml({ data: bot, pair: meta.pair, date: d.date, T, fmt, hhmm: K.hhmm, wallSec: K.wallSec, on: !!cfg.bot, spot: meta.source !== 'futures', blind, loaded: meta });
+    sideEl.innerHTML = `${head}<div class="or-h"><span class="or-k">Levels</span><span class="muted">away in day-moves · London time</span></div>${body}${bt}${prof}${gh}${rg}`;
   }
 
   // ── drawing ──
@@ -473,6 +477,7 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
         ctx.restore();
       }
     }
+    if (cfg.bot && bot && cfg.source !== 'futures') B.drawBot({ ctx, Y, xT, pw, C, T }, { days: shownDays.filter(d => !(rp && blind && d !== sel)), data: bot, pair: meta?.pair ?? cfg.pair, wallSec: K.wallSec });
     prac?.draw({ ctx, Y, xT, pw, C, T });   // the practice ticket's lines: resting orders, open trades, closed trades so far
     ctx.restore();
   }
@@ -602,6 +607,7 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
       .map(([lab, ks]) => `<optgroup label="${esc(lab)}">${ks.map(k => `<option value="${esc(k)}"${k === cfg.pair ? ' selected' : ''}>${esc(K.nameOf(k))}</option>`).join('')}</optgroup>`).join('');
     if (!list?.futRoots?.[cfg.pair]) cfg.source = 'oanda';
     paintBar(); paintLayers(); paintChips();
+    getJson(B.BOT_URL).then(j => { bot = B.botData(j); if (bot && days.length) { paintSide(); redraw(); } }).catch(() => {});   // a study file; the tab works without it
     if (!list) { say('The archive list did not load.'); hintEl.textContent = 'The archive of option captures did not load. Try again in a minute.'; return; }
     await load();
   }

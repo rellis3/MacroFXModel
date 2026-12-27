@@ -21,7 +21,8 @@ FX = {"EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF"}
 PROD = {"EURUSD": "EUR_USD", "GBPUSD": "GBP_USD", "USDJPY": "USD_JPY", "AUDUSD": "AUD_USD", "USDCAD": "USD_CAD", "USDCHF": "USD_CHF",
         "GOLD": "XAU_USD", "NQ": "NAS100_USD", "SPX500": "SPX500_USD", "US30": "US30_USD", "US2000": "US2000_USD"}
 MON = {c: i + 1 for i, c in enumerate("FGHJKMNQUVXZ")}
-QTR = ("NQ", "ES", "YM", "RTO")
+QTR = re.compile(r"(NQ|ES|YM|RTO)[FGHJKMNQUVXZ]\d")      # quarterly index options only (A1: YM1-YM4 are Dow weeklies and stay)
+FEED = pd.Timestamp("2026-12-06 22:00", tz="UTC")               # A1: bars appended from here carry a tighter quote feed for currencies and gold
 # rule constants (prereg section 3)
 STOP, MINT, PIN_IN, PIN_OUT, WALL_MIN, BOX, MAXDTE, MAXLOSS = 0.25, 0.25, 0.15, 0.30, 0.10, 1.0, 7, 2
 SHIFTS = (-1.0, -0.75, -0.5, -0.25, 0.25, 0.5, 0.75, 1.0)
@@ -36,7 +37,21 @@ def roll_fault(fk, d):
     return False
 
 
+_exp = None
+
+
 def fix_dte(fk, d, a):
+    """A1: the expiry date of each code from the settlement term table of the same capture; the rule below only where the table has no row."""
+    global _exp
+    if _exp is None:
+        t = pd.read_csv(ROOT / "analysis/output/iv_term/iv_term_daily.csv", usecols=["capture_day", "product", "code", "expiry"])
+        _exp = {(p_, c_, k_): e_ for p_, c_, k_, e_ in zip(t["product"], t.capture_day, t.code, t.expiry)}
+    old = fix_dte_rule(fk, d, a)
+    new = [(pd.Timestamp(_exp[(PROD[fk], d, c)]) - pd.Timestamp(d)).days if (PROD[fk], d, c) in _exp else None for c in a.code]
+    return pd.Series([o if n is None else n for o, n in zip(old, new)], index=a.index).astype(int)
+
+
+def fix_dte_rule(fk, d, a):
     """DATA_SPEC #30 (same rule as scripts/near-atm-oi-range/build.py): index 'DTE' reads one too high; gold weeklies from their code."""
     if fk in IDX:
         return np.maximum(a.dte - 1, 0)
@@ -69,7 +84,9 @@ def m1(fk):
     if fk not in _m1:
         b = pd.read_parquet(M1 / f"{fk}.parquet")
         sp = (b.ask_c - b.bid_c); med = float(sp[sp > 0].median())
+        if fk not in IDX: med = float(sp[(sp > 0) & (b.index < FEED)].median())
         bad = ~((b.ask_o > b.bid_o) & (b.ask_c > b.bid_c) & (b.ask_h >= b.bid_h) & (b.ask_l >= b.bid_l))     # bars stored with no spread: the median one is put on
+        if fk not in IDX: bad |= (b.index >= FEED) & (sp < med)                                              # A1: never cheaper than the earlier feed's median
         for s, k in (("bid", -1), ("ask", 1)):
             for c in "ohlc":
                 col = f"{s}_{c}"; b[col] = np.where(bad, b[{"o": "open", "h": "high", "l": "low", "c": "close"}[c]] + k * med / 2, b[col])
@@ -107,7 +124,7 @@ def gamma(S, K, sig, Ty):
 def build_sessions():
     iv = pd.read_csv(ROOT / "analysis/output/iv_term/iv_term_daily.csv"); iv = iv[iv.stale == 0]
     fc = {}
-    rows, drop = [], {"roll_fault": 0, "no_price": 0, "no_near_book": 0, "late_capture": 0}
+    rows, drop = [], {"roll_fault": 0, "no_price": 0, "no_near_book": 0, "late_capture": 0, "late_forecast": 0}
     for s in books():
         fk, d = s["fk"], s["date"]
         if roll_fault(fk, d):
@@ -122,7 +139,7 @@ def build_sessions():
             drop["no_price"] += 1; continue
         p = float(b.close.iloc[i]); a = s["book"].copy(); a["dte"] = fix_dte(fk, d, a); a = a[(a.dte >= 0) & (a.dte <= MAXDTE)]
         if fk in IDX:
-            a = a[~((a.dte == 0) & a.code.str.startswith(QTR))]            # quarterly index options settle at the open: gone before the window
+            a = a[~((a.dte == 0) & a.code.str.fullmatch(QTR))]            # quarterly index options settle at the open: gone before the window
         if not len(a):
             drop["no_near_book"] += 1; continue
         hh = cut.tz_convert(NY).strftime("%H:%M")
@@ -147,11 +164,13 @@ def build_sessions():
         cw = cw[(cw.index >= p + WALL_MIN * em) & (cw.index <= p + BOX * em)]; pw = pw[(pw.index <= p - WALL_MIN * em) & (pw.index >= p - BOX * em)]
         a0 = a[a.dte == 0]; e0 = a0.groupby(a0.K.round(8)).oi.sum(); e0 = e0[np.abs(e0.index.to_numpy() - p) <= BOX * em]
         if d not in fc:
-            f = ROOT / "data/oi_raw_cache" / f"vol_forecast_{d}.json"
-            fc[d] = (json.loads(f.read_text(encoding="utf8")).get("meta", {}).get("news_flag") if f.exists() else None)
+            f = ROOT / "data/oi_raw_cache" / f"vol_forecast_{d}.json"; j = json.loads(f.read_text(encoding="utf8")) if f.exists() else {}
+            fc[d] = (j.get("meta", {}).get("news_flag"), pd.Timestamp(j["computed_at"]) if j.get("computed_at") else None)
+        if src == "forecast" and fc[d][1] is not None and fc[d][1] > st:      # A1: an expected move taken from a forecast stamped after the start
+            drop["late_forecast"] += 1; continue
         rows.append(dict(fk=fk, date=d, start=st, cut=cut, p=p, em=em, em_src=src, U=s["U"], vol=vol, net0=np.sign(net0), flip=flip,
                          cw=float(cw.idxmax()) if len(cw) else np.nan, pw=float(pw.idxmax()) if len(pw) else np.nan,
-                         pin=float(e0.idxmax()) if len(e0) else np.nan, fomc=fc[d] == "FOMC Rate", n_legs=int(a.code.nunique())))
+                         pin=float(e0.idxmax()) if len(e0) else np.nan, fomc=fc[d][0] == "FOMC Rate", n_legs=int(a.code.nunique())))
     S = pd.DataFrame(rows)
     return S, drop
 
@@ -210,7 +229,7 @@ def run_day(r, b, L, vol_filter=True, extra_spread=0.0):
         if np.isfinite(pw) and cl < pw: pw_dead_now = True
         else: pw_dead_now = False
         sig = None
-        if pos is None and losses < MAXLOSS and i + 1 < n and mins[i] > 30 and not black[i] and p5 is not None:
+        if pos is None and losses < MAXLOSS and i + 1 < n and mins[i + 1] > 30 and not black[i + 1] and p5 is not None:      # A1: tested on the entry minute
             twap = csum / (i + 1)
             def tgt(side, entry, cands, fallback=None):
                 ok = [x for x in cands if np.isfinite(x) and side * (x - entry) >= MINT * em]
@@ -235,4 +254,7 @@ def run_day(r, b, L, vol_filter=True, extra_spread=0.0):
                                risk=float(sd * (entry - stop)), em=float(em), i=i + 1)
                     did.add(kind); pins += kind == "C"
         cw_dead |= cw_dead_now; pw_dead |= pw_dead_now
+    if pos is not None:                                        # A1: the bars ran out (a half day): closed on the last bar's close
+        s = pos["side"]; ex = bc[-1] if s > 0 else ac[-1]; pnl = s * (ex - pos["entry"]) - extra_spread * (ao[pos["i"]] - bo[pos["i"]])
+        pos.update(exit=float(ex), why="time", t_exit=t[-1], R=pnl / pos["risk"], pnl_em=pnl / em); del pos["i"]; trades.append(pos)
     return trades

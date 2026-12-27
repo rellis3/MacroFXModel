@@ -7,7 +7,7 @@ from lib import *
 try:
     import psutil; psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
 except Exception: pass
-B, NB, BAR = 4000, 100, 0.10
+B, NB, BAR = 4000, 40, 0.10      # A1: 40 borrowed-day runs (100 in the first run), for run time
 S = pd.read_parquet(DATA / "sessions.parquet"); S = S.sort_values(["date", "fk"]).reset_index(drop=True)
 BARS = {(r.fk, r.date): day_bars(r.fk, r.start, r.cut) for r in S.itertuples()}
 GRP = lambda fk: "index" if fk in IDX else "gold" if fk == "GOLD" else "fx"
@@ -69,7 +69,7 @@ for k in ("A", "C"):
     for sd, nm in ((1, "long"), (-1, "short")): sec[f"kind_{k}_{nm}"] = cell(T[(T.kind == k) & (T.side == sd)], SH[(SH.kind == k) & (SH.side == sd)])
 for k, g in T.groupby("grp"): sec["group_" + k] = cell(g, SH[SH.grp == k])
 for k, g in T.groupby("fk"): sec["market_" + k] = cell(g, SH[SH.fk == k])
-res = dict(slug="oi-hedge-bot", seed=SEED, sessions=len(S), dates=len(days), first=days[0], last=days[-1], verdict=verdict, gates=gates,
+res = dict(slug="oi-hedge-bot", seed=SEED, B=B, mde=0.20, sessions=len(S), dates=len(days), first=days[0], last=days[-1], verdict=verdict, gates=gates,
            primary=dict(**p, win=round(float((T.R > 0).mean()), 3), mean_em=round(float(T.pnl_em.mean()), 4), total_R=round(float(T.R.sum()), 1), exits=T.why.value_counts().to_dict(),
                         half1=round(float(h1), 4), half2=round(float(h2), 4), double_cost=round(float(T2.R.mean()), 4), best_market=best, without_best=round(float(T[T.fk != best].R.mean()), 4),
                         long_share=round(float((T.side > 0).mean()), 3)),

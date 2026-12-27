@@ -71,6 +71,23 @@
  ],
  "cards": [
   {
+   "id": "oi-hedge-bot",
+   "programme": "Options & OI",
+   "column": "done",
+   "title": "A bot trading the dealer-hedging playbook at our option levels",
+   "theory": "Above the gamma flip walls hold and price pins to the big expiring strike; below it breaks run. Trade that with fixed stops and targets",
+   "why": "See what a bot built on the textbook reading of open interest would actually have done",
+   "objective": "Result per trade after the spread on 11 markets, against the same bot at lines moved off the option levels",
+   "steps": [
+    "813 market-days, 358 trades, 21 Aug to 24 Dec",
+    "-0.144 R a trade [-0.258, -0.033]; shifted lines -0.108 R",
+    "independent audit: no lookahead, six code faults fixed and re-run",
+    "trades drawn on the OI Replay tab"
+   ],
+   "outcome": "NULL: loses after costs and is no better than made-up lines",
+   "verdict": "NULL"
+  },
+  {
    "id": "parabolic-fakeout",
    "programme": "Misc",
    "column": "brief",
