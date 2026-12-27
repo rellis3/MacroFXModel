@@ -110,4 +110,20 @@ In every case the lessons, slide decks and classes that quote `priced-in` are re
 
 ## Amendments
 
-(none)
+### A1 — 2026-12-27 — POST-HOC (results seen)
+
+The as-registered run came back UNDERPOWERED (kept in `analysis/output/priced-in-rerun/results_as_registered.json`),
+and its registered alignment control failed on 3 of 4 instruments. The bug audit checked the bars against hourly
+candles: they are aligned (a bar dated D runs 17:00 New York on D−1 to 17:00 on D and contains the 14:00 decision).
+The control fails because the session after the decision is as wide or wider, not because of a dating fault. §4 said
+a failed control makes the result not interpretable; the script did not enforce that. Three fixes:
+
+1. A failed alignment control gates the verdict: nothing but UNDERPOWERED can be banked on it.
+2. `fetchD1` returns weekend-dated stub bars, which shifted t−21 and deflated ATR for a few 2019 meetings. Fix: bars
+   dated Saturday or Sunday are dropped.
+3. The lead-up was an unrounded float compared with the cut-points, so ties at 7bp and 15bp were split by float
+   noise. Fix: the lead-up is rounded to whole basis points.
+
+The control as registered was too strict a test of alignment: it assumed the decision day would be the widest of the
+three, and a 14:00 decision leaves three hours of its own bar. That is recorded as a design fault of this prereg, not
+explained away. Being post-hoc, the corrected run can describe or demote only.

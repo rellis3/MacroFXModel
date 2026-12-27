@@ -120,4 +120,17 @@ In every case the lessons, slide decks and classes that quote `funding-stress` a
 
 ## Amendments
 
-(none)
+### A1 — 2026-12-27 — POST-HOC (results seen)
+
+The as-registered run came back UNDERPOWERED (kept in `analysis/output/funding-stress-rerun/results_as_registered.json`).
+The bug audit then found three faults in the mechanics, none of which changed the verdict on any of 80 seeds:
+
+1. `fetchD1` returns weekend-dated stub bars (361 on EUR/USD, 370 on USD/JPY, 45 on SPX500, mostly 2009-13) and the
+   script did not drop them. Fix: bars dated Saturday or Sunday are dropped.
+2. About a third of the control pool was pre-2014, the stub era. A placebo of random SOFR-era days read −0.118 ATR on
+   EUR/USD against that pool, the size of the pass bar. Fix: control days come from 2018-04-02 on.
+3. Each cell used one random control day, so point values moved with the seed (sd 0.16 to 0.27 across seeds). Fix:
+   the control for a setup is the mean of every matched day.
+
+The verdict rule, pass bar, floor, threshold, de-clustering and sample are unchanged. Being post-hoc, the corrected
+run can describe or demote only: it cannot turn the result into VALIDATED or NULL.
