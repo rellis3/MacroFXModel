@@ -1,0 +1,792 @@
+{
+ "id": "parabolic-fakeout",
+ "stage": 1,
+ "seed": 20261227,
+ "prereg": "forge/PARABOLIC_FAKEOUT_PREREG.md",
+ "note": "counts only; nothing after any breakout was computed",
+ "markets": {
+  "GOLD": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 51,
+   "first_used": "2006-05-22",
+   "last_used": "2026-08-20",
+   "sessions": 5600
+  },
+  "SILVER": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 6,
+   "first_used": "2006-03-27",
+   "last_used": "2026-08-20",
+   "sessions": 5566
+  },
+  "PLATINUM": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 537,
+   "first_used": "2006-08-14",
+   "last_used": "2026-08-20",
+   "sessions": 5537
+  },
+  "PALLADIUM": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 601,
+   "first_used": "2006-10-30",
+   "last_used": "2026-08-20",
+   "sessions": 5550
+  },
+  "COPPER": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "2003-03-31",
+   "last_used": "2026-08-20",
+   "sessions": 6194
+  },
+  "WTI": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "2003-01-23",
+   "last_used": "2026-08-20",
+   "sessions": 6394
+  },
+  "BRENT": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "2003-08-19",
+   "last_used": "2026-08-20",
+   "sessions": 6137
+  },
+  "NATGAS": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "2003-01-31",
+   "last_used": "2026-08-20",
+   "sessions": 6377
+  },
+  "CORN": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "2003-03-17",
+   "last_used": "2026-08-20",
+   "sessions": 5956
+  },
+  "WHEAT": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "2003-03-17",
+   "last_used": "2026-08-20",
+   "sessions": 5954
+  },
+  "SOYBEAN": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "2003-03-17",
+   "last_used": "2026-08-20",
+   "sessions": 5922
+  },
+  "SUGAR": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "2003-03-04",
+   "last_used": "2026-08-20",
+   "sessions": 5912
+  },
+  "EURUSD": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 1453,
+   "first_used": "2006-10-08",
+   "last_used": "2026-08-20",
+   "sessions": 5678
+  },
+  "GBPUSD": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 1088,
+   "first_used": "2005-10-02",
+   "last_used": "2026-08-20",
+   "sessions": 6019
+  },
+  "USDJPY": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 1130,
+   "first_used": "2005-11-06",
+   "last_used": "2026-08-20",
+   "sessions": 6001
+  },
+  "AUDUSD": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 1193,
+   "first_used": "2006-01-29",
+   "last_used": "2026-08-20",
+   "sessions": 5877
+  },
+  "USDCAD": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 1124,
+   "first_used": "2005-11-06",
+   "last_used": "2026-08-20",
+   "sessions": 5969
+  },
+  "USDCHF": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 1449,
+   "first_used": "2006-10-22",
+   "last_used": "2026-08-20",
+   "sessions": 5665
+  },
+  "NZDUSD": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 1009,
+   "first_used": "2005-11-20",
+   "last_used": "2026-08-20",
+   "sessions": 5939
+  },
+  "SPX": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 3001,
+   "first_used": "1961-12-13",
+   "last_used": "2026-08-20",
+   "sessions": 16279
+  },
+  "NDX": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "1985-10-01",
+   "last_used": "2026-08-20",
+   "sessions": 10301
+  },
+  "DOW": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "1992-01-02",
+   "last_used": "2026-08-20",
+   "sessions": 8720
+  },
+  "RUT": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "1987-09-10",
+   "last_used": "2026-08-20",
+   "sessions": 9810
+  },
+  "DAX": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 1477,
+   "first_used": "1993-11-26",
+   "last_used": "2026-08-20",
+   "sessions": 8294
+  },
+  "FTSE": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "1984-01-03",
+   "last_used": "2026-08-20",
+   "sessions": 10770
+  },
+  "N225": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 5721,
+   "first_used": "1988-03-23",
+   "last_used": "2026-08-20",
+   "sessions": 9429
+  },
+  "HSI": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 673,
+   "first_used": "1989-09-22",
+   "last_used": "2026-08-20",
+   "sessions": 9108
+  },
+  "ASX200": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 1851,
+   "first_used": "2000-03-16",
+   "last_used": "2026-08-20",
+   "sessions": 6679
+  },
+  "BTC": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "2014-09-17",
+   "last_used": "2026-08-20",
+   "sessions": 4356
+  },
+  "ETH": {
+   "bad_rows": 0,
+   "leading_rows_high_eq_low": 0,
+   "first_used": "2017-11-09",
+   "last_used": "2026-08-20",
+   "sessions": 3207
+  }
+ },
+ "by_k": {
+  "4": {
+   "primary": false,
+   "episodes": 738,
+   "episode_clusters": 197,
+   "cracked": 541,
+   "end_counts": {
+    "event": 540,
+    "no_crack": 193,
+    "open_at_end": 5
+   },
+   "events": 540,
+   "event_clusters": 182,
+   "events_by_market": {
+    "SPX": 50,
+    "HSI": 45,
+    "RUT": 44,
+    "NDX": 43,
+    "N225": 39,
+    "FTSE": 38,
+    "DAX": 29,
+    "DOW": 28,
+    "ASX200": 21,
+    "NATGAS": 14,
+    "GOLD": 13,
+    "PLATINUM": 12,
+    "WTI": 12,
+    "CORN": 12,
+    "ETH": 12,
+    "BRENT": 11,
+    "BTC": 11,
+    "SILVER": 10,
+    "COPPER": 10,
+    "SOYBEAN": 10,
+    "PALLADIUM": 9,
+    "GBPUSD": 9,
+    "NZDUSD": 9,
+    "SUGAR": 8,
+    "EURUSD": 8,
+    "USDJPY": 8,
+    "AUDUSD": 7,
+    "USDCHF": 7,
+    "USDCAD": 6,
+    "WHEAT": 5
+   },
+   "episodes_by_market": {
+    "SPX": 61,
+    "HSI": 59,
+    "RUT": 57,
+    "NDX": 56,
+    "N225": 52,
+    "FTSE": 48,
+    "DOW": 38,
+    "DAX": 36,
+    "ASX200": 30,
+    "BTC": 25,
+    "GOLD": 20,
+    "BRENT": 19,
+    "NATGAS": 19,
+    "COPPER": 18,
+    "SOYBEAN": 17,
+    "WTI": 16,
+    "CORN": 16,
+    "ETH": 16,
+    "USDJPY": 14,
+    "SILVER": 13,
+    "PLATINUM": 12,
+    "PALLADIUM": 12,
+    "SUGAR": 12,
+    "AUDUSD": 12,
+    "GBPUSD": 11,
+    "USDCAD": 11,
+    "EURUSD": 10,
+    "USDCHF": 10,
+    "WHEAT": 9,
+    "NZDUSD": 9
+   },
+   "events_by_decade": {
+    "1970s": 1,
+    "1980s": 28,
+    "1990s": 84,
+    "2000s": 118,
+    "2010s": 182,
+    "2020s": 127
+   },
+   "events_by_class": {
+    "index": 337,
+    "metal": 54,
+    "fx": 54,
+    "energy": 37,
+    "ags": 35,
+    "crypto": 23
+   },
+   "controls": 892,
+   "control_clusters_chain28d": 526,
+   "control_clusters_block28d": 646,
+   "events_with_20plus_matched": 265,
+   "matched_controls_median": 19.0,
+   "mde_pp": 12.0,
+   "mde_pp_if_every_event_independent": 8.6,
+   "clusters_needed_for_15pp": 88,
+   "halves": {
+    "split_date": "2011-04-20",
+    "clusters": [
+     83,
+     102
+    ],
+    "mde_pp": [
+     17.6,
+     16.3
+    ]
+   },
+   "gap_flags_touching": [
+    {
+     "market": "BRENT",
+     "open": "2026-03-06",
+     "flags": [
+      "parabolic_week"
+     ]
+    },
+    {
+     "market": "USDCHF",
+     "open": "2011-09-09",
+     "flags": [
+      "parabolic_week"
+     ]
+    },
+    {
+     "market": "SPX",
+     "open": "1989-04-21",
+     "flags": [
+      "crack"
+     ]
+    },
+    {
+     "market": "NDX",
+     "open": "2019-11-08",
+     "flags": [
+      "crack"
+     ]
+    },
+    {
+     "market": "RUT",
+     "open": "1989-08-04",
+     "flags": [
+      "crack"
+     ]
+    },
+    {
+     "market": "RUT",
+     "open": "1997-05-23",
+     "flags": [
+      "crack"
+     ]
+    },
+    {
+     "market": "FTSE",
+     "open": "1991-07-26",
+     "flags": [
+      "crack"
+     ]
+    },
+    {
+     "market": "FTSE",
+     "open": "1992-04-16",
+     "flags": [
+      "breakout"
+     ]
+    },
+    {
+     "market": "N225",
+     "open": "2016-10-28",
+     "flags": [
+      "crack"
+     ]
+    },
+    {
+     "market": "HSI",
+     "open": "1991-07-05",
+     "flags": [
+      "crack"
+     ]
+    },
+    {
+     "market": "HSI",
+     "open": "2018-01-05",
+     "flags": [
+      "crack"
+     ]
+    },
+    {
+     "market": "HSI",
+     "open": "2025-02-14",
+     "flags": [
+      "crack"
+     ]
+    },
+    {
+     "market": "BTC",
+     "open": "2016-05-29",
+     "flags": [
+      "parabolic_week"
+     ]
+    },
+    {
+     "market": "BTC",
+     "open": "2019-04-07",
+     "flags": [
+      "parabolic_week"
+     ]
+    },
+    {
+     "market": "ETH",
+     "open": "2019-04-07",
+     "flags": [
+      "parabolic_week"
+     ]
+    },
+    {
+     "market": "ETH",
+     "open": "2026-08-20",
+     "flags": [
+      "parabolic_week"
+     ]
+    }
+   ],
+   "mirror": {
+    "episodes": 359,
+    "events": 209,
+    "event_clusters": 105
+   }
+  },
+  "6": {
+   "primary": true,
+   "episodes": 153,
+   "episode_clusters": 85,
+   "cracked": 100,
+   "end_counts": {
+    "event": 100,
+    "no_crack": 53
+   },
+   "events": 100,
+   "event_clusters": 67,
+   "events_by_market": {
+    "HSI": 13,
+    "NDX": 11,
+    "RUT": 11,
+    "N225": 11,
+    "SPX": 7,
+    "DAX": 7,
+    "BTC": 6,
+    "FTSE": 5,
+    "ASX200": 5,
+    "ETH": 5,
+    "SILVER": 3,
+    "GOLD": 2,
+    "PLATINUM": 2,
+    "BRENT": 2,
+    "USDJPY": 2,
+    "DOW": 2,
+    "PALLADIUM": 1,
+    "COPPER": 1,
+    "WTI": 1,
+    "CORN": 1,
+    "SUGAR": 1,
+    "USDCAD": 1
+   },
+   "episodes_by_market": {
+    "RUT": 18,
+    "N225": 17,
+    "HSI": 17,
+    "BTC": 14,
+    "NDX": 12,
+    "DAX": 10,
+    "SPX": 9,
+    "FTSE": 9,
+    "ETH": 7,
+    "USDJPY": 5,
+    "ASX200": 5,
+    "SILVER": 4,
+    "DOW": 4,
+    "BRENT": 3,
+    "CORN": 3,
+    "GOLD": 2,
+    "PLATINUM": 2,
+    "WHEAT": 2,
+    "SOYBEAN": 2,
+    "SUGAR": 2,
+    "USDCAD": 2,
+    "PALLADIUM": 1,
+    "COPPER": 1,
+    "WTI": 1,
+    "NATGAS": 1
+   },
+   "events_by_decade": {
+    "1970s": 1,
+    "1980s": 8,
+    "1990s": 20,
+    "2000s": 16,
+    "2010s": 31,
+    "2020s": 24
+   },
+   "events_by_class": {
+    "index": 72,
+    "crypto": 11,
+    "metal": 9,
+    "energy": 3,
+    "fx": 3,
+    "ags": 2
+   },
+   "controls": 1840,
+   "control_clusters_chain28d": 801,
+   "control_clusters_block28d": 1104,
+   "events_with_20plus_matched": 84,
+   "matched_controls_median": 58.0,
+   "mde_pp": 17.8,
+   "mde_pp_if_every_event_independent": 14.8,
+   "clusters_needed_for_15pp": 88,
+   "halves": {
+    "split_date": "2011-10-25",
+    "clusters": [
+     36,
+     31
+    ],
+    "mde_pp": [
+     24.4,
+     26.1
+    ]
+   },
+   "gap_flags_touching": [
+    {
+     "market": "BRENT",
+     "open": "2026-03-06",
+     "flags": [
+      "parabolic_week"
+     ]
+    },
+    {
+     "market": "NDX",
+     "open": "2019-12-20",
+     "flags": [
+      "crack"
+     ]
+    },
+    {
+     "market": "RUT",
+     "open": "1997-05-30",
+     "flags": [
+      "crack"
+     ]
+    },
+    {
+     "market": "HSI",
+     "open": "2018-01-19",
+     "flags": [
+      "crack"
+     ]
+    },
+    {
+     "market": "BTC",
+     "open": "2016-05-29",
+     "flags": [
+      "parabolic_week"
+     ]
+    },
+    {
+     "market": "BTC",
+     "open": "2019-04-07",
+     "flags": [
+      "parabolic_week"
+     ]
+    }
+   ],
+   "mirror": {
+    "episodes": 36,
+    "events": 17,
+    "event_clusters": 16
+   }
+  },
+  "8": {
+   "primary": false,
+   "episodes": 29,
+   "episode_clusters": 23,
+   "cracked": 17,
+   "end_counts": {
+    "event": 17,
+    "no_crack": 12
+   },
+   "events": 17,
+   "event_clusters": 15,
+   "events_by_market": {
+    "RUT": 6,
+    "N225": 3,
+    "SPX": 2,
+    "DOW": 2,
+    "SILVER": 1,
+    "FTSE": 1,
+    "HSI": 1,
+    "BTC": 1
+   },
+   "episodes_by_market": {
+    "RUT": 7,
+    "N225": 6,
+    "DOW": 3,
+    "FTSE": 3,
+    "WHEAT": 2,
+    "SPX": 2,
+    "BTC": 2,
+    "SILVER": 1,
+    "CORN": 1,
+    "NDX": 1,
+    "HSI": 1
+   },
+   "events_by_decade": {
+    "1970s": 1,
+    "1980s": 2,
+    "1990s": 6,
+    "2000s": 1,
+    "2010s": 6,
+    "2020s": 1
+   },
+   "events_by_class": {
+    "index": 15,
+    "metal": 1,
+    "crypto": 1
+   },
+   "controls": 2113,
+   "control_clusters_chain28d": 825,
+   "control_clusters_block28d": 1189,
+   "events_with_20plus_matched": 16,
+   "matched_controls_median": 87.0,
+   "mde_pp": 36.5,
+   "mde_pp_if_every_event_independent": 34.3,
+   "clusters_needed_for_15pp": 88,
+   "halves": {
+    "split_date": "1998-07-01",
+    "clusters": [
+     7,
+     8
+    ],
+    "mde_pp": [
+     53.4,
+     50.0
+    ]
+   },
+   "gap_flags_touching": [
+    {
+     "market": "RUT",
+     "open": "1997-06-06",
+     "flags": [
+      "crack"
+     ]
+    }
+   ],
+   "mirror": {
+    "episodes": 2,
+    "events": 0,
+    "event_clusters": 0
+   }
+  }
+ },
+ "named_examples": [
+  {
+   "example": "gold 2026",
+   "k6_episodes": []
+  },
+  {
+   "example": "silver 2026",
+   "k6_episodes": [
+    {
+     "open_week_end": "2025-12-26",
+     "crack": "2026-02-05",
+     "event": "2026-05-11",
+     "end": "event"
+    }
+   ]
+  },
+  {
+   "example": "oil 2026 (WTI)",
+   "k6_episodes": [
+    {
+     "open_week_end": "2026-03-06",
+     "crack": "2026-04-17",
+     "event": "2026-07-17",
+     "end": "event"
+    }
+   ]
+  },
+  {
+   "example": "oil 2026 (Brent)",
+   "k6_episodes": [
+    {
+     "open_week_end": "2026-03-06",
+     "crack": "2026-05-25",
+     "event": "2026-07-14",
+     "end": "event"
+    }
+   ]
+  }
+ ],
+ "named_not_in_data": [
+  "gold 1980 (no daily OHLC source before 2006 here)",
+  "Bitcoin 2013 (Yahoo BTC starts 2014-09)",
+  "MSTR 2024, Tesla 2020, SanDisk 2026 (single stocks, outside the 30 markets)"
+ ],
+ "commodity_gap_check": {
+  "GOLD": {
+   "flagged_sessions": 1,
+   "by_day_of_month_top5": {
+    "15": 1
+   }
+  },
+  "SILVER": {
+   "flagged_sessions": 1,
+   "by_day_of_month_top5": {
+    "15": 1
+   }
+  },
+  "PLATINUM": {
+   "flagged_sessions": 0,
+   "by_day_of_month_top5": {}
+  },
+  "PALLADIUM": {
+   "flagged_sessions": 0,
+   "by_day_of_month_top5": {}
+  },
+  "COPPER": {
+   "flagged_sessions": 0,
+   "by_day_of_month_top5": {}
+  },
+  "WTI": {
+   "flagged_sessions": 1,
+   "by_day_of_month_top5": {
+    "9": 1
+   }
+  },
+  "BRENT": {
+   "flagged_sessions": 3,
+   "by_day_of_month_top5": {
+    "16": 1,
+    "9": 1,
+    "2": 1
+   }
+  },
+  "NATGAS": {
+   "flagged_sessions": 1,
+   "by_day_of_month_top5": {
+    "1": 1
+   }
+  },
+  "CORN": {
+   "flagged_sessions": 1,
+   "by_day_of_month_top5": {
+    "24": 1
+   }
+  },
+  "WHEAT": {
+   "flagged_sessions": 1,
+   "by_day_of_month_top5": {
+    "12": 1
+   }
+  },
+  "SOYBEAN": {
+   "flagged_sessions": 0,
+   "by_day_of_month_top5": {}
+  },
+  "SUGAR": {
+   "flagged_sessions": 1,
+   "by_day_of_month_top5": {
+    "23": 1
+   }
+  }
+ }
+}
