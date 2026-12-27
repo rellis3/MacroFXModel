@@ -2,7 +2,7 @@
  "slug": "stops-volatility-targeting",
  "title": "Stops, position size and volatility targeting, from scratch",
  "lesson": "lessons/stops-volatility-targeting.html",
- "minutes": 10,
+ "minutes": 7,
  "blurb": "How many lots to trade: pick the loss, measure the market's noise with the ATR, divide. Then losing runs, gaps, volatility targeting, and 5 February 2018.",
  "sources": [
   "lessons/stops-volatility-targeting.html"

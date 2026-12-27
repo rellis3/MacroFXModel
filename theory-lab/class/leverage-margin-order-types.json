@@ -2,7 +2,7 @@
  "slug": "leverage-margin-order-types",
  "title": "Leverage, margin and order types, from scratch",
  "lesson": "lessons/leverage-margin-order-types.html",
- "minutes": 11,
+ "minutes": 8,
  "blurb": "How a small deposit controls a large position, the sums behind a margin call and a stop-out, what each order type promises, and the day in January 2015 when stops did not stop.",
  "sources": [
   "lessons/leverage-margin-order-types.html"

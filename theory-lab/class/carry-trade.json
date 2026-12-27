@@ -2,7 +2,7 @@
  "slug": "carry-trade",
  "title": "The carry trade, from scratch",
  "lesson": "lessons/carry-trade.html",
- "minutes": 11,
+ "minutes": 8,
  "blurb": "Borrow a low-rate currency, hold a high-rate one, collect the gap each night: what it pays, why theory says it should not, and how three days in October 1998 took two years of it back.",
  "sources": [
   "lessons/carry-trade.html",
