@@ -44,7 +44,7 @@
       <li>Post-2008, the industry moved from LIBOR discounting to <strong>OIS discounting</strong> for collateralized derivatives because LIBOR (an unsecured interbank lending rate) embeds bank credit risk, while an overnight OIS rate (nearly risk-free; SOFR is also secured) essentially doesn't — the gap between the two blew out from a few basis points to well over 100bp during the crisis.</li>
       <li>The <strong>multi-curve framework</strong> formalizes the split: one curve (OIS) discounts cashflows to present value, a separate curve forecasts the floating leg's future resets (LIBOR then; a term index such as EURIBOR today) — pre-2008 these were, in practice, the same curve; post-2008 they are not, except where the floating index is itself the collateral rate (a SOFR swap under SOFR collateral).</li>
       <li>The worked example prices a 2-year annual-pay swap off a flat 3% OIS curve: the par rate comes out to ≈3.00%, and marking an off-market swap actually trading at a fixed rate of 3.2% gives a value to the fixed-rate payer of about <strong>−$38,269</strong> on a $10,000,000 notional — close to zero at the fair rate, meaningfully negative when locked into paying above it.</li>
-      <li><strong>Real-world episode:</strong> LIBOR in the crisis and after. In 2007–08 some panel banks submitted artificially low rates to look healthy, and traders had long asked for favourable fixes; Barclays (about $450m, June 2012) and UBS (about $1.5bn) settled, and a transaction-based SOFR replaced the survey.<!-- DESK:START --> The SOFR-era version of "the funding spread is a stress gauge" was banked <strong>NULL</strong> here (<code>funding-stress</code>), then reopened by a code audit (2026-10-31), so it is not settled.<!-- DESK:END --></li>
+      <li><strong>Real-world episode:</strong> LIBOR in the crisis and after. In 2007–08 some panel banks submitted artificially low rates to look healthy, and traders had long asked for favourable fixes; Barclays (about $450m, June 2012) and UBS (about $1.5bn) settled, and a transaction-based SOFR replaced the survey.<!-- DESK:START --> The SOFR-era version of "the funding spread is a stress gauge" was re-run here on 2026-12-27 and is <strong>too small to tell</strong> (<code>funding-stress</code>): SOFR over the floor did not come before a wider week on 37 episodes, and there have been only 11 real draws on the repo backstop.<!-- DESK:END --></li>
     </ul>
   </div>
 
@@ -727,14 +727,18 @@
   </p>
 
   <!-- DESK:START -->
-  <div class="tl-verdict null" data-evidence="funding-stress" data-evidence-date="2026-10-02">
-    <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>funding-stress: SOFR above the floor is the calendar, and a drawn SRF preceded a calmer
-    tape.</strong> 2,123 SOFR sessions, 2018-04 to 2026-09. Headline SOFR ≥ 3bp over the floor with month-end
-    excluded left just 15 episodes, below the pre-registered floor of 20, and <strong>12 of those 15 fall on the
-    14th–18th of a month</strong>. A drawn SRF (21 episodes) was followed by an SPX500 next-5-session range of
-    <strong>−0.561 ATR [−0.984, −0.181]</strong> versus control, and the SRF is drawn on <strong>667 of 2,123
-    sessions (31%)</strong>.</span>
+  <div class="tl-verdict underpowered" data-evidence="funding-stress" data-evidence-date="2026-12-27">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>funding-stress: SOFR above the floor did not come before a wider week, and there are too few
+    real SRF draws to judge.</strong> Re-run on 2026-12-27 on 2,096 SOFR sessions, 2018-04-02 to 2026-08-21,
+    next-5-session range against a matched control. Headline SOFR ≥ 3bp over the floor with month-end excluded
+    gave 37 episodes, <strong>15 of the 37 on the 14th–18th of a month</strong>: SPX500 <strong>−0.128 ATR
+    [−0.451, +0.215]</strong>, EUR/USD −0.041 [−0.313, +0.250], USD/JPY −0.259 [−0.616, +0.159]. None ran wider,
+    but the test cannot rule out the +0.10 ATR it was looking for. Real SRF draws ($1bn or more) came on
+    <strong>35 of 1,265 sessions</strong> since the facility opened on 28 July 2021 (2.8%): 11 episodes, all since
+    30 September 2024 and six of them at month-end, under the pre-registered floor of 20, so not judged. An
+    earlier version of this test counted $1–2 million test operations as draws; a code audit found the fault and
+    its result is withdrawn.</span>
   </div>
   <div class="tl-desktool">🛠 On the desk: <a href="../../rates.html">Rates &amp; Policy</a> shows SOFR against the Fed's floor (IORB), the 99th-percentile repo trade and the repo backstop in use, the SOFR-era gauge this verdict tested.</div>
   <!-- DESK:END -->
@@ -845,7 +849,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The multi-curve framework splits discounting from forecasting</strong> — one curve (OIS) discounts, a separate curve (formerly LIBOR, today e.g. EURIBOR) forecasts floating resets; pre-2008 these were, in effect, one curve, and for a SOFR swap under SOFR collateral they are one again.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>"Risk-free" is a practical approximation, not a literal one.</strong> Swap and OIS curves still carry their own collateral-currency and cross-currency basis effects.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The worked example is a deliberate simplification.</strong> A flat curve, single currency, and single CSA/collateral type — real desks maintain separate discount and forecast curves per collateral currency, not one flat number.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The SOFR-era stress gauge found nothing on this desk as run (funding-stress: banked null, reopened by a code audit 2026-10-31, not settled).</strong> Until the re-run, SOFR over the floor is not a tested trading signal; a 2008-style bank credit spread like LIBOR-OIS is not what was tested.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The SOFR-era stress gauge is too small to tell on this desk (funding-stress, re-run 2026-12-27).</strong> SOFR over the floor away from month-end did not come before a wider week on 37 episodes, and 11 real SRF draws are too few to judge; a 2008-style bank credit spread like LIBOR-OIS is not what was tested.</span></div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>

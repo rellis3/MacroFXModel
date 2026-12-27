@@ -1520,8 +1520,8 @@
      ]
     },
     {
-     "say": "The result. 21 episodes. The S and P's next-five-session range came out 0.561 of an average daily range lower than a matched control, with an interval from minus 0.984 to minus 0.181. Negative in both halves of the sample. Calmer, not wider.",
-     "speak": "The result. 21 episodes. The S and P's next five session range came out nought point five six one of an average daily range lower than a matched control, with an interval from minus nought point nine eight four to minus nought point one eight one. Negative in both halves of the sample. Calmer, not wider.",
+     "say": "The first result. The S and P's next-five-session range came out narrower than a matched control, not wider. That was the opposite of the written prior. The desk reported it plainly, as a null against its own expectation. Nobody got to rewrite the prior afterwards.",
+     "speak": "The first result. The S and P's next five session range came out narrower than a matched control, not wider. That was the opposite of the written prior. The desk reported it plainly, as a null against its own expectation. Nobody got to rewrite the prior afterwards.",
      "do": [
       {
        "box": "res",
@@ -1529,22 +1529,22 @@
        "y": 290,
        "w": 720,
        "h": 90,
-       "text": "21 episodes: S&P 500 range −0.561 ATR [−0.984, −0.181]",
-       "sub": "calmer, not wider · both halves",
+       "text": "first result: S&P 500 range narrower, not wider",
+       "sub": "reported plainly · a null against the prior",
        "tone": "red",
        "size": 21
       }
      ]
     },
     {
-     "say": "And the facility was drawn on 667 of 2,123 sessions, 31 percent of them. Routine plumbing, not an alarm. The prior lost, and it was banked as a null against the written expectation.",
-     "speak": "And the facility was drawn on 667 of 2,123 sessions, 31 percent of them. Routine plumbing, not an alarm. The prior lost, and it was banked as a null against the written expectation.",
+     "say": "Then a code audit found the desk's facility series was counting tiny test operations as draws. So that result was about test operations, and it was withdrawn. Re-run on real draws, our test has 11 episodes against a floor of 20: too small to tell.",
+     "speak": "Then a code audit found the desk's facility series was counting tiny test operations as draws. So that result was about test operations, and it was withdrawn. Re-run on real draws, our test has 11 episodes against a floor of 20: too small to tell.",
      "do": [
       {
        "note": "n",
        "x": 400,
        "y": 412,
-       "text": "drawn on 31% of sessions · banked as a null",
+       "text": "after the audit: 11 real draws · too small to tell",
        "size": 22,
        "tone": "amber"
       }
@@ -1571,7 +1571,7 @@
      ]
     },
     {
-     "say": "The result was clean, clear of zero, but on the side nobody predicted. A drawn facility means a calmer week would make a neat new signal. That's the more tempting failure.",
+     "say": "The desk's first result was clean, clear of zero, but on the side nobody predicted. It would have made a neat new signal. That's the more tempting failure.",
      "do": [
       {
        "box": "tempt",
@@ -1579,13 +1579,13 @@
        "y": 90,
        "w": 720,
        "h": 80,
-       "text": "tempting: \"a drawn SRF means a calmer week\"",
+       "text": "tempting: turn the surprise into a new signal",
        "tone": "red"
       }
      ]
     },
     {
-     "say": "The desk's answer: a surprise is a new hypothesis, not a finding. The calm is reported as measured, and not as evidence the backstop works. Facility days are mostly ordinary days, and the sample has no crisis in it. Trading it would need its own pre-registration.",
+     "say": "The desk's answer: a surprise is a new hypothesis, not a finding. It was reported as measured, and not promoted. Trading it would need its own pre-registration. And the audit showed why that caution mattered: the desk's test itself was wrong.",
      "do": [
       {
        "box": "ans",
@@ -1600,7 +1600,7 @@
      ]
     },
     {
-     "say": "The rest of the prior missed too. The other setup, headline funding above the floor away from month-end, gave just 15 episodes, against a pre-registered floor of 20. So it was untestable, and 12 of the 15 fell on the 14th to the 18th of a month.",
+     "say": "So there's a second lesson. Pre-registration kept the desk's record honest, but it did not make the test right. The audit of the code and data did that. It also fixed our other setup, funding above the floor away from month-end: 37 episodes, not 15, and no market ran wider than its control.",
      "do": [
       {
        "box": "s1",
@@ -1608,8 +1608,8 @@
        "y": 300,
        "w": 720,
        "h": 90,
-       "text": "other setup: 15 episodes < floor of 20 → untestable",
-       "sub": "12 of 15 on the 14th–18th of a month",
+       "text": "prereg keeps the record honest; an audit checks the test",
+       "sub": "other setup, fixed: 37 episodes, none wider than control",
        "tone": "blue",
        "size": 21
       }
@@ -1893,7 +1893,7 @@
    "h": 450,
    "steps": [
     {
-     "say": "What our tests found. This lesson is a method, not a signal, so there's no edge to report. The one desk test it cites is the funding-stress study, and the evidence book still banks it as nothing found.",
+     "say": "What our tests found. This lesson is a method, not a signal, so there's no edge to report. The one desk test it cites is the funding-stress study, and after its re-run the evidence book banks it as too small to tell.",
      "do": [
       {
        "box": "v",
@@ -1901,14 +1901,14 @@
        "y": 60,
        "w": 720,
        "h": 90,
-       "text": "funding stress: nothing found (null)",
-       "sub": "the written prior lost",
-       "tone": "red"
+       "text": "funding stress: too small to tell",
+       "sub": "11 real draws, under the floor of 20",
+       "tone": "amber"
       }
      ]
     },
     {
-     "say": "So the plain reading is this. Don't read funding above the Fed's floor as a stress signal. And don't claim a drawn facility warns of a wider market: the one clear interval points the other way.",
+     "say": "So the plain reading is this. Funding a little above the Fed's floor, away from month-end, did not come before a wider week on 37 episodes in our tests. And don't claim a drawn facility is followed by a wider market, or a calmer one: there are too few real draws to tell.",
      "do": [
       {
        "box": "u1",
@@ -1916,7 +1916,7 @@
        "y": 170,
        "w": 720,
        "h": 80,
-       "text": "funding above the floor ≠ a stress signal",
+       "text": "just over the floor: no wider week on 37 episodes",
        "tone": "blue",
        "size": 21
       },
@@ -1926,20 +1926,20 @@
        "y": 265,
        "w": 720,
        "h": 80,
-       "text": "a drawn SRF does not warn of a wider tape",
+       "text": "a drawn SRF: 11 real draws, too few to tell",
        "tone": "blue",
        "size": 21
       }
      ]
     },
     {
-     "say": "The calm isn't evidence the backstop works either. And the open question remains: whether funding stress matters when the facility isn't there to cap it. That hasn't been tested here.",
+     "say": "The desk's first result is withdrawn, so it says nothing about whether the backstop works. And the open question remains: what a real draw is followed by. The desk will reopen it at 20 or more real draws.",
      "do": [
       {
        "note": "n",
        "x": 400,
        "y": 390,
-       "text": "open: stress without the backstop, untested",
+       "text": "open: reopen at 20 or more real draws",
        "size": 22,
        "tone": "amber"
       }

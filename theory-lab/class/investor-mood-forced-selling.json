@@ -3129,8 +3129,8 @@
      ]
     },
     {
-     "say": "Third: a drawn backstop warns of a wider tape. Nothing found. The Fed's Standing Repo Facility is drawn on 31% of sessions, so it's routine plumbing, and markets were calmer afterwards, not wider. That sample has no 2008-style crisis in it.",
-     "speak": "Third: a drawn backstop warns of a wider tape. Nothing found. The Fed's Standing Repo Facility is drawn on 31 percent of sessions, so it's routine plumbing, and markets were calmer afterwards, not wider. That sample has no 2008-style crisis in it.",
+     "say": "Third: a drawn backstop warns of a wider tape. Too small to tell. Real draws on the Fed's Standing Repo Facility, a billion dollars or more, came on under 3% of sessions and gave only 11 episodes, under the floor of 20. An earlier finding of a calmer market afterwards counted tiny test operations and was withdrawn on the re-run.",
+     "speak": "Third: a drawn backstop warns of a wider tape. Too small to tell. Real draws on the Fed's Standing Repo Facility, a billion dollars or more, came on under 3 percent of sessions and gave only 11 episodes, under the floor of 20. An earlier finding of a calmer market afterwards counted tiny test operations and was withdrawn on the re-run.",
      "do": [
       {
        "box": "fs",
@@ -3140,8 +3140,8 @@
        "h": 64,
        "text": "a drawn backstop = a wider tape?",
        "size": 21,
-       "sub": "nothing found: drawn on 31% of days, calmer after",
-       "tone": "red"
+       "sub": "too small to tell: 11 real draws, under the floor of 20",
+       "tone": "amber"
       }
      ]
     },

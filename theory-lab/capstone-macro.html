@@ -133,9 +133,9 @@
     </div>
     <div class="tl-readout" data-calc="plumb"></div>
     <label class="cw-note-label" for="n-plumb">Your sentence</label>
-    <textarea id="n-plumb" class="tl-scratch-input cw-note" data-note="plumb" placeholder="e.g. SOFR … bp over the floor on a mid-month settlement date: calendar, not stress."></textarea>
+    <textarea id="n-plumb" class="tl-scratch-input cw-note" data-note="plumb" placeholder="e.g. SOFR … bp over the floor on a mid-month settlement date: check the calendar before calling it stress."></textarea>
     <!-- DESK:START -->
-    <div class="tl-verdict null" data-evidence="funding-stress" data-evidence-date="2026-10-02"><span class="tl-verdict-tag">Desk test: nothing found</span><span><strong>SOFR over the floor, or the SRF drawn, is not a risk signal here.</strong> Away from month-end, 12 of the 15 "SOFR ≥ 3bp over the floor" days fell on the 14th to 18th: mid-month tax and settlement dates. After SRF use, SPX500 ran <em>calmer</em> (−0.561 ATR), and the facility is drawn on 31% of sessions.</span></div>
+    <div class="tl-verdict underpowered" data-evidence="funding-stress" data-evidence-date="2026-12-27"><span class="tl-verdict-tag">Desk test: too small to tell</span><span><strong>SOFR over the floor, or the SRF drawn, is not shown to be a risk signal, and not ruled out as one.</strong> Away from month-end, "SOFR ≥ 3bp over the floor" gave 37 episodes, 15 of them on the 14th to 18th: mid-month tax and settlement dates. The next five sessions did not run wider than a matched control (SPX500 −0.128 ATR [−0.451, +0.215]), but the test cannot rule out the +0.10 ATR it was looking for. Real SRF draws of $1bn or more came on 35 of 1,265 sessions since the facility opened in July 2021 (2.8%): 11 episodes, under the floor of 20, so not judged. Smaller take-up is almost all test-size.</span></div>
     <!-- DESK:END -->
     <!-- DESK:START -->
     <div class="tl-verdict context" data-evidence="repo-stress-range" data-evidence-date="2026-09-20"><span class="tl-verdict-tag">Desk data: base rate</span><span><strong>The 99th percentile is month-end plumbing.</strong> SOFR's 99th percentile 10bp+ over the floor (26 episodes) did not precede a wider week, and it fires on a quarter of sessions since 2024.</span></div>
@@ -156,7 +156,7 @@
     <label class="cw-note-label" for="n-policy">Your sentence</label>
     <textarea id="n-policy" class="tl-scratch-input cw-note" data-note="policy" placeholder="e.g. The 2-year sits … bp below the range midpoint: the curve prices cuts. A Taylor rule says … ."></textarea>
     <!-- DESK:START -->
-    <div class="tl-verdict null" data-evidence="priced-in" data-evidence-date="2026-09-17"><span class="tl-verdict-tag">Desk test: nothing found</span><span><strong>"It's priced in" does not make the day quieter.</strong> Across 85 FOMC decision days, the decision-day range was about 1.3 ATR whether the 2-year had barely moved beforehand (&lt;5bp) or repriced a lot (&gt;16bp).</span></div>
+    <div class="tl-verdict underpowered" data-evidence="priced-in" data-evidence-date="2026-12-27"><span class="tl-verdict-tag">Desk test: too small to tell</span><span><strong>"It's priced in" is not shown to make the day quieter, and not ruled out.</strong> Across 84 FOMC decision days, the top third of prior 2-year repricing against the bottom third changed the decision-day range by −0.13 to +0.07 ATR, every interval across zero. About eight meetings a year can find about 0.33 ATR, not the 0.10 claimed. A decision day runs about a third wider than the session before it, and the session after is as wide.</span></div>
     <!-- DESK:END -->
     <div class="cw-learn">Learn it in: <a href="lessons/taylor-rule.html">The Taylor Rule</a></div>
   </section>
@@ -239,11 +239,11 @@ window.TL_CAPSTONE = {
       var cal = '';
       if (L && L.date) {
         var d = new Date(L.date + 'T12:00:00Z'), day = d.getUTCDate(), dim = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(), m = d.getUTCMonth() + 1;
-        cal = '<br>Calendar (' + L.date + '): ' + (day >= dim - 2 || day <= 1 ? '<b>month-end turn</b>' + ([3, 6, 9, 12].indexOf(day <= 1 ? (m === 1 ? 12 : m - 1) : m) >= 0 ? ', and a quarter-end' : '') + ': expect SOFR to sit high' : day >= 14 && day <= 18 ? '<b>mid-month tax / settlement window</b> (14th–18th): where the desk found most "SOFR over the floor" days' : 'an ordinary day on the calendar');
+        cal = '<br>Calendar (' + L.date + '): ' + (day >= dim - 2 || day <= 1 ? '<b>month-end turn</b>' + ([3, 6, 9, 12].indexOf(day <= 1 ? (m === 1 ? 12 : m - 1) : m) >= 0 ? ', and a quarter-end' : '') + ': expect SOFR to sit high' : day >= 14 && day <= 18 ? '<b>mid-month tax / settlement window</b> (14th–18th): where 15 of the desk\'s 37 "SOFR over the floor" episodes fell' : 'an ordinary day on the calendar');
       }
       a.set('plumb', 'SOFR − IORB = <b>' + a.sgn(bp(so - io), 0, 'bp') + '</b>' + (s99 != null ? ' · 99th pct − IORB = <b>' + a.sgn(bp(s99 - io), 0, 'bp') + '</b>' : '') +
         (top != null ? ' · room to the ceiling (top of range / SRF rate) ' + a.fmt(bp(top - so), 0) + 'bp' : '') + cal +
-        (srf != null ? '<br>SRF take-up ' + (srf > 0 ? '<b>$' + a.fmt(srf, 1) + 'bn</b>: drawn, which the desk found routine (31% of sessions)' : 'zero') : ''));
+        (srf != null ? '<br>SRF take-up ' + (srf > 0 ? '<b>$' + a.fmt(srf, 1) + 'bn</b>: under $1bn is test-size; $1bn or more is a real draw, which the desk has seen on 2.8% of sessions (11 episodes, too few to tell what follows)' : 'zero') : ''));
     } else a.set('plumb', 'Enter SOFR and IORB: SOFR − IORB in basis points, then check the date against month-end and the 14th–18th.');
     var inf = a.num('infl'), gap = a.num('gap'), rs = a.num('rstar');
     var p = [];

@@ -2188,8 +2188,8 @@
      ]
     },
     {
-     "say": "The test used 2,123 SOFR sessions, from April 2018 to September 2026. SOFR at least 3 basis points over the floor, with month-end excluded, left just 15 episodes. That is below the pre-registered floor of 20, and 12 of the 15 fell on the 14th to the 18th of a month: tax and settlement dates.",
-     "speak": "The test used 2123 sofer sessions, from April 2018 to September 2026. sofer at least 3 basis points over the floor, with month-end excluded, left just 15 episodes. That is below the pre-registered floor of 20, and 12 of the 15 fell on the 14th to the 18th of a month: tax and settlement dates.",
+     "say": "The test used 2,096 SOFR sessions, from April 2018 to August 2026. SOFR at least 3 basis points over the floor, with month-end excluded, gave 37 episodes. Over the next five sessions the S&P range was not wider than the control, at −0.128 A T R, where A T R is a normal day's range, and 15 of the 37 fell on the 14th to the 18th of a month: tax and settlement dates.",
+     "speak": "The test used 2096 sofer sessions, from April 2018 to August 2026. sofer at least 3 basis points over the floor, with month-end excluded, gave 37 episodes. Over the next five sessions the S and P range was not wider than the control, at minus nought point one two eight A T R, where A T R is a normal day's range, and 15 of the 37 fell on the 14th to the 18th of a month: tax and settlement dates.",
      "do": [
       {
        "box": "k1",
@@ -2199,14 +2199,14 @@
        "h": 110,
        "text": "SOFR ≥ 3bp over floor",
        "size": 21,
-       "sub": "15 episodes; 12 mid-month",
+       "sub": "37 episodes; not wider after",
        "tone": "red"
       }
      ]
     },
     {
-     "say": "A drawn facility gave 21 episodes. Over the next five sessions, the S&P range was calmer than the control, not wider: −0.561 A T R, where A T R is a normal day's range. And the facility is drawn on 667 of the 2,123 sessions, 31%, so a draw is routine plumbing, not a stress marker.",
-     "speak": "A drawn facility gave 21 episodes. Over the next five sessions, the S and P range was calmer than the control, not wider: minus nought point five six one A T R, where A T R is a normal day's range. And the facility is drawn on 667 of the 2123 sessions, 31 percent, so a draw is routine plumbing, not a stress marker.",
+     "say": "A drawn facility gave only 11 episodes. A real draw, $1bn or more, came on just 35 of the 1,265 sessions since the facility opened in July 2021. That is below the pre-registered floor of 20, so this half of the test cannot be judged.",
+     "speak": "A drawn facility gave only 11 episodes. A real draw, 1 billion dollars or more, came on just 35 of the 1265 sessions since the facility opened in July 2021. That is below the pre-registered floor of 20, so this half of the test cannot be judged.",
      "do": [
       {
        "box": "k2",
@@ -2216,14 +2216,14 @@
        "h": 110,
        "text": "SRF drawn",
        "size": 21,
-       "sub": "calmer after; drawn 31% of days",
+       "sub": "11 real episodes; floor is 20",
        "tone": "red"
       }
      ]
     },
     {
-     "say": "So the desk test found nothing. Treat SOFR over the floor as calendar plumbing, not a signal, and that calmer reading is not proof the backstop works either. What was not tested is a 2008-style bank credit spread like LIBOR-OIS. The sample starts in 2018, and holds no banking crisis of that kind.",
-     "speak": "So the desk test found nothing. Treat sofer over the floor as calendar plumbing, not a signal, and that calmer reading is not proof the backstop works either. What was not tested is a 2008-style bank credit spread like Libor O I S. The sample starts in 2018, and holds no banking crisis of that kind.",
+     "say": "So the desk test is too small to tell. SOFR over the floor did not come before a wider week, but the test cannot rule out the small widening it was looking for. What was not tested is a 2008-style bank credit spread like LIBOR-OIS. The sample starts in 2018, and holds no banking crisis of that kind.",
+     "speak": "So the desk test is too small to tell. sofer over the floor did not come before a wider week, but the test cannot rule out the small widening it was looking for. What was not tested is a 2008-style bank credit spread like Libor O I S. The sample starts in 2018, and holds no banking crisis of that kind.",
      "do": [
       {
        "box": "k3",
@@ -2231,7 +2231,7 @@
        "y": 300,
        "w": 600,
        "h": 100,
-       "text": "Desk test: nothing found",
+       "text": "Desk test: too small to tell",
        "size": 22,
        "sub": "funding-stress · not a test of LIBOR-OIS",
        "tone": "red"
@@ -2286,8 +2286,8 @@
      ]
     },
     {
-     "say": "And one curve became two: OIS discounts, a separate curve forecasts what the floating leg pays. Our desk test of the SOFR-era stress gauge found nothing.",
-     "speak": "And one curve became two: O I S discounts, a separate curve forecasts what the floating leg pays. Our desk test of the sofer-era stress gauge found nothing.",
+     "say": "And one curve became two: OIS discounts, a separate curve forecasts what the floating leg pays. Our desk test of the SOFR-era stress gauge was too small to tell.",
+     "speak": "And one curve became two: O I S discounts, a separate curve forecasts what the floating leg pays. Our desk test of the sofer-era stress gauge was too small to tell.",
      "do": [
       {
        "box": "a3",
@@ -2297,7 +2297,7 @@
        "h": 80,
        "text": "two curves: discount and forecast",
        "size": 22,
-       "sub": "SOFR stress gauge: nothing found",
+       "sub": "SOFR stress gauge: too small to tell",
        "tone": "blue"
       }
      ]

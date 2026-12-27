@@ -2349,8 +2349,8 @@
    "h": 450,
    "steps": [
     {
-     "say": "The tempting read of this lesson is: watch repo rates, and when funding gets expensive, trouble follows. We tested that on 2,123 SOFR sessions, from 2018 to 2026.",
-     "speak": "The tempting read of this lesson is: watch repo rates, and when funding gets expensive, trouble follows. We tested that on two thousand one hundred and twenty three Sofer sessions, from 2018 to 2026.",
+     "say": "The tempting read of this lesson is: watch repo rates, and when funding gets expensive, trouble follows. We tested that on 2,096 SOFR sessions, from 2018 to 2026.",
+     "speak": "The tempting read of this lesson is: watch repo rates, and when funding gets expensive, trouble follows. We tested that on two thousand and ninety six Sofer sessions, from 2018 to 2026.",
      "do": [
       {
        "note": "t",
@@ -2373,8 +2373,8 @@
      ]
     },
     {
-     "say": "SOFR at least 3bp over the Fed floor, away from month-end, gave only 15 episodes. Too few to test. And 12 of those 15 fell on the 14th–18th of a month: the mid-month tax chain again.",
-     "speak": "Sofer at least 3 basis points over the Fed floor, away from month-end, gave only 15 episodes. Too few to test. And 12 of those 15 fell on the 14th to the 18th of a month: the mid-month tax chain again.",
+     "say": "SOFR at least 3bp over the Fed floor, away from month-end, gave 37 episodes. Enough to test. And 15 of those 37 fell on the 14th–18th of a month: the mid-month tax chain again.",
+     "speak": "Sofer at least 3 basis points over the Fed floor, away from month-end, gave 37 episodes. Enough to test. And 15 of those 37 fell on the 14th to the 18th of a month: the mid-month tax chain again.",
      "do": [
       {
        "box": "s1",
@@ -2384,14 +2384,14 @@
        "h": 110,
        "text": "SOFR over the floor",
        "size": 22,
-       "sub": "15 episodes, 12 mid-month",
+       "sub": "37 episodes, 15 mid-month",
        "tone": "red"
       }
      ]
     },
     {
-     "say": "Days when the Standing Repo Facility was drawn gave 21 episodes. The S&P 500's range afterwards was narrower than control by 0.561 of an average daily range, with a plausible span of 0.181 to 0.984. Calmer, not wider. The euro and yen showed nothing, and no direction was found.",
-     "speak": "Days when the Standing Repo Facility was drawn gave 21 episodes. The S and P 500's range afterwards was narrower than control by nought point five six one of an average daily range, with a plausible span of nought point one eight one to nought point nine eight four. Calmer, not wider. The euro and yen showed nothing, and no direction was found.",
+     "say": "After those 37 episodes, the S&P 500's range over the next five sessions came out at minus 0.128 of an average daily range against control. The plausible span runs from minus 0.451 to plus 0.215. Not wider. But our test was looking for plus 0.10, and it can't rule that out.",
+     "speak": "After those 37 episodes, the S and P 500's range over the next five sessions came out at minus nought point one two eight of an average daily range against control. The plausible span runs from minus nought point four five one to plus nought point two one five. Not wider. But our test was looking for plus nought point one, and it can't rule that out.",
      "do": [
       {
        "box": "s2",
@@ -2399,16 +2399,16 @@
        "y": 165,
        "w": 340,
        "h": 110,
-       "text": "Standing Repo Facility drawn",
+       "text": "the next five sessions",
        "size": 20,
-       "sub": "21 episodes: calmer, not wider",
+       "sub": "not wider; +0.10 not ruled out",
        "tone": "red"
       }
      ]
     },
     {
-     "say": "And that facility is drawn on 667 of the 2,123 sessions, 31%. That's routine plumbing, not a stress marker. The calmer result is not proof the backstop works, either: those days are mostly ordinary days.",
-     "speak": "And that facility is drawn on 667 of the two thousand one hundred and twenty three sessions, 31 percent. That's routine plumbing, not a stress marker. The calmer result is not proof the backstop works, either: those days are mostly ordinary days.",
+     "say": "Real draws on the Standing Repo Facility, $1bn or more, came on just 35 of 1,265 sessions since it opened in July 2021. That makes 11 episodes, under our floor of 20. So that half of the test can't be judged: there are too few real draws.",
+     "speak": "Real draws on the Standing Repo Facility, 1 billion dollars or more, came on just 35 of one thousand two hundred and sixty five sessions since it opened in July 2021. That makes 11 episodes, under our floor of 20. So that half of the test can't be judged: there are too few real draws.",
      "do": [
       {
        "box": "s3",
@@ -2416,20 +2416,20 @@
        "y": 295,
        "w": 720,
        "h": 70,
-       "text": "drawn on 667 of 2,123 sessions (31%): routine",
+       "text": "real facility draws: 11 episodes, floor is 20",
        "size": 22,
        "tone": "blue"
       }
      ]
     },
     {
-     "say": "So the verdict is: nothing found. The overnight rate was not a stress warning on our data. March 2020's stress ran through margins and Treasury prices, and a test on the overnight rate alone isn't built to see that. Description, not advice.",
+     "say": "So the verdict is: too small to tell. The overnight rate has not been shown to be a stress warning on our data. March 2020's stress ran through margins and Treasury prices, and a test on the overnight rate alone isn't built to see that. Description, not advice.",
      "do": [
       {
        "note": "v",
        "x": 400,
        "y": 400,
-       "text": "verdict: nothing found (funding-stress)",
+       "text": "verdict: too small to tell (funding-stress)",
        "size": 24,
        "tone": "red"
       }

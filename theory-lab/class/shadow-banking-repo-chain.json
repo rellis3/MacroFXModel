@@ -1620,7 +1620,7 @@
      ]
     },
     {
-     "say": "When our own desk tested it, SOFR above the floor away from month-end left just 15 episodes, and 12 of them fell on the 14th to the 18th of a month.",
+     "say": "When our own desk tested it, SOFR above the floor away from month-end gave 37 episodes, 15 of them on the 14th to the 18th of a month, and the week after was no wider.",
      "do": [
       {
        "box": "v1",
@@ -1628,16 +1628,16 @@
        "y": 210,
        "w": 600,
        "h": 70,
-       "text": "SOFR above the floor: the calendar",
+       "text": "SOFR above the floor: too small to tell",
        "tone": "red",
-       "sub": "12 of 15 on the 14th–18th",
+       "sub": "15 of 37 on the 14th–18th · week after no wider",
        "size": 20
       }
      ],
-     "speak": "When our own desk tested it, sofer above the floor away from month-end left just 15 episodes, and 12 of them fell on the 14th to the 18th of a month."
+     "speak": "When our own desk tested it, sofer above the floor away from month-end gave 37 episodes, 15 of them on the 14th to the 18th of a month, and the week after was no wider."
     },
     {
-     "say": "And the Standing Repo Facility was drawn on 31% of sessions, so its use is routine plumbing, not an alarm. Markets were, if anything, calmer afterwards.",
+     "say": "And real draws on the Standing Repo Facility, a billion dollars or more, came on 2.8% of sessions: 11 episodes, six of them at month-end. That is too few for our desk to tell what markets do afterwards.",
      "do": [
       {
        "box": "v2",
@@ -1645,13 +1645,13 @@
        "y": 300,
        "w": 600,
        "h": 70,
-       "text": "SRF drawn on 31% of sessions",
+       "text": "Real SRF draws: 11 episodes",
        "tone": "red",
-       "sub": "tape calmer after, not wider",
+       "sub": "under the floor of 20: too small to tell",
        "size": 20
       }
      ],
-     "speak": "And the Standing Repo Facility was drawn on 31 percent of sessions, so its use is routine plumbing, not an alarm. Markets were, if anything, calmer afterwards."
+     "speak": "And real draws on the Standing Repo Facility, a billion dollars or more, came on 2.8 percent of sessions: 11 episodes, six of them at month-end. That is too few for our desk to tell what markets do afterwards."
     },
     {
      "say": "So the trader-educator's early-warning idea needs a filter: a spike the calendar explains is plumbing, not a warning.",

@@ -268,18 +268,18 @@
     <section class="sl-slide" data-slide="12">
       <div class="sl-kicker">Section 9</div>
       <h2 class="sl-h2">What this desk found when it tested the claim</h2>
-      <p class="sl-sub">The folk claim: SOFR above the floor, or a drawn SRF, warns of rougher markets. 2,123 SOFR sessions, 2018-04 to 2026-09, next-5-session range vs a matched control.</p>
+      <p class="sl-sub">The folk claim: SOFR above the floor, or a drawn SRF, warns of rougher markets. Re-run 2026-12-27 after a code audit: 2,096 SOFR sessions, 2018-04-02 to 2026-08-21, next-5-session range vs a matched control.</p>
       <!-- DESK:END -->
       <!-- DESK:START -->
-      <div class="sl-stamp null" data-evidence="funding-stress" data-evidence-date="2026-10-02">
-        <span class="sl-stamp-tag">Desk test: nothing found</span>
-        <span><strong>funding-stress, SOFR over the floor (reopened by a code audit 2026-10-31, not settled):</strong> as run, month-end excluded, only 15 episodes (untestable). <strong>12 of 15 fall on the 14th–18th</strong> of a month: the mid-month chain.</span>
+      <div class="sl-stamp underpowered" data-evidence="funding-stress" data-evidence-date="2026-12-27">
+        <span class="sl-stamp-tag">Desk test: too small to tell</span>
+        <span><strong>funding-stress, SOFR over the floor:</strong> month-end excluded, 37 episodes. SPX500 <strong>−0.128 ATR [−0.451, +0.215]</strong>; EUR/USD and USD/JPY no wider either. The test cannot rule out the +0.10 ATR it was looking for. <strong>15 of the 37 fall on the 14th–18th</strong> of a month: the mid-month chain.</span>
       </div>
       <!-- DESK:END -->
       <!-- DESK:START -->
-      <div class="sl-stamp null">
-        <span class="sl-stamp-tag">Desk test: nothing found</span>
-        <span><strong>funding-stress, SRF drawn (reopened, not settled):</strong> as run, 21 episodes. SPX500 <strong>−0.561 ATR [−0.984, −0.181]</strong>: a <em>calmer</em> tape, not a wider one. EUR/USD and USD/JPY null. The audit found the "drawn" series was mostly $1–2 million test operations, so this awaits the re-run.</span>
+      <div class="sl-stamp underpowered">
+        <span class="sl-stamp-tag">Desk test: too small to tell</span>
+        <span><strong>funding-stress, SRF drawn:</strong> take-up of $1bn or more on <strong>35 of 1,265 sessions (2.8%)</strong> since the facility opened. That is <strong>11 episodes</strong>, all since 30 September 2024, six at month-end: under the pre-registered floor of 20, so it cannot be judged.</span>
       </div>
       <!-- DESK:END -->
       <!-- DESK:START -->
@@ -289,7 +289,7 @@
       </div>
       <!-- DESK:END -->
       <!-- DESK:START -->
-      <div class="sl-quote">The desk's written prior said a drawn SRF precedes <strong>wider</strong> ranges. It lost. "Arbitrage, not collapse" predicted what came back. But this is <em>not</em> proof the backstop works: SRF days are mostly ordinary days, and the sample has no 2008-style crisis in it.</div>
+      <div class="sl-quote">The desk's written prior said a drawn SRF precedes <strong>wider</strong> ranges. The first run came back the other way and was reported plainly. A code audit then found it had counted $1–2 million test operations as draws, so neither the prior nor the surprise stands. Writing the prior down kept the record honest; the audit made the test right. Nothing here is proof the backstop works: the sample has no 2008-style crisis in it.</div>
     </section>
     <!-- DESK:END -->
 
@@ -305,7 +305,7 @@
       </div>
       <div class="sl-callout amber">
         <div class="sl-callout-label">Common pitfalls</div>
-        <p><strong>Reading SRF usage as an alarm</strong>: small test operations show up on many days, and at month-end it can simply be the cheapest cash. <strong>Forgetting the calendar</strong>: a jump on the 15th or at quarter-end is the null hypothesis. <strong>Treating the ceiling as hard</strong>: SOFR can print above it (22bp on 31 October 2025). <strong>Lumping the two doors together</strong>: same rate, very different signal. <strong>Over-reading the null</strong>: no 2008-style crisis in the sample.</p>
+        <p><strong>Reading SRF usage as an alarm</strong>: small test operations show up on many days, and at month-end it can simply be the cheapest cash. <strong>Forgetting the calendar</strong>: a jump on the 15th or at quarter-end is the null hypothesis. <strong>Treating the ceiling as hard</strong>: SOFR can print above it (22bp on 31 October 2025). <strong>Lumping the two doors together</strong>: same rate, very different signal. <strong>Over-reading a quiet week</strong>: no 2008-style crisis in the sample.</p>
       </div>
     </section>
 
@@ -329,7 +329,7 @@
         <button class="sl-quiz-opt" data-correct="true">Arbitrage: the Fed was the cheapest lender, and the ceiling did its job</button>
         <button class="sl-quiz-opt">The dealer is in trouble and markets will get rougher</button>
         <button class="sl-quiz-opt">The Fed has started QE</button>
-        <div class="sl-quiz-explain"><!-- DESK:START -->The desk tested it: after SRF draws, SPX500 ranges were narrower (−0.561 ATR), and the SRF is drawn on 31% of sessions. <!-- DESK:END -->That is routine plumbing, not an alarm.</div>
+        <div class="sl-quiz-explain"><!-- DESK:START -->The desk's re-run found only 11 real draws of $1bn or more, too few to tell what follows one. <!-- DESK:END -->Borrowing where cash is cheapest is plumbing, not an alarm.</div>
       </div>
 
       <div class="sl-quiz-q" data-q="3">
@@ -338,7 +338,7 @@
         <button class="sl-quiz-opt" data-correct="true">Tax payments pull cash out of money funds, which lend less in repo, so cash is scarcer</button>
         <button class="sl-quiz-opt">The Fed raises IORB every mid-month</button>
         <button class="sl-quiz-opt">Banks always fail around the 15th</button>
-        <div class="sl-quiz-explain"><!-- DESK:START -->12 of 15 non-month-end SOFR episodes on this desk's data fell on the 14th–18th. <!-- DESK:END -->It's the calendar, not stress.</div>
+        <div class="sl-quiz-explain"><!-- DESK:START -->15 of 37 non-month-end SOFR episodes on this desk's data fell on the 14th–18th. <!-- DESK:END -->It's the calendar, not stress.</div>
       </div>
 
       <div class="sl-quiz-q" data-q="4">
@@ -378,7 +378,7 @@
         <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Each wall is an arbitrage. No one lends below what the Fed pays; no one with access borrows above what it charges. The ceiling is soft.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Mid-month chain: tax date → money fund withdrawals → funds pull cash from repo → cash scarcer → SOFR lifts.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Two doors: the SRF is the routine price cap; the discount window is the stigmatised emergency door, used in size in March 2023 alongside the BTFP.</p></div>
-        <!-- DESK:START --><div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Desk verdict, NULL: SOFR above the floor is the calendar, and a drawn SRF was followed by a calmer tape (−0.561 ATR). The desk's own prior lost. Not proof the backstop works.</p></div><!-- DESK:END -->
+        <!-- DESK:START --><div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Desk verdict, too small to tell: SOFR a little over the floor away from month-end did not come before a wider week on 37 episodes, and there are only 11 real SRF draws, under the floor of 20. The first run counted test operations and is withdrawn.</p></div><!-- DESK:END -->
       </div>
       <div class="sl-callout green">
         <div class="sl-callout-label">What this now lets you do</div>

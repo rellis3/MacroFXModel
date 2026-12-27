@@ -654,12 +654,19 @@
   <!-- DESK:END -->
 
   <!-- DESK:START -->
-  <div class="tl-verdict null" data-evidence="priced-in" data-evidence-date="2026-09-17">
-    <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>priced-in: as run, prior repricing did not make decision day calmer. Banked null, then reopened by a code audit (2026-10-31: the lead-up window included the decision-day move), so not settled.</strong> 85 FOMC decision days since
-    2016. Decision-day range is about <strong>1.3 ATR</strong> on EUR/USD, USD/JPY, gold and SPX500 whether the prior
-    20-session move in the 2-year was in the bottom tercile (&lt;5bp) or the top (&gt;16bp). Differences −0.11 to
-    +0.07, intervals across zero.</span>
+  <div class="tl-verdict underpowered" data-evidence="priced-in" data-evidence-date="2026-12-27">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>priced-in: whether prior repricing makes decision day calmer is too small to tell.</strong> Re-run
+    2026-12-27 with the lead-up ending the day before the decision (the first version included the decision day's own
+    move). 84 FOMC decision days, 2016-01-27 to 2026-07-29. Decision-day range, top third of the prior 20-session move
+    in the 2-year minus the bottom third (cut-points about 7 and 15bp): EUR/USD <strong>−0.11 ATR [−0.33, +0.13]</strong>,
+    USD/JPY +0.07 [−0.20, +0.37], gold +0.04 [−0.19, +0.27], SPX500 −0.13 [−0.63, +0.28]. No market shows a calmer day
+    at the size claimed (0.10 ATR), and none rules it out: with about eight meetings a year the test can find about
+    0.33 ATR, not 0.10. One of the re-run's own registered checks failed: the decision day was meant to be the widest
+    of the three days around it, and on three of four markets the day after was as wide or wider (USD/JPY 1.24 on the
+    day, 1.51 the day after). A 14:00 New York decision leaves three hours in its own daily bar. Still true as a
+    description: a decision day runs about a third wider than the session before it (1.24 to 1.34 ATR against 0.94 to
+    1.01), and the session after is as wide.</span>
   </div>
   <!-- DESK:END -->
 
@@ -668,8 +675,8 @@
   <!-- DESK:START -->
   <p>
     Read together: decision days run wider than ordinary days. Whether a <em>bigger</em> surprise means a wider day is
-    too small to tell on this desk's data, the tone gives no next-day direction, and "it was already priced" did not
-    make a Fed day quieter as run (that test is reopened, not settled).
+    too small to tell on this desk's data, the tone gives no next-day direction, and whether "it was already priced"
+    makes a Fed day quieter is also too small to tell (84 decision days, re-run 2026-12-27).
   </p>
   <!-- DESK:END -->
 
@@ -803,7 +810,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>It's the surprise, not the stance, that moves price.</strong> A hawkish hold can rally a currency the market expected to be cut; a hike can weaken one if the market expected more.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The dot plot has a documented weak predictive track record.</strong> Dots are revised at almost every quarterly release and have repeatedly missed the eventual path — read it as current opinion, not a promise.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A reaction-function shift is a different, bigger event than reacting within an unchanged one.</strong> The same-looking hawkish move can mean the committee is simply following the data, or that it re-weighted the mandate itself — the second is the more violent repricing.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The surprise sizes the range, not the direction.</strong><!-- DESK:START --> Rate-decision days run wider (EUR/USD +0.38 ATR); scaling that by the size of the surprise is UNDERPOWERED after a 2026-11-28 re-run (surprise-size). The tone is NULL as a next-day lean (cb-tone-direction: sign agreement 46%, t = 0.32), and whether prior repricing calms decision day is not settled (priced-in: banked null, reopened by a code audit because its lead-up window included the decision-day move).<!-- DESK:END --> And a fully priced promise, like the SNB floor, can gap rather than reprice.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The surprise sizes the range, not the direction.</strong><!-- DESK:START --> Rate-decision days run wider (EUR/USD +0.38 ATR); scaling that by the size of the surprise is UNDERPOWERED after a 2026-11-28 re-run (surprise-size). The tone is NULL as a next-day lean (cb-tone-direction: sign agreement 46%, t = 0.32), and whether prior repricing calms decision day is UNDERPOWERED after a 2026-12-27 re-run (priced-in: 84 FOMC days, differences −0.13 to +0.07 ATR, every interval across zero; the test can find about 0.33 ATR, not the 0.10 claimed).<!-- DESK:END --> And a fully priced promise, like the SNB floor, can gap rather than reprice.</span></div>
   </div>
 
   <div class="tl-section-mark"><span>Section 08</span></div>

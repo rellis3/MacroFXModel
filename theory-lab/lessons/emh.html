@@ -561,13 +561,15 @@
     <p>
       Traders use "priced in" as a forecast, so the desk tested both versions it usually carries: does a decision the
       front end has already repriced move markets less on the day, and does the run-up into a release say which way the
-      outcome pushes? Neither held up; the two boxes further down give the numbers.
+      outcome pushes? The direction version found nothing, and the size version was too small to tell; the two boxes
+      further down give the numbers.
     </p>
     <p style="margin-bottom:0">
       Read through this lesson, the direction result is the semi-strong form passing a test. The run-up into a release is
       public information and already in the price, so it should tell you nothing about which way the surprise pushes, and it
-      told the desk less than nothing. "Priced in" is true in the efficient-markets sense and useless as a trade: the prior
-      repricing did not make the day smaller, and it did not say which way the day would go.
+      told the desk less than nothing. "Priced in" is true in the efficient-markets sense and has given the desk no trade:
+      the prior repricing did not say which way the day would go, and whether it makes the day smaller is too small to
+      tell on about eight Fed meetings a year.
     </p>
   </div>
   <!-- DESK:END -->
@@ -598,12 +600,17 @@
   <!-- DESK:END -->
 
   <!-- DESK:START -->
-  <div class="tl-verdict null" data-evidence="priced-in" data-evidence-date="2026-09-17">
-    <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>priced-in: a decision the front end has already repriced does not move markets less on the day.</strong>
-    85 FOMC decision days (2016 on). Decision-day range ≈ 1.3 ATR on EUR/USD, USD/JPY, gold and SPX500 whether the prior
-    20-session |Δ2Y| was in the bottom tercile (&lt;5bp) or the top (&gt;16bp). Differences −0.11 to +0.07, every interval
-    across zero.</span>
+  <div class="tl-verdict underpowered" data-evidence="priced-in" data-evidence-date="2026-12-27">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>priced-in: whether a decision the front end has already repriced moves markets less on the day is too
+    small to tell.</strong> Re-run 2026-12-27 with the lead-up ending the day before the decision (the first version
+    included the decision day's own move). 84 FOMC decision days, 2016-01-27 to 2026-07-29. Decision-day range, top third
+    of the prior 20-session |Δ2Y| minus the bottom third (cut-points about 7 and 15bp): EUR/USD −0.11 ATR [−0.33, +0.13],
+    USD/JPY +0.07 [−0.20, +0.37], gold +0.04 [−0.19, +0.27], SPX500 −0.13 [−0.63, +0.28]. No market shows a calmer day at
+    the size claimed (0.10 ATR), and none rules it out: with about eight meetings a year the test can find about 0.33
+    ATR, not 0.10. One of the re-run's own registered checks failed: the decision day was meant to be the widest of the
+    three days around it, and on three of four markets the day after was as wide or wider (USD/JPY 1.24 on the day, 1.51
+    the day after). A 14:00 New York decision leaves three hours in its own daily bar.</span>
   </div>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../event-response.html">Event Response</a> shows which releases the market actually reacts to and what followed each print; it is the semi-strong form at work, news moving prices on the day.</div><!-- DESK:END -->
@@ -726,7 +733,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>EMH forbids the free lunch, not all profit.</strong> Genuine risk premia — carry, illiquidity, tail risk — are entirely compatible with efficient markets.</span></div>
     <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This repo's validation discipline is EMH turned into engineering.</strong> The OOS split, the ≥30-trade gate, a named no-skill benchmark, and costs-on-by-default are the joint-hypothesis and free-lunch logic made into hard rules.</span></div><!-- DESK:END -->
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Adaptive Markets reframes efficiency as variable, not fixed.</strong> Inefficiencies can appear, get arbitraged away, and reappear as the competitive landscape shifts — don't treat EMH as a single permanent verdict.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>"Priced in" has not been shown to be a trade (priced-in-direction and priced-in: both banked NULL, both reopened by a code audit 2026-10-31, not settled).</strong> As run, conditioning on what yields did into a release scored 49.3% against a shuffled placebo's 51.5%, and FOMC days ran ≈1.3 ATR however much had been repriced beforehand (that lead-up window included the decision-day move). Published edges decay too: about 58% lower after publication (McLean &amp; Pontiff).</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>"Priced in" has not been shown to be a trade (priced-in-direction: banked NULL, reopened by a code audit 2026-10-31, not settled; priced-in: UNDERPOWERED after a 2026-12-27 re-run).</strong> As run, conditioning on what yields did into a release scored 49.3% against a shuffled placebo's 51.5%. On 84 FOMC days, heavy prior repricing against light changed the decision-day range by −0.13 to +0.07 ATR, every interval across zero, and the test can find about 0.33 ATR, not the 0.10 claimed. Published edges decay too: about 58% lower after publication (McLean &amp; Pontiff).</span></div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>

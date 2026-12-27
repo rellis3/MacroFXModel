@@ -2206,8 +2206,8 @@
      ]
     },
     {
-     "say": "The desk's funding tests, from the Fed corridor class, look at the whole system's overnight rates, not at one firm. Big repo spikes turned out to be month-end plumbing: context only. And SOFR above the Fed's floor, or its standing repo facility being used, found nothing for wider markets.",
-     "speak": "The desk's funding tests, from the Fed corridor class, look at the whole system's overnight rates, not at one firm. Big repo spikes turned out to be month-end plumbing: context only. And Sofer above the Fed's floor, or its standing repo facility being used, found nothing for wider markets.",
+     "say": "The desk's funding tests, from the Fed corridor class, look at the whole system's overnight rates, not at one firm. Big repo spikes turned out to be month-end plumbing: context only. And SOFR above the Fed's floor, or its standing repo facility being used, was too small to tell for wider markets.",
+     "speak": "The desk's funding tests, from the Fed corridor class, look at the whole system's overnight rates, not at one firm. Big repo spikes turned out to be month-end plumbing: context only. And Sofer above the Fed's floor, or its standing repo facility being used, was too small to tell for wider markets.",
      "do": [
       {
        "box": "rs",
@@ -2228,7 +2228,7 @@
        "h": 90,
        "text": "funding-stress",
        "size": 20,
-       "sub": "nothing found",
+       "sub": "too small to tell",
        "tone": "red"
       }
      ]

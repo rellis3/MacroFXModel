@@ -44,7 +44,7 @@
       <li>Validate out-of-sample with realistic costs and a genuine train/test boundary — see <a href="walk-forward-purged-cv.html">Walk-Forward &amp; Purged Cross-Validation</a> for why even a clean-looking chronological split can still leak.</li>
       <li>Pre-register what "it worked" and "it didn't work" each look like <em>before</em> running the test — otherwise a null result quietly gets re-narrated into "promising, needs more tuning."</li>
       <li>The best-of-many-variations number needs a multiple-testing correction before it means anything — see <a href="sharpe-family-deflated.html">the Deflated Sharpe Ratio</a> and <a href="multiple-testing.html">Multiple Testing</a>.</li>
-      <li><strong>Real-world episode:</strong> large NHLBI clinical trials went from 57% reporting a benefit (17 of 30) to 8% (2 of 25) once outcomes were registered in advance<!-- DESK:START -->; and this desk's funding-stress pre-registration, whose written prior (a drawn Standing Repo Facility precedes wider ranges) lost: S&amp;P 500 −0.561 ATR, a calmer week, banked as a null against the expectation (later reopened by a code audit, 2026-10-31, for a data defect, so not settled)<!-- DESK:END -->.</li>
+      <li><strong>Real-world episode:</strong> large NHLBI clinical trials went from 57% reporting a benefit (17 of 30) to 8% (2 of 25) once outcomes were registered in advance<!-- DESK:START -->; and this desk's funding-stress pre-registration, whose written prior (a drawn Standing Repo Facility precedes wider ranges) came back the other way and was reported plainly. A code audit then found the facility series counted test operations; re-run on real draws there are 11 episodes, too small to tell. Pre-registration kept the record honest; the audit is what checked the test<!-- DESK:END -->.</li>
     </ul>
   </div>
 
@@ -484,10 +484,10 @@
   <!-- WB:research_pipeline_hypothesis_to_backtest:END -->
 
   <div class="tl-section-mark"><span>Section 03</span></div>
-  <h2>It actually happened: a prior written down, and beaten</h2>
+  <h2>It actually happened: the outcome written down first</h2>
   <p>
   Stage 5 can sound like paperwork.<!-- DESK:START --> Two episodes show what it actually changes: one from medicine, at the scale of a whole
-  field, and one from this desk, where the written prior lost.<!-- DESK:END -->
+  field, and one from this desk, where the written prior came back wrong and an audit then found the test was wrong too.<!-- DESK:END -->
   </p>
 
   <div class="tl-story" id="story-1">
@@ -506,7 +506,7 @@
   <!-- DESK:START -->
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened here</div>
-    <h3>This desk, October 2026: funding stress, and a prior that lost</h3>
+    <h3>This desk, October 2026: funding stress, a written prior, and an audit</h3>
     <p>
       The claim was a familiar one: when overnight funding trades above the Fed's floor, cash is scarce, and scarce cash
       shows up as wider, rougher markets before it shows up in prices. The desk wrote the pre-registration on 2 October 2026
@@ -521,11 +521,11 @@
       in both halves of the sample, and no bigger an effect on month-end days.
     </p>
     <p style="margin-bottom:0">
-      The result: 21 episodes, enough to test. S&amp;P 500 next-five-session range <strong>−0.561 ATR [−0.984,
-      −0.181]</strong> against a matched control, negative in both halves. A drawn facility was followed by a
-      <em>calmer</em> week, not a wider one. It was also drawn on 667 of 2,123 sessions, 31% of them, which makes "the
-      backstop was used" routine plumbing rather than an alarm. The ledger banks it as a null that came back "AGAINST the
-      written expectation". Nobody got to decide afterwards that calm was what they had meant all along.
+      The first result came back the other way: a narrower S&amp;P 500 range than a matched control, not a wider one. The
+      ledger banked it as a null "AGAINST the written expectation", and nobody got to decide afterwards that this was what
+      they had meant all along. Then a code audit on 31 October 2026 found the facility series counted $1–2 million test
+      operations as draws, so the result was about test operations. Re-run on 27 December on real draws of $1bn or more,
+      there are <strong>11 episodes</strong> against a floor of 20: too small to tell. Neither the prior nor the surprise stands.
     </p>
   </div>
   <!-- DESK:END -->
@@ -540,16 +540,16 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link concept"><b style="color:var(--purple)">★ This lesson: Stage 5</b>The bar and the prior were fixed before the number existed</div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>The data</b>21 SRF episodes: S&amp;P 500 range −0.561 ATR, calmer, in both halves</div>
+    <div class="tl-chain-link"><b>The first result</b>Came back the other way, and was reported plainly as a null against the prior</div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link end"><b>Outcome</b>Banked as a null against the prior; the calm is reported, not promoted</div>
+    <div class="tl-chain-link end"><b>Outcome</b>An audit found the series counted test operations; on real draws, 11 episodes: too small to tell</div>
   </div>
   <!-- DESK:END -->
 
   <!-- DESK:START -->
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Before the game, the desk wrote on a card and sealed it: "I think team A wins big." Team B won. Because the card was sealed first, nobody could pretend afterwards that they'd picked team B all along. Doctors started sealing their cards in 2000, and suddenly far fewer of their medicines "won".</p>
+    <p>Before the game, the desk wrote on a card and sealed it: "I think team A wins big." Team B won. Because the card was sealed first, nobody could pretend afterwards that they'd picked team B all along. Later a referee checked the scoreboard and found it had been counting practice kicks, so that game told nobody who was better. Doctors started sealing their cards in 2000, and suddenly far fewer of their medicines "won".</p>
   </div>
   <!-- DESK:END -->
 
@@ -557,25 +557,25 @@
   <h3>Where the textbook version breaks</h3>
   <p>
   Stage 5 as written guards against one failure: a null re-narrated into "promising, needs more tuning". Here the danger ran
-  the other way. The result was clean, an interval clear of zero, but on the side nobody predicted, and that is the more
-  tempting failure: "a drawn SRF means a calmer week" would make a neat new signal. The pipeline above does not say what to
-  do with a significant surprise. The desk's answer is that a surprise is a new hypothesis, not a finding: the calm is
-  reported as measured and explicitly <em>not</em> as evidence that the backstop works (SRF days are mostly ordinary days,
-  and the sample has no crisis in it), and trading it would need its own pre-registration. The rest of the prior missed
-  too: the cell it expected to be untestable was testable, and the headline-SOFR setup came out untestable instead, with 15
-  episodes against a floor of 20, 12 of them on the 14th–18th of a month.
+  the other way. The first result was clean, an interval clear of zero, but on the side nobody predicted, and that is the
+  more tempting failure: it would have made a neat new signal. The pipeline above does not say what to do with a
+  significant surprise. The desk's answer was that a surprise is a new hypothesis, not a finding, and that trading it would
+  need its own pre-registration. The pipeline has a second gap: no stage checks the test itself. Pre-registration made the
+  record honest; it did not make the test right. The audit of the code and data did that. It also found a fault that merged
+  episodes in the headline-SOFR setup: fixed, that setup has 37 episodes, not 15, and no market ran wider than its control.
   </p>
   <!-- DESK:END -->
 
   <!-- DESK:START -->
-  <div class="tl-verdict null" data-evidence="funding-stress" data-evidence-date="2026-10-02">
-    <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>funding-stress: genuine funding stress did not precede wider ranges, and the written prior lost.</strong>
-    2,123 SOFR sessions, 2018-04 to 2026-09. SRF drawn: 21 episodes, SPX500 next-5-session range −0.561 ATR [−0.984, −0.181]
-    versus control, negative in both halves (−0.928 / −0.228): calmer, not wider. EUR/USD −0.483 [−1.150, +0.119] and
-    USD/JPY +0.417 [−0.066, +0.963] null. SOFR ≥ 3bp over the floor away from month-end: 15 episodes, untestable against a
-    floor of 20, 12 of them on the 14th–18th. Direction null throughout. The SRF is drawn on 667 of 2,123 sessions
-    (31%).</span>
+  <div class="tl-verdict underpowered" data-evidence="funding-stress" data-evidence-date="2026-12-27">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>funding-stress: too few real facility draws to tell.</strong> Re-run 2026-12-27 after the code audit.
+    2,096 SOFR sessions, 2018-04-02 to 2026-08-21, next-5-session range versus a matched control. SRF take-up of $1bn or
+    more on 35 of 1,265 sessions since the facility opened on 28 July 2021 (2.8%): 11 episodes, all since 30 September
+    2024, six of them at month-end, under the pre-registered floor of 20, so not judged. SOFR ≥ 3bp over the floor away
+    from month-end: 37 episodes, 15 of them on the 14th–18th; SPX500 −0.128 ATR [−0.451, +0.215], EUR/USD −0.041 [−0.313,
+    +0.250], USD/JPY −0.259 [−0.616, +0.159]. None ran wider, and the test cannot rule out the +0.10 ATR it was looking
+    for. The first result (2026-10-02) is withdrawn: its facility series counted test operations.</span>
   </div>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../evidence.html">Evidence Book</a> lists every claim the desk has written down in advance and tested, with the verdict banked whichever way it came out.</div><!-- DESK:END -->
@@ -683,7 +683,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Pre-register the verdict criteria before the test runs.</strong> This is what stops a null or marginal result from being re-narrated into "promising, needs more tuning."</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The order matters more than any single step's rigor.</strong> A technically correct OOS test on a data-mined hypothesis is still worthless — the leak happened upstream.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A best-of-many-variations result needs the multiple-testing correction, not just an OOS pass.</strong> Clearing an out-of-sample bar and clearing the chance-expected ceiling for how many variations were tried are two separate hurdles — see the Deflated Sharpe Ratio lesson.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Write the prior down so it is allowed to lose<!-- DESK:START --> (funding-stress)<!-- DESK:END -->.</strong><!-- DESK:START --> The desk expected a drawn SRF to precede wider ranges; the S&amp;P 500 came back −0.561 ATR [−0.984, −0.181], calmer, and was banked as a null against the written expectation. A code audit (2026-10-31) has since reopened it for a data defect, so the number is not settled; the lesson about writing the prior down stands.<!-- DESK:END --> A significant surprise is a new hypothesis, not a finding.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Write the prior down so it is allowed to lose<!-- DESK:START --> (funding-stress)<!-- DESK:END -->.</strong><!-- DESK:START --> The desk expected a drawn SRF to precede wider ranges; the first result came back the other way and was reported plainly. A code audit then found the series counted test operations; on real draws there are 11 episodes, too small to tell. Pre-registration keeps the record honest. It does not make the test right: an audit of the code and data does.<!-- DESK:END --> A significant surprise is a new hypothesis, not a finding.</span></div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>

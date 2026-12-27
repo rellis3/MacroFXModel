@@ -536,9 +536,9 @@
     <div class="tl-chain-link end"><b>Outcome</b>SOFR lifts for a day or two, then settles</div>
   </div>
   <p>
-  This is plumbing working normally.<!-- DESK:START --> On this desk's data, 12 of 15 SOFR episodes above the Fed floor away from
-  month-end fell on the 14th–18th of a month, and the study recorded the pattern as a calendar effect rather than
-  stress (a NULL result for SOFR-as-warning).<!-- DESK:END --> The <a href="fed-corridor-iorb-srf-discount-window.html">Fed's Corridor</a>
+  This is plumbing working normally.<!-- DESK:START --> On this desk's data, 15 of 37 SOFR episodes above the Fed floor away from
+  month-end fell on the 14th–18th of a month. The week after those 37 episodes was not wider than control, but
+  the test is too small to tell (funding-stress).<!-- DESK:END --> The <a href="fed-corridor-iorb-srf-discount-window.html">Fed's Corridor</a>
   lesson covers what caps the rise, and what happened in September 2019 when nothing did.
   </p>
 
@@ -624,15 +624,19 @@
   </p>
 
   <!-- DESK:START -->
-  <div class="tl-verdict null" data-evidence="funding-stress" data-evidence-date="2026-10-02">
-    <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>funding-stress: on this desk's data, the overnight repo rate was not a stress warning.</strong> The
-    tempting read of this lesson is "watch repo rates; when funding gets expensive, trouble follows". Tested on 2,123
-    SOFR sessions, 2018-04 to 2026-09. SOFR ≥ 3bp over the floor away from month-end left just 15 episodes, too few
-    to test, and 12 of those 15 fall on the 14th–18th of a month. A drawn Standing Repo Facility (21 episodes) was
-    followed by a <em>calmer</em> SPX500 tape, −0.561 ATR [−0.984, −0.181] versus control, and the facility is drawn on
-    667 of 2,123 sessions (31%). March 2020's stress ran through margins and Treasury prices; a test on the overnight
-    rate alone is not built to see that.</span>
+  <div class="tl-verdict underpowered" data-evidence="funding-stress" data-evidence-date="2026-12-27">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>funding-stress: on this desk's data, the overnight repo rate has not been shown to be a stress
+    warning, and the test is too small to rule it out.</strong> The tempting read of this lesson is "watch repo
+    rates; when funding gets expensive, trouble follows". Re-run on 2026-12-27 on 2,096 SOFR sessions, 2018-04-02 to
+    2026-08-21, next-five-session range against a matched control. SOFR ≥ 3bp over the floor away from month-end
+    gave 37 episodes, 15 of them on the 14th–18th of a month: SPX500 −0.128 ATR [−0.451, +0.215], EUR/USD −0.041
+    [−0.313, +0.250], USD/JPY −0.259 [−0.616, +0.159]. None ran wider, but the test cannot rule out the +0.10 ATR it
+    was looking for. Real draws on the Standing Repo Facility ($1bn or more) came on 35 of 1,265 sessions since it
+    opened on 28 July 2021 (2.8%). That is 11 episodes, all since 30 September 2024 and six of them at month-end,
+    under the pre-registered floor of 20, so it cannot be judged. An earlier version of this test counted $1–2
+    million test operations as draws; a code audit found the fault and its result is withdrawn. March 2020's stress
+    ran through margins and Treasury prices; a test on the overnight rate alone is not built to see that.</span>
   </div>
   <div class="tl-desktool">🛠 On the desk: <a href="../../rates.html">Rates &amp; Policy</a> shows SOFR against the IORB floor, the 99th-percentile repo rate and Standing Repo Facility usage, so the mid-month lift from this lesson can be watched live.</div>
   <!-- DESK:END -->
@@ -717,7 +721,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>SOFR is computed directly from overnight Treasury repo transaction data.</strong> A concrete, factual bridge from this lesson to the OIS-discounting machinery in <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Money market funds lend, primary dealers borrow, the Fed sits at the edges.</strong> Tax date → money fund withdrawals → funds pull cash from repo → cash scarcer → SOFR lifts.<!-- DESK:START --> On this desk's data that pattern is the calendar, not a stress signal.<!-- DESK:END --></span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The haircut ranges shown are illustrative, not a universal schedule.</strong> Real haircuts vary by counterparty, tenor, rating, and regulatory regime — treat the numbers here as order-of-magnitude, not a precise table.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Haircuts and margins are not fixed; they rise with volatility (March 2020).</strong> The leveraged basis trade had to sell Treasuries to meet margin calls, a margin spiral the Fed stopped by buying roughly a trillion dollars of Treasuries.<!-- DESK:START --> On this desk's data the overnight rate has not been shown to be the warning light either (funding-stress: 12 of 15 episodes on the 14th–18th; banked null, reopened by a code audit 2026-10-31, not settled).<!-- DESK:END --></span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Haircuts and margins are not fixed; they rise with volatility (March 2020).</strong> The leveraged basis trade had to sell Treasuries to meet margin calls, a margin spiral the Fed stopped by buying roughly a trillion dollars of Treasuries.<!-- DESK:START --> On this desk's data the overnight rate has not been shown to be the warning light either (funding-stress, re-run 2026-12-27: too small to tell; 37 episodes of SOFR over the floor, 15 of them on the 14th–18th, did not come before a wider week).<!-- DESK:END --></span></div>
     <div class="tl-takeaway blue"><span class="tl-takeaway-icon">•</span><span><strong>This is institutional plumbing knowledge, not a trading signal.</strong><!-- DESK:START --> Nothing in this lesson is a claim about anything built, tested, or traded in this repo.<!-- DESK:END --></span></div>
   </div>
 

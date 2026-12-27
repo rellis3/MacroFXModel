@@ -403,14 +403,18 @@
   </p>
 
   <!-- DESK:START -->
-  <div class="tl-verdict null" data-evidence="funding-stress" data-evidence-date="2026-10-02">
-    <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>funding-stress: SOFR above the floor, or the SRF being drawn, does not warn of a wider tape.</strong>
-    2,123 SOFR sessions, 2018-04 to 2026-09. With month-end excluded, SOFR ≥ 3bp over the floor left 15 episodes,
-    below the pre-registered floor of 20, and 12 of the 15 fell on the 14th–18th of a month: tax and settlement dates.
-    A drawn SRF (21 episodes) was followed by a calmer SPX500, −0.561 ATR [−0.984, −0.181] over the next five sessions
-    versus a matched control, and the SRF was drawn on 667 of 2,123 sessions (31%): routine plumbing, not a stress
-    marker.</span>
+  <div class="tl-verdict underpowered" data-evidence="funding-stress" data-evidence-date="2026-12-27">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>funding-stress: SOFR above the floor, or the SRF being drawn, as a warning of a wider tape.</strong>
+    2,096 SOFR sessions, 2018-04-02 to 2026-08-21, next-five-session range against a matched control. Real draws on
+    the SRF are rare: take-up of $1bn or more on 35 of 1,265 sessions since the facility opened on 28 July 2021 (2.8%);
+    any take-up at all on 496, almost all of it test-size. That gives 11 episodes, all since 30 September 2024, six of
+    them at month-end. 11 is under the pre-registered floor of 20, so it cannot be judged. With month-end excluded,
+    SOFR ≥ 3bp over the floor gave 37 episodes, 15 of them on the 14th–18th of a month: tax and settlement dates.
+    Range against control: SPX500 −0.128 ATR [−0.451, +0.215], EUR/USD −0.041 [−0.313, +0.250], USD/JPY −0.259
+    [−0.616, +0.159]. None ran wider, and the test cannot rule out the +0.10 ATR it was looking for. An earlier run,
+    banked on 2026-10-02, counted $1–2 million test operations as draws; a code audit found the fault and this
+    re-run of 2026-12-27 replaces it.</span>
   </div>
   <div class="tl-verdict context" data-evidence="repo-stress-range" data-evidence-date="2026-09-20">
     <span class="tl-verdict-tag">Desk data: base rate</span>
@@ -498,7 +502,7 @@
 
   <div class="tl-solid red">
     <strong>Said plainly:</strong> this lesson explains how the funding system is wired. It does not give a trading
-    signal from repo rates or leverage data<!-- DESK:START -->, and the desk's own tests of repo spikes as warnings came back null or too small to tell<!-- DESK:END -->.
+    signal from repo rates or leverage data<!-- DESK:START -->, and the desk's own tests of repo spikes as warnings came back too small to tell<!-- DESK:END -->.
   </div>
 
   <div class="tl-drill" data-date="2019-09">
@@ -522,7 +526,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>GC is the price of cash; a special is the price of one bond.</strong> SOFR measures GC, and its published percentiles show how far the dearest trades sit above the median.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The haircut is the leverage:</strong> \(1/h\). A rise from \(h_0\) to \(h_1\) forces a sale of \(1 - h_0/h_1\) of the book; doubling the haircut halves the position.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Reserves alone mislead.</strong> September 2019 had about $1.4 trillion of reserves and SOFR at 5.25%; March 2020's squeeze was in the chain itself. Most SOFR spikes, though, are the calendar.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The desk's tests of repo spikes as warnings came back null or too small to tell.</strong> SOFR above the floor is calendar plumbing (funding-stress, repo-stress-range); hedge-fund leverage did not forecast Treasury vol at a size the data can see (nbfi-rates-vol). The calendar-stripped dispersion version is untested.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The desk's tests of repo spikes as warnings came back too small to tell.</strong> SOFR a little over the floor away from month-end did not come before a wider week on 37 episodes, and the 11 real draws on the Standing Repo Facility are too few to judge (funding-stress); the 99th-percentile spike is month-end plumbing (repo-stress-range); hedge-fund leverage did not forecast Treasury vol at a size the data can see (nbfi-rates-vol). The calendar-stripped dispersion version is untested.</span></div><!-- DESK:END -->
     <div class="tl-takeaway blue"><span class="tl-takeaway-icon">•</span><span><strong>This is wiring, not a signal.</strong> It tells you where to look and what can force selling, not which way markets go next.</span></div>
   </div>
 

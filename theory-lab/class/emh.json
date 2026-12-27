@@ -4767,13 +4767,13 @@
    "h": 450,
    "steps": [
     {
-     "say": "Finally, this desk tested the trader's everyday version of efficiency: it's priced in. Two ways. Neither held up.",
+     "say": "Finally, this desk tested the trader's everyday version of efficiency: it's priced in. Two ways. Neither gave a trade.",
      "do": [
       {
        "note": "t",
        "x": 400,
        "y": 40,
-       "text": "\"it's priced in\": two desk tests, both nothing found",
+       "text": "\"it's priced in\": two desk tests, neither gave a trade",
        "size": 22,
        "tone": "red"
       }
@@ -4859,8 +4859,8 @@
      ]
     },
     {
-     "say": "Second: does a Fed decision the market has already repriced move less on the day? Across 85 decision days, the day's range was about 1.3 ATR, a measure of a typical day's range, whether little or a lot had been repriced.",
-     "speak": "Second: does a Fed decision the market has already repriced move less on the day? Across 85 decision days, the day's range was about 1 point three A T R, a measure of a typical day's range, whether little or a lot had been repriced.",
+     "say": "Second: does a Fed decision the market has already repriced move less on the day? Across 84 decision days, the day's range was about 1.3 ATR, a measure of a typical day's range, against about 1 the day before.",
+     "speak": "Second: does a Fed decision the market has already repriced move less on the day? Across 84 decision days, the day's range was about 1 point three A T R, a measure of a typical day's range, against about 1 the day before.",
      "do": [
       {
        "chart": "d2",
@@ -4868,7 +4868,7 @@
        "y": 70,
        "w": 340,
        "h": 290,
-       "title": "decision-day range, ATR",
+       "title": "day's range, ATR",
        "xd": [
         0.4,
         2.6
@@ -4890,11 +4890,11 @@
        "xt": [
         [
          1,
-         "little prior"
+         "day before"
         ],
         [
          2,
-         "lots prior"
+         "decision day"
         ]
        ],
        "pl": 44
@@ -4905,9 +4905,9 @@
        "data": [
         [
          1,
-         1.3,
-         "≈1.3",
-         "amber"
+         1.0,
+         "≈1.0",
+         "blue"
         ],
         [
          2,
@@ -4921,21 +4921,21 @@
      ]
     },
     {
-     "say": "The differences ran from minus 0.11 to plus 0.07, and every interval crossed zero. Nothing found, which is not the same as proven false.",
-     "speak": "The differences ran from minus nought point one one to plus nought point nought seven, and every interval crossed zero. Nothing found, which is not the same as proven false.",
+     "say": "Heavy repricing against light, the differences ran from minus 0.13 to plus 0.07, and every interval crossed zero. Too small to tell, which is not the same as nothing there.",
+     "speak": "Heavy repricing against light, the differences ran from minus nought point one three to plus nought point nought seven, and every interval crossed zero. Too small to tell, which is not the same as nothing there.",
      "do": [
       {
        "note": "n",
        "x": 400,
        "y": 395,
-       "text": "fits the efficient-markets view: nothing to trade",
+       "text": "size test: too small to tell; nothing to trade",
        "size": 19,
        "tone": "amber"
       }
      ]
     },
     {
-     "say": "So, read through this lesson, these results fit the efficient-markets view, and give you nothing to trade. The prior repricing didn't make the day smaller, and it didn't say which way the day would go.",
+     "say": "So, read through this lesson, the direction result fits the efficient-markets view, and neither test gives you anything to trade. The prior repricing didn't say which way the day would go, and whether it makes the day smaller is too small to tell.",
      "do": [
       {
        "note": "n2",

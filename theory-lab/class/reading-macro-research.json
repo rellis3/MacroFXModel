@@ -2629,8 +2629,8 @@
      ]
     },
     {
-     "say": "One. SOFR above the floor is the calendar, not stress. With month-ends taken out, only fifteen episodes were left, and twelve of the fifteen fell on the 14th to the 18th of a month, the tax dates. Nothing found.",
-     "speak": "One. Sofer above the floor is the calendar, not stress. With month-ends taken out, only fifteen episodes were left, and twelve of the fifteen fell on the fourteenth to the eighteenth of a month, the tax dates. Nothing found.",
+     "say": "One. SOFR above the floor as a sign of stress. With month-ends taken out, thirty-seven episodes were left, and fifteen of them fell on the 14th to the 18th of a month, the tax dates. Six of the eleven real draws on the repo facility were at month-end, and the test is too small to tell.",
+     "speak": "One. Sofer above the floor as a sign of stress. With month-ends taken out, thirty-seven episodes were left, and fifteen of them fell on the fourteenth to the eighteenth of a month, the tax dates. Six of the eleven real draws on the repo facility were at month-end, and the test is too small to tell.",
      "do": [
       {
        "box": "a",
@@ -2638,10 +2638,10 @@
        "y": 80,
        "w": 720,
        "h": 90,
-       "text": "SOFR over the floor = the calendar",
+       "text": "SOFR over the floor = stress?",
        "size": 24,
        "tone": "red",
-       "sub": "12 of 15 on the 14th–18th · nothing found"
+       "sub": "15 of 37 on the 14th–18th · too small to tell"
       }
      ]
     },

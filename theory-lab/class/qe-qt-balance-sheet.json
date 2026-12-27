@@ -3114,8 +3114,8 @@
      ]
     },
     {
-     "say": "Pitfall four: SOFR above the floor means stress. On this desk it has meant the calendar, month-end and mid-month, far more often than stress. That's next.",
-     "speak": "Pitfall four: Sofer above the floor means stress. On this desk it has meant the calendar, month-end and mid-month, far more often than stress. That's next.",
+     "say": "Pitfall four: SOFR above the floor means stress. On this desk it has not come before a wider week, though the test is too small to rule a small widening out. That's next.",
+     "speak": "Pitfall four: Sofer above the floor means stress. On this desk it has not come before a wider week, though the test is too small to rule a small widening out. That's next.",
      "do": [
       {
        "box": "f4",
@@ -3125,7 +3125,7 @@
        "h": 76,
        "text": "“SOFR above the floor means stress”",
        "size": 21,
-       "sub": "on this desk it has mostly meant the calendar",
+       "sub": "on this desk: no wider week after, test too small to tell",
        "tone": "red"
       }
      ]
@@ -3214,8 +3214,8 @@
    "h": 450,
    "steps": [
     {
-     "say": "What the desk has tested is the other end of the chain: the plumbing that QT drains. The funding-stress test looked at 2,123 SOFR sessions, from 2018 to 2026. Result: nothing found.",
-     "speak": "What the desk has tested is the other end of the chain: the plumbing that Q T drains. The funding-stress test looked at 2,123 Sofer sessions, from 2018 to 2026. Result: nothing found.",
+     "say": "What the desk has tested is the other end of the chain: the plumbing that QT drains. The funding-stress test looked at 2,096 SOFR sessions, from 2018 to 2026. Result: too small to tell.",
+     "speak": "What the desk has tested is the other end of the chain: the plumbing that Q T drains. The funding-stress test looked at 2,096 Sofer sessions, from 2018 to 2026. Result: too small to tell.",
      "do": [
       {
        "note": "t",
@@ -3231,16 +3231,16 @@
        "y": 70,
        "w": 720,
        "h": 80,
-       "text": "funding-stress: nothing found",
+       "text": "funding-stress: too small to tell",
        "size": 24,
-       "sub": "2,123 SOFR sessions, 2018 to 2026",
+       "sub": "2,096 SOFR sessions, 2018 to 2026",
        "tone": "red"
       }
      ]
     },
     {
-     "say": "SOFR at least 3 basis points over the floor, away from month-end, happened just 15 times, too few to test against the pre-set minimum of 20. And 12 of the 15 fell on the 14th to the 18th of a month: tax and settlement dates, like September 2019.",
-     "speak": "Sofer at least three basis points over the floor, away from month-end, happened just fifteen times, too few to test against the pre-set minimum of twenty. And twelve of the fifteen fell on the fourteenth to the eighteenth of a month: tax and settlement dates, like September twenty nineteen.",
+     "say": "SOFR at least 3 basis points over the floor, away from month-end, happened 37 times in our tests, and the next five sessions were not wider than a matched control: the S&P 500 read minus 0.128 of an average daily range. And 15 of the 37 fell on the 14th to the 18th of a month: tax and settlement dates, like September 2019.",
+     "speak": "Sofer at least three basis points over the floor, away from month-end, happened thirty seven times in our tests, and the next five sessions were not wider than a matched control: the S and P five hundred read minus nought point one two eight of an average daily range. And fifteen of the thirty seven fell on the fourteenth to the eighteenth of a month: tax and settlement dates, like September twenty nineteen.",
      "do": [
       {
        "box": "s1",
@@ -3250,14 +3250,14 @@
        "h": 110,
        "text": "SOFR ≥ 3bp over floor",
        "size": 21,
-       "sub": "15 episodes, 12 mid-month",
+       "sub": "37 episodes, 15 mid-month; not wider",
        "tone": "amber"
       }
      ]
     },
     {
-     "say": "When the Standing Repo Facility was drawn, the S&P 500 was calmer over the next five sessions than a matched control, not wilder: about 0.56 of an average daily range narrower. Direction was null throughout. And the facility is drawn on 31% of sessions, so using it is routine plumbing.",
-     "speak": "When the Standing Repo Facility was drawn, the S and P five hundred was calmer over the next five sessions than a matched control, not wilder: about nought point five six of an average daily range narrower. Direction was null throughout. And the facility is drawn on thirty one percent of sessions, so using it is routine plumbing.",
+     "say": "The Standing Repo Facility has taken a real draw, 1 billion dollars or more, on only 35 of 1,265 sessions since it opened in July 2021, which the desk counts as 11 episodes. That is under the pre-set minimum of 20, so it cannot be judged. An earlier version of this desk test counted tiny test operations as draws, and its numbers are withdrawn.",
+     "speak": "The Standing Repo Facility has taken a real draw, one billion dollars or more, on only thirty five of one thousand two hundred and sixty five sessions since it opened in July twenty twenty one, which the desk counts as eleven episodes. That is under the pre-set minimum of twenty, so it cannot be judged. An earlier version of this desk test counted tiny test operations as draws, and its numbers are withdrawn.",
      "do": [
       {
        "box": "s2",
@@ -3267,14 +3267,14 @@
        "h": 110,
        "text": "repo facility drawn",
        "size": 21,
-       "sub": "on 31% of sessions; calmer after",
+       "sub": "11 real draws: too few to judge",
        "tone": "amber"
       }
      ]
     },
     {
-     "say": "That calmer reading is not proof the backstop works; the sample has no crisis before 2018. A related check, repo-stress-range, found 26 episodes of SOFR's 99th percentile 10 basis points over the floor, and the next week wasn't measurably wider. Month-end plumbing, not stress.",
-     "speak": "That calmer reading is not proof the backstop works; the sample has no crisis before twenty eighteen. A related check, repo stress range, found twenty six episodes of Sofer's ninety ninth percentile ten basis points over the floor, and the next week wasn't measurably wider. Month-end plumbing, not stress.",
+     "say": "So the desk cannot say a draw is followed by a wider week or a quieter one; the sample also has no crisis before 2018. A related check, repo-stress-range, found 26 episodes of SOFR's 99th percentile 10 basis points over the floor, and the next week wasn't measurably wider. Month-end plumbing, not stress.",
+     "speak": "So the desk cannot say a draw is followed by a wider week or a quieter one; the sample also has no crisis before twenty eighteen. A related check, repo stress range, found twenty six episodes of Sofer's ninety ninth percentile ten basis points over the floor, and the next week wasn't measurably wider. Month-end plumbing, not stress.",
      "do": [
       {
        "box": "rs",
@@ -3299,13 +3299,13 @@
      "do": []
     },
     {
-     "say": "Calendar plumbing. Mid-month prints cluster on tax and settlement dates, the facility is drawn on nearly a third of sessions, and markets were calmer after a draw. Unless something else is going on, that's the honest read.",
+     "say": "The desk evidence doesn't back that call. In our tests, a repo rate a little over the floor away from month-end did not come before a wider week, and the facility has had only 11 real draws, too few to judge. No desk evidence for risk-off from this alone, and none against: that's the honest read.",
      "do": [
       {
        "note": "ans",
        "x": 400,
        "y": 410,
-       "text": "the honest read: calendar plumbing",
+       "text": "the honest read: no desk evidence either way",
        "size": 26,
        "tone": "green"
       }
@@ -3377,14 +3377,14 @@
      ]
     },
     {
-     "say": "From the desk: QE and yields is untested here, and funding stress found nothing but the calendar. The full lesson has the interactive balance sheets and practice sums. Thanks for watching.",
-     "speak": "From the desk: Q E and yields is untested here, and funding stress found nothing but the calendar. The full lesson has the interactive balance sheets and practice sums. Thanks for watching.",
+     "say": "From the desk: QE and yields is untested here, and the funding stress test is too small to tell. The full lesson has the interactive balance sheets and practice sums. Thanks for watching.",
+     "speak": "From the desk: Q E and yields is untested here, and the funding stress test is too small to tell. The full lesson has the interactive balance sheets and practice sums. Thanks for watching.",
      "do": [
       {
        "note": "d",
        "x": 400,
        "y": 290,
-       "text": "desk: QE → yields untested · funding stress: nothing found",
+       "text": "desk: QE → yields untested · funding stress: too small to tell",
        "size": 22,
        "tone": "blue"
       },

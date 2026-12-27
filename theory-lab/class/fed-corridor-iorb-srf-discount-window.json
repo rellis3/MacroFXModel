@@ -2539,8 +2539,8 @@
      ]
     },
     {
-     "say": "Reading SRF use as an alarm. It's drawn on about a third of sessions, mostly because it's the cheapest cash. And forgetting the calendar: a jump on the 15th or at a quarter-end is almost always tax, settlement or balance-sheet dressing.",
-     "speak": "Reading S R F use as an alarm. It's drawn on about a third of sessions, mostly because it's the cheapest cash. And forgetting the calendar: a jump on the 15th or at a quarter-end is almost always tax, settlement or balance-sheet dressing.",
+     "say": "Reading SRF use as an alarm. Tiny test operations show up on many days, and at month-end it can simply be the cheapest cash. And forgetting the calendar: a jump on the 15th or at a quarter-end is almost always tax, settlement or balance-sheet dressing.",
+     "speak": "Reading S R F use as an alarm. Tiny test operations show up on many days, and at month-end it can simply be the cheapest cash. And forgetting the calendar: a jump on the 15th or at a quarter-end is almost always tax, settlement or balance-sheet dressing.",
      "do": [
       {
        "box": "p0",
@@ -2550,7 +2550,7 @@
        "h": 62,
        "text": "reading SRF use as an alarm",
        "size": 21,
-       "sub": "drawn on about a third of sessions",
+       "sub": "tiny tests on many days; cheapest cash at month-end",
        "tone": "red"
       },
       {
@@ -2595,8 +2595,8 @@
      ]
     },
     {
-     "say": "And over-reading the null. Calmer markets after SRF use don't prove the backstop works in a crisis. There's no 2008-style crisis in the sample.",
-     "speak": "And over-reading the null. Calmer markets after S R F use don't prove the backstop works in a crisis. There's no 2008-style crisis in the sample.",
+     "say": "And over-reading a quiet week. A quiet week after SRF use doesn't prove the backstop works in a crisis. There's no 2008-style crisis in the record.",
+     "speak": "And over-reading a quiet week. A quiet week after S R F use doesn't prove the backstop works in a crisis. There's no 2008-style crisis in the record.",
      "do": [
       {
        "box": "p4",
@@ -2604,7 +2604,7 @@
        "y": 358,
        "w": 720,
        "h": 62,
-       "text": "over-reading the null",
+       "text": "over-reading a quiet week",
        "size": 21,
        "sub": "calm after SRF use ≠ proof it works in a crisis",
        "tone": "red"
@@ -2633,8 +2633,8 @@
      ]
     },
     {
-     "say": "The desk tested it on 2,123 SOFR sessions, 2018 to 2026, comparing the next five sessions' range with matched ordinary days. The ledger banks it as nothing found.",
-     "speak": "The desk tested it on two thousand one hundred and twenty three Sofer sessions, 2018 to 2026, comparing the next five sessions' range with matched ordinary days. The ledger banks it as nothing found.",
+     "say": "The desk tested it on 2,096 SOFR sessions, 2018 to 2026, comparing the next five sessions' range with matched ordinary days. After a code audit and a re-run, the ledger banks it as too small to tell.",
+     "speak": "The desk tested it on two thousand and ninety six Sofer sessions, 2018 to 2026, comparing the next five sessions' range with matched ordinary days. After a code audit and a re-run, the ledger banks it as too small to tell.",
      "do": [
       {
        "box": "v",
@@ -2642,15 +2642,15 @@
        "y": 70,
        "w": 340,
        "h": 70,
-       "text": "funding-stress: nothing found",
+       "text": "funding-stress: too small to tell",
        "size": 22,
-       "tone": "red"
+       "tone": "amber"
       }
      ]
     },
     {
-     "say": "SOFR above the floor, with month-end removed, left just 15 episodes, too few to test. And 12 of those 15 fell on the 14th–18th of a month. Removing month-end didn't remove the calendar. It revealed the mid-month chain.",
-     "speak": "Sofer above the floor, with month-end removed, left just 15 episodes, too few to test. And 12 of those 15 fell on the 14th to the 18th of a month. Removing month-end didn't remove the calendar. It revealed the mid-month chain.",
+     "say": "SOFR above the floor, with month-end removed, gave 37 episodes. None of the three markets ran wider afterwards: the S&P 500 read minus 0.128 of an average daily range, with a plausible span of minus 0.451 to plus 0.215. But the test can't rule out the small widening it was looking for. And 15 of the 37 fell on the 14th–18th of a month, the mid-month chain.",
+     "speak": "Sofer above the floor, with month-end removed, gave 37 episodes. None of the three markets ran wider afterwards: the S and P 500 read minus nought point one two eight of an average daily range, with a plausible span of minus nought point four five one to plus nought point two one five. But the test can't rule out the small widening it was looking for. And 15 of the 37 fell on the 14th to the 18th of a month, the mid-month chain.",
      "do": [
       {
        "box": "s1",
@@ -2660,13 +2660,13 @@
        "h": 110,
        "text": "SOFR over the floor",
        "size": 20,
-       "sub": "15 episodes: too few; 12 mid-month"
+       "sub": "37 episodes: no wider; 15 mid-month"
       }
      ]
     },
     {
-     "say": "A drawn SRF gave 21 episodes, and the result went against the desk's own prior. The S&P 500's range was narrower afterwards, by 0.561 of an average daily range, with a plausible span of 0.181 to 0.984. Calmer, not wider. The euro and yen were both null.",
-     "speak": "A drawn S R F gave 21 episodes, and the result went against the desk's own prior. The S and P 500's range was narrower afterwards, by nought point five six one of an average daily range, with a plausible span of nought point one eight one to nought point nine eight four. Calmer, not wider. The euro and yen were both null.",
+     "say": "A drawn SRF is where the desk's first run went wrong. It counted tiny test operations as draws, and a code audit caught it. Counting only take-up of a billion dollars or more, the re-run found 11 episodes, all since September 2024. That's under the floor of 20 set in advance, so it can't be judged.",
+     "speak": "A drawn S R F is where the desk's first run went wrong. It counted tiny test operations as draws, and a code audit caught it. Counting only take-up of a billion dollars or more, the re-run found 11 episodes, all since September 2024. That's under the floor of 20 set in advance, so it can't be judged.",
      "do": [
       {
        "box": "s2",
@@ -2674,16 +2674,16 @@
        "y": 165,
        "w": 340,
        "h": 110,
-       "text": "SRF drawn: 21 episodes",
+       "text": "real SRF draws: 11 episodes",
        "size": 20,
-       "sub": "SPX500 −0.561 ATR: calmer",
-       "tone": "green"
+       "sub": "under the floor of 20: not judged",
+       "tone": "amber"
       }
      ]
     },
     {
-     "say": "And the SRF is drawn on 667 of 2,123 sessions, 31%: routine plumbing, not a stress marker. A related study found the biggest SOFR spikes are mostly month-end plumbing too.",
-     "speak": "And the S R F is drawn on 667 of two thousand one hundred and twenty three sessions, 31 percent: routine plumbing, not a stress marker. A related study found the biggest Sofer spikes are mostly month-end plumbing too.",
+     "say": "Real draws of a billion dollars or more came on 35 of 1,265 sessions since the facility opened, 2.8%: rare, with six of the 11 episodes at month-end. A related study found the biggest SOFR spikes are mostly month-end plumbing too.",
+     "speak": "Real draws of a billion dollars or more came on 35 of one thousand two hundred and sixty five sessions since the facility opened, two point eight percent: rare, with six of the 11 episodes at month-end. A related study found the biggest Sofer spikes are mostly month-end plumbing too.",
      "do": [
       {
        "box": "s3",
@@ -2691,9 +2691,9 @@
        "y": 300,
        "w": 720,
        "h": 100,
-       "text": "SRF drawn on 667 of 2,123 sessions (31%)",
+       "text": "$1bn+ draws: 35 of 1,265 sessions (2.8%)",
        "size": 21,
-       "sub": "routine plumbing; big SOFR spikes = month-end (repo-stress-range)",
+       "sub": "rare; big SOFR spikes = month-end (repo-stress-range)",
        "tone": "blue"
       }
      ]
@@ -2706,10 +2706,10 @@
    "h": 450,
    "steps": [
     {
-     "say": "Last self-test question. Markets were calmer after SRF draws. Why can't you conclude that the backstop works? Pause and decide.",
-     "speak": "Last self-test question. Markets were calmer after S R F draws. Why can't you conclude that the backstop works? Pause and decide.",
+     "say": "Last self-test question. Our tests found just 11 real SRF draws. Why can't 11 draws settle whether SRF use warns of rougher markets? Pause and decide.",
+     "speak": "Last self-test question. Our tests found just 11 real S R F draws. Why can't 11 draws settle whether S R F use warns of rougher markets? Pause and decide.",
      "ask": {
-      "q": "Ranges were narrower after SRF draws. Why can't you conclude \"the backstop works\"?",
+      "q": "Our tests found 11 real SRF draws. Why can't 11 settle whether SRF use warns of rougher markets?",
       "wait": 8
      },
      "do": [
@@ -2724,8 +2724,8 @@
      ]
     },
     {
-     "say": "Because the SRF is drawn on nearly a third of sessions, SRF days are mostly ordinary days. And the sample has no 2008-style crisis in it. Nothing shows what would have happened without the facility.",
-     "speak": "Because the S R F is drawn on nearly a third of sessions, S R F days are mostly ordinary days. And the sample has no 2008-style crisis in it. Nothing shows what would have happened without the facility.",
+     "say": "Because 11 is under the floor of 20 the desk set before looking at any result. All 11 fall in the 19 months from September 2024, six of them at month-end, so they can't be told apart from the calendar. And the sample has no 2008-style crisis in it.",
+     "speak": "Because 11 is under the floor of 20 the desk set before looking at any result. All 11 fall in the 19 months from September 2024, six of them at month-end, so they can't be told apart from the calendar. And the sample has no 2008-style crisis in it.",
      "do": [
       {
        "box": "a1",
@@ -2733,9 +2733,9 @@
        "y": 90,
        "w": 340,
        "h": 120,
-       "text": "SRF days are\nmostly ordinary",
+       "text": "11 real draws:\nunder the floor of 20",
        "size": 22,
-       "sub": "31% of sessions"
+       "sub": "all since Sept 2024; 6 at month-end"
       },
       {
        "box": "a2",
@@ -2750,8 +2750,8 @@
      ]
     },
     {
-     "say": "What it does do is knock out the instinct that SRF use warns of rougher markets. It fits the arbitrage, not collapse reading. And these are range results. They say nothing about which way markets move.",
-     "speak": "What it does do is knock out the instinct that S R F use warns of rougher markets. It fits the arbitrage, not collapse reading. And these are range results. They say nothing about which way markets move.",
+     "say": "What the desk's first run seemed to show is withdrawn, because it counted tiny test operations as draws. So our tests don't say SRF use is followed by calmer markets, or by rougher ones. And these are range tests. They say nothing about which way markets move.",
+     "speak": "What the desk's first run seemed to show is withdrawn, because it counted tiny test operations as draws. So our tests don't say S R F use is followed by calmer markets, or by rougher ones. And these are range tests. They say nothing about which way markets move.",
      "do": [
       {
        "box": "a3",
@@ -2759,7 +2759,7 @@
        "y": 240,
        "w": 720,
        "h": 70,
-       "text": "range only, no direction; the prior lost",
+       "text": "range only, no direction; first run withdrawn",
        "size": 22,
        "tone": "amber"
       }
@@ -2826,8 +2826,8 @@
      ]
     },
     {
-     "say": "Two doors, two meanings. The SRF is the routine price cap; the discount window is the emergency door, used in size in March 2023. On our data, SRF use came with calmer markets, not rougher.",
-     "speak": "Two doors, two meanings. The S R F is the routine price cap; the discount window is the emergency door, used in size in March 2023. On our data, S R F use came with calmer markets, not rougher.",
+     "say": "Two doors, two meanings. The SRF is the routine price cap; the discount window is the emergency door, used in size in March 2023. On our data, there are too few real SRF draws to tell what follows one.",
+     "speak": "Two doors, two meanings. The S R F is the routine price cap; the discount window is the emergency door, used in size in March 2023. On our data, there are too few real S R F draws to tell what follows one.",
      "do": [
       {
        "box": "r3",

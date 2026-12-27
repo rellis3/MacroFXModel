@@ -2145,7 +2145,7 @@
    ]
   },
   {
-   "title": "A prior written down, and beaten",
+   "title": "A prior written down, and audited",
    "w": 800,
    "h": 450,
    "steps": [
@@ -2206,7 +2206,7 @@
      ]
     },
     {
-     "say": "The result came back the other way. Calmer, not wider.",
+     "say": "The first result came back the other way. It was reported as measured.",
      "do": [
       {
        "box": "rs",
@@ -2214,8 +2214,8 @@
        "y": 190,
        "w": 300,
        "h": 90,
-       "text": "result:",
-       "sub": "calmer, not wider",
+       "text": "first result:",
+       "sub": "the other way, reported",
        "size": 23,
        "tone": "red"
       },
@@ -2229,14 +2229,14 @@
      ]
     },
     {
-     "say": "Without the written prior, it would be easy to say afterwards that this was expected all along. With it, the record is plain: the expectation lost, and the null was reported as measured. Hindsight bias, beaten by a dated piece of paper.",
+     "say": "The dated paper left no room to say this was expected all along. Then a code audit found the test had counted tiny test operations as real draws, and the re-run is too small to tell. So neither the prior nor the surprise stands: the paper keeps the record honest, and the audit checks the test.",
      "do": [
       {
        "note": "hb",
        "x": 400,
        "y": 340,
-       "text": "hindsight bias, beaten by a dated piece of paper",
-       "size": 24,
+       "text": "the paper keeps the record honest · the audit checks the test",
+       "size": 22,
        "tone": "amber"
       }
      ]
@@ -2262,8 +2262,8 @@
      ]
     },
     {
-     "say": "First, the funding test. Over 21 episodes, the S&P 500's range over the next five sessions was 0.561 ATR smaller than a control, ATR being a normal day's range. Nothing found for the warning. The facility is drawn on 31% of sessions: routine plumbing, not stress.",
-     "speak": "First, the funding test. Over 21 episodes, the S and P five hundred's range over the next five sessions was nought point five six one A T R smaller than a control, A T R being a normal day's range. Nothing found for the warning. The facility is drawn on 31 percent of sessions: routine plumbing, not stress.",
+     "say": "First, the funding test, re-run after a code audit. Real draws of a billion dollars or more gave only 11 episodes, under the floor of 20 set in advance. Too small to tell. On 37 episodes of the SOFR funding rate sitting over its floor, the S&P 500's next-week range was 0.128 ATR smaller than a control, ATR being a normal day's range: not wider.",
+     "speak": "First, the funding test, re-run after a code audit. Real draws of a billion dollars or more gave only 11 episodes, under the floor of 20 set in advance. Too small to tell. On 37 episodes of the so fur funding rate sitting over its floor, the S and P five hundred's next-week range was nought point one two eight A T R smaller than a control, A T R being a normal day's range: not wider.",
      "do": [
       {
        "box": "f",
@@ -2271,10 +2271,10 @@
        "y": 65,
        "w": 720,
        "h": 90,
-       "text": "nothing found: drawn backstop → calmer, not wider",
-       "sub": "−0.561 ATR over 21 episodes · drawn on 31% of sessions",
+       "text": "too small to tell: a drawn backstop → a wider week?",
+       "sub": "11 real draws, floor 20 · SOFR over floor: −0.128 ATR, 37 episodes",
        "size": 21,
-       "tone": "red"
+       "tone": "amber"
       }
      ]
     },
