@@ -19,7 +19,7 @@ export const TRACKS = [
   { id: 'desk', name: 'Sit at the desk', blurb: 'Watch real past days unfold the way a trading desk saw them.' },
   { id: 'risk', name: 'Protect your money', blurb: 'What to check before a trade, and what to write down after it.' },
   { id: 'build', name: 'Build and test', blurb: 'See what happens to an idea when it meets a market, and how real tests came out.' },
-  { id: 'ref', name: 'Look things up', blurb: 'Papers and course notes.' },
+  { id: 'ref', name: 'Look things up', blurb: 'Papers to search, read and listen to.' },
   { id: 'next', name: 'In the workshop', blurb: 'Not built yet. Only you can see this.' },
 ];
 
@@ -64,7 +64,8 @@ export const ITEMS = [
   { id: 'galaxy', level: 3, track: 'build', title: 'The Evidence Galaxy', blurb: 'Every test we have logged, as a star you can fly to.', href: '/evidence-galaxy.html', at: ['/evidence-galaxy.html'], warn: 'Loads your whole Evidence Book.', art: 'stars' },
 
   { id: 'library', level: 3, track: 'ref', title: 'Research library', blurb: 'Papers to search, read and listen to.', href: '/library.html', at: [], lock: 'The papers are copyrighted. Its own address still opens with the education password, as before', art: 'books' },
-  { id: 'cog', level: 3, track: 'ref', title: 'COG hub', blurb: 'Course notes and the COG case study.', href: '/cog/hub.html', at: [], lock: 'Built from a paid course and your own systems', art: 'path' },
+  // No card for now, not even for the owner (owner 2026-12-27, until they ask for it back): delete `card: false` to restore it. The page itself still opens.
+  { id: 'cog', card: false, level: 3, track: 'ref', title: 'COG hub', blurb: 'Course notes and the COG case study.', href: '/cog/hub.html', at: [], lock: 'Built from a paid course and your own systems', art: 'path' },
 
   { id: 'idea-builder', track: 'next', title: 'System builder', blurb: 'Snap data and analysis into a system. The beginner wireframe opens here.', idea: true, href: '/plans/mockups/backtest-generator/beginner-guided.html', art: 'blocks' },
 ];
