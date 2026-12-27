@@ -32,7 +32,7 @@ import { RISK } from './deskAttribution.js';
 import { grade } from './scoreDisplay.js';
 
 export const TR_VERSION = 1;
-export const LABEL = 'description, not a scored cell (prereg amendment A15)';
+export const LABEL = 'a description of the day, not a scored result';   // prereg amendment A15: said in plain words on the page (site review, 2026-12-27)
 const DIR = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };
 const r3 = x => (Number.isFinite(x) ? +x.toFixed(3) : null);
 const r4 = x => (Number.isFinite(x) ? +x.toFixed(4) : null);

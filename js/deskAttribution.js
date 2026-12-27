@@ -57,7 +57,7 @@ export function attribution(run, barsByInst, date, S = null) {
   // where the Head changed the desks' view, and how those changes did
   const changed = Object.keys(v.head).filter(n => v.desks[n] != null && v.head[n] !== v.desks[n] && moves[n] != null);
   return {
-    label: 'descriptive, not a scored cell (prereg amendment A4)',
+    label: 'a description, not a scored result',   // prereg amendment A4, in plain words on the page
     layers,
     added: { desksOverCurrency: d('desks', 'currency'), headOverDesks: d('head', 'desks'), sizingOverHead: d('sized', 'head') },
     headChanges: { n: changed.length, net: changed.length ? r3(changed.reduce((s, n) => s + (v.head[n] - v.desks[n]) * moves[n], 0) / changed.length) : null },
